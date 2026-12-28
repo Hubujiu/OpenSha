@@ -1,3 +1,4 @@
+import OpenSha.Dian
 import OpenSha.Hong
 import OpenSha.Xiaoguo
 import OpenSha.Kernel
@@ -138,5 +139,5 @@ def walk (s : Frame) (tickets : Tickets) : List Entry → Bool
   | [] => true
   | e :: es => Msgs1983.check s e && Msgs2224.check s e && commandStep s e && loyaltyStep s e tickets && walk e.next (issue s e tickets) es
 
-def check (s : Frame) (es : List Entry) := walk s [] es
+def check (s : Frame) (es : List Entry) := Msgs2217.walk s none [] es && walk s [] es
 end OpenSha.PilotReplay

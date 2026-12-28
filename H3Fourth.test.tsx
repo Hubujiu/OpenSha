@@ -25,6 +25,9 @@ for(const {versionKey:key,name,pairs} of cases){
 
 // Each row resumes an actual seeded match immediately before an explicit choice.
 for(const [id,pairs,seed,variant,rev,path,skill,branch] of [
+  [2217, false, 1, 0, 5, ["choice-0"], 2220, "order"],
+  [2217, false, 1, 0, 15, ["choice-0"], 2221, "dealt"],
+  [2217, false, 1, 2, 44, ["choice-0"], 2221, "received"],
   [1983, false, 1, 0, 5, ["skill-msgs-1983-classic/sk-15408","choice-0","choice-1"], 15408, "armor"],
   [1983, false, 1, 0, 9, ["skill-msgs-1983-classic/sk-15409","choice-0","choice-1"], 15409, "offensive"],
   [1983, false, 1, 0, 54, ["choice-0","choice-1"], 15408, "weapon"],
@@ -73,3 +76,21 @@ for(const [id,pairs,seed,variant,rev,path,skill,branch] of [
       e.origin?.skillId==="sk-"+skill && e.origin.versionKey===key && e.origin.branchId===branch)).toBe(true);
   });
 }
+
+if(enableHeroPilot && String(pilotVersion)==="msgs-2217-classic")
+  test("[sk-2220] 恂恂 · 读档后完成牌序并正常摸牌",async()=>{
+    const m=fourthAt("msgs-2217-classic",false,1,7);
+    const app=await open("./App.tsx",{width:1280,height:720,clock:{time:1},storage:{[SAVE_KEY]:encode(m)}});
+    await app.press("启动游戏");
+    await app.waitFor("id:resume");
+    await app.press("id:resume");
+    for(const rev of [7,8,9]){
+      await app.waitFor("id:choice-0");
+      await app.press("id:choice-0");
+      await app.waitUntil(()=>JSON.parse(app.storage()[SAVE_KEY]).moves.length>rev);
+    }
+    const g=load(app.storage()[SAVE_KEY]).state;
+    expect(g.players[0].hand.slice(-2)).toEqual([123,46]);
+    expect(g.drawPile.slice(0,2)).toEqual([132,2]);
+    expect(g.events.some(e=>e.seq>m.state.sequence && e.type==="skill" && e.origin?.skillId==="sk-2220")).toBe(false);
+  });

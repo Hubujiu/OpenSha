@@ -1,3 +1,4 @@
+import {classicDian,askXun,askWang} from "./abilities/msgs-2217.ts";
 import {classicYue,press,answerYue} from "./abilities/msgs-2224.ts";
 // Jobs outside the public rule language deal with hidden cards or costs.
 // The public interface is still a stamped choice, never an executable hook.
@@ -88,6 +89,10 @@ export function guardTarget(g:Game,u:Use,t:Player){
 export function resolveTrait(g:Game,e:TraitJob){
   const {actor,name}=e, owner=g.players[actor];
   if(owner.life==="dead")return;
+  if(classicDian(owner)){
+    if(name==="恂恂")return askXun(g,owner);
+    if(name==="忘隙")return askWang(g,e);
+  }
   if(e.name==="骁果" && classicYue(owner))return press(g,owner,e.target);
   if(e.name==="应战" && classicYue(g.players[e.target]))return answerYue(g,owner,e.target);
   if(name!=="应战" && !has(owner,name))return;

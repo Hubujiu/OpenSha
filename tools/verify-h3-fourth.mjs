@@ -99,6 +99,33 @@ for(const {name,versionKey:version,mode,pairs} of cases){
     assert.equal(encode(load(encode(m))),encode(m));
     console.log(version,seed,m.state.revision,[...seen]);
     label=id+"-"+seed+"-"+variant;
+    if(unit==="msgs-2217"){
+      if(seed===68){
+        const saved=trace.moves[277].next,recovered=trace.moves[278].next;
+        assert.equal(saved.people[2].life,1);
+        assert.equal(recovered.people[2].life,0);
+        assert.equal(recovered.pilot.tag,"dian/dealt");
+        assert.equal(recovered.pilot.range,3);
+        for(const rev of [301,583]){
+          assert.equal(trace.moves[rev-1].next.draw.length,3);
+          const moves=trace.moves[rev].next.transfers;
+          assert.ok(moves.some(m=>m.src===1 && m.dst===0));
+          assert.equal(moves.filter(m=>m.src===0 && m.dst===2).length,4);
+        }
+      }
+      const atList=seed===1?(variant===1?[5,11]:variant===2?[6,15,44]:variant===3?[6,152]:[5,6,15,156,168]):
+        seed===2?[6,13,14]:seed===68?[279,302,584]:[39,135];
+      for(const at of atList){
+        const forged=structuredClone(trace),row=forged.moves[at],prior=forged.moves[at-1].next;
+        assert.equal(row.action.kind,0);
+        assert.ok(prior.pilot.tag.startsWith("dian/"));
+        row.action.choice=row.action.choice===0?1:0;
+        assert.ok(row.action.choice<prior.count);
+        label=id+"-"+seed+"-"+variant+"-wrong-choice-"+at;
+        run(forged,"verify",true,undefined,"invalid pilot continuation");
+      }
+      label=id+"-"+seed+"-"+variant;
+    }
     if(unit==="msgs-1983"){
       const checks=variant===24?[9,12,17]:seed===1?[7,10,11]:seed===11?[97]:[7];
       for(const at of (seed===18?[21]:checks)){

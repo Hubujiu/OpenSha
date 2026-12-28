@@ -64,14 +64,16 @@ test("[sk-4745] 王濬 · 断索 clears only the selected link before fire on a 
 
 test("pilot identity rejects forged or unbound loadouts and unsigned saves",()=>{
   expect(()=>pilotIdentity(5,"王濬")).toThrow();
-  expect(pilotKeys.filter(k=>k!=="msgs-1983-classic" && k!=="msgs-2224-classic").length).toBe(24);
-  expect(pilotRegistry.size).toBe(27);
+  expect(pilotKeys.filter(k=>k!=="msgs-2217-classic" && k!=="msgs-1983-classic" && k!=="msgs-2224-classic").length).toBe(24);
+  expect(pilotRegistry.size).toBe(28);
   expect(pilotRegistry.named("乐进")).toEqual([{name:"乐进",version:"经典",versionKey:"msgs-2224-classic"}]);
-  expect(pilotRegistry.size-pilotRegistry.named("曹洪").length-pilotRegistry.named("乐进").length).toBe(25);
+  expect(pilotRegistry.size-pilotRegistry.named("李典").length-pilotRegistry.named("曹洪").length-pilotRegistry.named("乐进").length).toBe(25);
+  expect(pilotRegistry.named("李典")).toEqual([{name:"李典",version:"经典",versionKey:"msgs-2217-classic"}]);
+  expect(pilotIdentity(5,"msgs-2217-classic").identity!.generals.at(-1)?.skills).toEqual(["msgs-2217-classic/sk-2220","msgs-2217-classic/sk-2221"]);
   expect(pilotRegistry.named("曹洪")).toEqual([{name:"曹洪",version:"经典",versionKey:"msgs-1983-classic"}]);
   expect(pilotIdentity(5,"msgs-1983-classic").identity!.generals.at(-1)?.skills).toEqual(["msgs-1983-classic/sk-15408","msgs-1983-classic/sk-15409"]);
   expect(pilotIdentity(5,"msgs-2224-classic").identity!.generals.at(-1)?.skills).toEqual(["msgs-2224-classic/sk-2227"]);
-  for(const id of [3990,3998,3956,4084,3776,263,3300,2846,1642,3338,2731,3170,2325,2593,1532,2224,1983]){
+  for(const id of [3990,3998,3956,4084,3776,263,3300,2846,1642,3338,2731,3170,2325,2593,1532,2224,1983,2217]){
     const key="msgs-"+id+"-classic";
     expect(pilotRegistry.get(key)?.versionKey).toBe(key);
     expect(()=>pilotIdentity(5,key,"{}")).toThrow();

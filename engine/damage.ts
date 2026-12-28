@@ -1,3 +1,4 @@
+import {queueWang} from "./abilities/msgs-2217.ts";
 import {damageC,dyingC} from "./abilities/h4c.ts";
 import {xyHit} from "./abilities/xi-yang.ts";
 import {dzAfter} from "./abilities/du-zhong.ts";
@@ -134,6 +135,7 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
   damageC(g,e,amount);
   dzAfter(g,e,amount);
   g.stack.push({ kind: "afterDamage", actor: p.seat, source: e.source, amount, card: e.card, materials: e.materials });
+  queueWang(g,e.source,p.seat,amount);
   if(g.contest) contestDamage(g,p,e.source,amount);
   if(g.scenario.training){damageTraits(g,e,amount);wounded(g,e,amount)}
   trace(g, { point: "扣减体力后", actor: p.seat, target: e.source, card: e.card, amount, nature: e.nature });

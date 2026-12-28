@@ -23,6 +23,9 @@ export function project(g: Game) {
   const q = g.prompt;
   const firstB=q?.kind==="pick"?q.options[0]?.steps[0]:undefined;
   const second=q?.kind==="pick"?q.options[0]?.steps[1]:undefined;
+  const li=firstB?.kind==="logSkill" && firstB.origin?.versionKey==="msgs-2217-classic"?firstB.origin.branchId:
+    firstB?.kind==="stars" && firstB.title==="恂恂"?"sort":"";
+  const partner=li && q?.kind==="pick"?q.options[0].steps.find(e=>e.kind==="draw" && e.actor!==q.actor):undefined;
   const xiao=second?.kind==="trait" && second.name==="应战" && g.players[q!.actor].general?.versionKey==="msgs-2224-classic";
   const reply=second?.kind==="logSkill" && second.origin?.skillId==="sk-2227";
   const supply=firstB?.kind==="h4b" && firstB.stage==="supply"?firstB.card:undefined;
@@ -71,12 +74,12 @@ export function project(g: Game) {
         const e=o.steps[0];
         return e?.kind!=="hong"?999:e.stage==="pay"?(e.slot==="offensive"?0:1):e.stage==="split"?e.target:o.card??o.target??999;
       }):[],
-      tag:firstB?.kind==="hong"?"hong/"+firstB.stage:xiao?"xiaoguo":reply?"xiaoguo-reply":supply!==undefined?"shenduan":q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="loyalty"?"loyalty":
+      tag:li?"dian/"+li:firstB?.kind==="hong"?"hong/"+firstB.stage:xiao?"xiaoguo":reply?"xiaoguo-reply":supply!==undefined?"shenduan":q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="loyalty"?"loyalty":
         q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="pilot"?q.options[0].steps[0].stage:"",
       shown:(g.commandHero?.shown?.card??-1)+1,
       spent:g.players.some(p=>p.general?.versionKey==="msgs-3670-classic" && p.spent?.includes("msgs-3670-classic/sk-3676")),
       blocked:g.commandHero?.restricted===g.turn.number,
-      range:firstB?.kind==="hong" && firstB.stage==="place"?firstB.card+1:supply!==undefined?supply+1:0,extra:g.loyalty?.window.quota??0,boost:g.loyalty?.window.boost??false,
+      range:partner?.kind==="draw"?partner.actor+1:firstB?.kind==="hong" && firstB.stage==="place"?firstB.card+1:supply!==undefined?supply+1:0,extra:g.loyalty?.window.quota??0,boost:g.loyalty?.window.boost??false,
       banned:g.loyalty?.ban.cards??[],...receiptCards(g),
     },
     rongBranch:g.rongResult?.branch??"",rongTarget:g.rongResult?.target??0,

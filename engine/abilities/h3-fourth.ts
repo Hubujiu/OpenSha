@@ -1,4 +1,5 @@
 export const fourth=[
+  {versionKey:"msgs-2217-classic",name:"李典",hp:3,skills:[{key:"msgs-2217-classic/sk-2220",title:"恂恂"},{key:"msgs-2217-classic/sk-2221",title:"忘隙"}]},
   {versionKey:"msgs-1983-classic",name:"曹洪",hp:4,skills:[{key:"msgs-1983-classic/sk-15408",title:"援护"},{key:"msgs-1983-classic/sk-15409",title:"决助"}]},
   {versionKey:"msgs-2224-classic",name:"乐进",hp:4,skills:[{key:"msgs-2224-classic/sk-2227",title:"骁果"}]},
   {versionKey:"msgs-3300-classic",name:"满宠",hp:3,skills:[{"key":"msgs-3300-classic/sk-3301","title":"峻刑"},{"key":"msgs-3300-classic/sk-3302","title":"御策"}]},

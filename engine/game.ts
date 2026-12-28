@@ -1,3 +1,4 @@
+import {classicDian} from "./abilities/msgs-2217.ts";
 import {openHong} from "./abilities/hong-window.ts";
 import {yuan} from "./abilities/msgs-1983.ts";
 import {queueYue} from "./abilities/msgs-2224.ts";
@@ -172,6 +173,7 @@ function enter(g: Game, phase: Phase, checked = false) {
   }
   if(phase==="draw" && g.scenario.training && has(p,"七星"))g.stack.push(matchCards(actor,"七星"));
   g.stack.push({ kind: "phaseBody", phase });
+  if(phase==="draw" && classicDian(p))g.stack.push({kind:"trait",actor,name:"恂恂"});
   phaseC(g,phase);
   if(phase==="end")queueYue(g);
   if(phase==="end")openHong(g,p,yuan);
