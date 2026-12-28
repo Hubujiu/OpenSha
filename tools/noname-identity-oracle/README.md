@@ -173,3 +173,12 @@ recorded tape is available. Actual same-host physical checker remains
 unmodified and reports observed IDs/sets separately from global proof.
 No result, proper full App replay, five-seat game, or production
 admission is claimed before this actual run.
+
+Seventh run 52216560114 (ca1e6023, job 161472420261) passed the seven
+Node tape checks including first-fault freeze, but the new Chrome glue
+fixture failed before its assertions: `installReplay is not defined`
+when accessing a separate evaluation realm. Original production build
+and App execution were skipped. Follow-up only exposes the fixture's
+own installed function explicitly to its subsequent `page.evaluate`
+call and checks the injection before proceeding. The App runner and
+validated helper are unchanged; the failure is not reclassified.
