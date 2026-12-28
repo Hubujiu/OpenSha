@@ -1,0 +1,171 @@
+{
+  "upstream": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+  "closureRegistrySha256": "050fcff9694a101857607bb57584b234e1996a1fa40d2c4a154c256dc169ca41",
+  "nodes": [
+    {
+      "qualified": "extra/drlt_duorui",
+      "path": "apps/core/character/extra/skill.js",
+      "line": 3543,
+      "propertySha256": "46c4370f0cd62805dbd6e057ccf2662d5539a1245e6a9f285fd0900f4e003f1c",
+      "blob": "36a6f906082447add0fb3a5a5e850cd40f59ae89",
+      "key": "extra/drlt_duorui@apps/core/character/extra/skill.js:3543:46c4370f0cd62805dbd6e057ccf2662d5539a1245e6a9f285fd0900f4e003f1c"
+    },
+    {
+      "qualified": "extra/duorui_clear",
+      "path": "apps/core/character/extra/skill.js",
+      "line": 3629,
+      "propertySha256": "a25c10f322a2970cd57b1c7dba1b2daa8b838e99b8007fadb5eef80675e72512",
+      "blob": "36a6f906082447add0fb3a5a5e850cd40f59ae89",
+      "key": "extra/duorui_clear@apps/core/character/extra/skill.js:3629:a25c10f322a2970cd57b1c7dba1b2daa8b838e99b8007fadb5eef80675e72512"
+    },
+    {
+      "qualified": "extra/drlt_duorui1",
+      "path": "apps/core/character/extra/skill.js",
+      "line": 3646,
+      "propertySha256": "e68801f5a92b8fae36e0fd00c842f19a8f500970cf042836e859719ec7190151",
+      "blob": "36a6f906082447add0fb3a5a5e850cd40f59ae89",
+      "key": "extra/drlt_duorui1@apps/core/character/extra/skill.js:3646:e68801f5a92b8fae36e0fd00c842f19a8f500970cf042836e859719ec7190151"
+    },
+    {
+      "qualified": "standard/biyue",
+      "path": "apps/core/character/standard/skill.js",
+      "line": 2310,
+      "propertySha256": "073fd820d5f5617c866d38fc6da12446e60cb0c016ba8e599d7691e90efeb20b",
+      "blob": "13991a191bdad451b68f453cc519349cca335236",
+      "key": "standard/biyue@apps/core/character/standard/skill.js:2310:073fd820d5f5617c866d38fc6da12446e60cb0c016ba8e599d7691e90efeb20b"
+    },
+    {
+      "qualified": "shenhua/hunzi",
+      "path": "apps/core/character/shenhua/skill.js",
+      "line": 4467,
+      "propertySha256": "32ea1e4705b91c89db08798a4509673d239cf32c0553d62804ec194bc7667037",
+      "blob": "a6baa41fb369cfe3afcf69d1bee53ded852cef90",
+      "key": "shenhua/hunzi@apps/core/character/shenhua/skill.js:4467:32ea1e4705b91c89db08798a4509673d239cf32c0553d62804ec194bc7667037"
+    },
+    {
+      "qualified": "refresh/reyingzi",
+      "path": "apps/core/character/refresh/skill.js",
+      "line": 16086,
+      "propertySha256": "dd09328f77a3f44e27a2a55807c00dc9ab1ba64d7c01a9d8ac9cb9da81adc208",
+      "blob": "62259b44b3a28e5ce0f8ec83657b3ec743761542",
+      "key": "refresh/reyingzi@apps/core/character/refresh/skill.js:16086:dd09328f77a3f44e27a2a55807c00dc9ab1ba64d7c01a9d8ac9cb9da81adc208"
+    },
+    {
+      "qualified": "shenhua/gzyinghun",
+      "path": "apps/core/character/shenhua/skill.js",
+      "line": 6049,
+      "propertySha256": "b41651a57e99b9516885a75ea546e019d629393b790d3a10e81474e912d4a3f9",
+      "blob": "a6baa41fb369cfe3afcf69d1bee53ded852cef90",
+      "key": "shenhua/gzyinghun@apps/core/character/shenhua/skill.js:6049:b41651a57e99b9516885a75ea546e019d629393b790d3a10e81474e912d4a3f9"
+    },
+    {
+      "qualified": "standard/yingzi",
+      "path": "apps/core/character/standard/skill.js",
+      "line": 1717,
+      "propertySha256": "f7e93412a27f7fbe0ef3e4c44b3a02f8f669e86fb2cbbacf7bae0fc102490823",
+      "blob": "13991a191bdad451b68f453cc519349cca335236",
+      "key": "standard/yingzi@apps/core/character/standard/skill.js:1717:f7e93412a27f7fbe0ef3e4c44b3a02f8f669e86fb2cbbacf7bae0fc102490823"
+    },
+    {
+      "qualified": "shenhua/zhiba",
+      "path": "apps/core/character/shenhua/skill.js",
+      "line": 4507,
+      "propertySha256": "42684b37043d3afbe14cb43e8ce49e93c31764cb0b8625d3203a976ed0c77ed2",
+      "blob": "a6baa41fb369cfe3afcf69d1bee53ded852cef90",
+      "key": "shenhua/zhiba@apps/core/character/shenhua/skill.js:4507:42684b37043d3afbe14cb43e8ce49e93c31764cb0b8625d3203a976ed0c77ed2"
+    },
+    {
+      "qualified": "shenhua/zhiba_global",
+      "path": "apps/core/character/shenhua/skill.js",
+      "line": 4516,
+      "propertySha256": "fb0912168881f839959bb888fab00de0b09a54adfcc0e36e9c0e05fbf608a744",
+      "blob": "a6baa41fb369cfe3afcf69d1bee53ded852cef90",
+      "key": "shenhua/zhiba_global@apps/core/character/shenhua/skill.js:4516:fb0912168881f839959bb888fab00de0b09a54adfcc0e36e9c0e05fbf608a744"
+    }
+  ],
+  "edges": [
+    {
+      "from": "extra/drlt_duorui@apps/core/character/extra/skill.js:3543:46c4370f0cd62805dbd6e057ccf2662d5539a1245e6a9f285fd0900f4e003f1c",
+      "kind": "group",
+      "to": "extra/duorui_clear@apps/core/character/extra/skill.js:3629:a25c10f322a2970cd57b1c7dba1b2daa8b838e99b8007fadb5eef80675e72512"
+    },
+    {
+      "from": "extra/drlt_duorui@apps/core/character/extra/skill.js:3543:46c4370f0cd62805dbd6e057ccf2662d5539a1245e6a9f285fd0900f4e003f1c",
+      "kind": "call:addTempSkill",
+      "to": "extra/drlt_duorui1@apps/core/character/extra/skill.js:3646:e68801f5a92b8fae36e0fd00c842f19a8f500970cf042836e859719ec7190151"
+    },
+    {
+      "from": "shenhua/hunzi@apps/core/character/shenhua/skill.js:4467:32ea1e4705b91c89db08798a4509673d239cf32c0553d62804ec194bc7667037",
+      "kind": "call:addSkills",
+      "to": "refresh/reyingzi@apps/core/character/refresh/skill.js:16086:dd09328f77a3f44e27a2a55807c00dc9ab1ba64d7c01a9d8ac9cb9da81adc208"
+    },
+    {
+      "from": "shenhua/hunzi@apps/core/character/shenhua/skill.js:4467:32ea1e4705b91c89db08798a4509673d239cf32c0553d62804ec194bc7667037",
+      "kind": "call:addSkills",
+      "to": "shenhua/gzyinghun@apps/core/character/shenhua/skill.js:6049:b41651a57e99b9516885a75ea546e019d629393b790d3a10e81474e912d4a3f9"
+    },
+    {
+      "from": "shenhua/zhiba@apps/core/character/shenhua/skill.js:4507:42684b37043d3afbe14cb43e8ce49e93c31764cb0b8625d3203a976ed0c77ed2",
+      "kind": "global",
+      "to": "shenhua/zhiba_global@apps/core/character/shenhua/skill.js:4516:fb0912168881f839959bb888fab00de0b09a54adfcc0e36e9c0e05fbf608a744"
+    },
+    {
+      "from": "shenhua/zhiba@apps/core/character/shenhua/skill.js:4507:42684b37043d3afbe14cb43e8ce49e93c31764cb0b8625d3203a976ed0c77ed2",
+      "kind": "subSkill",
+      "to": "shenhua/zhiba_global@apps/core/character/shenhua/skill.js:4516:fb0912168881f839959bb888fab00de0b09a54adfcc0e36e9c0e05fbf608a744"
+    }
+  ],
+  "sourceMethods": {
+    "path": "apps/core/noname/library/element/player.js",
+    "addTempSkill": [
+      11981,
+      12029
+    ],
+    "removeSkill": [
+      11849,
+      11937
+    ],
+    "awakenSkill": [
+      11569,
+      11582
+    ],
+    "blob": "4351b4824b6c4b7128d1009d9c981271734c78fe"
+  },
+  "sourceCharacterBindings": {
+    "shen_zhangliao": {
+      "qualified": "extra/drlt_duorui",
+      "path": "apps/core/character/extra/character.js",
+      "blob": "82ebc993ec038c6406c12a7da3bc860cae4e3ff9",
+      "line": 77
+    },
+    "diaochan": {
+      "qualified": "standard/biyue",
+      "path": "apps/core/character/standard/character.js",
+      "blob": "64695767a3fb90dcf0c946028dc2c4c9f7473a1a",
+      "line": 184
+    },
+    "sunce": {
+      "qualified": "shenhua/hunzi",
+      "path": "apps/core/character/shenhua/character.js",
+      "blob": "57c844d1884e07e531c58a6ab40ce2e461f8e81f",
+      "line": 191
+    }
+  },
+  "sourceAuthorityScope": "static exact nodes/dependencies only; no arbitrary grant, source scheduling or full source lifecycle proof",
+  "sourceNameEvidence": [
+    {
+      "qualified": "standard/yingzi",
+      "path": "apps/core/character/standard/translate.js",
+      "blob": "e0662a1c7bab20d2b0639f78a83493b5d1a74503",
+      "line": 75,
+      "display": "英姿"
+    },
+    {
+      "qualified": "refresh/reyingzi",
+      "path": "apps/core/character/refresh/translate.js",
+      "blob": "30c8ba60c96a7c0a22732b8dedac0adc768609fd",
+      "line": 169,
+      "display": "英姿"
+    }
+  ]
+}

@@ -5,7 +5,7 @@ on:
       - 'tools/noname-native/**'
       - '.github/workflows/noname-native-test.yml'
   push:
-    branches: [coord/noname-native-lowering, coord/noname-native-ir1, coord/noname-native-draw-stage, coord/noname-native-physical-cost]
+    branches: [coord/noname-native-lowering, coord/noname-native-ir1, coord/noname-native-draw-stage, coord/noname-native-physical-cost, coord/noname-native-lifecycle]
     paths:
       - 'tools/noname-native/**'
       - '.github/workflows/noname-native-test.yml'
@@ -49,3 +49,5 @@ jobs:
           git -C "$RUNNER_TEMP/choice-bridge-reference" checkout --detach FETCH_HEAD
       - name: Actual native physical selection and delayed cost
         run: node tools/noname-native/physical-cost-probe.mjs "$RUNNER_TEMP/native-reference" "$RUNNER_TEMP/choice-bridge-reference"
+      - name: Actual native lifecycle provenance and replay
+        run: node tools/noname-native/lifecycle-probe.mjs "$RUNNER_TEMP/native-reference"

@@ -1,0 +1,132 @@
+{
+  "scope": "actual native historical laboratory lifecycle command/replay witness; static source graph exact IDs not upstream runtime equivalence",
+  "sourceDigest": "d29aa3f3b32a8d2a1c160eb76ed235e14a51778e3ef95a5f0e0a3e777e3b145a",
+  "graphRejects": 11,
+  "matches": [
+    {
+      "kind": "loan",
+      "seed": 0,
+      "steps": 256,
+      "result": 2,
+      "grantTurn": 1,
+      "borrowed": 1,
+      "suppressed": 1,
+      "donorAfter": 2,
+      "borrowerAfter": 19,
+      "awakenTurn": 0,
+      "awakeningTriggers": 0,
+      "postDraw": 0,
+      "liveRejects": 5,
+      "checkpointRejects": 19,
+      "restores": 3,
+      "cancelForks": 1,
+      "receipts": [
+        {
+          "id": "42ca3c189c3ec333f44f8eaae296e15667490fdfe896240d65f92347582a51fb",
+          "kind": "grant",
+          "revision": 3,
+          "turn": 1,
+          "owner": 0,
+          "target": 1,
+          "skill": "闭月",
+          "grantSource": "extra/drlt_duorui@apps/core/character/extra/skill.js:3543:46c4370f0cd62805dbd6e057ccf2662d5539a1245e6a9f285fd0900f4e003f1c",
+          "borrowedSource": "standard/biyue@apps/core/character/standard/skill.js:2310:073fd820d5f5617c866d38fc6da12446e60cb0c016ba8e599d7691e90efeb20b",
+          "requestRevision": 2,
+          "requestTurn": 1,
+          "slot": "weapon",
+          "physical": null,
+          "term": {
+            "native": "target-turn-end/death/owner-silence/match-end",
+            "source": "target phaseAfter/dieAfter; source scheduling held"
+          }
+        },
+        {
+          "id": "81f3b72bb85bbc4b4d0307f9cfce2aa1001ef8df168e8e57756f8da95e6b6ade",
+          "kind": "remove",
+          "revision": 12,
+          "turn": 3,
+          "grantId": "42ca3c189c3ec333f44f8eaae296e15667490fdfe896240d65f92347582a51fb",
+          "owner": 0,
+          "target": 1,
+          "grantSource": "extra/drlt_duorui@apps/core/character/extra/skill.js:3543:46c4370f0cd62805dbd6e057ccf2662d5539a1245e6a9f285fd0900f4e003f1c",
+          "borrowedSource": "standard/biyue@apps/core/character/standard/skill.js:2310:073fd820d5f5617c866d38fc6da12446e60cb0c016ba8e599d7691e90efeb20b",
+          "reason": "target-turn-end"
+        },
+        {
+          "id": "63e5d1307b20e6e97e53fb959d1748dea1a34861cbad7c34452ef8b344e6dbd6",
+          "kind": "cancel",
+          "revision": 35,
+          "turn": 7,
+          "owner": 0,
+          "target": 1,
+          "source": "extra/drlt_duorui@apps/core/character/extra/skill.js:3543:46c4370f0cd62805dbd6e057ccf2662d5539a1245e6a9f285fd0900f4e003f1c",
+          "requestRevision": 34
+        },
+        {
+          "id": "7854fe7cc84f9da00176d2d39132cc7c91f45aba7e670531a8c4d5b621bba733",
+          "kind": "cancel",
+          "revision": 119,
+          "turn": 20,
+          "owner": 0,
+          "target": 2,
+          "source": "extra/drlt_duorui@apps/core/character/extra/skill.js:3543:46c4370f0cd62805dbd6e057ccf2662d5539a1245e6a9f285fd0900f4e003f1c",
+          "requestRevision": 118
+        },
+        {
+          "id": "3236afc388907fcf99ca81b710c1fb88c27b738eebaceb04be20ea38e46c148f",
+          "kind": "cancel",
+          "revision": 242,
+          "turn": 40,
+          "owner": 0,
+          "target": 2,
+          "source": "extra/drlt_duorui@apps/core/character/extra/skill.js:3543:46c4370f0cd62805dbd6e057ccf2662d5539a1245e6a9f285fd0900f4e003f1c",
+          "requestRevision": 241
+        }
+      ],
+      "save": "92bbc561f26ac46ea5b6ae90ce02829e865b1e89089e909c75daee64acc8abde",
+      "trace": "73ed30e63e0714b1bd01a2cdda562776a3746d712da4ba36f2464b74c291c3e2"
+    },
+    {
+      "kind": "awaken",
+      "seed": 0,
+      "steps": 122,
+      "result": 2,
+      "grantTurn": 0,
+      "borrowed": 0,
+      "suppressed": 0,
+      "donorAfter": 0,
+      "borrowerAfter": 0,
+      "awakenTurn": 7,
+      "awakeningTriggers": 4,
+      "postDraw": 2,
+      "liveRejects": 1,
+      "checkpointRejects": 12,
+      "restores": 2,
+      "cancelForks": 0,
+      "receipts": [
+        {
+          "id": "8e8709342573165fa6cfe274689253947d417dfbc33de379c3536c0e23651d7e",
+          "kind": "awaken",
+          "revision": 39,
+          "turn": 7,
+          "owner": 0,
+          "nativeSource": "魂姿",
+          "source": "shenhua/hunzi@apps/core/character/shenhua/skill.js:4467:32ea1e4705b91c89db08798a4509673d239cf32c0553d62804ec194bc7667037",
+          "nativeGrants": [
+            "native-training/英姿",
+            "native-training/英魂"
+          ],
+          "sourceDerivations": [
+            "refresh/reyingzi@apps/core/character/refresh/skill.js:16086:dd09328f77a3f44e27a2a55807c00dc9ab1ba64d7c01a9d8ac9cb9da81adc208",
+            "shenhua/gzyinghun@apps/core/character/shenhua/skill.js:6049:b41651a57e99b9516885a75ea546e019d629393b790d3a10e81474e912d4a3f9"
+          ],
+          "sourceGrantMapping": "held-distinct-internal-ids",
+          "maxHpBefore": 4,
+          "maxHpAfter": 3
+        }
+      ],
+      "save": "823708434368400b58079fd6e2708a30a7c47dd48e2d9d1041d8877fe87d1f52",
+      "trace": "be62175e41ca7a6ca67e48f237835874683e93a1004c5acdacc81e786907199c"
+    }
+  ]
+}
