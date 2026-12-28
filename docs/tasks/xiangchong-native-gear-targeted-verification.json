@@ -1,0 +1,78 @@
+{
+  "candidate": {
+    "sha": "d52b901162eff5a7c999afc8d55b98642fe9b9c4",
+    "tree": "5f4424736c8d2d1ae1f7ea4b7622eb8130af1ddc"
+  },
+  "run": 52203905468,
+  "job": 161431834204,
+  "standard": false,
+  "actual": {
+    "xcVerification": true,
+    "elapsedMs": 15393,
+    "games": 4,
+    "steps": 1180,
+    "negative": [
+      "erase entire owner projection after actual draft",
+      "forge owner for true single payment",
+      "single payment receipt has false physical source",
+      "duplicate track receipt for the same single action",
+      "forge single payment during a real private choice",
+      "erase actual retained physical payment across nested choice",
+      "rewrite already paid original revision",
+      "direct single discard falsely claims a response provenance",
+      "direct dismantle hold has no witnessed prior transfer",
+      "hold names the wrong current compensating seat",
+      "refund once-per-other-turn budget after real compensation",
+      "erase required cumulative compensation debt",
+      "random compensation card falsely attributed to another physical seat",
+      "physical returned equipment never genuinely equipped",
+      "actual preparation cannot pay another card",
+      "duplicate the same preparation debt payment",
+      "cannot clear remaining debt while actual payable cards exist",
+      "Muzhen two gifts are distinct physical cards",
+      "Muzhen gift equipment has false physical recipient",
+      "Muzhen cannot refund the first mode's spent quota",
+      "Muzhen cannot refund the second mode's spent quota",
+      "Muzhen placed equipment cannot replace a fabricated target",
+      "Muzhen random hand receipt cannot claim an unrelated card",
+      "private staging cannot invent a different carried physical card",
+      "actual cancellation cannot spend a hidden quota",
+      "equipped source cannot be claimed to have left the hand"
+    ],
+    "scopeControls": 6,
+    "decodeControls": 7,
+    "cancellationPrefixes": 32,
+    "cancellationMoves": 920,
+    "retainedFrames": 1180,
+    "actualSkillAddresses": 67
+  },
+  "productionUnchangedFrom": {
+    "sha": "4c0f2e4bf2040c5dcf76fe7faa1415c153191d99",
+    "tree": "907c75c403a02a1b60bdaa9c0713155ea3269db6",
+    "fullFocusedRun": 52202922044,
+    "job": 161428661810,
+    "priorEvidence": "a5ea6af67ac0ac953ba4c8a1a90db79689b75ca2"
+  },
+  "edgeSource": {
+    "sha": "62a7fad46b3b5f7018e4357a57991c0d7b4dfc06",
+    "run": 52202204179,
+    "job": 161426362167,
+    "nonemptySeed": 2,
+    "steps": 200,
+    "physicalRevisions": [
+      9,
+      151,
+      182
+    ],
+    "trace": "65ff3768219907bf92bd6209d26b0a7c1495408c8bde88de063a995a4d463bc7",
+    "save": "b90bc559d46d0f6bcb0c70c0be1f5923f4228321035ab4672300754a3e3bdb44",
+    "observationOnlyEmptySeed": 10,
+    "evidence": "84ff699d0eed2ff9d3fa6648cf754197505c9569"
+  },
+  "holds": [
+    "Ice sword multi-card loss grouping, treasure-cargo, delegated and complex timing still require source and real proof",
+    "Off-turn use Borrowed Blade proven across nested window; actual rescue submission seen without independently observed hold",
+    "Empty-hand target native observation only; official ruling not independently settled",
+    "No authorized portraits or audio/playback, current ranked, independent complete hero acceptance or standard aggregate CI"
+  ]
+}
