@@ -1,0 +1,1025 @@
+{
+  "status": "actual isolated native scheduler core oracle green; not full application",
+  "source": {
+    "repo": "libnoname/noname",
+    "ref": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+    "tree": "295b698d6407be077fbb1d3b25c6d5237e4f1490"
+  },
+  "candidate": {
+    "sha": "d770c4c374aff1fcb0355c7745787d6c1d6625b3",
+    "tree": "c5b4a6efd133c8bdfdb5a4df99e3343ad5fc12b2"
+  },
+  "workflow": "2cc0bef2ca3649b52591e2f290e6985d9629a99a",
+  "run": 52208038423,
+  "job": 161445058668,
+  "result": "success",
+  "sourceBlobs": [
+    {
+      "path": "apps/core/noname/game/index.js",
+      "blob": "4104a4ef8ca604094676ee3479e897dfd142ff3c"
+    },
+    {
+      "path": "apps/core/noname/get/index.js",
+      "blob": "2aa678d3d8be792ec9972784fe00c9f9192797b5"
+    },
+    {
+      "path": "apps/core/noname/init/polyfill.ts",
+      "blob": "dc294b901be574894ebb731b19ebdd0cd7e98d44"
+    },
+    {
+      "path": "apps/core/noname/library/element/GameEvent/GameEventManager.ts",
+      "blob": "e4794554f55676e28ba401bdac876f5f6b1d08dc"
+    },
+    {
+      "path": "apps/core/noname/library/element/GameEvent/compilers/ArrayCompiler.ts",
+      "blob": "284eb4e6a2bb4d5045597b40f2e4f4c14e44c303"
+    },
+    {
+      "path": "apps/core/noname/library/element/GameEvent/compilers/AsyncCompiler.ts",
+      "blob": "03b5a09e3e0a97291a5127f9c37aaaff42d8782e"
+    },
+    {
+      "path": "apps/core/noname/library/element/GameEvent/compilers/ContentCompiler.ts",
+      "blob": "65ba47ca9db78de8cfdfaa548a7853beda3237af"
+    },
+    {
+      "path": "apps/core/noname/library/element/GameEvent/compilers/ContentCompilerBase.ts",
+      "blob": "c7cdc6a08943539f4c299cca9f373dfba826460b"
+    },
+    {
+      "path": "apps/core/noname/library/element/GameEvent/compilers/IContentCompiler.ts",
+      "blob": "2f1482240cbc15e59a8954ca9c235ddc9ba52029"
+    },
+    {
+      "path": "apps/core/noname/library/element/GameEvent/compilers/StepCompiler.ts",
+      "blob": "254fce8da89d62706eb29f502e37024e84060d3c"
+    },
+    {
+      "path": "apps/core/noname/library/element/content.ts",
+      "blob": "b8bbd780a0085f8d6a9ae54787bf9583e8633bc0"
+    },
+    {
+      "path": "apps/core/noname/library/element/gameEvent.ts",
+      "blob": "c5282df24855b47bd60eaf3774230a2ffbabc640"
+    },
+    {
+      "path": "apps/core/noname/library/element/player.js",
+      "blob": "4351b4824b6c4b7128d1009d9c981271734c78fe"
+    },
+    {
+      "path": "apps/core/noname/library/index.js",
+      "blob": "7f87dd7b19c2ab8d5e029d61e127353fdd0b81d5"
+    }
+  ],
+  "actualRanges": [
+    {
+      "path": "init/polyfill.ts",
+      "from": 430,
+      "to": 519,
+      "sha256": "3f14d21ea581f80336569534da7e1c96193047ea9c8379d91457fc99bae6ed63"
+    },
+    {
+      "path": "init/polyfill.ts",
+      "from": 600,
+      "to": 614,
+      "sha256": "c6872070b5956a7f5878624597ecdf01a345a666998778c1fb336adbd266e2ce"
+    },
+    {
+      "path": "get/index.js",
+      "from": 3213,
+      "to": 3283,
+      "sha256": "92b55a9f5ddf55ba8deecb09486eba283a8541d018233a875cbc49ebc09733b1"
+    },
+    {
+      "path": "get/index.js",
+      "from": 621,
+      "to": 647,
+      "sha256": "df315f9c29e709d0c1be4cb2b30e72a8d31d4d72f5ff68d5fdf427968bafa5f5"
+    },
+    {
+      "path": "get/index.js",
+      "from": 3665,
+      "to": 3779,
+      "sha256": "0e6fbec6a502f3d2d82b24f16b8cf40879a731167fae6613337d8c083389ef5a"
+    },
+    {
+      "path": "library/index.js",
+      "from": 10679,
+      "to": 10775,
+      "sha256": "a252a8258d813eb81d4e9a24eba7331ba1f5be7119bc143ddeaeb034b99b14c6"
+    },
+    {
+      "path": "library/index.js",
+      "from": 11810,
+      "to": 11821,
+      "sha256": "a040a598e9ad0c57786fbbfc74f8403dcaecfb574839b5b1cd93814b54549aed"
+    },
+    {
+      "path": "game/index.js",
+      "from": 6011,
+      "to": 6020,
+      "sha256": "4fd0ed828c5cabf3a155e9cc22559c4907fc26f24050d74dc49056960b12b23f"
+    },
+    {
+      "path": "game/index.js",
+      "from": 5983,
+      "to": 6004,
+      "sha256": "80a35a60fc31a26d8d3afaf4718a779d29dce9b0d1b6fbf7ed60efb30b10bbaa"
+    },
+    {
+      "path": "game/index.js",
+      "from": 10165,
+      "to": 10186,
+      "sha256": "8362886553202913f1ab841e506853eb780b274fc0ca24a9774a096812e950fd"
+    },
+    {
+      "path": "game/index.js",
+      "from": 1291,
+      "to": 1310,
+      "sha256": "9fbb8a571fb928a96fb5714dbc782f86ecb7c9e9e35d06c10712a9fa989b3e08"
+    },
+    {
+      "path": "library/element/player.js",
+      "from": 6918,
+      "to": 6954,
+      "sha256": "46456c83efb92dc29e6ab5af7f795a0e643465d3b7620a148804e8393e9d11c2"
+    }
+  ],
+  "sourceModuleTranspiler": "TypeScript 5.9.3 transpileModule (type erasure only for whole imported TS source); exact source blobs and extracted complete ranges hashed; emitted transformed JS byte hashes not separately logged in this run",
+  "scope": {
+    "source": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+    "verifiedBlobs": 14,
+    "nativeRanges": [
+      {
+        "path": "init/polyfill.ts",
+        "from": 430,
+        "to": 519,
+        "sha256": "3f14d21ea581f80336569534da7e1c96193047ea9c8379d91457fc99bae6ed63"
+      },
+      {
+        "path": "init/polyfill.ts",
+        "from": 600,
+        "to": 614,
+        "sha256": "c6872070b5956a7f5878624597ecdf01a345a666998778c1fb336adbd266e2ce"
+      },
+      {
+        "path": "get/index.js",
+        "from": 3213,
+        "to": 3283,
+        "sha256": "92b55a9f5ddf55ba8deecb09486eba283a8541d018233a875cbc49ebc09733b1"
+      },
+      {
+        "path": "get/index.js",
+        "from": 621,
+        "to": 647,
+        "sha256": "df315f9c29e709d0c1be4cb2b30e72a8d31d4d72f5ff68d5fdf427968bafa5f5"
+      },
+      {
+        "path": "get/index.js",
+        "from": 3665,
+        "to": 3779,
+        "sha256": "0e6fbec6a502f3d2d82b24f16b8cf40879a731167fae6613337d8c083389ef5a"
+      },
+      {
+        "path": "library/index.js",
+        "from": 10679,
+        "to": 10775,
+        "sha256": "a252a8258d813eb81d4e9a24eba7331ba1f5be7119bc143ddeaeb034b99b14c6"
+      },
+      {
+        "path": "library/index.js",
+        "from": 11810,
+        "to": 11821,
+        "sha256": "a040a598e9ad0c57786fbbfc74f8403dcaecfb574839b5b1cd93814b54549aed"
+      },
+      {
+        "path": "game/index.js",
+        "from": 6011,
+        "to": 6020,
+        "sha256": "4fd0ed828c5cabf3a155e9cc22559c4907fc26f24050d74dc49056960b12b23f"
+      },
+      {
+        "path": "game/index.js",
+        "from": 5983,
+        "to": 6004,
+        "sha256": "80a35a60fc31a26d8d3afaf4718a779d29dce9b0d1b6fbf7ed60efb30b10bbaa"
+      },
+      {
+        "path": "game/index.js",
+        "from": 10165,
+        "to": 10186,
+        "sha256": "8362886553202913f1ab841e506853eb780b274fc0ca24a9774a096812e950fd"
+      },
+      {
+        "path": "game/index.js",
+        "from": 1291,
+        "to": 1310,
+        "sha256": "9fbb8a571fb928a96fb5714dbc782f86ecb7c9e9e35d06c10712a9fa989b3e08"
+      },
+      {
+        "path": "library/element/player.js",
+        "from": 6918,
+        "to": 6954,
+        "sha256": "46456c83efb92dc29e6ab5af7f795a0e643465d3b7620a148804e8393e9d11c2"
+      }
+    ],
+    "redirectedImports": 10,
+    "scenarios": 3,
+    "commits": [
+      7,
+      4,
+      7
+    ],
+    "actualNativeCoreExecuted": true,
+    "fullApplicationExecuted": false,
+    "syntheticOuterPlayersSkillsAndInput": true
+  },
+  "scenarios": [
+    {
+      "name": "phase-before-source",
+      "phase": "C",
+      "source": "A",
+      "groups": [
+        {
+          "owner": "firstDo",
+          "done": [
+            {
+              "skill": "firstB",
+              "owner": "B",
+              "indexed": null
+            }
+          ],
+          "pending": []
+        },
+        {
+          "owner": "C",
+          "done": [
+            {
+              "skill": "cTwo",
+              "owner": "C",
+              "indexed": null
+            },
+            {
+              "skill": "cOne",
+              "owner": "C",
+              "indexed": null
+            }
+          ],
+          "pending": []
+        },
+        {
+          "owner": "A",
+          "done": [
+            {
+              "skill": "aHigh",
+              "owner": "A",
+              "indexed": null
+            }
+          ],
+          "pending": []
+        },
+        {
+          "owner": "B",
+          "done": [
+            {
+              "skill": "bIndexed",
+              "owner": "B",
+              "indexed": true
+            },
+            {
+              "skill": "bIndexed",
+              "owner": "B",
+              "indexed": true
+            }
+          ],
+          "pending": []
+        },
+        {
+          "owner": "lastDo",
+          "done": [
+            {
+              "skill": "lastA",
+              "owner": "A",
+              "indexed": null
+            }
+          ],
+          "pending": []
+        }
+      ],
+      "choices": [
+        {
+          "event": "chooseControl",
+          "owner": "C",
+          "controls": [
+            "cOne",
+            "cTwo"
+          ],
+          "parent": "arrangeTrigger"
+        }
+      ],
+      "commits": [
+        {
+          "skill": "firstB",
+          "owner": "B",
+          "event": "firstB",
+          "parent": "trigger",
+          "indexed": null
+        },
+        {
+          "skill": "cTwo",
+          "owner": "C",
+          "event": "cTwo",
+          "parent": "trigger",
+          "indexed": null
+        },
+        {
+          "skill": "cOne",
+          "owner": "C",
+          "event": "cOne",
+          "parent": "trigger",
+          "indexed": null
+        },
+        {
+          "skill": "aHigh",
+          "owner": "A",
+          "event": "aHigh",
+          "parent": "trigger",
+          "indexed": null
+        },
+        {
+          "skill": "bIndexed",
+          "owner": "B",
+          "event": "bIndexed",
+          "parent": "trigger",
+          "indexed": true
+        },
+        {
+          "skill": "bIndexed",
+          "owner": "B",
+          "event": "bIndexed",
+          "parent": "trigger",
+          "indexed": true
+        },
+        {
+          "skill": "lastA",
+          "owner": "A",
+          "event": "lastA",
+          "parent": "trigger",
+          "indexed": null
+        }
+      ],
+      "costs": [
+        {
+          "owner": "B",
+          "indexed": true
+        },
+        {
+          "owner": "B",
+          "indexed": true
+        }
+      ],
+      "nativeHistory": [
+        {
+          "name": "oracleRoot",
+          "player": "B",
+          "parent": null,
+          "index": null,
+          "result": null
+        },
+        {
+          "name": "arrangeTrigger",
+          "player": null,
+          "parent": "oracleRoot",
+          "index": null,
+          "result": null
+        },
+        {
+          "name": "trigger",
+          "player": "B",
+          "parent": "arrangeTrigger",
+          "index": null,
+          "result": null
+        },
+        {
+          "name": "firstB",
+          "player": "B",
+          "parent": "trigger",
+          "index": null,
+          "result": null
+        },
+        {
+          "name": "chooseControl",
+          "player": "C",
+          "parent": "arrangeTrigger",
+          "index": 1,
+          "result": null
+        },
+        {
+          "name": "trigger",
+          "player": "C",
+          "parent": "arrangeTrigger",
+          "index": null,
+          "result": null
+        },
+        {
+          "name": "cTwo",
+          "player": "C",
+          "parent": "trigger",
+          "index": null,
+          "result": null
+        },
+        {
+          "name": "trigger",
+          "player": "C",
+          "parent": "arrangeTrigger",
+          "index": null,
+          "result": null
+        },
+        {
+          "name": "cOne",
+          "player": "C",
+          "parent": "trigger",
+          "index": null,
+          "result": null
+        },
+        {
+          "name": "trigger",
+          "player": "A",
+          "parent": "arrangeTrigger",
+          "index": null,
+          "result": null
+        },
+        {
+          "name": "aHigh",
+          "player": "A",
+          "parent": "trigger",
+          "index": null,
+          "result": null
+        },
+        {
+          "name": "trigger",
+          "player": "B",
+          "parent": "arrangeTrigger",
+          "index": null,
+          "result": null
+        },
+        {
+          "name": "bIndexed_cost",
+          "player": "B",
+          "parent": "trigger",
+          "index": null,
+          "result": null
+        },
+        {
+          "name": "bIndexed",
+          "player": "B",
+          "parent": "trigger",
+          "index": null,
+          "result": null
+        },
+        {
+          "name": "trigger",
+          "player": "B",
+          "parent": "arrangeTrigger",
+          "index": null,
+          "result": null
+        },
+        {
+          "name": "bIndexed_cost",
+          "player": "B",
+          "parent": "trigger",
+          "index": null,
+          "result": null
+        },
+        {
+          "name": "bIndexed",
+          "player": "B",
+          "parent": "trigger",
+          "index": null,
+          "result": null
+        },
+        {
+          "name": "trigger",
+          "player": "A",
+          "parent": "arrangeTrigger",
+          "index": null,
+          "result": null
+        },
+        {
+          "name": "lastA",
+          "player": "A",
+          "parent": "trigger",
+          "index": null,
+          "result": null
+        }
+      ]
+    },
+    {
+      "name": "recheck-and-index-cancel",
+      "phase": "C",
+      "source": "A",
+      "groups": [
+        {
+          "owner": "firstDo",
+          "done": [
+            {
+              "skill": "firstB",
+              "owner": "B",
+              "indexed": null
+            }
+          ],
+          "pending": []
+        },
+        {
+          "owner": "C",
+          "done": [
+            {
+              "skill": "cTwo",
+              "owner": "C",
+              "indexed": null
+            }
+          ],
+          "pending": [
+            "cOne"
+          ]
+        },
+        {
+          "owner": "A",
+          "done": [
+            {
+              "skill": "aHigh",
+              "owner": "A",
+              "indexed": null
+            }
+          ],
+          "pending": []
+        },
+        {
+          "owner": "B",
+          "done": [
+            {
+              "skill": "bIndexed",
+              "owner": "B",
+              "indexed": true
+            },
+            {
+              "skill": "bIndexed",
+              "owner": "B",
+              "indexed": true
+            }
+          ],
+          "pending": []
+        },
+        {
+          "owner": "lastDo",
+          "done": [
+            {
+              "skill": "lastA",
+              "owner": "A",
+              "indexed": null
+            }
+          ],
+          "pending": []
+        }
+      ],
+      "choices": [
+        {
+          "event": "chooseControl",
+          "owner": "C",
+          "controls": [
+            "cOne",
+            "cTwo"
+          ],
+          "parent": "arrangeTrigger"
+        }
+      ],
+      "commits": [
+        {
+          "skill": "firstB",
+          "owner": "B",
+          "event": "firstB",
+          "parent": "trigger",
+          "indexed": null
+        },
+        {
+          "skill": "cTwo",
+          "owner": "C",
+          "event": "cTwo",
+          "parent": "trigger",
+          "indexed": null
+        },
+        {
+          "skill": "aHigh",
+          "owner": "A",
+          "event": "aHigh",
+          "parent": "trigger",
+          "indexed": null
+        },
+        {
+          "skill": "lastA",
+          "owner": "A",
+          "event": "lastA",
+          "parent": "trigger",
+          "indexed": null
+        }
+      ],
+      "costs": [
+        {
+          "owner": "B",
+          "indexed": true
+        }
+      ],
+      "nativeHistory": [
+        {
+          "name": "oracleRoot",
+          "player": "B",
+          "parent": null,
+          "index": null,
+          "result": null
+        },
+        {
+          "name": "arrangeTrigger",
+          "player": null,
+          "parent": "oracleRoot",
+          "index": null,
+          "result": null
+        },
+        {
+          "name": "trigger",
+          "player": "B",
+          "parent": "arrangeTrigger",
+          "index": null,
+          "result": null
+        },
+        {
+          "name": "firstB",
+          "player": "B",
+          "parent": "trigger",
+          "index": null,
+          "result": null
+        },
+        {
+          "name": "chooseControl",
+          "player": "C",
+          "parent": "arrangeTrigger",
+          "index": 1,
+          "result": null
+        },
+        {
+          "name": "trigger",
+          "player": "C",
+          "parent": "arrangeTrigger",
+          "index": null,
+          "result": null
+        },
+        {
+          "name": "cTwo",
+          "player": "C",
+          "parent": "trigger",
+          "index": null,
+          "result": null
+        },
+        {
+          "name": "trigger",
+          "player": "A",
+          "parent": "arrangeTrigger",
+          "index": null,
+          "result": null
+        },
+        {
+          "name": "aHigh",
+          "player": "A",
+          "parent": "trigger",
+          "index": null,
+          "result": null
+        },
+        {
+          "name": "trigger",
+          "player": "B",
+          "parent": "arrangeTrigger",
+          "index": null,
+          "result": "cancelled"
+        },
+        {
+          "name": "bIndexed_cost",
+          "player": "B",
+          "parent": "trigger",
+          "index": null,
+          "result": null
+        },
+        {
+          "name": "trigger",
+          "player": "A",
+          "parent": "arrangeTrigger",
+          "index": null,
+          "result": null
+        },
+        {
+          "name": "lastA",
+          "player": "A",
+          "parent": "trigger",
+          "index": null,
+          "result": null
+        }
+      ]
+    },
+    {
+      "name": "source-fallback",
+      "phase": null,
+      "source": "A",
+      "groups": [
+        {
+          "owner": "firstDo",
+          "done": [
+            {
+              "skill": "firstB",
+              "owner": "B",
+              "indexed": null
+            }
+          ],
+          "pending": []
+        },
+        {
+          "owner": "A",
+          "done": [
+            {
+              "skill": "aHigh",
+              "owner": "A",
+              "indexed": null
+            }
+          ],
+          "pending": []
+        },
+        {
+          "owner": "B",
+          "done": [
+            {
+              "skill": "bIndexed",
+              "owner": "B",
+              "indexed": true
+            },
+            {
+              "skill": "bIndexed",
+              "owner": "B",
+              "indexed": true
+            }
+          ],
+          "pending": []
+        },
+        {
+          "owner": "C",
+          "done": [
+            {
+              "skill": "cTwo",
+              "owner": "C",
+              "indexed": null
+            },
+            {
+              "skill": "cOne",
+              "owner": "C",
+              "indexed": null
+            }
+          ],
+          "pending": []
+        },
+        {
+          "owner": "lastDo",
+          "done": [
+            {
+              "skill": "lastA",
+              "owner": "A",
+              "indexed": null
+            }
+          ],
+          "pending": []
+        }
+      ],
+      "choices": [
+        {
+          "event": "chooseControl",
+          "owner": "C",
+          "controls": [
+            "cOne",
+            "cTwo"
+          ],
+          "parent": "arrangeTrigger"
+        }
+      ],
+      "commits": [
+        {
+          "skill": "firstB",
+          "owner": "B",
+          "event": "firstB",
+          "parent": "trigger",
+          "indexed": null
+        },
+        {
+          "skill": "aHigh",
+          "owner": "A",
+          "event": "aHigh",
+          "parent": "trigger",
+          "indexed": null
+        },
+        {
+          "skill": "bIndexed",
+          "owner": "B",
+          "event": "bIndexed",
+          "parent": "trigger",
+          "indexed": true
+        },
+        {
+          "skill": "bIndexed",
+          "owner": "B",
+          "event": "bIndexed",
+          "parent": "trigger",
+          "indexed": true
+        },
+        {
+          "skill": "cTwo",
+          "owner": "C",
+          "event": "cTwo",
+          "parent": "trigger",
+          "indexed": null
+        },
+        {
+          "skill": "cOne",
+          "owner": "C",
+          "event": "cOne",
+          "parent": "trigger",
+          "indexed": null
+        },
+        {
+          "skill": "lastA",
+          "owner": "A",
+          "event": "lastA",
+          "parent": "trigger",
+          "indexed": null
+        }
+      ],
+      "costs": [
+        {
+          "owner": "B",
+          "indexed": true
+        },
+        {
+          "owner": "B",
+          "indexed": true
+        }
+      ],
+      "nativeHistory": [
+        {
+          "name": "oracleRoot",
+          "player": "B",
+          "parent": null,
+          "index": null,
+          "result": null
+        },
+        {
+          "name": "arrangeTrigger",
+          "player": null,
+          "parent": "oracleRoot",
+          "index": null,
+          "result": null
+        },
+        {
+          "name": "trigger",
+          "player": "B",
+          "parent": "arrangeTrigger",
+          "index": null,
+          "result": null
+        },
+        {
+          "name": "firstB",
+          "player": "B",
+          "parent": "trigger",
+          "index": null,
+          "result": null
+        },
+        {
+          "name": "trigger",
+          "player": "A",
+          "parent": "arrangeTrigger",
+          "index": null,
+          "result": null
+        },
+        {
+          "name": "aHigh",
+          "player": "A",
+          "parent": "trigger",
+          "index": null,
+          "result": null
+        },
+        {
+          "name": "trigger",
+          "player": "B",
+          "parent": "arrangeTrigger",
+          "index": null,
+          "result": null
+        },
+        {
+          "name": "bIndexed_cost",
+          "player": "B",
+          "parent": "trigger",
+          "index": null,
+          "result": null
+        },
+        {
+          "name": "bIndexed",
+          "player": "B",
+          "parent": "trigger",
+          "index": null,
+          "result": null
+        },
+        {
+          "name": "trigger",
+          "player": "B",
+          "parent": "arrangeTrigger",
+          "index": null,
+          "result": null
+        },
+        {
+          "name": "bIndexed_cost",
+          "player": "B",
+          "parent": "trigger",
+          "index": null,
+          "result": null
+        },
+        {
+          "name": "bIndexed",
+          "player": "B",
+          "parent": "trigger",
+          "index": null,
+          "result": null
+        },
+        {
+          "name": "chooseControl",
+          "player": "C",
+          "parent": "arrangeTrigger",
+          "index": 1,
+          "result": null
+        },
+        {
+          "name": "trigger",
+          "player": "C",
+          "parent": "arrangeTrigger",
+          "index": null,
+          "result": null
+        },
+        {
+          "name": "cTwo",
+          "player": "C",
+          "parent": "trigger",
+          "index": null,
+          "result": null
+        },
+        {
+          "name": "trigger",
+          "player": "C",
+          "parent": "arrangeTrigger",
+          "index": null,
+          "result": null
+        },
+        {
+          "name": "cOne",
+          "player": "C",
+          "parent": "trigger",
+          "index": null,
+          "result": null
+        },
+        {
+          "name": "trigger",
+          "player": "A",
+          "parent": "arrangeTrigger",
+          "index": null,
+          "result": null
+        },
+        {
+          "name": "lastA",
+          "player": "A",
+          "parent": "trigger",
+          "index": null,
+          "result": null
+        }
+      ]
+    }
+  ],
+  "initialFailure": {
+    "candidate": {
+      "sha": "6425de8ab43d75b7fb4a8a6f0ff47878d31c3e11",
+      "tree": "a2b985fb618b1ea0730f6c95e5e7f28c08657efb"
+    },
+    "workflow": "912ee501c15b4bcbdf9924bd4c68abb23c735c1f",
+    "run": 52207880010,
+    "job": 161444535055,
+    "error": "Node built-in strip failed to erase non-import-type EventContent from IContentCompiler, no scheduler output",
+    "fix": "standard pinned TS transpiler; source not altered"
+  },
+  "browserImportFeasibility": {
+    "workflow": "376b921a74c4b30b04959e048971f6c4a7d8546d",
+    "run": 52207963917,
+    "job": 161444811692,
+    "result": "success",
+    "evidence": "code-only exact source, workspace locked dependencies --ignore-scripts, Vite headless Chrome NATIVE_IMPORT_OK for native noname.js, GameEvent, Content exports; no runtime scheduling executed in that run"
+  },
+  "boundary": "No OpenSha scheduling model or hand-written sort implements the expected. Actual source class, compiler, event promises, native filters and scheduler; only synthetic outer players, skills, script choice, absent UI and ambient API imports. Source browser full identity/game/card media not tested."
+}
