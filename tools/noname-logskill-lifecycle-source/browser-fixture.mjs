@@ -90,7 +90,7 @@ try{
  function id(e){if(e==null)return null;if(!identities.has(e))identities.set(e,++nextIdentity);return identities.get(e)}
  function ref(e){return e?{id:id(e),name:e.name,actor:e.player?.playerid??null,skill:e.skill??null,sourceSkill:e.sourceSkill??null,targets:Array.isArray(e.targets)?e.targets.map(p=>p.playerid):null,parent:id(e.parent),parentName:e.parent?.name??null,logEvent:id(e.log_event)}:null}
  const record=(kind,payload)=>lifecycle.push({ordinal:lifecycle.length+1,kind,usage:usage(),logs:logs(),...payload});
- const relevantEvent=e=>e&&(['nhguizhu','draw','gain'].includes(e.name)||(e.name==='trigger'&&e.skill==='nhguizhu')||(['logSkillBegin','logSkill'].includes(e.name)&&e.skill==='nhguizhu')));
+ const relevantEvent=e=>e&&(['nhguizhu','draw','gain'].includes(e.name)||(e.name==='trigger'&&e.skill==='nhguizhu')||(['logSkillBegin','logSkill'].includes(e.name)&&e.skill==='nhguizhu'));
  function listener(values){
   const active=values[0]??null,previous=values[1]??null;
   if(!active||!relevantEvent(active))return;
