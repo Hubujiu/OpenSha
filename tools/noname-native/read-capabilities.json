@@ -1,0 +1,626 @@
+{
+  "schema": "opensha-noname-read-capabilities/1",
+  "scope": "bounded read-only adapters; exact shape candidate only",
+  "sourceCommit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+  "nativeCommit": "b4d4f4d220772b09362a5d91a15752358bebba99",
+  "nativeTree": "625874c3a23bdf984891e8ad59e27e9ff52ce360",
+  "sourcePhysicalManifest": {
+    "sha256": "066cc7615e0414433c5be37f0b1597dec1779bdb6c5c78dfb05b94116fe4a670",
+    "nativeDeckSha256": "c8a73456b1d76d53411a0c7c987bdec980c7dfa9bb32debd2d821661426dffc5",
+    "bound": 161,
+    "unbound": 1,
+    "origin": "https://github.com/Hubujiu/OpenSha/actions/runs/52226892105/artifacts/18022606424"
+  },
+  "proofs": {
+    "#204": {
+      "receiptHead": "39d7daa86e05f29c481fb3aef907a4382774b698",
+      "verifiedCode": "60d797dd50623f7cffee846379c1cb198363992a",
+      "verifiedTree": "44d0bd2e0086bdedff1cabedc74a640649e8179c",
+      "runId": 52224437440,
+      "jobId": 161497684390,
+      "workflow": "https://github.com/Hubujiu/OpenSha/actions/runs/52224437440/job/161497684390",
+      "sourceCommit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+      "nativeCommit": "b4d4f4d220772b09362a5d91a15752358bebba99",
+      "receiptPath": "docs/noname-read-query-receipt.json",
+      "receiptBlob": "1687c0811348b4280ef14092dcf2974f670ee8b1",
+      "codeBlobs": {
+        "tools/noname-native/read-query.ts": "0f4825840c20863090f5b59a74af5c66cf1b3a8a"
+      },
+      "productionEligible": false
+    },
+    "#209": {
+      "receiptHead": "e82b8b2dd2e2d51f242a280e8ed532912b348cbb",
+      "verifiedCode": "6d7deaeef5718fca1b0ac17812862050c206c018",
+      "verifiedTree": "50fc249da6a63ede87f7bb916a350726b78601b2",
+      "runId": 52225396441,
+      "jobId": 161500726008,
+      "workflow": "https://github.com/Hubujiu/OpenSha/actions/runs/52225396441/job/161500726008",
+      "sourceCommit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+      "nativeCommit": "b4d4f4d220772b09362a5d91a15752358bebba99",
+      "receiptPath": "docs/noname-role-read-query-receipt.json",
+      "receiptBlob": "179879111df5dc9268ce8808674e40884b991b9d",
+      "codeBlobs": {
+        "tools/noname-native/role-read-query.ts": "03f5fb2da4acce356692e935e7dcd724ccab4b1b"
+      },
+      "productionEligible": false
+    },
+    "#213": {
+      "receiptHead": "c0d8869261365a2bb51f1975779433a16a0d3e1c",
+      "verifiedCode": "173848ca614c5d7c11a4655f63509eeaf75a3f65",
+      "verifiedTree": "d0ab58f129a41ee4c2644fdb6bf0cd8cf24285e2",
+      "runId": 52226892105,
+      "jobId": 161505489490,
+      "workflow": "https://github.com/Hubujiu/OpenSha/actions/runs/52226892105/job/161505489490",
+      "sourceCommit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+      "nativeCommit": "b4d4f4d220772b09362a5d91a15752358bebba99",
+      "receiptPath": "docs/noname-attribute-read-query-receipt.json",
+      "receiptBlob": "7b1f452c2a537d1eed4a162eaf31961cfd5bb7ce",
+      "codeBlobs": {
+        "tools/noname-native/attribute-read-query.ts": "37344cdafb51aee088b080ca795efcaa3966d328",
+        "tools/noname-native/attribute-read-source-bindings.mjs": "6f778dd3398d550e4c8c69beacb851244f5b39c9"
+      },
+      "productionEligible": false
+    },
+    "#218": {
+      "receiptHead": "6075bea757e85e47d243554578786fec64fae145",
+      "verifiedCode": "399210a4e763be4174cb56720bc74d72fffb3033",
+      "verifiedTree": "db90ea3fbadc5dff5c59b5793a8d60f8ea428276",
+      "runId": 52228272382,
+      "jobId": 161509889145,
+      "workflow": "https://github.com/Hubujiu/OpenSha/actions/runs/52228272382/job/161509889145",
+      "sourceCommit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+      "nativeCommit": "b4d4f4d220772b09362a5d91a15752358bebba99",
+      "receiptPath": "docs/noname-static-filter-query-receipt.json",
+      "receiptBlob": "980682b15dcfa4ef37938f9efe9aa57d96dc9629",
+      "codeBlobs": {
+        "tools/noname-native/static-filter-read-query.ts": "0d8e425d8e3e7122e30c63660dc520a5c5e1ecb9"
+      },
+      "productionEligible": false
+    }
+  },
+  "global": {
+    "trustedHostOnly": true,
+    "authenticatedViewerRequired": true,
+    "actualCurrentNativeSnapshotRequired": true,
+    "sourceCompatibilityContextIndependentlyRequired": true,
+    "token": "opensha-query-card/1; HMAC match+viewer+revision+physicalID, no movement authority",
+    "productionEligible": false,
+    "sourceOccurrenceApproval": false,
+    "fullUpstreamRuntimeParity": false,
+    "mediaReads": 0
+  },
+  "capabilities": {
+    "player.countCards": {
+      "route": "static-card",
+      "sourceSignature": "countCards(position=h, filter?)",
+      "sourceParameterOrder": [
+        "zones",
+        "filter"
+      ],
+      "normalizedFields": [
+        "op",
+        "seat",
+        "zones",
+        "filter"
+      ],
+      "result": "count",
+      "sourceMethodPin": "Player.countCards@5538",
+      "proofs": [
+        "#204",
+        "#218"
+      ],
+      "forms": [
+        {
+          "filter": "absent",
+          "zones": "h/e/j combinations",
+          "foreignHandVisibility": "count-or-exists-only",
+          "requiresPhysicalManifest": false
+        },
+        {
+          "filter": "source-internal-ID string/array or plain object fields name/type/suit/color/number typed scalar/homogeneous array conjunction",
+          "zones": "e/j combinations only",
+          "requiresPhysicalManifest": true,
+          "requiresPrintedPhysicalScope": true,
+          "requiresNoOwnerSuitNumberModifiersFor": [
+            "suit",
+            "color",
+            "number"
+          ],
+          "sourceOrder": "membership only"
+        }
+      ],
+      "holds": [
+        "filtered h or special zones",
+        "dynamic/unknown filter",
+        "unknown source ID or tuple",
+        "converted judgment/viewAs",
+        "virtual/effective face",
+        "source DOM order"
+      ]
+    },
+    "player.getCards": {
+      "route": "static-card",
+      "sourceSignature": "getCards(position=h, filter?)",
+      "sourceParameterOrder": [
+        "zones",
+        "filter"
+      ],
+      "normalizedFields": [
+        "op",
+        "seat",
+        "zones",
+        "filter",
+        "orderSensitive"
+      ],
+      "result": "visible-physical-token-set-native-custody-order",
+      "sourceMethodPin": "Player.getCards@5464",
+      "proofs": [
+        "#204",
+        "#218"
+      ],
+      "forms": [
+        {
+          "filter": "absent",
+          "zones": "h/e/j combinations",
+          "foreignHandVisibility": "hold",
+          "requiresPhysicalManifest": false
+        },
+        {
+          "filter": "source-internal-ID string/array or plain object fields name/type/suit/color/number typed scalar/homogeneous array conjunction",
+          "zones": "e/j combinations only",
+          "requiresPhysicalManifest": true,
+          "requiresPrintedPhysicalScope": true,
+          "requiresNoOwnerSuitNumberModifiersFor": [
+            "suit",
+            "color",
+            "number"
+          ],
+          "sourceOrder": "membership only"
+        }
+      ],
+      "holds": [
+        "filtered h or special zones",
+        "dynamic/unknown filter",
+        "unknown source ID or tuple",
+        "converted judgment/viewAs",
+        "virtual/effective face",
+        "source DOM order",
+        "foreign hidden hand"
+      ]
+    },
+    "player.hasCards": {
+      "route": "static-card",
+      "sourceSignature": "hasCards(position=h, filter?)",
+      "sourceParameterOrder": [
+        "zones",
+        "filter"
+      ],
+      "normalizedFields": [
+        "op",
+        "seat",
+        "zones",
+        "filter"
+      ],
+      "result": "boolean-exists",
+      "sourceMethodPin": "Player.hasCards@5597",
+      "proofs": [
+        "#204",
+        "#218"
+      ],
+      "forms": [
+        {
+          "filter": "absent",
+          "zones": "h/e/j combinations",
+          "foreignHandVisibility": "count-or-exists-only",
+          "requiresPhysicalManifest": false
+        },
+        {
+          "filter": "source-internal-ID string/array or plain object fields name/type/suit/color/number typed scalar/homogeneous array conjunction",
+          "zones": "e/j combinations only",
+          "requiresPhysicalManifest": true,
+          "requiresPrintedPhysicalScope": true,
+          "requiresNoOwnerSuitNumberModifiersFor": [
+            "suit",
+            "color",
+            "number"
+          ],
+          "sourceOrder": "membership only"
+        }
+      ],
+      "holds": [
+        "filtered h or special zones",
+        "dynamic/unknown filter",
+        "unknown source ID or tuple",
+        "converted judgment/viewAs",
+        "virtual/effective face",
+        "source DOM order"
+      ]
+    },
+    "player.hasCard": {
+      "route": "static-card",
+      "sourceSignature": "hasCard(pattern, position=h)",
+      "sourceParameterOrder": [
+        "filter",
+        "zones"
+      ],
+      "normalizedFields": [
+        "op",
+        "seat",
+        "zones",
+        "filter"
+      ],
+      "result": "boolean-exists",
+      "sourceMethodPin": "Player.hasCard@14144",
+      "proofs": [
+        "#204",
+        "#218"
+      ],
+      "forms": [
+        {
+          "filter": "absent",
+          "zones": "h/e/j combinations",
+          "foreignHandVisibility": "count-or-exists-only",
+          "requiresPhysicalManifest": false
+        },
+        {
+          "filter": "source-internal-ID string/array or plain object fields name/type/suit/color/number typed scalar/homogeneous array conjunction",
+          "zones": "e/j combinations only",
+          "requiresPhysicalManifest": true,
+          "requiresPrintedPhysicalScope": true,
+          "requiresNoOwnerSuitNumberModifiersFor": [
+            "suit",
+            "color",
+            "number"
+          ],
+          "sourceOrder": "membership only"
+        }
+      ],
+      "holds": [
+        "filtered h or special zones",
+        "dynamic/unknown filter",
+        "unknown source ID or tuple",
+        "converted judgment/viewAs",
+        "virtual/effective face",
+        "source DOM order"
+      ]
+    },
+    "get.owner": {
+      "route": "physical-card",
+      "sourceSignature": "owner(card, method?)",
+      "normalizedFields": [
+        "op",
+        "card",
+        "method"
+      ],
+      "result": "nullable-seat",
+      "sourceMethodPin": "Get.owner@4623",
+      "proofs": [
+        "#204"
+      ],
+      "requiresPhysicalManifest": false,
+      "requiresVisibleCurrentPhysicalToken": true,
+      "method": "omitted/null only",
+      "holds": [
+        "judge/transient destiny",
+        "hidden/deck/foreign/stale/guessed token",
+        "virtual card"
+      ]
+    },
+    "get.position": {
+      "route": "physical-card",
+      "sourceSignature": "position(card, ordering?)",
+      "normalizedFields": [
+        "op",
+        "card",
+        "ordering"
+      ],
+      "result": "zone h/e/j/d/o",
+      "sourceMethodPin": "Get.position@3906",
+      "proofs": [
+        "#204"
+      ],
+      "requiresPhysicalManifest": false,
+      "requiresVisibleCurrentPhysicalToken": true,
+      "ordering": "optional boolean; public market default d, true o",
+      "holds": [
+        "hidden/deck/foreign/stale token",
+        "player-position overload",
+        "special/internal resolving",
+        "virtual card"
+      ]
+    },
+    "get.type": {
+      "route": "physical-card",
+      "sourceSignature": "type(card, method?, player=false)",
+      "normalizedFields": [
+        "op",
+        "card",
+        "method",
+        "player"
+      ],
+      "result": "basic/trick/delay/equip",
+      "sourceMethodPin": "Get.type@3359",
+      "proofs": [
+        "#204",
+        "#213"
+      ],
+      "requiresPhysicalManifest": true,
+      "requiresPrintedPhysicalScope": true,
+      "requiresVisibleCurrentPhysicalToken": true,
+      "player": "explicit false in unified contract",
+      "method": "omitted/null/trick",
+      "holds": [
+        "implicit/default or dynamic owner modifiers",
+        "virtual/effective face",
+        "unbound physical source tuple",
+        "hidden/stale tokens"
+      ]
+    },
+    "get.type2": {
+      "route": "physical-card",
+      "sourceSignature": "type2(card, player=false)",
+      "normalizedFields": [
+        "op",
+        "card",
+        "player"
+      ],
+      "result": "basic/trick/delay/equip",
+      "sourceMethodPin": "Get.type2@3385",
+      "proofs": [
+        "#204",
+        "#213"
+      ],
+      "requiresPhysicalManifest": true,
+      "requiresPrintedPhysicalScope": true,
+      "requiresVisibleCurrentPhysicalToken": true,
+      "player": "explicit false in unified contract",
+      "method": "none",
+      "holds": [
+        "implicit/default or dynamic owner modifiers",
+        "virtual/effective face",
+        "unbound physical source tuple",
+        "hidden/stale tokens"
+      ]
+    },
+    "get.suit": {
+      "route": "physical-attribute",
+      "sourceSignature": "suit(card, player=false)",
+      "normalizedFields": [
+        "op",
+        "card",
+        "player"
+      ],
+      "result": "spade/heart/club/diamond",
+      "sourceMethodPin": "Get.suit@3436",
+      "proofs": [
+        "#213"
+      ],
+      "requiresPhysicalManifest": true,
+      "requiresPrintedPhysicalScope": true,
+      "requiresVisibleCurrentPhysicalToken": true,
+      "player": "explicit false only",
+      "holds": [
+        "default owner mods",
+        "source raw face mutation or explicit color override",
+        "virtual/unsure/unknown/unbound",
+        "hidden/stale token"
+      ]
+    },
+    "get.color": {
+      "route": "physical-attribute",
+      "sourceSignature": "color(card, player=false)",
+      "normalizedFields": [
+        "op",
+        "card",
+        "player"
+      ],
+      "result": "black/red",
+      "sourceMethodPin": "Get.color@3466",
+      "proofs": [
+        "#213"
+      ],
+      "requiresPhysicalManifest": true,
+      "requiresPrintedPhysicalScope": true,
+      "requiresVisibleCurrentPhysicalToken": true,
+      "player": "explicit false only",
+      "holds": [
+        "default owner mods",
+        "source raw face mutation or explicit color override",
+        "virtual/unsure/unknown/unbound",
+        "hidden/stale token"
+      ]
+    },
+    "get.number": {
+      "route": "physical-attribute",
+      "sourceSignature": "number(card, player=false)",
+      "normalizedFields": [
+        "op",
+        "card",
+        "player"
+      ],
+      "result": "integer 1..13",
+      "sourceMethodPin": "Get.number@3502",
+      "proofs": [
+        "#213"
+      ],
+      "requiresPhysicalManifest": true,
+      "requiresPrintedPhysicalScope": true,
+      "requiresVisibleCurrentPhysicalToken": true,
+      "player": "explicit false only",
+      "holds": [
+        "default owner mods",
+        "source raw face mutation or explicit color override",
+        "virtual/unsure/unknown/unbound",
+        "hidden/stale token"
+      ]
+    },
+    "player.isIn": {
+      "route": "role-life",
+      "sourceSignature": "isIn()",
+      "normalizedFields": [
+        "op",
+        "seat"
+      ],
+      "sourceMethodPin": "Player.isIn@13313",
+      "proofs": [
+        "#209"
+      ],
+      "result": "boolean",
+      "requiresSourceLifeScope": true,
+      "holds": [
+        "unknown/nohp/out/removed or unproved link presentation",
+        "hidden or unselected life",
+        "source special mode/dynamic lifecycle"
+      ]
+    },
+    "player.isAlive": {
+      "route": "role-life",
+      "sourceSignature": "isAlive()",
+      "normalizedFields": [
+        "op",
+        "seat"
+      ],
+      "sourceMethodPin": "Player.isAlive@13080",
+      "proofs": [
+        "#209"
+      ],
+      "result": "boolean",
+      "requiresSourceLifeScope": true,
+      "holds": [
+        "unknown/nohp/out/removed or unproved link presentation",
+        "hidden or unselected life",
+        "source special mode/dynamic lifecycle"
+      ]
+    },
+    "player.isDead": {
+      "route": "role-life",
+      "sourceSignature": "isDead()",
+      "normalizedFields": [
+        "op",
+        "seat"
+      ],
+      "sourceMethodPin": "Player.isDead@13083",
+      "proofs": [
+        "#209"
+      ],
+      "result": "boolean",
+      "requiresSourceLifeScope": true,
+      "holds": [
+        "unknown/nohp/out/removed or unproved link presentation",
+        "hidden or unselected life",
+        "source special mode/dynamic lifecycle"
+      ]
+    },
+    "player.isDamaged": {
+      "route": "role-life",
+      "sourceSignature": "isDamaged()",
+      "normalizedFields": [
+        "op",
+        "seat"
+      ],
+      "sourceMethodPin": "Player.isDamaged@13096",
+      "proofs": [
+        "#209"
+      ],
+      "result": "boolean",
+      "requiresSourceLifeScope": true,
+      "holds": [
+        "unknown/nohp/out/removed or unproved link presentation",
+        "hidden or unselected life",
+        "source special mode/dynamic lifecycle"
+      ]
+    },
+    "player.isHealthy": {
+      "route": "role-life",
+      "sourceSignature": "isHealthy()",
+      "normalizedFields": [
+        "op",
+        "seat"
+      ],
+      "sourceMethodPin": "Player.isHealthy@13099",
+      "proofs": [
+        "#209"
+      ],
+      "result": "boolean",
+      "requiresSourceLifeScope": true,
+      "holds": [
+        "unknown/nohp/out/removed or unproved link presentation",
+        "hidden or unselected life",
+        "source special mode/dynamic lifecycle"
+      ]
+    },
+    "player.isLinked": {
+      "route": "role-life",
+      "sourceSignature": "isLinked()",
+      "normalizedFields": [
+        "op",
+        "seat"
+      ],
+      "sourceMethodPin": "Player.isLinked@13284",
+      "proofs": [
+        "#209"
+      ],
+      "result": "boolean",
+      "requiresSourceLifeScope": true,
+      "holds": [
+        "unknown/nohp/out/removed or unproved link presentation",
+        "hidden or unselected life",
+        "source special mode/dynamic lifecycle"
+      ]
+    },
+    "player.getHp": {
+      "route": "role-life",
+      "sourceSignature": "getHp(raw?)",
+      "normalizedFields": [
+        "op",
+        "seat",
+        "raw"
+      ],
+      "sourceMethodPin": "Player.getHp@3280",
+      "proofs": [
+        "#209"
+      ],
+      "result": "integer",
+      "requiresSourceLifeScope": true,
+      "holds": [
+        "unknown/nohp/out/removed or unproved link presentation",
+        "hidden or unselected life",
+        "source special mode/dynamic lifecycle"
+      ]
+    },
+    "player.getDamagedHp": {
+      "route": "role-life",
+      "sourceSignature": "getDamagedHp(raw?)",
+      "normalizedFields": [
+        "op",
+        "seat",
+        "raw"
+      ],
+      "sourceMethodPin": "Player.getDamagedHp@3291",
+      "proofs": [
+        "#209"
+      ],
+      "result": "integer",
+      "requiresSourceLifeScope": true,
+      "holds": [
+        "unknown/nohp/out/removed or unproved link presentation",
+        "hidden or unselected life",
+        "source special mode/dynamic lifecycle"
+      ]
+    }
+  },
+  "alwaysHold": {
+    "player.hasSkill": "source-skill-membership-expansion-unproved",
+    "player.hasStockSkill": "source-skill-membership-expansion-unproved",
+    "player.getSkills": "source-skill-membership-expansion-unproved",
+    "player.hasMark": "source-mark-storage-binding-unproved",
+    "player.countMark": "source-mark-storage-binding-unproved",
+    "player.getStorage": "source-mark-storage-binding-unproved",
+    "player.isOut": "source-status-lifecycle-unproved",
+    "player.isRest": "source-status-lifecycle-unproved",
+    "player.isDying": "source-status-lifecycle-unproved",
+    "player.isTurnedOver": "source-status-lifecycle-unproved",
+    "player.getVCards": "source-virtual-card-context-unproved",
+    "get.name": "source-cardname-modifier-and-viewAs-unproved"
+  }
+}
