@@ -10,7 +10,7 @@ import {xcVersion,xcRevision,xcIdentity,xcHero,guyingKey,muzhenKey} from "./xc-b
 export type XcPaid=Readonly<{card:number,turn:number,kind:"use"|"response",src:number,at:number}>;
 export type XcHeld=Readonly<{card:number,turn:number,kind:"use"|"response"|"discard",src:number,at:number}>;
 export type XcState={owner:number,usedTurn:number,debt:number,paid:XcPaid[],held?:XcHeld};
-export type XcReceipt=Readonly<{kind:"track"|"hold"|"give"|"return"|"pay"|"clear"|"gift"|"place",actor:number,card:number,target:number,at:number,ids:number[],src:number,turn:number}>;
+export type XcReceipt=Readonly<{kind:"track"|"hold"|"give"|"return"|"pay"|"clear"|"gift"|"place",actor:number,card:number,target:number,at:number,ids:number[],src:number,turn:number,cursor:number}>;
 export type XcStep={kind:"xc",actor:number}&(
  {stage:"compensate",choice:"give"|"return",at:number}|
  {stage:"pay",card:number,at:number}|
@@ -35,7 +35,7 @@ function active(g:Game,i:number,key:string){
 const fresh=(g:Game,e:{at:number})=>g.revision===e.at+1;
 const source=(i:number,z:number)=>z===hand(i)||z===gear(i);
 function receipt(g:Game,kind:XcReceipt["kind"],actor:number,card:number,target:number,ids:number[],src:number){
- g.xcReceipts=[...(g.xcReceipts??[]),{kind,actor,card,target,at:g.revision,ids:ids.slice(),src,turn:g.turn.number}];
+ g.xcReceipts=[...(g.xcReceipts??[]),{kind,actor,card,target,at:g.revision,ids:ids.slice(),src,turn:g.turn.number,cursor:g.transfers.length}];
 }
 function announce(g:Game,actor:number,key:string,branch:string){
  emit(g,{type:"skill",actor,name:key===guyingKey?"固营":"睦阵",origin:{versionKey:xcVersion,skillId:key===guyingKey?"sk-2902":"sk-2903",sourceId:"printed",branchId:branch}});
@@ -163,5 +163,6 @@ export function xcProjection(g:Game){
  const x=g.xc;if(!x)return {};
  const q=g.prompt,options=q?.kind==="pick"?q.options:[],step=options.find(o=>o.steps[0]?.kind==="xc")?.steps[0];
  return {xc:{owner:x.owner,usedTurn:x.usedTurn,debt:x.debt,paid:x.paid.slice(),held:x.held??null,receipts:g.xcReceipts??[],
-  menu:step?.kind==="xc"?options.map(o=>{const e=o.steps[0];return e?.kind==="xc"?e:null;}):[]}};
+  menu:step?.kind==="xc"?options.map(o=>{const e=o.steps[0];return e?.kind==="xc"?e:null;}):[],
+  ...(options.some(o=>o.steps[0]?.kind==="take"&&o.steps[0].xcSingle)?{takeMenu:options.map(o=>{const e=o.steps[0];if(e?.kind!=="take"||!e.xcSingle)throw Error("Mixed direct discard choices");return {actor:e.actor,target:e.target,card:e.card};})}:{})}};
 }
