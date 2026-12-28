@@ -2,7 +2,7 @@ import {expect,test} from "nsh/test";
 import {encode,legalActions,newMatch,perspective,restore,submit,trySubmit} from "../engine/index.ts";
 import {fleetSkills,wangJun} from "../engine/abilities/fleet-binding.ts";
 import {actOn,definePack} from "../engine/ruleset/pack.ts";
-import {pilotIdentity,pilotRegistry} from "../standard/hero-pilot.ts";
+import {pilotIdentity,pilotKeys,pilotRegistry} from "../standard/hero-pilot.ts";
 import {identity} from "../standard/identity.ts";
 import {load} from "../ui/session.ts";
 import {heroVoiceQueue,publicVoiceEvents} from "../ui/hero-voice.ts";
@@ -64,8 +64,12 @@ test("[sk-4745] 王濬 · 断索 clears only the selected link before fire on a 
 
 test("pilot identity rejects forged or unbound loadouts and unsigned saves",()=>{
   expect(()=>pilotIdentity(5,"王濬")).toThrow();
-  expect(pilotRegistry.size).toBe(25);
-  for(const id of [3990,3998,3956,4084,3776,263,3300,2846,1642,3338,2731,3170,2325,2593,1532]){
+  expect(pilotKeys.filter(k=>k!=="msgs-2224-classic").length).toBe(24);
+  expect(pilotRegistry.size).toBe(26);
+  expect(pilotRegistry.named("乐进")).toEqual([{name:"乐进",version:"经典",versionKey:"msgs-2224-classic"}]);
+  expect(pilotRegistry.size-pilotRegistry.named("乐进").length).toBe(25);
+  expect(pilotIdentity(5,"msgs-2224-classic").identity!.generals.at(-1)?.skills).toEqual(["msgs-2224-classic/sk-2227"]);
+  for(const id of [3990,3998,3956,4084,3776,263,3300,2846,1642,3338,2731,3170,2325,2593,1532,2224]){
     const key="msgs-"+id+"-classic";
     expect(pilotRegistry.get(key)?.versionKey).toBe(key);
     expect(()=>pilotIdentity(5,key,"{}")).toThrow();
