@@ -1,0 +1,18 @@
+# Production App record/strict replay distinction
+
+Append-only third layer after #186 and #188. Original scopes, externally approved pins and actual failures remain unchanged. This adds four independently reviewable scopes, not a full game engine acceptance. The exact original aggregate is separately loaded and bound by raw SHA256 AND Git blob. No source bodies, raw card identities, raw tape, or audio/portraits are copied.
+
+- [App attempt 4](https://github.com/Hubujiu/OpenSha/actions/runs/52212542295/job/161459565379) actual failure before game boot; 5 small tape contract checks passed, Vite dev client entropy blocker.
+- [App attempt 5](https://github.com/Hubujiu/OpenSha/actions/runs/52213084924/job/161461288347) actual failure before boot; 5 small checks, actual native production build 980 files, primitive timer NaN hold. Build success is not match success.
+- [App attempt 6](https://github.com/Hubujiu/OpenSha/actions/runs/52213659000/job/161463139545) actual failure: 7 small checks plus a genuinely observed terminal record in the built production original App, local onover=true, phase 22. 1813 observed history, source tape digest and 9815 count, 3621 switch entries, 14 historical original result-key families now typed-unsupported count 0, 2 initial switch references still unmapped. Native JIT remains incomplete. Strict replay stopped phase0 with first scheduling fault at ordinal 767 (fire); subsequent diagnostics count 770 is not the first error. Extra same-seed observation separately stopped phase0 at native mulligan window mismatch 679 vs 713 RNG and 294 vs 328 global IDs. This is only the same original seed repeated, not a new seed or mode. Raw tape bytes are not available to this gate; the aggregate records counts and digests, not a full independent trace proof. The onover boolean is local, not all-player result protocol.
+- [Independent physical proof checker](https://github.com/Hubujiu/OpenSha/actions/runs/52212270080/job/161458705782) actual success: 39 synthetic controls (22 reject/17 hold); 2 historical actual count-only matches / 8 checkpoints all hold. Exact same checker Git blob edf016e48427534d7d5c753da435e3ef442abd38 in attempt6; its host-private aggregate has four observed 161 distinct identities / 14 enumerated zones, adjacent observed sets equal, changed locations 0/5/76, unknown coverage 2 at every boundary, no independent universe or movement ledger. Six global checks remain HOLD, no proof of global uniqueness/conservation/idempotence/terminal/formal equivalence. Synthetic controls do not establish actual global game behavior.
+
+Actual aggregate: `b52dea392c66d9cd9b3236a574bada27299924e0:docs/tasks/noname/Native-Production-App-Tape-Observation.json` Git blob `0da54ec63b9ae994051ac2be49e9f327ce258af8` SHA256 `e68a5d732cd520f6e76a77464315b77f55c3c3449644af7057fdd41b7f4d233a`.
+
+```sh
+node production-app.mjs reviewed-scopes.json <base-review-pin> \
+  reviewed-supplement.json <prior-review-pin> <exact-old-aggregate.json> \
+  reviewed-production-app.json <new-review-pin> <exact-new-aggregate.json> --require-production
+```
+
+Production requires actual exit2. Original #186, #188 tests continue intact, plus the new controls using deliberately mutated, re-pinned lab copies. Self-repin is not independent approval. All six original App attempts retain failure conclusions and five terminal flag observations across same-seed repeated 2-seat trials. Strict full game replay, real five-seat identity, ranked eligibility/play, complete physical/global/source protocol, proof, per-warrior media and final acceptance remain separate unproved barriers. No main merge or deployment.

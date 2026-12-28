@@ -1,0 +1,189 @@
+{
+  "schema": "opensha-source-runtime-production-app-supplement/1",
+  "source": {
+    "commit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+    "tree": "295b698d6407be077fbb1d3b25c6d5237e4f1490"
+  },
+  "basePin": "5bd3b95611b6d800e8377f778060e58e0cf7362ddeb0fb65b965524c024dd779",
+  "priorSupplementPin": "0ee4bcff1da4010e5321d253a157e46200b7aab54ee3e4c624bea9e02252a9f9",
+  "previousCandidate": "e605f6782e6797af6e2e7186cf24ad49bf96d3ab",
+  "rows": [
+    {
+      "kind": "app-attempt-4-dev-entropy",
+      "source": {
+        "commit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+        "tree": "295b698d6407be077fbb1d3b25c6d5237e4f1490"
+      },
+      "candidate": {
+        "head": "44e40a1414cc70476bb02e0b9502aaa94375c227",
+        "tree": "2e7f57cb36851fcef7bb2f3a59a2057f3ffdf826",
+        "checkout": "44e40a1414cc70476bb02e0b9502aaa94375c227",
+        "checkoutTree": "2e7f57cb36851fcef7bb2f3a59a2057f3ffdf826"
+      },
+      "ci": {
+        "id": 52212542295,
+        "job": 161459565379,
+        "conclusion": "failure"
+      },
+      "evidence": {
+        "smallTapeContractPass": 5,
+        "booted": false,
+        "terminalFlags": 0,
+        "reason": "Vite dev client getRandomValues, no boot"
+      }
+    },
+    {
+      "kind": "app-attempt-5-native-timer",
+      "source": {
+        "commit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+        "tree": "295b698d6407be077fbb1d3b25c6d5237e4f1490"
+      },
+      "candidate": {
+        "head": "15843dc1c2362c726ea5dcbc1da7fc62da1bd507",
+        "tree": "6e6391d7f806e921790ec324935dea28f96ac5f9",
+        "checkout": "15843dc1c2362c726ea5dcbc1da7fc62da1bd507",
+        "checkoutTree": "6e6391d7f806e921790ec324935dea28f96ac5f9"
+      },
+      "ci": {
+        "id": 52213084924,
+        "job": 161461288347,
+        "conclusion": "failure"
+      },
+      "evidence": {
+        "smallTapeContractPass": 5,
+        "productionBuildPassed": true,
+        "productionOutputFiles": 980,
+        "booted": false,
+        "terminalFlags": 0,
+        "reason": "source arena timer primitive NaN blocked by harness, no match"
+      }
+    },
+    {
+      "kind": "app-attempt-6-production-observation",
+      "source": {
+        "commit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+        "tree": "295b698d6407be077fbb1d3b25c6d5237e4f1490"
+      },
+      "candidate": {
+        "head": "3893ac2e1245b5bfb858ce1faa55e429f649e4b7",
+        "tree": "a4e3465bbbeca385cbb76ec577e412df7b087948",
+        "checkout": "3893ac2e1245b5bfb858ce1faa55e429f649e4b7",
+        "checkoutTree": "a4e3465bbbeca385cbb76ec577e412df7b087948"
+      },
+      "ci": {
+        "id": 52213659000,
+        "job": 161463139545,
+        "conclusion": "failure"
+      },
+      "evidence": {
+        "receipt": {
+          "ref": "b52dea392c66d9cd9b3236a574bada27299924e0",
+          "path": "docs/tasks/noname/Native-Production-App-Tape-Observation.json",
+          "blob": "0da54ec63b9ae994051ac2be49e9f327ce258af8",
+          "sha256": "e68a5d732cd520f6e76a77464315b77f55c3c3449644af7057fdd41b7f4d233a"
+        },
+        "smallTapeContractPass": 7,
+        "materializedCodeStyleBuildInputs": 665,
+        "productionOutputFiles": 980,
+        "originalSourceMediaMaterialized": 0,
+        "nativeJitComplete": false,
+        "seed": 20261228,
+        "seatCount": 2,
+        "phase": 22,
+        "terminalFlags": 1,
+        "nativeLocalOnover": true,
+        "historyCount": 1813,
+        "historyDigest": "86811679564197cd2a1ad6f44df2e682477506b7f6ed1456bc6de2a97872deee",
+        "switchDigest": "3eeefa40d227ea2292d23f156ff58839ab5dcf68b106944eb502409aa0d01168",
+        "switchCount": 3621,
+        "unmappedInitialSwitches": 2,
+        "originalUnknownResultFamilies": 14,
+        "typedUnsupportedCount": 0,
+        "tapeCount": 9815,
+        "tapeDigest": "eca835e62ea128f139f847f9d51f36c77fd18c84b6c84c062246d12d7bf04fc6",
+        "tapeCounts": {
+          "Date.constructor": 1348,
+          "Math.random": 1017,
+          "cancel": 807,
+          "fire": 1262,
+          "native-checkpoint": 1,
+          "native-event-switch": 3621,
+          "native-input": 3,
+          "native-onover": 1,
+          "schedule": 1755
+        },
+        "randomCount": 1017,
+        "unknownSourceReads": 0,
+        "observedPhysical": {
+          "checkpointCount": 4,
+          "observedCards": 161,
+          "observedZones": 14,
+          "unknownCoverage": 2,
+          "changedLocations": [
+            0,
+            5,
+            76
+          ],
+          "independentUniverseAvailable": false,
+          "movementReceipts": 0,
+          "globalConservationProven": false,
+          "checkerBlob": "edf016e48427534d7d5c753da435e3ef442abd38"
+        },
+        "strictReplay": {
+          "terminalFlags": 0,
+          "phase": 0,
+          "historyCount": 6,
+          "firstFaultOrdinal": 767,
+          "firstFaultKind": "fire",
+          "firstFault": "replay mismatch at 767 fire expectedKind=fire",
+          "diagnosticCount": 770
+        },
+        "extraSameSeedObservation": {
+          "terminalFlags": 0,
+          "phase": 0,
+          "historyCount": 6,
+          "tapeCount": 771,
+          "observedRng": 679,
+          "expectedRng": 713,
+          "expectedGlobalId": 328,
+          "observedGlobalId": 294
+        },
+        "strictReplayAccepted": false,
+        "physicalConservationProven": false,
+        "productionEligible": false
+      }
+    },
+    {
+      "kind": "independent-physical-checker",
+      "source": {
+        "commit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+        "tree": "295b698d6407be077fbb1d3b25c6d5237e4f1490"
+      },
+      "candidate": {
+        "head": "7f8838d0f345d3e82de854d27b17d7524f6fc205",
+        "tree": "429c94fbeb53714a2374529e516a907870475051",
+        "checkout": "7f8838d0f345d3e82de854d27b17d7524f6fc205",
+        "checkoutTree": "429c94fbeb53714a2374529e516a907870475051"
+      },
+      "ci": {
+        "id": 52212270080,
+        "job": 161458705782,
+        "conclusion": "success"
+      },
+      "evidence": {
+        "artifactId": 18015819700,
+        "artifactSha256": "6af857f2110a4147b11efb1182c0f1468e468e9a70202894ce7875954853a27c",
+        "checkerBlob": "edf016e48427534d7d5c753da435e3ef442abd38",
+        "syntheticControls": 39,
+        "rejected": 22,
+        "held": 17,
+        "oldActualGames": 2,
+        "oldActualCountOnlyCheckpoints": 8,
+        "oldActualObservedCards": 161,
+        "oldActualMissingIDs": 0,
+        "globalVerdict": "hold",
+        "productionEligible": false
+      }
+    }
+  ]
+}
