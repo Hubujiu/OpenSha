@@ -459,3 +459,19 @@ existing `slash_in_range` theorem is unchanged. Each accepted step
 requires exactly the expected number of ordered receipts. TS connects
 them to the public event sequence and private menu. Lean checks the
 projected evidence and does not reimplement the host event dispatcher.
+
+## Phase prices and settlement
+
+`PhaseCostSpec.lean` bounds ordered selections, proves membership and
+uniqueness of skipped phases and relates overlap to the turn-over policy.
+It proves eligibility, immediate target exclusion, cursor bounds and face
+membership. The counter adds only this turn's applied damage and resets
+at a turn boundary. Its threshold uses the current health value.
+
+`PhaseCostReplay.lean` checks coverage of damage debits by unique victim
+and index, including the turn and available source. The projected source
+is a host witness. The checker rederives the eligible menu and requires
+the exact receipt for each accepted choice. Two additional theorems
+connect the status edits to `Status.step`, preserving shield values.
+The TS projection checks receipts against skill and play events. The
+four complete games exercise all 375 alternative command indices.

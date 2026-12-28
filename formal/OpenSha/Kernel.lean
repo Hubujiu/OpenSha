@@ -1,3 +1,4 @@
+import OpenSha.PhaseCostBook
 import OpenSha.SequenceBook
 import OpenSha.EventBook
 import OpenSha.EquipmentReply
@@ -187,16 +188,17 @@ def closingFlip (s : Frame) (c : Command) (p : Person) :=
     s.owner == s.actor && s.generals[s.actor]? == some a.owner &&
     p.general == a.owner && p.life == 0 && c.kind == 0 && c.choice == 0
 
-def xiaFlip (s : Frame) (c : Command) (p : Person) :=
-  s.pilot.tag == "xiaPlan" && s.prompt == 2 && s.phase == 0 &&
-    s.owner == s.actor && s.generals[s.actor]? == some "msgs-14396-classic" &&
-    p.general == "msgs-14396-classic" && p.life == 0 && c.kind == 0 &&
-    [3,6,7].contains (s.pilot.xiaMenus[c.choice]?.getD 0)
-def xiaRestore (s : Frame) (c : Command) (p : Person) :=
-  s.pilot.tag == "xiaRecover" && s.prompt == 2 && s.phase == 5 && s.count == 2 &&
-    s.owner == s.actor && s.generals[s.actor]? == some "msgs-14396-classic" &&
-    p.general == "msgs-14396-classic" && p.life == 0 && c.kind == 0 && c.choice == 0 &&
-    decide ((s.pilot.xiaHarm : Int) >= p.hp)
+def phaseFlip (s : Frame) (c : Command) (p : Person) :=
+  s.pilot.tag == "phasePlan" && s.prompt == 2 && s.phase == 0 && s.owner == s.actor &&
+    s.generals[s.actor]? == some p.general && p.life == 0 && c.kind == 0 &&
+    (PhaseCost.exchange p.general).any fun a =>
+      s.pilot.phaseAccount?.any fun x => x.program == a.id &&
+        (x.menu[c.choice]?).any (PhaseCost.flip a)
+def phaseRestore (s : Frame) (c : Command) (p : Person) :=
+  s.pilot.tag == "phaseSettle" && s.prompt == 2 && s.phase == 5 && s.count == 2 &&
+    s.owner == s.actor && s.generals[s.actor]? == some p.general && p.life == 0 &&
+    c.kind == 0 && c.choice == 0 && (PhaseCost.settle p.general).any fun a =>
+      s.pilot.phaseAccount?.any fun x => x.program == a.id && PhaseCost.qualifies a x.harm p.hp
 
 def offerFlip (s : Frame) (c : Command) (p : Person) : Option Nat :=
   let plan := s.generals[s.owner]?.bind fun v =>
@@ -483,7 +485,7 @@ def attachedGate (s t : Frame) : Bool :=
 def advances (s t : Frame) (c : Command) : Bool :=
   decide (advance.code.eval [s.revision,t.revision,s.turn,t.turn,s.phase,t.phase,s.owner,t.owner] = 1) &&
   attachedGate s t && sunWitness s t c && (s.roles == t.roles) && (s.first == t.first) && usageMatches s t && scheduled s t && deckOrder s t &&
-  (s.people.zip t.people).zipIdx.all (fun (pair,i) => statusMatchesQian (inUse s c) (activeCards s t) pair.1 pair.2 (closingFlip s c pair.1) (xiaFlip s c pair.1) (xiaRestore s c pair.1) (offerFlip s c pair.1) (sunLiuFlip s c pair.1) (Chen.flip s t pair.1) (QianShixia.grant s t c i)) &&
+  (s.people.zip t.people).zipIdx.all (fun (pair,i) => statusMatchesQian (inUse s c) (activeCards s t) pair.1 pair.2 (closingFlip s c pair.1) (phaseFlip s c pair.1) (phaseRestore s c pair.1) (offerFlip s c pair.1) (sunLiuFlip s c pair.1) (Chen.flip s t pair.1) (QianShixia.grant s t c i)) &&
   (s.people.zip t.people).all (fun pair => balanced (dealing s t) s.people.length pair.1 pair.2)
 
 /-- The command stream, including forced plays and counterspells, determines
@@ -539,7 +541,7 @@ structure Transition (s : Frame) (e : Entry) : Prop where
     e.next.draw e.next.discard e.next.transfers ∨ reclaim s e.next = true
   status : ∀ entry ∈ (s.people.zip e.next.people).zipIdx,
     let pair := entry.1
-    statusMatchesQian (inUse s e.action) (activeCards s e.next) pair.1 pair.2 (closingFlip s e.action pair.1) (xiaFlip s e.action pair.1) (xiaRestore s e.action pair.1) (offerFlip s e.action pair.1) (sunLiuFlip s e.action pair.1) (Chen.flip s e.next pair.1) (QianShixia.grant s e.next e.action entry.2) = true
+    statusMatchesQian (inUse s e.action) (activeCards s e.next) pair.1 pair.2 (closingFlip s e.action pair.1) (phaseFlip s e.action pair.1) (phaseRestore s e.action pair.1) (offerFlip s e.action pair.1) (sunLiuFlip s e.action pair.1) (Chen.flip s e.next pair.1) (QianShixia.grant s e.next e.action entry.2) = true
   ledger : ∀ pair ∈ s.people.zip e.next.people,
     balanced (dealing s e.next) s.people.length pair.1 pair.2 = true
   closing : Closing.Required s e.next e.action

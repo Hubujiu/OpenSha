@@ -1,3 +1,4 @@
+import {countDealt} from "./atomic/phase-costs.ts";
 import {queuePoints} from "./atomic/fields.ts";
 import {recordDamage} from "./atomic/records.ts";
 import {ignoresArmor} from "./atomic/history.ts";
@@ -127,7 +128,7 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
   let mouTicket:number|undefined;
   if(g.scenario.identity){
     const index=applied(g,e,amount);
-    if(e.source===g.turn.seat&&g.players[e.source].general?.versionKey==="msgs-14396-classic")g.turn.xiaHarm=(g.turn.xiaHarm??0)+amount;
+    countDealt(g,e.source,amount);
     if(p.general?.versionKey==="msgs-4647-classic"){
       mouTicket=g.revision*1024+index;
       const ticket={id:mouTicket,amount,source:e.source,index,cards:(e.materials??(e.card==null?[]:[e.card])).filter(id=>g.resolving.includes(id))};

@@ -72,3 +72,7 @@ export const sequencePrograms=compileSequences(skillSequences);
 import {skillCollections} from "../../content/skill-collections.ts";
 import {compileCollections} from "./collections.ts";
 export const collectionPrograms=compileCollections(skillCollections);
+
+import {skillPhaseCosts} from "../../content/skill-phase-costs.ts";
+import {compilePhaseCosts} from "./phase-costs.ts";
+export const phasePrograms=compilePhaseCosts(skillPhaseCosts);

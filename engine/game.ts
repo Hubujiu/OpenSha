@@ -82,7 +82,7 @@ function begin(g: Game, seat: Seat, extra = false) {
   }
   delete g.useRecord;
   delete g.expansion;
-  delete g.xia;
+  delete g.phasePlan;
   delete g.lou14393;
   delete g.materialGate;
   for(const t of g.players)if(t.heldExempt)delete t.heldExempt;
@@ -375,6 +375,7 @@ function fork(g: Game): Game {
       pending:g.useRecord.pending.map(r=>({...r,targets:r.targets.slice(),responses:r.responses.slice(),invalid:r.invalid.slice()}))}}:{}),
     ...(g.relations?{relations:g.relations}:{}),
     ...(g.series?{series:g.series.map(s=>({...s,...s.memory?{memory:{...s.memory}}:{}}))}:{}),
+    ...(g.phaseReceipt?{phaseReceipt:undefined}:{}),
     ...(g.collectionNotes?{collectionNotes:undefined}:{}),
     ...(g.seriesEmpty?{seriesEmpty:undefined}:{}),
     ...(g.seriesNotice?{seriesNotice:undefined}:{}),

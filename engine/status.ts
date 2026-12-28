@@ -1,3 +1,4 @@
+import {exchangeFor,settlementFor} from "./skill-dsl/phase-book.ts";
 import {offersFor} from "./skill-dsl/offer-book.ts";
 import {closingWindow} from "./skill-dsl/closing.ts";
 import {qianGrant} from "./abilities/qian-shixia-check.ts";
@@ -10,15 +11,15 @@ import type { Frame,Command } from "./kernel.ts";
 import { catalog } from "./generated.ts";
 
 export type Edit = {kind:number; value:number};
-const code = {chain:0, release:1, faceUp:2, absorb:3, eventTurnOver:4, xiaFlip:5, xiaRestore:6, offerFlip:7, chenFlip:8, sunLiuFlip:9, eventShield:10} as const;
+const code = {chain:0, release:1, faceUp:2, absorb:3, eventTurnOver:4, overlapFlip:5, restoreStatus:6, offerFlip:7, chenFlip:8, sunLiuFlip:9, eventShield:10} as const;
 
 export function statusChange(g: Game, p: Player, op: keyof typeof code, value: number) {
   switch (op) {
     case "chain": p.linked = !p.linked; break;
     case "release": p.linked = false; break;
     case "faceUp": p.faceDown = false; break;
-    case "xiaFlip":case "offerFlip":case "chenFlip":case "sunLiuFlip":p.faceDown=!p.faceDown;break;
-    case "xiaRestore":p.faceDown=false;p.linked=false;break;
+    case "overlapFlip":case "offerFlip":case "chenFlip":case "sunLiuFlip":p.faceDown=!p.faceDown;break;
+    case "restoreStatus":p.faceDown=false;p.linked=false;break;
     case "absorb": p.shield -= value; break;
     case "eventShield": if(value!==1)throw Error("Invalid shield credit");p.shield += value;break;
     case "eventTurnOver": p.faceDown = !p.faceDown; break;
@@ -51,8 +52,8 @@ export function statusMatches(s: Frame, t: Frame, inUse:readonly Receipt[],c:Com
       if (kind === 0 && active.has(v) && recognized(inUse,v,catalog[v]?.[0],"铁索连环")) linked = !linked;
       else if (kind === 1 && linked && (v === 1 || v === 2)) linked = false;
       else if (kind === 2 && faceDown && v === 0) faceDown = false;
-      else if(kind===5&&v===0&&p.general==="msgs-14396-classic")faceDown=!faceDown;
-      else if(kind===6&&v===0&&p.general==="msgs-14396-classic"){faceDown=false;linked=false;}
+      else if(kind===5&&v===0&&exchangeFor(p.general))faceDown=!faceDown;
+      else if(kind===6&&v===0&&settlementFor(p.general)){faceDown=false;linked=false;}
       else if (kind === 3 && v > 0 && v <= shield) shield -= v;
       else if (kind === 4 && allowed && v === 0) faceDown = !faceDown;
       else if (kind === 7 && flip && v === s.owner) faceDown = !faceDown;

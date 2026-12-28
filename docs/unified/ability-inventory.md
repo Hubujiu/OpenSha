@@ -16,13 +16,13 @@ node --test tools/ability-inventory/index.test.mjs
 
 | 项目 | 数量 |
 | --- | ---: |
-| 运行时/内容源文件 | 255 |
+| 运行时/内容源文件 | 257 |
 | Effect kind | 148 |
 | Effect 结构形态（按 kind 分组后） | 315 |
-| 统一原子目录 | 217 |
+| 统一原子目录 | 225 |
 | 产品武将版本 | 79 |
 | 产品初始技能槽位 | 133 |
-| 已声明 DSL / 混合 / 原生技能 | 118 / 0 / 15 |
+| 已声明 DSL / 混合 / 原生技能 | 120 / 0 / 13 |
 | 训练武将 / 其中 probes | 93 / 60 |
 | probes 精确绑定键 | 126 |
 | 训练初始技能槽位 | 178 |
@@ -30,11 +30,11 @@ node --test tools/ability-inventory/index.test.mjs
 | 原生查询中的未分类候选值（不计为技能） | 21 |
 | 已知运行时技能键合计 | 278 |
 | 具备实际调度分支和类型化生产位置的 Effect | 148 |
-| 含已安装规则 / 返回值查询 / 已定位回调的技能键 | 123 / 43 / 4 |
+| 含已安装规则 / 返回值查询 / 已定位回调的技能键 | 125 / 43 / 4 |
 | 未定位类型化分派引用的 Effect | 0 |
 | 没有静态可达 Effect 构造的技能键 | 45 |
-| 含原生宿主调用证据的技能键 | 153 |
-| 含状态/容器修改候选的技能键 | 151 |
+| 含原生宿主调用证据的技能键 | 151 |
+| 含状态/容器修改候选的技能键 | 150 |
 | 有未解析映射事项 / 未定位可执行入口 | 0 / 0 |
 
 技能槽位、精确绑定键、同名技能和武将版本是不同计数单位，不能相加。训练内容不是产品选将池。原生 has(p, e.name) 一类查询参数的联合类型可能同时含“发动”“补牌”等内部步骤名；这些值列为未分类候选，不冒充新增技能。
@@ -43,6 +43,14 @@ node --test tools/ability-inventory/index.test.mjs
 
 | 能力 | DSL 操作 | 直接降级到 Effect | 边界 |
 | --- | --- | --- | --- |
+| choice.phaseSubset | phaseSubset | 由解释器控制或纯查询实现 | Offer a nonempty ordered subset with a reachable first target and a feasible second target. |
+| turn.skipUnion | skipUnion | 由解释器控制或纯查询实现 | Skip the union of all selected phase costs, never charging a phase twice. |
+| status.overlapCost | overlapCost | 由解释器控制或纯查询实现 | Apply one turn-over cost for any overlap when that policy is selected. |
+| target.nextOpponent | nextOpponent | 由解释器控制或纯查询实现 | Recheck live legal targets after each use, excluding the prior recipient when required. |
+| use.orderedAttack | orderedAttack | 由解释器控制或纯查询实现 | Commit the chosen face and target with the reply policy of the current price. |
+| history.turnDamage | turnDamage | 由解释器控制或纯查询实现 | Sum final damage dealt by the current owner on this turn after all replacements. |
+| query.healthThreshold | healthThreshold | 由解释器控制或纯查询实现 | Compare actual damage with the configured multiple of current health. |
+| status.restoreStatus | restoreStatus | 由解释器控制或纯查询实现 | Clear both linked and face-down flags on accepted settlement. |
 | choice.visitSeats | visitSeats | 由解释器控制或纯查询实现 | Rotate the live seats at the chosen position, omit the owner and cap the visit count. |
 | choice.revealOne | revealOne | 由解释器控制或纯查询实现 | Resolve the acting seat and exact hand identity before advancing the visit. |
 | card.routeBySuit | routeBySuit | 由解释器控制或纯查询实现 | Give the revealed physical card to the owner or discard it using its printed suit. |
@@ -375,15 +383,15 @@ node --test tools/ability-inventory/index.test.mjs
 | 谋甄姬 (msgs-12405-classic) | msgs-12405-classic/sk-12407 | dsl | 0 / 0 / 0 |
 | 曹纯 (msgs-2475-classic) | msgs-2475-classic/sk-2476 | dsl | 4 / 0 / 0 |
 | 郝昭 (msgs-2611-classic) | msgs-2611-classic/sk-2649 | dsl | 4 / 0 / 0 |
-| 谋夏侯渊 (msgs-14396-classic) | msgs-14396-classic/sk-14402 | legacy/native | 2 / 9 / 7 |
-| 谋夏侯渊 (msgs-14396-classic) | msgs-14396-classic/sk-14401 | legacy/native | 1 / 5 / 0 |
+| 谋夏侯渊 (msgs-14396-classic) | msgs-14396-classic/sk-14402 | dsl | 1 / 0 / 0 |
+| 谋夏侯渊 (msgs-14396-classic) | msgs-14396-classic/sk-14401 | dsl | 2 / 0 / 0 |
 | 郭淮 (msgs-2846-classic) | msgs-2846-classic/sk-2847 | dsl | 2 / 0 / 0 |
 | 曹真 (msgs-1642-classic) | msgs-1642-classic/sk-1664 | dsl | 1 / 0 / 0 |
 | 满宠 (msgs-3300-classic) | msgs-3300-classic/sk-3301 | dsl | 4 / 0 / 0 |
 | 满宠 (msgs-3300-classic) | msgs-3300-classic/sk-3302 | dsl | 2 / 0 / 0 |
 | 曹休 (msgs-3170-classic) | msgs-3170-classic/sk-3173 | dsl | 1 / 0 / 0 |
 | 曹休 (msgs-3170-classic) | msgs-3170-classic/sk-3174 | dsl | 3 / 0 / 0 |
-| 势娄圭 (msgs-14393-classic) | msgs-14393-classic/sk-14394 | legacy/native | 0 / 49 / 5 |
+| 势娄圭 (msgs-14393-classic) | msgs-14393-classic/sk-14394 | legacy/native | 0 / 50 / 5 |
 | 势娄圭 (msgs-14393-classic) | msgs-14393-classic/sk-14395 | legacy/native | 1 / 15 / 10 |
 | 韩浩史涣 (msgs-2731-classic) | msgs-2731-classic/sk-2746 | legacy/native | 0 / 14 / 2 |
 | 韩浩史涣 (msgs-2731-classic) | msgs-2731-classic/sk-2747 | legacy/native | 2 / 14 / 4 |
@@ -513,6 +521,7 @@ node --test tools/ability-inventory/index.test.mjs
 | perform | engine/model.ts | 2 | 1 | engine/effects.ts#L178 |
 | phase | engine/model.ts | 7 | 2 | engine/game.ts#L285 |
 | phaseBody | engine/model.ts | 1 | 3 | engine/game.ts#L289 |
+| phaseCost | engine/atomic/phase-costs.ts | 1 | 3 | engine/effects.ts#L130 |
 | phaseHooks | engine/phase-hooks.ts | 1 | 1 | engine/game.ts#L290 |
 | programStep | engine/atomic/actions.ts | 1 | 1 | engine/effects.ts#L234 |
 | progress | engine/atomic/progress.ts | 1 | 2 | engine/effects.ts#L149 |
@@ -567,7 +576,6 @@ node --test tools/ability-inventory/index.test.mjs
 | validate | engine/model.ts | 1 | 1 | engine/effects.ts#L175 |
 | ward | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L136 |
 | writ | engine/abilities/writ.ts | 7 | 1 | engine/effects.ts#L113 |
-| xia | engine/abilities/h4b-xia.ts | 5 | 3 | engine/effects.ts#L130 |
 | xiaClosing | engine/abilities/xia-closing-pilot.ts | 1 | 1 | engine/effects.ts#L207 |
 
 ## 尚未静态闭合的部分

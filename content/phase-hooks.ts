@@ -4,18 +4,18 @@ import {endChoices} from "../engine/atomic/records.ts";
 import {offerExchange} from "../engine/atomic/sets.ts";
 import {atEnd} from "../engine/atomic/sequences.ts";
 import {mouCaoOpening} from "../engine/abilities/h4b-mou-cao.ts";
-import {xiaOffer,xiaRecover} from "../engine/abilities/h4b-xia.ts";
+import {offerPhasePlan,offerSettlement} from "../engine/atomic/phase-costs.ts";
 import {stagedPhase} from "../engine/atomic/staged.ts";
 
 type Handler=(g:Game,p:Player)=>void;
 export const phaseHooks:Record<"opening"|"closing",readonly Handler[]>={
   opening:[
     g=>{if(g.turn.number===1)mouCaoOpening(g)},
-    xiaOffer
+    offerPhasePlan
   ],
   closing:[
     returnGifts,
-    xiaRecover,
+    offerSettlement,
     (g,p)=>stagedPhase(g,p,"end"),
     endChoices,
     offerExchange,

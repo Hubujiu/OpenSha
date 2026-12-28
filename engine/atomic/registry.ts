@@ -11,6 +11,8 @@ export type EventCapability = "recordChoice"|"sampleOwned"|"useEquipment"|"shiel
   "ifHandBelow"|"turnOver"|"giveUpTo"|"choose"|"claim"|"take"|"arrangeTop"|"judge"|"turnBonus"|
   "distribute"|"nextPoint"|"again"|"resolveStrike"|"resumeUse";
 
+export type PhaseCapability="phaseSubset"|"skipUnion"|"overlapCost"|"nextOpponent"|"orderedAttack"|"turnDamage"|"healthThreshold"|"restoreStatus";
+
 export type CollectionCapability="visitSeats"|"revealOne"|"routeBySuit"|"exemptHeld"|"countExits"|"discountPrice"|"absentFamily"|"distanceScope"|"offerAttack";
 
 export type SequenceCapability="reserveRound"|"excludeParticipants"|"completeSuits"|"rescueUse"|"rememberFaces"|"declareHand"|"replayPosition"|"restoreDepth";
@@ -46,7 +48,7 @@ export type HistoryCapability = "countUse"|"onCount"|"atClose"|"denyResponse"|"a
 
 export type Capability = Readonly<{
   id:string;
-  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability|ChallengeCapability|InterceptCapability|TransferCapability|SetCapability|OfferCapability|FieldCapability|GiftCapability|ReactionCapability|ReserveCapability|ProgressCapability|StagedCapability|StrikeCapability|DecisionCapability|SequenceCapability|CollectionCapability;
+  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability|ChallengeCapability|InterceptCapability|TransferCapability|SetCapability|OfferCapability|FieldCapability|GiftCapability|ReactionCapability|ReserveCapability|ProgressCapability|StagedCapability|StrikeCapability|DecisionCapability|SequenceCapability|CollectionCapability|PhaseCapability;
   reads:readonly string[];
   writes:readonly string[];
   suspends:boolean;
@@ -55,6 +57,22 @@ export type Capability = Readonly<{
 }>;
 
 const definitions:Capability[]=[
+  {id:"choice.phaseSubset",operation:"phaseSubset",reads:["prices","available","overlap","targets"],writes:["subsets"],suspends:true,
+    contracts:["OpenSha.PhaseCost.subset_bound","OpenSha.PhaseCost.subset_live"],boundary:"Offer a nonempty ordered subset with a reachable first target and a feasible second target."},
+  {id:"turn.skipUnion",operation:"skipUnion",reads:["subset","skipped"],writes:["skipped"],suspends:false,
+    contracts:["OpenSha.PhaseCost.skips_member","OpenSha.PhaseCost.skips_unique"],boundary:"Skip the union of all selected phase costs, never charging a phase twice."},
+  {id:"status.overlapCost",operation:"overlapCost",reads:["subset","overlap","faceDown"],writes:["faceDown"],suspends:false,
+    contracts:["OpenSha.PhaseCost.overlap_flip"],boundary:"Apply one turn-over cost for any overlap when that policy is selected."},
+  {id:"target.nextOpponent",operation:"nextOpponent",reads:["previous","policy","live","legal"],writes:["seats"],suspends:true,
+    contracts:["OpenSha.PhaseCost.previous_excluded","OpenSha.PhaseCost.opponent_eligible"],boundary:"Recheck live legal targets after each use, excluding the prior recipient when required."},
+  {id:"use.orderedAttack",operation:"orderedAttack",reads:["prices","cursor","target","face"],writes:["use","cursor","prior"],suspends:false,
+    contracts:["OpenSha.PhaseCost.advance_bound","OpenSha.PhaseCost.attack_member"],boundary:"Commit the chosen face and target with the reply policy of the current price."},
+  {id:"history.turnDamage",operation:"turnDamage",reads:["turn","owner","applied"],writes:["damage"],suspends:false,
+    contracts:["OpenSha.PhaseCost.total_same","OpenSha.PhaseCost.total_reset"],boundary:"Sum final damage dealt by the current owner on this turn after all replacements."},
+  {id:"query.healthThreshold",operation:"healthThreshold",reads:["damage","hp","multiplier"],writes:["qualified"],suspends:false,
+    contracts:["OpenSha.PhaseCost.qualifies_iff"],boundary:"Compare actual damage with the configured multiple of current health."},
+  {id:"status.restoreStatus",operation:"restoreStatus",reads:["linked","faceDown"],writes:["linked","faceDown"],suspends:false,
+    contracts:["OpenSha.PhaseCost.restore_idempotent","OpenSha.PhaseCost.restore_clear"],boundary:"Clear both linked and face-down flags on accepted settlement."},
   {id:"choice.visitSeats",operation:"visitSeats",reads:["living","owner","start","fraction"],writes:["queue"],suspends:true,
     contracts:["OpenSha.Collection.visit_bound","OpenSha.Collection.visit_others"],boundary:"Rotate the live seats at the chosen position, omit the owner and cap the visit count."},
   {id:"choice.revealOne",operation:"revealOne",reads:["seat","hand","remaining"],writes:["revealed","queue"],suspends:true,

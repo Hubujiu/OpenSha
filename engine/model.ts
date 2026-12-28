@@ -107,7 +107,7 @@ export interface Player {
 }
 
 export interface Turn {
-  xiaHarm?:number;
+  dealt?:number;
   anchor: Seat;
   number: number;
   round: number;
@@ -207,13 +207,12 @@ export type Response = Exclude<Prompt, { kind: "play" | "discard" | "draft" | "p
 export type Reply = Extract<Action, { type: "respond" }>;
 
 
-import type {XiaStep} from "./abilities/h4b-xia.ts";
 import type {MouTicket,MouConsume} from "./abilities/h4b-mou-cao-binding.ts";
 import type {MouCaoStep} from "./abilities/h4b-mou-cao.ts";
 export type Effect =
   | import("./atomic/transfers.ts").TransferStep
   | import("./abilities/xia-closing-pilot.ts").XiaStep
-  | XiaStep
+  | import("./atomic/phase-costs.ts").PhaseStep
   | LouStep
   | MouCaoStep
   | import("./atomic/collections.ts").CollectionStep
@@ -339,7 +338,6 @@ export type EventData =
 
 export type GameEvent = EventData & { seq: number; turn: number };
 
-import type {XiaState} from "./abilities/h4b-xia-binding.ts";
 export interface Game {
   offerCost?:import('./atomic/offers.ts').OfferTicket;
   pendingField?:{id:number;actor:number;seq:number};
@@ -374,7 +372,8 @@ export interface Game {
   absorbed?:import("./impact.ts").Interruption[];
   qingBatch?:import("./abilities/discard-budget.ts").ClosingBatch;
   qingLedger?:import("./abilities/discard-budget.ts").RoundLedger;
-  xia?:XiaState;
+  phasePlan?:import("./atomic/phase-costs.ts").PhasePlan;
+  phaseReceipt?:import("./atomic/phase-costs.ts").PhaseReceipt & {seq:number};
   lou14393?:readonly number[];
   suitTrack?:import("./atomic/reactions.ts").SuitTrack;
   giftRewards?:{id:number;owner:number;start:number;stop:number}[];

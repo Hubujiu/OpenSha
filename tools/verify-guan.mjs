@@ -201,6 +201,13 @@ const previousTrace=structuredClone(trace),stock=legacyStockMigration.source;
 for(const frame of [previousTrace.initial,...previousTrace.moves.map(x=>x.next)]){
   assert.deepEqual(frame.book,[...stock.rules,...legacyStockMigration.addedRules],"#60 unexpected stock-rule delta");
   frame.book=frame.book.slice(0,stock.rules.length);
+  // No phase prices or settlement monitor in this saved lineup.
+  assert.equal(frame.pilot.phaseAccount,undefined);
+  assert(!frame.people.some(p=>p.general==="msgs-14396-classic"));
+  for(const [key,value] of Object.entries({xiaMask:0,xiaNext:0,xiaPrev:0,xiaHarm:0,xiaHits:[],xiaSkips:[],xiaMenus:[]})){
+    assert(!(key in frame.pilot));
+    frame.pilot[key]=value;
+  }
   // Neither collection is present in #60. Restore all six mandatory
   // defaults in the old projection only after proving that no seat or
   // pending choice owns any credit, exemption or collection receipt.

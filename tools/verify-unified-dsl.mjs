@@ -1,3 +1,7 @@
+import {phasePrograms} from "../engine/skill-dsl/installed.ts";
+import {phases as phaseList} from "../engine/generated.ts";
+import {phaseSubset,costs as phasePrices,nextOpponent,attackMenu as phaseMenu,healthThreshold,turnDamage}
+  from "../engine/skill-dsl/phase-book.ts";
 import {collectionPrograms} from "../engine/skill-dsl/installed.ts";
 import {visitSeats,receiveSuit,removeHeld,countExits as exitCredit,discountPrice,absentFamily,distanceFlag,
   distanceScope} from "../engine/skill-dsl/collection-book.ts";
@@ -332,6 +336,31 @@ for(const {general} of heroCatalog)for(const suppressed of [false,true])for(cons
   const version=general.versionKey??general.name;
   add({domain:"retained",version,suppressed,changed},()=>
     visible({pilot:{silenced:suppressed?[0]:[]}},{general:version,awakened:changed},0));
+}
+for(const a of phasePrograms){
+  const id=a.id;
+  if(a.phaseCost==="exchange"){
+    for(let available=0;available<=9;available++)for(let mask=0;mask<2**a.prices.length;mask++)
+      add({domain:"phaseSelection",id,available,mask},()=>{
+        const {prices,skipped,overlap,flip}=phasePrices(a,mask);
+        return [phaseSubset(a,available),skipped.map(p=>phaseList.indexOf(p)),overlap,flip,
+          prices.map(r=>[r.cue,r.reply==="block"])];
+      });
+    for(let subset=0;subset<32;subset++)for(let owner=0;owner<5;owner++)for(const prior of [null,0,1,2,3,4]){
+      const seats=[0,1,2,3,4].filter(i=>subset&(1<<i));
+      add({domain:"phaseOpponents",id,seats,owner,prior},()=>{
+        const targets=nextOpponent(a,owner,prior,seats),codes=phaseMenu(a,targets);
+        return [targets,codes,codes.map(code=>a.use[1][code%a.use[1].length])];
+      });
+    }
+  }else{
+    const old=2;
+    for(const turn of [2,3,5])for(let past=0;past<=6;past++)for(let earned=0;earned<=6;earned++)
+      for(let hp=-2;hp<=10;hp++)add({domain:"phaseSettlement",id,old,turn,past,earned,hp},()=>{
+        const total=turnDamage(old,turn,past,earned);
+        return [total,healthThreshold(a,total,hp)];
+      });
+  }
 }
 for(const a of collectionPrograms){
   const id=a.id;
@@ -825,7 +854,7 @@ writeFileSync(auditPath,["import OpenSha","import OpenSha.Unified","import OpenS
   "    | some info => unless info.isTheorem do throwError \"Contract is not a theorem: {name}\"",
   "    | none => throwError \"Missing contract: {name}\"",
   "  for (name, info) in env.constants do",
-  "    if ((`OpenSha.Unified).isPrefixOf name || (`OpenSha.UnifiedLowering).isPrefixOf name || (`OpenSha.UseHistory).isPrefixOf name || (`OpenSha.EventProgram).isPrefixOf name || (`OpenSha.Challenge).isPrefixOf name || (`OpenSha.Intercept).isPrefixOf name || (`OpenSha.Transfer).isPrefixOf name || (`OpenSha.SelectionSet).isPrefixOf name || (`OpenSha.Collection).isPrefixOf name || (`OpenSha.Sequence).isPrefixOf name || (`OpenSha.Decision).isPrefixOf name || (`OpenSha.Kernel.JournalLoadout).isPrefixOf name || (`OpenSha.Roster).isPrefixOf name || (`OpenSha.Strike).isPrefixOf name || (`OpenSha.Staged).isPrefixOf name || (`OpenSha.Progress).isPrefixOf name || (`OpenSha.Reserve).isPrefixOf name || (`OpenSha.Reaction).isPrefixOf name || (`OpenSha.Gift).isPrefixOf name || (`OpenSha.Field).isPrefixOf name || (`OpenSha.Offer).isPrefixOf name || (`OpenSha.Distribution).isPrefixOf name || required.contains name) && info.isTheorem then",
+  "    if ((`OpenSha.Unified).isPrefixOf name || (`OpenSha.UnifiedLowering).isPrefixOf name || (`OpenSha.UseHistory).isPrefixOf name || (`OpenSha.EventProgram).isPrefixOf name || (`OpenSha.Challenge).isPrefixOf name || (`OpenSha.Intercept).isPrefixOf name || (`OpenSha.Transfer).isPrefixOf name || (`OpenSha.SelectionSet).isPrefixOf name || (`OpenSha.PhaseCost).isPrefixOf name || (`OpenSha.Collection).isPrefixOf name || (`OpenSha.Sequence).isPrefixOf name || (`OpenSha.Decision).isPrefixOf name || (`OpenSha.Kernel.JournalLoadout).isPrefixOf name || (`OpenSha.Roster).isPrefixOf name || (`OpenSha.Strike).isPrefixOf name || (`OpenSha.Staged).isPrefixOf name || (`OpenSha.Progress).isPrefixOf name || (`OpenSha.Reserve).isPrefixOf name || (`OpenSha.Reaction).isPrefixOf name || (`OpenSha.Gift).isPrefixOf name || (`OpenSha.Field).isPrefixOf name || (`OpenSha.Offer).isPrefixOf name || (`OpenSha.Distribution).isPrefixOf name || required.contains name) && info.isTheorem then",
   "      let axioms ← collectAxioms name","      for ax in axioms do",
   "        unless #[`propext, `Classical.choice, `Quot.sound].contains ax do",
   "          throwError \"Untrusted axiom {ax} in {name}\"",
@@ -857,6 +886,7 @@ for(let i=0;i<rows.length;i++){
 const report={schemaVersion:1,counts,total:rows.length,routingMoves,contracts,
   claim:"Finite differential observations; not a proof of all TypeScript executions.",
   paths:["engine/health.ts","engine/usage.ts","engine/ledger.ts","engine/match.ts","engine/skill-dsl/compiler.ts","engine/atomic/lower.ts","engine/atomic/actions.ts","engine/atomic/queries.ts","engine/atomic/events.ts",
+    "engine/atomic/phase-costs.ts","engine/atomic/phase-check.ts","engine/skill-dsl/phase-book.ts",
     "engine/atomic/collections.ts","engine/atomic/collection-check.ts","engine/skill-dsl/collection-book.ts",
     "engine/atomic/sequences.ts","engine/atomic/sequence-check.ts","engine/skill-dsl/sequence-book.ts",
     "engine/atomic/decisions.ts","engine/atomic/decision-check.ts","engine/skill-dsl/decision-book.ts",

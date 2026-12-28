@@ -25,6 +25,7 @@ export function installedBindings(program, root, skills, atomicNames) {
   const catalog = value('content/hero-catalog.ts', 'heroCatalog');
   const queries = value('content/skill-queries.ts', 'skillQueries');
   const actions = value('content/skill-actions.ts', 'skillActions');
+  const phasePrograms = value('content/skill-phase-costs.ts', 'skillPhaseCosts');
   const collections = value('content/skill-collections.ts', 'skillCollections');
   const sequences = value('content/skill-sequences.ts', 'skillSequences');
   const decisions = value('content/skill-decisions.ts', 'skillDecisions');
@@ -59,6 +60,31 @@ export function installedBindings(program, root, skills, atomicNames) {
     const custom = profile.identity.rulePack ? JSON.parse(profile.identity.rulePack).rules : [];
     for (const skill of hero.skills) for (const [index, id] of skill.dslRuleIds.entries()) {
       if ((skill.dslRuleSchemas?.[index] ?? skill.dslSchema) === 3) {
+        const phase = phasePrograms.find(a => a.id === id);
+        if (phase) {
+          const {key,versionKey,at} = phase;
+          if (key !== skill.key || versionKey !== hero.versionKey) throw new Error('Foreign phase program ' + id);
+          const names = ['ask','announce'];
+          const handlers = ['runPhaseCost'];
+          if (phase.phaseCost === 'exchange') {
+            names.push('phaseSubset','skipUnion','overlapCost','selectTargets','nextOpponent','orderedAttack');
+            handlers.unshift('offerPhasePlan','buyPhases','nextAttack','commitAttack');
+          } else if (phase.phaseCost === 'settle') {
+            names.push('turnDamage','healthThreshold','heal','restoreStatus');
+            handlers.unshift('countDealt','offerSettlement','settleTurn');
+          } else throw new Error('Unsupported phase program ' + id);
+          if (names.some(n => !atomicNames.has(n))) throw new Error('Unknown phase operation ' + id);
+          const module = source('engine/atomic/phase-costs.ts');
+          const dispatchers = handlers.map(name => {
+            const fn = module.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === name && n.body?.statements.length);
+            if (!fn) throw new Error('Missing phase handler ' + name);
+            return {...location(root,fn),function:name};
+          });
+          if (!evidence.has(key)) evidence.set(key, []);
+          evidence.get(key).push({id,point:at,operations:[...new Set(names)].sort(),origin:'content/skill-phase-costs.ts',
+            dispatcher:dispatchers[0],continuations:dispatchers.slice(1)});
+          continue;
+        }
         const collection = collections.find(a => a.id === id);
         if (collection) {
           const {key,versionKey,at} = collection;

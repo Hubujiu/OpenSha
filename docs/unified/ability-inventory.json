@@ -25,15 +25,15 @@
     ]
   },
   "summary": {
-    "sourceFiles": 255,
+    "sourceFiles": 257,
     "effectKinds": 148,
     "effectShapes": 315,
-    "atomicCapabilities": 217,
+    "atomicCapabilities": 225,
     "productHeroes": 79,
     "productInitialSkills": 133,
-    "productDslSkills": 118,
+    "productDslSkills": 120,
     "productHybridSkills": 0,
-    "productNativeSkills": 15,
+    "productNativeSkills": 13,
     "trainingActors": 93,
     "probeActors": 60,
     "probeBindingKeys": 126,
@@ -42,20 +42,174 @@
     "derivedKeys": 15,
     "unclassifiedRuntimeQueryKeys": 21,
     "knownSkillKeys": 278,
-    "skillsWithInstalledRules": 123,
+    "skillsWithInstalledRules": 125,
     "skillsWithQueryReturns": 43,
     "skillsWithResolvedCallbacks": 4,
     "runtimeDispatchCases": 148,
-    "analyzedFunctions": 4160,
-    "analyzedRegions": 986,
+    "analyzedFunctions": 4190,
+    "analyzedRegions": 973,
     "unresolvedEffectDispatch": 0,
     "skillsWithoutStaticEffects": 45,
     "unresolvedSkillMappings": 0,
     "skillsWithoutExecutableEntrypoint": 0,
-    "skillsWithNativeHostCalls": 153,
-    "skillsWithStateWriteCandidates": 151
+    "skillsWithNativeHostCalls": 151,
+    "skillsWithStateWriteCandidates": 150
   },
   "atomicCapabilities": [
+    {
+      "id": "choice.phaseSubset",
+      "operation": "phaseSubset",
+      "reads": [
+        "prices",
+        "available",
+        "overlap",
+        "targets"
+      ],
+      "writes": [
+        "subsets"
+      ],
+      "suspends": true,
+      "contracts": [
+        "OpenSha.PhaseCost.subset_bound",
+        "OpenSha.PhaseCost.subset_live"
+      ],
+      "boundary": "Offer a nonempty ordered subset with a reachable first target and a feasible second target.",
+      "nativeBackendKinds": []
+    },
+    {
+      "id": "turn.skipUnion",
+      "operation": "skipUnion",
+      "reads": [
+        "subset",
+        "skipped"
+      ],
+      "writes": [
+        "skipped"
+      ],
+      "suspends": false,
+      "contracts": [
+        "OpenSha.PhaseCost.skips_member",
+        "OpenSha.PhaseCost.skips_unique"
+      ],
+      "boundary": "Skip the union of all selected phase costs, never charging a phase twice.",
+      "nativeBackendKinds": []
+    },
+    {
+      "id": "status.overlapCost",
+      "operation": "overlapCost",
+      "reads": [
+        "subset",
+        "overlap",
+        "faceDown"
+      ],
+      "writes": [
+        "faceDown"
+      ],
+      "suspends": false,
+      "contracts": [
+        "OpenSha.PhaseCost.overlap_flip"
+      ],
+      "boundary": "Apply one turn-over cost for any overlap when that policy is selected.",
+      "nativeBackendKinds": []
+    },
+    {
+      "id": "target.nextOpponent",
+      "operation": "nextOpponent",
+      "reads": [
+        "previous",
+        "policy",
+        "live",
+        "legal"
+      ],
+      "writes": [
+        "seats"
+      ],
+      "suspends": true,
+      "contracts": [
+        "OpenSha.PhaseCost.previous_excluded",
+        "OpenSha.PhaseCost.opponent_eligible"
+      ],
+      "boundary": "Recheck live legal targets after each use, excluding the prior recipient when required.",
+      "nativeBackendKinds": []
+    },
+    {
+      "id": "use.orderedAttack",
+      "operation": "orderedAttack",
+      "reads": [
+        "prices",
+        "cursor",
+        "target",
+        "face"
+      ],
+      "writes": [
+        "use",
+        "cursor",
+        "prior"
+      ],
+      "suspends": false,
+      "contracts": [
+        "OpenSha.PhaseCost.advance_bound",
+        "OpenSha.PhaseCost.attack_member"
+      ],
+      "boundary": "Commit the chosen face and target with the reply policy of the current price.",
+      "nativeBackendKinds": []
+    },
+    {
+      "id": "history.turnDamage",
+      "operation": "turnDamage",
+      "reads": [
+        "turn",
+        "owner",
+        "applied"
+      ],
+      "writes": [
+        "damage"
+      ],
+      "suspends": false,
+      "contracts": [
+        "OpenSha.PhaseCost.total_same",
+        "OpenSha.PhaseCost.total_reset"
+      ],
+      "boundary": "Sum final damage dealt by the current owner on this turn after all replacements.",
+      "nativeBackendKinds": []
+    },
+    {
+      "id": "query.healthThreshold",
+      "operation": "healthThreshold",
+      "reads": [
+        "damage",
+        "hp",
+        "multiplier"
+      ],
+      "writes": [
+        "qualified"
+      ],
+      "suspends": false,
+      "contracts": [
+        "OpenSha.PhaseCost.qualifies_iff"
+      ],
+      "boundary": "Compare actual damage with the configured multiple of current health.",
+      "nativeBackendKinds": []
+    },
+    {
+      "id": "status.restoreStatus",
+      "operation": "restoreStatus",
+      "reads": [
+        "linked",
+        "faceDown"
+      ],
+      "writes": [
+        "linked",
+        "faceDown"
+      ],
+      "suspends": false,
+      "contracts": [
+        "OpenSha.PhaseCost.restore_idempotent",
+        "OpenSha.PhaseCost.restore_clear"
+      ],
+      "boundary": "Clear both linked and face-down flags on accepted settlement.",
+      "nativeBackendKinds": []
+    },
     {
       "id": "choice.visitSeats",
       "operation": "visitSeats",
@@ -6650,37 +6804,37 @@
         {
           "key": "msgs-14396-classic/sk-14402",
           "qualifiedKey": "msgs-14396-classic/sk-14402",
-          "implementation": "legacy/native",
-          "dslSchema": null,
-          "dslRuleIds": [],
-          "declaredNativeModules": [],
-          "requirements": [
-            "native skill lowering"
+          "implementation": "dsl",
+          "dslSchema": 3,
+          "dslRuleIds": [
+            2000001
           ],
+          "declaredNativeModules": [],
+          "requirements": [],
           "mappingKey": "msgs-14396-classic/sk-14402",
           "effectKinds": [
-            "launch",
-            "xia"
+            "logSkill"
           ],
-          "nativeHostCalls": 9,
-          "stateWriteCandidates": 7,
+          "nativeHostCalls": 0,
+          "stateWriteCandidates": 0,
           "mappingPrecision": "branch-region-and-resolved-call-overapproximation-with-host-boundaries"
         },
         {
           "key": "msgs-14396-classic/sk-14401",
           "qualifiedKey": "msgs-14396-classic/sk-14401",
-          "implementation": "legacy/native",
-          "dslSchema": null,
-          "dslRuleIds": [],
-          "declaredNativeModules": [],
-          "requirements": [
-            "native skill lowering"
+          "implementation": "dsl",
+          "dslSchema": 3,
+          "dslRuleIds": [
+            2000002
           ],
+          "declaredNativeModules": [],
+          "requirements": [],
           "mappingKey": "msgs-14396-classic/sk-14401",
           "effectKinds": [
-            "xia"
+            "heal",
+            "logSkill"
           ],
-          "nativeHostCalls": 5,
+          "nativeHostCalls": 0,
           "stateWriteCandidates": 0,
           "mappingPrecision": "branch-region-and-resolved-call-overapproximation-with-host-boundaries"
         }
@@ -6841,7 +6995,7 @@
           ],
           "mappingKey": "msgs-14393-classic/sk-14394",
           "effectKinds": [],
-          "nativeHostCalls": 49,
+          "nativeHostCalls": 50,
           "stateWriteCandidates": 5,
           "mappingPrecision": "branch-region-and-resolved-call-overapproximation-with-host-boundaries"
         },
@@ -9730,7 +9884,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 275
+          "line": 274
         }
       ],
       "shapes": [
@@ -9760,7 +9914,7 @@
       "producers": [
         {
           "file": "engine/damage.ts",
-          "line": 157,
+          "line": 158,
           "function": "damage",
           "precision": "typed-effect"
         }
@@ -9789,7 +9943,7 @@
         },
         {
           "file": "engine/kernel.ts",
-          "line": 228,
+          "line": 225,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -9826,7 +9980,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 254
+          "line": 253
         }
       ],
       "shapes": [
@@ -9891,7 +10045,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 309
+          "line": 308
         }
       ],
       "shapes": [
@@ -10421,7 +10575,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 231
+          "line": 230
         }
       ],
       "shapes": [
@@ -10598,7 +10752,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 424,
+          "line": 425,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -10668,7 +10822,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 265
+          "line": 264
         }
       ],
       "shapes": [
@@ -10768,7 +10922,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 240
+          "line": 239
         }
       ],
       "shapes": [
@@ -10934,7 +11088,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 255
+          "line": 254
         }
       ],
       "shapes": [
@@ -11581,7 +11735,7 @@
         },
         {
           "file": "engine/kernel.ts",
-          "line": 246,
+          "line": 243,
           "function": "project",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -11691,7 +11845,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 242
+          "line": 241
         }
       ],
       "shapes": [
@@ -11755,7 +11909,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 234
+          "line": 233
         }
       ],
       "shapes": [
@@ -12018,7 +12172,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 259
+          "line": 258
         }
       ],
       "shapes": [
@@ -12455,7 +12609,7 @@
         },
         {
           "file": "engine/damage.ts",
-          "line": 154,
+          "line": 155,
           "function": "damage",
           "precision": "typed-effect"
         }
@@ -12521,7 +12675,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 305
+          "line": 304
         }
       ],
       "shapes": [
@@ -12621,7 +12775,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 315
+          "line": 314
         }
       ],
       "shapes": [
@@ -12954,7 +13108,7 @@
         },
         {
           "file": "engine/damage.ts",
-          "line": 48,
+          "line": 49,
           "function": "heal",
           "precision": "typed-effect"
         }
@@ -13018,7 +13172,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 268
+          "line": 267
         }
       ],
       "shapes": [
@@ -13148,7 +13302,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 233
+          "line": 232
         }
       ],
       "shapes": [
@@ -13181,7 +13335,7 @@
         },
         {
           "file": "engine/damage.ts",
-          "line": 47,
+          "line": 48,
           "function": "heal",
           "precision": "typed-effect"
         }
@@ -13580,7 +13734,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 269
+          "line": 268
         }
       ],
       "shapes": [
@@ -13688,7 +13842,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 495,
+          "line": 496,
           "function": "transition",
           "precision": "typed-effect"
         },
@@ -13859,7 +14013,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 307
+          "line": 306
         }
       ],
       "shapes": [
@@ -14366,7 +14520,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 300
+          "line": 299
         }
       ],
       "shapes": [
@@ -14926,7 +15080,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 311
+          "line": 310
         }
       ],
       "shapes": [
@@ -15346,7 +15500,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 274
+          "line": 273
         }
       ],
       "shapes": [
@@ -15711,7 +15865,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 298
+          "line": 297
         }
       ],
       "shapes": [
@@ -15963,7 +16117,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 291
+          "line": 290
         }
       ],
       "shapes": [
@@ -16577,7 +16731,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 270
+          "line": 269
         }
       ],
       "shapes": [
@@ -16699,7 +16853,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 261
+          "line": 260
         }
       ],
       "shapes": [
@@ -16770,7 +16924,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 301
+          "line": 300
         }
       ],
       "shapes": [
@@ -17153,7 +17307,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 303
+          "line": 302
         }
       ],
       "shapes": [
@@ -17342,7 +17496,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 234
+          "line": 233
         }
       ],
       "shapes": [
@@ -17757,7 +17911,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 250
+          "line": 249
         }
       ],
       "shapes": [
@@ -17829,7 +17983,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 296
+          "line": 295
         }
       ],
       "shapes": [
@@ -17916,7 +18070,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 299
+          "line": 298
         }
       ],
       "shapes": [
@@ -17982,7 +18136,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 294
+          "line": 293
         }
       ],
       "shapes": [
@@ -18121,7 +18275,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 258
+          "line": 257
         }
       ],
       "shapes": [
@@ -18154,12 +18308,6 @@
           "precision": "typed-effect"
         },
         {
-          "file": "engine/abilities/h4b-xia.ts",
-          "line": 62,
-          "function": "xiaStep",
-          "precision": "typed-effect"
-        },
-        {
           "file": "engine/abilities/maneuvers.ts",
           "line": 45,
           "function": "swift",
@@ -18175,6 +18323,12 @@
           "file": "engine/atomic/collections.ts",
           "line": 102,
           "function": "offerAttack",
+          "precision": "typed-effect"
+        },
+        {
+          "file": "engine/atomic/phase-costs.ts",
+          "line": 69,
+          "function": "commitAttack",
           "precision": "typed-effect"
         },
         {
@@ -18449,7 +18603,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 273
+          "line": 272
         }
       ],
       "shapes": [
@@ -18597,7 +18751,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 310
+          "line": 309
         }
       ],
       "shapes": [
@@ -18726,7 +18880,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 310
+          "line": 309
         }
       ],
       "shapes": [
@@ -18810,7 +18964,7 @@
       "handlerCandidates": [
         {
           "file": "engine/damage.ts",
-          "line": 77,
+          "line": 78,
           "function": "lose",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -19200,7 +19354,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 271
+          "line": 270
         }
       ],
       "shapes": [
@@ -19550,7 +19704,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 302
+          "line": 301
         }
       ],
       "shapes": [
@@ -20095,7 +20249,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 249
+          "line": 248
         }
       ],
       "shapes": [
@@ -20403,7 +20557,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 304
+          "line": 303
         }
       ],
       "shapes": [
@@ -20474,7 +20628,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 246
+          "line": 245
         }
       ],
       "shapes": [
@@ -20592,7 +20746,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 243
+          "line": 242
         }
       ],
       "shapes": [
@@ -20669,6 +20823,144 @@
         "effects": [],
         "hostCalls": [
           "phaseBody"
+        ],
+        "helpers": [],
+        "writes": [],
+        "indirectCalls": []
+      },
+      "handlerStatus": "dispatch-reference-found"
+    },
+    {
+      "kind": "phaseCost",
+      "classification": "legacy/native",
+      "declarations": [
+        {
+          "file": "engine/atomic/phase-costs.ts",
+          "line": 14
+        }
+      ],
+      "shapes": [
+        {
+          "required": [
+            "actor",
+            "face",
+            "id",
+            "kind",
+            "stage",
+            "target"
+          ],
+          "optional": [],
+          "literalFields": {
+            "kind": [
+              "phaseCost"
+            ],
+            "stage": [
+              "attack"
+            ]
+          }
+        },
+        {
+          "required": [
+            "actor",
+            "id",
+            "kind",
+            "mask",
+            "stage"
+          ],
+          "optional": [],
+          "literalFields": {
+            "kind": [
+              "phaseCost"
+            ],
+            "stage": [
+              "plan"
+            ]
+          }
+        },
+        {
+          "required": [
+            "actor",
+            "id",
+            "kind",
+            "stage"
+          ],
+          "optional": [],
+          "literalFields": {
+            "kind": [
+              "phaseCost"
+            ],
+            "stage": [
+              "next"
+            ]
+          }
+        },
+        {
+          "required": [
+            "actor",
+            "id",
+            "kind",
+            "stage"
+          ],
+          "optional": [],
+          "literalFields": {
+            "kind": [
+              "phaseCost"
+            ],
+            "stage": [
+              "settle"
+            ]
+          }
+        }
+      ],
+      "producers": [
+        {
+          "file": "engine/atomic/phase-costs.ts",
+          "line": 18,
+          "function": "step",
+          "precision": "typed-effect"
+        }
+      ],
+      "handlerCandidates": [
+        {
+          "file": "engine/atomic/phase-check.ts",
+          "line": 51,
+          "function": "phaseView",
+          "precision": "typed-kind-dispatch-reference",
+          "form": "kind-comparison"
+        },
+        {
+          "file": "engine/effects.ts",
+          "line": 130,
+          "function": "resolveEffect",
+          "precision": "typed-kind-dispatch-reference",
+          "form": "switch-case"
+        },
+        {
+          "file": "engine/kernel.ts",
+          "line": 78,
+          "function": "<callback>",
+          "precision": "typed-kind-dispatch-reference",
+          "form": "kind-comparison"
+        }
+      ],
+      "atomicOperations": [],
+      "runtimeDispatch": [
+        {
+          "file": "engine/effects.ts",
+          "line": 130,
+          "function": "resolveEffect",
+          "precision": "typed-kind-dispatch-reference",
+          "form": "switch-case"
+        }
+      ],
+      "runtimeBehavior": {
+        "implementation": {
+          "file": "engine/effects.ts",
+          "line": 130
+        },
+        "effects": [],
+        "hostCalls": [
+          "runPhaseCost"
         ],
         "helpers": [],
         "writes": [],
@@ -21734,7 +22026,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 295
+          "line": 294
         }
       ],
       "shapes": [
@@ -21887,7 +22179,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 260
+          "line": 259
         }
       ],
       "shapes": [
@@ -21908,7 +22200,7 @@
       "producers": [
         {
           "file": "engine/game.ts",
-          "line": 454,
+          "line": 455,
           "function": "transition",
           "precision": "typed-effect"
         },
@@ -21971,7 +22263,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 312
+          "line": 311
         }
       ],
       "shapes": [
@@ -21999,7 +22291,7 @@
         },
         {
           "file": "engine/damage.ts",
-          "line": 66,
+          "line": 67,
           "function": "distress",
           "precision": "typed-effect"
         },
@@ -22046,7 +22338,7 @@
         },
         {
           "file": "engine/damage.ts",
-          "line": 36,
+          "line": 37,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -22444,7 +22736,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 239
+          "line": 238
         }
       ],
       "shapes": [
@@ -22510,7 +22802,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 248
+          "line": 247
         }
       ],
       "shapes": [
@@ -22553,19 +22845,19 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 467,
+          "line": 468,
           "function": "transition",
           "precision": "typed-effect"
         },
         {
           "file": "engine/game.ts",
-          "line": 495,
+          "line": 496,
           "function": "transition",
           "precision": "typed-effect"
         },
         {
           "file": "engine/game.ts",
-          "line": 506,
+          "line": 507,
           "function": "transition",
           "precision": "typed-effect"
         },
@@ -22770,7 +23062,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 290
+          "line": 289
         }
       ],
       "shapes": [
@@ -22793,7 +23085,7 @@
       "producers": [
         {
           "file": "engine/game.ts",
-          "line": 480,
+          "line": 481,
           "function": "transition",
           "precision": "typed-effect"
         }
@@ -23142,7 +23434,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 251
+          "line": 250
         }
       ],
       "shapes": [
@@ -23244,7 +23536,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 266
+          "line": 265
         }
       ],
       "shapes": [
@@ -23325,7 +23617,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 264
+          "line": 263
         }
       ],
       "shapes": [
@@ -23396,7 +23688,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 272
+          "line": 271
         }
       ],
       "shapes": [
@@ -23480,7 +23772,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 247
+          "line": 246
         }
       ],
       "shapes": [
@@ -24135,7 +24427,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 277
+          "line": 276
         }
       ],
       "shapes": [
@@ -24222,7 +24514,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 245
+          "line": 244
         }
       ],
       "shapes": [
@@ -24313,7 +24605,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 293
+          "line": 292
         }
       ],
       "shapes": [
@@ -25402,7 +25694,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 297
+          "line": 296
         }
       ],
       "shapes": [
@@ -25448,7 +25740,7 @@
         },
         {
           "file": "engine/kernel.ts",
-          "line": 216,
+          "line": 213,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -25485,7 +25777,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 267
+          "line": 266
         }
       ],
       "shapes": [
@@ -25693,7 +25985,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 252
+          "line": 251
         }
       ],
       "shapes": [
@@ -25885,7 +26177,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 241
+          "line": 240
         }
       ],
       "shapes": [
@@ -25950,7 +26242,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 257
+          "line": 256
         }
       ],
       "shapes": [
@@ -26347,7 +26639,7 @@
       "producers": [
         {
           "file": "engine/game.ts",
-          "line": 474,
+          "line": 475,
           "function": "transition",
           "precision": "typed-effect"
         },
@@ -26422,7 +26714,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 256
+          "line": 255
         }
       ],
       "shapes": [
@@ -26594,7 +26886,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 263
+          "line": 262
         }
       ],
       "shapes": [
@@ -26744,7 +27036,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 253
+          "line": 252
         }
       ],
       "shapes": [
@@ -27052,182 +27344,6 @@
       "handlerStatus": "dispatch-reference-found"
     },
     {
-      "kind": "xia",
-      "classification": "legacy/native",
-      "declarations": [
-        {
-          "file": "engine/abilities/h4b-xia.ts",
-          "line": 10
-        }
-      ],
-      "shapes": [
-        {
-          "required": [
-            "actor",
-            "face",
-            "kind",
-            "stage",
-            "target"
-          ],
-          "optional": [],
-          "literalFields": {
-            "kind": [
-              "xia"
-            ],
-            "stage": [
-              "slash"
-            ]
-          }
-        },
-        {
-          "required": [
-            "actor",
-            "kind",
-            "mask",
-            "stage"
-          ],
-          "optional": [],
-          "literalFields": {
-            "kind": [
-              "xia"
-            ],
-            "stage": [
-              "plan"
-            ]
-          }
-        },
-        {
-          "required": [
-            "actor",
-            "kind",
-            "stage"
-          ],
-          "optional": [],
-          "literalFields": {
-            "kind": [
-              "xia"
-            ],
-            "stage": [
-              "next"
-            ]
-          }
-        },
-        {
-          "required": [
-            "actor",
-            "kind",
-            "stage"
-          ],
-          "optional": [],
-          "literalFields": {
-            "kind": [
-              "xia"
-            ],
-            "stage": [
-              "recover"
-            ]
-          }
-        }
-      ],
-      "producers": [
-        {
-          "file": "engine/abilities/h4b-xia.ts",
-          "line": 20,
-          "function": "<callback>",
-          "precision": "typed-effect"
-        },
-        {
-          "file": "engine/abilities/h4b-xia.ts",
-          "line": 24,
-          "function": "xiaRecover",
-          "precision": "typed-effect"
-        },
-        {
-          "file": "engine/abilities/h4b-xia.ts",
-          "line": 44,
-          "function": "xiaStep",
-          "precision": "typed-effect"
-        },
-        {
-          "file": "engine/abilities/h4b-xia.ts",
-          "line": 54,
-          "function": "<callback>",
-          "precision": "typed-effect"
-        },
-        {
-          "file": "engine/abilities/h4b-xia.ts",
-          "line": 62,
-          "function": "xiaStep",
-          "precision": "typed-effect"
-        }
-      ],
-      "handlerCandidates": [
-        {
-          "file": "engine/effects.ts",
-          "line": 130,
-          "function": "resolveEffect",
-          "precision": "typed-kind-dispatch-reference",
-          "form": "switch-case"
-        },
-        {
-          "file": "engine/kernel.ts",
-          "line": 203,
-          "function": "<callback>",
-          "precision": "typed-kind-dispatch-reference",
-          "form": "kind-comparison"
-        },
-        {
-          "file": "engine/kernel.ts",
-          "line": 78,
-          "function": "<callback>",
-          "precision": "typed-kind-dispatch-reference",
-          "form": "kind-comparison"
-        }
-      ],
-      "atomicOperations": [],
-      "runtimeDispatch": [
-        {
-          "file": "engine/effects.ts",
-          "line": 130,
-          "function": "resolveEffect",
-          "precision": "typed-kind-dispatch-reference",
-          "form": "switch-case"
-        }
-      ],
-      "runtimeBehavior": {
-        "implementation": {
-          "file": "engine/effects.ts",
-          "line": 130
-        },
-        "effects": [
-          "launch",
-          "xia"
-        ],
-        "hostCalls": [
-          "canDuel",
-          "emit",
-          "heal",
-          "pick",
-          "publicName",
-          "statusChange"
-        ],
-        "helpers": [
-          {
-            "file": "engine/abilities/h4b-xia.ts",
-            "line": 26,
-            "function": "xiaStep"
-          }
-        ],
-        "writes": [
-          "g.stack",
-          "g.turn.skipped",
-          "g.xia"
-        ],
-        "indirectCalls": []
-      },
-      "handlerStatus": "dispatch-reference-found"
-    },
-    {
       "kind": "xiaClosing",
       "classification": "legacy/native",
       "declarations": [
@@ -27505,7 +27621,7 @@
         },
         {
           "file": "content/hero-skill-bindings.ts",
-          "line": 130,
+          "line": 132,
           "function": "<module>",
           "form": "literal"
         },
@@ -27535,13 +27651,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 1,
+          "line": 4,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 87,
+          "line": 91,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -27736,13 +27852,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 13,
+          "line": 16,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 91,
+          "line": 95,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -28129,7 +28245,7 @@
         },
         {
           "file": "content/hero-skill-bindings.ts",
-          "line": 135,
+          "line": 137,
           "function": "<module>",
           "form": "literal"
         },
@@ -28171,13 +28287,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 7,
+          "line": 10,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 89,
+          "line": 93,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -28262,7 +28378,7 @@
         },
         {
           "file": "content/hero-skill-bindings.ts",
-          "line": 134,
+          "line": 136,
           "function": "<module>",
           "form": "literal"
         },
@@ -28292,13 +28408,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 7,
+          "line": 10,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 89,
+          "line": 93,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -28509,13 +28625,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 102,
+          "line": 106,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 54,
+          "line": 57,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -28654,7 +28770,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 16,
+          "line": 15,
           "function": "<module>",
           "form": "module-qualified-skill-id"
         },
@@ -28730,7 +28846,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 16,
+          "line": 15,
           "function": "<module>",
           "form": "module-qualified-skill-id"
         },
@@ -28899,7 +29015,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 29,
+          "line": 28,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -28911,7 +29027,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 461,
+          "line": 462,
           "function": "transition",
           "form": "literal"
         },
@@ -28935,7 +29051,7 @@
         },
         {
           "file": "engine/kernel.ts",
-          "line": 265,
+          "line": 262,
           "function": "<callback>",
           "form": "literal"
         }
@@ -28968,7 +29084,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 461,
+          "line": 462,
           "function": "transition"
         },
         {
@@ -29066,7 +29182,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 462,
+          "line": 463,
           "target": "engine/triggers.ts",
           "function": "dispatch",
           "precision": "resolved-native-host-call"
@@ -29241,42 +29357,49 @@
         },
         {
           "file": "engine/kernel.ts",
-          "line": 248,
+          "line": 200,
+          "target": "engine/atomic/phase-check.ts",
+          "function": "phaseView",
+          "precision": "resolved-native-host-call"
+        },
+        {
+          "file": "engine/kernel.ts",
+          "line": 245,
           "target": "engine/skill-dsl/closing.ts",
           "function": "closingTag",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/kernel.ts",
-          "line": 250,
+          "line": 247,
           "target": "engine/skill-dsl/staged-book.ts",
           "function": "equipFor",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/kernel.ts",
-          "line": 256,
+          "line": 253,
           "target": "engine/atomic/transfers.ts",
           "function": "receiptCards",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/kernel.ts",
-          "line": 258,
+          "line": 255,
           "target": "engine/atomic/sequence-check.ts",
           "function": "seriesView",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/kernel.ts",
-          "line": 259,
+          "line": 256,
           "target": "engine/atomic/decision-check.ts",
           "function": "decisionResult",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/kernel.ts",
-          "line": 268,
+          "line": 265,
           "target": "engine/windows.ts",
           "function": "windows",
           "precision": "resolved-native-host-call"
@@ -29509,7 +29632,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 29,
+          "line": 28,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -29798,62 +29921,26 @@
           "form": "literal"
         },
         {
-          "file": "engine/abilities/h4b-xia-binding.ts",
-          "line": 3,
+          "file": "content/hero-skill-bindings.ts",
+          "line": 131,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "engine/abilities/h4b-xia-binding.ts",
+          "file": "content/skill-phase-costs.ts",
+          "line": 13,
+          "function": "<module>",
+          "form": "literal"
+        },
+        {
+          "file": "content/skill-phase-costs.ts",
+          "line": 13,
+          "function": "<module>",
+          "form": "resolved-data-binding"
+        },
+        {
+          "file": "content/skill-phase-costs.ts",
           "line": 3,
-          "function": "<module>",
-          "form": "module-qualified-skill-id"
-        },
-        {
-          "file": "engine/abilities/h4b-xia-binding.ts",
-          "line": 3,
-          "function": "<module>",
-          "form": "resolved-data-binding"
-        },
-        {
-          "file": "engine/abilities/h4b-xia.ts",
-          "line": 23,
-          "function": "xiaRecover",
-          "form": "resolved-data-binding"
-        },
-        {
-          "file": "engine/abilities/h4b-xia.ts",
-          "line": 24,
-          "function": "xiaRecover",
-          "form": "resolved-data-binding"
-        },
-        {
-          "file": "engine/abilities/h4b-xia.ts",
-          "line": 29,
-          "function": "xiaStep",
-          "form": "resolved-data-binding"
-        },
-        {
-          "file": "engine/abilities/h4b-xia.ts",
-          "line": 3,
-          "function": "<module>",
-          "form": "resolved-data-binding"
-        },
-        {
-          "file": "engine/abilities/h4b-xia.ts",
-          "line": 30,
-          "function": "xiaStep",
-          "form": "resolved-data-binding"
-        },
-        {
-          "file": "engine/abilities/pilot-contract.ts",
-          "line": 15,
-          "function": "<module>",
-          "form": "resolved-data-binding"
-        },
-        {
-          "file": "engine/abilities/pilot-contract.ts",
-          "line": 29,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -29862,63 +29949,98 @@
           "line": 54,
           "function": "<module>",
           "form": "literal"
+        },
+        {
+          "file": "engine/skill-dsl/catalog.ts",
+          "line": 1,
+          "function": "<module>",
+          "form": "resolved-data-binding"
+        },
+        {
+          "file": "engine/skill-dsl/catalog.ts",
+          "line": 90,
+          "function": "<module>",
+          "form": "resolved-data-binding"
+        },
+        {
+          "file": "engine/skill-dsl/installed.ts",
+          "line": 76,
+          "function": "<module>",
+          "form": "resolved-data-binding"
+        },
+        {
+          "file": "engine/skill-dsl/installed.ts",
+          "line": 78,
+          "function": "<module>",
+          "form": "resolved-data-binding"
         }
       ],
       "entrypoints": [
         {
-          "file": "engine/abilities/h4b-xia.ts",
-          "line": 24,
-          "function": "xiaRecover"
+          "file": "engine/atomic/phase-costs.ts",
+          "line": 71,
+          "function": "countDealt"
         },
         {
-          "file": "engine/abilities/h4b-xia.ts",
-          "line": 28,
-          "function": "xiaStep"
+          "file": "engine/atomic/phase-costs.ts",
+          "line": 75,
+          "function": "offerSettlement"
+        },
+        {
+          "file": "engine/atomic/phase-costs.ts",
+          "line": 80,
+          "function": "settleTurn"
+        },
+        {
+          "file": "engine/atomic/phase-costs.ts",
+          "line": 88,
+          "function": "runPhaseCost"
         }
       ],
-      "executableRules": [],
+      "executableRules": [
+        {
+          "id": 2000002,
+          "point": "end",
+          "operations": [
+            "announce",
+            "ask",
+            "heal",
+            "healthThreshold",
+            "restoreStatus",
+            "turnDamage"
+          ],
+          "origin": "content/skill-phase-costs.ts",
+          "dispatcher": {
+            "file": "engine/atomic/phase-costs.ts",
+            "line": 71,
+            "function": "countDealt"
+          },
+          "continuations": [
+            {
+              "file": "engine/atomic/phase-costs.ts",
+              "line": 75,
+              "function": "offerSettlement"
+            },
+            {
+              "file": "engine/atomic/phase-costs.ts",
+              "line": 80,
+              "function": "settleTurn"
+            },
+            {
+              "file": "engine/atomic/phase-costs.ts",
+              "line": 88,
+              "function": "runPhaseCost"
+            }
+          ]
+        }
+      ],
       "callbacks": [],
       "queryReturns": [],
       "effectKinds": [
-        "xia"
+        "heal",
+        "logSkill"
       ],
-      "hostCalls": [
-        {
-          "file": "engine/abilities/h4b-xia.ts",
-          "line": 30,
-          "target": "engine/damage.ts",
-          "function": "heal",
-          "precision": "resolved-native-host-call"
-        },
-        {
-          "file": "engine/abilities/h4b-xia.ts",
-          "line": 30,
-          "target": "engine/status.ts",
-          "function": "statusChange",
-          "precision": "resolved-native-host-call"
-        },
-        {
-          "file": "engine/abilities/h4b-xia.ts",
-          "line": 31,
-          "target": "engine/zones.ts",
-          "function": "emit",
-          "precision": "resolved-native-host-call"
-        },
-        {
-          "file": "engine/abilities/pilot-contract.ts",
-          "line": 38,
-          "target": "engine/zones.ts",
-          "function": "emit",
-          "precision": "resolved-native-host-call"
-        },
-        {
-          "file": "engine/abilities/pilot-contract.ts",
-          "line": 46,
-          "target": "engine/zones.ts",
-          "function": "pick",
-          "precision": "resolved-native-host-call"
-        }
-      ],
+      "hostCalls": [],
       "stateWriteCandidates": [],
       "indirectCalls": [],
       "precision": "branch-region-and-resolved-call-overapproximation-with-host-boundaries",
@@ -29934,80 +30056,26 @@
           "form": "literal"
         },
         {
-          "file": "engine/abilities/h4b-xia-binding.ts",
-          "line": 2,
+          "file": "content/hero-skill-bindings.ts",
+          "line": 130,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "engine/abilities/h4b-xia-binding.ts",
-          "line": 2,
-          "function": "<module>",
-          "form": "module-qualified-skill-id"
-        },
-        {
-          "file": "engine/abilities/h4b-xia-binding.ts",
-          "line": 2,
-          "function": "<module>",
-          "form": "resolved-data-binding"
-        },
-        {
-          "file": "engine/abilities/h4b-xia.ts",
-          "line": 15,
-          "function": "xiaOffer",
-          "form": "resolved-data-binding"
-        },
-        {
-          "file": "engine/abilities/h4b-xia.ts",
-          "line": 19,
-          "function": "xiaOffer",
-          "form": "resolved-data-binding"
-        },
-        {
-          "file": "engine/abilities/h4b-xia.ts",
+          "file": "content/skill-phase-costs.ts",
           "line": 3,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
-          "file": "engine/abilities/h4b-xia.ts",
-          "line": 33,
-          "function": "xiaStep",
-          "form": "resolved-data-binding"
-        },
-        {
-          "file": "engine/abilities/h4b-xia.ts",
-          "line": 34,
-          "function": "xiaStep",
-          "form": "resolved-data-binding"
-        },
-        {
-          "file": "engine/abilities/h4b-xia.ts",
-          "line": 44,
-          "function": "xiaStep",
-          "form": "resolved-data-binding"
-        },
-        {
-          "file": "engine/abilities/h4b-xia.ts",
-          "line": 55,
-          "function": "xiaStep",
-          "form": "resolved-data-binding"
-        },
-        {
-          "file": "engine/abilities/h4b-xia.ts",
-          "line": 61,
-          "function": "xiaStep",
-          "form": "resolved-data-binding"
-        },
-        {
-          "file": "engine/abilities/pilot-contract.ts",
-          "line": 15,
+          "file": "content/skill-phase-costs.ts",
+          "line": 4,
           "function": "<module>",
-          "form": "resolved-data-binding"
+          "form": "literal"
         },
         {
-          "file": "engine/abilities/pilot-contract.ts",
-          "line": 29,
+          "file": "content/skill-phase-costs.ts",
+          "line": 4,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -30016,153 +30084,110 @@
           "line": 54,
           "function": "<module>",
           "form": "literal"
+        },
+        {
+          "file": "engine/skill-dsl/catalog.ts",
+          "line": 1,
+          "function": "<module>",
+          "form": "resolved-data-binding"
+        },
+        {
+          "file": "engine/skill-dsl/catalog.ts",
+          "line": 90,
+          "function": "<module>",
+          "form": "resolved-data-binding"
+        },
+        {
+          "file": "engine/skill-dsl/installed.ts",
+          "line": 76,
+          "function": "<module>",
+          "form": "resolved-data-binding"
+        },
+        {
+          "file": "engine/skill-dsl/installed.ts",
+          "line": 78,
+          "function": "<module>",
+          "form": "resolved-data-binding"
         }
       ],
       "entrypoints": [
         {
-          "file": "engine/abilities/h4b-xia.ts",
-          "line": 14,
-          "function": "xiaOffer"
+          "file": "engine/atomic/phase-costs.ts",
+          "line": 29,
+          "function": "offerPhasePlan"
         },
         {
-          "file": "engine/abilities/h4b-xia.ts",
-          "line": 26,
-          "function": "xiaStep"
+          "file": "engine/atomic/phase-costs.ts",
+          "line": 38,
+          "function": "buyPhases"
         },
         {
-          "file": "engine/abilities/h4b-xia.ts",
-          "line": 35,
-          "function": "xiaStep"
+          "file": "engine/atomic/phase-costs.ts",
+          "line": 49,
+          "function": "nextAttack"
         },
         {
-          "file": "engine/abilities/h4b-xia.ts",
-          "line": 51,
-          "function": "xiaStep"
+          "file": "engine/atomic/phase-costs.ts",
+          "line": 60,
+          "function": "commitAttack"
+        },
+        {
+          "file": "engine/atomic/phase-costs.ts",
+          "line": 88,
+          "function": "runPhaseCost"
         }
       ],
-      "executableRules": [],
+      "executableRules": [
+        {
+          "id": 2000001,
+          "point": "prepare",
+          "operations": [
+            "announce",
+            "ask",
+            "nextOpponent",
+            "orderedAttack",
+            "overlapCost",
+            "phaseSubset",
+            "selectTargets",
+            "skipUnion"
+          ],
+          "origin": "content/skill-phase-costs.ts",
+          "dispatcher": {
+            "file": "engine/atomic/phase-costs.ts",
+            "line": 29,
+            "function": "offerPhasePlan"
+          },
+          "continuations": [
+            {
+              "file": "engine/atomic/phase-costs.ts",
+              "line": 38,
+              "function": "buyPhases"
+            },
+            {
+              "file": "engine/atomic/phase-costs.ts",
+              "line": 49,
+              "function": "nextAttack"
+            },
+            {
+              "file": "engine/atomic/phase-costs.ts",
+              "line": 60,
+              "function": "commitAttack"
+            },
+            {
+              "file": "engine/atomic/phase-costs.ts",
+              "line": 88,
+              "function": "runPhaseCost"
+            }
+          ]
+        }
+      ],
       "callbacks": [],
       "queryReturns": [],
       "effectKinds": [
-        "launch",
-        "xia"
+        "logSkill"
       ],
-      "hostCalls": [
-        {
-          "file": "engine/abilities/h4b-xia.ts",
-          "line": 12,
-          "target": "engine/rules.ts",
-          "function": "canDuel",
-          "precision": "resolved-native-host-call"
-        },
-        {
-          "file": "engine/abilities/h4b-xia.ts",
-          "line": 30,
-          "target": "engine/damage.ts",
-          "function": "heal",
-          "precision": "resolved-native-host-call"
-        },
-        {
-          "file": "engine/abilities/h4b-xia.ts",
-          "line": 30,
-          "target": "engine/status.ts",
-          "function": "statusChange",
-          "precision": "resolved-native-host-call"
-        },
-        {
-          "file": "engine/abilities/h4b-xia.ts",
-          "line": 31,
-          "target": "engine/zones.ts",
-          "function": "emit",
-          "precision": "resolved-native-host-call"
-        },
-        {
-          "file": "engine/abilities/h4b-xia.ts",
-          "line": 42,
-          "target": "engine/status.ts",
-          "function": "statusChange",
-          "precision": "resolved-native-host-call"
-        },
-        {
-          "file": "engine/abilities/h4b-xia.ts",
-          "line": 42,
-          "target": "engine/zones.ts",
-          "function": "emit",
-          "precision": "resolved-native-host-call"
-        },
-        {
-          "file": "engine/abilities/h4b-xia.ts",
-          "line": 54,
-          "target": "engine/rules.ts",
-          "function": "publicName",
-          "precision": "resolved-native-host-call"
-        },
-        {
-          "file": "engine/abilities/pilot-contract.ts",
-          "line": 38,
-          "target": "engine/zones.ts",
-          "function": "emit",
-          "precision": "resolved-native-host-call"
-        },
-        {
-          "file": "engine/abilities/pilot-contract.ts",
-          "line": 46,
-          "target": "engine/zones.ts",
-          "function": "pick",
-          "precision": "resolved-native-host-call"
-        }
-      ],
-      "stateWriteCandidates": [
-        {
-          "file": "engine/abilities/h4b-xia.ts",
-          "line": 33,
-          "target": "g.xia",
-          "operation": "member-write",
-          "precision": "syntactic-mutation-candidate"
-        },
-        {
-          "file": "engine/abilities/h4b-xia.ts",
-          "line": 39,
-          "target": "g.xia",
-          "operation": "member-write",
-          "precision": "syntactic-mutation-candidate"
-        },
-        {
-          "file": "engine/abilities/h4b-xia.ts",
-          "line": 40,
-          "target": "g.turn.skipped",
-          "operation": "push",
-          "precision": "syntactic-mutation-candidate"
-        },
-        {
-          "file": "engine/abilities/h4b-xia.ts",
-          "line": 44,
-          "target": "g.stack",
-          "operation": "push",
-          "precision": "syntactic-mutation-candidate"
-        },
-        {
-          "file": "engine/abilities/h4b-xia.ts",
-          "line": 52,
-          "target": "g.xia",
-          "operation": "member-write",
-          "precision": "syntactic-mutation-candidate"
-        },
-        {
-          "file": "engine/abilities/h4b-xia.ts",
-          "line": 60,
-          "target": "g.xia",
-          "operation": "member-write",
-          "precision": "syntactic-mutation-candidate"
-        },
-        {
-          "file": "engine/abilities/h4b-xia.ts",
-          "line": 62,
-          "target": "g.stack",
-          "operation": "push",
-          "precision": "syntactic-mutation-candidate"
-        }
-      ],
+      "hostCalls": [],
+      "stateWriteCandidates": [],
       "indirectCalls": [],
       "precision": "branch-region-and-resolved-call-overapproximation-with-host-boundaries",
       "unresolved": []
@@ -30238,7 +30263,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 29,
+          "line": 28,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -30390,7 +30415,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 29,
+          "line": 28,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -30593,7 +30618,7 @@
         },
         {
           "file": "content/hero-skill-bindings.ts",
-          "line": 139,
+          "line": 141,
           "function": "<module>",
           "form": "literal"
         },
@@ -30605,7 +30630,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 18,
+          "line": 17,
           "function": "<module>",
           "form": "module-qualified-skill-id"
         },
@@ -30694,13 +30719,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 100,
+          "line": 104,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 40,
+          "line": 43,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -30841,13 +30866,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 100,
+          "line": 104,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 40,
+          "line": 43,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -30951,13 +30976,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 100,
+          "line": 104,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 40,
+          "line": 43,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -31114,13 +31139,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 28,
+          "line": 100,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 96,
+          "line": 31,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -31289,13 +31314,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 25,
+          "line": 28,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 95,
+          "line": 99,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -31467,13 +31492,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 25,
+          "line": 28,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 95,
+          "line": 99,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -32009,7 +32034,7 @@
         },
         {
           "file": "content/hero-skill-bindings.ts",
-          "line": 140,
+          "line": 142,
           "function": "<module>",
           "form": "literal"
         },
@@ -32116,13 +32141,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 31,
+          "line": 101,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 97,
+          "line": 34,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -32297,13 +32322,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 31,
+          "line": 101,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 97,
+          "line": 34,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -32487,7 +32512,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 448,
+          "line": 449,
           "function": "transition",
           "form": "resolved-data-binding"
         },
@@ -32499,13 +32524,13 @@
         },
         {
           "file": "engine/kernel.ts",
-          "line": 278,
+          "line": 275,
           "function": "command",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/kernel.ts",
-          "line": 279,
+          "line": 276,
           "function": "command",
           "form": "resolved-data-binding"
         },
@@ -32553,13 +32578,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 16,
+          "line": 19,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 92,
+          "line": 96,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -32635,12 +32660,12 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 448,
+          "line": 449,
           "function": "transition"
         },
         {
           "file": "engine/kernel.ts",
-          "line": 275,
+          "line": 272,
           "function": "command"
         },
         {
@@ -32728,14 +32753,14 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 448,
+          "line": 449,
           "target": "engine/atomic/progress.ts",
           "function": "countPayment",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/kernel.ts",
-          "line": 279,
+          "line": 276,
           "target": "engine/skill-dsl/progress-book.ts",
           "function": "conversionKey",
           "precision": "resolved-native-host-call"
@@ -32827,13 +32852,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 16,
+          "line": 19,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 92,
+          "line": 96,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -32946,7 +32971,7 @@
         },
         {
           "file": "content/hero-skill-bindings.ts",
-          "line": 131,
+          "line": 133,
           "function": "<module>",
           "form": "literal"
         },
@@ -32976,13 +33001,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 1,
+          "line": 4,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 87,
+          "line": 91,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -33225,13 +33250,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 28,
+          "line": 100,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 96,
+          "line": 31,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -33378,13 +33403,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 28,
+          "line": 100,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 96,
+          "line": 31,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -33688,7 +33713,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 29,
+          "line": 28,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -33899,7 +33924,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 29,
+          "line": 28,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -34120,13 +34145,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 25,
+          "line": 28,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 95,
+          "line": 99,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -34310,13 +34335,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 25,
+          "line": 28,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 95,
+          "line": 99,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -34421,13 +34446,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 25,
+          "line": 28,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 95,
+          "line": 99,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -34577,13 +34602,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 25,
+          "line": 28,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 95,
+          "line": 99,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -34733,13 +34758,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 22,
+          "line": 25,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 94,
+          "line": 98,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -34927,13 +34952,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 102,
+          "line": 106,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 54,
+          "line": 57,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -35040,13 +35065,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 37,
+          "line": 103,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 99,
+          "line": 40,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -35174,13 +35199,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 37,
+          "line": 103,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 99,
+          "line": 40,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -35311,7 +35336,7 @@
         },
         {
           "file": "engine/model.ts",
-          "line": 326,
+          "line": 325,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -35491,13 +35516,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 16,
+          "line": 19,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 92,
+          "line": 96,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -35701,13 +35726,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 16,
+          "line": 19,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 92,
+          "line": 96,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -35917,13 +35942,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 19,
+          "line": 22,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 93,
+          "line": 97,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -36051,13 +36076,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 19,
+          "line": 22,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 93,
+          "line": 97,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -36266,13 +36291,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 28,
+          "line": 100,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 96,
+          "line": 31,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -36438,13 +36463,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 28,
+          "line": 100,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 96,
+          "line": 31,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -36744,13 +36769,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 100,
+          "line": 104,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 40,
+          "line": 43,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -36854,13 +36879,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 100,
+          "line": 104,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 40,
+          "line": 43,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -37038,13 +37063,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 31,
+          "line": 101,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 97,
+          "line": 34,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -37266,13 +37291,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 31,
+          "line": 101,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 97,
+          "line": 34,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -37554,7 +37579,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 29,
+          "line": 28,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -38102,7 +38127,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 29,
+          "line": 28,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -38238,13 +38263,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 102,
+          "line": 106,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 54,
+          "line": 57,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -38362,13 +38387,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 37,
+          "line": 103,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 99,
+          "line": 40,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -38471,7 +38496,7 @@
         },
         {
           "file": "content/hero-skill-bindings.ts",
-          "line": 138,
+          "line": 140,
           "function": "<module>",
           "form": "literal"
         },
@@ -38536,7 +38561,7 @@
         },
         {
           "file": "content/hero-skill-bindings.ts",
-          "line": 136,
+          "line": 138,
           "function": "<module>",
           "form": "literal"
         },
@@ -38566,13 +38591,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 10,
+          "line": 13,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 90,
+          "line": 94,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -38706,7 +38731,7 @@
         },
         {
           "file": "content/hero-skill-bindings.ts",
-          "line": 137,
+          "line": 139,
           "function": "<module>",
           "form": "literal"
         },
@@ -38736,13 +38761,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 10,
+          "line": 13,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 90,
+          "line": 94,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -38913,13 +38938,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 34,
+          "line": 102,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 98,
+          "line": 37,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -39031,13 +39056,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 34,
+          "line": 102,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 98,
+          "line": 37,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -39390,13 +39415,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 13,
+          "line": 16,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 91,
+          "line": 95,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -39594,13 +39619,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 13,
+          "line": 16,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 91,
+          "line": 95,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -39757,13 +39782,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 19,
+          "line": 22,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 93,
+          "line": 97,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -39892,13 +39917,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 19,
+          "line": 22,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 93,
+          "line": 97,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -40047,7 +40072,7 @@
         },
         {
           "file": "content/hero-skill-bindings.ts",
-          "line": 132,
+          "line": 134,
           "function": "<module>",
           "form": "literal"
         },
@@ -40077,13 +40102,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 4,
+          "line": 7,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 88,
+          "line": 92,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -40198,7 +40223,7 @@
         },
         {
           "file": "content/hero-skill-bindings.ts",
-          "line": 133,
+          "line": 135,
           "function": "<module>",
           "form": "literal"
         },
@@ -40228,13 +40253,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 4,
+          "line": 7,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 88,
+          "line": 92,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -40382,13 +40407,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 31,
+          "line": 101,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 97,
+          "line": 34,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -40552,13 +40577,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 31,
+          "line": 101,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 97,
+          "line": 34,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -40758,13 +40783,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 22,
+          "line": 25,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 94,
+          "line": 98,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -40901,13 +40926,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 22,
+          "line": 25,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 94,
+          "line": 98,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -41081,13 +41106,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 25,
+          "line": 28,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 95,
+          "line": 99,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -41278,13 +41303,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 28,
+          "line": 100,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 96,
+          "line": 31,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -41434,13 +41459,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 19,
+          "line": 22,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 93,
+          "line": 97,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -41600,13 +41625,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 19,
+          "line": 22,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 93,
+          "line": 97,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -41749,13 +41774,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 22,
+          "line": 25,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 94,
+          "line": 98,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -41883,13 +41908,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 22,
+          "line": 25,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 94,
+          "line": 98,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -42025,13 +42050,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 34,
+          "line": 102,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 98,
+          "line": 37,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -42161,13 +42186,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 34,
+          "line": 102,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 98,
+          "line": 37,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -42345,7 +42370,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 16,
+          "line": 15,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -42662,7 +42687,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 16,
+          "line": 15,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -42960,7 +42985,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 16,
+          "line": 15,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -43079,13 +43104,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 34,
+          "line": 102,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 98,
+          "line": 37,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -43214,13 +43239,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 34,
+          "line": 102,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 98,
+          "line": 37,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -43598,7 +43623,7 @@
         },
         {
           "file": "engine/damage.ts",
-          "line": 46,
+          "line": 47,
           "function": "heal",
           "form": "literal"
         },
@@ -43643,7 +43668,7 @@
         },
         {
           "file": "engine/damage.ts",
-          "line": 46,
+          "line": 47,
           "function": "heal"
         }
       ],
@@ -43815,14 +43840,14 @@
         },
         {
           "file": "engine/damage.ts",
-          "line": 47,
+          "line": 48,
           "target": "g.stack",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/damage.ts",
-          "line": 48,
+          "line": 49,
           "target": "g.stack",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -45959,7 +45984,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 16,
+          "line": 15,
           "function": "<module>",
           "form": "literal"
         },
@@ -52079,7 +52104,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 494,
+          "line": 495,
           "function": "transition",
           "form": "literal"
         },
@@ -52093,7 +52118,7 @@
       "entrypoints": [
         {
           "file": "engine/game.ts",
-          "line": 494,
+          "line": 495,
           "function": "transition"
         },
         {
@@ -52109,7 +52134,7 @@
       "hostCalls": [
         {
           "file": "engine/game.ts",
-          "line": 494,
+          "line": 495,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -56388,15 +56413,9 @@
       "sourceReferences": [
         {
           "file": "engine/game.ts",
-          "line": 471,
-          "function": "transition",
-          "form": "literal"
-        },
-        {
-          "file": "engine/game.ts",
           "line": 472,
           "function": "transition",
-          "form": "resolved-data-binding"
+          "form": "literal"
         },
         {
           "file": "engine/game.ts",
@@ -56407,6 +56426,12 @@
         {
           "file": "engine/game.ts",
           "line": 474,
+          "function": "transition",
+          "form": "resolved-data-binding"
+        },
+        {
+          "file": "engine/game.ts",
+          "line": 475,
           "function": "transition",
           "form": "resolved-data-binding"
         },
@@ -56444,7 +56469,7 @@
       "entrypoints": [
         {
           "file": "engine/game.ts",
-          "line": 471,
+          "line": 472,
           "function": "transition"
         },
         {
@@ -56468,7 +56493,7 @@
       "hostCalls": [
         {
           "file": "engine/game.ts",
-          "line": 473,
+          "line": 474,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -56519,14 +56544,14 @@
       "stateWriteCandidates": [
         {
           "file": "engine/game.ts",
-          "line": 472,
+          "line": 473,
           "target": "g.turn.flags",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/game.ts",
-          "line": 474,
+          "line": 475,
           "target": "g.stack",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -60672,14 +60697,14 @@
       "key": "神速",
       "sourceReferences": [
         {
-          "file": "engine/abilities/h4b-xia-binding.ts",
-          "line": 2,
+          "file": "content/skill-phase-costs.ts",
+          "line": 4,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "engine/abilities/h4b-xia-binding.ts",
-          "line": 2,
+          "file": "content/skill-phase-costs.ts",
+          "line": 4,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -61659,7 +61684,7 @@
         },
         {
           "file": "engine/damage.ts",
-          "line": 41,
+          "line": 42,
           "function": "heal",
           "form": "literal"
         },
@@ -61727,7 +61752,7 @@
         },
         {
           "file": "engine/damage.ts",
-          "line": 41,
+          "line": 42,
           "function": "heal"
         },
         {
@@ -64246,13 +64271,13 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 417,
+          "line": 418,
           "function": "rememberDecline",
           "form": "literal"
         },
         {
           "file": "engine/game.ts",
-          "line": 451,
+          "line": 452,
           "function": "transition",
           "form": "literal"
         },
@@ -64300,12 +64325,12 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 417,
+          "line": 418,
           "function": "rememberDecline"
         },
         {
           "file": "engine/game.ts",
-          "line": 451,
+          "line": 452,
           "function": "transition"
         },
         {
@@ -64476,7 +64501,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 418,
+          "line": 419,
           "target": "t.attempts",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
@@ -67989,7 +68014,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 18,
+          "line": 17,
           "function": "<module>",
           "form": "literal"
         },
@@ -70913,7 +70938,7 @@
       },
       {
         "key": "msgs-14393-classic/sk-14394",
-        "hostCalls": 49,
+        "hostCalls": 50,
         "stateWriteCandidates": 5
       },
       {
@@ -71204,7 +71229,7 @@
       },
       {
         "file": "engine/abilities/pilot-contract.ts",
-        "line": 34,
+        "line": 33,
         "expression": "skill.key"
       },
       {
@@ -71379,10 +71404,10 @@
     "content/hero-catalog.ts": "476665fde899f9af11a24e1664fbdf4e1ab6d49133980e0183557557ffce055d",
     "content/hero-compositions.ts": "09584508e3f11c0a9a5924b83ff241943bfda4335342d0d00a577bf62a9ced3f",
     "content/hero-pilot.ts": "9fd5d6cfcf26a739da154d0447de1d7c03758b9e738c246e01094a3bc53c50c9",
-    "content/hero-skill-bindings.ts": "244db6926e0d3947d1a046dc34282a6d96dd59262b6b2aeae35fd12afacba5cc",
+    "content/hero-skill-bindings.ts": "a56ca00212c69fd298fa14d744cc62afb774ec2c890c3b9d1f20bbfdb98f9502",
     "content/identity-pool.ts": "5a7251e3a25ee64ceb758df61c30b50ec5f56afb9f8b0926c1c2cad05b33955e",
     "content/legacy-stock-pack.ts": "ca549cba19f1f6e93344c0a5ef84a98a4548cda20a12e540cf2eabf930ff9cc5",
-    "content/phase-hooks.ts": "86cf5de4881cea206bdcbfca29f6c79cf328adb3b2977d039f807bab88e0e96f",
+    "content/phase-hooks.ts": "4d0db53ddbcf9421439026281e0f6811e48bffe87c6114f14c1c688a1af8463f",
     "content/selected.ts": "0c67c522b27670f9d1614674750b060e92e997fa23e95c329a47de6acf195860",
     "content/skill-actions.ts": "0d7a1d1b388c4a544a35db4842cd4ce0d95cded1fcfb3bc4fdcfc8fc880c1cfa",
     "content/skill-challenges.ts": "a900c2677f3d293819fea14560607682accbeb41bdd2073bde9725e898dcfbb7",
@@ -71396,6 +71421,7 @@
     "content/skill-kinds.ts": "162ae7e532e326aeab35ed76948f1975b263340da3e2e8c83a702b75b1acec28",
     "content/skill-library.ts": "7e6062825eb827471818bce8a3aa85864c9a505460f53eae91a5b13b11f1b534",
     "content/skill-offers.ts": "651d7111a62b8dceab37b822479a238cd789c7003bbef1c7a8994d11e0266c95",
+    "content/skill-phase-costs.ts": "3aa7ae5900302f4b0e8a88020ef5a2266a628ad85a5897361191c7112db88f34",
     "content/skill-progress.ts": "04455054e9eb38d55b1183a7e5813e3bccedef1e6971e90fbd86d912ff9cee05",
     "content/skill-queries.ts": "2cb29d27db070ad7bdf8ef4055c3b2b3769572db200976e38c37fbd669f5ce98",
     "content/skill-reactions.ts": "ddf972772241b8bbbb78a3da1f8c9c1490e6b11652f9d042d162d632bacdf8bd",
@@ -71437,9 +71463,6 @@
     "engine/abilities/h4b-mou-cao-binding.ts": "659feaa7e48303c9568ae9154633fb4f7b6786c960b8adfeb70efb1996afa3fd",
     "engine/abilities/h4b-mou-cao-check.ts": "b2fa7d02b59f6118b320c9e04bfcfad469a907a659370f915e2d1d6880e17e23",
     "engine/abilities/h4b-mou-cao.ts": "2424dd0e0bd020f15325368b20a2995e1f8b5ab13b5b16bf7f06d3c63c5fbc6d",
-    "engine/abilities/h4b-xia-binding.ts": "1d6d5d2f75c51c82193fe788ce41c5e1c0eb30792e5fbbf259e4a900f0096486",
-    "engine/abilities/h4b-xia-check.ts": "1349d2408b79d669e1256dde7f8f2d0b9cdbc14512cc432494dd4e054aba639b",
-    "engine/abilities/h4b-xia.ts": "7eeb290bb1023b2e4c06ae4f42d24b297aa38798670703cce52cd95ad01f72e3",
     "engine/abilities/h4c-sun-liu-binding.ts": "f084647af64036503a54538abf4440370803f1dd2790ecce0f3c64b366887c0d",
     "engine/abilities/h4c-sun-liu-check.ts": "e01ef5a3dd827da95a4bb3caa82cf857b4de4103c57043111efdfb2264865153",
     "engine/abilities/h4c-sun-liu.ts": "f8637f62b2a5b010becfb2e90cb4345e8f588b6b66963c7b839ea29c9f5169be",
@@ -71462,7 +71485,7 @@
     "engine/abilities/patterns.ts": "2ce852524beb0fbb66469033036c8bbadf17be2b2d6c6480390750a956ff28b7",
     "engine/abilities/payment.ts": "a1fd704ef99fc258563376045f9a5c4ddf736662677122701ba3a0030404fed0",
     "engine/abilities/pile-search.ts": "731981d6bcf1f4a552e91fce0b40b18966d28a3523bfd458f256b7e12765127d",
-    "engine/abilities/pilot-contract.ts": "3bd67093bbf27433a007624c5d8048d9e899f8d4cf289a4f70873f935bb990cb",
+    "engine/abilities/pilot-contract.ts": "2fa2fc6d6d60292b14ebf6093fa2356fc58578c4655c4186626fc9ab74da1c57",
     "engine/abilities/private-compare-check.ts": "20ebdeba160f753a1e5c862a00725920818fdd942293ca83f7c81c49f3e3ef67",
     "engine/abilities/private-compare.ts": "c52405ee480b0f62c4f18eaba56eaf0cdfc0c191f329a7359a783d05040c7ec9",
     "engine/abilities/provisions.ts": "7152e69911df6a711d89952aa8aa5664e73b6d8e4c9c2e9f9362bafcd1c8141c",
@@ -71506,13 +71529,15 @@
     "engine/atomic/lower.ts": "5afd76e262f5e5f164eb3902207c186fdb6950976e4f77666d3cf7577d7c25d6",
     "engine/atomic/offer-check.ts": "ba4e72cae9bf380683b7d49ddb896bf5f82a300a7fcb87a15a455e12421c2696",
     "engine/atomic/offers.ts": "26e8f6f7428f7194430254d8d706095ed27ebe7201f04498c27d4cc52495c2bc",
+    "engine/atomic/phase-check.ts": "aa3d49102fad5ce540c3040f6d28d26093123b928f5ca1fe7a8bb94720513a46",
+    "engine/atomic/phase-costs.ts": "3336ff60dc82edeb9eb153598071758172b56616a66c9e9c582dd8ee596840c9",
     "engine/atomic/progress-check.ts": "d1162015e926a32ef9433749c5af17d3f27cefd0d42a3f2f7a30d0d89b1725cd",
     "engine/atomic/progress.ts": "5ee89c60fcb2b9bd3c2d204661d2c0549f5a1bbb14aec3baa89ee30bc20c3265",
     "engine/atomic/queries.ts": "421ee31c05f74b7d774f3cefaf00cd8b742de5d17c80bad6faefb5ea29212129",
     "engine/atomic/reaction-check.ts": "1116d59ba744297b2cf53b9455556139fb75a8845a37ba6060a51959a8b0c350",
     "engine/atomic/reactions.ts": "834a61fdabd8690ca0a116b84224c565a2a6b6c09ced4a3484af5ed4e5448136",
     "engine/atomic/records.ts": "114ee4dfb956630e1f4ece8c41267ee6e3ca0c17c1a71e0224c981cbde6bda47",
-    "engine/atomic/registry.ts": "feb29d0c7530b0ef04f6661a9fadb2027a270aec68b9eb0ed50b8d821dbf07bf",
+    "engine/atomic/registry.ts": "b016c84b5484bda03051ff96fcc9b25e8d333b781f7c210fca332f4ebc74c079",
     "engine/atomic/reserve-check.ts": "f24ca60adcec9c3b722e3b065cc238f8a5775afe1eacd3b78db786f00f95e092",
     "engine/atomic/reserves.ts": "03e40276dd28a608e92bfe3d6194e3c3f7b567c5db259cf0b6d97a4281490362",
     "engine/atomic/sequence-check.ts": "6101aca587956d22bbaf387adf871c527902060eda226c403ccc804bbfcec1f8",
@@ -71537,9 +71562,9 @@
     "engine/contest/types.ts": "b8bdfcc66279cce306fba691e29eb9f314b92ee8832a38676aab1e94fae6e618",
     "engine/contest/verdict.ts": "7a5bd63d3418d47f8017524443fc641ebf4264837064a18902dff9501ab8e2fc",
     "engine/conversions.ts": "b4e405695c195ab0a1b2722d062d7b1dafdc8f134fc9cb37a93698265b4c99af",
-    "engine/damage.ts": "9ac5ce2ceade85849c04bdcdaefb091020ba6a642aed452db71460c55b7a0c94",
-    "engine/effects.ts": "92ca4724408e8ad225812788a22d05949f94cd2a262db8061d23b49cbe818230",
-    "engine/game.ts": "402c1db2f1a0cc3a2bcacc4203342ef01ba1fd41d956298b9e3fff4ed254ae64",
+    "engine/damage.ts": "09e93566164fe6450b0b6e89537f3cd02bccdc2fe35a056d0468f5b67b6eaf11",
+    "engine/effects.ts": "0a1fef06c40b21ca196cc4f8d28dbe0934dc22ed624d30ffc244e569ed75599d",
+    "engine/game.ts": "9b68b0083f9f3af02b868f868d0001091b9e3568b6f5ce71e3866e733ac58eed",
     "engine/generated.ts": "110c7ad59cba2e24eaa3181e3d1799400658a822b9333dc01bfd3eb3cef6617c",
     "engine/health.ts": "20660a6454a68d338d2a2e82364a131387eb67b518abee603c69ba46cfb53fc6",
     "engine/hero-admission.ts": "196b0111fbd1f3522914474b5ed51be5b3a5bbf7dd2fa12bc793aaa34d73f867",
@@ -71550,11 +71575,11 @@
     "engine/intent.ts": "1fe712dddb791071c7b096b370972e542d322bcc5e2a626e3a9d2f7aa9a50529",
     "engine/invariants.ts": "fb41fe99d97c2359506f467d2d7afa85f35a37cffcae97c3fa452320837149a5",
     "engine/judge.ts": "1f2988b3577abf4867cb2f99e35bb9489961d2fb179a73909855b1ffcb443a76",
-    "engine/kernel.ts": "88ed2e897b20fcf695a8937716308a283073437d2e72d13f611546154807f789",
+    "engine/kernel.ts": "e836f84d1fcc52d4115a54dde1a8d980c7db357bc2607a19fb6b25cfa90d6dc2",
     "engine/ledger.ts": "c60aa4ddaf616941f0209ce0895de05e09bc2954fec64ba887522d43c02684ea",
     "engine/legacy-stock-save.ts": "291f5edcf7300fa15a6c94f9d5f5c52b8b28591dea446249792ad6debe8bdfea",
     "engine/match.ts": "afdc55893b1c80c049cf7510117ff89bb2dd72628674debe717598735f0f1648",
-    "engine/model.ts": "5bb61ab83d3b11e20da247020d434adc1bcd61e301950227b8ce3e2fe9bbe2c9",
+    "engine/model.ts": "a8f0db552eb51df08c63d7f5fa3d6a782b3b702bf57f88f7066355c9e9e2ecbf",
     "engine/movement.ts": "beaa300b24d583b91c34ae16b488d2cfe7f92ae1ae94b223d27cf7ac17e742ec",
     "engine/phase-hooks.ts": "4cceaf602ea1055adf8dc5bd0ba2155da88894003988714a44ac70bc45cfb47e",
     "engine/responses.ts": "a8e9d5c2758e28bb36afc3f88ce2c6afe19afeb78e92f73d67fc0630cc8582c9",
@@ -71568,7 +71593,7 @@
     "engine/schedule.ts": "aa6b6351af86cf9579af5b3e6783ab8b85de6b1daaa45c5520d2baf71939efd6",
     "engine/skill-dsl/actions.ts": "82dc376dc3d576d507b2258bdc09653696b8a94dc4293e2f7286c00cfdec177f",
     "engine/skill-dsl/admission.ts": "a6f7a5ea5b61188d1ca55b80e1457bc71fac3f1662cbf565122599a5d76bd3eb",
-    "engine/skill-dsl/catalog.ts": "9f4df648a68ad7627925dd5c085f8d25a0848cd691471f2af4b075b2571f65f6",
+    "engine/skill-dsl/catalog.ts": "ed70ceb565fd36de31b7a36216f129c8757128fc1fc78253fec8ebf46471dbd2",
     "engine/skill-dsl/challenges.ts": "433d128dd097e6a7fb76fa745c7dda0b7b6cd98580ff9812c9e3fc7279d58a4e",
     "engine/skill-dsl/closing.ts": "7c18777812d9a9f877fc159da952787e03cad89a82d3957793c9f4b3881b4876",
     "engine/skill-dsl/collection-book.ts": "bd295a7de73b17b38a86e410b76cbffd1a4db894045a3e9621fac2a22bbaf76b",
@@ -71583,13 +71608,15 @@
     "engine/skill-dsl/gift-book.ts": "4ad5cfb5b91046cba602ed6592f36d4ac3feb7433a19c95a099eed0aa6a6ee59",
     "engine/skill-dsl/gifts.ts": "055b46d3e21898aead05be0f24166796216b77a6f1c368a3b9eed2a5658d0bd7",
     "engine/skill-dsl/history.ts": "553d923908f809d1a24faec1c5133d8767d816097f53447d8e262d27ccdf3d85",
-    "engine/skill-dsl/installed.ts": "a51ddaeb63ba877a35529a3471ccc108b200b541374f5f3f4d8c85bc660cfd42",
+    "engine/skill-dsl/installed.ts": "058a6e8e02dea0f8a8a9e3cdb22e81a10606eca7e1fdf1b37e61e897f8afd72d",
     "engine/skill-dsl/intercept-book.ts": "ac06b8f2dcf66f258711a94df5a86b2ab530b21bdca4acc4810c1cadb9da521c",
     "engine/skill-dsl/intercepts.ts": "6a5a66cf44efc0b2104761f8b61c6e6052337cd9bd67570a8c759f40ff88f631",
     "engine/skill-dsl/language.ts": "a36a1e616935d42ce5e024784984606a2a4c960c9a3a4e5f2842499024edb904",
     "engine/skill-dsl/library.ts": "9919e2d91de2cc4a058dd58e9661c4e9ced627c3303e4ad38f8ae1513ed7ab2f",
     "engine/skill-dsl/offer-book.ts": "0c5a4268fe08d33db17766a1262708a53fcb0213ff5c28222f6705c92b4f6698",
     "engine/skill-dsl/offers.ts": "3ce5a5f9459c87d29bceb755b25ecec1881bdbf70e1e770bd1e4946865892788",
+    "engine/skill-dsl/phase-book.ts": "4de93bae6d5f927a811e3829922772e380d95a9fa3141b51e7afcf139479cc18",
+    "engine/skill-dsl/phase-costs.ts": "57aed17aea721d203b861796e71ee58202b7185a298ba6544bf5b42619f98302",
     "engine/skill-dsl/progress-book.ts": "c753c6dd2d6bed7123e45db743d098dd5fefbb17aa768eda7abc2bafb4ae953d",
     "engine/skill-dsl/progress.ts": "db5826eaba5df5a978cec2ba579b396116696cce54b543a158eac54f1117ffc9",
     "engine/skill-dsl/queries.ts": "80d6a00b1dc19c74a5f9105547a3b201a081c99a020c5ac57a8100e4c8660ad5",
@@ -71610,7 +71637,7 @@
     "engine/skill-dsl/transfer-book.ts": "d300deee55d59a74c63ab3d9490935d45f0d99dd11eaedd50ac51f3c687b74fe",
     "engine/skill-dsl/transfers.ts": "d3763ecd445d3e5dba97966784f6c6dc6bc9fde5cf51fa5556047c183cb3ffa6",
     "engine/skills.ts": "dde591481fd9abde2177e173d099ea3d4a0a07006ec0fcffc715ed826c8a9652",
-    "engine/status.ts": "cd35c7b4e77a3ae891bd79998d2754484be35f2b9fbd658b1d97f4436275a5ad",
+    "engine/status.ts": "1020b520149096e0cfbb799c9ade66657ba1672273dc0570f470cc585f3a7cbe",
     "engine/traits.ts": "eb9a750e1d6690a5a28006495fc4d22336dfe8ea172b4ed3aa9ebb4cbf2ec6b5",
     "engine/triggers.ts": "bed869bfdd69200896103ce10d56cd7bf6d0517ef64f0f15fb2d05a7d24948bc",
     "engine/usage.ts": "69bb9497c07d7775cc4d218c9fa77b6499b54b97d7502595b39642b07e7b40d6",

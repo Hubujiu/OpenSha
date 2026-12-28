@@ -153,13 +153,36 @@ structure Death where
   stop : Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
-structure XiaHit where
+structure TurnHit where
   source : Option Nat
   target : Nat
   amount : Nat
   turn : Nat
   index : Nat
   deriving Lean.FromJson,Lean.ToJson,Repr,DecidableEq
+structure PhaseReceipt where
+  id : Nat
+  actor : Nat
+  stage : String
+  choice : Nat
+  branch : String
+  target : Option Nat
+  face : Option String
+  blocked : Bool
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure PhaseAccount where
+  mask : Nat
+  cursor : Nat
+  prior : Option Nat
+  skipped : List Nat
+  harm : Nat
+  hits : List TurnHit
+  menu : List Nat
+  program : Nat
+  note : Option PhaseReceipt
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
 structure MouTicket where
   id : Nat
   amount : Nat
@@ -718,13 +741,7 @@ structure Pilot where
   louPending : List Nat := []
   louMenu : List Nat := []
   louResponse : Bool := false
-  xiaMask : Nat := 0
-  xiaNext : Nat := 0
-  xiaPrev : Nat := 0
-  xiaHarm : Nat := 0
-  xiaHits : List XiaHit := []
-  xiaSkips : List Nat := []
-  xiaMenus : List Nat := []
+  phaseAccount? : Option PhaseAccount := none
   yizan : Nat := 0
   longyuan : Bool := false
   tag : String := ""

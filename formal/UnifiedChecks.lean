@@ -1,3 +1,4 @@
+import OpenSha.PhaseCostReplay
 import OpenSha.CollectionReplay
 import OpenSha.SequenceReplay
 import OpenSha.DecisionBook
@@ -112,6 +113,30 @@ def rejected : Json := Json.mkObj [("accepted", toJson false)]
 def process (json : Json) : Except String Json := do
   let domain ← json.getObjValAs? String "domain"
   match domain with
+  | "phaseSelection" =>
+    let some a := PhaseCost.lookup (← json.getObjValAs? Nat "id") | return rejected
+    let available ← json.getObjValAs? Nat "available"
+    let mask ← json.getObjValAs? Nat "mask"
+    return accepted (Json.arr #[toJson (PhaseCost.masks a available),toJson (PhaseCost.skips a mask),
+      toJson (PhaseCost.overlaps a mask),toJson (PhaseCost.flip a mask),
+      toJson ((PhaseCost.selected a mask).map (fun r => (r.cue,r.blocked)))])
+  | "phaseOpponents" =>
+    let some a := PhaseCost.lookup (← json.getObjValAs? Nat "id") | return rejected
+    let seats ← json.getObjValAs? (List Nat) "seats"
+    let owner ← json.getObjValAs? Nat "owner"
+    let prior ← json.getObjValAs? (Option Nat) "prior"
+    let targets := PhaseCost.opponents a owner prior seats
+    let codes := PhaseCost.choices a targets
+    return accepted (Json.arr #[toJson targets,toJson codes,toJson (codes.map (PhaseCost.attack a))])
+  | "phaseSettlement" =>
+    let some a := PhaseCost.lookup (← json.getObjValAs? Nat "id") | return rejected
+    let old ← json.getObjValAs? Nat "old"
+    let turn ← json.getObjValAs? Nat "turn"
+    let past ← json.getObjValAs? Nat "past"
+    let earned ← json.getObjValAs? Nat "earned"
+    let hp ← json.getObjValAs? Int "hp"
+    let total := PhaseCost.total old turn past earned
+    return accepted (Json.arr #[toJson total,toJson (PhaseCost.qualifies a total hp)])
   | "visitSeats" =>
     let some a := Collection.lookup (← json.getObjValAs? Nat "id") | return rejected
     let live ← json.getObjValAs? (List Nat) "live"

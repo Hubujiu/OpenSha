@@ -19,7 +19,7 @@ import {xiaStep} from "./abilities/xia-closing-pilot.ts";
 import {runReserve,offerPrevention} from "./atomic/reserves.ts";
 import {mouCaoStep,mouCaoBefore} from "./abilities/h4b-mou-cao.ts";
 import {runCollection} from "./atomic/collections.ts";
-import {xiaStep as mouXiaStep} from "./abilities/h4b-xia.ts";
+import {runPhaseCost} from "./atomic/phase-costs.ts";
 import {runProgress} from "./atomic/progress.ts";
 import {strikeTiming,resolveStrikeChoice} from "./atomic/strikes.ts";
 import {runStaged} from "./atomic/staged.ts";
@@ -127,7 +127,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "mouCao":mouCaoStep(g,e);break;
     case "collection":runCollection(g,e);break;
     case "handOrder":settleOrder(g,e);break;
-    case "xia":mouXiaStep(g,e);break;
+    case "phaseCost":runPhaseCost(g,e);break;
     case "lou":stepLou(g,e);break;
     case "payment": payment(g,e);break;
     case "ability": runTalent(g,e);break;

@@ -1,3 +1,4 @@
+import {phaseMatches} from "../engine/atomic/phase-check.ts";
 import {spawnSync} from "node:child_process";
 import {writeFileSync} from "node:fs";
 import assert from "node:assert/strict";
@@ -85,22 +86,31 @@ function checkRecord(trace,label,revision,mutate,slot,rule,formal){
 // Distinct starting seats may result in the same remaining queue, and
 // several legal targets may have the same downstream life totals.
 export function checkCollectionChoices(runs,dir,required){
+  return checkBallots(runs,dir,required,"collection",s=>{
+    const w=s.pilot.collection;
+    return w?.stage!=="pending"?w?.stage:undefined;
+  },collectionMatches,/Identity kernel rejected (ordered collection or discount ledger|card use charge)$/);
+}
+export function checkPhaseChoices(runs,dir,required){
+  return checkBallots(runs,dir,required,"phase",s=>s.pilot.phaseAccount?.program?s.pilot.tag:undefined,
+    phaseMatches,/Identity kernel rejected (phase costs and damage settlement|card use charge)$/);
+}
+function checkBallots(runs,dir,required,family,point,matches,error){
   const windows={},runner="formal/.lake/build/bin/rules"+(process.platform==="win32"?".exe":"");
   let count=0;
   for(const {initial,moves} of runs){
     let before=initial;
     for(const {action,next} of moves){
-      const w=before.pilot.collection;
-      if(w&&w.stage!=="pending"){
-        windows[w.stage]=(windows[w.stage]??0)+1;
+      const stage=point(before);
+      if(stage){
+        windows[stage]=(windows[stage]??0)+1;
         certify(before,next,action);
         assert.equal(action.kind,0);
         for(let choice=0;choice<before.count;choice++)if(choice!==action.choice){
           const substitute={...action,choice};
-          assert.equal(collectionMatches(before,next,substitute),false);
+          assert.equal(matches(before,next,substitute),false);
           // Declining the attack can violate the common card-use rule first.
-          assert.throws(()=>certify(before,next,substitute),
-            /Identity kernel rejected (ordered collection or discount ledger|card use charge)$/);
+          assert.throws(()=>certify(before,next,substitute),error);
           count++;
         }
       }
@@ -109,12 +119,12 @@ export function checkCollectionChoices(runs,dir,required){
   }
   for(const stage of required)assert(windows[stage]>0,stage);
   assert(count>0);
-  const path=dir+"/collection-choices.ndjson";
+  const path=dir+"/"+family+"-choices.ndjson";
   writeFileSync(path,runs.map(run=>JSON.stringify(run)+"\n").join(""));
-  const result=spawnSync(runner,["collections",path],{encoding:"utf8"});
+  const result=spawnSync(runner,[family+"s",path],{encoding:"utf8"});
   if(result.error)throw result.error;
   assert.equal(result.status,0,result.stderr);
-  assert(result.stdout.includes("Lean rejected "+count+" other collection choices."),result.stdout);
-  console.log("Rejected",count,"other legal collection choices in TS and Lean.",windows);
+  assert(result.stdout.includes("Lean rejected "+count+" other "+family+" choices."),result.stdout);
+  console.log("Rejected",count,"other legal "+family+" choices in TS and Lean.",windows);
   return {windows,count};
 }

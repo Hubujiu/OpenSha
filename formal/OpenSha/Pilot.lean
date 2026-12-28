@@ -491,77 +491,6 @@ def closingStep (s : Frame) (e : Entry) :=
       (t.turn > s.turn || t.result != 0 || t.phase == 5 && t.owner == s.owner &&
         t.prompt == 2 && t.pilot.tag != a.tag)
 
-def xiaHero := "msgs-14396-classic"
-def xiaPlan (s : Frame) := s.pilot.tag == "xiaPlan"
-def xiaSlash (s : Frame) := s.pilot.tag == "xiaSlash"
-def xiaRecover (s : Frame) := s.pilot.tag == "xiaRecover"
-def xiaOpts (mask : Nat) := [1,2,3].filter (fun i => (mask / (2^(i-1)))%2 == 1)
-def xiaSkip (mask : Nat) := [1,2,3,4].filter (fun i => (xiaOpts mask).any (fun c => i == c || i == c+1))
-def xiaEligible (s : Frame) (h prev : Nat) :=
-  (available s (fun p => !p.hand.isEmpty || !Roster.has p.general "空城")).filter (fun i => i != h && i+1 != prev)
-def xiaMasks (s : Frame) (h : Nat) :=
-  let n := (xiaEligible s h 0).length
-  if n == 0 then [] else if n == 1 then [1,2,4] else [1,2,3,4,5,6,7]
-def xiaMenu (s : Frame) (h : Nat) := (xiaEligible s h s.pilot.xiaPrev).flatMap (fun i => [i*3,i*3+1,i*3+2])
-def xiaWindow (s : Frame) (h : Nat) :=
-  let x := s.pilot
-  x.xiaMask <= 7 && x.xiaPrev <= s.people.length && x.xiaNext <= (xiaOpts x.xiaMask).length &&
-    (x.xiaMask != 0 || x.xiaNext == 0 && x.xiaPrev == 0 && x.xiaSkips.isEmpty) &&
-    (x.xiaHarm == 0 && x.xiaMask == 0 || s.owner == h) &&
-    (xiaSkip x.xiaMask).all x.xiaSkips.contains &&
-    (x.xiaMask == 0 || s.phase == 0 || x.xiaNext == (xiaOpts x.xiaMask).length) &&
-    (!(s.owner == h && s.prompt == 3 && x.xiaSkips.contains 3) && !(s.owner == h && s.prompt == 4 && x.xiaSkips.contains 4)) &&
-    if !xiaPlan s && !xiaSlash s && !xiaRecover s then x.xiaMenus.isEmpty
-    else h < s.people.length && s.owner == h && s.actor == h && s.prompt == 2 &&
-      (s.people[h]?.any (·.life == 0)) &&
-      if xiaPlan s then s.phase == 0 && x.xiaMask == 0 && x.xiaMenus == xiaMasks s h &&
-        s.count == x.xiaMenus.length+1 && !x.xiaMenus.isEmpty
-      else if xiaSlash s then s.phase == 0 && x.xiaMask > 0 && x.xiaNext < (xiaOpts x.xiaMask).length &&
-        x.xiaMenus == xiaMenu s h && s.count == x.xiaMenus.length && s.followUps == List.range x.xiaMenus.length
-      else s.phase == 5 && (s.people[h]?.any (fun p => decide ((x.xiaHarm : Int) >= p.hp))) &&
-        s.count == 2 && x.xiaMenus.isEmpty
-
-def xiaHitsOK (s t : Frame) :=
-  let hits := t.pilot.xiaHits
-  decide (hits.map (fun r => (r.target,r.index))).Nodup &&
-    hits.all (fun r => (r.source.isNone || r.source.any (· < t.people.length)) &&
-      s.turn <= r.turn && r.turn <= t.turn && r.amount > 0 &&
-      (t.people[r.target]?.any (fun p => p.changes[r.index]? == some ⟨0,r.amount⟩))) &&
-    t.people.zipIdx.all (fun (p,i) => p.changes.zipIdx.all (fun (d,j) => d.kind != 0 ||
-      hits.any (fun r => r.target == i && r.index == j)))
-
-def xiaStep (s : Frame) (e : Entry) :=
-  let t := e.next
-  let a := e.action
-  let h := t.generals.idxOf xiaHero
-  let old := s.generals.idxOf xiaHero
-  let selected := if xiaPlan s && a.kind == 0 then s.pilot.xiaMenus[a.choice]?.getD 0 else 0
-  let healing := xiaRecover s && a.kind == 0 && a.choice == 0
-  let harm := (if s.turn == t.turn then s.pilot.xiaHarm else 0) +
-    (t.pilot.xiaHits.filter (fun r => r.source == some h && r.turn == t.turn)).foldl (fun n r => n+r.amount) 0
-  let mask := if selected != 0 then selected else s.pilot.xiaMask
-  xiaWindow s old && xiaWindow t h &&
-    if h >= t.people.length then t.pilot.xiaHits.isEmpty && t.pilot.xiaHarm == 0 else
-    xiaHitsOK s t && t.pilot.xiaHarm == (if t.owner == h then harm else 0) &&
-      (!healing || match s.people[h]?,t.people[h]? with
-       | some p,some q => (q.changes.filter (fun d => d.kind == 2 && d.amount == 1)).length == (if p.hp < p.cap then 1 else 0)
-       | _,_ => false) &&
-      (!xiaPlan s || a.kind == 0) && (!xiaRecover s || a.kind == 0) &&
-      (!xiaSlash s || a.kind == 0 && s.pilot.xiaMenus[a.choice]?.isSome && t.modes.contains 3) &&
-      if s.turn != t.turn then selected == 0 && t.pilot.xiaMask == 0 else
-      t.pilot.xiaMask == mask &&
-      if selected != 0 then t.pilot.xiaNext == 0 && t.pilot.xiaPrev == 0 && xiaSlash t
-      else if xiaSlash s then
-        let target := (s.pilot.xiaMenus[a.choice]?.getD 0)/3
-        let n := s.pilot.xiaNext+1
-        let option := (xiaOpts mask)[s.pilot.xiaNext]?.getD 0
-        t.pilot.xiaPrev == target+1 &&
-          (t.pilot.xiaNext == n || t.pilot.xiaNext == (xiaOpts mask).length && ((xiaEligible t h (target+1)).isEmpty || !(t.people[h]?.any (·.life == 0)))) &&
-          (option == 1 || !(t.prompt == 5 && t.demand == 1 && t.actor == target))
-      else t.pilot.xiaPrev == s.pilot.xiaPrev &&
-        (t.pilot.xiaNext == s.pilot.xiaNext || t.pilot.xiaNext == (xiaOpts mask).length && ((xiaEligible t h s.pilot.xiaPrev).isEmpty || !(t.people[h]?.any (·.life == 0)))) &&
-        (!xiaPlan s || !xiaPlan t)
-
 def handOrder := EventProgram.subscription "closing"
 def haoHero := (handOrder.map EventProgram.RecordPlan.versionKey).getD ""
 def haoChoose (s : Frame) := s.pilot.tag == "haoChoose"
@@ -728,7 +657,7 @@ def louStep (s : Frame) (e : Entry) :=
 
 def walk (s : Frame) (tickets : Tickets) : List Entry → Bool
   | [] => true
-  | e :: es => louStep s e && xiaStep s e && closingStep s e && mouStep s e && haoStep s e && conversionStep s e && strikeStep s e && commandStep s e && forcedReplyStep s e && raidStep s e && allocationStep s e tickets && Transfer.accepts s e.next e.action && walk e.next (issue s e tickets) es
+  | e :: es => louStep s e && closingStep s e && mouStep s e && haoStep s e && conversionStep s e && strikeStep s e && commandStep s e && forcedReplyStep s e && raidStep s e && allocationStep s e tickets && Transfer.accepts s e.next e.action && walk e.next (issue s e tickets) es
 
 def giftName (i : Nat) := Gift.normalized (Deck.face i)
 

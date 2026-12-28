@@ -37,7 +37,7 @@ import {qingView} from "./abilities/qing-closing.ts";
 import {mouCaoMatches} from "./abilities/h4b-mou-cao-check.ts";
 import {collectionView,collectionMatches} from "./atomic/collection-check.ts";
 import {haoMatches} from "./abilities/h4b-hao-check.ts";
-import {xiaMatches} from "./abilities/h4b-xia-check.ts";
+import {phaseView,phaseMatches} from "./atomic/phase-check.ts";
 import {louMatches} from "./abilities/lou-check.ts";
 import {encodeAim,equipFor} from "./skill-dsl/staged-book.ts";
 import {restrictionMatches,installMatches,expansionMatches} from "./atomic/staged-check.ts";
@@ -75,7 +75,7 @@ export function project(g: Game) {
      q?.kind === "borrow" && q.actor === g.turn.seat) ? 2 : 0;
   const followUps = q?.kind === "pick" ? q.options.flatMap((opt,i) =>
     opt.steps.some(e=>e.kind==="donate" && e.stage==="use" && e.action?.type==="play" &&
-      cardTag(command(e.action))===1 || e.kind === "launch" && e.use.actor === g.turn.seat || e.kind==="collection"&&e.stage==="target"&&e.actor===g.turn.seat || e.kind==="xia"&&e.stage==="slash"&&e.actor===g.turn.seat ||
+      cardTag(command(e.action))===1 || e.kind === "launch" && e.use.actor === g.turn.seat || e.kind==="collection"&&e.stage==="target"&&e.actor===g.turn.seat || e.kind==="phaseCost"&&e.stage==="attack"&&e.actor===g.turn.seat ||
       e.kind==="offer" && e.stage==="inspect" && e.card===null && e.actor===g.turn.seat ||
       e.kind==="sequence" && e.stage==="commit" && e.action.type==="play" &&
         e.action.actor===g.turn.seat && ["杀","火杀","雷杀"].includes(e.action.as??"")) ? [i] : []) : [];
@@ -197,10 +197,7 @@ export function project(g: Game) {
       louSpent:g.players.some(p=>p.general?.versionKey==="msgs-14393-classic"&&p.spent?.includes("msgs-14393-classic/sk-14394")),
       louPending:g.lou14393??[],louMenu:first?.kind==="lou"&&q?.kind==="pick"?q.options.flatMap(o=>{const e=o.steps[0];return e?.kind==="lou"?[e.id]:[]}):[],
       louResponse:g.players.some(p=>p.general?.versionKey==="msgs-14393-classic")&&(q?.kind==="evade"||q?.kind==="counter"||q?.kind==="borrow"||q?.kind==="rescue"),
-      xiaMask:g.xia?.mask??0,xiaNext:g.xia?.next??0,xiaPrev:(g.xia?.previous??-1)+1,
-      xiaHarm:g.turn.xiaHarm??0,xiaHits:people.some(p=>p.general==="msgs-14396-classic")?g.applied??[]:[],
-      xiaSkips:g.xia?g.turn.skipped.map(p=>phases.indexOf(p)):[],
-      xiaMenus:first?.kind==="xia"&&q?.kind==="pick"?q.options.flatMap(o=>{const e=o.steps[0];return e?.kind==="xia"&&e.stage==="plan"?[e.mask]:e?.kind==="xia"&&e.stage==="slash"?[e.target*3+e.face]:[]}):[],
+      ...phaseView(g,first),
       yizan:g.conversion?.uses??0,longyuan:g.conversion?.awake??false,
       returns:first?.kind==="donate"&&first.stage==="use"?[first.card]:returns,
       pangCost:forced&&forced.stage!=="choose"?forced.cards[0]+1:0,
@@ -234,7 +231,7 @@ export function project(g: Game) {
       comparePending:g.privateCompare?[{owner:g.privateCompare.owner,target:g.privateCompare.target,first:(g.privateCompare.first??-1)+1}]:[],
       compareResults:g.compareOutcome?[{owner:g.compareOutcome.owner,target:g.compareOutcome.target,cards:g.compareOutcome.cards,ranks:g.compareOutcome.ranks,winner:(g.compareOutcome.winner??-1)+1,loser:(g.compareOutcome.loser??-1)+1}]:[],
       tag:endOffer?(endOffer.stage==="pay"?"xiaoguo":"xiaoguo-reply"):first?.kind==="gateReply"?(first.stage==="offer"?"daiOffer":first.stage==="pay"?"daiPay":"daiTarget"):evidence==="discardLoss"?"qianShield":qianComparison==="target"?"qianTarget":qianComparison==="owner"?"qianOwner":qianComparison==="peer"?"qianPeer":evidence==="actualDamage"?"yangBorrow":comparison==="target"?"compareTarget":comparison==="owner"?"compareOwner":comparison==="peer"?"comparePeer":chenPay?"chenPay":chenTarget?"chenTarget":chenRetrial?"chenRetrial":sunLiuTarget?"sunLiuTarget":sunLiuPay?"sunLiuPay":sunLiuGui?"sunLiuGui":supply!==undefined?"shenduan":first?.kind==="offer" && first.stage==="reply" && offer?.spend==="handSet"?"manJunReply":
-        first?.kind==="xia"?(first.stage==="plan"?"xiaPlan":first.stage==="slash"?"xiaSlash":"xiaRecover"):
+        first?.kind==="phaseCost"?(first.stage==="plan"?"phasePlan":first.stage==="attack"?"phaseAttack":"phaseSettle"):
         first?.kind==="mouCao"?"mou-"+first.stage:
         evidence==="closing"?"haoChoose":first?.kind==="handOrder"?"haoPay":
         first?.kind==="donate" && first.stage==="reveal"?"dengOffer":
@@ -307,7 +304,7 @@ export function checkOpening(s: Frame) {
   requireRule(!s.pilot.giftChoice&&!s.pilot.gifts&&!s.pilot.giftRewards,"initial gift ledger");
   requireRule(!s.pilot.blocked,"initial turn restriction");
   requireRule(!s.pilot.mouReady&&!s.pilot.mouMarks&&!s.pilot.mouTickets.length,"initial Mou Cao ledger");
-  requireRule(!s.pilot.xiaMask&&!s.pilot.xiaHarm&&!s.pilot.xiaHits.length,"initial Xia ledger");
+  requireRule(!s.pilot.phaseAccount,"initial phase ledger");
   requireRule(!s.pilot.collection&&!s.pilot.collectionNotes&&
     s.people.every(p=>p.heldExempt===undefined&&p.equipmentExits===undefined),"initial collection ledger");
   requireRule(!s.pilot.haoOrders.length&&!s.pilot.haoReceipts.length&&!s.pilot.haoPicked.length&&s.pilot.haoCost===0,"initial Hao Zhao ledger");
@@ -934,7 +931,7 @@ export function certify(before: Frame, next: Frame, c: Command) {
   requireRule(mouCaoMatches(before,next,c),"Mou Cao Cao marks, payment and damage tickets");
   requireRule(collectionMatches(before,next,c),"ordered collection or discount ledger");
   requireRule(haoMatches(before,next,c),"classic Hao Zhao order ledger");
-  requireRule(xiaMatches(before,next,c),"Mou Xiahou Yuan phase/damage ledger");
+  requireRule(phaseMatches(before,next,c),"phase costs and damage settlement");
   requireRule(louMatches(before,next,c),"Lou Gui replacement, physical costs and one repeat ledger");
   requireRule(scheduled(before,next),"phase or turn ledger");
   checkTransfers(before,next,c);
