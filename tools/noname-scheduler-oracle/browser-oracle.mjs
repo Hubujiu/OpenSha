@@ -118,6 +118,17 @@ try{
   const out={callbacks,buttons,beforeGlobalId:before,afterGlobalId:lib.status.globalId,history:_status.globalHistory[0].everything.map(e=>({name:e.name,parent:e.parent?.name??null,finished:!!e.finished}))};
   mark("host-probe-trace",out);return out;
  }
+ async function nativeResolverProbe(){
+  if(replay?.unknownResolver)await new Promise(resolve=>setTimeout(resolve,500));
+  if(replay?.unknownNative)setTimeout(Math.abs,500);
+  const module=await import("./native-resolver-source.mjs");
+  const before=core.get.utc();mark("source-resolver-before",{before,source:"library/init/index.js:372"});
+  const value=await module.sourceLayoutDelay();
+  const after=core.get.utc();
+  const result={source:"library/init/index.js:372",resolvedUndefined:value===undefined,before,after};
+  check(value===undefined,"original native Promise resolver did not resolve undefined");
+  mark("source-resolver-after",result);return result;
+ }
  const plain=await scenario("phase-before-source");
  const changed=await scenario("recheck-and-index-cancel",{invalidate:true,cancelIndexed:true});
  const fallback=await scenario("source-fallback",{phase:false});
@@ -135,6 +146,7 @@ try{
  equal(committed(fallback),["firstB","aHigh","bIndexed","bIndexed","cTwo","cOne","lastA"],"fallback commits");
  const dynamic=replay?await scenario("native-rng-clock-choice",{randomChoice:true}):null;
  const timerProbe=replay?.controlledTimers?await controlledProbe():null;
+ const resolverProbe=replay?.controlledTimers?await nativeResolverProbe():null;
  if(replay)lib.announce.unsubscribe("Noname.Game.Event.Changed",observed);
- emit("NATIVE_BROWSER_SCHEDULER_OK",{actual:[plain,changed,fallback],...(replay?{dynamic}:{}),...(timerProbe?{timerProbe}:{}),nativeModules:true,nativeDOMPlayers:true,nativeChoiceResult:true,syntheticSkillsAndScriptedControlInput:true,fullApplicationBootstrap:false});
+ emit("NATIVE_BROWSER_SCHEDULER_OK",{actual:[plain,changed,fallback],...(replay?{dynamic}:{}),...(timerProbe?{timerProbe}:{}),...(resolverProbe?{resolverProbe}:{}),nativeModules:true,nativeDOMPlayers:true,nativeChoiceResult:true,syntheticSkillsAndScriptedControlInput:true,fullApplicationBootstrap:false});
 }catch(e){emit("NATIVE_BROWSER_SCHEDULER_FAIL",{error:String(e),stack:String(e.stack)});}

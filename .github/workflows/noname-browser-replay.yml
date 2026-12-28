@@ -1,4 +1,4 @@
-name: Noname controlled native host timeout replay
+name: Noname exact source Promise resolver boundary
 on:
   pull_request:
     paths:
@@ -31,6 +31,7 @@ jobs:
           tools="$GITHUB_WORKSPACE/tools/noname-browser-replay"
           cp "$tools/browser-replay-adapter.mjs" "$tools/browser-replay-driver.mjs" "$tools/controlled-host-timer.mjs" "$root/"
           cp "$tools/source-lock.json" "$root/replay-source-lock.json"
+          node "$tools/prepare-resolver.mjs" "$root"
           cp "$GITHUB_WORKSPACE/tools/noname-scheduler-oracle/browser-oracle.mjs" "$root/"
           cat > "$root/replay-probe.html" <<'EOF'
           <!doctype html><meta charset="utf-8"><body>REPLAY_PENDING<script type="module" src="./browser-replay-driver.mjs"></script></body>
@@ -42,5 +43,6 @@ jobs:
           for i in $(seq 1 40); do curl -fsS http://127.0.0.1:8081/replay-probe.html >/dev/null && break; sleep 1; done
           curl -fsS http://127.0.0.1:8081/replay-probe.html >/dev/null || { cat vite-replay.log; exit 1; }
           python3 "$tools/browser-test.py" "$root" google-chrome http://127.0.0.1:8081/replay-probe.html || { tail -60 vite-replay.log; exit 1; }
+          node "$tools/prepare-resolver.mjs" "$root" --verify-only
       - name: Verify immutable upstream source bytes and exact blob set
         run: node tools/noname-browser-replay/prepare.mjs "$RUNNER_TEMP/noname-native" --verify-only

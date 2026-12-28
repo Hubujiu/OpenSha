@@ -96,7 +96,7 @@ export async function installReplay(identity,expected=null,options={}){
    return nativeClear(handle);
   });
  }
- if(options.controlledTimers){host=installHostTimer({replaying:!!expected,peek:()=>expected?.entries[pos],mark,fail,active:()=>active,fault:()=>fault,sourceFrames,captureContext:options.captureContext,patch});}
+ if(options.controlledTimers){host=installHostTimer({replaying:!!expected,peek:()=>expected?.entries[pos],mark,fail,active:()=>active,fault:()=>fault,sourceFrames,captureContext:options.captureContext,nativeResolverAnchors:options.nativeResolverAnchors,patch});}
  else{wrapTimer("setTimeout","clearTimeout");wrapTimer("setInterval","clearInterval");wrapTimer("requestAnimationFrame","cancelAnimationFrame");wrapTimer("queueMicrotask",null);}
  function restore(){if(active){active=false;for(const f of swaps.reverse())f();}}
  async function finish(){
