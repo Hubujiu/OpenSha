@@ -1,0 +1,181 @@
+{
+  "baseline": "73639acfca74e555afd0b36ecfba131dfe8633f7",
+  "commit": "9384a5a773b82922cdab2c7e1666cf4c8d1866ba",
+  "mode": "identity-pilot-1-5-msgs-17025-classic",
+  "onlyChargeCandidate": "msgs-17025-classic",
+  "officialRuling": "pending",
+  "accepted": false,
+  "games": [
+    {
+      "seed": 0,
+      "moves": 312,
+      "menus": [
+        {
+          "revision": 44,
+          "self": true,
+          "hand": 5,
+          "equipment": 2,
+          "options": 5
+        },
+        {
+          "revision": 185,
+          "self": true,
+          "hand": 4,
+          "equipment": 4,
+          "options": 4
+        },
+        {
+          "revision": 192,
+          "self": true,
+          "hand": 3,
+          "equipment": 4,
+          "options": 3
+        },
+        {
+          "revision": 220,
+          "self": true,
+          "hand": 6,
+          "equipment": 4,
+          "options": 6
+        },
+        {
+          "revision": 224,
+          "self": true,
+          "hand": 4,
+          "equipment": 5,
+          "options": 4
+        },
+        {
+          "revision": 267,
+          "self": true,
+          "hand": 5,
+          "equipment": 4,
+          "options": 5
+        }
+      ],
+      "charges": [
+        96,
+        180,
+        191,
+        216,
+        223,
+        260
+      ],
+      "rejectedAt": 44
+    },
+    {
+      "seed": 1,
+      "moves": 212,
+      "menus": [
+        {
+          "revision": 18,
+          "self": true,
+          "hand": 4,
+          "equipment": 1,
+          "options": 4
+        },
+        {
+          "revision": 19,
+          "self": false,
+          "hand": 5,
+          "equipment": 0,
+          "options": 5
+        },
+        {
+          "revision": 83,
+          "self": true,
+          "hand": 2,
+          "equipment": 2,
+          "options": 2
+        }
+      ],
+      "charges": [
+        8,
+        78,
+        152,
+        182,
+        186
+      ],
+      "rejectedAt": 18
+    },
+    {
+      "seed": 13,
+      "moves": 325,
+      "menus": [
+        {
+          "revision": 28,
+          "self": true,
+          "hand": 7,
+          "equipment": 0,
+          "options": 7
+        },
+        {
+          "revision": 32,
+          "self": true,
+          "hand": 4,
+          "equipment": 1,
+          "options": 4
+        },
+        {
+          "revision": 129,
+          "self": true,
+          "hand": 1,
+          "equipment": 1,
+          "options": 1
+        },
+        {
+          "revision": 162,
+          "self": true,
+          "hand": 3,
+          "equipment": 1,
+          "options": 3
+        },
+        {
+          "revision": 204,
+          "self": true,
+          "hand": 7,
+          "equipment": 2,
+          "options": 7
+        },
+        {
+          "revision": 208,
+          "self": true,
+          "hand": 5,
+          "equipment": 2,
+          "options": 5
+        },
+        {
+          "revision": 210,
+          "self": true,
+          "hand": 3,
+          "equipment": 2,
+          "options": 3
+        },
+        {
+          "revision": 214,
+          "self": true,
+          "hand": 1,
+          "equipment": 2,
+          "options": 1
+        },
+        {
+          "revision": 215,
+          "self": false,
+          "hand": 2,
+          "equipment": 2,
+          "options": 2
+        }
+      ],
+      "charges": [
+        31,
+        125,
+        157,
+        200,
+        207,
+        213,
+        263
+      ],
+      "rejectedAt": 215
+    }
+  ]
+}
