@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: cac65b30cc960da075cefcfc155d77c56e26196a
+          ref: 65db1ab2c6ed2c59ccd89ad885867f5d18aab90b
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
@@ -20,7 +20,7 @@ jobs:
         shell: pwsh
         run: |
           git rev-parse HEAD 'HEAD^{tree}'
-          if ((git rev-parse HEAD) -ne 'cac65b30cc960da075cefcfc155d77c56e26196a') { throw 'wrong checkout' }
+          if ((git rev-parse HEAD) -ne '65db1ab2c6ed2c59ccd89ad885867f5d18aab90b') { throw 'wrong checkout' }
           node --experimental-strip-types tools/probe-xc-native.mjs --fixed --capture
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Install pinned NSH
@@ -30,7 +30,7 @@ jobs:
         run: |
           nsh check
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          foreach ($file in @("hero-pilot","qingjian-migration","h2-jie-dai-pilot")) {
+          foreach ($file in @("xiangchong-native-scope","hero-pilot","qingjian-migration","h2-jie-dai-pilot")) {
             nsh test --jobs 1 "tests/$file.test.ts"
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
