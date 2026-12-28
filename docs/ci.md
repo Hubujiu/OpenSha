@@ -34,6 +34,8 @@ node tools/package-playable.mjs windows web
 
 产物在 `.nsh/playable/`。脚本会拒绝未提交的受跟踪文件改动，避免发布包与记录的源码版本不一致。常规检查与两个平台的完整对局日志在同次运行的 `opensha-review` 中。
 
+Windows 打包显式将 `NSH_RUNTIME` 指向已安装 NSH 0.9.0 的 `runtime/`，使用该版本预编译运行时。NSH 在原生平台检测到 Cargo 时默认可能重新编译框架的 release runner；试玩构建不依赖 CI 机器是否安装 Rust。此配置不跳过游戏检查，也保留 NSH 的正常打包和链接流程。参见[固定版本的查找规则](https://github.com/longbridge/nsh/blob/24aaed6cad66d4456cbaae5145694dd9c1aafae0/crates/nsh-cli/src/runtime.rs)。
+
 ## 本地命令
 
 使用 Node 24、[NSH 0.9.0](https://nsh.dev/versions/v0.9.0/docs/installation/) 和 [Lean 4.19.0](../formal/lean-toolchain)。美术工具用 pnpm 10.32.1。只安装你要运行的检查所需工具。

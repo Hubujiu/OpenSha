@@ -47,8 +47,10 @@ function files(dir, prefix = "") {
 }
 
 for (const target of new Set(targets)) {
+  const environment = { ...process.env };
+  if (target === "windows") environment.NSH_RUNTIME = join(dirname(dirname(nsh)), "runtime");
   execFileSync(nsh, ["package", "App.tsx", "--target", target, "--out", join(out, target)],
-    { stdio: "inherit", windowsHide: true, timeout: 10 * 60_000 });
+    { stdio: "inherit", windowsHide: true, timeout: 10 * 60_000, env: environment });
   const app = join(out, target, "OpenSha");
   assert.ok(existsSync(join(app, target === "windows" ? "OpenSha.exe" : "index.html")),
     "Missing packaged entry for " + target);
