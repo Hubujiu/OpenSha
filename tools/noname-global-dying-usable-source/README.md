@@ -1,0 +1,1 @@
+GPL source-only original global dying / usable1 / optional frequent / logTarget / draw2 reference contract. Real local native trigger, physical cards, DOM choices, original phase prefix only; synthetic incoming lethal HP and explicit rescue policy, presentation-only seams. No full app, no source skill admission or native parity.
