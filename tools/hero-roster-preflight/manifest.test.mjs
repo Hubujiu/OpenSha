@@ -269,3 +269,19 @@ test("50 historical driver repair rejects swapping validated driver or omitting 
    const raw=bytes(m),r=checkManifest(raw,hash(raw),verified49,p=>p===path?modified:yangRepair(p));assert.equal(r.passed,false);has(r,"yang-specialist-evidence-mismatch");
  }
 });
+
+const qianRaw=readFileSync(new URL("./manifests/i50-qian.json",import.meta.url)),qianSha="106cbbc36e47f2be3720715fc6fe545ec0ebe8d0d727fa9380a104bc3cbae8a1",qianHead="c35283f9af954ee51771c16d2d020adb45e77ba1",qian=p=>gitRead(root,qianHead,p);
+test("51 specialist exact source scope, previous 50 and dedicated 10 grant",()=>{
+ const r=runManifest(root,qianRaw,qianSha,qianHead,qianHead);assert.equal(r.passed,true,JSON.stringify(r.errors));assert.equal(r.baselineRows,50);assert.equal(r.expectedRows,51);assert.equal(r.git.headTree,"a97b04336a1d0ffb6371a9df553bcfffa5aad3b8");assert.equal(r.qianEvidence.length,31);console.log(JSON.stringify({case:"manifest-51-qian-specialist",report:r}));
+});
+test("51 specialist rejects missing external pin, undeclared scope or evidence",()=>{
+ assert.throws(()=>parseManifest(qianRaw,"0".repeat(64)),/trusted SHA256/);
+ const m=JSON.parse(qianRaw);m.qianEvidence.pop();const raw=bytes(m);assert.throws(()=>parseManifest(raw,hash(raw)),/exact Qian specialist/);
+ const n=JSON.parse(qianRaw);n.scope="i50-other";const other=bytes(n);assert.throws(()=>parseManifest(other,hash(other)),/reviewed scope only/);
+});
+test("51 specialist cannot weaken previous status or drivers even in explicitly re-pinned negative fixtures",()=>{
+ for(const [path,mutate] of [["engine/status.ts",s=>s.replace("chenFlip:8","chenFlip:10")],["formal/OpenSha/Status.lean",s=>s.replace("else if m.kind = 9 then","else if m.kind = 10 then")],["formal/OpenSha/Kernel.lean",s=>s.replace("YangBorrow.accepts s e.next e.action = true","true")],["formal/Main.lean",s=>s.replace("unless counts.all (· == 0) do throw \"mixed or partial Yang wire fields\"","pure ()")],["formal/Main.lean",s=>s.replace("unless counts.all (· == 0) do throw \"mixed or partial Qian wire fields\"","pure ()")],["tools/verify-h2-yang.mjs",s=>s+"\n// drift"],["tools/verify-h2-qian.mjs",s=>s.replace('run("tools/compare-preflight/real-qian.mjs","--take-fixed");',"")],["engine/abilities/h2-qian.ts",s=>s.replace('if(owner!==g.turn.seat||!exact(g,p)||e.card===null)return;','if(owner!==g.turn.seat||!exact(g,p)||p.life!=="alive"||e.card===null)return;')]]){
+  const original=qian(path),modified=mutate(original);assert.notEqual(modified,original);const m=JSON.parse(qianRaw),pin=m.qianEvidence.find(e=>e.path===path);if(pin)pin.blob=chenBlob(modified);
+  const raw=bytes(m),r=checkManifest(raw,hash(raw),yangRepair,p=>p===path?modified:qian(p));assert.equal(r.passed,false);has(r,"qian-specialist-evidence-mismatch");
+ }
+});
