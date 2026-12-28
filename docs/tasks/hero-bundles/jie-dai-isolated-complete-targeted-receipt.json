@@ -1,0 +1,2301 @@
+{
+  "schema": "opensha-jie-dai-isolated-targeted-proof/1",
+  "candidate": "7166a24905c0f6005d19cbb60c87bf455c3379a1",
+  "tree": "5108937d8dc3f609d205a4d439ecab157655089c",
+  "baseline": "39ff1cff2ecb3cb184932a857896755369216a5d",
+  "scope": "classic identity trial only, no shared registration or full standard gate",
+  "oldSource": "be5aac8b07402e6f4dde5211b819c566fba0846a",
+  "actual": {
+    "run": 52194142418,
+    "job": 161400537009,
+    "conclusion": "success",
+    "workflow": "992feb2c340fe7f6dd0a4024fd8f3c1651985447",
+    "nshCheck": true,
+    "originalTests": 3,
+    "oldTests": 27,
+    "independentLean": true,
+    "leanBuild": true,
+    "audited": 2536,
+    "generatedExact": true
+  },
+  "mount": {
+    "firstRun": 52194652931,
+    "firstFailure": "toolchain PATH was unavailable until a subsequent workflow step, host and physical witness passed",
+    "run": 52194904027,
+    "job": 161402969680,
+    "workflow": "39b2543d924ef9fae634a928fdb11ebd063c9b8f",
+    "trueLeanAndHost": true,
+    "witness": {
+      "revision": 195,
+      "owner": 1,
+      "card": 158,
+      "old": [
+        2,
+        3,
+        4
+      ],
+      "next": [
+        2,
+        3,
+        4
+      ],
+      "removed": []
+    },
+    "limitation": "Actual mount removed and menu recomputed exactly, the legal target set did not shrink in this fixed case"
+  },
+  "games": [
+    {
+      "seed": 1,
+      "policy": "accept",
+      "steps": 211,
+      "result": "主忠",
+      "offers": 6,
+      "declined": 0,
+      "rideCues": 1,
+      "ambushCues": 6,
+      "paid": [
+        {
+          "at": 6,
+          "card": 121,
+          "paid": 122,
+          "source": "hand"
+        },
+        {
+          "at": 43,
+          "card": 53,
+          "paid": 54,
+          "source": "hand"
+        },
+        {
+          "at": 78,
+          "card": 5,
+          "paid": 6,
+          "source": "hand"
+        },
+        {
+          "at": 113,
+          "card": 59,
+          "paid": 60,
+          "source": "hand"
+        },
+        {
+          "at": 150,
+          "card": 90,
+          "paid": 91,
+          "source": "hand"
+        },
+        {
+          "at": 182,
+          "card": 64,
+          "paid": 65,
+          "source": "hand"
+        }
+      ],
+      "targets": [
+        {
+          "at": 7,
+          "turn": 1,
+          "card": 121,
+          "ban": [
+            1,
+            1
+          ]
+        },
+        {
+          "at": 44,
+          "turn": 6,
+          "card": 53,
+          "ban": [
+            1,
+            1
+          ]
+        },
+        {
+          "at": 79,
+          "turn": 11,
+          "card": 5,
+          "ban": [
+            1,
+            0
+          ]
+        },
+        {
+          "at": 114,
+          "turn": 16,
+          "card": 59,
+          "ban": [
+            1,
+            1
+          ]
+        },
+        {
+          "at": 151,
+          "turn": 20,
+          "card": 90,
+          "ban": [
+            2,
+            0
+          ]
+        },
+        {
+          "at": 183,
+          "turn": 23,
+          "card": 64,
+          "ban": [
+            4,
+            1
+          ]
+        }
+      ],
+      "blocked": [
+        {
+          "at": 9,
+          "actor": 1,
+          "type": "respond",
+          "prompt": "evade",
+          "black": false,
+          "card": 61
+        },
+        {
+          "at": 46,
+          "actor": 1,
+          "type": "respond",
+          "prompt": "evade",
+          "black": false,
+          "card": 61
+        },
+        {
+          "at": 46,
+          "actor": 1,
+          "type": "respond",
+          "prompt": "evade",
+          "black": false,
+          "card": 51
+        },
+        {
+          "at": 118,
+          "actor": 1,
+          "type": "respond",
+          "prompt": "evade",
+          "black": false,
+          "card": 51
+        },
+        {
+          "at": 186,
+          "actor": 4,
+          "type": "respond",
+          "prompt": "evade",
+          "black": false,
+          "card": 63
+        },
+        {
+          "at": 186,
+          "actor": 4,
+          "type": "respond",
+          "prompt": "evade",
+          "black": false,
+          "card": 58
+        },
+        {
+          "at": 186,
+          "actor": 4,
+          "type": "respond",
+          "prompt": "evade",
+          "black": false,
+          "card": 49
+        }
+      ],
+      "opposite": [
+        {
+          "at": 9,
+          "actor": 1,
+          "type": "respond",
+          "prompt": "evade",
+          "card": 85
+        }
+      ],
+      "ride": [
+        {
+          "at": 5,
+          "seat": 2,
+          "actual": 1,
+          "plain": 2
+        },
+        {
+          "at": 5,
+          "seat": 3,
+          "actual": 1,
+          "plain": 2
+        },
+        {
+          "at": 21,
+          "seat": 1,
+          "actual": 1,
+          "plain": 2
+        }
+      ],
+      "expired": 6,
+      "restores": 18,
+      "negatives": [
+        {
+          "name": "omit-draw",
+          "at": 5
+        },
+        {
+          "name": "wrong-payment",
+          "at": 6
+        },
+        {
+          "name": "wrong-target-menu",
+          "at": 6
+        },
+        {
+          "name": "wrong-colour",
+          "at": 7
+        },
+        {
+          "name": "wrong-target",
+          "at": 7
+        },
+        {
+          "name": "omitted-ban",
+          "at": 7
+        },
+        {
+          "name": "blocked-red-evade",
+          "at": 9
+        },
+        {
+          "name": "omit-draw",
+          "at": 42
+        },
+        {
+          "name": "wrong-payment",
+          "at": 43
+        },
+        {
+          "name": "wrong-target-menu",
+          "at": 43
+        },
+        {
+          "name": "wrong-colour",
+          "at": 44
+        },
+        {
+          "name": "wrong-target",
+          "at": 44
+        },
+        {
+          "name": "omitted-ban",
+          "at": 44
+        },
+        {
+          "name": "blocked-red-evade",
+          "at": 46
+        },
+        {
+          "name": "blocked-red-evade",
+          "at": 46
+        },
+        {
+          "name": "omit-draw",
+          "at": 77
+        },
+        {
+          "name": "wrong-payment",
+          "at": 78
+        },
+        {
+          "name": "wrong-target-menu",
+          "at": 78
+        },
+        {
+          "name": "wrong-colour",
+          "at": 79
+        },
+        {
+          "name": "wrong-target",
+          "at": 79
+        },
+        {
+          "name": "omitted-ban",
+          "at": 79
+        },
+        {
+          "name": "omit-draw",
+          "at": 112
+        },
+        {
+          "name": "wrong-payment",
+          "at": 113
+        },
+        {
+          "name": "wrong-target-menu",
+          "at": 113
+        },
+        {
+          "name": "wrong-colour",
+          "at": 114
+        },
+        {
+          "name": "wrong-target",
+          "at": 114
+        },
+        {
+          "name": "omitted-ban",
+          "at": 114
+        },
+        {
+          "name": "blocked-red-evade",
+          "at": 118
+        },
+        {
+          "name": "omit-draw",
+          "at": 149
+        },
+        {
+          "name": "wrong-payment",
+          "at": 150
+        },
+        {
+          "name": "wrong-target-menu",
+          "at": 150
+        },
+        {
+          "name": "wrong-colour",
+          "at": 151
+        },
+        {
+          "name": "wrong-target",
+          "at": 151
+        },
+        {
+          "name": "omitted-ban",
+          "at": 151
+        },
+        {
+          "name": "omit-draw",
+          "at": 181
+        },
+        {
+          "name": "wrong-payment",
+          "at": 182
+        },
+        {
+          "name": "wrong-target-menu",
+          "at": 182
+        },
+        {
+          "name": "wrong-colour",
+          "at": 183
+        },
+        {
+          "name": "wrong-target",
+          "at": 183
+        },
+        {
+          "name": "omitted-ban",
+          "at": 183
+        },
+        {
+          "name": "blocked-red-evade",
+          "at": 186
+        },
+        {
+          "name": "blocked-red-evade",
+          "at": 186
+        },
+        {
+          "name": "blocked-red-evade",
+          "at": 186
+        }
+      ],
+      "save": "5b76b7a086a73b7d8c849148d7b304c6853db782e0bc418139a94ed446ef0072",
+      "trace": "b072d0f5d797799e0635e4606c3eceaed8f28f29a84c84c300852107b9aad2ed",
+      "remainingSkillLog": [
+        "ambush",
+        "ambush"
+      ]
+    },
+    {
+      "seed": 1,
+      "policy": "black",
+      "steps": 194,
+      "result": "主忠",
+      "offers": 7,
+      "declined": 0,
+      "rideCues": 1,
+      "ambushCues": 7,
+      "paid": [
+        {
+          "at": 6,
+          "card": 149,
+          "paid": 150,
+          "source": "hand"
+        },
+        {
+          "at": 44,
+          "card": 2,
+          "paid": 3,
+          "source": "hand"
+        },
+        {
+          "at": 80,
+          "card": 5,
+          "paid": 6,
+          "source": "hand"
+        },
+        {
+          "at": 110,
+          "card": 138,
+          "paid": 139,
+          "source": "gear"
+        },
+        {
+          "at": 146,
+          "card": 22,
+          "paid": 23,
+          "source": "hand"
+        },
+        {
+          "at": 167,
+          "card": 112,
+          "paid": 113,
+          "source": "hand"
+        },
+        {
+          "at": 191,
+          "card": 81,
+          "paid": 82,
+          "source": "hand"
+        }
+      ],
+      "targets": [
+        {
+          "at": 7,
+          "turn": 1,
+          "card": 149,
+          "ban": [
+            1,
+            0
+          ]
+        },
+        {
+          "at": 45,
+          "turn": 6,
+          "card": 2,
+          "ban": [
+            1,
+            0
+          ]
+        },
+        {
+          "at": 81,
+          "turn": 11,
+          "card": 5,
+          "ban": [
+            1,
+            0
+          ]
+        },
+        {
+          "at": 111,
+          "turn": 16,
+          "card": 138,
+          "ban": [
+            1,
+            0
+          ]
+        },
+        {
+          "at": 147,
+          "turn": 21,
+          "card": 22,
+          "ban": [
+            1,
+            0
+          ]
+        },
+        {
+          "at": 168,
+          "turn": 24,
+          "card": 112,
+          "ban": [
+            1,
+            0
+          ]
+        },
+        {
+          "at": 192,
+          "turn": 27,
+          "card": 81,
+          "ban": [
+            1,
+            0
+          ]
+        }
+      ],
+      "blocked": [
+        {
+          "at": 9,
+          "actor": 1,
+          "type": "respond",
+          "prompt": "evade",
+          "black": true,
+          "card": 85
+        },
+        {
+          "at": 16,
+          "actor": 1,
+          "type": "respond",
+          "prompt": "evade",
+          "black": true,
+          "card": 85
+        },
+        {
+          "at": 170,
+          "actor": 1,
+          "type": "respond",
+          "prompt": "evade",
+          "black": true,
+          "card": 12
+        }
+      ],
+      "opposite": [
+        {
+          "at": 9,
+          "actor": 1,
+          "type": "respond",
+          "prompt": "evade",
+          "card": 61
+        },
+        {
+          "at": 47,
+          "actor": 1,
+          "type": "respond",
+          "prompt": "evade",
+          "card": 51
+        }
+      ],
+      "ride": [
+        {
+          "at": 5,
+          "seat": 2,
+          "actual": 1,
+          "plain": 2
+        },
+        {
+          "at": 5,
+          "seat": 3,
+          "actual": 1,
+          "plain": 2
+        },
+        {
+          "at": 23,
+          "seat": 1,
+          "actual": 1,
+          "plain": 2
+        }
+      ],
+      "expired": 6,
+      "restores": 21,
+      "negatives": [
+        {
+          "name": "omit-draw",
+          "at": 5
+        },
+        {
+          "name": "wrong-payment",
+          "at": 6
+        },
+        {
+          "name": "wrong-target-menu",
+          "at": 6
+        },
+        {
+          "name": "wrong-colour",
+          "at": 7
+        },
+        {
+          "name": "wrong-target",
+          "at": 7
+        },
+        {
+          "name": "omitted-ban",
+          "at": 7
+        },
+        {
+          "name": "blocked-black-evade",
+          "at": 9
+        },
+        {
+          "name": "blocked-black-evade",
+          "at": 16
+        },
+        {
+          "name": "omit-draw",
+          "at": 43
+        },
+        {
+          "name": "wrong-payment",
+          "at": 44
+        },
+        {
+          "name": "wrong-target-menu",
+          "at": 44
+        },
+        {
+          "name": "wrong-colour",
+          "at": 45
+        },
+        {
+          "name": "wrong-target",
+          "at": 45
+        },
+        {
+          "name": "omitted-ban",
+          "at": 45
+        },
+        {
+          "name": "omit-draw",
+          "at": 79
+        },
+        {
+          "name": "wrong-payment",
+          "at": 80
+        },
+        {
+          "name": "wrong-target-menu",
+          "at": 80
+        },
+        {
+          "name": "wrong-colour",
+          "at": 81
+        },
+        {
+          "name": "wrong-target",
+          "at": 81
+        },
+        {
+          "name": "omitted-ban",
+          "at": 81
+        },
+        {
+          "name": "omit-draw",
+          "at": 109
+        },
+        {
+          "name": "wrong-payment",
+          "at": 110
+        },
+        {
+          "name": "wrong-target-menu",
+          "at": 110
+        },
+        {
+          "name": "wrong-colour",
+          "at": 111
+        },
+        {
+          "name": "wrong-target",
+          "at": 111
+        },
+        {
+          "name": "omitted-ban",
+          "at": 111
+        },
+        {
+          "name": "omit-draw",
+          "at": 145
+        },
+        {
+          "name": "wrong-payment",
+          "at": 146
+        },
+        {
+          "name": "wrong-target-menu",
+          "at": 146
+        },
+        {
+          "name": "wrong-colour",
+          "at": 147
+        },
+        {
+          "name": "wrong-target",
+          "at": 147
+        },
+        {
+          "name": "omitted-ban",
+          "at": 147
+        },
+        {
+          "name": "omit-draw",
+          "at": 166
+        },
+        {
+          "name": "wrong-payment",
+          "at": 167
+        },
+        {
+          "name": "wrong-target-menu",
+          "at": 167
+        },
+        {
+          "name": "wrong-colour",
+          "at": 168
+        },
+        {
+          "name": "wrong-target",
+          "at": 168
+        },
+        {
+          "name": "omitted-ban",
+          "at": 168
+        },
+        {
+          "name": "blocked-black-evade",
+          "at": 170
+        },
+        {
+          "name": "omit-draw",
+          "at": 190
+        },
+        {
+          "name": "wrong-payment",
+          "at": 191
+        },
+        {
+          "name": "wrong-target-menu",
+          "at": 191
+        },
+        {
+          "name": "wrong-colour",
+          "at": 192
+        },
+        {
+          "name": "wrong-target",
+          "at": 192
+        },
+        {
+          "name": "omitted-ban",
+          "at": 192
+        }
+      ],
+      "save": "5e70a3cb0b81aed060401c7a06c2a0ad90e13f625ea3e7ccfdda8d31286d8e55",
+      "trace": "aeb18e433dc99dd00d046f92bfb0152a05d26f01e50f265cc776ec76fb01a99e",
+      "remainingSkillLog": [
+        "ambush",
+        "ambush",
+        "ambush"
+      ]
+    },
+    {
+      "seed": 13,
+      "policy": "black",
+      "steps": 337,
+      "result": "反贼",
+      "offers": 18,
+      "declined": 0,
+      "rideCues": 1,
+      "ambushCues": 18,
+      "paid": [
+        {
+          "at": 26,
+          "card": 132,
+          "paid": 133,
+          "source": "hand"
+        },
+        {
+          "at": 67,
+          "card": 135,
+          "paid": 136,
+          "source": "hand"
+        },
+        {
+          "at": 95,
+          "card": 10,
+          "paid": 11,
+          "source": "hand"
+        },
+        {
+          "at": 116,
+          "card": 36,
+          "paid": 37,
+          "source": "hand"
+        },
+        {
+          "at": 132,
+          "card": 82,
+          "paid": 83,
+          "source": "hand"
+        },
+        {
+          "at": 150,
+          "card": 40,
+          "paid": 41,
+          "source": "hand"
+        },
+        {
+          "at": 173,
+          "card": 109,
+          "paid": 110,
+          "source": "hand"
+        },
+        {
+          "at": 187,
+          "card": 83,
+          "paid": 84,
+          "source": "hand"
+        },
+        {
+          "at": 205,
+          "card": 143,
+          "paid": 144,
+          "source": "hand"
+        },
+        {
+          "at": 218,
+          "card": 138,
+          "paid": 139,
+          "source": "hand"
+        },
+        {
+          "at": 233,
+          "card": 149,
+          "paid": 150,
+          "source": "gear"
+        },
+        {
+          "at": 251,
+          "card": 157,
+          "paid": 158,
+          "source": "gear"
+        },
+        {
+          "at": 263,
+          "card": 81,
+          "paid": 82,
+          "source": "hand"
+        },
+        {
+          "at": 280,
+          "card": 42,
+          "paid": 43,
+          "source": "hand"
+        },
+        {
+          "at": 291,
+          "card": 41,
+          "paid": 42,
+          "source": "hand"
+        },
+        {
+          "at": 306,
+          "card": 5,
+          "paid": 6,
+          "source": "hand"
+        },
+        {
+          "at": 320,
+          "card": 13,
+          "paid": 14,
+          "source": "hand"
+        },
+        {
+          "at": 333,
+          "card": 15,
+          "paid": 16,
+          "source": "hand"
+        }
+      ],
+      "targets": [
+        {
+          "at": 27,
+          "turn": 3,
+          "card": 132,
+          "ban": [
+            0,
+            0
+          ]
+        },
+        {
+          "at": 68,
+          "turn": 8,
+          "card": 135,
+          "ban": [
+            0,
+            0
+          ]
+        },
+        {
+          "at": 96,
+          "turn": 13,
+          "card": 10,
+          "ban": [
+            1,
+            0
+          ]
+        },
+        {
+          "at": 117,
+          "turn": 17,
+          "card": 36,
+          "ban": [
+            1,
+            0
+          ]
+        },
+        {
+          "at": 133,
+          "turn": 20,
+          "card": 82,
+          "ban": [
+            1,
+            0
+          ]
+        },
+        {
+          "at": 151,
+          "turn": 23,
+          "card": 40,
+          "ban": [
+            1,
+            0
+          ]
+        },
+        {
+          "at": 174,
+          "turn": 26,
+          "card": 109,
+          "ban": [
+            1,
+            0
+          ]
+        },
+        {
+          "at": 188,
+          "turn": 29,
+          "card": 83,
+          "ban": [
+            1,
+            0
+          ]
+        },
+        {
+          "at": 206,
+          "turn": 32,
+          "card": 143,
+          "ban": [
+            1,
+            0
+          ]
+        },
+        {
+          "at": 219,
+          "turn": 35,
+          "card": 138,
+          "ban": [
+            1,
+            0
+          ]
+        },
+        {
+          "at": 234,
+          "turn": 38,
+          "card": 149,
+          "ban": [
+            1,
+            0
+          ]
+        },
+        {
+          "at": 252,
+          "turn": 41,
+          "card": 157,
+          "ban": [
+            1,
+            0
+          ]
+        },
+        {
+          "at": 264,
+          "turn": 44,
+          "card": 81,
+          "ban": [
+            1,
+            0
+          ]
+        },
+        {
+          "at": 292,
+          "turn": 50,
+          "card": 41,
+          "ban": [
+            1,
+            0
+          ]
+        },
+        {
+          "at": 307,
+          "turn": 53,
+          "card": 5,
+          "ban": [
+            1,
+            0
+          ]
+        },
+        {
+          "at": 321,
+          "turn": 56,
+          "card": 13,
+          "ban": [
+            1,
+            0
+          ]
+        },
+        {
+          "at": 334,
+          "turn": 59,
+          "card": 15,
+          "ban": [
+            1,
+            0
+          ]
+        }
+      ],
+      "blocked": [
+        {
+          "at": 336,
+          "actor": 1,
+          "type": "respond",
+          "prompt": "rescue",
+          "black": true,
+          "card": 81
+        }
+      ],
+      "opposite": [
+        {
+          "at": 122,
+          "actor": 1,
+          "type": "respond",
+          "prompt": "rescue",
+          "card": 76
+        },
+        {
+          "at": 294,
+          "actor": 1,
+          "type": "respond",
+          "prompt": "evade",
+          "card": 49
+        }
+      ],
+      "ride": [
+        {
+          "at": 5,
+          "seat": 0,
+          "actual": 1,
+          "plain": 2
+        },
+        {
+          "at": 5,
+          "seat": 1,
+          "actual": 1,
+          "plain": 2
+        },
+        {
+          "at": 38,
+          "seat": 4,
+          "actual": 1,
+          "plain": 2
+        }
+      ],
+      "expired": 16,
+      "restores": 54,
+      "negatives": [
+        {
+          "name": "omit-draw",
+          "at": 25
+        },
+        {
+          "name": "wrong-payment",
+          "at": 26
+        },
+        {
+          "name": "wrong-target-menu",
+          "at": 26
+        },
+        {
+          "name": "wrong-colour",
+          "at": 27
+        },
+        {
+          "name": "wrong-target",
+          "at": 27
+        },
+        {
+          "name": "omitted-ban",
+          "at": 27
+        },
+        {
+          "name": "omit-draw",
+          "at": 66
+        },
+        {
+          "name": "wrong-payment",
+          "at": 67
+        },
+        {
+          "name": "wrong-target-menu",
+          "at": 67
+        },
+        {
+          "name": "wrong-colour",
+          "at": 68
+        },
+        {
+          "name": "wrong-target",
+          "at": 68
+        },
+        {
+          "name": "omitted-ban",
+          "at": 68
+        },
+        {
+          "name": "omit-draw",
+          "at": 94
+        },
+        {
+          "name": "wrong-payment",
+          "at": 95
+        },
+        {
+          "name": "wrong-target-menu",
+          "at": 95
+        },
+        {
+          "name": "wrong-colour",
+          "at": 96
+        },
+        {
+          "name": "wrong-target",
+          "at": 96
+        },
+        {
+          "name": "omitted-ban",
+          "at": 96
+        },
+        {
+          "name": "omit-draw",
+          "at": 115
+        },
+        {
+          "name": "wrong-payment",
+          "at": 116
+        },
+        {
+          "name": "wrong-target-menu",
+          "at": 116
+        },
+        {
+          "name": "wrong-colour",
+          "at": 117
+        },
+        {
+          "name": "wrong-target",
+          "at": 117
+        },
+        {
+          "name": "omitted-ban",
+          "at": 117
+        },
+        {
+          "name": "omit-draw",
+          "at": 131
+        },
+        {
+          "name": "wrong-payment",
+          "at": 132
+        },
+        {
+          "name": "wrong-target-menu",
+          "at": 132
+        },
+        {
+          "name": "wrong-colour",
+          "at": 133
+        },
+        {
+          "name": "wrong-target",
+          "at": 133
+        },
+        {
+          "name": "omitted-ban",
+          "at": 133
+        },
+        {
+          "name": "omit-draw",
+          "at": 149
+        },
+        {
+          "name": "wrong-payment",
+          "at": 150
+        },
+        {
+          "name": "wrong-target-menu",
+          "at": 150
+        },
+        {
+          "name": "wrong-colour",
+          "at": 151
+        },
+        {
+          "name": "wrong-target",
+          "at": 151
+        },
+        {
+          "name": "omitted-ban",
+          "at": 151
+        },
+        {
+          "name": "omit-draw",
+          "at": 172
+        },
+        {
+          "name": "wrong-payment",
+          "at": 173
+        },
+        {
+          "name": "wrong-target-menu",
+          "at": 173
+        },
+        {
+          "name": "wrong-colour",
+          "at": 174
+        },
+        {
+          "name": "wrong-target",
+          "at": 174
+        },
+        {
+          "name": "omitted-ban",
+          "at": 174
+        },
+        {
+          "name": "omit-draw",
+          "at": 186
+        },
+        {
+          "name": "wrong-payment",
+          "at": 187
+        },
+        {
+          "name": "wrong-target-menu",
+          "at": 187
+        },
+        {
+          "name": "wrong-colour",
+          "at": 188
+        },
+        {
+          "name": "wrong-target",
+          "at": 188
+        },
+        {
+          "name": "omitted-ban",
+          "at": 188
+        },
+        {
+          "name": "omit-draw",
+          "at": 204
+        },
+        {
+          "name": "wrong-payment",
+          "at": 205
+        },
+        {
+          "name": "wrong-target-menu",
+          "at": 205
+        },
+        {
+          "name": "wrong-colour",
+          "at": 206
+        },
+        {
+          "name": "wrong-target",
+          "at": 206
+        },
+        {
+          "name": "omitted-ban",
+          "at": 206
+        },
+        {
+          "name": "omit-draw",
+          "at": 217
+        },
+        {
+          "name": "wrong-payment",
+          "at": 218
+        },
+        {
+          "name": "wrong-target-menu",
+          "at": 218
+        },
+        {
+          "name": "wrong-colour",
+          "at": 219
+        },
+        {
+          "name": "wrong-target",
+          "at": 219
+        },
+        {
+          "name": "omitted-ban",
+          "at": 219
+        },
+        {
+          "name": "omit-draw",
+          "at": 232
+        },
+        {
+          "name": "wrong-payment",
+          "at": 233
+        },
+        {
+          "name": "wrong-target-menu",
+          "at": 233
+        },
+        {
+          "name": "wrong-colour",
+          "at": 234
+        },
+        {
+          "name": "wrong-target",
+          "at": 234
+        },
+        {
+          "name": "omitted-ban",
+          "at": 234
+        },
+        {
+          "name": "omit-draw",
+          "at": 250
+        },
+        {
+          "name": "wrong-payment",
+          "at": 251
+        },
+        {
+          "name": "wrong-target-menu",
+          "at": 251
+        },
+        {
+          "name": "wrong-colour",
+          "at": 252
+        },
+        {
+          "name": "wrong-target",
+          "at": 252
+        },
+        {
+          "name": "omitted-ban",
+          "at": 252
+        },
+        {
+          "name": "omit-draw",
+          "at": 262
+        },
+        {
+          "name": "wrong-payment",
+          "at": 263
+        },
+        {
+          "name": "wrong-target-menu",
+          "at": 263
+        },
+        {
+          "name": "wrong-colour",
+          "at": 264
+        },
+        {
+          "name": "wrong-target",
+          "at": 264
+        },
+        {
+          "name": "omitted-ban",
+          "at": 264
+        },
+        {
+          "name": "omit-draw",
+          "at": 279
+        },
+        {
+          "name": "wrong-payment",
+          "at": 280
+        },
+        {
+          "name": "wrong-target-menu",
+          "at": 280
+        },
+        {
+          "name": "omit-draw",
+          "at": 290
+        },
+        {
+          "name": "wrong-payment",
+          "at": 291
+        },
+        {
+          "name": "wrong-target-menu",
+          "at": 291
+        },
+        {
+          "name": "wrong-colour",
+          "at": 292
+        },
+        {
+          "name": "wrong-target",
+          "at": 292
+        },
+        {
+          "name": "omitted-ban",
+          "at": 292
+        },
+        {
+          "name": "omit-draw",
+          "at": 305
+        },
+        {
+          "name": "wrong-payment",
+          "at": 306
+        },
+        {
+          "name": "wrong-target-menu",
+          "at": 306
+        },
+        {
+          "name": "wrong-colour",
+          "at": 307
+        },
+        {
+          "name": "wrong-target",
+          "at": 307
+        },
+        {
+          "name": "omitted-ban",
+          "at": 307
+        },
+        {
+          "name": "omit-draw",
+          "at": 319
+        },
+        {
+          "name": "wrong-payment",
+          "at": 320
+        },
+        {
+          "name": "wrong-target-menu",
+          "at": 320
+        },
+        {
+          "name": "wrong-colour",
+          "at": 321
+        },
+        {
+          "name": "wrong-target",
+          "at": 321
+        },
+        {
+          "name": "omitted-ban",
+          "at": 321
+        },
+        {
+          "name": "omit-draw",
+          "at": 332
+        },
+        {
+          "name": "wrong-payment",
+          "at": 333
+        },
+        {
+          "name": "wrong-target-menu",
+          "at": 333
+        },
+        {
+          "name": "wrong-colour",
+          "at": 334
+        },
+        {
+          "name": "wrong-target",
+          "at": 334
+        },
+        {
+          "name": "omitted-ban",
+          "at": 334
+        },
+        {
+          "name": "blocked-black-rescue",
+          "at": 336
+        }
+      ],
+      "save": "9f2e5169e0f03d528e1fa91152af69d5c45bbbc895e7f524a248c20888e51b6a",
+      "trace": "b2b54d08227a2c180dace657a734eb41466ec1f8c70d21700d00339cb41493b1",
+      "remainingSkillLog": [
+        "ambush",
+        "ambush",
+        "ambush",
+        "ambush"
+      ]
+    },
+    {
+      "seed": 14,
+      "policy": "black",
+      "steps": 155,
+      "result": "反贼",
+      "offers": 6,
+      "declined": 0,
+      "rideCues": 1,
+      "ambushCues": 6,
+      "paid": [
+        {
+          "at": 32,
+          "card": 81,
+          "paid": 82,
+          "source": "hand"
+        },
+        {
+          "at": 58,
+          "card": 10,
+          "paid": 11,
+          "source": "hand"
+        },
+        {
+          "at": 75,
+          "card": 78,
+          "paid": 79,
+          "source": "hand"
+        },
+        {
+          "at": 98,
+          "card": 132,
+          "paid": 133,
+          "source": "hand"
+        },
+        {
+          "at": 123,
+          "card": 92,
+          "paid": 93,
+          "source": "hand"
+        },
+        {
+          "at": 140,
+          "card": 23,
+          "paid": 24,
+          "source": "hand"
+        }
+      ],
+      "targets": [
+        {
+          "at": 33,
+          "turn": 4,
+          "card": 81,
+          "ban": [
+            0,
+            0
+          ]
+        },
+        {
+          "at": 59,
+          "turn": 9,
+          "card": 10,
+          "ban": [
+            1,
+            0
+          ]
+        },
+        {
+          "at": 76,
+          "turn": 13,
+          "card": 78,
+          "ban": [
+            1,
+            1
+          ]
+        },
+        {
+          "at": 99,
+          "turn": 17,
+          "card": 132,
+          "ban": [
+            1,
+            0
+          ]
+        },
+        {
+          "at": 124,
+          "turn": 21,
+          "card": 92,
+          "ban": [
+            1,
+            0
+          ]
+        },
+        {
+          "at": 141,
+          "turn": 25,
+          "card": 23,
+          "ban": [
+            1,
+            0
+          ]
+        }
+      ],
+      "blocked": [
+        {
+          "at": 63,
+          "actor": 1,
+          "type": "respond",
+          "prompt": "duel",
+          "black": true,
+          "card": 6
+        }
+      ],
+      "opposite": [
+        {
+          "at": 61,
+          "actor": 1,
+          "type": "respond",
+          "prompt": "evade",
+          "card": 61
+        },
+        {
+          "at": 101,
+          "actor": 1,
+          "type": "respond",
+          "prompt": "evade",
+          "card": 60
+        }
+      ],
+      "ride": [
+        {
+          "at": 5,
+          "seat": 1,
+          "actual": 1,
+          "plain": 2
+        },
+        {
+          "at": 5,
+          "seat": 2,
+          "actual": 1,
+          "plain": 2
+        },
+        {
+          "at": 25,
+          "seat": 3,
+          "actual": 1,
+          "plain": 2
+        }
+      ],
+      "expired": 6,
+      "restores": 18,
+      "negatives": [
+        {
+          "name": "omit-draw",
+          "at": 31
+        },
+        {
+          "name": "wrong-payment",
+          "at": 32
+        },
+        {
+          "name": "wrong-target-menu",
+          "at": 32
+        },
+        {
+          "name": "wrong-colour",
+          "at": 33
+        },
+        {
+          "name": "wrong-target",
+          "at": 33
+        },
+        {
+          "name": "omitted-ban",
+          "at": 33
+        },
+        {
+          "name": "omit-draw",
+          "at": 57
+        },
+        {
+          "name": "wrong-payment",
+          "at": 58
+        },
+        {
+          "name": "wrong-target-menu",
+          "at": 58
+        },
+        {
+          "name": "wrong-colour",
+          "at": 59
+        },
+        {
+          "name": "wrong-target",
+          "at": 59
+        },
+        {
+          "name": "omitted-ban",
+          "at": 59
+        },
+        {
+          "name": "blocked-black-duel",
+          "at": 63
+        },
+        {
+          "name": "omit-draw",
+          "at": 74
+        },
+        {
+          "name": "wrong-payment",
+          "at": 75
+        },
+        {
+          "name": "wrong-target-menu",
+          "at": 75
+        },
+        {
+          "name": "wrong-colour",
+          "at": 76
+        },
+        {
+          "name": "wrong-target",
+          "at": 76
+        },
+        {
+          "name": "omitted-ban",
+          "at": 76
+        },
+        {
+          "name": "omit-draw",
+          "at": 97
+        },
+        {
+          "name": "wrong-payment",
+          "at": 98
+        },
+        {
+          "name": "wrong-target-menu",
+          "at": 98
+        },
+        {
+          "name": "wrong-colour",
+          "at": 99
+        },
+        {
+          "name": "wrong-target",
+          "at": 99
+        },
+        {
+          "name": "omitted-ban",
+          "at": 99
+        },
+        {
+          "name": "omit-draw",
+          "at": 122
+        },
+        {
+          "name": "wrong-payment",
+          "at": 123
+        },
+        {
+          "name": "wrong-target-menu",
+          "at": 123
+        },
+        {
+          "name": "wrong-colour",
+          "at": 124
+        },
+        {
+          "name": "wrong-target",
+          "at": 124
+        },
+        {
+          "name": "omitted-ban",
+          "at": 124
+        },
+        {
+          "name": "omit-draw",
+          "at": 139
+        },
+        {
+          "name": "wrong-payment",
+          "at": 140
+        },
+        {
+          "name": "wrong-target-menu",
+          "at": 140
+        },
+        {
+          "name": "wrong-colour",
+          "at": 141
+        },
+        {
+          "name": "wrong-target",
+          "at": 141
+        },
+        {
+          "name": "omitted-ban",
+          "at": 141
+        }
+      ],
+      "save": "e9a8b64fd08fcbbb32cbbe99e148ef51fe8223c1d1d5053381341e9b341d7825",
+      "trace": "deb3f0d40ab95e782b12e3f5f2a6834176c7b75c7c0904b8518a0aae66427d37",
+      "remainingSkillLog": [
+        "ambush",
+        "ambush",
+        "ambush"
+      ]
+    },
+    {
+      "seed": 1,
+      "policy": "decline",
+      "steps": 219,
+      "result": "内奸",
+      "offers": 10,
+      "declined": 10,
+      "rideCues": 1,
+      "ambushCues": 0,
+      "paid": [],
+      "targets": [],
+      "blocked": [],
+      "opposite": [],
+      "ride": [
+        {
+          "at": 5,
+          "seat": 2,
+          "actual": 1,
+          "plain": 2
+        },
+        {
+          "at": 5,
+          "seat": 3,
+          "actual": 1,
+          "plain": 2
+        },
+        {
+          "at": 23,
+          "seat": 1,
+          "actual": 1,
+          "plain": 2
+        }
+      ],
+      "expired": 0,
+      "restores": 10,
+      "negatives": [],
+      "save": "8c2dea2b55a6ed625dc738318e020384c58e5cdf367bbb18f936539542c64ad4",
+      "trace": "dece731ec6f7301cf42df017fc1dd3fca6c2670aedb1fd725c4c15f21269ef51",
+      "remainingSkillLog": []
+    },
+    {
+      "seed": 32,
+      "policy": "mount",
+      "steps": 271,
+      "result": "主忠",
+      "offers": 6,
+      "declined": 0,
+      "rideCues": 1,
+      "ambushCues": 6,
+      "paid": [
+        {
+          "at": 52,
+          "card": 83,
+          "paid": 84,
+          "source": "hand"
+        },
+        {
+          "at": 84,
+          "card": 59,
+          "paid": 60,
+          "source": "hand"
+        },
+        {
+          "at": 107,
+          "card": 25,
+          "paid": 26,
+          "source": "hand"
+        },
+        {
+          "at": 162,
+          "card": 60,
+          "paid": 61,
+          "source": "hand"
+        },
+        {
+          "at": 195,
+          "card": 158,
+          "paid": 159,
+          "source": "offensive"
+        },
+        {
+          "at": 223,
+          "card": 151,
+          "paid": 152,
+          "source": "hand"
+        }
+      ],
+      "targets": [
+        {
+          "at": 53,
+          "turn": 4,
+          "card": 83,
+          "ban": [
+            0,
+            0
+          ]
+        },
+        {
+          "at": 85,
+          "turn": 9,
+          "card": 59,
+          "ban": [
+            0,
+            1
+          ]
+        },
+        {
+          "at": 108,
+          "turn": 14,
+          "card": 25,
+          "ban": [
+            0,
+            1
+          ]
+        },
+        {
+          "at": 163,
+          "turn": 19,
+          "card": 60,
+          "ban": [
+            0,
+            1
+          ]
+        },
+        {
+          "at": 196,
+          "turn": 23,
+          "card": 158,
+          "ban": [
+            2,
+            0
+          ]
+        },
+        {
+          "at": 224,
+          "turn": 27,
+          "card": 151,
+          "ban": [
+            2,
+            0
+          ]
+        }
+      ],
+      "blocked": [
+        {
+          "at": 110,
+          "actor": 0,
+          "type": "respond",
+          "prompt": "evade",
+          "black": false,
+          "card": 53
+        },
+        {
+          "at": 165,
+          "actor": 0,
+          "type": "respond",
+          "prompt": "evade",
+          "black": false,
+          "card": 53
+        }
+      ],
+      "opposite": [
+        {
+          "at": 55,
+          "actor": 0,
+          "type": "respond",
+          "prompt": "evade",
+          "card": 55
+        },
+        {
+          "at": 198,
+          "actor": 2,
+          "type": "respond",
+          "prompt": "evade",
+          "card": 64
+        }
+      ],
+      "ride": [
+        {
+          "at": 5,
+          "seat": 3,
+          "actual": 1,
+          "plain": 2
+        },
+        {
+          "at": 5,
+          "seat": 4,
+          "actual": 1,
+          "plain": 2
+        },
+        {
+          "at": 45,
+          "seat": 0,
+          "actual": 1,
+          "plain": 2
+        }
+      ],
+      "expired": 6,
+      "restores": 18,
+      "negatives": [
+        {
+          "name": "omit-draw",
+          "at": 51
+        },
+        {
+          "name": "wrong-payment",
+          "at": 52
+        },
+        {
+          "name": "wrong-target-menu",
+          "at": 52
+        },
+        {
+          "name": "wrong-colour",
+          "at": 53
+        },
+        {
+          "name": "wrong-target",
+          "at": 53
+        },
+        {
+          "name": "omitted-ban",
+          "at": 53
+        },
+        {
+          "name": "omit-draw",
+          "at": 83
+        },
+        {
+          "name": "wrong-payment",
+          "at": 84
+        },
+        {
+          "name": "wrong-target-menu",
+          "at": 84
+        },
+        {
+          "name": "wrong-colour",
+          "at": 85
+        },
+        {
+          "name": "wrong-target",
+          "at": 85
+        },
+        {
+          "name": "omitted-ban",
+          "at": 85
+        },
+        {
+          "name": "omit-draw",
+          "at": 106
+        },
+        {
+          "name": "wrong-payment",
+          "at": 107
+        },
+        {
+          "name": "wrong-target-menu",
+          "at": 107
+        },
+        {
+          "name": "wrong-colour",
+          "at": 108
+        },
+        {
+          "name": "wrong-target",
+          "at": 108
+        },
+        {
+          "name": "omitted-ban",
+          "at": 108
+        },
+        {
+          "name": "blocked-red-evade",
+          "at": 110
+        },
+        {
+          "name": "omit-draw",
+          "at": 161
+        },
+        {
+          "name": "wrong-payment",
+          "at": 162
+        },
+        {
+          "name": "wrong-target-menu",
+          "at": 162
+        },
+        {
+          "name": "wrong-colour",
+          "at": 163
+        },
+        {
+          "name": "wrong-target",
+          "at": 163
+        },
+        {
+          "name": "omitted-ban",
+          "at": 163
+        },
+        {
+          "name": "blocked-red-evade",
+          "at": 165
+        },
+        {
+          "name": "omit-draw",
+          "at": 194
+        },
+        {
+          "name": "wrong-payment",
+          "at": 195
+        },
+        {
+          "name": "wrong-target-menu",
+          "at": 195
+        },
+        {
+          "name": "wrong-colour",
+          "at": 196
+        },
+        {
+          "name": "wrong-target",
+          "at": 196
+        },
+        {
+          "name": "omitted-ban",
+          "at": 196
+        },
+        {
+          "name": "omit-draw",
+          "at": 222
+        },
+        {
+          "name": "wrong-payment",
+          "at": 223
+        },
+        {
+          "name": "wrong-target-menu",
+          "at": 223
+        },
+        {
+          "name": "wrong-colour",
+          "at": 224
+        },
+        {
+          "name": "wrong-target",
+          "at": 224
+        },
+        {
+          "name": "omitted-ban",
+          "at": 224
+        }
+      ],
+      "save": "23080a64d0d15eaec968027ce28e2aa59f82b3cd4417ccd2d8efc86f8154b815",
+      "trace": "728cdd8dbf8d9fc42e06ff679b0d143cf377d57a2ad3fa1e3d15d58844064223",
+      "remainingSkillLog": [
+        "ambush"
+      ]
+    }
+  ],
+  "classes": [
+    {
+      "name": "accept-1",
+      "steps": 211,
+      "classes": [
+        "omit-draw",
+        "wrong-payment",
+        "wrong-target-menu",
+        "wrong-colour",
+        "wrong-target",
+        "omitted-ban",
+        "blocked-red-evade"
+      ]
+    },
+    {
+      "name": "black-1",
+      "steps": 194,
+      "classes": [
+        "omit-draw",
+        "wrong-payment",
+        "wrong-target-menu",
+        "wrong-colour",
+        "wrong-target",
+        "omitted-ban",
+        "blocked-black-evade"
+      ]
+    },
+    {
+      "name": "black-13",
+      "steps": 337,
+      "classes": [
+        "omit-draw",
+        "wrong-payment",
+        "wrong-target-menu",
+        "wrong-colour",
+        "wrong-target",
+        "omitted-ban",
+        "blocked-black-rescue"
+      ]
+    },
+    {
+      "name": "black-14",
+      "steps": 155,
+      "classes": [
+        "omit-draw",
+        "wrong-payment",
+        "wrong-target-menu",
+        "wrong-colour",
+        "wrong-target",
+        "omitted-ban",
+        "blocked-black-duel"
+      ]
+    },
+    {
+      "name": "decline-1",
+      "steps": 219,
+      "classes": []
+    },
+    {
+      "name": "mount-32",
+      "steps": 271,
+      "classes": [
+        "omit-draw",
+        "wrong-payment",
+        "wrong-target-menu",
+        "wrong-colour",
+        "wrong-target",
+        "omitted-ban",
+        "blocked-red-evade"
+      ]
+    }
+  ],
+  "totals": {
+    "games": 6,
+    "steps": 1387,
+    "hostNegatives": 269,
+    "fullTraceLeanClasses": 35,
+    "restore": 139,
+    "blockedActual": 14,
+    "oppositeActual": 9
+  },
+  "previousHostReceipt": "b20e97a17860a294c53c9d6e07fdf68bbc9bf318",
+  "remaining": "No current rank qualification. No visual, actual voice/playback, rights or independent review; no whole hero acceptance."
+}
