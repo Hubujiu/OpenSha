@@ -5,12 +5,15 @@ import {atomicCapabilities,ruleCapabilities} from "../atomic/registry.ts";
 import {catalogHero} from "../../content/hero-catalog.ts";
 import {heroSkillBindings} from "../../content/hero-skill-bindings.ts";
 import type {HeroSkillBinding,SkillBinding} from "../../content/hero-skill-bindings.ts";
+import {skillHistory} from "../../content/skill-history.ts";
+import {compileHistory,historyOperations} from "./history.ts";
+import type {HistoryProgram} from "./history.ts";
 import {skillQueries} from "../../content/skill-queries.ts";
 import {skillActions} from "../../content/skill-actions.ts";
 import {skillEvents} from "../../content/skill-events.ts";
 import {builtinSkillLibrary} from "../../content/skill-library.ts";
 import {wuSkillLibrary} from "../../content/wu-skill-library.ts";
-import {actionPrograms,compiledQueries,eventPrograms} from "./installed.ts";
+import {actionPrograms,compiledQueries,eventPrograms,historyPrograms} from "./installed.ts";
 import {compileQueries} from "./queries.ts";
 import {compileActions} from "./actions.ts";
 import type {ActionProgram,Instruction} from "./actions.ts";
@@ -19,10 +22,10 @@ import type {CompiledEvent} from "./events.ts";
 import {compileSkillLibrary} from "./library.ts";
 import {freezeData,invalid,list,object,plainData,text} from "./data.ts";
 
-type SourceProgram=Readonly<{kind:"rule"|"library"|"query"|"action"|"event";data:unknown}>;
+type SourceProgram=Readonly<{kind:"rule"|"library"|"query"|"action"|"event"|"history";data:unknown}>;
 type SourceSkill=Readonly<{key:string;source:SkillBinding["source"];programs:readonly SourceProgram[]}>;
 type SourceHero=Readonly<{versionKey:string;profile:General;skills:readonly SourceSkill[]}>;
-type Executable=Rule|ActionProgram|CompiledEvent|typeof compiledQueries[number];
+type Executable=Rule|HistoryProgram|ActionProgram|CompiledEvent|typeof compiledQueries[number];
 type CheckedProgram=Readonly<{kind:SourceProgram["kind"];executable:Executable;capabilities:readonly string[]}>;
 type CheckedHero=Readonly<{versionKey:string;profile:General;skills:readonly Readonly<{
   key:string;programs:readonly CheckedProgram[];
@@ -35,7 +38,7 @@ const receipts=new WeakSet<CatalogAdmission>();
 const rawPrograms=new Map<number,SourceProgram>();
 const installed=new Map<number,Executable>();
 for(const [kind,source,book] of [
-  ["query",skillQueries,compiledQueries],["action",skillActions,actionPrograms],["event",skillEvents,eventPrograms],
+  ["history",skillHistory,historyPrograms],["query",skillQueries,compiledQueries],["action",skillActions,actionPrograms],["event",skillEvents,eventPrograms],
 ] as const){
   for(const data of source){
     if(rawPrograms.has(data.id))invalid("duplicate program");
@@ -47,17 +50,20 @@ for(const [kind,source,book] of [
 function sourceFor(row:HeroSkillBinding,skill:SkillBinding):SourceSkill {
   const {versionKey}=row,{key,source,dslRuleIds:ids}=skill;
   if(skill.implementation!=="dsl"||!ids.length)invalid("incomplete skill "+key);
-  if(skill.dslSourceSchema===2){
+  const programs:SourceProgram[]=[];
+  const formats=skill.dslRuleSchemas;
+  if(formats.includes(2)){
     const hero=[...builtinSkillLibrary.heroes,...wuSkillLibrary.heroes].find(h=>h.versionKey===versionKey);
     const data=hero?.skills.find(s=>s.key===key);
     if(!hero||!data)invalid("missing library skill");
-    return {key,source,programs:[{kind:"library",data:{...hero,skills:[data]}}]};
+    programs.push({kind:"library",data:{...hero,skills:[data]}});
   }
   const rules=loadPack(true,catalogHero(versionKey).identity.rulePack).rules;
-  const programs=ids.map((id):SourceProgram=>{
-    if(skill.dslSourceSchema===3)return rawPrograms.get(id)??invalid("missing program "+id);
-    if(skill.dslSourceSchema!==1)invalid("schema");
-    return {kind:"rule",data:rules.find(r=>r.id===id)??invalid("missing rule")};
+  ids.forEach((id,i)=>{
+    if(formats[i]===2)return;
+    if(formats[i]===3)programs.push(rawPrograms.get(id)??invalid("missing program "+id));
+    else if(formats[i]===1)programs.push({kind:"rule",data:rules.find(r=>r.id===id)??invalid("missing rule")});
+    else invalid("schema");
   });
   return {key,source,programs};
 }
@@ -115,11 +121,11 @@ function recompile(program:SourceProgram,owner:SourceHero,key:string):CheckedPro
     });
   }
   const executable=kind==="query"?compileQueries([data])[0]:
-    kind==="action"?compileActions([data])[0]:compileEvents([data])[0];
+    kind==="action"?compileActions([data])[0]:kind==="history"?compileHistory([data])[0]:compileEvents([data])[0];
   if(executable.versionKey!==owner.versionKey||executable.key!==key||
       "order" in executable&&executable.order==="equipment"||
       !same(executable,installed.get(executable.id)))invalid("uninstalled program");
-  const ids="blocks" in executable?capabilities(executable.blocks.flatMap(block=>
+  const ids="listen" in executable?capabilities(historyOperations(executable)):"blocks" in executable?capabilities(executable.blocks.flatMap(block=>
     block.map(op=>op[0]==="pay"?"payCards":op[0]))):
     "cards" in executable?actionCapabilities(executable):capabilities([executable.point]);
   return [{kind,executable,capabilities:ids}];

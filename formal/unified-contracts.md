@@ -139,6 +139,22 @@ These local contracts do not prove the semantics of all the surrounding card
 or damage reactions. In particular, the per-point termination measure is
 separate from the optional repetition of a successful card judgement.
 
+## Scoped history
+
+`UseHistory` separates the ordinal of a committed use, a public event
+sequence and a full turn tally. The ordinal changes only before fan-out to
+targets. There are proofs of the bound, exhaustion, preservation of a prior
+response denial and nondecreasing damage. The sequence proof shows that
+recording the same event twice has the same result as recording it once.
+Spending a closing threshold makes that threshold unavailable.
+
+The kernel recomputes each subscribed turn tally from command kind, owner,
+response demand, forced plays and accepted follow-up choices. A turn change
+resets the tally. Both command validators consume the declared range credit
+and target expansion. Differential cases include full and partial thresholds,
+foreign flags, spent flags, distance after payment and empty neighborhoods.
+The host still supplies the public event stream and the timing of fan-out.
+
 ## Scheduling model
 
 The [TLA+ model](tla/README.md) covers the bounded scheduler abstraction and

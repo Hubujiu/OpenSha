@@ -10,9 +10,12 @@ export type ActionCapability = "confirmAction"|"selectCards"|"selectTargets"|"pa
 export type EventCapability = "choose"|"claim"|"take"|"arrangeTop"|"judge"|"turnBonus"|
   "distribute"|"nextPoint"|"again"|"resolveStrike"|"resumeUse";
 
+export type HistoryCapability = "countUse"|"onCount"|"atClose"|"denyResponse"|"addUseDamage"|
+  "reduceDistance"|"allNear"|"ignoreArmor"|"moreTargets";
+
 export type Capability = Readonly<{
   id:string;
-  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability;
+  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability;
   reads:readonly string[];
   writes:readonly string[];
   suspends:boolean;
@@ -21,6 +24,24 @@ export type Capability = Readonly<{
 }>;
 
 const definitions:Capability[]=[
+  {id:"history.count",operation:"countUse",reads:["phase","owner","sequence","use"],writes:["flags"],suspends:false,
+    contracts:["OpenSha.UseHistory.record_twice","OpenSha.UseHistory.turn_end"],boundary:"Deduplicate by public event sequence or verify the count against the accepted command stream."},
+  {id:"history.ordinal",operation:"onCount",reads:["flags","use"],writes:["flags"],suspends:false,
+    contracts:["OpenSha.UseHistory.exhausted","OpenSha.UseHistory.advance_bounded"],boundary:"The counter advances once before a shared use is copied to targets."},
+  {id:"history.close",operation:"atClose",reads:["flags","hp","maxHp"],writes:["flags"],suspends:true,
+    contracts:["OpenSha.UseHistory.spent_close"],boundary:"An optional play-closing action consumes its recorded threshold at most once."},
+  {id:"use.deny",operation:"denyResponse",reads:["use","flags"],writes:["use"],suspends:false,
+    contracts:["OpenSha.UseHistory.denial_persists"],boundary:"The committed use carries its response policy through target fan-out."},
+  {id:"use.damage",operation:"addUseDamage",reads:["use","flags"],writes:["use"],suspends:false,
+    contracts:["OpenSha.UseHistory.bonus_monotone"],boundary:"Adds a nonnegative increment to the shared use before damage prevention."},
+  {id:"range.history",operation:"reduceDistance",reads:["flags","range"],writes:[],suspends:false,
+    contracts:["OpenSha.UseHistory.positive_range"],boundary:"Apply the turn-scoped distance credit after mounted distance and payment."},
+  {id:"range.neighbors",operation:"allNear",reads:["living","range","equipment","costs"],writes:[],suspends:false,
+    contracts:["OpenSha.UseHistory.near_all"],boundary:"Recompute distances for all other living seats after the proposed payment."},
+  {id:"armor.bypass",operation:"ignoreArmor",reads:["range","target"],writes:[],suspends:false,
+    contracts:["OpenSha.UseHistory.near_all"],boundary:"Bypass applies only to another living target under the bound proximity guard."},
+  {id:"target.additional",operation:"moreTargets",reads:["range","baseTargets"],writes:[],suspends:false,
+    contracts:["OpenSha.UseHistory.target_bound"],boundary:"The expanded target budget is capped at three before the select-target query."},
   {id:"card.draw",operation:"draw",reads:["deck","discard","life"],writes:["zones","rng","events"],suspends:true,
     contracts:["OpenSha.Unified.routing_conserves_card_count","OpenSha.Ruleset.Replay.check_sound"],boundary:"Native draw, shuffle, and resulting windows remain host obligations."},
   {id:"health.recover",operation:"heal",reads:["hp","maxHp","life"],writes:["hp","life","events"],suspends:true,

@@ -1,3 +1,4 @@
+import OpenSha.HistoryBook
 import OpenSha.EventBook
 import OpenSha.Export
 import OpenSha.ContestReplay

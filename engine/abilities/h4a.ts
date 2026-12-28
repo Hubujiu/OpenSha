@@ -2,11 +2,11 @@ import type {Game,Option} from "../model.ts";
 import {pip} from "../cards.ts";
 import {pick} from "../zones.ts";
 import {junCards,junxing,yuceCards,yuce,replies3300,reply3300} from "./msgs-3300.ts";
-import {canJingce,jingce,record2846} from "./msgs-2846.ts";
+import {observePublished} from "../atomic/history.ts";
 import {afterDodge,dodger1642,reduce1642,reduction1642,store1642} from "./msgs-1642.ts";
 
 type Task={stage:"select";cards:number[]}|{stage:"charge";cards:number[];target:number}|
-  {stage:"show"|"reply"|"reduce";card:number|null}|{stage:"draw";accept:boolean}|
+  {stage:"show"|"reply"|"reduce";card:number|null}|
   {stage:"store";dodger:number;seq:number;accept:boolean};
 export type H4AStep={kind:"h4a";actor:number}&Task;
 function option(actor:number,e:Task,label:string,priority=1,card?:number):Option{
@@ -40,11 +40,6 @@ export function windowA(g:Game){
       option(actor,{stage:"reduce",card:null},"放弃",0)]);
   }
 }
-export function endA(g:Game){
-  const actor=g.turn.seat;
-  if(!g.prompt && canJingce(g,actor))pick(g,actor,"精策 · 摸两张牌",[
-    option(actor,{stage:"draw",accept:true},"发动"),option(actor,{stage:"draw",accept:false},"放弃",0)]);
-}
 export function dodgeA(g:Game,dodger:number){
   const actor=afterDodge(g,dodger),seq=g.sequence;
   if(!g.prompt && actor!==undefined)pick(g,actor,"司敌 · 扣置牌堆顶一张牌",[
@@ -52,7 +47,7 @@ export function dodgeA(g:Game,dodger:number){
     option(actor,{stage:"store",dodger,seq,accept:false},"放弃",0)]);
 }
 export function usedA(g:Game){
-  record2846(g);
+  observePublished(g);
   const actor=dodger1642(g);
   if(actor!==undefined)dodgeA(g,actor);
 }
@@ -78,7 +73,6 @@ export function stepA(g:Game,e:H4AStep){
       break;
     }
     case "reply":reply3300(g,actor,g.revision,e.card);break;
-    case "draw":jingce(g,actor,g.revision,e.accept);break;
     case "store":store1642(g,actor,e.seq,e.dodger,e.accept);break;
     case "reduce":reduce1642(g,actor,g.revision,e.card);break;
   }

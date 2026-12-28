@@ -10,7 +10,7 @@ import {compareMatches} from "./abilities/private-compare-check.ts";
 import {suspended} from "./impact.ts";
 import {chenMatches} from "./abilities/chen-judge-check.ts";
 import {sunLiuMatches} from "./abilities/h4c-sun-liu-check.ts";
-import {wuYi,benxiFlag} from "./abilities/h110-cohort-binding.ts";
+import {historyPrograms} from "./skill-dsl/installed.ts";
 import {qingView} from "./abilities/qing-closing.ts";
 import {mouCaoMatches} from "./abilities/h4b-mou-cao-check.ts";
 import {zhenMatches} from "./abilities/h4b-zhen-check.ts";
@@ -674,12 +674,16 @@ function sameData(a:unknown,b:unknown):boolean {
     sameData((a as Record<string,unknown>)[k],(b as Record<string,unknown>)[k]));
 }
 
-function benxiLedger(before:Frame,next:Frame,c:Command){
-  const old=before.flags.filter(f=>f===benxiFlag).length,now=next.flags.filter(f=>f===benxiFlag).length;
-  if(before.turn!==next.turn || next.people[next.owner]?.general!==wuYi)return now===0;
+function useLedger(before:Frame,next:Frame,c:Command){
+  const counters=historyPrograms.filter(a=>a.listen==="use");
   const used=c.actor===before.owner && (c.kind===2 || c.kind===6 && (before.demand===4||before.demand===3||before.borrowUse) ||
     c.kind===0 && before.followUps.includes(c.choice));
-  return now===old+Number(used);
+  return counters.every(a=>{
+    const flag=a.key+"/use";
+    const old=before.flags.filter(f=>f===flag).length,now=next.flags.filter(f=>f===flag).length;
+    if(before.turn!==next.turn||next.people[next.owner]?.general!==a.versionKey)return now===0;
+    return now===old+Number(used);
+  });
 }
 function prepared(s:Frame,t:Frame,seat:number){
   let owner=s.owner;
@@ -717,7 +721,7 @@ export function certify(before: Frame, next: Frame, c: Command) {
     requireRule(c.kind===0 && catalog[id] && catalog[other] &&
       next.pilot.blocked===(Math.min(13,catalog[id][3]+2)<=catalog[other][3]),"comparison restriction");
   }else requireRule(next.pilot.blocked===(before.pilot.blocked && next.turn===before.turn),"turn restriction lifetime");
-  requireRule(benxiLedger(before,next,c),"H110 Benxi use ledger");
+  requireRule(useLedger(before,next,c),"turn use ledger");
   requireRule(sameData(before.book,next.book),"changed rule pack");
   const paid=(c.kind===2 || c.kind===6) && c.choice===2469;
   const uses=before.pilot.yizan+Number(paid);

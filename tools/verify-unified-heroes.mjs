@@ -1,3 +1,6 @@
+import {historyPrograms} from "../engine/skill-dsl/installed.ts";
+import {skillHistory} from "../content/skill-history.ts";
+import {compileHistory} from "../engine/skill-dsl/history.ts";
 import {eventPrograms} from "../engine/atomic/events.ts";
 import {skillEvents} from "../content/skill-events.ts";
 import {compileEvents} from "../engine/skill-dsl/events.ts";
@@ -40,15 +43,17 @@ assert.equal(heroSkillBindingCounts.completeDslHeroes,
 assert.deepEqual(compileQueries(JSON.parse(JSON.stringify(skillQueries))),compiledQueries);
 assert.deepEqual(compileActions(JSON.parse(JSON.stringify(skillActions))),actionPrograms);
 assert.deepEqual(compileEvents(JSON.parse(JSON.stringify(skillEvents))),eventPrograms);
-const installed=[...compiledQueries,...eventPrograms,...actionPrograms.filter(a=>a.order!=="equipment")];
+assert.deepEqual(compileHistory(structuredClone(skillHistory)),historyPrograms);
+const installed=[...historyPrograms,...compiledQueries,...eventPrograms,...actionPrograms.filter(a=>a.order!=="equipment")];
 assert.equal(new Set(installed.map(r=>r.id)).size,installed.length);
 const checkedPrograms=new Set();
 for(const row of heroSkillBindings){
   const policy=heroCatalog.find(hero=>hero.versionKey===row.versionKey).identity;
   const pack=loadPack(true,policy.rulePack);
   assert.deepEqual(row.skills.map(skill=>skill.key),row.general.skills);
-  for(const skill of row.skills)for(const id of skill.dslRuleIds){
-    if(skill.dslSourceSchema===3){
+  for(const skill of row.skills)for(const [i,id] of skill.dslRuleIds.entries()){
+    assert.equal(skill.dslRuleSchemas.length,skill.dslRuleIds.length);
+    if(skill.dslRuleSchemas[i]===3){
       const query=installed.find(r=>r.id===id);
       assert.ok(query && row.versionKey===query.versionKey && skill.key===query.key,"Uninstalled or foreign program "+id);
       assert(!checkedPrograms.has(id));

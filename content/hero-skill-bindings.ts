@@ -1,5 +1,4 @@
 import { heroCatalog } from "./hero-catalog.ts";
-import { wuSkillCoverage } from "./wu-skill-library.ts";
 import type { General } from "../engine/cards.ts";
 
 export type SkillBinding = Readonly<{
@@ -8,6 +7,7 @@ export type SkillBinding = Readonly<{
   implementation:"dsl"|"hybrid"|"native";
   dslSourceSchema:1|2|3|null;
   dslRuleIds:readonly number[];
+  dslRuleSchemas:readonly (1|2|3)[];
   nativeModules:readonly string[];
   nativeModuleCoverage:"not-required"|"partial"|"unresolved";
   requirements:readonly string[];
@@ -19,7 +19,10 @@ export type HeroSkillBinding = Readonly<{
   executableDslComplete:boolean;
 }>;
 
-const declarative = new Map<string,{schema:1|2|3;rules:readonly number[]}>([
+const declarative = new Map<string,{schema:1|2|3;rules:readonly number[];formats?:readonly (1|2|3)[]}>([
+  ["msgs-13406-classic/sk-13408",{schema:3,rules:[134081,134082,134083,134084,400001],formats:[2,2,2,2,3]}],
+  ["msgs-2846-classic/sk-2847",{schema:3,rules:[400002]}],
+  ["msgs-3345-classic/sk-3346",{schema:3,rules:[400003]}],
   ["msgs-228-classic/武圣",{schema:3,rules:[100001]}],
   ["msgs-355-classic/龙胆",{schema:3,rules:[100002,100003]}],
   ["msgs-12405-classic/sk-12407",{schema:3,rules:[100004]}],
@@ -65,22 +68,22 @@ const declarative = new Map<string,{schema:1|2|3;rules:readonly number[]}>([
   ["msgs-1541-classic/sk-1539",{schema:1,rules:[31539]}],
   ["msgs-2200-classic/sk-2201",{schema:1,rules:[22201]}],
 ]);
-const partial = new Map<string,{rules:readonly number[];modules:readonly string[];requires:readonly string[]}>([
-  ["msgs-13406-classic/sk-13408",{rules:wuSkillCoverage.dslRuleIds,
-    modules:wuSkillCoverage.nativeModules,requires:wuSkillCoverage.missingCapabilities}],
-]);
+const partial = new Map<string,{rules:readonly number[];modules:readonly string[];requires:readonly string[]}>([]);
 
 export const heroSkillBindings:readonly HeroSkillBinding[]=Object.freeze(heroCatalog.map(row=>{
   const skills=row.general.skills.map((key):SkillBinding=>{
     const qualified=key.includes("/sk-")?key:row.versionKey+"/"+key;
     const full=declarative.get(qualified),part=partial.get(qualified);
+    const ids=full?.rules??part?.rules??[];
+    const formats=full?.formats??ids.map(()=>full?.schema??2);
+    if(formats.length!==ids.length)throw Error("Missing rule format "+qualified);
     const page=row.versionKey.match(/^msgs-(\d+)-/)![1];
     const revision=row.general.revision??null;
     const url="https://wiki.biligame.com/msgs/index.php?curid="+page+(revision===null?"":"&oldid="+revision);
     return Object.freeze({key,source:Object.freeze({url,revision,scope:"general-page" as const}),
       implementation:full?"dsl":part?"hybrid":"native",
       dslSourceSchema:full?.schema??(part?2:null),
-      dslRuleIds:Object.freeze([...(full?.rules??part?.rules??[])]),
+      dslRuleIds:Object.freeze([...ids]),dslRuleSchemas:Object.freeze([...formats]),
       nativeModules:Object.freeze([...(part?.modules??[])]),
       nativeModuleCoverage:full?"not-required":part?"partial":"unresolved",
       requirements:Object.freeze(full?[]:part?[...part.requires]:["native skill lowering"]),

@@ -14,6 +14,7 @@ export function collectSkills(program, root, files) {
       const full = declarative.get(qualified), part = hybrid.get(qualified);
       return {
         key, qualifiedKey: qualified, implementation: full ? 'dsl' : part ? 'hybrid' : 'legacy/native',
+        ...(full?.formats ? {dslRuleSchemas:full.formats} : {}),
         dslSchema: full?.schema ?? (part ? 2 : null), dslRuleIds: full?.rules ?? part?.rules ?? [],
         declaredNativeModules: part?.modules ?? [], requirements: full ? [] : part?.requires ?? ['native skill lowering'],
       };

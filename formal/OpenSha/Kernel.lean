@@ -475,23 +475,23 @@ def advances (s t : Frame) (c : Command) : Bool :=
   (s.people.zip t.people).zipIdx.all (fun (pair,i) => statusMatchesQian (inUse s c) (activeCards s t) pair.1 pair.2 (renFlip s c pair.1) (xiaFlip s c pair.1) (xiaRestore s c pair.1) (manFlip s c pair.1) (sunLiuFlip s c pair.1) (Chen.flip s t pair.1) (QianShixia.grant s t c i)) &&
   (s.people.zip t.people).all (fun pair => balanced (dealing s t) s.people.length pair.1 pair.2)
 
-/-- Content remains immutable across commits. A once-per-turn active
-ability cannot be re-enabled by a nested event or a new prompt. -/
-def benxiLedger (s t : Frame) (c : Command) : Bool :=
-  let tag := "msgs-3345-classic/sk-3346/use"
-  let old := (s.flags.filter (· == tag)).length
-  let next := (t.flags.filter (· == tag)).length
-  if s.turn != t.turn || (t.people[t.owner]?.map Person.general) != some "msgs-3345-classic" then next == 0
-  else
-    let used := c.actor == s.owner && (c.kind == 2 || (c.kind == 6 && (s.demand == 4 || s.demand == 3 || s.borrowUse)) ||
-      (c.kind == 0 && s.followUps.contains c.choice))
-    next == old + used.toNat
+/-- The command stream, including forced plays and counterspells, determines
+the owner's turn count. A handler cannot mint an extra use or erase one. -/
+def useLedger (s t : Frame) (c : Command) : Bool :=
+  let used := c.actor == s.owner && (c.kind == 2 || (c.kind == 6 && (s.demand == 4 || s.demand == 3 || s.borrowUse)) ||
+    (c.kind == 0 && s.followUps.contains c.choice))
+  UseHistory.book.all fun a =>
+    if a.listen != "use" then true else
+    let active := (t.people[t.owner]?.map Person.general) == some a.versionKey
+    let tag := a.key ++ "/use"
+    UseHistory.tally t.flags tag ==
+      UseHistory.nextUses (s.turn == t.turn) active used (UseHistory.tally s.flags tag)
 
 def Extends (s : Frame) (e : Entry) :=
   e.next.book = s.book ∧ (s.turn = e.next.turn →
     (∀ f ∈ s.flags, f.startsWith "rule#" = true → f ∈ e.next.flags) ∧
     (e.action.kind = 1 → e.action.name.startsWith "rule#" = true → e.action.name ∈ e.next.flags) ∧
-    ∀ m ∈ s.ruleMarks, m ∈ e.next.ruleMarks) ∧ benxiLedger s e.next e.action = true
+    ∀ m ∈ s.ruleMarks, m ∈ e.next.ruleMarks) ∧ useLedger s e.next e.action = true
 
 instance (s : Frame) (e : Entry) : Decidable (Extends s e) := by
   unfold Extends; infer_instance

@@ -4,10 +4,9 @@ import {guanAfterUse} from "./abilities/guan.ts";
 import {usedA} from "./abilities/h4a.ts";
 import {used14393} from "./abilities/msgs-14393.ts";
 import {h4b2Target} from "./abilities/kuai.ts";
-import {recordBenxi,benxiArmor} from "./abilities/h110-cohort.ts";
 import {markMao} from "./abilities/msgs-2828.ts";
 import {fumanUse} from "./abilities/ma-gift.ts";
-import {jinTao,wuBan} from "./abilities/h109-binding.ts";
+import {editCommitted,publishCommitted,observeUse,ignoresArmor} from "./atomic/history.ts";
 import {captureRaid} from "./abilities/raid-window.ts";
 import {ambushLC} from "./abilities/li-cheng.ts";
 import {recordCai} from "./abilities/cai-pilot.ts";
@@ -122,7 +121,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
     if(e.kind==="invasion")openRaid(g,u);
     afterStrike(g,p,u);
   }
-  const jin=e.kind==="attack" && e.aim==="other" && jinTao(g,u);
+  const changed=editCommitted(g,u,e.kind==="attack"&&e.aim==="other");
   if(g.loyalty && e.kind==="attack" && e.aim==="other")openSlash(g,u);
   if(g.h207)u.h207Id=++g.h207.serial;
   g.stack.push({ kind: "time", point: useTimings[11], use: u });
@@ -162,11 +161,10 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   emit(g, { type: "play", actor, card, target: u.target, as: u.as, extra: u.extra });
   usedA(g);
   used14393(g,u);
-  recordBenxi(g,actor);
+  observeUse(g,actor);
   if(g.h109c)fumanUse(g);
   ambushLC(g);
-  if(jin)emit(g,{type:"skill",actor,name:"进讨",origin:{
-    versionKey:wuBan,skillId:"sk-13408",sourceId:"printed",branchId:"base"}});
+  publishCommitted(g,actor,changed);
   recordCai(g,actor);
   if(actor===payer)recordShizhi(g,p,card,u.as,input.materials);
   recordAtlas(g,p,physical);
@@ -229,7 +227,7 @@ export function validateTarget(g: Game, use: Use) {
   const { effect: e, counterable } = def(g, use);
   const slash = e.kind === "attack" && e.aim === "other";
   if(g.loyalty && slash)recordTarget(g,use);
-  const armor = (slash && item(g, g.players[actor], "weapon") === "青釭剑") || benxiArmor(g,actor,t.seat) ? null : item(g, t, "armor");
+  const armor = (slash && item(g, g.players[actor], "weapon") === "青釭剑") || ignoresArmor(g,actor,t.seat) ? null : item(g, t, "armor");
   const material = use.materials ?? [card];
   if ((g.scenario.training && e.kind==="invasion" && blocksRaid(t)) ||
       (armor === "仁王盾" && slash && material.length > 0 && material.every(id => isBlack(printed(g,g.players[actor],id)))) ||
@@ -292,7 +290,7 @@ export function applyCard(g: Game, u: Use) {
         + (slash && g.turn.seat===actor?turnBonus(g.turn.flags,"slash"):0);
       const strike: Effect = { kind: "attack", source: actor, target: t.seat, card, damage: e.amount + bonus,
         ...(u.h207Id?{h207Id:u.h207Id}:{}),
-        nature: u.element??e.nature, ignoreArmor: (slash && weapon === "青釭剑") || benxiArmor(g,actor,t.seat),
+        nature: u.element??e.nature, ignoreArmor: (slash && weapon === "青釭剑") || ignoresArmor(g,actor,t.seat),
         needed: (slash?Math.max(responseCount(p,"evade"),g.scenario.training&&doubleDodge(p,t)?2:1):1)+Number(!!u.empowered),
         as: u.as, materials: u.materials };
       if(u.insist || slash && u.unanswerable)g.stack.push({kind:"hit",attack:strike});

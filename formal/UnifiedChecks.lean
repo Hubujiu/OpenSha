@@ -1,3 +1,4 @@
+import OpenSha.HistoryBook
 import OpenSha.EventBook
 import OpenSha.Unified
 import OpenSha.UnifiedLowering
@@ -97,6 +98,21 @@ def rejected : Json := Json.mkObj [("accepted", toJson false)]
 def process (json : Json) : Except String Json := do
   let domain ← json.getObjValAs? String "domain"
   match domain with
+  | "history" =>
+    let id ← json.getObjValAs? Nat "id"
+    let some a := UseHistory.book.find? (·.id == id) | return rejected
+    let n ← json.getObjValAs? Nat "count"
+    let hp ← json.getObjValAs? Nat "hp"
+    let cap ← json.getObjValAs? Nat "cap"
+    let flags ← json.getObjValAs? (List String) "flags"
+    let ds ← json.getObjValAs? (List Nat) "distances"
+    let near := UseHistory.neighbors ds
+    return accepted (Json.mkObj [
+      ("edit",toJson (UseHistory.committed a n)),
+      ("credit",toJson (UseHistory.rangeCredit UseHistory.book a.versionKey flags)),
+      ("extra",toJson (if near then a.targets else 0)),
+      ("bypass",toJson (near && a.bypass)),
+      ("ready",toJson (UseHistory.ready a flags hp cap))])
   | "listeners" =>
     let keys ← json.getObjValAs? (List String) "keys"
     let point ← json.getObjValAs? String "point"

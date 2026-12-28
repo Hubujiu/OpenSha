@@ -75,7 +75,7 @@ test("compilation requires complete typed ownership and distinct stable IDs",()=
   for(const mutate of mutations){const changed=clone(source);mutate(changed);assert.throws(()=>compileSkillLibrary(JSON.stringify(changed)));}
 });
 
-test("a compiled fragment cannot replace a canonical native or hybrid general",()=>{
+test("a compiled fragment cannot replace a complete canonical general",()=>{
   assert.equal(compileSkillLibrary(JSON.stringify(wuSkillLibrary)).pack.rules.length,4);
   assert.throws(()=>admitSkillLibrary(JSON.stringify(wuSkillLibrary)),/canonical hero/);
   assert.throws(()=>admitSkillLibrary(JSON.stringify(builtinSkillLibrary)),/canonical hero/);
@@ -127,6 +127,7 @@ test("a complete canonical hero requires the trusted rules and profile",()=>{
 test("atomic lowering keeps suspension boundaries and host-specific no-ops explicit",()=>{
   assert.deepEqual(atomicCapabilities.map(row=>row.operation).sort(),[
     "draw","heal","damage","loseHp","loseMaxHp","extraTurn","takeJudgement","mark","announce","signal","ask","modifier",
+    "countUse","onCount","atClose","denyResponse","addUseDamage","reduceDistance","allNear","ignoreArmor","moreTargets",
     "confirmAction","selectCards","selectTargets","payCards","giftCards","store",
     "duel","progress","chooseSuit","sampleHand","moveCard","revealCard","differentSuit",
     "choose","claim","take","arrangeTop","judge","turnBonus",

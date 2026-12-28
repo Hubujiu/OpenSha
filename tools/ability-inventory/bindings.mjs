@@ -25,6 +25,7 @@ export function installedBindings(program, root, skills, atomicNames) {
   const catalog = value('content/hero-catalog.ts', 'heroCatalog');
   const queries = value('content/skill-queries.ts', 'skillQueries');
   const actions = value('content/skill-actions.ts', 'skillActions');
+  const histories = value('content/skill-history.ts', 'skillHistory');
   const events = value('content/skill-events.ts', 'skillEvents');
   const evidence = new Map();
   function installed(key, id, point, names, origin) {
@@ -41,8 +42,31 @@ export function installedBindings(program, root, skills, atomicNames) {
   for (const hero of skills.products) {
     const profile = catalog.find(row => row.versionKey === hero.versionKey);
     const custom = profile.identity.rulePack ? JSON.parse(profile.identity.rulePack).rules : [];
-    for (const skill of hero.skills) for (const id of skill.dslRuleIds) {
-      if (skill.dslSchema === 3) {
+    for (const skill of hero.skills) for (const [index, id] of skill.dslRuleIds.entries()) {
+      if ((skill.dslRuleSchemas?.[index] ?? skill.dslSchema) === 3) {
+        const history = histories.find(a => a.id === id);
+        if (history) {
+          if (history.key !== skill.key || history.versionKey !== hero.versionKey) throw new Error('Foreign history ' + id);
+          const names = new Set(['countUse','announce']);
+          for (const op of history.body) {
+            names.add(op[0]);
+            if (op[0] === 'onCount' || op[0] === 'atClose') names.add(op[2][0]);
+            if (op[0] === 'allNear') names.add(op[1][0]);
+          }
+          if (!history.body.length || [...names].some(n => !atomicNames.has(n))) throw new Error('Unknown history operation ' + id);
+          const module = source('engine/atomic/history.ts');
+          const functions = {commit:['editCommitted','publishCommitted'],published:['observePublished','closeHistory'],
+            use:['observeUse','distanceReduction','nearEffects']}[history.listen];
+          const dispatchers = functions.map(name => {
+            const fn = module.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === name && n.body?.statements.length);
+            if (!fn) throw new Error('Missing history dispatcher ' + name);
+            return {...location(root, fn), function:name};
+          });
+          if (!evidence.has(skill.key)) evidence.set(skill.key, []);
+          evidence.get(skill.key).push({id,point:history.listen,operations:[...names].sort(),origin:'content/skill-history.ts',
+            dispatcher:dispatchers[0],continuations:dispatchers.slice(1)});
+          continue;
+        }
         const trigger = events.find(a => a.id === id);
         if (trigger) {
           if (trigger.key !== skill.key || trigger.versionKey !== hero.versionKey)

@@ -1,6 +1,6 @@
 import {expect,test} from "nsh/test";
 import {encode,legalActions,newMatch,perspective,restore,submit,trySubmit} from "../engine/index.ts";
-import {wuBan} from "../engine/abilities/h109-binding.ts";
+import {wuBan} from "../content/wu-skill-library.ts";
 import {threatens,slashBudget} from "../engine/rules.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
 import {at07,decide07} from "./h207.ts";

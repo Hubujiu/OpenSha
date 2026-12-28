@@ -29,6 +29,7 @@ const cliTests=["replay-summary","voice-sheet","device-report"].map(name=>"tools
   "tools/skill-catalog.test.mjs",
   "tools/skill-actions.test.mjs",
   "tools/skill-events.test.mjs",
+  "tools/skill-history.test.mjs",
   "tools/skill-queries.test.mjs",
   "tools/skill-dsl-review.test.mjs",
   "tools/skill-dsl-portable-isolation.test.mjs",
@@ -81,6 +82,7 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     run(node,["tools/compile-skills.mjs","--check"],"skill-compiler");
     run(node,["tools/compile-queries.mjs","--check"],"query-compiler");
     run(node,["tools/compile-actions.mjs","--check"],"action-compiler");
+    run(node,["tools/compile-history.mjs","--check"],"history-compiler");
     run(node,["tools/compile-events.mjs","--check"],"event-compiler");
     run(node,["tools/ability-inventory/index.mjs","--check"],"ability-inventory");
     run(node,["tools/skill-materials/verify.mjs"],"skill-materials");

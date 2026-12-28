@@ -1,12 +1,15 @@
 import {skillQueries} from "../../content/skill-queries.ts";
 import {skillActions} from "../../content/skill-actions.ts";
 import {skillEvents} from "../../content/skill-events.ts";
+import {skillHistory} from "../../content/skill-history.ts";
 import {compileQueries} from "./queries.ts";
 import {compileActions} from "./actions.ts";
 import {compileEvents} from "./events.ts";
+import {compileHistory} from "./history.ts";
 
 // Admission and the interpreters must refer to the same immutable programs.
 // No game state or callback crosses this boundary.
 export const compiledQueries=compileQueries(skillQueries);
 export const actionPrograms=compileActions(skillActions);
 export const eventPrograms=compileEvents(skillEvents);
+export const historyPrograms=compileHistory(skillHistory);

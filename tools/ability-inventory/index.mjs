@@ -144,11 +144,11 @@ export function markdown(report) {
     '映射选取最近的 if/case 语法区域并跟随可解析的局部/能力辅助函数；通用引擎函数保留为宿主调用边界，以免把整个调度器的 Effect 集合归到一个技能上。分支内部仍不做路径或参数求值，成员写入也可能是局部容器，因此这些都是可审阅候选。数据工厂的验证分支不会执行，提取键不代表通过运行时准入。', '',
     '分离存储的版本与技能 ID 须有唯一的模块内版本依据。已安装 DSL 规则同时核对实际归属、ID、操作和分派函数。纯查询记录返回表达式，回调记录形参、调用位置和实参函数。', '',
     '### 代表性追踪', '',
-    '| 精确技能键 | Effect 候选 | 代表性原生证据 |', '| --- | --- | --- |',
+    '| 精确技能键 | Effect 候选 | 代表性执行证据 |', '| --- | --- | --- |',
     ...['msgs-13406-classic/sk-13408', 'msgs-2846-classic/sk-2847', 'msgs-1990-classic/sk-1991'].map(key => {
       const row = report.skillMappings.find(item => item.key === key);
       if (!row) return `| ${key} | 未找到 | 未解析 |`;
-      const names = [...new Set([...row.hostCalls.filter(item => ['draw', 'dispatch', 'statusChange'].includes(item.function)).map(item => `${item.target}:${item.function}`), ...row.stateWriteCandidates.filter(item => item.file === 'engine/abilities/h109-binding.ts').map(item => item.target)])];
+      const names = [...new Set([...row.hostCalls.filter(item => ['draw', 'dispatch', 'statusChange'].includes(item.function)).map(item => `${item.target}:${item.function}`), ...row.executableRules.flatMap(rule => rule.operations)])];
       return `| ${key} | ${row.effectKinds.join(', ') || '0（并不等于无行为）'} | ${names.join(', ') || '详见 JSON 入口与引用'} |`;
     }), '',
     '## Effect 类型总表', '',

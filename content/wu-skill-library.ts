@@ -25,10 +25,4 @@ export const wuSkillLibrary = {
   }],
 } as const satisfies SkillLibrary;
 
-export const wuSkillCoverage = Object.freeze({
-  execution:"hybrid",
-  dslRuleIds:[134081,134082,134083,134084],
-  nativeModules:["engine/abilities/h109-binding.ts","engine/use.ts"],
-  missingCapabilities:["scoped use counter","current use response policy","current use damage bonus","qualified skill event"],
-  fullSkillMigrated:false,
-});
+export const wuBan=wuSkillLibrary.heroes[0].versionKey;

@@ -1,13 +1,12 @@
 import {eventRules} from "./atomic/events.ts";
 import {skipPhase} from "./atomic/queries.ts";
 import {queueYuePilot} from "./abilities/h3-yue.ts";
-import {benxiFlag} from "./abilities/h110-cohort-binding.ts";
 import {guanPhase} from "./abilities/guan.ts";
 import {qianClose} from "./abilities/h2-qian.ts";
 import {offerJieDai,resetJieDai} from "./abilities/h2-jie-dai.ts";
 import {phaseSunLiu,endDiscardSunLiu} from "./abilities/h4c-sun-liu.ts";
 import {endHan,phaseHan} from "./abilities/h4b-han.ts";
-import {jingce} from "./abilities/msgs-2846.ts";
+import {historyReady,closeHistory,turnFlag} from "./atomic/history.ts";
 import {windowA} from "./abilities/h4a.ts";
 import {guansha} from "./abilities/msgs-14393.ts";
 import {activateLou} from "./abilities/lou-runtime.ts";
@@ -197,9 +196,8 @@ function enter(g: Game, phase: Phase, checked = false) {
   }
   if(phase==="play" && p.general?.versionKey){
     const prefix=p.general.versionKey+"/";
-    // Benxi counts uses for the whole turn, including a counterspell in
-    // the judgment phase. Only phase-scoped flags reset on entering play.
-    g.turn.flags=g.turn.flags.filter(f=>f===benxiFlag || f.startsWith(dingKey+"/") || !f.startsWith(prefix));
+    // Keep turn-scoped history, including counterspells during judgment.
+    g.turn.flags=g.turn.flags.filter(f=>turnFlag(f) || f.startsWith(dingKey+"/") || !f.startsWith(prefix));
   }
   emit(g, { type: "phase", actor, phase });
   if(p.general?.versionKey==="msgs-3120-classic")guanPhase(g,p,phase);
@@ -454,8 +452,8 @@ export function transition(previous: Game, input: Action) {
         emit(g, { type: "skill", actor, name: action.name });
         g.stack.push({ kind: "request", request: q, seats: assistants(g,q) });
       } else {
-        if(action.name==="msgs-2846-classic/sk-2847"){
-          if(!jingce(g,actor,g.revision,true))throw Error("Invalid 精策");
+        if(historyReady(g,actor,action.name)){
+          if(!closeHistory(g,actor,action.name,g.revision,true))throw Error("Invalid closing action");
           dispatch(g,{point:"出牌阶段结束时",actor});
           break;
         }

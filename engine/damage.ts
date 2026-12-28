@@ -1,5 +1,5 @@
 import {inIdentityPool} from "../content/identity-pool.ts";
-import {benxiArmor} from "./abilities/h110-cohort.ts";
+import {ignoresArmor} from "./atomic/history.ts";
 import {aidWindow} from "./abilities/h108a.ts";
 import {xyHit} from "./abilities/xi-yang.ts";
 import {dzAfter} from "./abilities/du-zhong.ts";
@@ -107,7 +107,7 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
   }
   const armor = p.equipment.armor;
   if (amount && armor != null && !e.ignoreArmor && !suppressedArmor(g,p) &&
-    !(e.source!==null && benxiArmor(g,e.source,p.seat))) {
+    !(e.source!==null && ignoresArmor(g,e.source,p.seat))) {
     const { name, effect: guard, family } = g.scenario.cards[armor];
     if (guard.kind !== "equipment") throw new Error("Invalid armor");
     const old = amount;

@@ -1,3 +1,5 @@
+import {historyPrograms} from "../engine/skill-dsl/installed.ts";
+import {committedEdit,distanceCredit,meetsThreshold,allNear} from "../engine/atomic/history.ts";
 import {bundles,enabled,eventRules,eventPrograms,turnBonus,nextPoint,branchPlan} from "../engine/atomic/events.ts";
 import {actionPrograms,progressIndex,selectionState} from "../engine/atomic/actions.ts";
 import assert from "node:assert/strict";
@@ -240,6 +242,18 @@ for(let limit=1;limit<=6;limit++){
   }
 }
 
+for(const a of historyPrograms)for(const count of [0,1,2,3,4,8,32,162])for(const hp of [1,2,3,4,8,32])
+  for(const spent of [false,true])for(const distances of [[],[1],[2],[1,1,1,1],[1,2,1,1],[4,1,1,1]]){
+    const cap=Math.max(4,hp);
+    const flags=["other/1",...Array.from({length:count},(_,i)=>
+      a.listen==="published"?a.key+"/"+(2*i+3):a.listen==="use"?a.key+"/use":a.key),...spent?[a.key]:[]];
+    add({domain:"history",id:a.id,count,hp,cap,flags,distances},()=>{
+      const near=allNear(distances);
+      return {edit:committedEdit(a,count),credit:distanceCredit(a,flags),
+        extra:near?a.extra:0,bypass:near&&a.bypass,ready:meetsThreshold(a,flags,hp,cap)};
+    });
+  }
+
 const triggerKeys=eventPrograms.map(a=>a.key);
 for(const point of new Set(eventPrograms.map(a=>a.point)))
   for(const keys of [[],triggerKeys,...triggerKeys.map(k=>[k]),...triggerKeys.map(k=>triggerKeys.filter(x=>x!==k))])
@@ -276,7 +290,7 @@ writeFileSync(auditPath,["import OpenSha","import OpenSha.Unified","import OpenS
   "    | some info => unless info.isTheorem do throwError \"Contract is not a theorem: {name}\"",
   "    | none => throwError \"Missing contract: {name}\"",
   "  for (name, info) in env.constants do",
-  "    if ((`OpenSha.Unified).isPrefixOf name || (`OpenSha.UnifiedLowering).isPrefixOf name || required.contains name) && info.isTheorem then",
+  "    if ((`OpenSha.Unified).isPrefixOf name || (`OpenSha.UnifiedLowering).isPrefixOf name || (`OpenSha.UseHistory).isPrefixOf name || required.contains name) && info.isTheorem then",
   "      let axioms ← collectAxioms name","      for ax in axioms do",
   "        unless #[`propext, `Classical.choice, `Quot.sound].contains ax do",
   "          throwError \"Untrusted axiom {ax} in {name}\"",

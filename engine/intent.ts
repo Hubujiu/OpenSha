@@ -1,6 +1,7 @@
 import {actionProgram} from "./atomic/actions.ts";
 import {recruitment,materialFacts,prohibits,querySkills,unboundedRange} from "./atomic/queries.ts";
-import {wuYi,benxiFlag} from "./abilities/h110-cohort-binding.ts";
+import {historyPrograms} from "./skill-dsl/installed.ts";
+import {meetsThreshold} from "./atomic/history.ts";
 import {huang} from "./abilities/h207-binding.ts";
 import {guo,bique} from "./abilities/guo-binding.ts";
 import {commandHero,musterSkill,loyalty} from "./abilities/pilot-contract.ts";
@@ -118,19 +119,25 @@ function replaceable(s:Frame,p:Person,c:Command) {
   return !slot || p.equipment.every(i=>catalog[i][4]!==slot ||
     !!decide(s.book,rulesView(s),"@canReplace",s.actor,null,{name:catalog[i][0],family:"装备"},1,0,1));
 }
-function benxiCount(s:Frame,a:number){
-  return s.owner===a && s.people[a]?.general===wuYi?s.flags.filter(f=>f===benxiFlag).length:0;
+function rangeCredit(s:Frame,a:number){
+  if(s.owner!==a)return 0;
+  let credit=0;
+  for(const row of historyPrograms)if(row.distance&&s.people[a]?.general===row.versionKey)
+    credit+=row.distance*s.flags.filter(f=>f===row.key+"/use").length;
+  return credit;
 }
-function benxiNear(s:Frame,p:Person,c:Command){
-  if(p.general!==wuYi || s.actor!==s.owner)return false;
+function extraNearTargets(s:Frame,p:Person,c:Command){
+  if(s.actor!==s.owner)return 0;
+  const extra=historyPrograms.reduce((n,row)=>n+(p.general===row.versionKey?row.extra:0),0);
+  if(!extra)return 0;
   const seats=s.people.map((_,i)=>i).filter(i=>s.people[i].life!==2);
   const horse=p.equipment.some(i=>catalog[i][4]==="offensive" && !c.costs.includes(i));
   return seats.every(t=>{
     if(t===s.actor)return true;
     const q=s.people[t],gap=Math.abs(seats.indexOf(s.actor)-seats.indexOf(t));
     const d=rule("distance",gap,seats.length-gap,+q.slots.includes("defensive"),+horse);
-    return Math.max(1,d-benxiCount(s,s.actor))===1;
-  });
+    return Math.max(1,d-rangeCredit(s,s.actor))===1;
+  })?extra:0;
 }
 function allows(s: Frame, c: Command, tag: number, a: number, t: number) {
   const p = s.people[a], q = s.people[t];
@@ -146,7 +153,7 @@ function allows(s: Frame, c: Command, tag: number, a: number, t: number) {
   const rode=p.general==="msgs-1556-classic"?Math.max(1,gapValue-1):gapValue;
   const wounded=p.general==="msgs-3170-classic"?Math.max(1,rode-Math.max(0,p.cap-p.hp)):rode;
   const actual=a===s.owner && s.phase===3?Math.max(1,wounded-s.pilot.range):wounded;
-  const count=benxiCount(s,a),d=count?Math.max(1,actual-count):actual;
+  const count=rangeCredit(s,a),d=count?Math.max(1,actual-count):actual;
   const hand = q.hand.filter(i=>s.actor !== t || !c.costs.includes(i)).length;
   const dup = tag === 11 && q.delayKinds.includes(2) || tag === 12 && q.delayKinds.includes(0) ||
     tag === 13 && q.delayKinds.includes(1);
@@ -180,7 +187,9 @@ function activate(s: Frame, p: Person, name: string) {
     p.hand.some(i=>!s.flags.includes(name+"/"+["基本","锦囊","锦囊","装备"][catalog[i][1]])) &&
     s.people.some((t,i)=>t.life===0 && t.hp<t.cap && !s.flags.includes(name+"/done/"+i));
   if(name==="msgs-3300-classic/sk-3301")return has(s,p,name) && s.actor===s.owner && s.phase===3 && p.hand.length>0 && s.people.some((t,i)=>i!==s.actor && t.life===0);
-  if(name==="msgs-2846-classic/sk-2847")return has(s,p,name) && s.actor===s.owner && s.phase===3 && s.flags.filter(f=>f.startsWith(name+"/")).length>=p.hp;
+  const closing=historyPrograms.find(a=>a.close&&a.key===name);
+  if(closing)return p.general===closing.versionKey&&has(s,p,name)&&s.actor===s.owner&&s.phase===3&&
+    meetsThreshold(closing,s.flags,p.hp,p.cap);
   if(name==="msgs-14393-classic/sk-14394")return p.general==="msgs-14393-classic" && s.actor===s.owner && s.phase===3 && p.hand.length+p.equipment.length>0 && s.draw.filter(i=>catalog[i][1]===0).length>=p.hand.length+p.equipment.length;
   if(name==="msgs-14393-classic/sk-14395")return p.general==="msgs-14393-classic" && s.actor===s.owner && s.phase===3 && p.hand.length>0;
   if(name==="msgs-2475-classic/sk-2476")return p.general==="msgs-2475-classic" && s.actor===s.owner && s.phase===3;
@@ -275,10 +284,10 @@ export function validIntent(s: Frame, c: Command) {
   if (c.kind === 3) return true;
   if (c.kind === 6) return !!rule("reply",s.demand,k,s.actor,s.patient);
   const halberd = equipped(p) === "方天画戟" && p.hand.length === 1 && p.hand.includes(c.costs[0]);
-  const nativeMore=k===1 && benxiNear(s,p,c);
+  const extra=k===1?extraNearTargets(s,p,c):0;
   const queryMore=k===1 && s.book.some(r=>r.point==="@selectTarget");
-  const more=nativeMore||queryMore;
-  const targetBase=halberd?3:nativeMore?2:1;
+  const more=extra>0||queryMore;
+  const targetBase=halberd?3:Math.min(3,1+extra);
   if(more){
     const v=afterPayment(rulesView(s),s.actor,p.equipment.filter(i=>!c.costs.includes(i)).map(i=>catalog[i][0]));
     if(c.targets.length>(queryMore?decide(s.book,v,"@selectTarget",s.actor,null,{name:effective(c),family:"基本"},targetBase,1,3):targetBase))return false;

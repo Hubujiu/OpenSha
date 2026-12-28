@@ -25,15 +25,15 @@
     ]
   },
   "summary": {
-    "sourceFiles": 263,
+    "sourceFiles": 264,
     "effectKinds": 161,
-    "effectShapes": 329,
-    "atomicCapabilities": 44,
+    "effectShapes": 328,
+    "atomicCapabilities": 53,
     "productHeroes": 79,
     "productInitialSkills": 133,
-    "productDslSkills": 44,
-    "productHybridSkills": 1,
-    "productNativeSkills": 88,
+    "productDslSkills": 47,
+    "productHybridSkills": 0,
+    "productNativeSkills": 86,
     "trainingActors": 93,
     "probeActors": 60,
     "probeBindingKeys": 126,
@@ -42,20 +42,172 @@
     "derivedKeys": 15,
     "unclassifiedRuntimeQueryKeys": 21,
     "knownSkillKeys": 278,
-    "skillsWithInstalledRules": 47,
-    "skillsWithQueryReturns": 58,
+    "skillsWithInstalledRules": 49,
+    "skillsWithQueryReturns": 57,
     "skillsWithResolvedCallbacks": 5,
     "runtimeDispatchCases": 161,
-    "analyzedFunctions": 3525,
-    "analyzedRegions": 1593,
+    "analyzedFunctions": 3554,
+    "analyzedRegions": 1581,
     "unresolvedEffectDispatch": 0,
-    "skillsWithoutStaticEffects": 80,
+    "skillsWithoutStaticEffects": 77,
     "unresolvedSkillMappings": 0,
     "skillsWithoutExecutableEntrypoint": 0,
-    "skillsWithNativeHostCalls": 231,
-    "skillsWithStateWriteCandidates": 223
+    "skillsWithNativeHostCalls": 229,
+    "skillsWithStateWriteCandidates": 220
   },
   "atomicCapabilities": [
+    {
+      "id": "history.count",
+      "operation": "countUse",
+      "reads": [
+        "phase",
+        "owner",
+        "sequence",
+        "use"
+      ],
+      "writes": [
+        "flags"
+      ],
+      "suspends": false,
+      "contracts": [
+        "OpenSha.UseHistory.record_twice",
+        "OpenSha.UseHistory.turn_end"
+      ],
+      "boundary": "Deduplicate by public event sequence or verify the count against the accepted command stream.",
+      "nativeBackendKinds": []
+    },
+    {
+      "id": "history.ordinal",
+      "operation": "onCount",
+      "reads": [
+        "flags",
+        "use"
+      ],
+      "writes": [
+        "flags"
+      ],
+      "suspends": false,
+      "contracts": [
+        "OpenSha.UseHistory.exhausted",
+        "OpenSha.UseHistory.advance_bounded"
+      ],
+      "boundary": "The counter advances once before a shared use is copied to targets.",
+      "nativeBackendKinds": []
+    },
+    {
+      "id": "history.close",
+      "operation": "atClose",
+      "reads": [
+        "flags",
+        "hp",
+        "maxHp"
+      ],
+      "writes": [
+        "flags"
+      ],
+      "suspends": true,
+      "contracts": [
+        "OpenSha.UseHistory.spent_close"
+      ],
+      "boundary": "An optional play-closing action consumes its recorded threshold at most once.",
+      "nativeBackendKinds": []
+    },
+    {
+      "id": "use.deny",
+      "operation": "denyResponse",
+      "reads": [
+        "use",
+        "flags"
+      ],
+      "writes": [
+        "use"
+      ],
+      "suspends": false,
+      "contracts": [
+        "OpenSha.UseHistory.denial_persists"
+      ],
+      "boundary": "The committed use carries its response policy through target fan-out.",
+      "nativeBackendKinds": []
+    },
+    {
+      "id": "use.damage",
+      "operation": "addUseDamage",
+      "reads": [
+        "use",
+        "flags"
+      ],
+      "writes": [
+        "use"
+      ],
+      "suspends": false,
+      "contracts": [
+        "OpenSha.UseHistory.bonus_monotone"
+      ],
+      "boundary": "Adds a nonnegative increment to the shared use before damage prevention.",
+      "nativeBackendKinds": []
+    },
+    {
+      "id": "range.history",
+      "operation": "reduceDistance",
+      "reads": [
+        "flags",
+        "range"
+      ],
+      "writes": [],
+      "suspends": false,
+      "contracts": [
+        "OpenSha.UseHistory.positive_range"
+      ],
+      "boundary": "Apply the turn-scoped distance credit after mounted distance and payment.",
+      "nativeBackendKinds": []
+    },
+    {
+      "id": "range.neighbors",
+      "operation": "allNear",
+      "reads": [
+        "living",
+        "range",
+        "equipment",
+        "costs"
+      ],
+      "writes": [],
+      "suspends": false,
+      "contracts": [
+        "OpenSha.UseHistory.near_all"
+      ],
+      "boundary": "Recompute distances for all other living seats after the proposed payment.",
+      "nativeBackendKinds": []
+    },
+    {
+      "id": "armor.bypass",
+      "operation": "ignoreArmor",
+      "reads": [
+        "range",
+        "target"
+      ],
+      "writes": [],
+      "suspends": false,
+      "contracts": [
+        "OpenSha.UseHistory.near_all"
+      ],
+      "boundary": "Bypass applies only to another living target under the bound proximity guard.",
+      "nativeBackendKinds": []
+    },
+    {
+      "id": "target.additional",
+      "operation": "moreTargets",
+      "reads": [
+        "range",
+        "baseTargets"
+      ],
+      "writes": [],
+      "suspends": false,
+      "contracts": [
+        "OpenSha.UseHistory.target_bound"
+      ],
+      "boundary": "The expanded target budget is capped at three before the select-target query.",
+      "nativeBackendKinds": []
+    },
     {
       "id": "card.draw",
       "operation": "draw",
@@ -2237,28 +2389,30 @@
         {
           "key": "msgs-13406-classic/sk-13408",
           "qualifiedKey": "msgs-13406-classic/sk-13408",
-          "implementation": "hybrid",
-          "dslSchema": 2,
+          "implementation": "dsl",
+          "dslRuleSchemas": [
+            2,
+            2,
+            2,
+            2,
+            3
+          ],
+          "dslSchema": 3,
           "dslRuleIds": [
             134081,
             134082,
             134083,
-            134084
+            134084,
+            400001
           ],
-          "declaredNativeModules": [
-            "engine/abilities/h109-binding.ts",
-            "engine/use.ts"
-          ],
-          "requirements": [
-            "scoped use counter",
-            "current use response policy",
-            "current use damage bonus",
-            "qualified skill event"
-          ],
+          "declaredNativeModules": [],
+          "requirements": [],
           "mappingKey": "msgs-13406-classic/sk-13408",
-          "effectKinds": [],
+          "effectKinds": [
+            "logSkill"
+          ],
           "nativeHostCalls": 0,
-          "stateWriteCandidates": 3,
+          "stateWriteCandidates": 0,
           "mappingPrecision": "branch-region-and-resolved-call-overapproximation-with-host-boundaries"
         }
       ]
@@ -2992,7 +3146,7 @@
             "draw",
             "fleetCommit"
           ],
-          "nativeHostCalls": 30,
+          "nativeHostCalls": 31,
           "stateWriteCandidates": 5,
           "mappingPrecision": "branch-region-and-resolved-call-overapproximation-with-host-boundaries"
         },
@@ -3012,7 +3166,7 @@
             "draw",
             "fleetCommit"
           ],
-          "nativeHostCalls": 30,
+          "nativeHostCalls": 31,
           "stateWriteCandidates": 5,
           "mappingPrecision": "branch-region-and-resolved-call-overapproximation-with-host-boundaries"
         }
@@ -3063,17 +3217,19 @@
         {
           "key": "msgs-3345-classic/sk-3346",
           "qualifiedKey": "msgs-3345-classic/sk-3346",
-          "implementation": "legacy/native",
-          "dslSchema": null,
-          "dslRuleIds": [],
-          "declaredNativeModules": [],
-          "requirements": [
-            "native skill lowering"
+          "implementation": "dsl",
+          "dslSchema": 3,
+          "dslRuleIds": [
+            400003
           ],
+          "declaredNativeModules": [],
+          "requirements": [],
           "mappingKey": "msgs-3345-classic/sk-3346",
-          "effectKinds": [],
-          "nativeHostCalls": 3,
-          "stateWriteCandidates": 3,
+          "effectKinds": [
+            "logSkill"
+          ],
+          "nativeHostCalls": 0,
+          "stateWriteCandidates": 0,
           "mappingPrecision": "branch-region-and-resolved-call-overapproximation-with-host-boundaries"
         }
       ]
@@ -3391,17 +3547,20 @@
         {
           "key": "msgs-2846-classic/sk-2847",
           "qualifiedKey": "msgs-2846-classic/sk-2847",
-          "implementation": "legacy/native",
-          "dslSchema": null,
-          "dslRuleIds": [],
-          "declaredNativeModules": [],
-          "requirements": [
-            "native skill lowering"
+          "implementation": "dsl",
+          "dslSchema": 3,
+          "dslRuleIds": [
+            400002
           ],
+          "declaredNativeModules": [],
+          "requirements": [],
           "mappingKey": "msgs-2846-classic/sk-2847",
-          "effectKinds": [],
-          "nativeHostCalls": 5,
-          "stateWriteCandidates": 3,
+          "effectKinds": [
+            "draw",
+            "logSkill"
+          ],
+          "nativeHostCalls": 0,
+          "stateWriteCandidates": 0,
           "mappingPrecision": "branch-region-and-resolved-call-overapproximation-with-host-boundaries"
         }
       ]
@@ -3449,8 +3608,8 @@
             "heal",
             "payment"
           ],
-          "nativeHostCalls": 35,
-          "stateWriteCandidates": 18,
+          "nativeHostCalls": 33,
+          "stateWriteCandidates": 17,
           "mappingPrecision": "branch-region-and-resolved-call-overapproximation-with-host-boundaries"
         },
         {
@@ -3656,7 +3815,7 @@
             "draw",
             "judgeStart"
           ],
-          "nativeHostCalls": 27,
+          "nativeHostCalls": 28,
           "stateWriteCandidates": 14,
           "mappingPrecision": "branch-region-and-resolved-call-overapproximation-with-host-boundaries"
         },
@@ -6515,7 +6674,7 @@
       "producers": [
         {
           "file": "engine/use.ts",
-          "line": 268,
+          "line": 266,
           "function": "perform",
           "precision": "typed-effect"
         }
@@ -6849,7 +7008,7 @@
       "producers": [
         {
           "file": "engine/use.ts",
-          "line": 293,
+          "line": 291,
           "function": "applyCard",
           "precision": "typed-effect"
         },
@@ -7381,7 +7540,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 425,
+          "line": 423,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -7491,7 +7650,7 @@
         },
         {
           "file": "engine/use.ts",
-          "line": 332,
+          "line": 330,
           "function": "applyCard",
           "precision": "typed-effect"
         },
@@ -7859,7 +8018,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 113,
+          "line": 112,
           "function": "begin",
           "precision": "typed-effect"
         }
@@ -9065,7 +9224,7 @@
       "producers": [
         {
           "file": "engine/use.ts",
-          "line": 129,
+          "line": 128,
           "function": "commit",
           "precision": "typed-effect"
         }
@@ -9130,7 +9289,7 @@
       "producers": [
         {
           "file": "engine/game.ts",
-          "line": 114,
+          "line": 113,
           "function": "begin",
           "precision": "typed-effect"
         }
@@ -9914,7 +10073,7 @@
         },
         {
           "file": "engine/use.ts",
-          "line": 242,
+          "line": 240,
           "function": "validateTarget",
           "precision": "typed-effect"
         },
@@ -10628,7 +10787,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 153,
+          "line": 152,
           "function": "resume",
           "precision": "kind-literal-candidate"
         },
@@ -10950,13 +11109,13 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 249,
+          "line": 247,
           "function": "phaseBody",
           "precision": "typed-effect"
         },
         {
           "file": "engine/game.ts",
-          "line": 496,
+          "line": 494,
           "function": "transition",
           "precision": "typed-effect"
         },
@@ -11086,13 +11245,13 @@
         },
         {
           "file": "engine/use.ts",
-          "line": 315,
+          "line": 313,
           "function": "applyCard",
           "precision": "kind-literal-candidate"
         },
         {
           "file": "engine/use.ts",
-          "line": 316,
+          "line": 314,
           "function": "applyCard",
           "precision": "typed-effect"
         }
@@ -12108,7 +12267,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 319,
+          "line": 317,
           "function": "advance",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -12120,7 +12279,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/game.ts",
-          "line": 319,
+          "line": 317,
           "function": "advance",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -12129,7 +12288,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/game.ts",
-          "line": 319
+          "line": 317
         },
         "effects": [],
         "hostCalls": [
@@ -13788,23 +13947,6 @@
         },
         {
           "required": [
-            "accept",
-            "actor",
-            "kind",
-            "stage"
-          ],
-          "optional": [],
-          "literalFields": {
-            "kind": [
-              "h4a"
-            ],
-            "stage": [
-              "draw"
-            ]
-          }
-        },
-        {
-          "required": [
             "actor",
             "card",
             "kind",
@@ -13918,7 +14060,7 @@
         "helpers": [
           {
             "file": "engine/abilities/h4a.ts",
-            "line": 60,
+            "line": 55,
             "function": "stepA"
           }
         ],
@@ -14382,7 +14524,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 115,
+          "line": 114,
           "function": "begin",
           "precision": "typed-effect"
         }
@@ -14658,7 +14800,7 @@
         },
         {
           "file": "engine/use.ts",
-          "line": 298,
+          "line": 296,
           "function": "applyCard",
           "precision": "typed-effect"
         },
@@ -15667,7 +15809,7 @@
       "producers": [
         {
           "file": "engine/game.ts",
-          "line": 241,
+          "line": 239,
           "function": "phaseBody",
           "precision": "typed-effect"
         }
@@ -15682,7 +15824,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 290,
+          "line": 288,
           "function": "advance",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -15964,7 +16106,7 @@
         },
         {
           "file": "engine/use.ts",
-          "line": 284,
+          "line": 282,
           "function": "applyCard",
           "precision": "typed-effect"
         },
@@ -16418,7 +16560,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 116,
+          "line": 115,
           "function": "begin",
           "precision": "typed-effect"
         },
@@ -16575,7 +16717,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 169,
+          "line": 168,
           "function": "enter",
           "precision": "typed-effect"
         },
@@ -17401,7 +17543,7 @@
       "producers": [
         {
           "file": "engine/use.ts",
-          "line": 323,
+          "line": 321,
           "function": "<callback>",
           "precision": "typed-effect"
         }
@@ -17564,13 +17706,13 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 112,
+          "line": 111,
           "function": "begin",
           "precision": "typed-effect"
         },
         {
           "file": "engine/game.ts",
-          "line": 138,
+          "line": 137,
           "function": "begin",
           "precision": "typed-effect"
         }
@@ -18293,7 +18435,7 @@
       "producers": [
         {
           "file": "engine/game.ts",
-          "line": 109,
+          "line": 108,
           "function": "begin",
           "precision": "typed-effect"
         }
@@ -18301,14 +18443,14 @@
       "handlerCandidates": [
         {
           "file": "engine/game.ts",
-          "line": 290,
+          "line": 288,
           "function": "advance",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
         },
         {
           "file": "engine/game.ts",
-          "line": 303,
+          "line": 301,
           "function": "advance",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -18318,7 +18460,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/game.ts",
-          "line": 303,
+          "line": 301,
           "function": "advance",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -18327,7 +18469,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/game.ts",
-          "line": 303
+          "line": 301
         },
         "effects": [
           "gift",
@@ -18512,7 +18654,7 @@
         },
         {
           "file": "engine/use.ts",
-          "line": 243,
+          "line": 241,
           "function": "validateTarget",
           "precision": "typed-effect"
         }
@@ -18611,8 +18753,14 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 131,
+          "line": 130,
           "function": "begin",
+          "precision": "typed-effect"
+        },
+        {
+          "file": "engine/game.ts",
+          "line": 168,
+          "function": "enter",
           "precision": "typed-effect"
         },
         {
@@ -18620,25 +18768,19 @@
           "line": 169,
           "function": "enter",
           "precision": "typed-effect"
-        },
-        {
-          "file": "engine/game.ts",
-          "line": 170,
-          "function": "enter",
-          "precision": "typed-effect"
         }
       ],
       "handlerCandidates": [
         {
           "file": "engine/game.ts",
-          "line": 290,
+          "line": 288,
           "function": "advance",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
         },
         {
           "file": "engine/game.ts",
-          "line": 296,
+          "line": 294,
           "function": "advance",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -18648,7 +18790,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/game.ts",
-          "line": 296,
+          "line": 294,
           "function": "advance",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -18657,7 +18799,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/game.ts",
-          "line": 296
+          "line": 294
         },
         "effects": [],
         "hostCalls": [
@@ -18703,7 +18845,7 @@
       "producers": [
         {
           "file": "engine/game.ts",
-          "line": 212,
+          "line": 210,
           "function": "enter",
           "precision": "typed-effect"
         }
@@ -18711,14 +18853,14 @@
       "handlerCandidates": [
         {
           "file": "engine/game.ts",
-          "line": 290,
+          "line": 288,
           "function": "advance",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
         },
         {
           "file": "engine/game.ts",
-          "line": 300,
+          "line": 298,
           "function": "advance",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -18735,7 +18877,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/game.ts",
-          "line": 300,
+          "line": 298,
           "function": "advance",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -18744,7 +18886,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/game.ts",
-          "line": 300
+          "line": 298
         },
         "effects": [],
         "hostCalls": [
@@ -18797,7 +18939,7 @@
       "handlerCandidates": [
         {
           "file": "engine/game.ts",
-          "line": 301,
+          "line": 299,
           "function": "advance",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -18807,7 +18949,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/game.ts",
-          "line": 301,
+          "line": 299,
           "function": "advance",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -18816,7 +18958,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/game.ts",
-          "line": 301
+          "line": 299
         },
         "effects": [],
         "hostCalls": [
@@ -19876,7 +20018,7 @@
         },
         {
           "file": "engine/use.ts",
-          "line": 146,
+          "line": 145,
           "function": "commit",
           "precision": "typed-effect"
         }
@@ -20429,7 +20571,7 @@
       "producers": [
         {
           "file": "engine/game.ts",
-          "line": 455,
+          "line": 453,
           "function": "transition",
           "precision": "typed-effect"
         },
@@ -20755,25 +20897,25 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 468,
+          "line": 466,
           "function": "transition",
           "precision": "typed-effect"
         },
         {
           "file": "engine/game.ts",
-          "line": 496,
+          "line": 494,
           "function": "transition",
           "precision": "typed-effect"
         },
         {
           "file": "engine/game.ts",
-          "line": 507,
+          "line": 505,
           "function": "transition",
           "precision": "typed-effect"
         },
         {
           "file": "engine/use.ts",
-          "line": 75,
+          "line": 74,
           "function": "commit",
           "precision": "typed-effect"
         }
@@ -20781,14 +20923,14 @@
       "handlerCandidates": [
         {
           "file": "engine/game.ts",
-          "line": 290,
+          "line": 288,
           "function": "advance",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
         },
         {
           "file": "engine/game.ts",
-          "line": 302,
+          "line": 300,
           "function": "advance",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -20798,7 +20940,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/game.ts",
-          "line": 302,
+          "line": 300,
           "function": "advance",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -20807,7 +20949,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/game.ts",
-          "line": 302
+          "line": 300
         },
         "effects": [],
         "hostCalls": [
@@ -21100,7 +21242,7 @@
       "producers": [
         {
           "file": "engine/game.ts",
-          "line": 481,
+          "line": 479,
           "function": "transition",
           "precision": "typed-effect"
         }
@@ -21274,13 +21416,13 @@
         },
         {
           "file": "engine/use.ts",
-          "line": 113,
+          "line": 112,
           "function": "commit",
           "precision": "typed-effect"
         },
         {
           "file": "engine/use.ts",
-          "line": 142,
+          "line": 141,
           "function": "commit",
           "precision": "typed-effect"
         }
@@ -21356,7 +21498,7 @@
       "producers": [
         {
           "file": "engine/use.ts",
-          "line": 329,
+          "line": 327,
           "function": "<callback>",
           "precision": "typed-effect"
         }
@@ -21440,7 +21582,7 @@
         },
         {
           "file": "engine/use.ts",
-          "line": 156,
+          "line": 155,
           "function": "commit",
           "precision": "typed-effect"
         }
@@ -21679,19 +21821,19 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 237,
+          "line": 235,
           "function": "phaseBody",
           "precision": "typed-effect"
         },
         {
           "file": "engine/game.ts",
-          "line": 248,
+          "line": 246,
           "function": "<callback>",
           "precision": "typed-effect"
         },
         {
           "file": "engine/game.ts",
-          "line": 250,
+          "line": 248,
           "function": "phaseBody",
           "precision": "typed-effect"
         }
@@ -21782,7 +21924,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 169,
+          "line": 168,
           "function": "enter",
           "precision": "typed-effect"
         },
@@ -21802,7 +21944,7 @@
       "handlerCandidates": [
         {
           "file": "engine/game.ts",
-          "line": 297,
+          "line": 295,
           "function": "advance",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -21812,7 +21954,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/game.ts",
-          "line": 297,
+          "line": 295,
           "function": "advance",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -21821,7 +21963,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/game.ts",
-          "line": 297
+          "line": 295
         },
         "effects": [],
         "hostCalls": [],
@@ -22281,13 +22423,13 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 309,
+          "line": 307,
           "function": "advance",
           "precision": "typed-effect"
         },
         {
           "file": "engine/game.ts",
-          "line": 316,
+          "line": 314,
           "function": "advance",
           "precision": "typed-effect"
         },
@@ -22301,7 +22443,7 @@
       "handlerCandidates": [
         {
           "file": "engine/game.ts",
-          "line": 295,
+          "line": 293,
           "function": "advance",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -22311,7 +22453,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/game.ts",
-          "line": 295,
+          "line": 293,
           "function": "advance",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -22320,7 +22462,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/game.ts",
-          "line": 295
+          "line": 293
         },
         "effects": [],
         "hostCalls": [
@@ -23547,7 +23689,7 @@
         },
         {
           "file": "engine/use.ts",
-          "line": 249,
+          "line": 247,
           "function": "<callback>",
           "precision": "typed-effect"
         }
@@ -23796,13 +23938,13 @@
         },
         {
           "file": "engine/use.ts",
-          "line": 176,
+          "line": 174,
           "function": "schedule",
           "precision": "typed-effect"
         },
         {
           "file": "engine/use.ts",
-          "line": 216,
+          "line": 214,
           "function": "beginTarget",
           "precision": "typed-effect"
         }
@@ -24078,49 +24220,49 @@
         },
         {
           "file": "engine/use.ts",
-          "line": 128,
+          "line": 127,
           "function": "commit",
           "precision": "typed-effect"
         },
         {
           "file": "engine/use.ts",
-          "line": 157,
+          "line": 156,
           "function": "commit",
           "precision": "typed-effect"
         },
         {
           "file": "engine/use.ts",
-          "line": 180,
+          "line": 178,
           "function": "schedule",
           "precision": "typed-effect"
         },
         {
           "file": "engine/use.ts",
-          "line": 221,
+          "line": 219,
           "function": "beginTarget",
           "precision": "typed-effect"
         },
         {
           "file": "engine/use.ts",
-          "line": 222,
+          "line": 220,
           "function": "beginTarget",
           "precision": "typed-effect"
         },
         {
           "file": "engine/use.ts",
-          "line": 244,
+          "line": 242,
           "function": "validateTarget",
           "precision": "typed-effect"
         },
         {
           "file": "engine/use.ts",
-          "line": 268,
+          "line": 266,
           "function": "perform",
           "precision": "typed-effect"
         },
         {
           "file": "engine/use.ts",
-          "line": 269,
+          "line": 267,
           "function": "perform",
           "precision": "typed-effect"
         }
@@ -24425,7 +24567,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 475,
+          "line": 473,
           "function": "transition",
           "precision": "typed-effect"
         },
@@ -24693,7 +24835,7 @@
       "producers": [
         {
           "file": "engine/use.ts",
-          "line": 217,
+          "line": 215,
           "function": "beginTarget",
           "precision": "typed-effect"
         }
@@ -24842,7 +24984,7 @@
       "producers": [
         {
           "file": "engine/use.ts",
-          "line": 221,
+          "line": 219,
           "function": "beginTarget",
           "precision": "typed-effect"
         }
@@ -26342,13 +26484,13 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 35,
+          "line": 34,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 43,
+          "line": 42,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -26360,7 +26502,7 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 195,
+          "line": 204,
           "function": "activate",
           "form": "literal"
         }
@@ -26398,7 +26540,7 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 195,
+          "line": 204,
           "function": "activate"
         }
       ],
@@ -26554,13 +26696,13 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 39,
+          "line": 38,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 54,
+          "line": 53,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -26656,14 +26798,14 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 63,
+          "line": 62,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 71,
+          "line": 70,
           "target": "engine/zones.ts",
           "function": "pick",
           "precision": "resolved-native-host-call"
@@ -26714,7 +26856,7 @@
         },
         {
           "file": "content/hero-skill-bindings.ts",
-          "line": 25,
+          "line": 28,
           "function": "<module>",
           "form": "literal"
         },
@@ -26750,13 +26892,13 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 39,
+          "line": 38,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 54,
+          "line": 53,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -26809,19 +26951,19 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 33,
+          "line": 32,
           "function": "<module>",
           "form": "module-qualified-skill-id"
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 33,
+          "line": 32,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 54,
+          "line": 53,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -26946,7 +27088,7 @@
           },
           "target": {
             "file": "engine/use.ts",
-            "line": 184
+            "line": 182
           },
           "function": "scheduleRaid"
         }
@@ -27019,14 +27161,14 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 63,
+          "line": 62,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 71,
+          "line": 70,
           "target": "engine/zones.ts",
           "function": "pick",
           "precision": "resolved-native-host-call"
@@ -27306,7 +27448,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 54,
+          "line": 53,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -27378,13 +27520,13 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 175,
+          "line": 182,
           "function": "activate",
           "form": "literal"
         },
         {
           "file": "engine/rules.ts",
-          "line": 415,
+          "line": 414,
           "function": "activeSkills",
           "form": "literal"
         },
@@ -27453,12 +27595,12 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 175,
+          "line": 182,
           "function": "activate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 415,
+          "line": 414,
           "function": "activeSkills"
         },
         {
@@ -27590,7 +27732,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 415,
+          "line": 414,
           "target": "out",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -27659,7 +27801,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 54,
+          "line": 53,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -27894,25 +28036,25 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 10,
+          "line": 11,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/intent.ts",
-          "line": 216,
+          "line": 225,
           "function": "activate",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/rules.ts",
-          "line": 35,
+          "line": 34,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/rules.ts",
-          "line": 429,
+          "line": 428,
           "function": "activeSkills",
           "form": "resolved-data-binding"
         },
@@ -27947,12 +28089,12 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 216,
+          "line": 225,
           "function": "activate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 429,
+          "line": 428,
           "function": "activeSkills"
         },
         {
@@ -28123,7 +28265,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 429,
+          "line": 428,
           "target": "out",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -28144,9 +28286,27 @@
         },
         {
           "file": "content/hero-skill-bindings.ts",
-          "line": 69,
+          "line": 23,
           "function": "<module>",
           "form": "literal"
+        },
+        {
+          "file": "content/skill-history.ts",
+          "line": 5,
+          "function": "<module>",
+          "form": "resolved-data-binding"
+        },
+        {
+          "file": "content/skill-history.ts",
+          "line": 6,
+          "function": "<module>",
+          "form": "literal"
+        },
+        {
+          "file": "content/skill-history.ts",
+          "line": 6,
+          "function": "<module>",
+          "form": "resolved-data-binding"
         },
         {
           "file": "content/wu-skill-library.ts",
@@ -28205,48 +28365,6 @@
         {
           "file": "content/wu-skill-library.ts",
           "line": 8,
-          "function": "<module>",
-          "form": "resolved-data-binding"
-        },
-        {
-          "file": "engine/abilities/h109-binding.ts",
-          "line": 16,
-          "function": "jinTao",
-          "form": "resolved-data-binding"
-        },
-        {
-          "file": "engine/abilities/h109-binding.ts",
-          "line": 18,
-          "function": "<callback>",
-          "form": "resolved-data-binding"
-        },
-        {
-          "file": "engine/abilities/h109-binding.ts",
-          "line": 20,
-          "function": "jinTao",
-          "form": "resolved-data-binding"
-        },
-        {
-          "file": "engine/abilities/h109-binding.ts",
-          "line": 7,
-          "function": "<module>",
-          "form": "resolved-data-binding"
-        },
-        {
-          "file": "engine/abilities/h109-binding.ts",
-          "line": 8,
-          "function": "<module>",
-          "form": "resolved-data-binding"
-        },
-        {
-          "file": "engine/abilities/pilot-contract.ts",
-          "line": 14,
-          "function": "<module>",
-          "form": "resolved-data-binding"
-        },
-        {
-          "file": "engine/abilities/pilot-contract.ts",
-          "line": 54,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -28255,13 +28373,42 @@
           "line": 54,
           "function": "<module>",
           "form": "literal"
+        },
+        {
+          "file": "engine/skill-dsl/catalog.ts",
+          "line": 41,
+          "function": "<module>",
+          "form": "resolved-data-binding"
+        },
+        {
+          "file": "engine/skill-dsl/catalog.ts",
+          "line": 8,
+          "function": "<module>",
+          "form": "resolved-data-binding"
+        },
+        {
+          "file": "engine/skill-dsl/installed.ts",
+          "line": 15,
+          "function": "<module>",
+          "form": "resolved-data-binding"
+        },
+        {
+          "file": "engine/skill-dsl/installed.ts",
+          "line": 4,
+          "function": "<module>",
+          "form": "resolved-data-binding"
         }
       ],
       "entrypoints": [
         {
-          "file": "engine/abilities/h109-binding.ts",
-          "line": 14,
-          "function": "jinTao"
+          "file": "engine/atomic/history.ts",
+          "line": 49,
+          "function": "editCommitted"
+        },
+        {
+          "file": "engine/atomic/history.ts",
+          "line": 65,
+          "function": "publishCommitted"
         },
         {
           "file": "engine/ruleset/core.ts",
@@ -28326,35 +28473,39 @@
             "line": 176,
             "function": "quota"
           }
+        },
+        {
+          "id": 400001,
+          "point": "commit",
+          "operations": [
+            "addUseDamage",
+            "announce",
+            "countUse",
+            "denyResponse",
+            "onCount"
+          ],
+          "origin": "content/skill-history.ts",
+          "dispatcher": {
+            "file": "engine/atomic/history.ts",
+            "line": 49,
+            "function": "editCommitted"
+          },
+          "continuations": [
+            {
+              "file": "engine/atomic/history.ts",
+              "line": 65,
+              "function": "publishCommitted"
+            }
+          ]
         }
       ],
       "callbacks": [],
       "queryReturns": [],
-      "effectKinds": [],
-      "hostCalls": [],
-      "stateWriteCandidates": [
-        {
-          "file": "engine/abilities/h109-binding.ts",
-          "line": 20,
-          "target": "g.turn.flags",
-          "operation": "push",
-          "precision": "syntactic-mutation-candidate"
-        },
-        {
-          "file": "engine/abilities/h109-binding.ts",
-          "line": 21,
-          "target": "u.unanswerable",
-          "operation": "member-write",
-          "precision": "syntactic-mutation-candidate"
-        },
-        {
-          "file": "engine/abilities/h109-binding.ts",
-          "line": 22,
-          "target": "u.bonus",
-          "operation": "member-write",
-          "precision": "syntactic-mutation-candidate"
-        }
+      "effectKinds": [
+        "logSkill"
       ],
+      "hostCalls": [],
+      "stateWriteCandidates": [],
       "indirectCalls": [],
       "precision": "branch-region-and-resolved-call-overapproximation-with-host-boundaries",
       "unresolved": []
@@ -28370,7 +28521,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 43,
+          "line": 42,
           "function": "<module>",
           "form": "module-qualified-skill-id"
         },
@@ -28446,7 +28597,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 43,
+          "line": 42,
           "function": "<module>",
           "form": "module-qualified-skill-id"
         },
@@ -28621,13 +28772,13 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 54,
+          "line": 53,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/game.ts",
-          "line": 462,
+          "line": 460,
           "function": "transition",
           "form": "literal"
         },
@@ -28639,7 +28790,7 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 184,
+          "line": 193,
           "function": "activate",
           "form": "literal"
         },
@@ -28684,12 +28835,12 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 462,
+          "line": 460,
           "function": "transition"
         },
         {
           "file": "engine/intent.ts",
-          "line": 184,
+          "line": 193,
           "function": "activate"
         },
         {
@@ -28782,7 +28933,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 463,
+          "line": 461,
           "target": "engine/triggers.ts",
           "function": "dispatch",
           "precision": "resolved-native-host-call"
@@ -29035,7 +29186,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 54,
+          "line": 53,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -29047,7 +29198,7 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 185,
+          "line": 194,
           "function": "activate",
           "form": "literal"
         }
@@ -29115,7 +29266,7 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 185,
+          "line": 194,
           "function": "activate"
         }
       ],
@@ -29367,13 +29518,13 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 42,
+          "line": 41,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 54,
+          "line": 53,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -29426,14 +29577,14 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 63,
+          "line": 62,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 71,
+          "line": 70,
           "target": "engine/zones.ts",
           "function": "pick",
           "precision": "resolved-native-host-call"
@@ -29521,13 +29672,13 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 42,
+          "line": 41,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 54,
+          "line": 53,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -29619,14 +29770,14 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 63,
+          "line": 62,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 71,
+          "line": 70,
           "target": "engine/zones.ts",
           "function": "pick",
           "precision": "resolved-native-host-call"
@@ -29752,7 +29903,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 54,
+          "line": 53,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -29904,7 +30055,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 54,
+          "line": 53,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -29922,13 +30073,13 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 172,
+          "line": 179,
           "function": "activate",
           "form": "literal"
         },
         {
           "file": "engine/rules.ts",
-          "line": 412,
+          "line": 411,
           "function": "activeSkills",
           "form": "literal"
         }
@@ -29966,12 +30117,12 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 172,
+          "line": 179,
           "function": "activate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 412,
+          "line": 411,
           "function": "activeSkills"
         }
       ],
@@ -30092,7 +30243,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 412,
+          "line": 411,
           "target": "out",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -30113,7 +30264,7 @@
         },
         {
           "file": "content/hero-skill-bindings.ts",
-          "line": 65,
+          "line": 68,
           "function": "<module>",
           "form": "literal"
         },
@@ -30131,7 +30282,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 44,
+          "line": 43,
           "function": "<module>",
           "form": "module-qualified-skill-id"
         },
@@ -30202,7 +30353,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 44,
+          "line": 43,
           "function": "<module>",
           "form": "module-qualified-skill-id"
         },
@@ -30337,7 +30488,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 54,
+          "line": 53,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -30482,7 +30633,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 54,
+          "line": 53,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -30674,7 +30825,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 54,
+          "line": 53,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -30793,13 +30944,13 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 20,
+          "line": 19,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 54,
+          "line": 53,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -30811,25 +30962,25 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 214,
+          "line": 223,
           "function": "activate",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/intent.ts",
-          "line": 5,
+          "line": 6,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/rules.ts",
-          "line": 24,
+          "line": 23,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/rules.ts",
-          "line": 426,
+          "line": 425,
           "function": "activeSkills",
           "form": "resolved-data-binding"
         },
@@ -30859,12 +31010,12 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 214,
+          "line": 223,
           "function": "activate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 426,
+          "line": 425,
           "function": "activeSkills"
         },
         {
@@ -30924,7 +31075,7 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 214,
+          "line": 223,
           "target": "engine/intent.ts",
           "function": "has",
           "precision": "resolved-native-host-call"
@@ -30968,7 +31119,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 426,
+          "line": 425,
           "target": "out",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -31031,13 +31182,13 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 20,
+          "line": 19,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 54,
+          "line": 53,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -31131,13 +31282,13 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 38,
+          "line": 37,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 43,
+          "line": 42,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -31211,14 +31362,14 @@
       "hostCalls": [
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 63,
+          "line": 62,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 71,
+          "line": 70,
           "target": "engine/zones.ts",
           "function": "pick",
           "precision": "resolved-native-host-call"
@@ -31322,13 +31473,13 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 35,
+          "line": 34,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 43,
+          "line": 42,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -31484,13 +31635,13 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 35,
+          "line": 34,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 43,
+          "line": 42,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -31720,13 +31871,13 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 35,
+          "line": 34,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 43,
+          "line": 42,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -31738,7 +31889,7 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 196,
+          "line": 205,
           "function": "activate",
           "form": "literal"
         }
@@ -31771,7 +31922,7 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 196,
+          "line": 205,
           "function": "activate"
         }
       ],
@@ -32033,13 +32184,13 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 35,
+          "line": 34,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 43,
+          "line": 42,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -32164,7 +32315,7 @@
         },
         {
           "file": "content/hero-skill-bindings.ts",
-          "line": 66,
+          "line": 69,
           "function": "<module>",
           "form": "literal"
         },
@@ -32331,25 +32482,25 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 204,
+          "line": 213,
           "function": "activate",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/intent.ts",
-          "line": 8,
+          "line": 9,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/rules.ts",
-          "line": 33,
+          "line": 32,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/rules.ts",
-          "line": 425,
+          "line": 424,
           "function": "activeSkills",
           "form": "resolved-data-binding"
         },
@@ -32399,12 +32550,12 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 204,
+          "line": 213,
           "function": "activate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 425,
+          "line": 424,
           "function": "activeSkills"
         },
         {
@@ -32458,42 +32609,42 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 63,
+          "line": 62,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 71,
+          "line": 70,
           "target": "engine/zones.ts",
           "function": "pick",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/intent.ts",
-          "line": 206,
+          "line": 215,
           "target": "engine/intent.ts",
           "function": "rulesView",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/intent.ts",
-          "line": 210,
+          "line": 219,
           "target": "engine/vm.ts",
           "function": "rule",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/intent.ts",
-          "line": 211,
+          "line": 220,
           "target": "engine/intent.ts",
           "function": "weapon",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/intent.ts",
-          "line": 211,
+          "line": 220,
           "target": "engine/ruleset/core.ts",
           "function": "distanceQuery",
           "precision": "resolved-native-host-call"
@@ -32509,7 +32660,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 425,
+          "line": 424,
           "target": "out",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -32602,7 +32753,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 54,
+          "line": 53,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -32763,13 +32914,13 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 54,
+          "line": 53,
           "function": "<module>",
           "form": "module-qualified-skill-id"
         },
         {
           "file": "engine/game.ts",
-          "line": 449,
+          "line": 447,
           "function": "transition",
           "form": "resolved-data-binding"
         },
@@ -32865,7 +33016,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 574,
+          "line": 573,
           "function": "sameAction",
           "form": "resolved-data-binding"
         }
@@ -32883,7 +33034,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 449,
+          "line": 447,
           "function": "transition"
         },
         {
@@ -32913,7 +33064,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 569,
+          "line": 568,
           "function": "sameAction"
         }
       ],
@@ -32931,14 +33082,14 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 574,
+          "line": 573,
           "target": "engine/rules.ts",
           "function": "sameIds",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 575,
+          "line": 574,
           "target": "engine/rules.ts",
           "function": "sameIds",
           "precision": "resolved-native-host-call"
@@ -32986,7 +33137,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 54,
+          "line": 53,
           "function": "<module>",
           "form": "module-qualified-skill-id"
         },
@@ -33161,13 +33312,13 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 40,
+          "line": 39,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 54,
+          "line": 53,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -33179,19 +33330,19 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 186,
+          "line": 195,
           "function": "activate",
           "form": "literal"
         },
         {
           "file": "engine/rules.ts",
-          "line": 17,
+          "line": 16,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/rules.ts",
-          "line": 422,
+          "line": 421,
           "function": "activeSkills",
           "form": "resolved-data-binding"
         },
@@ -33261,12 +33412,12 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 186,
+          "line": 195,
           "function": "activate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 422,
+          "line": 421,
           "function": "activeSkills"
         },
         {
@@ -33370,14 +33521,14 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 63,
+          "line": 62,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 71,
+          "line": 70,
           "target": "engine/zones.ts",
           "function": "pick",
           "precision": "resolved-native-host-call"
@@ -33421,7 +33572,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 422,
+          "line": 421,
           "target": "out",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -33490,13 +33641,13 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 41,
+          "line": 40,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 54,
+          "line": 53,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -33533,14 +33684,14 @@
       "hostCalls": [
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 63,
+          "line": 62,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 71,
+          "line": 70,
           "target": "engine/zones.ts",
           "function": "pick",
           "precision": "resolved-native-host-call"
@@ -33919,13 +34070,13 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 15,
+          "line": 14,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 54,
+          "line": 53,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -33937,19 +34088,19 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 201,
+          "line": 210,
           "function": "activate",
           "form": "literal"
         },
         {
           "file": "engine/rules.ts",
-          "line": 29,
+          "line": 28,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/rules.ts",
-          "line": 416,
+          "line": 415,
           "function": "activeSkills",
           "form": "resolved-data-binding"
         },
@@ -33984,12 +34135,12 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 201,
+          "line": 210,
           "function": "activate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 416,
+          "line": 415,
           "function": "activeSkills"
         },
         {
@@ -34073,7 +34224,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 416,
+          "line": 415,
           "target": "out",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -34130,7 +34281,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 54,
+          "line": 53,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -34341,7 +34492,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 54,
+          "line": 53,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -34562,7 +34713,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 49,
+          "line": 48,
           "function": "<module>",
           "form": "module-qualified-skill-id"
         },
@@ -34574,19 +34725,19 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 187,
+          "line": 196,
           "function": "activate",
           "form": "literal"
         },
         {
           "file": "engine/rules.ts",
-          "line": 18,
+          "line": 17,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/rules.ts",
-          "line": 419,
+          "line": 418,
           "function": "activeSkills",
           "form": "resolved-data-binding"
         },
@@ -34621,12 +34772,12 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 187,
+          "line": 196,
           "function": "activate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 419,
+          "line": 418,
           "function": "activeSkills"
         },
         {
@@ -34715,7 +34866,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 419,
+          "line": 418,
           "target": "out",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -34748,7 +34899,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 49,
+          "line": 48,
           "function": "<module>",
           "form": "module-qualified-skill-id"
         },
@@ -34831,7 +34982,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 52,
+          "line": 51,
           "function": "<module>",
           "form": "module-qualified-skill-id"
         },
@@ -34966,7 +35117,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 53,
+          "line": 52,
           "function": "<module>",
           "form": "module-qualified-skill-id"
         },
@@ -35097,7 +35248,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 48,
+          "line": 47,
           "function": "<module>",
           "form": "module-qualified-skill-id"
         },
@@ -35250,6 +35401,30 @@
           "form": "literal"
         },
         {
+          "file": "content/hero-skill-bindings.ts",
+          "line": 24,
+          "function": "<module>",
+          "form": "literal"
+        },
+        {
+          "file": "content/skill-history.ts",
+          "line": 5,
+          "function": "<module>",
+          "form": "resolved-data-binding"
+        },
+        {
+          "file": "content/skill-history.ts",
+          "line": 9,
+          "function": "<module>",
+          "form": "literal"
+        },
+        {
+          "file": "content/skill-history.ts",
+          "line": 9,
+          "function": "<module>",
+          "form": "resolved-data-binding"
+        },
+        {
           "file": "engine/abilities/h4a-binding.ts",
           "line": 1,
           "function": "<module>",
@@ -35286,223 +35461,81 @@
           "form": "resolved-data-binding"
         },
         {
-          "file": "engine/abilities/msgs-2846.ts",
-          "line": 17,
-          "function": "record2846",
-          "form": "resolved-data-binding"
-        },
-        {
-          "file": "engine/abilities/msgs-2846.ts",
-          "line": 19,
-          "function": "record2846",
-          "form": "resolved-data-binding"
-        },
-        {
-          "file": "engine/abilities/msgs-2846.ts",
-          "line": 23,
-          "function": "canJingce",
-          "form": "resolved-data-binding"
-        },
-        {
-          "file": "engine/abilities/msgs-2846.ts",
-          "line": 23,
-          "function": "canJingce",
-          "form": "resolved-data-binding"
-        },
-        {
-          "file": "engine/abilities/msgs-2846.ts",
-          "line": 24,
-          "function": "<callback>",
-          "form": "resolved-data-binding"
-        },
-        {
-          "file": "engine/abilities/msgs-2846.ts",
-          "line": 29,
-          "function": "jingce",
-          "form": "resolved-data-binding"
-        },
-        {
-          "file": "engine/abilities/msgs-2846.ts",
-          "line": 31,
-          "function": "jingce",
-          "form": "module-qualified-skill-id"
-        },
-        {
-          "file": "engine/abilities/msgs-2846.ts",
-          "line": 5,
-          "function": "<module>",
-          "form": "module-qualified-skill-id"
-        },
-        {
-          "file": "engine/abilities/msgs-2846.ts",
-          "line": 5,
-          "function": "<module>",
-          "form": "resolved-data-binding"
-        },
-        {
-          "file": "engine/abilities/msgs-2846.ts",
-          "line": 6,
-          "function": "<module>",
-          "form": "resolved-data-binding"
-        },
-        {
-          "file": "engine/abilities/pilot-contract.ts",
-          "line": 10,
-          "function": "<module>",
-          "form": "resolved-data-binding"
-        },
-        {
-          "file": "engine/abilities/pilot-contract.ts",
-          "line": 54,
-          "function": "<module>",
-          "form": "resolved-data-binding"
-        },
-        {
-          "file": "engine/game.ts",
-          "line": 457,
-          "function": "transition",
-          "form": "literal"
-        },
-        {
           "file": "engine/generated.ts",
           "line": 54,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "engine/intent.ts",
-          "line": 183,
-          "function": "<callback>",
+          "file": "engine/skill-dsl/catalog.ts",
+          "line": 41,
+          "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
-          "file": "engine/intent.ts",
-          "line": 183,
-          "function": "activate",
-          "form": "literal"
-        },
-        {
-          "file": "engine/intent.ts",
-          "line": 183,
-          "function": "activate",
+          "file": "engine/skill-dsl/catalog.ts",
+          "line": 8,
+          "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
-          "file": "engine/rules.ts",
-          "line": 410,
-          "function": "activeSkills",
-          "form": "literal"
+          "file": "engine/skill-dsl/installed.ts",
+          "line": 15,
+          "function": "<module>",
+          "form": "resolved-data-binding"
+        },
+        {
+          "file": "engine/skill-dsl/installed.ts",
+          "line": 4,
+          "function": "<module>",
+          "form": "resolved-data-binding"
         }
       ],
       "entrypoints": [
         {
-          "file": "engine/abilities/msgs-2846.ts",
-          "line": 14,
-          "function": "record2846"
+          "file": "engine/atomic/history.ts",
+          "line": 69,
+          "function": "observePublished"
         },
         {
-          "file": "engine/abilities/msgs-2846.ts",
-          "line": 17,
-          "function": "record2846"
-        },
-        {
-          "file": "engine/abilities/msgs-2846.ts",
-          "line": 22,
-          "function": "canJingce"
-        },
-        {
-          "file": "engine/abilities/msgs-2846.ts",
-          "line": 27,
-          "function": "jingce"
-        },
-        {
-          "file": "engine/game.ts",
-          "line": 457,
-          "function": "transition"
-        },
-        {
-          "file": "engine/intent.ts",
-          "line": 183,
-          "function": "activate"
-        },
-        {
-          "file": "engine/rules.ts",
-          "line": 410,
-          "function": "activeSkills"
+          "file": "engine/atomic/history.ts",
+          "line": 91,
+          "function": "closeHistory"
         }
       ],
-      "executableRules": [],
+      "executableRules": [
+        {
+          "id": 400002,
+          "point": "published",
+          "operations": [
+            "announce",
+            "atClose",
+            "countUse",
+            "draw"
+          ],
+          "origin": "content/skill-history.ts",
+          "dispatcher": {
+            "file": "engine/atomic/history.ts",
+            "line": 69,
+            "function": "observePublished"
+          },
+          "continuations": [
+            {
+              "file": "engine/atomic/history.ts",
+              "line": 91,
+              "function": "closeHistory"
+            }
+          ]
+        }
+      ],
       "callbacks": [],
-      "queryReturns": [
-        {
-          "file": "engine/abilities/msgs-2846.ts",
-          "line": 23,
-          "function": "canJingce",
-          "expression": "owner(g,actor) && has(g.players[actor],key) && !g.turn.flags.includes(key) &&\n    g.turn.flags.filter(f=>f.startsWith(key+\"/\")).length>=g.players[actor].hp",
-          "predicate": "has"
-        }
+      "queryReturns": [],
+      "effectKinds": [
+        "draw",
+        "logSkill"
       ],
-      "effectKinds": [],
-      "hostCalls": [
-        {
-          "file": "engine/abilities/msgs-2846.ts",
-          "line": 18,
-          "target": "engine/zones.ts",
-          "function": "def",
-          "precision": "resolved-native-host-call"
-        },
-        {
-          "file": "engine/abilities/msgs-2846.ts",
-          "line": 32,
-          "target": "engine/zones.ts",
-          "function": "emit",
-          "precision": "resolved-native-host-call"
-        },
-        {
-          "file": "engine/abilities/msgs-2846.ts",
-          "line": 33,
-          "target": "engine/zones.ts",
-          "function": "draw",
-          "precision": "resolved-native-host-call"
-        },
-        {
-          "file": "engine/game.ts",
-          "line": 459,
-          "target": "engine/triggers.ts",
-          "function": "dispatch",
-          "precision": "resolved-native-host-call"
-        },
-        {
-          "file": "engine/intent.ts",
-          "line": 183,
-          "target": "engine/intent.ts",
-          "function": "has",
-          "precision": "resolved-native-host-call"
-        }
-      ],
-      "stateWriteCandidates": [
-        {
-          "file": "engine/abilities/msgs-2846.ts",
-          "line": 20,
-          "target": "g.turn.flags",
-          "operation": "push",
-          "precision": "syntactic-mutation-candidate"
-        },
-        {
-          "file": "engine/abilities/msgs-2846.ts",
-          "line": 29,
-          "target": "g.turn.flags",
-          "operation": "push",
-          "precision": "syntactic-mutation-candidate"
-        },
-        {
-          "file": "engine/rules.ts",
-          "line": 410,
-          "target": "out",
-          "operation": "push",
-          "precision": "syntactic-mutation-candidate"
-        }
-      ],
+      "hostCalls": [],
+      "stateWriteCandidates": [],
       "indirectCalls": [],
       "precision": "branch-region-and-resolved-call-overapproximation-with-host-boundaries",
       "unresolved": []
@@ -35518,7 +35551,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 47,
+          "line": 46,
           "function": "<module>",
           "form": "module-qualified-skill-id"
         },
@@ -35654,19 +35687,19 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 32,
+          "line": 31,
           "function": "<module>",
           "form": "module-qualified-skill-id"
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 32,
+          "line": 31,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 54,
+          "line": 53,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -35690,19 +35723,19 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 259,
+          "line": 268,
           "function": "validIntent",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/intent.ts",
-          "line": 6,
+          "line": 7,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/intent.ts",
-          "line": 88,
+          "line": 89,
           "function": "quotaBonus",
           "form": "resolved-data-binding"
         }
@@ -35735,12 +35768,12 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 260,
+          "line": 269,
           "function": "validIntent"
         },
         {
           "file": "engine/intent.ts",
-          "line": 85,
+          "line": 86,
           "function": "quotaBonus"
         }
       ],
@@ -35803,14 +35836,14 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 63,
+          "line": 62,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 71,
+          "line": 70,
           "target": "engine/zones.ts",
           "function": "pick",
           "precision": "resolved-native-host-call"
@@ -35964,7 +35997,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 52,
+          "line": 51,
           "function": "<module>",
           "form": "module-qualified-skill-id"
         },
@@ -36047,7 +36080,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 51,
+          "line": 50,
           "function": "<module>",
           "form": "module-qualified-skill-id"
         },
@@ -36156,7 +36189,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 51,
+          "line": 50,
           "function": "<module>",
           "form": "module-qualified-skill-id"
         },
@@ -36417,13 +36450,13 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 36,
+          "line": 35,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 43,
+          "line": 42,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -36615,13 +36648,13 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 36,
+          "line": 35,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 43,
+          "line": 42,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -36633,7 +36666,7 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 194,
+          "line": 203,
           "function": "activate",
           "form": "literal"
         }
@@ -36696,7 +36729,7 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 194,
+          "line": 203,
           "function": "activate"
         }
       ],
@@ -36924,7 +36957,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 54,
+          "line": 53,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -37148,7 +37181,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 54,
+          "line": 53,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -37464,7 +37497,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 54,
+          "line": 53,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -37476,13 +37509,13 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 199,
+          "line": 208,
           "function": "activate",
           "form": "literal"
         },
         {
           "file": "engine/rules.ts",
-          "line": 417,
+          "line": 416,
           "function": "activeSkills",
           "form": "literal"
         }
@@ -37515,12 +37548,12 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 199,
+          "line": 208,
           "function": "activate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 417,
+          "line": 416,
           "function": "activeSkills"
         }
       ],
@@ -37613,7 +37646,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 417,
+          "line": 416,
           "target": "out",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -37670,7 +37703,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 54,
+          "line": 53,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -37763,7 +37796,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 54,
+          "line": 53,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -37982,7 +38015,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 54,
+          "line": 53,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -37994,13 +38027,13 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 182,
+          "line": 189,
           "function": "activate",
           "form": "literal"
         },
         {
           "file": "engine/intent.ts",
-          "line": 182,
+          "line": 189,
           "function": "activate",
           "form": "resolved-data-binding"
         },
@@ -38012,7 +38045,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 411,
+          "line": 410,
           "function": "activeSkills",
           "form": "literal"
         },
@@ -38057,7 +38090,7 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 182,
+          "line": 189,
           "function": "activate"
         },
         {
@@ -38067,7 +38100,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 411,
+          "line": 410,
           "function": "activeSkills"
         },
         {
@@ -38107,7 +38140,7 @@
         },
         {
           "file": "engine/abilities/h4a.ts",
-          "line": 69,
+          "line": 64,
           "target": "engine/zones.ts",
           "function": "pick",
           "precision": "resolved-native-host-call"
@@ -38166,20 +38199,6 @@
           "line": 56,
           "target": "engine/zones.ts",
           "function": "detach",
-          "precision": "resolved-native-host-call"
-        },
-        {
-          "file": "engine/abilities/msgs-2846.ts",
-          "line": 32,
-          "target": "engine/zones.ts",
-          "function": "emit",
-          "precision": "resolved-native-host-call"
-        },
-        {
-          "file": "engine/abilities/msgs-2846.ts",
-          "line": 33,
-          "target": "engine/zones.ts",
-          "function": "draw",
           "precision": "resolved-native-host-call"
         },
         {
@@ -38261,7 +38280,7 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 182,
+          "line": 189,
           "target": "engine/intent.ts",
           "function": "has",
           "precision": "resolved-native-host-call"
@@ -38347,14 +38366,14 @@
         },
         {
           "file": "engine/abilities/h4a.ts",
-          "line": 67,
+          "line": 62,
           "target": "choices",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/h4a.ts",
-          "line": 68,
+          "line": 63,
           "target": "choices",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -38383,13 +38402,6 @@
         {
           "file": "engine/abilities/msgs-1642.ts",
           "line": 57,
-          "target": "g.turn.flags",
-          "operation": "push",
-          "precision": "syntactic-mutation-candidate"
-        },
-        {
-          "file": "engine/abilities/msgs-2846.ts",
-          "line": 29,
           "target": "g.turn.flags",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -38452,7 +38464,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 411,
+          "line": 410,
           "target": "out",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -38552,7 +38564,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 54,
+          "line": 53,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -38775,7 +38787,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 54,
+          "line": 53,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -38787,13 +38799,13 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 202,
+          "line": 200,
           "function": "<callback>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/game.ts",
-          "line": 30,
+          "line": 29,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -38805,31 +38817,31 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 179,
+          "line": 186,
           "function": "activate",
           "form": "literal"
         },
         {
           "file": "engine/intent.ts",
-          "line": 179,
+          "line": 186,
           "function": "activate",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/intent.ts",
-          "line": 180,
+          "line": 187,
           "function": "<callback>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/intent.ts",
-          "line": 181,
+          "line": 188,
           "function": "<callback>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/rules.ts",
-          "line": 413,
+          "line": 412,
           "function": "activeSkills",
           "form": "literal"
         },
@@ -38923,17 +38935,17 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 198,
+          "line": 197,
           "function": "enter"
         },
         {
           "file": "engine/intent.ts",
-          "line": 179,
+          "line": 186,
           "function": "activate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 413,
+          "line": 412,
           "function": "activeSkills"
         },
         {
@@ -39134,8 +39146,15 @@
           "precision": "resolved-native-host-call"
         },
         {
+          "file": "engine/game.ts",
+          "line": 200,
+          "target": "engine/atomic/history.ts",
+          "function": "turnFlag",
+          "precision": "resolved-native-host-call"
+        },
+        {
           "file": "engine/intent.ts",
-          "line": 179,
+          "line": 186,
           "target": "engine/intent.ts",
           "function": "has",
           "precision": "resolved-native-host-call"
@@ -39228,14 +39247,14 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 202,
+          "line": 200,
           "target": "g.turn.flags",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 413,
+          "line": 412,
           "target": "out",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -39316,7 +39335,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 54,
+          "line": 53,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -39415,115 +39434,122 @@
           "form": "literal"
         },
         {
+          "file": "content/hero-skill-bindings.ts",
+          "line": 25,
+          "function": "<module>",
+          "form": "literal"
+        },
+        {
+          "file": "content/skill-history.ts",
+          "line": 12,
+          "function": "<module>",
+          "form": "literal"
+        },
+        {
+          "file": "content/skill-history.ts",
+          "line": 12,
+          "function": "<module>",
+          "form": "resolved-data-binding"
+        },
+        {
+          "file": "content/skill-history.ts",
+          "line": 5,
+          "function": "<module>",
+          "form": "resolved-data-binding"
+        },
+        {
           "file": "engine/abilities/h110-cohort-binding.ts",
           "line": 8,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
-          "file": "engine/abilities/h110-cohort.ts",
-          "line": 47,
-          "function": "<module>",
-          "form": "resolved-data-binding"
-        },
-        {
-          "file": "engine/abilities/h110-cohort.ts",
-          "line": 49,
-          "function": "benxiCount",
-          "form": "resolved-data-binding"
-        },
-        {
-          "file": "engine/abilities/h110-cohort.ts",
-          "line": 52,
-          "function": "benxiClose",
-          "form": "resolved-data-binding"
-        },
-        {
-          "file": "engine/abilities/h110-cohort.ts",
-          "line": 59,
-          "function": "countUse",
-          "form": "resolved-data-binding"
-        },
-        {
-          "file": "engine/abilities/pilot-contract.ts",
-          "line": 45,
-          "function": "<module>",
-          "form": "module-qualified-skill-id"
-        },
-        {
           "file": "engine/generated.ts",
           "line": 54,
           "function": "<module>",
           "form": "literal"
+        },
+        {
+          "file": "engine/skill-dsl/catalog.ts",
+          "line": 41,
+          "function": "<module>",
+          "form": "resolved-data-binding"
+        },
+        {
+          "file": "engine/skill-dsl/catalog.ts",
+          "line": 8,
+          "function": "<module>",
+          "form": "resolved-data-binding"
+        },
+        {
+          "file": "engine/skill-dsl/installed.ts",
+          "line": 15,
+          "function": "<module>",
+          "form": "resolved-data-binding"
+        },
+        {
+          "file": "engine/skill-dsl/installed.ts",
+          "line": 4,
+          "function": "<module>",
+          "form": "resolved-data-binding"
         }
       ],
       "entrypoints": [
         {
-          "file": "engine/abilities/h110-cohort.ts",
-          "line": 48,
-          "function": "benxiCount"
+          "file": "engine/atomic/history.ts",
+          "line": 101,
+          "function": "observeUse"
         },
         {
-          "file": "engine/abilities/h110-cohort.ts",
-          "line": 51,
-          "function": "benxiClose"
+          "file": "engine/atomic/history.ts",
+          "line": 121,
+          "function": "distanceReduction"
         },
         {
-          "file": "engine/abilities/h110-cohort.ts",
-          "line": 58,
-          "function": "countUse"
+          "file": "engine/atomic/history.ts",
+          "line": 131,
+          "function": "nearEffects"
         }
       ],
-      "executableRules": [],
+      "executableRules": [
+        {
+          "id": 400003,
+          "point": "use",
+          "operations": [
+            "allNear",
+            "announce",
+            "countUse",
+            "ignoreArmor",
+            "moreTargets",
+            "reduceDistance"
+          ],
+          "origin": "content/skill-history.ts",
+          "dispatcher": {
+            "file": "engine/atomic/history.ts",
+            "line": 101,
+            "function": "observeUse"
+          },
+          "continuations": [
+            {
+              "file": "engine/atomic/history.ts",
+              "line": 121,
+              "function": "distanceReduction"
+            },
+            {
+              "file": "engine/atomic/history.ts",
+              "line": 131,
+              "function": "nearEffects"
+            }
+          ]
+        }
+      ],
       "callbacks": [],
       "queryReturns": [],
-      "effectKinds": [],
-      "hostCalls": [
-        {
-          "file": "content/identity-pool.ts",
-          "line": 47,
-          "target": "engine/ruleset/pack.ts",
-          "function": "readPack",
-          "precision": "resolved-native-host-call"
-        },
-        {
-          "file": "engine/abilities/h110-cohort.ts",
-          "line": 17,
-          "target": "engine/zones.ts",
-          "function": "emit",
-          "precision": "resolved-native-host-call"
-        },
-        {
-          "file": "engine/abilities/h110-cohort.ts",
-          "line": 53,
-          "target": "engine/rules.ts",
-          "function": "distance",
-          "precision": "resolved-native-host-call"
-        }
+      "effectKinds": [
+        "logSkill"
       ],
-      "stateWriteCandidates": [
-        {
-          "file": "content/identity-pool.ts",
-          "line": 50,
-          "target": "packs",
-          "operation": "push",
-          "precision": "syntactic-mutation-candidate"
-        },
-        {
-          "file": "content/identity-pool.ts",
-          "line": 81,
-          "target": "admitted",
-          "operation": "set",
-          "precision": "syntactic-mutation-candidate"
-        },
-        {
-          "file": "engine/abilities/h110-cohort.ts",
-          "line": 60,
-          "target": "g.turn.flags",
-          "operation": "push",
-          "precision": "syntactic-mutation-candidate"
-        }
-      ],
+      "hostCalls": [],
+      "stateWriteCandidates": [],
       "indirectCalls": [],
       "precision": "branch-region-and-resolved-call-overapproximation-with-host-boundaries",
       "unresolved": []
@@ -39569,7 +39595,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 46,
+          "line": 45,
           "function": "<module>",
           "form": "module-qualified-skill-id"
         },
@@ -39639,7 +39665,7 @@
         },
         {
           "file": "content/hero-skill-bindings.ts",
-          "line": 64,
+          "line": 67,
           "function": "<module>",
           "form": "literal"
         },
@@ -40036,13 +40062,13 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 18,
+          "line": 17,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 54,
+          "line": 53,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -40195,13 +40221,13 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 18,
+          "line": 17,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 54,
+          "line": 53,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -40225,25 +40251,25 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 202,
-          "function": "activate",
+          "line": 10,
+          "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/intent.ts",
-          "line": 9,
+          "line": 211,
+          "function": "activate",
+          "form": "resolved-data-binding"
+        },
+        {
+          "file": "engine/rules.ts",
+          "line": 33,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/rules.ts",
-          "line": 34,
-          "function": "<module>",
-          "form": "resolved-data-binding"
-        },
-        {
-          "file": "engine/rules.ts",
-          "line": 427,
+          "line": 426,
           "function": "activeSkills",
           "form": "resolved-data-binding"
         },
@@ -40283,12 +40309,12 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 202,
+          "line": 211,
           "function": "activate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 427,
+          "line": 426,
           "function": "activeSkills"
         },
         {
@@ -40444,7 +40470,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 427,
+          "line": 426,
           "target": "out",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -40513,7 +40539,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 54,
+          "line": 53,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -40753,7 +40779,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 54,
+          "line": 53,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -40831,13 +40857,13 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 177,
+          "line": 184,
           "function": "activate",
           "form": "literal"
         },
         {
           "file": "engine/rules.ts",
-          "line": 414,
+          "line": 413,
           "function": "activeSkills",
           "form": "literal"
         },
@@ -40901,12 +40927,12 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 177,
+          "line": 184,
           "function": "activate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 414,
+          "line": 413,
           "function": "activeSkills"
         },
         {
@@ -41004,7 +41030,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 414,
+          "line": 413,
           "target": "out",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -41061,25 +41087,25 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 30,
+          "line": 29,
           "function": "<module>",
           "form": "module-qualified-skill-id"
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 30,
+          "line": 29,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 34,
+          "line": 33,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 54,
+          "line": 53,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -41333,14 +41359,14 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 63,
+          "line": 62,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 71,
+          "line": 70,
           "target": "engine/zones.ts",
           "function": "pick",
           "precision": "resolved-native-host-call"
@@ -41610,25 +41636,25 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 31,
+          "line": 30,
           "function": "<module>",
           "form": "module-qualified-skill-id"
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 31,
+          "line": 30,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 34,
+          "line": 33,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 54,
+          "line": 53,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -41658,13 +41684,13 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 197,
+          "line": 206,
           "function": "activate",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/intent.ts",
-          "line": 6,
+          "line": 7,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -41676,13 +41702,13 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 26,
+          "line": 25,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/rules.ts",
-          "line": 424,
+          "line": 423,
           "function": "activeSkills",
           "form": "resolved-data-binding"
         },
@@ -41727,7 +41753,7 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 197,
+          "line": 206,
           "function": "activate"
         },
         {
@@ -41737,7 +41763,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 424,
+          "line": 423,
           "function": "activeSkills"
         },
         {
@@ -41762,14 +41788,14 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 63,
+          "line": 62,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 71,
+          "line": 70,
           "target": "engine/zones.ts",
           "function": "pick",
           "precision": "resolved-native-host-call"
@@ -41848,7 +41874,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 424,
+          "line": 423,
           "target": "out",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -42114,13 +42140,13 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 17,
+          "line": 16,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 54,
+          "line": 53,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -42379,13 +42405,13 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 17,
+          "line": 16,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 54,
+          "line": 53,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -42633,13 +42659,13 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 16,
+          "line": 15,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 54,
+          "line": 53,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -42651,25 +42677,25 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 215,
+          "line": 224,
           "function": "activate",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/intent.ts",
-          "line": 7,
+          "line": 8,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/rules.ts",
-          "line": 30,
+          "line": 29,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/rules.ts",
-          "line": 428,
+          "line": 427,
           "function": "activeSkills",
           "form": "resolved-data-binding"
         },
@@ -42739,12 +42765,12 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 215,
+          "line": 224,
           "function": "activate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 428,
+          "line": 427,
           "function": "activeSkills"
         },
         {
@@ -42920,7 +42946,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 428,
+          "line": 427,
           "target": "out",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -43037,13 +43063,13 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 16,
+          "line": 15,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 54,
+          "line": 53,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -43736,7 +43762,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 50,
+          "line": 49,
           "function": "<module>",
           "form": "module-qualified-skill-id"
         },
@@ -43748,19 +43774,19 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 192,
+          "line": 201,
           "function": "activate",
           "form": "literal"
         },
         {
           "file": "engine/rules.ts",
-          "line": 19,
+          "line": 18,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/rules.ts",
-          "line": 420,
+          "line": 419,
           "function": "activeSkills",
           "form": "resolved-data-binding"
         },
@@ -43790,12 +43816,12 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 192,
+          "line": 201,
           "function": "activate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 420,
+          "line": 419,
           "function": "activeSkills"
         },
         {
@@ -43884,7 +43910,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 420,
+          "line": 419,
           "target": "out",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -44677,25 +44703,25 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 14,
+          "line": 15,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/intent.ts",
-          "line": 217,
+          "line": 226,
           "function": "activate",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/rules.ts",
-          "line": 38,
+          "line": 37,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/rules.ts",
-          "line": 430,
+          "line": 429,
           "function": "activeSkills",
           "form": "resolved-data-binding"
         },
@@ -44720,12 +44746,12 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 217,
+          "line": 226,
           "function": "activate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 430,
+          "line": 429,
           "function": "activeSkills"
         },
         {
@@ -44793,14 +44819,14 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 219,
+          "line": 228,
           "target": "engine/intent.ts",
           "function": "rulesView",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/intent.ts",
-          "line": 223,
+          "line": 232,
           "target": "engine/ruleset/permissions.ts",
           "function": "decide",
           "precision": "resolved-native-host-call"
@@ -44816,7 +44842,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 430,
+          "line": 429,
           "target": "out",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -45042,13 +45068,13 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 37,
+          "line": 36,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 43,
+          "line": 42,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -45359,13 +45385,13 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 37,
+          "line": 36,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 43,
+          "line": 42,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -45657,13 +45683,13 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 37,
+          "line": 36,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 43,
+          "line": 42,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -45806,13 +45832,13 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 15,
+          "line": 16,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/intent.ts",
-          "line": 226,
+          "line": 235,
           "function": "activate",
           "form": "resolved-data-binding"
         }
@@ -45845,7 +45871,7 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 167,
+          "line": 174,
           "function": "activate"
         }
       ],
@@ -45916,154 +45942,161 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 169,
+          "line": 176,
           "target": "engine/atomic/queries.ts",
           "function": "recruitment",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/intent.ts",
-          "line": 169,
+          "line": 176,
           "target": "engine/intent.ts",
           "function": "visible",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/intent.ts",
-          "line": 179,
+          "line": 186,
           "target": "engine/intent.ts",
           "function": "has",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/intent.ts",
-          "line": 182,
+          "line": 189,
           "target": "engine/intent.ts",
           "function": "has",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/intent.ts",
-          "line": 183,
+          "line": 191,
           "target": "engine/intent.ts",
           "function": "has",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/intent.ts",
-          "line": 206,
+          "line": 192,
+          "target": "engine/atomic/history.ts",
+          "function": "meetsThreshold",
+          "precision": "resolved-native-host-call"
+        },
+        {
+          "file": "engine/intent.ts",
+          "line": 215,
           "target": "engine/intent.ts",
           "function": "rulesView",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/intent.ts",
-          "line": 210,
+          "line": 219,
           "target": "engine/vm.ts",
           "function": "rule",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/intent.ts",
-          "line": 211,
+          "line": 220,
           "target": "engine/intent.ts",
           "function": "weapon",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/intent.ts",
-          "line": 211,
+          "line": 220,
           "target": "engine/ruleset/core.ts",
           "function": "distanceQuery",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/intent.ts",
-          "line": 214,
-          "target": "engine/intent.ts",
-          "function": "has",
-          "precision": "resolved-native-host-call"
-        },
-        {
-          "file": "engine/intent.ts",
-          "line": 219,
-          "target": "engine/intent.ts",
-          "function": "rulesView",
-          "precision": "resolved-native-host-call"
-        },
-        {
-          "file": "engine/intent.ts",
           "line": 223,
-          "target": "engine/ruleset/permissions.ts",
-          "function": "decide",
-          "precision": "resolved-native-host-call"
-        },
-        {
-          "file": "engine/intent.ts",
-          "line": 227,
           "target": "engine/intent.ts",
           "function": "has",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/intent.ts",
-          "line": 229,
+          "line": 228,
           "target": "engine/intent.ts",
           "function": "rulesView",
-          "precision": "resolved-native-host-call"
-        },
-        {
-          "file": "engine/intent.ts",
-          "line": 229,
-          "target": "engine/ruleset/core.ts",
-          "function": "activeName",
-          "precision": "resolved-native-host-call"
-        },
-        {
-          "file": "engine/intent.ts",
-          "line": 229,
-          "target": "engine/ruleset/core.ts",
-          "function": "canInvoke",
-          "precision": "resolved-native-host-call"
-        },
-        {
-          "file": "engine/intent.ts",
-          "line": 230,
-          "target": "engine/atomic/actions.ts",
-          "function": "actionProgram",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/intent.ts",
           "line": 232,
-          "target": "engine/intent.ts",
-          "function": "has",
+          "target": "engine/ruleset/permissions.ts",
+          "function": "decide",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/intent.ts",
           "line": 236,
           "target": "engine/intent.ts",
+          "function": "has",
+          "precision": "resolved-native-host-call"
+        },
+        {
+          "file": "engine/intent.ts",
+          "line": 238,
+          "target": "engine/intent.ts",
           "function": "rulesView",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/intent.ts",
-          "line": 237,
+          "line": 238,
+          "target": "engine/ruleset/core.ts",
+          "function": "activeName",
+          "precision": "resolved-native-host-call"
+        },
+        {
+          "file": "engine/intent.ts",
+          "line": 238,
+          "target": "engine/ruleset/core.ts",
+          "function": "canInvoke",
+          "precision": "resolved-native-host-call"
+        },
+        {
+          "file": "engine/intent.ts",
+          "line": 239,
+          "target": "engine/atomic/actions.ts",
+          "function": "actionProgram",
+          "precision": "resolved-native-host-call"
+        },
+        {
+          "file": "engine/intent.ts",
+          "line": 241,
+          "target": "engine/intent.ts",
+          "function": "has",
+          "precision": "resolved-native-host-call"
+        },
+        {
+          "file": "engine/intent.ts",
+          "line": 245,
+          "target": "engine/intent.ts",
+          "function": "rulesView",
+          "precision": "resolved-native-host-call"
+        },
+        {
+          "file": "engine/intent.ts",
+          "line": 246,
           "target": "engine/ruleset/permissions.ts",
           "function": "decide",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/intent.ts",
-          "line": 245,
+          "line": 254,
           "target": "engine/atomic/queries.ts",
           "function": "prohibits",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/intent.ts",
-          "line": 245,
+          "line": 254,
           "target": "engine/intent.ts",
           "function": "visible",
           "precision": "resolved-native-host-call"
@@ -46169,13 +46202,13 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 15,
+          "line": 16,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/intent.ts",
-          "line": 226,
+          "line": 235,
           "function": "activate",
           "form": "resolved-data-binding"
         }
@@ -46203,7 +46236,7 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 167,
+          "line": 174,
           "function": "activate"
         }
       ],
@@ -46274,154 +46307,161 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 169,
+          "line": 176,
           "target": "engine/atomic/queries.ts",
           "function": "recruitment",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/intent.ts",
-          "line": 169,
+          "line": 176,
           "target": "engine/intent.ts",
           "function": "visible",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/intent.ts",
-          "line": 179,
+          "line": 186,
           "target": "engine/intent.ts",
           "function": "has",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/intent.ts",
-          "line": 182,
+          "line": 189,
           "target": "engine/intent.ts",
           "function": "has",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/intent.ts",
-          "line": 183,
+          "line": 191,
           "target": "engine/intent.ts",
           "function": "has",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/intent.ts",
-          "line": 206,
+          "line": 192,
+          "target": "engine/atomic/history.ts",
+          "function": "meetsThreshold",
+          "precision": "resolved-native-host-call"
+        },
+        {
+          "file": "engine/intent.ts",
+          "line": 215,
           "target": "engine/intent.ts",
           "function": "rulesView",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/intent.ts",
-          "line": 210,
+          "line": 219,
           "target": "engine/vm.ts",
           "function": "rule",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/intent.ts",
-          "line": 211,
+          "line": 220,
           "target": "engine/intent.ts",
           "function": "weapon",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/intent.ts",
-          "line": 211,
+          "line": 220,
           "target": "engine/ruleset/core.ts",
           "function": "distanceQuery",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/intent.ts",
-          "line": 214,
-          "target": "engine/intent.ts",
-          "function": "has",
-          "precision": "resolved-native-host-call"
-        },
-        {
-          "file": "engine/intent.ts",
-          "line": 219,
-          "target": "engine/intent.ts",
-          "function": "rulesView",
-          "precision": "resolved-native-host-call"
-        },
-        {
-          "file": "engine/intent.ts",
           "line": 223,
-          "target": "engine/ruleset/permissions.ts",
-          "function": "decide",
-          "precision": "resolved-native-host-call"
-        },
-        {
-          "file": "engine/intent.ts",
-          "line": 227,
           "target": "engine/intent.ts",
           "function": "has",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/intent.ts",
-          "line": 229,
+          "line": 228,
           "target": "engine/intent.ts",
           "function": "rulesView",
-          "precision": "resolved-native-host-call"
-        },
-        {
-          "file": "engine/intent.ts",
-          "line": 229,
-          "target": "engine/ruleset/core.ts",
-          "function": "activeName",
-          "precision": "resolved-native-host-call"
-        },
-        {
-          "file": "engine/intent.ts",
-          "line": 229,
-          "target": "engine/ruleset/core.ts",
-          "function": "canInvoke",
-          "precision": "resolved-native-host-call"
-        },
-        {
-          "file": "engine/intent.ts",
-          "line": 230,
-          "target": "engine/atomic/actions.ts",
-          "function": "actionProgram",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/intent.ts",
           "line": 232,
-          "target": "engine/intent.ts",
-          "function": "has",
+          "target": "engine/ruleset/permissions.ts",
+          "function": "decide",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/intent.ts",
           "line": 236,
           "target": "engine/intent.ts",
+          "function": "has",
+          "precision": "resolved-native-host-call"
+        },
+        {
+          "file": "engine/intent.ts",
+          "line": 238,
+          "target": "engine/intent.ts",
           "function": "rulesView",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/intent.ts",
-          "line": 237,
+          "line": 238,
+          "target": "engine/ruleset/core.ts",
+          "function": "activeName",
+          "precision": "resolved-native-host-call"
+        },
+        {
+          "file": "engine/intent.ts",
+          "line": 238,
+          "target": "engine/ruleset/core.ts",
+          "function": "canInvoke",
+          "precision": "resolved-native-host-call"
+        },
+        {
+          "file": "engine/intent.ts",
+          "line": 239,
+          "target": "engine/atomic/actions.ts",
+          "function": "actionProgram",
+          "precision": "resolved-native-host-call"
+        },
+        {
+          "file": "engine/intent.ts",
+          "line": 241,
+          "target": "engine/intent.ts",
+          "function": "has",
+          "precision": "resolved-native-host-call"
+        },
+        {
+          "file": "engine/intent.ts",
+          "line": 245,
+          "target": "engine/intent.ts",
+          "function": "rulesView",
+          "precision": "resolved-native-host-call"
+        },
+        {
+          "file": "engine/intent.ts",
+          "line": 246,
           "target": "engine/ruleset/permissions.ts",
           "function": "decide",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/intent.ts",
-          "line": 245,
+          "line": 254,
           "target": "engine/atomic/queries.ts",
           "function": "prohibits",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/intent.ts",
-          "line": 245,
+          "line": 254,
           "target": "engine/intent.ts",
           "function": "visible",
           "precision": "resolved-native-host-call"
@@ -46521,7 +46561,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 211,
+          "line": 209,
           "function": "enter",
           "form": "literal"
         },
@@ -46566,7 +46606,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 211,
+          "line": 209,
           "function": "enter"
         }
       ],
@@ -46673,7 +46713,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 211,
+          "line": 209,
           "target": "g.stack",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -47283,7 +47323,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 373,
+          "line": 372,
           "function": "materials",
           "form": "literal"
         },
@@ -47303,7 +47343,7 @@
       "entrypoints": [
         {
           "file": "engine/rules.ts",
-          "line": 373,
+          "line": 372,
           "function": "materials"
         }
       ],
@@ -47351,7 +47391,7 @@
       "stateWriteCandidates": [
         {
           "file": "engine/rules.ts",
-          "line": 375,
+          "line": 374,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -48071,7 +48111,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 98,
+          "line": 97,
           "function": "item",
           "form": "literal"
         },
@@ -48091,7 +48131,7 @@
       "entrypoints": [
         {
           "file": "engine/rules.ts",
-          "line": 98,
+          "line": 97,
           "function": "item"
         }
       ],
@@ -48100,7 +48140,7 @@
       "queryReturns": [
         {
           "file": "engine/rules.ts",
-          "line": 98,
+          "line": 97,
           "function": "item",
           "expression": "\"八卦阵\"",
           "predicate": "has"
@@ -49115,7 +49155,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 43,
+          "line": 42,
           "function": "<module>",
           "form": "literal"
         },
@@ -53545,7 +53585,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 159,
+          "line": 158,
           "function": "<callback>",
           "form": "literal"
         },
@@ -53593,7 +53633,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 158,
+          "line": 157,
           "function": "<callback>"
         },
         {
@@ -55268,13 +55308,13 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 495,
+          "line": 493,
           "function": "transition",
           "form": "literal"
         },
         {
           "file": "engine/rules.ts",
-          "line": 535,
+          "line": 534,
           "function": "legalActions",
           "form": "literal"
         }
@@ -55282,12 +55322,12 @@
       "entrypoints": [
         {
           "file": "engine/game.ts",
-          "line": 495,
+          "line": 493,
           "function": "transition"
         },
         {
           "file": "engine/rules.ts",
-          "line": 535,
+          "line": 534,
           "function": "legalActions"
         }
       ],
@@ -55298,14 +55338,14 @@
       "hostCalls": [
         {
           "file": "engine/game.ts",
-          "line": 495,
+          "line": 493,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 538,
+          "line": 537,
           "target": "engine/ruleset/permissions.ts",
           "function": "<callback>",
           "precision": "resolved-native-host-call"
@@ -55314,7 +55354,7 @@
       "stateWriteCandidates": [
         {
           "file": "engine/rules.ts",
-          "line": 539,
+          "line": 538,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -55347,7 +55387,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 340,
+          "line": 338,
           "function": "createGame",
           "form": "literal"
         },
@@ -55377,7 +55417,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 340,
+          "line": 338,
           "function": "createGame"
         }
       ],
@@ -55418,7 +55458,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 340,
+          "line": 338,
           "target": "p.oranges",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
@@ -55639,8 +55679,14 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 371,
+          "line": 370,
           "function": "materials",
+          "form": "literal"
+        },
+        {
+          "file": "engine/use.ts",
+          "line": 158,
+          "function": "commit",
           "form": "literal"
         },
         {
@@ -55648,23 +55694,17 @@
           "line": 159,
           "function": "commit",
           "form": "literal"
-        },
-        {
-          "file": "engine/use.ts",
-          "line": 160,
-          "function": "commit",
-          "form": "literal"
         }
       ],
       "entrypoints": [
         {
           "file": "engine/rules.ts",
-          "line": 372,
+          "line": 371,
           "function": "materials"
         },
         {
           "file": "engine/use.ts",
-          "line": 160,
+          "line": 159,
           "function": "commit"
         }
       ],
@@ -55675,7 +55715,7 @@
       "hostCalls": [
         {
           "file": "engine/use.ts",
-          "line": 160,
+          "line": 159,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -55684,7 +55724,7 @@
       "stateWriteCandidates": [
         {
           "file": "engine/rules.ts",
-          "line": 372,
+          "line": 371,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -57672,13 +57712,13 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 116,
+          "line": 115,
           "function": "begin",
           "form": "literal"
         },
         {
           "file": "engine/game.ts",
-          "line": 116,
+          "line": 115,
           "function": "begin",
           "form": "resolved-data-binding"
         },
@@ -57719,7 +57759,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 116,
+          "line": 115,
           "function": "begin"
         }
       ],
@@ -57839,7 +57879,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 116,
+          "line": 115,
           "target": "g.stack",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -59565,25 +59605,25 @@
       "sourceReferences": [
         {
           "file": "engine/game.ts",
-          "line": 472,
+          "line": 470,
           "function": "transition",
           "form": "literal"
         },
         {
           "file": "engine/game.ts",
+          "line": 471,
+          "function": "transition",
+          "form": "resolved-data-binding"
+        },
+        {
+          "file": "engine/game.ts",
+          "line": 472,
+          "function": "transition",
+          "form": "resolved-data-binding"
+        },
+        {
+          "file": "engine/game.ts",
           "line": 473,
-          "function": "transition",
-          "form": "resolved-data-binding"
-        },
-        {
-          "file": "engine/game.ts",
-          "line": 474,
-          "function": "transition",
-          "form": "resolved-data-binding"
-        },
-        {
-          "file": "engine/game.ts",
-          "line": 475,
           "function": "transition",
           "form": "resolved-data-binding"
         },
@@ -59601,7 +59641,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 433,
+          "line": 432,
           "function": "activeSkills",
           "form": "literal"
         },
@@ -59621,12 +59661,12 @@
       "entrypoints": [
         {
           "file": "engine/game.ts",
-          "line": 472,
+          "line": 470,
           "function": "transition"
         },
         {
           "file": "engine/rules.ts",
-          "line": 433,
+          "line": 432,
           "function": "activeSkills"
         },
         {
@@ -59645,7 +59685,7 @@
       "hostCalls": [
         {
           "file": "engine/game.ts",
-          "line": 474,
+          "line": 472,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -59696,21 +59736,21 @@
       "stateWriteCandidates": [
         {
           "file": "engine/game.ts",
-          "line": 473,
+          "line": 471,
           "target": "g.turn.flags",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/game.ts",
-          "line": 475,
+          "line": 473,
           "target": "g.stack",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 433,
+          "line": 432,
           "target": "out",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -59922,7 +59962,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 52,
+          "line": 51,
           "function": "<module>",
           "form": "literal"
         },
@@ -60374,13 +60414,13 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 341,
+          "line": 340,
           "function": "materials",
           "form": "literal"
         },
         {
           "file": "engine/use.ts",
-          "line": 86,
+          "line": 85,
           "function": "commit",
           "form": "literal"
         },
@@ -60410,12 +60450,12 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 338,
+          "line": 337,
           "function": "materials"
         },
         {
           "file": "engine/use.ts",
-          "line": 83,
+          "line": 82,
           "function": "commit"
         }
       ],
@@ -60483,49 +60523,49 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 344,
+          "line": 343,
           "target": "engine/ruleset/core.ts",
           "function": "listens",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 345,
+          "line": 344,
           "target": "engine/ruleset/core.ts",
           "function": "snapshot",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 355,
+          "line": 354,
           "target": "engine/ruleset/permissions.ts",
           "function": "aliasOf",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 358,
+          "line": 357,
           "target": "engine/contest/events.ts",
           "function": "exhausted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 364,
+          "line": 363,
           "target": "engine/rules.ts",
           "function": "conversions",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 366,
+          "line": 365,
           "target": "engine/rules.ts",
           "function": "item",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/use.ts",
-          "line": 86,
+          "line": 85,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -60562,70 +60602,70 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 350,
+          "line": 349,
           "target": "forced!",
           "operation": "add",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 351,
+          "line": 350,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 357,
+          "line": 356,
           "target": "alternate!",
           "operation": "set",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 358,
+          "line": 357,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 364,
+          "line": 363,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 368,
+          "line": 367,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 372,
+          "line": 371,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 375,
+          "line": 374,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 377,
+          "line": 376,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/use.ts",
-          "line": 84,
+          "line": 83,
           "target": "u.unanswerable",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
@@ -62868,7 +62908,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 341,
+          "line": 339,
           "function": "createGame",
           "form": "literal"
         },
@@ -62893,7 +62933,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 341,
+          "line": 339,
           "function": "createGame"
         }
       ],
@@ -62920,7 +62960,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 341,
+          "line": 339,
           "target": "p.rage",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
@@ -65040,19 +65080,19 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 342,
+          "line": 340,
           "function": "createGame",
           "form": "literal"
         },
         {
           "file": "engine/use.ts",
-          "line": 338,
+          "line": 336,
           "function": "applyCard",
           "form": "literal"
         },
         {
           "file": "engine/use.ts",
-          "line": 339,
+          "line": 337,
           "function": "applyCard",
           "form": "literal"
         },
@@ -65107,12 +65147,12 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 342,
+          "line": 340,
           "function": "createGame"
         },
         {
           "file": "engine/use.ts",
-          "line": 338,
+          "line": 336,
           "function": "applyCard"
         }
       ],
@@ -65160,7 +65200,7 @@
         },
         {
           "file": "engine/use.ts",
-          "line": 339,
+          "line": 337,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -65190,7 +65230,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 342,
+          "line": 340,
           "target": "p.linked",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
@@ -67642,31 +67682,31 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 418,
+          "line": 416,
           "function": "rememberDecline",
           "form": "literal"
         },
         {
           "file": "engine/game.ts",
-          "line": 452,
+          "line": 450,
           "function": "transition",
           "form": "literal"
         },
         {
           "file": "engine/rules.ts",
-          "line": 518,
+          "line": 517,
           "function": "canDeclare",
           "form": "literal"
         },
         {
           "file": "engine/rules.ts",
-          "line": 548,
+          "line": 547,
           "function": "legalActions",
           "form": "literal"
         },
         {
           "file": "engine/rules.ts",
-          "line": 557,
+          "line": 556,
           "function": "legalActions",
           "form": "literal"
         },
@@ -67696,27 +67736,27 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 418,
+          "line": 416,
           "function": "rememberDecline"
         },
         {
           "file": "engine/game.ts",
-          "line": 452,
+          "line": 450,
           "function": "transition"
         },
         {
           "file": "engine/rules.ts",
-          "line": 516,
+          "line": 515,
           "function": "canDeclare"
         },
         {
           "file": "engine/rules.ts",
-          "line": 548,
+          "line": 547,
           "function": "legalActions"
         },
         {
           "file": "engine/rules.ts",
-          "line": 557,
+          "line": 556,
           "function": "legalActions"
         }
       ],
@@ -67725,7 +67765,7 @@
       "queryReturns": [
         {
           "file": "engine/rules.ts",
-          "line": 518,
+          "line": 517,
           "function": "canDeclare",
           "expression": "!!g.scenario.training && has(p,\"蛊惑\") && g.oath?.turn!==g.turn.number &&\n    p.life!==\"dead\" && p.seat!==g.turn.lockedHand && p.hand.some(id=>declarations(g,q,id).length>0)",
           "predicate": "has"
@@ -67835,7 +67875,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 519,
+          "line": 518,
           "target": "engine/rules.ts",
           "function": "declarations",
           "precision": "resolved-native-host-call"
@@ -67872,21 +67912,21 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 419,
+          "line": 417,
           "target": "t.attempts",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 548,
+          "line": 547,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 557,
+          "line": 556,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -68355,25 +68395,25 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 176,
+          "line": 183,
           "function": "<callback>",
           "form": "literal"
         },
         {
           "file": "engine/intent.ts",
-          "line": 178,
+          "line": 185,
           "function": "<callback>",
           "form": "literal"
         },
         {
           "file": "engine/use.ts",
-          "line": 341,
+          "line": 339,
           "function": "applyCard",
           "form": "literal"
         },
         {
           "file": "engine/use.ts",
-          "line": 342,
+          "line": 340,
           "function": "applyCard",
           "form": "literal"
         },
@@ -68438,17 +68478,17 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 175,
+          "line": 182,
           "function": "activate"
         },
         {
           "file": "engine/intent.ts",
-          "line": 177,
+          "line": 184,
           "function": "activate"
         },
         {
           "file": "engine/use.ts",
-          "line": 341,
+          "line": 339,
           "function": "applyCard"
         }
       ],
@@ -68474,7 +68514,7 @@
         },
         {
           "file": "engine/use.ts",
-          "line": 342,
+          "line": 340,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -71621,7 +71661,7 @@
         },
         {
           "file": "engine/abilities/pilot-contract.ts",
-          "line": 44,
+          "line": 43,
           "function": "<module>",
           "form": "literal"
         },
@@ -74133,7 +74173,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 341,
+          "line": 340,
           "function": "materials",
           "form": "literal"
         },
@@ -74168,7 +74208,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 338,
+          "line": 337,
           "function": "materials"
         }
       ],
@@ -74247,42 +74287,42 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 344,
+          "line": 343,
           "target": "engine/ruleset/core.ts",
           "function": "listens",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 345,
+          "line": 344,
           "target": "engine/ruleset/core.ts",
           "function": "snapshot",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 355,
+          "line": 354,
           "target": "engine/ruleset/permissions.ts",
           "function": "aliasOf",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 358,
+          "line": 357,
           "target": "engine/contest/events.ts",
           "function": "exhausted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 364,
+          "line": 363,
           "target": "engine/rules.ts",
           "function": "conversions",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 366,
+          "line": 365,
           "target": "engine/rules.ts",
           "function": "item",
           "precision": "resolved-native-host-call"
@@ -74347,63 +74387,63 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 350,
+          "line": 349,
           "target": "forced!",
           "operation": "add",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 351,
+          "line": 350,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 357,
+          "line": 356,
           "target": "alternate!",
           "operation": "set",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 358,
+          "line": 357,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 364,
+          "line": 363,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 368,
+          "line": 367,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 372,
+          "line": 371,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 375,
+          "line": 374,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 377,
+          "line": 376,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -74567,7 +74607,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 361,
+          "line": 360,
           "function": "materials",
           "form": "literal"
         },
@@ -74602,7 +74642,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 361,
+          "line": 360,
           "function": "materials"
         }
       ],
@@ -74739,11 +74779,6 @@
         "stateWriteCandidates": 0
       },
       {
-        "key": "msgs-13406-classic/sk-13408",
-        "hostCalls": 0,
-        "stateWriteCandidates": 3
-      },
-      {
         "key": "msgs-13676-classic/sk-13702",
         "hostCalls": 1,
         "stateWriteCandidates": 0
@@ -74834,11 +74869,6 @@
         "stateWriteCandidates": 3
       },
       {
-        "key": "msgs-2846-classic/sk-2847",
-        "hostCalls": 5,
-        "stateWriteCandidates": 3
-      },
-      {
         "key": "msgs-2938-classic/sk-2971",
         "hostCalls": 1,
         "stateWriteCandidates": 2
@@ -74867,11 +74897,6 @@
         "key": "msgs-3300-classic/sk-3302",
         "hostCalls": 2,
         "stateWriteCandidates": 2
-      },
-      {
-        "key": "msgs-3345-classic/sk-3346",
-        "hostCalls": 3,
-        "stateWriteCandidates": 3
       },
       {
         "key": "msgs-3439-classic/sk-3440",
@@ -75260,11 +75285,6 @@
         "expression": "versionKey+\"/\"+id"
       },
       {
-        "file": "engine/abilities/msgs-2846.ts",
-        "line": 23,
-        "expression": "key"
-      },
-      {
         "file": "engine/abilities/msgs-3170.ts",
         "line": 11,
         "expression": "versionKey+\"/\"+id"
@@ -75341,7 +75361,7 @@
       },
       {
         "file": "engine/abilities/pilot-contract.ts",
-        "line": 59,
+        "line": 58,
         "expression": "skill.key"
       },
       {
@@ -75385,13 +75405,23 @@
         "expression": "a.key"
       },
       {
+        "file": "engine/atomic/history.ts",
+        "line": 26,
+        "expression": "a.key"
+      },
+      {
+        "file": "engine/atomic/history.ts",
+        "line": 86,
+        "expression": "a.key"
+      },
+      {
         "file": "engine/atomic/queries.ts",
         "line": 17,
         "expression": "key"
       },
       {
         "file": "engine/rules.ts",
-        "line": 409,
+        "line": 408,
         "expression": "name"
       }
     ]
@@ -75399,18 +75429,19 @@
   "sourceHashes": {
     "content/compiled/base-pack.ts": "50b4a6adf8ce48ef3a8655db2c38673c0ecc750969d8d9779d0d005b4ab36001",
     "content/hero-catalog.ts": "476665fde899f9af11a24e1664fbdf4e1ab6d49133980e0183557557ffce055d",
-    "content/hero-compositions.ts": "2a8b43b08d666f2321ed14ab6b5cac25387683b9ccd351964b52d07579cddb1e",
+    "content/hero-compositions.ts": "214ef73353d79d701316116ef69b5ef35f721bedee2ca7d039f68e6f1ab33de3",
     "content/hero-pilot.ts": "9fd5d6cfcf26a739da154d0447de1d7c03758b9e738c246e01094a3bc53c50c9",
-    "content/hero-skill-bindings.ts": "cca60690351138ad9c993b0235e90aae1684a4aa3555601db184ffa5230cc486",
+    "content/hero-skill-bindings.ts": "098fc5b9cedf05904dc53d4db9731845cab7211dc4c8e6db5fa1a1daeb09470a",
     "content/identity-pool.ts": "5a7251e3a25ee64ceb758df61c30b50ec5f56afb9f8b0926c1c2cad05b33955e",
     "content/legacy-stock-pack.ts": "ca549cba19f1f6e93344c0a5ef84a98a4548cda20a12e540cf2eabf930ff9cc5",
     "content/phase-hooks.ts": "d6b3068af1d835b2f8872663390cfce3d585776bb1f043618e397ba5d5e151a0",
     "content/selected.ts": "0c67c522b27670f9d1614674750b060e92e997fa23e95c329a47de6acf195860",
     "content/skill-actions.ts": "0d7a1d1b388c4a544a35db4842cd4ce0d95cded1fcfb3bc4fdcfc8fc880c1cfa",
     "content/skill-events.ts": "620ae60a49def08df2ea71b51a88f698fc19de6f40504db282a75f0ff37b6f9d",
+    "content/skill-history.ts": "0febd454dd282738466bd07424f5fb6d9428f06759604e82b6852f6a391c39c5",
     "content/skill-library.ts": "7e6062825eb827471818bce8a3aa85864c9a505460f53eae91a5b13b11f1b534",
     "content/skill-queries.ts": "2cb29d27db070ad7bdf8ef4055c3b2b3769572db200976e38c37fbd669f5ce98",
-    "content/wu-skill-library.ts": "c35d64f87bad25800f2ccdf4fc612cef60d55b4dd09b862e5a6492224a2cd8fd",
+    "content/wu-skill-library.ts": "626b1215ec43dbaf25ac664e2d2ec7bf43a296e037bfeb3ccc7a526d89813801",
     "engine/abilities/actions.ts": "5d6f905a6d26b51d7135759e7f27cb9df0260942a6dab9a30b08a8ce739b270e",
     "engine/abilities/atlas-binding.ts": "7327326ddc02af3c2f83b6c830836958aa44b3b01654bbe0691003a084bbb912",
     "engine/abilities/authority.ts": "91d41fdf0a6fae4c540532dab0b08130598fc79baddef4edeeb01e8e54f48d44",
@@ -75449,9 +75480,8 @@
     "engine/abilities/h108a.ts": "178be94d434ec758630ca9058936745f42cd22e0416d458f346e4d6129df40d5",
     "engine/abilities/h108b.ts": "882bfbed3d712fccbd6a675b35e98bfa42689007847bd0a18944600d34e408c6",
     "engine/abilities/h108c.ts": "4c4a5db5ce3fae940940b2abc70dddf06139256995f337482060e5c6d40d7ee1",
-    "engine/abilities/h109-binding.ts": "a3213566195068fd577a2fd2ff00efe2f4afa3ceffcab0c07cb843b91eadcff5",
     "engine/abilities/h110-cohort-binding.ts": "fe20a1f10f19325fa312716d65ec2a24da945f99922b55cb2aa86a0b155f3f69",
-    "engine/abilities/h110-cohort.ts": "d1eb04c0f51d9ba35bd2a4922e2722568944fae169b4913b76657a531454da6e",
+    "engine/abilities/h110-cohort.ts": "7f121d1734e599ff0b37d2fbe9bd88f1b1647e5cf3facd5df5ec1bb45690f478",
     "engine/abilities/h2-jie-dai-binding.ts": "41eb49523b4389e827f464c81ae4b043ff0948cf7ebee64953b990980d0ff678",
     "engine/abilities/h2-jie-dai-check.ts": "47450ae08d5982f2565d920c860fdc0bb77d730ca5b5aa9b22087a7b4182d868",
     "engine/abilities/h2-jie-dai.ts": "719923627bb86076d4d1b2aa685ed58f139290a12d58afc8035b6084adce21b3",
@@ -75475,7 +75505,7 @@
     "engine/abilities/h4a-cao-binding.ts": "e14a09ef357981b54d954e56817f3e6babaf0adf97db67dbeffe050ec1089e5a",
     "engine/abilities/h4a-guo-binding.ts": "7d7cd1ffc00dfdda598e749af62108fd580b991d8fb43c63bef674ac9a34f06d",
     "engine/abilities/h4a-man-binding.ts": "d0c230efcdbc3a7d854a12e66e7873b2435d80862ec4b48bc849e8d7b04f0405",
-    "engine/abilities/h4a.ts": "db0fc1b72afc27a32c639cace6bcf2b54ed229cee3d135c7d20af18bd9cc824b",
+    "engine/abilities/h4a.ts": "57b2d607eee81c47fa9fb32b964688115d34b2f266085368d70e4fd972551add",
     "engine/abilities/h4b-cao-xiu-binding.ts": "a1f8e404950f07794db37482a855cef9e959511ca045e0f9fe59b0f187388231",
     "engine/abilities/h4b-cao-xiu.ts": "6cb54c64f3b5e52c0df44822bc8fccd6bb0e1ca5dfea7850678a598270db8c75",
     "engine/abilities/h4b-chen-binding.ts": "761c207df9fc9fddb1d8c5a7e8a104789178915306c953cb3669f3400bb9ba29",
@@ -75529,7 +75559,6 @@
     "engine/abilities/msgs-263.ts": "456593b61b49145c87562306c254dc9af378d6ac509ebd72834242bff87c9e4f",
     "engine/abilities/msgs-2731.ts": "26fe76c19b9113cf0e6f86185e82aa849a682d5714984459b55358c4a5553164",
     "engine/abilities/msgs-2828.ts": "f57d28e4f235f21325704ced7a73249a0abf303139569f9de2f09acd37b54d70",
-    "engine/abilities/msgs-2846.ts": "1d101afebc023e48a142301257a11f6b6e55adc98f588ef26c8ddbe3ace6910d",
     "engine/abilities/msgs-3170.ts": "bb0ee6fa94a557ddc5948b3e6e184e0bd557949460b189201363d0a02857ebd7",
     "engine/abilities/msgs-3300.ts": "5431c30f293bb332f73577d54675c80e2805df059374f52021d79d7b9e28bd99",
     "engine/abilities/msgs-3338.ts": "ba531556a02225513f3693b3b40b8300dd4ba5bb6ff2939de387a06ba8486d54",
@@ -75550,7 +75579,7 @@
     "engine/abilities/patterns.ts": "2ce852524beb0fbb66469033036c8bbadf17be2b2d6c6480390750a956ff28b7",
     "engine/abilities/payment.ts": "6144c9608f46aeb51bade0958a24d517c83f3a711d4ab0aa699fb0574a06dd11",
     "engine/abilities/pile-search.ts": "731981d6bcf1f4a552e91fce0b40b18966d28a3523bfd458f256b7e12765127d",
-    "engine/abilities/pilot-contract.ts": "cf90ec3770db01c63c888a464eee5598f2999e65025ea1f58a0d94741fab697c",
+    "engine/abilities/pilot-contract.ts": "bbbdfae5a54be86be96515abeb06ef59931cf5e0dab2f605aeeb5850eef82929",
     "engine/abilities/pilot-windows.ts": "c2576d2786c0563c79f38791679914cd1dc282af04ad8714625246423b132296",
     "engine/abilities/private-compare-check.ts": "9f4604f18a6fc7f7a0a88e286ce5b5d26ded85fc0d1d87e01f632ddc789d7e44",
     "engine/abilities/private-compare.ts": "c52405ee480b0f62c4f18eaba56eaf0cdfc0c191f329a7359a783d05040c7ec9",
@@ -75585,9 +75614,10 @@
     "engine/abilities/zhou-classic.ts": "ce2a988de244ef9e30eddce04dcb5c97b91bf6298dbfb7f1f358b6b803b5ebcb",
     "engine/atomic/actions.ts": "20ce4be00140423bf93a073f76b4e4fc4e35451280a25719cac3558dcbc329fa",
     "engine/atomic/events.ts": "47aafcba713f2345a64ec0509f9afd2a51d4732d24c5506d9434e8fe17347f0f",
+    "engine/atomic/history.ts": "e7e010533ab858fbbacecacee61f6d736675ec5d8047328b4e4dcd1ee7de94a1",
     "engine/atomic/lower.ts": "5afd76e262f5e5f164eb3902207c186fdb6950976e4f77666d3cf7577d7c25d6",
     "engine/atomic/queries.ts": "421ee31c05f74b7d774f3cefaf00cd8b742de5d17c80bad6faefb5ea29212129",
-    "engine/atomic/registry.ts": "8cac5f02924b3bfd2f0a091f900d36b9f9d867110f49764819ebeee33c0864d4",
+    "engine/atomic/registry.ts": "cf340bd24b63705aecac85339d4bfd185346ecaa08470f15c31fb807145901e8",
     "engine/bot.ts": "dcd2afaa37de2927ea32f54f08e837f123b14eb73d6d1d4b2f902bfdac2fbca6",
     "engine/cards.ts": "f8fda5c40bc31e824908adc0f4c1f5247ad81aee8361981e281a162dc12cae88",
     "engine/codes.ts": "b7e9d0f1f6fc4ab6a920c52ef6cfbb31a61fbf65930887540adfa6b1fd6ff2ee",
@@ -75600,9 +75630,9 @@
     "engine/contest/types.ts": "b8bdfcc66279cce306fba691e29eb9f314b92ee8832a38676aab1e94fae6e618",
     "engine/contest/verdict.ts": "7a5bd63d3418d47f8017524443fc641ebf4264837064a18902dff9501ab8e2fc",
     "engine/conversions.ts": "b0a267e15b23a4e46112c73c83df5f8fa9cc2803878f59ec3a0d5dc2c504eca0",
-    "engine/damage.ts": "02332f47425f77615fb313d4d2f37730ec2cb8553dd3b4d2d960dd5a71f3e073",
+    "engine/damage.ts": "7af55152429f3991cec916bf26194438517d79a55d2a7386d4b92d0aafa430b2",
     "engine/effects.ts": "72e25ef3aeb521decbcf8e687c7d52e448894fc3ce1a5998760884d793448d24",
-    "engine/game.ts": "bb8d391a2d9487a038357d1e25fec0385e726ce7a7a3dbda666fdb347e3f4891",
+    "engine/game.ts": "a9ee5726c6c280bb90e506ee23478d566a286ec5a34b4c72daeab7b6786b640d",
     "engine/generated.ts": "70fb03b53254db30e715a57b3717deecc79fd0e833d62f858884627a93dfc2a2",
     "engine/health.ts": "20660a6454a68d338d2a2e82364a131387eb67b518abee603c69ba46cfb53fc6",
     "engine/hero-admission.ts": "196b0111fbd1f3522914474b5ed51be5b3a5bbf7dd2fa12bc793aaa34d73f867",
@@ -75610,18 +75640,18 @@
     "engine/identity.ts": "4d3c4bda310a63809f854e1fed08dae026d7559617c1c15fe0b2bd42daaf4411",
     "engine/impact.ts": "093f61dab32a212c984fe1844acd8a6c246c06dc3e47454c667895e20e70ceb1",
     "engine/index.ts": "05e876d4bfb7b44a2687c042051458e86c1ae1154051a07b3cf6fc5680b1191c",
-    "engine/intent.ts": "e62e9825c2c4ac6c022c40d14bfdc2c79ecefb5104670402bbb441f7810cc4f7",
+    "engine/intent.ts": "d6c089c49639a898f11bc5d504fb8775d5885bbc52de1867b552f4987f3535dc",
     "engine/invariants.ts": "8037e0a73318feb1db037de7250da142881876ee9741d8f4100a3078a0b9bf9c",
     "engine/judge.ts": "2a5b4498a502933fcfdc0ae5937cb56e2af794d695dd40b3e17ea295cf5499aa",
-    "engine/kernel.ts": "81ee3afb74a0576f0a46bf4db20cc928b1c466f4e36141116affff058ebfebf9",
+    "engine/kernel.ts": "825b036d1ea9ebb88d3f44f1db65da5271d5b67204e9bb1e30ed68f949e4c972",
     "engine/ledger.ts": "c60aa4ddaf616941f0209ce0895de05e09bc2954fec64ba887522d43c02684ea",
     "engine/legacy-stock-save.ts": "291f5edcf7300fa15a6c94f9d5f5c52b8b28591dea446249792ad6debe8bdfea",
     "engine/match.ts": "4bfee3aa8a9abb50ead005587f647db6572e1b927790690bc51119db183d8d95",
     "engine/model.ts": "b9abe6d40b1002b069e0657cf4e70e89d9b64ffbd3c342f76f6962b7cbfc6866",
     "engine/movement.ts": "b104bff9463b66d69ad305951336e0cc1208f70a5aa759815a6061dbabd043aa",
     "engine/phase-hooks.ts": "4cceaf602ea1055adf8dc5bd0ba2155da88894003988714a44ac70bc45cfb47e",
-    "engine/responses.ts": "e3fae27917829c5cd0af319218a18ff9ae749717723edd84bd48d72173bc97dc",
-    "engine/rules.ts": "1eeb41985e7209c2483fce0996a910b2d829e64f70066f31abe90a24b828b83c",
+    "engine/responses.ts": "f9aea3c5b1f4d7ae98c80a8fb36df84ad7c8a45dea4e3478819a6cf3475679ae",
+    "engine/rules.ts": "fa45e39b5509f90661699bdcd751c6aab3dfaa3f352159c2087f0da225556ea1",
     "engine/ruleset/advice.ts": "f1859504d7b8dbcd550a8335e1f5f0c1eccabcbca822f632ddd5f1fde6b9712c",
     "engine/ruleset/copy.ts": "686ae78ec309da593919c379b72f16eedde33ae8663a6fc0575cd36a2273fcbf",
     "engine/ruleset/core.ts": "8af874b64378c06c267b8fac23fe330fdc432e1156469b5f90b5c29f3f78683f",
@@ -75631,11 +75661,12 @@
     "engine/schedule.ts": "aa6b6351af86cf9579af5b3e6783ab8b85de6b1daaa45c5520d2baf71939efd6",
     "engine/skill-dsl/actions.ts": "82dc376dc3d576d507b2258bdc09653696b8a94dc4293e2f7286c00cfdec177f",
     "engine/skill-dsl/admission.ts": "a6f7a5ea5b61188d1ca55b80e1457bc71fac3f1662cbf565122599a5d76bd3eb",
-    "engine/skill-dsl/catalog.ts": "57b5c8a377099f3a5605e758dc03afaa3da014fbd3a9c56c367dd007c3b239d7",
+    "engine/skill-dsl/catalog.ts": "2c0afe2b936d7d1bf6d798af9d158e2aef6bb82c7a5c45aaed51d35ab8fc5d5a",
     "engine/skill-dsl/compiler.ts": "25cfa37985a056a91a09e2c138fe19fdbcb3f1ac02bb5695e369e1737d6145e3",
     "engine/skill-dsl/data.ts": "9e8ac0d5d6d4261bda61f2456dba2bba96b36c5c9215e3800a1af4ac0a0bfc24",
     "engine/skill-dsl/events.ts": "8f5e9596de02a837903a7c824e68fa67f4fbdd1427dfd4c6c96cf1b251bdcda1",
-    "engine/skill-dsl/installed.ts": "41b35f9c648c321d5dbd07bbed20e621670e1d30b8b8b74213e1bbdacb7e7431",
+    "engine/skill-dsl/history.ts": "553d923908f809d1a24faec1c5133d8767d816097f53447d8e262d27ccdf3d85",
+    "engine/skill-dsl/installed.ts": "7f927e19b1cd1347f51755f8c640e6072fe724061160e56e03d2b9c8df52aeba",
     "engine/skill-dsl/language.ts": "a36a1e616935d42ce5e024784984606a2a4c960c9a3a4e5f2842499024edb904",
     "engine/skill-dsl/library.ts": "9919e2d91de2cc4a058dd58e9661c4e9ced627c3303e4ad38f8ae1513ed7ab2f",
     "engine/skill-dsl/queries.ts": "80d6a00b1dc19c74a5f9105547a3b201a081c99a020c5ac57a8100e4c8660ad5",
@@ -75644,7 +75675,7 @@
     "engine/traits.ts": "8b8f37ee349c3d47070adf0b25517c3df0ea90b32c242c890b0336ca71ce4f72",
     "engine/triggers.ts": "bed869bfdd69200896103ce10d56cd7bf6d0517ef64f0f15fb2d05a7d24948bc",
     "engine/usage.ts": "69bb9497c07d7775cc4d218c9fa77b6499b54b97d7502595b39642b07e7b40d6",
-    "engine/use.ts": "2d559fa1d0f6ac2e3b1f04b96316345c6a39cdd9fc32b90ed4dd13ae37e92432",
+    "engine/use.ts": "7bb9b40f6992c805ff4b278afbb50cb302ac23ae14521cb88dfe90e4f4a1179d",
     "engine/view.ts": "216ad10392a611bbe17c795f90ed2452d9e0666fd77eefa8773a998df3cbc3e1",
     "engine/vm.ts": "00e37cbdfb69ae11142d5b16e1e843cba8f0023c0650ecc8a1b005333f6c2d96",
     "engine/voice-origin.ts": "df7cd767d5c1affc13ddf9ddb844f57d22df7dd4eec1f6b30dc70aa43a1fde28",

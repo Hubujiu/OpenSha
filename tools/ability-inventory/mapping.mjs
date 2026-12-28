@@ -298,7 +298,7 @@ export function scanRuntime(program, root, files, universe, skillKeys, atomicNam
     const queryReturns = unique(rows.flatMap(row => row.query ? [row.query] : []));
     const callbacks = unique(chosen.flatMap(row => [...row.callbacks.values()]));
     const entrypoints = unique([...chosen.map(({file, line, function: name}) => ({file, line, function: name})),
-      ...executableRules.map(rule => rule.dispatcher)]);
+      ...executableRules.flatMap(rule => [rule.dispatcher,...rule.continuations ?? []])]);
     const hostCalls = unique(chosen.flatMap(row => [...row.hosts.values()]));
     const stateWriteCandidates = unique(chosen.flatMap(row => [...row.writes.values()]));
     const indirectCalls = unique(chosen.flatMap(row => [...row.unresolvedCalls.values()]));

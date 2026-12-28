@@ -1,3 +1,4 @@
+import OpenSha.HistoryBook
 import OpenSha.ActionBook
 import OpenSha.QueryBook
 import OpenSha.State
@@ -249,13 +250,16 @@ def extended (s : Frame) (p : Person) (c : Command) :=
     (quota s p c.costs).any (fun n => decide ((quotaBase s p : Int) < n)) ||
     (!ordinary s p c.costs && extra s p c)
 
-def benxiCount (s : Frame) (a : Nat) : Nat :=
-  if s.owner == a && (s.people[a]?.map Person.general) == some "msgs-3345-classic" then
-    (s.flags.filter (· == "msgs-3345-classic/sk-3346/use")).length else 0
+def historyCredit (s : Frame) (a : Nat) : Nat :=
+  if s.owner != a then 0 else
+  match s.people[a]? with
+  | none => 0
+  | some p => UseHistory.rangeCredit UseHistory.book p.general s.flags
 
-def benxiNear (s : Frame) (p : Person) (c : Command) : Bool :=
-  p.general == "msgs-3345-classic" && s.actor == s.owner &&
-  (living s).all (fun t => if t == s.actor then true else
+def extraNearTargets (s : Frame) (p : Person) (c : Command) : Nat :=
+  let extra := UseHistory.extra UseHistory.book p.general
+  if extra == 0 || s.actor != s.owner then 0 else
+  let ok := (living s).all (fun t => if t == s.actor then true else
     match s.people[t]? with
     | none => false
     | some q =>
@@ -265,10 +269,11 @@ def benxiNear (s : Frame) (p : Person) (c : Command) : Bool :=
       let gap := max i j - min i j
       let horse := p.equipment.any (fun id => Deck.gear id == "offensive" && !c.costs.contains id)
       let d := Rules.distance.eval [gap,seats.length-gap,bit (q.slots.contains "defensive"),bit horse]
-      max 1 (d - benxiCount s s.actor) == 1)
+      max 1 (d - historyCredit s s.actor) == 1)
+  if ok then extra else 0
 
 def targetLimit (s : Frame) (p : Person) (c : Command) : Int :=
-  let base : Nat := if halberd p c then 3 else if benxiNear s p c then 2 else 1
+  let base : Nat := if halberd p c then 3 else UseHistory.expand 1 (extraNearTargets s p c)
   if s.book.any (·.point == "@selectTarget") then
     let e := Ruleset.Signal.mk "@selectTarget" s.actor none (effective c) "基本" base none
     Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length)
@@ -293,7 +298,7 @@ def bounds (s : Frame) (p : Person) (c : Command) :=
 
 def shapeArgs (s : Frame) (p : Person) (c : Command) : List Int :=
   [tag (effective c),c.targets.length,p.hp,p.cap,bit (s.usage.drank && !multiple s p c.costs),s.usage.attacks,
-    bit (extended s p c),bit (halberd p c || s.book.any (·.point == "@selectTarget") || benxiNear s p c)]
+    bit (extended s p c),bit (halberd p c || s.book.any (·.point == "@selectTarget") || decide (extraNearTargets s p c > 0))]
 
 theorem ordinary_quota (s : Frame) (p : Person) (paid : List Nat) (n : Int)
     (h : quota s p paid = some n) :
@@ -326,7 +331,7 @@ def distance (s : Frame) (a t : Nat) (p q : Person) (paid : List Nat) : Int :=
   let rode := if p.general == "msgs-1556-classic" then max 1 (d-1) else d
   let wounded := if p.general == "msgs-3170-classic" then max 1 (rode - max 0 ((p.cap : Int)-p.hp)) else rode
   let actual := if a == s.owner && s.phase == 3 then max 1 (wounded - s.pilot.range) else wounded
-  if benxiCount s a = 0 then actual else max 1 (actual - benxiCount s a)
+  if historyCredit s a = 0 then actual else max 1 (actual - historyCredit s a)
 
 def remaining (s : Frame) (t : Nat) (q : Person) (c : Command) :=
   (q.hand.filter (fun id => s.actor != t || !c.costs.contains id)).length
@@ -512,8 +517,8 @@ def activate (s : Frame) (p : Person) (name : String) :=
        s.people.zipIdx.any (fun (t,i) => t.life == 0 && t.hp < (t.cap : Int) && !s.flags.contains (name ++ "/done/" ++ toString i))) ||
        (name == "msgs-3300-classic/sk-3301" && has s s.actor p name && s.actor == s.owner && s.phase == 3 &&
        !p.hand.isEmpty && s.people.zipIdx.any (fun (t,i) => i != s.actor && t.life == 0)) ||
-       (name == "msgs-2846-classic/sk-2847" && has s s.actor p name && s.actor == s.owner && s.phase == 3 &&
-       (s.flags.filter (fun f => f.startsWith (name ++ "/"))).length >= p.hp.toNat) ||
+       (UseHistory.book.any (fun a => a.key == name && a.versionKey == p.general &&
+         has s s.actor p name && s.actor == s.owner && s.phase == 3 && UseHistory.ready a s.flags p.hp.toNat p.cap)) ||
        (name == "msgs-3101-classic/sk-3103" && p.general == "msgs-3101-classic" && s.actor == s.owner && s.phase == 3) ||
        (name == "msgs-14393-classic/sk-14394" && p.general == "msgs-14393-classic" && s.actor == s.owner && s.phase == 3 && decide (0 < p.hand.length + p.equipment.length) && decide (p.hand.length + p.equipment.length ≤ (s.draw.filter (fun id => (Deck.card id).family == 0)).length)) ||
        (name == "msgs-14393-classic/sk-14395" && p.general == "msgs-14393-classic" && s.actor == s.owner && s.phase == 3 && !p.hand.isEmpty) ||

@@ -24,10 +24,10 @@ DSL-complete only when every initial skill has a complete DSL implementation.
 | --- | ---: |
 | Existing versions in the unified content catalog | 79 |
 | Initial hero-to-skill bindings | 133 |
-| Skills executed fully through the DSL | 44 |
-| Skills requiring both DSL and native code | 1 |
-| Remaining native skills | 88 |
-| Heroes with all initial skills completely in DSL | 25 |
+| Skills executed fully through the DSL | 47 |
+| Skills requiring both DSL and native code | 0 |
+| Remaining native skills | 86 |
+| Heroes with all initial skills completely in DSL | 28 |
 
 The first ten DSL bindings are the seven classic base skills 咆哮、闭月、集智、连营、枭姬、英姿、马术
 and the individual 马术 bindings of 谋马超、马岱、SP庞德. The base seven have v2 content
@@ -64,13 +64,13 @@ and silence are re-evaluated through the public skill set. Explicit setters,
 ceilings and fixed caps still constrain the grant, and paying an equipment
 source removes that source before evaluating the proposed use.
 
-Wu Ban's 进讨 is explicitly hybrid. `content/wu-skill-library.ts` declares its
-four modifier rules, and `engine/abilities/h109-binding.ts` derives the previous
-modifier definitions from that data. The content reproduces the exact previous
-rule pack, including labels. The first/second committed Slash logic still needs
-native per-turn use counts, current-use response suppression, damage bonuses,
-and qualified event origins. These are not hidden inside a purported DSL
-primitive.
+The history book implements 进讨、精策、奔袭 for 吴班、郭淮、吴懿.
+It separates shared-use ordinals, deduplicated public sequence numbers and
+turn-wide uses. The four range and quota modifiers in
+`content/wu-skill-library.ts` and the committed-use program in
+`content/skill-history.ts` all belong to the same 进讨 binding. Dropping either
+source fails catalog admission. Benxi counts include judgment-phase counters.
+The two command validators independently check the complete turn tally.
 
 Native module lists are complete only where stated by
 `nativeModuleCoverage`. An empty list with `unresolved` does not assert that a

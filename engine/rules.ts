@@ -8,10 +8,9 @@ import {activeSunLiu} from "./abilities/h4c-sun-liu.ts";
 import {blocked1532} from "./abilities/msgs-1532.ts";
 import {lostB} from "./abilities/msgs-3170.ts";
 import {canJun} from "./abilities/h4a.ts";
-import {canJingce} from "./abilities/msgs-2846.ts";
 import {louActive} from "./abilities/lou-runtime.ts";
 import {h4b2Active} from "./abilities/kuai.ts";
-import {benxiCount,benxiClose} from "./abilities/h110-cohort.ts";
+import {distanceReduction,nearbyTargets,closingActions} from "./atomic/history.ts";
 import {zhenExempt} from "./abilities/h4b-zhen.ts";
 import {canChun,freeTrick} from "./abilities/h4b-chun.ts";
 import {chunSkill} from "./abilities/h4b-chun-binding.ts";
@@ -161,7 +160,7 @@ export function distances(g:Game) {
     }
     const wounded=lostB(g,from);if(wounded)d=Math.max(1,d-wounded);
     if(g.raid?.actor===from && g.turn.phase==="play")d=Math.max(1,d-(g.raid.reduction??0));
-    const benxi=benxiCount(g,from);if(benxi)d=Math.max(1,d-benxi);
+    const reduction=distanceReduction(g,from);if(reduction)d=Math.max(1,d-reduction);
     d=jieDaiDistance(g,g.players[from],d);
     if(!changed && !field)cache[index]=d;
     return d;
@@ -218,7 +217,7 @@ function targetLimit(g:Game,p:Player,c:Card,id:Price) {
   if(e.kind!=="attack" || e.aim!=="other")return e.kind==="status" && e.recast?2:1;
   const halberd=p.hand.length===1 && p.hand[0]===id && item(g,p,"weapon")==="方天画戟";
   const base=halberd?3:(g.scenario.training && g.turn.flags.includes("天义胜")?2:1);
-  const n=benxiClose(g,p.seat,id)?Math.min(3,base+1):base;
+  const n=Math.min(3,base+nearbyTargets(g,p.seat,id));
   if(!listens(g.rules.rules,"@selectTarget"))return n;
   return decide(g.rules.rules,afterPayment(snapshot(g),p.seat,payment(g,p,id)),
     "@selectTarget",p.seat,null,c,n,1,3);
@@ -407,7 +406,7 @@ function activeSkills(g: Game, p: Player) {
   const out: string[] = [];
   const others = g.players.filter(t => p !== t && t.life === "alive");
   const ready = (name: string) => has(p, name) && !g.turn.flags.includes(name);
-  if(canJingce(g,p.seat))out.push("msgs-2846-classic/sk-2847");
+  out.push(...closingActions(g,p));
   if(canJun(g,p.seat))out.push("msgs-3300-classic/sk-3301");
   if(activeSunLiu(g,p))out.push("msgs-1532-classic/sk-1550");
   if(canChen(g,p))out.push("msgs-3338-classic/sk-3339");

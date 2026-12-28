@@ -6,7 +6,7 @@ import {pilotRoster} from "../engine/generated.ts";
 import {maDai,wuYi,benxiFlag} from "../engine/abilities/h110-cohort-binding.ts";
 import {runCohortHeadless,cohortDecision} from "./h110-cohort.ts";
 import {damage} from "../engine/damage.ts";
-import {benxiClose} from "../engine/abilities/h110-cohort.ts";
+import {nearbyTargets} from "../engine/atomic/history.ts";
 
 test("H110 cohort is opt-in, exact revision, not old names or other modes",()=>{
   assertPilotRosterContract();
@@ -72,7 +72,7 @@ test("Wu Yi own-turn non-Slash damage ignores other armor only when all distance
   g.turn.flags=g.turn.flags.filter(f=>f!==benxiFlag);
   const far=clone(g),near=clone(g),off=clone(g);
   near.turn.flags.push(...Array(8).fill(benxiFlag));off.turn.flags.push(...Array(8).fill(benxiFlag));off.turn.seat=target;
-  expect(benxiClose(far,owner)).toBe(false);expect(benxiClose(near,owner)).toBe(true);expect(benxiClose(off,owner)).toBe(false);
+  expect(nearbyTargets(far,owner)>0).toBe(false);expect(nearbyTargets(near,owner)>0).toBe(true);expect(nearbyTargets(off,owner)>0).toBe(false);
   for(const [state,amount] of [[far,1],[near,2],[off,1]] as const){
     const hp=state.players[target].hp,seq=state.sequence;
     damage(state,{kind:"damage",source:owner,target,damage:2,nature:"normal",spread:false});
