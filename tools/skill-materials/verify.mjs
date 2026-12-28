@@ -2,7 +2,7 @@ import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {resolve, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {uniqueRecords, skillIdentity, capabilityPatterns, excludedPacks, referenceRevisions} from './parse.mjs';
+import {uniqueRecords, skillIdentity, skillRepair, capabilityPatterns, excludedPacks, referenceRevisions} from './parse.mjs';
 
 export async function verifySnapshot(directory, {requireComplete = false} = {}) {
   const manifest = JSON.parse(await readFile(resolve(directory, 'manifest.json'), 'utf8'));
@@ -39,6 +39,7 @@ export async function verifySnapshot(directory, {requireComplete = false} = {}) 
     if (skill.ownerType !== undefined && skill.ownerType !== 'reference') throw new Error(`Unknown owner type: ${skill.id}`);
     if (generals.get(skill.generalId)?.inclusion !== (skill.ownerType === 'reference' ? 'reference' : 'included')) throw new Error(`Unresolved owner: ${skill.id}`);
     if (!Number.isInteger(skill.source?.revisionId) || !Number.isInteger(skill.source?.pageId)) throw new Error(`Missing skill revision: ${skill.id}`);
+    if (skill.repair !== skillRepair(skill.source)) throw new Error(`Unreviewed skill correction: ${skill.id}`);
     if (skill.id !== skillIdentity(skill.source.pageId, generals.get(skill.generalId).source.pageId, skill.version, skill.historical) ||
         skill.historical !== undefined && (typeof skill.historical !== 'string' || !skill.historical.trim()) ||
         !/^[a-f0-9]{64}$/.test(skill.ruleFingerprint)) throw new Error(`Invalid variant identity: ${skill.id}`);

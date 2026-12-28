@@ -46,6 +46,9 @@ export const capabilityPatterns = [
   ['equipment.slot', /装备栏|装备区.{0,8}废除|废除.{0,8}装备区/],
   ['card.introduce', /游戏外|洗入牌堆|加入游戏|置入游戏/],
   ['equipment.virtual', /视为.{0,15}(?:装备|拥有防具|拥有武器)|如同装备/],
+  ['skill.modify', /你令本局[“「].{1,24}[”」].{0,12}(?:添加|减少)|你(?:执行|发动)?[“「].{1,24}[”」].{0,28}(?:预测|改为|张数[+-])/],
+  ['relation.ally', /在场且与你阵营一致|全场友(?:势力)?武将数/],
+  ['choice.predict', /可预测的牌数|预测.{0,10}的结果/],
   ['faction.change', /势力.{0,8}(改为|变更)|改变势力|变更势力/],
 ];
 
@@ -103,7 +106,14 @@ export function plain(value = '') {
   text = text.replace(/\[\[(?:File|Image|文件|图像):[^\]]*\]\]/gi, '');
   text = text.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, title, label) => label ?? title);
   for (let i = 0; i < 12 && /\{\{[^{}]+\}\}/.test(text); i++) {
-    text = text.replace(/\{\{([^{}]+)\}\}/g, (_, body) => body.split('|').at(-1));
+    text = text.replace(/\{\{([^{}]+)\}\}/g, (_, body) => {
+      const [kind,...args] = body.split('|').map(part => part.trim());
+      if (kind === '版本对比' && args[0] === '划去') return '';
+      if (kind === '势力技' && args.length === 1) return args[0] + '势力技，';
+      if ((kind === '注音' || kind === '悬浮框') && args.length === 2)
+        return args[0] + '（' + args[1] + '）';
+      return args.at(-1) ?? kind;
+    });
   }
   return text.replace(/<[^>]*>/g, '').replace(/'{2,}/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
 }
@@ -200,8 +210,26 @@ export function skillIdentity(page, owner, version, historical = '') {
   return historical ? id + ':history:' + encodeURIComponent(historical) : id;
 }
 
+// A reviewed syntax correction only closes the final template. Do not
+// infer missing rules, or carry the exception to a new revision.
+export function skillRepair(source) {
+  if (source.pageId === 3223 && source.revisionId === 43260 && source.title === '凤魄')
+    return 'terminal-table-close';
+}
+
+function reviewedSkill(page, source) {
+  const raw = wikiText(page), repair = skillRepair(source);
+  if (repair === 'terminal-table-close' && raw.endsWith('\n|}') &&
+      raw.match(/\{\{技能\/武将/g)?.length === 4 &&
+      raw.includes('|历史版本=2026年9月修改版'))
+    return {text: raw.slice(0, -2) + '}}', repair};
+  return {text: raw};
+}
+
 export function parseSkills(page, generals, observe) {
-  const candidates = templates(wikiText(page)).filter(item => item.name === '技能/武将');
+  const source = sourceFor(page);
+  const {text, repair} = reviewedSkill(page, source);
+  const candidates = templates(text).filter(item => item.name === '技能/武将');
   if (!candidates.length) throw new Error(`Missing 技能/武将 template: ${page.title}`);
   const result = [], descriptions = [];
   for (const {args} of candidates) {
@@ -222,7 +250,9 @@ export function parseSkills(page, generals, observe) {
         if (!description?.trim()) throw new Error(`Missing ${version} description: ${page.title}`);
         const types = list(args[`${version}技能类型`]);
         const requirements = mechanismRequirements(description, types);
-        if (observe) descriptions.push(plain(description));
+        const normalized = plain(description);
+        if (!normalized) throw new Error(`Empty ${version} after normalization: ${page.title}`);
+        if (observe) descriptions.push(normalized);
         result.push({
           id: skillIdentity(page.pageid, general.source.pageId, version, historical),
           ...(historical ? {historical} : {}),
@@ -230,8 +260,8 @@ export function parseSkills(page, generals, observe) {
           ...(general.inclusion === 'reference' ? {ownerType: 'reference'} : {}),
           version, ordinal: plain(args['技能序号']), derived: ['1', '是', 'true'].includes(plain(args['是衍生技']).toLowerCase()), types,
           packs: general.packs, nationalPacks: general.nationalPacks,
-          source: sourceFor(page), generalSource: general.source,
-          ruleFingerprint: createHash('sha256').update(plain(description)).digest('hex'),
+          source, generalSource: general.source, ...(repair ? {repair} : {}),
+          ruleFingerprint: createHash('sha256').update(normalized).digest('hex'),
           requirements, admission: 'material-only',
         });
       }

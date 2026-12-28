@@ -190,3 +190,44 @@ test('parallel historical templates retain their provenance and mode labels', ()
   const invalid = parseSkills(page(3, '例', head + '}}' + head.replace('一张', '三张') + '}}'), generals);
   assert.throws(() => uniqueRecords(invalid), /Conflicting/);
 });
+
+test('ally-counted skill edits and prediction modifiers have separate material requirements', () => {
+  const tags = description => mechanismRequirements(description, ['锁定技']).capabilityTags;
+  const a = tags('若甲在场且与你阵营一致，你执行“乙”可预测的牌数+1。');
+  assert.ok(['skill.modify','relation.ally','choice.predict'].every(k => a.includes(k)));
+  const b = tags('你令本局“丙”添加X个花色，X为全场友势力武将数。');
+  assert.ok(b.includes('relation.ally') && b.includes('skill.modify') && !b.includes('choice.predict'));
+  assert.ok(!tags('游戏开始时，你可以选择一名角色。').includes('skill.modify'));
+});
+
+test('diff markup excludes removed rules and keeps the displayed value with its mode', () => {
+  const cases = [
+    ['{{版本对比|增改|移动}}{{版本对比|划去|并展示之}}', '移动'],
+    ['{{color|red|{{注音|四|军争}}}}/{{blue|red|{{注音|两|团战/斗地主}}}}次', '四（军争）/两（团战/斗地主）次'],
+    ['{{悬浮框|造成火焰伤害的牌|【火杀】/【火攻】}}', '造成火焰伤害的牌（【火杀】/【火攻】）'],
+    ['{{势力技|魏}}出牌阶段', '魏势力技，出牌阶段'],
+  ];
+  const generals = new Map([['测试武将',parseGeneral(general)]]);
+  const parse = (desc,out) => parseSkills(page(99,'示例','{{技能/武将|技能名=示例|所属武将=测试武将|经典技能描述='+desc+'}}'),
+    generals,(_,text)=>out.push(text));
+  for(const [raw,expected] of cases){
+    const out=[],[item]=parse(raw,out);
+    assert.deepEqual(out,[expected]);
+    assert.ok(!item.requirements.capabilityTags.includes('card.reveal'));
+  }
+  assert.throws(()=>parse('{{版本对比|划去|展示}}',[]),/Empty 经典/);
+});
+
+test('a malformed final history delimiter is corrected only for the reviewed page revision',()=>{
+  const make = name => '{{技能/武将\n|技能名=凤魄\n|所属武将=测试武将\n|经典技能描述=摸一张牌。\n|历史版本='+name+'\n}}';
+  const raw=['','旧版甲','旧版乙','2026年9月修改版'].map(make).join('\n').slice(0,-2)+'|}';
+  const generals=new Map([['测试武将',parseGeneral(general)]]);
+  const p=page(3223,'凤魄',raw);p.revisions[0].revid=43260;
+  const rows=parseSkills(p,generals);
+  assert.equal(rows.length,4);
+  assert.ok(rows.every(x=>x.repair==='terminal-table-close'));
+  p.revisions[0].revid++;
+  assert.throws(()=>parseSkills(p,generals),/Unclosed/);
+  p.revisions[0].revid--; p.title='新页面';
+  assert.throws(()=>parseSkills(p,generals),/Unclosed/);
+});
