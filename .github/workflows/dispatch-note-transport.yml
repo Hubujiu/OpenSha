@@ -1,0 +1,16 @@
+name: Private note transport (synthetic only)
+on:
+  pull_request:
+    paths:
+      - 'tools/hero-dispatch-checkpoint/note-transport*'
+      - '.github/workflows/dispatch-note-transport.yml'
+  workflow_dispatch:
+jobs:
+  synthetic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test tools/hero-dispatch-checkpoint/note-transport.test.mjs tools/hero-dispatch-checkpoint/index.test.mjs tools/hero-dispatch-executor/guard.test.mjs
