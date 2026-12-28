@@ -212,3 +212,14 @@ HOLD. The empty-pending strict finish is unchanged for standalone tests.
 This draft adds combined real-Chrome glue/cancellation/microtask and
 bounded-pending tamper tests, but those changes have not yet been run.
 Await the other validated scheduler modules and one final scoped test.
+
+## Combined independent validated helper glue
+
+Actual narrow original-source evidence: DB #196 62e1bcfe3c002dcfc010b67c4286840618e51e76, blob1b0e3791328c2f7eb49f75fe9b9ba2ceaa3d8b61, run52219398985/job161481497659 (bounded exact native timer identity); voice dd584d471068b4c2845b452e946bbacbcd6b6c08 blob648d369dd70f9a0ec4a36e658c8a8030c6695cf0 (real original cache microtask); engine 232481fdfb43622a219ec4b3bede5020dfcb46a0 blob98331fd66b07f863638e71ddfedc0c9c68cd1ed0, run52219449345/job161481663447 (real actual original RAF `$elementGoto` and declared helper boundaries). All three helper files are copied byte-for-byte. The timer helper's independently tested `captureBoundary` seals the same native callback with actual source history/state and actual pending microtask/RAF registration descriptors; schedule/occurrence and callback identity are independently cross-checked. Original source-generated RAF sites are allowed only at exact independently inspected expressions, tied to the generated file hashes and original source blobs; unknown schedules and cancellations remain HOLD. Direct native Promise resolver callbacks remain unsupported in this production candidate; #194 proved only a tightly scoped wrapper, not an actual production invocation.
+
+A separate glue-only scoped workflow first validates the combined Node and
+real Chromium fixtures, including actual timeout, interval, native microtask,
+RAF/cancel, exact bounded pending snapshot and altered input/occurrence
+rejection. It fetches no upstream game assets, builds no original App and
+does not run an identity match. Only after this exact glue gate is green
+may the original App scope run once. No gameplay or main branch is changed.

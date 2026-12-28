@@ -1,0 +1,32 @@
+name: Noname combined host replay glue only
+on:
+  push:
+    branches: ['dot/noname-controlled-integration-draft']
+    paths:
+      - '.github/workflows/noname-combined-replay-glue.yml'
+      - 'tools/noname-identity-oracle/**'
+permissions:
+  contents: read
+jobs:
+  glue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Run combined local Node and actual isolated Chrome fixtures
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/noname-combined-glue"
+          mkdir -p "$work"
+          cd "$work"
+          npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          cp "$GITHUB_WORKSPACE/tools/noname-identity-oracle/"{run,browser-replay-adapter,tape-contract.test,controlled-host-timer,controlled-host-microtask,controlled-host-raf,controlled-glue.test}.mjs .
+          for f in *.mjs; do node --check "$f"; done
+          node tape-contract.test.mjs
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          timeout 90s node controlled-glue.test.mjs

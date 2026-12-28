@@ -57,12 +57,13 @@ jobs:
           mkdir -p "$RUNNER_TEMP/noname-identity-driver"
           cd "$RUNNER_TEMP/noname-identity-driver"
           npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.51.1
-          cp "$GITHUB_WORKSPACE/tools/noname-identity-oracle/"{run,browser-replay-adapter,tape-contract.test,physical-checker,controlled-host-timer,controlled-host-microtask,controlled-glue.test}.mjs .
+          cp "$GITHUB_WORKSPACE/tools/noname-identity-oracle/"{run,browser-replay-adapter,tape-contract.test,physical-checker,controlled-host-timer,controlled-host-microtask,controlled-host-raf,controlled-glue.test}.mjs .
           node --check run.mjs
           node --check browser-replay-adapter.mjs
           node tape-contract.test.mjs
           node --check controlled-host-timer.mjs
           node --check controlled-host-microtask.mjs
+          node --check controlled-host-raf.mjs
           export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
           node controlled-glue.test.mjs
       - name: Build original pinned production source packages, no protected media
@@ -111,6 +112,7 @@ jobs:
           export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
           test -n "$NONAME_MICROTASK_SITE" && test -n "$NONAME_MICROTASK_GENERATED_SHA256"
           printf 'PINNED_MICROTASK_SITE %s %s\n' "$NONAME_MICROTASK_SITE" "$NONAME_MICROTASK_GENERATED_SHA256"
+          printf 'PINNED_RAF_SITES %s %s\n' "$NONAME_RAF_SITES" "$NONAME_RAF_SOURCE_PINS"
           set +e
           timeout 510s node "$RUNNER_TEMP/noname-identity-driver/run.mjs"
           rc=$?
