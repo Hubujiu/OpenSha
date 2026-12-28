@@ -62,7 +62,7 @@ try{
  }
  const nativeHistory=()=>game.getAllGlobalHistory('everything').map(e=>({name:e.name,player:e.player?.playerid??null,source:e.source?.playerid??null,parent:e.parent?.name??null,trigger:e.triggername??null,type:e.type??null,cards:ids(e.cards),visible:e.visible===true,finished:!!e.finished,cancelled:!!e._cancelled}));
  const movement=()=>game.getAllGlobalHistory('cardMove').map(e=>({name:e.name,player:e.player?.playerid??null,parent:e.parent?.name??null,cards:ids(e.cards),hs:ids(e.hs),type:e.type??null,destination:e.position===ui.discardPile?'discard':e.position===ui.special?'special':e.position===ui.cardPile?'pile':e.position===ui.ordering?'ordering':null,visible:e.visible===true}));
- const known=c=>({owner:get.owner(c)?.playerid??null,position:get.position(c,true)??null,viewers:seats.map(p=>c.isKnownBy(p)===true),everyone:c.isKnownBy(null)===true,removing:c.classList.contains('removing')});
+ const known=c=>({owner:get.owner(c)?.playerid??null,position:get.position(c,true)??null,viewers:seats.map(p=>c.isKnownBy(p)===true),removing:c.classList.contains('removing')});
  const names=['drawBefore','drawBegin','drawAfter','drawCancelled','gainBefore','gainBegin','gainAfter','loseBefore','loseAfter','discardBefore','discard','discardAfter'];
  for(const n of names){
   const id='fixture_probe_'+n;A.skills.push(id);lib.translate[id]=id;lib.translate[id+'_info']='Synthetic read-only native trigger observation';
