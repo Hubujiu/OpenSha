@@ -7,7 +7,7 @@ import { join } from "node:path";
 const require=createRequire(new URL("../.nsh/art-tools/task.cjs",import.meta.url));
 const ffmpeg=process.env.FFMPEG || require("@ffmpeg-installer/ffmpeg").path;
 const src=process.env.OPEN_SHA_MASTERS || ".nsh/art-source";
-const out=process.argv[2] || ".nsh/art-tools/preview";
+const out=process.argv.slice(2).find(arg=>arg!=="--music-only") || ".nsh/art-tools/preview";
 const rate=24000;
 for(const d of ["art/music","art/sfx","art/voice",out]) mkdirSync(d,{recursive:true});
 function encode(...args){
@@ -28,13 +28,27 @@ function wave(pcm){
   header.writeUInt32LE(pcm.length,40);
   return Buffer.concat([header,pcm]);
 }
-for(const [id,length,gain] of [["river",68,2.45],["march",84,1.48]]){
+// Each score has eight extra seconds. Fold the opening under the retreat
+// and put the playback boundary inside the same sustained phrase.
+for(const [id,length,gain,delay,steps] of [
+  ["river",68,"0.75-0.17*clip((t-40)/10,0,1)",31000,14],
+  ["march",84,"3.6-1.6*clip((t-40)/30,0,1)",49000,17],
+]){
   const file=join(out,id+".wav");
-  encode("-i",join(src,id+".wav"),"-af","volume="+gain+",afade=t=in:d=0.018,afade=t=out:st="+(length-.7)+":d=0.7",file);
+  const mix=[
+    `[0:a]volume='${gain}':eval=frame,afade=t=out:st=${length-6}:d=14:curve=qsin,asplit[a][b]`,
+    "[a]atrim=start=8,asetpts=PTS-STARTPTS[body]",
+    "[b]atrim=end=8,asetpts=PTS-STARTPTS[head]",
+    "[body][head]acrossfade=d=8:c1=qsin:c2=qsin[score]",
+    `[1:a]highpass=f=85,volume=${steps}dB,afade=d=2,afade=t=out:st=14:d=4,adelay=${delay}:all=1[army]`,
+    "[score][army]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.86:level=false:latency=true",
+  ].join(";");
+  encode("-i",join(src,id+".wav"),"-i",join(src,"army.wav"),"-filter_complex",mix,file);
   preview(id,readFileSync(file));
   // One streaming stereo track at a time. Use joint stereo to preserve the room sound.
   encode("-i",file,"-codec:a","libmp3lame","-ar","32000","-b:a","96k","-map_metadata","-1","art/music/"+id+".mp3");
 }
+if(process.argv.includes("--music-only")) process.exit(0);
 const masters=new Map();
 function mono(name){
   if(!masters.has(name)) masters.set(name,execFileSync(ffmpeg,["-v","error","-i",join(src,name+".wav"),
@@ -80,6 +94,7 @@ function shot(name,from,to,key,voice=false){
   return pcm;
 }
 const foley={
+  latch:[.038,.61],
   cup:[.105,.46], snap:[2.115,2.84], snatch:[4.205,5.10], parry:[6.065,7.17],
   lute:[8.065,9.78], paper:[10.105,10.53], cinder:[14.12,15.96], harvest:[18.16,19.14],
   links:[20.095,21.45], rations:[22.105,22.68], forge:[24.10,24.49], seal:[26.10,26.56]
@@ -90,11 +105,12 @@ const cards=["诸葛连弩","青釭剑","雌雄双股剑","寒冰剑","古锭刀
 const begins=[.31,.22,.32,.27,.33,.21,.17,.892,.22,.21,.22,.21,.23,.21,.23,.23,.24,.20,.23,.13,.17,.17,.20,.21];
 const ends=[1.82,1.68,1.73,1.56,1.69,1.79,1.75,1.77,1.66,1.73,1.78,1.73,1.17,1.21,1.69,1.68,1.78,1.75,1.09,1.71,1.11,1.70,1.15,1.74];
 const gap=Buffer.alloc(rate*.32);
-preview("table",wave(Buffer.concat(Object.entries(foley).flatMap(([key,[from,to]])=>[shot("tablefx",from,to,key),gap]))));
+preview("table",wave(Buffer.concat(Object.entries(foley).flatMap(([key,[from,to]])=>[shot(key==="latch"?"latch":"tablefx",from,to,key),gap]))));
 preview("armory",wave(Buffer.concat(cards.flatMap((_,i)=>[
   shot([0,2,3,4,5].includes(i)?"steel":"gear",2.5*i+begins[i],2.5*i+ends[i],"voice"+i,true),gap]))));
+shot("wine",2.29,2.97,"voiceWine",true);
 imports.push("export const foley = { "+Object.keys(foley).join(", ")+" };",
   "export const voices: Readonly<Record<string,string>> = {",
-  ...cards.map((key,i)=>'  "'+key+'": voice'+i+','),"};","");
+  ...cards.map((key,i)=>'  "'+key+'": voice'+i+','),'  "酒": voiceWine,',"};","");
 writeFileSync("art/score.ts",imports.join("\n"));
-console.log(cards.length+" equipment calls, "+Object.keys(foley).length+" cues, two stereo scores");
+console.log(cards.length+" equipment calls, one wine call, "+Object.keys(foley).length+" cues, two stereo scores");

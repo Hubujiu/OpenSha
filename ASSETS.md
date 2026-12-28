@@ -5,6 +5,7 @@ OpenSha 的程序、构建脚本和 Lean 源码采用 [MIT](LICENSE)。项目原
 ## 素材范围
 
 - 原创插画、纸纹、图标、纹理、样牌和预览图包括 `art/` 中的图像、`style-review/masters/`、`style-review/assets/`、美术 skill 中的参考图，以及根目录的宴饮图、标题和开始按钮图。
+- 开场沿用宴饮原画。ImageGen 补绘了 `art/ui/toast-plate.webp` 中的闭眼表情和手臂、发带后方的景物，并绘制了启动键及横竖屏大厅背景 `pavilion.webp`、`pavilion-tall.webp`。模式入口使用项目原有武将图。动画由 [宴饮场景](ui/banquet.tsx) 和 [光尘层](ui/atmosphere.tsx) 实时合成，关闭动效时显示静态原画。
 - `art/sfx/` 存放原创短音效，`art/voice/` 存放普通话装备语音，`art/music/` 存放原创配乐《江雾》和《渡阵》。
 - 图像和声音的创作使用了生成式工具。第五稿的图像母稿用内置 ImageGen 制作，[提示词记录](style-review/prompts.json)与制版脚本分开存放。短音效、语音和配乐由 Sound 生成后剪辑、调整响度并导出。运行时直接使用仓库里的成品，无需生成服务。新音频的[处理脚本](tools/sound.mjs)和[资源索引](art/score.ts)随代码维护，私有声线和母带未随仓库分发。
 

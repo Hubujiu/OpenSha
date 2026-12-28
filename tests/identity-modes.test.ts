@@ -306,6 +306,7 @@ test("a failed replacement write keeps the previous data and reports the in-memo
   await app.press("启动游戏");
   await app.press("id:group-1"); // Single duel, with a short deterministic bot game.
   await app.press("id:new");
+  app.clock!.setSystemTime(61);
   await app.press("id:replace");
   await app.press("id:general-0");
   await app.press(app.shows("id:prompt-menu") ? "id:prompt-menu" : "id:menu");

@@ -20,10 +20,11 @@ export const panel = { backgroundColor: "#17191afa", borderWidth: 1, borderColor
 
 export function button(id: string, text: string, press: () => void, highlighted = false, enabled = true, slim = false) {
   return <View testID={id} role="button" accessibilityLabel={text} onPress={press} disabled={!enabled}
-    class="items-center justify-center active:opacity-70"
+    class="items-center justify-center"
+    activeStyle={{transform:[{translateY:2},{scale:.97}],opacity:.82,boxShadow:"0 0 0 #00000000"}}
     style={{ backgroundColor: highlighted ? "#912d1a" : "#272522",
       backgroundImage: highlighted ? "linear-gradient(180deg,#bc4a2c,#802213)" : "linear-gradient(180deg,#38352e,#1d1c1a)",
-      borderRadius: 5, borderColor: highlighted ? gold : line, borderWidth: 1,
+      boxShadow:"0 3px 0 #100b08", borderRadius: 5, borderColor: highlighted ? gold : line, borderWidth: 1,
       opacity: enabled ? 1 : .46, height: slim ? 34 : 44, paddingHorizontal: slim ? 11 : 19 }}>
     <Text style={{ color: highlighted ? ivory : gold, fontSize: slim ? 14 : 17, fontWeight: 600 }}>{text}</Text>
   </View>;

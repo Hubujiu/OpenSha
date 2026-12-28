@@ -6,7 +6,7 @@ import type { Action } from "../engine/model.ts";
 import { perspective } from "../engine/view.ts";
 import { identity } from "../standard/identity.ts";
 import { contest,contestById,forms } from "../standard/contest.ts";
-import type { Scenario } from "../engine/cards.ts";
+import type { General,Scenario } from "../engine/cards.ts";
 import { sealScenario } from "../engine/ruleset/pack.ts";
 import type { Contest } from "../engine/contest/types.ts";
 
@@ -69,14 +69,15 @@ export function automatic(m: Match) {
 
 // A human choice and the rest of the hidden draft publish atomically.
 // On failure retain the snapshot the user was looking at before this call.
-export function localDecision(m: Match, input?: Action): Submission {
+export function localDecision(m: Match, input?: Action, nominee?:General|null): Submission {
   const prompt = m.state.prompt;
   if (!prompt) return {accepted:false,match:m,reason:"Match has ended"};
   try {
     const action = input ?? chooseBotAction(perspective(m.state,prompt.actor));
     const decision = trySubmit(m,action);
     if (!decision.accepted) return decision;
-    return {accepted:true,match:draftBots(decision.match)};
+    const next=draftBots(decision.match);
+    return {accepted:true,match:nominee && m.state.draft ? deployNominee(next,nominee) : next};
   } catch (error) {
     return {accepted:false,match:m,reason:error instanceof Error ? error.message : String(error)};
   }
@@ -91,4 +92,29 @@ export function startTable(index: number, seed: number,opener=0) {
   const game=layouts[index];
   if(opener && game.contest!=="auction")throw new Error("Unexpected bid");
   return draftBots(newMatch(opener?contest("auction",localRulePack,opener):game, seed));
+}
+
+// A nomination is a local opening preference. Accept only a normal deal
+// offering that hero to this seat. The save remains an ordinary seed and
+// legal choices, including in modes with faction or first-seat restrictions.
+export function nominatedTable(index:number,seed:number,opener:number,hero:General) {
+  for(let i=0;i<256;i++){
+    const game=startTable(index,(seed+Math.imul(i,0x9e3779b9))>>>0,opener);
+    const v=perspective(game.state,0);
+    // In relay and tandem reserve a private recruit so the player still
+    // decides all contested picks. The opponent cannot take this hero.
+    const pool=v.contest?.bidding?v.contest.recruits:v.candidates;
+    if(pool.some(h=>h.name===hero.name))return deployNominee(game,hero);
+  }
+  throw new Error("No compatible opening");
+}
+
+function deployNominee(game:Match,hero:General) {
+  if(!game.state.draft)return game;
+  const v=perspective(game.state,0);
+  if(v.prompt?.kind!=="draft" || v.contest?.bidding || v.players[0].general)return game;
+  const index=v.candidates.findIndex(h=>h.name===hero.name);
+  const pick=v.actions.find(a=>a.type==="choose" && a.index===index);
+  if(!pick)throw new Error("Reserved general missing");
+  return draftBots(submit(game,pick));
 }

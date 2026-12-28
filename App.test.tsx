@@ -9,6 +9,8 @@ import { automatic, draftBots, load, SAVE_KEY, saveQueue, startTable } from "./u
 async function start(app: App) {
   await app.press("启动游戏");
   await app.waitFor("id:new");
+  // Keep the deal deterministic even when the lobby animation advances the clock.
+  app.clock!.setSystemTime(1);
   await app.press("id:new");
   await app.waitFor("id:general-0");
   await app.press("id:general-0");
@@ -240,4 +242,30 @@ test("taking control back stops all pending auto actions", async () => {
   await app.waitUntil(()=>!!app.storage()[SAVE_KEY]);
   expect(load(app.storage()[SAVE_KEY]).moves.length).toBe(5);
   expect(app.shows("id:pass")).toBe(true);
+});
+
+test("the lobby keeps the selected mode and start action centred on rotation with a saved game",async()=>{
+  const match=startTable(1,1);
+  const text=encode(draftBots(submit(match,legalActions(match.state)[0])));
+  const app=await open("./App.tsx",{width:1280,height:720,clock:{time:1},storage:{[SAVE_KEY]:text}});
+  await app.press("启动游戏");
+  await app.waitFor("id:resume");
+  await app.press("id:group-5");
+  await app.press("id:mode-32");
+  for(const [width,height] of [[1280,720],[844,390],[390,844],[320,568],[568,320]]){
+    await app.setViewport(width,height);
+    for(const id of ["lobby","new","mode-detail"]){
+      const box=app.layout("id:"+id)!;
+      expect(Math.abs(box.x+box.width/2-width/2)<1).toBe(true);
+      expect(box.clipped).toBe(false);
+    }
+    expect(app.accessibility("id:mode-32")?.selected).toBe(true);
+    expect(app.layout("id:mode-31")!.y===app.layout("id:mode-32")!.y).toBe(width>height);
+    expect(app.layout("id:home")!.y>=0).toBe(true);
+    const begin=app.layout("id:new")!;
+    expect(begin.y+begin.height<=height).toBe(true);
+  }
+  await app.press("id:new");
+  await app.press("id:keep");
+  expect(app.storage()[SAVE_KEY]).toBe(text);
 });

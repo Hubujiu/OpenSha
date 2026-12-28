@@ -86,6 +86,8 @@ test("a cancelled draft keeps the old save, including a partially selected bench
   await app.press("启动游戏");
   await app.press("id:group-1");
   await app.press("id:mode-6");
+  // Keep the same opening hand regardless of entrance animation duration.
+  app.clock!.setSystemTime(1);
   await app.press("id:new");
   await app.press("id:general-0");
   await app.waitUntil(()=>!!app.storage()[SAVE_KEY]);

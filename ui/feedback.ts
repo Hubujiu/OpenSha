@@ -8,7 +8,7 @@ export type Clip = keyof typeof clips | keyof typeof foley;
 // Pure presentation decisions. The renderer sees exactly the public event
 // stream and the viewing seat's own cards. Never consult a future game step.
 export type Accent = "steel" | "fire" | "thunder" | "leaf" | "petal" | "wind" | "gold" | "jade";
-export type Cue = { sound: Clip; accent: Accent; speed: number; seat?: number; hit?: number; call?: string };
+export type Cue = { sound: Clip; accent: Accent; speed: number; seat?: number; hit?: number; call?: string; seq?:number; links?:number[]; changes?:{seat:number;amount:number}[] };
 const cue = (sound: Clip, accent: Accent, speed = 1): Cue => ({sound,accent,speed});
 export function cardCue(c: Card): Cue {
   return {...effectCue(c),call:c.name};
@@ -112,14 +112,23 @@ export function shownPlay(v: Perspective, e: GameEvent) {
 export function moveCue(v: Perspective, after: number): Cue | undefined {
   // Prioritize the played effect over incidental movement and damage.
   const events = v.events.filter(e=>e.seq>after);
+  const links=events.flatMap(e=>e.type==="link" && e.active ? [e.actor] : []);
+  const changes=events.flatMap(e=>e.type==="damage" || e.type==="loseHp" || e.type==="heal"
+    ? [{seat:e.actor,amount:e.type==="heal"?e.amount:-e.amount}] : []);
+  const main=eventCue(v,events);
+  return main && {...main,links,changes};
+}
+
+function eventCue(v:Perspective,events:GameEvent[]): Cue | undefined {
   const actors=events.filter(e=>"actor" in e);
   const hit=actors.findLast(e=>e.type==="damage"||e.type==="loseHp");
   const play=events.findLast(e=>e.type==="play"||e.type==="respond"||e.type==="recast");
   const shown=play && shownPlay(v,play);
   if(shown){
     const chosen=play?.type==="recast"?{...cue("forge","steel"),call:"重铸"}:cardCue(shown.printed);
-    return {...chosen,seat:shown.actor,hit:hit?.actor};
+    return {...chosen,seat:shown.actor,hit:hit?.actor,seq:play!.seq};
   }
+  if(events.some(e=>e.type==="link"))return cue("links","steel");
   if(hit) return {...cue("block","fire"),hit:hit.actor};
   const skill=events.findLast(e=>e.type==="skill");
   if(skill && v.players[skill.actor]?.general) return {...heroCue(v.players[skill.actor].general!),seat:skill.actor};

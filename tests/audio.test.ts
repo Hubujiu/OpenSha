@@ -27,7 +27,7 @@ test("162 physical cards, 45 faces, conversions and recasts use public cues",()=
   expect(pack.length).toBe(162);
   expect(names.size).toBe(45);
   expect(tones.size).toBe(45);
-  expect([...equipment].sort()).toEqual(Object.keys(voices).sort());
+  expect([...equipment,"酒"].sort()).toEqual(Object.keys(voices).sort());
   const a=setup([["桃"]]);hero(a,0,"关羽");
   const red=play(a,"杀",1);
   expect(moveCue(perspective(red,1),a.sequence)).toMatchObject({call:"杀",sound:"blade"});
@@ -84,7 +84,7 @@ test("gallery audition routes all voices and evicts old clips",async()=>{
     await app.press("id:tile-"+i);
   }
   const [n,unique,live,peak]=counts();
-  expect(unique).toBe(24);
+  expect(unique).toBe(25);
   expect(live<=14 && peak<=16).toBe(true);
   await app.press("id:voice");
   await app.press("id:replay");

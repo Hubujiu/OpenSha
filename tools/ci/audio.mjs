@@ -79,7 +79,7 @@ const files=["sfx","voice"].flatMap(dir=>readdirSync("art/"+dir).filter(n=>/\.(w
 const imports=["clips.ts","score.ts"].flatMap(n=>
   [...read(n).toString("utf8").matchAll(/from "\.\/([\w/]+\.(?:wav|mp3))"/g)].map(m=>m[1]));
 assert.deepEqual(files.sort(),imports.sort(),"Orphan or missing cues");
-assert.equal(files.length,50);
+assert.equal(files.length,52);
 const effects=files.map(f=>f.endsWith(".wav")?checkPcm(f):checkCompressed(f)).reduce((a,b)=>a+b,0);
 const music=checkScore("river",68)+checkScore("march",84);
 const total=music+effects;
