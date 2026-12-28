@@ -121,3 +121,26 @@ unknown timer inputs are not coerced twice or silently accepted. Added
 small timer argument and rejection checks, exact generated caller
 source and bounded failed-resource path/MIME reporting; production TS
 transport errors are not ignored or patched into success.
+
+## Unexecuted controlled-replay integration draft
+
+This separate task draft does not run full App CI and is not an accepted
+controlled scheduler. It preserves the sixth true production record
+(b52dea3 receipt) and exact failure. Prepared collection changes bind
+the tape identity to source-tree/lock/config/candidate/browser/timezone,
+freeze the first replay fault ordinal and token, preserve raw wrapper
+stacks separately from exact source/native/unknown frame sequences,
+record actual `onover` local perspective and same-callback terminal state,
+and classify the original initial root sentinel only if exact native
+source object identity, manager, finished/unstaged state and actual
+first root transition are observed. The original `initialGameEvent()`
+anchor is init/index.ts blob 60c482a4c2307dddf9243f9de8d18424d2b16517
+line 37, GameEvent.ts blob c5282df24855b47bd60eaf3774230a2ffbabc640,
+and GameEventManager.ts blob e4794554f55676e28ba401bdac876f5f6b1d08dc.
+
+The remaining controlled timeout helper is being independently validated
+against real Chrome using actual source `onfree` callbacks; it is not
+implemented by changing gameplay or making synthetic source events.
+Do not use this draft as strict-replay evidence. No new full App has run;
+the current independent candidate continues to be 3893ac2 with full
+record and failed replay.

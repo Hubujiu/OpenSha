@@ -27,18 +27,33 @@ export async function installReplay(identity,expected=null,{preverified=false,sh
   if(!equal(expected.identity,identity))throw Error("match/source identity mismatch");
   if(!preverified&&expected.digest!==await sha256(json({identity:expected.identity,entries:expected.entries})))throw Error("tape digest mismatch");
  }
- const entries=[];let pos=0,active=true,fault=null,bytes=0; const utf8=new TextEncoder();
+ const entries=[];let pos=0,active=true,fault=null,faultDetail=null,bytes=0; const utf8=new TextEncoder();
  let activeTimer=null;
- const observed=()=>({frames:globalThis.__oracleSourceFrames?.()??[],ambient:globalThis.__oracleAmbient?.()??null,timer:activeTimer,announced:globalThis.__nativeSwitches?.length??0});
- const fail=message=>{fault??=message;throw Error(fault);};
+ const rawStackObservations=[];let rawStackBytes=0;
+ const observeStack=()=>{
+  const e=globalThis.__oracleStackEvidence?.()??{raw:globalThis.__oracleSourceFrames?.()??[],source:[],native:[],harness:[],unknown:[]};
+  const row={ordinal:pos,raw:e.raw,harness:e.harness};
+  rawStackBytes+=utf8.encode(json(row)).length;
+  if(rawStackObservations.length>=maxEntries||rawStackBytes>maxBytes)fail('raw stack evidence bound at '+pos);
+  rawStackObservations.push(row);
+  // Keep source/native frame order and exact unknown frame strings. Only
+  // test wrapper locations are excluded from the semantic record;
+  // their full raw stacks are retained separately for diagnostic comparison.
+  return {sourceFrames:e.source,nativeFrames:e.native,unknownFrames:e.unknown};
+ };
+ const observed=()=>({...observeStack(),ambient:globalThis.__oracleAmbient?.()??null,timer:activeTimer,announced:globalThis.__nativeSwitches?.length??0});
+ const summarizeEntry=e=>e?{ordinal:e.ordinal,kind:e.kind,api:e.value?.api??null,token:e.value?.token??null,source:typeof e.value?.source==='string'?e.value.source:e.value?.source?.site??null}:null;
+ const fail=(message,actual=null)=>{if(!fault){fault=message;faultDetail={ordinal:pos,expected:summarizeEntry(expected?.entries[pos]),actual:summarizeEntry(actual)};}throw Error(fault);};
  const mark=(kind,value)=>{
   if(!active)return value;
+  if(fault)throw Error(fault);
   strict(value);const e=clean({ordinal:pos,kind,value});
-  if(expected&&!equal(e,expected.entries[pos]))fail("replay mismatch at "+pos+" "+kind+" expectedKind="+(expected.entries[pos]?.kind??"end"));
+  if(expected&&!equal(e,expected.entries[pos]))fail("replay mismatch at "+pos+" "+kind+" expectedKind="+(expected.entries[pos]?.kind??"end"),e);
   bytes+=utf8.encode(json(e)).length;if(pos>=maxEntries||bytes>maxBytes)fail('tape bound at '+pos);entries.push(e);pos++;return value;
  };
  function read(kind,provider,ok){
   if(!active)return provider();
+  if(fault)throw Error(fault);
   const source=callsite(),next=expected?.entries[pos];
   if(expected&&(next?.kind!==kind||next.value.source!==source))fail("source call order mismatch at "+pos+" "+kind+" expectedKind="+(next?.kind??"end")+" source="+source);
   const value=expected?next.value.value:provider();
@@ -73,6 +88,7 @@ export async function installReplay(identity,expected=null,{preverified=false,sh
   const nativeSet=globalThis[setKey].bind(globalThis),nativeClear=clearKey&&globalThis[clearKey]?.bind(globalThis);
   patch(globalThis,setKey,function(callback,...args){
    if(!active)return nativeSet(callback,...args);
+   if(fault)throw Error(fault);
    if(typeof callback!=="function")fail("unsupported string timer");
    const token=++timerOrdinal,source=callsite();
    let delay=null;
@@ -107,7 +123,8 @@ export async function installReplay(identity,expected=null,{preverified=false,sh
   if(fault){restore();throw Error(fault);}
   if(expected&&pos!==expected.entries.length){restore();throw Error("unconsumed tape entries "+pos+"/"+expected.entries.length);}
   restore();
-  return {identity,entries,digest:await sha256(json({identity,entries})),bytes,scope:"full app observed boundary; strict replay gate independent",fullMatchAccepted:false};
+  const rawStackDigest=await sha256(json(rawStackObservations));
+  return {identity,entries,rawStackDigest,rawStackBytes,rawStackCount:rawStackObservations.length,digest:await sha256(json({identity,entries})),bytes,scope:"full app observed boundary; strict replay gate independent",fullMatchAccepted:false};
  }
- return {mark,finish,restore,firstFault:()=>fault,diagnostic:()=>({count:pos,bytes,fault:!!fault,ordinal:fault?pos:null,nonFiniteDelays:entries.filter(e=>e.kind==='schedule'&&e.value?.delay&&e.value.delay.numberKind!=='finite').slice(0,30).map(e=>({ordinal:e.ordinal,source:e.value.source,numberKind:e.value.delay.numberKind,kind:e.value.delay.kind})),lastEntries:entries.slice(-8).map(e=>({ordinal:e.ordinal,kind:e.kind,source:e.value?.source??null}))})};
+ return {mark,finish,restore,firstFault:()=>fault,diagnostic:()=>({count:pos,bytes,rawStackCount:rawStackObservations.length,rawStackBytes,fault:!!fault,ordinal:fault?faultDetail?.ordinal:null,faultDetail,nonFiniteDelays:entries.filter(e=>e.kind==='schedule'&&e.value?.delay&&e.value.delay.numberKind!=='finite').slice(0,30).map(e=>({ordinal:e.ordinal,source:e.value.source,numberKind:e.value.delay.numberKind,kind:e.value.delay.kind})),unknownStackEntryCount:entries.filter(e=>e.value?.unknownFrames?.length).length,lastEntries:entries.slice(-8).map(e=>({ordinal:e.ordinal,kind:e.kind,source:e.value?.source??null}))})};
 }
