@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 529f1d9633cbec3c6fa14f8e284d8093735a067d
+          ref: 20264f467f6be3ccfdf4d4a2b6d84e7b70f5c359
           fetch-depth: 1
           persist-credentials: false
           sparse-checkout: |
@@ -29,8 +29,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = 529f1d9633cbec3c6fa14f8e284d8093735a067d
-          test "$(git rev-parse HEAD^{tree})" = 8393cecddd3911457b7fcc6d0d16d44152fd70ca
+          test "$(git rev-parse HEAD)" = 20264f467f6be3ccfdf4d4a2b6d84e7b70f5c359
+          test "$(git rev-parse HEAD^{tree})" = b24edb26be114d9a0879a840d8f40be7748b34d3
           out="$RUNNER_TEMP/api-shape"
           matrix="$RUNNER_TEMP/matrix-artifact"
           shapes="$RUNNER_TEMP/shape-artifact"
