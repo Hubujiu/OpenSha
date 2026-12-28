@@ -1,0 +1,3 @@
+# Noname source-only scheduler inventory
+
+Pinned 8bacf20 / 295b698, same code/style/build lock as production identity experiments. No media, build, browser, or original gameplay execution. AST-based syntactic callsites and direct lexical Promise resolver detection are static evidence, not proof of execution or absence of dynamic bindings. Source callsite list, scope, lexical conditions, literal import closure, unresolved dynamic imports and other references are emitted in machine JSON. Actual observed module labels explicitly do not mark each reported callsite executed. This independent audit never changes admission gates or source rules.

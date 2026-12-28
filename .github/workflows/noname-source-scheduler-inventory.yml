@@ -1,0 +1,67 @@
+name: Noname source scheduler static inventory
+on:
+  push:
+    branches: ['dot/noname-scheduler-source-inventory']
+    paths:
+      - '.github/workflows/noname-source-scheduler-inventory.yml'
+      - 'tools/noname-scheduler-inventory/**'
+permissions:
+  contents: read
+jobs:
+  source-inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Materialize exact upstream source and style paths, no media
+        shell: bash
+        run: |
+          set -euo pipefail
+          native="$RUNNER_TEMP/noname-identity-source"
+          lock="$RUNNER_TEMP/noname-identity-code-lock.txt"
+          git init -q "$native"
+          git -C "$native" remote add origin https://github.com/libnoname/noname.git
+          git -C "$native" config remote.origin.promisor true
+          git -C "$native" config remote.origin.partialclonefilter blob:none
+          ref=8bacf20aa4be118c50b573678a53b12bf7e34280
+          git -C "$native" fetch --no-tags --depth=1 --filter=blob:none origin "$ref"
+          test "$(git -C "$native" rev-parse "$ref^{tree}")" = 295b698d6407be077fbb1d3b25c6d5237e4f1490
+          git -C "$native" ls-tree -r "$ref" | python3 -c 'import re,sys
+          for line in sys.stdin:
+              header,path=line.rstrip("\n").split("\t",1)
+              mode,kind,blob=header.split()
+              if kind!="blob": continue
+              root=path in {"package.json","pnpm-lock.yaml","pnpm-workspace.yaml","tsconfig.json","LICENSE"}
+              app=path in {"apps/core/index.html","apps/core/noname.js","apps/core/package.json","apps/core/pnpm-lock.yaml","apps/core/vite.config.ts","apps/core/tsconfig.json","apps/core/tsconfig.types.json"}
+              code=bool(re.match(r"^apps/core/(noname|card|character|mode|game|layout|theme|scripts|typings)/.*\.(js|ts|vue|css|html|json)$",path))
+              package=bool(re.match(r"^packages/(fs|jit)/(package\.json|pnpm-lock\.yaml|tsup\.config\.ts|tsconfig\.json|build\.ts|public/[^/]+\.ts|src/.*\.(js|ts|json))$",path))
+              if root or app or code or package: print(blob,path)' > "$lock"
+          awk '{print "/"$2}' "$lock" | git -C "$native" sparse-checkout set --no-cone --stdin
+          git -C "$native" checkout --detach "$ref"
+          while read -r blob path; do test "$(git -C "$native" hash-object "$path")" = "$blob" || { echo "blob mismatch $path"; exit 1; }; done < "$lock"
+          test -z "$(find "$native/apps/core" -type f \( -iname '*.mp3' -o -iname '*.wav' -o -iname '*.ogg' -o -iname '*.m4a' -o -iname '*.png' -o -iname '*.jpg' -o -iname '*.webp' \) -print)"
+          printf 'SOURCE_ROOT=%s\nCORE_SOURCE_ROOT=%s/apps/core\nCORE_SOURCE_LOCK=%s\n' "$native" "$native" "$lock" >> "$GITHUB_ENV"
+          echo "PINNED_CODE_FILES $(wc -l < "$lock")"
+      - name: Run exact source-only AST inventory, no original App execution
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/source-inventory-tools"
+          cd "$RUNNER_TEMP/source-inventory-tools"
+          npm install --no-save --ignore-scripts --no-audit --no-fund typescript@5.9.3
+          export TS_COMPILER_PATH="$PWD/node_modules/typescript/lib/typescript.js"
+          node --check "$GITHUB_WORKSPACE/tools/noname-scheduler-inventory/scan.mjs"
+          node "$GITHUB_WORKSPACE/tools/noname-scheduler-inventory/scan.mjs" --self-test
+          export OUT_JSON="$RUNNER_TEMP/noname-source-scheduler-inventory.json"
+          node "$GITHUB_WORKSPACE/tools/noname-scheduler-inventory/scan.mjs"
+          sha256sum "$OUT_JSON"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: noname-source-scheduler-inventory
+          path: ${{ runner.temp }}/noname-source-scheduler-inventory.json
+          if-no-files-found: error
+          retention-days: 7
