@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 51f3044902cf0c3569ed6bb6bbdf3f0e161be1af
+          ref: 21e2fdea4113103659956a497bf85e0003de4d6e
           fetch-depth: 1
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -34,7 +34,7 @@ jobs:
           package-manager-cache: false
       - name: Exact source real seven host matches
         run: |
-          if ((git rev-parse HEAD) -ne '51f3044902cf0c3569ed6bb6bbdf3f0e161be1af') { throw 'Unexpected source' }
+          if ((git rev-parse HEAD) -ne '21e2fdea4113103659956a497bf85e0003de4d6e') { throw 'Unexpected source' }
           node tools/compare-preflight/real-yue.mjs --host-only
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Install pinned project toolchains
