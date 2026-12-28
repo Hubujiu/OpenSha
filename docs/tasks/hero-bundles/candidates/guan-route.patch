@@ -1,0 +1,64 @@
+--- a/ui/hero-voice.ts
++++ b/ui/hero-voice.ts
+@@ -142,4 +142,12 @@
+     const p=v.players[event.actor];
+     if(!p || p.concealed || p.general?.versionKey!==versionKey)return;
++    // Qingce can only be granted by this version's completed Hongju.
++    if(versionKey==="msgs-3120-classic" && skillId==="sk-3123"){
++      const grant=versionKey+"/sk-3122";
++      if(sourceId!=="sk-3122" || event.origin.branchId!=="base" || "kind" in event.origin ||
++        p.seat!==event.actor || p.partner || v.prompt?.kind==="draft" ||
++        !p.general.skills.includes(grant) || !p.spent?.includes(grant))return;
++      return {kind:"skill",versionKey,skillId,sourceId,branchId:"base"};
++    }
+     const printed=sourceId==="printed" && p.general.skills.includes(versionKey+"/"+skillId);
+     const granted=sourceId==="sk-265" && versionKey==="msgs-263-classic" && skillId==="sk-273" &&
+--- a/tools/verify-guan.mjs
++++ b/tools/verify-guan.mjs
+@@ -98,5 +98,5 @@
+   assert.deepEqual(speech.observe(view,g.sequence),[]);
+   assert.equal(speech.take(),undefined);
+-  assert.equal(observed.length,delta.filter(e=>e.origin.skillId!==qingce.id).length);
++  assert.equal(observed.length,delta.length);
+   for(const e of delta){
+     const id=e.origin.skillId,derived=id===qingce.id;
+@@ -104,7 +104,23 @@
+     assert.deepEqual(e.origin,{versionKey:guan,skillId:id,sourceId:derived?hongju.id:"printed",branchId:"base"});
+     const ticket=observed.find(x=>x.seq===e.seq);
+-    // #50 shared route has no authorization for sk-3122. Never fake a printed address.
++    assert.deepEqual(ticket.address,{kind:"skill",...e.origin});
++    assert.equal(ticket.available,false);
+     if(derived){
+-      assert.equal(ticket,undefined);
++      // Use the real public event and its restored public speaker. No clip or test audio.
++      const reject=(event=e,player={},prompt=view.prompt)=>{
++        const guard=pilotSpeech();guard.reset(mode.id,g.sequence);
++        const players=view.players.map(x=>x.seat===seat?{...x,...player}:x);
++        assert.deepEqual(guard.observe({...view,players,events:[event],prompt},g.sequence),[]);
++        assert.equal(guard.take(),undefined);
++      };
++      for(const patch of [{sourceId:"printed"},{sourceId:"derived"},{sourceId:"sk-265"},
++        {branchId:"unknown"},{kind:"death"}])reject({...e,origin:{...e.origin,...patch}});
++      reject(e,{spent:[]});
++      reject(e,{spent:["msgs-263-classic/sk-265"]});
++      reject(e,{general:{...view.players[seat].general,skills:[]}});
++      reject(e,{partner:view.players[seat].general});
++      reject(e,{seat:0});
++      reject(e,{}, {kind:"draft",actor:seat});
++      reject({...e,actor:0});
+       const step=q.options[a.index].steps[0];
+       assert.equal(step.stage,"clear");
+@@ -113,6 +129,4 @@
+       assert.ok(r.spent.includes(hongju.key));
+     }else{
+-      assert.deepEqual(ticket.address,{kind:"skill",...e.origin});
+-      assert.equal(ticket.available,false);
+       if(id===zhengrong.id){
+         const target=g.players[q.options[a.index].target],card=r.fields.at(-1);
+@@ -135,5 +149,5 @@
+     assert.deepEqual(guard.observe(perspective(resume(m).state,0),0),[]);
+     assert.equal(guard.take(),undefined);
+-    report.events.push({at:t.revision,seq:e.seq,...e.origin,route:derived?"blocked":"missing"});
++    report.events.push({at:t.revision,seq:e.seq,...e.origin,route:"missing"});
+   }
+ }
