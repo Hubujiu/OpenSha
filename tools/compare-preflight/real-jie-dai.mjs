@@ -13,7 +13,7 @@ const hostOnly=process.argv.includes("--host-only"),search=process.argv.includes
 const hash=s=>createHash("sha256").update(s).digest("hex");
 mkdirSync(dir,{recursive:true});
 function run(seed,policy="accept"){
- let m=newMatch(mode,seed),trace={initial:project(m.state),moves:[]};let offers=0,paid=[],targets=[],blocked=[],opposite=[],ride=[],restores=0,negatives=[],declined=0,expired=0;
+ let m=newMatch(mode,seed),trace={initial:project(m.state),moves:[]};let offers=0,rideCues=0,ambushCues=0,paid=[],targets=[],blocked=[],opposite=[],ride=[],restores=0,negatives=[],declined=0,expired=0;
  const corrupt=(name,s,t,c,fn)=>{const bad=structuredClone(t);fn(bad);assert.equal(jieDaiMatches(s,bad,c),false,name);assert.throws(()=>certify(s,bad,c));negatives.push({name,at:s.revision,bad});};
  for(let i=0;i<2000&&m.state.prompt;i++){
   const g=m.state,q=g.prompt,v=perspective(g,q.actor),before=project(g),tag=before.pilot.tag,draft=v.candidates.findIndex(h=>h.versionKey===version);
@@ -27,7 +27,9 @@ function run(seed,policy="accept"){
   }else if(tag==="daiPay"){
    const prefer=g.players.find(p=>p.seat!==q.actor&&p.role!==dai.role&&p.life==="alive"&&p.hand.some(i=>g.scenario.cards[i].name==="闪"));
    const opts=q.options.map(o=>o.card);let ix=0;
-   if(prefer){const dodge=prefer.hand.find(i=>g.scenario.cards[i].name==="闪"),same=opts.findIndex(i=>isBlack(g.scenario.cards[i])===isBlack(g.scenario.cards[dodge]));if(same>=0)ix=same;}
+   const desired=policy==="black"?true:policy==="red"?false:null;
+   if(desired!==null){const at=opts.findIndex(i=>isBlack(g.scenario.cards[i])===desired);if(at>=0)ix=at;}
+   else if(prefer){const dodge=prefer.hand.find(i=>g.scenario.cards[i].name==="闪"),same=opts.findIndex(i=>isBlack(g.scenario.cards[i])===isBlack(g.scenario.cards[dodge]));if(same>=0)ix=same;}
    a=v.actions[ix];
   } else if(tag==="daiTarget"){
    const black=isBlack(g.scenario.cards[g.jieDaiPaid]);const opts=q.options.map(o=>o.target);
@@ -39,9 +41,9 @@ function run(seed,policy="accept"){
     // Only a counterfactual copy is altered. The canonical game stays untouched.
     const unbanned=restore(mode,encode(m)).state;delete unbanned.jieDai.ban;
     const prevented=legalActions(unbanned).filter(a=>(a.type==="play"||a.type==="respond")&&(a.materials??[a.card]).length&&(a.materials??[a.card]).every(id=>isBlack(g.scenario.cards[id])===ban.black));
-    for(const x of prevented){assert.ok(!v.actions.some(y=>JSON.stringify(y)===JSON.stringify(x)));const r=trySubmit(m,x);assert.equal(r.accepted,false);assert.equal(encode(r.match),encode(m));blocked.push({at:g.revision,actor:q.actor,type:x.type,black:ban.black,card:x.card});}
+    for(const x of prevented){assert.ok(!v.actions.some(y=>JSON.stringify(y)===JSON.stringify(x)));const r=trySubmit(m,x);assert.equal(r.accepted,false);assert.equal(encode(r.match),encode(m));blocked.push({at:g.revision,actor:q.actor,type:x.type,prompt:q.kind,black:ban.black,card:x.card});}
     const oppositeActs=v.actions.filter(a=>(a.type==="play"||a.type==="respond")&&(a.materials??[a.card]).length&&!(a.materials??[a.card]).every(id=>isBlack(g.scenario.cards[id])===ban.black));
-    if(oppositeActs.length){a=oppositeActs[0];opposite.push({at:g.revision,actor:q.actor,type:a.type,card:a.card});}
+    if(oppositeActs.length){a=oppositeActs[0];opposite.push({at:g.revision,actor:q.actor,type:a.type,prompt:q.kind,card:a.card});}
    }
    if(!a&&q.kind==="play"&&g.jieDai?.ban?.turn===g.turn.number&&q.actor===g.turn.seat){
     const attack=v.actions.find(x=>x.type==="play"&&x.target===g.jieDai.ban.target&&g.scenario.cards[x.card].effect.kind==="attack");if(attack)a=attack;
@@ -54,17 +56,21 @@ function run(seed,policy="accept"){
    const restored=restore(mode,encode(m));assert.equal(encode(restored),encode(m));restores++;assert.equal(encode(submit(restored,a)),encode(submit(m,a)));assert.deepEqual(project(m.state),before,"previous true match projection is unchanged after branch");
   }
   const n=submit(m,a),after=project(n.state),cmd=command(a);assert.ok(jieDaiMatches(before,after,cmd));trace.moves.push({action:cmd,next:after});
+  const cues=n.state.events.filter(e=>e.seq>g.sequence&&e.type==="skill"&&e.origin?.versionKey===version);
+  for(const e of cues){assert.equal(e.origin.sourceId,"printed");if(e.origin.branchId==="ride"){assert.equal(e.origin.skillId,"sk-4778");rideCues++;}else{assert.equal(e.origin.branchId,"ambush");assert.equal(e.origin.skillId,"sk-4780");ambushCues++;}}
+  if(tag==="daiOffer")assert.equal(cues.filter(e=>e.origin.branchId==="ambush").length,a.index===0?1:0);
+  else assert.equal(cues.filter(e=>e.origin.branchId==="ambush").length,0);
   if(tag==="daiOffer"&&a.index===0&&after.pilot.tag==="daiPay")corrupt("omit-draw",before,after,cmd,t=>{t.transfers=t.transfers.filter(m=>!(m.src===0&&m.dst===3+4*g.turn.seat));});
   if(tag==="daiPay"){paid.push({at:g.revision,card:q.options[a.index].card,paid:after.pilot.daiPaid});if(after.pilot.tag==="daiTarget"){corrupt("wrong-payment",before,after,cmd,t=>t.pilot.daiPaid=0);corrupt("wrong-target-menu",before,after,cmd,t=>t.pilot.daiMenu=[]);}}
   if(tag==="daiTarget"&&after.pilot.daiBan.length){targets.push({at:g.revision,turn:g.turn.number,card:g.jieDaiPaid,ban:after.pilot.daiBan});corrupt("wrong-colour",before,after,cmd,t=>t.pilot.daiBan[1]=1-t.pilot.daiBan[1]);corrupt("wrong-target",before,after,cmd,t=>t.pilot.daiBan[0]=g.turn.seat);corrupt("omitted-ban",before,after,cmd,t=>t.pilot.daiBan=[]);}
   if(before.pilot.daiBan.length&&before.turn!==after.turn){expired++;assert.deepEqual(after.pilot.daiBan,[]);}
   m=n;
  }
- assert.ok(m.state.result);assert.equal(encode(restore(mode,encode(m))),encode(m));const skill=m.state.events.filter(e=>e.type==="skill"&&e.origin?.versionKey===version);
- const raw=JSON.stringify(trace)+"\n";return {summary:{seed,policy,steps:trace.moves.length,result:m.state.result,offers,declined,paid,targets,blocked,opposite,ride,expired,restores,negatives:negatives.map(x=>({name:x.name,at:x.at})),save:hash(encode(m)),trace:hash(raw),remainingSkillLog:skill.map(e=>e.origin.branchId)},trace,raw,negatives};
+ assert.ok(m.state.result);if(offers){assert.equal(rideCues,1);assert.equal(ambushCues,offers-declined);}assert.equal(encode(restore(mode,encode(m))),encode(m));const skill=m.state.events.filter(e=>e.type==="skill"&&e.origin?.versionKey===version);
+ const raw=JSON.stringify(trace)+"\n";return {summary:{seed,policy,steps:trace.moves.length,result:m.state.result,offers,declined,rideCues,ambushCues,paid,targets,blocked,opposite,ride,expired,restores,negatives:negatives.map(x=>({name:x.name,at:x.at})),save:hash(encode(m)),trace:hash(raw),remainingSkillLog:skill.map(e=>e.origin.branchId)},trace,raw,negatives};
 }
 function proof(name,r){const path=dir+"/"+name+".ndjson";writeFileSync(path,r.raw);if(hostOnly)return;const exe="formal/.lake/build/bin/rules"+(process.platform==="win32"?".exe":"");const rr=spawnSync(exe,["verify",path],{encoding:"utf8"});assert.equal(rr.status,0,rr.stderr);assert.match(rr.stdout,/Lean accepted 1 complete match/);
  const seen=new Set();for(const n of r.negatives){if(seen.has(n.name))continue;seen.add(n.name);const t=structuredClone(r.trace);t.moves[n.at].next=n.bad;const p=dir+"/negative-"+name+"-"+n.name+".ndjson";writeFileSync(p,JSON.stringify(t)+"\n");const rr=spawnSync(exe,["verify",p],{encoding:"utf8"});assert.equal(rr.status,1,rr.stdout);assert.ok(rr.stderr.includes("rejected after revision "+n.at+","),rr.stderr);}
  console.log("JIE_DAI_LEAN "+JSON.stringify({name,steps:r.summary.steps,classes:[...seen]}));}
-if(search){let found=0;for(let seed=0;seed<80;seed++)try{const r=run(seed);if(r.summary.offers&&r.summary.targets.length&&r.summary.ride.length){console.log("JIE_DAI_SEARCH "+JSON.stringify(r.summary));if(r.summary.blocked.length&&r.summary.expired&&r.summary.opposite.length){found++;if(found>=3)break;}}}catch(e){console.log("JIE_DAI_SEARCH_FAILURE "+JSON.stringify({seed,message:e.message}));} }
-else {const seed=Number(process.argv[2]??0),policy=process.argv[3]??"accept";const r=run(seed,policy);assert.ok(r.summary.offers);if(policy==="accept")assert.ok(r.summary.targets.length&&r.summary.ride.length);proof(policy+"-"+seed,r);console.log("JIE_DAI_ACTUAL "+JSON.stringify(r.summary));}
+if(search){let found=0;const policy=process.argv.includes("--search-black")?"black":"accept";for(let seed=0;seed<80;seed++)try{const r=run(seed,policy);if(r.summary.offers&&r.summary.targets.length&&r.summary.ride.length){console.log("JIE_DAI_SEARCH "+JSON.stringify(r.summary));if(r.summary.blocked.some(x=>policy!=="black"||x.black)&&r.summary.expired&&r.summary.opposite.length){found++;if(found>=3)break;}}}catch(e){console.log("JIE_DAI_SEARCH_FAILURE "+JSON.stringify({seed,message:e.message}));} }
+else {const seed=Number(process.argv[2]??0),policy=process.argv[3]??"accept";const r=run(seed,policy);assert.ok(r.summary.offers);if(policy!=="decline")assert.ok(r.summary.targets.length&&r.summary.ride.length);proof(policy+"-"+seed,r);console.log("JIE_DAI_ACTUAL "+JSON.stringify(r.summary));}
