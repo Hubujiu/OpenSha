@@ -27,6 +27,7 @@ export const capabilityPatterns = [
   ['rule.modify', /不能|不计入|无距离限制|无次数限制|无视/],
   ['usage.limit', /限.{0,5}次|限定技|次数/],
   ['phase.control', /跳过|执行.{0,12}阶段|阶段结束|结束此阶段/],
+  ['turn.interrupt', /结束(?:此|当前|本|其|该角色的|对手的)回合|(?:令|使).{0,8}回合立即结束/],
   ['turn.extra', /额外.{0,12}回合|额外.{0,12}阶段/],
   ['event.cancel', /无效|防止.{0,12}伤害|取消/],
   ['event.replace', /改为|转移.{0,12}伤害/],
@@ -54,6 +55,22 @@ export const capabilityPatterns = [
   ['skill.modify', /你令本局[“「].{1,24}[”」].{0,12}(?:添加|减少)|你(?:执行|发动)?[“「].{1,24}[”」].{0,28}(?:预测|改为|张数[+-])/],
   ['relation.ally', /在场且与你阵营一致|全场友(?:势力)?武将数/],
   ['choice.predict', /可预测的牌数|预测.{0,10}的结果/],
+  ['card.repeatResolution', /额外结算|多结算一次|再次结算|结算两次/],
+  ['card.gainNamed', /获得.{0,5}张[“「][^”」]{1,12}[”」]/],
+  ['damage.adjustChain', /传导.{0,8}伤害(?:值)?[+＋－-]/],
+  ['health.set', /体力(?:值|上限)?(?:调整|回复|恢复)至/],
+  ['character.removeDeputy', /移除.{0,8}副将(?:的武将牌)?/],
+  ['status.restore', /复原(?:其|你的?|该角色的?)?武将牌/],
+  ['query.forceRange', /视为在.{0,8}攻击范围内/],
+  ['choice.requireWhen', /则此技能必须发动|则你须发动|则必须发动此技能/],
+  ['query.factionSize', /大势力|小势力/],
+  ['query.matchFaction', /与.{1,9}势力相同的角色/],
+  ['query.population', /场上角色数|存活角色数/],
+  ['query.handSum', /手牌(?:张)?数之和/],
+  ['query.halfDown', /一半.{0,6}向下取整/],
+  ['card.distributeDiscard', /随机将.{0,8}弃置牌交给/],
+  ['relation.addDistance', /距离[+＋－-][Xx0-9]/],
+  ['query.rangeCount', /攻击范围内(?:含有|包含).{0,12}角色数/],
   ['faction.change', /势力.{0,8}(改为|变更)|改变势力|变更势力/],
 ];
 
@@ -114,7 +131,7 @@ export function plain(value = '') {
     text = text.replace(/\{\{([^{}]+)\}\}/g, (_, body) => {
       const [kind,...args] = body.split('|').map(part => part.trim());
       if (kind === '技能/引用' && args.length >= 1) return args[0];
-      if (kind === '版本对比' && args[0] === '划去') return '';
+      if (kind === '版本对比' && (args[0] === '划去' || args.length === 1 && args[0] === '重做')) return '';
       if (kind === '势力技' && args.length === 1) return args[0] + '势力技，';
       if ((kind === '注音' || kind === '悬浮框') && args.length === 2)
         return args[0] + '（' + args[1] + '）';

@@ -223,3 +223,26 @@ test('offline publication replays the acquisition and journal without trusting a
   await publish({checkpoint,work,output});
   assert.equal(readFileSync(join(output,'manifest.json'),'utf8'),manifest);
 });
+
+test('entry and an interrupted opponent turn require separate literal witnesses',()=>{
+  const row=input(1,'当你登场时，若此时是对手的回合，对手结束此回合。');
+  for(const code of ['trigger.entry','condition.opponentTurn','target.opponent','state.turnOwner','atom.turn.interrupt']){
+    const term=row.terms.find(t=>t.scope+'.'+t.key===code);
+    assert.deepEqual(term?.witnesses,[1],code);
+  }
+  const neutral=input(2,'回合结束时，你可以对手牌进行排序。');
+  assert(!neutral.terms.some(t=>['entry','opponentTurn','opponent','turn.interrupt'].includes(t.key)));
+  const phase=input(3,'出牌阶段结束时，令一名角色摸一张牌。');
+  assert(!phase.terms.some(t=>t.key==='turn.interrupt'));
+  const repeated=input(4,'你的下一张牌额外结算一次。');
+  assert(repeated.terms.some(t=>t.scope==='atom'&&t.key==='card.repeatResolution'));
+  assert(!repeated.terms.some(t=>t.key==='turn.extra'));
+});
+
+test('faction size, matching faction and repeat resolution have distinct scopes',()=>{
+  const row=input(3,'若魏势力不为大势力，与你势力相同的角色使用的非伤害牌额外结算一次（势力锦囊牌除外）。');
+  const keys=row.terms.map(t=>t.scope+'.'+t.key);
+  for(const code of ['condition.majorFaction','condition.nonDamage','condition.excludeFactionTrick',
+    'atom.query.matchFaction','atom.query.factionSize','atom.card.repeatResolution'])assert(keys.includes(code),code);
+  assert(!input(4,'若与你势力相同，摸两张牌。').terms.some(t=>t.key==='query.factionSize'));
+});

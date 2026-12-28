@@ -202,6 +202,7 @@ test('ally-counted skill edits and prediction modifiers have separate material r
 
 test('diff markup excludes removed rules and keeps the displayed value with its mode', () => {
   const cases = [
+    ['将牌交给其他角色。{{版本对比|重做}}', '将牌交给其他角色。'],
     ['{{版本对比|增改|移动}}{{版本对比|划去|并展示之}}', '移动'],
     ['{{color|red|{{注音|四|军争}}}}/{{blue|red|{{注音|两|团战/斗地主}}}}次', '四（军争）/两（团战/斗地主）次'],
     ['{{悬浮框|造成火焰伤害的牌|【火杀】/【火攻】}}', '造成火焰伤害的牌（【火杀】/【火攻】）'],

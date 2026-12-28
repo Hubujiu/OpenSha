@@ -6,6 +6,8 @@ import {capabilityPatterns} from './parse.mjs';
 // terms or put free text, executable effects or URLs into a published row.
 const dimensions = {
   trigger: [
+    ['leaveDying', /脱离濒死状态/],
+    ['entry', /登场时|登场后/],
     ['gameStart', /游戏开始|游戏初始|分发起始手牌/],
     ['turnStart', /回合开始|回合即将开始/],
     ['prepare', /准备阶段|准备时/],
@@ -37,6 +39,8 @@ const dimensions = {
     ['history', /本回合|本阶段|本轮|首次|第一次|上一次|上个|曾|记录|此前/],
     ['faction', /势力|魏势力|蜀势力|群势力|吴势力/], ['role', /主公|主将|副将|忠臣|反贼|内奸/],
     ['status', /横置|翻面|正面|背面|连环状态|明置|暗置/],
+    ['majorFaction', /大势力/], ['nonDamage', /非伤害牌/], ['excludeFactionTrick', /势力锦囊牌.{0,5}除外/],
+    ['opponentTurn', /对手的?回合/],
     ['derived', /若|如果|否则|若如此做|以此法|此时/],
   ],
   target: [
@@ -46,6 +50,7 @@ const dimensions = {
     ['receiver', /受到伤害的角色|受伤角色|目标|受伤害角色/],
     ['all', /所有|各自|每名|每位|依次|各一张/],
     ['many', /若干名|任意名|至多.{1,4}名|两名|三名|名角色各/],
+    ['opponent', /对手(?!牌|中)/],
     ['current', /当前回合|回合角色|回合内的角色|正在进行回合/],
     ['card', /牌|装备|锦囊/], ['skill', /技能|获得[“「]|失去[“「]/],
   ],
@@ -58,6 +63,7 @@ const dimensions = {
     ['turnOver', /翻面|横置/], ['slot', /废除|封印/],
   ],
   state: [
+    ['turnOwner', /对手的?回合|结束(?:此|当前|其|该角色的|对手的)回合/],
     ['hand', /手牌/], ['equipment', /装备|武器|防具|坐骑|宝物/], ['delays', /判定区|延时锦囊/],
     ['processing', /处理区|结算|生效|判定牌/], ['deck', /牌堆|牌库/], ['discard', /弃牌堆/],
     ['attached', /武将牌上|武将牌旁|牌下|移出游戏|扣置/], ['health', /体力|伤害/],
