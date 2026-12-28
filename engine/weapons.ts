@@ -1,3 +1,4 @@
+import {prohibits} from "./atomic/queries.ts";
 import type { Attack, Effect, Game, Option } from "./model.ts";
 import { cost } from "./abilities/payment.ts";
 import { ask } from "./responses.ts";
@@ -94,7 +95,7 @@ export function miss(g: Game, a: Attack) {
   if (e.kind !== "attack" || e.aim !== "other" || p.life === "dead") return;
   const weapon = item(g, p, "weapon");
   const options: Option[] = [];
-  if (weapon === "青龙偃月刀" && !(has(g.players[target], "空城") && !g.players[target].hand.length)) {
+  if (weapon === "青龙偃月刀" && !prohibits(g.players[target],"杀","attack",g.players[target].hand.length)) {
     const list = responses(g, { kind: "borrow", actor: source, target, source });
     for (const r of list) if (r.type === "respond") {
       options.push({ label: def(g, r).name, card: r.card, priority: 2,

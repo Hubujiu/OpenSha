@@ -1,3 +1,4 @@
+import type { QueryPoint } from "../skill-dsl/queries.ts";
 import type { Operation, Program, Rule } from "../ruleset/language.ts";
 
 export type OperationName = "draw"|"heal"|"damage"|"loseHp"|"loseMaxHp"|
@@ -5,7 +6,7 @@ export type OperationName = "draw"|"heal"|"damage"|"loseHp"|"loseMaxHp"|
 
 export type Capability = Readonly<{
   id:string;
-  operation:OperationName|"ask"|"modifier";
+  operation:OperationName|"ask"|"modifier"|QueryPoint;
   reads:readonly string[];
   writes:readonly string[];
   suspends:boolean;
@@ -40,6 +41,18 @@ const definitions:Capability[]=[
     contracts:["OpenSha.Ruleset.Modifiers.stays_inside","OpenSha.Ruleset.Modifiers.cannot_override_prohibition",
       "OpenSha.Ruleset.Modifiers.allowance_bounds","OpenSha.Ruleset.Modifiers.allowance_prohibition",
       "OpenSha.Ruleset.Modifiers.unlimited_has_no_sentinel"],boundary:"Enumerated pure queries and validated edits; an unlimited quota is distinct from every finite bound, and an explicit upper bound still applies."},
+  {id:"card.viewAs",operation:"viewAs",reads:["skill","materialZone","printedFace","effectiveFace","turn","window"],
+    writes:["materialAlternatives"],suspends:false,contracts:["OpenSha.Query.enabled_iff","OpenSha.Intent.view_as_owned"],
+    boundary:"Only owned physical cards in declared zones. Payment, targeting and the actual response window are checked independently."},
+  {id:"target.prohibit",operation:"prohibit",reads:["skill","effectiveFace","handCount"],writes:["targetVeto"],suspends:false,
+    contracts:["OpenSha.Query.authority","OpenSha.Intent.empty_block","OpenSha.Kernel.slash_in_range"],
+    boundary:"A veto cannot create a target. The payment projection determines remaining hand size."},
+  {id:"target.range",operation:"unlimitedRange",reads:["skill","effectiveFace"],writes:["rangeBase"],suspends:false,
+    contracts:["OpenSha.Query.missing_fact","OpenSha.Query.authority"],boundary:"Overrides the base distance check before explicit prohibitions."},
+  {id:"response.count",operation:"responseCount",reads:["skill","request"],writes:["requiredResponses"],suspends:false,
+    contracts:["OpenSha.Query.response_bounded","OpenSha.Query.authority"],boundary:"Maximum of applicable counts, followed by equipment and temporary modifiers."},
+  {id:"health.bonus",operation:"recoveryBonus",reads:["skill","role","visibleFaction","source"],writes:["recoveryAmount"],suspends:false,
+    contracts:["OpenSha.Query.enabled_iff","OpenSha.Health.run_preserves"],boundary:"Recovery bonus before the health cap, with no access to a concealed faction."},
 ];
 export const atomicCapabilities:readonly Capability[]=Object.freeze(definitions.map(row=>Object.freeze({
   ...row,reads:Object.freeze(row.reads),writes:Object.freeze(row.writes),contracts:Object.freeze(row.contracts),

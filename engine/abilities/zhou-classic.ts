@@ -1,3 +1,4 @@
+import {prohibits} from "../atomic/queries.ts";
 import {inIdentityPool} from "../../content/identity-pool.ts";
 import type {Game,Response,Reply,Attack,Option} from "../model.ts";
 import {zhouClassic,zhongYong,zhouClassicProfile} from "./zhou-classic-binding.ts";
@@ -39,7 +40,7 @@ export function offerZhouClassic(g:Game,q:Response,r:Reply|null){
 // This exact classic skill follows the recipient, not the original defender.
 // Physical paid slash, standard legal target/range; never invent a free card.
 function followups(g:Game,a:number,t:number){
-  if(!owner(g,a)||a===t||g.players[t]?.life!=="alive"||has(g.players[t],"空城")&&!g.players[t].hand.length)return [];
+  if(!owner(g,a)||a===t||g.players[t]?.life!=="alive"||prohibits(g.players[t],"杀","attack",g.players[t].hand.length))return [];
   const p=g.players[a];
   return responses(g,{kind:"borrow",actor:a,source:a,target:t}).flatMap(x=>{
     if(x.type!=="respond"||x.as||x.materials||!p.hand.includes(x.card)||!allowed(g,a,"@canUse",def(g,x))||

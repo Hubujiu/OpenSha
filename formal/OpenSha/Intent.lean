@@ -1,3 +1,4 @@
+import OpenSha.QueryBook
 import OpenSha.State
 import OpenSha.Targeting
 
@@ -33,8 +34,13 @@ namespace Intent
 open Targeting
 
 def held (p : Person) (id : Nat) := p.hand.contains id || p.storage.contains id
-def has (s : Frame) (i : Nat) (p : Person) (skill : String) :=
-  (Roster.publicSkills p.general (p.awakened || p.returned) (s.pilot.silenced.contains i)).contains skill
+def ownedKeys (s : Frame) (i : Nat) (p : Person) :=
+  Roster.publicSkills p.general (p.awakened || p.returned) (s.pilot.silenced.contains i)
+
+def has (s : Frame) (i : Nat) (p : Person) (skill : String) := (ownedKeys s i p).contains skill
+
+def queries (s : Frame) (i : Nat) (p : Person) (point : String) (xs : Query.Facts) :=
+  Query.run Query.book (ownedKeys s i p) point xs
 def weapon (p : Person) (paid : List Nat := []) :=
   ((p.equipment.find? (fun i => Deck.gear i == "weapon" && !paid.contains i)).map Deck.face).getD ""
 
@@ -113,6 +119,24 @@ def recast (s : Frame) (p : Person) (c : Command) :=
   | [i] => c.name == "" && held p i && aliasOf s p i == "铁索连环"
   | _ => false
 
+def observedMaterial (s : Frame) (p : Person) (i : Nat) (face : String) : Query.Facts :=
+  let zone := if p.hand.contains i then "hand" else if p.storage.contains i then "storage"
+    else if p.equipment.contains i then "equipment" else ""
+  [("zone",zone),("face",face),("shape",if tag face == 1 then "attack" else "other"),
+   ("suit",(["♠","♥","♣","♦"][(suit s i).toNat]?).getD ""),
+   ("color",if red s i then "red" else "black"),
+   ("printedColor",if Deck.red i then "red" else "black"),
+   ("turn",if s.owner == s.actor then "own" else "other"),
+   ("window",if s.demand == 4 then "rescue" else "other")]
+
+def viewAs (s : Frame) (p : Person) (i : Nat) (face name : String) :=
+  (held p i || p.equipment.contains i) &&
+    (queries s s.actor p "viewAs" (observedMaterial s p i face)).any (·.value == name)
+
+theorem view_as_owned {s : Frame} {p : Person} {i : Nat} {face name : String}
+    (h : viewAs s p i face name) : held p i = true ∨ i ∈ p.equipment := by
+  simpa using (Bool.and_eq_true _ _).mp h |>.1
+
 /-- Conversion has to be witnessed by the physical cards and an actual
 skill or weapon. Ownership and disjointness are checked by the outer gate. -/
 def ordinaryMaterial (s : Frame) (p : Person) (c : Command) : Bool :=
@@ -122,15 +146,7 @@ def ordinaryMaterial (s : Frame) (p : Person) (c : Command) : Bool :=
     let face := aliasOf s p i
     if c.name = "" then held p i && face == Deck.face i
     else if c.name = face then held p i && face != Deck.face i
-    else (
-      (c.name == "杀" && ((has s s.actor p "武圣" && red s i) || (has s s.actor p "龙胆" && face == "闪"))) ||
-      (c.name == "闪" && ((has s s.actor p "龙胆" && tag face == 1) ||
-       (has s s.actor p "倾国" && !red s i && held p i) ||
-       (p.general == "msgs-12405-classic" && !red s i && p.hand.contains i))) ||
-      (c.name == "过河拆桥" && has s s.actor p "奇袭" && !red s i) ||
-      (c.name == "乐不思蜀" && has s s.actor p "国色" && suit s i == 3) ||
-      (c.name == "桃" && has s s.actor p "急救" && s.owner != s.actor && red s i && s.demand == 4) ||
-      (c.name == "火杀" && weapon p == "朱雀羽扇" && face == "杀"))
+    else viewAs s p i face c.name || (c.name == "火杀" && weapon p == "朱雀羽扇" && face == "杀")
   | [i,j] => weapon p == "丈八蛇矛" && c.name == "杀" && held p i && held p j
   | _ => false
 
@@ -344,15 +360,35 @@ theorem standard_reach (s : Frame) (c : Command) (a t : Nat) (p q : Person) (pai
     attackReach s c a t p q paid = reach s a p paid := by
   simp [attackReach,h]
 
+def blockedBySkill (s : Frame) (t : Nat) (q : Person) (k : Nat) (name : String) (hand : Nat) :=
+  !(queries s t q "prohibit" [("face",name),("shape",if k == 1 then "attack" else
+    if k == 7 then "challenge" else "other"),("hand",if hand == 0 then "empty" else "nonempty")]).isEmpty
+
+theorem empty_block (s : Frame) (t : Nat) (q : Person) (name : String) (h : has s t q "空城") :
+    blockedBySkill s t q 1 name 0 = true := by
+  let r : Query.Clause := ⟨100009,"msgs-359-classic","空城","prohibit",
+    [⟨"shape",["attack","challenge"]⟩,⟨"hand",["empty"]⟩],"yes",""⟩
+  have mem : r ∈ Query.book := by decide
+  have ok : Query.eligible (ownedKeys s t q) "prohibit"
+      [("face",name),("shape","attack"),("hand","empty")] r = true := by
+    simp [Query.eligible,r,Query.holds,has] at h ⊢
+    exact h
+  have nonempty := List.ne_nil_of_mem (List.mem_filter.mpr ⟨mem,ok⟩)
+  simpa [blockedBySkill,queries,Query.run] using nonempty
+
 def targetArgs (s : Frame) (c : Command) (k a t : Nat) (p q : Person) : List Int :=
   let paid := if a = s.actor then c.costs else []
   let hand := remaining s t q c
   let d := distance s a t p q paid
   let limited := k == 6 || k == 13
+  let name := if a == s.actor then effective c else "杀"
+  let blocked := blockedBySkill s t q k name hand
+  let far := !(queries s a p "unlimitedRange"
+    [("face",name),("shape",if limited then "trick" else "other")]).isEmpty
   let allowed := rangeGate s (afterPayment s a p paid) a t "@targetInRange"
-    (effective c) (has s a p "奇才" || p.general == "msgs-2475-classic" && a == s.owner && s.phase == 3 && s.flags.contains "msgs-2475-classic/sk-2476/range" || decide (d ≤ 1))
+    (effective c) (far || p.general == "msgs-2475-classic" && a == s.owner && s.phase == 3 && s.flags.contains "msgs-2475-classic/sk-2476/range" || decide (d ≤ 1))
   [k,bit (a == t),hand,q.hand.length + q.equipment.length + q.delays.length,
-   bit (q.slots.contains "weapon"),bit (has s t q "空城" && hand == 0),bit (has s t q "谦逊"),
+   bit (q.slots.contains "weapon"),bit blocked,bit blocked,
    bit allowed,(if limited then 2 else d),attackReach s c a t p q paid,bit (duplicate q k)]
 
 def allows (s : Frame) (c : Command) (k a t : Nat) : Bool :=

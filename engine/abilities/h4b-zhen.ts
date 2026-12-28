@@ -1,7 +1,6 @@
-import type {Game,Player,Reply} from "../model.ts";
-import {zhenHero,luoSkill,qingguoSkill} from "./h4b-zhen-binding.ts";
+import type {Game,Player} from "../model.ts";
+import {zhenHero,luoSkill} from "./h4b-zhen-binding.ts";
 import {ballot,owner,publish} from "./pilot-contract.ts";
-import {has} from "./loadout.ts";
 import {label,targetOption} from "./jobs.ts";
 import {detach,emit} from "../zones.ts";
 import {discard,receive} from "../movement.ts";
@@ -18,14 +17,6 @@ export function zhenOffer(g:Game,p:Player){
 }
 export function zhenExempt(g:Game,p:Player){
   return g.turn.seat===p.seat&&p.general?.versionKey===zhenHero.versionKey?p.zhenExempt??[]:[];
-}
-export function zhenDodge(g:Game,p:Player,id:number){
-  return !!g.scenario.identity&&!g.draft&&p.general?.versionKey===zhenHero.versionKey&&has(p,qingguoSkill.key)&&p.hand.includes(id)&&isBlack(g.scenario.cards[id]);
-}
-export function zhenRespond(g:Game,p:Player,r:Reply){
-  if(r.as==="闪"&&zhenDodge(g,p,r.card)&&(!r.materials||r.materials.length===1&&r.materials[0]===r.card))
-    emit(g,{type:"skill",actor:p.seat,name:qingguoSkill.title,
-      origin:{versionKey:zhenHero.versionKey,skillId:qingguoSkill.id,sourceId:"printed",branchId:"base"}});
 }
 export function zhenStep(g:Game,e:ZhenStep){
  const p=g.players[e.actor];

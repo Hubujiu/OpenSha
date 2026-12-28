@@ -1,3 +1,6 @@
+import {compiledQueries} from "../engine/atomic/queries.ts";
+import {skillQueries} from "../content/skill-queries.ts";
+import {compileQueries} from "../engine/skill-dsl/queries.ts";
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {mkdirSync,readdirSync,readFileSync,writeFileSync} from "node:fs";
@@ -28,11 +31,20 @@ assert.equal(heroSkillBindingCounts.dsl+heroSkillBindingCounts.hybrid+heroSkillB
   heroSkillBindingCounts.initialSkills);
 assert.equal(heroSkillBindingCounts.completeDslHeroes,
   heroSkillBindings.filter(row=>row.skills.every(skill=>skill.implementation==="dsl")).length);
+assert.deepEqual(compileQueries(JSON.parse(JSON.stringify(skillQueries))),compiledQueries);
+const checkedQueries=new Set();
 for(const row of heroSkillBindings){
   const policy=heroCatalog.find(hero=>hero.versionKey===row.versionKey).identity;
   const pack=loadPack(true,policy.rulePack);
   assert.deepEqual(row.skills.map(skill=>skill.key),row.general.skills);
   for(const skill of row.skills)for(const id of skill.dslRuleIds){
+    if(skill.dslSourceSchema===3){
+      const query=compiledQueries.find(r=>r.id===id);
+      assert.ok(query && row.versionKey===query.versionKey && skill.key===query.key,"Uninstalled or foreign query "+id);
+      assert(!checkedQueries.has(id));
+      checkedQueries.add(id);
+      continue;
+    }
     const rule=pack.rules.find(rule=>rule.id===id);
     assert.ok(rule,"Missing DSL rule "+id);
     assert.ok(typeof rule.bindTo==="object"&&(
@@ -40,6 +52,8 @@ for(const row of heroSkillBindings){
       "general" in rule.bindTo&&rule.bindTo.general.name===(row.general.versionKey??row.general.name)));
   }
 }
+assert.deepEqual(checkedQueries,new Set(compiledQueries.map(r=>r.id)));
+assert.ok(heroSkillBindings.every(row=>row.skills.every(s=>s.implementation!=="dsl"||s.dslRuleIds.length)));
 const generated=new Map([...roster,...pilotRoster].map(row=>[row.name,row]));
 const rows=[];
 let negativeControls=0;

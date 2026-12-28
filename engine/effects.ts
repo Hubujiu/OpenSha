@@ -1,3 +1,4 @@
+import {prohibits} from "./atomic/queries.ts";
 import {resolveYue} from "./abilities/h3-yue.ts";
 import {guanStep} from "./abilities/guan.ts";
 import {qianStep,qianShield} from "./abilities/h2-qian.ts";
@@ -292,7 +293,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "borrow": {
       const p = g.players[e.actor], t = g.players[e.target];
       if (p.life !== "dead" && t.life !== "dead" && distance(g, p.seat, t.seat) <= attackRange(g,p)
-        && !(has(t, "空城") && !t.hand.length)) ask(g, e);
+        && !prohibits(t,"杀","attack",t.hand.length)) ask(g, e);
       break;
     }
     case "rescue": {

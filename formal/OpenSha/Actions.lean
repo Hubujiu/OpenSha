@@ -111,7 +111,9 @@ theorem slash_in_range {s : Frame} {e : Entry} {t : Nat} (ok : accepts s e)
     simp [bit] at h
     refine ⟨p,q,row,rfl,by simpa [targetRow] using life,?_,?_,?_⟩
     · exact h.1
-    · simpa using h.2.1
+    · intro bad
+      have denied := empty_block s t q (effective e.action) bad.1
+      simpa [bad.2,denied] using h.2.1
     · omega
 
 theorem paid_slash {s : Frame} {e : Entry} (safe : s.Safe) (ok : accepts s e)

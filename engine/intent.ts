@@ -1,3 +1,4 @@
+import {materialFacts,prohibits,querySkills,unboundedRange} from "./atomic/queries.ts";
 import {wuYi,benxiFlag} from "./abilities/h110-cohort-binding.ts";
 import {huang} from "./abilities/h207-binding.ts";
 import {guo,bique} from "./abilities/guo-binding.ts";
@@ -56,18 +57,14 @@ function material(s: Frame, p: Person, c: Command): boolean {
   if(c.kind===3)return !c.name && held(p,i) && name==="铁索连环";
   const suit=s.book.some(r=>r.point==="@suit")?
     decide(s.book,rulesView(s),"@suit",s.actor,null,{name:raw,family:families[group]},ink,0,3):ink;
-  const red = suit === 1 || suit === 3;
   if (c.name === "") return held(p,i) && name===raw;
   if (c.name === name) return held(p,i) && name!==raw;
-  switch (c.name) {
-    case "杀": return has(s,p,"武圣") && red || has(s,p,"龙胆") && name === "闪";
-    case "闪": return p.general==="msgs-12405-classic" && !red && p.hand.includes(i) || has(s,p,"龙胆") && tags.get(name)===1 || has(s,p,"倾国") && !red && held(p,i);
-    case "过河拆桥": return has(s,p,"奇袭") && !red;
-    case "乐不思蜀": return has(s,p,"国色") && suit === 3;
-    case "桃": return has(s,p,"急救") && s.owner !== s.actor && red && s.demand === 4;
-    case "火杀": return equipped(p) === "朱雀羽扇" && name === "杀";
-    default: return false;
-  }
+  if(c.name==="火杀" && equipped(p)==="朱雀羽扇" && name==="杀")return true;
+  const zone=p.hand.includes(i)?"hand":p.storage.includes(i)?"storage":p.equipment.includes(i)?"equipment":null;
+  if(zone===null)return false;
+  const suits=["♠","♥","♣","♦"] as const;
+  return querySkills(visible(s,p,s.actor),"viewAs",materialFacts(zone,name,tags.get(name)===1,
+    suits[suit],suits[ink],s.owner===s.actor,s.demand===4)).some(r=>r.value===c.name);
 }
 
 const chunRange="msgs-2475-classic/sk-2476/range";
@@ -152,14 +149,16 @@ function allows(s: Frame, c: Command, tag: number, a: number, t: number) {
     tag === 13 && q.delayKinds.includes(1);
   const weaponRange = catalog[weapon(p,paid) ?? -1]?.[5] ?? 1;
   const range=v?statQuery(s.book,v,"@reach",a,weaponRange):weaponRange;
-  const limited=tag===6 || tag===13, genius=has(s,p,"奇才") || p.general==="msgs-2475-classic" && a===s.owner && s.phase===3 && s.flags.includes(chunRange);
-  const name=a===s.actor?effective(c):"杀";
+  const limited=tag===6 || tag===13,name=a===s.actor?effective(c):"杀";
+  const genius=unboundedRange(visible(s,p,a),name,limited) ||
+    p.general==="msgs-2475-classic" && a===s.owner && s.phase===3 && s.flags.includes(chunRange);
+  const blocked=prohibits(visible(s,q,t),name,tag===1?"attack":tag===7?"challenge":"other",hand);
   const measured=tag===1 && v && s.book.some(r=>r.point==="@attackDistance")?
     decide(s.book,v,"@attackDistance",a,t,{name:""},d,1,65535):d;
   const normal=limited?genius || d<=1:measured<=range;
   const allowed=v ? inRange(s.book,v,a,t,{name,family:familyByName.get(name)},tag===1,normal) : normal;
   return !!rule("target",tag,+(a === t),hand,q.hand.length+q.equipment.length+q.delays.length,+q.slots.includes("weapon"),
-    +(has(s,q,"空城") && !hand),+has(s,q,"谦逊"),+allowed,limited?2:d,allowed?Math.max(range,d):0,+dup);
+    +blocked,+blocked,+allowed,limited?2:d,allowed?Math.max(range,d):0,+dup);
 }
 
 function activate(s: Frame, p: Person, name: string) {

@@ -11,7 +11,8 @@ import {atomicCapabilities} from "../engine/atomic/registry.ts";
 import {lowerOperation} from "../engine/atomic/lower.ts";
 import {definePack,readPack} from "../engine/ruleset/pack.ts";
 import {cardAllowance} from "../engine/ruleset/permissions.ts";
-import {basePack} from "../engine/generated.ts";
+import {compiledQueries,querySkills,materialFacts} from "../engine/atomic/queries.ts";
+import {basePack,catalog} from "../engine/generated.ts";
 import {command,project} from "../engine/kernel.ts";
 import {validIntent,extended} from "../engine/intent.ts";
 import {act, createGame} from "../engine/game.ts";
@@ -182,6 +183,41 @@ for(const stamp of [serial-1,serial,serial+1])for(let seat=0;seat<5;seat++)
       record(request,{accepted:true,value:{serial:result.match.state.revision,answer:accept}});
     }
   }
+
+// Compare the production query dispatcher with the separately implemented
+// Lean evaluator. The reference receives only observations and authorities.
+// The user cannot supply a clause or the claimed set of successful rule IDs.
+const queryOwners=[...new Set(compiledQueries.map(q=>q.key))];
+function compareQuery(keys,point,facts){
+  const entries=Object.entries(facts);
+  add({domain:"query",keys,point,facts:entries},()=>querySkills(keys,point,facts).map(q=>[q.id,q.value]));
+}
+for(const row of compiledQueries){
+  const facts=Object.fromEntries(row.conditions.map(c=>[c.fact,c.allowed[0]]));
+  const keys=[row.key];
+  assert(querySkills(keys,row.point,facts).includes(row),"Unreachable query "+row.id);
+  compareQuery(keys,row.point,facts);
+  compareQuery([],row.point,facts);
+  compareQuery(queryOwners.filter(k=>k!==row.key),row.point,facts);
+  for(const c of row.conditions){
+    const missing={...facts};delete missing[c.fact];
+    assert(!querySkills(keys,row.point,missing).includes(row),"Missing field matched "+row.id);
+    compareQuery(keys,row.point,missing);
+    for(const value of c.allowed)compareQuery(keys,row.point,{...facts,[c.fact]:value});
+  }
+}
+const cardsuits=["♠","♥","♣","♦"];
+for(const [name,,suit,,,,tag] of catalog)for(const zone of ["hand","storage","equipment"])
+  for(const own of [true,false])for(const rescue of [true,false])for(const tint of cardsuits){
+    compareQuery(queryOwners,"viewAs",materialFacts(zone,name,tag===1,tint,cardsuits[suit],own,rescue));
+  }
+for(const [face,,,,,,tag] of catalog)for(const hand of ["empty","nonempty"]){
+  compareQuery(queryOwners,"prohibit",{face,shape:tag===1?"attack":tag===7?"challenge":"other",hand});
+  compareQuery(queryOwners,"unlimitedRange",{face,shape:tag===6||tag===13?"trick":"other"});
+}
+for(const lord of ["yes","no"])for(const other of ["yes","no"])
+  for(const faction of ["魏","蜀","吴","群","hidden"])
+    compareQuery(queryOwners,"recoveryBonus",{lord,other,faction});
 
 const build=spawnSync(lake,["build","OpenSha.Unified","OpenSha.UnifiedLowering","OpenSha.Intent"],{
   cwd:formal,encoding:"utf8",windowsHide:true,timeout:120_000,

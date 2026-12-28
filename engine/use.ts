@@ -1,3 +1,4 @@
+import {recoveryBonus,responseCount} from "./atomic/queries.ts";
 import {guanAfterUse} from "./abilities/guan.ts";
 import {usedA} from "./abilities/h4a.ts";
 import {used14393} from "./abilities/msgs-14393.ts";
@@ -286,7 +287,7 @@ export function applyCard(g: Game, u: Use) {
   const e = def(g, u).effect;
   if (t.life === "dead") return;
   if (u.rescuing) {
-    const bonus = isLord(g,t) && has(t,"救援") && t !== p && !p.concealed && p.general?.faction === "吴";
+    const bonus = recoveryBonus(t,p,isLord(g,t));
     if (t.life === "dying") heal(g,t,(e.kind === "recover" ? e.amount + (u.bonus??0) : 1) + Number(bonus));
     return;
   }
@@ -303,7 +304,7 @@ export function applyCard(g: Game, u: Use) {
       const strike: Effect = { kind: "attack", source: actor, target: t.seat, card, damage: e.amount + bonus,
         ...(u.h207Id?{h207Id:u.h207Id}:{}),
         nature: u.element??e.nature, ignoreArmor: (slash && weapon === "青釭剑") || benxiArmor(g,actor,t.seat),
-        needed: (slash && (has(p,"无双") || (g.scenario.training && doubleDodge(p,t))) ? 2 : 1)+Number(!!u.empowered),
+        needed: (slash?Math.max(responseCount(p,"evade"),g.scenario.training&&doubleDodge(p,t)?2:1):1)+Number(!!u.empowered),
         as: u.as, materials: u.materials };
       if(u.insist || slash && u.unanswerable)g.stack.push({kind:"hit",attack:strike});
       else if (slash && has(p, "铁骑")) {
@@ -325,7 +326,7 @@ export function applyCard(g: Game, u: Use) {
     case "challenge":
       if(u.insist)answer(g,{kind:"duel",actor:t.seat,source:actor,card,invasion:e.kind==="invasion"},null);
       else g.stack.push({ kind: "duel", source: actor, target: t.seat, card, invasion: e.kind === "invasion",
-        needed: e.kind === "challenge" && has(p, "无双") ? 2 : 1 });
+        needed: e.kind === "challenge" ? responseCount(p,"duel") : 1 });
       break;
     case "massHeal": heal(g, t, 1); break;
     case "harvest":

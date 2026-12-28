@@ -2,7 +2,7 @@ import {replyA} from "./abilities/h4a.ts";
 import {used14393} from "./abilities/msgs-14393.ts";
 import {offerZhouClassic} from "./abilities/zhou-classic.ts";
 import {recordBenxiCounter} from "./abilities/h110-cohort.ts";
-import {zhenRespond} from "./abilities/h4b-zhen.ts";
+import {viewAs,responseCount} from "./atomic/queries.ts";
 import {recordDefense} from "./abilities/loyalty-window.ts";
 import {recordShizhi} from "./abilities/rong.ts";
 import { wonClash } from "./abilities/seizure.ts";
@@ -60,7 +60,7 @@ function defended(g: Game, q: Defense) {
     if ((q.needed ?? 1) > 1) {
       g.stack.push({ kind: "duel", source: q.source, target: q.actor, needed: 1, card: q.card });
     } else if (!q.invasion) {
-      g.stack.push({ kind: "duel", source: q.actor, target: q.source, needed: has(g.players[q.actor], "无双") ? 2 : 1, card: q.card });
+      g.stack.push({ kind: "duel", source: q.actor, target: q.source, needed: responseCount(g.players[q.actor],"duel"), card: q.card });
     }
   }
 }
@@ -73,7 +73,12 @@ export function answer(g: Game, q: Response, reply: Reply | null,prepaid=false) 
   const { actor } = q;
   const p = g.players[actor];
   if (!reply) return resolveReply(g,q,null);
-  zhenRespond(g,p,reply);
+  if(reply.as && (!reply.materials || reply.materials.length===1 && reply.materials[0]===reply.card)){
+    const row=viewAs(p,reply.card,printed(g,p,reply.card),g.scenario.cards[reply.card],
+      g.turn.seat===p.seat,q.kind==="rescue").find(r=>r.value===reply.as && r.announce);
+    if(row?.announce)emit(g,{type:"skill",actor:p.seat,name:row.announce,
+      origin:{versionKey:row.versionKey,skillId:row.key.split("/")[1],sourceId:"printed",branchId:"base"}});
+  }
   if(q.kind==="evade" || q.kind==="counter")used14393(g,reply);
   if (q.kind === "rescue") {
     // A rescue is a card use, with the same trigger windows as a proactive

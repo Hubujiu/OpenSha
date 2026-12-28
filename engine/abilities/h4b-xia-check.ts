@@ -1,3 +1,4 @@
+import {prohibits} from "../atomic/queries.ts";
 import type {Frame,Command} from "../kernel.ts";
 import {roster,pilotRoster} from "../generated.ts";
 import {xiaHero,xiaOptions,xiaOverlap,xiaSkip} from "./h4b-xia-binding.ts";
@@ -6,7 +7,7 @@ const plan=(s:Frame)=>s.pilot.tag==="xiaPlan";
 const slash=(s:Frame)=>s.pilot.tag==="xiaSlash";
 const recover=(s:Frame)=>s.pilot.tag==="xiaRecover";
 const eligible=(s:Frame,h:number,previous=0)=>s.people.flatMap((p,i)=>i!==h&&i+1!==previous&&p.life===0&&
- (p.hand.length||![...roster,...pilotRoster].find(q=>q.name===p.general)?.skills.some(x=>x==="空城"))?[i]:[]);
+ !prohibits([...roster,...pilotRoster].find(q=>q.name===p.general)?.skills??[],"杀","attack",p.hand.length)?[i]:[]);
 const masks=(s:Frame,h:number)=>eligible(s,h).length===0?[]:eligible(s,h).length===1?[1,2,4]:[1,2,3,4,5,6,7];
 const slashes=(s:Frame,h:number)=>eligible(s,h,s.pilot.xiaPrev).flatMap(i=>[i*3,i*3+1,i*3+2]);
 function valid(s:Frame,h:number){

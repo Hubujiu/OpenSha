@@ -96,6 +96,12 @@ def rejected : Json := Json.mkObj [("accepted", toJson false)]
 def process (json : Json) : Except String Json := do
   let domain ← json.getObjValAs? String "domain"
   match domain with
+  | "query" =>
+    let facts ← json.getObjValAs? OpenSha.Query.Facts "facts"
+    let keys ← json.getObjValAs? (List String) "keys"
+    let pt ← json.getObjValAs? String "point"
+    let hits := OpenSha.Query.run OpenSha.Query.book keys pt facts
+    return accepted (toJson (hits.map (fun r => (r.id,r.value))))
   | "health" =>
     let v ← json.getObjVal? "state"
     let before : Health.Vitals := ⟨← v.getObjValAs? Int "hp", ← v.getObjValAs? Int "cap",

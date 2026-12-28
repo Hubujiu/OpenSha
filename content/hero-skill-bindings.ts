@@ -6,7 +6,7 @@ export type SkillBinding = Readonly<{
   key:string;
   source:Readonly<{url:string;revision:number|null;scope:"general-page"}>;
   implementation:"dsl"|"hybrid"|"native";
-  dslSourceSchema:1|2|null;
+  dslSourceSchema:1|2|3|null;
   dslRuleIds:readonly number[];
   nativeModules:readonly string[];
   nativeModuleCoverage:"not-required"|"partial"|"unresolved";
@@ -19,7 +19,19 @@ export type HeroSkillBinding = Readonly<{
   executableDslComplete:boolean;
 }>;
 
-const declarative = new Map<string,{schema:1|2;rules:readonly number[]}>([
+const declarative = new Map<string,{schema:1|2|3;rules:readonly number[]}>([
+  ["msgs-228-classic/武圣",{schema:3,rules:[100001]}],
+  ["msgs-355-classic/龙胆",{schema:3,rules:[100002,100003]}],
+  ["msgs-12405-classic/sk-12407",{schema:3,rules:[100004]}],
+  ["msgs-2027-classic/倾国",{schema:3,rules:[100005]}],
+  ["msgs-1016-classic/奇袭",{schema:3,rules:[100006]}],
+  ["msgs-1379-classic/国色",{schema:3,rules:[100007]}],
+  ["msgs-2136-classic/急救",{schema:3,rules:[100008]}],
+  ["msgs-359-classic/空城",{schema:3,rules:[100009]}],
+  ["msgs-561-classic/谦逊",{schema:3,rules:[100010]}],
+  ["msgs-367-classic/奇才",{schema:3,rules:[100011]}],
+  ["msgs-2078-classic/无双",{schema:3,rules:[100012]}],
+  ["msgs-2122-classic/救援",{schema:3,rules:[100013]}],
   ["msgs-351-classic/咆哮",{schema:2,rules:[9]}],
   ["msgs-2086-classic/闭月",{schema:2,rules:[1]}],
   ["msgs-367-classic/集智",{schema:2,rules:[2]}],

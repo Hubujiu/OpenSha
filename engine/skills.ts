@@ -1,3 +1,4 @@
+import {responseCount} from "./atomic/queries.ts";
 import {qingceMenu} from "./abilities/guan.ts";
 import {activateShixia} from "./abilities/h2-qian.ts";
 import {offerYangBorrow} from "./abilities/h2-yang-borrow.ts";
@@ -306,7 +307,7 @@ export function selectSkill(g: Game, e: Extract<Effect, { kind: "selectSkill" }>
       if (name === "结姻") steps.push({ kind: "heal", actor, amount: 1 });
       if (name === "青囊" || name === "结姻") steps.push({ kind: "heal", actor: target, amount: 1 });
       if (name === "离间") steps.push({ kind: "duel", source: target, target: targets[1],
-        needed: has(g.players[target], "无双") ? 2 : 1 });
+        needed: responseCount(g.players[target],"duel") });
     }
     options.push({ label: "发动" + name, priority: 4, steps });
   }

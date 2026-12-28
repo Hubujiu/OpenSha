@@ -1,3 +1,4 @@
+import {prohibits} from "../atomic/queries.ts";
 /** Optional replacements offered before the phase clock advances.
  * Both answers resume exactly one phase. Only the paid branch skips it. */
 import { returnSkill } from "./seizure.ts";
@@ -77,7 +78,7 @@ function canMove(g:Game,from:Player,to:Player,id:number){
   const d=from.delays.find(d=>d.card===id);
   if(d){
     const c=def(g,d);
-    return !to.delays.some(o=>def(g,o).name===c.name) && !(has(to,"谦逊") && c.name==="乐不思蜀") &&
+    return !to.delays.some(o=>def(g,o).name===c.name) && !prohibits(to,c.name,"other",to.hand.length) &&
       !forbidden(g,g.players[d.source],to,c,[id]);
   }
   const e=g.scenario.cards[id].effect;

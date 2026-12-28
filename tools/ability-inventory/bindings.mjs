@@ -23,6 +23,7 @@ export function installedBindings(program, root, skills, atomicNames) {
   const value = (file, name) => staticValue(variable(source(file), name).initializer, program.getTypeChecker());
   const stock = value('engine/generated.ts', 'basePack');
   const catalog = value('content/hero-catalog.ts', 'heroCatalog');
+  const queries = value('content/skill-queries.ts', 'skillQueries');
   const evidence = new Map();
   function installed(key, id, point, names, origin) {
     if (!names.size || [...names].some(name => !atomicNames.has(name))) throw new Error('Missing operation for ' + key);
@@ -39,6 +40,20 @@ export function installedBindings(program, root, skills, atomicNames) {
     const profile = catalog.find(row => row.versionKey === hero.versionKey);
     const custom = profile.identity.rulePack ? JSON.parse(profile.identity.rulePack).rules : [];
     for (const skill of hero.skills) for (const id of skill.dslRuleIds) {
+      if (skill.dslSchema === 3) {
+        const hit = queries.filter(row => row.id === id);
+        const row = hit[0];
+        if (hit.length !== 1 || row.key !== skill.key || row.versionKey !== hero.versionKey || !atomicNames.has(row.point))
+          throw new Error('Missing or foreign query ' + id);
+        const module = source('engine/atomic/queries.ts');
+        const dispatch = module.statements.find(n => ts.isFunctionDeclaration(n) &&
+          n.name?.text === 'querySkills' && n.body?.statements.length);
+        if (!dispatch) throw new Error('Missing query dispatcher');
+        if (!evidence.has(skill.key)) evidence.set(skill.key, []);
+        evidence.get(skill.key).push({id, point:row.point, operations:[row.point], origin:'content/skill-queries.ts',
+          dispatcher:{...location(root,dispatch),function:'querySkills'}});
+        continue;
+      }
       const rows = [...stock.rules, ...custom].filter(rule => rule.id === id);
       const rule = rows[0], b = rule?.bindTo;
       if (rows.length !== 1 || !(b?.skill?.name === skill.key ||

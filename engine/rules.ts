@@ -11,7 +11,7 @@ import {canJingce} from "./abilities/msgs-2846.ts";
 import {louActive} from "./abilities/lou-runtime.ts";
 import {h4b2Active} from "./abilities/kuai.ts";
 import {benxiCount,benxiClose} from "./abilities/h110-cohort.ts";
-import {zhenExempt,zhenDodge} from "./abilities/h4b-zhen.ts";
+import {zhenExempt} from "./abilities/h4b-zhen.ts";
 import {canChun,freeTrick} from "./abilities/h4b-chun.ts";
 import {chunSkill} from "./abilities/h4b-chun-binding.ts";
 import {canAid,aidKey} from "./abilities/mi-gift.ts";
@@ -44,7 +44,7 @@ import { allowed,canGift,discardPlan,hasHandRules,aliasOf,permissions,inRange,ra
 import { learned,has,suppressedArmor } from "./abilities/loadout.ts";
 import { afterPayment, statQuery, activeName, activeRules, distanceQuery, listens, snapshot } from "./ruleset/core.ts";
 import type { Card, Scenario, Seat, Slot } from "./cards.ts";
-import { isBlack } from "./cards.ts";
+import {prohibits,unboundedRange,viewAs} from "./atomic/queries.ts";
 import { def } from "./zones.ts";
 import { rule } from "./vm.ts";
 import { attackBudget, contestActions, exhausted,gridDistance, isLord } from "./contest/events.ts";
@@ -82,7 +82,7 @@ export const shownGeneral = (p:Player) => p.concealed ? undefined : p.general;
 export const publicName = (p:Player) => shownGeneral(p)?.name ?? (p.seat+1)+" 号";
 export { has };
 export function canDuel(p: Player) {
-  return p.life === "alive" && (p.hand.length > 0 || !has(p, "空城"));
+  return p.life === "alive" && !prohibits(p,"决斗","challenge",p.hand.length);
 }
 
 export function canInstigate(g: Game, owner: Seat, attacker: Seat, target: Seat) {
@@ -274,14 +274,13 @@ function targets(g: Game, p: Player, card: Card, cost?:Price,measure=distances(g
     if (t.seat === p.seat && !((e.kind === "status" || e.kind === "program") && e.aim === "any")) return false;
     if (e.kind === "remove" && !t.hand.length && !t.delays.length && !Object.keys(t.equipment).length) return false;
     if (e.kind === "borrow" && t.equipment.weapon == null) return false;
-    if ((e.kind === "attack" || e.kind === "challenge") && has(t, "空城") && !t.hand.length) return false;
-    if ((card.name === "顺手牵羊" || card.name === "乐不思蜀") && has(t, "谦逊")) return false;
+    if (prohibits(t,card.name,e.kind==="attack"?"attack":e.kind==="challenge"?"challenge":"other",t.hand.length))return false;
     const limit=e.kind==="attack" && e.ranged?attackRange(g,p,cost):
       e.kind==="delay" || e.kind==="remove"?e.distance:null;
     if(limit){
       const base=measure(p.seat,t.seat,cost);
       const gap=e.kind==="attack"?attackGap(g,p,t.seat,base,cost):base;
-      const normal=gap<=limit || (e.kind!=="attack" && (has(p,"奇才") || freeTrick(g,p) && (card.family==="锦囊"||card.family==="延时"))) ||
+      const normal=gap<=limit || (e.kind!=="attack" && (unboundedRange(p,card.name,card.family==="锦囊"||card.family==="延时") || freeTrick(g,p) && (card.family==="锦囊"||card.family==="延时"))) ||
         (!!g.scenario.training && longShot(g,p,t,card,cost,gap));
       if(!allowedRange(g,p,t,card,cost,normal))return false;
     }
@@ -322,16 +321,9 @@ function conversions(g: Game, p: Player, id: number, q: Prompt, shape?:Card): st
   const names: string[] = [];
   if(card.name==="桃" && exhausted(g)) names.push("杀","闪");
   if(g.scenario.training)variation(g,p,id,names);
-  if (has(p, "武圣") && !isBlack(card)) names.push("杀");
-  if (has(p, "龙胆")) {
-    if (card.name === "闪") names.push("杀");
-    if (card.effect.kind === "attack" && card.effect.aim === "other") names.push("闪");
+  for(const row of viewAs(p,id,card,g.scenario.cards[id],g.turn.seat===p.seat,q.kind==="rescue")){
+    names.push(row.value);
   }
-  if(zhenDodge(g,p,id))names.push("闪");
-  if (has(p, "倾国") && isBlack(card) && (p.hand.includes(id) || p.storage.includes(id))) names.push("闪");
-  if (has(p, "奇袭") && isBlack(card)) names.push("过河拆桥");
-  if (has(p, "国色") && card.suit === "♦") names.push("乐不思蜀");
-  if (has(p, "急救") && g.turn.seat !== p.seat && !isBlack(card) && q.kind === "rescue") names.push("桃");
   if (item(g, p, "weapon") === "朱雀羽扇" && card.name === "杀") names.push("火杀");
   return names.filter((name,i) => name !== card.name && names.indexOf(name)===i);
 }
@@ -484,7 +476,7 @@ export function playChoices(g:Game,p:Player,inputs:readonly Material[],list:Acti
         for (const other of g.players) {
           if (other.seat === target || !canDuel(other) ||
             (g.scenario.training && barred(g,target,other.seat)) ||
-            (other === p && has(p,"空城") && p.hand.length === 1 && p.hand.includes(card))) continue;
+            (other === p && prohibits(p,"杀","attack",p.hand.length-Number(p.hand.includes(card))))) continue;
           const strike=g.scenario.cards.find(c=>c.name==="杀");
           if (strike && allowedRange(g,g.players[target],other,strike,undefined,
               attackGap(g,g.players[target],other.seat,measure(target,other.seat)) <= attackRange(g,g.players[target]))) {

@@ -125,7 +125,10 @@ test("a complete canonical hero requires the trusted rules and profile",()=>{
 });
 
 test("atomic lowering keeps suspension boundaries and host-specific no-ops explicit",()=>{
-  assert.equal(new Set(atomicCapabilities.map(row=>row.operation)).size,12);
+  assert.deepEqual(atomicCapabilities.map(row=>row.operation).sort(),[
+    "draw","heal","damage","loseHp","loseMaxHp","extraTurn","takeJudgement","mark","announce","signal","ask","modifier",
+    "viewAs","prohibit","unlimitedRange","responseCount","recoveryBonus",
+  ].sort());
   const view={people:[{alive:true},{alive:false}],anchor:0,turn:1,extra:false,
     marks:[],stopped:false,stock:20,processing:[12],extras:[]};
   const event={point:"判定牌生效后",actor:0,target:1,name:"",family:"",amount:1,card:12},key={owner:0,id:9};

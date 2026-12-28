@@ -1,3 +1,4 @@
+import {prohibits} from "../atomic/queries.ts";
 import type {Command,Frame} from "../kernel.ts";
 import {catalog,roster,pilotRoster} from "../generated.ts";
 import {chunHero,chunSkill,chunRange} from "./h4b-chun-binding.ts";
@@ -15,7 +16,7 @@ function possibleTargets(f:Frame){
   return living.filter(i=>{
     const q=f.people[i],gap=Math.abs(living.indexOf(i)-living.indexOf(f.owner));
     const d=rule("distance",gap,living.length-gap,+q.slots.includes("defensive"),+p.slots.includes("offensive"));
-    const empty=q.hand.length===0&&[...roster,...pilotRoster].find(r=>r.name===q.general)?.skills.some(k=>k==="空城");
+    const empty=prohibits([...roster,...pilotRoster].find(r=>r.name===q.general)?.skills??[],"杀","attack",q.hand.length);
     return i!==f.owner&&q.life===0&&!empty&&d<=reach;
   });
 }

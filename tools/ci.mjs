@@ -26,6 +26,7 @@ const cliTests=["replay-summary","voice-sheet","device-report"].map(name=>"tools
   "tools/hero-production-handoff/index.test.mjs",
   "tools/hero-production-handoff/discover.test.mjs",
   "tools/skill-dsl.test.mjs",
+  "tools/skill-queries.test.mjs",
   "tools/skill-dsl-review.test.mjs",
   "tools/skill-dsl-portable-isolation.test.mjs",
   "tools/skill-materials/index.test.mjs",
@@ -74,6 +75,7 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     run(node,["tools/ci/audio.mjs"],"audio");
     run(node,["--test",...cliTests],"cli-tests");
     run(node,["tools/compile-skills.mjs","--check"],"skill-compiler");
+    run(node,["tools/compile-queries.mjs","--check"],"query-compiler");
     run(node,["tools/ability-inventory/index.mjs","--check"],"ability-inventory");
     run(node,["tools/skill-materials/verify.mjs"],"skill-materials");
     run(node,["tools/verify-unified-heroes.mjs"],"unified-heroes");
