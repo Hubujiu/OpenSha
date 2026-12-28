@@ -1,7 +1,7 @@
 // Offline/private note transport. Never performs a live latest-pointer write.
 import {pack,verifyBundle,sha,checkProgress} from './index.mjs';
 import {verify as legacyVerify,restore as legacyRestore} from '../hero-dispatch-executor/snapshot.mjs';
-const schema='opensha.private-note-transport/1', partBytes=45000, maxNote=70000, maxFile=512*1024*1024;
+const schema='opensha.private-note-transport/1', partBytes=32000, maxNote=45000, maxFile=512*1024*1024;
 const digest=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
 const requireIt=(x,msg)=>{if(!x)throw Error(msg)};
 const json=x=>Buffer.from(JSON.stringify(x,null,2)+'\n');
@@ -47,7 +47,9 @@ export async function stageTransport(plan,adapter){
  let reads=0,creates=0,reused=0,writtenChars=0;
  requireIt(validPointer(plan.pointer)&&plan.objects instanceof Map,'invalid staging plan');
  const rootKey=key(plan.pointer.rootSha256);requireIt(plan.objects.has(rootKey),'missing plan root');
- await recoverTransport(plan.pointer,{read:async k=>plan.objects.get(k)??null},{expectedPrevious:plan.expectedPrevious});
+ const referenced=new Set();
+ await recoverTransport(plan.pointer,{read:async k=>{referenced.add(k);return plan.objects.get(k)??null}},{expectedPrevious:plan.expectedPrevious});
+ requireIt(referenced.size===plan.objects.size&&[...plan.objects.keys()].every(k=>referenced.has(k)),'unreferenced object in staging plan');
  for(const [k,s] of [...plan.objects].sort(([a],[b])=>a===rootKey?1:b===rootKey?-1:a.localeCompare(b))){
   requireIt(k.startsWith('objects/')&&digest(k.slice(8)),'invalid address');decode(s,k.slice(8));
   const prior=await adapter.read(k);reads++;

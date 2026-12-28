@@ -5,9 +5,11 @@ This module translates an independently verified original #77 snapshot into
 It retains the exact original #77 SHA256 and source sequence. No journal,
 ledger, provider action or real latest-pointer writes are implemented.
 
-Each immutable object path is `objects/<SHA256-of-raw-bytes>`; object value
-is canonical base64 of at most 45,000 bytes (60,000 characters), below a
-100k-character note-read ceiling. Chunk manifests and large indexes are
+Store the raw base64 string as the whole note value; any JSON wrapper must
+also remain ≤45,000 characters (reject oversized serialized values before
+writing). Each immutable object path is `objects/<SHA256-of-raw-bytes>`; object value
+is canonical base64 of at most 32,000 bytes (42,668 characters), with a strict 45,000-character
+read gate and margin below the observed 49,999-character note limit. Chunk manifests and large indexes are
 split by the same algorithm; a bounded single root points to all necessary
 objects. A gzip/base64 note is **not encryption**, and all objects, indexes
 and pointers must remain in authorized private storage. Do not use GitHub,

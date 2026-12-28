@@ -42,7 +42,7 @@ function store(initial=new Map()){let map=new Map(initial);return {map,read:asyn
 const source=(bytes,sequence)=>({sequence,legacySha256:sha(bytes),streamId,mode});
 test('721 scope exact legacy restore and reuse, pending remains blocked',async()=>{
  const f=fixture(720),b=legacyBytes(f),s=store();let t=performance.now();const p=prepareTransport(b,source(b,32));const build=performance.now()-t;t=performance.now();const report=await stageTransport(p,s);const stageMs=performance.now()-t;assert.equal(report.creates,p.objects.size);
- assert.ok([...s.map.values()].every(x=>x.length<=60000));const recovered=await recoverTransport(p.pointer,s,{expectedPrevious:null});assert.deepEqual(recovered.bytes,b);sameFiles(recovered.files,f);
+ assert.ok([...s.map.values()].every(x=>x.length<=45000));const recovered=await recoverTransport(p.pointer,s,{expectedPrevious:null});assert.deepEqual(recovered.bytes,b);sameFiles(recovered.files,f);
  const base=mkdtempSync(join(tmpdir(),'note-synthetic-'));try{const dir=join(base,'recovered');const g=await restoreTransport(dir,p.pointer,s);assert.equal(g.readyForNewScope,false);assert.equal(g.blockers.length,1);sameFiles(new Map(readdirSync(dir).map(n=>[n,readFileSync(join(dir,n))])),f);await assert.rejects(restoreTransport(dir,p.pointer,s));}finally{rmSync(base,{recursive:true,force:true})}
  const b2=legacyBytes(f),p2=prepareTransport(b2,source(b2,33),{prior:p.pointer,previousLegacyBytes:b}); const r2=await stageTransport(p2,s);assert.ok(r2.reused>0);assert.ok(r2.creates<report.creates);assert.deepEqual((await recoverTransport(p2.pointer,s)).bytes,b2);assert.equal((await proposal(p2,s,p.pointer)).externalExecutionAllowed,false);
  const repeat=await stageTransport(p2,s);assert.equal(repeat.creates,0);
@@ -51,9 +51,10 @@ test('721 scope exact legacy restore and reuse, pending remains blocked',async()
 });
 test('missing/corrupt, stale/wrong pointer, unknown and interrupted writes fail closed',async()=>{
  const b=legacyBytes(fixture()),p=prepareTransport(b,source(b,32)),s=store();await stageTransport(p,s);
- const first=[...s.map.keys()].find(k=>k!=='objects/'+p.pointer.rootSha256);const saved=s.map.get(first);s.map.delete(first);await assert.rejects(recoverTransport(p.pointer,s));s.map.set(first,saved+'x');await assert.rejects(recoverTransport(p.pointer,s));s.map.set(first,saved);
+ const first=[...s.map.keys()].find(k=>k!=='objects/'+p.pointer.rootSha256);const saved=s.map.get(first);s.map.delete(first);await assert.rejects(recoverTransport(p.pointer,s));s.map.set(first,saved+'x');await assert.rejects(recoverTransport(p.pointer,s));s.map.set(first,'A'.repeat(50000));await assert.rejects(recoverTransport(p.pointer,s));s.map.set(first,saved);
  await assert.rejects(recoverTransport({...p.pointer,sequence:39},s));await assert.rejects(recoverTransport({...p.pointer,legacySha256:sha(Buffer.from('bad'))},s));await assert.rejects(proposal(p,s,p.pointer));
  const bad=store();let calls=0;const interrupt={read:bad.read,create:async(k,v)=>{await bad.create(k,v);if(++calls===2)throw Error('unknown outcome')}};await assert.rejects(stageTransport(p,interrupt));assert.ok(!bad.map.has('objects/'+p.pointer.rootSha256));await assert.rejects(recoverTransport(p.pointer,bad));const repaired=await stageTransport(p,bad);assert.ok(repaired.reused>=2);
+ const extra=Buffer.from('unreferenced');const tampered={...p,objects:new Map(p.objects)};tampered.objects.set('objects/'+sha(extra),extra.toString('base64'));const untouched=store();await assert.rejects(stageTransport(tampered,untouched));assert.equal(untouched.map.size,0);
  const unknown={read:async()=>{throw Error('unavailable')},create:async()=>assert.fail('write after unknown')};await assert.rejects(stageTransport(p,unknown));
  assert.throws(()=>prepareTransport(b,source(b,31),{prior:p.pointer,previousLegacyBytes:b}));assert.throws(()=>prepareTransport(legacyBytes(fixture(1)),source(legacyBytes(fixture(1)),33),{prior:p.pointer,previousLegacyBytes:b}));
 });
