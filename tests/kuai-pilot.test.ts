@@ -7,7 +7,9 @@ const key="msgs-3101-classic",mode=pilotIdentity(5,key);
 test("蒯越蒯良 · 限定规则与修订",()=>{
   expect(()=>pilotIdentity(6,key)).toThrow();
   expect(()=>pilotIdentity(5,key,"{}")).toThrow();
-  expect(()=>pilotIdentity(5,"msgs-17025-classic")).toThrow();
+  expect(()=>pilotIdentity(5,"msgs-17025-classic-alt")).toThrow();
+  const wrong=pilotIdentity(5,"msgs-17025-classic");
+  expect(()=>restore(wrong,encode(newMatch(mode,1)))).toThrow();
   const config=mode.identity!,list=config.generals,changed={...list.at(-1)!,revision:35828};
   expect(()=>newMatch({...mode,identity:{...config,generals:[...list.slice(0,-1),changed]}},1)).toThrow();
 });

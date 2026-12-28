@@ -1,3 +1,4 @@
+import {scheduleWangInspection} from "./abilities/wangji.ts";
 import {replyA} from "./abilities/h4a.ts";
 import {used14393} from "./abilities/msgs-14393.ts";
 import {offerZhouClassic} from "./abilities/zhou-classic.ts";
@@ -159,7 +160,10 @@ export function resolveReply(g: Game, q: Response, reply: Reply | null) {
       const seats = counterable(g,actor,use.target,def(g,use)) ? seatOrder(g, g.turn.seat).filter(s => s !== actor) : [];
       g.stack.push({ kind: "counter", use: q.use, cancelled: rule("toggle", Number(q.cancelled)) === 1, seats, chain: [...chain, use] });
       if(g.scenario.training)wisdom(g,p,use);
-      for (const point of useTimings.slice(2, 8).reverse()) g.stack.push({ kind: "time", point, use });
+      for (const point of useTimings.slice(2, 8).reverse()){
+        if(point===useTimings[4])scheduleWangInspection(g,use,[use.target!]);
+        g.stack.push({ kind: "time", point, use });
+      }
       for (const point of useTimings.slice(0, 2).reverse()) g.stack.push({ kind: "time", point, use });
       return;
     }

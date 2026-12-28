@@ -53,11 +53,31 @@ private def normalizeYangWire (json : Json) : Except String Json := do
     return entry.setObjVal! "next" frame
   return (json.setObjVal! "initial" init).setObjVal! "moves" (Json.arr next)
 
+/-- Keep the exact 50-version encoding for all other scenarios. A missing
+    Wang ledger is only valid in a frame without the hero or a draft offer. -/
+private def wangFrame (frame : Json) : Except String Json := do
+  let pilot ← frame.getObjVal? "pilot"
+  let fields := [("wangPoint",toJson (0 : Nat)), ("wangPeak",toJson (0 : Nat)),
+    ("wangUses",toJson (0 : Nat)), ("wangFunded",Json.arr #[]),
+    ("wangOffer",Json.arr #[]), ("wangInspect",toJson (0 : Nat))]
+  let count := (fields.filter fun (key,_) => (pilot.getObjVal? key).isOk).length
+  if count == fields.length then return frame
+  unless count == 0 do throw "partial Wang ledger"
+  for person in (← (← frame.getObjVal? "people").getArr?) do
+    if (← (← person.getObjVal? "general").getStr?) == "msgs-17025-classic" then
+      throw "missing Wang ledger"
+  for pool in (← (← frame.getObjVal? "pool").getArr?) do
+    for general in (← pool.getArr?) do
+      if (← general.getStr?) == "msgs-17025-classic" then throw "missing Wang draft ledger"
+  return frame.setObjVal! "pilot" (fields.foldl (fun obj (key,v) => obj.setObjVal! key v) pilot)
+
 instance : FromJson Transcript where
   fromJson? json := do
     let normalized ← normalizeYangWire json
-    let initial : Frame ← fromJson? (← normalized.getObjVal? "initial")
-    let moves : List Entry ← fromJson? (← normalized.getObjVal? "moves")
+    let initial : Frame ← fromJson? (← wangFrame (← normalized.getObjVal? "initial"))
+    let entries ← (← (← normalized.getObjVal? "moves").getArr?).mapM fun entry => do
+      return entry.setObjVal! "next" (← wangFrame (← entry.getObjVal? "next"))
+    let moves : List Entry ← fromJson? (Json.arr entries)
     return ⟨initial,moves⟩
 
 def validate (t : Transcript) (complete : Bool) : Except String Frame := do

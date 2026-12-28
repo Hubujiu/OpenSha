@@ -65,6 +65,7 @@ export interface Player {
   silenced?: boolean;
   resent?:boolean;
   mask?:{name:string;skill:string};
+  h4charge?:import("./abilities/wangji-binding.ts").Charge;
   h4gift?:readonly {card:number;receiver:number;turn:number;lost:boolean}[];
   yin?:boolean;
   disabled?:readonly Slot[];
@@ -217,6 +218,7 @@ export type Effect =
   | LouStep
   | MouCaoStep
   | ZhenStep
+  | import("./abilities/wangji.ts").WangStep
   | import("./abilities/kuai.ts").H4B2Step
   | ChunStep
   | HaoStep

@@ -1,3 +1,4 @@
+import {qizhi,jinqu} from "./wangji-binding.ts";
 import {jiebingSkill,hannanSkill} from "./h2-yang-binding.ts";
 import {dingpinSkill,faenSkill} from "./h4b-chen-binding.ts";
 import {guizaoSkill,jiyuSkill as sunLiuJiyuSkill} from "./h4c-sun-liu-binding.ts";
@@ -36,7 +37,7 @@ import {luoSkill,qingguoSkill} from "./h4b-zhen-binding.ts";
 import {chunSkill} from "./h4b-chun-binding.ts";
 import {haoSkill} from "./h4b-hao-binding.ts";
 import {shensu,zhengzi} from "./h4b-xia-binding.ts";
-export const nativeSkills=[printed("msgs-13676-classic","sk-13702","刚烈"),printed("msgs-13676-classic","sk-13704","清俭"),jianxiang,shenshi,...h4Skills,...mouCaoSkills,renSkill,
+export const nativeSkills=[printed("msgs-13676-classic","sk-13702","刚烈"),printed("msgs-13676-classic","sk-13704","清俭"),jianxiang,shenshi,qizhi,jinqu,...h4Skills,...mouCaoSkills,renSkill,
   printed("msgs-1541-classic","sk-1539","马术"),printed("msgs-1541-classic","sk-1540","潜袭"),
   printed("msgs-3345-classic","sk-3346","奔袭"),
   printed("msgs-3439-classic","sk-3440","慷忾"),

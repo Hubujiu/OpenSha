@@ -1,3 +1,4 @@
+import {wangPhase} from "./abilities/wangji.ts";
 import {phaseSunLiu,endDiscardSunLiu} from "./abilities/h4c-sun-liu.ts";
 import {endHan,phaseHan} from "./abilities/h4b-han.ts";
 import {jingce} from "./abilities/msgs-2846.ts";
@@ -100,6 +101,7 @@ function begin(g: Game, seat: Seat, extra = false) {
   if(g.contest) beginContestTurn(g,p);
   if (!extra) g.stack.push({ kind: "next", after: seat });
   h4b2Start(g,p);
+  wangPhase(g,p,"start");
   if(g.scenario.training)planPursuit(g);
   if(g.masks?.owner===seat)g.stack.push({kind:"mask",actor:seat,name:"回合结束"});
   if(g.camp?.holder===seat && g.camp.owner!==seat)g.stack.push({kind:"camp",actor:seat,collect:true});
@@ -201,6 +203,7 @@ function enter(g: Game, phase: Phase, checked = false) {
   }
   if(phase==="draw" && g.scenario.training && has(p,"七星"))g.stack.push(matchCards(actor,"七星"));
   g.stack.push({ kind: "phaseBody", phase });
+  wangPhase(g,p,phase);
   dengPhase(g,phase);
   dzPhase(g,phase);
   if(phase==="prepare" && g.turn.number===1)xyOpen(g);

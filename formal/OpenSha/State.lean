@@ -258,6 +258,12 @@ structure YangReceipt where
   equip : Bool
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 structure Pilot where
+  wangPoint : Nat := 0
+  wangPeak : Nat := 0
+  wangUses : Nat := 0
+  wangFunded : List Nat := []
+  wangOffer : List Nat := []
+  wangInspect : Nat := 0
   yangDamage : List YangDamage := []
   yangClosed : List Nat := []
   yangReceipt : List YangReceipt := []

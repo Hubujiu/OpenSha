@@ -13,6 +13,7 @@ const none:readonly string[]=Object.freeze([]);
 
 // During the empowered rescue window, bystanders keep compulsory abilities.
 const locked = new Set([
+  "msgs-17025-classic/sk-17040",
   "咆哮","空城","马术","奇才","救援","谦逊","无双","狂斧","耀武","义从","妄尊","八阵","截辎","血裔","完杀","帷幕",
   "肉林","崩坏","红颜","祸首","巨象","志继","魂姿","享乐","若愚","凿险","断肠","兵略","怀橘","父荫","庸肆","掣政",
   "存目","鸿举","谦节","破势","缠怨","武神","武魂","绝境","飞影","龙怒","结营","军略","狂暴","无谋","止啼","忍戒","拜印",

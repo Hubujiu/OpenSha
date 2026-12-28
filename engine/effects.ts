@@ -1,3 +1,4 @@
+import {wangStep,wangUse} from "./abilities/wangji.ts";
 import {yangBorrow} from "./abilities/h2-yang-borrow.ts";
 import {compareStep} from "./abilities/h2-yang-compare.ts";
 import {finishChenReward} from "./abilities/chen-judge-ledger.ts";
@@ -164,6 +165,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "deng": dengStep(g,e); break;
     case "dz": dzStep(g,e); break;
     case "time":
+      if(e.point===useTimings[1])wangUse(g,e.use);
       if(e.point===useTimings[5])xyTrick(g,e.use);
       if(g.h207)onTiming(g,e.use,e.point);
       if (e.point === useTimings[3] && g.stack.some(x=>x.kind === "target" && x.use === e.use))
@@ -218,6 +220,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "zhouClassic":resolveZhouClassic(g,e);break;
     case "caoAng":caoAngStep(g,e);break;
     case "xiaClosing": xiaStep(g,e);break;
+    case "wang": wangStep(g,e);break;
     case "h4b2": h4b2Step(g,e);break;
     case "h4a": stepA(g,e); break;
     case "caoXiu": caoXiuStep(g,e); break;

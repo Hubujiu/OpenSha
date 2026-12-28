@@ -411,6 +411,8 @@ def activate (s : Frame) (p : Person) (name : String) :=
        !p.hand.isEmpty && s.people.zipIdx.any (fun (t,i) => i != s.actor && t.life == 0)) ||
        (name == "msgs-2846-classic/sk-2847" && has p name && s.actor == s.owner && s.phase == 3 &&
        (s.flags.filter (fun f => f.startsWith (name ++ "/"))).length >= p.hp.toNat) ||
+       (name == "msgs-17025-classic/sk-17041" && p.general == "msgs-17025-classic" && s.actor == s.owner && s.phase == 3 &&
+        s.pilot.wangPoint > 0 && s.people.zipIdx.any (fun (t,i) => t.life == 0 && !s.pilot.wangFunded.contains i)) ||
        (name == "msgs-3101-classic/sk-3103" && p.general == "msgs-3101-classic" && s.actor == s.owner && s.phase == 3) ||
        (name == "msgs-14393-classic/sk-14394" && p.general == "msgs-14393-classic" && s.actor == s.owner && s.phase == 3 && decide (0 < p.hand.length + p.equipment.length) && decide (p.hand.length + p.equipment.length ≤ (s.draw.filter (fun id => (Deck.card id).family == 0)).length)) ||
        (name == "msgs-14393-classic/sk-14395" && p.general == "msgs-14393-classic" && s.actor == s.owner && s.phase == 3 && !p.hand.isEmpty) ||

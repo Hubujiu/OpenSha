@@ -1,3 +1,4 @@
+import {wangLedger} from "./abilities/wangji-check.ts";
 import {yangBorrowMatches} from "./abilities/yang-borrow-check.ts";
 import {compareMatches} from "./abilities/private-compare-check.ts";
 import {chenMatches} from "./abilities/chen-judge-check.ts";
@@ -76,6 +77,7 @@ export function project(g: Game) {
   const result = results.findIndex(name => name === g.result);
   const count = q?.kind === "draft" ? g.draft!.pool[q.actor].length :
     q?.kind === "pick" ? q.options.length : q?.kind === "discard" ? q.count : 0;
+  const holder=g.players.find(p=>p.general?.versionKey==="msgs-17025-classic");
   const first=q?.kind==="pick"?q.options[0]?.steps[0]:undefined;
   const comparison=first?.kind==="privateCompare"?first.stage:"";
   const chenPay=first?.kind==="chen"&&first.stage==="pay";
@@ -89,6 +91,12 @@ export function project(g: Game) {
   return {
     qing:qingView(g),
     pilot:{
+      ...(holder?{wangPoint:holder.h4charge?.point??1,wangPeak:holder.h4charge?.peak??1,
+        wangUses:holder.h4charge?.uses??0,wangFunded:[...holder.h4charge?.funded??[]],
+        wangOffer:first?.kind==="wang"&&first.stage==="fund"&&q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.target!):[],
+        wangInspect:first?.kind==="wang"&&first.stage==="inspect"?first.target+1:0}:
+        g.scenario.identity?.generals.some(h=>h.versionKey==="msgs-17025-classic")?
+          {wangPoint:0,wangPeak:0,wangUses:0,wangFunded:[],wangOffer:[],wangInspect:0}:{}),
       mouReady:g.players.some(p=>p.general?.versionKey==="msgs-4647-classic"&&p.mouMarks!==undefined),
       mouMarks:g.players.find(p=>p.general?.versionKey==="msgs-4647-classic")?.mouMarks??0,
       mouGuardRound:g.players.find(p=>p.general?.versionKey==="msgs-4647-classic")?.mouGuardRound??0,
@@ -645,6 +653,7 @@ function benxiLedger(before:Frame,next:Frame,c:Command){
   return now===old+Number(used);
 }
 export function certify(before: Frame, next: Frame, c: Command) {
+  requireRule(wangLedger(before,next,c),"Wang charge ledger");
   requireRule(benxiLedger(before,next,c),"H110 Benxi use ledger");
   requireRule(sameData(before.book,next.book),"changed rule pack");
   const paid=(c.kind===2 || c.kind===6) && c.choice===2469;

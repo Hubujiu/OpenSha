@@ -384,11 +384,51 @@ def benxiLedger (s t : Frame) (c : Command) : Bool :=
       (c.kind == 0 && s.followUps.contains c.choice))
     next == old + used.toNat
 
+/-- The classic five-seat pilot has exactly one charge holder. Menus are
+    private projections. Funding and inspection must settle physical cards. -/
+def wangLedger (s t : Frame) (c : Command) : Bool :=
+  let key := "msgs-17025-classic"
+  let a := s.pilot
+  let b := t.pilot
+  let live := (t.people[t.owner]?).any (·.general == key)
+  let current := (s.people[s.owner]?).any (·.general == key)
+  let valid := b.wangPoint <= b.wangPeak && b.wangPeak <= 2 &&
+    decide b.wangFunded.Nodup && b.wangFunded.all (· < t.people.length)
+  let menu := if c.name == "msgs-17025-classic/sk-17041" then
+      (t.prompt == 2 && t.actor == s.owner && t.count == b.wangOffer.length+1 &&
+       b.wangOffer == s.people.zipIdx.filterMap fun (p,i) =>
+         if p.life == 0 && !a.wangFunded.contains i then some i else none)
+    else b.wangOffer.isEmpty
+  let inspection := if a.wangInspect == 0 then true else
+    let j := a.wangInspect-1
+    current && c.actor == s.owner && c.kind == 0 && a.wangFunded.contains j &&
+      (s.people[j]?).any fun p => (p.hand[c.choice]?).any fun id =>
+        t.transfers.contains ⟨id,3+4*j,1,false⟩
+  let funding := if a.wangOffer.isEmpty then true else
+    current && s.phase == 3 && c.actor == s.owner && c.kind == 0 &&
+      match a.wangOffer[c.choice]? with
+      | none => c.choice == a.wangOffer.length && b.wangFunded == a.wangFunded && b.wangPoint == a.wangPoint
+      | some i => b.wangPoint+1 == a.wangPoint && b.wangFunded == a.wangFunded ++ [i] &&
+        (t.transfers.filter fun m => m.src == 0 && m.dst == 3+4*i).length == 2
+  let used := c.actor == s.owner && ((c.kind == 2 && ["基本","锦囊"].contains (Intent.family (Intent.effective c))) ||
+    (c.kind == 6 && (s.demand == 4 || s.demand == 3 || s.borrowUse)) || (c.kind == 0 && s.followUps.contains c.choice))
+  let accounting := if !current || s.turn != t.turn then true else
+    b.wangUses == a.wangUses + used.toNat && b.wangPeak == max a.wangPeak b.wangPoint &&
+    (!a.wangOffer.isEmpty || (b.wangFunded == a.wangFunded &&
+      b.wangPoint == (if used && a.wangUses % 2 == 1 then min 2 (a.wangPoint+1) else a.wangPoint)))
+  if !t.people.any (·.general == key) then
+    b.wangPoint == 0 && b.wangPeak == 0 && b.wangUses == 0 && b.wangFunded.isEmpty && b.wangOffer.isEmpty && b.wangInspect == 0
+  else valid && menu && inspection && funding && accounting &&
+    (b.wangInspect == 0 || (live && t.phase == 3 && t.prompt == 2 && t.actor == t.owner && b.wangFunded.contains (b.wangInspect-1))) &&
+    (s.people.any (·.general == key) || b.wangPoint == 1) &&
+    (current || !s.people.any (·.general == key) || b.wangPoint == a.wangPoint) &&
+    (!live || s.turn == t.turn || (b.wangFunded.isEmpty && b.wangPeak == b.wangPoint && b.wangUses == 0))
+
 def Extends (s : Frame) (e : Entry) :=
   e.next.book = s.book ∧ (s.turn = e.next.turn →
     (∀ f ∈ s.flags, f.startsWith "rule#" = true → f ∈ e.next.flags) ∧
     (e.action.kind = 1 → e.action.name.startsWith "rule#" = true → e.action.name ∈ e.next.flags) ∧
-    ∀ m ∈ s.ruleMarks, m ∈ e.next.ruleMarks) ∧ benxiLedger s e.next e.action = true
+    ∀ m ∈ s.ruleMarks, m ∈ e.next.ruleMarks) ∧ benxiLedger s e.next e.action = true ∧ wangLedger s e.next e.action = true
 
 instance (s : Frame) (e : Entry) : Decidable (Extends s e) := by
   unfold Extends; infer_instance

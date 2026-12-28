@@ -1,0 +1,147 @@
+{
+  "versionKey": "msgs-17025-classic",
+  "source": "https://github.com/Hubujiu/OpenSha/blob/b27aeb58a7d4739ea328c6764383255095bfa1f3/docs/tasks/hero-bundles/deliveries/msgs-17025.json",
+  "deliverySha256": "f4dff3fdc1522f904328cd1659526e309d9c0097a2c13b8fdcbe05c03b596456",
+  "mode": "identity-pilot-1-5-msgs-17025-classic",
+  "skills": [
+    "sk-17041",
+    "sk-17040"
+  ],
+  "enabledByDefault": false,
+  "verification": {
+    "identity": "node tools/verify-wangji.mjs",
+    "behavior": "nsh test tests/wangji-pilot.test.ts",
+    "application": "nsh test WangJi.test.tsx",
+    "seeds": [
+      0,
+      1,
+      13
+    ],
+    "moves": 849,
+    "negative": [
+      "无点、已资助、错席、过期、取消、越界均不执行",
+      "排除装备、延时、回合外使用和超上限，拒绝篡改计数或峰值"
+    ]
+  },
+  "pending": [
+    "independent review",
+    "ranked eligibility",
+    "portrait rights",
+    "licensed clips",
+    "live playback",
+    "platform"
+  ],
+  "accepted": false,
+  "acceptance": {
+    "status": "开发中",
+    "displayName": "界王基",
+    "version": "经典",
+    "sourceFaction": "魏",
+    "identityFaction": "魏",
+    "sourceModes": [
+      "身份"
+    ],
+    "identity": "经典五人试点",
+    "ranked": "S12 名单有据，运行另由 I2 验证",
+    "report": ".nsh/ci/reports/hero-pilots/msgs-17025-classic.json",
+    "portrait": {
+      "permission": "未获授权",
+      "referenceSha256": null,
+      "assetSha256": null,
+      "layers": null,
+      "cardPlacement": null,
+      "visualComparison": null
+    },
+    "skills": {
+      "sk-17041": {
+        "name": "奇制",
+        "positive": "每人限一次，支付一点摸二；依次私看并弃一张手牌",
+        "negative": "无点、已资助、错席、过期、取消、越界均不执行",
+        "branches": [
+          "discard",
+          "fund"
+        ],
+        "unobserved": []
+      },
+      "sk-17040": {
+        "name": "进趋",
+        "positive": "自己回合每两张基本或普通锦囊补一点至上限二，结束阶段按峰值摸牌",
+        "negative": "排除装备、延时、回合外使用和超上限，拒绝篡改计数或峰值",
+        "branches": [
+          "charge",
+          "draw"
+        ],
+        "unobserved": []
+      }
+    },
+    "derivedSkills": "未登记，待独立复核",
+    "subtitles": [
+      {
+        "pointer": "/voice/0/subtitle",
+        "address": "hero/intro/-/base",
+        "take": 1,
+        "textSha256": "36b5101cd2bf3dcb1973426c8a3b6ddf01ca86339a142ac95421e9d3eadf3b83",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/1/subtitle",
+        "address": "hero/death/-/base",
+        "take": 1,
+        "textSha256": "6669cc64d1ed4c70d0f47f74ca4503098fb44f5a97b16116a374913febc845d6",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/2/subtitle",
+        "address": "hero/win/-/base",
+        "take": 1,
+        "textSha256": "0a36c739a4414e621c1d3c4e8fbd36e03203a5acaacfdd9028497a17265d21aa",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/3/subtitle",
+        "address": "hero/loss/-/base",
+        "take": 1,
+        "textSha256": "d916aabe0eb921ac6f9f41efd90567e0f5e06b7fa01e966103772666ed88ccdb",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/4/subtitle",
+        "address": "hero/draw/-/base",
+        "take": 1,
+        "textSha256": "b2151ed9087fcec40d19885d84ebbf1789aacbe1564e6c702432f3c4ca9dc58b",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/5/subtitle",
+        "address": "printed/skill/sk-17041/fund",
+        "take": 1,
+        "textSha256": "a4052359bba2607c6b35a2633ce0d87b0fe3fcf1cdb1064f6e5b7e9bd8871220",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/6/subtitle",
+        "address": "printed/skill/sk-17041/discard",
+        "take": 1,
+        "textSha256": "f2b3f1ca5cabfe9545ca2fcfeffea6210593433c38272220a55b16a07ec8352c",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/7/subtitle",
+        "address": "printed/skill/sk-17040/charge",
+        "take": 1,
+        "textSha256": "4766bbebccbccf8eaf2199d98f91ab69517ff9e31c162fe3e6cccffb97cc4574",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/8/subtitle",
+        "address": "printed/skill/sk-17040/draw",
+        "take": 1,
+        "textSha256": "9214f22c670f52a29f5f73fddc91c6edb543881be9ab117e0fc60250494c78a3",
+        "review": "待审"
+      }
+    ],
+    "recordings": [],
+    "playback": "pending",
+    "reviewer": null
+  }
+}
