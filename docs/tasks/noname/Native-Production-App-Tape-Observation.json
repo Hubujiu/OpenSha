@@ -1,0 +1,1894 @@
+{
+  "schema": "opensha/noname-production-app-tape-observation/1",
+  "source": {
+    "repository": "libnoname/noname",
+    "commit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+    "tree": "295b698d6407be077fbb1d3b25c6d5237e4f1490",
+    "license": "GPL-3.0-only",
+    "materializedCodeStyleBuildInputs": 665,
+    "productionOutputFiles": 980,
+    "mediaMaterialized": 0,
+    "buildMethod": "actual pinned @noname/jit + noname build, Vite preview, service workers blocked"
+  },
+  "candidate": {
+    "commit": "3893ac2e1245b5bfb858ce1faa55e429f649e4b7",
+    "tree": "a4e3465bbbeca385cbb76ec577e412df7b087948",
+    "run": 52213659000,
+    "job": 161463139545,
+    "conclusion": "failure",
+    "smallTapeContractPass": 7
+  },
+  "prior": [
+    {
+      "commit": "44e40a1414cc70476bb02e0b9502aaa94375c227",
+      "run": 52212542295,
+      "job": 161459565379,
+      "conclusion": "failure",
+      "smallTapeContractPass": 5,
+      "reason": "Vite dev client getRandomValues, no boot"
+    },
+    {
+      "commit": "15843dc1c2362c726ea5dcbc1da7fc62da1bd507",
+      "run": 52213084924,
+      "job": 161461288347,
+      "conclusion": "failure",
+      "smallTapeContractPass": 5,
+      "productionBuildPassed": true,
+      "reason": "source arena timer primitive NaN blocked by harness, no match"
+    }
+  ],
+  "observedRecord": {
+    "nativeTerminalResult": true,
+    "booted": true,
+    "started": true,
+    "over": true,
+    "phase": 22,
+    "players": [
+      {
+        "seat": "0",
+        "name": "diaochan",
+        "identity": "fan",
+        "hp": 2,
+        "maxHp": 3,
+        "hand": 1,
+        "dead": false
+      },
+      {
+        "seat": "1",
+        "name": "lvmeng",
+        "identity": "zhu",
+        "hp": 0,
+        "maxHp": 4,
+        "hand": 1,
+        "dead": true
+      }
+    ],
+    "allHistory": {
+      "count": 1813,
+      "digest": "86811679564197cd2a1ad6f44df2e682477506b7f6ed1456bc6de2a97872deee",
+      "parentUnmapped": 0,
+      "unknownDetails": {
+        "0": {
+          "draw:": 40
+        },
+        "1": {
+          "draw:": 26
+        },
+        "button": {
+          "chooseButton:": 1
+        },
+        "card": {
+          "chooseToUse:": 51,
+          "phaseJudge:": 3,
+          "judge:": 3,
+          "judge:bagua": 2
+        },
+        "result": {
+          "chooseToUse:": 79
+        },
+        "used": {
+          "chooseToUse:": 52
+        },
+        "vcards": {
+          "replaceEquip:": 8
+        },
+        "color": {
+          "phaseJudge:": 3,
+          "judge:": 3,
+          "judge:bagua": 2
+        },
+        "judge": {
+          "phaseJudge:": 3,
+          "judge:": 3,
+          "judge:bagua": 2
+        },
+        "name": {
+          "phaseJudge:": 3,
+          "judge:": 3,
+          "judge:bagua": 2
+        },
+        "node": {
+          "phaseJudge:": 3,
+          "judge:": 3,
+          "judge:bagua": 2
+        },
+        "number": {
+          "phaseJudge:": 3,
+          "judge:": 3,
+          "judge:bagua": 2
+        },
+        "suit": {
+          "phaseJudge:": 3,
+          "judge:": 3,
+          "judge:bagua": 2
+        },
+        "show_map": {
+          "showCards:": 3
+        }
+      },
+      "unsupportedCount": 0
+    },
+    "switches": {
+      "digest": "3eeefa40d227ea2292d23f156ff58839ab5dcf68b106944eb502409aa0d01168",
+      "unmapped": [
+        {
+          "ordinal": 1,
+          "active": {
+            "name": "",
+            "parent": null,
+            "mapped": null
+          },
+          "previous": null
+        },
+        {
+          "ordinal": 2,
+          "active": {
+            "name": "game",
+            "parent": null,
+            "mapped": 1
+          },
+          "previous": {
+            "name": "",
+            "parent": null,
+            "mapped": null
+          }
+        }
+      ]
+    },
+    "random": {
+      "count": 1017,
+      "digest": "d50fc6f10932b117f70574e718987b22f646c3e8a379c81e7b4d3d1d6c03c36a",
+      "state": 795869139,
+      "globalId": 615
+    },
+    "observedStates": {
+      "initialBoundary": "phaseLoop",
+      "initial": {
+        "digest": "c4a53a2a01b603eb7acd0e3e4debdb63620abfd56833ad14d1030736cd7f9053",
+        "players": [
+          {
+            "seat": "0",
+            "name": "diaochan",
+            "identity": "fan",
+            "hp": 3,
+            "maxHp": 3,
+            "dead": false,
+            "zoneCounts": {
+              "h": 4,
+              "s": 0,
+              "e": 0,
+              "j": 0,
+              "x": 0
+            }
+          },
+          {
+            "seat": "1",
+            "name": "lvmeng",
+            "identity": "zhu",
+            "hp": 4,
+            "maxHp": 4,
+            "dead": false,
+            "zoneCounts": {
+              "h": 4,
+              "s": 0,
+              "e": 0,
+              "j": 0,
+              "x": 0
+            }
+          }
+        ],
+        "zoneCounts": {
+          "cardPile": 153,
+          "discardPile": 0,
+          "ordering": 0,
+          "special": 0
+        },
+        "missingPhysicalIds": 0,
+        "clock": {
+          "now": 1798426926780,
+          "date": 1798426925727,
+          "dateDelayed": 314,
+          "dateDelaying": null
+        },
+        "rng": 713,
+        "rngState": 3582642083,
+        "globalId": 328
+      },
+      "mulligan": {
+        "digest": "be8dddccda28c9d92793f4d481894417102b7c9edc3fc07826df96f04d82f801",
+        "players": [
+          {
+            "seat": "0",
+            "name": "diaochan",
+            "identity": "fan",
+            "hp": 3,
+            "maxHp": 3,
+            "dead": false,
+            "zoneCounts": {
+              "h": 4,
+              "s": 0,
+              "e": 0,
+              "j": 0,
+              "x": 0
+            }
+          },
+          {
+            "seat": "1",
+            "name": "lvmeng",
+            "identity": "zhu",
+            "hp": 4,
+            "maxHp": 4,
+            "dead": false,
+            "zoneCounts": {
+              "h": 4,
+              "s": 0,
+              "e": 0,
+              "j": 0,
+              "x": 0
+            }
+          }
+        ],
+        "zoneCounts": {
+          "cardPile": 153,
+          "discardPile": 0,
+          "ordering": 0,
+          "special": 0
+        },
+        "missingPhysicalIds": 0,
+        "clock": {
+          "now": 1798426926778,
+          "date": 1798426925727,
+          "dateDelayed": 314,
+          "dateDelaying": null
+        },
+        "rng": 713,
+        "rngState": 3582642083,
+        "globalId": 328
+      },
+      "auto": {
+        "digest": "7b547b85adcd264e501a2fec1f7b0d46e98e99bb57e057717afd7b5fe8fb760a",
+        "players": [
+          {
+            "seat": "0",
+            "name": "diaochan",
+            "identity": "fan",
+            "hp": 3,
+            "maxHp": 3,
+            "dead": false,
+            "zoneCounts": {
+              "h": 3,
+              "s": 0,
+              "e": 0,
+              "j": 0,
+              "x": 0
+            }
+          },
+          {
+            "seat": "1",
+            "name": "lvmeng",
+            "identity": "zhu",
+            "hp": 4,
+            "maxHp": 4,
+            "dead": false,
+            "zoneCounts": {
+              "h": 3,
+              "s": 0,
+              "e": 1,
+              "j": 0,
+              "x": 0
+            }
+          }
+        ],
+        "zoneCounts": {
+          "cardPile": 151,
+          "discardPile": 2,
+          "ordering": 1,
+          "special": 0
+        },
+        "missingPhysicalIds": 0,
+        "clock": {
+          "now": 1798426929360,
+          "date": 1798426925727,
+          "dateDelayed": 314,
+          "dateDelaying": "2026-12-28T03:02:09.142Z"
+        },
+        "rng": 740,
+        "rngState": 1306595264,
+        "globalId": 351
+      },
+      "terminal": {
+        "digest": "59ff21a1ccf344e302044b6c9b71e5b6795b12043b9b69d5c351035e16c96fc3",
+        "players": [
+          {
+            "seat": "0",
+            "name": "diaochan",
+            "identity": "fan",
+            "hp": 2,
+            "maxHp": 3,
+            "dead": false,
+            "zoneCounts": {
+              "h": 1,
+              "s": 0,
+              "e": 3,
+              "j": 0,
+              "x": 0
+            }
+          },
+          {
+            "seat": "1",
+            "name": "lvmeng",
+            "identity": "zhu",
+            "hp": 0,
+            "maxHp": 4,
+            "dead": true,
+            "zoneCounts": {
+              "h": 1,
+              "s": 0,
+              "e": 3,
+              "j": 0,
+              "x": 0
+            }
+          }
+        ],
+        "zoneCounts": {
+          "cardPile": 82,
+          "discardPile": 70,
+          "ordering": 1,
+          "special": 0
+        },
+        "missingPhysicalIds": 0,
+        "clock": {
+          "now": 1798426979616,
+          "date": 1798426925727,
+          "dateDelayed": 536,
+          "dateDelaying": null
+        },
+        "rng": 1017,
+        "rngState": 795869139,
+        "globalId": 615
+      }
+    },
+    "actions": [
+      {
+        "kind": "nativeCharacterButtonClick",
+        "id": "diaochan",
+        "before": {
+          "phase": 0,
+          "active": "chooseButton",
+          "activePlayer": "0",
+          "rng": 239,
+          "options": [
+            "caocao",
+            "daqiao",
+            "diaochan",
+            "ganfuren",
+            "ganning",
+            "gongsunzan",
+            "guanyu",
+            "guojia",
+            "huanggai",
+            "huangyueying",
+            "huatuo",
+            "huaxiong",
+            "liubei",
+            "luxun",
+            "lvbu",
+            "machao",
+            "old_re_lidian",
+            "re_yuanshu",
+            "simayi",
+            "std_panfeng",
+            "std_yuejin",
+            "sunquan",
+            "sunshangxiang",
+            "xf_yiji",
+            "xiahoudun",
+            "xuzhu",
+            "zhangfei",
+            "zhangliao",
+            "zhaoyun",
+            "zhenji",
+            "zhouyu",
+            "zhugeliang"
+          ]
+        }
+      },
+      {
+        "kind": "nativeMulliganDecline",
+        "before": {
+          "phase": 0,
+          "active": "gameDraw",
+          "activePlayer": "1",
+          "me": "0",
+          "rng": 713,
+          "globalId": 328
+        }
+      },
+      {
+        "kind": "nativeAutoUIClick",
+        "before": {
+          "phase": 1,
+          "active": "chooseToDiscard",
+          "activePlayer": "0",
+          "rng": 740
+        }
+      }
+    ],
+    "inputHold": null,
+    "tapeSummary": {
+      "diagnostic": {
+        "count": 9815,
+        "bytes": 7405089,
+        "fault": false,
+        "ordinal": null,
+        "nonFiniteDelays": [
+          {
+            "ordinal": 77,
+            "source": "/noname/ui/create/index.js:2078:29",
+            "numberKind": "nan",
+            "kind": "number"
+          }
+        ],
+        "lastEntries": [
+          {
+            "ordinal": 9807,
+            "kind": "fire",
+            "source": null
+          },
+          {
+            "ordinal": 9808,
+            "kind": "schedule",
+            "source": "/noname/init/polyfill.js:57:20"
+          },
+          {
+            "ordinal": 9809,
+            "kind": "fire",
+            "source": null
+          },
+          {
+            "ordinal": 9810,
+            "kind": "fire",
+            "source": null
+          },
+          {
+            "ordinal": 9811,
+            "kind": "fire",
+            "source": null
+          },
+          {
+            "ordinal": 9812,
+            "kind": "schedule",
+            "source": "/noname/init/polyfill.js:238:17"
+          },
+          {
+            "ordinal": 9813,
+            "kind": "schedule",
+            "source": "/noname/library/element/player.js:15884:7"
+          },
+          {
+            "ordinal": 9814,
+            "kind": "fire",
+            "source": null
+          }
+        ]
+      },
+      "tape": {
+        "digest": "eca835e62ea128f139f847f9d51f36c77fd18c84b6c84c062246d12d7bf04fc6",
+        "count": 9815,
+        "bytes": 7405089,
+        "unknownSourceCount": 0,
+        "counts": {
+          "Date.constructor": 1348,
+          "Math.random": 1017,
+          "cancel": 807,
+          "fire": 1262,
+          "native-checkpoint": 1,
+          "native-event-switch": 3621,
+          "native-input": 3,
+          "native-onover": 1,
+          "schedule": 1755
+        }
+      }
+    },
+    "physical": {
+      "schema": "opensha/noname-physical-gate-report/1",
+      "verdict": "hold",
+      "productionEligible": false,
+      "checkpoints": [
+        {
+          "ordinal": 0,
+          "observedCards": 161,
+          "observedZones": 14,
+          "expectedZones": 14,
+          "missingZones": 0,
+          "unknownCoverage": 2,
+          "observedPhysicalIdentity": {
+            "id": "observed-physical-ids",
+            "status": "observed-pass"
+          },
+          "independentUniverseBasis": "unavailable",
+          "declaredUniverseCount": null,
+          "universeConsistency": "hold",
+          "coverageApproved": false
+        },
+        {
+          "ordinal": 1,
+          "observedCards": 161,
+          "observedZones": 14,
+          "expectedZones": 14,
+          "missingZones": 0,
+          "unknownCoverage": 2,
+          "observedPhysicalIdentity": {
+            "id": "observed-physical-ids",
+            "status": "observed-pass"
+          },
+          "independentUniverseBasis": "unavailable",
+          "declaredUniverseCount": null,
+          "universeConsistency": "hold",
+          "coverageApproved": false
+        },
+        {
+          "ordinal": 2,
+          "observedCards": 161,
+          "observedZones": 14,
+          "expectedZones": 14,
+          "missingZones": 0,
+          "unknownCoverage": 2,
+          "observedPhysicalIdentity": {
+            "id": "observed-physical-ids",
+            "status": "observed-pass"
+          },
+          "independentUniverseBasis": "unavailable",
+          "declaredUniverseCount": null,
+          "universeConsistency": "hold",
+          "coverageApproved": false
+        },
+        {
+          "ordinal": 3,
+          "observedCards": 161,
+          "observedZones": 14,
+          "expectedZones": 14,
+          "missingZones": 0,
+          "unknownCoverage": 2,
+          "observedPhysicalIdentity": {
+            "id": "observed-physical-ids",
+            "status": "observed-pass"
+          },
+          "independentUniverseBasis": "unavailable",
+          "declaredUniverseCount": null,
+          "universeConsistency": "hold",
+          "coverageApproved": false
+        }
+      ],
+      "transitions": [
+        {
+          "beforeOrdinal": 0,
+          "afterOrdinal": 1,
+          "observedCardsBefore": 161,
+          "observedCardsAfter": 161,
+          "observedIdentitySetEqual": true,
+          "observedMissingAtAfter": 0,
+          "observedAddedAtAfter": 0,
+          "observedChangedLocations": 0,
+          "declaredUniverseSetEqual": null,
+          "movementReceiptCount": 0,
+          "moveReplay": "hold",
+          "coverageApproved": false
+        },
+        {
+          "beforeOrdinal": 1,
+          "afterOrdinal": 2,
+          "observedCardsBefore": 161,
+          "observedCardsAfter": 161,
+          "observedIdentitySetEqual": true,
+          "observedMissingAtAfter": 0,
+          "observedAddedAtAfter": 0,
+          "observedChangedLocations": 5,
+          "declaredUniverseSetEqual": null,
+          "movementReceiptCount": 0,
+          "moveReplay": "hold",
+          "coverageApproved": false
+        },
+        {
+          "beforeOrdinal": 2,
+          "afterOrdinal": 3,
+          "observedCardsBefore": 161,
+          "observedCardsAfter": 161,
+          "observedIdentitySetEqual": true,
+          "observedMissingAtAfter": 0,
+          "observedAddedAtAfter": 0,
+          "observedChangedLocations": 76,
+          "declaredUniverseSetEqual": null,
+          "movementReceiptCount": 0,
+          "moveReplay": "hold",
+          "coverageApproved": false
+        }
+      ],
+      "checks": [
+        {
+          "id": "physical-card-uniqueness",
+          "status": "hold",
+          "missing": "independently approved complete native physical identity/zone capture profile"
+        },
+        {
+          "id": "physical-zone-conservation",
+          "status": "hold",
+          "missing": "approved full native state coverage and actual creation/removal/move observation; conditional calculations are not proof of collection completeness"
+        },
+        {
+          "id": "payment-idempotence",
+          "status": "hold",
+          "missing": "actual authenticated cost/command identity, exact revision, payment receipt and legality; card movement alone is insufficient"
+        },
+        {
+          "id": "authenticated-legal-command-revision",
+          "status": "hold"
+        },
+        {
+          "id": "legal-terminal-result",
+          "status": "hold"
+        },
+        {
+          "id": "formal-equivalence",
+          "status": "hold"
+        }
+      ]
+    },
+    "resources": {
+      "diagnostics": [
+        {
+          "path": "/vue",
+          "type": "script",
+          "status": 404,
+          "contentType": null
+        },
+        {
+          "path": "/vue",
+          "type": "script",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/jit-test.ts",
+          "type": "script",
+          "status": 200,
+          "contentType": "video/mp2t"
+        },
+        {
+          "path": "/vue",
+          "type": "script",
+          "status": 404,
+          "contentType": null
+        },
+        {
+          "path": "/vue",
+          "type": "script",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/jit-test.ts",
+          "type": "script",
+          "status": 200,
+          "contentType": "video/mp2t"
+        },
+        {
+          "path": "/preload.js",
+          "type": "script",
+          "status": 404,
+          "contentType": null
+        },
+        {
+          "path": "/preload.js",
+          "type": "script",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/theme/style/card",
+          "type": "stylesheet",
+          "status": 404,
+          "contentType": null
+        },
+        {
+          "path": "/theme/style/card",
+          "type": "stylesheet",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/font/xinwei.woff2",
+          "type": "font",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "path": "/font/huangcao.woff2",
+          "type": "font",
+          "failure": "net::ERR_FAILED"
+        }
+      ],
+      "blockedExternal": 0,
+      "blockedAudio": 0,
+      "blockedDevClient": 0,
+      "placeholders": 74,
+      "blockedFonts": 2,
+      "readOnlyFsCalls": 3,
+      "deniedFsWrites": 0
+    }
+  },
+  "strictReplay": {
+    "nativeTerminalResult": null,
+    "booted": true,
+    "started": false,
+    "over": false,
+    "phase": 0,
+    "players": [
+      {
+        "seat": "0",
+        "name": "diaochan",
+        "identity": "fan",
+        "hp": 3,
+        "maxHp": 3,
+        "hand": 4,
+        "dead": false
+      },
+      {
+        "seat": "1",
+        "name": "lvmeng",
+        "identity": "zhu",
+        "hp": 4,
+        "maxHp": 4,
+        "hand": 4,
+        "dead": false
+      }
+    ],
+    "allHistory": {
+      "count": 6,
+      "digest": "05e7029c3a785c8b6892cd8de14f923a972e37688ac962f4c546dc7e38336d1b",
+      "parentUnmapped": 0,
+      "unknownDetails": {
+        "button": {
+          "chooseButton:": 1
+        }
+      },
+      "unsupportedCount": 0
+    },
+    "switches": {
+      "digest": "a483b89564c8f4aa966cdf6882930febc393185648fb3c55d8ca96330578e393",
+      "unmapped": [
+        {
+          "ordinal": 1,
+          "active": {
+            "name": "",
+            "parent": null,
+            "mapped": null
+          },
+          "previous": null
+        },
+        {
+          "ordinal": 2,
+          "active": {
+            "name": "game",
+            "parent": null,
+            "mapped": 1
+          },
+          "previous": {
+            "name": "",
+            "parent": null,
+            "mapped": null
+          }
+        }
+      ]
+    },
+    "random": {
+      "count": 679,
+      "digest": "3c7df905334a51fd3a88e244e22743a04278f77dc102724461cb9725a8348a1f",
+      "state": 3017965417,
+      "globalId": 294
+    },
+    "observedStates": {
+      "initialBoundary": null,
+      "initial": null,
+      "mulligan": null,
+      "auto": null,
+      "terminal": {
+        "digest": "3b6f8097b40e794cb53a6c08e26a622630b516afbe1c4952cf434db5cb9acf69",
+        "players": [
+          {
+            "seat": "0",
+            "name": "diaochan",
+            "identity": "fan",
+            "hp": 3,
+            "maxHp": 3,
+            "dead": false,
+            "zoneCounts": {
+              "h": 4,
+              "s": 0,
+              "e": 0,
+              "j": 0,
+              "x": 0
+            }
+          },
+          {
+            "seat": "1",
+            "name": "lvmeng",
+            "identity": "zhu",
+            "hp": 4,
+            "maxHp": 4,
+            "dead": false,
+            "zoneCounts": {
+              "h": 4,
+              "s": 0,
+              "e": 0,
+              "j": 0,
+              "x": 0
+            }
+          }
+        ],
+        "zoneCounts": {
+          "cardPile": 153,
+          "discardPile": 0,
+          "ordering": 0,
+          "special": 0
+        },
+        "missingPhysicalIds": 0,
+        "clock": {
+          "now": 1798426983252,
+          "date": 1798426925727,
+          "dateDelayed": 314,
+          "dateDelaying": null
+        },
+        "rng": 679,
+        "rngState": 3017965417,
+        "globalId": 294
+      }
+    },
+    "actions": [
+      {
+        "kind": "nativeCharacterButtonClick",
+        "id": "diaochan",
+        "before": {
+          "phase": 0,
+          "active": "chooseButton",
+          "activePlayer": "0",
+          "rng": 239,
+          "options": [
+            "caocao",
+            "daqiao",
+            "diaochan",
+            "ganfuren",
+            "ganning",
+            "gongsunzan",
+            "guanyu",
+            "guojia",
+            "huanggai",
+            "huangyueying",
+            "huatuo",
+            "huaxiong",
+            "liubei",
+            "luxun",
+            "lvbu",
+            "machao",
+            "old_re_lidian",
+            "re_yuanshu",
+            "simayi",
+            "std_panfeng",
+            "std_yuejin",
+            "sunquan",
+            "sunshangxiang",
+            "xf_yiji",
+            "xiahoudun",
+            "xuzhu",
+            "zhangfei",
+            "zhangliao",
+            "zhaoyun",
+            "zhenji",
+            "zhouyu",
+            "zhugeliang"
+          ]
+        }
+      }
+    ],
+    "inputHold": {
+      "reason": "source tape fault or install failure"
+    },
+    "tapeSummary": {
+      "diagnostic": {
+        "count": 770,
+        "bytes": 892089,
+        "fault": true,
+        "ordinal": 770,
+        "nonFiniteDelays": [
+          {
+            "ordinal": 77,
+            "source": "/noname/ui/create/index.js:2078:29",
+            "numberKind": "nan",
+            "kind": "number"
+          }
+        ],
+        "lastEntries": [
+          {
+            "ordinal": 762,
+            "kind": "fire",
+            "source": null
+          },
+          {
+            "ordinal": 763,
+            "kind": "fire",
+            "source": null
+          },
+          {
+            "ordinal": 764,
+            "kind": "fire",
+            "source": null
+          },
+          {
+            "ordinal": 765,
+            "kind": "fire",
+            "source": null
+          },
+          {
+            "ordinal": 766,
+            "kind": "fire",
+            "source": null
+          },
+          {
+            "ordinal": 767,
+            "kind": "fire",
+            "source": null
+          },
+          {
+            "ordinal": 768,
+            "kind": "fire",
+            "source": null
+          },
+          {
+            "ordinal": 769,
+            "kind": "fire",
+            "source": null
+          }
+        ]
+      },
+      "error": "replay mismatch at 767 fire expectedKind=fire",
+      "tape": null
+    },
+    "physical": {
+      "schema": "opensha/noname-physical-gate-report/1",
+      "verdict": "hold",
+      "productionEligible": false,
+      "checkpoints": [
+        {
+          "ordinal": 0,
+          "observedCards": 161,
+          "observedZones": 14,
+          "expectedZones": 14,
+          "missingZones": 0,
+          "unknownCoverage": 2,
+          "observedPhysicalIdentity": {
+            "id": "observed-physical-ids",
+            "status": "observed-pass"
+          },
+          "independentUniverseBasis": "unavailable",
+          "declaredUniverseCount": null,
+          "universeConsistency": "hold",
+          "coverageApproved": false
+        }
+      ],
+      "transitions": [],
+      "checks": [
+        {
+          "id": "physical-card-uniqueness",
+          "status": "hold",
+          "missing": "independently approved complete native physical identity/zone capture profile"
+        },
+        {
+          "id": "physical-zone-conservation",
+          "status": "hold",
+          "missing": "approved full native state coverage and actual creation/removal/move observation; conditional calculations are not proof of collection completeness"
+        },
+        {
+          "id": "payment-idempotence",
+          "status": "hold",
+          "missing": "actual authenticated cost/command identity, exact revision, payment receipt and legality; card movement alone is insufficient"
+        },
+        {
+          "id": "authenticated-legal-command-revision",
+          "status": "hold"
+        },
+        {
+          "id": "legal-terminal-result",
+          "status": "hold"
+        },
+        {
+          "id": "formal-equivalence",
+          "status": "hold"
+        }
+      ]
+    },
+    "resources": {
+      "diagnostics": [
+        {
+          "path": "/vue",
+          "type": "script",
+          "status": 404,
+          "contentType": null
+        },
+        {
+          "path": "/vue",
+          "type": "script",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/jit-test.ts",
+          "type": "script",
+          "status": 200,
+          "contentType": "video/mp2t"
+        },
+        {
+          "path": "/vue",
+          "type": "script",
+          "status": 404,
+          "contentType": null
+        },
+        {
+          "path": "/vue",
+          "type": "script",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/jit-test.ts",
+          "type": "script",
+          "status": 200,
+          "contentType": "video/mp2t"
+        },
+        {
+          "path": "/preload.js",
+          "type": "script",
+          "status": 404,
+          "contentType": null
+        },
+        {
+          "path": "/preload.js",
+          "type": "script",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/theme/style/card",
+          "type": "stylesheet",
+          "status": 404,
+          "contentType": null
+        },
+        {
+          "path": "/theme/style/card",
+          "type": "stylesheet",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/font/xinwei.woff2",
+          "type": "font",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "path": "/font/huangcao.woff2",
+          "type": "font",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "path": "/browser-replay-adapter.mjs",
+          "type": "xhr",
+          "status": 404,
+          "contentType": null
+        },
+        {
+          "path": "/browser-replay-adapter.mjs",
+          "type": "xhr",
+          "status": 404,
+          "contentType": null
+        },
+        {
+          "path": "/browser-replay-adapter.mjs",
+          "type": "xhr",
+          "status": 404,
+          "contentType": null
+        },
+        {
+          "path": "/browser-replay-adapter.mjs",
+          "type": "xhr",
+          "status": 404,
+          "contentType": null
+        },
+        {
+          "path": "/browser-replay-adapter.mjs",
+          "type": "xhr",
+          "status": 404,
+          "contentType": null
+        },
+        {
+          "path": "/browser-replay-adapter.mjs",
+          "type": "xhr",
+          "status": 404,
+          "contentType": null
+        },
+        {
+          "path": "/browser-replay-adapter.mjs",
+          "type": "xhr",
+          "status": 404,
+          "contentType": null
+        },
+        {
+          "path": "/browser-replay-adapter.mjs",
+          "type": "xhr",
+          "status": 404,
+          "contentType": null
+        }
+      ],
+      "blockedExternal": 0,
+      "blockedAudio": 0,
+      "blockedDevClient": 0,
+      "placeholders": 45,
+      "blockedFonts": 2,
+      "readOnlyFsCalls": 3,
+      "deniedFsWrites": 0
+    }
+  },
+  "extraSeedObservation": {
+    "nativeTerminalResult": null,
+    "booted": true,
+    "started": false,
+    "over": false,
+    "phase": 0,
+    "players": [
+      {
+        "seat": "0",
+        "name": "diaochan",
+        "identity": "fan",
+        "hp": 3,
+        "maxHp": 3,
+        "hand": 4,
+        "dead": false
+      },
+      {
+        "seat": "1",
+        "name": "lvmeng",
+        "identity": "zhu",
+        "hp": 4,
+        "maxHp": 4,
+        "hand": 4,
+        "dead": false
+      }
+    ],
+    "allHistory": {
+      "count": 6,
+      "digest": "05e7029c3a785c8b6892cd8de14f923a972e37688ac962f4c546dc7e38336d1b",
+      "parentUnmapped": 0,
+      "unknownDetails": {
+        "button": {
+          "chooseButton:": 1
+        }
+      },
+      "unsupportedCount": 0
+    },
+    "switches": {
+      "digest": "a483b89564c8f4aa966cdf6882930febc393185648fb3c55d8ca96330578e393",
+      "unmapped": [
+        {
+          "ordinal": 1,
+          "active": {
+            "name": "",
+            "parent": null,
+            "mapped": null
+          },
+          "previous": null
+        },
+        {
+          "ordinal": 2,
+          "active": {
+            "name": "game",
+            "parent": null,
+            "mapped": 1
+          },
+          "previous": {
+            "name": "",
+            "parent": null,
+            "mapped": null
+          }
+        }
+      ]
+    },
+    "random": {
+      "count": 679,
+      "digest": "23890b63e7938cab7713240d210ec00ee3e8d0a5025b7184367a352299e307aa",
+      "state": 3017965417,
+      "globalId": 294
+    },
+    "observedStates": {
+      "initialBoundary": null,
+      "initial": null,
+      "mulligan": null,
+      "auto": null,
+      "terminal": {
+        "digest": "08c96329630381309ac0841c13fc665c08382696f8f58f21d37a3538da8bc807",
+        "players": [
+          {
+            "seat": "0",
+            "name": "diaochan",
+            "identity": "fan",
+            "hp": 3,
+            "maxHp": 3,
+            "dead": false,
+            "zoneCounts": {
+              "h": 4,
+              "s": 0,
+              "e": 0,
+              "j": 0,
+              "x": 0
+            }
+          },
+          {
+            "seat": "1",
+            "name": "lvmeng",
+            "identity": "zhu",
+            "hp": 4,
+            "maxHp": 4,
+            "dead": false,
+            "zoneCounts": {
+              "h": 4,
+              "s": 0,
+              "e": 0,
+              "j": 0,
+              "x": 0
+            }
+          }
+        ],
+        "zoneCounts": {
+          "cardPile": 153,
+          "discardPile": 0,
+          "ordering": 0,
+          "special": 0
+        },
+        "missingPhysicalIds": 0,
+        "clock": {
+          "now": 1798426986109,
+          "date": 1798426985102,
+          "dateDelayed": 75,
+          "dateDelaying": null
+        },
+        "rng": 713,
+        "rngState": 3582642083,
+        "globalId": 328
+      }
+    },
+    "actions": [
+      {
+        "kind": "nativeCharacterButtonClick",
+        "id": "diaochan",
+        "before": {
+          "phase": 0,
+          "active": "chooseButton",
+          "activePlayer": "0",
+          "rng": 239,
+          "options": [
+            "caocao",
+            "daqiao",
+            "diaochan",
+            "ganfuren",
+            "ganning",
+            "gongsunzan",
+            "guanyu",
+            "guojia",
+            "huanggai",
+            "huangyueying",
+            "huatuo",
+            "huaxiong",
+            "liubei",
+            "luxun",
+            "lvbu",
+            "machao",
+            "old_re_lidian",
+            "re_yuanshu",
+            "simayi",
+            "std_panfeng",
+            "std_yuejin",
+            "sunquan",
+            "sunshangxiang",
+            "xf_yiji",
+            "xiahoudun",
+            "xuzhu",
+            "zhangfei",
+            "zhangliao",
+            "zhaoyun",
+            "zhenji",
+            "zhouyu",
+            "zhugeliang"
+          ]
+        }
+      }
+    ],
+    "inputHold": {
+      "reason": "replay mulligan window differs",
+      "expected": {
+        "phase": 0,
+        "active": "gameDraw",
+        "activePlayer": "1",
+        "me": "0",
+        "rng": 713,
+        "globalId": 328
+      },
+      "observed": {
+        "phase": 0,
+        "active": "gameDraw",
+        "activePlayer": "1",
+        "me": "0",
+        "rng": 679,
+        "globalId": 294
+      }
+    },
+    "tapeSummary": {
+      "diagnostic": {
+        "count": 771,
+        "bytes": 892299,
+        "fault": false,
+        "ordinal": null,
+        "nonFiniteDelays": [
+          {
+            "ordinal": 77,
+            "source": "/noname/ui/create/index.js:2078:29",
+            "numberKind": "nan",
+            "kind": "number"
+          }
+        ],
+        "lastEntries": [
+          {
+            "ordinal": 763,
+            "kind": "Math.random",
+            "source": "/noname/get/index.js:1994:40"
+          },
+          {
+            "ordinal": 764,
+            "kind": "cancel",
+            "source": "/noname/ui/create/menu/index.js:453:5"
+          },
+          {
+            "ordinal": 765,
+            "kind": "schedule",
+            "source": "/noname/ui/create/index.js:2672:9"
+          },
+          {
+            "ordinal": 766,
+            "kind": "schedule",
+            "source": "/noname/library/init/index.js:118:11"
+          },
+          {
+            "ordinal": 767,
+            "kind": "fire",
+            "source": null
+          },
+          {
+            "ordinal": 768,
+            "kind": "fire",
+            "source": null
+          },
+          {
+            "ordinal": 769,
+            "kind": "fire",
+            "source": null
+          },
+          {
+            "ordinal": 770,
+            "kind": "fire",
+            "source": null
+          }
+        ]
+      },
+      "tape": {
+        "digest": "3a1668de7fefbd4ba8956c2740558a1f857652e6f27bae454e3262b1e86d5641",
+        "count": 771,
+        "bytes": 892299,
+        "unknownSourceCount": 0,
+        "counts": {
+          "Date.constructor": 12,
+          "Math.random": 679,
+          "cancel": 11,
+          "fire": 23,
+          "native-event-switch": 11,
+          "native-input": 1,
+          "schedule": 34
+        }
+      }
+    },
+    "physical": {
+      "schema": "opensha/noname-physical-gate-report/1",
+      "verdict": "hold",
+      "productionEligible": false,
+      "checkpoints": [
+        {
+          "ordinal": 0,
+          "observedCards": 161,
+          "observedZones": 14,
+          "expectedZones": 14,
+          "missingZones": 0,
+          "unknownCoverage": 2,
+          "observedPhysicalIdentity": {
+            "id": "observed-physical-ids",
+            "status": "observed-pass"
+          },
+          "independentUniverseBasis": "unavailable",
+          "declaredUniverseCount": null,
+          "universeConsistency": "hold",
+          "coverageApproved": false
+        }
+      ],
+      "transitions": [],
+      "checks": [
+        {
+          "id": "physical-card-uniqueness",
+          "status": "hold",
+          "missing": "independently approved complete native physical identity/zone capture profile"
+        },
+        {
+          "id": "physical-zone-conservation",
+          "status": "hold",
+          "missing": "approved full native state coverage and actual creation/removal/move observation; conditional calculations are not proof of collection completeness"
+        },
+        {
+          "id": "payment-idempotence",
+          "status": "hold",
+          "missing": "actual authenticated cost/command identity, exact revision, payment receipt and legality; card movement alone is insufficient"
+        },
+        {
+          "id": "authenticated-legal-command-revision",
+          "status": "hold"
+        },
+        {
+          "id": "legal-terminal-result",
+          "status": "hold"
+        },
+        {
+          "id": "formal-equivalence",
+          "status": "hold"
+        }
+      ]
+    },
+    "resources": {
+      "diagnostics": [
+        {
+          "path": "/vue",
+          "type": "script",
+          "status": 404,
+          "contentType": null
+        },
+        {
+          "path": "/vue",
+          "type": "script",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/jit-test.ts",
+          "type": "script",
+          "status": 200,
+          "contentType": "video/mp2t"
+        },
+        {
+          "path": "/vue",
+          "type": "script",
+          "status": 404,
+          "contentType": null
+        },
+        {
+          "path": "/vue",
+          "type": "script",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/jit-test.ts",
+          "type": "script",
+          "status": 200,
+          "contentType": "video/mp2t"
+        },
+        {
+          "path": "/preload.js",
+          "type": "script",
+          "status": 404,
+          "contentType": null
+        },
+        {
+          "path": "/preload.js",
+          "type": "script",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/theme/style/card",
+          "type": "stylesheet",
+          "status": 404,
+          "contentType": null
+        },
+        {
+          "path": "/theme/style/card",
+          "type": "stylesheet",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/font/xinwei.woff2",
+          "type": "font",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "path": "/font/huangcao.woff2",
+          "type": "font",
+          "failure": "net::ERR_FAILED"
+        }
+      ],
+      "blockedExternal": 0,
+      "blockedAudio": 0,
+      "blockedDevClient": 0,
+      "placeholders": 45,
+      "blockedFonts": 2,
+      "readOnlyFsCalls": 3,
+      "deniedFsWrites": 0
+    }
+  },
+  "strictComparison": {
+    "over": false,
+    "result": null,
+    "tapeExact": false,
+    "businessExact": false,
+    "inputHold": {
+      "reason": "source tape fault or install failure"
+    },
+    "unknownResults": 0,
+    "unmappedSwitches": 2,
+    "firstFault": "replay mismatch at 767 fire expectedKind=fire"
+  },
+  "seedComparison": {
+    "first": "e6d6572427f1c5a6fd68f66c3cfbd44679d22795219d13fe8cab115e255d0b1b",
+    "second": "c5ba76b572183c2684632154e034e39539cd5f44268f7f689714bf027baff91c",
+    "byteEquivalent": false,
+    "secondOver": false,
+    "firstEvents": 1813,
+    "secondEvents": 6,
+    "firstRng": 1017,
+    "secondRng": 679,
+    "firstRngDifference": {
+      "ordinal": 680,
+      "first": [
+        250888628,
+        "gameDraw",
+        "1",
+        {
+          "stack": [
+            "at Math.random (browser-replay-adapter.mjs:134:146)",
+            "at browser-replay-adapter.mjs:61:42",
+            "at read (browser-replay-adapter.mjs:50:41)",
+            "at Math.random (browser-replay-adapter.mjs:61:19)",
+            "at Get.id (/noname/get/index.js:1994:40)",
+            "at new Button (/noname/library/element/button.js:46:31)",
+            "at Create.button (/noname/ui/create/index.js:3085:12)",
+            "at Create.characterDialog (/noname/ui/create/index.js:1463:26)",
+            "at /mode/identity.js:2276:42",
+            "at loop (/noname/library/init/index.js:117:25)",
+            "at browser-replay-adapter.mjs:101:21"
+          ],
+          "context": {
+            "active": {
+              "id": 7,
+              "name": "gameDraw",
+              "seat": "1"
+            },
+            "started": {
+              "id": 7,
+              "name": "gameDraw",
+              "seat": "1"
+            },
+            "root": {
+              "id": 2,
+              "name": "game",
+              "seat": null
+            },
+            "temp": null,
+            "stack": [
+              {
+                "id": 2,
+                "name": "game",
+                "seat": null
+              },
+              {
+                "id": 7,
+                "name": "gameDraw",
+                "seat": "1"
+              }
+            ]
+          },
+          "announced": 11
+        },
+        {
+          "nativeHistoryOrdinal": 6,
+          "reference": "mapped"
+        }
+      ],
+      "second": [
+        250888628,
+        "gameDraw",
+        "1",
+        {
+          "stack": [
+            "at Math.random (browser-replay-adapter.mjs:134:146)",
+            "at Get.id (/noname/get/index.js:1994:40)",
+            "at new Button (/noname/library/element/button.js:46:31)",
+            "at Create.button (/noname/ui/create/index.js:3085:12)",
+            "at Create.characterDialog (/noname/ui/create/index.js:1463:26)",
+            "at /mode/identity.js:2276:42",
+            "at loop (/noname/library/init/index.js:117:25)"
+          ],
+          "context": {
+            "active": {
+              "id": 7,
+              "name": "gameDraw",
+              "seat": "1"
+            },
+            "started": {
+              "id": 7,
+              "name": "gameDraw",
+              "seat": "1"
+            },
+            "root": {
+              "id": 2,
+              "name": "game",
+              "seat": null
+            },
+            "temp": null,
+            "stack": [
+              {
+                "id": 2,
+                "name": "game",
+                "seat": null
+              },
+              {
+                "id": 7,
+                "name": "gameDraw",
+                "seat": "1"
+              }
+            ]
+          },
+          "announced": 11
+        },
+        {
+          "nativeHistoryOrdinal": 6,
+          "reference": "mapped"
+        }
+      ]
+    },
+    "inputHold": {
+      "reason": "replay mulligan window differs",
+      "expected": {
+        "phase": 0,
+        "active": "gameDraw",
+        "activePlayer": "1",
+        "me": "0",
+        "rng": 713,
+        "globalId": 328
+      },
+      "observed": {
+        "phase": 0,
+        "active": "gameDraw",
+        "activePlayer": "1",
+        "me": "0",
+        "rng": 679,
+        "globalId": 294
+      }
+    },
+    "replayInputs": {
+      "characterId": "diaochan",
+      "characterBefore": {
+        "phase": 0,
+        "active": "chooseButton",
+        "activePlayer": "0",
+        "rng": 239,
+        "options": [
+          "caocao",
+          "daqiao",
+          "diaochan",
+          "ganfuren",
+          "ganning",
+          "gongsunzan",
+          "guanyu",
+          "guojia",
+          "huanggai",
+          "huangyueying",
+          "huatuo",
+          "huaxiong",
+          "liubei",
+          "luxun",
+          "lvbu",
+          "machao",
+          "old_re_lidian",
+          "re_yuanshu",
+          "simayi",
+          "std_panfeng",
+          "std_yuejin",
+          "sunquan",
+          "sunshangxiang",
+          "xf_yiji",
+          "xiahoudun",
+          "xuzhu",
+          "zhangfei",
+          "zhangliao",
+          "zhaoyun",
+          "zhenji",
+          "zhouyu",
+          "zhugeliang"
+        ]
+      },
+      "mulliganBefore": {
+        "phase": 0,
+        "active": "gameDraw",
+        "activePlayer": "1",
+        "me": "0",
+        "rng": 713,
+        "globalId": 328
+      },
+      "autoBefore": {
+        "phase": 1,
+        "active": "chooseToDiscard",
+        "activePlayer": "0",
+        "rng": 740
+      }
+    },
+    "differences": {
+      "initial": {
+        "path": "",
+        "firstDigest": "d51567e42e17facc6b6e1f6d852b7a69053db4e4c3e2cbfb585e2c4a3b523c8c",
+        "secondDigest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+      },
+      "mulligan": {
+        "path": "",
+        "firstDigest": "d51567e42e17facc6b6e1f6d852b7a69053db4e4c3e2cbfb585e2c4a3b523c8c",
+        "secondDigest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+      },
+      "auto": {
+        "path": "",
+        "firstDigest": "82cfdafbb77c1f874d3986e5f517af448e0ebf2ffdf7cbdda7a20394c20845fd",
+        "secondDigest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+      },
+      "history": {
+        "path": "/5/targets/1",
+        "firstDigest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "secondDigest": "391552c099c101b131feaf24c5795a6a15bc8ec82015424e0d2b4274a369a0bf"
+      },
+      "switches": {
+        "path": "/11",
+        "firstDigest": "3ff1374bf88effa261b43626ed8a48d9b9d5b41ae37525c49d6d6f0fe443b34e",
+        "secondDigest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+      },
+      "terminal": {
+        "path": "/players/0/hp",
+        "firstDigest": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+        "secondDigest": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce"
+      }
+    },
+    "firstTapeDifference": {
+      "path": "/80/value/value",
+      "firstDigest": "f38e6d37df2d983e3d503329fd963cefa6785144c1ea3122857bb14e392a3d76",
+      "secondDigest": "af22ef7f459e5e95256c2e9f0bd5e5d9924a0abb85cdc624d115938155bae8f6"
+    },
+    "tapeKindDiff": {
+      "Math.random": {
+        "first": 1017,
+        "second": 679,
+        "difference": {
+          "path": "/679",
+          "firstDigest": "0a6e49fb6e7f28429456249fa9cba15d2c337ec8cbcde30319396f98549cde0f",
+          "secondDigest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      },
+      "schedule": {
+        "first": 1755,
+        "second": 34,
+        "difference": {
+          "path": "/34",
+          "firstDigest": "245271b67b740b092f54a1ec60107ccd9267a6573403703e68b29998451b44bf",
+          "secondDigest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      },
+      "native-event-switch": {
+        "first": 3621,
+        "second": 11,
+        "difference": {
+          "path": "/11",
+          "firstDigest": "e8db35a053caa728cd5931d315e50ef1d2e7ca3a1af2debe8485521dc7c9e720",
+          "secondDigest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      },
+      "Date.constructor": {
+        "first": 1348,
+        "second": 12,
+        "difference": {
+          "path": "/0/value/value",
+          "firstDigest": "f38e6d37df2d983e3d503329fd963cefa6785144c1ea3122857bb14e392a3d76",
+          "secondDigest": "af22ef7f459e5e95256c2e9f0bd5e5d9924a0abb85cdc624d115938155bae8f6"
+        }
+      },
+      "cancel": {
+        "first": 807,
+        "second": 11,
+        "difference": {
+          "path": "/11",
+          "firstDigest": "a60e92110986597d11c0fba5fae222e4c566f2c0b6c53288f2bbcf2d81ca8d85",
+          "secondDigest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      },
+      "fire": {
+        "first": 1262,
+        "second": 23,
+        "difference": {
+          "path": "/11/value/token",
+          "firstDigest": "eb1e33e8a81b697b75855af6bfcdbcbf7cbbde9f94962ceaec1ed8af21f5a50f",
+          "secondDigest": "6b51d431df5d7f141cbececcf79edf3dd861c3b4069f0b11661a3eefacbba918"
+        }
+      },
+      "native-input": {
+        "first": 3,
+        "second": 1,
+        "difference": {
+          "path": "/1",
+          "firstDigest": "5ced00248cb5fe4daf506c73e8e440da7bb02f24b0a96222bf5d22e8d6cbf96b",
+          "secondDigest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      },
+      "native-checkpoint": {
+        "first": 1,
+        "second": 0,
+        "difference": {
+          "path": "/0",
+          "firstDigest": "ac6e3a03e4a087f0f3f05ae6c11e0575cb623463acc90e12ecc830f602e15d3a",
+          "secondDigest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      },
+      "native-onover": {
+        "first": 1,
+        "second": 0,
+        "difference": {
+          "path": "/0",
+          "firstDigest": "b3286c227a180e42c103cde6effd017fb74f67b912c57fffaec71f9425b2a943",
+          "secondDigest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      }
+    },
+    "qualification": "canonical observed event/result replay only; other nondeterminism remains if unequal"
+  },
+  "admission": {
+    "completeProductionNative2SeatMatch": true,
+    "strictReplayAccepted": false,
+    "nativeJitComplete": false,
+    "observedPhysicalIdentitySetsConsistent": true,
+    "globalConservationProven": false,
+    "productionEligible": false,
+    "unknownSourceReadCount": 0,
+    "typedResultUnsupportedCount": 0,
+    "unknownOriginalResultKeyFamilies": 14,
+    "unmappedNativeInitialSwitches": 2,
+    "notes": [
+      "Complete record from actual built engine reached local player's onover true; does not attest every role's result.",
+      "Strict recorded timer fire mismatch first at 767. Diagnostic count after subsequent callbacks is not the first mismatch.",
+      "Extra seed capture refused early visible mulligan before all UI delayed generation RNG calls completed. Final polling snapshot and later state read cross asynchronous actors; neither is a terminal receipt.",
+      "RNG 680 observed source stack Get.id→Button→Create.characterDialog→source identity mode→init.loop; source callback shares RNG with gameplay and cannot be dropped.",
+      "Production JIT test raw .ts served video/mp2t while service workers blocked; Vue/preload/style missing. The game nevertheless reached actual terminal in first record.",
+      "No private raw tape/card identities published; physical report tests observed enumerated sets only. Full independent universe/move ledger and public projection absent."
+    ]
+  }
+}
