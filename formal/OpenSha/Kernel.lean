@@ -1,3 +1,4 @@
+import OpenSha.Msgs2161
 import OpenSha.TrialDeck
 import OpenSha.Verdict
 import OpenSha.Closing
@@ -139,8 +140,30 @@ def scheduled (s t : Frame) : Bool :=
 def activeCards (s t : Frame) :=
   s.resolving ++ (t.transfers.filter (fun m => m.dst == 2)).map Routing.Move.id
 
-def inUse (s : Frame) (c : Command) :=
-  s.receipts ++ Conversions.issue c.kind c.name c.costs
+def qiChoice (s : Frame) (c : Command) := s.pilot.xunOptions[c.choice]?.getD []
+def qiName (s : Frame) (c : Command) :=
+  Msgs2161.names[(qiChoice s c).headD 99]?.getD ""
+
+def qiPayment (s t : Frame) (c : Command) :=
+  let name := qiName s c
+  let choice := qiChoice s c
+  let targets := choice.drop 1
+  let cmd := {c with kind := 2, costs := s.activeHand, name := name, targets := targets}
+  let paid := s.activeHand.map fun id => Routing.Move.mk id (3+4*s.actor) 2 false
+  s.pilot.tag == "xunyou/confirm" && s.prompt == 2 && c.kind == 0 &&
+  Msgs2161.window (s.generals[s.actor]?.getD "") s.phase s.actor s.owner s.activeHand.length
+    (s.flags.contains Msgs2161.qi) && !name.isEmpty &&
+  t.transfers.take paid.length == paid && t.flags.contains Msgs2161.qi &&
+  t.flags.contains (Msgs2161.qi ++ "/" ++ toString (choice.headD 99) ++ "/" ++
+    String.intercalate "/" (targets.map toString)) &&
+  decide (Targeting.shape.code.eval [Targeting.tag name,targets.length,0,0,0,0,0,0] = 1) &&
+  decide targets.Nodup && targets.all (fun i => s.people[i]?.any (·.life == 0)) &&
+  Intent.targets s cmd
+
+def inUse (s t : Frame) (c : Command) :=
+  if qiPayment s t c then
+    s.receipts ++ Conversions.issue 2 (qiName s c) [s.activeHand.headD 162]
+  else s.receipts ++ Conversions.issue c.kind c.name c.costs
 
 def statusMatches (rs : List Conversions.Receipt) (cards : List Nat) (p q : Person) :=
   (Status.run rs cards p.status q.edits).map (Status.final q.life) == some q.status
@@ -177,6 +200,8 @@ def supplyUse (s : Frame) (e : Entry) :=
 def receiptsB (s : Frame) (e : Entry) :=
   if supplyUse s e then
     Conversions.advance s.receipts 2 "兵粮寸断" [s.pilot.range-1] (e.next.transfers.drop 1)
+  else if qiPayment s e.next e.action then
+    Conversions.advance s.receipts 2 (qiName s e.action) [s.activeHand.headD 162] e.next.transfers
   else Conversions.advance s.receipts e.action.kind e.action.name e.action.costs e.next.transfers
 
 def reclaim (s t : Frame) : Bool :=
@@ -211,7 +236,7 @@ def skillFlips (s t : Frame) : Bool :=
 def advances (s t : Frame) (c : Command) : Bool :=
   decide (advance.code.eval [s.revision,t.revision,s.turn,t.turn,s.phase,t.phase,s.owner,t.owner] = 1) &&
   (s.roles == t.roles) && (s.first == t.first) && usageMatches s t && scheduled s t && deckOrder s t &&
-  skillFlips s t && (s.people.zip t.people).all (fun pair => statusMatches (inUse s c) (activeCards s t) pair.1 pair.2) &&
+  skillFlips s t && (s.people.zip t.people).all (fun pair => statusMatches (inUse s t c) (activeCards s t) pair.1 pair.2) &&
   (s.people.zip t.people).all (fun pair => balanced (dealing s t) s.people.length pair.1 pair.2)
 
 /-- Content remains immutable across commits. A once-per-turn active
@@ -255,7 +280,7 @@ structure Transition (s : Frame) (e : Entry) : Prop where
     e.next.draw e.next.discard e.next.transfers ∨ reclaim s e.next = true
   skillFlipsOK : skillFlips s e.next = true
   status : ∀ pair ∈ s.people.zip e.next.people,
-    statusMatches (inUse s e.action) (activeCards s e.next) pair.1 pair.2 = true
+    statusMatches (inUse s e.next e.action) (activeCards s e.next) pair.1 pair.2 = true
   ledger : ∀ pair ∈ s.people.zip e.next.people,
     balanced (dealing s e.next) s.people.length pair.1 pair.2 = true
   closing : Closing.Required s e.next e.action

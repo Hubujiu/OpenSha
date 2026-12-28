@@ -1,3 +1,4 @@
+import {resolveXun} from "./abilities/xunyou-window.ts";
 import {stepHong} from "./abilities/hong-window.ts";
 import {stepC} from "./abilities/h4c.ts";
 import {stepB,beforeB,resultB} from "./abilities/h4b.ts";
@@ -127,6 +128,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "closeDrink": if (g.turn.pending) spend(g,"fizzle"); break;
     case "targetCheck": recordTarget(g,e.use); break;
     case "h4a": stepA(g,e); break;
+    case "xunyou": resolveXun(g,e);break;
     case "hong": stepHong(g,e); break;
     case "h4b": stepB(g,e); break;
     case "h4c": stepC(g,e); break;

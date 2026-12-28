@@ -353,6 +353,9 @@ def activate (s : Frame) (p : Person) (name : String) :=
   else if !name.startsWith "rule#" && name == "msgs-1532-classic/sk-1550" then
     p.general == "msgs-1532-classic" && s.actor == s.owner && !s.flags.contains "jiyu/stop" &&
     s.people.zipIdx.any (fun (t,i) => t.life == 0 && !t.hand.isEmpty && !s.flags.contains ("jiyu/target/" ++ toString i))
+  else if name == "msgs-2161-classic/sk-2162" then
+    p.general == "msgs-2161-classic" && has p name && s.actor == s.owner &&
+    !p.hand.isEmpty && !s.flags.contains name && s.phase == 3
   else if ["msgs-1983-classic/sk-15408","msgs-1983-classic/sk-15409"].contains name then
     p.general == "msgs-1983-classic" && has p name && s.actor == s.owner && !s.flags.contains name &&
     if name.endsWith "15409" then

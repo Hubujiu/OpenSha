@@ -1,3 +1,5 @@
+import {qi,xunYou} from "./abilities/msgs-2161.ts";
+import {openQi,openZhi} from "./abilities/xunyou-window.ts";
 import {openHong} from "./abilities/hong-window.ts";
 import {yuan,jue} from "./abilities/msgs-1983.ts";
 import {activateC} from "./abilities/h4c.ts";
@@ -139,10 +141,15 @@ export function afterDamage(g: Game, e: Extract<Effect, { kind: "afterDamage" }>
     // only after the previous choice (and all its consequences) settles.
     for(const reaction of ["刚烈","反馈","遗计","奸雄"] as const)
       if(has(p,reaction))g.stack.push({...e,reaction});
+    openZhi(g,p,source);
     return;
   }
   if (p.life !== "alive") return;
-  const costs = (e.materials ?? (card == null ? [] : [card])).filter(id => g.resolving.includes(id));
+  // Duel and invasion replies retain the lead card. Recover the complete
+  // material list from this still-open use when Jianxiong can claim it.
+  const pendingQi=card!=null && g.turn.flags.includes(qi)?g.stack.find(s=>s.kind==="time" &&
+    s.use.card===card && g.players[s.use.actor].general?.versionKey===xunYou):undefined;
+  const costs = (e.materials ?? (pendingQi?.kind==="time"?pendingQi.use.materials:undefined) ?? (card == null ? [] : [card])).filter(id => g.resolving.includes(id));
   if (e.reaction==="奸雄" && costs.length) {
     pick(g, actor, "奸雄", [{ label: "获得" + costs.map(id => face(g,id)).join("、"), priority: 1,
       steps: [log(actor, "奸雄"), ...costs.map((card): Effect => ({ kind: "gain", actor, card }))] }, decline]);
@@ -218,6 +225,7 @@ export function selectSkill(g: Game, e: Extract<Effect, { kind: "selectSkill" }>
   const p = g.players[actor];
   if(name===musterSkill.key)return musterMenu(g,actor);
   if(name==="msgs-3300-classic/sk-3301"){startJun(g,actor);return;}
+  if(name===qi)return openQi(g,p);
   if(name===yuan||name===jue){openHong(g,p,name);return;}
   if(name==="msgs-3338-classic/sk-3339"){activateB(g,p);return;}
   if(activateC(g,p,name))return;

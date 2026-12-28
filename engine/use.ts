@@ -120,6 +120,10 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   if(g.scenario.training){
     rememberUse(g,u,list);
   }
+  // Qice consumes the entire hand before the public harvest row is dealt.
+  const paidHarvest=e.kind==="harvest" && owner.general?.versionKey==="msgs-2161-classic" &&
+    u.as==="五谷丰登" && !!u.materials && !prepaid;
+  if(paidHarvest)for(const id of physical)move(g,id,detach(g,owner,id,id===physical[0]),table);
   if (e.kind === "harvest") {
     for (const _ of list) {
       const id = takeTop(g);
@@ -150,7 +154,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   if(g.contest)adapt(g,owner,physical);
   if(g.scenario.training && has(owner,"急袭") && u.as==="顺手牵羊" && owner.fields?.includes(card))
     emit(g,{type:"skill",actor,name:"急袭"});
-  if(!prepaid)for (const id of physical) move(g,id,detach(g,owner,id,id===physical[0]),table);
+  if(!prepaid && !paidHarvest)for (const id of physical) move(g,id,detach(g,owner,id,id===physical[0]),table);
   emit(g, { type: "play", actor, card, target: u.target, as: u.as, extra: u.extra });
   usedA(g);
   ambushLC(g);

@@ -16,14 +16,16 @@ theorem library_persistent {s t : Frame} {es : List Entry} (ok : replay s es = s
     · cases ok
 
 /-- A receipt cannot appear spontaneously in an accepted history.
-    Each conversion has a single cost from play, response or checked 慎断,
+    Each receipt represents play, response, checked 慎断 or the lead card of an exact 奇策 hand,
     even if several prompts have intervened since it was submitted. -/
 theorem receipt_origin {s t : Frame} {es : List Entry} {r : Conversions.Receipt}
     (ok : replay s es = some t) (live : r ∈ t.receipts) :
     r ∈ s.receipts ∨ ∃ e ∈ es, ∃ atFrame : Frame, accepts atFrame e = true ∧
       ((e.action.costs = [r.id] ∧ (e.action.kind = 2 ∨ e.action.kind = 6) ∧
       e.action.name ≠ "" ∧ r.kind = Conversions.code e.action.name) ∨
-       (supplyUse atFrame e = true ∧ r.id = atFrame.pilot.range-1 ∧ r.kind = 1)) := by
+       (supplyUse atFrame e = true ∧ r.id = atFrame.pilot.range-1 ∧ r.kind = 1) ∨
+       (qiPayment atFrame e.next e.action = true ∧ r.id = atFrame.activeHand.headD 162 ∧
+         r.kind = Conversions.code (qiName atFrame e.action))) := by
   induction es generalizing s with
   | nil => cases ok; exact .inl live
   | cons e es ih =>
@@ -38,10 +40,15 @@ theorem receipt_origin {s t : Frame} {es : List Entry} {r : Conversions.Receipt}
           rcases Conversions.origin first with prev|issued
           · exact .inl prev
           · have id := List.cons.inj issued.2
-            exact .inr ⟨e,List.mem_cons_self,s,step,.inr ⟨yes,id.1.symm,(Conversions.single_cost issued.1).2.2.2⟩⟩
-        · rcases Conversions.origin first with prev|issued
-          · exact .inl prev
-          · exact .inr ⟨e,List.mem_cons_self,s,step,.inl (Conversions.single_cost issued.1)⟩
+            exact .inr ⟨e,List.mem_cons_self,s,step,.inr (.inl ⟨yes,id.1.symm,(Conversions.single_cost issued.1).2.2.2⟩)⟩
+        · split at first
+          · rename_i yes
+            rcases Conversions.origin first with prev|issued
+            · exact .inl prev
+            · exact .inr ⟨e,List.mem_cons_self,s,step,.inr (.inr ⟨yes,(List.cons.inj issued.2).1.symm,(Conversions.single_cost issued.1).2.2.2⟩)⟩
+          · rcases Conversions.origin first with prev|issued
+            · exact .inl prev
+            · exact .inr ⟨e,List.mem_cons_self,s,step,.inl (Conversions.single_cost issued.1)⟩
       · exact .inr ⟨entry,List.mem_cons_of_mem _ h,w⟩
     · cases ok
 

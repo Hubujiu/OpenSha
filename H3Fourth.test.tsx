@@ -25,6 +25,10 @@ for(const {versionKey:key,name,pairs} of cases){
 
 // Each row resumes an actual seeded match immediately before an explicit choice.
 for(const [id,pairs,seed,variant,rev,path,skill,branch] of [
+  [2161, false, 1, 0, 5, ["skill-msgs-2161-classic/sk-2162","choice-0","choice-0"], 2162, "dismantle"],
+  [2161, false, 1, 0, 27, ["choice-0"], 2163, "discard"],
+  [2161, false, 1, 0, 65, ["choice-0"], 2163, "mixed"],
+  [2161, false, 1, 0, 92, ["choice-0"], 2163, "unavailable"],
   [2217, false, 1, 0, 5, ["choice-0"], 2220, "order"],
   [2217, false, 1, 0, 15, ["choice-0"], 2221, "dealt"],
   [2217, false, 1, 2, 44, ["choice-0"], 2221, "received"],

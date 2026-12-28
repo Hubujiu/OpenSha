@@ -1,3 +1,4 @@
+import {qi,canQi} from "./abilities/msgs-2161.ts";
 import {yuan,jue,supplies,availableMounts,fly} from "./abilities/msgs-1983.ts";
 import {canJingce} from "./abilities/msgs-2846.ts";
 import {lostB} from "./abilities/msgs-3170.ts";
@@ -385,6 +386,7 @@ function activeSkills(g: Game, p: Player) {
   const ready = (name: string) => has(p, name) && !g.turn.flags.includes(name);
   if(canJingce(g,p.seat))out.push("msgs-2846-classic/sk-2847");
   if(canJun(g,p.seat))out.push("msgs-3300-classic/sk-3301");
+  if(canQi(g,p))out.push(qi);
   if(supplies(g,p).length)out.push(yuan);
   if(availableMounts(g,p).length)out.push(jue);
   if(canB(g,p))out.push("msgs-3338-classic/sk-3339");

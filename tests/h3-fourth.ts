@@ -1,3 +1,4 @@
+import {tricks} from "../engine/abilities/msgs-2161.ts";
 import {chooseBotAction,newMatch,perspective,submit} from "../engine/index.ts";
 import type {Game} from "../engine/model.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
@@ -10,6 +11,16 @@ export function decideFourth(g:Game,version:string,variant=0){
   const v=perspective(g,g.prompt!.actor),index=v.candidates.findIndex(h=>h.versionKey===version);
   if(g.draft && index>=0)return v.actions[index];
   const q=v.prompt;
+  if(version==="msgs-2161-classic" && q?.kind==="pick"){
+    if(variant===12 && [6,9].includes(g.revision))return v.actions.at(-1)!;
+    if(variant===13 && q.title==="奇策 · 铁索连环")return v.actions[1];
+    if(q.title==="奇策 · 普通锦囊"){
+      const i=q.options.findIndex(o=>o.label===tricks[variant===13?5:variant%11]);
+      return v.actions[i<0?0:i];
+    }
+    if(q.title==="智愚" && variant===11)return v.actions.at(-1)!;
+    if(q.title.startsWith("奇策") || q.title.startsWith("智愚"))return v.actions[0];
+  }
   if(version==="msgs-2217-classic" && q?.kind==="pick"){
     if(q.title==="恂恂")return v.actions[variant===1?1:0];
     if(q.title==="忘隙")return v.actions[variant===2 || (variant===4 && g.revision===13)?1:0];

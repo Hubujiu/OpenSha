@@ -133,6 +133,7 @@ function activate(s: Frame, p: Person, name: string) {
   if(name==="msgs-1532-classic/sk-1550")return p.general==="msgs-1532-classic" && s.actor===s.owner &&
     !s.flags.includes("jiyu/stop") && s.people.some((t,i)=>t.life===0 && t.hand.length && !s.flags.includes("jiyu/target/"+i));
   if (s.flags.includes(name)) return false;
+  if(name==="msgs-2161-classic/sk-2162")return p.general==="msgs-2161-classic" && has(p,name) && s.actor===s.owner && s.phase===3 && p.hand.length>0;
   if(name==="msgs-1983-classic/sk-15409" || name==="msgs-1983-classic/sk-15408"){
     if(p.general!=="msgs-1983-classic" || s.actor!==s.owner || !has(p,name))return false;
     if(name.endsWith("15409"))return !s.flags.includes("hong/used/"+s.actor) &&

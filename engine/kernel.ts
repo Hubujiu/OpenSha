@@ -1,3 +1,4 @@
+import {tricks} from "./abilities/msgs-2161.ts";
 import {receiptCards} from "./abilities/loyalty-window.ts";
 import { beginUse, carried, legalDelay, recognized } from "./conversions.ts";
 import { discardPlan,hasHandRules } from "./ruleset/permissions.ts";
@@ -22,6 +23,7 @@ import type { Vitals } from "./health.ts";
 export function project(g: Game) {
   const q = g.prompt;
   const firstB=q?.kind==="pick"?q.options[0]?.steps[0]:undefined;
+  const xstage=firstB?.kind==="xunyou"?firstB.stage:q?.kind==="pick" && q.title==="智愚 · 弃一张手牌"?"discard":"";
   const second=q?.kind==="pick"?q.options[0]?.steps[1]:undefined;
   const li=firstB?.kind==="logSkill" && firstB.origin?.versionKey==="msgs-2217-classic"?firstB.origin.branchId:
     firstB?.kind==="stars" && firstB.title==="恂恂"?"sort":"";
@@ -70,11 +72,19 @@ export function project(g: Game) {
         const e=o.steps[0];
         return e?.kind==="h4b" && e.stage==="supply"?[e.target]:[];
       }):[],
+      xunOptions:xstage && q?.kind==="pick"?q.options.map(o=>{
+        const e=o.steps[0];
+        if(e?.kind==="discard")return [e.card];
+        if(e?.kind!=="xunyou")return [];
+        if(e.stage==="face")return [e.index];
+        if(e.stage==="zhi")return [(e.source??-1)+1];
+        return [tricks.indexOf(e.use.as!),...e.use.target==null?[]:[e.use.target],...e.use.extra??[]];
+      }):[],
       hongOptions:firstB?.kind==="hong" && q?.kind==="pick"?q.options.map(o=>{
         const e=o.steps[0];
         return e?.kind!=="hong"?999:e.stage==="pay"?(e.slot==="offensive"?0:1):e.stage==="split"?e.target:o.card??o.target??999;
       }):[],
-      tag:li?"dian/"+li:firstB?.kind==="hong"?"hong/"+firstB.stage:xiao?"xiaoguo":reply?"xiaoguo-reply":supply!==undefined?"shenduan":q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="loyalty"?"loyalty":
+      tag:xstage?"xunyou/"+xstage:li?"dian/"+li:firstB?.kind==="hong"?"hong/"+firstB.stage:xiao?"xiaoguo":reply?"xiaoguo-reply":supply!==undefined?"shenduan":q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="loyalty"?"loyalty":
         q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="pilot"?q.options[0].steps[0].stage:"",
       shown:(g.commandHero?.shown?.card??-1)+1,
       spent:g.players.some(p=>p.general?.versionKey==="msgs-3670-classic" && p.spent?.includes("msgs-3670-classic/sk-3676")),
@@ -277,9 +287,22 @@ function supplyB(s:Frame,c:Command,moves:Frame["transfers"]){
     b?.id===id && b.src===a.dst && b.dst===table && !b.bottom &&
     moves.slice(2).every(m=>m.src!==trash || m.dst===deck);
 }
+// A skill choice can launch a virtual trick. The whole previous hand must
+// enter processing in order before its leading card can carry that face.
+function startingUse(s:Frame,c:Command,moves:Frame["transfers"]){
+  const chosen=s.pilot.xunOptions[c.choice],p=s.people[s.actor];
+  if(s.pilot.tag==="xunyou/confirm" && chosen?.length){
+    requireRule(s.prompt===2 && c.kind===0 && s.phase===3 && s.actor===s.owner &&
+      p.general==="msgs-2161-classic" && p.hand.length>0 && !s.flags.includes("msgs-2161-classic/sk-2162") &&
+      !!tricks[chosen[0]] && p.hand.every((id,i)=>moves[i]?.id===id && moves[i].src===hand(s.actor) &&
+      moves[i].dst===table && !moves[i].bottom),"Qice hand payment");
+    return beginUse(s.receipts,{...c,kind:2,costs:[p.hand[0]],name:tricks[chosen[0]]});
+  }
+  return beginUse(s.receipts,c);
+}
 export function activeB(s:Frame,c:Command,moves:Frame["transfers"]){
   if(supplyB(s,c,moves))return carried([...s.receipts,{id:s.pilot.range-1,kind:1}],moves.slice(1));
-  return carried(beginUse(s.receipts,c),moves);
+  return carried(startingUse(s,c,moves),moves);
 }
 function checkTransfers(before: Frame, next: Frame, c: Command) {
   const n = before.people.length;
@@ -528,7 +551,7 @@ export function certify(before: Frame, next: Frame, c: Command) {
     requireRule(current.hp === q.hp && current.cap === q.cap && current.life === q.life,"health ledger");
   }
   checkFrame(next);
-  const inUse=beginUse(before.receipts,c);
+  const inUse=startingUse(before,c,next.transfers);
   requireRule(sameData(activeB(before,c,next.transfers),next.receipts),"conversion receipt");
   requireRule(statusMatches(before,next,inUse),"status ledger");
   requireRule(scheduled(before,next),"phase or turn ledger");

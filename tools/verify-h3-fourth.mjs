@@ -99,6 +99,20 @@ for(const {name,versionKey:version,mode,pairs} of cases){
     assert.equal(encode(load(encode(m))),encode(m));
     console.log(version,seed,m.state.revision,[...seen]);
     label=id+"-"+seed+"-"+variant;
+    if(unit==="msgs-2161"){
+      const checks=seed===11?[trace.moves.findIndex(x=>x.next.pilot.tag==="xunyou/confirm")+1]:variant===0?[6,7,27,28]:variant===3?[41]:variant===12?[6,9]:[7];
+      for(const at of checks){
+        const forged=structuredClone(trace),row=forged.moves[at],prior=forged.moves[at-1].next;
+        assert.equal(row.action.kind,0);
+        assert.ok(prior.pilot.tag.startsWith("xunyou/"));
+        row.action.choice=row.action.choice===0?1:0;
+        assert.ok(row.action.choice<prior.count);
+        label=id+"-"+seed+"-"+variant+"-wrong-choice-"+at;
+        if(prior.pilot.tag==="xunyou/confirm" && row.next.receipts.length)run(forged,"verify",true,at);
+        else run(forged,"verify",true,undefined,"invalid pilot continuation");
+      }
+      label=id+"-"+seed+"-"+variant;
+    }
     if(unit==="msgs-2217"){
       if(seed===68){
         const saved=trace.moves[277].next,recovered=trace.moves[278].next;
