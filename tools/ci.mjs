@@ -62,7 +62,7 @@ for(const suite of suites){
       "Conversions.recognized","Conversions.single_cost","Conversions.delay_source",
       "Conversions.counter_source","Conversions.expires","Kernel.receipt_origin",
       "Ruleset.skill_binding","Ruleset.skill_guard","Ruleset.silence_general",
-      "Ruleset.once_in_turn","Ruleset.counterpart","Frame.allowance_positive","Intent.reach_positive",
+      "Ruleset.once_in_turn","Ruleset.counterpart","Ruleset.unknown_damage_history","Ruleset.own_damage_history","Frame.allowance_positive","Intent.reach_positive",
       "Contest.Replay.step_sound","Contest.Replay.reserve_history","Contest.Replay.no_unlogged_change",
       "Contest.Replay.no_revival","Contest.Replay.victory_sound",
       "Contest.Replay.walk_safe","Contest.Replay.no_grid_collision","Contest.higher_bid_costs_more",

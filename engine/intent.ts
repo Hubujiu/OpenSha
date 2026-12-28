@@ -48,7 +48,7 @@ export function rulesView(s:Frame): View {
   const people = s.people.map(p=>({alive:p.life!==2,hp:p.hp,cap:p.cap,hand:p.hand.length,
     general:p.general,skills:skills.get(p.general)??[],silenced:false,equipment:p.equipment.map(id=>catalog[id][0]),linked:p.status.linked,faceDown:p.status.faceDown,partner:""}));
   return {people,anchor:s.owner,turn:s.turn,extra:s.extra,marks:s.ruleMarks,stopped:s.result!==0,
-    stock:s.draw.length+s.discard.length,processing:s.resolving,extras:s.extras};
+    stock:s.draw.length+s.discard.length,processing:s.resolving,extras:s.extras,damageSources:s.damageHistory?.sources??null};
 }
 
 function quota(s:Frame,costs:number[]){

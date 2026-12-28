@@ -33,6 +33,9 @@ if (contents(output) !== contents(destination)) {
   throw new Error("Stale engine/generated.ts. Review the Lean changes then run node tools/verify.mjs --generate.");
 }
 
+// Verify the new guard on real native prefix receipts with the independent Lean checker.
+execFileSync(process.execPath,[resolve(root,"tools/noname-source-damage/kernel.mjs"),"--lean",runner],{cwd:root,stdio:"inherit"});
+
 // Load the actual app's modules only once the generated file has been checked.
 const { inspectContest, verifyContests } = await import("./verify-contests.mjs");
 const { rule } = await import("../engine/vm.ts");

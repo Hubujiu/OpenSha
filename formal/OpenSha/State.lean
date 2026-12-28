@@ -137,6 +137,19 @@ structure Death where
   stop : Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
+structure DamageCredit where
+  turn : Nat
+  source : Option Nat
+  target : Nat
+  hp : Nat
+  shield : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure DamageHistory where
+  sources : List Nat
+  credits : List DamageCredit
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
 structure Frame where
   revision : Nat
   turn : Nat
@@ -178,6 +191,7 @@ structure Frame where
   book : Ruleset.Library
   ruleMarks : List Ruleset.Key
   journal : List Ruleset.Observation
+  damageHistory : Option DamageHistory := none
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
 namespace Frame
@@ -203,7 +217,7 @@ def rulesView (s : Frame) : Ruleset.View :=
       (p.equipment.map Deck.face) p.status.linked p.status.faceDown ""
       (((Roster.lookup p.general).map (·.skills)).getD []) false
   ⟨players,s.owner,s.turn,s.extra,s.ruleMarks,s.result != 0,
-    s.draw.length + s.discard.length,s.resolving,s.extras⟩
+    s.draw.length + s.discard.length,s.resolving,s.extras,s.damageHistory.map (·.sources)⟩
 
 /-- At least one card for the mandatory identity discard. This keeps
 the last-hand reaction out of the countdown. No cap is applied to damage. -/
@@ -316,6 +330,23 @@ instance (s : Frame) : Decidable s.contextOK := by unfold contextOK; infer_insta
 def windowsOK (s : Frame) := Windows.validate s.receipts s.windows s.owner s.demand s.actor s.patient
   s.result s.resolving (s.people.map Person.pending)
 
+/-- Positive native health/shield debits must be matched exactly by source
+    receipts emitted by the native damage reducer. Absence is legacy unknown. -/
+def validDamageHistory (s : Frame) : Bool :=
+  match s.damageHistory with
+  | none => true
+  | some h =>
+    decide (h.sources.Pairwise (fun a b => a < b)) &&
+    h.sources.all (fun i => i < s.people.length) &&
+    h.credits.all (fun c => 0 < c.turn && c.turn ≤ s.turn && c.target < s.people.length &&
+      (c.source.map (fun x => decide (x < s.people.length))).getD true && 0 < c.hp + c.shield) &&
+    (s.turn != 0 || (h.sources.isEmpty && h.credits.isEmpty)) &&
+    s.people.zipIdx.all (fun (p,i) =>
+      ((p.changes.filter (fun d => d.kind == 0)).map (·.amount)) ==
+        ((h.credits.filter (fun c => c.target == i && 0 < c.hp)).map (·.hp)) &&
+      ((p.edits.filter (fun d => d.kind == 3)).map (·.value)) ==
+        ((h.credits.filter (fun c => c.target == i && 0 < c.shield)).map (·.shield)))
+
 def Registered (s : Frame) :=
   Ruleset.approved s.book = true ∧ s.ruleMarks.Nodup ∧
   (∀ m ∈ s.ruleMarks, m.owner < s.people.length) ∧
@@ -328,7 +359,7 @@ instance (s : Frame) : Decidable s.Registered := by unfold Registered; infer_ins
 def check (s : Frame) : Bool :=
   Cards.check 162 s.cards && s.validRoles && s.validResult && s.validBoundary &&
   s.people.all (·.check s.result s.receipts) && decide s.market.Nodup &&
-  s.market.all (fun i => s.resolving.contains i) && s.validDraft && s.validDemand && decide s.contextOK && s.windowsOK && decide s.Registered
+  s.market.all (fun i => s.resolving.contains i) && s.validDraft && s.validDemand && decide s.contextOK && s.windowsOK && decide s.Registered && s.validDamageHistory
 
 def RolesOK (s : Frame) := LayoutSpec s.people.length (s.roles.count 0) (s.roles.count 1)
     (s.roles.count 2) (s.roles.count 3) s.firstRole
@@ -353,14 +384,15 @@ structure Safe (s : Frame) : Prop where
   windows : Windows.Safe s.receipts s.windows s.owner s.demand s.actor s.patient s.result s.resolving
     (s.people.map Person.pending)
   registry : s.Registered
+  damageHistory : s.validDamageHistory = true
 
 theorem check_iff (s : Frame) : s.check = true ↔ s.Safe := by
   simp only [check, Bool.and_eq_true, Cards.check_iff, validRoles, validResult,
     validBoundary, decide_eq_true_eq, layout_iff, outcome_correct, boundary_iff,
     List.all_eq_true, Person.check_iff, List.contains_iff, validDraft_iff, validDemand_iff, windowsOK, Windows.validate_iff, and_assoc]
   constructor
-  · rintro ⟨a,b,c,d,e,f,g,h,i,j,k,l⟩; exact ⟨a,b,c,d,e,f,g,h,i,j,k,l⟩
-  · rintro ⟨a,b,c,d,e,f,g,h,i,j,k,l⟩; exact ⟨a,b,c,d,e,f,g,h,i,j,k,l⟩
+  · rintro ⟨a,b,c,d,e,f,g,h,i,j,k,l,m⟩; exact ⟨a,b,c,d,e,f,g,h,i,j,k,l,m⟩
+  · rintro ⟨a,b,c,d,e,f,g,h,i,j,k,l,m⟩; exact ⟨a,b,c,d,e,f,g,h,i,j,k,l,m⟩
 
 theorem responding_to_inner {s : Frame} (ok : s.Safe) (h : s.demand = 3 ∨ s.demand = 4) :
     ∃ w, s.windows.head? = some w ∧ w.seats.head? = some s.actor ∧ w.seats.Nodup ∧

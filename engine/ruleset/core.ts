@@ -14,7 +14,8 @@ export function snapshot(g:Game): View {
     linked:p.linked, faceDown:p.faceDown, partner:p.concealed?"":p.partner?.name??"",
   }));
   return {people,anchor:g.turn.seat,turn:g.turn.number,extra:g.turn.extra,marks:[...g.ruleMarks],stopped:g.result !== null,
-    stock:g.drawPile.length+g.discardPile.length,processing:[...g.resolving],extras:[...g.extraTurns].reverse()};
+    stock:g.drawPile.length+g.discardPile.length,processing:[...g.resolving],extras:[...g.extraTurns].reverse(),
+    damageSources:g.turn.damageSources??null};
 }
 
 export function signal(g:Game,t:Trace): Signal {
@@ -65,6 +66,7 @@ export function testGuard(v:View,e:Signal,k:Key,g:Guard):boolean {
   if ("isTurn" in g) return v.anchor === s;
   const p = v.people[s];
   if (!p) return false;
+  if ("sourceDamageOccurred" in g) return !!v.damageSources && v.damageSources.includes(s) === g.sourceDamageOccurred.occurred;
   if ("living" in g) return p.alive;
   if ("injured" in g) return p.alive && p.hp < p.cap;
   if ("linked" in g) return p.linked;

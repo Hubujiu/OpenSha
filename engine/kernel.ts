@@ -14,6 +14,7 @@ import { scheduled } from "./schedule.ts";
 import { nextUsage } from "./usage.ts";
 import { nextVitals } from "./health.ts";
 import type { Vitals } from "./health.ts";
+import { damageHistoryMatches, validDamageHistory } from "./compat/source-damage-history.ts";
 
 // The projection is shared by the live transaction boundary and the JSON
 // files consumed by formal/Main.lean. It contains hidden cards, so it must
@@ -53,6 +54,7 @@ export function project(g: Game) {
     q?.kind === "pick" ? q.options.length : q?.kind === "discard" ? q.count : 0;
   return {
     book:g.rules.rules, ruleMarks:g.ruleMarks, journal:g.journal,
+    damageHistory:g.turn.damageSources&&g.damageCredits?{sources:g.turn.damageSources,credits:g.damageCredits}:null,
     revision:g.revision, turn:g.turn.number, phase:phases.indexOf(g.turn.phase), owner:g.turn.seat,
     first:g.first, result, prompt:q ? promptCode[q.kind] : 0, actor:q?.actor ?? 0, count,
     aidedTarget:q?.kind==="assist" && q.request.kind==="lordAttack"?q.request.target:0,
@@ -110,6 +112,7 @@ function paymentSet(s:Frame,limit:number){
     id=>({name:catalog[id][0],family:family[catalog[id][1]]}));
 }
 export function checkFrame(s: Frame) {
+  requireRule(validDamageHistory(s),"damage history witness");
   if(s.receipts.length)requireRule(s.revision>0 && unique(s.receipts.map(r=>r.id)) &&
     s.receipts.every(r=>natural(r.id) && natural(r.kind) && r.kind<=6 && (s.resolving.includes(r.id) ||
       s.people.some(p=>p.delays.some((id,i)=>id===r.id && p.delayKinds[i]===r.kind)))),"inactive conversion");
@@ -343,6 +346,7 @@ function sameData(a:unknown,b:unknown):boolean {
 }
 
 export function certify(before: Frame, next: Frame, c: Command) {
+  requireRule(damageHistoryMatches(before,next),"damage history transition");
   requireRule(sameData(before.book,next.book),"changed rule pack");
   if (c.kind === 1 && c.name.startsWith("rule#")) {
     const v = rulesView(before);

@@ -14,6 +14,7 @@ type Quantity = Subject & Amount;
 export type Guard =
   | { takesPart:Subject } | { isActor:Subject } | { isTarget:Subject } | { isTurn:Subject }
   | { living:Subject } | { injured:Subject } | { linked:Subject } | { faceDown:Subject }
+  | { sourceDamageOccurred:Subject & { occurred:boolean } }
   | { hpAtMost:Quantity } | { handAtLeast:Quantity } | { equipped:Subject & Named } | { hasSkill:Subject & Named }
   | { isCard:Named } | { family:Named } | { turnIs:Amount } | { amountAtLeast:Amount }
   | { unmarked:Amount } | { marked:Amount } | "plainTurn";
@@ -52,6 +53,8 @@ export type PublicSeat = {
 export type View = {
   people:PublicSeat[]; anchor:number; turn:number; extra:boolean; marks:readonly Key[]; stopped:boolean;
   stock:number; processing:number[]; extras:number[];
+  /** Missing/null is unknown, not an empty source history. */
+  damageSources?: readonly number[] | null;
 };
 export type Signal = {
   point:Rule["point"]; actor:number; target:number|null;

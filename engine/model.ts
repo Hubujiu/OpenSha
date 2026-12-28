@@ -110,6 +110,8 @@ export interface Turn {
   lockedHand?:Seat;
   bans?:readonly {actor:Seat;target:Seat}[];
   harm?: number;
+  /** Known source seats of committed positive damage (including shield consumption) in this turn. */
+  damageSources?: readonly Seat[];
   threw?: boolean;
   scraps?: readonly CardId[];
   attacks: number;
@@ -287,6 +289,8 @@ export type EventData =
 
 export type GameEvent = EventData & { seq: number; turn: number };
 
+export type DamageCredit = {turn:number; source:Seat|null; target:Seat; hp:number; shield:number};
+
 export interface Game {
   seed: number;
   scenario: Scenario;
@@ -315,6 +319,8 @@ export interface Game {
   edits: Edit[][];
   changes: Delta[][];
   hits?:Hit[];
+  /** Per-command native damage receipts. Rebuilt from accepted moves, never loaded from a save. */
+  damageCredits?: DamageCredit[];
   settledHits?:Hit[];
   exchange?:Exchange;
   clashes?:Clash[];

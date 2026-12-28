@@ -109,6 +109,15 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
       emit(g, { type: "broken", actor: p.seat, card: armor });
     }
   }
+  // Unlike HP loss, positive shield consumption is also a resolved damage hit.
+  // Zero/cancelled hits and a dead target never generate a receipt.
+  if (amount || absorbed) {
+    g.damageCredits?.push({turn:g.turn.number,source:e.source,target:p.seat,hp:amount,shield:absorbed});
+    if (e.source != null && g.turn.damageSources && !g.turn.damageSources.includes(e.source)) {
+      // Immutable update: already-captured public views and match forks retain their old set.
+      g.turn.damageSources=[...g.turn.damageSources,e.source].sort((a,b)=>a-b);
+    }
+  }
   if (!amount) return;
   updateVitals(g,p,"damage",amount);
   if(g.scenario.training)(g.hits??=[]).push({source:e.source,target:p.seat,amount});

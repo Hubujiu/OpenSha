@@ -65,7 +65,7 @@ def Board.view (s : Board) : View :=
     PublicSeat.mk (0 < p.cap) p.hp p.cap (s.slots.count (.hand i))
       p.general p.equipment p.linked p.faceDown "" p.skills p.silenced
   ⟨ps,s.anchor,s.turn,s.extra,s.marks,s.stopped,s.slots.count .pile,
-    s.slots.zipIdx.filterMap (fun (p,i) => if p = .judgement then some i else none),s.extras⟩
+    s.slots.zipIdx.filterMap (fun (p,i) => if p = .judgement then some i else none),s.extras,none⟩
 
 theorem view_seats (s : Board) : s.view.people.length = s.people.length := by
   simp [Board.view]

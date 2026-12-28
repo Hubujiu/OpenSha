@@ -153,11 +153,21 @@ def advances (s t : Frame) (c : Command) : Bool :=
 
 /-- Content remains immutable across commits. A once-per-turn active
 ability cannot be re-enabled by a nested event or a new prompt. -/
+def damageHistoryMatches (s t : Frame) : Bool :=
+  t.validDamageHistory && match t.damageHistory with
+  | none => s.damageHistory.isNone
+  | some after =>
+    (!s.damageHistory.isNone || s.turn != t.turn) &&
+    after.credits.all (fun c => s.turn ≤ c.turn) &&
+    let before := if s.turn == t.turn then (s.damageHistory.map (·.sources)).getD [] else []
+    let sources := before ++ (after.credits.filter (fun c => c.turn == t.turn)).filterMap (·.source)
+    after.sources.all sources.contains && sources.all after.sources.contains
+
 def Extends (s : Frame) (e : Entry) :=
   e.next.book = s.book ∧ (s.turn = e.next.turn →
     (∀ f ∈ s.flags, f.startsWith "rule#" = true → f ∈ e.next.flags) ∧
     (e.action.kind = 1 → e.action.name.startsWith "rule#" = true → e.action.name ∈ e.next.flags) ∧
-    ∀ m ∈ s.ruleMarks, m ∈ e.next.ruleMarks)
+    ∀ m ∈ s.ruleMarks, m ∈ e.next.ruleMarks) ∧ damageHistoryMatches s e.next = true
 
 instance (s : Frame) (e : Entry) : Decidable (Extends s e) := by
   unfold Extends; infer_instance

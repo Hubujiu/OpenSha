@@ -27,6 +27,7 @@ inductive Guard where
   | injured (who : Who)
   | linked (who : Who)
   | faceDown (who : Who)
+  | sourceDamageOccurred (who : Who) (occurred : Bool)
   | hpAtMost (who : Who) (n : Int)
   | handAtLeast (who : Who) (n : Nat)
   | hasSkill (who : Who) (name : String)
@@ -131,7 +132,16 @@ structure View where
   stock : Nat
   processing : List Nat
   extras : List Nat
-  deriving Repr, DecidableEq, FromJson, ToJson
+  /-- Missing legacy source history is unknown; it cannot prove no damage. -/
+  damageSources : Option (List Nat) := none
+  deriving Repr, DecidableEq, ToJson
+
+instance : FromJson View where
+  fromJson? j := do
+    return ⟨← j.getObjValAs? (List PublicSeat) "people", ← j.getObjValAs? Nat "anchor",
+      ← j.getObjValAs? Nat "turn", ← j.getObjValAs? Bool "extra", ← j.getObjValAs? (List Key) "marks",
+      ← j.getObjValAs? Bool "stopped", ← j.getObjValAs? Nat "stock", ← j.getObjValAs? (List Nat) "processing",
+      ← j.getObjValAs? (List Nat) "extras", ← optionalField j "damageSources" none⟩
 
 structure Signal where
   point : String
@@ -180,6 +190,10 @@ def Guard.test (v : View) (e : Signal) (k : Key) : Guard → Bool
   | .injured w => v.atSeat (w.resolve v e k) (fun p => p.alive && decide (p.hp < p.cap))
   | .linked w => v.atSeat (w.resolve v e k) PublicSeat.linked
   | .faceDown w => v.atSeat (w.resolve v e k) PublicSeat.faceDown
+  | .sourceDamageOccurred w occurred =>
+    match w.resolve v e k, v.damageSources with
+    | some i, some sources => v.people[i]?.isSome && sources.contains i == occurred
+    | _, _ => false
   | .hpAtMost w n => v.atSeat (w.resolve v e k) (fun p => decide (p.hp ≤ n))
   | .handAtLeast w n => v.atSeat (w.resolve v e k) (fun p => decide (n ≤ p.hand))
   | .hasSkill w n => v.atSeat (w.resolve v e k) (·.knows n)
@@ -209,6 +223,16 @@ theorem silence_general (v : View) (e : Signal) (k : Key) (name : String)
 theorem counterpart (v : View) (e : Signal) (k : Key) :
     Guard.test v e k (.takesPart .owner) = true ↔ k.owner = e.actor ∨ some k.owner = e.target := by
   simp [Guard.test, Who.resolve]
+
+theorem unknown_damage_history (v : View) (e : Signal) (k : Key) (w : Who) (occurred : Bool) :
+    Guard.test {v with damageSources := none} e k (.sourceDamageOccurred w occurred) = false := by
+  cases h : w.resolve v e k <;> simp [Guard.test,h]
+
+theorem own_damage_history (v : View) (e : Signal) (k : Key) (sources : List Nat)
+    (seat : v.people[k.owner]?.isSome = true) (occurred : Bool) :
+    Guard.test {v with damageSources := some sources} e k (.sourceDamageOccurred .owner occurred) =
+      (sources.contains k.owner == occurred) := by
+  simp [Guard.test,Who.resolve,seat]
 
 theorem once_in_turn (v : View) (e : Signal) (k : Key) :
     Guard.test {v with marks := k :: v.marks} e k (.unmarked k.id) = false := by

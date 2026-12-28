@@ -38,7 +38,7 @@ import { rule } from "./vm.ts";
 import { authorize, certify, checkFrame, checkOpening, command, project } from "./kernel.ts";
 
 function turn(seat: Seat, number: number, round: number): Turn {
-  return { seat, anchor:seat, number, round, phase: "prepare", skipped: [], attacks: 0, wine: false, drank: false, pending: false, extra: false, flags: [] };
+  return { seat, anchor:seat, number, round, phase: "prepare", skipped: [], attacks: 0, wine: false, drank: false, pending: false, extra: false, flags: [], damageSources:[] };
 }
 
 function begin(g: Game, seat: Seat, extra = false) {
@@ -237,7 +237,7 @@ export function createGame(scenario: Scenario, seed: number): Game {
     life: "alive", linked: false, faceDown: false, shield: 0, hand: [], storage: [], equipment: {}, delays: [],
   }));
   const g: Game = {
-    scenario, rules, ruleMarks:[], journal:[], seed, rng: seed, players, changes:players.map(()=>[]), edits:players.map(()=>[]), modes:[], bonuses:0, transfers:[], ticks:[], deaths:[], initialOrder:[], revision: 0, turn: turn(0, 0, 0),
+    scenario, rules, ruleMarks:[], journal:[], damageCredits:[], seed, rng: seed, players, changes:players.map(()=>[]), edits:players.map(()=>[]), modes:[], bonuses:0, transfers:[], ticks:[], deaths:[], initialOrder:[], revision: 0, turn: turn(0, 0, 0),
     drawPile: scenario.cards.map((_, i) => i), discardPile: [], resolving: [], market: [], trace: [],
     first: 0, draft: null, winners: [], extraTurns: [],
     stack: [], result: null, prompt: null, events: [], sequence: 0,
@@ -267,6 +267,7 @@ function fork(g: Game): Game {
     ...(g.stratagem?{stratagem:undefined}:{}),
     ...(g.disarms?{disarms:[]}:{}),
     ...(g.hits?{hits:[]}:{}),
+    ...(g.damageCredits?{damageCredits:[]}:{}),
     ...(g.settledHits?{settledHits:[]}:{}),
     ...(g.tokens?{tokens:[]}:{}),
     ...(g.ragePaid?{ragePaid:undefined}:{}),

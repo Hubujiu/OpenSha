@@ -34,6 +34,7 @@ def Binding.ok (layer : Nat) : Binding → Bool
 
 def Guard.ok : Guard → Bool
   | .isActor w | .isTarget w | .takesPart w | .isTurn w | .living w | .injured w | .linked w | .faceDown w => w.ok
+  | .sourceDamageOccurred w _ => w.ok
   | .hpAtMost w n => w.ok && -65535 ≤ n && n ≤ 65535
   | .handAtLeast w n => w.ok && n ≤ 65535
   | .hasSkill w n | .equipped w n => w.ok && validName n

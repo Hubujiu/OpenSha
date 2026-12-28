@@ -46,6 +46,8 @@ function guard(x:unknown) {
   const [g,data] = tag(x);
   if (["living","injured","linked","faceDown","takesPart","isActor","isTurn","isTarget"].includes(g)) {
     who(fields(data,"who").who);
+  } else if (g === "sourceDamageOccurred") {
+    const d=fields(data,"occurred who"); who(d.who); if(typeof d.occurred!=="boolean") fail("damage history predicate");
   } else if (g === "hpAtMost" || g === "handAtLeast") {
     const d = fields(data,"n who");
     who(d.who); integer(d.n,g === "hpAtMost" ? -65535 : 0,65535);

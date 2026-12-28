@@ -1,0 +1,23 @@
+name: Native source damage history guard
+on:
+  pull_request:
+    paths: ['engine/**','formal/**','tools/noname-source-damage/**','.github/workflows/noname-source-damage.yml']
+permissions:
+  contents: read
+jobs:
+  native-history:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            engine/
+            standard/
+            tools/noname-source-damage/
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - run: node tools/noname-source-damage/kernel.mjs

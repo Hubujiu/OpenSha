@@ -35,6 +35,8 @@ run_cmd do
 #print axioms OpenSha.Ruleset.silence_general
 #print axioms OpenSha.Ruleset.counterpart
 #print axioms OpenSha.Ruleset.once_in_turn
+#print axioms OpenSha.Ruleset.unknown_damage_history
+#print axioms OpenSha.Ruleset.own_damage_history
 #print axioms OpenSha.Frame.allowance_positive
 #print axioms OpenSha.Intent.reach_positive
 #print axioms OpenSha.Traits.refill_correct
