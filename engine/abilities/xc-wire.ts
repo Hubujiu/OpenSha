@@ -145,7 +145,7 @@ export function xcMatches(s:Frame,t:Frame,c:Command){
   const next={giftTarget:"giftFirst",giftFirst:"giftSecond",giftSecond:"giftTake",giftTake:"giftDone",placeCard:"placeTarget",placeTarget:"placeDone"} as Record<string,string|undefined>;
   if(next[m.stage]){
    const n=b.menu[0] as Menu|undefined|null;
-   if(n?.stage!==next[m.stage]||(m.target!==undefined&&n.target!==m.target)||(m.card!==undefined&&n.card!==m.card)||(m.first!==undefined&&n.first!==m.first)||(m.second!==undefined&&n.second!==m.second))return false;
+   if(!n||n.stage!==next[m.stage]||(m.target!==undefined&&n.target!==m.target)||(m.card!==undefined&&n.card!==m.card)||(m.first!==undefined&&n.first!==m.first)||(m.second!==undefined&&n.second!==m.second))return false;
   }
  }
  if(c.kind===1&&c.name===muzhenKey&&(!b.menu.length||!["giftTarget","placeCard"].includes((b.menu[0] as Menu).stage)))return false;
