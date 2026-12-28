@@ -1,14 +1,11 @@
-// Cross-check the host's actual decoder, agenda and query pipeline.
-// Source event names and relative roles are interface facts. Each probe
-// deliberately supplies an observable, synthetic operation. It does NOT
-// test the source skill's filter, cost, effect, balance or AI decisions.
+// Cross-check the local decoder, agenda and query pipeline with synthetic
+// operations. These probes verify subscriptions, not complete hero skills.
 import assert from "node:assert/strict";
-import {appendFileSync,writeFileSync,unlinkSync,mkdirSync} from "node:fs";
-import {join,resolve} from "node:path";
+import {appendFileSync,writeFileSync,unlinkSync} from "node:fs";
+import {join} from "node:path";
 import {spawnSync} from "node:child_process";
 import {agenda,canInvoke,modify,activeName} from "../engine/ruleset/core.ts";
 import {definePack,readPack,actOn,sequence} from "../engine/ruleset/pack.ts";
-import {source} from "./skill-interfaces.mjs";
 import {ruleGates} from "../engine/generated.ts";
 const gates=new Set(ruleGates);
 const limits=point=>point==="@cardName"?[0,21]:point==="@nature"?[0,2]:
@@ -206,17 +203,4 @@ export function verifyCoreHooks(work,runner) {
     alter:{mod:[...queries.keys()]}
   }))v.set(id,{id,found:new Map([[id,part]]),missing:[],globals:new Set(["global"]),dynamic:[]});
   verifyHooks(work,runner,v);
-}
-
-if(import.meta.main){
-  const root=resolve(process.argv[2]??".nsh/reference"),out=resolve(process.argv[3]??".nsh/ci/skill-audit");
-  const {variants,report,db}=source(root);
-  mkdirSync(out,{recursive:true});
-  const runner=resolve("formal/.lake/build/bin",process.platform==="win32"?"rules.exe":"rules");
-  const {summary,lines}=verifyHooks(out,runner,variants);
-  const totals={reference:report.reference,distinctIds:report.totals.keys,files:db.count,
-    ...summary,withoutPort:report.totals.keys-summary.distinctWithAnyPort};
-  writeFileSync(join(out,"ports.json"),JSON.stringify(totals,null,2)+"\n");
-  writeFileSync(join(out,"ports.tsv"),"\uFEFF"+lines.join("\n")+"\n");
-  console.log(totals);
 }

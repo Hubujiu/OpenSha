@@ -22,7 +22,6 @@ assert.deepEqual(plan(["docs/consolidation/branches.json"]),["code"]);
 assert.deepEqual(plan(["docs/consolidation/remote-refs-at-start.json"]),["code"]);
 assert.deepEqual(plan(["docs/consolidation/branches.csv"]),["code"]);
 const cliTests=["replay-summary","voice-sheet","device-report"].map(name=>"tools/"+name+"/index.test.mjs").concat(
-  "tools/noname-bridge/journal.test.mjs",
   "tools/branch-consolidation/index.test.mjs",
   "tools/hero-production-handoff/index.test.mjs",
   "tools/hero-production-handoff/discover.test.mjs");

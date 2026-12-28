@@ -1,6 +1,6 @@
 # 四名神将的技能实验
 
-[实验阵容](../standard/lab.ts)可用 93 名角色。以下四名只在无界面实验中启用。参考为 [8bacf20 的 extra 目录](https://github.com/libnoname/noname/tree/8bacf20aa4be118c50b573678a53b12bf7e34280/apps/core/character/extra)。本地[绑定表](../standard/probes.ts)与测试标题均使用精确 ID。对照时区分普通版、OL 版和局内获得的技能。
+[实验阵容](../standard/lab.ts)包含 93 个本地角色配置。以下四名只在无界面实验中启用，不属于当前 79 个产品选择项的完成口径。本地[绑定表](../standard/probes.ts)与测试标题使用精确 ID；后续接入必须核对版别并完成五人局、AI、保存恢复和终局验证。
 
 | 角色 | 初始技能 ID | 关键结算 | 定向测试 |
 | --- | --- | --- | --- |

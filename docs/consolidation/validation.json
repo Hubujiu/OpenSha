@@ -3,7 +3,7 @@
   "recordedAt": "2026-12-28T10:17:54.426906+00:00",
   "baselineMain": "664943022a85cec87dc468b43997a206e8ea4045",
   "node": "24.24.0",
-  "scope": "Local integration evidence; required PR CI and final remote main verification are reported by the consolidation PR.",
+  "scope": "Historical PR #227 validation for retained tools. Removed-direction evidence is omitted from the current tree; the original receipt remains at commit 2e4b88dee7d62912ea309ce11bc24c9deb2c1f6d. Current product status: docs/mvp-status.md.",
   "objectIntegrity": {
     "reachableObjectsBeforeArchive": 18923,
     "missingObjects": 0,
@@ -15,79 +15,6 @@
     "failed": 0,
     "skipped": 0,
     "command": "node --test tools/branch-consolidation/index.test.mjs"
-  },
-  "nonameStatic": {
-    "sourceCommit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
-    "sourceTree": "295b698d6407be077fbb1d3b25c6d5237e4f1490",
-    "handoffCommit": "f0e21832552530b82dedf38b0250eaac10e9ebfe",
-    "originalFiles": {
-      "tools/noname-api-coverage/PRINTED-SHAPE.md": "12526722da3318b2b594c8f1534dcab21ce0832f",
-      "tools/noname-api-coverage/README.md": "73c6f1f589a52f8f2a54650d7546309b176ab21e",
-      "tools/noname-api-coverage/atomic-observed-summary.json": "4b894d0f1a17358ea2cbd2620eb12697c0a57f13",
-      "tools/noname-api-coverage/coverage.mjs": "1fd98f8ef43d4f7c2ef698dc42875a1d73a7cc26",
-      "tools/noname-api-coverage/coverage.test.mjs": "39e08aea0b657846f43c503f0d591a9f8f1d3974",
-      "tools/noname-api-coverage/printed-shape.mjs": "64bbd2fb613fc5d0f14735bc6da67d394492cba4",
-      "tools/noname-api-coverage/printed-shape.test.mjs": "15892afa7e864f6968b110bd2890ad4f87473ffa",
-      "tools/noname-api-coverage/reviewed-inputs.json": "da7115a610360efea86266e8d005a2d29f230d0e",
-      "tools/noname-api-coverage/reviewed-shape.json": "fa5e924ed6efe10341a91e2ed3d0a9c9999df67b",
-      "tools/noname-ir/trigger-envelope.schema.json": "1264404d9b13c4eea1e6822a8ef69ccbe0354710",
-      "tools/noname-ir/trigger-metadata-inventory.mjs": "2f7ba352c168f5bd933246e872228738e03b7aa1",
-      "tools/noname-ir/trigger-metadata.mjs": "709f29c1a62895ef51814c8dd2d020825281fbd7",
-      "tools/noname-ir/trigger-metadata.test.mjs": "03d94c5493712d15b8e5b65648484c63bc78fb27",
-      "tools/noname-ir/trigger-window-candidates.py": "132ebff66f48e3cb65f48187cb6d2046558b2012",
-      "tools/noname-registry/interface-call-shapes.mjs": "346a81268badfdf3e3eee0b35a191dc1e8b5e469",
-      "tools/noname-registry/interface-matrix-breakdown.py": "3f53049f77657c5bdb6b7027fdddd04f1835df35",
-      "tools/noname-registry/interface-matrix.mjs": "eca7177a2c5cdf9269d732a4d03feead8c07033f",
-      "tools/noname-source/README.md": "be47cbd034a6deb7f8d3db3444be022cd29b47f3",
-      "tools/noname-source/hydrate.mjs": "ef9c0b528b8d7ecd348e90a0ef3a55ce38dff367",
-      "tools/noname-source/hydrate.test.mjs": "ab3a78303048c7a26e18a305ba88536a1b54540d",
-      "tools/noname-source/source-lock.json": "5d6698f0e059587efd4b567c35dac037fdd33dc2",
-      "docs/tasks/noname/Noname-Interface-Call-Shape-Receipt.json": "830f24b51bf6da4f2d95a44f23bb97d85cca223e",
-      "docs/tasks/noname/Noname-Interface-Matrix-Receipt.json": "5c58b4f0656e1d95ac71359489f0f121cdb4d8fd",
-      "docs/tasks/noname/Noname-Trigger-Metadata-Receipt.json": "73d4eda8193ea5e20b370ed43262710cc604c514",
-      "docs/tasks/noname/Noname-Window-Candidate-Receipt.json": "b84c7c17428765308189bd932291e04973e5c7f4",
-      "docs/tasks/noname/Native-Global-Dying-Usable-Source-Receipt.json": "9ee47fda8e81e7f02f2fa729ed5dddb5f9c3b362",
-      "docs/noname-read-query-receipt.json": "1687c0811348b4280ef14092dcf2974f670ee8b1"
-    },
-    "newDocumentation": "tools/noname-source/STATIC-TOOLS.md",
-    "hydratorTests": {
-      "tests": 2,
-      "pass": 2,
-      "fail": 0,
-      "skipped": 0,
-      "tamperRejections": 217,
-      "sourcePaths": 232,
-      "sourceBlobs": 217
-    },
-    "tests": {
-      "static-tests-verified.log": {
-        "tests": 19,
-        "pass": 19,
-        "fail": 0,
-        "skipped": 0
-      },
-      "coverage-tests.log": {
-        "tests": 35,
-        "pass": 35,
-        "fail": 0,
-        "skipped": 0
-      }
-    },
-    "sourceOutputs": {
-      "definitions": 9936,
-      "occurrences": 297515,
-      "callShapes": 11120,
-      "shapeRoots": 185,
-      "metadataFields": 33359,
-      "triggerReferences": 9053,
-      "windowFamilies": 7,
-      "windowCandidates": 35,
-      "admitted": 0
-    },
-    "exactReviewedApiInputDigests": 10,
-    "exactReviewedShapeOutputDigests": 3,
-    "callShapeHeapMiB": 4096,
-    "productAdmissionChanged": false
   },
   "productionHandoff": {
     "source_pr": 72,
@@ -245,7 +172,6 @@
   "runtimeChanges": false,
   "productSelectableVersions": 79,
   "largePrivateAnalysisOutputsCommitted": false,
-  "nonameSourceMediaDownloaded": false,
   "localProductCodeRegression": {
     "command": "node tools/ci.mjs code",
     "status": "passed",

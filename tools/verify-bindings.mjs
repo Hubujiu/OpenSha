@@ -1,9 +1,8 @@
 // Exercise every declared *name*, including passive entries with no
 // timing hook. No external program, ability body, or asset is run here.
 import assert from "node:assert/strict";
-import {appendFileSync,mkdirSync,unlinkSync,writeFileSync} from "node:fs";
-import {join,resolve} from "node:path";
-import {inventory} from "./skill-audit.mjs";
+import {appendFileSync,unlinkSync,writeFileSync} from "node:fs";
+import {join} from "node:path";
 import {checkSubscriptions} from "./probe-hooks.mjs";
 import {agenda,snapshot} from "../engine/ruleset/core.ts";
 import {actOn,definePack,readPack} from "../engine/ruleset/pack.ts";
@@ -101,16 +100,4 @@ export function verifyBindings(work,runner,rows=sample) {
   unlinkSync(path);unlinkSync(neg);
   console.log("Checked "+count+" skill binding cases. Rejected "+mutations.length+" altered records.");
   return {detail,cases:count,rejected:mutations.length};
-}
-if(import.meta.main){
-  const root=resolve(process.argv[2]??".nsh/reference"),work=resolve(process.argv[3]??".nsh/ci/skill-audit");
-  mkdirSync(work,{recursive:true});
-  const {assigned,report}=inventory(root);
-  const runner=resolve("formal/.lake/build/bin",process.platform==="win32"?"rules.exe":"rules");
-  const {detail,cases,rejected}=verifyBindings(work,runner,assigned);
-  const {entries,keys,bindings}=report.totals;
-  const results={reference:report.reference,entries,keys,bindings,cases,rejected};
-  writeFileSync(join(work,"ownership.tsv"),"\uFEFF"+detail.join("\n")+"\n");
-  writeFileSync(join(work,"ownership.json"),JSON.stringify(results,null,2)+"\n");
-  console.log(results);
 }

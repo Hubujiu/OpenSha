@@ -76,7 +76,7 @@ for (const target of new Set(targets)) {
     "扩展武将局由你使用所选扩展武将，其他四席使用基础武将 AI。",
     "图鉴 → 立绘可查看 " + studioRecords.length + " 张重绘评审稿和 " + b01Records.length +
       " 张 B01 原创候审稿；各图保留原有来源和使用范围。",
-    "本构建未声明所有技能与 Noname 完全等价。",
+    "当前 MVP 为本地五人身份局；多扩展武将混搭、联网对战和其他模式尚未开放。",
     "这是开发试玩包，不是新的正式发行版；内置旧版本号沿用原项目配置。", "",
     "对应完整源码：同次 Actions 的 opensha-five-player-source 中 OpenSha-source.zip。",
     "源码提交：" + commit, "源码树：" + tree, sourceUrl,

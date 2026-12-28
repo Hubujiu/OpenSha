@@ -9,7 +9,7 @@
 | 修改器 | 从同一份公开状态读取所有适用的数值规则，没有修改状态或发事件的能力 | [Modifiers](../formal/OpenSha/Ruleset/Modifiers.lean) · [客户端](../engine/ruleset/core.ts) |
 | 扩展语言 | 技能、装备和卡牌共用程序。文字只用于显示，加载入口只接受本地 JSON | [Language](../formal/OpenSha/Ruleset/Language.lean) · [Contract](../formal/OpenSha/Ruleset/Contract.lean) · [读取器](../engine/ruleset/pack.ts) |
 
-设计按项目提供的规则手册处理冲突、逆时针响应和插入。事件间的父子关系与触发队列参考了[无名杀事件关系](https://github.com/libnoname/noname/blob/8bacf20aa4be118c50b573678a53b12bf7e34280/docs/game-event/relationships.md)和[触发机制](https://github.com/libnoname/noname/blob/8bacf20aa4be118c50b573678a53b12bf7e34280/docs/game-event/trigger.md)。实现独立，运行时不下载代码。
+设计按项目提供的规则手册处理冲突、逆时针响应和插入。事件间的父子关系与触发队列由本项目的类型、运行检查和 Lean 规范约束，实现独立，运行时不下载代码。
 
 ## 先跑一次
 
