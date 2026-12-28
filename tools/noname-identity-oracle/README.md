@@ -27,3 +27,18 @@ observed state/history/inputs; unequal replay exits non-zero. Other
 randomness/time/state dependencies are not silently normalized into
 a proof. If boot or legal action stalls, the workflow fails with its
 actual bounded diagnostic. No media/screenshot artifacts are uploaded.
+
+## Recorded first experiment and follow-up
+
+The first scoped run 52209231752 (3f46180c, job 161448929775) reached
+native terminal state twice, but the seeded replay gate failed: the
+last history segments had 63 versus 40 events and 1890 versus 779 RNG
+calls. This is a genuine hold, not a deterministic replay proof.
+The follow-up captures full getAllGlobalHistory, the native onover
+boolean, strict same character and auto prompt windows, observed deal,
+zone state, event switches and random draw ordinals. It compares these
+observations strictly; unknown event fields/ancestry and the separation
+of wall-clock observations are explicit limitations, not evidence of
+complete replay or security. The first divergence is reported without
+publishing raw hidden card states. Five seats are not admitted until
+the two-seat replay is explained and independently validated.
