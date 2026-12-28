@@ -1,0 +1,27 @@
+name: Exact Jie Dai isolated actual Game Actions host exploration
+on:
+  push:
+    branches: ['dot/h2-jie-dai-host-check']
+    paths: ['.github/workflows/jie-dai-host-readonly.yml']
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 3b2afbe95c8a45c6a4ebec31ca6a8cce939aa2da
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Real legal standard five-seat Game exploration (not a complete gate)
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "3b2afbe95c8a45c6a4ebec31ca6a8cce939aa2da"
+          node tools/compare-preflight/real-jie-dai.mjs --host-only --search
+          git diff --exit-code HEAD
