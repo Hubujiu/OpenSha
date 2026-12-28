@@ -21,7 +21,9 @@ jobs:
         with:
           node-version: '24.22.3'
           package-manager-cache: false
-      - run: node tools/classic-zhangni-shizhi-preflight/blade-actual.mjs "$RUNNER_TEMP/blade-rows.json"
+      - run: |
+          node tools/classic-zhangni-shizhi-preflight/blade-actual.mjs "$RUNNER_TEMP/blade-rows.json"
+          node tools/classic-zhangni-shizhi-preflight/blade-typed.mjs "$RUNNER_TEMP/blade-rows.json" "$RUNNER_TEMP/ClassicBladeActual.lean"
       - run: |
           node tools/classic-zhangni-shizhi-preflight/wurong.mjs "$RUNNER_TEMP/wurong-rows.json"
           node tools/classic-zhangni-shizhi-preflight/wurong-typed.mjs "$RUNNER_TEMP/wurong-rows.json" "$RUNNER_TEMP/ClassicRongActual.lean"
@@ -33,3 +35,4 @@ jobs:
           "$HOME/.elan/bin/lean" --version
           "$HOME/.elan/bin/lean" "$RUNNER_TEMP/ClassicShizhiActual.lean"
           "$HOME/.elan/bin/lean" "$RUNNER_TEMP/ClassicRongActual.lean"
+          "$HOME/.elan/bin/lean" "$RUNNER_TEMP/ClassicBladeActual.lean"
