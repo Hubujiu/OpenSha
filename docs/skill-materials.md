@@ -26,6 +26,17 @@
 
 保留其他分类，包括标准/神话、界限、将成名、界将成名、SP、袖里乾坤、将星独具、兵势、龙血玄黄、谋攻、始计、限时、国战和 1V1。`限时武将-缘包` 是保留项，不能因为包含“缘包”二字就被排除。缺少包归属的页面标记 `unresolved`，不能静默归入可用武将。新增 NPC 包需要重新核对图鉴并更新精确排除表。
 
+### 已核对的页面例外
+
+页面存在格式错误时，只修复下表对应修订的精确结构。其他修订及不符合预期的字段仍按严格模式解析。所有修复保留页号、修订号和修复种类。
+
+| 页面与修订 | 处理依据 |
+| --- | --- |
+| 刘谌 [41491](https://wiki.biligame.com/msgs/index.php?oldid=41491) | 单一武将模板后多出一行闭合符 |
+| 神司马懿（应天）[37480](https://wiki.biligame.com/msgs/index.php?oldid=37480) | 跳过重复的空别称字段，按页面实际所属的废案包排除 |
+| 牛金 [34824](https://wiki.biligame.com/msgs/index.php?oldid=34824) | 有明确 1V1 模式与获取方式，未填普通武将包，保留该版本 |
+| 魏、蜀、吴、群势力武将 [39992](https://wiki.biligame.com/msgs/index.php?oldid=39992)、[40000](https://wiki.biligame.com/msgs/index.php?oldid=40000)、[40001](https://wiki.biligame.com/msgs/index.php?oldid=40001)、[40553](https://wiki.biligame.com/msgs/index.php?oldid=40553) | 各页明确标注为国战资料存放页，保留页面及其技能材料并单列，不能当成四个可玩武将 |
+
 ## 数据与语义边界
 
 `generals.json` 保存武将身份、分类和来源。`skills.json` 保存每个技能版本的身份、类型、来源修订、规则指纹与能力需求候选。`manifest.json` 保存抓取数量、解析数量、未解决项、来源状态以及两个数据文件的字节数和 SHA-256，用于检测不一致快照。

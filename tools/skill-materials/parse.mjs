@@ -130,8 +130,27 @@ export function wikiText(page) {
   return text;
 }
 
+// Limit source repairs to the observed revision and exact malformed
+// boundary. A future edit is parsed strictly and can require fresh review.
+function reviewedGeneral(page, source) {
+  const raw = wikiText(page);
+  if (source.pageId === 3086 && source.revisionId === 41491 && source.title === '刘谌' &&
+      raw.endsWith('}}\n}}') && raw.startsWith('{{武将\n'))
+    return {text: raw.slice(0,-3), repair: 'extra-terminal-close'};
+  if (source.pageId === 16701 && source.revisionId === 37480 && source.title === '神司马懿（应天）' &&
+      raw.match(/^\|别称=/gm)?.length === 2 && /\n\|别称=\n/.test(raw))
+    return {text: raw.replace('\n|别称=\n','\n'), repair: 'duplicate-empty-alias'};
+  return {text: raw};
+}
+
+export const referenceRevisions = new Map([
+  [17362, [39992, '魏势力武将']], [17366, [40000, '蜀势力武将']], [17367, [40001, '吴势力武将']], [17368, [40553, '群势力武将']],
+]);
+
 export function parseGeneral(page) {
-  const candidates = templates(wikiText(page)).filter(item => item.name === '武将');
+  const source = sourceFor(page);
+  const {text,repair} = reviewedGeneral(page, source);
+  const candidates = templates(text).filter(item => item.name === '武将');
   if (candidates.length !== 1) throw new Error(`Expected one 武将 template: ${page.title}`);
   const args = candidates[0].args;
   const packs = list(args['武将包']);
@@ -141,13 +160,20 @@ export function parseGeneral(page) {
   const excludedCategories = categories.filter(value => /^(废案武将|废将|NPC武将|活动场NPC|特殊关卡NPC)$/.test(value));
   const issues = [];
   if (!args['武将名']) issues.push('missing-general-name');
-  if (!packs.length && !nationalPacks.length) issues.push('missing-package');
+  const modes = list(args['出现模式']);
+  const solo = source.pageId === 2862 && source.revisionId === 34824 && source.title === '牛金' &&
+    args['武将名'] === source.title && modes.length === 1 && modes[0] === '1V1' && !!args['1V1获取方式'];
+  const reference = referenceRevisions.get(source.pageId);
+  const holder = reference?.[0] === source.revisionId && reference[1] === source.title &&
+    args['武将名'] === source.title && modes.length === 1 && modes[0] === '国战' &&
+    args['国战获取方式'] === '不是武将，只是一个存放的页面';
+  if (!packs.length && !nationalPacks.length && !solo && !holder) issues.push('missing-package');
   return {
     id: `biligame-msgs:general:${page.pageid}`,
     name: plain(args['武将名']) || page.title,
-    packs, nationalPacks, factions: list(args['势力']), modes: list(args['出现模式']),
-    source: sourceFor(page),
-    inclusion: excluded.length || excludedCategories.length ? 'excluded' : issues.length ? 'unresolved' : 'included',
+    packs, nationalPacks, factions: list(args['势力']), modes,
+    source, ...(repair ? {repair} : {}), ...(solo ? {classificationEvidence: 'solo-acquisition'} : {}),
+    inclusion: excluded.length || excludedCategories.length ? 'excluded' : issues.length ? 'unresolved' : holder ? 'reference' : 'included',
     exclusionReasons: [...excluded, ...excludedCategories], issues,
   };
 }
@@ -177,7 +203,7 @@ export function parseSkills(page, generals) {
       const general = generals.get(owner);
       if (!general) throw new Error(`Unknown skill owner ${owner}: ${page.title}`);
       if (general.inclusion === 'excluded') continue;
-      if (general.inclusion !== 'included') throw new Error(`Unresolved skill owner ${owner}: ${page.title}`);
+      if (!['included','reference'].includes(general.inclusion)) throw new Error(`Unresolved skill owner ${owner}: ${page.title}`);
       for (const version of versions) {
         const description = args[`${version}技能描述`];
         if (!description?.trim()) throw new Error(`Missing ${version} description: ${page.title}`);
@@ -186,6 +212,7 @@ export function parseSkills(page, generals) {
         result.push({
           id: `biligame-msgs:skill:${page.pageid}:${general.source.pageId}:${encodeURIComponent(version)}`,
           name: plain(args['技能名']), generalId: general.id, generalName: general.name,
+          ...(general.inclusion === 'reference' ? {ownerType: 'reference'} : {}),
           version, ordinal: plain(args['技能序号']), derived: ['1', '是', 'true'].includes(plain(args['是衍生技']).toLowerCase()), types,
           packs: general.packs, nationalPacks: general.nationalPacks,
           source: sourceFor(page), generalSource: general.source,

@@ -35,10 +35,12 @@ export function buildSnapshot({generalPages, skillPages, inventories, failures =
   const uniqueGenerals = uniqueRecords(generals);
   const uniqueSkills = uniqueRecords(skills);
   const included = uniqueGenerals.filter(item => item.inclusion === 'included');
+  const references = uniqueGenerals.filter(item => item.inclusion === 'reference');
   const excluded = uniqueGenerals.filter(item => item.inclusion === 'excluded');
   const unresolved = uniqueGenerals.filter(item => item.inclusion === 'unresolved');
   for (const general of unresolved) issues.push({stage: 'general-classification', title: general.name, message: general.issues.join(', ')});
-  const represented = new Set(uniqueSkills.map(item => item.generalId));
+  const represented = new Set(uniqueSkills.filter(item => !item.ownerType).map(item => item.generalId));
+  const referenceOwners = new Set(uniqueSkills.filter(item => item.ownerType === 'reference').map(item => item.generalId));
   const noSkills = included.filter(item => !represented.has(item.id)).map(item => item.id);
   for (const id of noSkills) issues.push({stage: 'general-coverage', generalId: id, message: 'No skill material found'});
   const countsMatch = inventories.length === 2 && inventories.every(item => item.complete)
@@ -55,6 +57,8 @@ export function buildSnapshot({generalPages, skillPages, inventories, failures =
     counts: {
       generalPagesFetched: generalPages.length, generalsParsed: uniqueGenerals.length,
       includedGenerals: included.length, excludedGenerals: excluded.length, unresolvedGenerals: unresolved.length,
+      referencePages: references.length, referencesWithSkills: referenceOwners.size,
+      referenceVariants: uniqueSkills.filter(item => item.ownerType === 'reference').length,
       skillPagesFetched: skillPages.length, skillPagesParsed: parsedSkillPages,
       skillVariants: uniqueSkills.length, generalsWithSkills: represented.size,
     },

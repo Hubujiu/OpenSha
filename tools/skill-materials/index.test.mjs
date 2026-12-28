@@ -133,3 +133,48 @@ test('a manifest cannot relabel a one-page sample as a fully acquired larger cat
     await assert.rejects(verifySnapshot(directory), /Source count/);
   } finally { await rm(directory, {recursive: true, force: true}); }
 });
+
+test('reviewed markup repairs apply only to the exact field boundaries and revision',()=>{
+  const a=page(3086,'刘谌','{{武将\n|武将名=刘谌\n|武将包=一将成名-2015\n}}\n}}');
+  assert.throws(()=>parseGeneral(a),/Unbalanced/);
+  a.revisions[0].revid=41491;
+  assert.equal(parseGeneral(a).repair,'extra-terminal-close');
+  assert.equal(parseGeneral(a).inclusion,'included');
+  a.revisions[0].slots.main['*']+='\n}}';
+  assert.throws(()=>parseGeneral(a),/Unbalanced/);
+  const b=page(16701,'神司马懿（应天）','{{武将\n|武将名=神司马懿（应天）\n|别称=甲\n|别称=\n|武将包=废案武将\n}}');
+  assert.throws(()=>parseGeneral(b),/Duplicate/);
+  b.revisions[0].revid=37480;
+  assert.equal(parseGeneral(b).repair,'duplicate-empty-alias');
+  assert.equal(parseGeneral(b).inclusion,'excluded');
+  b.revisions[0].slots.main['*']=b.revisions[0].slots.main['*'].replace('|别称=\n','|别称=乙\n');
+  assert.throws(()=>parseGeneral(b),/Duplicate/);
+});
+
+test('solo-only playable entry and non-character faction storage pages keep distinct source evidence',async()=>{
+  const a=page(2862,'牛金','{{武将|武将名=牛金|出现模式=1V1|1V1获取方式=测试}}');
+  assert.equal(parseGeneral(a).inclusion,'unresolved');
+  a.revisions[0].revid=34824;
+  assert.equal(parseGeneral(a).inclusion,'included');
+  const name='群势力武将';
+  const b=page(17368,name,'{{武将|武将名=群势力武将|出现模式=国战|国战获取方式=不是武将，只是一个存放的页面}}');
+  assert.equal(parseGeneral(b).inclusion,'unresolved');
+  b.revisions[0].revid=40553;
+  assert.equal(parseGeneral(b).inclusion,'reference');
+  const c=page(201,'合并技能','{{技能/武将|技能名=测试|所属武将=牛金,群势力武将|技能版本=1V1|1V1技能描述=摸牌。}}');
+  const source={generalPages:[a,b],skillPages:[c],inventories:[{...inventories[0],enumerated:2,expected:2},inventories[1]]};
+  const snapshot=buildSnapshot(source);
+  assert.equal(snapshot.manifest.status,'complete');
+  const {counts}=snapshot.manifest;
+  assert.deepEqual([counts.includedGenerals,counts.generalsWithSkills,counts.referencePages,counts.referencesWithSkills,
+    counts.referenceVariants,counts.skillVariants],[1,1,1,1,1,2]);
+  assert.equal(snapshot.skills.find(x=>x.generalName===name).ownerType,'reference');
+  const dir=await mkdtemp(join(tmpdir(),'material-reference-'));
+  try {
+    await saveSnapshot(dir,snapshot);
+    assert.equal((await verifySnapshot(dir,{requireComplete:true})).counts.generalsParsed,2);
+    snapshot.generals.find(g=>g.name===name).source.revisionId++;
+    await saveSnapshot(dir,snapshot);
+    await assert.rejects(verifySnapshot(dir),/Unreviewed reference/);
+  }finally{await rm(dir,{recursive:true,force:true});}
+});

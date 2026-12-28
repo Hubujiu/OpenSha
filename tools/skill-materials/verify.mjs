@@ -2,7 +2,7 @@ import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {resolve, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {uniqueRecords, capabilityPatterns, excludedPacks} from './parse.mjs';
+import {uniqueRecords, capabilityPatterns, excludedPacks, referenceRevisions} from './parse.mjs';
 
 export async function verifySnapshot(directory, {requireComplete = false} = {}) {
   const manifest = JSON.parse(await readFile(resolve(directory, 'manifest.json'), 'utf8'));
@@ -20,11 +20,24 @@ export async function verifySnapshot(directory, {requireComplete = false} = {}) 
   const generals = new Map(data.generals.map(item => [item.id, item]));
   const tags = new Set(capabilityPatterns.map(([tag]) => tag));
   for (const general of data.generals) {
+    if (!['included','excluded','unresolved','reference'].includes(general.inclusion))
+      throw new Error(`Missing general classification: ${general.id}`);
+    if (general.inclusion === 'reference') {
+      const entry = referenceRevisions.get(general.source?.pageId);
+      if (!entry || entry[0] !== general.source.revisionId || entry[1] !== general.name || general.name !== general.source.title ||
+          general.modes.length !== 1 || general.modes[0] !== '国战')
+        throw new Error(`Unreviewed reference page: ${general.id}`);
+    }
+    if (general.inclusion === 'included' && !general.packs.length && !general.nationalPacks.length &&
+        !(general.source?.pageId === 2862 && general.source.revisionId === 34824 && general.name === '牛金' &&
+          general.modes.length === 1 && general.modes[0] === '1V1' && general.classificationEvidence === 'solo-acquisition'))
+      throw new Error(`Missing general package: ${general.id}`);
     if (general.packs.some(pack => excludedPacks.has(pack)) && general.inclusion !== 'excluded') throw new Error(`Excluded pack entered corpus: ${general.name}`);
     if (!Number.isInteger(general.source?.revisionId) || !Number.isInteger(general.source?.pageId)) throw new Error(`Missing general revision: ${general.id}`);
   }
   for (const skill of data.skills) {
-    if (generals.get(skill.generalId)?.inclusion !== 'included') throw new Error(`Unresolved owner: ${skill.id}`);
+    if (skill.ownerType !== undefined && skill.ownerType !== 'reference') throw new Error(`Unknown owner type: ${skill.id}`);
+    if (generals.get(skill.generalId)?.inclusion !== (skill.ownerType === 'reference' ? 'reference' : 'included')) throw new Error(`Unresolved owner: ${skill.id}`);
     if (!Number.isInteger(skill.source?.revisionId) || !Number.isInteger(skill.source?.pageId)) throw new Error(`Missing skill revision: ${skill.id}`);
     if (!skill.version || skill.admission !== 'material-only' || skill.requirements?.reviewStatus !== 'unreviewed') throw new Error(`Invalid skill material: ${skill.id}`);
     if (skill.requirements.capabilityTags.some(tag => !tags.has(tag))) throw new Error(`Unknown requirement tag: ${skill.id}`);
@@ -35,6 +48,13 @@ export async function verifySnapshot(directory, {requireComplete = false} = {}) 
   const excluded = data.generals.filter(item => item.inclusion === 'excluded').length;
   const unresolved = data.generals.filter(item => item.inclusion === 'unresolved').length;
   if (included !== manifest.counts.includedGenerals || excluded !== manifest.counts.excludedGenerals || unresolved !== manifest.counts.unresolvedGenerals) throw new Error('Classification count mismatch');
+  const references = data.generals.filter(item => item.inclusion === 'reference');
+  const extras = data.skills.filter(item => item.ownerType === 'reference');
+  if (references.length !== (manifest.counts.referencePages ?? 0) ||
+      extras.length !== (manifest.counts.referenceVariants ?? 0) ||
+      new Set(extras.map(item => item.generalId)).size !== (manifest.counts.referencesWithSkills ?? 0) ||
+      new Set(data.skills.filter(item => !item.ownerType).map(item => item.generalId)).size !== manifest.counts.generalsWithSkills ||
+      included + excluded + unresolved + references.length !== data.generals.length) throw new Error('Material owner count mismatch');
   if (manifest.status === 'complete') {
     if (manifest.issues.length || manifest.inventories.length !== 2 || manifest.inventories.some(item => !item.complete || item.expected !== item.enumerated)) throw new Error('Invalid completeness claim');
     const generalInventory = manifest.inventories.find(item => item.category === '分类:武将');
