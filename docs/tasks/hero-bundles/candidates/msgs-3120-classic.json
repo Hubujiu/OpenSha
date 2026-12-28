@@ -1,0 +1,133 @@
+{
+  "versionKey": "msgs-3120-classic",
+  "revision": 26745,
+  "mode": "identity-pilot-1-5-msgs-3120-classic",
+  "seed": 0,
+  "seat": 4,
+  "commit": "6118aad7319b25f862c65b631470a0625894a0b1",
+  "events": [
+    {
+      "at": 44,
+      "seq": 79,
+      "versionKey": "msgs-3120-classic",
+      "skillId": "sk-3121",
+      "sourceId": "printed",
+      "branchId": "base",
+      "route": "missing"
+    },
+    {
+      "at": 177,
+      "seq": 346,
+      "versionKey": "msgs-3120-classic",
+      "skillId": "sk-3121",
+      "sourceId": "printed",
+      "branchId": "base",
+      "route": "missing"
+    },
+    {
+      "at": 244,
+      "seq": 497,
+      "versionKey": "msgs-3120-classic",
+      "skillId": "sk-3121",
+      "sourceId": "printed",
+      "branchId": "base",
+      "route": "missing"
+    },
+    {
+      "at": 254,
+      "seq": 528,
+      "versionKey": "msgs-3120-classic",
+      "skillId": "sk-3122",
+      "sourceId": "printed",
+      "branchId": "base",
+      "route": "missing"
+    },
+    {
+      "at": 259,
+      "seq": 536,
+      "versionKey": "msgs-3120-classic",
+      "skillId": "sk-3123",
+      "sourceId": "sk-3122",
+      "branchId": "base",
+      "route": "blocked"
+    },
+    {
+      "at": 261,
+      "seq": 538,
+      "versionKey": "msgs-3120-classic",
+      "skillId": "sk-3123",
+      "sourceId": "sk-3122",
+      "branchId": "base",
+      "route": "blocked"
+    },
+    {
+      "at": 263,
+      "seq": 540,
+      "versionKey": "msgs-3120-classic",
+      "skillId": "sk-3123",
+      "sourceId": "sk-3122",
+      "branchId": "base",
+      "route": "blocked"
+    },
+    {
+      "at": 271,
+      "seq": 550,
+      "versionKey": "msgs-3120-classic",
+      "skillId": "sk-3121",
+      "sourceId": "printed",
+      "branchId": "base",
+      "route": "missing"
+    },
+    {
+      "at": 273,
+      "seq": 552,
+      "versionKey": "msgs-3120-classic",
+      "skillId": "sk-3123",
+      "sourceId": "sk-3122",
+      "branchId": "base",
+      "route": "blocked"
+    }
+  ],
+  "restored": [
+    43,
+    176,
+    243,
+    254,
+    255,
+    256,
+    258,
+    260,
+    262,
+    270,
+    272
+  ],
+  "refusals": [
+    43,
+    176,
+    243,
+    254,
+    255,
+    256,
+    258,
+    260,
+    262,
+    270,
+    272
+  ],
+  "accepted": false,
+  "playback": "pending",
+  "draftedAt": 5,
+  "moves": 283,
+  "result": "主忠",
+  "lean": "accepted",
+  "leanRejected": [
+    "wrong-seat",
+    "bad-deposit",
+    "no-awakening",
+    "wrong-swap",
+    "wrong-source",
+    "unpaid"
+  ],
+  "saveSha256": "0d5e2babfba41de1d5194a39c11d7e14fda555a76d4bbc683d7dc8436bb74386",
+  "traceSha256": "97d5483420de8ad87c22d3b311ac0b4c96f5c5d1d7d713a31407b1ece9109b64"
+}
