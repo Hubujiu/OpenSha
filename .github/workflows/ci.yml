@@ -38,7 +38,7 @@ jobs:
         run: ./tools/ci/install.ps1 -Job proof
       - name: Install image tools
         if: steps.plan.outputs.art == 'true'
-        run: npm.cmd exec --yes --package=pnpm@10.32.1 -- pnpm --dir tools/art install --prod --frozen-lockfile --ignore-scripts
+        run: npm.cmd exec --yes --package=pnpm@10.32.1 -- pnpm --dir tools/art install --frozen-lockfile --ignore-scripts
       - name: Verify selected checks
         run: node tools/ci.mjs --plan
       - name: Play one complete five-player game on Windows
@@ -47,6 +47,12 @@ jobs:
       - name: Play one complete five-player game in the browser
         if: steps.plan.outputs.code == 'true'
         run: nsh test App.test.tsx --target web --filter "a five-player game completes" --junit .nsh/ci/reports/five-player-web.xml
+      - name: Play a selected extended hero on Windows
+        if: steps.plan.outputs.code == 'true'
+        run: nsh test HeroSelection.test.tsx --target windows --filter "a chosen hero can be played, saved, cold resumed and finished" --junit .nsh/ci/reports/chosen-hero-windows.xml
+      - name: Play a selected extended hero in the browser
+        if: steps.plan.outputs.code == 'true'
+        run: nsh test HeroSelection.test.tsx --target web --filter "a chosen hero can be played, saved, cold resumed and finished" --junit .nsh/ci/reports/chosen-hero-web.xml
       - name: Verify source tree
         run: git diff --exit-code HEAD
       - name: Package playable Windows and Web builds

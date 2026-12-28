@@ -7,7 +7,7 @@ def mark (zone : Nat) (ids : List Nat) := ids.map (fun id => (id,zone))
 def privateZones (row : Person × Nat) :=
   let (p,i) := row
   mark (3+4*i) p.hand ++ mark (4+4*i) p.equipment ++
-  mark (6+4*i) p.storage ++ mark (5+4*i) p.delays
+  mark (6+4*i) p.storage ++ mark (5+4*i) p.delays ++ mark (43+i) p.fields
 def zones (s : Frame) :=
   mark 0 s.draw ++ mark 1 s.discard ++ mark 2 s.resolving ++
     s.people.zipIdx.flatMap privateZones
@@ -64,8 +64,19 @@ def dealOrder (s : Frame) :=
   (List.range s.people.length).flatMap fun i =>
     List.replicate 4 (0,3 + 4*((s.first + i) % s.people.length))
 
+def permitsPile (s : Frame) (seat id : Nat) : Bool :=
+  match s.people[seat]? with
+  | none => false
+  | some p =>
+    ["msgs-1642-classic","msgs-263-classic","msgs-3990-classic","msgs-3998-classic","msgs-3120-classic"].contains p.general ||
+    (p.general != "msgs-3776-classic" && s.generals.contains "msgs-3776-classic" && (Deck.card id).suit == 1)
+
+def pileScoped (s : Frame) (m : Move) : Bool :=
+  (decide (m.src < 43) || permitsPile s (m.src-43) m.id) &&
+  (decide (m.dst < 43) || permitsPile s (m.dst-43) m.id)
+
 def paid (s t : Frame) (c : Command) : Bool :=
-  c.costs.all (payment c t.transfers) &&
+  c.costs.all (payment c t.transfers) && t.transfers.all (pileScoped s) &&
   (run s.people.length (board s) t.transfers == some (board t)) &&
   (if s.prompt = 1 then
     if t.prompt = 1 then t.transfers.isEmpty
@@ -74,6 +85,7 @@ def paid (s t : Frame) (c : Command) : Bool :=
 
 structure Paid (s t : Frame) (c : Command) : Prop where
   bills : ∀ i ∈ c.costs, payment c t.transfers i = true
+  scopes : ∀ m ∈ t.transfers, pileScoped s m = true
   moves : Transfers s.people.length (board s) t.transfers (board t)
   deal : s.prompt = 1 →
     if t.prompt = 1 then t.transfers = []
@@ -89,8 +101,8 @@ theorem paid_iff (s t : Frame) (c : Command) : paid s t c = true ↔ Paid s t c 
     by_cases h : s.prompt = 1 <;> by_cases k : t.prompt = 1 <;> simp [h,k]
   simp only [paid,Bool.and_eq_true,List.all_eq_true,beq_iff_eq,run_iff,deal]
   constructor
-  · rintro ⟨⟨a,b⟩,d⟩; exact ⟨a,b,d⟩
-  · rintro ⟨a,b,d⟩; exact ⟨⟨a,b⟩,d⟩
+  · rintro ⟨⟨⟨a,f⟩,b⟩,d⟩; exact ⟨a,f,b,d⟩
+  · rintro ⟨a,f,b,d⟩; exact ⟨⟨⟨a,f⟩,b⟩,d⟩
 
 theorem payment_found {s t : Frame} {c : Command} {id : Nat}
     (paid : Paid s t c) (cost : id ∈ c.costs) :

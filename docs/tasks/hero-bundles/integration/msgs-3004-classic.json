@@ -1,0 +1,150 @@
+{
+  "versionKey": "msgs-3004-classic",
+  "source": "https://github.com/Hubujiu/OpenSha/blob/b7ac5047c9f04f80c84da2309c3824680e59c969/docs/tasks/hero-bundles/deliveries/msgs-3004.json",
+  "deliverySha256": "87c11c9bdeed50059753b70588e60d67a95ca7b9bee581519eb76e4c90c8c57e",
+  "mode": "identity-pilot-1-5-msgs-3004-classic",
+  "skills": [
+    "sk-3641",
+    "sk-3642"
+  ],
+  "enabledByDefault": false,
+  "verification": {
+    "identity": "node tools/verify-sun.mjs",
+    "behavior": "nsh test tests/sun-pilot.test.ts",
+    "application": "nsh test H108.test.tsx",
+    "seeds": [
+      1
+    ],
+    "moves": 268,
+    "negative": [
+      "拒绝错位回答，取消不摸牌",
+      "拒绝删除觉醒标识",
+      "放弃不摸牌"
+    ]
+  },
+  "pending": [
+    "independent review",
+    "ranked eligibility",
+    "portrait rights",
+    "licensed clips",
+    "live playback",
+    "platform"
+  ],
+  "accepted": false,
+  "acceptance": {
+    "status": "开发中",
+    "displayName": "SP孙尚香",
+    "version": "经典",
+    "sourceFaction": "蜀",
+    "identityFaction": "蜀",
+    "sourceModes": [
+      "身份"
+    ],
+    "identity": "经典五人试点",
+    "ranked": "待核，不开放",
+    "report": ".nsh/ci/reports/hero-pilots/msgs-3004-classic.json",
+    "portrait": {
+      "permission": "未获授权",
+      "referenceSha256": "2debb9fff903edd187bd47e8e0fa07aae571d23eeaa19edbf9b8b28f98c0f8d8",
+      "assetSha256": null,
+      "layers": null,
+      "cardPlacement": null,
+      "visualComparison": null
+    },
+    "skills": {
+      "sk-3641": {
+        "name": "良助",
+        "positive": "良助令回复者摸牌、自己摸牌",
+        "negative": "拒绝错位回答，取消不摸牌",
+        "branches": [
+          "base"
+        ],
+        "unobserved": []
+      },
+      "sk-3642": {
+        "name": "返乡",
+        "positive": "准备阶段觉醒加上限、回复并失去良助",
+        "negative": "拒绝删除觉醒标识",
+        "branches": [
+          "base"
+        ],
+        "unobserved": []
+      },
+      "sk-3007": {
+        "name": "枭姬",
+        "positive": "失去装备后摸两张",
+        "negative": "放弃不摸牌",
+        "branches": [
+          "base"
+        ],
+        "unobserved": [],
+        "source": "derived"
+      }
+    },
+    "derivedSkills": "返乡觉醒获得枭姬，待独立复核",
+    "subtitles": [
+      {
+        "pointer": "/voice/0/subtitle",
+        "address": "hero/intro/-/base",
+        "take": 1,
+        "textSha256": "1f30303f3cb0bc174908ee9d17964f2c9a4538876378229a5115c2c3f6a87bd9",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/1/subtitle",
+        "address": "hero/death/-/base",
+        "take": 1,
+        "textSha256": "5dd387bd13dcfa81be6ff92e4311f6583c67d2be48e234bd98ff065aeb39c9b6",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/2/subtitle",
+        "address": "hero/win/-/base",
+        "take": 1,
+        "textSha256": "3645a4c723c4b76fa56c2413a5b387b2b48de58c5b72f672a52ee44a70dd4752",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/3/subtitle",
+        "address": "hero/loss/-/base",
+        "take": 1,
+        "textSha256": "5c0cfdaf7dde67b64391eda33814c3d0b410d9022ccf42d0f4d4404a4649acc3",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/4/subtitle",
+        "address": "hero/draw/-/base",
+        "take": 1,
+        "textSha256": "f91647db0e38bfbc06222b3c64deab2d396dbba13b73994abae447e5cc4adaef",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/5/subtitle",
+        "address": "printed/skill/sk-3641/base",
+        "take": 1,
+        "textSha256": "3708e24f3f6e40100e09e2c8a0209d925aef9bea5ccd62b370c1ef1cdaab8e79",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/6/subtitle",
+        "address": "printed/skill/sk-3642/base",
+        "take": 1,
+        "textSha256": "d86c9e4b230a76ed48da44085da1dc9170c98b4c0afc246a029e07e6218d5a1a",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/7/subtitle",
+        "address": "derived/skill/sk-3007/base",
+        "take": 1,
+        "textSha256": "06025522c4b506a43b1778e48bdb270794f1e378796918b89aecb46b0b203b47",
+        "review": "待审"
+      }
+    ],
+    "recordings": [],
+    "playback": "pending",
+    "reviewer": null
+  },
+  "derived": [
+    "sk-3007"
+  ]
+}

@@ -1,34 +1,62 @@
+import {qianGrant} from "./abilities/qian-shixia-check.ts";
+import {chenFlip} from "./abilities/chen-judge-check.ts";
+import {sunLiuFlip} from "./abilities/h4c-sun-liu-check.ts";
 import { recognized } from "./conversions.ts";
 import type { Receipt } from "./conversions.ts";
 import type { Game, Player } from "./model.ts";
-import type { Frame } from "./kernel.ts";
+import type { Frame,Command } from "./kernel.ts";
 import { catalog } from "./generated.ts";
 
 export type Edit = {kind:number; value:number};
-const code = {chain:0, release:1, faceUp:2, absorb:3} as const;
+const code = {chain:0, release:1, faceUp:2, absorb:3, jushou:4, xiaFlip:5, xiaRestore:6, manFlip:7, chenFlip:8, sunLiuFlip:9, qianGrant:10} as const;
 
 export function statusChange(g: Game, p: Player, op: keyof typeof code, value: number) {
   switch (op) {
     case "chain": p.linked = !p.linked; break;
     case "release": p.linked = false; break;
     case "faceUp": p.faceDown = false; break;
+    case "xiaFlip":case "manFlip":case "chenFlip":case "sunLiuFlip":p.faceDown=!p.faceDown;break;
+    case "xiaRestore":p.faceDown=false;p.linked=false;break;
     case "absorb": p.shield -= value; break;
+    case "qianGrant": if(value!==1)throw Error("Invalid Qian shield credit");p.shield += value;break;
+    case "jushou": p.faceDown = !p.faceDown; break;
   }
   g.edits[p.seat].push({kind:code[op],value});
 }
 
-export function statusMatches(s: Frame, t: Frame, inUse:readonly Receipt[]) {
+export function statusMatches(s: Frame, t: Frame, inUse:readonly Receipt[],c:Command) {
   const active = new Set(s.resolving);
   for (const m of t.transfers) if (m.dst === 2) active.add(m.id);
   return s.people.every((p,i) => {
     const q = t.people[i];
+    const allowed=s.pilot.tag==="jushou" && s.prompt===2 && s.phase===5 && s.count===2 &&
+      s.owner===s.actor && i===s.actor && p.general==="msgs-1990-classic" && p.life===0 &&
+      c.kind===0 && c.choice===0;
+    if(q.edits.filter(e=>e.kind===4).length!==Number(allowed))return false;
+    const man=s.pilot.tag==="manJunReply" && s.prompt===2 && s.phase===3 && s.count>0 &&
+      s.owner!==s.actor && i===s.actor && p.life===0 && s.people[s.owner]?.general==="msgs-3300-classic" &&
+      s.people[s.owner]?.life===0 && s.flags.includes("msgs-3300-classic/sk-3301") && c.kind===0 && c.choice+1===s.count;
+    if(q.edits.filter(e=>e.kind===7).length!==Number(man))return false;
+    const chen=chenFlip(t,i);
+    if(q.edits.filter(e=>e.kind===8).length!==Number(chen!==undefined))return false;
+    const sun=sunLiuFlip(s,c,i);
+    if(q.edits.filter(e=>e.kind===9).length!==Number(sun!==undefined))return false;
+    const grant=qianGrant(s,t,c,i);
+    if(q.edits.filter(e=>e.kind===10).length!==Number(grant))return false;
     let {linked,faceDown,shield} = p.status;
     for (const {kind,value:v} of q.edits) {
       if (!Number.isSafeInteger(v)) return false;
       if (kind === 0 && active.has(v) && recognized(inUse,v,catalog[v]?.[0],"铁索连环")) linked = !linked;
       else if (kind === 1 && linked && (v === 1 || v === 2)) linked = false;
       else if (kind === 2 && faceDown && v === 0) faceDown = false;
+      else if(kind===5&&v===0&&p.general==="msgs-14396-classic")faceDown=!faceDown;
+      else if(kind===6&&v===0&&p.general==="msgs-14396-classic"){faceDown=false;linked=false;}
       else if (kind === 3 && v > 0 && v <= shield) shield -= v;
+      else if (kind === 4 && allowed && v === 0) faceDown = !faceDown;
+      else if (kind === 7 && man && v === s.owner) faceDown = !faceDown;
+      else if (kind === 8 && chen!==undefined && v===chen) faceDown = !faceDown;
+      else if (kind === 9 && sun!==undefined && v===sun) faceDown = !faceDown;
+      else if (kind === 10 && grant && v===1) shield+=1;
       else return false;
     }
     if (q.life === 2) { linked=faceDown=false; shield=0; }

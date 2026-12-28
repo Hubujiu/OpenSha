@@ -74,11 +74,11 @@ function row(a:Action) {
   switch(a.type) {
     case "choose": return [a.at,a.actor,0,a.index];
     case "activate": return [a.at,a.actor,1,a.name];
-    case "play": return [a.at,a.actor,2,a.card,a.target,a.as??null,a.extra??null,a.materials??null];
+    case "play": return [a.at,a.actor,a.via?8:2,a.card,a.target,a.as??null,a.extra??null,a.materials??null];
     case "recast": return [a.at,a.actor,3,a.card];
     case "end": return [a.at,a.actor,4];
     case "discard": return [a.at,a.actor,5,a.card];
-    case "respond": return [a.at,a.actor,6,a.card,a.as??null,a.materials??null];
+    case "respond": return [a.at,a.actor,a.via?9:6,a.card,a.as??null,a.materials??null];
     case "pass": return [a.at,a.actor,7];
   }
 }
@@ -88,11 +88,13 @@ function unpack(v:unknown):Action {
   switch(tag) {
     case 0:return {at,actor,type:"choose",index:card};
     case 1:return {at,actor,type:"activate",name:card};
-    case 2:return {at,actor,type:"play",card,target,as:as??undefined,extra:extra??undefined,materials:materials??undefined};
+    case 8:
+    case 2:return {at,actor,type:"play",...(tag===8?{via:"msgs-2468-classic/sk-2469" as const}:{}),card,target,as:as??undefined,extra:extra??undefined,materials:materials??undefined};
     case 3:return {at,actor,type:"recast",card};
     case 4:return {at,actor,type:"end"};
     case 5:return {at,actor,type:"discard",card};
-    case 6:return {at,actor,type:"respond",card,as:target??undefined,materials:as??undefined};
+    case 9:
+    case 6:return {at,actor,type:"respond",...(tag===9?{via:"msgs-2468-classic/sk-2469" as const}:{}),card,as:target??undefined,materials:as??undefined};
     case 7:return {at,actor,type:"pass"};
     default: throw new Error("Invalid command kind");
   }
@@ -113,10 +115,12 @@ export function encode(match: Match): string {
   return '{"version":'+VERSION+',"seed":'+JSON.stringify(seed)+saveHeader(scenario,rules)+entries.join(",")+"]}";
 }
 
-export function restore(scenario: Scenario, text: string): Match {
+// Both restore APIs validate the same complete command stream. Chunk boundaries
+// expose no partial Match and occur only after a fully validated transition.
+function* restoreChunks(scenario: Scenario, text: string): Generator<void,Match,void> {
   if (text.length > 12_000_000) throw new Error("Save too large");
   const data = JSON.parse(text);
-  const legacy = data?.version === 1 && !scenario.contest && scenario.rulePack === undefined;
+  const legacy = data?.version === 1 && !scenario.identity?.generals.some(h=>h.versionKey) && !scenario.contest && scenario.rulePack === undefined;
   if ((!legacy && (data?.version !== 2 || scenario.contest) && data?.version !== VERSION) || !Number.isInteger(data.seed) ||
       data.scenario !== scenario.id || !Array.isArray(data.moves) || data.moves.length > 50000) {
     throw new Error("Unsupported save");
@@ -131,6 +135,7 @@ export function restore(scenario: Scenario, text: string): Match {
     state.contest!.checkingLegacyCourt=true;
   }
   let history:History={rows:[]};
+  let count=0;
   for (const input of data.moves) {
     const action=compact ? unpack(input) : input;
     if (action === null || typeof action !== "object") throw new Error("Invalid move");
@@ -138,7 +143,26 @@ export function restore(scenario: Scenario, text: string): Match {
     if(compact && JSON.stringify(row(next.action))!==JSON.stringify(input)) throw new Error("Noncanonical move");
     state=next.state;
     history=append(history,next.action);
+    if(++count%pageSize===0)yield;
   }
   if (state.contest?.checkingLegacyCourt) delete state.contest.checkingLegacyCourt;
   return replay(state,history);
+}
+
+export function restore(scenario: Scenario, text: string): Match {
+  const chunks=restoreChunks(scenario,text);
+  let next=chunks.next();
+  while(!next.done)next=chunks.next();
+  return next.value;
+}
+
+/** Long saves must let the UI and host watchdog run between command pages.
+ * Parsing, canonical commands, rules and the final state match restore(). */
+export async function restoreAsync(scenario: Scenario, text: string): Promise<Match> {
+  const chunks=restoreChunks(scenario,text);
+  for(;;){
+    const next=chunks.next();
+    if(next.done)return next.value;
+    await new Promise<void>(resolve=>setTimeout(resolve,0));
+  }
 }

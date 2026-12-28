@@ -1,3 +1,5 @@
+import {h4b2Move} from "./abilities/kuai.ts";
+import {chunHero} from "./abilities/h4b-chun-binding.ts";
 import { has } from "./abilities/loadout.ts";
 import { dispatch } from "./triggers.ts";
 import type { Game, Player } from "./model.ts";
@@ -17,8 +19,24 @@ export type Transfer = {id: number; src: number; dst: number; bottom:boolean};
 // Moving an intact treasure between seats does not cross this boundary.
 const outside=(zone:number)=>zone>=43 || (zone>=6 && (zone-6)%4===0);
 export function move(g: Game, id: number, src: number, dst: number, bottom = false) {
+  if(src===trash && g.loyalty)for(const r of g.loyalty.pending){
+    if(r.responses.some(d=>(d.dodge.materials??[d.dodge.card]).includes(id)))r.invalid.push(id);
+  }
+  const state=g.commandHero;
+  if(state?.shown?.card===id && (src===gear(state.actor) ||
+    src===hand(state.actor) && !(dst===table && g.scenario.cards[id].family==="装备")))delete state.shown;
   if(src===table && g.veil?.card===id)delete g.veil;
+  h4b2Move(g,id,src,dst);
   g.transfers.push({id,src,dst,bottom});
+  if(src===table&&g.yangEquipment?.some(x=>x.card===id))g.yangEquipment=g.yangEquipment.filter(x=>x.card!==id);
+  if(src!==dst&&src>=3&&(src-3)%4===0){
+    const p=g.players[(src-3)/4];
+    if(p?.zhenExempt?.includes(id))p.zhenExempt=p.zhenExempt.filter(c=>c!==id);
+  }
+  if(src!==dst&&src>=4&&(src-4)%4===0){
+    const p=g.players[(src-4)/4];
+    if(p?.general?.versionKey===chunHero.versionKey)p.chunLost=Math.min(3,(p.chunLost??0)+1);
+  }
   if(g.scenario.training && g.turn.number && g.result===null && outside(src)!==outside(dst)){
     const out=outside(dst);
     for(const p of g.players)if(p.life==="alive" && has(p,"良姻")){

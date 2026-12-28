@@ -1,3 +1,10 @@
+import {replyA} from "./abilities/h4a.ts";
+import {used14393} from "./abilities/msgs-14393.ts";
+import {offerZhouClassic} from "./abilities/zhou-classic.ts";
+import {recordBenxiCounter} from "./abilities/h110-cohort.ts";
+import {zhenRespond} from "./abilities/h4b-zhen.ts";
+import {recordDefense} from "./abilities/loyalty-window.ts";
+import {recordShizhi} from "./abilities/rong.ts";
 import { wonClash } from "./abilities/seizure.ts";
 import { dragon } from "./abilities/soul.ts";
 import { wisdom } from "./abilities/slots.ts";
@@ -13,6 +20,7 @@ import { useTimings } from "./model.ts";
 import type { Assist, Defense, Effect, Game, Reply, Request, Response, Use } from "./model.ts";
 import { canDeclare,assistants, seatOrder, has, item, responses } from "./rules.ts";
 import { isBlack } from "./cards.ts";
+import {recordAtlas} from "./abilities/msgs-4367.ts";
 import { commit } from "./use.ts";
 import { def, detach, emit, pick, settle } from "./zones.ts";
 import { rule } from "./vm.ts";
@@ -65,6 +73,8 @@ export function answer(g: Game, q: Response, reply: Reply | null,prepaid=false) 
   const { actor } = q;
   const p = g.players[actor];
   if (!reply) return resolveReply(g,q,null);
+  zhenRespond(g,p,reply);
+  if(q.kind==="evade" || q.kind==="counter")used14393(g,reply);
   if (q.kind === "rescue") {
     // A rescue is a card use, with the same trigger windows as a proactive
     // use. An outstanding rescue continues only if the patient is still dying.
@@ -76,17 +86,19 @@ export function answer(g: Game, q: Response, reply: Reply | null,prepaid=false) 
     commit(g, { actor, card: reply.card, as: reply.as, materials: reply.materials, target: q.target }, false,actor,false,prepaid);
     return;
   }
+  recordShizhi(g,p,reply.card,reply.as,reply.materials);
   if (q.kind === "assist" && (q.request.kind === "lordAttack" || q.request.kind === "borrow")) {
     // The ally pays the actual card. Its color, nature and materials remain
     // intact, but the lord is the user and the source of any damage.
     const r = q.request;
-    emit(g, { type: "respond", actor, card: reply.card, as: reply.as });
+    emit(g, { type: "respond", actor, card: reply.card, as: reply.as }); replyA(g);
     dispatch(g,{point:"打出后",actor,card:reply.card,as:reply.as});
     commit(g, { actor:r.actor, target:r.target, card:reply.card, as:reply.as, materials:reply.materials }, false, actor, r.kind === "lordAttack",prepaid);
     dispatch(g,{point:"打出时",actor,card:reply.card,as:reply.as});
     return;
   }
   const costs = reply.materials ?? [reply.card];
+  if(g.loyalty && q.kind==="evade")recordDefense(g,q.attack,{actor,card:reply.card,target:null,as:reply.as,materials:reply.materials});
   if(g.scenario.training)dragon(g,p,reply);
   if(g.scenario.training)afterPledge(g,p,costs);
   if(g.scenario.training && def(g,reply).effect.kind==="attack")seekAid(g,p);
@@ -99,8 +111,10 @@ export function answer(g: Game, q: Response, reply: Reply | null,prepaid=false) 
   if(!prepaid)for (const card of costs) {
     processCard(g,card,detach(g,p,card,card===costs[0]));
   }
-  emit(g, { type: "respond", actor, card: reply.card, as: reply.as });
+  emit(g, { type: "respond", actor, card: reply.card, as: reply.as }); replyA(g);
+  recordBenxiCounter(g,q,reply);
   dispatch(g,{point:"打出时",actor,card:reply.card,as:reply.as});
+  if(q.kind==="counter")recordAtlas(g,p,costs);
   if(g.scenario.training && def(g,reply).effect.kind==="evade")lightning(g,p);
   if (g.turn.seat === actor && g.turn.phase === "play" && def(g, reply).effect.kind === "attack") {
     g.turn.flags.push("usedAttack");
@@ -156,6 +170,7 @@ export function resolveReply(g: Game, q: Response, reply: Reply | null) {
   }
   if(g.scenario.training && reply?.as==="闪" && costs.length===2 && has(p,"龙魂"))
     g.stack.push({kind:"blackPair",actor});
+  if(offerZhouClassic(g,q,reply))return;
   for (const card of costs) settle(g, card);
 }
 

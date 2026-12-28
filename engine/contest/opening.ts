@@ -1,3 +1,4 @@
+import {openingVoices} from "../voice-origin.ts";
 import type { General,Seat } from "../cards.ts";
 import type { Game,Player } from "../model.ts";
 import { roster } from "../generated.ts";
@@ -122,7 +123,8 @@ export function chooseContest(g:Game,actor:Seat,index:number) {
   } else {
     c.benches[actor].push(h);
   }
-  emit(g,{type:"selected",actor});
+  const voiceOrigins=plan.hidden?[]:openingVoices(g);
+  emit(g,{type:"selected",actor,...(voiceOrigins.length?{voiceOrigins}:{})});
   draft.order.shift();
   if(key==="mixedFactions" && draft.order.length===g.players.length) {
     const chosen=new Set(g.players.map(q=>q.general!.name));

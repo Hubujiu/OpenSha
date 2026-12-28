@@ -1,0 +1,144 @@
+{
+  "versionKey": "msgs-3602-classic",
+  "source": "https://github.com/Hubujiu/OpenSha/blob/c962f6d39e308c6dacb9a1e711a7cf9bf022eaec/docs/tasks/hero-bundles/deliveries/msgs-3602.json",
+  "deliverySha256": "8291cc19f4bfdfe13d389658003a8c2ff91f950e44f658696304056b95e8807d",
+  "mode": "identity-pilot-1-5-msgs-3602-classic",
+  "skills": [
+    "sk-3609",
+    "sk-3610"
+  ],
+  "enabledByDefault": false,
+  "verification": {
+    "identity": "node tools/verify-h3.mjs",
+    "behavior": "nsh test tests/h3-batch.test.ts",
+    "application": "nsh test H3Pilot.test.tsx",
+    "seeds": [
+      1
+    ],
+    "moves": 396,
+    "negative": [
+      "wrong skill ID"
+    ]
+  },
+  "pending": [
+    "independent review",
+    "future ranked eligibility",
+    "portrait rights",
+    "licensed clips",
+    "live playback",
+    "platform"
+  ],
+  "accepted": false,
+  "acceptance": {
+    "status": "开发中",
+    "displayName": "司马朗",
+    "version": "经典",
+    "sourceFaction": "魏",
+    "identityFaction": "魏",
+    "sourceModes": [
+      "身份"
+    ],
+    "identity": "经典五人试点",
+    "ranked": "2026 S12 未列入",
+    "report": ".nsh/ci/reports/hero-pilots/msgs-3602-classic.json",
+    "portrait": {
+      "permission": "未获授权",
+      "referenceSha256": "b0de77780901cfa5bcbe4cb76b22fee4d91b71f56aee016a08f79fb5b50c3e20",
+      "assetSha256": null,
+      "layers": null,
+      "cardPlacement": null,
+      "visualComparison": null
+    },
+    "skills": {
+      "sk-3609": {
+        "name": "郡兵",
+        "positive": "实局 exchange / self",
+        "negative": "旁观者不可见支付",
+        "branches": [
+          "exchange",
+          "self"
+        ],
+        "unobserved": []
+      },
+      "sk-3610": {
+        "name": "去疾",
+        "positive": "实局 black / red",
+        "negative": "错误技能、过期与取消",
+        "branches": [
+          "black",
+          "red"
+        ],
+        "unobserved": []
+      }
+    },
+    "derivedSkills": "未登记，待独立复核",
+    "subtitles": [
+      {
+        "pointer": "/voice/0/subtitle",
+        "address": "hero/intro/-/base",
+        "take": 1,
+        "textSha256": "27d24fa19a1f2fce216fdeb616f84ad0aac685894a96b0fbf764d18f42ba8542",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/1/subtitle",
+        "address": "printed/skill/sk-3609/self",
+        "take": 1,
+        "textSha256": "de678c293b75eecea971b5bd09e1b030c03c5396410be8e1a864ef9f2d7efe16",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/2/subtitle",
+        "address": "printed/skill/sk-3609/exchange",
+        "take": 1,
+        "textSha256": "0df13cbba9efa6850ab8d4b58c8b9a048d1c6b375549071a5100b750bbf85a1e",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/3/subtitle",
+        "address": "printed/skill/sk-3610/red",
+        "take": 1,
+        "textSha256": "980f711b88ea9603177aa6993502d92ae942fcc659ae4e4488fdf3fe8117786a",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/4/subtitle",
+        "address": "printed/skill/sk-3610/black",
+        "take": 1,
+        "textSha256": "eb12be5d7c0ac83a8dd8ccd66ca08558eb3b093699417a230eda432708110010",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/5/subtitle",
+        "address": "hero/death/-/base",
+        "take": 1,
+        "textSha256": "dcb6dabd8bca9a1f40d0f058ae9a7905ee59743540f8599d1b9e122e09723e2d",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/6/subtitle",
+        "address": "hero/win/-/base",
+        "take": 1,
+        "textSha256": "b95a9de3edfc152386bffdaaede92ca88034c664faaa9f75b4a727d04dcb12bf",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/7/subtitle",
+        "address": "hero/loss/-/base",
+        "take": 1,
+        "textSha256": "cb741f9036f7588df6a4a09c4bf638abe7fbe45b799df0eaf015ee6663852882",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/8/subtitle",
+        "address": "hero/draw/-/base",
+        "take": 1,
+        "textSha256": "ca4ad3e5c2bc436ded4b403def005ef65135878aaea61382804230375026be49",
+        "review": "待审"
+      }
+    ],
+    "recordings": [],
+    "playback": "pending",
+    "reviewer": null
+  }
+}

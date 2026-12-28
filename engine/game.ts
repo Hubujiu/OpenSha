@@ -1,3 +1,34 @@
+import {queueYuePilot} from "./abilities/h3-yue.ts";
+import {benxiFlag} from "./abilities/h110-cohort-binding.ts";
+import {guanPhase} from "./abilities/guan.ts";
+import {qianClose,offerQianShield} from "./abilities/h2-qian.ts";
+import {offerJieDai,resetJieDai} from "./abilities/h2-jie-dai.ts";
+import {phaseSunLiu,endDiscardSunLiu} from "./abilities/h4c-sun-liu.ts";
+import {endHan,phaseHan} from "./abilities/h4b-han.ts";
+import {jingce} from "./abilities/msgs-2846.ts";
+import {windowA} from "./abilities/h4a.ts";
+import {guansha} from "./abilities/msgs-14393.ts";
+import {activateLou} from "./abilities/lou-runtime.ts";
+import {qingStart,qingDiscarded,qingAnswer} from "./abilities/qing-closing.ts";
+import {h4b2Start} from "./abilities/kuai.ts";
+import {miDeal} from "./abilities/mi-gift.ts";
+import {fumanUse,fumanEnd} from "./abilities/ma-gift.ts";
+import {startYizan,awaken,recordYizan} from "./abilities/h108c.ts";
+import {bindA,fanxiang,sunWindow} from "./abilities/h108a.ts";
+import {dengPhase} from "./abilities/deng.ts";
+import {startH207} from "./abilities/h207.ts";
+import {guoEnd,startGuo} from "./abilities/guo-pilot.ts";
+import {xyOpen} from "./abilities/xi-yang.ts";
+import {phaseLC,damageLC} from "./abilities/li-cheng.ts";
+import {dzPhase} from "./abilities/du-zhong.ts";
+import {caoWindow} from "./abilities/cao-pilot.ts";
+import {askCai,caiStep} from "./abilities/cai-pilot.ts";
+import {offerJun} from "./abilities/sima-pilot.ts";
+import {mouCaoOpening,mouCaoPlay} from "./abilities/h4b-mou-cao.ts";
+import {xiaOffer,xiaRecover} from "./abilities/h4b-xia.ts";
+import {zhenOffer} from "./abilities/h4b-zhen.ts";
+import {pilotPhase} from "./abilities/pilot-windows.ts";
+import {skipDraw} from "./abilities/h2/wurong.ts";
 import { returnSkill } from "./abilities/seizure.ts";
 import { creditDiscard,planPursuit } from "./abilities/endurance.ts";
 import { enterCamp } from "./abilities/camp.ts";
@@ -6,7 +37,7 @@ import { matchCards } from "./abilities/deposits.ts";
 import { beginBluff } from "./abilities/bluff.ts";
 import { afterPlay,afterPaymentPhase,beforeDiscard } from "./abilities/authority.ts";
 import { beforePhase } from "./abilities/maneuvers.ts";
-import { beginUse,carried } from "./conversions.ts";
+import { beginUse } from "./conversions.ts";
 import { skipPlay } from "./abilities/awakening.ts";
 import { afterDiscard as reclaim } from "./abilities/control.ts";
 import { activeName, activeRules, drawCount } from "./ruleset/core.ts";
@@ -35,7 +66,7 @@ import { specialPhase,skippedPhase } from "./abilities/reactions.ts";
 import { startTalent } from "./abilities/actions.ts";
 import { certifyTrial } from "./abilities/certify.ts";
 import { rule } from "./vm.ts";
-import { authorize, certify, checkFrame, checkOpening, command, project } from "./kernel.ts";
+import { authorize, certify, checkFrame, checkOpening, command, project, supplyUse, receiptsAfter } from "./kernel.ts";
 
 function turn(seat: Seat, number: number, round: number): Turn {
   return { seat, anchor:seat, number, round, phase: "prepare", skipped: [], attacks: 0, wine: false, drank: false, pending: false, extra: false, flags: [] };
@@ -50,18 +81,36 @@ function begin(g: Game, seat: Seat, extra = false) {
   delete g.players[g.turn.seat].breaches;
   const anchor = g.turn.anchor;
   if(g.players[g.turn.seat].finalBlow)delete g.players[g.turn.seat].finalBlow;
+  startH207(g);
+  if(g.turn.number===0 && g.scenario.identity){
+    miDeal(g);
+    const sun=g.players.find(t=>t.general?.versionKey==="msgs-3004-classic");
+    if(sun && !bindA(g,sun.seat,"msgs-3004-classic",g.scenario.id))throw Error("Sun binding");
+  }
+  startGuo(g);
+  startYizan(g);
+  delete g.loyalty;
+  delete g.raid;
+  delete g.xia;
+  delete g.lou14393;
+  resetJieDai(g);
+  for(const t of g.players)if(t.zhenExempt)delete t.zhenExempt;
   g.turn = turn(seat, g.turn.number + 1, g.turn.round || 1);
+  delete g.qingBatch;
   g.turn.extra = extra;
   g.ruleMarks = [];
   if (extra) g.turn.anchor = anchor;
   emit(g, { type: "turn", actor: seat });
+  if(p.general?.versionKey)pilotPhase(g,p,"start");
   if(g.scenario.training)enterCamp(g,p);
   if(g.contest) beginContestTurn(g,p);
   if (!extra) g.stack.push({ kind: "next", after: seat });
+  h4b2Start(g,p);
   if(g.scenario.training)planPursuit(g);
   if(g.masks?.owner===seat)g.stack.push({kind:"mask",actor:seat,name:"回合结束"});
   if(g.camp?.holder===seat && g.camp.owner!==seat)g.stack.push({kind:"camp",actor:seat,collect:true});
   if(g.scenario.training)g.stack.push({kind:"closeOrders",actor:seat});
+  if(g.scenario.identity && g.players.some(p=>p.general?.versionKey==="msgs-2611-classic"))g.stack.push({kind:"hao",stage:"close",actor:seat});
   if(g.scenario.training && has(p,"放权"))g.stack.push({kind:"legacy",actor:seat,name:"放权"});
   dispatch(g,{point:"回合结束时",actor:seat});
   if (p.faceDown) {
@@ -99,7 +148,7 @@ function resume(g: Game) {
   }
   if (phase === "discard") {
     const count = rule("overflow",p.hand.length,discardOptions(g,p).allowance);
-    if (count > 0) g.prompt = { kind: "discard", actor: seat, count };
+    if (count > 0) { qingStart(g,discardOptions(g,p).allowance);g.prompt = { kind: "discard", actor: seat, count }; }
   }
 }
 
@@ -122,27 +171,48 @@ function enter(g: Game, phase: Phase, checked = false) {
   }
   tick(g,"phase",phases.indexOf(phase));
   g.turn.phase = phase;
+  phaseSunLiu(g,phase);
   // Discard is one mandatory countdown. Observers see its aggregate
   // only after the clock exited that boundary, before end-phase skills.
   const afterDiscard=()=>{
     if(phase!=="end" || g.turn.skipped.includes("discard"))return;
+    delete g.qingBatch;
     const amount=g.turn.compulsory??0;
     if(g.scenario.training){reclaim(g,p);afterPaymentPhase(g,p)}
     dispatch(g,{point:"弃牌阶段结束时",actor,amount});
     if(amount)dispatch(g,{point:"失去牌后",actor,amount});
   };
+  if(phase==="draw" && g.rongSkips?.includes(actor)){
+    g.rongSkips=g.rongSkips.slice();
+    skipDraw(g.rongSkips,actor);
+    if(!g.turn.skipped.includes(phase))g.turn.skipped.push(phase);
+  }
   if (g.turn.skipped.includes(phase)) {
     afterDiscard();
     emit(g, { type: "skip", actor, phase });
     if(g.scenario.training)skippedPhase(g,p,phase);
     return;
   }
+  if(phase==="play" && p.general?.versionKey){
+    const prefix=p.general.versionKey+"/";
+    // Benxi counts uses for the whole turn, including a counterspell in
+    // the judgment phase. Only phase-scoped flags reset on entering play.
+    g.turn.flags=g.turn.flags.filter(f=>f===benxiFlag || !f.startsWith(prefix));
+  }
   emit(g, { type: "phase", actor, phase });
+  if(p.general?.versionKey==="msgs-3120-classic")guanPhase(g,p,phase);
+  if(phase==="prepare"&&g.turn.number===1)mouCaoOpening(g);
+  if(phase==="prepare"&&p.general?.versionKey==="msgs-14396-classic")xiaOffer(g,p);
+  if(phase==="prepare" && g.h108c?.owner===actor)awaken(g,actor);
+  if(phase==="prepare" && g.scenario.identity && g.h108a)fanxiang(g,g.sequence);
   if(phase==="prepare"||phase==="judge"||phase==="draw"){
     dispatch(g,{actor,point:phase==="prepare"?"准备阶段结束时":phase==="judge"?"判定阶段结束时":"摸牌阶段结束时"});
   }
   if(phase==="draw" && g.scenario.training && has(p,"七星"))g.stack.push(matchCards(actor,"七星"));
   g.stack.push({ kind: "phaseBody", phase });
+  dengPhase(g,phase);
+  dzPhase(g,phase);
+  if(phase==="prepare" && g.turn.number===1)xyOpen(g);
   trace(g, { point: phase, actor });
   if(g.contest) contestPhase(g,p);
   if(g.scenario.training){
@@ -151,6 +221,8 @@ function enter(g: Game, phase: Phase, checked = false) {
     if(phase==="discard")beforeDiscard(g,p);
   }
   afterDiscard();
+  if(phase==="end"){endHan(g);endDiscardSunLiu(g);}
+  if(phase==="end")queueYuePilot(g);
 }
 
 function phaseBody(g: Game, phase: Phase) {
@@ -159,11 +231,14 @@ function phaseBody(g: Game, phase: Phase) {
   if (p.life !== "alive") return;
   switch (phase) {
     case "prepare":
+      offerJieDai(g,p);
+      if(p.general?.versionKey==="msgs-12405-classic")zhenOffer(g,p);
       for (const name of ["洛神", "观星"]) if (has(p, name)) g.stack.push({ kind: "skill", actor, name });
       break;
     case "judge":
       // The most recently attached delayed card resolves first.
       for (const { card } of p.delays) g.stack.push({ kind: "judge", card });
+      phaseHan(g);
       break;
     case "draw": {
       if(g.scenario.training && specialDraw(g,p))break;
@@ -175,10 +250,20 @@ function phaseBody(g: Game, phase: Phase) {
       else draw(g, p, drawCount(g));
       break;
     }
-    case "play": resume(g); break;
-    case "discard": resume(g); break;
+    case "play":
+      if(mouCaoPlay(g,p))break;
+      if(p.general?.versionKey)pilotPhase(g,p,"play");
+      if(!g.prompt)resume(g);
+      break;
+    case "discard": delete g.raid; resume(g); break;
     case "end":
       if (g.turn.wine) spend(g,"expire");
+      guoEnd(g);
+      if(p.general?.versionKey==="msgs-14396-classic")xiaRecover(g,p);
+      if(p.general?.versionKey)pilotPhase(g,p,"end");
+      if(!g.prompt)offerQianShield(g,p);
+      if(!g.prompt)offerJun(g);
+      if(!g.prompt && g.cai?.actor===actor)caiStep(g,{kind:"cai",stage:"recall"});
       break;
   }
 }
@@ -195,6 +280,15 @@ function advance(g: Game) {
   let depth = 0;
   while (!g.prompt && g.result === null) {
     if (++depth > 10000) throw new Error("Runaway effect loop");
+    if(g.h109c)fumanUse(g);
+    if(g.h108a && g.stack.at(-1)?.kind!=="sun")sunWindow(g);
+    if(g.prompt)break;
+    if(!g.prompt)windowA(g);
+    if(!g.prompt && g.stack.at(-1)?.kind==="rescue")askCai(g);
+    if(!g.prompt && (g.feint3833 || g.stack.at(-1)?.kind==="phaseBody"))caoWindow(g);
+    if(!g.prompt && g.stack.at(-1)?.kind==="afterDamage")damageLC(g);
+    if(!g.prompt && g.stack.at(-1)?.kind==="phaseBody")phaseLC(g);
+    if(g.prompt)break;
     const e = g.stack.pop();
     if (!e) throw new Error("Missing continuation");
     if (e.kind === "resume" || e.kind === "phase" || e.kind === "phaseBody" || e.kind === "judge" || e.kind === "next") {
@@ -210,6 +304,8 @@ function advance(g: Game) {
       case "phaseBody": phaseBody(g, e.phase); break;
       case "resume": resume(g); break;
       case "next": {
+        qianClose(g);
+        if(g.h109c)fumanEnd(g,g.turn.seat);
         const extra = g.extraTurns.pop();
         if (extra !== undefined) {
           g.stack.push(e, { kind: "start", seat: extra, extra: true });
@@ -259,6 +355,17 @@ export function createGame(scenario: Scenario, seed: number): Game {
 function fork(g: Game): Game {
   return {
     ...g, ruleMarks:[...g.ruleMarks], journal:[], revision: g.revision + 1, prompt: null, changes:g.players.map(()=>[]), edits:g.players.map(()=>[]), modes:[], bonuses:0, transfers:[], ticks:[], deaths:[], initialOrder:[],
+    ...(g.mouCreated?{mouCreated:[]}:{}),...(g.mouConsumed?{mouConsumed:[]}:{}),...(g.mouDamage?{mouDamage:[]}:{}),
+    ...(g.haoReceipts?{haoReceipts:[]}:{}),
+    ...(g.chenJournal?{chenJournal:[]}:{}),
+    ...(g.yueReceipt?{yueReceipt:undefined}:{}),
+    ...(g.jieDai?{jieDai:{...g.jieDai,...(g.jieDai.pending?{pending:{...g.jieDai.pending}}:{}),...(g.jieDai.ban?{ban:{...g.jieDai.ban}}:{})}}:{}),
+    ...(g.compareOutcome?{compareOutcome:undefined}:{}),
+    ...(g.qianShieldReceipt?{qianShieldReceipt:undefined}:{}),
+    ...(g.qianOutcome?{qianOutcome:undefined}:{}),...(g.qianDiscard?{qianDiscard:undefined}:{}),
+    ...(g.qianPrevented?{qianPrevented:[]}:{}),...(g.qianExpired?{qianExpired:[]}:{}),
+    ...(g.yangReceipt?{yangReceipt:undefined}:{}),
+    ...(g.xiaHits?{xiaHits:[]}:{}),
     ...(g.enduranceUse?{enduranceUse:undefined}:{}),
     ...(g.rotated!=null?{rotated:undefined}:{}),
     ...(g.camps?{camps:[]}:{}),
@@ -266,6 +373,18 @@ function fork(g: Game): Game {
     ...(g.clashes?{clashes:[]}:{}),
     ...(g.stratagem?{stratagem:undefined}:{}),
     ...(g.disarms?{disarms:[]}:{}),
+    ...(g.mao?{mao:{...g.mao,suits:[...g.mao.suits],pending:[...g.mao.pending]}}:{}),
+    ...(g.h108b?{h108b:JSON.parse(JSON.stringify(g.h108b))}:{}),
+    ...(g.h207?{h207:JSON.parse(JSON.stringify(g.h207))}:{}),
+    ...(g.raid?{raid:{...g.raid}}:{}),
+    ...(g.guo?{guo:JSON.parse(JSON.stringify(g.guo))}:{}),
+    ...(g.loyalty?{loyalty:{window:{...g.loyalty.window},ban:{...g.loyalty.ban,cards:g.loyalty.ban.cards.slice()},
+      pending:g.loyalty.pending.map(r=>({...r,targets:r.targets.slice(),responses:r.responses.slice(),invalid:r.invalid.slice()}))}}:{}),
+    ...(g.xi3956?{xi3956:{...g.xi3956}}:{}),
+    ...(g.cai?{cai:{...g.cai,...(g.cai.pending?{pending:{...g.cai.pending}}:{}),
+      ...(g.cai.memory?{memory:{...g.cai.memory,names:g.cai.memory.names.slice()}}:{})}}:{}),
+    ...(g.commandHero?{commandHero:{...g.commandHero,...(g.commandHero.shown?{shown:{...g.commandHero.shown}}:{})}}:{}),
+    ...(g.rongResult?{rongResult:undefined}:{}),
     ...(g.hits?{hits:[]}:{}),
     ...(g.settledHits?{settledHits:[]}:{}),
     ...(g.tokens?{tokens:[]}:{}),
@@ -324,6 +443,7 @@ export function transition(previous: Game, input: Action) {
   }
   const g = fork(previous);
   const actor = action.actor;
+  if((action.type==="play" || action.type==="respond") && action.via)recordYizan(g,actor);
   switch (action.type) {
     case "activate":
       if(g.scenario.training && action.name==="蛊惑"){beginBluff(g,q);break}
@@ -331,8 +451,19 @@ export function transition(previous: Game, input: Action) {
         emit(g, { type: "skill", actor, name: action.name });
         g.stack.push({ kind: "request", request: q, seats: assistants(g,q) });
       } else {
+        if(action.name==="msgs-2846-classic/sk-2847"){
+          if(!jingce(g,actor,g.revision,true))throw Error("Invalid 精策");
+          dispatch(g,{point:"出牌阶段结束时",actor});
+          break;
+        }
+        if(action.name==="msgs-14393-classic/sk-14394"){
+          dispatch(g,{point:"出牌阶段结束时",actor});
+          if(!guansha(g,actor,g.sequence,true))throw Error("Invalid Guansha");
+          break;
+        }
         const r = activeRules(g,actor).find(r=>activeName(r.id) === action.name);
         g.stack.push({kind:"resume"});
+        if(activateLou(g,g.players[actor],action.name))break;
         if(g.contest && contestActivation(g,actor,action.name)) break;
         if(g.scenario.training && startTalent(g,actor,action.name))break;
         if(g.scenario.training && action.name==="机捷"){
@@ -349,7 +480,7 @@ export function transition(previous: Game, input: Action) {
       break;
     case "choose":
       if (q.kind === "draft") chooseGeneral(g, actor, action.index);
-      else if (q.kind === "pick") g.stack.push(...[...q.options[action.index].steps].reverse());
+      else if (q.kind === "pick" && !qingAnswer(g,actor,action.index)) g.stack.push(...[...q.options[action.index].steps].reverse());
       break;
     case "play": {
       const use={actor,card:action.card,target:action.target,extra:action.extra,as:action.as,materials:action.materials};
@@ -369,10 +500,11 @@ export function transition(previous: Game, input: Action) {
       if(g.scenario.training)afterPlay(g,g.players[actor]);
       break;
     case "discard":
-      if(g.scenario.training)g.turn.scraps=[...g.turn.scraps??[],action.card];
+      if(g.scenario.training || g.players[actor].general?.versionKey==="msgs-1532-classic")g.turn.scraps=[...g.turn.scraps??[],action.card];
       g.stack.push({ kind: "resume" });
       discard(g,action.card,detach(g,g.players[actor],action.card,true,"discard"));
       emit(g, { type: "discard", actor, card: action.card });
+      qingDiscarded(g,action.card);
       if(g.scenario.training)creditDiscard(g,g.players[actor]);
       break;
     case "respond":
@@ -382,11 +514,16 @@ export function transition(previous: Game, input: Action) {
       break;
   }
   advance(g);
+  if(g.hanSupplies){
+    const remaining=g.hanSupplies.filter(r=>g.resolving.includes(r.card) &&
+      !g.transfers.some(m=>m.id===r.card && m.src===2 && m.dst!==2));
+    if(remaining.length)g.hanSupplies=remaining;else delete g.hanSupplies;
+  }
   if(previous.attempts || action.type==="activate")rememberDecline(previous,g,action);
   if (before) {
     const c=command(action);
     const active=beginUse(before.receipts,c);
-    if(active.length)g.receipts=carried(active,g.transfers);
+    if(active.length || supplyUse(before,c,g.transfers))g.receipts=receiptsAfter(before,c,g.transfers);
     certify(before,project(g),c);
   }
   if (g.contest) certifyContest(previous,g,action);

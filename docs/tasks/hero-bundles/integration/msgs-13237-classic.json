@@ -1,0 +1,183 @@
+{
+  "versionKey": "msgs-13237-classic",
+  "source": "../deliveries/msgs-13237.json",
+  "mode": "identity-pilot-1-5-msgs-13237-classic",
+  "skills": [
+    "sk-13244",
+    "sk-13241"
+  ],
+  "enabledByDefault": false,
+  "verification": {
+    "identity": "node tools/verify-rong.mjs",
+    "seedAndOrder": [
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        40,
+        0
+      ]
+    ],
+    "moves": 1054,
+    "negative": [
+      "order",
+      "reply",
+      "target",
+      "forcedUse",
+      "forcedResponse"
+    ],
+    "behavior": "nsh test tests/rong-pilot.test.ts",
+    "application": "nsh test HeroPilot.test.tsx --target web",
+    "resume": {
+      "seed": 1,
+      "order": 2,
+      "from": 9,
+      "to": 12
+    }
+  },
+  "pending": [
+    "short exchange ruling",
+    "damage source ruling",
+    "Windows native",
+    "independent review",
+    "portrait rights",
+    "voice review"
+  ],
+  "accepted": false,
+  "acceptance": {
+    "status": "开发中",
+    "displayName": "界张嶷",
+    "version": "经典",
+    "sourceFaction": "蜀",
+    "identityFaction": "蜀",
+    "sourceModes": [
+      "身份",
+      "欢乐"
+    ],
+    "identity": "经典五人试点",
+    "ranked": "资料未列排位，未核准，不开放",
+    "report": ".nsh/ci/reports/hero-pilots/msgs-13237-classic.json",
+    "portrait": {
+      "permission": "未获授权",
+      "assetSha256": null,
+      "layers": null,
+      "cardPlacement": null,
+      "visualComparison": null
+    },
+    "skills": {
+      "sk-13244": {
+        "name": "怃戎",
+        "positive": "密选后盲取、交付或跳过摸牌",
+        "negative": "错席位或篡改回答拒绝",
+        "branches": [
+          "exchange",
+          "skip",
+          "strike",
+          "tribute",
+          "wound"
+        ],
+        "unobserved": []
+      },
+      "sk-13241": {
+        "name": "矢志",
+        "positive": "一血实际用杀及打出保留闪编号",
+        "negative": "二血时拒绝转化",
+        "branches": [
+          "base"
+        ],
+        "unobserved": []
+      }
+    },
+    "derivedSkills": "本次未登记派生技能，待独立复核",
+    "subtitles": [
+      {
+        "pointer": "/lines/0/subtitle",
+        "address": "hero/intro/-/base",
+        "take": 1,
+        "textSha256": "72bcdc3840de59dc177140c41f5951f0e3272d2680023e77168cd9459afb3a22",
+        "review": "待审"
+      },
+      {
+        "pointer": "/lines/1/subtitle",
+        "address": "printed/skill/sk-13244/strike",
+        "take": 1,
+        "textSha256": "a02fa30f265805b2c588435d29940000a5651270c8a8b0b0057485e2d584a418",
+        "review": "待审"
+      },
+      {
+        "pointer": "/lines/2/subtitle",
+        "address": "printed/skill/sk-13244/exchange",
+        "take": 1,
+        "textSha256": "0a21ffa1a794218bc01c167518a2b92e9c255cdcfe9a6fa5b96a86b50b6db28a",
+        "review": "待审"
+      },
+      {
+        "pointer": "/lines/3/subtitle",
+        "address": "printed/skill/sk-13244/wound",
+        "take": 1,
+        "textSha256": "78cfe4151fd1a25f6148318a2080a87f916812c7eb170c488f090f6e6a008c06",
+        "review": "待审"
+      },
+      {
+        "pointer": "/lines/4/subtitle",
+        "address": "printed/skill/sk-13244/tribute",
+        "take": 1,
+        "textSha256": "71151fe769a64a3856f9a6662b14c734fc4aec8c49f19388ad5a81b3a5a7c135",
+        "review": "待审"
+      },
+      {
+        "pointer": "/lines/5/subtitle",
+        "address": "printed/skill/sk-13244/skip",
+        "take": 1,
+        "textSha256": "8b233df3690bb1cff0e75ef6d0da4c7de785cec0f27c6bf2c80dc153916391a1",
+        "review": "待审"
+      },
+      {
+        "pointer": "/lines/6/subtitle",
+        "address": "printed/skill/sk-13241/base",
+        "take": 1,
+        "textSha256": "bc58d3d145f38f67604a350cbd615a3df6cec5eda9c27ff9c4dce96365c3c6a2",
+        "review": "待审"
+      },
+      {
+        "pointer": "/lines/7/subtitle",
+        "address": "hero/death/-/base",
+        "take": 1,
+        "textSha256": "05c1d2bc104da9feaa8b24e450ce85d2d0eb4fac3c707b3cb48863704112366a",
+        "review": "待审"
+      },
+      {
+        "pointer": "/lines/8/subtitle",
+        "address": "hero/win/-/base",
+        "take": 1,
+        "textSha256": "d1391db8635d80cdf66b62712229b9f0d99bbf76c14aca3f53acdb62540c4769",
+        "review": "待审"
+      }
+    ],
+    "audio": {
+      "approvedRecording": null,
+      "clarity": null,
+      "gamePlayback": null,
+      "deviceRestoreNoReplay": null,
+      "reason": "无获批录音，公开事件及队列检查不能代替真实听审、字幕同步或设备播放。"
+    },
+    "independentReview": null
+  }
+}

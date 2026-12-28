@@ -1,3 +1,6 @@
+import {jieDaiOpening} from "./abilities/h2-jie-dai.ts";
+import {openingVoices,deathVoices,resultVoices} from "./voice-origin.ts";
+import {dzDeath} from "./abilities/du-zhong.ts";
 import { returnSkill } from "./abilities/seizure.ts";
 import { creditDeath } from "./abilities/endurance.ts";
 import { releaseCamp } from "./abilities/camp.ts";
@@ -42,7 +45,8 @@ export function chooseGeneral(g: Game, actor: Seat, index: number) {
   const draft = g.draft!;
   const p = g.players[actor];
   p.general = draft.pool[actor][index];
-  emit(g, { type: "selected", actor });
+  const voiceOrigins=openingVoices(g);
+  emit(g, { type: "selected", actor,...(voiceOrigins.length?{voiceOrigins}:{}) });
   draft.order.shift();
   if (draft.order.length) {
     g.prompt = { kind: "draft", actor: draft.order[0] };
@@ -61,6 +65,7 @@ function deal(g: Game) {
     if(g.scenario.training && p.general?.name==="甘宁·神")updateVitals(g,p,"loseHp",3);
     draw(g, p, g.scenario.initialHand);
   }
+  jieDaiOpening(g);
   g.stack.push({ kind: "start", seat: g.first });
   if(g.scenario.training){
     openingWrits(g);
@@ -83,7 +88,8 @@ export function finish(g: Game, result: Result, winners: Seat[]) {
   for (const id of g.resolving) discard(g,id,table);
   g.resolving = [];
   g.market = [];
-  emit(g, { type: "result", winner: result });
+  const voiceOrigins=resultVoices(g,result,winners);
+  emit(g, { type: "result", winner: result,...(voiceOrigins.length?{voiceOrigins}:{}) });
 }
 
 // Identity victory is checked immediately upon death, before rewards and
@@ -115,7 +121,9 @@ export function fall(g: Game, p: Player, source: Seat | null) {
   trace(g, { point: "死亡", actor: p.seat, target:source });
   p.faceDown = p.linked = false;
   p.shield = 0;
-  emit(g, { type: "death", actor: p.seat });
+  const voiceOrigins=deathVoices(g,p);
+  emit(g, { type: "death", actor: p.seat,...(voiceOrigins.length?{voiceOrigins}:{}) });
+  dzDeath(g,p);
   if(g.contest) contestDeath(g,p,source);
   if (g.scenario.identity) {
     const start = g.transfers.length;

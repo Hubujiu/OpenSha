@@ -1,0 +1,130 @@
+{
+  "versionKey": "msgs-2762-classic",
+  "source": "https://github.com/Hubujiu/OpenSha/blob/e029a521e98baf30fbf89b5d1f3b2aa5c7028e69/docs/tasks/hero-bundles/deliveries/msgs-2762.json",
+  "deliverySha256": "b78f4e59707e2b2229526f501cc818fba01c4b17eafe69f334df794921f73d96",
+  "mode": "identity-pilot-1-5-msgs-2762-classic",
+  "skills": [
+    "sk-2772",
+    "sk-2773"
+  ],
+  "enabledByDefault": false,
+  "verification": {
+    "identity": "node tools/verify-gifts.mjs",
+    "behavior": "nsh test tests/gifts-pilot.test.ts",
+    "application": "nsh test H108.test.tsx",
+    "seeds": [
+      1
+    ],
+    "policies": [0, 1],
+    "moves": 201,
+    "negative": [
+      "取消、错席、同阶段重复、篡改付款或收牌人及擦除回复",
+      "错误技能键，溢出按动态上限"
+    ]
+  },
+  "pending": [
+    "independent review",
+    "ranked eligibility",
+    "portrait rights",
+    "licensed clips",
+    "live playback",
+    "platform"
+  ],
+  "accepted": false,
+  "acceptance": {
+    "status": "开发中",
+    "displayName": "糜竺",
+    "version": "经典",
+    "sourceFaction": "蜀",
+    "identityFaction": "蜀",
+    "sourceModes": [
+      "身份"
+    ],
+    "identity": "经典五人试点",
+    "ranked": "待核，不开放",
+    "report": ".nsh/ci/reports/hero-pilots/msgs-2762-classic.json",
+    "portrait": {
+      "permission": "未获授权",
+      "referenceSha256": "c77546325c1ba025872fc658d962e25da007dc159648181cb97317d0164784a1",
+      "assetSha256": null,
+      "layers": null,
+      "cardPlacement": null,
+      "visualComparison": null
+    },
+    "skills": {
+      "sk-2772": {
+        "name": "资援",
+        "positive": "同种子两局独立策略，满血收三张不超限，受伤收三张手牌及一件防具从 2 回复至 3，两次支付均为十三点",
+        "negative": "取消、错席、同阶段重复、篡改付款或收牌人及擦除回复",
+        "branches": [
+          "base"
+        ],
+        "unobserved": []
+      },
+      "sk-2773": {
+        "name": "巨贾",
+        "positive": "主公上限四额外摸四",
+        "negative": "错误技能键，溢出按动态上限",
+        "branches": [
+          "base"
+        ],
+        "unobserved": []
+      }
+    },
+    "derivedSkills": "未登记，待独立复核",
+    "subtitles": [
+      {
+        "pointer": "/voice/0/subtitle",
+        "address": "hero/intro/-/base",
+        "take": 1,
+        "textSha256": "52e7919006e2def714ecb288e8cc85a4b5989b4ec0d02c8737c3a6ed13174117",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/1/subtitle",
+        "address": "hero/death/-/base",
+        "take": 1,
+        "textSha256": "8010eaff6a4a172edef5de7b45b6b534b2ae28ad3ccff96132d64a2c00711f98",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/2/subtitle",
+        "address": "hero/win/-/base",
+        "take": 1,
+        "textSha256": "296b60dcd5a3d262d688d44ca84cce4424c21809f6182a53a19991d27bead588",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/3/subtitle",
+        "address": "hero/loss/-/base",
+        "take": 1,
+        "textSha256": "8d54a3a2bd5c27c4f3ca7ae8bcc6bdcb8b40aabb91af837ea886449cd2428d07",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/4/subtitle",
+        "address": "hero/draw/-/base",
+        "take": 1,
+        "textSha256": "ff9064bdf289d9e466e99d8beac8fbc106e27a6a5fc28c1a4ab3b7e357aedfea",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/5/subtitle",
+        "address": "printed/skill/sk-2772/base",
+        "take": 1,
+        "textSha256": "1be3ff9dcbfcfcee37bba1d2fa84bf090200c77599918f2a0856e9b07219755e",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/6/subtitle",
+        "address": "printed/skill/sk-2773/base",
+        "take": 1,
+        "textSha256": "f0edb9e5a86d350e1ed0778f7821282fae5e77741a5a0a0e36adc456a8c338db",
+        "review": "待审"
+      }
+    ],
+    "recordings": [],
+    "playback": "pending",
+    "reviewer": null
+  }
+}

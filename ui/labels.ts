@@ -1,15 +1,24 @@
+import {nativeSkills} from "../engine/abilities/pilot-contract.ts";
+import {pangSkills} from "../engine/abilities/msgs-2200.ts";
+import {rongSkills} from "../engine/abilities/rong-binding.ts";
+import {atlasSkills} from "../engine/abilities/atlas-binding.ts";
+import { fleetSkills } from "../engine/abilities/fleet-binding.ts";
 import { pip } from "../engine/cards.ts";
 import type { Card, Role, Seat } from "../engine/cards.ts";
 import { phaseName } from "../engine/model.ts";
 import type { Action, GameEvent } from "../engine/model.ts";
 import type { Perspective } from "../engine/view.ts";
 import { def } from "../engine/zones.ts";
+import { heroSkillText } from "./hero-skill-text.ts";
 
 export const objective: Record<Role, string> = {
   主公: "消灭所有反贼和内奸", 忠臣: "保护主公，清除反贼和内奸",
   反贼: "击败主公", 内奸: "活到最后，与主公单挑获胜",
 };
+const pilotSkills=[...fleetSkills,...atlasSkills,...rongSkills,...nativeSkills,...pangSkills];
+export const skillTitle=(key:string)=>pilotSkills.find(s=>s.key===key)?.title??key;
 export const skills: Record<string,string> = {
+  ...heroSkillText,
   奸雄: "受到伤害后，可获得造成伤害的牌。", 护驾: "身为主公时，可请魏将代为出闪。",
   反馈: "受伤后可获得来源的一张牌。", 鬼才: "判定生效前可用手牌替换判定牌。",
   刚烈: "受伤后可判定，非红桃令来源弃两张手牌或受伤。", 突袭: "放弃摸牌，改拿至多两人的各一张手牌。",

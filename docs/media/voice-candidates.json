@@ -1,0 +1,643 @@
+{
+  "schema": 1,
+  "purpose": "Existing original recordings retained for audition and review; not automatically approved for game-event playback",
+  "clips": 34,
+  "versions": [
+    "msgs-13237-classic",
+    "msgs-2973-classic",
+    "msgs-3670-classic",
+    "msgs-4743-classic"
+  ],
+  "entries": [
+    {
+      "path": "art/voice/hero/msgs-13237/classic/intro__base__01.wav",
+      "bytes": 144044,
+      "sha256": "76e9cc8cd8ff33403885a567b887675bd17581d2b353ae47540c8d8c8469c6d3",
+      "versionKey": "msgs-13237-classic",
+      "address": {
+        "versionKey": "msgs-13237-classic",
+        "kind": "intro",
+        "branchId": "base",
+        "sourceId": "hero"
+      },
+      "subtitle": "先看水势，再议渡河。",
+      "take": 1,
+      "approved": false,
+      "sourceCommit": "d499d2b3b947f74f5b10d27b0aa5f228f888cbce",
+      "sourcePr": 21,
+      "permissionSource": "https://github.com/Hubujiu/OpenSha/blob/d499d2b3b947f74f5b10d27b0aa5f228f888cbce/docs/tasks/hero-bundles/H2.md"
+    },
+    {
+      "path": "art/voice/hero/msgs-13237/classic/skill__sk-13244-strike__01.wav",
+      "bytes": 144044,
+      "sha256": "ffed6f8e21663513e0ddd68203361a3e24e134805a864a886bfe71baaf014aef",
+      "versionKey": "msgs-13237-classic",
+      "address": {
+        "versionKey": "msgs-13237-classic",
+        "kind": "skill",
+        "branchId": "strike",
+        "sourceId": "printed",
+        "skillId": "sk-13244"
+      },
+      "subtitle": "破了前寨，再探虚实！",
+      "take": 1,
+      "approved": false,
+      "sourceCommit": "d499d2b3b947f74f5b10d27b0aa5f228f888cbce",
+      "sourcePr": 21,
+      "permissionSource": "https://github.com/Hubujiu/OpenSha/blob/d499d2b3b947f74f5b10d27b0aa5f228f888cbce/docs/tasks/hero-bundles/H2.md"
+    },
+    {
+      "path": "art/voice/hero/msgs-13237/classic/skill__sk-13244-exchange__01.wav",
+      "bytes": 144044,
+      "sha256": "bfa4ae968634a3eb80347f4abc75737bb76e7e2f0e466ccf75b7c5b8a507a53b",
+      "versionKey": "msgs-13237-classic",
+      "address": {
+        "versionKey": "msgs-13237-classic",
+        "kind": "skill",
+        "branchId": "exchange",
+        "sourceId": "printed",
+        "skillId": "sk-13244"
+      },
+      "subtitle": "收下兵器，发还口粮。",
+      "take": 1,
+      "approved": false,
+      "sourceCommit": "d499d2b3b947f74f5b10d27b0aa5f228f888cbce",
+      "sourcePr": 21,
+      "permissionSource": "https://github.com/Hubujiu/OpenSha/blob/d499d2b3b947f74f5b10d27b0aa5f228f888cbce/docs/tasks/hero-bundles/H2.md"
+    },
+    {
+      "path": "art/voice/hero/msgs-13237/classic/skill__sk-13244-wound__01.wav",
+      "bytes": 144044,
+      "sha256": "95dc46d287850cd011f8f59ddc0548387ca34245cceb664dc0b3821d898da586",
+      "versionKey": "msgs-13237-classic",
+      "address": {
+        "versionKey": "msgs-13237-classic",
+        "kind": "skill",
+        "branchId": "wound",
+        "sourceId": "printed",
+        "skillId": "sk-13244"
+      },
+      "subtitle": "这一箭，算我失察。",
+      "take": 1,
+      "approved": false,
+      "sourceCommit": "d499d2b3b947f74f5b10d27b0aa5f228f888cbce",
+      "sourcePr": 21,
+      "permissionSource": "https://github.com/Hubujiu/OpenSha/blob/d499d2b3b947f74f5b10d27b0aa5f228f888cbce/docs/tasks/hero-bundles/H2.md"
+    },
+    {
+      "path": "art/voice/hero/msgs-13237/classic/skill__sk-13244-tribute__01.wav",
+      "bytes": 144044,
+      "sha256": "5d5274d1238befc5b251fe62a778f5f8d0cf224404f51a87db32a897064562a6",
+      "versionKey": "msgs-13237-classic",
+      "address": {
+        "versionKey": "msgs-13237-classic",
+        "kind": "skill",
+        "branchId": "tribute",
+        "sourceId": "printed",
+        "skillId": "sk-13244"
+      },
+      "subtitle": "请把信物交来。",
+      "take": 1,
+      "approved": false,
+      "sourceCommit": "d499d2b3b947f74f5b10d27b0aa5f228f888cbce",
+      "sourcePr": 21,
+      "permissionSource": "https://github.com/Hubujiu/OpenSha/blob/d499d2b3b947f74f5b10d27b0aa5f228f888cbce/docs/tasks/hero-bundles/H2.md"
+    },
+    {
+      "path": "art/voice/hero/msgs-13237/classic/skill__sk-13244-skip__01.wav",
+      "bytes": 144044,
+      "sha256": "c38195cdb86eccd1d4dcbf9921906796e143fe8ab17e5bb9b7b00d9ef54fb928",
+      "versionKey": "msgs-13237-classic",
+      "address": {
+        "versionKey": "msgs-13237-classic",
+        "kind": "skill",
+        "branchId": "skip",
+        "sourceId": "printed",
+        "skillId": "sk-13244"
+      },
+      "subtitle": "粮仓空了，缓一程吧。",
+      "take": 1,
+      "approved": false,
+      "sourceCommit": "d499d2b3b947f74f5b10d27b0aa5f228f888cbce",
+      "sourcePr": 21,
+      "permissionSource": "https://github.com/Hubujiu/OpenSha/blob/d499d2b3b947f74f5b10d27b0aa5f228f888cbce/docs/tasks/hero-bundles/H2.md"
+    },
+    {
+      "path": "art/voice/hero/msgs-13237/classic/skill__sk-13241__01.wav",
+      "bytes": 144044,
+      "sha256": "b131b5358f54f3933de059809a555a6c808eb58d7c83db6e73c3903b1b375fdb",
+      "versionKey": "msgs-13237-classic",
+      "address": {
+        "versionKey": "msgs-13237-classic",
+        "kind": "skill",
+        "branchId": "base",
+        "sourceId": "printed",
+        "skillId": "sk-13241"
+      },
+      "subtitle": "退无可退，迎敌！",
+      "take": 1,
+      "approved": false,
+      "sourceCommit": "d499d2b3b947f74f5b10d27b0aa5f228f888cbce",
+      "sourcePr": 21,
+      "permissionSource": "https://github.com/Hubujiu/OpenSha/blob/d499d2b3b947f74f5b10d27b0aa5f228f888cbce/docs/tasks/hero-bundles/H2.md"
+    },
+    {
+      "path": "art/voice/hero/msgs-13237/classic/death__base__01.wav",
+      "bytes": 144044,
+      "sha256": "7a1bdf2256d6005c61fd80d237a4c7ae4eb07338e444a644724805cc8260557a",
+      "versionKey": "msgs-13237-classic",
+      "address": {
+        "versionKey": "msgs-13237-classic",
+        "kind": "death",
+        "branchId": "base",
+        "sourceId": "hero"
+      },
+      "subtitle": "山路，怕是走不完了……",
+      "take": 1,
+      "approved": false,
+      "sourceCommit": "d499d2b3b947f74f5b10d27b0aa5f228f888cbce",
+      "sourcePr": 21,
+      "permissionSource": "https://github.com/Hubujiu/OpenSha/blob/d499d2b3b947f74f5b10d27b0aa5f228f888cbce/docs/tasks/hero-bundles/H2.md"
+    },
+    {
+      "path": "art/voice/hero/msgs-13237/classic/win__base__01.wav",
+      "bytes": 144044,
+      "sha256": "28ec8a525683a3f19d3f284f6dce4e596955cb83fd2408457d93cebef09fdc27",
+      "versionKey": "msgs-13237-classic",
+      "address": {
+        "versionKey": "msgs-13237-classic",
+        "kind": "win",
+        "branchId": "base",
+        "sourceId": "hero"
+      },
+      "subtitle": "桥通了，让百姓先过。",
+      "take": 1,
+      "approved": false,
+      "sourceCommit": "d499d2b3b947f74f5b10d27b0aa5f228f888cbce",
+      "sourcePr": 21,
+      "permissionSource": "https://github.com/Hubujiu/OpenSha/blob/d499d2b3b947f74f5b10d27b0aa5f228f888cbce/docs/tasks/hero-bundles/H2.md"
+    },
+    {
+      "path": "art/voice/hero/msgs-2973/classic/intro__base__01.wav",
+      "bytes": 144044,
+      "sha256": "2969a06d6e0d68a76455da5fdba6d13b0e39ef31722c48d4ee72ec81346f8101",
+      "versionKey": "msgs-2973-classic",
+      "address": {
+        "versionKey": "msgs-2973-classic",
+        "kind": "intro",
+        "branchId": "base",
+        "sourceId": "hero"
+      },
+      "subtitle": "这趟，我来开路！",
+      "take": 1,
+      "approved": false,
+      "sourceCommit": "d499d2b3b947f74f5b10d27b0aa5f228f888cbce",
+      "sourcePr": 21,
+      "permissionSource": "https://github.com/Hubujiu/OpenSha/blob/d499d2b3b947f74f5b10d27b0aa5f228f888cbce/docs/tasks/hero-bundles/H2.md"
+    },
+    {
+      "path": "art/voice/hero/msgs-2973/classic/skill__sk-4835-keep__01.wav",
+      "bytes": 144044,
+      "sha256": "555414e47c9146d0f9d5e3cb6b038b9a661adb1633ee623c75130c37ad1c2d3e",
+      "versionKey": "msgs-2973-classic",
+      "address": {
+        "versionKey": "msgs-2973-classic",
+        "kind": "skill",
+        "branchId": "keep",
+        "sourceId": "printed",
+        "skillId": "sk-4835"
+      },
+      "subtitle": "刀还趁手，再来！",
+      "take": 1,
+      "approved": false,
+      "sourceCommit": "d499d2b3b947f74f5b10d27b0aa5f228f888cbce",
+      "sourcePr": 21,
+      "permissionSource": "https://github.com/Hubujiu/OpenSha/blob/d499d2b3b947f74f5b10d27b0aa5f228f888cbce/docs/tasks/hero-bundles/H2.md"
+    },
+    {
+      "path": "art/voice/hero/msgs-2973/classic/skill__sk-4835-take__01.wav",
+      "bytes": 144044,
+      "sha256": "4bc418051ad24ceef5813b3cc73f14df24fdcc505f7738111995dd82fb8ffd32",
+      "versionKey": "msgs-2973-classic",
+      "address": {
+        "versionKey": "msgs-2973-classic",
+        "kind": "skill",
+        "branchId": "take",
+        "sourceId": "printed",
+        "skillId": "sk-4835"
+      },
+      "subtitle": "这几支箭，我收了！",
+      "take": 1,
+      "approved": false,
+      "sourceCommit": "d499d2b3b947f74f5b10d27b0aa5f228f888cbce",
+      "sourcePr": 21,
+      "permissionSource": "https://github.com/Hubujiu/OpenSha/blob/d499d2b3b947f74f5b10d27b0aa5f228f888cbce/docs/tasks/hero-bundles/H2.md"
+    },
+    {
+      "path": "art/voice/hero/msgs-2973/classic/skill__sk-4835-gift__01.wav",
+      "bytes": 144044,
+      "sha256": "de311d8efd1e0b62c6ba8a5c8ea09402de81e92ad9b98bf44bcf712b70790be9",
+      "versionKey": "msgs-2973-classic",
+      "address": {
+        "versionKey": "msgs-2973-classic",
+        "kind": "skill",
+        "branchId": "gift",
+        "sourceId": "printed",
+        "skillId": "sk-4835"
+      },
+      "subtitle": "兄弟，接稳了！",
+      "take": 1,
+      "approved": false,
+      "sourceCommit": "d499d2b3b947f74f5b10d27b0aa5f228f888cbce",
+      "sourcePr": 21,
+      "permissionSource": "https://github.com/Hubujiu/OpenSha/blob/d499d2b3b947f74f5b10d27b0aa5f228f888cbce/docs/tasks/hero-bundles/H2.md"
+    },
+    {
+      "path": "art/voice/hero/msgs-2973/classic/skill__sk-4835-pass__01.wav",
+      "bytes": 144044,
+      "sha256": "880ee19d91ce5c008356e95881394885489c28425e02bc84f772b25e665f52e7",
+      "versionKey": "msgs-2973-classic",
+      "address": {
+        "versionKey": "msgs-2973-classic",
+        "kind": "skill",
+        "branchId": "pass",
+        "sourceId": "printed",
+        "skillId": "sk-4835"
+      },
+      "subtitle": "替我挡着，我再冲一阵！",
+      "take": 1,
+      "approved": false,
+      "sourceCommit": "d499d2b3b947f74f5b10d27b0aa5f228f888cbce",
+      "sourcePr": 21,
+      "permissionSource": "https://github.com/Hubujiu/OpenSha/blob/d499d2b3b947f74f5b10d27b0aa5f228f888cbce/docs/tasks/hero-bundles/H2.md"
+    },
+    {
+      "path": "art/voice/hero/msgs-2973/classic/death__base__01.wav",
+      "bytes": 144044,
+      "sha256": "a11c04b0f3714fd1deb4b62d68b03bc26fbfcb06a378b1b82c9af009f0692d17",
+      "versionKey": "msgs-2973-classic",
+      "address": {
+        "versionKey": "msgs-2973-classic",
+        "kind": "death",
+        "branchId": "base",
+        "sourceId": "hero"
+      },
+      "subtitle": "这双腿，走不动了……",
+      "take": 1,
+      "approved": false,
+      "sourceCommit": "d499d2b3b947f74f5b10d27b0aa5f228f888cbce",
+      "sourcePr": 21,
+      "permissionSource": "https://github.com/Hubujiu/OpenSha/blob/d499d2b3b947f74f5b10d27b0aa5f228f888cbce/docs/tasks/hero-bundles/H2.md"
+    },
+    {
+      "path": "art/voice/hero/msgs-2973/classic/win__base__01.wav",
+      "bytes": 144044,
+      "sha256": "d0d7f3dcc271d27d8cc51130a91aefb960698534447224d04e7fbba74f131d8a",
+      "versionKey": "msgs-2973-classic",
+      "address": {
+        "versionKey": "msgs-2973-classic",
+        "kind": "win",
+        "branchId": "base",
+        "sourceId": "hero"
+      },
+      "subtitle": "大旗还在，咱们守住了！",
+      "take": 1,
+      "approved": false,
+      "sourceCommit": "d499d2b3b947f74f5b10d27b0aa5f228f888cbce",
+      "sourcePr": 21,
+      "permissionSource": "https://github.com/Hubujiu/OpenSha/blob/d499d2b3b947f74f5b10d27b0aa5f228f888cbce/docs/tasks/hero-bundles/H2.md"
+    },
+    {
+      "path": "art/voice/hero/msgs-3670/classic/intro__base__01.wav",
+      "bytes": 182444,
+      "sha256": "93eb9aaa7da046406fccbe806410046beab1e902254b305ca7d5e8b50ded7106",
+      "versionKey": "msgs-3670-classic",
+      "address": {
+        "versionKey": "msgs-3670-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "此地的百姓，久盼春耕。",
+      "take": 1,
+      "approved": false,
+      "sourceCommit": "1e0637dd43d88f329f368b3306595fe83c055318",
+      "sourcePr": 22,
+      "permissionSource": "https://github.com/Hubujiu/OpenSha/blob/1e0637dd43d88f329f368b3306595fe83c055318/docs/tasks/hero-bundles/H1.md"
+    },
+    {
+      "path": "art/voice/hero/msgs-3670/classic/skill__sk-3674-show__01.wav",
+      "bytes": 182444,
+      "sha256": "da6efeaaa4eaad863c50346d56a532119efe840b3f20c0b7b074e879dac7aee8",
+      "versionKey": "msgs-3670-classic",
+      "address": {
+        "versionKey": "msgs-3670-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "show",
+        "skillId": "sk-3674"
+      },
+      "subtitle": "这封战书，今日送去。",
+      "take": 1,
+      "approved": false,
+      "sourceCommit": "1e0637dd43d88f329f368b3306595fe83c055318",
+      "sourcePr": 22,
+      "permissionSource": "https://github.com/Hubujiu/OpenSha/blob/1e0637dd43d88f329f368b3306595fe83c055318/docs/tasks/hero-bundles/H1.md"
+    },
+    {
+      "path": "art/voice/hero/msgs-3670/classic/skill__sk-3674-duel__01.wav",
+      "bytes": 182444,
+      "sha256": "a3dc781c78a0d34dc109b208c737c106268b49eb29aa3013162fe09927628a02",
+      "versionKey": "msgs-3670-classic",
+      "address": {
+        "versionKey": "msgs-3670-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "duel",
+        "skillId": "sk-3674"
+      },
+      "subtitle": "约期已至，请君赴战。",
+      "take": 1,
+      "approved": false,
+      "sourceCommit": "1e0637dd43d88f329f368b3306595fe83c055318",
+      "sourcePr": 22,
+      "permissionSource": "https://github.com/Hubujiu/OpenSha/blob/1e0637dd43d88f329f368b3306595fe83c055318/docs/tasks/hero-bundles/H1.md"
+    },
+    {
+      "path": "art/voice/hero/msgs-3670/classic/skill__sk-3674-boost__01.wav",
+      "bytes": 182444,
+      "sha256": "0bb40e201fe2e2ae457d7edacc07fcd34096bf777754f295afdf73a756879bd6",
+      "versionKey": "msgs-3670-classic",
+      "address": {
+        "versionKey": "msgs-3670-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "boost",
+        "skillId": "sk-3674"
+      },
+      "subtitle": "再进两步！",
+      "take": 1,
+      "approved": false,
+      "sourceCommit": "1e0637dd43d88f329f368b3306595fe83c055318",
+      "sourcePr": 22,
+      "permissionSource": "https://github.com/Hubujiu/OpenSha/blob/1e0637dd43d88f329f368b3306595fe83c055318/docs/tasks/hero-bundles/H1.md"
+    },
+    {
+      "path": "art/voice/hero/msgs-3670/classic/skill__sk-3674-won__01.wav",
+      "bytes": 182444,
+      "sha256": "142a650d7d1725a79359f0b85a2cedefc05eb69097d2a02b43143e0a1bffb4aa",
+      "versionKey": "msgs-3670-classic",
+      "address": {
+        "versionKey": "msgs-3670-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "won",
+        "skillId": "sk-3674"
+      },
+      "subtitle": "既胜，便取其资。",
+      "take": 1,
+      "approved": false,
+      "sourceCommit": "1e0637dd43d88f329f368b3306595fe83c055318",
+      "sourcePr": 22,
+      "permissionSource": "https://github.com/Hubujiu/OpenSha/blob/1e0637dd43d88f329f368b3306595fe83c055318/docs/tasks/hero-bundles/H1.md"
+    },
+    {
+      "path": "art/voice/hero/msgs-3670/classic/skill__sk-3674-blocked__01.wav",
+      "bytes": 182444,
+      "sha256": "eeea4a32764bed004bdf432523a7a3aa27ccd14ba99af1b03e397ed7bc975af1",
+      "versionKey": "msgs-3670-classic",
+      "address": {
+        "versionKey": "msgs-3670-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "blocked",
+        "skillId": "sk-3674"
+      },
+      "subtitle": "我军失利，守住营门。",
+      "take": 1,
+      "approved": false,
+      "sourceCommit": "1e0637dd43d88f329f368b3306595fe83c055318",
+      "sourcePr": 22,
+      "permissionSource": "https://github.com/Hubujiu/OpenSha/blob/1e0637dd43d88f329f368b3306595fe83c055318/docs/tasks/hero-bundles/H1.md"
+    },
+    {
+      "path": "art/voice/hero/msgs-3670/classic/skill__sk-3676__01.wav",
+      "bytes": 182444,
+      "sha256": "b2ed8ff6d44d532a1a838a9c1023882a2a65ff026fe4612e527e5b6b1f64e37b",
+      "versionKey": "msgs-3670-classic",
+      "address": {
+        "versionKey": "msgs-3670-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-3676"
+      },
+      "subtitle": "开库，把甲发到各营！",
+      "take": 1,
+      "approved": false,
+      "sourceCommit": "1e0637dd43d88f329f368b3306595fe83c055318",
+      "sourcePr": 22,
+      "permissionSource": "https://github.com/Hubujiu/OpenSha/blob/1e0637dd43d88f329f368b3306595fe83c055318/docs/tasks/hero-bundles/H1.md"
+    },
+    {
+      "path": "art/voice/hero/msgs-3670/classic/death__base__01.wav",
+      "bytes": 182444,
+      "sha256": "b577a19fbce72ff410948ca8130a4e3a0fd6ba92743f46b2336bae0d7ad505e5",
+      "versionKey": "msgs-3670-classic",
+      "address": {
+        "versionKey": "msgs-3670-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "山上的路，怕是走不动了。",
+      "take": 1,
+      "approved": false,
+      "sourceCommit": "1e0637dd43d88f329f368b3306595fe83c055318",
+      "sourcePr": 22,
+      "permissionSource": "https://github.com/Hubujiu/OpenSha/blob/1e0637dd43d88f329f368b3306595fe83c055318/docs/tasks/hero-bundles/H1.md"
+    },
+    {
+      "path": "art/voice/hero/msgs-3670/classic/win__base__01.wav",
+      "bytes": 182444,
+      "sha256": "ce2e6beadf96941ec3f697c4edd996b8060e9f084928f56c32d1a6ff98c47900",
+      "versionKey": "msgs-3670-classic",
+      "address": {
+        "versionKey": "msgs-3670-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "明春，两岸都可耕种了。",
+      "take": 1,
+      "approved": false,
+      "sourceCommit": "1e0637dd43d88f329f368b3306595fe83c055318",
+      "sourcePr": 22,
+      "permissionSource": "https://github.com/Hubujiu/OpenSha/blob/1e0637dd43d88f329f368b3306595fe83c055318/docs/tasks/hero-bundles/H1.md"
+    },
+    {
+      "path": "art/voice/hero/msgs-3670/classic/loss__base__01.wav",
+      "bytes": 182444,
+      "sha256": "89f24557430dbb1111347d8c2203f3b1924d951e09d7f4fa1bd4bd99111f2ccd",
+      "versionKey": "msgs-3670-classic",
+      "address": {
+        "versionKey": "msgs-3670-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "先护百姓过江。",
+      "take": 1,
+      "approved": false,
+      "sourceCommit": "1e0637dd43d88f329f368b3306595fe83c055318",
+      "sourcePr": 22,
+      "permissionSource": "https://github.com/Hubujiu/OpenSha/blob/1e0637dd43d88f329f368b3306595fe83c055318/docs/tasks/hero-bundles/H1.md"
+    },
+    {
+      "path": "art/voice/hero/msgs-3670/classic/draw__base__01.wav",
+      "bytes": 182444,
+      "sha256": "c0d4913b86d9e371684f47da136c18e147a81f9ce898751b2f309f8c40938a5b",
+      "versionKey": "msgs-3670-classic",
+      "address": {
+        "versionKey": "msgs-3670-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "今夜，各营止战。",
+      "take": 1,
+      "approved": false,
+      "sourceCommit": "1e0637dd43d88f329f368b3306595fe83c055318",
+      "sourcePr": 22,
+      "permissionSource": "https://github.com/Hubujiu/OpenSha/blob/1e0637dd43d88f329f368b3306595fe83c055318/docs/tasks/hero-bundles/H1.md"
+    },
+    {
+      "path": "art/voice/hero/msgs-4743/classic/intro__base__01.wav",
+      "bytes": 182444,
+      "sha256": "3d7063e9d6d1081b66383b5ffe88fdb47c76d6d1672e06a75ce5a3c6193c6ce3",
+      "versionKey": "msgs-4743-classic",
+      "address": {
+        "versionKey": "msgs-4743-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "江水正涨，传令起航！",
+      "take": 1,
+      "approved": false,
+      "sourceCommit": "1e0637dd43d88f329f368b3306595fe83c055318",
+      "sourcePr": 22,
+      "permissionSource": "https://github.com/Hubujiu/OpenSha/blob/1e0637dd43d88f329f368b3306595fe83c055318/docs/tasks/hero-bundles/H1.md"
+    },
+    {
+      "path": "art/voice/hero/msgs-4743/classic/skill__sk-4744__01.wav",
+      "bytes": 182444,
+      "sha256": "e29c6367be3794d7cc7846ffe2141e613f0bdc86a2dbc12c5bf90e8c3b0840cd",
+      "versionKey": "msgs-4743-classic",
+      "address": {
+        "versionKey": "msgs-4743-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-4744"
+      },
+      "subtitle": "一船下水，百工有功！",
+      "take": 1,
+      "approved": false,
+      "sourceCommit": "1e0637dd43d88f329f368b3306595fe83c055318",
+      "sourcePr": 22,
+      "permissionSource": "https://github.com/Hubujiu/OpenSha/blob/1e0637dd43d88f329f368b3306595fe83c055318/docs/tasks/hero-bundles/H1.md"
+    },
+    {
+      "path": "art/voice/hero/msgs-4743/classic/skill__sk-4745__01.wav",
+      "bytes": 182444,
+      "sha256": "de06647958e66a19f05674577ded1a2e919781f35c5538252e95e3801c6e6848",
+      "versionKey": "msgs-4743-classic",
+      "address": {
+        "versionKey": "msgs-4743-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-4745"
+      },
+      "subtitle": "火筏在前，全军跟上！",
+      "take": 1,
+      "approved": false,
+      "sourceCommit": "1e0637dd43d88f329f368b3306595fe83c055318",
+      "sourcePr": 22,
+      "permissionSource": "https://github.com/Hubujiu/OpenSha/blob/1e0637dd43d88f329f368b3306595fe83c055318/docs/tasks/hero-bundles/H1.md"
+    },
+    {
+      "path": "art/voice/hero/msgs-4743/classic/death__base__01.wav",
+      "bytes": 182444,
+      "sha256": "fd9539817aebe65e6afa12526a04f9f0b0fc676c6a0781d9d2988c27e7f5d352",
+      "versionKey": "msgs-4743-classic",
+      "address": {
+        "versionKey": "msgs-4743-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "扶我，再看一眼江面。",
+      "take": 1,
+      "approved": false,
+      "sourceCommit": "1e0637dd43d88f329f368b3306595fe83c055318",
+      "sourcePr": 22,
+      "permissionSource": "https://github.com/Hubujiu/OpenSha/blob/1e0637dd43d88f329f368b3306595fe83c055318/docs/tasks/hero-bundles/H1.md"
+    },
+    {
+      "path": "art/voice/hero/msgs-4743/classic/win__base__01.wav",
+      "bytes": 182444,
+      "sha256": "ac45305334a499d84f559f32b3200638f57ec39af0d43e359e8cfe12fa9a08b2",
+      "versionKey": "msgs-4743-classic",
+      "address": {
+        "versionKey": "msgs-4743-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "城门开了，收起兵刃！",
+      "take": 1,
+      "approved": false,
+      "sourceCommit": "1e0637dd43d88f329f368b3306595fe83c055318",
+      "sourcePr": 22,
+      "permissionSource": "https://github.com/Hubujiu/OpenSha/blob/1e0637dd43d88f329f368b3306595fe83c055318/docs/tasks/hero-bundles/H1.md"
+    },
+    {
+      "path": "art/voice/hero/msgs-4743/classic/loss__base__01.wav",
+      "bytes": 182444,
+      "sha256": "e995b0ea15c80eec4b1e5cd13bd5d6fce50b48c4d03bb3953f22fc43e1b830df",
+      "versionKey": "msgs-4743-classic",
+      "address": {
+        "versionKey": "msgs-4743-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "退到上游，再造楼船。",
+      "take": 1,
+      "approved": false,
+      "sourceCommit": "1e0637dd43d88f329f368b3306595fe83c055318",
+      "sourcePr": 22,
+      "permissionSource": "https://github.com/Hubujiu/OpenSha/blob/1e0637dd43d88f329f368b3306595fe83c055318/docs/tasks/hero-bundles/H1.md"
+    },
+    {
+      "path": "art/voice/hero/msgs-4743/classic/draw__base__01.wav",
+      "bytes": 182444,
+      "sha256": "c51cdd08424b961c14925f0927283f2a8da61f27cd4d511bfdf2ac2e04f82e9a",
+      "versionKey": "msgs-4743-classic",
+      "address": {
+        "versionKey": "msgs-4743-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "两岸收兵，且听潮声。",
+      "take": 1,
+      "approved": false,
+      "sourceCommit": "1e0637dd43d88f329f368b3306595fe83c055318",
+      "sourcePr": 22,
+      "permissionSource": "https://github.com/Hubujiu/OpenSha/blob/1e0637dd43d88f329f368b3306595fe83c055318/docs/tasks/hero-bundles/H1.md"
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "versionKey": "msgs-3998-classic",
+  "source": "https://github.com/Hubujiu/OpenSha/blob/06619b3713692cf74240b2b2594794b7b22cd968/docs/tasks/hero-bundles/deliveries/msgs-3998.json",
+  "deliverySha256": "d869baa4d7940ea015d956b79522543004231c5468d1c867cacbbc521c9eae85",
+  "mode": "identity-pilot-1-5-msgs-3998-classic",
+  "skills": [
+    "sk-3999",
+    "sk-4000"
+  ],
+  "enabledByDefault": false,
+  "verification": {
+    "identity": "node tools/verify-h3-third.mjs",
+    "behavior": "nsh test tests/h3-third.test.ts",
+    "application": "nsh test H3Third.test.tsx",
+    "seeds": [
+      1
+    ],
+    "variants": [
+      0
+    ],
+    "moves": 176,
+    "negative": [
+      "invalid option",
+      "stale command",
+      "non-owner prompt"
+    ]
+  },
+  "pending": [
+    "independent review",
+    "I2 ranked integration",
+    "portrait rights",
+    "licensed clips",
+    "live playback",
+    "platform"
+  ],
+  "accepted": false,
+  "acceptance": {
+    "status": "开发中",
+    "displayName": "程昱",
+    "version": "经典",
+    "sourceFaction": "魏",
+    "identityFaction": "魏",
+    "sourceModes": [
+      "身份"
+    ],
+    "identity": "经典五人试点",
+    "ranked": "2026 S12 名单内，I2 另验",
+    "report": ".nsh/ci/reports/hero-pilots/msgs-3998-classic.json",
+    "portrait": {
+      "permission": "未获授权",
+      "referenceSha256": "e300385ab493b09ab2b7fed93aee9c751a99f4960bdbf1433d12933c98ae8f71",
+      "assetSha256": null,
+      "layers": null,
+      "cardPlacement": null,
+      "visualComparison": null
+    },
+    "skills": {
+      "sk-3999": {
+        "name": "设伏",
+        "positive": "实局 cancel / set",
+        "negative": "事件提交过期拒绝，存档不变",
+        "branches": [
+          "cancel",
+          "set"
+        ],
+        "unobserved": []
+      },
+      "sk-4000": {
+        "name": "贲育",
+        "positive": "实局 draw / retaliate",
+        "negative": "事件提交过期拒绝，存档不变",
+        "branches": [
+          "draw",
+          "retaliate"
+        ],
+        "unobserved": []
+      }
+    },
+    "derivedSkills": "未登记，待独立复核",
+    "subtitles": [
+      {
+        "pointer": "/voice/0/subtitle",
+        "address": "hero/intro/-/base",
+        "take": 1,
+        "textSha256": "eed212d72f1ce638a091d9a0ec60e8b7f05d7880df633a999a28b95374710201",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/1/subtitle",
+        "address": "hero/death/-/base",
+        "take": 1,
+        "textSha256": "45079ea47c6f139096201b10af2b842054ca5c3d700700b91bdeb71b4ab96ccd",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/2/subtitle",
+        "address": "hero/win/-/base",
+        "take": 1,
+        "textSha256": "8b21d27bf62592d4d191a13cf872de9aa5572e74be26b17efdec74d8aeef0d40",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/3/subtitle",
+        "address": "hero/loss/-/base",
+        "take": 1,
+        "textSha256": "72de8f3164e65eb72974b9a6563b72deac0b84ccade4f5f40e843c5db0618cbf",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/4/subtitle",
+        "address": "hero/draw/-/base",
+        "take": 1,
+        "textSha256": "a4ff648f8ed1bbdfa9a08e6e4e869e1ffca9e1f766e554d2a7f331afb1ee5d30",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/5/subtitle",
+        "address": "printed/skill/sk-3999/set",
+        "take": 1,
+        "textSha256": "5f0725abb7c2d22e18a16e2f11783dff600fca3b4747b43ef8210c2de07cd247",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/6/subtitle",
+        "address": "printed/skill/sk-3999/cancel",
+        "take": 1,
+        "textSha256": "4159de621d2274f8d5a0cd0ce058e047df3724d3c7c43d9e4e03af2d9a7ab47e",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/7/subtitle",
+        "address": "printed/skill/sk-4000/draw",
+        "take": 1,
+        "textSha256": "fdb33e73f9429516784c348cd207e6c8e8f5f6d89a9f04ee17c9d4799c5afc99",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/8/subtitle",
+        "address": "printed/skill/sk-4000/retaliate",
+        "take": 1,
+        "textSha256": "811a5a6c933cf2f3d43801e449aecedfca8420184b2133abeb483dd4a2cf79c8",
+        "review": "待审"
+      }
+    ],
+    "recordings": [],
+    "playback": "pending",
+    "reviewer": null
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "versionKey": "msgs-1065-classic",
+  "source": "https://github.com/Hubujiu/OpenSha/blob/6d14fec44d0359e42f0d26a6db747c6db7de1bcc/docs/tasks/hero-bundles/deliveries/msgs-1065.json",
+  "deliverySha256": "b277e1d39a75bf6b4c3cdc236bf087bc1689c11d27f9a2b6c9d4bbaffbf6aecc",
+  "mode": "identity-pilot-1-5-msgs-1065-classic",
+  "skills": [
+    "sk-4656"
+  ],
+  "enabledByDefault": false,
+  "verification": {
+    "identity": "node tools/verify-h4.mjs",
+    "behavior": "nsh test tests/h4-c26.test.ts",
+    "application": "nsh test H4.test.tsx",
+    "seeds": [
+      0
+    ],
+    "moves": 231,
+    "negative": [
+      "拒绝已选目标、失去距离及错版激活"
+    ]
+  },
+  "pending": [
+    "independent review",
+    "ranked eligibility",
+    "portrait rights",
+    "licensed clips",
+    "live playback",
+    "platform"
+  ],
+  "accepted": false,
+  "acceptance": {
+    "status": "开发中",
+    "displayName": "界典韦",
+    "version": "经典",
+    "sourceFaction": "魏",
+    "identityFaction": "魏",
+    "sourceModes": [
+      "身份"
+    ],
+    "identity": "经典五人试点",
+    "ranked": "S12 无资格，不开放",
+    "report": ".nsh/ci/reports/hero-pilots/msgs-1065-classic.json",
+    "portrait": {
+      "permission": "未获授权",
+      "referenceSha256": null,
+      "assetSha256": null,
+      "layers": null,
+      "cardPlacement": null,
+      "visualComparison": null
+    },
+    "skills": {
+      "sk-4656": {
+        "name": "强袭",
+        "positive": "强袭体力和武器支付",
+        "negative": "拒绝已选目标、失去距离及错版激活",
+        "branches": [
+          "hp",
+          "weapon"
+        ],
+        "unobserved": []
+      }
+    },
+    "derivedSkills": "未登记，待独立复核",
+    "subtitles": [
+      {
+        "pointer": "/voice/0/subtitle",
+        "address": "hero/intro/-/base",
+        "take": 1,
+        "textSha256": "076455638cfaf5f16b9c240240a9f1c4bfdb43f170f9251b71168ede41672619",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/1/subtitle",
+        "address": "hero/death/-/base",
+        "take": 1,
+        "textSha256": "b93504a46897adddb6c2a54a53dadf26e933223132d7d19d02b2c35c12ffc03e",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/2/subtitle",
+        "address": "hero/win/-/base",
+        "take": 1,
+        "textSha256": "d8637a5621d974948045a6fa0e299caeacdb11c7352c5d309cfad5295046d2c5",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/3/subtitle",
+        "address": "hero/loss/-/base",
+        "take": 1,
+        "textSha256": "2a884e65d690fa49f426aad620a924b4bccbb03dff306391d82f717e24af5b37",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/4/subtitle",
+        "address": "hero/draw/-/base",
+        "take": 1,
+        "textSha256": "0de6c34e0deda38e40c02cb28ee9dc86d2b4569c4180d487f212a9eedfb7c9cc",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/5/subtitle",
+        "address": "printed/skill/sk-4656/hp",
+        "take": 1,
+        "textSha256": "e16d3a73adda4b5a175037029450166f28ac11a86bee4923861b7a5cad64ebec",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/6/subtitle",
+        "address": "printed/skill/sk-4656/weapon",
+        "take": 1,
+        "textSha256": "b472efe823e36b6add2d68b67e73d2575dc7e11246e9ef60a9c831d5fb96216c",
+        "review": "待审"
+      }
+    ],
+    "recordings": [],
+    "playback": "pending",
+    "reviewer": null
+  }
+}

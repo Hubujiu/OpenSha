@@ -1,0 +1,114 @@
+{
+  "versionKey": "msgs-2828-classic",
+  "source": "https://github.com/Hubujiu/OpenSha/blob/196384e1c0861a3f55653dcc8fce0f68de568247/docs/tasks/hero-bundles/deliveries/msgs-2828.json",
+  "deliverySha256": "1e639eda204852f0a81b74166100154ed8d7edea0977cf6651d15792008aea4e",
+  "mode": "identity-pilot-1-5-msgs-2828-classic",
+  "skills": [
+    "sk-2829"
+  ],
+  "enabledByDefault": false,
+  "verification": {
+    "identity": "node tools/verify-gifts.mjs",
+    "behavior": "nsh test tests/gifts-pilot.test.ts",
+    "application": "nsh test H108.test.tsx",
+    "seeds": [
+      1
+    ],
+    "policies": [0, 2],
+    "moves": 344,
+    "negative": [
+      "取消、错席、越界选项、不能伤害自己"
+    ]
+  },
+  "pending": [
+    "independent review",
+    "ranked eligibility",
+    "portrait rights",
+    "licensed clips",
+    "live playback",
+    "platform"
+  ],
+  "accepted": false,
+  "acceptance": {
+    "status": "开发中",
+    "displayName": "毛玠",
+    "version": "经典",
+    "sourceFaction": "魏",
+    "identityFaction": "魏",
+    "sourceModes": [
+      "身份"
+    ],
+    "identity": "经典五人试点",
+    "ranked": "待核，不开放",
+    "report": ".nsh/ci/reports/hero-pilots/msgs-2828-classic.json",
+    "portrait": {
+      "permission": "未获授权",
+      "referenceSha256": "01c2574cd7d0ca7076f5e537d63adf1916078f43ee750bced1c017b385068f57",
+      "assetSha256": null,
+      "layers": null,
+      "cardPlacement": null,
+      "visualComparison": null
+    },
+    "skills": {
+      "sk-2829": {
+        "name": "秉清",
+        "positive": "两局含摸牌、盲弃他人手牌、选择本人手牌、放弃后四花色伤害；第14步私选存档恢复",
+        "negative": "取消、错席、越界选项、不能伤害自己",
+        "branches": [
+          "damage",
+          "discard",
+          "draw"
+        ],
+        "unobserved": []
+      }
+    },
+    "derivedSkills": "未登记，待独立复核",
+    "subtitles": [
+      {
+        "pointer": "/lines/0/subtitle",
+        "address": "hero/intro/-/base",
+        "take": 1,
+        "textSha256": "f1016cef204d6eca961e77f4f982c04c6d22ae7180fcf713930a2a7a8266be2a",
+        "review": "待审"
+      },
+      {
+        "pointer": "/lines/1/subtitle",
+        "address": "printed/skill/sk-2829/draw",
+        "take": 1,
+        "textSha256": "d519a9af2977bac6914ab7898ebabedd964911a749e527f94f16621e776b9dd6",
+        "review": "待审"
+      },
+      {
+        "pointer": "/lines/2/subtitle",
+        "address": "printed/skill/sk-2829/discard",
+        "take": 1,
+        "textSha256": "b751b67f9875c359e72d1eb72a8fee190017a662b7491fe70f791381898e30df",
+        "review": "待审"
+      },
+      {
+        "pointer": "/lines/3/subtitle",
+        "address": "printed/skill/sk-2829/damage",
+        "take": 1,
+        "textSha256": "8532f1ec17c60bb12708e1b3c7084686de3b7eaef223165f1ed68d78583942c7",
+        "review": "待审"
+      },
+      {
+        "pointer": "/lines/4/subtitle",
+        "address": "hero/death/-/base",
+        "take": 1,
+        "textSha256": "bd2064203e0eea5e86bfb0bffad2b50afd61aa2600fdccc41e19950158243567",
+        "review": "待审"
+      },
+      {
+        "pointer": "/lines/5/subtitle",
+        "address": "hero/win/-/base",
+        "take": 1,
+        "textSha256": "d19e7a433b18439269759c17d52e6ab2b638939da78687c6ecead4a77f4b3c04",
+        "review": "待审"
+      }
+    ],
+    "recordings": [],
+    "playback": "pending",
+    "reviewer": null
+  }
+}

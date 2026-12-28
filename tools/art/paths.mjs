@@ -9,5 +9,6 @@ export const renderDir="art/heroes";
 
 export function isPortrait(p){
   return p===ref || p===layout || p===control || proofs.includes(p) ||
-    p.startsWith(masterDir+"/") || p.startsWith(renderDir+"/");
+    p.startsWith(masterDir+"/") || p.startsWith(renderDir+"/") ||
+    p.startsWith("docs/art-studio/portraits/");
 }

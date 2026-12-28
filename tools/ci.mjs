@@ -37,7 +37,7 @@ function run(exe,args,log){
   return output;
 }
 
-for(const suite of suites){
+for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
   const start=Date.now();
   if(suite==="code"){
     assert.match(run(nsh,["--version"],"compiler"),/nsh 0\.9\.0 \(24aaed6\)/);
@@ -109,6 +109,7 @@ for(const suite of suites){
   if(suite==="art"){
     run(node,["--test",...artTests],"art-tests");
     run(node,["tools/art/review.mjs",...(pr?[".nsh/ci/changes.json"]:[])],"art");
+    run(node,["tools/art/opening.mjs","--check"],"opening");
   }
   console.log("PASS "+suite+" "+((Date.now()-start)/1000).toFixed(1)+"s");
 }

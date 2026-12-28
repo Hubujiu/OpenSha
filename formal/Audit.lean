@@ -327,3 +327,49 @@ run_cmd do
 #print axioms OpenSha.Usage.cancelled_drink
 #print axioms OpenSha.Ruleset.Portable.order_wire
 #print axioms OpenSha.Ruleset.Portable.clamp_wire
+
+#print axioms OpenSha.Kernel.no_budget_end_play
+#print axioms OpenSha.Kernel.qingjian_ledger
+#print axioms OpenSha.DiscardBudget.strictly_decreases
+#print axioms OpenSha.Kernel.old_exact
+#print axioms OpenSha.DiscardBudget.countdown
+#print axioms OpenSha.DiscardBudget.old_exact
+#print axioms OpenSha.DiscardBudget.consume_blocks
+#print axioms OpenSha.DiscardBudget.laterRoundResets
+
+#print axioms OpenSha.Msgs2846.repeated
+#print axioms OpenSha.Msgs2846.equal
+#print axioms OpenSha.Msgs2846.below
+#print axioms OpenSha.Msgs2846.exhausted
+#print axioms OpenSha.Msgs1642.unrelated
+#print axioms OpenSha.Msgs1642.exhausted
+#print axioms OpenSha.Msgs1642.once
+#print axioms OpenSha.Msgs1642.expired
+
+#print axioms OpenSha.Msgs3300.every_cost
+#print axioms OpenSha.Msgs3300.no_delayed
+#print axioms OpenSha.Msgs3300.allowed
+#print axioms OpenSha.Msgs3300.exact_draw
+
+#print axioms OpenSha.Msgs3170.floor_one
+#print axioms OpenSha.Msgs3170.monotone
+#print axioms OpenSha.Msgs3170.exact_price
+#print axioms OpenSha.Msgs3170.no_duplicate
+
+#print axioms OpenSha.Msgs2731.same_owner
+#print axioms OpenSha.Msgs2731.not_red
+#print axioms OpenSha.Msgs2731.not_used
+#print axioms OpenSha.Msgs2731.miss_only
+
+#print axioms OpenSha.Msgs1532.single
+#print axioms OpenSha.Msgs1532.repeated
+#print axioms OpenSha.Msgs1532.two
+#print axioms OpenSha.Msgs1532.no_hand
+#print axioms OpenSha.Msgs1532.no_repeat
+#print axioms OpenSha.Msgs1532.spade
+#print axioms OpenSha.Msgs1532.nonspade
+
+#print axioms OpenSha.Msgs3338.no_reuse
+#print axioms OpenSha.Msgs3338.black_lock
+#print axioms OpenSha.Msgs3338.wounded
+#print axioms OpenSha.Msgs3338.no_unlink

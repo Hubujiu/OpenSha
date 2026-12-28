@@ -1,3 +1,47 @@
+import {resolveYue,yueDamageStart,yueDamageEnd} from "./abilities/h3-yue.ts";
+import {guanStep} from "./abilities/guan.ts";
+import {qianStep,qianShield} from "./abilities/h2-qian.ts";
+import {jieDaiStep} from "./abilities/h2-jie-dai.ts";
+import {yangBorrow} from "./abilities/h2-yang-borrow.ts";
+import {compareStep} from "./abilities/h2-yang-compare.ts";
+import {finishChenReward} from "./abilities/chen-judge-ledger.ts";
+import {chenStep} from "./abilities/h4b-chen.ts";
+import {resultB} from "./abilities/msgs-3338.ts";
+import {sunLiuStep} from "./abilities/h4c-sun-liu.ts";
+import {hanStep} from "./abilities/h4b-han.ts";
+import {beforeCaoXiu,caoXiuStep} from "./abilities/h4b-cao-xiu.ts";
+import {stepA} from "./abilities/h4a.ts";
+import {stepLou} from "./abilities/lou-runtime.ts";
+import {resolveZhouClassic} from "./abilities/zhou-classic.ts";
+import {caoAngStep,offerKangKai} from "./abilities/caoang.ts";
+import {xiaStep} from "./abilities/xia-closing-pilot.ts";
+import {h4b2Step} from "./abilities/kuai.ts";
+import {offerAmbush,resolveAmbush} from "./abilities/h110-cohort.ts";
+import {mouCaoStep,mouCaoBefore} from "./abilities/h4b-mou-cao.ts";
+import {zhenStep} from "./abilities/h4b-zhen.ts";
+import {chunStep} from "./abilities/h4b-chun.ts";
+import {haoStep} from "./abilities/h4b-hao.ts";
+import {xiaStep as mouXiaStep} from "./abilities/h4b-xia.ts";
+import {offerMao} from "./abilities/msgs-2828.ts";
+import {h4Step} from "./abilities/h4-pilot.ts";
+import {sunAnswer} from "./abilities/h108a.ts";
+import {dengStep} from "./abilities/deng.ts";
+import {onTiming,resolveH207} from "./abilities/h207.ts";
+import {raidStep} from "./abilities/raid-window.ts";
+import {scheduleRaid} from "./use.ts";
+import {resolveGuo} from "./abilities/guo-pilot.ts";
+import {xyStep,xyResult,xyTrick} from "./abilities/xi-yang.ts";
+import {lcStep} from "./abilities/li-cheng.ts";
+import {dzStep,dzBefore} from "./abilities/du-zhong.ts";
+import {caoStep} from "./abilities/cao-pilot.ts";
+import {caiStep} from "./abilities/cai-pilot.ts";
+import {resolvePang} from "./abilities/pang-pilot.ts";
+import {simaStep} from "./abilities/sima-pilot.ts";
+import {resolveLoyalty} from "./abilities/loyalty-window.ts";
+import {pilotStep} from "./abilities/pilot-windows.ts";
+import {resolveRong} from "./abilities/rong.ts";
+import {commitGrant} from "./abilities/msgs-4367.ts";
+import { commitFleet } from "./abilities/msgs-4743.ts";
 import { seizure } from "./abilities/seizure.ts";
 import { endurance } from "./abilities/endurance.ts";
 import { chain } from "./abilities/chain.ts";
@@ -95,6 +139,12 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "control": control(g,e);break;
     case "invasionEnd": closeRaid(g,e);break;
     case "economy": economy(g,e);break;
+    case "mouCao":mouCaoStep(g,e);break;
+    case "zhen":zhenStep(g,e);break;
+    case "chun":chunStep(g,e);break;
+    case "hao":haoStep(g,e);break;
+    case "xia":mouXiaStep(g,e);break;
+    case "lou":stepLou(g,e);break;
     case "payment": payment(g,e);break;
     case "ability": runTalent(g,e);break;
     case "trait":resolveTrait(g,e);break;
@@ -110,11 +160,21 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "bus": runFrame(g,e.frame); break;
     case "closeDrink": if (g.turn.pending) spend(g,"fizzle"); break;
     case "targetCheck": recordTarget(g,e.use); break;
+    case "h207":resolveH207(g,e);break;
+    case "xy": xyStep(g,e); break;
+    case "sun":sunAnswer(g,e.choice);break;
+    case "lc": lcStep(g,e); break;
+    case "bingqing": offerMao(g,e); break;
+    case "deng": dengStep(g,e); break;
+    case "dz": dzStep(g,e); break;
     case "time":
+      if(e.point===useTimings[5])xyTrick(g,e.use);
+      if(g.h207)onTiming(g,e.use,e.point);
       if (e.point === useTimings[3] && g.stack.some(x=>x.kind === "target" && x.use === e.use))
         g.stack.push({kind:"targetCheck",use:e.use});
       trace(g, { point: e.point, actor: e.use.actor, target: e.use.target, card: e.use.card, as: e.use.as });
       if(g.scenario.training && e.point===useTimings[1])trickFee(g,e.use);
+      if(e.point===useTimings[5])offerKangKai(g,e.use);
       break;
     case "cancel":
       emit(g, { type: "cancel", actor: e.use.actor, card: e.use.card, as: e.use.as });
@@ -124,7 +184,10 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "judgeStart": startJudge(g, e.judge); break;
     case "replaceJudge": replaceJudge(g, e.judge, e.revealed, e.seats); break;
     case "swapJudge": swapJudge(g, e); break;
-    case "judgeResult": judgeResult(g, e.judge, e.revealed); break;
+    case "judgeResult":
+      if(e.judge.reason==="定品")resultB(g,e.judge.actor,e.revealed);
+      if(e.judge.reason==="筹策")xyResult(g,e.judge.actor,e.revealed);
+      judgeResult(g, e.judge, e.revealed); break;
     case "transfer": transfer(g, e.use); break;
     case "target": beginTarget(g, e.use); break;
     case "validate": validateTarget(g, e.use); break;
@@ -145,16 +208,51 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "applyDamage":
       if(!e.accepted && ((g.contest && blockHit(g,e.hit)) ||
         (g.scenario.training && transferWound(g,e.hit))))break;
+      if(!e.accepted && mouCaoBefore(g,e.hit))break;
+      if(!e.accepted && beforeCaoXiu(g,e.hit))break;
+      if(!e.accepted && dzBefore(g,e.hit))break;
+      if(!e.ambushChecked && offerAmbush(g,e.hit))break;
+      const yueWitness=yueDamageStart(g,e.hit);
       damage(g,e.hit);
+      yueDamageEnd(g,yueWitness);
       break;
+    case "cohortAmbush": resolveAmbush(g,e.hit);break;
     case "loseHp":
     case "loseMaxHp": lose(g, e); break;
     case "skill": skill(g, e.actor, e.name); break;
     case "afterDamage": afterDamage(g, e); break;
+    case "zhouClassic":resolveZhouClassic(g,e);break;
+    case "caoAng":caoAngStep(g,e);break;
+    case "xiaClosing": xiaStep(g,e);break;
+    case "guan": guanStep(g,e);break;
+    case "h4b2": h4b2Step(g,e);break;
+    case "h4a": stepA(g,e); break;
+    case "caoXiu": caoXiuStep(g,e); break;
+    case "han": hanStep(g,e); break;
+    case "sunLiu": sunLiuStep(g,e); break;
+    case "jieDai": jieDaiStep(g,e); break;
+    case "yue": resolveYue(g,e); break;
+    case "chen": chenStep(g,e); break;
+    case "qianCompare": qianStep(g,e); break;
+    case "qianShield": qianShield(g,e); break;
+    case "yangBorrow": yangBorrow(g,e); break;
+    case "privateCompare": compareStep(g,e); break;
+    case "h4": h4Step(g,e); break;
+    case "raidPay": case "raidAim": case "raidFinish":raidStep(g,e,scheduleRaid);break;
+    case "loyalty": case "collectSlash":resolveLoyalty(g,e);break;
+    case "pilot": pilotStep(g,e); break;
+    case "deathChoice": resolvePang(g,e); break;
+    case "guo": resolveGuo(g,e); break;
+    case "sima": simaStep(g,e); break;
+    case "cai": caiStep(g,e); break;
+    case "cao": caoStep(g,e); break;
+    case "rong": resolveRong(g,e); break;
+    case "grantCommit": commitGrant(g,e.actor,e.cards); break;
+    case "fleetCommit": commitFleet(g,e); break;
     case "selectSkill": selectSkill(g, e); break;
     case "stars": stars(g, e); break;
     case "bequeath": bequeath(g, e); break;
-    case "logSkill": emit(g, { type: "skill", actor: e.actor, name: e.name }); break;
+    case "logSkill": emit(g, { type: "skill", actor: e.actor, name: e.name, ...(e.origin?{origin:e.origin}:{}) }); break;
     case "flag": g.turn.flags.push(e.name); break;
     case "guess": guess(g, e); break;
     case "gift":
@@ -216,7 +314,12 @@ export function resolveEffect(g: Game, e: CardEffect) {
         }
       }
       break;
-    case "draw": if (g.players[e.actor].life !== "dead") draw(g, g.players[e.actor], e.count); break;
+    case "draw": {
+      const start=g.transfers.length;
+      if(g.players[e.actor].life!=="dead")draw(g,g.players[e.actor],e.count);
+      if(e.chenReward)finishChenReward(g,e.actor,e.count,start);
+      break;
+    }
     case "heal": heal(g, g.players[e.actor], e.amount); break;
     case "take": {
       const t = g.players[e.target];

@@ -1,3 +1,9 @@
+import {chenJudgeStart,chenJudgeSwap} from "./abilities/chen-judge-ledger.ts";
+import {dodgeA} from "./abilities/h4a.ts";
+import {h4Judge} from "./abilities/h4-pilot.ts";
+import {finishAmbush} from "./abilities/h110-cohort.ts";
+import {xyEnvy} from "./abilities/xi-yang.ts";
+import {recordDefense} from "./abilities/loyalty-window.ts";
 import { offerRetrial } from "./abilities/endurance.ts";
 import { resolveFate } from "./abilities/sentence.ts";
 import { attached, table, deck, move, delay, processCard, discard, receive } from "./movement.ts";
@@ -40,7 +46,9 @@ export function transfer(g: Game, use: Use) {
 
 export function startJudge(g: Game, judge: Judge) {
   const revealed = takeTop(g);
+  chenJudgeStart(g,judge,revealed);
   if (revealed === null) {
+    const ambush=finishAmbush(g,judge,null);if(ambush)g.stack.push(ambush);
     if (judge.reason==="武魂")resolveFate(g,judge.actor,null);
     if (judge.use) {
       emit(g, { type: "judgement", actor: judge.actor, card: judge.use.card, revealed: null, hit: false });
@@ -84,6 +92,7 @@ export function swapJudge(g: Game, e: Extract<Effect, { kind: "swapJudge" }>) {
   if (e.name === "鬼道") receive(g,p,e.old,table);
   else discard(g,e.old,table);
   processCard(g,e.card,source);
+  chenJudgeSwap(g,e.old,e.card,e.actor);
   if(g.fate?.stage==="chosen" && g.fate.card===e.old)g.fate={...g.fate,card:e.card};
   emit(g, { type: "skill", actor: e.actor, name: e.name });
 }
@@ -106,7 +115,10 @@ export function judgeResult(g: Game, judge: Judge, revealed: CardId) {
       target: actor, damage: e.then.amount, nature: e.then.nature, spread: true, card: use.card });
   } else {
     emit(g, { type: "judge", actor, card: revealed, name: reason });
+    if(reason==="八卦阵" && red)dodgeA(g,actor);
+    const ambush=finishAmbush(g,judge,revealed);if(ambush)after.push(ambush);
     if (reason === "八卦阵" && attack) {
+      if(red && g.loyalty)recordDefense(g,attack);
       if (!red) after.push({ kind: "evade", attack });
       else if ((attack.needed ?? 1) > 1) after.push({ ...attack, needed: attack.needed!-1, helpOffered: false });
       else after.push({ kind: "miss", attack });
@@ -144,6 +156,8 @@ export function judgeResult(g: Game, judge: Judge, revealed: CardId) {
   }
   if (reason==="双雄" || reason === "洛神" && !red) g.stack.push({ kind: "gain", actor, card: revealed });
   trace(g, { point: "判定牌生效后", actor, card: revealed });
+  if(xyEnvy(g,actor,revealed))return;
+  if(h4Judge(g,actor,revealed))return;
   if (has(g.players[actor], "天妒")) {
     pick(g, actor, "天妒 · " + pip(card), [
       { label: "获得判定牌", priority: 2, steps: [{ kind: "gain", actor, card: revealed }] },

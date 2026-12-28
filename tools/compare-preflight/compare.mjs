@@ -1,0 +1,86 @@
+// Isolated host-only private comparison preflight. Not a game action, skill grant,
+// roster registration or a formal replay theorem. The caller authenticates viewer.
+import {createHash,timingSafeEqual} from "node:crypto";
+import {hand,table,trash} from "../../engine/movement.ts";
+import {beginCompare as coreBegin,seal as coreSeal,compareMenu as coreMenu,compareTargets as coreTargets,outcomeOf} from "../../engine/abilities/private-compare.ts";
+import {checkState} from "../../engine/invariants.ts";
+const sha=(x)=>createHash("sha256").update(x).digest("hex");
+const gamePin=(g)=>sha(JSON.stringify(g));
+const safe=(n)=>Number.isSafeInteger(n)&&n>=0;
+const clone=x=>structuredClone(x);
+function eligible(g,owner,target){return safe(owner)&&safe(target)&&g.prompt?.kind==="play"&&g.prompt.actor===owner&&coreTargets(g,owner).includes(target)}
+function bound(g,s){
+  return (s.stage==="owner"||s.stage==="target")&&s.at===g.revision&&s.turn===g.turn.number&&s.seq===g.sequence&&s.binding===gamePin(g)&&eligible(g,s.owner,s.target)&&
+    (s.stage==="owner"?s.step===0&&s.first===undefined:s.step===1&&s.first!==undefined&&g.players[s.owner].hand.includes(s.first));
+}
+export function beginCompare(g,at,owner,target) {
+  if(target===null||!eligible(g,owner,target)||!coreBegin(g,at,owner,target))return null;
+  return {owner,target,at,turn:g.turn.number,seq:g.sequence,binding:gamePin(g),stage:"owner",step:0};
+}
+// Never send Session or its binding digest to the client. Return only the
+// authenticated actor's available IDs, without the other participant's choice.
+export function compareMenu(g,s,viewer){
+  if(!bound(g,s)||viewer!==(s.stage==="owner"?s.owner:s.target))return null;
+  return {at:s.at,step:s.step,actor:viewer,cards:coreMenu(g,s,viewer)};
+}
+export function cancelCompare(g,s,viewer,at,step){
+  // A prospective offer may be withdrawn before either private commitment.
+  // After sealing, the target cannot cancel a mandatory comparison.
+  if(!bound(g,s)||s.stage!=="owner"||viewer!==s.owner||at!==s.at||step!==s.step)return null;
+  return {...s,stage:"closed",step:2,closed:"cancelled"};
+}
+const actualOutcome=outcomeOf;
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+// Re-check the actual effect slice, not self-reported winner or arbitrary
+// card IDs. Non-comparison side effects are not silently attributed to it.
+export function checkCompare(before,after,r){
+  try{
+    const [a,b]=r.cards;
+    if(!eligible(before,r.owner,r.target)||a===b||!before.players[r.owner].hand.includes(a)||!before.players[r.target].hand.includes(b)||!same(r,actualOutcome(before,r.owner,r.target,a,b)))return false;
+    const move=(id,src,dst)=>({id,src,dst,bottom:false});
+    if(!same(after.transfers.slice(0,r.transferStart),before.transfers)||!same(after.transfers.slice(r.transferStart),[
+      move(a,hand(r.owner),table),move(b,hand(r.target),table),move(a,table,trash),move(b,table,trash)]))return false;
+    for(const p of before.players){
+      const expected=p.hand.filter(x=>!(p.seat===r.owner&&x===a)&&!(p.seat===r.target&&x===b));
+      const next=after.players[p.seat];
+      if(!same(next.hand,expected)||!same(next.equipment,p.equipment)||!same(next.storage,p.storage)||!same(next.delays,p.delays)||!same(next.fields,p.fields)||
+         next.hp!==p.hp||next.maxHp!==p.maxHp||next.life!==p.life||next.faceDown!==p.faceDown||next.linked!==p.linked||next.shield!==p.shield)return false;
+    }
+    const events=after.events.filter(e=>e.seq>r.sequenceStart);
+    if(events.length!==2||after.sequence!==r.sequenceStart+2||events.some(e=>e.type!=="reveal"))return false;
+    const [one,two]=events;
+    if(one.type!=="reveal"||two.type!=="reveal"||one.actor!==r.owner||one.card!==a||two.actor!==r.target||two.card!==b)return false;
+    if(!same(after.discardPile,[...before.discardPile,a,b])||!same(after.drawPile,before.drawPile)||!same(after.resolving,before.resolving))return false;
+    checkState(after);
+    return true;
+  }catch{return false}
+}
+export function seal(g,s,authenticatedViewer,c){
+  const menu=compareMenu(g,s,authenticatedViewer);
+  if(!menu||c.actor!==authenticatedViewer||c.at!==menu.at||c.step!==menu.step||!menu.cards.includes(c.card))return {kind:"rejected"};
+  if(s.stage==="owner"){
+    const first=coreSeal(g,s,c.at,authenticatedViewer,c.card);
+    if(first?.kind!=="sealed")return {kind:"rejected"};
+    return {kind:"sealed",session:{...s,stage:"target",step:1,first:first.pending.first}};
+  }
+  if(s.first===undefined||s.first===c.card)return {kind:"rejected"};
+  const next=clone(g);
+  try{
+    const final=coreSeal(next,s,c.at,authenticatedViewer,c.card);
+    if(final?.kind!=="compared"||!checkCompare(g,next,final.outcome))return {kind:"rejected"};
+    return {kind:"compared",session:{owner:s.owner,target:s.target,at:s.at,turn:s.turn,seq:s.seq,binding:s.binding,stage:"closed",step:2,closed:"compared"},game:next,receipt:final.outcome};
+  }catch{return {kind:"rejected"}}
+}
+// Only the host persists the private checkpoint. A trusted external digest
+// pins the actual sealed bytes. It is NOT a client-supplied signature or grant.
+export function checkpoint(s){const text=JSON.stringify(s);return {text,digest:sha(text)}}
+export function restoreCompare(g,text,trustedDigest){
+  try{
+    if(text.length>1000||!(/^[a-f0-9]{64}$/.test(trustedDigest)))return null;
+    if(!timingSafeEqual(Buffer.from(trustedDigest,"hex"),Buffer.from(sha(text),"hex")))return null;
+    const s=JSON.parse(text);
+    const ks=["owner","target","at","turn","seq","binding","stage","step",...(s.stage==="target"?["first"]:[])].sort();
+    if(!same(Object.keys(s).sort(),ks)||!bound(g,s))return null;
+    return s;
+  }catch{return null}
+}

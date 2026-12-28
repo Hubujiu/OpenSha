@@ -1,0 +1,193 @@
+{
+  "versionKey": "msgs-3956-classic",
+  "source": "https://github.com/Hubujiu/OpenSha/blob/06619b3713692cf74240b2b2594794b7b22cd968/docs/tasks/hero-bundles/deliveries/msgs-3956.json",
+  "deliverySha256": "ad74c4a707cd3415a65758dcba38d19e9d3b99f4d17c2a4db00e537182adf417",
+  "mode": "identity-pilot-1-5-msgs-3956-classic",
+  "skills": [
+    "sk-3962",
+    "sk-3963",
+    "sk-3964"
+  ],
+  "enabledByDefault": false,
+  "verification": {
+    "identity": "node tools/verify-h3-third.mjs",
+    "behavior": "nsh test tests/h3-third.test.ts",
+    "application": "nsh test H3Third.test.tsx",
+    "seeds": [
+      1,
+      2
+    ],
+    "variants": [
+      1,
+      0
+    ],
+    "moves": 372,
+    "negative": [
+      "invalid option",
+      "stale command",
+      "non-owner prompt"
+    ]
+  },
+  "pending": [
+    "independent review",
+    "future ranked eligibility",
+    "portrait rights",
+    "licensed clips",
+    "live playback",
+    "platform"
+  ],
+  "accepted": false,
+  "acceptance": {
+    "status": "开发中",
+    "displayName": "戏志才",
+    "version": "经典",
+    "sourceFaction": "魏",
+    "identityFaction": "魏",
+    "sourceModes": [
+      "身份",
+      "欢乐"
+    ],
+    "identity": "经典五人试点",
+    "ranked": "2026 S12 未列入",
+    "report": ".nsh/ci/reports/hero-pilots/msgs-3956-classic.json",
+    "portrait": {
+      "permission": "未获授权",
+      "referenceSha256": "0aeb8294ae3d1c0016d9934e1f295ff4ea913969016bd25874a78bd4eed3b927",
+      "assetSha256": null,
+      "layers": null,
+      "cardPlacement": null,
+      "visualComparison": null
+    },
+    "skills": {
+      "sk-3962": {
+        "name": "天妒",
+        "positive": "实局 base",
+        "negative": "事件提交过期拒绝，存档不变",
+        "branches": [
+          "base"
+        ],
+        "unobserved": []
+      },
+      "sk-3963": {
+        "name": "先辅",
+        "positive": "实局 choose / damage / heal",
+        "negative": "事件提交过期拒绝，存档不变",
+        "branches": [
+          "choose",
+          "damage",
+          "heal"
+        ],
+        "unobserved": []
+      },
+      "sk-3964": {
+        "name": "筹策",
+        "positive": "实局 black / double / judge / red",
+        "negative": "事件提交过期拒绝，存档不变",
+        "branches": [
+          "black",
+          "double",
+          "judge",
+          "red"
+        ],
+        "unobserved": []
+      }
+    },
+    "derivedSkills": "未登记，待独立复核",
+    "subtitles": [
+      {
+        "pointer": "/voice/0/subtitle",
+        "address": "hero/intro/-/base",
+        "take": 1,
+        "textSha256": "a6e4c6c5ba2a51a6bf0919cb93cb271c18489129bea95e0a1ce4b2c513039d52",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/1/subtitle",
+        "address": "printed/skill/sk-3962/base",
+        "take": 1,
+        "textSha256": "6b7ae8cf300cfe5e8a942d3b5b4ae21a92322b8a3977663ec1fa053b53036038",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/2/subtitle",
+        "address": "printed/skill/sk-3963/choose",
+        "take": 1,
+        "textSha256": "39a4fd81ea76fa13471bcecb606a2f3b6b60a2c81c6a83ac7d3941fc93887a02",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/3/subtitle",
+        "address": "printed/skill/sk-3963/damage",
+        "take": 1,
+        "textSha256": "e64d04a0ea54acdad47132e9ee65e62d41eabb7f4f4edf625375b880a109b1ed",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/4/subtitle",
+        "address": "printed/skill/sk-3963/heal",
+        "take": 1,
+        "textSha256": "557fc5b38736d5164e730e0b19b72c7dc0642b129f4ab9facf0e7309fd8967a1",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/5/subtitle",
+        "address": "printed/skill/sk-3964/judge",
+        "take": 1,
+        "textSha256": "897d41b0835e028df74724fb2c801eef950a4cb51147330184db502fe8b36031",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/6/subtitle",
+        "address": "printed/skill/sk-3964/red",
+        "take": 1,
+        "textSha256": "ef4d332e4910a5ce61842e1c1c330e38b041097cacf52ef59de3223b5f757740",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/7/subtitle",
+        "address": "printed/skill/sk-3964/double",
+        "take": 1,
+        "textSha256": "2db92b8caec9f5e8a5d4c3581b844383897011a0e6404c945f47806c827093d3",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/8/subtitle",
+        "address": "printed/skill/sk-3964/black",
+        "take": 1,
+        "textSha256": "70fc4f91634909a4be377aaa8b266bebaec1d62020f3dfe58185cb0e92f0bd3e",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/9/subtitle",
+        "address": "hero/death/-/base",
+        "take": 1,
+        "textSha256": "35d12cd0c9f9860090df3f6f7422da8d197ba563987f8d8902de3620a08732b1",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/10/subtitle",
+        "address": "hero/win/-/base",
+        "take": 1,
+        "textSha256": "b4423387282e8c5fc2887d8124c8f547d77009af5f06404c76db2326ba4901ac",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/11/subtitle",
+        "address": "hero/loss/-/base",
+        "take": 1,
+        "textSha256": "213789c78c0b72c55585913a6e2c9851c8c4a047d6a3b500317dde7777d13284",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/12/subtitle",
+        "address": "hero/draw/-/base",
+        "take": 1,
+        "textSha256": "aa0ba3c76979a6dc081f808a7b998b8ba132e275d7b14a909d3ba73cecc4d1b8",
+        "review": "待审"
+      }
+    ],
+    "recordings": [],
+    "playback": "pending",
+    "reviewer": null
+  }
+}

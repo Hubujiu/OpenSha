@@ -26,9 +26,9 @@ theorem paid_material_allowed {s : Frame} {e : Entry} (ok : accepts s e)
     rcases card with play|play|play <;> simp [Intent.check,play,row] at h
   | some p =>
     rcases card with play|play|play <;> simp [-Test.correct,Intent.check,play,row,cardOrSkill] at h
-    · exact h.1.1.1.1
+    · exact h.1.1.1.2.1
     · exact h.1
-    · exact h.1.1.1
+    · exact h.1.1.2.1
 
 theorem no_proactive_reply {s : Frame} {e : Entry} (ok : accepts s e)
     (play : e.action.kind = 2) :
@@ -60,7 +60,7 @@ theorem legal_slash {s : Frame} {e : Entry} (ok : accepts s e)
     (play : e.action.kind = 2) (slash : tag (effective e.action) = 1) :
     ∃ p, s.people[s.actor]? = some p ∧
       1 ≤ e.action.targets.length ∧ e.action.targets.length ≤ 3 ∧
-      (e.action.targets.length ≠ 1 → (halberd p e.action || s.book.any (·.point == "@selectTarget")) = true) ∧
+      (e.action.targets.length ≠ 1 → (halberd p e.action || s.book.any (·.point == "@selectTarget") || benxiNear s p e.action) = true) ∧
       (0 < s.usage.attacks → extended s p e.action = true) := by
   obtain ⟨p,row,_,sh,_⟩ := play_legal ok play
   unfold shapeArgs at sh
@@ -88,7 +88,7 @@ theorem slash_bounds {s : Frame} {e : Entry} (ok : accepts s e)
   | none => simp [Intent.check,play,row] at h
   | some p =>
     simp [-Test.correct,Intent.check,play,row,cardOrSkill] at h
-    have b := h.1.1.1.2
+    have b := h.1.1.1.2.2
     simp [bounds,play,slash] at b
     exact ⟨p,rfl,b⟩
 

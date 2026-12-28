@@ -1,3 +1,4 @@
+import type {LouStep} from "./abilities/lou-runtime.ts";
 import type { Loan,Exchange,Clash,Seizure } from "./abilities/seizure.ts";
 import type { Endurance,EnduranceDecision } from "./abilities/endurance.ts";
 import type { Hit } from "./abilities/injury.ts";
@@ -53,6 +54,7 @@ export const phaseName: Record<Phase, string> = {
 };
 export type Result = Team | "draw" | "主忠" | "反贼" | "内奸";
 
+import type {HaoOrder,HaoReceipt} from "./abilities/h4b-hao-binding.ts";
 export interface Player {
   seat: Seat;
   team: Team;
@@ -63,6 +65,8 @@ export interface Player {
   silenced?: boolean;
   resent?:boolean;
   mask?:{name:string;skill:string};
+  h4honor?:number;
+  h4gift?:readonly {card:number;receiver:number;turn:number;lost:boolean}[];
   yin?:boolean;
   disabled?:readonly Slot[];
   seized?:Loan;
@@ -77,6 +81,12 @@ export interface Player {
   endurance?:number;
   finalBlow?:true;
   pressure?:number;
+  mountedSilence?:boolean;
+  mouMarks?:number;
+  mouGuardRound?:number;
+  zhenExempt?:readonly number[];
+  chunLost?:number;
+  haoOrders?:readonly HaoOrder[];
   raided?: readonly Seat[];
   orders?: readonly {target:Seat;turn:number}[];
   spent?: readonly string[];
@@ -94,6 +104,7 @@ export interface Player {
 }
 
 export interface Turn {
+  xiaHarm?:number;
   anchor: Seat;
   number: number;
   round: number;
@@ -107,6 +118,7 @@ export interface Turn {
   directed?:number;
   suits?:readonly Suit[];
   reserveWine?:number;
+  atlasWine?:number;
   lockedHand?:Seat;
   bans?:readonly {actor:Seat;target:Seat}[];
   harm?: number;
@@ -129,8 +141,10 @@ export interface Use {
   as?: string;
   judging?: boolean;
   rescuing?: boolean;
+  atlasDrink?: boolean;
   materials?: CardId[];
   element?: Nature;
+  h207Id?:number;
   checkedRedirect?: boolean;
   guarded?:boolean;
   checkedBow?:boolean;
@@ -150,9 +164,10 @@ export type Timing = typeof ruleTimings[number];
 export type Trace = { point: Timing; actor: Seat; target?: Seat | null; card?: CardId; as?: string;
   amount?: number; nature?: Nature };
 export type Option = { label: string; card?: CardId; target?: Seat; cell?:number; priority?: number; steps: Effect[] };
-export type Judge = { actor: Seat; reason: "delay" | "武魂" | "悲歌" | "双雄" | "屯田" | "八卦阵" | "洛神" | "铁骑" | "刚烈" | "暴虐" | "雷击";
-  use?: Use; attack?: Attack; source?: Seat; assist?: Assist };
+export type Judge = { actor: Seat; reason: "定品" | "潜袭" | "筹策" | "delay" | "武魂" | "悲歌" | "双雄" | "屯田" | "八卦阵" | "洛神" | "铁骑" | "刚烈" | "暴虐" | "雷击";
+  use?: Use; attack?: Attack; source?: Seat; assist?: Assist; ambushHit?:DamageEffect };
 export type Attack = { kind: "attack"; source: Seat; target: Seat; card: CardId; damage: number; nature: Nature;
+  h207Id?:number;
   ignoreArmor?: boolean; needed?: number; helpOffered?: boolean; as?: string; materials?: CardId[] };
 
 // Only plain data can be suspended. The head of each response queue has
@@ -176,18 +191,46 @@ export type Prompt =
 export type Action = { actor: Seat; at: number } & (
   | { type: "choose"; index: number }
   | { type: "activate"; name: string }
-  | { type: "play"; card: CardId; target: Seat | null; extra?: Seat[]; as?: string; materials?: CardId[] }
+  | { type: "play"; card: CardId; target: Seat | null; extra?: Seat[]; as?: string; materials?: CardId[]; via?: "msgs-2468-classic/sk-2469" }
   | { type: "recast"; card: CardId }
   | { type: "end" }
   | { type: "discard"; card: CardId }
-  | { type: "respond"; card: CardId; as?: string; materials?: CardId[] }
+  | { type: "respond"; card: CardId; as?: string; materials?: CardId[]; via?: "msgs-2468-classic/sk-2469" }
   | { type: "pass" }
 );
 
 export type Response = Exclude<Prompt, { kind: "play" | "discard" | "draft" | "pick" }>;
 export type Reply = Extract<Action, { type: "respond" }>;
 
+import type {H4Step} from "./abilities/h4-pilot.ts";
+
+import type {XiaStep} from "./abilities/h4b-xia.ts";
+import type {MouTicket,MouConsume,MouDamage} from "./abilities/h4b-mou-cao-binding.ts";
+import type {MouCaoStep} from "./abilities/h4b-mou-cao.ts";
+import type {ZhenStep} from "./abilities/h4b-zhen.ts";
+import type {ChunStep} from "./abilities/h4b-chun.ts";
+import type {HaoStep} from "./abilities/h4b-hao.ts";
 export type Effect =
+  | import("./abilities/zhou-classic.ts").ZhouClassicStep
+  | import("./abilities/caoang.ts").CaoAngStep
+  | import("./abilities/xia-closing-pilot.ts").XiaStep
+  | XiaStep
+  | LouStep
+  | MouCaoStep
+  | ZhenStep
+  | import("./abilities/guan.ts").GuanStep
+  | import("./abilities/kuai.ts").H4B2Step
+  | ChunStep
+  | HaoStep
+  | H4Step
+  | import("./abilities/h4a.ts").H4AStep
+  | import("./abilities/h4b-cao-xiu.ts").CaoXiuStep
+  | import("./abilities/h4b-han.ts").HanStep
+  | import("./abilities/h4c-sun-liu.ts").SunLiuStep
+  | import("./abilities/h4b-chen.ts").ChenStep
+  | import("./abilities/h2-yang-compare.ts").CompareStep
+  | import("./abilities/h2-qian.ts").QianStep
+  | import("./abilities/h2-qian.ts").QianShieldStep
   | Endurance
   | Rage
   | Economy | Payment | Invasion | Seizure
@@ -228,17 +271,38 @@ export type Effect =
   | { kind: "show"; actor: Seat; card: CardId; source: Seat; cause: CardId }
   | { kind: "take"; actor: Seat; target: Seat; card: CardId | null; obtain: boolean }
   | { kind: "discard"; actor: Seat; card: CardId }
-  | { kind: "draw"; actor: Seat; count: number }
+  | { kind: "draw"; actor: Seat; count: number; chenReward?:boolean }
   | { kind: "heal"; actor: Seat; amount: number }
   | { kind: "market"; actor: Seat; card: CardId }
   | { kind: "skill"; actor: Seat; name: string }
-  | { kind: "logSkill"; actor: Seat; name: string }
+  | { kind: "logSkill"; actor: Seat; name: string; origin?:Extract<EventData,{type:"skill"}>["origin"] }
   | { kind: "flag"; name: string }
   | { kind: "afterDamage"; actor: Seat; source: Seat | null; amount: number; card?: CardId; materials?: CardId[];
-      reaction?: "奸雄" | "遗计" | "反馈" | "刚烈" }
+      mouTicket?:number; yangSeq?:number; reaction?: "奸雄" | "遗计" | "反馈" | "刚烈" }
   | { kind: "stars"; actor: Seat; remaining: CardId[]; top: CardId[]; bottom: CardId[];
       look?: number; keep?: number; title?: string; repeat?:boolean }
   | { kind: "bequeath"; actor: Seat; left: number; ids?: CardId[] }
+  | import("./abilities/h2-yang-borrow.ts").YangBorrowStep
+  | import("./abilities/h2-jie-dai.ts").JieDaiStep
+  | import("./abilities/h3-yue.ts").YueStep
+  | import("./abilities/raid-window.ts").RaidEffect
+  | import("./abilities/loyalty-window.ts").LoyaltyEffect
+  | import("./abilities/pilot-windows.ts").PilotEffect
+  | import("./abilities/h207.ts").Choice
+  | {kind:"sun"; choice:"self"|"patient"|"draw"|"pass"}
+  | import("./abilities/li-cheng.ts").LCStep
+  | import("./abilities/xi-yang.ts").XYStep
+  | import("./abilities/msgs-2828.ts").BingEffect
+  | import("./abilities/deng.ts").DengEffect
+  | import("./abilities/du-zhong.ts").DZStep
+  | import("./abilities/pang-pilot.ts").DeathChoice
+  | import("./abilities/guo-pilot.ts").GuoStep
+  | import("./abilities/sima-pilot.ts").SimaChoice
+  | import("./abilities/cai-pilot.ts").CaiStep
+  | import("./abilities/cao-pilot.ts").CaoStep
+  | import("./abilities/rong.ts").RongChoice
+  | { kind:"grantCommit"; actor:Seat; cards:number[] }
+  | { kind: "fleetCommit"; actor:Seat; name:string; targets:Seat[] }
   | { kind: "selectSkill"; name: string; actor: Seat; cards: CardId[]; targets: Seat[] }
   | { kind: "gift"; actor: Seat; target: Seat; cards: CardId[] }
   | { kind: "guess"; actor: Seat; target: Seat; suit?: Suit }
@@ -258,7 +322,8 @@ export type Effect =
   | Attack
   | { kind: "duel"; source: Seat; target: Seat; needed?: number; invasion?: boolean; card?: CardId }
   | DamageEffect
-  | { kind: "applyDamage"; hit: DamageEffect; accepted?: boolean }
+  | { kind: "applyDamage"; hit: DamageEffect; accepted?: boolean; ambushChecked?:boolean }
+  | { kind: "cohortAmbush"; hit:DamageEffect }
   | { kind: "loseHp" | "loseMaxHp"; target: Seat; amount: number }
   | { kind: "extraTurn"; target: Seat }
   | { kind: "rescue"; source: Seat | null; target: Seat; seats: Seat[] };
@@ -270,8 +335,11 @@ export type DamageEffect = {
 };
 
 export type EventData =
-  | { type: "turn" | "death" | "dying" | "selected" | "penalty"; actor: Seat }
-  | { type: "skill"; actor: Seat; name: string }
+  | { type: "turn" | "dying" | "penalty"; actor: Seat }
+  | { type: "death" | "selected"; actor: Seat; voiceOrigins?:readonly import("./voice-origin.ts").LifecycleVoiceOrigin[] }
+  | { type: "skill"; actor: Seat; name: string;
+      origin?:{versionKey:string;skillId:string;sourceId:"printed"|"sk-265"|"sk-3122";branchId:string} |
+        {versionKey:"msgs-3004-classic";skillId:"sk-3007";sourceId:"derived";branchId:"base"} }
   | { type: "take"; actor: Seat; target: Seat; card: CardId | null; obtain: boolean }
   | { type: "judge"; actor: Seat; name: string; card: CardId }
   | { type: "phase" | "skip"; actor: Seat; phase: Phase }
@@ -283,11 +351,64 @@ export type EventData =
   | { type: "absorb"; actor: Seat; amount: number; card: CardId }
   | { type: "damage"; actor: Seat; source: Seat | null; amount: number; nature: Nature }
   | { type: "shuffle" }
-  | { type: "result"; winner: Result };
+  | { type: "result"; winner: Result; voiceOrigins?:readonly import("./voice-origin.ts").LifecycleVoiceOrigin[] };
 
 export type GameEvent = EventData & { seq: number; turn: number };
 
+import type {XiaState,XiaHit} from "./abilities/h4b-xia-binding.ts";
 export interface Game {
+  yuePending?:import('./abilities/h3-yue.ts').YuePending;
+  yueReceipt?:import('./abilities/h3-yue.ts').YueReceipt;
+  yueApplying?:boolean;
+  jieDai?:import('./abilities/msgs-1556.ts').DaiState;
+  jieDaiPaid?:number;
+  yangBorrowClosed?:number[];
+  yangDamage?:import('./abilities/h2-yang-borrow.ts').YangDamage[];
+  yangReceipt?:import('./abilities/h2-yang-borrow.ts').YangReceipt;
+  yangEquipment?:import('./abilities/h2-yang-borrow.ts').YangEquipTicket[];
+  qianAskedTurn?:number;
+  qianDoneTurn?:number;
+  qianShieldReceipt?:import("./abilities/h2-qian.ts").QianShieldReceipt;
+  qianCompare?:import("./abilities/private-compare.ts").ComparePending;
+  qianOutcome?:import("./abilities/private-compare.ts").CompareOutcome;
+  qianWards?:import("./abilities/h2-qian.ts").QianWard[];
+  qianPrevented?:import("./abilities/h2-qian.ts").QianPrevention[];
+  qianExpired?:(import("./abilities/h2-qian.ts").QianWard&{closed:number})[];
+  qianLoss?:import("./abilities/h2-qian.ts").QianLoss[];
+  qianDiscard?:{owner:number;card:number;rngBefore:number;rngAfter:number};
+  privateCompare?:import("./abilities/private-compare.ts").ComparePending;
+  compareOutcome?:import("./abilities/private-compare.ts").CompareOutcome;
+  chenDing?:import("./abilities/chen-judge-ledger.ts").ChenDingState;
+  chenReward?:import("./abilities/chen-judge-ledger.ts").ChenReward;
+  chenJournal?:import("./abilities/chen-judge-ledger.ts").ChenDingEntry[];
+  hanSupplies?:{card:number;target:number}[];
+  mouTickets?:readonly MouTicket[];
+  mouCreated?:MouTicket[];
+  mouConsumed?:MouConsume[];
+  mouDamage?:MouDamage[];
+  qingBatch?:import("./abilities/discard-budget.ts").ClosingBatch;
+  qingLedger?:import("./abilities/discard-budget.ts").RoundLedger;
+  xia?:XiaState;
+  lou14393?:readonly number[];
+  xiaHits?:XiaHit[];
+  mao?:import("./abilities/msgs-2828.ts").MaoState;
+  h109c?:import("./abilities/ma-gift.ts").Mark;
+  h108c?:import("./abilities/h108c.ts").State;
+  h108b?:import("./abilities/h108b.ts").State;
+  h207?:import("./abilities/h207.ts").Window;
+  raid?:import("./abilities/raid-window.ts").RaidState;
+  guo?:import("./abilities/msgs-17464.ts").GuoState;
+  loyalty?:import("./abilities/loyalty-window.ts").LoyaltyState;
+  commandHero?:import("./abilities/msgs-3670.ts").Command;
+  duReward?:{owner:number;holder:number;cards:readonly number[]};
+  h108a?:import("./abilities/h108a.ts").State;
+  xi3956?:import("./abilities/msgs-3956.ts").XiState;
+  lcTraps?:readonly {actor:number;card:number;name:string}[];
+  cai?:import("./abilities/msgs-3807.ts").Cai3807;
+  feint3833?:{actor:number;target:number;turn:number;depth:number};
+  rongResult?:{target:number;branch:string};
+  rongSkips?:number[];
+  atlasRank?: number;
   seed: number;
   scenario: Scenario;
   contest?:ContestState;
@@ -325,6 +446,8 @@ export interface Game {
   modes: number[];
   bonuses: number;
   transfers: Transfer[];
+  haoReceipts?: HaoReceipt[];
+  manDecision?:import("./abilities/msgs-3300.ts").ManDecision;
   initialOrder: number[];
   ticks: Tick[];
   deaths: {victim:Seat; credit:Seat | null; start:number; stop:number}[];

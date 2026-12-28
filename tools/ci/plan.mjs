@@ -10,6 +10,9 @@ export function plan(paths){
   const todo=new Set();
   for(const p of paths){
     if(/^(tools\/ci(\/|\.mjs)|\.github\/workflows\/)/.test(p))return ["code","proof","art"];
+    if(p==="art/studio.ts"||p==="art/studio-records.ts"||p==="art/b01-records.ts"){
+      todo.add("code");todo.add("art");continue;
+    }
     if(p===records||p==="style-review/legacy.json"||p.startsWith("tools/art/")||isPortrait(p)){
       todo.add("art");continue;
     }

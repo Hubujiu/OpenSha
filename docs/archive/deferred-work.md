@@ -1,5 +1,7 @@
 # 后续工作与精确提交
 
+> 本页保留前一轮25将基线收敛时的历史状态。54版累计规则及其注册表、技能/事件基础已在后续成果整合中转为产品实现；当前范围见[统一接入记录](../milestones/completed-work-integration.md)。下表中的“后续/未进入”按原记录时间理解。
+
 本索引保留五人本地试玩收敛时的工作状态。新局交付使用现有 25 将，下面的迁移、更多武将与模式、媒体及工具实验不作为本轮前置条件。原远端分支和 PR 继续保留；完整机器索引见 [deferred-work.json](deferred-work.json)，全部 222 个历史 PR 的头提交和状态见 [pull-requests-before-five-player.json](pull-requests-before-five-player.json)。
 
 ## Noname 交接已经完整归档

@@ -8,7 +8,7 @@ import type { Binding, Guard, Key, Library, PublicSeat, Query, Rule, Signal, Vie
 export const sameKey = (a:Key,b:Key) => a.id === b.id && a.owner === b.owner;
 export function snapshot(g:Game): View {
   const people = g.players.map((p):PublicSeat => ({
-    alive:p.life !== "dead", hp:p.hp, cap:p.maxHp, hand:p.hand.length, general:p.concealed?"":p.general?.name ?? "",
+    alive:p.life !== "dead", hp:p.hp, cap:p.maxHp, hand:p.hand.length, general:p.concealed?"":p.general?.versionKey ?? p.general?.name ?? "",
     equipment:Object.values(p.equipment).map(id=>g.scenario.cards[id].name),
     skills:publicSkills(p),silenced:muted(p),
     linked:p.linked, faceDown:p.faceDown, partner:p.concealed?"":p.partner?.name??"",

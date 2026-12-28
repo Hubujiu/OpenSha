@@ -1,0 +1,52 @@
+{
+  "versionKey": "msgs-13676-classic",
+  "source": "https://github.com/Hubujiu/OpenSha/blob/8f5aaa04243b0adf2a0984d76c307d5eb45b95cb/docs/tasks/hero-bundles/Qingjian-compulsory.md",
+  "sourceRevision": 39231,
+  "mode": "identity-pilot-1-5-msgs-13676-classic",
+  "skills": [
+    "sk-13702",
+    "sk-13704"
+  ],
+  "enabledByDefault": false,
+  "verification": {
+    "identity": "Host-only actual four whole games, 727 moves; exact original #68 trace+save+mutant hashes; native targeted 16/16",
+    "moves": 727,
+    "seeds": [
+      0,
+      8,
+      1,
+      11
+    ],
+    "sourceVerifiedCommit": "8f5aaa04243b0adf2a0984d76c307d5eb45b95cb",
+    "base": "91ee298c75a7d6769b3ffd4b39b25ae726be7ac0",
+    "behavior": "tools/verify-qingjian-migration-host.mjs",
+    "lean": "Source independent full proof; new combined candidate full proof pending"
+  },
+  "accepted": false,
+  "pending": [
+    "new combined fixed candidate full code/proof, remote hosted CI/Windows",
+    "non-compulsory discard and some Ganglie branches, independent review",
+    "portrait rights, independent visual review",
+    "licensed true recordings/actual device playback/subtitle quality",
+    "ranked qualification and complete match"
+  ],
+  "acceptance": {
+    "status": "开发中",
+    "displayName": "谋夏侯惇",
+    "version": "经典",
+    "sourceModes": [
+      "身份"
+    ],
+    "identity": "实际四局源哈希一致；合并候选全量代码和Lean待验",
+    "ranked": "未核资格，关闭",
+    "voice": {
+      "approvedRecording": null,
+      "playback": "未验"
+    },
+    "portrait": {
+      "permission": "未获授权",
+      "assetSha256": null
+    },
+    "independentReview": null
+  }
+}

@@ -1,13 +1,11 @@
 import { Canvas, Image, Text, View, pixelRatio } from "nsh";
 import type { General, Card } from "../engine/cards.ts";
-import { pip } from "../engine/cards.ts";
-import { faces, portraits, smallFaces, smallPortraits } from "../art/assets.ts";
-import pips from "../art/ui/pips.webp";
+import { portraits, smallPortraits } from "../art/assets.ts";
+import { liveFace } from "./live-paper.tsx";
 import tabs from "../art/ui/tabs.webp";
 import jade from "../art/ui/jade.webp";
 
 const heroes = Object.keys(portraits);
-const suits = ["♠","♥","♣","♦"];
 
 export const ink = "#141718";
 export const ivory = "#fff1cc";
@@ -53,24 +51,6 @@ export function hp(value: number, max: number, small = false, vertical = false, 
   </View>;
 }
 
-// Both plates use physical source pixels. A single shared atlas keeps indices
-// identical across platforms, even when the system font has emoji suit glyphs.
 export function face(c: Card, width: number, height: number, selected: boolean, usable: boolean) {
-  const art = (width*pixelRatio()<=168?smallFaces:faces)[c.name], suit = suits.indexOf(c.suit);
-  const radius = Math.max(3,width * .037);
-  return <View style={{ width, height, borderRadius: radius, backgroundColor: "#ecdbb7",
-    boxShadow: selected ? "0 0 16px #ffc252b8" : "0 4px 7px #0804038f", overflow: "hidden" }}>
-    {art ? <Canvas style={{ width,height }} draw={(ctx,box) => {
-      const w = box.width, h = box.height;
-      ctx.drawImage(art,0,0,w,h);
-      if (suit >= 0 && c.rank >= 1 && c.rank <= 13) {
-        ctx.drawImage(pips,56*(c.rank-1),96*suit,56,96,w*12/280,h*.03,w*.2,h*.24);
-      }
-    }}/> : <View class="flex-1 items-center justify-center">
-      <Text style={{ color: ink, fontSize: Math.max(12,width/6) }}>{pip(c)}</Text>
-      <Text style={{ color: ink, fontFamily: brush, fontSize: Math.max(14,width/5) }}>{c.name}</Text>
-    </View>}
-    {selected ? <View class="absolute inset-0" style={{ borderColor:"#ffeb8d", borderWidth: 2.5, borderRadius: radius }}/>
-      : !usable && <View class="absolute inset-0" style={{ backgroundColor: "#16151d47" }}/>}
-  </View>;
+  return liveFace(c,width,height,selected,usable);
 }
