@@ -6,7 +6,9 @@ import {join} from 'node:path';
 import {sourceCandidate,checkPublished,fingerprint,projected} from './evidence.mjs';
 import {costMicros,keyFor,payload,review,validateBatch} from './review.mjs';
 import {reportFor} from './analyze.mjs';
-import {buildSnapshot} from './import.mjs';
+import {buildSnapshot,collect,saveSnapshot} from './import.mjs';
+import {verifyReport} from './report.mjs';
+import {verifySnapshot} from './verify.mjs';
 
 function input(i,text='准备阶段，你可以弃置一张手牌，然后摸两张牌。'){
   return sourceCandidate({id:'skill-'+i,source:{revisionId:i},ruleFingerprint:fingerprint(text),
@@ -134,4 +136,90 @@ test('provider schema and local validator isolate the vocabulary of each rule an
   assert.throws(()=>decodeStructured(wires,{...output,r2:{}}),/count/);
   delete output.r0.flags;
   assert.throws(()=>decodeStructured(wires,output),/dimension/);
+});
+
+
+function fixture(rule){
+  const page=(pageid,title,text)=>({pageid,title,revisions:[{revid:pageid+100,'*':text}]});
+  const inputs=[];
+  const snapshot=buildSnapshot({
+    generalPages:[page(1,'甲','{{武将|武将名=甲|武将包=标准包}}')],
+    skillPages:[page(2,'例','{{技能/武将|技能名=例|所属武将=甲|技能版本=经典|经典技能描述='+rule+'}}')],
+    inventories:['分类:武将','分类:技能'].map(category=>({category,expected:1,enumerated:1,complete:true})),
+  },{observe:(skill,text)=>inputs.push(sourceCandidate(skill,text))});
+  return {inputs,snapshot};
+}
+
+test('placeholder descriptions stay in the denominator without a request or a guessed mechanism',async t=>{
+  const {inputs,snapshot}=fixture('未知');
+  const r=await review(inputs,{work:dir(t),send:true,transport:()=>assert.fail('placeholder was submitted')});
+  assert.equal(r.uniqueInputs,0);
+  assert.equal(r.requests,0);
+  assert.equal(r.chargedMicros,0);
+  assert.deepEqual(r.missing,[{id:inputs[0].skill.id,reason:'source-unavailable'}]);
+  const evidence=reportFor(snapshot,r);
+  assert.equal(verifyReport(snapshot,evidence).unavailable,1);
+  assert.throws(()=>reportFor(snapshot,{...r,missing:[{...r.missing[0],reason:'pending'}]}),/gap/);
+  const output=dir(t);
+  await saveSnapshot(output,{...snapshot,evidence});
+  assert.equal((await verifySnapshot(output,{requireComplete:true})).analysis.missing,1);
+  await assert.rejects(verifySnapshot(output,{requireAnalysis:true}),/Incomplete/);
+});
+
+test('every published mechanism must cite the right clause, version and vocabulary even after offline export',async t=>{
+  const {inputs,snapshot}=fixture('准备阶段，你可以弃置一张牌。然后摸两张牌。');
+  const result=await review(inputs,{work:dir(t),send:true,transport:mock});
+  const evidence=reportFor(snapshot,result);
+  assert.deepEqual(verifyReport(snapshot,evidence),{total:1,analyzed:1,missing:0,unavailable:0,unmapped:0});
+  for(const bad of [
+    x=>x.inventory='a'.repeat(64),x=>x.model='untrusted',x=>x.admission='admitted',
+    x=>x.total++,x=>x.policies.push('unknown'),x=>x.sourceStatus='incomplete',
+    x=>x.analyzed.push(x.analyzed[0]),x=>x.analyzed[0].revision++,
+    x=>x.analyzed[0].facts.atom.find(a=>a[0]==='card.draw')[1]=[0],
+    x=>x.analyzed[0].facts.atom.push(['status.turnOver',[1]]),
+    x=>x.analyzed[0].comment='untrusted extra text',
+  ]){
+    const changed=structuredClone(evidence);bad(changed);
+    assert.throws(()=>verifyReport(snapshot,changed));
+  }
+  const misindexed=structuredClone(snapshot);
+  misindexed.skills[0].index.labels['atom.card.draw']=[99];
+  assert.throws(()=>verifyReport(misindexed,evidence),/coordinates/);
+  const output=dir(t);
+  await saveSnapshot(output,{...snapshot,evidence});
+  assert.equal((await verifySnapshot(output,{requireAnalysis:true})).analysis.analyzed,1);
+  await assert.rejects(saveSnapshot(output,snapshot),/analysis would be lost/);
+  const file=join(output,'evidence.json');
+  assert(!readFileSync(file,'utf8').includes('然后摸'));
+  writeFileSync(file,'{}');
+  await assert.rejects(verifySnapshot(output),/artifact mismatch/);
+});
+
+test('offline publication replays the acquisition and journal without trusting a manually edited export',async t=>{
+  const {WikiClient}=await import('./client.mjs');
+  const {withCheckpoint}=await import('./checkpoint.mjs');
+  const {publish}=await import('./publish.mjs');
+  const home=dir(t),checkpoint=join(home,'raw'),work=join(home,'work'),output=join(home,'output');
+  const page=(pageid,title,text)=>({pageid,title,revisions:[{revid:pageid+100,'*':text}]});
+  const pages=[page(3,'武将图鉴',''),page(1,'甲','{{武将|武将名=甲|武将包=标准包}}'),
+    page(2,'例','{{技能/武将|技能名=例|所属武将=甲|技能版本=经典|经典技能描述=摸两张牌。}}')];
+  const mockClient=new WikiClient();
+  mockClient.request=async p=>{
+    const id=p.cmtitle==='分类:武将'?1:2;
+    return {query:p.cmtitle?{pages:{9:{categoryinfo:{pages:1}}},categorymembers:[{pageid:id,title:pages[id].title}]}:
+      {pages:{page:pages[Number(p.pageids??0)]}}};
+  };
+  const collection=await collect(withCheckpoint(mockClient,checkpoint));
+  assert.deepEqual(collection.failures,[]);
+  const inputs=[];
+  buildSnapshot(collection,{observe:(row,rule)=>inputs.push(sourceCandidate(row,rule))});
+  await review(inputs,{work:join(work,'batches'),send:true,transport:mock});
+  writeFileSync(join(work,'evidence.json'),'invalid');
+  await assert.rejects(publish({checkpoint,work,output:work}),/Separate/);
+  const report=await publish({checkpoint,work,output});
+  assert.equal(report.status,'complete');
+  assert.equal(report.analysis.analyzed,1);
+  const manifest=readFileSync(join(output,'manifest.json'),'utf8');
+  await publish({checkpoint,work,output});
+  assert.equal(readFileSync(join(output,'manifest.json'),'utf8'),manifest);
 });

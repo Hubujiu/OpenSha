@@ -225,10 +225,21 @@ export function skillRepair(source) {
     return 'surplus-color-close';
   if (source.pageId === 2420 && source.revisionId === 43324 && source.title === '尽瘁')
     return 'number-first-peak';
+  if (source.pageId === 2508 && source.revisionId === 38073 && source.title === '绝响')
+    return 'owner-in-mode';
+  if (source.pageId === 13480 && source.revisionId === 25890 && source.title === '集智/谋黄月英')
+    return 'history-in-mode';
 }
 
 function reviewedSkill(page, source) {
   const raw = wikiText(page), repair = skillRepair(source);
+  if (repair === 'owner-in-mode' && raw.includes('|所属武将=嵇康\n') &&
+      raw.includes('|技能版本=嵇康\n|经典技能描述=') && !raw.includes('|嵇康技能描述='))
+    return {text: raw.replace('|技能版本=嵇康\n','|技能版本=经典\n'), repair, declaredVersion: '嵇康'};
+  if (repair === 'history-in-mode' && raw.includes('|所属武将=谋黄月英\n') &&
+      raw.includes('|技能版本=测试服原版\n|经典技能描述=') && !raw.includes('|测试服原版技能描述=') &&
+      raw.includes('|历史版本=测试服原版/精英测试I版\n') && raw.includes('|历史版本=精英测试II版\n'))
+    return {text:raw.replace('|技能版本=测试服原版\n','|技能版本=经典\n'), repair, declaredVersion:'测试服原版'};
   if (repair === 'terminal-table-close' && raw.endsWith('\n|}') &&
       raw.match(/\{\{技能\/武将/g)?.length === 4 &&
       raw.includes('|历史版本=2026年9月修改版'))
@@ -244,7 +255,7 @@ function reviewedSkill(page, source) {
 
 export function parseSkills(page, generals, observe) {
   const source = sourceFor(page);
-  const {text, repair} = reviewedSkill(page, source);
+  const {text, repair, declaredVersion} = reviewedSkill(page, source);
   const candidates = templates(text).filter(item => item.name === '技能/武将');
   if (!candidates.length) throw new Error(`Missing 技能/武将 template: ${page.title}`);
   const result = [], descriptions = [];
@@ -271,7 +282,7 @@ export function parseSkills(page, generals, observe) {
         if (observe) descriptions.push(normalized);
         result.push({
           id: skillIdentity(page.pageid, general.source.pageId, version, historical),
-          ...(historical ? {historical} : {}),
+          ...(historical ? {historical} : declaredVersion ? {declaredVersion} : {}),
           name: plain(args['技能名']), generalId: general.id, generalName: general.name,
           ...(general.inclusion === 'reference' ? {ownerType: 'reference'} : {}),
           version, ordinal: plain(args['技能序号']), derived: ['1', '是', 'true'].includes(plain(args['是衍生技']).toLowerCase()), types,

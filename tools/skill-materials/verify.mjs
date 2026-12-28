@@ -1,10 +1,12 @@
-import {readFile} from 'node:fs/promises';
+import {readFile,readdir} from 'node:fs/promises';
+import {checkIndex} from './evidence.mjs';
+import {verifyReport} from './report.mjs';
 import {createHash} from 'node:crypto';
 import {resolve, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {uniqueRecords, skillIdentity, skillRepair, capabilityPatterns, excludedPacks, referenceRevisions} from './parse.mjs';
 
-export async function verifySnapshot(directory, {requireComplete = false} = {}) {
+export async function verifySnapshot(directory, {requireComplete = false, requireAnalysis = false} = {}) {
   const manifest = JSON.parse(await readFile(resolve(directory, 'manifest.json'), 'utf8'));
   const data = {};
   for (const name of ['generals', 'skills']) {
@@ -36,10 +38,13 @@ export async function verifySnapshot(directory, {requireComplete = false} = {}) 
     if (!Number.isInteger(general.source?.revisionId) || !Number.isInteger(general.source?.pageId)) throw new Error(`Missing general revision: ${general.id}`);
   }
   for (const skill of data.skills) {
+    checkIndex(skill.index);
     if (skill.ownerType !== undefined && skill.ownerType !== 'reference') throw new Error(`Unknown owner type: ${skill.id}`);
     if (generals.get(skill.generalId)?.inclusion !== (skill.ownerType === 'reference' ? 'reference' : 'included')) throw new Error(`Unresolved owner: ${skill.id}`);
     if (!Number.isInteger(skill.source?.revisionId) || !Number.isInteger(skill.source?.pageId)) throw new Error(`Missing skill revision: ${skill.id}`);
     if (skill.repair !== skillRepair(skill.source)) throw new Error(`Unreviewed skill correction: ${skill.id}`);
+    const declared=skill.historical ? undefined : {'owner-in-mode':'嵇康','history-in-mode':'测试服原版'}[skill.repair];
+    if (skill.declaredVersion !== declared || declared && skill.version !== '经典') throw Error('Invalid source mode correction');
     if (skill.id !== skillIdentity(skill.source.pageId, generals.get(skill.generalId).source.pageId, skill.version, skill.historical) ||
         skill.historical !== undefined && (typeof skill.historical !== 'string' || !skill.historical.trim()) ||
         !/^[a-f0-9]{64}$/.test(skill.ruleFingerprint)) throw new Error(`Invalid variant identity: ${skill.id}`);
@@ -68,17 +73,30 @@ export async function verifySnapshot(directory, {requireComplete = false} = {}) 
     const represented = new Set(data.skills.map(item => item.generalId));
     if (data.generals.some(item => item.inclusion === 'unresolved' || item.inclusion === 'included' && !represented.has(item.id))) throw new Error('Incomplete general coverage');
   }
+  if((await readdir(directory)).includes('evidence.json')!==!!manifest.artifacts?.['evidence.json'])
+    throw Error('Missing or untracked analysis artifact');
+  let analysis;
+  if(manifest.artifacts?.['evidence.json']){
+    const body=await readFile(resolve(directory,'evidence.json'));
+    const hash=manifest.artifacts['evidence.json'];
+    if(hash.sha256!==createHash('sha256').update(body).digest('hex')||hash.bytes!==body.length)
+      throw Error('Analysis artifact mismatch');
+    analysis=verifyReport({...data,manifest},JSON.parse(body));
+  }
+  if(requireAnalysis&&(!analysis||analysis.missing||analysis.unmapped||!analysis.total||manifest.status!=='complete'))
+    throw Error('Incomplete analysis or acquisition');
   if (requireComplete && manifest.status !== 'complete') throw new Error(`Source acquisition incomplete: ${manifest.issues.map(item => item.message).join('; ')}`);
-  return {status: manifest.status, counts: manifest.counts, semanticStatus: manifest.semanticStatus};
+  return {status: manifest.status, counts: manifest.counts, semanticStatus: manifest.semanticStatus,...(analysis?{analysis}:{})};
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   const requireComplete = args.includes('--require-complete');
-  const paths = args.filter(item => item !== '--require-complete');
-  if (paths.length > 1) throw new Error('Usage: node verify.mjs [directory] [--require-complete]');
+  const requireAnalysis=args.includes('--require-analysis');
+  const paths = args.filter(item => !['--require-complete','--require-analysis'].includes(item));
+  if (paths.length > 1) throw new Error('Usage: node verify.mjs [directory] [--require-complete] [--require-analysis]');
   const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-  verifySnapshot(resolve(paths[0] ?? resolve(root, 'content/skill-materials')), {requireComplete})
+  verifySnapshot(resolve(paths[0] ?? resolve(root, 'content/skill-materials')), {requireComplete,requireAnalysis})
     .then(result => console.log(JSON.stringify(result, null, 2)))
     .catch(error => { console.error(error.message); process.exitCode = 1; });
 }

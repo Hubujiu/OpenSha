@@ -4,7 +4,7 @@ import {join} from 'node:path';
 
 // The opt-in work directory contains raw wiki text. It is never a snapshot
 // artifact. Reuse it only to finish a single run interrupted between batches.
-export function withCheckpoint(client, directory) {
+export function withCheckpoint(client, directory, {onRead} = {}) {
   const request = client.request.bind(client);
   client.request = async parameters => {
     const url = client.url(parameters).href;
@@ -12,6 +12,7 @@ export function withCheckpoint(client, directory) {
     try {
       const data = JSON.parse(await readFile(file, 'utf8'));
       if (!data.query || data.error) throw new Error('Invalid acquisition checkpoint');
+      await onRead?.(file);
       return data;
     } catch (error) {
       if (error.code !== 'ENOENT') throw error;

@@ -262,3 +262,23 @@ test('reviewed peak fields keep numbered variants and reject the next revision',
   s.revisions[0].revid++;
   assert.throws(()=>parseSkills(s,generals),/Unbalanced/);
 });
+
+test('misplaced owner and history labels retain their original value with the explicit source description',()=>{
+  const records=[
+    [2508,38073,'绝响','嵇康','嵇康',[]],
+    [13480,25890,'集智/谋黄月英','谋黄月英','测试服原版',['测试服原版/精英测试I版','精英测试II版']],
+  ];
+  for(const [id,rev,title,owner,label,history] of records){
+    const generals=new Map([[owner,{...parseGeneral(general),name:owner}]]);
+    const source=page(id,title,['',...history].map(key=>
+      '{{技能/武将\n|技能名=例\n|所属武将='+owner+'\n|'+(key?'历史版本='+key:'技能版本='+label)+'\n|经典技能描述=摸一张牌。\n}}').join('\n'));
+    source.revisions[0].revid=rev;
+    const variants=parseSkills(source,generals);
+    assert.equal(variants.length,history.length+1);
+    assert.equal(variants[0].declaredVersion,label);
+    assert.equal(variants[0].version,'经典');
+    assert.deepEqual(variants.slice(1).map(v=>v.historical),history);
+    source.revisions[0].revid++;
+    assert.throws(()=>parseSkills(source,generals),/Missing/);
+  }
+});

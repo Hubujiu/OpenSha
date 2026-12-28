@@ -4,6 +4,8 @@ import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {withCheckpoint} from './checkpoint.mjs';
 import {WikiClient} from './client.mjs';
+import {indexFor} from './evidence.mjs';
+import {verifyReport} from './report.mjs';
 import {parseGeneral, parseSkills, uniqueRecords, sourceFor, capabilityPatterns, excludedPacks} from './parse.mjs';
 
 export function buildSnapshot({generalPages, skillPages, inventories, failures = [], indexSource = null, fetchedAt}, {observe} = {}) {
@@ -29,7 +31,14 @@ export function buildSnapshot({generalPages, skillPages, inventories, failures =
   }
   let parsedSkillPages = 0;
   for (const page of skillPages) {
-    try { skills.push(...parseSkills(page, byName, observe)); parsedSkillPages++; }
+    try {
+      const parsed=parseSkills(page,byName,(skill,text)=>{
+        skill.index=indexFor(text,skill.types);
+        observe?.(skill,text);
+      });
+      skills.push(...parsed);
+      parsedSkillPages++;
+    }
     catch (error) { issues.push({stage: 'skill-parse', pageId: page.pageid, title: page.title, message: error.message}); }
   }
   const uniqueGenerals = uniqueRecords(generals);
@@ -102,10 +111,18 @@ export async function saveSnapshot(output, snapshot) {
     await writeFile(resolve(output, 'last-attempt.json'), `${JSON.stringify(snapshot.manifest, null, 2)}\n`);
     return {published: false, reason: 'preserved-complete-snapshot'};
   }
+  if(prior?.artifacts?.['evidence.json']&&!snapshot.evidence)
+    throw Error('Existing analysis would be lost. Use a fresh directory or publish with validated evidence.');
+  const lines=rows=>rows.length?'[\n'+rows.map(row=>JSON.stringify(row)).join(',\n')+'\n]':'[]';
   const data = {
     generals: `${JSON.stringify(snapshot.generals, null, 2)}\n`,
-    skills: `${JSON.stringify(snapshot.skills, null, 2)}\n`,
+    skills: `${lines(snapshot.skills)}\n`,
   };
+  if(snapshot.evidence){
+    verifyReport(snapshot,snapshot.evidence);
+    const {analyzed,missing,...info}=snapshot.evidence;
+    data.evidence=JSON.stringify(info).slice(0,-1)+',\n"analyzed":'+lines(analyzed)+',\n"missing":'+lines(missing)+'}\n';
+  }
   const manifest = {...snapshot.manifest, artifacts: Object.fromEntries(Object.entries(data).map(([name, text]) => [
     `${name}.json`, {sha256: createHash('sha256').update(text).digest('hex'), bytes: Buffer.byteLength(text)},
   ]))};

@@ -1,6 +1,6 @@
 import {closeSync,existsSync,mkdirSync,openSync,readFileSync,readdirSync,renameSync,unlinkSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
-import {auditFlags,fingerprint,projected,validateDecision} from './evidence.mjs';
+import {auditFlags,fingerprint,projected,validateDecision,unavailable} from './evidence.mjs';
 
 export const model='gpt-4.1-mini-2025-04-14';
 const instructions=[
@@ -137,8 +137,9 @@ export async function review(rows,options){
   const latch=join(work,'running');
   lock(latch);
   try{
-    const byKey=new Map(rows.map(row=>[keyFor(row),row]));
-    const aliases=new Map(rows.map(row=>[cacheKey(row,pilotPolicy),keyFor(row)])),policies=new Set([policy]);
+    const sources=rows.filter(row=>!unavailable(row.skill));
+    const byKey=new Map(sources.map(row=>[keyFor(row),row]));
+    const aliases=new Map(sources.map(row=>[cacheKey(row,pilotPolicy),keyFor(row)])),policies=new Set([policy]);
     const approved=new Map(),blocked=new Set(),invalid=new Set(),repaired=new Set();
     let charged=0,requests=0,stopped=null;
     const batches=readdirSync(work).filter(s=>/^[a-f0-9]{64}\.json$/.test(s)).sort().map(s=>parse(join(work,s)));
@@ -216,6 +217,10 @@ export async function review(rows,options){
     }
     const analyzed=[],missing=[];
     for(const row of rows){
+      if(unavailable(row.skill)){
+        missing.push({id:row.skill.id,reason:'source-unavailable'});
+        continue;
+      }
       const k=keyFor(row);
       if(approved.has(k))analyzed.push(projected(row,approved.get(k)));
       else missing.push({id:row.skill.id,reason:blocked.has(k)?'uncertain':invalid.has(k)?'invalid':'pending'});

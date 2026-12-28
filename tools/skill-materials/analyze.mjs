@@ -1,11 +1,13 @@
-import {mkdirSync,writeFileSync,renameSync} from 'node:fs';
+import {mkdirSync,writeFileSync,renameSync,statSync} from 'node:fs';
 import {dirname,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {parseArgs} from 'node:util';
 import {WikiClient} from './client.mjs';
 import {withCheckpoint} from './checkpoint.mjs';
 import {buildSnapshot,collect} from './import.mjs';
-import {sourceCandidate,checkPublished,fingerprint} from './evidence.mjs';
+import {sourceCandidate} from './evidence.mjs';
+import {reportFor} from './report.mjs';
+export {reportFor};
 import {review} from './review.mjs';
 
 // Read an in-progress acquisition without issuing network traffic, skipping
@@ -14,29 +16,16 @@ import {review} from './review.mjs';
 export async function cachedMaterials(checkpoint){
   const client=new WikiClient({fetcher:async()=>{throw Error('Network disabled');}});
   client.request=async()=>{throw Error('Awaiting acquisition checkpoint');};
-  const collection=await collect(withCheckpoint(client,checkpoint));
+  let newest=0;
+  const collection=await collect(withCheckpoint(client,checkpoint,{
+    onRead:file=>{newest=Math.max(newest,statSync(file).mtimeMs);},
+  }));
+  // Replaying an unchanged checkpoint must preserve the last collection time.
+  if(newest)collection.fetchedAt=new Date(newest).toISOString();
   const observed=new Map();
   const snapshot=buildSnapshot(collection,{observe:(skill,text)=>observed.set(skill.id,text)});
   const inputs=snapshot.skills.map(skill=>sourceCandidate(skill,observed.get(skill.id)));
   return {collection,snapshot,inputs};
-}
-
-export function reportFor(snapshot,result){
-  const byId=new Map(snapshot.skills.map(skill=>[skill.id,skill]));
-  const checked=new Set();
-  for(const row of result.analyzed){
-    if(!byId.has(row.id)||checked.has(row.id))throw Error('Duplicate or foreign analysis');
-    checkPublished(row,byId.get(row.id));
-    checked.add(row.id);
-  }
-  for(const {id,reason} of result.missing){
-    if(!byId.has(id)||checked.has(id)||!['pending','invalid','uncertain'].includes(reason))throw Error('Invalid gap');
-    checked.add(id);
-  }
-  if(checked.size!==byId.size)throw Error('Incomplete analysis accounting');
-  const inventory=fingerprint(JSON.stringify(snapshot.skills.map(s=>[s.id,s.source.revisionId,s.ruleFingerprint])));
-  return {schema:1,sourceStatus:snapshot.manifest.status,inventory,model:result.model,policy:result.policy,policies:result.policies,
-    admission:'material-only',reviewStatus:'unreviewed',total:checked.size,analyzed:result.analyzed,missing:result.missing};
 }
 
 function output(file,data){
@@ -67,6 +56,7 @@ async function main(){
   const {analyzed,missing,...meta}=result;
   const summary={...meta,sourceStatus:snapshot.manifest.status,counts:snapshot.manifest.counts,
     parsed:analyzed.length,pending:missing.filter(x=>x.reason==='pending').length,
+    unavailable:missing.filter(x=>x.reason==='source-unavailable').length,
     invalid:missing.filter(x=>x.reason==='invalid').length,uncertain:missing.filter(x=>x.reason==='uncertain').length};
   console.log(JSON.stringify(summary));
   if(meta.stopped||summary.invalid||summary.uncertain)process.exitCode=2;

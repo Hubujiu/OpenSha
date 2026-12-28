@@ -86,6 +86,11 @@ export const vocabulary=Object.fromEntries(Object.entries(dimensions).map(([name
 export const auditFlags=['ambiguous','externalSkill','unmapped','numeric','ordering','exception','contradiction'];
 export const fingerprint=value=>createHash('sha256').update(value).digest('hex');
 
+// Preserve placeholders as source gaps. They have a page identity, but
+// there is no rule text on which to ground a paid inference.
+const unavailableFingerprints=new Set(['未知','暂无','暂无描述','待补充','未公布','未公开','待定','？','？？？','?','???'].map(fingerprint));
+export const unavailable=skill=>unavailableFingerprints.has(skill.ruleFingerprint);
+
 export function candidates(description,types){
   if(typeof description!=='string'||!description.trim()||!Array.isArray(types)||types.some(s=>typeof s!=='string'))
     throw Error('Invalid source for evidence');
@@ -96,6 +101,25 @@ export function candidates(description,types){
     if(witnesses.length)terms.push({scope,key,witnesses});
   }
   return {clauses,terms};
+}
+
+// Only positions and vocabulary IDs cross the public boundary. The index
+// covers rejected candidates as well, so a downstream checker can test a
+// selected label against exactly the source clauses that offered it.
+export function indexFor(description,types){
+  const {clauses,terms}=candidates(description,types);
+  return {count:clauses.length,labels:Object.fromEntries(
+    terms.map(({scope,key,witnesses})=>[scope+'.'+key,witnesses]))};
+}
+const allowed=new Set(Object.entries(vocabulary).flatMap(([scope,names])=>names.map(key=>scope+'.'+key)));
+export function checkIndex(index){
+  if(!index||Object.keys(index).sort().join(' ')!=='count labels'||!Number.isSafeInteger(index.count)||index.count<2||
+      !index.labels||Array.isArray(index.labels)||typeof index.labels!=='object')throw Error('Invalid clause index');
+  for(const [code,ids] of Object.entries(index.labels)){
+    if(!allowed.has(code)||!Array.isArray(ids)||!ids.length||
+        ids.some((n,i)=>!Number.isSafeInteger(n)||n<0||n>=index.count||i>0&&n<=ids[i-1]))
+      throw Error('Invalid evidence coordinates');
+  }
 }
 
 export function sourceCandidate(skill,description){
@@ -140,6 +164,14 @@ export function checkPublished(row,skill){
       pairs.some(x=>!Array.isArray(x)||x.length!==2||!vocabulary[name].includes(x[0])||
         !Array.isArray(x[1])||!x[1].length||x[1].some((n,i)=>!Number.isSafeInteger(n)||n<0||i>0&&n<=x[1][i-1])))
       throw Error('Unsupported evidence code or witness');
+  }
+  if(unavailable(skill))throw Error('Unavailable source cannot be analyzed');
+  if(skill.index){
+    checkIndex(skill.index);
+    for(const [scope,pairs] of Object.entries(row.facts))for(const [key,ids] of pairs){
+      if(JSON.stringify(skill.index.labels[scope+'.'+key])!==JSON.stringify(ids))
+        throw Error('Unsupported source witness');
+    }
   }
   if(!row.facts.atom.length&&!row.flags.includes('unmapped'))throw Error('Missing operation evidence');
 }
