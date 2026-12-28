@@ -4,11 +4,15 @@ import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {newMatch,chooseBotAction,submit,perspective,restore,encode,checkState} from "../engine/index.ts";
 import {project,command} from "../engine/kernel.ts";
+import {lordView} from "../engine/abilities/native-lord-source.ts";
+import {lordPairOK,lordChainOK} from "../engine/abilities/native-lord-check.ts";
+import {writeFileSync} from "node:fs";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
 import {printed} from "../engine/abilities/filters.ts";
 import {def} from "../engine/zones.ts";
 import {huomoSkill,zhongHero} from "../engine/abilities/h4c-zhong-binding.ts";
 const ver=zhongHero.versionKey,mode=pilotIdentity(5,ver),reports={},stats={};
+const chains={nonspade:[],spade:[],reject:[],nextPayer:[]},negative=[];
 const digest=x=>createHash("sha256").update(x).digest("hex");
 for(const lane of ["lord-delegated"]){
  const needs=lane==="stored-fan"?["stored-fan-spade"]:["lord-spade","lord-nonspade","lord-decline"];
@@ -55,6 +59,13 @@ for(const lane of ["lord-delegated"]){
     const action=command(a),before=project(g);
     try{m=submit(m,a);checkState(m.state);}catch(e){stat.errors.push({seed,rev:g.revision,action,error:String(e)});console.log("DELEGATED_SOURCE_ERROR "+JSON.stringify(stat.errors.at(-1)));break;}
     steps++;
+    const intervals=seed===6?[["nonspade",5,["activate","choose","nonspade"]]]:[["spade",5,["activate","choose","spade","reward"]],["reject",44,["activate","choose","pass-more","pass-last"]],["nextPayer",70,["activate","choose","pass-more","spade","reward"]]];
+    for(const [key,start,stages] of intervals)if(g.revision>=start&&g.revision<start+stages.length){
+      const stage=stages[g.revision-start],after=project(m.state),events=m.state.events.filter(e=>e.seq>g.sequence&&["skill","respond","play"].includes(e.type)).map(e=>({type:e.type,actor:e.actor,target:e.type==="play"?e.target??null:null,card:e.type==="play"||e.type==="respond"?e.card:0,name:e.type==="skill"?e.name:"",as:e.type==="play"||e.type==="respond"?e.as??"":"",seq:e.seq,turn:e.turn}));
+      const pair={stage,before,after,command:action,bv:lordView(g),av:lordView(m.state),events};
+      if(!lordPairOK(pair)){console.error("LORD_LOCAL_REJECT "+JSON.stringify({key,stage,command:action,bv:pair.bv,av:pair.av,events,transfers:after.transfers,queue:after.pilot.zhongQueued,checked:after.pilot.zhongChecked,journal:after.pilot.zhongJournal,afterPrompt:after.prompt,afterActor:after.actor,afterTurn:after.turn,afterPhase:after.phase}));throw Error("local actual request proof rejected "+key+"/"+stage);}
+      chains[key].push(pair);console.log("LORD_LOCAL_STAGE "+JSON.stringify({key,stage,bv:pair.bv,av:pair.av,command:action,events}));
+    }
     if(lane==="lord-delegated"&&((q.kind==="play"&&a.type==="activate"&&a.name==="激将")||(q.kind==="pick"&&q.title==="激将 · 选择杀的目标")||(q.kind==="assist"&&q.request.kind==="lordAttack")||(q.kind==="pick"&&g.zhongOffer&&pending.some(x=>x.kind==="lord-spade"&&x.action.stamp===g.zhongOffer.token)))){
       const n=project(m.state),record={seed,rev:g.revision,command:action,prompt:q,source:{owner:g.turn.seat,turn:g.turn.number,phase:g.turn.phase,people:before.people.map((x,i)=>({seat:i,general:x.general,life:x.life,role:x.role,hand:x.hand,equipment:x.equipment})),callAllowed:before.callAllowed,slashReply:before.slashReply,aidedTarget:before.aidedTarget,demand:before.demand,usage:before.usage,book:before.book.map(r=>r.point)},next:{prompt:m.state.prompt,transfers:n.transfers,callAllowed:n.callAllowed,slashReply:n.slashReply,aidedTarget:n.aidedTarget,demand:n.demand,queue:n.pilot.zhongQueued,checked:n.pilot.zhongChecked,journal:n.pilot.zhongJournal,events:m.state.events.filter(e=>e.seq>g.sequence)}};console.log("LORD_REQUEST_ACTUAL "+JSON.stringify(record));
     }
@@ -79,3 +90,36 @@ for(const lane of ["lord-delegated"]){
  }
 }
 console.log("DELEGATED_SOURCE_SUMMARY "+JSON.stringify({stats,observed:Object.keys(reports),missing:["stored-fan-spade","lord-spade","lord-nonspade","lord-decline"].filter(k=>!reports[k]),scope:"original legal host only; unobserved remains hold"}));
+
+for(const [key,pairs] of Object.entries(chains))assert.ok(lordChainOK(pairs),key);
+function reject(label,pair,change){const bad=structuredClone(pair);change(bad);assert.equal(lordPairOK(bad),false,label);negative.push({label,pair:bad});}
+const [,choose,spade,reward]=chains.spade,[activate]=chains.spade,[,,passMore,passLast]=chains.reject,[,,,nextPayer]=chains.nextPayer;const non=chains.nonspade[2];
+reject("wrong-menu-lord",activate,p=>p.av.menu[0].lord=0);
+reject("wrong-menu-target",activate,p=>p.av.menu[0].targets[0]=3);
+reject("wrong-menu-order",activate,p=>p.av.menu[0].targets.reverse());
+reject("wrong-allies-order",activate,p=>p.av.menu[0].allies.reverse());
+reject("omitted-menu",activate,p=>p.av.menu=[]);
+reject("wrong-choice",choose,p=>p.command.choice=1);
+reject("wrong-target-request",choose,p=>p.av.ask[0].target=2);
+reject("wrong-first-payer",choose,p=>p.av.ask[0].payer=0);
+reject("omitted-rest",choose,p=>p.av.ask[0].rest=[]);
+reject("missing-skill-event",choose,p=>p.events=[]);
+reject("wrong-request-lord",choose,p=>p.av.ask[0].lord=0);
+reject("pass-skips-next-payer",passMore,p=>p.av.ask=[]);
+reject("pass-replaced-next-payer",passMore,p=>p.av.ask[0].payer=3);
+reject("pass-fake-payment",passMore,p=>p.after.transfers.push({id:6,src:11,dst:2,bottom:false}));
+reject("pass-last-fake-queue",passLast,p=>p.after.pilot.zhongQueued=structuredClone(spade.after.pilot.zhongQueued));
+reject("pass-last-fake-public-use",passLast,p=>p.events=structuredClone(spade.events));
+reject("reply-wrong-payer",spade,p=>p.bv.ask[0].payer=0);
+reject("reply-wrong-physical-owner",spade,p=>p.before.people[2].hand=p.before.people[2].hand.filter(x=>x!==4));
+reject("reply-paid-from-lord",spade,p=>p.after.transfers[0].src=7);
+reject("reply-wrong-used-source",spade,p=>p.after.pilot.zhongQueued[0].source=2);
+reject("reply-fake-event-order",spade,p=>p.events.reverse());
+reject("reply-wrong-public-actor",spade,p=>p.events[1].actor=2);
+reject("reply-missing-source",spade,p=>p.after.pilot.zhongQueued=[]);
+reject("nonspade-false-trigger",non,p=>p.after.pilot.zhongQueued=structuredClone(spade.after.pilot.zhongQueued));
+reject("second-payer-wrong-zone",nextPayer,p=>p.after.transfers[0].src=11);
+reject("reward-wrong-target",reward,p=>p.after.pilot.zhongJournal[0].target=3);
+const cross=structuredClone(chains.nextPayer);cross[3].bv.ask[0].payer=2;assert.equal(lordChainOK(cross),false);
+writeFileSync(process.argv[2]??"lord-local-wire.json",JSON.stringify({chains:Object.entries(chains).map(([name,pairs])=>({name,pairs})),negative,cross}));
+console.log("LORD_LOCAL_PROOF "+JSON.stringify({chains:Object.entries(chains).map(([name,pairs])=>({name,stages:pairs.map(p=>p.stage)})),actual:Object.values(chains).reduce((n,ps)=>n+ps.length,0),negative:negative.map(n=>n.label),crossRejected:true,scope:"original real host local proof; no main Kernel or registration"}));

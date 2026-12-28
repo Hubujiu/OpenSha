@@ -255,3 +255,10 @@ export function validIntent(s: Frame, c: Command) {
   }
   return c.targets.every(t=>allows(s,c,k,s.actor,t));
 }
+
+// Independent source-menu witness for the standard physical Lord declaration.
+// This computes only the existing legal target set, never the user's payment.
+export function lordDeclaredTargets(s:Frame):number[]{
+ const c:Command={actor:s.owner,stamp:s.revision,kind:2,choice:0,costs:[],targets:[],name:"杀"};
+ return ordinary(s,c)?s.people.flatMap((p,i)=>p.life===0&&allows(s,{...c,targets:[i]},1,s.owner,i)?[i]:[]):[];
+}
