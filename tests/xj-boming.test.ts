@@ -109,6 +109,20 @@ test("[msgs-2584-classic-sk-2689] 博名 partial selection or empty deck never g
     choose(g,partial?current(g).options.length-1:0);
     expect(g.prompt).toBe(null);
     expect(g.players[0].hand.length).toBe(partial?4:3);
+    expect(g.events.some(e=>e.type==="skill" && "origin" in e && (e.origin as {branchId:string}).branchId==="draw")).toBe(partial);
     expect(g.xj?.bm).toBe(undefined);
   }
+});
+test("[msgs-2584-classic-sk-2689] 博名 rejects a mismatched revision, duplicate binding and old gift skill",()=>{
+  const g=setup();
+  expect(bind(g,1)).toBe(false);
+  g.xj!.gained=g.turn.number;
+  g.players[0].general={...hero,revision:36610} as typeof hero;
+  const before=JSON.stringify(g);
+  expect(offerBoming(g)).toBe(false);
+  expect(JSON.stringify(g)).toBe(before);
+  g.players[0].general=hero;
+  g.turn.phase="play";
+  g.stack=[{kind:"resume"}];
+  expect(offerBoming(g)).toBe(false);
 });

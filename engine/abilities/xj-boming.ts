@@ -79,13 +79,13 @@ export function pickBoming(g:Board,q:Menu,index:number):boolean{
       open(g,"draw",w.count,seats);
       return true;
     }
-    if(seats.length)announce(g,s.owner,2689,"draw");
     let drew=0;
     for(const i of order)if(seats.includes(i)){
       const before=g.players[i].hand.length;
       draw(g,g.players[i],1);
       if(g.players[i].hand.length>before)drew++;
     }
+    if(drew)announce(g,s.owner,2689,"draw");
     if(drew===w.count)open(g,"use",w.count);
   }else if(!stop){
     const a=plays(g,s.owner)[index];

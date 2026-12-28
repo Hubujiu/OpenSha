@@ -150,3 +150,7 @@ $&`],
   ['  if (c.kind === 2 && k === 3) debits = [0];',`  if(c.kind===0 && before.prompt===2 && catalog[before.boming[c.choice]]?.[0]==="酒")debits=[0];
   else if (c.kind === 2 && k === 3) debits = [0];`]]);
 patch("engine/game.ts",[["  advance(g);","  checkLoss(g);\n$&\n  checkLoss(g);"]]);
+// Journal observers and the private frame must agree even if another
+// general supplies live extension rules. Keep presentation names intact.
+patch("engine/ruleset/core.ts",[
+  ['general:p.concealed?"":p.general?.name ?? ""','general:p.concealed?"":p.general?.versionKey ?? p.general?.name ?? ""']]);
