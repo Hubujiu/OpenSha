@@ -360,6 +360,18 @@ structure SetTicket where
   targets : List Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
+structure DecisionMenu where
+  id : Nat
+  stage : String
+  actor : Nat
+  target : Nat
+  row : Nat
+  column : Nat
+  count : Nat
+  cards : List Nat
+  choices : List Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
 structure StrikeMenu where
   owner : Nat
   target : Nat
@@ -523,6 +535,10 @@ set_option maxRecDepth 2048 in
 structure Pilot where
   queuedDraws? : Option (List DrawTask) := none
   visits? : Option (List DistributionVisit) := none
+  decision? : Option DecisionMenu := none
+  claims? : Option (List Nat) := none
+  consumed? : Option (List Nat) := none
+  issued? : Option (List Nat) := none
   strike? : Option StrikeLedger := none
   reward? : Option RewardLedger := none
   reserve? : Option ReserveWindow := none
@@ -712,8 +728,8 @@ structure Frame where
   atlasRank : Nat
   atlasWine : Nat
   borrowUse : Bool
-  rongBranch : String
-  rongTarget : Nat
+  decisionBranch : String
+  decisionTarget : Nat
   pilot : Pilot
   qing : Qing := {}
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq

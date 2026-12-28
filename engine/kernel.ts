@@ -1,3 +1,5 @@
+import {loadout} from "./intent.ts";
+import {decisionView,decisionResult,decisionMatches} from "./atomic/decision-check.ts";
 import {strikeMatches,strikeView} from "./atomic/strike-check.ts";
 import {rewardState,rewardMatches} from "./atomic/progress-check.ts";
 import {conversionKey,earned,promotionFor,growthFor,tagged,recoveryFor} from "./skill-dsl/progress-book.ts";
@@ -147,6 +149,7 @@ export function project(g: Game) {
       ...(group?{group}:{}),
       ...(waiting.length?{queuedDraws:waiting}:{}),
       ...(g.visits?.length?{visits:g.visits}:{}),
+      ...decisionView(g,first),
       ...(strike?{strike}:{}),
       ...(reward?{reward}:{}),
       ...reserveState(g),
@@ -259,7 +262,7 @@ export function project(g: Game) {
       extra:g.useRecord?.window.quota??0,boost:g.useRecord?.window.boost??false,
       banned:g.useRecord?.ban.cards??[],...receiptCards(g),
     },
-    rongBranch:g.rongResult?.branch??"",rongTarget:g.rongResult?.target??0,
+    ...decisionResult(g),
     atlasRank:g.atlasRank??0,atlasWine:g.turn.atlasWine??0,borrowUse:q?.kind==="borrow",
     book:g.rules.rules, ruleMarks:g.ruleMarks, journal:g.journal,
     revision:g.revision, turn:g.turn.number, phase:phases.indexOf(g.turn.phase), owner:g.turn.seat,
@@ -301,6 +304,7 @@ const heroes = new Map<string,number>([...roster,...pilotRoster].map(h=>[h.name,
 heroes.set("",0);
 const canSkip = (s:Frame) => !!s.people[s.actor] && !!skipPhase(visible(s,s.people[s.actor],s.actor),s.flags,"discard");
 export function checkOpening(s: Frame) {
+  requireRule(!s.pilot.decision&&!s.pilot.issued&&!s.decisionBranch&&s.decisionTarget===0&&!s.pilot.claims&&!s.pilot.consumed,"initial sealed ledger");
   requireRule(!s.pilot.strike,"initial strike ledger");
   requireRule(!s.pilot.reward,"initial reward ledger");
   requireRule(!s.pilot.reserve&&!s.pilot.reserveCue&&!s.pilot.namedCards&&!s.pilot.pledges&&!s.pilot.polarity,"initial reserve ledger");
@@ -757,6 +761,21 @@ function patientAtGrowth(s:Frame,t:Frame,patients:readonly number[]){
   for(const d of changes.slice(0,prefix))v=trialVitals(v,d,false);
   return v.life===0 && v.hp<v.cap;
 }
+// Public rule observations can precede the end of a turn within the
+// same submission. Check the complete ordered loadout even if this pack
+// never queries a particular skill and never suspends at that point.
+function journalLoadouts(s:Frame,t:Frame){
+  return t.journal.every(obs=>{
+    if(obs==="finish"||"step" in obs)return true;
+    const v="begin" in obs?obs.begin.initial:"query" in obs?obs.query.view:obs.output.view;
+    const phase=v.turn===s.turn&&s.turn!==t.turn?s:t;
+    return v.turn>=s.turn&&v.turn<=t.turn&&v.people.length===t.people.length&&v.people.every((p,i)=>{
+      const state=phase.people[i];
+      return !!state&&!p.silenced&&!p.partner&&p.general===t.people[i].general&&
+        sameData(p.skills??[],loadout(p.general,state.awakened||state.returned,!!phase.pilot.silenced?.includes(i)));
+    });
+  });
+}
 export function certify(before: Frame, next: Frame, c: Command) {
   const tag=before.pilot.tag,target=before.pilot.silenceTarget;
   requireRule(installMatches(before,next,c),"equipment grant lifetime");
@@ -770,9 +789,11 @@ export function certify(before: Frame, next: Frame, c: Command) {
     (!applying || next.pilot.silenceTarget===target && next.turn===before.turn) &&
     (tag!=="sealPlan" || target===next.actor && next.turn===before.turn) &&
     sameData(next.pilot.silenced??[],expected),"suppression lifetime");
+  requireRule(decisionMatches(before,next,c),"sealed decision or physical payment");
   requireRule(strikeMatches(before,next,c),"targeted strike receipt");
   requireRule(useLedger(before,next,c),"turn use ledger");
   requireRule(sameData(before.book,next.book),"changed rule pack");
+  requireRule(journalLoadouts(before,next),"public skill journal loadout");
   const paid=(c.kind===2 || c.kind===6) && !!tagged(c.choice);
   const uses=before.pilot.yizan+Number(paid);
   const wake=next.people.some((p,i)=>{

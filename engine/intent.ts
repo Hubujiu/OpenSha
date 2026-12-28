@@ -16,7 +16,7 @@ import {meetsThreshold} from "./atomic/history.ts";
 import {normalizeStrike,weaponlessKey} from "./skill-dsl/strike-book.ts";
 import {giftFlag,giftKey,hasSum} from "./skill-dsl/gift-book.ts";
 import {equipFor,vacancies} from "./skill-dsl/staged-book.ts";
-import {rongKey,zhangNi} from "./abilities/rong-binding.ts";
+import {matrixAction,faceFor,faceAt} from "./skill-dsl/decision-book.ts";
 import { aliasOf,permission,hasPolicy,decide,inRange,rangeModified,cardAllowance } from "./ruleset/permissions.ts";
 import { afterPayment, statQuery, activeName, canInvoke, distanceQuery } from "./ruleset/core.ts";
 import type { View } from "./ruleset/language.ts";
@@ -35,12 +35,15 @@ const familyByName=new Map<string,typeof families[number]>(catalog.map(row=>[row
 // Reconstruct from the validated public frame. Never trust the skill names
 // inside the extension journal as evidence of a grant.
 const locked=new Set<string>(compulsory);
-export function visible(s:Frame,p:Person,i:number) {
-  let names=skills.get(p.general)??[];
-  if(p.awakened || p.returned)for(const r of progressions)if(names.includes(r.source)){
+export function loadout(general:string,changed:boolean,suppressed:boolean){
+  let names=skills.get(general)??[];
+  if(changed)for(const r of progressions)if(names.includes(r.source)){
     names=[...names.filter(k=>k!==r.revoke),r.grant];
   }
-  return s.pilot.silenced?.includes(i)?names.filter(k=>locked.has(k)):names;
+  return suppressed?names.filter(k=>locked.has(k)):names;
+}
+export function visible(s:Frame,p:Person,i:number) {
+  return loadout(p.general,p.awakened||p.returned,!!s.pilot.silenced?.includes(i));
 }
 const has = (s: Frame, p: Person, skill: string) =>
   visible(s,p,s.people.indexOf(p)).includes(skill);
@@ -69,8 +72,9 @@ export function material(s: Frame, p: Person, c: Command): boolean {
   const [raw,group,ink] = catalog[i];
   const key=weaponlessKey(p.general);
   const normalized=normalizeStrike(!!key&&has(s,p,key),!!equipped(p),raw);
+  const filter=faceFor(p.general);
   const name=normalized!==raw?normalized:
-    p.general===zhangNi && p.hp===1 && raw==="闪"?"杀":held(p,i) && s.book.some(r=>r.point==="@cardName")?
+    filter&&has(s,p,filter.key)?faceAt(filter,p.hp,raw):held(p,i) && s.book.some(r=>r.point==="@cardName")?
     aliasOf(s.book,rulesView(s),s.actor,{name:raw,family:families[group]}):raw;
   if(c.kind===3)return !c.name && held(p,i) && name==="铁索连环";
   const suit=s.book.some(r=>r.point==="@suit")?
@@ -292,7 +296,9 @@ function activate(s: Frame, p: Person, name: string) {
   if(group)return setAllowed(s,group);
   const offer=offerFor(name);
   if(offer)return offerAllowed(s,offer);
-  if(name===rongKey)return p.general===zhangNi && s.actor===s.owner && s.people.some(t=>t!==p && t.life===0);
+  const matrix=matrixAction(name);
+  if(matrix)return p.general===matrix.versionKey&&has(s,p,name)&&s.phase===3&&p.life===0&&!s.flags.includes(name)&&
+    s.actor===s.owner&&s.people.some(t=>t!==p&&t.life===0);
   if (name.startsWith("rule#")) return s.book.some(r=>activeName(r.id) === name && canInvoke(r,s.actor,rulesView(s),s.flags));
   const program=actionProgram(name);
   if(!program || s.owner!==s.actor || s.phase!==3 || p.life!==0 || p.hand.length<program.minHand)return false;

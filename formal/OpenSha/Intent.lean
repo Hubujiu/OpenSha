@@ -1,3 +1,4 @@
+import OpenSha.DecisionBook
 import OpenSha.StrikeBook
 import OpenSha.StagedBook
 import OpenSha.ProgressBook
@@ -127,8 +128,9 @@ def red (s : Frame) (id : Nat) := suit s id == 1 || suit s id == 3
 create equipment or alter the ownership ledger of the original card. -/
 def aliasOf (s : Frame) (p : Person) (id : Nat) :=
   let raw := Deck.face id
-  if p.general == "msgs-13237-classic" && p.hp == 1 && raw == "闪" then "杀"
-  else if (Strike.lookup p.general).any (fun a => a.scope == "onlyTarget" && has s s.actor p a.key) &&
+  if let some a := (Decision.filterFace p.general).filter (fun a => has s s.actor p a.key) then
+    Decision.asFace a true p.hp.toNat raw
+  else if (Strike.lookup p.general).any (fun (candidate : Strike.Program) => candidate.scope == "onlyTarget" && has s s.actor p candidate.key) &&
       weapon p == "" && (raw == "火杀" || raw == "雷杀") then "杀"
   else if held p id && s.book.any (·.point == "@cardName") then
     let e := Ruleset.Signal.mk "@cardName" s.actor none raw (family raw) 0 none
@@ -620,8 +622,9 @@ def activate (s : Frame) (p : Person) (name : String) :=
        ((Staged.equip p.general).any fun a => a.key == name && has s s.actor p name && s.actor == s.owner &&
          s.phase == 3 && !s.pilot.spent &&
          s.people.any (fun t => t.life == 0 && !(Staged.vacancies a.slots t.slots []).isEmpty)) ||
-       (name == "msgs-13237-classic/sk-13244" && p.general == "msgs-13237-classic" &&
-       s.actor == s.owner && (s.people.filter (·.life == 0)).length > 1) ||
+       ((Decision.matrix p.general).any fun a => name == a.key && has s s.actor p name &&
+         s.actor == s.owner && s.phase == 3 && p.life == 0 && !s.flags.contains name &&
+         (s.people.filter (·.life == 0)).length > 1) ||
        ((Field.byGrant name).any fun a => p.general == a.version && s.actor == s.owner && s.phase == 3 &&
         Field.allowed a p.fields.length p.awakened s.flags
           (s.people.any (fun t => t.life == 0 && (!t.equipment.isEmpty || !t.delays.isEmpty)))) ||

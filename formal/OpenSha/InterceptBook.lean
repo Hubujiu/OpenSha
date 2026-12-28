@@ -4,7 +4,7 @@ import OpenSha.Intercept
 namespace OpenSha.Intercept
 
 def book : List Plan := [
-  ⟨600001,"msgs-3170-classic","msgs-3170-classic/sk-3173",.distance false none⟩,
+  ⟨600001,"msgs-3170-classic","msgs-3170-classic/sk-3173",.distance true none⟩,
   ⟨600002,"msgs-1556-classic","msgs-1556-classic/sk-4778",.distance true (some 1)⟩,
   ⟨600003,"msgs-3170-classic","msgs-3170-classic/sk-3174",.enhance ["slash","direct","weapon"] none [.discard,.weapon] [.add 1]⟩,
   ⟨600004,"msgs-1541-classic","msgs-1541-classic/sk-1540",.replace ["slash","direct","useFrame","adjacent","supply"] "notHeart" 1⟩,

@@ -27,7 +27,7 @@ import {runStaged} from "./atomic/staged.ts";
 import {scheduleExtended} from "./use.ts";
 import {runReaction,finishTest,watchTarget} from "./atomic/reactions.ts";
 import {caiStep} from "./abilities/cai-pilot.ts";
-import {resolveRong} from "./abilities/rong.ts";
+import {resolveDecision} from "./atomic/decisions.ts";
 import { seizure } from "./abilities/seizure.ts";
 import { endurance } from "./abilities/endurance.ts";
 import { chain } from "./abilities/chain.ts";
@@ -222,7 +222,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "setStep": case "drawExchange": runSet(g,e); break;
     case "cai": caiStep(g,e); break;
     case "offer": runOffer(g,e); break;
-    case "rong": resolveRong(g,e); break;
+    case "decisionChoice": resolveDecision(g,e); break;
     case "selectSkill": selectSkill(g, e); break;
     case "stars": stars(g, e); break;
     case "eventCondition":eventCondition(g,e);break;

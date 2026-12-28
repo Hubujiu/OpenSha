@@ -289,7 +289,7 @@ export type Effect =
   | import("./atomic/gifts.ts").GiftStep
   | import("./atomic/sets.ts").SetStep
   | import("./abilities/cai-pilot.ts").CaiStep
-  | import("./abilities/rong.ts").RongChoice
+  | import("./atomic/decisions.ts").DecisionChoice
   | { kind: "selectSkill"; name: string; actor: Seat; cards: CardId[]; targets: Seat[] }
   | { kind: "gift"; actor: Seat; target: Seat; cards: CardId[] }
   | import("./atomic/actions.ts").ProgramStep
@@ -400,8 +400,9 @@ export interface Game {
   hiddenNames?:readonly import("./atomic/reserves.ts").RecordName[];
   cai?:import("./abilities/msgs-3807.ts").Cai3807;
   inspection?:{id:number;actor:number;target:number;turn:number;depth:number};
-  rongResult?:{target:number;branch:string};
-  rongSkips?:number[];
+  decisionResult?:import("./atomic/decisions.ts").DecisionResult;
+  drawClaims?:number[];
+  consumedDraws?:number[];
   atlasRank?: number;
   seed: number;
   scenario: Scenario;

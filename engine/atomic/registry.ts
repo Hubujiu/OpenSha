@@ -11,6 +11,8 @@ export type EventCapability = "recordChoice"|"sampleOwned"|"useEquipment"|"shiel
   "ifHandBelow"|"turnOver"|"giveUpTo"|"choose"|"claim"|"take"|"arrangeTop"|"judge"|"turnBonus"|
   "distribute"|"nextPoint"|"again"|"resolveStrike"|"resumeUse";
 
+export type DecisionCapability="sealedMatrix"|"assignDamage"|"blindSource"|"returnLimit"|"deferDraw"|"conditionalFace"|"singlePrinted";
+
 export type StrikeCapability="bindTarget"|"sealPlan"|"counterPlan"|"silenceSeat"|"denyEvade"|"opaqueTake"|"recordSuit"|"normalizeStrike"|"reserveReveal"|"matchBonus"|"denySuit"|"expireSuits";
 
 export type StagedCapability="bookmarkCard"|"carryToPlay"|"adjustRank"|"printedOffset"|"scopeTarget"|"slotQueue"|"installNext"|"resumeQueue"|"paidRadius"|"captureFirst"|"primaryVictim"|"spendAim"|"settleHit";
@@ -40,7 +42,7 @@ export type HistoryCapability = "countUse"|"onCount"|"atClose"|"denyResponse"|"a
 
 export type Capability = Readonly<{
   id:string;
-  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability|ChallengeCapability|InterceptCapability|TransferCapability|SetCapability|OfferCapability|FieldCapability|GiftCapability|ReactionCapability|ReserveCapability|ProgressCapability|StagedCapability|StrikeCapability;
+  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability|ChallengeCapability|InterceptCapability|TransferCapability|SetCapability|OfferCapability|FieldCapability|GiftCapability|ReactionCapability|ReserveCapability|ProgressCapability|StagedCapability|StrikeCapability|DecisionCapability;
   reads:readonly string[];
   writes:readonly string[];
   suspends:boolean;
@@ -49,6 +51,20 @@ export type Capability = Readonly<{
 }>;
 
 const definitions:Capability[]=[
+  {id:"choice.sealedMatrix",operation:"sealedMatrix",reads:["owner","target","answers"],writes:["row","column","prompt"],suspends:true,
+    contracts:["OpenSha.Decision.hidden_row","OpenSha.Decision.chosen_pair"],boundary:"Seal the row until the other living seat has committed its reply."},
+  {id:"damage.assignDamage",operation:"assignDamage",reads:["cell","source"],writes:["damage","continuation"],suspends:false,
+    contracts:["OpenSha.Decision.route_owner","OpenSha.Decision.route_other"],boundary:"Route attributed or anonymous damage to the selected seat before the draw."},
+  {id:"choice.blindSource",operation:"blindSource",reads:["target","hand","equipment","delays"],writes:["prompt"],suspends:true,
+    contracts:["OpenSha.Decision.source_size","OpenSha.Decision.hand_only"],boundary:"Only public equipment and delayed cards carry physical identifiers."},
+  {id:"card.returnLimit",operation:"returnLimit",reads:["cell","owned"],writes:["selection"],suspends:true,
+    contracts:["OpenSha.Decision.up_to","OpenSha.Decision.give_or_skip"],boundary:"After obtaining a card, bound the return payment by the current owned count."},
+  {id:"phase.deferDraw",operation:"deferDraw",reads:["queue","target","phase"],writes:["queue","skip"],suspends:false,
+    contracts:["OpenSha.Decision.defer_unique","OpenSha.Decision.consume_once","OpenSha.Decision.keep_peer"],boundary:"Skip the next draw of a specific seat once, retaining independent claims."},
+  {id:"cards.conditionalFace",operation:"conditionalFace",reads:["hp","face","enabled"],writes:["effectiveName"],suspends:false,
+    contracts:["OpenSha.Decision.face_exact","OpenSha.Decision.inactive_keeps"],boundary:"Apply the mandatory face filter at the specified health before use or response."},
+  {id:"event.singlePrinted",operation:"singlePrinted",reads:["physical","effectiveName"],writes:["event"],suspends:false,
+    contracts:["OpenSha.Decision.virtual_silent"],boundary:"Announce only the conversion of one printed card without virtual materials."},
   {id:"targets.bindTarget",operation:"bindTarget",reads:["use","selected"],writes:["boundTarget"],suspends:false,
     contracts:["OpenSha.Strike.scope_iff","OpenSha.Strike.same_target"],boundary:"Bind one scheduled target without mutating other targets or prior snapshots."},
   {id:"choice.sealPlan",operation:"sealPlan",reads:["owner","target"],writes:["sealed","prompt"],suspends:true,

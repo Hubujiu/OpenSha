@@ -138,6 +138,35 @@ function checkSuppression(history){
   }
 }
 
+// These event snapshots straddle an ordinary use or a turn boundary.
+// Suppressing a non-locked skill must preserve printed compulsory skills.
+function checkRetained(history,seed){
+  const checks=new Map([
+    [10125,[142,4,"msgs-3345-classic/sk-3346"]],
+    [10130,[48,1,"msgs-2200-classic/sk-2201"]],
+    [10197,[188,2,"msgs-3170-classic/sk-3173"]],
+    [10206,[18,4,"msgs-1541-classic/sk-1539"]],
+    [10258,[108,3,"msgs-13237-classic/sk-13241"]],
+    [10283,[96,3,"msgs-3004-classic/sk-3642"]],
+    [10328,[226,1,"msgs-2468-classic/sk-2470"]],
+  ]);
+  if(checks.has(seed)){
+    const [revision,seat,key]=checks.get(seed),i=revision-1;
+    const skill=row=>row.next.journal[0].begin.initial.people[seat].skills;
+    assert(history.moves.slice(i-1,i+1).some(r=>r.next.pilot.silenced?.includes(seat)));
+    assert.deepEqual(skill(history.moves[i]),[key]);
+    rejectPrefix(history,i,"retained-"+seed,row=>skill(row).pop(),/extension journal does not match/,/public skill journal loadout/);
+  }
+  if(seed===10394){
+    const i=13,p=history.moves[i].next.pilot;
+    assert(p.silenced.includes(0));
+    assert.equal(p.tag,"yangBorrow");
+    assert.deepEqual(p.yangOpen,[32]);
+    rejectPrefix(history,i,"mandatory-wound",row=>row.next.pilot.yangOpen=[],
+      /rejected after revision 13/,/Yang borrow wound ticket/);
+  }
+}
+
 function checkProgression(history){
   const index=history.moves.findIndex(({next})=>next.revision===83);
   const event=({next})=>next.journal.find(r=>r.begin?.event.point==="draw").begin;
@@ -149,7 +178,7 @@ function checkProgression(history){
       if(op==="omit")names.pop();
       else if(op==="duplicate")names.push(names.at(-1));
       else names.reverse();
-    },/extension journal does not match/);
+    },/extension journal does not match/,/public skill journal loadout/);
   }
 }
 
@@ -282,6 +311,7 @@ function play(scenario,seed,varied=false,trace=false,cold=false){
       stats.leanGames++;
       if(seed===324 && scenario===full)checkClosingRestriction(history);
       if(matrixProof)checkActionSelection(history,seed);
+      if(matrixProof)checkRetained(history,seed);
       if(matrixProof && (seed===10025 || seed===10183))checkNestedSuits(history,seed);
       if(matrixProof && seed===10026)checkProgression(history);
       if(matrixProof && seed===10141)checkSelfGift(history);

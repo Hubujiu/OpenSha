@@ -24,10 +24,10 @@ DSL-complete only when every initial skill has a complete DSL implementation.
 | --- | ---: |
 | Existing versions in the unified content catalog | 79 |
 | Initial hero-to-skill bindings | 133 |
-| Skills executed fully through the DSL | 110 |
+| Skills executed fully through the DSL | 114 |
 | Skills requiring both DSL and native code | 0 |
-| Remaining native skills | 23 |
-| Heroes with all initial skills completely in DSL | 66 |
+| Remaining native skills | 19 |
+| Heroes with all initial skills completely in DSL | 69 |
 
 The first ten DSL bindings are the seven classic base skills 咆哮、闭月、集智、连营、枭姬、英姿、马术
 and the individual 马术 bindings of 谋马超、马岱、SP庞德. The base seven have v2 content
@@ -84,6 +84,18 @@ and lost-HP distance credits, private weapon-range prices, judgement
 replacement and turn-scoped restrictions based on the final payment.
 马岱 retains the existing v1 riding rule. The other version uses its own
 distance clause and does not receive that old modifier.
+
+The decision book implements 怃戎 and 矢志 for 界张嶷. It provides private
+row and column choices, damage attribution, one anonymous hand source,
+physical payments, draw deferral and a compulsory printed-face change.
+All 323 alternative menu choices in the six replay fixtures are rejected
+under the original continuation. The reviewed skill kinds also govern
+temporary suppression, including 借兵 in seed 10394.
+
+The strike book implements 铁骑 and 烈弓 for 谋马超 and 谋黄忠. The per-target
+decision is sealed until both replies arrive. A different clause freezes
+the material suits for the current use and compares the revealed cards
+against that record.
 
 Three programs in `content/skill-staged.ts` complete 羊祜 and 界吴懿.
 A retained physical card opens a private comparison on the next play phase.
@@ -171,7 +183,7 @@ otherwise; they are not invented skill-page revisions.
 ## Composition and saves
 
 Run `node tools/verify-pool.mjs` for 395 complete games covering 3,081 pairs,
-79,242 submitted moves, 358,614 legal-command checks and 44 cold restores.
+79,211 submitted moves, 358,512 legal-command checks and 44 cold restores.
 This matrix covers pairs, not all five-seat combinations. The independent
 `--proof` regression suite checks 34 complete games and 8,860 moves.
 At revision 80 of seed 324, the closing phase suspended for 忠纯 after
@@ -179,7 +191,7 @@ At revision 80 of seed 324, the closing phase suspended for 忠纯 after
 immediate-use and new declaration windows, then expires at the actual
 turn boundary. TS and Lean reject flipped restriction bits at each
 revision from 79 through 83. The additional `--matrix-proof` suite sends all
-395 games to Lean and includes 36 negative controls for changed skill
+395 games to Lean and includes 44 negative controls for changed skill
 loadouts, equipment payments, selection order, authority, nested uses and payments under suppression.
 Seed 10025 now resolves a fourth suit inside a counter chain. Seed 10183
 records a third suit during a rescue before releasing the earlier use. CI runs

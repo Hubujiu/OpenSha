@@ -10,7 +10,7 @@ import { label, owned } from "./jobs.ts";
  * per step, without enumerating combinations or mutating a pending job. */
 export type Payment = {
   kind:"payment"; actor:Seat; title:string; count:number; equipment:boolean;
-  cards:number[]; to?:Seat; returnId?:number; after:Effect[];
+  cards:number[]; to?:Seat; returnId?:number; decisionId?:number; after:Effect[];
 };
 
 export function payment(g:Game,e:Payment) {

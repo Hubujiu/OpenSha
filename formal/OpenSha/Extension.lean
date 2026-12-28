@@ -156,15 +156,48 @@ theorem moves_scan {b : Library} {n : Nat} {p q : State} {es : List Entry} {rest
     simp only [observations,List.flatMap_cons,List.filterMap_append,scan_append,part]
     exact ih ok
 
+namespace JournalLoadout
+
+/-- Intermediate observations refer to the turn in which the event
+    occurred. Only the final draft step can install a new general. -/
+def matchesView (s t : Frame) (v : View) :=
+  let phase := if v.turn == s.turn && s.turn != t.turn then s else t
+  s.turn ≤ v.turn && v.turn ≤ t.turn && v.people.length == t.people.length &&
+    v.people.zipIdx.all fun (p,i) =>
+      (phase.people[i]?).any fun q => !p.silenced && p.partner.isEmpty &&
+        t.generals[i]? == some p.general &&
+        p.skills == Roster.publicSkills p.general (q.awakened || q.returned) (phase.pilot.silenced.contains i)
+
+def check (s t : Frame) : Observation → Bool
+  | .begin v _ | .output v | .query v .. => matchesView s t v
+  | _ => true
+
+def walk (s : Frame) : List Entry → Bool
+  | [] => true
+  | e :: es => e.next.journal.all (check s e.next) && walk e.next es
+
+theorem first_checked {s : Frame} {e : Entry} {es : List Entry} (ok : walk s (e::es)) :
+    (∀ o ∈ e.next.journal, check s e.next o) ∧ walk e.next es := by
+  simpa [walk,List.all_eq_true] using ok
+
+end JournalLoadout
+
 /-- The authoritative native verifier combines identity ledgers and the
 entire extension interpretation. A game prefix may legitimately be paused. -/
 def audited (s : Frame) (es : List Entry) (complete : Bool) : Option Frame :=
-  if s.journal.isEmpty then
+  if s.journal.isEmpty && JournalLoadout.walk s es then
     match (if complete then validate s es else verifyPrefix s es),
         inspectMoves s.book s.people.length {} es with
     | some last, some p => if aligned p last then some last else none
     | _, _ => none
   else none
+
+theorem JournalLoadout.accepted {s t : Frame} {es : List Entry} {complete : Bool}
+    (ok : audited s es complete = some t) : JournalLoadout.walk s es := by
+  unfold audited at ok
+  split at ok
+  · exact (Bool.and_eq_true _ _ |>.mp ‹_ && _›).2
+  · contradiction
 
 theorem audited_sound {s t : Frame} {es : List Entry} {complete : Bool}
     (ok : audited s es complete = some t) :

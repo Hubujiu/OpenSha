@@ -31,7 +31,7 @@ test("interception stages reject malformed alternatives, price authority and for
     const fresh=structuredClone(skillIntercepts);mutate(fresh);
     assert.throws(()=>compileIntercepts(fresh),/Invalid skill DSL/,String(mutate));
   }
-  for(const [i,change] of [[0,a=>a.locked=true],[1,a=>a.body[0][1]=2],[2,a=>a.body[2]=1],
+  for(const [i,change] of [[0,a=>a.locked=false],[1,a=>a.body[0][1]=2],[2,a=>a.body[2]=1],
      [3,a=>a.body[2]="black"],[4,a=>a.body[4][3]=["play"]]]){
     const source=JSON.parse(catalogSource);
     const skill=source.heroes.flatMap(h=>h.skills).find(s=>s.key===skillIntercepts[i].key);
@@ -45,7 +45,7 @@ test("interception stages reject malformed alternatives, price authority and for
 test("equipment credit, printed suit tests and turn gates compare actual materials",()=>{
   const [wound,locked,a,r,g]=interceptPrograms;
   assert.equal(discounted(5,locked.versionKey,false,3,4),4);
-  assert.equal(discounted(5,wound.versionKey,false,2,5),5);
+  assert.equal(discounted(5,wound.versionKey,false,2,5),2);
   assert.equal(discounted(5,wound.versionKey,true,2,5),2);
   assert.equal(discounted(1,wound.versionKey,true,2,5),1);
   const facts={weapon:true,slash:true,direct:true,useFrame:true,supply:true,adjacent:true};

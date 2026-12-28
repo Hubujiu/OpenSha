@@ -16,13 +16,13 @@ node --test tools/ability-inventory/index.test.mjs
 
 | 项目 | 数量 |
 | --- | ---: |
-| 运行时/内容源文件 | 251 |
+| 运行时/内容源文件 | 254 |
 | Effect kind | 149 |
 | Effect 结构形态（按 kind 分组后） | 315 |
-| 统一原子目录 | 193 |
+| 统一原子目录 | 200 |
 | 产品武将版本 | 79 |
 | 产品初始技能槽位 | 133 |
-| 已声明 DSL / 混合 / 原生技能 | 112 / 0 / 21 |
+| 已声明 DSL / 混合 / 原生技能 | 114 / 0 / 19 |
 | 训练武将 / 其中 probes | 93 / 60 |
 | probes 精确绑定键 | 126 |
 | 训练初始技能槽位 | 178 |
@@ -30,11 +30,11 @@ node --test tools/ability-inventory/index.test.mjs
 | 原生查询中的未分类候选值（不计为技能） | 21 |
 | 已知运行时技能键合计 | 278 |
 | 具备实际调度分支和类型化生产位置的 Effect | 149 |
-| 含已安装规则 / 返回值查询 / 已定位回调的技能键 | 117 / 44 / 4 |
+| 含已安装规则 / 返回值查询 / 已定位回调的技能键 | 119 / 43 / 4 |
 | 未定位类型化分派引用的 Effect | 0 |
-| 没有静态可达 Effect 构造的技能键 | 47 |
-| 含原生宿主调用证据的技能键 | 159 |
-| 含状态/容器修改候选的技能键 | 156 |
+| 没有静态可达 Effect 构造的技能键 | 46 |
+| 含原生宿主调用证据的技能键 | 157 |
+| 含状态/容器修改候选的技能键 | 155 |
 | 有未解析映射事项 / 未定位可执行入口 | 0 / 0 |
 
 技能槽位、精确绑定键、同名技能和武将版本是不同计数单位，不能相加。训练内容不是产品选将池。原生 has(p, e.name) 一类查询参数的联合类型可能同时含“发动”“补牌”等内部步骤名；这些值列为未分类候选，不冒充新增技能。
@@ -43,6 +43,13 @@ node --test tools/ability-inventory/index.test.mjs
 
 | 能力 | DSL 操作 | 直接降级到 Effect | 边界 |
 | --- | --- | --- | --- |
+| choice.sealedMatrix | sealedMatrix | 由解释器控制或纯查询实现 | Seal the row until the other living seat has committed its reply. |
+| damage.assignDamage | assignDamage | 由解释器控制或纯查询实现 | Route attributed or anonymous damage to the selected seat before the draw. |
+| choice.blindSource | blindSource | 由解释器控制或纯查询实现 | Only public equipment and delayed cards carry physical identifiers. |
+| card.returnLimit | returnLimit | 由解释器控制或纯查询实现 | After obtaining a card, bound the return payment by the current owned count. |
+| phase.deferDraw | deferDraw | 由解释器控制或纯查询实现 | Skip the next draw of a specific seat once, retaining independent claims. |
+| cards.conditionalFace | conditionalFace | 由解释器控制或纯查询实现 | Apply the mandatory face filter at the specified health before use or response. |
+| event.singlePrinted | singlePrinted | 由解释器控制或纯查询实现 | Announce only the conversion of one printed card without virtual materials. |
 | targets.bindTarget | bindTarget | 由解释器控制或纯查询实现 | Bind one scheduled target without mutating other targets or prior snapshots. |
 | choice.sealPlan | sealPlan | 由解释器控制或纯查询实现 | The reply window reveals no committed attack choice to the defender. |
 | choice.counterPlan | counterPlan | 由解释器控制或纯查询实现 | A matching defense blocks the reward, otherwise select the attacker’s branch. |
@@ -330,8 +337,8 @@ node --test tools/ability-inventory/index.test.mjs
 | SP蔡文姬 (msgs-3807-classic) | msgs-3807-classic/sk-3809 | legacy/native | 0 / 5 / 6 |
 | SP庞德 (msgs-2200-classic) | msgs-2200-classic/sk-2201 | dsl | 0 / 0 / 0 |
 | SP庞德 (msgs-2200-classic) | msgs-2200-classic/sk-2202 | dsl | 3 / 0 / 0 |
-| 界张嶷 (msgs-13237-classic) | msgs-13237-classic/sk-13244 | legacy/native | 4 / 11 / 11 |
-| 界张嶷 (msgs-13237-classic) | msgs-13237-classic/sk-13241 | legacy/native | 0 / 1 / 0 |
+| 界张嶷 (msgs-13237-classic) | msgs-13237-classic/sk-13244 | dsl | 5 / 0 / 0 |
+| 界张嶷 (msgs-13237-classic) | msgs-13237-classic/sk-13241 | dsl | 1 / 0 / 0 |
 | 裴秀 (msgs-4367-classic) | msgs-4367-classic/sk-4369 | dsl | 2 / 0 / 0 |
 | 裴秀 (msgs-4367-classic) | msgs-4367-classic/sk-4368 | dsl | 3 / 0 / 0 |
 | 王濬 (msgs-4743-classic) | msgs-4743-classic/sk-4744 | dsl | 2 / 0 / 0 |
@@ -359,7 +366,7 @@ node --test tools/ability-inventory/index.test.mjs
 | 满宠 (msgs-3300-classic) | msgs-3300-classic/sk-3302 | dsl | 2 / 0 / 0 |
 | 曹休 (msgs-3170-classic) | msgs-3170-classic/sk-3173 | dsl | 1 / 0 / 0 |
 | 曹休 (msgs-3170-classic) | msgs-3170-classic/sk-3174 | dsl | 3 / 0 / 0 |
-| 势娄圭 (msgs-14393-classic) | msgs-14393-classic/sk-14394 | legacy/native | 0 / 45 / 5 |
+| 势娄圭 (msgs-14393-classic) | msgs-14393-classic/sk-14394 | legacy/native | 0 / 47 / 5 |
 | 势娄圭 (msgs-14393-classic) | msgs-14393-classic/sk-14395 | legacy/native | 1 / 15 / 10 |
 | 韩浩史涣 (msgs-2731-classic) | msgs-2731-classic/sk-2746 | legacy/native | 0 / 14 / 2 |
 | 韩浩史涣 (msgs-2731-classic) | msgs-2731-classic/sk-2747 | legacy/native | 2 / 14 / 4 |
@@ -424,13 +431,14 @@ node --test tools/ability-inventory/index.test.mjs
 | control | engine/abilities/control.ts | 11 | 1 | engine/effects.ts#L125 |
 | counsel | engine/abilities/counsel.ts | 5 | 1 | engine/effects.ts#L113 |
 | counter | engine/model.ts | 5 | 2 | engine/effects.ts#L262 |
-| damage | engine/model.ts | 18 | 1 | engine/effects.ts#L186 |
+| damage | engine/model.ts | 18 | 2 | engine/effects.ts#L186 |
+| decisionChoice | engine/atomic/decisions.ts | 1 | 2 | engine/effects.ts#L225 |
 | defiance | engine/abilities/defiance.ts | 2 | 1 | engine/effects.ts#L108 |
 | discard | engine/model.ts | 11 | 1 | engine/effects.ts#L280 |
 | distress | engine/model.ts | 3 | 3 | engine/effects.ts#L109 |
 | distribute | engine/atomic/events.ts | 1 | 1 | engine/effects.ts#L233 |
 | donate | engine/atomic/gifts.ts | 2 | 3 | engine/effects.ts#L152 |
-| draw | engine/model.ts | 19 | 2 | engine/effects.ts#L295 |
+| draw | engine/model.ts | 19 | 3 | engine/effects.ts#L295 |
 | drawExchange | engine/atomic/sets.ts | 1 | 2 | engine/effects.ts#L222 |
 | duel | engine/model.ts | 6 | 1 | engine/effects.ts#L263 |
 | economy | engine/abilities/economy.ts | 8 | 1 | engine/effects.ts#L127 |
@@ -442,7 +450,7 @@ node --test tools/ability-inventory/index.test.mjs
 | eventStart | engine/atomic/events.ts | 5 | 1 | engine/effects.ts#L232 |
 | eventTurnOver | engine/atomic/events.ts | 1 | 1 | engine/effects.ts#L229 |
 | execution | engine/abilities/sentence.ts | 1 | 1 | engine/effects.ts#L100 |
-| extraTurn | engine/model.ts | 3 | 2 | engine/game.ts#L310 |
+| extraTurn | engine/model.ts | 3 | 2 | engine/game.ts#L308 |
 | field | engine/atomic/fields.ts | 1 | 2 | engine/effects.ts#L210 |
 | finishCapture | engine/atomic/transfers.ts | 1 | 2 | engine/effects.ts#L220 |
 | flag | engine/model.ts | 5 | 1 | engine/effects.ts#L235 |
@@ -483,13 +491,13 @@ node --test tools/ability-inventory/index.test.mjs
 | miss | engine/model.ts | 2 | 2 | engine/effects.ts#L260 |
 | mission | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L138 |
 | mouCao | engine/abilities/h4b-mou-cao.ts | 14 | 3 | engine/effects.ts#L128 |
-| next | engine/model.ts | 1 | 2 | engine/game.ts#L294 |
+| next | engine/model.ts | 1 | 2 | engine/game.ts#L292 |
 | offer | engine/atomic/offers.ts | 1 | 5 | engine/effects.ts#L224 |
-| payment | engine/abilities/payment.ts | 1 | 1 | engine/effects.ts#L134 |
+| payment | engine/abilities/payment.ts | 1 | 2 | engine/effects.ts#L134 |
 | perform | engine/model.ts | 2 | 1 | engine/effects.ts#L180 |
-| phase | engine/model.ts | 7 | 2 | engine/game.ts#L287 |
-| phaseBody | engine/model.ts | 1 | 3 | engine/game.ts#L291 |
-| phaseHooks | engine/phase-hooks.ts | 1 | 1 | engine/game.ts#L292 |
+| phase | engine/model.ts | 7 | 2 | engine/game.ts#L285 |
+| phaseBody | engine/model.ts | 1 | 3 | engine/game.ts#L289 |
+| phaseHooks | engine/phase-hooks.ts | 1 | 1 | engine/game.ts#L290 |
 | programStep | engine/atomic/actions.ts | 1 | 1 | engine/effects.ts#L236 |
 | progress | engine/atomic/progress.ts | 1 | 2 | engine/effects.ts#L151 |
 | provision | engine/abilities/provisions.ts | 11 | 2 | engine/effects.ts#L121 |
@@ -504,8 +512,7 @@ node --test tools/ability-inventory/index.test.mjs
 | rescue | engine/model.ts | 5 | 8 | engine/effects.ts#L273 |
 | reserve | engine/atomic/reserves.ts | 1 | 3 | engine/effects.ts#L211 |
 | resolveReply | engine/model.ts | 1 | 1 | engine/effects.ts#L140 |
-| resume | engine/model.ts | 8 | 2 | engine/game.ts#L293 |
-| rong | engine/abilities/rong.ts | 1 | 1 | engine/effects.ts#L225 |
+| resume | engine/model.ts | 8 | 2 | engine/game.ts#L291 |
 | seizure | engine/abilities/seizure.ts | 5 | 4 | engine/effects.ts#L85 |
 | selectSkill | engine/model.ts | 1 | 1 | engine/effects.ts#L226 |
 | sentence | engine/abilities/sentence.ts | 1 | 2 | engine/effects.ts#L95 |
@@ -514,12 +521,12 @@ node --test tools/ability-inventory/index.test.mjs
 | show | engine/model.ts | 1 | 1 | engine/effects.ts#L315 |
 | silver | engine/model.ts | 2 | 1 | engine/effects.ts#L144 |
 | skill | engine/model.ts | 5 | 1 | engine/effects.ts#L207 |
-| skip | engine/model.ts | 6 | 1 | engine/game.ts#L288 |
+| skip | engine/model.ts | 6 | 1 | engine/game.ts#L286 |
 | slots | engine/abilities/slots.ts | 8 | 1 | engine/effects.ts#L111 |
 | staged | engine/atomic/staged.ts | 1 | 2 | engine/effects.ts#L219 |
 | stance | engine/abilities/vows.ts | 1 | 1 | engine/effects.ts#L118 |
 | stars | engine/model.ts | 3 | 1 | engine/effects.ts#L227 |
-| start | engine/model.ts | 5 | 1 | engine/game.ts#L286 |
+| start | engine/model.ts | 5 | 1 | engine/game.ts#L284 |
 | store | engine/model.ts | 1 | 1 | engine/effects.ts#L243 |
 | strategy | engine/abilities/strategy.ts | 10 | 2 | engine/effects.ts#L91 |
 | strikeChoice | engine/atomic/strikes.ts | 3 | 2 | engine/effects.ts#L149 |
@@ -551,10 +558,10 @@ node --test tools/ability-inventory/index.test.mjs
 
 未定位分派引用：无。
 
-没有静态可达 Effect 构造的技能共 47 个，逐项列于 JSON。它们可能只有宿主调用、状态修改或查询规则，0 个 Effect 不自动判成缺失技能。
+没有静态可达 Effect 构造的技能共 46 个，逐项列于 JSON。它们可能只有宿主调用、状态修改或查询规则，0 个 Effect 不自动判成缺失技能。
 
 有未解析映射事项的技能：无。无未解析事项也只说明找到了本工具支持的静态证据，不代表技能语义已被完整识别。
 
-动态技能获得位置 5 处，动态能力查询 41 处，动态 Effect 判别值 0 处，全部保留于 JSON。化身、夺取、组合将等动态技能域尚未作为语义等价证明展开。
+动态技能获得位置 5 处，动态能力查询 43 处，动态 Effect 判别值 0 处，全部保留于 JSON。化身、夺取、组合将等动态技能域尚未作为语义等价证明展开。
 
 类型求解完整列举 Effect 的有限判别值；技能映射不承担事件顺序、选择窗口、宿主行为或技能文字等价的证明。P0 库存完成也不等于 P1–P8 的所有迁移完成。

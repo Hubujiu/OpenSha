@@ -19,7 +19,7 @@ import OpenSha.Ruleset.Subscription
 import OpenSha.Extension
 import OpenSha.Ruleset.Authority
 import OpenSha.SetReplay
-import OpenSha.Rong
+import OpenSha.DecisionReplay
 import OpenSha.Pilot
 
 import OpenSha.DiscardBudget

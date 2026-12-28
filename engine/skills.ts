@@ -14,8 +14,7 @@ import {mouCaoAfter} from "./abilities/h4b-mou-cao.ts";
 import {startChun} from "./abilities/h4b-chun.ts";
 import {chunSkill} from "./abilities/h4b-chun-binding.ts";
 import {installMenu} from "./atomic/staged.ts";
-import {rongKey} from "./abilities/rong-binding.ts";
-import {rongMenu} from "./abilities/rong.ts";
+import {matrixMenu} from "./atomic/decisions.ts";
 import { afterInjury } from "./abilities/seizure.ts";
 import { earnStrategy } from "./abilities/strategy.ts";
 import { creditWound } from "./abilities/endurance.ts";
@@ -120,7 +119,7 @@ export function selectSkill(g: Game, e: Extract<Effect, { kind: "selectSkill" }>
   if(activateGift(g,actor,name))return;
   if(name===chunSkill.key)return startChun(g,actor);
   if(installMenu(g,actor,name))return;
-  if(name===rongKey)return rongMenu(g,actor);
+  if(matrixMenu(g,actor,name))return;
   if(recruitRule(g,{kind:"lordAttack",actor,target:actor})?.key===name){
     const choices: Option[] = lordTargets(g,p).map(target => {
       const request = { kind: "lordAttack" as const, actor, target };

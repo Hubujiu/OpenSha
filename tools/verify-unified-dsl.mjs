@@ -1,3 +1,8 @@
+import {decisionPrograms} from "../engine/skill-dsl/installed.ts";
+import {decideCell,branch,paymentCount,sources,deferDraw,consumeDraw,faceAt,announced} from "../engine/skill-dsl/decision-book.ts";
+import {settleCell} from "../engine/atomic/decisions.ts";
+import {visible} from "../engine/intent.ts";
+import {heroCatalog} from "../content/hero-catalog.ts";
 import {strikePrograms} from "../engine/skill-dsl/installed.ts";
 import {permittedTarget,resolvePlan,revealCount,matchBonus,refused,normalizeStrike} from "../engine/skill-dsl/strike-book.ts";
 import {stagedPrograms} from "../engine/skill-dsl/installed.ts";
@@ -316,6 +321,48 @@ for(const active of [false,true])for(const leaves of [false,true])for(const hit 
 for(const shown of [1,2,3,20])for(const turn of [1,2,3,5,20])for(const due of [null,1,2,3,5,20])
   for(const used of [false,true])for(const block of [false,true])
     add({domain:"nextPlay",shown,turn,due,used,block},()=>[dueAt(shown,turn,due??undefined,used),keepBlock(block,shown,turn)]);
+for(const {general} of heroCatalog)for(const suppressed of [false,true])for(const changed of [false,true]){
+  const version=general.versionKey??general.name;
+  add({domain:"retained",version,suppressed,changed},()=>
+    visible({pilot:{silenced:suppressed?[0]:[]}},{general:version,awakened:changed},0));
+}
+for(const a of decisionPrograms){
+  const version=a.versionKey;
+  if(a.decision==="matrix"){
+    for(let row=0;row<=a.orders.length;row++)for(let column=0;column<=a.answers.length;column++){
+      for(let owned=0;owned<12;owned++)add({domain:"decisionCell",version,row,column,owned},()=>{
+        const cell=decideCell(a,row,column);
+        if(!cell)throw RangeError("Outside matrix");
+        return [branch(cell,owned),paymentCount(cell,owned)];
+      });
+      if(a.cells[row]?.[column]?.[0]!=="damage")continue;
+      for(let actor=0;actor<8;actor++)for(let target=0;target<8;target++)if(actor!==target)
+        add({domain:"decisionImpact",version,row,column,actor,target},()=>{
+          const players=Array.from({length:8},(_,seat)=>({seat,life:"alive",hand:[],equipment:{}}));
+          const g={players,revision:8,turn:{number:1,phase:"play",seat:actor}};
+          const w={versionKey:version,actor,turn:1,openingRevision:7};
+          const [hit,draw]=settleCell(g,w,[],8,target,row,column).after;
+          return [hit.target,hit.source===null?0:hit.source+1,hit.damage,draw.actor,draw.count];
+        });
+    }
+  }else{
+    for(let hp=0;hp<=10;hp++)for(const raw of ["闪","杀","火杀","雷杀","桃","酒","决斗"])
+      for(const used of ["","闪","杀","火杀","雷杀","桃","酒","决斗"])
+        for(const active of [false,true])for(const virtual of [false,true])
+          add({domain:"conditionalFace",version,active,hp,raw,used,virtual},()=>
+            [faceAt(active?a:undefined,hp,raw),active&&announced(a,hp,raw,used,virtual)]);
+  }
+}
+for(const count of [0,1,2,5,17])for(const gear of [[],[0],[3,9,22,5,12]])for(const delay of [[],[4],[1,27,7]])
+  add({domain:"blindSource",count,gear,delay},()=>sources(count,gear,delay));
+for(let bits=0;bits<32;bits++)for(let who=0;who<5;who++)for(let seat=0;seat<5;seat++){
+  const pending=[2,1,3,4,0].filter(i=>bits>>i&1);
+  add({domain:"drawClaim",pending,add:who,seat},()=>{
+    const rest=pending.slice();deferDraw(rest,who);
+    const before=rest.slice();consumeDraw(rest,seat);
+    return [before,rest];
+  });
+}
 for(const a of strikePrograms){
   const version=a.versionKey;
   for(let bits=0;bits<32;bits++)for(let target=0;target<5;target++){
@@ -672,7 +719,7 @@ writeFileSync(auditPath,["import OpenSha","import OpenSha.Unified","import OpenS
   "    | some info => unless info.isTheorem do throwError \"Contract is not a theorem: {name}\"",
   "    | none => throwError \"Missing contract: {name}\"",
   "  for (name, info) in env.constants do",
-  "    if ((`OpenSha.Unified).isPrefixOf name || (`OpenSha.UnifiedLowering).isPrefixOf name || (`OpenSha.UseHistory).isPrefixOf name || (`OpenSha.EventProgram).isPrefixOf name || (`OpenSha.Challenge).isPrefixOf name || (`OpenSha.Intercept).isPrefixOf name || (`OpenSha.Transfer).isPrefixOf name || (`OpenSha.SelectionSet).isPrefixOf name || (`OpenSha.Strike).isPrefixOf name || (`OpenSha.Staged).isPrefixOf name || (`OpenSha.Progress).isPrefixOf name || (`OpenSha.Reserve).isPrefixOf name || (`OpenSha.Reaction).isPrefixOf name || (`OpenSha.Gift).isPrefixOf name || (`OpenSha.Field).isPrefixOf name || (`OpenSha.Offer).isPrefixOf name || (`OpenSha.Distribution).isPrefixOf name || required.contains name) && info.isTheorem then",
+  "    if ((`OpenSha.Unified).isPrefixOf name || (`OpenSha.UnifiedLowering).isPrefixOf name || (`OpenSha.UseHistory).isPrefixOf name || (`OpenSha.EventProgram).isPrefixOf name || (`OpenSha.Challenge).isPrefixOf name || (`OpenSha.Intercept).isPrefixOf name || (`OpenSha.Transfer).isPrefixOf name || (`OpenSha.SelectionSet).isPrefixOf name || (`OpenSha.Decision).isPrefixOf name || (`OpenSha.Kernel.JournalLoadout).isPrefixOf name || (`OpenSha.Roster).isPrefixOf name || (`OpenSha.Strike).isPrefixOf name || (`OpenSha.Staged).isPrefixOf name || (`OpenSha.Progress).isPrefixOf name || (`OpenSha.Reserve).isPrefixOf name || (`OpenSha.Reaction).isPrefixOf name || (`OpenSha.Gift).isPrefixOf name || (`OpenSha.Field).isPrefixOf name || (`OpenSha.Offer).isPrefixOf name || (`OpenSha.Distribution).isPrefixOf name || required.contains name) && info.isTheorem then",
   "      let axioms ← collectAxioms name","      for ax in axioms do",
   "        unless #[`propext, `Classical.choice, `Quot.sound].contains ax do",
   "          throwError \"Untrusted axiom {ax} in {name}\"",
@@ -704,6 +751,7 @@ for(let i=0;i<rows.length;i++){
 const report={schemaVersion:1,counts,total:rows.length,routingMoves,contracts,
   claim:"Finite differential observations; not a proof of all TypeScript executions.",
   paths:["engine/health.ts","engine/usage.ts","engine/ledger.ts","engine/match.ts","engine/skill-dsl/compiler.ts","engine/atomic/lower.ts","engine/atomic/actions.ts","engine/atomic/queries.ts","engine/atomic/events.ts",
+    "engine/atomic/decisions.ts","engine/atomic/decision-check.ts","engine/skill-dsl/decision-book.ts",
     "engine/atomic/strikes.ts","engine/atomic/strike-check.ts","engine/skill-dsl/strike-book.ts",
     "engine/atomic/staged.ts","engine/atomic/staged-check.ts","engine/skill-dsl/staged-book.ts",
     "engine/atomic/progress.ts","engine/atomic/progress-check.ts","engine/skill-dsl/progress-book.ts",

@@ -4,7 +4,7 @@ import type {Intercept} from "../engine/skill-dsl/intercepts.ts";
 // the pending hit. Paying a bill always resumes after its own stage.
 export const skillIntercepts=[
   {id:600001,versionKey:"msgs-3170-classic",key:"msgs-3170-classic/sk-3173",title:"千驹",
-   scope:"identity",timing:"distance",locked:false,
+   scope:"identity",timing:"distance",locked:true,
    body:[["distanceCredit","lostHp"],["announce","wound","base"]]},
   {id:600002,versionKey:"msgs-1556-classic",key:"msgs-1556-classic/sk-4778",title:"马术",
    scope:"pool",timing:"distance",locked:true,

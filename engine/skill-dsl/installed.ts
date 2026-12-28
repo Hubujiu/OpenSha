@@ -60,3 +60,7 @@ export const stagedPrograms=compileStaged(skillStaged);
 import {skillStrikes} from "../../content/skill-strikes.ts";
 import {compileStrikes} from "./strikes.ts";
 export const strikePrograms=compileStrikes(skillStrikes);
+
+import {skillDecisions} from "../../content/skill-decisions.ts";
+import {compileDecisions} from "./decisions.ts";
+export const decisionPrograms=compileDecisions(skillDecisions);

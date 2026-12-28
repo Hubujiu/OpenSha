@@ -389,3 +389,33 @@ such substitutions and eleven additional receipt corruptions. The TS
 checker performs a separate reconstruction. The differential grid covers
 320 target selections, four counter pairs, 128 material sets, 1,360
 partial or full reveal groups and 20 weapon and name combinations.
+
+## Sealed choices and subsequent physical costs
+
+`DecisionSpec.lean` specifies a rectangular matrix. The reply indices are
+independent of the secret row. A nonempty hidden hand always contributes
+one anonymous source. The selected cell bounds the physical return price.
+Draw debt is idempotent and consumption preserves every other seat.
+
+`DecisionReplay.lean` reconstructs the menu, acting seat and allowable
+continuations at each step. A damage cell binds the recipient, attribution,
+amount, drawer and draw count at scheduling time. Intercepts, rescue and
+draw replacement can still modify the later result. The verifier checks
+ordered transfers for payments and reconciles pending and consumed draw
+claims against turn, death, face-up and draw records. The host observes
+the random hand sample. The proof requires hand membership and destination
+but does not prove uniform randomness. Six matches reject 323 alternative
+indices and fourteen additional receipt mutations in each checker.
+
+`Roster.lean` verifies that every retained skill occurs in the installed
+roster and proves membership after suppression. `SkillKinds.lean` is
+generated from the reviewed list and proves uniqueness. This list is
+cross-checked against available current classic rules as material arrives.
+
+`Kernel.JournalLoadout.accepted` additionally requires the loadout check
+for every observation in an accepted prefix or match. The ordered skills,
+general, partner and suppression state are checked at event begin, query
+and output, including observations where no rule subscribes. An event in
+the previous turn must use the previous progression and suppression flags.
+Seven omitted compulsory skills and a missing damage ticket are rejected
+by both validators in the pair coverage suite.

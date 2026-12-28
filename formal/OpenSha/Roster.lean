@@ -1,3 +1,4 @@
+import OpenSha.SkillKinds
 import Lean.Data.Json
 import Std
 
@@ -121,8 +122,8 @@ def progressions : List Progression := [
   ⟨"msgs-3004-classic/sk-3642","msgs-3004-classic/sk-3007","msgs-3004-classic/sk-3641"⟩,
   ⟨"msgs-263-classic/sk-265","msgs-263-classic/sk-273",""⟩]
 
-def compulsory := ["msgs-3120-classic/sk-3121","msgs-3120-classic/sk-3122",
-  "咆哮","空城","马术","奇才","救援","谦逊","无双"]
+theorem compulsory_registered : compulsory.all (fun k =>
+    (roster ++ pilot).any (fun h => h.skills.contains k)) = true := by decide
 
 def evolve (skills : List String) (r : Progression) :=
   if skills.contains r.source then (skills.filter (· != r.revoke)) ++ [r.grant] else skills

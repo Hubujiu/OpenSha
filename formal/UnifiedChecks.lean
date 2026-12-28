@@ -1,3 +1,4 @@
+import OpenSha.DecisionBook
 import OpenSha.StrikeBook
 import OpenSha.StagedBook
 import OpenSha.ProgressBook
@@ -109,6 +110,49 @@ def rejected : Json := Json.mkObj [("accepted", toJson false)]
 def process (json : Json) : Except String Json := do
   let domain ← json.getObjValAs? String "domain"
   match domain with
+  | "decisionCell" =>
+    let version ← json.getObjValAs? String "version"
+    let some a := Decision.matrix version | return rejected
+    let row ← json.getObjValAs? Nat "row"
+    let column ← json.getObjValAs? Nat "column"
+    let owned ← json.getObjValAs? Nat "owned"
+    let some c := Decision.selected a row column | return rejected
+    return accepted (toJson (Decision.branch c owned, Decision.price c owned))
+  | "decisionImpact" =>
+    let version ← json.getObjValAs? String "version"
+    let some a := Decision.matrix version | return rejected
+    let row ← json.getObjValAs? Nat "row"
+    let column ← json.getObjValAs? Nat "column"
+    let some c := Decision.selected a row column | return rejected
+    let actor ← json.getObjValAs? Nat "actor"
+    let target ← json.getObjValAs? Nat "target"
+    let (recipient,source) := Decision.route c actor target
+    return accepted (toJson [recipient,(source.map Nat.succ).getD 0,c.amount,actor,c.draw])
+  | "blindSource" =>
+    let count ← json.getObjValAs? Nat "count"
+    let gear ← json.getObjValAs? (List Nat) "gear"
+    let delay ← json.getObjValAs? (List Nat) "delay"
+    return accepted (toJson (Decision.sources (count > 0) gear delay))
+  | "drawClaim" =>
+    let pending ← json.getObjValAs? (List Nat) "pending"
+    let add ← json.getObjValAs? Nat "add"
+    let seat ← json.getObjValAs? Nat "seat"
+    let claims := Decision.defer pending add
+    return accepted (toJson [claims,Decision.consume claims seat])
+  | "conditionalFace" =>
+    let version ← json.getObjValAs? String "version"
+    let some a := Decision.filterFace version | return rejected
+    let active ← json.getObjValAs? Bool "active"
+    let hp ← json.getObjValAs? Nat "hp"
+    let raw ← json.getObjValAs? String "raw"
+    let used ← json.getObjValAs? String "used"
+    let virtual ← json.getObjValAs? Bool "virtual"
+    return accepted (toJson (Decision.asFace a active hp raw, active && Decision.announce a hp raw used virtual))
+  | "retained" =>
+    let version ← json.getObjValAs? String "version"
+    let changed ← json.getObjValAs? Bool "changed"
+    let suppressed ← json.getObjValAs? Bool "suppressed"
+    return accepted (toJson (Roster.publicSkills version changed suppressed))
   | "strikeTarget" =>
     let version ← json.getObjValAs? String "version"
     let some a := Strike.lookup version | return rejected

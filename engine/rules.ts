@@ -25,9 +25,8 @@ import {activeInstall,mayTarget} from "./atomic/staged.ts";
 import {contracted} from "./skill-dsl/staged-book.ts";
 import {blockedMaterial} from "./atomic/reactions.ts";
 import {restrictionFlag} from "./skill-dsl/reaction-book.ts";
-import {rongKey,zhangNi} from "./abilities/rong-binding.ts";
-import {rongReady} from "./abilities/rong.ts";
-import {shizhi} from "./abilities/h2/wurong.ts";
+import {faceFor} from "./skill-dsl/decision-book.ts";
+import {matrixReady,convertFace} from "./atomic/decisions.ts";
 import { dragonForms } from "./abilities/soul.ts";
 import { aliases } from "./generated.ts";
 import { barred } from "./abilities/vows.ts";
@@ -327,10 +326,10 @@ function materials(g: Game, p: Player, q: Prompt) {
   const list: { card: number; as?: string; materials?: number[] }[] = [];
   const ids = [...p.hand, ...p.storage];
   const forced=g.scenario.training && (has(p,"武神") || g.turn.fury && has(p,"龙怒"))?new Set<number>():null;
-  const rong=g.scenario.identity && p.general?.versionKey===zhangNi;
+  const filter=g.scenario.identity&&faceFor(p.general?.versionKey);
   const key=weaponlessKey(p.general?.versionKey);
   const plain=!!key&&has(p,key)&&p.equipment.weapon===undefined;
-  const alternate=plain || rong || listens(g.rules.rules,"@cardName")?new Map<number,Card>():null;
+  const alternate=plain || filter || listens(g.rules.rules,"@cardName")?new Map<number,Card>():null;
   const v=alternate?snapshot(g):undefined;
   for (const card of ids) {
     const raw=g.scenario.cards[card];
@@ -342,7 +341,7 @@ function materials(g: Game, p: Player, q: Prompt) {
     }
     const normalized=normalizeStrike(plain,false,raw.name);
     const name=normalized!==raw.name?normalized:
-      rong?shizhi(zhangNi,p,raw.name):v?aliasOf(g.rules.rules,v,p.seat,raw):raw.name;
+      filter?convertFace(p,raw.name):v?aliasOf(g.rules.rules,v,p.seat,raw):raw.name;
     const shape=name===raw.name?undefined:g.scenario.cards.find(c=>c.name===name);
     if(shape)alternate!.set(card,shape);
     if(!exhausted(g) || (shape??raw).name!=="桃")list.push(shape?{card,as:shape.name}:{card});
@@ -408,7 +407,7 @@ function activeSkills(g: Game, p: Player) {
   if(canChun(g,p))out.push(chunSkill.key);
   out.push(...louActive(g,p));
   const install=activeInstall(g,p);if(install)out.push(install.key);
-  if(rongReady(g,p))out.push(rongKey);
+  const matrix=matrixReady(g,p);if(matrix)out.push(matrix.key);
   out.push(...availableActions(g,p,"early"));
   if (g.scenario.training && ready("机捷") && g.drawPile.length+g.discardPile.length)out.push("机捷");
   if(g.scenario.training)activeTalents(g,p,out);

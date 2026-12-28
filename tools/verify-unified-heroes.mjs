@@ -1,3 +1,5 @@
+import {skillDecisions} from "../content/skill-decisions.ts";
+import {compileDecisions} from "../engine/skill-dsl/decisions.ts";
 import {skillStrikes} from "../content/skill-strikes.ts";
 import {compileStrikes} from "../engine/skill-dsl/strikes.ts";
 import {skillStaged} from "../content/skill-staged.ts";
@@ -20,7 +22,7 @@ import {skillTransfers} from "../content/skill-transfers.ts";
 import {compileTransfers} from "../engine/skill-dsl/transfers.ts";
 import {skillIntercepts} from "../content/skill-intercepts.ts";
 import {compileIntercepts} from "../engine/skill-dsl/intercepts.ts";
-import {strikePrograms,stagedPrograms,progressPrograms,reservePrograms,reactionPrograms,giftPrograms,fieldPrograms,offerPrograms,setPrograms,transferPrograms,interceptPrograms,challengePrograms} from "../engine/skill-dsl/installed.ts";
+import {decisionPrograms,strikePrograms,stagedPrograms,progressPrograms,reservePrograms,reactionPrograms,giftPrograms,fieldPrograms,offerPrograms,setPrograms,transferPrograms,interceptPrograms,challengePrograms} from "../engine/skill-dsl/installed.ts";
 import {skillChallenges} from "../content/skill-challenges.ts";
 import {compileChallenges} from "../engine/skill-dsl/challenges.ts";
 import {historyPrograms} from "../engine/skill-dsl/installed.ts";
@@ -81,7 +83,8 @@ assert.deepEqual(compileReserves(structuredClone(skillReserves)),reservePrograms
 assert.deepEqual(bindProgress(structuredClone(skillProgress)),progressPrograms);
 assert.deepEqual(compileStaged(structuredClone(skillStaged)),stagedPrograms);
 assert.deepEqual(compileStrikes(structuredClone(skillStrikes)),strikePrograms);
-const installed=[...strikePrograms,...stagedPrograms,...progressPrograms,...reservePrograms,...reactionPrograms,...giftPrograms,...fieldPrograms,...offerPrograms,...setPrograms,...transferPrograms,...interceptPrograms,...challengePrograms,...historyPrograms,...compiledQueries,...eventPrograms,...actionPrograms.filter(a=>a.order!=="equipment")];
+assert.deepEqual(compileDecisions(structuredClone(skillDecisions)),decisionPrograms);
+const installed=[...decisionPrograms,...strikePrograms,...stagedPrograms,...progressPrograms,...reservePrograms,...reactionPrograms,...giftPrograms,...fieldPrograms,...offerPrograms,...setPrograms,...transferPrograms,...interceptPrograms,...challengePrograms,...historyPrograms,...compiledQueries,...eventPrograms,...actionPrograms.filter(a=>a.order!=="equipment")];
 assert.equal(new Set(installed.map(r=>r.id)).size,installed.length);
 const checkedPrograms=new Set();
 for(const row of heroSkillBindings){
@@ -297,6 +300,23 @@ const report={schema:2,node:process.version,sourceSha256:digest.digest("hex"),so
     compositionGames:compositionRows.reduce((sum,row)=>sum+row.completeGames,0),
     compositionMoves:compositionRows.reduce((sum,row)=>sum+row.submittedMoves,0),
     compositionColdRestores:compositionRows.reduce((sum,row)=>sum+row.coldRestores,0)},rows,layoutRows,compositionRows};
+const coveragePath=join(root,"docs/unified/heroes.md");
+const guide=readFileSync(coveragePath,"utf8").replaceAll("\r\n","\n");
+const counts=heroSkillBindingCounts;
+const table=[
+  ["Existing versions in the unified content catalog",counts.versions],
+  ["Initial hero-to-skill bindings",counts.initialSkills],
+  ["Skills executed fully through the DSL",counts.dsl],
+  ["Skills requiring both DSL and native code",counts.hybrid],
+  ["Remaining native skills",counts.native],
+  ["Heroes with all initial skills completely in DSL",counts.completeDslHeroes],
+].map(([label,n])=>"| "+label+" | "+n+" |").join("\n");
+const start=guide.indexOf("| Existing versions in the unified content catalog |");
+const end=guide.indexOf("\n\n",start);
+assert(start>0&&end>start,"Missing coverage table");
+if(process.argv.includes("--write"))writeFileSync(coveragePath,guide.slice(0,start)+table+guide.slice(end));
+assert.equal(readFileSync(coveragePath,"utf8").replaceAll("\r\n","\n").slice(start).split("\n\n")[0],table,
+  "Documented hero coverage has drifted. Run node tools/verify-unified-heroes.mjs --write");
 const destination=join(root,"docs/unified/hero-validation.json");
 if(process.argv.includes("--write")){
   mkdirSync(dirname(destination),{recursive:true});

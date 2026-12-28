@@ -10,7 +10,7 @@ import {editCommitted,publishCommitted,observeUse,ignoresArmor} from "./atomic/h
 import {expandUse} from "./atomic/staged.ts";
 import {recordCai} from "./abilities/cai-pilot.ts";
 import {openCapture,recordTarget} from "./atomic/transfers.ts";
-import {recordShizhi} from "./abilities/rong.ts";
+import {recordFace} from "./atomic/decisions.ts";
 import {rankFree,recordRank} from "./atomic/sets.ts";
 import { freeThunder,heartStrike } from "./abilities/filters.ts";
 import { dragon } from "./abilities/soul.ts";
@@ -167,7 +167,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   onCommit(g,u,useStart);
   publishCommitted(g,actor,changed);
   recordCai(g,actor);
-  if(actor===payer)recordShizhi(g,p,card,u.as,input.materials);
+  if(actor===payer)recordFace(g,p,card,u.as,input.materials);
   recordRank(g,p,physical);
 }
 

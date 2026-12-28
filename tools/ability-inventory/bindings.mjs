@@ -25,6 +25,7 @@ export function installedBindings(program, root, skills, atomicNames) {
   const catalog = value('content/hero-catalog.ts', 'heroCatalog');
   const queries = value('content/skill-queries.ts', 'skillQueries');
   const actions = value('content/skill-actions.ts', 'skillActions');
+  const decisions = value('content/skill-decisions.ts', 'skillDecisions');
   const strikes = value('content/skill-strikes.ts', 'skillStrikes');
   const stages = value('content/skill-staged.ts', 'skillStaged');
   const progressions = value('content/skill-progress.ts', 'skillProgress');
@@ -56,6 +57,35 @@ export function installedBindings(program, root, skills, atomicNames) {
     const custom = profile.identity.rulePack ? JSON.parse(profile.identity.rulePack).rules : [];
     for (const skill of hero.skills) for (const [index, id] of skill.dslRuleIds.entries()) {
       if ((skill.dslRuleSchemas?.[index] ?? skill.dslSchema) === 3) {
+        const decision = decisions.find(a => a.id === id);
+        if (decision) {
+          const {key,versionKey,at} = decision;
+          if (key !== skill.key || versionKey !== hero.versionKey) throw new Error('Foreign decision program ' + id);
+          const names = ['announce'];
+          const handlers = ['announce'];
+          if (decision.decision === 'matrix') {
+            names.push('ask','sealedMatrix','selectTargets','usageFlag');
+            const kinds = new Set(decision.cells.flatMap(row => row.map(cell => cell[0])));
+            if (kinds.has('damage')) names.push('assignDamage','damage','draw');
+            if (kinds.has('obtain')) names.push('blindSource','take','returnLimit','giftCards');
+            if (kinds.has('give')) names.push('deferDraw','giftCards');
+            handlers.unshift('matrixMenu','resolveDecision','settleCell');
+          } else if (decision.decision === 'face') {
+            names.push('conditionalFace','singlePrinted');
+            handlers.unshift('convertFace','recordFace');
+          } else throw new Error('Unsupported decision ' + id);
+          if (names.some(n => !atomicNames.has(n))) throw new Error('Unknown decision operation ' + id);
+          const module = source('engine/atomic/decisions.ts');
+          const dispatchers = handlers.map(name => {
+            const fn = module.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === name && n.body?.statements.length);
+            if (!fn) throw new Error('Missing decision handler ' + name);
+            return {...location(root,fn),function:name};
+          });
+          if (!evidence.has(key)) evidence.set(key, []);
+          evidence.get(key).push({id,point:at,operations:[...new Set(names)].sort(),origin:'content/skill-decisions.ts',
+            dispatcher:dispatchers[0],continuations:dispatchers.slice(1)});
+          continue;
+        }
         const strike = strikes.find(a => a.id === id);
         if (strike) {
           const {key,versionKey,at} = strike;

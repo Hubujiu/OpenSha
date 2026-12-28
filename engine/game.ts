@@ -22,7 +22,7 @@ import {mouCaoPlay} from "./abilities/h4b-mou-cao.ts";
 import {dingKey} from "./abilities/msgs-3338.ts";
 import {zhenOffer} from "./abilities/h4b-zhen.ts";
 import {stagedPhase} from "./atomic/staged.ts";
-import {skipDraw} from "./abilities/h2/wurong.ts";
+import {skipClaim} from "./atomic/decisions.ts";
 import { returnSkill } from "./abilities/seizure.ts";
 import { creditDiscard,planPursuit } from "./abilities/endurance.ts";
 import { enterCamp } from "./abilities/camp.ts";
@@ -173,9 +173,7 @@ function enter(g: Game, phase: Phase, checked = false) {
     dispatch(g,{point:"弃牌阶段结束时",actor,amount});
     if(amount)dispatch(g,{point:"失去牌后",actor,amount});
   };
-  if(phase==="draw" && g.rongSkips?.includes(actor)){
-    g.rongSkips=g.rongSkips.slice();
-    skipDraw(g.rongSkips,actor);
+  if(phase==="draw"&&skipClaim(g,actor)){
     if(!g.turn.skipped.includes(phase))g.turn.skipped.push(phase);
   }
   if (g.turn.skipped.includes(phase)) {
@@ -379,7 +377,8 @@ function fork(g: Game): Game {
     ...(g.cai?{cai:{...g.cai,...(g.cai.pending?{pending:{...g.cai.pending}}:{}),
       ...(g.cai.memory?{memory:{...g.cai.memory,names:g.cai.memory.names.slice()}}:{})}}:{}),
     ...(g.bookmark?{bookmark:{...g.bookmark,...(g.bookmark.shown?{shown:{...g.bookmark.shown}}:{})}}:{}),
-    ...(g.rongResult?{rongResult:undefined}:{}),
+    ...(g.decisionResult?{decisionResult:undefined}:{}),
+    ...(g.consumedDraws?{consumedDraws:undefined}:{}),
     ...(g.hits?{hits:[]}:{}),
     ...(g.settledHits?{settledHits:[]}:{}),
     ...(g.tokens?{tokens:[]}:{}),
