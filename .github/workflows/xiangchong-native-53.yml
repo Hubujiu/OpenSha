@@ -1,0 +1,30 @@
+name: Actual five-seat Xiang Chong host probe
+on:
+  push:
+    branches: [coord/xiangchong-native-53-ci]
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: a72328c9d199a485ade75a5e63841b7cffe8d5f4
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24.22.3
+      - name: Genuine bounded host games
+        shell: bash
+        run: |
+          git rev-parse HEAD 'HEAD^{tree}'
+          test "$(git rev-parse HEAD)" = "a72328c9d199a485ade75a5e63841b7cffe8d5f4"
+          node --experimental-strip-types tools/probe-xc-native.mjs
