@@ -187,6 +187,7 @@ function run(repo,out){
  writeCsv(resolve(out,"definitions.csv"),["key","qualified","parent","pack","core","path","blob","definitionLine","propertySha256"],definitions);
  writeFileSync(resolve(out,"source-issues.json"),JSON.stringify(sourceIssues,null,2)+"\n");
  writeFileSync(resolve(out,"summary.json"),JSON.stringify(summary,null,2)+"\n");
- console.log("NONAME_INTERFACE_MATRIX "+JSON.stringify({...summary,top:summary.top.slice(0,30)}));
+ console.log("NONAME_INTERFACE_MATRIX "+JSON.stringify({...summary,top:undefined}));
+ for(const a of summary.top.slice(0,60))console.log("NONAME_API "+JSON.stringify({api:a.api,occurrences:a.occurrences,skills:a.skills,access:a.access,example:{path:a.example.path,line:a.example.line,column:a.example.column}}));
 }
 const [repo,out]=process.argv.slice(2);assert.ok(repo&&out,"usage: matrix.mjs code-only-upstream-git output-directory");run(repo,out);
