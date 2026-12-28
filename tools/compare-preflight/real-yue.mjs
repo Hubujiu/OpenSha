@@ -14,6 +14,27 @@ function decide(g,variant){
  const v=perspective(g,g.prompt.actor),index=v.candidates.findIndex(h=>h.versionKey===version);
  if(g.draft&&index>=0)return v.actions[index];
  const q=v.prompt;
+ if(variant===95&&g.players[q.actor].general?.versionKey!==version){
+  const actor=g.players[q.actor];
+  if(q.kind==="play"){
+   const equip=v.actions.find(a=>a.type==="play"&&g.scenario.cards[a.card].name==="木牛流马");
+   if(equip)return equip;
+   const store=v.actions.find(a=>a.type==="activate"&&a.name==="木牛流马");
+   if(store&&actor.storage.length<2&&actor.hand.length>1)return store;
+  }
+  if(q.kind==="pick"&&q.title.startsWith("木牛流马")){
+   const i=q.options.findIndex(o=>o.label==="发动物牛流马"||o.label==="发动木牛流马");
+   if(i>=0)return v.actions[i];
+   const self=q.options.findIndex(o=>o.target===actor.seat);
+   if(self>=0)return v.actions[self];
+   const card=q.options.findIndex(o=>o.card!==undefined);
+   if(card>=0)return v.actions[card];
+  }
+  if(q.kind==="pick"&&q.title.startsWith("骁果 ·")&&actor.storage.length>0){
+   const i=q.options.findIndex(o=>o.card===actor.equipment.treasure);
+   if(i>=0)return v.actions[i];
+  }
+ }
  if(variant===92&&q.kind==="play"&&g.players[q.actor].general?.versionKey!==version)return v.actions.find(a=>a.type==="end");
  if(q.kind==="pick"&&((variant===91&&q.title.startsWith("骁果 ·"))||(variant===93&&q.title==="骁果"&&g.revision===26)))return v.actions.at(-1);
  if(q.kind==="pick"&&q.title.startsWith("骁果"))return v.actions[0];
@@ -21,7 +42,7 @@ function decide(g,variant){
  return chooseBotAction(v);
 }
 function run(seed,variant){
- let m=newMatch(mode,seed),trace={initial:project(m.state),moves:[]},events=[],neg=[],restores=0,offers=0,cancels=0,payments=0,noGear=0,held=0,installed=0,treasure=0,damage=0,windowChecks=0;
+ let m=newMatch(mode,seed),trace={initial:project(m.state),moves:[]},events=[],neg=[],restores=0,offers=0,cancels=0,payments=0,noGear=0,held=0,installed=0,treasure=0,treasureDetails=[],damage=0,windowChecks=0;
  const qv=heroVoiceQueue([]);qv.reset(version);
  function reject(name,s,t,c,edit){const bad=structuredClone(t);edit(bad);assert.equal(yueMatches(s,bad,c),false,name);assert.throws(()=>certify(s,bad,c));neg.push({name,at:s.revision,bad});}
  function wrongAction(name,s,t,c,index){const badAction={...c,choice:index};assert.equal(yueMatches(s,t,badAction),false,name);assert.throws(()=>certify(s,t,badAction));neg.push({name,at:s.revision,badAction});}
@@ -62,7 +83,7 @@ function run(seed,variant){
    }else{
     const p=g.players[rec.target],id=rec.gear-1,stored=p.equipment.treasure===id?p.storage:[];
     if(p.hand.includes(id))held++;else installed++;
-    if(stored.length){treasure++;assert.deepEqual(after.transfers.slice(0,stored.length+1).map(x=>x.id),[...stored,id]);reject("wrong-treasure-order",before,after,cm,t=>[t.transfers[0],t.transfers[1]]=[t.transfers[1],t.transfers[0]]);}
+    if(stored.length){treasure++;treasureDetails.push({at:g.revision,source:rec.source,target:rec.target,card:id,stored:[...stored],prefix:after.transfers.slice(0,stored.length+1)});assert.deepEqual(after.transfers.slice(0,stored.length+1).map(x=>x.id),[...stored,id]);reject("wrong-treasure-order",before,after,cm,t=>[t.transfers[0],t.transfers[1]]=[t.transfers[1],t.transfers[0]]);}
     assert.equal(newEvents[at+1].type,"draw");assert.equal(newEvents[at+1].actor,rec.source);assert.equal(newEvents[at+1].amount,rec.drawn);assert.equal("card" in newEvents[at+1],false);
     reject("wrong-draw-count",before,after,cm,t=>t.pilot.yueReceipt[0].drawn=2);
     reject("wrong-draw-transfer-span",before,after,cm,t=>t.pilot.yueReceipt[0].drawEnd=t.pilot.yueReceipt[0].drawStart);
@@ -74,7 +95,7 @@ function run(seed,variant){
   m=n;
  }
  assert.ok(m.state.result);const restored=restore(mode,encode(m));assert.deepEqual(project(restored.state),project(m.state));assert.equal(encode(restored),encode(m));assert.ok(offers);
- const raw=JSON.stringify(trace)+"\n";return {raw,trace,neg,summary:{seed,variant,steps:trace.moves.length,result:m.state.result,offers,cancels,payments,noGear,held,installed,treasure,damage,windowChecks,restores,events,hostNegatives:neg.map(x=>({name:x.name,at:x.at})),save:sha(encode(m)),trace:sha(raw)}};
+ const raw=JSON.stringify(trace)+"\n";return {raw,trace,neg,summary:{seed,variant,steps:trace.moves.length,result:m.state.result,offers,cancels,payments,noGear,held,installed,treasure,treasureDetails,damage,windowChecks,restores,events,hostNegatives:neg.map(x=>({name:x.name,at:x.at})),save:sha(encode(m)),trace:sha(raw)}};
 }
 function proof(r){
  const name=r.summary.seed+"-"+r.summary.variant,p=dir+"/"+name+".ndjson";writeFileSync(p,r.raw);
@@ -85,5 +106,6 @@ function proof(r){
  console.log("YUE_LEAN "+JSON.stringify({name,steps:r.summary.steps,classes:[...seen]}));
 }
 const cases=[[1,0],[0,0],[1,91],[1,92],[1,93]];
-if(process.argv.includes("--search")){for(let seed=0;seed<60;seed++)for(const variant of [0,92,93])try{const r=run(seed,variant);console.log("YUE_SEARCH "+JSON.stringify(r.summary));}catch(e){console.log("YUE_SEARCH_FAILED "+JSON.stringify({seed,variant,message:String(e.message)}));}}
+if(process.argv.includes("--search-treasure")){let matches=0,failed=0,tested=0;for(let seed=0;seed<80&&matches<2;seed++){tested++;try{const r=run(seed,95);if(r.summary.treasure){matches++;console.log("YUE_TREASURE "+JSON.stringify(r.summary));}}catch(e){failed++;console.log("YUE_SEARCH_FAILED "+JSON.stringify({seed,variant:95,message:String(e.message).slice(0,200)}));}}console.log("YUE_TREASURE_SEARCH "+JSON.stringify({tested,failed,matches}));}
+else if(process.argv.includes("--search")){for(let seed=0;seed<60;seed++)for(const variant of [0,92,93])try{const r=run(seed,variant);console.log("YUE_SEARCH "+JSON.stringify(r.summary));}catch(e){console.log("YUE_SEARCH_FAILED "+JSON.stringify({seed,variant,message:String(e.message)}));}}
 else for(const [seed,variant] of cases){const r=run(seed,variant);proof(r);console.log("YUE_REAL "+JSON.stringify(r.summary));}
