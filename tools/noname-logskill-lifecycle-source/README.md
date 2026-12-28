@@ -1,0 +1,1 @@
+Original source-only GPL native logSkill lifecycle experiment reusing prior actual local global dying fixture and source property range. Actual Player.logSkill remains unmodified; original event manager announcement observer + synthetic read-only synchronous _hookTrigger.log witness. Presentation/voice entry points disabled separately, no whole App or native equivalence.
