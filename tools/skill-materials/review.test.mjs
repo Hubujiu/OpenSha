@@ -39,8 +39,8 @@ test('source positions and rule identity are rechecked without publishing descri
   assert.throws(()=>checkPublished({...output,admission:'approved'},row.skill),/identity/);
   assert.throws(()=>checkPublished({...output,revision:0},row.skill),/identity/);
   assert.throws(()=>checkPublished({...output,facts:{...output.facts,atom:[['host.callback',[0]]]}},row.skill),/evidence/);
-  const raw={pageid:1,title:'甲',revisions:[{revid:2,'*':'{{武将|武将名=甲|武将包=标准包}}'}]};
-  const skill={pageid:3,title:'甲/例',revisions:[{revid:4,'*':'{{技能/武将|技能名=例|所属武将=甲|技能版本=经典,国战|经典技能描述=独有的输入文本|国战技能描述=此处摸牌}}'}]};
+  const raw={pageid:1,title:'甲',revisions:[{timestamp:'2026-12-28T00:00:00Z',revid:2,'*':'{{武将|武将名=甲|武将包=标准包}}'}]};
+  const skill={pageid:3,title:'甲/例',revisions:[{timestamp:'2026-12-28T00:00:00Z',revid:4,'*':'{{技能/武将|技能名=例|所属武将=甲|技能版本=经典,国战|经典技能描述=独有的输入文本|国战技能描述=此处摸牌}}'}]};
   const seen=[];
   const snapshot=buildSnapshot({generalPages:[raw],skillPages:[skill],inventories:[]},
     {observe:(skill,description)=>seen.push(sourceCandidate(skill,description))});
@@ -140,7 +140,7 @@ test('provider schema and local validator isolate the vocabulary of each rule an
 
 
 function fixture(rule){
-  const page=(pageid,title,text)=>({pageid,title,revisions:[{revid:pageid+100,'*':text}]});
+  const page=(pageid,title,text)=>({pageid,title,revisions:[{timestamp:'2026-12-28T00:00:00Z',revid:pageid+100,'*':text}]});
   const inputs=[];
   const snapshot=buildSnapshot({
     generalPages:[page(1,'甲','{{武将|武将名=甲|武将包=标准包}}')],
@@ -200,7 +200,7 @@ test('offline publication replays the acquisition and journal without trusting a
   const {withCheckpoint}=await import('./checkpoint.mjs');
   const {publish}=await import('./publish.mjs');
   const home=dir(t),checkpoint=join(home,'raw'),work=join(home,'work'),output=join(home,'output');
-  const page=(pageid,title,text)=>({pageid,title,revisions:[{revid:pageid+100,'*':text}]});
+  const page=(pageid,title,text)=>({pageid,title,revisions:[{timestamp:'2026-12-28T00:00:00Z',revid:pageid+100,'*':text}]});
   const pages=[page(3,'武将图鉴',''),page(1,'甲','{{武将|武将名=甲|武将包=标准包}}'),
     page(2,'例','{{技能/武将|技能名=例|所属武将=甲|技能版本=经典|经典技能描述=摸两张牌。}}')];
   const mockClient=new WikiClient();

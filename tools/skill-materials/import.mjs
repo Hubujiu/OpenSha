@@ -1,3 +1,4 @@
+import {ancillaryPage} from './ancillary.mjs';
 import {readFile, writeFile, mkdir, rename} from 'node:fs/promises';
 import {resolve, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -30,12 +31,22 @@ export function buildSnapshot({generalPages, skillPages, inventories, failures =
     }
   }
   let parsedSkillPages = 0;
+  const excludedPages=[];
+  const ancillaryPages=[];
   for (const page of skillPages) {
     try {
+      const info=ancillaryPage(page,byName);
+      if(info){
+        ancillaryPages.push(info);
+        parsedSkillPages++;
+        continue;
+      }
+      const excludedOwners=new Set();
       const parsed=parseSkills(page,byName,(skill,text)=>{
         skill.index=indexFor(text,skill.types);
         observe?.(skill,text);
-      });
+      },excludedOwners);
+      if(!parsed.length)excludedPages.push({source:sourceFor(page),generalIds:[...excludedOwners].sort()});
       skills.push(...parsed);
       parsedSkillPages++;
     }
@@ -69,9 +80,11 @@ export function buildSnapshot({generalPages, skillPages, inventories, failures =
       referencePages: references.length, referencesWithSkills: referenceOwners.size,
       referenceVariants: uniqueSkills.filter(item => item.ownerType === 'reference').length,
       skillPagesFetched: skillPages.length, skillPagesParsed: parsedSkillPages,
+      ruleBearingPages: new Set(uniqueSkills.map(s=>s.source.pageId)).size, excludedSkillPages:excludedPages.length,
+      ancillaryPages:ancillaryPages.length, inheritedVariants:uniqueSkills.filter(x=>x.modeDefaults).length,
       skillVariants: uniqueSkills.length, generalsWithSkills: represented.size,
     },
-    capabilityCounts, issues,
+    ancillaryPages, excludedPages, capabilityCounts, issues,
     completenessMeaning: 'Acquisition and parsing coverage only; lexical tags do not establish semantic equivalence or runtime admission.',
     rights: 'Only names, classification, revision references, fingerprints, and independently selected mechanism labels are published. Descriptions, voice lines, artwork, and audio are not redistributed.',
   };

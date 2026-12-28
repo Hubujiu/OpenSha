@@ -1,3 +1,4 @@
+import {resolveMode} from './modes.mjs';
 import {createHash} from 'node:crypto';
 
 export const excludedPacks = new Set([
@@ -236,6 +237,8 @@ export function skillIdentity(page, owner, version, historical = '') {
 // Reviewed edits only repair structural delimiters and field names.
 // Never infer missing rules or carry an exception to a new revision.
 export function skillRepair(source) {
+  if (source.pageId === 13012 && source.revisionId === 38827 && source.title === '妙语')
+    return 'paired-history-in-mode';
   if (source.pageId === 3223 && source.revisionId === 43260 && source.title === '凤魄')
     return 'terminal-table-close';
   if (source.pageId === 14901 && source.revisionId === 43562 && source.title === '净土')
@@ -250,6 +253,14 @@ export function skillRepair(source) {
 
 function reviewedSkill(page, source) {
   const raw = wikiText(page), repair = skillRepair(source);
+  if (repair === 'paired-history-in-mode') {
+    const rows=templates(raw).filter(t=>t.name==='技能/武将').map(t=>t.args);
+    if (rows.length!==3 || rows[0]['技能名']!=='妙语' || rows[0]['技能版本']!=='经典' ||
+      !rows.every(a=>a['所属武将']==='高望'&&a['经典技能描述']?.trim()) ||
+      !['爆料版','I版'].every((v,i)=>rows[i+1]['技能名']==='安弱'&&rows[i+1]['历史版本']===v&&
+        rows[i+1]['技能版本']===v&&!rows[i+1][v+'技能描述'])) throw Error('Unverified paired history');
+    return {text:raw.replace('|技能版本=爆料版\n','|技能版本=经典\n').replace('|技能版本=I版\n','|技能版本=经典\n'),repair};
+  }
   if (repair === 'owner-in-mode' && raw.includes('|所属武将=嵇康\n') &&
       raw.includes('|技能版本=嵇康\n|经典技能描述=') && !raw.includes('|嵇康技能描述='))
     return {text: raw.replace('|技能版本=嵇康\n','|技能版本=经典\n'), repair, declaredVersion: '嵇康'};
@@ -270,7 +281,7 @@ function reviewedSkill(page, source) {
   return {text: raw};
 }
 
-export function parseSkills(page, generals, observe) {
+export function parseSkills(page, generals, observe, excludedOwners) {
   const source = sourceFor(page);
   const {text, repair, declaredVersion} = reviewedSkill(page, source);
   const candidates = templates(text).filter(item => item.name === '技能/武将');
@@ -279,20 +290,24 @@ export function parseSkills(page, generals, observe) {
   for (const {args} of candidates) {
     const owners = list(args['所属武将']);
     const historical = plain(args['历史版本']);
+    const declared = list(args['技能版本']);
     const versions = [...new Set([
-      ...list(args['技能版本']).map(v => v === '国' && !args['国技能描述'] ? '国战' : v),
+      ...declared.map(v => v === '国' && !args['国技能描述'] ? '国战' : v),
       ...Object.keys(args).filter(key => key.endsWith('技能描述')).map(key => key.slice(0, -4)),
     ])];
     if (!owners.length || !args['技能名'] || !versions.length) throw new Error(`Incomplete skill identity: ${page.title}`);
     for (const owner of owners) {
       const general = generals.get(owner);
       if (!general) throw new Error(`Unknown skill owner ${owner}: ${page.title}`);
-      if (general.inclusion === 'excluded') continue;
+      if (general.inclusion === 'excluded') {
+        excludedOwners?.add(general.id);
+        continue;
+      }
       if (!['included','reference'].includes(general.inclusion)) throw new Error(`Unresolved skill owner ${owner}: ${page.title}`);
       for (const version of versions) {
-        const description = args[`${version}技能描述`];
+        const {description,types:rawTypes,defaults}=resolveMode(args,declared,version);
         if (!description?.trim()) throw new Error(`Missing ${version} description: ${page.title}`);
-        const types = list(args[`${version}技能类型`]);
+        const types = list(rawTypes);
         const requirements = mechanismRequirements(description, types);
         const normalized = plain(description);
         if (!normalized) throw new Error(`Empty ${version} after normalization: ${page.title}`);
@@ -302,6 +317,8 @@ export function parseSkills(page, generals, observe) {
           ...(historical ? {historical} : declaredVersion ? {declaredVersion} : {}),
           name: plain(args['技能名']), generalId: general.id, generalName: general.name,
           ...(general.inclusion === 'reference' ? {ownerType: 'reference'} : {}),
+          ...(repair==='paired-history-in-mode'&&historical?{declaredVersion:historical}:{}),
+          ...(defaults?{modeDefaults:defaults}:{}),
           version, ordinal: plain(args['技能序号']), derived: ['1', '是', 'true'].includes(plain(args['是衍生技']).toLowerCase()), types,
           packs: general.packs, nationalPacks: general.nationalPacks,
           source, generalSource: general.source, ...(repair ? {repair} : {}),

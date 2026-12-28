@@ -8,6 +8,9 @@ import {WikiClient} from './client.mjs';
 import {buildSnapshot, collect, saveSnapshot} from './import.mjs';
 import {verifySnapshot} from './verify.mjs';
 
+import {verifyDefaults,verifyTemplate,template} from './modes.mjs';
+import {ancillaryPage,validatePages} from './ancillary.mjs';
+
 function page(pageid, title, text) {
   return {pageid, title, revisions: [{revid: pageid + 1000, timestamp: '2026-12-28T00:00:00Z', slots: {main: {'*': text}}}]};
 }
@@ -282,4 +285,78 @@ test('misplaced owner and history labels retain their original value with the ex
     source.revisions[0].revid++;
     assert.throws(()=>parseSkills(source,generals),/Missing/);
   }
+});
+
+test('template mode tokens inherit only missing sibling fields in the same revision',()=>{
+  const owners=new Map([['测试武将',parseGeneral(general)]]);
+  const sample='{{技能/武将|技能名=例|所属武将=测试武将|技能版本=经典,国,1V1|经典技能描述=摸一张牌|经典技能类型=锁定技|国战技能描述=弃一张牌|1V1技能类型=限定技}}';
+  const [classic,national,solo]=parseSkills(page(12,'例',sample),owners);
+  assert.equal(national.version,'国战');
+  assert.notEqual(national.ruleFingerprint,classic.ruleFingerprint);
+  assert.deepEqual(national.types,classic.types);
+  assert.equal(national.modeDefaults.description,false);
+  assert.equal(national.modeDefaults.types,true);
+  assert.equal(solo.version,'1V1');
+  assert.deepEqual(solo.types,['限定技']);
+  assert.equal(solo.ruleFingerprint,classic.ruleFingerprint);
+  assert.equal(solo.modeDefaults.revisionId,template.revisionId);
+  const check=(row,c=classic)=>verifyDefaults(row,new Map([[c.id,c]]),classic.id);
+  check(solo); check(national);
+  for(const changed of [{version:'国战'},{name:'别名'},{generalId:'x'},{historical:'I版'},{ordinal:'9'},
+    {ruleFingerprint:'fake'},{source:{...solo.source,revisionId:19}},
+    {modeDefaults:{...solo.modeDefaults,revisionId:40442}}])
+    assert.throws(()=>check({...solo,...changed}),/inheritance/);
+  assert.throws(()=>check({...national,types:['其他']}),/inheritance/);
+  assert.throws(()=>verifyTemplate(''),/template/);
+  const early='{{技能/武将|技能名=例|所属武将=测试武将|技能版本=国|历史版本=I版}}';
+  assert.throws(()=>parseSkills(page(12,'例',sample+early),owners),/Missing 国战/);
+});
+
+test('event recordings require a reviewed revision, owner and a dialogue-only template',()=>{
+  const text='{{技能/武将|技能序号=5|技能名=击杀|所属武将=君刘备|技能版本=国|国战技能台词=样本}}';
+  const p=page(17323,'击杀/君刘备',text);
+  const g=page(122,'君刘备','{{武将|武将名=君刘备|武将包=标准包}}');
+  const owner=parseGeneral(g),byName=new Map([[owner.name,owner]]);
+  assert.equal(ancillaryPage(p,byName),undefined);
+  p.revisions[0].revid=43263;
+  assert.equal(ancillaryPage({...p,pageid:17321},byName),undefined);
+  assert.equal(ancillaryPage(p,byName).kind,'event-voice');
+  assert.throws(()=>ancillaryPage(p,new Map()),/event voice/);
+  const {manifest,skills}=buildSnapshot({generalPages:[g],skillPages:[p],inventories});
+  assert.equal(skills.length,0);
+  assert.equal(manifest.status,'incomplete');
+  assert.equal(manifest.counts.ancillaryPages,1);
+  const verify=()=>validatePages(manifest,skills,new Map([[owner.id,owner]]));
+  verify();
+  manifest.ancillaryPages[0].source.revisionId++;
+  assert.throws(verify,/Unreviewed/);
+  p.revisions[0].slots.main['*']=text.replace('样本','样本|国战技能描述=摸牌');
+  assert.throws(()=>ancillaryPage(p,byName),/event voice/);
+});
+
+test('excluded pages and parse gaps must stay disjoint from each other and included rules',()=>{
+  const npc=page(23,'甲','{{武将|武将名=甲|武将包=缘包}}');
+  const ignored=page(24,'旧技','{{技能/武将|技能名=旧技|所属武将=甲|技能版本=经典|经典技能描述=摸牌}}');
+  const {manifest,generals,skills}=buildSnapshot({generalPages:[general,npc],skillPages:[skill,ignored,page(25,'缺','')],inventories});
+  const check=()=>validatePages(manifest,skills,new Map(generals.map(g=>[g.id,g])));
+  check();
+  assert.equal(manifest.counts.excludedSkillPages,1);
+  const gap=manifest.issues.find(x=>x.stage==='skill-parse');
+  gap.pageId=24;
+  assert.throws(check,/gap/);
+  gap.pageId=25;
+  manifest.excludedPages[0].generalIds=[parseGeneral(general).id];
+  assert.throws(check,/excluded/);
+});
+
+test('the two reviewed history labels on 妙语 keep separate identities',()=>{
+  const entry=(name,v)=>'{{技能/武将|技能名='+name+'|所属武将=高望|技能版本='+(v||'经典')+'\n'+(v?'|历史版本='+v:'')+'|经典技能描述=摸牌}}';
+  const p=page(13012,'妙语',entry('妙语')+entry('安弱','爆料版')+entry('安弱','I版'));
+  const owners=new Map([['高望',parseGeneral(page(11,'高望','{{武将|武将名=高望|武将包=标准包}}'))]]);
+  assert.throws(()=>parseSkills(p,owners),/Missing/);
+  p.revisions[0].revid=38827;
+  const rows=parseSkills(p,owners);
+  assert.equal(new Set(rows.map(x=>x.id)).size,3);
+  assert.deepEqual(rows.map(x=>x.declaredVersion),[undefined,'爆料版','I版']);
+  assert.deepEqual(rows.map(x=>x.version),['经典','经典','经典']);
 });

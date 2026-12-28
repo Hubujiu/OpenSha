@@ -1,3 +1,5 @@
+import {validatePages} from './ancillary.mjs';
+import {verifyDefaults} from './modes.mjs';
 import {readFile,readdir} from 'node:fs/promises';
 import {checkIndex} from './evidence.mjs';
 import {verifyReport} from './report.mjs';
@@ -37,20 +39,27 @@ export async function verifySnapshot(directory, {requireComplete = false, requir
     if (general.packs.some(pack => excludedPacks.has(pack)) && general.inclusion !== 'excluded') throw new Error(`Excluded pack entered corpus: ${general.name}`);
     if (!Number.isInteger(general.source?.revisionId) || !Number.isInteger(general.source?.pageId)) throw new Error(`Missing general revision: ${general.id}`);
   }
+  const skillsById=new Map(data.skills.map(row=>[row.id,row]));
   for (const skill of data.skills) {
     checkIndex(skill.index);
     if (skill.ownerType !== undefined && skill.ownerType !== 'reference') throw new Error(`Unknown owner type: ${skill.id}`);
     if (generals.get(skill.generalId)?.inclusion !== (skill.ownerType === 'reference' ? 'reference' : 'included')) throw new Error(`Unresolved owner: ${skill.id}`);
     if (!Number.isInteger(skill.source?.revisionId) || !Number.isInteger(skill.source?.pageId)) throw new Error(`Missing skill revision: ${skill.id}`);
     if (skill.repair !== skillRepair(skill.source)) throw new Error(`Unreviewed skill correction: ${skill.id}`);
-    const declared=skill.historical ? undefined : {'owner-in-mode':'嵇康','history-in-mode':'测试服原版'}[skill.repair];
+    if (skill.repair==='paired-history-in-mode' &&
+      (skill.generalName!=='高望'||skill.version!=='经典'||(skill.historical ?
+        !['爆料版','I版'].includes(skill.historical)||skill.name!=='安弱':skill.name!=='妙语')))throw Error('Invalid paired history');
+    const declared=skill.repair==='paired-history-in-mode'?skill.historical:skill.historical ? undefined : {'owner-in-mode':'嵇康','history-in-mode':'测试服原版'}[skill.repair];
     if (skill.declaredVersion !== declared || declared && skill.version !== '经典') throw Error('Invalid source mode correction');
     if (skill.id !== skillIdentity(skill.source.pageId, generals.get(skill.generalId).source.pageId, skill.version, skill.historical) ||
         skill.historical !== undefined && (typeof skill.historical !== 'string' || !skill.historical.trim()) ||
         !/^[a-f0-9]{64}$/.test(skill.ruleFingerprint)) throw new Error(`Invalid variant identity: ${skill.id}`);
+    verifyDefaults(skill,skillsById,skillIdentity(skill.source.pageId,generals.get(skill.generalId).source.pageId,'经典',skill.historical));
     if (!skill.version || skill.admission !== 'material-only' || skill.requirements?.reviewStatus !== 'unreviewed') throw new Error(`Invalid skill material: ${skill.id}`);
     if (skill.requirements.capabilityTags.some(tag => !tags.has(tag))) throw new Error(`Unknown requirement tag: ${skill.id}`);
   }
+  validatePages(manifest,data.skills,generals);
+  if ((manifest.counts.inheritedVariants??0)!==data.skills.filter(x=>x.modeDefaults).length)throw Error('Variant inheritance count mismatch');
   if (manifest.counts.generalsParsed !== data.generals.length || manifest.counts.skillVariants !== data.skills.length) throw new Error('Material count mismatch');
   for (const value of Object.values(manifest.counts)) if (!Number.isInteger(value) || value < 0) throw new Error('Invalid material counter');
   const included = data.generals.filter(item => item.inclusion === 'included').length;
