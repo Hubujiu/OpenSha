@@ -1,0 +1,307 @@
+{
+  "version": "msgs-2593-classic",
+  "status": "independent-partial-runtime-proof-not-registered",
+  "candidate": {
+    "sha": "3684e902fa5e984ffb45eb85e98316bbc3e6c37f",
+    "tree": "2e88c6f1af5584e3b38749a549413883419cfa78"
+  },
+  "workflow": "7d1ae6b14eb37771039be324594e374a45d01f2f",
+  "run": 52199198366,
+  "job": 161416794506,
+  "conclusion": "success",
+  "candidateBase": {
+    "sha": "75e632736e091eb7ccf3f9a7de9743ebab0a8344",
+    "tree": "5d86aa8beab0c392ae5b5a79b52c2b3d5e04d628",
+    "receipt": "606ff9fa203fcf77e82dbf40c1765125235655fe"
+  },
+  "canonical": {
+    "unique": 49,
+    "moves": 10483,
+    "sameOldUniqueRaw": 48,
+    "oldRawRemoved": [],
+    "added": [
+      {
+        "name": "stored-fan-94.ndjson",
+        "raw": "957079d528e3c6f17c5b832553c790259f917ffc7fab5c8f5afc13691b70a4c0"
+      }
+    ],
+    "traces": [
+      {
+        "name": "blade-accept.ndjson",
+        "raw": "c766bf9016e753501dce7fc664dd1f31b4e82086615e27113c62f8a6ff2d57fe",
+        "moves": 245
+      },
+      {
+        "name": "blade-decline.ndjson",
+        "raw": "b6be6742b025537ef7b6dc8f3d9493003d7e743a1eee55cddc32a0758dae6904",
+        "moves": 135
+      },
+      {
+        "name": "blade-nonspade.ndjson",
+        "raw": "bb365e123e5da79b45d4bffe24b9e3af6b26117ad2252aeb137e14c777b846d8",
+        "moves": 181
+      },
+      {
+        "name": "fan-12.ndjson",
+        "raw": "d70ea3e1cc078eda007fe3170c54f369b137989017c55b47e88aa6912e2bec93",
+        "moves": 325
+      },
+      {
+        "name": "fan-9.ndjson",
+        "raw": "57f8f72df139b8aaa9cd3bc06912937270616de6d76bdb2c21fd0e8b0ad402fe",
+        "moves": 119
+      },
+      {
+        "name": "negative-1.ndjson",
+        "raw": "3c935cadfead291d1527918158146d38d74333bdbe5b188b2092fb1b5a58fbaf",
+        "moves": 223
+      },
+      {
+        "name": "negative-2.ndjson",
+        "raw": "67901acfb6d0f59535909dbdc5a1d41e1f7d051d6a1262620898aabfd9ea8d18",
+        "moves": 194
+      },
+      {
+        "name": "spear-1.ndjson",
+        "raw": "14de7b13e4d0613dee1cb949dc2b3b159f762bac939bf74862f0e173170d0a9d",
+        "moves": 213
+      },
+      {
+        "name": "stored-1.ndjson",
+        "raw": "f131f9a9d7d329bd2a1453adacb3ebefb924510821feb2e20f7620eb79dd4d62",
+        "moves": 129
+      },
+      {
+        "name": "stored-2.ndjson",
+        "raw": "b12a5f1551f333de32922b6980983840ae0c29b2284873fee001e71ca90e2d46",
+        "moves": 217
+      },
+      {
+        "name": "qixi-accept.ndjson",
+        "raw": "b2b95315af485df528e5a31067235cbecd9b6b960dc347c0ff394f5f455a6e56",
+        "moves": 155
+      },
+      {
+        "name": "qixi-decline.ndjson",
+        "raw": "b9b68c77a8110b5a7ed324c0ec9e06a3eb698a85cc767f904378f890149250dd",
+        "moves": 77
+      },
+      {
+        "name": "zuoding-1.ndjson",
+        "raw": "cc576ac1bdf960187d2afaeb343f28a180a229b32fc878fc11f6dd4f0a992050",
+        "moves": 204
+      },
+      {
+        "name": "zuoding-10.ndjson",
+        "raw": "4fbf7b2c8f607b847b3cf67e202864614f962a3a92473f4f9cacf9d94a129816",
+        "moves": 196
+      },
+      {
+        "name": "zuoding-11.ndjson",
+        "raw": "ad880bb9b42668fc8f55a7d3ea24a6cebec755877368f086642a6cc5e30435d0",
+        "moves": 152
+      },
+      {
+        "name": "zuoding-12.ndjson",
+        "raw": "a697b5f6bdd530b1d682e797924d3306366ac27ffb1ebb718ea495c25bed1e94",
+        "moves": 251
+      },
+      {
+        "name": "zuoding-13.ndjson",
+        "raw": "af3cdecab98dcbba8e5afc212738232a1723598dc97adbf662d77ef113a11113",
+        "moves": 309
+      },
+      {
+        "name": "zuoding-14.ndjson",
+        "raw": "1fc809f3d910796d6cf3542725637c71a62ff672c4e07044d1cfb3aaeaa71823",
+        "moves": 220
+      },
+      {
+        "name": "zuoding-17.ndjson",
+        "raw": "8498a0279191d88402e3e9a5bd51493dbc73522af27eec7cf15b6f34fae42e57",
+        "moves": 215
+      },
+      {
+        "name": "zuoding-18.ndjson",
+        "raw": "c63fe6e1407cda37c92950250b4d767800c17890b2fe4de7a6ca899b7182614c",
+        "moves": 186
+      },
+      {
+        "name": "zuoding-20.ndjson",
+        "raw": "b1ba514d2bb0cb5432090dc07b6c23d872bb34c4085944b8ad94428c56be6043",
+        "moves": 142
+      },
+      {
+        "name": "zuoding-24.ndjson",
+        "raw": "ee1f5265576b0588adcc8d134c19381456ddc6c832577584617f7cf273f4b2b3",
+        "moves": 282
+      },
+      {
+        "name": "zuoding-25.ndjson",
+        "raw": "2e2626315321bdea918b2ff3695c626188eb585f37980f795582ae93356ed232",
+        "moves": 361
+      },
+      {
+        "name": "zuoding-28.ndjson",
+        "raw": "5d6b8bbcd35a758d4e174163ad2de65f3b29a19054598d540cf5bb4542293afd",
+        "moves": 242
+      },
+      {
+        "name": "zuoding-6.ndjson",
+        "raw": "638841153676ba972b50b986820d0f57aa4a46e9e9c22eee8ac4da27508c7659",
+        "moves": 330
+      },
+      {
+        "name": "zuoding-8.ndjson",
+        "raw": "eb705301bcfea1c3cb803ed79c77d0369354cd747e8d81c6971c64443f52c2c5",
+        "moves": 129
+      },
+      {
+        "name": "zuoding-9.ndjson",
+        "raw": "0fd304857fc0b3af74bdeffcac2230d8489ea4a1050b29b5959c77392e144b5e",
+        "moves": 205
+      },
+      {
+        "name": "active-1.ndjson",
+        "raw": "066ba1fb4a19ed583fe19676797431d4df340710f15a1e36b4f99cfff0b6a39f",
+        "moves": 225
+      },
+      {
+        "name": "active-2.ndjson",
+        "raw": "6bd3507e5735051e53511e98708f724dd205dfb2dc86cdb7effbdadfed58b004",
+        "moves": 160
+      },
+      {
+        "name": "response-1.ndjson",
+        "raw": "ba1c4c4588a03496e91801d7b90272a4362b953a771496fec764c68e8e11bf11",
+        "moves": 141
+      },
+      {
+        "name": "response-10.ndjson",
+        "raw": "f620a7a0e037b005bf5abad4959cac02a54daf0cf7eba8518bb071f064ea81ef",
+        "moves": 132
+      },
+      {
+        "name": "response-11.ndjson",
+        "raw": "fbb3c5437b990200746bb28e694e747f77218228c02f922e585fd7db30124065",
+        "moves": 213
+      },
+      {
+        "name": "response-12.ndjson",
+        "raw": "d8a4ea38c364a37d6f396a07e62c54fc047514782e9da8c23c868e7e8a20d1b0",
+        "moves": 221
+      },
+      {
+        "name": "response-13.ndjson",
+        "raw": "1fce7e7f869adcfb1104e47efa8c681ecc882b1e644379078a98e9e10c19dc6d",
+        "moves": 292
+      },
+      {
+        "name": "response-14.ndjson",
+        "raw": "ff5b21fd3b30a43caa0caa5de56826a92594a804b2e63005c066f507165564c9",
+        "moves": 380
+      },
+      {
+        "name": "response-17.ndjson",
+        "raw": "cb9c4d7c54911f40bbdff15ccf6e555eea5839675f9bbd6cffc7ceecaeeb3e97",
+        "moves": 123
+      },
+      {
+        "name": "response-18.ndjson",
+        "raw": "8f77662f6ec019f372628be49eab890889841edbd75528d09e01fb2244bc57d6",
+        "moves": 205
+      },
+      {
+        "name": "response-2.ndjson",
+        "raw": "57e68e5d52098a551bfc3fd516a371ef276063599c9129e4a08da1b2d196350a",
+        "moves": 195
+      },
+      {
+        "name": "response-20.ndjson",
+        "raw": "2e67dc8b4235aed5173b9ded2ab442b4ed21ffa418dbd3bed98e960a7754505f",
+        "moves": 162
+      },
+      {
+        "name": "response-24.ndjson",
+        "raw": "d9e8afe045d9efac4791ddf4626727ea9bff7e1c54a084a9c82db22012b7882e",
+        "moves": 254
+      },
+      {
+        "name": "response-25.ndjson",
+        "raw": "6e9819aa964842ee99f24bb2315d241f1047de47bc91a6f56c8bc5a6044a67e4",
+        "moves": 134
+      },
+      {
+        "name": "response-28.ndjson",
+        "raw": "323d6250bf0d728a689004bd43bc7f4619999f0373887b2295b98b7d63a24396",
+        "moves": 110
+      },
+      {
+        "name": "response-29.ndjson",
+        "raw": "ef12deb7dbdfd35c1f558f4b12ea48e3671180b78bc6f8a577e5c0c32a2eb380",
+        "moves": 385
+      },
+      {
+        "name": "response-30.ndjson",
+        "raw": "0223ed6ead37cc57dcef414ff6767276faf2c4df75a51adb8bcb955eeb3a6797",
+        "moves": 294
+      },
+      {
+        "name": "response-6.ndjson",
+        "raw": "d6cba67f5d267acd3cd556af87a9ddb95d929f52ff0530b2b7bdf07480af5c9d",
+        "moves": 226
+      },
+      {
+        "name": "response-8.ndjson",
+        "raw": "343bf728929a9671fc6f84d136c174572864e35425373d6a84f98f301aa2b150",
+        "moves": 92
+      },
+      {
+        "name": "response-9.ndjson",
+        "raw": "5aef789c6a30d3be1e75edd13c8b83ab01c9ae827e51bbf1344b0e1f1b9af5d7",
+        "moves": 358
+      },
+      {
+        "name": "stored-fan-94.ndjson",
+        "raw": "957079d528e3c6f17c5b832553c790259f917ffc7fab5c8f5afc13691b70a4c0",
+        "moves": 185
+      },
+      {
+        "name": "response-29.ndjson",
+        "raw": "5caa9cb16e4e413db36f247501b9798e826b9e48ffe5d0c476294dd9e59fcec3",
+        "moves": 359
+      }
+    ]
+  },
+  "storedFan": {
+    "seed": 94,
+    "steps": 185,
+    "raw": "957079d528e3c6f17c5b832553c790259f917ffc7fab5c8f5afc13691b70a4c0",
+    "save": "f37f13d198bacec10a14ca7b394eb443e947809d3567170ea47d18fac297fa22",
+    "source": "actual own storage spade Slash card4, weapon145 Fan, treasure161 Wooden Ox actor2, target0, phase play, revision173; exact payment storage to table and public fire Slash; actual offered skill reward draw for target0",
+    "localLean": {
+      "actual": 185,
+      "semanticRejected": 10,
+      "wire": 2,
+      "missingRejected": 15
+    },
+    "previousExactProof": {
+      "run": 52197406076,
+      "job": 161410997837
+    }
+  },
+  "allNineSidecars": "actual success",
+  "initialSemanticRejected": 5,
+  "scope": "real frozen source classic trial, standard five-seat base pool, ordinary printed and narrow previously certified conversions, added owned storage Fire Fan alone; not a full identity registration or formal media acceptance",
+  "jijiangPartial": {
+    "receipt": "6d81a816f3d96f25c5abe9f8d794bec32293dfb2",
+    "status": "STOP: retained original full green base and exact partial real failure; delegated use not included here",
+    "missing": "legal nonspade immediate damage with payer distinct from lord and table→trash, public respond before lord play; no full regression verified for Jijiang attempted trees"
+  },
+  "standardNSH": "not rerun at this exact candidate, earlier 75 pinned check separately; actual 3684 full scoped Node+Lean check only",
+  "remaining": [
+    "unproved other source categories and nested Huomo interactions remain hold",
+    "special delegated Jijiang path reserved for a separate task",
+    "full assembled identity acceptance, independent rights and actual audio remain pending"
+  ]
+}
