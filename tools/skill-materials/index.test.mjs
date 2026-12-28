@@ -231,3 +231,34 @@ test('a malformed final history delimiter is corrected only for the reviewed pag
   p.revisions[0].revid--; p.title='新页面';
   assert.throws(()=>parseSkills(p,generals),/Unclosed/);
 });
+
+test('conditional ownership, suit and face replacement preserve the referenced skill',()=>{
+  const generals=new Map([['测试武将',parseGeneral(general)]]);
+  const out=[];
+  const [row]=parseSkills(page(77,'引用','{{技能/武将|技能名=引用|所属武将=测试武将|国战技能描述=视为拥有技能“{{技能/引用|别名/人物|国战}}”。}}'),
+    generals,(_,text)=>out.push(text));
+  assert.deepEqual(out,['视为拥有技能“别名/人物”。']);
+  assert(row.requirements.capabilityTags.includes('skill.virtual'));
+  for(const [description,tag] of [['坐骑牌移出游戏','card.remove'],['你的牌视为♥牌','card.relabel'],
+    ['【酒】均视为【杀】','card.relabel'],['手牌上限+2','query.handLimit'],['角色视为已受伤','query.wounded']])
+    assert(mechanismRequirements(description).capabilityTags.includes(tag));
+});
+
+test('reviewed peak fields keep numbered variants and reject the next revision',()=>{
+  const generals=new Map([['测试武将',parseGeneral(general)]]);
+  const raw='{{技能/武将\n|技能名=测试\n|所属武将=测试武将\n|技能版本=经典,巅峰1,巅峰2\n|经典技能描述=甲\n|巅峰技能描述=乙\n|巅峰技能类型=限定技\n|巅峰2技能描述=丙\n}}';
+  const p=page(2420,'尽瘁',raw);p.revisions[0].revid=43324;
+  const result=parseSkills(p,generals);
+  assert.deepEqual(result.map(r=>r.version),['经典','巅峰1','巅峰2']);
+  assert.deepEqual(result[1].types,['限定技']);
+  assert(result.every(r=>r.repair==='number-first-peak'));
+  p.revisions[0].revid++;
+  assert.throws(()=>parseSkills(p,generals),/Missing 巅峰1/);
+  const s=page(14901,'净土',"{{技能/武将|技能名=测试|所属武将=测试武将|巅峰3技能描述=“[[背水]]”'''}}<br>后续}}");
+  s.revisions[0].revid=43562;
+  const descriptions=[];
+  assert.equal(parseSkills(s,generals,(_,text)=>descriptions.push(text))[0].repair,'surplus-color-close');
+  assert.deepEqual(descriptions,['“背水” 后续']);
+  s.revisions[0].revid++;
+  assert.throws(()=>parseSkills(s,generals),/Unbalanced/);
+});

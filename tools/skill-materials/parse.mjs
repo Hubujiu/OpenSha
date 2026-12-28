@@ -44,6 +44,11 @@ export const capabilityPatterns = [
   ['mission.state', /使命技|使命成功|使命失败|觉醒技/],
   ['history.query', /本回合.{0,30}(过|第一次)|记录|本轮.{0,20}过|上个回合/],
   ['equipment.slot', /装备栏|装备区.{0,8}废除|废除.{0,8}装备区/],
+  ['card.remove', /移出游戏|移出本局游戏/],
+  ['card.relabel', /视为【[^】]+】|(?:牌|♠|♣|♥|♦).{0,4}视为[♠♣♥♦]/],
+  ['query.handLimit', /手牌上限/],
+  ['query.wounded', /视为已受伤|视为未受伤/],
+  ['skill.virtual', /视为拥有.{0,12}(?:技能|主公技)/],
   ['card.introduce', /游戏外|洗入牌堆|加入游戏|置入游戏/],
   ['equipment.virtual', /视为.{0,15}(?:装备|拥有防具|拥有武器)|如同装备/],
   ['skill.modify', /你令本局[“「].{1,24}[”」].{0,12}(?:添加|减少)|你(?:执行|发动)?[“「].{1,24}[”」].{0,28}(?:预测|改为|张数[+-])/],
@@ -108,6 +113,7 @@ export function plain(value = '') {
   for (let i = 0; i < 12 && /\{\{[^{}]+\}\}/.test(text); i++) {
     text = text.replace(/\{\{([^{}]+)\}\}/g, (_, body) => {
       const [kind,...args] = body.split('|').map(part => part.trim());
+      if (kind === '技能/引用' && args.length >= 1) return args[0];
       if (kind === '版本对比' && args[0] === '划去') return '';
       if (kind === '势力技' && args.length === 1) return args[0] + '势力技，';
       if ((kind === '注音' || kind === '悬浮框') && args.length === 2)
@@ -210,11 +216,15 @@ export function skillIdentity(page, owner, version, historical = '') {
   return historical ? id + ':history:' + encodeURIComponent(historical) : id;
 }
 
-// A reviewed syntax correction only closes the final template. Do not
-// infer missing rules, or carry the exception to a new revision.
+// Reviewed edits only repair structural delimiters and field names.
+// Never infer missing rules or carry an exception to a new revision.
 export function skillRepair(source) {
   if (source.pageId === 3223 && source.revisionId === 43260 && source.title === '凤魄')
     return 'terminal-table-close';
+  if (source.pageId === 14901 && source.revisionId === 43562 && source.title === '净土')
+    return 'surplus-color-close';
+  if (source.pageId === 2420 && source.revisionId === 43324 && source.title === '尽瘁')
+    return 'number-first-peak';
 }
 
 function reviewedSkill(page, source) {
@@ -223,6 +233,12 @@ function reviewedSkill(page, source) {
       raw.match(/\{\{技能\/武将/g)?.length === 4 &&
       raw.includes('|历史版本=2026年9月修改版'))
     return {text: raw.slice(0, -2) + '}}', repair};
+  if (repair === 'surplus-color-close' && raw.includes('|巅峰3技能描述=') &&
+      raw.split("[[背水]]”'''}}<br>").length === 2)
+    return {text: raw.replace("[[背水]]”'''}}<br>", "[[背水]]”'''<br>"), repair};
+  if (repair === 'number-first-peak' && raw.includes('|技能版本=经典,巅峰1,巅峰2') &&
+      raw.includes('|巅峰技能描述=') && raw.includes('|巅峰2技能描述=') && !raw.includes('|巅峰1技能描述='))
+    return {text: raw.replaceAll('\n|巅峰技能','\n|巅峰1技能'), repair};
   return {text: raw};
 }
 
