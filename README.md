@@ -10,15 +10,15 @@
 
 ### 下载开发试玩构建
 
-打开 [OpenSha 工作流](https://github.com/Hubujiu/OpenSha/actions/workflows/ci.yml)，选择本次成果整合 PR 的成功运行，在 Artifacts 下载：
+本次成果已经通过 [PR #225](https://github.com/Hubujiu/OpenSha/pull/225) 合入 main。下载同一条[成功 CI](https://github.com/Hubujiu/OpenSha/actions/runs/52247829468)生成的整合版：
 
 | 产物 | 用途 |
 | --- | --- |
-| `opensha-five-player-windows` | Windows 便携目录；完整解压后运行 `OpenSha.exe`，保留程序旁的 `nsh` 目录 |
-| `opensha-five-player-web` | Web 静态目录；解压后用本地静态 HTTP 服务加载 |
-| `opensha-five-player-source` | 与该次构建对应的完整源码、许可和构建信息 |
+| [opensha-five-player-windows](https://github.com/Hubujiu/OpenSha/actions/runs/52247829468/artifacts/18032210422) | Windows 便携目录；完整解压后运行 `OpenSha.exe`，保留程序旁的 `nsh` 目录 |
+| [opensha-five-player-web](https://github.com/Hubujiu/OpenSha/actions/runs/52247829468/artifacts/18032355169) | Web 静态目录；解压后用本地静态 HTTP 服务加载 |
+| [opensha-five-player-source](https://github.com/Hubujiu/OpenSha/actions/runs/52247829468/artifacts/18030738942) | 与该次构建对应的完整源码、许可和构建信息 |
 
-具体提交、下载入口和实测范围见[整合交付记录](docs/milestones/completed-work-integration.md)及包内构建清单。前一轮 PR #223 的下载包只有 25 个基础武将，不包含本轮扩展和新界面。下载 Actions Artifacts 需要登录 GitHub；产物保留 14 天，有仓库权限时可手动重新构建。源码与整合成果保留在 main。这是开发试玩构建，未创建 GitHub Release。
+本次 CI 的 1045 项 headless 回归全部通过，Lean 与正反回放、素材检查，以及 Windows/Web 的基础局和指定扩展局四项实际完整对局均通过。具体提交与实测范围见[整合交付记录](docs/milestones/completed-work-integration.md)及包内构建清单。前一轮 PR #223 的下载包只有 25 个基础武将，不包含本轮扩展和新界面。下载 Actions Artifacts 需要登录 GitHub；产物保留 14 天，有仓库权限时可手动重新构建。源码与整合成果保留在 main。这是开发试玩构建，未创建 GitHub Release。
 
 运行已打包游戏无需 Lean、Noname 源码或游戏账号。Web 目录通过 HTTP 服务打开，例如在解压目录运行 `python -m http.server 8080`，再访问 `http://localhost:8080`。
 
