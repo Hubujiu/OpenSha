@@ -1,0 +1,243 @@
+{
+  "owner": "H3",
+  "base": "51c9acbc1de456207a2a22ece67296f4b722f939",
+  "unit_key": "msgs-1983",
+  "claim": "789ea12cc0d838a87fa3a0ed",
+  "taskId": "8bc239ec965883e3b5dbe87d226f42400de5f94d13cd60e0345552219fc35ff5",
+  "batch": "C22",
+  "versionKey": "msgs-1983-classic",
+  "version": "经典",
+  "name": "曹洪",
+  "sex": "男",
+  "faction": "魏",
+  "hp": 4,
+  "maxHp": 4,
+  "source": "https://wiki.biligame.com/msgs/曹洪",
+  "revision": 35802,
+  "modesOnPage": [
+    "身份",
+    "国战",
+    "欢乐"
+  ],
+  "scope": "仅经典五人身份试点。欢乐暂缓，排位缺当前资格证据，未开放。",
+  "deferred": [
+    {
+      "versionKey": "msgs-1983-guozhan",
+      "state": "deferred",
+      "includedInAcceptance": false
+    }
+  ],
+  "skills": [
+    {
+      "skillId": "sk-15408",
+      "title": "援护",
+      "revision": 43110,
+      "source": "https://wiki.biligame.com/msgs/援护/曹洪",
+      "derived": []
+    },
+    {
+      "skillId": "sk-15409",
+      "title": "决助",
+      "revision": 41238,
+      "source": "https://wiki.biligame.com/msgs/决助",
+      "derived": [
+        {
+          "skillId": "sk-14094",
+          "title": "飞影",
+          "source": "https://wiki.biligame.com/msgs/飞影",
+          "revision": 28349,
+          "role": "derived",
+          "note": "仅核通用飞影。其他角色子页为红链，专属编号待核。受助者被计算距离时加一，静态查询不发声。",
+          "reserved": {
+            "address": {
+              "versionKey": "msgs-1983-classic",
+              "sourceId": "sk-15409",
+              "skillId": "sk-14094",
+              "kind": "skill",
+              "branchId": "acquired"
+            },
+            "subtitle": "尘烟遮住了马蹄印。",
+            "trigger": "仅备稿，获得飞影的独立语音事件未启用",
+            "approved": false
+          }
+        }
+      ]
+    }
+  ],
+  "rules": "出牌阶段限一次，可把自己的装备牌置入任一存活角色的对应空栏。武器令曹洪弃掉距受装者一格者的区域牌一张，防具使受装者摸一，坐骑使其回复一点，宝物让两人分别取得基本牌和普通锦囊，类别由曹洪分配。结算后若受装者手牌数或体力任一不高于曹洪，曹洪可摸一并在本回合结束阶段再用一次。决助为独立限定技，出牌阶段废除自己的一个坐骑栏，令一名角色获得飞影并废除其判定区。仅当该角色死亡时恢复原栏，限定技不重置。",
+  "history": "曹洪字子廉，是曹操的从弟。荥阳兵败，曹操失了坐骑，曹洪把马让给他，自己步行跟到汴水，又沿岸寻船，两人一同渡过了河。后来兖州遭逢饥荒，他率先占据东平、范县，收聚粮食接济军队。",
+  "historySource": "三国志·魏书卷九·曹洪传",
+  "historyUrl": "https://zh.wikisource.org/zh/三國志/卷09",
+  "art": {
+    "author": "LiuHeng",
+    "source": "https://wiki.biligame.com/msgs/文件:曹洪-经典形象.jpg",
+    "revision": 3496,
+    "sha256": "e1df6d7741d817b74c10e508443685e1d126ef99141400f7bae892b01a68703a",
+    "status": "只核来源及流式摘要，与 841fb45 交接一致。改编和分发权待核，未转绘、分层、制作卡位或视觉验收。"
+  },
+  "author": "OpenSha H3 / Codex 原创简介和台本，逐字字幕同台本。",
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-1983-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "子廉在此，哪一路缺人？",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开登场"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1983-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "weapon",
+        "skillId": "sk-15408"
+      },
+      "subtitle": "接刀！我去挑开他的盾。",
+      "take": 1,
+      "approved": false,
+      "trigger": "武器置入"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1983-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "armor",
+        "skillId": "sk-15408"
+      },
+      "subtitle": "系紧甲带，再上前阵。",
+      "take": 1,
+      "approved": false,
+      "trigger": "防具置入"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1983-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "mount",
+        "skillId": "sk-15408"
+      },
+      "subtitle": "换这匹，脚程还足！",
+      "take": 1,
+      "approved": false,
+      "trigger": "坐骑置入"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1983-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "treasure",
+        "skillId": "sk-15408"
+      },
+      "subtitle": "打开辎车，咱俩分一分。",
+      "take": 1,
+      "approved": false,
+      "trigger": "宝物置入"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1983-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "offensive",
+        "skillId": "sk-15409"
+      },
+      "subtitle": "舍了快马，我替你断后！",
+      "take": 1,
+      "approved": false,
+      "trigger": "废进攻坐骑栏后授予飞影"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1983-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "defensive",
+        "skillId": "sk-15409"
+      },
+      "subtitle": "护骑拨给你，趁夜过河！",
+      "take": 1,
+      "approved": false,
+      "trigger": "废防御坐骑栏后授予飞影"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1983-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "河对岸……还有人等我。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开阵亡"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1983-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "清点人马，一个也别落下。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开获胜"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1983-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "收旗，先把伤兵送走。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开落败"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1983-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "各守营寨，且待天明。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开平局"
+    }
+  ],
+  "recording": "无获授权声线或录音，未录制。技能公开事件仅在分支确定后发出，其他生命周期台本仅备稿。拒绝、取消、隐私信息和恢复历史不触发。",
+  "approved": false,
+  "source_verified": "待复核",
+  "profile_accepted": "待复核",
+  "portrait_accepted": "待核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待核",
+  "skills_tested": "待复核",
+  "integrated": "制作中",
+  "independent_review": "待复核",
+  "integration": false,
+  "module": "engine/abilities/msgs-1983.ts",
+  "test": "tests/msgs-1983.test.ts",
+  "lean": "formal/OpenSha/Msgs1983.lean",
+  "acceptance_record": "../acceptance/msgs-1983-classic.json",
+  "moduleCommit": "fd6bf5ae5cf202fd0c941dfd163770a530e9660e",
+  "candidateCommit": "e8c7eb6a861fe769e484177a218a603016cac795",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "contract": "1f28ccb5fb316242e469e83205d06413fa2578e4",
+  "blockers": [
+    "独立身份试点默认关闭，尚未正式接入，当前赛季排位资格不明。",
+    "无立绘改编和分发权、无授权录音或真实语音播放验收。",
+    "待独立签收，国战版仅保留认领，不计入验收。"
+  ]
+}

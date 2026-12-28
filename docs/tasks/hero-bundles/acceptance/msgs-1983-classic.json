@@ -1,0 +1,855 @@
+{
+  "taskId": "8bc239ec965883e3b5dbe87d226f42400de5f94d13cd60e0345552219fc35ff5",
+  "claim": "789ea12cc0d838a87fa3a0ed",
+  "versionKey": "msgs-1983-classic",
+  "name": "曹洪",
+  "version": "经典",
+  "faction": "魏",
+  "hp": 4,
+  "maxHp": 4,
+  "sex": "男",
+  "revision": 35802,
+  "source": "https://wiki.biligame.com/msgs/曹洪",
+  "candidateCommit": "e8c7eb6a861fe769e484177a218a603016cac795",
+  "moduleCommit": "fd6bf5ae5cf202fd0c941dfd163770a530e9660e",
+  "delivery": "../deliveries/msgs-1983.json",
+  "deliverySha256": "d7b1c4400ae09cacd06a6f26b5cff95ea2be835f712053fa01924ca21a29ec13",
+  "status": "pending",
+  "review": "review:missing",
+  "developerCheck": {
+    "tool": "cf89f7466c3b8e28fa99640d2edabdfc5f427911",
+    "roster": "1f28ccb5fb316242e469e83205d06413fa2578e4",
+    "rows": 1010,
+    "issues": [
+      "review:missing"
+    ]
+  },
+  "portrait": {
+    "referenceSha256": "e1df6d7741d817b74c10e508443685e1d126ef99141400f7bae892b01a68703a",
+    "sourceMatch": true,
+    "rights": "pending",
+    "master": "pending",
+    "foreground": "pending",
+    "paper": "pending",
+    "render": "pending",
+    "cardPreview": "pending",
+    "visualReview": "pending"
+  },
+  "voice": {
+    "lines": 11,
+    "script": "交付文件 voice 的地址、逐字字幕及触发条件。仅技能在试点验证公开事件，未验证任何实际声音。",
+    "files": [],
+    "rights": "pending",
+    "listening": "pending",
+    "clarity": "pending",
+    "actualPlayback": "pending",
+    "cancelSilent": "pending",
+    "hiddenSilent": "pending",
+    "restoreSilent": "pending",
+    "wrongSourceSilent": "pending"
+  },
+  "evidence": {
+    "test": "tests/msgs-1983.test.ts",
+    "lean": "formal/OpenSha/Msgs1983.lean",
+    "replayGate": "formal/OpenSha/Hong.lean",
+    "application": "H3Fourth.test.tsx",
+    "behavior": "tests/hong-replay.test.ts",
+    "replay": "tools/verify-h3-fourth.mjs",
+    "schedule": "tools/h3-fourth-games.json"
+  },
+  "skills": [
+    {
+      "skillId": "sk-15408",
+      "title": "援护",
+      "revision": 43110,
+      "source": "https://wiki.biligame.com/msgs/援护/曹洪",
+      "derived": [],
+      "publicBranches": [
+        "armor",
+        "weapon",
+        "mount",
+        "treasure"
+      ],
+      "directedCases": [
+        "空栏、废栏、手牌与已装备牌、目标、物理移动",
+        "持械者距离一，随机弃牌、防具摸牌、坐骑回复及满血",
+        "两种宝物分配顺序、延时锦囊排除、被跳过的牌序",
+        "手牌或体力比较，额外摸牌与结束阶段再发动，两个阶段放弃",
+        "错误角色、过期、越界、别名、非法动作、私密选项、恢复"
+      ]
+    },
+    {
+      "skillId": "sk-15409",
+      "title": "决助",
+      "revision": 41238,
+      "source": "https://wiki.biligame.com/msgs/决助",
+      "derived": [
+        {
+          "skillId": "sk-14094",
+          "title": "飞影",
+          "source": "https://wiki.biligame.com/msgs/飞影",
+          "revision": 28349,
+          "role": "derived",
+          "note": "仅核通用飞影。其他角色子页为红链，专属编号待核。受助者被计算距离时加一，静态查询不发声。",
+          "reserved": {
+            "address": {
+              "versionKey": "msgs-1983-classic",
+              "sourceId": "sk-15409",
+              "skillId": "sk-14094",
+              "kind": "skill",
+              "branchId": "acquired"
+            },
+            "subtitle": "尘烟遮住了马蹄印。",
+            "trigger": "仅备稿，获得飞影的独立语音事件未启用",
+            "approved": false
+          }
+        }
+      ],
+      "publicBranches": [
+        "offensive",
+        "defensive"
+      ],
+      "directedCases": [
+        "取消与重选、支付后强制选人、限定技不可再次使用",
+        "清空判定区、拒绝延时锦囊和已废坐骑栏装备",
+        "飞影单向距离，与两类坐骑叠加",
+        "指定受助人死亡时恢复原栏，不返还装备或限定次数"
+      ]
+    }
+  ],
+  "modes": {
+    "identity": {
+      "applicable": true,
+      "scenario": "identity-pilot-1-5-msgs-1983-classic",
+      "appDraft": {
+        "clock": 1,
+        "option": 3,
+        "displayName": "曹洪",
+        "selectedVersionKey": "msgs-1983-classic"
+      },
+      "appSkills": [
+        "sk-15408/armor",
+        "sk-15408/weapon",
+        "sk-15409/offensive"
+      ],
+      "matches": [
+        {
+          "seed": 1,
+          "variant": 0,
+          "restoreBefore": "d369d39d4728c005cd177c8c9f0ff6266becba36cc61ed0f317e5f9ee7f18197",
+          "restoreAfter": "d369d39d4728c005cd177c8c9f0ff6266becba36cc61ed0f317e5f9ee7f18197",
+          "traceSha256": "cd97c1cb4d8e2c6e17657bdd37b9a65eebd420b7dd7e86f5ae331ac498b6ec3a",
+          "leanAccepted": true,
+          "negativeRejected": true,
+          "moves": 248,
+          "result": "内奸",
+          "winners": [
+            1
+          ],
+          "events": [
+            {
+              "source": "printed",
+              "staleBefore": "2580b757d0f0c127a5809599ee99a67d4b5b7b4c0b9295e31ec7d3dc44617c1c",
+              "staleAfter": "2580b757d0f0c127a5809599ee99a67d4b5b7b4c0b9295e31ec7d3dc44617c1c",
+              "revision": 8,
+              "seq": 18,
+              "actor": 0,
+              "skillId": "sk-15408",
+              "branch": "armor"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "e6c158247e0bbfea7acbbb94a0f4e2d95f4e9710f765551ef11d6c7b5ed84e24",
+              "staleAfter": "e6c158247e0bbfea7acbbb94a0f4e2d95f4e9710f765551ef11d6c7b5ed84e24",
+              "revision": 12,
+              "seq": 21,
+              "actor": 0,
+              "skillId": "sk-15409",
+              "branch": "offensive"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "4b6c7077c6765c98c7c235d38224edc8df807e9a072e75d5a8e4c0611141aacf",
+              "staleAfter": "4b6c7077c6765c98c7c235d38224edc8df807e9a072e75d5a8e4c0611141aacf",
+              "revision": 56,
+              "seq": 116,
+              "actor": 0,
+              "skillId": "sk-15408",
+              "branch": "weapon"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "0dedda19d586a8fbcdebb77892ef8b62c90d7f4406085449131034573ceefde2",
+              "staleAfter": "0dedda19d586a8fbcdebb77892ef8b62c90d7f4406085449131034573ceefde2",
+              "revision": 89,
+              "seq": 190,
+              "actor": 0,
+              "skillId": "sk-15408",
+              "branch": "weapon"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "1a6b6e9efcb33d8f36458cddf3079cc7565462f16aedd10885ba98392e7394ad",
+              "staleAfter": "1a6b6e9efcb33d8f36458cddf3079cc7565462f16aedd10885ba98392e7394ad",
+              "revision": 117,
+              "seq": 247,
+              "actor": 0,
+              "skillId": "sk-15408",
+              "branch": "weapon"
+            }
+          ],
+          "illegalChoiceSha256": "16e813cc574c035f53936ef56ba099afceae1cb9ed82b0f91ccad5738378caec",
+          "wrongResult": [
+            {
+              "revision": 10,
+              "window": "hong/pay",
+              "indexInRange": true,
+              "diagnostic": "invalid pilot continuation",
+              "sha256": "28d784ec91d6602f32bf328d9177719742ce6f17de5bcd00c498cd4239e75673"
+            },
+            {
+              "revision": 11,
+              "window": "hong/grant",
+              "indexInRange": true,
+              "diagnostic": "invalid pilot continuation",
+              "sha256": "6548b20010467aaa013362bf528731f5559e5e1731dfcc0b0be19214d9d2b69c"
+            },
+            {
+              "revision": 7,
+              "window": "hong/place",
+              "indexInRange": true,
+              "diagnostic": "invalid pilot continuation",
+              "sha256": "44b91e08c4ecfcd4ba29b71025860c0ccbe4a3e422cd99738d5079d10a144d8e"
+            }
+          ]
+        },
+        {
+          "seed": 2,
+          "variant": 1,
+          "restoreBefore": "569fd7f435dec748080375e057cc2f78a463703be94573ab8c3a24a9f73124b3",
+          "restoreAfter": "569fd7f435dec748080375e057cc2f78a463703be94573ab8c3a24a9f73124b3",
+          "traceSha256": "f55087b97f22783e9f3a62018a50816714f58227d89af19ffd9f42bce6321296",
+          "leanAccepted": true,
+          "negativeRejected": true,
+          "moves": 179,
+          "result": "反贼",
+          "winners": [
+            1,
+            3
+          ],
+          "events": [
+            {
+              "source": "printed",
+              "staleBefore": "ed8b85c56f95fea622bae7a4642a0f405ce68f59ab0d786614b22297916fb3f7",
+              "staleAfter": "ed8b85c56f95fea622bae7a4642a0f405ce68f59ab0d786614b22297916fb3f7",
+              "revision": 8,
+              "seq": 18,
+              "actor": 2,
+              "skillId": "sk-15408",
+              "branch": "mount"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "b0a9a32cd8a822214ec22774171309e25f545f4599c6f262165d27bf84b71482",
+              "staleAfter": "b0a9a32cd8a822214ec22774171309e25f545f4599c6f262165d27bf84b71482",
+              "revision": 12,
+              "seq": 20,
+              "actor": 2,
+              "skillId": "sk-15409",
+              "branch": "defensive"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "f505bbd6cd5dd4f57387ddf268c846e5345c58781ee7fb46fdd1776fe0a666e8",
+              "staleAfter": "f505bbd6cd5dd4f57387ddf268c846e5345c58781ee7fb46fdd1776fe0a666e8",
+              "revision": 18,
+              "seq": 27,
+              "actor": 2,
+              "skillId": "sk-15408",
+              "branch": "mount"
+            }
+          ],
+          "illegalChoiceSha256": "42e8487260e8b581c14f925780bd497307e02acfa7fcd8100492d1887fe727a0",
+          "wrongResult": [
+            {
+              "revision": 7,
+              "window": "hong/place",
+              "indexInRange": true,
+              "diagnostic": "invalid pilot continuation",
+              "sha256": "bd010074d0a2b49d4e3dfdbbb807369be7e9b38f77306a2c16fb8db23c29f907"
+            }
+          ]
+        },
+        {
+          "seed": 11,
+          "variant": 0,
+          "restoreBefore": "5df37e57473dd1372191cacc112cf74da017e11e55c463e7e5079a59f71f28bf",
+          "restoreAfter": "5df37e57473dd1372191cacc112cf74da017e11e55c463e7e5079a59f71f28bf",
+          "traceSha256": "f7e866f7db82ba6b6f95749e3b6ba03ce9002633becbdf0915d50d156daaa358",
+          "leanAccepted": true,
+          "negativeRejected": true,
+          "moves": 141,
+          "result": "主忠",
+          "winners": [
+            1,
+            4
+          ],
+          "events": [
+            {
+              "source": "printed",
+              "staleBefore": "8a993761dc88d75c80ab4bf0437b1c99eedc7b53ab408827e82878c41a64207f",
+              "staleAfter": "8a993761dc88d75c80ab4bf0437b1c99eedc7b53ab408827e82878c41a64207f",
+              "revision": 41,
+              "seq": 72,
+              "actor": 4,
+              "skillId": "sk-15408",
+              "branch": "weapon"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "bc8fdfd433e7e08f94d5af9233a9339c128e2ee5bc47ca112cd65462c4f6adf8",
+              "staleAfter": "bc8fdfd433e7e08f94d5af9233a9339c128e2ee5bc47ca112cd65462c4f6adf8",
+              "revision": 47,
+              "seq": 75,
+              "actor": 4,
+              "skillId": "sk-15409",
+              "branch": "offensive"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "4d76c58ee57b8ef592cbc6a12efd8ba3e484fcc67745f1acc198be8b4f5cbda2",
+              "staleAfter": "4d76c58ee57b8ef592cbc6a12efd8ba3e484fcc67745f1acc198be8b4f5cbda2",
+              "revision": 97,
+              "seq": 191,
+              "actor": 4,
+              "skillId": "sk-15408",
+              "branch": "treasure"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "7102949c7ab37a1be257182ef6d98cecdcc8b9c16bedfeade0a9af1871478021",
+              "staleAfter": "7102949c7ab37a1be257182ef6d98cecdcc8b9c16bedfeade0a9af1871478021",
+              "revision": 104,
+              "seq": 199,
+              "actor": 4,
+              "skillId": "sk-15408",
+              "branch": "weapon"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "ede8bd0b201309a4996bcf1ea6770e1a282b53f8eaefb5b75acacbaab2161bdb",
+              "staleAfter": "ede8bd0b201309a4996bcf1ea6770e1a282b53f8eaefb5b75acacbaab2161bdb",
+              "revision": 133,
+              "seq": 245,
+              "actor": 4,
+              "skillId": "sk-15408",
+              "branch": "weapon"
+            }
+          ],
+          "illegalChoiceSha256": "7aa59f30b7f26452a477ac8790abfb2e053415a5a7eef338d8019658b3f83f67",
+          "wrongResult": [
+            {
+              "revision": 97,
+              "window": "hong/split",
+              "indexInRange": true,
+              "diagnostic": "invalid pilot continuation",
+              "sha256": "208a7e5b6aaabd36a6c57fe706a3419abf063d924aa619650c7843f9c78134fc"
+            }
+          ]
+        },
+        {
+          "seed": 11,
+          "variant": 1,
+          "restoreBefore": "5a46ab74fe55a721dc0d431babfc7c55e0b593b6db87c548e620a50da803be6e",
+          "restoreAfter": "5a46ab74fe55a721dc0d431babfc7c55e0b593b6db87c548e620a50da803be6e",
+          "traceSha256": "02764f0d7e88cbc76e9448f0059bf48a14a2b8ba306cb33f386b29ed049d35fe",
+          "leanAccepted": true,
+          "negativeRejected": true,
+          "moves": 145,
+          "result": "主忠",
+          "winners": [
+            1,
+            4
+          ],
+          "events": [
+            {
+              "source": "printed",
+              "staleBefore": "8a993761dc88d75c80ab4bf0437b1c99eedc7b53ab408827e82878c41a64207f",
+              "staleAfter": "8a993761dc88d75c80ab4bf0437b1c99eedc7b53ab408827e82878c41a64207f",
+              "revision": 41,
+              "seq": 72,
+              "actor": 4,
+              "skillId": "sk-15408",
+              "branch": "weapon"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "4f6399c424558dde253fa102159dbc9bd4246cbf773a58f011feed3631f600ae",
+              "staleAfter": "4f6399c424558dde253fa102159dbc9bd4246cbf773a58f011feed3631f600ae",
+              "revision": 47,
+              "seq": 75,
+              "actor": 4,
+              "skillId": "sk-15409",
+              "branch": "defensive"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "0a1833ee5cbd6812e3fe1b59a40496780465ad9ab77a786055a613e2fe6b98a3",
+              "staleAfter": "0a1833ee5cbd6812e3fe1b59a40496780465ad9ab77a786055a613e2fe6b98a3",
+              "revision": 97,
+              "seq": 191,
+              "actor": 4,
+              "skillId": "sk-15408",
+              "branch": "treasure"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "7f70b0fc3df19faa2c74ef29cef7654432000652fe8f207e1713c9f12524e21a",
+              "staleAfter": "7f70b0fc3df19faa2c74ef29cef7654432000652fe8f207e1713c9f12524e21a",
+              "revision": 110,
+              "seq": 208,
+              "actor": 4,
+              "skillId": "sk-15408",
+              "branch": "weapon"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "eb1b95109f7b0ec0f37f15199b90049f0eeb71737dc8a19283fcfd5d8860af9c",
+              "staleAfter": "eb1b95109f7b0ec0f37f15199b90049f0eeb71737dc8a19283fcfd5d8860af9c",
+              "revision": 136,
+              "seq": 249,
+              "actor": 4,
+              "skillId": "sk-15408",
+              "branch": "armor"
+            }
+          ],
+          "illegalChoiceSha256": "7f114ecd2d71c1f06983d2c3c769d117d95577198b7e2e75c0d7e205b93ef547",
+          "wrongResult": [
+            {
+              "revision": 97,
+              "window": "hong/split",
+              "indexInRange": true,
+              "diagnostic": "invalid pilot continuation",
+              "sha256": "6fb917cfb1d1097a9e9cfd083a4e5d472cfa4a441f466bec251e338fb55a702a"
+            }
+          ]
+        },
+        {
+          "seed": 18,
+          "variant": 1,
+          "restoreBefore": "3af36e99fcd49086d39d120cb85ce745e1f1cae2ea6dfa2f78d0fbf5001df2ac",
+          "restoreAfter": "3af36e99fcd49086d39d120cb85ce745e1f1cae2ea6dfa2f78d0fbf5001df2ac",
+          "traceSha256": "3714aa61380bfe4dd26cdb9b8b8367653194d3a53e66844f14645557be7f48b9",
+          "leanAccepted": true,
+          "negativeRejected": true,
+          "moves": 205,
+          "result": "主忠",
+          "winners": [
+            2,
+            4
+          ],
+          "events": [
+            {
+              "source": "printed",
+              "staleBefore": "6047205499c96f3fda39dc693759278f391c375848c54750ab5cd0b3443aa37d",
+              "staleAfter": "6047205499c96f3fda39dc693759278f391c375848c54750ab5cd0b3443aa37d",
+              "revision": 22,
+              "seq": 41,
+              "actor": 3,
+              "skillId": "sk-15408",
+              "branch": "mount"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "8ea1805ffccc2c45a98a54bb2f940a629b3d7497a5886c9a66750e0b9e4015bb",
+              "staleAfter": "8ea1805ffccc2c45a98a54bb2f940a629b3d7497a5886c9a66750e0b9e4015bb",
+              "revision": 26,
+              "seq": 44,
+              "actor": 3,
+              "skillId": "sk-15409",
+              "branch": "defensive"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "c3a67d9c7aaf4188cbfb3b0396bdab6903805fd4a1dde73079d45b1a96104733",
+              "staleAfter": "c3a67d9c7aaf4188cbfb3b0396bdab6903805fd4a1dde73079d45b1a96104733",
+              "revision": 34,
+              "seq": 55,
+              "actor": 3,
+              "skillId": "sk-15408",
+              "branch": "weapon"
+            }
+          ],
+          "illegalChoiceSha256": "0c411d19a3d521e6ee7ffde298830fe1742bb02058fb7518e9186e191f2dc784",
+          "wrongResult": [
+            {
+              "revision": 21,
+              "window": "hong/place",
+              "indexInRange": true,
+              "diagnostic": "invalid pilot continuation",
+              "sha256": "3cf1b9362af9acacdcfc234a0bd31663aa9e81b54fe742599b09668a3731a4f5"
+            }
+          ]
+        },
+        {
+          "seed": 2,
+          "variant": 21,
+          "restoreBefore": "b13a3d33d7d6da8ab464312f73bbe548ffae791306192087ebb0d70049f81bf1",
+          "restoreAfter": "b13a3d33d7d6da8ab464312f73bbe548ffae791306192087ebb0d70049f81bf1",
+          "traceSha256": "4f37a77b84678adfa01ba07ab5b5bae711b0915a192ccdc0ccbd8738ef9fe859",
+          "leanAccepted": true,
+          "negativeRejected": true,
+          "moves": 227,
+          "result": "主忠",
+          "winners": [
+            2,
+            4
+          ],
+          "events": [
+            {
+              "source": "printed",
+              "staleBefore": "ed8b85c56f95fea622bae7a4642a0f405ce68f59ab0d786614b22297916fb3f7",
+              "staleAfter": "ed8b85c56f95fea622bae7a4642a0f405ce68f59ab0d786614b22297916fb3f7",
+              "revision": 8,
+              "seq": 18,
+              "actor": 2,
+              "skillId": "sk-15408",
+              "branch": "mount"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "b0a9a32cd8a822214ec22774171309e25f545f4599c6f262165d27bf84b71482",
+              "staleAfter": "b0a9a32cd8a822214ec22774171309e25f545f4599c6f262165d27bf84b71482",
+              "revision": 12,
+              "seq": 20,
+              "actor": 2,
+              "skillId": "sk-15409",
+              "branch": "defensive"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "03004211c8657bfa56d12349ab5ca6e9009782b25ada7e9cbbeba33f5923f1f9",
+              "staleAfter": "03004211c8657bfa56d12349ab5ca6e9009782b25ada7e9cbbeba33f5923f1f9",
+              "revision": 55,
+              "seq": 101,
+              "actor": 2,
+              "skillId": "sk-15408",
+              "branch": "mount"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "2575aab7a4bbb4e1232d16a9248dceb834e7fb966eb99e066cd898b33407fc0b",
+              "staleAfter": "2575aab7a4bbb4e1232d16a9248dceb834e7fb966eb99e066cd898b33407fc0b",
+              "revision": 94,
+              "seq": 179,
+              "actor": 2,
+              "skillId": "sk-15408",
+              "branch": "weapon"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "1989f0395dbc2eb072a14e9fd0b77b464364f27da125bbeb39d1363d713d1794",
+              "staleAfter": "1989f0395dbc2eb072a14e9fd0b77b464364f27da125bbeb39d1363d713d1794",
+              "revision": 102,
+              "seq": 188,
+              "actor": 2,
+              "skillId": "sk-15408",
+              "branch": "weapon"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "4948c660f1d41ce341e4f289e350c39e5f73e05490ed1f5b884c1ed97987669d",
+              "staleAfter": "4948c660f1d41ce341e4f289e350c39e5f73e05490ed1f5b884c1ed97987669d",
+              "revision": 151,
+              "seq": 304,
+              "actor": 2,
+              "skillId": "sk-15408",
+              "branch": "mount"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "e56dcbf174c5d2e2c63082e4a1140a7cbb758971403d3e6e03e326ee4acb56b9",
+              "staleAfter": "e56dcbf174c5d2e2c63082e4a1140a7cbb758971403d3e6e03e326ee4acb56b9",
+              "revision": 168,
+              "seq": 348,
+              "actor": 2,
+              "skillId": "sk-15408",
+              "branch": "armor"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "ce7eb991537e71a9f8da9fd104e36f6823352b3ba2243a64da471d3da96be9dd",
+              "staleAfter": "ce7eb991537e71a9f8da9fd104e36f6823352b3ba2243a64da471d3da96be9dd",
+              "revision": 207,
+              "seq": 420,
+              "actor": 2,
+              "skillId": "sk-15408",
+              "branch": "weapon"
+            }
+          ],
+          "illegalChoiceSha256": "76199f67b3377d0fc6186d8690de7d52b7643aae21e5aecc6da245f75cc859c4",
+          "wrongResult": [
+            {
+              "revision": 7,
+              "window": "hong/place",
+              "indexInRange": true,
+              "diagnostic": "invalid pilot continuation",
+              "sha256": "c7aa4065b2573d46cb9a2666d23addcff746bfbd08a810ecfd8b759e6cc2bb7c"
+            }
+          ]
+        },
+        {
+          "seed": 2,
+          "variant": 23,
+          "restoreBefore": "2605672a4766678986cb8b06bc7262bb663f3aab40a5a4be375a2777f82945dc",
+          "restoreAfter": "2605672a4766678986cb8b06bc7262bb663f3aab40a5a4be375a2777f82945dc",
+          "traceSha256": "2303da4716a969eae3171c4093f0a89f8c1ffa33e2d4818de3c490c9e59abea6",
+          "leanAccepted": true,
+          "negativeRejected": true,
+          "moves": 228,
+          "result": "主忠",
+          "winners": [
+            2,
+            4
+          ],
+          "events": [
+            {
+              "source": "printed",
+              "staleBefore": "ed8b85c56f95fea622bae7a4642a0f405ce68f59ab0d786614b22297916fb3f7",
+              "staleAfter": "ed8b85c56f95fea622bae7a4642a0f405ce68f59ab0d786614b22297916fb3f7",
+              "revision": 8,
+              "seq": 18,
+              "actor": 2,
+              "skillId": "sk-15408",
+              "branch": "mount"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "b0a9a32cd8a822214ec22774171309e25f545f4599c6f262165d27bf84b71482",
+              "staleAfter": "b0a9a32cd8a822214ec22774171309e25f545f4599c6f262165d27bf84b71482",
+              "revision": 12,
+              "seq": 20,
+              "actor": 2,
+              "skillId": "sk-15409",
+              "branch": "defensive"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "9030587587a462314085da43ac581ab78e384a5638bdb61dc33ac3054ba00f14",
+              "staleAfter": "9030587587a462314085da43ac581ab78e384a5638bdb61dc33ac3054ba00f14",
+              "revision": 56,
+              "seq": 101,
+              "actor": 2,
+              "skillId": "sk-15408",
+              "branch": "mount"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "f177e1f3af944eb41e2d3aba22ae5a4f3cbe193c50111dc52eb2fddbc40ee814",
+              "staleAfter": "f177e1f3af944eb41e2d3aba22ae5a4f3cbe193c50111dc52eb2fddbc40ee814",
+              "revision": 95,
+              "seq": 179,
+              "actor": 2,
+              "skillId": "sk-15408",
+              "branch": "weapon"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "132fd192a79a4bb7dc38480ab7e85ad8bb9f936f7349982d4f169d805aeab781",
+              "staleAfter": "132fd192a79a4bb7dc38480ab7e85ad8bb9f936f7349982d4f169d805aeab781",
+              "revision": 103,
+              "seq": 188,
+              "actor": 2,
+              "skillId": "sk-15408",
+              "branch": "weapon"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "bc5c4bef0a29182369c746343e8d3439108e4f42b8d0d5f649364b7f29140752",
+              "staleAfter": "bc5c4bef0a29182369c746343e8d3439108e4f42b8d0d5f649364b7f29140752",
+              "revision": 152,
+              "seq": 304,
+              "actor": 2,
+              "skillId": "sk-15408",
+              "branch": "mount"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "beb9f802ebd195bd97796454752251722e6268a7d5236912deabb97fa182940d",
+              "staleAfter": "beb9f802ebd195bd97796454752251722e6268a7d5236912deabb97fa182940d",
+              "revision": 169,
+              "seq": 348,
+              "actor": 2,
+              "skillId": "sk-15408",
+              "branch": "armor"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "9e763177eac4b78059e7ed9c6bdaf24ae71f77c4f8c683c1e5247a88343899bc",
+              "staleAfter": "9e763177eac4b78059e7ed9c6bdaf24ae71f77c4f8c683c1e5247a88343899bc",
+              "revision": 208,
+              "seq": 420,
+              "actor": 2,
+              "skillId": "sk-15408",
+              "branch": "weapon"
+            }
+          ],
+          "illegalChoiceSha256": "d2655c0d18a5d60d43f464684472561737698d4d6b49571dd59494b6d64c54ab",
+          "wrongResult": [
+            {
+              "revision": 7,
+              "window": "hong/place",
+              "indexInRange": true,
+              "diagnostic": "invalid pilot continuation",
+              "sha256": "219ff9e24daeebfa03c155f363aa727da6628f967c6a7dfec96fa55c04102ceb"
+            }
+          ]
+        },
+        {
+          "seed": 1,
+          "variant": 24,
+          "restoreBefore": "0ad4681c16b9744ba6c681716e9a68c586de79ce3f79d2f2d65c8601854665a3",
+          "restoreAfter": "0ad4681c16b9744ba6c681716e9a68c586de79ce3f79d2f2d65c8601854665a3",
+          "traceSha256": "9cbc72e6284c68d6de638db37374ae72b8d239b8b1b9fb3a87b92fb852661d73",
+          "leanAccepted": true,
+          "negativeRejected": true,
+          "moves": 237,
+          "result": "主忠",
+          "winners": [
+            0,
+            4
+          ],
+          "events": [
+            {
+              "source": "printed",
+              "staleBefore": "8baf174177f50e4c12c1c7224d50add0cdfcc02d93bd6be5612b82b95e704005",
+              "staleAfter": "8baf174177f50e4c12c1c7224d50add0cdfcc02d93bd6be5612b82b95e704005",
+              "revision": 13,
+              "seq": 18,
+              "actor": 0,
+              "skillId": "sk-15408",
+              "branch": "armor"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "a0be41442f8a1799b836abff218e0cdd6efdb9562e6dfa89d700b40a81954842",
+              "staleAfter": "a0be41442f8a1799b836abff218e0cdd6efdb9562e6dfa89d700b40a81954842",
+              "revision": 19,
+              "seq": 20,
+              "actor": 0,
+              "skillId": "sk-15409",
+              "branch": "offensive"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "18a0d2fa44f2cad251914df05c9104d7f904f65eedfd49fc985c21e7cc24d677",
+              "staleAfter": "18a0d2fa44f2cad251914df05c9104d7f904f65eedfd49fc985c21e7cc24d677",
+              "revision": 73,
+              "seq": 128,
+              "actor": 0,
+              "skillId": "sk-15408",
+              "branch": "weapon"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "1484487f170f640de69caef13c864477ebaca15a56eda4caa0f0ae61729918e4",
+              "staleAfter": "1484487f170f640de69caef13c864477ebaca15a56eda4caa0f0ae61729918e4",
+              "revision": 80,
+              "seq": 135,
+              "actor": 0,
+              "skillId": "sk-15408",
+              "branch": "weapon"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "b0be3d721852d8c9b794cd5f9218cfc80de169879ac83f8e29518f5b931a5212",
+              "staleAfter": "b0be3d721852d8c9b794cd5f9218cfc80de169879ac83f8e29518f5b931a5212",
+              "revision": 97,
+              "seq": 176,
+              "actor": 0,
+              "skillId": "sk-15408",
+              "branch": "mount"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "b2a8cc04df6cbd174ea3948cf796b62624459bba18341d0e24552605e10cbeda",
+              "staleAfter": "b2a8cc04df6cbd174ea3948cf796b62624459bba18341d0e24552605e10cbeda",
+              "revision": 105,
+              "seq": 188,
+              "actor": 0,
+              "skillId": "sk-15408",
+              "branch": "weapon"
+            }
+          ],
+          "illegalChoiceSha256": "24e5e1b00fdf7c03202f7315ea44ffb58a468c4e193a22922ea65fd4e8a8e4c8",
+          "wrongResult": [
+            {
+              "revision": 12,
+              "window": "hong/place",
+              "indexInRange": true,
+              "diagnostic": "invalid pilot continuation",
+              "sha256": "231437c5918334cfddeefcbf17827ebd2a1ba3a0e5a6c6e69102bba7a1dfc2e0"
+            },
+            {
+              "revision": 17,
+              "window": "hong/pay",
+              "indexInRange": true,
+              "diagnostic": "invalid pilot continuation",
+              "sha256": "f80ca304ea5a465715bdf50261bd879668daa50da5e9e0ab14b8fdd9b6606552"
+            },
+            {
+              "revision": 9,
+              "window": "hong/place",
+              "indexInRange": true,
+              "diagnostic": "invalid pilot continuation",
+              "sha256": "04bc6cb7efb522408797dc0553ccde317c4692bc46ce600728f6382215f0632f"
+            }
+          ]
+        }
+      ],
+      "publicEvents": 43,
+      "staleRejected": 43,
+      "totalMoves": 1610
+    },
+    "ranked": {
+      "liveEligibility": "pending",
+      "enabled": false,
+      "reason": "无当前赛事资格证据，试点拒绝该版。"
+    }
+  },
+  "deferred": [
+    {
+      "versionKey": "msgs-1983-guozhan",
+      "state": "deferred",
+      "includedInAcceptance": false
+    }
+  ],
+  "failures": [
+    {
+      "logSha256": "245b7236c956840fdac60ee5699200be0b4f959b688e2ccf55bf57148e15b5b6",
+      "cause": "首轮选将早于 Lean 名册生成，Unbound identity pilot",
+      "fix": "等待生成后重跑。"
+    },
+    {
+      "logSha256": "e494a2bfb3eb4af4ccabb8bb0d0de215a80bfdfd3e01d6060ff506fec1ae7e51",
+      "cause": "1/0 第38步闭月询问的扩展日志与静态技能表不符",
+      "fix": "同步投影已授予的飞影。"
+    },
+    {
+      "logSha256": "00bd05c8f96ab5fa53c5fd4fd8aac3905287616c96e0a2b1d86b240ad57685f7",
+      "cause": "11/0 第97步宝物选项投影漏受装者，invalid pilot continuation",
+      "fix": "从真实分牌效果读取目标，核对两类首张实体牌流向。"
+    },
+    {
+      "logSha256": "3fe527062b44ef059080b91521442cfac5b99ed2ad98ee944deb3993735250c6",
+      "cause": "1/0 第10步取消决助的初版测试错误假定此前没有援护奖励",
+      "fix": "断言所有标记与取消前相等，核对保留已得的结束阶段奖励。"
+    }
+  ],
+  "pending": [
+    "独立身份试点默认关闭，尚未正式接入，当前赛季排位资格不明。",
+    "无立绘改编和分发权、无授权录音或真实语音播放验收。",
+    "待独立签收，国战版仅保留认领，不计入验收。",
+    "飞影专属来源子页与独立语音事件待核。"
+  ]
+}
