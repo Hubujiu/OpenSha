@@ -72,6 +72,10 @@ export const capabilityPatterns = [
   ['card.distributeDiscard', /随机将.{0,8}弃置牌交给/],
   ['relation.addDistance', /距离[+＋－-][Xx0-9]/],
   ['query.rangeCount', /攻击范围内(?:含有|包含).{0,12}角色数/],
+  ['target.excludePrevious', /(?:不[可能得]|无法)连续指定(?:相同|同一)(?:的|名)?目标/],
+  ['phase.skipOverlap', /跳过的阶段.{0,8}(?:重叠|重复)/],
+  ['choice.optionSubset', /选择任意(?:个|项|数量的)选项/],
+  ['response.forbid', /(?:不能|不可|无法|不得)(?:被)?(?:其他角色)?响应/],
   ['faction.change', /势力.{0,8}(改为|变更)|改变势力|变更势力/],
 ];
 

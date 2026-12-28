@@ -394,3 +394,11 @@ test('a redirect resolves exactly two dated histories without renaming the curre
   source.revisions[0].revid++;
   assert.throws(()=>parseSkills(source,byName),/Unknown skill owner/);
 });
+
+test('separate multi-option phase overlap, consecutive targets and response bans from ordinary choices',()=>{
+  const need=text=>mechanismRequirements(text,[]).capabilityTags;
+  const tags=['choice.optionSubset','target.excludePrevious','response.forbid','phase.skipOverlap'];
+  const rows=['选择任意个选项','不可连续指定相同的目标','杀不可响应','若跳过的阶段有所重复，你翻面'];
+  for(const [i,text] of rows.entries())assert.deepEqual(tags.filter(tag=>need(text).includes(tag)),[tags[i]]);
+  assert(!tags.some(tag=>need('你可选择一名角色。若其响应此牌，重复此流程。').includes(tag)));
+});
