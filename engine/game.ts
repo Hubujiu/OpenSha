@@ -4,7 +4,7 @@ import {skipPhase} from "./atomic/queries.ts";
 import {queueYuePilot} from "./abilities/h3-yue.ts";
 import {guanPhase} from "./abilities/guan.ts";
 import {closeWards} from "./atomic/challenges.ts";
-import {offerJieDai,resetJieDai} from "./abilities/h2-jie-dai.ts";
+import {offerGate} from "./atomic/intercepts.ts";
 import {phaseSunLiu,endDiscardSunLiu} from "./abilities/h4c-sun-liu.ts";
 import {endHan,phaseHan} from "./abilities/h4b-han.ts";
 import {historyReady,closeHistory,turnFlag} from "./atomic/history.ts";
@@ -95,7 +95,7 @@ function begin(g: Game, seat: Seat, extra = false) {
   delete g.raid;
   delete g.xia;
   delete g.lou14393;
-  resetJieDai(g);
+  delete g.materialGate;
   for(const t of g.players)if(t.zhenExempt)delete t.zhenExempt;
   g.turn = turn(seat, g.turn.number + 1, g.turn.round || 1);
   delete g.qingBatch;
@@ -231,7 +231,7 @@ function phaseBody(g: Game, phase: Phase) {
   if (p.life !== "alive") return;
   switch (phase) {
     case "prepare":
-      offerJieDai(g,p);
+      offerGate(g,p);
       if(p.general?.versionKey==="msgs-12405-classic")zhenOffer(g,p);
       for(const row of eventRules(p,"prepare"))g.stack.push({kind:"skill",actor,name:row.key});
       break;
@@ -357,7 +357,7 @@ function fork(g: Game): Game {
     ...(g.chenJournal?{chenJournal:[]}:{}),
     ...(g.awakeningProof?{awakeningProof:undefined}:{}),
     ...(g.yueReceipt?{yueReceipt:undefined}:{}),
-    ...(g.jieDai?{jieDai:{...g.jieDai,...(g.jieDai.pending?{pending:{...g.jieDai.pending}}:{}),...(g.jieDai.ban?{ban:{...g.jieDai.ban}}:{})}}:{}),
+    ...(g.materialGate?{materialGate:{...g.materialGate,...(g.materialGate.ban?{ban:{...g.materialGate.ban}}:{})}}:{}),
     ...(g.compareOutcome?{compareOutcome:undefined}:{}),
     ...(g.qianShieldReceipt?{qianShieldReceipt:undefined}:{}),
     ...(g.qianOutcome?{qianOutcome:undefined}:{}),...(g.qianDiscard?{qianDiscard:undefined}:{}),

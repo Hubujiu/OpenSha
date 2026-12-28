@@ -1,3 +1,6 @@
+import {interceptPrograms} from "../engine/skill-dsl/installed.ts";
+import {discounted,gateAllows} from "../engine/skill-dsl/intercept-book.ts";
+import {acceptsBill,hitGuard,replaceVerdict} from "../engine/atomic/intercepts.ts";
 import {plans as records,scheduleOp} from "../engine/skill-dsl/record-book.ts";
 import {admissibleEquipment,eligibleSeat,boundary,handDelta} from "../engine/atomic/records.ts";
 import {challengePrograms} from "../engine/skill-dsl/installed.ts";
@@ -248,6 +251,29 @@ for(let limit=1;limit<=6;limit++){
   }
 }
 
+for(const version of [...new Set([...interceptPrograms.map(a=>a.versionKey),"others"])])
+  for(const d of [1,2,3,4,8,65535])for(const hp of [-2,0,1,3,5,7])
+    for(const cap of [1,2,4,6])for(const active of [false,true])
+      add({domain:"credit",version,d,hp,cap,active},()=>discounted(d,version,active,hp,cap));
+const hitFacts=["slash","direct","weapon","adjacent","useFrame","supply"];
+for(const {id,when} of interceptPrograms.filter(a=>a.when))
+  for(let mask=0;mask<2**hitFacts.length;mask++){
+    const facts=hitFacts.filter((_,i)=>mask&(1<<i));
+    add({domain:"hitGuards",id,facts},()=>hitGuard(when,Object.fromEntries(hitFacts.map(k=>[k,facts.includes(k)]))));
+  }
+for(const test of ["notHeart","red","black"])for(const card of [null,"♠","♥","♣","♦"])
+  add({domain:"hitVerdict",test,card},()=>replaceVerdict(test,card));
+for(const hand of [[],[0],[0,1,2],[161,13,4,0,1,2]])for(let cost=0;cost<=6;cost++)
+  for(const a of [0,1,2,3,161])for(const b of [undefined,0,1,2,3,161])
+    for(const paid of [b===undefined?[a]:[a,b],b===undefined?[]:[a,b,2],hand.slice(0,cost).reverse()])
+      add({domain:"hitPrice",cost,hand,paid},()=>acceptsBill(hand,cost,paid));
+for(const kinds of [["play","respond"],["respond"],["play"]])for(const kind of ["play","respond","discard"])
+  for(const colour of [0,1])for(let n=1;n<32;n++){
+    const materials=n.toString(2).slice(1).split("").map(Number);
+    add({domain:"materialGate",kinds,kind,colour,materials},
+      ()=>gateAllows(kinds,kind,colour===0,materials.map(c=>c===0)));
+  }
+
 for(const a of challengePrograms)for(let mask=0;mask<64;mask++){
   const facts=Array.from({length:6},(_,bit)=>!!(mask&(1<<bit)));
   const ranks=mask===59?Array.from({length:13*13},(_,i)=>[1+Math.floor(i/13),1+i%13]):
@@ -355,7 +381,7 @@ writeFileSync(auditPath,["import OpenSha","import OpenSha.Unified","import OpenS
   "    | some info => unless info.isTheorem do throwError \"Contract is not a theorem: {name}\"",
   "    | none => throwError \"Missing contract: {name}\"",
   "  for (name, info) in env.constants do",
-  "    if ((`OpenSha.Unified).isPrefixOf name || (`OpenSha.UnifiedLowering).isPrefixOf name || (`OpenSha.UseHistory).isPrefixOf name || (`OpenSha.EventProgram).isPrefixOf name || (`OpenSha.Challenge).isPrefixOf name || required.contains name) && info.isTheorem then",
+  "    if ((`OpenSha.Unified).isPrefixOf name || (`OpenSha.UnifiedLowering).isPrefixOf name || (`OpenSha.UseHistory).isPrefixOf name || (`OpenSha.EventProgram).isPrefixOf name || (`OpenSha.Challenge).isPrefixOf name || (`OpenSha.Intercept).isPrefixOf name || required.contains name) && info.isTheorem then",
   "      let axioms ← collectAxioms name","      for ax in axioms do",
   "        unless #[`propext, `Classical.choice, `Quot.sound].contains ax do",
   "          throwError \"Untrusted axiom {ax} in {name}\"",
@@ -387,7 +413,7 @@ for(let i=0;i<rows.length;i++){
 const report={schemaVersion:1,counts,total:rows.length,routingMoves,contracts,
   claim:"Finite differential observations; not a proof of all TypeScript executions.",
   paths:["engine/health.ts","engine/usage.ts","engine/ledger.ts","engine/match.ts","engine/skill-dsl/compiler.ts","engine/atomic/lower.ts","engine/atomic/actions.ts","engine/atomic/queries.ts","engine/atomic/events.ts",
-    "engine/atomic/history.ts","engine/atomic/challenges.ts","engine/atomic/records.ts","engine/ruleset/core.ts","engine/ruleset/permissions.ts","engine/intent.ts"]};
+    "engine/atomic/history.ts","engine/atomic/intercepts.ts","engine/skill-dsl/intercept-book.ts","engine/atomic/challenges.ts","engine/atomic/records.ts","engine/ruleset/core.ts","engine/ruleset/permissions.ts","engine/intent.ts"]};
 writeFileSync(resolve(work,"differential.json"),JSON.stringify(report,null,2)+"\n");
 console.log("Matched "+rows.length+" independent Lean/host observations: "+JSON.stringify(counts));
 console.log("Checked "+routingMoves+" physical transfers and actual reply rollback/cold recovery.");

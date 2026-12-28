@@ -11,6 +11,8 @@ export type EventCapability = "recordChoice"|"sampleOwned"|"useEquipment"|"shiel
   "ifHandBelow"|"turnOver"|"giveUpTo"|"choose"|"claim"|"take"|"arrangeTop"|"judge"|"turnBonus"|
   "distribute"|"nextPoint"|"again"|"resolveStrike"|"resumeUse";
 
+export type InterceptCapability="distanceCredit"|"payOr"|"adjustHit"|"discardSlot"|"hitGuard"|"banMaterials";
+
 export type ChallengeCapability = "afterCostRange"|"higherHp"|"comparable"|"compareRanks"|"chooseInRange"|"preventFrom"|"discardRandom";
 
 export type HistoryCapability = "countUse"|"onCount"|"atClose"|"denyResponse"|"addUseDamage"|
@@ -18,7 +20,7 @@ export type HistoryCapability = "countUse"|"onCount"|"atClose"|"denyResponse"|"a
 
 export type Capability = Readonly<{
   id:string;
-  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability|ChallengeCapability;
+  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability|ChallengeCapability|InterceptCapability;
   reads:readonly string[];
   writes:readonly string[];
   suspends:boolean;
@@ -27,6 +29,18 @@ export type Capability = Readonly<{
 }>;
 
 const definitions:Capability[]=[
+  {id:"range.credit",operation:"distanceCredit",reads:["life","hp","maxHp","loadout"],writes:[],suspends:false,
+    contracts:["OpenSha.Intercept.positive","OpenSha.Intercept.nonincreasing"],boundary:"Subtract a constant or current missing HP on an outward query. Cap the reduction at distance one."},
+  {id:"damage.guard",operation:"hitGuard",reads:["damage","use","distance","equipment","supply"],writes:[],suspends:false,
+    contracts:["OpenSha.Intercept.all_required","OpenSha.Intercept.empty_verdict"],boundary:"Every subscribed fact must hold on the original hit. A judgement with no card leaves the hit unchanged."},
+  {id:"choice.payOr",operation:"payOr",reads:["hand","weapon","price","permissions","sequence"],writes:["selection","continuations"],suspends:true,
+    contracts:["OpenSha.Intercept.bill_exact","OpenSha.Intercept.bill_unique","OpenSha.Intercept.bill_owned"],boundary:"Offer a private exact price to the recipient or execute the alternative after authenticating the pending damage."},
+  {id:"damage.adjust",operation:"adjustHit",reads:["pendingDamage"],writes:["pendingDamage"],suspends:false,
+    contracts:["OpenSha.Intercept.adjust_preserves"],boundary:"Add only the declared increment to the pending hit before the next interception stage."},
+  {id:"card.discardSlot",operation:"discardSlot",reads:["equipment","receipt"],writes:["equipment","discard","transfers"],suspends:true,
+    contracts:["OpenSha.Intercept.slot_charged"],boundary:"Only remove the current item in the declared slot after the required charge. Movement rules remain in force."},
+  {id:"status.banMaterials",operation:"banMaterials",reads:["turn","recipient","paidColour","action","materials"],writes:["materialGate"],suspends:false,
+    contracts:["OpenSha.Intercept.nonempty_gate","OpenSha.Intercept.mixed_allowed"],boundary:"Scope a matching-colour use or response ban to one target for the current turn. Compare every actual material."},
   {id:"choice.record",operation:"recordChoice",reads:["healthDeltas","transfers","eventSequence","turn"],writes:["receipts","continuations"],suspends:true,
     contracts:["OpenSha.EventProgram.other_living","OpenSha.EventProgram.source_excluded"],boundary:"The prompt binds an actual damage, discarded card or turn boundary. Revalidate actor and target on reply."},
   {id:"card.sampleOwned",operation:"sampleOwned",reads:["hand","equipment","permission","rng"],writes:["rng","selection"],suspends:false,

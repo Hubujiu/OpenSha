@@ -1,4 +1,6 @@
-import {challengePrograms} from "../engine/skill-dsl/installed.ts";
+import {skillIntercepts} from "../content/skill-intercepts.ts";
+import {compileIntercepts} from "../engine/skill-dsl/intercepts.ts";
+import {interceptPrograms,challengePrograms} from "../engine/skill-dsl/installed.ts";
 import {skillChallenges} from "../content/skill-challenges.ts";
 import {compileChallenges} from "../engine/skill-dsl/challenges.ts";
 import {historyPrograms} from "../engine/skill-dsl/installed.ts";
@@ -48,7 +50,8 @@ assert.deepEqual(compileActions(JSON.parse(JSON.stringify(skillActions))),action
 assert.deepEqual(compileEvents(JSON.parse(JSON.stringify(skillEvents))),eventPrograms);
 assert.deepEqual(compileHistory(structuredClone(skillHistory)),historyPrograms);
 assert.deepEqual(compileChallenges(structuredClone(skillChallenges)),challengePrograms);
-const installed=[...challengePrograms,...historyPrograms,...compiledQueries,...eventPrograms,...actionPrograms.filter(a=>a.order!=="equipment")];
+assert.deepEqual(compileIntercepts(structuredClone(skillIntercepts)),interceptPrograms);
+const installed=[...interceptPrograms,...challengePrograms,...historyPrograms,...compiledQueries,...eventPrograms,...actionPrograms.filter(a=>a.order!=="equipment")];
 assert.equal(new Set(installed.map(r=>r.id)).size,installed.length);
 const checkedPrograms=new Set();
 for(const row of heroSkillBindings){

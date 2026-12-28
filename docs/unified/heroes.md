@@ -24,10 +24,10 @@ DSL-complete only when every initial skill has a complete DSL implementation.
 | --- | ---: |
 | Existing versions in the unified content catalog | 79 |
 | Initial hero-to-skill bindings | 133 |
-| Skills executed fully through the DSL | 58 |
+| Skills executed fully through the DSL | 63 |
 | Skills requiring both DSL and native code | 0 |
-| Remaining native skills | 75 |
-| Heroes with all initial skills completely in DSL | 35 |
+| Remaining native skills | 70 |
+| Heroes with all initial skills completely in DSL | 38 |
 
 The first ten DSL bindings are the seven classic base skills 咆哮、闭月、集智、连营、枭姬、英姿、马术
 and the individual 马术 bindings of 谋马超、马岱、SP庞德. The base seven have v2 content
@@ -78,6 +78,12 @@ The recorded event choices for 杨阜、牵招、郝昭 use physical loss, damag
 and end-of-turn evidence. These complete all three profiles. The installed
 program defines who selects, what they can select, and the operations applied
 to the result. The replay checks actual cards, seats and delayed orders.
+
+Five intercept programs complete 曹休、马岱、界马岱. They distinguish static
+and lost-HP distance credits, private weapon-range prices, judgement
+replacement and turn-scoped restrictions based on the final payment.
+马岱 retains the existing v1 riding rule. The other version uses its own
+distance clause and does not receive that old modifier.
 
 The history book implements 进讨、精策、奔袭 for 吴班、郭淮、吴懿.
 It separates shared-use ordinals, deduplicated public sequence numbers and

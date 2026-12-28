@@ -25,6 +25,7 @@ export function installedBindings(program, root, skills, atomicNames) {
   const catalog = value('content/hero-catalog.ts', 'heroCatalog');
   const queries = value('content/skill-queries.ts', 'skillQueries');
   const actions = value('content/skill-actions.ts', 'skillActions');
+  const intercepts = value('content/skill-intercepts.ts', 'skillIntercepts');
   const challenges = value('content/skill-challenges.ts', 'skillChallenges');
   const histories = value('content/skill-history.ts', 'skillHistory');
   const events = value('content/skill-events.ts', 'skillEvents');
@@ -45,6 +46,38 @@ export function installedBindings(program, root, skills, atomicNames) {
     const custom = profile.identity.rulePack ? JSON.parse(profile.identity.rulePack).rules : [];
     for (const skill of hero.skills) for (const [index, id] of skill.dslRuleIds.entries()) {
       if ((skill.dslRuleSchemas?.[index] ?? skill.dslSchema) === 3) {
+        const intercept = intercepts.find(a => a.id === id);
+        if (intercept) {
+          const {key, versionKey, timing, body} = intercept;
+          if (key !== skill.key || versionKey !== hero.versionKey) throw new Error('Foreign intercept ' + id);
+          const names = new Set(timing === 'distance' ? [] : ['ask']);
+          let functions;
+          if (timing === 'distance' || timing === 'prepare') {
+            for (const [op] of body) names.add(op);
+            functions = timing === 'distance' ? ['distanceCredit','distanceCue'] : ['offerGate','runGate','materialsAllowed'];
+          } else {
+            names.add('hitGuard'); names.add(body[0]);
+            functions = ['offerImpact','runImpact','hitGuard'];
+            if (body[0] === 'payOr') {
+              names.add('selectCards');
+              for (const [op] of [...body[6],...body[7]]) names.add(op);
+              functions.push('quoteHit','settleBill');
+            } else if (body[0] === 'judge') {
+              names.add('announce'); names.add(body[3][0]); functions.push('finishImpact');
+            } else throw new Error('Unknown intercept branch ' + id);
+          }
+          if (!body.length || [...names].some(n => !atomicNames.has(n))) throw new Error('Unknown intercept operation ' + id);
+          const module = source('engine/atomic/intercepts.ts');
+          const dispatchers = functions.map(name => {
+            const fn = module.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === name && n.body?.statements.length);
+            if (!fn) throw new Error('Missing intercept dispatcher ' + name);
+            return {...location(root,fn),function:name};
+          });
+          if (!evidence.has(key)) evidence.set(key, []);
+          evidence.get(key).push({id,point:timing,operations:[...names].sort(),origin:'content/skill-intercepts.ts',
+            dispatcher:dispatchers[0],continuations:dispatchers.slice(1)});
+          continue;
+        }
         const challenge = challenges.find(a => a.id === id);
         if (challenge) {
           if (challenge.key !== skill.key || challenge.versionKey !== hero.versionKey) throw new Error('Foreign challenge ' + id);

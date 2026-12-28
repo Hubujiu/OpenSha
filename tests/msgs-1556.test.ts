@@ -1,6 +1,6 @@
 import { expect,test } from "nsh/test";
 import { bindDai,chooseQianxi,cues,daiDistance,jieMadai,openQianxi,payQianxi,
-  qianxiAllowed,qianxiCosts,qianxiTargets,type DaiState } from "../engine/abilities/msgs-1556.ts";
+  qianxiAllowed,qianxiCosts,qianxiTargets,type DaiState } from "./msgs-1556-reference.ts";
 import { bench } from "./lab.ts";
 import { take } from "./position.ts";
 import { legalActions } from "../engine/rules.ts";

@@ -1,3 +1,4 @@
+import {offerImpact,runImpact,runGate} from "./atomic/intercepts.ts";
 import {recordedReply,settleOrder} from "./atomic/records.ts";
 import {runChallenge} from "./atomic/challenges.ts";
 import {distribute,eventChoice,startEvent,eventTurnOver,eventGifts,eventCondition} from "./atomic/events.ts";
@@ -5,20 +6,17 @@ import {runProgram} from "./atomic/actions.ts";
 import {prohibits} from "./atomic/queries.ts";
 import {resolveYue} from "./abilities/h3-yue.ts";
 import {guanStep} from "./abilities/guan.ts";
-import {jieDaiStep} from "./abilities/h2-jie-dai.ts";
 import {finishChenReward} from "./abilities/chen-judge-ledger.ts";
 import {chenStep} from "./abilities/h4b-chen.ts";
 import {resultB} from "./abilities/msgs-3338.ts";
 import {sunLiuStep} from "./abilities/h4c-sun-liu.ts";
 import {hanStep} from "./abilities/h4b-han.ts";
-import {beforeCaoXiu,caoXiuStep} from "./abilities/h4b-cao-xiu.ts";
 import {stepA} from "./abilities/h4a.ts";
 import {stepLou} from "./abilities/lou-runtime.ts";
 import {resolveZhouClassic} from "./abilities/zhou-classic.ts";
 import {caoAngStep,offerKangKai} from "./abilities/caoang.ts";
 import {xiaStep} from "./abilities/xia-closing-pilot.ts";
 import {h4b2Step} from "./abilities/kuai.ts";
-import {offerAmbush,resolveAmbush} from "./abilities/h110-cohort.ts";
 import {mouCaoStep,mouCaoBefore} from "./abilities/h4b-mou-cao.ts";
 import {zhenStep} from "./abilities/h4b-zhen.ts";
 import {chunStep} from "./abilities/h4b-chun.ts";
@@ -211,15 +209,14 @@ export function resolveEffect(g: Game, e: CardEffect) {
         (g.scenario.training && transferWound(g,e.hit))))break;
       // Each decision resumes at the next interceptor, including after a
       // redirection. Other owners retain their own right to respond.
-      if(!e.accepted && !e.ambushChecked){
+      if(!e.accepted && e.after!=="replace"){
         if(!e.after && mouCaoBefore(g,e.hit))break;
-        if((!e.after||e.after==="redirect") && beforeCaoXiu(g,e.hit))break;
+        if((!e.after||e.after==="redirect") && offerImpact(g,e.hit,"enhance"))break;
         if(e.after!=="prevent" && dzBefore(g,e.hit))break;
       }
-      if(!e.ambushChecked && offerAmbush(g,e.hit))break;
+      if(e.after!=="replace" && offerImpact(g,e.hit,"replace"))break;
       damage(g,e.hit);
       break;
-    case "cohortAmbush": resolveAmbush(g,e.hit);break;
     case "loseHp":
     case "loseMaxHp": lose(g, e); break;
     case "skill": skill(g, e.actor, e.name); break;
@@ -230,10 +227,10 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "guan": guanStep(g,e);break;
     case "h4b2": h4b2Step(g,e);break;
     case "h4a": stepA(g,e); break;
-    case "caoXiu": caoXiuStep(g,e); break;
+    case "hitReply": runImpact(g,e); break;
+    case "gateReply": runGate(g,e); break;
     case "han": hanStep(g,e); break;
     case "sunLiu": sunLiuStep(g,e); break;
-    case "jieDai": jieDaiStep(g,e); break;
     case "yue": resolveYue(g,e); break;
     case "chen": chenStep(g,e); break;
     case "recordReply": recordedReply(g,e); break;

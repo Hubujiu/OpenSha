@@ -1,3 +1,4 @@
+import {discounted,gateAllows,interceptAt} from "./skill-dsl/intercept-book.ts";
 import {actionProgram} from "./atomic/actions.ts";
 import {recruitment,materialFacts,prohibits,querySkills,unboundedRange} from "./atomic/queries.ts";
 import {challengePrograms,historyPrograms} from "./skill-dsl/installed.ts";
@@ -154,8 +155,7 @@ function rangeProfile(s:Frame,a:number,t:number,paid:number[]){
   const modifiers=s.book.some(r=>r.point==="@distance" || r.point==="@reach" || r.point==="@attackDistance") || rangeModified(s.book);
   const v=modifiers ? afterPayment(rulesView(s),a,p.equipment.filter(i=>!paid.includes(i)).map(i=>catalog[i][0])) : null;
   const gapValue=p.general===cao && s.flags.includes(closeTo(a,t,s.turn))?1:v?distanceQuery(s.book,v,a,t,base):base;
-  const rode=p.general==="msgs-1556-classic"?Math.max(1,gapValue-1):gapValue;
-  const wounded=p.general==="msgs-3170-classic"?Math.max(1,rode-Math.max(0,p.cap-p.hp)):rode;
+  const wounded=discounted(gapValue,p.general,!s.pilot.silenced?.includes(a),p.hp,p.cap);
   const actual=a===s.owner && s.phase===3?Math.max(1,wounded-s.pilot.range):wounded;
   const count=rangeCredit(s,a),d=count?Math.max(1,actual-count):actual;
   const weaponRange = catalog[weapon(p,paid) ?? -1]?.[5] ?? 1;
@@ -282,8 +282,11 @@ export function validIntent(s: Frame, c: Command) {
   if (!p) return false;
   if (c.kind === 1) return activate(s,p,c.name);
   if (!material(s,p,c)) return false;
-  const dai=s.pilot.daiBan;
-  if((c.kind===2||c.kind===6)&&dai.length===2&&dai[0]===s.actor&&c.costs.length&&c.costs.every(id=>catalog[id][2]%2===dai[1]))return false;
+  const ban=s.pilot.daiBan;
+  if((c.kind===2||c.kind===6)&&ban.length===2&&ban[0]===s.actor){
+    const gate=interceptAt("prepare",s.people[s.owner]?.general);
+    if(!gate||!gateAllows(gate.body[4][3],c.kind===2?"play":"respond",ban[1]===0,c.costs.map(id=>catalog[id][2]%2===0)))return false;
+  }
   if((c.kind===2 || c.kind===6 && (s.borrowUse || [1,3,4].includes(s.demand))) && c.costs.some(i=>s.flags.includes("jiyu/"+s.actor+"/"+catalog[i][2])))return false;
   if(c.kind!==3 && c.costs.some(i=>p.hand.includes(i) && s.flags.includes(
     "msgs-4084-classic/sk-4086/"+s.turn+"/"+s.actor+"/"+["basic","trick","trick","equipment"][catalog[i][1]])))return false;

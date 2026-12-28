@@ -1,19 +1,21 @@
 import type {Frame,Command} from "../kernel.ts";
 import {catalog} from "../generated.ts";
-const version="msgs-1556-classic",menus=["daiOffer","daiPay","daiTarget"];
+import {interceptAt,discounted} from "../skill-dsl/intercept-book.ts";
+const gate=(s:Frame)=>interceptAt("prepare",s.people[s.owner]?.general);
+const menus=["daiOffer","daiPay","daiTarget"];
 const equal=(a:readonly number[],b:readonly number[])=>a.length===b.length&&a.every((x,i)=>x===b[i]);
-const owner=(s:Frame)=>s.people[s.owner]?.general===version&&s.people[s.owner]?.life===0&&s.turn>0;
-const costs=(s:Frame)=>{const p=s.people[s.owner];return [...p.hand,...p.equipment];};
+const owner=(s:Frame)=>!!gate(s)&&s.people[s.owner]?.life===0&&s.turn>0;
+const costs=(s:Frame)=>{const p=s.people[s.owner];return gate(s)?.body[2][1]==="hand"?p.hand:[...p.hand,...p.equipment];};
 const targets=(s:Frame)=>{
  const live=s.people.map((p,i)=>p.life===2?-1:i).filter(i=>i>=0),a=live.indexOf(s.owner),p=s.people[s.owner];if(a<0)return [];
  return s.people.flatMap((q,i)=>{if(q.life!==0||i===s.owner)return [];const z=Math.abs(a-live.indexOf(i)),gap=Math.min(z,live.length-z);
- const d=Math.max(1,gap+Number(q.slots.includes("defensive"))-Number(p.slots.includes("offensive"))-1);
- return d===1?[i]:[];});
+ const d=discounted(Math.max(1,gap+Number(q.slots.includes("defensive"))-Number(p.slots.includes("offensive"))),p.general,!s.pilot.silenced?.includes(s.owner),p.hp,p.cap);
+ return d===gate(s)?.body[3][2]?[i]:[];});
 };
 function frame(s:Frame){
- const p=s.pilot,tag=p.tag,active=s.people.some(x=>x.general===version);
+ const p=s.pilot,tag=p.tag,active=s.people.some(x=>interceptAt("prepare",x.general));
  if(!active)return p.daiTurn===0&&p.daiPaid===0&&!p.daiBan.length&&!p.daiMenu.length&&!menus.includes(tag);
- if(p.daiTurn!==0&&(p.daiTurn!==s.turn||s.people[s.owner]?.general!==version))return false;
+ if(p.daiTurn!==0&&(p.daiTurn!==s.turn||!gate(s)))return false;
  if(p.daiBan.length&&!(p.daiTurn===s.turn&&p.daiBan.length===2&&p.daiBan[0]!==s.owner&&!!s.people[p.daiBan[0]]&&[0,1].includes(p.daiBan[1])))return false;
  if(!menus.includes(tag))return p.daiPaid===0&&!p.daiMenu.length;
  if(!owner(s)||s.actor!==s.owner||s.phase!==0||s.prompt!==2)return false;
@@ -22,7 +24,7 @@ function frame(s:Frame){
  if(tag==="daiPay")return p.daiPaid===0&&equal(p.daiMenu,costs(s))&&s.count===p.daiMenu.length&&s.count>0;
  return p.daiPaid>0&&p.daiPaid<=catalog.length&&s.discard.includes(p.daiPaid-1)&&equal(p.daiMenu,targets(s))&&s.count===p.daiMenu.length&&s.count>0;
 }
-export function jieDaiMatches(s:Frame,t:Frame,c:Command){
+export function gateMatches(s:Frame,t:Frame,c:Command){
  if(!frame(s)||!frame(t))return false;
  const a=s.pilot,b=t.pilot,same=s.turn===t.turn,tag=a.tag,next=b.tag;
  const expectedTurn=same?a.daiTurn:0,oldBan=same?a.daiBan:[];
@@ -30,7 +32,7 @@ export function jieDaiMatches(s:Frame,t:Frame,c:Command){
   if(c.kind!==0||c.choice>1||b.daiTurn!==(same?s.turn:0)||b.daiBan.length)return false;
   if(c.choice===1)return next!=="daiPay"&&next!=="daiTarget"&&b.daiPaid===0;
   const draw=t.transfers.filter(m=>m.src===0&&m.dst===3+4*s.owner);
-  if(draw.length!==Number(s.draw.length+s.discard.length>0))return false;
+  if(draw.length!==Math.min(gate(s)!.body[0][1],s.draw.length+s.discard.length))return false;
   if(!same)return next!=="daiTarget"&&next!=="daiPay";
   return next==="daiPay" || !costs(t).length&&next!=="daiTarget";
  }

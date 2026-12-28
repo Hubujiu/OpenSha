@@ -23,6 +23,15 @@ function verify(trace,name,want=0){
 for(const [key,seed,decline] of [[maDai,2,false],[maDai,2,true],[wuYi,0,false],[wuYi,1,false]]){
   const {summary,trace}=runCohort(key,seed,decline,true),name=key+"-"+seed+(decline?"-decline":"");
   verify(trace,name);
+  if(key===maDai){
+    const index=trace.moves.findIndex((m,i)=>i&&trace.moves[i-1].next.pilot.interruptions?.some(r=>r.route==="replace"));
+    assert.ok(index>0);
+    const replacement=structuredClone(trace);
+    assert.equal(replacement.moves[index-1].next.count,2);
+    assert.equal(replacement.moves[index].action.choice,Number(decline));
+    replacement.moves[index].action.choice=Number(!decline);
+    verify(replacement,name+"-replacement-offset",1);
+  }
   if(key===wuYi){
     const index=trace.moves.findIndex((m,i)=>m.next.flags.filter(x=>x===benxiFlag).length>
       (i?trace.moves[i-1].next:trace.initial).flags.filter(x=>x===benxiFlag).length && m.next.turn===(i?trace.moves[i-1].next:trace.initial).turn);

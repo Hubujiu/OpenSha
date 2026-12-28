@@ -1,3 +1,4 @@
+import {interceptAt,interceptById} from "./skill-dsl/intercept-book.ts";
 import type {DamageEffect,Effect,Game} from "./model.ts";
 import type {Frame} from "./kernel.ts";
 
@@ -16,12 +17,14 @@ export function absorbed(g:Game,e:DamageEffect,amount:number){
 
 /** Only the first offer for the exact suspended hit can justify a missing
  * health debit. A later cost, inspection or after-damage menu cannot. */
+// Selection menus also project the pending hit for historical replays.
+// Only the source seat can justify an initial enhancement or replacement.
 export function suspended(e?:Effect):Interruption|undefined {
   if(!e||!("hit" in e))return;
   const route=e.kind==="mouCao"&&e.stage==="guard"?"redirect":
     e.kind==="dz"&&e.stage==="answer"?"prevent":
-    e.kind==="caoXiu"&&e.stage==="collect"?"enhance":e.kind==="cohortAmbush"?"replace":undefined;
-  if(!route||!e.hit||typeof e.hit!=="object"||!("damage" in e.hit))return;
+    e.kind==="hitReply"&&e.stage!=="bill"?interceptById(e.id).timing:undefined;
+  if(!route||route==="distance"||route==="prepare"||!e.hit||typeof e.hit!=="object"||!("damage" in e.hit))return;
   return {route,index:0,source:e.hit.source,target:e.hit.target,amount:e.hit.damage};
 }
 
@@ -38,7 +41,6 @@ export function intervened(t:Frame,source:number|null,target:number,amount:numbe
     if(t.count!==2)return false;
     if(r.route==="prevent")return t.actor===target&&p.general==="msgs-3776-classic";
     return source!==null&&t.actor===source&&(
-      r.route==="enhance"&&t.people[source]?.general==="msgs-3170-classic"||
-      r.route==="replace"&&t.people[source]?.general==="msgs-1541-classic");
+      !!interceptAt(r.route,t.people[source]?.general));
   })??false;
 }

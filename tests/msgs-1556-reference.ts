@@ -1,11 +1,11 @@
-import { isBlack } from "../cards.ts";
-import type { Action,Game } from "../model.ts";
-import { discard } from "../movement.ts";
-import { distance } from "../rules.ts";
-import { canTake } from "../ruleset/permissions.ts";
-import { detach,draw,emit } from "../zones.ts";
-import { printed } from "./filters.ts";
-import { muted } from "./loadout.ts";
+import { isBlack } from "../engine/cards.ts";
+import type { Action,Game } from "../engine/model.ts";
+import { discard } from "../engine/movement.ts";
+import { distance } from "../engine/rules.ts";
+import { canTake } from "../engine/ruleset/permissions.ts";
+import { detach,draw,emit } from "../engine/zones.ts";
+import { printed } from "../engine/abilities/filters.ts";
+import { muted } from "../engine/abilities/loadout.ts";
 
 // BWIKI 1556@35820, classic sections 4778@22031 and 4780@21148.
 export const jieMadai={name:"界马岱",version:"经典",versionKey:"msgs-1556-classic",

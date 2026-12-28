@@ -1,11 +1,10 @@
 import {challengeActions} from "./atomic/challenges.ts";
 import {availableActions} from "./atomic/actions.ts";
 import {canQingce} from "./abilities/guan.ts";
-import {jieDaiAllowed,jieDaiDistance} from "./abilities/h2-jie-dai.ts";
+import {materialsAllowed,distanceCredit} from "./atomic/intercepts.ts";
 import {canChen} from "./abilities/h4b-chen.ts";
 import {activeSunLiu} from "./abilities/h4c-sun-liu.ts";
 import {blocked1532} from "./abilities/msgs-1532.ts";
-import {lostB} from "./abilities/msgs-3170.ts";
 import {canJun} from "./abilities/h4a.ts";
 import {louActive} from "./abilities/lou-runtime.ts";
 import {h4b2Active} from "./abilities/kuai.ts";
@@ -156,10 +155,9 @@ export function distances(g:Game) {
       const n=has(g.players[from],"屯田") ? (g.players[from].fields?.length??0)-Number(field) : 0;
       d=Math.max(1,d-bonusRange(g,from)-n);
     }
-    const wounded=lostB(g,from);if(wounded)d=Math.max(1,d-wounded);
+    const credit=distanceCredit(g,from);if(credit)d=Math.max(1,d-credit);
     if(g.raid?.actor===from && g.turn.phase==="play")d=Math.max(1,d-(g.raid.reduction??0));
     const reduction=distanceReduction(g,from);if(reduction)d=Math.max(1,d-reduction);
-    d=jieDaiDistance(g,g.players[from],d);
     if(!changed && !field)cache[index]=d;
     return d;
   };
@@ -397,7 +395,7 @@ export function responses(g: Game, q: Prompt,inputs?:readonly Material[]): Actio
     return true;
   })
     .map(m => ({ actor: q.actor, at: g.revision, type: "respond" as const, ...m }))
-    .filter(a=>jieDaiAllowed(g,a));
+    .filter(a=>materialsAllowed(g,a));
 }
 
 function activeSkills(g: Game, p: Player) {
@@ -555,7 +553,7 @@ export function legalActions(g: Game): Action[] {
     }
     list.push({ ...stamp, type: "pass" });
   }
-  return list.filter(a=>jieDaiAllowed(g,a));
+  return list.filter(a=>materialsAllowed(g,a));
 }
 
 function sameIds(a?:number[],b?:number[]) {

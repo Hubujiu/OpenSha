@@ -1,3 +1,4 @@
+import {interceptById} from "../skill-dsl/intercept-book.ts";
 import {eventPrograms} from "../skill-dsl/installed.ts";
 export {eventPrograms};
 import type {CompiledEvent,EventBody,EventInstruction,EventPoint,FaceClass,Selection,Subject} from "../skill-dsl/events.ts";
@@ -241,7 +242,7 @@ export function judgementBranch(g:Game,judge:Judge,id:number,suit:Suit){
   return {before,after:lower(g,a,ctx,body,{},before?1:0)};
 }
 export function judgementName(judge:Judge){
-  return judge.cursor?operation(judge.cursor,"judge").a.key:judge.reason;
+  return judge.intercept?interceptById(judge.intercept.id).title:judge.cursor?operation(judge.cursor,"judge").a.key:judge.reason;
 }
 
 export function startEvent(g:Game,ctx:EventContext){

@@ -166,8 +166,8 @@ export type Timing = typeof ruleTimings[number];
 export type Trace = { point: Timing; actor: Seat; target?: Seat | null; card?: CardId; as?: string;
   amount?: number; nature?: Nature };
 export type Option = { label: string; card?: CardId; target?: Seat; cell?:number; priority?: number; steps: Effect[] };
-export type Judge = { actor: Seat; reason: "定品" | "潜袭" | "筹策" | "delay" | "武魂" | "悲歌" | "双雄" | "屯田" | "八卦阵" | "event" | "暴虐" | "雷击";
-  cursor?:import("./atomic/events.ts").EventCursor; use?: Use; attack?: Attack; source?: Seat; assist?: Assist; ambushHit?:DamageEffect };
+export type Judge = { actor: Seat; reason: "定品" | "intercept" | "筹策" | "delay" | "武魂" | "悲歌" | "双雄" | "屯田" | "八卦阵" | "event" | "暴虐" | "雷击";
+  cursor?:import("./atomic/events.ts").EventCursor; use?: Use; attack?: Attack; source?: Seat; assist?: Assist; intercept?:{id:number;hit:DamageEffect} };
 export type Attack = { kind: "attack"; source: Seat; target: Seat; card: CardId; damage: number; nature: Nature;
   h207Id?:number;
   ignoreArmor?: boolean; needed?: number; helpOffered?: boolean; as?: string; materials?: CardId[] };
@@ -224,7 +224,7 @@ export type Effect =
   | OrderStep | RecordReply
   | import("./atomic/challenges.ts").ChallengeStep
   | import("./abilities/h4a.ts").H4AStep
-  | import("./abilities/h4b-cao-xiu.ts").CaoXiuStep
+  | import("./atomic/intercepts.ts").ImpactStep
   | import("./abilities/h4b-han.ts").HanStep
   | import("./abilities/h4c-sun-liu.ts").SunLiuStep
   | import("./abilities/h4b-chen.ts").ChenStep
@@ -280,7 +280,7 @@ export type Effect =
   | { kind: "stars"; actor: Seat; remaining: CardId[]; top: CardId[]; bottom: CardId[];
       look?: number; keep?: number; title?: string; repeat?:boolean }
   | import("./atomic/events.ts").EventEffect
-  | import("./abilities/h2-jie-dai.ts").JieDaiStep
+  | import("./atomic/intercepts.ts").GateStep
   | import("./abilities/h3-yue.ts").YueStep
   | import("./abilities/raid-window.ts").RaidEffect
   | import("./abilities/loyalty-window.ts").LoyaltyEffect
@@ -319,8 +319,7 @@ export type Effect =
   | Attack
   | { kind: "duel"; source: Seat; target: Seat; needed?: number; invasion?: boolean; card?: CardId }
   | DamageEffect
-  | { kind: "applyDamage"; hit: DamageEffect; accepted?: boolean; after?:"redirect"|"enhance"|"prevent"; ambushChecked?:boolean }
-  | { kind: "cohortAmbush"; hit:DamageEffect }
+  | { kind: "applyDamage"; hit: DamageEffect; accepted?: boolean; after?:"redirect"|"enhance"|"prevent"|"replace" }
   | { kind: "loseHp" | "loseMaxHp"; target: Seat; amount: number }
   | { kind: "extraTurn"; target: Seat }
   | { kind: "rescue"; source: Seat | null; target: Seat; seats: Seat[] };
@@ -356,8 +355,7 @@ import type {XiaState} from "./abilities/h4b-xia-binding.ts";
 export interface Game {
   yuePending?:import('./abilities/h3-yue.ts').YuePending;
   yueReceipt?:import('./abilities/h3-yue.ts').YueReceipt;
-  jieDai?:import('./abilities/msgs-1556.ts').DaiState;
-  jieDaiPaid?:number;
+  materialGate?:import("./atomic/intercepts.ts").Gate;
   yangBorrowClosed?:number[];
   yangDamage?:DamageRecord[];
   yangReceipt?:Acquisition;

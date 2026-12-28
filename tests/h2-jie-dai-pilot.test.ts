@@ -3,7 +3,7 @@ import {pilotIdentity,pilotRegistry} from "../standard/hero-pilot.ts";
 import {checkScenario} from "../engine/cards.ts";
 import {newMatch,encode,restore} from "../engine/index.ts";
 import {pilotRoster} from "../engine/generated.ts";
-import {jieDaiHero,jieDaiRide,jieDaiAmbush} from "../engine/abilities/h2-jie-dai-binding.ts";
+import {jieDaiHero,jieDaiRide,jieDaiAmbush} from "./h2-jie-dai-reference.ts";
 import {assertPilotRosterContract} from "./pilot-roster-contract.ts";
 
 test("classic Jie Ma Dai remains a separate 35820 version from the old 1541 scope",()=>{

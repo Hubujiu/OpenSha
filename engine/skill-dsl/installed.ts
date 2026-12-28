@@ -16,3 +16,7 @@ export const actionPrograms=compileActions(skillActions);
 export const eventPrograms=compileEvents(skillEvents);
 export const challengePrograms=compileChallenges(skillChallenges);
 export const historyPrograms=compileHistory(skillHistory);
+
+import {skillIntercepts} from "../../content/skill-intercepts.ts";
+import {compileIntercepts} from "./intercepts.ts";
+export const interceptPrograms=compileIntercepts(skillIntercepts);

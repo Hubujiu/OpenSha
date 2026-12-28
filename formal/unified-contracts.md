@@ -192,6 +192,26 @@ declared cap. The excess branch uses the full difference. The host supplies
 the authenticated event and physical zones. The replay checks the installed
 book against those records and compares the projected result.
 
+## Distance, damage and turn restrictions
+
+`Intercept.lean` proves the distance floor and upper bound, price size,
+ownership and uniqueness, source and target preservation under a damage
+increment, and exclusion of empty or mixed-colour payments from a colour
+ban. The generated table has unique identities and no refusal branch that
+discards a weapon. The executable checker rebuilds the recipient's private
+choices by accepted indices. A pending selection cannot charge a card or
+change public flags. Confirmation checks the ordered movement prefix,
+including the weapon. The trial checker follows physical judgement cards
+through replacement and compares the final suit with the debit. A complete
+game cannot leave either selection pending.
+
+The interruption field in older traces records source, recipient and
+amount. It does not authenticate every guard of the triggering Slash or
+expose fire and armour bypass. The final hit check accepts only the normal
+value or an adjustment possible with the actual armour. The engine also
+checks the live use frame and trigger conditions. The mixed-game regression
+compares the old projection, offered options and encoded commands.
+
 ## Scheduling model
 
 The [TLA+ model](tla/README.md) covers the bounded scheduler abstraction and

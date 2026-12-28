@@ -1,3 +1,4 @@
+import OpenSha.InterceptReplay
 import OpenSha.ChallengeReplay
 import OpenSha.ActionReplay
 import OpenSha.Kernel
@@ -975,5 +976,5 @@ def giftWalk (s : Frame) (key : String) (ids : List Nat) : List Entry → Bool
             else keep && t.prompt == 2 && giftWalk t key (ids ++ [i]) es
 
 def check (s : Frame) (es : List Entry) := s.pilot.silenced.isEmpty && s.pilot.silenceTarget?.isNone &&
-  Challenge.walk s none es && ActionProgram.walk s none es && gearWalk s none es && giftWalk s "" [] es && walk s [] es && guoWalk s [] es && biqueWalk s 0 [] es
+  Intercept.walk s none es && Challenge.walk s none es && ActionProgram.walk s none es && gearWalk s none es && giftWalk s "" [] es && walk s [] es && guoWalk s [] es && biqueWalk s 0 [] es
 end OpenSha.PilotReplay

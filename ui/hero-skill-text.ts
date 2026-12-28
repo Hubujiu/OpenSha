@@ -64,7 +64,7 @@ export const heroSkillText: Readonly<Record<string,string>> = {
   "msgs-4367-classic/sk-4368":"出牌阶段弃至少两张牌，随机获得牌堆中点数等于总和除以十三的余数的牌；余数为零按 K。",
   "msgs-4743-classic/sk-4744":"出牌阶段限一次，选择至少两名装备区有牌的角色，各摸一张牌。",
   "msgs-4743-classic/sk-4745":"出牌阶段限一次，选择至少一名横置角色，全部解除横置并翻回正面，再依次受到一点火焰伤害。",
-  // h110-cohort.ts, caoang.ts, zhou-classic.ts, xia-closing-pilot.ts, qing-closing.ts
+  // skill-intercepts.ts, caoang.ts, zhou-classic.ts, xia-closing-pilot.ts, qing-closing.ts
   "msgs-1541-classic/sk-1539":"计算你到其他角色的距离时减一，最小为一。",
   "msgs-1541-classic/sk-1540":"对距离一的角色以杀造成伤害前，可判定。若不是红桃，将本次伤害改为令其减一点体力上限。",
   "msgs-3345-classic/sk-3346":"自己的回合内，每使用一张牌，本回合到其他人的距离减一。若到所有其他存活角色的距离均为一，无视其他角色的防具，杀可增加一个目标。",
@@ -83,7 +83,7 @@ export const heroSkillText: Readonly<Record<string,string>> = {
   "msgs-2611-classic/sk-2649":"结束阶段可指定另一人，在你本回合结束及其下个回合结束时，令其手牌向你的手牌数调整；不足时最多补到五张，多于你时弃至相同。",
   "msgs-14396-classic/sk-14402":"准备阶段可选择跳过判定与摸牌、摸牌与出牌、出牌与弃牌中的若干组，每组视为使用一张无距离限制的普通、火或雷杀，相邻两张不能指定同一人。选择组有重叠则翻面，后两组的杀不能响应。",
   "msgs-14396-classic/sk-14401":"结束阶段，若本回合造成的伤害不少于当前体力，可回复一点体力、解除横置并翻回正面。",
-  // msgs-2846.ts, msgs-1642.ts, msgs-3300.ts, msgs-3170.ts, msgs-14393.ts
+  // msgs-2846.ts, msgs-1642.ts, msgs-3300.ts, skill-intercepts.ts, msgs-14393.ts
   "msgs-2846-classic/sk-2847":"出牌阶段结束时，若本阶段用牌及打出闪、无懈可击的累计次数不少于当前体力，可摸两张牌。",
   "msgs-1642-classic/sk-1664":"你使用或打出闪，或其他人在你的回合内使用或打出闪后，可将牌堆顶一张牌置于武将牌上。其他人出牌阶段开始时，可移去一张，使其本阶段杀次数减一。",
   "msgs-3300-classic/sk-3301":"出牌阶段限一次，弃置任意张手牌，令另一人弃一张与这些牌类别都不同的手牌，否则其翻面并摸等量牌。",
@@ -92,7 +92,7 @@ export const heroSkillText: Readonly<Record<string,string>> = {
   "msgs-3170-classic/sk-3174":"装备武器且以杀造成伤害前，可令目标弃置等同于武器范围的手牌。其弃牌则你弃置武器，否则本次伤害加一。",
   "msgs-14393-classic/sk-14394":"限定技。出牌阶段结束时可将全部手牌和装备换成牌堆中等量的基本牌。本回合手牌上限增加获得牌的不同牌名数。",
   "msgs-14393-classic/sk-14395":"出牌阶段弃一张手牌，分别从牌堆获得另外两类牌各一张。用完首次获得的牌后，本阶段可再发动一次。",
-  // msgs-2731.ts, msgs-1532.ts, msgs-3338.ts, skill-challenges.ts, msgs-1556.ts
+  // msgs-2731.ts, msgs-1532.ts, msgs-3338.ts, skill-challenges.ts, skill-intercepts.ts
   "msgs-2731-classic/sk-2746":"手牌中的黑色基本牌被弃置后，可将该牌当兵粮寸断对另一人使用，不受距离限制。",
   "msgs-2731-classic/sk-2747":"攻击范围内另一人的判定阶段，可弃置其一张判定区的牌，视为对其使用杀；若未造成伤害，你摸一张牌。",
   "msgs-1532-classic/sk-1549":"弃牌阶段弃了至少两张且花色各不相同的牌后，可回复一点体力或摸一张牌。",

@@ -1,3 +1,4 @@
+import OpenSha.InterceptBook
 import OpenSha.State
 
 namespace OpenSha.Frame
@@ -16,8 +17,8 @@ def intervened (t : Frame) (source : Option Nat) (target amount : Nat) : Bool :=
         else t.count == 2 &&
           if r.route == "prevent" then t.actor == target && p.general == "msgs-3776-classic"
           else source == some t.actor &&
-            (r.route == "enhance" && t.generals[t.actor]? == some "msgs-3170-classic" ||
-             r.route == "replace" && t.generals[t.actor]? == some "msgs-1541-classic")
+            (["enhance","replace"].contains r.route && t.generals[t.actor]?.any fun v =>
+              (Intercept.lookup v r.route).isSome)
 
 theorem intervention_positive {t : Frame} {source : Option Nat} {target amount : Nat}
     (h : t.intervened source target amount = true) : 0 < amount := by

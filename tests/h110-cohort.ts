@@ -45,7 +45,7 @@ function* cohortSteps(key:string,seed:number,decline=false,capture=false){
       if(decline)counts.decline++;
       else {
         const step=g.prompt.options[0].steps[0];
-        check(step.kind==="cohortAmbush","wrong native ambush offer");
+        check(step.kind==="hitReply"&&step.stage==="start"&&step.id===600004,"wrong judgement program");
         pending=step.hit;
       }
     }

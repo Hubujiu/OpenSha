@@ -1,3 +1,4 @@
+import OpenSha.InterceptBook
 import OpenSha.HistoryBook
 import OpenSha.EventBook
 import OpenSha.Unified
@@ -98,6 +99,33 @@ def rejected : Json := Json.mkObj [("accepted", toJson false)]
 def process (json : Json) : Except String Json := do
   let domain ← json.getObjValAs? String "domain"
   match domain with
+  | "credit" =>
+    let version ← json.getObjValAs? String "version"
+    let d ← json.getObjValAs? Int "d"
+    let hp ← json.getObjValAs? Int "hp"
+    let cap ← json.getObjValAs? Int "cap"
+    let active ← json.getObjValAs? Bool "active"
+    return accepted (toJson (Intercept.distance d version active hp cap))
+  | "hitGuards" =>
+    let id ← json.getObjValAs? Nat "id"
+    let facts ← json.getObjValAs? (List String) "facts"
+    let some a := Intercept.book.find? (·.id == id) | return rejected
+    return accepted (toJson (Intercept.enabled a.body facts))
+  | "hitVerdict" =>
+    let test ← json.getObjValAs? String "test"
+    let card ← json.getObjValAs? (Option String) "card"
+    return accepted (toJson (Intercept.verdict test card))
+  | "hitPrice" =>
+    let cost ← json.getObjValAs? Nat "cost"
+    let hand ← json.getObjValAs? (List Nat) "hand"
+    let paid ← json.getObjValAs? (List Nat) "paid"
+    return accepted (toJson (Intercept.bill cost hand paid))
+  | "materialGate" =>
+    let kinds ← json.getObjValAs? (List String) "kinds"
+    let kind ← json.getObjValAs? String "kind"
+    let colour ← json.getObjValAs? Nat "colour"
+    let materials ← json.getObjValAs? (List Nat) "materials"
+    return accepted (toJson (Intercept.permits kinds kind colour materials))
   | "challenge" =>
     let id ← json.getObjValAs? Nat "id"
     let some a := Challenge.book.find? (·.id == id) | return rejected

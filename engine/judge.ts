@@ -2,7 +2,7 @@ import {retrial} from "./atomic/queries.ts";
 import {eventRules,judgementBranch,judgementName,startEvent} from "./atomic/events.ts";
 import {chenJudgeStart,chenJudgeSwap} from "./abilities/chen-judge-ledger.ts";
 import {dodgeA} from "./abilities/h4a.ts";
-import {finishAmbush} from "./abilities/h110-cohort.ts";
+import {finishImpact} from "./atomic/intercepts.ts";
 import {xyEnvy} from "./abilities/xi-yang.ts";
 import {recordDefense} from "./abilities/loyalty-window.ts";
 import { offerRetrial } from "./abilities/endurance.ts";
@@ -49,7 +49,7 @@ export function startJudge(g: Game, judge: Judge) {
   const revealed = takeTop(g);
   chenJudgeStart(g,judge,revealed);
   if (revealed === null) {
-    const ambush=finishAmbush(g,judge,null);if(ambush)g.stack.push(ambush);
+    const replacement=finishImpact(g,judge,null);if(replacement)g.stack.push(replacement);
     if (judge.reason==="武魂")resolveFate(g,judge.actor,null);
     if (judge.use) {
       emit(g, { type: "judgement", actor: judge.actor, card: judge.use.card, revealed: null, hit: false });
@@ -123,7 +123,7 @@ export function judgeResult(g: Game, judge: Judge, revealed: CardId) {
   } else {
     emit(g, { type: "judge", actor, card: revealed, name: judgementName(judge) });
     if(reason==="八卦阵" && red)dodgeA(g,actor);
-    const ambush=finishAmbush(g,judge,revealed);if(ambush)after.push(ambush);
+    const replacement=finishImpact(g,judge,revealed);if(replacement)after.push(replacement);
     if (reason === "八卦阵" && attack) {
       if(red && g.loyalty)recordDefense(g,attack);
       if (!red) after.push({ kind: "evade", attack });
