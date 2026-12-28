@@ -8,7 +8,9 @@
 
 `node tools/skill-materials/roster.mjs --history` 可在带有保全历史的工作树重算原表与页面 ID 集合指纹。常规 CI 使用已记录的指纹核对实收页面、唯一性以及增补项。
 
-技能页正在按分类分页采集，当前提交的技能数仍为 0。`content/skill-materials/manifest.json` 保留采集进度与缺口，状态为 `incomplete`。续采命令为 `node tools/skill-materials/import.mjs --checkpoint ../bwiki-checkpoint --interval-ms 300000 --output ../bwiki-attempt`。每次请求间隔以毫秒为单位。断点目录只供同次采集使用，含原始文本，保存在仓库外。只有成功的查询可被复用。
+本次断点包含 750 个技能页，691 页解析通过，439 个纳入范围内的武将已有技能。973 个技能版本中，972 个已有可核验的候选选择，含 11 个标记为 `unmapped` 的机制缺口。另 1 个版本[窥目](https://wiki.biligame.com/msgs/index.php?oldid=37845)的描述为「未知」。59 页仍有归属、索引页或模式字段等问题，均有缺口记录。主名字空间的 1,769 页与分类元数据 1,771 页仍需对账。下一批请求于 2026-12-28 18:48 UTC 收到 HTTP 567，采集器随即停止。
+
+`content/skill-materials/manifest.json` 保留采集进度与缺口，状态为 `incomplete`。续采命令为 `node tools/skill-materials/import.mjs --checkpoint ../bwiki-checkpoint --interval-ms 1200000 --output ../bwiki-attempt`。每次请求间隔以毫秒为单位。断点目录只供同次采集使用，含原始文本，保存在仓库外。只有成功的查询可被复用。
 
 `source-scope.json` 是已观察到的分类范围，`curated-examples.json` 是五组独立的机制摘要，均有精确技能来源修订。它们用于解释需求，不计入全量导入数。它们也没有获得游戏运行时准入。下一次在来源可访问的环境运行导入器，或者提供合法获取的 MediaWiki 导出档案，才能形成完整快照。
 
