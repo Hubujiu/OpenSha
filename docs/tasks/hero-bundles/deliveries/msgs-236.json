@@ -1,0 +1,230 @@
+{
+  "taskId": "8c92b68e3c20dcee82df1ee5e304084c733eed2c34b642eeee133d20ff48eddf",
+  "claim": "40c15258a2670d32b5e6d148",
+  "owner": "H2",
+  "unit_key": "msgs-236",
+  "version_key": "msgs-236-classic",
+  "hero": "界刘备",
+  "version": "经典",
+  "faction": "蜀",
+  "gender": "男",
+  "hp": 4,
+  "maxHp": 4,
+  "initial_shield": 0,
+  "batch": "C19",
+  "page": "https://wiki.biligame.com/msgs/界刘备",
+  "revision": 36817,
+  "modes": [
+    "身份"
+  ],
+  "mode_icons": {
+    "身份": "check",
+    "国战": "check",
+    "欢乐": "check"
+  },
+  "companion": {
+    "versionKey": "msgs-236-guozhan",
+    "status": "claimed-deferred-mode"
+  },
+  "ranked": "未核当期名单，不开放",
+  "profile": "从涿郡起兵时，刘备身边只有一支乡里聚起的队伍。多年以后，他从荆州南撤，跟随的百姓和辎重把道路挤得水泄不通。他另派关羽率船队前往江陵，自己随陆路人马缓行。长坂一败，他和数十骑向汉津突围，恰好遇上关羽的船队，渡过沔水。后来取益州、争汉中，昔日靠借兵立足的人，终于在成都登基。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國志/卷32",
+  "profile_revision": 14160219,
+  "difference": "经典界仁德同一阶段每名受赠者限一次，累计第二张可选虚拟基本牌。旧刘备的直接回血不适用。界激将由援助者支付，主公视为使用或打出普通杀。只取技能页经典段。",
+  "skills": [
+    {
+      "name": "仁德",
+      "skillId": "sk-3460",
+      "revision": 38732,
+      "page": "https://wiki.biligame.com/msgs/仁德/界刘备",
+      "binding": "msgs-236-classic/sk-3460"
+    },
+    {
+      "name": "激将",
+      "skillId": "sk-3461",
+      "revision": 38986,
+      "page": "https://wiki.biligame.com/msgs/激将/界刘备",
+      "binding": "msgs-236-classic/sk-3461"
+    }
+  ],
+  "module": "engine/abilities/msgs-236.ts",
+  "adapter": "tools/h236/prepare.mjs",
+  "tests": "tests/msgs-236.test.ts",
+  "lean": "formal/H2236.lean",
+  "portrait": {
+    "page": "https://wiki.biligame.com/msgs/文件:界刘备-经典形象.jpg",
+    "pageId": 218,
+    "revision": 6567,
+    "reference_sha256": "eb1b2065947d47e7789c0e1d9740fc73459acb28fc04e08e19091f29c30e5c55",
+    "reference_review": "原图 530×750，画师木美人。橙袍、白披巾、双剑与后方帆影，已私下核对。",
+    "handoff_revision": "b7659d56ca9ee707a6c4bf27192fc0ec3e9fec96",
+    "rights": "pending",
+    "candidate": null,
+    "layers": null,
+    "slot112x160": null,
+    "comparison": null
+  },
+  "voice_manifest_revision": "edf693c9cc7ee519720523c818842034c5b2596a",
+  "lines": [
+    {
+      "work_item": "msgs-236-classic-intro",
+      "address": {
+        "versionKey": "msgs-236-classic",
+        "sourceId": "hero",
+        "kind": "intro",
+        "branchId": "base"
+      },
+      "speaker": "界刘备",
+      "trigger": "选将结束并公开首次登场",
+      "subtitle": "且把行囊放下，今日咱们同营。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-236/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-236-classic-sk-3460",
+      "address": {
+        "versionKey": "msgs-236-classic",
+        "sourceId": "printed",
+        "kind": "skill",
+        "branchId": "give",
+        "skillId": "sk-3460"
+      },
+      "speaker": "界刘备",
+      "trigger": "仁德交牌完成",
+      "subtitle": "这一份先送往前营，莫叫将士空腹守夜。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-236/classic/skill__sk-3460-give__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-236-classic-sk-3460",
+      "address": {
+        "versionKey": "msgs-236-classic",
+        "sourceId": "printed",
+        "kind": "skill",
+        "branchId": "slash",
+        "skillId": "sk-3460"
+      },
+      "speaker": "界刘备",
+      "trigger": "仁德视为使用杀，含属性杀",
+      "subtitle": "打通这条路，让后队跟上！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-236/classic/skill__sk-3460-slash__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-236-classic-sk-3460",
+      "address": {
+        "versionKey": "msgs-236-classic",
+        "sourceId": "printed",
+        "kind": "skill",
+        "branchId": "peach",
+        "skillId": "sk-3460"
+      },
+      "speaker": "界刘备",
+      "trigger": "仁德视为使用桃",
+      "subtitle": "药还温着，我饮了便来。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-236/classic/skill__sk-3460-peach__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-236-classic-sk-3460",
+      "address": {
+        "versionKey": "msgs-236-classic",
+        "sourceId": "printed",
+        "kind": "skill",
+        "branchId": "wine",
+        "skillId": "sk-3460"
+      },
+      "speaker": "界刘备",
+      "trigger": "仁德视为使用酒",
+      "subtitle": "留半坛，待诸军归来同饮。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-236/classic/skill__sk-3460-wine__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-236-classic-sk-3461",
+      "address": {
+        "versionKey": "msgs-236-classic",
+        "sourceId": "printed",
+        "kind": "skill",
+        "branchId": "use",
+        "skillId": "sk-3461"
+      },
+      "speaker": "界刘备",
+      "trigger": "蜀将实际响应后主公使用杀",
+      "subtitle": "旗往东指，随我破阵！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-236/classic/skill__sk-3461-use__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-236-classic-sk-3461",
+      "address": {
+        "versionKey": "msgs-236-classic",
+        "sourceId": "printed",
+        "kind": "skill",
+        "branchId": "respond",
+        "skillId": "sk-3461"
+      },
+      "speaker": "界刘备",
+      "trigger": "蜀将实际响应后主公打出杀",
+      "subtitle": "接得好！再护两翼。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-236/classic/skill__sk-3461-respond__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-236-classic-death",
+      "address": {
+        "versionKey": "msgs-236-classic",
+        "sourceId": "hero",
+        "kind": "death",
+        "branchId": "base"
+      },
+      "speaker": "界刘备",
+      "trigger": "死亡确认，濒死与获救不触发",
+      "subtitle": "把舆图收好，交给丞相……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-236/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-236-classic-win",
+      "address": {
+        "versionKey": "msgs-236-classic",
+        "sourceId": "hero",
+        "kind": "win",
+        "branchId": "base"
+      },
+      "speaker": "界刘备",
+      "trigger": "终局胜方名单含本席",
+      "subtitle": "先清点各营，家书连夜发出。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-236/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "status": "开发中",
+  "acceptance": {
+    "identity": "隔离实局，见 H2-236-results.json",
+    "sharedRegistration": "pending",
+    "art": "pending",
+    "recordings": "pending",
+    "audioRights": "pending",
+    "playback": "pending",
+    "review": "pending"
+  }
+}
