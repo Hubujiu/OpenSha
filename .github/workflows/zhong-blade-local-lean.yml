@@ -1,0 +1,58 @@
+name: Exact actual native Blade local proof with pinned Lean
+on:
+  push:
+    branches: ['dot/zhong-blade-local-lean-ci']
+    paths: ['.github/workflows/zhong-blade-local-lean.yml']
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: windows-2025
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 8d1d9975f71cdb0e96c8b256f232c84ea7b5ec39
+          fetch-depth: 1
+          persist-credentials: false
+          path: actual
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: a321419da28137fd53b3f69301b940d69e832de0
+          fetch-depth: 1
+          persist-credentials: false
+          path: proof
+          sparse-checkout: |
+            formal
+            tools
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Exact actual original Game and independent TS evidence
+        working-directory: actual
+        run: |
+          if ((git rev-parse HEAD) -ne '8d1d9975f71cdb0e96c8b256f232c84ea7b5ec39') { throw "wrong actual candidate" }
+          node --experimental-strip-types tools/probe-zhong-blade-follow-native-real.mjs ../blade-local-wire.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git diff --exit-code HEAD
+      - name: Install repository-pinned Lean
+        working-directory: proof
+        run: ./tools/ci/install.ps1 -Job proof
+      - name: Exact actual native Blade independent Lean witnesses
+        working-directory: proof
+        run: |
+          if ((git rev-parse HEAD) -ne 'a321419da28137fd53b3f69301b940d69e832de0') { throw "wrong proof candidate" }
+          cd formal
+          lake build OpenSha.Intent
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          lake env lean --run BladeLocalProbe.lean ../../blade-local-wire.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git diff --exit-code HEAD
