@@ -2,7 +2,7 @@ import type {Frame,Command} from "../kernel.ts";
 import type {LordMenu,LordAsk,LordView} from "./native-lord-source.ts";
 import {lordDeclaredTargets} from "../intent.ts";
 import {catalog,roster} from "../generated.ts";
-type LordEvent={type:string;actor:number;target:number|null;card:number;name:string;as:string;seq:number;turn:number};
+type LordEvent={type:string;actor:number;target:number|null;card:number;name:string;as:string;seq:number;turn:number;source?:number;amount?:number;nature?:string};
 export type LordPair={stage:string;before:Frame;after:Frame;command:Command;bv:LordView;av:LordView;events:LordEvent[]};
 const eq=(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b);
 const face=(id:number)=>catalog[id]?.[0];
@@ -38,6 +38,28 @@ export function lordPairOK(p:LordPair):boolean{
      b.lord===m.lord&&b.turn===m.turn&&b.target===m.targets[c.choice]&&b.payer===m.allies[0]&&eq(b.rest,m.allies.slice(1))&&askOK(t,b)&&
      noMoves(p)&&publicSkill(p,m.lord);
  }
+ if(p.stage==="menu-decline"){
+   return sameClock(p)&&!!m&&!a&&empty(av)&&menuOK(s,m)&&c.kind===0&&c.choice===m.targets.length&&!c.costs.length&&!c.targets.length&&
+     noMoves(p)&&!p.events.length&&t.prompt===3&&t.actor===m.lord&&t.slashReply===0;
+ }
+ if(p.stage==="nonspade-immediate"){
+   if(!a||m||!empty(av)||!askOK(s,a)||c.kind!==6||c.choice!==0||c.name!==""||c.costs.length!==1||c.targets.length||
+      s.turn!==t.turn||s.phase!==t.phase||s.owner!==t.owner||t.ticks.length||t.prompt!==3||t.actor!==a.lord||t.demand!==0||t.slashReply!==0)return false;
+   const id=c.costs[0],payer=s.people[a.payer],user=s.people[a.lord],[r,e,d]=p.events;
+   if(face(id)!=="杀"||catalog[id]?.[2]===0||!payer.hand.includes(id)||user.hand.includes(id)||
+      !eq(t.transfers,[{id,src:3+4*a.payer,dst:2,bottom:false},{id,src:2,dst:1,bottom:false}])||
+      !t.discard.includes(id)||t.resolving.includes(id)||t.people.some(x=>x.hand.includes(id))||
+      p.events.length!==3||r.type!=="respond"||r.actor!==a.payer||r.card!==id||r.as!==""||
+      e.type!=="play"||e.actor!==a.lord||e.card!==id||e.target!==a.target||e.as!==""||
+      d.type!=="damage"||d.actor!==a.target||d.source!==a.lord||d.amount!==1||d.nature!=="normal"||
+      r.seq>=e.seq||e.seq>=d.seq||p.events.some(x=>x.turn!==s.turn))return false;
+   if(t.pilot.zhongQueued.length||t.pilot.zhongChecked.length||t.pilot.zhongOffer.length||t.pilot.zhongConsumed.length||
+      !eq(t.pilot.zhongDamage,[{target:a.target,index:0,amount:1,turn:s.turn,phase:s.phase,at:0}]))return false;
+   return s.people.length===t.people.length&&s.people.every((x,i)=>{const y=t.people[i],hit=i===a.target;
+      return !!y&&x.cap===y.cap&&x.life===y.life&&x.hp===y.hp+(hit?1:0)&&eq(y.changes,hit?[{kind:0,amount:1}]:[])&&
+        eq(y.hand,i===a.payer?x.hand.filter(h=>h!==id):x.hand)&&eq(x.equipment,y.equipment)&&eq(x.storage,y.storage);
+   });
+ }
  if(p.stage==="pass-more"||p.stage==="pass-last"){
    if(!sameClock(p)||!a||m||n||!askOK(s,a)||c.kind!==7||c.costs.length||c.targets.length||!noMoves(p)||p.events.length)return false;
    return p.stage==="pass-more"?a.rest.length>0&&!!b&&b.lord===a.lord&&b.turn===a.turn&&b.target===a.target&&b.payer===a.rest[0]&&eq(b.rest,a.rest.slice(1))&&askOK(t,b):
@@ -61,6 +83,6 @@ export function lordPairOK(p:LordPair):boolean{
  return false;
 }
 export function lordChainOK(ps:LordPair[]){
- const stages=ps.map(p=>p.stage),allowed=[["activate","choose","nonspade"],["activate","choose","spade","reward"],["activate","choose","pass-more","pass-last"],["activate","choose","pass-more","spade","reward"]];
+ const stages=ps.map(p=>p.stage),allowed=[["activate","menu-decline"],["activate","choose","nonspade-immediate"],["activate","choose","nonspade"],["activate","choose","spade","reward"],["activate","choose","pass-more","pass-last"],["activate","choose","pass-more","spade","reward"]];
  return allowed.some(x=>eq(x,stages))&&ps.every(lordPairOK)&&ps.slice(1).every((p,i)=>eq(p.before,ps[i].after)&&eq(p.bv,ps[i].av));
 }
