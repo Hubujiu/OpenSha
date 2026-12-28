@@ -57,8 +57,10 @@ function sourceForm(s:Frame,c:Command):{form:ZhongSource["form"];face:string}|nu
  if(c.kind!==2||c.choice!==0||c.costs.length!==1)return null;
  const id=c.costs[0],raw=catalog[id],p=s.people[c.actor];if(!raw||!p)return null;
  if(c.name==="")return {form:"printed",face:raw[0]};
- if(c.name==="过河拆桥"&&raw[0]!==c.name&&p.general==="甘宁"&&(p.hand.includes(id)||p.equipment.includes(id))&&
-   aliasOf(s.book,rulesView(s),s.actor,{name:raw[0],family:families[raw[1]]})===raw[0])return {form:"qixi",face:c.name};
+ const unaliased=aliasOf(s.book,rulesView(s),s.actor,{name:raw[0],family:families[raw[1]]})===raw[0];
+ const stored=p.storage.includes(id)&&p.equipment.some(i=>catalog[i]?.[0]==="木牛流马");
+ if(c.name==="过河拆桥"&&raw[0]!==c.name&&p.general==="甘宁"&&(p.hand.includes(id)||p.equipment.includes(id)||stored)&&unaliased)return {form:"qixi",face:c.name};
+ if(c.name==="火杀"&&raw[0]==="杀"&&p.hand.includes(id)&&p.equipment.some(i=>catalog[i]?.[0]==="朱雀羽扇")&&unaliased)return {form:"fan",face:c.name};
  return null;
 }
 function relevantSingle(s:Frame,c:Command){
@@ -72,7 +74,7 @@ function sourceZone(s:Frame,z:ZhongSource){
  const p=s.people[z.source];if(!p)return -1;
  if(p.hand.includes(z.card))return 3+4*z.source;
  if(p.equipment.includes(z.card))return 4+4*z.source;
- if(z.form==="printed"&&p.storage.includes(z.card)&&p.equipment.some(id=>catalog[id]?.[4]==="treasure"))return 6+4*z.source;
+ if((z.form==="printed"||z.form==="qixi")&&p.storage.includes(z.card)&&p.equipment.some(id=>catalog[id]?.[4]==="treasure"))return 6+4*z.source;
  return -1;
 }
 function queueOK(s:Frame,t:Frame,c:Command,z:ZhongSource){
