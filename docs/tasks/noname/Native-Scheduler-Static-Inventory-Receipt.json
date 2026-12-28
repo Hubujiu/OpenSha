@@ -1,0 +1,1461 @@
+{
+  "schema": "opensha/noname-source-scheduler-inventory-receipt/1",
+  "candidate": {
+    "commit": "92e6402dec3322691396ba244eef40b526a6c79c",
+    "tree": "523f7f1ddf1558c28536d0fc0041a41696412613",
+    "run": 52217795066,
+    "job": 161476385695,
+    "conclusion": "success",
+    "smallAssertions": 8
+  },
+  "sourceInventory": {
+    "schema": "opensha/noname-source-scheduler-static-inventory/1",
+    "source": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+    "tree": "295b698d6407be077fbb1d3b25c6d5237e4f1490",
+    "tsVersion": "5.9.3",
+    "lockedPaths": 665,
+    "parsedSegments": 583,
+    "parsedFiles": 583,
+    "parseDiagnosticSegments": 1,
+    "parseDiagnostics": 2,
+    "roots": [
+      "apps/core/noname/entry.ts",
+      "apps/core/noname.js",
+      "apps/core/mode/identity.js",
+      "apps/core/card/standard.js",
+      "apps/core/card/extra.js",
+      "apps/core/character/standard/index.js"
+    ],
+    "staticClosurePaths": 110,
+    "nonliteralImports": 6,
+    "schedulerReferencesNotDirectCalls": 9,
+    "awaits": 18479,
+    "promiseLikeChainCalls": 226,
+    "calls": 1761,
+    "schedulerCalls": 534,
+    "lexicalPromiseResolverCallbacks": 11,
+    "groups": {
+      "static-literal-import-closure": {
+        "Math.random": 84,
+        "new Date": 12,
+        "lib.getUTC": 3,
+        "Promise.withResolvers": 8,
+        "Promise.resolve": 25,
+        "new Promise": 76,
+        "requestAnimationFrame": 6,
+        "setTimeout": 134,
+        "setInterval": 11,
+        "clearInterval": 18,
+        "Date.now": 6,
+        "clearTimeout": 34,
+        "cancelAnimationFrame": 4,
+        "get.time": 14,
+        "Promise.reject": 2,
+        "get.utc": 5
+      },
+      "dynamic-pack-possible-not-excluded": {
+        "Math.random": 851,
+        "new Promise": 13,
+        "setTimeout": 173,
+        "get.utc": 18,
+        "get.time": 3,
+        "Promise.withResolvers": 7,
+        "performance.now": 1,
+        "Promise.resolve": 8,
+        "requestAnimationFrame": 7,
+        "setInterval": 25,
+        "clearInterval": 28,
+        "clearTimeout": 10,
+        "new Date": 2,
+        "Date.now": 2
+      },
+      "actual-trace-module-or-exact-source-anchor": {
+        "Math.random": 37,
+        "new Promise": 28,
+        "Promise.withResolvers": 2,
+        "setTimeout": 68,
+        "setInterval": 5,
+        "clearInterval": 3,
+        "get.utc": 6,
+        "lib.getUTC": 4,
+        "new Date": 4,
+        "requestAnimationFrame": 2,
+        "clearTimeout": 5,
+        "Promise.resolve": 2,
+        "get.time": 2,
+        "queueMicrotask": 1
+      },
+      "build-or-other-not-asserted-runtime": {
+        "Date.now": 2
+      }
+    },
+    "highestCount": 61,
+    "limitations": [
+      "Syntactic identifier/property matches do not prove runtime binding.",
+      "Literal static closure ignores unknown dynamic imports and external dependencies; no negative reachability proof from absence.",
+      "Actual trace module label means observed source module or verified anchor, not every call inside it.",
+      "Vue/HTML inline script extraction is bounded syntax-only and no browser lifecycle execution.",
+      "Promise-like .then/catch/finally and await counts are not host tasks.",
+      "No original rule change, no App runtime, no complete scheduler acceptance."
+    ]
+  },
+  "artifact": {
+    "id": 18018292931,
+    "filename": "noname-source-scheduler-inventory.json",
+    "uncompressedSha256": "8f49caca5647a547234cb32d93534b226c3a3b9078369a1ff50ec93f973d174e",
+    "zipBytes": 155156
+  },
+  "priorActual": {
+    "candidate": "de796262857bd2d75881bacdf82c05e47f430361",
+    "run": 52216837863,
+    "job": 161473307626,
+    "conclusion": "failure",
+    "nodeContractPassed": 7,
+    "chromeGlueCasesPassed": 3,
+    "productionFiles": 980,
+    "sourceBootHold": "unsupported controlled scheduler API setInterval at compiled /noname/ui/create/index.js:2543:28",
+    "entries": 79,
+    "rng": 75,
+    "completeGame": false
+  },
+  "highestStaticCallsites": [
+    {
+      "path": "apps/core/mode/identity.js",
+      "line": 3645,
+      "column": 30,
+      "kind": "scheduler",
+      "api": "setTimeout",
+      "callee": "setTimeout",
+      "owner": "<callback>/<callback>",
+      "guards": [
+        "if aiTargets.length"
+      ],
+      "call": "setTimeout(resolve, Math.ceil(3000 + 5000 * Math.random()))",
+      "callback": {
+        "shape": "lexical-promise-resolver",
+        "label": "resolve"
+      },
+      "delay": "Math.ceil(3000 + 5000 * Math.random())",
+      "argCount": 2,
+      "blob": "15de4e8e4885e9fe0076bc39c6cfb34f84ad7799",
+      "scope": "actual-trace-module-or-exact-source-anchor"
+    },
+    {
+      "path": "apps/core/mode/identity.js",
+      "line": 3646,
+      "column": 25,
+      "kind": "scheduler",
+      "api": "setInterval",
+      "callee": "setInterval",
+      "owner": "<callback>/<callback>",
+      "guards": [
+        "if aiTargets.length"
+      ],
+      "call": "setInterval( () => { aiTargets.shift(); if (aiTargets.length) { return; } clearInterval(interval); if (event.withAI) { game.resume(); } }, Math.ceil(500 + 500 * Math.random()) )",
+      "callback": {
+        "shape": "inline-js",
+        "label": "() => { aiTargets.shift(); if (aiTargets.length) { return; } clearInterval(interval); if (event.withAI) { game.resume();"
+      },
+      "delay": "Math.ceil(500 + 500 * Math.random())",
+      "argCount": 2,
+      "blob": "15de4e8e4885e9fe0076bc39c6cfb34f84ad7799",
+      "scope": "actual-trace-module-or-exact-source-anchor"
+    },
+    {
+      "path": "apps/core/mode/identity.js",
+      "line": 3652,
+      "column": 10,
+      "kind": "scheduler",
+      "api": "clearInterval",
+      "callee": "clearInterval",
+      "owner": "<callback>/<callback>/<callback>",
+      "guards": [
+        "if aiTargets.length"
+      ],
+      "call": "clearInterval(interval)",
+      "callback": {
+        "shape": "identifier-binding-unknown",
+        "label": "interval"
+      },
+      "delay": "omitted",
+      "argCount": 1,
+      "blob": "15de4e8e4885e9fe0076bc39c6cfb34f84ad7799",
+      "scope": "actual-trace-module-or-exact-source-anchor"
+    },
+    {
+      "path": "apps/core/noname/get/index.js",
+      "line": 6412,
+      "column": 3,
+      "kind": "scheduler",
+      "api": "requestAnimationFrame",
+      "callee": "requestAnimationFrame",
+      "owner": "poptipIntro",
+      "guards": [],
+      "call": "requestAnimationFrame(adjust)",
+      "callback": {
+        "shape": "identifier-binding-unknown",
+        "label": "adjust"
+      },
+      "delay": "omitted",
+      "argCount": 1,
+      "blob": "2aa678d3d8be792ec9972784fe00c9f9192797b5",
+      "scope": "actual-trace-module-or-exact-source-anchor"
+    },
+    {
+      "path": "apps/core/noname/library/element/player.js",
+      "line": 4589,
+      "column": 6,
+      "kind": "scheduler",
+      "api": "clearInterval",
+      "callee": "clearInterval",
+      "owner": "setAvatarQueue/func",
+      "guards": [
+        "else node._avatarqueue",
+        "else node._avatarqueue.length"
+      ],
+      "call": "clearInterval(node._avatarqueueinterval)",
+      "callback": {
+        "shape": "property-binding-unknown",
+        "label": "node._avatarqueueinterval"
+      },
+      "delay": "omitted",
+      "argCount": 1,
+      "blob": "4351b4824b6c4b7128d1009d9c981271734c78fe",
+      "scope": "actual-trace-module-or-exact-source-anchor"
+    },
+    {
+      "path": "apps/core/noname/library/element/player.js",
+      "line": 4596,
+      "column": 32,
+      "kind": "scheduler",
+      "api": "setInterval",
+      "callee": "setInterval",
+      "owner": "setAvatarQueue",
+      "guards": [
+        "else node._avatarqueue"
+      ],
+      "call": "setInterval(func, 1000)",
+      "callback": {
+        "shape": "identifier-binding-unknown",
+        "label": "func"
+      },
+      "delay": "1000",
+      "argCount": 2,
+      "blob": "4351b4824b6c4b7128d1009d9c981271734c78fe",
+      "scope": "actual-trace-module-or-exact-source-anchor"
+    },
+    {
+      "path": "apps/core/noname/library/element/player.js",
+      "line": 14799,
+      "column": 10,
+      "kind": "scheduler",
+      "api": "requestAnimationFrame",
+      "callee": "requestAnimationFrame",
+      "owner": "$throw/makeViewAsCard/waitForAnimationFrame/waitForSingleFrame/<callback>",
+      "guards": [
+        "if get.itemtype(card) == \"cards\"",
+        "if [\"useCard\", \"respond\"].includes(curEvent.name) && curEvent.lose_map[this.playerid] === card",
+        "if lib.config.card_animation_info && nodes.length && (!isCard || !isCard2) && curEvent.cards?.length >= 1"
+      ],
+      "call": "requestAnimationFrame(() => { resolve(); })",
+      "callback": {
+        "shape": "inline-js",
+        "label": "() => { resolve(); }"
+      },
+      "delay": "omitted",
+      "argCount": 1,
+      "blob": "4351b4824b6c4b7128d1009d9c981271734c78fe",
+      "scope": "actual-trace-module-or-exact-source-anchor"
+    },
+    {
+      "path": "apps/core/noname/library/element/player.js",
+      "line": 16371,
+      "column": 19,
+      "kind": "scheduler",
+      "api": "setInterval",
+      "callee": "setInterval",
+      "owner": "$fullscreenpop",
+      "guards": [
+        "if avatar"
+      ],
+      "call": "setInterval(function () { if (num < nodes.length) { nodes[num].classList.add(\"flashtext\"); num++; } else { clearInterval(interval); } }, 100)",
+      "callback": {
+        "shape": "inline-js",
+        "label": "function () { if (num < nodes.length) { nodes[num].classList.add(\"flashtext\"); num++; } else { clearInterval(interval); "
+      },
+      "delay": "100",
+      "argCount": 2,
+      "blob": "4351b4824b6c4b7128d1009d9c981271734c78fe",
+      "scope": "actual-trace-module-or-exact-source-anchor"
+    },
+    {
+      "path": "apps/core/noname/library/element/player.js",
+      "line": 16376,
+      "column": 6,
+      "kind": "scheduler",
+      "api": "clearInterval",
+      "callee": "clearInterval",
+      "owner": "$fullscreenpop/<callback>",
+      "guards": [
+        "if avatar",
+        "else num < nodes.length"
+      ],
+      "call": "clearInterval(interval)",
+      "callback": {
+        "shape": "identifier-binding-unknown",
+        "label": "interval"
+      },
+      "delay": "omitted",
+      "argCount": 1,
+      "blob": "4351b4824b6c4b7128d1009d9c981271734c78fe",
+      "scope": "actual-trace-module-or-exact-source-anchor"
+    },
+    {
+      "path": "apps/core/noname/library/init/index.js",
+      "line": 372,
+      "column": 26,
+      "kind": "scheduler",
+      "api": "setTimeout",
+      "callee": "setTimeout",
+      "owner": "layout/<callback>",
+      "guards": [],
+      "call": "setTimeout(resolve, 500)",
+      "callback": {
+        "shape": "lexical-promise-resolver",
+        "label": "resolve"
+      },
+      "delay": "500",
+      "argCount": 2,
+      "blob": "a21d9447b2fc07a109e82006d67b1c9891fcbd38",
+      "scope": "actual-trace-module-or-exact-source-anchor"
+    },
+    {
+      "path": "apps/core/noname/library/init/index.js",
+      "line": 456,
+      "column": 35,
+      "kind": "scheduler",
+      "api": "setTimeout",
+      "callee": "setTimeout",
+      "owner": "layout/<callback>/<callback>",
+      "guards": [],
+      "call": "setTimeout(resolve, 100)",
+      "callback": {
+        "shape": "lexical-promise-resolver",
+        "label": "resolve"
+      },
+      "delay": "100",
+      "argCount": 2,
+      "blob": "a21d9447b2fc07a109e82006d67b1c9891fcbd38",
+      "scope": "actual-trace-module-or-exact-source-anchor"
+    },
+    {
+      "path": "apps/core/noname/library/init/index.js",
+      "line": 463,
+      "column": 35,
+      "kind": "scheduler",
+      "api": "setTimeout",
+      "callee": "setTimeout",
+      "owner": "layout/<callback>/<callback>",
+      "guards": [],
+      "call": "setTimeout(resolve, 500)",
+      "callback": {
+        "shape": "lexical-promise-resolver",
+        "label": "resolve"
+      },
+      "delay": "500",
+      "argCount": 2,
+      "blob": "a21d9447b2fc07a109e82006d67b1c9891fcbd38",
+      "scope": "actual-trace-module-or-exact-source-anchor"
+    },
+    {
+      "path": "apps/core/noname/library/init/index.js",
+      "line": 468,
+      "column": 35,
+      "kind": "scheduler",
+      "api": "setTimeout",
+      "callee": "setTimeout",
+      "owner": "layout/<callback>/<callback>",
+      "guards": [],
+      "call": "setTimeout(resolve, 500)",
+      "callback": {
+        "shape": "lexical-promise-resolver",
+        "label": "resolve"
+      },
+      "delay": "500",
+      "argCount": 2,
+      "blob": "a21d9447b2fc07a109e82006d67b1c9891fcbd38",
+      "scope": "actual-trace-module-or-exact-source-anchor"
+    },
+    {
+      "path": "apps/core/noname/ui/create/index.js",
+      "line": 1558,
+      "column": 4,
+      "kind": "scheduler",
+      "api": "queueMicrotask",
+      "callee": "queueMicrotask",
+      "owner": "characterDialog",
+      "guards": [
+        "if !this.#skillCacheReady && !this.#skillCaching"
+      ],
+      "call": "queueMicrotask(() => { for (const skill in lib.skill) { const translation = lib.translate[skill]; if (!translation) { continue; } if (!this.#skillMaps.has(translation)) { this.#ski",
+      "callback": {
+        "shape": "inline-js",
+        "label": "() => { for (const skill in lib.skill) { const translation = lib.translate[skill]; if (!translation) { continue; } if (!"
+      },
+      "delay": "omitted",
+      "argCount": 1,
+      "blob": "a3cf0648a0d8760e0874b1398051eba0222c0d51",
+      "scope": "actual-trace-module-or-exact-source-anchor"
+    },
+    {
+      "path": "apps/core/noname/ui/create/index.js",
+      "line": 2294,
+      "column": 24,
+      "kind": "scheduler",
+      "api": "setInterval",
+      "callee": "setInterval",
+      "owner": "arena",
+      "guards": [
+        "if ui.time3"
+      ],
+      "call": "setInterval(function () { var num = Math.round((get.utc() - ui.time3.starttime) / 1000); if (num >= 3600) { var num1 = Math.floor(num / 3600); var num2 = Math.floor((num - num1 * 3",
+      "callback": {
+        "shape": "inline-js",
+        "label": "function () { var num = Math.round((get.utc() - ui.time3.starttime) / 1000); if (num >= 3600) { var num1 = Math.floor(nu"
+      },
+      "delay": "1000",
+      "argCount": 2,
+      "blob": "a3cf0648a0d8760e0874b1398051eba0222c0d51",
+      "scope": "actual-trace-module-or-exact-source-anchor"
+    },
+    {
+      "path": "apps/core/noname/ui/create/index.js",
+      "line": 2767,
+      "column": 26,
+      "kind": "scheduler",
+      "api": "setInterval",
+      "callee": "setInterval",
+      "owner": "arena",
+      "guards": [],
+      "call": "setInterval(timeInterval, 30000)",
+      "callback": {
+        "shape": "identifier-binding-unknown",
+        "label": "timeInterval"
+      },
+      "delay": "30000",
+      "argCount": 2,
+      "blob": "a3cf0648a0d8760e0874b1398051eba0222c0d51",
+      "scope": "actual-trace-module-or-exact-source-anchor"
+    },
+    {
+      "path": "apps/core/noname/game/index.js",
+      "line": 229,
+      "column": 4,
+      "kind": "scheduler",
+      "api": "requestAnimationFrame",
+      "callee": "requestAnimationFrame",
+      "owner": "$swapElement/<callback>",
+      "guards": [],
+      "call": "requestAnimationFrame(() => { change.forEach(({ dx, dy }, e) => { e.style.transition = `${duration}ms ${timefun}`; e.style.removeProperty(\"transform\"); }); let transitionEndHandler",
+      "callback": {
+        "shape": "inline-js",
+        "label": "() => { change.forEach(({ dx, dy }, e) => { e.style.transition = `${duration}ms ${timefun}`; e.style.removeProperty(\"tra"
+      },
+      "delay": "omitted",
+      "argCount": 1,
+      "blob": "4104a4ef8ca604094676ee3479e897dfd142ff3c",
+      "scope": "static-literal-import-closure"
+    },
+    {
+      "path": "apps/core/noname/game/index.js",
+      "line": 661,
+      "column": 3,
+      "kind": "scheduler",
+      "api": "requestAnimationFrame",
+      "callee": "requestAnimationFrame",
+      "owner": "$elementGoto",
+      "guards": [],
+      "call": "requestAnimationFrame(emitAllPendingAnimations)",
+      "callback": {
+        "shape": "identifier-binding-unknown",
+        "label": "emitAllPendingAnimations"
+      },
+      "delay": "omitted",
+      "argCount": 1,
+      "blob": "4104a4ef8ca604094676ee3479e897dfd142ff3c",
+      "scope": "static-literal-import-closure"
+    },
+    {
+      "path": "apps/core/noname/game/index.js",
+      "line": 2022,
+      "column": 23,
+      "kind": "scheduler",
+      "api": "setInterval",
+      "callee": "setInterval",
+      "owner": "countDown",
+      "guards": [],
+      "call": "setInterval(function () { if (--current) { ui.timer.set(current, current / time); } else { ui.timer.set(0, 0); clearInterval(_status.countDown); delete _status.countDown; if (onEnd",
+      "callback": {
+        "shape": "inline-js",
+        "label": "function () { if (--current) { ui.timer.set(current, current / time); } else { ui.timer.set(0, 0); clearInterval(_status"
+      },
+      "delay": "1000",
+      "argCount": 2,
+      "blob": "4104a4ef8ca604094676ee3479e897dfd142ff3c",
+      "scope": "static-literal-import-closure"
+    },
+    {
+      "path": "apps/core/noname/game/index.js",
+      "line": 2027,
+      "column": 5,
+      "kind": "scheduler",
+      "api": "clearInterval",
+      "callee": "clearInterval",
+      "owner": "countDown/<callback>",
+      "guards": [
+        "else --current"
+      ],
+      "call": "clearInterval(_status.countDown)",
+      "callback": {
+        "shape": "property-binding-unknown",
+        "label": "_status.countDown"
+      },
+      "delay": "omitted",
+      "argCount": 1,
+      "blob": "4104a4ef8ca604094676ee3479e897dfd142ff3c",
+      "scope": "static-literal-import-closure"
+    },
+    {
+      "path": "apps/core/noname/game/index.js",
+      "line": 2116,
+      "column": 4,
+      "kind": "scheduler",
+      "api": "clearInterval",
+      "callee": "clearInterval",
+      "owner": "stopCountChoose",
+      "guards": [
+        "if _status.countDown"
+      ],
+      "call": "clearInterval(_status.countDown)",
+      "callback": {
+        "shape": "property-binding-unknown",
+        "label": "_status.countDown"
+      },
+      "delay": "omitted",
+      "argCount": 1,
+      "blob": "4104a4ef8ca604094676ee3479e897dfd142ff3c",
+      "scope": "static-literal-import-closure"
+    },
+    {
+      "path": "apps/core/noname/game/index.js",
+      "line": 3060,
+      "column": 29,
+      "kind": "scheduler",
+      "api": "setTimeout",
+      "callee": "setTimeout",
+      "owner": "loadExtension/onclick/<callback>",
+      "guards": [
+        "if this.innerHTML != \"<span>确认删除</span>\""
+      ],
+      "call": "setTimeout(resolve, 1000)",
+      "callback": {
+        "shape": "lexical-promise-resolver",
+        "label": "resolve"
+      },
+      "delay": "1000",
+      "argCount": 2,
+      "blob": "4104a4ef8ca604094676ee3479e897dfd142ff3c",
+      "scope": "static-literal-import-closure"
+    },
+    {
+      "path": "apps/core/noname/game/index.js",
+      "line": 4984,
+      "column": 3,
+      "kind": "scheduler",
+      "api": "cancelAnimationFrame",
+      "callee": "cancelAnimationFrame",
+      "owner": "stop",
+      "guards": [],
+      "call": "cancelAnimationFrame(lib.status.frameId)",
+      "callback": {
+        "shape": "property-binding-unknown",
+        "label": "lib.status.frameId"
+      },
+      "delay": "omitted",
+      "argCount": 1,
+      "blob": "4104a4ef8ca604094676ee3479e897dfd142ff3c",
+      "scope": "static-literal-import-closure"
+    },
+    {
+      "path": "apps/core/noname/game/index.js",
+      "line": 4988,
+      "column": 4,
+      "kind": "scheduler",
+      "api": "cancelAnimationFrame",
+      "callee": "cancelAnimationFrame",
+      "owner": "run",
+      "guards": [
+        "if lib.updates.length"
+      ],
+      "call": "cancelAnimationFrame(lib.status.frameId)",
+      "callback": {
+        "shape": "property-binding-unknown",
+        "label": "lib.status.frameId"
+      },
+      "delay": "omitted",
+      "argCount": 1,
+      "blob": "4104a4ef8ca604094676ee3479e897dfd142ff3c",
+      "scope": "static-literal-import-closure"
+    },
+    {
+      "path": "apps/core/noname/game/index.js",
+      "line": 4989,
+      "column": 25,
+      "kind": "scheduler",
+      "api": "requestAnimationFrame",
+      "callee": "requestAnimationFrame",
+      "owner": "run",
+      "guards": [
+        "if lib.updates.length"
+      ],
+      "call": "requestAnimationFrame(function (time) { if (lib.status.time !== 0) { lib.status.delayed += time - lib.status.time; } lib.status.frameId = requestAnimationFrame(lib.run); })",
+      "callback": {
+        "shape": "inline-js",
+        "label": "function (time) { if (lib.status.time !== 0) { lib.status.delayed += time - lib.status.time; } lib.status.frameId = requ"
+      },
+      "delay": "omitted",
+      "argCount": 1,
+      "blob": "4104a4ef8ca604094676ee3479e897dfd142ff3c",
+      "scope": "static-literal-import-closure"
+    },
+    {
+      "path": "apps/core/noname/game/index.js",
+      "line": 4993,
+      "column": 26,
+      "kind": "scheduler",
+      "api": "requestAnimationFrame",
+      "callee": "requestAnimationFrame",
+      "owner": "run/<callback>",
+      "guards": [
+        "if lib.updates.length"
+      ],
+      "call": "requestAnimationFrame(lib.run)",
+      "callback": {
+        "shape": "property-binding-unknown",
+        "label": "lib.run"
+      },
+      "delay": "omitted",
+      "argCount": 1,
+      "blob": "4104a4ef8ca604094676ee3479e897dfd142ff3c",
+      "scope": "static-literal-import-closure"
+    },
+    {
+      "path": "apps/core/noname/game/index.js",
+      "line": 5666,
+      "column": 11,
+      "kind": "scheduler",
+      "api": "clearInterval",
+      "callee": "clearInterval",
+      "owner": "zsPlayLineAnimation/finish/<callback>/play",
+      "guards": [
+        "if src != undefined",
+        "else animation.image.indexOf(\".\") != -1",
+        "if imgs_num >= imgs.length",
+        "else animation.cycle == true",
+        "if interval != undefined"
+      ],
+      "call": "clearInterval(interval)",
+      "callback": {
+        "shape": "identifier-binding-unknown",
+        "label": "interval"
+      },
+      "delay": "omitted",
+      "argCount": 1,
+      "blob": "4104a4ef8ca604094676ee3479e897dfd142ff3c",
+      "scope": "static-literal-import-closure"
+    },
+    {
+      "path": "apps/core/noname/game/index.js",
+      "line": 5672,
+      "column": 11,
+      "kind": "scheduler",
+      "api": "cancelAnimationFrame",
+      "callee": "cancelAnimationFrame",
+      "owner": "zsPlayLineAnimation/finish/<callback>/play",
+      "guards": [
+        "if src != undefined",
+        "else animation.image.indexOf(\".\") != -1",
+        "if imgs_num >= imgs.length",
+        "else animation.cycle == true",
+        "if animationID != undefined"
+      ],
+      "call": "cancelAnimationFrame(animationID)",
+      "callback": {
+        "shape": "identifier-binding-unknown",
+        "label": "animationID"
+      },
+      "delay": "omitted",
+      "argCount": 1,
+      "blob": "4104a4ef8ca604094676ee3479e897dfd142ff3c",
+      "scope": "static-literal-import-closure"
+    },
+    {
+      "path": "apps/core/noname/game/index.js",
+      "line": 5677,
+      "column": 18,
+      "kind": "scheduler",
+      "api": "setInterval",
+      "callee": "setInterval",
+      "owner": "zsPlayLineAnimation/finish/<callback>",
+      "guards": [
+        "if src != undefined",
+        "else animation.image.indexOf(\".\") != -1"
+      ],
+      "call": "setInterval(play, animation.rate_zhen == undefined ? 45 : 1000 / animation.rate_zhen)",
+      "callback": {
+        "shape": "identifier-binding-unknown",
+        "label": "play"
+      },
+      "delay": "animation.rate_zhen == undefined ? 45 : 1000 / animation.rate_zhen",
+      "argCount": 2,
+      "blob": "4104a4ef8ca604094676ee3479e897dfd142ff3c",
+      "scope": "static-literal-import-closure"
+    },
+    {
+      "path": "apps/core/noname/game/index.js",
+      "line": 5792,
+      "column": 7,
+      "kind": "scheduler",
+      "api": "clearInterval",
+      "callee": "clearInterval",
+      "owner": "zsPlayLineAnimation/finish/<callback>",
+      "guards": [
+        "if animation.time <= 100000",
+        "if interval != undefined"
+      ],
+      "call": "clearInterval(interval)",
+      "callback": {
+        "shape": "identifier-binding-unknown",
+        "label": "interval"
+      },
+      "delay": "omitted",
+      "argCount": 1,
+      "blob": "4104a4ef8ca604094676ee3479e897dfd142ff3c",
+      "scope": "static-literal-import-closure"
+    },
+    {
+      "path": "apps/core/noname/game/index.js",
+      "line": 5798,
+      "column": 7,
+      "kind": "scheduler",
+      "api": "cancelAnimationFrame",
+      "callee": "cancelAnimationFrame",
+      "owner": "zsPlayLineAnimation/finish/<callback>",
+      "guards": [
+        "if animation.time <= 100000",
+        "if animationID != undefined"
+      ],
+      "call": "cancelAnimationFrame(animationID)",
+      "callback": {
+        "shape": "identifier-binding-unknown",
+        "label": "animationID"
+      },
+      "delay": "omitted",
+      "argCount": 1,
+      "blob": "4104a4ef8ca604094676ee3479e897dfd142ff3c",
+      "scope": "static-literal-import-closure"
+    },
+    {
+      "path": "apps/core/noname/game/index.js",
+      "line": 6566,
+      "column": 4,
+      "kind": "scheduler",
+      "api": "clearInterval",
+      "callee": "clearInterval",
+      "owner": "over",
+      "guards": [
+        "if ui.time3"
+      ],
+      "call": "clearInterval(ui.time3.interval)",
+      "callback": {
+        "shape": "property-binding-unknown",
+        "label": "ui.time3.interval"
+      },
+      "delay": "omitted",
+      "argCount": 1,
+      "blob": "4104a4ef8ca604094676ee3479e897dfd142ff3c",
+      "scope": "static-literal-import-closure"
+    },
+    {
+      "path": "apps/core/noname/init/node.js",
+      "line": 113,
+      "column": 28,
+      "kind": "scheduler",
+      "api": "setInterval",
+      "callee": "setInterval",
+      "owner": "nodeReady/<callback>/<callback>/<callback>",
+      "guards": [
+        "if onprogress"
+      ],
+      "call": "setInterval(function () { if (stream.closed) { clearInterval(streamInterval); } else { onprogress(stream.bytesWritten); } }, 200)",
+      "callback": {
+        "shape": "inline-js",
+        "label": "function () { if (stream.closed) { clearInterval(streamInterval); } else { onprogress(stream.bytesWritten); } }"
+      },
+      "delay": "200",
+      "argCount": 2,
+      "blob": "69556d5a798b797e6a8d474a35fdbd720586b5b1",
+      "scope": "static-literal-import-closure"
+    },
+    {
+      "path": "apps/core/noname/init/node.js",
+      "line": 115,
+      "column": 9,
+      "kind": "scheduler",
+      "api": "clearInterval",
+      "callee": "clearInterval",
+      "owner": "nodeReady/<callback>/<callback>/<callback>/<callback>",
+      "guards": [
+        "if onprogress",
+        "if stream.closed"
+      ],
+      "call": "clearInterval(streamInterval)",
+      "callback": {
+        "shape": "identifier-binding-unknown",
+        "label": "streamInterval"
+      },
+      "delay": "omitted",
+      "argCount": 1,
+      "blob": "69556d5a798b797e6a8d474a35fdbd720586b5b1",
+      "scope": "static-literal-import-closure"
+    },
+    {
+      "path": "apps/core/noname/library/index.js",
+      "line": 1738,
+      "column": 36,
+      "kind": "scheduler",
+      "api": "setTimeout",
+      "callee": "setTimeout",
+      "owner": "<callback>/<callback>",
+      "guards": [],
+      "call": "setTimeout(resolve, 500)",
+      "callback": {
+        "shape": "lexical-promise-resolver",
+        "label": "resolve"
+      },
+      "delay": "500",
+      "argCount": 2,
+      "blob": "7f87dd7b19c2ab8d5e029d61e127353fdd0b81d5",
+      "scope": "static-literal-import-closure"
+    },
+    {
+      "path": "apps/core/noname/library/index.js",
+      "line": 1744,
+      "column": 36,
+      "kind": "scheduler",
+      "api": "setTimeout",
+      "callee": "setTimeout",
+      "owner": "<callback>/<callback>",
+      "guards": [],
+      "call": "setTimeout(resolve, 100)",
+      "callback": {
+        "shape": "lexical-promise-resolver",
+        "label": "resolve"
+      },
+      "delay": "100",
+      "argCount": 2,
+      "blob": "7f87dd7b19c2ab8d5e029d61e127353fdd0b81d5",
+      "scope": "static-literal-import-closure"
+    },
+    {
+      "path": "apps/core/noname/library/index.js",
+      "line": 2068,
+      "column": 8,
+      "kind": "scheduler",
+      "api": "clearInterval",
+      "callee": "clearInterval",
+      "owner": "onblur/finish",
+      "guards": [],
+      "call": "clearInterval(countdownInterval)",
+      "callback": {
+        "shape": "identifier-binding-unknown",
+        "label": "countdownInterval"
+      },
+      "delay": "omitted",
+      "argCount": 1,
+      "blob": "7f87dd7b19c2ab8d5e029d61e127353fdd0b81d5",
+      "scope": "static-literal-import-closure"
+    },
+    {
+      "path": "apps/core/noname/library/index.js",
+      "line": 2089,
+      "column": 27,
+      "kind": "scheduler",
+      "api": "setInterval",
+      "callee": "setInterval",
+      "owner": "onblur",
+      "guards": [],
+      "call": "setInterval(updateCountdown, 250)",
+      "callback": {
+        "shape": "identifier-binding-unknown",
+        "label": "updateCountdown"
+      },
+      "delay": "250",
+      "argCount": 2,
+      "blob": "7f87dd7b19c2ab8d5e029d61e127353fdd0b81d5",
+      "scope": "static-literal-import-closure"
+    },
+    {
+      "path": "apps/core/noname/library/index.js",
+      "line": 8982,
+      "column": 25,
+      "kind": "scheduler",
+      "api": "requestAnimationFrame",
+      "callee": "requestAnimationFrame",
+      "owner": "run",
+      "guards": [
+        "if lib.updates.length"
+      ],
+      "call": "requestAnimationFrame(lib.run)",
+      "callback": {
+        "shape": "property-binding-unknown",
+        "label": "lib.run"
+      },
+      "delay": "omitted",
+      "argCount": 1,
+      "blob": "7f87dd7b19c2ab8d5e029d61e127353fdd0b81d5",
+      "scope": "static-literal-import-closure"
+    },
+    {
+      "path": "apps/core/noname/library/index.js",
+      "line": 12524,
+      "column": 25,
+      "kind": "scheduler",
+      "api": "setInterval",
+      "callee": "setInterval",
+      "owner": "<callback>/proceed/<callback>",
+      "guards": [
+        "if typeof lib.config.tmp_user_roomId == \"string\"",
+        "if typeof game.roomId != \"string\"",
+        "else findRoom(lib.config.tmp_user_roomId)"
+      ],
+      "call": "setInterval(function () { if (n > 0) { n--; if (findRoom(id)) { clearInterval(interval); game.send(\"server\", \"enter\", id, get.connectNickname(), lib.config.connect_avatar); } } els",
+      "callback": {
+        "shape": "inline-js",
+        "label": "function () { if (n > 0) { n--; if (findRoom(id)) { clearInterval(interval); game.send(\"server\", \"enter\", id, get.connec"
+      },
+      "delay": "500",
+      "argCount": 2,
+      "blob": "7f87dd7b19c2ab8d5e029d61e127353fdd0b81d5",
+      "scope": "static-literal-import-closure"
+    },
+    {
+      "path": "apps/core/noname/library/index.js",
+      "line": 12528,
+      "column": 13,
+      "kind": "scheduler",
+      "api": "clearInterval",
+      "callee": "clearInterval",
+      "owner": "<callback>/proceed/<callback>/<callback>",
+      "guards": [
+        "if typeof lib.config.tmp_user_roomId == \"string\"",
+        "if typeof game.roomId != \"string\"",
+        "else findRoom(lib.config.tmp_user_roomId)",
+        "if n > 0",
+        "if findRoom(id)"
+      ],
+      "call": "clearInterval(interval)",
+      "callback": {
+        "shape": "identifier-binding-unknown",
+        "label": "interval"
+      },
+      "delay": "omitted",
+      "argCount": 1,
+      "blob": "7f87dd7b19c2ab8d5e029d61e127353fdd0b81d5",
+      "scope": "static-literal-import-closure"
+    },
+    {
+      "path": "apps/core/noname/library/index.js",
+      "line": 12533,
+      "column": 12,
+      "kind": "scheduler",
+      "api": "clearInterval",
+      "callee": "clearInterval",
+      "owner": "<callback>/proceed/<callback>/<callback>",
+      "guards": [
+        "if typeof lib.config.tmp_user_roomId == \"string\"",
+        "if typeof game.roomId != \"string\"",
+        "else findRoom(lib.config.tmp_user_roomId)",
+        "else n > 0"
+      ],
+      "call": "clearInterval(interval)",
+      "callback": {
+        "shape": "identifier-binding-unknown",
+        "label": "interval"
+      },
+      "delay": "omitted",
+      "argCount": 1,
+      "blob": "7f87dd7b19c2ab8d5e029d61e127353fdd0b81d5",
+      "scope": "static-literal-import-closure"
+    },
+    {
+      "path": "apps/core/noname/ui/click/index.js",
+      "line": 393,
+      "column": 25,
+      "kind": "scheduler",
+      "api": "setInterval",
+      "callee": "setInterval",
+      "owner": "connectClients/<callback>/<callback>",
+      "guards": [
+        "if this.info",
+        "if e.key == \"Enter\" && !this.disabled"
+      ],
+      "call": "setInterval(function () { num--; if (num > 0) { button.textnode.innerHTML = \"发状态(\" + num + \")\"; button.intervaltext = button.textnode.innerHTML; } else { button.textnode.innerHTML ",
+      "callback": {
+        "shape": "inline-js",
+        "label": "function () { num--; if (num > 0) { button.textnode.innerHTML = \"发状态(\" + num + \")\"; button.intervaltext = button.textnod"
+      },
+      "delay": "1000",
+      "argCount": 2,
+      "blob": "add63cd56ed5e2cfdac0ad15ced73e30c7e1b2a0",
+      "scope": "static-literal-import-closure"
+    },
+    {
+      "path": "apps/core/noname/ui/click/index.js",
+      "line": 402,
+      "column": 9,
+      "kind": "scheduler",
+      "api": "clearInterval",
+      "callee": "clearInterval",
+      "owner": "connectClients/<callback>/<callback>/<callback>",
+      "guards": [
+        "if this.info",
+        "if e.key == \"Enter\" && !this.disabled",
+        "else num > 0"
+      ],
+      "call": "clearInterval(button.interval)",
+      "callback": {
+        "shape": "property-binding-unknown",
+        "label": "button.interval"
+      },
+      "delay": "omitted",
+      "argCount": 1,
+      "blob": "add63cd56ed5e2cfdac0ad15ced73e30c7e1b2a0",
+      "scope": "static-literal-import-closure"
+    },
+    {
+      "path": "apps/core/noname/ui/click/index.js",
+      "line": 685,
+      "column": 4,
+      "kind": "scheduler",
+      "api": "clearInterval",
+      "callee": "clearInterval",
+      "owner": "buttonnameenter",
+      "guards": [
+        "if this.buttonscrollinterval"
+      ],
+      "call": "clearInterval(this.buttonscrollinterval)",
+      "callback": {
+        "shape": "property-binding-unknown",
+        "label": "?.buttonscrollinterval"
+      },
+      "delay": "omitted",
+      "argCount": 1,
+      "blob": "add63cd56ed5e2cfdac0ad15ced73e30c7e1b2a0",
+      "scope": "static-literal-import-closure"
+    },
+    {
+      "path": "apps/core/noname/ui/click/index.js",
+      "line": 691,
+      "column": 32,
+      "kind": "scheduler",
+      "api": "setInterval",
+      "callee": "setInterval",
+      "owner": "buttonnameenter",
+      "guards": [
+        "if node.offsetHeight < node.scrollHeight"
+      ],
+      "call": "setInterval(function () { if (node.scrollTop + node.offsetHeight >= node.scrollHeight) { clearInterval(that.buttonscrollinterval); delete that.buttonscrollinterval; } else { if (nu",
+      "callback": {
+        "shape": "inline-js",
+        "label": "function () { if (node.scrollTop + node.offsetHeight >= node.scrollHeight) { clearInterval(that.buttonscrollinterval); d"
+      },
+      "delay": "16",
+      "argCount": 2,
+      "blob": "add63cd56ed5e2cfdac0ad15ced73e30c7e1b2a0",
+      "scope": "static-literal-import-closure"
+    },
+    {
+      "path": "apps/core/noname/ui/click/index.js",
+      "line": 693,
+      "column": 6,
+      "kind": "scheduler",
+      "api": "clearInterval",
+      "callee": "clearInterval",
+      "owner": "buttonnameenter/<callback>",
+      "guards": [
+        "if node.offsetHeight < node.scrollHeight",
+        "if node.scrollTop + node.offsetHeight >= node.scrollHeight"
+      ],
+      "call": "clearInterval(that.buttonscrollinterval)",
+      "callback": {
+        "shape": "property-binding-unknown",
+        "label": "that.buttonscrollinterval"
+      },
+      "delay": "omitted",
+      "argCount": 1,
+      "blob": "add63cd56ed5e2cfdac0ad15ced73e30c7e1b2a0",
+      "scope": "static-literal-import-closure"
+    },
+    {
+      "path": "apps/core/noname/ui/click/index.js",
+      "line": 707,
+      "column": 4,
+      "kind": "scheduler",
+      "api": "clearInterval",
+      "callee": "clearInterval",
+      "owner": "buttonnameleave",
+      "guards": [
+        "if this.buttonscrollinterval"
+      ],
+      "call": "clearInterval(this.buttonscrollinterval)",
+      "callback": {
+        "shape": "property-binding-unknown",
+        "label": "?.buttonscrollinterval"
+      },
+      "delay": "omitted",
+      "argCount": 1,
+      "blob": "add63cd56ed5e2cfdac0ad15ced73e30c7e1b2a0",
+      "scope": "static-literal-import-closure"
+    },
+    {
+      "path": "apps/core/noname/ui/click/index.js",
+      "line": 712,
+      "column": 32,
+      "kind": "scheduler",
+      "api": "setInterval",
+      "callee": "setInterval",
+      "owner": "buttonnameleave",
+      "guards": [
+        "if node.offsetHeight < node.scrollHeight"
+      ],
+      "call": "setInterval(function () { if (node.scrollTop == 0) { clearInterval(that.buttonscrollinterval); delete that.buttonscrollinterval; } else { node.scrollTop -= 2; } }, 16)",
+      "callback": {
+        "shape": "inline-js",
+        "label": "function () { if (node.scrollTop == 0) { clearInterval(that.buttonscrollinterval); delete that.buttonscrollinterval; } e"
+      },
+      "delay": "16",
+      "argCount": 2,
+      "blob": "add63cd56ed5e2cfdac0ad15ced73e30c7e1b2a0",
+      "scope": "static-literal-import-closure"
+    },
+    {
+      "path": "apps/core/noname/ui/click/index.js",
+      "line": 714,
+      "column": 6,
+      "kind": "scheduler",
+      "api": "clearInterval",
+      "callee": "clearInterval",
+      "owner": "buttonnameleave/<callback>",
+      "guards": [
+        "if node.offsetHeight < node.scrollHeight",
+        "if node.scrollTop == 0"
+      ],
+      "call": "clearInterval(that.buttonscrollinterval)",
+      "callback": {
+        "shape": "property-binding-unknown",
+        "label": "that.buttonscrollinterval"
+      },
+      "delay": "omitted",
+      "argCount": 1,
+      "blob": "add63cd56ed5e2cfdac0ad15ced73e30c7e1b2a0",
+      "scope": "static-literal-import-closure"
+    },
+    {
+      "path": "apps/core/noname/ui/click/index.js",
+      "line": 4618,
+      "column": 3,
+      "kind": "scheduler",
+      "api": "clearInterval",
+      "callee": "clearInterval",
+      "owner": "mousewheel",
+      "guards": [],
+      "call": "clearInterval(node.interval)",
+      "callback": {
+        "shape": "property-binding-unknown",
+        "label": "node.interval"
+      },
+      "delay": "omitted",
+      "argCount": 1,
+      "blob": "add63cd56ed5e2cfdac0ad15ced73e30c7e1b2a0",
+      "scope": "static-literal-import-closure"
+    },
+    {
+      "path": "apps/core/noname/ui/click/index.js",
+      "line": 4620,
+      "column": 20,
+      "kind": "scheduler",
+      "api": "setInterval",
+      "callee": "setInterval",
+      "owner": "mousewheel",
+      "guards": [
+        "if evt.detail > 0 || evt.wheelDelta < 0"
+      ],
+      "call": "setInterval(function () { if (num-- && Math.abs(node.scrollLeft + node.clientWidth - node.scrollWidth) > 0) { node.scrollLeft += speed; } else { clearInterval(node.interval); } }, ",
+      "callback": {
+        "shape": "inline-js",
+        "label": "function () { if (num-- && Math.abs(node.scrollLeft + node.clientWidth - node.scrollWidth) > 0) { node.scrollLeft += spe"
+      },
+      "delay": "16",
+      "argCount": 2,
+      "blob": "add63cd56ed5e2cfdac0ad15ced73e30c7e1b2a0",
+      "scope": "static-literal-import-closure"
+    },
+    {
+      "path": "apps/core/noname/ui/click/index.js",
+      "line": 4624,
+      "column": 6,
+      "kind": "scheduler",
+      "api": "clearInterval",
+      "callee": "clearInterval",
+      "owner": "mousewheel/<callback>",
+      "guards": [
+        "if evt.detail > 0 || evt.wheelDelta < 0",
+        "else num-- && Math.abs(node.scrollLeft + node.clientWidth - node.scrollWidth) > 0"
+      ],
+      "call": "clearInterval(node.interval)",
+      "callback": {
+        "shape": "property-binding-unknown",
+        "label": "node.interval"
+      },
+      "delay": "omitted",
+      "argCount": 1,
+      "blob": "add63cd56ed5e2cfdac0ad15ced73e30c7e1b2a0",
+      "scope": "static-literal-import-closure"
+    },
+    {
+      "path": "apps/core/noname/ui/click/index.js",
+      "line": 4628,
+      "column": 20,
+      "kind": "scheduler",
+      "api": "setInterval",
+      "callee": "setInterval",
+      "owner": "mousewheel",
+      "guards": [
+        "else evt.detail > 0 || evt.wheelDelta < 0"
+      ],
+      "call": "setInterval(function () { if (num-- && node.scrollLeft > 0) { node.scrollLeft -= speed; } else { clearInterval(node.interval); } }, 16)",
+      "callback": {
+        "shape": "inline-js",
+        "label": "function () { if (num-- && node.scrollLeft > 0) { node.scrollLeft -= speed; } else { clearInterval(node.interval); } }"
+      },
+      "delay": "16",
+      "argCount": 2,
+      "blob": "add63cd56ed5e2cfdac0ad15ced73e30c7e1b2a0",
+      "scope": "static-literal-import-closure"
+    },
+    {
+      "path": "apps/core/noname/ui/click/index.js",
+      "line": 4632,
+      "column": 6,
+      "kind": "scheduler",
+      "api": "clearInterval",
+      "callee": "clearInterval",
+      "owner": "mousewheel/<callback>",
+      "guards": [
+        "else evt.detail > 0 || evt.wheelDelta < 0",
+        "else num-- && node.scrollLeft > 0"
+      ],
+      "call": "clearInterval(node.interval)",
+      "callback": {
+        "shape": "property-binding-unknown",
+        "label": "node.interval"
+      },
+      "delay": "omitted",
+      "argCount": 1,
+      "blob": "add63cd56ed5e2cfdac0ad15ced73e30c7e1b2a0",
+      "scope": "static-literal-import-closure"
+    },
+    {
+      "path": "apps/core/noname/ui/click/index.js",
+      "line": 4814,
+      "column": 22,
+      "kind": "scheduler",
+      "api": "setInterval",
+      "callee": "setInterval",
+      "owner": "count",
+      "guards": [],
+      "call": "setInterval(() => { const { cards, allShown } = getVisibleCards(target); if (!cards.length && !allShown) { closeCountDialog(target); return; } container.addCards(cards); }, 200)",
+      "callback": {
+        "shape": "inline-js",
+        "label": "() => { const { cards, allShown } = getVisibleCards(target); if (!cards.length && !allShown) { closeCountDialog(target);"
+      },
+      "delay": "200",
+      "argCount": 2,
+      "blob": "add63cd56ed5e2cfdac0ad15ced73e30c7e1b2a0",
+      "scope": "static-literal-import-closure"
+    },
+    {
+      "path": "apps/core/noname/ui/click/index.js",
+      "line": 4874,
+      "column": 6,
+      "kind": "scheduler",
+      "api": "clearInterval",
+      "callee": "clearInterval",
+      "owner": "count/closeCountDialog",
+      "guards": [
+        "if _status.countDialogs[target.playerid]",
+        "if ui.window.querySelector(`#${dialog.id}`)"
+      ],
+      "call": "clearInterval(dialog._intervalId)",
+      "callback": {
+        "shape": "property-binding-unknown",
+        "label": "dialog._intervalId"
+      },
+      "delay": "omitted",
+      "argCount": 1,
+      "blob": "add63cd56ed5e2cfdac0ad15ced73e30c7e1b2a0",
+      "scope": "static-literal-import-closure"
+    },
+    {
+      "path": "apps/core/noname/ui/create/menu/pages/exetensionMenu.js",
+      "line": 2443,
+      "column": 31,
+      "kind": "scheduler",
+      "api": "setTimeout",
+      "callee": "setTimeout",
+      "owner": "extensionMenu/<callback>/<callback>/<callback>/<callback>/<callback>/<callback>",
+      "guards": [],
+      "call": "setTimeout(resolve, 1000)",
+      "callback": {
+        "shape": "lexical-promise-resolver",
+        "label": "resolve"
+      },
+      "delay": "1000",
+      "argCount": 2,
+      "blob": "435bc99aff6ffe1d6d9b98ce87b2e95e1010c083",
+      "scope": "static-literal-import-closure"
+    },
+    {
+      "path": "apps/core/noname/ui/create/menu/pages/exetensionMenu.js",
+      "line": 2446,
+      "column": 40,
+      "kind": "scheduler",
+      "api": "setTimeout",
+      "callee": "setTimeout",
+      "owner": "extensionMenu/<callback>/<callback>/<callback>/<callback>/<callback>/<callback>/<callback>",
+      "guards": [],
+      "call": "setTimeout(resolve, 1000)",
+      "callback": {
+        "shape": "lexical-promise-resolver",
+        "label": "resolve"
+      },
+      "delay": "1000",
+      "argCount": 2,
+      "blob": "435bc99aff6ffe1d6d9b98ce87b2e95e1010c083",
+      "scope": "static-literal-import-closure"
+    },
+    {
+      "path": "apps/core/noname/ui/create/menu/pages/exetensionMenu.js",
+      "line": 2450,
+      "column": 40,
+      "kind": "scheduler",
+      "api": "setTimeout",
+      "callee": "setTimeout",
+      "owner": "extensionMenu/<callback>/<callback>/<callback>/<callback>/<callback>/<callback>/<callback>",
+      "guards": [],
+      "call": "setTimeout(resolve, 1000)",
+      "callback": {
+        "shape": "lexical-promise-resolver",
+        "label": "resolve"
+      },
+      "delay": "1000",
+      "argCount": 2,
+      "blob": "435bc99aff6ffe1d6d9b98ce87b2e95e1010c083",
+      "scope": "static-literal-import-closure"
+    },
+    {
+      "path": "apps/core/noname/ui/index.js",
+      "line": 145,
+      "column": 5,
+      "kind": "scheduler",
+      "api": "requestAnimationFrame",
+      "callee": "requestAnimationFrame",
+      "owner": "getControlScrollbar/<callback>",
+      "guards": [],
+      "call": "requestAnimationFrame(() => { ticking = false; ui.syncControlScrollbar(container); })",
+      "callback": {
+        "shape": "inline-js",
+        "label": "() => { ticking = false; ui.syncControlScrollbar(container); }"
+      },
+      "delay": "omitted",
+      "argCount": 1,
+      "blob": "106feab24af2ea92c2d0614faaefa6aac6f402a1",
+      "scope": "static-literal-import-closure"
+    }
+  ],
+  "classification": [
+    {
+      "status": "actual-observed-supported-narrow",
+      "claims": [
+        "static inventory itself no runtime proof",
+        "DB #193 exact native timeout record and controlled actual pending replay under narrow fixture successful",
+        "current actual source setTimeout NaN unchanged native argument passed; current full controlled scope held on interval"
+      ]
+    },
+    {
+      "status": "actual-observed-unsupported",
+      "calls": [
+        "compiled /noname/ui/create/index.js:2543:28 setInterval"
+      ],
+      "notes": [
+        "source arena time3 interval condition and unconditional _status.timeInterval are both exact source anchors; generated mapping not independently persisted for this actual line"
+      ]
+    },
+    {
+      "status": "strongly-source-reachable-unproven",
+      "calls": [
+        "Create.characterDialog line1558 queueMicrotask; actual prior delayed onfree dialog call source same enclosing function",
+        "Create.arena line2767 unconditional setInterval(timeInterval,30000)",
+        "Create.arena line2294 time3 interval if ui.time3",
+        "Game.$elementGoto line661 await actual frame emission; separate source capability",
+        "Game.countDown line2022 interval"
+      ]
+    },
+    {
+      "status": "specific-branch-not-triggered-by-observed-test-input",
+      "calls": [
+        "identity.js line3645/3646 aiTargets list containing nei; observed two-seat initial roles fan/zhu only, larger mode unknown",
+        "theme menu onclick library/index.js lines1738/1744; no theme-click action in actual controlled input fixture",
+        "extension deletion/menus direct Promise resolver; no extension menu action"
+      ],
+      "notes": [
+        "Static path does not prove alternative hidden dynamic entry absent; this claims only recorded fixture's explicit inputs/roles."
+      ]
+    },
+    {
+      "status": "conditional-unresolved",
+      "calls": [
+        "library/init/index.js layout direct resolver 372/456/463/468",
+        "RAF other callers, dynamic pack loads and unknown scheduler references",
+        "Promise/internal await and host/browser lifecycle not yet reproduced",
+        "native ongoing UI intervals after onover need exact pending boundary; no cleanup proof"
+      ]
+    },
+    {
+      "status": "declared-source-site-no-invocation-observed",
+      "calls": [
+        "Player.$throw line14799 inside local waitForAnimationFrame declaration; exact player.js has only that symbol declaration (engine independent read), cannot infer the callback is actually called from the enclosing card_animation_info guard."
+      ],
+      "notes": [
+        "Potential static source site retained; no actual source RAF claim. Actual Game.$elementGoto/other paths separately require source evidence."
+      ]
+    }
+  ],
+  "limits": [
+    "No source rule or config changed. Static AST uses identifier/property names and lexical direct Promise resolver patterns; actual binding/dynamic execution remains unproven.",
+    "Parser had one segment with two diagnostics; not a complete validated syntax corpus.",
+    "Active runtime source clocks and timers must be matched by actual independent helper tests; unknown remains HOLD.",
+    "No new production full App run was started by this inventory."
+  ]
+}
