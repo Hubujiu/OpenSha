@@ -1,0 +1,34 @@
+name: Native Green Dragon Blade follow-up real original accepted and declined
+on:
+  push:
+    branches: ['dot/zhong-blade-local-three-ci']
+    paths: ['.github/workflows/zhong-blade-local-three.yml']
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: cd979ecb80f5141e762af33b603e0a50661396f6
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Real original exact previous slash response and weapon option
+        run: |
+          test "$(git rev-parse HEAD)" = "cd979ecb80f5141e762af33b603e0a50661396f6"
+          git rev-parse HEAD 'HEAD^{tree}'
+          node --experimental-strip-types tools/probe-zhong-blade-follow-native-real.mjs /tmp/blade-local-wire.json
+          git diff --exit-code HEAD
