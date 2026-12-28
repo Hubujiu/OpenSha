@@ -9,7 +9,7 @@ const valueTag=v=>{
  if(typeof v==="string"||typeof v==="boolean")return {type:typeof v,value:v};
  throw Error("unsupported timer argument type "+typeof v);
 };
-export function installHostTimer({replaying,peek,mark,fail,active,fault,sourceFrames,captureContext,patch}){
+export function installHostTimer({replaying,peek,mark,fail,active,fault,sourceFrames,captureContext,allowMicrotasks=false,patch}){
  const nativeSet=globalThis.setTimeout.bind(globalThis),nativeClear=globalThis.clearTimeout.bind(globalThis);
  let sequence=0,queued=false,nativeFires=0,replayedFires=0;
  const pending=new Map(),known=new Set();
@@ -77,7 +77,7 @@ export function installHostTimer({replaying,peek,mark,fail,active,fault,sourceFr
   maybePump();return undefined;
  });
  for(const api of ["setInterval","clearInterval","requestAnimationFrame","cancelAnimationFrame","queueMicrotask"]){
-  if(typeof globalThis[api]!=="function")continue;
+  if(typeof globalThis[api]!=="function"||api==="queueMicrotask"&&allowMicrotasks)continue;
   const raw=globalThis[api].bind(globalThis);
   patch(globalThis,api,function(...args){if(!active())return raw(...args);if(fault())throw Error(fault());return fail("unsupported controlled scheduler API "+api+" at "+source().site);});
  }

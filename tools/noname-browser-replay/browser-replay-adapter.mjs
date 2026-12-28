@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // A synthetic, isolated browser recording boundary; not an application security layer.
+import {installHostMicrotask} from "./controlled-host-microtask.mjs";
 import {installHostTimer} from "./controlled-host-timer.mjs";
 const json=v=>JSON.stringify(v);
 const clean=v=>JSON.parse(json(v));
@@ -18,7 +19,7 @@ export async function sha256(text){
 function sourceFrames(){
  const result=[];
  for(const l of (new Error().stack??"").split("\n").slice(1)){
-  if(l.includes("browser-replay-adapter.mjs")||l.includes("controlled-host-timer.mjs"))continue;
+  if(l.includes("browser-replay-adapter.mjs")||l.includes("controlled-host-timer.mjs")||l.includes("controlled-host-microtask.mjs"))continue;
   const m=l.match(/https?:\/\/[^/]+(\/[^)\s?:]+)(?:\?[^):\s]+)?:(\d+):(\d+)/);
   if(m)result.push(m[1]+":"+m[2]+":"+m[3]);
   else result.push("opaque:"+l.trim());
@@ -31,7 +32,7 @@ export async function installReplay(identity,expected=null,options={}){
   if(!equal(expected.identity,identity))throw Error("match/source identity mismatch");
   if(expected.digest!==await sha256(json({identity:expected.identity,entries:expected.entries})))throw Error("tape digest mismatch");
  }
- const entries=[];let pos=0,active=true,fault=null,faultDetails=null,host=null,transport=null;
+ const entries=[];let pos=0,active=true,fault=null,faultDetails=null,host=null,micro=null,transport=null;
  const fail=(message,actual=null)=>{if(!fault){fault=message;faultDetails={ordinal:pos,actual};}throw Error(fault);};
  const mark=(kind,value)=>{
   if(!active)return value;
@@ -96,15 +97,18 @@ export async function installReplay(identity,expected=null,options={}){
    return nativeClear(handle);
   });
  }
- if(options.controlledTimers){host=installHostTimer({replaying:!!expected,peek:()=>expected?.entries[pos],mark,fail,active:()=>active,fault:()=>fault,sourceFrames,captureContext:options.captureContext,patch});}
+ if(options.controlledTimers){host=installHostTimer({replaying:!!expected,peek:()=>expected?.entries[pos],mark,fail,active:()=>active,fault:()=>fault,sourceFrames,captureContext:options.captureContext,allowMicrotasks:!!options.allowMicrotasks,patch});
+ if(options.allowMicrotasks){micro=installHostMicrotask({replaying:!!expected,peek:()=>expected?.entries[pos],mark,fail,active:()=>active,fault:()=>fault,sourceFrames,captureContext:options.captureContext,allowSite:options.allowMicrotasks,patch});}
+ }
  else{wrapTimer("setTimeout","clearTimeout");wrapTimer("setInterval","clearInterval");wrapTimer("requestAnimationFrame","cancelAnimationFrame");wrapTimer("queueMicrotask",null);}
- function restore(){if(active){active=false;for(const f of swaps.reverse())f();}}
+ function restore(){if(active){micro?.stop();active=false;for(const f of swaps.reverse())f();}}
  async function finish(){
   if(fault){restore();throw Error(fault);}
-  if(host)transport=host.finish();
+  const microtasks=micro?.finish();
+  if(host){transport=host.finish();if(microtasks)transport.microtasks=microtasks;}
   if(expected&&pos!==expected.entries.length){restore();throw Error("unconsumed tape entries "+pos+"/"+expected.entries.length);}
   restore();
   return {identity,entries,digest:await sha256(json({identity,entries})),scope:options.controlledTimers?"original browser scheduler fixture with controlled host timeouts":"original browser scheduler fixture only",fullMatchAccepted:false};
  }
- return {mark,finish,restore,firstFault:()=>fault,faultDetails:()=>faultDetails,pendingTimers:()=>host?.snapshot()??[],transport:()=>transport};
+ return {mark,finish,restore,firstFault:()=>fault,faultDetails:()=>faultDetails,pendingTimers:()=>host?.snapshot()??[],pendingMicrotasks:()=>micro?.snapshot()??[],transport:()=>transport};
 }
