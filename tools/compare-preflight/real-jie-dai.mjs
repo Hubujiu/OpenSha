@@ -6,7 +6,7 @@ import {pilotIdentity} from "../../standard/hero-pilot.ts";
 import {newMatch,submit,trySubmit,perspective,restore,encode,chooseBotAction,legalActions} from "../../engine/index.ts";
 import {distance} from "../../engine/rules.ts";
 import {isBlack} from "../../engine/cards.ts";
-import {project,command,certify} from "../../engine/kernel.ts";
+import {project,command,certify,authorize} from "../../engine/kernel.ts";
 import {jieDaiMatches} from "../../engine/abilities/h2-jie-dai-check.ts";
 const version="msgs-1556-classic",mode=pilotIdentity(5,version),dir=".nsh/verify/jie-dai";
 const hostOnly=process.argv.includes("--host-only"),search=process.argv.includes("--search");
@@ -28,8 +28,9 @@ function run(seed,policy="accept"){
    const prefer=g.players.find(p=>p.seat!==q.actor&&p.role!==dai.role&&p.life==="alive"&&p.hand.some(i=>g.scenario.cards[i].name==="闪"));
    const opts=q.options.map(o=>o.card);let ix=0;
    const desired=policy==="black"?true:policy==="red"?false:null;
+   if(policy==="mount"){const mount=g.players[q.actor].equipment.offensive;const at=opts.indexOf(mount);if(at>=0)ix=at;}
    if(desired!==null){const at=opts.findIndex(i=>isBlack(g.scenario.cards[i])===desired);if(at>=0)ix=at;}
-   else if(prefer){const dodge=prefer.hand.find(i=>g.scenario.cards[i].name==="闪"),same=opts.findIndex(i=>isBlack(g.scenario.cards[i])===isBlack(g.scenario.cards[dodge]));if(same>=0)ix=same;}
+   else if(prefer&&policy!=="mount"){const dodge=prefer.hand.find(i=>g.scenario.cards[i].name==="闪"),same=opts.findIndex(i=>isBlack(g.scenario.cards[i])===isBlack(g.scenario.cards[dodge]));if(same>=0)ix=same;}
    a=v.actions[ix];
   } else if(tag==="daiTarget"){
    const black=isBlack(g.scenario.cards[g.jieDaiPaid]);const opts=q.options.map(o=>o.target);
@@ -41,9 +42,9 @@ function run(seed,policy="accept"){
     // Only a counterfactual copy is altered. The canonical game stays untouched.
     const unbanned=restore(mode,encode(m)).state;delete unbanned.jieDai.ban;
     const prevented=legalActions(unbanned).filter(a=>(a.type==="play"||a.type==="respond")&&(a.materials??[a.card]).length&&(a.materials??[a.card]).every(id=>isBlack(g.scenario.cards[id])===ban.black));
-    for(const x of prevented){assert.ok(!v.actions.some(y=>JSON.stringify(y)===JSON.stringify(x)));const r=trySubmit(m,x);assert.equal(r.accepted,false);assert.equal(encode(r.match),encode(m));blocked.push({at:g.revision,actor:q.actor,type:x.type,prompt:q.kind,black:ban.black,card:x.card});}
+    for(const x of prevented){assert.ok(!v.actions.some(y=>JSON.stringify(y)===JSON.stringify(x)));const r=trySubmit(m,x);assert.equal(r.accepted,false);assert.equal(encode(r.match),encode(m));assert.throws(()=>authorize(before,command(x)));negatives.push({name:"blocked-"+(ban.black?"black":"red")+"-"+q.kind,at:g.revision,badAction:command(x)});blocked.push({at:g.revision,actor:q.actor,type:x.type,prompt:q.kind,black:ban.black,card:x.card});}
     const oppositeActs=v.actions.filter(a=>(a.type==="play"||a.type==="respond")&&(a.materials??[a.card]).length&&!(a.materials??[a.card]).every(id=>isBlack(g.scenario.cards[id])===ban.black));
-    if(oppositeActs.length){a=oppositeActs[0];opposite.push({at:g.revision,actor:q.actor,type:a.type,prompt:q.kind,card:a.card});}
+    if(oppositeActs.length){a=oppositeActs[0];authorize(before,command(a));opposite.push({at:g.revision,actor:q.actor,type:a.type,prompt:q.kind,card:a.card});}
    }
    if(!a&&q.kind==="play"&&g.jieDai?.ban?.turn===g.turn.number&&q.actor===g.turn.seat){
     const attack=v.actions.find(x=>x.type==="play"&&x.target===g.jieDai.ban.target&&g.scenario.cards[x.card].effect.kind==="attack");if(attack)a=attack;
@@ -61,7 +62,7 @@ function run(seed,policy="accept"){
   if(tag==="daiOffer")assert.equal(cues.filter(e=>e.origin.branchId==="ambush").length,a.index===0?1:0);
   else assert.equal(cues.filter(e=>e.origin.branchId==="ambush").length,0);
   if(tag==="daiOffer"&&a.index===0&&after.pilot.tag==="daiPay")corrupt("omit-draw",before,after,cmd,t=>{t.transfers=t.transfers.filter(m=>!(m.src===0&&m.dst===3+4*g.turn.seat));});
-  if(tag==="daiPay"){paid.push({at:g.revision,card:q.options[a.index].card,paid:after.pilot.daiPaid});if(after.pilot.tag==="daiTarget"){corrupt("wrong-payment",before,after,cmd,t=>t.pilot.daiPaid=0);corrupt("wrong-target-menu",before,after,cmd,t=>t.pilot.daiMenu=[]);}}
+  if(tag==="daiPay"){paid.push({at:g.revision,card:q.options[a.index].card,paid:after.pilot.daiPaid,source:g.players[q.actor].hand.includes(q.options[a.index].card)?"hand":g.players[q.actor].equipment.offensive===q.options[a.index].card?"offensive":"gear"});if(after.pilot.tag==="daiTarget"){corrupt("wrong-payment",before,after,cmd,t=>t.pilot.daiPaid=0);corrupt("wrong-target-menu",before,after,cmd,t=>t.pilot.daiMenu=[]);}}
   if(tag==="daiTarget"&&after.pilot.daiBan.length){targets.push({at:g.revision,turn:g.turn.number,card:g.jieDaiPaid,ban:after.pilot.daiBan});corrupt("wrong-colour",before,after,cmd,t=>t.pilot.daiBan[1]=1-t.pilot.daiBan[1]);corrupt("wrong-target",before,after,cmd,t=>t.pilot.daiBan[0]=g.turn.seat);corrupt("omitted-ban",before,after,cmd,t=>t.pilot.daiBan=[]);}
   if(before.pilot.daiBan.length&&before.turn!==after.turn){expired++;assert.deepEqual(after.pilot.daiBan,[]);}
   m=n;
@@ -70,7 +71,7 @@ function run(seed,policy="accept"){
  const raw=JSON.stringify(trace)+"\n";return {summary:{seed,policy,steps:trace.moves.length,result:m.state.result,offers,declined,rideCues,ambushCues,paid,targets,blocked,opposite,ride,expired,restores,negatives:negatives.map(x=>({name:x.name,at:x.at})),save:hash(encode(m)),trace:hash(raw),remainingSkillLog:skill.map(e=>e.origin.branchId)},trace,raw,negatives};
 }
 function proof(name,r){const path=dir+"/"+name+".ndjson";writeFileSync(path,r.raw);if(hostOnly)return;const exe="formal/.lake/build/bin/rules"+(process.platform==="win32"?".exe":"");const rr=spawnSync(exe,["verify",path],{encoding:"utf8"});assert.equal(rr.status,0,rr.stderr);assert.match(rr.stdout,/Lean accepted 1 complete match/);
- const seen=new Set();for(const n of r.negatives){if(seen.has(n.name))continue;seen.add(n.name);const t=structuredClone(r.trace);t.moves[n.at].next=n.bad;const p=dir+"/negative-"+name+"-"+n.name+".ndjson";writeFileSync(p,JSON.stringify(t)+"\n");const rr=spawnSync(exe,["verify",p],{encoding:"utf8"});assert.equal(rr.status,1,rr.stdout);assert.ok(rr.stderr.includes("rejected after revision "+n.at+","),rr.stderr);}
+ const seen=new Set();for(const n of r.negatives){if(seen.has(n.name))continue;seen.add(n.name);const t=structuredClone(r.trace);if(n.badAction)t.moves[n.at].action=n.badAction;else t.moves[n.at].next=n.bad;const p=dir+"/negative-"+name+"-"+n.name+".ndjson";writeFileSync(p,JSON.stringify(t)+"\n");const rr=spawnSync(exe,["verify",p],{encoding:"utf8"});assert.equal(rr.status,1,rr.stdout);assert.ok(rr.stderr.includes("rejected after revision "+n.at+","),rr.stderr);}
  console.log("JIE_DAI_LEAN "+JSON.stringify({name,steps:r.summary.steps,classes:[...seen]}));}
-if(search){let found=0;const policy=process.argv.includes("--search-black")?"black":"accept";for(let seed=0;seed<80;seed++)try{const r=run(seed,policy);if(r.summary.offers&&r.summary.targets.length&&r.summary.ride.length){console.log("JIE_DAI_SEARCH "+JSON.stringify(r.summary));if(r.summary.blocked.some(x=>policy!=="black"||x.black)&&r.summary.expired&&r.summary.opposite.length){found++;if(found>=3)break;}}}catch(e){console.log("JIE_DAI_SEARCH_FAILURE "+JSON.stringify({seed,message:e.message}));} }
+if(search){let found=0;const policy=process.argv.includes("--search-black")?"black":process.argv.includes("--search-mount")?"mount":"accept";for(let seed=0;seed<80;seed++)try{const r=run(seed,policy);if(r.summary.offers&&r.summary.targets.length&&r.summary.ride.length){console.log("JIE_DAI_SEARCH "+JSON.stringify(r.summary));if(policy==="mount"?r.summary.paid.some(x=>x.source==="offensive"):r.summary.blocked.some(x=>policy!=="black"||x.black)&&r.summary.expired&&r.summary.opposite.length){found++;if(found>=3)break;}}}catch(e){console.log("JIE_DAI_SEARCH_FAILURE "+JSON.stringify({seed,message:e.message}));} }
 else {const seed=Number(process.argv[2]??0),policy=process.argv[3]??"accept";const r=run(seed,policy);assert.ok(r.summary.offers);if(policy!=="decline")assert.ok(r.summary.targets.length&&r.summary.ride.length);proof(policy+"-"+seed,r);console.log("JIE_DAI_ACTUAL "+JSON.stringify(r.summary));}
