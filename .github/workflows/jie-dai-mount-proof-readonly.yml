@@ -26,10 +26,12 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node -e "const a=require('node:assert/strict'),fs=require('node:fs'),x=JSON.parse(fs.readFileSync('.nsh/verify/jie-dai/mount-32.ndjson','utf8'));const before=x.moves[194].next,after=x.moves[195].next,p=before.people[before.owner];a.equal(before.revision,195);a.equal(before.pilot.tag,'daiPay');a.ok(p.equipment.includes(158));a.ok(p.slots.includes('offensive'));a.ok(after.transfers.some(m=>m.id===158&&m.src===4+4*before.owner&&m.dst===1));a.ok(!after.people[before.owner].equipment.includes(158));a.equal(after.pilot.daiPaid,159);a.equal(after.pilot.tag,'daiTarget');const live=before.people.map((v,i)=>v.life!==2?i:-1).filter(i=>i>=0),at=live.indexOf(before.owner);const calculate=(frame,minus)=>frame.people.flatMap((q,i)=>{if(i===frame.owner||q.life!==0)return[];const z=Math.abs(at-live.indexOf(i)),gap=Math.min(z,live.length-z);return Math.max(1,gap+Number(q.slots.includes('defensive'))-minus-1)===1?[i]:[]});const old=calculate(before,1),next=calculate(after,0);a.deepEqual(after.pilot.daiMenu,next);console.log('JIE_DAI_MOUNT_WITNESS '+JSON.stringify({revision:before.revision,owner:before.owner,card:158,old,next,removed:old.filter(i=>!next.includes(i))}));"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Actual Lean complete replay and classified negatives
+      - name: Install pinned Lean for subsequent step
         run: |
           ./tools/ci/install.ps1 -Job proof
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Actual Lean complete replay and classified negatives
+        run: |
           Push-Location formal
           try {
             lake.exe build
