@@ -1,0 +1,30 @@
+name: Bound real Xiang Chong off-turn use witness
+on:
+  push:
+    branches: [coord/xiangchong-use-probe-ci]
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: eceb79951c48c798625be4e37f8aaad80029eda2
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24.22.3
+      - name: Search only genuine legal borrowed attacks and rescue
+        shell: bash
+        run: |
+          git rev-parse HEAD 'HEAD^{tree}'
+          test "$(git rev-parse HEAD)" = "eceb79951c48c798625be4e37f8aaad80029eda2"
+          node --experimental-strip-types tools/probe-xc-native.mjs --use
