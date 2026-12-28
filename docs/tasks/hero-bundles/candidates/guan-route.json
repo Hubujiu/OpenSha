@@ -1,0 +1,60 @@
+{
+  "base": "a974ce0072bec155f9eb9a7708ec1d212f9d5c0c",
+  "probe": "73491481b7b0ed4b867c6bf17cbbabdecdefed94",
+  "patchSha256": "0e3e1aeeaafe86f3db9a4fdea3f701cc51a7259ee614f9bd247bb84c2883793f",
+  "patchedRouterSha256": "fcb7da85dbb00ece68ae24e0faa2d1fa0f38a36ef99291580cd88ba064f786a8",
+  "scope": "isolated patch only",
+  "saveSha256": "0d5e2babfba41de1d5194a39c11d7e14fda555a76d4bbc683d7dc8436bb74386",
+  "traceSha256": "97d5483420de8ad87c22d3b311ac0b4c96f5c5d1d7d713a31407b1ece9109b64",
+  "moves": 283,
+  "lean": "accepted",
+  "leanRejected": [
+    "wrong-seat",
+    "bad-deposit",
+    "no-awakening",
+    "wrong-swap",
+    "wrong-source",
+    "unpaid"
+  ],
+  "changed": [
+    {
+      "at": 259,
+      "seq": 536,
+      "versionKey": "msgs-3120-classic",
+      "skillId": "sk-3123",
+      "sourceId": "sk-3122",
+      "branchId": "base",
+      "route": "missing"
+    },
+    {
+      "at": 261,
+      "seq": 538,
+      "versionKey": "msgs-3120-classic",
+      "skillId": "sk-3123",
+      "sourceId": "sk-3122",
+      "branchId": "base",
+      "route": "missing"
+    },
+    {
+      "at": 263,
+      "seq": 540,
+      "versionKey": "msgs-3120-classic",
+      "skillId": "sk-3123",
+      "sourceId": "sk-3122",
+      "branchId": "base",
+      "route": "missing"
+    },
+    {
+      "at": 273,
+      "seq": 552,
+      "versionKey": "msgs-3120-classic",
+      "skillId": "sk-3123",
+      "sourceId": "sk-3122",
+      "branchId": "base",
+      "route": "missing"
+    }
+  ],
+  "missing": 9,
+  "playback": "pending",
+  "accepted": false
+}
