@@ -64,13 +64,13 @@ def outcome (s t : Frame) (q : YuePending) (gear : Option Nat) : Bool :=
         t.people[q.target]?.any (fun p => p.changes[r.hitIndex]? == some ⟨0,1⟩)
     | some id =>
       s.people[q.target]?.any (fun p =>
-        let prefix := gearPrefix p q.target id
+        let paidMoves := gearPrefix p q.target id
         let span := (t.transfers.drop r.drawStart).take (r.drawEnd-r.drawStart)
         let avail := available s t r.drawStart
         let drawn := (span.filter (fun m => m.src == 0 && m.dst == 3+4*q.source && !m.bottom)).length
         r.branch == 1 && r.gear == id+1 && r.hitIndex == 0 &&
-        t.transfers.take prefix.length == prefix &&
-        r.drawStart >= prefix.length && r.drawEnd >= r.drawStart && r.drawEnd <= t.transfers.length &&
+        t.transfers.take paidMoves.length == paidMoves &&
+        r.drawStart >= paidMoves.length && r.drawEnd >= r.drawStart && r.drawEnd <= t.transfers.length &&
         (r.drawAvailable : Int) == avail && r.drawn == (if avail > 0 then 1 else 0) &&
         r.drawn == drawn && span.all (fun m => !m.bottom &&
           (m.src == 1 && m.dst == 0 || m.src == 0 && m.dst == 3+4*q.source)))
