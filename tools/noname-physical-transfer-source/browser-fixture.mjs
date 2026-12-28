@@ -101,8 +101,9 @@ try{
   before=stable();const same=A.gain({cards:[d[0]],animate:false,log:false});await same;after=stable();
   eq(after.players.A.h,before.players.A.h,'gain same hand entity must not duplicate');
   evidence.cases.push({case:'gain same owned hand entity',before,after,gainEventCards:ids(same.cards),physicalNoDuplicate:true});
-  before=stable();const vis=B.gain({cards:[ah],source:A,animate:false,visible:true,log:false});await vis;after=stable();check(get.owner(ah)===B&&known(ah).viewers.every(Boolean),'visible gain actual card knowledge');
-  evidence.cases.push({case:'visible gain across owner',before,after,known:known(ah)});
+  before=stable();const vis=B.gain({cards:[ah],source:A,animate:false,visible:true,log:false});await vis;after=stable();check(get.owner(ah)===B&&vis.visible===true&&vis.relatedLose?.visible===true,'visible gain source and nested lose flags');
+  const vk=known(ah);eq(vk.viewers,[true,true,false],'source clears hand loss knowledge then adds previous owner; visible event does not imply persistent all-viewer knowledge');
+  evidence.cases.push({case:'visible gain across owner',before,after,known:vk,eventVisible:vis.visible,relatedLoseVisible:vis.relatedLose?.visible,persistentPublicKnowledge:false});
   before=stable();const drop=B.discard({cards:[ah],discarder:A,animate:false,delay:false});check(drop.notBySelf===true,'native discarder provenance');await drop;after=stable();check(ui.discardPile.contains(ah)&&get.position(ah,true)==='d','discard moves same entity to actual pile');
   evidence.cases.push({case:'discard with different discarder',before,after,discarder:drop.discarder?.playerid??null,relatedLose:drop.done?.name??null,known:known(ah)});
   before=stable();const wrong=A.lose([ch]);check(!root.next.includes(wrong),'wrong owner lose filtered before execution');await wrong;eq(stable(),before,'wrong owner lose no effect');
