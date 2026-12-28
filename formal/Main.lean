@@ -143,11 +143,56 @@ private def normalizeDaiWire (json : Json) : Except String Json := do
     return entry.setObjVal! "next" frame
   return (json.setObjVal! "initial" init).setObjVal! "moves" (Json.arr next)
 
+/-- Exact historical 52 and earlier wire compatibility: the three Yue
+fields may be defaulted only for the whole transcript with no exact Yue
+member, candidate or private prompt. All older guards remain independent. -/
+private def yueWireDefaults : List (String × Json) :=
+  ["yuePending","yueReceipt","yueMenu"].map (fun key => (key,Json.arr #[]))
+
+private def yueWireCount (frame : Json) : Except String Nat := do
+  let pilot ← frame.getObjVal? "pilot"
+  let _ ← pilot.getObj?
+  return (yueWireDefaults.filter fun (key,_) =>
+    match pilot.getObjVal? key with | .ok _ => true | .error _ => false).length
+
+private def legacyYueFrame (frame : Json) : Except String Json := do
+  let pilot ← frame.getObjVal? "pilot"
+  let tag ← (← pilot.getObjVal? "tag").getStr?
+  if ["xiaoguo","xiaoguo-reply"].contains tag then
+    throw "legacy Yue wire cannot contain Yue prompt"
+  let people ← (← frame.getObjVal? "people").getArr?
+  for person in people do
+    if (← (← person.getObjVal? "general").getStr?) == "msgs-2224-classic" then
+      throw "legacy Yue wire cannot contain Yue"
+  let pools ← (← frame.getObjVal? "pool").getArr?
+  for pool in pools do
+    let generals ← pool.getArr?
+    for general in generals do
+      if (← general.getStr?) == "msgs-2224-classic" then
+        throw "legacy Yue wire cannot contain Yue"
+  let normalized := yueWireDefaults.foldl (fun obj (key,value) => obj.setObjVal! key value) pilot
+  return frame.setObjVal! "pilot" normalized
+
+private def normalizeYueWire (json : Json) : Except String Json := do
+  let initial ← json.getObjVal? "initial"
+  let moves ← (← json.getObjVal? "moves").getArr?
+  let later ← moves.mapM (fun entry => entry.getObjVal? "next")
+  let frames := #[initial] ++ later
+  let counts ← frames.mapM yueWireCount
+  if counts.all (· == yueWireDefaults.length) then return json
+  unless counts.all (· == 0) do throw "mixed or partial Yue wire fields"
+  let init ← legacyYueFrame initial
+  let next ← moves.mapM fun entry => do
+    let frame ← legacyYueFrame (← entry.getObjVal? "next")
+    return entry.setObjVal! "next" frame
+  return (json.setObjVal! "initial" init).setObjVal! "moves" (Json.arr next)
+
 instance : FromJson Transcript where
   fromJson? json := do
     let normalized ← normalizeYangWire json
     let normalized ← normalizeQianWire normalized
     let normalized ← normalizeDaiWire normalized
+    let normalized ← normalizeYueWire normalized
     let initial : Frame ← fromJson? (← normalized.getObjVal? "initial")
     let moves : List Entry ← fromJson? (← normalized.getObjVal? "moves")
     return ⟨initial,moves⟩

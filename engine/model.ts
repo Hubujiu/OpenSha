@@ -273,7 +273,7 @@ export type Effect =
   | { kind: "heal"; actor: Seat; amount: number }
   | { kind: "market"; actor: Seat; card: CardId }
   | { kind: "skill"; actor: Seat; name: string }
-  | { kind: "logSkill"; actor: Seat; name: string }
+  | { kind: "logSkill"; actor: Seat; name: string; origin?:Extract<EventData,{type:"skill"}>["origin"] }
   | { kind: "flag"; name: string }
   | { kind: "afterDamage"; actor: Seat; source: Seat | null; amount: number; card?: CardId; materials?: CardId[];
       mouTicket?:number; yangSeq?:number; reaction?: "奸雄" | "遗计" | "反馈" | "刚烈" }
@@ -282,6 +282,7 @@ export type Effect =
   | { kind: "bequeath"; actor: Seat; left: number; ids?: CardId[] }
   | import("./abilities/h2-yang-borrow.ts").YangBorrowStep
   | import("./abilities/h2-jie-dai.ts").JieDaiStep
+  | import("./abilities/h3-yue.ts").YueStep
   | import("./abilities/raid-window.ts").RaidEffect
   | import("./abilities/loyalty-window.ts").LoyaltyEffect
   | import("./abilities/pilot-windows.ts").PilotEffect
@@ -354,6 +355,9 @@ export type GameEvent = EventData & { seq: number; turn: number };
 
 import type {XiaState,XiaHit} from "./abilities/h4b-xia-binding.ts";
 export interface Game {
+  yuePending?:import('./abilities/h3-yue.ts').YuePending;
+  yueReceipt?:import('./abilities/h3-yue.ts').YueReceipt;
+  yueApplying?:boolean;
   jieDai?:import('./abilities/msgs-1556.ts').DaiState;
   jieDaiPaid?:number;
   yangBorrowClosed?:number[];

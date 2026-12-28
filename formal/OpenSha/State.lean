@@ -295,7 +295,30 @@ structure QianShieldReceipt where
   turn : Nat
   target : Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+structure YuePending where
+  source : Nat
+  target : Nat
+  turn : Nat
+  cost : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+structure YueReceipt where
+  source : Nat
+  target : Nat
+  turn : Nat
+  cost : Nat
+  branch : Nat
+  gear : Nat
+  drawStart : Nat
+  drawEnd : Nat
+  drawAvailable : Nat
+  drawn : Nat
+  hitIndex : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
 structure Pilot where
+  yuePending : List YuePending := []
+  yueReceipt : List YueReceipt := []
+  yueMenu : List Nat := []
   qianShieldTargets : List Nat := []
   qianAskedTurn : Nat := 0
   qianDoneTurn : Nat := 0

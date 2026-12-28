@@ -1,3 +1,4 @@
+import {resolveYue,yueDamageStart,yueDamageEnd} from "./abilities/h3-yue.ts";
 import {qianStep,qianShield} from "./abilities/h2-qian.ts";
 import {jieDaiStep} from "./abilities/h2-jie-dai.ts";
 import {yangBorrow} from "./abilities/h2-yang-borrow.ts";
@@ -210,7 +211,9 @@ export function resolveEffect(g: Game, e: CardEffect) {
       if(!e.accepted && beforeCaoXiu(g,e.hit))break;
       if(!e.accepted && dzBefore(g,e.hit))break;
       if(!e.ambushChecked && offerAmbush(g,e.hit))break;
+      const yueWitness=yueDamageStart(g,e.hit);
       damage(g,e.hit);
+      yueDamageEnd(g,yueWitness);
       break;
     case "cohortAmbush": resolveAmbush(g,e.hit);break;
     case "loseHp":
@@ -226,6 +229,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "han": hanStep(g,e); break;
     case "sunLiu": sunLiuStep(g,e); break;
     case "jieDai": jieDaiStep(g,e); break;
+    case "yue": resolveYue(g,e); break;
     case "chen": chenStep(g,e); break;
     case "qianCompare": qianStep(g,e); break;
     case "qianShield": qianShield(g,e); break;
@@ -246,7 +250,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "selectSkill": selectSkill(g, e); break;
     case "stars": stars(g, e); break;
     case "bequeath": bequeath(g, e); break;
-    case "logSkill": emit(g, { type: "skill", actor: e.actor, name: e.name }); break;
+    case "logSkill": emit(g, { type: "skill", actor: e.actor, name: e.name, ...(e.origin?{origin:e.origin}:{}) }); break;
     case "flag": g.turn.flags.push(e.name); break;
     case "guess": guess(g, e); break;
     case "gift":

@@ -1,3 +1,4 @@
+import {yueMatches} from "./abilities/h3-yue-check.ts";
 import {qianMatches} from "./abilities/qian-shixia-check.ts";
 import {jieDaiMatches} from "./abilities/h2-jie-dai-check.ts";
 import {yangBorrowMatches} from "./abilities/yang-borrow-check.ts";
@@ -92,6 +93,8 @@ export function project(g: Game) {
   return {
     qing:qingView(g),
     pilot:{
+      yuePending:g.yuePending?[g.yuePending]:[],yueReceipt:g.yueReceipt?[g.yueReceipt]:[],
+      yueMenu:first?.kind==="yue"&&q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.card!):[],
       daiTurn:g.jieDai&&g.jieDai.phase>0?g.jieDai.phase:0,daiPaid:(g.jieDaiPaid??-1)+1,
       daiBan:g.jieDai?.ban?[g.jieDai.ban.target,g.jieDai.ban.black?0:1]:[],
       daiMenu:first?.kind==="jieDai"&&q?.kind==="pick"?q.options.flatMap(o=>{const e=o.steps[0];return e?.kind==="jieDai"&&e.stage==="pay"?[e.card]:e?.kind==="jieDai"&&e.stage==="target"?[e.target]:[]}):[],
@@ -157,7 +160,7 @@ export function project(g: Game) {
       compareCards:(comparison==="owner"||comparison==="peer")&&q?.kind==="pick"?q.options.map(o=>o.card!):[],
       comparePending:g.privateCompare?[{owner:g.privateCompare.owner,target:g.privateCompare.target,first:(g.privateCompare.first??-1)+1}]:[],
       compareResults:g.compareOutcome?[{owner:g.compareOutcome.owner,target:g.compareOutcome.target,cards:g.compareOutcome.cards,ranks:g.compareOutcome.ranks,winner:(g.compareOutcome.winner??-1)+1,loser:(g.compareOutcome.loser??-1)+1}]:[],
-      tag:first?.kind==="jieDai"?(first.stage==="offer"?"daiOffer":first.stage==="pay"?"daiPay":"daiTarget"):first?.kind==="qianShield"?"qianShield":qianComparison==="target"?"qianTarget":qianComparison==="owner"?"qianOwner":qianComparison==="peer"?"qianPeer":first?.kind==="yangBorrow"?"yangBorrow":comparison==="target"?"compareTarget":comparison==="owner"?"compareOwner":comparison==="peer"?"comparePeer":chenPay?"chenPay":chenTarget?"chenTarget":chenRetrial?"chenRetrial":sunLiuTarget?"sunLiuTarget":sunLiuPay?"sunLiuPay":sunLiuGui?"sunLiuGui":supply!==undefined?"shenduan":first?.kind==="h4a" && first.stage==="reply" && g.manDecision?.skill==="msgs-3300-classic/sk-3301"?"manJunReply":
+      tag:first?.kind==="yue"?(first.stage==="pay"?"xiaoguo":"xiaoguo-reply"):first?.kind==="jieDai"?(first.stage==="offer"?"daiOffer":first.stage==="pay"?"daiPay":"daiTarget"):first?.kind==="qianShield"?"qianShield":qianComparison==="target"?"qianTarget":qianComparison==="owner"?"qianOwner":qianComparison==="peer"?"qianPeer":first?.kind==="yangBorrow"?"yangBorrow":comparison==="target"?"compareTarget":comparison==="owner"?"compareOwner":comparison==="peer"?"comparePeer":chenPay?"chenPay":chenTarget?"chenTarget":chenRetrial?"chenRetrial":sunLiuTarget?"sunLiuTarget":sunLiuPay?"sunLiuPay":sunLiuGui?"sunLiuGui":supply!==undefined?"shenduan":first?.kind==="h4a" && first.stage==="reply" && g.manDecision?.skill==="msgs-3300-classic/sk-3301"?"manJunReply":
         first?.kind==="xia"?(first.stage==="plan"?"xiaPlan":first.stage==="slash"?"xiaSlash":"xiaRecover"):
         first?.kind==="mouCao"?"mou-"+first.stage:
         first?.kind==="zhen"?(first.stage==="choose"?"zhenChoose":"zhenShow"):
@@ -753,6 +756,7 @@ export function certify(before: Frame, next: Frame, c: Command) {
   }
   checkFrame(next);
   requireRule(supplyTargetsMatch(before,next,c),"Han supply exact pending target");
+  requireRule(yueMatches(before,next,c),"exact Yue end window, physical cost and exclusive source outcome");
   requireRule(jieDaiMatches(before,next,c),"Jie Dai exact prepare draw, paid physical card, post-payment distance and colour restriction");
   requireRule(sunLiuMatches(before,next,c),"Sun Liu exact menu, discard, loss and Gui ledger");
   requireRule(chenMatches(before,next,c),"Chen exact paid judgment, retrial, result and reward ledger");

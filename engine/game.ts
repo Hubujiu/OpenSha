@@ -1,3 +1,4 @@
+import {queueYuePilot} from "./abilities/h3-yue.ts";
 import {qianClose,offerQianShield} from "./abilities/h2-qian.ts";
 import {offerJieDai,resetJieDai} from "./abilities/h2-jie-dai.ts";
 import {phaseSunLiu,endDiscardSunLiu} from "./abilities/h4c-sun-liu.ts";
@@ -216,6 +217,7 @@ function enter(g: Game, phase: Phase, checked = false) {
   }
   afterDiscard();
   if(phase==="end"){endHan(g);endDiscardSunLiu(g);}
+  if(phase==="end")queueYuePilot(g);
 }
 
 function phaseBody(g: Game, phase: Phase) {
@@ -351,6 +353,7 @@ function fork(g: Game): Game {
     ...(g.mouCreated?{mouCreated:[]}:{}),...(g.mouConsumed?{mouConsumed:[]}:{}),...(g.mouDamage?{mouDamage:[]}:{}),
     ...(g.haoReceipts?{haoReceipts:[]}:{}),
     ...(g.chenJournal?{chenJournal:[]}:{}),
+    ...(g.yueReceipt?{yueReceipt:undefined}:{}),
     ...(g.jieDai?{jieDai:{...g.jieDai,...(g.jieDai.pending?{pending:{...g.jieDai.pending}}:{}),...(g.jieDai.ban?{ban:{...g.jieDai.ban}}:{})}}:{}),
     ...(g.compareOutcome?{compareOutcome:undefined}:{}),
     ...(g.qianShieldReceipt?{qianShieldReceipt:undefined}:{}),
