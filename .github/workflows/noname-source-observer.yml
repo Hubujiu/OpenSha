@@ -1,0 +1,83 @@
+name: Fixed Native source read-only observer and private viewer
+on:
+  push:
+    branches: ['dot/noname-source-observer-ci']
+    paths: ['.github/workflows/noname-source-observer.yml']
+permissions:
+  contents: read
+jobs:
+  native-scheduler:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 39804a4553028b2650c31d6e0d23ef7a45864c28
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: tools/noname-source-observer
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: libnoname/noname
+          ref: 8bacf20aa4be118c50b573678a53b12bf7e34280
+          path: native-source
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /package.json
+            /pnpm-lock.yaml
+            /pnpm-workspace.yaml
+            /tsconfig.json
+            /apps/core/package.json
+            /apps/core/pnpm-lock.yaml
+            /apps/core/noname/
+            /apps/core/noname.js
+            /apps/core/vite.config.ts
+            /apps/core/tsconfig.json
+            /packages/fs/package.json
+            /packages/fs/pnpm-lock.yaml
+            /packages/fs/src/
+            /packages/fs/tsup.config.ts
+            /packages/jit/package.json
+            /packages/jit/pnpm-lock.yaml
+            /packages/jit/src/
+            /packages/jit/tsup.config.ts
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Verify exact source and code-only checkout
+        working-directory: native-source
+        run: |
+          test "$(git rev-parse HEAD)" = '8bacf20aa4be118c50b573678a53b12bf7e34280'
+          test -z "$(find apps/core -type f \( -iname '*.mp3' -o -iname '*.wav' -o -iname '*.ogg' -o -iname '*.m4a' \) -print)"
+      - name: Attempt pinned upstream workspace dependency installation
+        working-directory: native-source
+        run: timeout 240s npm exec --yes --package=pnpm@10.32.1 -- pnpm --filter noname... install --frozen-lockfile --ignore-scripts
+      - name: Run actual native source observer off/on and owner projection
+        working-directory: native-source/apps/core
+        run: |
+          test "$(git -C ../.. rev-parse HEAD)" = '8bacf20aa4be118c50b573678a53b12bf7e34280'
+          test "$(git hash-object --no-filters noname/library/announce/index.js)" = 'ccea021db1b204550dbaaea3781f89e4405a177a'
+          test "$(git hash-object --no-filters noname/library/element/GameEvent/GameEventManager.ts)" = 'e4794554f55676e28ba401bdac876f5f6b1d08dc'
+          test "$(git hash-object --no-filters ../../../tools/noname-source-observer/observer-expected.json)" = '3cda2bb35700626168b880ec3d901cf4009c524a'
+          cp ../../../tools/noname-source-observer/browser-observer-oracle.mjs oracle-probe.mjs
+          cp ../../../tools/noname-source-observer/native-trace-observer.mjs native-trace-observer.mjs
+          cp ../../../tools/noname-source-observer/observer-expected.json observer-expected.json
+          cat > oracle-probe.html <<'EOF'
+          <!doctype html><meta charset="utf-8"><body>ORACLE_PENDING<script type="module" src="./oracle-probe.mjs"></script></body>
+          EOF
+          npm exec --yes --package=pnpm@10.32.1 -- pnpm exec vite --host 127.0.0.1 --port 8081 > vite-oracle.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 40); do curl -fsS http://127.0.0.1:8081/oracle-probe.html >/dev/null && break; sleep 1; done
+          curl -fsS http://127.0.0.1:8081/oracle-probe.html >/dev/null || { cat vite-oracle.log; exit 1; }
+          set +e
+          timeout 75s google-chrome --headless --no-sandbox --disable-gpu --disable-background-networking --disable-component-update --disable-sync --virtual-time-budget=30000 --dump-dom http://127.0.0.1:8081/oracle-probe.html > browser-oracle.log 2>&1
+          status=$?
+          set -e
+          tail -80 browser-oracle.log
+          tail -80 vite-oracle.log
+          test "$status" = 0 && grep -Fq '<pre id="result">NATIVE_BROWSER_OBSERVER_OK ' browser-oracle.log
+          git diff --exit-code HEAD
