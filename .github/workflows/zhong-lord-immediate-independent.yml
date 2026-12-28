@@ -1,0 +1,48 @@
+name: Exact independent delegated payment immediate damage proof
+on:
+  push:
+    branches: ['dot/zhong-lord-immediate-independent-ci']
+    paths: ['.github/workflows/zhong-lord-immediate-independent.yml']
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: d7f31244091c2d07a0d9af3b9398956808d803c4
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Actual original four chains, cancel and immediate terminal
+        run: |
+          if ((git rev-parse HEAD) -ne 'd7f31244091c2d07a0d9af3b9398956808d803c4') { throw "wrong candidate" }
+          git rev-parse HEAD 'HEAD^{tree}'
+          node --experimental-strip-types tools/probe-zhong-lord-request-prefix-real.mjs lord-local-wire.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --experimental-strip-types tools/probe-zhong-lord-immediate-real.mjs lord-immediate-wire.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install pinned Lean
+        run: ./tools/ci/install.ps1 -Job proof
+      - name: Exact local request and terminal typed proof
+        run: |
+          cd formal
+          lake build OpenSha.Intent
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          lake env lean --run LordLocalProbe.lean ../lord-local-wire.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          lake env lean --run LordLocalProbe.lean ../lord-immediate-wire.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git diff --exit-code HEAD
