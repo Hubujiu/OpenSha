@@ -34,7 +34,7 @@ function comments(text){assert.ok(typeof text==="string"&&text.length<=1000&&tex
 export function parseManifest(raw,trustedSha){
  matches(trustedSha,digest,"independently trusted manifest SHA256");
  assert.equal(hash(raw),trustedSha,"manifest bytes do not match trusted SHA256");
- const m=JSON.parse(raw.toString("utf8"));exact(m,["schema","scope","baseline","candidate","append","fixtureComment",...(Object.hasOwn(m,"statusExtension")?["statusExtension"]:[]),...(Object.hasOwn(m,"registryImportPlacement")?["registryImportPlacement"]:[]),...(Object.hasOwn(m,"conversionEvidence")?["conversionEvidence"]:[]),...(Object.hasOwn(m,"yangEvidence")?["yangEvidence"]:[])],"manifest");
+ const m=JSON.parse(raw.toString("utf8"));exact(m,["schema","scope","baseline","candidate","append","fixtureComment",...(Object.hasOwn(m,"statusExtension")?["statusExtension"]:[]),...(Object.hasOwn(m,"registryImportPlacement")?["registryImportPlacement"]:[]),...(Object.hasOwn(m,"conversionEvidence")?["conversionEvidence"]:[]),...(Object.hasOwn(m,"yangEvidence")?["yangEvidence"]:[]),...(Object.hasOwn(m,"qianEvidence")?["qianEvidence"]:[])],"manifest");
  assert.equal(m.schema,"opensha-roster-scope/1");matches(m.scope,/^[a-z0-9-]{1,80}$/,"scope");
  const b=exact(m.baseline,["commit","tree","rows","rosterSha256","active","profiles"],"baseline");
  const t=exact(m.candidate,["commit","tree"],"candidate");
@@ -71,7 +71,7 @@ export function parseManifest(raw,trustedSha){
      assert.equal(b.rows,48);assert.deepEqual(m.append.map(a=>a.row.name),["msgs-3338-classic"],"reviewed exact scope file-start");
    }else if(m.scope==="i49-yang"){
      assert.equal(b.rows,49);assert.deepEqual(m.append.map(a=>a.row.name),["msgs-3664-classic"],"reviewed exact Yang file-start");
-   }else assert.fail("reviewed scope only");
+   }else if(m.scope==="i50-qian"){assert.equal(b.rows,50);assert.deepEqual(m.append.map(a=>a.row.name),["msgs-12848-classic"]);}else assert.fail("reviewed scope only");
  }
  const xiaScope=m.append.some(a=>a.row.name==="msgs-14396-classic"),manScope=m.append.some(a=>a.row.name==="msgs-3300-classic"),sunScope=m.append.some(a=>a.row.name==="msgs-1532-classic"),chenScope=m.append.some(a=>a.row.name==="msgs-3338-classic");
  const oldStatus=[{operation:"chain",code:0},{operation:"release",code:1},{operation:"faceUp",code:2},{operation:"absorb",code:3},{operation:"jushou",code:4}],xiaStatus=[{operation:"xiaFlip",code:5},{operation:"xiaRestore",code:6}];
@@ -92,6 +92,7 @@ export function parseManifest(raw,trustedSha){
    for(const e of m.yangEvidence){exact(e,["path","blob"],"Yang evidence");matches(e.blob,oid,"Yang evidence blob");}
    assert.deepEqual(m.yangEvidence.map(e=>e.path),["engine/abilities/h2-yang-binding.ts","engine/abilities/h2-yang-borrow.ts","engine/abilities/h2-yang-compare.ts","engine/abilities/pilot-contract.ts","engine/abilities/private-compare-check.ts","engine/abilities/private-compare.ts","engine/abilities/yang-borrow-check.ts","engine/cards.ts","engine/damage.ts","engine/effects.ts","engine/game.ts","engine/generated.ts","engine/intent.ts","engine/kernel.ts","engine/model.ts","engine/movement.ts","engine/rules.ts","engine/skills.ts","formal/Main.lean","formal/OpenSha/Intent.lean","formal/OpenSha/Kernel.lean","formal/OpenSha/PrivateCompare.lean","formal/OpenSha/Roster.lean","formal/OpenSha/State.lean","formal/OpenSha/YangBorrow.lean","standard/hero-pilot.ts","tests/pilot-roster-contract.ts","tests/qingjian-migration.test.ts","tools/compare-preflight/compare.mjs","tools/compare-preflight/legacy49-wire.mjs","tools/compare-preflight/probe.mjs","tools/compare-preflight/real-action.mjs","tools/compare-preflight/real-borrow.mjs","tools/verify-h2-yang.mjs","tools/verify.mjs"],"explicit Yang specialist evidence");
  } else assert.ok(!Object.hasOwn(m,"yangEvidence"),"Yang only specialist evidence scope");
+ if(m.scope==="i50-qian"){assert.equal(b.rows,50);assert.equal(b.active.at(-1),"msgs-3664-classic");assert.equal(m.registryImportPlacement,"file-start");assert.ok(!Object.hasOwn(m,"statusExtension")&&Array.isArray(m.qianEvidence));for(const e of m.qianEvidence){exact(e,["path","blob"],"Qian evidence");matches(e.blob,oid,"Qian evidence blob");}assert.deepEqual(m.qianEvidence.map(e=>e.path),["engine/abilities/h2-qian-binding.ts","engine/abilities/h2-qian.ts","engine/abilities/pilot-contract.ts","engine/abilities/qian-shixia-check.ts","engine/cards.ts","engine/damage.ts","engine/effects.ts","engine/game.ts","engine/generated.ts","engine/intent.ts","engine/kernel.ts","engine/model.ts","engine/rules.ts","engine/skills.ts","engine/status.ts","engine/zones.ts","formal/Main.lean","formal/OpenSha/Intent.lean","formal/OpenSha/Kernel.lean","formal/OpenSha/QianShixia.lean","formal/OpenSha/Roster.lean","formal/OpenSha/State.lean","formal/OpenSha/Status.lean","standard/hero-pilot.ts","tests/h2-qian-loss-scope.test.ts","tests/pilot-roster-contract.ts","tests/qingjian-migration.test.ts","tools/compare-preflight/legacy50-qian-wire.mjs","tools/compare-preflight/real-qian.mjs","tools/verify-h2-qian.mjs","tools/verify.mjs"],"exact Qian specialist evidence path list");}else assert.ok(!Object.hasOwn(m,"qianEvidence"),"Qian specialist only");
  if(Object.hasOwn(m,"statusExtension")){
   const s=exact(m.statusExtension,chenScope?["prior","added","evidence","fulfilled"]:sunScope?["prior","added","evidence","reserved"]:["prior","added","evidence"],"status extension");
   assert.equal([xiaScope,manScope,sunScope,chenScope].filter(Boolean).length,1,"status shape must be exactly one reviewed extension");
@@ -259,6 +260,38 @@ export function checkManifest(raw,sha,readBaseline,readCandidate){
    }catch(e){fail("yang-specialist",String(e.message));}
    report.yangEvidence=m.yangEvidence;report.retainedYangOldPaths=retained;
  }
+ if(m.scope==="i50-qian"){
+   const fail=(path,detail)=>report.errors.push({code:"qian-specialist-evidence-mismatch",path,detail});
+   for(const e of m.qianEvidence){try{assert.equal(blob(readCandidate(e.path)),e.blob);}catch(x){fail(e.path,String(x.message));}}
+   const retained=["engine/abilities/private-compare.ts","engine/abilities/private-compare-check.ts","engine/abilities/h2-yang-binding.ts","engine/abilities/h2-yang-borrow.ts","engine/abilities/h2-yang-compare.ts","engine/abilities/yang-borrow-check.ts","formal/OpenSha/PrivateCompare.lean","formal/OpenSha/YangBorrow.lean","formal/OpenSha/Extension.lean","formal/OpenSha/Chen.lean","tools/compare-preflight/legacy49-wire.mjs","tools/compare-preflight/real-borrow.mjs","tools/compare-preflight/real-action.mjs","tools/compare-preflight/probe.mjs"];
+   for(const path of retained){try{assert.equal(readCandidate(path),readBaseline(path),"old exact proof or core");}catch(e){fail(path,String(e.message));}}
+   try{
+     const replace=(src,a,b)=>{assert.equal(src.split(a).length,2,"one exact anchor "+a.slice(0,70));return src.replace(a,b);};
+     let h=readCandidate("engine/status.ts");
+     for(const [a,b] of [["import {qianGrant} from \"./abilities/qian-shixia-check.ts\";\n",""],[", qianGrant:10",""],["    case \"qianGrant\": if(value!==1)throw Error(\"Invalid Qian shield credit\");p.shield += value;break;\n",""],["    const grant=qianGrant(s,t,c,i);\n    if(q.edits.filter(e=>e.kind===10).length!==Number(grant))return false;\n",""],["      else if (kind === 10 && grant && v===1) shield+=1;\n",""]])h=replace(h,a,b);
+     assert.equal(h,readBaseline("engine/status.ts"),"old runtime status exact with sole scoped 10 grant additions");
+     const stat=readCandidate("formal/OpenSha/Status.lean"),begin=stat.indexOf("/-- Separate scope for an independently authorized one-point Qian receipt."),end=stat.indexOf("end OpenSha.Status");
+     assert.ok(begin>0&&end>begin);assert.equal(stat.slice(0,begin)+stat.slice(end),readBaseline("formal/OpenSha/Status.lean"),"old Status.step/run/nonincreasing theorem exact");
+     for(const n of ["stepQian","runQian","qian_credit_exact","qian_credit_wrong_amount","qian_no_credit_uses_old"])assert.ok(stat.includes(n));
+     const oldK=readBaseline("formal/OpenSha/Kernel.lean"),newK=readCandidate("formal/OpenSha/Kernel.lean");
+     const start=newK.indexOf("/-- The old status predicate remains the default;"),stop=newK.indexOf("theorem status_stable");
+     assert.ok(start>0&&stop>start);let k=newK.slice(0,start)+newK.slice(stop);
+     k=replace(k,"import OpenSha.QianShixia\n","");const extra=" ∧ QianShixia.accepts s e.next e.action = true";assert.equal(k.split(extra).length,3);k=k.replaceAll(extra,"");
+     for(const [a,b] of [["  (s.people.zip t.people).zipIdx.all (fun (pair,i) => statusMatchesQian (inUse s c) (activeCards s t) pair.1 pair.2 (renFlip s c pair.1) (xiaFlip s c pair.1) (xiaRestore s c pair.1) (manFlip s c pair.1) (sunLiuFlip s c pair.1) (Chen.flip s t pair.1) (QianShixia.grant s t c i)) &&","  (s.people.zip t.people).all (fun pair => statusMatches (inUse s c) (activeCards s t) pair.1 pair.2 (renFlip s c pair.1) (xiaFlip s c pair.1) (xiaRestore s c pair.1) (manFlip s c pair.1) (sunLiuFlip s c pair.1) (Chen.flip s t pair.1)) &&"],["  status : ∀ entry ∈ (s.people.zip e.next.people).zipIdx,\n    let pair := entry.1\n    statusMatchesQian (inUse s e.action) (activeCards s e.next) pair.1 pair.2 (renFlip s e.action pair.1) (xiaFlip s e.action pair.1) (xiaRestore s e.action pair.1) (manFlip s e.action pair.1) (sunLiuFlip s e.action pair.1) (Chen.flip s e.next pair.1) (QianShixia.grant s e.next e.action entry.2) = true","  status : ∀ pair ∈ s.people.zip e.next.people,\n    statusMatches (inUse s e.action) (activeCards s e.next) pair.1 pair.2 (renFlip s e.action pair.1) (xiaFlip s e.action pair.1) (xiaRestore s e.action pair.1) (manFlip s e.action pair.1) (sunLiuFlip s e.action pair.1) (Chen.flip s e.next pair.1) = true"]])k=replace(k,a,b);
+     assert.equal(k,oldK,"old complete kernel exactly restored after isolating new indexed grant and proof");
+     for(const n of ["if !grant then statusMatches","(q.edits.filter (·.kind == 10)).length == 1","status_no_qian_credit","(q.edits.filter (·.kind == 10)).all (fun e => e.value == 1)"])assert.ok(newK.includes(n));
+     const oldM=readBaseline("formal/Main.lean"),newM=readCandidate("formal/Main.lean"),ma=newM.indexOf("/-- Independent historical 50-hero compatibility."),mb=newM.indexOf("instance : FromJson Transcript");
+     assert.ok(ma>0&&mb>ma);assert.equal(replace(newM.slice(0,ma)+newM.slice(mb),"    let normalized ← normalizeQianWire normalized\n",""),oldM,"old Yang12 normalization exactly inherited");
+     for(const n of ["unless counts.all (· == 0) do throw \"mixed or partial Qian wire fields\"","legacy Qian wire cannot contain Qian prompt","legacy Qian wire cannot contain Qian","let frames := #[initial] ++ later","let counts ← frames.mapM qianWireCount"])assert.ok(newM.includes(n),n);
+     const v=readBaseline("tools/verify.mjs"),line=v.match(/^for\(const driver of (\[.*\])\)$/m);assert.ok(line);const oldList=JSON.parse(line[1]);
+     assert.equal(readCandidate("tools/verify.mjs"),v.replace(line[0],"for(const driver of "+JSON.stringify([...oldList,"h2-qian"])+")"),"all old mandatory drivers exact");
+     for(const x of oldList)assert.equal(readCandidate("tools/verify-"+x+".mjs"),readBaseline("tools/verify-"+x+".mjs"),"old driver exact: "+x);
+     const driver=readCandidate("tools/verify-h2-qian.mjs");for(const n of ['run("tools/compare-preflight/real-qian.mjs");','run("tools/compare-preflight/real-qian.mjs","--foreign-fixed");','run("tools/compare-preflight/real-qian.mjs","--shield-fixed");','run("tools/compare-preflight/real-qian.mjs","--take-fixed");','run("tools/compare-preflight/legacy50-qian-wire.mjs");'])assert.ok(driver.includes(n),n);
+     const runtime=readCandidate("engine/abilities/h2-qian.ts");assert.ok(runtime.includes('if(owner!==g.turn.seat||!exact(g,p)||e.card===null)return;'));assert.ok(runtime.includes('return exact(g,p)&&p.life==="alive"&&has(p,zhenfuSkill.key)'));
+     const checker=readCandidate("tools/compare-preflight/real-qian.mjs");for(const n of ['"comparison-fake-discard"','"take-wrong-discarder"','"take-wrong-owner-turn"','"wrong-shield-value"'])assert.ok(checker.includes(n),n);
+   }catch(e){fail("qian-specialist",String(e.message));}
+   report.retainedQianPaths=retained;report.qianEvidence=m.qianEvidence;
+ }
  report.passed=report.errors.length===0;
  return report;
 }
@@ -268,6 +301,7 @@ export function runManifest(root,raw,sha,head,checkout){
  const actualBaseTree=git(root,"rev-parse",m.baseline.commit+"^{tree}"),actualHeadTree=git(root,"rev-parse",head+"^{tree}");
  assert.equal(actualBaseTree,m.baseline.tree,"manifest verified baseline tree");assert.equal(actualHeadTree,m.candidate.tree,"manifest candidate tree");
  const r=checkManifest(raw,sha,path=>gitRead(root,m.baseline.commit,path),path=>gitRead(root,head,path));
+ if(m.scope==="i50-qian"){const paths=git(root,"diff","--name-only",m.baseline.commit,head).split(/\r?\n/).sort();assert.deepEqual(paths,m.qianEvidence.map(e=>e.path),"exact candidate changed paths, no hidden scope");}
  r.manifestSha256=sha;r.git={baseline:m.baseline.commit,baselineTree:actualBaseTree,head,headTree:actualHeadTree,checkout:null};
  r.producerBindings=[];
  for(const a of m.append){
