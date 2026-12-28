@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 3b2afbe95c8a45c6a4ebec31ca6a8cce939aa2da
+          ref: c8b49be9914d74a47867fb884b1173cd6ad1dce1
           fetch-depth: 1
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
@@ -22,6 +22,6 @@ jobs:
       - name: Real legal standard five-seat Game exploration (not a complete gate)
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "3b2afbe95c8a45c6a4ebec31ca6a8cce939aa2da"
+          test "$(git rev-parse HEAD)" = "c8b49be9914d74a47867fb884b1173cd6ad1dce1"
           node tools/compare-preflight/real-jie-dai.mjs --host-only --search
           git diff --exit-code HEAD
