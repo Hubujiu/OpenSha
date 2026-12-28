@@ -1,3 +1,4 @@
+import OpenSha.Xiaoguo
 import OpenSha.Kernel
 
 namespace OpenSha.PilotReplay
@@ -134,7 +135,7 @@ def loyaltyStep (s : Frame) (e : Entry) (tickets : Tickets) :=
 
 def walk (s : Frame) (tickets : Tickets) : List Entry → Bool
   | [] => true
-  | e :: es => commandStep s e && loyaltyStep s e tickets && walk e.next (issue s e tickets) es
+  | e :: es => Msgs2224.check s e && commandStep s e && loyaltyStep s e tickets && walk e.next (issue s e tickets) es
 
 def check (s : Frame) (es : List Entry) := walk s [] es
 end OpenSha.PilotReplay

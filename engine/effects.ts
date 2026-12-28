@@ -190,7 +190,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "selectSkill": selectSkill(g, e); break;
     case "stars": stars(g, e); break;
     case "bequeath": bequeath(g, e); break;
-    case "logSkill": emit(g, { type: "skill", actor: e.actor, name: e.name }); break;
+    case "logSkill": emit(g, { type: "skill", actor: e.actor, name: e.name, ...(e.origin?{origin:e.origin}:{}) }); break;
     case "flag": g.turn.flags.push(e.name); break;
     case "guess": guess(g, e); break;
     case "gift":

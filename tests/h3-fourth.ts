@@ -10,13 +10,19 @@ export function decideFourth(g:Game,version:string,variant=0){
   const v=perspective(g,g.prompt!.actor),index=v.candidates.findIndex(h=>h.versionKey===version);
   if(g.draft && index>=0)return v.actions[index];
   const q=v.prompt;
+  if(version==="msgs-2224-classic"){
+    if(variant===92 && q?.kind==="play" && g.players[q.actor].general?.versionKey!==version)
+      return v.actions.find(a=>a.type==="end")!;
+    if(q?.kind==="pick" && ((variant===91 && q.title.startsWith("骁果 ·")) ||
+      (variant===93 && q.title==="骁果" && g.revision===26)))return v.actions.at(-1)!;
+  }
   if(version==="msgs-2731-classic" && (variant===81 || variant===82) && g.players[g.prompt!.actor].general?.versionKey===version){
     if(variant===82 && g.revision===41 && q?.kind==="pick" && q.title.startsWith("慎断"))return v.actions.at(-1)!;
     if(q?.kind==="play")return v.actions.find(a=>a.type==="end")!;
     if(q?.kind==="discard")return v.actions.find(a=>a.type==="discard" &&
       g.scenario.cards[a.card].family==="基本" && "♠♣".includes(g.scenario.cards[a.card].suit))??chooseBotAction(v);
   }
-  if(q?.kind==="pick" && /^(峻刑|御策|精策|司敌|定品|法恩|慎断|勇略|千驹|倾袭|恢拓|兴衰|佐定|瑰藻|明鉴|讥谀)/.test(q.title)){
+  if(q?.kind==="pick" && /^(骁果|峻刑|御策|精策|司敌|定品|法恩|慎断|勇略|千驹|倾袭|恢拓|兴衰|佐定|瑰藻|明鉴|讥谀)/.test(q.title)){
     if(variant%2 && /选择后果|倾袭 · 弃置/.test(q.title))return v.actions.at(-1)!;
     if(variant%2 && q.title==="瑰藻" && q.options[1]?.label==="回复一点体力")return v.actions[1];
     return v.actions[0];

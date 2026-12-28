@@ -22,6 +22,9 @@ import type { Vitals } from "./health.ts";
 export function project(g: Game) {
   const q = g.prompt;
   const firstB=q?.kind==="pick"?q.options[0]?.steps[0]:undefined;
+  const second=q?.kind==="pick"?q.options[0]?.steps[1]:undefined;
+  const xiao=second?.kind==="trait" && second.name==="应战" && g.players[q!.actor].general?.versionKey==="msgs-2224-classic";
+  const reply=second?.kind==="logSkill" && second.origin?.skillId==="sk-2227";
   const supply=firstB?.kind==="h4b" && firstB.stage==="supply"?firstB.card:undefined;
   const demand = !q ? 0 : q.kind === "assist" ? q.request.kind === "evade" ? 1 : 2 :
     q.kind === "evade" ? 1 : q.kind === "duel" || q.kind === "borrow" ? 2 :
@@ -64,7 +67,7 @@ export function project(g: Game) {
         const e=o.steps[0];
         return e?.kind==="h4b" && e.stage==="supply"?[e.target]:[];
       }):[],
-      tag:supply!==undefined?"shenduan":q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="loyalty"?"loyalty":
+      tag:xiao?"xiaoguo":reply?"xiaoguo-reply":supply!==undefined?"shenduan":q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="loyalty"?"loyalty":
         q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="pilot"?q.options[0].steps[0].stage:"",
       shown:(g.commandHero?.shown?.card??-1)+1,
       spent:g.players.some(p=>p.general?.versionKey==="msgs-3670-classic" && p.spent?.includes("msgs-3670-classic/sk-3676")),

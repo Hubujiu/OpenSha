@@ -1,3 +1,4 @@
+import {queueYue} from "./abilities/msgs-2224.ts";
 import {beginUse} from "./conversions.ts";
 import {jingce} from "./abilities/msgs-2846.ts";
 import {beginC,phaseC,endDiscardC,paidC} from "./abilities/h4c.ts";
@@ -170,6 +171,7 @@ function enter(g: Game, phase: Phase, checked = false) {
   if(phase==="draw" && g.scenario.training && has(p,"七星"))g.stack.push(matchCards(actor,"七星"));
   g.stack.push({ kind: "phaseBody", phase });
   phaseC(g,phase);
+  if(phase==="end")queueYue(g);
   dzPhase(g,phase);
   if(phase==="prepare" && g.turn.number===1)xyOpen(g);
   trace(g, { point: phase, actor });

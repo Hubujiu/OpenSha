@@ -16,13 +16,14 @@ import {load} from "../ui/session.ts";
 
 mkdirSync(".nsh/verify",{recursive:true});
 let label;
-function run(trace,kind,reject=false,at){
+function run(trace,kind,reject=false,at,diagnostic){
   const path=".nsh/verify/"+label+"."+kind+(reject?".negative":"")+".trace.ndjson";
   writeFileSync(path,JSON.stringify(trace)+"\n");
   const r=spawnSync("formal/.lake/build/bin/rules"+(process.platform==="win32"?".exe":""),[kind,path],{encoding:"utf8"});
   if(r.error)throw r.error;
   assert.equal(r.status,reject?1:0,r.stderr);
   if(at!==undefined)assert.ok((r.stderr+r.stdout).includes("rejected after revision "+at+","));
+  if(diagnostic)assert.ok((r.stderr+r.stdout).includes(diagnostic));
   console.log((r.stderr+r.stdout).trim());
 }
 for(const {name,versionKey:version,mode,pairs} of cases){
@@ -98,6 +99,20 @@ for(const {name,versionKey:version,mode,pairs} of cases){
     assert.equal(encode(load(encode(m))),encode(m));
     console.log(version,seed,m.state.revision,[...seen]);
     label=id+"-"+seed+"-"+variant;
+    if(unit==="msgs-2224" && seed===1){
+      // Keep the command in range. Changing its private index must no longer
+      // agree with the real paid card, reward or damage on the recorded path.
+      const at=variant===92?121:variant===91?27:26;
+      const forged=structuredClone(trace);
+      const row=forged.moves[at];
+      assert.equal(row.action.kind,0);
+      assert.equal(row.action.stamp,at);
+      row.action.choice=row.action.choice===0?1:0;
+      assert.ok(row.action.choice<forged.moves[at-1].next.count);
+      label+="-legal-index-wrong-result";
+      run(forged,"verify",true,undefined,"invalid pilot continuation");
+      label=id+"-"+seed+"-"+variant;
+    }
     if(unit==="msgs-2731" && (variant===81 || variant===82)){
       const base=label;
       const reject=(suffix,at,edit)=>{

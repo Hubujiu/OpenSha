@@ -234,7 +234,7 @@ export type Effect =
   | { kind: "heal"; actor: Seat; amount: number }
   | { kind: "market"; actor: Seat; card: CardId }
   | { kind: "skill"; actor: Seat; name: string }
-  | { kind: "logSkill"; actor: Seat; name: string }
+  | { kind: "logSkill"; actor: Seat; name: string; origin?:Extract<EventData,{type:"skill"}>["origin"] }
   | { kind: "flag"; name: string }
   | { kind: "afterDamage"; actor: Seat; source: Seat | null; amount: number; card?: CardId; materials?: CardId[];
       reaction?: "奸雄" | "遗计" | "反馈" | "刚烈" }
