@@ -1,3 +1,4 @@
+import {canQingce} from "./abilities/guan.ts";
 import {canShixia} from "./abilities/h2-qian.ts";
 import {jieDaiAllowed,jieDaiDistance} from "./abilities/h2-jie-dai.ts";
 import {canHannan} from "./abilities/h2-yang-compare.ts";
@@ -416,6 +417,7 @@ function activeSkills(g: Game, p: Player) {
   if(canHannan(g,p))out.push("msgs-3664-classic/sk-3668");
   if(canShixia(g,p))out.push("msgs-12848-classic/sk-12853");
   if(dzCan(g,p))out.push(expel);
+  if(canQingce(g,p))out.push("msgs-3120-classic/sk-3123");
   if(p.general?.versionKey)out.push(...h4b2Active(g,p));
   if(canAid(g,p))out.push(aidKey);
   if(canGive(g,p))out.push(fumanKey);

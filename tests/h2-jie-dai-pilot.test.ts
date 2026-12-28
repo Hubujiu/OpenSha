@@ -10,7 +10,7 @@ test("classic Jie Ma Dai remains a separate 35820 version from the old 1541 scop
  const key=jieDaiHero.versionKey,mode=pilotIdentity(5,key),old=pilotIdentity(5,"msgs-1541-classic");
  assertPilotRosterContract();
  expect(pilotRoster.slice(50,52).map(r=>r.name)).toEqual(["msgs-12848-classic",key]);
- expect(pilotRoster.at(-1)?.name).toBe("msgs-2224-classic");
+ expect(pilotRoster.slice(52,54).map(r=>r.name)).toEqual(["msgs-2224-classic","msgs-3120-classic"]);
  expect(pilotRegistry.get(key)).toMatchObject({versionKey:key,name:"界马岱",version:"经典"});
  expect(pilotRegistry.get("msgs-1541-classic")).toMatchObject({name:"马岱"});
  expect(mode.identity?.generals.find(h=>h.versionKey===key)).toMatchObject({name:"界马岱",revision:35820,skills:[jieDaiRide.key,jieDaiAmbush.key]});

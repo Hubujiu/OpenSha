@@ -57,6 +57,7 @@ export const expectedPilotRoster = [
   {"skills":["msgs-12848-classic/sk-12853","msgs-12848-classic/sk-12854"],"name":"msgs-12848-classic","hp":4,"gender":"男","faction":"魏"},
   {"skills":["msgs-1556-classic/sk-4778","msgs-1556-classic/sk-4780"],"name":"msgs-1556-classic","hp":4,"gender":"男","faction":"蜀"},
   {"skills":["msgs-2224-classic/sk-2227"],"name":"msgs-2224-classic","hp":4,"gender":"男","faction":"魏"},
+  {"skills":["msgs-3120-classic/sk-3121","msgs-3120-classic/sk-3122"],"name":"msgs-3120-classic","hp":4,"gender":"男","faction":"魏"},
 ] as const;
 const expectedActive = [
   "msgs-2828-classic",
@@ -112,6 +113,7 @@ const expectedActive = [
   "msgs-12848-classic",
   "msgs-1556-classic",
   "msgs-2224-classic",
+  "msgs-3120-classic",
 ] as const;
 
 export function assertPilotRosterContract(){

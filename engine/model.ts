@@ -65,6 +65,7 @@ export interface Player {
   silenced?: boolean;
   resent?:boolean;
   mask?:{name:string;skill:string};
+  h4honor?:number;
   h4gift?:readonly {card:number;receiver:number;turn:number;lost:boolean}[];
   yin?:boolean;
   disabled?:readonly Slot[];
@@ -217,6 +218,7 @@ export type Effect =
   | LouStep
   | MouCaoStep
   | ZhenStep
+  | import("./abilities/guan.ts").GuanStep
   | import("./abilities/kuai.ts").H4B2Step
   | ChunStep
   | HaoStep
@@ -336,7 +338,7 @@ export type EventData =
   | { type: "turn" | "dying" | "penalty"; actor: Seat }
   | { type: "death" | "selected"; actor: Seat; voiceOrigins?:readonly import("./voice-origin.ts").LifecycleVoiceOrigin[] }
   | { type: "skill"; actor: Seat; name: string;
-      origin?:{versionKey:string;skillId:string;sourceId:"printed"|"sk-265";branchId:string} |
+      origin?:{versionKey:string;skillId:string;sourceId:"printed"|"sk-265"|"sk-3122";branchId:string} |
         {versionKey:"msgs-3004-classic";skillId:"sk-3007";sourceId:"derived";branchId:"base"} }
   | { type: "take"; actor: Seat; target: Seat; card: CardId | null; obtain: boolean }
   | { type: "judge"; actor: Seat; name: string; card: CardId }

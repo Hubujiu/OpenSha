@@ -1,3 +1,4 @@
+import {guanAfterUse} from "./abilities/guan.ts";
 import {usedA} from "./abilities/h4a.ts";
 import {used14393} from "./abilities/msgs-14393.ts";
 import {h4b2Target} from "./abilities/kuai.ts";
@@ -139,6 +140,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
       g.stack.push({ kind: "settle", card: id });
     }
   }
+  if(p.general?.versionKey==="msgs-3120-classic")guanAfterUse(g,p,list);
   if(ask)g.stack.push({kind:"raidAim",use:u,open:true});
   else schedule(g,list.reverse().map(target=>({...u,target})));
   if(g.scenario.training){

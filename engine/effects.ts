@@ -1,4 +1,5 @@
 import {resolveYue,yueDamageStart,yueDamageEnd} from "./abilities/h3-yue.ts";
+import {guanStep} from "./abilities/guan.ts";
 import {qianStep,qianShield} from "./abilities/h2-qian.ts";
 import {jieDaiStep} from "./abilities/h2-jie-dai.ts";
 import {yangBorrow} from "./abilities/h2-yang-borrow.ts";
@@ -223,6 +224,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "zhouClassic":resolveZhouClassic(g,e);break;
     case "caoAng":caoAngStep(g,e);break;
     case "xiaClosing": xiaStep(g,e);break;
+    case "guan": guanStep(g,e);break;
     case "h4b2": h4b2Step(g,e);break;
     case "h4a": stepA(g,e); break;
     case "caoXiu": caoXiuStep(g,e); break;

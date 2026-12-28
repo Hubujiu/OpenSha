@@ -1,4 +1,5 @@
 import {queueYuePilot} from "./abilities/h3-yue.ts";
+import {guanPhase} from "./abilities/guan.ts";
 import {qianClose,offerQianShield} from "./abilities/h2-qian.ts";
 import {offerJieDai,resetJieDai} from "./abilities/h2-jie-dai.ts";
 import {phaseSunLiu,endDiscardSunLiu} from "./abilities/h4c-sun-liu.ts";
@@ -196,6 +197,7 @@ function enter(g: Game, phase: Phase, checked = false) {
     g.turn.flags=g.turn.flags.filter(f=>!f.startsWith(prefix));
   }
   emit(g, { type: "phase", actor, phase });
+  if(p.general?.versionKey==="msgs-3120-classic")guanPhase(g,p,phase);
   if(phase==="prepare"&&g.turn.number===1)mouCaoOpening(g);
   if(phase==="prepare"&&p.general?.versionKey==="msgs-14396-classic")xiaOffer(g,p);
   if(phase==="prepare" && g.h108c?.owner===actor)awaken(g,actor);
