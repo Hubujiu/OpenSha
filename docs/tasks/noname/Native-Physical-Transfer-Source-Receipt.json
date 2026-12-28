@@ -1,0 +1,5234 @@
+{
+  "schema": "opensha/noname-original-physical-transfer-receipt/1",
+  "upstream": {
+    "repository": "libnoname/noname",
+    "commit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+    "tree": "295b698d6407be077fbb1d3b25c6d5237e4f1490",
+    "anchors": [
+      {
+        "file": "apps/core/noname/library/element/player.js",
+        "blob": "4351b4824b6c4b7128d1009d9c981271734c78fe",
+        "ranges": [
+          "7894-7949",
+          "8084-8118",
+          "8577+",
+          "8830+"
+        ]
+      },
+      {
+        "file": "apps/core/noname/library/element/content.ts",
+        "blob": "b8bbd780a0085f8d6a9ae54787bf9583e8633bc0",
+        "ranges": [
+          "10851-10938",
+          "11267-11462",
+          "11678-12063",
+          "11962-11967"
+        ]
+      },
+      {
+        "file": "apps/core/noname/get/index.js",
+        "blob": "2aa678d3d8be792ec9972784fe00c9f9192797b5",
+        "ranges": [
+          "1036-1067",
+          "3626-3657"
+        ]
+      },
+      {
+        "file": "apps/core/noname/library/element/card.js",
+        "blob": "f101821002820ae957b9fd87f3297a8f2ee54713",
+        "ranges": [
+          "775-825"
+        ]
+      },
+      {
+        "file": "apps/core/noname/game/index.js",
+        "blob": "4104a4ef8ca604094676ee3479e897dfd142ff3c",
+        "ranges": [
+          "1105-1113"
+        ]
+      }
+    ]
+  },
+  "candidate": {
+    "commit": "67238297621481f5e9dbeaa11008492f6f91bc91",
+    "tree": "e7e354ee9fe6925ab5b998a2ebb07b57f2a8d007",
+    "run": 52224681933,
+    "job": 161498442120,
+    "conclusion": "success",
+    "actualAggregateDigest": "56bc660dc964f0ee152e15a6e115e617d504ce6762a5a4786d5dda99716f53b3"
+  },
+  "priorFailures": [
+    {
+      "commit": "6f81876974d5c5930d50f13c55dace8f1df551c5",
+      "run": 52223981739,
+      "job": 161496223465,
+      "reason": "Synthetic bootstrap omitted lib.config initialization before core.setStatus."
+    },
+    {
+      "commit": "4949ba7b52fd322d6663d1a0942243b3d605b694",
+      "run": 52224178740,
+      "job": 161496850278,
+      "reason": "Native default draw transition observed; fixture incorrectly sent null to Card.isKnownBy."
+    },
+    {
+      "commit": "74f4f6171a9562c23d2af211ad5d50cd3015958a",
+      "run": 52224342066,
+      "job": 161497377467,
+      "reason": "7 cases passed; false assumption that visible movement implied persistent all-viewer knowledge."
+    }
+  ],
+  "runtimeScope": {
+    "fullApp": false,
+    "openshaParity": false,
+    "isolatedOriginalBrowserSource": true,
+    "sourceSkillsAdmission": false,
+    "syntheticPhysicalCards": true,
+    "displayOnly": [
+      "ui.updatehl",
+      "ui.updatej",
+      "ui.updateRoundNumber"
+    ],
+    "excluded": [
+      "wash/exhaustion",
+      "special/extra zones and virtual cards",
+      "alternate sort and animation",
+      "online",
+      "all skill interactions",
+      "complete authorization/presentation"
+    ],
+    "network": {
+      "deniedExternal": 0,
+      "deniedMedia": 0
+    }
+  },
+  "observed": {
+    "cases": [
+      {
+        "case": "get.cards/bottomCards putBack",
+        "before": {
+          "pile": [
+            "D1",
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6",
+            "D7",
+            "D8"
+          ],
+          "discard": [],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "A0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            },
+            "B": {
+              "h": [
+                "B0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        },
+        "after": {
+          "pile": [
+            "D1",
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6",
+            "D7",
+            "D8"
+          ],
+          "discard": [],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "A0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            },
+            "B": {
+              "h": [
+                "B0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        },
+        "actualIdentityReturn": true,
+        "originalMetadataBefore": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "originalMetadataAfter": [
+          "c",
+          "c",
+          null,
+          null,
+          null,
+          null,
+          "c",
+          "c"
+        ]
+      },
+      {
+        "case": "draw default amount with explicit no-animation fixture",
+        "before": {
+          "pile": [
+            "D1",
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6",
+            "D7",
+            "D8"
+          ],
+          "discard": [],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "A0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            },
+            "B": {
+              "h": [
+                "B0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        },
+        "after": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6",
+            "D7",
+            "D8"
+          ],
+          "discard": [],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "D1",
+                "A0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 1,
+              "gainHistory": 1,
+              "loseHistory": 0
+            },
+            "B": {
+              "h": [
+                "B0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        },
+        "result": {
+          "bool": true,
+          "cards": [
+            "D1"
+          ]
+        },
+        "known": {
+          "owner": "A",
+          "position": "h",
+          "viewers": [
+            true,
+            false,
+            false
+          ],
+          "removing": false
+        }
+      },
+      {
+        "case": "draw zero and negative native no-op",
+        "before": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6",
+            "D7",
+            "D8"
+          ],
+          "discard": [],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "D1",
+                "A0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 1,
+              "gainHistory": 1,
+              "loseHistory": 0
+            },
+            "B": {
+              "h": [
+                "B0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        },
+        "after": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6",
+            "D7",
+            "D8"
+          ],
+          "discard": [],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "D1",
+                "A0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 1,
+              "gainHistory": 1,
+              "loseHistory": 0
+            },
+            "B": {
+              "h": [
+                "B0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        },
+        "historyUnchanged": true
+      },
+      {
+        "case": "draw bottom 2",
+        "before": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6",
+            "D7",
+            "D8"
+          ],
+          "discard": [],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "D1",
+                "A0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 1,
+              "gainHistory": 1,
+              "loseHistory": 0
+            },
+            "B": {
+              "h": [
+                "B0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        },
+        "after": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6"
+          ],
+          "discard": [],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "D1",
+                "A0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 1,
+              "gainHistory": 1,
+              "loseHistory": 0
+            },
+            "B": {
+              "h": [
+                "D8",
+                "D7",
+                "B0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 2,
+              "gainHistory": 1,
+              "loseHistory": 0
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        },
+        "result": {
+          "bool": true,
+          "cards": [
+            "D8",
+            "D7"
+          ]
+        },
+        "known": {
+          "owner": "B",
+          "position": "h",
+          "viewers": [
+            false,
+            true,
+            false
+          ],
+          "removing": false
+        }
+      },
+      {
+        "case": "actual drawBegin cancellation",
+        "before": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6"
+          ],
+          "discard": [],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "D1",
+                "A0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 1,
+              "gainHistory": 1,
+              "loseHistory": 0
+            },
+            "B": {
+              "h": [
+                "D8",
+                "D7",
+                "B0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 2,
+              "gainHistory": 1,
+              "loseHistory": 0
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        },
+        "after": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6"
+          ],
+          "discard": [],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "D1",
+                "A0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 1,
+              "gainHistory": 1,
+              "loseHistory": 0
+            },
+            "B": {
+              "h": [
+                "D8",
+                "D7",
+                "B0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 2,
+              "gainHistory": 1,
+              "loseHistory": 0
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        },
+        "cancelled": true
+      },
+      {
+        "case": "gain from other hand",
+        "before": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6"
+          ],
+          "discard": [],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "D1",
+                "A0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 1,
+              "gainHistory": 1,
+              "loseHistory": 0
+            },
+            "B": {
+              "h": [
+                "D8",
+                "D7",
+                "B0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 2,
+              "gainHistory": 1,
+              "loseHistory": 0
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        },
+        "after": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6"
+          ],
+          "discard": [],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "B0",
+                "D1",
+                "A0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 2,
+              "gainHistory": 2,
+              "loseHistory": 0
+            },
+            "B": {
+              "h": [
+                "D8",
+                "D7"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 2,
+              "gainHistory": 1,
+              "loseHistory": 1
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        },
+        "cards": [
+          "B0"
+        ],
+        "relatedLose": "lose",
+        "known": {
+          "owner": "A",
+          "position": "h",
+          "viewers": [
+            true,
+            true,
+            false
+          ],
+          "removing": false
+        }
+      },
+      {
+        "case": "gain same owned hand entity",
+        "before": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6"
+          ],
+          "discard": [],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "B0",
+                "D1",
+                "A0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 2,
+              "gainHistory": 2,
+              "loseHistory": 0
+            },
+            "B": {
+              "h": [
+                "D8",
+                "D7"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 2,
+              "gainHistory": 1,
+              "loseHistory": 1
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        },
+        "after": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6"
+          ],
+          "discard": [],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "B0",
+                "D1",
+                "A0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 3,
+              "gainHistory": 3,
+              "loseHistory": 0
+            },
+            "B": {
+              "h": [
+                "D8",
+                "D7"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 2,
+              "gainHistory": 1,
+              "loseHistory": 1
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        },
+        "gainEventCards": [],
+        "physicalNoDuplicate": true
+      },
+      {
+        "case": "visible gain across owner",
+        "before": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6"
+          ],
+          "discard": [],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "B0",
+                "D1",
+                "A0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 3,
+              "gainHistory": 3,
+              "loseHistory": 0
+            },
+            "B": {
+              "h": [
+                "D8",
+                "D7"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 2,
+              "gainHistory": 1,
+              "loseHistory": 1
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        },
+        "after": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6"
+          ],
+          "discard": [],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "B0",
+                "D1"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 3,
+              "gainHistory": 3,
+              "loseHistory": 1
+            },
+            "B": {
+              "h": [
+                "A0",
+                "D8",
+                "D7"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 3,
+              "gainHistory": 2,
+              "loseHistory": 1
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        },
+        "known": {
+          "owner": "B",
+          "position": "h",
+          "viewers": [
+            true,
+            true,
+            false
+          ],
+          "removing": false
+        },
+        "eventVisible": true,
+        "relatedLoseVisible": true,
+        "persistentPublicKnowledge": false
+      },
+      {
+        "case": "discard with different discarder",
+        "before": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6"
+          ],
+          "discard": [],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "B0",
+                "D1"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 3,
+              "gainHistory": 3,
+              "loseHistory": 1
+            },
+            "B": {
+              "h": [
+                "A0",
+                "D8",
+                "D7"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 3,
+              "gainHistory": 2,
+              "loseHistory": 1
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        },
+        "after": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6"
+          ],
+          "discard": [
+            "A0"
+          ],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "B0",
+                "D1"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 3,
+              "gainHistory": 3,
+              "loseHistory": 1
+            },
+            "B": {
+              "h": [
+                "D8",
+                "D7"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 3,
+              "gainHistory": 2,
+              "loseHistory": 2
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        },
+        "discarder": "A",
+        "relatedLose": "lose",
+        "known": {
+          "owner": null,
+          "position": "d",
+          "viewers": [
+            false,
+            false,
+            false
+          ],
+          "removing": true
+        }
+      },
+      {
+        "case": "wrong owner lose source filter",
+        "before": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6"
+          ],
+          "discard": [
+            "A0"
+          ],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "B0",
+                "D1"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 3,
+              "gainHistory": 3,
+              "loseHistory": 1
+            },
+            "B": {
+              "h": [
+                "D8",
+                "D7"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 3,
+              "gainHistory": 2,
+              "loseHistory": 2
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        },
+        "after": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6"
+          ],
+          "discard": [
+            "A0"
+          ],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "B0",
+                "D1"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 3,
+              "gainHistory": 3,
+              "loseHistory": 1
+            },
+            "B": {
+              "h": [
+                "D8",
+                "D7"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 3,
+              "gainHistory": 2,
+              "loseHistory": 2
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        },
+        "dequeued": true
+      },
+      {
+        "case": "duplicate same entity lose source observation",
+        "before": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6"
+          ],
+          "discard": [
+            "A0"
+          ],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "B0",
+                "D1"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 3,
+              "gainHistory": 3,
+              "loseHistory": 1
+            },
+            "B": {
+              "h": [
+                "D8",
+                "D7"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 3,
+              "gainHistory": 2,
+              "loseHistory": 2
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        },
+        "after": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6"
+          ],
+          "discard": [
+            "A0",
+            "D1"
+          ],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "B0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 3,
+              "gainHistory": 3,
+              "loseHistory": 2
+            },
+            "B": {
+              "h": [
+                "D8",
+                "D7"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 3,
+              "gainHistory": 2,
+              "loseHistory": 2
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        },
+        "reportedCards": [
+          "D1",
+          "D1"
+        ],
+        "reportedHandCards": [
+          "D1"
+        ],
+        "physicalNoDuplicate": true
+      }
+    ],
+    "triggerObservations": [
+      {
+        "trigger": "drawBefore",
+        "event": "fixture_probe_drawBefore",
+        "parent": "trigger",
+        "sourceEvent": "draw",
+        "actor": "A",
+        "zones": {
+          "pile": [
+            "D1",
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6",
+            "D7",
+            "D8"
+          ],
+          "discard": [],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "A0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            },
+            "B": {
+              "h": [
+                "B0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        }
+      },
+      {
+        "trigger": "drawBegin",
+        "event": "fixture_probe_drawBegin",
+        "parent": "trigger",
+        "sourceEvent": "draw",
+        "actor": "A",
+        "zones": {
+          "pile": [
+            "D1",
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6",
+            "D7",
+            "D8"
+          ],
+          "discard": [],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "A0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            },
+            "B": {
+              "h": [
+                "B0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        }
+      },
+      {
+        "trigger": "gainBefore",
+        "event": "fixture_probe_gainBefore",
+        "parent": "trigger",
+        "sourceEvent": "gain",
+        "actor": "A",
+        "zones": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6",
+            "D7",
+            "D8"
+          ],
+          "discard": [],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "A0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            },
+            "B": {
+              "h": [
+                "B0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": [
+            "D1"
+          ]
+        }
+      },
+      {
+        "trigger": "gainBegin",
+        "event": "fixture_probe_gainBegin",
+        "parent": "trigger",
+        "sourceEvent": "gain",
+        "actor": "A",
+        "zones": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6",
+            "D7",
+            "D8"
+          ],
+          "discard": [],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "A0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            },
+            "B": {
+              "h": [
+                "B0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": [
+            "D1"
+          ]
+        }
+      },
+      {
+        "trigger": "gainAfter",
+        "event": "fixture_probe_gainAfter",
+        "parent": "trigger",
+        "sourceEvent": "gain",
+        "actor": "A",
+        "zones": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6",
+            "D7",
+            "D8"
+          ],
+          "discard": [],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "D1",
+                "A0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 1,
+              "gainHistory": 1,
+              "loseHistory": 0
+            },
+            "B": {
+              "h": [
+                "B0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        }
+      },
+      {
+        "trigger": "drawAfter",
+        "event": "fixture_probe_drawAfter",
+        "parent": "trigger",
+        "sourceEvent": "draw",
+        "actor": "A",
+        "zones": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6",
+            "D7",
+            "D8"
+          ],
+          "discard": [],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "D1",
+                "A0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 1,
+              "gainHistory": 1,
+              "loseHistory": 0
+            },
+            "B": {
+              "h": [
+                "B0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        }
+      },
+      {
+        "trigger": "drawBefore",
+        "event": "fixture_probe_drawBefore",
+        "parent": "trigger",
+        "sourceEvent": "draw",
+        "actor": "B",
+        "zones": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6",
+            "D7",
+            "D8"
+          ],
+          "discard": [],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "D1",
+                "A0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 1,
+              "gainHistory": 1,
+              "loseHistory": 0
+            },
+            "B": {
+              "h": [
+                "B0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        }
+      },
+      {
+        "trigger": "drawBegin",
+        "event": "fixture_probe_drawBegin",
+        "parent": "trigger",
+        "sourceEvent": "draw",
+        "actor": "B",
+        "zones": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6",
+            "D7",
+            "D8"
+          ],
+          "discard": [],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "D1",
+                "A0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 1,
+              "gainHistory": 1,
+              "loseHistory": 0
+            },
+            "B": {
+              "h": [
+                "B0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        }
+      },
+      {
+        "trigger": "gainBefore",
+        "event": "fixture_probe_gainBefore",
+        "parent": "trigger",
+        "sourceEvent": "gain",
+        "actor": "B",
+        "zones": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6"
+          ],
+          "discard": [],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "D1",
+                "A0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 1,
+              "gainHistory": 1,
+              "loseHistory": 0
+            },
+            "B": {
+              "h": [
+                "B0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": [
+            "D7",
+            "D8"
+          ]
+        }
+      },
+      {
+        "trigger": "gainBegin",
+        "event": "fixture_probe_gainBegin",
+        "parent": "trigger",
+        "sourceEvent": "gain",
+        "actor": "B",
+        "zones": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6"
+          ],
+          "discard": [],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "D1",
+                "A0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 1,
+              "gainHistory": 1,
+              "loseHistory": 0
+            },
+            "B": {
+              "h": [
+                "B0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": [
+            "D7",
+            "D8"
+          ]
+        }
+      },
+      {
+        "trigger": "gainAfter",
+        "event": "fixture_probe_gainAfter",
+        "parent": "trigger",
+        "sourceEvent": "gain",
+        "actor": "B",
+        "zones": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6"
+          ],
+          "discard": [],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "D1",
+                "A0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 1,
+              "gainHistory": 1,
+              "loseHistory": 0
+            },
+            "B": {
+              "h": [
+                "D8",
+                "D7",
+                "B0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 2,
+              "gainHistory": 1,
+              "loseHistory": 0
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        }
+      },
+      {
+        "trigger": "drawAfter",
+        "event": "fixture_probe_drawAfter",
+        "parent": "trigger",
+        "sourceEvent": "draw",
+        "actor": "B",
+        "zones": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6"
+          ],
+          "discard": [],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "D1",
+                "A0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 1,
+              "gainHistory": 1,
+              "loseHistory": 0
+            },
+            "B": {
+              "h": [
+                "D8",
+                "D7",
+                "B0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 2,
+              "gainHistory": 1,
+              "loseHistory": 0
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        }
+      },
+      {
+        "trigger": "drawBefore",
+        "event": "fixture_probe_drawBefore",
+        "parent": "trigger",
+        "sourceEvent": "draw",
+        "actor": "A",
+        "zones": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6"
+          ],
+          "discard": [],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "D1",
+                "A0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 1,
+              "gainHistory": 1,
+              "loseHistory": 0
+            },
+            "B": {
+              "h": [
+                "D8",
+                "D7",
+                "B0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 2,
+              "gainHistory": 1,
+              "loseHistory": 0
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        }
+      },
+      {
+        "trigger": "drawBegin",
+        "event": "fixture_probe_drawBegin",
+        "parent": "trigger",
+        "sourceEvent": "draw",
+        "actor": "A",
+        "zones": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6"
+          ],
+          "discard": [],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "D1",
+                "A0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 1,
+              "gainHistory": 1,
+              "loseHistory": 0
+            },
+            "B": {
+              "h": [
+                "D8",
+                "D7",
+                "B0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 2,
+              "gainHistory": 1,
+              "loseHistory": 0
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        }
+      },
+      {
+        "trigger": "drawCancelled",
+        "event": "fixture_probe_drawCancelled",
+        "parent": "trigger",
+        "sourceEvent": "draw",
+        "actor": "A",
+        "zones": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6"
+          ],
+          "discard": [],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "D1",
+                "A0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 1,
+              "gainHistory": 1,
+              "loseHistory": 0
+            },
+            "B": {
+              "h": [
+                "D8",
+                "D7",
+                "B0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 2,
+              "gainHistory": 1,
+              "loseHistory": 0
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        }
+      },
+      {
+        "trigger": "gainBefore",
+        "event": "fixture_probe_gainBefore",
+        "parent": "trigger",
+        "sourceEvent": "gain",
+        "actor": "A",
+        "zones": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6"
+          ],
+          "discard": [],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "D1",
+                "A0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 1,
+              "gainHistory": 1,
+              "loseHistory": 0
+            },
+            "B": {
+              "h": [
+                "D8",
+                "D7",
+                "B0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 2,
+              "gainHistory": 1,
+              "loseHistory": 0
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        }
+      },
+      {
+        "trigger": "gainBegin",
+        "event": "fixture_probe_gainBegin",
+        "parent": "trigger",
+        "sourceEvent": "gain",
+        "actor": "A",
+        "zones": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6"
+          ],
+          "discard": [],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "D1",
+                "A0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 1,
+              "gainHistory": 1,
+              "loseHistory": 0
+            },
+            "B": {
+              "h": [
+                "D8",
+                "D7",
+                "B0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 2,
+              "gainHistory": 1,
+              "loseHistory": 0
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        }
+      },
+      {
+        "trigger": "loseBefore",
+        "event": "fixture_probe_loseBefore",
+        "parent": "trigger",
+        "sourceEvent": "lose",
+        "actor": "B",
+        "zones": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6"
+          ],
+          "discard": [],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "D1",
+                "A0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 1,
+              "gainHistory": 1,
+              "loseHistory": 0
+            },
+            "B": {
+              "h": [
+                "D8",
+                "D7",
+                "B0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 2,
+              "gainHistory": 1,
+              "loseHistory": 0
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        }
+      },
+      {
+        "trigger": "loseAfter",
+        "event": "fixture_probe_loseAfter",
+        "parent": "trigger",
+        "sourceEvent": "lose",
+        "actor": "B",
+        "zones": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6"
+          ],
+          "discard": [],
+          "special": [
+            "B0"
+          ],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "D1",
+                "A0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 1,
+              "gainHistory": 1,
+              "loseHistory": 0
+            },
+            "B": {
+              "h": [
+                "D8",
+                "D7"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 2,
+              "gainHistory": 1,
+              "loseHistory": 1
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        }
+      },
+      {
+        "trigger": "gainAfter",
+        "event": "fixture_probe_gainAfter",
+        "parent": "trigger",
+        "sourceEvent": "gain",
+        "actor": "A",
+        "zones": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6"
+          ],
+          "discard": [],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "B0",
+                "D1",
+                "A0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 2,
+              "gainHistory": 2,
+              "loseHistory": 0
+            },
+            "B": {
+              "h": [
+                "D8",
+                "D7"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 2,
+              "gainHistory": 1,
+              "loseHistory": 1
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        }
+      },
+      {
+        "trigger": "gainBefore",
+        "event": "fixture_probe_gainBefore",
+        "parent": "trigger",
+        "sourceEvent": "gain",
+        "actor": "A",
+        "zones": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6"
+          ],
+          "discard": [],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "B0",
+                "D1",
+                "A0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 2,
+              "gainHistory": 2,
+              "loseHistory": 0
+            },
+            "B": {
+              "h": [
+                "D8",
+                "D7"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 2,
+              "gainHistory": 1,
+              "loseHistory": 1
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        }
+      },
+      {
+        "trigger": "gainBegin",
+        "event": "fixture_probe_gainBegin",
+        "parent": "trigger",
+        "sourceEvent": "gain",
+        "actor": "A",
+        "zones": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6"
+          ],
+          "discard": [],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "B0",
+                "D1",
+                "A0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 2,
+              "gainHistory": 2,
+              "loseHistory": 0
+            },
+            "B": {
+              "h": [
+                "D8",
+                "D7"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 2,
+              "gainHistory": 1,
+              "loseHistory": 1
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        }
+      },
+      {
+        "trigger": "gainAfter",
+        "event": "fixture_probe_gainAfter",
+        "parent": "trigger",
+        "sourceEvent": "gain",
+        "actor": "A",
+        "zones": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6"
+          ],
+          "discard": [],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "B0",
+                "D1",
+                "A0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 3,
+              "gainHistory": 3,
+              "loseHistory": 0
+            },
+            "B": {
+              "h": [
+                "D8",
+                "D7"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 2,
+              "gainHistory": 1,
+              "loseHistory": 1
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        }
+      },
+      {
+        "trigger": "gainBefore",
+        "event": "fixture_probe_gainBefore",
+        "parent": "trigger",
+        "sourceEvent": "gain",
+        "actor": "B",
+        "zones": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6"
+          ],
+          "discard": [],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "B0",
+                "D1",
+                "A0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 3,
+              "gainHistory": 3,
+              "loseHistory": 0
+            },
+            "B": {
+              "h": [
+                "D8",
+                "D7"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 2,
+              "gainHistory": 1,
+              "loseHistory": 1
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        }
+      },
+      {
+        "trigger": "gainBegin",
+        "event": "fixture_probe_gainBegin",
+        "parent": "trigger",
+        "sourceEvent": "gain",
+        "actor": "B",
+        "zones": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6"
+          ],
+          "discard": [],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "B0",
+                "D1",
+                "A0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 3,
+              "gainHistory": 3,
+              "loseHistory": 0
+            },
+            "B": {
+              "h": [
+                "D8",
+                "D7"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 2,
+              "gainHistory": 1,
+              "loseHistory": 1
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        }
+      },
+      {
+        "trigger": "loseBefore",
+        "event": "fixture_probe_loseBefore",
+        "parent": "trigger",
+        "sourceEvent": "lose",
+        "actor": "A",
+        "zones": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6"
+          ],
+          "discard": [],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "B0",
+                "D1",
+                "A0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 3,
+              "gainHistory": 3,
+              "loseHistory": 0
+            },
+            "B": {
+              "h": [
+                "D8",
+                "D7"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 2,
+              "gainHistory": 1,
+              "loseHistory": 1
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        }
+      },
+      {
+        "trigger": "loseAfter",
+        "event": "fixture_probe_loseAfter",
+        "parent": "trigger",
+        "sourceEvent": "lose",
+        "actor": "A",
+        "zones": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6"
+          ],
+          "discard": [],
+          "special": [
+            "A0"
+          ],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "B0",
+                "D1"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 3,
+              "gainHistory": 3,
+              "loseHistory": 1
+            },
+            "B": {
+              "h": [
+                "D8",
+                "D7"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 2,
+              "gainHistory": 1,
+              "loseHistory": 1
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        }
+      },
+      {
+        "trigger": "gainAfter",
+        "event": "fixture_probe_gainAfter",
+        "parent": "trigger",
+        "sourceEvent": "gain",
+        "actor": "B",
+        "zones": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6"
+          ],
+          "discard": [],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "B0",
+                "D1"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 3,
+              "gainHistory": 3,
+              "loseHistory": 1
+            },
+            "B": {
+              "h": [
+                "A0",
+                "D8",
+                "D7"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 3,
+              "gainHistory": 2,
+              "loseHistory": 1
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        }
+      },
+      {
+        "trigger": "discardBefore",
+        "event": "fixture_probe_discardBefore",
+        "parent": "trigger",
+        "sourceEvent": "discard",
+        "actor": "B",
+        "zones": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6"
+          ],
+          "discard": [],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "B0",
+                "D1"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 3,
+              "gainHistory": 3,
+              "loseHistory": 1
+            },
+            "B": {
+              "h": [
+                "A0",
+                "D8",
+                "D7"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 3,
+              "gainHistory": 2,
+              "loseHistory": 1
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        }
+      },
+      {
+        "trigger": "loseBefore",
+        "event": "fixture_probe_loseBefore",
+        "parent": "trigger",
+        "sourceEvent": "lose",
+        "actor": "B",
+        "zones": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6"
+          ],
+          "discard": [],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "B0",
+                "D1"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 3,
+              "gainHistory": 3,
+              "loseHistory": 1
+            },
+            "B": {
+              "h": [
+                "A0",
+                "D8",
+                "D7"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 3,
+              "gainHistory": 2,
+              "loseHistory": 1
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        }
+      },
+      {
+        "trigger": "loseAfter",
+        "event": "fixture_probe_loseAfter",
+        "parent": "trigger",
+        "sourceEvent": "lose",
+        "actor": "B",
+        "zones": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6"
+          ],
+          "discard": [
+            "A0"
+          ],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "B0",
+                "D1"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 3,
+              "gainHistory": 3,
+              "loseHistory": 1
+            },
+            "B": {
+              "h": [
+                "D8",
+                "D7"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 3,
+              "gainHistory": 2,
+              "loseHistory": 2
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        }
+      },
+      {
+        "trigger": "discard",
+        "event": "fixture_probe_discard",
+        "parent": "trigger",
+        "sourceEvent": "discard",
+        "actor": "B",
+        "zones": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6"
+          ],
+          "discard": [
+            "A0"
+          ],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "B0",
+                "D1"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 3,
+              "gainHistory": 3,
+              "loseHistory": 1
+            },
+            "B": {
+              "h": [
+                "D8",
+                "D7"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 3,
+              "gainHistory": 2,
+              "loseHistory": 2
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        }
+      },
+      {
+        "trigger": "discardAfter",
+        "event": "fixture_probe_discardAfter",
+        "parent": "trigger",
+        "sourceEvent": "discard",
+        "actor": "B",
+        "zones": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6"
+          ],
+          "discard": [
+            "A0"
+          ],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "B0",
+                "D1"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 3,
+              "gainHistory": 3,
+              "loseHistory": 1
+            },
+            "B": {
+              "h": [
+                "D8",
+                "D7"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 3,
+              "gainHistory": 2,
+              "loseHistory": 2
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        }
+      },
+      {
+        "trigger": "loseBefore",
+        "event": "fixture_probe_loseBefore",
+        "parent": "trigger",
+        "sourceEvent": "lose",
+        "actor": "A",
+        "zones": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6"
+          ],
+          "discard": [
+            "A0"
+          ],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "B0",
+                "D1"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 3,
+              "gainHistory": 3,
+              "loseHistory": 1
+            },
+            "B": {
+              "h": [
+                "D8",
+                "D7"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 3,
+              "gainHistory": 2,
+              "loseHistory": 2
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        }
+      },
+      {
+        "trigger": "loseAfter",
+        "event": "fixture_probe_loseAfter",
+        "parent": "trigger",
+        "sourceEvent": "lose",
+        "actor": "A",
+        "zones": {
+          "pile": [
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6"
+          ],
+          "discard": [
+            "A0",
+            "D1"
+          ],
+          "special": [],
+          "ordering": [],
+          "players": {
+            "A": {
+              "h": [
+                "B0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 3,
+              "gainHistory": 3,
+              "loseHistory": 2
+            },
+            "B": {
+              "h": [
+                "D8",
+                "D7"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 3,
+              "gainHistory": 2,
+              "loseHistory": 2
+            },
+            "C": {
+              "h": [
+                "C0"
+              ],
+              "s": [],
+              "e": [],
+              "j": [],
+              "x": [],
+              "gainStat": 0,
+              "gainHistory": 0,
+              "loseHistory": 0
+            }
+          },
+          "detached": []
+        }
+      }
+    ],
+    "presentation": [
+      {
+        "name": "updateRoundNumber",
+        "argc": 2
+      },
+      {
+        "name": "updateRoundNumber",
+        "argc": 2
+      },
+      {
+        "name": "updateRoundNumber",
+        "argc": 2
+      },
+      {
+        "name": "updatehl",
+        "argc": 0
+      },
+      {
+        "name": "updateRoundNumber",
+        "argc": 2
+      },
+      {
+        "name": "updatej",
+        "argc": 1
+      },
+      {
+        "name": "updatehl",
+        "argc": 0
+      },
+      {
+        "name": "updatehl",
+        "argc": 0
+      },
+      {
+        "name": "updatehl",
+        "argc": 0
+      },
+      {
+        "name": "updatej",
+        "argc": 1
+      },
+      {
+        "name": "updatej",
+        "argc": 1
+      },
+      {
+        "name": "updatehl",
+        "argc": 0
+      },
+      {
+        "name": "updatej",
+        "argc": 1
+      }
+    ],
+    "scope": "isolated native source physical cards, actual event loop and source content; synthetic board and explicitly bounded display adapter; no whole App",
+    "fullApplicationBootstrap": false,
+    "final": {
+      "pile": [
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6"
+      ],
+      "discard": [
+        "A0",
+        "D1"
+      ],
+      "special": [],
+      "ordering": [],
+      "players": {
+        "A": {
+          "h": [
+            "B0"
+          ],
+          "s": [],
+          "e": [],
+          "j": [],
+          "x": [],
+          "gainStat": 3,
+          "gainHistory": 3,
+          "loseHistory": 2
+        },
+        "B": {
+          "h": [
+            "D8",
+            "D7"
+          ],
+          "s": [],
+          "e": [],
+          "j": [],
+          "x": [],
+          "gainStat": 3,
+          "gainHistory": 2,
+          "loseHistory": 2
+        },
+        "C": {
+          "h": [
+            "C0"
+          ],
+          "s": [],
+          "e": [],
+          "j": [],
+          "x": [],
+          "gainStat": 0,
+          "gainHistory": 0,
+          "loseHistory": 0
+        }
+      },
+      "detached": []
+    },
+    "history": [
+      {
+        "name": "fixtureRoot",
+        "player": "A",
+        "source": "A",
+        "parent": null,
+        "trigger": null,
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "draw",
+        "player": "A",
+        "source": "A",
+        "parent": "fixtureRoot",
+        "trigger": null,
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "draw",
+        "trigger": "drawBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "drawBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_probe_drawBefore",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "drawBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "draw",
+        "trigger": "drawBegin",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "drawBegin",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_probe_drawBegin",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "drawBegin",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "gain",
+        "player": "A",
+        "source": null,
+        "parent": "draw",
+        "trigger": null,
+        "type": null,
+        "cards": [
+          "D1"
+        ],
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "gain",
+        "trigger": "gainBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "gainBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_probe_gainBefore",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "gainBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "gain",
+        "trigger": "gainBegin",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "gainBegin",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_probe_gainBegin",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "gainBegin",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "gain",
+        "trigger": "gainAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "gainAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_probe_gainAfter",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "gainAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "draw",
+        "trigger": "drawAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "drawAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_probe_drawAfter",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "drawAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "draw",
+        "player": "B",
+        "source": "A",
+        "parent": "fixtureRoot",
+        "trigger": null,
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "draw",
+        "trigger": "drawBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "drawBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_probe_drawBefore",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "drawBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "draw",
+        "trigger": "drawBegin",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "drawBegin",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_probe_drawBegin",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "drawBegin",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "gain",
+        "player": "B",
+        "source": null,
+        "parent": "draw",
+        "trigger": null,
+        "type": null,
+        "cards": [
+          "D8",
+          "D7"
+        ],
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "gain",
+        "trigger": "gainBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "gainBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_probe_gainBefore",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "gainBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "gain",
+        "trigger": "gainBegin",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "gainBegin",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_probe_gainBegin",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "gainBegin",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "gain",
+        "trigger": "gainAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "gainAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_probe_gainAfter",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "gainAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "draw",
+        "trigger": "drawAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "drawAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_probe_drawAfter",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "drawAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "draw",
+        "player": "A",
+        "source": "A",
+        "parent": "fixtureRoot",
+        "trigger": null,
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": true
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "draw",
+        "trigger": "drawBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "drawBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_probe_drawBefore",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "drawBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "draw",
+        "trigger": "drawBegin",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "drawBegin",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_probe_drawBegin",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "drawBegin",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "draw",
+        "trigger": "drawCancelled",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "drawCancelled",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_probe_drawCancelled",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "drawCancelled",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "gain",
+        "player": "A",
+        "source": "B",
+        "parent": "fixtureRoot",
+        "trigger": null,
+        "type": null,
+        "cards": [
+          "B0"
+        ],
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "gain",
+        "trigger": "gainBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "gainBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_probe_gainBefore",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "gainBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "gain",
+        "trigger": "gainBegin",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "gainBegin",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_probe_gainBegin",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "gainBegin",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "lose",
+        "player": "B",
+        "source": null,
+        "parent": "gain",
+        "trigger": null,
+        "type": "gain",
+        "cards": [
+          "B0"
+        ],
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "lose",
+        "trigger": "loseBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "loseBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_probe_loseBefore",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "loseBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "lose",
+        "trigger": "loseAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "loseAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_probe_loseAfter",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "loseAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "gain",
+        "trigger": "gainAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "gainAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_probe_gainAfter",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "gainAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "gain",
+        "player": "A",
+        "source": null,
+        "parent": "fixtureRoot",
+        "trigger": null,
+        "type": null,
+        "cards": [],
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "gain",
+        "trigger": "gainBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "gainBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_probe_gainBefore",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "gainBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "gain",
+        "trigger": "gainBegin",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "gainBegin",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_probe_gainBegin",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "gainBegin",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "gain",
+        "trigger": "gainAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "gainAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_probe_gainAfter",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "gainAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "gain",
+        "player": "B",
+        "source": "A",
+        "parent": "fixtureRoot",
+        "trigger": null,
+        "type": null,
+        "cards": [
+          "A0"
+        ],
+        "visible": true,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "gain",
+        "trigger": "gainBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "gainBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_probe_gainBefore",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "gainBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "gain",
+        "trigger": "gainBegin",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "gainBegin",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_probe_gainBegin",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "gainBegin",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "lose",
+        "player": "A",
+        "source": null,
+        "parent": "gain",
+        "trigger": null,
+        "type": "gain",
+        "cards": [
+          "A0"
+        ],
+        "visible": true,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "lose",
+        "trigger": "loseBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "loseBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_probe_loseBefore",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "loseBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "lose",
+        "trigger": "loseAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "loseAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_probe_loseAfter",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "loseAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "gain",
+        "trigger": "gainAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "gainAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_probe_gainAfter",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "gainAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "discard",
+        "player": "B",
+        "source": null,
+        "parent": "fixtureRoot",
+        "trigger": null,
+        "type": null,
+        "cards": [
+          "A0"
+        ],
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "discard",
+        "trigger": "discardBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "discardBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_probe_discardBefore",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "discardBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "lose",
+        "player": "B",
+        "source": null,
+        "parent": "discard",
+        "trigger": null,
+        "type": "discard",
+        "cards": [
+          "A0"
+        ],
+        "visible": true,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "lose",
+        "trigger": "loseBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "loseBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_probe_loseBefore",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "loseBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "lose",
+        "trigger": "loseAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "loseAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_probe_loseAfter",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "loseAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "discard",
+        "trigger": "discard",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "discard",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_probe_discard",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "discard",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "discard",
+        "trigger": "discardAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "discardAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_probe_discardAfter",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "discardAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "lose",
+        "player": "A",
+        "source": null,
+        "parent": "fixtureRoot",
+        "trigger": null,
+        "type": null,
+        "cards": [
+          "D1",
+          "D1"
+        ],
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "lose",
+        "trigger": "loseBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "loseBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_probe_loseBefore",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "loseBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "lose",
+        "trigger": "loseAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "loseAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_probe_loseAfter",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "loseAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      }
+    ],
+    "moves": [
+      {
+        "name": "lose",
+        "player": "B",
+        "parent": "gain",
+        "cards": [
+          "B0"
+        ],
+        "hs": [
+          "B0"
+        ],
+        "type": "gain",
+        "destination": "special",
+        "visible": false
+      },
+      {
+        "name": "lose",
+        "player": "A",
+        "parent": "gain",
+        "cards": [
+          "A0"
+        ],
+        "hs": [
+          "A0"
+        ],
+        "type": "gain",
+        "destination": "special",
+        "visible": true
+      },
+      {
+        "name": "lose",
+        "player": "B",
+        "parent": "discard",
+        "cards": [
+          "A0"
+        ],
+        "hs": [
+          "A0"
+        ],
+        "type": "discard",
+        "destination": "discard",
+        "visible": true
+      },
+      {
+        "name": "lose",
+        "player": "A",
+        "parent": "fixtureRoot",
+        "cards": [
+          "D1",
+          "D1"
+        ],
+        "hs": [
+          "D1"
+        ],
+        "type": null,
+        "destination": "discard",
+        "visible": false
+      }
+    ],
+    "physicalUniverse": {
+      "count": 11,
+      "distinctIds": 11,
+      "labels": [
+        "A0",
+        "B0",
+        "C0",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8"
+      ],
+      "stableFinal": true
+    },
+    "realNativeClasses": true
+  },
+  "notes": [
+    "Raw get.cards and bottomCards are writes even with putBack; set original metadata c.",
+    "Draw/Gain source trigger windows observe detached entities before gain commits. Atomic invariant must preserve explicit transient logical zone and equivalent event ordering.",
+    "Visible movement event and lasting isKnownBy policy are distinct. Discard position d with isKnownBy false does not prove UI visibility/private status.",
+    "Same-owner gain increments history/stat even if unchanged physical state.",
+    "Duplicate request event.cards preserves multiplicity distinct from physical movement/hs. External request authority differs from source internal behavior."
+  ]
+}
