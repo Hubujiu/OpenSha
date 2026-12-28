@@ -20,3 +20,22 @@ gains the new `rule#9` 咆哮 entry and a newly encoded save carries the new rul
 identity. The test rejects unknown signatures, changed scenario content,
 custom packs, changed old rules, and noncanonical or illegal commands. These
 files should not be regenerated with the new runtime to make a failing test pass.
+
+## Guan complete-match fixture
+
+`legacy-stock-guan-save.json` is the original `verify-guan.mjs` seed 0 game:
+283 canonical commands, 毌丘俭 in seat 4, ending in 主忠. It was captured by
+running `newMatch(pilotIdentity(5, guan), 0)` and the unchanged `guanDecision`
+driver to completion in a separate, code-only sparse checkout of the same
+`ab1611c3ee12f29cc093ddf16306abdce7dc0f68` commit. Its SHA-256 is the original
+verification gate's `0d5e2babfba41de1d5194a39c11d7e14fda555a76d4bbc683d7dc8436bb74386`.
+
+`legacy-stock-guan-expectation.json` records hashes produced from that original
+engine's 284 wire frames, complete private terminal state, and five public
+views. Canonical hashes sort object keys and retain array order. The upgraded
+save preserves the seed, scenario and every command; its only serialized
+change is the stock rules identity. The audited state difference is the added
+rule and label, including `abilityTitles["rule#9"]` in public views. The verifier
+pins this exact rule delta before comparing the original behavior hashes, then
+requires both synchronous and asynchronous old-save replay to equal the live
+current match. The new full-save hash remains pinned separately.

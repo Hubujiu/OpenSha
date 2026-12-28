@@ -1,10 +1,11 @@
 import {trackPilot,reportPilot} from "./hero-evidence.mjs";
 import {spawnSync} from "node:child_process";
-import {mkdirSync,writeFileSync} from "node:fs";
+import {mkdirSync,readFileSync,writeFileSync} from "node:fs";
 import assert from "node:assert/strict";
-import {newMatch,encode,submit,trySubmit,restore,checkState,perspective} from "../engine/index.ts";
+import {newMatch,encode,submit,trySubmit,restore,restoreAsync,checkState,perspective} from "../engine/index.ts";
 import {command,project} from "../engine/kernel.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
+import {legacyStockMigration} from "../content/legacy-stock-pack.ts";
 
 mkdirSync(".nsh/verify",{recursive:true});
 function verify(key,traces,negative=null){
@@ -176,7 +177,45 @@ for(const [index,name,corrupt] of counterexamples){
 }
 Object.assign(report,{moves:m.state.revision,result:m.state.result,lean:"accepted",leanRejected:counterexamples.map(a=>a[1]),
   saveSha256:digest(encode(m)),traceSha256:digest(JSON.stringify(trace)+"\n")});
-assert.equal(report.saveSha256,"0d5e2babfba41de1d5194a39c11d7e14fda555a76d4bbc683d7dc8436bb74386","#60 seed 0 save changed");
+// The original ab1611c engine independently produced this exact 283-command
+// fixture. Authenticate it before allowing the reviewed stock-rule upgrade.
+const legacySaved=readFileSync(new URL("./fixtures/unified/legacy-stock-guan-save.json",import.meta.url),"utf8");
+const legacyExpected=JSON.parse(readFileSync(new URL("./fixtures/unified/legacy-stock-guan-expectation.json",import.meta.url),"utf8"));
+assert.equal(legacyExpected.sourceCommit,"ab1611c3ee12f29cc093ddf16306abdce7dc0f68");
+assert.equal(legacyExpected.saveSha256,"0d5e2babfba41de1d5194a39c11d7e14fda555a76d4bbc683d7dc8436bb74386");
+assert.equal(digest(legacySaved),legacyExpected.saveSha256,"#60 original fixture changed");
+const saved=encode(m),{rules:previousRules,...previousBody}=JSON.parse(legacySaved),{rules:nextRules,...nextBody}=JSON.parse(saved);
+assert.notEqual(nextRules,previousRules,"#60 expected a stock-rule version change");
+assert.deepEqual(nextBody,previousBody,"#60 seed, scenario, or canonical commands changed");
+// Object-key order is not game behavior. Preserve array order while comparing
+// every original wire frame, the private terminal state, and all public views.
+const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==="object"?
+  Object.fromEntries(Object.entries(v).sort(([a],[b])=>a<b?-1:a>b?1:0).map(([k,x])=>[k,canonical(x)])):v;
+const canonicalDigest=v=>digest(JSON.stringify(canonical(v)));
+const previousTrace=structuredClone(trace),stock=legacyStockMigration.source;
+for(const frame of [previousTrace.initial,...previousTrace.moves.map(x=>x.next)]){
+  assert.deepEqual(frame.book,[...stock.rules,...legacyStockMigration.addedRules],"#60 unexpected stock-rule delta");
+  frame.book=frame.book.slice(0,stock.rules.length);
+}
+assert.equal(canonicalDigest(previousTrace),legacyExpected.canonicalTraceSha256,"#60 original wire behavior changed");
+const {rules:currentRules,...stateWithoutRules}=m.state;
+assert.deepEqual(currentRules.labels.slice(0,stock.labels.length),stock.labels);
+assert.equal(currentRules.labels.length,stock.labels.length+1);
+assert.equal(canonicalDigest(stateWithoutRules),legacyExpected.canonicalStateWithoutRulesSha256,"#60 private state changed");
+const previousViews=m.state.players.map((_,i)=>structuredClone(perspective(m.state,i)));
+for(const view of previousViews){
+  assert.equal(view.abilityTitles["rule#9"],"咆哮");
+  delete view.abilityTitles["rule#9"];
+}
+assert.equal(canonicalDigest(previousViews),legacyExpected.canonicalViewsSha256,"#60 public behavior changed");
+for(const upgraded of [restore(mode,legacySaved),await restoreAsync(mode,legacySaved)]){
+  assert.deepEqual(upgraded.state,m.state,"#60 old save did not replay to the current state");
+  assert.deepEqual(upgraded.moves,m.moves);
+  assert.equal(encode(upgraded),saved);
+}
+assert.equal(report.saveSha256,"906d18652d33ebb9730e2fee78fd6beb867007453410846f10d64d56b862eb50","#60 upgraded seed 0 save changed");
+report.legacyStock={sourceCommit:legacyExpected.sourceCommit,saveSha256:legacyExpected.saveSha256,
+  wireFrames:previousTrace.moves.length+1,sync:true,async:true};
 writeFileSync(".nsh/verify/"+guan+".candidate.json",JSON.stringify(report,null,2)+"\n");
 console.log(report.moves,report.result,report.traceSha256,report.saveSha256);
 reportPilot(mode,[trace]);
