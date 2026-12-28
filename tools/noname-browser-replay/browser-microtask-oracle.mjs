@@ -47,35 +47,38 @@ try{
    return {receipt,trace,pre,post,transport:replay.transport()};
   }catch(e){replay.restore();throw e;}
  }
- let recorded=null,again=null;
- for(let i=0;i<2;i++){const value=await run(i?recorded.receipt:null);if(i)again=value;else recorded=value;}
- equal(recorded.receipt,again.receipt,"same actual native tape");
- equal(recorded.trace,again.trace,"native trace order");
- const schedules=recorded.receipt.entries.filter(e=>e.kind==="host-microtask-schedule");
- const fires=recorded.receipt.entries.filter(e=>e.kind==="host-microtask-fire");
- const source=schedules.filter(e=>e.value.source.site.includes("/noname/ui/create/index.js:1558:"));
- equal(source.length,1,"source cache should schedule once across two actual dialogs");
- equal(schedules.length,4,"four actual callbacks (one source, three fixture)");
- equal(fires.map(e=>e.value.token),[1,2,3,4],"native FIFO including nested");
- // Malformed replay tapes are re-signed to test semantics, not merely digest checks.
+ let recorded=null,again=null,schedules=[],fires=[],source=[],negatives=[];
  async function resign(receipt){const copy=JSON.parse(JSON.stringify(receipt));copy.digest=await sha256(JSON.stringify({identity:copy.identity,entries:copy.entries}));return copy;}
- const negatives=[];
- for(const type of ["wrong-site","wrong-order","extra-schedule","duplicate-fire"]){
-  const bad=JSON.parse(JSON.stringify(recorded.receipt));
-  if(type==="wrong-site")bad.entries[source[0].ordinal].value.source.site="/unknown:1:1";
-  if(type==="wrong-order"){const first=bad.entries.find(e=>e.kind==="host-microtask-fire");first.value.token=999;}
-  if(type==="extra-schedule"){bad.entries.splice(source[0].ordinal,0,{...bad.entries[source[0].ordinal]});bad.entries.forEach((e,i)=>e.ordinal=i);}
-  if(type==="duplicate-fire"){const i=bad.entries.findIndex(e=>e.kind==="host-microtask-fire");bad.entries.splice(i+1,0,{...bad.entries[i]});bad.entries.forEach((e,i)=>e.ordinal=i);}
-  // Observe actual current native scheduling failure; no replay callback may be synthesized from tape.
-  const probe=await resign(bad);
-  // Asynchronous faults must be captured via the browser error boundary; don't continue source after a failed delivery.
-  // Test harness receives error and watchdog via native raw timer, not patched scheduler.
-  let err=null;
-  const previous=window.onerror;window.onerror=(m)=>{err=String(m);return true};
-  try{
-    const result=await run(probe,true).then(()=>({ok:true}),e=>({error:String(e)}));
-    check(result.error&&!result.error.includes("missing native completion"),"tampered microtask tape accepted or no actual fault "+type);negatives.push({type,error:String(result.error)});
-  }finally{window.onerror=previous;}
+ for(const type of ["record","replay","wrong-site","wrong-order","extra-schedule","duplicate-fire"]){
+  const negative=!["record","replay"].includes(type);
+  let expected=type==="record"?null:recorded.receipt;
+  if(negative){
+   const bad=JSON.parse(JSON.stringify(expected));
+   if(type==="wrong-site")bad.entries[source[0].ordinal].value.source.site="/unknown:1:1";
+   if(type==="wrong-order"){const first=bad.entries.find(e=>e.kind==="host-microtask-fire");first.value.token=999;}
+   if(type==="extra-schedule"){bad.entries.splice(source[0].ordinal,0,{...bad.entries[source[0].ordinal]});bad.entries.forEach((e,i)=>e.ordinal=i);}
+   if(type==="duplicate-fire"){const i=bad.entries.findIndex(e=>e.kind==="host-microtask-fire");bad.entries.splice(i+1,0,{...bad.entries[i]});bad.entries.forEach((e,i)=>e.ordinal=i);}
+   expected=await resign(bad);
+  }
+  const previous=window.onerror;window.onerror=()=>true;
+  let value,error;
+  try{value=await run(expected,negative);}catch(e){error=String(e)}finally{window.onerror=previous;}
+  if(negative){
+   check(error&&/microtask|host-microtask/.test(error)&&!error.includes("missing native completion"),"wrong fault "+type+" "+error);
+   negatives.push({type,error});continue;
+  }
+  check(!error,"actual record/replay failed "+error);
+  if(type==="record"){
+   recorded=value;schedules=recorded.receipt.entries.filter(e=>e.kind==="host-microtask-schedule");
+   fires=recorded.receipt.entries.filter(e=>e.kind==="host-microtask-fire");
+   source=schedules.filter(e=>e.value.source.site.includes("/noname/ui/create/index.js:1558:"));
+   equal(source.length,1,"source cache should schedule once across two actual dialogs");
+   equal(schedules.length,4,"four actual callbacks (one source, three fixture)");
+   equal(fires.map(e=>e.value.token),[1,2,3,4],"native FIFO including nested");
+  }else{
+   again=value;equal(recorded.receipt,again.receipt,"same actual native tape");
+   equal(recorded.trace,again.trace,"native trace order");
+  }
  }
  emit("NATIVE_MICROTASK_OK",{sourceSite:source[0].value.source.site,schedules:schedules.length,fires:fires.length,recorded:recorded.trace,pre:recorded.pre,post:recorded.post,recordTransport:recorded.transport,replayTransport:again.transport,tapeDigest:recorded.receipt.digest,negative:negatives,completeApp:false});
 }catch(e){emit("NATIVE_MICROTASK_FAIL",{error:String(e),stack:String(e.stack)})}
