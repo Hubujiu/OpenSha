@@ -1,0 +1,43 @@
+name: Native Lord actual local request and physical payer Lean proof
+on:
+  push:
+    branches: ['dot/zhong-lord-local-lean-ci']
+    paths: ['.github/workflows/zhong-lord-local-lean.yml']
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 92ab29de3cd5bd0f47c5e218af195fb75237be20
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Exact actual original Game four request chains
+        run: |
+          if ((git rev-parse HEAD) -ne '92ab29de3cd5bd0f47c5e218af195fb75237be20') { throw "wrong candidate" }
+          node --experimental-strip-types tools/probe-zhong-lord-request-prefix-real.mjs lord-local-wire.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install pinned Lean
+        run: ./tools/ci/install.ps1 -Job proof
+      - name: Actual local independent request proof and negatives
+        run: |
+          cd formal
+          lake build OpenSha.Intent
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          lake env lean --run LordLocalProbe.lean ../lord-local-wire.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git diff --exit-code HEAD
