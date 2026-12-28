@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 866eecf78a3588f5dc9a519ec1e11ef82fd82983
+          ref: 6f240d80c4ff5bcc6c7c371c796eecdada5a87a3
           persist-credentials: false
           sparse-checkout: |
             engine
@@ -19,6 +19,7 @@ jobs:
             tools
             ui
             content
+            docs/tasks
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 24.22.3
@@ -26,15 +27,15 @@ jobs:
         shell: bash
         run: |
           git rev-parse HEAD 'HEAD^{tree}'
-          test "$(git rev-parse HEAD)" = "866eecf78a3588f5dc9a519ec1e11ef82fd82983"
-          node --experimental-strip-types tools/probe-xc-native.mjs --fixed --capture
+          test "$(git rev-parse HEAD)" = "6f240d80c4ff5bcc6c7c371c796eecdada5a87a3"
+          node --experimental-strip-types tools/verify-xc-native.mjs --host
   compile:
     runs-on: windows-2025
     timeout-minutes: 18
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 866eecf78a3588f5dc9a519ec1e11ef82fd82983
+          ref: 6f240d80c4ff5bcc6c7c371c796eecdada5a87a3
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
@@ -43,7 +44,7 @@ jobs:
         shell: pwsh
         run: |
           git rev-parse HEAD 'HEAD^{tree}'
-          if ((git rev-parse HEAD) -ne '866eecf78a3588f5dc9a519ec1e11ef82fd82983') { throw 'wrong checkout' }
+          if ((git rev-parse HEAD) -ne '6f240d80c4ff5bcc6c7c371c796eecdada5a87a3') { throw 'wrong checkout' }
       - name: Install pinned NSH
         run: ./tools/ci/install.ps1 -Job code
       - name: Typecheck and scope
