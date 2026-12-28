@@ -201,6 +201,16 @@ const previousTrace=structuredClone(trace),stock=legacyStockMigration.source;
 for(const frame of [previousTrace.initial,...previousTrace.moves.map(x=>x.next)]){
   assert.deepEqual(frame.book,[...stock.rules,...legacyStockMigration.addedRules],"#60 unexpected stock-rule delta");
   frame.book=frame.book.slice(0,stock.rules.length);
+  // The matrix receipt replaced two wire keys. No matrix owner was in
+  // this fixture. Check both values and restore the exact old key names
+  // before hashing the full frame against the original immutable digest.
+  assert.equal(frame.decisionBranch,"");
+  assert.equal(frame.decisionTarget,0);
+  assert(!("rongBranch" in frame||"rongTarget" in frame));
+  frame.rongBranch=frame.decisionBranch;
+  frame.rongTarget=frame.decisionTarget;
+  delete frame.decisionBranch;
+  delete frame.decisionTarget;
   // The historical wire has no attached-card receipt. Verify the entire
   // extension from the original zones, command order and private reservation
   // before hashing every pre-existing field with the frozen #60 digest.
