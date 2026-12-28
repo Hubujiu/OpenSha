@@ -147,7 +147,7 @@ export interface Use {
   extraDrink?: boolean;
   materials?: CardId[];
   element?: Nature;
-  h207Id?:number;
+  strikeId?:number;
   checkedRedirect?: boolean;
   guarded?:boolean;
   checkedBow?:boolean;
@@ -171,7 +171,7 @@ export type Option = { label: string; card?: CardId; target?: Seat; cell?:number
 export type Judge = { actor: Seat; reason: "定品" | "intercept" | "reaction" | "delay" | "武魂" | "悲歌" | "双雄" | "屯田" | "八卦阵" | "event" | "暴虐" | "雷击";
   reaction?:number; cursor?:import("./atomic/events.ts").EventCursor; use?: Use; attack?: Attack; source?: Seat; assist?: Assist; intercept?:{id:number;hit:DamageEffect} };
 export type Attack = { kind: "attack"; source: Seat; target: Seat; card: CardId; damage: number; nature: Nature;
-  h207Id?:number;
+  strikeId?:number;
   ignoreArmor?: boolean; needed?: number; helpOffered?: boolean; as?: string; materials?: CardId[] };
 
 // Only plain data can be suspended. The head of each response queue has
@@ -283,7 +283,7 @@ export type Effect =
   | import("./atomic/intercepts.ts").GateStep
   | import("./atomic/offers.ts").OfferStep
   | import("./atomic/staged.ts").StagedEffect
-  | import("./abilities/h207.ts").Choice
+  | import("./atomic/strikes.ts").StrikeChoice
   | import("./atomic/progress.ts").ProgressStep
   | import("./atomic/reactions.ts").ReactionStep
   | import("./atomic/gifts.ts").GiftStep
@@ -383,7 +383,8 @@ export interface Game {
   giftRewards?:{id:number;owner:number;start:number;stop:number}[];
   giftMarks?:import("./atomic/gifts.ts").GiftMark[];
   conversion?:import("./atomic/progress.ts").PaymentState;
-  h207?:import("./abilities/h207.ts").Window;
+  strikes?:import("./atomic/strikes.ts").StrikeWindow;
+  strikeRecords?:import("./atomic/strikes.ts").StrikeRecord[];
   expansion?:import("./atomic/staged.ts").Expansion;
   returnHistory?:{turn:number;cards:number[]};
   useRecord?:import("./atomic/transfers.ts").UseRecord;

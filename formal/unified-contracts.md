@@ -362,3 +362,30 @@ step must fail the corresponding stage verifier. The TS checker independently
 reconstructs candidate lists, payments, installation routes and reward
 conditions. The checks compare the recorded settlement for each choice.
 They do not assume a different choice would itself be illegal.
+
+## Targeted attacks and sealed decisions
+
+`StrikeSpec.lean` defines target membership, sealed reply indices,
+matching counters, the one anonymous hand choice, suit accumulation,
+bounded processing groups, damage increments and per-use expiry.
+`StrikeBook.lean` is generated from the two installed clauses and checks
+identity uniqueness, bounded plans and distinct public branch keys.
+
+`StrikeReplay.lean` checks the private receipt against the actor, target,
+program, ordered equipment, sealed choice, action and subsequent moves.
+A suit must cite a physical card newly moved to processing or already
+resolving. Locks retain the effective suits at acceptance and require the
+matching use and target to clear. Reply validation uses the frozen suits,
+including virtual cards paid with a single material. A successful draw is
+checked against the leading draw transfers. A revealed group must enter
+processing in order before its first discard. The independent zone replay
+checks deck order and shuffles. Use identity and designation timing are
+host observations. The finite tests do not prove that every possible
+trigger is emitted by the host.
+
+`rules strikes` authenticates each complete transcript and substitutes all
+other in-range private answers at the same prefix. Four games exercise 41
+such substitutions and eleven additional receipt corruptions. The TS
+checker performs a separate reconstruction. The differential grid covers
+320 target selections, four counter pairs, 128 material sets, 1,360
+partial or full reveal groups and 20 weapon and name combinations.

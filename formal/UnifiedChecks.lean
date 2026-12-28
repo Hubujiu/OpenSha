@@ -1,3 +1,4 @@
+import OpenSha.StrikeBook
 import OpenSha.StagedBook
 import OpenSha.ProgressBook
 import OpenSha.ReserveBook
@@ -108,6 +109,35 @@ def rejected : Json := Json.mkObj [("accepted", toJson false)]
 def process (json : Json) : Except String Json := do
   let domain ← json.getObjValAs? String "domain"
   match domain with
+  | "strikeTarget" =>
+    let version ← json.getObjValAs? String "version"
+    let some a := Strike.lookup version | return rejected
+    let targets ← json.getObjValAs? (List Nat) "targets"
+    let target ← json.getObjValAs? Nat "target"
+    return accepted (toJson (Strike.permitted a targets target))
+  | "sealedCounter" =>
+    let version ← json.getObjValAs? String "version"
+    let some a := Strike.lookup version | return rejected
+    let attack ← json.getObjValAs? Nat "attack"
+    let reply ← json.getObjValAs? Nat "reply"
+    let cue := ((Strike.resolve a attack reply).map Strike.Plan.cue).getD a.cue
+    return accepted (toJson cue)
+  | "reservedGroup" =>
+    let version ← json.getObjValAs? String "version"
+    let some a := Strike.lookup version | return rejected
+    let inks ← json.getObjValAs? (List Nat) "inks"
+    let pile ← json.getObjValAs? (List Nat) "pile"
+    let cards := Strike.reserve a inks pile
+    return accepted (toJson [cards,[Strike.bonus a inks cards]])
+  | "suitGate" =>
+    let inks ← json.getObjValAs? (List Nat) "inks"
+    let materials ← json.getObjValAs? (List Nat) "materials"
+    return accepted (toJson (Strike.refused inks materials))
+  | "weaponFilter" =>
+    let armed ← json.getObjValAs? Bool "armed"
+    let active ← json.getObjValAs? Bool "active"
+    let face ← json.getObjValAs? String "face"
+    return accepted (toJson (Strike.normalize active armed face))
   | "preserveShown" =>
     let active ← json.getObjValAs? Bool "active"
     let hit ← json.getObjValAs? Bool "hit"

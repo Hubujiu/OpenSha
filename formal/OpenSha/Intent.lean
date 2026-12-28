@@ -1,3 +1,4 @@
+import OpenSha.StrikeBook
 import OpenSha.StagedBook
 import OpenSha.ProgressBook
 import OpenSha.OfferBook
@@ -127,7 +128,8 @@ create equipment or alter the ownership ledger of the original card. -/
 def aliasOf (s : Frame) (p : Person) (id : Nat) :=
   let raw := Deck.face id
   if p.general == "msgs-13237-classic" && p.hp == 1 && raw == "闪" then "杀"
-  else if p.general == "msgs-3525-classic" && weapon p == "" && (raw == "火杀" || raw == "雷杀") then "杀"
+  else if (Strike.lookup p.general).any (fun a => a.scope == "onlyTarget" && has s s.actor p a.key) &&
+      weapon p == "" && (raw == "火杀" || raw == "雷杀") then "杀"
   else if held p id && s.book.any (·.point == "@cardName") then
     let e := Ruleset.Signal.mk "@cardName" s.actor none raw (family raw) 0 none
     let code := Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length)
@@ -645,6 +647,12 @@ def materialsAllowed (s : Frame) (c : Command) : Bool :=
           (c.costs.map fun id => (Deck.card id).suit % 2)
   | _ => true
 
+def allowedSuit (s : Frame) (c : Command) :=
+  s.demand != 1 || !(s.pilot.strike?.any fun ledger =>
+    ledger.evading > 0 && ledger.locks.any fun w =>
+      Strike.bound w.serial w.target ledger.evading s.actor &&
+        Strike.refused w.suits (c.costs.map fun i => (suit s i).toNat))
+
 def cardOrSkill (s : Frame) (p : Person) (c : Command) : Bool :=
   match c.kind with
   | 1 => activate s p c.name
@@ -652,7 +660,7 @@ def cardOrSkill (s : Frame) (p : Person) (c : Command) : Bool :=
       !["万箭齐发","南蛮入侵","桃园结义","五谷丰登"].contains (effective c)))) &&
       (policy s c && bounds s p c) && material s p c && decide (shape.code.eval (shapeArgs s p c) = 1) && targets s c
   | 3 => policy s c && recast s p c
-  | 6 => materialsAllowed s c && sunLiuUnblocked s c && unblockedHand s p c && (policy s c && (bounds s p c && (!(s.borrowUse || s.demand == 3 || s.demand == 4) || permitted s p c))) && material s p c &&
+  | 6 => allowedSuit s c && materialsAllowed s c && sunLiuUnblocked s c && unblockedHand s p c && (policy s c && (bounds s p c && (!(s.borrowUse || s.demand == 3 || s.demand == 4) || permitted s p c))) && material s p c &&
     decide (reply.code.eval [s.demand,tag (effective c),s.actor,s.patient] = 1)
   | _ => false
 

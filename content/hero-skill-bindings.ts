@@ -127,6 +127,8 @@ const declarative = new Map<string,{schema:1|2|3;rules:readonly number[];formats
   ["msgs-1602-classic/枭姬",{schema:2,rules:[4]}],
   ["msgs-1416-classic/英姿",{schema:2,rules:[6,7]}],
   ["msgs-363-classic/马术",{schema:2,rules:[8]}],
+  ["msgs-3521-classic/sk-3523",{schema:3,rules:[1600001]}],
+  ["msgs-3525-classic/sk-3527",{schema:3,rules:[1600002]}],
   ["msgs-3521-classic/sk-3522",{schema:1,rules:[23522]}],
   ["msgs-1541-classic/sk-1539",{schema:1,rules:[31539]}],
   ["msgs-2200-classic/sk-2201",{schema:1,rules:[22201]}],

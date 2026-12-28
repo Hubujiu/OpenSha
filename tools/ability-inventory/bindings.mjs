@@ -25,6 +25,7 @@ export function installedBindings(program, root, skills, atomicNames) {
   const catalog = value('content/hero-catalog.ts', 'heroCatalog');
   const queries = value('content/skill-queries.ts', 'skillQueries');
   const actions = value('content/skill-actions.ts', 'skillActions');
+  const strikes = value('content/skill-strikes.ts', 'skillStrikes');
   const stages = value('content/skill-staged.ts', 'skillStaged');
   const progressions = value('content/skill-progress.ts', 'skillProgress');
   const reserves = value('content/skill-reserves.ts', 'skillReserves');
@@ -55,6 +56,33 @@ export function installedBindings(program, root, skills, atomicNames) {
     const custom = profile.identity.rulePack ? JSON.parse(profile.identity.rulePack).rules : [];
     for (const skill of hero.skills) for (const [index, id] of skill.dslRuleIds.entries()) {
       if ((skill.dslRuleSchemas?.[index] ?? skill.dslSchema) === 3) {
+        const strike = strikes.find(a => a.id === id);
+        if (strike) {
+          const {key,versionKey,at} = strike;
+          if (key !== skill.key || versionKey !== hero.versionKey) throw new Error('Foreign strike program ' + id);
+          const names = ['announce','ask','bindTarget'];
+          const handlers = ['strikeTiming','bindTarget','publish','resolveStrikeChoice'];
+          if (strike.strike === 'eachTarget') {
+            names.push('sealPlan','counterPlan','silenceSeat','denyEvade');
+            if (strike.plans.some(p => p.reward[0] === 'draw')) names.push('draw');
+            if (strike.plans.some(p => p.reward[0] === 'obtain')) names.push('opaqueTake','take');
+            handlers.push('planMenu','counterPlan','opaqueMenu');
+          } else if (strike.strike === 'onlyTarget') {
+            names.push('recordSuit','normalizeStrike','reserveReveal','matchBonus','denySuit','expireSuits');
+            handlers.push('recordSuit','reserveReveal','denySuit','expireUse');
+          } else throw new Error('Unsupported strike ' + id);
+          if (names.some(n => !atomicNames.has(n))) throw new Error('Unknown strike operation ' + id);
+          const module = source('engine/atomic/strikes.ts');
+          const dispatchers = handlers.map(name => {
+            const fn = module.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === name && n.body?.statements.length);
+            if (!fn) throw new Error('Missing strike handler ' + name);
+            return {...location(root,fn),function:name};
+          });
+          if (!evidence.has(key)) evidence.set(key, []);
+          evidence.get(key).push({id,point:at,operations:names.sort(),origin:'content/skill-strikes.ts',
+            dispatcher:dispatchers[0],continuations:dispatchers.slice(1)});
+          continue;
+        }
         const staged = stages.find(a => a.id === id);
         if (staged) {
           const {key,versionKey,flow,at} = staged;

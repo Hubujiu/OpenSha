@@ -1,3 +1,5 @@
+import {strikePrograms} from "../engine/skill-dsl/installed.ts";
+import {permittedTarget,resolvePlan,revealCount,matchBonus,refused,normalizeStrike} from "../engine/skill-dsl/strike-book.ts";
 import {stagedPrograms} from "../engine/skill-dsl/installed.ts";
 import {adjusted,rewardRank,dueAt,keepBlock,vacancies,pendingAfter,contracted,firstUse,consumeAim,
   nextAim,damageReward,encodeAim} from "../engine/skill-dsl/staged-book.ts";
@@ -314,6 +316,32 @@ for(const active of [false,true])for(const leaves of [false,true])for(const hit 
 for(const shown of [1,2,3,20])for(const turn of [1,2,3,5,20])for(const due of [null,1,2,3,5,20])
   for(const used of [false,true])for(const block of [false,true])
     add({domain:"nextPlay",shown,turn,due,used,block},()=>[dueAt(shown,turn,due??undefined,used),keepBlock(block,shown,turn)]);
+for(const a of strikePrograms){
+  const version=a.versionKey;
+  for(let bits=0;bits<32;bits++)for(let target=0;target<5;target++){
+    const targets=[0,1,2,3,4].filter(i=>bits>>i&1);
+    add({domain:"strikeTarget",version,targets,target},()=>permittedTarget(a,targets,target));
+  }
+  if(a.strike==="eachTarget"){
+    for(const attack of a.plans.keys())for(const reply of a.plans.keys())
+      add({domain:"sealedCounter",version,attack,reply},()=>resolvePlan(a,attack,reply)?.cue??a.contest[3]);
+    continue;
+  }
+  for(let bits=0;bits<16;bits++){
+    const inks=[0,1,2,3].filter(i=>bits>>i&1);
+    for(const materials of [[],[0],[1],[2],[3],[0,0],[1,2],[2,3,0]])
+      add({domain:"suitGate",inks,materials},()=>refused(inks,materials));
+    for(let k=0;k<85;k++){
+      const pile=k===0?[]:k<5?[k-1]:k<21?[(k-5)>>2,(k-5)&3]:[(k-21)>>4,(k-21)>>2&3,(k-21)&3];
+      add({domain:"reservedGroup",version,inks,pile},()=>{
+        const cards=pile.slice(0,revealCount(a,inks.length));
+        return [cards,[matchBonus(a,inks,cards)]];
+      });
+    }
+  }
+  for(const active of [false,true])for(const armed of [false,true])for(const face of ["杀","火杀","雷杀","闪","桃"])
+    add({domain:"weaponFilter",active,armed,face},()=>normalizeStrike(active,armed,face));
+}
 for(const a of stagedPrograms){
   const version=a.versionKey;
   if(a.flow==="deferred")for(let left=1;left<=13;left++)for(let right=1;right<=13;right++)
@@ -644,7 +672,7 @@ writeFileSync(auditPath,["import OpenSha","import OpenSha.Unified","import OpenS
   "    | some info => unless info.isTheorem do throwError \"Contract is not a theorem: {name}\"",
   "    | none => throwError \"Missing contract: {name}\"",
   "  for (name, info) in env.constants do",
-  "    if ((`OpenSha.Unified).isPrefixOf name || (`OpenSha.UnifiedLowering).isPrefixOf name || (`OpenSha.UseHistory).isPrefixOf name || (`OpenSha.EventProgram).isPrefixOf name || (`OpenSha.Challenge).isPrefixOf name || (`OpenSha.Intercept).isPrefixOf name || (`OpenSha.Transfer).isPrefixOf name || (`OpenSha.SelectionSet).isPrefixOf name || (`OpenSha.Staged).isPrefixOf name || (`OpenSha.Progress).isPrefixOf name || (`OpenSha.Reserve).isPrefixOf name || (`OpenSha.Reaction).isPrefixOf name || (`OpenSha.Gift).isPrefixOf name || (`OpenSha.Field).isPrefixOf name || (`OpenSha.Offer).isPrefixOf name || (`OpenSha.Distribution).isPrefixOf name || required.contains name) && info.isTheorem then",
+  "    if ((`OpenSha.Unified).isPrefixOf name || (`OpenSha.UnifiedLowering).isPrefixOf name || (`OpenSha.UseHistory).isPrefixOf name || (`OpenSha.EventProgram).isPrefixOf name || (`OpenSha.Challenge).isPrefixOf name || (`OpenSha.Intercept).isPrefixOf name || (`OpenSha.Transfer).isPrefixOf name || (`OpenSha.SelectionSet).isPrefixOf name || (`OpenSha.Strike).isPrefixOf name || (`OpenSha.Staged).isPrefixOf name || (`OpenSha.Progress).isPrefixOf name || (`OpenSha.Reserve).isPrefixOf name || (`OpenSha.Reaction).isPrefixOf name || (`OpenSha.Gift).isPrefixOf name || (`OpenSha.Field).isPrefixOf name || (`OpenSha.Offer).isPrefixOf name || (`OpenSha.Distribution).isPrefixOf name || required.contains name) && info.isTheorem then",
   "      let axioms ← collectAxioms name","      for ax in axioms do",
   "        unless #[`propext, `Classical.choice, `Quot.sound].contains ax do",
   "          throwError \"Untrusted axiom {ax} in {name}\"",
@@ -676,6 +704,7 @@ for(let i=0;i<rows.length;i++){
 const report={schemaVersion:1,counts,total:rows.length,routingMoves,contracts,
   claim:"Finite differential observations; not a proof of all TypeScript executions.",
   paths:["engine/health.ts","engine/usage.ts","engine/ledger.ts","engine/match.ts","engine/skill-dsl/compiler.ts","engine/atomic/lower.ts","engine/atomic/actions.ts","engine/atomic/queries.ts","engine/atomic/events.ts",
+    "engine/atomic/strikes.ts","engine/atomic/strike-check.ts","engine/skill-dsl/strike-book.ts",
     "engine/atomic/staged.ts","engine/atomic/staged-check.ts","engine/skill-dsl/staged-book.ts",
     "engine/atomic/progress.ts","engine/atomic/progress-check.ts","engine/skill-dsl/progress-book.ts",
     "engine/atomic/reserves.ts","engine/atomic/reserve-check.ts","engine/skill-dsl/reserve-book.ts",

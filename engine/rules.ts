@@ -19,8 +19,8 @@ import {zhenExempt} from "./abilities/h4b-zhen.ts";
 import {canChun,freeTrick} from "./abilities/h4b-chun.ts";
 import {chunSkill} from "./abilities/h4b-chun-binding.ts";
 import {conversionForms} from "./atomic/progress.ts";
-import {liegongBlocked} from "./abilities/msgs-3525.ts";
-import {huang} from "./abilities/h207-binding.ts";
+import {denySuit} from "./atomic/strikes.ts";
+import {normalizeStrike,weaponlessKey} from "./skill-dsl/strike-book.ts";
 import {activeInstall,mayTarget} from "./atomic/staged.ts";
 import {contracted} from "./skill-dsl/staged-book.ts";
 import {blockedMaterial} from "./atomic/reactions.ts";
@@ -328,7 +328,8 @@ function materials(g: Game, p: Player, q: Prompt) {
   const ids = [...p.hand, ...p.storage];
   const forced=g.scenario.training && (has(p,"武神") || g.turn.fury && has(p,"龙怒"))?new Set<number>():null;
   const rong=g.scenario.identity && p.general?.versionKey===zhangNi;
-  const plain=p.general?.versionKey===huang && p.equipment.weapon===undefined;
+  const key=weaponlessKey(p.general?.versionKey);
+  const plain=!!key&&has(p,key)&&p.equipment.weapon===undefined;
   const alternate=plain || rong || listens(g.rules.rules,"@cardName")?new Map<number,Card>():null;
   const v=alternate?snapshot(g):undefined;
   for (const card of ids) {
@@ -339,7 +340,8 @@ function materials(g: Game, p: Player, q: Prompt) {
       list.push(raw.name===strike?{card}:{card,as:strike});
       continue;
     }
-    const name=plain && (raw.name==="火杀" || raw.name==="雷杀")?"杀":
+    const normalized=normalizeStrike(plain,false,raw.name);
+    const name=normalized!==raw.name?normalized:
       rong?shizhi(zhangNi,p,raw.name):v?aliasOf(g.rules.rules,v,p.seat,raw):raw.name;
     const shape=name===raw.name?undefined:g.scenario.cards.find(c=>c.name===name);
     if(shape)alternate!.set(card,shape);
@@ -371,7 +373,7 @@ export function responses(g: Game, q: Prompt,inputs?:readonly Material[]): Actio
   if(g.scenario.training && q.kind==="borrow" && barred(g,q.actor,q.target))return [];
   const permit=permissions(g,q.actor);
   return (inputs??materials(g, g.players[q.actor], q)).filter(m => {
-    if(q.kind==="evade" && g.h207?.bow && liegongBlocked(g,g.h207.bow,q.attack.h207Id??-1,q.actor,m))return false;
+    if(q.kind==="evade"&&g.strikes&&denySuit(g,q.attack.strikeId,q.actor,m))return false;
     if((m.materials??[m.card]).some(id=>blockedMaterial(g,q.actor,id)))return false;
     if(["evade","rescue","borrow","counter"].includes(q.kind) && (m.materials??[m.card]).some(id=>blocked1532(g,g.players[q.actor],id)))return false;
     if(g.useRecord?.ban.actor===q.actor && (q.kind==="borrow" || q.kind==="counter" || q.kind==="rescue") &&

@@ -13,7 +13,7 @@ import {actionProgram} from "./atomic/actions.ts";
 import {recruitment,materialFacts,prohibits,querySkills,unboundedRange} from "./atomic/queries.ts";
 import {challengePrograms,historyPrograms} from "./skill-dsl/installed.ts";
 import {meetsThreshold} from "./atomic/history.ts";
-import {huang} from "./abilities/h207-binding.ts";
+import {normalizeStrike,weaponlessKey} from "./skill-dsl/strike-book.ts";
 import {giftFlag,giftKey,hasSum} from "./skill-dsl/gift-book.ts";
 import {equipFor,vacancies} from "./skill-dsl/staged-book.ts";
 import {rongKey,zhangNi} from "./abilities/rong-binding.ts";
@@ -51,6 +51,11 @@ const effective = (c: Command) => c.name || catalog[c.costs[0]]?.[0] || "";
 export const cardTag = (c: Command) => tags.get(effective(c)) ?? 0;
 
 // Verify an actual submitted card without relying on the menu of legal moves.
+export function frameSuit(s:Frame,user:number,id:number){
+  const [raw,group,ink]=catalog[id];
+  return s.book.some(r=>r.point==="@suit")?
+    decide(s.book,rulesView(s),"@suit",user,null,{name:raw,family:families[group]},ink,0,3):ink;
+}
 export function material(s: Frame, p: Person, c: Command): boolean {
   // A skill-tagged payment must never acquire ordinary spear authority.
   if(c.choice!==0){
@@ -62,7 +67,9 @@ export function material(s: Frame, p: Person, c: Command): boolean {
   if (c.costs.length !== 1) return false;
   const i = c.costs[0];
   const [raw,group,ink] = catalog[i];
-  const name=p.general===huang && !equipped(p) && (raw==="火杀" || raw==="雷杀")?"杀":
+  const key=weaponlessKey(p.general);
+  const normalized=normalizeStrike(!!key&&has(s,p,key),!!equipped(p),raw);
+  const name=normalized!==raw?normalized:
     p.general===zhangNi && p.hp===1 && raw==="闪"?"杀":held(p,i) && s.book.some(r=>r.point==="@cardName")?
     aliasOf(s.book,rulesView(s),s.actor,{name:raw,family:families[group]}):raw;
   if(c.kind===3)return !c.name && held(p,i) && name==="铁索连环";
@@ -335,6 +342,9 @@ export function validIntent(s: Frame, c: Command) {
   if((c.kind===2 && k===1 || c.kind===6 && s.slashReply===1) &&
       !ordinary(s,c) && !extraPermission(s,c))return false;
   if (c.kind === 3) return true;
+  const strike=s.pilot.strike;
+  if(c.kind===6&&s.demand===1&&strike?.evading&&c.costs.length===1&&
+    strike.locks.some(w=>w.serial===strike.evading&&w.target===s.actor&&w.suits.includes(frameSuit(s,s.actor,c.costs[0]))))return false;
   if (c.kind === 6) return !!rule("reply",s.demand,k,s.actor,s.patient);
   const halberd = equipped(p) === "方天画戟" && p.hand.length === 1 && p.hand.includes(c.costs[0]);
   const extra=k===1?extraNearTargets(s,p,c):0;

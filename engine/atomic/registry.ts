@@ -11,6 +11,8 @@ export type EventCapability = "recordChoice"|"sampleOwned"|"useEquipment"|"shiel
   "ifHandBelow"|"turnOver"|"giveUpTo"|"choose"|"claim"|"take"|"arrangeTop"|"judge"|"turnBonus"|
   "distribute"|"nextPoint"|"again"|"resolveStrike"|"resumeUse";
 
+export type StrikeCapability="bindTarget"|"sealPlan"|"counterPlan"|"silenceSeat"|"denyEvade"|"opaqueTake"|"recordSuit"|"normalizeStrike"|"reserveReveal"|"matchBonus"|"denySuit"|"expireSuits";
+
 export type StagedCapability="bookmarkCard"|"carryToPlay"|"adjustRank"|"printedOffset"|"scopeTarget"|"slotQueue"|"installNext"|"resumeQueue"|"paidRadius"|"captureFirst"|"primaryVictim"|"spendAim"|"settleHit";
 
 export type ProgressCapability="actualRecovery"|"trackRecipient"|"livingRecipient"|"raiseCap"|"grantAndRevoke"|"eachGearExit"|"materialSets"|"conversionTag"|"maskSecondary"|"countPayment"|"testProgress"|"overridePrice";
@@ -38,7 +40,7 @@ export type HistoryCapability = "countUse"|"onCount"|"atClose"|"denyResponse"|"a
 
 export type Capability = Readonly<{
   id:string;
-  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability|ChallengeCapability|InterceptCapability|TransferCapability|SetCapability|OfferCapability|FieldCapability|GiftCapability|ReactionCapability|ReserveCapability|ProgressCapability|StagedCapability;
+  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability|ChallengeCapability|InterceptCapability|TransferCapability|SetCapability|OfferCapability|FieldCapability|GiftCapability|ReactionCapability|ReserveCapability|ProgressCapability|StagedCapability|StrikeCapability;
   reads:readonly string[];
   writes:readonly string[];
   suspends:boolean;
@@ -47,6 +49,30 @@ export type Capability = Readonly<{
 }>;
 
 const definitions:Capability[]=[
+  {id:"targets.bindTarget",operation:"bindTarget",reads:["use","selected"],writes:["boundTarget"],suspends:false,
+    contracts:["OpenSha.Strike.scope_iff","OpenSha.Strike.same_target"],boundary:"Bind one scheduled target without mutating other targets or prior snapshots."},
+  {id:"choice.sealPlan",operation:"sealPlan",reads:["owner","target"],writes:["sealed","prompt"],suspends:true,
+    contracts:["OpenSha.Strike.seal_private"],boundary:"The reply window reveals no committed attack choice to the defender."},
+  {id:"choice.counterPlan",operation:"counterPlan",reads:["sealed","response","plans"],writes:["decision"],suspends:false,
+    contracts:["OpenSha.Strike.equal_blocks","OpenSha.Strike.mismatch_selects"],boundary:"A matching defense blocks the reward, otherwise select the attacker\u2019s branch."},
+  {id:"limit.silenceSeat",operation:"silenceSeat",reads:["turn","target"],writes:["nonlocked"],suspends:false,
+    contracts:["OpenSha.Strike.expires_turn"],boundary:"Suppress nonlocked skills of this seat until the turn changes."},
+  {id:"response.denyEvade",operation:"denyEvade",reads:["boundTarget"],writes:["unanswerable"],suspends:false,
+    contracts:["OpenSha.Strike.other_target"],boundary:"Only the designated use and target lose the dodge window."},
+  {id:"choice.opaqueTake",operation:"opaqueTake",reads:["target","hand","equipment"],writes:["prompt"],suspends:true,
+    contracts:["OpenSha.Strike.opaque_count","OpenSha.Strike.opaque_unique"],boundary:"Only one opaque choice represents any nonempty hidden hand."},
+  {id:"history.recordSuit",operation:"recordSuit",reads:["materials","timing"],writes:["suits"],suspends:false,
+    contracts:["OpenSha.Strike.record_unique","OpenSha.Strike.record_mem"],boundary:"Record a single effective suit at use or confirmation by another user."},
+  {id:"cards.normalizeStrike",operation:"normalizeStrike",reads:["weapon","element"],writes:["effectiveName"],suspends:false,
+    contracts:["OpenSha.Strike.armed_keeps"],boundary:"An active weaponless filter normalizes an elemental attack before payment."},
+  {id:"cards.reserveReveal",operation:"reserveReveal",reads:["deck","suits"],writes:["processing","transfers"],suspends:false,
+    contracts:["OpenSha.Strike.reveal_bound","OpenSha.Strike.reveal_unique"],boundary:"Reserve the full group before settlement to prevent repeats on reshuffle."},
+  {id:"damage.matchBonus",operation:"matchBonus",reads:["revealed","suits"],writes:["bonus"],suspends:false,
+    contracts:["OpenSha.Strike.bonus_bound"],boundary:"Only matching revealed cards contribute to this target\u2019s damage."},
+  {id:"response.denySuit",operation:"denySuit",reads:["suits","materials","target","use"],writes:["response"],suspends:false,
+    contracts:["OpenSha.Strike.no_material"],boundary:"Compare the effective suit of exactly one material against the frozen set."},
+  {id:"history.expireSuits",operation:"expireSuits",reads:["accepted","use"],writes:["suits","frozen"],suspends:false,
+    contracts:["OpenSha.Strike.keep_other","OpenSha.Strike.expire_same"],boundary:"Clear a used record at settlement, preserving declined marks across turns."},
   {id:"history.bookmarkCard",operation:"bookmarkCard",reads:["materials","transfers"],writes:["bookmark"],suspends:false,
     contracts:["OpenSha.Staged.bookmark_retained","OpenSha.Staged.departed_absorbs"],boundary:"A revealed card survives use as equipment, but a departure cannot be undone by reacquisition."},
   {id:"window.carryToPlay",operation:"carryToPlay",reads:["turn","bookmark"],writes:["bookmark","prompt"],suspends:true,

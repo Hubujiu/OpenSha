@@ -1,3 +1,4 @@
+import OpenSha.StrikeReplay
 import OpenSha.StagedBook
 import OpenSha.TransferReplay
 import OpenSha.InterceptReplay
@@ -338,8 +339,8 @@ def forcedReplyStep (s : Frame) (e : Entry) :=
 def silenceLedger (s : Frame) (e : Entry) :=
   let t := e.next
   let target := s.pilot.silenceTarget?
-  let offer := s.pilot.tag == "tieOffer"
-  let plan := s.pilot.tag == "tiePlan"
+  let offer := s.pilot.tag == "planOffer"
+  let plan := s.pilot.tag == "sealPlan"
   let accept := offer && e.action.kind == 0 && e.action.choice == 0
   let expected := if s.turn != t.turn then [] else if accept then
       (List.range s.people.length).filter (fun i => some i == target || s.pilot.silenced.contains i)
@@ -355,28 +356,8 @@ theorem silence_end {s : Frame} {e : Entry} (ok : silenceLedger s e)
   simp [silenceLedger,next] at ok
   exact ok.2
 
--- Private plan choices do not move a card or change a public hand. They
--- cannot be skipped, reordered, answered by the rider or silently forged.
-def mountedStep (s : Frame) (e : Entry) :=
-  let t := e.next
-  let tag := s.pilot.tag
-  let next := t.pilot.tag
-  let ma := "msgs-3521-classic"
-  let bow := "msgs-3525-classic"
-  let rider := s.generals[s.actor]? == some ma
-  let choice := s.prompt == 2 && e.action.kind == 0 && s.count == 2
-  let after := !["tiePlan","tieDefend"].contains next
-  silenceLedger s e &&
-  if tag == "tieOffer" then rider && choice &&
-    (if e.action.choice == 0 then next == "tiePlan" && t.actor == s.actor && privateStep s t else after)
-  else if tag == "tiePlan" then rider && choice && next == "tieDefend" &&
-    t.actor != s.actor && privateStep s t
-  else if tag == "tieDefend" then !rider && choice && after && s.generals.contains ma
-  else if tag == "bowOffer" then
-    s.generals[s.actor]? == some bow && choice && after &&
-      (if e.action.choice == 0 then (t.transfers.filter fun m => m.src == 0 && m.dst == 2).length <= 3
-       else t.transfers.all (fun m => m.src != 0 || m.dst != 2))
-  else after
+def strikeStep (s : Frame) (e : Entry) :=
+  silenceLedger s e && Strike.step s e
 
 def conversionStep (s : Frame) (e : Entry) :=
   let c := e.action
@@ -855,7 +836,7 @@ def louStep (s : Frame) (e : Entry) :=
 
 def walk (s : Frame) (tickets : Tickets) : List Entry → Bool
   | [] => true
-  | e :: es => louStep s e && xiaStep s e && closingStep s e && mouStep s e && zhenStep s e && chunStep s e && haoStep s e && conversionStep s e && mountedStep s e && commandStep s e && forcedReplyStep s e && raidStep s e && allocationStep s e tickets && Transfer.accepts s e.next e.action && walk e.next (issue s e tickets) es
+  | e :: es => louStep s e && xiaStep s e && closingStep s e && mouStep s e && zhenStep s e && chunStep s e && haoStep s e && conversionStep s e && strikeStep s e && commandStep s e && forcedReplyStep s e && raidStep s e && allocationStep s e tickets && Transfer.accepts s e.next e.action && walk e.next (issue s e tickets) es
 
 def giftName (i : Nat) := Gift.normalized (Deck.face i)
 
@@ -973,6 +954,6 @@ def giftWalk (s : Frame) (key : String) (ids : List Nat) : List Entry → Bool
             else keep && t.prompt == 2 && giftWalk t key (ids ++ [i]) es
       | _,_ => false
 
-def check (s : Frame) (es : List Entry) := s.pilot.silenced.isEmpty && s.pilot.silenceTarget?.isNone &&
+def check (s : Frame) (es : List Entry) := s.pilot.strike?.isNone && s.pilot.silenced.isEmpty && s.pilot.silenceTarget?.isNone &&
   Intercept.walk s none es && Challenge.walk s none es && ActionProgram.walk s none es && gearWalk s none es && giftWalk s "" [] es && walk s [] es && returnGiftWalk s [] es && inspectedGiftWalk s 0 [] es
 end OpenSha.PilotReplay

@@ -13,7 +13,7 @@ export const objective: Record<Role, string> = {
   主公: "消灭所有反贼和内奸", 忠臣: "保护主公，清除反贼和内奸",
   反贼: "击败主公", 内奸: "活到最后，与主公单挑获胜",
 };
-const pilotSkills=[...rongSkills,...nativeSkills,{key:riding.bindTo.skill.name,title:riding.title}];
+const pilotSkills=[...rongSkills,...nativeSkills,{key:"msgs-3521-classic/sk-3522",title:"马术"},{key:riding.bindTo.skill.name,title:riding.title}];
 export const skillTitle=(key:string)=>pilotSkills.find(s=>s.key===key)?.title??key;
 export const skills: Record<string,string> = {
   ...heroSkillText,

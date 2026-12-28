@@ -14,7 +14,7 @@ import {activateLou} from "./abilities/lou-runtime.ts";
 import {qingStart,qingDiscarded,qingAnswer} from "./abilities/qing-closing.ts";
 import {atTurnClose,offerBalance,offerRecord,postAtPlay} from "./atomic/reserves.ts";
 import {startProgress,prepareProgress,rewardWindow,countPayment} from "./atomic/progress.ts";
-import {startH207} from "./abilities/h207.ts";
+import {startStrikes} from "./atomic/strikes.ts";
 import {linkAtOpening} from "./atomic/reactions.ts";
 import {askCai} from "./abilities/cai-pilot.ts";
 import {visitPhase} from "./phase-hooks.ts";
@@ -75,7 +75,7 @@ function begin(g: Game, seat: Seat, extra = false) {
   delete g.players[g.turn.seat].breaches;
   const anchor = g.turn.anchor;
   if(g.players[g.turn.seat].finalBlow)delete g.players[g.turn.seat].finalBlow;
-  startH207(g);
+  startStrikes(g);
   if(g.turn.number===0 && g.scenario.identity){
     startingGifts(g);
     startProgress(g);
@@ -370,7 +370,8 @@ function fork(g: Game): Game {
     ...(g.stratagem?{stratagem:undefined}:{}),
     ...(g.disarms?{disarms:[]}:{}),
     ...(g.suitTrack?{suitTrack:{...g.suitTrack,suits:[...g.suitTrack.suits],pending:[...g.suitTrack.pending]}}:{}),
-    ...(g.h207?{h207:JSON.parse(JSON.stringify(g.h207))}:{}),
+    ...(g.strikes?{strikes:JSON.parse(JSON.stringify(g.strikes))}:{}),
+    ...(g.strikeRecords?{strikeRecords:undefined}:{}),
     ...(g.expansion?{expansion:{...g.expansion}}:{}),
     ...(g.useRecord?{useRecord:{id:g.useRecord.id,window:{...g.useRecord.window},ban:{...g.useRecord.ban,cards:g.useRecord.ban.cards.slice()},
       pending:g.useRecord.pending.map(r=>({...r,targets:r.targets.slice(),responses:r.responses.slice(),invalid:r.invalid.slice()}))}}:{}),

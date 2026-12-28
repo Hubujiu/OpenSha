@@ -1,3 +1,4 @@
+import {strikeMatches,strikeView} from "./atomic/strike-check.ts";
 import {rewardState,rewardMatches} from "./atomic/progress-check.ts";
 import {conversionKey,earned,promotionFor,growthFor,tagged,recoveryFor} from "./skill-dsl/progress-book.ts";
 import {reserveState,reserveView,reserveMatches} from "./atomic/reserve-check.ts";
@@ -98,10 +99,8 @@ export function project(g: Game) {
   requireRule(g.scenario.cards.length === 162, "identity deck");
   requireRule(g.winners.length === people.filter(p=>p.won).length, "winner seats");
   const pick=q?.kind==="pick"?q.options[0]?.steps[0]:undefined;
-  const mounted=pick?.kind!=="h207"?"":pick.stage==="offer"?(g.h207?.bow?.actor===pick.use.actor?"bowOffer":"tieOffer"):
-    pick.stage==="plan"?(pick.actor===g.h207?.rider?.actor?"tiePlan":"tieDefend"):"tieLoot";
-  const silenceTarget=mounted==="tieOffer" && pick?.kind==="h207" && pick.stage==="offer"?pick.use.target:
-    mounted==="tiePlan"?g.h207?.rider?.pending?.target:undefined;
+  const strike=strikeView(g,pick),stage=strike?.menu?.stage;
+  const silenceTarget=stage==="planOffer"||stage==="sealPlan"?strike?.menu?.target:undefined;
   const result = results.findIndex(name => name === g.result);
   const count = q?.kind === "draft" ? g.draft!.pool[q.actor].length :
     q?.kind === "pick" ? q.options.length : q?.kind === "discard" ? q.count : 0;
@@ -148,6 +147,7 @@ export function project(g: Game) {
       ...(group?{group}:{}),
       ...(waiting.length?{queuedDraws:waiting}:{}),
       ...(g.visits?.length?{visits:g.visits}:{}),
+      ...(strike?{strike}:{}),
       ...(reward?{reward}:{}),
       ...reserveState(g),
       ...(reserve?{reserve}:{}),
@@ -242,7 +242,7 @@ export function project(g: Game) {
         first?.kind==="chun"?(first.stage==="pay"?"chunPay":"chunSlash"):
         evidence==="closing"?"haoChoose":first?.kind==="handOrder"?"haoPay":
         first?.kind==="donate" && first.stage==="reveal"?"dengOffer":
-        first?.kind==="donate" && first.stage==="exact" && first.giver!==first.owner?"dengGive":mounted?mounted:forced?(forced.stage==="reply"?"pangReply":forced.stage==="choose"?"pangPay":"pangAim"):
+        first?.kind==="donate" && first.stage==="exact" && first.giver!==first.owner?"dengGive":stage?stage:forced?(forced.stage==="reply"?"pangReply":forced.stage==="choose"?"pangPay":"pangAim"):
         first?.kind==="donate" && first.stage==="view"?"guoView":
         first?.kind==="donate" && (first.stage==="gift"||first.stage==="send")?"guoGift":
         first?.kind==="donate" && first.stage==="refill"?"guoRefill":
@@ -301,6 +301,7 @@ const heroes = new Map<string,number>([...roster,...pilotRoster].map(h=>[h.name,
 heroes.set("",0);
 const canSkip = (s:Frame) => !!s.people[s.actor] && !!skipPhase(visible(s,s.people[s.actor],s.actor),s.flags,"discard");
 export function checkOpening(s: Frame) {
+  requireRule(!s.pilot.strike,"initial strike ledger");
   requireRule(!s.pilot.reward,"initial reward ledger");
   requireRule(!s.pilot.reserve&&!s.pilot.reserveCue&&!s.pilot.namedCards&&!s.pilot.pledges&&!s.pilot.polarity,"initial reserve ledger");
   requireRule(!s.pilot.reactionCue&&!s.pilot.reaction&&!s.pilot.relations&&!s.pilot.suitTrack,"initial reaction ledger");
@@ -761,14 +762,15 @@ export function certify(before: Frame, next: Frame, c: Command) {
   requireRule(installMatches(before,next,c),"equipment grant lifetime");
   requireRule(restrictionMatches(before,next,c),"deferred comparison and turn restriction");
   requireRule(expansionMatches(before,next,c),"paid distance, target and damage reward");
-  const applying=tag==="tieOffer" && c.kind===0 && c.choice===0;
+  const applying=tag==="planOffer" && c.kind===0 && c.choice===0;
   const expected=before.turn!==next.turn?[]:before.people.flatMap((_,i)=>
     before.pilot.silenced?.includes(i) || applying && target===i?[i]:[]);
-  requireRule((tag==="tieOffer" || tag==="tiePlan"?
+  requireRule((tag==="planOffer" || tag==="sealPlan"?
     target!=null && target!==before.actor && before.people[target]?.life===0:target==null) &&
     (!applying || next.pilot.silenceTarget===target && next.turn===before.turn) &&
-    (tag!=="tiePlan" || target===next.actor && next.turn===before.turn) &&
+    (tag!=="sealPlan" || target===next.actor && next.turn===before.turn) &&
     sameData(next.pilot.silenced??[],expected),"suppression lifetime");
+  requireRule(strikeMatches(before,next,c),"targeted strike receipt");
   requireRule(useLedger(before,next,c),"turn use ledger");
   requireRule(sameData(before.book,next.book),"changed rule pack");
   const paid=(c.kind===2 || c.kind===6) && !!tagged(c.choice);

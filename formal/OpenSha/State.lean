@@ -360,6 +360,48 @@ structure SetTicket where
   targets : List Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
+structure StrikeMenu where
+  owner : Nat
+  target : Nat
+  serial : Nat
+  stage : String
+  plan : Nat
+  choices : List Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure StrikeNote where
+  owner : Nat
+  target : Nat
+  serial : Nat
+  kind : String
+  user : Nat
+  card : Nat
+  suit : Nat
+  cue : String
+  bonus : Nat
+  shown : List Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure StrikeLock where
+  owner : Nat
+  target : Nat
+  serial : Nat
+  suits : List Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure StrikeBank where
+  owner : Nat
+  suits : List Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure StrikeLedger where
+  menu? : Option StrikeMenu := none
+  banks : List StrikeBank
+  locks : List StrikeLock
+  notes : List StrikeNote
+  evading : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
 structure RewardLedger where
   owner : Nat
   pending : Nat
@@ -481,6 +523,7 @@ set_option maxRecDepth 2048 in
 structure Pilot where
   queuedDraws? : Option (List DrawTask) := none
   visits? : Option (List DistributionVisit) := none
+  strike? : Option StrikeLedger := none
   reward? : Option RewardLedger := none
   reserve? : Option ReserveWindow := none
   reserveCue? : Option String := none

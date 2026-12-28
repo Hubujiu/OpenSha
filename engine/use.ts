@@ -123,13 +123,13 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   }
   const changed=editCommitted(g,u,e.kind==="attack"&&e.aim==="other");
   if(g.useRecord && e.kind==="attack" && e.aim==="other")openCapture(g,u);
-  if(g.h207)u.h207Id=++g.h207.serial;
+  if(g.strikes)u.strikeId=++g.strikes.serial;
   const useStart=g.stack.length;
   g.stack.push({ kind: "time", point: useTimings[11], use: u });
   if (e.kind === "wine" && !u.rescuing && !u.extraDrink) g.stack.push({kind:"closeDrink"});
   const selected=targets(g,u);
   const list=g.scenario.training ? selected.filter(t=>eligible(g,u,def(g,u),t)) : selected;
-  if(list.length>1 && (g.h207 || g.players.some(t=>reactionFor("targeted",t.general?.versionKey))))u.chosen=list.slice();
+  if(list.length>1 && (g.strikes || g.players.some(t=>reactionFor("targeted",t.general?.versionKey))))u.chosen=list.slice();
   if(g.scenario.training){
     rememberUse(g,u,list);
   }
@@ -290,7 +290,7 @@ export function applyCard(g: Game, u: Use) {
       const bonus = (u.bonus ?? 0) + Number(slash && weapon === "古锭刀" && !t.hand.length)
         + (slash && g.turn.seat===actor?turnBonus(g.turn.flags,"slash"):0);
       const strike: Effect = { kind: "attack", source: actor, target: t.seat, card, damage: e.amount + bonus,
-        ...(u.h207Id?{h207Id:u.h207Id}:{}),
+        ...(u.strikeId?{strikeId:u.strikeId}:{}),
         nature: u.element??e.nature, ignoreArmor: (slash && weapon === "青釭剑") || ignoresArmor(g,actor,t.seat),
         needed: (slash?Math.max(responseCount(p,"evade"),g.scenario.training&&doubleDodge(p,t)?2:1):1)+Number(!!u.empowered),
         as: u.as, materials: u.materials };

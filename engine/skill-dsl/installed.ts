@@ -56,3 +56,7 @@ export const progressPrograms=bindProgress(skillProgress);
 import {skillStaged} from "../../content/skill-staged.ts";
 import {compileStaged} from "./staged.ts";
 export const stagedPrograms=compileStaged(skillStaged);
+
+import {skillStrikes} from "../../content/skill-strikes.ts";
+import {compileStrikes} from "./strikes.ts";
+export const strikePrograms=compileStrikes(skillStrikes);
