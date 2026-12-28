@@ -1,0 +1,248 @@
+{
+  "taskId": "22f637bbf5287222cd7224f9584ad000d2391707d4b0f1ca562c50ec8fc7c144",
+  "claim": "048c5e36a1edbf935f628c73",
+  "owner": "H2",
+  "unit_key": "msgs-1108",
+  "version_key": "msgs-1108-classic",
+  "hero": "祝融",
+  "version": "经典",
+  "faction": "蜀",
+  "gender": "女",
+  "hp": 4,
+  "maxHp": 4,
+  "initial_shield": 0,
+  "batch": "C19",
+  "page": "https://wiki.biligame.com/msgs/祝融",
+  "revision": 39023,
+  "modes": [
+    "身份"
+  ],
+  "mode_icons": {
+    "身份": "check",
+    "国战": "check"
+  },
+  "companion": {
+    "versionKey": "msgs-1108-guozhan",
+    "status": "claimed-deferred-mode"
+  },
+  "ranked": "未核当期名单，不开放",
+  "profile": "《三国演义》第九十回写孟获屡次失利，祝融夫人主动请战。她带着五把飞刀，提长标上马，迎面碰上蜀将张嶷。交手没几回合，她便掉转马头，引张嶷追来，回手一刀将他打下马。赶来相救的马忠也被擒住。后来祝融追击魏延，反被马岱设伏擒获。两军交换俘虏，她才回到孟获营中。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國演義/第090回",
+  "profile_revision": 2568053,
+  "difference": "只取经典段。巨象在他人的南蛮结算后实际入弃牌堆时取得实体，不能取回奸雄已获得的牌。烈刃只在直接杀伤害后可选，拼点严格大于才有取牌机会。",
+  "skills": [
+    {
+      "name": "巨象",
+      "skillId": "sk-1113",
+      "revision": 20612,
+      "page": "https://wiki.biligame.com/msgs/巨象/祝融",
+      "binding": "msgs-1108-classic/sk-1113",
+      "sourceId": "printed"
+    },
+    {
+      "name": "烈刃",
+      "skillId": "sk-1112",
+      "revision": 38993,
+      "page": "https://wiki.biligame.com/msgs/烈刃/祝融",
+      "binding": "msgs-1108-classic/sk-1112",
+      "sourceId": "printed"
+    }
+  ],
+  "module": "engine/abilities/msgs-1108.ts",
+  "adapter": "tools/h1108/prepare.mjs",
+  "tests": "tests/msgs-1108.test.ts",
+  "lean": "formal/H21108.lean",
+  "portrait": {
+    "page": "https://wiki.biligame.com/msgs/文件:祝融-经典形象.jpg",
+    "pageId": 1116,
+    "revision": 1786,
+    "reference_sha256": "496e6d195df7e75a2f52d8d15fd09b3a535f03b63d87a426d28f2d3ea825b17f",
+    "reference_review": "原图 530×750，画师废柴男。白发、面纹、毛边紫衣和骨饰，持大型弯刃，背后为橙色逆光。仅私核来源。",
+    "handoff_revision": "b7659d56ca9ee707a6c4bf27192fc0ec3e9fec96",
+    "rights": "pending",
+    "candidate": null,
+    "layers": null,
+    "slot112x160": null,
+    "comparison": null
+  },
+  "voice_manifest_revision": "edf693c9cc7ee519720523c818842034c5b2596a",
+  "lines": [
+    {
+      "work_item": "msgs-1108-classic-intro",
+      "address": {
+        "versionKey": "msgs-1108-classic",
+        "sourceId": "hero",
+        "kind": "intro",
+        "branchId": "base"
+      },
+      "speaker": "祝融",
+      "trigger": "首次公开登场",
+      "subtitle": "山口留给我，你们守好渡船。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1108/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1108-classic-sk-1113",
+      "address": {
+        "versionKey": "msgs-1108-classic",
+        "sourceId": "printed",
+        "kind": "skill",
+        "branchId": "immune",
+        "skillId": "sk-1113"
+      },
+      "speaker": "祝融",
+      "trigger": "南蛮对祝融无效",
+      "subtitle": "听见这声哨子，它们就认得路了。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1108/classic/skill__sk-1113-immune__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1108-classic-sk-1113",
+      "address": {
+        "versionKey": "msgs-1108-classic",
+        "sourceId": "printed",
+        "kind": "skill",
+        "branchId": "claim",
+        "skillId": "sk-1113"
+      },
+      "speaker": "祝融",
+      "trigger": "他人南蛮结算入弃牌堆并已获得",
+      "subtitle": "象队归拢，沿我的足印走！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1108/classic/skill__sk-1113-claim__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1108-classic-sk-1112",
+      "address": {
+        "versionKey": "msgs-1108-classic",
+        "sourceId": "printed",
+        "kind": "skill",
+        "branchId": "win",
+        "skillId": "sk-1112"
+      },
+      "speaker": "祝融",
+      "trigger": "双方亮牌后祝融点数更高",
+      "subtitle": "这一刀，快你半步。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1108/classic/skill__sk-1112-win__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1108-classic-sk-1112",
+      "address": {
+        "versionKey": "msgs-1108-classic",
+        "sourceId": "printed",
+        "kind": "skill",
+        "branchId": "tie",
+        "skillId": "sk-1112"
+      },
+      "speaker": "祝融",
+      "trigger": "双方亮牌后同点",
+      "subtitle": "刀尖碰刀尖，倒也痛快！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1108/classic/skill__sk-1112-tie__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1108-classic-sk-1112",
+      "address": {
+        "versionKey": "msgs-1108-classic",
+        "sourceId": "printed",
+        "kind": "skill",
+        "branchId": "lose",
+        "skillId": "sk-1112"
+      },
+      "speaker": "祝融",
+      "trigger": "双方亮牌后祝融点数较低",
+      "subtitle": "好手段，我记下了。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1108/classic/skill__sk-1112-lose__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1108-classic-sk-1112",
+      "address": {
+        "versionKey": "msgs-1108-classic",
+        "sourceId": "printed",
+        "kind": "skill",
+        "branchId": "hand",
+        "skillId": "sk-1112"
+      },
+      "speaker": "祝融",
+      "trigger": "取走对方一张随机手牌",
+      "subtitle": "手里还藏着什么？",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1108/classic/skill__sk-1112-hand__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1108-classic-sk-1112",
+      "address": {
+        "versionKey": "msgs-1108-classic",
+        "sourceId": "printed",
+        "kind": "skill",
+        "branchId": "gear",
+        "skillId": "sk-1112"
+      },
+      "speaker": "祝融",
+      "trigger": "取得对方一件装备",
+      "subtitle": "这件战利品，我收下了。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1108/classic/skill__sk-1112-gear__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1108-classic-death",
+      "address": {
+        "versionKey": "msgs-1108-classic",
+        "sourceId": "hero",
+        "kind": "death",
+        "branchId": "base"
+      },
+      "speaker": "祝融",
+      "trigger": "阵亡公开",
+      "subtitle": "那把飞刀……落在哪儿了……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1108/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1108-classic-win",
+      "address": {
+        "versionKey": "msgs-1108-classic",
+        "sourceId": "hero",
+        "kind": "win",
+        "branchId": "base"
+      },
+      "speaker": "祝融",
+      "trigger": "终局获胜",
+      "subtitle": "吹起牛角，叫渡口的人都听见！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1108/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "status": "开发中",
+  "acceptance": {
+    "identity": "隔离实局，见 H2-1108-results.json",
+    "sharedRegistration": "pending",
+    "art": "pending",
+    "recordings": "pending",
+    "audioRights": "pending",
+    "playback": "pending",
+    "review": "pending"
+  }
+}

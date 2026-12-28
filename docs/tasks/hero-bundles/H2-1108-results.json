@@ -1,0 +1,670 @@
+{
+  "versionKey": "msgs-1108-classic",
+  "games": [
+    {
+      "seed": 11,
+      "size": 8,
+      "variant": 1,
+      "owner": 4,
+      "lord": true,
+      "steps": 167,
+      "result": "主忠",
+      "save": "d57b55754b188f253fd90d7ece9cd3c9277527b06292d84113bc1af95eecbd8b",
+      "rejected": 395,
+      "checks": [
+        "cancel",
+        "sealed",
+        "raid-restore",
+        "own-raid"
+      ],
+      "events": [
+        {
+          "at": 13,
+          "seq": 27,
+          "versionKey": "msgs-1108-classic",
+          "skillId": "sk-1112",
+          "sourceId": "printed",
+          "branchId": "win"
+        },
+        {
+          "at": 14,
+          "seq": 30,
+          "versionKey": "msgs-1108-classic",
+          "skillId": "sk-1112",
+          "sourceId": "printed",
+          "branchId": "hand"
+        },
+        {
+          "at": 20,
+          "seq": 38,
+          "versionKey": "msgs-1108-classic",
+          "skillId": "sk-1112",
+          "sourceId": "printed",
+          "branchId": "win"
+        },
+        {
+          "at": 21,
+          "seq": 41,
+          "versionKey": "msgs-1108-classic",
+          "skillId": "sk-1112",
+          "sourceId": "printed",
+          "branchId": "hand"
+        },
+        {
+          "at": 95,
+          "seq": 116,
+          "versionKey": "msgs-1108-classic",
+          "skillId": "sk-1113",
+          "sourceId": "printed",
+          "branchId": "immune"
+        },
+        {
+          "at": 101,
+          "seq": 120,
+          "versionKey": "msgs-1108-classic",
+          "skillId": "sk-1113",
+          "sourceId": "printed",
+          "branchId": "claim"
+        }
+      ],
+      "traceHash": "5508c9276793bec890147cc697dc9bc21c59d3a65b959278ec99aaae9c9ed64e",
+      "bad": [
+        {
+          "branch": "win",
+          "at": 13
+        },
+        {
+          "branch": "hand",
+          "at": 14
+        },
+        {
+          "branch": "immune",
+          "at": 95
+        },
+        {
+          "branch": "claim",
+          "at": 101
+        },
+        {
+          "branch": "first",
+          "at": 12
+        },
+        {
+          "branch": "offer",
+          "at": 11
+        },
+        {
+          "branch": "second",
+          "at": 13
+        }
+      ]
+    },
+    {
+      "seed": 6,
+      "size": 8,
+      "variant": 2,
+      "owner": 2,
+      "lord": true,
+      "steps": 139,
+      "result": "反贼",
+      "save": "41f5a2df95e91b281e3ec33d428d8276679b3217566e757e088534f02ade3d54",
+      "rejected": 323,
+      "checks": [
+        "cancel",
+        "sealed",
+        "raid-restore",
+        "jianxiong",
+        "taken"
+      ],
+      "events": [
+        {
+          "at": 13,
+          "seq": 27,
+          "versionKey": "msgs-1108-classic",
+          "skillId": "sk-1112",
+          "sourceId": "printed",
+          "branchId": "tie"
+        },
+        {
+          "at": 59,
+          "seq": 107,
+          "versionKey": "msgs-1108-classic",
+          "skillId": "sk-1113",
+          "sourceId": "printed",
+          "branchId": "immune"
+        },
+        {
+          "at": 101,
+          "seq": 161,
+          "versionKey": "msgs-1108-classic",
+          "skillId": "sk-1112",
+          "sourceId": "printed",
+          "branchId": "win"
+        },
+        {
+          "at": 102,
+          "seq": 164,
+          "versionKey": "msgs-1108-classic",
+          "skillId": "sk-1112",
+          "sourceId": "printed",
+          "branchId": "hand"
+        }
+      ],
+      "traceHash": "d3eb177934c08e9b16f8c4bb61a3e600eca0454a6c172ede3a88114af0f7039d",
+      "bad": [
+        {
+          "branch": "tie",
+          "at": 13
+        },
+        {
+          "branch": "immune",
+          "at": 59
+        },
+        {
+          "branch": "win",
+          "at": 101
+        },
+        {
+          "branch": "hand",
+          "at": 102
+        },
+        {
+          "branch": "first",
+          "at": 12
+        },
+        {
+          "branch": "offer",
+          "at": 11
+        },
+        {
+          "branch": "second",
+          "at": 13
+        }
+      ]
+    },
+    {
+      "seed": 3,
+      "size": 8,
+      "variant": 1,
+      "owner": 2,
+      "lord": false,
+      "steps": 175,
+      "result": "反贼",
+      "save": "6dedaac0fb024f525ee411debf31bdd868a8debd98b1837b6e68981ce6d8d890",
+      "rejected": 417,
+      "checks": [
+        "cancel",
+        "sealed",
+        "empty-target",
+        "no-comparison"
+      ],
+      "events": [
+        {
+          "at": 28,
+          "seq": 55,
+          "versionKey": "msgs-1108-classic",
+          "skillId": "sk-1112",
+          "sourceId": "printed",
+          "branchId": "win"
+        },
+        {
+          "at": 29,
+          "seq": 58,
+          "versionKey": "msgs-1108-classic",
+          "skillId": "sk-1112",
+          "sourceId": "printed",
+          "branchId": "gear"
+        }
+      ],
+      "traceHash": "09617382cc495c6c6f5a0fbd9e8017341895d0393dde58962b592177ffcfb45b",
+      "bad": [
+        {
+          "branch": "win",
+          "at": 28
+        },
+        {
+          "branch": "gear",
+          "at": 29
+        },
+        {
+          "branch": "first",
+          "at": 27
+        },
+        {
+          "branch": "offer",
+          "at": 26
+        },
+        {
+          "branch": "second",
+          "at": 28
+        }
+      ]
+    },
+    {
+      "seed": 10,
+      "size": 8,
+      "variant": 1,
+      "owner": 1,
+      "lord": false,
+      "steps": 252,
+      "result": "反贼",
+      "save": "72ae9106f093868e486e1a4d8009b90df87a78bb9e7433901b6931c555752391",
+      "rejected": 560,
+      "checks": [
+        "raid-restore",
+        "own-raid",
+        "no-comparison",
+        "cancel",
+        "sealed"
+      ],
+      "events": [
+        {
+          "at": 35,
+          "seq": 77,
+          "versionKey": "msgs-1108-classic",
+          "skillId": "sk-1113",
+          "sourceId": "printed",
+          "branchId": "immune"
+        },
+        {
+          "at": 49,
+          "seq": 89,
+          "versionKey": "msgs-1108-classic",
+          "skillId": "sk-1113",
+          "sourceId": "printed",
+          "branchId": "claim"
+        },
+        {
+          "at": 86,
+          "seq": 138,
+          "versionKey": "msgs-1108-classic",
+          "skillId": "sk-1113",
+          "sourceId": "printed",
+          "branchId": "immune"
+        },
+        {
+          "at": 88,
+          "seq": 141,
+          "versionKey": "msgs-1108-classic",
+          "skillId": "sk-1113",
+          "sourceId": "printed",
+          "branchId": "claim"
+        },
+        {
+          "at": 165,
+          "seq": 280,
+          "versionKey": "msgs-1108-classic",
+          "skillId": "sk-1112",
+          "sourceId": "printed",
+          "branchId": "lose"
+        }
+      ],
+      "traceHash": "93b00123236a8c7fcd12a2bbfaeae21fc3a9a99f89abcacd91d589d40c23cc83",
+      "bad": [
+        {
+          "branch": "immune",
+          "at": 35
+        },
+        {
+          "branch": "claim",
+          "at": 49
+        },
+        {
+          "branch": "lose",
+          "at": 165
+        },
+        {
+          "branch": "first",
+          "at": 164
+        },
+        {
+          "branch": "offer",
+          "at": 163
+        },
+        {
+          "branch": "second",
+          "at": 165
+        }
+      ]
+    },
+    {
+      "seed": 9,
+      "size": 8,
+      "variant": 1,
+      "owner": 1,
+      "lord": false,
+      "steps": 152,
+      "result": "反贼",
+      "save": "f8da0fa31753d6ae2e34703243819f508f86750fe17d8aab51d5ee76d0937f3a",
+      "rejected": 330,
+      "checks": [
+        "own-raid",
+        "cancel",
+        "sealed",
+        "dead-raid"
+      ],
+      "events": [
+        {
+          "at": 73,
+          "seq": 84,
+          "versionKey": "msgs-1108-classic",
+          "skillId": "sk-1112",
+          "sourceId": "printed",
+          "branchId": "lose"
+        }
+      ],
+      "traceHash": "2434ae65a6d6c8868d75809cf5f0a4ddea78056465b124dcd6f1df7860f1e4ad",
+      "bad": [
+        {
+          "branch": "lose",
+          "at": 73
+        },
+        {
+          "branch": "first",
+          "at": 72
+        },
+        {
+          "branch": "offer",
+          "at": 71
+        },
+        {
+          "branch": "second",
+          "at": 73
+        }
+      ]
+    },
+    {
+      "seed": 8,
+      "size": 8,
+      "variant": 0,
+      "owner": 7,
+      "lord": false,
+      "steps": 110,
+      "result": "反贼",
+      "save": "f074a0ad9276074af4fdbd160580dfc3e5900773a0811c8b2b74b413ef8de9b3",
+      "rejected": 270,
+      "checks": [
+        "cancel",
+        "decline-live",
+        "raid-restore",
+        "counter",
+        "own-raid",
+        "no-comparison"
+      ],
+      "events": [
+        {
+          "at": 65,
+          "seq": 125,
+          "versionKey": "msgs-1108-classic",
+          "skillId": "sk-1113",
+          "sourceId": "printed",
+          "branchId": "immune"
+        },
+        {
+          "at": 69,
+          "seq": 136,
+          "versionKey": "msgs-1108-classic",
+          "skillId": "sk-1113",
+          "sourceId": "printed",
+          "branchId": "claim"
+        },
+        {
+          "at": 71,
+          "seq": 140,
+          "versionKey": "msgs-1108-classic",
+          "skillId": "sk-1113",
+          "sourceId": "printed",
+          "branchId": "immune"
+        },
+        {
+          "at": 73,
+          "seq": 148,
+          "versionKey": "msgs-1108-classic",
+          "skillId": "sk-1113",
+          "sourceId": "printed",
+          "branchId": "claim"
+        }
+      ],
+      "traceHash": "348f8685753a8c9d7fdcd02fa0021b4f0cb73d91aed4eb0a0247f2ac6a9f946c",
+      "bad": [
+        {
+          "branch": "immune",
+          "at": 65
+        },
+        {
+          "branch": "claim",
+          "at": 69
+        },
+        {
+          "branch": "offer",
+          "at": 15
+        }
+      ]
+    },
+    {
+      "seed": 12,
+      "size": 8,
+      "variant": 1,
+      "owner": 0,
+      "lord": false,
+      "steps": 266,
+      "result": "反贼",
+      "save": "50024c6f180305459fdd42e3fc2571da83a79c9dfa20e5b7ac95233eff8da468",
+      "rejected": 609,
+      "checks": [
+        "cancel",
+        "sealed",
+        "raid-restore",
+        "dead-raid"
+      ],
+      "events": [
+        {
+          "at": 48,
+          "seq": 83,
+          "versionKey": "msgs-1108-classic",
+          "skillId": "sk-1112",
+          "sourceId": "printed",
+          "branchId": "win"
+        },
+        {
+          "at": 49,
+          "seq": 86,
+          "versionKey": "msgs-1108-classic",
+          "skillId": "sk-1112",
+          "sourceId": "printed",
+          "branchId": "hand"
+        },
+        {
+          "at": 148,
+          "seq": 185,
+          "versionKey": "msgs-1108-classic",
+          "skillId": "sk-1113",
+          "sourceId": "printed",
+          "branchId": "immune"
+        },
+        {
+          "at": 156,
+          "seq": 194,
+          "versionKey": "msgs-1108-classic",
+          "skillId": "sk-1113",
+          "sourceId": "printed",
+          "branchId": "claim"
+        }
+      ],
+      "traceHash": "c7e26249e4df9a36dcec93d918450b4d8d6610e70841689d0137be09b7902f9c",
+      "bad": [
+        {
+          "branch": "win",
+          "at": 48
+        },
+        {
+          "branch": "hand",
+          "at": 49
+        },
+        {
+          "branch": "immune",
+          "at": 148
+        },
+        {
+          "branch": "claim",
+          "at": 156
+        },
+        {
+          "branch": "first",
+          "at": 47
+        },
+        {
+          "branch": "offer",
+          "at": 46
+        },
+        {
+          "branch": "second",
+          "at": 48
+        }
+      ]
+    },
+    {
+      "seed": 26,
+      "size": 8,
+      "variant": 1,
+      "owner": 5,
+      "lord": false,
+      "steps": 184,
+      "result": "反贼",
+      "save": "dc82db44bd0f19f29c45799471d28108f70a3e33aef39d78a4f0e4e9cdeb22b6",
+      "rejected": 452,
+      "checks": [
+        "cancel",
+        "sealed",
+        "nothing-left",
+        "raid-restore",
+        "own-raid"
+      ],
+      "events": [
+        {
+          "at": 33,
+          "seq": 67,
+          "versionKey": "msgs-1108-classic",
+          "skillId": "sk-1112",
+          "sourceId": "printed",
+          "branchId": "win"
+        },
+        {
+          "at": 34,
+          "seq": 70,
+          "versionKey": "msgs-1108-classic",
+          "skillId": "sk-1112",
+          "sourceId": "printed",
+          "branchId": "hand"
+        },
+        {
+          "at": 42,
+          "seq": 80,
+          "versionKey": "msgs-1108-classic",
+          "skillId": "sk-1112",
+          "sourceId": "printed",
+          "branchId": "win"
+        },
+        {
+          "at": 43,
+          "seq": 83,
+          "versionKey": "msgs-1108-classic",
+          "skillId": "sk-1112",
+          "sourceId": "printed",
+          "branchId": "hand"
+        },
+        {
+          "at": 48,
+          "seq": 90,
+          "versionKey": "msgs-1108-classic",
+          "skillId": "sk-1112",
+          "sourceId": "printed",
+          "branchId": "win"
+        },
+        {
+          "at": 49,
+          "seq": 93,
+          "versionKey": "msgs-1108-classic",
+          "skillId": "sk-1112",
+          "sourceId": "printed",
+          "branchId": "hand"
+        },
+        {
+          "at": 99,
+          "seq": 196,
+          "versionKey": "msgs-1108-classic",
+          "skillId": "sk-1112",
+          "sourceId": "printed",
+          "branchId": "win"
+        },
+        {
+          "at": 100,
+          "seq": 199,
+          "versionKey": "msgs-1108-classic",
+          "skillId": "sk-1112",
+          "sourceId": "printed",
+          "branchId": "gear"
+        },
+        {
+          "at": 144,
+          "seq": 300,
+          "versionKey": "msgs-1108-classic",
+          "skillId": "sk-1112",
+          "sourceId": "printed",
+          "branchId": "win"
+        },
+        {
+          "at": 161,
+          "seq": 349,
+          "versionKey": "msgs-1108-classic",
+          "skillId": "sk-1113",
+          "sourceId": "printed",
+          "branchId": "immune"
+        },
+        {
+          "at": 162,
+          "seq": 354,
+          "versionKey": "msgs-1108-classic",
+          "skillId": "sk-1113",
+          "sourceId": "printed",
+          "branchId": "claim"
+        }
+      ],
+      "traceHash": "4bed46b6c53ef12e852f1017d65e2aece04fe67e3dfa8fa87569ad72f535a46e",
+      "bad": [
+        {
+          "branch": "win",
+          "at": 33
+        },
+        {
+          "branch": "hand",
+          "at": 34
+        },
+        {
+          "branch": "gear",
+          "at": 100
+        },
+        {
+          "branch": "immune",
+          "at": 161
+        },
+        {
+          "branch": "claim",
+          "at": 162
+        },
+        {
+          "branch": "first",
+          "at": 32
+        },
+        {
+          "branch": "offer",
+          "at": 31
+        },
+        {
+          "branch": "second",
+          "at": 33
+        }
+      ]
+    }
+  ]
+}
