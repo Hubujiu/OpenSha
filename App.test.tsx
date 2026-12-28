@@ -96,14 +96,13 @@ test("resume a human response from a seeded midgame", async () => {
 });
 
 
-test("changing layout and backing out of a draft leaves the saved game intact", async () => {
+test("backing out of a five-player draft leaves the saved game intact", async () => {
   const app = await open("./App.tsx", {width:1080,height:680,clock:{time:1}});
   await start(app);
   await app.waitUntil(() => !!app.storage()[SAVE_KEY]);
   const previous = app.storage()[SAVE_KEY];
   await app.press("id:menu");
   await app.press("id:exit");
-  await app.press("id:mode-5");
   await app.press("id:new");
   await app.press("id:keep");
   expect(app.shows("id:resume")).toBe(true);
@@ -116,13 +115,12 @@ test("changing layout and backing out of a draft leaves the saved game intact", 
   expect(app.shows("id:card-42")).toBe(true);
 });
 
-test("a corrupt save stays intact until a confirmed eight-player replacement is dealt", async () => {
+test("a corrupt save stays intact until a confirmed five-player replacement is dealt", async () => {
   const app = await open("./App.tsx", {width:1080,height:680,clock:{time:1},storage:{[SAVE_KEY]:"{"}});
   await app.press("启动游戏");
   await app.waitFor("id:new");
   expect(app.shows("id:resume")).toBe(false);
   expect(app.texts().some(s => s.includes("无法读取上局"))).toBe(true);
-  await app.press("id:mode-5");
   await app.press("id:new");
   expect(app.shows("id:keep")).toBe(true);
   expect(app.storage()[SAVE_KEY]).toBe("{");
@@ -131,18 +129,21 @@ test("a corrupt save stays intact until a confirmed eight-player replacement is 
   await app.press("id:general-0");
   await app.waitUntil(() => (app.storage()[SAVE_KEY]?.length ?? 0) > 10);
   const m = load(app.storage()[SAVE_KEY]);
-  expect(m.state.players.filter(p => p.role === "内奸")).toHaveLength(2);
-  expect(app.shows("id:seat-7")).toBe(true);
+  expect(m.state.players).toHaveLength(5);
+  expect(m.state.players.filter(p => p.role === "内奸")).toHaveLength(1);
+  expect(app.shows("id:seat-4")).toBe(true);
+  expect(app.shows("id:seat-5")).toBe(false);
   expect(app.texts().some(s => s.includes("无法读取上局"))).toBe(false);
   const reopened = await open("./App.tsx", {width:1080,height:680,clock:{time:1},storage:app.storage()});
   await reopened.press("启动游戏");
   await reopened.waitFor("id:resume");
   await reopened.press("id:resume");
-  expect(reopened.shows("id:seat-7")).toBe(true);
+  expect(reopened.shows("id:seat-4")).toBe(true);
+  expect(reopened.shows("id:seat-5")).toBe(false);
 });
 
 test("an open menu freezes the final bot turn, then victory clears the save", async () => {
-  let last = startTable(0, 0), m = last;
+  let last = startTable(1, 0), m = last;
   while (m.state.prompt && m.moves.length < 1500) { last = m; m = automatic(m); }
   expect(m.state.result).not.toBeNull();
   expect(last.state.prompt?.actor).not.toBe(0);
@@ -163,9 +164,58 @@ test("an open menu freezes the final bot turn, then victory clears the save", as
   await app.press("id:review");
   await app.press("id:close");
   await app.press("id:finish");
+  await app.waitFor("id:new");
   expect(app.shows("id:new")).toBe(true);
   expect(app.shows("id:resume")).toBe(false);
 });
+
+test("a five-player game completes after a human move, cold resume and AI turns", async () => {
+  const options = {width:930,height:560,clock:{time:1}};
+  const app = await open("./App.tsx",options);
+  await app.press("启动游戏");
+  await app.waitFor("id:new");
+  for (const id of ["group-0","group-1","mode-0","mode-5","trial"])
+    expect(app.shows("id:"+id)).toBe(false);
+  await app.press("id:new");
+  await app.waitFor("id:general-0");
+  await app.press("id:general-0");
+  await app.waitFor("id:board");
+  await app.waitUntil(() => !!app.storage()[SAVE_KEY]);
+  const opening = load(app.storage()[SAVE_KEY]);
+  expect(opening.state.scenario.id).toBe("identity-1-5-1");
+  expect(["主公","忠臣","反贼","内奸"].map(role =>
+    opening.state.players.filter(p => p.role === role).length)).toEqual([1,1,2,1]);
+
+  await app.press("id:card-42");
+  await app.press("id:seat-1");
+  await app.press("id:confirm");
+  await app.waitFor("id:pass");
+  await app.press("id:menu");
+  await app.waitUntil(() => load(app.storage()[SAVE_KEY]).moves.length > opening.moves.length);
+  const text = app.storage()[SAVE_KEY];
+  const saved = load(text);
+  expect(saved.state.prompt).toMatchObject({kind:"play",actor:0});
+  expect(saved.state.players[0].hand.includes(42)).toBe(false);
+  let finished = saved;
+  while (finished.state.prompt && finished.moves.length < 1500) finished = automatic(finished);
+  expect(finished.state.result).not.toBeNull();
+
+  const resumed = await open("./App.tsx",{...options,storage:{[SAVE_KEY]:text}});
+  await resumed.press("启动游戏");
+  await resumed.waitFor("id:resume");
+  await resumed.press("id:resume");
+  await resumed.waitFor("id:board");
+  expect(load(resumed.storage()[SAVE_KEY]).state).toEqual(saved.state);
+  expect(resumed.shows("id:card-42")).toBe(false);
+  await resumed.press("id:auto");
+  await resumed.waitFor("id:finish",{timeout:30000});
+  await resumed.waitUntil(() => !resumed.storage()[SAVE_KEY]);
+  expect(resumed.texts().some(t => t.includes(finished.state.result + "获胜"))).toBe(true);
+  await resumed.press("id:finish");
+  await resumed.waitFor("id:new");
+  expect(resumed.shows("id:finish")).toBe(false);
+  expect(resumed.shows("id:resume")).toBe(false);
+},45000);
 
 test("asynchronous storage writes cannot resurrect an older turn after game over", async () => {
   const history: (string | null)[] = [];

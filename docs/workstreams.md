@@ -1,56 +1,44 @@
-# 并行分工
+# 当前开发范围
 
-## 两项逐版制作与四项已合入的工具
+## 唯一交付主线：五人本地身份局
 
-立绘从 [C11 何进](https://github.com/Hubujiu/OpenSha/blob/collab/hero-portraits/docs/tasks/hero-portraits/batches/C11.csv) 起由 Hubujiu / Codex 认领后续 33 批的制作或核对工作。武将语音按独立清单推进。四项工具已通过 CI 合入 `main`。后续修改从最新 `main` 建分支。
+本轮交付 1 名本地玩家与 4 名本机 AI 的五人身份局，使用现有 25 名武将、162 张实体牌。工作集中于应用入口、稳定游玩、存档恢复、终局和 Windows / Web 开发试玩包。实际结果见[五人本地试玩里程碑](milestones/five-player-local.md)。
 
-| 任务书与合入记录 | 交付目标 | 独立目录 |
+| 当前工作 | 交付要求 |
+| --- | --- |
+| 应用入口 | 新局固定五人，能选将、操作、响应和返回；旧档兼容保留 |
+| 完整游玩 | 人工与 AI 可持续操作，托管可接管，存档可恢复，终局可清档并再开 |
+| 构建交付 | 同一已提交树生成 Windows、Web 和对应源码 artifact，保留许可 |
+| 成果集中 | main 内保存迁移补丁、文件校验和 WIP 索引，原远端分支保留 |
+| 后续增量 | 只逐批补充武将，按可选、可玩、可恢复、可完成一局验收 |
+
+提交与必过检查仍按 [AGENTS.md](../AGENTS.md) 和 [CI 说明](ci.md)执行。本轮不发布新版本，也不继续推进全量适配。
+
+## 下一阶段只补武将
+
+1. 查看[已有武将候选](archive/deferred-work.md)，按精确版本复用现有源码和资料。
+2. 一个完整武将或一小组共享机制作为一批，涉及共享文件的改动集中到同一集成分支。
+3. 接入实际选将，验证技能、选择取消、AI、存档恢复和终局。
+4. 同一整合树通过必要回归后合入 `main`，再开始下一批。
+
+进度分别记录“实现候选”“规则验证”“应用可选”“整局通过”“已合主线”。只读查询数量、静态引用数量和独立测试数量不换算成可玩武将数。
+
+现有立绘、语音和版本资料随批次复用；保留已有可用表现及非语音反馈，不让全量媒体生产阻塞规则验证。实际采用的素材继续遵守 [ASSETS.md](../ASSETS.md)。
+
+## 后续队列与历史资料
+
+| 保留成果 | 当前安排 | 入口 |
 | --- | --- | --- |
-| [collab/hero-portraits](https://github.com/Hubujiu/OpenSha/blob/collab/hero-portraits/docs/tasks/hero-portraits.md) | 打开[武将图鉴](https://wiki.biligame.com/msgs/武将图鉴)对应版本的原画，按 Studio 流程逐图核对，交付无字人物立绘、分层稿、卡位预览和来源记录 | `style-review/masters/portraits/` |
-| [collab/hero-voices](https://github.com/Hubujiu/OpenSha/blob/collab/hero-voices/docs/tasks/hero-voices.md) | 按图鉴逐将逐版交付技能与衍生技、出场、阵亡及胜负等语音，含原创台本、录音、字幕、触发和权利记录 | `art/voice/hero/` |
-| [replay-summary](tasks/replay-summary.md) · [#9](https://github.com/Hubujiu/OpenSha/pull/9) | 本地验算身份局存档，导出不含手牌、牌序和身份的进度摘要 | `tools/replay-summary/` |
-| [portrait-margins](tasks/portrait-margins.md) · [#10](https://github.com/Hubujiu/OpenSha/pull/10) | 批量检查透明 PNG 四边留白，区分轮廓触边和不足 3% | `tools/art/margins/` |
-| [voice-sheet](tasks/voice-sheet.md) · [#11](https://github.com/Hubujiu/OpenSha/pull/11) | 生成并校验非装备牌的台词、读音和授权进度清单 | `tools/voice-sheet/` |
-| [device-report](tasks/device-report.md) · [#12](https://github.com/Hubujiu/OpenSha/pull/12) | 统一设备采样口径，离线汇总帧耗时、内存和安装体积 | `tools/device-report/` |
+| Noname 接口、IR、只读映射与源行为实验 | 保存完整交接，不装入五人运行链 | [补丁与恢复](archive/README.md) |
+| 已手写身份、历史排位候选 | 后续按武将提取和验证，暂不整批开放 | [精确提交与状态](archive/deferred-work.md) |
+| 其他模式和无界面实验 | 保留实现及旧档兼容，不增加大厅入口 | [模式说明](modes/identity.md)、[实验说明](extra-skills.md) |
+| 逐版立绘与语音 | 保留工单和来源资料，按补将需要使用 | [历史分支索引](archive/deferred-work.md) |
+| 派单流水线、验收矩阵、性能实验 | 作为开发资料，按具体瓶颈采用 | [全部历史 PR 快照](archive/pull-requests-before-five-player.json) |
 
-### 武将立绘和技能语音的范围
+历史资料保留原语境，不代表当前交付范围或当前成功结果。原分支没有删除，原 PR 没有批量关闭。
 
-[图鉴](https://wiki.biligame.com/msgs/武将图鉴)首页的 770 个页面按版本展开为 1,009 项。另把武将分类中的吕虔列作补充，合计 1,010 个版本键，分成 45 批。含集合页、器械和待核项目。皮肤独立核对。两条分支都从零统计本次交付，文字草案、试稿、台词字段和音效都不能自动抵扣成品。
+## 已在主线的工具
 
-| 对应批次 | 立绘任务 | 语音任务 |
-| --- | --- | --- |
-| A01 · 现有 25 将 | [人物方向与母稿](https://github.com/Hubujiu/OpenSha/blob/collab/hero-portraits/docs/tasks/hero-portraits/batches/A01.csv) | [40 项技能和 75 项情境](https://github.com/Hubujiu/OpenSha/blob/collab/hero-voices/docs/tasks/hero-voices/batches/A01.csv) |
-| B01 · 四名神将 | [四个版本的构图和辨识](https://github.com/Hubujiu/OpenSha/blob/collab/hero-portraits/docs/tasks/hero-portraits/batches/B01.csv) | [19 项技能及衍生技和 12 项情境](https://github.com/Hubujiu/OpenSha/blob/collab/hero-voices/docs/tasks/hero-voices/batches/B01.csv) |
-| 其余 43 批 | [逐版索引](https://github.com/Hubujiu/OpenSha/blob/collab/hero-portraits/docs/tasks/hero-portraits/roster.csv) | [技能和事件索引](https://github.com/Hubujiu/OpenSha/blob/collab/hero-voices/docs/tasks/hero-voices/roster.csv) |
+[回放摘要](tasks/replay-summary.md)、[立绘留白](tasks/portrait-margins.md)、[配音清单](tasks/voice-sheet.md)和[设备报告](tasks/device-report.md)继续保留。按实际需要使用；工具通过本身不增加可玩角色或模式。
 
-语音表共 2,137 个技能关联，含两项页面列出但版本字段不一致的待核项，另有每版的出场、阵亡和胜利，合计 5,167 项待核或待做。一个技能可以有多个分支和录次。其余状态、终局语音按适用性补登。未确认的音频来源、说话人或公开事件均不能用于播放。
-
-### 如何认领
-
-立绘和武将语音用相同的页面编号与版本键，各自在自己的清单里登记负责人，按批次提交。先选同一批可并行验收的武将，例如神张辽的立绘与「夺锐」「止啼」的技能语音。画师无需等待音频，配音也不依赖立绘或规则接入。逐版打开图鉴原画，制图时将其放在第一张，孙尚香定稿放在第二张。无原画时记为待核。正式作品须为原创或具备明确的使用与分发授权。集合页、版本冲突和皮肤另列，不能以一张通用图或一段无来源音频抵扣。
-
-`portrait-margins` 只开发验图工具，`voice-sheet` 只处理牌面配音。接手实际武将绘制或录音请选表格第一或第二条。四项工具的专项测试已接入[常规 CI](ci.md)。
-
-从其他克隆接手时，把下例中的分支和文件名换成自己认领的任务。若本地已有同名分支，直接切换并快进同步，避免覆盖未提交的改动。
-
-```sh
-git fetch origin refs/heads/collab/hero-portraits:refs/remotes/origin/collab/hero-portraits
-git switch --track origin/collab/hero-portraits
-git show HEAD:docs/tasks/hero-portraits.md
-```
-
-用各自的任务书核对交付物与边界。需要接入大厅、共享脚本或正式素材时，单独协调入口，避免多个分支争改同一文件。提交流程见 [AGENTS.md](../AGENTS.md) 和 [CI 说明](ci.md)。
-
-## 已随 [#6](https://github.com/Hubujiu/OpenSha/pull/6) 合入的五条开发分支
-
-下表保留各分支相对 [#4 的 01ae6de](https://github.com/Hubujiu/OpenSha/commit/01ae6de636fe96a7bd26266fdabdec24c816a038) 的开发范围与独立复核方式。
-
-| 分支与增量 | 范围 | 本地复核 |
-| --- | --- | --- |
-| [codex/extra-skills](https://github.com/Hubujiu/OpenSha/compare/01ae6de636fe96a7bd26266fdabdec24c816a038...codex/extra-skills) | [四名神将](extra-skills.md)的十二个初始技能、极略和回放守恒检查 | `node tools/ci.mjs code proof` 后执行 `node tools/strain-extra.mjs` |
-| [codex/identity-audit](https://github.com/Hubujiu/OpenSha/compare/01ae6de636fe96a7bd26266fdabdec24c816a038...codex/identity-audit) | [六种身份配置及三项暗身份玩法](modes/identity.md)，明忠信息与旧档处理 | `nsh test tests/identity-modes.test.ts` |
-| [codex/teams-mode-audit](https://github.com/Hubujiu/OpenSha/compare/01ae6de636fe96a7bd26266fdabdec24c816a038...codex/teams-mode-audit) | [十三项对决与军阵](modes/teams.md)，剑阁座次、护甲与交替行动 | `nsh test tests/teams.test.ts` |
-| [codex/modes-factions](https://github.com/Hubujiu/OpenSha/compare/01ae6de636fe96a7bd26266fdabdec24c816a038...codex/modes-factions) | [八项阵营与战棋玩法](modes/factions.md)，私有选将及派生数值 | `nsh test tests/draft-view.test.ts` 和 `nsh test tests/factions.test.ts` |
-| [codex/modes-coalition](https://github.com/Hubujiu/OpenSha/compare/01ae6de636fe96a7bd26266fdabdec24c816a038...codex/modes-coalition) | [六项合战与叫阵](modes/coalition.md)，开局、奖励和特殊终局 | `nsh test tests/coalition.test.ts` |
-
-技能与军阵两条分支都产生 `engine/generated.ts` 的变化。前者导出可借用技能清单，后者更新剑阁席位。合并时保留两处 Lean 源码，执行 `node tools/verify.mjs --generate` 并核对差异，不能以一边的整份生成文件覆盖另一边。所有分支的共同验收命令为 `node tools/ci.mjs code proof art`。
+旧的全量并行计划见 [b4d4f4d 分工记录](https://github.com/Hubujiu/OpenSha/blob/b4d4f4d220772b09362a5d91a15752358bebba99/docs/workstreams.md)。本页取代其作为当前任务分配依据。

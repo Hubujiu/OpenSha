@@ -2,25 +2,33 @@ import { open,expect,test } from "nsh/test";
 import { load,SAVE_KEY,lineup,automatic,startTable,serialize } from "./ui/session.ts";
 import { perspective } from "./engine/view.ts";
 
-test("a binding third bid wins the local auction and survives a cold start",async()=>{
+function oldTable(index:number,seed:number,opening=0) {
+  let m=startTable(index,seed,opening);
+  while(m.state.draft)m=automatic(m);
+  return m;
+}
+
+test("a saved auction resumes without changing the five-player new-game mode",async()=>{
   const dimensions={width:320,height:568,clock:{time:1}};
-  const app=await open("./App.tsx",dimensions);
+  const previous=oldTable(6+lineup.indexOf("auction"),1,3);
+  const app=await open("./App.tsx",{...dimensions,storage:{[SAVE_KEY]:serialize(previous)}});
   await app.press("启动游戏");
-  await app.press("id:group-5");
-  await app.press("id:new");
-  await app.press("id:bid-back");
-  await app.press("id:new");
-  await app.press("id:bid-3");
-  await app.press("id:general-0");
-  await app.waitUntil(()=>!!app.storage()[SAVE_KEY]);
+  await app.waitFor("id:resume");
+  await app.press("id:resume");
+  await app.waitFor("id:board");
   const text=app.storage()[SAVE_KEY],m=load(text);
   expect(m.state.first).toBe(0);
   expect(m.state.contest!.offers).toEqual([3]);
+  expect(m.state.scenario.contest).toBe("auction");
   const second=await open("./App.tsx",{...dimensions,storage:{[SAVE_KEY]:text}});
   await second.press("启动游戏");
-  await second.waitFor("id:mode-30");
-  await second.press("id:resume");
+  await second.waitFor("id:new");
+  await second.press("id:new");
+  await second.press("id:replace");
+  await second.press("id:general-0");
   await second.waitFor("id:board");
+  await second.waitUntil(()=>load(second.storage()[SAVE_KEY]).state.scenario.id==="identity-1-5-1");
+  expect(load(second.storage()[SAVE_KEY]).state.players).toHaveLength(5);
 });
 
 for(const [width,height] of [[844,390],[390,844]]){
@@ -52,20 +60,12 @@ for(const [width,height] of [[844,390],[390,844]]){
 }
 
 for(const [width,height] of [[1280,720],[844,390],[390,844],[320,568]]){
-  test("contest lobby, blind draft, pair and cold resume at "+width,async()=>{
-    const app=await open("./App.tsx",{width,height,clock:{time:1}});
+  test("a saved paired contest resumes at "+width,async()=>{
+    const previous=oldTable(6+lineup.indexOf("tandem"),1);
+    const app=await open("./App.tsx",{width,height,clock:{time:1},storage:{[SAVE_KEY]:serialize(previous)}});
     await app.press("启动游戏");
-    await app.waitFor("id:group-1");
-    await app.press("id:group-1");
-    await app.press("id:mode-8");
-    await app.press("id:new");
-    for(let i=0;i<3;i++){
-      expect(app.shows("id:draft-owned")).toBe(true);
-      await app.press("id:general-0");
-    }
-    expect(app.shows("id:draft-owned")).toBe(false);
-    await app.press("id:general-5");
-    await app.press("id:general-4");
+    await app.waitFor("id:resume");
+    await app.press("id:resume");
     await app.waitFor("id:board");
     await app.waitUntil(()=>!!app.storage()[SAVE_KEY]);
     const text=app.storage()[SAVE_KEY],m=load(text);
@@ -81,23 +81,17 @@ for(const [width,height] of [[1280,720],[844,390],[390,844],[320,568]]){
   });
 }
 
-test("a cancelled draft keeps the old save, including a partially selected bench",async()=>{
-  const app=await open("./App.tsx",{width:844,height:390,clock:{time:1}});
+test("a cancelled five-player draft preserves a saved duel",async()=>{
+  const previous=oldTable(6+lineup.indexOf("duel"),1);
+  const text=serialize(previous);
+  const app=await open("./App.tsx",{width:844,height:390,clock:{time:1},storage:{[SAVE_KEY]:text}});
   await app.press("启动游戏");
-  await app.press("id:group-1");
-  await app.press("id:mode-6");
-  await app.press("id:new");
-  await app.press("id:general-0");
-  await app.waitUntil(()=>!!app.storage()[SAVE_KEY]);
-  const text=app.storage()[SAVE_KEY];
-  await app.press("id:menu");
-  await app.press("id:exit");
-  await app.press("id:mode-7");
+  await app.waitFor("id:new");
   await app.press("id:new");
   await app.press("id:replace");
-  for(let n=0;n<5;n++)await app.press("id:general-0");
   await app.press("id:draft-back");
   expect(app.storage()[SAVE_KEY]).toBe(text);
   await app.press("id:resume");
-  expect(app.shows("id:board")).toBe(true);
+  await app.waitFor("id:board");
+  expect(load(app.storage()[SAVE_KEY]).state.scenario.contest).toBe("duel");
 });

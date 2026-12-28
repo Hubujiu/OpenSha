@@ -2,107 +2,88 @@
 
 [![OpenSha CI](https://github.com/Hubujiu/OpenSha/actions/workflows/ci.yml/badge.svg)](https://github.com/Hubujiu/OpenSha/actions/workflows/ci.yml)
 
-**武将立绘**按 [Studio 制图流程](.agents/skills/opensha-art/references/studio.md)和[孙尚香疾跑定稿](.agents/skills/opensha-art/references/studio-sun.png)制作，统一为平滑低噪点、半写实国风、近 3D 立体感。[逐将任务](https://github.com/Hubujiu/OpenSha/blob/collab/hero-portraits/docs/tasks/hero-portraits.md)按[武将图鉴](https://wiki.biligame.com/msgs/武将图鉴)打开对应版本原画逐图对照，缺图先待核。旧水墨人物方案已停用。下图仅示意纸牌布局和状态分层。
+**五人身份局的本地开发试玩构建：你控制一席，另外四席由本机 AI 控制。** 当前使用已有的 **25 名武将、162 张实体牌**，保留选将、出牌、技能与响应选择、托管接管、本机存档和终局结算。大厅新局固定为五人身份局。
 
-![第五稿中的身份、体力与装备分层](.agents/skills/opensha-art/references/layout/status.webp)
+[本轮交付与验证](docs/milestones/five-player-local.md) · [项目交接](HANDOFF.md) · [后续开发范围](docs/workstreams.md) · [既有成果归档](docs/archive/README.md)
 
-**试玩**用 `nsh run App.tsx`。**审查纸牌样板**用 `nsh run Paper.tsx`。两者完全本地运行，样板不读取或改写对局存档。第五稿覆盖一张纸牌基座、一种雷杀牌面和夏侯惇立绘。原型中的其他美术仍待逐张审查。
+## 先玩起来
 
-[项目交接与验证清单](HANDOFF.md) · [开发分工](docs/workstreams.md) · [人物与纸牌技能](.agents/skills/opensha-art/SKILL.md) · [美术与制版](docs/art.md) · [本地验证及 PR 流程](docs/ci.md) · [授权与署名](ASSETS.md)
+### 下载开发试玩构建
 
-本地牌桌提供 6 种身份局配置和 30 种竞技玩法，使用 NSH 展示牌桌，使用 Lean 4 描述和验证规则。[技能实验](docs/extra-skills.md)使用 93 名角色的独立无界面阵容，界面保留原有 25 名角色。游戏不需要登录、连接服务器或安装 Lean。验证源码和重新生成规则时需要开发工具。
+打开 [OpenSha 工作流](https://github.com/Hubujiu/OpenSha/actions/workflows/ci.yml)，选择对应提交的成功运行，在 **Artifacts** 中获取：
 
-## 通用规则引擎
-
-[接口、优先级和证明边界](docs/rule-engine.md) · [技能包](content/muster.rules.json) · [自定义牌桌](content/duel.table.json)
-
-微内核负责提交和恢复，事件总线调度同一时机的候选规则，修改器只做纯查询。技能和卡牌通过本地 JSON 加载。原来的可执行触发器回调已移除。
-
-```powershell
-node tools/verify.mjs
-node tools/content.mjs run
-node tools/content.mjs table
-```
-
-## 从哪里看证明
-
-- [任意输入下的安全性](formal/OpenSha/Run.lean) 包含 `Kernel.safe_run` 和 `Kernel.stream_safety`。
-- [结束出牌与弃牌上界](formal/OpenSha/EndPlay.lean) 证明同一回合无法重新打开出牌窗口，并给出包含「克己」选择的操作步数上界。
-- [终局与击杀奖惩](formal/OpenSha/Death.lean) 证明决定胜负的死亡之后不能再推进调度，并检查奖惩区间的实际移牌。
-- [任意回放前缀的保证](formal/OpenSha/Safety.lean) 给出 `Guarantees` 和 `Kernel.game_safety`。
-- [形式化验证说明](formal/README.md) 列出假设、已证结论、适用边界和复验方法。
-- [实测记录](docs/verification.md) 将数学证明、跨语言检查、对局模拟和界面测试分别列出。
-
-从通过开局检查的状态出发，每次提交先验证操作与候选局面。接受则进入新局面，拒绝则保留上一局面。Lean 证明这条路径在任意有限步之后都满足声明的不变量。每局是否必然结束、全部武将技能与特定版本的逐条等价、宿主实现和图形界面的正确性都不在这一结论内。
-
-## 直接运行
-
-在本目录执行以下命令。本次使用 NSH 0.9.0。
-
-```powershell
-nsh run
-```
-
-点击「启动游戏」，选择人数和武将。玩家固定在自己的视角，其余座位由本机策略控制。选手牌后按可用目标确认，灵活用法会弹出选择。菜单可查看记录、托管、接管和返回。正式发牌之后，应用将种子和操作序列写入本机存储。下次启动可继续，整局结束会清除该存档。
-
-支持四、五、六、七、八人及八人双内奸。当前采用身份局规则模型。包含 25 名标准武将、162 张实体牌、六阶段、逐目标结算、救援、判定、反制、连环、装备和身份奖惩。选将时主公先选，其他座位的暗选在本机顺序收集，发牌后统一展示。武将池每座三名，候选之间不重复。牌表包含木牛流马，因而在手册列出的四种普通装备槽之外提供宝物槽。详见[牌堆资料](https://gltjk.com/sanguosha/rules/info/role.html)。
-
-## 验证与开发
-
-```powershell
-nsh check
-nsh test
-node tools/verify.mjs
-node tools/verify.mjs --save formal/examples/last-wine.json
-```
-
-验证脚本使用 Node.js 24 的 TypeScript 支持，无需安装 npm 包。Lean 版本由 [lean-toolchain](formal/lean-toolchain) 固定。Windows 工作区若有 `.nsh/lean-4.19.0-windows/bin`，脚本优先在本进程内使用它。其他环境可使用已安装的 Lean 4.19.0 和 Lake。获取工具链可参考 [Lean 安装说明](https://lean-lang.org/install/)。
-
-修改生成规则后运行 `node tools/verify.mjs --generate`，检查差异，再运行默认校验。请将生成的 [engine/generated.ts](engine/generated.ts) 和对应的 Lean 变更一起保存。普通校验会拒绝过期的生成文件。
-
-### 在代码里提交一步
-
-```ts
-import { newMatch, legalActions, trySubmit, encode } from "./engine/index.ts";
-import { identity } from "./standard/identity.ts";
-
-const initial = newMatch(identity(5), 393);
-const choice = legalActions(initial.state)[0];
-const result = trySubmit(initial, choice);
-if (result.accepted) {
-  const save = encode(result.match);
-  // save 是可写入本机存储的 JSON 文本
-} else {
-  // result.match 与 initial 为同一个对象
-  console.error(result.reason);
-}
-```
-
-`legalActions` 产生带座位和版本号的操作。只通过 `trySubmit`、`submit` 或 `act` 改变对局。`trySubmit` 返回接受或拒绝结果，另外两个入口在错误时抛异常。界面和策略使用 [perspective](engine/view.ts)，完整局面及 Lean 回放含有牌堆和隐藏身份，不能当作公开日志。
-
-### 分层
-
-| 目录 | 用途 |
+| 产物 | 用途 |
 | --- | --- |
-| [formal](formal) | 状态规范、命令判定、调度器、各类证明、生成器和原生复核工具 |
-| [standard](standard) | 组装身份模式和卡牌效果，读取生成的牌面与武将数据 |
-| [engine](engine) | 执行效果栈、生成候选状态、验证变更并提交 |
-| [ui](ui) 与 [App.tsx](App.tsx) | NSH 启动界面、选将、牌桌、决策窗口和存档控制 |
-| [tests](tests) 与 [App.test.tsx](App.test.tsx) | 定向规则测试和原生、Web 界面测试 |
-| [tools](tools) | 代码生成检查、存档复验与批量对局 |
+| `opensha-five-player-windows` | Windows 便携目录；完整解压后运行游戏程序，保留程序旁的 `nsh` 目录 |
+| `opensha-five-player-web` | Web 静态目录；解压后用本地静态 HTTP 服务加载 |
+| `opensha-five-player-source` | 与该次构建对应的源码及许可文件 |
 
-### 打包和平台测试
+先确认该次运行实际生成了所需产物。提交、构建结果和实测范围以[交付记录](docs/milestones/five-player-local.md)及包内构建清单为准。这是开发试玩构建；本轮不创建 GitHub Release，不把配置中的版本号当作正式发布声明。
+
+运行已打包游戏无需 Lean、Noname 源码或游戏账号。Web 目录通过 HTTP 服务打开，例如在解压目录运行 `python -m http.server 8080`，再访问 `http://localhost:8080`。
+
+### 从源码运行
+
+安装项目固定的 **NSH 0.9.0**，在仓库根目录执行：
+
+```powershell
+nsh run App.tsx
+```
+
+点击「启动游戏」和「开始选将」，选择武将后进入牌桌。选中手牌，再选可用目标并确认；需要转换牌、支付或响应时按当前窗口操作。牌桌提供记录、托管、接管和返回大厅。
+
+发牌后自动保存种子与操作序列，下次启动可继续。新局首次保存成功才会替换旧档，取消选将保留旧档，终局结束后清除当前对局存档。
+
+## 当前范围
+
+| 项目 | 当前范围 |
+| --- | --- |
+| 模式 | 五人身份局，1 名主公、1 名忠臣、2 名反贼、1 名内奸 |
+| 操作 | 1 名本地玩家与 4 名本机 AI，支持托管与接管 |
+| 内容 | 现有 25 名武将、162 张实体牌 |
+| 规则 | 六阶段、逐目标结算、救援、判定、反制、连环、装备和身份奖惩 |
+| 连续游玩 | 本机存档、冷启动恢复、终局结算与再开一局 |
+| 资源 | 使用已有美术、音效、配乐和语音开关 |
+| 本轮交付目标 | Windows 便携目录与 Web 静态目录；实测状态见交付记录 |
+
+此前的其他模式、93 将无界面实验和 Noname 迁移工具继续保留为开发成果。新局入口已收敛到上述范围，旧档解析保留兼容路径。没有联网匹配或远程对战。
+
+**本地五人局可玩与全部 Noname 技能等价是两个不同的验收结论。** 当前没有宣称完成 Noname 全武将自动导入。下一步只在这个可玩基线上逐批补充武将，先验证实际选将、技能结算、存档和终局，再开放给玩家。
+
+## 开发与验证
+
+开发验证使用 Node.js 24、NSH 0.9.0 和 Lean 4.19.0，安装和变更检查见 [docs/ci.md](docs/ci.md)。
+
+```powershell
+node tools/ci.mjs code proof
+nsh test App.test.tsx --target web
+nsh test App.test.tsx --target windows
+```
+
+源码可按固定工具链打包：
 
 ```powershell
 nsh build --release
-nsh test App.test.tsx --target windows
-nsh test App.test.tsx --target web
 nsh package --target windows --out ../dist/windows
 nsh package --target web --out ../dist/web
 ```
 
-Windows 便携版需保留可执行文件旁边的 `nsh` 目录。Web 产物使用本地静态 HTTP 服务加载。当前验证环境为 Windows 和 Web，窄屏测试仅覆盖布局与交互。Android、iOS、macOS 和 Linux 的原生构建仍需各自工具链验证。
+CI 使用同一已提交源码树生成试玩包与源码包。最新验证结果集中在[交付记录](docs/milestones/five-player-local.md)。历史测试数、独立实验通过或打包成功都不能替代本轮实际交互验证。
 
-## 项目状态
+修改规则时保持 [Lean 源码](formal/) 与[生成规则](engine/generated.ts)一致。需要再生成时运行 `node tools/verify.mjs --generate`，检查差异后执行常规验证。UI 和 AI 使用[座位视图](engine/view.ts)，完整状态与 Lean 回放供本地检查。
 
-当前为本地开发原型，正式分发标识尚未确定。代码、构建脚本及 Lean 源码的现行项目许可为 [GNU General Public License v3.0 only（GPL-3.0-only）](LICENSE)。此前已按 MIT 发布的材料仍可按原 [MIT 许可及版权声明](LICENSES/MIT.txt) 使用，其既有授权不因本次变更而撤回。原创美术与音效保留 [CC BY 4.0](LICENSES/CC-BY-4.0.txt)。分发要求、第三方素材与署名示例见 [ASSETS.md](ASSETS.md)。所有更新通过分支和 Pull Request 合入 `main`。
+## 从哪里继续开发
+
+| 目录 | 用途 |
+| --- | --- |
+| [App.tsx](App.tsx)、[ui](ui/) | 五人局入口、选将、牌桌、选择窗口与存档控制 |
+| [standard](standard/)、[engine](engine/) | 现有身份规则、卡牌效果、命令校验与提交 |
+| [formal](formal/) | 规则规范、证明、生成器及独立回放检查器 |
+| [tests](tests/)、[App.test.tsx](App.test.tsx) | 规则回归与应用交互测试 |
+| [docs/archive](docs/archive/) | 完整可重建补丁、原始迁移交接和后续工作索引 |
+
+引擎边界见[规则引擎说明](docs/rule-engine.md)，证明适用范围见 [formal/README.md](formal/README.md)。已有美术流程和制作资料见[美术说明](docs/art.md)、[Studio 流程](.agents/skills/opensha-art/references/studio.md)及[素材清单](ASSETS.md)。
+
+## 许可
+
+项目代码、构建脚本及 Lean 源码采用 [GPL-3.0-only](LICENSE)。此前以 MIT 发布的材料保留原 [MIT 许可](LICENSES/MIT.txt)。已登记原创美术与音效的许可见 [CC BY 4.0](LICENSES/CC-BY-4.0.txt)和 [ASSETS.md](ASSETS.md)，第三方素材按各自记录处理。试玩源码包保留这些许可与署名文件。

@@ -288,7 +288,7 @@ export function board(v: Perspective, width: number, height: number, s: Selectio
               {button("toggle-auto",ctl.fast ? "接管对局" : "开启托管",ctl.auto)}
               {ctl.practice&&<Text style={{color:soft,fontSize:14}}>此局用于试玩，退出后保留原来的对局存档。</Text>}
               {ctl.practice&&button("restart","重开残局",ctl.restart)}
-              {button("exit",ctl.practice?"退出残局":ctl.notice?"返回人数选择":"保存并返回",ctl.exit,true)}
+              {button("exit",ctl.practice?"退出残局":ctl.notice?"返回大厅":"保存并返回",ctl.exit,true)}
               {ctl.notice !== "" && <Text style={{ color: "#ff9271" }}>{ctl.notice}</Text>}
             </> : inspect ? <>
               {inspect.general && <View class="items-center">
@@ -328,7 +328,7 @@ export function board(v: Perspective, width: number, height: number, s: Selectio
               </Text>)}
               {button("review","查看记录",() => ctl.open("log"))}
               {ctl.practice&&button("retry","再战一次",ctl.restart)}
-              {button("finish","返回人数选择",ctl.exit,true)}
+              {button("finish","返回大厅",ctl.exit,true)}
             </>}
           </View>
         </Scroll>

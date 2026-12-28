@@ -1,0 +1,505 @@
+{
+  "schema": "opensha/deferred-work/1",
+  "scope": "References preserved for later work; no runtime registration and no automatic merge authorization.",
+  "baselineCommit": "b4d4f4d220772b09362a5d91a15752358bebba99",
+  "handoffCommit": "f0e21832552530b82dedf38b0250eaac10e9ebfe",
+  "pullRequestWork": [
+    {
+      "area": "hero-coordination",
+      "disposition": "deferred",
+      "status": "版本、立绘和语音的全量纵切工单；不作为当前五人试玩前置条件。",
+      "pr": 15,
+      "branch": "coord/hero-bundles",
+      "commit": "448b582906744048d9c25f67551d66cc66980e7b",
+      "url": "https://github.com/Hubujiu/OpenSha/pull/15",
+      "recordedGitHubState": "open",
+      "recordedDraft": false,
+      "evidence": []
+    },
+    {
+      "area": "hero-registry",
+      "disposition": "deferred",
+      "status": "稳定版本键注册表候选，保留供后续补将使用。",
+      "pr": 17,
+      "branch": "coord/hero-registry-foundation",
+      "commit": "d498b68fa7084f58cd0307f5b4b76dfc2ef7df8a",
+      "url": "https://github.com/Hubujiu/OpenSha/pull/17",
+      "recordedGitHubState": "open",
+      "recordedDraft": false,
+      "evidence": []
+    },
+    {
+      "area": "hero-voice-foundation",
+      "disposition": "deferred",
+      "status": "逐武将公开事件与播放队列基础，当前使用主线已有资源。",
+      "pr": 18,
+      "branch": "coord/hero-voice-foundation",
+      "commit": "8d46dacb9d11378fd8ded07cb81d0eb9c249647a",
+      "url": "https://github.com/Hubujiu/OpenSha/pull/18",
+      "recordedGitHubState": "open",
+      "recordedDraft": false,
+      "evidence": []
+    },
+    {
+      "area": "hero-skill-bundles",
+      "disposition": "deferred",
+      "status": "版本规则包基础；后续有实际武将需要时再接入。",
+      "pr": 20,
+      "branch": "codex/hero-skill-bundle-foundation",
+      "commit": "ca029bdc4e50c9d01c3dd1ae4dfe048931437c67",
+      "url": "https://github.com/Hubujiu/OpenSha/pull/20",
+      "recordedGitHubState": "open",
+      "recordedDraft": false,
+      "evidence": []
+    },
+    {
+      "area": "identity-hero-pilots",
+      "disposition": "deferred",
+      "status": "30 版五人身份候选，默认关闭；分支已有独立结果，完整角色交付尚未完成，按武将提取。",
+      "pr": 24,
+      "branch": "codex/hero-pilot-integration",
+      "commit": "a869c8c4a4686a2a5f13f607f5e65cc2cb94a317",
+      "url": "https://github.com/Hubujiu/OpenSha/pull/24",
+      "recordedGitHubState": "open",
+      "recordedDraft": false,
+      "evidence": []
+    },
+    {
+      "area": "hero-acceptance",
+      "disposition": "deferred",
+      "status": "全量逐将验收矩阵，保留资料，不要求本轮完成全量媒体。",
+      "pr": 41,
+      "branch": "codex/hero-acceptance-gate",
+      "commit": "cf89f7466c3b8e28fa99640d2edabdfc5f427911",
+      "url": "https://github.com/Hubujiu/OpenSha/pull/41",
+      "recordedGitHubState": "open",
+      "recordedDraft": true,
+      "evidence": []
+    },
+    {
+      "area": "hero-voice-routing",
+      "disposition": "deferred",
+      "status": "新武将语音接线，依赖试点分支，未纳入标准 25 将试玩。",
+      "pr": 54,
+      "branch": "codex/hero-voice-routing",
+      "commit": "1bb1fd21e43c0ac2643a69b3f23cc21c2f0ca570",
+      "url": "https://github.com/Hubujiu/OpenSha/pull/54",
+      "recordedGitHubState": "open",
+      "recordedDraft": false,
+      "evidence": []
+    },
+    {
+      "area": "discard-budget",
+      "disposition": "deferred",
+      "status": "独立共享预算与证明实验，没有 live runtime/EndPlay/UI 接入，不是本轮前置修复。",
+      "pr": 65,
+      "branch": "coord/discard-batch-budget",
+      "commit": "7e682b03940cd6d344d6f7c54657743199ff29ac",
+      "url": "https://github.com/Hubujiu/OpenSha/pull/65",
+      "recordedGitHubState": "open",
+      "recordedDraft": false,
+      "evidence": []
+    },
+    {
+      "area": "hero-handoff-index",
+      "disposition": "reference",
+      "status": "独立生产补丁索引，按其精确版本寻找后续补将候选。",
+      "pr": 72,
+      "branch": "dot/hero-production-handoff",
+      "commit": "ed20c42f021a3b999a2b6c53f5e7db947d0921e0",
+      "url": "https://github.com/Hubujiu/OpenSha/pull/72",
+      "recordedGitHubState": "open",
+      "recordedDraft": false,
+      "evidence": []
+    },
+    {
+      "area": "lobby-test-readiness",
+      "disposition": "selected-test-fix",
+      "status": "两行导航完成等待，原精确 CI 成功；本轮仍在整合树复验。",
+      "pr": 109,
+      "branch": "test/identity-finish-navigation-readiness",
+      "commit": "a68cbc6ff2298af4008450e9cbde39489bcd293d",
+      "url": "https://github.com/Hubujiu/OpenSha/pull/109",
+      "recordedGitHubState": "open",
+      "recordedDraft": true,
+      "evidence": [
+        "https://github.com/Hubujiu/OpenSha/actions/runs/52162693853"
+      ]
+    },
+    {
+      "area": "ci-diagnostics",
+      "disposition": "deferred",
+      "status": "失败 JUnit 摘要工具候选，不影响现有游戏规则。",
+      "pr": 114,
+      "branch": "test/ci-bounded-junit-failures",
+      "commit": "08b91eb581ba98d91b3221ef20f22bb2be7d1384",
+      "url": "https://github.com/Hubujiu/OpenSha/pull/114",
+      "recordedGitHubState": "open",
+      "recordedDraft": true,
+      "evidence": []
+    },
+    {
+      "area": "proof-timing",
+      "disposition": "reference",
+      "status": "真实 Windows proof 性能采样，不能当作本轮成功记录。",
+      "pr": 128,
+      "branch": "codex/ci-ranked-proof-timing-only",
+      "commit": "5344cdee8e83e0ca5f31bade8c831bfd0357206c",
+      "url": "https://github.com/Hubujiu/OpenSha/pull/128",
+      "recordedGitHubState": "open",
+      "recordedDraft": true,
+      "evidence": [
+        "https://github.com/Hubujiu/OpenSha/actions/runs/52179446373"
+      ]
+    },
+    {
+      "area": "same-tree-warm-build",
+      "disposition": "reference",
+      "status": "同树冷热编译实验，结果不能外推到修改后的版本。",
+      "pr": 129,
+      "branch": "codex/ci-ranked-build-warmth-only",
+      "commit": "2a7e2925bd6a2c8aff5da11e0f4890638be539ad",
+      "url": "https://github.com/Hubujiu/OpenSha/pull/129",
+      "recordedGitHubState": "open",
+      "recordedDraft": true,
+      "evidence": [
+        "https://github.com/Hubujiu/OpenSha/actions/runs/52181715520"
+      ]
+    },
+    {
+      "area": "adjacent-build",
+      "disposition": "reference",
+      "status": "相邻真实版本增量编译实验，可供后续针对性优化。",
+      "pr": 134,
+      "branch": "codex/ci-ranked-adjacent-build-only",
+      "commit": "876e247c80bbff8adae4678f98f90c2a35d82e5e",
+      "url": "https://github.com/Hubujiu/OpenSha/pull/134",
+      "recordedGitHubState": "open",
+      "recordedDraft": true,
+      "evidence": [
+        "https://github.com/Hubujiu/OpenSha/actions/runs/52184401498"
+      ]
+    },
+    {
+      "area": "ranked-30-candidates",
+      "disposition": "deferred",
+      "status": "历史双人排位第 30 版候选；本轮只开放五人身份局。",
+      "pr": 158,
+      "branch": "codex/i2-ranked-30",
+      "commit": "2927f595c21c2f6f0966c867698b2c5c43e60c9d",
+      "url": "https://github.com/Hubujiu/OpenSha/pull/158",
+      "recordedGitHubState": "open",
+      "recordedDraft": true,
+      "evidence": []
+    },
+    {
+      "area": "identity-54-candidates",
+      "disposition": "deferred",
+      "status": "54 版累计身份候选，CI-only；不是新 Noname canonical 导入完成数，后续逐将采用。",
+      "pr": 160,
+      "branch": "dot/hero-i54-yue-guan-cumulative-candidate",
+      "commit": "0e4568f17958e603f9d4dda75afa1f97fb6c429a",
+      "url": "https://github.com/Hubujiu/OpenSha/pull/160",
+      "recordedGitHubState": "open",
+      "recordedDraft": true,
+      "evidence": []
+    },
+    {
+      "area": "pinned-source-cache",
+      "disposition": "archived",
+      "status": "已收入完整 handoff 补丁的固定源缓存。",
+      "pr": 177,
+      "branch": "dot/noname-source-hydrator",
+      "commit": "1885ea47329f19184a7807cee374058c1d18c8f2",
+      "url": "https://github.com/Hubujiu/OpenSha/pull/177",
+      "recordedGitHubState": "open",
+      "recordedDraft": true,
+      "evidence": []
+    },
+    {
+      "area": "source-scheduler",
+      "disposition": "reference",
+      "status": "原运行时观察与对照实验，不是本轮运行依赖。",
+      "pr": 178,
+      "branch": "coord/noname-scheduler-oracle",
+      "commit": "16a30a451582c39547059d76393de404d2eead57",
+      "url": "https://github.com/Hubujiu/OpenSha/pull/178",
+      "recordedGitHubState": "open",
+      "recordedDraft": true,
+      "evidence": []
+    },
+    {
+      "area": "portrait-metadata",
+      "disposition": "deferred",
+      "status": "原图元数据和几何工具，不等同于实际素材审核。",
+      "pr": 179,
+      "branch": "dot/noname-portrait-metadata-gate",
+      "commit": "9ef604235c46c935c03c9b1c7f4d37f36efcfd25",
+      "url": "https://github.com/Hubujiu/OpenSha/pull/179",
+      "recordedGitHubState": "open",
+      "recordedDraft": true,
+      "evidence": []
+    },
+    {
+      "area": "portrait-queue",
+      "disposition": "deferred",
+      "status": "逐版原图证据队列。",
+      "pr": 181,
+      "branch": "dot/noname-portrait-evidence-queue",
+      "commit": "e0cee9ce35459ac8d383ffacd94e26a3a2c85d1a",
+      "url": "https://github.com/Hubujiu/OpenSha/pull/181",
+      "recordedGitHubState": "open",
+      "recordedDraft": true,
+      "evidence": []
+    },
+    {
+      "area": "source-observer",
+      "disposition": "reference",
+      "status": "源事件只读观察与有限私有视图实验。",
+      "pr": 183,
+      "branch": "coord/noname-source-observer",
+      "commit": "39804a4553028b2650c31d6e0d23ef7a45864c28",
+      "url": "https://github.com/Hubujiu/OpenSha/pull/183",
+      "recordedGitHubState": "open",
+      "recordedDraft": true,
+      "evidence": []
+    },
+    {
+      "area": "portrait-review",
+      "disposition": "deferred",
+      "status": "离线逐版视觉评审工具。",
+      "pr": 184,
+      "branch": "dot/noname-portrait-offline-review",
+      "commit": "5ce620f4cba480622dcc84a8a8fc71a4083aa8c7",
+      "url": "https://github.com/Hubujiu/OpenSha/pull/184",
+      "recordedGitHubState": "open",
+      "recordedDraft": true,
+      "evidence": []
+    },
+    {
+      "area": "source-replay",
+      "disposition": "reference",
+      "status": "浏览器调度器录放实验，完整 source App 等价仍未完成。",
+      "pr": 185,
+      "branch": "dot/noname-browser-replay",
+      "commit": "02b2ef46ee357ff515dd7e9cf93dd6b050dba141",
+      "url": "https://github.com/Hubujiu/OpenSha/pull/185",
+      "recordedGitHubState": "open",
+      "recordedDraft": true,
+      "evidence": []
+    },
+    {
+      "area": "source-admission",
+      "disposition": "held",
+      "status": "独立门禁测试通过不等于完整运行准入；生产 gate 仍 HOLD。",
+      "pr": 186,
+      "branch": "dot/noname-source-runtime-admission",
+      "commit": "6c6a2ccf853d0aed867bee3561dde9f8639d5908",
+      "url": "https://github.com/Hubujiu/OpenSha/pull/186",
+      "recordedGitHubState": "open",
+      "recordedDraft": true,
+      "evidence": []
+    },
+    {
+      "area": "production-source-admission",
+      "disposition": "held",
+      "status": "原版终局观察已记录，严格回放与物理全局证据仍 HOLD。",
+      "pr": 192,
+      "branch": "dot/noname-production-app-admission",
+      "commit": "1253dd90316b556e19290ba5143a3a69ecbc3f91",
+      "url": "https://github.com/Hubujiu/OpenSha/pull/192",
+      "recordedGitHubState": "open",
+      "recordedDraft": true,
+      "evidence": []
+    },
+    {
+      "area": "controlled-source-boundary",
+      "disposition": "held",
+      "status": "133/133 范围门禁测试；生产 exit 2，十次 App 实验未达到完整验收。",
+      "pr": 202,
+      "branch": "dot/noname-controlled-boundary-admission",
+      "commit": "9b0c47d249981ec38ebde1e481ff76749f140650",
+      "url": "https://github.com/Hubujiu/OpenSha/pull/202",
+      "recordedGitHubState": "open",
+      "recordedDraft": true,
+      "evidence": [
+        "https://github.com/Hubujiu/OpenSha/actions/runs/52223518324"
+      ]
+    },
+    {
+      "area": "interface-matrix",
+      "disposition": "archived",
+      "status": "静态接口矩阵和调用形状，已收入 handoff；统计不等于接口语义覆盖。",
+      "pr": 208,
+      "branch": "coord/noname-interface-matrix",
+      "commit": "2cf0c29c9f625e06aad77c1903c3906341d8eda4",
+      "url": "https://github.com/Hubujiu/OpenSha/pull/208",
+      "recordedGitHubState": "open",
+      "recordedDraft": true,
+      "evidence": []
+    },
+    {
+      "area": "api-closure-coverage",
+      "disposition": "archived",
+      "status": "依赖闭包门禁通过 #219 进入 handoff；完整技能/武将准入未完成。",
+      "pr": 210,
+      "branch": "dot/noname-api-coverage",
+      "commit": "4de18759d0c8b4ae8a724ec9a42ed0017f73038d",
+      "url": "https://github.com/Hubujiu/OpenSha/pull/210",
+      "recordedGitHubState": "open",
+      "recordedDraft": true,
+      "evidence": []
+    },
+    {
+      "area": "trigger-envelope",
+      "disposition": "archived",
+      "status": "触发元数据封装，已收入 handoff；运行准入仍未完成。",
+      "pr": 214,
+      "branch": "coord/noname-trigger-metadata",
+      "commit": "f252ddc5bf3bbffec04ae843f66031bcaa3b6fc3",
+      "url": "https://github.com/Hubujiu/OpenSha/pull/214",
+      "recordedGitHubState": "open",
+      "recordedDraft": true,
+      "evidence": []
+    },
+    {
+      "area": "portable-dying-mechanism",
+      "disposition": "archived",
+      "status": "有限 portable 机制与 Lean 样例，已收入 handoff；不代表整将兼容。",
+      "pr": 215,
+      "branch": "coord/noname-native-dying-lean",
+      "commit": "b7e8763a52c7119790b2d6db79a2c7f48a82b104",
+      "url": "https://github.com/Hubujiu/OpenSha/pull/215",
+      "recordedGitHubState": "open",
+      "recordedDraft": true,
+      "evidence": []
+    },
+    {
+      "area": "window-candidates",
+      "disposition": "archived",
+      "status": "按事件窗口排列的静态候选，已收入 handoff。",
+      "pr": 217,
+      "branch": "coord/noname-window-candidate-join",
+      "commit": "ad158d62d5d3036760e6e15c378820d9b9dcbfb6",
+      "url": "https://github.com/Hubujiu/OpenSha/pull/217",
+      "recordedGitHubState": "open",
+      "recordedDraft": true,
+      "evidence": []
+    },
+    {
+      "area": "printed-call-shapes",
+      "disposition": "archived",
+      "status": "真实调用形状与角色依赖连接，已收入 handoff。",
+      "pr": 219,
+      "branch": "dot/noname-printed-shape",
+      "commit": "b4e6cfdd6266c82de6dc049b2517a1669290ec43",
+      "url": "https://github.com/Hubujiu/OpenSha/pull/219",
+      "recordedGitHubState": "open",
+      "recordedDraft": true,
+      "evidence": []
+    },
+    {
+      "area": "source-damage-oracle",
+      "disposition": "archived",
+      "status": "原源码伤害历史实验已收入 handoff；对应 native guard 另见 #222。",
+      "pr": 220,
+      "branch": "dot/noname-source-damage-history",
+      "commit": "43acd4aca2d54b9c9c7da5724f4ad1a4193fbc01",
+      "url": "https://github.com/Hubujiu/OpenSha/pull/220",
+      "recordedGitHubState": "open",
+      "recordedDraft": true,
+      "evidence": []
+    },
+    {
+      "area": "bounded-read-router",
+      "disposition": "archived",
+      "status": "19 个受限只读域及组合证据，已收入 handoff；不做生产角色注册。",
+      "pr": 221,
+      "branch": "dot/noname-unified-read-router",
+      "commit": "a37c057c097506bef32cb0b3af464102ff1ab84e",
+      "url": "https://github.com/Hubujiu/OpenSha/pull/221",
+      "recordedGitHubState": "open",
+      "recordedDraft": true,
+      "evidence": []
+    },
+    {
+      "area": "native-source-damage-guard",
+      "disposition": "failed-wip",
+      "status": "kernel.mjs:68 assert(end) 专项失败；需检查 pending 选择，尚未完成。",
+      "pr": 222,
+      "branch": "dot/noname-native-source-damage-guard",
+      "commit": "02825d36e1a85ab57c57c5b686ecb6a12670a147",
+      "url": "https://github.com/Hubujiu/OpenSha/pull/222",
+      "recordedGitHubState": "open",
+      "recordedDraft": true,
+      "evidence": [
+        "https://github.com/Hubujiu/OpenSha/actions/runs/52230053395",
+        "https://github.com/Hubujiu/OpenSha/actions/runs/52230053337"
+      ]
+    }
+  ],
+  "branchWork": [
+    {
+      "area": "native-activation",
+      "disposition": "partial-wip",
+      "status": "Host 82 步实验通过；完整 Lean 与整合回归未完成。",
+      "branch": "coord/noname-native-activation",
+      "commit": "7d8346e956934663da916bcdc0925942fcbead7d",
+      "evidence": [
+        "https://github.com/Hubujiu/OpenSha/actions/runs/52229617651"
+      ],
+      "url": "https://github.com/Hubujiu/OpenSha/tree/7d8346e956934663da916bcdc0925942fcbead7d"
+    },
+    {
+      "area": "native-activation-audit",
+      "disposition": "failed-wip",
+      "status": "Scoped checkout 缺 engine/tsconfig.json，TypeScript 检查失败；不能声明 Lean 验证完成。",
+      "branch": "coord/noname-native-activation-audit",
+      "commit": "435cf9fbd62476518199c1012ccac4ef37bdf08d",
+      "evidence": [
+        "https://github.com/Hubujiu/OpenSha/actions/runs/52230043450"
+      ],
+      "url": "https://github.com/Hubujiu/OpenSha/tree/435cf9fbd62476518199c1012ccac4ef37bdf08d"
+    },
+    {
+      "area": "native-activation-old-compat",
+      "disposition": "reference",
+      "status": "一条 17 步旧 fixture 字节一致，不等于全部旧规则回归。",
+      "branch": "coord/noname-native-activation-old-compat",
+      "commit": "e61f48dc777426791adc5deaf04681396d0f93f7",
+      "evidence": [
+        "https://github.com/Hubujiu/OpenSha/actions/runs/52230170466"
+      ],
+      "url": "https://github.com/Hubujiu/OpenSha/tree/e61f48dc777426791adc5deaf04681396d0f93f7"
+    },
+    {
+      "area": "typed-importer",
+      "disposition": "unimplemented-wip",
+      "status": "仅 schema/机制交接；get.type 第三参 false 的最小修正尚未复验；尚无运行通过的 importer。",
+      "branch": "coord/noname-eligible-closure-rank",
+      "commit": "c55480f6f87068e05d10eb3e8d2158e141e3ab2c",
+      "evidence": [
+        "https://github.com/Hubujiu/OpenSha/actions/runs/52229638987"
+      ],
+      "url": "https://github.com/Hubujiu/OpenSha/tree/c55480f6f87068e05d10eb3e8d2158e141e3ab2c"
+    },
+    {
+      "area": "hero-portraits",
+      "disposition": "deferred",
+      "status": "逐版立绘任务与既有成果保留；不继续全量生产，不把元数据视为成品。",
+      "branch": "collab/hero-portraits",
+      "commit": "4d5a7f8818a6e0cbc9510f2f4c5373bc1a039a8f",
+      "evidence": [],
+      "url": "https://github.com/Hubujiu/OpenSha/tree/4d5a7f8818a6e0cbc9510f2f4c5373bc1a039a8f"
+    },
+    {
+      "area": "hero-voices",
+      "disposition": "deferred",
+      "status": "逐版语音任务与来源资料保留；本轮使用主线已有资源。",
+      "branch": "collab/hero-voices",
+      "commit": "edf693c9cc7ee519720523c818842034c5b2596a",
+      "evidence": [],
+      "url": "https://github.com/Hubujiu/OpenSha/tree/edf693c9cc7ee519720523c818842034c5b2596a"
+    }
+  ]
+}
