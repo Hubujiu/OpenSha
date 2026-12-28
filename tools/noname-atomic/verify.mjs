@@ -63,7 +63,7 @@ const proposals=[];for(const n of [1,2,0,-1]){
  proposals.push({n,...r});
 }
 const dying=await sourceRun({n:2,hp:1,shield:0});assert.equal(dying.after,-1);assert(dying.hooks.includes('dying-boundary')); // actual dying body not executed
-const E=await import(pathToFileURL(resolve(native,'engine/index.ts'))),K=await import(pathToFileURL(resolve(native,'engine/kernel.ts')));
+const E=await import(pathToFileURL(resolve(native,'engine/index.ts')));
 const input=(api,n,who)=>({schema,api,n,who});
 const lower=(api,n,who)=>lowerAtomic(input(api,n,who));
 const expected=(op,n,who)=>({act:{effect:{[op]:{who,n}}}});
@@ -87,7 +87,7 @@ function table(n,compiled){
 for(const n of [1,2]){
  const aS=table(n,false),bS=table(n,true);
  let a=E.newMatch(aS,13),b=E.newMatch(bS,13),physical=0,loss=0,branches=0,invalid=0,restore=0,ordinaryLoss=0,history=[];
- function same(a,b){assert.deepEqual(K.project(a.state),K.project(b.state));assert.deepEqual(a.state.events,b.state.events);assert.equal(E.encode(a),E.encode(b));E.checkState(a.state);E.checkState(b.state);}
+ function same(a,b){assert.deepEqual(a.state,b.state);assert.deepEqual(a.state.events,b.state.events);assert.equal(E.encode(a),E.encode(b));E.checkState(a.state);E.checkState(b.state);}
  same(a,b);
  for(let i=0;i<250&&a.state.result===null;i++){
   const g=a.state;assert(g.prompt);const actions=E.legalActions(g);assert(actions.length);const selected=actions.find(x=>x.type==='play')??actions[0];
@@ -104,12 +104,12 @@ for(const n of [1,2]){
    const stale=E.trySubmit(aNext,selected);assert.equal(stale.accepted,false);assert.equal(stale.match,aNext);invalid++;
    const r=E.restore(bS,E.encode(bNext));same(bNext,r);restore++;branches++;
   }
-  history.push({action:selected,state:K.project(aNext.state)});a=aNext;b=bNext;
+  history.push({action:selected,state:aNext.state});a=aNext;b=bNext;
  }
  assert(a.state.result!==null);assert(physical>0);assert(ordinaryLoss>0);
  same(a,E.restore(aS,E.encode(a)));restore++;
  rows.push({amount:n,steps:a.state.revision,result:a.state.result,physical,loss,ordinaryLoss,branches,invalid,restore,save:sha(E.encode(a)),trace:sha(history)});
 }
-const receipt={schema:'opensha/noname-atomic-native-receipt/1',source:{commit:SRC,tree:SRC_TREE,files:pin},native:{commit:NATIVE,tree:NATIVE_TREE},methods,tamper,proposals,dyingHeld:dying,unsupportedRejects:reject,rows,scope:{sourceDraw:'actual event proposal only',sourceLoseHp:'actual loseHp/changeHp content on synthetic ordinary HP/shield/event boundaries; dying body and trigger scheduler held',native:'actual native portable table, installed checked rule, legal physical card actions, full terminal, restore and native identical authored program comparison',productionEligible:false,sourceCompleteGameplayEqual:false}};
+const receipt={schema:'opensha/noname-atomic-native-receipt/1',source:{commit:SRC,tree:SRC_TREE,files:pin},native:{commit:NATIVE,tree:NATIVE_TREE},methods,tamper,proposals,dyingHeld:dying,unsupportedRejects:reject,rows,scope:{sourceDraw:'actual event proposal only',sourceLoseHp:'actual loseHp/changeHp content on synthetic ordinary HP/shield/event boundaries; dying body and trigger scheduler held',native:'actual native portable table, installed checked rule, legal physical card actions, full terminal, restore and native identical authored program comparison; portable checkState not identity Kernel',productionEligible:false,sourceCompleteGameplayEqual:false}};
 console.log(JSON.stringify(receipt));
 if(process.env.ATOMIC_RECEIPT)writeFileSync(process.env.ATOMIC_RECEIPT,JSON.stringify(receipt,null,2)+'\n');
