@@ -58,5 +58,6 @@ for(const [name,fn] of [
  ['raw initial state mismatch erased',v=>v.extraSeedObservation.observedStates.initial.digest=v.observedRecord.observedStates.initial.digest],
  ['raw bootstrap sentinel witness forged',v=>v.observedRecord.switches.bootstrapRootWitness.exactTransition=false],
  ['raw typed unsupported omitted',v=>v.observedRecord.allHistory.unsupportedCount=1],
+ ['raw seed observation falsely marked equivalent',v=>v.seedComparison.byteEquivalent=true],
  ['raw record falsely marked full runtime',v=>v.admission.fullRuntimeAccepted=true]
 ])test(name,()=>assert.throws(()=>mutate(()=>{},fn)));
