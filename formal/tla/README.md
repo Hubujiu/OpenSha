@@ -35,3 +35,29 @@ from every native `Effect` to TLA+. The actual runtime is tested independently
 by `tools/verify-unified-dsl.mjs`, including native response rejection, rollback,
 physical transfers and cold recovery. Test observations and a finite TLC search
 are recorded separately from Lean theorems.
+
+## Private material selection and interrupted payments
+
+`ResourceWindows.tla` checks a two-card transaction over three distinct physical
+IDs. The owner can cancel. A competing action may take one card between
+selection and commitment. Payment revalidates the entire ordered selection,
+publishes it and moves both cards to processing in one transition. Each item
+must wait for a separate response before settling. A turn can end only when
+all outstanding items have settled or the transaction was cancelled.
+
+The model explores every ordered pair, all competing single-card debits and
+no debit, and at most one crash and recovery. It checks exact occupancy by
+set union and the sum of zone sizes. It separately checks disjoint debits,
+order, privacy of the uncommitted choice, the nested response barrier, and
+matching live and durable state. Under weak fairness of progress, every
+pending window closes and the turn finishes. The finite search visits 389
+distinct states.
+
+The runner independently disables each of the availability, barrier, preview
+visibility and atomic commit checks. It requires the respective
+`ExclusiveDebit`, `NestedBarrier`, `PrivateChoice` and `SavedExactly`
+counterexamples. Two reachability runs keep every guard enabled. They must
+reach a conflicting selection and a completed two-card settlement following
+recovery with a pending response. This model abstracts interleaving of
+resource effects inside a serial reducer. It assumes atomic persistence at a
+decision boundary and does not model a disk or network protocol.
