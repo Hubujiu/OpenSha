@@ -127,7 +127,7 @@ export function evidence(hero,run){
   assert.ok(skills.every(s=>positive(s.revision)&&text(s.name)));
   const lines=voiceLines(d,versionKey,skills);
   const {winner,negatives}=run;
-  assert.ok([0,1,"draw"].includes(winner));
+  assert.ok([0,1].includes(winner));
   assert.ok(negatives.length>0&&negatives.every(text));
   const complete=collect(run,versionKey,lines,"complete");
   const additional=run.additional?.map((p,i)=>({...collect(p,versionKey,lines,"additional-"+i),

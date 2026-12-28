@@ -73,6 +73,9 @@ export function checkContest(g:Game) {
     }
   }
   const sides=contenders(g,g.result!==null), code=resultCode(g);
+  // Ranked pairs resolve after each death, while the opposing team is
+  // still present. A fabricated all-dead frame cannot justify a draw.
+  if(g.scenario.ranked)insist(sides.length>0 && code!==1,"ranked draw");
   insist(code===rule("contestResult",sides.length,sides[0]??0),"result");
   insist(same(g.winners,g.players.filter(p=>p.team===g.result).map(p=>p.seat)),"winners");
   insist(code ? !g.prompt && !g.stack.length && !g.resolving.length && !g.extraTurns.length :

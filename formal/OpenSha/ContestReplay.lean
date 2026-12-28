@@ -331,7 +331,35 @@ def manifest (p : Scope) (s : Snapshot) : Bool :=
       else s.actor == n && !s.draft && !s.locations.contains 2)
 
 def valid (p : Scope) (s : Snapshot) (atRound : Bool) :=
-  manifest p s && s.result == decideWinner (eligible p s atRound) && s.winners == winningSeats s
+  let sides := eligible p s atRound
+  manifest p s && (p.ranked.isNone || !sides.isEmpty) &&
+    s.result == decideWinner sides && s.winners == winningSeats s
+
+-- Elimination is checked after EACH death. A single death removes at most
+-- one distinct team, even if seat order changes. A one-team list ends the match,
+-- so no further death may be processed from it.
+theorem ranked_death_preserves_side {before after : List Nat}
+    (playing : decideWinner before = 0)
+    (single : before.length ≤ after.length + 1) :
+    after ≠ [] ∧ decideWinner after ≠ 1 := by
+  have live := (live_contest before).mp playing
+  have positive : 0 < after.length := by omega
+  match after with
+  | [] => simp at positive
+  | [_] => simp [decideWinner]
+  | _::_::_ => simp [decideWinner]
+
+theorem ranked_no_draw {p : Scope} {s : Snapshot} {b : Bool}
+    (ranked : p.ranked.isSome) (ok : valid p s b) : s.result ≠ 1 := by
+  simp only [valid,Bool.and_eq_true,beq_iff_eq] at ok
+  have present := ok.1.1.2
+  have notNone : p.ranked.isNone = false := by
+    cases h : p.ranked <;> simp [h] at ranked ⊢
+  rw [notNone] at present
+  rw [ok.1.2]
+  cases h : eligible p s b with
+  | nil => simp [h] at present
+  | cons a rest => cases rest <;> simp [decideWinner]
 
 theorem no_grid_collision {p : Scope} {s : Snapshot} {b : Bool}
     (h : valid p s b) (grid : p.grid) : (occupied s).Nodup := by
@@ -502,6 +530,12 @@ theorem history {p : Scope} {s t : Snapshot} {es : List Step}
       obtain ⟨rev,teams,last⟩ := ih ⟨_,accepted⟩ h
       exact ⟨by simp [List.length_cons]; omega,sides.trans teams,last⟩
     · contradiction
+
+theorem ranked_history_no_draw {p : Scope} {s t : Snapshot} {es : List Step}
+    (ranked : p.ranked.isSome) (ok : ∃ b, valid p s b) (h : run p s es = some t) :
+    t.result ≠ 1 := by
+  obtain ⟨b,last⟩ := (history ok h).2.2
+  exact ranked_no_draw ranked last
 
 theorem victory_sound {p : Scope} {s : Snapshot} {b : Bool} {team : Nat}
     (ok : valid p s b) (win : s.result = team+2) :

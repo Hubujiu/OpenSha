@@ -22,6 +22,8 @@ run_cmd do
 #print axioms OpenSha.Kernel.prefix_safe
 #print axioms OpenSha.Contest.templates_checked
 #print axioms OpenSha.Contest.Replay.s12_count
+#print axioms OpenSha.Contest.Replay.ranked_death_preserves_side
+#print axioms OpenSha.Contest.Replay.ranked_history_no_draw
 #print axioms OpenSha.Contest.Replay.ranked_scope
 #print axioms OpenSha.Contest.Replay.ranked_roster
 #print axioms OpenSha.Contest.Replay.ranked_pick

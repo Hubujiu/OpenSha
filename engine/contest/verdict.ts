@@ -52,6 +52,7 @@ export function contenders(g:Game,roundStart=false):number[] {
 export function resolveContest(g:Game,roundStart=false) {
   const sides=contenders(g,roundStart);
   const code=rule("contestResult",sides.length,sides[0]??0);
+  if(code===1 && g.scenario.ranked)throw Error("Ranked pairs cannot lose both teams");
   if(code===1) finish(g,"draw",[]);
   if(code>=2) finishTeam(g,code-2);
 }

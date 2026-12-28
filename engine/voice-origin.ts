@@ -25,6 +25,7 @@ export function deathVoices(g:Game,p:Player){
   return item?[item]:[];
 }
 export function resultVoices(g:Game,result:Result,winners:readonly number[]){
+  if(g.scenario.ranked && result==="draw")return [];
   return voiceMode(g.scenario) && g.result===result ?
     g.players.flatMap(p=>{const item=origin(p,result==="draw"?"draw":winners.includes(p.seat)?"win":"loss");return item?[item]:[]}) : [];
 }

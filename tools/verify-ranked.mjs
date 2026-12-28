@@ -284,7 +284,7 @@ function checkLifecycle(g,t,view,observed,run){
   if(t.draft)assert.deepEqual(observed,[]);
 }
 
-function trace(scenario,seed,inputs,run){
+function trace(scenario,seed,inputs,run,onStep){
   let m=newMatch(scenario,seed);
   const versionKey=scenario.ranked.versionKey;
   const pool=m.state.draft.pool.map(row=>row.map(h=>h.versionKey??h.name));
@@ -318,6 +318,7 @@ function trace(scenario,seed,inputs,run){
     m=submit(m,action);
     checkState(m.state);
     const t=m.state;
+    onStep?.(previous,m,action);
     if(versionKey===dengKey)checkDeng(g,t,action);
     if(versionKey===brothersKey)checkBrothers(g,t,action);
     if(versionKey===zhongKey)checkZhong(g,t,action);
@@ -425,7 +426,10 @@ function trace(scenario,seed,inputs,run){
     run.seat=t.players.findIndex(p=>p.general?.versionKey===versionKey);
     assert.ok(run.seat>=0 && run.events.length>0);
     assert.ok(run.events.every(e=>e.actor===run.seat));
-    if(!inputs)run.winner=t.result;
+    if(!inputs){
+      assert.ok(t.result===0 || t.result===1,"ranked pairs require a winning team");
+      run.winner=t.result;
+    }
     const resumed=restore(scenario,encode(m));
     assert.deepEqual(resumed.state,t);
     stream.reset(scenario.id,t.sequence);
@@ -447,6 +451,20 @@ function trace(scenario,seed,inputs,run){
     console.log(versionKey,"seed",seed,"moves",m.state.revision,"winner",m.state.result);
   }
   return record;
+}
+
+// Targeted result audits use the same committed commands, origin checks,
+// save roundtrips and private Lean projections as the full ranked suite.
+export function rankedBranch(scenario,{seed,inputs}){
+  const run={seed,events:[]};
+  const record=trace(scenario,seed,inputs,run);
+  return {record,run};
+}
+
+export function rankedTerminal(versionKey,seed,onStep){
+  const run={seed,events:[]};
+  const record=trace(rankedPairs(versionKey),seed,undefined,run,onStep);
+  return {record,run};
 }
 
 export function inspectRanked(runner,work,s,save){
