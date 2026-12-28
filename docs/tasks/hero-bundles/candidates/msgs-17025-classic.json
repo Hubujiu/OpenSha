@@ -1,0 +1,802 @@
+{
+  "versionKey": "msgs-17025-classic",
+  "displayName": "界王基",
+  "faction": "魏",
+  "mode": "identity-pilot-1-5-msgs-17025-classic",
+  "commit": "2bd2c11c5d0dc4d42e07ef054fa05e00292f27b8",
+  "lean": "accepted",
+  "restore": "equal",
+  "branches": [
+    {
+      "id": "sk-17041",
+      "actual": [
+        "discard",
+        "fund"
+      ],
+      "count": 39,
+      "silentQuery": false
+    },
+    {
+      "id": "sk-17040",
+      "actual": [
+        "charge",
+        "draw"
+      ],
+      "count": 32,
+      "silentQuery": false
+    }
+  ],
+  "games": [
+    {
+      "seed": 0,
+      "policy": 0,
+      "events": [
+        {
+          "at": 41,
+          "seq": 75,
+          "skill": "sk-17041",
+          "source": "printed",
+          "branch": "fund",
+          "clip": "missing"
+        },
+        {
+          "at": 45,
+          "seq": 80,
+          "skill": "sk-17041",
+          "source": "printed",
+          "branch": "discard",
+          "clip": "missing"
+        },
+        {
+          "at": 52,
+          "seq": 87,
+          "skill": "sk-17040",
+          "source": "printed",
+          "branch": "draw",
+          "clip": "missing"
+        },
+        {
+          "at": 97,
+          "seq": 160,
+          "skill": "sk-17040",
+          "source": "printed",
+          "branch": "charge",
+          "clip": "missing"
+        },
+        {
+          "at": 99,
+          "seq": 162,
+          "skill": "sk-17041",
+          "source": "printed",
+          "branch": "fund",
+          "clip": "missing"
+        },
+        {
+          "at": 107,
+          "seq": 171,
+          "skill": "sk-17040",
+          "source": "printed",
+          "branch": "draw",
+          "clip": "missing"
+        },
+        {
+          "at": 181,
+          "seq": 339,
+          "skill": "sk-17040",
+          "source": "printed",
+          "branch": "charge",
+          "clip": "missing"
+        },
+        {
+          "at": 184,
+          "seq": 344,
+          "skill": "sk-17041",
+          "source": "printed",
+          "branch": "fund",
+          "clip": "missing"
+        },
+        {
+          "at": 186,
+          "seq": 347,
+          "skill": "sk-17041",
+          "source": "printed",
+          "branch": "discard",
+          "clip": "missing"
+        },
+        {
+          "at": 192,
+          "seq": 355,
+          "skill": "sk-17040",
+          "source": "printed",
+          "branch": "charge",
+          "clip": "missing"
+        },
+        {
+          "at": 193,
+          "seq": 356,
+          "skill": "sk-17041",
+          "source": "printed",
+          "branch": "discard",
+          "clip": "missing"
+        },
+        {
+          "at": 195,
+          "seq": 362,
+          "skill": "sk-17041",
+          "source": "printed",
+          "branch": "fund",
+          "clip": "missing"
+        },
+        {
+          "at": 201,
+          "seq": 368,
+          "skill": "sk-17040",
+          "source": "printed",
+          "branch": "draw",
+          "clip": "missing"
+        },
+        {
+          "at": 217,
+          "seq": 410,
+          "skill": "sk-17040",
+          "source": "printed",
+          "branch": "charge",
+          "clip": "missing"
+        },
+        {
+          "at": 219,
+          "seq": 412,
+          "skill": "sk-17041",
+          "source": "printed",
+          "branch": "fund",
+          "clip": "missing"
+        },
+        {
+          "at": 221,
+          "seq": 415,
+          "skill": "sk-17041",
+          "source": "printed",
+          "branch": "discard",
+          "clip": "missing"
+        },
+        {
+          "at": 224,
+          "seq": 420,
+          "skill": "sk-17040",
+          "source": "printed",
+          "branch": "charge",
+          "clip": "missing"
+        },
+        {
+          "at": 225,
+          "seq": 421,
+          "skill": "sk-17041",
+          "source": "printed",
+          "branch": "discard",
+          "clip": "missing"
+        },
+        {
+          "at": 230,
+          "seq": 425,
+          "skill": "sk-17041",
+          "source": "printed",
+          "branch": "fund",
+          "clip": "missing"
+        },
+        {
+          "at": 231,
+          "seq": 429,
+          "skill": "sk-17040",
+          "source": "printed",
+          "branch": "draw",
+          "clip": "missing"
+        },
+        {
+          "at": 261,
+          "seq": 490,
+          "skill": "sk-17040",
+          "source": "printed",
+          "branch": "charge",
+          "clip": "missing"
+        },
+        {
+          "at": 266,
+          "seq": 495,
+          "skill": "sk-17041",
+          "source": "printed",
+          "branch": "fund",
+          "clip": "missing"
+        },
+        {
+          "at": 268,
+          "seq": 498,
+          "skill": "sk-17041",
+          "source": "printed",
+          "branch": "discard",
+          "clip": "missing"
+        },
+        {
+          "at": 277,
+          "seq": 509,
+          "skill": "sk-17040",
+          "source": "printed",
+          "branch": "draw",
+          "clip": "missing"
+        }
+      ],
+      "seat": 4,
+      "draftedAt": 5,
+      "speechGuards": [
+        "concealed",
+        "source",
+        "version",
+        "skill",
+        "duplicate",
+        "restore-watermark"
+      ],
+      "resumeAt": {
+        "revision": 41,
+        "sequence": 76
+      },
+      "result": "主忠",
+      "moves": 312,
+      "saveSha256": "e1fa9c07bbbef6fc2155a752307d92722578a2461bf87061c580cbf01e47a27b",
+      "traceSha256": "56d1ff5d41856a1bd64e75b3c90302995d4e79805c01e1230157db438ffbccd7"
+    },
+    {
+      "seed": 1,
+      "policy": 1,
+      "events": [
+        {
+          "at": 9,
+          "seq": 21,
+          "skill": "sk-17040",
+          "source": "printed",
+          "branch": "charge",
+          "clip": "missing"
+        },
+        {
+          "at": 15,
+          "seq": 27,
+          "skill": "sk-17041",
+          "source": "printed",
+          "branch": "fund",
+          "clip": "missing"
+        },
+        {
+          "at": 17,
+          "seq": 29,
+          "skill": "sk-17041",
+          "source": "printed",
+          "branch": "fund",
+          "clip": "missing"
+        },
+        {
+          "at": 19,
+          "seq": 32,
+          "skill": "sk-17041",
+          "source": "printed",
+          "branch": "discard",
+          "clip": "missing"
+        },
+        {
+          "at": 20,
+          "seq": 34,
+          "skill": "sk-17041",
+          "source": "printed",
+          "branch": "discard",
+          "clip": "missing"
+        },
+        {
+          "at": 24,
+          "seq": 43,
+          "skill": "sk-17040",
+          "source": "printed",
+          "branch": "draw",
+          "clip": "missing"
+        },
+        {
+          "at": 79,
+          "seq": 185,
+          "skill": "sk-17040",
+          "source": "printed",
+          "branch": "charge",
+          "clip": "missing"
+        },
+        {
+          "at": 82,
+          "seq": 187,
+          "skill": "sk-17041",
+          "source": "printed",
+          "branch": "fund",
+          "clip": "missing"
+        },
+        {
+          "at": 84,
+          "seq": 190,
+          "skill": "sk-17041",
+          "source": "printed",
+          "branch": "discard",
+          "clip": "missing"
+        },
+        {
+          "at": 87,
+          "seq": 196,
+          "skill": "sk-17040",
+          "source": "printed",
+          "branch": "draw",
+          "clip": "missing"
+        },
+        {
+          "at": 153,
+          "seq": 343,
+          "skill": "sk-17040",
+          "source": "printed",
+          "branch": "charge",
+          "clip": "missing"
+        },
+        {
+          "at": 160,
+          "seq": 351,
+          "skill": "sk-17041",
+          "source": "printed",
+          "branch": "fund",
+          "clip": "missing"
+        },
+        {
+          "at": 164,
+          "seq": 358,
+          "skill": "sk-17040",
+          "source": "printed",
+          "branch": "draw",
+          "clip": "missing"
+        },
+        {
+          "at": 183,
+          "seq": 410,
+          "skill": "sk-17040",
+          "source": "printed",
+          "branch": "charge",
+          "clip": "missing"
+        },
+        {
+          "at": 187,
+          "seq": 420,
+          "skill": "sk-17040",
+          "source": "printed",
+          "branch": "charge",
+          "clip": "missing"
+        },
+        {
+          "at": 189,
+          "seq": 422,
+          "skill": "sk-17041",
+          "source": "printed",
+          "branch": "fund",
+          "clip": "missing"
+        },
+        {
+          "at": 191,
+          "seq": 424,
+          "skill": "sk-17041",
+          "source": "printed",
+          "branch": "fund",
+          "clip": "missing"
+        },
+        {
+          "at": 197,
+          "seq": 433,
+          "skill": "sk-17040",
+          "source": "printed",
+          "branch": "draw",
+          "clip": "missing"
+        }
+      ],
+      "seat": 0,
+      "draftedAt": 5,
+      "speechGuards": [
+        "concealed",
+        "source",
+        "version",
+        "skill",
+        "duplicate",
+        "restore-watermark"
+      ],
+      "resumeAt": {
+        "revision": 9,
+        "sequence": 21
+      },
+      "result": "主忠",
+      "moves": 212,
+      "saveSha256": "3d8ca1f96486ee3562349c3816048bed827509d9b9427300b04b0488e559e343",
+      "traceSha256": "e534530fe132664415eb72904964976f01a2a6dc3121a186561817b532eda861"
+    },
+    {
+      "seed": 13,
+      "policy": 13,
+      "events": [
+        {
+          "at": 27,
+          "seq": 51,
+          "skill": "sk-17041",
+          "source": "printed",
+          "branch": "fund",
+          "clip": "missing"
+        },
+        {
+          "at": 29,
+          "seq": 54,
+          "skill": "sk-17041",
+          "source": "printed",
+          "branch": "discard",
+          "clip": "missing"
+        },
+        {
+          "at": 32,
+          "seq": 61,
+          "skill": "sk-17040",
+          "source": "printed",
+          "branch": "charge",
+          "clip": "missing"
+        },
+        {
+          "at": 33,
+          "seq": 62,
+          "skill": "sk-17041",
+          "source": "printed",
+          "branch": "discard",
+          "clip": "missing"
+        },
+        {
+          "at": 37,
+          "seq": 67,
+          "skill": "sk-17041",
+          "source": "printed",
+          "branch": "fund",
+          "clip": "missing"
+        },
+        {
+          "at": 39,
+          "seq": 72,
+          "skill": "sk-17040",
+          "source": "printed",
+          "branch": "draw",
+          "clip": "missing"
+        },
+        {
+          "at": 126,
+          "seq": 263,
+          "skill": "sk-17040",
+          "source": "printed",
+          "branch": "charge",
+          "clip": "missing"
+        },
+        {
+          "at": 128,
+          "seq": 265,
+          "skill": "sk-17041",
+          "source": "printed",
+          "branch": "fund",
+          "clip": "missing"
+        },
+        {
+          "at": 130,
+          "seq": 268,
+          "skill": "sk-17041",
+          "source": "printed",
+          "branch": "discard",
+          "clip": "missing"
+        },
+        {
+          "at": 131,
+          "seq": 273,
+          "skill": "sk-17040",
+          "source": "printed",
+          "branch": "draw",
+          "clip": "missing"
+        },
+        {
+          "at": 158,
+          "seq": 339,
+          "skill": "sk-17040",
+          "source": "printed",
+          "branch": "charge",
+          "clip": "missing"
+        },
+        {
+          "at": 161,
+          "seq": 341,
+          "skill": "sk-17041",
+          "source": "printed",
+          "branch": "fund",
+          "clip": "missing"
+        },
+        {
+          "at": 163,
+          "seq": 344,
+          "skill": "sk-17041",
+          "source": "printed",
+          "branch": "discard",
+          "clip": "missing"
+        },
+        {
+          "at": 167,
+          "seq": 351,
+          "skill": "sk-17040",
+          "source": "printed",
+          "branch": "draw",
+          "clip": "missing"
+        },
+        {
+          "at": 201,
+          "seq": 439,
+          "skill": "sk-17040",
+          "source": "printed",
+          "branch": "charge",
+          "clip": "missing"
+        },
+        {
+          "at": 203,
+          "seq": 444,
+          "skill": "sk-17041",
+          "source": "printed",
+          "branch": "fund",
+          "clip": "missing"
+        },
+        {
+          "at": 205,
+          "seq": 447,
+          "skill": "sk-17041",
+          "source": "printed",
+          "branch": "discard",
+          "clip": "missing"
+        },
+        {
+          "at": 208,
+          "seq": 453,
+          "skill": "sk-17040",
+          "source": "printed",
+          "branch": "charge",
+          "clip": "missing"
+        },
+        {
+          "at": 209,
+          "seq": 454,
+          "skill": "sk-17041",
+          "source": "printed",
+          "branch": "discard",
+          "clip": "missing"
+        },
+        {
+          "at": 211,
+          "seq": 457,
+          "skill": "sk-17041",
+          "source": "printed",
+          "branch": "discard",
+          "clip": "missing"
+        },
+        {
+          "at": 213,
+          "seq": 460,
+          "skill": "sk-17041",
+          "source": "printed",
+          "branch": "fund",
+          "clip": "missing"
+        },
+        {
+          "at": 214,
+          "seq": 463,
+          "skill": "sk-17040",
+          "source": "printed",
+          "branch": "charge",
+          "clip": "missing"
+        },
+        {
+          "at": 215,
+          "seq": 464,
+          "skill": "sk-17041",
+          "source": "printed",
+          "branch": "discard",
+          "clip": "missing"
+        },
+        {
+          "at": 216,
+          "seq": 466,
+          "skill": "sk-17041",
+          "source": "printed",
+          "branch": "discard",
+          "clip": "missing"
+        },
+        {
+          "at": 220,
+          "seq": 470,
+          "skill": "sk-17041",
+          "source": "printed",
+          "branch": "fund",
+          "clip": "missing"
+        },
+        {
+          "at": 221,
+          "seq": 474,
+          "skill": "sk-17040",
+          "source": "printed",
+          "branch": "draw",
+          "clip": "missing"
+        },
+        {
+          "at": 264,
+          "seq": 578,
+          "skill": "sk-17040",
+          "source": "printed",
+          "branch": "charge",
+          "clip": "missing"
+        },
+        {
+          "at": 267,
+          "seq": 582,
+          "skill": "sk-17041",
+          "source": "printed",
+          "branch": "fund",
+          "clip": "missing"
+        },
+        {
+          "at": 273,
+          "seq": 591,
+          "skill": "sk-17040",
+          "source": "printed",
+          "branch": "draw",
+          "clip": "missing"
+        }
+      ],
+      "seat": 3,
+      "draftedAt": 5,
+      "speechGuards": [
+        "concealed",
+        "source",
+        "version",
+        "skill",
+        "duplicate",
+        "restore-watermark"
+      ],
+      "resumeAt": {
+        "revision": 27,
+        "sequence": 52
+      },
+      "result": "主忠",
+      "moves": 325,
+      "saveSha256": "98abb649dc59fd07d348cfdd0f8f565b4cb4c501a83667a9af9292f67486d1d1",
+      "traceSha256": "6c23e20d68c79101e0cd8f4d439cf78634cc2e8c71eca2a09da1cfa4b665e831"
+    }
+  ],
+  "source": "https://github.com/Hubujiu/OpenSha/blob/b27aeb58a7d4739ea328c6764383255095bfa1f3/docs/tasks/hero-bundles/deliveries/msgs-17025.json",
+  "verification": {
+    "identity": "node tools/verify-wangji.mjs",
+    "behavior": "nsh test tests/wangji-pilot.test.ts",
+    "application": "nsh test WangJi.test.tsx",
+    "seeds": [
+      0,
+      1,
+      13
+    ],
+    "moves": 849,
+    "negative": [
+      "无点、已资助、错席、过期、取消、越界均不执行",
+      "排除装备、延时、回合外使用和超上限，拒绝篡改计数或峰值"
+    ]
+  },
+  "missingClips": 71,
+  "playback": "unverified",
+  "accepted": false,
+  "review": {
+    "status": "开发中",
+    "displayName": "界王基",
+    "version": "经典",
+    "sourceFaction": "魏",
+    "identityFaction": "魏",
+    "sourceModes": [
+      "身份"
+    ],
+    "identity": "经典五人试点",
+    "ranked": "S12 名单有据，运行另由 I2 验证",
+    "report": ".nsh/ci/reports/hero-pilots/msgs-17025-classic.json",
+    "portrait": {
+      "permission": "未获授权",
+      "referenceSha256": null,
+      "assetSha256": null,
+      "layers": null,
+      "cardPlacement": null,
+      "visualComparison": null
+    },
+    "skills": {
+      "sk-17041": {
+        "name": "奇制",
+        "positive": "每人限一次，支付一点摸二；依次私看并弃一张手牌",
+        "negative": "无点、已资助、错席、过期、取消、越界均不执行",
+        "branches": [
+          "discard",
+          "fund"
+        ],
+        "unobserved": []
+      },
+      "sk-17040": {
+        "name": "进趋",
+        "positive": "自己回合每两张基本或普通锦囊补一点至上限二，结束阶段按峰值摸牌",
+        "negative": "排除装备、延时、回合外使用和超上限，拒绝篡改计数或峰值",
+        "branches": [
+          "charge",
+          "draw"
+        ],
+        "unobserved": []
+      }
+    },
+    "derivedSkills": "未登记，待独立复核",
+    "subtitles": [
+      {
+        "pointer": "/voice/0/subtitle",
+        "address": "hero/intro/-/base",
+        "take": 1,
+        "textSha256": "36b5101cd2bf3dcb1973426c8a3b6ddf01ca86339a142ac95421e9d3eadf3b83",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/1/subtitle",
+        "address": "hero/death/-/base",
+        "take": 1,
+        "textSha256": "6669cc64d1ed4c70d0f47f74ca4503098fb44f5a97b16116a374913febc845d6",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/2/subtitle",
+        "address": "hero/win/-/base",
+        "take": 1,
+        "textSha256": "0a36c739a4414e621c1d3c4e8fbd36e03203a5acaacfdd9028497a17265d21aa",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/3/subtitle",
+        "address": "hero/loss/-/base",
+        "take": 1,
+        "textSha256": "d916aabe0eb921ac6f9f41efd90567e0f5e06b7fa01e966103772666ed88ccdb",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/4/subtitle",
+        "address": "hero/draw/-/base",
+        "take": 1,
+        "textSha256": "b2151ed9087fcec40d19885d84ebbf1789aacbe1564e6c702432f3c4ca9dc58b",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/5/subtitle",
+        "address": "printed/skill/sk-17041/fund",
+        "take": 1,
+        "textSha256": "a4052359bba2607c6b35a2633ce0d87b0fe3fcf1cdb1064f6e5b7e9bd8871220",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/6/subtitle",
+        "address": "printed/skill/sk-17041/discard",
+        "take": 1,
+        "textSha256": "f2b3f1ca5cabfe9545ca2fcfeffea6210593433c38272220a55b16a07ec8352c",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/7/subtitle",
+        "address": "printed/skill/sk-17040/charge",
+        "take": 1,
+        "textSha256": "4766bbebccbccf8eaf2199d98f91ab69517ff9e31c162fe3e6cccffb97cc4574",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/8/subtitle",
+        "address": "printed/skill/sk-17040/draw",
+        "take": 1,
+        "textSha256": "9214f22c670f52a29f5f73fddc91c6edb543881be9ab117e0fc60250494c78a3",
+        "review": "待审"
+      }
+    ],
+    "recordings": [],
+    "playback": "pending",
+    "reviewer": null
+  }
+}
