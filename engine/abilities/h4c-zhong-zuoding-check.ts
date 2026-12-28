@@ -115,9 +115,9 @@ const jizhiRule={id:2,point:"使用时",bindTo:{general:{name:"黄月英"}},orde
  requireAll:[{isActor:{who:"owner"}},{family:{name:"锦囊"}}],replace:null,
  body:{ask:{yes:{seq:{first:{act:{effect:"announce"}},rest:{act:{effect:{draw:{who:"owner",n:1}}}}}},no:"skip"}}};
 export function delayedZuodingOK(s:Frame,t:Frame,c:Command,w:Frame["pilot"]["zhongChecked"][number]):boolean{
- const z=src(w),key={owner:z.source,id:2},event={point:"使用时",actor:z.source,target:null,name:catalog[z.card]?.[0],family:"锦囊",amount:0,card:z.card};
+ const z=src(w),key={owner:z.source,id:2},target=z.face==="顺手牵羊"&&z.targets.length===1?z.targets[0]:null,event={point:"使用时",actor:z.source,target,name:catalog[z.card]?.[0],family:"锦囊",amount:0,card:z.card};
  if(z.token+1!==c.stamp||s.prompt!==2||s.count!==2||c.kind!==0||(c.choice!==0&&c.choice!==1)||c.actor!==z.source||s.actor!==z.source||s.owner!==z.source||
-    s.people[z.source]?.general!=="黄月英"||z.form!=="printed"||z.suit!==0||z.face!==catalog[z.card]?.[0]||catalog[z.card]?.[1]!==1||catalog[z.card]?.[2]!==0||
+    s.people[z.source]?.general!=="黄月英"||z.payer!==z.source||z.form!=="printed"||z.suit!==0||z.face!==catalog[z.card]?.[0]||catalog[z.card]?.[1]!==1||catalog[z.card]?.[2]!==0||
     z.turn!==s.turn||t.turn!==s.turn||s.phase!==3||t.phase!==3||t.owner!==z.source||t.ticks.length||
     !s.resolving.includes(z.card)||!t.resolving.includes(z.card)||!eq(s.pilot.zhongSources,[z])||
     !eq(t.pilot.zhongConsumed,[z])||t.pilot.zhongQueued.length||t.pilot.zhongChecked.length!==1||!w.offered||

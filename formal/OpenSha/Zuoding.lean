@@ -175,7 +175,8 @@ def jizhiRule : Ruleset.Rule :=
 
 def delayedJournalOK (s t : Frame) (z : ZhongSource) (yesChoice : Bool) : Bool :=
   let key : Ruleset.Key := ⟨z.source,2⟩
-  let event : Ruleset.Signal := ⟨"使用时",z.source,none,Deck.face z.card,"锦囊",0,some z.card⟩
+  let target := if z.face == "顺手牵羊" && z.targets.length == 1 then z.targets.head? else none
+  let event : Ruleset.Signal := ⟨"使用时",z.source,target,Deck.face z.card,"锦囊",0,some z.card⟩
   s.book.contains jizhiRule &&
   (match s.journal with
   | [.begin _ e, .step (.automatic (.opened e' a keys)), .step (.automatic (.entered k))] =>
@@ -198,7 +199,7 @@ def delayedOK (s t : Frame) (c : Command) (w : ZhongChecked) : Bool :=
   let z := sourceOf w
   z.token+1 == c.stamp && s.prompt == 2 && s.count == 2 && c.kind == 0 && c.choice <= 1 &&
   c.actor == z.source && s.actor == z.source && s.owner == z.source &&
-  (s.people[z.source]?.map Person.general) == some "黄月英" && z.card < Deck.size && z.form == "printed" && z.face == Deck.face z.card && z.suit == 0 &&
+  (s.people[z.source]?.map Person.general) == some "黄月英" && z.card < Deck.size && z.payer == z.source && z.form == "printed" && z.face == Deck.face z.card && z.suit == 0 &&
   (Deck.card z.card).family == 1 && (Deck.card z.card).suit == 0 &&
   z.turn == s.turn && t.turn == s.turn && s.phase == 3 && t.phase == 3 && t.owner == z.source && t.ticks.isEmpty &&
   s.resolving.contains z.card && t.resolving.contains z.card && s.pilot.zhongSources == [z] &&

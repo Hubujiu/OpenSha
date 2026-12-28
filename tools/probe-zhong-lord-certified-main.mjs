@@ -13,7 +13,7 @@ import {printed} from "../engine/abilities/filters.ts";
 import {def} from "../engine/zones.ts";
 import {huomoSkill,zhongHero} from "../engine/abilities/h4c-zhong-binding.ts";
 const ver=zhongHero.versionKey,mode=pilotIdentity(5,ver),reports={},stats={};
-const chains={nonspade:[],spade:[],reject:[],nextPayer:[],menuDecline:[]},negative=[],coreNegative=[],canonical=[];let seed11Count=0,directPair;const replayDir=process.argv[3];if(replayDir)mkdirSync(replayDir,{recursive:true});
+const chains={nonspade:[],spade:[],reject:[],nextPayer:[],menuDecline:[]},negative=[],coreNegative=[],canonical=[];let seed11Count=0,directPair,jizhiTargetPair,jizhiOriginalPair;const replayDir=process.argv[3];if(replayDir)mkdirSync(replayDir,{recursive:true});
 const digest=x=>createHash("sha256").update(x).digest("hex");
 for(const lane of ["lord-delegated"]){
  const needs=lane==="stored-fan"?["stored-fan-spade"]:["lord-spade","lord-nonspade","lord-decline"];
@@ -61,6 +61,8 @@ for(const lane of ["lord-delegated"]){
     const action=command(a),before=project(g);
     try{m=submit(m,a);checkState(m.state);}catch(e){stat.errors.push({seed,rev:g.revision,action,error:String(e)});console.log("DELEGATED_SOURCE_ERROR "+JSON.stringify(stat.errors.at(-1)));break;}
     steps++;const projected=project(m.state);assert.equal(zuodingHold(before,projected,action),0);assert.ok(lordLedger(before,projected,action)&&zuodingLedger(before,projected,action));trace.moves.push({action,next:projected});if(!directPair&&projected.pilot.zhongQueued.some(z=>z.form==="printed"))directPair={before,entry:{action,next:projected}};
+    if(seed===6&&g.revision===31){assert.deepEqual(action.costs,[93]);assert.deepEqual(action.targets,[1]);assert.ok(projected.transfers.some(t=>t.id===93&&t.src===11&&t.dst===2));assert.equal(projected.pilot.zhongSources[0].token,31);jizhiOriginalPair={before,entry:{action,next:projected}};}
+    if(seed===6&&g.revision===32){assert.equal(q.title,"集智");assert.equal(action.choice,0);assert.equal(projected.pilot.zhongChecked[0].token,31);assert.equal(projected.pilot.zhongChecked[0].sourceSeq,61);assert.deepEqual(projected.pilot.zhongChecked[0].targets,[1]);assert.deepEqual(projected.transfers,[{id:47,src:0,dst:11,bottom:false}]);jizhiTargetPair={before,entry:{action,next:projected}};console.log("JIZHI_TARGETED_CERTIFIED "+JSON.stringify({source:projected.pilot.zhongChecked[0],moves:projected.transfers}));}
     const intervals=menuDecline?[["menuDecline",5,["activate","menu-decline"]]]:seed===6?[["nonspade",5,["activate","choose","nonspade"]]]:[["spade",5,["activate","choose","spade","reward"]],["reject",44,["activate","choose","pass-more","pass-last"]],["nextPayer",70,["activate","choose","pass-more","spade","reward"]]];
     for(const [key,start,stages] of intervals)if(g.revision>=start&&g.revision<start+stages.length){
       const stage=stages[g.revision-start],after=projected,events=after.pilot.lordEvents;
@@ -128,6 +130,11 @@ reject("menu-decline-fake-skill",chains.menuDecline[1],p=>p.events=structuredClo
 reject("omitted-request-window",choose,p=>p.av.ask=[]);
 reject("reply-wrong-payer-field",spade,p=>p.after.pilot.zhongQueued[0].payer=spade.bv.ask[0].lord);
 const p=structuredClone(directPair);for(const k of ["zhongQueued","zhongConsumed","zhongChecked","zhongOffer"])for(const z of p.entry.next.pilot[k])z.payer=(z.source+1)%5;assert.throws(()=>certify(p.before,p.entry.next,p.entry.action));coreNegative.push({label:"direct-physical-payer-mismatch",pair:p});
+assert.ok(jizhiOriginalPair&&jizhiTargetPair);
+function rejectCore(label,pair,change){const bad=structuredClone(pair);change(bad);assert.equal(zuodingLedger(bad.before,bad.entry.next,bad.entry.action),false,label);assert.throws(()=>certify(bad.before,bad.entry.next,bad.entry.action));coreNegative.push({label,pair:bad});}
+rejectCore("jizhi-targeted-wrong-event-target",jizhiTargetPair,p=>{p.before.journal[0].begin.event.target=3;p.before.journal[1].step.label.automatic.note.opened.event.target=3;p.entry.next.journal[6].step.label.automatic.note.closed.event.target=3;});
+rejectCore("jizhi-targeted-wrong-source-target",jizhiTargetPair,p=>{p.before.pilot.zhongSources[0].targets=[3];for(const field of ["zhongConsumed","zhongChecked","zhongOffer"])for(const z of p.entry.next.pilot[field])z.targets=[3];});
+rejectCore("jizhi-targeted-source-payment-identity",jizhiOriginalPair,p=>p.entry.next.transfers[0].src=12);
 const cross=structuredClone(chains.nextPayer);cross[3].bv.ask[0].payer=2;assert.equal(lordChainOK(cross),false);
 const wire=[activate.after,choose.after,spade.after,reward.after,passLast.after,chains.menuDecline[1].after],missing=[];
 for(const [i,frame] of wire.entries())for(const field of ["lordMenu","lordAsk","lordEvents"]){const bad=structuredClone(frame);delete bad.pilot[field];missing.push({label:i+"/"+field,frame:bad});}
