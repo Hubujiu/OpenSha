@@ -32,6 +32,7 @@ for(const [lane,targets] of [["negative",wanted.negative]]){
  const stat=stats[lane]={searched:0,selected:0,terminal:0,unavailable:0,steps:0,seen:[],drafted:{},heldWeaponTurns:0,heldTreasureTurns:0,errors:[]};
  for(const seed of [1,2,8,8]){
   const declining=seed===8&&++seed8Count===2;
+  if(declining)delete observations["longdan-red"]; // reset policy-only coverage, not Game state, for exact same draft and prefix
   if(targets.every(k=>observations[k])&&seed!==8)break;
   stat.searched++;let m=newMatch(mode,seed),selected=false,steps=0,pending=[],nonce=new Set();
   if(!m.state.draft.pool.flat().some(h=>h.versionKey===ver)){stat.unavailable++;continue;}
