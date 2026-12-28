@@ -23,3 +23,17 @@ NONAME_SOURCE_REPO=/tmp/noname-metadata NONAME_LEGACY_CSV=/tmp/legacy.csv GIT_NO
 - 未知 AST/动态表达式不运行，不把人工推断变成已实现；复杂过滤和外部状态留待验收。输出文件和完整源校验只做静态，不能替代技能执行、终局回放、Lean 证明、媒体授权或正式排位验收。
 
 CI 有独立 metadata-only 检查；实际源引入、固定哈希、篡改拒绝、旧 ID 不合并、动态代码不执行均有测试。本分支不替换已有标准51/52/54或任何旧游戏状态。
+
+### Static skill dependency candidate closure
+
+```sh
+node tools/noname-registry/prepare-closure.mjs /tmp/noname-closure-git
+GIT_NO_LAZY_FETCH=1 node tools/noname-registry/closure.mjs /tmp/noname-closure-git - /tmp/closure.json
+NONAME_CLOSURE_REPO=/tmp/noname-closure-git GIT_NO_LAZY_FETCH=1 node --test tools/noname-registry/closure.test.mjs
+```
+
+The closure fetches only pinned metadata plus 66 character/core skill source paths; it never checks out or imports upstream JS, and explicitly verifies the fetched blob set excludes media. `closure-manifest.json` pins exact source blobs, full roster digest and deterministic output digest. The generated JSON is not committed.
+
+The `opensha-noname-skill-closure/1` output is a graph of **candidate dependencies**, not a proof of runtime behavior or a registration list. Each definition has qualified ID, parent key (or null), path, line, Git blob and property/body SHA-256. A qualified label alone is NOT its identity. Printed roots and each edge retain all candidate definition keys (resolved/ambiguous/missing), while traversal visits every possible alternative and terminates on cycles. Subskill containment retains its declared key even where runtime binding is ambiguous. The two actual nested/top-level `tw/twgongsun_shadow` and `tw/twgongsun_shadow2` collisions are never collapsed. Core definitions, explicit global edges, core global-array and underscore-global candidates are distinct; the ambient registration state is unknown, not silently treated as resolved.
+
+Literal `group`, `inherit`, `sourceSkill`, `global`, `subSkill`, selected member calls for skill registration/check/removal and direct `lib.skill` references are captured, including dynamic argument/key cases and registry writes as unknown. Receiver types, dynamic/nonliteral helper calls, runtime pack loading/overwrites, computed registration names, card/mode-specific skills, inherited execution semantics, and actual event timing are not proven by static AST traversal. The skill candidate universe is character pack definitions and core library only; unresolved target IDs outside it remain missing, not auto-substituted. An enumerated row is **not** accepted: every role retains `playability: unimplemented-not-accepted` until independent engine, official source and runtime verification. No role is registered here. GPL-3.0 upstream attribution is as above.
