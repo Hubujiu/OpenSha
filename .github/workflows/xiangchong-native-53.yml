@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 2d172ba3604245b8a45405a8adc8be957e1c68e4
+          ref: 195e025f38a1ad9d83d48b32dcb7d1e654eee51c
           persist-credentials: false
           sparse-checkout: |
             engine
@@ -26,5 +26,28 @@ jobs:
         shell: bash
         run: |
           git rev-parse HEAD 'HEAD^{tree}'
-          test "$(git rev-parse HEAD)" = "2d172ba3604245b8a45405a8adc8be957e1c68e4"
+          test "$(git rev-parse HEAD)" = "195e025f38a1ad9d83d48b32dcb7d1e654eee51c"
           node --experimental-strip-types tools/probe-xc-native.mjs --fixed
+  seek-use:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 195e025f38a1ad9d83d48b32dcb7d1e654eee51c
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24.22.3
+      - name: Genuine bounded host games
+        shell: bash
+        run: |
+          git rev-parse HEAD 'HEAD^{tree}'
+          test "$(git rev-parse HEAD)" = "195e025f38a1ad9d83d48b32dcb7d1e654eee51c"
+          node --experimental-strip-types tools/probe-xc-native.mjs --use
