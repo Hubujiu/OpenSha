@@ -42,3 +42,14 @@ of wall-clock observations are explicit limitations, not evidence of
 complete replay or security. The first divergence is reported without
 publishing raw hidden card states. Five seats are not admitted until
 the two-seat replay is explained and independently validated.
+
+The second scoped run 52210255426 (6856fa2, job 161452261821)
+held during the actual pre-round gameDraw hand replacement prompt:
+6 all-history events; 4+4 cards and 153 deck; no page error or
+external/media request. It was not a terminal match. Native content.ts
+blob b8bbd780a0085f8d6a9ae54787bf9583e8633bc0 calls create.confirm('oc')
+and awaits the original human confirmation while the event actor can
+be the lord, not the local human. This follow-up declines only that
+exact legitimate visible native prompt, records its initial physical
+zone observation, and proceeds to the separately bounded first owned
+turn input. No source rule or decision semantics are changed.
