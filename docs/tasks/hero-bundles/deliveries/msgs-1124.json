@@ -1,0 +1,1413 @@
+{
+  "unit_key": "msgs-1124",
+  "versionKey": "msgs-1124-classic",
+  "name": "花鬘",
+  "owner": "H1",
+  "batch": "C18 / 24",
+  "version": "经典",
+  "faction": "蜀",
+  "sex": "女",
+  "hp": 4,
+  "maxHp": 4,
+  "taskId": "aa7c700bc765aa1db1151d86aa608eaab071323387734a64dd76883d3db4268e",
+  "claim": "318f2ef729be0f5f7581c124",
+  "coordinationCommit": "6c5cb86f4346933b29e20794141737edddbb7f4d",
+  "handoff": "5be4a5bee151dad1bf967f1be82083e5c3796fb3",
+  "source": "https://wiki.biligame.com/msgs/花鬘",
+  "revision": 35761,
+  "sourceUrl": "https://wiki.biligame.com/msgs/?curid=1124",
+  "sourceHtmlSha256": "014d47963356f237372196a52a1fa9a981b0a629bb40eef52c5cdd27a65a3f0f",
+  "targetModes": {
+    "identity": "身份 fa-check，五人、八人隔离试验",
+    "ranked": "未核得现行赛季资格，关闭",
+    "enabled": []
+  },
+  "history": "在三国戏曲《龙凤巾》中，花鬘是孟获之女，曾与关索交锋。山谷间的战鼓一响，她便从象队前列驰出。关索原想以阵势取胜，却发现对手熟知每一条绕过山口的小路。两人的故事，也从这场较量开始。",
+  "historyKind": "据戏曲人物设定作原创演绎，山道与象队细节属虚构，不作史实",
+  "skills": [
+    {
+      "skillId": "sk-1143",
+      "title": "象阵",
+      "source": "https://wiki.biligame.com/msgs/象阵",
+      "revision": 38706,
+      "sourceHtmlSha256": "d384a344b819969aa9c31d56d309ca9bbe0f30de80c585367db2f9e92fa7b783",
+      "role": "printed",
+      "branches": [
+        "immune",
+        "draw"
+      ],
+      "cases": [
+        "[msgs-1124-classic-sk-1143] 象阵 only the correct owner and invasion",
+        "[msgs-1124-classic-sk-1143] 象阵 damage attributed to this use only and one draw per role"
+      ],
+      "identityEvent": "五人种子 1、5 和八人种子 1 各自覆盖全部列出分支",
+      "playback": "待录音与实播",
+      "module": "engine/abilities/hm.ts"
+    },
+    {
+      "skillId": "sk-1145",
+      "title": "芳踪",
+      "source": "https://wiki.biligame.com/msgs/芳踪",
+      "revision": 38707,
+      "sourceHtmlSha256": "cfde95ed955cd1c122db7ed753b48b46212170559d1536b7559ae0193867932a",
+      "role": "printed",
+      "branches": [
+        "refill"
+      ],
+      "cases": [
+        "[msgs-1124-classic-sk-1145] 芳踪 attacker's range, not victim's, determines both directions",
+        "[msgs-1124-classic-sk-1145] 芳踪 end draws only the missing number of living seats",
+        "[msgs-1124-classic-sk-1145] 芳踪 end skipped, suppressed or already above limit"
+      ],
+      "identityEvent": "五人种子 1、5 和八人种子 1 各自覆盖全部列出分支",
+      "playback": "待录音与实播",
+      "module": "engine/abilities/hm.ts"
+    },
+    {
+      "skillId": "sk-1146",
+      "title": "嬉战",
+      "source": "https://wiki.biligame.com/msgs/嬉战",
+      "revision": 43318,
+      "sourceHtmlSha256": "8d19ed2163f1a787efd8323d1b8bc2e6f6a6a88f7c00a6cc35d304587982992f",
+      "role": "printed",
+      "branches": [
+        "wine",
+        "draw",
+        "chain",
+        "fire",
+        "loss"
+      ],
+      "cases": [
+        "[msgs-1124-classic-sk-1146] 嬉战 no pass, no spoofed payment or stale turn, HP loss retains 芳踪",
+        "[msgs-1124-classic-sk-1146] 嬉战 payment, expiry, virtual use ♠",
+        "[msgs-1124-classic-sk-1146] 嬉战 payment, expiry, virtual use ♥",
+        "[msgs-1124-classic-sk-1146] 嬉战 payment, expiry, virtual use ♣",
+        "[msgs-1124-classic-sk-1146] 嬉战 payment, expiry, virtual use ♦",
+        "[msgs-1124-classic-sk-1146] 嬉战 rejects own turn, duplicate start, stale event and wrong version"
+      ],
+      "identityEvent": "五人种子 1、5 和八人种子 1 各自覆盖全部列出分支",
+      "playback": "待录音与实播",
+      "module": "engine/abilities/hm.ts"
+    }
+  ],
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-1124-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "首次公开",
+      "subtitle": "山路弯得很，跟紧我这面旗！",
+      "workOrder": "msgs-1124-classic-intro",
+      "take": 1,
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1124-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "阵亡",
+      "subtitle": "把象铃带回寨子去……",
+      "workOrder": "msgs-1124-classic-death",
+      "take": 1,
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1124-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "胜利",
+      "subtitle": "收起弓来，今晚寨中摆宴！",
+      "workOrder": "msgs-1124-classic-win",
+      "take": 1,
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1124-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "落败",
+      "subtitle": "先护象群过河，余下的我来！",
+      "workOrder": "msgs-1124-classic-loss",
+      "take": 1,
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1124-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "平局",
+      "subtitle": "你守你的关，我走我的山路。",
+      "workOrder": "msgs-1124-classic-draw",
+      "take": 1,
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1124-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "immune",
+        "skillId": "sk-1143"
+      },
+      "trigger": "南蛮对自己无效",
+      "subtitle": "听见这声哨，象群自会让路。",
+      "workOrder": "msgs-1124-classic-sk-1143-immune",
+      "take": 1,
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1124-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "draw",
+        "skillId": "sk-1143"
+      },
+      "trigger": "南蛮结算后有伤害",
+      "subtitle": "冲开了！粮袋一人一份！",
+      "workOrder": "msgs-1124-classic-sk-1143-draw",
+      "take": 1,
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1124-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "refill",
+        "skillId": "sk-1145"
+      },
+      "trigger": "结束阶段补手牌",
+      "subtitle": "数一数山下的营火，照着备箭。",
+      "workOrder": "msgs-1124-classic-sk-1145-refill",
+      "take": 1,
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1124-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "wine",
+        "skillId": "sk-1146"
+      },
+      "trigger": "弃黑桃令其用酒",
+      "subtitle": "先饮这碗，再来比力气！",
+      "workOrder": "msgs-1124-classic-sk-1146-wine",
+      "take": 1,
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1124-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "draw",
+        "skillId": "sk-1146"
+      },
+      "trigger": "弃红桃使用无中生有",
+      "subtitle": "翻翻鞍袋，还有两手呢。",
+      "workOrder": "msgs-1124-classic-sk-1146-draw",
+      "take": 1,
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1124-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "chain",
+        "skillId": "sk-1146"
+      },
+      "trigger": "弃梅花使用铁索",
+      "subtitle": "藤索绕一圈，看你往哪跑！",
+      "workOrder": "msgs-1124-classic-sk-1146-chain",
+      "take": 1,
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1124-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "fire",
+        "skillId": "sk-1146"
+      },
+      "trigger": "弃方片使用火杀",
+      "subtitle": "接好啦，这箭尖上带着火！",
+      "workOrder": "msgs-1124-classic-sk-1146-fire",
+      "take": 1,
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1124-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "loss",
+        "skillId": "sk-1146"
+      },
+      "trigger": "选择失去体力",
+      "subtitle": "擦破点皮，休想骗我现身。",
+      "workOrder": "msgs-1124-classic-sk-1146-loss",
+      "take": 1,
+      "approved": false
+    }
+  ],
+  "art": {
+    "filePage": "https://wiki.biligame.com/msgs/文件:花鬘-经典形象.jpg",
+    "handoffSha256": "c7540550fcdb031145ea4228db978b5e99c3bc426ce8b8643a4be98948b76d82",
+    "referenceSha256": "c7540550fcdb031145ea4228db978b5e99c3bc426ce8b8643a4be98948b76d82",
+    "referenceBasis": "仅据 #19 文件交接摘要，未下载原画。交接记录未附改编、分层或分发许可。",
+    "license": "未获改编和分发授权",
+    "portrait": null,
+    "layers": null,
+    "slot112x160": null,
+    "comparison": "未执行"
+  },
+  "recording": {
+    "authorized": false,
+    "files": [],
+    "clarity": "无录音，未试听",
+    "eventPlayback": "未核得原录音使用与分发授权，未下载或生成录音。实际发声、取消、隐私及读档不重播均待实测。"
+  },
+  "module": "engine/abilities/hm.ts",
+  "test": [
+    "tests/hm.test.ts"
+  ],
+  "proof": "formal/HuaMan.lean",
+  "evidence": "../H1-24.md",
+  "trial": {
+    "versionKey": "msgs-1124-classic",
+    "seats": 5,
+    "seed": 1,
+    "owner": 3,
+    "steps": 352,
+    "cancelled": false,
+    "denied": 37,
+    "result": "主忠",
+    "events": [
+      {
+        "at": 6,
+        "seq": 13,
+        "target": 0,
+        "versionKey": "msgs-1124-classic",
+        "sourceId": "printed",
+        "skillId": "sk-1146",
+        "branchId": "wine"
+      },
+      {
+        "at": 18,
+        "seq": 32,
+        "target": 0,
+        "versionKey": "msgs-1124-classic",
+        "sourceId": "printed",
+        "skillId": "sk-1143",
+        "branchId": "immune"
+      },
+      {
+        "at": 18,
+        "seq": 35,
+        "target": 0,
+        "versionKey": "msgs-1124-classic",
+        "sourceId": "printed",
+        "skillId": "sk-1143",
+        "branchId": "draw"
+      },
+      {
+        "at": 21,
+        "seq": 43,
+        "target": 1,
+        "versionKey": "msgs-1124-classic",
+        "sourceId": "printed",
+        "skillId": "sk-1146",
+        "branchId": "fire"
+      },
+      {
+        "at": 26,
+        "seq": 57,
+        "target": 2,
+        "versionKey": "msgs-1124-classic",
+        "sourceId": "printed",
+        "skillId": "sk-1146",
+        "branchId": "draw"
+      },
+      {
+        "at": 39,
+        "seq": 87,
+        "target": 3,
+        "versionKey": "msgs-1124-classic",
+        "sourceId": "printed",
+        "skillId": "sk-1145",
+        "branchId": "refill"
+      },
+      {
+        "at": 40,
+        "seq": 90,
+        "target": 4,
+        "versionKey": "msgs-1124-classic",
+        "sourceId": "printed",
+        "skillId": "sk-1146",
+        "branchId": "loss"
+      },
+      {
+        "at": 52,
+        "seq": 109,
+        "target": 0,
+        "versionKey": "msgs-1124-classic",
+        "sourceId": "printed",
+        "skillId": "sk-1146",
+        "branchId": "fire"
+      },
+      {
+        "at": 57,
+        "seq": 126,
+        "target": 1,
+        "versionKey": "msgs-1124-classic",
+        "sourceId": "printed",
+        "skillId": "sk-1146",
+        "branchId": "wine"
+      },
+      {
+        "at": 62,
+        "seq": 141,
+        "target": 2,
+        "versionKey": "msgs-1124-classic",
+        "sourceId": "printed",
+        "skillId": "sk-1146",
+        "branchId": "draw"
+      },
+      {
+        "at": 69,
+        "seq": 163,
+        "target": 3,
+        "versionKey": "msgs-1124-classic",
+        "sourceId": "printed",
+        "skillId": "sk-1145",
+        "branchId": "refill"
+      },
+      {
+        "at": 70,
+        "seq": 167,
+        "target": 4,
+        "versionKey": "msgs-1124-classic",
+        "sourceId": "printed",
+        "skillId": "sk-1146",
+        "branchId": "fire"
+      },
+      {
+        "at": 81,
+        "seq": 181,
+        "target": 0,
+        "versionKey": "msgs-1124-classic",
+        "sourceId": "printed",
+        "skillId": "sk-1146",
+        "branchId": "loss"
+      },
+      {
+        "at": 85,
+        "seq": 194,
+        "target": 1,
+        "versionKey": "msgs-1124-classic",
+        "sourceId": "printed",
+        "skillId": "sk-1146",
+        "branchId": "draw"
+      },
+      {
+        "at": 98,
+        "seq": 220,
+        "target": 2,
+        "versionKey": "msgs-1124-classic",
+        "sourceId": "printed",
+        "skillId": "sk-1146",
+        "branchId": "wine"
+      },
+      {
+        "at": 104,
+        "seq": 241,
+        "target": 3,
+        "versionKey": "msgs-1124-classic",
+        "sourceId": "printed",
+        "skillId": "sk-1145",
+        "branchId": "refill"
+      },
+      {
+        "at": 105,
+        "seq": 245,
+        "target": 4,
+        "versionKey": "msgs-1124-classic",
+        "sourceId": "printed",
+        "skillId": "sk-1146",
+        "branchId": "wine"
+      },
+      {
+        "at": 117,
+        "seq": 263,
+        "target": 0,
+        "versionKey": "msgs-1124-classic",
+        "sourceId": "printed",
+        "skillId": "sk-1146",
+        "branchId": "draw"
+      },
+      {
+        "at": 121,
+        "seq": 278,
+        "target": 2,
+        "versionKey": "msgs-1124-classic",
+        "sourceId": "printed",
+        "skillId": "sk-1146",
+        "branchId": "loss"
+      },
+      {
+        "at": 132,
+        "seq": 303,
+        "target": 3,
+        "versionKey": "msgs-1124-classic",
+        "sourceId": "printed",
+        "skillId": "sk-1145",
+        "branchId": "refill"
+      },
+      {
+        "at": 133,
+        "seq": 307,
+        "target": 4,
+        "versionKey": "msgs-1124-classic",
+        "sourceId": "printed",
+        "skillId": "sk-1146",
+        "branchId": "wine"
+      },
+      {
+        "at": 143,
+        "seq": 322,
+        "target": 0,
+        "versionKey": "msgs-1124-classic",
+        "sourceId": "printed",
+        "skillId": "sk-1146",
+        "branchId": "chain"
+      }
+    ],
+    "saveSha256": "2113e80344ef81cd14c5b4f0f4ab7b8e672bc05102cf94b6978d3296618833a5",
+    "traceSha256": "0de2c3b77fa5b3073fa7853181591999cc5ab446641c2630cbf2eb541d28d116"
+  },
+  "additionalTrials": [
+    {
+      "versionKey": "msgs-1124-classic",
+      "seats": 5,
+      "seed": 5,
+      "owner": 2,
+      "steps": 235,
+      "cancelled": false,
+      "denied": 64,
+      "result": "内奸",
+      "events": [
+        {
+          "at": 8,
+          "seq": 21,
+          "target": 2,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1145",
+          "branchId": "refill"
+        },
+        {
+          "at": 9,
+          "seq": 25,
+          "target": 3,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "fire"
+        },
+        {
+          "at": 20,
+          "seq": 48,
+          "target": 4,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "wine"
+        },
+        {
+          "at": 34,
+          "seq": 79,
+          "target": 0,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "chain"
+        },
+        {
+          "at": 47,
+          "seq": 110,
+          "target": 2,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1145",
+          "branchId": "refill"
+        },
+        {
+          "at": 48,
+          "seq": 114,
+          "target": 3,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "fire"
+        },
+        {
+          "at": 55,
+          "seq": 129,
+          "target": 4,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "loss"
+        },
+        {
+          "at": 64,
+          "seq": 150,
+          "target": 0,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "draw"
+        },
+        {
+          "at": 72,
+          "seq": 177,
+          "target": 3,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "fire"
+        },
+        {
+          "at": 75,
+          "seq": 189,
+          "target": 4,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "draw"
+        },
+        {
+          "at": 82,
+          "seq": 208,
+          "target": 0,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "draw"
+        },
+        {
+          "at": 96,
+          "seq": 241,
+          "target": 3,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "fire"
+        },
+        {
+          "at": 104,
+          "seq": 257,
+          "target": 4,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "draw"
+        },
+        {
+          "at": 110,
+          "seq": 273,
+          "target": 0,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "draw"
+        },
+        {
+          "at": 125,
+          "seq": 305,
+          "target": 3,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "fire"
+        },
+        {
+          "at": 129,
+          "seq": 318,
+          "target": 4,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "loss"
+        },
+        {
+          "at": 134,
+          "seq": 331,
+          "target": 0,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "draw"
+        },
+        {
+          "at": 147,
+          "seq": 357,
+          "target": 2,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1145",
+          "branchId": "refill"
+        },
+        {
+          "at": 148,
+          "seq": 361,
+          "target": 3,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "fire"
+        },
+        {
+          "at": 156,
+          "seq": 376,
+          "target": 3,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1143",
+          "branchId": "immune"
+        },
+        {
+          "at": 156,
+          "seq": 378,
+          "target": 3,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1143",
+          "branchId": "draw"
+        },
+        {
+          "at": 158,
+          "seq": 385,
+          "target": 4,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "wine"
+        },
+        {
+          "at": 169,
+          "seq": 409,
+          "target": 0,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "draw"
+        },
+        {
+          "at": 181,
+          "seq": 438,
+          "target": 3,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "fire"
+        },
+        {
+          "at": 186,
+          "seq": 454,
+          "target": 4,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "wine"
+        },
+        {
+          "at": 201,
+          "seq": 494,
+          "target": 3,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "chain"
+        },
+        {
+          "at": 206,
+          "seq": 513,
+          "target": 4,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "fire"
+        },
+        {
+          "at": 209,
+          "seq": 530,
+          "target": 3,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "wine"
+        },
+        {
+          "at": 213,
+          "seq": 551,
+          "target": 3,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "wine"
+        },
+        {
+          "at": 220,
+          "seq": 577,
+          "target": 3,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "draw"
+        },
+        {
+          "at": 232,
+          "seq": 607,
+          "target": 2,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1145",
+          "branchId": "refill"
+        },
+        {
+          "at": 233,
+          "seq": 611,
+          "target": 3,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "fire"
+        }
+      ],
+      "saveSha256": "a3ad9224b2550ee576b104a701471a474ed9842028eed387d7b70e79f68636b0",
+      "traceSha256": "f021b3f91258a0465aabacf32636be793dd687f55ff3b3fae4bdef8233b5728d"
+    },
+    {
+      "versionKey": "msgs-1124-classic",
+      "seats": 8,
+      "seed": 1,
+      "owner": 1,
+      "steps": 346,
+      "cancelled": true,
+      "denied": 69,
+      "result": "主忠",
+      "events": [
+        {
+          "at": 9,
+          "seq": 19,
+          "target": 3,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "chain"
+        },
+        {
+          "at": 16,
+          "seq": 38,
+          "target": 4,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "fire"
+        },
+        {
+          "at": 26,
+          "seq": 59,
+          "target": 5,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "wine"
+        },
+        {
+          "at": 36,
+          "seq": 77,
+          "target": 5,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1143",
+          "branchId": "immune"
+        },
+        {
+          "at": 37,
+          "seq": 81,
+          "target": 5,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1143",
+          "branchId": "draw"
+        },
+        {
+          "at": 41,
+          "seq": 91,
+          "target": 6,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "draw"
+        },
+        {
+          "at": 48,
+          "seq": 106,
+          "target": 7,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "loss"
+        },
+        {
+          "at": 53,
+          "seq": 118,
+          "target": 7,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1143",
+          "branchId": "immune"
+        },
+        {
+          "at": 58,
+          "seq": 128,
+          "target": 7,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1143",
+          "branchId": "draw"
+        },
+        {
+          "at": 67,
+          "seq": 143,
+          "target": 0,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "fire"
+        },
+        {
+          "at": 80,
+          "seq": 174,
+          "target": 1,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1145",
+          "branchId": "refill"
+        },
+        {
+          "at": 81,
+          "seq": 178,
+          "target": 3,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "wine"
+        },
+        {
+          "at": 85,
+          "seq": 192,
+          "target": 4,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "chain"
+        },
+        {
+          "at": 91,
+          "seq": 207,
+          "target": 5,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "fire"
+        },
+        {
+          "at": 96,
+          "seq": 222,
+          "target": 6,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "loss"
+        },
+        {
+          "at": 101,
+          "seq": 235,
+          "target": 7,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "fire"
+        },
+        {
+          "at": 110,
+          "seq": 253,
+          "target": 0,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "chain"
+        },
+        {
+          "at": 120,
+          "seq": 279,
+          "target": 1,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1145",
+          "branchId": "refill"
+        },
+        {
+          "at": 121,
+          "seq": 283,
+          "target": 3,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "wine"
+        },
+        {
+          "at": 124,
+          "seq": 295,
+          "target": 4,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "draw"
+        },
+        {
+          "at": 128,
+          "seq": 309,
+          "target": 5,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "chain"
+        },
+        {
+          "at": 136,
+          "seq": 328,
+          "target": 6,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "fire"
+        },
+        {
+          "at": 142,
+          "seq": 342,
+          "target": 7,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "wine"
+        },
+        {
+          "at": 149,
+          "seq": 360,
+          "target": 0,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "draw"
+        },
+        {
+          "at": 162,
+          "seq": 392,
+          "target": 1,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1145",
+          "branchId": "refill"
+        },
+        {
+          "at": 163,
+          "seq": 396,
+          "target": 3,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "fire"
+        },
+        {
+          "at": 172,
+          "seq": 424,
+          "target": 5,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "wine"
+        },
+        {
+          "at": 177,
+          "seq": 440,
+          "target": 6,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "draw"
+        },
+        {
+          "at": 184,
+          "seq": 455,
+          "target": 7,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "chain"
+        },
+        {
+          "at": 206,
+          "seq": 497,
+          "target": 1,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1145",
+          "branchId": "refill"
+        },
+        {
+          "at": 207,
+          "seq": 501,
+          "target": 3,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "wine"
+        },
+        {
+          "at": 220,
+          "seq": 525,
+          "target": 5,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "draw"
+        },
+        {
+          "at": 225,
+          "seq": 540,
+          "target": 6,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "chain"
+        },
+        {
+          "at": 233,
+          "seq": 563,
+          "target": 7,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "wine"
+        },
+        {
+          "at": 246,
+          "seq": 593,
+          "target": 1,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1145",
+          "branchId": "refill"
+        },
+        {
+          "at": 247,
+          "seq": 597,
+          "target": 3,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "draw"
+        },
+        {
+          "at": 251,
+          "seq": 613,
+          "target": 5,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "wine"
+        },
+        {
+          "at": 254,
+          "seq": 626,
+          "target": 6,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "fire"
+        },
+        {
+          "at": 262,
+          "seq": 642,
+          "target": 7,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "loss"
+        },
+        {
+          "at": 281,
+          "seq": 678,
+          "target": 1,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1145",
+          "branchId": "refill"
+        },
+        {
+          "at": 282,
+          "seq": 682,
+          "target": 3,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "chain"
+        },
+        {
+          "at": 286,
+          "seq": 697,
+          "target": 6,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "fire"
+        }
+      ],
+      "saveSha256": "b2ff29f740af05ab34b1b7adcdf3ce6aa775255d817f5ec18bee0d8920d57aad",
+      "traceSha256": "3e4aa3f972799f295442b41000d076f3b67b94b8d5c298709d3ccf6c8c31a56e"
+    },
+    {
+      "versionKey": "msgs-1124-classic",
+      "seats": 8,
+      "seed": 2,
+      "owner": 1,
+      "steps": 176,
+      "cancelled": false,
+      "denied": 12,
+      "result": "反贼",
+      "events": [
+        {
+          "at": 9,
+          "seq": 19,
+          "target": 2,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "fire"
+        },
+        {
+          "at": 23,
+          "seq": 40,
+          "target": 3,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "wine"
+        },
+        {
+          "at": 38,
+          "seq": 63,
+          "target": 3,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1143",
+          "branchId": "immune"
+        },
+        {
+          "at": 39,
+          "seq": 67,
+          "target": 3,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1143",
+          "branchId": "draw"
+        },
+        {
+          "at": 60,
+          "seq": 94,
+          "target": 4,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "draw"
+        },
+        {
+          "at": 72,
+          "seq": 118,
+          "target": 5,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "fire"
+        },
+        {
+          "at": 78,
+          "seq": 133,
+          "target": 6,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "wine"
+        },
+        {
+          "at": 90,
+          "seq": 149,
+          "target": 7,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "wine"
+        },
+        {
+          "at": 104,
+          "seq": 172,
+          "target": 0,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "draw"
+        },
+        {
+          "at": 110,
+          "seq": 196,
+          "target": 1,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1145",
+          "branchId": "refill"
+        },
+        {
+          "at": 111,
+          "seq": 200,
+          "target": 2,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "fire"
+        },
+        {
+          "at": 122,
+          "seq": 222,
+          "target": 3,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "wine"
+        },
+        {
+          "at": 126,
+          "seq": 235,
+          "target": 4,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "fire"
+        },
+        {
+          "at": 133,
+          "seq": 251,
+          "target": 5,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "fire"
+        },
+        {
+          "at": 146,
+          "seq": 272,
+          "target": 6,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "wine"
+        },
+        {
+          "at": 154,
+          "seq": 283,
+          "target": 6,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1143",
+          "branchId": "immune"
+        },
+        {
+          "at": 155,
+          "seq": 289,
+          "target": 6,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1143",
+          "branchId": "draw"
+        },
+        {
+          "at": 160,
+          "seq": 301,
+          "target": 7,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "draw"
+        },
+        {
+          "at": 166,
+          "seq": 317,
+          "target": 0,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "loss"
+        },
+        {
+          "at": 174,
+          "seq": 347,
+          "target": 1,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1145",
+          "branchId": "refill"
+        },
+        {
+          "at": 175,
+          "seq": 351,
+          "target": 2,
+          "versionKey": "msgs-1124-classic",
+          "sourceId": "printed",
+          "skillId": "sk-1146",
+          "branchId": "fire"
+        }
+      ],
+      "saveSha256": "c3cd6819352f53c3d17b280ac566e9c2867c8b215b95a3115923e1bfbc67e621",
+      "traceSha256": "fd35f7cb00fe36db8e1a0d57212e428a2b7b7ee2e28fc4cfe3f2fd57476dfdef"
+    }
+  ],
+  "restore": "每次技能询问、每分支首次触发和终局恢复一致，拒绝错误场景。",
+  "lean": "4 局 1109 步，TS 和 Lean 拒绝 11 条篡改前缀",
+  "pending": "正式接线、复杂时序复核、音画授权与分层、实际播放和独立签收",
+  "integrated": "未注册",
+  "independent_review": "待复核",
+  "approved": false,
+  "evidenceCommit": "f833d3b662fb801bd0f4e25435b61771e3d7a7dc"
+}
