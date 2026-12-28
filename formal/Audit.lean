@@ -373,3 +373,6 @@ run_cmd do
 #print axioms OpenSha.Msgs3338.black_lock
 #print axioms OpenSha.Msgs3338.wounded
 #print axioms OpenSha.Msgs3338.no_unlink
+
+#print axioms OpenSha.XiangChong.paid_debt_exact
+#print axioms OpenSha.XiangChong.compensated_debt_exact

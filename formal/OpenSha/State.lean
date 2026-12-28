@@ -295,7 +295,7 @@ structure QianShieldReceipt where
   turn : Nat
   target : Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
-structure Pilot where
+structure PilotLegacy where
   qianShieldTargets : List Nat := []
   qianAskedTurn : Nat := 0
   qianDoneTurn : Nat := 0
@@ -395,6 +395,102 @@ structure Pilot where
   dodges : List Nat := []
   aims : List Nat := []
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure XcOrigin where
+  card : Nat
+  turn : Nat
+  kind : String
+  src : Nat
+  «at» : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure XcReceipt where
+  kind : String
+  actor : Nat
+  card : Nat
+  target : Nat
+  «at» : Nat
+  ids : List Nat
+  src : Nat
+  turn : Nat
+  cursor : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure XcMenu where
+  kind : String
+  stage : String
+  actor : Nat
+  «at» : Nat
+  target : Option Nat := none
+  card : Option Nat := none
+  first : Option Nat := none
+  second : Option Nat := none
+  choice : Option String := none
+  deriving Lean.ToJson, Repr, DecidableEq
+
+def xcOptional (α : Type) [Lean.FromJson α] (j : Lean.Json) (key : String) : Except String (Option α) :=
+  match j.getObjVal? key with
+  | .error _ => pure none
+  | .ok v => Lean.fromJson? (α := Option α) v
+
+instance : Lean.FromJson XcMenu where
+  fromJson? j := do
+    let kind ← Lean.fromJson? (α := String) (← j.getObjVal? "kind")
+    let stage ← Lean.fromJson? (α := String) (← j.getObjVal? "stage")
+    let actor ← Lean.fromJson? (α := Nat) (← j.getObjVal? "actor")
+    let stamp ← Lean.fromJson? (α := Nat) (← j.getObjVal? "at")
+    let target ← xcOptional Nat j "target"
+    let card ← xcOptional Nat j "card"
+    let first ← xcOptional Nat j "first"
+    let second ← xcOptional Nat j "second"
+    let choice ← xcOptional String j "choice"
+    pure ⟨kind,stage,actor,stamp,target,card,first,second,choice⟩
+
+structure XcTake where
+  actor : Nat
+  target : Nat
+  card : Option Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure XcView where
+  owner : Nat
+  usedTurn : Nat
+  debt : Nat
+  paid : List XcOrigin
+  held : Option XcOrigin
+  receipts : List XcReceipt
+  menu : List (Option XcMenu)
+  takeMenu : List XcTake := []
+  deriving Lean.ToJson, Repr, DecidableEq
+
+instance : Lean.FromJson XcView where
+  fromJson? j := do
+    let owner ← Lean.fromJson? (α := Nat) (← j.getObjVal? "owner")
+    let usedTurn ← Lean.fromJson? (α := Nat) (← j.getObjVal? "usedTurn")
+    let debt ← Lean.fromJson? (α := Nat) (← j.getObjVal? "debt")
+    let paid ← Lean.fromJson? (α := List XcOrigin) (← j.getObjVal? "paid")
+    let held ← Lean.fromJson? (α := Option XcOrigin) (← j.getObjVal? "held")
+    let receipts ← Lean.fromJson? (α := List XcReceipt) (← j.getObjVal? "receipts")
+    let menu ← Lean.fromJson? (α := List (Option XcMenu)) (← j.getObjVal? "menu")
+    let takeMenu ← match j.getObjVal? "takeMenu" with
+      | .error _ => pure []
+      | .ok v => Lean.fromJson? (α := List XcTake) v
+    pure ⟨owner,usedTurn,debt,paid,held,receipts,menu,takeMenu⟩
+
+structure Pilot extends PilotLegacy where
+  xc : Option XcView := none
+  deriving Lean.ToJson, Repr, DecidableEq
+
+/-- The absent independent Xiang Chong projection is exactly the old schema.
+Explicit malformed data does not default. -/
+instance : Lean.FromJson Pilot where
+  fromJson? j := do
+    let legacy ← Lean.fromJson? (α := PilotLegacy) j
+    let xc ← match j.getObjVal? "xc" with
+      | .error _ => pure (none : Option XcView)
+      | .ok v => some <$> Lean.fromJson? (α := XcView) v
+    pure {toPilotLegacy := legacy,xc := xc}
+
 
 structure Qing where
   used : List Nat := []
