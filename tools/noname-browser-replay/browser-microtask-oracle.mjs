@@ -22,7 +22,7 @@ try{
  const rawSet=globalThis.setTimeout.bind(globalThis);
  const allowed=site=>/^\/noname\/ui\/create\/index\.js:1558:\d+$/.test(site)||/^\/micro-probe\.mjs:\d+:\d+$/.test(site);
  // One function/callsite per pass. Only synthetic outer fixture callbacks besides actual source callback.
- async function run(expected){
+ async function run(expected,negative=false){
   const trace=[],creator=new Create();
   const replay=await installReplay(identity,expected,{controlledTimers:true,allowMicrotasks:allowed});
   const search=(d)=>{const input=d.querySelector(".searcher input");check(input,"real dialog search unavailable");input.value="UniqueDescriptionAlpha";input.onkeydown({key:"Enter",stopPropagation(){}});return d.buttons.filter(b=>!b.classList.contains("nodisplay")).map(b=>b.link);};
@@ -37,7 +37,7 @@ try{
    queueMicrotask(()=>{trace.push("micro-after");queueMicrotask(()=>trace.push("micro-nested"));});
    const timer=new Promise(resolve=>setTimeout(()=>{trace.push("timer");resolve()},0));
    // The actual native queue determines ordering relative to Promise continuations and host timer delivery.
-   await timer;
+   if(negative){await Promise.race([timer,new Promise((_,reject)=>rawSet(()=>reject(Error(replay.firstFault()??"missing native completion")),25))]);}else await timer;
    const post=search(d);
    equal(pre,[],"cache used before actual source microtask");
    equal(post,["fixture_alpha"],"actual source skill-cache search after microtask");
@@ -73,8 +73,8 @@ try{
   let err=null;
   const previous=window.onerror;window.onerror=(m)=>{err=String(m);return true};
   try{
-    const result=await Promise.race([run(probe).then(()=>({ok:true}),e=>({error:String(e)})),new Promise(resolve=>rawSet(()=>resolve({error:err}),25))]);
-    check(result.error,"tampered microtask tape accepted or no actual fault "+type);negatives.push({type,error:String(result.error)});
+    const result=await run(probe,true).then(()=>({ok:true}),e=>({error:String(e)}));
+    check(result.error&&!result.error.includes("missing native completion"),"tampered microtask tape accepted or no actual fault "+type);negatives.push({type,error:String(result.error)});
   }finally{window.onerror=previous;}
  }
  emit("NATIVE_MICROTASK_OK",{sourceSite:source[0].value.source.site,schedules:schedules.length,fires:fires.length,recorded:recorded.trace,pre:recorded.pre,post:recorded.post,recordTransport:recorded.transport,replayTransport:again.transport,tapeDigest:recorded.receipt.digest,negative:negatives,completeApp:false});
