@@ -1,0 +1,46 @@
+name: Fixed upstream native scheduler core oracle
+on:
+  push:
+    branches: ['dot/noname-scheduler-oracle-ts-ci']
+    paths: ['.github/workflows/noname-scheduler-oracle-ts.yml']
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: d770c4c374aff1fcb0355c7745787d6c1d6625b3
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: tools/noname-scheduler-oracle
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: libnoname/noname
+          ref: 8bacf20aa4be118c50b573678a53b12bf7e34280
+          path: native-source
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /apps/core/noname/library/element/gameEvent.ts
+            /apps/core/noname/library/element/GameEvent/
+            /apps/core/noname/library/element/player.js
+            /apps/core/noname/library/element/content.ts
+            /apps/core/noname/library/index.js
+            /apps/core/noname/game/index.js
+            /apps/core/noname/get/index.js
+            /apps/core/noname/init/polyfill.ts
+      - name: Execute actual pinned native scheduler core with synthetic outer inputs
+        run: |
+          test "$(git rev-parse HEAD)" = 'd770c4c374aff1fcb0355c7745787d6c1d6625b3'
+          git rev-parse HEAD 'HEAD^{tree}'
+          npm install --prefix /tmp/noname-oracle-ts --no-save --ignore-scripts typescript@5.9.3
+          TS_COMPILER_PATH=/tmp/noname-oracle-ts/node_modules/typescript/lib/typescript.js node tools/noname-scheduler-oracle/run.mjs native-source
+          git diff --exit-code HEAD
