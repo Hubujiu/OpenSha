@@ -75,8 +75,16 @@ export async function installReplay(identity,expected=null,{preverified=false,sh
    if(!active)return nativeSet(callback,...args);
    if(typeof callback!=="function")fail("unsupported string timer");
    const token=++timerOrdinal,source=callsite();
-   const delay=setKey==="setTimeout"||setKey==="setInterval"?Number(args[0]??0):null;
-   if(delay!==null&&!Number.isFinite(delay))fail("unsupported timer delay");
+   let delay=null;
+   if(setKey==="setTimeout"||setKey==="setInterval"){
+    const raw=args[0],kind=raw===null?'null':typeof raw;
+    if(!['undefined','null','number','string','boolean'].includes(kind))fail('unsupported timer delay type '+kind+' at '+source);
+    const number=Number(raw??0),numberKind=Number.isNaN(number)?'nan':number===Infinity?'positive-infinity':number===-Infinity?'negative-infinity':Object.is(number,-0)?'negative-zero':'finite';
+    // Native browsers accept these primitive values and perform their own
+    // WebIDL conversion. Preserve the actual argument classification in
+    // the tape and pass original arguments through unchanged.
+    delay={provided:args.length>0,kind,numberKind,value:numberKind==='finite'?number:null,raw:kind==='string'||kind==='boolean'?raw:null};
+   }
    mark("schedule",{api:setKey,token,delay,source,...observed()});
    const handle=nativeSet(function(...values){
     const previous=activeTimer;activeTimer=token;
@@ -101,5 +109,5 @@ export async function installReplay(identity,expected=null,{preverified=false,sh
   restore();
   return {identity,entries,digest:await sha256(json({identity,entries})),bytes,scope:"full app observed boundary; strict replay gate independent",fullMatchAccepted:false};
  }
- return {mark,finish,restore,firstFault:()=>fault,diagnostic:()=>({count:pos,bytes,fault:!!fault,ordinal:fault?pos:null})};
+ return {mark,finish,restore,firstFault:()=>fault,diagnostic:()=>({count:pos,bytes,fault:!!fault,ordinal:fault?pos:null,nonFiniteDelays:entries.filter(e=>e.kind==='schedule'&&e.value?.delay&&e.value.delay.numberKind!=='finite').slice(0,30).map(e=>({ordinal:e.ordinal,source:e.value.source,numberKind:e.value.delay.numberKind,kind:e.value.delay.kind})),lastEntries:entries.slice(-8).map(e=>({ordinal:e.ordinal,kind:e.kind,source:e.value?.source??null}))})};
 }

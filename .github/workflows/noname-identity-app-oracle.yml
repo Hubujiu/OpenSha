@@ -75,6 +75,8 @@ jobs:
           test -f apps/core/dist/index.html
           test -f apps/core/dist/noname.js
           ! grep -q '/@vite/client' apps/core/dist/index.html
+          printf 'PRODUCTION_ARENA_TIMER_SOURCE\n'
+          nl -ba apps/core/dist/noname/ui/create/index.js | sed -n '2072,2084p'
           printf 'PRODUCTION_DIST_FILES %s\n' "$(find apps/core/dist -type f | wc -l)"
       - name: Attempt actual identity boot, native UI selection and built-in AI to terminal
         shell: bash

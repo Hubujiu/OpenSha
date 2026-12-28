@@ -21,5 +21,12 @@ try{
  await assert.rejects(installReplay(identity,{...first.tape,digest:'bad'}),/digest/);
  Math.random=()=>0.5;
  const seed=await installReplay(identity,first.tape,{preverified:true,shadowSeed:true});assert.throws(()=>Math.random(),/seed provider/);await assert.rejects(seed.finish(),/seed provider/);
- console.log('FULL_APP_TAPE_CONTRACT 5 positive/negative cases passed');
+ const timer=await installReplay(identity,null);
+ const requested=[NaN,Infinity,-Infinity,-0,undefined,'bad',true];
+ const handles=requested.map(value=>setTimeout(()=>{},value));for(const h of handles)clearTimeout(h);
+ const timerTape=await timer.finish();
+ const delays=timerTape.entries.filter(e=>e.kind==='schedule'&&e.value.api==='setTimeout').map(e=>e.value.delay.numberKind);
+ assert.deepEqual(delays,['nan','positive-infinity','negative-infinity','negative-zero','finite','nan','finite']);
+ const badDelay=await installReplay(identity,null);assert.throws(()=>setTimeout(()=>{}, {valueOf:()=>1}),/unsupported timer delay type object/);await assert.rejects(badDelay.finish(),/unsupported timer delay type object/);
+ console.log('FULL_APP_TAPE_CONTRACT 7 positive/negative cases passed');
 }finally{Math.random=native;delete globalThis.__oracleSourceFrames;delete globalThis.__oracleAmbient;}

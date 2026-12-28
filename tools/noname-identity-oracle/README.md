@@ -104,3 +104,20 @@ tape, native event and physical HOLD are unchanged. Production JIT or
 other build behavior can still legitimately fail this isolated harness.
 No service-worker network operation, media access, or compatibility
 claim is authorized simply because a package builds.
+
+Fifth run 52213084924 (15843dc, job 161461288347) proved the pinned
+original production build succeeds: 665 code/style/build inputs and
+980 generated files, about 46.6 seconds in the build step. Five tape
+contracts passed and the production page made no dev-client request.
+Boot advanced into identity mode but held on the tape's overly narrow
+non-finite timer-delay rule at generated Create.arena line 2078 (77
+entries, 75 random calls); original browser source also reported TS
+module MIME/404 failures. This follow-up preserves valid primitive
+WebIDL timer delay argument types, including explicit tagged NaN,
+positive/negative infinity, negative zero and missing/undefined, and
+passes the original arguments to the native scheduler. Replay still
+matches the whole tagged request/timing sequence. Object/function or
+unknown timer inputs are not coerced twice or silently accepted. Added
+small timer argument and rejection checks, exact generated caller
+source and bounded failed-resource path/MIME reporting; production TS
+transport errors are not ignored or patched into success.
