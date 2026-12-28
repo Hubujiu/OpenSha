@@ -79,6 +79,7 @@ export function lose(g: Game, e: Extract<Effect, { kind: "loseHp" | "loseMaxHp" 
   }
 }
 
+import {remember as rememberWz} from "./abilities/wz.ts";
 export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
   const p = g.players[e.target];
   if (p.life !== "alive") return;
@@ -140,6 +141,7 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
   const yangSeq=g.scenario.id==="identity-pilot-1-5-msgs-3664-classic"&&p.general?.versionKey==="msgs-3664-classic"?g.sequence+1:undefined;
   if(yangSeq!==undefined)g.yangDamage=[...g.yangDamage??[],{seq:yangSeq,actor:p.seat,source:(e.source??-1)+1,amount,revision:g.revision,index:g.changes[p.seat].length-1}];
   emit(g, { type: "damage", actor: p.seat, source: e.source, amount, nature: e.nature });
+  const wzSeq=rememberWz(g);
   xyHit(g,g.events.at(-1)!);
   // The first seat resets immediately. Each remaining seat resets when its
   // own hit resolves, not while somebody else's dying window is open.
@@ -155,7 +157,7 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
   if(g.scenario.training && e.counsel && e.source!=null && p.hp<=0)
     g.stack.push({kind:"counsel",actor:e.source,name:"赏功",target:p.seat});
   dzAfter(g,e,amount);
-  g.stack.push({ kind: "afterDamage", actor: p.seat, source: e.source, amount, card: e.card, materials: e.materials,...(yangSeq===undefined?{}:{yangSeq}),...(mouTicket===undefined?{}:{mouTicket}) });
+  g.stack.push({ kind: "afterDamage", actor: p.seat, source: e.source, amount, card: e.card, materials: e.materials,...(yangSeq===undefined?{}:{yangSeq}),...(mouTicket===undefined?{}:{mouTicket}),...(wzSeq===undefined?{}:{wzSeq}) });
   if(g.contest) contestDamage(g,p,e.source,amount);
   if(g.scenario.training){damageTraits(g,e,amount);wounded(g,e,amount)}
   trace(g, { point: "扣减体力后", actor: p.seat, target: e.source, card: e.card, amount, nature: e.nature });

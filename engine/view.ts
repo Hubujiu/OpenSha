@@ -13,6 +13,7 @@ export type VisiblePlayer = Omit<Player, "hand" | "storage" | "h4gift" | "zhenEx
 export interface Perspective extends Pick<Game, "scenario" | "revision" | "turn" | "result" | "first" | "winners" | "sky" | "camp"> {
   prompt: Exclude<Prompt, { kind: "pick" }> | { kind: "pick"; actor: Seat; title: string; options: Omit<Option,"steps">[] } | null;
   candidates: General[];
+  yi?: Seat;
   masks?:ReturnType<typeof privateMasks>;
   storage: CardId[];
   viewer: Seat;
@@ -82,6 +83,7 @@ export function perspective(g: Game, viewer: Seat): Perspective {
         team:g.contest && !known ? -1 : p.team,role:known?p.role:undefined,
         general:hide?undefined:p.general,partner:hide?undefined:p.partner};
     }),
+    ...(g.wz?.partner===undefined?{}:{yi:g.wz.partner}),
     events: g.events,
     actions: g.prompt?.actor === viewer ? legalActions(g) : [],
   };

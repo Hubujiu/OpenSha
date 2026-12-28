@@ -69,6 +69,7 @@ function turn(seat: Seat, number: number, round: number): Turn {
   return { seat, anchor:seat, number, round, phase: "prepare", skipped: [], attacks: 0, wine: false, drank: false, pending: false, extra: false, flags: [] };
 }
 
+import * as wz from "./abilities/wz.ts";
 function begin(g: Game, seat: Seat, extra = false) {
   const p = g.players[seat];
   tick(g,extra ? "extra" : "normal",seat);
@@ -98,6 +99,19 @@ function begin(g: Game, seat: Seat, extra = false) {
   g.ruleMarks = [];
   if (extra) g.turn.anchor = anchor;
   emit(g, { type: "turn", actor: seat });
+  if(g.turn.number===1){
+    const owner=g.players.find(p=>p.general?.versionKey===wz.hero.versionKey);
+    if(owner){
+      if(!wz.bind(g,owner.seat) || !wz.opening(g))throw Error("Missing Xunyi assignment");
+      tick(g,"phase",0);
+      g.stack.push({kind:"wzStart",seat});
+      return;
+    }
+  }
+  beginSignals(g,seat,extra);
+}
+function beginSignals(g:Game,seat:Seat,extra:boolean){
+  const p=g.players[seat];
   if(p.general?.versionKey)pilotPhase(g,p,"start");
   if(g.scenario.training)enterCamp(g,p);
   if(g.contest) beginContestTurn(g,p);
@@ -166,7 +180,7 @@ function enter(g: Game, phase: Phase, checked = false) {
     ] };
     return;
   }
-  tick(g,"phase",phases.indexOf(phase));
+  if(!(g.wz?.opened && g.turn.number===1 && phase==="prepare"))tick(g,"phase",phases.indexOf(phase));
   g.turn.phase = phase;
   phaseSunLiu(g,phase);
   // Discard is one mandatory countdown. Observers see its aggregate
@@ -290,6 +304,7 @@ function advance(g: Game) {
     }
     switch (e.kind) {
       case "start": begin(g, e.seat, e.extra); break;
+      case "wzStart": beginSignals(g,e.seat,false); break;
       case "phase": enter(g, e.phase, e.checked); break;
       case "skip":
         g.turn.skipped.push(e.phase);
@@ -312,7 +327,7 @@ function advance(g: Game) {
         break;
       }
       case "extraTurn": tick(g,"enqueue",e.target); g.extraTurns.push(e.target); break;
-      default: resolveEffect(g, e);
+      default: resolveEffect(g, e); if(e.kind==="afterDamage" && !e.reaction)wz.resolve(g,e,e.wzSeq);
     }
   }
 }
@@ -351,6 +366,7 @@ function fork(g: Game): Game {
     ...(g.mouCreated?{mouCreated:[]}:{}),...(g.mouConsumed?{mouConsumed:[]}:{}),...(g.mouDamage?{mouDamage:[]}:{}),
     ...(g.haoReceipts?{haoReceipts:[]}:{}),
     ...(g.chenJournal?{chenJournal:[]}:{}),
+    ...(g.wz?{wz:{...g.wz,hits:g.wz.hits.map(hit=>({...hit})),...(g.wz.pending?{pending:{...g.wz.pending}}:{})}}:{}),
     ...(g.jieDai?{jieDai:{...g.jieDai,...(g.jieDai.pending?{pending:{...g.jieDai.pending}}:{}),...(g.jieDai.ban?{ban:{...g.jieDai.ban}}:{})}}:{}),
     ...(g.compareOutcome?{compareOutcome:undefined}:{}),
     ...(g.qianShieldReceipt?{qianShieldReceipt:undefined}:{}),
@@ -472,6 +488,9 @@ export function transition(previous: Game, input: Action) {
       break;
     case "choose":
       if (q.kind === "draft") chooseGeneral(g, actor, action.index);
+      else if(q.kind==="pick" && previous.wz?.pending){
+        if(!wz.choose(g,q,action.index))throw Error("Invalid Xunyi choice");
+      }
       else if (q.kind === "pick" && !qingAnswer(g,actor,action.index)) g.stack.push(...[...q.options[action.index].steps].reverse());
       break;
     case "play": {

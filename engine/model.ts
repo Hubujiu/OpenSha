@@ -276,7 +276,7 @@ export type Effect =
   | { kind: "logSkill"; actor: Seat; name: string }
   | { kind: "flag"; name: string }
   | { kind: "afterDamage"; actor: Seat; source: Seat | null; amount: number; card?: CardId; materials?: CardId[];
-      mouTicket?:number; yangSeq?:number; reaction?: "奸雄" | "遗计" | "反馈" | "刚烈" }
+      mouTicket?:number; yangSeq?:number; wzSeq?:number; reaction?: "奸雄" | "遗计" | "反馈" | "刚烈" }
   | { kind: "stars"; actor: Seat; remaining: CardId[]; top: CardId[]; bottom: CardId[];
       look?: number; keep?: number; title?: string; repeat?:boolean }
   | { kind: "bequeath"; actor: Seat; left: number; ids?: CardId[] }
@@ -322,6 +322,7 @@ export type Effect =
   | { kind: "applyDamage"; hit: DamageEffect; accepted?: boolean; ambushChecked?:boolean }
   | { kind: "cohortAmbush"; hit:DamageEffect }
   | { kind: "loseHp" | "loseMaxHp"; target: Seat; amount: number }
+  | { kind: "wzStart"; seat: Seat }
   | { kind: "extraTurn"; target: Seat }
   | { kind: "rescue"; source: Seat | null; target: Seat; seats: Seat[] };
 
@@ -354,6 +355,7 @@ export type GameEvent = EventData & { seq: number; turn: number };
 
 import type {XiaState,XiaHit} from "./abilities/h4b-xia-binding.ts";
 export interface Game {
+  wz?:import("./abilities/wz.ts").WZ;
   jieDai?:import('./abilities/msgs-1556.ts').DaiState;
   jieDaiPaid?:number;
   yangBorrowClosed?:number[];

@@ -103,6 +103,7 @@ export function identityOutcome(g: Game) {
     rule("winner",code,roleCode[p.role!],lifeCode[p.life]) === 1).map(p=>p.seat));
 }
 
+import {death as wzDeath} from "./abilities/wz.ts";
 export function fall(g: Game, p: Player, source: Seat | null) {
   g.stack = g.stack.filter(e=>e.kind !== "rescue" || e.target !== p.seat);
   if(g.scenario.training && chooseFate(g,p,source))return;
@@ -144,4 +145,5 @@ export function fall(g: Game, p: Player, source: Seat | null) {
   }
   if(g.scenario.training){silence(g,p,source);creditDeath(g,p,source);inherit(g,p)}
   clearZones(g, p);
+  wzDeath(g,p.seat);
 }

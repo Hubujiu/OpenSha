@@ -1,0 +1,345 @@
+{
+  "scope": "isolated 53rd standard identity candidate; not integrated to 54/main; no ranking/media acceptance",
+  "baseCommit": "9e128dde8909271dd65cae3763f6bec0de022b0d",
+  "baseTree": "f050c1971d1f78152cc6434f11a1f87c9933a024",
+  "sourceCandidate": "c11e1306d554ac13d3f5f5fce9437154bd8db74d",
+  "sourceCi": {
+    "run": 52199446234,
+    "job": 161417609594
+  },
+  "hero": {
+    "version": "msgs-570-classic",
+    "revision": 35257,
+    "skill": "sk-612",
+    "skillRevision": 25344
+  },
+  "proofScope": "Lean generic complete-match checks plus independent WangFuZhaoLei.lean; no TS-to-Lean equivalence or proof of relationship ledger",
+  "scenario": "identity-pilot-1-5-msgs-570-classic",
+  "runs": [
+    {
+      "versionKey": "msgs-570-classic",
+      "seats": 5,
+      "seed": 0,
+      "owner": 4,
+      "steps": 311,
+      "result": "主忠",
+      "events": [
+        {
+          "at": 6,
+          "seq": 12,
+          "target": 1,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "mark"
+        },
+        {
+          "at": 23,
+          "seq": 37,
+          "target": 4,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "discard"
+        },
+        {
+          "at": 78,
+          "seq": 129,
+          "target": 1,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "discard"
+        },
+        {
+          "at": 81,
+          "seq": 134,
+          "target": 1,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "draw"
+        },
+        {
+          "at": 84,
+          "seq": 139,
+          "target": 1,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "discard"
+        },
+        {
+          "at": 104,
+          "seq": 179,
+          "target": 4,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "draw"
+        },
+        {
+          "at": 107,
+          "seq": 184,
+          "target": 4,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "discard"
+        },
+        {
+          "at": 162,
+          "seq": 300,
+          "target": 4,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "draw"
+        },
+        {
+          "at": 162,
+          "seq": 302,
+          "target": 4,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "draw"
+        },
+        {
+          "at": 167,
+          "seq": 317,
+          "target": 1,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "draw"
+        },
+        {
+          "at": 187,
+          "seq": 358,
+          "target": 4,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "draw"
+        },
+        {
+          "at": 192,
+          "seq": 375,
+          "target": 0,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "replace"
+        },
+        {
+          "at": 228,
+          "seq": 451,
+          "target": 0,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "discard"
+        },
+        {
+          "at": 268,
+          "seq": 552,
+          "target": 0,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "discard"
+        },
+        {
+          "at": 269,
+          "seq": 554,
+          "target": 0,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "discard"
+        },
+        {
+          "at": 279,
+          "seq": 575,
+          "target": 0,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "draw"
+        },
+        {
+          "at": 284,
+          "seq": 585,
+          "target": 0,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "draw"
+        }
+      ],
+      "leanRejected": [
+        "wrong-actor",
+        "out-of-range"
+      ],
+      "saveSha256": "b3e66db6e1bfc7416c4c886c008cb9c473277d2b1bddaf7d1a3faae274b1d9e0",
+      "traceSha256": "c31b82e4a267a44b2bb4957a53d7ee7f153d3ad48a2633baea686fcb977790d9",
+      "mode": "--nonlord"
+    },
+    {
+      "versionKey": "msgs-570-classic",
+      "seats": 5,
+      "seed": 1,
+      "owner": 0,
+      "steps": 318,
+      "result": "内奸",
+      "events": [
+        {
+          "at": 6,
+          "seq": 12,
+          "target": 1,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "mark"
+        },
+        {
+          "at": 16,
+          "seq": 30,
+          "target": 1,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "draw"
+        },
+        {
+          "at": 17,
+          "seq": 34,
+          "target": 1,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "draw"
+        },
+        {
+          "at": 22,
+          "seq": 51,
+          "target": 0,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "draw"
+        },
+        {
+          "at": 36,
+          "seq": 74,
+          "target": 1,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "draw"
+        },
+        {
+          "at": 44,
+          "seq": 95,
+          "target": 1,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "discard"
+        },
+        {
+          "at": 59,
+          "seq": 144,
+          "target": 0,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "draw"
+        },
+        {
+          "at": 78,
+          "seq": 188,
+          "target": 1,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "draw"
+        },
+        {
+          "at": 78,
+          "seq": 190,
+          "target": 1,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "draw"
+        },
+        {
+          "at": 86,
+          "seq": 210,
+          "target": 0,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "draw"
+        },
+        {
+          "at": 97,
+          "seq": 238,
+          "target": 1,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "draw"
+        },
+        {
+          "at": 100,
+          "seq": 246,
+          "target": 1,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "draw"
+        },
+        {
+          "at": 102,
+          "seq": 251,
+          "target": 1,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "discard"
+        },
+        {
+          "at": 109,
+          "seq": 274,
+          "target": 0,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "draw"
+        }
+      ],
+      "leanRejected": [
+        "wrong-actor",
+        "out-of-range"
+      ],
+      "saveSha256": "521bec0f81669c1ade06752c1b29a06236e4bae46ecedaa8f4989d3d477d2e00",
+      "traceSha256": "279de659ead6dee95f41ade3473e154c9c025f6eb40ffce521bf6f2b10d4a9cb",
+      "mode": "--nonlord"
+    }
+  ],
+  "legacyWire": {
+    "newSha": "0b209618b360c20e2afebb61af84877f2efd754aa4ddd76a86b076257d3b9348",
+    "oldSha": "6de4cc51095e82f25e673cfbc1335b024ad6144b9b6ce4d3a2372e9f1cea308a",
+    "actualOld": null,
+    "save": "cdc5671ff2377380449c4255ead1ea2a91998e83b5e8cbdaf43fef50078d3f27",
+    "steps": 237,
+    "positives": 2,
+    "negatives": 8,
+    "cross": [],
+    "scope": "strict whole old no-Dai shape; exact old Yang/Qian required; historical cross-byte comparisons"
+  },
+  "sourceManifestGitBlob": "4ae013eec6660e8c33a1fc5a6f1c5a8e2c531389"
+}

@@ -336,6 +336,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
       if (options.length) pick(g, e.source, "火攻 · 弃置 " + suit, [...options, { label: "放弃", steps: [] }]);
       break;
     }
+    case "wzStart": throw Error("Xunyi opening continuation belongs to the turn loop");
     default: e satisfies never;
   }
 }
