@@ -57,10 +57,13 @@ jobs:
           mkdir -p "$RUNNER_TEMP/noname-identity-driver"
           cd "$RUNNER_TEMP/noname-identity-driver"
           npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.51.1
-          cp "$GITHUB_WORKSPACE/tools/noname-identity-oracle/"{run,browser-replay-adapter,tape-contract.test,physical-checker}.mjs .
+          cp "$GITHUB_WORKSPACE/tools/noname-identity-oracle/"{run,browser-replay-adapter,tape-contract.test,physical-checker,controlled-host-timer,controlled-glue.test}.mjs .
           node --check run.mjs
           node --check browser-replay-adapter.mjs
           node tape-contract.test.mjs
+          node --check controlled-host-timer.mjs
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node controlled-glue.test.mjs
       - name: Build original pinned production source packages, no protected media
         shell: bash
         run: |

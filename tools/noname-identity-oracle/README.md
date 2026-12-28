@@ -144,3 +144,32 @@ implemented by changing gameplay or making synthetic source events.
 Do not use this draft as strict-replay evidence. No new full App has run;
 the current independent candidate continues to be 3893ac2 with full
 record and failed replay.
+
+## Seventh candidate: real validated pending-timeout helper
+
+The prior draft is now connected to the original independently tested
+controlled timeout helper, exact OpenSha commit
+35673ae24c383da6c7db23e9301bb9f6159e76c4, blob
+ff279a788d67a762b87586d5f24eda0e47f23e13. Its actual #193 Chrome run
+52215863560/job161470191469 recorded original `lib.init.onfree` 500/100/100
+ms callbacks and native DOM Button ID/shared RNG behavior; 208 tape
+entries and six real recorded/replayed callbacks, with 14 actual
+negative cases. This candidate imports that helper unchanged. During
+recording original source timeout callbacks use native scheduling;
+strict replay delivers only a matching real pending callback in its
+recorded order via a separate browser host task. Schedule/cancel,
+primitive actual delay/args, original callback source, actual source
+stack and native event context remain strict; no game events or results
+are fabricated. A mismatch freezes its first ordinal. Unknown native
+callbacks/intervals/RAF/queueMicrotask remain HOLD; Promise internals
+and unfinished terminal cleanup are not asserted equivalent.
+
+The single scoped CI first syntax-checks both adapters, runs the earlier
+Node tape contract and a small real Chrome glue fixture (native record,
+controlled replay, altered input rejection), then builds original
+production source and attempts one complete record plus one strict
+replay, with another bounded seeded observation only if the complete
+recorded tape is available. Actual same-host physical checker remains
+unmodified and reports observed IDs/sets separately from global proof.
+No result, proper full App replay, five-seat game, or production
+admission is claimed before this actual run.

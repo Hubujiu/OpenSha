@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // A synthetic, isolated browser recording boundary; not an application security layer.
+import {installHostTimer} from './controlled-host-timer.mjs';
 const json=v=>JSON.stringify(v);
 const clean=v=>JSON.parse(json(v));
 const equal=(a,b)=>json(a)===json(b);
@@ -22,13 +23,13 @@ function callsite(){
  }
  return "unknown-source";
 }
-export async function installReplay(identity,expected=null,{preverified=false,shadowSeed=false,maxEntries=200000,maxBytes=64*1024*1024}={}){
+export async function installReplay(identity,expected=null,{preverified=false,shadowSeed=false,controlledTimers=false,maxEntries=200000,maxBytes=64*1024*1024}={}){
  if(expected){
   if(!equal(expected.identity,identity))throw Error("match/source identity mismatch");
   if(!preverified&&expected.digest!==await sha256(json({identity:expected.identity,entries:expected.entries})))throw Error("tape digest mismatch");
  }
  const entries=[];let pos=0,active=true,fault=null,faultDetail=null,bytes=0; const utf8=new TextEncoder();
- let activeTimer=null;
+ let activeTimer=null,hostTimer=null,hostTransport=null;
  const rawStackObservations=[];let rawStackBytes=0;
  const observeStack=()=>{
   const e=globalThis.__oracleStackEvidence?.()??{raw:globalThis.__oracleSourceFrames?.()??[],source:[],native:[],harness:[],unknown:[]};
@@ -43,13 +44,13 @@ export async function installReplay(identity,expected=null,{preverified=false,sh
  };
  const observed=()=>({...observeStack(),ambient:globalThis.__oracleAmbient?.()??null,timer:activeTimer,announced:globalThis.__nativeSwitches?.length??0});
  const summarizeEntry=e=>e?{ordinal:e.ordinal,kind:e.kind,api:e.value?.api??null,token:e.value?.token??null,source:typeof e.value?.source==='string'?e.value.source:e.value?.source?.site??null}:null;
- const fail=(message,actual=null)=>{if(!fault){fault=message;faultDetail={ordinal:pos,expected:summarizeEntry(expected?.entries[pos]),actual:summarizeEntry(actual)};}throw Error(fault);};
+ const fail=(message,actual=null)=>{if(!fault){fault=message;faultDetail={ordinal:pos,expected:summarizeEntry(expected?.entries[pos]),actual:summarizeEntry(actual),controlled:actual&&typeof actual==='object'?{expectedToken:typeof actual.expected==='number'?actual.expected:actual.expected?.token??null,pendingTokens:Array.isArray(actual.pending)?actual.pending.map(p=>({token:p.token,handle:p.handle})):null}:null};}throw Error(fault);};
  const mark=(kind,value)=>{
   if(!active)return value;
   if(fault)throw Error(fault);
   strict(value);const e=clean({ordinal:pos,kind,value});
   if(expected&&!equal(e,expected.entries[pos]))fail("replay mismatch at "+pos+" "+kind+" expectedKind="+(expected.entries[pos]?.kind??"end"),e);
-  bytes+=utf8.encode(json(e)).length;if(pos>=maxEntries||bytes>maxBytes)fail('tape bound at '+pos);entries.push(e);pos++;return value;
+  bytes+=utf8.encode(json(e)).length;if(pos>=maxEntries||bytes>maxBytes)fail('tape bound at '+pos);entries.push(e);pos++;hostTimer?.maybePump();return value;
  };
  function read(kind,provider,ok){
   if(!active)return provider();
@@ -117,14 +118,21 @@ export async function installReplay(identity,expected=null,{preverified=false,sh
    return nativeClear(handle);
   });
  }
- wrapTimer("setTimeout","clearTimeout");wrapTimer("setInterval","clearInterval");wrapTimer("requestAnimationFrame","cancelAnimationFrame");wrapTimer("queueMicrotask",null);
+ if(controlledTimers){
+  hostTimer=installHostTimer({replaying:!!expected,peek:()=>expected?.entries[pos],mark,fail,active:()=>active,fault:()=>fault,
+   sourceFrames:()=>{const evidence=observeStack();return [...evidence.sourceFrames,...evidence.nativeFrames.map(f=>'opaque:native:'+f),...evidence.unknownFrames.map(f=>'opaque:unknown:'+f)]},
+   captureContext:()=>({ambient:globalThis.__oracleAmbient?.()??null,announced:globalThis.__nativeSwitches?.length??0}),patch});
+ }else{
+  wrapTimer("setTimeout","clearTimeout");wrapTimer("setInterval","clearInterval");wrapTimer("requestAnimationFrame","cancelAnimationFrame");wrapTimer("queueMicrotask",null);
+ }
  function restore(){if(active){active=false;for(const f of swaps.reverse())f();}}
  async function finish(){
   if(fault){restore();throw Error(fault);}
+  if(hostTimer){try{hostTransport=hostTimer.finish()}catch(e){restore();throw e}}
   if(expected&&pos!==expected.entries.length){restore();throw Error("unconsumed tape entries "+pos+"/"+expected.entries.length);}
   restore();
   const rawStackDigest=await sha256(json(rawStackObservations));
-  return {identity,entries,rawStackDigest,rawStackBytes,rawStackCount:rawStackObservations.length,digest:await sha256(json({identity,entries})),bytes,scope:"full app observed boundary; strict replay gate independent",fullMatchAccepted:false};
+  return {identity,entries,rawStackDigest,rawStackBytes,rawStackCount:rawStackObservations.length,hostTransport,digest:await sha256(json({identity,entries})),bytes,scope:"full app observed boundary; strict replay gate independent",fullMatchAccepted:false};
  }
- return {mark,finish,restore,firstFault:()=>fault,diagnostic:()=>({count:pos,bytes,rawStackCount:rawStackObservations.length,rawStackBytes,fault:!!fault,ordinal:fault?faultDetail?.ordinal:null,faultDetail,nonFiniteDelays:entries.filter(e=>e.kind==='schedule'&&e.value?.delay&&e.value.delay.numberKind!=='finite').slice(0,30).map(e=>({ordinal:e.ordinal,source:e.value.source,numberKind:e.value.delay.numberKind,kind:e.value.delay.kind})),unknownStackEntryCount:entries.filter(e=>e.value?.unknownFrames?.length).length,lastEntries:entries.slice(-8).map(e=>({ordinal:e.ordinal,kind:e.kind,source:e.value?.source??null}))})};
+ return {mark,finish,restore,firstFault:()=>fault,diagnostic:()=>({count:pos,bytes,rawStackCount:rawStackObservations.length,rawStackBytes,controlledTimers,hostPending:hostTimer?.snapshot?.().map(p=>({token:p.token,handle:p.handle,delay:p.delay,source:p.source?.site??null,callbackName:p.callbackName}))??null,hostTransport,fault:!!fault,ordinal:fault?faultDetail?.ordinal:null,faultDetail,nonFiniteDelays:entries.filter(e=>e.kind==='schedule'&&e.value?.delay&&e.value.delay.numberKind!=='finite'||e.kind==='host-timer-schedule'&&['NaN','Infinity','-Infinity','-0'].includes(e.value?.delay?.value)).slice(0,30).map(e=>({ordinal:e.ordinal,source:typeof e.value.source==='string'?e.value.source:e.value.source?.site,numberKind:e.value.delay.numberKind??e.value.delay.value,kind:e.value.delay.kind??e.value.delay.type})),unknownStackEntryCount:entries.filter(e=>e.value?.unknownFrames?.length||e.value?.source?.frames?.some(f=>f.startsWith('opaque:unknown:'))).length,lastEntries:entries.slice(-8).map(e=>({ordinal:e.ordinal,kind:e.kind,source:e.value?.source??null}))})};
 }
