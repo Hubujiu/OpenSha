@@ -44,6 +44,8 @@ export const capabilityPatterns = [
   ['mission.state', /使命技|使命成功|使命失败|觉醒技/],
   ['history.query', /本回合.{0,30}(过|第一次)|记录|本轮.{0,20}过|上个回合/],
   ['equipment.slot', /装备栏|装备区.{0,8}废除|废除.{0,8}装备区/],
+  ['card.introduce', /游戏外|洗入牌堆|加入游戏|置入游戏/],
+  ['equipment.virtual', /视为.{0,15}(?:装备|拥有防具|拥有武器)|如同装备/],
   ['faction.change', /势力.{0,8}(改为|变更)|改变势力|变更势力/],
 ];
 
