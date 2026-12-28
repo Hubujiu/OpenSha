@@ -28,7 +28,7 @@ export function createNativeChoicePort({match,keyHex,seats,game,ui,readStatus,re
   return {kind:"control",viewer,id,revision,event:e,bar,buttons,options:[...props]};
  }
  function captureCharacter(e,status,viewer,revision){
-  if(!e._checked||e.forceDirect||e.direct||e.complexSelect||e.filterCard||e.filterTarget||e.skill||e.custom?.replace?.button||e.custom?.replace?.confirm||e.custom?.add?.button||e.custom?.add?.confirm||e.fakeforce||status.dragged||status.clicked||status.tempNoButton||status.justdragged||status.draggingtouchdialog||!e.dialog?.isConnected||!Array.isArray(e.dialog.buttons)||ui.selected.buttons.length||ui.selected.cards.length||ui.selected.targets.length)return {kind:"hold"};
+  if(!e._checked||e.forceDirect||e.direct||e.filterCard||e.filterTarget||e.skill||e.custom?.replace?.button||e.custom?.replace?.confirm||e.custom?.add?.button||e.custom?.add?.confirm||e.fakeforce||status.dragged||status.clicked||status.tempNoButton||status.justdragged||status.draggingtouchdialog||!e.dialog?.isConnected||!Array.isArray(e.dialog.buttons)||ui.selected.buttons.length||ui.selected.cards.length||ui.selected.targets.length)return {kind:"hold"};
   if(!(e.selectButton===1||Array.isArray(e.selectButton)&&e.selectButton.length===2&&e.selectButton.every(n=>n===1)))return {kind:"hold"};
   const all=e.dialog.buttons;
   if(!all.length||all.length>128||all.some(b=>!isButton(b)||!enabled(b)||!e.dialog.contains(b)||b._args?.[1]!=="character"||b._replaceButton||b.classList.contains("noclick")||!atom(b.link)))return {kind:"hold"};
