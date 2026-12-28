@@ -1,0 +1,64 @@
+{
+  "schema": "opensha-noname-role-read-query-receipt/1",
+  "candidateCommit": "6d7deaeef5718fca1b0ac17812862050c206c018",
+  "candidateTree": "50fc249da6a63ede87f7bb916a350726b78601b2",
+  "actualWorkflow": {
+    "runId": 52225396441,
+    "jobId": 161500726008,
+    "status": "success",
+    "url": "https://github.com/Hubujiu/OpenSha/actions/runs/52225396441/job/161500726008"
+  },
+  "sourceCommit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+  "nativeCommit": "b4d4f4d220772b09362a5d91a15752358bebba99",
+  "nativeTree": "625874c3a23bdf984891e8ad59e27e9ff52ce360",
+  "sourceBlobs": {
+    "apps/core/noname/library/element/player.js": "4351b4824b6c4b7128d1009d9c981271734c78fe",
+    "apps/core/noname/get/is.js": "f0f0acf4727ad6d39f80b43f2843c762437ace25"
+  },
+  "scope": "public visible ordinary identity; actual frozen source methods on minimal DOM-shaped fixture + real native complete games; no full upstream bootstrap",
+  "games": 8,
+  "moves": 1440,
+  "snapshots": 135,
+  "sourceComparisons": 40500,
+  "booleanComparisons": 20250,
+  "hpComparisons": 20250,
+  "holds": 8227,
+  "restores": 135,
+  "dying": 130,
+  "dead": 715,
+  "injured": 1895,
+  "healthy": 1480,
+  "negativeHp": 70,
+  "linked": 450,
+  "unlinked": 2925,
+  "fixtureSourceNegatives": 6,
+  "byOp": {
+    "player.isIn": 3375,
+    "player.isAlive": 3375,
+    "player.isDead": 3375,
+    "player.isDamaged": 3375,
+    "player.isHealthy": 3375,
+    "player.isLinked": 3375,
+    "player.getHp": 10125,
+    "player.getDamagedHp": 10125
+  },
+  "productionEligible": false,
+  "mediaReads": 0,
+  "hasSkillAndMarkSourceBinding": "hold",
+  "sourceScope": {
+    "schema": "identity-visible-life/1",
+    "noOutOrRemoved": true,
+    "noNoHp": true,
+    "logicalLinkKnown": true
+  },
+  "limits": {
+    "trustedHostOnly": true,
+    "authenticatedViewerRequired": true,
+    "currentNativeVisibleIdentityOnly": true,
+    "sourceFixtureNotFullBootstrap": true,
+    "hasSkillAndMarkRemainHold": true,
+    "turnoverOutRestDyingMembershipHeld": true,
+    "formalHeroAcceptance": false
+  },
+  "interpretation": "8 bounded operation domains; counts are repeated native viewer-state comparisons, not distinct players or upstream source-occurrence coverage."
+}
