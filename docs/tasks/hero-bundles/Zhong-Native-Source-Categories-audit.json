@@ -1,0 +1,833 @@
+{
+  "scope": "Standard five-seat Zhong Yao pilot exact native source category inventory and observed source evidence; not entire repository compatibility, not hero acceptance.",
+  "sourceHead": "f4f47ce3daf322af3de6245132e4d1dec4cb64d3",
+  "sourceFiles": [
+    "standard/hero-pilot.ts",
+    "standard/identity.ts",
+    "engine/generated.ts",
+    "engine/rules.ts conversions/materials/response/choice",
+    "engine/abilities/filters.ts printed/variation/forcedStrike",
+    "engine/intent.ts material",
+    "formal/OpenSha/Intent.lean ordinaryMaterial/suit",
+    "engine/use.ts commit/schedule",
+    "engine/zones.ts def",
+    "engine/weapons.ts miss",
+    "engine/responses.ts resolveReply"
+  ],
+  "rules": {
+    "frozenZuodingWiki": "https://wiki.biligame.com/msgs/佐定 (40363)",
+    "historicSingleMaterialInference": "https://gltjk.com/sanguosha/rules/flow/virtual.html",
+    "historicMultipleMaterial": "https://gltjk.com/sanguosha/rules/glossary/gamecard.html",
+    "notVersionSpecificFaq": true
+  },
+  "categories": [
+    {
+      "category": "ordinary printed active",
+      "sources": [
+        "hand",
+        "gear",
+        "stored with treasure"
+      ],
+      "status": "f4f47 exact proven on real paths"
+    },
+    {
+      "category": "ordinary native single physical as: Qixi",
+      "sources": [
+        "hand",
+        "gear",
+        "stored with actual wooden ox"
+      ],
+      "status": "hand/gear f4f47 exact proof; stored real original and new 4fb candidate host positive, full new candidate held"
+    },
+    {
+      "category": "ordinary native single physical as: Fan",
+      "sources": [
+        "hand",
+        "stored possible native held, but not actual observed"
+      ],
+      "status": "hand actual original and new 4fb host positive; stored still held"
+    },
+    {
+      "category": "single nonspade as",
+      "rules": [
+        "Wusheng red",
+        "Longdan Flash to Slash: actual deck all Flash red",
+        "Guose diamond",
+        "Fan other suit"
+      ],
+      "status": "actual lawful negative controls"
+    },
+    {
+      "category": "response-only native",
+      "rules": [
+        "Jijiu red outside owner turn rescue",
+        "Qinguo and Longdan Slash to Flash: response, no proactive use"
+      ],
+      "status": "outside current source opportunities; do not infer all responses from name"
+    },
+    {
+      "category": "multi material",
+      "rules": [
+        "Spear two cards even same suit: no synthetic suit"
+      ],
+      "status": "actual same-spade two material negative; other multi modes outside current pilot or held"
+    },
+    {
+      "category": "forced/effective suit/name rewrite",
+      "rules": [
+        "Xiao Qiao Hongyan and training variants gated on training; no Xiao Qiao in standard base deck",
+        "other pilot-only forced Huang/Zhang/Yizan not coexist, no custom pack"
+      ],
+      "status": "current pilot unreachable per static source; no real negative claimed beyond controlled hold; future combined roster scope required"
+    },
+    {
+      "category": "native assisted/non-direct launch",
+      "rules": [
+        "Green Dragon Blade launch from actual prompt; other sources require separate original provenance"
+      ],
+      "status": "actual source category found, prior 4fb hold4; independent small proof true, central integration absent"
+    }
+  ],
+  "actualOriginal": {
+    "head": "0ac1b552a72b8bd900a734793ddbe7725b2a8213",
+    "run": 52191374521,
+    "job": 161391650940,
+    "stats": {
+      "fan": {
+        "searched": 12,
+        "selected": 8,
+        "terminal": 8,
+        "unavailable": 4,
+        "steps": 1700,
+        "seen": [
+          "fan-other",
+          "fan-spade"
+        ],
+        "drafted": {
+          "钟繇": 8,
+          "甄姬": 1,
+          "貂蝉": 2,
+          "夏侯惇": 1,
+          "许褚": 2,
+          "甘宁": 2,
+          "黄盖": 2,
+          "张飞": 2,
+          "吕布": 2,
+          "司马懿": 2,
+          "孙权": 3,
+          "郭嘉": 2,
+          "诸葛亮": 1,
+          "孙尚香": 1,
+          "陆逊": 1,
+          "吕蒙": 2,
+          "华佗": 2,
+          "黄月英": 1,
+          "曹操": 2,
+          "关羽": 1
+        },
+        "heldWeaponTurns": 13,
+        "heldTreasureTurns": 3,
+        "errors": []
+      },
+      "spear": {
+        "searched": 1,
+        "selected": 1,
+        "terminal": 1,
+        "unavailable": 0,
+        "steps": 213,
+        "seen": [
+          "spear-both-spade"
+        ],
+        "drafted": {
+          "钟繇": 1,
+          "甄姬": 1,
+          "貂蝉": 1,
+          "夏侯惇": 1,
+          "许褚": 1
+        },
+        "heldWeaponTurns": 2,
+        "heldTreasureTurns": 0,
+        "errors": []
+      },
+      "stored": {
+        "searched": 1,
+        "selected": 1,
+        "terminal": 1,
+        "unavailable": 0,
+        "steps": 178,
+        "seen": [
+          "stored-qixi-spade"
+        ],
+        "drafted": {
+          "钟繇": 1,
+          "甘宁": 1,
+          "貂蝉": 1,
+          "夏侯惇": 1,
+          "许褚": 1
+        },
+        "heldWeaponTurns": 0,
+        "heldTreasureTurns": 4,
+        "errors": []
+      },
+      "negative": {
+        "searched": 8,
+        "selected": 4,
+        "terminal": 4,
+        "unavailable": 4,
+        "steps": 837,
+        "seen": [
+          "guose-diamond",
+          "wusheng-red",
+          "longdan-red"
+        ],
+        "drafted": {
+          "钟繇": 4,
+          "甄姬": 1,
+          "赵云": 2,
+          "大乔": 1,
+          "许褚": 1,
+          "关羽": 1,
+          "黄盖": 1,
+          "张飞": 1,
+          "吕布": 1,
+          "司马懿": 1,
+          "孙权": 1,
+          "甘宁": 1,
+          "郭嘉": 2,
+          "诸葛亮": 1,
+          "陆逊": 1
+        },
+        "heldWeaponTurns": 1,
+        "heldTreasureTurns": 0,
+        "errors": []
+      }
+    },
+    "observations": [
+      {
+        "kind": "fan-other",
+        "seed": 9,
+        "source": {
+          "card": 14,
+          "as": "火杀",
+          "skills": [
+            "无双"
+          ],
+          "actor": 4,
+          "hero": "吕布",
+          "targets": [
+            0
+          ],
+          "raw": [
+            {
+              "name": "杀",
+              "suit": "♣",
+              "rank": 6,
+              "family": "基本",
+              "effect": {
+                "kind": "attack",
+                "aim": "other",
+                "ranged": true,
+                "limited": true,
+                "nature": "normal",
+                "amount": 1
+              },
+              "counterable": false
+            }
+          ],
+          "effective": [
+            "♣"
+          ],
+          "zones": [
+            "hand"
+          ],
+          "equipment": {
+            "weapon": 145
+          },
+          "storage": [],
+          "turn": 2,
+          "hurt": [],
+          "owner": 0,
+          "revision": 16
+        },
+        "action": {
+          "name": "火杀",
+          "stamp": 16,
+          "actor": 4,
+          "kind": 2,
+          "choice": 0,
+          "costs": [
+            14
+          ],
+          "targets": [
+            0
+          ]
+        },
+        "event": {
+          "type": "play",
+          "actor": 4,
+          "card": 14,
+          "target": 0,
+          "as": "火杀",
+          "seq": 37,
+          "turn": 2
+        },
+        "moves": [
+          {
+            "id": 14,
+            "src": 19,
+            "dst": 2,
+            "bottom": false
+          }
+        ],
+        "queued": [],
+        "actualRestore": true,
+        "steps": 119,
+        "save": "db37894303230bb95107a5840b18d2baeb22f6ace9c9f6909e5fcf6adcb18ddf",
+        "result": "主忠"
+      },
+      {
+        "kind": "fan-spade",
+        "seed": 12,
+        "source": {
+          "card": 6,
+          "as": "火杀",
+          "skills": [
+            "奸雄",
+            "护驾"
+          ],
+          "actor": 2,
+          "hero": "曹操",
+          "targets": [
+            0
+          ],
+          "raw": [
+            {
+              "name": "杀",
+              "suit": "♠",
+              "rank": 10,
+              "family": "基本",
+              "effect": {
+                "kind": "attack",
+                "aim": "other",
+                "ranged": true,
+                "limited": true,
+                "nature": "normal",
+                "amount": 1
+              },
+              "counterable": false
+            }
+          ],
+          "effective": [
+            "♠"
+          ],
+          "zones": [
+            "hand"
+          ],
+          "equipment": {
+            "defensive": 155,
+            "weapon": 145
+          },
+          "storage": [],
+          "turn": 11,
+          "hurt": [],
+          "owner": 1,
+          "revision": 80
+        },
+        "action": {
+          "name": "火杀",
+          "stamp": 80,
+          "actor": 2,
+          "kind": 2,
+          "choice": 0,
+          "costs": [
+            6
+          ],
+          "targets": [
+            0
+          ]
+        },
+        "event": {
+          "type": "play",
+          "actor": 2,
+          "card": 6,
+          "target": 0,
+          "as": "火杀",
+          "seq": 167,
+          "turn": 11
+        },
+        "moves": [
+          {
+            "id": 6,
+            "src": 11,
+            "dst": 2,
+            "bottom": false
+          }
+        ],
+        "queued": [],
+        "actualRestore": true,
+        "steps": 340,
+        "save": "40455ce35c8868a77bd1dfd9867d237e91cbab87ae984f90f464735bbab7274f",
+        "result": "主忠"
+      },
+      {
+        "kind": "spear-both-spade",
+        "seed": 1,
+        "source": {
+          "card": 130,
+          "as": "杀",
+          "skills": [
+            "倾国",
+            "洛神"
+          ],
+          "actor": 1,
+          "hero": "甄姬",
+          "targets": [
+            0
+          ],
+          "raw": [
+            {
+              "name": "乐不思蜀",
+              "suit": "♠",
+              "rank": 6,
+              "family": "延时",
+              "effect": {
+                "kind": "delay",
+                "when": {
+                  "suit": "♥",
+                  "not": true
+                },
+                "then": {
+                  "kind": "skip",
+                  "phase": "play"
+                }
+              },
+              "counterable": false
+            },
+            {
+              "name": "杀",
+              "suit": "♠",
+              "rank": 7,
+              "family": "基本",
+              "effect": {
+                "kind": "attack",
+                "aim": "other",
+                "ranged": true,
+                "limited": true,
+                "nature": "normal",
+                "amount": 1
+              },
+              "counterable": false
+            }
+          ],
+          "effective": [
+            "♠",
+            "♠"
+          ],
+          "zones": [
+            "hand",
+            "hand"
+          ],
+          "equipment": {
+            "defensive": 155,
+            "weapon": 143
+          },
+          "storage": [],
+          "turn": 12,
+          "hurt": [],
+          "owner": 0,
+          "revision": 112
+        },
+        "action": {
+          "name": "杀",
+          "stamp": 112,
+          "actor": 1,
+          "kind": 2,
+          "choice": 0,
+          "costs": [
+            130,
+            0
+          ],
+          "targets": [
+            0
+          ]
+        },
+        "event": {
+          "type": "play",
+          "actor": 1,
+          "card": 130,
+          "target": 0,
+          "as": "杀",
+          "seq": 237,
+          "turn": 12
+        },
+        "moves": [
+          {
+            "id": 130,
+            "src": 7,
+            "dst": 2,
+            "bottom": false
+          },
+          {
+            "id": 0,
+            "src": 7,
+            "dst": 2,
+            "bottom": false
+          }
+        ],
+        "queued": [],
+        "actualRestore": true,
+        "steps": 213,
+        "save": "13a817c6e677203f749bba90a0394d3cc9216fb06a8d2c8b34f6535140e6f715",
+        "result": "内奸"
+      },
+      {
+        "kind": "stored-qixi-spade",
+        "seed": 1,
+        "source": {
+          "card": 92,
+          "as": "过河拆桥",
+          "skills": [
+            "奇袭"
+          ],
+          "actor": 1,
+          "hero": "甘宁",
+          "targets": [
+            0
+          ],
+          "raw": [
+            {
+              "name": "顺手牵羊",
+              "suit": "♠",
+              "rank": 4,
+              "family": "锦囊",
+              "effect": {
+                "kind": "remove",
+                "obtain": true,
+                "distance": 1
+              },
+              "counterable": true
+            }
+          ],
+          "effective": [
+            "♠"
+          ],
+          "zones": [
+            "stored"
+          ],
+          "equipment": {
+            "defensive": 155,
+            "treasure": 161
+          },
+          "storage": [
+            92
+          ],
+          "turn": 11,
+          "hurt": [
+            3
+          ],
+          "owner": 0,
+          "revision": 92
+        },
+        "action": {
+          "name": "过河拆桥",
+          "stamp": 92,
+          "actor": 1,
+          "kind": 2,
+          "choice": 0,
+          "costs": [
+            92
+          ],
+          "targets": [
+            0
+          ]
+        },
+        "event": {
+          "type": "play",
+          "actor": 1,
+          "card": 92,
+          "target": 0,
+          "as": "过河拆桥",
+          "seq": 210,
+          "turn": 11
+        },
+        "moves": [
+          {
+            "id": 92,
+            "src": 10,
+            "dst": 2,
+            "bottom": false
+          }
+        ],
+        "queued": [],
+        "actualRestore": true,
+        "steps": 178,
+        "save": "abb1789b3c2e50634292300cd9434474242fa4bef9a363c9b0f1335a472d09f7",
+        "result": "主忠"
+      },
+      {
+        "kind": "guose-diamond",
+        "seed": 1,
+        "source": {
+          "card": 59,
+          "as": "乐不思蜀",
+          "skills": [
+            "国色",
+            "流离"
+          ],
+          "actor": 3,
+          "hero": "大乔",
+          "targets": [
+            0
+          ],
+          "raw": [
+            {
+              "name": "闪",
+              "suit": "♦",
+              "rank": 7,
+              "family": "基本",
+              "effect": {
+                "kind": "evade"
+              },
+              "counterable": false
+            }
+          ],
+          "effective": [
+            "♦"
+          ],
+          "zones": [
+            "hand"
+          ],
+          "equipment": {
+            "weapon": 138
+          },
+          "storage": [],
+          "turn": 9,
+          "hurt": [],
+          "owner": 0,
+          "revision": 73
+        },
+        "action": {
+          "name": "乐不思蜀",
+          "stamp": 73,
+          "actor": 3,
+          "kind": 2,
+          "choice": 0,
+          "costs": [
+            59
+          ],
+          "targets": [
+            0
+          ]
+        },
+        "event": {
+          "type": "play",
+          "actor": 3,
+          "card": 59,
+          "target": 0,
+          "as": "乐不思蜀",
+          "seq": 162,
+          "turn": 9
+        },
+        "moves": [
+          {
+            "id": 59,
+            "src": 15,
+            "dst": 2,
+            "bottom": false
+          }
+        ],
+        "queued": [],
+        "actualRestore": true,
+        "steps": 223,
+        "save": "d21fde56264af82d02ecea15b51c66417ad1c6ebf1f0f4ce06fd04d1ca9b83d0",
+        "result": "主忠"
+      },
+      {
+        "kind": "wusheng-red",
+        "seed": 2,
+        "source": {
+          "card": 129,
+          "as": "杀",
+          "skills": [
+            "武圣"
+          ],
+          "actor": 0,
+          "hero": "关羽",
+          "targets": [
+            2
+          ],
+          "raw": [
+            {
+              "name": "闪电",
+              "suit": "♥",
+              "rank": 12,
+              "family": "延时",
+              "effect": {
+                "kind": "delay",
+                "lightning": true,
+                "when": {
+                  "suit": "♠",
+                  "min": 2,
+                  "max": 9
+                },
+                "then": {
+                  "kind": "damage",
+                  "amount": 3,
+                  "nature": "thunder"
+                }
+              },
+              "counterable": false
+            }
+          ],
+          "effective": [
+            "♥"
+          ],
+          "zones": [
+            "hand"
+          ],
+          "equipment": {},
+          "storage": [],
+          "turn": 12,
+          "hurt": [],
+          "owner": 2,
+          "revision": 124
+        },
+        "action": {
+          "name": "杀",
+          "stamp": 124,
+          "actor": 0,
+          "kind": 2,
+          "choice": 0,
+          "costs": [
+            129
+          ],
+          "targets": [
+            2
+          ]
+        },
+        "event": {
+          "type": "play",
+          "actor": 0,
+          "card": 129,
+          "target": 2,
+          "as": "杀",
+          "seq": 250,
+          "turn": 12
+        },
+        "moves": [
+          {
+            "id": 129,
+            "src": 3,
+            "dst": 2,
+            "bottom": false
+          }
+        ],
+        "queued": [],
+        "actualRestore": true,
+        "steps": 194,
+        "save": "b51b5cd5c5e4fffd122f6b491426633066840ed46d69638f03a4be8d5c4f9ba5",
+        "result": "主忠"
+      },
+      {
+        "kind": "longdan-red",
+        "seed": 8,
+        "source": {
+          "card": 45,
+          "as": "杀",
+          "skills": [
+            "龙胆"
+          ],
+          "actor": 2,
+          "hero": "赵云",
+          "targets": [
+            0
+          ],
+          "raw": [
+            {
+              "name": "闪",
+              "suit": "♥",
+              "rank": 2,
+              "family": "基本",
+              "effect": {
+                "kind": "evade"
+              },
+              "counterable": false
+            }
+          ],
+          "effective": [
+            "♥"
+          ],
+          "zones": [
+            "hand"
+          ],
+          "equipment": {
+            "weapon": 147,
+            "armor": 150
+          },
+          "storage": [],
+          "turn": 10,
+          "hurt": [],
+          "owner": 1,
+          "revision": 93
+        },
+        "action": {
+          "name": "杀",
+          "stamp": 93,
+          "actor": 2,
+          "kind": 2,
+          "choice": 0,
+          "costs": [
+            45
+          ],
+          "targets": [
+            0
+          ]
+        },
+        "event": {
+          "type": "play",
+          "actor": 2,
+          "card": 45,
+          "target": 0,
+          "as": "杀",
+          "seq": 173,
+          "turn": 10
+        },
+        "moves": [
+          {
+            "id": 45,
+            "src": 11,
+            "dst": 2,
+            "bottom": false
+          }
+        ],
+        "queued": [],
+        "actualRestore": true,
+        "steps": 245,
+        "save": "65660614e4be2a25ade72998e3f8d650fbb75526415b0366c0d15d34c68463e3",
+        "result": "反贼"
+      }
+    ]
+  },
+  "newCandidate": {
+    "head": "4fb5ddc16c0328fb201ecf7fe58d1de40a2e40e8",
+    "tree": "66d37a8a7023d467ef4d72c234b3828504111a9f",
+    "run": 52191892297,
+    "job": 161393305641,
+    "verdict": "failed actual seventh case pre-existing uncovered legal native Blade source",
+    "validPartial": [
+      "fan-spade reward+325 terminal",
+      "stored-qixi-spade reward+129 terminal",
+      "fan-other no queue+119",
+      "same-suit Spear no queue+213",
+      "Guose nonspade+223",
+      "Wusheng nonspade+194"
+    ],
+    "notVerified": "23 new candidate negatives not reached; do not cite as passed"
+  },
+  "bladeLocal": {
+    "hostReceipt": "01d799cd3ff18148fe8af78dd0ffc0c5c3f62484",
+    "leanReceipt": "0cff5d6772719829cb87467ef7ba839d53487b2d",
+    "fullGate": false
+  },
+  "registered": false
+}
