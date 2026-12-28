@@ -1,0 +1,33 @@
+name: Zhong actual stored Fan narrow source host
+on:
+  push:
+    branches: ['dot/zhong-stored-fan-actual-ci']
+    paths: ['.github/workflows/zhong-stored-fan-actual.yml']
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 045534c1a7ab36f558d8664872028752e6a787c2
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Exact actual stored Fan match and physical negative guards
+        run: |
+          test "$(git rev-parse HEAD)" = "045534c1a7ab36f558d8664872028752e6a787c2"
+          node --experimental-strip-types tools/probe-zhong-stored-fan-real.mjs /tmp/stored-fan-wire.json /tmp/stored-fan-replay
+          git diff --exit-code HEAD
