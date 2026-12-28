@@ -4,6 +4,7 @@ import {resolve, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {ts, sourceFiles, sourceFile, sourceKey, relativeSourcePath, makeProgram, variable, staticValue} from './ast.mjs';
 import {effectUniverse, scanRuntime} from './effects.mjs';
+import {installedBindings} from './bindings.mjs';
 import {collectSkills} from './skills.mjs';
 
 export function inventory(root) {
@@ -15,9 +16,18 @@ export function inventory(root) {
   const capabilities = staticValue(variable(atomicFile, 'definitions').initializer, universe.checker);
   if (new Set(capabilities.map(row => row.id)).size !== capabilities.length) throw new Error('Duplicate atomic capability ID');
   const atomicNames = new Set(capabilities.map(row => row.operation));
-  const analysis = scanRuntime(program, root, files, universe, skills.keys, atomicNames);
+  const analysis = scanRuntime(program, root, files, universe, skills.keys, atomicNames, installedBindings(program, root, skills, atomicNames));
   const effects = [...universe.byKind.values()].sort((a, b) => a.kind.localeCompare(b.kind, 'en'));
+  for (const effect of effects) {
+    if (effect.runtimeDispatch.length !== 1 || !effect.runtimeBehavior || !effect.producers.some(row => row.precision === 'typed-effect'))
+      throw new Error('Expected a typed producer and one runtime dispatch case for ' + effect.kind);
+    const {effects: next, helpers, writes, hostCalls, indirectCalls} = effect.runtimeBehavior;
+    if (indirectCalls.length || !(next.length || helpers.length || writes.length || hostCalls.length))
+      throw new Error('Empty or unresolved runtime dispatch for ' + effect.kind);
+  }
   const mappings = [...analysis.mappings].sort(([a], [b]) => a.localeCompare(b, 'en')).map(([key, value]) => ({key, ...value}));
+  const gaps = mappings.filter(m => m.unresolved.length);
+  if (gaps.length) throw new Error('Unresolved skill mappings: ' + JSON.stringify(gaps.map(m => [m.key,m.unresolved])));
   const products = skills.products.map(row => ({...row, skills: row.skills.map(skill => ({
     ...skill, mappingKey: skill.key,
     effectKinds: analysis.mappings.get(skill.key)?.effectKinds ?? [],
@@ -35,14 +45,16 @@ export function inventory(root) {
     dynamicSkillPresenceQueries: skills.dynamicQueries,
   };
   return {
-    schemaVersion: 2, generator: 'tools/ability-inventory/index.mjs', typescriptVersion: ts.version,
+    schemaVersion: 3, generator: 'tools/ability-inventory/index.mjs', typescriptVersion: ts.version,
     scope: {
       sourceDirectories: ['engine', 'standard', 'content'],
       effectEnumeration: 'TypeScript checker resolves the complete Effect alias including imported aliases, unions, and intersections; unresolved or nonliteral discriminators fail generation.',
       skillEnumeration: 'Product catalog, generated roster/trials, probe profiles/bindings, lab rules, loadout grant table, conditional public skills, and literal native presence queries.',
       mappingPrecision: 'Static overapproximation from literal, constant, binding-record, and bounded declarative-data references through conditional regions and resolved local/helper calls; generic engine host calls are recorded as boundaries.',
       limitations: [
-        'Kind comparisons identify dispatch references, including guards and validators; they are not proof that a handler executes.',
+        'Runtime dispatch requires an explicit typed switch case in advance or resolveEffect. Comparisons, including validators, remain separate candidates. This does not certify all payload branches.',
+        'A split id requires a unique version witness within its module. Only installed rules with matching binding, identifier and an executable body or modifier produce DSL evidence.',
+        'Returned loadout predicates are read-only observations. Resolved callback targets are scoped to callers in this source set; external consumers are outside the analysis.',
         'Literal constructor candidates can include structurally similar non-Effect objects; each producer records its type confidence.',
         'Nearest containing if/case regions narrow shared dispatchers; other function bodies and nested callbacks remain path-insensitive. This is not symbolic execution or argument-sensitive call specialization.',
         'Data factories support only static expressions and bounded array maps; throwing validation guards are not executed, so extracted keys are references rather than admission decisions.',
@@ -64,6 +76,10 @@ export function inventory(root) {
       trainingInitialSkillSlots: skills.training.reduce((sum, row) => sum + row.skills.length, 0),
       derivedGrantEdges: skills.grants.length, derivedKeys: new Set(skills.grants.map(row => row.key)).size,
       unclassifiedRuntimeQueryKeys: skills.runtimeOnly.length, knownSkillKeys: skills.keys.size,
+      skillsWithInstalledRules: mappings.filter(row => row.executableRules.length).length,
+      skillsWithQueryReturns: mappings.filter(row => row.queryReturns.length).length,
+      skillsWithResolvedCallbacks: mappings.filter(row => row.callbacks.length).length,
+      runtimeDispatchCases: effects.filter(row => row.runtimeBehavior).length,
       analyzedFunctions: analysis.functionCount, analyzedRegions: analysis.regionCount, unresolvedEffectDispatch: unresolved.effectDispatch.length,
       skillsWithoutStaticEffects: unresolved.skillsWithoutStaticEffects.length,
       unresolvedSkillMappings: unresolved.skillMappings.length,
@@ -109,6 +125,8 @@ export function markdown(report) {
     `| probes 精确绑定键 | ${s.probeBindingKeys} |`, `| 训练初始技能槽位 | ${s.trainingInitialSkillSlots} |`,
     `| 衍生授予边 / 唯一衍生键 | ${s.derivedGrantEdges} / ${s.derivedKeys} |`,
     `| 原生查询中的未分类候选值（不计为技能） | ${s.unclassifiedRuntimeQueryKeys} |`, `| 已知运行时技能键合计 | ${s.knownSkillKeys} |`,
+    `| 具备实际调度分支和类型化生产位置的 Effect | ${s.runtimeDispatchCases} |`,
+    `| 含已安装规则 / 返回值查询 / 已定位回调的技能键 | ${s.skillsWithInstalledRules} / ${s.skillsWithQueryReturns} / ${s.skillsWithResolvedCallbacks} |`,
     `| 未定位类型化分派引用的 Effect | ${s.unresolvedEffectDispatch} |`,
     `| 没有静态可达 Effect 构造的技能键 | ${s.skillsWithoutStaticEffects} |`,
     `| 含原生宿主调用证据的技能键 | ${s.skillsWithNativeHostCalls} |`,
@@ -124,6 +142,7 @@ export function markdown(report) {
     ...report.products.flatMap(row => row.skills.map(skill => `| ${row.name} (${row.versionKey}) | ${skill.key} | ${skill.implementation} | ${skill.effectKinds.length} / ${skill.nativeHostCalls} / ${skill.stateWriteCandidates} |`)), '',
     '逐技能的候选 Effect 列表、绑定引用、可执行入口、宿主调用和状态修改位置保留在 JSON。解析覆盖导入常量、绑定对象 key、数组 map、解构及有限纯数据工厂；宽泛联合类型中的所有字符串不会自动视为技能入口。', '',
     '映射选取最近的 if/case 语法区域并跟随可解析的局部/能力辅助函数；通用引擎函数保留为宿主调用边界，以免把整个调度器的 Effect 集合归到一个技能上。分支内部仍不做路径或参数求值，成员写入也可能是局部容器，因此这些都是可审阅候选。数据工厂的验证分支不会执行，提取键不代表通过运行时准入。', '',
+    '分离存储的版本与技能 ID 须有唯一的模块内版本依据。已安装 DSL 规则同时核对实际归属、ID、操作和分派函数。纯查询记录返回表达式，回调记录形参、调用位置和实参函数。', '',
     '### 代表性追踪', '',
     '| 精确技能键 | Effect 候选 | 代表性原生证据 |', '| --- | --- | --- |',
     ...['msgs-13406-classic/sk-13408', 'msgs-2846-classic/sk-2847', 'msgs-1990-classic/sk-1991'].map(key => {
@@ -133,8 +152,9 @@ export function markdown(report) {
       return `| ${key} | ${row.effectKinds.join(', ') || '0（并不等于无行为）'} | ${names.join(', ') || '详见 JSON 入口与引用'} |`;
     }), '',
     '## Effect 类型总表', '',
-    '| kind | 声明模块 | 生产位置数 | 分派引用数 | 状态 |', '| --- | --- | ---: | ---: | --- |',
-    ...report.effects.map(row => `| ${row.kind} | ${[...new Set(row.declarations.map(item => item.file))].join(', ')} | ${row.producers.length} | ${row.handlerCandidates.length} | ${row.handlerStatus} |`), '',
+    '每个 kind 必须找到类型化构造和实际执行的 switch 分支。共用标签指向同一实现。JSON 中另列后续 Effect、宿主调用、辅助函数、写入目标和未解间接调用。', '',
+    '| kind | 声明模块 | 生产位置数 | 分派引用数 | 执行分支 |', '| --- | --- | ---: | ---: | --- |',
+    ...report.effects.map(row => `| ${row.kind} | ${[...new Set(row.declarations.map(item => item.file))].join(', ')} | ${row.producers.length} | ${row.handlerCandidates.length} | ${row.runtimeBehavior.implementation.file}#L${row.runtimeBehavior.implementation.line} |`), '',
     '## 尚未静态闭合的部分', '',
     `未定位分派引用：${report.unresolved.effectDispatch.join(', ') || '无'}。`, '',
     `没有静态可达 Effect 构造的技能共 ${s.skillsWithoutStaticEffects} 个，逐项列于 JSON。它们可能只有宿主调用、状态修改或查询规则，0 个 Effect 不自动判成缺失技能。`, '',

@@ -1,4 +1,5 @@
 import {ts, visit, location, sourceFile, sourceKey, literalStrings, enclosingFunction} from './ast.mjs';
+import {splitKeys} from './bindings.mjs';
 import {dataResolver} from './constants.mjs';
 
 const unique = rows => [...new Map(rows.map(row => [JSON.stringify(row), row])).entries()].sort(([a], [b]) => a.localeCompare(b, 'en')).map(([, row]) => row);
@@ -45,12 +46,56 @@ function regionOf(node) {
   return fn.body;
 }
 
-export function scanRuntime(program, root, files, universe, skillKeys, atomicNames) {
+export function scanRuntime(program, root, files, universe, skillKeys, atomicNames, installed = new Map()) {
   const {checker, type: effectType, byKind} = universe;
   const fileSet = new Set(files.map(file => sourceKey(file, root))), readData = dataResolver(checker);
   const references = new Map([...skillKeys].map(key => [key, []]));
   const producerNodes = new Map(), regions = new Map(), functionNodes = new Set();
   const assignmentCache = new Map(), valueCache = new Map(), unresolved = [];
+  const split = splitKeys(skillKeys), fragments = new Map(), callSites = new Map();
+  // Collect all statically resolved callers before following callback parameters.
+  for (const file of files) {
+    const source = sourceFile(program, file, root), literals = new Set();
+    visit(source, node => {
+      if (ts.isStringLiteralLike(node)) literals.add(node.text);
+      if (ts.isPropertyAccessExpression(node) && node.name.text === 'versionKey') {
+        const ids = literalStrings(checker.getTypeAtLocation(node));
+        if (ids.length === 1) literals.add(ids[0]);
+      }
+      if (!ts.isCallExpression(node)) return;
+      const declaration = checker.getResolvedSignature(node)?.declaration;
+      if (!declaration || !fnLike(declaration)) return;
+      if (!callSites.has(declaration)) callSites.set(declaration, []);
+      callSites.get(declaration).push(node);
+    });
+    const qualified = split(literals);
+    // A module-local name -> short id lookup (e.g. awakening tables).
+    const names = new Map();
+    visit(source, node => {
+      if (!ts.isPropertyAssignment(node) || !ts.isStringLiteralLike(node.initializer)) return;
+      const key = qualified.get(node.initializer.text);
+      if (key && ts.isStringLiteralLike(node.name) && !skillKeys.has(node.name.text))
+        names.set(node.name.text, names.has(node.name.text) && names.get(node.name.text) !== key ? null : key);
+    });
+    fragments.set(source, new Map([...qualified, ...[...names].filter(([,key]) => key)]));
+  }
+  function callbackTargets(target) {
+    if (!ts.isFunctionTypeNode(target) || !ts.isParameter(target.parent)) return;
+    const parameter = target.parent, fn = parameter.parent;
+    if (!fnLike(fn) || !callSites.has(fn)) return;
+    const index = fn.parameters.indexOf(parameter), result = [];
+    for (const call of callSites.get(fn)) {
+      const arg = call.arguments[index];
+      if (!arg) return;
+      let symbol = checker.getSymbolAtLocation(arg);
+      if (symbol?.flags & ts.SymbolFlags.Alias) symbol = checker.getAliasedSymbol(symbol);
+      let body = fnLike(arg) ? arg : symbol?.valueDeclaration;
+      if (body && ts.isVariableDeclaration(body)) body = body.initializer;
+      if (!body || !fnLike(body) || !body.body || !fileSet.has(sourceKey(body.getSourceFile().fileName, root))) return;
+      result.push({call, arg, body});
+    }
+    return result;
+  }
   function assignable(type) {
     if (type.flags & (ts.TypeFlags.Any | ts.TypeFlags.Unknown)) return false;
     if (!assignmentCache.has(type.id)) assignmentCache.set(type.id, checker.isTypeAssignableTo(type, effectType));
@@ -62,6 +107,14 @@ export function scanRuntime(program, root, files, universe, skillKeys, atomicNam
     let result = ts.isStringLiteralLike(node) ? [node.text] : literals.length === 1 ? literals : [];
     if (!result.length) {
       const type = checker.getTypeAtLocation(node), key = type.getProperty('key');
+      // Typed origin records are used in production as separate fields.
+      // Refuse ambiguous unions instead of constructing a Cartesian product.
+      const version = type.getProperty('versionKey'), id = type.getProperty('skillId');
+      if (!type.isUnion() && version && id) {
+        const versions = literalStrings(checker.getTypeOfSymbolAtLocation(version, node));
+        const ids = literalStrings(checker.getTypeOfSymbolAtLocation(id, node));
+        if (versions.length === 1 && ids.length === 1) result = [versions[0] + '/' + ids[0]];
+      }
       if (key) {
         const keys = literalStrings(checker.getTypeOfSymbolAtLocation(key, key.valueDeclaration ?? node));
         if (keys.length === 1) result = keys;
@@ -78,27 +131,57 @@ export function scanRuntime(program, root, files, universe, skillKeys, atomicNam
     valueCache.set(node, result);
     return result;
   }
+  // Read-only effects such as a virtual armor face and doubled dodge
+  // requirements return a value without allocating an Effect or mutating
+  // state. Require the actual loadout predicate in the return or its guard.
+  function queryReturn(node) {
+    const call = node.parent;
+    if (!ts.isCallExpression(call) || call.arguments[1] !== node) return;
+    const target = checker.getResolvedSignature(call)?.declaration;
+    if (!target || !ts.isFunctionDeclaration(target) || !['has','learned'].includes(target.name?.text) ||
+        location(root,target).file !== 'engine/abilities/loadout.ts') return;
+    for (let p=call.parent; p && !fnLike(p); p=p.parent) {
+      const result = ts.isReturnStatement(p) ? p :
+        ts.isIfStatement(p) && p.expression.pos <= node.pos && node.end <= p.expression.end &&
+        ts.isReturnStatement(p.thenStatement) ? p.thenStatement : null;
+      if (result?.expression) return {...location(root, result), function:enclosingFunction(result),
+        expression:result.expression.getText(), predicate:target.name.text};
+    }
+  }
   function region(node) {
     if (!node) return null;
     const at = location(root, node), id = `${at.file}:${node.pos}:${node.end}`;
-    if (!regions.has(id)) regions.set(id, {id, node, ...at, function: enclosingFunction(node), effects: new Set(), calls: new Set(), hosts: new Map(), writes: new Map(), unresolvedCalls: new Map(), analyzed: false});
+    if (!regions.has(id)) regions.set(id, {id, node, ...at, function: enclosingFunction(node), effects: new Set(), calls: new Set(), hosts: new Map(), writes: new Map(), unresolvedCalls: new Map(), callbacks: new Map(), analyzed: false});
     return id;
   }
+  const dispatched = new Map();
   function handler(node, target, kinds, form) {
     if (!target || !assignable(checker.getTypeAtLocation(target))) return;
-    for (const kind of kinds.filter(kind => byKind.has(kind))) byKind.get(kind).handlerCandidates.push({
-      ...location(root, node), function: enclosingFunction(node), precision: 'typed-kind-dispatch-reference', form,
-    });
+    const site = {...location(root, node), function: enclosingFunction(node), precision: 'typed-kind-dispatch-reference', form};
+    for (const kind of kinds.filter(kind => byKind.has(kind))) {
+      byKind.get(kind).handlerCandidates.push(site);
+      if (form !== 'switch-case' || !(site.file === 'engine/game.ts' && site.function === 'advance' ||
+          site.file === 'engine/effects.ts' && site.function === 'resolveEffect')) continue;
+      // Grouped switch labels share the first non-empty implementation.
+      const clauses = node.parent.clauses;
+      const body = clauses.slice(clauses.indexOf(node)).find(c => c.statements.length);
+      if (!body || ts.isDefaultClause(body)) throw new Error('No explicit implementation for ' + kind);
+      if (dispatched.has(kind)) throw new Error('Duplicate runtime dispatch for ' + kind);
+      dispatched.set(kind, region(body));
+    }
   }
   for (const file of files) visit(sourceFile(program, file, root), node => {
     if (fnLike(node)) functionNodes.add(node);
-    if (ts.isStringLiteralLike(node) || ts.isIdentifier(node) || ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) {
-      const found = values(node).filter(key => skillKeys.has(key));
+    if (ts.isStringLiteralLike(node) || ts.isIdentifier(node) || ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node) ||
+        ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.PlusToken) {
+      const pieces = fragments.get(node.getSourceFile());
+      const found = values(node).map(key => pieces.get(key) ?? key).filter(key => skillKeys.has(key));
       if (found.length) {
         const at = location(root, node);
         const selected = !at.file.startsWith('content/') && !at.file.startsWith('standard/') && at.file !== 'engine/generated.ts' ? regionOf(node) : null;
-        for (const key of found) references.get(key).push({...at, function: enclosingFunction(node), regionId: region(selected),
-          form: ts.isStringLiteralLike(node) ? 'literal' : 'resolved-data-binding'});
+        const query = selected && queryReturn(node);
+        for (const key of found) references.get(key).push({...at, ...(query ? {query} : {}), function: enclosingFunction(node), regionId: region(selected),
+          form: values(node).includes(key) ? (ts.isStringLiteralLike(node) ? 'literal' : 'resolved-data-binding') : 'module-qualified-skill-id'});
       }
     }
     if (ts.isObjectLiteralExpression(node)) {
@@ -145,6 +228,21 @@ export function scanRuntime(program, root, files, universe, skillKeys, atomicNam
         ...location(root, node), target: node.expression.expression.getText(), operation: node.expression.name.text, precision: 'syntactic-mutation-candidate',
       });
       const target = checker.getResolvedSignature(node)?.declaration;
+      const targets = target && callbackTargets(target);
+      if (targets?.length) {
+        for (const {call, arg, body} of targets) {
+          insert(row.callbacks, {...location(root, node), parameter:node.expression.getText(),
+            caller:location(root, call), target:location(root, body), function:enclosingFunction(body)});
+          // Inline closures are already traversed in their precise caller region.
+          // Do not merge unrelated skill branches through a shared iterator.
+          if (arg === body) continue;
+          const dest = location(root, body);
+          if (coreBoundaries.has(dest.file) || !dest.file.startsWith('engine/abilities/')) {
+            insert(row.hosts, {...location(root, node), target:dest.file, function:enclosingFunction(body), precision:'resolved-callback-host-call'});
+          } else row.calls.add(region(body.body));
+        }
+        return;
+      }
       if (!target || !fileSet.has(sourceKey(target.getSourceFile().fileName, root))) return;
       const at = location(root, target);
       if (!fnLike(target) || !target.body) {
@@ -166,10 +264,10 @@ export function scanRuntime(program, root, files, universe, skillKeys, atomicNam
     const id = queue.shift(); queued.delete(id);
     const from = regions.get(id);
     for (const caller of callers.get(id) ?? []) {
-      const into = regions.get(caller), before = into.effects.size + into.hosts.size + into.writes.size + into.unresolvedCalls.size;
+      const into = regions.get(caller), before = into.effects.size + into.hosts.size + into.writes.size + into.unresolvedCalls.size + into.callbacks.size;
       for (const kind of from.effects) into.effects.add(kind);
-      for (const field of ['hosts', 'writes', 'unresolvedCalls']) for (const [key, value] of from[field]) into[field].set(key, value);
-      const after = into.effects.size + into.hosts.size + into.writes.size + into.unresolvedCalls.size;
+      for (const field of ['hosts', 'writes', 'unresolvedCalls', 'callbacks']) for (const [key, value] of from[field]) into[field].set(key, value);
+      const after = into.effects.size + into.hosts.size + into.writes.size + into.unresolvedCalls.size + into.callbacks.size;
       if (before !== after && !queued.has(caller)) { queue.push(caller); queued.add(caller); }
     }
   }
@@ -177,19 +275,26 @@ export function scanRuntime(program, root, files, universe, skillKeys, atomicNam
   for (const [key, occurrences] of references) {
     const rows = unique(occurrences), ids = new Set(rows.map(row => row.regionId).filter(Boolean));
     const chosen = [...ids].map(id => regions.get(id));
-    const effectKinds = [...new Set(chosen.flatMap(row => [...row.effects]))].sort();
+    const executableRules = installed.get(key) ?? [];
+    const lowered = executableRules.flatMap(rule => [...byKind.values()]
+      .filter(effect => effect.atomicOperations.some(name => rule.operations.includes(name))).map(effect => effect.kind));
+    const effectKinds = [...new Set([...chosen.flatMap(row => [...row.effects]), ...lowered])].sort();
+    const queryReturns = unique(rows.flatMap(row => row.query ? [row.query] : []));
+    const callbacks = unique(chosen.flatMap(row => [...row.callbacks.values()]));
+    const entrypoints = unique([...chosen.map(({file, line, function: name}) => ({file, line, function: name})),
+      ...executableRules.map(rule => rule.dispatcher)]);
     const hostCalls = unique(chosen.flatMap(row => [...row.hosts.values()]));
     const stateWriteCandidates = unique(chosen.flatMap(row => [...row.writes.values()]));
     const indirectCalls = unique(chosen.flatMap(row => [...row.unresolvedCalls.values()]));
     mappings.set(key, {
-      sourceReferences: rows.map(({regionId, ...row}) => row),
-      entrypoints: unique(chosen.map(({file, line, function: name}) => ({file, line, function: name}))),
+      sourceReferences: rows.map(({regionId, query, ...row}) => row),
+      entrypoints, executableRules, callbacks, queryReturns,
       effectKinds, hostCalls, stateWriteCandidates, indirectCalls,
       precision: 'branch-region-and-resolved-call-overapproximation-with-host-boundaries',
       unresolved: [
         ...(!rows.length ? ['no-static-skill-reference'] : []),
-        ...(!chosen.length ? ['no-resolved-executable-entrypoint'] : []),
-        ...(!effectKinds.length && !hostCalls.length && !stateWriteCandidates.length ? ['no-static-behavior-evidence'] : []),
+        ...(!entrypoints.length ? ['no-resolved-executable-entrypoint'] : []),
+        ...(!effectKinds.length && !hostCalls.length && !stateWriteCandidates.length && !executableRules.length && !queryReturns.length ? ['no-static-behavior-evidence'] : []),
         ...(indirectCalls.length ? ['indirect-call-targets-remain'] : []),
       ],
     });
@@ -197,6 +302,22 @@ export function scanRuntime(program, root, files, universe, skillKeys, atomicNam
   for (const row of byKind.values()) {
     row.producers = unique(row.producers);
     row.handlerCandidates = unique(row.handlerCandidates);
+    row.runtimeDispatch = row.handlerCandidates.filter(item => item.form === 'switch-case' &&
+      (item.file === 'engine/game.ts' && item.function === 'advance' ||
+       item.file === 'engine/effects.ts' && item.function === 'resolveEffect'));
+    const body = regions.get(dispatched.get(row.kind));
+    if (body) {
+      const names = field => [...new Set([...body[field].values()].map(r => r.function))].sort();
+      row.runtimeBehavior = {
+        implementation:{file:body.file, line:body.line}, effects:[...body.effects].sort(), hostCalls:names('hosts'),
+        helpers:unique([...body.calls].map(id => {
+          const {file,line,function:name} = regions.get(id);
+          return {file,line,function:name};
+        })),
+        writes:[...new Set([...body.writes.values()].map(r => r.target))].sort(),
+        indirectCalls:unique([...body.unresolvedCalls.values()]),
+      };
+    }
     row.atomicOperations = [...new Set(row.atomicOperations)].sort();
     row.handlerStatus = row.handlerCandidates.length ? 'dispatch-reference-found' : 'unresolved';
   }

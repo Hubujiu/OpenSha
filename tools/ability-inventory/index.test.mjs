@@ -227,3 +227,83 @@ test('a qualified skill assembled from imported string constants still maps to i
     assert.ok(scanned.mappings.get('msgs-7-classic/sk-8').sourceReferences.some(row => row.form === 'resolved-data-binding'));
   });
 });
+
+test('split origins stay local to the exact version, even with a shared skill page', () => {
+  fixture({
+    'model.ts': 'export type Effect={kind:"draw"}|{kind:"heal"};',
+    'profile.ts': 'export const card={versionKey:"msgs-1-classic"} as const;',
+    'one.ts': `import {card} from './profile.ts';import type {Effect} from './model.ts';
+      const labels={"label":"sk-5"} as const;
+      const version=card.versionKey;
+      export function run():Effect {const name="label";return {kind:"draw"}}`,
+    'two.ts': `import type {Effect} from './model.ts';
+      const a="msgs-2-classic",b="msgs-1-classic";
+      const address={versionKey:a,skillId:"sk-5"} as const;
+      export function install():Effect {const key=address;return {kind:"heal"}}
+      export function ambiguous():Effect {const name="sk-5";return {kind:"draw"}}`,
+    'detached.ts': `import type {Effect} from './model.ts';
+      export function other():Effect {const name="sk-5";return {kind:"heal"}}`,
+  }, (root, paths) => {
+    const program=makeProgram(paths), universe=effectUniverse(program, root, 'model.ts');
+    const one='msgs-1-classic/sk-5', two='msgs-2-classic/sk-5';
+    const {mappings}=scanRuntime(program, root, paths, universe, new Set([one,two]), new Set());
+    assert.deepEqual(mappings.get(one).effectKinds,['draw']);
+    assert.deepEqual(mappings.get(two).effectKinds,['heal']);
+    assert.deepEqual(mappings.get(two).entrypoints.map(e=>e.function),['install']);
+  });
+});
+
+test('callbacks need concrete arguments at every call site and cannot borrow sibling effects', () => {
+  for(const extra of ['', 'export function other(cb:()=>Effect){return select(cb)}']){
+    fixture({
+      'model.ts': 'export type Effect={kind:"draw"}|{kind:"heal"};',
+      'runtime.ts': `import type {Effect} from './model.ts';
+        function select(cb:()=>Effect){return cb()}
+        export function first(){const name="A";return select(()=>({kind:"draw"}))}
+        export function second(){const name="B";return select(()=>({kind:"heal"}))}
+        ${extra}`,
+    }, (root, paths) => {
+      const program=makeProgram(paths), universe=effectUniverse(program, root, 'model.ts');
+      const {mappings}=scanRuntime(program, root, paths, universe, new Set(['A','B']), new Set());
+      assert.deepEqual(mappings.get('A').effectKinds,['draw']);
+      assert.deepEqual(mappings.get('B').effectKinds,['heal']);
+      assert.equal(mappings.get('A').indirectCalls.length,extra?1:0);
+      assert.equal(mappings.get('A').callbacks.length>0,!extra);
+    });
+  }
+});
+
+test('a returned loadout query is behavioral evidence, an unused name is not', () => {
+  fixture({
+    'engine/model.ts':'export type Effect={kind:"draw"};',
+    'engine/abilities/loadout.ts':'export function has(x:string,y:string){return x===y}',
+    'engine/rules.ts':`import {has} from "./abilities/loadout.ts";
+      export function read(x:string){if(has(x,"A"))return "armor";return ""}
+      export function other(){const name="B";return "constant"}`,
+  }, (root, paths) => {
+    const program=makeProgram(paths), universe=effectUniverse(program, root);
+    const {mappings}=scanRuntime(program,root,paths,universe,new Set(['A','B']),new Set());
+    assert.deepEqual(mappings.get('A').queryReturns.map(x=>x.expression),['"armor"']);
+    assert.deepEqual(mappings.get('A').unresolved,[]);
+    assert.deepEqual(mappings.get('B').unresolved,['no-static-behavior-evidence']);
+  });
+});
+
+test('runtime dispatch follows grouped cases and keeps comparison-only references separate', () => {
+  fixture({
+    'engine/model.ts':'export type Effect={kind:"draw"}|{kind:"heal"}|{kind:"gain"};',
+    'engine/effects.ts':`import type {Effect} from "./model.ts";
+      export function resolveEffect(g:{count:number},e:Effect){
+        if(e.kind==="gain")return;
+        switch(e.kind){case "draw":case "heal":g.count++;break;}
+      }`,
+  }, (root, paths) => {
+    const program=makeProgram(paths), universe=effectUniverse(program, root);
+    scanRuntime(program,root,paths,universe,new Set(),new Set());
+    const [draw,heal,gain]=['draw','heal','gain'].map(k=>universe.byKind.get(k));
+    assert.deepEqual(draw.runtimeBehavior,heal.runtimeBehavior);
+    assert.deepEqual(draw.runtimeBehavior.writes,['g.count']);
+    assert.equal(gain.runtimeDispatch.length,0);
+    assert.equal(gain.handlerCandidates.length,1);
+  });
+});

@@ -24,3 +24,22 @@ Source identities normalize Node's native separators and TypeScript's forward-sl
 Mappings separately record typed Effect constructors, native host calls, and syntactic member/container mutation candidates. A skill that directly changes a flag or calls a host draw function can legitimately have zero Effect constructors. Mutation candidates can include local arrays, so these locations are evidence to review, not a state-transition proof. Unresolved mappings and zero-Effect mappings are distinct inventories. Native kinds stay `legacy/native`, even when an atomic operation can lower to that backend.
 
 `--check` compares both artifacts, including hashes of the exact source text parsed by TypeScript. Re-run generation after all concurrent edits finish, review the diff, then run the check. Tests cover imported-kind drift and omission, unresolved imports, open discriminators, helper-call mapping, binding objects, declarative factories and destructuring, sibling-branch isolation, broad query-union rejection, host boundaries, and mutation-only skills.
+
+Schema 3 records the executing case in `advance` or `resolveEffect` separately
+from other typed references. Generation requires a typed producer and exactly
+one case per Effect kind. Grouped switch labels share their implementation.
+The per-case `runtimeBehavior` records possible helper calls, host operations,
+writes and downstream Effects. These sets overapproximate control flow.
+
+The skill graph also checks installed rules against actual stock and
+profile packs, including binding, ID, dispatcher, and lowered operations.
+A version and short skill ID may be joined only with an unambiguous module
+witness. Query-only returns must use the resolved loadout predicate. Callback
+parameters require concrete function arguments at every visible direct call.
+The full candidate list for a shared callback is retained for audit. Inline
+closures stay with their caller for Effect and mutation analysis.
+
+A new unresolved skill, a missing runtime case, or an indirect call at a
+runtime case fails the inventory gate. Dynamic acquisition and name lookups
+remain separate explicit lists. Static closure does not establish semantic
+equivalence, branch coverage, or the safety of arbitrary future content.
