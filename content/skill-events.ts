@@ -61,4 +61,29 @@ export const skillEvents=[
       ["announce"],["pay","owner","single"],["resumeUse","selected"],
     ],[["resumeUse","original"]]],
   ]},
+  {id:300012,versionKey:"msgs-1990-classic",key:"msgs-1990-classic/sk-1991",title:"据守",point:"end",when:[],
+    witness:"jushou",body:[
+      ["choose","owner","摸三张并翻面",["button","发动",1],"放弃",[
+        ["announce","base"],["draw","owner",3,0],["turnOver","owner"],
+      ],[]],
+    ]},
+  {id:300013,versionKey:"msgs-2048-classic",key:"msgs-2048-classic/sk-3570",title:"天妒",point:"judged",
+    when:["unclaimed"],body:[
+      ["choose","owner","{card}",["button","获得判定牌",2],"放弃",[
+        ["announce","base"],["claim","judgement"],
+      ],[]],
+    ]},
+  {id:300014,versionKey:"msgs-2048-classic",key:"msgs-2048-classic/sk-3572",title:"遗计",point:"injured",when:[],
+    repeat:"point",body:[
+      ["choose","owner","摸两张",["button","发动",2],"放弃",[
+        ["announce","draw"],["draw","owner",2,0],["giveUpTo","hand",2,"others","gift","可再分配 {n} 张","保留"],
+      ],[]],
+    ]},
+  {id:300015,versionKey:"msgs-2153-classic",key:"msgs-2153-classic/sk-4660",title:"节命",point:"injured",when:[],
+    repeat:"point",body:[
+      ["choose","owner","令一名角色摸两张",["living","all",2,0],"放弃",[
+        ["announce","draw"],["draw","recipient",2,0],
+        ["ifHandBelow","recipient","maxHp",[["announce","bonus"],["draw","owner",1,0]]],
+      ],[]],
+    ]},
 ] as const satisfies readonly EventProgram[];

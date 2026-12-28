@@ -1,3 +1,4 @@
+import OpenSha.EventBook
 import OpenSha.Xiaoguo
 import OpenSha.JieDai
 import OpenSha.Endowment
@@ -177,10 +178,11 @@ def declarationOK (s t : Frame) (c : Command) : Bool :=
 def inUse (s : Frame) (c : Command) :=
   (s.receipts ++ extraReceipts c ++ menuReceipts s c) ++ Conversions.issue c.kind c.name c.costs
 
-def renFlip (s : Frame) (c : Command) (p : Person) :=
-  s.pilot.tag == "jushou" && s.prompt == 2 && s.phase == 5 && s.count == 2 &&
-    s.owner == s.actor && s.generals[s.actor]? == some "msgs-1990-classic" &&
-    p.general == "msgs-1990-classic" && p.life == 0 && c.kind == 0 && c.choice == 0
+def closingFlip (s : Frame) (c : Command) (p : Person) :=
+  (EventProgram.receipt s.pilot.tag).any fun a =>
+    a.flip && s.prompt == 2 && s.phase == 5 && s.count == 2 &&
+    s.owner == s.actor && s.generals[s.actor]? == some a.owner &&
+    p.general == a.owner && p.life == 0 && c.kind == 0 && c.choice == 0
 
 def xiaFlip (s : Frame) (c : Command) (p : Person) :=
   s.pilot.tag == "xiaPlan" && s.prompt == 2 && s.phase == 0 &&
@@ -472,7 +474,7 @@ def honorGate (s t : Frame) : Bool :=
 def advances (s t : Frame) (c : Command) : Bool :=
   decide (advance.code.eval [s.revision,t.revision,s.turn,t.turn,s.phase,t.phase,s.owner,t.owner] = 1) &&
   honorGate s t && sunWitness s t c && (s.roles == t.roles) && (s.first == t.first) && usageMatches s t && scheduled s t && deckOrder s t &&
-  (s.people.zip t.people).zipIdx.all (fun (pair,i) => statusMatchesQian (inUse s c) (activeCards s t) pair.1 pair.2 (renFlip s c pair.1) (xiaFlip s c pair.1) (xiaRestore s c pair.1) (manFlip s c pair.1) (sunLiuFlip s c pair.1) (Chen.flip s t pair.1) (QianShixia.grant s t c i)) &&
+  (s.people.zip t.people).zipIdx.all (fun (pair,i) => statusMatchesQian (inUse s c) (activeCards s t) pair.1 pair.2 (closingFlip s c pair.1) (xiaFlip s c pair.1) (xiaRestore s c pair.1) (manFlip s c pair.1) (sunLiuFlip s c pair.1) (Chen.flip s t pair.1) (QianShixia.grant s t c i)) &&
   (s.people.zip t.people).all (fun pair => balanced (dealing s t) s.people.length pair.1 pair.2)
 
 /-- The command stream, including forced plays and counterspells, determines
@@ -528,7 +530,7 @@ structure Transition (s : Frame) (e : Entry) : Prop where
     e.next.draw e.next.discard e.next.transfers ∨ reclaim s e.next = true
   status : ∀ entry ∈ (s.people.zip e.next.people).zipIdx,
     let pair := entry.1
-    statusMatchesQian (inUse s e.action) (activeCards s e.next) pair.1 pair.2 (renFlip s e.action pair.1) (xiaFlip s e.action pair.1) (xiaRestore s e.action pair.1) (manFlip s e.action pair.1) (sunLiuFlip s e.action pair.1) (Chen.flip s e.next pair.1) (QianShixia.grant s e.next e.action entry.2) = true
+    statusMatchesQian (inUse s e.action) (activeCards s e.next) pair.1 pair.2 (closingFlip s e.action pair.1) (xiaFlip s e.action pair.1) (xiaRestore s e.action pair.1) (manFlip s e.action pair.1) (sunLiuFlip s e.action pair.1) (Chen.flip s e.next pair.1) (QianShixia.grant s e.next e.action entry.2) = true
   ledger : ∀ pair ∈ s.people.zip e.next.people,
     balanced (dealing s e.next) s.people.length pair.1 pair.2 = true
   closing : Closing.Required s e.next e.action

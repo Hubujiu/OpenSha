@@ -25,7 +25,7 @@ export const heroCompositions:readonly HeroComposition[] = [{
     {versionKey:"msgs-2846-classic",scope:"Current-turn owner, with complete skill-key-prefixed usage flags",
       modules:["engine/atomic/history.ts","engine/abilities/h4a.ts"]},
     {versionKey:"msgs-1990-classic",scope:"Actor-indexed continuations, hand and faceDown status; no singleton owner state",
-      modules:["engine/abilities/pilot-windows.ts","engine/status.ts","engine/kernel.ts"]},
+      modules:["engine/atomic/events.ts","engine/status.ts","engine/kernel.ts"]},
   ],
 }];
 

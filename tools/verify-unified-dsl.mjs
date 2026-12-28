@@ -1,6 +1,7 @@
 import {historyPrograms} from "../engine/skill-dsl/installed.ts";
 import {committedEdit,distanceCredit,meetsThreshold,allNear} from "../engine/atomic/history.ts";
-import {bundles,enabled,eventRules,eventPrograms,turnBonus,nextPoint,branchPlan} from "../engine/atomic/events.ts";
+import {closingSettlement} from "../engine/skill-dsl/closing.ts";
+import {belowHand,giftPairs,bundles,enabled,eventRules,eventPrograms,turnBonus,nextPoint,branchPlan} from "../engine/atomic/events.ts";
 import {actionPrograms,progressIndex,selectionState} from "../engine/atomic/actions.ts";
 import assert from "node:assert/strict";
 import {spawnSync} from "node:child_process";
@@ -257,10 +258,23 @@ for(const a of historyPrograms)for(const count of [0,1,2,3,4,8,32,162])for(const
 const triggerKeys=eventPrograms.map(a=>a.key);
 for(const point of new Set(eventPrograms.map(a=>a.point)))
   for(const keys of [[],triggerKeys,...triggerKeys.map(k=>[k]),...triggerKeys.map(k=>triggerKeys.filter(x=>x!==k))])
-  for(const source of [true,false])for(const materials of [0,1,2,162]){
-    add({domain:"listeners",keys,point,source,materials},()=>
-      eventRules(keys,point).filter(a=>enabled(a,source,materials)).map(a=>a.id));
+  for(const source of [true,false])for(const materials of [0,1,2,162])for(const claimed of [false,true]){
+    add({domain:"listeners",keys,point,source,materials,claimed},()=>
+      eventRules(keys,point).filter(a=>enabled(a,source,materials,claimed)).map(a=>a.id));
   }
+for(const size of [0,1,2,3,4,8,16,32,162])for(const cap of [1,2,3,4,8,16,255])for(const hp of [0,1,cap])
+  for(const threshold of ["maxHp","hp",1,3,16]){
+    const fixed=typeof threshold==="number"?threshold:0,bound=fixed?"fixed":threshold;
+    add({domain:"handThreshold",size,hp,cap,bound,fixed},()=>belowHand(size,hp,cap,threshold));
+  }
+for(const hand of [[],[1],[2,0],[17,12,5,8]])for(const living of [[],[0],[2,0],[0,3,1,4]])for(const owner of [0,1,4])
+  for(const given of [0,1,2,3,16])for(const cap of [1,2,3,16]){
+    add({domain:"giftPairs",hand,living,owner,given,cap},
+      ()=>giftPairs(hand,living,owner,given,cap).map(({card,target})=>[card,target]));
+  }
+for(const tag of ["unknown",...eventPrograms.flatMap(a=>a.closing?[a.closing.tag]:[])])
+  for(const accept of [false,true])for(let available=0;available<=162;available++)
+    add({domain:"closing",tag,accept,available},()=>closingSettlement(tag,accept,available));
 for(let n=0;n<10;n++)for(let lo=0;lo<=3;lo++)for(let hi=0;hi<=3;hi++){
   const pool=Array.from({length:n},(_,i)=>(i*7+3)%17);
   add({domain:"bundles",pool,lo,hi},()=>bundles(pool,lo,hi));

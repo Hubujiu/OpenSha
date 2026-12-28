@@ -77,9 +77,12 @@ export function installedBindings(program, root, skills, atomicNames) {
               names.add(op[0] === 'pay' ? 'payCards' : op[0]);
               if (op[0] === 'choose') { collect(op[5]); collect(op[6]); }
               if (op[0] === 'judge') { collect(op[2]); collect(op[3]); }
+              if (op[0] === 'ifHandBelow') collect(op[3]);
             }
           }
           collect(trigger.body);
+          if (trigger.repeat === 'point') names.add('nextPoint');
+          if (names.has('giveUpTo')) { names.add('giftCards'); names.add('announce'); }
           if (!names.size || [...names].some(name => !atomicNames.has(name))) throw new Error('Unknown event operation ' + id);
           const module = source('engine/atomic/events.ts');
           const dispatcher = module.statements.find(n => ts.isFunctionDeclaration(n) &&

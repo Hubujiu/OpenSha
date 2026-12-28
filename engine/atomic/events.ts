@@ -9,7 +9,9 @@ import {cost} from "../abilities/payment.ts";
 import {barred} from "../abilities/vows.ts";
 import {attackRange,canDuel,distance,publicName,seatOrder} from "../rules.ts";
 import {drawCount} from "../ruleset/core.ts";
-import {pick,takeTop} from "../zones.ts";
+import {canGift} from "../ruleset/permissions.ts";
+import {statusChange} from "../status.ts";
+import {emit,pick,takeTop} from "../zones.ts";
 import {zoneSelections} from "../use.ts";
 import {deck,processCard} from "../movement.ts";
 import {rule} from "../vm.ts";
@@ -27,6 +29,9 @@ type Binding={seats?:number[];cards?:number[];selected?:number|null};
 export type EventCursor=EventContext & {block:number;index:number};
 export type EventEffect=
   | ({kind:"eventChoice"}&EventCursor)
+  | ({kind:"eventCondition";recipient?:number}&EventCursor)
+  | ({kind:"eventGifts";given:number;offer?:{card:number;target:number}}&EventCursor)
+  | {kind:"eventTurnOver";id:number;actor:number}
   | ({kind:"eventStart"}&EventContext)
   | {kind:"distribute";actor:number;title:string;count:number;others:boolean;priority:number;ids?:number[];then?:EventContext};
 
@@ -44,8 +49,8 @@ export function turnBonus(flags:readonly string[],shape:FaceClass){
 export function nextPoint(count:number){
   return count>1?count-1:null;
 }
-export function enabled(a:CompiledEvent,sourceAlive:boolean,materials:number){
-  return a.when.every(test=>test==="livingSource"?sourceAlive:materials>0);
+export function enabled(a:CompiledEvent,sourceAlive:boolean,materials:number,claimed=false){
+  return a.when.every(test=>test==="livingSource"?sourceAlive:test==="unclaimed"?!claimed:materials>0);
 }
 const subject=(ctx:EventContext,k:Subject)=>{
   const seat=k==="owner"?ctx.actor:ctx.source;
@@ -55,7 +60,7 @@ const subject=(ctx:EventContext,k:Subject)=>{
 const face=(g:Game,id:number)=>pip(g.scenario.cards[id])+" "+g.scenario.cards[id].name;
 const pricePool=(p:Player,kind:"hand"|"owned")=>kind==="hand"?p.hand:[...p.hand,...Object.values(p.equipment)];
 const label=(g:Game,a:CompiledEvent,ctx:EventContext,s:string)=>
-  s.replaceAll("{skill}",a.key).replaceAll("{costs}",(ctx.costs??[]).map(id=>face(g,id)).join("、"))
+  s.replaceAll("{skill}",a.title??a.key).replaceAll("{card}",ctx.revealed==null?"":face(g,ctx.revealed)).replaceAll("{costs}",(ctx.costs??[]).map(id=>face(g,id)).join("、"))
     .replaceAll("{pip}",ctx.revealed==null?"":pip(g.scenario.cards[ctx.revealed]));
 
 // Expand only one- and two-element choices. Longer materials use the
@@ -73,6 +78,9 @@ type Alternative={label:string;priority:number;card?:number;target?:number;bindi
 function alternatives(g:Game,a:CompiledEvent,ctx:EventContext,actor:number,s:Selection):Alternative[]{
   const p=g.players[actor];
   switch(s[0]){
+    case "living":return g.players.filter(q=>q.life==="alive"&&(s[1]==="all"||q!==p)).map(q=>({
+      target:q.seat,label:publicName(q),priority:q===p?s[2]:s[3],binding:{seats:[q.seat]},
+    }));
     case "button":return [{label:label(g,a,ctx,s[1]),priority:s[2],binding:{}}];
     case "seats":{
       const targets=seatOrder(g,actor).filter(i=>i!==actor && g.players[i].hand.length);
@@ -106,15 +114,31 @@ function alternatives(g:Game,a:CompiledEvent,ctx:EventContext,actor:number,s:Sel
   }
 }
 
+function announcement(a:CompiledEvent,actor:number,branchId?:string):Extract<Effect,{kind:"logSkill"}>{
+  if(!a.title)return {kind:"logSkill",actor,name:a.key};
+  if(!branchId)throw Error("Missing printed skill branch");
+  return {kind:"logSkill",actor,name:a.title,origin:{
+    versionKey:a.versionKey,skillId:a.key.slice(a.versionKey.length+1),sourceId:"printed",branchId,
+  }};
+}
 function lower(g:Game,a:CompiledEvent,ctx:EventContext,body:EventBody,b:Binding={},start=0):Effect[]{
   const result:Effect[]=[];
-  const actor=ctx.actor,seat=(k:Subject)=>subject(ctx,k);
+  const actor=ctx.actor,seat=(k:Subject|"recipient")=>{
+    if(k!=="recipient")return subject(ctx,k);
+    if(b.seats?.length!==1)throw Error("Unbound recipient");
+    return b.seats[0];
+  };
   const index=a.blocks.indexOf(body);
   if(index<0)throw Error("Uninstalled event block");
   for(let pc=start;pc<body.length;pc++){
     const op=body[pc];
     switch(op[0]){
-      case "announce":result.push({kind:"logSkill",actor,name:a.key});break;
+      case "announce":result.push(announcement(a,actor,op[1]));break;
+      case "ifHandBelow":
+        result.push({...ctx,kind:"eventCondition",block:index,index:pc,recipient:b.seats?.[0]});break;
+      case "turnOver":result.push({kind:"eventTurnOver",id:a.id,actor});break;
+      case "giveUpTo":
+        result.push({...ctx,kind:"eventGifts",block:index,index:pc,given:0});break;
       case "choose":
         result.push({...ctx,kind:"eventChoice",block:index,index:pc});break;
       case "turnBonus":result.push({kind:"flag",name:a.key});break;
@@ -198,7 +222,7 @@ export function eventChoice(g:Game,e:Extract<EventEffect,{kind:"eventChoice"}>){
   if(!options.length){g.stack.push(...fallback.reverse());return;}
   options.push({label:label(g,a,e,op[4]),steps:fallback});
   const suffix=label(g,a,e,op[2]);
-  pick(g,actor,a.key+(suffix?" · "+suffix:""),options);
+  pick(g,actor,(a.title??a.key)+(suffix?" · "+suffix:""),options);
 }
 
 export function branchPlan(cursor:EventCursor,suit:Suit){
@@ -223,6 +247,9 @@ export function startEvent(g:Game,ctx:EventContext){
   const a=byId.get(ctx.id);
   if(!a || !g.players[ctx.actor])throw Error("Unknown event");
   if(!has(g.players[ctx.actor],a.key))throw Error("Unowned event");
+  if(a.title&&(!g.scenario.identity||g.draft||g.result!==null||g.players[ctx.actor].general?.versionKey!==a.versionKey))
+    throw Error("Invalid printed event owner");
+  if(a.point==="end"&&(g.turn.seat!==ctx.actor||g.turn.phase!=="end"))throw Error("Expired closing event");
   if(a.point==="injured" && (!Number.isSafeInteger(ctx.amount) || ctx.amount!<=0 ||
       ctx.source!=null&&!g.players[ctx.source] || ctx.costs&&new Set(ctx.costs).size!==ctx.costs.length) ||
     a.point==="beforeEvasion" && ctx.strike?.source!==ctx.actor ||
@@ -230,11 +257,81 @@ export function startEvent(g:Game,ctx:EventContext){
     throw Error("Invalid event subject");
   const source=ctx.source!=null && g.players[ctx.source]?.life!=="dead";
   const costs=ctx.costs?.filter(id=>g.resolving.includes(id));
-  if(g.players[ctx.actor].life!=="alive" || !enabled(a,source,costs?.length??0))return;
+  const claimed=a.point==="judged"&&g.stack.some(e=>e.kind==="gain"&&e.card===ctx.revealed);
+  if(g.players[ctx.actor].life!=="alive" || !enabled(a,source,costs?.length??0,claimed))return;
+  if(a.repeat==="point"){
+    if(ctx.amount!>255)throw Error("Excessive damage count");
+    const amount=nextPoint(ctx.amount!);
+    if(amount!==null)g.stack.push({kind:"eventStart",...ctx,amount});
+  }
   if(a.point==="judged" && (ctx.revealed==null||!g.resolving.includes(ctx.revealed)))return;
   // All alternatives observe the same draw query, including its journal.
   const normal=a.point==="replaceDraw"?drawCount(g):undefined;
   g.stack.push(...lower(g,a,{...ctx,costs,normal},a.body).reverse());
+}
+
+export function belowHand(size:number,hp:number,cap:number,bound:"hp"|"maxHp"|number){
+  const goal=bound==="hp"?hp:bound==="maxHp"?cap:bound;
+  return Number.isSafeInteger(size)&&size>=0&&Number.isSafeInteger(goal)&&size<goal;
+}
+export function eventCondition(g:Game,e:Extract<EventEffect,{kind:"eventCondition"}>){
+  const a=byId.get(e.id),op=a?.blocks[e.block]?.[e.index];
+  if(!a||op?.[0]!=="ifHandBelow")throw Error("Invalid condition");
+  const p=g.players[e.actor],q=g.players[op[1]==="recipient"?e.recipient!:subject(e,op[1])];
+  if(!p||!q)throw Error("Unbound hand condition");
+  if(p.life!=="alive"||q.life!=="alive"||!has(p,a.key))return;
+  if(a.title&&(!g.scenario.identity||p.general?.versionKey!==a.versionKey))throw Error("Unowned condition");
+  if(belowHand(q.hand.length,q.hp,q.maxHp,op[2])){
+    const binding=e.recipient==null?{}:{seats:[e.recipient]};
+    g.stack.push(...lower(g,a,e,op[3],binding).reverse());
+  }
+}
+
+export function closingEvent(g:Game,p:Player){
+  if(!g.scenario.identity||g.draft||g.turn.seat!==p.seat||p.life!=="alive")return false;
+  const rows=eventRules(p,"end").filter(row=>row.versionKey===p.general?.versionKey);
+  for(const a of rows)g.stack.push({kind:"eventStart",actor:p.seat,id:a.id});
+  return !!rows.length;
+}
+export function eventTurnOver(g:Game,e:Extract<EventEffect,{kind:"eventTurnOver"}>){
+  const a=byId.get(e.id),p=g.players[e.actor];
+  if(!a?.closing?.flip||g.turn.phase!=="end"||g.turn.seat!==e.actor||!g.scenario.identity||
+     p.life!=="alive"||p.general?.versionKey!==a.versionKey||!has(p,a.key))throw Error("Expired orientation change");
+  statusChange(g,p,"eventTurnOver",0);
+  emit(g,{type:"flip",actor:e.actor,active:p.faceDown});
+}
+
+export function giftPairs(hand:readonly number[],living:readonly number[],owner:number,given:number,limit:number){
+  if(!Number.isSafeInteger(given)||given<0||given>=limit)return [];
+  const targets=living.filter(i=>i!==owner);
+  return [...new Set(hand)].flatMap(card=>targets.map(target=>({card,target})));
+}
+
+/** Each payment is selected from the current hand. A card acquired after
+ * injury is eligible. A recipient who has since died is not. */
+export function eventGifts(g:Game,e:Extract<EventEffect,{kind:"eventGifts"}>){
+  const {actor,given}=e,p=g.players[actor],a=byId.get(e.id),op=a?.blocks[e.block]?.[e.index];
+  if(!a||op?.[0]!=="giveUpTo"||!Number.isSafeInteger(given)||given<0||given>op[2])
+    throw Error("Invalid distribution continuation");
+  if(!g.scenario.identity||p.general?.versionKey!==a.versionKey||!has(p,a.key)||p.life!=="alive"){
+    if(e.offer)throw Error("Lost distribution authority");
+    return;
+  }
+  if(given===op[2]&&!e.offer)return;
+  const pairs=giftPairs(p.hand.filter(id=>canGift(g,actor,id)),g.players.filter(t=>t.life==="alive").map(t=>t.seat),
+    actor,given,op[2]);
+  if(e.offer){
+    const {card,target}=e.offer;
+    if(!pairs.some(x=>x.card===card&&x.target===target))throw Error("Expired distribution");
+    const next={...e,given:given+1,offer:undefined};
+    g.stack.push(next,{kind:"gift",actor,target,cards:[card]},announcement(a,actor,op[4]));
+    return;
+  }
+  if(!pairs.length)return;
+  const options:Option[]=pairs.map(({card,target})=>({card,target,label:face(g,card)+" → "+publicName(g.players[target]),
+    steps:[{...e,offer:{card,target}}]}));
+  options.push({label:op[6],steps:[]});
+  pick(g,actor,a.title+" · "+op[5].replaceAll("{n}",String(op[2]-given)),options);
 }
 
 export function distribute(g:Game,e:Extract<EventEffect,{kind:"distribute"}>){

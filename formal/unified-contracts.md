@@ -139,6 +139,15 @@ These local contracts do not prove the semantics of all the surrounding card
 or damage reactions. In particular, the per-point termination measure is
 separate from the optional repetition of a successful card judgement.
 
+A closing choice carries a registered replay witness. The checker verifies
+the exact active version, phase, number of legal replies, bounded draw supply
+and required orientation edits. A negative answer must leave both ledgers
+quiet. Judgment subscriptions may additionally require an unclaimed card.
+Optional distributions consume one card per reply and bind another living
+recipient. The reference checks hand-major menu order, remaining capacity
+and the post-draw hand threshold. The host supplies the eligible hand after
+checking its card permissions.
+
 ## Scoped history
 
 `UseHistory` separates the ordinal of a committed use, a public event

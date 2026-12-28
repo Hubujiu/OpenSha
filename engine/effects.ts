@@ -1,4 +1,4 @@
-import {distribute,eventChoice,startEvent} from "./atomic/events.ts";
+import {distribute,eventChoice,startEvent,eventTurnOver,eventGifts,eventCondition} from "./atomic/events.ts";
 import {runProgram} from "./atomic/actions.ts";
 import {prohibits} from "./atomic/queries.ts";
 import {resolveYue} from "./abilities/h3-yue.ts";
@@ -257,6 +257,9 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "fleetCommit": commitFleet(g,e); break;
     case "selectSkill": selectSkill(g, e); break;
     case "stars": stars(g, e); break;
+    case "eventCondition":eventCondition(g,e);break;
+    case "eventTurnOver":eventTurnOver(g,e);break;
+    case "eventGifts":eventGifts(g,e);break;
     case "eventChoice":eventChoice(g,e);break;
     case "eventStart":startEvent(g,e);break;
     case "distribute":distribute(g,e);break;

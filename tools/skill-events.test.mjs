@@ -120,3 +120,128 @@ test("real draw replacement can be cold-restored and emits one amount query acro
   assert.equal(turnBonus(decline.state.turn.flags,"slash"),0);
   assert.deepEqual(project(accept.state),project(restore(scenario,encode(accept)).state));
 });
+
+test("qualified branches cannot borrow a profile, claim twice, or lose their settlement proof",()=>{
+  const reject=(id,mutate)=>{
+    const source=structuredClone(skillEvents.find(r=>r.id===id));
+    mutate(source,source.body[0][5]);
+    assert.throws(()=>compileEvents([source]),/Invalid skill DSL/);
+  };
+  reject(300012,s=>delete s.witness);
+  reject(300012,s=>s.witness="bad tag");
+  reject(300012,(_,b)=>b.pop());
+  reject(300012,(_,b)=>b.unshift(["turnOver","owner"]));
+  reject(300012,(_,b)=>b.splice(1,0,["arrangeTop",1,"constant","normal"]));
+  reject(300012,s=>s.body[0][6].push(["draw","owner",1,0]));
+  reject(300013,s=>delete s.title);
+  reject(300013,s=>s.key="天妒");
+  reject(300013,s=>s.repeat="point");
+  reject(300013,(_,b)=>b[0]=["announce"]);
+  reject(300014,s=>s.when=["unclaimed"]);
+  reject(300014,s=>s.repeat="forever");
+  reject(300014,(_,b)=>b[2][2]=17);
+  reject(300014,(_,b)=>b[2][1]="equipment");
+  reject(300014,(_,b)=>b[2][3]="all");
+  reject(300014,(_,b)=>b[2][5]="{n} {hidden}");
+  reject(300014,(_,b)=>b[2]=["nextPoint"]);
+  const key="msgs-2048-classic/sk-3570";
+  const g={players:[{seat:0,life:"alive",general:{skills:[key],versionKey:"msgs-2047-classic"}}],
+    scenario:{identity:{}},result:null,stack:[],resolving:[8]};
+  assert.throws(()=>startEvent(g,{id:300013,actor:0,revealed:8}),/owner/);
+  g.players[0].general.versionKey="msgs-2048-classic";
+  g.stack.push({kind:"gain",actor:0,card:8});
+  startEvent(g,{id:300013,actor:0,revealed:8});
+  assert.equal(g.stack.length,1);
+  g.stack[0].card=9;
+  startEvent(g,{id:300013,actor:0,revealed:8});
+  assert.equal(g.stack.at(-1).kind,"eventChoice");
+});
+
+test("a closing offer is tied to its owner, draw supply, choice and orientation",async()=>{
+  const {closingReceipt,closingWindow,closingSettlement}=await import("../engine/skill-dsl/closing.ts");
+  const a=eventPrograms.find(p=>p.id===300012),tag=a.closing.tag;
+  const s={owner:1,actor:1,prompt:2,phase:5,count:2,pilot:{tag},people:[{}, {general:a.versionKey,life:0}]};
+  assert.equal(closingWindow(s),closingReceipt(tag));
+  assert(Object.isFrozen(closingReceipt(tag)));
+  for(const edit of [{actor:0},{owner:0},{phase:4},{count:3},{prompt:1},{pilot:{tag:"unknown"}},
+    {people:[{},{general:"msgs-3833-classic",life:0}]},{people:[{},{general:a.versionKey,life:1}]}])
+    assert.equal(closingWindow({...s,...edit}),undefined);
+  for(const n of [0,1,2,3,4,162]){
+    assert.deepEqual(closingSettlement(tag,true,n),[Math.min(3,n),true]);
+    assert.deepEqual(closingSettlement(tag,false,n),[0,false]);
+  }
+  assert.throws(()=>closingSettlement("foreign",true,3));
+  assert.throws(()=>closingSettlement(tag,true,-1));
+});
+
+test("per-point hand gifts revalidate physical possession, life, origin, and the remaining limit",async()=>{
+  const {eventGifts}=await import("../engine/atomic/events.ts");
+  const a=eventPrograms.find(p=>p.id===300014);
+  const scenario=unifiedIdentity([2048,458,1166,2017,1931].map(id=>"msgs-"+id+"-classic"));
+  let match=newMatch(scenario,13);
+  while(match.state.draft){
+    const g=match.state;
+    match=submit(match,chooseBotAction(perspective(g,g.prompt.actor)));
+  }
+  const g=match.state,p=g.players.find(p=>p.general.versionKey===a.versionKey);
+  const actor=p.seat;
+  assert(p.hand.length>1);
+  g.prompt=null;g.stack=[];
+  startEvent(g,{id:a.id,actor,amount:2});
+  assert.equal(g.stack.at(-2).kind,"eventStart");
+  assert.equal(g.stack.at(-2).amount,1);
+  eventChoice(g,g.stack.pop());
+  assert.equal(g.prompt.title,"遗计 · 摸两张");
+  assert.deepEqual(g.prompt.options.at(-1).steps,[]);
+  const step=g.prompt.options[0].steps.at(-1);
+  assert.equal(step.kind,"eventGifts");
+  g.prompt=null;eventGifts(g,step);
+  assert.equal(g.prompt.options.length,4*p.hand.length+1);
+  assert.equal(g.prompt.options.at(-1).label,"保留");
+  const first=g.prompt.options[0].steps[0],{card,target}=first.offer;
+  g.prompt=null;
+  const held=p.hand.slice();p.hand=p.hand.filter(id=>id!==card);
+  assert.throws(()=>eventGifts(g,first),/Expired/);p.hand=held;
+  g.players[target].life="dead";
+  assert.throws(()=>eventGifts(g,first),/Expired/);g.players[target].life="alive";
+  assert.throws(()=>eventGifts(g,{...first,offer:{card,target:actor}}),/Expired/);
+  assert.throws(()=>eventGifts(g,{...first,given:2}),/Expired/);
+  assert.throws(()=>eventGifts(g,{...first,given:-1}),/continuation/);
+  assert.deepEqual(g.stack.map(e=>e.kind),["eventStart"]);
+  eventGifts(g,first);
+  assert.equal(g.stack.at(-1).origin.branchId,"gift");
+  assert.deepEqual(g.stack.at(-2),{kind:"gift",actor,target,cards:[card]});
+  assert.equal(g.stack.at(-3).given,1);
+});
+
+test("recipient checks run after a nested draw and use the live maximum, including the boundary",async()=>{
+  const {eventCondition}=await import("../engine/atomic/events.ts");
+  const a=eventPrograms.find(p=>p.id===300015);
+  for(const change of [
+    s=>s.body[0][3]=["button","draw",1],s=>s.body[0][5][2][2]="hand",
+    s=>s.body[0][5][2][3]=[],s=>s.body[0][5][2][3][0]=["announce"],
+    s=>s.body[0][6].push(["draw","recipient",1,0]),
+  ]){
+    const bad=structuredClone(skillEvents.find(row=>row.id===a.id));
+    change(bad);
+    assert.throws(()=>compileEvents([bad]),/Invalid skill DSL/);
+  }
+  const p={seat:0,life:"alive",general:{name:"界荀彧",versionKey:a.versionKey,skills:[a.key]}};
+  const q={seat:1,life:"alive",hp:1,maxHp:4,hand:[1],general:{name:"target",skills:[]}};
+  const g={players:[p,q],scenario:{identity:{}},stack:[],result:null};
+  startEvent(g,{id:a.id,actor:0,amount:1});
+  eventChoice(g,g.stack.pop());
+  const steps=g.prompt.options.find(o=>o.target===1).steps;
+  assert.deepEqual(steps.map(e=>e.kind),["logSkill","draw","eventCondition"]);
+  assert.equal(steps[1].actor,1);
+  const test=steps[2];g.prompt=null;
+  q.hand.push(2,3,4);
+  eventCondition(g,test);assert.deepEqual(g.stack,[]);
+  q.hand.pop();q.life="dead";
+  eventCondition(g,test);assert.deepEqual(g.stack,[]);
+  q.life="alive";
+  eventCondition(g,test);
+  assert.equal(g.stack.pop().origin.branchId,"bonus");
+  assert.deepEqual(g.stack.pop(),{kind:"draw",actor:0,count:1});
+  assert.throws(()=>eventCondition(g,{...test,recipient:2}),/Unbound/);
+});

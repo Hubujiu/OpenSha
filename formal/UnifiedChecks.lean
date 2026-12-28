@@ -118,8 +118,29 @@ def process (json : Json) : Except String Json := do
     let point ← json.getObjValAs? String "point"
     let source ← json.getObjValAs? Bool "source"
     let n ← json.getObjValAs? Nat "materials"
-    let plans := EventProgram.listeners EventProgram.book keys point source n
+    let claimed ← json.getObjValAs? Bool "claimed"
+    let plans := EventProgram.listeners EventProgram.book keys point source n claimed
     return accepted (toJson (plans.map EventProgram.Plan.id))
+  | "handThreshold" =>
+    let size ← json.getObjValAs? Nat "size"
+    let hp ← json.getObjValAs? Nat "hp"
+    let cap ← json.getObjValAs? Nat "cap"
+    let bound ← json.getObjValAs? String "bound"
+    let fixed ← json.getObjValAs? Nat "fixed"
+    return accepted (toJson (EventProgram.below size hp cap bound fixed))
+  | "giftPairs" =>
+    let hand ← json.getObjValAs? (List Nat) "hand"
+    let living ← json.getObjValAs? (List Nat) "living"
+    let owner ← json.getObjValAs? Nat "owner"
+    let given ← json.getObjValAs? Nat "given"
+    let cap ← json.getObjValAs? Nat "cap"
+    return accepted (toJson (EventProgram.giftPairs hand living owner given cap))
+  | "closing" =>
+    let tag ← json.getObjValAs? String "tag"
+    let accept ← json.getObjValAs? Bool "accept"
+    let available ← json.getObjValAs? Nat "available"
+    let some a := EventProgram.receipt tag | return rejected
+    return accepted (toJson (EventProgram.settlement a accept available))
   | "bundles" =>
     let xs ← json.getObjValAs? (List Nat) "pool"
     let lo ← json.getObjValAs? Nat "lo"

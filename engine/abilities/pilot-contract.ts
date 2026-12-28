@@ -7,7 +7,7 @@ import {dingpinSkill,faenSkill} from "./h4b-chen-binding.ts";
 import {guizaoSkill,jiyuSkill as sunLiuJiyuSkill} from "./h4c-sun-liu-binding.ts";
 import {shenduanSkill,yonglueSkill} from "./h4b-han-binding.ts";
 import {qianjuSkill,qingxiSkill} from "./h4b-cao-xiu-binding.ts";
-import {historyPrograms} from "../skill-dsl/installed.ts";
+import {eventPrograms,historyPrograms} from "../skill-dsl/installed.ts";
 import {sidiSkill} from "./h4a-cao-binding.ts";
 import {junxingSkill,yuceSkill} from "./h4a-man-binding.ts";
 import {sandSkill,jiyuSkill} from "./lou-binding.ts";
@@ -31,15 +31,15 @@ export const musterSkill=printed(commandHero,"sk-3676","戎备");
 export const loyalty=printed("msgs-2973-classic","sk-4835","忠勇");
 export const raid=printed("msgs-12409-classic","sk-12410","奔袭");
 export const commandSkills=[ming,musterSkill];
-import {h4Skills} from "./h4-c26.ts";
+import {qiangxi,quhu} from "./h4-c26.ts";
 import {jianxiang,shenshi} from "./kuai-binding.ts";
 import {mouCaoSkills} from "./h4b-mou-cao-binding.ts";
-import {renSkill} from "./h4b-ren.ts";
 import {luoSkill,qingguoSkill} from "./h4b-zhen-binding.ts";
 import {chunSkill} from "./h4b-chun-binding.ts";
 import {haoSkill} from "./h4b-hao-binding.ts";
 import {shensu,zhengzi} from "./h4b-xia-binding.ts";
-export const nativeSkills=[printed("msgs-13676-classic","sk-13702","刚烈"),printed("msgs-13676-classic","sk-13704","清俭"),jianxiang,shenshi,...h4Skills,...mouCaoSkills,renSkill,
+export const nativeSkills=[printed("msgs-13676-classic","sk-13702","刚烈"),printed("msgs-13676-classic","sk-13704","清俭"),jianxiang,shenshi,qiangxi,quhu,...mouCaoSkills,
+  ...eventPrograms.flatMap(a=>a.title?[{key:a.key,title:a.title}]:[]),
   printed("msgs-1541-classic","sk-1539","马术"),printed("msgs-1541-classic","sk-1540","潜袭"),
   ...historyPrograms.map(({key,title})=>({key,title})),
   printed("msgs-3439-classic","sk-3440","慷忾"),

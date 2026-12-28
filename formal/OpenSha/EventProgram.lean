@@ -19,32 +19,86 @@ structure Plan where
   point : String
   needsSource : Bool
   needsMaterials : Bool
+  unclaimed : Bool
   bonusFaces : List String
   bonus : Nat
   branches : List Branch
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
-def enabled (a : Plan) (source : Bool) (materials : Nat) :=
-  (!a.needsSource || source) && (!a.needsMaterials || materials > 0)
+def enabled (a : Plan) (source : Bool) (materials : Nat) (claimed : Bool) :=
+  (!a.needsSource || source) && (!a.needsMaterials || materials > 0) && (!a.unclaimed || !claimed)
 
 def matching (as : List Plan) (keys : List String) (point : String) :=
   as.filter fun a => a.point == point && keys.contains a.key
 
-def listeners (as : List Plan) (keys : List String) (point : String) (source : Bool) (materials : Nat) :=
-  (matching as keys point).filter (fun a => enabled a source materials)
+def listeners (as : List Plan) (keys : List String) (point : String) (source : Bool) (materials : Nat) (claimed : Bool) :=
+  (matching as keys point).filter (fun a => enabled a source materials claimed)
 
-theorem listener_iff {as : List Plan} {keys : List String} {point : String} {src : Bool} {n : Nat} {a : Plan} :
-    a ∈ listeners as keys point src n ↔ a ∈ as ∧ a.point = point ∧ a.key ∈ keys ∧
-      (a.needsSource = false ∨ src = true) ∧ (a.needsMaterials = false ∨ 0 < n) := by
+theorem listener_iff {as : List Plan} {keys : List String} {point : String} {src : Bool} {n : Nat} {a : Plan} {claimed : Bool} :
+    a ∈ listeners as keys point src n claimed ↔ a ∈ as ∧ a.point = point ∧ a.key ∈ keys ∧
+      (a.needsSource = false ∨ src = true) ∧ (a.needsMaterials = false ∨ 0 < n) ∧
+      (a.unclaimed = false ∨ claimed = false) := by
   simp [listeners,matching,enabled,and_assoc,and_left_comm,and_comm]
 
 theorem requires_source {as : List Plan} {keys : List String} {point : String} {n : Nat} {a : Plan}
-    (requires : a.needsSource = true) : a ∉ listeners as keys point false n := by
+    {claimed : Bool} (requires : a.needsSource = true) : a ∉ listeners as keys point false n claimed := by
   simp [listener_iff,requires]
 
 theorem requires_materials {as : List Plan} {keys : List String} {point : String} {src : Bool} {a : Plan}
-    (requires : a.needsMaterials = true) : a ∉ listeners as keys point src 0 := by
+    {claimed : Bool} (requires : a.needsMaterials = true) : a ∉ listeners as keys point src 0 claimed := by
   simp [listener_iff,requires]
+
+theorem no_double_claim {as : List Plan} {keys : List String} {point : String} {src : Bool} {a : Plan}
+    {n : Nat} (requires : a.unclaimed = true) : a ∉ listeners as keys point src n true := by
+  simp [listener_iff,requires]
+
+structure Closing where
+  id : Nat
+  tag : String
+  owner : String
+  draw : Nat
+  flip : Bool
+  deriving Repr, DecidableEq
+
+def settlement (a : Closing) (accept : Bool) (available : Nat) : Nat × Bool :=
+  if accept then (min a.draw available, a.flip) else (0,false)
+
+theorem decline_quiet (a : Closing) (n : Nat) :
+    settlement a false n = (0,false) := by rfl
+
+theorem draw_bound (a : Closing) (n : Nat) (b : Bool) :
+    (settlement a b n).1 ≤ n ∧ (settlement a b n).1 ≤ a.draw := by
+  cases b <;> simp [settlement] <;> omega
+
+-- The physical ledger guarantees a unique hand. Menu order is hand-major,
+-- followed by living recipient order, excluding the chooser.
+def giftPairs (hand living : List Nat) (owner given cap : Nat) : List (Nat × Nat) :=
+  if given < cap then
+    hand.flatMap fun card => (living.filter (· != owner)).map fun target => (card,target)
+  else []
+
+theorem gift_authority {hand living : List Nat} {owner given cap card target : Nat}
+    (h : (card,target) ∈ giftPairs hand living owner given cap) :
+    card ∈ hand ∧ target ∈ living ∧ target ≠ owner := by
+  unfold giftPairs at h
+  split at h
+  · simp at h
+    exact h
+  · contradiction
+
+theorem gift_remaining {hand living : List Nat} {owner given cap card target : Nat}
+    (h : (card,target) ∈ giftPairs hand living owner given cap) :
+    given + 1 ≤ cap ∧ cap - (given + 1) < cap - given := by
+  unfold giftPairs at h
+  split at h
+  · omega
+  · contradiction
+
+def below (size hp cap : Nat) (bound : String) (fixed : Nat) : Bool :=
+  decide (size < if bound == "maxHp" then cap else if bound == "hp" then hp else fixed)
+
+theorem below_iff (size hp cap : Nat) :
+    below size hp cap "maxHp" 0 = true ↔ size < cap := by simp [below]
 
 def bundles (lo hi : Nat) : List Nat → List (List Nat)
   | [] => []

@@ -2,7 +2,6 @@ import {retrial} from "./atomic/queries.ts";
 import {eventRules,judgementBranch,judgementName,startEvent} from "./atomic/events.ts";
 import {chenJudgeStart,chenJudgeSwap} from "./abilities/chen-judge-ledger.ts";
 import {dodgeA} from "./abilities/h4a.ts";
-import {h4Judge} from "./abilities/h4-pilot.ts";
 import {finishAmbush} from "./abilities/h110-cohort.ts";
 import {xyEnvy} from "./abilities/xi-yang.ts";
 import {recordDefense} from "./abilities/loyalty-window.ts";
@@ -166,7 +165,6 @@ export function judgeResult(g: Game, judge: Judge, revealed: CardId) {
 export function judgeReward(g:Game,actor:number,revealed:CardId){
   if(!g.resolving.includes(revealed)||g.players[actor].life!=="alive")return;
   if(xyEnvy(g,actor,revealed))return;
-  if(h4Judge(g,actor,revealed))return;
   const rule=eventRules(g.players[actor],"judged")[0];
   if(rule)startEvent(g,{id:rule.id,actor,revealed});
 }

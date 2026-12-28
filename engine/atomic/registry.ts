@@ -7,7 +7,7 @@ export type OperationName = "draw"|"heal"|"damage"|"loseHp"|"loseMaxHp"|
 export type ActionCapability = "confirmAction"|"selectCards"|"selectTargets"|"payCards"|"giftCards"|"store"|
   "duel"|"progress"|"chooseSuit"|"sampleHand"|"moveCard"|"revealCard"|"differentSuit";
 
-export type EventCapability = "choose"|"claim"|"take"|"arrangeTop"|"judge"|"turnBonus"|
+export type EventCapability = "ifHandBelow"|"turnOver"|"giveUpTo"|"choose"|"claim"|"take"|"arrangeTop"|"judge"|"turnBonus"|
   "distribute"|"nextPoint"|"again"|"resolveStrike"|"resumeUse";
 
 export type HistoryCapability = "countUse"|"onCount"|"atClose"|"denyResponse"|"addUseDamage"|
@@ -24,6 +24,12 @@ export type Capability = Readonly<{
 }>;
 
 const definitions:Capability[]=[
+  {id:"guard.handBelow",operation:"ifHandBelow",reads:["hand","life","hp","maxHp"],writes:["continuations"],suspends:false,
+    contracts:["OpenSha.EventProgram.below_iff"],boundary:"Measure a living bound recipient's hand after earlier draw effects and their nested windows settle."},
+  {id:"status.turnOver",operation:"turnOver",reads:["owner","phase","choice","orientation"],writes:["orientation","edits"],suspends:false,
+    contracts:["OpenSha.EventProgram.decline_quiet","OpenSha.EventProgram.draw_bound"],boundary:"A closing choice binds the observed draws and orientation edit to its exact owner and reply."},
+  {id:"choice.giveUpTo",operation:"giveUpTo",reads:["hand","living","permission"],writes:["hand","events","continuations"],suspends:true,
+    contracts:["OpenSha.EventProgram.gift_authority","OpenSha.EventProgram.gift_remaining"],boundary:"The owner selects one eligible physical card and another living seat. Each delivery consumes one unit."},
   {id:"history.count",operation:"countUse",reads:["phase","owner","sequence","use"],writes:["flags"],suspends:false,
     contracts:["OpenSha.UseHistory.record_twice","OpenSha.UseHistory.turn_end"],boundary:"Deduplicate by public event sequence or verify the count against the accepted command stream."},
   {id:"history.ordinal",operation:"onCount",reads:["flags","use"],writes:["flags"],suspends:false,

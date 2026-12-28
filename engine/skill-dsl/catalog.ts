@@ -125,8 +125,9 @@ function recompile(program:SourceProgram,owner:SourceHero,key:string):CheckedPro
   if(executable.versionKey!==owner.versionKey||executable.key!==key||
       "order" in executable&&executable.order==="equipment"||
       !same(executable,installed.get(executable.id)))invalid("uninstalled program");
-  const ids="listen" in executable?capabilities(historyOperations(executable)):"blocks" in executable?capabilities(executable.blocks.flatMap(block=>
-    block.map(op=>op[0]==="pay"?"payCards":op[0]))):
+  const ids="listen" in executable?capabilities(historyOperations(executable)):"blocks" in executable?capabilities([
+    ...executable.blocks.flatMap(block=>block.flatMap(op=>op[0]==="giveUpTo"?["giveUpTo","giftCards","announce"]:
+      [op[0]==="pay"?"payCards":op[0]])),...executable.repeat?["nextPoint"]:[]]):
     "cards" in executable?actionCapabilities(executable):capabilities([executable.point]);
   return [{kind,executable,capabilities:ids}];
 }

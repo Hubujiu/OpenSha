@@ -130,7 +130,7 @@ test("atomic lowering keeps suspension boundaries and host-specific no-ops expli
     "countUse","onCount","atClose","denyResponse","addUseDamage","reduceDistance","allNear","ignoreArmor","moreTargets",
     "confirmAction","selectCards","selectTargets","payCards","giftCards","store",
     "duel","progress","chooseSuit","sampleHand","moveCard","revealCard","differentSuit",
-    "choose","claim","take","arrangeTop","judge","turnBonus",
+    "ifHandBelow","giveUpTo","turnOver","choose","claim","take","arrangeTop","judge","turnBonus",
     "distribute","nextPoint","again","resolveStrike","resumeUse",
     "viewAs","prohibit","unlimitedRange","responseCount","recoveryBonus","recruit","skipPhase","retrial",
   ].sort());

@@ -1,3 +1,4 @@
+import {closingWindow} from "./skill-dsl/closing.ts";
 import {qianGrant} from "./abilities/qian-shixia-check.ts";
 import {chenFlip} from "./abilities/chen-judge-check.ts";
 import {sunLiuFlip} from "./abilities/h4c-sun-liu-check.ts";
@@ -8,7 +9,7 @@ import type { Frame,Command } from "./kernel.ts";
 import { catalog } from "./generated.ts";
 
 export type Edit = {kind:number; value:number};
-const code = {chain:0, release:1, faceUp:2, absorb:3, jushou:4, xiaFlip:5, xiaRestore:6, manFlip:7, chenFlip:8, sunLiuFlip:9, qianGrant:10} as const;
+const code = {chain:0, release:1, faceUp:2, absorb:3, eventTurnOver:4, xiaFlip:5, xiaRestore:6, manFlip:7, chenFlip:8, sunLiuFlip:9, qianGrant:10} as const;
 
 export function statusChange(g: Game, p: Player, op: keyof typeof code, value: number) {
   switch (op) {
@@ -19,7 +20,7 @@ export function statusChange(g: Game, p: Player, op: keyof typeof code, value: n
     case "xiaRestore":p.faceDown=false;p.linked=false;break;
     case "absorb": p.shield -= value; break;
     case "qianGrant": if(value!==1)throw Error("Invalid Qian shield credit");p.shield += value;break;
-    case "jushou": p.faceDown = !p.faceDown; break;
+    case "eventTurnOver": p.faceDown = !p.faceDown; break;
   }
   g.edits[p.seat].push({kind:code[op],value});
 }
@@ -29,9 +30,7 @@ export function statusMatches(s: Frame, t: Frame, inUse:readonly Receipt[],c:Com
   for (const m of t.transfers) if (m.dst === 2) active.add(m.id);
   return s.people.every((p,i) => {
     const q = t.people[i];
-    const allowed=s.pilot.tag==="jushou" && s.prompt===2 && s.phase===5 && s.count===2 &&
-      s.owner===s.actor && i===s.actor && p.general==="msgs-1990-classic" && p.life===0 &&
-      c.kind===0 && c.choice===0;
+    const allowed=i===s.actor&&c.kind===0&&c.choice===0&&closingWindow(s)?.flip===true;
     if(q.edits.filter(e=>e.kind===4).length!==Number(allowed))return false;
     const man=s.pilot.tag==="manJunReply" && s.prompt===2 && s.phase===3 && s.count>0 &&
       s.owner!==s.actor && i===s.actor && p.life===0 && s.people[s.owner]?.general==="msgs-3300-classic" &&

@@ -4,18 +4,28 @@ import OpenSha.EventProgram
 namespace OpenSha.EventProgram
 
 def book : List Plan := [
-  ⟨300001,"洛神","prepare",false,false,[],0,[⟨1,1,["♠","♣"],2,3,true,false⟩]⟩,
-  ⟨300002,"观星","prepare",false,false,[],0,[]⟩,
-  ⟨300003,"突袭","replaceDraw",false,false,[],0,[]⟩,
-  ⟨300004,"裸衣","replaceDraw",false,false,["slash","duel"],1,[]⟩,
-  ⟨300005,"刚烈","injured",true,false,[],0,[⟨1,1,["♠","♣","♦"],2,5,false,false⟩]⟩,
-  ⟨300006,"反馈","injured",true,false,[],0,[]⟩,
-  ⟨300007,"遗计","injured",false,false,[],0,[]⟩,
-  ⟨300008,"奸雄","injured",false,true,[],0,[]⟩,
-  ⟨300009,"天妒","judged",false,false,[],0,[]⟩,
-  ⟨300010,"铁骑","beforeEvasion",false,false,[],0,[⟨1,0,["♥","♦"],2,3,false,false⟩]⟩,
-  ⟨300011,"流离","targeted",false,false,[],0,[]⟩]
+  ⟨300001,"洛神","prepare",false,false,false,[],0,[⟨1,1,["♠","♣"],2,3,true,false⟩]⟩,
+  ⟨300002,"观星","prepare",false,false,false,[],0,[]⟩,
+  ⟨300003,"突袭","replaceDraw",false,false,false,[],0,[]⟩,
+  ⟨300004,"裸衣","replaceDraw",false,false,false,["slash","duel"],1,[]⟩,
+  ⟨300005,"刚烈","injured",true,false,false,[],0,[⟨1,1,["♠","♣","♦"],2,5,false,false⟩]⟩,
+  ⟨300006,"反馈","injured",true,false,false,[],0,[]⟩,
+  ⟨300007,"遗计","injured",false,false,false,[],0,[]⟩,
+  ⟨300008,"奸雄","injured",false,true,false,[],0,[]⟩,
+  ⟨300009,"天妒","judged",false,false,false,[],0,[]⟩,
+  ⟨300010,"铁骑","beforeEvasion",false,false,false,[],0,[⟨1,0,["♥","♦"],2,3,false,false⟩]⟩,
+  ⟨300011,"流离","targeted",false,false,false,[],0,[]⟩,
+  ⟨300012,"msgs-1990-classic/sk-1991","end",false,false,false,[],0,[]⟩,
+  ⟨300013,"msgs-2048-classic/sk-3570","judged",false,false,true,[],0,[]⟩,
+  ⟨300014,"msgs-2048-classic/sk-3572","injured",false,false,false,[],0,[]⟩,
+  ⟨300015,"msgs-2153-classic/sk-4660","injured",false,false,false,[],0,[]⟩]
 
+def closing : List Closing := [
+  ⟨300012,"jushou","msgs-1990-classic",3,true⟩]
+
+def receipt (tag : String) : Option Closing := closing.find? (·.tag == tag)
+
+theorem unique_receipt : (closing.map Closing.tag).Nodup := by decide
 theorem unique_id : (book.map Plan.id).Nodup := by decide
 theorem unique_key : (book.map Plan.key).Nodup := by decide
 

@@ -10,6 +10,7 @@ import {compareMatches} from "./abilities/private-compare-check.ts";
 import {suspended} from "./impact.ts";
 import {chenMatches} from "./abilities/chen-judge-check.ts";
 import {sunLiuMatches} from "./abilities/h4c-sun-liu-check.ts";
+import {closingReceipt,closingTag,closingWindow,closingSettlement} from "./skill-dsl/closing.ts";
 import {historyPrograms} from "./skill-dsl/installed.ts";
 import {qingView} from "./abilities/qing-closing.ts";
 import {mouCaoMatches} from "./abilities/h4b-mou-cao-check.ts";
@@ -200,7 +201,8 @@ export function project(g: Game) {
         g.guo?.bique?(g.guo.bique.names===undefined?"guoGift":"guoRefill"):
         g.guo?.use?"guoUse":returns.length?"guoReturn":
         q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="loyalty"?"loyalty":
-        q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="pilot"?q.options[0].steps[0].stage:"",
+        q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="pilot"?q.options[0].steps[0].stage:
+        q?.kind==="pick"?closingTag(q.options[0]?.steps??[]):"",
       shown:(g.commandHero?.shown?.card??-1)+1,
       spent:g.players.some(p=>p.general?.versionKey==="msgs-3670-classic" && p.spent?.includes("msgs-3670-classic/sk-3676")),
       blocked:g.commandHero?.restricted===g.turn.number,
@@ -839,19 +841,17 @@ export function certify(before: Frame, next: Frame, c: Command) {
   const inUse=frameUse(before,c);
   if(inUse.length || next.receipts.length || supplyUse(before,c,next.transfers))requireRule(sameData(receiptsAfter(before,c,next.transfers),next.receipts),"conversion receipt");
   requireRule(statusMatches(before,next,inUse,c),"status ledger");
-  if(before.pilot.tag==="jushou"){
-    const eligible=before.prompt===2&&before.phase===5&&before.owner===before.actor&&
-      before.count===2&&before.people[before.owner]?.general==="msgs-1990-classic"&&
-      before.people[before.owner]?.life===0&&c.kind===0;
+  const receipt=closingReceipt(before.pilot.tag);
+  if(receipt){
     const draws=next.transfers.filter(t=>t.src===deck&&t.dst===hand(before.owner));
-    requireRule(eligible&&draws.length===(c.choice===0?Math.min(3,before.draw.length+before.discard.length):0)
-      &&next.people[before.owner].edits.filter(d=>d.kind===4).length===Number(c.choice===0)
-      &&(next.turn>before.turn||next.result!==0||next.phase===5&&next.owner===before.owner&&
-        next.prompt===2&&next.pilot.tag!=="jushou"),"classic Jushou draw or close");
+    const [count,flip]=closingSettlement(receipt.tag,c.choice===0,before.draw.length+before.discard.length);
+    requireRule(closingWindow(before)===receipt&&c.kind===0&&
+      draws.length===count&&
+      next.people[before.owner].edits.filter(d=>d.kind===4).length===Number(flip)&&
+      (next.turn>before.turn||next.result!==0||next.phase===5&&next.owner===before.owner&&
+        next.prompt===2&&next.pilot.tag!==receipt.tag),"end-phase draw or close");
   }
-  if(next.pilot.tag==="jushou")requireRule(next.prompt===2&&next.phase===5&&
-    next.owner===next.actor&&next.count===2&&next.people[next.owner]?.general==="msgs-1990-classic"&&
-    next.people[next.owner]?.life===0,"classic Jushou offer");
+  if(closingReceipt(next.pilot.tag))requireRule(!!closingWindow(next),"end-phase offer");
   requireRule(mouCaoMatches(before,next,c),"Mou Cao Cao marks, payment and damage tickets");
   requireRule(zhenMatches(before,next,c),"Mou Zhen Ji reveal/exempt ledger");
   requireRule(chunMatches(before,next,c),"classic Cao Chun ledger");

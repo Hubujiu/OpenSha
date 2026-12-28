@@ -11,7 +11,7 @@ import {xiaDamage} from "./abilities/xia-closing-pilot.ts";
 import {h4b2Menu,h4b2Damage} from "./abilities/kuai.ts";
 import {aidMenu,aidKey} from "./abilities/mi-gift.ts";
 import {giftMenu,fumanKey} from "./abilities/ma-gift.ts";
-import {h4Damage,h4Menu} from "./abilities/h4-pilot.ts";
+import {h4Menu} from "./abilities/h4-pilot.ts";
 import {guoMenu} from "./abilities/guo-pilot.ts";
 import {bique} from "./abilities/guo-binding.ts";
 import {musterSkill} from "./abilities/pilot-contract.ts";
@@ -112,7 +112,6 @@ export function afterDamage(g: Game, e: Extract<Effect, { kind: "afterDamage" }>
     trace(g, { point: "伤害后", actor, target: source, amount, card });
     h4b2Damage(g,p,source,amount);
     xiaDamage(g,p,source,amount);
-    h4Damage(g,actor,amount);
     mouCaoAfter(g,p,e.mouTicket);
     // Each prompt suspends the resolver. Re-evaluate the next reaction
     // only after the previous choice (and all its consequences) settles.

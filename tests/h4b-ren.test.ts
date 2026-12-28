@@ -1,6 +1,6 @@
 import {expect,test} from "nsh/test";
 import {newMatch,submit,trySubmit,encode,restore,legalActions,perspective} from "../engine/index.ts";
-import {renHero,renSkill} from "../engine/abilities/h4b-ren.ts";
+import {renHero,renSkill} from "./h4b-ren-profile.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
 import {identity} from "../standard/identity.ts";
 import {publicVoiceEvents,heroVoiceQueue} from "../ui/hero-voice.ts";

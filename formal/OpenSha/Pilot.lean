@@ -490,20 +490,21 @@ def mouStep (s : Frame) (e : Entry) :=
       (a.mouDamage.head?.any (fun d => d.target == i && d.source == hit.source) ||
         t.intervened hit.source i hit.amount))))
 
-def renWindow (s : Frame) := s.pilot.tag == "jushou" && s.prompt == 2 && s.phase == 5 &&
-  s.owner == s.actor && s.count == 2 && s.generals[s.owner]? == some "msgs-1990-classic" &&
-  (s.people[s.owner]?.any (fun p => p.life == 0))
+def closingWindow (s : Frame) (a : EventProgram.Closing) :=
+  s.pilot.tag == a.tag && s.prompt == 2 && s.phase == 5 &&
+  s.owner == s.actor && s.count == 2 && s.generals[s.owner]? == some a.owner &&
+  (s.people[s.owner]?.any (fun p => p.life == 0 && p.general == a.owner))
 
-def renStep (s : Frame) (e : Entry) :=
+def closingStep (s : Frame) (e : Entry) :=
   let t := e.next
-  let accept := e.action.choice == 0
-  let draws := (t.transfers.filter (fun m => m.src == 0 && m.dst == hand s.owner)).length
-  (t.pilot.tag != "jushou" || renWindow t) &&
-    (s.pilot.tag != "jushou" || (renWindow s && e.action.kind == 0 &&
-      draws == (if accept then min 3 (s.draw.length+s.discard.length) else 0) &&
-      (t.people[s.owner]?).any (fun p => (p.edits.filter (·.kind == 4)).length == accept.toNat) &&
+  let offered := (EventProgram.receipt t.pilot.tag).all (closingWindow t)
+  offered && (EventProgram.receipt s.pilot.tag).all fun a =>
+    let effect := EventProgram.settlement a (e.action.choice == 0) (s.draw.length + s.discard.length)
+    let draws := (t.transfers.filter (fun m => m.src == 0 && m.dst == hand s.owner)).length
+    closingWindow s a && e.action.kind == 0 && draws == effect.1 &&
+      (t.people[s.owner]?).any (fun p => (p.edits.filter (·.kind == 4)).length == effect.2.toNat) &&
       (t.turn > s.turn || t.result != 0 || t.phase == 5 && t.owner == s.owner &&
-        t.prompt == 2 && t.pilot.tag != "jushou")))
+        t.prompt == 2 && t.pilot.tag != a.tag)
 
 def zhenHero := "msgs-12405-classic"
 def zhenChoose (s : Frame) := s.pilot.tag == "zhenChoose"
@@ -848,7 +849,7 @@ def louStep (s : Frame) (e : Entry) :=
 
 def walk (s : Frame) (tickets : Tickets) : List Entry → Bool
   | [] => true
-  | e :: es => louStep s e && xiaStep s e && renStep s e && mouStep s e && zhenStep s e && chunStep s e && haoStep s e && yizanStep s e && mountedStep s e && commandStep s e && pangStep s e && raidStep s e && loyaltyStep s e tickets && walk e.next (issue s e tickets) es
+  | e :: es => louStep s e && xiaStep s e && closingStep s e && mouStep s e && zhenStep s e && chunStep s e && haoStep s e && yizanStep s e && mountedStep s e && commandStep s e && pangStep s e && raidStep s e && loyaltyStep s e tickets && walk e.next (issue s e tickets) es
 
 def biqueName (i : Nat) :=
   let name := Deck.face i

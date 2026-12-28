@@ -1,7 +1,4 @@
-import {renSkill} from "./h4b-ren.ts";
-import {statusChange} from "../status.ts";
-import {emit} from "../zones.ts";
-import {drawN} from "./jobs.ts";
+import {closingEvent} from "../atomic/events.ts";
 import {haoOffer} from "./h4b-hao.ts";
 import {haoHero} from "./h4b-hao-binding.ts";
 import {startRaid} from "./raid-window.ts";
@@ -11,9 +8,9 @@ import type {Slot} from "../cards.ts";
 import {owned,label,targetOption} from "./jobs.ts";
 import {spent} from "./filters.ts";
 import {arm,compare,declare,beginMuster,ownerPhase,reward} from "./msgs-3670.ts";
-import {ballot,commandHero,loyalty,raid,ming,musterSkill,owner,publish} from "./pilot-contract.ts";
+import {ballot,commandHero,loyalty,raid,ming,musterSkill,owner} from "./pilot-contract.ts";
 
-type Stage={stage:"jushou"|"jushouFlip"}|{stage:"decline"}|{stage:"show";card:number}|{stage:"duel"|"muster";target:number}|
+type Stage={stage:"decline"}|{stage:"show";card:number}|{stage:"duel"|"muster";target:number}|
   {stage:"answer";target:number;card:number}|{stage:"arm";target:number;pending:Slot[];turn:number}|
   {stage:"reward";reward:number;turn:number};
 export type PilotEffect={kind:"pilot";actor:number}&Stage;
@@ -24,9 +21,7 @@ export function pilotPhase(g:Game,p:Player,phase:"start"|"play"|"end"|"finish"){
     if(g.commandHero)ownerPhase(g,g.commandHero,"finish");
     return;
   }
-  if(phase==="end" && owner(g,p,renSkill)){
-    ballot(g,renSkill,p.seat,"摸三张并翻面",[{label:"发动",priority:1,steps:[job(p.seat,{stage:"jushou"})]}],true);return;
-  }
+  if(phase==="end"&&closingEvent(g,p))return;
   if(phase==="end"&&p.general?.versionKey===haoHero.versionKey)return haoOffer(g,p);
   if(phase==="play" && owner(g,p,raid))return startRaid(g,p.seat);
   if(phase==="play" && owner(g,p,loyalty))return startLoyalty(g,p.seat);
@@ -62,15 +57,6 @@ export function musterMenu(g:Game,actor:number){
 
 export function pilotStep(g:Game,e:PilotEffect){
   const {actor}=e,p=g.players[actor],s=g.commandHero;
-  if(e.stage==="jushou"){
-    if(!owner(g,p,renSkill)||g.turn.phase!=="end")throw Error("Expired 据守");
-    publish(g,actor,renSkill,"base");
-    g.stack.push({kind:"pilot",actor,stage:"jushouFlip"},drawN(actor,3));return;
-  }
-  if(e.stage==="jushouFlip"){
-    if(!owner(g,p,renSkill)||g.turn.phase!=="end")throw Error("Expired 据守 flip");
-    statusChange(g,p,"jushou",0);emit(g,{type:"flip",actor,active:p.faceDown});return;
-  }
   if(!s || actor!==s.actor || !owner(g,p,ming))throw Error("Missing command owner");
   switch(e.stage){
     case "decline":compare(g,s,g.sequence,null);break;
