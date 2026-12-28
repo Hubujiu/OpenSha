@@ -42,9 +42,9 @@ structure Event where
   deriving FromJson
 structure Pair where
   stage : String
-  before : Frame
-  after : Frame
-  command : Command
+  before : OpenSha.Frame
+  after : OpenSha.Frame
+  command : OpenSha.Command
   bv : View
   av : View
   events : List Event
@@ -58,7 +58,7 @@ structure Negative where
   pair : Pair
   deriving FromJson
 
-def base (s : Frame) (a : Origin) : Bool :=
+def base (s : OpenSha.Frame) (a : Origin) : Bool :=
   match s.people[a.source]?,s.people[a.target]? with
   | some p,some t =>
     s.phase == 3 && s.owner == a.source && s.turn == a.turn && a.source != a.target &&
@@ -77,7 +77,7 @@ def sameClock (p : Pair) : Bool :=
 def exactPay (p : Pair) (card src dst : Nat) : Bool :=
   p.after.transfers == [⟨card,src,dst,false⟩]
 
-def menuOK (s : Frame) (o : Offer) : Bool :=
+def menuOK (s : OpenSha.Frame) (o : Offer) : Bool :=
   match s.people[o.source]? with
   | none => false
   | some p =>
