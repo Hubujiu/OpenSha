@@ -221,11 +221,10 @@ def afterPayment (s : Frame) (a : Nat) (p : Person) (paid : List Nat) : Ruleset.
   | some seat => {v with people := v.people.set a {seat with equipment := remaining}}
 
 def quotaBonus (s : Frame) (p : Person) : Nat :=
-  if p.general == "msgs-3990-classic" then (s.flags.filter (· == "feng/3990")).length
-  else if Transfer.records p.general then s.pilot.extra else 0
+  (Field.bonus p.general s.flags).getD (if Transfer.records p.general then s.pilot.extra else 0)
 
 def quotaBase (s : Frame) (p : Person) : Nat :=
-  (if s.phase == 3 && s.flags.contains "sidi/1642" then 0 else 1) + quotaBonus s p
+  Field.quotaBase 1 (Field.penalty s.flags) (s.phase == 3) + quotaBonus s p
 
 /-- The source of unlimited use is an authenticated pure query. Physical
 equipment has already been filtered by the proposed payment. -/
@@ -596,9 +595,9 @@ def activate (s : Frame) (p : Person) (name : String) :=
         has s s.actor p name && s.actor == s.owner && (s.people.filter (·.life == 0)).length > 1) ||
        (name == "msgs-13237-classic/sk-13244" && p.general == "msgs-13237-classic" &&
        s.actor == s.owner && (s.people.filter (·.life == 0)).length > 1) ||
-       (name == "msgs-3120-classic/sk-3123" && p.general == "msgs-3120-classic" && s.actor == s.owner && s.phase == 3 && p.awakened && !p.fields.isEmpty &&
-        s.people.any (fun t => t.life == 0 && (!t.equipment.isEmpty || !t.delays.isEmpty))) ||
-       (name == "msgs-263-classic/sk-273" && p.general == "msgs-263-classic" && s.actor == s.owner && p.awakened && !p.fields.isEmpty) ||
+       ((Field.byGrant name).any fun a => p.general == a.version && s.actor == s.owner && s.phase == 3 &&
+        Field.allowed a p.fields.length p.awakened s.flags
+          (s.people.any (fun t => t.life == 0 && (!t.equipment.isEmpty || !t.delays.isEmpty)))) ||
        (Offer.byKey name).any (offerReady s p) ||
        (SelectionSet.action name).any (groupReady s p) ||
        s.book.any fun r => name == activatedName r.id && canInvoke s r.id)

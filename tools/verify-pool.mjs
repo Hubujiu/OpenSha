@@ -193,6 +193,23 @@ function play(scenario,seed,varied=false,trace=false,cold=false){
       for(const a of view.actions){authorize(frame,command(a));stats.legalCommands++}
       let a=chooseBotAction(view);
       if(varied&&(r=rng(r))%5===0)a=view.actions[(r>>>8)%view.actions.length];
+      // Seed 10114 has two already queued damage points under temporary
+      // suppression. Both original choose commands stay replayable, and
+      // accepting either ballot cannot draw or reserve a hand card.
+      if(seed===10114&&(g.revision===143||g.revision===144)){
+        assert.equal(frame.pilot.field.stage,"accept");
+        assert.equal(frame.actor,1);assert.deepEqual(frame.pilot.silenced,[1]);
+        assert.deepEqual(frame.people[1].hand,[104,62,121,55]);
+        assert.deepEqual(frame.people[1].fields,[91,108]);
+        assert.equal(a.index,0);assert.equal(view.actions.length,2);
+        const declined=submit(match,view.actions[1]);
+        const yes=submit(match,a);
+        assert.deepEqual(project(yes.state),project(declined.state));
+        assert.deepEqual(yes.state.players[1].hand,frame.people[1].hand);
+        assert.deepEqual(yes.state.players[1].fields,frame.people[1].fields);
+        assert.equal(yes.state.pendingField,undefined);
+        assert.deepEqual(restore(scenario,encode(yes)).state,yes.state);
+      }
       match=submit(match,a);
       if(history)history.moves.push({action:command(a),next:project(match.state)});
       if(cold&&match.state.revision===12){

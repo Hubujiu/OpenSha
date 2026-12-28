@@ -2,17 +2,14 @@ import type {Game,Option,Phase,Player,DamageEffect} from "../model.ts";
 import {pick} from "../zones.ts";
 import {label,omit,targetOption} from "./jobs.ts";
 import {andong,bountyCards,canAndong,claim3776,claimable,duJi,post3776,preview3776,recover3776} from "./msgs-3776.ts";
-import {canPaiyi,canZili,paiyi,quanji,store263,zhongHui,zili} from "./msgs-263.ts";
 
 export type DZStep={kind:"dz"} & (
   {stage:"answer"|"inspect"|"prevent"|"take"|"reward";hit:DamageEffect;card?:number} |
-  {stage:"play"|"prepare"|"post"|"draw"|"heal";actor:number;target?:number} |
-  {stage:"quan"|"drawOne"|"store";actor:number;seq:number;point:number;card?:number} |
-  {stage:"expel";actor:number;card:number;target:number}
+  {stage:"play"|"post";actor:number;target?:number}
 );
 export function dzPhase(g:Game,phase:Phase){
-  const actor=g.turn.seat,p=g.players[actor];
-  if(phase==="play" && bountyCards(g,actor).length || phase==="prepare" && canZili(g,p))
+  const actor=g.turn.seat;
+  if(phase==="play" && bountyCards(g,actor).length)
     g.stack.push({kind:"dz",stage:phase,actor});
 }
 export function dzDeath(g:Game,p:Player){recover3776(g,p)}
@@ -24,26 +21,9 @@ export function dzBefore(g:Game,hit:DamageEffect){
   return true;
 }
 export function dzAfter(g:Game,hit:DamageEffect,amount:number){
-  const p=g.players[hit.target];
-  if(p.general?.versionKey===zhongHui.versionKey){
-    const event=g.events.findLast(e=>e.type==="damage" && e.actor===p.seat);
-    if(event)for(let i=amount-1;i>=0;i--)
-      g.stack.push({kind:"dz",stage:"quan",actor:p.seat,point:i,seq:event.seq});
-  }
   if(hit.slash && hit.source!=null && g.players.some(t=>t.general?.versionKey===duJi.versionKey))
     g.stack.push({kind:"dz",stage:"reward",hit});
 }
-export function dzCan(g:Game,p:Player){return canPaiyi(g,p)}
-export function dzActivate(g:Game,p:Player){
-  if(!dzCan(g,p))return false;
-  const opts:Option[]=[];
-  for(const card of p.fields??[])for(const t of g.players)if(t.life==="alive")
-    opts.push({...targetOption(t,[{kind:"dz",stage:"expel",actor:p.seat,card,target:t.seat}],t===p?1:2),
-      card,label:label(g,card)+" → "+(t.general?.name??t.seat+1)});
-  pick(g,p.seat,"排异 · 移去一张权",[...opts,omit]);
-  return true;
-}
-
 export function dzStep(g:Game,e:DZStep){
   if(g.result || g.draft)return;
   switch(e.stage){
@@ -83,30 +63,6 @@ export function dzStep(g:Game,e:DZStep){
       if(opts.length)pick(g,e.hit.source!,"应势 · 获得一张酬",[...opts,omit]);
       break;
     }
-    case "quan":{
-      const p=g.players[e.actor];
-      if(p.life!=="alive" || p.concealed || p.silenced)break;
-      pick(g,e.actor,"权计",[{label:"摸一张并置权",priority:2,steps:[{...e,stage:"drawOne"}]},omit]);
-      break;
-    }
-    case "drawOne":{
-      if(!quanji(g,e.actor,e.seq,e.point,true))break;
-      const opts:Option[]=g.players[e.actor].hand.map(card=>({card,label:label(g,card),steps:[
-        {...e,stage:"store",seq:g.sequence,card}]}));
-      if(opts.length)pick(g,e.actor,"权计 · 选择手牌",opts);
-      break;
-    }
-    case "store":store263(g,e.actor,e.seq,e.card!);break;
-    case "prepare":{
-      const p=g.players[e.actor];
-      if(!canZili(g,p))break;
-      const opts:Option[]=[{label:"摸两张",steps:[{...e,stage:"draw"}]}];
-      if(p.hp<p.maxHp)opts.push({label:"回复一点体力",steps:[{...e,stage:"heal"}]});
-      pick(g,e.actor,"自立",opts);
-      break;
-    }
-    case "heal":
-    case "draw":zili(g,e.actor,g.sequence,e.stage);break;
-    case "expel":paiyi(g,e.actor,g.sequence,e.card,e.target);break;
+
   }
 }

@@ -32,3 +32,7 @@ export const setPrograms=compileSets(skillSets);
 import {skillOffers} from "../../content/skill-offers.ts";
 import {compileOffers} from "./offers.ts";
 export const offerPrograms=compileOffers(skillOffers);
+
+import {skillFields} from "../../content/skill-fields.ts";
+import {compileFields} from "./fields.ts";
+export const fieldPrograms=compileFields(skillFields);

@@ -68,7 +68,7 @@ def permitsPile (s : Frame) (seat id : Nat) : Bool :=
   match s.people[seat]? with
   | none => false
   | some p =>
-    ["msgs-1642-classic","msgs-263-classic","msgs-3990-classic","msgs-3998-classic","msgs-3120-classic"].contains p.general ||
+    (Field.store p.general).isSome || p.general == "msgs-3998-classic" ||
     (p.general != "msgs-3776-classic" && s.generals.contains "msgs-3776-classic" && (Deck.card id).suit == 1)
 
 def pileScoped (s : Frame) (m : Move) : Bool :=

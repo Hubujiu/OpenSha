@@ -25,6 +25,7 @@ export function installedBindings(program, root, skills, atomicNames) {
   const catalog = value('content/hero-catalog.ts', 'heroCatalog');
   const queries = value('content/skill-queries.ts', 'skillQueries');
   const actions = value('content/skill-actions.ts', 'skillActions');
+  const fields = value('content/skill-fields.ts', 'skillFields');
   const offers = value('content/skill-offers.ts', 'skillOffers');
   const sets = value('content/skill-sets.ts', 'skillSets');
   const transfers = value('content/skill-transfers.ts', 'skillTransfers');
@@ -49,6 +50,70 @@ export function installedBindings(program, root, skills, atomicNames) {
     const custom = profile.identity.rulePack ? JSON.parse(profile.identity.rulePack).rules : [];
     for (const skill of hero.skills) for (const [index, id] of skill.dslRuleIds.entries()) {
       if ((skill.dslRuleSchemas?.[index] ?? skill.dslSchema) === 3) {
+        const field = fields.find(a => a.id === id);
+        if (field) {
+          const {key,versionKey,form,listen,handBonus,release,reward,grant} = field;
+          if (key !== skill.key || versionKey !== hero.versionKey) throw new Error('Foreign field ' + id);
+          const names = new Set(['announce','ask']);
+          const functions = [];
+          if (form === 'collect') {
+            names.add('deposit');
+            if (handBonus) names.add('fieldLimit');
+            if (listen[0] === 'evade') {
+              names.add('afterEvade'); functions.push('observeCard','virtualEvade','collectAfterEvade');
+            } else if (listen[0] === 'damagePoint') {
+              for (const op of ['nextPoint','draw','selectCards']) names.add(op);
+              functions.push('queuePoints','point');
+            } else if (listen[0] === 'afterDamage') {
+              names.add('upToPoints'); names.add('selectCards'); functions.push('damageField','select');
+            } else if (listen[0] === 'playUse') {
+              for (const op of ['targetsOther','selectTargets','sampleOwned']) names.add(op);
+              functions.push('fieldAfterUse','tally','sample');
+            } else throw new Error('Unknown field listener ' + id);
+            functions.push('put');
+            if (release) {
+              names.add('releaseField'); names.add(release[4][0]);
+              if (release[0] === 'prepare') { names.add('drawPer'); functions.push('releaseAll'); }
+              else { names.add('selectCards'); functions.push('fieldWindow','releaseAllowance'); }
+            }
+          } else if (form === 'threshold') {
+            for (const name of ['fieldThreshold','loseMaxHp','grantAction','selectCards','selectTargets','releaseField']) names.add(name);
+            functions.push('scheduleThreshold','prepare','complete','activeField','activateField','useGrant');
+            if (reward[0] === 'choose') { names.add('draw'); names.add('heal'); functions.push('reward'); }
+            else { names.add('drawPer'); names.add('swapEqual'); functions.push('exchange'); }
+            if (grant.limit === 'phase') names.add('usageFlag');
+            if (grant.effect[0] === 'draw') { names.add('draw'); names.add('ifMoreHand'); names.add('damage'); }
+            else names.add('discardBoard');
+          } else throw new Error('Unknown field rule ' + id);
+          if ([...names].some(n => !atomicNames.has(n))) throw new Error('Unknown field operation ' + id);
+          const module = source('engine/atomic/fields.ts');
+          // The derived key has no printed slot. Resolve it through an exact
+          // source edge and its own executable menu and effect dispatchers.
+          if (form === 'threshold') {
+            const edges = skills.grants.filter(r => r.key === grant.key && r.requiresSpent === key && !r.revoke);
+            if (edges.length !== 1 || evidence.has(grant.key)) throw new Error('Unlicensed field grant ' + grant.key);
+            const operations = ['announce','ask','grantAction','selectCards','selectTargets','releaseField',
+              ...grant.limit === 'phase' ? ['usageFlag'] : [],
+              ...grant.effect[0] === 'draw' ? ['draw','ifMoreHand','damage'] : ['discardBoard']];
+            if (operations.some(n => !names.has(n))) throw new Error('Unknown grant operation ' + grant.key);
+            const paths = ['activeField','activateField','useGrant','runField','cue'].map(name => {
+              const fn = module.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === name && n.body?.statements.length);
+              if (!fn) throw new Error('Missing grant dispatcher ' + name);
+              return {...location(root,fn),function:name};
+            });
+            evidence.set(grant.key,[{id,point:'grantedAction',requiresSpent:key,operations:operations.sort(),
+              origin:'content/skill-fields.ts',dispatcher:paths[0],continuations:paths.slice(1)}]);
+          }
+          const dispatchers = [...functions,'runField','cue'].map(name => {
+            const fn = module.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === name && n.body?.statements.length);
+            if (!fn) throw new Error('Missing field dispatcher ' + name);
+            return {...location(root,fn),function:name};
+          });
+          if (!evidence.has(key)) evidence.set(key, []);
+          evidence.get(key).push({id,point:listen?.[0] ?? field.require[0],operations:[...names].sort(),origin:'content/skill-fields.ts',
+            dispatcher:dispatchers[0],continuations:dispatchers.slice(1)});
+          continue;
+        }
         const offer = offers.find(a => a.id === id);
         if (offer) {
           const {key,versionKey,when,response,spend,limit,target,cases} = offer;

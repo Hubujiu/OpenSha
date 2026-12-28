@@ -1,9 +1,10 @@
+import {fieldLimit,fieldBonus} from "./skill-dsl/field-book.ts";
+import {activeField} from "./atomic/fields.ts";
 import {activeOffers} from "./atomic/offers.ts";
 import {temporaryRange,rangeFlag} from "./skill-dsl/offer-book.ts";
 import {rankFree,activeSets} from "./atomic/sets.ts";
 import {challengeActions} from "./atomic/challenges.ts";
 import {availableActions} from "./atomic/actions.ts";
-import {canQingce} from "./abilities/guan.ts";
 import {materialsAllowed,distanceCredit} from "./atomic/intercepts.ts";
 import {canChen} from "./abilities/h4b-chen.ts";
 import {activeSunLiu} from "./abilities/h4c-sun-liu.ts";
@@ -23,8 +24,6 @@ import {guo,bique} from "./abilities/guo-binding.ts";
 import {canMuster} from "./abilities/pilot-windows.ts";
 import {musterSkill} from "./abilities/pilot-contract.ts";
 import {jileiBlocked} from "./abilities/msgs-4084.ts";
-import {dzCan} from "./abilities/du-zhong.ts";
-import {expel} from "./abilities/h3-third.ts";
 import {rongKey,zhangNi} from "./abilities/rong-binding.ts";
 import {rongReady} from "./abilities/rong.ts";
 import {shizhi} from "./abilities/h2/wurong.ts";
@@ -49,7 +48,7 @@ import type { Action, Game, Player, Prompt, Request } from "./model.ts";
 export const handLimit = (p: Pick<Player, "hp">) => rule("handLimit", p.hp);
 export function turnLimit(g:Game,p:Player) {
   const base=g.scenario.training ? extendedLimit(g,p) : handLimit(p) +
-    (p.general?.versionKey==="msgs-263-classic" ? p.fields?.length??0 : p.general?.versionKey==="msgs-2762-classic"?p.maxHp:0) +
+    (p.general?.versionKey==="msgs-2762-classic"?p.maxHp:fieldLimit(p.general?.versionKey,p.fields?.length??0)) +
     (p.general?.versionKey==="msgs-14393-classic"&&p.seat===g.turn.seat?g.turn.flags.filter(f=>f==="guansha/14393").length:0);
   const book=g.rules.rules;
   return listens(book,"@handLimit") ? statQuery(book,snapshot(g),"@handLimit",p.seat,base) : base;
@@ -165,7 +164,8 @@ export function distance(g: Game, from: Seat, to: Seat, cost?:Price) {
  * the very use it authorizes. Normal/elemental slashes share one pool. */
 export function slashBudget(g:Game,p:Player,cost?:Price) {
   const native=rankFree(g,p,cost) || (!!g.scenario.training && (freeSuit(g,p,cost) || heartStrike(g,p,cost) || freeThunder(g,p,cost))) || (!includes(cost,p.equipment.weapon) && item(g,p,"weapon")==="诸葛连弩");
-  const bonus=p.general?.versionKey==="msgs-3990-classic" && g.turn.seat===p.seat?g.turn.flags.filter(s=>s==="feng/3990").length:g.useRecord?.window.actor===p.seat?g.useRecord.window.quota??0:0;
+  const extra=g.turn.seat===p.seat?fieldBonus(p.general?.versionKey,g.turn.flags):undefined;
+  const bonus=extra??(g.useRecord?.window.actor===p.seat?g.useRecord.window.quota??0:0);
   const book=g.rules.rules, base=attackBudget(g)+bonus;
   const v=snapshot(g);
   const {limit,granted}=cardAllowance(book,cost==null?v:afterPayment(v,p.seat,payment(g,p,cost)),
@@ -400,8 +400,7 @@ function activeSkills(g: Game, p: Player) {
   out.push(...activeOffers(g,p));
   if(activeSunLiu(g,p))out.push("msgs-1532-classic/sk-1550");
   if(canChen(g,p))out.push("msgs-3338-classic/sk-3339");
-  if(dzCan(g,p))out.push(expel);
-  if(canQingce(g,p))out.push("msgs-3120-classic/sk-3123");
+  const field=activeField(g,p);if(field)out.push(field);
   if(p.general?.versionKey)out.push(...h4b2Active(g,p));
   if(canAid(g,p))out.push(aidKey);
   if(canGive(g,p))out.push(fumanKey);

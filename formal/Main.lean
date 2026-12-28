@@ -213,6 +213,7 @@ def validate (t : Transcript) (complete : Bool) : Except String Frame := do
     unless Rong.walk t.initial .idle t.moves do throw "invalid sealed order or reply"
     unless t.initial.pilot == {} && PilotReplay.check t.initial t.moves do throw "invalid pilot continuation"
     unless Offer.check t.initial t.moves do throw "invalid paid selection, response or settlement"
+    unless Field.check t.initial t.moves do throw "invalid attached card choice or settlement"
     return last
   -- Only the failure path is replayed for a human-readable diagnostic.
   unless Kernel.opening t.initial do

@@ -2,13 +2,12 @@ import {orderBoundary} from "./atomic/records.ts";
 import {eventRules} from "./atomic/events.ts";
 import {skipPhase} from "./atomic/queries.ts";
 import {damageOffer,queueEndOffers,resumeOffer} from "./atomic/offers.ts";
-import {guanPhase} from "./abilities/guan.ts";
+import {scheduleThreshold,damageField,releaseAll,fieldWindow} from "./atomic/fields.ts";
 import {closeWards} from "./atomic/challenges.ts";
 import {offerGate} from "./atomic/intercepts.ts";
 import {phaseSunLiu,endDiscardSunLiu} from "./abilities/h4c-sun-liu.ts";
 import {endHan,phaseHan} from "./abilities/h4b-han.ts";
 import {historyReady,closeHistory,turnFlag} from "./atomic/history.ts";
-import {windowA} from "./abilities/h4a.ts";
 import {guansha} from "./abilities/msgs-14393.ts";
 import {activateLou} from "./abilities/lou-runtime.ts";
 import {qingStart,qingDiscarded,qingAnswer} from "./abilities/qing-closing.ts";
@@ -200,7 +199,7 @@ function enter(g: Game, phase: Phase, checked = false) {
     g.turn.flags=g.turn.flags.filter(f=>turnFlag(f) || f.startsWith(dingKey+"/") || !f.startsWith(prefix));
   }
   emit(g, { type: "phase", actor, phase });
-  if(p.general?.versionKey==="msgs-3120-classic")guanPhase(g,p,phase);
+  scheduleThreshold(g,p,phase,"before");
   if(phase==="prepare" && g.h108c?.owner===actor)awaken(g,actor);
   if(phase==="prepare" && g.scenario.identity && g.h108a)fanxiang(g,g.sequence);
   if(phase==="prepare"||phase==="judge"||phase==="draw"){
@@ -210,6 +209,7 @@ function enter(g: Game, phase: Phase, checked = false) {
   g.stack.push({ kind: "phaseBody", phase });
   dengPhase(g,phase);
   dzPhase(g,phase);
+  scheduleThreshold(g,p,phase,"after");
   if(phase==="prepare" && g.turn.number===1)xyOpen(g);
   if(phase==="prepare" && g.scenario.identity)visitPhase(g,"opening");
   trace(g, { point: phase, actor });
@@ -278,10 +278,12 @@ function advance(g: Game) {
     if(g.h108a && g.stack.at(-1)?.kind!=="sun")sunWindow(g);
     if(g.prompt)break;
     if(!g.prompt)damageOffer(g);
-    if(!g.prompt)windowA(g);
+    if(!g.prompt)fieldWindow(g);
     if(!g.prompt && g.stack.at(-1)?.kind==="rescue")askCai(g);
     if(!g.prompt && (g.inspection || g.stack.at(-1)?.kind==="phaseBody"))resumeOffer(g);
+    if(!g.prompt && g.stack.at(-1)?.kind==="afterDamage")damageField(g);
     if(!g.prompt && g.stack.at(-1)?.kind==="afterDamage")damageLC(g);
+    if(!g.prompt && g.stack.at(-1)?.kind==="phaseBody")releaseAll(g);
     if(!g.prompt && g.stack.at(-1)?.kind==="phaseBody")phaseLC(g);
     if(g.prompt)break;
     const e = g.stack.pop();

@@ -20,6 +20,12 @@ export type HeroSkillBinding = Readonly<{
 }>;
 
 const declarative = new Map<string,{schema:1|2|3;rules:readonly number[];formats?:readonly (1|2|3)[]}>([
+  ["msgs-1642-classic/sk-1664",{schema:3,rules:[1000001]}],
+  ["msgs-3990-classic/sk-3991",{schema:3,rules:[1000002]}],
+  ["msgs-263-classic/sk-264",{schema:3,rules:[1000003]}],
+  ["msgs-263-classic/sk-265",{schema:3,rules:[1000004]}],
+  ["msgs-3120-classic/sk-3121",{schema:3,rules:[1000005]}],
+  ["msgs-3120-classic/sk-3122",{schema:3,rules:[1000006]}],
   ["msgs-2200-classic/sk-2202",{schema:3,rules:[900001]}],
   ["msgs-2224-classic/sk-2227",{schema:3,rules:[900002]}],
   ["msgs-3300-classic/sk-3301",{schema:3,rules:[900003]}],

@@ -1,4 +1,4 @@
-import {checkOfferChoices} from "./offer-controls.mjs";
+import {checkOfferChoices} from "./choice-controls.mjs";
 import {trackPilot,reportPilot} from "./hero-evidence.mjs";
 // #37 identity-only cases, using #24's original engine and Lean runner.
 import {spawnSync} from "node:child_process";

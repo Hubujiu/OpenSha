@@ -1,7 +1,7 @@
 import {retrial} from "./atomic/queries.ts";
 import {eventRules,judgementBranch,judgementName,startEvent} from "./atomic/events.ts";
 import {chenJudgeStart,chenJudgeSwap} from "./abilities/chen-judge-ledger.ts";
-import {dodgeA} from "./abilities/h4a.ts";
+import {virtualEvade} from "./atomic/fields.ts";
 import {finishImpact} from "./atomic/intercepts.ts";
 import {xyEnvy} from "./abilities/xi-yang.ts";
 import {recordDefense} from "./atomic/transfers.ts";
@@ -122,7 +122,7 @@ export function judgeResult(g: Game, judge: Judge, revealed: CardId) {
       target: actor, damage: e.then.amount, nature: e.then.nature, spread: true, card: use.card });
   } else {
     emit(g, { type: "judge", actor, card: revealed, name: judgementName(judge) });
-    if(reason==="八卦阵" && red)dodgeA(g,actor);
+    if(reason==="八卦阵" && red)virtualEvade(g,actor);
     const replacement=finishImpact(g,judge,revealed);if(replacement)after.push(replacement);
     if (reason === "八卦阵" && attack) {
       if(red && g.useRecord)recordDefense(g,attack);

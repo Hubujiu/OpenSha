@@ -65,6 +65,7 @@ export interface Player {
   silenced?: boolean;
   resent?:boolean;
   mask?:{name:string;skill:string};
+  /** Stable #60 private-state key for the target-bearing play counter. */
   h4honor?:number;
   h4gift?:readonly {card:number;receiver:number;turn:number;lost:boolean}[];
   yin?:boolean;
@@ -217,12 +218,11 @@ export type Effect =
   | LouStep
   | MouCaoStep
   | ZhenStep
-  | import("./abilities/guan.ts").GuanStep
+  | import("./atomic/fields.ts").FieldStep
   | import("./abilities/kuai.ts").H4B2Step
   | ChunStep
   | OrderStep | RecordReply
   | import("./atomic/challenges.ts").ChallengeStep
-  | import("./abilities/h4a.ts").H4AStep
   | import("./atomic/intercepts.ts").ImpactStep
   | import("./abilities/h4b-han.ts").HanStep
   | import("./abilities/h4c-sun-liu.ts").SunLiuStep
@@ -242,7 +242,7 @@ export type Effect =
   | { kind:"bus"; frame:BusFrame }
   | { kind:"targetCheck"; use:Use }
   | { kind:"closeDrink" }
-  | { kind: "phaseBody"; phase: Phase }
+  | { kind: "phaseBody"; phase: Phase; fieldDone?:number[] }
   | import("./phase-hooks.ts").PhaseCursor
   | { kind: "start"; seat: Seat; extra?: boolean }
   | { kind: "phase"; phase: Phase; checked?: boolean }
@@ -275,7 +275,7 @@ export type Effect =
   | { kind: "logSkill"; actor: Seat; name: string; origin?:Extract<EventData,{type:"skill"}>["origin"] }
   | { kind: "flag"; name: string }
   | { kind: "afterDamage"; actor: Seat; source: Seat | null; amount: number; card?: CardId; materials?: CardId[];
-      mouTicket?:number; hitSeq?:number; reaction?: number }
+      fieldDone?:boolean; mouTicket?:number; hitSeq?:number; reaction?: number }
   | { kind: "stars"; actor: Seat; remaining: CardId[]; top: CardId[]; bottom: CardId[];
       look?: number; keep?: number; title?: string; repeat?:boolean }
   | import("./atomic/events.ts").EventEffect
@@ -328,7 +328,7 @@ export type EventData =
   | { type: "turn" | "dying" | "penalty"; actor: Seat }
   | { type: "death" | "selected"; actor: Seat; voiceOrigins?:readonly import("./voice-origin.ts").LifecycleVoiceOrigin[] }
   | { type: "skill"; actor: Seat; name: string;
-      origin?:{versionKey:string;skillId:string;sourceId:"printed"|"sk-265"|"sk-3122";branchId:string} |
+      origin?:{versionKey:string;skillId:string;sourceId:"printed"|`sk-${number}`;branchId:string} |
         {versionKey:"msgs-3004-classic";skillId:"sk-3007";sourceId:"derived";branchId:"base"} }
   | { type: "take"; actor: Seat; target: Seat; card: CardId | null; obtain: boolean }
   | { type: "judge"; actor: Seat; name: string; card: CardId }
@@ -348,6 +348,7 @@ export type GameEvent = EventData & { seq: number; turn: number };
 import type {XiaState} from "./abilities/h4b-xia-binding.ts";
 export interface Game {
   offerCost?:import('./atomic/offers.ts').OfferTicket;
+  pendingField?:{id:number;actor:number;seq:number};
   visits?:{id:number;seat:number;start:number;stop:number}[];
   offerProof?:import('./atomic/offers.ts').OfferReceipt;
   materialGate?:import("./atomic/intercepts.ts").Gate;

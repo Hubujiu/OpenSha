@@ -1,7 +1,6 @@
 import {eventRules,startEvent,turnBonus} from "./atomic/events.ts";
 import {recoveryBonus,responseCount} from "./atomic/queries.ts";
-import {guanAfterUse} from "./abilities/guan.ts";
-import {usedA} from "./abilities/h4a.ts";
+import {fieldAfterUse,observeCard} from "./atomic/fields.ts";
 import {used14393} from "./abilities/msgs-14393.ts";
 import {h4b2Target} from "./abilities/kuai.ts";
 import {markMao} from "./abilities/msgs-2828.ts";
@@ -141,7 +140,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
       g.stack.push({ kind: "settle", card: id });
     }
   }
-  if(p.general?.versionKey==="msgs-3120-classic")guanAfterUse(g,p,list);
+  fieldAfterUse(g,p,list);
   if(ask)g.stack.push({kind:"raidAim",use:u,open:true});
   else schedule(g,list.reverse().map(target=>({...u,target})));
   if(g.scenario.training){
@@ -159,7 +158,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
     emit(g,{type:"skill",actor,name:"急袭"});
   if(!prepaid)for (const id of physical) move(g,id,detach(g,owner,id,id===physical[0]),table);
   emit(g, { type: "play", actor, card, target: u.target, as: u.as, extra: u.extra });
-  usedA(g);
+  observeCard(g);
   used14393(g,u);
   observeUse(g,actor);
   if(g.h109c)fumanUse(g);

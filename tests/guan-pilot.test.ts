@@ -1,7 +1,7 @@
 import {expect,test} from "nsh/test";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
 import {newMatch} from "../engine/index.ts";
-import {guan,zhengrong,hongju,qingce,tallyHonor,honorTargets,honorCard,awaken,exchangeHonor,clearHonor} from "../engine/abilities/guan-binding.ts";
+import {guan,zhengrong,hongju,qingce,tallyHonor,honorTargets,honorCard,awaken,exchangeHonor,clearHonor} from "./guan-reference.ts";
 
 const mode=pilotIdentity(5,guan);
 const own={versionKey:guan,skills:[zhengrong.key,hongju.key],mode:"identity",owner:4,actor:4,phase:"play",alive:true,revealed:true,revision:8};

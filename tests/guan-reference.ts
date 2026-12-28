@@ -1,6 +1,6 @@
 // #60 b27aeb58, 3120@26745. Reuse the same seat and ownership contract.
-import type {Window,Seat} from "./kuai-binding.ts";
-import {owns,ownPlay} from "./kuai-binding.ts";
+import type {Window,Seat} from "../engine/abilities/kuai-binding.ts";
+import {owns,ownPlay} from "../engine/abilities/kuai-binding.ts";
 export const guan="msgs-3120-classic";
 const skill=(versionKey:string,id:string,title:string)=>({versionKey,id,title,key:versionKey+"/"+id});
 export const zhengrong=skill(guan,"sk-3121","征荣"),hongju=skill(guan,"sk-3122","鸿举"),qingce=skill(guan,"sk-3123","清侧");

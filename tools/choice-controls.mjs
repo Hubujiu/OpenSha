@@ -5,22 +5,26 @@ import {certify} from "../engine/kernel.ts";
 
 // Keep the entire authenticated prefix and the original ledger. Substitute
 // another legal local index, so checking only bounds cannot reject the trace.
-export function checkOfferChoices(trace,label,probes){
+export const checkOfferChoices=(trace,label,probes)=>checkChoices(trace,label,probes,"offer",
+  /Paid selection, response and settlement authority/,/invalid paid selection, response or settlement/);
+export const checkFieldChoices=(trace,label,probes)=>checkChoices(trace,label,probes,"field",
+  /Attached card choice and settlement authority/,/invalid attached card choice or settlement/);
+function checkChoices(trace,label,probes,slot,local,formal){
   for(const [revision,stage] of probes){
     const altered=structuredClone({initial:trace.initial,moves:trace.moves.slice(0,revision+1)});
     const before=altered.moves[revision-1].next;
     const {action,next}=altered.moves[revision];
-    assert.equal(before.pilot.offer.stage,stage);
+    assert.equal(before.pilot[slot].stage,stage);
     assert(before.count>1);assert.equal(action.kind,0);
     assert.doesNotThrow(()=>certify(before,next,action));
     action.choice=(action.choice+1)%before.count;
-    assert.throws(()=>certify(before,next,action),/Paid selection, response and settlement authority/);
-    const path=".nsh/verify/offer-"+label+"-"+revision+".ndjson";
+    assert.throws(()=>certify(before,next,action),local);
+    const path=".nsh/verify/"+slot+"-"+label+"-"+revision+".ndjson";
     writeFileSync(path,JSON.stringify(altered)+"\n");
     const r=spawnSync("formal/.lake/build/bin/rules"+(process.platform==="win32"?".exe":""),["prefix",path],{encoding:"utf8"});
     if(r.error)throw r.error;
     assert.equal(r.status,1,r.stderr);
-    assert.match(r.stderr,/invalid paid selection, response or settlement/);
+    assert.match(r.stderr,formal);
   }
   console.log("Rejected "+probes.length+" in-range "+label+" substitutions in TS and Lean.");
 }

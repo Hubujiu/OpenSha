@@ -1,3 +1,4 @@
+import OpenSha.FieldBook
 import OpenSha.OfferBook
 import OpenSha.SetBook
 import OpenSha.TransferBook
@@ -102,6 +103,30 @@ def rejected : Json := Json.mkObj [("accepted", toJson false)]
 def process (json : Json) : Except String Json := do
   let domain ← json.getObjValAs? String "domain"
   match domain with
+  | "fieldBudget" =>
+    let v ← json.getObjValAs? String "version"
+    let flags ← json.getObjValAs? (List String) "flags"
+    let play ← json.getObjValAs? Bool "play"
+    let n ← json.getObjValAs? Nat "n"
+    let base ← json.getObjValAs? Nat "base"
+    return accepted (Json.mkObj [("bonus",toJson (Field.bonus v flags)),
+      ("limit",toJson (Field.allowance v n)),("quota",toJson (Field.quotaBase base (Field.penalty flags) play)),
+      ("hidden",toJson ((Field.store v).any (·.hidden)))])
+  | "fieldUnlock" =>
+    let key ← json.getObjValAs? String "key"
+    let some a := Field.byGrant key | return rejected
+    let n ← json.getObjValAs? Nat "n"
+    let dead ← json.getObjValAs? Nat "dead"
+    let spent ← json.getObjValAs? Bool "spent"
+    let flags ← json.getObjValAs? (List String) "flags"
+    let board ← json.getObjValAs? Bool "board"
+    return accepted (toJson [Field.eligible a n dead,Field.allowed a n spent flags board])
+  | "fieldSwap" =>
+    let fs ← json.getObjValAs? (List Nat) "fields"
+    let hand ← json.getObjValAs? (List Nat) "hand"
+    let given ← json.getObjValAs? (List Nat) "given"
+    let taken ← json.getObjValAs? (List Nat) "taken"
+    return accepted (toJson (Field.exchange fs hand given taken))
   | "offerBranch" =>
     let id ← json.getObjValAs? Nat "id"
     let bits ← json.getObjValAs? (List Bool) "bits"

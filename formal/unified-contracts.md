@@ -267,3 +267,19 @@ must pass safety and liveness checks and find the expected counterexamples
 when serial authentication or active-key exclusion is removed. The full
 runtime's refinement into that model remains a separate obligation; passing
 TLC is not used as a substitute for the independent runtime gate.
+
+## Attached cards and granted actions
+
+`FieldSpec.lean` proves the exact scope of evasion, selection ownership and
+distinctness, addition and removal of one attachment, saturated allowance,
+per-card bonuses, a strict hand comparison, prerequisites and the once per
+phase grant. Equal matching requires disjoint original cards from both zones.
+`FieldBook.lean` is built from the validated declarations with unique source
+and grant keys. `FieldReplay.lean` reconstructs the ordered private menus,
+including the card, board target and price of a granted action. Intermediate
+selections require a neutral transition. A committed action must explain the
+actual transfer endpoints, recipient of a synchronous draw and the cost of
+awakening. Eighteen substitutions of another in-range command exercise both
+the runtime and the independent checker. The finite differential covers 2,100
+budget cases, 1,120 thresholds and grants, and 4,500 exchange cases. The host
+remains responsible for scheduling the original evasion and damage notifications.

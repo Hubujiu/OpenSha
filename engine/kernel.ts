@@ -1,3 +1,4 @@
+import {collection,fieldLimit,thresholdFor} from "./skill-dsl/field-book.ts";
 import {queuedDraws} from "./atomic/distribution.ts";
 import {offerMatches,offerView} from "./atomic/offer-check.ts";
 import {setReceipt,setMatches,rankMatches} from "./atomic/set-check.ts";
@@ -10,7 +11,7 @@ import {visible} from "./intent.ts";
 import {ruleIdentity} from "../content/identity-pool.ts";
 import {equipmentMatches} from "./atomic/equipment-reply.ts";
 import {offerById} from "./skill-dsl/offer-book.ts";
-import {honorGate} from "./abilities/guan-check.ts";
+import {attachedGate,fieldMatches,fieldView} from "./atomic/field-check.ts";
 import {qianMatches} from "./abilities/qian-shixia-check.ts";
 import {gateMatches} from "./atomic/gate-check.ts";
 import {yangBorrowMatches} from "./abilities/yang-borrow-check.ts";
@@ -76,7 +77,7 @@ export function project(g: Game) {
       returned:p.spent?.includes("msgs-3004-classic/sk-3642")??false,
       patients:g.h108a?.owner===i?g.h108a.patients:[],aiding:g.h108a?.owner===i && g.h108a.offer==="aid",
       ...(p.escrow?.length?{escrow:[...p.escrow]}:{}),
-      fields:[...p.fields??[]], awakened:p.spent?.some(k=>k==='msgs-263-classic/sk-265'||k==='msgs-3120-classic/sk-3122')??false,
+      fields:[...p.fields??[]], awakened:p.spent?.some(k=>k===thresholdFor(p.general?.versionKey)?.key)??false,
       hand:p.hand, equipment:Object.values(p.equipment), storage:p.storage,
       delays:p.delays.map(d=>d.card),
       delayKinds:p.delays.map(d=>["乐不思蜀","兵粮寸断","闪电"].indexOf(d.as ?? g.scenario.cards[d.card].name)),
@@ -113,7 +114,7 @@ export function project(g: Game) {
       return step?.kind==="cai"&&step.stage==="commit"&&step.action.type==="play"&&step.action.as===memory.names[memory.next]?[step.action.card]:[];
     })}:undefined;
   const waiting=queuedDraws(g);
-  const group=setReceipt(first),offerTicket=offerView(g,first);
+  const group=setReceipt(first),offerTicket=offerView(g,first),field=fieldView(g,first);
   const transfer=q?.kind==="pick"?transferTicket(first,q.options):undefined;
   const held=suspended(first);
   const zhenNext=g.stack.find(e=>e.kind==="zhen"&&e.stage==="next");
@@ -135,6 +136,7 @@ export function project(g: Game) {
       ...(group?{group}:{}),
       ...(waiting.length?{queuedDraws:waiting}:{}),
       ...(g.visits?.length?{visits:g.visits}:{}),
+      ...(field?{field}:{}),
       ...(offerTicket?{offer:offerTicket}:{}),
       ...(g.inspection?{inspection:g.inspection}:{}),
       ...(silenceTarget!=null?{silenceTarget}:{}),
@@ -296,7 +298,7 @@ const unique = (ids: number[] | string[]) => new Set<string | number>(ids).size 
 // The public harvest row aliases resolving cards; it never owns them.
 function allowance(s:Frame) {
   const p=s.people[s.actor];
-  const hp=Math.max(0,p?.hp??0)+(p?.general==="msgs-263-classic"?p.fields.length:p?.general==="msgs-2762-classic"?p.cap:0)+(p?.general==="msgs-14393-classic"&&s.actor===s.owner?s.flags.filter(f=>f==="guansha/14393").length:0);
+  const hp=Math.max(0,p?.hp??0)+(p?.general==="msgs-2762-classic"?p.cap:fieldLimit(p?.general,p?.fields.length??0))+(p?.general==="msgs-14393-classic"&&s.actor===s.owner?s.flags.filter(f=>f==="guansha/14393").length:0);
   const limit=listens(s.book,"@handLimit") ? statQuery(s.book,rulesView(s),"@handLimit",s.actor,hp) : hp;
   return (p?.general==="msgs-12405-classic"&&s.actor===s.owner) || hasHandRules(s.book) || s.flags.some(f=>f.startsWith("andong/") || f.startsWith("msgs-4084-classic/sk-4086/"))?paymentSet(s,limit).allowance:limit;
 }
@@ -418,7 +420,7 @@ function locations(s: Frame) {
 const category = (z: number) => z < 3 ? z : z>=43 ? 7 : 3 + (z-3)%4;
 function permitsPile(s:Frame,z:number,id:number) {
   const p=s.people[z-43];
-  return p && (["msgs-1642-classic","msgs-263-classic","msgs-3990-classic","msgs-3998-classic","msgs-3120-classic"].includes(p.general) ||
+  return p && (!!collection(p.general) || p.general==="msgs-3998-classic" ||
     p.general!=="msgs-3776-classic" && catalog[id][2]===1 && s.people.some(t=>t.general==="msgs-3776-classic"));
 }
 // A single physical black basic discarded from this seat's hand is returned
@@ -816,7 +818,7 @@ export function certify(before: Frame, next: Frame, c: Command) {
   const dealing = before.prompt === 1 && next.prompt !== 1;
   for (let i=0;i<before.people.length;i++) {
     const p = before.people[i], q = next.people[i];
-    requireRule(honorGate(before,next,i),"honor routes");
+    requireRule(attachedGate(before,next,i),"honor routes");
     const released=(p.escrow??[]).filter(id=>!q.escrow?.includes(id));
     const posted=(q.escrow??[]).filter(id=>!p.escrow?.includes(id));
     const moved=(id:number,src:number,dst:number)=>next.transfers.some(m=>m.id===id&&m.src===src&&m.dst===dst&&!m.bottom);
@@ -830,9 +832,10 @@ export function certify(before: Frame, next: Frame, c: Command) {
     }
     requireRule(released.every(id=>q.life===2&&moved(id,attached(i),trash) ||
         moved(id,attached(i),table)&&next.people.some((_,j)=>moved(id,table,hand(j)))),"escrow settlement");
-    requireRule(p.awakened ? q.awakened && p.general===q.general && ["msgs-263-classic","msgs-3120-classic"].includes(q.general) :
-      !q.awakened || (["msgs-263-classic","msgs-3120-classic"].includes(q.general) && p.general===q.general &&
-        p.fields.length>=3 && q.changes.some(d=>d.kind===3 && d.amount===1)),"awakening");
+    const threshold=thresholdFor(q.general);
+    requireRule(p.awakened ? q.awakened && p.general===q.general && !!threshold :
+      !q.awakened || (!!threshold && p.general===q.general && p.fields.length>=threshold.require[1] &&
+        q.changes.some(d=>d.kind===3 && d.amount===threshold.cost[1])),"awakening");
     let current: Vitals = p;
     if (dealing) {
       requireRule(p.life === 0 && (q.base === 3 || q.base === 4),"draft health");
@@ -858,6 +861,7 @@ export function certify(before: Frame, next: Frame, c: Command) {
   requireRule(supplyTargetsMatch(before,next,c),"Han supply exact pending target");
   requireRule(equipmentMatches(before,next,c),"exact Yue end window, physical cost and exclusive source outcome");
   requireRule(offerMatches(before,next,c),"Paid selection, response and settlement authority");
+  requireRule(fieldMatches(before,next,c),"Attached card choice and settlement authority");
   requireRule(setMatches(before,next,c),"Ordered selection, price or equal return");
   requireRule(rankMatches(before,next,c),"Single-use rank history");
   requireRule(transferMatches(before,next,c),"Physical response allocation, charged gift and follow-up");

@@ -14,11 +14,11 @@ export function setReceipt(first:Effect|undefined):Receipt|undefined{
 }
 const eq=(xs:readonly number[],ys:readonly number[])=>xs.length===ys.length&&xs.every((x,i)=>x===ys[i]);
 const hand=(i:number)=>3+4*i;
-function neutral(s:Frame,t:Frame){
+export function neutral(s:Frame,t:Frame){
   return !t.transfers.length&&t.turn===s.turn&&t.phase===s.phase&&t.actor===s.actor&&
     t.flags.length===s.flags.length&&t.flags.every((f,i)=>f===s.flags[i])&&s.people.every((p,i)=>{
       const q=t.people[i];return !q.changes.length&&!q.edits.length&&q.hp===p.hp&&q.life===p.life&&q.cap===p.cap&&
-        eq(q.hand,p.hand)&&eq(q.equipment,p.equipment)&&eq(q.storage,p.storage)&&eq(q.delays,p.delays);
+        eq(q.fields,p.fields)&&eq(q.hand,p.hand)&&eq(q.equipment,p.equipment)&&eq(q.storage,p.storage)&&eq(q.delays,p.delays);
     });
 }
 export function selection(s:Frame,a:SetAction,w:Receipt){

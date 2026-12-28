@@ -1,3 +1,4 @@
+import {checkFieldChoices} from "./choice-controls.mjs";
 import {trackPilot,reportPilot} from "./hero-evidence.mjs";
 import {spawnSync} from "node:child_process";
 import {readFileSync,mkdirSync,writeFileSync} from "node:fs";
@@ -91,6 +92,9 @@ for(const {name,versionKey:version,mode} of cases){
     pick.action.choice=9999;
     run(bad,"verify",true);
     run(trace,"verify");
+    if(version==="msgs-3990-classic"&&seed===1)checkFieldChoices(trace,version,[[64,"select"],[71,"select"]]);
+    if(version==="msgs-263-classic"&&seed===139)checkFieldChoices(trace,version,[
+      [35,"accept"],[36,"deposit"],[146,"reward"],[148,"grant"],[214,"grant"]]);
     assert.ok(evidence.length);
   }
   for(const key of mode.identity.generals.at(-1).skills){

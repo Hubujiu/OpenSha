@@ -1,3 +1,4 @@
+import OpenSha.FieldBook
 import OpenSha.QueryBook
 import OpenSha.Ruleset.Contract
 import OpenSha.Ruleset.Observation
@@ -356,6 +357,15 @@ structure SetTicket where
   targets : List Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
+structure FieldWindow where
+  id : Nat
+  stage : String
+  bound : Nat
+  given : List Nat
+  taken : List Nat
+  menu : List (List Nat)
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
 structure OfferWindow where
   id : Nat
   stage : String
@@ -389,6 +399,7 @@ structure Inspection where
 structure Pilot where
   queuedDraws? : Option (List DrawTask) := none
   visits? : Option (List DistributionVisit) := none
+  field? : Option FieldWindow := none
   offer? : Option OfferWindow := none
   inspection? : Option Inspection := none
   group? : Option SetTicket := none
@@ -598,7 +609,7 @@ def rulesView (s : Frame) : Ruleset.View :=
 the last-hand reaction out of the countdown. No cap is applied to damage. -/
 def pileBonus (s : Frame) : Nat :=
   match s.people[s.actor]? with
-    | some p => if p.general == "msgs-263-classic" then p.fields.length else if p.general == "msgs-2762-classic" then p.cap else if p.general == "msgs-14393-classic" && s.actor == s.owner then (s.flags.filter (· == "guansha/14393")).length else 0
+    | some p => if p.general == "msgs-2762-classic" then p.cap else if p.general == "msgs-14393-classic" && s.actor == s.owner then (s.flags.filter (· == "guansha/14393")).length else Field.allowance p.general p.fields.length
     | none => 0
 
 def baseAllowance (s : Frame) : Int :=

@@ -1,3 +1,4 @@
+import {allowedGrant,fieldBonus,fieldQuota,grantFor} from "./skill-dsl/field-book.ts";
 import {offerFor,rangeFlag,temporaryRange} from "./skill-dsl/offer-book.ts";
 import type {Offer} from "./skill-dsl/offers.ts";
 import {rankFor,rankRelation,setAction,seatFits,setReady,selectedOrder} from "./skill-dsl/set-book.ts";
@@ -104,11 +105,10 @@ export function setAllowed(s:Frame,a:SetAction){
 }
 function quotaBonus(s:Frame){
   const p=s.people[s.owner];
-  return p.general==="msgs-3990-classic"?s.flags.filter(f=>f==="feng/3990").length:
-    transferAt("useEnd",p.general)?s.pilot.extra:0;
+  return fieldBonus(p.general,s.flags)??(transferAt("useEnd",p.general)?s.pilot.extra:0);
 }
 function quotaBase(s:Frame){
-  return Number(!(s.phase===3 && s.flags.includes("sidi/1642")))+quotaBonus(s);
+  return fieldQuota(s.flags,s.phase===3,1)+quotaBonus(s);
 }
 function quota(s:Frame,costs:number[]){
   const p=s.people[s.owner],base=quotaBase(s);
@@ -270,9 +270,9 @@ function activate(s: Frame, p: Person, name: string) {
   if(name==="msgs-3101-classic/sk-3103")return p.general==="msgs-3101-classic" && s.actor===s.owner && s.phase===3;
   if(name===musterSkill.key)return p.general===commandHero && !s.pilot.spent && s.actor===s.owner &&
     s.people.some(t=>t.life===0 && t.equipment.length<5);
-  if(name==="msgs-3120-classic/sk-3123")return p.general==="msgs-3120-classic" && s.actor===s.owner && s.phase===3 && p.awakened && p.fields.length>0 &&
-    s.people.some(t=>t.life===0 && (t.equipment.length>0 || t.delays.length>0));
-  if(name==="msgs-263-classic/sk-273")return p.general==="msgs-263-classic" && s.actor===s.owner && p.awakened && p.fields.length>0;
+  const field=grantFor(name);
+  if(field)return p.general===field.versionKey&&s.actor===s.owner&&s.phase===3&&
+    allowedGrant(field,p.fields.length,p.awakened,s.flags,s.people.some(t=>t.life===0&&(t.equipment.length>0||t.delays.length>0)));
   const group=setAction(name);
   if(group)return setAllowed(s,group);
   const offer=offerFor(name);

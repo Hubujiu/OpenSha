@@ -1,3 +1,4 @@
+import {checkFieldChoices} from "./choice-controls.mjs";
 import {trackPilot,reportPilot} from "./hero-evidence.mjs";
 import {spawnSync} from "node:child_process";
 import {mkdirSync,readFileSync,writeFileSync} from "node:fs";
@@ -19,7 +20,7 @@ function verify(key,traces,negative=null){
 }
 import {legalActions} from "../engine/index.ts";
 import {guanDecision} from "../tests/guan.ts";
-import {guan,hongju,qingce,zhengrong} from "../engine/abilities/guan-binding.ts";
+import {guan,hongju,qingce,zhengrong} from "../tests/guan-reference.ts";
 import {pilotSpeech} from "../ui/hero-voice.ts";
 import {createHash} from "node:crypto";
 import {execFileSync} from "node:child_process";
@@ -127,7 +128,9 @@ while(m.state.prompt && m.state.revision<500){
       reject(e,{}, {kind:"draft",actor:seat});
       reject({...e,actor:0});
       const step=q.options[a.index].steps[0];
-      assert.equal(step.stage,"clear");
+      assert.equal(step.kind,"field");
+      assert.equal(step.id,1000006);
+      assert.equal(step.stage,"grant");
       assert.ok(p.fields.includes(step.card)&&!r.fields.includes(step.card));
       assert.ok(t.discardPile.includes(step.card)&&t.discardPile.includes(step.discard));
       assert.ok(r.spent.includes(hongju.key));
@@ -163,6 +166,8 @@ assert.equal(report.restored.length,11);
 assert.equal(report.refusals.length,11);
 resume(m);
 verify(guan,[trace]);
+checkFieldChoices(trace,guan,[[43,"sample"],[254,"exchange"],[255,"exchange"],[256,"exchange"],
+  [258,"grant"],[260,"grant"],[262,"grant"],[272,"grant"]]);
 const counterexamples=[
   [43,"wrong-seat",x=>x.action.actor=0],
   [43,"bad-deposit",x=>x.next.transfers.find(m=>m.dst===47).src=1],
@@ -196,6 +201,28 @@ const previousTrace=structuredClone(trace),stock=legacyStockMigration.source;
 for(const frame of [previousTrace.initial,...previousTrace.moves.map(x=>x.next)]){
   assert.deepEqual(frame.book,[...stock.rules,...legacyStockMigration.addedRules],"#60 unexpected stock-rule delta");
   frame.book=frame.book.slice(0,stock.rules.length);
+  // The historical wire has no attached-card receipt. Verify the entire
+  // extension from the original zones, command order and private reservation
+  // before hashing every pre-existing field with the frozen #60 digest.
+  const rev=frame.revision,people=frame.people,p=people[seat];
+  const expectWindow=(id,stage,menu,given=[],taken=[])=>{
+    assert.equal(frame.actor,seat);assert.equal(frame.prompt,2);assert.equal(frame.count,menu.length);
+    assert.deepEqual(frame.pilot.field,{id,stage,bound:0,given,taken,menu});
+    delete frame.pilot.field;
+  };
+  if([43,176,243,270].includes(rev)){
+    expectWindow(1000005,"sample",people.flatMap((t,i)=>i!==seat&&t.life===0&&
+      (t.hand.length||t.equipment.length)?[[i+1]]:[]));
+  }else if([254,255,256].includes(rev)){
+    const given=rev===254?[]:[69],taken=rev===256?[19]:[];
+    const menu=rev===255?p.fields.map(id=>[id+1]):[...p.hand.filter(id=>!given.includes(id)).map(id=>[id+1]),[0]];
+    expectWindow(1000006,"exchange",menu,given,taken);
+  }else if([258,260,262,272].includes(rev)){
+    const menu=people.flatMap((t,i)=>t.life===0?[...t.equipment,...t.delays].flatMap(
+      id=>p.fields.map(card=>[card+1,i+1,id+1])):[]);
+    expectWindow(1000006,"grant",[...menu,[]]);
+  }else assert.equal("field" in frame.pilot,false);
+
 }
 assert.equal(canonicalDigest(previousTrace),legacyExpected.canonicalTraceSha256,"#60 original wire behavior changed");
 const {rules:currentRules,...stateWithoutRules}=m.state;

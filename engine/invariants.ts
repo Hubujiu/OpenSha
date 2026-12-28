@@ -1,3 +1,4 @@
+import {collection} from "./skill-dsl/field-book.ts";
 import { supported } from "./abilities/defiance.ts";
 import type { Game } from "./model.ts";
 import { fallback, discardOptions, legalActions, sameAction } from "./rules.ts";
@@ -37,7 +38,7 @@ export function checkState(g: Game) {
     check((p.escrow?.length??0)===(deposit?.cards.length??0) &&
       (!deposit || (g.players[deposit.owner]?.general?.versionKey==="msgs-3776-classic" &&
        deposit.cards.every((id,j)=>p.escrow?.[j]===id && g.scenario.cards[id].suit==="♥"))),"invalid deposit");
-    check(!p.fields?.length || !!g.scenario.training || ["msgs-1642-classic","msgs-263-classic","msgs-3990-classic","msgs-3998-classic","msgs-3120-classic"].includes(p.general?.versionKey??""), "unexpected attachment");
+    check(!p.fields?.length || !!g.scenario.training || !!collection(p.general?.versionKey) || p.general?.versionKey==="msgs-3998-classic", "unexpected attachment");
     check(!p.storage.length || p.equipment.treasure != null, "missing treasure");
     check(Number.isInteger(p.hp) && Number.isInteger(p.maxHp) && p.maxHp >= 0 &&
       p.hp <= p.maxHp && ((p.hp > 0) === (p.life === "alive") || p.life==="alive" && supported(g,p)), "life and hp");

@@ -1,10 +1,9 @@
 import type {Game,Option} from "../model.ts";
 import {pip} from "../cards.ts";
 import {pick} from "../zones.ts";
-import {options3990,tuifeng,prepare3990} from "./msgs-3990.ts";
 import {ambushNames,match3998,ambush3998,choices4000,benyu,shefu} from "./msgs-3998.ts";
 
-type Stage={step:"feng"|"ben";cards:number[];done?:boolean;pass?:boolean}|{step:"cancel";accept:boolean}|
+type Stage={step:"ben";cards:number[];done?:boolean;pass?:boolean}|{step:"cancel";accept:boolean}|
   {step:"set";name?:string;card?:number};
 export type LCStep={kind:"lc";actor:number}&Stage;
 function option(actor:number,stage:Stage,label:string,priority=1,card?:number):Option{
@@ -18,13 +17,11 @@ export function damageLC(g:Game){
   const e=g.stack.at(-1);
   if(g.prompt || e?.kind!=="afterDamage" || e.reaction || "lcDone" in e)return;
   const actor=e.actor;
-  if(options3990(g,actor).length)lcStep(g,{kind:"lc",actor,step:"feng",cards:[]});
-  else if(choices4000(g,actor))lcStep(g,{kind:"lc",actor,step:"ben",cards:[]});
+  if(choices4000(g,actor))lcStep(g,{kind:"lc",actor,step:"ben",cards:[]});
 }
 export function phaseLC(g:Game){
   const e=g.stack.at(-1),actor=g.turn.seat;
   if(g.prompt || e?.kind!=="phaseBody" || "lcDone" in e)return;
-  if(e.phase==="prepare")prepare3990(g,actor);
   if(e.phase!=="end")return;
   const names=ambushNames(g,actor);
   if(names.length)pick(g,actor,"设伏 · 记录牌名",[
@@ -56,17 +53,16 @@ export function lcStep(g:Game,e:LCStep){
   if(frame?.kind!=="afterDamage")throw Error("Missing injury window");
   const {cards,done}=e;
   const opts=choices4000(g,actor);
-  const pool=step==="feng"?options3990(g,actor):opts?.cards??[];
-  const min=step==="feng"?1:opts?.min??0;
-  const max=step==="feng"?Math.min(frame.amount,pool.length):pool.length;
+  const pool=opts?.cards??[];
+  const min=opts?.min??0;
+  const max=pool.length;
   if(done || cards.length && cards.length===max){
-    if(step==="feng")tuifeng(g,actor,g.revision,e.pass?null:cards);
-    else benyu(g,actor,g.revision,e.pass?null:cards);
+    benyu(g,actor,g.revision,e.pass?null:cards);
     return;
   }
   const choices=pool.filter(id=>!cards.includes(id)).map(id=>
     option(actor,{step,cards:[...cards,id]},title(g,id),1,id));
   if(cards.length>=min)choices.push(option(actor,{step,cards,done:true},opts?.draw?"摸牌":"确认",2));
   choices.push({label:"放弃",priority:0,steps:[{kind:"lc",actor,step,cards:[],done:true,pass:true}]});
-  pick(g,actor,step==="feng"?"推锋 · 置牌":opts?.draw?"贲育 · 补牌":"贲育 · 弃置至少"+min+"张手牌",choices);
+  pick(g,actor,opts?.draw?"贲育 · 补牌":"贲育 · 弃置至少"+min+"张手牌",choices);
 }

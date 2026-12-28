@@ -11,6 +11,8 @@ export type EventCapability = "recordChoice"|"sampleOwned"|"useEquipment"|"shiel
   "ifHandBelow"|"turnOver"|"giveUpTo"|"choose"|"claim"|"take"|"arrangeTop"|"judge"|"turnBonus"|
   "distribute"|"nextPoint"|"again"|"resolveStrike"|"resumeUse";
 
+export type FieldCapability="afterEvade"|"deposit"|"releaseField"|"subtractAttack"|"drawPer"|"extraAttackPer"|"upToPoints"|"fieldLimit"|"fieldThreshold"|"grantAction"|"ifMoreHand"|"targetsOther"|"discardBoard"|"swapEqual";
+
 export type OfferCapability="canDuel"|"forceOwned"|"replyAttack"|"equipmentReply"|"noReply"|"otherFamily"|"usageFlag"|"discardViewed"|"distanceOne"|"hasDodge"|"inspectHand"|"postPriceHigher"|"virtualUse"|"turnTarget";
 
 export type SetCapability="seatOrder"|"release"|"faceUp"|"searchRank"|"priceColor"|"rememberRank"|"multiple"|"divisor"|"returnEqual";
@@ -26,7 +28,7 @@ export type HistoryCapability = "countUse"|"onCount"|"atClose"|"denyResponse"|"a
 
 export type Capability = Readonly<{
   id:string;
-  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability|ChallengeCapability|InterceptCapability|TransferCapability|SetCapability|OfferCapability;
+  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability|ChallengeCapability|InterceptCapability|TransferCapability|SetCapability|OfferCapability|FieldCapability;
   reads:readonly string[];
   writes:readonly string[];
   suspends:boolean;
@@ -35,6 +37,34 @@ export type Capability = Readonly<{
 }>;
 
 const definitions:Capability[]=[
+  {id:"trigger.afterEvade",operation:"afterEvade",reads:["dodge","owner","turn","sequence","flags"],writes:["choice","flags"],suspends:true,
+    contracts:["OpenSha.Field.evade_guard"],boundary:"Accept a single physical or trusted virtual evasion for its owner or the active seat."},
+  {id:"cards.deposit",operation:"deposit",reads:["origin","cards"],writes:["table","fields","transfers"],suspends:false,
+    contracts:["OpenSha.Field.attached_increases"],boundary:"Move from one physical zone through the table into an attached pile."},
+  {id:"cards.releaseField",operation:"releaseField",reads:["fields"],writes:["fields","table","discard","transfers"],suspends:false,
+    contracts:["OpenSha.Field.remove_only_owned"],boundary:"Detach a chosen attached card or the whole pile before the following effect."},
+  {id:"quota.subtractAttack",operation:"subtractAttack",reads:["flags","phase","budget"],writes:[],suspends:false,
+    contracts:["OpenSha.Field.saturating_budget"],boundary:"Subtract each live attack restriction once and saturate at zero."},
+  {id:"cards.drawPer",operation:"drawPer",reads:["count","coefficient","deck"],writes:["hand","deck","transfers"],suspends:true,
+    contracts:["OpenSha.Field.draw_total"],boundary:"Multiply by the original count before moving cards or resolving the awarded draw."},
+  {id:"quota.extraAttackPer",operation:"extraAttackPer",reads:["flags","phase","coefficient"],writes:[],suspends:false,
+    contracts:["OpenSha.Field.extra_count"],boundary:"Count only release flags from the active program."},
+  {id:"choice.upToPoints",operation:"upToPoints",reads:["damage","hand","equipment"],writes:["choice"],suspends:true,
+    contracts:["OpenSha.Field.bounded_selection"],boundary:"Use the unresolved amount, distinct owned cards and an optional early finish."},
+  {id:"limit.fieldLimit",operation:"fieldLimit",reads:["fields","loadout"],writes:[],suspends:false,
+    contracts:["OpenSha.Field.limit_bonus"],boundary:"Add exactly the number of attached cards for an active limit modifier."},
+  {id:"filter.fieldThreshold",operation:"fieldThreshold",reads:["phase","fields","dead","spent"],writes:[],suspends:false,
+    contracts:["OpenSha.Field.threshold_members"],boundary:"Check the declared minimum pile, deaths and unspent source at preparation."},
+  {id:"grant.grantAction",operation:"grantAction",reads:["source","spent","flags"],writes:["spent","health"],suspends:true,
+    contracts:["OpenSha.Field.grant_requires_source","OpenSha.Field.once_per_phase"],boundary:"Bind the action to its original source, lifetime and maximum health cost."},
+  {id:"filter.ifMoreHand",operation:"ifMoreHand",reads:["source","target","hand"],writes:[],suspends:false,
+    contracts:["OpenSha.Field.strictly_more"],boundary:"Compare hand sizes only after drawing, including when targeting the owner."},
+  {id:"history.targetsOther",operation:"targetsOther",reads:["owner","targets","phase"],writes:["useCount"],suspends:false,
+    contracts:["OpenSha.Field.counts_other"],boundary:"Count a multi-target use once exactly when another seat was targeted."},
+  {id:"cards.discardBoard",operation:"discardBoard",reads:["fields","equipment","delays"],writes:["discard","transfers"],suspends:true,
+    contracts:["OpenSha.Field.board_price"],boundary:"Require a live target and an actual equipment or delay after paying from attachments."},
+  {id:"cards.swapEqual",operation:"swapEqual",reads:["fields","hand","choice"],writes:["hand","fields","transfers"],suspends:true,
+    contracts:["OpenSha.Field.matching_ownership","OpenSha.Field.matching_size"],boundary:"Validate both disjoint sides of an equal exchange against the original two zones."},
   {id:"filter.canDuel",operation:"canDuel",reads:["life","hand","permissions"],writes:[],suspends:false,
     contracts:["OpenSha.Offer.first_match"],boundary:"Check duel eligibility after discard reactions and before the virtual use."},
   {id:"choice.forceOwned",operation:"forceOwned",reads:["hand","equipment","target"],writes:["prompt","continuations"],suspends:true,

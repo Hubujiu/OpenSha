@@ -99,9 +99,10 @@ def startingVitals (deal : Bool) (size : Nat) (p q : Person) : Health.Vitals :=
   else p.vitals
 
 def awakenedOK (p q : Person) :=
-  if p.awakened then q.awakened && p.general == q.general && ["msgs-263-classic","msgs-3120-classic"].contains q.general
-  else !q.awakened || (["msgs-263-classic","msgs-3120-classic"].contains q.general && p.general == q.general &&
-    decide (3 ≤ p.fields.length) && q.changes.any (fun d => d.kind == 3 && d.amount == 1))
+  let src := Field.unlock q.general
+  if p.awakened then q.awakened && p.general == q.general && src.isSome
+  else !q.awakened || (p.general == q.general && src.any fun a =>
+    decide (a.minimum ≤ p.fields.length) && q.changes.any (fun d => d.kind == 3 && d.amount == a.cost))
 
 def grantSun (p q : Person) : Bool :=
   p.general == "msgs-3004-classic" && q.general == p.general && p.life == 0 && !p.returned && q.returned
@@ -445,11 +446,15 @@ def escrowGate (s t : Frame) (p q : Person) (i : Nat) : Bool :=
   released.all (fun id => q.life == 2 && moved id pile 1 ||
     moved id pile 2 && (List.range t.people.length).any (fun j => moved id 2 (3+4*j)))
 
-/-- Only 3120 has these attachment routes. Death cleanup remains the general inventory rule. -/
-def honorGate (s t : Frame) : Bool :=
+/-- Check the threshold at the answering frame, before later compulsory effects can move cards again. -/
+def attachedGate (s t : Frame) : Bool :=
   s.people.zipIdx.all fun (p,i) =>
     (t.people[i]?).any fun q =>
-      escrowGate s t p q i && if p.general != "msgs-3120-classic" then true else
+      let ready := (Field.unlock p.general).any fun a =>
+        Field.eligible a p.fields.length (s.people.filter (·.life == 2)).length
+      let window := s.actor == i && s.owner == i && s.phase == 0 && s.prompt == 2 && p.life == 0
+      escrowGate s t p q i && (p.awakened || !q.awakened || (ready && window)) &&
+      if !(Field.store p.general).any (·.listen == "playUse") then true else
       let pile := 43+i
       let controlled := s.actor == i && s.owner == i && s.prompt == 2 && p.life == 0
       let moved := fun id src dst => t.transfers.contains ⟨id,src,dst,false⟩
@@ -458,8 +463,7 @@ def honorGate (s t : Frame) : Bool :=
       if !p.awakened && q.awakened then
         let given := (t.transfers.filter (fun m => m.src == 2 && m.dst == pile)).map Routing.Move.id
         let taken := (t.transfers.filter (fun m => m.src == pile && m.dst == 2)).map Routing.Move.id
-        controlled && s.phase == 0 && s.people.any (·.life == 2) && given.length == taken.length &&
-        decide (given ++ taken).Nodup &&
+        controlled && s.phase == 0 && ready && Field.exchange p.fields p.hand given taken &&
         given.all (fun id => p.hand.contains id && moved id (3+4*i) 2) &&
         taken.all (fun id => p.fields.contains id && moved id 2 (3+4*i)) &&
         (if q.life == 2 then q.fields.isEmpty else
@@ -476,7 +480,7 @@ def honorGate (s t : Frame) : Bool :=
 
 def advances (s t : Frame) (c : Command) : Bool :=
   decide (advance.code.eval [s.revision,t.revision,s.turn,t.turn,s.phase,t.phase,s.owner,t.owner] = 1) &&
-  honorGate s t && sunWitness s t c && (s.roles == t.roles) && (s.first == t.first) && usageMatches s t && scheduled s t && deckOrder s t &&
+  attachedGate s t && sunWitness s t c && (s.roles == t.roles) && (s.first == t.first) && usageMatches s t && scheduled s t && deckOrder s t &&
   (s.people.zip t.people).zipIdx.all (fun (pair,i) => statusMatchesQian (inUse s c) (activeCards s t) pair.1 pair.2 (closingFlip s c pair.1) (xiaFlip s c pair.1) (xiaRestore s c pair.1) (offerFlip s c pair.1) (sunLiuFlip s c pair.1) (Chen.flip s t pair.1) (QianShixia.grant s t c i)) &&
   (s.people.zip t.people).all (fun pair => balanced (dealing s t) s.people.length pair.1 pair.2)
 
@@ -523,7 +527,7 @@ structure Transition (s : Frame) (e : Entry) : Prop where
   debited : Intent.debitOK s e.next e.action = true
   transfers : Inventory.Paid s e.next e.action
   clock : AdvanceOK s.revision e.next.revision s.turn e.next.turn s.phase e.next.phase s.owner e.next.owner
-  honor : honorGate s e.next = true
+  honor : attachedGate s e.next = true
   sun : sunWitness s e.next e.action = true
   roles : s.roles = e.next.roles
   lord : s.first = e.next.first

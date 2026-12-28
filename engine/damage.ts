@@ -1,3 +1,4 @@
+import {queuePoints} from "./atomic/fields.ts";
 import {recordDamage} from "./atomic/records.ts";
 import {ignoresArmor} from "./atomic/history.ts";
 import {aidWindow} from "./abilities/h108a.ts";
@@ -152,6 +153,7 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
     g.stack.push({kind:"h4b2",actor:e.source,stage:"reward",target:p.seat});
   if(g.scenario.training && e.counsel && e.source!=null && p.hp<=0)
     g.stack.push({kind:"counsel",actor:e.source,name:"赏功",target:p.seat});
+  queuePoints(g,p,amount);
   dzAfter(g,e,amount);
   g.stack.push({ kind: "afterDamage", actor: p.seat, source: e.source, amount, card: e.card, materials: e.materials,...(hitSeq===undefined?{}:{hitSeq}),...(mouTicket===undefined?{}:{mouTicket}) });
   if(g.contest) contestDamage(g,p,e.source,amount);

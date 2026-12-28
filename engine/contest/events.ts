@@ -1,3 +1,4 @@
+import {fieldQuota} from "../skill-dsl/field-book.ts";
 import { muted } from "../abilities/loadout.ts";
 import { cost } from "../abilities/payment.ts";
 import { nourished } from "../abilities/provisions.ts";
@@ -41,8 +42,8 @@ export function adapt(g:Game,p:Player,materials:readonly number[]) {
 }
 export function attackBudget(g:Game) {
   const extra=g.contest && g.first===g.turn.seat?planFor(g.scenario.contest!).hostAttack:0;
-  return Math.max(0,g.scenario.attackLimit+extra+Number(g.scenario.contest==="surge")+
-    (g.scenario.training?extendedAttack(g):0)-Number(g.turn.phase==="play" && g.turn.flags.includes("sidi/1642")));
+  return fieldQuota(g.turn.flags,g.turn.phase==="play",g.scenario.attackLimit+extra+Number(g.scenario.contest==="surge")+
+    (g.scenario.training?extendedAttack(g):0));
 }
 export function openingDraw(g:Game) {
   const k=g.scenario.contest;
