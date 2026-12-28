@@ -1,17 +1,17 @@
-name: Exact SP Jia Xu three-path combined host trial
+name: Exact SP Jia Xu three-path combined true verification
 on:
   push:
     branches: [coord/sp-jiaxu-combined-ci]
 permissions:
   contents: read
 jobs:
-  host:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+  fixed:
+    runs-on: windows-2025
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: d86f0d9e9e994cfb96c10f9bcd7bbe53e4ce03b4
+          ref: 0d0e8aaad1afffb87b09bb0ac587dcc2d5e879a2
           persist-credentials: false
           sparse-checkout: |
             engine
@@ -19,16 +19,73 @@ jobs:
             tools
             ui
             content
-            docs/tasks
+            formal
+            docs
+            art
+            style-review
+            tests
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 24.22.3
-      - name: Verify exact host bounded combined trial and previous real receipts
+      - name: Fixed true combined complete match
+        shell: pwsh
+        run: |
+          git rev-parse HEAD 'HEAD^{tree}'
+          if ((git rev-parse HEAD) -ne '0d0e8aaad1afffb87b09bb0ac587dcc2d5e879a2') { throw 'wrong checkout' }
+          node --experimental-strip-types tools/probe-sp-jiaxu-combined.mjs --fixed --capture
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install pinned NSH
+        run: ./tools/ci/install.ps1 -Job code
+      - name: Check separate and combined scopes
+        shell: pwsh
+        run: |
+          nsh check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach ($file in @("sp-jiaxu-combined-scope","zhenlue-scope","jianshu-scope","yongdi-hujia-scope","jinglue-roster-isolation")) {
+            nsh test --jobs 1 "tests/$file.test.ts"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - name: Install pinned Lean
+        run: ./tools/ci/install.ps1 -Job proof
+      - name: Build and audit
+        working-directory: formal
+        shell: pwsh
+        run: |
+          lake build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          lake env lean Audit.lean
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Actual complete combined and three prior independent replays
+        shell: pwsh
+        run: |
+          & formal/.lake/build/bin/rules.exe verify ".nsh/verify/sp-combined-2-left.trace.ndjson"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --experimental-strip-types tools/verify-yongdi-hujia.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --experimental-strip-types tools/verify-jianshu-native.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --experimental-strip-types tools/verify-zhenlue-native.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+  reverse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 0d0e8aaad1afffb87b09bb0ac587dcc2d5e879a2
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24.22.3
+      - name: Genuine bounded opposite ordering, no state fabrication
         shell: bash
         run: |
           git rev-parse HEAD 'HEAD^{tree}'
-          test "$(git rev-parse HEAD)" = "d86f0d9e9e994cfb96c10f9bcd7bbe53e4ce03b4"
-          node --experimental-strip-types tools/probe-sp-jiaxu-combined.mjs
-          node --experimental-strip-types tools/verify-yongdi-hujia.mjs --host
-          node --experimental-strip-types tools/verify-jianshu-native.mjs --host
-          node --experimental-strip-types tools/verify-zhenlue-native.mjs --host
+          test "$(git rev-parse HEAD)" = "0d0e8aaad1afffb87b09bb0ac587dcc2d5e879a2"
+          node --experimental-strip-types tools/probe-sp-jiaxu-combined.mjs --reverse
