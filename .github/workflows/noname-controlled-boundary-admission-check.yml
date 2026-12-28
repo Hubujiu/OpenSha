@@ -1,0 +1,78 @@
+name: Reviewed controlled boundary scope
+on:
+  push:
+    branches: [dot/noname-controlled-boundary-admission-check]
+    paths: ['.github/workflows/noname-controlled-boundary-admission-check.yml']
+permissions:
+  contents: read
+jobs:
+  exact-observation-scopes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 647d0ce3cdb854dc102e2d86ec0ea9824414e413
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: tools/noname-runtime-admission/
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Exact source evidence aggregate bytes and helper identities
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 647d0ce3cdb854dc102e2d86ec0ea9824414e413
+          test "$(git rev-parse HEAD^{tree})" = 85062a1036c19f533af43644d047127e69080753
+          repo="$RUNNER_TEMP/refs"
+          git init "$repo"
+          git -C "$repo" remote add origin https://github.com/Hubujiu/OpenSha.git
+          git -C "$repo" fetch --depth=1 --filter=blob:none --no-tags origin 4a36656f2c8e20ab8089c3745cfadfed07cbe925 b52dea392c66d9cd9b3236a574bada27299924e0 7d6ff057647368632b3a93e9c12b7e09dc3c2fd1 ac021a4a62c72da211dac7ef86fb9dcacb900912 62e1bcfe3c002dcfc010b67c4286840618e51e76 dd584d471068b4c2845b452e946bbacbcd6b6c08 ff659446b1e8e857d6cc38d235458c91df9c58eb 232481fdfb43622a219ec4b3bede5020dfcb46a0 322ad400e8fa919cdc537a102c2e2b7054a013d7
+          g(){ git -C "$repo" "$@"; }
+          test "$(g rev-parse '7d6ff057647368632b3a93e9c12b7e09dc3c2fd1^{tree}')" = d7cf29d5b36bb5eb4c882c7ad23d3dc927d65e54
+          test "$(g rev-parse 'ac021a4a62c72da211dac7ef86fb9dcacb900912^{tree}')" = a77b447835a70bfbd3e55c8959f52dfdbf115442
+          test "$(g rev-parse '62e1bcfe3c002dcfc010b67c4286840618e51e76:tools/noname-browser-replay/controlled-host-timer.mjs')" = 1b0e3791328c2f7eb49f75fe9b9ba2ceaa3d8b61
+          test "$(g rev-parse 'ac021a4a62c72da211dac7ef86fb9dcacb900912:tools/noname-identity-oracle/controlled-host-timer.mjs')" = 1b0e3791328c2f7eb49f75fe9b9ba2ceaa3d8b61
+          test "$(g rev-parse 'dd584d471068b4c2845b452e946bbacbcd6b6c08:tools/noname-browser-replay/controlled-host-microtask.mjs')" = 648d369dd70f9a0ec4a36e658c8a8030c6695cf0
+          test "$(g rev-parse 'ff659446b1e8e857d6cc38d235458c91df9c58eb:tools/noname-browser-replay/controlled-host-microtask.mjs')" = 648d369dd70f9a0ec4a36e658c8a8030c6695cf0
+          test "$(g rev-parse 'ac021a4a62c72da211dac7ef86fb9dcacb900912:tools/noname-identity-oracle/controlled-host-microtask.mjs')" = 648d369dd70f9a0ec4a36e658c8a8030c6695cf0
+          test "$(g rev-parse '232481fdfb43622a219ec4b3bede5020dfcb46a0:tools/noname-browser-raf/controlled-host-raf.mjs')" = 98331fd66b07f863638e71ddfedc0c9c68cd1ed0
+          test "$(g rev-parse 'ac021a4a62c72da211dac7ef86fb9dcacb900912:tools/noname-identity-oracle/controlled-host-raf.mjs')" = 98331fd66b07f863638e71ddfedc0c9c68cd1ed0
+          old="$RUNNER_TEMP/old-aggregate.json"; prod="$RUNNER_TEMP/prod-aggregate.json"; curr="$RUNNER_TEMP/controlled-aggregate.json"; micro="$RUNNER_TEMP/micro-receipt.json"
+          g show '4a36656f2c8e20ab8089c3745cfadfed07cbe925:docs/tasks/noname/Native-Identity-Two-Seat-Actual-Observation.json' > "$old"
+          g show 'b52dea392c66d9cd9b3236a574bada27299924e0:docs/tasks/noname/Native-Production-App-Tape-Observation.json' > "$prod"
+          g show '7d6ff057647368632b3a93e9c12b7e09dc3c2fd1:docs/tasks/noname/Native-Controlled-Production-Boundary-Observation.json' > "$curr"
+          g show '322ad400e8fa919cdc537a102c2e2b7054a013d7:docs/tasks/noname/Native-Microtask-Host-Receipt.json' > "$micro"
+          test "$(g hash-object "$old")" = 11df20e8091cea1746565d57e75b998a451c31b7
+          test "$(g hash-object "$prod")" = 0da54ec63b9ae994051ac2be49e9f327ce258af8
+          test "$(g hash-object "$curr")" = c7cf11e93b785e8253cb77185e69d517ec7bdd5a
+          test "$(g hash-object "$micro")" = 1a5025a11d1b7794ecc747d894e361a77586c6c7
+          printf '%s  %s\n%s  %s\n%s  %s\n%s  %s\n' 17b31432f4d6ff95378df896a93bc2e0043358013715d5bfdf44b8f847b5ae43 "$old" e68a5d732cd520f6e76a77464315b77f55c3c3449644af7057fdd41b7f4d233a "$prod" 0c1a860d2e4494f240bfb53caa3c09c52bf9074779e4453b069556e762b0aea1 "$curr" ba41c841a47995301e29ca95d658c972543cdf103e129bcbc2cd8fc842b4d9a0 "$micro" | sha256sum -c -
+          printf 'IDENTITY_AGGREGATE=%s\nPRODUCTION_APP_AGGREGATE=%s\nCONTROLLED_BOUNDARY_AGGREGATE=%s\n' "$old" "$prod" "$curr" >> "$GITHUB_ENV"
+      - name: All reviewed scopes and negative controls, hold production
+        env:
+          REVIEWED_SOURCE_RUNTIME_SHA256: '5bd3b95611b6d800e8377f778060e58e0cf7362ddeb0fb65b965524c024dd779'
+          REVIEWED_SOURCE_SUPPLEMENT_SHA256: '0ee4bcff1da4010e5321d253a157e46200b7aab54ee3e4c624bea9e02252a9f9'
+          REVIEWED_SOURCE_PRODUCTION_SHA256: 'ada8f347a92e8bdc9757d302d9aa472161c05dca4182576a595f321a33d9c74d'
+          REVIEWED_SOURCE_CONTROLLED_SHA256: 'fbfd259749df2dfd1473aa4f33cb61c338a66ddbc319cd62a4324e14aaff017c'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd tools/noname-runtime-admission
+          printf '%s  reviewed-scopes.json\n%s  reviewed-supplement.json\n%s  reviewed-production-app.json\n%s  reviewed-controlled-boundary.json\n' "$REVIEWED_SOURCE_RUNTIME_SHA256" "$REVIEWED_SOURCE_SUPPLEMENT_SHA256" "$REVIEWED_SOURCE_PRODUCTION_SHA256" "$REVIEWED_SOURCE_CONTROLLED_SHA256" | sha256sum -c -
+          node --test admission.test.mjs
+          node --test supplement.test.mjs
+          node --test production-app.test.mjs
+          node --test controlled-boundary.test.mjs
+          args=(reviewed-scopes.json "$REVIEWED_SOURCE_RUNTIME_SHA256" reviewed-supplement.json "$REVIEWED_SOURCE_SUPPLEMENT_SHA256" "$IDENTITY_AGGREGATE" reviewed-production-app.json "$REVIEWED_SOURCE_PRODUCTION_SHA256" "$PRODUCTION_APP_AGGREGATE" reviewed-controlled-boundary.json "$REVIEWED_SOURCE_CONTROLLED_SHA256" "$CONTROLLED_BOUNDARY_AGGREGATE")
+          node controlled-boundary.mjs "${args[@]}" > "$RUNNER_TEMP/scope-output.json"
+          node -e 'const r=require(process.argv[1]);if(r.gate!=="HOLD"||r.productionReady||r.fullGameReplay||r.appAttemptFailures!==10||r.observedTerminalFlagsAcrossAppAttempts!==6)process.exit(1);console.log("ACTUAL_CONTROLLED_BOUNDARY_SCOPE",JSON.stringify({gate:r.gate,appFailures:r.appAttemptFailures,terminalFlags:r.observedTerminalFlagsAcrossAppAttempts,distinctSeeds:r.distinctObservedSeeds,productionTerminalFlags:r.productionNativeTerminalObservations,fullGameReplay:r.fullGameReplay,controlledRecord:r.controlledRecord,boundedHostScopes:r.boundedHostScopes}))' "$RUNNER_TEMP/scope-output.json"
+          set +e
+          node controlled-boundary.mjs "${args[@]}" --require-production >/dev/null
+          status=$?
+          set -e
+          test "$status" = 2
+          echo 'PRODUCTION_HELD_EXIT_2'
+          git diff --exit-code HEAD
