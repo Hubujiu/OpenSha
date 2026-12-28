@@ -429,6 +429,8 @@ def activate (s : Frame) (p : Person) (name : String) :=
         has p name && s.actor == s.owner && (s.people.filter (·.life == 0)).length > 1) ||
        (name == "msgs-13237-classic/sk-13244" && p.general == "msgs-13237-classic" &&
        s.actor == s.owner && (s.people.filter (·.life == 0)).length > 1) ||
+       (name == "msgs-3120-classic/sk-3123" && p.general == "msgs-3120-classic" && s.actor == s.owner && s.phase == 3 && p.awakened && !p.fields.isEmpty &&
+        s.people.any (fun t => t.life == 0 && (!t.equipment.isEmpty || !t.delays.isEmpty))) ||
        (name == "msgs-263-classic/sk-273" && p.general == "msgs-263-classic" && s.actor == s.owner && p.awakened && !p.fields.isEmpty) ||
        (name == "msgs-3602-classic/sk-3610" && p.general == "msgs-3602-classic" &&
         s.actor == s.owner && p.hp < p.cap && p.cap <= p.hp + (p.hand ++ p.equipment).length) ||

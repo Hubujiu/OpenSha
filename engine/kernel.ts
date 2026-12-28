@@ -1,3 +1,4 @@
+import {honorGate} from "./abilities/guan-check.ts";
 import {yangBorrowMatches} from "./abilities/yang-borrow-check.ts";
 import {compareMatches} from "./abilities/private-compare-check.ts";
 import {chenMatches} from "./abilities/chen-judge-check.ts";
@@ -58,7 +59,7 @@ export function project(g: Game) {
       role:roleCode[p.role], hp:p.hp, cap:p.maxHp, life:lifeCode[p.life],
       returned:p.spent?.includes("msgs-3004-classic/sk-3642")??false,
       patients:g.h108a?.owner===i?g.h108a.patients:[],aiding:g.h108a?.owner===i && g.h108a.offer==="aid",
-      fields:[...p.fields??[]], awakened:p.spent?.includes('msgs-263-classic/sk-265')??false,
+      fields:[...p.fields??[]], awakened:p.spent?.some(k=>k==='msgs-263-classic/sk-265'||k==='msgs-3120-classic/sk-3122')??false,
       hand:p.hand, equipment:Object.values(p.equipment), storage:p.storage,
       delays:p.delays.map(d=>d.card),
       delayKinds:p.delays.map(d=>["乐不思蜀","兵粮寸断","闪电"].indexOf(d.as ?? g.scenario.cards[d.card].name)),
@@ -356,7 +357,7 @@ function locations(s: Frame) {
 const category = (z: number) => z < 3 ? z : z>=43 ? 7 : 3 + (z-3)%4;
 function permitsPile(s:Frame,z:number,id:number) {
   const p=s.people[z-43];
-  return p && (["msgs-1642-classic","msgs-263-classic","msgs-3990-classic","msgs-3998-classic"].includes(p.general) ||
+  return p && (["msgs-1642-classic","msgs-263-classic","msgs-3990-classic","msgs-3998-classic","msgs-3120-classic"].includes(p.general) ||
     p.general!=="msgs-3776-classic" && catalog[id][2]===1 && s.people.some(t=>t.general==="msgs-3776-classic"));
 }
 // A single physical black basic discarded from this seat's hand is returned
@@ -713,8 +714,9 @@ export function certify(before: Frame, next: Frame, c: Command) {
   const dealing = before.prompt === 1 && next.prompt !== 1;
   for (let i=0;i<before.people.length;i++) {
     const p = before.people[i], q = next.people[i];
-    requireRule(p.awakened ? q.awakened && q.general==="msgs-263-classic" :
-      !q.awakened || (q.general==="msgs-263-classic" && p.general===q.general &&
+    requireRule(honorGate(before,next,i),"honor routes");
+    requireRule(p.awakened ? q.awakened && p.general===q.general && ["msgs-263-classic","msgs-3120-classic"].includes(q.general) :
+      !q.awakened || (["msgs-263-classic","msgs-3120-classic"].includes(q.general) && p.general===q.general &&
         p.fields.length>=3 && q.changes.some(d=>d.kind===3 && d.amount===1)),"awakening");
     let current: Vitals = p;
     if (dealing) {

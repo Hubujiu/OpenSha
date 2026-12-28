@@ -35,7 +35,7 @@ export function checkState(g: Game) {
     ids.push(...owned);
     check(!p.fields?.length || !!g.scenario.training ||
       (g.duReward?.holder===p.seat && g.players[g.duReward.owner]?.general?.versionKey==="msgs-3776-classic" &&
-        p.fields.every(id=>g.duReward!.cards.includes(id))) || ["msgs-1642-classic","msgs-263-classic","msgs-3990-classic","msgs-3998-classic"].includes(p.general?.versionKey??""), "unexpected attachment");
+        p.fields.every(id=>g.duReward!.cards.includes(id))) || ["msgs-1642-classic","msgs-263-classic","msgs-3990-classic","msgs-3998-classic","msgs-3120-classic"].includes(p.general?.versionKey??""), "unexpected attachment");
     check(!p.storage.length || p.equipment.treasure != null, "missing treasure");
     check(Number.isInteger(p.hp) && Number.isInteger(p.maxHp) && p.maxHp >= 0 &&
       p.hp <= p.maxHp && ((p.hp > 0) === (p.life === "alive") || p.life==="alive" && supported(g,p)), "life and hp");
