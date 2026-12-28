@@ -1,0 +1,47 @@
+name: Noname native dying optional trigger oracle
+on:
+  push:
+    branches: [coord/noname-native-dying-budget]
+    paths:
+      - 'tools/noname-dying/**'
+      - '.github/workflows/noname-native-dying.yml'
+  pull_request:
+    paths:
+      - 'tools/noname-dying/**'
+      - '.github/workflows/noname-native-dying.yml'
+permissions:
+  contents: read
+jobs:
+  native-dying:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: /tools/noname-dying/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+      - name: Fetch exact code only, native and source
+        shell: bash
+        run: |
+          git init "$RUNNER_TEMP/dying-source"
+          git -C "$RUNNER_TEMP/dying-source" remote add origin https://github.com/libnoname/noname.git
+          git -C "$RUNNER_TEMP/dying-source" sparse-checkout set --no-cone '/apps/core/character/sp2/skill.js'
+          git -C "$RUNNER_TEMP/dying-source" fetch --depth=1 --filter=blob:none origin 8bacf20aa4be118c50b573678a53b12bf7e34280
+          git -C "$RUNNER_TEMP/dying-source" checkout --detach FETCH_HEAD
+          git init "$RUNNER_TEMP/dying-native"
+          git -C "$RUNNER_TEMP/dying-native" remote add origin https://github.com/Hubujiu/OpenSha.git
+          git -C "$RUNNER_TEMP/dying-native" sparse-checkout set --no-cone '/engine/' '/standard/'
+          git -C "$RUNNER_TEMP/dying-native" fetch --depth=1 --filter=blob:none origin 2957cf875d2da4cf9d7472ea8a6e824f5a9a0b3b
+          git -C "$RUNNER_TEMP/dying-native" checkout --detach FETCH_HEAD
+      - name: Source methods and actual native authored rule differential
+        shell: bash
+        run: node tools/noname-dying/verify.mjs "$RUNNER_TEMP/dying-source" "$RUNNER_TEMP/dying-native" "$RUNNER_TEMP/dying-output"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-dying-receipt
+          path: ${{ runner.temp }}/dying-output/
+          if-no-files-found: error

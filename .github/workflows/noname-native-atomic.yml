@@ -1,0 +1,47 @@
+name: Noname native atomic write oracle
+on:
+  push:
+    branches: [coord/noname-native-atomic-write]
+    paths:
+      - 'tools/noname-atomic/**'
+      - '.github/workflows/noname-native-atomic.yml'
+  pull_request:
+    paths:
+      - 'tools/noname-atomic/**'
+      - '.github/workflows/noname-native-atomic.yml'
+permissions:
+  contents: read
+jobs:
+  native-atomic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: /tools/noname-atomic/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+      - name: Fetch exact code only, native and source
+        shell: bash
+        run: |
+          git init "$RUNNER_TEMP/atomic-source"
+          git -C "$RUNNER_TEMP/atomic-source" remote add origin https://github.com/libnoname/noname.git
+          git -C "$RUNNER_TEMP/atomic-source" sparse-checkout set --no-cone '/apps/core/noname/library/element/player.js' '/apps/core/noname/library/element/content.ts'
+          git -C "$RUNNER_TEMP/atomic-source" fetch --depth=1 --filter=blob:none origin 8bacf20aa4be118c50b573678a53b12bf7e34280
+          git -C "$RUNNER_TEMP/atomic-source" checkout --detach FETCH_HEAD
+          git init "$RUNNER_TEMP/atomic-native"
+          git -C "$RUNNER_TEMP/atomic-native" remote add origin https://github.com/Hubujiu/OpenSha.git
+          git -C "$RUNNER_TEMP/atomic-native" sparse-checkout set --no-cone '/engine/' '/standard/'
+          git -C "$RUNNER_TEMP/atomic-native" fetch --depth=1 --filter=blob:none origin b4d4f4d220772b09362a5d91a15752358bebba99
+          git -C "$RUNNER_TEMP/atomic-native" checkout --detach FETCH_HEAD
+      - name: Source methods and actual native authored rule differential
+        shell: bash
+        run: ATOMIC_RECEIPT="$RUNNER_TEMP/atomic-receipt.json" node tools/noname-atomic/verify.mjs "$RUNNER_TEMP/atomic-source" "$RUNNER_TEMP/atomic-native"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-atomic-receipt
+          path: ${{ runner.temp }}/atomic-receipt.json
+          if-no-files-found: error

@@ -1,0 +1,177 @@
+{
+  "schema": "opensha-noname-static-filter-query-receipt/1",
+  "candidateCommit": "399210a4e763be4174cb56720bc74d72fffb3033",
+  "candidateTree": "db90ea3fbadc5dff5c59b5793a8d60f8ea428276",
+  "parentAttributeCommit": "c0d8869261365a2bb51f1975779433a16a0d3e1c",
+  "actualWorkflow": {
+    "runId": 52228272382,
+    "jobId": 161509889145,
+    "status": "success",
+    "url": "https://github.com/Hubujiu/OpenSha/actions/runs/52228272382/job/161509889145"
+  },
+  "priorFailures": [
+    {
+      "commit": "444a98228d2b2a1c28f54bbaeb2d34b980956a56",
+      "runId": 52227817312,
+      "jobId": 161508425882,
+      "reason": "source fixture returned wrong suit value and reader properly held"
+    },
+    {
+      "commit": "9e70d58cc950e083f628b65e79fb695e192167c6",
+      "runId": 52228008755,
+      "jobId": 161509058815,
+      "reason": "exact error shape=suit zone=e filter=suit; fixed harness to run actual source Game.checkMod variable arity, not adapter relaxation"
+    }
+  ],
+  "sourceCommit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+  "nativeCommit": "b4d4f4d220772b09362a5d91a15752358bebba99",
+  "nativeTree": "625874c3a23bdf984891e8ad59e27e9ff52ce360",
+  "sourceBlobs": {
+    "apps/core/noname/get/index.js": "2aa678d3d8be792ec9972784fe00c9f9192797b5",
+    "apps/core/noname/library/element/player.js": "4351b4824b6c4b7128d1009d9c981271734c78fe",
+    "apps/core/noname/library/index.js": "7f87dd7b19c2ab8d5e029d61e127353fdd0b81d5",
+    "apps/core/noname/game/index.js": "4104a4ef8ca604094676ee3479e897dfd142ff3c",
+    "apps/core/card/standard.js": "2a01668b8d45ca5d0ced2ba5e91fc9d63dd54af8",
+    "apps/core/card/extra.js": "720fb12ba4ecccd52aa8799a6ec51e39a1ebed51"
+  },
+  "manifestSha256": "066cc7615e0414433c5be37f0b1597dec1779bdb6c5c78dfb05b94116fe4a670",
+  "boundPhysicalTuples": 161,
+  "scope": "actual exact source methods on minimal DOM-shaped fixtures and actual native complete games; public e/j only for declaration filters; no full source game bootstrap",
+  "games": 6,
+  "moves": 1108,
+  "snapshots": 82,
+  "restores": 82,
+  "sourceComparisons": 502400,
+  "unfilteredExists": 12300,
+  "hiddenHolds": 4920,
+  "filteredHandHolds": 6150,
+  "unboundHolds": 10880,
+  "viewAsHolds": 11520,
+  "dynamicHolds": 2870,
+  "modifierHolds": 24600,
+  "scopeHolds": 2946,
+  "fixtureNegatives": 4,
+  "actualViewAsSnapshots": 9,
+  "actualUnboundSnapshots": 12,
+  "perShape": {
+    "name-string": {
+      "positive": 2780,
+      "negative": 5070,
+      "comparisons": 31400
+    },
+    "name-array": {
+      "positive": 2780,
+      "negative": 5070,
+      "comparisons": 31400
+    },
+    "name-object": {
+      "positive": 2780,
+      "negative": 5070,
+      "comparisons": 31400
+    },
+    "name-object-array": {
+      "positive": 2780,
+      "negative": 5070,
+      "comparisons": 31400
+    },
+    "type": {
+      "positive": 2780,
+      "negative": 5070,
+      "comparisons": 31400
+    },
+    "type-array": {
+      "positive": 2780,
+      "negative": 5070,
+      "comparisons": 31400
+    },
+    "suit": {
+      "positive": 2780,
+      "negative": 5070,
+      "comparisons": 31400
+    },
+    "suit-array": {
+      "positive": 2780,
+      "negative": 5070,
+      "comparisons": 31400
+    },
+    "color": {
+      "positive": 2780,
+      "negative": 5070,
+      "comparisons": 31400
+    },
+    "color-array": {
+      "positive": 2780,
+      "negative": 5070,
+      "comparisons": 31400
+    },
+    "number": {
+      "positive": 2780,
+      "negative": 5070,
+      "comparisons": 31400
+    },
+    "number-array": {
+      "positive": 2780,
+      "negative": 5070,
+      "comparisons": 31400
+    },
+    "intersection": {
+      "positive": 2780,
+      "negative": 5070,
+      "comparisons": 31400
+    },
+    "intersection-array": {
+      "positive": 2780,
+      "negative": 5070,
+      "comparisons": 31400
+    },
+    "contradictory-intersection": {
+      "positive": 0,
+      "negative": 7850,
+      "comparisons": 31400
+    },
+    "empty-enum-array": {
+      "positive": 0,
+      "negative": 7850,
+      "comparisons": 31400
+    }
+  },
+  "productionEligible": false,
+  "mediaReads": 0,
+  "sourceScope": {
+    "schema": "noname-printed-physical-face/1",
+    "sourceCommit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+    "noRawFaceMutation": true,
+    "noExplicitColorOverride": true,
+    "noOwnerSuitNumberModifiers": true
+  },
+  "limits": {
+    "trustedHostOnly": true,
+    "authenticatedViewerRequired": true,
+    "filteredZones": [
+      "e",
+      "j",
+      "ej",
+      "je",
+      "repeated-e-j"
+    ],
+    "unfilteredForeignHandCountOrExistsOnly": true,
+    "filteredHandHeld": true,
+    "visiblePhysicalTokensOnly": true,
+    "nameLiteralSourceInternalIDOnly": true,
+    "scalarOrHomogeneousEnumArray": true,
+    "fields": [
+      "name",
+      "type",
+      "suit",
+      "color",
+      "number"
+    ],
+    "sourceOwnerModifierAbsenceIndependentlyRequiredForAttributes": true,
+    "unknownSourceTupleOrViewAsHeld": true,
+    "virtualAndSpecialHeld": true,
+    "sourceDOMOrderHeld": true,
+    "sourceFixtureNotFullBootstrap": true,
+    "formalHeroAcceptance": false
+  },
+  "interpretation": "Four bounded API domains on sixteen predicate shapes. Counts are repeated native viewer-state comparisons, not upstream occurrences or hero admissions."
+}

@@ -1,0 +1,57 @@
+name: Native dying actual journal Lean audit
+on:
+  push:
+    branches: [coord/noname-native-dying-lean]
+    paths: ['.github/workflows/noname-native-dying-lean.yml','tools/noname-dying/audit.mjs']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: /tools/noname-dying/
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 2957cf875d2da4cf9d7472ea8a6e824f5a9a0b3b
+          path: native-proof
+          persist-credentials: false
+          sparse-checkout: |
+            /formal/
+            /tools/ci/install.ps1
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+      - name: Retrieve exact successful host synthetic fixture artifact
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52226873359
+          name: native-dying-receipt
+          path: ${{ runner.temp }}/dying-journals
+      - name: Install repository-pinned Lean
+        run: ./native-proof/tools/ci/install.ps1 -Job proof
+      - name: Build original Lean rule checker and audit exact actual host journal
+        run: |
+          cd native-proof
+          $sha = git rev-parse HEAD
+          if ($sha -ne '2957cf875d2da4cf9d7472ea8a6e824f5a9a0b3b') { throw 'Native pin mismatch' }
+          $tree = git rev-parse 'HEAD^{tree}'
+          if ($tree -ne '4115bfa49bfbf96c192195efdfd1aedf9fe5d373') { throw 'Native tree mismatch' }
+          cd formal
+          lake build
+          if ($LASTEXITCODE -ne 0) {exit $LASTEXITCODE}
+          cd ../..
+          node tools/noname-dying/audit.mjs "$env:RUNNER_TEMP/dying-journals" "native-proof/formal/.lake/build/bin/rules.exe"
+          if ($LASTEXITCODE -ne 0) {exit $LASTEXITCODE}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-dying-lean-receipt
+          path: ${{ runner.temp }}/dying-journals/lean-receipt.json
+          if-no-files-found: error

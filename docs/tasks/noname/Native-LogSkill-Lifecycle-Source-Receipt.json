@@ -1,0 +1,3164 @@
+{
+  "schema": "opensha/noname-source-logskill-lifecycle-receipt/1",
+  "baseSourceReference": {
+    "commit": "e3aa94dee5f00a476ad873dcfb19361e25d66822",
+    "path": "docs/tasks/noname/Native-Global-Dying-Usable-Source-Receipt.json",
+    "candidate": "d9e03c6f41d259e0281c37a39c04cca851971c03"
+  },
+  "upstream": {
+    "repository": "libnoname/noname",
+    "commit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+    "skill": {
+      "qualified": "sp2/nhguizhu",
+      "file": "apps/core/character/sp2/skill.js",
+      "blob": "8fe489477be18d6cb7b6dcb1095acd9b80b42e12",
+      "propertySha256": "5fbcb3c550e0174c28f153c208cec922593f3ff8f10e74989bc210ff6a88cbab",
+      "objectSha256": "11a85c67ab5d138b7f9d9f2947ed51a590458fb17d11c79e207972276b80fb65",
+      "byteStart": 277492,
+      "byteEndExclusive": 277666,
+      "lineStart": 9518,
+      "lineEnd": 9526
+    },
+    "canonicalPropertySha256": "08075224bf90858f5eebbc0402a6f3eafbbda5225aae59573b34eb335cdc21db",
+    "canonicalPropertyUTF16": [
+      269620,
+      269792
+    ],
+    "callSha256": "879cb203125f9b28f0dfefd19b05887d16379a0b0c638d12ebb14da79bbf004a",
+    "playerLogSkill": {
+      "blob": "4351b4824b6c4b7128d1009d9c981271734c78fe",
+      "range": "10057–10207"
+    },
+    "triggerContent": {
+      "blob": "b8bbd780a0085f8d6a9ae54787bf9583e8633bc0",
+      "range": "4110–4340"
+    }
+  },
+  "candidate": {
+    "commit": "11a3d55fd2260fd6ec8b7bd6056cbbe2617b5db8",
+    "tree": "967ee915dc04b2f0e460bcd41ed76e62531ce7a5",
+    "run": 52227824657,
+    "job": 161508450706,
+    "conclusion": "success",
+    "aggregateSha256": "068738655b9bd0a9e5631de016d23313e446b22cd268f8cf5bae34f8ee086307"
+  },
+  "priorFailure": {
+    "commit": "5a9dd8885382b1b87d999b5794b53ee62c6a4ef7",
+    "run": 52227574535,
+    "job": 161507653681,
+    "reason": "Fixture parser failure (one extra right parenthesis), no source runtime executed."
+  },
+  "scope": {
+    "originalPlayerLogSkill": true,
+    "originalEventManager": true,
+    "readOnlySyntheticHook": true,
+    "fullApp": false,
+    "nativeParity": false,
+    "arbitraryHookSafety": false,
+    "fullReplay": false,
+    "AI": false,
+    "online": false,
+    "media": false,
+    "displayAndSoundEntryPointsDisabled": true,
+    "deniedExternal": 0,
+    "deniedMedia": 0
+  },
+  "actual": {
+    "caseNames": [
+      "healthy no event",
+      "dying-B-false",
+      "dying-C-true",
+      "dying-B-null",
+      "dying-C-null",
+      "actual phase reset before synthetic stop",
+      "dying-B-true",
+      "dying-C-null"
+    ],
+    "historyCount": 96,
+    "allHistory": [
+      {
+        "name": "fixtureRoot",
+        "player": "A",
+        "source": "A",
+        "parent": null,
+        "trigger": null,
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "dying",
+        "player": "B",
+        "source": null,
+        "parent": "fixtureRoot",
+        "trigger": null,
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "dying",
+        "trigger": "dying",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "dying",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "chooseBool",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": null,
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "dying",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_dying_rescue",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "dying",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "recover",
+        "player": "B",
+        "source": "A",
+        "parent": "fixture_dying_rescue",
+        "trigger": null,
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "changeHp",
+        "player": "B",
+        "source": null,
+        "parent": "recover",
+        "trigger": null,
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "dying",
+        "player": "C",
+        "source": null,
+        "parent": "fixtureRoot",
+        "trigger": null,
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "dying",
+        "trigger": "dying",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "dying",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "chooseBool",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": null,
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "logSkillBegin",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": null,
+        "type": "player",
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "nhguizhu",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "dying",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "draw",
+        "player": "A",
+        "source": "A",
+        "parent": "nhguizhu",
+        "trigger": null,
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "draw",
+        "trigger": "drawBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "drawBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_probe_drawBefore",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "drawBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "draw",
+        "trigger": "drawBegin",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "drawBegin",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_probe_drawBegin",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "drawBegin",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "gain",
+        "player": "A",
+        "source": null,
+        "parent": "draw",
+        "trigger": null,
+        "type": null,
+        "cards": [
+          "D1",
+          "D2"
+        ],
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "gain",
+        "trigger": "gainBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "gainBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_probe_gainBefore",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "gainBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "gain",
+        "trigger": "gainBegin",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "gainBegin",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_probe_gainBegin",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "gainBegin",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "gain",
+        "trigger": "gainAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "gainAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_probe_gainAfter",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "gainAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "draw",
+        "trigger": "drawAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "drawAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_probe_drawAfter",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "drawAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "logSkill",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": null,
+        "type": "player",
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "dying",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_dying_rescue",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "dying",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "recover",
+        "player": "C",
+        "source": "A",
+        "parent": "fixture_dying_rescue",
+        "trigger": null,
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "changeHp",
+        "player": "C",
+        "source": null,
+        "parent": "recover",
+        "trigger": null,
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "dying",
+        "player": "B",
+        "source": null,
+        "parent": "fixtureRoot",
+        "trigger": null,
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "dying",
+        "trigger": "dying",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "dying",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_dying_rescue",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "dying",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "recover",
+        "player": "B",
+        "source": "A",
+        "parent": "fixture_dying_rescue",
+        "trigger": null,
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "changeHp",
+        "player": "B",
+        "source": null,
+        "parent": "recover",
+        "trigger": null,
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "dying",
+        "player": "C",
+        "source": null,
+        "parent": "fixtureRoot",
+        "trigger": null,
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "dying",
+        "trigger": "dying",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "dying",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_dying_rescue",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "dying",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "recover",
+        "player": "C",
+        "source": "A",
+        "parent": "fixture_dying_rescue",
+        "trigger": null,
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "changeHp",
+        "player": "C",
+        "source": null,
+        "parent": "recover",
+        "trigger": null,
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "phase",
+        "player": "B",
+        "source": null,
+        "parent": "fixtureRoot",
+        "trigger": null,
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": true
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "phase",
+        "trigger": "phaseBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "phaseBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_before_phase",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "phaseBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "phase",
+        "trigger": "phaseBeforeStart",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "phaseBeforeStart",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_after_phase_reset",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "phaseBeforeStart",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "dying",
+        "player": "B",
+        "source": null,
+        "parent": "fixtureRoot",
+        "trigger": null,
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "dying",
+        "trigger": "dying",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "dying",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "chooseBool",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": null,
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "logSkillBegin",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": null,
+        "type": "player",
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "nhguizhu",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "dying",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "draw",
+        "player": "A",
+        "source": "A",
+        "parent": "nhguizhu",
+        "trigger": null,
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "draw",
+        "trigger": "drawBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "drawBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_probe_drawBefore",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "drawBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "draw",
+        "trigger": "drawBegin",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "drawBegin",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_probe_drawBegin",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "drawBegin",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "gain",
+        "player": "A",
+        "source": null,
+        "parent": "draw",
+        "trigger": null,
+        "type": null,
+        "cards": [
+          "D3",
+          "D4"
+        ],
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "gain",
+        "trigger": "gainBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "gainBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_probe_gainBefore",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "gainBefore",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "gain",
+        "trigger": "gainBegin",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "gainBegin",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_probe_gainBegin",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "gainBegin",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "gain",
+        "trigger": "gainAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "gainAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_probe_gainAfter",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "gainAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "draw",
+        "trigger": "drawAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "drawAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_probe_drawAfter",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "drawAfter",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "logSkill",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": null,
+        "type": "player",
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "dying",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_dying_rescue",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "dying",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "recover",
+        "player": "B",
+        "source": "A",
+        "parent": "fixture_dying_rescue",
+        "trigger": null,
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "changeHp",
+        "player": "B",
+        "source": null,
+        "parent": "recover",
+        "trigger": null,
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "dying",
+        "player": "C",
+        "source": null,
+        "parent": "fixtureRoot",
+        "trigger": null,
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "arrangeTrigger",
+        "player": null,
+        "source": null,
+        "parent": "dying",
+        "trigger": "dying",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "trigger",
+        "player": "A",
+        "source": null,
+        "parent": "arrangeTrigger",
+        "trigger": "dying",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "fixture_dying_rescue",
+        "player": "A",
+        "source": null,
+        "parent": "trigger",
+        "trigger": "dying",
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "recover",
+        "player": "C",
+        "source": "A",
+        "parent": "fixture_dying_rescue",
+        "trigger": null,
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      },
+      {
+        "name": "changeHp",
+        "player": "C",
+        "source": null,
+        "parent": "recover",
+        "trigger": null,
+        "type": null,
+        "cards": null,
+        "visible": false,
+        "finished": true,
+        "cancelled": false
+      }
+    ],
+    "lifecycleCount": 40,
+    "lifecycle": [
+      {
+        "ordinal": 1,
+        "kind": "native-first-active",
+        "usage": 0,
+        "logs": [],
+        "event": {
+          "id": 1,
+          "name": "trigger",
+          "actor": "A",
+          "skill": "nhguizhu",
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 2,
+          "parentName": "arrangeTrigger",
+          "logEvent": null
+        },
+        "previous": {
+          "id": 2,
+          "name": "arrangeTrigger",
+          "actor": null,
+          "skill": null,
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 3,
+          "parentName": "dying",
+          "logEvent": null
+        }
+      },
+      {
+        "ordinal": 2,
+        "kind": "native-resume",
+        "usage": 0,
+        "logs": [],
+        "event": {
+          "id": 1,
+          "name": "trigger",
+          "actor": "A",
+          "skill": "nhguizhu",
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 2,
+          "parentName": "arrangeTrigger",
+          "logEvent": null
+        },
+        "previous": {
+          "id": 4,
+          "name": "chooseBool",
+          "actor": "A",
+          "skill": null,
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 1,
+          "parentName": "trigger",
+          "logEvent": null
+        }
+      },
+      {
+        "ordinal": 3,
+        "kind": "native-first-active",
+        "usage": 0,
+        "logs": [],
+        "event": {
+          "id": 5,
+          "name": "trigger",
+          "actor": "A",
+          "skill": "nhguizhu",
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 6,
+          "parentName": "arrangeTrigger",
+          "logEvent": null
+        },
+        "previous": {
+          "id": 6,
+          "name": "arrangeTrigger",
+          "actor": null,
+          "skill": null,
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 7,
+          "parentName": "dying",
+          "logEvent": null
+        }
+      },
+      {
+        "ordinal": 4,
+        "kind": "native-resume",
+        "usage": 0,
+        "logs": [],
+        "event": {
+          "id": 5,
+          "name": "trigger",
+          "actor": "A",
+          "skill": "nhguizhu",
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 6,
+          "parentName": "arrangeTrigger",
+          "logEvent": null
+        },
+        "previous": {
+          "id": 8,
+          "name": "chooseBool",
+          "actor": "A",
+          "skill": null,
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 5,
+          "parentName": "trigger",
+          "logEvent": null
+        }
+      },
+      {
+        "ordinal": 5,
+        "kind": "sync-hook-log",
+        "usage": 0,
+        "logs": [
+          {
+            "skill": "nhguizhu",
+            "targets": [
+              "C"
+            ],
+            "owner": "A",
+            "sourceSkill": "nhguizhu",
+            "type": "player"
+          }
+        ],
+        "owner": "A",
+        "skill": "nhguizhu",
+        "targets": [
+          "C"
+        ],
+        "active": {
+          "id": 5,
+          "name": "trigger",
+          "actor": "A",
+          "skill": "nhguizhu",
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 6,
+          "parentName": "arrangeTrigger",
+          "logEvent": null
+        },
+        "queuedNext": [
+          {
+            "id": 9,
+            "name": "logSkillBegin",
+            "actor": "A",
+            "skill": "nhguizhu",
+            "sourceSkill": "nhguizhu",
+            "targets": [
+              "C"
+            ],
+            "parent": 5,
+            "parentName": "trigger",
+            "logEvent": 5
+          }
+        ],
+        "queuedAfter": [
+          {
+            "id": 10,
+            "name": "logSkill",
+            "actor": "A",
+            "skill": "nhguizhu",
+            "sourceSkill": "nhguizhu",
+            "targets": [
+              "C"
+            ],
+            "parent": 5,
+            "parentName": "trigger",
+            "logEvent": 5
+          }
+        ]
+      },
+      {
+        "ordinal": 6,
+        "kind": "native-first-active",
+        "usage": 1,
+        "logs": [
+          {
+            "skill": "nhguizhu",
+            "targets": [
+              "C"
+            ],
+            "owner": "A",
+            "sourceSkill": "nhguizhu",
+            "type": "player"
+          }
+        ],
+        "event": {
+          "id": 9,
+          "name": "logSkillBegin",
+          "actor": "A",
+          "skill": "nhguizhu",
+          "sourceSkill": "nhguizhu",
+          "targets": [
+            "C"
+          ],
+          "parent": 5,
+          "parentName": "trigger",
+          "logEvent": 5
+        },
+        "previous": {
+          "id": 5,
+          "name": "trigger",
+          "actor": "A",
+          "skill": "nhguizhu",
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 6,
+          "parentName": "arrangeTrigger",
+          "logEvent": null
+        }
+      },
+      {
+        "ordinal": 7,
+        "kind": "native-resume",
+        "usage": 1,
+        "logs": [
+          {
+            "skill": "nhguizhu",
+            "targets": [
+              "C"
+            ],
+            "owner": "A",
+            "sourceSkill": "nhguizhu",
+            "type": "player"
+          }
+        ],
+        "event": {
+          "id": 5,
+          "name": "trigger",
+          "actor": "A",
+          "skill": "nhguizhu",
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 6,
+          "parentName": "arrangeTrigger",
+          "logEvent": null
+        },
+        "previous": {
+          "id": 9,
+          "name": "logSkillBegin",
+          "actor": "A",
+          "skill": "nhguizhu",
+          "sourceSkill": "nhguizhu",
+          "targets": [
+            "C"
+          ],
+          "parent": 5,
+          "parentName": "trigger",
+          "logEvent": 5
+        }
+      },
+      {
+        "ordinal": 8,
+        "kind": "native-first-active",
+        "usage": 1,
+        "logs": [
+          {
+            "skill": "nhguizhu",
+            "targets": [
+              "C"
+            ],
+            "owner": "A",
+            "sourceSkill": "nhguizhu",
+            "type": "player"
+          }
+        ],
+        "event": {
+          "id": 11,
+          "name": "nhguizhu",
+          "actor": "A",
+          "skill": null,
+          "sourceSkill": null,
+          "targets": [
+            "C"
+          ],
+          "parent": 5,
+          "parentName": "trigger",
+          "logEvent": null
+        },
+        "previous": {
+          "id": 5,
+          "name": "trigger",
+          "actor": "A",
+          "skill": "nhguizhu",
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 6,
+          "parentName": "arrangeTrigger",
+          "logEvent": null
+        }
+      },
+      {
+        "ordinal": 9,
+        "kind": "native-first-active",
+        "usage": 1,
+        "logs": [
+          {
+            "skill": "nhguizhu",
+            "targets": [
+              "C"
+            ],
+            "owner": "A",
+            "sourceSkill": "nhguizhu",
+            "type": "player"
+          }
+        ],
+        "event": {
+          "id": 12,
+          "name": "draw",
+          "actor": "A",
+          "skill": null,
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 11,
+          "parentName": "nhguizhu",
+          "logEvent": null
+        },
+        "previous": {
+          "id": 11,
+          "name": "nhguizhu",
+          "actor": "A",
+          "skill": null,
+          "sourceSkill": null,
+          "targets": [
+            "C"
+          ],
+          "parent": 5,
+          "parentName": "trigger",
+          "logEvent": null
+        }
+      },
+      {
+        "ordinal": 10,
+        "kind": "native-resume",
+        "usage": 1,
+        "logs": [
+          {
+            "skill": "nhguizhu",
+            "targets": [
+              "C"
+            ],
+            "owner": "A",
+            "sourceSkill": "nhguizhu",
+            "type": "player"
+          }
+        ],
+        "event": {
+          "id": 12,
+          "name": "draw",
+          "actor": "A",
+          "skill": null,
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 11,
+          "parentName": "nhguizhu",
+          "logEvent": null
+        },
+        "previous": {
+          "id": 13,
+          "name": "arrangeTrigger",
+          "actor": null,
+          "skill": null,
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 12,
+          "parentName": "draw",
+          "logEvent": null
+        }
+      },
+      {
+        "ordinal": 11,
+        "kind": "native-resume",
+        "usage": 1,
+        "logs": [
+          {
+            "skill": "nhguizhu",
+            "targets": [
+              "C"
+            ],
+            "owner": "A",
+            "sourceSkill": "nhguizhu",
+            "type": "player"
+          }
+        ],
+        "event": {
+          "id": 12,
+          "name": "draw",
+          "actor": "A",
+          "skill": null,
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 11,
+          "parentName": "nhguizhu",
+          "logEvent": null
+        },
+        "previous": {
+          "id": 14,
+          "name": "arrangeTrigger",
+          "actor": null,
+          "skill": null,
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 12,
+          "parentName": "draw",
+          "logEvent": null
+        }
+      },
+      {
+        "ordinal": 12,
+        "kind": "native-first-active",
+        "usage": 1,
+        "logs": [
+          {
+            "skill": "nhguizhu",
+            "targets": [
+              "C"
+            ],
+            "owner": "A",
+            "sourceSkill": "nhguizhu",
+            "type": "player"
+          }
+        ],
+        "event": {
+          "id": 15,
+          "name": "gain",
+          "actor": "A",
+          "skill": null,
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 12,
+          "parentName": "draw",
+          "logEvent": null
+        },
+        "previous": {
+          "id": 12,
+          "name": "draw",
+          "actor": "A",
+          "skill": null,
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 11,
+          "parentName": "nhguizhu",
+          "logEvent": null
+        }
+      },
+      {
+        "ordinal": 13,
+        "kind": "native-resume",
+        "usage": 1,
+        "logs": [
+          {
+            "skill": "nhguizhu",
+            "targets": [
+              "C"
+            ],
+            "owner": "A",
+            "sourceSkill": "nhguizhu",
+            "type": "player"
+          }
+        ],
+        "event": {
+          "id": 15,
+          "name": "gain",
+          "actor": "A",
+          "skill": null,
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 12,
+          "parentName": "draw",
+          "logEvent": null
+        },
+        "previous": {
+          "id": 16,
+          "name": "arrangeTrigger",
+          "actor": null,
+          "skill": null,
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 15,
+          "parentName": "gain",
+          "logEvent": null
+        }
+      },
+      {
+        "ordinal": 14,
+        "kind": "native-resume",
+        "usage": 1,
+        "logs": [
+          {
+            "skill": "nhguizhu",
+            "targets": [
+              "C"
+            ],
+            "owner": "A",
+            "sourceSkill": "nhguizhu",
+            "type": "player"
+          }
+        ],
+        "event": {
+          "id": 15,
+          "name": "gain",
+          "actor": "A",
+          "skill": null,
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 12,
+          "parentName": "draw",
+          "logEvent": null
+        },
+        "previous": {
+          "id": 17,
+          "name": "arrangeTrigger",
+          "actor": null,
+          "skill": null,
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 15,
+          "parentName": "gain",
+          "logEvent": null
+        }
+      },
+      {
+        "ordinal": 15,
+        "kind": "native-resume",
+        "usage": 1,
+        "logs": [
+          {
+            "skill": "nhguizhu",
+            "targets": [
+              "C"
+            ],
+            "owner": "A",
+            "sourceSkill": "nhguizhu",
+            "type": "player"
+          }
+        ],
+        "event": {
+          "id": 15,
+          "name": "gain",
+          "actor": "A",
+          "skill": null,
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 12,
+          "parentName": "draw",
+          "logEvent": null
+        },
+        "previous": {
+          "id": 18,
+          "name": "arrangeTrigger",
+          "actor": null,
+          "skill": null,
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 15,
+          "parentName": "gain",
+          "logEvent": null
+        }
+      },
+      {
+        "ordinal": 16,
+        "kind": "native-resume",
+        "usage": 1,
+        "logs": [
+          {
+            "skill": "nhguizhu",
+            "targets": [
+              "C"
+            ],
+            "owner": "A",
+            "sourceSkill": "nhguizhu",
+            "type": "player"
+          }
+        ],
+        "event": {
+          "id": 12,
+          "name": "draw",
+          "actor": "A",
+          "skill": null,
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 11,
+          "parentName": "nhguizhu",
+          "logEvent": null
+        },
+        "previous": {
+          "id": 15,
+          "name": "gain",
+          "actor": "A",
+          "skill": null,
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 12,
+          "parentName": "draw",
+          "logEvent": null
+        }
+      },
+      {
+        "ordinal": 17,
+        "kind": "native-resume",
+        "usage": 1,
+        "logs": [
+          {
+            "skill": "nhguizhu",
+            "targets": [
+              "C"
+            ],
+            "owner": "A",
+            "sourceSkill": "nhguizhu",
+            "type": "player"
+          }
+        ],
+        "event": {
+          "id": 12,
+          "name": "draw",
+          "actor": "A",
+          "skill": null,
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 11,
+          "parentName": "nhguizhu",
+          "logEvent": null
+        },
+        "previous": {
+          "id": 19,
+          "name": "arrangeTrigger",
+          "actor": null,
+          "skill": null,
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 12,
+          "parentName": "draw",
+          "logEvent": null
+        }
+      },
+      {
+        "ordinal": 18,
+        "kind": "native-resume",
+        "usage": 1,
+        "logs": [
+          {
+            "skill": "nhguizhu",
+            "targets": [
+              "C"
+            ],
+            "owner": "A",
+            "sourceSkill": "nhguizhu",
+            "type": "player"
+          }
+        ],
+        "event": {
+          "id": 11,
+          "name": "nhguizhu",
+          "actor": "A",
+          "skill": null,
+          "sourceSkill": null,
+          "targets": [
+            "C"
+          ],
+          "parent": 5,
+          "parentName": "trigger",
+          "logEvent": null
+        },
+        "previous": {
+          "id": 12,
+          "name": "draw",
+          "actor": "A",
+          "skill": null,
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 11,
+          "parentName": "nhguizhu",
+          "logEvent": null
+        }
+      },
+      {
+        "ordinal": 19,
+        "kind": "native-resume",
+        "usage": 1,
+        "logs": [
+          {
+            "skill": "nhguizhu",
+            "targets": [
+              "C"
+            ],
+            "owner": "A",
+            "sourceSkill": "nhguizhu",
+            "type": "player"
+          }
+        ],
+        "event": {
+          "id": 5,
+          "name": "trigger",
+          "actor": "A",
+          "skill": "nhguizhu",
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 6,
+          "parentName": "arrangeTrigger",
+          "logEvent": null
+        },
+        "previous": {
+          "id": 11,
+          "name": "nhguizhu",
+          "actor": "A",
+          "skill": null,
+          "sourceSkill": null,
+          "targets": [
+            "C"
+          ],
+          "parent": 5,
+          "parentName": "trigger",
+          "logEvent": null
+        }
+      },
+      {
+        "ordinal": 20,
+        "kind": "native-first-active",
+        "usage": 1,
+        "logs": [
+          {
+            "skill": "nhguizhu",
+            "targets": [
+              "C"
+            ],
+            "owner": "A",
+            "sourceSkill": "nhguizhu",
+            "type": "player"
+          }
+        ],
+        "event": {
+          "id": 10,
+          "name": "logSkill",
+          "actor": "A",
+          "skill": "nhguizhu",
+          "sourceSkill": "nhguizhu",
+          "targets": [
+            "C"
+          ],
+          "parent": 5,
+          "parentName": "trigger",
+          "logEvent": 5
+        },
+        "previous": {
+          "id": 5,
+          "name": "trigger",
+          "actor": "A",
+          "skill": "nhguizhu",
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 6,
+          "parentName": "arrangeTrigger",
+          "logEvent": null
+        }
+      },
+      {
+        "ordinal": 21,
+        "kind": "native-resume",
+        "usage": 1,
+        "logs": [
+          {
+            "skill": "nhguizhu",
+            "targets": [
+              "C"
+            ],
+            "owner": "A",
+            "sourceSkill": "nhguizhu",
+            "type": "player"
+          }
+        ],
+        "event": {
+          "id": 5,
+          "name": "trigger",
+          "actor": "A",
+          "skill": "nhguizhu",
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 6,
+          "parentName": "arrangeTrigger",
+          "logEvent": null
+        },
+        "previous": {
+          "id": 10,
+          "name": "logSkill",
+          "actor": "A",
+          "skill": "nhguizhu",
+          "sourceSkill": "nhguizhu",
+          "targets": [
+            "C"
+          ],
+          "parent": 5,
+          "parentName": "trigger",
+          "logEvent": 5
+        }
+      },
+      {
+        "ordinal": 22,
+        "kind": "native-first-active",
+        "usage": 0,
+        "logs": [],
+        "event": {
+          "id": 20,
+          "name": "trigger",
+          "actor": "A",
+          "skill": "nhguizhu",
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 21,
+          "parentName": "arrangeTrigger",
+          "logEvent": null
+        },
+        "previous": {
+          "id": 21,
+          "name": "arrangeTrigger",
+          "actor": null,
+          "skill": null,
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 22,
+          "parentName": "dying",
+          "logEvent": null
+        }
+      },
+      {
+        "ordinal": 23,
+        "kind": "native-resume",
+        "usage": 0,
+        "logs": [],
+        "event": {
+          "id": 20,
+          "name": "trigger",
+          "actor": "A",
+          "skill": "nhguizhu",
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 21,
+          "parentName": "arrangeTrigger",
+          "logEvent": null
+        },
+        "previous": {
+          "id": 23,
+          "name": "chooseBool",
+          "actor": "A",
+          "skill": null,
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 20,
+          "parentName": "trigger",
+          "logEvent": null
+        }
+      },
+      {
+        "ordinal": 24,
+        "kind": "sync-hook-log",
+        "usage": 0,
+        "logs": [
+          {
+            "skill": "nhguizhu",
+            "targets": [
+              "B"
+            ],
+            "owner": "A",
+            "sourceSkill": "nhguizhu",
+            "type": "player"
+          }
+        ],
+        "owner": "A",
+        "skill": "nhguizhu",
+        "targets": [
+          "B"
+        ],
+        "active": {
+          "id": 20,
+          "name": "trigger",
+          "actor": "A",
+          "skill": "nhguizhu",
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 21,
+          "parentName": "arrangeTrigger",
+          "logEvent": null
+        },
+        "queuedNext": [
+          {
+            "id": 24,
+            "name": "logSkillBegin",
+            "actor": "A",
+            "skill": "nhguizhu",
+            "sourceSkill": "nhguizhu",
+            "targets": [
+              "B"
+            ],
+            "parent": 20,
+            "parentName": "trigger",
+            "logEvent": 20
+          }
+        ],
+        "queuedAfter": [
+          {
+            "id": 25,
+            "name": "logSkill",
+            "actor": "A",
+            "skill": "nhguizhu",
+            "sourceSkill": "nhguizhu",
+            "targets": [
+              "B"
+            ],
+            "parent": 20,
+            "parentName": "trigger",
+            "logEvent": 20
+          }
+        ]
+      },
+      {
+        "ordinal": 25,
+        "kind": "native-first-active",
+        "usage": 1,
+        "logs": [
+          {
+            "skill": "nhguizhu",
+            "targets": [
+              "B"
+            ],
+            "owner": "A",
+            "sourceSkill": "nhguizhu",
+            "type": "player"
+          }
+        ],
+        "event": {
+          "id": 24,
+          "name": "logSkillBegin",
+          "actor": "A",
+          "skill": "nhguizhu",
+          "sourceSkill": "nhguizhu",
+          "targets": [
+            "B"
+          ],
+          "parent": 20,
+          "parentName": "trigger",
+          "logEvent": 20
+        },
+        "previous": {
+          "id": 20,
+          "name": "trigger",
+          "actor": "A",
+          "skill": "nhguizhu",
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 21,
+          "parentName": "arrangeTrigger",
+          "logEvent": null
+        }
+      },
+      {
+        "ordinal": 26,
+        "kind": "native-resume",
+        "usage": 1,
+        "logs": [
+          {
+            "skill": "nhguizhu",
+            "targets": [
+              "B"
+            ],
+            "owner": "A",
+            "sourceSkill": "nhguizhu",
+            "type": "player"
+          }
+        ],
+        "event": {
+          "id": 20,
+          "name": "trigger",
+          "actor": "A",
+          "skill": "nhguizhu",
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 21,
+          "parentName": "arrangeTrigger",
+          "logEvent": null
+        },
+        "previous": {
+          "id": 24,
+          "name": "logSkillBegin",
+          "actor": "A",
+          "skill": "nhguizhu",
+          "sourceSkill": "nhguizhu",
+          "targets": [
+            "B"
+          ],
+          "parent": 20,
+          "parentName": "trigger",
+          "logEvent": 20
+        }
+      },
+      {
+        "ordinal": 27,
+        "kind": "native-first-active",
+        "usage": 1,
+        "logs": [
+          {
+            "skill": "nhguizhu",
+            "targets": [
+              "B"
+            ],
+            "owner": "A",
+            "sourceSkill": "nhguizhu",
+            "type": "player"
+          }
+        ],
+        "event": {
+          "id": 26,
+          "name": "nhguizhu",
+          "actor": "A",
+          "skill": null,
+          "sourceSkill": null,
+          "targets": [
+            "B"
+          ],
+          "parent": 20,
+          "parentName": "trigger",
+          "logEvent": null
+        },
+        "previous": {
+          "id": 20,
+          "name": "trigger",
+          "actor": "A",
+          "skill": "nhguizhu",
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 21,
+          "parentName": "arrangeTrigger",
+          "logEvent": null
+        }
+      },
+      {
+        "ordinal": 28,
+        "kind": "native-first-active",
+        "usage": 1,
+        "logs": [
+          {
+            "skill": "nhguizhu",
+            "targets": [
+              "B"
+            ],
+            "owner": "A",
+            "sourceSkill": "nhguizhu",
+            "type": "player"
+          }
+        ],
+        "event": {
+          "id": 27,
+          "name": "draw",
+          "actor": "A",
+          "skill": null,
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 26,
+          "parentName": "nhguizhu",
+          "logEvent": null
+        },
+        "previous": {
+          "id": 26,
+          "name": "nhguizhu",
+          "actor": "A",
+          "skill": null,
+          "sourceSkill": null,
+          "targets": [
+            "B"
+          ],
+          "parent": 20,
+          "parentName": "trigger",
+          "logEvent": null
+        }
+      },
+      {
+        "ordinal": 29,
+        "kind": "native-resume",
+        "usage": 1,
+        "logs": [
+          {
+            "skill": "nhguizhu",
+            "targets": [
+              "B"
+            ],
+            "owner": "A",
+            "sourceSkill": "nhguizhu",
+            "type": "player"
+          }
+        ],
+        "event": {
+          "id": 27,
+          "name": "draw",
+          "actor": "A",
+          "skill": null,
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 26,
+          "parentName": "nhguizhu",
+          "logEvent": null
+        },
+        "previous": {
+          "id": 28,
+          "name": "arrangeTrigger",
+          "actor": null,
+          "skill": null,
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 27,
+          "parentName": "draw",
+          "logEvent": null
+        }
+      },
+      {
+        "ordinal": 30,
+        "kind": "native-resume",
+        "usage": 1,
+        "logs": [
+          {
+            "skill": "nhguizhu",
+            "targets": [
+              "B"
+            ],
+            "owner": "A",
+            "sourceSkill": "nhguizhu",
+            "type": "player"
+          }
+        ],
+        "event": {
+          "id": 27,
+          "name": "draw",
+          "actor": "A",
+          "skill": null,
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 26,
+          "parentName": "nhguizhu",
+          "logEvent": null
+        },
+        "previous": {
+          "id": 29,
+          "name": "arrangeTrigger",
+          "actor": null,
+          "skill": null,
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 27,
+          "parentName": "draw",
+          "logEvent": null
+        }
+      },
+      {
+        "ordinal": 31,
+        "kind": "native-first-active",
+        "usage": 1,
+        "logs": [
+          {
+            "skill": "nhguizhu",
+            "targets": [
+              "B"
+            ],
+            "owner": "A",
+            "sourceSkill": "nhguizhu",
+            "type": "player"
+          }
+        ],
+        "event": {
+          "id": 30,
+          "name": "gain",
+          "actor": "A",
+          "skill": null,
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 27,
+          "parentName": "draw",
+          "logEvent": null
+        },
+        "previous": {
+          "id": 27,
+          "name": "draw",
+          "actor": "A",
+          "skill": null,
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 26,
+          "parentName": "nhguizhu",
+          "logEvent": null
+        }
+      },
+      {
+        "ordinal": 32,
+        "kind": "native-resume",
+        "usage": 1,
+        "logs": [
+          {
+            "skill": "nhguizhu",
+            "targets": [
+              "B"
+            ],
+            "owner": "A",
+            "sourceSkill": "nhguizhu",
+            "type": "player"
+          }
+        ],
+        "event": {
+          "id": 30,
+          "name": "gain",
+          "actor": "A",
+          "skill": null,
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 27,
+          "parentName": "draw",
+          "logEvent": null
+        },
+        "previous": {
+          "id": 31,
+          "name": "arrangeTrigger",
+          "actor": null,
+          "skill": null,
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 30,
+          "parentName": "gain",
+          "logEvent": null
+        }
+      },
+      {
+        "ordinal": 33,
+        "kind": "native-resume",
+        "usage": 1,
+        "logs": [
+          {
+            "skill": "nhguizhu",
+            "targets": [
+              "B"
+            ],
+            "owner": "A",
+            "sourceSkill": "nhguizhu",
+            "type": "player"
+          }
+        ],
+        "event": {
+          "id": 30,
+          "name": "gain",
+          "actor": "A",
+          "skill": null,
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 27,
+          "parentName": "draw",
+          "logEvent": null
+        },
+        "previous": {
+          "id": 32,
+          "name": "arrangeTrigger",
+          "actor": null,
+          "skill": null,
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 30,
+          "parentName": "gain",
+          "logEvent": null
+        }
+      },
+      {
+        "ordinal": 34,
+        "kind": "native-resume",
+        "usage": 1,
+        "logs": [
+          {
+            "skill": "nhguizhu",
+            "targets": [
+              "B"
+            ],
+            "owner": "A",
+            "sourceSkill": "nhguizhu",
+            "type": "player"
+          }
+        ],
+        "event": {
+          "id": 30,
+          "name": "gain",
+          "actor": "A",
+          "skill": null,
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 27,
+          "parentName": "draw",
+          "logEvent": null
+        },
+        "previous": {
+          "id": 33,
+          "name": "arrangeTrigger",
+          "actor": null,
+          "skill": null,
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 30,
+          "parentName": "gain",
+          "logEvent": null
+        }
+      },
+      {
+        "ordinal": 35,
+        "kind": "native-resume",
+        "usage": 1,
+        "logs": [
+          {
+            "skill": "nhguizhu",
+            "targets": [
+              "B"
+            ],
+            "owner": "A",
+            "sourceSkill": "nhguizhu",
+            "type": "player"
+          }
+        ],
+        "event": {
+          "id": 27,
+          "name": "draw",
+          "actor": "A",
+          "skill": null,
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 26,
+          "parentName": "nhguizhu",
+          "logEvent": null
+        },
+        "previous": {
+          "id": 30,
+          "name": "gain",
+          "actor": "A",
+          "skill": null,
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 27,
+          "parentName": "draw",
+          "logEvent": null
+        }
+      },
+      {
+        "ordinal": 36,
+        "kind": "native-resume",
+        "usage": 1,
+        "logs": [
+          {
+            "skill": "nhguizhu",
+            "targets": [
+              "B"
+            ],
+            "owner": "A",
+            "sourceSkill": "nhguizhu",
+            "type": "player"
+          }
+        ],
+        "event": {
+          "id": 27,
+          "name": "draw",
+          "actor": "A",
+          "skill": null,
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 26,
+          "parentName": "nhguizhu",
+          "logEvent": null
+        },
+        "previous": {
+          "id": 34,
+          "name": "arrangeTrigger",
+          "actor": null,
+          "skill": null,
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 27,
+          "parentName": "draw",
+          "logEvent": null
+        }
+      },
+      {
+        "ordinal": 37,
+        "kind": "native-resume",
+        "usage": 1,
+        "logs": [
+          {
+            "skill": "nhguizhu",
+            "targets": [
+              "B"
+            ],
+            "owner": "A",
+            "sourceSkill": "nhguizhu",
+            "type": "player"
+          }
+        ],
+        "event": {
+          "id": 26,
+          "name": "nhguizhu",
+          "actor": "A",
+          "skill": null,
+          "sourceSkill": null,
+          "targets": [
+            "B"
+          ],
+          "parent": 20,
+          "parentName": "trigger",
+          "logEvent": null
+        },
+        "previous": {
+          "id": 27,
+          "name": "draw",
+          "actor": "A",
+          "skill": null,
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 26,
+          "parentName": "nhguizhu",
+          "logEvent": null
+        }
+      },
+      {
+        "ordinal": 38,
+        "kind": "native-resume",
+        "usage": 1,
+        "logs": [
+          {
+            "skill": "nhguizhu",
+            "targets": [
+              "B"
+            ],
+            "owner": "A",
+            "sourceSkill": "nhguizhu",
+            "type": "player"
+          }
+        ],
+        "event": {
+          "id": 20,
+          "name": "trigger",
+          "actor": "A",
+          "skill": "nhguizhu",
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 21,
+          "parentName": "arrangeTrigger",
+          "logEvent": null
+        },
+        "previous": {
+          "id": 26,
+          "name": "nhguizhu",
+          "actor": "A",
+          "skill": null,
+          "sourceSkill": null,
+          "targets": [
+            "B"
+          ],
+          "parent": 20,
+          "parentName": "trigger",
+          "logEvent": null
+        }
+      },
+      {
+        "ordinal": 39,
+        "kind": "native-first-active",
+        "usage": 1,
+        "logs": [
+          {
+            "skill": "nhguizhu",
+            "targets": [
+              "B"
+            ],
+            "owner": "A",
+            "sourceSkill": "nhguizhu",
+            "type": "player"
+          }
+        ],
+        "event": {
+          "id": 25,
+          "name": "logSkill",
+          "actor": "A",
+          "skill": "nhguizhu",
+          "sourceSkill": "nhguizhu",
+          "targets": [
+            "B"
+          ],
+          "parent": 20,
+          "parentName": "trigger",
+          "logEvent": 20
+        },
+        "previous": {
+          "id": 20,
+          "name": "trigger",
+          "actor": "A",
+          "skill": "nhguizhu",
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 21,
+          "parentName": "arrangeTrigger",
+          "logEvent": null
+        }
+      },
+      {
+        "ordinal": 40,
+        "kind": "native-resume",
+        "usage": 1,
+        "logs": [
+          {
+            "skill": "nhguizhu",
+            "targets": [
+              "B"
+            ],
+            "owner": "A",
+            "sourceSkill": "nhguizhu",
+            "type": "player"
+          }
+        ],
+        "event": {
+          "id": 20,
+          "name": "trigger",
+          "actor": "A",
+          "skill": "nhguizhu",
+          "sourceSkill": null,
+          "targets": null,
+          "parent": 21,
+          "parentName": "arrangeTrigger",
+          "logEvent": null
+        },
+        "previous": {
+          "id": 25,
+          "name": "logSkill",
+          "actor": "A",
+          "skill": "nhguizhu",
+          "sourceSkill": "nhguizhu",
+          "targets": [
+            "B"
+          ],
+          "parent": 20,
+          "parentName": "trigger",
+          "logEvent": 20
+        }
+      }
+    ],
+    "activations": [
+      {
+        "owner": "A",
+        "targets": [
+          "C"
+        ],
+        "trigger": 5,
+        "hookOrdinal": 5,
+        "begin": {
+          "ordinal": 6,
+          "kind": "native-first-active",
+          "usage": 1,
+          "logs": [
+            {
+              "skill": "nhguizhu",
+              "targets": [
+                "C"
+              ],
+              "owner": "A",
+              "sourceSkill": "nhguizhu",
+              "type": "player"
+            }
+          ],
+          "event": {
+            "id": 9,
+            "name": "logSkillBegin",
+            "actor": "A",
+            "skill": "nhguizhu",
+            "sourceSkill": "nhguizhu",
+            "targets": [
+              "C"
+            ],
+            "parent": 5,
+            "parentName": "trigger",
+            "logEvent": 5
+          },
+          "previous": {
+            "id": 5,
+            "name": "trigger",
+            "actor": "A",
+            "skill": "nhguizhu",
+            "sourceSkill": null,
+            "targets": null,
+            "parent": 6,
+            "parentName": "arrangeTrigger",
+            "logEvent": null
+          }
+        },
+        "body": {
+          "ordinal": 8,
+          "kind": "native-first-active",
+          "usage": 1,
+          "logs": [
+            {
+              "skill": "nhguizhu",
+              "targets": [
+                "C"
+              ],
+              "owner": "A",
+              "sourceSkill": "nhguizhu",
+              "type": "player"
+            }
+          ],
+          "event": {
+            "id": 11,
+            "name": "nhguizhu",
+            "actor": "A",
+            "skill": null,
+            "sourceSkill": null,
+            "targets": [
+              "C"
+            ],
+            "parent": 5,
+            "parentName": "trigger",
+            "logEvent": null
+          },
+          "previous": {
+            "id": 5,
+            "name": "trigger",
+            "actor": "A",
+            "skill": "nhguizhu",
+            "sourceSkill": null,
+            "targets": null,
+            "parent": 6,
+            "parentName": "arrangeTrigger",
+            "logEvent": null
+          }
+        },
+        "draw": {
+          "ordinal": 9,
+          "kind": "native-first-active",
+          "usage": 1,
+          "logs": [
+            {
+              "skill": "nhguizhu",
+              "targets": [
+                "C"
+              ],
+              "owner": "A",
+              "sourceSkill": "nhguizhu",
+              "type": "player"
+            }
+          ],
+          "event": {
+            "id": 12,
+            "name": "draw",
+            "actor": "A",
+            "skill": null,
+            "sourceSkill": null,
+            "targets": null,
+            "parent": 11,
+            "parentName": "nhguizhu",
+            "logEvent": null
+          },
+          "previous": {
+            "id": 11,
+            "name": "nhguizhu",
+            "actor": "A",
+            "skill": null,
+            "sourceSkill": null,
+            "targets": [
+              "C"
+            ],
+            "parent": 5,
+            "parentName": "trigger",
+            "logEvent": null
+          }
+        },
+        "deferred": {
+          "ordinal": 20,
+          "kind": "native-first-active",
+          "usage": 1,
+          "logs": [
+            {
+              "skill": "nhguizhu",
+              "targets": [
+                "C"
+              ],
+              "owner": "A",
+              "sourceSkill": "nhguizhu",
+              "type": "player"
+            }
+          ],
+          "event": {
+            "id": 10,
+            "name": "logSkill",
+            "actor": "A",
+            "skill": "nhguizhu",
+            "sourceSkill": "nhguizhu",
+            "targets": [
+              "C"
+            ],
+            "parent": 5,
+            "parentName": "trigger",
+            "logEvent": 5
+          },
+          "previous": {
+            "id": 5,
+            "name": "trigger",
+            "actor": "A",
+            "skill": "nhguizhu",
+            "sourceSkill": null,
+            "targets": null,
+            "parent": 6,
+            "parentName": "arrangeTrigger",
+            "logEvent": null
+          }
+        }
+      },
+      {
+        "owner": "A",
+        "targets": [
+          "B"
+        ],
+        "trigger": 20,
+        "hookOrdinal": 24,
+        "begin": {
+          "ordinal": 25,
+          "kind": "native-first-active",
+          "usage": 1,
+          "logs": [
+            {
+              "skill": "nhguizhu",
+              "targets": [
+                "B"
+              ],
+              "owner": "A",
+              "sourceSkill": "nhguizhu",
+              "type": "player"
+            }
+          ],
+          "event": {
+            "id": 24,
+            "name": "logSkillBegin",
+            "actor": "A",
+            "skill": "nhguizhu",
+            "sourceSkill": "nhguizhu",
+            "targets": [
+              "B"
+            ],
+            "parent": 20,
+            "parentName": "trigger",
+            "logEvent": 20
+          },
+          "previous": {
+            "id": 20,
+            "name": "trigger",
+            "actor": "A",
+            "skill": "nhguizhu",
+            "sourceSkill": null,
+            "targets": null,
+            "parent": 21,
+            "parentName": "arrangeTrigger",
+            "logEvent": null
+          }
+        },
+        "body": {
+          "ordinal": 27,
+          "kind": "native-first-active",
+          "usage": 1,
+          "logs": [
+            {
+              "skill": "nhguizhu",
+              "targets": [
+                "B"
+              ],
+              "owner": "A",
+              "sourceSkill": "nhguizhu",
+              "type": "player"
+            }
+          ],
+          "event": {
+            "id": 26,
+            "name": "nhguizhu",
+            "actor": "A",
+            "skill": null,
+            "sourceSkill": null,
+            "targets": [
+              "B"
+            ],
+            "parent": 20,
+            "parentName": "trigger",
+            "logEvent": null
+          },
+          "previous": {
+            "id": 20,
+            "name": "trigger",
+            "actor": "A",
+            "skill": "nhguizhu",
+            "sourceSkill": null,
+            "targets": null,
+            "parent": 21,
+            "parentName": "arrangeTrigger",
+            "logEvent": null
+          }
+        },
+        "draw": {
+          "ordinal": 28,
+          "kind": "native-first-active",
+          "usage": 1,
+          "logs": [
+            {
+              "skill": "nhguizhu",
+              "targets": [
+                "B"
+              ],
+              "owner": "A",
+              "sourceSkill": "nhguizhu",
+              "type": "player"
+            }
+          ],
+          "event": {
+            "id": 27,
+            "name": "draw",
+            "actor": "A",
+            "skill": null,
+            "sourceSkill": null,
+            "targets": null,
+            "parent": 26,
+            "parentName": "nhguizhu",
+            "logEvent": null
+          },
+          "previous": {
+            "id": 26,
+            "name": "nhguizhu",
+            "actor": "A",
+            "skill": null,
+            "sourceSkill": null,
+            "targets": [
+              "B"
+            ],
+            "parent": 20,
+            "parentName": "trigger",
+            "logEvent": null
+          }
+        },
+        "deferred": {
+          "ordinal": 39,
+          "kind": "native-first-active",
+          "usage": 1,
+          "logs": [
+            {
+              "skill": "nhguizhu",
+              "targets": [
+                "B"
+              ],
+              "owner": "A",
+              "sourceSkill": "nhguizhu",
+              "type": "player"
+            }
+          ],
+          "event": {
+            "id": 25,
+            "name": "logSkill",
+            "actor": "A",
+            "skill": "nhguizhu",
+            "sourceSkill": "nhguizhu",
+            "targets": [
+              "B"
+            ],
+            "parent": 20,
+            "parentName": "trigger",
+            "logEvent": 20
+          },
+          "previous": {
+            "id": 20,
+            "name": "trigger",
+            "actor": "A",
+            "skill": "nhguizhu",
+            "sourceSkill": null,
+            "targets": null,
+            "parent": 21,
+            "parentName": "arrangeTrigger",
+            "logEvent": null
+          }
+        }
+      }
+    ],
+    "physicalUniverse": {
+      "count": 17,
+      "distinctIds": 17
+    },
+    "phaseObservations": [
+      {
+        "name": "phaseBefore",
+        "active": "B",
+        "usage": 1,
+        "stats": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "name": "phaseBeforeStart",
+        "active": "B",
+        "usage": 0,
+        "stats": [
+          2,
+          2,
+          2
+        ]
+      }
+    ]
+  },
+  "summary": {
+    "accepted": 2,
+    "declined": 1,
+    "usedWindowBlocked": 3,
+    "actualSyncHooks": 2,
+    "sequence": "useSkill append -> synchronous hook at usage=0 and pending next/after log events -> usage=1 -> logSkillBegin -> original skill content -> draw/gain -> deferred logSkill",
+    "owner": "A",
+    "targets": [
+      "C",
+      "B"
+    ],
+    "sourceSkill": "nhguizhu"
+  },
+  "limits": [
+    "The fixture-specific read-only hook witnesses synchronous invocation; no claim that arbitrary real hook behavior is mapped.",
+    "The original logSkill method and native event queues are not replaced. Display and sound entry points are disabled, so no animation/audio rendering proof.",
+    "No claim of all trigger families, source-to-native equivalence, whole application or source replay."
+  ]
+}

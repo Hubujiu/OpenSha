@@ -1,0 +1,47 @@
+name: Noname native nonlethal cap oracle
+on:
+  push:
+    branches: [coord/noname-native-nonlethal-cap]
+    paths:
+      - 'tools/noname-vitals/**'
+      - '.github/workflows/noname-native-vitals.yml'
+  pull_request:
+    paths:
+      - 'tools/noname-vitals/**'
+      - '.github/workflows/noname-native-vitals.yml'
+permissions:
+  contents: read
+jobs:
+  native-vitals:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: /tools/noname-vitals/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+      - name: Fetch exact code only, native and source
+        shell: bash
+        run: |
+          git init "$RUNNER_TEMP/vitals-source"
+          git -C "$RUNNER_TEMP/vitals-source" remote add origin https://github.com/libnoname/noname.git
+          git -C "$RUNNER_TEMP/vitals-source" sparse-checkout set --no-cone '/apps/core/noname/library/element/player.js' '/apps/core/noname/library/element/content.ts'
+          git -C "$RUNNER_TEMP/vitals-source" fetch --depth=1 --filter=blob:none origin 8bacf20aa4be118c50b573678a53b12bf7e34280
+          git -C "$RUNNER_TEMP/vitals-source" checkout --detach FETCH_HEAD
+          git init "$RUNNER_TEMP/vitals-native"
+          git -C "$RUNNER_TEMP/vitals-native" remote add origin https://github.com/Hubujiu/OpenSha.git
+          git -C "$RUNNER_TEMP/vitals-native" sparse-checkout set --no-cone '/engine/' '/standard/'
+          git -C "$RUNNER_TEMP/vitals-native" fetch --depth=1 --filter=blob:none origin b4d4f4d220772b09362a5d91a15752358bebba99
+          git -C "$RUNNER_TEMP/vitals-native" checkout --detach FETCH_HEAD
+      - name: Source methods and actual native authored rule differential
+        shell: bash
+        run: VITALS_RECEIPT="$RUNNER_TEMP/vitals-receipt.json" node tools/noname-vitals/verify.mjs "$RUNNER_TEMP/vitals-source" "$RUNNER_TEMP/vitals-native"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-vitals-receipt
+          path: ${{ runner.temp }}/vitals-receipt.json
+          if-no-files-found: error

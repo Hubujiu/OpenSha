@@ -1,0 +1,182 @@
+{
+  "schema": "opensha-read-router-combination-receipt/1",
+  "sourceCommit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+  "nativeCommit": "b4d4f4d220772b09362a5d91a15752358bebba99",
+  "nativeTree": "625874c3a23bdf984891e8ad59e27e9ff52ce360",
+  "manifestSha256": "066cc7615e0414433c5be37f0b1597dec1779bdb6c5c78dfb05b94116fe4a670",
+  "exactCodeBlobs": 5,
+  "exactReceipts": 4,
+  "registeredBoundedOperationDomains": 19,
+  "knownHeldOperations": 12,
+  "domains": {
+    "player.countCards": {
+      "ok": 161,
+      "hold": 0
+    },
+    "player.getCards": {
+      "ok": 182,
+      "hold": 0
+    },
+    "player.hasCards": {
+      "ok": 161,
+      "hold": 0
+    },
+    "player.hasCard": {
+      "ok": 161,
+      "hold": 0
+    },
+    "get.owner": {
+      "ok": 98,
+      "hold": 0
+    },
+    "get.position": {
+      "ok": 98,
+      "hold": 0
+    },
+    "get.type": {
+      "ok": 95,
+      "hold": 3
+    },
+    "get.type2": {
+      "ok": 97,
+      "hold": 3
+    },
+    "get.suit": {
+      "ok": 95,
+      "hold": 3
+    },
+    "get.color": {
+      "ok": 95,
+      "hold": 3
+    },
+    "get.number": {
+      "ok": 95,
+      "hold": 3
+    },
+    "player.isIn": {
+      "ok": 105,
+      "hold": 0
+    },
+    "player.isAlive": {
+      "ok": 105,
+      "hold": 0
+    },
+    "player.isDead": {
+      "ok": 105,
+      "hold": 0
+    },
+    "player.isDamaged": {
+      "ok": 105,
+      "hold": 0
+    },
+    "player.isHealthy": {
+      "ok": 105,
+      "hold": 0
+    },
+    "player.isLinked": {
+      "ok": 105,
+      "hold": 0
+    },
+    "player.getHp": {
+      "ok": 105,
+      "hold": 0
+    },
+    "player.getDamagedHp": {
+      "ok": 105,
+      "hold": 0
+    }
+  },
+  "matches": 2,
+  "moves": 237,
+  "snapshots": 21,
+  "restores": 21,
+  "routedComparisons": 2193,
+  "interop": 98,
+  "hidden": 32,
+  "negative": 888,
+  "actualPublicPredicate": 56,
+  "actualDelayType": 2,
+  "actualUnbound": 3,
+  "originalReceiptsReused": true,
+  "sourceOccurrenceApproved": false,
+  "productionEligible": false,
+  "mediaReads": 0,
+  "candidateCommit": "383a40a05385afab11d23296ae3a3a81b2d803ed",
+  "candidateTree": "acb59b62e365aa92daae0d645d168ec44b1cad05",
+  "registryPath": "tools/noname-native/read-capabilities.json",
+  "registryBlob": "79ae413317b12199924d90e72a08403a020588e4",
+  "actualWorkflow": {
+    "runId": 52229477257,
+    "jobId": 161513759482,
+    "status": "success",
+    "url": "https://github.com/Hubujiu/OpenSha/actions/runs/52229477257/job/161513759482"
+  },
+  "originalProofReceipts": {
+    "#204": {
+      "receiptHead": "39d7daa86e05f29c481fb3aef907a4382774b698",
+      "verifiedCode": "60d797dd50623f7cffee846379c1cb198363992a",
+      "verifiedTree": "44d0bd2e0086bdedff1cabedc74a640649e8179c",
+      "runId": 52224437440,
+      "jobId": 161497684390,
+      "workflow": "https://github.com/Hubujiu/OpenSha/actions/runs/52224437440/job/161497684390",
+      "sourceCommit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+      "nativeCommit": "b4d4f4d220772b09362a5d91a15752358bebba99",
+      "receiptPath": "docs/noname-read-query-receipt.json",
+      "receiptBlob": "1687c0811348b4280ef14092dcf2974f670ee8b1",
+      "codeBlobs": {
+        "tools/noname-native/read-query.ts": "0f4825840c20863090f5b59a74af5c66cf1b3a8a"
+      },
+      "productionEligible": false
+    },
+    "#209": {
+      "receiptHead": "e82b8b2dd2e2d51f242a280e8ed532912b348cbb",
+      "verifiedCode": "6d7deaeef5718fca1b0ac17812862050c206c018",
+      "verifiedTree": "50fc249da6a63ede87f7bb916a350726b78601b2",
+      "runId": 52225396441,
+      "jobId": 161500726008,
+      "workflow": "https://github.com/Hubujiu/OpenSha/actions/runs/52225396441/job/161500726008",
+      "sourceCommit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+      "nativeCommit": "b4d4f4d220772b09362a5d91a15752358bebba99",
+      "receiptPath": "docs/noname-role-read-query-receipt.json",
+      "receiptBlob": "179879111df5dc9268ce8808674e40884b991b9d",
+      "codeBlobs": {
+        "tools/noname-native/role-read-query.ts": "03f5fb2da4acce356692e935e7dcd724ccab4b1b"
+      },
+      "productionEligible": false
+    },
+    "#213": {
+      "receiptHead": "c0d8869261365a2bb51f1975779433a16a0d3e1c",
+      "verifiedCode": "173848ca614c5d7c11a4655f63509eeaf75a3f65",
+      "verifiedTree": "d0ab58f129a41ee4c2644fdb6bf0cd8cf24285e2",
+      "runId": 52226892105,
+      "jobId": 161505489490,
+      "workflow": "https://github.com/Hubujiu/OpenSha/actions/runs/52226892105/job/161505489490",
+      "sourceCommit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+      "nativeCommit": "b4d4f4d220772b09362a5d91a15752358bebba99",
+      "receiptPath": "docs/noname-attribute-read-query-receipt.json",
+      "receiptBlob": "7b1f452c2a537d1eed4a162eaf31961cfd5bb7ce",
+      "codeBlobs": {
+        "tools/noname-native/attribute-read-query.ts": "37344cdafb51aee088b080ca795efcaa3966d328",
+        "tools/noname-native/attribute-read-source-bindings.mjs": "6f778dd3398d550e4c8c69beacb851244f5b39c9"
+      },
+      "productionEligible": false
+    },
+    "#218": {
+      "receiptHead": "6075bea757e85e47d243554578786fec64fae145",
+      "verifiedCode": "399210a4e763be4174cb56720bc74d72fffb3033",
+      "verifiedTree": "db90ea3fbadc5dff5c59b5793a8d60f8ea428276",
+      "runId": 52228272382,
+      "jobId": 161509889145,
+      "workflow": "https://github.com/Hubujiu/OpenSha/actions/runs/52228272382/job/161509889145",
+      "sourceCommit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+      "nativeCommit": "b4d4f4d220772b09362a5d91a15752358bebba99",
+      "receiptPath": "docs/noname-static-filter-query-receipt.json",
+      "receiptBlob": "980682b15dcfa4ef37938f9efe9aa57d96dc9629",
+      "codeBlobs": {
+        "tools/noname-native/static-filter-read-query.ts": "0d8e425d8e3e7122e30c63660dc520a5c5e1ecb9"
+      },
+      "productionEligible": false
+    }
+  },
+  "interpretation": "Independent combined routing and original code/receipt integrity; repeated route comparisons, not full source API coverage, actual source occurrence admission or hero acceptance."
+}

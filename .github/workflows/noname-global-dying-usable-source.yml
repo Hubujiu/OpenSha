@@ -1,0 +1,91 @@
+name: Noname global dying usable source oracle
+on:
+  push:
+    branches: ['dot/noname-global-dying-usable-source']
+    paths:
+      - '.github/workflows/noname-global-dying-usable-source.yml'
+      - 'tools/noname-global-dying-usable-source/**'
+permissions:
+  contents: read
+jobs:
+  source-transfer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Materialize exact upstream source and style paths, no media
+        shell: bash
+        run: |
+          set -euo pipefail
+          native="$RUNNER_TEMP/noname-identity-source"
+          lock="$RUNNER_TEMP/noname-identity-code-lock.txt"
+          git init -q "$native"
+          git -C "$native" remote add origin https://github.com/libnoname/noname.git
+          git -C "$native" config remote.origin.promisor true
+          git -C "$native" config remote.origin.partialclonefilter blob:none
+          ref=8bacf20aa4be118c50b573678a53b12bf7e34280
+          git -C "$native" fetch --no-tags --depth=1 --filter=blob:none origin "$ref"
+          test "$(git -C "$native" rev-parse "$ref^{tree}")" = 295b698d6407be077fbb1d3b25c6d5237e4f1490
+          git -C "$native" ls-tree -r "$ref" | python3 -c 'import re,sys
+          for line in sys.stdin:
+              header,path=line.rstrip("\n").split("\t",1)
+              mode,kind,blob=header.split()
+              if kind!="blob": continue
+              root=path in {"package.json","pnpm-lock.yaml","pnpm-workspace.yaml","tsconfig.json","LICENSE"}
+              app=path in {"apps/core/index.html","apps/core/noname.js","apps/core/package.json","apps/core/pnpm-lock.yaml","apps/core/vite.config.ts","apps/core/tsconfig.json","apps/core/tsconfig.types.json"}
+              code=bool(re.match(r"^apps/core/(noname|typings)/.*\.(js|ts|vue|css|html|json)$",path))
+              package=bool(re.match(r"^packages/(fs|jit)/(package\.json|pnpm-lock\.yaml|tsup\.config\.ts|tsconfig\.json|build\.ts|public/[^/]+\.ts|src/.*\.(js|ts|json))$",path))
+              if root or app or code or package or path=="apps/core/character/sp2/skill.js": print(blob,path)' > "$lock"
+          awk '{print "/"$2}' "$lock" | git -C "$native" sparse-checkout set --no-cone --stdin
+          git -C "$native" checkout --detach "$ref"
+          while read -r blob path; do test "$(git -C "$native" hash-object "$path")" = "$blob" || { echo "blob mismatch $path"; exit 1; }; done < "$lock"
+          test -z "$(find "$native/apps/core" -type f \( -iname '*.mp3' -o -iname '*.wav' -o -iname '*.ogg' -o -iname '*.m4a' -o -iname '*.png' -o -iname '*.jpg' -o -iname '*.webp' \) -print)"
+          printf 'SOURCE_ROOT=%s\nCORE_SOURCE_ROOT=%s/apps/core\nCORE_SOURCE_LOCK=%s\n' "$native" "$native" "$lock" >> "$GITHUB_ENV"
+          echo "PINNED_CODE_FILES $(wc -l < "$lock")"
+      - name: Install pinned original code dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$SOURCE_ROOT"
+          timeout 180s npm exec --yes --package=pnpm@10.32.1 -- pnpm --filter noname... install --frozen-lockfile --ignore-scripts
+      - name: Run original native source transfer fixture in real Chrome
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/physical-source-driver"
+          mkdir -p "$work"
+          cd "$work"
+          npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          cp "$GITHUB_WORKSPACE/tools/noname-global-dying-usable-source/run.mjs" .
+          node --check run.mjs
+          cd "$CORE_SOURCE_ROOT"
+          test "$(git hash-object character/sp2/skill.js)" = 8fe489477be18d6cb7b6dcb1095acd9b80b42e12
+          python3 - <<'PY'
+          import re,hashlib,json,pathlib
+          src=pathlib.Path('character/sp2/skill.js').read_bytes()
+          pattern=rb'(?m)^\tnhguizhu: (\{\n\t\ttrigger: \{ global: "dying" \},\n\t\tusable: 1,\n\t\tlogTarget: "player",\n\t\tfrequent: true,\n\t\tasync content\(event, trigger, player\) \{\n\t\t\tawait player\.draw\(2\);\n\t\t\},\n\t\})[,]'
+          hits=list(re.finditer(pattern,src))
+          assert len(hits)==1, 'exact upstream property drift'
+          m=hits[0]
+          raw=m.group(1)
+          pin={'qualified':'sp2/nhguizhu','file':'apps/core/character/sp2/skill.js','blob':'8fe489477be18d6cb7b6dcb1095acd9b80b42e12','propertySha256':hashlib.sha256(m.group(0)).hexdigest(),'objectSha256':hashlib.sha256(raw).hexdigest(),'byteStart':m.start(),'byteEndExclusive':m.end(),'lineStart':src[:m.start()].count(b'\n')+1,'lineEnd':src[:m.end()].count(b'\n')+1}
+          pathlib.Path('nhguizhu-reference.mjs').write_bytes(b'export const skill='+raw+b';\nexport const source='+json.dumps(pin).encode()+b';\n')
+          print('EXACT_SOURCE_PROPERTY',json.dumps(pin))
+          PY
+          cp "$GITHUB_WORKSPACE/tools/noname-global-dying-usable-source/browser-fixture.mjs" ./physical-transfer-fixture.mjs
+          printf '<!doctype html><meta charset="utf-8"><body><script type="module" src="./physical-transfer-fixture.mjs"></script></body>' > physical-transfer-oracle.html
+          npm exec --yes --package=pnpm@10.32.1 -- pnpm exec vite --host 127.0.0.1 --port 8081 > "$RUNNER_TEMP/physical-source-vite.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 35); do curl -fsS http://127.0.0.1:8081/physical-transfer-oracle.html >/dev/null && break; sleep 1; done
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          set +e
+          timeout 90s node "$work/run.mjs"
+          rc=$?
+          set -e
+          tail -60 "$RUNNER_TEMP/physical-source-vite.log"
+          exit "$rc"

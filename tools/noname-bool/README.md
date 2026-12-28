@@ -1,0 +1,7 @@
+# Explicit local boolean choice candidate
+
+Source pinned to GPL-3.0-only-compatible Noname commit 8bacf20aa4be118c50b573678a53b12bf7e34280, Player.chooseBool, Content.chooseBool and GameEvent.forResult. The original source click handlers return literal true/false and resume the event. This port maps **only** explicit human owner yes/no (no source AI, frequent automation, prehidden skill, custom confirmation, online/remote choice, skill cancel restoration, dead owner/forceDie behavior or dynamic target/card menus). The callee contract is a trusted authored scope, **not** an AST extractor or a proof that any whole upstream skill belongs to that scope.
+
+The existing validated native pack Program.ask and BusFrame.answer are unchanged. The adapter translates the explicit bool to an exact matching current server-owned rule/actor/revision answer; no prompt text, source JS, card or arbitrary Effect is trusted from the client. Pack decoder validation is still required. Node actual native identity test branches from save/replay and validates the answer, parent continuation, owner-only options, stale and malformed inputs. Browser test uses original source modules and genuine click confirmation in a synthetic DOM shell. It is not a whole original game or a source UI clone. No character or upstream skill is admitted by this change.
+
+Source: https://github.com/libnoname/noname/tree/8bacf20aa4be118c50b573678a53b12bf7e34280/apps/core/noname/library/element

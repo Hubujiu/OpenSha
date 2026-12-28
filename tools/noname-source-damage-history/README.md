@@ -1,0 +1,1 @@
+Reference original GPL sourceDamage history oracle. Original native damage and HP events, actual original shiji/reshengxi object, physically real synthetic cards and seats, actual local chooseBool UI. Synthetic modifier/cancel/rescue policy explicitly scoped; phase ends canceled after native reset. No full App, media or native equivalence.

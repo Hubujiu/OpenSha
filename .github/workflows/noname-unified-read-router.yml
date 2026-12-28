@@ -1,0 +1,47 @@
+name: Noname unified read router experiment
+on:
+  push:
+    branches: [dot/noname-unified-read-router]
+    paths:
+      - "tools/noname-native/read-router*"
+      - "tools/noname-native/read-capabilities.json"
+      - ".github/workflows/noname-unified-read-router.yml"
+  pull_request:
+    paths:
+      - "tools/noname-native/read-router*"
+      - "tools/noname-native/read-capabilities.json"
+      - ".github/workflows/noname-unified-read-router.yml"
+permissions:
+  contents: read
+jobs:
+  query:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /tools/noname-native/
+            /engine/
+            /standard/
+            /docs/noname-read-query-receipt.json
+            /docs/noname-role-read-query-receipt.json
+            /docs/noname-attribute-read-query-receipt.json
+            /docs/noname-static-filter-query-receipt.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.24.0"
+      - name: Fetch pinned native and upstream code only
+        run: |
+          git init "$RUNNER_TEMP/native-query"
+          git -C "$RUNNER_TEMP/native-query" remote add origin https://github.com/Hubujiu/OpenSha.git
+          git -C "$RUNNER_TEMP/native-query" sparse-checkout set --no-cone /engine/ /standard/
+          git -C "$RUNNER_TEMP/native-query" fetch --depth=1 --filter=blob:none origin b4d4f4d220772b09362a5d91a15752358bebba99
+          git -C "$RUNNER_TEMP/native-query" checkout --detach FETCH_HEAD
+          git init --bare "$RUNNER_TEMP/noname-query"
+          git -C "$RUNNER_TEMP/noname-query" remote add origin https://github.com/libnoname/noname.git
+          git -C "$RUNNER_TEMP/noname-query" fetch --depth=1 --filter=blob:none origin 8bacf20aa4be118c50b573678a53b12bf7e34280
+      - name: Combination of pinned native read-query domains
+        run: node --expose-internals tools/noname-native/read-router-probe.mjs "$RUNNER_TEMP/noname-query" "$RUNNER_TEMP/native-query"
