@@ -1,0 +1,30 @@
+name: Noname static registry
+on:
+  pull_request:
+    paths:
+      - tools/noname-registry/**
+      - LICENSES/noname-GPL-3.0.txt
+      - .github/workflows/noname-registry.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pinned-registry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - run: npm ci --prefix tools/noname-registry --ignore-scripts --no-audit --no-fund
+      - run: node tools/noname-registry/prepare-source.mjs "$RUNNER_TEMP/noname-metadata"
+      - run: node tools/noname-registry/prepare-legacy.mjs "$RUNNER_TEMP/opensha-old-metadata" "$RUNNER_TEMP/legacy.csv"
+      - run: |
+          NONAME_SOURCE_REPO="$RUNNER_TEMP/noname-metadata" NONAME_LEGACY_CSV="$RUNNER_TEMP/legacy.csv" GIT_NO_LAZY_FETCH=1 node --test tools/noname-registry/import.test.mjs
+      - run: |
+          GIT_NO_LAZY_FETCH=1 node tools/noname-registry/import.mjs "$RUNNER_TEMP/noname-metadata" - "$RUNNER_TEMP/registry.json" "$RUNNER_TEMP/legacy.csv"
+          git diff --exit-code HEAD

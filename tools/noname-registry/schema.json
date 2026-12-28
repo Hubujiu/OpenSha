@@ -1,0 +1,527 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Hubujiu/OpenSha/tree/main/tools/noname-registry/schema.json",
+  "title": "OpenSha pinned static Noname registry",
+  "$defs": {
+    "source": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "blob": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "path",
+        "blob",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "propertySource": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "blob": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "propertySha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "path",
+        "blob",
+        "sha256",
+        "line",
+        "propertySha256"
+      ],
+      "additionalProperties": false
+    },
+    "optionalPropertySource": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/propertySource"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "filter": {
+      "type": "object",
+      "properties": {
+        "decision": {
+          "enum": [
+            "pass",
+            "reject",
+            "unknown"
+          ]
+        },
+        "source": {
+          "$ref": "#/$defs/propertySource"
+        }
+      },
+      "required": [
+        "decision",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "mode": {
+      "type": "object",
+      "properties": {
+        "identity": {
+          "enum": [
+            "eligible-default-config-static",
+            "eligible-optional-pack-static",
+            "excluded-unseen-or-ai-ban",
+            "excluded-special-entity",
+            "excluded-identity-filter",
+            "hold-dynamic-or-conflicting-filter",
+            "hold-duplicate-runtime-id"
+          ]
+        },
+        "filterEvidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/filter"
+          }
+        },
+        "ranked": {
+          "const": "unknown-not-inferred"
+        },
+        "other": {
+          "const": "unknown-not-evaluated"
+        }
+      },
+      "required": [
+        "identity",
+        "filterEvidence",
+        "ranked",
+        "other"
+      ],
+      "additionalProperties": false
+    },
+    "variant": {
+      "type": "object",
+      "properties": {
+        "explicitPrefix": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "prefixSource": {
+          "$ref": "#/$defs/optionalPropertySource"
+        },
+        "replacementGroups": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "explicitPrefix",
+        "prefixSource",
+        "replacementGroups"
+      ],
+      "additionalProperties": false
+    },
+    "row": {
+      "type": "object",
+      "properties": {
+        "canonicalId": {
+          "type": "string"
+        },
+        "package": {
+          "type": "string"
+        },
+        "internalId": {
+          "type": "string"
+        },
+        "hp": {
+          "type": [
+            "number",
+            "string",
+            "null"
+          ]
+        },
+        "faction": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sex": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "skills": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "defaultPack": {
+          "type": "boolean"
+        },
+        "registration": {
+          "type": "object",
+          "properties": {
+            "connect": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "source": {
+              "$ref": "#/$defs/propertySource"
+            }
+          },
+          "required": [
+            "connect",
+            "source"
+          ],
+          "additionalProperties": false
+        },
+        "source": {
+          "$ref": "#/$defs/propertySource"
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "nameSource": {
+          "$ref": "#/$defs/optionalPropertySource"
+        },
+        "variant": {
+          "$ref": "#/$defs/variant"
+        },
+        "unknownFields": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "name",
+              "hp",
+              "faction",
+              "sex",
+              "skills"
+            ]
+          }
+        },
+        "mode": {
+          "$ref": "#/$defs/mode"
+        },
+        "qualification": {
+          "enum": [
+            "hold-unknown-fields",
+            "static-metadata-only"
+          ]
+        },
+        "playability": {
+          "const": "unimplemented-not-accepted"
+        }
+      },
+      "required": [
+        "canonicalId",
+        "package",
+        "internalId",
+        "hp",
+        "faction",
+        "sex",
+        "skills",
+        "tags",
+        "defaultPack",
+        "registration",
+        "source",
+        "name",
+        "nameSource",
+        "variant",
+        "unknownFields",
+        "mode",
+        "qualification",
+        "playability"
+      ],
+      "additionalProperties": false
+    },
+    "replacement": {
+      "type": "object",
+      "properties": {
+        "group": {
+          "type": "string"
+        },
+        "members": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source": {
+          "$ref": "#/$defs/propertySource"
+        }
+      },
+      "required": [
+        "group",
+        "members",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "legacy": {
+      "type": "object",
+      "properties": {
+        "legacyId": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "exactLabelCandidates": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "prefixOnlyCandidates": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "semanticEquivalent": {
+          "const": false
+        },
+        "status": {
+          "const": "review-only"
+        }
+      },
+      "required": [
+        "legacyId",
+        "unit",
+        "name",
+        "version",
+        "revision",
+        "source",
+        "exactLabelCandidates",
+        "prefixOnlyCandidates",
+        "semanticEquivalent",
+        "status"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "opensha-noname-registry/1"
+    },
+    "upstream": {
+      "type": "object",
+      "properties": {
+        "repository": {
+          "const": "https://github.com/libnoname/noname"
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "tree": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "license": {
+          "type": "string"
+        },
+        "licenseSource": {
+          "$ref": "#/$defs/source"
+        }
+      },
+      "required": [
+        "repository",
+        "commit",
+        "tree",
+        "license",
+        "licenseSource"
+      ],
+      "additionalProperties": false
+    },
+    "scope": {
+      "type": "string"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "packages": {
+          "type": "integer"
+        },
+        "characters": {
+          "type": "integer"
+        },
+        "identity": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "required": [
+        "packages",
+        "characters",
+        "identity"
+      ],
+      "additionalProperties": false
+    },
+    "characters": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/row"
+      }
+    },
+    "replacementGroups": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/replacement"
+      }
+    },
+    "legacyMapping": {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "opensha-noname-legacy-mapping/1"
+        },
+        "upstream": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "sourceSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/legacy"
+          }
+        },
+        "source": {
+          "type": "object",
+          "required": [
+            "repository",
+            "commit",
+            "tree",
+            "path",
+            "blob",
+            "sha256"
+          ],
+          "properties": {
+            "repository": {
+              "type": "string"
+            },
+            "commit": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            "tree": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            "path": {
+              "type": "string"
+            },
+            "blob": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "schema",
+        "upstream",
+        "sourceSha256",
+        "entries",
+        "source"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema",
+    "upstream",
+    "scope",
+    "sources",
+    "summary",
+    "characters",
+    "replacementGroups"
+  ],
+  "additionalProperties": false
+}
