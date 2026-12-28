@@ -1,8 +1,8 @@
 import type { Game,Use } from "../engine/model.ts";
 import { receive,trash,table } from "../engine/movement.ts";
 import { def,remove } from "../engine/zones.ts";
-import { active } from "../engine/abilities/h2/benxi.ts";
-import type { Window } from "../engine/abilities/h2/benxi.ts";
+import {phaseActive as active} from "../engine/atomic/staged.ts";
+import type { PhaseWindow as Window } from "../engine/atomic/staged.ts";
 
 const key="msgs-2973-classic";
 export type Loyalty = Window & {last?:number; quota?:number; boost?:boolean};

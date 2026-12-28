@@ -282,8 +282,7 @@ export type Effect =
   | import("./atomic/events.ts").EventEffect
   | import("./atomic/intercepts.ts").GateStep
   | import("./atomic/offers.ts").OfferStep
-  | import("./abilities/raid-window.ts").RaidEffect
-  | import("./abilities/pilot-windows.ts").PilotEffect
+  | import("./atomic/staged.ts").StagedEffect
   | import("./abilities/h207.ts").Choice
   | import("./atomic/progress.ts").ProgressStep
   | import("./atomic/reactions.ts").ReactionStep
@@ -385,10 +384,10 @@ export interface Game {
   giftMarks?:import("./atomic/gifts.ts").GiftMark[];
   conversion?:import("./atomic/progress.ts").PaymentState;
   h207?:import("./abilities/h207.ts").Window;
-  raid?:import("./abilities/raid-window.ts").RaidState;
+  expansion?:import("./atomic/staged.ts").Expansion;
   returnHistory?:{turn:number;cards:number[]};
   useRecord?:import("./atomic/transfers.ts").UseRecord;
-  commandHero?:import("./abilities/msgs-3670.ts").Command;
+  bookmark?:import("./atomic/staged.ts").Bookmark;
   reserveStock?:import("./atomic/reserves.ts").ReserveStock;
   reserveNotice?:number;
   rewardStart?:number;

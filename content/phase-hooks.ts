@@ -5,7 +5,7 @@ import {offerExchange} from "../engine/atomic/sets.ts";
 import {caiStep} from "../engine/abilities/cai-pilot.ts";
 import {mouCaoOpening} from "../engine/abilities/h4b-mou-cao.ts";
 import {xiaOffer,xiaRecover} from "../engine/abilities/h4b-xia.ts";
-import {pilotPhase} from "../engine/abilities/pilot-windows.ts";
+import {stagedPhase} from "../engine/atomic/staged.ts";
 
 type Handler=(g:Game,p:Player)=>void;
 export const phaseHooks:Record<"opening"|"closing",readonly Handler[]>={
@@ -16,7 +16,7 @@ export const phaseHooks:Record<"opening"|"closing",readonly Handler[]>={
   closing:[
     returnGifts,
     xiaRecover,
-    (g,p)=>pilotPhase(g,p,"end"),
+    (g,p)=>stagedPhase(g,p,"end"),
     endChoices,
     offerExchange,
     (g,p)=>{if(g.cai?.actor===p.seat)caiStep(g,{kind:"cai",stage:"recall"})}

@@ -1,7 +1,7 @@
 import { expect,test } from "nsh/test";
 import { bench,fixture } from "./lab.ts";
-import { benxi,extend,finish,gap } from "../engine/abilities/h2/benxi.ts";
-import type { Window } from "../engine/abilities/h2/benxi.ts";
+import {payRadius as benxi,captureUse as extend,settleUse as finish,paidDistance as gap} from "../engine/atomic/staged.ts";
+import type { PhaseWindow as Window } from "../engine/atomic/staged.ts";
 import type { Game,Use } from "../engine/model.ts";
 import { checkState } from "../engine/invariants.ts";
 import { perspective } from "../engine/view.ts";

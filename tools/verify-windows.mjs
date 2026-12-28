@@ -4,7 +4,7 @@ import {writeFileSync} from "node:fs";
 import {fileURLToPath} from "node:url";
 import assert from "node:assert/strict";
 import {newMatch,encode,submit,restore,checkState} from "../engine/index.ts";
-import {command,project} from "../engine/kernel.ts";
+import {command,project,certify} from "../engine/kernel.ts";
 import {windowDecision,commandMode,loyaltyMode,raidMode} from "../tests/window-pilot.ts";
 
 import {pangMode,pangDecision} from "../tests/pang-pilot.ts";
@@ -35,14 +35,39 @@ function match(mode,seed,policy){
   assert.deepEqual(restore(mode,encode(m)).state,m.state);
   return trace;
 }
-function run(traces,negative=false){
+// The positive transcript authenticates each common prefix once. Change
+// the ballot alone and require the responsible transition to reject it.
+function alternatives(traces){
+  let count=0;
+  for(const trace of traces){
+    let s=trace.initial;
+    for(const {next,action} of trace.moves){
+      const stage=s.pilot.tag,reason=stage==="muster"?/equipment grant lifetime/:
+        ["show","duel","answer"].includes(stage)?/deferred comparison and turn restriction/:
+        ["raidPay","raidAim"].includes(stage)?/paid distance, target and damage reward/:undefined;
+      if(reason){
+        assert.equal(action.kind,0);
+        assert(action.choice>=0&&action.choice<s.count);
+        certify(s,next,action);
+        for(let choice=0;choice<s.count;choice++)if(choice!==action.choice){
+          assert.throws(()=>certify(s,next,{...action,choice}),reason,stage+" at "+s.revision+" choice "+choice);
+          count++;
+        }
+      }
+      s=next;
+    }
+  }
+  return count;
+}
+function run(traces,negative=false,audit=0){
   const path=".nsh/verify/windows.trace.ndjson";
   writeFileSync(path,traces.map(t=>JSON.stringify(t)+"\n").join(""));
   const runner="formal/.lake/build/bin/rules"+(process.platform==="win32"?".exe":"");
-  const r=spawnSync(runner,["verify",path],{encoding:"utf8"});
+  const r=spawnSync(runner,[audit?"staged":"verify",path],{encoding:"utf8"});
   if(r.error)throw r.error;
   assert.equal(r.status,negative?1:0,r.stderr);
   if(negative)assert.match(r.stderr,/invalid pilot continuation|rejected after revision|invalid sealed order or reply/);
+  if(audit)assert(r.stdout.includes("Lean rejected "+audit+" other staged choices."),r.stdout);
   console.log(negative?r.stderr.trim():r.stdout.trim());
 }
 function verify(mode,seeds,changes){
@@ -52,7 +77,10 @@ function verify(mode,seeds,changes){
     alter(copy.moves);
     run([copy],true);
   }
-  run(traces);
+  const count=alternatives(traces);
+  if(mode===commandMode)assert.equal(count,230);
+  if(mode===raidMode)assert.equal(count,793);
+  run(traces,false,count);
   reportPilot(mode,traces);
 }
 verify(commandMode,[[1,0],[1,1],[0,0],[6,1]],[

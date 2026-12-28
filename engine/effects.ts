@@ -23,11 +23,10 @@ import {chunStep} from "./abilities/h4b-chun.ts";
 import {xiaStep as mouXiaStep} from "./abilities/h4b-xia.ts";
 import {runProgress} from "./atomic/progress.ts";
 import {onTiming,resolveH207} from "./abilities/h207.ts";
-import {raidStep} from "./abilities/raid-window.ts";
-import {scheduleRaid} from "./use.ts";
+import {runStaged} from "./atomic/staged.ts";
+import {scheduleExtended} from "./use.ts";
 import {runReaction,finishTest,watchTarget} from "./atomic/reactions.ts";
 import {caiStep} from "./abilities/cai-pilot.ts";
-import {pilotStep} from "./abilities/pilot-windows.ts";
 import {resolveRong} from "./abilities/rong.ts";
 import { seizure } from "./abilities/seizure.ts";
 import { endurance } from "./abilities/endurance.ts";
@@ -217,10 +216,9 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "chen": chenStep(g,e); break;
     case "recordReply": recordedReply(g,e); break;
     case "challenge": runChallenge(g,e); break;
-    case "raidPay": case "raidAim": case "raidFinish":raidStep(g,e,scheduleRaid);break;
+    case "staged":runStaged(g,e,scheduleExtended);break;
     case "giftOffer": case "replyAllocation": case "finishCapture": case "chooseAllocation":
       runTransfer(g,e);break;
-    case "pilot": pilotStep(g,e); break;
     case "setStep": case "drawExchange": runSet(g,e); break;
     case "cai": caiStep(g,e); break;
     case "offer": runOffer(g,e); break;

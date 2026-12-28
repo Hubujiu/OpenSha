@@ -1,7 +1,7 @@
 import {dingpinSkill,faenSkill} from "./h4b-chen-binding.ts";
 import {guizaoSkill,jiyuSkill as sunLiuJiyuSkill} from "./h4c-sun-liu-binding.ts";
 import {shenduanSkill,yonglueSkill} from "./h4b-han-binding.ts";
-import {progressPrograms,reservePrograms,reactionPrograms,giftPrograms,fieldPrograms,offerPrograms,setPrograms,transferPrograms,interceptPrograms,challengePrograms,eventPrograms,historyPrograms} from "../skill-dsl/installed.ts";
+import {stagedPrograms,progressPrograms,reservePrograms,reactionPrograms,giftPrograms,fieldPrograms,offerPrograms,setPrograms,transferPrograms,interceptPrograms,challengePrograms,eventPrograms,historyPrograms} from "../skill-dsl/installed.ts";
 import {sandSkill,jiyuSkill} from "./lou-binding.ts";
 import {caiSkills} from "./cai-binding.ts";
 import {riders} from "./h207-binding.ts";
@@ -13,11 +13,6 @@ import {emit,pick} from "../zones.ts";
 function printed(versionKey:string,id:string,title:string){
   return {versionKey,id,key:skillKey(versionKey,id),title};
 }
-export const commandHero="msgs-3670-classic";
-export const ming=printed(commandHero,"sk-3674","明伐");
-export const musterSkill=printed(commandHero,"sk-3676","戎备");
-export const raid=printed("msgs-12409-classic","sk-12410","奔袭");
-export const commandSkills=[ming,musterSkill];
 import {mouCaoSkills} from "./h4b-mou-cao-binding.ts";
 import {luoSkill,qingguoSkill} from "./h4b-zhen-binding.ts";
 import {chunSkill} from "./h4b-chun-binding.ts";
@@ -35,7 +30,7 @@ export const nativeSkills=[printed("msgs-13676-classic","sk-13702","刚烈"),pri
   ...transferPrograms.map(({key,title})=>({key,title})),
   ...reservePrograms.map(({key,title})=>({key,title})),...reactionPrograms.map(({key,title})=>({key,title})),
   ...progressPrograms.flatMap(a=>[{key:a.key,title:a.title},...("grant" in a?[{key:a.grant.key,title:a.grant.title}]:[])]),
-  ...commandSkills,raid,...caiSkills,...riders.flatMap(h=>h.skills),luoSkill,qingguoSkill,chunSkill,shensu,zhengzi,sandSkill,jiyuSkill,shenduanSkill,yonglueSkill,guizaoSkill,sunLiuJiyuSkill,dingpinSkill,faenSkill];
+  ...stagedPrograms.map(({key,title})=>({key,title})),...caiSkills,...riders.flatMap(h=>h.skills),luoSkill,qingguoSkill,chunSkill,shensu,zhengzi,sandSkill,jiyuSkill,shenduanSkill,yonglueSkill,guizaoSkill,sunLiuJiyuSkill,dingpinSkill,faenSkill];
 type Skill=ReturnType<typeof printed>;
 
 export function owner(g:Game,p:Player,skill:Skill){

@@ -230,27 +230,51 @@ def validate (t : Transcript) (complete : Bool) : Except String Frame := do
   if complete && s.result == 0 then throw "incomplete game"
   throw "extension journal does not match the rule interpreter or the submitted choices"
 
-def validateFile (path : System.FilePath) (complete : Bool) : IO Unit := do
+/-- All alternatives share the already authenticated prefix. Require the
+    staged transition itself to reject every in-range substitution. -/
+def ballotAudit (t : Transcript) : Except String Nat := do
+  let mut s := t.initial
+  let mut n := 0
+  for e in t.moves do
+    if ["show","duel","answer","muster","raidPay","raidAim"].contains s.pilot.tag then
+      unless e.action.kind == 0 && e.action.choice < s.count &&
+          PilotReplay.commandStep s e && PilotReplay.raidStep s e do
+        throw s!"invalid original stage at {s.revision}"
+      for k in [:s.count] do
+        if k != e.action.choice then
+          let changed := {e with action := {e.action with choice := k}}
+          if PilotReplay.commandStep s changed && PilotReplay.raidStep s changed then
+            throw s!"unbound {s.pilot.tag} choice {k} at {s.revision}"
+          n := n+1
+    s := e.next
+  return n
+
+def validateFile (path : System.FilePath) (complete : Bool) (ballots := false) : IO Unit := do
   let h ← IO.FS.Handle.mk path .read
   let mut games := 0
   let mut steps := 0
+  let mut rejected := 0
   repeat
     let line ← h.getLine
     if line.isEmpty then break
     let checked := do
       let json ← Json.parse line
       let transcript ← fromJson? json
-      validate transcript complete
+      let last ← validate transcript complete
+      let n ← if ballots then ballotAudit transcript else pure 0
+      pure (last,n)
     match checked with
     | .error msg => throw (IO.userError s!"game {games+1}: {msg}")
-    | .ok s =>
+    | .ok (s,n) =>
       games := games + 1
       steps := steps + s.revision
+      rejected := rejected + n
   if games = 0 then throw (IO.userError "empty transcript set")
   let label := if complete then (if games = 1 then "complete match" else "complete matches")
     else if games = 1 then "game prefix" else "game prefixes"
   let unit := if steps = 1 then "move" else "moves"
   IO.println s!"Lean accepted {games} {label}, {steps} submitted {unit}."
+  if ballots then IO.println s!"Lean rejected {rejected} other staged choices."
 
 def jsonFile (path : System.FilePath) : IO Json := do
   IO.ofExcept (Json.parse (← IO.FS.readFile path))
@@ -309,6 +333,7 @@ def main (args : List String) : IO UInt32 := do
     | ["samples",path] => IO.FS.writeFile path (toJson samples).compress
     | ["verify",path] => validateFile path true
     | ["prefix",path] => validateFile path false
+    | ["staged",path] => validateFile path true true
     | ["contest",path] => contestFile path true
     | ["contest-prefix",path] => contestFile path false
     | ["subscriptions",path] => replayFile path "subscription" Ruleset.Subscription.verify (·.cases.length)
@@ -327,7 +352,7 @@ def main (args : List String) : IO UInt32 := do
       let r : Ruleset.Request ← IO.ofExcept (fromJson? (← jsonFile path))
       let result ← IO.ofExcept (Ruleset.inspectRequest r)
       IO.println (toJson result).compress
-    | _ => throw (IO.userError "usage: rules (generate|samples|verify|prefix|contest|contest-prefix|laboratory|selections|subscriptions|check-pack|run-pack|audit-pack) FILE")
+    | _ => throw (IO.userError "usage: rules (generate|samples|verify|prefix|staged|contest|contest-prefix|laboratory|selections|subscriptions|check-pack|run-pack|audit-pack) FILE")
     return 0
   catch err =>
     IO.eprintln s!"OpenSha: {err}"

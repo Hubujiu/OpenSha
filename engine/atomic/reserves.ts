@@ -79,7 +79,7 @@ export function onCommit(g:Game,use:Use,start:number){
 // cleanup and any outer frame, even if a virtual name or card is reused.
 function cancelTargets(g:Game,u:Use,start:number){
   g.stack=g.stack.filter((s,i)=>{
-    if(i<=start||s.kind!=="time"&&s.kind!=="target"&&s.kind!=="raidAim")return true;
+    if(i<=start||s.kind!=="time"&&s.kind!=="target"&&!(s.kind==="staged"&&s.stage==="aim"))return true;
     if(s.use.actor!==u.actor||s.use.card!==u.card)return true;
     return s.kind==="time"&&(s.point===useTimings[0]||s.point===useTimings[1]);
   });

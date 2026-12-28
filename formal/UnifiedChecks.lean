@@ -1,3 +1,4 @@
+import OpenSha.StagedBook
 import OpenSha.ProgressBook
 import OpenSha.ReserveBook
 import OpenSha.ReactionBook
@@ -107,6 +108,56 @@ def rejected : Json := Json.mkObj [("accepted", toJson false)]
 def process (json : Json) : Except String Json := do
   let domain ← json.getObjValAs? String "domain"
   match domain with
+  | "preserveShown" =>
+    let active ← json.getObjValAs? Bool "active"
+    let hit ← json.getObjValAs? Bool "hit"
+    let leaves ← json.getObjValAs? Bool "leaves"
+    let eqp ← json.getObjValAs? Bool "eqp"
+    return accepted (toJson (Staged.retained active hit leaves eqp))
+  | "nextPlay" =>
+    let shown ← json.getObjValAs? Nat "shown"
+    let turn ← json.getObjValAs? Nat "turn"
+    let due ← json.getObjValAs? (Option Nat) "due"
+    let used ← json.getObjValAs? Bool "used"
+    let block ← json.getObjValAs? Bool "block"
+    return accepted (toJson [Staged.due shown turn due used,Staged.scope block shown turn])
+  | "shownRank" =>
+    let version ← json.getObjValAs? String "version"
+    let some a := Staged.deferred version | return rejected
+    let left ← json.getObjValAs? Nat "left"
+    let right ← json.getObjValAs? Nat "right"
+    return accepted (toJson [Staged.adjusted a left,Staged.lower a left,(Staged.wins a left right).toNat])
+  | "emptyEquipment" =>
+    let version ← json.getObjValAs? String "version"
+    let some a := Staged.equip version | return rejected
+    let taken ← json.getObjValAs? (List String) "taken"
+    let disabled ← json.getObjValAs? (List String) "disabled"
+    let q := Staged.vacancies a.slots taken disabled
+    return accepted (toJson [q,Staged.advance q])
+  | "paidRange" =>
+    let paid ← json.getObjValAs? Nat "paid"
+    let gap ← json.getObjValAs? Nat "gap"
+    let family ← json.getObjValAs? String "family"
+    let started ← json.getObjValAs? Bool "started"
+    return accepted (toJson [Staged.radius gap paid,(Staged.first paid started family).toNat])
+  | "primaryChoice" =>
+    let ids ← json.getObjValAs? (List Nat) "ids"
+    let choice ← json.getObjValAs? Nat "choice"
+    let paid ← json.getObjValAs? Nat "paid"
+    let count ← json.getObjValAs? Nat "count"
+    if !ids.contains choice then return rejected
+    let rest := Staged.removePrimary ids choice
+    return accepted (toJson [rest,[(Staged.more count paid rest.length).toNat]])
+  | "victimCode" =>
+    let seat ← json.getObjValAs? Nat "seat"
+    let victim ← json.getObjValAs? (Option Nat) "victim"
+    return accepted (toJson (Staged.encode seat ((victim.map (·+1)).getD 0)))
+  | "damageReward" =>
+    let version ← json.getObjValAs? String "version"
+    let some a := Staged.extend version | return rejected
+    let hit ← json.getObjValAs? Nat "hit"
+    let settled ← json.getObjValAs? Bool "settled"
+    return accepted (toJson (Staged.reward a hit settled))
   | "actualHeal" =>
     let phase ← json.getObjValAs? Nat "phase"
     let actor ← json.getObjValAs? Nat "actor"

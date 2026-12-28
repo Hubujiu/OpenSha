@@ -36,7 +36,8 @@ import {chunMatches} from "./abilities/h4b-chun-check.ts";
 import {haoMatches} from "./abilities/h4b-hao-check.ts";
 import {xiaMatches} from "./abilities/h4b-xia-check.ts";
 import {louMatches} from "./abilities/lou-check.ts";
-import {encodeAim} from "./abilities/raid-window.ts";
+import {encodeAim,equipFor} from "./skill-dsl/staged-book.ts";
+import {restrictionMatches,installMatches,expansionMatches} from "./atomic/staged-check.ts";
 import {receiptCards} from "./atomic/transfers.ts";
 import { frameUse, declarationOK, carried, legalDelay, recognized } from "./conversions.ts";
 import { discardPlan,hasHandRules } from "./ruleset/permissions.ts";
@@ -242,21 +243,19 @@ export function project(g: Game) {
         evidence==="closing"?"haoChoose":first?.kind==="handOrder"?"haoPay":
         first?.kind==="donate" && first.stage==="reveal"?"dengOffer":
         first?.kind==="donate" && first.stage==="exact" && first.giver!==first.owner?"dengGive":mounted?mounted:forced?(forced.stage==="reply"?"pangReply":forced.stage==="choose"?"pangPay":"pangAim"):
-        q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="raidPay"?"raidPay":
-        q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="raidAim"?"raidAim":
         first?.kind==="donate" && first.stage==="view"?"guoView":
         first?.kind==="donate" && (first.stage==="gift"||first.stage==="send")?"guoGift":
         first?.kind==="donate" && first.stage==="refill"?"guoRefill":
         first?.kind==="donate"&&first.stage==="use"?"guoUse":returns.length?"guoReturn":
         q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="chooseAllocation"?"loyalty":
-        q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="pilot"?q.options[0].steps[0].stage:
+        first?.kind==="staged"?(first.stage==="price"?"raidPay":first.stage==="aim"?"raidAim":first.stage):
         q?.kind==="pick"?closingTag(q.options[0]?.steps??[]):"",
-      shown:(g.commandHero?.shown?.card??-1)+1,
-      spent:g.players.some(p=>p.general?.versionKey==="msgs-3670-classic" && p.spent?.includes("msgs-3670-classic/sk-3676")),
-      blocked:g.commandHero?.restricted===g.turn.number,
-      range:g.raid?.reduction??0,cost:g.raid?.cost??[],raidCard:(g.raid?.card??-1)+1,
-      hit:g.raid?.hit??0,settled:g.raid?.settled??false,
-      added:g.raid?.added.map(encodeAim)??[],candidates:g.raid?.choices.map(encodeAim)??[],
+      shown:(g.bookmark?.shown?.card??-1)+1,
+      spent:g.players.some(p=>{const a=equipFor(p.general?.versionKey);return a&&p.spent?.includes(a.key)}),
+      blocked:g.bookmark?.restricted===g.turn.number,
+      range:g.expansion?.reduction??0,cost:g.expansion?.cost??[],raidCard:(g.expansion?.card??-1)+1,
+      hit:g.expansion?.hit??0,settled:g.expansion?.settled??false,
+      added:g.expansion?.added.map(encodeAim)??[],candidates:g.expansion?.choices.map(encodeAim)??[],
       extra:g.useRecord?.window.quota??0,boost:g.useRecord?.window.boost??false,
       banned:g.useRecord?.ban.cards??[],...receiptCards(g),
     },
@@ -759,10 +758,9 @@ function patientAtGrowth(s:Frame,t:Frame,patients:readonly number[]){
 }
 export function certify(before: Frame, next: Frame, c: Command) {
   const tag=before.pilot.tag,target=before.pilot.silenceTarget;
-  const installs=tag==="muster" && c.kind===0 &&
-    c.choice<before.people.filter(p=>p.life===0 && p.equipment.length<5).length;
-  requireRule(next.pilot.spent===(before.pilot.spent || installs) && !(before.pilot.spent && installs),
-    "equipment grant lifetime");
+  requireRule(installMatches(before,next,c),"equipment grant lifetime");
+  requireRule(restrictionMatches(before,next,c),"deferred comparison and turn restriction");
+  requireRule(expansionMatches(before,next,c),"paid distance, target and damage reward");
   const applying=tag==="tieOffer" && c.kind===0 && c.choice===0;
   const expected=before.turn!==next.turn?[]:before.people.flatMap((_,i)=>
     before.pilot.silenced?.includes(i) || applying && target===i?[i]:[]);
@@ -771,11 +769,6 @@ export function certify(before: Frame, next: Frame, c: Command) {
     (!applying || next.pilot.silenceTarget===target && next.turn===before.turn) &&
     (tag!=="tiePlan" || target===next.actor && next.turn===before.turn) &&
     sameData(next.pilot.silenced??[],expected),"suppression lifetime");
-  if(before.pilot.tag==="answer"){
-    const id=before.pilot.shown-1,other=before.people[before.actor]?.hand[c.choice];
-    requireRule(c.kind===0 && catalog[id] && catalog[other] &&
-      next.pilot.blocked===(Math.min(13,catalog[id][3]+2)<=catalog[other][3]),"comparison restriction");
-  }else requireRule(next.pilot.blocked===(before.pilot.blocked && next.turn===before.turn),"turn restriction lifetime");
   requireRule(useLedger(before,next,c),"turn use ledger");
   requireRule(sameData(before.book,next.book),"changed rule pack");
   const paid=(c.kind===2 || c.kind===6) && !!tagged(c.choice);

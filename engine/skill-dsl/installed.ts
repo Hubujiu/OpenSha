@@ -52,3 +52,7 @@ export const reservePrograms=compileReserves(skillReserves);
 import {skillProgress} from "../../content/skill-progress.ts";
 import {bindProgress} from "./progress.ts";
 export const progressPrograms=bindProgress(skillProgress);
+
+import {skillStaged} from "../../content/skill-staged.ts";
+import {compileStaged} from "./staged.ts";
+export const stagedPrograms=compileStaged(skillStaged);

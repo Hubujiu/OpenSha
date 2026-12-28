@@ -11,6 +11,8 @@ export type EventCapability = "recordChoice"|"sampleOwned"|"useEquipment"|"shiel
   "ifHandBelow"|"turnOver"|"giveUpTo"|"choose"|"claim"|"take"|"arrangeTop"|"judge"|"turnBonus"|
   "distribute"|"nextPoint"|"again"|"resolveStrike"|"resumeUse";
 
+export type StagedCapability="bookmarkCard"|"carryToPlay"|"adjustRank"|"printedOffset"|"scopeTarget"|"slotQueue"|"installNext"|"resumeQueue"|"paidRadius"|"captureFirst"|"primaryVictim"|"spendAim"|"settleHit";
+
 export type ProgressCapability="actualRecovery"|"trackRecipient"|"livingRecipient"|"raiseCap"|"grantAndRevoke"|"eachGearExit"|"materialSets"|"conversionTag"|"maskSecondary"|"countPayment"|"testProgress"|"overridePrice";
 
 export type ReserveCapability="recordName"|"cancelTargets"|"compareHands"|"inspectOptIn"|"suitException"|"postAll"|"claimOne"|"returnOnDeath"|"rankHands"|"alternate"|"killCredit"|"watchPossession";
@@ -36,7 +38,7 @@ export type HistoryCapability = "countUse"|"onCount"|"atClose"|"denyResponse"|"a
 
 export type Capability = Readonly<{
   id:string;
-  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability|ChallengeCapability|InterceptCapability|TransferCapability|SetCapability|OfferCapability|FieldCapability|GiftCapability|ReactionCapability|ReserveCapability|ProgressCapability;
+  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability|ChallengeCapability|InterceptCapability|TransferCapability|SetCapability|OfferCapability|FieldCapability|GiftCapability|ReactionCapability|ReserveCapability|ProgressCapability|StagedCapability;
   reads:readonly string[];
   writes:readonly string[];
   suspends:boolean;
@@ -45,6 +47,32 @@ export type Capability = Readonly<{
 }>;
 
 const definitions:Capability[]=[
+  {id:"history.bookmarkCard",operation:"bookmarkCard",reads:["materials","transfers"],writes:["bookmark"],suspends:false,
+    contracts:["OpenSha.Staged.bookmark_retained","OpenSha.Staged.departed_absorbs"],boundary:"A revealed card survives use as equipment, but a departure cannot be undone by reacquisition."},
+  {id:"window.carryToPlay",operation:"carryToPlay",reads:["turn","bookmark"],writes:["bookmark","prompt"],suspends:true,
+    contracts:["OpenSha.Staged.due_iff"],boundary:"Resolve the bookmark only at the first play phase of the next own turn."},
+  {id:"comparison.adjustRank",operation:"adjustRank",reads:["rank"],writes:[],suspends:false,
+    contracts:["OpenSha.Staged.rank_bound","OpenSha.Staged.tie_blocks"],boundary:"Cap the adjusted comparison rank and treat ties as a failed challenge."},
+  {id:"cards.printedOffset",operation:"printedOffset",reads:["printedRank","deck"],writes:["hand","deck","transfers"],suspends:false,
+    contracts:["OpenSha.Staged.offset_lower"],boundary:"Use the printed rank for a strictly lower deck search after the take."},
+  {id:"targets.scopeTarget",operation:"scopeTarget",reads:["turn","result"],writes:["restriction"],suspends:false,
+    contracts:["OpenSha.Staged.scope_iff"],boundary:"Keep the self-only target restriction through suspended closing windows."},
+  {id:"choice.slotQueue",operation:"slotQueue",reads:["equipment","disabled"],writes:["queue","prompt"],suspends:true,
+    contracts:["OpenSha.Staged.vacant_iff"],boundary:"Snapshot available slots in declaration order for the chosen living seat."},
+  {id:"cards.installNext",operation:"installNext",reads:["queue","deck","equipment"],writes:["queue","equipment","transfers","continuations"],suspends:true,
+    contracts:["OpenSha.Staged.suffix_shorter"],boundary:"Remove each visited slot once and recheck its availability at commit."},
+  {id:"window.resumeQueue",operation:"resumeQueue",reads:["queue","stack"],writes:["stack"],suspends:true,
+    contracts:["OpenSha.Staged.resume_after"],boundary:"Insert the remaining equipment after the triggered windows and before the outer continuation."},
+  {id:"distance.paidRadius",operation:"paidRadius",reads:["paid","phase","distance"],writes:["range"],suspends:false,
+    contracts:["OpenSha.Staged.radius_floor","OpenSha.Staged.radius_monotone"],boundary:"Reduce distance by the cards actually paid, retaining a floor of one."},
+  {id:"usage.captureFirst",operation:"captureFirst",reads:["family","range","use"],writes:["boundUse"],suspends:false,
+    contracts:["OpenSha.Staged.first_iff"],boundary:"Bind the first basic or immediate trick use after payment."},
+  {id:"choice.primaryVictim",operation:"primaryVictim",reads:["primary","victim"],writes:["candidates"],suspends:true,
+    contracts:["OpenSha.Staged.primary_roundtrip","OpenSha.Staged.victim_roundtrip"],boundary:"Keep a subordinate attached to its armed primary in the private menu."},
+  {id:"targets.spendAim",operation:"spendAim",reads:["added","candidates","range"],writes:["added","candidates","prompt"],suspends:true,
+    contracts:["OpenSha.Staged.removed_primary","OpenSha.Staged.target_budget"],boundary:"Selecting a primary removes all its victim alternatives and spends one slot."},
+  {id:"cards.settleHit",operation:"settleHit",reads:["use","positiveDamage","settled"],writes:["settled","hand","deck"],suspends:false,
+    contracts:["OpenSha.Staged.reward_iff","OpenSha.Staged.no_repeat"],boundary:"Issue a single draw reward after positive damage by the bound use."},
   {id:"events.actualRecovery",operation:"actualRecovery",reads:["health","event","phase","turn"],writes:["request"],suspends:true,
     contracts:["OpenSha.Progress.recovery_scope"],boundary:"Reserve only the positive recovery of the current play-phase seat."},
   {id:"history.trackRecipient",operation:"trackRecipient",reads:["request","movement"],writes:["recipients"],suspends:false,

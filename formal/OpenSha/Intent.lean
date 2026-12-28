@@ -1,3 +1,4 @@
+import OpenSha.StagedBook
 import OpenSha.ProgressBook
 import OpenSha.OfferBook
 import OpenSha.SetBook
@@ -614,8 +615,9 @@ def activate (s : Frame) (p : Person) (name : String) :=
        (name == "msgs-14393-classic/sk-14395" && p.general == "msgs-14393-classic" && s.actor == s.owner && s.phase == 3 && !p.hand.isEmpty) ||
        (name == "msgs-2475-classic/sk-2476" && p.general == "msgs-2475-classic" && s.actor == s.owner && s.phase == 3) ||
        (Gift.action name).any (giftReady s p) ||
-       (name == "msgs-3670-classic/sk-3676" && p.general == "msgs-3670-classic" &&
-       s.actor == s.owner && !s.pilot.spent && s.people.any (fun t => t.life == 0 && t.equipment.length < 5)) ||
+       ((Staged.equip p.general).any fun a => a.key == name && has s s.actor p name && s.actor == s.owner &&
+         s.phase == 3 && !s.pilot.spent &&
+         s.people.any (fun t => t.life == 0 && !(Staged.vacancies a.slots t.slots []).isEmpty)) ||
        (name == "msgs-13237-classic/sk-13244" && p.general == "msgs-13237-classic" &&
        s.actor == s.owner && (s.people.filter (·.life == 0)).length > 1) ||
        ((Field.byGrant name).any fun a => p.general == a.version && s.actor == s.owner && s.phase == 3 &&

@@ -21,7 +21,7 @@ import {visitPhase} from "./phase-hooks.ts";
 import {mouCaoPlay} from "./abilities/h4b-mou-cao.ts";
 import {dingKey} from "./abilities/msgs-3338.ts";
 import {zhenOffer} from "./abilities/h4b-zhen.ts";
-import {pilotPhase} from "./abilities/pilot-windows.ts";
+import {stagedPhase} from "./atomic/staged.ts";
 import {skipDraw} from "./abilities/h2/wurong.ts";
 import { returnSkill } from "./abilities/seizure.ts";
 import { creditDiscard,planPursuit } from "./abilities/endurance.ts";
@@ -81,7 +81,7 @@ function begin(g: Game, seat: Seat, extra = false) {
     startProgress(g);
   }
   delete g.useRecord;
-  delete g.raid;
+  delete g.expansion;
   delete g.xia;
   delete g.lou14393;
   delete g.materialGate;
@@ -92,7 +92,7 @@ function begin(g: Game, seat: Seat, extra = false) {
   g.ruleMarks = [];
   if (extra) g.turn.anchor = anchor;
   emit(g, { type: "turn", actor: seat });
-  if(p.general?.versionKey)pilotPhase(g,p,"start");
+  if(p.general?.versionKey)stagedPhase(g,p,"start");
   if(g.scenario.training)enterCamp(g,p);
   if(g.contest) beginContestTurn(g,p);
   if (!extra) g.stack.push({ kind: "next", after: seat });
@@ -241,10 +241,10 @@ function phaseBody(g: Game, phase: Phase) {
     }
     case "play":
       if(mouCaoPlay(g,p))break;
-      if(p.general?.versionKey)pilotPhase(g,p,"play");
+      if(p.general?.versionKey)stagedPhase(g,p,"play");
       if(!g.prompt)resume(g);
       break;
-    case "discard": delete g.raid; resume(g); break;
+    case "discard": delete g.expansion; resume(g); break;
     case "end":
       if (g.turn.wine) spend(g,"expire");
       visitPhase(g,"closing");
@@ -292,7 +292,7 @@ function advance(g: Game) {
       case "phaseHooks": visitPhase(g,e.point,e.index,e.actor,e.turn); break;
       case "resume": resume(g); break;
       case "next": {
-        pilotPhase(g,g.players[g.turn.seat],"finish");
+        stagedPhase(g,g.players[g.turn.seat],"finish");
         closeWards(g);
         if(g.giftMarks?.length)expireGifts(g);
         const extra = g.extraTurns.pop();
@@ -371,13 +371,13 @@ function fork(g: Game): Game {
     ...(g.disarms?{disarms:[]}:{}),
     ...(g.suitTrack?{suitTrack:{...g.suitTrack,suits:[...g.suitTrack.suits],pending:[...g.suitTrack.pending]}}:{}),
     ...(g.h207?{h207:JSON.parse(JSON.stringify(g.h207))}:{}),
-    ...(g.raid?{raid:{...g.raid}}:{}),
+    ...(g.expansion?{expansion:{...g.expansion}}:{}),
     ...(g.useRecord?{useRecord:{id:g.useRecord.id,window:{...g.useRecord.window},ban:{...g.useRecord.ban,cards:g.useRecord.ban.cards.slice()},
       pending:g.useRecord.pending.map(r=>({...r,targets:r.targets.slice(),responses:r.responses.slice(),invalid:r.invalid.slice()}))}}:{}),
     ...(g.relations?{relations:g.relations}:{}),
     ...(g.cai?{cai:{...g.cai,...(g.cai.pending?{pending:{...g.cai.pending}}:{}),
       ...(g.cai.memory?{memory:{...g.cai.memory,names:g.cai.memory.names.slice()}}:{})}}:{}),
-    ...(g.commandHero?{commandHero:{...g.commandHero,...(g.commandHero.shown?{shown:{...g.commandHero.shown}}:{})}}:{}),
+    ...(g.bookmark?{bookmark:{...g.bookmark,...(g.bookmark.shown?{shown:{...g.bookmark.shown}}:{})}}:{}),
     ...(g.rongResult?{rongResult:undefined}:{}),
     ...(g.hits?{hits:[]}:{}),
     ...(g.settledHits?{settledHits:[]}:{}),

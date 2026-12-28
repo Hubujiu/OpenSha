@@ -1,3 +1,4 @@
+import {watchBookmark} from "./atomic/staged.ts";
 import {countExits} from "./atomic/progress.ts";
 import {watchPossession} from "./atomic/reserves.ts";
 import {chunHero} from "./abilities/h4b-chun-binding.ts";
@@ -26,10 +27,7 @@ export function move(g: Game, id: number, src: number, dst: number, bottom = fal
   if(src===trash && g.useRecord)for(const r of g.useRecord.pending){
     if(r.responses.some(d=>(d.dodge.materials??[d.dodge.card]).includes(id)))r.invalid.push(id);
   }
-  const state=g.commandHero;
-  if(state?.shown?.card===id && (src===gear(state.actor) ||
-    src===hand(state.actor) && !(dst===table && g.scenario.cards[id].family==="装备") ||
-    src===table && dst!==gear(state.actor)))delete state.shown;
+  if(g.bookmark)watchBookmark(g,id,src,dst);
   if(src===table && g.veil?.card===id)delete g.veil;
   if(g.rewards)countExits(g,src,dst);
   watchPossession(g,id,src,dst);

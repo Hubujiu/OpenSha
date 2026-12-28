@@ -24,10 +24,10 @@ DSL-complete only when every initial skill has a complete DSL implementation.
 | --- | ---: |
 | Existing versions in the unified content catalog | 79 |
 | Initial hero-to-skill bindings | 133 |
-| Skills executed fully through the DSL | 107 |
+| Skills executed fully through the DSL | 110 |
 | Skills requiring both DSL and native code | 0 |
-| Remaining native skills | 26 |
-| Heroes with all initial skills completely in DSL | 64 |
+| Remaining native skills | 23 |
+| Heroes with all initial skills completely in DSL | 66 |
 
 The first ten DSL bindings are the seven classic base skills 咆哮、闭月、集智、连营、枭姬、英姿、马术
 and the individual 马术 bindings of 谋马超、马岱、SP庞德. The base seven have v2 content
@@ -84,6 +84,16 @@ and lost-HP distance credits, private weapon-range prices, judgement
 replacement and turn-scoped restrictions based on the final payment.
 马岱 retains the existing v1 riding rule. The other version uses its own
 distance clause and does not receive that old modifier.
+
+Three programs in `content/skill-staged.ts` complete 羊祜 and 界吴懿.
+A retained physical card opens a private comparison on the next play phase.
+The cap applies to comparison only. The subsequent search uses the printed
+rank. A different program orders equipment uses and resumes after nested
+windows. A third spends a selected set, reduces distance and binds additional
+targets and a possible draw reward to the first eligible use. An armed
+primary and its victim form a single choice. The suites replay 2,261 moves
+in eight matches and reject all 1,023 other in-range ballot indices under
+the same prefix and settlement in both TypeScript and Lean.
 
 Four programs in `content/skill-progress.ts` complete SP孙尚香 and 赵统赵广.
 The former records actual draws by a healed player, tests that a beneficiary

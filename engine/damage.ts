@@ -134,7 +134,7 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
       g.mouTickets=[...g.mouTickets??[],ticket];(g.mouCreated??=[]).push(ticket);
     }
   }
-  if(g.raid && e.card!=null && g.raid.card===e.card && !g.raid.settled)g.raid.hit+=amount;
+  if(g.expansion && e.card!=null && g.expansion.card===e.card && !g.expansion.settled)g.expansion.hit+=amount;
   if(g.scenario.training)(g.hits??=[]).push({source:e.source,target:p.seat,amount});
   if(g.scenario.training && e.source===g.turn.seat)g.turn.harm=(g.turn.harm??0)+amount;
   const hitSeq=recordDamage(g,p,e.source,amount);

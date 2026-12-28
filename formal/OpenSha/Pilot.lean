@@ -1,3 +1,4 @@
+import OpenSha.StagedBook
 import OpenSha.TransferReplay
 import OpenSha.InterceptReplay
 import OpenSha.ChallengeReplay
@@ -5,8 +6,12 @@ import OpenSha.ActionReplay
 import OpenSha.Kernel
 
 namespace OpenSha.PilotReplay
-def commandHero := "msgs-3670-classic"
-def muster := "msgs-3670-classic/sk-3676"
+def duelPlan (s : Frame) := s.generals[s.owner]?.bind Staged.deferred
+def installPlan (s : Frame) := s.generals[s.owner]?.bind Staged.equip
+def extraPlan (s : Frame) := s.generals[s.owner]?.bind Staged.extend
+
+def enabled (s : Frame) (a : Staged.Plan) :=
+  s.people[s.owner]?.any fun p => p.life == 0 && p.general == a.version && Intent.has s s.owner p a.key
 
 def available (s : Frame) (test : Person → Bool) :=
   (List.range s.people.length).filter fun i => (s.people[i]?.map fun p => p.life == 0 && test p).getD false
@@ -25,9 +30,9 @@ structure EquipmentQueue where
   deriving Repr, DecidableEq
 
 def gearStart (s : Frame) (i : Nat) : EquipmentQueue :=
-  let slots := ["weapon","armor","offensive","defensive","treasure"]
+  let slots := ((installPlan s).map Staged.Plan.slots).getD []
   let used := (s.people[i]?.map Person.slots).getD []
-  ⟨i, slots.filter (fun k => !used.contains k && s.draw.any (fun id => Deck.gear id == k)), none⟩
+  ⟨i, (Staged.vacancies slots used []).filter (fun k => s.draw.any (fun id => Deck.gear id == k)), none⟩
 
 def paidGear (hand id : Nat) : List Routing.Move → Bool
   | [] => false
@@ -73,7 +78,8 @@ theorem held_slot_remains (q : EquipmentQueue) (paid installed : List Nat)
   cases he : q.remaining.drop installed.length <;> simp [he] at eq ⊢ <;> exact eq.symm
 
 def targets (s : Frame) := (available s (fun p => !p.hand.isEmpty)).filter (· != s.owner)
-def vacancies (s : Frame) := available s (fun p => p.equipment.length < 5)
+def vacancies (s : Frame) := available s fun p =>
+  (installPlan s).any fun a => !(Staged.vacancies a.slots p.slots []).isEmpty
 def gearWalk (s : Frame) (active : Option EquipmentQueue) : List Entry → Bool
   | [] => active.isNone || (s.result == 0 && s.prompt != 3 && s.depth > 0)
   | e :: es =>
@@ -86,10 +92,13 @@ def gearWalk (s : Frame) (active : Option EquipmentQueue) : List Entry → Bool
         | none => false
         | some rest => gearWalk e.next rest es
 
-def winner (a b : Nat) := decide (min 13 ((Deck.card a).rank + 2) > (Deck.card b).rank)
+def winner (s : Frame) (a b : Nat) :=
+  (duelPlan s).any fun plan => Staged.wins plan (Deck.card a).rank (Deck.card b).rank
 
-theorem tie (a b : Nat) (eq : min 13 ((Deck.card a).rank + 2) = (Deck.card b).rank) :
-    winner a b = false := by simp [winner,eq]
+theorem tie (s : Frame) (a b : Nat) (plan : Staged.Plan)
+    (h : duelPlan s = some plan)
+    (eq : Staged.adjusted plan (Deck.card a).rank = (Deck.card b).rank) :
+    winner s a b = false := by simp [winner,h,Staged.tie_blocks plan _ _ eq]
 
 def answer (s t : Frame) (n : Nat) :=
   let id := s.pilot.shown - 1
@@ -102,27 +111,30 @@ def answer (s t : Frame) (n : Nat) :=
       let paid := (t.transfers.filter fun (x : Routing.Move) => x.dst == 1 && Routing.kind x.src != 6).take 2
       s.pilot.shown > 0 && s.actor != s.owner && s.count == p.hand.length &&
         paid.map (fun (x : Routing.Move) => x.id) == [id,other] && t.pilot.shown == 0 &&
-        (t.pilot.blocked == !winner id other)
+        (t.pilot.blocked == !winner s id other)
 
 /-- A turn-scoped restriction survives every suspended closing window.
     Only the answer can create one, and the next turn clears it. -/
-def carryBlock (s t : Frame) := s.pilot.blocked && t.turn == s.turn
+def carryBlock (s t : Frame) := Staged.scope s.pilot.blocked s.turn t.turn
 
 theorem block_until_turn_change (s t : Frame) (h : s.pilot.blocked = true) :
-    carryBlock s t = true ↔ t.turn = s.turn := by simp [carryBlock, h]
+    carryBlock s t = true ↔ t.turn = s.turn := by
+  simp only [carryBlock,Staged.scope,h,Bool.true_and,beq_iff_eq]
+  exact eq_comm
 
 def commandStep (s : Frame) (e : Entry) :=
   let a := e.action
   let t := e.next
   let tag := s.pilot.tag
-  let active := s.generals[s.owner]? == some commandHero
+  let active := (duelPlan s).any (enabled s)
+  let canInstall := (installPlan s).any (enabled s)
   let keep := t.pilot.spent == s.pilot.spent
   let block := t.pilot.blocked == carryBlock s t
   (tag == "answer" || block) &&
-  if a.kind == 1 && a.name == muster then
+  if a.kind == 1 && (installPlan s).any (fun plan => a.name == plan.key && enabled s plan) then
     privateStep s t && keep && t.pilot.tag == "muster" && t.count == (vacancies s).length + 1
   else if tag == "muster" then
-    active && a.kind == 0 && !s.pilot.spent && s.actor == s.owner &&
+    canInstall && a.kind == 0 && !s.pilot.spent && s.actor == s.owner &&
     match (vacancies s)[a.choice]? with
     | none => privateStep s t && keep && t.prompt == 3
     | some i => (gearStep s t (gearStart s i)).isSome
@@ -199,7 +211,7 @@ def allocationStep (s : Frame) (e : Entry) (tickets : Tickets) :=
     t.pilot.extra == s.pilot.extra && t.pilot.banned == s.pilot.banned &&
       t.pilot.boost == (s.pilot.boost && !used)
 
-def raider (s : Frame) := s.generals[s.owner]? == some "msgs-12409-classic"
+def raider (s : Frame) := (extraPlan s).isSome
 
 -- Detaching a loaded treasure discards its cargo before the paid item.
 def discardCost (p : Person) (seat id : Nat) :=
@@ -234,7 +246,7 @@ def allowedAim (s : Frame) (c : Command) (x : Nat) :=
   | some p, some q =>
     q.life == 0 && i != s.actor &&
     !(if borrower then c.targets.take 1 else c.targets).contains i &&
-    Intent.distance s s.actor i p q c.costs == 1 &&
+    (extraPlan s).any (fun (a : Staged.Plan) => Intent.distance s s.actor i p q c.costs == (a.distance : Int)) &&
     if borrower then j > 0 && (s.people[j-1]?.map (fun (v : Person) => v.life == 0)).getD false &&
       Intent.targets s {c with targets := [i,j-1]}
     else j == 0 && (name == "无中生有" || (name == "桃" && decide (q.hp < q.cap)) ||
@@ -245,8 +257,8 @@ def raidAim (s t : Frame) (n : Nat) :=
   let list := s.pilot.candidates
   let pick := list[n]?
   let more := s.pilot.added ++ pick.toList
-  let rest := list.filter fun i => pick.any fun x => x%16 != i%16
-  let ask := more.length < s.pilot.range && !rest.isEmpty
+  let rest := (pick.map (Staged.removePrimary list)).getD []
+  let ask := Staged.more more.length s.pilot.range rest.length
   s.prompt == 2 && s.owner == s.actor && !list.isEmpty && s.count == list.length+1 &&
     s.pilot.raidCard > 0 && !s.pilot.settled &&
     t.pilot.added == more && more.length ≤ s.pilot.range &&
@@ -262,16 +274,15 @@ def raidStep (s : Frame) (e : Entry) :=
     u.hit == 0 && u.added.isEmpty && u.candidates.isEmpty
   let still := t.turn == s.turn && t.phase == 3
   let family := Intent.family (Intent.effective a)
-  let first := r.range > 0 && r.raidCard == 0 && a.actor == s.owner &&
-    (a.kind == 2 || (a.kind == 6 && (s.borrowUse || s.demand == 4))) &&
-    (family == "基本" || family == "锦囊")
+  let first := Staged.first r.range (r.raidCard != 0) family && a.actor == s.owner &&
+    (a.kind == 2 || (a.kind == 6 && (s.borrowUse || s.demand == 4)))
   let actual := (t.people.flatMap fun p => p.changes.filterMap fun d =>
     if d.kind == 0 then some d.amount else none).sum
   let draw := t.transfers.filter fun m => m.src == 0 && m.dst == hand s.owner
   let ready := u.raidCard > 0 && !r.settled
   if !raider s || !still then clear
   else if r.tag == "raidPay" then
-    a.kind == 0 && s.owner == s.actor && s.phase == 3 && u.raidCard == 0 &&
+    (extraPlan s).any (enabled s) && a.kind == 0 && s.owner == s.actor && s.phase == 3 && u.raidCard == 0 &&
     u.hit == 0 && !u.settled && u.added.isEmpty && u.candidates.isEmpty &&
     (s.people[s.actor]?.map (payRaid s t a.choice)).getD false
   else
@@ -279,7 +290,7 @@ def raidStep (s : Frame) (e : Entry) :=
     u.raidCard == (if first then a.costs.headD 162 + 1 else r.raidCard) &&
     u.hit >= r.hit && u.hit <= r.hit + (if ready then actual else 0) &&
     (!r.settled || u.settled) && (!u.settled || u.raidCard > 0) &&
-    (!ready || !u.settled || u.hit == 0 || draw.length >= 5) &&
+    (!ready || !u.settled || (extraPlan s).any (fun plan => draw.length >= Staged.reward plan u.hit r.settled)) &&
     (!ready || t.prompt != 3 || u.settled) &&
     if r.tag == "raidAim" then a.kind == 0 && raidAim s t a.choice
     else u.added == r.added && (if u.tag == "raidAim" then

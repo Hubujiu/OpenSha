@@ -3,8 +3,7 @@ import {expect,test} from "nsh/test";
 import {submit,trySubmit,legalActions,encode,perspective} from "../engine/index.ts";
 import {load} from "../ui/session.ts";
 import {authorize,command,project,certify} from "../engine/kernel.ts";
-import {musterSkill,ming} from "../engine/abilities/pilot-contract.ts";
-import {windowAt,windowDecision,loyaltyMode,raidMode} from "./window-pilot.ts";
+import {musterSkill,ming,windowAt,windowDecision,loyaltyMode,raidMode} from "./window-pilot.ts";
 
 test("[sk-3676] 戎备 · single-use target, five installations, cancellation and reload",()=>{
   const m=windowAt(1,6),g=m.state;
@@ -22,7 +21,7 @@ test("[sk-3676] 戎备 · single-use target, five installations, cancellation an
 test("[sk-3674] 明伐 · sealed answer and printed-rank reward follow the selected equipment",()=>{
   const m=windowAt(1,49),g=m.state;
   const decline=submit(m,legalActions(g).at(-1)!).state;
-  expect(decline.commandHero?.shown).toBe(undefined);
+  expect(decline.bookmark?.shown).toBe(undefined);
   expect(decline.events).toEqual(g.events);
   const reply=submit(m,windowDecision(g)),v=perspective(reply.state,0);
   expect(v.actions).toEqual([]);
@@ -36,21 +35,21 @@ test("[sk-3674] 明伐 · sealed answer and printed-rank reward follow the selec
   expect(earned.players[0].hand.slice(-2)).toEqual([155,143]);
   expect(g.scenario.cards[143].rank).toBe(g.scenario.cards[158].rank-1);
   const events=earned.events.filter(e=>e.seq>g.sequence);
-  expect(events.flatMap(e=>e.type==="skill" && e.origin?.skillId===ming.id?[e.origin.branchId]:[])).toEqual(["duel","boost","won"]);
+  expect(events.flatMap(e=>e.type==="skill" && e.origin?.skillId===ming.key.split("/")[1]?[e.origin.branchId]:[])).toEqual(["duel","boost","won"]);
   expect(events.some(e=>"card" in e && e.card===143)).toBe(false);
 });
 
 test("[sk-3674] 明伐 · blocked duel denies other targets and expires on turn change",()=>{
   const m=load(encode(windowAt(1,139,1))),g=m.state;
-  expect(g.commandHero?.restricted).toBe(g.turn.number);
-  const open={...g,commandHero:undefined};
+  expect(g.bookmark?.restricted).toBe(g.turn.number);
+  const open={...g,bookmark:undefined};
   const a=legalActions(open).find(x=>x.type==="play" && x.target!=null && x.target!==0);
   if(!a)throw Error("Missing prohibited play");
   expect(trySubmit(m,a).accepted).toBe(false);
   expect(()=>authorize(project(g),command(a))).toThrow();
   let next=m;
   while(next.state.turn.number===g.turn.number && next.state.prompt)next=submit(next,windowDecision(next.state,1));
-  expect(next.state.commandHero?.restricted).toBe(undefined);
+  expect(next.state.bookmark?.restricted).toBe(undefined);
 });
 
 const z=(seed:number,n:number,p=0)=>windowAt(seed,n,p,loyaltyMode);
@@ -110,7 +109,7 @@ test("[sk-12410] 奔袭 · sealed payment, abort, distance and expiry",()=>{
   expect(distance(g,0,2)).toBe(2);
   const cancel=submit(m,legalActions(g).at(-1)!).state;
   expect(cancel.events).toEqual(g.events);
-  expect(cancel.raid).toBe(undefined);
+  expect(cancel.expansion).toBe(undefined);
   const t=submit(load(encode(m)),windowDecision(g)).state;
   expect(distance(t,0,2)).toBe(1);
   expect(distance(t,2,0)).toBe(2);
@@ -121,30 +120,30 @@ test("[sk-12410] 奔袭 · sealed payment, abort, distance and expiry",()=>{
   expect(stale.accepted).toBe(false);
   expect(m.state).toBe(g);
   const expired=submit(submit(m,windowDecision(g)),{type:"end",actor:0,at:7}).state;
-  expect(expired.raid).toBe(undefined);
+  expect(expired.expansion).toBe(undefined);
 });
 
 test("[sk-12410] 奔袭 · one use, two additions, one payment, reward only after the last response",()=>{
   const m=windowAt(1,12,1,raidMode),g=m.state;
-  expect(g.raid?.added.map(a=>a.seat)).toEqual([2,3]);
-  expect(g.raid?.hit).toBe(1);
-  expect(g.raid?.settled).toBe(undefined);
+  expect(g.expansion?.added.map(a=>a.seat)).toEqual([2,3]);
+  expect(g.expansion?.hit).toBe(1);
+  expect(g.expansion?.settled).toBe(undefined);
   const t=submit(load(encode(m)),windowDecision(g,1)).state;
-  expect(t.raid?.settled).toBe(true);
+  expect(t.expansion?.settled).toBe(true);
   expect(t.players[0].hand.length).toBe(g.players[0].hand.length+5);
   const later=windowAt(1,15,1,raidMode).state;
-  expect(later.raid?.hit).toBe(1);
+  expect(later.expansion?.hit).toBe(1);
   expect(later.events.filter(e=>e.type==="draw" && e.amount===5)).toHaveLength(1);
   const noHit=windowAt(0,47,2,raidMode).state;
-  expect(noHit.raid?.hit).toBe(0);
-  expect(noHit.raid?.settled).toBe(true);
+  expect(noHit.expansion?.hit).toBe(0);
+  expect(noHit.expansion?.settled).toBe(true);
   expect(noHit.events.filter(e=>e.type==="draw" && e.amount===5)).toHaveLength(0);
 });
 
 test("[sk-12410] 奔袭 · borrow keeps its own legal victim per armed target",()=>{
   const m=windowAt(10,58,3,raidMode),g=m.state;
-  expect(g.raid?.choices).toEqual([1,2,4].map(victim=>({seat:3,victim})));
+  expect(g.expansion?.choices).toEqual([1,2,4].map(victim=>({seat:3,victim})));
   const t=submit(load(encode(m)),windowDecision(g,3)).state;
-  expect(t.raid?.added).toEqual([{seat:3,victim:1}]);
-  expect(t.raid?.choices).toEqual([]);
+  expect(t.expansion?.added).toEqual([{seat:3,victim:1}]);
+  expect(t.expansion?.choices).toEqual([]);
 });

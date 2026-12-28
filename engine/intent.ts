@@ -15,7 +15,7 @@ import {challengePrograms,historyPrograms} from "./skill-dsl/installed.ts";
 import {meetsThreshold} from "./atomic/history.ts";
 import {huang} from "./abilities/h207-binding.ts";
 import {giftFlag,giftKey,hasSum} from "./skill-dsl/gift-book.ts";
-import {commandHero,musterSkill} from "./abilities/pilot-contract.ts";
+import {equipFor,vacancies} from "./skill-dsl/staged-book.ts";
 import {rongKey,zhangNi} from "./abilities/rong-binding.ts";
 import { aliasOf,permission,hasPolicy,decide,inRange,rangeModified,cardAllowance } from "./ruleset/permissions.ts";
 import { afterPayment, statQuery, activeName, canInvoke, distanceQuery } from "./ruleset/core.ts";
@@ -192,7 +192,7 @@ function threatensAfter(s:Frame,a:number,t:number,paid:number[]){
   return v?!!decide(s.book,v,"@inRange",a,t,{name:""},+(gap<=range),0,1):gap<=range;
 }
 
-function allows(s: Frame, c: Command, tag: number, a: number, t: number) {
+export function allows(s: Frame, c: Command, tag: number, a: number, t: number) {
   const p = s.people[a], q = s.people[t];
   if (!p || !q) return false;
   const {v,d,range}=rangeProfile(s,a,t,a===s.actor?c.costs:[]);
@@ -275,8 +275,9 @@ function activate(s: Frame, p: Person, name: string) {
   }
   const alternate=reserveFor("alternate",p.general);
   if(alternate?.key===name)return has(s,p,name)&&!!alternateRows(s,alternate).length;
-  if(name===musterSkill.key)return p.general===commandHero && !s.pilot.spent && s.actor===s.owner &&
-    s.people.some(t=>t.life===0 && t.equipment.length<5);
+  const equip=equipFor(p.general);
+  if(equip?.key===name)return has(s,p,name)&&!s.pilot.spent&&s.actor===s.owner&&s.phase===3&&
+    s.people.some(t=>t.life===0&&vacancies(equip,t.slots).length>0);
   const field=grantFor(name);
   if(field)return p.general===field.versionKey&&s.actor===s.owner&&s.phase===3&&
     allowedGrant(field,p.fields.length,p.awakened,s.flags,s.people.some(t=>t.life===0&&(t.equipment.length>0||t.delays.length>0)));

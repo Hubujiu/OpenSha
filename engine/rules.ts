@@ -21,8 +21,8 @@ import {chunSkill} from "./abilities/h4b-chun-binding.ts";
 import {conversionForms} from "./atomic/progress.ts";
 import {liegongBlocked} from "./abilities/msgs-3525.ts";
 import {huang} from "./abilities/h207-binding.ts";
-import {canMuster} from "./abilities/pilot-windows.ts";
-import {musterSkill} from "./abilities/pilot-contract.ts";
+import {activeInstall,mayTarget} from "./atomic/staged.ts";
+import {contracted} from "./skill-dsl/staged-book.ts";
 import {blockedMaterial} from "./atomic/reactions.ts";
 import {restrictionFlag} from "./skill-dsl/reaction-book.ts";
 import {rongKey,zhangNi} from "./abilities/rong-binding.ts";
@@ -148,7 +148,7 @@ export function distances(g:Game) {
       d=Math.max(1,d-bonusRange(g,from)-n);
     }
     const credit=distanceCredit(g,from);if(credit)d=Math.max(1,d-credit);
-    if(g.raid?.actor===from && g.turn.phase==="play")d=Math.max(1,d-(g.raid.reduction??0));
+    if(g.expansion?.actor===from&&g.turn.phase==="play")d=contracted(d,g.expansion.reduction??0);
     const reduction=distanceReduction(g,from);if(reduction)d=Math.max(1,d-reduction);
     if(!changed && !field)cache[index]=d;
     return d;
@@ -405,7 +405,7 @@ function activeSkills(g: Game, p: Player) {
   if(p.general?.versionKey)out.push(...challengeActions(g,p));
   if(canChun(g,p))out.push(chunSkill.key);
   out.push(...louActive(g,p));
-  if(canMuster(g,p))out.push(musterSkill.key);
+  const install=activeInstall(g,p);if(install)out.push(install.key);
   if(rongReady(g,p))out.push(rongKey);
   out.push(...availableActions(g,p,"early"));
   if (g.scenario.training && ready("机捷") && g.drawPile.length+g.discardPile.length)out.push("机捷");
@@ -518,9 +518,9 @@ export function legalActions(g: Game): Action[] {
       }
     }
     playChoices(g,p,materials(g,p,q),list,true);
-    if(g.commandHero?.restricted===g.turn.number)for(let i=list.length-1;i>=0;i--){
+    if(g.bookmark?.restricted===g.turn.number)for(let i=list.length-1;i>=0;i--){
       const a=list[i];
-      if(a.type==="play" && (a.target!==null && a.target!==q.actor || a.extra?.some(t=>t!==q.actor) ||
+      if(a.type==="play" && (a.target!==null && !mayTarget(g,g.bookmark,a.target) || a.extra?.some(t=>!mayTarget(g,g.bookmark!,t)) ||
          ["万箭齐发","南蛮入侵","桃园结义","五谷丰登"].includes(def(g,a).name)))list.splice(i,1);
     }
     if(canDeclare(g,q))list.push({...stamp,type:"activate",name:"蛊惑"});

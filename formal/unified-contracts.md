@@ -344,3 +344,21 @@ are required to be an ordered subsequence of physical departures. The
 finite differential adds 4,273 observations, including both sides of the
 rescue in mixed seed 10328. The independent replay rejects nine alternative
 menu indices and six changes to the reward record.
+
+## Deferred comparison, equipment and target selection
+
+`StagedSpec.lean` proves the rank cap, expiry conditions, decreasing slot
+queue, resumption order, distance floor, encoding of primary and victim,
+target bound and single reward. The interpreter obtains the bonus, price
+offset, slot order, required distance and reward amount from the compiled
+book. `PilotReplay` reconstructs the equipment queue, including cards held
+through a weapon interrupt. The original restriction theorem for seed 324
+uses the same turn boundary as the general contract.
+
+Eight additional finite domains contribute 2,929 comparisons. The
+`rules staged` command fully validates each original replay, then substitutes
+every other in-range choice at the exact authenticated frame. The changed
+step must fail the corresponding stage verifier. The TS checker independently
+reconstructs candidate lists, payments, installation routes and reward
+conditions. The checks compare the recorded settlement for each choice.
+They do not assume a different choice would itself be illegal.

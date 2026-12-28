@@ -10,11 +10,10 @@ import {activateChen} from "./abilities/h4b-chen.ts";
 import {activateSunLiu} from "./abilities/h4c-sun-liu.ts";
 import {xiaDamage} from "./abilities/xia-closing-pilot.ts";
 import {alternateMenu,alternateDamage} from "./atomic/reserves.ts";
-import {musterSkill} from "./abilities/pilot-contract.ts";
 import {mouCaoAfter} from "./abilities/h4b-mou-cao.ts";
 import {startChun} from "./abilities/h4b-chun.ts";
 import {chunSkill} from "./abilities/h4b-chun-binding.ts";
-import {musterMenu} from "./abilities/pilot-windows.ts";
+import {installMenu} from "./atomic/staged.ts";
 import {rongKey} from "./abilities/rong-binding.ts";
 import {rongMenu} from "./abilities/rong.ts";
 import { afterInjury } from "./abilities/seizure.ts";
@@ -120,7 +119,7 @@ export function selectSkill(g: Game, e: Extract<Effect, { kind: "selectSkill" }>
   const p = g.players[actor];
   if(activateGift(g,actor,name))return;
   if(name===chunSkill.key)return startChun(g,actor);
-  if(name===musterSkill.key)return musterMenu(g,actor);
+  if(installMenu(g,actor,name))return;
   if(name===rongKey)return rongMenu(g,actor);
   if(recruitRule(g,{kind:"lordAttack",actor,target:actor})?.key===name){
     const choices: Option[] = lordTargets(g,p).map(target => {

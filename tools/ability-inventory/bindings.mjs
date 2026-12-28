@@ -25,6 +25,7 @@ export function installedBindings(program, root, skills, atomicNames) {
   const catalog = value('content/hero-catalog.ts', 'heroCatalog');
   const queries = value('content/skill-queries.ts', 'skillQueries');
   const actions = value('content/skill-actions.ts', 'skillActions');
+  const stages = value('content/skill-staged.ts', 'skillStaged');
   const progressions = value('content/skill-progress.ts', 'skillProgress');
   const reserves = value('content/skill-reserves.ts', 'skillReserves');
   const reactions = value('content/skill-reactions.ts', 'skillReactions');
@@ -54,6 +55,31 @@ export function installedBindings(program, root, skills, atomicNames) {
     const custom = profile.identity.rulePack ? JSON.parse(profile.identity.rulePack).rules : [];
     for (const skill of hero.skills) for (const [index, id] of skill.dslRuleIds.entries()) {
       if ((skill.dslRuleSchemas?.[index] ?? skill.dslSchema) === 3) {
+        const staged = stages.find(a => a.id === id);
+        if (staged) {
+          const {key,versionKey,flow,at} = staged;
+          if (key !== skill.key || versionKey !== hero.versionKey) throw new Error('Foreign staged program ' + id);
+          const clauses = {
+            deferred: ['revealCard bookmarkCard carryToPlay selectCards compareRanks payCards take searchRank adjustRank printedOffset scopeTarget',
+              'stagedPhase bookmarkPhase revealOwned watchBookmark openDuel resolveDuel awardRank'],
+            equip: ['slotQueue installNext resumeQueue','installMenu activeInstall reserveSlots installNext'],
+            extend: ['selectCards payCards paidRadius captureFirst primaryVictim spendAim settleHit draw',
+              'stagedPhase offerPrice payRadius expandUse captureUse aims settleUse']
+          };
+          const [ops,fns] = clauses[flow];
+          const names = ['announce','ask',...ops.split(' ')];
+          if (names.some(n => !atomicNames.has(n))) throw new Error('Unknown staged operation ' + id);
+          const module = source('engine/atomic/staged.ts');
+          const dispatchers = [...fns.split(' '),'menu','publish','runStaged'].map(name => {
+            const fn = module.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === name && n.body?.statements.length);
+            if (!fn) throw new Error('Missing stage handler ' + name);
+            return {...location(root,fn),function:name};
+          });
+          if (!evidence.has(key)) evidence.set(key, []);
+          evidence.get(key).push({id,point:at,operations:names.sort(),origin:'content/skill-staged.ts',
+            dispatcher:dispatchers[0],continuations:dispatchers.slice(1)});
+          continue;
+        }
         const progress = progressions.find(a => a.id === id);
         if (progress) {
           const {key,versionKey,watch,grant,revoke} = progress;

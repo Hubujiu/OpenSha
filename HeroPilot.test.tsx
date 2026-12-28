@@ -102,6 +102,6 @@ test("[sk-12410] 界吴懿 · resume at optional targets and preserve the added 
   await app.press("id:choice-0");
   await app.waitUntil(()=>JSON.parse(app.storage()[SAVE_KEY]).moves.length===10);
   const g=load(app.storage()[SAVE_KEY]).state;
-  expect(g.raid?.added).toEqual([{seat:2}]);
-  expect(g.raid?.choices.some(a=>a.seat===2)).toBe(false);
+  expect(g.expansion?.added).toEqual([{seat:2}]);
+  expect(g.expansion?.choices.some(a=>a.seat===2)).toBe(false);
 });

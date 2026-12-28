@@ -3,8 +3,8 @@ import { receive } from "../../movement.ts";
 import { detach,randomIndex } from "../../zones.ts";
 import { owned } from "../jobs.ts";
 import { pay } from "../payment.ts";
-import type { Window } from "./benxi.ts";
-import { active } from "./benxi.ts";
+import type { PhaseWindow as Window } from "../../atomic/staged.ts";
+import { phaseActive as active } from "../../atomic/staged.ts";
 
 const key="msgs-13237-classic";
 type Duel = Window & {spent?:boolean};

@@ -7,7 +7,7 @@ import {recordSuit} from "./atomic/reactions.ts";
 import {reactionFor} from "./skill-dsl/reaction-book.ts";
 import {followGifts} from "./atomic/gifts.ts";
 import {editCommitted,publishCommitted,observeUse,ignoresArmor} from "./atomic/history.ts";
-import {captureRaid} from "./abilities/raid-window.ts";
+import {expandUse} from "./atomic/staged.ts";
 import {recordCai} from "./abilities/cai-pilot.ts";
 import {openCapture,recordTarget} from "./atomic/transfers.ts";
 import {recordShizhi} from "./abilities/rong.ts";
@@ -71,7 +71,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
       amount:choices.indexOf(e.nature),card:null},0,2)];
   }
   if (active) g.stack.push({ kind: "resume" });
-  const ask=g.raid && captureRaid(g,u);
+  const ask=g.expansion && expandUse(g,u);
   if (e.kind === "wine" && !u.rescuing) {
     if(g.turn.drank && rankFree(g,p,card))u.extraDrink=true;
     else spend(g,"drink",card);
@@ -143,7 +143,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
     }
   }
   fieldAfterUse(g,p,list);
-  if(ask)g.stack.push({kind:"raidAim",use:u,open:true});
+  if(ask)g.stack.push(ask);
   else schedule(g,list.reverse().map(target=>({...u,target})));
   if(g.scenario.training){
     uponSelection(g,p,u,list);
@@ -180,7 +180,7 @@ function schedule(g:Game,reversed:Use[]){
   }
 }
 
-export function scheduleRaid(g:Game,u:Use,added:{seat:number;victim?:number}[]){
+export function scheduleExtended(g:Game,u:Use,added:{seat:number;victim?:number}[]){
   const list=targets(g,u);
   const uses:Use[]=[];
   for(const target of seatOrder(g,g.turn.seat)){
