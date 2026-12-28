@@ -15,6 +15,9 @@ function valid(s:Frame,h:number){
  const list=s.pilot.zhenExempt;
  if(new Set(list).size!==list.length||list.some(id=>!black(id)||!s.people[h]?.hand.includes(id))||
    list.length>0&&(h!==s.owner||h<0))return false;
+ const pending=s.pilot.zhenQueue??[];
+ if(pending.length && (choose(s)||show(s)||s.phase!==0||s.owner!==h||s.prompt!==2||
+    new Set(pending).size!==pending.length||pending.some(i=>i===h||!s.people[i])))return false;
  if(!choose(s)&&!show(s))return s.pilot.zhenRemaining.length===0;
  if(h<0||s.owner!==h||s.phase!==0||s.prompt!==2||s.people[h].life!==0)return false;
  if(choose(s))return s.actor===h&&s.count===alive(s).length+1&&s.pilot.zhenRemaining.length===0;
@@ -26,7 +29,7 @@ export function zhenMatches(s:Frame,t:Frame,c:Command){
  const h=t.people.findIndex(p=>p.general===zhenHero.versionKey),old=s.people.findIndex(p=>p.general===zhenHero.versionKey);
  if(!valid(s,old)||!valid(t,h))return false;
  if(h<0)return t.pilot.zhenExempt.length===0;
- let rest:readonly number[]=[];let gain:number|undefined;
+ let rest:readonly number[]=s.pilot.zhenQueue??[];let gain:number|undefined;
  if(choose(s)){
    if(c.kind!==0)return false;
    const i=alive(s)[c.choice];
@@ -42,9 +45,11 @@ export function zhenMatches(s:Frame,t:Frame,c:Command){
    if(black(id))gain=id;
    rest=s.pilot.zhenRemaining.slice(1);
  }
- const expected=rest.slice(rest.findIndex(i=>t.people[i].life===0&&t.people[i].hand.length));
- const remaining=rest.some(i=>t.people[i].life===0&&t.people[i].hand.length)?expected:[];
- if(t.turn===s.turn&&t.phase===0){
+ const expected=rest.slice(rest.findIndex(i=>s.people[i].life===0&&s.people[i].hand.length));
+ const remaining=rest.some(i=>s.people[i].life===0&&s.people[i].hand.length)?expected:[];
+ if(t.pilot.zhenQueue?.length){
+   if(t.turn!==s.turn || !same(rest,t.pilot.zhenQueue))return false;
+ }else if(t.turn===s.turn&&t.phase===0){
    if(show(t)!==(remaining.length>0)||show(t)&&!same(remaining,t.pilot.zhenRemaining))return false;
  }else if(t.result===0&&remaining.length>0||show(t)&&t.turn===s.turn)return false;
  if(choose(s)&&choose(t)&&s.turn===t.turn)return false;

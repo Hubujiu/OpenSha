@@ -1,3 +1,4 @@
+import {inIdentityPool} from "../../content/identity-pool.ts";
 import type {Game,Response,Reply,Attack,Option} from "../model.ts";
 import {zhouClassic,zhongYong,zhouClassicProfile} from "./zhou-classic-binding.ts";
 import {has,muted} from "./loadout.ts";
@@ -9,7 +10,7 @@ export type ClassicReceipt={actor:number;dodge:number;defender:number;attack:Att
 export type ZhouClassicStep={kind:"zhouClassic";receipt:ClassicReceipt;recipient:number};
 function owner(g:Game,a:number){
   const p=g.players[a],h=p?.general;
-  return g.scenario.id==="identity-pilot-1-5-"+zhouClassic && !!g.scenario.identity && !g.draft && g.result===null &&
+  return inIdentityPool(g.scenario,zhouClassic) && !!g.scenario.identity && !g.draft && g.result===null &&
     p?.life==="alive" && !p.concealed && !muted(p) && p.withheld!==zhongYong && h?.versionKey===zhouClassic &&
     h.name===zhouClassicProfile.name && "revision" in h && h.revision===zhouClassicProfile.revision && has(p,zhongYong) &&
     g.turn.seat===a && g.turn.phase==="play";

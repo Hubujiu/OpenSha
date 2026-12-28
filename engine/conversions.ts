@@ -1,7 +1,7 @@
 /** A converted card can remain on the table across decisions. The
  * physical card is never renamed. Record a single use until its first
  * departure from processing or a judgement zone, even within one move. */
-import type { Command } from "./kernel.ts";
+import type { Command,Frame } from "./kernel.ts";
 import type { Transfer } from "./movement.ts";
 
 export type Receipt={id:number;kind:number};
@@ -16,6 +16,23 @@ export function beginUse(old:readonly Receipt[],c:Command):readonly Receipt[]{
   if(c.costs.length!==1)return old;
   const k=kinds.findIndex(name=>name===c.name);
   return [...old,{id:c.costs[0],kind:k<0?kinds.length:k}];
+}
+/** A menu declaration pays its material from the previous decision, just
+ * like a direct play. The host never infers a face from localized text. */
+export function frameUse(s:Frame,c:Command):readonly Receipt[]{
+  const menu=s.pilot.declaration;
+  if(menu && c.kind===0 && c.choice<menu.cards.length)
+    return beginUse(s.receipts,{...c,kind:2,name:menu.name,costs:[menu.cards[c.choice]]});
+  return beginUse(s.receipts,c);
+}
+export function declarationOK(s:Frame,c:Command,t:Frame){
+  const m=s.pilot.declaration;if(!m)return true;
+  const p=s.people[s.actor],card=m.cards[c.choice];
+  const payment=t.transfers.find(x=>x.id===card);
+  return c.kind===0&&c.choice<=m.cards.length&&s.prompt===2&&s.phase===5&&s.actor===s.owner&&
+    p.general==="msgs-3807-classic"&&p.life===0&&m.cards.length>0&&m.cards.length+1===s.count&&
+    m.prior.length<=2&&m.prior[m.position]===m.name&&m.cards.every(id=>p.hand.includes(id))&&
+    (card===undefined||payment?.src===3+4*s.actor&&payment.dst===2&&!payment.bottom);
 }
 export function carried(active:readonly Receipt[],moves:readonly Transfer[]):readonly Receipt[] {
   if(!active.length || !moves.length)return active;

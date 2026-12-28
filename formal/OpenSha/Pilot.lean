@@ -289,8 +289,8 @@ def yizanStep (s : Frame) (e : Entry) :=
   let c := e.action
   let t := e.next
   let uses := s.pilot.yizan + (if (c.kind == 2 || c.kind == 6) && c.choice == 2469 then 1 else 0)
-  let ready := uses >= 3 && t.ticks.contains ⟨2,0⟩ &&
-    t.generals[t.owner]? == some "msgs-2468-classic"
+  let ready := uses >= 3 && t.people.zipIdx.any (fun (p,i) =>
+    p.general == "msgs-2468-classic" && Kernel.enteredPrepare s t i)
   t.pilot.yizan == uses && t.pilot.longyuan == (s.pilot.longyuan || ready)
 
 def mouHero := "msgs-4647-classic"
@@ -352,6 +352,7 @@ def mouConsume (s t : Frame) (h : Nat) (accept recovered : Bool) (tickets : List
       let good := if r.reason == "accept" || r.reason == "decline" then
           recovered && r.id+1 == s.pilot.mouTicket && (r.reason == "accept") == accept
         else if r.reason == "dead" then (t.people[h]?.any (·.life != 0))
+        else if r.reason == "suppressed" then s.pilot.silenced.contains h || t.pilot.silenced.contains h
         else r.reason == "empty" && s.pilot.mouMarks == 0 && !ticket.cards.any t.resolving.contains
       if !good then none else mouConsume s t h accept recovered (tickets.filter (·.id != r.id)) rs
 def mouPrefix (t : Frame) (ids : List Nat) (src dst : Nat) :=
@@ -392,10 +393,13 @@ def mouStep (s : Frame) (e : Entry) :=
      else if mouTag s "qingSuit" then chosen.isSome &&
        let i := b.mouTarget-1
        let paid := (s.people[i]?.map (fun p => p.hand.filter (fun id => (Deck.card id).suit == chosen.getD 4))).getD []
-       mouPrefix t paid (hand i) 1 && (a.mouDamage.any (fun d => d.source == some h && d.target == i)) == decide (paid.length < b.mouPaid.length)
+       mouPrefix t paid (hand i) 1 && (a.mouDamage.any (fun d => d.source == some h && d.target == i && d.amount == 1) ||
+         t.intervened (some h) i 1) == decide (paid.length < b.mouPaid.length)
      else true) &&
     (!mouTag s "guard" || (b.mouHit.any (fun hit => chosen.isSome &&
-      a.mouDamage.head?.any (fun d => d.target == (if chosen == some 0 then h else chosen.getD 0-1) && d.source == hit.source))))
+      let i := if chosen == some 0 then h else chosen.getD 0-1
+      (a.mouDamage.head?.any (fun d => d.target == i && d.source == hit.source) ||
+        t.intervened hit.source i hit.amount))))
 
 def renWindow (s : Frame) := s.pilot.tag == "jushou" && s.prompt == 2 && s.phase == 5 &&
   s.owner == s.actor && s.count == 2 && s.generals[s.owner]? == some "msgs-1990-classic" &&
@@ -408,7 +412,9 @@ def renStep (s : Frame) (e : Entry) :=
   (t.pilot.tag != "jushou" || renWindow t) &&
     (s.pilot.tag != "jushou" || (renWindow s && e.action.kind == 0 &&
       draws == (if accept then min 3 (s.draw.length+s.discard.length) else 0) &&
-      (t.turn > s.turn || t.result != 0)))
+      (t.people[s.owner]?).any (fun p => (p.edits.filter (·.kind == 4)).length == accept.toNat) &&
+      (t.turn > s.turn || t.result != 0 || t.phase == 5 && t.owner == s.owner &&
+        t.prompt == 2 && t.pilot.tag != "jushou")))
 
 def zhenHero := "msgs-12405-classic"
 def zhenChoose (s : Frame) := s.pilot.tag == "zhenChoose"
@@ -423,6 +429,9 @@ def zhenReady (s : Frame) (i : Nat) := s.people[i]?.any (fun p => p.life == 0 &&
 def zhenWindow (s : Frame) (h : Nat) :=
   let ids := s.pilot.zhenExempt
   let rest := s.pilot.zhenRemaining
+  let waiting := s.pilot.zhenQueue
+  (waiting.isEmpty || (!zhenChoose s && !zhenShow s && s.phase == 0 && s.owner == h && s.prompt == 2 &&
+    decide waiting.Nodup && waiting.all (fun i => i != h && i < s.people.length))) &&
   decide ids.Nodup && ids.all (fun id => zhenBlack id && (s.people[h]?.any (fun p => p.hand.contains id))) &&
     (ids.isEmpty || h == s.owner && h < s.people.length) &&
     if !zhenChoose s && !zhenShow s then rest.isEmpty
@@ -443,15 +452,16 @@ def zhenStep (s : Frame) (e : Entry) :=
     let card := if zhenShow s && a.kind == 0 then ((s.people[s.actor]?.map (·.hand)).getD [])[a.choice]? else none
     let gain := card.filter zhenBlack
     let rest := if zhenChoose s then (chosen.map (zhenStart s h)).getD [] else
-      if zhenShow s then s.pilot.zhenRemaining.drop 1 else []
-    let remain := rest.dropWhile (fun i => !zhenReady t i)
+      if zhenShow s then s.pilot.zhenRemaining.drop 1 else s.pilot.zhenQueue
+    let remain := rest.dropWhile (fun i => !zhenReady s i)
     let exempt := t.transfers.zipIdx.foldl (fun acc (m,i) =>
       let next := if m.src == hand h && m.dst != m.src then acc.filter (· != m.id) else acc
       if i == 0 then next++gain.toList else next) s.pilot.zhenExempt
     (!zhenChoose s || a.kind == 0) &&
     (!zhenShow s || (card.isSome && t.transfers.head? == card.map (fun id =>
       {id := id, src := hand s.actor, dst := if zhenBlack id then hand h else 1, bottom := false : Routing.Move}))) &&
-    (if t.turn == s.turn && t.phase == 0 then zhenShow t == !remain.isEmpty &&
+    (if !t.pilot.zhenQueue.isEmpty then t.turn == s.turn && rest == t.pilot.zhenQueue
+     else if t.turn == s.turn && t.phase == 0 then zhenShow t == !remain.isEmpty &&
       (!zhenShow t || t.pilot.zhenRemaining == remain)
       else (t.result != 0 || remain.isEmpty) && (!zhenShow t || t.turn != s.turn)) &&
     (!zhenChoose s || !zhenChoose t || s.turn != t.turn) &&

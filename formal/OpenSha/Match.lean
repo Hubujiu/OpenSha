@@ -46,7 +46,7 @@ theorem validated_match {s t : Frame} {es : List Entry} (ok : validate s es = so
 
 -- Non-vacuity: exhibit real waiting positions in each supported layout.
 def waiting (r : Nat) : Person :=
-  ⟨r,4,4,0,[],[],[],[],[],false,Status.cleared,false,false,0,[],"",[],[],[],false,false,[],false⟩
+  ⟨r,4,4,0,[],[],[],[],[],false,Status.cleared,false,false,0,[],"",[],[],[],none,false,false,[],false⟩
 def fresh (roles : List Nat) : Frame :=
   ⟨0,0,0,0,0,0,1,0,3,0,roles.map waiting,List.range 162,[],[],[],Usage.fresh,[],0,
     (List.range roles.length).map (fun i => (Roster.names.drop (i*3)).take 3),0,0,[],false,0,0,[],[],[],[],0,0,false,[],[],[],false,[],[],[],[],0,0,false,"",0,{},{}⟩
@@ -54,7 +54,7 @@ def modes := [[0,1,3,2],[0,1,3,2,2],[0,1,3,2,2,2],[0,1,3,1,2,2,2],
   [0,1,3,1,2,2,2,2],[0,1,3,1,3,2,2,2]]
 
 theorem fresh_cards (rs : List Nat) : (fresh rs).cards = List.range 162 := by
-  simp [fresh, Frame.cards, Function.comp_def, waiting, Person.owned, Person.privateCards]
+  simp [fresh, Frame.cards, Function.comp_def, waiting, Person.owned, Person.privateCards, Person.escrow]
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 1200000 in

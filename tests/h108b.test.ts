@@ -90,7 +90,7 @@ test("[msgs-2797-classic-sk-2834] 率言 all cards public, giver decides private
 });
 function step(g:Game){
   const e=g.stack.pop()!;
-  if(e.kind==="start" || e.kind==="phase" || e.kind==="skip" || e.kind==="phaseBody" ||
+  if(e.kind==="start" || e.kind==="phase" || e.kind==="skip" || e.kind==="phaseBody" || e.kind==="phaseHooks" ||
     e.kind==="resume" || e.kind==="next" || e.kind==="extraTurn")throw Error(e.kind);
   resolveEffect(g,e);
 }

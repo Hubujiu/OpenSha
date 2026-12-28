@@ -39,6 +39,7 @@ structure Person where
   slots : List String
   edits : List Status.Change
   fields : List Nat := []
+  escrow? : Option (List Nat) := none
   awakened : Bool := false
   returned : Bool := false
   patients : List Nat := []
@@ -46,9 +47,10 @@ structure Person where
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
 namespace Person
+def escrow (p : Person) := p.escrow?.getD []
 def flags (p : Person) := p.status.linked || p.status.faceDown || p.status.shield != 0
 def privateCards (p : Person) := p.hand ++ p.equipment ++ p.storage
-def owned (p : Person) := p.privateCards ++ p.delays ++ p.fields
+def owned (p : Person) := p.privateCards ++ p.delays ++ p.fields ++ p.escrow
 def alive (p : Person) := p.life != 2
 def vitals (p : Person) : Health.Vitals := ⟨p.hp,p.cap,p.life⟩
 
@@ -315,7 +317,31 @@ structure YueReceipt where
   hitIndex : Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
+structure Declaration where
+  name : String
+  prior : List String
+  position : Nat
+  cards : List Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure Interruption extends MouHit where
+  route : String
+  index : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure AwakeningProof where
+  patient : Nat
+  «prefix» : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
 structure Pilot where
+  declaration : Option Declaration := none
+  interruptions? : Option (List Interruption) := none
+  awaitingPrepare? : Option Bool := none
+  zhenQueue? : Option (List Nat) := none
+  yueGear? : Option Nat := none
+  silenced? : Option (List Nat) := none
+  awakeningProof : Option AwakeningProof := none
   yuePending : List YuePending := []
   yueReceipt : List YueReceipt := []
   yueMenu : List Nat := []
@@ -418,6 +444,14 @@ structure Pilot where
   dodges : List Nat := []
   aims : List Nat := []
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+-- Sparse additions leave the existing replay wire legible. Absent evidence
+-- represents an empty queue, never an authorization.
+def Pilot.interruptions (p : Pilot) := p.interruptions?.getD []
+def Pilot.awaitingPrepare (p : Pilot) := p.awaitingPrepare?.getD false
+def Pilot.zhenQueue (p : Pilot) := p.zhenQueue?.getD []
+def Pilot.yueGear (p : Pilot) := p.yueGear?.getD 0
+def Pilot.silenced (p : Pilot) := p.silenced?.getD []
 
 structure Qing where
   used : List Nat := []
@@ -559,12 +593,12 @@ def validBoundary (s : Frame) : Bool :=
     s.activeLife,s.count,s.activeHand.length,s.allowance,s.depth,s.resolving.length,s.result] = 1)
 
 /-- During the simultaneous hidden draft, inputs are serialized in seat
-order. Each seat has three disjoint candidates, and no cards are dealt yet. -/
+order. Each seat has one to three disjoint candidates, and no cards are dealt yet. -/
 def validDraft (s : Frame) : Bool :=
   if s.prompt = 1 then
-    s.pool.length == s.people.length && s.pool.all (fun xs => xs.length == 3) &&
+    s.pool.length == s.people.length && s.pool.all (fun xs => xs.length == s.count) &&
     decide s.pool.flatten.Nodup && s.pool.flatten.all Roster.identityNames.contains &&
-    decide (s.revision < s.people.length) && s.count == 3 &&
+    decide (s.revision < s.people.length) && decide (1 ≤ s.count ∧ s.count ≤ 3) &&
     s.actor == (s.first + s.revision) % s.people.length &&
     s.generals[s.actor]? == some "" && s.generals.count "" + s.revision == s.people.length &&
     s.people.all (fun p => p.hp == 4 && p.cap == 4 && p.changes.isEmpty && p.status == Status.cleared && p.edits.isEmpty) &&
@@ -574,9 +608,9 @@ def validDraft (s : Frame) : Bool :=
 
 def DraftOK (s : Frame) : Prop :=
   if s.prompt = 1 then
-    s.pool.length = s.people.length ∧ (∀ xs ∈ s.pool, xs.length = 3) ∧
+    s.pool.length = s.people.length ∧ (∀ xs ∈ s.pool, xs.length = s.count) ∧
     s.pool.flatten.Nodup ∧ (∀ name ∈ s.pool.flatten, name ∈ Roster.identityNames) ∧
-    s.revision < s.people.length ∧ s.count = 3 ∧
+    s.revision < s.people.length ∧ (1 ≤ s.count ∧ s.count ≤ 3) ∧
     s.actor = (s.first + s.revision) % s.people.length ∧
     s.generals[s.actor]? = some "" ∧ s.generals.count "" + s.revision = s.people.length ∧
     (∀ p ∈ s.people, p.hp = 4 ∧ p.cap = 4 ∧ p.changes = [] ∧ p.status = Status.cleared ∧ p.edits = []) ∧

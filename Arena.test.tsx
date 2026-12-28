@@ -1,6 +1,7 @@
 import { open,expect,test } from "nsh/test";
 import { load,SAVE_KEY,lineup,automatic,startTable,serialize } from "./ui/session.ts";
 import { perspective } from "./engine/view.ts";
+import { unifiedIdentity } from "./standard/unified-identity.ts";
 
 function oldTable(index:number,seed:number,opening=0) {
   let m=startTable(index,seed,opening);
@@ -27,7 +28,8 @@ test("a saved auction resumes without changing the five-player new-game mode",as
   await second.press("id:replace");
   await second.press("id:general-0");
   await second.waitFor("id:board");
-  await second.waitUntil(()=>load(second.storage()[SAVE_KEY]).state.scenario.id==="identity-1-5-1");
+  const pool=unifiedIdentity();
+  await second.waitUntil(()=>load(second.storage()[SAVE_KEY]).state.scenario.id===pool.id);
   expect(load(second.storage()[SAVE_KEY]).state.players).toHaveLength(5);
 });
 

@@ -71,13 +71,14 @@ export function aliasOf(book:Library,v:View,actor:number,card:Face):string {
 export function hasHandRules(book:Library){
   return listens(book,"@ignoredHand") || listens(book,"@discardable");
 }
-export function discardPlan(book:Library,v:View,actor:number,hand:readonly number[],base:number,read:(id:number)=>Face) {
+export function discardPlan(book:Library,v:View,actor:number,hand:readonly number[],base:number,read:(id:number)=>Face,
+  ignored?:(id:number)=>boolean,protectedCard?:(id:number)=>boolean) {
   const choices:number[]=[];
   let exempt=0;
   for(const id of hand){
     const c=read(id);
-    if(decide(book,v,"@ignoredHand",actor,null,c,0,0,1))exempt++;
-    else if(decide(book,v,"@discardable",actor,null,c,1,0,1))choices.push(id);
+    if(ignored?.(id)||decide(book,v,"@ignoredHand",actor,null,c,0,0,1))exempt++;
+    else if(!protectedCard?.(id)&&decide(book,v,"@discardable",actor,null,c,1,0,1))choices.push(id);
   }
   return {choices,allowance:Math.max(base+exempt,hand.length-choices.length)};
 }

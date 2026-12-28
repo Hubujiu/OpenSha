@@ -99,8 +99,10 @@ function award(g:Board,next:State,patient:number,choice:"self"|"patient"){
 }
 export function fanxiang(g:Board,seq:number){
   const s=active(g,sp,"返乡");
-  if(!s || s.awake || !prepare(g,s,seq) ||
-    !s.patients.some(a=>g.players[a]?.life==="alive" && g.players[a].hp<g.players[a].maxHp))return false;
+  if(!s || s.awake || !prepare(g,s,seq))return false;
+  const patient=s.patients.find(a=>g.players[a]?.life==="alive" && g.players[a].hp<g.players[a].maxHp);
+  if(patient===undefined)return false;
+  g.awakeningProof={patient,prefix:g.changes[patient].length};
   const p=g.players[s.owner],delta={kind:5,amount:1};
   const cap=trialVitals({hp:p.hp,cap:p.maxHp,life:0},delta,true).cap;
   announce(g,s,"返乡","sk-3642");

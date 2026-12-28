@@ -1,3 +1,4 @@
+import {inIdentityPool} from "../../content/identity-pool.ts";
 import type {Game,Player,Option} from "../model.ts";
 import {pick,emit} from "../zones.ts";
 import {has} from "./loadout.ts";
@@ -5,7 +6,7 @@ import {label,omit,targetOption,wounds} from "./jobs.ts";
 import {beginCompare,compareMenu,compareTargets,seal} from "./private-compare.ts";
 import {hannanSkill,yangHero} from "./h2-yang-binding.ts";
 export type CompareStep={kind:"privateCompare";actor:number}&({stage:"target";target:number}|{stage:"owner"|"peer";card:number});
-function boundYang(g:Game,p:Player){return g.scenario.id==="identity-pilot-1-5-"+yangHero.versionKey&&!!g.scenario.identity&&g.scenario.rulePack===undefined&&
+function boundYang(g:Game,p:Player){return inIdentityPool(g.scenario,yangHero.versionKey)&&!!g.scenario.identity&&
   p.general?.versionKey===yangHero.versionKey&&has(p,hannanSkill.key)&&p.withheld!=="扞难"}
 export function canHannan(g:Game,p:Player){return boundYang(g,p)&&!g.privateCompare&&!g.turn.flags.includes(hannanSkill.key)&&compareTargets(g,p.seat).length>0}
 export function activateHannan(g:Game,p:Player){

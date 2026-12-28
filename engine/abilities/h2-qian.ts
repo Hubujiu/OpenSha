@@ -1,3 +1,4 @@
+import {inIdentityPool} from "../../content/identity-pool.ts";
 import type {Game,Player,Option,GameEvent,DamageEffect} from "../model.ts";
 import {has} from "./loadout.ts";
 import {label,omit,targetOption,owned,discardOne} from "./jobs.ts";
@@ -13,7 +14,7 @@ export type QianShieldReceipt={owner:number;turn:number;target:number};
 export type QianWard={owner:number;source:number;opened:number};
 export type QianPrevention={owner:number;source:number;turn:number;amount:number};
 export type QianLoss={owner:number;actor:number;turn:number;seq:number;card:number;kind:"discard"|"take";revision:number;index:number};
-const exact=(g:Game,p:Player)=>g.scenario.id==="identity-pilot-1-5-"+qianHero.versionKey&&!!g.scenario.identity&&g.scenario.rulePack===undefined&&p?.general?.versionKey===qianHero.versionKey;
+const exact=(g:Game,p:Player)=>inIdentityPool(g.scenario,qianHero.versionKey)&&!!g.scenario.identity&&p?.general?.versionKey===qianHero.versionKey;
 const bound=(g:Game,p:Player)=>exact(g,p)&&p.life==="alive"&&has(p,shixiaSkill.key)&&p.withheld!=="势吓";
 export function canShixia(g:Game,p:Player){return bound(g,p)&&!g.qianCompare&&!g.turn.flags.includes(shixiaSkill.key)&&compareTargets(g,p.seat).length>0}
 export function activateShixia(g:Game,p:Player){

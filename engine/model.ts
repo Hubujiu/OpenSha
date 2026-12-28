@@ -91,6 +91,8 @@ export interface Player {
   orders?: readonly {target:Seat;turn:number}[];
   spent?: readonly string[];
   fields?: readonly CardId[];
+  /** Public deposits held for another player never contribute to personal piles. */
+  escrow?: readonly CardId[];
   hp: number;
   maxHp: number;
   life: "alive" | "dying" | "dead";
@@ -205,7 +207,7 @@ export type Reply = Extract<Action, { type: "respond" }>;
 import type {H4Step} from "./abilities/h4-pilot.ts";
 
 import type {XiaStep} from "./abilities/h4b-xia.ts";
-import type {MouTicket,MouConsume,MouDamage} from "./abilities/h4b-mou-cao-binding.ts";
+import type {MouTicket,MouConsume} from "./abilities/h4b-mou-cao-binding.ts";
 import type {MouCaoStep} from "./abilities/h4b-mou-cao.ts";
 import type {ZhenStep} from "./abilities/h4b-zhen.ts";
 import type {ChunStep} from "./abilities/h4b-chun.ts";
@@ -247,6 +249,7 @@ export type Effect =
   | { kind:"targetCheck"; use:Use }
   | { kind:"closeDrink" }
   | { kind: "phaseBody"; phase: Phase }
+  | import("./phase-hooks.ts").PhaseCursor
   | { kind: "start"; seat: Seat; extra?: boolean }
   | { kind: "phase"; phase: Phase; checked?: boolean }
   | { kind: "skip"; phase: Phase }
@@ -313,6 +316,7 @@ export type Effect =
   | { kind: "swapJudge"; actor: Seat; card: CardId; old: CardId; name: string }
   | { kind: "retaliate"; actor: Seat; target: Seat }
   | { kind: "gain"; actor: Seat; card: CardId }
+  | { kind: "judgeReward"; actor: Seat; card: CardId }
   | { kind: "evade"; attack: Attack }
   | { kind: "hit"; attack: Attack }
   | { kind: "miss"; attack: Attack }
@@ -322,7 +326,7 @@ export type Effect =
   | Attack
   | { kind: "duel"; source: Seat; target: Seat; needed?: number; invasion?: boolean; card?: CardId }
   | DamageEffect
-  | { kind: "applyDamage"; hit: DamageEffect; accepted?: boolean; ambushChecked?:boolean }
+  | { kind: "applyDamage"; hit: DamageEffect; accepted?: boolean; after?:"redirect"|"enhance"|"prevent"; ambushChecked?:boolean }
   | { kind: "cohortAmbush"; hit:DamageEffect }
   | { kind: "loseHp" | "loseMaxHp"; target: Seat; amount: number }
   | { kind: "extraTurn"; target: Seat }
@@ -355,11 +359,10 @@ export type EventData =
 
 export type GameEvent = EventData & { seq: number; turn: number };
 
-import type {XiaState,XiaHit} from "./abilities/h4b-xia-binding.ts";
+import type {XiaState} from "./abilities/h4b-xia-binding.ts";
 export interface Game {
   yuePending?:import('./abilities/h3-yue.ts').YuePending;
   yueReceipt?:import('./abilities/h3-yue.ts').YueReceipt;
-  yueApplying?:boolean;
   jieDai?:import('./abilities/msgs-1556.ts').DaiState;
   jieDaiPaid?:number;
   yangBorrowClosed?:number[];
@@ -385,12 +388,13 @@ export interface Game {
   mouTickets?:readonly MouTicket[];
   mouCreated?:MouTicket[];
   mouConsumed?:MouConsume[];
-  mouDamage?:MouDamage[];
+  awakeningProof?:{patient:number;prefix:number};
+  applied?:import("./impact.ts").Applied[];
+  absorbed?:import("./impact.ts").Interruption[];
   qingBatch?:import("./abilities/discard-budget.ts").ClosingBatch;
   qingLedger?:import("./abilities/discard-budget.ts").RoundLedger;
   xia?:XiaState;
   lou14393?:readonly number[];
-  xiaHits?:XiaHit[];
   mao?:import("./abilities/msgs-2828.ts").MaoState;
   h109c?:import("./abilities/ma-gift.ts").Mark;
   h108c?:import("./abilities/h108c.ts").State;

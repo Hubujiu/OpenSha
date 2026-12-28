@@ -18,8 +18,8 @@ export function startH207(g:Game){
     return;
   }
   for(const p of g.players){
-    if(p.general?.versionKey===ma)g.h207={serial:0,rider:bindMa(ma,p.seat)};
-    if(p.general?.versionKey===huang)g.h207={serial:0,bow:bindHuang(huang,p.seat)};
+    if(p.general?.versionKey===ma)(g.h207??={serial:0}).rider=bindMa(ma,p.seat);
+    if(p.general?.versionKey===huang)(g.h207??={serial:0}).bow=bindHuang(huang,p.seat);
   }
 }
 export function onTiming(g:Game,u:Use,point:string){
@@ -35,8 +35,8 @@ export function onTiming(g:Game,u:Use,point:string){
   if(point!==useTimings[4] || u.target==null || g.players[u.target].life!=="alive")return;
   const effect=def(g,u).effect;
   if(effect.kind!=="attack" || effect.aim!=="other" ||
-     u.actor!==(bow??rider)?.actor || bow && u.chosen && u.chosen.length>1)return;
-  pick(g,u.actor,bow?"烈弓":"铁骑",[true,false].map(accept=>({
+     (u.actor!==bow?.actor && u.actor!==rider?.actor) || bow?.actor===u.actor && u.chosen && u.chosen.length>1)return;
+  pick(g,u.actor,bow?.actor===u.actor?"烈弓":"铁骑",[true,false].map(accept=>({
     label:accept?"发动":"放弃",steps:[{kind:"h207",stage:"offer",use:u,accept}]})));
 }
 // Stack entries are shared with the preceding revision. Replace only the
@@ -57,7 +57,7 @@ export function resolveH207(g:Game,e:Choice){
   const {bow,rider:s}=g.h207!;
   if(e.stage==="offer"){
     const u=e.use,id=u.h207Id!;
-    if(bow){
+    if(bow?.actor===u.actor){
       const result=openLiegong(g,bow,g.revision,id,u,e.accept);
       if(result)replaceTarget(g,result.use);
       return;

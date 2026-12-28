@@ -29,7 +29,11 @@ function categoryMatches(s:Frame,t:Frame,c:Command){
     if(face)used.add(families[face[1]]);
   }
   const recast=c.kind===3&&c.actor===s.owner&&c.costs.length===1?c.costs[0]:undefined;
-  for(const m of t.transfers)if(m.dst===trash&&[hand(s.owner),gear(s.owner),delay(s.owner),stored(s.owner)].includes(m.src)&&
+  // Estate cleanup and the lord's penalty are inventory transfers. They
+  // never emit a discard event and cannot spend the turn's category.
+  const settlement=(i:number)=>t.deaths.some(d=>d.victim===s.owner&&i>=d.stop ||
+    d.credit===s.owner&&i>=d.start&&i<d.stop);
+  for(const [i,m] of t.transfers.entries())if(m.dst===trash&&!settlement(i)&&[hand(s.owner),gear(s.owner),delay(s.owner),stored(s.owner)].includes(m.src)&&
     !(m.id===recast&&[hand(s.owner),stored(s.owner)].includes(m.src)))
     used.add(families[catalog[m.id][1]]);
   return names.every(f=>used.has(f)===t.flags.includes(key+"/"+f));

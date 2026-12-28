@@ -1,3 +1,4 @@
+import {inIdentityPool} from "../../content/identity-pool.ts";
 import type {Game,Player,Action} from "../model.ts";
 import {has,muted} from "./loadout.ts";
 import {label,targetOption} from "./jobs.ts";
@@ -5,7 +6,7 @@ import {pick,emit} from "../zones.ts";
 import {jieDaiHero,jieDaiRide,jieDaiAmbush} from "./h2-jie-dai-binding.ts";
 import {bindDai,openQianxi,qianxiCosts,payQianxi,qianxiTargets,chooseQianxi,qianxiAllowed} from "./msgs-1556.ts";
 export type JieDaiStep={kind:"jieDai";actor:number}&({stage:"offer";accept:boolean}|{stage:"pay";card:number}|{stage:"target";target:number});
-const scope=(g:Game)=>!!g.scenario.identity&&g.scenario.rulePack===undefined&&g.scenario.id==="identity-pilot-1-5-"+jieDaiHero.versionKey;
+const scope=(g:Game)=>!!g.scenario.identity&&inIdentityPool(g.scenario,jieDaiHero.versionKey);
 const exact=(g:Game,p:Player)=>scope(g)&&p?.general?.versionKey===jieDaiHero.versionKey;
 export const jieDaiDistance=(g:Game,p:Player,d:number)=>exact(g,p)&&p.life==="alive"&&!p.concealed&&!muted(p)&&p.withheld!=="马术"&&p.general?.skills.includes(jieDaiRide.key)?Math.max(1,d-1):d;
 const ready=(g:Game,p:Player)=>exact(g,p)&&has(p,jieDaiAmbush.key)&&p.life==="alive"&&g.result===null&&g.turn.seat===p.seat&&g.turn.phase==="prepare"&&!g.turn.skipped.includes("prepare");

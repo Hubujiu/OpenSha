@@ -24,7 +24,10 @@ theorem receipt_origin {s t : Frame} {es : List Entry} {r : Conversions.Receipt}
       ((e.action.costs = [r.id] ∧ (e.action.kind = 2 ∨ e.action.kind = 6) ∧
         e.action.name ≠ "" ∧ r.kind = Conversions.code e.action.name) ∨
        (e.action.choice = 2469 ∧ e.action.costs.length = 2 ∧ r ∈ Yizan.receipts e.action) ∨
-       (supplyUse atFrame e = true ∧ r.id = atFrame.pilot.supplyCard-1 ∧ r.kind = 1)) := by
+       (supplyUse atFrame e = true ∧ r.id = atFrame.pilot.supplyCard-1 ∧ r.kind = 1) ∨
+       (declarationOK atFrame e.next e.action = true ∧ e.action.kind = 0 ∧
+         ∃ m, atFrame.pilot.declaration = some m ∧ m.cards[e.action.choice]? = some r.id ∧
+           m.name ≠ "" ∧ r.kind = Conversions.code m.name)) := by
   induction es generalizing s with
   | nil => cases ok; exact .inl live
   | cons e es ih =>
@@ -32,16 +35,31 @@ theorem receipt_origin {s t : Frame} {es : List Entry} {r : Conversions.Receipt}
     split at ok
     · rename_i step
       rcases ih ok with first|⟨entry,h,w⟩
-      · rw [((accepts_iff _ _).mp step).converts.1] at first
+      · rw [((accepts_iff _ _).mp step).converts.2.1] at first
         unfold receiptsB at first
         split at first
         · rename_i yes
           rcases Conversions.origin first with prev|issued
           · exact .inl prev
           · have id := List.cons.inj issued.2
-            exact .inr ⟨e,List.mem_cons_self,s,step,.inr (.inr ⟨yes,id.1.symm,(Conversions.single_cost issued.1).2.2.2⟩)⟩
+            exact .inr ⟨e,List.mem_cons_self,s,step,.inr (.inr (.inl ⟨yes,id.1.symm,(Conversions.single_cost issued.1).2.2.2⟩))⟩
         · rcases Conversions.origin first with prev|issued
-          · rcases List.mem_append.mp prev with old|pair
+          · rcases List.mem_append.mp prev with prev|menu
+            case inr =>
+              unfold menuReceipts at menu
+              split at menu
+              · contradiction
+              · rename_i m present
+                split at menu
+                · rename_i triggered
+                  obtain ⟨card,_,name,face⟩ := Conversions.single_cost menu
+                  have selected : m.cards[e.action.choice]? = some r.id := by
+                    cases equation : m.cards[e.action.choice]? <;> simp_all only [Option.toList, List.cons.injEq,
+                      reduceCtorEq, false_and, and_true, Option.some.injEq, not_false_eq_true]
+                  exact .inr ⟨e,List.mem_cons_self,s,step,.inr (.inr (.inr
+                    ⟨((accepts_iff _ _).mp step).converts.1, beq_iff_eq.mp triggered, m, present, selected, name, face⟩))⟩
+                · contradiction
+            rcases List.mem_append.mp prev with old|pair
             · exact .inl old
             · unfold extraReceipts at pair
               split at pair

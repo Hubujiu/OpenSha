@@ -12,7 +12,7 @@ export function beforeCaoXiu(g:Game,hit:DamageEffect){
   const actor=bill.actor;
   pick(g,actor,"倾袭 · 令目标选择",[
     {label:"发动",priority:2,steps:[{kind:"caoXiu",stage:"collect",actor,hit,seq:g.sequence,cards:[]}]},
-    {label:"放弃",steps:[{kind:"applyDamage",hit,accepted:true}]}]);
+    {label:"放弃",steps:[{kind:"applyDamage",hit,after:"enhance"}]}]);
   return true;
 }
 export function caoXiuStep(g:Game,e:CaoXiuStep){

@@ -98,7 +98,10 @@ for(const row of heroCatalog){
     if(!row.identity.customRules)reject({...scenario,rulePack:scenario.rulePack===undefined?"{}":undefined});
   }
   let match=startChosenProductTable(row.versionKey,1);
-  assert.deepEqual(match.state.players[0].general,profile);
+  assert.deepEqual(match.state.players[0].general,{...profile,versionKey:row.versionKey});
+  assert.equal(match.state.scenario.identity.generals.length,heroCatalog.length);
+  assert.equal(match.state.seed,1);
+  assert.equal(new Set(match.state.players.map(p=>p.general.versionKey)).size,5);
   assert.equal(match.state.players.length,5);
   assert.deepEqual(["主公","忠臣","反贼","内奸"].map(role=>match.state.players.filter(p=>p.role===role).length),[1,1,2,1]);
   const opening=serialize(match);

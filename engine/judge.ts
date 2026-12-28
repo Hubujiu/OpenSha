@@ -156,6 +156,12 @@ export function judgeResult(g: Game, judge: Judge, revealed: CardId) {
   }
   if (reason==="双雄" || reason === "洛神" && !red) g.stack.push({ kind: "gain", actor, card: revealed });
   trace(g, { point: "判定牌生效后", actor, card: revealed });
+  if(g.prompt){g.stack.push({kind:"judgeReward",actor,card:revealed});return}
+  judgeReward(g,actor,revealed);
+}
+export function judgeReward(g:Game,actor:number,revealed:CardId){
+  if(!g.resolving.includes(revealed)||g.players[actor].life!=="alive")return;
+  const card=printed(g,g.players[actor],revealed);
   if(xyEnvy(g,actor,revealed))return;
   if(h4Judge(g,actor,revealed))return;
   if (has(g.players[actor], "天妒")) {

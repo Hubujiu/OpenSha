@@ -1,8 +1,10 @@
+import {inIdentityPool} from "../../content/identity-pool.ts";
 import type {Game,Effect} from "../model.ts";
 import {has} from "./loadout.ts";
 import {owned,targetOption} from "./jobs.ts";
 import {allowed,canTake,permissions} from "../ruleset/permissions.ts";
 import {def,detach,emit,pick,randomIndex} from "../zones.ts";
+import {commit} from "../use.ts";
 import {receive} from "../movement.ts";
 import {yangHero,jiebingSkill} from "./h2-yang-binding.ts";
 export type YangHit={seq:number;actor:number;source:number|null;amount:number};
@@ -12,7 +14,7 @@ export type YangReceipt={seq:number;actor:number;target:number;card:number;rngBe
 export type YangBorrowStep={kind:"yangBorrow";actor:number;hit:YangHit;target:number|null};
 function exact(g:Game,actor:number){
   const p=g.players[actor];
-  return g.scenario.id==="identity-pilot-1-5-"+yangHero.versionKey&&!!g.scenario.identity&&g.scenario.rulePack===undefined&&
+  return inIdentityPool(g.scenario,yangHero.versionKey)&&!!g.scenario.identity&&
     p?.general?.versionKey===yangHero.versionKey&&p.life==="alive"&&has(p,jiebingSkill.key)&&p.withheld!=="借兵"&&g.result===null;
 }
 export function pool(g:Game,actor:number,target:number){
@@ -52,6 +54,7 @@ export function yangBorrow(g:Game,e:YangBorrowStep){
   g.yangReceipt={seq:h.seq,actor:e.actor,target:e.target+1,card:card+1,rngBefore,rngAfter,equip};
   if(equip){
     g.yangEquipment=[...g.yangEquipment??[],{seq:h.seq,actor:e.actor,card}];
-    g.stack.push({kind:"launch",use:{actor:e.actor,card,target:null}});
+    // The acquisition and automatic declaration are one paid action.
+    commit(g,{actor:e.actor,card,target:null},false);
   }
 }

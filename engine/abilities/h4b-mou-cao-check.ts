@@ -1,3 +1,4 @@
+import {intervened} from "../impact.ts";
 import type {Frame,Command} from "../kernel.ts";
 import {catalog,roster,pilotRoster} from "../generated.ts";
 import {mouCao} from "./h4b-mou-cao-binding.ts";
@@ -70,6 +71,7 @@ export function mouCaoMatches(s:Frame,t:Frame,c:Command){
    if(r.reason==="accept"||r.reason==="decline"){
      if(!recovered||r.id+1!==b.mouTicket||(r.reason==="accept")!==accept)return false;
    }else if(r.reason==="dead"){if(t.people[h].life===0)return false;}
+   else if(r.reason==="suppressed"){if(!b.silenced?.includes(h)&&!a.silenced?.includes(h))return false;}
    else if(r.reason==="empty"){if(n!==0||ticket.cards.some(id=>t.resolving.includes(id)))return false;}
    else return false;
    tickets=tickets.filter(t=>t.id!==r.id);
@@ -89,11 +91,12 @@ export function mouCaoMatches(s:Frame,t:Frame,c:Command){
    if(choice===undefined)return false;
    const i=b.mouTarget-1,paid=s.people[i].hand.filter(id=>catalog[id][2]===choice),moves=t.transfers.slice(0,paid.length);
    if(!same(paid,moves.map(m=>m.id))||moves.some(m=>m.src!==hand(i)||m.dst!==trash)||
-      damage.some(d=>d.source===h&&d.target===i)!==(paid.length<b.mouPaid.length))return false;
+      (damage.some(d=>d.source===h&&d.target===i&&d.amount===1)||intervened(t,h,i,1))!==(paid.length<b.mouPaid.length))return false;
  }
  if(tag(s,"guard")){
    const i=choice===0?h:(choice??0)-1;
-   if(!b.mouHit||choice===undefined||damage[0]?.target!==i||damage[0]?.source!==b.mouHit!.source)return false;
+   if(!b.mouHit||choice===undefined)return false;
+   if((damage[0]?.target!==i||damage[0].source!==b.mouHit.source)&&!intervened(t,b.mouHit.source,i,b.mouHit.amount))return false;
  }
  return true;
 }

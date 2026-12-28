@@ -1,4 +1,5 @@
-import type {Game,Player,DamageEffect} from "../model.ts";
+import {inIdentityPool} from "../../content/identity-pool.ts";
+import type {Game,Player} from "../model.ts";
 import {draw,emit} from "../zones.ts";
 import {canPress,queueYue,press,answerYue,classicYue} from "./msgs-2224.ts";
 import {yueHero,xiaoguoSkill} from "./h3-yue-binding.ts";
@@ -6,7 +7,7 @@ export type YueStep={kind:"yue";source:number;target:number}&(
  {stage:"pay";card:number|null}|{stage:"answer"}|{stage:"settle";card:number|null}|{stage:"draw";card:number});
 export type YuePending={source:number;target:number;turn:number;cost:number};
 export type YueReceipt=YuePending&{branch:number;gear:number;drawStart:number;drawEnd:number;drawAvailable:number;drawn:number;hitIndex:number};
-const exact=(g:Game)=>!!g.scenario.identity&&g.scenario.rulePack===undefined&&g.scenario.id==="identity-pilot-1-5-"+yueHero.versionKey;
+const exact=(g:Game)=>!!g.scenario.identity&&inIdentityPool(g.scenario,yueHero.versionKey);
 function ticket(g:Game,e:Pick<YueStep,"source"|"target">){
  const q=g.yuePending;
  if(!exact(g)||!q||q.source!==e.source||q.target!==e.target||q.turn!==g.turn.number||!canPress(g,g.players[e.source],e.target))throw Error("Expired exact Yue ticket");
@@ -44,7 +45,14 @@ export function resolveYue(g:Game,e:YueStep){
  const q=ticket(g,e);
  if(e.stage==="answer")return settleAnswer(g,e.source,e.target);
  if(e.stage==="settle"){
-  if(e.card===null){cue(g,e.source,"damage");g.yueApplying=true;g.stack.push({kind:"damage",source:e.source,target:e.target,damage:1,nature:"normal",spread:false});return;}
+  if(e.card===null){
+   cue(g,e.source,"damage");
+   // The payment authorizes one damage proposal. Its own continuation
+   // survives independently across shield, redirect and prevention windows.
+   g.yueReceipt={...q,branch:2,gear:0,drawStart:0,drawEnd:0,drawAvailable:0,drawn:0,hitIndex:g.changes[e.target].length};
+   delete g.yuePending;
+   g.stack.push({kind:"damage",source:e.source,target:e.target,damage:1,nature:"normal",spread:false});return;
+  }
   if(!(victim.hand.includes(e.card)&&g.scenario.cards[e.card].family==="装备")&&!Object.values(victim.equipment).includes(e.card))throw Error("Invalid 骁果 equipment");
   g.stack.push({kind:"yue",source:e.source,target:e.target,stage:"draw",card:e.card},{kind:"discard",actor:e.target,card:e.card});return;
  }
@@ -55,17 +63,4 @@ export function resolveYue(g:Game,e:YueStep){
  const drawEnd=g.transfers.length,drawn=g.transfers.slice(drawStart,drawEnd).filter(m=>m.src===0&&m.dst===3+4*e.source).length;
  g.yueReceipt={...q,branch:1,gear:e.card+1,drawStart,drawEnd,drawAvailable,drawn,hitIndex:0};
  delete g.yuePending;
-}
-export function yueDamageStart(g:Game,e:DamageEffect){
- if(!g.yueApplying)return undefined;
- const q=g.yuePending;
- if(!q||e.source!==q.source||e.target!==q.target||e.damage!==1||e.nature!=="normal"||e.spread||e.card!==undefined)throw Error("Wrong 骁果 damage witness");
- return {q,index:g.changes[e.target].length};
-}
-export function yueDamageEnd(g:Game,w:ReturnType<typeof yueDamageStart>){
- if(!w)return;
- const c=g.changes[w.q.target][w.index];
- if(!c||c.kind!==0||c.amount!==1)throw Error("Missing exact 骁果 applied damage");
- g.yueReceipt={...w.q,branch:2,gear:0,drawStart:0,drawEnd:0,drawAvailable:0,drawn:0,hitIndex:w.index};
- delete g.yueApplying;delete g.yuePending;
 }

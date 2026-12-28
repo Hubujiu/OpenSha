@@ -1,3 +1,4 @@
+import {inIdentityPool} from "../../content/identity-pool.ts";
 // Native opt-in H110 cohort. No automatic choice of an opponent's hidden cards.
 import type {CardId,Seat} from "../cards.ts";
 import type {DamageEffect,Game,Effect,Judge,Response,Reply} from "../model.ts";
@@ -9,7 +10,7 @@ import {printed} from "./filters.ts";
 function eligible(g:Game,seat:Seat,key:string,skill:string){
   const p=g.players[seat],h=p?.general,profile=cohort.find(x=>x.versionKey===key);
   return !!profile && !!p && p.life!=="dead" && !p.concealed && !muted(p) && p.withheld!==skill &&
-    g.scenario.identity!==undefined && !g.draft && g.result===null && g.scenario.id==="identity-pilot-1-5-"+key &&
+    g.scenario.identity!==undefined && !g.draft && g.result===null && inIdentityPool(g.scenario,key) &&
     h?.versionKey===key && h.name===profile.name && "revision" in h && h.revision===profile.revision && has(p,skill);
 }
 function announce(g:Game,actor:Seat,versionKey:string,skillId:string,name:string){

@@ -38,7 +38,7 @@ export function assault(g:Game,hit:DamageEffect,seq:number,payment:readonly numb
   if(!bill || g.sequence!==seq || payment && (payment.length!==bill.count ||
     new Set(payment).size!==payment.length || payment.some(id=>!bill.hand.includes(id))))return false;
   const {actor,id}=bill;
-  g.stack.push({kind:"applyDamage",accepted:true,hit:payment?hit:{...hit,damage:hit.damage+1}});
+  g.stack.push({kind:"applyDamage",after:"enhance",hit:payment?hit:{...hit,damage:hit.damage+1}});
   publish(g,actor,"sk-3174",payment?"discard":"boost");
   if(payment){
     for(const card of payment){

@@ -158,8 +158,24 @@ def extraReceipts (c : Command) : List Conversions.Receipt :=
   if (c.kind == 2 || c.kind == 6) && c.choice == 2469 && c.costs.length == 2
     then Yizan.receipts c else []
 
+def menuReceipts (s : Frame) (c : Command) : List Conversions.Receipt :=
+  match s.pilot.declaration with
+  | none => []
+  | some m => if c.kind == 0 then Conversions.issue 2 m.name m.cards[c.choice]?.toList else []
+
+def declarationOK (s t : Frame) (c : Command) : Bool :=
+  match s.pilot.declaration with
+  | none => true
+  | some m => (s.people[s.actor]?).any fun p =>
+    c.kind == 0 && c.choice <= m.cards.length && s.prompt == 2 && s.phase == 5 && s.actor == s.owner &&
+    p.general == "msgs-3807-classic" && p.life == 0 && !m.cards.isEmpty && m.cards.length+1 == s.count &&
+    m.prior.length <= 2 && m.prior[m.position]? == some m.name && m.cards.all p.hand.contains &&
+    match m.cards[c.choice]? with
+    | none => true
+    | some id => t.transfers.find? (fun m => m.id == id) == some ⟨id,3+4*s.actor,2,false⟩
+
 def inUse (s : Frame) (c : Command) :=
-  (s.receipts ++ extraReceipts c) ++ Conversions.issue c.kind c.name c.costs
+  (s.receipts ++ extraReceipts c ++ menuReceipts s c) ++ Conversions.issue c.kind c.name c.costs
 
 def renFlip (s : Frame) (c : Command) (p : Person) :=
   s.pilot.tag == "jushou" && s.prompt == 2 && s.phase == 5 && s.count == 2 &&
@@ -349,7 +365,8 @@ def supplyTargetsMatch (s : Frame) (e : Entry) : Bool :=
 def receiptsB (s : Frame) (e : Entry) :=
   if supplyUse s e then
     Conversions.advance s.receipts 2 "兵粮寸断" [s.pilot.supplyCard-1] (e.next.transfers.drop 1)
-  else Conversions.advance (s.receipts ++ extraReceipts e.action) e.action.kind e.action.name e.action.costs e.next.transfers
+  else Conversions.advance (s.receipts ++ extraReceipts e.action ++ menuReceipts s e.action)
+    e.action.kind e.action.name e.action.costs e.next.transfers
 
 def reclaim (s t : Frame) : Bool :=
   if supplyRoute s t then true else
@@ -375,6 +392,22 @@ theorem deckOrder_iff (s t : Frame) :
 
 -- The private beneficiary ledger is append-only. Only answering a recovery
 -- offer for two cards can add a seat, never declining or drawing for self.
+/-- A single command can cross several whole turns. A face-up reset
+consumes the phase slots without visiting their activation windows. -/
+def enteredPrepare (s t : Frame) (seat : Nat) : Bool :=
+  let (_,visited) := t.ticks.foldl (fun (owner,ok) tick =>
+    let actor := if tick.kind <= 1 then tick.value else owner
+    (actor, ok || actor == seat && tick.kind == 2 && tick.value == 0)) (s.owner,false)
+  visited && (t.people[seat]?).any (fun p => !p.edits.any (·.kind == 2))
+
+def injuredAtGrowth (s t : Frame) (patients : List Nat) : Bool :=
+  t.pilot.awakeningProof.any fun w =>
+    patients.contains w.patient &&
+    match s.people[w.patient]?, t.people[w.patient]? with
+    | some p, some q => w.prefix <= q.changes.length &&
+      (Health.run p.vitals (q.changes.take w.prefix)).any (fun a => a.life == 0 && a.hp < a.cap)
+    | _, _ => false
+
 def sunWitness (s t : Frame) (c : Command) : Bool :=
   (List.range s.people.length).all fun i =>
     match s.people[i]?, t.people[i]? with
@@ -387,25 +420,46 @@ def sunWitness (s t : Frame) (c : Command) : Bool :=
       q.patients == xs && (!p.returned || q.returned) &&
       (!q.aiding || (!q.returned && t.prompt == 2 && t.actor == i && t.phase == 3 &&
         (t.people[t.owner]?).any fun a => a.changes.any (·.kind == 2))) &&
-      (p.returned || !q.returned || (grantSun p q && t.owner == i &&
-        t.ticks.contains ⟨2,0⟩ && q.changes.any (fun d => d.kind == 2 && d.amount == 1) &&
-        p.patients.any fun j => (s.people[j]?).any fun a => a.life == 0 && a.hp < (a.cap : Int)))
+      (p.returned || !q.returned || (grantSun p q && enteredPrepare s t i &&
+        q.changes.zipIdx.any (fun (d,j) => d.kind == 2 && d.amount == 1 && j > 0 &&
+          (q.changes[j-1]?).any (·.kind == 5)) && injuredAtGrowth s t p.patients))
     | _, _ => false
+
+/-- Deposits for third parties occupy the attachment zone but never the
+holder's own skill pile. Reclassifying a card in place is forbidden. -/
+def escrowGate (s t : Frame) (p q : Person) (i : Nat) : Bool :=
+  let pile := 43+i
+  let moved := fun id src dst => t.transfers.contains ⟨id,src,dst,false⟩
+  let posted := q.escrow.filter fun id => !p.escrow.contains id
+  let released := p.escrow.filter fun id => !q.escrow.contains id
+  (posted.isEmpty || (s.people[s.actor]?).any fun sender =>
+    s.prompt == 2 && s.phase == 3 && s.actor == s.owner &&
+    sender.general == "msgs-3776-classic" && s.actor != i && p.life == 0 &&
+    posted == (sender.hand ++ sender.equipment).filter (fun id => (Deck.card id).suit == 1) &&
+    posted.all (fun id => moved id 2 pile && (moved id (3+4*s.actor) 2 || moved id (4+4*s.actor) 2))) &&
+  released.all (fun id => q.life == 2 && moved id pile 1 ||
+    moved id pile 2 && (List.range t.people.length).any (fun j => moved id 2 (3+4*j)))
 
 /-- Only 3120 has these attachment routes. Death cleanup remains the general inventory rule. -/
 def honorGate (s t : Frame) : Bool :=
   s.people.zipIdx.all fun (p,i) =>
-    if p.general != "msgs-3120-classic" then true else
     (t.people[i]?).any fun q =>
+      escrowGate s t p q i && if p.general != "msgs-3120-classic" then true else
       let pile := 43+i
       let controlled := s.actor == i && s.owner == i && s.prompt == 2 && p.life == 0
       let moved := fun id src dst => t.transfers.contains ⟨id,src,dst,false⟩
       let gained := q.fields.filter fun id => !p.fields.contains id
       let lost := p.fields.filter fun id => !q.fields.contains id
       if !p.awakened && q.awakened then
-        controlled && s.phase == 0 && s.people.any (·.life == 2) && gained.length == lost.length &&
-        gained.all (fun id => p.hand.contains id && moved id (3+4*i) 2 && moved id 2 pile) &&
-        lost.all (fun id => moved id pile 2 && moved id 2 (3+4*i))
+        let given := (t.transfers.filter (fun m => m.src == 2 && m.dst == pile)).map Routing.Move.id
+        let taken := (t.transfers.filter (fun m => m.src == pile && m.dst == 2)).map Routing.Move.id
+        controlled && s.phase == 0 && s.people.any (·.life == 2) && given.length == taken.length &&
+        decide (given ++ taken).Nodup &&
+        given.all (fun id => p.hand.contains id && moved id (3+4*i) 2) &&
+        taken.all (fun id => p.fields.contains id && moved id 2 (3+4*i)) &&
+        (if q.life == 2 then q.fields.isEmpty else
+          gained.length == given.length && lost.length == taken.length &&
+          gained.all given.contains && lost.all taken.contains)
       else if q.life == 2 || (gained.isEmpty && lost.isEmpty) then true
       else controlled && s.phase == 3 && (match gained,lost with
         | [id],[] => moved id 2 pile && s.people.zipIdx.any fun (a,j) =>
@@ -454,7 +508,7 @@ def accepts (s : Frame) (e : Entry) : Bool :=
   Intent.debitOK s e.next e.action && Inventory.paid s e.next e.action && advances s e.next e.action &&
   decide (Closing.Required s e.next e.action) && decide (Closing.Remembers s e.next e.action) &&
   Verdict.check s e.next && e.next.check && decide (Extends s e) && decide (Issued s e) &&
-  decide (e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true) ∧ supplyTargetsMatch s e = true ∧ sunLiuMatches s e.next e.action = true ∧ Chen.ledgerMatches s e.next e.action = true ∧ PrivateCompare.accepts s e.next e.action = true ∧ YangBorrow.accepts s e.next e.action = true ∧ QianShixia.accepts s e.next e.action = true ∧ JieDai.accepts s e.next e.action = true ∧ Xiaoguo.accepts s e.next e.action = true)
+  decide (declarationOK s e.next e.action = true ∧ e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true) ∧ supplyTargetsMatch s e = true ∧ sunLiuMatches s e.next e.action = true ∧ Chen.ledgerMatches s e.next e.action = true ∧ PrivateCompare.accepts s e.next e.action = true ∧ YangBorrow.accepts s e.next e.action = true ∧ QianShixia.accepts s e.next e.action = true ∧ JieDai.accepts s e.next e.action = true ∧ Xiaoguo.accepts s e.next e.action = true)
 
 def commit (s : Frame) (e : Entry) : Frame := if accepts s e then e.next else s
 
@@ -484,7 +538,7 @@ structure Transition (s : Frame) (e : Entry) : Prop where
   valid : e.next.Safe
   extensions : Extends s e
   issued : Issued s e
-  converts : e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true) ∧ supplyTargetsMatch s e = true ∧ sunLiuMatches s e.next e.action = true ∧ Chen.ledgerMatches s e.next e.action = true ∧ PrivateCompare.accepts s e.next e.action = true ∧ YangBorrow.accepts s e.next e.action = true ∧ QianShixia.accepts s e.next e.action = true ∧ JieDai.accepts s e.next e.action = true ∧ Xiaoguo.accepts s e.next e.action = true
+  converts : declarationOK s e.next e.action = true ∧ e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true) ∧ supplyTargetsMatch s e = true ∧ sunLiuMatches s e.next e.action = true ∧ Chen.ledgerMatches s e.next e.action = true ∧ PrivateCompare.accepts s e.next e.action = true ∧ YangBorrow.accepts s e.next e.action = true ∧ QianShixia.accepts s e.next e.action = true ∧ JieDai.accepts s e.next e.action = true ∧ Xiaoguo.accepts s e.next e.action = true
 
 theorem accepts_iff (s : Frame) (e : Entry) : accepts s e = true ↔ Transition s e := by
   simp only [accepts, advances, Bool.and_eq_true, authorizes_iff, Selection.check_iff, Inventory.paid_iff,deckOrder_iff, decide_eq_true_eq, advance_iff,

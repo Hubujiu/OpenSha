@@ -1,4 +1,4 @@
-import {resolveYue,yueDamageStart,yueDamageEnd} from "./abilities/h3-yue.ts";
+import {resolveYue} from "./abilities/h3-yue.ts";
 import {guanStep} from "./abilities/guan.ts";
 import {qianStep,qianShield} from "./abilities/h2-qian.ts";
 import {jieDaiStep} from "./abilities/h2-jie-dai.ts";
@@ -82,7 +82,7 @@ import { beforeDamageTraits,giftTraits,resolveTrait } from "./traits.ts";
 import { table, stored, gear, receive, move, discard } from "./movement.ts";
 import { damage, heal, lose, distress } from "./damage.ts";
 import { fall } from "./identity.ts";
-import { delayed, judgeResult, replaceJudge, startJudge, swapJudge, transfer } from "./judge.ts";
+import { delayed, judgeReward, judgeResult, replaceJudge, startJudge, swapJudge, transfer } from "./judge.ts";
 import type { Effect, Game, Option } from "./model.ts";
 import { useTimings } from "./model.ts";
 import { ask, assist, followCounter, helped, requestHelp, resolveReply } from "./responses.ts";
@@ -93,7 +93,7 @@ import { runFrame, recordTarget } from "./triggers.ts";
 import { defend, hit, ice, miss, silver, twin } from "./weapons.ts";
 import { detach, draw, emit, pick, randomIndex, remove, settle, trace } from "./zones.ts";
 
-type CardEffect = Exclude<Effect, { kind: "start" | "phase" | "skip" | "phaseBody" | "resume" | "next" | "extraTurn" }>;
+type CardEffect = Exclude<Effect, { kind: "start" | "phase" | "skip" | "phaseBody" | "phaseHooks" | "resume" | "next" | "extraTurn" }>;
 export function resolveEffect(g: Game, e: CardEffect) {
   switch (e.kind) {
     case "seizure":seizure(g,e);break;
@@ -184,6 +184,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "judgeStart": startJudge(g, e.judge); break;
     case "replaceJudge": replaceJudge(g, e.judge, e.revealed, e.seats); break;
     case "swapJudge": swapJudge(g, e); break;
+    case "judgeReward": judgeReward(g,e.actor,e.card);break;
     case "judgeResult":
       if(e.judge.reason==="定品")resultB(g,e.judge.actor,e.revealed);
       if(e.judge.reason==="筹策")xyResult(g,e.judge.actor,e.revealed);
@@ -208,13 +209,15 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "applyDamage":
       if(!e.accepted && ((g.contest && blockHit(g,e.hit)) ||
         (g.scenario.training && transferWound(g,e.hit))))break;
-      if(!e.accepted && mouCaoBefore(g,e.hit))break;
-      if(!e.accepted && beforeCaoXiu(g,e.hit))break;
-      if(!e.accepted && dzBefore(g,e.hit))break;
+      // Each decision resumes at the next interceptor, including after a
+      // redirection. Other owners retain their own right to respond.
+      if(!e.accepted && !e.ambushChecked){
+        if(!e.after && mouCaoBefore(g,e.hit))break;
+        if((!e.after||e.after==="redirect") && beforeCaoXiu(g,e.hit))break;
+        if(e.after!=="prevent" && dzBefore(g,e.hit))break;
+      }
       if(!e.ambushChecked && offerAmbush(g,e.hit))break;
-      const yueWitness=yueDamageStart(g,e.hit);
       damage(g,e.hit);
-      yueDamageEnd(g,yueWitness);
       break;
     case "cohortAmbush": resolveAmbush(g,e.hit);break;
     case "loseHp":

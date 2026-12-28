@@ -8,21 +8,20 @@ for(const [width,height] of [[1280,720],[390,844]])test("all cumulative heroes h
   await app.waitFor("id:choose-hero");
   await app.press("id:choose-hero");
   await app.waitFor("id:hero-picker");
-  expect(app.texts().some(s=>s.includes("其余四席由基础武将AI组成"))).toBe(true);
-  const extended=productHeroes.filter(h=>h.extended);
-  for(let i=0;i<extended.length;i++){
+  expect(app.texts().some(s=>s.includes("四名 AI 从同一武将池选将"))).toBe(true);
+  for(let i=0;i<productHeroes.length;i++){
     if(i && i%12===0)await app.press("id:heroes-next");
-    await app.press("id:hero-option-"+extended[i].versionKey);
-    expect(app.texts().includes(extended[i].general.name)).toBe(true);
+    await app.press("id:hero-option-"+productHeroes[i].versionKey);
+    expect(app.texts().includes(productHeroes[i].general.name)).toBe(true);
   }
   await app.press("id:hero-play");
   await app.waitFor("id:board");
   await app.waitUntil(()=>!!app.storage()[SAVE_KEY]);
   await app.press("id:menu");
   const chosen=load(app.storage()[SAVE_KEY]);
-  expect(chosen.state.scenario.id).toBe("identity-pilot-1-5-msgs-3120-classic");
+  expect(chosen.state.scenario.identity!.generals).toHaveLength(productHeroes.length);
   expect(chosen.state.players[0].general?.name).toBe("毌丘俭");
-  expect(chosen.state.players.slice(1).every(p=>!p.general?.versionKey)).toBe(true);
+  expect(chosen.state.players.every(p=>!!p.general?.versionKey)).toBe(true);
   await app.press("id:exit");
   await app.press("id:resume");
   expect(app.shows("id:board")).toBe(true);
@@ -34,6 +33,8 @@ test("a chosen hero can be played, saved, cold resumed and finished",async()=>{
   await app.press("启动游戏");
   await app.waitFor("id:choose-hero");
   await app.press("id:choose-hero");
+  await app.press("id:heroes-next");
+  await app.press("id:heroes-next");
   await app.press("id:hero-option-msgs-2828-classic");
   await app.press("id:hero-play");
   await app.waitFor("id:board");
@@ -83,10 +84,10 @@ test("catalog cancellation preserves an old game and a new choice is always five
   await app.press("id:hero-play");
   await app.waitUntil(()=>app.storage()[SAVE_KEY]!==text);
   expect(load(app.storage()[SAVE_KEY]).state.players).toHaveLength(5);
-  expect(load(app.storage()[SAVE_KEY]).state.players[0].general?.name).toBe("毛玠");
+  expect(load(app.storage()[SAVE_KEY]).state.players[0].general?.name).toBe(productHeroes[0].general.name);
 });
 
-test("default new game returns to the base roster after an expanded save",async()=>{
+test("a random draft after a selected hero save uses the same version pool",async()=>{
   const saved=startChosenProductTable("msgs-3120-classic",1);
   const app=await open("./App.tsx",{clock:{time:1},storage:{[SAVE_KEY]:serialize(saved)}});
   await app.press("启动游戏");
@@ -98,6 +99,8 @@ test("default new game returns to the base roster after an expanded save",async(
   await app.press("id:replace");
   await app.waitFor("id:general-0");
   await app.press("id:general-0");
-  await app.waitUntil(()=>load(app.storage()[SAVE_KEY]).state.scenario.id==="identity-1-5-1");
-  expect(load(app.storage()[SAVE_KEY]).state.players.every(p=>!p.general?.versionKey)).toBe(true);
+  await app.waitUntil(()=>app.storage()[SAVE_KEY]!==serialize(saved));
+  const next=load(app.storage()[SAVE_KEY]).state;
+  expect(next.scenario.identity!.generals).toHaveLength(productHeroes.length);
+  expect(next.players.every(p=>!!p.general?.versionKey)).toBe(true);
 });

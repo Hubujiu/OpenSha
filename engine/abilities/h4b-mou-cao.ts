@@ -45,7 +45,7 @@ export function mouCaoOpening(g:Game){
 export function mouCaoAfter(g:Game,p:Player,ticket:number|undefined){
  if(ticket!==undefined)g.stack.push({kind:"mouCao",actor:p.seat,stage:"recoverOffer",ticket});
 }
-function consume(g:Game,id:number,reason:"accept"|"decline"|"empty"|"dead"){
+function consume(g:Game,id:number,reason:"accept"|"decline"|"empty"|"dead"|"suppressed"){
  if(!g.mouTickets?.some(t=>t.id===id))throw Error("Missing damage ticket");
  g.mouTickets=g.mouTickets.filter(t=>t.id!==id);(g.mouConsumed??=[]).push({id,reason});
 }
@@ -78,11 +78,11 @@ export function mouCaoStep(g:Game,e:MouCaoStep){
    if(!wei(g,p).some(t=>t.seat===e.target))throw Error("Invalid 魏 transfer");
    p.mouGuardRound=g.turn.round;emitSkill(g,p,mouHu,"base");
   }
-  g.stack.push({kind:"applyDamage",hit:{...e.hit,target:e.target??actor},accepted:true});return;
+  g.stack.push({kind:"applyDamage",hit:{...e.hit,target:e.target??actor},after:"redirect"});return;
  }
  if(e.stage==="recoverDecline"){consume(g,e.ticket,"decline");return;}
  if(e.stage==="recoverOffer"||e.stage==="recover"||e.stage==="reduceOffer"||e.stage==="reduce"){
-  if(!owns(g,p,mouJian)){if(e.stage==="recoverOffer"||e.stage==="recover")consume(g,e.ticket,"dead");return;}
+  if(!owns(g,p,mouJian)){if(e.stage==="recoverOffer"||e.stage==="recover")consume(g,e.ticket,p.mountedSilence && p.life==="alive"?"suppressed":"dead");return;}
   const n=marks(p);
   if(e.stage==="recoverOffer"){
     const ticket=g.mouTickets?.find(t=>t.id===e.ticket);

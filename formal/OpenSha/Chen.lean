@@ -115,9 +115,12 @@ def categoryMatches (s t : Frame) (c : Command) : Bool :=
       else ((Deck.rows.find? (fun r => r.name == c.name)).map (fun r => categoryName r.family)).toList
     else []
   let recast := if c.kind == 3 && c.actor == s.owner && c.costs.length == 1 then c.costs.head? else none
-  let scrapped := (t.transfers.filter (fun m => m.dst == 1 &&
-    [3+4*s.owner,4+4*s.owner,5+4*s.owner,6+4*s.owner].contains m.src &&
-    !(recast == some m.id && [3+4*s.owner,6+4*s.owner].contains m.src))).map (fun m => family m.id)
+  let settlement := fun (i : Nat) => t.deaths.any (fun d =>
+    d.victim == s.owner && i >= d.stop || d.credit == some s.owner && i >= d.start && i < d.stop)
+  let scrapped := t.transfers.zipIdx.filterMap fun (m,i) =>
+    if m.dst == 1 && !settlement i &&
+      [3+4*s.owner,4+4*s.owner,5+4*s.owner,6+4*s.owner].contains m.src &&
+      !(recast == some m.id && [3+4*s.owner,6+4*s.owner].contains m.src) then some (family m.id) else none
   ["基本","锦囊","装备"].all (fun f => ((marks s ++ played ++ scrapped).contains f) == (marks t).contains f)
 
 def ledgerMatches (s t : Frame) (c : Command) : Bool :=

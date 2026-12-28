@@ -1,3 +1,5 @@
+import { pack as deck } from "../standard/pack.ts";
+import { poolFromId } from "../content/identity-pool.ts";
 import { heroCatalog, heroLegacyId } from "../content/hero-catalog.ts";
 import { heroCompositions } from "../content/hero-compositions.ts";
 import { pilotRoster, roster } from "./generated.ts";
@@ -27,6 +29,19 @@ for (const row of heroCatalog) {
 
 export function checkIdentityRoster(s:Scenario, book:Pack) {
   const generals = s.identity?.generals ?? [];
+  const pool=poolFromId(s.id);
+  if(pool){
+    if(!s.identity || s.contest || s.training || s.seats.length!==5 ||
+        s.rulePack!==pool.rulePack || generals.length!==pool.generals.length ||
+        s.cards!==deck && JSON.stringify(s.cards)!==JSON.stringify(deck) ||
+        generals.some((general,index)=>!sameGeneral(general,pool.generals[index]) ||
+          Object.keys(general).sort().join(" ")!==Object.keys(pool.generals[index]).sort().join(" ")) ||
+        !s.identity.roles.every((role,i)=>role===["主公","忠臣","内奸","反贼","反贼"][i]) ||
+        s.seats.some((seat,i)=>seat.team!==i || seat.general!==undefined || seat.maxHp!==4) ||
+        s.drawCount!==2 || s.initialHand!==4 || s.baseRange!==1 || s.attackLimit!==1)
+      throw new Error("Invalid unified identity pool");
+    return;
+  }
   const composition=heroCompositions.find(row=>row.scenarioId===s.id);
   if(composition){
     if(!s.identity || s.contest || s.training || s.seats.length!==composition.seats ||

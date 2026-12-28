@@ -1,3 +1,4 @@
+import {inIdentityPool} from "../../content/identity-pool.ts";
 import type { Game,Use } from "../model.ts";
 import { caoAng,kangKai,caoAngProfile } from "./caoang-binding.ts";
 import { distance } from "../rules.ts";
@@ -9,7 +10,7 @@ import { owned } from "./jobs.ts";
 // The native per-target 成为目标后 callback owns the once-per-target window.
 function owner(g:Game,seat:number){
   const p=g.players[seat],h=p?.general;
-  return g.scenario.id==="identity-pilot-1-5-"+caoAng && !!g.scenario.identity && !g.draft && g.result===null &&
+  return inIdentityPool(g.scenario,caoAng) && !!g.scenario.identity && !g.draft && g.result===null &&
     p?.life==="alive" && !p.concealed && !p.pressure && !muted(p) && p.withheld!==kangKai &&
     h?.versionKey===caoAng && h.name===caoAngProfile.name && "revision" in h && h.revision===caoAngProfile.revision && has(p,kangKai);
 }

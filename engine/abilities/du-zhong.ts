@@ -20,7 +20,7 @@ export function dzBefore(g:Game,hit:DamageEffect){
   if(!canAndong(g,hit))return false;
   pick(g,hit.target,"安东",[
     {label:"令伤害来源选择",priority:2,steps:[{kind:"dz",stage:"answer",hit}]},
-    {label:"放弃",steps:[{kind:"applyDamage",hit,accepted:true}]}]);
+    {label:"放弃",steps:[{kind:"applyDamage",hit,after:"prevent"}]}]);
   return true;
 }
 export function dzAfter(g:Game,hit:DamageEffect,amount:number){
@@ -49,7 +49,7 @@ export function dzStep(g:Game,e:DZStep){
   switch(e.stage){
     case "answer":{
       const {hit}=e;
-      if(!canAndong(g,hit)){g.stack.push({kind:"applyDamage",hit,accepted:true});break}
+      if(!canAndong(g,hit)){g.stack.push({kind:"applyDamage",hit,after:"prevent"});break}
       pick(g,hit.source!,"安东 · 选择",[
         {label:"令杜畿查看手牌并获得红桃",steps:[{...e,stage:"inspect"}]},
         {label:"防止伤害，红桃不计入上限",steps:[{...e,stage:"prevent"}]}]);
@@ -65,7 +65,7 @@ export function dzStep(g:Game,e:DZStep){
     case "take":
     case "prevent":{
       const {hit}=e;
-      if(e.stage==="take")g.stack.push({kind:"applyDamage",hit,accepted:true});
+      if(e.stage==="take")g.stack.push({kind:"applyDamage",hit,after:"prevent"});
       andong(g,hit,hit.source!,g.sequence,e.stage==="take"?"inspect":"prevent");
       break;
     }

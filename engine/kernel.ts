@@ -1,9 +1,11 @@
+import {ruleIdentity} from "../content/identity-pool.ts";
 import {yueMatches} from "./abilities/h3-yue-check.ts";
 import {honorGate} from "./abilities/guan-check.ts";
 import {qianMatches} from "./abilities/qian-shixia-check.ts";
 import {jieDaiMatches} from "./abilities/h2-jie-dai-check.ts";
 import {yangBorrowMatches} from "./abilities/yang-borrow-check.ts";
 import {compareMatches} from "./abilities/private-compare-check.ts";
+import {suspended} from "./impact.ts";
 import {chenMatches} from "./abilities/chen-judge-check.ts";
 import {sunLiuMatches} from "./abilities/h4c-sun-liu-check.ts";
 import {wuYi,benxiFlag} from "./abilities/h110-cohort-binding.ts";
@@ -16,7 +18,7 @@ import {xiaMatches} from "./abilities/h4b-xia-check.ts";
 import {louMatches} from "./abilities/lou-check.ts";
 import {encodeAim} from "./abilities/raid-window.ts";
 import {receiptCards} from "./abilities/loyalty-window.ts";
-import { beginUse, carried, legalDelay, recognized } from "./conversions.ts";
+import { frameUse, declarationOK, carried, legalDelay, recognized } from "./conversions.ts";
 import { discardPlan,hasHandRules } from "./ruleset/permissions.ts";
 import { statQuery, listens, activeEvent, activeName, canInvoke } from "./ruleset/core.ts";
 import { statusMatches } from "./status.ts";
@@ -58,10 +60,11 @@ export function project(g: Game) {
     const pending = (q?.kind === "rescue" && q.target === i) ||
       g.stack.some(e => e.kind === "rescue" && e.target === i);
     return {
-      general:p.general?.versionKey ?? p.general?.name ?? "", slots:Object.keys(p.equipment),
+      general:ruleIdentity(p.general), slots:Object.keys(p.equipment),
       role:roleCode[p.role], hp:p.hp, cap:p.maxHp, life:lifeCode[p.life],
       returned:p.spent?.includes("msgs-3004-classic/sk-3642")??false,
       patients:g.h108a?.owner===i?g.h108a.patients:[],aiding:g.h108a?.owner===i && g.h108a.offer==="aid",
+      ...(p.escrow?.length?{escrow:[...p.escrow]}:{}),
       fields:[...p.fields??[]], awakened:p.spent?.some(k=>k==='msgs-263-classic/sk-265'||k==='msgs-3120-classic/sk-3122')??false,
       hand:p.hand, equipment:Object.values(p.equipment), storage:p.storage,
       delays:p.delays.map(d=>d.card),
@@ -74,7 +77,7 @@ export function project(g: Game) {
   requireRule(g.scenario.cards.length === 162, "identity deck");
   requireRule(g.winners.length === people.filter(p=>p.won).length, "winner seats");
   const pick=q?.kind==="pick"?q.options[0]?.steps[0]:undefined;
-  const mounted=pick?.kind!=="h207"?"":pick.stage==="offer"?(g.h207?.bow?"bowOffer":"tieOffer"):
+  const mounted=pick?.kind!=="h207"?"":pick.stage==="offer"?(g.h207?.bow?.actor===pick.use.actor?"bowOffer":"tieOffer"):
     pick.stage==="plan"?(pick.actor===g.h207?.rider?.actor?"tiePlan":"tieDefend"):"tieLoot";
   const death=q?.kind==="pick"?q.options[0]?.steps.find(e=>e.kind==="deathChoice"):undefined;
   const result = results.findIndex(name => name === g.result);
@@ -83,6 +86,16 @@ export function project(g: Game) {
   const first=q?.kind==="pick"?q.options[0]?.steps[0]:undefined;
   const comparison=first?.kind==="privateCompare"?first.stage:"";
   const qianComparison=first?.kind==="qianCompare"?first.stage:"";
+  const memory=g.cai?.memory;
+  const declaration=first?.kind==="cai"&&first.stage==="commit"&&q?.kind==="pick"&&memory&&first.action.type==="play"
+    ? {name:first.action.as??"",prior:memory.names,position:memory.next,cards:q.options.flatMap(o=>{
+      const step=o.steps[0];
+      return step?.kind==="cai"&&step.stage==="commit"&&step.action.type==="play"&&step.action.as===memory.names[memory.next]?[step.action.card]:[];
+    })}:undefined;
+  const held=suspended(first);
+  const zhenNext=g.stack.find(e=>e.kind==="zhen"&&e.stage==="next");
+  const yueDraw=g.stack.find(e=>e.kind==="yue"&&e.stage==="draw");
+  const interruptions=held?[...g.absorbed??[],held]:g.absorbed;
   const chenPay=first?.kind==="chen"&&first.stage==="pay";
   const chenTarget=first?.kind==="chen"&&first.stage==="ding";
   const chenRetrial=first?.kind==="swapJudge"&&g.chenDing?.card===first.old+1;
@@ -94,6 +107,13 @@ export function project(g: Game) {
   return {
     qing:qingView(g),
     pilot:{
+      ...(declaration?{declaration}:{}),
+      ...(g.players.some(p=>p.mountedSilence)?{silenced:g.players.flatMap(p=>p.mountedSilence?[p.seat]:[])}:{}),
+      ...(g.stack.some(e=>e.kind==="phaseBody"&&e.phase==="prepare")?{awaitingPrepare:true}:{}),
+      ...(zhenNext?.kind==="zhen"&&zhenNext.stage==="next"&&zhenNext.remaining.length?{zhenQueue:zhenNext.remaining}:{}),
+      ...(yueDraw?.kind==="yue"&&yueDraw.stage==="draw"?{yueGear:yueDraw.card+1}:{}),
+      ...(g.awakeningProof?{awakeningProof:g.awakeningProof}:{}),
+      ...(interruptions?.length?{interruptions}:{}),
       yuePending:g.yuePending?[g.yuePending]:[],yueReceipt:g.yueReceipt?[g.yueReceipt]:[],
       yueMenu:first?.kind==="yue"&&q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.card!):[],
       daiTurn:g.jieDai&&g.jieDai.phase>0?g.jieDai.phase:0,daiPaid:(g.jieDaiPaid??-1)+1,
@@ -102,7 +122,7 @@ export function project(g: Game) {
       mouReady:g.players.some(p=>p.general?.versionKey==="msgs-4647-classic"&&p.mouMarks!==undefined),
       mouMarks:g.players.find(p=>p.general?.versionKey==="msgs-4647-classic")?.mouMarks??0,
       mouGuardRound:g.players.find(p=>p.general?.versionKey==="msgs-4647-classic")?.mouGuardRound??0,
-      mouTickets:g.mouTickets??[],mouCreated:g.mouCreated??[],mouConsumed:g.mouConsumed??[],mouDamage:g.mouDamage??[],
+      mouTickets:g.mouTickets??[],mouCreated:g.mouCreated??[],mouConsumed:g.mouConsumed??[],mouDamage:people.some(p=>p.general==="msgs-4647-classic")?g.applied??[]:[],
       mouCards:first?.kind==="mouCao"&&first.stage==="recover"?first.cards:[],
       mouTicket:first?.kind==="mouCao"&&first.stage==="recover"?first.ticket+1:0,
       mouPaid:first?.kind==="mouCao"&&(first.stage==="qingLook"||first.stage==="qingSuit")?first.paid:[],
@@ -126,7 +146,7 @@ export function project(g: Game) {
       louPending:g.lou14393??[],louMenu:first?.kind==="lou"&&q?.kind==="pick"?q.options.flatMap(o=>{const e=o.steps[0];return e?.kind==="lou"?[e.id]:[]}):[],
       louResponse:g.players.some(p=>p.general?.versionKey==="msgs-14393-classic")&&(q?.kind==="evade"||q?.kind==="counter"||q?.kind==="borrow"||q?.kind==="rescue"),
       xiaMask:g.xia?.mask??0,xiaNext:g.xia?.next??0,xiaPrev:(g.xia?.previous??-1)+1,
-      xiaHarm:g.turn.xiaHarm??0,xiaHits:g.xiaHits??[],
+      xiaHarm:g.turn.xiaHarm??0,xiaHits:people.some(p=>p.general==="msgs-14396-classic")?g.applied??[]:[],
       xiaSkips:g.xia?g.turn.skipped.map(p=>phases.indexOf(p)):[],
       xiaMenus:first?.kind==="xia"&&q?.kind==="pick"?q.options.flatMap(o=>{const e=o.steps[0];return e?.kind==="xia"&&e.stage==="plan"?[e.mask]:e?.kind==="xia"&&e.stage==="slash"?[e.target*3+e.face]:[]}):[],
       yizan:g.h108c?.uses??0,longyuan:g.h108c?.awake??false,
@@ -192,7 +212,7 @@ export function project(g: Game) {
     first:g.first, result, prompt:q ? promptCode[q.kind] : 0, actor:q?.actor ?? 0, count,
     aidedTarget:q?.kind==="assist" && q.request.kind==="lordAttack"?q.request.target:0,
     demand, patient:q?.kind === "rescue" ? q.target : 0, flags:[...g.turn.flags,...(g.players[g.turn.seat].general?.versionKey==="msgs-14393-classic"?(g.players[g.turn.seat].spent??[]).filter(f=>f==="msgs-14393-classic/sk-14394"):[])], callAllowed, slashReply, followUps,
-    pool:g.draft?.pool.map(row=>row.map(h=>h.versionKey??h.name)) ?? [],
+    pool:g.draft?.pool.map(row=>row.map(h=>ruleIdentity(h))) ?? [],
     keji:q?.kind === "pick" && q.keji === true,
     receipts:g.receipts??[],windows:windows(g), transfers:g.transfers, deaths:g.deaths, initialOrder:g.initialOrder, ticks:g.ticks, round:g.turn.round, anchor:g.turn.anchor,
     extra:g.turn.extra, extras:[...g.extraTurns].reverse(),
@@ -252,19 +272,12 @@ function allowance(s:Frame) {
 function paymentSet(s:Frame,limit:number){
   const family=["基本","锦囊","延时","装备"] as const;
   const hand=s.people[s.actor]?.hand??[];
-  if(s.people[s.actor]?.general==="msgs-12405-classic"&&s.actor===s.owner){
-    const exempt=hand.filter(id=>s.pilot.zhenExempt.includes(id));
-    return {choices:hand.filter(id=>!exempt.includes(id)),allowance:limit+exempt.length};
-  }
-  if(s.flags.some(f=>f.startsWith("andong/") || f.startsWith("msgs-4084-classic/sk-4086/"))){
-    const andong=s.flags.includes("andong/"+s.actor);
-    const count=andong?hand.filter(i=>catalog[i][2]===1).length:0;
-    const choices=hand.filter(i=>!(andong && catalog[i][2]===1) &&
-      !s.flags.includes("msgs-4084-classic/sk-4086/"+s.turn+"/"+s.actor+"/"+["basic","trick","trick","equipment"][catalog[i][1]]));
-    return {choices,allowance:Math.max(limit+count,hand.length-choices.length)};
-  }
+  const zhen=s.people[s.actor]?.general==="msgs-12405-classic"&&s.actor===s.owner;
+  const andong=s.flags.includes("andong/"+s.actor);
   return discardPlan(s.book,rulesView(s),s.actor,hand,limit,
-    id=>({name:catalog[id][0],family:family[catalog[id][1]]}));
+    id=>({name:catalog[id][0],family:family[catalog[id][1]]}),
+    i=>andong && catalog[i][2]===1 || zhen && s.pilot.zhenExempt.includes(i),
+    i=>s.flags.includes("msgs-4084-classic/sk-4086/"+s.turn+"/"+s.actor+"/"+["basic","trick","trick","equipment"][catalog[i][1]]));
 }
 export function checkFrame(s: Frame) {
   if(s.receipts.length)requireRule(s.revision>0 && unique(s.receipts.map(r=>r.id)) &&
@@ -295,9 +308,9 @@ export function checkFrame(s: Frame) {
   }
   if (s.prompt === 1) {
     const pool = s.pool.flat();
-    requireRule(s.pool.length === s.people.length && s.pool.every(row => row.length === 3) &&
+    requireRule(s.pool.length === s.people.length && s.pool.every(row => row.length === s.count) &&
       unique(pool) && pool.every(n => n && heroes.has(n)) && s.revision < s.people.length &&
-      s.count === 3 && s.actor === (s.first+s.revision)%s.people.length &&
+      s.count >= 1 && s.count <= 3 && s.actor === (s.first+s.revision)%s.people.length &&
       s.people[s.actor]?.general === "" && s.people.filter(p=>p.general === "").length + s.revision === s.people.length &&
       s.people.every(p=>p.hp === 4 && p.cap === 4 && !p.changes.length && !p.edits.length &&
         !p.status.linked && !p.status.faceDown && !p.status.shield) &&
@@ -317,13 +330,13 @@ export function checkFrame(s: Frame) {
   let living = 0;
   for (const p of s.people) {
     requireRule(natural(p.cap) && natural(p.status.shield) && natural(p.role) && natural(p.life),"player fields");
-    add(p.hand); add(p.fields); add(p.equipment); add(p.storage); add(p.delays);
+    add(p.hand); add(p.fields); add(p.escrow??[]); add(p.equipment); add(p.storage); add(p.delays);
     requireRule(p.delays.length === p.delayKinds.length && p.delayKinds.every(natural) && unique(p.delayKinds),"delays");
     requireRule(p.slots.length === p.equipment.length && unique(p.slots) && p.slots.every((slot,i) =>
       slot && slot === catalog[p.equipment[i]][4]) && p.treasure === p.slots.includes("treasure"),"equipment slots");
     requireRule(p.delays.every((id,i)=>legalDelay(s.receipts,id,p.delayKinds[i],catalog[id][0],catalog[id][2]===3)),"delay type");
     requireRule(heroes.get(p.general) === p.base,"unknown general or base HP");
-    const owned = p.hand.length + p.equipment.length + p.storage.length + p.delays.length + p.fields.length;
+    const owned = p.hand.length + p.equipment.length + p.storage.length + p.delays.length + p.fields.length + (p.escrow?.length??0);
     requireRule(rule("person",p.hp,p.cap,p.life,owned,+(p.status.linked || p.status.faceDown || p.status.shield !== 0),+p.pending,s.result,p.role,p.storage.length,+p.treasure),"player");
     requireRule(rule("winner",s.result,p.role,p.life) === +p.won,"winner");
     counts[p.role]++;
@@ -366,7 +379,7 @@ function locations(s: Frame) {
   mark(s.discard,trash);
   mark(s.resolving,table);
   s.people.forEach((p,i) => {
-    mark(p.fields,attached(i)); mark(p.hand,hand(i)); mark(p.equipment,gear(i)); mark(p.storage,stored(i)); mark(p.delays,delay(i));
+    mark([...p.fields,...p.escrow??[]],attached(i)); mark(p.hand,hand(i)); mark(p.equipment,gear(i)); mark(p.storage,stored(i)); mark(p.delays,delay(i));
   });
   return board;
 }
@@ -404,7 +417,7 @@ export function supplyTargetsMatch(s:Frame,t:Frame,c:Command){
 }
 export function receiptsAfter(s:Frame,c:Command,moves:Frame["transfers"]){
   if(supplyUse(s,c,moves))return carried([...s.receipts,{id:(s.pilot.supplyCard??0)-1,kind:1}],moves.slice(1));
-  return carried(beginUse(s.receipts,c),moves);
+  return carried(frameUse(s,c),moves);
 }
 function checkTransfers(before: Frame, next: Frame, c: Command) {
   const n = before.people.length;
@@ -565,7 +578,8 @@ function dengClose(s:Frame,t:Frame,c:Command){
       m.src===(r.hand.includes(id)?hand(s.actor):gear(s.actor)) && m.dst===hand(s.owner)),"Deng payment");
     cards.push(id);
   }
-  const owed=Math.max(0,cards.length-p.hp);
+  const receiving={...s,actor:s.owner,people:s.people.map((who,i)=>i===s.owner?{...p,hand:cards}:who)};
+  const owed=Math.max(0,cards.length-allowance(receiving));
   requireRule((next!=="dengOffer" || t.turn>s.turn) && next!=="dengGive" && (owed?
     t.turn===s.turn && t.actor===s.owner && t.phase===4 && t.prompt===4 && t.count===owed &&
     q.hp===p.hp && sameList(q.hand,cards):t.turn>s.turn || t.turn===s.turn && t.phase>4),"Deng mandatory discard");
@@ -574,7 +588,7 @@ function dengClose(s:Frame,t:Frame,c:Command){
 // OpenSha.Closing. No extra play step is allowed once the player ends play.
 // 克己 is a tagged choice so translated menu text never controls this gate.
 function qFields(s:Frame){
-  const q=s.qing,owner=s.people.findIndex(p=>p.general==="msgs-13676-classic"&&p.life===0);
+  const q=s.qing,owner=s.people.findIndex((p,i)=>p.general==="msgs-13676-classic"&&p.life===0&&!s.pilot.silenced?.includes(i));
   requireRule(q.eligible===(s.turn!==0&&owner!==-1&&!q.used.includes(s.owner))&&natural(q.initial)&&natural(q.card)&&
     (s.round!==0||!q.used.length)&&s.people.filter(p=>p.general==="msgs-13676-classic").length<=1&&unique(q.used)&&q.used.every(i=>natural(i)&&i<s.people.length)&&
     (!q.card || natural(q.card)&&s.prompt===2&&s.phase===4&&!s.keji&&s.count===2&&q.initial===1&&q.eligible&&owner===s.actor&&s.discard.includes(q.card-1)),"Qingjian frame");
@@ -662,13 +676,29 @@ function benxiLedger(before:Frame,next:Frame,c:Command){
     c.kind===0 && before.followUps.includes(c.choice));
   return now===old+Number(used);
 }
+function prepared(s:Frame,t:Frame,seat:number){
+  let owner=s.owner;
+  for(const tick of t.ticks){
+    if(tick.kind<=1)owner=tick.value;
+    if(owner===seat && tick.kind===2 && tick.value===0 && !t.people[seat].edits.some(d=>d.kind===2))return true;
+  }
+  return false;
+}
+function patientAtGrowth(s:Frame,t:Frame,patients:readonly number[]){
+  const witness=t.pilot.awakeningProof;
+  if(!witness||!patients.includes(witness.patient))return false;
+  const {patient,prefix}=witness,initial=s.people[patient],changes=t.people[patient]?.changes;
+  if(!initial||!changes||!natural(prefix)||prefix>changes.length)return false;
+  let v={hp:initial.hp,cap:initial.cap,life:initial.life};
+  for(const d of changes.slice(0,prefix))v=trialVitals(v,d,false);
+  return v.life===0 && v.hp<v.cap;
+}
 export function certify(before: Frame, next: Frame, c: Command) {
   requireRule(benxiLedger(before,next,c),"H110 Benxi use ledger");
   requireRule(sameData(before.book,next.book),"changed rule pack");
   const paid=(c.kind===2 || c.kind===6) && c.choice===2469;
   const uses=before.pilot.yizan+Number(paid);
-  const wake=uses>=3 && next.people[next.owner]?.general==="msgs-2468-classic" &&
-    next.ticks.some(t=>t.kind===2 && t.value===0);
+  const wake=uses>=3 && next.people.some((p,i)=>p.general==="msgs-2468-classic" && prepared(before,next,i));
   requireRule(next.pilot.yizan===uses && next.pilot.longyuan===(before.pilot.longyuan || wake),"翊赞/龙渊 ledger");
   if (c.kind === 1 && c.name.startsWith("rule#")) {
     const v = rulesView(before);
@@ -732,6 +762,19 @@ export function certify(before: Frame, next: Frame, c: Command) {
   for (let i=0;i<before.people.length;i++) {
     const p = before.people[i], q = next.people[i];
     requireRule(honorGate(before,next,i),"honor routes");
+    const released=(p.escrow??[]).filter(id=>!q.escrow?.includes(id));
+    const posted=(q.escrow??[]).filter(id=>!p.escrow?.includes(id));
+    const moved=(id:number,src:number,dst:number)=>next.transfers.some(m=>m.id===id&&m.src===src&&m.dst===dst&&!m.bottom);
+    if(posted.length){
+      const sender=before.people[before.actor];
+      requireRule(before.prompt===2 && before.phase===3 && before.actor===before.owner &&
+        sender.general==="msgs-3776-classic" && before.actor!==i && p.life===0 &&
+        sameList(posted,[...sender.hand,...sender.equipment].filter(id=>catalog[id][2]===1)) &&
+        posted.every(id=>moved(id,table,attached(i)) &&
+          (moved(id,hand(before.actor),table)||moved(id,gear(before.actor),table))),"escrow deposit");
+    }
+    requireRule(released.every(id=>q.life===2&&moved(id,attached(i),trash) ||
+        moved(id,attached(i),table)&&next.people.some((_,j)=>moved(id,table,hand(j)))),"escrow settlement");
     requireRule(p.awakened ? q.awakened && p.general===q.general && ["msgs-263-classic","msgs-3120-classic"].includes(q.general) :
       !q.awakened || (["msgs-263-classic","msgs-3120-classic"].includes(q.general) && p.general===q.general &&
         p.fields.length>=3 && q.changes.some(d=>d.kind===3 && d.amount===1)),"awakening");
@@ -749,9 +792,9 @@ export function certify(before: Frame, next: Frame, c: Command) {
     if(q.aiding)requireRule(!q.returned && next.prompt===2 && next.actor===i && next.phase===3 &&
       next.people[next.owner].changes.some(d=>d.kind===2),"Sun recovery");
     let grant=!p.returned && q.returned;
-    if(grant)requireRule(p.general===q.general && p.life===0 && next.owner===i &&
-      next.ticks.some(t=>t.kind===2 && t.value===0) && q.changes.some(d=>d.kind===2 && d.amount===1) &&
-      p.patients.some(j=>before.people[j].life===0 && before.people[j].hp<before.people[j].cap),"Sun awakening");
+    if(grant)requireRule(p.general===q.general && p.life===0 && prepared(before,next,i) &&
+      q.changes.some((d,j)=>d.kind===2 && d.amount===1 && q.changes[j-1]?.kind===5) &&
+      patientAtGrowth(before,next,p.patients),"Sun awakening");
     for (const d of q.changes){current=trialVitals(current,d,grant);if(d.kind===5)grant=false;}
     requireRule(!grant,"missing growth");
     requireRule(current.hp === q.hp && current.cap === q.cap && current.life === q.life,"health ledger");
@@ -765,7 +808,8 @@ export function certify(before: Frame, next: Frame, c: Command) {
   requireRule(compareMatches(before,next,c),"Private comparison exact choice, physical cards and ranks");
   requireRule(qianMatches(before,next,c),"Qian private compare, ward source/window and real discard journal");
   requireRule(yangBorrowMatches(before,next,c),"Yang borrow wound ticket, menu, random acquisition and physical route");
-  const inUse=beginUse(before.receipts,c);
+  requireRule(declarationOK(before,c,next),"menu declaration material");
+  const inUse=frameUse(before,c);
   if(inUse.length || next.receipts.length || supplyUse(before,c,next.transfers))requireRule(sameData(receiptsAfter(before,c,next.transfers),next.receipts),"conversion receipt");
   requireRule(statusMatches(before,next,inUse,c),"status ledger");
   if(before.pilot.tag==="jushou"){
@@ -774,7 +818,9 @@ export function certify(before: Frame, next: Frame, c: Command) {
       before.people[before.owner]?.life===0&&c.kind===0;
     const draws=next.transfers.filter(t=>t.src===deck&&t.dst===hand(before.owner));
     requireRule(eligible&&draws.length===(c.choice===0?Math.min(3,before.draw.length+before.discard.length):0)
-      &&(next.turn>before.turn||next.result!==0),"classic Jushou draw or close");
+      &&next.people[before.owner].edits.filter(d=>d.kind===4).length===Number(c.choice===0)
+      &&(next.turn>before.turn||next.result!==0||next.phase===5&&next.owner===before.owner&&
+        next.prompt===2&&next.pilot.tag!=="jushou"),"classic Jushou draw or close");
   }
   if(next.pilot.tag==="jushou")requireRule(next.prompt===2&&next.phase===5&&
     next.owner===next.actor&&next.count===2&&next.people[next.owner]?.general==="msgs-1990-classic"&&

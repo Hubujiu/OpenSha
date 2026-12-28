@@ -7,7 +7,7 @@ def mark (zone : Nat) (ids : List Nat) := ids.map (fun id => (id,zone))
 def privateZones (row : Person × Nat) :=
   let (p,i) := row
   mark (3+4*i) p.hand ++ mark (4+4*i) p.equipment ++
-  mark (6+4*i) p.storage ++ mark (5+4*i) p.delays ++ mark (43+i) p.fields
+  mark (6+4*i) p.storage ++ mark (5+4*i) p.delays ++ mark (43+i) p.fields ++ mark (43+i) p.escrow
 def zones (s : Frame) :=
   mark 0 s.draw ++ mark 1 s.discard ++ mark 2 s.resolving ++
     s.people.zipIdx.flatMap privateZones

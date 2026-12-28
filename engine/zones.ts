@@ -165,6 +165,10 @@ export function settle(g: Game, card: CardId) {
 }
 
 export function clearZones(g: Game, p: Player) {
+  if(p.escrow?.length){
+    for(const id of p.escrow)discard(g,id,attached(p.seat));
+    p.escrow=[];
+  }
   if(p.fields?.length){
     for(const id of p.fields)discard(g,id,attached(p.seat));
     p.fields=[];

@@ -67,13 +67,13 @@ export function turnLimit(g:Game,p:Player) {
  * remains the public base alone, even when the hand contains exceptions. */
 export function discardOptions(g:Game,p:Player){
   const book=g.rules.rules,base=turnLimit(g,p);
-  const exempt=zhenExempt(g,p);
-  if(exempt.length)return {choices:p.hand.filter(id=>!exempt.includes(id)),allowance:base+exempt.length};
-  if(g.turn.flags.some(f=>f.startsWith("andong/") || f.startsWith("msgs-4084-classic/sk-4086/"))){
-    const andong=g.turn.flags.includes("andong/"+p.seat);
-    const hearts=andong?p.hand.filter(i=>g.scenario.cards[i].suit==="♥"):[];
-    const choices=p.hand.filter(i=>!hearts.includes(i) && !jileiBlocked(g,p.seat,i));
-    return {choices,allowance:Math.max(base+hearts.length,p.hand.length-choices.length)};
+  const exempt=new Set(zhenExempt(g,p));
+  if(exempt.size || g.turn.flags.some(f=>f.startsWith("andong/") || f.startsWith("msgs-4084-classic/sk-4086/"))){
+    if(g.turn.flags.includes("andong/"+p.seat))for(const id of p.hand){
+      if(g.scenario.cards[id].suit==="♥")exempt.add(id);
+    }
+    return discardPlan(book,snapshot(g),p.seat,p.hand,base,id=>g.scenario.cards[id],
+      id=>exempt.has(id),id=>jileiBlocked(g,p.seat,id));
   }
   return hasHandRules(book)?discardPlan(book,snapshot(g),p.seat,p.hand,base,id=>g.scenario.cards[id]):
     {choices:p.hand,allowance:base};
@@ -400,7 +400,8 @@ export function responses(g: Game, q: Prompt,inputs?:readonly Material[]): Actio
     }
     return true;
   })
-    .map(m => ({ actor: q.actor, at: g.revision, type: "respond", ...m }));
+    .map(m => ({ actor: q.actor, at: g.revision, type: "respond" as const, ...m }))
+    .filter(a=>jieDaiAllowed(g,a));
 }
 
 function activeSkills(g: Game, p: Player) {

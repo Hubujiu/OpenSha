@@ -1,7 +1,7 @@
 import {queueYuePilot} from "./abilities/h3-yue.ts";
 import {benxiFlag} from "./abilities/h110-cohort-binding.ts";
 import {guanPhase} from "./abilities/guan.ts";
-import {qianClose,offerQianShield} from "./abilities/h2-qian.ts";
+import {qianClose} from "./abilities/h2-qian.ts";
 import {offerJieDai,resetJieDai} from "./abilities/h2-jie-dai.ts";
 import {phaseSunLiu,endDiscardSunLiu} from "./abilities/h4c-sun-liu.ts";
 import {endHan,phaseHan} from "./abilities/h4b-han.ts";
@@ -17,15 +17,15 @@ import {startYizan,awaken,recordYizan} from "./abilities/h108c.ts";
 import {bindA,fanxiang,sunWindow} from "./abilities/h108a.ts";
 import {dengPhase} from "./abilities/deng.ts";
 import {startH207} from "./abilities/h207.ts";
-import {guoEnd,startGuo} from "./abilities/guo-pilot.ts";
+import {startGuo} from "./abilities/guo-pilot.ts";
 import {xyOpen} from "./abilities/xi-yang.ts";
 import {phaseLC,damageLC} from "./abilities/li-cheng.ts";
 import {dzPhase} from "./abilities/du-zhong.ts";
 import {caoWindow} from "./abilities/cao-pilot.ts";
-import {askCai,caiStep} from "./abilities/cai-pilot.ts";
-import {offerJun} from "./abilities/sima-pilot.ts";
-import {mouCaoOpening,mouCaoPlay} from "./abilities/h4b-mou-cao.ts";
-import {xiaOffer,xiaRecover} from "./abilities/h4b-xia.ts";
+import {askCai} from "./abilities/cai-pilot.ts";
+import {visitPhase} from "./phase-hooks.ts";
+import {mouCaoPlay} from "./abilities/h4b-mou-cao.ts";
+import {dingKey} from "./abilities/msgs-3338.ts";
 import {zhenOffer} from "./abilities/h4b-zhen.ts";
 import {pilotPhase} from "./abilities/pilot-windows.ts";
 import {skipDraw} from "./abilities/h2/wurong.ts";
@@ -37,7 +37,7 @@ import { matchCards } from "./abilities/deposits.ts";
 import { beginBluff } from "./abilities/bluff.ts";
 import { afterPlay,afterPaymentPhase,beforeDiscard } from "./abilities/authority.ts";
 import { beforePhase } from "./abilities/maneuvers.ts";
-import { beginUse } from "./conversions.ts";
+import { frameUse } from "./conversions.ts";
 import { skipPlay } from "./abilities/awakening.ts";
 import { afterDiscard as reclaim } from "./abilities/control.ts";
 import { activeName, activeRules, drawCount } from "./ruleset/core.ts";
@@ -197,12 +197,10 @@ function enter(g: Game, phase: Phase, checked = false) {
     const prefix=p.general.versionKey+"/";
     // Benxi counts uses for the whole turn, including a counterspell in
     // the judgment phase. Only phase-scoped flags reset on entering play.
-    g.turn.flags=g.turn.flags.filter(f=>f===benxiFlag || !f.startsWith(prefix));
+    g.turn.flags=g.turn.flags.filter(f=>f===benxiFlag || f.startsWith(dingKey+"/") || !f.startsWith(prefix));
   }
   emit(g, { type: "phase", actor, phase });
   if(p.general?.versionKey==="msgs-3120-classic")guanPhase(g,p,phase);
-  if(phase==="prepare"&&g.turn.number===1)mouCaoOpening(g);
-  if(phase==="prepare"&&p.general?.versionKey==="msgs-14396-classic")xiaOffer(g,p);
   if(phase==="prepare" && g.h108c?.owner===actor)awaken(g,actor);
   if(phase==="prepare" && g.scenario.identity && g.h108a)fanxiang(g,g.sequence);
   if(phase==="prepare"||phase==="judge"||phase==="draw"){
@@ -213,6 +211,7 @@ function enter(g: Game, phase: Phase, checked = false) {
   dengPhase(g,phase);
   dzPhase(g,phase);
   if(phase==="prepare" && g.turn.number===1)xyOpen(g);
+  if(phase==="prepare" && g.scenario.identity)visitPhase(g,"opening");
   trace(g, { point: phase, actor });
   if(g.contest) contestPhase(g,p);
   if(g.scenario.training){
@@ -258,12 +257,7 @@ function phaseBody(g: Game, phase: Phase) {
     case "discard": delete g.raid; resume(g); break;
     case "end":
       if (g.turn.wine) spend(g,"expire");
-      guoEnd(g);
-      if(p.general?.versionKey==="msgs-14396-classic")xiaRecover(g,p);
-      if(p.general?.versionKey)pilotPhase(g,p,"end");
-      if(!g.prompt)offerQianShield(g,p);
-      if(!g.prompt)offerJun(g);
-      if(!g.prompt && g.cai?.actor===actor)caiStep(g,{kind:"cai",stage:"recall"});
+      visitPhase(g,"closing");
       break;
   }
 }
@@ -302,6 +296,7 @@ function advance(g: Game) {
         g.turn.skipped.push(e.phase);
         break;
       case "phaseBody": phaseBody(g, e.phase); break;
+      case "phaseHooks": visitPhase(g,e.point,e.index,e.actor,e.turn); break;
       case "resume": resume(g); break;
       case "next": {
         qianClose(g);
@@ -355,9 +350,10 @@ export function createGame(scenario: Scenario, seed: number): Game {
 function fork(g: Game): Game {
   return {
     ...g, ruleMarks:[...g.ruleMarks], journal:[], revision: g.revision + 1, prompt: null, changes:g.players.map(()=>[]), edits:g.players.map(()=>[]), modes:[], bonuses:0, transfers:[], ticks:[], deaths:[], initialOrder:[],
-    ...(g.mouCreated?{mouCreated:[]}:{}),...(g.mouConsumed?{mouConsumed:[]}:{}),...(g.mouDamage?{mouDamage:[]}:{}),
+    ...(g.mouCreated?{mouCreated:[]}:{}),...(g.mouConsumed?{mouConsumed:[]}:{}),
     ...(g.haoReceipts?{haoReceipts:[]}:{}),
     ...(g.chenJournal?{chenJournal:[]}:{}),
+    ...(g.awakeningProof?{awakeningProof:undefined}:{}),
     ...(g.yueReceipt?{yueReceipt:undefined}:{}),
     ...(g.jieDai?{jieDai:{...g.jieDai,...(g.jieDai.pending?{pending:{...g.jieDai.pending}}:{}),...(g.jieDai.ban?{ban:{...g.jieDai.ban}}:{})}}:{}),
     ...(g.compareOutcome?{compareOutcome:undefined}:{}),
@@ -365,7 +361,7 @@ function fork(g: Game): Game {
     ...(g.qianOutcome?{qianOutcome:undefined}:{}),...(g.qianDiscard?{qianDiscard:undefined}:{}),
     ...(g.qianPrevented?{qianPrevented:[]}:{}),...(g.qianExpired?{qianExpired:[]}:{}),
     ...(g.yangReceipt?{yangReceipt:undefined}:{}),
-    ...(g.xiaHits?{xiaHits:[]}:{}),
+    ...(g.applied?{applied:[]}:{}),...(g.absorbed?{absorbed:[]}:{}),
     ...(g.enduranceUse?{enduranceUse:undefined}:{}),
     ...(g.rotated!=null?{rotated:undefined}:{}),
     ...(g.camps?{camps:[]}:{}),
@@ -522,7 +518,7 @@ export function transition(previous: Game, input: Action) {
   if(previous.attempts || action.type==="activate")rememberDecline(previous,g,action);
   if (before) {
     const c=command(action);
-    const active=beginUse(before.receipts,c);
+    const active=frameUse(before,c);
     if(active.length || supplyUse(before,c,g.transfers))g.receipts=receiptsAfter(before,c,g.transfers);
     certify(before,project(g),c);
   }

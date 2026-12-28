@@ -1,5 +1,6 @@
 import { productHero } from "../standard/product-heroes.ts";
-import { heroIdentity,heroScenarioById,heroVersion,isHeroScenarioId } from "../standard/unified-identity.ts";
+import { poolKeys } from "../content/identity-pool.ts";
+import { unifiedIdentity,heroScenarioById,heroVersion,isHeroScenarioId } from "../standard/unified-identity.ts";
 import { localRulePack } from "../content/selected.ts";
 import { chooseBotAction } from "../engine/bot.ts";
 import { encode, newMatch, restore, restoreAsync, submit, trySubmit } from "../engine/match.ts";
@@ -107,23 +108,24 @@ export function startTable(index: number, seed: number,opener=0) {
   return draftBots(newMatch(opener?contest("auction",localRulePack,opener):game, seed));
 }
 
+const productLayout=unifiedIdentity();
 export function startProductTable(seed: number) {
-  return startTable(PRODUCT_LAYOUT_INDEX, seed);
+  return draftBots(newMatch(productLayout,seed));
 }
 
-/** Select a catalog version through the ordinary draft. Legacy scenario
- * identities keep existing saves byte-compatible with their content. */
+/** The same seed permutes the same number of candidates. Exchange the
+ * desired version with seat zero's first candidate in the input roster.
+ * No role or card is redrawn. The roster order is part of the save id. */
 export function startChosenProductTable(versionKey: string, seed: number) {
   productHero(versionKey);
-  const game = heroIdentity(versionKey,localRulePack);
-  for (let offset = 0; offset < 256; offset++) {
-    const match = draftBots(newMatch(game, (seed + offset) >>> 0));
-    const view = perspective(match.state, 0);
-    const index = view.candidates.findIndex(h => heroVersion(h) === versionKey);
-    if (index < 0) continue;
-    const chosen = localDecision(match, view.actions[index]);
-    if (!chosen.accepted) throw new Error(chosen.reason);
-    return chosen.match;
-  }
-  throw new Error("未能为所选武将创建开局，请重试。");
+  const preview=newMatch(productLayout,seed);
+  const first=preview.state.draft!.pool[0][0].versionKey!;
+  const keys=poolKeys.slice(),i=keys.indexOf(first),j=keys.indexOf(versionKey);
+  [keys[i],keys[j]]=[keys[j],keys[i]];
+  const match=draftBots(i===j?preview:newMatch(unifiedIdentity(keys),seed));
+  const view=perspective(match.state,0);
+  if(heroVersion(view.candidates[0])!==versionKey)throw Error("选将顺序校验失败");
+  const chosen=localDecision(match,view.actions[0]);
+  if (!chosen.accepted) throw new Error(chosen.reason);
+  return chosen.match;
 }

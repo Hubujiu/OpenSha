@@ -46,5 +46,5 @@ export function jieDaiMatches(s:Frame,t:Frame,c:Command){
   if(c.kind!==0||c.choice>=a.daiMenu.length||b.daiTurn!==expectedTurn||b.daiPaid!==0||next==="daiPay"||next==="daiTarget")return false;
   return equal(b.daiBan,same?[a.daiMenu[c.choice],catalog[a.daiPaid-1][2]%2]:[]);
  }
- return b.daiTurn===expectedTurn&&equal(b.daiBan,oldBan)&&b.daiPaid===0&&next!=="daiPay"&&next!=="daiTarget"&&(next!=="daiOffer"||t.ticks.some(k=>k.kind===2&&k.value===0));
+ return b.daiTurn===expectedTurn&&equal(b.daiBan,oldBan)&&b.daiPaid===0&&next!=="daiPay"&&next!=="daiTarget"&&(next!=="daiOffer"||t.ticks.some(k=>k.kind===2&&k.value===0)||same&&s.phase===0&&s.owner===t.owner&&a.awaitingPrepare&&!b.awaitingPrepare);
 }

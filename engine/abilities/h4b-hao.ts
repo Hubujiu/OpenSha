@@ -1,7 +1,6 @@
 import type {Game,Player} from "../model.ts";
 import {haoHero,haoSkill,haoDelta} from "./h4b-hao-binding.ts";
 import {owner,publish,ballot} from "./pilot-contract.ts";
-import {has} from "./loadout.ts";
 import {label,targetOption} from "./jobs.ts";
 import {draw,detach,emit,pick} from "../zones.ts";
 import {discard} from "../movement.ts";
@@ -18,7 +17,8 @@ export function haoOffer(g:Game,p:Player){
     [{kind:"hao",actor:p.seat,stage:"choose",target:t.seat}])),true);
 }
 function available(p:Player){
-  return p.general?.versionKey===haoHero.versionKey&&p.life==="alive"&&!p.concealed&&has(p,haoSkill.key);
+  // The order was already issued. Temporary suppression blocks new activations only.
+  return p.general?.versionKey===haoHero.versionKey&&p.life==="alive";
 }
 export function haoStep(g:Game,e:HaoStep){
  const {actor}=e,p=g.players[actor];

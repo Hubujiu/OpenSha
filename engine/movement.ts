@@ -19,12 +19,16 @@ export type Transfer = {id: number; src: number; dst: number; bottom:boolean};
 // Moving an intact treasure between seats does not cross this boundary.
 const outside=(zone:number)=>zone>=43 || (zone>=6 && (zone-6)%4===0);
 export function move(g: Game, id: number, src: number, dst: number, bottom = false) {
+  // A claim on a discarded card expires as soon as it leaves the pile.
+  if(src===trash && dst!==trash && g.turn.flags.some(f=>f.startsWith("supplyB/")&&f.endsWith("/"+id)))
+    g.turn.flags=g.turn.flags.filter(f=>!f.startsWith("supplyB/")||!f.endsWith("/"+id));
   if(src===trash && g.loyalty)for(const r of g.loyalty.pending){
     if(r.responses.some(d=>(d.dodge.materials??[d.dodge.card]).includes(id)))r.invalid.push(id);
   }
   const state=g.commandHero;
   if(state?.shown?.card===id && (src===gear(state.actor) ||
-    src===hand(state.actor) && !(dst===table && g.scenario.cards[id].family==="装备")))delete state.shown;
+    src===hand(state.actor) && !(dst===table && g.scenario.cards[id].family==="装备") ||
+    src===table && dst!==gear(state.actor)))delete state.shown;
   if(src===table && g.veil?.card===id)delete g.veil;
   h4b2Move(g,id,src,dst);
   g.transfers.push({id,src,dst,bottom});

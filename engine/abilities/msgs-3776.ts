@@ -59,7 +59,7 @@ export function post3776(g:Rewards,actor:number,seq:number,target:number|null){
   for(const id of cards){
     move(g,id,detach(g,p,id,id===cards[0]),table);
     move(g,id,table,attached(target));
-    t.fields=[...t.fields??[],id];
+    t.escrow=[...t.escrow??[],id];
     emit(g,{type:"reveal",actor:target,card:id});
   }
   return true;
@@ -68,10 +68,12 @@ export function claimable(g:Rewards,e:DamageEffect){
   const b=g.duReward;
   if(!b || !e.slash || e.damage<=0 || e.source==null || g.players[e.source]?.life!=="alive" ||
     e.target!==b.holder || g.players[b.holder].life!=="alive" || !ready(g,g.players[b.owner],1))return [];
-  return b.cards.filter(i=>g.players[b.holder].fields?.includes(i));
+  return b.cards.filter(i=>g.players[b.holder].escrow?.includes(i));
 }
 function collect(g:Rewards,t:Player,p:Player,id:number){
-  move(g,id,detach(g,t,id),table);
+  if(!t.escrow?.includes(id))throw Error("Missing escrow deposit");
+  t.escrow=t.escrow.filter(c=>c!==id);
+  move(g,id,attached(t.seat),table);
   receive(g,p,id,table);
 }
 export function claim3776(g:Rewards,e:DamageEffect,seq:number,actor:number,id:number|null){
@@ -85,8 +87,9 @@ export function claim3776(g:Rewards,e:DamageEffect,seq:number,actor:number,id:nu
 }
 export function recover3776(g:Rewards,t:Player){
   const b=g.duReward;
-  if(!b || t.life!=="dead" || b.holder!==t.seat || !ready(g,g.players[b.owner],1))return false;
-  const cards=b.cards.filter(i=>t.fields?.includes(i));
+  if(!b || t.life!=="dead" || b.holder!==t.seat)return false;
+  if(!ready(g,g.players[b.owner],1)){delete g.duReward;return false}
+  const cards=b.cards.filter(i=>t.escrow?.includes(i));
   delete g.duReward;
   if(!cards.length)return false;
   announce(g,b.owner,1,"recover");

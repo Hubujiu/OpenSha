@@ -1,9 +1,11 @@
+import {inIdentityPool} from "../content/identity-pool.ts";
 import {benxiArmor} from "./abilities/h110-cohort.ts";
 import {aidWindow} from "./abilities/h108a.ts";
 import {xyHit} from "./abilities/xi-yang.ts";
 import {dzAfter} from "./abilities/du-zhong.ts";
 import { sealRescue } from "./abilities/endurance.ts";
 import { releaseChain,linkUp } from "./abilities/chain.ts";
+import {applied,absorbed as shieldReceipt} from "./impact.ts";
 import {qianPrevent} from "./abilities/h2-qian.ts";
 import { weatherDamage } from "./abilities/weather.ts";
 import { brink } from "./abilities/soul.ts";
@@ -100,6 +102,7 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
   if (absorbed > 0) {
     statusChange(g,p,"absorb",absorbed);
     amount -= absorbed;
+    if(!amount&&g.scenario.identity)shieldReceipt(g,e,absorbed);
     emit(g, { type: "shield", actor: p.seat, amount: -absorbed });
   }
   const armor = p.equipment.armor;
@@ -120,14 +123,10 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
   }
   if (!amount) return;
   updateVitals(g,p,"damage",amount);
-  if(g.scenario.identity&&g.players.some(t=>t.general?.versionKey==="msgs-14396-classic")){
-    (g.xiaHits??=[]).push({source:e.source,target:p.seat,amount,turn:g.turn.number,index:g.changes[p.seat].length-1});
-    if(e.source===g.turn.seat&&g.players[e.source].general?.versionKey==="msgs-14396-classic")g.turn.xiaHarm=(g.turn.xiaHarm??0)+amount;
-  }
   let mouTicket:number|undefined;
-  if(g.scenario.identity&&g.players.some(t=>t.general?.versionKey==="msgs-4647-classic")){
-    const index=g.changes[p.seat].length-1;
-    (g.mouDamage??=[]).push({target:p.seat,source:e.source,amount,turn:g.turn.number,index});
+  if(g.scenario.identity){
+    const index=applied(g,e,amount);
+    if(e.source===g.turn.seat&&g.players[e.source].general?.versionKey==="msgs-14396-classic")g.turn.xiaHarm=(g.turn.xiaHarm??0)+amount;
     if(p.general?.versionKey==="msgs-4647-classic"){
       mouTicket=g.revision*1024+index;
       const ticket={id:mouTicket,amount,source:e.source,index,cards:(e.materials??(e.card==null?[]:[e.card])).filter(id=>g.resolving.includes(id))};
@@ -137,7 +136,7 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
   if(g.raid && e.card!=null && g.raid.card===e.card && !g.raid.settled)g.raid.hit+=amount;
   if(g.scenario.training)(g.hits??=[]).push({source:e.source,target:p.seat,amount});
   if(g.scenario.training && e.source===g.turn.seat)g.turn.harm=(g.turn.harm??0)+amount;
-  const yangSeq=g.scenario.id==="identity-pilot-1-5-msgs-3664-classic"&&p.general?.versionKey==="msgs-3664-classic"?g.sequence+1:undefined;
+  const yangSeq=inIdentityPool(g.scenario,"msgs-3664-classic")&&p.general?.versionKey==="msgs-3664-classic"?g.sequence+1:undefined;
   if(yangSeq!==undefined)g.yangDamage=[...g.yangDamage??[],{seq:yangSeq,actor:p.seat,source:(e.source??-1)+1,amount,revision:g.revision,index:g.changes[p.seat].length-1}];
   emit(g, { type: "damage", actor: p.seat, source: e.source, amount, nature: e.nature });
   xyHit(g,g.events.at(-1)!);

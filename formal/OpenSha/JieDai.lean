@@ -71,6 +71,7 @@ def accepts (s t : Frame) (c : Command) : Bool :=
         b.daiTurn == expectedTurn && b.daiPaid == 0 && b.tag != "daiPay" && b.tag != "daiTarget" &&
         b.daiBan == (if same then [selected,(Deck.card (a.daiPaid-1)).suit % 2] else []))
   else b.daiTurn == expectedTurn && b.daiBan == oldBan && b.daiPaid == 0 && b.tag != "daiPay" && b.tag != "daiTarget" &&
-    (b.tag != "daiOffer" || t.ticks.any (fun k => k.kind == 2 && k.value == 0))
+    (b.tag != "daiOffer" || t.ticks.any (fun k => k.kind == 2 && k.value == 0) ||
+      s.turn == t.turn && s.phase == 0 && s.owner == t.owner && a.awaitingPrepare && !b.awaitingPrepare)
 
 end OpenSha.JieDai

@@ -6,4 +6,4 @@ export const suits=["♠","♥","♣","♦"] as const;
 export const suitMask=(n:number)=>suits.filter((_,i)=>n&(1<<i));
 export type MouDamage={target:number;source:number|null;amount:number;turn:number;index:number};
 export type MouTicket={id:number;amount:number;source:number|null;index:number;cards:readonly number[]};
-export type MouConsume={id:number;reason:"accept"|"decline"|"empty"|"dead"};
+export type MouConsume={id:number;reason:"accept"|"decline"|"empty"|"dead"|"suppressed"};

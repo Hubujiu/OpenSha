@@ -43,7 +43,7 @@ def stage (s : Frame) := s.prompt == 2 && !s.keji && s.phase == 4 &&
   (s.pilot.tag == "dengOffer" || s.pilot.tag == "dengGive")
 
 def left (s : Frame) :=
-  ((s.people[s.owner]?.map fun p => p.hand.length - p.hp.toNat).getD 0) +
+  ({s with actor := s.owner} : Frame).owed +
    (if s.pilot.tag == "dengOffer" then 3 else 2)
 
 def fixed (s t : Frame) := s.turn == t.turn && s.owner == t.owner && stage t &&
@@ -56,7 +56,8 @@ def finish (s t : Frame) (cards : List Nat) :=
   match s.people[s.owner]? with
   | none => false
   | some p =>
-    let n := cards.length - p.hp.toNat
+    let receiving := {s with actor := s.owner, people := s.people.set s.owner {p with hand := cards}}
+    let n := receiving.owed
     if n == 0 then (s.turn < t.turn || (s.turn == t.turn && t.phase > 4))
     else t.turn == s.turn && t.phase == 4 && t.actor == s.owner && t.prompt == 4 &&
       t.count == n && t.activeHand == cards && t.activeHP == p.hp
@@ -105,7 +106,7 @@ def LegacyRequired (s t : Frame) (c : Command) : Prop :=
 
 -- A single printed Qingjian pilot is the only authorized return owner.
 def qOwner (s : Frame) : Option Nat := (List.range s.people.length).find? fun i =>
-  (s.people[i]?).any fun p => p.general == "msgs-13676-classic" && p.life == 0
+  (s.people[i]?).any fun p => p.general == "msgs-13676-classic" && p.life == 0 && !s.pilot.silenced.contains i
 
 def qStage (s : Frame) : Prop := 0 < s.qing.card
 instance (s : Frame) : Decidable (qStage s) := by unfold qStage; infer_instance
