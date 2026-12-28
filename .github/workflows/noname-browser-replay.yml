@@ -1,4 +1,4 @@
-name: Noname controlled native host timeout replay
+name: Noname controlled native source interval replay
 on:
   pull_request:
     paths:
@@ -25,12 +25,13 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/noname-native"
           timeout 240s npm exec --yes --package=pnpm@10.32.1 -- pnpm --filter noname... install --frozen-lockfile --ignore-scripts
-      - name: Record and deliver only actual pending browser source timeouts in taped order
+      - name: Record and deliver original source interval occurrences and cross-clears in taped order
         run: |
           root="$RUNNER_TEMP/noname-native/apps/core"
           tools="$GITHUB_WORKSPACE/tools/noname-browser-replay"
           cp "$tools/browser-replay-adapter.mjs" "$tools/browser-replay-driver.mjs" "$tools/controlled-host-timer.mjs" "$root/"
           cp "$tools/source-lock.json" "$root/replay-source-lock.json"
+          node "$tools/prepare-interval.mjs" "$root"
           cp "$GITHUB_WORKSPACE/tools/noname-scheduler-oracle/browser-oracle.mjs" "$root/"
           cat > "$root/replay-probe.html" <<'EOF'
           <!doctype html><meta charset="utf-8"><body>REPLAY_PENDING<script type="module" src="./browser-replay-driver.mjs"></script></body>
@@ -42,5 +43,6 @@ jobs:
           for i in $(seq 1 40); do curl -fsS http://127.0.0.1:8081/replay-probe.html >/dev/null && break; sleep 1; done
           curl -fsS http://127.0.0.1:8081/replay-probe.html >/dev/null || { cat vite-replay.log; exit 1; }
           python3 "$tools/browser-test.py" "$root" google-chrome http://127.0.0.1:8081/replay-probe.html || { tail -60 vite-replay.log; exit 1; }
+          node "$tools/prepare-interval.mjs" "$root" --verify-only
       - name: Verify immutable upstream source bytes and exact blob set
         run: node tools/noname-browser-replay/prepare.mjs "$RUNNER_TEMP/noname-native" --verify-only

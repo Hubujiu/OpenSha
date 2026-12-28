@@ -118,6 +118,41 @@ try{
   const out={callbacks,buttons,beforeGlobalId:before,afterGlobalId:lib.status.globalId,history:_status.globalHistory[0].everything.map(e=>({name:e.name,parent:e.parent?.name??null,finished:!!e.finished}))};
   mark("host-probe-trace",out);return out;
  }
+ async function sourceIntervalProbe(){
+  core.setStatus();core.setGame();const {game,_status,get}=core;
+  const source=await import("./native-interval-source.mjs");
+  const elapsed=[],watch=[],actualArgs=[];
+  // Synthetic surrounding UI only: actual DOM nodes and original elapsed/watch callbacks.
+  const u={time3:document.createElement("div"),time:document.createElement("div"),roundmenu:document.createElement("div")},st={},l={config:{watchface:"simple"}};
+  for(let i=0;i<14;i++)u.roundmenu.appendChild(document.createElement("div"));
+  const snapshotWatch=()=>({text:u.time.innerHTML,hour:u.roundmenu.childNodes[13].style.transform,minute:u.roundmenu.childNodes[12].style.transform});
+  mark("interval-probe-input",{name:"exact-arena-source-slices",elapsedDelay:1000,watchDelay:30000,watchface:"simple"});
+  const root=game.createEvent("intervalProbeRoot",false);
+  root.setContent(async event=>{
+   check(event instanceof GameEvent,"native interval probe event missing");
+   source.startElapsed(u,get);source.startWatch(u,get,st,l);
+   const initial=snapshotWatch();watch.push(initial);mark("watch-native-initial",initial);
+   const doomed=setTimeout(()=>{throw Error("timeout cancelled through clearInterval fired");},900);
+   clearInterval(doomed);
+   const argsTimer=setInterval((label,n)=>{
+    const value={label,n,occurrence:actualArgs.length+1};actualArgs.push(value);mark("interval-actual-args",value);
+   },700,"fixture-interval",7);
+   await new Promise(resolve=>{
+    setTimeout(()=>{const value=u.time3.innerHTML;elapsed.push(value);mark("elapsed-native-display",{occurrence:1,value});if(replay.earlyIntervalClear)clearTimeout(u.time3.interval);},1100);
+    setTimeout(()=>clearInterval(argsTimer),1500);
+    setTimeout(()=>{const value=u.time3.innerHTML;elapsed.push(value);mark("elapsed-native-display",{occurrence:2,value});clearTimeout(u.time3.interval);},2100);
+    setTimeout(()=>{const value=snapshotWatch();watch.push(value);mark("watch-native-display",{occurrence:1,value});},31000);
+    setTimeout(()=>{const value=snapshotWatch();watch.push(value);mark("watch-native-display",{occurrence:2,value});if(!replay.leaveIntervalPending)clearInterval(st.timeInterval);resolve();},61000);
+   });
+  });
+  await root.start();
+  equal(elapsed,["0:01","0:02"],"original elapsed timer DOM updates");
+  equal(actualArgs,[{label:"fixture-interval",n:7,occurrence:1},{label:"fixture-interval",n:7,occurrence:2}],"actual repeated timer arguments");
+  check(watch.length===3&&watch.every(x=>x.text&&x.hour&&x.minute),"original watch timer DOM updates missing");
+  check(root.finished&&_status.eventManager.eventStack.length===0,"native interval probe event not finished");
+  const out={elapsed,watch,actualArgs,elapsedHandle:u.time3.interval,watchHandle:st.timeInterval,history:_status.globalHistory[0].everything.map(e=>({name:e.name,parent:e.parent?.name??null,finished:!!e.finished}))};
+  mark("interval-probe-trace",out);return out;
+ }
  const plain=await scenario("phase-before-source");
  const changed=await scenario("recheck-and-index-cancel",{invalidate:true,cancelIndexed:true});
  const fallback=await scenario("source-fallback",{phase:false});
@@ -135,6 +170,7 @@ try{
  equal(committed(fallback),["firstB","aHigh","bIndexed","bIndexed","cTwo","cOne","lastA"],"fallback commits");
  const dynamic=replay?await scenario("native-rng-clock-choice",{randomChoice:true}):null;
  const timerProbe=replay?.controlledTimers?await controlledProbe():null;
+ const intervalProbe=replay?.intervals?await sourceIntervalProbe():null;
  if(replay)lib.announce.unsubscribe("Noname.Game.Event.Changed",observed);
- emit("NATIVE_BROWSER_SCHEDULER_OK",{actual:[plain,changed,fallback],...(replay?{dynamic}:{}),...(timerProbe?{timerProbe}:{}),nativeModules:true,nativeDOMPlayers:true,nativeChoiceResult:true,syntheticSkillsAndScriptedControlInput:true,fullApplicationBootstrap:false});
+ emit("NATIVE_BROWSER_SCHEDULER_OK",{actual:[plain,changed,fallback],...(replay?{dynamic}:{}),...(timerProbe?{timerProbe}:{}),...(intervalProbe?{intervalProbe}:{}),nativeModules:true,nativeDOMPlayers:true,nativeChoiceResult:true,syntheticSkillsAndScriptedControlInput:true,fullApplicationBootstrap:false});
 }catch(e){emit("NATIVE_BROWSER_SCHEDULER_FAIL",{error:String(e),stack:String(e.stack)});}

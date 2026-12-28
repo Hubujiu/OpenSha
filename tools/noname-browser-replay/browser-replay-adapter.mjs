@@ -96,15 +96,15 @@ export async function installReplay(identity,expected=null,options={}){
    return nativeClear(handle);
   });
  }
- if(options.controlledTimers){host=installHostTimer({replaying:!!expected,peek:()=>expected?.entries[pos],mark,fail,active:()=>active,fault:()=>fault,sourceFrames,captureContext:options.captureContext,patch});}
+ if(options.controlledTimers){host=installHostTimer({replaying:!!expected,peek:()=>expected?.entries[pos],mark,fail,active:()=>active,fault:()=>fault,sourceFrames,captureContext:options.captureContext,allowIntervals:options.allowIntervals,maxIntervalOccurrences:options.maxIntervalOccurrences,patch});}
  else{wrapTimer("setTimeout","clearTimeout");wrapTimer("setInterval","clearInterval");wrapTimer("requestAnimationFrame","cancelAnimationFrame");wrapTimer("queueMicrotask",null);}
- function restore(){if(active){active=false;for(const f of swaps.reverse())f();}}
+ function restore(){if(active){active=false;host?.stop();for(const f of swaps.reverse())f();}}
  async function finish(){
   if(fault){restore();throw Error(fault);}
   if(host)transport=host.finish();
   if(expected&&pos!==expected.entries.length){restore();throw Error("unconsumed tape entries "+pos+"/"+expected.entries.length);}
   restore();
-  return {identity,entries,digest:await sha256(json({identity,entries})),scope:options.controlledTimers?"original browser scheduler fixture with controlled host timeouts":"original browser scheduler fixture only",fullMatchAccepted:false};
+  return {identity,entries,digest:await sha256(json({identity,entries})),scope:options.controlledTimers?"original browser scheduler fixture with controlled host timers":"original browser scheduler fixture only",fullMatchAccepted:false};
  }
  return {mark,finish,restore,firstFault:()=>fault,faultDetails:()=>faultDetails,pendingTimers:()=>host?.snapshot()??[],transport:()=>transport};
 }
