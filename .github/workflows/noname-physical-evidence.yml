@@ -1,0 +1,46 @@
+name: Noname physical evidence checker
+on:
+  push:
+    branches: [coord/noname-physical-evidence-gate]
+    paths:
+      - 'tools/noname-source-gate/physical-*.mjs'
+      - 'tools/noname-source-gate/PHYSICAL.md'
+      - '.github/workflows/noname-physical-evidence.yml'
+  pull_request:
+    paths:
+      - 'tools/noname-source-gate/physical-*.mjs'
+      - 'tools/noname-source-gate/PHYSICAL.md'
+      - '.github/workflows/noname-physical-evidence.yml'
+permissions:
+  contents: read
+jobs:
+  physical-evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: /tools/noname-source-gate/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+      - name: Fetch exact existing count-only observation, no source run
+        shell: bash
+        run: |
+          git init "$RUNNER_TEMP/source-count-reference"
+          git -C "$RUNNER_TEMP/source-count-reference" remote add origin https://github.com/Hubujiu/OpenSha.git
+          git -C "$RUNNER_TEMP/source-count-reference" sparse-checkout set --no-cone '/docs/tasks/noname/Native-Identity-Two-Seat-Actual-Observation.json'
+          git -C "$RUNNER_TEMP/source-count-reference" fetch --depth=1 --filter=blob:none origin 4a36656f2c8e20ab8089c3745cfadfed07cbe925
+          git -C "$RUNNER_TEMP/source-count-reference" checkout --detach FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/source-count-reference" hash-object docs/tasks/noname/Native-Identity-Two-Seat-Actual-Observation.json)" = 11df20e8091cea1746565d57e75b998a451c31b7
+      - name: Actual count-only scope and synthetic physical checker controls
+        shell: bash
+        run: |
+          PHYSICAL_GATE_RECEIPT="$RUNNER_TEMP/physical-gate-receipt.json" node tools/noname-source-gate/physical-verify-fixture.mjs "$RUNNER_TEMP/source-count-reference/docs/tasks/noname/Native-Identity-Two-Seat-Actual-Observation.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: physical-gate-receipt
+          path: ${{ runner.temp }}/physical-gate-receipt.json
+          if-no-files-found: error

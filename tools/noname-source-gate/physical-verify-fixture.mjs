@@ -1,0 +1,22 @@
+// SPDX-License-Identifier: GPL-3.0-only
+import assert from 'node:assert/strict';
+import {readFileSync,writeFileSync} from 'node:fs';
+import {checkOraclePhysicalRun,checkCountOnlyAppSummary,PHYSICAL_SOURCE} from './physical-checker.mjs';
+import {runSyntheticControls} from './physical-synthetic-controls.mjs';
+import {gitBlob} from './gate.mjs';
+const bytes=readFileSync(process.argv[2]??'');
+assert.equal(gitBlob(bytes),'11df20e8091cea1746565d57e75b998a451c31b7');
+const sourceSummary=JSON.parse(bytes.toString('utf8'));
+const actual=checkCountOnlyAppSummary(sourceSummary);
+assert.equal(actual.verdict,'hold');assert.equal(actual.productionEligible,false);
+assert.equal(actual.runs.length,2);
+assert(actual.runs.every(r=>r.checkpoints.length===4&&r.checkpoints.every(c=>c.reportedCardCount===161&&c.reportedMissingPhysicalIdCount===0)));
+assert.equal(actual.observedIdentityLists,'unavailable');
+assert(actual.checks.every(c=>c.status==='hold'));
+const forged=structuredClone(sourceSummary);forged.admission.physicalConservationProven=true;
+assert.equal(checkCountOnlyAppSummary(forged).violation.code,'unbacked-count-conservation-claim');
+const synthetic=runSyntheticControls(checkOraclePhysicalRun,PHYSICAL_SOURCE);
+assert.equal(synthetic.total,39);assert.equal(synthetic.rejects,22);assert.equal(synthetic.holds,17);
+const receipt={scope:'actual pinned count-only summary classification and synthetic checker controls; no complete physical source proof',actualSummary:{commit:'4a36656f2c8e20ab8089c3745cfadfed07cbe925',blob:'11df20e8091cea1746565d57e75b998a451c31b7',report:actual},synthetic,forgedCountOnlyClaimRejected:true};
+if(process.env.PHYSICAL_GATE_RECEIPT)writeFileSync(process.env.PHYSICAL_GATE_RECEIPT,JSON.stringify(receipt,null,2)+'\n');
+console.log(JSON.stringify({actualSourceGames:2,actualCountOnlyCheckpoints:8,reportedCount:161,reportedMissingIds:0,actualPhysicalProof:'hold',syntheticControls:39,syntheticRejects:22,syntheticHolds:17,forgedCountClaimRejected:true}));
