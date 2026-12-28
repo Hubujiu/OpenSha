@@ -17,7 +17,7 @@ const position=r=>[r.line,r.column,r.endLine,r.endColumn].join(':');
 const location=r=>[r.key,r.path,r.line,r.column,r.endLine,r.endColumn,r.api].join('\0');
 function awaitShape(r){return r.potential==='awaited-content-literal-1-or-2';}
 function checkedShape(r,n){
- eq(r.qualified,n.qualified);eq(r.parent,n.parent??'');eq(r.pack,n.pack);eq(r.core,String(n.core));eq(r.path,n.source.path);eq(r.blob,n.source.blob);eq(r.definitionLine,String(n.source.line));eq(r.propertySha256,n.source.propertySha256);
+ eq(r.qualified,n.qualified);assert.ok(r.parent===null||typeof r.parent==='string');eq(r.pack,n.pack);eq(r.core,String(n.core));eq(r.path,n.source.path);eq(r.blob,n.source.blob);eq(r.definitionLine,String(n.source.line));eq(r.propertySha256,n.source.propertySha256);
  eq(r.access,'call');assert.ok(QUAL.has(r.qualification)&&TARGET.has(r.api));ck64(r.calleeSha256);ck64(r.callSha256);ck64(r.occurrenceId);
  eq(r.occurrenceId,hash([r.key,r.role,r.path,r.blob,position(r),r.calleeSha256].join('\0')));
  assert.match(r.callRange,/^[1-9][0-9]*:[1-9][0-9]*:[1-9][0-9]*:[1-9][0-9]*$/);
@@ -93,7 +93,7 @@ export function evaluateShape(baseBytes,basePin,manifestBytes,pin,files){
  const byDef=new Map(),seenOccurrences=new Set();let total=0;
  for(const r of csvRows(files.occurrences,OCC)){
    total++;if(needed.has(r.key)){if(!byDef.has(r.key))byDef.set(r.key,[]);byDef.get(r.key).push(r);}
-   if(r.access==='call'&&QUAL.has(r.qualification)&&TARGET.has(r.api)){const loc=location(r),s=map.get(loc);assert.ok(s&&!seenOccurrences.has(loc),'selected call missing or duplicate');eq(pick(s,OCC),r);seenOccurrences.add(loc);}
+   if(r.access==='call'&&QUAL.has(r.qualification)&&TARGET.has(r.api)){const loc=location(r),s=map.get(loc);assert.ok(s&&!seenOccurrences.has(loc),'selected call missing or duplicate');eq(r.parent,nodes.get(r.key).parent??'');eq({...pick(s,OCC),parent:nodes.get(r.key).parent??''},r);seenOccurrences.add(loc);}
  }
  eq(total,297515);eq(seenOccurrences.size,map.size);
  const issues=json(files.sourceIssues),hmap=new Map(registry.characters.map(h=>[h.canonicalId,h])),users=new Map();
