@@ -212,6 +212,25 @@ value or an adjustment possible with the actual armour. The engine also
 checks the live use frame and trigger conditions. The mixed-game regression
 compares the old projection, offered options and encoded commands.
 
+## Payment and response clauses
+
+`OfferBook.lean` contains the checked content declarations for six skills.
+`OfferSpec.lean` proves priority of the first matching clause, membership
+of a forced payment, exclusion of all paid card families, privacy of the
+inspection function, phase limits and the directed distance scope.
+`EquipmentReply.lean` retains the earlier charged-card, equipment-loss,
+damage and draw-span checks. The wire names remain readable in prior
+replay formats. `OfferReplay.lean` reconstructs each prompt, binds its
+index to the selected seat or card and checks the following ledger.
+The comparison covers 192 clause selections, all 1,364 combinations of
+zero to four card families and one reply, and 384 inspection inputs.
+
+`Distribution.lean` checks ordinary deck moves and reshuffles in each
+recorded interval. Its suffix theorem covers the unvisited seats after
+interruption. Later turn draws cannot certify an earlier declined offer.
+The source and destination checks still rely on the independent whole
+ledger validator. Ten legal index substitutions exercise both verifiers.
+
 ## Multi-seat selection and rank history
 
 `SetSpec.lean` covers ordered membership, distinct resources, a price
@@ -221,8 +240,8 @@ and multiple conditions, the color of a charged price and return count.
 available pool. It checks motionless cancellation, the paid prefix, ordered
 draws, release and face-up edits, healing, search settlement, repayment and
 the next rank. A gain listener can interrupt a multi-seat draw. In that
-case only the first draw is required synchronously. The ordinary card
-ledger continues to check all later movements. Six valid-index substitutions
+case the first draw must run synchronously. The distribution certificate
+then binds the remaining recipients and their individual payments. Six valid-index substitutions
 in a real game cover the other seat's offer, both repayments, card selection,
 seat selection and confirmation. The independent comparison adds 8,640
 menus, 210 seating orders, 450 rank relations and 1,521 rank sums.

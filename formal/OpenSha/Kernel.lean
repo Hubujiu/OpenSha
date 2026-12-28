@@ -1,5 +1,5 @@
 import OpenSha.EventBook
-import OpenSha.Xiaoguo
+import OpenSha.EquipmentReply
 import OpenSha.MaterialGate
 import OpenSha.Endowment
 import OpenSha.TrialDeck
@@ -195,11 +195,14 @@ def xiaRestore (s : Frame) (c : Command) (p : Person) :=
     p.general == "msgs-14396-classic" && p.life == 0 && c.kind == 0 && c.choice == 0 &&
     decide ((s.pilot.xiaHarm : Int) >= p.hp)
 
-def manFlip (s : Frame) (c : Command) (p : Person) : Option Nat :=
+def offerFlip (s : Frame) (c : Command) (p : Person) : Option Nat :=
+  let plan := s.generals[s.owner]?.bind fun v =>
+    Offer.book.find? fun a => a.version == v && a.clauses.any (fun row =>
+      row.guard == "noReply" && row.ops.any (·.name == "turnOver"))
   if s.pilot.tag == "manJunReply" && s.prompt == 2 && s.phase == 3 && s.count > 0 &&
-    s.owner != s.actor && s.generals[s.owner]? == some "msgs-3300-classic" &&
+    s.owner != s.actor &&
     (s.people[s.owner]?.map Person.life).getD 2 == 0 && decide (s.people[s.actor]? = some p) &&
-    p.life == 0 && s.flags.contains "msgs-3300-classic/sk-3301" && c.kind == 0 && c.choice+1 == s.count
+    p.life == 0 && plan.any (fun a => s.flags.contains a.key) && c.kind == 0 && c.choice+1 == s.count
   then some s.owner else none
 
 def sunLiuOwner (s : Frame) : Bool :=
@@ -474,7 +477,7 @@ def honorGate (s t : Frame) : Bool :=
 def advances (s t : Frame) (c : Command) : Bool :=
   decide (advance.code.eval [s.revision,t.revision,s.turn,t.turn,s.phase,t.phase,s.owner,t.owner] = 1) &&
   honorGate s t && sunWitness s t c && (s.roles == t.roles) && (s.first == t.first) && usageMatches s t && scheduled s t && deckOrder s t &&
-  (s.people.zip t.people).zipIdx.all (fun (pair,i) => statusMatchesQian (inUse s c) (activeCards s t) pair.1 pair.2 (closingFlip s c pair.1) (xiaFlip s c pair.1) (xiaRestore s c pair.1) (manFlip s c pair.1) (sunLiuFlip s c pair.1) (Chen.flip s t pair.1) (QianShixia.grant s t c i)) &&
+  (s.people.zip t.people).zipIdx.all (fun (pair,i) => statusMatchesQian (inUse s c) (activeCards s t) pair.1 pair.2 (closingFlip s c pair.1) (xiaFlip s c pair.1) (xiaRestore s c pair.1) (offerFlip s c pair.1) (sunLiuFlip s c pair.1) (Chen.flip s t pair.1) (QianShixia.grant s t c i)) &&
   (s.people.zip t.people).all (fun pair => balanced (dealing s t) s.people.length pair.1 pair.2)
 
 /-- The command stream, including forced plays and counterspells, determines
@@ -510,7 +513,7 @@ def accepts (s : Frame) (e : Entry) : Bool :=
   Intent.debitOK s e.next e.action && Inventory.paid s e.next e.action && advances s e.next e.action &&
   decide (Closing.Required s e.next e.action) && decide (Closing.Remembers s e.next e.action) &&
   Verdict.check s e.next && e.next.check && decide (Extends s e) && decide (Issued s e) &&
-  decide (declarationOK s e.next e.action = true ∧ e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true) ∧ supplyTargetsMatch s e = true ∧ sunLiuMatches s e.next e.action = true ∧ Chen.ledgerMatches s e.next e.action = true ∧ PrivateCompare.accepts s e.next e.action = true ∧ YangBorrow.accepts s e.next e.action = true ∧ QianShixia.accepts s e.next e.action = true ∧ MaterialGate.accepts s e.next e.action = true ∧ Xiaoguo.accepts s e.next e.action = true)
+  decide (declarationOK s e.next e.action = true ∧ e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true) ∧ supplyTargetsMatch s e = true ∧ sunLiuMatches s e.next e.action = true ∧ Chen.ledgerMatches s e.next e.action = true ∧ PrivateCompare.accepts s e.next e.action = true ∧ YangBorrow.accepts s e.next e.action = true ∧ QianShixia.accepts s e.next e.action = true ∧ MaterialGate.accepts s e.next e.action = true ∧ EquipmentReply.accepts s e.next e.action = true)
 
 def commit (s : Frame) (e : Entry) : Frame := if accepts s e then e.next else s
 
@@ -530,7 +533,7 @@ structure Transition (s : Frame) (e : Entry) : Prop where
     e.next.draw e.next.discard e.next.transfers ∨ reclaim s e.next = true
   status : ∀ entry ∈ (s.people.zip e.next.people).zipIdx,
     let pair := entry.1
-    statusMatchesQian (inUse s e.action) (activeCards s e.next) pair.1 pair.2 (closingFlip s e.action pair.1) (xiaFlip s e.action pair.1) (xiaRestore s e.action pair.1) (manFlip s e.action pair.1) (sunLiuFlip s e.action pair.1) (Chen.flip s e.next pair.1) (QianShixia.grant s e.next e.action entry.2) = true
+    statusMatchesQian (inUse s e.action) (activeCards s e.next) pair.1 pair.2 (closingFlip s e.action pair.1) (xiaFlip s e.action pair.1) (xiaRestore s e.action pair.1) (offerFlip s e.action pair.1) (sunLiuFlip s e.action pair.1) (Chen.flip s e.next pair.1) (QianShixia.grant s e.next e.action entry.2) = true
   ledger : ∀ pair ∈ s.people.zip e.next.people,
     balanced (dealing s e.next) s.people.length pair.1 pair.2 = true
   closing : Closing.Required s e.next e.action
@@ -540,7 +543,7 @@ structure Transition (s : Frame) (e : Entry) : Prop where
   valid : e.next.Safe
   extensions : Extends s e
   issued : Issued s e
-  converts : declarationOK s e.next e.action = true ∧ e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true) ∧ supplyTargetsMatch s e = true ∧ sunLiuMatches s e.next e.action = true ∧ Chen.ledgerMatches s e.next e.action = true ∧ PrivateCompare.accepts s e.next e.action = true ∧ YangBorrow.accepts s e.next e.action = true ∧ QianShixia.accepts s e.next e.action = true ∧ MaterialGate.accepts s e.next e.action = true ∧ Xiaoguo.accepts s e.next e.action = true
+  converts : declarationOK s e.next e.action = true ∧ e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true) ∧ supplyTargetsMatch s e = true ∧ sunLiuMatches s e.next e.action = true ∧ Chen.ledgerMatches s e.next e.action = true ∧ PrivateCompare.accepts s e.next e.action = true ∧ YangBorrow.accepts s e.next e.action = true ∧ QianShixia.accepts s e.next e.action = true ∧ MaterialGate.accepts s e.next e.action = true ∧ EquipmentReply.accepts s e.next e.action = true
 
 theorem accepts_iff (s : Frame) (e : Entry) : accepts s e = true ↔ Transition s e := by
   simp only [accepts, advances, Bool.and_eq_true, authorizes_iff, Selection.check_iff, Inventory.paid_iff,deckOrder_iff, decide_eq_true_eq, advance_iff,

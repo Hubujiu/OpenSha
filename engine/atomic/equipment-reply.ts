@@ -1,17 +1,19 @@
 import {intervened} from "../impact.ts";
 import type {Frame,Command} from "../kernel.ts";
-import type {YuePending,YueReceipt} from "./h3-yue.ts";
+import type {OfferTicket} from "./offers.ts";
+import {offerAt} from "../skill-dsl/offer-book.ts";
 import {catalog} from "../generated.ts";
-const key="msgs-2224-classic",askTag="xiaoguo",replyTag="xiaoguo-reply";
+const active=(v?:string)=>offerAt("otherEnd",v)?.response==="equipment";
+const askTag="xiaoguo",replyTag="xiaoguo-reply";
 const equal=(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b);
 const basic=(p:Frame["people"][number])=>p.hand.filter(id=>catalog[id][1]===0);
 const gears=(p:Frame["people"][number])=>[...p.hand.filter(id=>catalog[id][1]===3),...p.equipment];
-const owner=(s:Frame,source:number,target:number)=>source!==target&&s.people[source]?.general===key&&s.people[source]?.life===0&&s.people[target]?.life===0&&s.owner===target&&s.phase===5&&!s.pilot.silenced?.includes(source)&&!s.people[target].edits.some(e=>e.kind===2);
-const ticket=(s:Frame,source:number,cost:number):YuePending=>({source,target:s.owner,turn:s.turn,cost});
-const sameTicket=(a:YuePending,b:YuePending)=>a.source===b.source&&a.target===b.target&&a.turn===b.turn&&a.cost===b.cost;
+const owner=(s:Frame,source:number,target:number)=>source!==target&&active(s.people[source]?.general)&&s.people[source]?.life===0&&s.people[target]?.life===0&&s.owner===target&&s.phase===5&&!s.pilot.silenced?.includes(source)&&!s.people[target].edits.some(e=>e.kind===2);
+const ticket=(s:Frame,source:number,cost:number):OfferTicket=>({source,target:s.owner,turn:s.turn,cost});
+const sameTicket=(a:OfferTicket,b:OfferTicket)=>a.source===b.source&&a.target===b.target&&a.turn===b.turn&&a.cost===b.cost;
 const move=(id:number,src:number,dst:number)=>({id,src,dst,bottom:false});
 function frame(s:Frame){
- const p=s.pilot,tag=p.tag,source=s.people.findIndex(x=>x.general===key);
+ const p=s.pilot,tag=p.tag,source=s.people.findIndex(x=>active(x.general));
  if(source<0)return !p.yuePending.length&&!p.yueReceipt.length&&!p.yueMenu.length&&tag!==askTag&&tag!==replyTag;
  if(p.yueReceipt.length>1||p.yuePending.length>1)return false;
  if(p.yueGear){
@@ -34,7 +36,7 @@ function gearPrefix(s:Frame,target:number,id:number){
  const p=s.people[target],held=p.hand.includes(id),stored=!held&&catalog[id][4]==="treasure"?p.storage:[];
  return [...stored.map(card=>move(card,6+4*target,1)),move(id,(held?3:4)+4*target,1)];
 }
-function outcome(s:Frame,t:Frame,q:YuePending,gear:number|null){
+function outcome(s:Frame,t:Frame,q:OfferTicket,gear:number|null){
  const p=t.pilot,r=p.yueReceipt[0];if(!r||p.yueReceipt.length!==1||!sameTicket(q,r)||p.yuePending.length||p.tag===replyTag)return false;
  if(gear===null)return r.branch===2&&r.gear===0&&r.drawStart===0&&r.drawEnd===0&&r.drawAvailable===0&&r.drawn===0&&r.hitIndex===0&&
    (equal(t.people[q.target]?.changes[r.hitIndex],{kind:0,amount:1})||intervened(t,q.source,q.target,1));
@@ -45,10 +47,10 @@ function outcome(s:Frame,t:Frame,q:YuePending,gear:number|null){
  const span=t.transfers.slice(r.drawStart,r.drawEnd),drawn=span.filter(m=>m.src===0&&m.dst===3+4*q.source&&!m.bottom).length;
  return r.drawAvailable===available&&r.drawn===Number(available>0)&&r.drawn===drawn&&span.every(m=>!m.bottom&&(m.src===1&&m.dst===0||m.src===0&&m.dst===3+4*q.source));
 }
-export function yueMatches(s:Frame,t:Frame,c:Command){
+export function equipmentMatches(s:Frame,t:Frame,c:Command){
  if(!frame(s)||!frame(t))return false;
  const a=s.pilot,b=t.pilot,ask=a.tag===askTag,reply=a.tag===replyTag;
- const enteredEnd=t.ticks.some(k=>k.kind===2&&k.value===5),source=t.people.findIndex(p=>p.general===key);
+ const enteredEnd=t.ticks.some(k=>k.kind===2&&k.value===5),source=t.people.findIndex(p=>active(p.general));
  if(b.tag===askTag&&(!enteredEnd||(ask||reply)&&s.turn===t.turn))return false;
  if(!ask&&!reply&&enteredEnd&&owner(t,source,t.owner)&&t.prompt!==0&&basic(t.people[source]).length>0&&b.tag!==askTag)return false;
  if(a.yueGear){

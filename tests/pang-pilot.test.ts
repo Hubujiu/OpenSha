@@ -1,6 +1,6 @@
 import {expect,test} from "nsh/test";
 import {newMatch,encode,legalActions,perspective,submit,trySubmit} from "../engine/index.ts";
-import {deathKey,pang} from "../engine/abilities/msgs-2200.ts";
+import {deathKey,pang} from "./offer-trials.ts";
 import {distance} from "../engine/rules.ts";
 import {load,loadAsync} from "../ui/session.ts";
 import {publicVoiceEvents} from "../ui/hero-voice.ts";

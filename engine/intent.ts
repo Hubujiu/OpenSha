@@ -1,3 +1,5 @@
+import {offerFor,rangeFlag,temporaryRange} from "./skill-dsl/offer-book.ts";
+import type {Offer} from "./skill-dsl/offers.ts";
 import {rankFor,rankRelation,setAction,seatFits,setReady,selectedOrder} from "./skill-dsl/set-book.ts";
 import type {SetAction} from "./skill-dsl/sets.ts";
 import {transferAt} from "./skill-dsl/transfer-book.ts";
@@ -9,8 +11,6 @@ import {meetsThreshold} from "./atomic/history.ts";
 import {huang} from "./abilities/h207-binding.ts";
 import {guo,bique} from "./abilities/guo-binding.ts";
 import {commandHero,musterSkill} from "./abilities/pilot-contract.ts";
-import {cao,feint,closeTo} from "./abilities/cao-binding.ts";
-import {deathKey,pang} from "./abilities/msgs-2200.ts";
 import {rongKey,zhangNi} from "./abilities/rong-binding.ts";
 import { aliasOf,permission,hasPolicy,decide,inRange,rangeModified,cardAllowance } from "./ruleset/permissions.ts";
 import { afterPayment, statQuery, activeName, canInvoke, distanceQuery } from "./ruleset/core.ts";
@@ -172,7 +172,7 @@ export function rangeProfile(s:Frame,a:number,t:number,paid:number[]){
   const base = rule("distance", gap, seats.length-gap, +q.slots.includes("defensive"), +mount);
   const modifiers=s.book.some(r=>r.point==="@distance" || r.point==="@reach" || r.point==="@attackDistance") || rangeModified(s.book);
   const v=modifiers ? afterPayment(rulesView(s),a,p.equipment.filter(i=>!paid.includes(i)).map(i=>catalog[i][0])) : null;
-  const gapValue=p.general===cao && s.flags.includes(closeTo(a,t,s.turn))?1:v?distanceQuery(s.book,v,a,t,base):base;
+  const gapValue=temporaryRange(p.general) && s.flags.includes(rangeFlag(a,t,s.turn))?1:v?distanceQuery(s.book,v,a,t,base):base;
   const wounded=discounted(gapValue,p.general,!s.pilot.silenced?.includes(a),p.hp,p.cap);
   const actual=a===s.owner && s.phase===3?Math.max(1,wounded-s.pilot.range):wounded;
   const count=rangeCredit(s,a),d=count?Math.max(1,actual-count):actual;
@@ -206,6 +206,32 @@ function allows(s: Frame, c: Command, tag: number, a: number, t: number) {
     +blocked,+blocked,+allowed,limited?2:d,allowed?Math.max(range,d):0,+dup);
 }
 
+export function discardableHand(s:Frame,actor:number,target:number){
+  const v=rulesView(s);
+  return s.people[target].hand.filter(id=>!!decide(s.book,v,"@canDiscard",actor,target,
+    {name:catalog[id][0],family:families[catalog[id][1]]},1,0,1));
+}
+export function offerTargets(s:Frame,a:Offer,owner:number){
+  const p=s.people[owner],seats=s.people.map((_,i)=>i).filter(i=>s.people[i].life!==2);
+  return s.people.flatMap((q,t)=>{
+    if(q.life!==0)return [];
+    if(a.target==="woundedSet")return q.hp<q.cap?[t]:[];
+    if(t===owner)return [];
+    if(a.target==="otherHand")return q.hand.length?[t]:[];
+    if(a.target==="other")return [t];
+    if(a.target!=="rangeOwned"||!(q.hand.length+q.equipment.length))return [];
+    const gap=Math.abs(seats.indexOf(t)-seats.indexOf(owner));
+    const base=rule("distance",gap,seats.length-gap,+q.slots.includes("defensive"),+p.slots.includes("offensive"));
+    return distanceQuery(s.book,rulesView(s),owner,t,base)<=(catalog[weapon(p)??-1]?.[5]??1)?[t]:[];
+  });
+}
+export function offerAllowed(s:Frame,a:Offer){
+  const p=s.people[s.owner];
+  return a.when==="action"&&p.general===a.versionKey&&p.life===0&&has(s,p,a.key)&&s.actor===s.owner&&s.phase===3&&
+    (a.limit!=="phase"||!s.flags.includes(a.key))&&
+    (a.spend==="hp"||(a.spend==="attack"?p.hand.some(i=>catalog[i][6]===1):discardableHand(s,s.owner,s.owner).length>0))&&offerTargets(s,a,s.owner).length>0;
+}
+
 function activate(s: Frame, p: Person, name: string) {
   const need=s.prompt===3?"playSlash":s.demand===1?"evade":s.demand===2?"slash":null;
   const ask=need && s.callAllowed && recruitment(visible(s,p,s.actor),p.role===0,need);
@@ -228,7 +254,6 @@ function activate(s: Frame, p: Person, name: string) {
   if(name==="msgs-3338-classic/sk-3339")return has(s,p,name) && s.actor===s.owner && s.phase===3 &&
     p.hand.some(i=>!s.flags.includes(name+"/"+["基本","锦囊","锦囊","装备"][catalog[i][1]])) &&
     s.people.some((t,i)=>t.life===0 && t.hp<t.cap && !s.flags.includes(name+"/done/"+i));
-  if(name==="msgs-3300-classic/sk-3301")return has(s,p,name) && s.actor===s.owner && s.phase===3 && p.hand.length>0 && s.people.some((t,i)=>i!==s.actor && t.life===0);
   const closing=historyPrograms.find(a=>a.close&&a.key===name);
   if(closing)return p.general===closing.versionKey&&has(s,p,name)&&s.actor===s.owner&&s.phase===3&&
     meetsThreshold(closing,s.flags,p.hp,p.cap);
@@ -250,18 +275,9 @@ function activate(s: Frame, p: Person, name: string) {
   if(name==="msgs-263-classic/sk-273")return p.general==="msgs-263-classic" && s.actor===s.owner && p.awakened && p.fields.length>0;
   const group=setAction(name);
   if(group)return setAllowed(s,group);
-  if(name===deathKey){
-    if(p.general!==pang || s.actor!==s.owner || !p.hand.some(i=>catalog[i][6]===1))return false;
-    const seats=s.people.map((_,i)=>i).filter(i=>s.people[i].life!==2),v=rulesView(s);
-    return s.people.some((q,t)=>{
-      if(t===s.actor || q.life!==0 || !(q.hand.length+q.equipment.length))return false;
-      const gap=Math.abs(seats.indexOf(t)-seats.indexOf(s.actor));
-      const base=rule("distance",gap,seats.length-gap,+q.slots.includes("defensive"),+p.slots.includes("offensive"));
-      return distanceQuery(s.book,v,s.actor,t,base)<=(catalog[weapon(p)??-1]?.[5]??1);
-    });
-  }
+  const offer=offerFor(name);
+  if(offer)return offerAllowed(s,offer);
   if(name===bique)return has(s,p,name) && p.general===guo && s.actor===s.owner && s.people.some(t=>t!==p && t.life===0);
-  if(name===feint.key)return p.general===cao && s.actor===s.owner && s.people.some(t=>t!==p && t.life===0 && t.hand.length);
   if(name===rongKey)return p.general===zhangNi && s.actor===s.owner && s.people.some(t=>t!==p && t.life===0);
   if (name.startsWith("rule#")) return s.book.some(r=>activeName(r.id) === name && canInvoke(r,s.actor,rulesView(s),s.flags));
   const program=actionProgram(name);

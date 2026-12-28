@@ -1,7 +1,8 @@
-import type {Effect,Game,Option,Player} from "../model.ts";
-import {pip} from "../cards.ts";
-import {pick} from "../zones.ts";
-import {has} from "./loadout.ts";
+// Independent pre-migration behavior retained only as a test oracle.
+import type {Effect,Game,Option,Player} from "../engine/model.ts";
+import {pip} from "../engine/cards.ts";
+import {pick} from "../engine/zones.ts";
+import {has} from "../engine/abilities/loadout.ts";
 
 export const yueKey="msgs-2224-classic";
 export const xiaoKey="msgs-2224-classic/sk-2227";

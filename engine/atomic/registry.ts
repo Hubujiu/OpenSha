@@ -11,6 +11,8 @@ export type EventCapability = "recordChoice"|"sampleOwned"|"useEquipment"|"shiel
   "ifHandBelow"|"turnOver"|"giveUpTo"|"choose"|"claim"|"take"|"arrangeTop"|"judge"|"turnBonus"|
   "distribute"|"nextPoint"|"again"|"resolveStrike"|"resumeUse";
 
+export type OfferCapability="canDuel"|"forceOwned"|"replyAttack"|"equipmentReply"|"noReply"|"otherFamily"|"usageFlag"|"discardViewed"|"distanceOne"|"hasDodge"|"inspectHand"|"postPriceHigher"|"virtualUse"|"turnTarget";
+
 export type SetCapability="seatOrder"|"release"|"faceUp"|"searchRank"|"priceColor"|"rememberRank"|"multiple"|"divisor"|"returnEqual";
 
 export type TransferCapability="targetRadius"|"giveOther"|"captureUse"|"moveSet"|"banGains"|"extraUse"|"boostNext"|"followAttack";
@@ -24,7 +26,7 @@ export type HistoryCapability = "countUse"|"onCount"|"atClose"|"denyResponse"|"a
 
 export type Capability = Readonly<{
   id:string;
-  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability|ChallengeCapability|InterceptCapability|TransferCapability|SetCapability;
+  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability|ChallengeCapability|InterceptCapability|TransferCapability|SetCapability|OfferCapability;
   reads:readonly string[];
   writes:readonly string[];
   suspends:boolean;
@@ -33,8 +35,36 @@ export type Capability = Readonly<{
 }>;
 
 const definitions:Capability[]=[
+  {id:"filter.canDuel",operation:"canDuel",reads:["life","hand","permissions"],writes:[],suspends:false,
+    contracts:["OpenSha.Offer.first_match"],boundary:"Check duel eligibility after discard reactions and before the virtual use."},
+  {id:"choice.forceOwned",operation:"forceOwned",reads:["hand","equipment","target"],writes:["prompt","continuations"],suspends:true,
+    contracts:["OpenSha.Offer.owned_reply"],boundary:"A compulsory reply selects one physical hand or equipment card from its owner."},
+  {id:"filter.replyAttack",operation:"replyAttack",reads:["reply","face"],writes:[],suspends:false,
+    contracts:["OpenSha.Offer.matched_priority"],boundary:"Classify a discarded attack before testing the life comparison."},
+  {id:"response.equipmentReply",operation:"equipmentReply",reads:["phase","owner","price","hand","equipment"],writes:["prompt","transfers","receipts"],suspends:true,
+    contracts:["OpenSha.Offer.other_end","OpenSha.Offer.exclusive","OpenSha.Offer.only_gear_draws","OpenSha.Offer.no_self"],boundary:"Record an exclusive draw or harm proposal for the paid end window, including nested equipment effects."},
+  {id:"filter.noReply",operation:"noReply",reads:["reply"],writes:[],suspends:false,
+    contracts:["OpenSha.Offer.first_match"],boundary:"An empty optional payment chooses the declared fallback."},
+  {id:"filter.otherFamily",operation:"otherFamily",reads:["shown","hand","family"],writes:[],suspends:false,
+    contracts:["OpenSha.Offer.family_excluded","OpenSha.Offer.delayed_is_trick"],boundary:"Block every family among the public cards, treating delayed tricks as tricks."},
+  {id:"limit.usageFlag",operation:"usageFlag",reads:["phase","owner","flags"],writes:["flags"],suspends:false,
+    contracts:["OpenSha.Offer.pay_once"],boundary:"Charge a phase limit only on confirmation."},
+  {id:"card.discardViewed",operation:"discardViewed",reads:["owner","target","hand","permissions"],writes:["discard","transfers","events"],suspends:true,
+    contracts:["OpenSha.Offer.observed_owned"],boundary:"Discard one still available card from the inspected target hand."},
+  {id:"distance.distanceOne",operation:"distanceOne",reads:["owner","target","turn"],writes:["flags"],suspends:false,
+    contracts:["OpenSha.Offer.range_flag"],boundary:"Bind the directed override to the active owner, target, and turn."},
+  {id:"filter.hasDodge",operation:"hasDodge",reads:["target","hand","face"],writes:[],suspends:false,
+    contracts:["OpenSha.Offer.matched_priority"],boundary:"Inspect the actual hand on resumption after life loss."},
+  {id:"choice.inspectHand",operation:"inspectHand",reads:["owner","target","life","depth","hand"],writes:["prompt","continuations"],suspends:true,
+    contracts:["OpenSha.Offer.only_actor","OpenSha.Offer.observed_owned"],boundary:"Only the paying owner receives the live hand at the matching resume depth."},
+  {id:"filter.postPriceHigher",operation:"postPriceHigher",reads:["owner","target","hp"],writes:[],suspends:false,
+    contracts:["OpenSha.Offer.first_match","OpenSha.Offer.matched_priority"],boundary:"Compare current life after any resulting equipment or recovery steps."},
+  {id:"use.virtualUse",operation:"virtualUse",reads:["owner","target","permissions","anchor"],writes:["use","continuations","modes"],suspends:true,
+    contracts:["OpenSha.Offer.matched_operation"],boundary:"Enter the normal use pipeline with an empty material list and an existing display anchor."},
+  {id:"status.turnTarget",operation:"turnTarget",reads:["owner","target","reply","orientation"],writes:["orientation","edits"],suspends:false,
+    contracts:["OpenSha.Offer.matched_operation"],boundary:"Flip the responding seat only on the declared decline branch."},
   {id:"target.seatOrder",operation:"seatOrder",reads:["owner","seats","selection"],writes:[],suspends:false,
-    contracts:["OpenSha.SelectionSet.order_member","OpenSha.SelectionSet.distinct_owned","OpenSha.Intent.group_owner"],boundary:"Only valid distinct selected seats participate, in clockwise order from the active seat."},
+    contracts:["OpenSha.SelectionSet.order_member","OpenSha.SelectionSet.distinct_owned","OpenSha.Intent.group_owner","OpenSha.Distribution.draw_visits"],boundary:"Only valid distinct selected seats participate, in clockwise order from the active seat."},
   {id:"status.release",operation:"release",reads:["target","linked"],writes:["linked","edits"],suspends:false,
     contracts:["OpenSha.SelectionSet.released"],boundary:"Remove selected links before any of the queued damage effects."},
   {id:"status.faceUp",operation:"faceUp",reads:["target","faceDown"],writes:["faceDown","edits"],suspends:false,

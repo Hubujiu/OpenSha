@@ -1,3 +1,4 @@
+import {runOffer} from "./atomic/offers.ts";
 import {runSet} from "./atomic/sets.ts";
 import {offerImpact,runImpact,runGate} from "./atomic/intercepts.ts";
 import {recordedReply,settleOrder} from "./atomic/records.ts";
@@ -5,7 +6,6 @@ import {runChallenge} from "./atomic/challenges.ts";
 import {distribute,eventChoice,startEvent,eventTurnOver,eventGifts,eventCondition} from "./atomic/events.ts";
 import {runProgram} from "./atomic/actions.ts";
 import {prohibits} from "./atomic/queries.ts";
-import {resolveYue} from "./abilities/h3-yue.ts";
 import {guanStep} from "./abilities/guan.ts";
 import {finishChenReward} from "./abilities/chen-judge-ledger.ts";
 import {chenStep} from "./abilities/h4b-chen.ts";
@@ -31,9 +31,7 @@ import {resolveGuo} from "./abilities/guo-pilot.ts";
 import {xyStep,xyResult,xyTrick} from "./abilities/xi-yang.ts";
 import {lcStep} from "./abilities/li-cheng.ts";
 import {dzStep,dzBefore} from "./abilities/du-zhong.ts";
-import {caoStep} from "./abilities/cao-pilot.ts";
 import {caiStep} from "./abilities/cai-pilot.ts";
-import {resolvePang} from "./abilities/pang-pilot.ts";
 import {pilotStep} from "./abilities/pilot-windows.ts";
 import {resolveRong} from "./abilities/rong.ts";
 import { seizure } from "./abilities/seizure.ts";
@@ -225,7 +223,6 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "gateReply": runGate(g,e); break;
     case "han": hanStep(g,e); break;
     case "sunLiu": sunLiuStep(g,e); break;
-    case "yue": resolveYue(g,e); break;
     case "chen": chenStep(g,e); break;
     case "recordReply": recordedReply(g,e); break;
     case "challenge": runChallenge(g,e); break;
@@ -233,11 +230,10 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "giftOffer": case "replyAllocation": case "finishCapture": case "chooseAllocation":
       runTransfer(g,e);break;
     case "pilot": pilotStep(g,e); break;
-    case "deathChoice": resolvePang(g,e); break;
     case "guo": resolveGuo(g,e); break;
     case "setStep": case "drawExchange": runSet(g,e); break;
     case "cai": caiStep(g,e); break;
-    case "cao": caoStep(g,e); break;
+    case "offer": runOffer(g,e); break;
     case "rong": resolveRong(g,e); break;
     case "selectSkill": selectSkill(g, e); break;
     case "stars": stars(g, e); break;
@@ -311,6 +307,8 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "draw": {
       const start=g.transfers.length;
       if(g.players[e.actor].life!=="dead")draw(g,g.players[e.actor],e.count);
+      if(e.distribution!==undefined)
+        g.visits=[...(g.visits??[]),{id:e.distribution,seat:e.actor,start,stop:g.transfers.length}];
       if(e.chenReward)finishChenReward(g,e.actor,e.count,start);
       break;
     }

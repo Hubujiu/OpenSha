@@ -286,26 +286,20 @@ def raidStep (s : Frame) (e : Entry) :=
       first && u.candidates.all (allowedAim s a) && u.candidates.Nodup && !u.settled
       else u.candidates.isEmpty)
 
-def pangTargets (s : Frame) (p : Person) :=
-  (List.range s.people.length).filter fun i =>
-    match s.people[i]? with
-    | none => false
-    | some q => i != s.owner && q.life == 0 && (!q.hand.isEmpty || !q.equipment.isEmpty) &&
-      Intent.distance s s.owner i p q [] <= Intent.reach s s.owner p []
-
-def pangStep (s : Frame) (e : Entry) :=
+def forcedReplyStep (s : Frame) (e : Entry) :=
   let t := e.next
   let tag := s.pilot.tag
   let a := e.action
   let n := a.choice
   let id := s.pilot.pangCost
   let next := t.pilot.pangCost
-  let own := s.generals[s.owner]? == some "msgs-2200-classic" && s.owner == s.actor
+  let current := s.generals[s.owner]?.bind (fun v => Offer.responseFor v "forceOwned")
+  let own := current.isSome && s.owner == s.actor
   let cancel := privateStep s t && t.prompt == 3 && next == 0
   match s.people[s.actor]? with
   | none => false
   | some p =>
-    if a.kind == 1 && a.name == "msgs-2200-classic/sk-2202" then
+    if a.kind == 1 && (Offer.byKey a.name).any (fun (plan : Offer.Plan) => plan.response == "forceOwned") then
       own && privateStep s t && t.pilot.tag == "pangPay" && next == 0
     else if tag == "pangPay" then
       let costs := p.hand.filter fun i => Targeting.tag (Deck.face i) == 1
@@ -314,14 +308,14 @@ def pangStep (s : Frame) (e : Entry) :=
         | none => cancel
         | some i => privateStep s t && t.pilot.tag == "pangAim" && next == i+1
     else if tag == "pangAim" then
-      let seats := pangTargets s p
+      let seats := (current.map (Intent.offerSeats s s.owner p)).getD []
       own && id > 0 && a.kind == 0 && s.count == seats.length+1 &&
         match seats[n]? with
         | none => cancel
         | some i => t.pilot.tag == "pangReply" && t.actor == i && next == id &&
             t.transfers.take 1 == routes [id-1] (hand s.owner) 1
     else if tag == "pangReply" then
-      let cards := p.hand ++ p.equipment
+      let cards := Offer.forcedPool p.hand p.equipment
       a.kind == 0 && s.actor != s.owner && s.count == cards.length && next == 0 &&
         match cards[n]? with
         | none => false
@@ -850,7 +844,7 @@ def louStep (s : Frame) (e : Entry) :=
 
 def walk (s : Frame) (tickets : Tickets) : List Entry → Bool
   | [] => true
-  | e :: es => louStep s e && xiaStep s e && closingStep s e && mouStep s e && zhenStep s e && chunStep s e && haoStep s e && yizanStep s e && mountedStep s e && commandStep s e && pangStep s e && raidStep s e && allocationStep s e tickets && Transfer.accepts s e.next e.action && walk e.next (issue s e tickets) es
+  | e :: es => louStep s e && xiaStep s e && closingStep s e && mouStep s e && zhenStep s e && chunStep s e && haoStep s e && yizanStep s e && mountedStep s e && commandStep s e && forcedReplyStep s e && raidStep s e && allocationStep s e tickets && Transfer.accepts s e.next e.action && walk e.next (issue s e tickets) es
 
 def biqueName (i : Nat) :=
   let name := Deck.face i

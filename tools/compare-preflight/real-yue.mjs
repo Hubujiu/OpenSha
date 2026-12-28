@@ -5,7 +5,7 @@ import {spawnSync} from "node:child_process";
 import {newMatch,submit,trySubmit,restore,encode,perspective,chooseBotAction,checkState} from "../../engine/index.ts";
 import {pilotIdentity} from "../../standard/hero-pilot.ts";
 import {project,command,certify} from "../../engine/kernel.ts";
-import {yueMatches} from "../../engine/abilities/h3-yue-check.ts";
+import {equipmentMatches as yueMatches} from "../../engine/atomic/equipment-reply.ts";
 import {publicVoiceEvents,heroVoiceQueue} from "../../ui/hero-voice.ts";
 const version="msgs-2224-classic",mode=pilotIdentity(5,version),dir=".nsh/verify/yue";
 const sha=x=>createHash("sha256").update(x).digest("hex"),hostOnly=process.argv.includes("--host-only");
@@ -50,7 +50,7 @@ function run(seed,variant){
   const g=m.state,q=g.prompt,before=project(g),tag=before.pilot.tag,a=decide(g,variant),cm=command(a);
   const isAsk=tag==="xiaoguo",reply=tag==="xiaoguo-reply";
   if(isAsk||reply){
-   assert.equal(q.kind,"pick");const source=isAsk?q.actor:g.yuePending.source,target=g.turn.seat;
+   assert.equal(q.kind,"pick");const source=isAsk?q.actor:g.offerCost.source,target=g.turn.seat;
    assert.notEqual(source,target);assert.equal(g.players[source].general.versionKey,version);assert.equal(g.turn.phase,"end");
    const expected=isAsk?g.players[source].hand.filter(id=>g.scenario.cards[id].family==="基本"):[...g.players[target].hand.filter(id=>g.scenario.cards[id].family==="装备"),...Object.values(g.players[target].equipment)];
    assert.deepEqual(q.options.slice(0,-1).map(o=>o.card),expected);assert.deepEqual(before.pilot.yueMenu,expected);

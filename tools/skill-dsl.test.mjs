@@ -131,6 +131,7 @@ test("atomic lowering keeps suspension boundaries and host-specific no-ops expli
     "countUse","onCount","atClose","denyResponse","addUseDamage","reduceDistance","allNear","ignoreArmor","moreTargets",
     "confirmAction","selectCards","selectTargets","payCards","giftCards","store",
     "duel","progress","chooseSuit","sampleHand","moveCard","revealCard","differentSuit",
+    "canDuel","forceOwned","replyAttack","equipmentReply","noReply","otherFamily","usageFlag","discardViewed","distanceOne","hasDodge","inspectHand","postPriceHigher","virtualUse","turnTarget",
     "seatOrder","release","faceUp","searchRank","priceColor","rememberRank","multiple","divisor","returnEqual",
     "targetRadius","giveOther","captureUse","moveSet","banGains","extraUse","boostNext","followAttack",
     "distanceCredit","payOr","adjustHit","discardSlot","hitGuard","banMaterials",

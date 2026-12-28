@@ -107,7 +107,7 @@ export function commitSet(g:Game,e:Cursor){
       case "each":
         for(const target of order){
           if(op[1]==="damage")after.push({kind:op[1],source:actor,target,damage:op[2],nature:op[3],spread:op[4]});
-          else if(op[1]==="draw")after.push({kind:op[1],actor:target,count:op[2]});
+          else if(op[1]==="draw")after.push({kind:op[1],actor:target,count:op[2],distribution:a.id});
           else after.push({kind:op[1],actor:target,amount:op[2]});
         }
         break;

@@ -25,6 +25,7 @@ export function installedBindings(program, root, skills, atomicNames) {
   const catalog = value('content/hero-catalog.ts', 'heroCatalog');
   const queries = value('content/skill-queries.ts', 'skillQueries');
   const actions = value('content/skill-actions.ts', 'skillActions');
+  const offers = value('content/skill-offers.ts', 'skillOffers');
   const sets = value('content/skill-sets.ts', 'skillSets');
   const transfers = value('content/skill-transfers.ts', 'skillTransfers');
   const intercepts = value('content/skill-intercepts.ts', 'skillIntercepts');
@@ -48,6 +49,38 @@ export function installedBindings(program, root, skills, atomicNames) {
     const custom = profile.identity.rulePack ? JSON.parse(profile.identity.rulePack).rules : [];
     for (const skill of hero.skills) for (const [index, id] of skill.dslRuleIds.entries()) {
       if ((skill.dslRuleSchemas?.[index] ?? skill.dslSchema) === 3) {
+        const offer = offers.find(a => a.id === id);
+        if (offer) {
+          const {key,versionKey,when,response,spend,limit,target,cases} = offer;
+          if (key !== skill.key || versionKey !== hero.versionKey) throw new Error('Foreign offer ' + id);
+          const names = new Set(['announce','ask','selectTargets','confirmAction']);
+          if (limit === 'phase') names.add('usageFlag');
+          if (spend === 'hp') names.add('loseHp');
+          else if (spend !== 'none') { names.add('selectCards'); names.add(spend === 'show' ? 'revealCard' : 'payCards'); }
+          if (target === 'woundedSet') names.add('seatOrder');
+          if (response !== 'none') names.add(response === 'inspect' ? 'inspectHand' : response === 'equipment' ? 'equipmentReply' : response);
+          for (const [guard,...ops] of cases) {
+            if (guard !== 'always') names.add(guard === 'higherHp' ? 'postPriceHigher' : guard);
+            for (const [op] of ops) names.add(op === 'virtual' ? 'virtualUse' : op === 'turnOver' ? 'turnTarget' : op);
+          }
+          if (!cases.length || [...names].some(n => !atomicNames.has(n))) throw new Error('Unknown offer operation ' + id);
+          const module = source('engine/atomic/offers.ts');
+          const functions = when === 'action' ? ['activeOffers','activateOffer','choose','pay'] :
+            when === 'afterDamage' ? ['damageOffer','showPrice'] :
+            when === 'ownerEnd' ? ['resumeOffer','group'] : ['queueEndOffers','openEnd','pay'];
+          if (response === 'inspect') functions.push('resumeOffer');
+          if (response === 'otherFamily') functions.push('requestFamily','familyMenu','answerFamily');
+          if (response === 'equipment' || response === 'forceOwned') functions.push('ask','replyCards');
+          const dispatchers = [...functions,'runOffer','settle'].map(name => {
+            const fn = module.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === name && n.body?.statements.length);
+            if (!fn) throw new Error('Missing offer dispatcher ' + name);
+            return {...location(root,fn),function:name};
+          });
+          if (!evidence.has(key)) evidence.set(key, []);
+          evidence.get(key).push({id,point:when,operations:[...names].sort(),origin:'content/skill-offers.ts',
+            dispatcher:dispatchers[0],continuations:dispatchers.slice(1)});
+          continue;
+        }
         const group = sets.find(a => a.id === id);
         if (group) {
           const {key, versionKey, form, body} = group;

@@ -1,3 +1,4 @@
+import OpenSha.OfferBook
 import OpenSha.SetBook
 import OpenSha.TransferBook
 import OpenSha.InterceptBook
@@ -330,8 +331,7 @@ theorem reach_positive (s : Frame) (a : Nat) (p : Person) (paid : List Nat) :
     1 ≤ reach s a p paid := Ruleset.Modifiers.distance_positive _ _ _ _ _ (by decide) _
 
 def distance (s : Frame) (a t : Nat) (p q : Person) (paid : List Nat) : Int :=
-  if p.general == "msgs-3833-classic" && a == s.owner &&
-    s.flags.contains ("feint/" ++ toString a ++ "/" ++ toString t ++ "/" ++ toString s.turn) then 1 else
+  if Offer.book.any (fun x => Offer.ownerRange p.general x a s.owner s.flags t s.turn) then 1 else
   let seats := living s
   let i := seats.idxOf a
   let j := seats.idxOf t
@@ -538,6 +538,35 @@ def challengeOffers (s : Frame) (p : Person) (a : Challenge.Plan) :
         if Challenge.allowed a (q.life == 0) (i != s.owner) (s.flags.contains (Challenge.mark a i))
             peer (decide (q.hp > p.hp)) near then some (price,paid,i) else none
 
+def offerSeats (s : Frame) (actor : Nat) (p : Person) (a : Offer.Plan) :=
+  (List.range s.people.length).filter fun i =>
+    s.people[i]?.any fun q => q.life == 0 &&
+      if a.target == "woundedSet" then decide (q.hp < (q.cap : Int))
+      else i != actor && (a.target == "other" || a.target == "otherHand" && !q.hand.isEmpty ||
+        a.target == "rangeOwned" && (!q.hand.isEmpty || !q.equipment.isEmpty) &&
+          distance s actor i p q [] <= reach s actor p [])
+
+def discardableHand (s : Frame) (actor target : Nat) : List Nat :=
+  let cards := (s.people[target]?.map Person.hand).getD []
+  if !(s.book.any (·.point == "@canDiscard")) then cards else
+    cards.filter fun id =>
+      let n := Deck.face id
+      let e := Ruleset.Signal.mk "@canDiscard" actor (some target) n (family n) 1 none
+      decide (Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length) s.rulesView e ⟨0,1⟩ 1 = 1)
+
+def offerReady (s : Frame) (p : Person) (a : Offer.Plan) :=
+  a.timing == "action" && p.general == a.version && s.actor == s.owner && has s s.owner p a.key &&
+    s.phase == 3 && p.life == 0 && Offer.unused a s.flags &&
+    (a.spend == "hp" || (if a.spend == "attack" then p.hand.any (fun id => tag (Deck.face id) == 1)
+      else !(discardableHand s s.owner s.owner).isEmpty)) &&
+    !(offerSeats s s.owner p a).isEmpty
+
+theorem offer_authority {s : Frame} {p : Person} {a : Offer.Plan} (ok : offerReady s p a) :
+    s.actor = s.owner ∧ p.general = a.version ∧ has s s.owner p a.key ∧ Offer.unused a s.flags := by
+  simp only [offerReady, Bool.and_eq_true, beq_iff_eq] at ok
+  obtain ⟨⟨⟨⟨⟨⟨⟨⟨_,hv⟩,ho⟩,hk⟩,_⟩,_⟩,hu⟩,_⟩,_⟩ := ok
+  exact ⟨ho,hv,hk,hu⟩
+
 def activate (s : Frame) (p : Person) (name : String) :=
   if s.prompt = 5 then canAsk s p name
   else if canAsk s p name then true
@@ -550,8 +579,6 @@ def activate (s : Frame) (p : Person) (name : String) :=
      else (name == "msgs-3338-classic/sk-3339" && has s s.actor p name && s.actor == s.owner && s.phase == 3 &&
        p.hand.any (fun i => !s.flags.contains (name ++ "/" ++ (["基本","锦囊","锦囊","装备"][(Deck.card i).family]?).getD "")) &&
        s.people.zipIdx.any (fun (t,i) => t.life == 0 && t.hp < (t.cap : Int) && !s.flags.contains (name ++ "/done/" ++ toString i))) ||
-       (name == "msgs-3300-classic/sk-3301" && has s s.actor p name && s.actor == s.owner && s.phase == 3 &&
-       !p.hand.isEmpty && s.people.zipIdx.any (fun (t,i) => i != s.actor && t.life == 0)) ||
        (UseHistory.book.any (fun a => a.key == name && a.versionKey == p.general &&
          has s s.actor p name && s.actor == s.owner && s.phase == 3 && UseHistory.ready a s.flags p.hp.toNat p.cap)) ||
        (name == "msgs-3101-classic/sk-3103" && p.general == "msgs-3101-classic" && s.actor == s.owner && s.phase == 3) ||
@@ -572,12 +599,7 @@ def activate (s : Frame) (p : Person) (name : String) :=
        (name == "msgs-3120-classic/sk-3123" && p.general == "msgs-3120-classic" && s.actor == s.owner && s.phase == 3 && p.awakened && !p.fields.isEmpty &&
         s.people.any (fun t => t.life == 0 && (!t.equipment.isEmpty || !t.delays.isEmpty))) ||
        (name == "msgs-263-classic/sk-273" && p.general == "msgs-263-classic" && s.actor == s.owner && p.awakened && !p.fields.isEmpty) ||
-       (name == "msgs-2200-classic/sk-2202" && p.general == "msgs-2200-classic" &&
-         s.actor == s.owner && p.hand.any (fun i => tag (Deck.face i) == 1) &&
-         s.people.zipIdx.any (fun (q,t) => t != s.actor && q.life == 0 &&
-           (!q.hand.isEmpty || !q.equipment.isEmpty) && distance s s.actor t p q [] <= reach s s.actor p [])) ||
-       (name == "msgs-3833-classic/sk-3845" && p.general == "msgs-3833-classic" &&
-        s.actor == s.owner && s.people.zipIdx.any (fun (q,t) => t != s.actor && q.life == 0 && !q.hand.isEmpty)) ||
+       (Offer.byKey name).any (offerReady s p) ||
        (SelectionSet.action name).any (groupReady s p) ||
        s.book.any fun r => name == activatedName r.id && canInvoke s r.id)
 

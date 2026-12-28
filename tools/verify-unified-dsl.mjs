@@ -1,3 +1,5 @@
+import {offerPrograms} from "../engine/skill-dsl/installed.ts";
+import {branchOf,distinctFamily,inspected} from "../engine/skill-dsl/offer-book.ts";
 import {setPrograms} from "../engine/skill-dsl/installed.ts";
 import {rankFor,rankRelation,searchNumber,selectedOrder,setMenu} from "../engine/skill-dsl/set-book.ts";
 import {transferPrograms} from "../engine/skill-dsl/installed.ts";
@@ -256,6 +258,25 @@ for(let limit=1;limit<=6;limit++){
   }
 }
 
+for(const a of offerPrograms)for(let mask=0;mask<32;mask++){
+  const bits=Array.from({length:5},(_,i)=>!!(mask&(1<<i)));
+  const [replyAttack,higherHp,canDuel,noReply,hasDodge]=bits;
+  add({domain:"offerBranch",id:a.id,bits},()=>{
+    const index=branchOf(a,{replyAttack,higherHp,canDuel,noReply,hasDodge});
+    const [, ...ops]=a.cases[index];
+    const operations=ops.map(([name,arg,amount])=>[name,[typeof arg==="string"?arg:"",
+      typeof arg==="number"?arg:typeof amount==="number"?amount:0]]);
+    return {index,operations};
+  });
+}
+for(let n=0;n<=4;n++)for(let mask=0;mask<4**n;mask++)for(const reply of [0,1,2,3]){
+  const spent=Array.from({length:n},(_,i)=>(mask>>>(2*i))&3);
+  add({domain:"offerFamily",spent,reply},()=>distinctFamily(spent,reply));
+}
+for(let actor=0;actor<8;actor++)for(let viewer=0;viewer<8;viewer++)
+  for(const live of [true,false])for(const hand of [[],[7],[76,52,140,32]]){
+    add({domain:"offerView",actor,viewer,live,hand},()=>inspected(actor,viewer,live,hand));
+  }
 for(const version of [...setPrograms.filter(a=>a.form==="rankUse").map(a=>a.versionKey),"unbound"])
   for(let previous=0;previous<=14;previous++)for(let current=0;current<=14;current++)
     add({domain:"rankHistory",version,previous,current},()=>rankRelation(rankFor(version),previous,current));
@@ -422,7 +443,7 @@ writeFileSync(auditPath,["import OpenSha","import OpenSha.Unified","import OpenS
   "    | some info => unless info.isTheorem do throwError \"Contract is not a theorem: {name}\"",
   "    | none => throwError \"Missing contract: {name}\"",
   "  for (name, info) in env.constants do",
-  "    if ((`OpenSha.Unified).isPrefixOf name || (`OpenSha.UnifiedLowering).isPrefixOf name || (`OpenSha.UseHistory).isPrefixOf name || (`OpenSha.EventProgram).isPrefixOf name || (`OpenSha.Challenge).isPrefixOf name || (`OpenSha.Intercept).isPrefixOf name || (`OpenSha.Transfer).isPrefixOf name || (`OpenSha.SelectionSet).isPrefixOf name || required.contains name) && info.isTheorem then",
+  "    if ((`OpenSha.Unified).isPrefixOf name || (`OpenSha.UnifiedLowering).isPrefixOf name || (`OpenSha.UseHistory).isPrefixOf name || (`OpenSha.EventProgram).isPrefixOf name || (`OpenSha.Challenge).isPrefixOf name || (`OpenSha.Intercept).isPrefixOf name || (`OpenSha.Transfer).isPrefixOf name || (`OpenSha.SelectionSet).isPrefixOf name || (`OpenSha.Offer).isPrefixOf name || (`OpenSha.Distribution).isPrefixOf name || required.contains name) && info.isTheorem then",
   "      let axioms ← collectAxioms name","      for ax in axioms do",
   "        unless #[`propext, `Classical.choice, `Quot.sound].contains ax do",
   "          throwError \"Untrusted axiom {ax} in {name}\"",
@@ -454,7 +475,7 @@ for(let i=0;i<rows.length;i++){
 const report={schemaVersion:1,counts,total:rows.length,routingMoves,contracts,
   claim:"Finite differential observations; not a proof of all TypeScript executions.",
   paths:["engine/health.ts","engine/usage.ts","engine/ledger.ts","engine/match.ts","engine/skill-dsl/compiler.ts","engine/atomic/lower.ts","engine/atomic/actions.ts","engine/atomic/queries.ts","engine/atomic/events.ts",
-    "engine/atomic/sets.ts","engine/atomic/set-check.ts","engine/skill-dsl/set-book.ts","engine/atomic/history.ts","engine/atomic/transfers.ts","engine/atomic/transfer-check.ts","engine/skill-dsl/transfer-book.ts","engine/atomic/intercepts.ts","engine/skill-dsl/intercept-book.ts","engine/atomic/challenges.ts","engine/atomic/records.ts","engine/ruleset/core.ts","engine/ruleset/permissions.ts","engine/intent.ts"]};
+    "engine/atomic/offers.ts","engine/atomic/offer-check.ts","engine/atomic/distribution.ts","engine/skill-dsl/offer-book.ts","engine/atomic/sets.ts","engine/atomic/set-check.ts","engine/skill-dsl/set-book.ts","engine/atomic/history.ts","engine/atomic/transfers.ts","engine/atomic/transfer-check.ts","engine/skill-dsl/transfer-book.ts","engine/atomic/intercepts.ts","engine/skill-dsl/intercept-book.ts","engine/atomic/challenges.ts","engine/atomic/records.ts","engine/ruleset/core.ts","engine/ruleset/permissions.ts","engine/intent.ts"]};
 writeFileSync(resolve(work,"differential.json"),JSON.stringify(report,null,2)+"\n");
 console.log("Matched "+rows.length+" independent Lean/host observations: "+JSON.stringify(counts));
 console.log("Checked "+routingMoves+" physical transfers and actual reply rollback/cold recovery.");

@@ -1,5 +1,5 @@
 import {nativeSkills} from "../engine/abilities/pilot-contract.ts";
-import {pangSkills} from "../engine/abilities/msgs-2200.ts";
+import {riding} from "../content/skill-offers.ts";
 import {rongSkills} from "../engine/abilities/rong-binding.ts";
 import { pip } from "../engine/cards.ts";
 import type { Card, Role, Seat } from "../engine/cards.ts";
@@ -13,7 +13,7 @@ export const objective: Record<Role, string> = {
   主公: "消灭所有反贼和内奸", 忠臣: "保护主公，清除反贼和内奸",
   反贼: "击败主公", 内奸: "活到最后，与主公单挑获胜",
 };
-const pilotSkills=[...rongSkills,...nativeSkills,...pangSkills];
+const pilotSkills=[...rongSkills,...nativeSkills,{key:riding.bindTo.skill.name,title:riding.title}];
 export const skillTitle=(key:string)=>pilotSkills.find(s=>s.key===key)?.title??key;
 export const skills: Record<string,string> = {
   ...heroSkillText,

@@ -1,3 +1,4 @@
+import {checkOfferChoices} from "./offer-controls.mjs";
 import {trackPilot,reportPilot} from "./hero-evidence.mjs";
 // #37 identity-only cases, using #24's original engine and Lean runner.
 import {spawnSync} from "node:child_process";
@@ -48,6 +49,7 @@ for(const [version,mode,decide,seeds,branches] of [
     assert.equal(encode(load(encode(m))),encode(m));
     console.log(version,seed,m.state.revision,[...seen],count);
     if(mode===simaMode)checkOrderedChoices(trace);
+    if(mode===caoMode&&seed===2)checkOfferChoices(trace,"inspection",[[6,"target"],[7,"inspect"],[12,"seats"],[13,"seats"],[14,"seats"]]);
     const bad=structuredClone(trace);
     if(mode===caiMode){
       assert.equal(bad.moves[caiChoice].action.kind,0);

@@ -356,7 +356,41 @@ structure SetTicket where
   targets : List Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
+structure OfferWindow where
+  id : Nat
+  stage : String
+  owner : Nat
+  target : Nat
+  paid : List Nat
+  menu : List Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure DrawTask where
+  id : Nat
+  seat : Nat
+  count : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure DistributionVisit where
+  id : Nat
+  seat : Nat
+  start : Nat
+  stop : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure Inspection where
+  id : Nat
+  actor : Nat
+  target : Nat
+  turn : Nat
+  depth : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
 structure Pilot where
+  queuedDraws? : Option (List DrawTask) := none
+  visits? : Option (List DistributionVisit) := none
+  offer? : Option OfferWindow := none
+  inspection? : Option Inspection := none
   group? : Option SetTicket := none
   transfer? : Option TransferTicket := none
   declaration : Option Declaration := none

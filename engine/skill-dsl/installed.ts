@@ -28,3 +28,7 @@ export const transferPrograms=compileTransfers(skillTransfers);
 import {skillSets} from "../../content/skill-sets.ts";
 import {compileSets} from "./sets.ts";
 export const setPrograms=compileSets(skillSets);
+
+import {skillOffers} from "../../content/skill-offers.ts";
+import {compileOffers} from "./offers.ts";
+export const offerPrograms=compileOffers(skillOffers);

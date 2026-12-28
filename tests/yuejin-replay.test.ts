@@ -6,7 +6,7 @@ import {pilotIdentity} from "../standard/hero-pilot.ts";
 import {contestById} from "../standard/contest.ts";
 import {checkScenario} from "../engine/cards.ts";
 import {decideYue,fourthAt} from "./yuejin-policy.ts";
-import {yueKey as key} from "../engine/abilities/msgs-2224.ts";
+import {yueKey as key} from "./offer-trials.ts";
 
 test("[sk-2227] version scope excludes namesakes, national mode and ranked",()=>{
   expect(()=>pilotIdentity(5,"乐进")).toThrow();

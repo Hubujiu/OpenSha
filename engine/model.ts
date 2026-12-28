@@ -268,7 +268,7 @@ export type Effect =
   | { kind: "show"; actor: Seat; card: CardId; source: Seat; cause: CardId }
   | { kind: "take"; actor: Seat; target: Seat; card: CardId | null; obtain: boolean }
   | { kind: "discard"; actor: Seat; card: CardId }
-  | { kind: "draw"; actor: Seat; count: number; chenReward?:boolean }
+  | { kind: "draw"; actor: Seat; count: number; chenReward?:boolean; distribution?:number }
   | { kind: "heal"; actor: Seat; amount: number }
   | { kind: "market"; actor: Seat; card: CardId }
   | { kind: "skill"; actor: Seat; name: string }
@@ -280,7 +280,7 @@ export type Effect =
       look?: number; keep?: number; title?: string; repeat?:boolean }
   | import("./atomic/events.ts").EventEffect
   | import("./atomic/intercepts.ts").GateStep
-  | import("./abilities/h3-yue.ts").YueStep
+  | import("./atomic/offers.ts").OfferStep
   | import("./abilities/raid-window.ts").RaidEffect
   | import("./abilities/pilot-windows.ts").PilotEffect
   | import("./abilities/h207.ts").Choice
@@ -290,11 +290,9 @@ export type Effect =
   | import("./abilities/msgs-2828.ts").BingEffect
   | import("./abilities/deng.ts").DengEffect
   | import("./abilities/du-zhong.ts").DZStep
-  | import("./abilities/pang-pilot.ts").DeathChoice
   | import("./abilities/guo-pilot.ts").GuoStep
   | import("./atomic/sets.ts").SetStep
   | import("./abilities/cai-pilot.ts").CaiStep
-  | import("./abilities/cao-pilot.ts").CaoStep
   | import("./abilities/rong.ts").RongChoice
   | { kind: "selectSkill"; name: string; actor: Seat; cards: CardId[]; targets: Seat[] }
   | { kind: "gift"; actor: Seat; target: Seat; cards: CardId[] }
@@ -349,8 +347,9 @@ export type GameEvent = EventData & { seq: number; turn: number };
 
 import type {XiaState} from "./abilities/h4b-xia-binding.ts";
 export interface Game {
-  yuePending?:import('./abilities/h3-yue.ts').YuePending;
-  yueReceipt?:import('./abilities/h3-yue.ts').YueReceipt;
+  offerCost?:import('./atomic/offers.ts').OfferTicket;
+  visits?:{id:number;seat:number;start:number;stop:number}[];
+  offerProof?:import('./atomic/offers.ts').OfferReceipt;
   materialGate?:import("./atomic/intercepts.ts").Gate;
   yangBorrowClosed?:number[];
   yangDamage?:DamageRecord[];
@@ -396,7 +395,7 @@ export interface Game {
   xi3956?:import("./abilities/msgs-3956.ts").XiState;
   lcTraps?:readonly {actor:number;card:number;name:string}[];
   cai?:import("./abilities/msgs-3807.ts").Cai3807;
-  feint3833?:{actor:number;target:number;turn:number;depth:number};
+  inspection?:{id:number;actor:number;target:number;turn:number;depth:number};
   rongResult?:{target:number;branch:string};
   rongSkips?:number[];
   atlasRank?: number;
@@ -438,7 +437,7 @@ export interface Game {
   bonuses: number;
   transfers: Transfer[];
   haoReceipts?: HandReceipt[];
-  manDecision?:import("./abilities/msgs-3300.ts").ManDecision;
+  offerDecision?:import("./atomic/offers.ts").OfferDecision;
   initialOrder: number[];
   ticks: Tick[];
   deaths: {victim:Seat; credit:Seat | null; start:number; stop:number}[];

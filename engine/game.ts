@@ -1,7 +1,7 @@
 import {orderBoundary} from "./atomic/records.ts";
 import {eventRules} from "./atomic/events.ts";
 import {skipPhase} from "./atomic/queries.ts";
-import {queueYuePilot} from "./abilities/h3-yue.ts";
+import {damageOffer,queueEndOffers,resumeOffer} from "./atomic/offers.ts";
 import {guanPhase} from "./abilities/guan.ts";
 import {closeWards} from "./atomic/challenges.ts";
 import {offerGate} from "./atomic/intercepts.ts";
@@ -23,7 +23,6 @@ import {startGuo} from "./abilities/guo-pilot.ts";
 import {xyOpen} from "./abilities/xi-yang.ts";
 import {phaseLC,damageLC} from "./abilities/li-cheng.ts";
 import {dzPhase} from "./abilities/du-zhong.ts";
-import {caoWindow} from "./abilities/cao-pilot.ts";
 import {askCai} from "./abilities/cai-pilot.ts";
 import {visitPhase} from "./phase-hooks.ts";
 import {mouCaoPlay} from "./abilities/h4b-mou-cao.ts";
@@ -222,7 +221,7 @@ function enter(g: Game, phase: Phase, checked = false) {
   }
   afterDiscard();
   if(phase==="end"){endHan(g);endDiscardSunLiu(g);}
-  if(phase==="end")queueYuePilot(g);
+  if(phase==="end")queueEndOffers(g);
 }
 
 function phaseBody(g: Game, phase: Phase) {
@@ -278,9 +277,10 @@ function advance(g: Game) {
     if(g.h109c)fumanUse(g);
     if(g.h108a && g.stack.at(-1)?.kind!=="sun")sunWindow(g);
     if(g.prompt)break;
+    if(!g.prompt)damageOffer(g);
     if(!g.prompt)windowA(g);
     if(!g.prompt && g.stack.at(-1)?.kind==="rescue")askCai(g);
-    if(!g.prompt && (g.feint3833 || g.stack.at(-1)?.kind==="phaseBody"))caoWindow(g);
+    if(!g.prompt && (g.inspection || g.stack.at(-1)?.kind==="phaseBody"))resumeOffer(g);
     if(!g.prompt && g.stack.at(-1)?.kind==="afterDamage")damageLC(g);
     if(!g.prompt && g.stack.at(-1)?.kind==="phaseBody")phaseLC(g);
     if(g.prompt)break;
@@ -356,7 +356,8 @@ function fork(g: Game): Game {
     ...(g.haoReceipts?{haoReceipts:[]}:{}),
     ...(g.chenJournal?{chenJournal:[]}:{}),
     ...(g.awakeningProof?{awakeningProof:undefined}:{}),
-    ...(g.yueReceipt?{yueReceipt:undefined}:{}),
+    ...(g.visits?{visits:undefined}:{}),
+    ...(g.offerProof?{offerProof:undefined}:{}),
     ...(g.materialGate?{materialGate:{...g.materialGate,...(g.materialGate.ban?{ban:{...g.materialGate.ban}}:{})}}:{}),
     ...(g.compareOutcome?{compareOutcome:undefined}:{}),
     ...(g.qianShieldReceipt?{qianShieldReceipt:undefined}:{}),

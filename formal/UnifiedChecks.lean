@@ -1,3 +1,4 @@
+import OpenSha.OfferBook
 import OpenSha.SetBook
 import OpenSha.TransferBook
 import OpenSha.InterceptBook
@@ -101,6 +102,25 @@ def rejected : Json := Json.mkObj [("accepted", toJson false)]
 def process (json : Json) : Except String Json := do
   let domain ← json.getObjValAs? String "domain"
   match domain with
+  | "offerBranch" =>
+    let id ← json.getObjValAs? Nat "id"
+    let bits ← json.getObjValAs? (List Bool) "bits"
+    let some a := Offer.book.find? (·.id == id) | return rejected
+    let [atk,higher,duel,noReply,dodge] := bits | return rejected
+    let f := Offer.Facts.mk atk higher duel noReply dodge
+    let some clause := Offer.selected a f | return rejected
+    return accepted (Json.mkObj [("index",toJson (Offer.branch a f)),
+      ("operations",toJson (clause.ops.map (fun op => (op.name,op.arg,op.amount))))])
+  | "offerFamily" =>
+    let spent ← json.getObjValAs? (List Nat) "spent"
+    let reply ← json.getObjValAs? Nat "reply"
+    return accepted (toJson (Offer.otherFamily spent reply))
+  | "offerView" =>
+    let actor ← json.getObjValAs? Nat "actor"
+    let viewer ← json.getObjValAs? Nat "viewer"
+    let live ← json.getObjValAs? Bool "live"
+    let hand ← json.getObjValAs? (List Nat) "hand"
+    return accepted (toJson (Offer.observation actor viewer live hand))
   | "rankHistory" =>
     let n ← json.getObjValAs? Nat "current"
     let p ← json.getObjValAs? Nat "previous"

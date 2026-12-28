@@ -21,7 +21,7 @@ function neutral(s:Frame,t:Frame){
         eq(q.hand,p.hand)&&eq(q.equipment,p.equipment)&&eq(q.storage,p.storage)&&eq(q.delays,p.delays);
     });
 }
-function selection(s:Frame,a:SetAction,w:Receipt){
+export function selection(s:Frame,a:SetAction,w:Receipt){
   if(w.stage!=="select"||s.actor!==w.owner||w.count!==0||s.prompt!==2||!setAllowed(s,a))return;
   const p=s.people[s.actor],{pool,seats}=setPools(s,a);
   const m=setMenu(a,p.cap-p.hp,pool,seats,w);

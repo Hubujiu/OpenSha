@@ -1,0 +1,75 @@
+import OpenSha.SetReplay
+
+namespace OpenSha.Distribution
+
+def issue (s : Frame) (c : Command) : List DrawTask := Id.run do
+  if c.kind != 0 then return []
+  if let some w := s.pilot.offer? then
+    if w.stage == "seats" && w.menu[c.choice]? == some 301 then
+      let some a := Offer.book.find? (·.id == w.id) | return []
+      let some row := a.clauses.head? | return []
+      let some d := row.ops.find? (·.name == "draw") | return []
+      return (SelectionSet.order s.people.length s.owner w.paid).map fun i => ⟨a.id,i,d.amount⟩
+  let some w := s.pilot.group? | return []
+  if w.stage != "select" || c.choice+2 != s.count then return []
+  let some a := SelectionSet.actions.find? (·.id == w.id) | return []
+  let some m := SelectionSet.selecting s a w | return []
+  if a.effect != "draw" || !m.ready then return []
+  return (SelectionSet.order s.people.length s.owner w.targets).map fun i => ⟨a.id,i,a.amount⟩
+
+def supply (m : Routing.Move) : Int :=
+  (if m.dst < 2 then 1 else 0) - (if m.src < 2 then 1 else 0)
+
+def movesOK (t : Frame) (cursor left : Nat) (task : DrawTask) (v : DistributionVisit) : Bool :=
+  let prior := (t.transfers.drop cursor).take (v.start-cursor)
+  let free := (left : Int) + (prior.map supply).sum
+  let moves := (t.transfers.drop v.start).take (v.stop-v.start)
+  v.id == task.id && v.seat == task.seat && cursor <= v.start && v.start <= v.stop && v.stop <= t.transfers.length &&
+    moves.all (fun m => !m.bottom && (m.src == 1 && m.dst == 0 || m.src == 0 && m.dst == 3+4*task.seat)) &&
+    ((moves.filter (·.src == 0)).length : Int) == min (task.count : Int) free
+
+def walk (t : Frame) (left cursor : Nat) (tasks : List DrawTask) (pending : List DrawTask) :
+    List DistributionVisit → Bool
+  | [] => pending == tasks
+  | v :: vs =>
+    match tasks with
+    | [] => false
+    | x :: xs =>
+      let span := (t.transfers.drop cursor).take (v.stop-cursor)
+      let available := ((left : Int) + (span.map supply).sum).toNat
+      movesOK t cursor left x v && walk t available v.stop xs pending vs
+
+theorem draw_visits {t left cursor tasks pending vs} (ok : walk t left cursor tasks pending vs) :
+    vs.map DistributionVisit.seat ++ pending.map DrawTask.seat = tasks.map DrawTask.seat := by
+  induction vs generalizing left cursor tasks with
+  | nil => simp [walk] at ok; simp [ok]
+  | cons v vs ih =>
+    cases tasks with
+    | nil => simp [walk] at ok
+    | cons x xs =>
+      simp only [walk,Bool.and_eq_true] at ok
+      have h := ok.1
+      simp only [movesOK,Bool.and_eq_true,beq_iff_eq] at h
+      simp [h.1.1.1.1.1.2,ih ok.2]
+
+theorem ordered_suffix {t left cursor tasks pending vs} (ok : walk t left cursor tasks pending vs) :
+    pending = tasks.drop vs.length := by
+  induction vs generalizing left cursor tasks with
+  | nil => simpa [walk] using ok
+  | cons v vs ih =>
+    cases tasks with
+    | nil => simp [walk] at ok
+    | cons x xs =>
+      simp only [walk,Bool.and_eq_true] at ok
+      simpa using ih ok.2
+
+def check (s t : Frame) (c : Command) :=
+  let opened := issue s c
+  let tasks := opened ++ s.pilot.queuedDraws?.getD []
+  let pending := t.pilot.queuedDraws?.getD []
+  let vs := t.pilot.visits?.getD []
+  (opened.isEmpty || vs.head?.any (fun v => v.start == 0)) &&
+    (pending.isEmpty || t.prompt != 0 && t.turn == s.turn && pending.length <= t.depth) &&
+    walk t (s.draw.length+s.discard.length) 0 tasks pending vs
+
+end OpenSha.Distribution

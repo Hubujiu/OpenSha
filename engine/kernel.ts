@@ -1,3 +1,5 @@
+import {queuedDraws} from "./atomic/distribution.ts";
+import {offerMatches,offerView} from "./atomic/offer-check.ts";
 import {setReceipt,setMatches,rankMatches} from "./atomic/set-check.ts";
 import {transferTicket,transferMatches} from "./atomic/transfer-check.ts";
 import {transferAt,allocations,allocationMoves} from "./skill-dsl/transfer-book.ts";
@@ -6,7 +8,8 @@ import {challengeChannel} from "./atomic/challenges.ts";
 import {skipPhase} from "./atomic/queries.ts";
 import {visible} from "./intent.ts";
 import {ruleIdentity} from "../content/identity-pool.ts";
-import {yueMatches} from "./abilities/h3-yue-check.ts";
+import {equipmentMatches} from "./atomic/equipment-reply.ts";
+import {offerById} from "./skill-dsl/offer-book.ts";
 import {honorGate} from "./abilities/guan-check.ts";
 import {qianMatches} from "./abilities/qian-shixia-check.ts";
 import {gateMatches} from "./atomic/gate-check.ts";
@@ -60,7 +63,7 @@ export function project(g: Game) {
   const followUps = q?.kind === "pick" ? q.options.flatMap((opt,i) =>
     opt.steps.some(e=>e.kind==="guo" && e.stage==="use" && e.action?.type==="play" &&
       cardTag(command(e.action))===1 || e.kind === "launch" && e.use.actor === g.turn.seat || e.kind==="chun"&&e.stage==="slash"&&e.actor===g.turn.seat || e.kind==="xia"&&e.stage==="slash"&&e.actor===g.turn.seat ||
-      e.kind==="cao" && e.stage==="slash" && e.actor===g.turn.seat ||
+      e.kind==="offer" && e.stage==="inspect" && e.card===null && e.actor===g.turn.seat ||
       e.kind==="cai" && e.stage==="commit" && e.action.type==="play" &&
         e.action.actor===g.turn.seat && ["杀","火杀","雷杀"].includes(e.action.as??"")) ? [i] : []) : [];
   const people = g.players.map((p,i) => {
@@ -89,11 +92,13 @@ export function project(g: Game) {
     pick.stage==="plan"?(pick.actor===g.h207?.rider?.actor?"tiePlan":"tieDefend"):"tieLoot";
   const silenceTarget=mounted==="tieOffer" && pick?.kind==="h207" && pick.stage==="offer"?pick.use.target:
     mounted==="tiePlan"?g.h207?.rider?.pending?.target:undefined;
-  const death=q?.kind==="pick"?q.options[0]?.steps.find(e=>e.kind==="deathChoice"):undefined;
   const result = results.findIndex(name => name === g.result);
   const count = q?.kind === "draft" ? g.draft!.pool[q.actor].length :
     q?.kind === "pick" ? q.options.length : q?.kind === "discard" ? q.count : 0;
   const first=q?.kind==="pick"?q.options[0]?.steps[0]:undefined;
+  const offer=first?.kind==="offer"?offerById(first.id):undefined;
+  const endOffer=offer?.response==="equipment"&&first?.kind==="offer"?first:undefined;
+  const forced=offer?.response==="forceOwned"&&first?.kind==="offer"?first:undefined;
   const evidence=first?.kind==="recordReply"?evidenceOf(first.id):undefined;
   const hit=first?.kind==="recordReply"?first.hit:undefined;
   const recordTargets=evidence&&q?.kind==="pick"?q.options.map(o=>{
@@ -107,11 +112,12 @@ export function project(g: Game) {
       const step=o.steps[0];
       return step?.kind==="cai"&&step.stage==="commit"&&step.action.type==="play"&&step.action.as===memory.names[memory.next]?[step.action.card]:[];
     })}:undefined;
-  const group=setReceipt(first);
+  const waiting=queuedDraws(g);
+  const group=setReceipt(first),offerTicket=offerView(g,first);
   const transfer=q?.kind==="pick"?transferTicket(first,q.options):undefined;
   const held=suspended(first);
   const zhenNext=g.stack.find(e=>e.kind==="zhen"&&e.stage==="next");
-  const yueDraw=g.stack.find(e=>e.kind==="yue"&&e.stage==="draw");
+  const yueDraw=g.stack.find(e=>e.kind==="offer"&&e.stage==="paid"&&offerById(e.id).response==="equipment");
   const interruptions=held?[...g.absorbed??[],held]:g.absorbed;
   const chenPay=first?.kind==="chen"&&first.stage==="pay";
   const chenTarget=first?.kind==="chen"&&first.stage==="ding";
@@ -127,15 +133,19 @@ export function project(g: Game) {
       ...(declaration?{declaration}:{}),
       ...(transfer?{transfer}:{}),
       ...(group?{group}:{}),
+      ...(waiting.length?{queuedDraws:waiting}:{}),
+      ...(g.visits?.length?{visits:g.visits}:{}),
+      ...(offerTicket?{offer:offerTicket}:{}),
+      ...(g.inspection?{inspection:g.inspection}:{}),
       ...(silenceTarget!=null?{silenceTarget}:{}),
       ...(g.players.some(p=>p.mountedSilence)?{silenced:g.players.flatMap(p=>p.mountedSilence?[p.seat]:[])}:{}),
       ...(g.stack.some(e=>e.kind==="phaseBody"&&e.phase==="prepare")?{awaitingPrepare:true}:{}),
       ...(zhenNext?.kind==="zhen"&&zhenNext.stage==="next"&&zhenNext.remaining.length?{zhenQueue:zhenNext.remaining}:{}),
-      ...(yueDraw?.kind==="yue"&&yueDraw.stage==="draw"?{yueGear:yueDraw.card+1}:{}),
+      ...(yueDraw?.kind==="offer"&&yueDraw.stage==="paid"?{yueGear:yueDraw.card!+1}:{}),
       ...(g.awakeningProof?{awakeningProof:g.awakeningProof}:{}),
       ...(interruptions?.length?{interruptions}:{}),
-      yuePending:g.yuePending?[g.yuePending]:[],yueReceipt:g.yueReceipt?[g.yueReceipt]:[],
-      yueMenu:first?.kind==="yue"&&q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.card!):[],
+      yuePending:g.offerCost?[g.offerCost]:[],yueReceipt:g.offerProof?[g.offerProof]:[],
+      yueMenu:endOffer&&q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.card!):[],
       daiTurn:g.materialGate?.turn??0,daiPaid:(g.materialGate?.paid??-1)+1,
       daiBan:g.materialGate?.ban?[g.materialGate.ban.target,g.materialGate.ban.black?0:1]:[],
       daiMenu:first?.kind==="gateReply"&&q?.kind==="pick"?q.options.flatMap(o=>{const e=o.steps[0];return e?.kind==="gateReply"&&e.stage==="pay"?[e.card]:e?.kind==="gateReply"&&e.stage==="target"?[e.target]:[]}):[],
@@ -171,7 +181,7 @@ export function project(g: Game) {
       xiaMenus:first?.kind==="xia"&&q?.kind==="pick"?q.options.flatMap(o=>{const e=o.steps[0];return e?.kind==="xia"&&e.stage==="plan"?[e.mask]:e?.kind==="xia"&&e.stage==="slash"?[e.target*3+e.face]:[]}):[],
       yizan:g.h108c?.uses??0,longyuan:g.h108c?.awake??false,
       returns:g.guo?.use?[g.guo.use.card]:returns,
-      pangCost:death?.target==null?0:death.cost+1,
+      pangCost:forced&&forced.stage!=="choose"?forced.cards[0]+1:0,
       supplyCard:supply===undefined?0:supply+1,
       supplyTargets:supply!==undefined&&q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.target!):[],
       hanSupplies:g.hanSupplies??[],
@@ -201,14 +211,14 @@ export function project(g: Game) {
       compareCards:(comparison==="owner"||comparison==="peer")&&q?.kind==="pick"?q.options.map(o=>o.card!):[],
       comparePending:g.privateCompare?[{owner:g.privateCompare.owner,target:g.privateCompare.target,first:(g.privateCompare.first??-1)+1}]:[],
       compareResults:g.compareOutcome?[{owner:g.compareOutcome.owner,target:g.compareOutcome.target,cards:g.compareOutcome.cards,ranks:g.compareOutcome.ranks,winner:(g.compareOutcome.winner??-1)+1,loser:(g.compareOutcome.loser??-1)+1}]:[],
-      tag:first?.kind==="yue"?(first.stage==="pay"?"xiaoguo":"xiaoguo-reply"):first?.kind==="gateReply"?(first.stage==="offer"?"daiOffer":first.stage==="pay"?"daiPay":"daiTarget"):evidence==="discardLoss"?"qianShield":qianComparison==="target"?"qianTarget":qianComparison==="owner"?"qianOwner":qianComparison==="peer"?"qianPeer":evidence==="actualDamage"?"yangBorrow":comparison==="target"?"compareTarget":comparison==="owner"?"compareOwner":comparison==="peer"?"comparePeer":chenPay?"chenPay":chenTarget?"chenTarget":chenRetrial?"chenRetrial":sunLiuTarget?"sunLiuTarget":sunLiuPay?"sunLiuPay":sunLiuGui?"sunLiuGui":supply!==undefined?"shenduan":first?.kind==="h4a" && first.stage==="reply" && g.manDecision?.skill==="msgs-3300-classic/sk-3301"?"manJunReply":
+      tag:endOffer?(endOffer.stage==="pay"?"xiaoguo":"xiaoguo-reply"):first?.kind==="gateReply"?(first.stage==="offer"?"daiOffer":first.stage==="pay"?"daiPay":"daiTarget"):evidence==="discardLoss"?"qianShield":qianComparison==="target"?"qianTarget":qianComparison==="owner"?"qianOwner":qianComparison==="peer"?"qianPeer":evidence==="actualDamage"?"yangBorrow":comparison==="target"?"compareTarget":comparison==="owner"?"compareOwner":comparison==="peer"?"comparePeer":chenPay?"chenPay":chenTarget?"chenTarget":chenRetrial?"chenRetrial":sunLiuTarget?"sunLiuTarget":sunLiuPay?"sunLiuPay":sunLiuGui?"sunLiuGui":supply!==undefined?"shenduan":first?.kind==="offer" && first.stage==="reply" && offer?.spend==="handSet"?"manJunReply":
         first?.kind==="xia"?(first.stage==="plan"?"xiaPlan":first.stage==="slash"?"xiaSlash":"xiaRecover"):
         first?.kind==="mouCao"?"mou-"+first.stage:
         first?.kind==="zhen"?(first.stage==="choose"?"zhenChoose":"zhenShow"):
         first?.kind==="chun"?(first.stage==="pay"?"chunPay":"chunSlash"):
         evidence==="closing"?"haoChoose":first?.kind==="handOrder"?"haoPay":
         first?.kind==="deng" && first.stage==="reveal"?"dengOffer":
-        first?.kind==="deng" && first.stage==="give"?"dengGive":mounted?mounted:death?(death.paid?"pangReply":death.target==null?"pangPay":"pangAim"):
+        first?.kind==="deng" && first.stage==="give"?"dengGive":mounted?mounted:forced?(forced.stage==="reply"?"pangReply":forced.stage==="choose"?"pangPay":"pangAim"):
         q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="raidPay"?"raidPay":
         q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="raidAim"?"raidAim":
         first?.kind==="guo" && first.stage==="view"?"guoView":
@@ -846,7 +856,8 @@ export function certify(before: Frame, next: Frame, c: Command) {
   }
   checkFrame(next);
   requireRule(supplyTargetsMatch(before,next,c),"Han supply exact pending target");
-  requireRule(yueMatches(before,next,c),"exact Yue end window, physical cost and exclusive source outcome");
+  requireRule(equipmentMatches(before,next,c),"exact Yue end window, physical cost and exclusive source outcome");
+  requireRule(offerMatches(before,next,c),"Paid selection, response and settlement authority");
   requireRule(setMatches(before,next,c),"Ordered selection, price or equal return");
   requireRule(rankMatches(before,next,c),"Single-use rank history");
   requireRule(transferMatches(before,next,c),"Physical response allocation, charged gift and follow-up");

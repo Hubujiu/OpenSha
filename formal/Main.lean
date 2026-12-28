@@ -162,13 +162,13 @@ private def legacyYueFrame (frame : Json) : Except String Json := do
     throw "legacy Yue wire cannot contain Yue prompt"
   let people ← (← frame.getObjVal? "people").getArr?
   for person in people do
-    if (← (← person.getObjVal? "general").getStr?) == "msgs-2224-classic" then
+    if OpenSha.Offer.hasGear (← (← person.getObjVal? "general").getStr?) then
       throw "legacy Yue wire cannot contain Yue"
   let pools ← (← frame.getObjVal? "pool").getArr?
   for pool in pools do
     let generals ← pool.getArr?
     for general in generals do
-      if (← general.getStr?) == "msgs-2224-classic" then
+      if OpenSha.Offer.hasGear (← general.getStr?) then
         throw "legacy Yue wire cannot contain Yue"
   let normalized := yueWireDefaults.foldl (fun obj (key,value) => obj.setObjVal! key value) pilot
   return frame.setObjVal! "pilot" normalized
@@ -212,6 +212,7 @@ def validate (t : Transcript) (complete : Bool) : Except String Frame := do
     unless SelectionSet.check t.initial t.moves do throw "invalid ordered selection, rank history or repayment"
     unless Rong.walk t.initial .idle t.moves do throw "invalid sealed order or reply"
     unless t.initial.pilot == {} && PilotReplay.check t.initial t.moves do throw "invalid pilot continuation"
+    unless Offer.check t.initial t.moves do throw "invalid paid selection, response or settlement"
     return last
   -- Only the failure path is replayed for a human-readable diagnostic.
   unless Kernel.opening t.initial do

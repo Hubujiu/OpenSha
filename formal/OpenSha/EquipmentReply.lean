@@ -1,10 +1,8 @@
 import OpenSha.Intent
-import OpenSha.Msgs2224
 import OpenSha.Impact
 
-namespace OpenSha.Xiaoguo
+namespace OpenSha.EquipmentReply
 
-def key : String := Msgs2224.key
 def askTag : String := "xiaoguo"
 def replyTag : String := "xiaoguo-reply"
 def basic (p : Person) := p.hand.filter (fun id => (Deck.card id).family == 0)
@@ -12,7 +10,7 @@ def gears (p : Person) := p.hand.filter (fun id => (Deck.card id).family == 3) +
 
 def owner (s : Frame) (source target : Nat) : Bool :=
   source != target && s.owner == target && s.phase == 5 && !s.pilot.silenced.contains source &&
-  s.people[source]?.any (fun y => y.general == key && y.life == 0) &&
+  s.people[source]?.any (fun y => Offer.hasGear y.general && y.life == 0) &&
   s.people[target]?.any (fun p => p.life == 0 && !p.edits.any (·.kind == 2))
 
 def ticket (s : Frame) (source cost : Nat) : YuePending := ⟨source,s.owner,s.turn,cost⟩
@@ -21,7 +19,7 @@ def sameTicket (q : YuePending) (r : YueReceipt) : Bool :=
 
 def frame (s : Frame) : Bool :=
   let p := s.pilot
-  let source := s.generals.idxOf key
+  let source := s.generals.findIdx Offer.hasGear
   if source >= s.people.length then
     p.yuePending.isEmpty && p.yueReceipt.isEmpty && p.yueMenu.isEmpty && p.tag != askTag && p.tag != replyTag
   else
@@ -89,7 +87,7 @@ def accepts (s t : Frame) (c : Command) : Bool :=
   let ask := a.tag == askTag
   let reply := a.tag == replyTag
   let enteredEnd := t.ticks.any (fun k => k.kind == 2 && k.value == 5)
-  let source := t.generals.idxOf key
+  let source := t.generals.findIdx Offer.hasGear
   frame s && frame t &&
   (!( !ask && !reply && enteredEnd && owner t source t.owner && t.prompt != 0 && t.people[source]?.any (fun p => !(basic p).isEmpty)) || b.tag == askTag) &&
   (b.tag != askTag || (t.ticks.any (fun k => k.kind == 2 && k.value == 5) && (!(ask || reply) || s.turn != t.turn))) &&
@@ -119,4 +117,4 @@ def accepts (s t : Frame) (c : Command) : Bool :=
             t.transfers.take paid.length == paid))
       | _ => false
 
-end OpenSha.Xiaoguo
+end OpenSha.EquipmentReply

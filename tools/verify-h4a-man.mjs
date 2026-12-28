@@ -1,3 +1,4 @@
+import {checkOfferChoices} from "./offer-controls.mjs";
 import assert from "node:assert/strict";
 import {spawnSync} from "node:child_process";
 import {mkdirSync,writeFileSync} from "node:fs";
@@ -85,6 +86,7 @@ for(const [seed,variant] of [[1,1],[2,0]]){
   const data=encode(m);assert.equal(encode(restore(mode,data)),data);
   const path=dir+"/seed-"+seed+"-"+variant;
   verify(path+".ndjson",trace);
+  if(seed===2&&variant===0)checkOfferChoices(trace,"family",[[6,"price"],[7,"price"],[8,"reply"],[23,"show"],[68,"reply"]]);
   const evidence={version,revision:profile.revision,seed,variant,steps:trace.moves.length,result:m.state.result,origins,midRestores:mid,saveSHA:hash(data),traceSHA:hash(JSON.stringify(trace)+"\n")};
   console.log(JSON.stringify(evidence));writeFileSync(path+".json",JSON.stringify(evidence,null,2)+"\n");
 }

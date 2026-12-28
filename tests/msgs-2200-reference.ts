@@ -1,10 +1,10 @@
+// Independent pre-migration behavior retained only as a test oracle.
 // SP庞德 classic. The table supplies measured range, never another seat's hand faces.
 export const pang="msgs-2200-classic";
 export const pangSkills=[{id:"sk-2201",title:"马术"},{id:"sk-2202",title:"决死"}]
   .map(s=>({...s,key:pang+"/"+s.id}));
 export const deathKey=pangSkills[1].key;
-export const riding={id:22201,title:"马术",bindTo:{skill:{name:pangSkills[0].key}},
-  point:"@distance",requireAll:[{isActor:{who:"owner"}}],replace:{add:{n:-1}}} as const;
+export {riding} from "../content/skill-offers.ts";
 export function slash(name:string){
   return name==="杀" || name==="雷杀" || name==="火杀";
 }

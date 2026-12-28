@@ -1,5 +1,5 @@
 import {chooseBotAction,newMatch,perspective,submit} from "../engine/index.ts";
-import {cao,feint} from "../engine/abilities/cao-binding.ts";
+import {cao,feint} from "./offer-trials.ts";
 import type {Game} from "../engine/model.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
 export const caoMode=pilotIdentity(5,cao);

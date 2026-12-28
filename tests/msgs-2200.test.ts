@@ -1,5 +1,5 @@
 import {expect,test} from "nsh/test";
-import {confirm2200,options2200,outcome2200,pang,riding} from "../engine/abilities/msgs-2200.ts";
+import {confirm2200,options2200,outcome2200,pang,riding} from "./msgs-2200-reference.ts";
 
 const foe={seat:2,alive:true,range:true,cards:1};
 const w={version:pang,mode:"identity",revealed:true,alive:true,phase:"play",actor:1,owner:1,

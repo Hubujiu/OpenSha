@@ -1,3 +1,4 @@
+import {activateOffer} from "./atomic/offers.ts";
 import {selectSet} from "./atomic/sets.ts";
 import {challengeMenu} from "./atomic/challenges.ts";
 import {eventProgram,eventRules,startEvent} from "./atomic/events.ts";
@@ -6,7 +7,6 @@ import {qingceMenu} from "./abilities/guan.ts";
 import {damageChoice} from "./atomic/records.ts";
 import {activateChen} from "./abilities/h4b-chen.ts";
 import {activateSunLiu} from "./abilities/h4c-sun-liu.ts";
-import {startJun} from "./abilities/h4a.ts";
 import {xiaDamage} from "./abilities/xia-closing-pilot.ts";
 import {h4b2Menu,h4b2Damage} from "./abilities/kuai.ts";
 import {aidMenu,aidKey} from "./abilities/mi-gift.ts";
@@ -20,10 +20,6 @@ import {chunSkill} from "./abilities/h4b-chun-binding.ts";
 import {musterMenu} from "./abilities/pilot-windows.ts";
 import {dzActivate} from "./abilities/du-zhong.ts";
 import {expel} from "./abilities/h3-third.ts";
-import {feintMenu} from "./abilities/cao-pilot.ts";
-import {feint} from "./abilities/cao-binding.ts";
-import {pangMenu} from "./abilities/pang-pilot.ts";
-import {deathKey,pang} from "./abilities/msgs-2200.ts";
 import {rongKey} from "./abilities/rong-binding.ts";
 import {rongMenu} from "./abilities/rong.ts";
 import { afterInjury } from "./abilities/seizure.ts";
@@ -122,7 +118,7 @@ export function selectSkill(g: Game, e: Extract<Effect, { kind: "selectSkill" }>
   const {actor,name}=e;
   if(activateSunLiu(g,g.players[actor],name))return;
   if(name==="msgs-3338-classic/sk-3339"){activateChen(g,g.players[actor]);return;}
-  if(name==="msgs-3300-classic/sk-3301"){startJun(g,actor);return;}
+  if(activateOffer(g,actor,name))return;
   if(qingceMenu(g,actor,name))return;
   if(h4b2Menu(g,actor,name))return;
   if(challengeMenu(g,actor,name))return;
@@ -132,9 +128,7 @@ export function selectSkill(g: Game, e: Extract<Effect, { kind: "selectSkill" }>
   if(name===chunSkill.key)return startChun(g,actor);
   if(name===musterSkill.key)return musterMenu(g,actor);
   if(name===expel){dzActivate(g,p);return;}
-  if(name===deathKey && p.general?.versionKey===pang)return pangMenu(g,actor);
   if(name===bique)return guoMenu(g,actor);
-  if(name===feint.key)return feintMenu(g,actor);
   if(name===rongKey)return rongMenu(g,actor);
   if(recruitRule(g,{kind:"lordAttack",actor,target:actor})?.key===name){
     const choices: Option[] = lordTargets(g,p).map(target => {

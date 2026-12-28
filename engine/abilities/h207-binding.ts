@@ -1,4 +1,4 @@
-import {riding} from "./msgs-2200.ts";
+import {riding} from "../../content/skill-offers.ts";
 import {skillKey} from "./skill-bundles.ts";
 export const ma="msgs-3521-classic",huang="msgs-3525-classic";
 function entry(versionKey:string,name:string,skills:[string,string][]){
