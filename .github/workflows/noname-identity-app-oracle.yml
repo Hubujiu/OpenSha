@@ -57,7 +57,10 @@ jobs:
           mkdir -p "$RUNNER_TEMP/noname-identity-driver"
           cd "$RUNNER_TEMP/noname-identity-driver"
           npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.51.1
-          cp "$GITHUB_WORKSPACE/tools/noname-identity-oracle/run.mjs" ./run.mjs
+          cp "$GITHUB_WORKSPACE/tools/noname-identity-oracle/"{run,browser-replay-adapter,tape-contract.test,physical-checker}.mjs .
+          node --check run.mjs
+          node --check browser-replay-adapter.mjs
+          node tape-contract.test.mjs
       - name: Attempt actual identity boot, native UI selection and built-in AI to terminal
         shell: bash
         run: |
@@ -71,7 +74,7 @@ jobs:
           curl -fsS http://127.0.0.1:8081/index.html >/dev/null || { tail -80 "$RUNNER_TEMP/noname-identity-vite.log"; exit 1; }
           export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
           set +e
-          timeout 360s node "$RUNNER_TEMP/noname-identity-driver/run.mjs"
+          timeout 510s node "$RUNNER_TEMP/noname-identity-driver/run.mjs"
           rc=$?
           set -e
           tail -100 "$RUNNER_TEMP/noname-identity-vite.log"

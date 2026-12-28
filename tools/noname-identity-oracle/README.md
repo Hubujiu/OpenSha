@@ -53,3 +53,36 @@ be the lord, not the local human. This follow-up declines only that
 exact legitimate visible native prompt, records its initial physical
 zone observation, and proceeds to the separately bounded first owned
 turn input. No source rule or decision semantics are changed.
+
+## Fourth experiment: source/timer provenance and strict input replay
+
+The third original-app run 52210827814, exact 6903350, completed two
+native two-seat games with the same complete observed 341-event history
+and result. Its strict trace still failed: draw 680 produced the same
+value with different ambient event (phase versus gain). Four checkpoints
+and all event summaries are identical; 14 result-key families and two
+unmapped event switches remain unresolved. Recorded aggregate evidence
+is frozen at 4a36656f (Native-Identity-Two-Seat-Actual-Observation.json).
+
+The fourth test extends the independent GPL browser replay adapter
+from OpenSha 02b2ef46, tools/noname-browser-replay/browser-replay-adapter.mjs
+(blob 3a48f06e72b64accc135df02d322a1036d6ced8d), using exact source frames,
+native EventManager object refs, clock/timer schedule/fire/cancel values,
+logical native input/checkpoint records and bounded full ordered tape.
+The fixed-seed provider advances as a replay shadow check; actual source
+values come from recorded tape. Recording/replay is installed before
+original App imports in the same realm; external observation reads its
+own saved native clock, not the game's tape. Unknown entropy, unknown
+source, mismatched order/context, unresolved data or tape truncation
+remain HOLD. No timer scheduling or game rules are rewritten. The single
+scoped job first runs an independent small contract, then one full native
+capture, one strict replay attempt and finally a bounded second seeded
+observation if the first terminal capture was valid. A failure is never
+overwritten by a later successful/partial observation.
+
+A private in-process physical checker (exact source blob
+edf016e48427534d7d5c753da435e3ef442abd38, from 7f8838d0) receives the
+actual private enumerated zones at native checkpoints. Only its aggregate
+report is emitted. No complete physical universe/creation/movement
+ledger is assumed, so global conservation and production remain HOLD.
+The borrowed tool is GPL; repository license and authorship retained.
