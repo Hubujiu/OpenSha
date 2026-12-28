@@ -1,3 +1,4 @@
+import {ownerLink,checkLinkedRules} from "./links.mjs";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtemp, readFile, writeFile, rm} from 'node:fs/promises';
@@ -418,4 +419,37 @@ test('equal labels require two different verified fingerprints at their exact te
     {source:{...rows[0].source,revisionId:33211}},{generalName:'other'},{historical:'旧版'},{version:'经典'}]){
     assert.throws(()=>verifyHistorySlots([{...rows[0],...patch},rows[1]]),/history slot/);
   }
+});
+
+test('a category of damage cards is distinct from actually dealing damage',()=>{
+  const categories=mechanismRequirements('甲-伤害类锦囊牌 乙-基本牌 丙-装备牌').capabilityTags;
+  assert(categories.includes('card.classify'));
+  assert(!categories.includes('health.damage'));
+  const deal=mechanismRequirements('使用伤害类锦囊牌造成伤害后').capabilityTags;
+  assert(deal.includes('card.classify')&&deal.includes('health.damage'));
+});
+test('linked marker material requires its declared label, primary skill and independent revisions',()=>{
+  const parent={source:{pageId:4403,revisionId:20346},version:'经典',name:'承业',generalName:'马日磾',
+    generalSource:{pageId:4402,revisionId:38213},id:'primary',generalId:'owner',
+    ruleFingerprint:'76f1c757491721ee10b257d667d69ff384e25306e213b16452cd57e59e458f08'};
+  const source={pageId:12384,title:'六经',revisionId:20348};
+  const label='“六经”',link=ownerLink(source,label,[parent]);
+  const row={source,version:'经典',ownerLink:link.evidence,ownerType:'linked',generalId:link.id,generalName:link.name,
+    name:source.title,ordinal:'1',derived:false,
+    ruleFingerprint:'4204f313f5f57ed35b09733679bd0c0cbad9d563a7f04f34e9988494ca10bb0c'};
+  assert.equal(checkLinkedRules([row,parent]),1);
+  assert.throws(()=>ownerLink(source,'六经',[parent]),/label/);
+  assert.throws(()=>ownerLink(source,label,[]),/primary/);
+  for(const edit of [{ownerType:'reference'},{name:'other'},{ruleFingerprint:''},{generalName:'another'},
+    {source:{...source,revisionId:20349}},{historical:'test'}]){
+    assert.throws(()=>checkLinkedRules([{...row,...edit},parent]),/linked rule/);
+  }
+  for(const edit of [{version:'国战'},{generalId:'other'},{historical:'draft'},{ownerType:'linked'},
+    {source:{...parent.source,revisionId:20347}},{ruleFingerprint:row.ruleFingerprint}]){
+    assert.throws(()=>checkLinkedRules([row,{...parent,...edit}]),/primary|linked rule/);
+  }
+  const clone=structuredClone(row);
+  clone.ownerLink.reference.revisionId++;
+  assert.throws(()=>checkLinkedRules([clone,parent]),/evidence/);
+  assert.throws(()=>checkLinkedRules([row,row,parent]),/evidence/);
 });

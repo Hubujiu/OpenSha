@@ -1,3 +1,4 @@
+import {checkLinkedRules} from './links.mjs';
 import {isDeepStrictEqual} from 'node:util';
 import {validatePages} from './ancillary.mjs';
 import {verifyDefaults} from './modes.mjs';
@@ -43,7 +44,7 @@ export async function verifySnapshot(directory, {requireComplete = false, requir
   const skillsById=new Map(data.skills.map(row=>[row.id,row]));
   for (const skill of data.skills) {
     checkIndex(skill.index);
-    if (skill.ownerType !== undefined && skill.ownerType !== 'reference') throw new Error(`Unknown owner type: ${skill.id}`);
+    if (skill.ownerType !== undefined && !['reference','linked'].includes(skill.ownerType)) throw new Error(`Unknown owner type: ${skill.id}`);
     if (generals.get(skill.generalId)?.inclusion !== (skill.ownerType === 'reference' ? 'reference' : 'included')) throw new Error(`Unresolved owner: ${skill.id}`);
     if (!Number.isInteger(skill.source?.revisionId) || !Number.isInteger(skill.source?.pageId)) throw new Error(`Missing skill revision: ${skill.id}`);
     const owner=generals.get(skill.generalId);
@@ -66,6 +67,7 @@ export async function verifySnapshot(directory, {requireComplete = false, requir
     if (!skill.version || skill.admission !== 'material-only' || skill.requirements?.reviewStatus !== 'unreviewed') throw new Error(`Invalid skill material: ${skill.id}`);
     if (skill.requirements.capabilityTags.some(tag => !tags.has(tag))) throw new Error(`Unknown requirement tag: ${skill.id}`);
   }
+  if(checkLinkedRules(data.skills)!==(manifest.counts.linkedVariants??0))throw Error('Linked rule count mismatch');
   verifyHistorySlots(data.skills);
   validatePages(manifest,data.skills,generals);
   if ((manifest.counts.inheritedVariants??0)!==data.skills.filter(x=>x.modeDefaults).length)throw Error('Variant inheritance count mismatch');

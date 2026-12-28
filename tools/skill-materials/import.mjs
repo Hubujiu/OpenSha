@@ -1,3 +1,4 @@
+import {linkedPage} from './links.mjs';
 import {ancillaryPage} from './ancillary.mjs';
 import {readFile, writeFile, mkdir, rename} from 'node:fs/promises';
 import {resolve, dirname} from 'node:path';
@@ -33,7 +34,9 @@ export function buildSnapshot({generalPages, skillPages, inventories, failures =
   let parsedSkillPages = 0;
   const excludedPages=[];
   const ancillaryPages=[];
-  for (const page of skillPages) {
+  // Resolve linked marker rules only after the ordinary skill rows. A
+  // missing parent remains an acquisition issue, never an invented owner.
+  for (const page of [...skillPages].sort((a,b)=>Number(linkedPage(a.pageid))-Number(linkedPage(b.pageid)))) {
     try {
       const info=ancillaryPage(page,byName);
       if(info){
@@ -45,7 +48,7 @@ export function buildSnapshot({generalPages, skillPages, inventories, failures =
       const parsed=parseSkills(page,byName,(skill,text)=>{
         skill.index=indexFor(text,skill.types);
         observe?.(skill,text);
-      },excludedOwners);
+      },excludedOwners,skills);
       if(!parsed.length)excludedPages.push({source:sourceFor(page),generalIds:[...excludedOwners].sort()});
       skills.push(...parsed);
       parsedSkillPages++;
@@ -79,6 +82,7 @@ export function buildSnapshot({generalPages, skillPages, inventories, failures =
       includedGenerals: included.length, excludedGenerals: excluded.length, unresolvedGenerals: unresolved.length,
       referencePages: references.length, referencesWithSkills: referenceOwners.size,
       referenceVariants: uniqueSkills.filter(item => item.ownerType === 'reference').length,
+      linkedVariants: uniqueSkills.filter(item => item.ownerType === 'linked').length,
       skillPagesFetched: skillPages.length, skillPagesParsed: parsedSkillPages,
       ruleBearingPages: new Set(uniqueSkills.map(s=>s.source.pageId)).size, excludedSkillPages:excludedPages.length,
       ancillaryPages:ancillaryPages.length, inheritedVariants:uniqueSkills.filter(x=>x.modeDefaults).length,

@@ -1,3 +1,4 @@
+import {ownerLink,checkLinkedRules} from './links.mjs';
 import {resolveMode} from './modes.mjs';
 import {createHash} from 'node:crypto';
 
@@ -18,7 +19,8 @@ export const capabilityPatterns = [
   ['card.inspect', /观看|查看/],
   ['card.deckOrder', /牌堆顶|牌堆底|顺序|排序/],
   ['card.search', /牌堆.{0,30}(获得|寻找)|获得牌堆|检索/],
-  ['health.damage', /伤害/],
+  ['card.classify', /伤害类(?:的)?(?:锦囊|基本|卡)?牌|(?:^|\s)[^\s-]{1,6}-(?:【[^】]+】|基本牌|装备牌|锦囊牌)/],
+  ['health.damage', /伤害(?!类(?:的)?(?:锦囊|基本|卡)?牌)/],
   ['health.lose', /失去.{0,12}体力/],
   ['health.recover', /回复.{0,12}体力|恢复.{0,12}体力/],
   ['health.max', /体力上限/],
@@ -334,7 +336,7 @@ export function ownerEvidence(source,general,historical,name,version){
     revisionUrl:'https://wiki.biligame.com/msgs/index.php?oldid=8210'};
 }
 
-export function parseSkills(page, generals, observe, excludedOwners) {
+export function parseSkills(page, generals, observe, excludedOwners, primarySkills=[]) {
   const source = sourceFor(page);
   const {text, repair, declaredVersion} = reviewedSkill(page, source);
   const candidates = templates(text).filter(item => item.name === '技能/武将');
@@ -357,7 +359,10 @@ export function parseSkills(page, generals, observe, excludedOwners) {
     ])];
     if (!owners.length || !args['技能名'] || !versions.length) throw new Error(`Incomplete skill identity: ${page.title}`);
     for (const owner of owners) {
-      const general = generals.get(isRedirectPage(source)&&historical?'谋杨婉':owner);
+      const link = ownerLink(source,owner,primarySkills);
+      const general = generals.get(link?.name??(isRedirectPage(source)&&historical?'谋杨婉':owner));
+      if(link&&(general?.id!==link.id||general.inclusion!=='included'||generals.has(owner)))
+        throw Error('Conflicting linked rule owner');
       if (!general) throw new Error(`Unknown skill owner ${owner}: ${page.title}`);
       if (general.inclusion === 'excluded') {
         excludedOwners?.add(general.id);
@@ -383,6 +388,7 @@ export function parseSkills(page, generals, observe, excludedOwners) {
           ...(repair==='paired-history-in-mode'&&historical?{declaredVersion:historical}:{}),
           ...(repair==='lowercase-solo'&&version==='1V1'?{declaredVersion:'1v1'}:{}),
           ...(redirect?{ownerRedirect:redirect}:{}),
+          ...(link?{ownerType:'linked',ownerLink:link.evidence}:{}),
           ...(defaults?{modeDefaults:defaults}:{}),
           version, ordinal: plain(args['技能序号']), derived: ['1', '是', 'true'].includes(plain(args['是衍生技']).toLowerCase()), types,
           packs: general.packs, nationalPacks: general.nationalPacks,
@@ -394,6 +400,7 @@ export function parseSkills(page, generals, observe, excludedOwners) {
     }
   }
   verifyHistorySlots(result);
+  checkLinkedRules(result,primarySkills);
   // Do not expose a partially parsed page or attach descriptions to a public artifact.
   if (observe) result.forEach((row,i) => observe(row, descriptions[i]));
   return result;
