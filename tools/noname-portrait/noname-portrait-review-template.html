@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>OpenSha 立绘 · 离线复核</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f4f2ed;font:15px/1.5 system-ui,sans-serif;color:#242322}header,main{max-width:1240px;margin:auto;padding:24px}h1{margin:0;font-size:26px}h2{font-size:19px;overflow-wrap:anywhere}p{margin:8px 0}header{border-bottom:1px solid #d8d6cc}.warn{padding:12px;border:1px solid #bc7a3c;background:#fff6e9;border-radius:8px}article{background:#fff;border:1px solid #dedbd3;border-radius:14px;padding:20px;margin-bottom:20px}.images{display:grid;grid-template-columns:minmax(180px,1fr) minmax(180px,1fr) minmax(130px,.6fr);gap:16px;align-items:start}figure{margin:0}figcaption{font-weight:650;margin-bottom:8px}.image{width:100%;height:320px;object-fit:contain;background:repeating-conic-gradient(#f1f1ee 0 25%,#e4e4df 0 50%) 0/24px 24px;border:1px solid #d8d6cc;border-radius:6px}.card{width:112px;height:160px;object-fit:cover;outline:1px solid #6e655b}.label{display:grid;grid-template-columns:minmax(140px,1fr) 140px;align-items:center;gap:12px;padding:7px 0;border-bottom:1px solid #eee}select,input,button{font:inherit;padding:7px;border:1px solid #b6b1a8;border-radius:5px;background:white}button{cursor:pointer;background:#34322e;color:white}button:disabled{opacity:.45;cursor:not-allowed}details{margin:12px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}#summary{font-weight:bold}@media(max-width:700px){header,main{padding:14px}.images{grid-template-columns:1fr 1fr}.image{height:235px}.images figure:last-child{grid-column:1/-1}article{padding:14px}}
+</style></head><body><header><h1>OpenSha · 立绘逐将复核</h1><p id="mode" class="warn"></p><p>本页仅供授权本地复核。不会联网，也不会签名、改变队列或批准分发；几何通过不代表视觉一致。</p>
+<label>复核者 ID <input id="reviewer" autocomplete="off" maxlength="160" placeholder="独立复核人"></label> <button id="export" disabled>导出未签名复核记录</button><p id="summary" aria-live="polite"></p></header>
+<main id="rows"></main><script type="application/json" id="data">__REVIEW_DATA__</script>
+<script>
+"use strict";const data=JSON.parse(document.getElementById("data").textContent);
+const labels={subjectIdentity:"人物身份",pose:"动作姿态",clothing:"服饰",props:"道具 / 武器",background:"背景",styleConsistency:"统一画风",composition:"构图",anatomy:"人体结构",visibleCrop:"卡位裁切"};
+const q=id=>document.getElementById(id),el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==null)n.textContent=text;if(cls)n.className=cls;return n;};
+q("mode").textContent=data.syntheticDemo?"合成图演示 · 非实际武将、不可作为验收凭据":"私有实际资料 · 禁止将本页公开或重新分发。";
+const forms=[];
+for(const row of data.rows){
+ const a=el("article",null);a.dataset.taskKey=row.evidence.taskKey;a.append(el("h2",row.evidence.canonicalId),el("p","风格版本："+row.evidence.styleVersion+" · 逐项审核，默认全部未核"));
+ const imgs=el("div",null,"images");
+ function fig(name,src,kind){const f=el("figure",null),img=el("img",null,kind);img.src=src;img.alt=name;f.append(el("figcaption",name),img);return f;}
+ imgs.append(fig("原参考",row.reference,"image"),fig("转绘成品",row.candidate,"image"),fig("112 × 160 实际卡位 cover",row.candidate,"card"));a.append(imgs);
+ const details=el("details",null);details.append(el("summary","精确证据与实际裁切"),el("pre",JSON.stringify({...row.evidence,...row.geometry},null,2)));a.append(details);
+ const fields={};for(const [key,name] of Object.entries(labels)){
+  const label=el("label",null,"label"),select=el("select",null);select.dataset.check=key;select.setAttribute("aria-label",name);
+  for(const [value,text] of [["unverified","未核验"],["pass","通过"],["fail","不通过"]]){const opt=el("option",text);opt.value=value;select.append(opt);}
+  label.append(el("span",name),select);a.append(label);fields[key]=select;select.addEventListener("change",update);
+ }
+ forms.push({row,fields});q("rows").append(a);
+}
+function counts(){let complete=0,allPass=0;for(const {fields} of forms){const v=Object.values(fields).map(x=>x.value);if(v.every(x=>x!=="unverified"))complete++;if(v.every(x=>x==="pass"))allPass++;}return {complete,allPass};}
+function update(){const c=counts(),valid=q("reviewer").value.trim().length>0;q("summary").textContent="已逐项填写 "+c.complete+"/"+forms.length+"；全项选择通过 "+c.allPass+"（仍未签名）。";q("export").disabled=!valid||c.complete!==forms.length;}
+q("reviewer").addEventListener("input",update);update();
+q("export").addEventListener("click",()=>{
+ if(q("export").disabled)return;
+ const result={schema:"opensha-portrait-unsigned-review-draft/1",syntheticDemo:data.syntheticDemo,signed:false,formalAcceptance:false,distributable:false,
+  rows:forms.map(({row,fields})=>{const checks=Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value]));return {taskKey:row.evidence.taskKey,styleVersion:row.evidence.styleVersion,styleSpecSha256:row.evidence.styleSpecSha256,geometryReceiptSha256:row.evidence.geometryReceiptSha256,
+   proposedReceipt:{...Object.fromEntries(["sourceCommit","characterPack","characterId","referenceBlobSha","referenceSha256","candidateSha256","profileId","slot"].map(k=>[k,row.evidence[k]])),reviewerId:q("reviewer").value.trim(),reviewedAt:new Date().toISOString(),checks,visualVerdict:Object.values(checks).every(x=>x==="pass")?"reviewed-pass":"reviewed-fail"},requiresIndependentSignature:true};})};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:"application/json"}));const a=el("a",null);a.href=url;a.download="opensha-unsigned-visual-review.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+</script></body></html>
