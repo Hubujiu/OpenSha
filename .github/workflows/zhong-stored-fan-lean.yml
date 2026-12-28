@@ -1,0 +1,46 @@
+name: Zhong actual stored Fan narrow Lean and full canonical witness
+on:
+  push:
+    branches: ['dot/zhong-stored-fan-lean-ci']
+    paths: ['.github/workflows/zhong-stored-fan-lean.yml']
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 3684e902fa5e984ffb45eb85e98316bbc3e6c37f
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Exact actual stored Fan source and canonical inputs
+        run: |
+          if ((git rev-parse HEAD) -ne '3684e902fa5e984ffb45eb85e98316bbc3e6c37f') { throw "wrong candidate" }
+          node --experimental-strip-types tools/probe-zhong-stored-fan-real.mjs stored-fan-wire.json stored-fan-replay
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install pinned Lean
+        run: ./tools/ci/install.ps1 -Job proof
+      - name: Actual narrow proof and one real complete canonical match
+        run: |
+          cd formal
+          lake build rules
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          lake env lean --run ZuodingStoredFanProbe.lean ../stored-fan-wire.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cd ..
+          ./formal/.lake/build/bin/rules.exe verify stored-fan-replay/stored-fan-94.ndjson
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git diff --exit-code HEAD
