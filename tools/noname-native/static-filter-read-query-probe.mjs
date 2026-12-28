@@ -96,7 +96,7 @@ function audit(m,read){
      }
      const expected=sp.getCards(zones,filter),count=sp.countCards(zones,filter),has=sp.hasCards(zones,filter),hasCard=sp.hasCard(filter,zones);
      assert.equal(count,expected.length);assert.equal(has,count>0);assert.equal(hasCard,has);
-     assert.deepEqual(q.query({op:"player.countCards",seat:p.seat,zones,filter}),{status:"ok",kind:"count",count});
+     assert.deepEqual(q.query({op:"player.countCards",seat:p.seat,zones,filter}),{status:"ok",kind:"count",count},"static shape="+label+" zone="+zones+" filter="+JSON.stringify(filter));
      const list=q.query({op:"player.getCards",seat:p.seat,zones,filter});assert.equal(list.status,"ok");assert.deepEqual(list.cards.map(x=>x.token).sort(),expected.map(c=>ref(g.revision,viewer,c.id).token).sort());
      assert.deepEqual(q.query({op:"player.hasCards",seat:p.seat,zones,filter}),{status:"ok",kind:"exists",value:has});
      assert.deepEqual(q.query({op:"player.hasCard",seat:p.seat,zones,filter}),{status:"ok",kind:"exists",value:hasCard});
