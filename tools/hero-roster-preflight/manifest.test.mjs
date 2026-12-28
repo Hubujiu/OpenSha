@@ -285,3 +285,19 @@ test("51 specialist cannot weaken previous status or drivers even in explicitly 
   const raw=bytes(m),r=checkManifest(raw,hash(raw),yangRepair,p=>p===path?modified:qian(p));assert.equal(r.passed,false);has(r,"qian-specialist-evidence-mismatch");
  }
 });
+
+const daiRaw=readFileSync(new URL("./manifests/i51-dai.json",import.meta.url)),daiSha="0164055c9ac7da0f928f09717a30a626945db629d2622815eb237756c6aeaf0f",daiHead="9e128dde8909271dd65cae3763f6bec0de022b0d",dai=p=>gitRead(root,daiHead,p);
+test("52 exact prior Qian targeted baseline prefix and independently proven Jie Dai source",()=>{
+ const r=runManifest(root,daiRaw,daiSha,daiHead,daiHead);assert.equal(r.passed,true,JSON.stringify(r.errors));assert.equal(r.baselineRows,51);assert.equal(r.expectedRows,52);assert.equal(r.git.headTree,"f050c1971d1f78152cc6434f11a1f87c9933a024");assert.equal(r.daiEvidence.length,30);console.log(JSON.stringify({case:"manifest-52-dai-specialist",report:r}));
+});
+test("52 refuses incorrect external pin, missing path or unreviewed selector",()=>{
+ assert.throws(()=>parseManifest(daiRaw,"0".repeat(64)),/trusted SHA256/);
+ const m=JSON.parse(daiRaw);m.daiEvidence.pop();const b=bytes(m);assert.throws(()=>parseManifest(b,hash(b)),/exact Jie Dai specialist/);
+ const n=JSON.parse(daiRaw);n.scope="i51-other";const r=bytes(n);assert.throws(()=>parseManifest(r,hash(r)),/reviewed scope only/);
+});
+test("52 re-pinned negative fixtures cannot weaken old Qian status, wire, kernel, private fork or required replay",()=>{
+ for(const [path,mutate] of [["engine/status.ts",s=>s.replace("qianGrant:10","qianGrant:9")],["formal/OpenSha/Kernel.lean",s=>s.replace("QianShixia.accepts s e.next e.action = true","true")],["formal/Main.lean",s=>s.replace('unless counts.all (· == 0) do throw "mixed or partial Qian wire fields"',"pure ()")],["formal/Main.lean",s=>s.replace('unless counts.all (· == 0) do throw "mixed or partial Jie Dai wire fields"',"pure ()")],["engine/game.ts",s=>s.replace('pending:{...g.jieDai.pending}','pending:g.jieDai.pending')],["tools/verify-h2-qian.mjs",s=>s+"\n// drift"],["tools/compare-preflight/real-jie-dai.mjs",s=>s.replace("mount-wrong-distance-menu","mount-menu-not-verified")],["tools/verify-h2-jie-dai.mjs",s=>s.replace('[32,"mount"]','[32,"decline"]')]]){
+   const original=dai(path),modified=mutate(original);assert.notEqual(modified,original,path);const m=JSON.parse(daiRaw),pin=m.daiEvidence.find(e=>e.path===path);if(pin)pin.blob=chenBlob(modified);
+   const raw=bytes(m),r=checkManifest(raw,hash(raw),qian,p=>p===path?modified:dai(p));assert.equal(r.passed,false);has(r,"dai-specialist-evidence-mismatch");
+ }
+});
