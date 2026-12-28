@@ -20,11 +20,11 @@ try{
  const nativeQueue=globalThis.queueMicrotask.bind(globalThis);
  const order=[];
  const rawSet=globalThis.setTimeout.bind(globalThis);
- const allowed=site=>/^\/noname\/ui\/create\/index\.js:1558:\d+$/.test(site)||/^\/micro-probe\.mjs:\d+:\d+$/.test(site);
+ const allowed=site=>site==="/noname/ui/create/index.js:1558:4"||/^\/micro-probe\.mjs:\d+:\d+$/.test(site);
  // One function/callsite per pass. Only synthetic outer fixture callbacks besides actual source callback.
- async function run(expected,negative=false){
+ async function run(expected,negative=false,type=null){
   const trace=[],creator=new Create();
-  const replay=await installReplay(identity,expected,{controlledTimers:true,allowMicrotasks:allowed});
+  const replay=await installReplay(identity,expected,{controlledTimers:true,allowMicrotasks:site=>allowed(site)&&!(type==="unknown-live-site"&&site==="/noname/ui/create/index.js:1558:4")});
   const search=(d)=>{const input=d.querySelector(".searcher input");check(input,"real dialog search unavailable");input.value="UniqueDescriptionAlpha";input.onkeydown({key:"Enter",stopPropagation(){}});return d.buttons.filter(b=>!b.classList.contains("nodisplay")).map(b=>b.link);};
   try{
    queueMicrotask(()=>trace.push("micro-first"));
@@ -49,12 +49,13 @@ try{
  }
  let recorded=null,again=null,schedules=[],fires=[],source=[],negatives=[];
  async function resign(receipt){const copy=JSON.parse(JSON.stringify(receipt));copy.digest=await sha256(JSON.stringify({identity:copy.identity,entries:copy.entries}));return copy;}
- for(const type of ["record","replay","wrong-site","wrong-order","extra-schedule","duplicate-fire"]){
+ for(const type of ["record","replay","wrong-site","wrong-order","extra-schedule","duplicate-fire","callback-drift","unknown-live-site"]){
   const negative=!["record","replay"].includes(type);
   let expected=type==="record"?null:recorded.receipt;
   if(negative){
    const bad=JSON.parse(JSON.stringify(expected));
    if(type==="wrong-site")bad.entries[source[0].ordinal].value.source.site="/unknown:1:1";
+   if(type==="callback-drift")bad.entries[source[0].ordinal].value.callback.text+=" ";
    if(type==="wrong-order"){const first=bad.entries.find(e=>e.kind==="host-microtask-fire");first.value.token=999;}
    if(type==="extra-schedule"){bad.entries.splice(source[0].ordinal,0,{...bad.entries[source[0].ordinal]});bad.entries.forEach((e,i)=>e.ordinal=i);}
    if(type==="duplicate-fire"){const i=bad.entries.findIndex(e=>e.kind==="host-microtask-fire");bad.entries.splice(i+1,0,{...bad.entries[i]});bad.entries.forEach((e,i)=>e.ordinal=i);}
@@ -62,7 +63,7 @@ try{
   }
   const previous=window.onerror;window.onerror=()=>true;
   let value,error;
-  try{value=await run(expected,negative);}catch(e){error=String(e)}finally{window.onerror=previous;}
+  try{value=await run(expected,negative,type);}catch(e){error=String(e)}finally{window.onerror=previous;}
   if(negative){
    check(error&&/microtask|host-microtask/.test(error)&&!error.includes("missing native completion"),"wrong fault "+type+" "+error);
    negatives.push({type,error});continue;
