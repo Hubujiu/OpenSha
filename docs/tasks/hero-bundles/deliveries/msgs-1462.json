@@ -1,0 +1,214 @@
+{
+  "taskId": "1afe5941eb23053587c5136bff739b123e3259d817555a7c1336a15ce4e6b214",
+  "claim": "cff484ddd64ce4ae1965c286",
+  "owner": "H2",
+  "unit_key": "msgs-1462",
+  "version_key": "msgs-1462-classic",
+  "hero": "孟获",
+  "version": "经典",
+  "faction": "蜀",
+  "gender": "男",
+  "hp": 4,
+  "maxHp": 4,
+  "initial_shield": 0,
+  "batch": "C19",
+  "page": "https://wiki.biligame.com/msgs/孟获",
+  "revision": 41796,
+  "modes": [
+    "身份"
+  ],
+  "mode_icons": {
+    "身份": "check",
+    "国战": "check"
+  },
+  "companion": {
+    "versionKey": "msgs-1462-guozhan",
+    "status": "claimed-deferred-mode"
+  },
+  "ranked": "未核当期名单，不开放",
+  "profile": "孟获在南中各族之间颇有声望。裴松之为《三国志》作注，引用《汉晋春秋》讲过一段故事。诸葛亮南征时，特意让士卒生擒孟获，又带他察看营垒。孟获看过阵势，反而觉得自己再战能赢。几番交锋后，他才打消了重整兵马的念头。后来人们说起这场南征，便有了七擒孟获的故事。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國志/卷35",
+  "profile_revision": 14160225,
+  "difference": "只取经典段。祸首保留南蛮使用者，改伤害来源。再起按已损失体力亮牌，先回复再获得其余牌。训练场的额外一张牌和酋首均不适用。",
+  "skills": [
+    {
+      "name": "祸首",
+      "skillId": "sk-1464",
+      "revision": 20604,
+      "page": "https://wiki.biligame.com/msgs/祸首/孟获",
+      "binding": "msgs-1462-classic/sk-1464",
+      "sourceId": "printed"
+    },
+    {
+      "name": "再起",
+      "skillId": "sk-1463",
+      "revision": 20605,
+      "page": "https://wiki.biligame.com/msgs/再起/孟获",
+      "binding": "msgs-1462-classic/sk-1463",
+      "sourceId": "printed"
+    }
+  ],
+  "module": "engine/abilities/msgs-1462.ts",
+  "adapter": "tools/h1462/prepare.mjs",
+  "tests": "tests/msgs-1462.test.ts",
+  "lean": "formal/H21462.lean",
+  "portrait": {
+    "page": "https://wiki.biligame.com/msgs/文件:孟获-经典形象.jpg",
+    "pageId": 1465,
+    "revision": 2568,
+    "reference_sha256": "8580ee5529202a8d32d13dfd808c3762a3beb8e9829fd9eea403b67e26ada538",
+    "reference_review": "原图 530×750，画师废柴男。牛角头饰，双臂高举，画面右侧长柄弯刃，前景刀兵与后方金色火光。仅私核来源。",
+    "handoff_revision": "b7659d56ca9ee707a6c4bf27192fc0ec3e9fec96",
+    "rights": "pending",
+    "candidate": null,
+    "layers": null,
+    "slot112x160": null,
+    "comparison": null
+  },
+  "voice_manifest_revision": "edf693c9cc7ee519720523c818842034c5b2596a",
+  "lines": [
+    {
+      "work_item": "msgs-1462-classic-intro",
+      "address": {
+        "versionKey": "msgs-1462-classic",
+        "sourceId": "hero",
+        "kind": "intro",
+        "branchId": "base"
+      },
+      "speaker": "孟获",
+      "trigger": "首次公开登场",
+      "subtitle": "鼓声过了三道岭，各寨的弟兄都到了！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1462/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1462-classic-sk-1464",
+      "address": {
+        "versionKey": "msgs-1462-classic",
+        "sourceId": "printed",
+        "kind": "skill",
+        "branchId": "source",
+        "skillId": "sk-1464"
+      },
+      "speaker": "孟获",
+      "trigger": "他人使用南蛮指定目标后，伤害来源改为孟获",
+      "subtitle": "谁敲的鼓我不管，这一仗算我的！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1462/classic/skill__sk-1464-source__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1462-classic-sk-1464",
+      "address": {
+        "versionKey": "msgs-1462-classic",
+        "sourceId": "printed",
+        "kind": "skill",
+        "branchId": "immune",
+        "skillId": "sk-1464"
+      },
+      "speaker": "孟获",
+      "trigger": "南蛮对孟获无效",
+      "subtitle": "自家寨门，哪有拦我的道理？",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1462/classic/skill__sk-1464-immune__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1462-classic-sk-1463",
+      "address": {
+        "versionKey": "msgs-1462-classic",
+        "sourceId": "printed",
+        "kind": "skill",
+        "branchId": "heal",
+        "skillId": "sk-1463"
+      },
+      "speaker": "孟获",
+      "trigger": "亮牌全为红桃，回复完成",
+      "subtitle": "伤口结了痂，这回换我打头阵！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1462/classic/skill__sk-1463-heal__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1462-classic-sk-1463",
+      "address": {
+        "versionKey": "msgs-1462-classic",
+        "sourceId": "printed",
+        "kind": "skill",
+        "branchId": "gain",
+        "skillId": "sk-1463"
+      },
+      "speaker": "孟获",
+      "trigger": "无红桃，其余牌已获得",
+      "subtitle": "捡起刀枪，到山口会合！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1462/classic/skill__sk-1463-gain__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1462-classic-sk-1463",
+      "address": {
+        "versionKey": "msgs-1462-classic",
+        "sourceId": "printed",
+        "kind": "skill",
+        "branchId": "mixed",
+        "skillId": "sk-1463"
+      },
+      "speaker": "孟获",
+      "trigger": "回复并获得非红桃牌完成",
+      "subtitle": "药草敷上，弓弦也给我绷紧了！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1462/classic/skill__sk-1463-mixed__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1462-classic-death",
+      "address": {
+        "versionKey": "msgs-1462-classic",
+        "sourceId": "hero",
+        "kind": "death",
+        "branchId": "base"
+      },
+      "speaker": "孟获",
+      "trigger": "阵亡公开",
+      "subtitle": "山那头……还有人在等我回去。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1462/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1462-classic-win",
+      "address": {
+        "versionKey": "msgs-1462-classic",
+        "sourceId": "hero",
+        "kind": "win",
+        "branchId": "base"
+      },
+      "speaker": "孟获",
+      "trigger": "终局获胜",
+      "subtitle": "把寨门敞开，接弟兄们回家！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1462/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "status": "开发中",
+  "acceptance": {
+    "identity": "隔离实局，见 H2-1462-results.json",
+    "sharedRegistration": "pending",
+    "art": "pending",
+    "recordings": "pending",
+    "audioRights": "pending",
+    "playback": "pending",
+    "review": "pending"
+  }
+}

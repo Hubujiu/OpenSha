@@ -1,0 +1,850 @@
+{
+  "versionKey": "msgs-1462-classic",
+  "games": [
+    {
+      "seed": 1,
+      "size": 8,
+      "variant": 1,
+      "owner": 1,
+      "lord": false,
+      "steps": 446,
+      "result": "主忠",
+      "save": "8c01ff18dbf5d948ed56268e2d8ac3e16092cbb71ae634b7e5360b101f5d7abe",
+      "rejected": 1042,
+      "checks": [
+        "raid-restore",
+        "shifted-damage",
+        "healthy",
+        "normal-draw",
+        "own-raid",
+        "heart-reshuffled"
+      ],
+      "events": [
+        {
+          "at": 31,
+          "seq": 66,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1464",
+          "sourceId": "printed",
+          "branchId": "source"
+        },
+        {
+          "at": 37,
+          "seq": 69,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1464",
+          "sourceId": "printed",
+          "branchId": "immune"
+        },
+        {
+          "at": 61,
+          "seq": 95,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1464",
+          "sourceId": "printed",
+          "branchId": "source"
+        },
+        {
+          "at": 64,
+          "seq": 97,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1464",
+          "sourceId": "printed",
+          "branchId": "immune"
+        },
+        {
+          "at": 140,
+          "seq": 233,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1463",
+          "sourceId": "printed",
+          "branchId": "gain"
+        },
+        {
+          "at": 225,
+          "seq": 442,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1463",
+          "sourceId": "printed",
+          "branchId": "gain"
+        },
+        {
+          "at": 250,
+          "seq": 485,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1463",
+          "sourceId": "printed",
+          "branchId": "mixed"
+        },
+        {
+          "at": 271,
+          "seq": 528,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1463",
+          "sourceId": "printed",
+          "branchId": "mixed"
+        },
+        {
+          "at": 282,
+          "seq": 566,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1463",
+          "sourceId": "printed",
+          "branchId": "mixed"
+        },
+        {
+          "at": 294,
+          "seq": 601,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1463",
+          "sourceId": "printed",
+          "branchId": "mixed"
+        },
+        {
+          "at": 313,
+          "seq": 645,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1463",
+          "sourceId": "printed",
+          "branchId": "heal"
+        },
+        {
+          "at": 322,
+          "seq": 677,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1463",
+          "sourceId": "printed",
+          "branchId": "gain"
+        },
+        {
+          "at": 323,
+          "seq": 688,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1464",
+          "sourceId": "printed",
+          "branchId": "source"
+        },
+        {
+          "at": 325,
+          "seq": 690,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1464",
+          "sourceId": "printed",
+          "branchId": "immune"
+        },
+        {
+          "at": 332,
+          "seq": 716,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1463",
+          "sourceId": "printed",
+          "branchId": "mixed"
+        },
+        {
+          "at": 343,
+          "seq": 753,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1463",
+          "sourceId": "printed",
+          "branchId": "gain"
+        }
+      ],
+      "traceHash": "7d14e316129ed817c85c55af386a6e81b73770c4119c954f181820a5d62341c2",
+      "bad": [
+        {
+          "branch": "source",
+          "at": 31
+        },
+        {
+          "branch": "immune",
+          "at": 37
+        },
+        {
+          "branch": "gain",
+          "at": 140
+        },
+        {
+          "branch": "mixed",
+          "at": 250
+        },
+        {
+          "branch": "heal",
+          "at": 313
+        },
+        {
+          "branch": "damage-source",
+          "at": 34
+        }
+      ]
+    },
+    {
+      "seed": 11,
+      "size": 8,
+      "variant": 1,
+      "owner": 4,
+      "lord": true,
+      "steps": 567,
+      "result": "主忠",
+      "save": "d95a98c2980bffb13285172213ae57c54dc8d03741fab42083f4f82c2f0d9d0c",
+      "rejected": 1381,
+      "checks": [
+        "healthy",
+        "raid-restore",
+        "shifted-damage",
+        "normal-draw"
+      ],
+      "events": [
+        {
+          "at": 69,
+          "seq": 92,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1464",
+          "sourceId": "printed",
+          "branchId": "source"
+        },
+        {
+          "at": 79,
+          "seq": 97,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1464",
+          "sourceId": "printed",
+          "branchId": "immune"
+        },
+        {
+          "at": 135,
+          "seq": 182,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1463",
+          "sourceId": "printed",
+          "branchId": "mixed"
+        },
+        {
+          "at": 243,
+          "seq": 394,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1463",
+          "sourceId": "printed",
+          "branchId": "heal"
+        },
+        {
+          "at": 258,
+          "seq": 434,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1464",
+          "sourceId": "printed",
+          "branchId": "source"
+        },
+        {
+          "at": 258,
+          "seq": 437,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1464",
+          "sourceId": "printed",
+          "branchId": "immune"
+        },
+        {
+          "at": 271,
+          "seq": 473,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1463",
+          "sourceId": "printed",
+          "branchId": "heal"
+        },
+        {
+          "at": 297,
+          "seq": 543,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1463",
+          "sourceId": "printed",
+          "branchId": "heal"
+        },
+        {
+          "at": 308,
+          "seq": 578,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1464",
+          "sourceId": "printed",
+          "branchId": "source"
+        },
+        {
+          "at": 309,
+          "seq": 581,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1464",
+          "sourceId": "printed",
+          "branchId": "immune"
+        },
+        {
+          "at": 333,
+          "seq": 632,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1463",
+          "sourceId": "printed",
+          "branchId": "gain"
+        },
+        {
+          "at": 360,
+          "seq": 707,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1463",
+          "sourceId": "printed",
+          "branchId": "gain"
+        },
+        {
+          "at": 386,
+          "seq": 777,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1463",
+          "sourceId": "printed",
+          "branchId": "gain"
+        },
+        {
+          "at": 406,
+          "seq": 832,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1463",
+          "sourceId": "printed",
+          "branchId": "gain"
+        },
+        {
+          "at": 520,
+          "seq": 1066,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1464",
+          "sourceId": "printed",
+          "branchId": "source"
+        },
+        {
+          "at": 520,
+          "seq": 1067,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1464",
+          "sourceId": "printed",
+          "branchId": "immune"
+        }
+      ],
+      "traceHash": "efaf706147eaee2ac7f1b0e1de0c87ad00b21bac581c934d0c1ef289cd6973a5",
+      "bad": [
+        {
+          "branch": "source",
+          "at": 69
+        },
+        {
+          "branch": "immune",
+          "at": 79
+        },
+        {
+          "branch": "mixed",
+          "at": 135
+        },
+        {
+          "branch": "heal",
+          "at": 243
+        },
+        {
+          "branch": "gain",
+          "at": 333
+        },
+        {
+          "branch": "damage-source",
+          "at": 71
+        }
+      ]
+    },
+    {
+      "seed": 6,
+      "size": 8,
+      "variant": 1,
+      "owner": 2,
+      "lord": true,
+      "steps": 166,
+      "result": "反贼",
+      "save": "de73d007b2cc1871f90b937da533633e3ea223d7c294ab8e484d7db6d4fee6c0",
+      "rejected": 381,
+      "checks": [
+        "healthy",
+        "raid-restore",
+        "shifted-damage",
+        "taken-in-flight",
+        "normal-draw"
+      ],
+      "events": [
+        {
+          "at": 49,
+          "seq": 98,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1464",
+          "sourceId": "printed",
+          "branchId": "source"
+        },
+        {
+          "at": 55,
+          "seq": 102,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1464",
+          "sourceId": "printed",
+          "branchId": "immune"
+        },
+        {
+          "at": 97,
+          "seq": 159,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1463",
+          "sourceId": "printed",
+          "branchId": "mixed"
+        },
+        {
+          "at": 148,
+          "seq": 265,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1463",
+          "sourceId": "printed",
+          "branchId": "mixed"
+        }
+      ],
+      "traceHash": "8a22e9d76e71b10dc684cde56492c95feda2910b8a06cf8027e36952c5635d1d",
+      "bad": [
+        {
+          "branch": "source",
+          "at": 49
+        },
+        {
+          "branch": "immune",
+          "at": 55
+        },
+        {
+          "branch": "mixed",
+          "at": 97
+        },
+        {
+          "branch": "damage-source",
+          "at": 51
+        }
+      ]
+    },
+    {
+      "seed": 11,
+      "size": 5,
+      "variant": 1,
+      "owner": 0,
+      "lord": false,
+      "steps": 95,
+      "result": "反贼",
+      "save": "42c3f4368733730372659f0ecf8c59a8ca2184934bdbe5509393abb20e928572",
+      "rejected": 226,
+      "checks": [
+        "delayed-source",
+        "raid-restore",
+        "shifted-damage",
+        "normal-draw",
+        "own-raid"
+      ],
+      "events": [
+        {
+          "at": 13,
+          "seq": 33,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1464",
+          "sourceId": "printed",
+          "branchId": "source"
+        },
+        {
+          "at": 21,
+          "seq": 41,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1464",
+          "sourceId": "printed",
+          "branchId": "immune"
+        },
+        {
+          "at": 58,
+          "seq": 96,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1463",
+          "sourceId": "printed",
+          "branchId": "gain"
+        },
+        {
+          "at": 90,
+          "seq": 163,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1463",
+          "sourceId": "printed",
+          "branchId": "gain"
+        }
+      ],
+      "traceHash": "df3c2e7b8055cc1e77979cb7e246f1966be0f2a48a641b4f9c5cbc403f017fab",
+      "bad": [
+        {
+          "branch": "source",
+          "at": 13
+        },
+        {
+          "branch": "immune",
+          "at": 21
+        },
+        {
+          "branch": "gain",
+          "at": 58
+        },
+        {
+          "branch": "damage-source",
+          "at": 15
+        }
+      ]
+    },
+    {
+      "seed": 12,
+      "size": 5,
+      "variant": 1,
+      "owner": 0,
+      "lord": false,
+      "steps": 316,
+      "result": "主忠",
+      "save": "3d543660c537ebde57da255cad09d1e418353dbe808b2c202bfaf4a87e536eb3",
+      "rejected": 724,
+      "checks": [
+        "healthy",
+        "raid-restore",
+        "shifted-damage",
+        "taken-in-flight",
+        "delayed-source",
+        "dead-raid"
+      ],
+      "events": [
+        {
+          "at": 78,
+          "seq": 119,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1464",
+          "sourceId": "printed",
+          "branchId": "source"
+        },
+        {
+          "at": 78,
+          "seq": 120,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1464",
+          "sourceId": "printed",
+          "branchId": "immune"
+        },
+        {
+          "at": 99,
+          "seq": 156,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1464",
+          "sourceId": "printed",
+          "branchId": "source"
+        },
+        {
+          "at": 107,
+          "seq": 163,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1464",
+          "sourceId": "printed",
+          "branchId": "immune"
+        },
+        {
+          "at": 114,
+          "seq": 181,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1464",
+          "sourceId": "printed",
+          "branchId": "source"
+        },
+        {
+          "at": 120,
+          "seq": 186,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1464",
+          "sourceId": "printed",
+          "branchId": "immune"
+        }
+      ],
+      "traceHash": "808aaac98e96bfb40e5cd3182b6c6f78120f49f890ff55e158539c4a8c570f3c",
+      "bad": [
+        {
+          "branch": "source",
+          "at": 78
+        },
+        {
+          "branch": "immune",
+          "at": 78
+        },
+        {
+          "branch": "damage-source",
+          "at": 80
+        }
+      ]
+    },
+    {
+      "seed": 2,
+      "size": 5,
+      "variant": 1,
+      "owner": 0,
+      "lord": false,
+      "steps": 257,
+      "result": "主忠",
+      "save": "2e0faff6f934242eb677fe9b075e2e74303ff68a98d4ffbe23da36a7f02b2081",
+      "rejected": 615,
+      "checks": [
+        "healthy",
+        "raid-restore",
+        "shifted-damage",
+        "normal-draw",
+        "own-raid"
+      ],
+      "events": [
+        {
+          "at": 82,
+          "seq": 134,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1464",
+          "sourceId": "printed",
+          "branchId": "source"
+        },
+        {
+          "at": 82,
+          "seq": 135,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1464",
+          "sourceId": "printed",
+          "branchId": "immune"
+        },
+        {
+          "at": 127,
+          "seq": 254,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1463",
+          "sourceId": "printed",
+          "branchId": "gain"
+        },
+        {
+          "at": 138,
+          "seq": 295,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1463",
+          "sourceId": "printed",
+          "branchId": "heal"
+        },
+        {
+          "at": 173,
+          "seq": 391,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1463",
+          "sourceId": "printed",
+          "branchId": "gain"
+        },
+        {
+          "at": 185,
+          "seq": 434,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1463",
+          "sourceId": "printed",
+          "branchId": "mixed"
+        },
+        {
+          "at": 222,
+          "seq": 530,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1463",
+          "sourceId": "printed",
+          "branchId": "gain"
+        },
+        {
+          "at": 247,
+          "seq": 594,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1463",
+          "sourceId": "printed",
+          "branchId": "mixed"
+        }
+      ],
+      "traceHash": "2b3bd9c24ef0e6ec79f95988d36c6eb5f4a01ad57573877fb3c76c86a1efa60b",
+      "bad": [
+        {
+          "branch": "source",
+          "at": 82
+        },
+        {
+          "branch": "immune",
+          "at": 82
+        },
+        {
+          "branch": "gain",
+          "at": 127
+        },
+        {
+          "branch": "heal",
+          "at": 138
+        },
+        {
+          "branch": "mixed",
+          "at": 185
+        },
+        {
+          "branch": "damage-source",
+          "at": 83
+        }
+      ]
+    },
+    {
+      "seed": 12,
+      "size": 8,
+      "variant": 1,
+      "owner": 0,
+      "lord": false,
+      "steps": 242,
+      "result": "反贼",
+      "save": "352b3f78932c28c05d6a7718e439428c2c3d3d513ec5c99dff76802712efdfdf",
+      "rejected": 558,
+      "checks": [
+        "normal-draw",
+        "raid-restore",
+        "shifted-damage"
+      ],
+      "events": [
+        {
+          "at": 35,
+          "seq": 72,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1463",
+          "sourceId": "printed",
+          "branchId": "gain"
+        },
+        {
+          "at": 67,
+          "seq": 134,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1464",
+          "sourceId": "printed",
+          "branchId": "source"
+        },
+        {
+          "at": 78,
+          "seq": 140,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1464",
+          "sourceId": "printed",
+          "branchId": "immune"
+        },
+        {
+          "at": 169,
+          "seq": 232,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1463",
+          "sourceId": "printed",
+          "branchId": "gain"
+        },
+        {
+          "at": 229,
+          "seq": 347,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1463",
+          "sourceId": "printed",
+          "branchId": "gain"
+        },
+        {
+          "at": 236,
+          "seq": 371,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1464",
+          "sourceId": "printed",
+          "branchId": "source"
+        }
+      ],
+      "traceHash": "283ebe12f895142d09a9ff7e53b5c2f477b896b81f87be65d043cf62f9de4e51",
+      "bad": [
+        {
+          "branch": "gain",
+          "at": 35
+        },
+        {
+          "branch": "source",
+          "at": 67
+        },
+        {
+          "branch": "immune",
+          "at": 78
+        },
+        {
+          "branch": "damage-source",
+          "at": 69
+        }
+      ]
+    },
+    {
+      "seed": 3,
+      "size": 8,
+      "variant": 0,
+      "owner": 2,
+      "lord": false,
+      "steps": 305,
+      "result": "主忠",
+      "save": "7b8c0d1b73737398172044d9bd06de12a73334744967dbbd815ba1c8a6df3169",
+      "rejected": 717,
+      "checks": [
+        "healthy",
+        "raid-restore",
+        "shifted-damage",
+        "raid-counter",
+        "raid-reply",
+        "normal-draw",
+        "declined-live"
+      ],
+      "events": [
+        {
+          "at": 161,
+          "seq": 329,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1464",
+          "sourceId": "printed",
+          "branchId": "source"
+        },
+        {
+          "at": 163,
+          "seq": 332,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1464",
+          "sourceId": "printed",
+          "branchId": "immune"
+        },
+        {
+          "at": 193,
+          "seq": 417,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1464",
+          "sourceId": "printed",
+          "branchId": "source"
+        },
+        {
+          "at": 193,
+          "seq": 419,
+          "versionKey": "msgs-1462-classic",
+          "skillId": "sk-1464",
+          "sourceId": "printed",
+          "branchId": "immune"
+        }
+      ],
+      "traceHash": "b8dd2463b75555c605969634fd1815b05830898cb9f9718b4554fd7d1c575209",
+      "bad": [
+        {
+          "branch": "source",
+          "at": 161
+        },
+        {
+          "branch": "immune",
+          "at": 163
+        },
+        {
+          "branch": "decline",
+          "at": 217
+        },
+        {
+          "branch": "damage-source",
+          "at": 162
+        }
+      ]
+    }
+  ]
+}
