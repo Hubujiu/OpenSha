@@ -1,0 +1,37 @@
+name: Noname actual concurrent pack delivery oracle
+on:
+  pull_request:
+    paths:
+      - tools/noname-pack-delivery/**
+      - .github/workflows/noname-pack-delivery.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  actual-pack-delivery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - run: node tools/noname-pack-delivery/prepare.mjs "$RUNNER_TEMP/noname-pack-source"
+      - name: Install exact upstream workspace dependencies without scripts
+        run: |
+          cd "$RUNNER_TEMP/noname-pack-source"
+          timeout 240s npm exec --yes --package=pnpm@10.32.1 -- pnpm --filter noname... install --frozen-lockfile --ignore-scripts
+      - name: Build actual core loader and two original character modules only
+        run: node tools/noname-pack-delivery/build-fixture.mjs "$RUNNER_TEMP/noname-pack-source" "$RUNNER_TEMP/noname-pack-dist"
+      - name: Install pinned Playwright probe dependency
+        run: npm install --prefix "$RUNNER_TEMP/noname-pack-probe" --no-save --ignore-scripts --no-audit --no-fund playwright@1.51.1
+      - name: Observe actual native module evaluation and control only real pending HTTP deliveries
+        run: |
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/noname-pack-probe/node_modules/playwright" CHROME_PATH="$(command -v google-chrome)" node tools/noname-pack-delivery/run.mjs "$RUNNER_TEMP/noname-pack-dist"
+      - name: Verify exact source and generated artifact bytes again
+        run: |
+          node tools/noname-pack-delivery/build-fixture.mjs "$RUNNER_TEMP/noname-pack-source" "$RUNNER_TEMP/noname-pack-dist" --verify-only
+          node tools/noname-pack-delivery/prepare.mjs "$RUNNER_TEMP/noname-pack-source" --verify-only
