@@ -1,0 +1,137 @@
+{
+  "scope": "Standalone native Green Dragon Blade same-prefix actual printed origin and printed response chain; not a Kernel integration, not whole identity.",
+  "local": {
+    "head": "8d1d9975f71cdb0e96c8b256f232c84ea7b5ec39",
+    "tree": "d10618a6a2766cd4b60d626be3af0e59548621af",
+    "run": 52193569450,
+    "job": 161398710686,
+    "actualPairs": 9,
+    "negative": 21,
+    "crossRejected": 1
+  },
+  "original": {
+    "head": "454bcce2ce2c99f6565834436488e6d6fcca59ea",
+    "run": 52192741172,
+    "job": 161396061781,
+    "accept": {
+      "steps": 245,
+      "save": "65660614e4be2a25ade72998e3f8d650fbb75526415b0366c0d15d34c68463e3"
+    },
+    "decline": {
+      "steps": 135,
+      "save": "c90b2f5c54f9d23ba2a8ed0031769d52416d48a99863e674995a3f333173da62"
+    }
+  },
+  "nonspade": {
+    "head": "b2088ffdf93f43a1f805569ca55028f16cdd19bb",
+    "run": 52193891784,
+    "job": 161399738041,
+    "steps": 181,
+    "choice": 1,
+    "card": 21,
+    "suit": "♣",
+    "queued": false,
+    "save": "7d90876284e9a88d6b0d7c563f3a501004502c9905a7f347cbd439e049e8b095"
+  },
+  "priorFrames": {
+    "head": "85a4f6820f7b761e9980d294fe3d082075f511c8",
+    "run": 52193174081,
+    "job": 161397446562,
+    "source": {
+      "revision": 63,
+      "actor": 4,
+      "target": 0,
+      "card": 1,
+      "seq": 123,
+      "weapon": 142
+    },
+    "evadeOpen": {
+      "revision": 64,
+      "zhongOwner": 1,
+      "drawn": 125
+    },
+    "reply": {
+      "revision": 65,
+      "actor": 0,
+      "card": 44,
+      "seq": 126,
+      "actualTransfers": [
+        {
+          "id": 44,
+          "src": 3,
+          "dst": 2
+        },
+        {
+          "id": 44,
+          "src": 2,
+          "dst": 1
+        }
+      ]
+    },
+    "offer": {
+      "revision": 66,
+      "actor": 4,
+      "cards": [
+        5,
+        21,
+        16
+      ],
+      "declineIndex": 3
+    },
+    "accept": {
+      "card": 5,
+      "seq": 127,
+      "move": {
+        "id": 5,
+        "src": 19,
+        "dst": 2
+      },
+      "reward": {
+        "target": 0,
+        "draw": 1
+      }
+    },
+    "decline": {
+      "choice": 3,
+      "actualTransfers": [
+        {
+          "id": 1,
+          "src": 2,
+          "dst": 1
+        }
+      ],
+      "candidateCardsRetained": [
+        5,
+        21,
+        16
+      ]
+    }
+  },
+  "historicalFailures": [
+    {
+      "run": 52191892297,
+      "job": 161393305641,
+      "reason": "actual new categories six completed; original seventh legal Blade kind0 source not certified hold4"
+    },
+    {
+      "run": 52193467022,
+      "job": 161398401683,
+      "reason": "initial independent local proof excluded irrelevant standard @drawCount/@distance modifiers; narrowed only irrelevant exclusions and rerun exact",
+      "resolvedBy": "8d1d9975f71cdb0e96c8b256f232c84ea7b5ec39"
+    },
+    {
+      "run": 52193732440,
+      "job": 161399231150,
+      "reason": "Lean diagnostic unqualified Command ambiguous; actual host pass, Lean not yet"
+    }
+  ],
+  "sourceAuthority": "Frozen Zuoding wording plus actual legal game and historical general mechanism; not a version-specific 2026 FAQ",
+  "notProved": [
+    "main Kernel source omission completeness",
+    "other legal Blade launch forms",
+    "converted Blade attacks",
+    "nested/assisted/armor evade",
+    "unobserved phase crossings"
+  ],
+  "registered": false
+}
