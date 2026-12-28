@@ -136,8 +136,8 @@ for h in closure["characters"]:
 sets={fam for fam in all_family_users}
 rank=[]
 for fam in sorted(sets):
-    c1={(fam,)}
-    single=sum(v for k,v in strict_sets.items() if k and set(k)<=set(c1[0]))
+    c1={fam}
+    single=sum(v for k,v in strict_sets.items() if k and set(k)<=c1)
     rank.append({"families":[fam],"eligibleClosureUsers":len(all_family_users[fam]),"hardFreeClosureUsers":len(qualified_users[fam]),"hardFreeResidualFamilySetCovered":single})
 pairs=[]
 for a,b in itertools.combinations(sorted(sets),2):
