@@ -1,0 +1,95 @@
+{
+  "schema": "opensha-noname-attribute-read-query-receipt/1",
+  "candidateCommit": "173848ca614c5d7c11a4655f63509eeaf75a3f65",
+  "candidateTree": "d0ab58f129a41ee4c2644fdb6bf0cd8cf24285e2",
+  "parentQueryCommit": "39d7daa86e05f29c481fb3aef907a4382774b698",
+  "actualWorkflow": {
+    "runId": 52226892105,
+    "jobId": 161505489490,
+    "status": "success",
+    "url": "https://github.com/Hubujiu/OpenSha/actions/runs/52226892105/job/161505489490"
+  },
+  "actualStaticManifestArtifact": {
+    "artifactId": 18022606424,
+    "url": "https://github.com/Hubujiu/OpenSha/actions/runs/52226892105/artifacts/18022606424",
+    "publicSourceMetadataOnly": true
+  },
+  "sourceCommit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+  "nativeCommit": "b4d4f4d220772b09362a5d91a15752358bebba99",
+  "nativeTree": "625874c3a23bdf984891e8ad59e27e9ff52ce360",
+  "sourceBlobs": {
+    "apps/core/noname/get/index.js": "2aa678d3d8be792ec9972784fe00c9f9192797b5",
+    "apps/core/noname/library/index.js": "7f87dd7b19c2ab8d5e029d61e127353fdd0b81d5",
+    "apps/core/noname/library/element/card.js": "f101821002820ae957b9fd87f3297a8f2ee54713",
+    "apps/core/card/standard.js": "2a01668b8d45ca5d0ced2ba5e91fc9d63dd54af8",
+    "apps/core/card/extra.js": "720fb12ba4ecccd52aa8799a6ec51e39a1ebed51"
+  },
+  "sourceListTuples": 161,
+  "manifestSha256": "066cc7615e0414433c5be37f0b1597dec1779bdb6c5c78dfb05b94116fe4a670",
+  "nativeDeckSha256": "c8a73456b1d76d53411a0c7c987bdec980c7dfa9bb32debd2d821661426dffc5",
+  "manifestReplayStable": true,
+  "manifestMismatchRejects": 2,
+  "nativePhysicalCards": 162,
+  "boundPhysicalTuples": 161,
+  "unboundPhysicalTuples": 1,
+  "unboundReasons": {
+    "no-exact-source-tuple": 1
+  },
+  "scope": "pinned original methods in minimal DOM-shaped fixtures, source list tuple and physical native ID bindings; actual complete native matches, no source full bootstrap",
+  "duplicateBindingRejects": 1,
+  "games": 4,
+  "moves": 587,
+  "snapshots": 67,
+  "restores": 67,
+  "suit": 16773,
+  "color": 16773,
+  "number": 16773,
+  "hiddenHolds": 8633,
+  "scopeHolds": 553,
+  "defaultModifierHolds": 50577,
+  "unboundHolds": 258,
+  "wrongBindingHolds": 490,
+  "sourceNegativeFixtures": 6,
+  "positiveBySuit": {
+    "diamond": 4308,
+    "spade": 4398,
+    "club": 4695,
+    "heart": 3372
+  },
+  "positiveByNumber": {
+    "1": 1261,
+    "2": 1343,
+    "3": 1145,
+    "4": 895,
+    "5": 1668,
+    "6": 1177,
+    "7": 1515,
+    "8": 1726,
+    "9": 1247,
+    "10": 1093,
+    "11": 1167,
+    "12": 987,
+    "13": 1549
+  },
+  "productionEligible": false,
+  "mediaReads": 0,
+  "sourceScope": {
+    "schema": "noname-printed-physical-face/1",
+    "sourceCommit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+    "noRawFaceMutation": true,
+    "noExplicitColorOverride": true,
+    "explicitPlayerFalse": true
+  },
+  "limits": {
+    "trustedHostOnly": true,
+    "authenticatedViewerRequired": true,
+    "visibleExactPhysicalTokenOnly": true,
+    "foreignHiddenHeld": true,
+    "unboundSourceTupleHeld": true,
+    "defaultModifiersHeld": true,
+    "virtualAndSpecialHeld": true,
+    "sourceFixtureNotFullBootstrap": true,
+    "formalHeroAcceptance": false
+  },
+  "interpretation": "Three bounded API domains. Repeated native source-method comparisons, not upstream occurrence or hero counts."
+}
