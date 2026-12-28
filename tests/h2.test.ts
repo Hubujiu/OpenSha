@@ -41,7 +41,7 @@ test("msgs-12409-classic wrong print, stale, cancelled and private payment",()=>
   expect(perspective(g,1)).toEqual(before);
 });
 
-import { zhongyong,permitsUse,nextSlash,slashLimitBonus } from "../engine/abilities/h2/zhongyong.ts";
+import { zhongyong,permitsUse,nextSlash,slashLimitBonus } from "./h2-receipt-reference.ts";
 import { wurong,shizhi,skipDraw } from "../engine/abilities/h2/wurong.ts";
 import { processCard } from "../engine/movement.ts";
 import { detach } from "../engine/zones.ts";

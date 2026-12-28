@@ -25,6 +25,7 @@ export function installedBindings(program, root, skills, atomicNames) {
   const catalog = value('content/hero-catalog.ts', 'heroCatalog');
   const queries = value('content/skill-queries.ts', 'skillQueries');
   const actions = value('content/skill-actions.ts', 'skillActions');
+  const transfers = value('content/skill-transfers.ts', 'skillTransfers');
   const intercepts = value('content/skill-intercepts.ts', 'skillIntercepts');
   const challenges = value('content/skill-challenges.ts', 'skillChallenges');
   const histories = value('content/skill-history.ts', 'skillHistory');
@@ -46,6 +47,31 @@ export function installedBindings(program, root, skills, atomicNames) {
     const custom = profile.identity.rulePack ? JSON.parse(profile.identity.rulePack).rules : [];
     for (const skill of hero.skills) for (const [index, id] of skill.dslRuleIds.entries()) {
       if ((skill.dslRuleSchemas?.[index] ?? skill.dslSchema) === 3) {
+        const transfer = transfers.find(a => a.id === id);
+        if (transfer) {
+          const {key, versionKey, trigger, branches} = transfer;
+          if (key !== skill.key || versionKey !== hero.versionKey) throw new Error('Foreign transfer ' + id);
+          const names = new Set(['ask',trigger === 'targeted' ? 'targetRadius' : 'captureUse']);
+          for (const branch of branches) for (const [op] of branch.body) {
+            names.add(op);
+            if (op === 'giveOther' || op === 'followAttack') names.add('selectCards');
+            if (op === 'giveOther') names.add('giftCards');
+          }
+          if (!branches.length || [...names].some(n => !atomicNames.has(n))) throw new Error('Unknown transfer operation ' + id);
+          const module = source('engine/atomic/transfers.ts');
+          const functions = trigger === 'targeted' ? ['targetedGifts','offersGift','runTransfer','runGift'] :
+            trigger === 'useEnd' ? ['startCaptures','openCapture','recordTarget','recordDefense','runTransfer','assign'] :
+            ['lastPhysicalReply','runTransfer','assign','followups'];
+          const dispatchers = functions.map(name => {
+            const fn = module.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === name && n.body?.statements.length);
+            if (!fn) throw new Error('Missing transfer dispatcher ' + name);
+            return {...location(root,fn),function:name};
+          });
+          if (!evidence.has(key)) evidence.set(key, []);
+          evidence.get(key).push({id,point:trigger,operations:[...names].sort(),origin:'content/skill-transfers.ts',
+            dispatcher:dispatchers[0],continuations:dispatchers.slice(1)});
+          continue;
+        }
         const intercept = intercepts.find(a => a.id === id);
         if (intercept) {
           const {key, versionKey, timing, body} = intercept;

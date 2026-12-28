@@ -1,3 +1,4 @@
+import {transferAt} from "./skill-dsl/transfer-book.ts";
 import {discounted,gateAllows,interceptAt} from "./skill-dsl/intercept-book.ts";
 import {actionProgram} from "./atomic/actions.ts";
 import {recruitment,materialFacts,prohibits,querySkills,unboundedRange} from "./atomic/queries.ts";
@@ -5,7 +6,7 @@ import {challengePrograms,historyPrograms} from "./skill-dsl/installed.ts";
 import {meetsThreshold} from "./atomic/history.ts";
 import {huang} from "./abilities/h207-binding.ts";
 import {guo,bique} from "./abilities/guo-binding.ts";
-import {commandHero,musterSkill,loyalty} from "./abilities/pilot-contract.ts";
+import {commandHero,musterSkill} from "./abilities/pilot-contract.ts";
 import {cao,feint,closeTo} from "./abilities/cao-binding.ts";
 import {deathKey,pang} from "./abilities/msgs-2200.ts";
 import {qu,sima} from "./abilities/msgs-3602.ts";
@@ -87,7 +88,7 @@ export function atlasMultiple(s:Frame,p:Person,costs:number[]){
 function quotaBonus(s:Frame){
   const p=s.people[s.owner];
   return p.general==="msgs-3990-classic"?s.flags.filter(f=>f==="feng/3990").length:
-    p.general===loyalty.versionKey?s.pilot.extra:0;
+    transferAt("useEnd",p.general)?s.pilot.extra:0;
 }
 function quotaBase(s:Frame){
   return Number(!(s.phase===3 && s.flags.includes("sidi/1642")))+quotaBonus(s);
@@ -146,7 +147,7 @@ export function comparisonRank(s:Frame,actor:number,id:number){
     {name,family:families[family]},rank,1,13):rank;
 }
 
-function rangeProfile(s:Frame,a:number,t:number,paid:number[]){
+export function rangeProfile(s:Frame,a:number,t:number,paid:number[]){
   const p=s.people[a],q=s.people[t];
   const seats = s.people.map((_,i)=>i).filter(i=>s.people[i].life !== 2);
   const gap = Math.abs(seats.indexOf(a)-seats.indexOf(t));
@@ -290,7 +291,7 @@ export function validIntent(s: Frame, c: Command) {
   if((c.kind===2 || c.kind===6 && (s.borrowUse || [1,3,4].includes(s.demand))) && c.costs.some(i=>s.flags.includes("jiyu/"+s.actor+"/"+catalog[i][2])))return false;
   if(c.kind!==3 && c.costs.some(i=>p.hand.includes(i) && s.flags.includes(
     "msgs-4084-classic/sk-4086/"+s.turn+"/"+s.actor+"/"+["basic","trick","trick","equipment"][catalog[i][1]])))return false;
-  if(s.actor===s.owner && p.general===loyalty.versionKey && (c.kind===2 || c.kind===6 &&
+  if(s.actor===s.owner && transferAt("useEnd",p.general) && (c.kind===2 || c.kind===6 &&
     (s.borrowUse || s.demand===3 || s.demand===4)) && c.costs.some(id=>s.pilot.banned.includes(id)))return false;
   if(c.kind===2 && s.pilot.blocked && (c.targets.some(i=>i!==c.actor) ||
     ["万箭齐发","南蛮入侵","桃园结义","五谷丰登"].includes(effective(c))))return false;

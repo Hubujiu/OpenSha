@@ -4,7 +4,7 @@ import {chenJudgeStart,chenJudgeSwap} from "./abilities/chen-judge-ledger.ts";
 import {dodgeA} from "./abilities/h4a.ts";
 import {finishImpact} from "./atomic/intercepts.ts";
 import {xyEnvy} from "./abilities/xi-yang.ts";
-import {recordDefense} from "./abilities/loyalty-window.ts";
+import {recordDefense} from "./atomic/transfers.ts";
 import { offerRetrial } from "./abilities/endurance.ts";
 import { resolveFate } from "./abilities/sentence.ts";
 import { attached, table, deck, move, delay, processCard, discard, receive } from "./movement.ts";
@@ -125,7 +125,7 @@ export function judgeResult(g: Game, judge: Judge, revealed: CardId) {
     if(reason==="八卦阵" && red)dodgeA(g,actor);
     const replacement=finishImpact(g,judge,revealed);if(replacement)after.push(replacement);
     if (reason === "八卦阵" && attack) {
-      if(red && g.loyalty)recordDefense(g,attack);
+      if(red && g.useRecord)recordDefense(g,attack);
       if (!red) after.push({ kind: "evade", attack });
       else if ((attack.needed ?? 1) > 1) after.push({ ...attack, needed: attack.needed!-1, helpOffered: false });
       else after.push({ kind: "miss", attack });

@@ -171,7 +171,7 @@ export function distance(g: Game, from: Seat, to: Seat, cost?:Price) {
  * the very use it authorizes. Normal/elemental slashes share one pool. */
 export function slashBudget(g:Game,p:Player,cost?:Price) {
   const native=atlasFree(g,p,cost) || (!!g.scenario.training && (freeSuit(g,p,cost) || heartStrike(g,p,cost) || freeThunder(g,p,cost))) || (!includes(cost,p.equipment.weapon) && item(g,p,"weapon")==="诸葛连弩");
-  const bonus=p.general?.versionKey==="msgs-3990-classic" && g.turn.seat===p.seat?g.turn.flags.filter(s=>s==="feng/3990").length:g.loyalty?.window.actor===p.seat?g.loyalty.window.quota??0:0;
+  const bonus=p.general?.versionKey==="msgs-3990-classic" && g.turn.seat===p.seat?g.turn.flags.filter(s=>s==="feng/3990").length:g.useRecord?.window.actor===p.seat?g.useRecord.window.quota??0:0;
   const book=g.rules.rules, base=attackBudget(g)+bonus;
   const v=snapshot(g);
   const {limit,granted}=cardAllowance(book,cost==null?v:afterPayment(v,p.seat,payment(g,p,cost)),
@@ -381,8 +381,8 @@ export function responses(g: Game, q: Prompt,inputs?:readonly Material[]): Actio
     if(q.kind==="evade" && g.h207?.bow && liegongBlocked(g,g.h207.bow,q.attack.h207Id??-1,q.actor,m))return false;
     if((m.materials??[m.card]).some(id=>jileiBlocked(g,q.actor,id)))return false;
     if(["evade","rescue","borrow","counter"].includes(q.kind) && (m.materials??[m.card]).some(id=>blocked1532(g,g.players[q.actor],id)))return false;
-    if(g.loyalty?.ban.actor===q.actor && (q.kind==="borrow" || q.kind==="counter" || q.kind==="rescue") &&
-      (m.materials??[m.card]).some(id=>g.loyalty!.ban.cards.includes(id)))return false;
+    if(g.useRecord?.ban.actor===q.actor && (q.kind==="borrow" || q.kind==="counter" || q.kind==="rescue") &&
+      (m.materials??[m.card]).some(id=>g.useRecord!.ban.cards.includes(id)))return false;
     if(g.scenario.training && q.actor===g.turn.lockedHand &&
       (m.materials??[m.card]).some(id=>g.players[q.actor].hand.includes(id)))return false;
     const card=def(g,m);
@@ -459,7 +459,7 @@ export function playChoices(g:Game,p:Player,inputs:readonly Material[],list:Acti
       list.push({ ...stamp, type: "recast", card });
     if((material.materials??[card]).some(id=>jileiBlocked(g,p.seat,id)))continue;
     if((material.materials??[card]).some(id=>blocked1532(g,p,id)))continue;
-    if(g.loyalty?.ban.actor===p.seat && (material.materials??[card]).some(id=>g.loyalty!.ban.cards.includes(id)))continue;
+    if(g.useRecord?.ban.actor===p.seat && (material.materials??[card]).some(id=>g.useRecord!.ban.cards.includes(id)))continue;
     if(permit && !permit("use",definition,material))continue;
     const price=material.materials??card;
     const valid = targets(g, p, definition, price, measure);

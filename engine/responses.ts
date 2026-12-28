@@ -1,10 +1,9 @@
 import {turnBonus} from "./atomic/events.ts";
 import {replyA} from "./abilities/h4a.ts";
 import {used14393} from "./abilities/msgs-14393.ts";
-import {offerZhouClassic} from "./abilities/zhou-classic.ts";
 import {observeUse} from "./atomic/history.ts";
 import {viewAs,responseCount} from "./atomic/queries.ts";
-import {recordDefense} from "./abilities/loyalty-window.ts";
+import {lastPhysicalReply,recordDefense} from "./atomic/transfers.ts";
 import {recordShizhi} from "./abilities/rong.ts";
 import { wonClash } from "./abilities/seizure.ts";
 import { dragon } from "./abilities/soul.ts";
@@ -104,7 +103,7 @@ export function answer(g: Game, q: Response, reply: Reply | null,prepaid=false) 
     return;
   }
   const costs = reply.materials ?? [reply.card];
-  if(g.loyalty && q.kind==="evade")recordDefense(g,q.attack,{actor,card:reply.card,target:null,as:reply.as,materials:reply.materials});
+  if(g.useRecord && q.kind==="evade")recordDefense(g,q.attack,{actor,card:reply.card,target:null,as:reply.as,materials:reply.materials});
   if(g.scenario.training)dragon(g,p,reply);
   if(g.scenario.training)afterPledge(g,p,costs);
   if(g.scenario.training && def(g,reply).effect.kind==="attack")seekAid(g,p);
@@ -176,7 +175,7 @@ export function resolveReply(g: Game, q: Response, reply: Reply | null) {
   }
   if(g.scenario.training && reply?.as==="闪" && costs.length===2 && has(p,"龙魂"))
     g.stack.push({kind:"blackPair",actor});
-  if(offerZhouClassic(g,q,reply))return;
+  if(lastPhysicalReply(g,q,reply))return;
   for (const card of costs) settle(g, card);
 }
 

@@ -1,3 +1,6 @@
+import {transferPrograms} from "../engine/skill-dsl/installed.ts";
+import {allocations,allocationMoves} from "../engine/skill-dsl/transfer-book.ts";
+import {targetRadius} from "../engine/atomic/transfers.ts";
 import {interceptPrograms} from "../engine/skill-dsl/installed.ts";
 import {discounted,gateAllows} from "../engine/skill-dsl/intercept-book.ts";
 import {acceptsBill,hitGuard,replaceVerdict} from "../engine/atomic/intercepts.ts";
@@ -251,6 +254,24 @@ for(let limit=1;limit<=6;limit++){
   }
 }
 
+for(const owner of [0,1,2,3])for(const source of [0,1,2,3])for(const target of [0,1,2,3])
+  for(const d of [0,1,2,3,8])for(const limit of [0,1,2,3]){
+    const facts=[owner,source,target,d,limit];
+    add({domain:"targetRadius",facts},()=>targetRadius(...facts));
+  }
+for(const a of transferPrograms.filter(a=>a.trigger!=="targeted"))
+  for(const actor of [0,2,3])for(const live of [[0],[0,2],[0,1,2,3],[0,2,3,4,6,7]])
+    for(const targets of [[],[0],[1],[2,4],[2,1,2],[0,1,2,3]])
+      for(const use of [[],[1],[1,2]])for(const reply of [[],[3],[3,4]])for(const answered of [false,true]){
+        const facts={actor,targets,live,use,reply,answered};
+        add({domain:"allocation",id:a.id,facts},()=>allocations(a,facts).map(choice=>{
+          const ops=a.branches[choice.index].body,op=k=>ops.find(x=>x[0]===k);
+          const moves=allocationMoves(a,facts,choice);
+          return {choice,moves,banned:op("banGains")?moves.filter(m=>m.actor===actor).map(m=>m.card):[],
+            extra:op("extraUse")?.[1]??0,boost:op("boostNext")?.[1]??0,follow:!!op("followAttack")};
+        }));
+      }
+
 for(const version of [...new Set([...interceptPrograms.map(a=>a.versionKey),"others"])])
   for(const d of [1,2,3,4,8,65535])for(const hp of [-2,0,1,3,5,7])
     for(const cap of [1,2,4,6])for(const active of [false,true])
@@ -381,7 +402,7 @@ writeFileSync(auditPath,["import OpenSha","import OpenSha.Unified","import OpenS
   "    | some info => unless info.isTheorem do throwError \"Contract is not a theorem: {name}\"",
   "    | none => throwError \"Missing contract: {name}\"",
   "  for (name, info) in env.constants do",
-  "    if ((`OpenSha.Unified).isPrefixOf name || (`OpenSha.UnifiedLowering).isPrefixOf name || (`OpenSha.UseHistory).isPrefixOf name || (`OpenSha.EventProgram).isPrefixOf name || (`OpenSha.Challenge).isPrefixOf name || (`OpenSha.Intercept).isPrefixOf name || required.contains name) && info.isTheorem then",
+  "    if ((`OpenSha.Unified).isPrefixOf name || (`OpenSha.UnifiedLowering).isPrefixOf name || (`OpenSha.UseHistory).isPrefixOf name || (`OpenSha.EventProgram).isPrefixOf name || (`OpenSha.Challenge).isPrefixOf name || (`OpenSha.Intercept).isPrefixOf name || (`OpenSha.Transfer).isPrefixOf name || required.contains name) && info.isTheorem then",
   "      let axioms ← collectAxioms name","      for ax in axioms do",
   "        unless #[`propext, `Classical.choice, `Quot.sound].contains ax do",
   "          throwError \"Untrusted axiom {ax} in {name}\"",
@@ -413,7 +434,7 @@ for(let i=0;i<rows.length;i++){
 const report={schemaVersion:1,counts,total:rows.length,routingMoves,contracts,
   claim:"Finite differential observations; not a proof of all TypeScript executions.",
   paths:["engine/health.ts","engine/usage.ts","engine/ledger.ts","engine/match.ts","engine/skill-dsl/compiler.ts","engine/atomic/lower.ts","engine/atomic/actions.ts","engine/atomic/queries.ts","engine/atomic/events.ts",
-    "engine/atomic/history.ts","engine/atomic/intercepts.ts","engine/skill-dsl/intercept-book.ts","engine/atomic/challenges.ts","engine/atomic/records.ts","engine/ruleset/core.ts","engine/ruleset/permissions.ts","engine/intent.ts"]};
+    "engine/atomic/history.ts","engine/atomic/transfers.ts","engine/atomic/transfer-check.ts","engine/skill-dsl/transfer-book.ts","engine/atomic/intercepts.ts","engine/skill-dsl/intercept-book.ts","engine/atomic/challenges.ts","engine/atomic/records.ts","engine/ruleset/core.ts","engine/ruleset/permissions.ts","engine/intent.ts"]};
 writeFileSync(resolve(work,"differential.json"),JSON.stringify(report,null,2)+"\n");
 console.log("Matched "+rows.length+" independent Lean/host observations: "+JSON.stringify(counts));
 console.log("Checked "+routingMoves+" physical transfers and actual reply rollback/cold recovery.");

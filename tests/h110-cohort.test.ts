@@ -3,7 +3,7 @@ import {assertPilotRosterContract} from "./pilot-roster-contract.ts";
 import {pilotIdentity,pilotKeys} from "../standard/hero-pilot.ts";
 import {newMatch,encode,restore,submit} from "../engine/index.ts";
 import {pilotRoster} from "../engine/generated.ts";
-import {maDai,wuYi,benxiFlag} from "../engine/abilities/h110-cohort-binding.ts";
+import {maDai,wuYi,benxiFlag} from "./h110-cohort-reference.ts";
 import {runCohortHeadless,cohortDecision} from "./h110-cohort.ts";
 import {damage} from "../engine/damage.ts";
 import {nearbyTargets} from "../engine/atomic/history.ts";

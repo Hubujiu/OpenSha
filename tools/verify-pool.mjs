@@ -110,6 +110,26 @@ function checkProgression(history){
   }
 }
 
+function checkSelfGift(history){
+  const prompt=history.moves[14].next,ticket=prompt.pilot.transfer;
+  assert.equal(ticket.stage,"offer");
+  assert.equal(ticket.owner,ticket.target);
+  const t=history.moves[15];
+  assert.equal(t.action.choice,0);
+  // The immediate draw and the next normal draw phase share a command
+  // but are separated by settlement of the original attack.
+  assert.deepEqual(t.next.transfers.slice(0,4).map(m=>[m.id,m.src,m.dst]),
+    [[32,0,3],[4,2,1],[16,0,3],[44,0,3]]);
+  assert.equal(t.next.turn,prompt.turn+1);
+  rejectPrefix(history,15,"transfer-self-pass",r=>r.action.choice=1,
+    /invalid pilot continuation/,/Physical response allocation/);
+  for(const [field,value] of [["source",ticket.target],["id",0],["owner",ticket.owner+1],
+      ["materials",[4,4]],["claim","闪"],["card",44]]){
+    rejectPrefix(history,14,"transfer-"+field,r=>r.next.pilot.transfer[field]=value,
+      /invalid pilot continuation/,/Physical response allocation/);
+  }
+}
+
 function checkEquipment(history){
   const rows=history.moves.slice(12,16);
   assert.deepEqual(rows.map(({next:s})=>[s.actor,s.prompt,s.people[0].equipment,s.resolving]),[
@@ -203,6 +223,7 @@ function play(scenario,seed,varied=false,trace=false,cold=false){
       if(seed===324 && scenario===full)checkClosingRestriction(history);
       if(matrixProof)checkActionSelection(history,seed);
       if(matrixProof && seed===10026)checkProgression(history);
+      if(matrixProof && seed===10141)checkSelfGift(history);
       if(matrixProof && seed===10251)checkEquipment(history);
     }
   }catch(e){

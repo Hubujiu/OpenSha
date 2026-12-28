@@ -91,7 +91,7 @@ function begin(g: Game, seat: Seat, extra = false) {
   }
   startGuo(g);
   startYizan(g);
-  delete g.loyalty;
+  delete g.useRecord;
   delete g.raid;
   delete g.xia;
   delete g.lou14393;
@@ -375,8 +375,8 @@ function fork(g: Game): Game {
     ...(g.h207?{h207:JSON.parse(JSON.stringify(g.h207))}:{}),
     ...(g.raid?{raid:{...g.raid}}:{}),
     ...(g.guo?{guo:JSON.parse(JSON.stringify(g.guo))}:{}),
-    ...(g.loyalty?{loyalty:{window:{...g.loyalty.window},ban:{...g.loyalty.ban,cards:g.loyalty.ban.cards.slice()},
-      pending:g.loyalty.pending.map(r=>({...r,targets:r.targets.slice(),responses:r.responses.slice(),invalid:r.invalid.slice()}))}}:{}),
+    ...(g.useRecord?{useRecord:{id:g.useRecord.id,window:{...g.useRecord.window},ban:{...g.useRecord.ban,cards:g.useRecord.ban.cards.slice()},
+      pending:g.useRecord.pending.map(r=>({...r,targets:r.targets.slice(),responses:r.responses.slice(),invalid:r.invalid.slice()}))}}:{}),
     ...(g.xi3956?{xi3956:{...g.xi3956}}:{}),
     ...(g.cai?{cai:{...g.cai,...(g.cai.pending?{pending:{...g.cai.pending}}:{}),
       ...(g.cai.memory?{memory:{...g.cai.memory,names:g.cai.memory.names.slice()}}:{})}}:{}),

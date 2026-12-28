@@ -2,7 +2,7 @@ import type {Action,Game} from "../engine/model.ts";
 import {newMatch,submit,trySubmit,perspective,chooseBotAction,encode,restore} from "../engine/index.ts";
 import {command,project} from "../engine/kernel.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
-import {zhouClassic} from "../engine/abilities/zhou-classic-binding.ts";
+import {zhouClassic} from "./zhou-classic-reference.ts";
 import {hand,table,trash} from "../engine/movement.ts";
 import {pilotSpeech} from "../ui/hero-voice.ts";
 function check(ok:unknown,msg:string):asserts ok{if(!ok)throw Error(msg)}
@@ -36,7 +36,7 @@ function* steps(seed:number,policy:Policy,capture=false){
       const wrong=trySubmit(m,{...a,index:q.options.length});check(!wrong.accepted&&wrong.match===m,"invalid index accepted");c.badIndex++;
       const restoreKey=q.title==="忠勇 · 交闪"?"restoreOffer":"restoreFollow";
       if(!c[restoreKey]){yield;check(JSON.stringify(restore(scenario,encode(m)).state)===JSON.stringify(g),"pending restore differs");c[restoreKey]++;yield;}
-      if(capture){const o=q.options[a.index],s=q.options[0].steps[0];windows.push({index:trace.moves.length,title:q.title,actor:q.actor,dodge:s.kind==="zhouClassic"?s.receipt.dodge:undefined,target:o.target,card:o.card});}
+      if(capture){const o=q.options[a.index],s=q.options[0].steps[0];windows.push({index:trace.moves.length,title:q.title,actor:q.actor,dodge:s.kind==="replyAllocation"?s.receipt.dodge:undefined,target:o.target,card:o.card});}
     }
     const stale=trySubmit(m,{...a,at:a.at-1}),foreign=trySubmit(m,{...a,actor:(a.actor+1)%g.players.length});
     check(!stale.accepted&&stale.match===m&&!foreign.accepted&&foreign.match===m&&JSON.stringify(g)===before,"invalid command mutated state");c.stale++;c.foreign++;
@@ -46,11 +46,11 @@ function* steps(seed:number,policy:Policy,capture=false){
     for(const x of routed){if(x.address.kind==="intro")c.intro++;else if(x.address.kind==="death")c.death++;else if(["win","loss","draw"].includes(x.address.kind))c.resultVoice++;}
     if(z&&q.kind==="pick"&&a.type==="choose"){
       if(q.title==="忠勇 · 交闪"){
-        c.offers++;const s=q.options[0].steps[0];check(s.kind==="zhouClassic","wrong receipt");const r=s.receipt;
+        c.offers++;const s=q.options[0].steps[0];check(s.kind==="replyAllocation","wrong receipt");const r=s.receipt;
         check(r.actor===q.actor&&r.attack.target===r.defender&&g.resolving.includes(r.dodge)&&g.resolving.includes(r.attack.card)&&g.scenario.cards[r.dodge].effect.kind==="evade","missing physical final defense receipt");
         const selected=q.options[a.index],skill=events.filter(e=>e.type==="skill"&&e.origin?.versionKey===zhouClassic&&e.origin.skillId==="sk-2971");
         if(selected.steps.length){
-          const step=selected.steps[0];check(step.kind==="zhouClassic"&&step.recipient!==r.defender,"gift to original defender");recipient=step.recipient;
+          const step=selected.steps[0];check(step.kind==="replyAllocation"&&step.recipient!==r.defender,"gift to original defender");recipient=step.recipient;
           check(next.state.transfers.filter(m=>m.id===r.dodge&&m.src===table&&m.dst===hand(recipient)).length===1,"actual Dodge table transfer missing");
           check(skill.length===1&&routed.some(x=>x.seq===skill[0].seq&&x.address.kind==="skill"&&x.address.versionKey===zhouClassic),"wrong exact committed voice origin");c.voice++;
           if(recipient===r.actor){c.self++;check(next.state.prompt?.kind!=="pick"||next.state.prompt.title!=="忠勇 · 追杀","self receipt offered self attack");}

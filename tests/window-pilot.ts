@@ -1,10 +1,10 @@
 import {newMatch,submit,perspective,chooseBotAction} from "../engine/index.ts";
 import type {Game} from "../engine/model.ts";
-import {commandHero,musterSkill,loyalty,raid} from "../engine/abilities/pilot-contract.ts";
+import {commandHero,musterSkill,raid} from "../engine/abilities/pilot-contract.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
 
 export const raidMode=pilotIdentity(5,raid.versionKey);
-export const loyaltyMode=pilotIdentity(5,loyalty.versionKey);
+export const loyaltyMode=pilotIdentity(5,"msgs-2973-classic");
 export const commandMode=pilotIdentity(5,commandHero);
 export function windowDecision(g:Game,policy=0){
   const v=perspective(g,g.prompt!.actor);

@@ -335,7 +335,20 @@ structure AwakeningProof where
   «prefix» : Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
+structure TransferTicket where
+  claim? : Option String := none
+  materials? : Option (List Nat) := none
+  id : Nat
+  stage : String
+  owner : Nat
+  source : Option Nat
+  target : Nat
+  card : Option Nat
+  menu : List Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
 structure Pilot where
+  transfer? : Option TransferTicket := none
   declaration : Option Declaration := none
   interruptions? : Option (List Interruption) := none
   awaitingPrepare? : Option Bool := none

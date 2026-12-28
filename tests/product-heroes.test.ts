@@ -3,7 +3,7 @@ import {productHero,productHeroes,productHeroCounts} from "../standard/product-h
 import {pilotKeys} from "../standard/hero-pilot.ts";
 import {automatic,load,loadAsync,serialize,startChosenProductTable,startProductTable} from "../ui/session.ts";
 import {skills,skillTitle} from "../ui/labels.ts";
-import {benxiFlag} from "../engine/abilities/h110-cohort-binding.ts";
+import {benxiFlag} from "./h110-cohort-reference.ts";
 import {chooseBotAction} from "../engine/bot.ts";
 import {perspective} from "../engine/view.ts";
 import {heroIdentity} from "../standard/unified-identity.ts";

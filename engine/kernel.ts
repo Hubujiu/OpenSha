@@ -1,3 +1,5 @@
+import {transferTicket,transferMatches} from "./atomic/transfer-check.ts";
+import {transferAt,allocations,allocationMoves} from "./skill-dsl/transfer-book.ts";
 import {recordFor,evidenceOf} from "./skill-dsl/record-book.ts";
 import {challengeChannel} from "./atomic/challenges.ts";
 import {skipPhase} from "./atomic/queries.ts";
@@ -22,7 +24,7 @@ import {haoMatches} from "./abilities/h4b-hao-check.ts";
 import {xiaMatches} from "./abilities/h4b-xia-check.ts";
 import {louMatches} from "./abilities/lou-check.ts";
 import {encodeAim} from "./abilities/raid-window.ts";
-import {receiptCards} from "./abilities/loyalty-window.ts";
+import {receiptCards} from "./atomic/transfers.ts";
 import { frameUse, declarationOK, carried, legalDelay, recognized } from "./conversions.ts";
 import { discardPlan,hasHandRules } from "./ruleset/permissions.ts";
 import { statQuery, listens, activeEvent, activeName, canInvoke } from "./ruleset/core.ts";
@@ -104,6 +106,7 @@ export function project(g: Game) {
       const step=o.steps[0];
       return step?.kind==="cai"&&step.stage==="commit"&&step.action.type==="play"&&step.action.as===memory.names[memory.next]?[step.action.card]:[];
     })}:undefined;
+  const transfer=q?.kind==="pick"?transferTicket(first,q.options):undefined;
   const held=suspended(first);
   const zhenNext=g.stack.find(e=>e.kind==="zhen"&&e.stage==="next");
   const yueDraw=g.stack.find(e=>e.kind==="yue"&&e.stage==="draw");
@@ -120,6 +123,7 @@ export function project(g: Game) {
     qing:qingView(g),
     pilot:{
       ...(declaration?{declaration}:{}),
+      ...(transfer?{transfer}:{}),
       ...(silenceTarget!=null?{silenceTarget}:{}),
       ...(g.players.some(p=>p.mountedSilence)?{silenced:g.players.flatMap(p=>p.mountedSilence?[p.seat]:[])}:{}),
       ...(g.stack.some(e=>e.kind==="phaseBody"&&e.phase==="prepare")?{awaitingPrepare:true}:{}),
@@ -207,7 +211,7 @@ export function project(g: Game) {
         first?.kind==="guo" && first.stage==="view"?"guoView":
         g.guo?.bique?(g.guo.bique.names===undefined?"guoGift":"guoRefill"):
         g.guo?.use?"guoUse":returns.length?"guoReturn":
-        q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="loyalty"?"loyalty":
+        q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="chooseAllocation"?"loyalty":
         q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="pilot"?q.options[0].steps[0].stage:
         q?.kind==="pick"?closingTag(q.options[0]?.steps??[]):"",
       shown:(g.commandHero?.shown?.card??-1)+1,
@@ -216,8 +220,8 @@ export function project(g: Game) {
       range:g.raid?.reduction??0,cost:g.raid?.cost??[],raidCard:(g.raid?.card??-1)+1,
       hit:g.raid?.hit??0,settled:g.raid?.settled??false,
       added:g.raid?.added.map(encodeAim)??[],candidates:g.raid?.choices.map(encodeAim)??[],
-      extra:g.loyalty?.window.quota??0,boost:g.loyalty?.window.boost??false,
-      banned:g.loyalty?.ban.cards??[],...receiptCards(g),
+      extra:g.useRecord?.window.quota??0,boost:g.useRecord?.window.boost??false,
+      banned:g.useRecord?.ban.cards??[],...receiptCards(g),
     },
     rongBranch:g.rongResult?.branch??"",rongTarget:g.rongResult?.target??0,
     atlasRank:g.atlasRank??0,atlasWine:g.turn.atlasWine??0,borrowUse:q?.kind==="borrow",
@@ -463,14 +467,16 @@ function checkTransfers(before: Frame, next: Frame, c: Command) {
       next.transfers.length===1 && claims[0].id===before.pilot.returns[c.choice] &&
       claims[0].dst===hand(before.owner),"invalid Zhongchun receipt");
   }else if(claims.length){
-    const others=before.people.map((_,i)=>i).filter(i=>i!==before.owner &&
-      before.people[i].life===0 && !before.pilot.aims.includes(i));
-    const recipient=c.choice && c.choice%2===0?others[c.choice/2-1]:before.owner;
-    requireRule(recipient!=null && c.choice+1<before.count && claims.every(m=>m.dst===hand(recipient)) &&
-    before.pilot.tag==="loyalty" && before.people[before.actor].general==="msgs-2973-classic" &&
-    before.actor===before.owner && before.phase===3 && before.prompt===2 && c.kind===0 &&
-    sameList(claims.map(m=>m.id),before.pilot.dodges) &&
-    next.transfers.every(m=>m.src!==deck && m.dst!==deck),"move "+claims[0].id+" from "+claims[0].src+" to "+claims[0].dst+" (unverified response recovery)");
+    const plan=transferAt("useEnd",before.people[before.actor].general);
+    const facts={actor:before.owner,targets:before.pilot.aims,live:before.people.flatMap((p,i)=>p.life===0?[i]:[]),
+      use:before.pilot.slash,reply:before.pilot.dodges,answered:true};
+    const options=plan?allocations(plan,facts):[],selected=options[c.choice];
+    const price=plan&&selected?allocationMoves(plan,facts,selected).filter(m=>m.from==="reply"):[];
+    requireRule(!!plan&&!!selected&&before.count===options.length+1&&claims.length===price.length&&
+      claims.every((m,i)=>m.dst===hand(price[i].actor)&&m.id===price[i].card)&&
+      before.pilot.tag==="loyalty"&&before.actor===before.owner&&before.phase===3&&before.prompt===2&&c.kind===0&&
+      sameList(claims.map(m=>m.id),before.pilot.dodges)&&
+      next.transfers.every(m=>m.src!==deck&&m.dst!==deck),"move "+claims[0].id+" from "+claims[0].src+" to "+claims[0].dst+" (unverified response recovery)");
   }
   for (const m of next.transfers) {
     const recovery=m.src===trash && category(m.dst)===3;
@@ -838,6 +844,7 @@ export function certify(before: Frame, next: Frame, c: Command) {
   checkFrame(next);
   requireRule(supplyTargetsMatch(before,next,c),"Han supply exact pending target");
   requireRule(yueMatches(before,next,c),"exact Yue end window, physical cost and exclusive source outcome");
+  requireRule(transferMatches(before,next,c),"Physical response allocation, charged gift and follow-up");
   requireRule(gateMatches(before,next,c),"Phase draw, physical payment, post-payment distance and colour restriction");
   requireRule(sunLiuMatches(before,next,c),"Sun Liu exact menu, discard, loss and Gui ledger");
   requireRule(chenMatches(before,next,c),"Chen exact paid judgment, retrial, result and reward ledger");

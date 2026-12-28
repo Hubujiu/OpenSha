@@ -13,8 +13,7 @@ import {sunLiuStep} from "./abilities/h4c-sun-liu.ts";
 import {hanStep} from "./abilities/h4b-han.ts";
 import {stepA} from "./abilities/h4a.ts";
 import {stepLou} from "./abilities/lou-runtime.ts";
-import {resolveZhouClassic} from "./abilities/zhou-classic.ts";
-import {caoAngStep,offerKangKai} from "./abilities/caoang.ts";
+import {runTransfer,targetedGifts} from "./atomic/transfers.ts";
 import {xiaStep} from "./abilities/xia-closing-pilot.ts";
 import {h4b2Step} from "./abilities/kuai.ts";
 import {mouCaoStep,mouCaoBefore} from "./abilities/h4b-mou-cao.ts";
@@ -35,7 +34,6 @@ import {caoStep} from "./abilities/cao-pilot.ts";
 import {caiStep} from "./abilities/cai-pilot.ts";
 import {resolvePang} from "./abilities/pang-pilot.ts";
 import {simaStep} from "./abilities/sima-pilot.ts";
-import {resolveLoyalty} from "./abilities/loyalty-window.ts";
 import {pilotStep} from "./abilities/pilot-windows.ts";
 import {resolveRong} from "./abilities/rong.ts";
 import {commitGrant} from "./abilities/msgs-4367.ts";
@@ -172,7 +170,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
         g.stack.push({kind:"targetCheck",use:e.use});
       trace(g, { point: e.point, actor: e.use.actor, target: e.use.target, card: e.use.card, as: e.use.as });
       if(g.scenario.training && e.point===useTimings[1])trickFee(g,e.use);
-      if(e.point===useTimings[5])offerKangKai(g,e.use);
+      if(e.point===useTimings[5])targetedGifts(g,e.use);
       break;
     case "cancel":
       emit(g, { type: "cancel", actor: e.use.actor, card: e.use.card, as: e.use.as });
@@ -221,8 +219,6 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "loseMaxHp": lose(g, e); break;
     case "skill": skill(g, e.actor, e.name); break;
     case "afterDamage": afterDamage(g, e); break;
-    case "zhouClassic":resolveZhouClassic(g,e);break;
-    case "caoAng":caoAngStep(g,e);break;
     case "xiaClosing": xiaStep(g,e);break;
     case "guan": guanStep(g,e);break;
     case "h4b2": h4b2Step(g,e);break;
@@ -236,7 +232,8 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "recordReply": recordedReply(g,e); break;
     case "challenge": runChallenge(g,e); break;
     case "raidPay": case "raidAim": case "raidFinish":raidStep(g,e,scheduleRaid);break;
-    case "loyalty": case "collectSlash":resolveLoyalty(g,e);break;
+    case "giftOffer": case "replyAllocation": case "finishCapture": case "chooseAllocation":
+      runTransfer(g,e);break;
     case "pilot": pilotStep(g,e); break;
     case "deathChoice": resolvePang(g,e); break;
     case "guo": resolveGuo(g,e); break;

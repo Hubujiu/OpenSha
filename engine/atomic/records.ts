@@ -93,7 +93,7 @@ export function admissibleEquipment(held:boolean,revealed:boolean,gear:boolean,a
   free:boolean,replace:boolean,permitted:boolean){
   return held&&revealed&&gear&&active&&(free||replace)&&permitted;
 }
-function canEquip(g:Game,actor:number,card:number,revealed:boolean){
+export function canEquip(g:Game,actor:number,card:number,revealed:boolean){
   const p=g.players[actor],face=def(g,{card}),effect=face.effect;
   if(effect.kind!=="equipment")return false;
   const active=!p.disabled?.includes(effect.slot)&&g.turn.lockedHand!==actor;

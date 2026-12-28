@@ -22,7 +22,7 @@ export function move(g: Game, id: number, src: number, dst: number, bottom = fal
   // A claim on a discarded card expires as soon as it leaves the pile.
   if(src===trash && dst!==trash && g.turn.flags.some(f=>f.startsWith("supplyB/")&&f.endsWith("/"+id)))
     g.turn.flags=g.turn.flags.filter(f=>!f.startsWith("supplyB/")||!f.endsWith("/"+id));
-  if(src===trash && g.loyalty)for(const r of g.loyalty.pending){
+  if(src===trash && g.useRecord)for(const r of g.useRecord.pending){
     if(r.responses.some(d=>(d.dodge.materials??[d.dodge.card]).includes(id)))r.invalid.push(id);
   }
   const state=g.commandHero;

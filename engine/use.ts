@@ -10,7 +10,7 @@ import {editCommitted,publishCommitted,observeUse,ignoresArmor} from "./atomic/h
 import {captureRaid} from "./abilities/raid-window.ts";
 import {ambushLC} from "./abilities/li-cheng.ts";
 import {recordCai} from "./abilities/cai-pilot.ts";
-import {openSlash,recordTarget} from "./abilities/loyalty-window.ts";
+import {openCapture,recordTarget} from "./atomic/transfers.ts";
 import {recordShizhi} from "./abilities/rong.ts";
 import {atlasFree,recordAtlas} from "./abilities/msgs-4367.ts";
 import { freeThunder,heartStrike } from "./abilities/filters.ts";
@@ -122,7 +122,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
     afterStrike(g,p,u);
   }
   const changed=editCommitted(g,u,e.kind==="attack"&&e.aim==="other");
-  if(g.loyalty && e.kind==="attack" && e.aim==="other")openSlash(g,u);
+  if(g.useRecord && e.kind==="attack" && e.aim==="other")openCapture(g,u);
   if(g.h207)u.h207Id=++g.h207.serial;
   g.stack.push({ kind: "time", point: useTimings[11], use: u });
   if (e.kind === "wine" && !u.rescuing && !u.atlasDrink) g.stack.push({kind:"closeDrink"});
@@ -226,7 +226,7 @@ export function validateTarget(g: Game, use: Use) {
   if (t.life === "dead") return;
   const { effect: e, counterable } = def(g, use);
   const slash = e.kind === "attack" && e.aim === "other";
-  if(g.loyalty && slash)recordTarget(g,use);
+  if(g.useRecord && slash)recordTarget(g,use);
   const armor = (slash && item(g, g.players[actor], "weapon") === "青釭剑") || ignoresArmor(g,actor,t.seat) ? null : item(g, t, "armor");
   const material = use.materials ?? [card];
   if ((g.scenario.training && e.kind==="invasion" && blocksRaid(t)) ||

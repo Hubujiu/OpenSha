@@ -211,8 +211,7 @@ import type {MouCaoStep} from "./abilities/h4b-mou-cao.ts";
 import type {ZhenStep} from "./abilities/h4b-zhen.ts";
 import type {ChunStep} from "./abilities/h4b-chun.ts";
 export type Effect =
-  | import("./abilities/zhou-classic.ts").ZhouClassicStep
-  | import("./abilities/caoang.ts").CaoAngStep
+  | import("./atomic/transfers.ts").TransferStep
   | import("./abilities/xia-closing-pilot.ts").XiaStep
   | XiaStep
   | LouStep
@@ -258,7 +257,7 @@ export type Effect =
   | { kind: "cancel"; use: Use }
   | { kind: "transfer"; use: Use }
   | { kind: "time"; point: Timing; use: Use }
-  | { kind: "launch"; use: Use }
+  | { kind: "launch"; use: Use; transferId?:number }
   | { kind: "commitPlay"; use: Use }
   | { kind: "request"; request: Request; seats: Seat[] }
   | { kind: "helped"; request: Request }
@@ -283,7 +282,6 @@ export type Effect =
   | import("./atomic/intercepts.ts").GateStep
   | import("./abilities/h3-yue.ts").YueStep
   | import("./abilities/raid-window.ts").RaidEffect
-  | import("./abilities/loyalty-window.ts").LoyaltyEffect
   | import("./abilities/pilot-windows.ts").PilotEffect
   | import("./abilities/h207.ts").Choice
   | {kind:"sun"; choice:"self"|"patient"|"draw"|"pass"}
@@ -393,7 +391,7 @@ export interface Game {
   h207?:import("./abilities/h207.ts").Window;
   raid?:import("./abilities/raid-window.ts").RaidState;
   guo?:import("./abilities/msgs-17464.ts").GuoState;
-  loyalty?:import("./abilities/loyalty-window.ts").LoyaltyState;
+  useRecord?:import("./atomic/transfers.ts").UseRecord;
   commandHero?:import("./abilities/msgs-3670.ts").Command;
   duReward?:{owner:number;holder:number;cards:readonly number[]};
   h108a?:import("./abilities/h108a.ts").State;

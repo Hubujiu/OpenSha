@@ -1,3 +1,4 @@
+import OpenSha.TransferReplay
 import OpenSha.InterceptReplay
 import OpenSha.ChallengeReplay
 import OpenSha.ActionReplay
@@ -142,10 +143,7 @@ def commandStep (s : Frame) (e : Entry) :=
   else keep && (t.pilot.shown == 0 || s.pilot.shown == t.pilot.shown) &&
     t.pilot.tag != "answer" && t.pilot.tag != "muster"
 
-def loyalHero := "msgs-2973-classic"
-def loyal (s : Frame) := s.generals[s.owner]? == some loyalHero
-def recipients (s : Frame) := (available s (fun _ => true)).filter fun i =>
-  i != s.owner && !s.pilot.aims.contains i
+def captures (s : Frame) := s.generals[s.owner]?.any Transfer.records
 def hand (i : Nat) := 3+4*i
 def routes (ids : List Nat) (src dst : Nat) : List Routing.Move :=
   ids.map fun i => ⟨i,src,dst,false⟩
@@ -160,7 +158,7 @@ def retain (t : Frame) (r : Nat × List Nat) :=
 def issue (s : Frame) (e : Entry) (old : Tickets) : Tickets :=
   let t := e.next
   let keep := old.filter (retain t)
-  if loyal s && e.action.kind == 6 && s.demand == 1 &&
+  if captures s && e.action.kind == 6 && s.demand == 1 &&
      s.pilot.aims.contains s.actor && !s.pilot.slash.isEmpty &&
      s.pilot.slash.all s.resolving.contains then
     keep ++ (e.action.costs.filter (fun i => t.discard.contains i &&
@@ -168,34 +166,33 @@ def issue (s : Frame) (e : Entry) (old : Tickets) : Tickets :=
         (fun i => (i,s.pilot.slash))
   else keep
 
-def selection (s : Frame) (e : Entry) (tickets : Tickets) :=
+def selection (s : Frame) (e : Entry) (tickets : Tickets) : Bool := Id.run do
+  let some owner := s.generals[s.owner]? | return false
+  let some plan := Transfer.lookup owner "useEnd" | return false
   let t := e.next
-  let choice := e.action.choice
   let a := s.pilot.slash
   let d := s.pilot.dodges
-  let seats := recipients s
-  let stride := if a.isEmpty then 1 else 2
-  let count := if d.isEmpty then 2 else 2 + stride*seats.length
-  let declined := choice+1 == count
-  let pass := !declined && choice > 0 && (stride == 1 || choice%2 == 0)
-  let dest := (seats[(choice-1)/stride]?).getD s.owner
-  let gift := !declined && choice > 0 && !pass
-  let gains := if declined || pass then [] else if d.isEmpty then a else d
-  let payment := if declined then [] else
-    routes d 1 (hand (if pass then dest else s.owner)) ++
-    (if gift || d.isEmpty then routes a 2 (hand (if gift then dest else s.owner)) else [])
-  loyal s && s.actor == s.owner && s.phase == 3 && s.prompt == 2 &&
-    e.action.kind == 0 && s.count == count && !a.isEmpty && a.all s.resolving.contains &&
-    d.all (fun i => tickets.contains (i,a)) &&
-    t.transfers.take payment.length == payment &&
+  let f : Transfer.Facts := ⟨s.owner,s.pilot.aims,available s (fun _ => true),a,d,!d.isEmpty⟩
+  let options := Transfer.choices plan f
+  let c := e.action.choice
+  if !(s.actor == s.owner && s.phase == 3 && s.prompt == 2 && e.action.kind == 0 &&
+      s.count == options.length+1 && c <= options.length && !options.isEmpty &&
+      !a.isEmpty && a.all s.resolving.contains && d.all (fun i => tickets.contains (i,a))) then return false
+  let picked := options[c]?.bind fun x => plan.branches[x.index]?.map fun b => (b,x)
+  let gains := (picked.map fun (b,x) => Transfer.banned f b x).getD []
+  let quota := (picked.map fun (b,_) => b.quota).getD 0
+  let boost := (picked.map fun (b,_) => b.boost).getD 0
+  let payment : List Routing.Move := ((picked.map fun (b,x) => Transfer.moves f b x).getD []).map
+    fun m => ⟨m.card,if m.from == "reply" then 1 else 2,hand m.actor,false⟩
+  return (payment.map (·.id)).Nodup && t.transfers.take payment.length == payment &&
     t.transfers.filter (fun x => x.src == 1 && Routing.kind x.dst == 3) == payment.filter (fun x => x.src == 1) &&
-    t.pilot.extra == s.pilot.extra + pass.toNat &&
-    t.pilot.boost == (s.pilot.boost || pass) && t.pilot.banned == s.pilot.banned ++ gains
+    t.pilot.extra == Transfer.gain s.pilot.extra quota &&
+    t.pilot.boost == (s.pilot.boost || boost > 0) && t.pilot.banned == s.pilot.banned ++ gains
 
-def loyaltyStep (s : Frame) (e : Entry) (tickets : Tickets) :=
+def allocationStep (s : Frame) (e : Entry) (tickets : Tickets) :=
   let t := e.next
   if s.pilot.tag == "loyalty" then selection s e tickets
-  else if t.turn != s.turn || !loyal s then
+  else if t.turn != s.turn || !captures s then
     t.pilot.extra == 0 && !t.pilot.boost && t.pilot.banned.isEmpty
   else
     let used := t.modes.any fun m => m == 1 || m == 2 || m == 3
@@ -853,7 +850,7 @@ def louStep (s : Frame) (e : Entry) :=
 
 def walk (s : Frame) (tickets : Tickets) : List Entry → Bool
   | [] => true
-  | e :: es => louStep s e && xiaStep s e && closingStep s e && mouStep s e && zhenStep s e && chunStep s e && haoStep s e && yizanStep s e && mountedStep s e && commandStep s e && pangStep s e && raidStep s e && loyaltyStep s e tickets && walk e.next (issue s e tickets) es
+  | e :: es => louStep s e && xiaStep s e && closingStep s e && mouStep s e && zhenStep s e && chunStep s e && haoStep s e && yizanStep s e && mountedStep s e && commandStep s e && pangStep s e && raidStep s e && allocationStep s e tickets && Transfer.accepts s e.next e.action && walk e.next (issue s e tickets) es
 
 def biqueName (i : Nat) :=
   let name := Deck.face i

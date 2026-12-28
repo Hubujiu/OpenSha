@@ -20,3 +20,7 @@ export const historyPrograms=compileHistory(skillHistory);
 import {skillIntercepts} from "../../content/skill-intercepts.ts";
 import {compileIntercepts} from "./intercepts.ts";
 export const interceptPrograms=compileIntercepts(skillIntercepts);
+
+import {skillTransfers} from "../../content/skill-transfers.ts";
+import {compileTransfers} from "./transfers.ts";
+export const transferPrograms=compileTransfers(skillTransfers);

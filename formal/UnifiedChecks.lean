@@ -1,3 +1,4 @@
+import OpenSha.TransferBook
 import OpenSha.InterceptBook
 import OpenSha.HistoryBook
 import OpenSha.EventBook
@@ -99,6 +100,21 @@ def rejected : Json := Json.mkObj [("accepted", toJson false)]
 def process (json : Json) : Except String Json := do
   let domain ← json.getObjValAs? String "domain"
   match domain with
+  | "targetRadius" =>
+    let facts ← json.getObjValAs? (List Nat) "facts"
+    let [owner,source,target,d,limit] := facts | return rejected
+    return accepted (toJson (Transfer.within owner source target d limit))
+  | "allocation" =>
+    let id ← json.getObjValAs? Nat "id"
+    let f ← json.getObjValAs? Transfer.Facts "facts"
+    let some a := Transfer.book.find? (·.id == id) | return rejected
+    let rows ← (Transfer.choices a f).mapM fun c => do
+      let some b := a.branches[c.index]? | throw "Missing transfer branch"
+      let moves := Transfer.moves f b c
+      return Json.mkObj [("choice",toJson c),("moves",toJson moves),
+        ("banned",toJson (Transfer.banned f b c)),("extra",toJson b.quota),
+        ("boost",toJson b.boost),("follow",toJson b.follow)]
+    return accepted (toJson rows)
   | "credit" =>
     let version ← json.getObjValAs? String "version"
     let d ← json.getObjValAs? Int "d"

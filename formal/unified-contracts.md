@@ -212,6 +212,19 @@ value or an adjustment possible with the actual armour. The engine also
 checks the live use frame and trigger conditions. The mixed-game regression
 compares the old projection, offered options and encoded commands.
 
+## Physical responses and gifts
+
+`Transfer.lean` proves radius bounds, exclusion of the original targets for
+external recipients, material provenance, ownership of banned cards, quota
+growth and single consumption of a damage increment. `TransferReplay.lean`
+checks the effective face, payment materials, choice authority, physical
+destinations and follow-up charges. It establishes that a gift payment
+requires an accepted offer and that every admitted opening satisfies the
+window predicate. `TransferBook.lean` checks distinct programs, skill keys and
+version-stage pairs. The independent evaluators compare 1,280 radius and
+2,592 allocation observations. Seed 10141 exercises an accepted self-target
+offer followed by attack settlement and another draw in the same command.
+
 ## Scheduling model
 
 The [TLA+ model](tla/README.md) covers the bounded scheduler abstraction and

@@ -21,5 +21,17 @@ for(const policy of ["gift","self","decline","declineFollow"]){
     const forbidden=structuredClone(trace);forbidden.moves[follow.index].next.modes=forbidden.moves[follow.index].next.modes.filter(m=>m!==3);verify(forbidden,name+"-missing-forced-debit",1);
     const unpaid=structuredClone(trace),move=unpaid.moves[follow.index].next.transfers.find(m=>m.id===follow.card&&m.dst===2);assert.ok(move);move.src=0;verify(unpaid,name+"-unpaid-followup",1);
   }
+  const seen=new Set();
+  for(const {index} of windows){
+    const frame=trace.moves[index-1].next,stage=frame.pilot.transfer?.stage;
+    assert.ok(stage);
+    if(frame.count<2||seen.has(stage))continue;
+    seen.add(stage);
+    const bad=structuredClone(trace),cmd=bad.moves[index].action;
+    cmd.choice=(cmd.choice+1)%frame.count;
+    assert.notEqual(cmd.choice,trace.moves[index].action.choice);
+    verify(bad,name+"-swapped-"+stage,1);
+  }
+  assert.ok(seen.size);
   console.log(JSON.stringify(summary));
 }

@@ -16,13 +16,13 @@ node --test tools/ability-inventory/index.test.mjs
 
 | 项目 | 数量 |
 | --- | ---: |
-| 运行时/内容源文件 | 258 |
+| 运行时/内容源文件 | 256 |
 | Effect kind | 160 |
 | Effect 结构形态（按 kind 分组后） | 319 |
-| 统一原子目录 | 75 |
+| 统一原子目录 | 83 |
 | 产品武将版本 | 79 |
 | 产品初始技能槽位 | 133 |
-| 已声明 DSL / 混合 / 原生技能 | 63 / 0 / 70 |
+| 已声明 DSL / 混合 / 原生技能 | 66 / 0 / 67 |
 | 训练武将 / 其中 probes | 93 / 60 |
 | probes 精确绑定键 | 126 |
 | 训练初始技能槽位 | 178 |
@@ -30,11 +30,11 @@ node --test tools/ability-inventory/index.test.mjs
 | 原生查询中的未分类候选值（不计为技能） | 21 |
 | 已知运行时技能键合计 | 278 |
 | 具备实际调度分支和类型化生产位置的 Effect | 160 |
-| 含已安装规则 / 返回值查询 / 已定位回调的技能键 | 65 / 54 / 5 |
+| 含已安装规则 / 返回值查询 / 已定位回调的技能键 | 68 / 52 / 5 |
 | 未定位类型化分派引用的 Effect | 0 |
-| 没有静态可达 Effect 构造的技能键 | 71 |
-| 含原生宿主调用证据的技能键 | 212 |
-| 含状态/容器修改候选的技能键 | 204 |
+| 没有静态可达 Effect 构造的技能键 | 69 |
+| 含原生宿主调用证据的技能键 | 209 |
+| 含状态/容器修改候选的技能键 | 201 |
 | 有未解析映射事项 / 未定位可执行入口 | 0 / 0 |
 
 技能槽位、精确绑定键、同名技能和武将版本是不同计数单位，不能相加。训练内容不是产品选将池。原生 has(p, e.name) 一类查询参数的联合类型可能同时含“发动”“补牌”等内部步骤名；这些值列为未分类候选，不冒充新增技能。
@@ -43,6 +43,14 @@ node --test tools/ability-inventory/index.test.mjs
 
 | 能力 | DSL 操作 | 直接降级到 Effect | 边界 |
 | --- | --- | --- | --- |
+| filter.targetRadius | targetRadius | 由解释器控制或纯查询实现 | Check each target separately against the observer's own distance after commitment. |
+| card.giveOther | giveOther | 由解释器控制或纯查询实现 | Recompute eligible gifts after draw. A self target pays no gift and another recipient decides equipment use. |
+| event.captureUse | captureUse | 由解释器控制或纯查询实现 | Bind responses to one pending use. A virtual response can prevent recovery but has no transferable card. |
+| card.moveSet | moveSet | 由解释器控制或纯查询实现 | Move the still available physical materials once to the selected beneficiary. Expire the claim when a card leaves discard. |
+| use.banGains | banGains | 由解释器控制或纯查询实现 | Only material received by the owner is ineligible for further uses this turn. |
+| use.extra | extraUse | 由解释器控制或纯查询实现 | Add the selected branch's allowance to the phase quota. Other gates remain in force. |
+| use.boostNext | boostNext | 由解释器控制或纯查询实现 | A single pending damage credit is consumed by the next matching use. |
+| use.followAttack | followAttack | 由解释器控制或纯查询实现 | Only a held physical attack in range can follow a transfer. The forced use must pay that card and debit the correct mode. |
 | range.credit | distanceCredit | 由解释器控制或纯查询实现 | Subtract a constant or current missing HP on an outward query. Cap the reduction at distance one. |
 | damage.guard | hitGuard | 由解释器控制或纯查询实现 | Every subscribed fact must hold on the original hit. A judgement with no card leaves the hit unchanged. |
 | choice.payOr | payOr | 由解释器控制或纯查询实现 | Offer a private exact price to the recipient or execute the alternative after authenticating the pending damage. |
@@ -177,7 +185,7 @@ node --test tools/ability-inventory/index.test.mjs
 | 蒯越蒯良 (msgs-3101-classic) | msgs-3101-classic/sk-3102 | legacy/native | 3 / 3 / 2 |
 | 蒯越蒯良 (msgs-3101-classic) | msgs-3101-classic/sk-3103 | legacy/native | 4 / 6 / 10 |
 | SP孙尚香 (msgs-3004-classic) | msgs-3004-classic/sk-3641 | legacy/native | 0 / 2 / 2 |
-| SP孙尚香 (msgs-3004-classic) | msgs-3004-classic/sk-3642 | legacy/native | 0 / 18 / 6 |
+| SP孙尚香 (msgs-3004-classic) | msgs-3004-classic/sk-3642 | legacy/native | 0 / 20 / 6 |
 | 邓芝 (msgs-2797-classic) | msgs-2797-classic/sk-2833 | legacy/native | 0 / 7 / 3 |
 | 邓芝 (msgs-2797-classic) | msgs-2797-classic/sk-2834 | legacy/native | 0 / 3 / 3 |
 | 赵统赵广 (msgs-2468-classic) | msgs-2468-classic/sk-2469 | legacy/native | 0 / 3 / 1 |
@@ -186,9 +194,9 @@ node --test tools/ability-inventory/index.test.mjs
 | 界吴懿 (msgs-12409-classic) | msgs-12409-classic/sk-12410 | legacy/native | 6 / 15 / 24 |
 | 谋郭攸之 (msgs-17464-classic) | msgs-17464-classic/sk-17496 | legacy/native | 1 / 7 / 6 |
 | 谋郭攸之 (msgs-17464-classic) | msgs-17464-classic/sk-17498 | legacy/native | 0 / 3 / 2 |
-| 界周仓 (msgs-2973-classic) | msgs-2973-classic/sk-4835 | legacy/native | 2 / 9 / 17 |
-| 羊祜 (msgs-3670-classic) | msgs-3670-classic/sk-3674 | legacy/native | 6 / 25 / 28 |
-| 羊祜 (msgs-3670-classic) | msgs-3670-classic/sk-3676 | legacy/native | 1 / 17 / 2 |
+| 界周仓 (msgs-2973-classic) | msgs-2973-classic/sk-4835 | dsl | 1 / 0 / 0 |
+| 羊祜 (msgs-3670-classic) | msgs-3670-classic/sk-3674 | legacy/native | 6 / 26 / 27 |
+| 羊祜 (msgs-3670-classic) | msgs-3670-classic/sk-3676 | legacy/native | 1 / 19 / 2 |
 | 李通 (msgs-3990-classic) | msgs-3990-classic/sk-3991 | legacy/native | 0 / 1 / 0 |
 | 程昱 (msgs-3998-classic) | msgs-3998-classic/sk-3999 | legacy/native | 0 / 10 / 6 |
 | 程昱 (msgs-3998-classic) | msgs-3998-classic/sk-4000 | legacy/native | 3 / 8 / 4 |
@@ -200,7 +208,7 @@ node --test tools/ability-inventory/index.test.mjs
 | 杜畿 (msgs-3776-classic) | msgs-3776-classic/sk-3777 | legacy/native | 0 / 1 / 0 |
 | 杜畿 (msgs-3776-classic) | msgs-3776-classic/sk-3778 | legacy/native | 0 / 6 / 3 |
 | 钟会 (msgs-263-classic) | msgs-263-classic/sk-264 | legacy/native | 0 / 2 / 2 |
-| 钟会 (msgs-263-classic) | msgs-263-classic/sk-265 | legacy/native | 2 / 16 / 3 |
+| 钟会 (msgs-263-classic) | msgs-263-classic/sk-265 | legacy/native | 2 / 18 / 3 |
 | 谋马超 (msgs-3521-classic) | msgs-3521-classic/sk-3522 | dsl | 0 / 0 / 0 |
 | 谋马超 (msgs-3521-classic) | msgs-3521-classic/sk-3523 | legacy/native | 0 / 3 / 4 |
 | 谋黄忠 (msgs-3525-classic) | msgs-3525-classic/sk-3527 | legacy/native | 0 / 6 / 3 |
@@ -221,8 +229,8 @@ node --test tools/ability-inventory/index.test.mjs
 | 马岱 (msgs-1541-classic) | msgs-1541-classic/sk-1539 | dsl | 0 / 0 / 0 |
 | 马岱 (msgs-1541-classic) | msgs-1541-classic/sk-1540 | dsl | 3 / 0 / 0 |
 | 吴懿 (msgs-3345-classic) | msgs-3345-classic/sk-3346 | dsl | 1 / 0 / 0 |
-| 曹昂 (msgs-3439-classic) | msgs-3439-classic/sk-3440 | legacy/native | 0 / 1 / 2 |
-| 周仓 (msgs-2938-classic) | msgs-2938-classic/sk-2971 | legacy/native | 0 / 1 / 2 |
+| 曹昂 (msgs-3439-classic) | msgs-3439-classic/sk-3440 | dsl | 3 / 0 / 0 |
+| 周仓 (msgs-2938-classic) | msgs-2938-classic/sk-2971 | dsl | 1 / 0 / 0 |
 | 谋夏侯惇 (msgs-13676-classic) | msgs-13676-classic/sk-13702 | legacy/native | 0 / 1 / 0 |
 | 谋夏侯惇 (msgs-13676-classic) | msgs-13676-classic/sk-13704 | legacy/native | 0 / 4 / 0 |
 | 谋曹操 (msgs-4647-classic) | msgs-4647-classic/sk-4644 | legacy/native | 3 / 14 / 12 |
@@ -237,11 +245,11 @@ node --test tools/ability-inventory/index.test.mjs
 | 谋夏侯渊 (msgs-14396-classic) | msgs-14396-classic/sk-14401 | legacy/native | 1 / 5 / 0 |
 | 郭淮 (msgs-2846-classic) | msgs-2846-classic/sk-2847 | dsl | 2 / 0 / 0 |
 | 曹真 (msgs-1642-classic) | msgs-1642-classic/sk-1664 | legacy/native | 0 / 1 / 0 |
-| 满宠 (msgs-3300-classic) | msgs-3300-classic/sk-3301 | legacy/native | 4 / 39 / 17 |
+| 满宠 (msgs-3300-classic) | msgs-3300-classic/sk-3301 | legacy/native | 4 / 41 / 17 |
 | 满宠 (msgs-3300-classic) | msgs-3300-classic/sk-3302 | legacy/native | 0 / 2 / 2 |
 | 曹休 (msgs-3170-classic) | msgs-3170-classic/sk-3173 | dsl | 1 / 0 / 0 |
 | 曹休 (msgs-3170-classic) | msgs-3170-classic/sk-3174 | dsl | 3 / 0 / 0 |
-| 势娄圭 (msgs-14393-classic) | msgs-14393-classic/sk-14394 | legacy/native | 0 / 26 / 5 |
+| 势娄圭 (msgs-14393-classic) | msgs-14393-classic/sk-14394 | legacy/native | 0 / 28 / 5 |
 | 势娄圭 (msgs-14393-classic) | msgs-14393-classic/sk-14395 | legacy/native | 1 / 15 / 10 |
 | 韩浩史涣 (msgs-2731-classic) | msgs-2731-classic/sk-2746 | legacy/native | 0 / 14 / 2 |
 | 韩浩史涣 (msgs-2731-classic) | msgs-2731-classic/sk-2747 | legacy/native | 2 / 14 / 4 |
@@ -257,7 +265,7 @@ node --test tools/ability-inventory/index.test.mjs
 | 界马岱 (msgs-1556-classic) | msgs-1556-classic/sk-4780 | dsl | 4 / 0 / 0 |
 | 乐进 (msgs-2224-classic) | msgs-2224-classic/sk-2227 | legacy/native | 5 / 3 / 4 |
 | 毌丘俭 (msgs-3120-classic) | msgs-3120-classic/sk-3121 | legacy/native | 1 / 9 / 3 |
-| 毌丘俭 (msgs-3120-classic) | msgs-3120-classic/sk-3122 | legacy/native | 3 / 24 / 6 |
+| 毌丘俭 (msgs-3120-classic) | msgs-3120-classic/sk-3122 | legacy/native | 3 / 26 / 6 |
 
 逐技能的候选 Effect 列表、绑定引用、可执行入口、宿主调用和状态修改位置保留在 JSON。解析覆盖导入常量、绑定对象 key、数组 map、解构及有限纯数据工厂；宽泛联合类型中的所有字符串不会自动视为技能入口。
 
@@ -279,175 +287,175 @@ node --test tools/ability-inventory/index.test.mjs
 
 | kind | 声明模块 | 生产位置数 | 分派引用数 | 执行分支 |
 | --- | --- | ---: | ---: | --- |
-| ability | engine/abilities/jobs.ts | 19 | 1 | engine/effects.ts#L147 |
-| afterDamage | engine/model.ts | 1 | 4 | engine/effects.ts#L223 |
-| apply | engine/model.ts | 1 | 1 | engine/effects.ts#L196 |
-| applyDamage | engine/model.ts | 10 | 1 | engine/effects.ts#L207 |
-| assist | engine/model.ts | 1 | 1 | engine/effects.ts#L153 |
-| attack | engine/model.ts | 4 | 1 | engine/effects.ts#L280 |
-| authority | engine/abilities/authority.ts | 7 | 1 | engine/effects.ts#L129 |
-| bingqing | engine/abilities/msgs-2828.ts | 1 | 1 | engine/effects.ts#L165 |
-| blackPair | engine/model.ts | 2 | 1 | engine/effects.ts#L116 |
-| bluff | engine/abilities/bluff.ts | 5 | 3 | engine/effects.ts#L119 |
-| borrow | engine/model.ts | 6 | 1 | engine/effects.ts#L290 |
-| bus | engine/model.ts | 1 | 3 | engine/effects.ts#L158 |
-| cai | engine/abilities/cai-pilot.ts | 7 | 3 | engine/effects.ts#L244 |
-| camp | engine/abilities/camp.ts | 2 | 1 | engine/effects.ts#L101 |
-| cancel | engine/model.ts | 2 | 1 | engine/effects.ts#L177 |
-| cao | engine/abilities/cao-pilot.ts | 4 | 2 | engine/effects.ts#L245 |
-| caoAng | engine/abilities/caoang.ts | 5 | 1 | engine/effects.ts#L225 |
-| chain | engine/abilities/chain.ts | 5 | 1 | engine/effects.ts#L99 |
-| challenge | engine/atomic/challenges.ts | 4 | 1 | engine/effects.ts#L237 |
-| charge | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L150 |
-| chen | engine/abilities/h4b-chen.ts | 2 | 1 | engine/effects.ts#L235 |
-| chun | engine/abilities/h4b-chun.ts | 4 | 2 | engine/effects.ts#L142 |
-| clearDelay | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L150 |
-| closeDrink | engine/model.ts | 1 | 1 | engine/effects.ts#L159 |
-| closeOrders | engine/model.ts | 1 | 2 | engine/effects.ts#L134 |
-| collectSlash | engine/abilities/loyalty-window.ts | 1 | 2 | engine/effects.ts#L239 |
-| commitPlay | engine/model.ts | 2 | 1 | engine/effects.ts#L194 |
-| control | engine/abilities/control.ts | 11 | 1 | engine/effects.ts#L137 |
-| counsel | engine/abilities/counsel.ts | 5 | 1 | engine/effects.ts#L125 |
-| counter | engine/model.ts | 5 | 2 | engine/effects.ts#L285 |
-| damage | engine/model.ts | 21 | 3 | engine/effects.ts#L201 |
-| deathChoice | engine/abilities/pang-pilot.ts | 1 | 2 | engine/effects.ts#L241 |
-| defiance | engine/abilities/defiance.ts | 2 | 1 | engine/effects.ts#L120 |
-| deng | engine/abilities/deng.ts | 3 | 1 | engine/effects.ts#L166 |
-| discard | engine/model.ts | 15 | 1 | engine/effects.ts#L303 |
-| distress | engine/model.ts | 3 | 3 | engine/effects.ts#L121 |
-| distribute | engine/atomic/events.ts | 1 | 1 | engine/effects.ts#L256 |
-| draw | engine/model.ts | 17 | 1 | engine/effects.ts#L318 |
-| duel | engine/model.ts | 6 | 1 | engine/effects.ts#L286 |
-| dz | engine/abilities/du-zhong.ts | 5 | 2 | engine/effects.ts#L167 |
-| economy | engine/abilities/economy.ts | 8 | 1 | engine/effects.ts#L139 |
-| endurance | engine/abilities/endurance.ts | 8 | 2 | engine/effects.ts#L98 |
-| evade | engine/model.ts | 5 | 1 | engine/effects.ts#L281 |
-| eventChoice | engine/atomic/events.ts | 1 | 1 | engine/effects.ts#L254 |
-| eventCondition | engine/atomic/events.ts | 1 | 1 | engine/effects.ts#L251 |
-| eventGifts | engine/atomic/events.ts | 1 | 1 | engine/effects.ts#L253 |
-| eventStart | engine/atomic/events.ts | 5 | 1 | engine/effects.ts#L255 |
-| eventTurnOver | engine/atomic/events.ts | 1 | 1 | engine/effects.ts#L252 |
-| execution | engine/abilities/sentence.ts | 1 | 1 | engine/effects.ts#L112 |
+| ability | engine/abilities/jobs.ts | 19 | 1 | engine/effects.ts#L145 |
+| afterDamage | engine/model.ts | 1 | 4 | engine/effects.ts#L221 |
+| apply | engine/model.ts | 1 | 1 | engine/effects.ts#L194 |
+| applyDamage | engine/model.ts | 10 | 1 | engine/effects.ts#L205 |
+| assist | engine/model.ts | 1 | 1 | engine/effects.ts#L151 |
+| attack | engine/model.ts | 4 | 1 | engine/effects.ts#L277 |
+| authority | engine/abilities/authority.ts | 7 | 1 | engine/effects.ts#L127 |
+| bingqing | engine/abilities/msgs-2828.ts | 1 | 1 | engine/effects.ts#L163 |
+| blackPair | engine/model.ts | 2 | 1 | engine/effects.ts#L114 |
+| bluff | engine/abilities/bluff.ts | 5 | 3 | engine/effects.ts#L117 |
+| borrow | engine/model.ts | 6 | 1 | engine/effects.ts#L287 |
+| bus | engine/model.ts | 1 | 3 | engine/effects.ts#L156 |
+| cai | engine/abilities/cai-pilot.ts | 7 | 3 | engine/effects.ts#L241 |
+| camp | engine/abilities/camp.ts | 2 | 1 | engine/effects.ts#L99 |
+| cancel | engine/model.ts | 2 | 1 | engine/effects.ts#L175 |
+| cao | engine/abilities/cao-pilot.ts | 4 | 2 | engine/effects.ts#L242 |
+| chain | engine/abilities/chain.ts | 5 | 1 | engine/effects.ts#L97 |
+| challenge | engine/atomic/challenges.ts | 4 | 1 | engine/effects.ts#L233 |
+| charge | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L148 |
+| chen | engine/abilities/h4b-chen.ts | 2 | 1 | engine/effects.ts#L231 |
+| chooseAllocation | engine/atomic/transfers.ts | 2 | 2 | engine/effects.ts#L235 |
+| chun | engine/abilities/h4b-chun.ts | 4 | 2 | engine/effects.ts#L140 |
+| clearDelay | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L148 |
+| closeDrink | engine/model.ts | 1 | 1 | engine/effects.ts#L157 |
+| closeOrders | engine/model.ts | 1 | 2 | engine/effects.ts#L132 |
+| commitPlay | engine/model.ts | 2 | 1 | engine/effects.ts#L192 |
+| control | engine/abilities/control.ts | 11 | 1 | engine/effects.ts#L135 |
+| counsel | engine/abilities/counsel.ts | 5 | 1 | engine/effects.ts#L123 |
+| counter | engine/model.ts | 5 | 2 | engine/effects.ts#L282 |
+| damage | engine/model.ts | 21 | 3 | engine/effects.ts#L199 |
+| deathChoice | engine/abilities/pang-pilot.ts | 1 | 2 | engine/effects.ts#L238 |
+| defiance | engine/abilities/defiance.ts | 2 | 1 | engine/effects.ts#L118 |
+| deng | engine/abilities/deng.ts | 3 | 1 | engine/effects.ts#L164 |
+| discard | engine/model.ts | 15 | 1 | engine/effects.ts#L300 |
+| distress | engine/model.ts | 3 | 3 | engine/effects.ts#L119 |
+| distribute | engine/atomic/events.ts | 1 | 1 | engine/effects.ts#L253 |
+| draw | engine/model.ts | 17 | 1 | engine/effects.ts#L315 |
+| duel | engine/model.ts | 6 | 1 | engine/effects.ts#L283 |
+| dz | engine/abilities/du-zhong.ts | 5 | 2 | engine/effects.ts#L165 |
+| economy | engine/abilities/economy.ts | 8 | 1 | engine/effects.ts#L137 |
+| endurance | engine/abilities/endurance.ts | 8 | 2 | engine/effects.ts#L96 |
+| evade | engine/model.ts | 5 | 1 | engine/effects.ts#L278 |
+| eventChoice | engine/atomic/events.ts | 1 | 1 | engine/effects.ts#L251 |
+| eventCondition | engine/atomic/events.ts | 1 | 1 | engine/effects.ts#L248 |
+| eventGifts | engine/atomic/events.ts | 1 | 1 | engine/effects.ts#L250 |
+| eventStart | engine/atomic/events.ts | 5 | 1 | engine/effects.ts#L252 |
+| eventTurnOver | engine/atomic/events.ts | 1 | 1 | engine/effects.ts#L249 |
+| execution | engine/abilities/sentence.ts | 1 | 1 | engine/effects.ts#L110 |
 | extraTurn | engine/model.ts | 3 | 2 | engine/game.ts#L318 |
-| flag | engine/model.ts | 5 | 1 | engine/effects.ts#L258 |
-| fleetCommit | engine/model.ts | 1 | 1 | engine/effects.ts#L248 |
-| forecast | engine/abilities/weather.ts | 1 | 1 | engine/effects.ts#L105 |
-| four | engine/abilities/four.ts | 9 | 1 | engine/effects.ts#L104 |
-| gain | engine/model.ts | 10 | 3 | engine/effects.ts#L308 |
-| gateReply | engine/atomic/intercepts.ts | 3 | 2 | engine/effects.ts#L231 |
-| gift | engine/model.ts | 17 | 1 | engine/effects.ts#L260 |
-| grantCommit | engine/model.ts | 1 | 1 | engine/effects.ts#L247 |
-| guan | engine/abilities/guan.ts | 1 | 1 | engine/effects.ts#L227 |
-| guo | engine/abilities/guo-pilot.ts | 9 | 2 | engine/effects.ts#L242 |
-| h207 | engine/abilities/h207.ts | 3 | 1 | engine/effects.ts#L161 |
-| h4a | engine/abilities/h4a.ts | 2 | 1 | engine/effects.ts#L229 |
-| h4b2 | engine/abilities/kuai.ts | 2 | 1 | engine/effects.ts#L228 |
-| han | engine/abilities/h4b-han.ts | 6 | 1 | engine/effects.ts#L232 |
-| handOrder | engine/atomic/records.ts | 3 | 1 | engine/effects.ts#L143 |
-| heal | engine/model.ts | 8 | 1 | engine/effects.ts#L324 |
-| helped | engine/model.ts | 2 | 1 | engine/effects.ts#L154 |
-| hit | engine/model.ts | 4 | 1 | engine/effects.ts#L282 |
-| hitReply | engine/atomic/intercepts.ts | 1 | 2 | engine/effects.ts#L230 |
-| honor | engine/abilities/honor.ts | 6 | 1 | engine/effects.ts#L127 |
-| ice | engine/model.ts | 1 | 1 | engine/effects.ts#L284 |
-| inquiry | engine/abilities/inquiry.ts | 3 | 1 | engine/effects.ts#L132 |
-| insight | engine/model.ts | 2 | 1 | engine/effects.ts#L124 |
-| insist | engine/abilities/vows.ts | 1 | 1 | engine/effects.ts#L131 |
-| inspection | engine/abilities/inspection.ts | 4 | 1 | engine/effects.ts#L117 |
-| invasionEnd | engine/abilities/invasion.ts | 1 | 3 | engine/effects.ts#L138 |
-| judge | engine/model.ts | 1 | 2 | engine/effects.ts#L181 |
-| judgeResult | engine/model.ts | 1 | 1 | engine/effects.ts#L186 |
-| judgeReward | engine/model.ts | 1 | 1 | engine/effects.ts#L185 |
-| judgeStart | engine/model.ts | 13 | 1 | engine/effects.ts#L182 |
-| launch | engine/model.ts | 9 | 2 | engine/effects.ts#L193 |
-| lc | engine/abilities/li-cheng.ts | 4 | 1 | engine/effects.ts#L164 |
-| legacy | engine/abilities/awakening.ts | 12 | 1 | engine/effects.ts#L136 |
-| logSkill | engine/model.ts | 15 | 2 | engine/effects.ts#L257 |
-| loseHp | engine/model.ts | 11 | 1 | engine/effects.ts#L221 |
-| loseMaxHp | engine/model.ts | 12 | 2 | engine/effects.ts#L221 |
-| lou | engine/abilities/lou-runtime.ts | 1 | 2 | engine/effects.ts#L145 |
-| loyalty | engine/abilities/loyalty-window.ts | 5 | 2 | engine/effects.ts#L239 |
-| maneuver | engine/abilities/maneuvers.ts | 4 | 1 | engine/effects.ts#L135 |
-| march | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L150 |
-| market | engine/model.ts | 1 | 2 | engine/effects.ts#L308 |
-| mask | engine/abilities/masks.ts | 7 | 1 | engine/effects.ts#L118 |
-| matching | engine/abilities/deposits.ts | 1 | 1 | engine/effects.ts#L106 |
-| miss | engine/model.ts | 2 | 2 | engine/effects.ts#L283 |
-| mission | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L150 |
-| mouCao | engine/abilities/h4b-mou-cao.ts | 14 | 3 | engine/effects.ts#L140 |
+| finishCapture | engine/atomic/transfers.ts | 1 | 2 | engine/effects.ts#L235 |
+| flag | engine/model.ts | 5 | 1 | engine/effects.ts#L255 |
+| fleetCommit | engine/model.ts | 1 | 1 | engine/effects.ts#L245 |
+| forecast | engine/abilities/weather.ts | 1 | 1 | engine/effects.ts#L103 |
+| four | engine/abilities/four.ts | 9 | 1 | engine/effects.ts#L102 |
+| gain | engine/model.ts | 10 | 3 | engine/effects.ts#L305 |
+| gateReply | engine/atomic/intercepts.ts | 3 | 2 | engine/effects.ts#L227 |
+| gift | engine/model.ts | 17 | 1 | engine/effects.ts#L257 |
+| giftOffer | engine/atomic/transfers.ts | 3 | 2 | engine/effects.ts#L235 |
+| grantCommit | engine/model.ts | 1 | 1 | engine/effects.ts#L244 |
+| guan | engine/abilities/guan.ts | 1 | 1 | engine/effects.ts#L223 |
+| guo | engine/abilities/guo-pilot.ts | 9 | 2 | engine/effects.ts#L239 |
+| h207 | engine/abilities/h207.ts | 3 | 1 | engine/effects.ts#L159 |
+| h4a | engine/abilities/h4a.ts | 2 | 1 | engine/effects.ts#L225 |
+| h4b2 | engine/abilities/kuai.ts | 2 | 1 | engine/effects.ts#L224 |
+| han | engine/abilities/h4b-han.ts | 6 | 1 | engine/effects.ts#L228 |
+| handOrder | engine/atomic/records.ts | 3 | 1 | engine/effects.ts#L141 |
+| heal | engine/model.ts | 8 | 1 | engine/effects.ts#L321 |
+| helped | engine/model.ts | 2 | 1 | engine/effects.ts#L152 |
+| hit | engine/model.ts | 4 | 1 | engine/effects.ts#L279 |
+| hitReply | engine/atomic/intercepts.ts | 1 | 2 | engine/effects.ts#L226 |
+| honor | engine/abilities/honor.ts | 6 | 1 | engine/effects.ts#L125 |
+| ice | engine/model.ts | 1 | 1 | engine/effects.ts#L281 |
+| inquiry | engine/abilities/inquiry.ts | 3 | 1 | engine/effects.ts#L130 |
+| insight | engine/model.ts | 2 | 1 | engine/effects.ts#L122 |
+| insist | engine/abilities/vows.ts | 1 | 1 | engine/effects.ts#L129 |
+| inspection | engine/abilities/inspection.ts | 4 | 1 | engine/effects.ts#L115 |
+| invasionEnd | engine/abilities/invasion.ts | 1 | 3 | engine/effects.ts#L136 |
+| judge | engine/model.ts | 1 | 2 | engine/effects.ts#L179 |
+| judgeResult | engine/model.ts | 1 | 1 | engine/effects.ts#L184 |
+| judgeReward | engine/model.ts | 1 | 1 | engine/effects.ts#L183 |
+| judgeStart | engine/model.ts | 13 | 1 | engine/effects.ts#L180 |
+| launch | engine/model.ts | 9 | 2 | engine/effects.ts#L191 |
+| lc | engine/abilities/li-cheng.ts | 4 | 1 | engine/effects.ts#L162 |
+| legacy | engine/abilities/awakening.ts | 12 | 1 | engine/effects.ts#L134 |
+| logSkill | engine/model.ts | 15 | 2 | engine/effects.ts#L254 |
+| loseHp | engine/model.ts | 11 | 1 | engine/effects.ts#L219 |
+| loseMaxHp | engine/model.ts | 12 | 2 | engine/effects.ts#L219 |
+| lou | engine/abilities/lou-runtime.ts | 1 | 2 | engine/effects.ts#L143 |
+| maneuver | engine/abilities/maneuvers.ts | 4 | 1 | engine/effects.ts#L133 |
+| march | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L148 |
+| market | engine/model.ts | 1 | 2 | engine/effects.ts#L305 |
+| mask | engine/abilities/masks.ts | 7 | 1 | engine/effects.ts#L116 |
+| matching | engine/abilities/deposits.ts | 1 | 1 | engine/effects.ts#L104 |
+| miss | engine/model.ts | 2 | 2 | engine/effects.ts#L280 |
+| mission | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L148 |
+| mouCao | engine/abilities/h4b-mou-cao.ts | 14 | 3 | engine/effects.ts#L138 |
 | next | engine/model.ts | 1 | 2 | engine/game.ts#L302 |
-| payment | engine/abilities/payment.ts | 1 | 1 | engine/effects.ts#L146 |
-| perform | engine/model.ts | 2 | 1 | engine/effects.ts#L195 |
+| payment | engine/abilities/payment.ts | 1 | 1 | engine/effects.ts#L144 |
+| perform | engine/model.ts | 2 | 1 | engine/effects.ts#L193 |
 | phase | engine/model.ts | 7 | 2 | engine/game.ts#L295 |
 | phaseBody | engine/model.ts | 1 | 3 | engine/game.ts#L299 |
 | phaseHooks | engine/phase-hooks.ts | 1 | 1 | engine/game.ts#L300 |
-| pilot | engine/abilities/pilot-windows.ts | 1 | 2 | engine/effects.ts#L240 |
-| programStep | engine/atomic/actions.ts | 1 | 1 | engine/effects.ts#L259 |
-| provision | engine/abilities/provisions.ts | 11 | 2 | engine/effects.ts#L133 |
-| rage | engine/abilities/rage.ts | 5 | 1 | engine/effects.ts#L100 |
-| raidAim | engine/abilities/raid-window.ts | 3 | 2 | engine/effects.ts#L238 |
-| raidFinish | engine/abilities/raid-window.ts | 1 | 2 | engine/effects.ts#L238 |
-| raidPay | engine/abilities/raid-window.ts | 3 | 3 | engine/effects.ts#L238 |
-| recon | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L150 |
-| recordReply | engine/atomic/records.ts | 1 | 2 | engine/effects.ts#L236 |
-| redraw | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L150 |
-| replaceJudge | engine/model.ts | 3 | 1 | engine/effects.ts#L183 |
-| request | engine/model.ts | 4 | 1 | engine/effects.ts#L155 |
-| rescue | engine/model.ts | 5 | 9 | engine/effects.ts#L296 |
-| resolveReply | engine/model.ts | 1 | 1 | engine/effects.ts#L152 |
+| pilot | engine/abilities/pilot-windows.ts | 1 | 2 | engine/effects.ts#L237 |
+| programStep | engine/atomic/actions.ts | 1 | 1 | engine/effects.ts#L256 |
+| provision | engine/abilities/provisions.ts | 11 | 2 | engine/effects.ts#L131 |
+| rage | engine/abilities/rage.ts | 5 | 1 | engine/effects.ts#L98 |
+| raidAim | engine/abilities/raid-window.ts | 3 | 2 | engine/effects.ts#L234 |
+| raidFinish | engine/abilities/raid-window.ts | 1 | 2 | engine/effects.ts#L234 |
+| raidPay | engine/abilities/raid-window.ts | 3 | 3 | engine/effects.ts#L234 |
+| recon | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L148 |
+| recordReply | engine/atomic/records.ts | 1 | 2 | engine/effects.ts#L232 |
+| redraw | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L148 |
+| replaceJudge | engine/model.ts | 3 | 1 | engine/effects.ts#L181 |
+| replyAllocation | engine/atomic/transfers.ts | 1 | 2 | engine/effects.ts#L235 |
+| request | engine/model.ts | 4 | 1 | engine/effects.ts#L153 |
+| rescue | engine/model.ts | 5 | 9 | engine/effects.ts#L293 |
+| resolveReply | engine/model.ts | 1 | 1 | engine/effects.ts#L150 |
 | resume | engine/model.ts | 9 | 2 | engine/game.ts#L301 |
-| rong | engine/abilities/rong.ts | 1 | 1 | engine/effects.ts#L246 |
-| seizure | engine/abilities/seizure.ts | 5 | 4 | engine/effects.ts#L97 |
-| selectSkill | engine/model.ts | 1 | 1 | engine/effects.ts#L249 |
-| sentence | engine/abilities/sentence.ts | 1 | 2 | engine/effects.ts#L107 |
-| settle | engine/model.ts | 7 | 2 | engine/effects.ts#L197 |
-| show | engine/model.ts | 1 | 1 | engine/effects.ts#L336 |
-| silver | engine/model.ts | 2 | 1 | engine/effects.ts#L156 |
-| sima | engine/abilities/sima-pilot.ts | 2 | 1 | engine/effects.ts#L243 |
-| skill | engine/model.ts | 11 | 1 | engine/effects.ts#L222 |
+| rong | engine/abilities/rong.ts | 1 | 1 | engine/effects.ts#L243 |
+| seizure | engine/abilities/seizure.ts | 5 | 4 | engine/effects.ts#L95 |
+| selectSkill | engine/model.ts | 1 | 1 | engine/effects.ts#L246 |
+| sentence | engine/abilities/sentence.ts | 1 | 2 | engine/effects.ts#L105 |
+| settle | engine/model.ts | 7 | 2 | engine/effects.ts#L195 |
+| show | engine/model.ts | 1 | 1 | engine/effects.ts#L333 |
+| silver | engine/model.ts | 2 | 1 | engine/effects.ts#L154 |
+| sima | engine/abilities/sima-pilot.ts | 2 | 1 | engine/effects.ts#L240 |
+| skill | engine/model.ts | 11 | 1 | engine/effects.ts#L220 |
 | skip | engine/model.ts | 6 | 1 | engine/game.ts#L296 |
-| slots | engine/abilities/slots.ts | 8 | 1 | engine/effects.ts#L123 |
-| stance | engine/abilities/vows.ts | 1 | 1 | engine/effects.ts#L130 |
-| stars | engine/model.ts | 3 | 1 | engine/effects.ts#L250 |
+| slots | engine/abilities/slots.ts | 8 | 1 | engine/effects.ts#L121 |
+| stance | engine/abilities/vows.ts | 1 | 1 | engine/effects.ts#L128 |
+| stars | engine/model.ts | 3 | 1 | engine/effects.ts#L247 |
 | start | engine/model.ts | 5 | 1 | engine/game.ts#L294 |
-| store | engine/model.ts | 1 | 1 | engine/effects.ts#L266 |
-| strategy | engine/abilities/strategy.ts | 10 | 2 | engine/effects.ts#L103 |
-| strings | engine/abilities/strings.ts | 10 | 1 | engine/effects.ts#L122 |
-| study | engine/abilities/study.ts | 4 | 1 | engine/effects.ts#L128 |
-| sun | engine/model.ts | 1 | 1 | engine/effects.ts#L163 |
-| sunLiu | engine/abilities/h4c-sun-liu.ts | 2 | 1 | engine/effects.ts#L233 |
-| supply | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L150 |
-| support | engine/contest/types.ts | 2 | 2 | engine/effects.ts#L150 |
-| swapJudge | engine/model.ts | 2 | 2 | engine/effects.ts#L184 |
-| take | engine/model.ts | 13 | 4 | engine/effects.ts#L325 |
-| talent | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L150 |
-| target | engine/model.ts | 16 | 10 | engine/effects.ts#L191 |
-| targetCheck | engine/model.ts | 1 | 1 | engine/effects.ts#L160 |
-| time | engine/model.ts | 13 | 8 | engine/effects.ts#L168 |
-| trade | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L150 |
-| trait | engine/traits.ts | 8 | 1 | engine/effects.ts#L148 |
-| transfer | engine/model.ts | 1 | 1 | engine/effects.ts#L190 |
-| tribute | engine/abilities/tribute.ts | 2 | 1 | engine/effects.ts#L102 |
-| twin | engine/model.ts | 1 | 1 | engine/effects.ts#L157 |
-| unveil | engine/contest/types.ts | 3 | 2 | engine/effects.ts#L150 |
-| validate | engine/model.ts | 1 | 1 | engine/effects.ts#L192 |
-| ward | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L150 |
-| writ | engine/abilities/writ.ts | 7 | 1 | engine/effects.ts#L126 |
-| xia | engine/abilities/h4b-xia.ts | 5 | 3 | engine/effects.ts#L144 |
-| xiaClosing | engine/abilities/xia-closing-pilot.ts | 1 | 1 | engine/effects.ts#L226 |
-| xy | engine/abilities/xi-yang.ts | 9 | 1 | engine/effects.ts#L162 |
-| yue | engine/abilities/h3-yue.ts | 5 | 2 | engine/effects.ts#L234 |
-| zhen | engine/abilities/h4b-zhen.ts | 4 | 2 | engine/effects.ts#L141 |
-| zhouClassic | engine/abilities/zhou-classic.ts | 1 | 1 | engine/effects.ts#L224 |
+| store | engine/model.ts | 1 | 1 | engine/effects.ts#L263 |
+| strategy | engine/abilities/strategy.ts | 10 | 2 | engine/effects.ts#L101 |
+| strings | engine/abilities/strings.ts | 10 | 1 | engine/effects.ts#L120 |
+| study | engine/abilities/study.ts | 4 | 1 | engine/effects.ts#L126 |
+| sun | engine/model.ts | 1 | 1 | engine/effects.ts#L161 |
+| sunLiu | engine/abilities/h4c-sun-liu.ts | 2 | 1 | engine/effects.ts#L229 |
+| supply | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L148 |
+| support | engine/contest/types.ts | 2 | 2 | engine/effects.ts#L148 |
+| swapJudge | engine/model.ts | 2 | 2 | engine/effects.ts#L182 |
+| take | engine/model.ts | 11 | 4 | engine/effects.ts#L322 |
+| talent | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L148 |
+| target | engine/model.ts | 16 | 10 | engine/effects.ts#L189 |
+| targetCheck | engine/model.ts | 1 | 1 | engine/effects.ts#L158 |
+| time | engine/model.ts | 13 | 8 | engine/effects.ts#L166 |
+| trade | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L148 |
+| trait | engine/traits.ts | 8 | 1 | engine/effects.ts#L146 |
+| transfer | engine/model.ts | 1 | 1 | engine/effects.ts#L188 |
+| tribute | engine/abilities/tribute.ts | 2 | 1 | engine/effects.ts#L100 |
+| twin | engine/model.ts | 1 | 1 | engine/effects.ts#L155 |
+| unveil | engine/contest/types.ts | 3 | 2 | engine/effects.ts#L148 |
+| validate | engine/model.ts | 1 | 1 | engine/effects.ts#L190 |
+| ward | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L148 |
+| writ | engine/abilities/writ.ts | 7 | 1 | engine/effects.ts#L124 |
+| xia | engine/abilities/h4b-xia.ts | 5 | 3 | engine/effects.ts#L142 |
+| xiaClosing | engine/abilities/xia-closing-pilot.ts | 1 | 1 | engine/effects.ts#L222 |
+| xy | engine/abilities/xi-yang.ts | 9 | 1 | engine/effects.ts#L160 |
+| yue | engine/abilities/h3-yue.ts | 5 | 2 | engine/effects.ts#L230 |
+| zhen | engine/abilities/h4b-zhen.ts | 4 | 2 | engine/effects.ts#L139 |
 
 ## 尚未静态闭合的部分
 
 未定位分派引用：无。
 
-没有静态可达 Effect 构造的技能共 71 个，逐项列于 JSON。它们可能只有宿主调用、状态修改或查询规则，0 个 Effect 不自动判成缺失技能。
+没有静态可达 Effect 构造的技能共 69 个，逐项列于 JSON。它们可能只有宿主调用、状态修改或查询规则，0 个 Effect 不自动判成缺失技能。
 
 有未解析映射事项的技能：无。无未解析事项也只说明找到了本工具支持的静态证据，不代表技能语义已被完整识别。
 
-动态技能获得位置 5 处，动态能力查询 51 处，动态 Effect 判别值 0 处，全部保留于 JSON。化身、夺取、组合将等动态技能域尚未作为语义等价证明展开。
+动态技能获得位置 5 处，动态能力查询 50 处，动态 Effect 判别值 0 处，全部保留于 JSON。化身、夺取、组合将等动态技能域尚未作为语义等价证明展开。
 
 类型求解完整列举 Effect 的有限判别值；技能映射不承担事件顺序、选择窗口、宿主行为或技能文字等价的证明。P0 库存完成也不等于 P1–P8 的所有迁移完成。

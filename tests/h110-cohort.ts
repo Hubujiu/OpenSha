@@ -3,7 +3,7 @@ import {newMatch,submit,perspective,chooseBotAction,encode,trySubmit} from "../e
 import {restoreChunks} from "../engine/match.ts";
 import {command,project,certify} from "../engine/kernel.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
-import {maDai,wuYi,benxiFlag,cohortRiding} from "../engine/abilities/h110-cohort-binding.ts";
+import {maDai,wuYi,benxiFlag,cohortRiding} from "./h110-cohort-reference.ts";
 import {pilotSpeech} from "../ui/hero-voice.ts";
 import {distance} from "../engine/rules.ts";
 import {def} from "../engine/zones.ts";

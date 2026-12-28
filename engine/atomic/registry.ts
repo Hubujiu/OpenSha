@@ -11,6 +11,8 @@ export type EventCapability = "recordChoice"|"sampleOwned"|"useEquipment"|"shiel
   "ifHandBelow"|"turnOver"|"giveUpTo"|"choose"|"claim"|"take"|"arrangeTop"|"judge"|"turnBonus"|
   "distribute"|"nextPoint"|"again"|"resolveStrike"|"resumeUse";
 
+export type TransferCapability="targetRadius"|"giveOther"|"captureUse"|"moveSet"|"banGains"|"extraUse"|"boostNext"|"followAttack";
+
 export type InterceptCapability="distanceCredit"|"payOr"|"adjustHit"|"discardSlot"|"hitGuard"|"banMaterials";
 
 export type ChallengeCapability = "afterCostRange"|"higherHp"|"comparable"|"compareRanks"|"chooseInRange"|"preventFrom"|"discardRandom";
@@ -20,7 +22,7 @@ export type HistoryCapability = "countUse"|"onCount"|"atClose"|"denyResponse"|"a
 
 export type Capability = Readonly<{
   id:string;
-  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability|ChallengeCapability|InterceptCapability;
+  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability|ChallengeCapability|InterceptCapability|TransferCapability;
   reads:readonly string[];
   writes:readonly string[];
   suspends:boolean;
@@ -29,6 +31,22 @@ export type Capability = Readonly<{
 }>;
 
 const definitions:Capability[]=[
+  {id:"filter.targetRadius",operation:"targetRadius",reads:["use","target","equipment","distance"],writes:[],suspends:false,
+    contracts:["OpenSha.Transfer.radius_required"],boundary:"Check each target separately against the observer's own distance after commitment."},
+  {id:"card.giveOther",operation:"giveOther",reads:["target","hand","equipment","permissions"],writes:["hand","equipment","transfers"],suspends:true,
+    contracts:["OpenSha.Transfer.gift_authority","OpenSha.Transfer.accepted_opening"],boundary:"Recompute eligible gifts after draw. A self target pays no gift and another recipient decides equipment use."},
+  {id:"event.captureUse",operation:"captureUse",reads:["use","target","response","transfers"],writes:["useRecord"],suspends:true,
+    contracts:["OpenSha.Transfer.excludes_targets","OpenSha.Transfer.material_witness"],boundary:"Bind responses to one pending use. A virtual response can prevent recovery but has no transferable card."},
+  {id:"card.moveSet",operation:"moveSet",reads:["useRecord","resolving","discard"],writes:["hand","transfers","resolving","discard"],suspends:false,
+    contracts:["OpenSha.Transfer.material_witness"],boundary:"Move the still available physical materials once to the selected beneficiary. Expire the claim when a card leaves discard."},
+  {id:"use.banGains",operation:"banGains",reads:["useRecord","transfers"],writes:["useRecord"],suspends:false,
+    contracts:["OpenSha.Transfer.banned_received"],boundary:"Only material received by the owner is ineligible for further uses this turn."},
+  {id:"use.extra",operation:"extraUse",reads:["quota","selection"],writes:["quota"],suspends:false,
+    contracts:["OpenSha.Transfer.quota_grows"],boundary:"Add the selected branch's allowance to the phase quota. Other gates remain in force."},
+  {id:"use.boostNext",operation:"boostNext",reads:["selection","use"],writes:["useRecord","bonus"],suspends:false,
+    contracts:["OpenSha.Transfer.consume_once","OpenSha.Transfer.retained"],boundary:"A single pending damage credit is consumed by the next matching use."},
+  {id:"use.followAttack",operation:"followAttack",reads:["recipient","hand","reach","permissions"],writes:["use","transfers","modes"],suspends:true,
+    contracts:["OpenSha.Transfer.paid_reachable"],boundary:"Only a held physical attack in range can follow a transfer. The forced use must pay that card and debit the correct mode."},
   {id:"range.credit",operation:"distanceCredit",reads:["life","hp","maxHp","loadout"],writes:[],suspends:false,
     contracts:["OpenSha.Intercept.positive","OpenSha.Intercept.nonincreasing"],boundary:"Subtract a constant or current missing HP on an outward query. Cap the reduction at distance one."},
   {id:"damage.guard",operation:"hitGuard",reads:["damage","use","distance","equipment","supply"],writes:[],suspends:false,

@@ -1,3 +1,4 @@
+import OpenSha.TransferBook
 import OpenSha.InterceptBook
 import OpenSha.ChallengeBook
 import OpenSha.HistoryBook
@@ -218,7 +219,7 @@ def afterPayment (s : Frame) (a : Nat) (p : Person) (paid : List Nat) : Ruleset.
 
 def quotaBonus (s : Frame) (p : Person) : Nat :=
   if p.general == "msgs-3990-classic" then (s.flags.filter (· == "feng/3990")).length
-  else if p.general == "msgs-2973-classic" then s.pilot.extra else 0
+  else if Transfer.records p.general then s.pilot.extra else 0
 
 def quotaBase (s : Frame) (p : Person) : Nat :=
   (if s.phase == 3 && s.flags.contains "sidi/1642" then 0 else 1) + quotaBonus s p
@@ -577,7 +578,7 @@ def activate (s : Frame) (p : Person) (name : String) :=
        s.book.any fun r => name == activatedName r.id && canInvoke s r.id)
 
 def permitted (s : Frame) (p : Person) (c : Command) :=
-  p.general != "msgs-2973-classic" || s.owner != s.actor || !c.costs.any s.pilot.banned.contains
+  !Transfer.records p.general || s.owner != s.actor || !c.costs.any s.pilot.banned.contains
 
 def unblockedHand (s : Frame) (p : Person) (c : Command) :=
   !c.costs.any fun i =>

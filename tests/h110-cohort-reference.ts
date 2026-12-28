@@ -1,6 +1,6 @@
-import {zhouClassicProfile} from "./zhou-classic-binding.ts";
-import {caoAngProfile} from "./caoang-binding.ts";
-import {riding} from "./msgs-2200.ts";
+import {zhouClassicProfile} from "./zhou-classic-reference.ts";
+import {caoAngProfile} from "./caoang-reference.ts";
+import {riding} from "../engine/abilities/msgs-2200.ts";
 export const maDai="msgs-1541-classic",wuYi="msgs-3345-classic";
 export const benxiFlag=wuYi+"/sk-3346/use";
 export const cohort=[

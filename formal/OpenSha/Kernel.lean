@@ -377,7 +377,7 @@ def reclaim (s t : Frame) : Bool :=
     s.prompt == 2 && s.phase == 5 && t.transfers.length == 1 && xs.length == 1 &&
     xs.all (fun m => m.dst == 3 + 4*s.owner && !m.bottom && s.pilot.returns.contains m.id)
   let qing := s.qing.card > 0 && s.qing.eligible && s.prompt == 2 && s.phase == 4 && Closing.qMoves s t
-  (qing || guo || (s.pilot.tag == "loyalty" && s.generals[s.actor]? == some "msgs-2973-classic" &&
+  (qing || guo || (s.pilot.tag == "loyalty" && s.generals[s.actor]?.any Transfer.records &&
     s.prompt == 2 && s.actor == s.owner && s.phase == 3 && !xs.isEmpty &&
     xs.map Routing.Move.id == s.pilot.dodges &&
     xs.all (fun m => Routing.kind m.dst == 3 && !m.bottom) &&

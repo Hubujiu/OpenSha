@@ -5,7 +5,7 @@ import {mkdirSync,writeFileSync} from "node:fs";
 import {resolve} from "node:path";
 import {fileURLToPath} from "node:url";
 import {runCohort} from "../tests/h110-cohort.ts";
-import {maDai,wuYi,benxiFlag} from "../engine/abilities/h110-cohort-binding.ts";
+import {maDai,wuYi,benxiFlag} from "../tests/h110-cohort-reference.ts";
 import {newMatch,submit,chooseBotAction,perspective,encode,restore} from "../engine/index.ts";
 import {project,command,certify} from "../engine/kernel.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";

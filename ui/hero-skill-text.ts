@@ -22,7 +22,7 @@ export const heroSkillText: Readonly<Record<string,string>> = {
   "msgs-2797-classic/sk-2834":"弃牌阶段开始时，若手牌至少两张，可展示全部手牌，令另一名有牌的角色交给你一张牌，再正常计算弃牌数量。",
   "msgs-2468-classic/sk-2469":"可将两张牌当一种基本牌使用或打出，其中至少一张须为基本牌。可用于杀、闪、桃、酒等合法的使用或响应。",
   "msgs-2468-classic/sk-2470":"觉醒技。准备阶段，若已发动翊赞至少三次，之后翊赞改为只需一张基本牌。",
-  // skill-history.ts, h2/benxi.ts, msgs-17464.ts, h2/zhongyong.ts
+  // skill-history.ts, h2/benxi.ts, msgs-17464.ts, skill-transfers.ts
   "msgs-13406-classic/sk-13408":"使用杀不受距离限制，出牌阶段可额外使用一张杀。本阶段第一张杀不能被响应，第二张杀伤害加一。",
   "msgs-12409-classic/sk-12410":"出牌阶段开始时可弃置任意张牌，本阶段到其他人的距离减少等量。之后首张基本牌或普通锦囊可追加至多等量的距离一目标；若该牌造成伤害，摸五张。",
   "msgs-17464-classic/sk-17496":"出牌阶段限一次，查看另一人的手牌，可交给其任意张其手牌中没有对应牌名的手牌。之后可将自己的手牌补至本次送出牌的不同牌名数。",
@@ -64,7 +64,7 @@ export const heroSkillText: Readonly<Record<string,string>> = {
   "msgs-4367-classic/sk-4368":"出牌阶段弃至少两张牌，随机获得牌堆中点数等于总和除以十三的余数的牌；余数为零按 K。",
   "msgs-4743-classic/sk-4744":"出牌阶段限一次，选择至少两名装备区有牌的角色，各摸一张牌。",
   "msgs-4743-classic/sk-4745":"出牌阶段限一次，选择至少一名横置角色，全部解除横置并翻回正面，再依次受到一点火焰伤害。",
-  // skill-intercepts.ts, caoang.ts, zhou-classic.ts, xia-closing-pilot.ts, qing-closing.ts
+  // skill-intercepts.ts, skill-transfers.ts, xia-closing-pilot.ts, qing-closing.ts
   "msgs-1541-classic/sk-1539":"计算你到其他角色的距离时减一，最小为一。",
   "msgs-1541-classic/sk-1540":"对距离一的角色以杀造成伤害前，可判定。若不是红桃，将本次伤害改为令其减一点体力上限。",
   "msgs-3345-classic/sk-3346":"自己的回合内，每使用一张牌，本回合到其他人的距离减一。若到所有其他存活角色的距离均为一，无视其他角色的防具，杀可增加一个目标。",

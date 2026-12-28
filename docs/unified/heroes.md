@@ -24,10 +24,10 @@ DSL-complete only when every initial skill has a complete DSL implementation.
 | --- | ---: |
 | Existing versions in the unified content catalog | 79 |
 | Initial hero-to-skill bindings | 133 |
-| Skills executed fully through the DSL | 63 |
+| Skills executed fully through the DSL | 66 |
 | Skills requiring both DSL and native code | 0 |
-| Remaining native skills | 70 |
-| Heroes with all initial skills completely in DSL | 38 |
+| Remaining native skills | 67 |
+| Heroes with all initial skills completely in DSL | 41 |
 
 The first ten DSL bindings are the seven classic base skills 咆哮、闭月、集智、连营、枭姬、英姿、马术
 and the individual 马术 bindings of 谋马超、马岱、SP庞德. The base seven have v2 content
@@ -84,6 +84,13 @@ and lost-HP distance credits, private weapon-range prices, judgement
 replacement and turn-scoped restrictions based on the final payment.
 马岱 retains the existing v1 riding rule. The other version uses its own
 distance clause and does not receive that old modifier.
+
+The three transfer programs implement 慷忾 and both 忠勇 versions.
+曹昂 uses a paid private gift with an optional equipment use by its recipient.
+周仓 consumes the last real response on the table and may follow with a
+paid attack. 界周仓 tracks all targets and material receipts in a nested
+use before allocating cards, bans and bonuses. The three versions have
+separate owner bindings and verified continuation menus.
 
 The history book implements 进讨、精策、奔袭 for 吴班、郭淮、吴懿.
 It separates shared-use ordinals, deduplicated public sequence numbers and
