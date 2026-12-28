@@ -107,7 +107,7 @@ for(let seed=0;seed<160&&!need.every(k=>found.has(k));seed++){
   }
   if(next){m=next;continue}
   const v=perspective(g,q.actor),chosen=chooseBotAction(v);
-  const action=chosen.type==="activate"&&chosen.name===classicWurongKey?acts.find(a=>a.type==="pass"):chosen;
+  const action=chosen.type==="activate"&&chosen.name===classicWurongKey?chooseBotAction({...v,actions:v.actions.filter(a=>!(a.type==="activate"&&a.name===classicWurongKey))}):chosen;
   assert.ok(action);m=submit(m,action);checkState(m.state);
  }
  if(observed&&m.state.result){terminal++;steps+=m.state.revision;restored(m);console.log(JSON.stringify({seed,terminal:true,moves:m.state.revision,saveSha:H(m)}))}
