@@ -1,0 +1,112 @@
+{
+  "candidate": {
+    "sha": "4c0f2e4bf2040c5dcf76fe7faa1415c153191d99",
+    "tree": "907c75c403a02a1b60bdaa9c0713155ea3269db6"
+  },
+  "run": 52202922044,
+  "job": 161428661810,
+  "standard": false,
+  "host": true,
+  "nshType": true,
+  "scopeAndOldPrefix": true,
+  "lakeBuild": true,
+  "audit": true,
+  "generatedBytes": true,
+  "actual": {
+    "xcVerification": true,
+    "elapsedMs": 14660,
+    "games": 3,
+    "steps": 980,
+    "negative": [
+      "erase entire owner projection after actual draft",
+      "forge owner for true single payment",
+      "single payment receipt has false physical source",
+      "duplicate track receipt for the same single action",
+      "forge single payment during a real private choice",
+      "erase actual retained physical payment across nested choice",
+      "rewrite already paid original revision",
+      "direct single discard falsely claims a response provenance",
+      "direct dismantle hold has no witnessed prior transfer",
+      "hold names the wrong current compensating seat",
+      "refund once-per-other-turn budget after real compensation",
+      "erase required cumulative compensation debt",
+      "random compensation card falsely attributed to another physical seat",
+      "physical returned equipment never genuinely equipped",
+      "actual preparation cannot pay another card",
+      "duplicate the same preparation debt payment",
+      "cannot clear remaining debt while actual payable cards exist",
+      "Muzhen two gifts are distinct physical cards",
+      "Muzhen gift equipment has false physical recipient",
+      "Muzhen cannot refund the first mode's spent quota",
+      "Muzhen cannot refund the second mode's spent quota",
+      "Muzhen placed equipment cannot replace a fabricated target",
+      "Muzhen random hand receipt cannot claim an unrelated card",
+      "private staging cannot invent a different carried physical card",
+      "actual cancellation cannot spend a hidden quota"
+    ],
+    "scopeControls": 6,
+    "decodeControls": 7,
+    "cancellationPrefixes": 24,
+    "cancellationMoves": 823,
+    "retainedFrames": 980,
+    "actualSkillAddresses": 46
+  },
+  "oldLegacy": {
+    "DAI_LEGACY_WIRE": {
+      "newSha": "0b209618b360c20e2afebb61af84877f2efd754aa4ddd76a86b076257d3b9348",
+      "oldSha": "6de4cc51095e82f25e673cfbc1335b024ad6144b9b6ce4d3a2372e9f1cea308a",
+      "actualOld": null,
+      "save": "cdc5671ff2377380449c4255ead1ea2a91998e83b5e8cbdaf43fef50078d3f27",
+      "steps": 237,
+      "positives": 2,
+      "negatives": 8,
+      "cross": [],
+      "scope": "strict whole old no-Dai shape; exact old Yang/Qian required; historical cross-byte comparisons"
+    },
+    "QIAN_LEGACY_WIRE": {
+      "sourceShape": "actual current Yang game with explicit removal of only Qian empty fields",
+      "oldTrace": "268a21fc2cb3efdf27fa8dcf56e6c16d267c698f4a00eef36868c0d68f486f6a",
+      "currentTrace": "042151a9e4cf398cce97f394100b4bb81e869aa30714619df28b44879fcd61f1",
+      "save": "91e310e94964cf0e5a888059878c8da86829fd0442a2cdf0cdfd30dd87bf4eee",
+      "sourceTrace": "042151a9e4cf398cce97f394100b4bb81e869aa30714619df28b44879fcd61f1",
+      "steps": 269,
+      "result": 3,
+      "positives": 2,
+      "negatives": 7,
+      "scope": "whole old shape only; exact Qian presence/mixed shape and old Yang omission reject"
+    },
+    "YANG_LEGACY_WIRE": {
+      "sourceShape": "actual current non-Yang game with explicit removal of only new fields",
+      "oldTrace": "810508cf20b0971e0505d24f7527629fbcce6ab462fcc9347cccf455995d75c1",
+      "currentTrace": "53f241d733be7a04d33b23203a19fa98b6737d9693cb9c94053085d178d030de",
+      "save": "a5eb494ac98e38dacf7bc904298e7e6a8bf62aa482dc13280976f79c5e49e380",
+      "sourceTrace": "53f241d733be7a04d33b23203a19fa98b6737d9693cb9c94053085d178d030de",
+      "steps": 288,
+      "result": 3,
+      "originalDriverSeeds": [
+        1,
+        2,
+        6
+      ],
+      "positives": 2,
+      "negatives": 7,
+      "scope": "whole-transcript legacy shape only, no Yang in seats, draft pool or reserved prompt; strict current wire otherwise"
+    }
+  },
+  "historicalFailure": {
+    "source": {
+      "sha": "6f240d80c4ff5bcc6c7c371c796eecdada5a87a3",
+      "tree": "2642ddba96d6e0fd9580f6c130bf9c96ff53a9ea"
+    },
+    "run": 52202094252,
+    "job": 161426008336,
+    "reason": "old Extension theorem could not exclude unguarded qualified branch; one-line disjoint name guard fixed without modifying theorem"
+  },
+  "holds": [
+    "Gear-to-gear independent source 200 complete pending added proof",
+    "Ice sword multi-loss, treasure cargo, delegated payment and complex interactions remain held",
+    "Rescue submission seen, no eligible rescue hold independently verified",
+    "Empty-hand placement rule adjudication remains held",
+    "No audio/art authorization, actual playback, whole-hero acceptance or current ranked"
+  ]
+}
