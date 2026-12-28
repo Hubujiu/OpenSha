@@ -1,0 +1,96 @@
+name: Exact combined Yue and Guan identity plus previous real legacy sources
+on:
+  push:
+    branches: ['dot/hero-i54-yue-guan-cumulative-check']
+    paths: ['.github/workflows/yue-guan-cumulative-readonly.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 0e4568f17958e603f9d4dda75afa1f97fb6c429a
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Exact isolated Git source and old archived trees
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git rev-parse HEAD) -ne '0e4568f17958e603f9d4dda75afa1f97fb6c429a') { throw 'Unexpected source' }
+          foreach ($entry in @("49 a566da41e10ad60bc79214d95f7bac5d953d363f","50 39ff1cff2ecb3cb184932a857896755369216a5d","51 c35283f9af954ee51771c16d2d020adb45e77ba1","52 9e128dde8909271dd65cae3763f6bec0de022b0d","53 21e2fdea4113103659956a497bf85e0003de4d6e","producer a974ce0072bec155f9eb9a7708ec1d212f9d5c0c")) {
+            $parts = $entry.Split(" ")
+            git fetch --no-tags --depth=1 origin $parts[1]
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            if ($parts[0] -ne "producer") {
+              $out=".nsh/base"+$parts[0]
+              New-Item -ItemType Directory -Force $out | Out-Null
+              git archive -o ".nsh/archive-$($parts[0]).tar" $parts[1] engine standard content tools tests ui docs
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+              tar.exe -xf ".nsh/archive-$($parts[0]).tar" -C $out
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            }
+          }
+          node tools/compare-preflight/legacy53-yue-direct.mjs .nsh/base53
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install pinned project toolchains
+        run: |
+          ./tools/ci/install.ps1 -Job code
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ./tools/ci/install.ps1 -Job proof
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Actual typecheck Lean compile Audit and exact generation
+        run: |
+          nsh.exe check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Push-Location formal
+          try {
+            lake.exe build
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            lake.exe env lean Audit.lean
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally { Pop-Location }
+          New-Item -ItemType Directory -Force .nsh/verify | Out-Null
+          & formal/.lake/build/bin/rules.exe generate .nsh/verify/yue-guan-generated.ts
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node -e "const f=require('node:fs');const t=p=>f.readFileSync(p,'utf8').replaceAll('\r\n','\n');require('node:assert').strictEqual(t('engine/generated.ts'),t('.nsh/verify/yue-guan-generated.ts'));console.log('EXACT_GENERATED_OK')"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Actual current and old scope NSH tests
+        run: |
+          foreach ($file in @("tests/msgs-2224.test.ts","tests/yuejin-replay.test.ts","tests/guan-pilot.test.ts","tests/hero-voice-route.test.ts","Guan.test.tsx","tests/h2-jie-dai-pilot.test.ts","tests/msgs-1556.test.ts","tests/h2-qian-loss-scope.test.ts","tests/caoang-pilot.test.ts","tests/h110-cohort.test.ts","tests/qingjian-migration.test.ts","tests/zhou-classic-pilot.test.ts","tests/hero-pilot.test.ts")) {
+            nsh.exe test $file --jobs 4
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - name: Actual all new and preceding full replay and public voice routing
+        run: |
+          node tools/verify-h3-yue.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tools/verify-guan.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tools/verify-voice-life.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tools/verify-h2-qian.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tools/verify-h2-jie-dai.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tools/compare-preflight/legacy52-yue-wire.mjs --old-root .nsh/base52
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Exact old49 to 52 canonical source bytes plus 52 draft restores and Guan actual old shapes
+        run: |
+          foreach ($entry in @("49 tools/verify-h4b-chen.mjs --host-only","50 tools/compare-preflight/real-borrow.mjs --host-only","51 tools/compare-preflight/real-qian.mjs --host-only --take-fixed","52 tools/compare-preflight/real-jie-dai.mjs 32 mount --host-only")) {
+            $parts=$entry.Split(" ")
+            Push-Location ".nsh/base$($parts[0])"
+            try {
+              $argsList=$parts[1..($parts.Length-1)]
+              node @argsList
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            } finally { Pop-Location }
+          }
+          node tools/compare-preflight/legacy52-guan-wire.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git diff --exit-code HEAD
