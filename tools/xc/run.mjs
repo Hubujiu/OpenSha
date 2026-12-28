@@ -20,7 +20,16 @@ while(!m.state.result){
   const index=view.candidates.findIndex(h=>h.versionKey===hero.versionKey);
   if(index>=0)owner=q.actor;
   const offer=q.kind==="pick" && q.title.startsWith("睦阵");
-  const action=offer?view.actions[0]:index>=0?legalActions(s).find(x=>x.type==="choose" && x.index===index):chooseBotAction(view);
+  const guard=q.kind==="pick" && q.title.startsWith("固营 · 选择");
+  const pay=q.kind==="pick" && q.title.startsWith("固营 · 准备");
+  if(pay){assert.equal(q.actor,owner);assert.deepEqual(perspective(s,(owner+1)%4).prompt.options,[])}
+  if(guard){
+    assert.equal(q.actor,s.turn.seat);
+    assert.notEqual(q.actor,owner);
+    assert.deepEqual(perspective(s,owner).prompt.options,[]);
+    assert.deepEqual(restore(scenario,encode(m)).state,s);
+  }
+  const action=pay?view.actions[0]:guard?(branches.has("sk-2902/give")?view.actions.at(-1):view.actions[0]):offer?view.actions[0]:index>=0?legalActions(s).find(x=>x.type==="choose" && x.index===index):chooseBotAction(view);
   const before=JSON.stringify(s);
   for(const bad of [{...action,at:-1},{...action,actor:(action.actor+1)%4}]){
     const rejected=trySubmit(m,bad);

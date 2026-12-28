@@ -3,7 +3,7 @@ import {emit} from "../zones.ts";
 import {muted} from "./loadout.ts";
 
 export const hero={versionKey:"msgs-2890-classic",name:"向宠",gender:"男" as const,hp:4,revision:41756,faction:"蜀" as const,skills:[]};
-export type XC={owner:number,phase?:number,used?:number[],turn?:number,debt?:number};
+export type XC={owner:number,phase?:number,used?:number[],turn?:number,debt?:number,paid?:Record<number,number>,pending?:{card:number,turn:number,seq:number,revision:number}};
 export type Board=Game & {xc?:XC};
 function exact(g:Game,actor:number){
   const h=g.players[actor]?.general;

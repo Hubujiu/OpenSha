@@ -42,7 +42,25 @@ patch("engine/game.ts",[
   ['case "start": begin(g,','case "start": if(!g.turn.number)xcHost.open(g);begin(g,'],
   ['emit(g, { type: "phase", actor, phase });','$& if(phase==="prepare")xcHost.prepare(g,actor,g.sequence);'],
   ['else g.prompt = { kind: "play", actor: seat };','else {g.prompt = { kind: "play", actor: seat }; xcHost.offer(g,seat);}'],
-  ['default: resolveEffect(g, e);','$& xcHost.after(g,e);'],
   ['const g = fork(previous);','$& if(g.xc)g.xc=structuredClone(g.xc);'],
   ['else if (q.kind === "pick") g.stack.push','else if (q.kind === "pick" && !xcHost.choose(g,q,action.index)) g.stack.push']
 ]);
+patch("engine/responses.ts",[
+  ["export function resolveReply(", 'import {hold} from "./abilities/xc-guying.ts";\n$&'],
+  ["for (const card of costs) settle(g, card);","for (const card of costs) if(costs.length!==1 || !hold(g,card))settle(g,card);"]]);
+patch("engine/effects.ts",[
+  ["export function resolveEffect(", 'import {hold} from "./abilities/xc-guying.ts";\n$&'],
+  ["      settle(g, e.card);","      if(!hold(g,e.card))settle(g,e.card);"],
+  ['case "discard":\n      discard(g,e.card,detach(g,g.players[e.actor],e.card));','case "discard": {\n      const src=detach(g,g.players[e.actor],e.card);'],
+  ['emit(g, { type: "discard", actor: e.actor, card: e.card });','$&\n      if(!hold(g,e.card,src))discard(g,e.card,src); }'],
+  ['else discard(g,id,src);\n      emit(g, { type: "take", actor: e.actor, target: e.target, card: e.obtain ? e.card : id, obtain: e.obtain });',
+   'emit(g, { type: "take", actor: e.actor, target: e.target, card: e.obtain ? e.card : id, obtain: e.obtain });\n      if(!(e.obtain && g.players[e.actor].life!=="dead") && !hold(g,id,src))discard(g,id,src);']]);
+patch("engine/movement.ts",[
+  ["  g.transfers.push({id,src,dst,bottom});","  if(src===table && g.xc?.paid)delete g.xc.paid[id];\n$&"]]);
+patch("engine/use.ts",[
+  ["export function commit(", 'import {track} from "./abilities/xc-guying.ts";\n$&'],
+  ['  emit(g, { type: "play", actor, card,','  if(actor===payer && !prepaid)track(g,actor,physical);\n$&']]);
+patch("engine/responses.ts",[
+  ["import {hold}", "import {hold,track}"],
+  ['  emit(g, { type: "respond", actor, card: reply.card, as: reply.as });\n  dispatch(g,{point:"打出时"',
+   '  if(!prepaid)track(g,actor,costs);\n$&']]);

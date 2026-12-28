@@ -7,7 +7,7 @@ import {commit} from "../engine/use.ts";
 import {perspective} from "../engine/view.ts";
 import {bind,hero} from "../engine/abilities/xc.ts";
 import type {Board} from "../engine/abilities/xc.ts";
-import {guying,prepare} from "../engine/abilities/xc-guying.ts";
+import {guying,prepare,hold,track} from "../engine/abilities/xc-guying.ts";
 
 function start(){
   const g:Board=setup([["桃","酒"],["杀","杀","闪","桃"]]);
@@ -111,4 +111,26 @@ test("[msgs-2890-classic-sk-2902] 固营 rejects empty gift, multiple costs, wro
   t.transfers=[];
   expect(guying(t,0,t.sequence,id,"return")).toBe(false);
   expect(t.xc?.debt).toBe(undefined);
+});
+
+test("[msgs-2890-classic-sk-2902] 固营 pending single-card choice survives a reply boundary exactly once",()=>{
+  const g=start(),card=g.players[1].hand[0];
+  answer(g,{kind:"duel",actor:1,source:0},{type:"respond",actor:1,at:g.revision,card});
+  expect(hold(g,card)).toBe(false);
+  track(g,1,[card,999]);
+  expect(hold(g,card)).toBe(false);
+  track(g,1,[card]);
+  g.transfers=[];
+  g.revision++;
+  expect(hold(g,card)).toBe(true);
+  const t:Board=JSON.parse(JSON.stringify(g));
+  t.prompt=null;
+  const before=JSON.stringify(t);
+  expect(guying(t,0,t.sequence,card,"return")).toBe(false);
+  expect(JSON.stringify(t)).toBe(before);
+  t.revision++;
+  expect(guying(t,1,t.sequence,card,"return")).toBe(false);
+  expect(guying(t,0,t.sequence,card,"return")).toBe(true);
+  expect(t.players[1].hand.includes(card)).toBe(true);
+  expect(guying(t,0,t.sequence,card,"return")).toBe(false);
 });
