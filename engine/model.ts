@@ -288,7 +288,7 @@ export type Effect =
   | import("./atomic/reactions.ts").ReactionStep
   | import("./atomic/gifts.ts").GiftStep
   | import("./atomic/sets.ts").SetStep
-  | import("./abilities/cai-pilot.ts").CaiStep
+  | import("./atomic/sequences.ts").SequenceStep
   | import("./atomic/decisions.ts").DecisionChoice
   | { kind: "selectSkill"; name: string; actor: Seat; cards: CardId[]; targets: Seat[] }
   | { kind: "gift"; actor: Seat; target: Seat; cards: CardId[] }
@@ -398,7 +398,10 @@ export interface Game {
   reactionNotice?:number;
   relations?:import("./atomic/reactions.ts").Relation[];
   hiddenNames?:readonly import("./atomic/reserves.ts").RecordName[];
-  cai?:import("./abilities/msgs-3807.ts").Cai3807;
+  series?:import("./atomic/sequences.ts").SequenceState[];
+  seriesEmpty?:import("./atomic/sequences.ts").SequenceNotice;
+  seriesNotice?:import("./atomic/sequences.ts").SequenceNotice;
+  seriesPlays?:import("./atomic/sequences.ts").PlayedName[];
   inspection?:{id:number;actor:number;target:number;turn:number;depth:number};
   decisionResult?:import("./atomic/decisions.ts").DecisionResult;
   drawClaims?:number[];

@@ -1,3 +1,4 @@
+import {seriesView,sequenceMatches} from "./atomic/sequence-check.ts";
 import {loadout} from "./intent.ts";
 import {decisionView,decisionResult,decisionMatches} from "./atomic/decision-check.ts";
 import {strikeMatches,strikeView} from "./atomic/strike-check.ts";
@@ -77,7 +78,7 @@ export function project(g: Game) {
     opt.steps.some(e=>e.kind==="donate" && e.stage==="use" && e.action?.type==="play" &&
       cardTag(command(e.action))===1 || e.kind === "launch" && e.use.actor === g.turn.seat || e.kind==="chun"&&e.stage==="slash"&&e.actor===g.turn.seat || e.kind==="xia"&&e.stage==="slash"&&e.actor===g.turn.seat ||
       e.kind==="offer" && e.stage==="inspect" && e.card===null && e.actor===g.turn.seat ||
-      e.kind==="cai" && e.stage==="commit" && e.action.type==="play" &&
+      e.kind==="sequence" && e.stage==="commit" && e.action.type==="play" &&
         e.action.actor===g.turn.seat && ["杀","火杀","雷杀"].includes(e.action.as??"")) ? [i] : []) : [];
   const people = g.players.map((p,i) => {
     requireRule(p.seat === i && p.role != null, "seat index or identity");
@@ -117,11 +118,11 @@ export function project(g: Game) {
   }):[];
   const comparison=first?.kind==="challenge"&&challengeChannel(first.id)===1?first.stage:"";
   const qianComparison=first?.kind==="challenge"&&challengeChannel(first.id)===2?first.stage:"";
-  const memory=g.cai?.memory;
-  const declaration=first?.kind==="cai"&&first.stage==="commit"&&q?.kind==="pick"&&memory&&first.action.type==="play"
+  const memory=first?.kind==="sequence"?g.series?.find(s=>s.id===first.id&&s.owner===first.owner)?.memory:undefined;
+  const declaration=first?.kind==="sequence"&&first.stage==="commit"&&q?.kind==="pick"&&memory&&first.action.type==="play"
     ? {name:first.action.as??"",prior:memory.names,position:memory.next,cards:q.options.flatMap(o=>{
       const step=o.steps[0];
-      return step?.kind==="cai"&&step.stage==="commit"&&step.action.type==="play"&&step.action.as===memory.names[memory.next]?[step.action.card]:[];
+      return step?.kind==="sequence"&&step.stage==="commit"&&step.action.type==="play"&&step.action.as===memory.names[memory.next]?[step.action.card]:[];
     })}:undefined;
   const waiting=queuedDraws(g);
   const reserve=reserveView(g,first),reward=rewardState(g);
@@ -262,6 +263,7 @@ export function project(g: Game) {
       extra:g.useRecord?.window.quota??0,boost:g.useRecord?.window.boost??false,
       banned:g.useRecord?.ban.cards??[],...receiptCards(g),
     },
+    ...seriesView(g,first),
     ...decisionResult(g),
     atlasRank:g.atlasRank??0,atlasWine:g.turn.atlasWine??0,borrowUse:q?.kind==="borrow",
     book:g.rules.rules, ruleMarks:g.ruleMarks, journal:g.journal,
@@ -304,6 +306,7 @@ const heroes = new Map<string,number>([...roster,...pilotRoster].map(h=>[h.name,
 heroes.set("",0);
 const canSkip = (s:Frame) => !!s.people[s.actor] && !!skipPhase(visible(s,s.people[s.actor],s.actor),s.flags,"discard");
 export function checkOpening(s: Frame) {
+  requireRule(!s.series&&!s.pilot.declaration,"initial sequence ledger");
   requireRule(!s.pilot.decision&&!s.pilot.issued&&!s.decisionBranch&&s.decisionTarget===0&&!s.pilot.claims&&!s.pilot.consumed,"initial sealed ledger");
   requireRule(!s.pilot.strike,"initial strike ledger");
   requireRule(!s.pilot.reward,"initial reward ledger");
@@ -789,6 +792,7 @@ export function certify(before: Frame, next: Frame, c: Command) {
     (!applying || next.pilot.silenceTarget===target && next.turn===before.turn) &&
     (tag!=="sealPlan" || target===next.actor && next.turn===before.turn) &&
     sameData(next.pilot.silenced??[],expected),"suppression lifetime");
+  requireRule(sequenceMatches(before,next,c),"sequence history or private declaration");
   requireRule(decisionMatches(before,next,c),"sealed decision or physical payment");
   requireRule(strikeMatches(before,next,c),"targeted strike receipt");
   requireRule(useLedger(before,next,c),"turn use ledger");

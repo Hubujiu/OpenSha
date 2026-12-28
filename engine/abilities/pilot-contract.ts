@@ -3,7 +3,6 @@ import {guizaoSkill,jiyuSkill as sunLiuJiyuSkill} from "./h4c-sun-liu-binding.ts
 import {shenduanSkill,yonglueSkill} from "./h4b-han-binding.ts";
 import {strikePrograms,stagedPrograms,progressPrograms,reservePrograms,reactionPrograms,giftPrograms,fieldPrograms,offerPrograms,setPrograms,transferPrograms,interceptPrograms,challengePrograms,eventPrograms,historyPrograms} from "../skill-dsl/installed.ts";
 import {sandSkill,jiyuSkill} from "./lou-binding.ts";
-import {caiSkills} from "./cai-binding.ts";
 import type {Game,Player,Option} from "../model.ts";
 import {skillKey} from "./skill-bundles.ts";
 import {has} from "./loadout.ts";
@@ -29,7 +28,7 @@ export const nativeSkills=[printed("msgs-13676-classic","sk-13702","刚烈"),pri
   ...transferPrograms.map(({key,title})=>({key,title})),
   ...reservePrograms.map(({key,title})=>({key,title})),...reactionPrograms.map(({key,title})=>({key,title})),
   ...progressPrograms.flatMap(a=>[{key:a.key,title:a.title},...("grant" in a?[{key:a.grant.key,title:a.grant.title}]:[])]),
-  ...stagedPrograms.map(({key,title})=>({key,title})),...caiSkills,...strikePrograms.map(({key,title})=>({key,title})),luoSkill,qingguoSkill,chunSkill,shensu,zhengzi,sandSkill,jiyuSkill,shenduanSkill,yonglueSkill,guizaoSkill,sunLiuJiyuSkill,dingpinSkill,faenSkill];
+  ...stagedPrograms.map(({key,title})=>({key,title})),...strikePrograms.map(({key,title})=>({key,title})),luoSkill,qingguoSkill,chunSkill,shensu,zhengzi,sandSkill,jiyuSkill,shenduanSkill,yonglueSkill,guizaoSkill,sunLiuJiyuSkill,dingpinSkill,faenSkill];
 type Skill=ReturnType<typeof printed>;
 
 export function owner(g:Game,p:Player,skill:Skill){

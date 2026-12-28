@@ -45,7 +45,7 @@ export const heroSkillText: Readonly<Record<string,string>> = {
   "msgs-263-classic/sk-264":"每受到一点伤害后，可摸一张牌，再将一张手牌置为权。每张权令手牌上限加一。",
   "msgs-263-classic/sk-265":"觉醒技。准备阶段拥有至少三张权时，摸两张牌或回复一点体力，再减一点体力上限并获得排异。",
   "msgs-263-classic/sk-273":"出牌阶段限一次，移去一张权，令一人摸两张牌；若其手牌多于你，对其造成一点伤害。",
-  // skill-strikes.ts, msgs-3602.ts, skill-offers.ts, msgs-3807.ts
+  // skill-strikes.ts, msgs-3602.ts, skill-offers.ts, skill-sequences.ts
   "msgs-3521-classic/sk-3522":"计算你到其他角色的距离时减一，最小为一。",
   "msgs-3521-classic/sk-3523":"杀指定目标后，可令其不能出闪且非锁定技本回合失效。双方密选谋弈；未被猜中时，你选择的夺牌或摸两张生效，被猜中则这项收益取消。",
   "msgs-3525-classic/sk-3527":"记录自己用牌及成为他人目标的花色。杀指定唯一目标时，可展示牌堆顶花色数减一张牌，每展示一张花色在记录中的牌，此杀伤害加一；目标不能用已记录花色的牌响应闪，结算后清空记录。未装备武器时属性杀视为普通杀。",

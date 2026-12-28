@@ -11,6 +11,8 @@ export type EventCapability = "recordChoice"|"sampleOwned"|"useEquipment"|"shiel
   "ifHandBelow"|"turnOver"|"giveUpTo"|"choose"|"claim"|"take"|"arrangeTop"|"judge"|"turnBonus"|
   "distribute"|"nextPoint"|"again"|"resolveStrike"|"resumeUse";
 
+export type SequenceCapability="reserveRound"|"excludeParticipants"|"completeSuits"|"rescueUse"|"rememberFaces"|"declareHand"|"replayPosition"|"restoreDepth";
+
 export type DecisionCapability="sealedMatrix"|"assignDamage"|"blindSource"|"returnLimit"|"deferDraw"|"conditionalFace"|"singlePrinted";
 
 export type StrikeCapability="bindTarget"|"sealPlan"|"counterPlan"|"silenceSeat"|"denyEvade"|"opaqueTake"|"recordSuit"|"normalizeStrike"|"reserveReveal"|"matchBonus"|"denySuit"|"expireSuits";
@@ -42,7 +44,7 @@ export type HistoryCapability = "countUse"|"onCount"|"atClose"|"denyResponse"|"a
 
 export type Capability = Readonly<{
   id:string;
-  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability|ChallengeCapability|InterceptCapability|TransferCapability|SetCapability|OfferCapability|FieldCapability|GiftCapability|ReactionCapability|ReserveCapability|ProgressCapability|StagedCapability|StrikeCapability|DecisionCapability;
+  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability|ChallengeCapability|InterceptCapability|TransferCapability|SetCapability|OfferCapability|FieldCapability|GiftCapability|ReactionCapability|ReserveCapability|ProgressCapability|StagedCapability|StrikeCapability|DecisionCapability|SequenceCapability;
   reads:readonly string[];
   writes:readonly string[];
   suspends:boolean;
@@ -51,6 +53,22 @@ export type Capability = Readonly<{
 }>;
 
 const definitions:Capability[]=[
+  {id:"usage.reserveRound",operation:"reserveRound",reads:["round","lastRound","declined","event"],writes:["lastRound","declined"],suspends:false,
+    contracts:["OpenSha.Sequence.round_once","OpenSha.Sequence.declined_once"],boundary:"Accept at most one activation per round and ignore only the declined event."},
+  {id:"choice.excludeParticipants",operation:"excludeParticipants",reads:["owner","patient","living"],writes:["choices"],suspends:true,
+    contracts:["OpenSha.Sequence.helper_eligible"],boundary:"Choose a living third seat different from both the owner and the patient."},
+  {id:"card.completeSuits",operation:"completeSuits",reads:["cost","required","effectiveSuits"],writes:["verdict"],suspends:false,
+    contracts:["OpenSha.Sequence.complete_iff","OpenSha.Sequence.shortage"],boundary:"Require the full payment and pairwise distinct effective suits."},
+  {id:"use.rescueUse",operation:"rescueUse",reads:["dying","allowed","payable","distinct"],writes:["use","response"],suspends:true,
+    contracts:["OpenSha.Sequence.rescue_requires"],boundary:"Commit a material-free rescue only after checking the live response permission."},
+  {id:"history.rememberFaces",operation:"rememberFaces",reads:["play","family","turn","sequence"],writes:["names"],suspends:false,
+    contracts:["OpenSha.Sequence.remember_bound","OpenSha.Sequence.full_keeps"],boundary:"Append eligible effective names in play order up to the configured bound."},
+  {id:"use.declareHand",operation:"declareHand",reads:["name","hand","targets","permission"],writes:["use","materials"],suspends:true,
+    contracts:["OpenSha.Sequence.declaration_requires_hand"],boundary:"Revalidate a single hand card, effective name and chosen targets before a use."},
+  {id:"history.replayPosition",operation:"replayPosition",reads:["prior","position","bound"],writes:["position"],suspends:false,
+    contracts:["OpenSha.Sequence.position_bound"],boundary:"Consume names only in original order, at most one position per use."},
+  {id:"schedule.restoreDepth",operation:"restoreDepth",reads:["cursor","depth"],writes:["continuation"],suspends:true,
+    contracts:["OpenSha.Sequence.resume_exact"],boundary:"Resume the next declaration only after the previous use and nested effects have unwound."},
   {id:"choice.sealedMatrix",operation:"sealedMatrix",reads:["owner","target","answers"],writes:["row","column","prompt"],suspends:true,
     contracts:["OpenSha.Decision.hidden_row","OpenSha.Decision.chosen_pair"],boundary:"Seal the row until the other living seat has committed its reply."},
   {id:"damage.assignDamage",operation:"assignDamage",reads:["cell","source"],writes:["damage","continuation"],suspends:false,

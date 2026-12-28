@@ -1,3 +1,7 @@
+import {caiAt} from "../tests/cai-pilot.ts";
+import {sequenceMatches} from "../engine/atomic/sequence-check.ts";
+import {sequencePrograms} from "../engine/skill-dsl/installed.ts";
+import {helpers,roundAvailable,completeSuits,paymentSize,canRescue,remember,atPosition,resumes} from "../engine/skill-dsl/sequence-book.ts";
 import {decisionPrograms} from "../engine/skill-dsl/installed.ts";
 import {decideCell,branch,paymentCount,sources,deferDraw,consumeDraw,faceAt,announced} from "../engine/skill-dsl/decision-book.ts";
 import {settleCell} from "../engine/atomic/decisions.ts";
@@ -53,7 +57,7 @@ import {checkTransfers, locations} from "../engine/ledger.ts";
 import {compileProgram} from "../engine/skill-dsl/compiler.ts";
 import {atomicCapabilities} from "../engine/atomic/registry.ts";
 import {lowerOperation} from "../engine/atomic/lower.ts";
-import {definePack,readPack} from "../engine/ruleset/pack.ts";
+import {definePack,readPack,loadPack,askOwner,actOn} from "../engine/ruleset/pack.ts";
 import {cardAllowance} from "../engine/ruleset/permissions.ts";
 import {compiledQueries,querySkills,materialFacts} from "../engine/atomic/queries.ts";
 import {basePack,catalog} from "../engine/generated.ts";
@@ -325,6 +329,76 @@ for(const {general} of heroCatalog)for(const suppressed of [false,true])for(cons
   const version=general.versionKey??general.name;
   add({domain:"retained",version,suppressed,changed},()=>
     visible({pilot:{silenced:suppressed?[0]:[]}},{general:version,awakened:changed},0));
+}
+// Isolate a single transition under additional reactions or permissions.
+// These are unit inputs, never admitted as custom identity scenarios.
+for(const [seed,revision,rule] of [
+  [1,19,{point:"获得牌后",body:askOwner(actOn("announce"))}],
+  [1,19,{point:"@canDiscard",replace:{fix:{n:0}}}],
+  [13,91,{point:"@canSave",replace:{fix:{n:0}}}],
+  [13,91,{point:"@canRespond",replace:{fix:{n:0}}}]
+]){
+  let match=structuredClone(caiAt(seed,revision));
+  match.state.rules=loadPack(true,definePack([{id:99701,bindTo:"actor",title:"测试询问",...rule}]));
+  for(let step=0;step<6;step++){
+    const state=project(match.state),input=legalActions(match.state)[0],action=command(input);
+    match=submit(match,input);
+    const next=project(match.state);
+    function compare(target,expected){
+      const entry={action,next:target};
+      const verdict=sequenceMatches(state,target,action);
+      assert.equal(verdict,expected,rule.point);
+      add({domain:"sequenceStep",state,entry},()=>verdict);
+    }
+    compare(next,true);
+    const bad=structuredClone(next);
+    if(next.series.due){
+      bad.series.due.depth++;
+      if(step===0){
+        assert.equal(match.state.prompt.title,"测试询问");
+        assert(!next.series.menu);
+        const lost=structuredClone(next);delete lost.series.due;
+        compare(lost,false);
+      }else assert.equal(next.series.menu.stage,"pay");
+    }else if(rule.point==="@canDiscard"){
+      assert.equal(next.series.empty.branch,"discard");
+      assert.deepEqual(next.series.empty.cards,[]);
+      delete bad.series.empty;
+    }else{
+      assert.equal(next.series.notice.branch,"discard");
+      bad.series.notice.face="桃";
+    }
+    compare(bad,false);
+    if(!next.series.due)break;
+  }
+}
+for(let round=1;round<=3;round++)for(let event=1;event<=4;event++)
+  for(let spent=0;spent<=3;spent++)for(let denied=0;denied<=4;denied++)
+    add({domain:"rescueWindow",round,event,spent,denied},()=>roundAvailable(round,event,spent,denied));
+for(let mask=0;mask<32;mask++)for(let owner=0;owner<5;owner++)for(let patient=0;patient<5;patient++){
+  const live=[0,1,2,3,4].filter(i=>mask&(1<<i));
+  add({domain:"rescueHelpers",live,owner,patient},()=>helpers(live,owner,patient));
+}
+for(const paid of [false,true])for(const dying of [false,true])
+  for(const allowed of [false,true])for(const playable of [false,true])
+    add({domain:"rescueGate",paid,dying,allowed,playable},()=>canRescue(paid,dying,allowed,playable));
+for(const saved of [null,0,1,5,9,21])for(let depth=0;depth<23;depth++)
+  add({domain:"sequenceDepth",saved,depth},()=>resumes(saved??undefined,depth));
+for(const a of sequencePrograms){
+  const id=a.id;
+  if(a.sequence==="intervention"){
+    for(let n=0;n<=a.price[3]+1;n++)for(let bits=0;bits<4**n;bits++){
+      const suits=Array.from({length:n},(_,i)=>(bits>>(2*i))&3);
+      add({domain:"suitPrice",id,suits},()=>[paymentSize(a,n),completeSuits(a.price[3],suits)]);
+    }
+  }else{
+    for(const prior of [[],["杀"],["杀","杀"],["杀","无中生有"],["桃","杀","酒"]])
+      for(const [name,family] of [["杀","基本"],["桃","基本"],["南蛮入侵","锦囊"],["乐不思蜀","延时"],["八卦阵","装备"]])
+        for(let index=0;index<5;index++)add({domain:"playNames",id,prior,name,family,index},()=>{
+          const names=remember(a,prior,name,family);
+          return [names,atPosition(a,names,index)??null];
+        });
+  }
 }
 for(const a of decisionPrograms){
   const version=a.versionKey;
@@ -719,7 +793,7 @@ writeFileSync(auditPath,["import OpenSha","import OpenSha.Unified","import OpenS
   "    | some info => unless info.isTheorem do throwError \"Contract is not a theorem: {name}\"",
   "    | none => throwError \"Missing contract: {name}\"",
   "  for (name, info) in env.constants do",
-  "    if ((`OpenSha.Unified).isPrefixOf name || (`OpenSha.UnifiedLowering).isPrefixOf name || (`OpenSha.UseHistory).isPrefixOf name || (`OpenSha.EventProgram).isPrefixOf name || (`OpenSha.Challenge).isPrefixOf name || (`OpenSha.Intercept).isPrefixOf name || (`OpenSha.Transfer).isPrefixOf name || (`OpenSha.SelectionSet).isPrefixOf name || (`OpenSha.Decision).isPrefixOf name || (`OpenSha.Kernel.JournalLoadout).isPrefixOf name || (`OpenSha.Roster).isPrefixOf name || (`OpenSha.Strike).isPrefixOf name || (`OpenSha.Staged).isPrefixOf name || (`OpenSha.Progress).isPrefixOf name || (`OpenSha.Reserve).isPrefixOf name || (`OpenSha.Reaction).isPrefixOf name || (`OpenSha.Gift).isPrefixOf name || (`OpenSha.Field).isPrefixOf name || (`OpenSha.Offer).isPrefixOf name || (`OpenSha.Distribution).isPrefixOf name || required.contains name) && info.isTheorem then",
+  "    if ((`OpenSha.Unified).isPrefixOf name || (`OpenSha.UnifiedLowering).isPrefixOf name || (`OpenSha.UseHistory).isPrefixOf name || (`OpenSha.EventProgram).isPrefixOf name || (`OpenSha.Challenge).isPrefixOf name || (`OpenSha.Intercept).isPrefixOf name || (`OpenSha.Transfer).isPrefixOf name || (`OpenSha.SelectionSet).isPrefixOf name || (`OpenSha.Sequence).isPrefixOf name || (`OpenSha.Decision).isPrefixOf name || (`OpenSha.Kernel.JournalLoadout).isPrefixOf name || (`OpenSha.Roster).isPrefixOf name || (`OpenSha.Strike).isPrefixOf name || (`OpenSha.Staged).isPrefixOf name || (`OpenSha.Progress).isPrefixOf name || (`OpenSha.Reserve).isPrefixOf name || (`OpenSha.Reaction).isPrefixOf name || (`OpenSha.Gift).isPrefixOf name || (`OpenSha.Field).isPrefixOf name || (`OpenSha.Offer).isPrefixOf name || (`OpenSha.Distribution).isPrefixOf name || required.contains name) && info.isTheorem then",
   "      let axioms ← collectAxioms name","      for ax in axioms do",
   "        unless #[`propext, `Classical.choice, `Quot.sound].contains ax do",
   "          throwError \"Untrusted axiom {ax} in {name}\"",
@@ -751,6 +825,7 @@ for(let i=0;i<rows.length;i++){
 const report={schemaVersion:1,counts,total:rows.length,routingMoves,contracts,
   claim:"Finite differential observations; not a proof of all TypeScript executions.",
   paths:["engine/health.ts","engine/usage.ts","engine/ledger.ts","engine/match.ts","engine/skill-dsl/compiler.ts","engine/atomic/lower.ts","engine/atomic/actions.ts","engine/atomic/queries.ts","engine/atomic/events.ts",
+    "engine/atomic/sequences.ts","engine/atomic/sequence-check.ts","engine/skill-dsl/sequence-book.ts",
     "engine/atomic/decisions.ts","engine/atomic/decision-check.ts","engine/skill-dsl/decision-book.ts",
     "engine/atomic/strikes.ts","engine/atomic/strike-check.ts","engine/skill-dsl/strike-book.ts",
     "engine/atomic/staged.ts","engine/atomic/staged-check.ts","engine/skill-dsl/staged-book.ts",

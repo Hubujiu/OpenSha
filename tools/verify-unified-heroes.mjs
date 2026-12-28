@@ -1,3 +1,5 @@
+import {skillSequences} from "../content/skill-sequences.ts";
+import {compileSequences} from "../engine/skill-dsl/sequences.ts";
 import {skillDecisions} from "../content/skill-decisions.ts";
 import {compileDecisions} from "../engine/skill-dsl/decisions.ts";
 import {skillStrikes} from "../content/skill-strikes.ts";
@@ -22,7 +24,7 @@ import {skillTransfers} from "../content/skill-transfers.ts";
 import {compileTransfers} from "../engine/skill-dsl/transfers.ts";
 import {skillIntercepts} from "../content/skill-intercepts.ts";
 import {compileIntercepts} from "../engine/skill-dsl/intercepts.ts";
-import {decisionPrograms,strikePrograms,stagedPrograms,progressPrograms,reservePrograms,reactionPrograms,giftPrograms,fieldPrograms,offerPrograms,setPrograms,transferPrograms,interceptPrograms,challengePrograms} from "../engine/skill-dsl/installed.ts";
+import {sequencePrograms,decisionPrograms,strikePrograms,stagedPrograms,progressPrograms,reservePrograms,reactionPrograms,giftPrograms,fieldPrograms,offerPrograms,setPrograms,transferPrograms,interceptPrograms,challengePrograms} from "../engine/skill-dsl/installed.ts";
 import {skillChallenges} from "../content/skill-challenges.ts";
 import {compileChallenges} from "../engine/skill-dsl/challenges.ts";
 import {historyPrograms} from "../engine/skill-dsl/installed.ts";
@@ -84,7 +86,8 @@ assert.deepEqual(bindProgress(structuredClone(skillProgress)),progressPrograms);
 assert.deepEqual(compileStaged(structuredClone(skillStaged)),stagedPrograms);
 assert.deepEqual(compileStrikes(structuredClone(skillStrikes)),strikePrograms);
 assert.deepEqual(compileDecisions(structuredClone(skillDecisions)),decisionPrograms);
-const installed=[...decisionPrograms,...strikePrograms,...stagedPrograms,...progressPrograms,...reservePrograms,...reactionPrograms,...giftPrograms,...fieldPrograms,...offerPrograms,...setPrograms,...transferPrograms,...interceptPrograms,...challengePrograms,...historyPrograms,...compiledQueries,...eventPrograms,...actionPrograms.filter(a=>a.order!=="equipment")];
+assert.deepEqual(compileSequences(structuredClone(skillSequences)),sequencePrograms);
+const installed=[...sequencePrograms,...decisionPrograms,...strikePrograms,...stagedPrograms,...progressPrograms,...reservePrograms,...reactionPrograms,...giftPrograms,...fieldPrograms,...offerPrograms,...setPrograms,...transferPrograms,...interceptPrograms,...challengePrograms,...historyPrograms,...compiledQueries,...eventPrograms,...actionPrograms.filter(a=>a.order!=="equipment")];
 assert.equal(new Set(installed.map(r=>r.id)).size,installed.length);
 const checkedPrograms=new Set();
 for(const row of heroSkillBindings){

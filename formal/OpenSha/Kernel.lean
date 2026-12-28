@@ -1,3 +1,4 @@
+import OpenSha.SequenceBook
 import OpenSha.EventBook
 import OpenSha.EquipmentReply
 import OpenSha.MaterialGate
@@ -170,8 +171,9 @@ def declarationOK (s t : Frame) (c : Command) : Bool :=
   | none => true
   | some m => (s.people[s.actor]?).any fun p =>
     c.kind == 0 && c.choice <= m.cards.length && s.prompt == 2 && s.phase == 5 && s.actor == s.owner &&
-    p.general == "msgs-3807-classic" && p.life == 0 && !m.cards.isEmpty && m.cards.length+1 == s.count &&
-    m.prior.length <= 2 && m.prior[m.position]? == some m.name && m.cards.all p.hand.contains &&
+    p.life == 0 && m.cards.length+1 == s.count &&
+    (Sequence.repeated p.general).any (fun a =>
+      Sequence.declaration a p.hand m.cards m.prior m.position m.name) &&
     match m.cards[c.choice]? with
     | none => true
     | some id => t.transfers.find? (fun m => m.id == id) == some ⟨id,3+4*s.actor,2,false⟩

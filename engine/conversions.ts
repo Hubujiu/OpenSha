@@ -1,3 +1,4 @@
+import {repeatFor,atPosition} from "./skill-dsl/sequence-book.ts";
 import {tagged} from "./skill-dsl/progress-book.ts";
 import {catalog} from "./generated.ts";
 /** A converted card can remain on the table across decisions. The
@@ -32,10 +33,10 @@ export function frameUse(s:Frame,c:Command):readonly Receipt[]{
 export function declarationOK(s:Frame,c:Command,t:Frame){
   const m=s.pilot.declaration;if(!m)return true;
   const p=s.people[s.actor],card=m.cards[c.choice];
-  const payment=t.transfers.find(x=>x.id===card);
+  const payment=t.transfers.find(x=>x.id===card),plan=repeatFor(p.general);
   return c.kind===0&&c.choice<=m.cards.length&&s.prompt===2&&s.phase===5&&s.actor===s.owner&&
-    p.general==="msgs-3807-classic"&&p.life===0&&m.cards.length>0&&m.cards.length+1===s.count&&
-    m.prior.length<=2&&m.prior[m.position]===m.name&&m.cards.every(id=>p.hand.includes(id))&&
+    !!plan&&p.life===0&&m.cards.length>0&&m.cards.length+1===s.count&&
+    atPosition(plan,m.prior,m.position)===m.name&&m.cards.every(id=>p.hand.includes(id))&&
     (card===undefined||payment?.src===3+4*s.actor&&payment.dst===2&&!payment.bottom);
 }
 export function carried(active:readonly Receipt[],moves:readonly Transfer[]):readonly Receipt[] {

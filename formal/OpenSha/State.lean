@@ -360,6 +360,67 @@ structure SetTicket where
   targets : List Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
+structure SeriesMenu where
+  id : Nat
+  owner : Nat
+  helper : Nat
+  patient : Nat
+  event : Nat
+  stage : String
+  selected : List Nat
+  choices : List Nat
+  targets : List (List Nat)
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure SeriesLedger where
+  id : Nat
+  owner : Nat
+  round : Nat
+  denied : Nat
+  turn : Nat
+  seq : Nat
+  position : Nat
+  names : List String
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure SeriesPlay where
+  owner : Nat
+  turn : Nat
+  seq : Nat
+  card : Nat
+  name : String
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure SeriesReceipt where
+  id : Nat
+  owner : Nat
+  seq : Nat
+  helper : Nat
+  patient : Nat
+  cards : List Nat
+  targets : List Nat
+  face : String
+  branch : String
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure SeriesDebt where
+  id : Nat
+  owner : Nat
+  helper : Nat
+  patient : Nat
+  turn : Nat
+  depth : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure SeriesProof where
+  ledger : List SeriesLedger
+  played : List SeriesPlay
+  menu? : Option SeriesMenu := none
+  notice? : Option SeriesReceipt := none
+  due? : Option SeriesDebt := none
+  empty? : Option SeriesReceipt := none
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
 structure DecisionMenu where
   id : Nat
   stage : String
@@ -731,6 +792,9 @@ structure Frame where
   decisionBranch : String
   decisionTarget : Nat
   pilot : Pilot
+  -- Keep new optional ledgers on the outer frame. Pilot already reaches
+  -- the small-object allocator boundary on the pinned native toolchain.
+  series? : Option SeriesProof := none
   qing : Qing := {}
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 

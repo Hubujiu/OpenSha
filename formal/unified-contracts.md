@@ -419,3 +419,24 @@ and output, including observations where no rule subscribes. An event in
 the previous turn must use the previous progression and suppression flags.
 Seven omitted compulsory skills and a missing damage ticket are rejected
 by both validators in the pair coverage suite.
+
+## Private intervention prices and ordered declarations
+
+`SequenceSpec.lean` proves round and event exclusion, helper eligibility,
+payment bounds, distinct suits, rescue prerequisites, bounded history,
+hand membership and the depth required for resumption. `SequenceReplay.lean`
+tracks the recorded names and position across entries. It checks separate
+material and target lists even when two options use the same physical
+card. A pending rescue retains the owner, payer, patient, turn and stack
+depth. The verifier checks the initial deck transfers, continuation,
+partial private payment, discard route and effective suit test. A zero
+price requires evidence that the helper has no eligible card.
+
+The host supplies play events, the full declaration menu and the stack.
+Lean checks their projections against the command, ledger, permission
+queries and zone transfers. It does not derive every legal card target
+from first principles. Additional isolated step comparisons exercise
+an on-gain prompt and three permission denials without modifying the
+identity roster. A separate test checks all alternative menu indices
+in three complete matches. The optional ledger lives on `Frame` because
+`Pilot` reaches the native small-object allocation limit on Lean 4.19.

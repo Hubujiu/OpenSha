@@ -16,13 +16,13 @@ node --test tools/ability-inventory/index.test.mjs
 
 | 项目 | 数量 |
 | --- | ---: |
-| 运行时/内容源文件 | 254 |
+| 运行时/内容源文件 | 256 |
 | Effect kind | 149 |
 | Effect 结构形态（按 kind 分组后） | 315 |
-| 统一原子目录 | 200 |
+| 统一原子目录 | 208 |
 | 产品武将版本 | 79 |
 | 产品初始技能槽位 | 133 |
-| 已声明 DSL / 混合 / 原生技能 | 114 / 0 / 19 |
+| 已声明 DSL / 混合 / 原生技能 | 116 / 0 / 17 |
 | 训练武将 / 其中 probes | 93 / 60 |
 | probes 精确绑定键 | 126 |
 | 训练初始技能槽位 | 178 |
@@ -30,11 +30,11 @@ node --test tools/ability-inventory/index.test.mjs
 | 原生查询中的未分类候选值（不计为技能） | 21 |
 | 已知运行时技能键合计 | 278 |
 | 具备实际调度分支和类型化生产位置的 Effect | 149 |
-| 含已安装规则 / 返回值查询 / 已定位回调的技能键 | 119 / 43 / 4 |
+| 含已安装规则 / 返回值查询 / 已定位回调的技能键 | 121 / 43 / 4 |
 | 未定位类型化分派引用的 Effect | 0 |
-| 没有静态可达 Effect 构造的技能键 | 46 |
-| 含原生宿主调用证据的技能键 | 157 |
-| 含状态/容器修改候选的技能键 | 155 |
+| 没有静态可达 Effect 构造的技能键 | 45 |
+| 含原生宿主调用证据的技能键 | 155 |
+| 含状态/容器修改候选的技能键 | 153 |
 | 有未解析映射事项 / 未定位可执行入口 | 0 / 0 |
 
 技能槽位、精确绑定键、同名技能和武将版本是不同计数单位，不能相加。训练内容不是产品选将池。原生 has(p, e.name) 一类查询参数的联合类型可能同时含“发动”“补牌”等内部步骤名；这些值列为未分类候选，不冒充新增技能。
@@ -43,6 +43,14 @@ node --test tools/ability-inventory/index.test.mjs
 
 | 能力 | DSL 操作 | 直接降级到 Effect | 边界 |
 | --- | --- | --- | --- |
+| usage.reserveRound | reserveRound | 由解释器控制或纯查询实现 | Accept at most one activation per round and ignore only the declined event. |
+| choice.excludeParticipants | excludeParticipants | 由解释器控制或纯查询实现 | Choose a living third seat different from both the owner and the patient. |
+| card.completeSuits | completeSuits | 由解释器控制或纯查询实现 | Require the full payment and pairwise distinct effective suits. |
+| use.rescueUse | rescueUse | 由解释器控制或纯查询实现 | Commit a material-free rescue only after checking the live response permission. |
+| history.rememberFaces | rememberFaces | 由解释器控制或纯查询实现 | Append eligible effective names in play order up to the configured bound. |
+| use.declareHand | declareHand | 由解释器控制或纯查询实现 | Revalidate a single hand card, effective name and chosen targets before a use. |
+| history.replayPosition | replayPosition | 由解释器控制或纯查询实现 | Consume names only in original order, at most one position per use. |
+| schedule.restoreDepth | restoreDepth | 由解释器控制或纯查询实现 | Resume the next declaration only after the previous use and nested effects have unwound. |
 | choice.sealedMatrix | sealedMatrix | 由解释器控制或纯查询实现 | Seal the row until the other living seat has committed its reply. |
 | damage.assignDamage | assignDamage | 由解释器控制或纯查询实现 | Route attributed or anonymous damage to the selected seat before the draw. |
 | choice.blindSource | blindSource | 由解释器控制或纯查询实现 | Only public equipment and delayed cards carry physical identifiers. |
@@ -333,8 +341,8 @@ node --test tools/ability-inventory/index.test.mjs
 | 司马朗 (msgs-3602-classic) | msgs-3602-classic/sk-3610 | dsl | 5 / 0 / 0 |
 | SP曹仁 (msgs-3833-classic) | msgs-3833-classic/sk-3845 | dsl | 2 / 0 / 0 |
 | SP曹仁 (msgs-3833-classic) | msgs-3833-classic/sk-3848 | dsl | 2 / 0 / 0 |
-| SP蔡文姬 (msgs-3807-classic) | msgs-3807-classic/sk-3808 | legacy/native | 3 / 16 / 8 |
-| SP蔡文姬 (msgs-3807-classic) | msgs-3807-classic/sk-3809 | legacy/native | 0 / 5 / 6 |
+| SP蔡文姬 (msgs-3807-classic) | msgs-3807-classic/sk-3808 | dsl | 4 / 0 / 0 |
+| SP蔡文姬 (msgs-3807-classic) | msgs-3807-classic/sk-3809 | dsl | 1 / 0 / 0 |
 | SP庞德 (msgs-2200-classic) | msgs-2200-classic/sk-2201 | dsl | 0 / 0 / 0 |
 | SP庞德 (msgs-2200-classic) | msgs-2200-classic/sk-2202 | dsl | 3 / 0 / 0 |
 | 界张嶷 (msgs-13237-classic) | msgs-13237-classic/sk-13244 | dsl | 5 / 0 / 0 |
@@ -366,7 +374,7 @@ node --test tools/ability-inventory/index.test.mjs
 | 满宠 (msgs-3300-classic) | msgs-3300-classic/sk-3302 | dsl | 2 / 0 / 0 |
 | 曹休 (msgs-3170-classic) | msgs-3170-classic/sk-3173 | dsl | 1 / 0 / 0 |
 | 曹休 (msgs-3170-classic) | msgs-3170-classic/sk-3174 | dsl | 3 / 0 / 0 |
-| 势娄圭 (msgs-14393-classic) | msgs-14393-classic/sk-14394 | legacy/native | 0 / 47 / 5 |
+| 势娄圭 (msgs-14393-classic) | msgs-14393-classic/sk-14394 | legacy/native | 0 / 48 / 5 |
 | 势娄圭 (msgs-14393-classic) | msgs-14393-classic/sk-14395 | legacy/native | 1 / 15 / 10 |
 | 韩浩史涣 (msgs-2731-classic) | msgs-2731-classic/sk-2746 | legacy/native | 0 / 14 / 2 |
 | 韩浩史涣 (msgs-2731-classic) | msgs-2731-classic/sk-2747 | legacy/native | 2 / 14 / 4 |
@@ -415,7 +423,6 @@ node --test tools/ability-inventory/index.test.mjs
 | bluff | engine/abilities/bluff.ts | 5 | 3 | engine/effects.ts#L107 |
 | borrow | engine/model.ts | 6 | 1 | engine/effects.ts#L267 |
 | bus | engine/model.ts | 1 | 3 | engine/effects.ts#L146 |
-| cai | engine/abilities/cai-pilot.ts | 7 | 3 | engine/effects.ts#L223 |
 | camp | engine/abilities/camp.ts | 2 | 1 | engine/effects.ts#L89 |
 | cancel | engine/model.ts | 2 | 1 | engine/effects.ts#L162 |
 | chain | engine/abilities/chain.ts | 5 | 1 | engine/effects.ts#L87 |
@@ -509,18 +516,19 @@ node --test tools/ability-inventory/index.test.mjs
 | replaceJudge | engine/model.ts | 3 | 1 | engine/effects.ts#L168 |
 | replyAllocation | engine/atomic/transfers.ts | 1 | 2 | engine/effects.ts#L220 |
 | request | engine/model.ts | 4 | 1 | engine/effects.ts#L143 |
-| rescue | engine/model.ts | 5 | 8 | engine/effects.ts#L273 |
+| rescue | engine/model.ts | 5 | 9 | engine/effects.ts#L273 |
 | reserve | engine/atomic/reserves.ts | 1 | 3 | engine/effects.ts#L211 |
 | resolveReply | engine/model.ts | 1 | 1 | engine/effects.ts#L140 |
 | resume | engine/model.ts | 8 | 2 | engine/game.ts#L291 |
 | seizure | engine/abilities/seizure.ts | 5 | 4 | engine/effects.ts#L85 |
 | selectSkill | engine/model.ts | 1 | 1 | engine/effects.ts#L226 |
 | sentence | engine/abilities/sentence.ts | 1 | 2 | engine/effects.ts#L95 |
+| sequence | engine/atomic/sequences.ts | 1 | 5 | engine/effects.ts#L223 |
 | setStep | engine/atomic/sets.ts | 1 | 1 | engine/effects.ts#L222 |
 | settle | engine/model.ts | 7 | 1 | engine/effects.ts#L182 |
 | show | engine/model.ts | 1 | 1 | engine/effects.ts#L315 |
 | silver | engine/model.ts | 2 | 1 | engine/effects.ts#L144 |
-| skill | engine/model.ts | 5 | 1 | engine/effects.ts#L207 |
+| skill | engine/model.ts | 4 | 1 | engine/effects.ts#L207 |
 | skip | engine/model.ts | 6 | 1 | engine/game.ts#L286 |
 | slots | engine/abilities/slots.ts | 8 | 1 | engine/effects.ts#L111 |
 | staged | engine/atomic/staged.ts | 1 | 2 | engine/effects.ts#L219 |
@@ -558,7 +566,7 @@ node --test tools/ability-inventory/index.test.mjs
 
 未定位分派引用：无。
 
-没有静态可达 Effect 构造的技能共 46 个，逐项列于 JSON。它们可能只有宿主调用、状态修改或查询规则，0 个 Effect 不自动判成缺失技能。
+没有静态可达 Effect 构造的技能共 45 个，逐项列于 JSON。它们可能只有宿主调用、状态修改或查询规则，0 个 Effect 不自动判成缺失技能。
 
 有未解析映射事项的技能：无。无未解析事项也只说明找到了本工具支持的静态证据，不代表技能语义已被完整识别。
 

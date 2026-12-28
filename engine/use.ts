@@ -8,7 +8,7 @@ import {reactionFor} from "./skill-dsl/reaction-book.ts";
 import {followGifts} from "./atomic/gifts.ts";
 import {editCommitted,publishCommitted,observeUse,ignoresArmor} from "./atomic/history.ts";
 import {expandUse} from "./atomic/staged.ts";
-import {recordCai} from "./abilities/cai-pilot.ts";
+import {recordName} from "./atomic/sequences.ts";
 import {openCapture,recordTarget} from "./atomic/transfers.ts";
 import {recordFace} from "./atomic/decisions.ts";
 import {rankFree,recordRank} from "./atomic/sets.ts";
@@ -160,13 +160,13 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
     emit(g,{type:"skill",actor,name:"急袭"});
   if(!prepaid)for (const id of physical) move(g,id,detach(g,owner,id,id===physical[0]),table);
   emit(g, { type: "play", actor, card, target: u.target, as: u.as, extra: u.extra });
+  recordName(g,actor);
   observeCard(g);
   used14393(g,u);
   observeUse(g,actor);
   if(g.giftMarks?.length)followGifts(g);
   onCommit(g,u,useStart);
   publishCommitted(g,actor,changed);
-  recordCai(g,actor);
   if(actor===payer)recordFace(g,p,card,u.as,input.materials);
   recordRank(g,p,physical);
 }

@@ -25,6 +25,7 @@ export function installedBindings(program, root, skills, atomicNames) {
   const catalog = value('content/hero-catalog.ts', 'heroCatalog');
   const queries = value('content/skill-queries.ts', 'skillQueries');
   const actions = value('content/skill-actions.ts', 'skillActions');
+  const sequences = value('content/skill-sequences.ts', 'skillSequences');
   const decisions = value('content/skill-decisions.ts', 'skillDecisions');
   const strikes = value('content/skill-strikes.ts', 'skillStrikes');
   const stages = value('content/skill-staged.ts', 'skillStaged');
@@ -57,6 +58,31 @@ export function installedBindings(program, root, skills, atomicNames) {
     const custom = profile.identity.rulePack ? JSON.parse(profile.identity.rulePack).rules : [];
     for (const skill of hero.skills) for (const [index, id] of skill.dslRuleIds.entries()) {
       if ((skill.dslRuleSchemas?.[index] ?? skill.dslSchema) === 3) {
+        const sequence = sequences.find(a => a.id === id);
+        if (sequence) {
+          const {key,versionKey,at} = sequence;
+          if (key !== skill.key || versionKey !== hero.versionKey) throw new Error('Foreign sequence program ' + id);
+          const names = ['announce'];
+          const handlers = ['announce'];
+          if (sequence.sequence === 'intervention') {
+            names.push('ask','selectTargets','reserveRound','excludeParticipants','draw','selectCards','payCards','completeSuits','rescueUse');
+            handlers.unshift('offerIntervention','runSequence','startPayment','continuePayment');
+          } else if (sequence.sequence === 'repeat') {
+            names.push('rememberFaces','ask','declareHand','replayPosition','restoreDepth');
+            handlers.unshift('recordName','atEnd','runSequence','repeatChoices','useName');
+          } else throw new Error('Unsupported sequence ' + id);
+          if (names.some(n => !atomicNames.has(n))) throw new Error('Unknown sequence operation ' + id);
+          const module = source('engine/atomic/sequences.ts');
+          const dispatchers = handlers.map(name => {
+            const fn = module.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === name && n.body?.statements.length);
+            if (!fn) throw new Error('Missing sequence handler ' + name);
+            return {...location(root,fn),function:name};
+          });
+          if (!evidence.has(key)) evidence.set(key, []);
+          evidence.get(key).push({id,point:at,operations:[...new Set(names)].sort(),origin:'content/skill-sequences.ts',
+            dispatcher:dispatchers[0],continuations:dispatchers.slice(1)});
+          continue;
+        }
         const decision = decisions.find(a => a.id === id);
         if (decision) {
           const {key,versionKey,at} = decision;

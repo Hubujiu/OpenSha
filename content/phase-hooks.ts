@@ -2,7 +2,7 @@ import type {Game,Player} from "../engine/model.ts";
 import {returnGifts} from "../engine/atomic/gifts.ts";
 import {endChoices} from "../engine/atomic/records.ts";
 import {offerExchange} from "../engine/atomic/sets.ts";
-import {caiStep} from "../engine/abilities/cai-pilot.ts";
+import {atEnd} from "../engine/atomic/sequences.ts";
 import {mouCaoOpening} from "../engine/abilities/h4b-mou-cao.ts";
 import {xiaOffer,xiaRecover} from "../engine/abilities/h4b-xia.ts";
 import {stagedPhase} from "../engine/atomic/staged.ts";
@@ -19,6 +19,6 @@ export const phaseHooks:Record<"opening"|"closing",readonly Handler[]>={
     (g,p)=>stagedPhase(g,p,"end"),
     endChoices,
     offerExchange,
-    (g,p)=>{if(g.cai?.actor===p.seat)caiStep(g,{kind:"cai",stage:"recall"})}
+    atEnd
   ]
 };

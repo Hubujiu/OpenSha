@@ -16,7 +16,7 @@ import {atTurnClose,offerBalance,offerRecord,postAtPlay} from "./atomic/reserves
 import {startProgress,prepareProgress,rewardWindow,countPayment} from "./atomic/progress.ts";
 import {startStrikes} from "./atomic/strikes.ts";
 import {linkAtOpening} from "./atomic/reactions.ts";
-import {askCai} from "./abilities/cai-pilot.ts";
+import {offerIntervention} from "./atomic/sequences.ts";
 import {visitPhase} from "./phase-hooks.ts";
 import {mouCaoPlay} from "./abilities/h4b-mou-cao.ts";
 import {dingKey} from "./abilities/msgs-3338.ts";
@@ -267,7 +267,7 @@ function advance(g: Game) {
     if(g.prompt)break;
     if(!g.prompt)damageOffer(g);
     if(!g.prompt)fieldWindow(g);
-    if(!g.prompt && g.stack.at(-1)?.kind==="rescue")askCai(g);
+    if(!g.prompt && g.stack.at(-1)?.kind==="rescue")offerIntervention(g);
     if(!g.prompt && (g.inspection || g.stack.at(-1)?.kind==="phaseBody"))resumeOffer(g);
     if(!g.prompt && g.stack.at(-1)?.kind==="afterDamage")damageField(g);
     if(!g.prompt && g.stack.at(-1)?.kind==="afterDamage")offerBalance(g);
@@ -374,8 +374,10 @@ function fork(g: Game): Game {
     ...(g.useRecord?{useRecord:{id:g.useRecord.id,window:{...g.useRecord.window},ban:{...g.useRecord.ban,cards:g.useRecord.ban.cards.slice()},
       pending:g.useRecord.pending.map(r=>({...r,targets:r.targets.slice(),responses:r.responses.slice(),invalid:r.invalid.slice()}))}}:{}),
     ...(g.relations?{relations:g.relations}:{}),
-    ...(g.cai?{cai:{...g.cai,...(g.cai.pending?{pending:{...g.cai.pending}}:{}),
-      ...(g.cai.memory?{memory:{...g.cai.memory,names:g.cai.memory.names.slice()}}:{})}}:{}),
+    ...(g.series?{series:g.series.map(s=>({...s,...s.memory?{memory:{...s.memory}}:{}}))}:{}),
+    ...(g.seriesEmpty?{seriesEmpty:undefined}:{}),
+    ...(g.seriesNotice?{seriesNotice:undefined}:{}),
+    ...(g.seriesPlays?{seriesPlays:undefined}:{}),
     ...(g.bookmark?{bookmark:{...g.bookmark,...(g.bookmark.shown?{shown:{...g.bookmark.shown}}:{})}}:{}),
     ...(g.decisionResult?{decisionResult:undefined}:{}),
     ...(g.consumedDraws?{consumedDraws:undefined}:{}),

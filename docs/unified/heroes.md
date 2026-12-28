@@ -24,10 +24,10 @@ DSL-complete only when every initial skill has a complete DSL implementation.
 | --- | ---: |
 | Existing versions in the unified content catalog | 79 |
 | Initial hero-to-skill bindings | 133 |
-| Skills executed fully through the DSL | 114 |
+| Skills executed fully through the DSL | 116 |
 | Skills requiring both DSL and native code | 0 |
-| Remaining native skills | 19 |
-| Heroes with all initial skills completely in DSL | 69 |
+| Remaining native skills | 17 |
+| Heroes with all initial skills completely in DSL | 70 |
 
 The first ten DSL bindings are the seven classic base skills 咆哮、闭月、集智、连营、枭姬、英姿、马术
 and the individual 马术 bindings of 谋马超、马岱、SP庞德. The base seven have v2 content
@@ -84,6 +84,12 @@ and lost-HP distance credits, private weapon-range prices, judgement
 replacement and turn-scoped restrictions based on the final payment.
 马岱 retains the existing v1 riding rule. The other version uses its own
 distance clause and does not receive that old modifier.
+
+The sequence book implements 陈情 and 默识 for SP 蔡文姬. A rescue grant
+reserves the round before any on-gain prompt and pays from the helper’s
+current eligible cards. Repeated declarations use a bounded list of
+public names, new hand materials and fresh targets. Three matches exercise
+34 prompts, 133 alternative menu indices and 19 receipt mutations.
 
 The decision book implements 怃戎 and 矢志 for 界张嶷. It provides private
 row and column choices, damage attribution, one anonymous hand source,

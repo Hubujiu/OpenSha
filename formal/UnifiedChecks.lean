@@ -1,3 +1,4 @@
+import OpenSha.SequenceReplay
 import OpenSha.DecisionBook
 import OpenSha.StrikeBook
 import OpenSha.StagedBook
@@ -110,6 +111,45 @@ def rejected : Json := Json.mkObj [("accepted", toJson false)]
 def process (json : Json) : Except String Json := do
   let domain ← json.getObjValAs? String "domain"
   match domain with
+  | "sequenceStep" =>
+    let state ← json.getObjValAs? Frame "state"
+    let entry ← json.getObjValAs? Entry "entry"
+    return accepted (toJson (Sequence.step state entry))
+  | "rescueWindow" =>
+    let round ← json.getObjValAs? Nat "round"
+    let event ← json.getObjValAs? Nat "event"
+    let spent ← json.getObjValAs? Nat "spent"
+    let denied ← json.getObjValAs? Nat "denied"
+    return accepted (toJson (Sequence.available round event spent denied))
+  | "rescueHelpers" =>
+    let live ← json.getObjValAs? (List Nat) "live"
+    let owner ← json.getObjValAs? Nat "owner"
+    let patient ← json.getObjValAs? Nat "patient"
+    return accepted (toJson (Sequence.helpers live owner patient))
+  | "suitPrice" =>
+    let id ← json.getObjValAs? Nat "id"
+    let some a := Sequence.lookup id | return rejected
+    let suits ← json.getObjValAs? (List Nat) "suits"
+    return accepted (toJson (Sequence.price a suits.length, Sequence.complete a.price suits))
+  | "rescueGate" =>
+    let paid ← json.getObjValAs? Bool "paid"
+    let dying ← json.getObjValAs? Bool "dying"
+    let allowed ← json.getObjValAs? Bool "allowed"
+    let playable ← json.getObjValAs? Bool "playable"
+    return accepted (toJson (Sequence.rescue paid dying allowed playable))
+  | "playNames" =>
+    let id ← json.getObjValAs? Nat "id"
+    let some a := Sequence.lookup id | return rejected
+    let prior ← json.getObjValAs? (List String) "prior"
+    let name ← json.getObjValAs? String "name"
+    let family ← json.getObjValAs? String "family"
+    let index ← json.getObjValAs? Nat "index"
+    let names := Sequence.remember a prior name family
+    return accepted (toJson (names, Sequence.position a names index))
+  | "sequenceDepth" =>
+    let saved ← json.getObjValAs? (Option Nat) "saved"
+    let depth ← json.getObjValAs? Nat "depth"
+    return accepted (toJson (Sequence.resumes saved depth))
   | "decisionCell" =>
     let version ← json.getObjValAs? String "version"
     let some a := Decision.matrix version | return rejected

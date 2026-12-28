@@ -30,7 +30,7 @@ const cliTests=["replay-summary","voice-sheet","device-report"].map(name=>"tools
   "tools/skill-actions.test.mjs",
   "tools/skill-events.test.mjs",
   "tools/skill-history.test.mjs","tools/skill-challenges.test.mjs","tools/skill-intercepts.test.mjs",
-  "tools/skill-decisions.test.mjs","tools/skill-strikes.test.mjs","tools/skill-staged.test.mjs","tools/skill-progress.test.mjs","tools/skill-reserves.test.mjs","tools/skill-reactions.test.mjs","tools/skill-gifts.test.mjs","tools/skill-fields.test.mjs","tools/skill-offers.test.mjs","tools/skill-sets.test.mjs","tools/skill-queries.test.mjs","tools/skill-transfers.test.mjs",
+  "tools/skill-sequences.test.mjs","tools/skill-decisions.test.mjs","tools/skill-strikes.test.mjs","tools/skill-staged.test.mjs","tools/skill-progress.test.mjs","tools/skill-reserves.test.mjs","tools/skill-reactions.test.mjs","tools/skill-gifts.test.mjs","tools/skill-fields.test.mjs","tools/skill-offers.test.mjs","tools/skill-sets.test.mjs","tools/skill-queries.test.mjs","tools/skill-transfers.test.mjs",
   "tools/skill-dsl-review.test.mjs",
   "tools/skill-dsl-portable-isolation.test.mjs",
   "tools/skill-materials/index.test.mjs",
@@ -83,6 +83,7 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     run(node,["tools/compile-queries.mjs","--check"],"query-compiler");
     run(node,["tools/compile-actions.mjs","--check"],"action-compiler");
     run(node,["tools/compile-kinds.mjs","--check"],"skill-kinds");
+    run(node,["tools/compile-sequences.mjs","--check"],"sequence-compiler");
     run(node,["tools/compile-decisions.mjs","--check"],"decision-compiler");
     run(node,["tools/compile-strikes.mjs","--check"],"strike-compiler");
     run(node,["tools/compile-staged.mjs","--check"],"staged-compiler");
