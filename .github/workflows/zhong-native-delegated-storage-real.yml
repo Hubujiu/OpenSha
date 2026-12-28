@@ -1,0 +1,33 @@
+name: Zhong actual native stored Fan and delegated Lord source categories
+on:
+  push:
+    branches: ['dot/zhong-native-delegated-storage-real-ci']
+    paths: ['.github/workflows/zhong-native-delegated-storage-real.yml']
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 8605eb227ce6564f729be7c16f552d9e771d520a
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Bounded legal original Game source observation
+        run: |
+          test "$(git rev-parse HEAD)" = "8605eb227ce6564f729be7c16f552d9e771d520a"
+          node --experimental-strip-types tools/probe-zhong-native-delegated-storage-real.mjs
+          git diff --exit-code HEAD
