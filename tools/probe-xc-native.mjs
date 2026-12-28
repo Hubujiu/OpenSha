@@ -16,7 +16,7 @@ function game(seed,strategy){
   let choice=chooseBotAction(v);
   if(q.kind==="draft"){const i=v.candidates.findIndex(c=>c.versionKey===xcVersion);if(i>=0){choice=acts[i];owner=q.actor;}}
   if(q.kind==="play"&&owner!==undefined){
-   if(q.actor===owner){const weapon=strategy==="seek-use"&&!p.equipment.weapon&&acts.find(x=>x.type==="play"&&g.scenario.cards[x.card].effect.kind==="equipment"&&g.scenario.cards[x.card].effect.slot==="weapon");const a=acts.find(x=>x.type==="activate"&&x.name===muzhenKey);if(weapon)choice=weapon;else if(a)choice=a;}
+   if(q.actor===owner){const weapon=(strategy==="seek-use"&&!p.equipment.weapon||strategy==="seek-gear"&&!Object.keys(p.equipment).length)&&acts.find(x=>x.type==="play"&&g.scenario.cards[x.card].effect.kind==="equipment"&&(strategy==="seek-gear"||g.scenario.cards[x.card].effect.slot==="weapon"));const a=acts.find(x=>x.type==="activate"&&x.name===muzhenKey);if(weapon)choice=weapon;else if(a)choice=a;}
    else if(g.players[owner].life==="alive"){
     const face=a=>a.as??g.scenario.cards[a.card].name;
     const borrow=strategy==="seek-use"?acts.find(a=>a.type==="play"&&a.target===owner&&face(a)==="借刀杀人"):undefined;
@@ -39,8 +39,13 @@ function game(seed,strategy){
     if(stage==="compensate"){
      assert.equal(q.actor,g.turn.seat);assert.notEqual(q.actor,owner);assert.ok(x.held);
      const prefer=g.scenario.cards[x.held.card].family==="装备"?"return":strategy==="return-first"&&!seen.has("return")?"return":!seen.has("give")?"give":"return";
-     const i=x.menu.findIndex(o=>o?.stage==="compensate"&&o.choice===prefer);choice=acts[i>=0?i:0];offered++;
-    }else if(stage==="pay"){assert.equal(q.actor,owner);choice=acts[0];}
+     const i=x.menu.findIndex(o=>o?.stage==="compensate"&&o.choice===prefer);choice=acts[i>=0?i:0];offered++;if(x.menu.length===1&&x.menu[0].choice==="return")seen.add("only-return");
+    }else if(stage==="pay"){assert.equal(q.actor,owner);choice=acts[0];
+     if(strategy==="seek-gear"){
+      const equipment=Object.values(g.players[owner].equipment);
+      const preferred=x.menu.findIndex(m=>m&&(m.stage==="placeCard"&&equipment.length||m.stage==="placeTarget"&&equipment.includes(m.card)||m.stage==="placeDone"&&g.players[m.target].hand.length===0));
+      if(preferred>=0)choice=acts[preferred];
+     }}
     else{
      assert.equal(q.actor,owner);choice=acts[0];
      if(x.menu.at(-1)===null&&!cancelled.has(stage)){
@@ -72,7 +77,7 @@ function game(seed,strategy){
    if(r.kind==="give"){assert.ok(t.transfers.some(m=>m.id===r.card&&m.src===2&&m.dst===1));assert.ok(t.transfers.some(m=>m.id===r.ids[0]&&own(r.target,m.src)&&m.dst===hand(owner)));}
    if(r.kind==="return"){assert.ok(t.transfers.some(m=>m.id===r.card&&m.src===2&&m.dst===hand(owner)));if(g.scenario.cards[r.card].family==="装备"){assert.ok(t.transfers.some(m=>m.id===r.card&&m.src===hand(owner)&&m.dst===2));seen.add("return-equipment");}}
    if(r.kind==="gift"){assert.equal(r.ids.length,2);assert.ok(r.ids.every(id=>t.transfers.some(m=>m.id===id&&own(owner,m.src)&&m.dst===hand(r.target))));assert.ok(t.transfers.some(m=>m.id===r.card&&m.src===gear(r.target)&&m.dst===hand(owner)));}
-   if(r.kind==="place"){assert.ok(t.transfers.some(m=>m.id===r.card&&m.dst===gear(r.target)));assert.ok(r.ids.every(id=>t.transfers.some(m=>m.id===id&&m.src===hand(r.target)&&m.dst===hand(owner))));if(!r.ids.length)seen.add("empty-place");}
+   if(r.kind==="place"){if(r.src===gear(owner))seen.add("gear-place");assert.ok(t.transfers.some(m=>m.id===r.card&&m.dst===gear(r.target)));assert.ok(r.ids.every(id=>t.transfers.some(m=>m.id===id&&m.src===hand(r.target)&&m.dst===hand(owner))));if(!r.ids.length)seen.add("empty-place");}
    if(r.kind==="pay")assert.ok(t.transfers.some(m=>m.id===r.card&&own(owner,m.src)&&m.dst===1));
    rows.push({...r,revision:g.revision,physical:t.transfers.filter(m=>m.id===r.card||r.ids.includes(m.id)),beforeDebt:x?.debt??0,afterDebt:nx.debt});
   }}
@@ -85,14 +90,14 @@ function game(seed,strategy){
  return {seed,strategy,owner,steps:trace.moves.length,winner:m.state.result,seen:[...seen],cancelled:[...cancelled],restores,retained,invalid,stale,privacy,offered,rows,voices,traceSHA:hash(JSON.stringify(trace)+"\n"),saveSHA:hash(save)};
 }
 if(process.argv.includes("--fixed")){for(const [seed,strategy] of [[0,"give-first"],[1,"give-first"],[45,"seek-use"]])console.log("xc-fixed "+JSON.stringify(game(seed,strategy)));}else{
-const seek=process.argv.includes("--use");
+const seek=process.argv.includes("--use"),gearSeek=process.argv.includes("--gear");
 let found=false,tries=0;
 for(let seed=0;seed<200&&tries<64;seed++){
  const g=newMatch(mode,seed).state;if(!g.draft?.pool.some(row=>row.some(h=>h.versionKey===xcVersion)))continue;
- const r=game(seed,seek?"seek-use":"give-first");tries++;
+ const r=game(seed,gearSeek?"seek-gear":seek?"seek-use":"give-first");tries++;
  console.log("xc-trial "+JSON.stringify(r));
- if(seek?r.winner&&r.seen.includes("hold-use"):r.winner&&["gift","place","give","return","pay"].every(x=>r.seen.includes(x))){found=true;if(seek||r.seen.includes("return-equipment"))break;}
+ if(gearSeek?r.winner&&r.seen.includes("gear-place"):seek?r.winner&&r.seen.includes("hold-use"):r.winner&&["gift","place","give","return","pay"].every(x=>r.seen.includes(x))){found=true;if(gearSeek&&r.seen.includes("empty-place")||seek||!gearSeek&&r.seen.includes("return-equipment"))break;}
 }
 console.log("xc-summary "+JSON.stringify({found,tries,elapsedMs:Date.now()-start}));
-assert.ok(found,seek?"No completed real off-turn use in bounded strategy":"No real complete five-seat core five-branch game");
+assert.ok(found,gearSeek?"No actual completed equipment-to-equipment placement":seek?"No completed real off-turn use in bounded strategy":"No real complete five-seat core five-branch game");
 }
