@@ -1,0 +1,42 @@
+name: Reviewed source-runtime scope admission
+on:
+  push:
+    branches: [dot/noname-source-runtime-admission-check]
+    paths: ['.github/workflows/noname-source-runtime-admission-check.yml']
+permissions:
+  contents: read
+jobs:
+  exact-reviewed-scope:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 6c6a2ccf853d0aed867bee3561dde9f8639d5908
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: tools/noname-runtime-admission/
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Exact independently reviewed pin and scoped admission
+        env:
+          REVIEWED_SOURCE_RUNTIME_SHA256: '5bd3b95611b6d800e8377f778060e58e0cf7362ddeb0fb65b965524c024dd779'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 6c6a2ccf853d0aed867bee3561dde9f8639d5908
+          test "$(git rev-parse HEAD^{tree})" = 7b3bcb8ab0404d972b245cc2fc9b4cf18dd4fc0a
+          cd tools/noname-runtime-admission
+          printf '%s  reviewed-scopes.json\n' "$REVIEWED_SOURCE_RUNTIME_SHA256" | sha256sum -c -
+          node --test admission.test.mjs
+          node admission.mjs reviewed-scopes.json "$REVIEWED_SOURCE_RUNTIME_SHA256" > "$RUNNER_TEMP/admission-receipt.json"
+          node -e 'const r=require(process.argv[1]);if(r.gate!=="HOLD"||r.productionReady||r.fullGameReplay||r.actualSourceTwoSeatTerminalFlags!==2||r.rows["identity-terminal-observation"].partialReplay!=="divergent")process.exit(1);console.log("ACTUAL_REVIEWED_SCOPE_GATE",JSON.stringify(r))' "$RUNNER_TEMP/admission-receipt.json"
+          set +e
+          node admission.mjs reviewed-scopes.json "$REVIEWED_SOURCE_RUNTIME_SHA256" --require-production >/dev/null
+          status=$?
+          set -e
+          test "$status" = 2
+          echo 'PRODUCTION_HELD_EXIT_2'
+          git diff --exit-code HEAD
