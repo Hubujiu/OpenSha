@@ -2,7 +2,7 @@
 
 [![OpenSha CI](https://github.com/Hubujiu/OpenSha/actions/workflows/ci.yml/badge.svg)](https://github.com/Hubujiu/OpenSha/actions/workflows/ci.yml)
 
-![第五稿中的身份、体力与装备分层](.agents/skills/opensha-art/references/status.webp)
+![第五稿中的身份、体力与装备分层](.agents/skills/opensha-art/references/layout/status.webp)
 
 **试玩**用 `nsh run App.tsx`。**审查纸牌样板**用 `nsh run Paper.tsx`。两者完全本地运行，样板不读取或改写对局存档。第五稿覆盖一张纸牌基座、一种雷杀牌面和夏侯惇立绘。原型中的其他美术仍待逐张审查。
 
