@@ -329,6 +329,8 @@ run_cmd do
 #print axioms OpenSha.Ruleset.Portable.clamp_wire
 
 #print axioms OpenSha.Kernel.no_budget_end_play
+#print axioms OpenSha.Kernel.no_xu_end_play
+#print axioms OpenSha.Kernel.xu_absent_exact
 #print axioms OpenSha.Kernel.qingjian_ledger
 #print axioms OpenSha.DiscardBudget.strictly_decreases
 #print axioms OpenSha.Kernel.old_exact

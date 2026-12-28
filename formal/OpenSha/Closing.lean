@@ -1,4 +1,4 @@
-import OpenSha.Intent
+import OpenSha.XuDiscard
 
 namespace OpenSha.Closing
 open Expr
@@ -25,6 +25,7 @@ theorem route_formula (s : Frame) : route s =
 /-- One phase may finish and several turns can elapse before the next
 decision. Entering the end phase is already past the discard stage. -/
 def Past (turn : Nat) (t : Frame) := turn < t.turn ∨ (turn = t.turn ∧ 4 < t.phase)
+instance (turn : Nat) (t : Frame) : Decidable (Past turn t) := by unfold Past; infer_instance
 def Ask (s t : Frame) := t.turn = s.turn ∧ t.keji = true ∧ t.activeHand = s.activeHand ∧
   t.allowance = s.allowance ∧ t.activeHP = s.activeHP ∧ t.actor = s.actor
 def Force (s t : Frame) (n : Nat) (hand : List Nat) := t.turn = s.turn ∧ t.prompt = 4 ∧
@@ -153,11 +154,23 @@ def qInitial (s t : Frame) : Prop :=
 def qStable (s t : Frame) (c : Command) : Prop :=
   (c.kind = 4 ∨ s.keji = true ∨ s.prompt = 4 ∨ stage s = true) → ¬ Past s.turn t → t.qing.eligible = s.qing.eligible
 
+def XuRequired (s t : Frame) (c : Command) : Prop :=
+  c.kind ≠ 4 ∧ s.qing.eligible = false ∧ t.qing.eligible = false ∧
+  (s.prompt = 4 ∨ xuRescue s = true) ∧ xuPaid s t c = true ∧
+  xuOutcome s t c (decide (Past s.turn t)) = true ∧
+  if Past s.turn t then True
+  else t.turn = s.turn ∧ (t.prompt = 4 ∨ xuRescue t = true) ∧ xuContinue s t c = true ∧
+       t.count + xuCredit t < s.count + xuCredit s
+
+def xuStable (s t : Frame) (c : Command) : Prop :=
+  (c.kind = 4 ∨ s.keji = true ∨ s.prompt = 4 ∨ stage s = true) → ¬ Past s.turn t → xuCredit t = xuCredit s
+
 def Required (s t : Frame) (c : Command) : Prop :=
   qFields s = true ∧ qFields t = true ∧ qLedger s t c ∧ qInitial s t ∧
-  if qStage s then qAnswer s t c
-  else if qStage t then qOpen s t c
-  else LegacyRequired s t c ∧ qStable s t c ∧ ¬ (s.prompt = 4 ∧ s.count = 1 ∧ s.qing.initial = 1 ∧ s.qing.eligible = true)
+  if qStage s then qAnswer s t c ∧ xuCredit t = 0
+  else if qStage t then qOpen s t c ∧ xuCredit s = 0
+  else if xuAction s c then XuRequired s t c
+  else LegacyRequired s t c ∧ qStable s t c ∧ xuStable s t c ∧ ¬ (s.prompt = 4 ∧ s.count = 1 ∧ s.qing.initial = 1 ∧ s.qing.eligible = true)
 
 /-- An active attack, including a converted slash, prevents using 克己
 for the rest of this play phase. -/
@@ -173,6 +186,8 @@ instance (s t : Frame) (c : Command) : Decidable (qAnswer s t c) := by unfold qA
 instance (s t : Frame) (c : Command) : Decidable (qLedger s t c) := by unfold qLedger; infer_instance
 instance (s t : Frame) : Decidable (qInitial s t) := by unfold qInitial; infer_instance
 instance (s t : Frame) (c : Command) : Decidable (qStable s t c) := by unfold qStable Past; infer_instance
+instance (s t : Frame) (c : Command) : Decidable (XuRequired s t c) := by unfold XuRequired Past; infer_instance
+instance (s t : Frame) (c : Command) : Decidable (xuStable s t c) := by unfold xuStable Past; infer_instance
 instance (s t : Frame) (c : Command) : Decidable (Required s t c) := by unfold Required; infer_instance
 instance (s t : Frame) (c : Command) : Decidable (Remembers s t c) := by
   unfold Remembers; infer_instance

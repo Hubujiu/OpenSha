@@ -1,3 +1,4 @@
+import {xuDiscard} from "./abilities/xj-discard.ts";
 import {qianMatches} from "./abilities/qian-shixia-check.ts";
 import {jieDaiMatches} from "./abilities/h2-jie-dai-check.ts";
 import {yangBorrowMatches} from "./abilities/yang-borrow-check.ts";
@@ -650,6 +651,10 @@ function closePhase(s: Frame,t: Frame,c: Command) {
     requireRule(t.flags.includes("usedAttack"),"forgotten attack before 克己");
   }
   if(qClose(s,t,c))return;
+  if(s.xj || t.xj){
+    const ok=xuDiscard(s,t,c);
+    if(ok!==undefined)return requireRule(ok,"Ejian discard continuation");
+  }
   const owner=s.people[s.owner];
   if(s.pilot.tag==="dengOffer" || s.pilot.tag==="dengGive" ||
      c.kind===4 && owner.general==="msgs-2797-classic" && owner.hand.length>=2 &&

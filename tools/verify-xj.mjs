@@ -136,3 +136,4 @@ assert.match(rejected.stderr,/invalid Xu Jing wire scope/);
 reportPilot(scenario,[...traces.values()]);
 // Keep boundary observations in a separate report from the original three games.
 await import("./verify-xj-boundary.mjs");
+await import("./verify-xj-discard.mjs");

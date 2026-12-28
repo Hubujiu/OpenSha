@@ -115,23 +115,65 @@ theorem legacyDecreases {s : Frame} {e : Entry} {turn : Nat}
 -- it consumes the token rather than resetting the countdown.
 def weighted (available : Bool) (n : Nat) := if available then 2*n+4 else n
 
-def remaining (s : Frame) := if qStage s then 5 else weighted s.qing.eligible (legacyRemaining s)
-def closingBudget (s : Frame) := weighted s.qing.eligible (legacyBudget s)
-def ClosingAt (turn : Nat) (s : Frame) := LegacyAt turn s ∨ (s.turn = turn ∧ qStage s ∧ s.prompt = 2)
+-- Only the private owner marks or an actual rescue window can supply
+-- the extra credit. No field is added to the serialized game.
+def reservedRemaining (s : Frame) := legacyRemaining s + xuCredit s
+def reservedBudget (s : Frame) := legacyBudget s + xuCredit s
+
+theorem xu_absent_exact (s : Frame) (h : s.xj = none) :
+    reservedRemaining s = legacyRemaining s ∧ reservedBudget s = legacyBudget s := by
+  simp [reservedRemaining,reservedBudget,xuCredit,xuRescue,xuCards,h]
+
+theorem xu_prompt {s : Frame} (h : xuRescue s = true) :
+    s.prompt = 5 ∧ s.count = 0 ∧ 0 < (xuSeats s).length := by
+  simp only [xuRescue,Bool.and_eq_true,beq_iff_eq] at h
+  obtain ⟨⟨⟨⟨⟨⟨⟨⟨_,pr⟩,ct⟩,_⟩,_⟩,_⟩,_⟩,_⟩,w⟩ := h
+  refine ⟨pr,ct,?_⟩
+  unfold xuSeats
+  cases eq : s.windows.head? with
+  | none => simp [eq] at w
+  | some v =>
+    cases seats : v.seats with
+    | nil => simp [eq,seats] at w
+    | cons => simp [seats]
+
+theorem xu_amount {s : Frame} (ok : s.Safe) (p : s.prompt = 4 ∨ xuRescue s = true) :
+    reservedRemaining s = s.count + xuCredit s := by
+  unfold reservedRemaining
+  rcases p with d|w
+  · rw [discard_left ok d]
+  have pr := (xu_prompt w).1
+  have k : s.keji = false := by
+    apply Bool.eq_false_iff.mpr
+    intro h
+    have := (keji_prompt ok h).1
+    omega
+  simp [legacyRemaining,k,stage,pr]
+
+def remaining (s : Frame) := if qStage s then 5 else weighted s.qing.eligible (reservedRemaining s)
+def closingBudget (s : Frame) := weighted s.qing.eligible (reservedBudget s)
+def ClosingAt (turn : Nat) (s : Frame) := LegacyAt turn s ∨ (s.turn = turn ∧ qStage s ∧ s.prompt = 2) ∨ (s.turn = turn ∧ xuRescue s = true)
 
 theorem weighted_strict (b : Bool) {m n : Nat} (h : m < n) : weighted b m < weighted b n := by
   cases b <;> simp [weighted] <;> omega
 
 theorem old_exact (s : Frame) (h : s.qing.eligible = false) (k : ¬ qStage s) :
-    remaining s = legacyRemaining s ∧ closingBudget s = legacyBudget s := by
+    remaining s = reservedRemaining s ∧ closingBudget s = reservedBudget s := by
   simp [remaining,closingBudget,k,h,weighted]
 
 theorem remaining_positive {s : Frame} {turn : Nat} (h : s.Safe) (pending : ClosingAt turn s) :
     0 < remaining s := by
   by_cases q : qStage s
   · simp [remaining,q]
-  have legacy := pending.resolve_right (by simp [q])
-  have pos := legacyRemaining_positive h legacy
+  have pos : 0 < reservedRemaining s := by
+    rcases pending with legacy|stage|rescue
+    · have pos := legacyRemaining_positive h legacy
+      unfold reservedRemaining
+      omega
+    · exact (q stage.2.1).elim
+    · have pos := (xu_prompt rescue.2).2.2
+      rw [reservedRemaining,xuCredit,if_pos rescue.2]
+      omega
   unfold remaining weighted
   simp only [if_neg q]
   split <;> omega
@@ -142,51 +184,74 @@ theorem end_starts_closing {s : Frame} {e : Entry} (accepted : accepts s e)
   have req := ((accepts_iff _ _).mp accepted).closing.2.2.2.2
   by_cases a : qStage s
   · rw [if_pos a] at req
-    have kind := req.2.2.2.1
+    have kind := req.1.2.2.2.1
     omega
   by_cases b : qStage e.next
   · rw [if_neg a,if_pos b] at req
-    have kind := req.2.1
+    have kind := req.1.2.1
     omega
   rw [if_neg a,if_neg b] at req
+  split at req
+  · exact (req.1 ended).elim
   rcases legacyEndStarts accepted ended req.1 with past|⟨pending,amount⟩
   · exact .inl past
   by_cases past : Past s.turn e.next
   · exact .inl past
   have same := req.2.1 (.inl ended) past
-  exact .inr ⟨.inl pending,by simp [remaining,closingBudget,b,same,amount]⟩
+  have stable := req.2.2.1 (.inl ended) past
+  exact .inr ⟨.inl pending,by simp [remaining,closingBudget,reservedRemaining,reservedBudget,b,same,stable,amount]⟩
 
 theorem closing_decreases {s : Frame} {e : Entry} {turn : Nat}
     (ok : s.Safe) (pending : ClosingAt turn s) (accepted : accepts s e) :
     Past turn e.next ∨ (ClosingAt turn e.next ∧ remaining e.next < remaining s) := by
   have step := (accepts_iff _ _).mp accepted
   have req := step.closing.2.2.2.2
-  have same : s.turn = turn := pending.elim (fun h => h.1) (fun h => h.1)
+  have same : s.turn = turn := pending.elim (fun h => h.1) (fun h => h.elim (fun v => v.1) (fun v => v.1))
   subst turn
   by_cases a : qStage s
   · rw [if_pos a] at req
-    have b : ¬ qStage e.next := by unfold qStage; rw [req.2.2.2.2.1]; omega
-    have rest := req.2.2.2.2.2
+    have b : ¬ qStage e.next := by unfold qStage; rw [req.1.2.2.2.2.1]; omega
+    have rest := req.1.2.2.2.2.2
     split at rest
     · obtain ⟨same,_,_,_,prompt,used,count,_⟩ := rest
       refine .inr ⟨.inl ⟨same,.inr (.inl prompt)⟩,?_⟩
-      rw [remaining,if_neg b,remaining,if_pos a,discard_left step.valid prompt,weighted,if_neg (by simp [used])]
+      rw [remaining,if_neg b,remaining,if_pos a,reservedRemaining,req.2,discard_left step.valid prompt,weighted,if_neg (by simp [used])]
       split at count <;> omega
     · exact .inl rest.2
-  have legacy := pending.resolve_right (by simp [a])
   by_cases b : qStage e.next
   · rw [if_neg a,if_pos b] at req
-    obtain ⟨prompt,_,count,_,token,same,_,_,_,_,after,_,_⟩ := req
-    refine .inr ⟨.inr ⟨same,b,after⟩,?_⟩
-    rw [remaining,if_pos b,remaining,if_neg a,discard_left ok prompt,weighted,if_pos token,count]
+    obtain ⟨prompt,_,count,_,token,same,_,_,_,_,after,_,_⟩ := req.1
+    refine .inr ⟨.inr (.inl ⟨same,b,after⟩),?_⟩
+    rw [remaining,if_pos b,remaining,if_neg a,reservedRemaining,req.2,discard_left ok prompt,weighted,if_pos token,count]
     decide
   rw [if_neg a,if_neg b] at req
+  by_cases x : xuAction s e.action = true
+  · rw [if_pos x] at req
+    obtain ⟨_,off,off',src,_,_,next⟩ := req
+    by_cases past : Past s.turn e.next
+    · exact .inl past
+    rw [if_neg past] at next
+    obtain ⟨same',dest,_,lt⟩ := next
+    refine .inr ⟨?_,?_⟩
+    · rcases dest with d|r
+      · exact .inl ⟨same',.inr (.inl d)⟩
+      · exact .inr (.inr ⟨same',r⟩)
+    · simpa [remaining,a,b,off,off',weighted,xu_amount ok src,xu_amount step.valid dest] using lt
+  rw [if_neg x] at req
+  have legacy : LegacyAt s.turn s := by
+    rcases pending with l|q|r
+    · exact l
+    · exact (a q.2.1).elim
+    · simp [xuAction,r.2] at x
   rcases legacyDecreases ok legacy accepted req.1 with past|⟨last,dec⟩
   · exact .inl past
   by_cases past : Past s.turn e.next
   · exact .inl past
   have same := req.2.1 (.inr legacy.2) past
-  exact .inr ⟨.inl last,by simpa [remaining,a,b,same] using weighted_strict s.qing.eligible dec⟩
+  have stable := req.2.2.1 (.inr legacy.2) past
+  have decr : reservedRemaining e.next < reservedRemaining s := by
+    simp [reservedRemaining,stable,dec]
+  exact .inr ⟨.inl last,by simpa [remaining,a,b,same] using weighted_strict s.qing.eligible decr⟩
 
 theorem past_stays_past {s t : Frame} {turn : Nat} {xs : List Entry}
     (ok : s.Safe) (past : Past turn s) (path : replay s xs = some t) : Past turn t := by
@@ -216,7 +281,8 @@ theorem closing_countdown {s t : Frame} {turn : Nat} {xs : List Entry}
 
 /-- No strategy assumption. Once an end-play command is accepted, no
 subsequent decision of this turn can be a play prompt. At most the excess
-number of hand cards plus one optional 克己 choice or the bounded 率言 window can be required. -/
+number of hand cards plus the bounded optional windows and one
+last-mark interruption can be required. -/
 theorem end_play_bound {s t : Frame} {e : Entry} {xs : List Entry}
     (ok : accepts s e) (ended : e.action.kind = 4) (path : replay e.next xs = some t) :
     (t.turn = s.turn → t.prompt ≠ 3) ∧
@@ -238,7 +304,7 @@ theorem end_play_bound {s t : Frame} {e : Entry} {xs : List Entry}
     omega
   · have pos := remaining_positive valid pending
     refine ⟨?_,by omega,fun _ => ⟨pending,bound⟩⟩
-    rcases pending with legacy|q
+    rcases pending with legacy|q|rescue
     · rcases legacy.2 with k|d|w
       · have prompt := (keji_prompt valid k).1
         omega
@@ -247,12 +313,14 @@ theorem end_play_bound {s t : Frame} {e : Entry} {xs : List Entry}
         omega
     · have prompt := q.2.2
       omega
+    · have prompt := (xu_prompt rescue.2).1
+      omega
 
 -- An ordinary repository with no entitlement retains the exact old bound.
 theorem no_budget_end_play {s t : Frame} {e : Entry} {xs : List Entry}
     (ok : accepts s e) (ended : e.action.kind = 4) (empty : s.qing.eligible = false)
     (path : replay e.next xs = some t) :
-    (t.turn = s.turn → t.prompt ≠ 3) ∧ (legacyBudget s ≤ xs.length → Past s.turn t) := by
+    (t.turn = s.turn → t.prompt ≠ 3) ∧ (reservedBudget s ≤ xs.length → Past s.turn t) := by
   have h := end_play_bound ok ended path
   exact ⟨h.1,by simpa [closingBudget,weighted,empty] using h.2.1⟩
 
@@ -262,6 +330,14 @@ theorem qingjian_ledger {s : Frame} {e : Entry} (ok : accepts s e) (same : s.rou
     e.next.qing.used = (if qStage s ∧ e.action.choice = 0 then s.qing.used ++ [s.owner] else s.qing.used) := by
   have req := ((accepts_iff _ _).mp ok).closing.2.2.1
   simpa [qLedger,same] using req
+
+-- For every pre-Xu-Jing frame the original exact hand excess bound
+-- continues to hold, independently of the strategy or eventual result.
+theorem no_xu_end_play {s t : Frame} {e : Entry} {xs : List Entry}
+    (ok : accepts s e) (ended : e.action.kind = 4) (empty : s.qing.eligible = false)
+    (old : s.xj = none) (path : replay e.next xs = some t) :
+    (t.turn = s.turn → t.prompt ≠ 3) ∧ (legacyBudget s ≤ xs.length → Past s.turn t) := by
+  simpa only [(xu_absent_exact s old).2] using no_budget_end_play ok ended empty path
 
 theorem attack_persists {s t : Frame} {xs : List Entry} (used : "usedAttack" ∈ s.flags)
     (same : s.turn = t.turn) (path : replay s xs = some t) : "usedAttack" ∈ t.flags := by

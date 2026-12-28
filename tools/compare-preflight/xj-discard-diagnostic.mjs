@@ -14,7 +14,7 @@ mkdirSync(dir,{recursive:true});
 for(const seed of [28,29,30,32,44,49]){
   let m=newMatch(mode,seed),failure;
   const trace={initial:project(m.state),moves:[]};
-  while(!m.state.result && m.state.revision<450){
+  while(!m.state.result && m.state.revision<600){
     const g=m.state,a=xjDecision(g);
     try{m=submit(m,a);}
     catch(err){

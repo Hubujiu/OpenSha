@@ -1,0 +1,171 @@
+{
+  "versionKey": "msgs-2584-classic",
+  "base": "1d2091aa6613452bef2146b9fc6d7f0d92054416",
+  "games": [
+    {
+      "label": "28",
+      "owner": 2,
+      "steps": 515,
+      "winner": "主忠",
+      "revision": 108,
+      "prefix": "202d494d6dcca065b81564a9e9888f0d15227788bf6a1067ff01c239ed914537",
+      "proposal": "9b20e1b48a8edb7d04a82d6135cef5fcc88c015195969a9e4485a69a9c6dba50",
+      "restored": [
+        108,
+        109,
+        110
+      ],
+      "missing": 23,
+      "rejected": [
+        "omit-loss",
+        "retain-mark",
+        "omit-death"
+      ],
+      "traceSha256": "156778ced2f0ba71f48c05c4a1b86e869ea04c75737c4506a6fd5eb279dbfc03",
+      "saveSha256": "9457a67a7e1c28a07891739ca35392fbf597a6eeffecf041bd1c0ac4f4693978"
+    },
+    {
+      "label": "29",
+      "owner": 1,
+      "steps": 270,
+      "winner": "主忠",
+      "revision": 96,
+      "prefix": "31dc03311eb28f7691e59eefe0789caa46d2a05a6e1f98e273f4b8b2ed9e72d5",
+      "proposal": "78c16f90e2f1ea395c0e5d850596a2ec77f8326a64e39fc1d92f6cc2226bccb6",
+      "restored": [
+        96,
+        97,
+        98
+      ],
+      "missing": 16,
+      "rejected": [
+        "omit-loss",
+        "retain-mark",
+        "short-count",
+        "early-close",
+        "repeat-count"
+      ],
+      "traceSha256": "ec7cea986ba059ce13eb53631ba4475f9eca77ec3daf3a11d515a12384d23a40",
+      "saveSha256": "4cbd5b10a904f17eab23533e5a65df44b659e3f410e60017696bfc21403a3edc"
+    },
+    {
+      "label": "30",
+      "owner": 4,
+      "steps": 240,
+      "winner": "主忠",
+      "revision": 80,
+      "prefix": "dcf30c3433b39d05e232ea5bfd846e6763605c569c27a90ac307a229a33f220c",
+      "proposal": "252f2db99f6bc65e9f176301536f6d993e0872656d569e9abaf90c55471449ff",
+      "restored": [
+        80,
+        81,
+        82
+      ],
+      "missing": 20,
+      "rejected": [
+        "omit-loss",
+        "retain-mark",
+        "short-count",
+        "early-close"
+      ],
+      "traceSha256": "a8dcc464963ad6c6b40bb185bb655991a3733220fcf2e24ff9746e4e524dcd7e",
+      "saveSha256": "686327009eccd2ae794fe343ab5467b5eeafc97f425784ada6618db2482fe4a2"
+    },
+    {
+      "label": "32",
+      "owner": 1,
+      "steps": 102,
+      "winner": "主忠",
+      "revision": 84,
+      "prefix": "2ca1d72a0a25f4a8fe9e3d540cf27813ebd80c9f0da4751470d9298809529f2d",
+      "proposal": "57678cfaa8f6c61a2d04931fae8932ac38b1841d1a1b822a4d229d8f1404a430",
+      "restored": [
+        84,
+        85,
+        86
+      ],
+      "missing": 11,
+      "rejected": [
+        "omit-loss",
+        "retain-mark",
+        "wrong-patient",
+        "omit-draw",
+        "repeat-rescue"
+      ],
+      "traceSha256": "35ec4c174c7da89534e6736b014344de9d82af9e279f6e00c08dec31b07e2ab9",
+      "saveSha256": "a3479a4643fb91a4037841040ebcdbe7b8e7f4ccca53bb1c89213bdcc50e6812"
+    },
+    {
+      "label": "44",
+      "owner": 3,
+      "steps": 177,
+      "winner": "主忠",
+      "revision": 88,
+      "prefix": "17e1814eb28d09bc54b8a5171aafbef879af75e248ce80201763382eda2d6245",
+      "proposal": "1c3e1c7fc64baf08fc22a32b6fb4a041bd61259ea8dd4806a14d544f8f9917c0",
+      "restored": [
+        88,
+        89,
+        90
+      ],
+      "missing": 24,
+      "rejected": [
+        "omit-loss",
+        "retain-mark",
+        "short-count",
+        "early-close"
+      ],
+      "traceSha256": "16688ab27b3098afa6ccaabde7e94dc5706f17d87f1265efe31efe852f5985d1",
+      "saveSha256": "3cabfe27c63c4bff200dc68c04cb4344cf6969227dd5db0c141d20fe79c8951e"
+    },
+    {
+      "label": "49",
+      "owner": 3,
+      "steps": 125,
+      "winner": "主忠",
+      "revision": 49,
+      "prefix": "e293798e3310e4eb13269d5dab30805c776a337e94062206b7dff4c00215b5b2",
+      "proposal": "5415b466dcd329c753df7b325012d8418ea6d486682f99eb3f8646243c52dcf1",
+      "restored": [
+        49,
+        50,
+        51
+      ],
+      "missing": 21,
+      "rejected": [
+        "omit-loss",
+        "retain-mark",
+        "short-count",
+        "early-close"
+      ],
+      "traceSha256": "91da4fff94fa732962ce826da38593a80a50afd3082ffa74158842f1591d5b4f",
+      "saveSha256": "84d4fa41e29234946e630b5a691ef2fa4f625f4a754db6101a5dad1c88525839"
+    },
+    {
+      "label": "32-aid",
+      "owner": 1,
+      "steps": 109,
+      "winner": "反贼",
+      "revision": 84,
+      "prefix": "2ca1d72a0a25f4a8fe9e3d540cf27813ebd80c9f0da4751470d9298809529f2d",
+      "proposal": "57678cfaa8f6c61a2d04931fae8932ac38b1841d1a1b822a4d229d8f1404a430",
+      "restored": [
+        84,
+        85,
+        86
+      ],
+      "missing": 11,
+      "rejected": [
+        "omit-loss",
+        "retain-mark",
+        "wrong-patient",
+        "omit-draw"
+      ],
+      "traceSha256": "a54129f409c3343aac8e8af8679ce624fb27e8c120067a6f899c40f6ea2fabc6",
+      "saveSha256": "f7e45ccbc0220bcda775ecd7c82b3d5cca4372364d40a77498a065a3cbdf7259"
+    }
+  ],
+  "ruling": "hold",
+  "playback": "unverified",
+  "accepted": false
+}
