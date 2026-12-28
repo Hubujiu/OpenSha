@@ -8,7 +8,8 @@ const req=(j,actor,event,option)=>({match:j.trustedSnapshot().match,stamp:j.view
 const card=(id,owner,zone="hand")=>({id,owner,zone});
 const option=(cards=[],targets=[],control=null,accepted=true)=>({accepted,cards,targets,control});
 const result=(cards=[],targets=[],control=null,bool=true)=>({bool,cards,targets,control});
-const reject=(j,fn,reason)=>{const old=j.trustedSnapshot(),views=[null,0,1,2].map(x=>j.view(x));assert.throws(fn,reason);assert.deepEqual(j.trustedSnapshot(),old);assert.deepEqual([null,0,1,2].map(x=>j.view(x)),views);};
+let rejectedTransactions=0;
+const reject=(j,fn,reason)=>{const old=j.trustedSnapshot(),views=[null,0,1,2].map(x=>j.view(x));assert.throws(fn,reason);rejectedTransactions++;assert.deepEqual(j.trustedSnapshot(),old);assert.deepEqual([null,0,1,2].map(x=>j.view(x)),views);};
 function fixture(){
  const j=new NonameChoiceJournal("match-1",3),root=j.open(cmd(j,{parent:null,owner:2,name:"phase"}));
  const e=j.open(cmd(j,{parent:root,owner:0,name:"chooseCard"}));
@@ -126,3 +127,26 @@ test("trusted snapshot corruption and immutable views",()=>{
  assert.deepEqual(j.trustedSnapshot(),orig);
  j.submit(0,req(j,0,e,"o0"));
 });
+
+test("opaque tokens separate matches, and no global private clock leaks to viewers",()=>{
+ const secret="11".repeat(32);
+ const setup=match=>{
+  const j=new NonameChoiceJournal(match,3,secret);
+  const r=j.open(cmd(j,{parent:null,owner:2,name:"phase"}));
+  const e=j.open(cmd(j,{parent:r,owner:0,name:"chooseCard"}));
+  j.offer(cmd(j,{event:e,options:[option([card("same-printed-card",0)])]}));
+  return {j,e};
+ };
+ const a=setup("A"),b=setup("B"),again=setup("A");
+ assert.equal(a.e,again.e);assert.notEqual(a.e,b.e);
+ assert.equal(a.j.view(0).privateChoice.stamp,again.j.view(0).privateChoice.stamp);
+ assert.notEqual(a.j.view(0).privateChoice.stamp,b.j.view(0).privateChoice.stamp);
+ assert.deepEqual(a.j.trustedSnapshot(),again.j.trustedSnapshot());
+ assert.deepEqual(a.j.view(1),{match:"A",publicFacts:[]});
+ const privateWire=JSON.stringify(a.j.view(0)),publicWire=JSON.stringify(a.j.view());
+ assert.ok(!privateWire.includes(secret)&&!publicWire.includes(secret));
+ assert.ok(!privateWire.includes('"revision"')&&!publicWire.includes('"revision"'));
+ reject(a.j,()=>a.j.submit(0,{...req(a.j,0,a.e,"o0"),stamp:b.j.view(0).privateChoice.stamp}),/foreign/);
+});
+
+test.after(()=>console.log("NONAME_BRIDGE_REJECTED_TRANSACTIONS "+rejectedTransactions));
