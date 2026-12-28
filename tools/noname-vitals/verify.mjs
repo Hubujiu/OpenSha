@@ -61,7 +61,7 @@ const sourceRows=[];
 for(const v of [...samples,...controls]){
  const result=await runSource(v),cap=v.cap-v.n,expectedHp=Math.min(v.hp,cap);
  assert.equal(result.cap,cap);assert.equal(result.hp,expectedHp);assert.equal(result.shield,2);
- assert.equal(result.originalHp,v.hp);assert.equal(result.originalMaxHp,v.cap);assert.equal(result.changedMaxHp,-v.n);assert.equal(result.loseHp,Math.max(0,v.hp-cap));assert.equal(result.changedHp,Math.max(0,expectedHp)-v.hp);
+ assert.equal(result.originalHp,v.hp);assert.equal(result.originalMaxHp,v.cap);assert.equal(result.changedMaxHp,cap-v.cap);assert.equal(result.loseHp,Math.max(0,v.hp-cap));assert.equal(result.changedHp,Math.max(0,expectedHp)-v.hp);
  assert(result.calls.includes('checkUpdate'));assert.equal(result.calls.includes('die-boundary'),cap<=0);
  sourceRows.push({fixture:v.id,...v,result});
 }
