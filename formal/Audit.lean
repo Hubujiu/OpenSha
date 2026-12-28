@@ -303,6 +303,7 @@ run_cmd do
 #print axioms OpenSha.Ruleset.Process.completion
 #print axioms OpenSha.Ruleset.Cursor.only_owner
 #print axioms OpenSha.Ruleset.Cursor.blocked
+#print axioms OpenSha.PilotReplay.block_until_turn_change
 #print axioms OpenSha.Ruleset.Cursor.one_step
 #print axioms OpenSha.Ruleset.extension_safe
 #print axioms OpenSha.Ruleset.protected_execution

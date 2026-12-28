@@ -6606,7 +6606,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 418,
+          "line": 419,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -9100,7 +9100,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 489,
+          "line": 490,
           "function": "transition",
           "precision": "typed-effect"
         },
@@ -9859,7 +9859,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 316,
+          "line": 317,
           "function": "advance",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -14908,7 +14908,7 @@
         },
         {
           "file": "engine/abilities/pilot-windows.ts",
-          "line": 64,
+          "line": 68,
           "function": "pilotStep",
           "precision": "typed-effect"
         }
@@ -15783,7 +15783,7 @@
       "producers": [
         {
           "file": "engine/game.ts",
-          "line": 448,
+          "line": 449,
           "function": "transition",
           "precision": "typed-effect"
         },
@@ -16030,7 +16030,7 @@
         },
         {
           "file": "engine/abilities/pilot-windows.ts",
-          "line": 45,
+          "line": 49,
           "function": "pilotPhase",
           "precision": "typed-effect"
         },
@@ -16042,19 +16042,19 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 461,
+          "line": 462,
           "function": "transition",
           "precision": "typed-effect"
         },
         {
           "file": "engine/game.ts",
-          "line": 489,
+          "line": 490,
           "function": "transition",
           "precision": "typed-effect"
         },
         {
           "file": "engine/game.ts",
-          "line": 500,
+          "line": 501,
           "function": "transition",
           "precision": "typed-effect"
         },
@@ -16322,7 +16322,7 @@
       "producers": [
         {
           "file": "engine/game.ts",
-          "line": 474,
+          "line": 475,
           "function": "transition",
           "precision": "typed-effect"
         }
@@ -17163,13 +17163,13 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 306,
+          "line": 307,
           "function": "advance",
           "precision": "typed-effect"
         },
         {
           "file": "engine/game.ts",
-          "line": 313,
+          "line": 314,
           "function": "advance",
           "precision": "typed-effect"
         },
@@ -18774,7 +18774,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 468,
+          "line": 469,
           "function": "transition",
           "precision": "typed-effect"
         },
@@ -20632,7 +20632,7 @@
         },
         {
           "file": "engine/abilities/pilot-windows.ts",
-          "line": 27,
+          "line": 31,
           "function": "pilotPhase",
           "form": "resolved-data-binding"
         },
@@ -20694,7 +20694,7 @@
       "entrypoints": [
         {
           "file": "engine/abilities/pilot-windows.ts",
-          "line": 27,
+          "line": 31,
           "function": "pilotPhase"
         },
         {
@@ -22195,7 +22195,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 455,
+          "line": 456,
           "function": "transition",
           "form": "literal"
         },
@@ -22247,7 +22247,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 455,
+          "line": 456,
           "function": "transition"
         },
         {
@@ -22342,7 +22342,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 456,
+          "line": 457,
           "target": "engine/triggers.ts",
           "function": "dispatch",
           "precision": "resolved-native-host-call"
@@ -24309,31 +24309,31 @@
         },
         {
           "file": "engine/abilities/pilot-windows.ts",
-          "line": 23,
+          "line": 27,
           "function": "pilotPhase",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/pilot-windows.ts",
-          "line": 24,
+          "line": 28,
           "function": "pilotPhase",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/pilot-windows.ts",
-          "line": 62,
-          "function": "pilotStep",
-          "form": "resolved-data-binding"
-        },
-        {
-          "file": "engine/abilities/pilot-windows.ts",
-          "line": 63,
+          "line": 66,
           "function": "pilotStep",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/pilot-windows.ts",
           "line": 67,
+          "function": "pilotStep",
+          "form": "resolved-data-binding"
+        },
+        {
+          "file": "engine/abilities/pilot-windows.ts",
+          "line": 71,
           "function": "pilotStep",
           "form": "resolved-data-binding"
         },
@@ -24347,17 +24347,17 @@
       "entrypoints": [
         {
           "file": "engine/abilities/pilot-windows.ts",
-          "line": 23,
+          "line": 27,
           "function": "pilotPhase"
         },
         {
           "file": "engine/abilities/pilot-windows.ts",
-          "line": 61,
+          "line": 65,
           "function": "pilotStep"
         },
         {
           "file": "engine/abilities/pilot-windows.ts",
-          "line": 66,
+          "line": 70,
           "function": "pilotStep"
         }
       ],
@@ -24382,14 +24382,14 @@
         },
         {
           "file": "engine/abilities/pilot-windows.ts",
-          "line": 68,
+          "line": 72,
           "target": "engine/status.ts",
           "function": "statusChange",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/abilities/pilot-windows.ts",
-          "line": 68,
+          "line": 72,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -24398,7 +24398,7 @@
       "stateWriteCandidates": [
         {
           "file": "engine/abilities/pilot-windows.ts",
-          "line": 64,
+          "line": 68,
           "target": "g.stack",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -25791,7 +25791,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 442,
+          "line": 443,
           "function": "transition",
           "form": "resolved-data-binding"
         },
@@ -25900,7 +25900,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 442,
+          "line": 443,
           "function": "transition"
         },
         {
@@ -27447,7 +27447,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 450,
+          "line": 451,
           "function": "transition",
           "form": "literal"
         },
@@ -27505,7 +27505,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 450,
+          "line": 451,
           "function": "transition"
         },
         {
@@ -27544,7 +27544,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 452,
+          "line": 453,
           "target": "engine/triggers.ts",
           "function": "dispatch",
           "precision": "resolved-native-host-call"
@@ -27732,7 +27732,7 @@
         },
         {
           "file": "engine/abilities/pilot-windows.ts",
-          "line": 28,
+          "line": 32,
           "function": "pilotPhase",
           "form": "resolved-data-binding"
         },
@@ -27784,7 +27784,7 @@
         },
         {
           "file": "engine/abilities/pilot-windows.ts",
-          "line": 28,
+          "line": 32,
           "function": "pilotPhase"
         },
         {
@@ -32247,19 +32247,19 @@
         },
         {
           "file": "engine/abilities/msgs-3670.ts",
-          "line": 66,
+          "line": 68,
           "function": "compare",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/msgs-3670.ts",
-          "line": 72,
+          "line": 74,
           "function": "compare",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/msgs-3670.ts",
-          "line": 73,
+          "line": 75,
           "function": "compare",
           "form": "resolved-data-binding"
         },
@@ -32289,31 +32289,31 @@
         },
         {
           "file": "engine/abilities/pilot-windows.ts",
-          "line": 29,
+          "line": 33,
           "function": "pilotPhase",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/pilot-windows.ts",
-          "line": 36,
+          "line": 40,
           "function": "pilotPhase",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/pilot-windows.ts",
-          "line": 46,
+          "line": 50,
           "function": "pilotPhase",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/pilot-windows.ts",
-          "line": 70,
+          "line": 74,
           "function": "pilotStep",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/pilot-windows.ts",
-          "line": 81,
+          "line": 85,
           "function": "pilotStep",
           "form": "resolved-data-binding"
         },
@@ -32332,12 +32332,12 @@
         },
         {
           "file": "engine/abilities/msgs-3670.ts",
-          "line": 66,
+          "line": 68,
           "function": "compare"
         },
         {
           "file": "engine/abilities/msgs-3670.ts",
-          "line": 71,
+          "line": 73,
           "function": "compare"
         },
         {
@@ -32347,17 +32347,17 @@
         },
         {
           "file": "engine/abilities/pilot-windows.ts",
-          "line": 36,
+          "line": 40,
           "function": "pilotPhase"
         },
         {
           "file": "engine/abilities/pilot-windows.ts",
-          "line": 59,
+          "line": 63,
           "function": "pilotStep"
         },
         {
           "file": "engine/abilities/pilot-windows.ts",
-          "line": 76,
+          "line": 80,
           "function": "pilotStep"
         }
       ],
@@ -32416,7 +32416,7 @@
         },
         {
           "file": "engine/abilities/msgs-3670.ts",
-          "line": 123,
+          "line": 125,
           "target": "engine/use.ts",
           "function": "commit",
           "precision": "resolved-native-host-call"
@@ -32430,28 +32430,28 @@
         },
         {
           "file": "engine/abilities/msgs-3670.ts",
-          "line": 67,
+          "line": 69,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/abilities/msgs-3670.ts",
-          "line": 68,
+          "line": 70,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/abilities/msgs-3670.ts",
-          "line": 83,
+          "line": 85,
           "target": "engine/use.ts",
           "function": "zoneOptions",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/abilities/msgs-3670.ts",
-          "line": 84,
+          "line": 86,
           "target": "engine/zones.ts",
           "function": "pick",
           "precision": "resolved-native-host-call"
@@ -32542,14 +32542,14 @@
         },
         {
           "file": "engine/abilities/pilot-windows.ts",
-          "line": 68,
+          "line": 72,
           "target": "engine/status.ts",
           "function": "statusChange",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/abilities/pilot-windows.ts",
-          "line": 68,
+          "line": 72,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -32572,7 +32572,7 @@
         },
         {
           "file": "engine/abilities/msgs-3670.ts",
-          "line": 116,
+          "line": 118,
           "target": "q.pending",
           "operation": "shift",
           "precision": "syntactic-mutation-candidate"
@@ -32586,56 +32586,56 @@
         },
         {
           "file": "engine/abilities/msgs-3670.ts",
-          "line": 44,
+          "line": 46,
           "target": "s.restricted",
-          "operation": "member-write",
-          "precision": "syntactic-mutation-candidate"
-        },
-        {
-          "file": "engine/abilities/msgs-3670.ts",
-          "line": 45,
-          "target": "s.shown",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/msgs-3670.ts",
           "line": 47,
+          "target": "s.shown",
+          "operation": "member-write",
+          "precision": "syntactic-mutation-candidate"
+        },
+        {
+          "file": "engine/abilities/msgs-3670.ts",
+          "line": 49,
           "target": "m.due",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/msgs-3670.ts",
-          "line": 48,
+          "line": 50,
           "target": "m.opened",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/msgs-3670.ts",
-          "line": 62,
+          "line": 64,
           "target": "s.shown",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/msgs-3670.ts",
-          "line": 65,
+          "line": 67,
           "target": "s.shown",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/msgs-3670.ts",
-          "line": 79,
+          "line": 81,
           "target": "s.restricted",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/msgs-3670.ts",
-          "line": 92,
+          "line": 94,
           "target": "ticket.reward",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
@@ -32670,42 +32670,42 @@
         },
         {
           "file": "engine/abilities/pilot-windows.ts",
-          "line": 102,
+          "line": 106,
           "target": "g.stack",
           "operation": "splice",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/pilot-windows.ts",
-          "line": 31,
+          "line": 35,
           "target": "g.commandHero",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/pilot-windows.ts",
-          "line": 45,
+          "line": 49,
           "target": "g.stack",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/pilot-windows.ts",
-          "line": 64,
+          "line": 68,
           "target": "g.stack",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/pilot-windows.ts",
-          "line": 87,
+          "line": 91,
           "target": "g.stack",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/pilot-windows.ts",
-          "line": 95,
+          "line": 99,
           "target": "g.stack",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -32781,19 +32781,19 @@
         },
         {
           "file": "engine/abilities/msgs-3670.ts",
-          "line": 103,
+          "line": 105,
           "function": "beginMuster",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/msgs-3670.ts",
-          "line": 106,
+          "line": 108,
           "function": "beginMuster",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/msgs-3670.ts",
-          "line": 107,
+          "line": 109,
           "function": "beginMuster",
           "form": "resolved-data-binding"
         },
@@ -32823,13 +32823,13 @@
         },
         {
           "file": "engine/abilities/pilot-windows.ts",
-          "line": 51,
+          "line": 55,
           "function": "canMuster",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/pilot-windows.ts",
-          "line": 55,
+          "line": 59,
           "function": "musterMenu",
           "form": "resolved-data-binding"
         },
@@ -32885,27 +32885,27 @@
       "entrypoints": [
         {
           "file": "engine/abilities/msgs-3670.ts",
-          "line": 100,
+          "line": 102,
           "function": "beginMuster"
         },
         {
           "file": "engine/abilities/msgs-3670.ts",
-          "line": 103,
+          "line": 105,
           "function": "beginMuster"
         },
         {
           "file": "engine/abilities/msgs-3670.ts",
-          "line": 107,
+          "line": 109,
           "function": "beginMuster"
         },
         {
           "file": "engine/abilities/pilot-windows.ts",
-          "line": 50,
+          "line": 54,
           "function": "canMuster"
         },
         {
           "file": "engine/abilities/pilot-windows.ts",
-          "line": 53,
+          "line": 57,
           "function": "musterMenu"
         },
         {
@@ -49219,7 +49219,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 488,
+          "line": 489,
           "function": "transition",
           "form": "literal"
         },
@@ -49233,7 +49233,7 @@
       "entrypoints": [
         {
           "file": "engine/game.ts",
-          "line": 488,
+          "line": 489,
           "function": "transition"
         },
         {
@@ -49246,7 +49246,7 @@
       "hostCalls": [
         {
           "file": "engine/game.ts",
-          "line": 488,
+          "line": 489,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -49295,7 +49295,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 337,
+          "line": 338,
           "function": "createGame",
           "form": "literal"
         },
@@ -49325,7 +49325,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 337,
+          "line": 338,
           "function": "createGame"
         }
       ],
@@ -49363,7 +49363,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 337,
+          "line": 338,
           "target": "p.oranges",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
@@ -53341,15 +53341,9 @@
       "sourceReferences": [
         {
           "file": "engine/game.ts",
-          "line": 465,
-          "function": "transition",
-          "form": "literal"
-        },
-        {
-          "file": "engine/game.ts",
           "line": 466,
           "function": "transition",
-          "form": "resolved-data-binding"
+          "form": "literal"
         },
         {
           "file": "engine/game.ts",
@@ -53360,6 +53354,12 @@
         {
           "file": "engine/game.ts",
           "line": 468,
+          "function": "transition",
+          "form": "resolved-data-binding"
+        },
+        {
+          "file": "engine/game.ts",
+          "line": 469,
           "function": "transition",
           "form": "resolved-data-binding"
         },
@@ -53397,7 +53397,7 @@
       "entrypoints": [
         {
           "file": "engine/game.ts",
-          "line": 465,
+          "line": 466,
           "function": "transition"
         },
         {
@@ -53418,7 +53418,7 @@
       "hostCalls": [
         {
           "file": "engine/game.ts",
-          "line": 467,
+          "line": 468,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -53469,14 +53469,14 @@
       "stateWriteCandidates": [
         {
           "file": "engine/game.ts",
-          "line": 466,
+          "line": 467,
           "target": "g.turn.flags",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/game.ts",
-          "line": 468,
+          "line": 469,
           "target": "g.stack",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -56709,7 +56709,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 338,
+          "line": 339,
           "function": "createGame",
           "form": "literal"
         },
@@ -56734,7 +56734,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 338,
+          "line": 339,
           "function": "createGame"
         }
       ],
@@ -56758,7 +56758,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 338,
+          "line": 339,
           "target": "p.rage",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
@@ -61568,7 +61568,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 339,
+          "line": 340,
           "function": "createGame",
           "form": "literal"
         },
@@ -61635,7 +61635,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 339,
+          "line": 340,
           "function": "createGame"
         },
         {
@@ -61715,7 +61715,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 339,
+          "line": 340,
           "target": "p.linked",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
@@ -65144,13 +65144,13 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 411,
+          "line": 412,
           "function": "rememberDecline",
           "form": "literal"
         },
         {
           "file": "engine/game.ts",
-          "line": 445,
+          "line": 446,
           "function": "transition",
           "form": "literal"
         },
@@ -65198,12 +65198,12 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 411,
+          "line": 412,
           "function": "rememberDecline"
         },
         {
           "file": "engine/game.ts",
-          "line": 445,
+          "line": 446,
           "function": "transition"
         },
         {
@@ -65363,7 +65363,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 412,
+          "line": 413,
           "target": "t.attempts",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
@@ -66311,7 +66311,7 @@
         },
         {
           "file": "engine/abilities/msgs-3670.ts",
-          "line": 64,
+          "line": 66,
           "function": "compare",
           "form": "literal"
         },
@@ -66404,7 +66404,7 @@
         },
         {
           "file": "engine/abilities/msgs-3670.ts",
-          "line": 64,
+          "line": 66,
           "function": "compare"
         },
         {
@@ -74159,7 +74159,7 @@
     "engine/abilities/msgs-3521.ts": "498252082952957047dc0cfe3d39d067bd60e2d9f165582aae503c496415d29b",
     "engine/abilities/msgs-3525.ts": "2f1296dc296e0fa7534eb8c330e70ef888ec68439caffe2d6508594287a3c5e0",
     "engine/abilities/msgs-3602.ts": "537b20cbb270e2c60460e5a81c34b87741ea2421ac1d265dc0dd36a4b96970a4",
-    "engine/abilities/msgs-3670.ts": "d88ce44c18d324e0a739a4bba051e19d40b6016d4e22479df9946f105fb82809",
+    "engine/abilities/msgs-3670.ts": "9a0512aa211733e56f299c76e2eebb87eb25e7768e86d9c0ef189411cb3b7652",
     "engine/abilities/msgs-3776.ts": "f3d5f8ba2df21be7cc30c78473b39de01e414a0a91b3006a917e10367b4d736d",
     "engine/abilities/msgs-3807.ts": "9b4160e4fdb53b558dc8bf5d69c371eee872f1aa0f63671e3f000aee5f9a4298",
     "engine/abilities/msgs-3833.ts": "36511a1012317ec9ed02f3c3199eb0ec26779b5907a3cd94747016cceb798add",
@@ -74174,7 +74174,7 @@
     "engine/abilities/payment.ts": "6144c9608f46aeb51bade0958a24d517c83f3a711d4ab0aa699fb0574a06dd11",
     "engine/abilities/pile-search.ts": "731981d6bcf1f4a552e91fce0b40b18966d28a3523bfd458f256b7e12765127d",
     "engine/abilities/pilot-contract.ts": "cf90ec3770db01c63c888a464eee5598f2999e65025ea1f58a0d94741fab697c",
-    "engine/abilities/pilot-windows.ts": "0ccf0c4c6a16cfb151ead4b893aaafdd82c06b2f51a9ce8171d83ea4808b5cb1",
+    "engine/abilities/pilot-windows.ts": "c2576d2786c0563c79f38791679914cd1dc282af04ad8714625246423b132296",
     "engine/abilities/private-compare-check.ts": "9f4604f18a6fc7f7a0a88e286ce5b5d26ded85fc0d1d87e01f632ddc789d7e44",
     "engine/abilities/private-compare.ts": "c52405ee480b0f62c4f18eaba56eaf0cdfc0c191f329a7359a783d05040c7ec9",
     "engine/abilities/provisions.ts": "7152e69911df6a711d89952aa8aa5664e73b6d8e4c9c2e9f9362bafcd1c8141c",
@@ -74222,7 +74222,7 @@
     "engine/conversions.ts": "b0a267e15b23a4e46112c73c83df5f8fa9cc2803878f59ec3a0d5dc2c504eca0",
     "engine/damage.ts": "02332f47425f77615fb313d4d2f37730ec2cb8553dd3b4d2d960dd5a71f3e073",
     "engine/effects.ts": "f3d7eca0be970f7ddf5afad0af82fd53e1ddf92ea25f833f8648844f71c9ebbe",
-    "engine/game.ts": "cdb1fd0fc937e77dd51a327d4bd286eacaff06ba0c3a7b797488a9f29ff22718",
+    "engine/game.ts": "75e8f3919a8713d477a5a2318a80d8b96fbce67ae31075e822f377bfef38d559",
     "engine/generated.ts": "887dc626606b1c25871abc05ec677de48ac6ddd1da9965df3a5a3b2425c08921",
     "engine/health.ts": "20660a6454a68d338d2a2e82364a131387eb67b518abee603c69ba46cfb53fc6",
     "engine/hero-admission.ts": "196b0111fbd1f3522914474b5ed51be5b3a5bbf7dd2fa12bc793aaa34d73f867",
@@ -74233,7 +74233,7 @@
     "engine/intent.ts": "1eed2e8756fa61192d4a076f400786949066f2f48894bf3fa3488d931d6a8cd2",
     "engine/invariants.ts": "8037e0a73318feb1db037de7250da142881876ee9741d8f4100a3078a0b9bf9c",
     "engine/judge.ts": "4468a616f44eb0185d44a221fd7d4296e360e2b3dee5f040a541c608b648c03d",
-    "engine/kernel.ts": "f7fde150df11932b1be18272aaffc179d996e4a4a83490987c51b381732777df",
+    "engine/kernel.ts": "ccc7d31bbd675c319a7a74840e374f6a292807583d978205aaa8fcd3650a23b0",
     "engine/ledger.ts": "c60aa4ddaf616941f0209ce0895de05e09bc2954fec64ba887522d43c02684ea",
     "engine/legacy-stock-save.ts": "291f5edcf7300fa15a6c94f9d5f5c52b8b28591dea446249792ad6debe8bdfea",
     "engine/match.ts": "ffa8592387390ba60a269a1cb47dee5236ab070ff1dc9226053cf990820ca1b1",

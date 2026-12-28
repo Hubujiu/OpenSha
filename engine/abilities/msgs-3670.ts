@@ -37,11 +37,13 @@ export function declare(g:Game,s:Command,seq:number,card:number){
 export function lost(s:Command,card:number,equipping=false){
   if(s.shown?.card===card && !equipping)delete s.shown;
 }
-export function ownerPhase(g:Game,s:Command,point:"start"|"play"|"finish"){
+export function ownerPhase(g:Game,s:Command,point:"start"|"play"|"end"|"finish"){
   if(g.turn.seat!==s.actor)return;
   const m=s.shown,turn=g.turn.number;
-  if(point==="finish"){
-    delete s.restricted;
+  // The closing phase may suspend for other skills. Target restrictions
+  // outlive every such window, including a fresh declaration for next turn.
+  if(point==="end" || point==="finish"){
+    if(point==="finish")delete s.restricted;
     if(m?.due===turn)delete s.shown;
   }else if(m && m.turn<turn){
     if(point==="start")m.due=turn;

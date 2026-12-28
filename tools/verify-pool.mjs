@@ -6,7 +6,7 @@ import {resolve} from "node:path";
 import {poolKeys} from "../content/identity-pool.ts";
 import {heroScenarioById,unifiedIdentity} from "../standard/unified-identity.ts";
 import {newMatch,submit,restore,encode} from "../engine/match.ts";
-import {command,project,authorize} from "../engine/kernel.ts";
+import {command,project,authorize,certify} from "../engine/kernel.ts";
 import {checkState} from "../engine/invariants.ts";
 import {chooseBotAction} from "../engine/bot.ts";
 import {perspective} from "../engine/view.ts";
@@ -17,7 +17,7 @@ const lean=resolve(root,"formal/.lake/build/bin/rules"+(process.platform==="win3
 const proof=process.argv.includes("--proof");
 const regressions=process.argv.includes("--regressions");
 const full=unifiedIdentity();
-const stats={games:0,moves:0,coldRestores:0,heroPairs:0,legalCommands:0,leanGames:0};
+const stats={games:0,moves:0,coldRestores:0,heroPairs:0,legalCommands:0,leanGames:0,negativeChecks:0};
 const pairs=new Set(),seen=new Set();
 const rng=x=>(Math.imul(1664525,x)+1013904223)>>>0;
 
@@ -47,6 +47,30 @@ function* coveringBlocks(n){
     assert(covered.size>0);
     for(const k of covered)missing.delete(k);
     for(let i=0;i<n;i++)yield best.map(x=>(x+i)%n);
+  }
+}
+
+// Seed 324 lost a turn restriction too early in the Lean replay. Lock the
+// first failing boundary and both its suspended and resumed continuations.
+// A malformed wire or a different failure is not an acceptable rejection.
+function checkClosingRestriction(history){
+  const rows=history.moves.slice(78,83);
+  assert.deepEqual(rows.map(({next:s})=>[s.revision,s.turn,s.pilot.tag,s.pilot.blocked]),[
+    [79,9,"",true],[80,9,"guoReturn",true],[81,9,"guoUse",true],[82,9,"show",true],[83,10,"",false],
+  ]);
+  for(const {action,next} of rows){
+    const previous=history.moves[next.revision-2].next;
+    const bad={...next,pilot:{...next.pilot,blocked:!next.pilot.blocked}};
+    certify(previous,next,action);
+    assert.throws(()=>certify(previous,bad,action),/restriction/);
+    const file=resolve(work,"324-reject-"+next.revision+".ndjson");
+    const moves=[...history.moves.slice(0,next.revision-1),{action,next:bad}];
+    writeFileSync(file,JSON.stringify({initial:history.initial,moves})+"\n");
+    const result=spawnSync(lean,["prefix",file],{encoding:"utf8"});
+    if(result.error)throw result.error;
+    assert.equal(result.status,1,result.stdout);
+    assert.match(result.stderr,/invalid pilot continuation/);
+    stats.negativeChecks++;
   }
 }
 
@@ -88,6 +112,7 @@ function play(scenario,seed,varied=false,trace=false,cold=false){
       assert.equal(result.status,0,result.stderr+" "+result.stdout);
       assert.match(result.stdout,/Lean accepted 1 complete match/);
       stats.leanGames++;
+      if(seed===324 && scenario===full)checkClosingRestriction(history);
     }
   }catch(e){
     const g=match.state;

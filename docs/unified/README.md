@@ -13,7 +13,7 @@
 | P4 扩展 DSL | v2 增加有界批次、重复、席位遍历和复合条件；新增真正无上限的次数查询；拒绝回调、未知操作、越权绑定和超限展开 | 选择实体牌、动态目标集、费用事务、复杂历史、视为使用、获得技能、使命等机制尚不能完整表达 |
 | P5 对应关系 | 独立 Lean 参考程序与真实 TS 编译器/宿主逐项比较；包括实际卡牌移动及回复拒绝、回滚、冷恢复 | 有限差分是证据，尚不是所有 TS 执行路径相对于 Lean 的完整精化证明 |
 | P6 79 将迁移 | 79 个版本、133 个初始技能绑定统一进入内容目录；7 个基础 DSL 技能改由 v2 内容编译，张飞成为首个完整迁移武将，吴班的四条修正明确为混合实现 | 完整 DSL 技能 10 个、混合 1 个、原生 122 个；完整迁移武将为 1/79，剩余 78 个尚未完成 |
-| P7 统一池与场景 | 五人新局共用 79 个版本的选将池和场景工厂，保留历史布局解码。395 局覆盖全部 3,081 对版本 | 两两覆盖不能证明所有五人组合正确。混搭回放种子 324 未通过 Lean 核验，见 [交接文档](HANDOFF.md) |
+| P7 统一池与场景 | 五人新局共用 79 个版本的选将池和场景工厂，保留历史布局解码。395 局覆盖全部 3,081 对版本 | 两两覆盖不能证明所有五人组合正确。种子 324 已修复，34 局独立 Lean 回放通过；两两覆盖的 395 局另行验证 |
 | P8 自动编译准入 | 纯 DSL 内容可自动编译、校验、实例化、实际对局和冷恢复；拒绝用部分技能冒充完整官方武将 | 对旧原生武将的自动准入和“文字材料自动转成正确规则”尚未成立 |
 
 机器可复算的规模、位置与缺口见 [ability-inventory.json](ability-inventory.json)，阅读版见 [ability-inventory.md](ability-inventory.md)。完整武将验收结果见 [hero-validation.json](hero-validation.json)。这些统计仅描述当前代码，不表示额外武将已经接入。
@@ -105,6 +105,8 @@ node --test tools/skill-dsl.test.mjs tools/skill-dsl-review.test.mjs tools/skill
 node tools/skill-materials/verify.mjs
 node tools/verify-unified-heroes.mjs
 node tools/verify.mjs
+node tools/verify-pool.mjs --proof
+node tools/verify-pool.mjs
 node tools/verify-unified-dsl.mjs
 node tools/verify-unified-tla.mjs
 ```

@@ -41,13 +41,21 @@ def answer (s t : Frame) (n : Nat) :=
         paid.map (fun (x : Routing.Move) => x.id) == [id,other] && t.pilot.shown == 0 &&
         (t.pilot.blocked == !winner id other)
 
+/-- A turn-scoped restriction survives every suspended closing window.
+    Only the answer can create one, and the next turn clears it. -/
+def carryBlock (s t : Frame) := s.pilot.blocked && t.turn == s.turn
+
+theorem block_until_turn_change (s t : Frame) (h : s.pilot.blocked = true) :
+    carryBlock s t = true ↔ t.turn = s.turn := by simp [carryBlock, h]
+
 def commandStep (s : Frame) (e : Entry) :=
   let a := e.action
   let t := e.next
   let tag := s.pilot.tag
   let active := s.generals[s.owner]? == some commandHero
   let keep := t.pilot.spent == s.pilot.spent
-  let block := t.pilot.blocked == (s.pilot.blocked && t.turn == s.turn && t.phase != 5)
+  let block := t.pilot.blocked == carryBlock s t
+  (tag == "answer" || block) &&
   if a.kind == 1 && a.name == muster then
     privateStep s t && keep && t.pilot.tag == "muster" && t.count == (vacancies s).length + 1
   else if tag == "muster" then
@@ -69,7 +77,7 @@ def commandStep (s : Frame) (e : Entry) :=
     | none => t.pilot.shown == 0 && t.prompt == 3
     | some i => t.actor == i && t.pilot.tag == "answer" && t.pilot.shown == s.pilot.shown
   else if tag == "answer" then active && a.kind == 0 && keep && answer s t a.choice
-  else keep && block && (t.pilot.shown == 0 || s.pilot.shown == t.pilot.shown) &&
+  else keep && (t.pilot.shown == 0 || s.pilot.shown == t.pilot.shown) &&
     t.pilot.tag != "answer" && t.pilot.tag != "muster"
 
 def loyalHero := "msgs-2973-classic"

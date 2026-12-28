@@ -248,6 +248,7 @@ heroes.set("",0);
 const kejiOwners = new Set<string>(roster.filter(h=>h.skills.some(name=>name === "克己")).map(h=>h.name));
 const canSkip = (s:Frame) => kejiOwners.has(s.people[s.actor]?.general) && !s.flags.includes("usedAttack");
 export function checkOpening(s: Frame) {
+  requireRule(!s.pilot.blocked,"initial turn restriction");
   requireRule(!s.pilot.mouReady&&!s.pilot.mouMarks&&!s.pilot.mouTickets.length,"initial Mou Cao ledger");
   requireRule(!s.pilot.xiaMask&&!s.pilot.xiaHarm&&!s.pilot.xiaHits.length,"initial Xia ledger");
   requireRule(!s.pilot.zhenExempt.length&&!s.pilot.zhenRemaining.length,"initial Zhen Ji ledger");
@@ -694,6 +695,11 @@ function patientAtGrowth(s:Frame,t:Frame,patients:readonly number[]){
   return v.life===0 && v.hp<v.cap;
 }
 export function certify(before: Frame, next: Frame, c: Command) {
+  if(before.pilot.tag==="answer"){
+    const id=before.pilot.shown-1,other=before.people[before.actor]?.hand[c.choice];
+    requireRule(c.kind===0 && catalog[id] && catalog[other] &&
+      next.pilot.blocked===(Math.min(13,catalog[id][3]+2)<=catalog[other][3]),"comparison restriction");
+  }else requireRule(next.pilot.blocked===(before.pilot.blocked && next.turn===before.turn),"turn restriction lifetime");
   requireRule(benxiLedger(before,next,c),"H110 Benxi use ledger");
   requireRule(sameData(before.book,next.book),"changed rule pack");
   const paid=(c.kind===2 || c.kind===6) && c.choice===2469;

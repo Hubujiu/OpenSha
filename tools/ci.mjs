@@ -73,6 +73,7 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     run(node,["tools/ability-inventory/index.mjs","--check"],"ability-inventory");
     run(node,["tools/skill-materials/verify.mjs"],"skill-materials");
     run(node,["tools/verify-unified-heroes.mjs"],"unified-heroes");
+    run(node,["tools/verify-pool.mjs"],"mixed-pairs");
   }
   if(suite==="proof"){
     const result=run(node,["tools/verify.mjs"],"lean");
@@ -126,6 +127,9 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     assert.match(result,/Lean accepted [1-9][0-9]* selection records, [1-9][0-9]* submitted moves/);
     assert.match(result,/Lean accepted [1-9][0-9]* laboratory records, [1-9][0-9]* submitted moves/);
     assert.match(result,/Lean rejected [1-9][0-9]* modified laboratory records/);
+    const mixed=run(node,["tools/verify-pool.mjs","--proof"],"mixed-proof");
+    const stats=JSON.parse(mixed.match(/^MIXED_IDENTITY (.+)$/m)[1]);
+    assert.ok(stats.games>=34 && stats.games===stats.leanGames && stats.negativeChecks>=5);
     run(node,["tools/verify-unified-dsl.mjs"],"unified-contracts");
     run(node,["tools/verify-unified-tla.mjs"],"unified-scheduler");
   }

@@ -299,6 +299,7 @@ function advance(g: Game) {
       case "phaseHooks": visitPhase(g,e.point,e.index,e.actor,e.turn); break;
       case "resume": resume(g); break;
       case "next": {
+        pilotPhase(g,g.players[g.turn.seat],"finish");
         qianClose(g);
         if(g.h109c)fumanEnd(g,g.turn.seat);
         const extra = g.extraTurns.pop();

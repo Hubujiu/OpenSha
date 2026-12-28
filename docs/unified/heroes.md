@@ -65,7 +65,12 @@ otherwise; they are not invented skill-page revisions.
 Run `node tools/verify-pool.mjs` for 395 complete games covering 3,081 pairs,
 79,330 submitted moves, 358,863 legal-command checks and 44 cold restores.
 This matrix covers pairs, not all five-seat combinations. The independent
-`--proof` replay currently fails on seed 324. See [handoff](HANDOFF.md).
+`--proof` regression suite checks 34 complete games and 8,860 moves.
+At revision 80 of seed 324, the closing phase suspended for 忠纯 after
+明伐 lost a comparison. The restriction now lasts through the return,
+immediate-use and new declaration windows, then expires at the actual
+turn boundary. TS and Lean reject flipped restriction bits at each
+revision from 79 through 83. CI runs both suites.
 
 ### Legacy layouts
 

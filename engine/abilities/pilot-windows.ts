@@ -19,7 +19,11 @@ type Stage={stage:"jushou"|"jushouFlip"}|{stage:"decline"}|{stage:"show";card:nu
 export type PilotEffect={kind:"pilot";actor:number}&Stage;
 const job=(actor:number,e:Stage):PilotEffect=>({kind:"pilot",actor,...e});
 
-export function pilotPhase(g:Game,p:Player,phase:"start"|"play"|"end"){
+export function pilotPhase(g:Game,p:Player,phase:"start"|"play"|"end"|"finish"){
+  if(phase==="finish"){
+    if(g.commandHero)ownerPhase(g,g.commandHero,"finish");
+    return;
+  }
   if(phase==="end" && owner(g,p,renSkill)){
     ballot(g,renSkill,p.seat,"摸三张并翻面",[{label:"发动",priority:1,steps:[job(p.seat,{stage:"jushou"})]}],true);return;
   }
@@ -31,7 +35,7 @@ export function pilotPhase(g:Game,p:Player,phase:"start"|"play"|"end"){
   const s=g.commandHero??={versionKey:commandHero,actor};
   if(phase==="start")return ownerPhase(g,s,"start");
   if(phase==="end"){
-    ownerPhase(g,s,"finish");
+    ownerPhase(g,s,"end");
     const options=owned(p).map(card=>({label:label(g,card),card,priority:1,steps:[job(actor,{stage:"show",card})]}));
     if(options.length)ballot(g,ming,actor,"展示一张牌",options,true);
     return;

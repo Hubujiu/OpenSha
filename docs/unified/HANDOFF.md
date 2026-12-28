@@ -1,5 +1,9 @@
 # OpenSha 工作区交接 · 2026-12-28 UTC
 
+## 接续记录
+
+`263af199` 的首个反例已定位并修复。种子 324 的前 79 步通过，原第 80 步在忠纯窗口把进入结束阶段误作回合结束。明伐未胜限制现在贯穿结束阶段的暂停和恢复。TS 和 Lean 均拒绝对第 79–83 步逐一翻转限制位。独立 Lean 混搭回放 34 局 8,860 步通过。以下为原始交接记录，保留以便用旧提交复核。
+
 ## 可直接复制到新会话的 prompt
 
 > 请接续 [Hubujiu/OpenSha 草稿 PR #229](https://github.com/Hubujiu/OpenSha/pull/229)，在 `feat/unified-ability-dsl` 远端最新提交上继续，把 P0–P8 全部做完。先读本分支的 `AGENTS.md`、`docs/unified/HANDOFF.md`、`docs/unified/README.md` 和 `docs/consolidation/decisions.md`。先复现并修复混搭种子 324 的 Lean 回放失败，保留反例。继续提升 DSL、引擎和形式验证，同时把 [BWiki 武将图鉴](https://wiki.biligame.com/msgs/武将图鉴) 除废将和 NPC 外的所有武将与技能版本当作材料库。用户没有离线导出，请自行处理来源和缺口。
