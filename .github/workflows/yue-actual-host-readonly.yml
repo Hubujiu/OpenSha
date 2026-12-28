@@ -1,4 +1,4 @@
-name: Exact Yue candidate actual source five policy replays (host only)
+name: Exact Yue candidate actual source bounded treasure search (host only)
 on:
   push:
     branches: ['dot/hero-i53-yue-host-check']
@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 039e1f62db3b46583de0c095413fab76d9d9e7f5
+          ref: 57c2704bb2191c5f560ec686c46468aa12ce3d78
           fetch-depth: 1
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
@@ -22,6 +22,6 @@ jobs:
       - name: Real legal five standard identity policies and explicit exact skill witnesses
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "039e1f62db3b46583de0c095413fab76d9d9e7f5"
-          node tools/compare-preflight/real-yue.mjs --host-only
+          test "$(git rev-parse HEAD)" = "57c2704bb2191c5f560ec686c46468aa12ce3d78"
+          node tools/compare-preflight/real-yue.mjs --host-only --search-treasure
           git diff --exit-code HEAD
