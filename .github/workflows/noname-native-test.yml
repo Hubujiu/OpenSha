@@ -1,0 +1,35 @@
+name: Noname native lowering experiment
+on:
+  pull_request:
+    paths:
+      - 'tools/noname-native/**'
+      - '.github/workflows/noname-native-test.yml'
+  push:
+    branches: [coord/noname-native-lowering]
+    paths:
+      - 'tools/noname-native/**'
+      - '.github/workflows/noname-native-test.yml'
+permissions:
+  contents: read
+jobs:
+  native-lowering:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/noname-native
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+      - name: Fetch code-only historical reference
+        shell: bash
+        run: |
+          git init "$RUNNER_TEMP/native-reference"
+          git -C "$RUNNER_TEMP/native-reference" remote add origin https://github.com/Hubujiu/OpenSha.git
+          git -C "$RUNNER_TEMP/native-reference" sparse-checkout set engine standard
+          git -C "$RUNNER_TEMP/native-reference" fetch --depth=1 --filter=blob:none origin 0e4568f17958e603f9d4dda75afa1f97fb6c429a
+          git -C "$RUNNER_TEMP/native-reference" checkout --detach FETCH_HEAD
+      - name: Actual native differential
+        run: node tools/noname-native/reproduce.mjs "$RUNNER_TEMP/native-reference"
