@@ -1,0 +1,545 @@
+{
+  "upstream": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+  "historical": "0e4568f17958e603f9d4dda75afa1f97fb6c429a",
+  "compilerSha": "ef78ffe6b2af95ee3c1bce7198d8b9b15b05fc53020fc4adfc8d7d75edd31ca5",
+  "blobs": {
+    "standard-skill.js": "13991a191bdad451b68f453cc519349cca335236",
+    "standard-character.js": "64695767a3fb90dcf0c946028dc2c4c9f7473a1a",
+    "standard-translate.js": "e0662a1c7bab20d2b0639f78a83493b5d1a74503"
+  },
+  "compiled": [
+    {
+      "binding": {
+        "upstreamCommit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+        "sourceBlob": "13991a191bdad451b68f453cc519349cca335236",
+        "sourceIRDigest": "f01ce21b8662827bd16024df95d0f399752ebb9e647cb25b675c0c43a54fc3d4",
+        "sourceSha256": "073fd820d5f5617c866d38fc6da12446e60cb0c016ba8e599d7691e90efeb20b",
+        "characterId": "diaochan",
+        "skill": "biyue",
+        "ruleId": 1,
+        "general": "貂蝉",
+        "title": "闭月",
+        "description": "结束阶段可以摸一张牌。"
+      },
+      "ir": {
+        "schema": "opensha.skill-ir/0",
+        "skill": "biyue",
+        "sourceSha256": "073fd820d5f5617c866d38fc6da12446e60cb0c016ba8e599d7691e90efeb20b",
+        "trigger": {
+          "actor": "player",
+          "event": "phaseJieshuBegin"
+        },
+        "activation": "optional",
+        "mode": "identity",
+        "transport": "offline",
+        "guard": {
+          "literal": true
+        },
+        "effect": [
+          {
+            "op": "draw",
+            "who": "owner",
+            "count": 1,
+            "nodelay": false
+          }
+        ],
+        "requirements": [
+          "draw",
+          "eventDispatch",
+          "resumeAndPrivacy",
+          "skillOwnership",
+          "sourceDecisionPolicy"
+        ],
+        "metadata": {
+          "preHiddenOtherModesUnsupported": true,
+          "audioNotImported": true,
+          "aiNotTranslated": false
+        },
+        "productionEligible": false
+      },
+      "lowered": {
+        "rule": {
+          "requireAll": [
+            {
+              "isActor": {
+                "who": "owner"
+              }
+            }
+          ],
+          "replace": null,
+          "point": "end",
+          "order": {
+            "priority": 0,
+            "layer": 0,
+            "later": false
+          },
+          "id": 1,
+          "body": {
+            "ask": {
+              "yes": {
+                "seq": {
+                  "rest": {
+                    "act": {
+                      "effect": {
+                        "draw": {
+                          "who": "owner",
+                          "n": 1
+                        }
+                      }
+                    }
+                  },
+                  "first": {
+                    "act": {
+                      "effect": "announce"
+                    }
+                  }
+                }
+              },
+              "no": "skip"
+            }
+          },
+          "bindTo": {
+            "general": {
+              "name": "貂蝉"
+            }
+          }
+        },
+        "caption": {
+          "title": "闭月",
+          "id": 1,
+          "description": "结束阶段可以摸一张牌。"
+        },
+        "source": {
+          "skill": "biyue",
+          "characterId": "diaochan",
+          "sourceSha256": "073fd820d5f5617c866d38fc6da12446e60cb0c016ba8e599d7691e90efeb20b",
+          "sourceIRDigest": "f01ce21b8662827bd16024df95d0f399752ebb9e647cb25b675c0c43a54fc3d4"
+        },
+        "stateMechanicsOnly": true,
+        "productionEligible": false,
+        "held": [
+          "Noname auto-frequent and source AI decision policy not proven; use explicit same authorized player decision",
+          "hidden-general/other modes not supported",
+          "upstream source-draw context and modifiers beyond current standard identity not proven"
+        ]
+      }
+    },
+    {
+      "binding": {
+        "upstreamCommit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+        "sourceBlob": "13991a191bdad451b68f453cc519349cca335236",
+        "sourceIRDigest": "c7618dd110b7874c98af7c959796cec89dce07b211022cba0d5438b686df039a",
+        "sourceSha256": "96bf287c3f85ed33cd1133c80af5675fc5ebf136b26da62bfb76deb6dab4848d",
+        "characterId": "huangyueying",
+        "skill": "jizhi",
+        "ruleId": 2,
+        "general": "黄月英",
+        "title": "集智",
+        "description": "使用普通锦囊时可以摸一张牌。"
+      },
+      "ir": {
+        "schema": "opensha.skill-ir/0",
+        "skill": "jizhi",
+        "sourceSha256": "96bf287c3f85ed33cd1133c80af5675fc5ebf136b26da62bfb76deb6dab4848d",
+        "trigger": {
+          "actor": "player",
+          "event": "useCard"
+        },
+        "activation": "optional",
+        "mode": "identity",
+        "transport": "offline",
+        "guard": {
+          "op": "===",
+          "args": [
+            {
+              "ref": "eventCardType"
+            },
+            {
+              "literal": "trick"
+            }
+          ]
+        },
+        "effect": [
+          {
+            "op": "draw",
+            "who": "owner",
+            "count": 1,
+            "nodelay": true
+          }
+        ],
+        "requirements": [
+          "draw",
+          "eventDispatch",
+          "resumeAndPrivacy",
+          "skillOwnership",
+          "sourceDecisionPolicy"
+        ],
+        "metadata": {
+          "preHiddenOtherModesUnsupported": true,
+          "audioNotImported": true,
+          "aiNotTranslated": true
+        },
+        "productionEligible": false
+      },
+      "lowered": {
+        "rule": {
+          "requireAll": [
+            {
+              "isActor": {
+                "who": "owner"
+              }
+            },
+            {
+              "family": {
+                "name": "锦囊"
+              }
+            }
+          ],
+          "replace": null,
+          "point": "使用时",
+          "order": {
+            "priority": 0,
+            "layer": 0,
+            "later": false
+          },
+          "id": 2,
+          "body": {
+            "ask": {
+              "yes": {
+                "seq": {
+                  "rest": {
+                    "act": {
+                      "effect": {
+                        "draw": {
+                          "who": "owner",
+                          "n": 1
+                        }
+                      }
+                    }
+                  },
+                  "first": {
+                    "act": {
+                      "effect": "announce"
+                    }
+                  }
+                }
+              },
+              "no": "skip"
+            }
+          },
+          "bindTo": {
+            "general": {
+              "name": "黄月英"
+            }
+          }
+        },
+        "caption": {
+          "title": "集智",
+          "id": 2,
+          "description": "使用普通锦囊时可以摸一张牌。"
+        },
+        "source": {
+          "skill": "jizhi",
+          "characterId": "huangyueying",
+          "sourceSha256": "96bf287c3f85ed33cd1133c80af5675fc5ebf136b26da62bfb76deb6dab4848d",
+          "sourceIRDigest": "c7618dd110b7874c98af7c959796cec89dce07b211022cba0d5438b686df039a"
+        },
+        "stateMechanicsOnly": true,
+        "productionEligible": false,
+        "held": [
+          "Noname auto-frequent and source AI decision policy not proven; use explicit same authorized player decision",
+          "source AI metadata not mapped",
+          "hidden-general/other modes not supported",
+          "presentation timing flag not mapped",
+          "upstream source-draw context and modifiers beyond current standard identity not proven"
+        ]
+      }
+    }
+  ],
+  "negative": [
+    {
+      "id": "unknown dynamic property",
+      "reason": "Unsupported skill IR: unknown or missing fields"
+    },
+    {
+      "id": "different source",
+      "reason": "Unsupported skill IR: source receipt mismatch"
+    },
+    {
+      "id": "source IR tamper valid draw count",
+      "reason": "Unsupported skill IR: IR changed after pinned AST compilation"
+    },
+    {
+      "id": "invalid negative draw",
+      "reason": "Unsupported skill IR: literal own draw"
+    },
+    {
+      "id": "wrong authority",
+      "reason": "Unsupported skill IR: literal own draw"
+    },
+    {
+      "id": "foreign trigger actor",
+      "reason": "Unsupported skill IR: trigger must be own verified window"
+    },
+    {
+      "id": "unmapped timing",
+      "reason": "Unsupported skill IR: trigger must be own verified window"
+    },
+    {
+      "id": "delayed card cannot reuse ordinary family predicate",
+      "reason": "Unsupported skill IR: guard or effective-card type"
+    },
+    {
+      "id": "unknown mode",
+      "reason": "Unsupported skill IR: identity frequent optional only; forced/direct/other modes held"
+    },
+    {
+      "id": "network transport not verified",
+      "reason": "Unsupported skill IR: identity frequent optional only; forced/direct/other modes held"
+    },
+    {
+      "id": "injected production claim",
+      "reason": "Unsupported skill IR: IR schema or premature production claim"
+    },
+    {
+      "id": "unmapped choiceDiscard",
+      "reason": "Unsupported skill IR: missing capabilities choiceDiscard"
+    },
+    {
+      "id": "yingzi",
+      "reason": "Unsupported skill IR: missing capabilities addDrawCount",
+      "ir": {
+        "schema": "opensha.skill-ir/0",
+        "skill": "yingzi",
+        "sourceSha256": "f7e93412a27f7fbe0ef3e4c44b3a02f8f669e86fb2cbbacf7bae0fc102490823",
+        "trigger": {
+          "actor": "player",
+          "event": "phaseDrawBegin2"
+        },
+        "activation": "optional",
+        "mode": "identity",
+        "transport": "offline",
+        "guard": {
+          "op": "not",
+          "arg": {
+            "ref": "eventNumFixed"
+          }
+        },
+        "effect": [
+          {
+            "op": "addDrawCount",
+            "delta": 1
+          }
+        ],
+        "requirements": [
+          "addDrawCount",
+          "eventDispatch",
+          "resumeAndPrivacy",
+          "skillOwnership",
+          "sourceDecisionPolicy"
+        ],
+        "metadata": {
+          "preHiddenOtherModesUnsupported": false,
+          "audioNotImported": true,
+          "aiNotTranslated": true
+        },
+        "productionEligible": false
+      }
+    },
+    {
+      "id": "xiaoguo",
+      "reason": "Unsupported skill IR: missing capabilities choiceDiscard,damage,expose,finish,if,sourceAIChoicePolicy",
+      "ir": {
+        "schema": "opensha.skill-ir/0",
+        "skill": "xiaoguo",
+        "sourceSha256": "f9ee14a201517f7be16cc28d0f66441a1c67af04cf35e2317988a73f2a692eaf",
+        "trigger": {
+          "actor": "global",
+          "event": "phaseJieshuBegin"
+        },
+        "activation": "direct",
+        "mode": "identity",
+        "transport": "offline",
+        "guard": {
+          "op": "and",
+          "args": [
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "isAlive",
+                  "who": "eventPlayer"
+                },
+                {
+                  "op": "!=",
+                  "args": [
+                    {
+                      "ref": "eventPlayer"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "count",
+              "who": "owner",
+              "zone": "h"
+            }
+          ]
+        },
+        "effect": [
+          {
+            "op": "choiceDiscard",
+            "who": "owner",
+            "zone": "h",
+            "family": null,
+            "count": 1,
+            "optional": true,
+            "discardable": true,
+            "metadata": [
+              {
+                "key": "ai",
+                "astSha256": "75cf5d2ff58f8c2369d711d4e91dd9effffd0626fb431d4c63bf1aff5d04bf2a"
+              },
+              {
+                "key": "eff",
+                "astSha256": "00e250130f4fbb47d5828a3462fe5a2e43f23dac7adf9f90c89e68c897dda869"
+              }
+            ],
+            "logSkill": {
+              "skill": "xiaoguo",
+              "target": "eventPlayer",
+              "timing": "beforeDiscardOffline"
+            },
+            "bind": "result"
+          },
+          {
+            "op": "if",
+            "test": {
+              "choiceAccepted": "result"
+            },
+            "then": [
+              {
+                "op": "if",
+                "test": {
+                  "op": "or",
+                  "args": [
+                    {
+                      "op": "!==",
+                      "args": [
+                        {
+                          "ref": "mode"
+                        },
+                        {
+                          "literal": "identity"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "!==",
+                      "args": [
+                        {
+                          "ref": "ownerIdentity"
+                        },
+                        {
+                          "literal": "nei"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "then": [
+                  {
+                    "op": "expose",
+                    "who": "owner",
+                    "delta": 0.15
+                  }
+                ],
+                "else": []
+              },
+              {
+                "op": "choiceDiscard",
+                "who": "eventPlayer",
+                "zone": "he",
+                "family": "equip",
+                "count": 1,
+                "optional": true,
+                "discardable": true,
+                "metadata": [
+                  {
+                    "key": "ai",
+                    "astSha256": "7b352ffdae4f621e3d494a927481171f4790219a6fe18a8f824696b8d780757d"
+                  },
+                  {
+                    "key": "damage",
+                    "astSha256": "f66bf3e6491f1b7a6c0abd78624dc99932533bfb0e07bae209652d200be5ad80"
+                  },
+                  {
+                    "key": "noe",
+                    "astSha256": "e2eaa663d4bc9c62aa8597309844e8c25bdf66488b5525400ec06c558e8c1512"
+                  }
+                ],
+                "bind": "result2"
+              },
+              {
+                "op": "if",
+                "test": {
+                  "choiceAccepted": "result2"
+                },
+                "then": [
+                  {
+                    "op": "draw",
+                    "who": "owner",
+                    "count": 1,
+                    "nodelay": false
+                  }
+                ],
+                "else": [
+                  {
+                    "op": "damage",
+                    "target": "eventPlayer",
+                    "source": "contextSource",
+                    "count": "contextDamage",
+                    "inheritCard": true
+                  }
+                ]
+              }
+            ],
+            "else": [
+              {
+                "op": "finish"
+              }
+            ]
+          }
+        ],
+        "requirements": [
+          "choiceDiscard",
+          "damage",
+          "draw",
+          "eventDispatch",
+          "expose",
+          "finish",
+          "if",
+          "resumeAndPrivacy",
+          "skillOwnership",
+          "sourceAIChoicePolicy",
+          "sourceDecisionPolicy"
+        ],
+        "metadata": {
+          "preHiddenOtherModesUnsupported": false,
+          "audioNotImported": true,
+          "aiNotTranslated": true
+        },
+        "productionEligible": false
+      }
+    }
+  ],
+  "compileMs": 118.38104100000001,
+  "nativePackHash": "caffdb131c4e41e97eecbac9f2267098b3c2682185e0c7c4a75bc1db5f6bcc75",
+  "historicalPackHash": "caffdb131c4e41e97eecbac9f2267098b3c2682185e0c7c4a75bc1db5f6bcc75",
+  "compiledGeneratedSHA": "c04888248a6b6193e70473a59bdbf00201d29612da9dab7fe0550666a000134c",
+  "baselineGeneratedSHA": "c04888248a6b6193e70473a59bdbf00201d29612da9dab7fe0550666a000134c"
+}

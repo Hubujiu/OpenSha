@@ -1,0 +1,1117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Hubujiu/OpenSha/tools/noname-ir/skill-ir.schema.json",
+  "title": "Finite Noname source shape IR v2 (not production approval)",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "opensha.skill-ir/2"
+    },
+    "skill": {
+      "type": "string"
+    },
+    "sourceSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "trigger": {
+      "type": "object",
+      "properties": {
+        "actor": {
+          "enum": [
+            "player",
+            "global",
+            "source",
+            "target"
+          ]
+        },
+        "event": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "actor",
+        "event"
+      ],
+      "additionalProperties": false
+    },
+    "triggers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "actor": {
+            "enum": [
+              "player",
+              "global",
+              "source",
+              "target"
+            ]
+          },
+          "event": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "actor",
+          "event"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "activation": {
+      "enum": [
+        "optional",
+        "optionalCost",
+        "active",
+        "direct",
+        "forced"
+      ]
+    },
+    "mode": {
+      "const": "identity"
+    },
+    "transport": {
+      "const": "offline"
+    },
+    "guard": {
+      "$ref": "#/$defs/expression"
+    },
+    "cost": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/operation"
+      }
+    },
+    "usage": {
+      "type": "object",
+      "properties": {
+        "max": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "scope": {
+          "const": "sourceTurnUsage"
+        }
+      },
+      "required": [
+        "max",
+        "scope"
+      ],
+      "additionalProperties": false
+    },
+    "targetSelection": {
+      "type": "object",
+      "properties": {
+        "count": {
+          "const": 1
+        },
+        "filter": {
+          "const": "sourceAnyLegalTarget"
+        },
+        "requiresDefaultTargetPolicy": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "count",
+        "filter",
+        "requiresDefaultTargetPolicy"
+      ],
+      "additionalProperties": false
+    },
+    "locked": {
+      "type": "boolean"
+    },
+    "effect": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/operation"
+      },
+      "minItems": 1
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "preHiddenOtherModesUnsupported": {
+          "type": "boolean"
+        },
+        "audioNotImported": {
+          "const": true
+        },
+        "aiNotTranslated": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "preHiddenOtherModesUnsupported",
+        "audioNotImported",
+        "aiNotTranslated"
+      ],
+      "additionalProperties": false
+    },
+    "staticMetadata": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "field",
+          "sha256"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "productionEligible": {
+      "const": false
+    }
+  },
+  "required": [
+    "schema",
+    "skill",
+    "sourceSha256",
+    "trigger",
+    "activation",
+    "mode",
+    "transport",
+    "guard",
+    "effect",
+    "requirements",
+    "metadata",
+    "staticMetadata",
+    "productionEligible"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "expression": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "literal": {
+              "type": [
+                "string",
+                "boolean",
+                "number",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "literal"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "enum": [
+                "owner",
+                "eventPlayer",
+                "eventSource",
+                "eventTarget",
+                "selectedTarget",
+                "ownerHp",
+                "ownerIdentity",
+                "eventNumFixed",
+                "eventNum",
+                "eventCardType",
+                "mode",
+                "selectedCardCount"
+              ]
+            }
+          },
+          "required": [
+            "ref"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "choiceAccepted": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "choiceAccepted"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "enum": [
+                "and",
+                "or",
+                "===",
+                "!==",
+                "==",
+                "!=",
+                ">=",
+                ">",
+                "<",
+                "<="
+              ]
+            },
+            "args": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/expression"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "op",
+            "args"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "not"
+            },
+            "arg": {
+              "$ref": "#/$defs/expression"
+            }
+          },
+          "required": [
+            "op",
+            "arg"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "conditional"
+            },
+            "test": {
+              "$ref": "#/$defs/expression"
+            },
+            "then": {
+              "$ref": "#/$defs/expression"
+            },
+            "else": {
+              "$ref": "#/$defs/expression"
+            }
+          },
+          "required": [
+            "op",
+            "test",
+            "then",
+            "else"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "isAlive"
+            },
+            "who": {
+              "enum": [
+                "owner",
+                "eventPlayer",
+                "eventSource",
+                "eventTarget",
+                "selectedTarget"
+              ]
+            }
+          },
+          "required": [
+            "op",
+            "who"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "isHealthy"
+            },
+            "who": {
+              "enum": [
+                "owner",
+                "eventPlayer",
+                "eventSource",
+                "eventTarget",
+                "selectedTarget"
+              ]
+            }
+          },
+          "required": [
+            "op",
+            "who"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "count"
+            },
+            "who": {
+              "enum": [
+                "owner",
+                "eventPlayer",
+                "eventSource",
+                "eventTarget",
+                "selectedTarget"
+              ]
+            },
+            "zone": {
+              "enum": [
+                "h",
+                "he",
+                "e"
+              ]
+            }
+          },
+          "required": [
+            "op",
+            "who",
+            "zone"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "countUsed"
+            },
+            "who": {
+              "enum": [
+                "owner",
+                "eventPlayer",
+                "eventSource",
+                "eventTarget",
+                "selectedTarget"
+              ]
+            },
+            "scope": {
+              "const": "turn"
+            }
+          },
+          "required": [
+            "op",
+            "who",
+            "scope"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "countMark"
+            },
+            "who": {
+              "enum": [
+                "owner",
+                "eventPlayer",
+                "eventSource",
+                "eventTarget",
+                "selectedTarget"
+              ]
+            },
+            "mark": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "op",
+            "who",
+            "mark"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "hasMark"
+            },
+            "who": {
+              "enum": [
+                "owner",
+                "eventPlayer",
+                "eventSource",
+                "eventTarget",
+                "selectedTarget"
+              ]
+            },
+            "mark": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "op",
+            "who",
+            "mark"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "eventAddedSkill"
+            },
+            "skill": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "op",
+            "skill"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "hasCards"
+            },
+            "who": {
+              "enum": [
+                "owner",
+                "eventPlayer",
+                "eventSource",
+                "eventTarget",
+                "selectedTarget"
+              ]
+            },
+            "zone": {
+              "enum": [
+                "h",
+                "he",
+                "e"
+              ]
+            }
+          },
+          "required": [
+            "op",
+            "who",
+            "zone"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "operation": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "draw"
+            },
+            "who": {
+              "enum": [
+                "owner",
+                "eventPlayer",
+                "eventSource",
+                "eventTarget",
+                "selectedTarget"
+              ]
+            },
+            "count": {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "$ref": "#/$defs/expression"
+                }
+              ]
+            },
+            "nodelay": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "op",
+            "who",
+            "count",
+            "nodelay"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "damage"
+            },
+            "target": {
+              "enum": [
+                "owner",
+                "eventPlayer",
+                "eventSource",
+                "eventTarget",
+                "selectedTarget"
+              ]
+            },
+            "source": {
+              "const": "contextSource"
+            },
+            "count": {
+              "const": "contextDamage"
+            },
+            "inheritCard": {
+              "const": true
+            }
+          },
+          "required": [
+            "op",
+            "target",
+            "source",
+            "count",
+            "inheritCard"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "expose"
+            },
+            "who": {
+              "enum": [
+                "owner",
+                "eventPlayer",
+                "eventSource",
+                "eventTarget",
+                "selectedTarget"
+              ]
+            },
+            "delta": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "op",
+            "who",
+            "delta"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "finish"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "addDrawCount"
+            },
+            "delta": {
+              "const": 1
+            }
+          },
+          "required": [
+            "op",
+            "delta"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "if"
+            },
+            "test": {
+              "$ref": "#/$defs/expression"
+            },
+            "then": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/operation"
+              }
+            },
+            "else": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/operation"
+              }
+            }
+          },
+          "required": [
+            "op",
+            "test",
+            "then",
+            "else"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "addMark"
+            },
+            "who": {
+              "enum": [
+                "owner",
+                "eventPlayer",
+                "eventSource",
+                "eventTarget",
+                "selectedTarget"
+              ]
+            },
+            "mark": {
+              "type": "string"
+            },
+            "count": {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "$ref": "#/$defs/expression"
+                }
+              ]
+            },
+            "log": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "op",
+            "who",
+            "mark",
+            "count",
+            "log"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "removeMark"
+            },
+            "who": {
+              "enum": [
+                "owner",
+                "eventPlayer",
+                "eventSource",
+                "eventTarget",
+                "selectedTarget"
+              ]
+            },
+            "mark": {
+              "type": "string"
+            },
+            "count": {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "$ref": "#/$defs/expression"
+                }
+              ]
+            },
+            "log": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "op",
+            "who",
+            "mark",
+            "count",
+            "log"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "choiceDiscard"
+            },
+            "who": {
+              "enum": [
+                "owner",
+                "eventPlayer",
+                "eventSource",
+                "eventTarget",
+                "selectedTarget"
+              ]
+            },
+            "zone": {
+              "enum": [
+                "h",
+                "he",
+                "e"
+              ]
+            },
+            "family": {
+              "enum": [
+                null,
+                "equip"
+              ]
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "optional": {
+              "const": true
+            },
+            "discardable": {
+              "const": true
+            },
+            "metadata": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "astSha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                },
+                "required": [
+                  "key",
+                  "astSha256"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "logSkill": {
+              "type": "object",
+              "properties": {
+                "skill": {
+                  "type": "string"
+                },
+                "target": {
+                  "enum": [
+                    "owner",
+                    "eventPlayer",
+                    "eventSource",
+                    "eventTarget",
+                    "selectedTarget"
+                  ]
+                },
+                "timing": {
+                  "const": "beforeDiscardOffline"
+                }
+              },
+              "required": [
+                "skill",
+                "target",
+                "timing"
+              ],
+              "additionalProperties": false
+            },
+            "bind": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "op",
+            "who",
+            "zone",
+            "family",
+            "count",
+            "optional",
+            "discardable",
+            "metadata",
+            "bind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "choiceBool"
+            },
+            "who": {
+              "enum": [
+                "owner",
+                "eventPlayer",
+                "eventSource",
+                "eventTarget",
+                "selectedTarget"
+              ]
+            },
+            "bind": {
+              "type": "string"
+            },
+            "optional": {
+              "const": true
+            },
+            "promptSha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "targetOnAccept": {
+              "enum": [
+                "owner",
+                "eventPlayer",
+                "eventSource",
+                "eventTarget",
+                "selectedTarget"
+              ]
+            },
+            "metadata": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "astSha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                },
+                "required": [
+                  "key",
+                  "astSha256"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "op",
+            "who",
+            "bind",
+            "optional",
+            "promptSha256"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "choiceTarget"
+            },
+            "who": {
+              "enum": [
+                "owner",
+                "eventPlayer",
+                "eventSource",
+                "eventTarget",
+                "selectedTarget"
+              ]
+            },
+            "bind": {
+              "type": "string"
+            },
+            "count": {
+              "const": 1
+            },
+            "filter": {
+              "enum": [
+                "sourceNotMe",
+                "sourceAll"
+              ]
+            },
+            "forced": {
+              "type": "boolean"
+            },
+            "selection": {
+              "const": "selectedTarget"
+            },
+            "metadata": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "astSha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                },
+                "required": [
+                  "key",
+                  "astSha256"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "promptSha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "required": [
+            "op",
+            "who",
+            "bind",
+            "count",
+            "filter",
+            "forced",
+            "selection",
+            "metadata",
+            "promptSha256"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "selectDiscardCards"
+            },
+            "who": {
+              "enum": [
+                "owner",
+                "eventPlayer",
+                "eventSource",
+                "eventTarget",
+                "selectedTarget"
+              ]
+            },
+            "zone": {
+              "enum": [
+                "h",
+                "he",
+                "e"
+              ]
+            },
+            "min": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "max": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "optional": {
+              "const": true
+            },
+            "discardable": {
+              "const": true
+            },
+            "bind": {
+              "type": "string"
+            },
+            "selection": {
+              "const": "selectedCards"
+            },
+            "metadata": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "astSha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                },
+                "required": [
+                  "key",
+                  "astSha256"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "promptSha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "required": [
+            "op",
+            "who",
+            "zone",
+            "min",
+            "max",
+            "optional",
+            "discardable",
+            "bind",
+            "selection",
+            "metadata",
+            "promptSha256"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "discardSelected"
+            },
+            "who": {
+              "enum": [
+                "owner",
+                "eventPlayer",
+                "eventSource",
+                "eventTarget",
+                "selectedTarget"
+              ]
+            },
+            "selection": {
+              "const": "costResult"
+            }
+          },
+          "required": [
+            "op",
+            "who",
+            "selection"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,13 @@
+# Bounded source draw-stage capability experiment
+
+Source Noname 8bacf20, standard/zhouyu/yingzi at exact source blob and IR digest recorded in draw-stage-source.json. Source actual phaseDraw executes phaseDrawBegin1, then phaseDrawBegin2, then draw(event.num); yingzi guards !event.numFixed and increments trigger.num. Source examples set numFixed in a different skill; those skills are **not** registered or executed here.
+
+The historical native rulebook has a draw-time optional prompt and @drawCount add, but no source numFixed check. A native fix modifier clamps the final result and cannot itself certify the source event was fixed before Begin2. In the isolated host experiment a trusted stage fixture explicitly signals a same-owner marker before the optional rule enters, using native rule priority. The two IR-derived rules both require that fixed marker be absent, and accepted choice sets its own mark. Native host owns the physical draw, choices, revisions, privacy, and saved actions. The installed draw rule subset must exactly match the two derived rules and explicit fixed fixture (no other modifiers/markers). This is scoped to a single ordinary draw phase per turn, with reset on new turn. No claim for arbitrary source ordering, fixed-skill issuance, substitutions, attachDraw, source AI, alternative modes, external JS, or complete upstream runtime. Test-only, not production eligible, no new formal proof. Existing native ruleset primitives are reused.
+
+Run on the pinned historical code-only checkout:
+
+    node tools/noname-native/draw-stage-probe.mjs /path/to/pinned-reference
+
+Expected exact trace/save/branch receipts are fixed. Five full games (458 steps): ordinary yes→3/no→2; fixed 0 and fixed 3 both omit the optional prompt and apply the actual fixed number; historical unguarded control improperly offers a prompt under fixed count; early fixed at turn 1 then three actual ordinary draw windows prove same-owner marker reset (yes→3/no→2 on each). 16 schema/authority/catalog rejects, 30 invalid host submissions, 15 cold restores, five private windows, 18 additional actual forged marker activation/wrong-owner/stale rejects and three serialized fake marker controls ignored by deterministic replay. This proves a limited native stage capability against a declared fixture, not a source skill's actual authorization to fix a draw count or full source event scheduling. No default roster or engine code changes.
+
+The source metadata/AI hashes remain explicitly held. A future trusted source-event adapter must establish actual fixed-stage receipts and reject unmodeled draw operations before production use.

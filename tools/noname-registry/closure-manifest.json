@@ -1,0 +1,348 @@
+{
+  "sources": [
+    {
+      "path": "apps/core/character/bingshi/skill.js",
+      "blob": "63b337ee1d70767cd432a71cd1da807e91c52ebc",
+      "sha256": "efa539bde4f0b9b58f871a73388814cb9545cc3ce2f33b1a1992e0ad8ee65167"
+    },
+    {
+      "path": "apps/core/character/clan/skill.js",
+      "blob": "ad407d7f09b8ddb58da30e0323f0d0ed8817cdc8",
+      "sha256": "91923e8166decf2baf47278e6d500c60e44759deda4088e7ac6253fc79390eaf"
+    },
+    {
+      "path": "apps/core/character/collab/skill.js",
+      "blob": "0cb29c52011a3e23296fa8b9465ef646491ed6bc",
+      "sha256": "b4d5418338b0bb9a42f249246a9b2a43953efb16847fe3678e4485c97362bf10"
+    },
+    {
+      "path": "apps/core/character/diy/skill.js",
+      "blob": "2e43437c8da3bb0d57c8f438a7661e3f90f0ac5c",
+      "sha256": "a229484b2b7369509c2083180e75e74df7573f1e1683c89640723e89e077f43c"
+    },
+    {
+      "path": "apps/core/character/extra/skill.js",
+      "blob": "36a6f906082447add0fb3a5a5e850cd40f59ae89",
+      "sha256": "0e5091bb755e02195007e14e130c99c0e41520597d755f8c2e1544c23d191700"
+    },
+    {
+      "path": "apps/core/character/huicui/skill.js",
+      "blob": "a2d7bdc57f166a8e2e78b4a6880d995f8e543369",
+      "sha256": "23babb08832db7857292083a16287967d5c808d42cf9c1a88eb8c5082d76a8b0"
+    },
+    {
+      "path": "apps/core/character/jsrg/skill.js",
+      "blob": "0c94b4bea845cfcc0c978523c67b400e7eb47904",
+      "sha256": "e3f3468bf9663140f7efc9ffcc404f18822bf95d9a814aa55682f40dd81af726"
+    },
+    {
+      "path": "apps/core/character/key/skill.js",
+      "blob": "329aeab432a216faeb41d11a5dfd9977cd1d1261",
+      "sha256": "23f48ab3b838d89bd62fa76468fc338d21da98e6a33bb67740ca6138ad658548"
+    },
+    {
+      "path": "apps/core/character/mobile/skill.js",
+      "blob": "7b1a5190146c9ab178ac86815881feae735ad52e",
+      "sha256": "26f7de479f9fbce127eb6637beaa380218890f5ccc609a328793b10e23632d06"
+    },
+    {
+      "path": "apps/core/character/newjiang/skill.js",
+      "blob": "dd4748eba91faf704954c6ecfa77c4ece1eb3a8f",
+      "sha256": "5809585dedced7a01f0cc8032329b878ea0e4f4e5879403052e01daff4f24f05"
+    },
+    {
+      "path": "apps/core/character/offline/skill/extra_offline.js",
+      "blob": "43f2c180acb84b85ddcbae053c6e5b093389ac41",
+      "sha256": "469bc288e1d93a7f4b2a85d01598a8071c9fda17adfb3f17bbcfe3910643da1a"
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_Europe.js",
+      "blob": "8aa976daee2d8b8fda25e4b8b72deb0e1c0aa2f6",
+      "sha256": "2929564710fb00569180e47d68ca2151c2bf08cbe340f0af7193c8197d5daac9"
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_changan.js",
+      "blob": "144385bfc5ee624e7b8a935495968185ac2e88a9",
+      "sha256": "02927a69527883c25689690794e6ee74179873c6b7e714c67b65a83b7dd8659f"
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_chunqiu.js",
+      "blob": "70cbc3474222fe2a5d9f99c89ce80046059a612d",
+      "sha256": "545dcf6c92c61968eea2647ca3cb90f6b1d92c9c5dc4e0c68334a73607aa5832"
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_fengyun.js",
+      "blob": "d15e83e3641581fbdaf00247de4468d19fdf4266",
+      "sha256": "3e167bb3342a4e06ff891a17f07d437ac5d768daeece6064deb04e731c182c62"
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_guansuo.js",
+      "blob": "56703775845d1918683f0971f2efc233fcb02969",
+      "sha256": "fc9ca650b84e5bd93f7da680e02f573a26492e817077f3673aea227aef2ad60f"
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_hanmo.js",
+      "blob": "5d0c0e94ba448d76637aa48c9a91930722e6a840",
+      "sha256": "906a508d82264aa6450c3b0cda2f9e25e974b07b06052d666ad07d18cf873005"
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_jingxiang.js",
+      "blob": "df910dddb0760254755c6f736da827fc50b9ab67",
+      "sha256": "27a5a1e147a347f4a53d2ea3a420fef7f87a6fc93b75b451fb64444d9f63bae0"
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_jingyang.js",
+      "blob": "925e4a285beb262e8d104d91890fd1c89645098d",
+      "sha256": "ca2b5161aa6ac00b358958af61147594e7e077efad070f7c21bcaa38b4b3d110"
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_jiudin.js",
+      "blob": "dc71a779289a22cd8a13fbb617bcec88df180b73",
+      "sha256": "9a7bd6932d9a0e8b7cee5b5f35ba30385fd4f70227921b6ff18a7aa111f206c3"
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_juedai.js",
+      "blob": "3ca23a0c96b2b02cdd63e1e601ee3395190ceaf2",
+      "sha256": "e624b3282ac3b75fe11c97d1ada6dcdbfd5047791c66dcb5cdd9c5b040284a94"
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_longxuexuanhuang.js",
+      "blob": "fa08675c5d211c75f81ba0271a4bcc3017c60309",
+      "sha256": "dae98c4d68e904acfcf3e834795d63f882361eed69c95b3d7a17a6ea1235787b"
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_longyutao.js",
+      "blob": "144dae41f94a78293ef3158b34468b903a7ff461",
+      "sha256": "16da793a2cc52a9d03c3336ed49f3369fdbc9ec803c115671c68d3a3cdd955fe"
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_luanwu.js",
+      "blob": "5c4e162d5b91840c78cc972a55e054e177f4baa6",
+      "sha256": "78cffce4946ef610e3b3c04dcee02e0aa999082f3535fa6b9322af2921f58054"
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_piracyE.js",
+      "blob": "1efe3335e06283a21999873d2a7c7a4842696e51",
+      "sha256": "07541ead0dd4748d7f45ec75088c264a9bfa2ef3a716d3ba268eb410853b8879"
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_piracyE_hl.js",
+      "blob": "880f1860fa72ee99d82839433f9895ea8e57eac5",
+      "sha256": "dc4ee83e90558c880303b74f3275b5661b7b2419e0bff9f7eb4ada810de70507"
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_piracyE_jb.js",
+      "blob": "f3a889d1c7ce7e6137d0c76c858a1fe31b7905d9",
+      "sha256": "399d87134ddf335399304f9a8866e2584c13aee011a59b9b890be138c6201465"
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_piracyE_shenmo.js",
+      "blob": "d7a55267ebee0b8420bf23c1b0197745d1534c64",
+      "sha256": "a5bbf0f7db316798d99d509f4f8a11ff73a9fba3c35437d2e3a1180662051440"
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_piracyE_xk.js",
+      "blob": "1c89854c4ee83bdf2d0ff1d5f0beb0f823be2089",
+      "sha256": "3163d37209ca86ed4059914cf516f33dc3935a9c01d0381e46773d72aac891d2"
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_piracyE_zy.js",
+      "blob": "68e08572334e62f171993db543821ef7c8131102",
+      "sha256": "7e4c3f7a773e0245bae3cb01d412ac8434328aa0eaf5b4bbdf6f5555a99034e6"
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_piracyK.js",
+      "blob": "2092744c933633b27b993b9b44b98e18da787144",
+      "sha256": "dfe4829d229bbfe01558e12cb779f419be337ff1881ecddcf554310fd9b48f42"
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_piracyS.js",
+      "blob": "2ff5ff1bdfb442903b7ea92eb1e018db1ca1f1a2",
+      "sha256": "06cea19c37a56c4823929f3f33652e96e8900a8fa9c029ee2a807e8b617caa08"
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_piracyS_shenmo.js",
+      "blob": "f6338138bec3fe367c6901d1492a253f32d9d5e2",
+      "sha256": "7e0e950cfed792180f69ff915e6446df994858d75318082c6ca2fe7d852bc6df"
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_prettyDerby.js",
+      "blob": "c7a291e544776f208987354c49da5885fed5a6f0",
+      "sha256": "25f0106bd5df6480f7bdfc3e2cc8e274f15ed833fc59993841f1860e352fb04e"
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_qingshi.js",
+      "blob": "9b49618a1dcfe42819ca54082b68079aa19ada91",
+      "sha256": "a3e504ecd378910e885afc68531469189e55db691e51082ec633086ce1d6eb5c"
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_scl.js",
+      "blob": "87a36eb2537a9d342a7ef541ef9c6819f1ed0f76",
+      "sha256": "18524555edac2f685af82a7c365492e4e2c1eae8d26b4f632935d12f0c3e11bb"
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_shichangshi.js",
+      "blob": "2dbb390c55ea49df6acdb18c2655ae062294c4b2",
+      "sha256": "2655a38120927c3ee473aacabb76e6727840e755659d2f9efb7d1e63b20b8a9d"
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_shiningGrils.js",
+      "blob": "007a3d31687f4ad3c4a4f190ea7575e86100016d",
+      "sha256": "9860207ade06a01e5b4032fc6d7829f84e3bf61ee0da9820dc2b3910e0d78ff7"
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_star.js",
+      "blob": "3dab615b17bccd62bd44e0153e6cceeadcbfdcba",
+      "sha256": "72d77b0d3a709c43d74069e8cebd560f21d3f57e01651d625651f304a0c8d4b2"
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_sticker.js",
+      "blob": "4233bb015f1a2e628fd994a10eec2075ec18c26a",
+      "sha256": "dabf1644ed67617cfaeb4e4bb719b18947fcb6ed5501301930ac88b03dd75aac"
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_taoyuan.js",
+      "blob": "230a7eb35b8a335490ea02c6a4fb98c8b338f088",
+      "sha256": "870a593027295de6a2039cf0b22f029583bd45dde5fbc7ebbb881773bc580837"
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_vtuber.js",
+      "blob": "d8ad9aa22a73075f1d97431f4f6e8b8f193ad4aa",
+      "sha256": "dbf1e4190663d2e37e07fdc6b212daa087e4d08d89613453f18c8b2f92c6ea50"
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_weinan.js",
+      "blob": "52cacc1a936ed2bd0477dfa3abfef0ca73872fdd",
+      "sha256": "0325a4702d5ad6ff44d22464f52aed0a39a0c02ccd751897bfa6e2eccc569239"
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_wenxindiaolong.js",
+      "blob": "deab94567f15c75e6f1f742fafd646abefe98708",
+      "sha256": "fd010b0e330c919b22e5eb74c7d96a6bf5ca2b5ea432c902123115f5d9c967f3"
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_xy.js",
+      "blob": "204cfe53b52020f621ccbebdbfef0f48db3bd58a",
+      "sha256": "a55955f5b650723ec3bf3b9d70c8600a9b4085b4817a0c9fdd4e38a99b216d11"
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_yanling.js",
+      "blob": "29d8ebcf93bc1f2202a29bec4936f03308da7de6",
+      "sha256": "c86dbeb27fba45a1b69e3aeefae2db5c682a58e8528fbc672c1d71bde6694eac"
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_yanyou.js",
+      "blob": "5c9d74e93826cd21dec2cf53986a0f02dbcebc64",
+      "sha256": "90845c2af63a4ae5ef6cd06625d8e9cf828731b398855916b456c1d615ad1a82"
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_yongjian.js",
+      "blob": "94a63b06427ff4d6f2013c7b753f295869403fb6",
+      "sha256": "8b8ee89039e135b85ffb5c203f38235d8d69c09c515a19a3e62c83b7cdec3c5b"
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_zc26.js",
+      "blob": "f14baab10c001e2922a0cb7d410a0ebe9ba59cf9",
+      "sha256": "58bfe126a83f90ba4295f933dcbafd52cb4b449baf227f7d675f177aafbc9143"
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_zongheng.js",
+      "blob": "fd46c9a2f894c612d4ce5a1bc1e04100b223d316",
+      "sha256": "9eefeac1828d14d117f462f3ae75c3e10a28d3e5cfc286884234c22038695173"
+    },
+    {
+      "path": "apps/core/character/old/skill.js",
+      "blob": "f9940f87813cdbd57625438457be0aeb26b8b885",
+      "sha256": "5d4c1570368f587fe20d11f4bae64deae646fb3defb96ed4c79ee0c66834502d"
+    },
+    {
+      "path": "apps/core/character/onlyOL/skill.js",
+      "blob": "66e73bcdd5b98041078494cd2da70c175306a165",
+      "sha256": "a3b81e5f0cb6a78a0a1b36c3a83ba51a93806d962022dabfad0fd23200e857fb"
+    },
+    {
+      "path": "apps/core/character/refresh/skill.js",
+      "blob": "62259b44b3a28e5ce0f8ec83657b3ec743761542",
+      "sha256": "d23194fa785017b0e6b341821647d9b6bf96d141a66f52fe8e28544ed4b38bed"
+    },
+    {
+      "path": "apps/core/character/sb/skill.js",
+      "blob": "b347a9ec0dc21ad90f2534ff42c34ed229a9c757",
+      "sha256": "c59b0a4dc105a6ee827505abd43d8ddcea986a56530ab35041980da0a116d214"
+    },
+    {
+      "path": "apps/core/character/shenhua/skill.js",
+      "blob": "a6baa41fb369cfe3afcf69d1bee53ded852cef90",
+      "sha256": "7e87ec26c3f183b83878f886e3872bd78a0f69a5e51e7f46a64bfcc79362cd62"
+    },
+    {
+      "path": "apps/core/character/shiji/skill.js",
+      "blob": "23bb094638ed0350b71472ea83f6aa2da117fb6d",
+      "sha256": "5be5072984a57968cf3ddb7fa4d263988609f87493cf57610efc0dd73864bcc2"
+    },
+    {
+      "path": "apps/core/character/sixiang/skill.js",
+      "blob": "90a4f5a927255c01cb3fc1ce65c5659aa30b94e4",
+      "sha256": "47a7786ff3c01e82f8a1d8129ee19ae90c8555dace3b8c26b2fcedefe96cb7b4"
+    },
+    {
+      "path": "apps/core/character/sp/skill.js",
+      "blob": "4815097be27bc5e75be4c5b40e5581474d99fd6d",
+      "sha256": "8ea5b41d359cf524895b0d7fb92c73384df5bd61d8ce145863b231120d8fc984"
+    },
+    {
+      "path": "apps/core/character/sp2/skill.js",
+      "blob": "8fe489477be18d6cb7b6dcb1095acd9b80b42e12",
+      "sha256": "55837de0ca215ade5aff098a662d627db0749037ad74a932d24d43d1024a3ce7"
+    },
+    {
+      "path": "apps/core/character/standard/skill.js",
+      "blob": "13991a191bdad451b68f453cc519349cca335236",
+      "sha256": "c249dca508593ec62687178e8b66c32c5ae43ebf1f8bc9029831361ea6c53bf1"
+    },
+    {
+      "path": "apps/core/character/sxrm/skill.js",
+      "blob": "3978a42fc666ad07ebe9af5ca00b5b362aed15ac",
+      "sha256": "011e8e155eb37c9b506789a82675017d18dd34934098c24051e95a1be047a848"
+    },
+    {
+      "path": "apps/core/character/tw/skill.js",
+      "blob": "0f6c5823ea9339d159d866267b0e42e55c14fc42",
+      "sha256": "33031abeb8c37c6406b12b4c0d11a3c1e534e57b10f87c8e2c858cdeabcc05ea"
+    },
+    {
+      "path": "apps/core/character/xianding/skill.js",
+      "blob": "e6307da373a7e21097acd8510e02507acbeff336",
+      "sha256": "a9c9d3d3b57ca80f70ebaadbe6d49d84b2881665ff080bae5b38ce4c637dd33f"
+    },
+    {
+      "path": "apps/core/character/yijiang/skill.js",
+      "blob": "48dc08faa2905de0f9dba3f21b6a93560d14c33a",
+      "sha256": "29aefbe9ee4aa5a7d961b14abed7b4ff7dd4c6ba912320118665e3749f039688"
+    },
+    {
+      "path": "apps/core/character/yingbian/skill.js",
+      "blob": "9d276f2b5bc27c3b35a61666f1fc421d13d10863",
+      "sha256": "f064ec47eae2374b6701b7c7d76b0618d68790dc3171bc5b8e4810d9e8c491dd"
+    },
+    {
+      "path": "apps/core/noname/library/skill.js",
+      "blob": "7076548d0e1425b8e74feb476b4fc718ac3ad46a",
+      "sha256": "76641fd5bf2a72a0b61e4327f0119f6135a3cfd89d7430990956a73ebd753af6"
+    }
+  ],
+  "schema": "opensha-noname-skill-closure-manifest/1",
+  "commit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+  "tree": "295b698d6407be077fbb1d3b25c6d5237e4f1490",
+  "registrySha256": "050fcff9694a101857607bb57584b234e1996a1fa40d2c4a154c256dc169ca41",
+  "outputSha256": "db669155c88bff5a63a69fdf521e46f9f9288dfcc122d9e96bfdf7618885d0ee",
+  "summary": {
+    "characters": 2589,
+    "nodes": 9936,
+    "topLevel": 6280,
+    "ambiguousIds": 2,
+    "held": 1101,
+    "enumeratedNotProven": 1488,
+    "accepted": 0
+  }
+}

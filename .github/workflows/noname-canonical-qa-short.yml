@@ -1,0 +1,43 @@
+name: Noname canonical source-only QA reproducibility
+on:
+  push:
+    branches: ['dot/noname-unified-admission-qa']
+    paths: ['.github/workflows/noname-canonical-qa-short.yml']
+permissions:
+  contents: read
+jobs:
+  source-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: d25c198a00d7af233e74900a98886f08e59dcbd3
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Exact code-only hydration and independent source inventory repeat
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "d25c198a00d7af233e74900a98886f08e59dcbd3"
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          bash tools/noname-qa/collect-code.sh "$work/private"
+          cp tools/noname-qa/{map.mjs,verify-catalog.py} "$work/private/"
+          cd "$work/private"
+          npm install --no-save --ignore-scripts --no-audit --no-fund acorn@8.15.0
+          node map.mjs . code metadata/target-files.tsv/docs/tasks/hero-bundles/roster.csv metadata/target54-files.tsv/engine/generated.ts result
+          python verify-catalog.py
+          test "$(sha256sum result/catalog.private.json | cut -d' ' -f1)" = "573abe064a4f58f8ace0926307cadd7d805af4159484a1606b54a852cf23a2b5"
+          echo "EXACT SOURCE-ONLY CATALOG REPRODUCED"
+      - name: Syntax check independent batch and future evidence gate code
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check tools/noname-qa/evidence-contract.mjs
+          node --check tools/noname-qa/batch-admission.mjs
+          git diff --exit-code HEAD
