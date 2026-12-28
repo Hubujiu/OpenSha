@@ -1,0 +1,108 @@
+name: Noname frozen toolchain unified private-source check
+on:
+  push:
+    branches: [dot/noname-toolchain-integration-check]
+    paths: ['.github/workflows/noname-toolchain-integration-check.yml']
+permissions:
+  contents: read
+jobs:
+  unified:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 198def5c2fa5c690655c1fe333597bf882571dad
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: tools/
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Verify frozen candidate and prepare code-only source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 198def5c2fa5c690655c1fe333597bf882571dad
+          test "$(git rev-parse HEAD^{tree})" = 625874c3a23bdf984891e8ad59e27e9ff52ce360
+          # A separate, already tested source-fetch helper is used ONLY as test infrastructure.
+          # Neither the helper nor private materialized files are part of the candidate tree.
+          git init "$RUNNER_TEMP/source-fetch-helper"
+          git -C "$RUNNER_TEMP/source-fetch-helper" remote add origin https://github.com/Hubujiu/OpenSha.git
+          git -C "$RUNNER_TEMP/source-fetch-helper" sparse-checkout set --no-cone '/tools/noname-source/hydrate.mjs' '/tools/noname-source/source-lock.json'
+          git -C "$RUNNER_TEMP/source-fetch-helper" fetch --depth=1 --filter=blob:none --no-tags origin 1885ea47329f19184a7807cee374058c1d18c8f2
+          git -C "$RUNNER_TEMP/source-fetch-helper" checkout --detach FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/source-fetch-helper" rev-parse HEAD)" = 1885ea47329f19184a7807cee374058c1d18c8f2
+          node "$RUNNER_TEMP/source-fetch-helper/tools/noname-source/hydrate.mjs" "$RUNNER_TEMP/noname-cache" all > "$RUNNER_TEMP/hydration.json"
+          node -e 'const r=require(process.argv[1]);if(r.seal!=="3f887afa06d39ebf0d9505a2d1168be5d965bc45c223381b26f90283f5173ae3"||r.paths!==232||r.requiredBlobs!==217||r.commit!=="8bacf20aa4be118c50b573678a53b12bf7e34280")process.exit(2);console.log(JSON.stringify({source:r.commit,tree:r.tree,paths:r.paths,blobs:r.requiredBlobs,seal:r.seal}));' "$RUNNER_TEMP/hydration.json"
+          printf 'NONAME_SRC=%s\nNONAME_REPO=%s\nPRIVATE=%s\n' "$(node -p 'require(process.argv[1]).source' "$RUNNER_TEMP/hydration.json")" "$(node -p 'require(process.argv[1]).repo' "$RUNNER_TEMP/hydration.json")" "$RUNNER_TEMP/private" >> "$GITHUB_ENV"
+          npm ci --prefix tools/noname-ir --ignore-scripts --no-audit --no-fund
+          npm ci --prefix tools/noname-registry --ignore-scripts --no-audit --no-fund
+      - name: Reconstruct exact private cross-tool inputs against one source
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir "$PRIVATE"
+          node tools/noname-registry/prepare-legacy.mjs "$PRIVATE/legacy-git" "$PRIVATE/legacy.csv"
+          git -C "$PRIVATE/legacy-git" fetch --depth=1 --filter=blob:none --no-tags origin 0e4568f17958e603f9d4dda75afa1f97fb6c429a
+          test "$(git -C "$PRIVATE/legacy-git" rev-parse '0e4568f17958e603f9d4dda75afa1f97fb6c429a^{tree}')" = f88fb1c3546b8a14e4b0a670fa5ff60f1cbcda3c
+          git -C "$PRIVATE/legacy-git" show 0e4568f17958e603f9d4dda75afa1f97fb6c429a:engine/generated.ts > "$PRIVATE/generated.ts"
+          node tools/noname-ir/cli.mjs --source-root "$NONAME_SRC" --emit-ir --include-nodes > "$PRIVATE/corpus.json"
+          GIT_NO_LAZY_FETCH=1 node tools/noname-registry/import.mjs "$NONAME_REPO" "$NONAME_SRC" "$PRIVATE/registry.json"
+          GIT_NO_LAZY_FETCH=1 node tools/noname-registry/import.mjs "$NONAME_REPO" "$NONAME_SRC" "$PRIVATE/registry-legacy.json" "$PRIVATE/legacy.csv"
+          GIT_NO_LAZY_FETCH=1 node tools/noname-registry/closure.mjs "$NONAME_REPO" "$NONAME_SRC" "$PRIVATE/closure.json"
+          GIT_NO_LAZY_FETCH=1 node --expose-internals tools/noname-voice/noname-media-index.cjs "$NONAME_REPO" "$PRIVATE/media.json" 8bacf20aa4be118c50b573678a53b12bf7e34280 --user-attested-skill-die
+          OPENSHA_ACORN="$PWD/tools/noname-ir/node_modules/acorn" node tools/noname-qa/map.mjs "$NONAME_REPO" "$NONAME_SRC" "$PRIVATE/legacy.csv" "$PRIVATE/generated.ts" "$PRIVATE/result"
+          cd "$PRIVATE"
+          sha256sum -c <<'PINS'
+          050fcff9694a101857607bb57584b234e1996a1fa40d2c4a154c256dc169ca41  registry.json
+          ca43ccb84268775fa49921d79df7c2d6b4c6a5d535c3c805824b5f1053494d15  registry-legacy.json
+          db669155c88bff5a63a69fdf521e46f9f9288dfcc122d9e96bfdf7618885d0ee  closure.json
+          12dbd72114248155c5464753810bf815355efe131a4cbb4c62217cb8b76ad3ba  media.json
+          573abe064a4f58f8ace0926307cadd7d805af4159484a1606b54a852cf23a2b5  result/catalog.private.json
+          PINS
+      - name: Actual unified private joins and rejection controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          export CATALOG="$PRIVATE/result/catalog.private.json" LOWERING="$PWD/tools/noname-native/lowering-receipt.json" DIFFERENTIAL="$PWD/tools/noname-native/differential-receipt.json" REGISTRY="$PRIVATE/registry-legacy.json" CORPUS="$PRIVATE/corpus.json" MEDIA="$PRIVATE/media.json" HISTORICAL="$PRIVATE/historical.json" BATCH="$PRIVATE/batch.json" REGISTRYCANONICAL="$PRIVATE/registry.json" CLOSURE="$PRIVATE/closure.json"
+          node --input-type=module - <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          import {sha256,joinHistorical} from './tools/noname-qa/evidence-contract.mjs';
+          import {batchReadiness} from './tools/noname-qa/batch-admission.mjs';
+          import {attachClosure} from './tools/noname-qa/closure-join.mjs';
+          const inputs=keys=>Object.fromEntries(keys.map(k=>[k,fs.readFileSync(process.env[k.toUpperCase()])]));
+          const pin=i=>Object.fromEntries(Object.entries(i).map(([k,v])=>[k,sha256(v)]));
+          const write=(path,x)=>fs.writeFileSync(path,JSON.stringify(x,null,2)+'\n');
+          const h=inputs(['catalog','lowering','differential']);const hp=pin(h);
+          assert.equal(hp.lowering,'a33a92b9a4f595847889965b59f1a5f3c764ed154b8e0d0c87b97e1791f130d0');
+          assert.equal(hp.differential,'2b8c479192a7121d60eb2fecdad13cefd4135d8cda8ad3b7501c731f9f3b25ad');
+          write(process.env.HISTORICAL,joinHistorical(h.catalog,h.lowering,h.differential,hp));
+          assert.equal(sha256(fs.readFileSync(process.env.HISTORICAL)),'9f6a68eefb1b1c5a17653524f4f072b305a31a9909b395a164c3fcd49d4c68b8');
+          const i=inputs(['catalog','registry','corpus','media','historical','lowering']);const b=batchReadiness(i,pin(i));write(process.env.BATCH,b);
+          assert.deepEqual(b.summary,JSON.parse(fs.readFileSync('tools/noname-qa/batch-receipt.json')).summary);
+          const c=inputs(['batch','catalog','registry','registryCanonical','corpus','closure']);const t=attachClosure(c,pin(c));
+          assert.deepEqual(t.summary,JSON.parse(fs.readFileSync('tools/noname-qa/closure-receipt.json')).summary);
+          console.log('EXACT_UNIFIED_SUMMARIES',JSON.stringify({heroes:t.summary.heroes,closureNodes:t.summary.closureNodes,compiledSyntax:b.summary.topSyntax,wholeHeroAccepted:t.summary.wholeHeroAccepted,programReady:t.summary.programReady,actualPlayback:b.summary.actualPlayback,regeneratedCorpusSha256:pin(i).corpus}));
+          JS
+          node --test tools/noname-qa/evidence-contract.test.mjs
+          node --test tools/noname-qa/batch-admission.test.mjs
+          node --test tools/noname-qa/closure-join.test.mjs
+          node --test tools/noname-bridge/journal.test.mjs
+      - name: Actual muted Chromium graph only on original non-musical synthetic fixture
+        shell: bash
+        env:
+          REQUIRE_CHROME: '1'
+          REQUIRE_FFMPEG: '1'
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null || ! ffmpeg -hide_banner -encoders 2>/dev/null | grep -F libmp3lame >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version
+          node --test tools/noname-voice/noname-local-voice-gate.test.cjs
+          node --test tools/noname-voice/noname-local-voice-browser.test.cjs
+          git diff --exit-code HEAD
