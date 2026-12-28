@@ -1,0 +1,46 @@
+name: Noname choice journal and fixed source anchors
+on:
+  push:
+    branches: ['dot/noname-choice-journal-final-ci']
+    paths: ['.github/workflows/noname-choice-journal-final.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: b91e54ffbf853452bdfaf3e3ec68022816bb0ccf
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: tools/noname-bridge
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Actual original bridge contract
+        run: |
+          test "$(git rev-parse HEAD)" = 'b91e54ffbf853452bdfaf3e3ec68022816bb0ccf'
+          git rev-parse HEAD 'HEAD^{tree}'
+          grep -F '.concat("tools/noname-bridge/journal.test.mjs")' tools/ci.mjs
+          node --test tools/noname-bridge/journal.test.mjs
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: libnoname/noname
+          ref: 8bacf20aa4be118c50b573678a53b12bf7e34280
+          path: native-source
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /apps/core/noname/library/element/gameEvent.ts
+            /apps/core/noname/library/element/GameEvent/GameEventManager.ts
+            /apps/core/noname/library/element/player.js
+            /apps/core/noname/library/element/content.ts
+            /apps/core/noname/library/element/card.js
+      - name: Verify source pins only, not native execution
+        run: node tools/noname-bridge/verify-upstream.mjs native-source
+      - name: Verify tracked source unchanged
+        run: git diff --exit-code HEAD
