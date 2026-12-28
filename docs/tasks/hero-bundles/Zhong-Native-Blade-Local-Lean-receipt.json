@@ -1,0 +1,87 @@
+{
+  "scope": "Independent native Blade local chain only, not main Kernel proof; source evidence exact.",
+  "priorHostReceipt": "01d799cd3ff18148fe8af78dd0ffc0c5c3f62484",
+  "proof": {
+    "head": "3278de226eb0f854e967b7273ab644616f6c742b",
+    "run": 52194023905,
+    "job": 161400164993,
+    "actual": 9,
+    "negative": 21,
+    "crossRejected": 1,
+    "actualSource": "8d1d9975f71cdb0e96c8b256f232c84ea7b5ec39"
+  },
+  "threeHost": {
+    "head": "cd979ecb80f5141e762af33b603e0a50661396f6",
+    "run": 52194248360,
+    "job": 161400867917,
+    "actual": 13,
+    "negative": 25,
+    "crossRejected": 1,
+    "nonspade": true
+  },
+  "nonspadeExactFrame": {
+    "head": "c77a9f48c8e5a17b98f9e8adbdd5e941e7413bf9",
+    "run": 52194069750,
+    "job": 161400316173,
+    "seed": 8,
+    "revision": 66,
+    "choice": 1,
+    "card": 21,
+    "suit": "♣",
+    "actualTransfers": [
+      {
+        "id": 21,
+        "src": 19,
+        "dst": 2,
+        "bottom": false
+      },
+      {
+        "id": 21,
+        "src": 2,
+        "dst": 1,
+        "bottom": false
+      },
+      {
+        "id": 1,
+        "src": 2,
+        "dst": 1,
+        "bottom": false
+      }
+    ],
+    "actualHealth": [
+      [
+        {
+          "kind": 0,
+          "amount": 1
+        }
+      ],
+      [],
+      [],
+      [],
+      []
+    ],
+    "actualEvents": [
+      {
+        "type": "play",
+        "actor": 4,
+        "card": 21,
+        "target": 0,
+        "seq": 127,
+        "turn": 7
+      },
+      {
+        "type": "damage",
+        "actor": 0,
+        "source": 4,
+        "amount": 1,
+        "nature": "normal",
+        "seq": 128,
+        "turn": 7
+      }
+    ],
+    "afterPrompt": "play",
+    "actualTerminal": 181
+  },
+  "remaining": "Third local Lean pending at e959143ed7b082b03f176ecd0cfd63ddbdfb37c3. Main integration absent. Other native launch forms and unobserved complex interactions retain hold.",
+  "registered": false
+}
