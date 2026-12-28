@@ -1,0 +1,30 @@
+name: Actual Xiang Chong equipped and empty-hand edge
+on:
+  push:
+    branches: [coord/xiangchong-equipment-edge-probe-ci]
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 62a7fad46b3b5f7018e4357a57991c0d7b4dfc06
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24.22.3
+      - name: Bounded genuine legal equipment-source choices
+        shell: bash
+        run: |
+          git rev-parse HEAD 'HEAD^{tree}'
+          test "$(git rev-parse HEAD)" = "62a7fad46b3b5f7018e4357a57991c0d7b4dfc06"
+          node --experimental-strip-types tools/probe-xc-native.mjs --gear
