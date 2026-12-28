@@ -1,0 +1,788 @@
+{
+  "unit_key": "msgs-570",
+  "versionKey": "msgs-570-classic",
+  "name": "王甫赵累",
+  "owner": "H1",
+  "batch": "C17 / 19",
+  "version": "经典",
+  "faction": "蜀",
+  "sex": "男",
+  "hp": 4,
+  "maxHp": 4,
+  "taskId": "3c942e4ba9bd608755ced56eff63e5c3daca21bf005d5edb5d46493905eae2ea",
+  "claim": "1ed89c71ce65736e47524d1f",
+  "coordinationCommit": "1f28ccb5fb316242e469e83205d06413fa2578e4",
+  "handoff": "55ed2beb67bb6e296c0f19348e26fa27b57b864a",
+  "source": "https://wiki.biligame.com/msgs/王甫赵累",
+  "revision": 35257,
+  "sourceUrl": "https://wiki.biligame.com/msgs/?curid=570",
+  "sourceHtmlSha256": "5a61e486b98249b3927eb046907210e947e4bf853a639a8d88e2fffe6f700287",
+  "targetModes": {
+    "identity": "身份 fa-check，四人、八人隔离试验",
+    "ranked": "未核得现行赛季资格，关闭",
+    "enabled": []
+  },
+  "history": "王甫字国山，广汉郪人，曾在荆州任议曹从事。赵累是关羽麾下的都督。荆州失守，吴军在章乡截住关羽一行，赵累与关羽父子一同被俘。王甫后来随刘备东征，夷陵兵败时遇害。",
+  "historyKind": "据《三国志·蜀书·杨戏传》及《吴书·潘璋传》原创撰写",
+  "skills": [
+    {
+      "skillId": "sk-612",
+      "title": "殉义",
+      "source": "https://wiki.biligame.com/msgs/殉义",
+      "revision": 25344,
+      "sourceHtmlSha256": "4c6d4ee0b052de08a95429a07b5ad24eeb11d1cfc8b7e0143046fbcb289a26ad",
+      "role": "printed",
+      "branches": [
+        "mark",
+        "replace",
+        "draw",
+        "discard"
+      ],
+      "cases": [
+        "[msgs-570-classic-sk-612] 殉义 mandatory opening, exact version, actor and revision",
+        "[msgs-570-classic-sk-612] 殉义 both source directions, damage after armor, exactly once",
+        "[msgs-570-classic-sk-612] 殉义 mutual hits, unrelated damage, HP loss and full prevention do not trigger",
+        "[msgs-570-classic-sk-612] 殉义 victim mirror, no source, private forced payment and restore",
+        "[msgs-570-classic-sk-612] 殉义 death, decline, replacement and old receipt invalidation",
+        "[msgs-570-classic-sk-612] 殉义 no payment from empty zones and no reassignment on unrelated death"
+      ],
+      "identityEvent": "四人种子 0 及八人种子 0、2 均实触发四分支",
+      "playback": "待录音与实播",
+      "module": "engine/abilities/wz.ts"
+    }
+  ],
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-570-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "选将后首次公开",
+      "subtitle": "荆州的舆图摊开了，请都督指一条进军的路。",
+      "workOrder": "msgs-570-classic-intro",
+      "take": 1,
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-570-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "阵亡",
+      "subtitle": "那边的烽火，怎么也熄了……",
+      "workOrder": "msgs-570-classic-death",
+      "take": 1,
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-570-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "胜利",
+      "subtitle": "渡口已定，快去接应后队！",
+      "workOrder": "msgs-570-classic-win",
+      "take": 1,
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-570-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "落败",
+      "subtitle": "给弟兄们留条退路，我来断后。",
+      "workOrder": "msgs-570-classic-loss",
+      "take": 1,
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-570-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "平局",
+      "subtitle": "今夜各守一岸，明日再议。",
+      "workOrder": "msgs-570-classic-draw",
+      "take": 1,
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-570-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "mark",
+        "skillId": "sk-612"
+      },
+      "trigger": "确认初选",
+      "subtitle": "你守水关，我护粮道。",
+      "workOrder": "msgs-570-classic-sk-612-mark",
+      "take": 1,
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-570-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "replace",
+        "skillId": "sk-612"
+      },
+      "trigger": "确认改选",
+      "subtitle": "旧旗交给你，咱们接着守。",
+      "workOrder": "msgs-570-classic-sk-612-replace",
+      "take": 1,
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-570-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "draw",
+        "skillId": "sk-612"
+      },
+      "trigger": "另一方摸牌",
+      "subtitle": "前军得手，辎重也送到了！",
+      "workOrder": "msgs-570-classic-sk-612-draw",
+      "take": 1,
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-570-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "discard",
+        "skillId": "sk-612"
+      },
+      "trigger": "另一方确认弃牌",
+      "subtitle": "卸下行装，赶去救援！",
+      "workOrder": "msgs-570-classic-sk-612-discard",
+      "take": 1,
+      "approved": false
+    }
+  ],
+  "art": {
+    "filePage": "https://wiki.biligame.com/msgs/文件:王甫赵累-经典形象.jpg",
+    "handoffSha256": "95a096f0c89a5c1b4d5c7c6ec3b0cde4f9be7f3b0361569db696e86b6390a50e",
+    "referenceSha256": "95a096f0c89a5c1b4d5c7c6ec3b0cde4f9be7f3b0361569db696e86b6390a50e",
+    "referenceBasis": "仅据 #19 文件交接摘要，未下载原画。交接记录未附改编、分层或分发许可。",
+    "license": "未获改编和分发授权",
+    "portrait": null,
+    "layers": null,
+    "slot112x160": null,
+    "comparison": "未执行"
+  },
+  "recording": {
+    "authorized": false,
+    "files": [],
+    "clarity": "无录音，未试听",
+    "eventPlayback": "未核得原录音使用与分发授权，未下载或生成录音。实际发声、取消、隐私及读档不重播均待实测。"
+  },
+  "module": "engine/abilities/wz.ts",
+  "test": [
+    "tests/wz.test.ts"
+  ],
+  "proof": "formal/WangFuZhaoLei.lean",
+  "evidence": "../H1-19.md",
+  "trial": {
+    "versionKey": "msgs-570-classic",
+    "seats": 8,
+    "seed": 0,
+    "owner": 5,
+    "steps": 276,
+    "result": "主忠",
+    "events": [
+      {
+        "at": 9,
+        "seq": 18,
+        "target": 0,
+        "versionKey": "msgs-570-classic",
+        "skillId": "sk-612",
+        "sourceId": "printed",
+        "branchId": "mark"
+      },
+      {
+        "at": 59,
+        "seq": 115,
+        "target": 0,
+        "versionKey": "msgs-570-classic",
+        "skillId": "sk-612",
+        "sourceId": "printed",
+        "branchId": "draw"
+      },
+      {
+        "at": 107,
+        "seq": 229,
+        "target": 0,
+        "versionKey": "msgs-570-classic",
+        "skillId": "sk-612",
+        "sourceId": "printed",
+        "branchId": "discard"
+      },
+      {
+        "at": 208,
+        "seq": 477,
+        "target": 5,
+        "versionKey": "msgs-570-classic",
+        "skillId": "sk-612",
+        "sourceId": "printed",
+        "branchId": "discard"
+      },
+      {
+        "at": 223,
+        "seq": 531,
+        "target": 0,
+        "versionKey": "msgs-570-classic",
+        "skillId": "sk-612",
+        "sourceId": "printed",
+        "branchId": "discard"
+      },
+      {
+        "at": 240,
+        "seq": 588,
+        "target": 0,
+        "versionKey": "msgs-570-classic",
+        "skillId": "sk-612",
+        "sourceId": "printed",
+        "branchId": "discard"
+      },
+      {
+        "at": 241,
+        "seq": 592,
+        "target": 5,
+        "versionKey": "msgs-570-classic",
+        "skillId": "sk-612",
+        "sourceId": "printed",
+        "branchId": "discard"
+      },
+      {
+        "at": 244,
+        "seq": 601,
+        "target": 5,
+        "versionKey": "msgs-570-classic",
+        "skillId": "sk-612",
+        "sourceId": "printed",
+        "branchId": "discard"
+      },
+      {
+        "at": 248,
+        "seq": 609,
+        "target": 1,
+        "versionKey": "msgs-570-classic",
+        "skillId": "sk-612",
+        "sourceId": "printed",
+        "branchId": "replace"
+      },
+      {
+        "at": 253,
+        "seq": 616,
+        "target": 1,
+        "versionKey": "msgs-570-classic",
+        "skillId": "sk-612",
+        "sourceId": "printed",
+        "branchId": "discard"
+      }
+    ],
+    "saveSha256": "1ed3e24f2c84890feb8591b7ae9a233797716e1f7dd084afc9ad803aff4c410d",
+    "traceSha256": "43c803bcdfc421df9d11bd3cef1da6e7fb29f0843e40caba46deb59c12604fe3"
+  },
+  "additionalTrials": [
+    {
+      "versionKey": "msgs-570-classic",
+      "seats": 8,
+      "seed": 1,
+      "owner": 1,
+      "steps": 250,
+      "result": "反贼",
+      "events": [
+        {
+          "at": 9,
+          "seq": 18,
+          "target": 0,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "mark"
+        },
+        {
+          "at": 140,
+          "seq": 302,
+          "target": 0,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "discard"
+        },
+        {
+          "at": 176,
+          "seq": 388,
+          "target": 1,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "discard"
+        },
+        {
+          "at": 177,
+          "seq": 390,
+          "target": 1,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "discard"
+        },
+        {
+          "at": 195,
+          "seq": 453,
+          "target": 0,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "discard"
+        },
+        {
+          "at": 213,
+          "seq": 492,
+          "target": 0,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "draw"
+        },
+        {
+          "at": 219,
+          "seq": 509,
+          "target": 0,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "discard"
+        },
+        {
+          "at": 224,
+          "seq": 519,
+          "target": 0,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "draw"
+        }
+      ],
+      "saveSha256": "9bb332965f858aa22c0a8e828b4616b17c8da33eccf8de68639785c8a127bc68",
+      "traceSha256": "e8c9e9ede8b32761baf063744c50fa22469e505ec51845740b5b37c5408b13f7"
+    },
+    {
+      "versionKey": "msgs-570-classic",
+      "seats": 8,
+      "seed": 2,
+      "owner": 1,
+      "steps": 502,
+      "result": "主忠",
+      "events": [
+        {
+          "at": 9,
+          "seq": 18,
+          "target": 0,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "mark"
+        },
+        {
+          "at": 21,
+          "seq": 34,
+          "target": 1,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "draw"
+        },
+        {
+          "at": 36,
+          "seq": 59,
+          "target": 1,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "discard"
+        },
+        {
+          "at": 88,
+          "seq": 141,
+          "target": 1,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "discard"
+        },
+        {
+          "at": 113,
+          "seq": 197,
+          "target": 1,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "discard"
+        },
+        {
+          "at": 127,
+          "seq": 227,
+          "target": 1,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "discard"
+        },
+        {
+          "at": 164,
+          "seq": 295,
+          "target": 2,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "replace"
+        },
+        {
+          "at": 166,
+          "seq": 297,
+          "target": 2,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "discard"
+        },
+        {
+          "at": 186,
+          "seq": 337,
+          "target": 1,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "discard"
+        },
+        {
+          "at": 257,
+          "seq": 494,
+          "target": 2,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "discard"
+        },
+        {
+          "at": 258,
+          "seq": 496,
+          "target": 2,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "discard"
+        }
+      ],
+      "saveSha256": "4089dca39758eee1d772603688c1188530a956c928e2267812b34d1c44205cdf",
+      "traceSha256": "cf02d198e32eb908b365f81de52595b523d9f24b59dfe9bbcc93fb3add148814"
+    },
+    {
+      "versionKey": "msgs-570-classic",
+      "seats": 4,
+      "seed": 0,
+      "owner": 2,
+      "steps": 229,
+      "result": "主忠",
+      "events": [
+        {
+          "at": 5,
+          "seq": 10,
+          "target": 0,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "mark"
+        },
+        {
+          "at": 38,
+          "seq": 78,
+          "target": 2,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "discard"
+        },
+        {
+          "at": 43,
+          "seq": 93,
+          "target": 2,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "draw"
+        },
+        {
+          "at": 43,
+          "seq": 95,
+          "target": 2,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "draw"
+        },
+        {
+          "at": 43,
+          "seq": 97,
+          "target": 2,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "draw"
+        },
+        {
+          "at": 64,
+          "seq": 139,
+          "target": 2,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "discard"
+        },
+        {
+          "at": 72,
+          "seq": 163,
+          "target": 2,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "draw"
+        },
+        {
+          "at": 75,
+          "seq": 173,
+          "target": 2,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "draw"
+        },
+        {
+          "at": 87,
+          "seq": 203,
+          "target": 2,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "discard"
+        },
+        {
+          "at": 96,
+          "seq": 229,
+          "target": 0,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "draw"
+        },
+        {
+          "at": 101,
+          "seq": 246,
+          "target": 3,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "replace"
+        }
+      ],
+      "saveSha256": "aa664ac342ace35d11c86e5bf6cf9e3e1f66b4ae175e8e5366b1662d49363327",
+      "traceSha256": "e39b19ea3dc5078246194904b91bfb5bec06118fad3b0439b60c8bf66cc557af"
+    },
+    {
+      "versionKey": "msgs-570-classic",
+      "seats": 4,
+      "seed": 1,
+      "owner": 0,
+      "steps": 130,
+      "result": "主忠",
+      "events": [
+        {
+          "at": 5,
+          "seq": 10,
+          "target": 1,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "mark"
+        },
+        {
+          "at": 20,
+          "seq": 50,
+          "target": 0,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "draw"
+        },
+        {
+          "at": 76,
+          "seq": 170,
+          "target": 2,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "replace"
+        },
+        {
+          "at": 96,
+          "seq": 208,
+          "target": 2,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "discard"
+        },
+        {
+          "at": 117,
+          "seq": 249,
+          "target": 2,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "discard"
+        }
+      ],
+      "saveSha256": "0f45f3746ac82d87ad0264f57c502c02042921295f291d70f959d24481a4c91c",
+      "traceSha256": "6cededa6b33e95c279316992606c6b4098888fcc3eb0066a42437487d6940df8"
+    },
+    {
+      "versionKey": "msgs-570-classic",
+      "seats": 4,
+      "seed": 2,
+      "owner": 0,
+      "steps": 158,
+      "result": "主忠",
+      "events": [
+        {
+          "at": 5,
+          "seq": 10,
+          "target": 1,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "mark"
+        },
+        {
+          "at": 18,
+          "seq": 37,
+          "target": 1,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "draw"
+        },
+        {
+          "at": 18,
+          "seq": 39,
+          "target": 1,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "draw"
+        },
+        {
+          "at": 34,
+          "seq": 69,
+          "target": 0,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "draw"
+        },
+        {
+          "at": 72,
+          "seq": 154,
+          "target": 0,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "draw"
+        },
+        {
+          "at": 77,
+          "seq": 160,
+          "target": 0,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "draw"
+        },
+        {
+          "at": 83,
+          "seq": 175,
+          "target": 0,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "discard"
+        },
+        {
+          "at": 136,
+          "seq": 292,
+          "target": 3,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "replace"
+        }
+      ],
+      "saveSha256": "a93a45a9c3aa0483430769ebe1792ee6dd56e8d047a2ab60a39a48c21a502b7d",
+      "traceSha256": "2c16d842affce808aa278e9fcb6b59c8908606905a1703539985e63408818606"
+    },
+    {
+      "versionKey": "msgs-570-classic",
+      "seats": 4,
+      "seed": 3,
+      "owner": 0,
+      "steps": 93,
+      "result": "主忠",
+      "events": [
+        {
+          "at": 5,
+          "seq": 10,
+          "target": 1,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "mark"
+        },
+        {
+          "at": 38,
+          "seq": 80,
+          "target": 1,
+          "versionKey": "msgs-570-classic",
+          "skillId": "sk-612",
+          "sourceId": "printed",
+          "branchId": "discard"
+        }
+      ],
+      "saveSha256": "78f9440f4e886dbf947bc19785f2121b540b8aa83dfe3a0dbacb84c3b02bf433",
+      "traceSha256": "f03e6bb9a23ed9fa09af3a96f7cf3d16c5d284900f73e96e91254a530773ee55"
+    }
+  ],
+  "restore": "每次殉义询问、每分支首次触发和终局恢复一致，拒绝错误场景。",
+  "lean": "7 局 1638 步，TS 和 Lean 拒绝 7 条篡改前缀",
+  "pending": "正式接线、复杂时序复核、音画授权与分层、实际播放和独立签收",
+  "integrated": "未注册",
+  "independent_review": "待复核",
+  "approved": false,
+  "evidenceCommit": "e9e339f2ed3aa49d77dbffc0f16362b80bd2a12c"
+}
