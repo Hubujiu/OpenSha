@@ -1,0 +1,612 @@
+{
+  "schema": "opensha-noname-browser-replay-source/1",
+  "commit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+  "tree": "295b698d6407be077fbb1d3b25c6d5237e4f1490",
+  "files": [
+    {
+      "path": "apps/core/noname.js",
+      "blob": "433ddac2ae41aaf1a41f51e60d7dfbcc47bd2b41",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/ai/basic.js",
+      "blob": "2b1bf95e74fce39aef333433e6853c5beb380d66",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/ai/index.js",
+      "blob": "bc54eada95521d93d2c0b01720cd9b269e593348",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/entry.ts",
+      "blob": "eb397bf4570ca2369c83cef98ed3112c51e7c560",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/game/PauseManager.ts",
+      "blob": "75f1380040bee60c9970df861ecc1cff8df617c3",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/game/check.js",
+      "blob": "34e2315a35b3ff3251e9daee8f35a52e7867783e",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/game/connect-url.js",
+      "blob": "e9423429e1463f40430bf9e4801f5d61ab30b97c",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/game/dynamic-style/index.js",
+      "blob": "baf51d907aa563c66b988a0d704958e7c38d3701",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/game/index.js",
+      "blob": "4104a4ef8ca604094676ee3479e897dfd142ff3c",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/game/promises.js",
+      "blob": "01a655af2cf03d1eb26df4b17b68723211729b58",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/get/audio.ts",
+      "blob": "17e7ec78b752ac10f7fdec8511e6b4bdd00cb548",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/get/index.js",
+      "blob": "2aa678d3d8be792ec9972784fe00c9f9192797b5",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/get/is.js",
+      "blob": "f0f0acf4727ad6d39f80b43f2843c762437ace25",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/get/pinyins/index.js",
+      "blob": "88d5fe83bbbd213aa79fb9271a5fbc9f4cf46b2f",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/get/pinyins/noname-dict.js",
+      "blob": "3d2ac4bf29fb5deabd81ea1cf49f77702e899028",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/get/promises.ts",
+      "blob": "1cb2ae49fbbd0e3b0291a7541451f348fc5df1da",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/init/browser.js",
+      "blob": "10da4f224293fbac1242edd2f120ffb4151719a5",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/init/compatible.js",
+      "blob": "34c004513d8e7111aac9288bbee4fc4e36ca6237",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/init/cordova.js",
+      "blob": "d1c342aff7aa08a633a42ecd4870a602f0225fab",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/init/import.ts",
+      "blob": "469aec77e5f64ee8f8f3f57757c0d3a9508e2171",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/init/index.ts",
+      "blob": "60c482a4c2307dddf9243f9de8d18424d2b16517",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/init/loading.ts",
+      "blob": "7aca001e9fdc146c6ebd79afa386889c79b6d391",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/init/node.js",
+      "blob": "69556d5a798b797e6a8d474a35fdbd720586b5b1",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/init/onload/OnloadSplash.vue",
+      "blob": "884d8d945f461093a47ea9fc3051c6df8bcc6963",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/init/onload/default-splash.ts",
+      "blob": "d5ca2bea5c31d83e24f54342f743d7552d572ed9",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/init/onload/index.ts",
+      "blob": "803bc2fd45e90fc2679f7a106e4a22d108f91355",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/init/onload/onload-splash.d.ts",
+      "blob": "1f4cf158ecca865368bd260e0d39ebd02b4b7c0f",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/init/onload/wide-splash.ts",
+      "blob": "9cc90fd6658ae95f4779d520919a2e513449f99a",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/init/polyfill.ts",
+      "blob": "dc294b901be574894ebb731b19ebdd0cd7e98d44",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/library/announce/index.js",
+      "blob": "ccea021db1b204550dbaaea3781f89e4405a177a",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/library/cache/cacheContext.js",
+      "blob": "581e9db598b20e8c3db52b3b2d886871d20df924",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/library/cache/childNodesWatcher.js",
+      "blob": "c07d0f66bce6fcefce0bc77afa9cd3014740bab7",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/library/element/GameEvent/GameEventManager.ts",
+      "blob": "e4794554f55676e28ba401bdac876f5f6b1d08dc",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/library/element/GameEvent/compilers/ArrayCompiler.ts",
+      "blob": "284eb4e6a2bb4d5045597b40f2e4f4c14e44c303",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/library/element/GameEvent/compilers/AsyncCompiler.ts",
+      "blob": "03b5a09e3e0a97291a5127f9c37aaaff42d8782e",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/library/element/GameEvent/compilers/ContentCompiler.ts",
+      "blob": "65ba47ca9db78de8cfdfaa548a7853beda3237af",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/library/element/GameEvent/compilers/ContentCompilerBase.ts",
+      "blob": "c7cdc6a08943539f4c299cca9f373dfba826460b",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/library/element/GameEvent/compilers/IContentCompiler.ts",
+      "blob": "2f1482240cbc15e59a8954ca9c235ddc9ba52029",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/library/element/GameEvent/compilers/StepCompiler.ts",
+      "blob": "254fce8da89d62706eb29f502e37024e84060d3c",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/library/element/Player/type.d.ts",
+      "blob": "41e58fc7145bc0b0ec5fdd77448341d78dd96bee",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/library/element/button.js",
+      "blob": "0a670aaf422f68f89bc258fc837e16ae93146542",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/library/element/card.js",
+      "blob": "f101821002820ae957b9fd87f3297a8f2ee54713",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/library/element/character.js",
+      "blob": "aae6e2777f8a58b9eb049744475132e1f9d6963e",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/library/element/client.js",
+      "blob": "46b9e08545bf619b2754d6968ba212630f020df0",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/library/element/content.ts",
+      "blob": "b8bbd780a0085f8d6a9ae54787bf9583e8633bc0",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/library/element/control.js",
+      "blob": "580fedb51cf97455aa7d6954eb94094ca4feeb40",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/library/element/dialog.js",
+      "blob": "c5220ee9423b4909851accb9ffc5269e4e18ff95",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/library/element/gameEvent.ts",
+      "blob": "c5282df24855b47bd60eaf3774230a2ffbabc640",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/library/element/index.js",
+      "blob": "1ca99504ed5dfd0ce04f80228cd49bde2542c1b6",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/library/element/nodeWS.js",
+      "blob": "b54cc5a48a7afb389d9484ac95aaa3f86ae47ff6",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/library/element/player.js",
+      "blob": "4351b4824b6c4b7128d1009d9c981271734c78fe",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/library/element/vcard.js",
+      "blob": "451a9d3481dd58c853e4ffb47298a22a9178ef34",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/library/experimental/index.js",
+      "blob": "5ecb73807b3ca9beeef9013e316ea9bc324970a0",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/library/experimental/symbol.js",
+      "blob": "254507782cb1e4b2b74d180bb7182d87377381d8",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/library/fs/adapter.ts",
+      "blob": "21a5b7d5e33356756c9c18f9430bc62f46d1c42c",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/library/fs/errors.ts",
+      "blob": "1e12b5267460c66916a11f46e736574e1e4a7422",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/library/fs/handle.ts",
+      "blob": "f28bb3c9b0ac330893737e997d5c56526eeea933",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/library/fs/index.ts",
+      "blob": "0cf1c09d80edee46d1eca7b2ddd4f6a9a3b2cba6",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/library/fs/legacy.ts",
+      "blob": "b7bdccfbdbc95788e6607444f29e0710398cfe98",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/library/fs/types.ts",
+      "blob": "259f37b67490fd846f964bd60309f87b7f9879b9",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/library/help/GamePoptip.vue",
+      "blob": "fe462606d0bdbaf8f3ac2bac38c29badb8e73d58",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/library/help/about-game.ts",
+      "blob": "62bcb519c878f9eacb76ef5aba08549cbe512b77",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/library/help/game-api.ts",
+      "blob": "8801988f1be8f84e2e4e6cb61346ab45d8b7ff73",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/library/help/game-controls.ts",
+      "blob": "84dfdb47987178c26bdf5293c5f298a2b6b1705d",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/library/help/index.ts",
+      "blob": "3d424bdc9cd720692a7d91c51f021f08a461e9c9",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/library/hooks/index.ts",
+      "blob": "f67eddebeb6d3402e36714478d35798012605f99",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/library/index.js",
+      "blob": "7f87dd7b19c2ab8d5e029d61e127353fdd0b81d5",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/library/init/index.js",
+      "blob": "a21d9447b2fc07a109e82006d67b1c9891fcbd38",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/library/init/promises.js",
+      "blob": "3c2ac87c712852c9c51719433539aab030ef4392",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/library/poptip.js",
+      "blob": "dbb5b1ea59d11a20caf42d1a1f78edb9358c2ad4",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/library/skill.js",
+      "blob": "7076548d0e1425b8e74feb476b4fc718ac3ad46a",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/library/update-urls.js",
+      "blob": "f3d6b465f924f86462fe8142162cc09465169dda",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/library/update.js",
+      "blob": "02cfc3f50aaf50e8c3584022e6f966f3af9bb6dd",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/library/zhanfa.js",
+      "blob": "b961508e8daa66596c448fec0a66491ed4c17f94",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/status/index.js",
+      "blob": "95bbc82d7fee8702ada549125b227313a93315a9",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/ui/click/index.js",
+      "blob": "add63cd56ed5e2cfdac0ad15ced73e30c7e1b2a0",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/ui/create/editor.js",
+      "blob": "cdbef4ac1b0d2e9f801353f4c25331dd7af3ba86",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/ui/create/index.js",
+      "blob": "a3cf0648a0d8760e0874b1398051eba0222c0d51",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/ui/create/menu/index.js",
+      "blob": "91a3b39f3dc1c0b5b20bff4c3716a21ec3b829a7",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/ui/create/menu/new.js",
+      "blob": "715b1fef3d1a7c2e94de19d56ad8aab89418557e",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/ui/create/menu/nonameConfig.js",
+      "blob": "90240c38447b2fef34f1005274a078d0f5702902",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/ui/create/menu/pages/cardPackMenu.js",
+      "blob": "72be47ba609444921ce4f501b9cf5818d86c4743",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/ui/create/menu/pages/characterPackMenu.js",
+      "blob": "66c5e75ea9794cc1073851e9127079dfa868440e",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/ui/create/menu/pages/exetensionMenu.js",
+      "blob": "435bc99aff6ffe1d6d9b98ce87b2e95e1010c083",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/ui/create/menu/pages/optionsMenu.js",
+      "blob": "8966def89be75bbf02985a05525658fb0690c467",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/ui/create/menu/pages/otherMenu.js",
+      "blob": "73c8635d86510506b8cc18e6ce58538bc499c41f",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/ui/create/menu/pages/startMenu.js",
+      "blob": "b533fc968359f2ae193e33e5a332a8a502bfdd47",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/ui/create/menu/startMenu.js",
+      "blob": "6288821fc4b16250f857f8d8ea39039ea503f15d",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/ui/create/menu/views/index.vue",
+      "blob": "97a255fa180d3d86c9fb36cae29b7aca37d3e9d0",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/ui/index.js",
+      "blob": "106feab24af2ea92c2d0614faaefa6aac6f402a1",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/util/config.js",
+      "blob": "15e3fa5660da42a7856e1374d0badc4fb32106ec",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/util/error.ts",
+      "blob": "76004f5e42b5dd91f83901985bfdc7ccdfbc764c",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/util/index.js",
+      "blob": "976ae8f53e9bb3172897bfb456d0431052722a12",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/util/meta.ts",
+      "blob": "9945b57d249ff8b2e1ab34e85d202cbeee9d482d",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/util/pagination.js",
+      "blob": "427f848a58717aeda5f758466c7c20c563783983",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/util/sandbox.ts",
+      "blob": "0414fea78220e8378a8379fe1db42b85e3507c18",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/util/sandbox/error.ts",
+      "blob": "249d40d0e560649f54e4f9087127f30dff8c01d9",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/util/sandbox/initRealms.js",
+      "blob": "723bc4629d143241ad4b0484ed8a119c7853d873",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/util/sandbox/sandbox.js",
+      "blob": "81e749f19952e33c82d7a7259514ac63d465d17e",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/util/sandbox/security.js",
+      "blob": "08f687bc52342ede6bd39e3102d66d8c269309e3",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/noname/util/utils.ts",
+      "blob": "9de5c6c84778925efe1b22837c86fc156137a5ee",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/package.json",
+      "blob": "c21d4d26f2ddfdfa6104805efd9a5b24e9957a61",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/pnpm-lock.yaml",
+      "blob": "eb7da8c2f78f4a185348a581c33d622cdd31fb26",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/tsconfig.json",
+      "blob": "18247b227017513ecc3f97fa7f917cf33296e439",
+      "mode": "100644"
+    },
+    {
+      "path": "apps/core/vite.config.ts",
+      "blob": "c9f23f1d8bb75b2934e458184e82a9d43f44dfdd",
+      "mode": "100644"
+    },
+    {
+      "path": "package.json",
+      "blob": "18466f9e7e479c6d986ff25ebfb7f8d50d87ec47",
+      "mode": "100644"
+    },
+    {
+      "path": "packages/fs/package.json",
+      "blob": "de8fe9e05ec773b9558d50db44e226cdca11a54c",
+      "mode": "100644"
+    },
+    {
+      "path": "packages/fs/pnpm-lock.yaml",
+      "blob": "4d2ee2184f3e5ee438390cb02f790343e5e53118",
+      "mode": "100644"
+    },
+    {
+      "path": "packages/fs/src/entry.ts",
+      "blob": "0464cbe5ae53778028872c31f3ceadefbe6e7df7",
+      "mode": "100644"
+    },
+    {
+      "path": "packages/fs/src/index.ts",
+      "blob": "7c3d8c4cae1a1ccd97a975ef7e93adb5fd0d2eda",
+      "mode": "100644"
+    },
+    {
+      "path": "packages/fs/tsup.config.ts",
+      "blob": "2c35aa21df4528c0af399aa5ffb93d5d024288c8",
+      "mode": "100644"
+    },
+    {
+      "path": "packages/jit/package.json",
+      "blob": "888ea20303e7a849ddf87380a675918466569f48",
+      "mode": "100644"
+    },
+    {
+      "path": "packages/jit/pnpm-lock.yaml",
+      "blob": "aad299b94ab5b919b2f05b0fbf6bf0a33315e930",
+      "mode": "100644"
+    },
+    {
+      "path": "packages/jit/src/entry.ts",
+      "blob": "b6c91940bee54c050608222e8bbe3119d4361a85",
+      "mode": "100644"
+    },
+    {
+      "path": "packages/jit/src/index.ts",
+      "blob": "7e61a8605ed6474945d8192a334d7ee5f977f790",
+      "mode": "100644"
+    },
+    {
+      "path": "packages/jit/src/service-worker/compile-strategy.ts",
+      "blob": "f1b2b2afdef1f570bfcf1637bca056f7b67a8aa4",
+      "mode": "100644"
+    },
+    {
+      "path": "packages/jit/src/service-worker/index.ts",
+      "blob": "2b834d0d456809fa9035e9463709d08d62847bc3",
+      "mode": "100644"
+    },
+    {
+      "path": "packages/jit/src/service-worker/ts-compiler.ts",
+      "blob": "da7cd2201ee8d1d32b755831d8dcb3026be528e3",
+      "mode": "100644"
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "blob": "4d9303fa4dcbf278091edc60b980e93d0c335586",
+      "mode": "100644"
+    },
+    {
+      "path": "pnpm-workspace.yaml",
+      "blob": "49cc5d4250f6db4338980f2eccf236a2c4c11b0c",
+      "mode": "100644"
+    },
+    {
+      "path": "tsconfig.json",
+      "blob": "69b0e1b2f2a50bdc1a8c8773ec3f52a80482b56a",
+      "mode": "100644"
+    }
+  ]
+}

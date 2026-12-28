@@ -11,6 +11,12 @@ try{
  const {Player}=await import("./noname/library/element/player.js");
  await import("./noname/init/polyfill.ts");
  const {lib}=core;
+ const replay=globalThis.__nativeReplay??null;
+ const mark=(kind,value)=>replay?.mark(kind,value);
+ const eventKeys=new WeakMap();let seq=0;
+ const key=e=>{if(!e)return null;if(!eventKeys.has(e))eventKeys.set(e,++seq);return eventKeys.get(e);};
+ const observed=([current,previous])=>mark('native-event-change',{current:key(current),previous:key(previous),currentName:current?.name??null,previousName:previous?.name??null,parent:key(current?.parent),actor:current?.player?.playerid??null});
+ if(replay)lib.announce.subscribe('Noname.Game.Event.Changed',observed);
  lib.config={...lib.config,mode:"identity",ignore_error:false,debug:false,dev:false,touchscreen:false,autoskilllist:[]};
  check(lib.element.GameEvent===GameEvent&&lib.element.Player===Player&&lib.element.content===Content,"actual native element identity mismatch");
  check(typeof GameEvent.prototype.trigger==="function"&&typeof Content.arrangeTrigger==="function"&&typeof Content.createTrigger==="function"&&typeof ContentCompiler.compile==="function","native source modules missing");
@@ -20,7 +26,8 @@ try{
   check(p instanceof Player&&p instanceof HTMLDivElement,"not an actual native DOM Player");
   return p;
  }
- async function scenario(name,{phase=true,invalidate=false,cancelIndexed=false}={}){
+ async function scenario(name,{phase=true,invalidate=false,cancelIndexed=false,randomChoice=false}={}){
+  mark("scenario-input",{name,phase,invalidate,cancelIndexed,randomChoice,seats:["A","B","C"],source:"A"});
   core.setStatus();core.setGame();const {game,_status,get}=core;
   const commits=[],choices=[],costs=[];
   const A=realPlayer("A",0,["aHigh","lastA"]),B=realPlayer("B",1,["firstB","bIndexed"]),C=realPlayer("C",2,["cOne","cTwo"]);
@@ -30,6 +37,7 @@ try{
   const commit=(skill,extra)=>async(event,trigger,player)=>{
    check(event instanceof GameEvent&&player instanceof Player,"not actual native event/player");
    commits.push({skill,owner:player.playerid,event:event.name,parent:event.parent?.name,indexed:event.indexedData??null});
+   mark("skill-commit",{skill,owner:player.playerid,event:key(event),parent:key(event.parent),indexed:event.indexedData??null});
    if(extra)extra(trigger);
   };
   const info=(skill,priority,extra={})=>({trigger:{global:"oracleTrigger"},priority,forced:true,popup:false,content:commit(skill),...extra});
@@ -41,7 +49,7 @@ try{
    cTwo:info("cTwo",1,{content:commit("cTwo",()=>{if(invalidate)C.storage.invalid=true;})}),
    bIndexed:info("bIndexed",3,{forced:false,getIndex:()=>2,async cost(event,trigger,player){
     check(event instanceof GameEvent&&player instanceof Player,"not native cost event");
-    costs.push({owner:player.playerid,indexed:event.indexedData});event.result={bool:!cancelIndexed};
+    costs.push({owner:player.playerid,indexed:event.indexedData});mark("cost-input",{owner:player.playerid,event:key(event),indexed:event.indexedData??null,accepted:!cancelIndexed});event.result={bool:!cancelIndexed};
    }})
   };
   for(const [skill,spec] of Object.entries(specs)){lib.skill[skill]=spec;lib.translate[skill]=skill;lib.translate[skill+"_info"]="Synthetic oracle input";}
@@ -52,7 +60,13 @@ try{
   C.chooseControl=function(...args){
    const event=originalChoice.apply(this,args);check(event instanceof GameEvent,"native choice event absent");
    choices.push({event:event.name,owner:this.playerid,controls:event.controls.slice(),parent:event.parent?.name});
-   event.choice=event.controls.indexOf("cTwo");equal(event.choice,1,"actual control menu");
+   if(randomChoice){
+    const before=lib.status.globalId;const choice=get.rand(0,event.controls.length-1),time=get.utc(),id=get.id();
+    mark("choice-input",{owner:this.playerid,event:key(event),controls:event.controls.slice(),index:choice,time,id,globalIdBefore:before,globalIdAfter:lib.status.globalId});event.choice=choice;
+   }else{
+    const choice=replay?.mutateInput&&name==="phase-before-source"?0:event.controls.indexOf("cTwo");
+    mark("choice-input",{owner:this.playerid,event:key(event),controls:event.controls.slice(),index:choice});event.choice=choice;equal(event.choice,1,"actual control menu");
+   }
    return event;
   };
   const rootEvent=game.createEvent("oracleRoot",false);rootEvent.source=A;rootEvent.player=B;
@@ -62,7 +76,8 @@ try{
   check(arranged.finished,"native scheduler not finished");equal(_status.eventManager.eventStack.length,0,"native event stack");
   const groups=arranged.doingList.map(g=>({owner:typeof g.player==="string"?g.player:g.player.playerid,done:g.doneList.map(i=>({skill:i.skill,owner:i.player.playerid,indexed:i.indexedData??null})),pending:g.todoList.map(i=>i.skill)}));
   const nativeHistory=_status.globalHistory[0].everything.map(e=>({name:e.name,player:e.player?.playerid??null,parent:e.parent?.name??null,index:e.result?.index??null,result:e.result==="cancelled"?"cancelled":null}));
-  return {name,phase:phase?"C":null,source:"A",groups,choices,commits,costs,nativeHistory};
+  const result={name,phase:phase?"C":null,source:"A",groups,choices,commits,costs,nativeHistory};
+  mark("scenario-trace",JSON.parse(JSON.stringify(result)));return result;
  }
  const plain=await scenario("phase-before-source");
  const changed=await scenario("recheck-and-index-cancel",{invalidate:true,cancelIndexed:true});
@@ -79,5 +94,7 @@ try{
  check(changed.nativeHistory.some(e=>e.name==="trigger"&&e.result==="cancelled"),"native cancelled result absent");
  equal(fallback.groups.map(g=>g.owner),["firstDo","A","B","C","lastDo"],"fallback groups");
  equal(committed(fallback),["firstB","aHigh","bIndexed","bIndexed","cTwo","cOne","lastA"],"fallback commits");
- emit("NATIVE_BROWSER_SCHEDULER_OK",{actual:[plain,changed,fallback],nativeModules:true,nativeDOMPlayers:true,nativeChoiceResult:true,syntheticSkillsAndScriptedControlInput:true,fullApplicationBootstrap:false});
+ const dynamic=replay?await scenario("native-rng-clock-choice",{randomChoice:true}):null;
+ if(replay)lib.announce.unsubscribe("Noname.Game.Event.Changed",observed);
+ emit("NATIVE_BROWSER_SCHEDULER_OK",{actual:[plain,changed,fallback],...(replay?{dynamic}:{}),nativeModules:true,nativeDOMPlayers:true,nativeChoiceResult:true,syntheticSkillsAndScriptedControlInput:true,fullApplicationBootstrap:false});
 }catch(e){emit("NATIVE_BROWSER_SCHEDULER_FAIL",{error:String(e),stack:String(e.stack)});}
