@@ -3,7 +3,7 @@ import type { Perspective } from "../engine/view.ts";
 import { initialHp } from "../engine/codes.ts";
 import { brush, button, gold, hp, ivory, line, panel, portrait, soft } from "./pieces.tsx";
 import { objective, skills } from "./labels.ts";
-import { groups,layoutName, layouts } from "./session.ts";
+import { PRODUCT_LAYOUT_INDEX, layouts } from "./session.ts";
 import { forms } from "../standard/contest.ts";
 import { contestHp } from "../engine/contest/opening.ts";
 import { crest } from "./contest.ts";
@@ -45,18 +45,17 @@ export function replacement(width: number, saved: string, begin: () => void, bac
   </View>;
 }
 
-export function lobby(width: number, height: number, selected: number, select: (n: number) => void, begin: () => void,
-  back: () => void, saved: string, resume: () => void, notice: string, gallery: () => void, trial: () => void) {
+export function lobby(width: number, height: number, begin: () => void,
+  back: () => void, saved: string, resume: () => void, notice: string, gallery: () => void) {
   const tiny = height < 490;
-  const layout=layouts[selected], roles=layout.identity?.roles;
-  const page=Math.floor(selected/6);
+  const roles=layouts[PRODUCT_LAYOUT_INDEX].identity!.roles;
   const gap = tiny ? 7 : height<570 ? 12 : 18;
   return <View class="flex-1 justify-center" style={{ alignItems: width > 790 ? "flex-end" : "center",
     paddingHorizontal: width > 790 ? width * .1 : 8 }}>
     <View style={{ ...panel, padding: tiny ? 12 : width<430?15:24, gap, width: Math.min(468, width - 16),
       boxShadow: "0 14px 45px #090502a0", backgroundImage: "linear-gradient(180deg,#392c20,#171716)" }}>
       <View class="flex-row items-center justify-between">
-        <Text style={{ color: ivory, fontFamily: brush, fontSize: tiny ? 26 : width<430?29:36 }}>{roles?"身份局":layoutName(selected)}</Text>
+        <Text style={{ color: ivory, fontFamily: brush, fontSize: tiny ? 26 : width<430?29:36 }}>五人身份局</Text>
         <View class="flex-row" style={{gap:7}}>
           {button("gallery-open","图鉴",gallery,false,true,true)}
           {button("home","返回",back,false,true,true)}
@@ -66,26 +65,11 @@ export function lobby(width: number, height: number, selected: number, select: (
         <Text style={{ color: gold, fontSize: 14 }}>{saved}</Text>
         {button("resume","继续对局",resume,true,true,true)}
       </View>}
-      <View style={{ gap: 8 }}>
-        <View class="flex-row items-center" style={{gap:4}}>
-          {groups.map((label,i)=><View class="flex-1 items-center active:opacity-75" testID={"group-"+i}
-            role="button" accessibilityLabel={label+"模式"} onPress={()=>select(i*6)}
-            style={{paddingVertical:7,borderBottomWidth:2,borderColor:i===page?gold:"#83643964"}}>
-            <Text style={{color:i===page?ivory:soft,fontSize:15,fontWeight:i===page?700:400}}>{label}</Text>
-          </View>)}
-        </View>
-        {[6*page,6*page+3].map(start => <View class="flex-row" style={{ gap: 7 }}>
-          {layouts.slice(start, start + 3).map((_, i) =>
-            <View class="flex-1">{button("mode-" + (start+i), layoutName(start+i), () => select(start+i), selected === start+i, true, true)}</View>)}
-        </View>)}
-      </View>
       <Text testID="mode-detail" style={{ color: ivory, fontSize: 14, lineHeight:20,textAlign: "center" }}>
-        {roles?["主公", "忠臣", "反贼", "内奸"].map(r => r + " " + roles.filter(role => role === r).length).join("    ") :
-          layout.seats.length+" 人 · "+forms[layout.contest!][1]}
+        {["主公", "忠臣", "反贼", "内奸"].map(r => r + " " + roles.filter(role => role === r).length).join("    ")}
       </Text>
       {notice !== "" && <Text style={{ color: "#ffb080", fontSize: 13 }}>{notice}</Text>}
       <View class="flex-row" style={{gap:10}}>
-        <View class="flex-1">{button("trial","双人残局",trial,false,true,tiny||width<370)}</View>
         <View class="flex-1">{button("new","开始选将",begin,!saved,true,tiny||width<370)}</View>
       </View>
     </View>

@@ -214,7 +214,7 @@ async function launch(text?: string) {
   return app;
 }
 
-test("an unreadable 明忠 save survives cancellation, practice and leaving the draft", async () => {
+test("an unreadable 明忠 save survives cancellation and leaving the five-player draft", async () => {
   const text = JSON.stringify(oldCourt()), app = await launch(text);
   await app.press("id:new");
   expect(app.shows("id:keep")).toBe(true);
@@ -223,11 +223,6 @@ test("an unreadable 明忠 save survives cancellation, practice and leaving the 
   expect(app.shows("id:resume")).toBe(false);
   expect(app.storage()[SAVE_KEY]).toBe(text);
 
-  await app.press("id:trial");
-  await app.press("id:menu");
-  expect(app.texts().some(t => t.includes("旧版明忠"))).toBe(false);
-  await app.press("id:exit");
-  expect(app.texts().some(t => t.includes("旧版明忠"))).toBe(true);
   await app.press("id:new");
   await app.press("id:replace");
   await app.press("id:draft-back");
@@ -304,7 +299,6 @@ test("a failed replacement write keeps the previous data and reports the in-memo
     modules: { nsh: { "Storage.setItem": () => { throw new Error("unavailable"); } } },
   });
   await app.press("启动游戏");
-  await app.press("id:group-1"); // Single duel, with a short deterministic bot game.
   await app.press("id:new");
   await app.press("id:replace");
   await app.press("id:general-0");
@@ -315,16 +309,13 @@ test("a failed replacement write keeps the previous data and reports the in-memo
   expect(app.texts().some(t => t.includes("本机存档失败"))).toBe(true);
   expect(app.storage()[SAVE_KEY]).toBe(text);
 
-  await app.press("id:trial");
-  await app.press("id:menu");
-  expect(app.texts().some(t => t.includes("本机存档失败"))).toBe(false);
-  await app.press("id:exit");
-  expect(app.texts().some(t => t.includes("本机存档失败"))).toBe(true);
   await app.press("id:resume");
   await app.press("id:menu");
   await app.press("id:toggle-auto");
-  await app.waitFor("id:finish");
+  await app.waitFor("id:finish",{timeout:30000});
   await app.press("id:finish");
+  await app.waitFor("id:new");
+  expect(app.shows("id:finish")).toBe(false);
   expect(app.storage()[SAVE_KEY]).toBe(text);
   expect(app.shows("id:resume")).toBe(false);
   expect(app.texts().some(t => t.includes("旧版明忠"))).toBe(true);

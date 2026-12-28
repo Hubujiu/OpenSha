@@ -11,6 +11,7 @@ import { sealScenario } from "../engine/ruleset/pack.ts";
 import type { Contest } from "../engine/contest/types.ts";
 
 export const SAVE_KEY = "opensha.identity.v1";
+export const PRODUCT_LAYOUT_INDEX = 1;
 export const groups=["身份","对决","军阵","合战","奇局","演阵"];
 export const lineup:Contest[]=[
   "duel","relay","tandem","surge","pairs","reserves",
@@ -91,4 +92,8 @@ export function startTable(index: number, seed: number,opener=0) {
   const game=layouts[index];
   if(opener && game.contest!=="auction")throw new Error("Unexpected bid");
   return draftBots(newMatch(opener?contest("auction",localRulePack,opener):game, seed));
+}
+
+export function startProductTable(seed: number) {
+  return startTable(PRODUCT_LAYOUT_INDEX, seed);
 }

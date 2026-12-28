@@ -3,12 +3,11 @@ import type { Match } from "./engine/match.ts";
 import { LegacyCourtPenalty } from "./engine/contest/types.ts";
 import type { Action } from "./engine/model.ts";
 import { perspective } from "./engine/view.ts";
-import { localDecision, layoutIndex,layoutName, layouts, load, SAVE_KEY, saveQueue, serialize, startTable } from "./ui/session.ts";
+import { localDecision, layoutIndex,layoutName, load, SAVE_KEY, saveQueue, serialize, startProductTable } from "./ui/session.ts";
 import { board } from "./ui/board.tsx";
 import type { Panel } from "./ui/board.tsx";
 import { empty } from "./ui/selection.ts";
-import { callBid,draft, lobby, replacement } from "./ui/setup.tsx";
-import { endgame } from "./ui/endgame.ts";
+import { draft, lobby, replacement } from "./ui/setup.tsx";
 import { media } from "./ui/media.ts";
 import { button } from "./ui/pieces.tsx";
 import { gallery } from "./ui/gallery.tsx";
@@ -22,14 +21,12 @@ function App() {
   const fx = media();
   const book = gallery(fx);
   const pressed = signal(false);
-  const screen = signal<"title" | "lobby" | "replace" | "bid" | "table" | "gallery">("title");
+  const screen = signal<"title" | "lobby" | "replace" | "table" | "gallery">("title");
   const match = signal<Match | null>(null);
   const saved = signal<Match | null>(null);
-  const mode = signal(1);
   const selection = signal(empty);
   const panel = signal<Panel>(null);
   const fast = signal(false);
-  const practice = signal(false);
   // An unreadable slot still needs overwrite consent. Only saved() can be resumed.
   const unreadable = signal("");
   const notice = signal("");
@@ -60,7 +57,6 @@ function App() {
         const current = load(text);
         if (current.state.result === null && !current.state.draft) {
           saved.set(current);
-          mode.set(layoutIndex(current.state.scenario));
         }
       }
     } catch (error) {
@@ -82,22 +78,9 @@ function App() {
       match.set(next);
       screen.set("table");
     });
-    if (!next.state.draft && !practice()) {
+    if (!next.state.draft) {
       saved.set(next.state.result === null ? next : null);
       void save(next.state.result === null ? serialize(next) : null);
-    }
-  }
-  function trial() {
-    try {
-      const m=endgame();
-      batch(()=>{
-        practice.set(true);
-        fast.set(false);
-        change(m);
-        fx.show({...heroCue(m.state.players[0].general!),seat:0},1150);
-      });
-    } catch {
-      notice.set("无法载入残局，请检查标准牌组。");
     }
   }
   function exit() {
@@ -105,7 +88,6 @@ function App() {
     batch(() => {
       fx.battle(false);
       screen.set("lobby");
-      practice.set(false);
       fast.set(false);
       panel.set(null);
       selection.set(empty);
@@ -157,8 +139,10 @@ function App() {
     const w = size.width - inset.left - inset.right, h = size.height - inset.top - inset.bottom;
     const previous = saved();
     const v = view();
-    const deal = (opening=0) => change(startTable(mode(), Date.now() >>> 0,opening));
-    const begin = () => layouts[mode()].contest==="auction" ? screen.set("bid") : deal();
+    const begin = () => batch(() => {
+      fast.set(false);
+      change(startProductTable(Date.now() >>> 0));
+    });
     const saveLabel = previous
       ? layoutName(layoutIndex(previous.state.scenario)) + "局 · 第 " + previous.state.turn.round + " 轮" : "";
     if (screen() === "title") return <>
@@ -173,20 +157,19 @@ function App() {
       </View>
     </>;
     if (screen() === "gallery") return book.page(w,h,exit);
-    if (screen() === "bid")return callBid(w,deal,()=>screen.set("lobby"));
     if (screen() === "replace") return replacement(w, saveLabel, begin, () => screen.set("lobby"));
-    if (screen() === "lobby" || !v) return lobby(w, h, mode(), mode.set,
+    if (screen() === "lobby" || !v) return lobby(w, h,
       () => previous || unreadable() ? screen.set("replace") : begin(), () => screen.set("title"), saveLabel,
       () => { if (previous) change(previous); }, notice() || unreadable(),
-      () => batch(()=>{screen.set("gallery");book.open()}), trial);
+      () => batch(()=>{screen.set("gallery");book.open()}));
     if (v.prompt?.kind === "draft") return draft(v,w,h,i => send(v.actions[i]),exit,fault());
     return board(v,w,h,selection(),panel(),{
-      send, media:fx, practice:practice(), restart:trial, select: s => {
+      send, media:fx, practice:false, restart:begin, select: s => {
         if(s.card !== selection().card)fx.select(s.card!==null);
         else if(s.targets.length!==selection().targets.length)fx.listen("place",1.25,.24);
         selection.set(s);
       }, open: panel.set, exit,
-      notice:[fault(),practice() ? "" : notice()].filter(Boolean).join(" "), fast: fast(),
+      notice:[fault(),notice()].filter(Boolean).join(" "), fast: fast(),
       auto: () => batch(() => { fx.quiet(); fast.set(!fast()); selection.set(empty); panel.set(null); }),
     });
   }

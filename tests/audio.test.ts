@@ -49,7 +49,10 @@ test("a legacy muted device never opens a stream on launch or foreground",async(
   expect(plays(app,"close","river")).toHaveLength(1);
   await app.waitUntil(()=>app.storage()[MEDIA_KEY]==="1101");
   await app.press("启动游戏");
-  await app.press("id:trial");
+  await app.waitFor("id:new");
+  await app.press("id:new");
+  await app.press("id:general-0");
+  await app.waitFor("id:board");
   expect(plays(app,"open","march")).toHaveLength(0);
   expect(plays(app,"play","wav").length>0).toBe(true);
 });
@@ -58,7 +61,10 @@ test("one music stream survives view updates and stops when inactive",async()=>{
   const app=await open(game,opts);
   await app.waitUntil(()=>plays(app,"resume","river").length>0);
   await app.press("启动游戏");
-  await app.press("id:trial");
+  await app.waitFor("id:new");
+  await app.press("id:new");
+  await app.press("id:general-0");
+  await app.waitFor("id:board");
   expect(plays(app,"close","river")).toHaveLength(1);
   expect(plays(app,"open","march")).toHaveLength(1);
   await app.press("id:menu");

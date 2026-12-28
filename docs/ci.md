@@ -14,7 +14,25 @@
 | 画风检查器 | `art` 检查全部已登记立绘 |
 | CI 调度、手动全量运行 | 全部三项 |
 
-多类改动取并集。美术任务只安装图像处理依赖，无需 NSH、Lean 或制版字体。PR 不要求界面截图、像素一致、多个窗口尺寸或平台打包。样牌制版和 Windows、Web 实机测试仍可本地按需执行。
+多类改动取并集。美术任务只安装图像处理依赖，无需 NSH、Lean 或制版字体。PR 不要求界面截图或像素一致。涉及代码的 PR 在常规检查后，还运行一次 Windows 和 Web 五人完整对局：空档开局、真人出牌、冷启动恢复、AI 托管、终局清档与返回大厅。旧玩法继续通过底层规则及旧档恢复测试保存，不重新开放其新局入口。
+
+## 五人试玩构建
+
+同一个通过检查的代码 PR 会打包并上传三个 Actions artifacts，保留 14 天：
+
+- `opensha-five-player-windows`：解压后双击 `OpenSha.exe`，保留旁边的 `nsh` 目录。
+- `opensha-five-player-web`：静态站点，使用本地 HTTP 服务打开。
+- `opensha-five-player-source`：完整对应源码 `OpenSha-source.zip` 和构建信息。
+
+每个运行包都带 `PLAY.txt`、项目与素材许可、NSH 许可、`build.json` 和文件摘要。构建信息记录实际 checkout 的提交与 tree；PR 工作流通常验证合并结果提交，不能只凭文件名把旧运行的产物当作当前源码。成功构建是开发试玩交付，不创建 GitHub Release，也不修改项目的正式版本号。
+
+从干净且已提交的工作树本地复现：
+
+```powershell
+node tools/package-playable.mjs windows web
+```
+
+产物在 `.nsh/playable/`。脚本会拒绝未提交的受跟踪文件改动，避免发布包与记录的源码版本不一致。常规检查与两个平台的完整对局日志在同次运行的 `opensha-review` 中。
 
 ## 本地命令
 
