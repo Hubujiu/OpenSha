@@ -28,11 +28,14 @@ function expr(n,ctx){
  if(p==='player.hp')return {ref:'ownerHp'};
  if(p==='player.identity')return {ref:'ownerIdentity'};
  if(p==='trigger.num'||p==='event.num')return {ref:'eventNum'};
+ if(p==='event.cards.length')return {ref:'selectedCardCount'};
  if(p==='event.numFixed'||p==='trigger.numFixed')return {ref:'eventNumFixed'};
  if(n.type==='MemberExpression'&&n.property.name==='bool'&&ctx.results.has(path(n.object)))return {choiceAccepted:path(n.object)};
  if(n.type==='CallExpression'){
   const v=verb(n),a=n.arguments;
   if(v==='isIn'&&a.length===0)return {op:'isAlive',who:who(callee(n),ctx)};
+  if(v==='includes'&&path(callee(n))==='event.addSkill'&&a.length===1&&typeof lit(a[0])==='string')return {op:'eventAddedSkill',skill:lit(a[0])};
+  if(v==='hasCards'&&a.length===1&&['h','he','e'].includes(lit(a[0])))return {op:'hasCards',who:who(callee(n),ctx),zone:lit(a[0])};
   if(v==='isHealthy'&&a.length===0)return {op:'isHealthy',who:who(callee(n),ctx)};
   if(['countMark','hasMark'].includes(v)&&a.length===1&&typeof lit(a[0])==='string')return {op:v,who:who(callee(n),ctx),mark:lit(a[0])};
   if(v==='countCards'&&a.length===1&&['h','he','e'].includes(lit(a[0])))return {op:'count',who:who(callee(n),ctx),zone:lit(a[0])};
@@ -43,7 +46,7 @@ function expr(n,ctx){
  err('unsupported expression '+n.type+':'+p);
 }
 const metaFields=new Set(['ai','eff','damage','noe']);
-const knownMetaCalls=new Set(['get.prompt','get.translation','get.attitude','get.damageEffect','get.useful','get.value','trigger.player.hasSkillTag']);
+const knownMetaCalls=new Set(['get.prompt','get.prompt2','get.translation','get.effect','get.player','event.name.slice','get.attitude','get.damageEffect','get.useful','get.value','trigger.player.hasSkillTag']);
 function metadataOnly(n){
  // Only pure presentation/AI API subset; no state-changing calls. AST retained as a hash; never execute during compilation.
  if(!n)return;
@@ -75,6 +78,7 @@ function action(n,ctx){
  if(v==='draw'){let count=1,nodelay=false;if(a.length){req(a.length===1,'draw args');if(a[0].type==='ObjectExpression'){const p=props(a[0]);req([...p.keys()].every(k=>['nodelay','num'].includes(k))&&p.size>0,'draw modifiers');if(p.has('nodelay')){req(lit(p.get('nodelay').value)===true,'draw nodelay');nodelay=true}if(p.has('num'))count=expr(p.get('num').value,ctx)}else if(a[0].type==='Literal'&&a[0].value==='nodelay')nodelay=true;else{const x=expr(a[0],ctx);count=Object.hasOwn(x,'literal')?x.literal:x}}req(typeof count==='object'||Number.isInteger(count)&&count>0,'dynamic draw count');return {op:'draw',who:who(callee(n),ctx),count,nodelay}}
  if(v==='damage'&&a.length===0)return {op:'damage',target:who(callee(n),ctx),source:'contextSource',count:'contextDamage',inheritCard:true};
  if(['addMark','removeMark'].includes(v)&&a.length>=1&&a.length<=3){const mark=lit(a[0]);req(typeof mark==='string'&&/^[A-Za-z0-9_]+$/.test(mark),'dynamic mark key');const x=a.length>=2?expr(a[1],ctx):{literal:1};const count=Object.hasOwn(x,'literal')?x.literal:x;req(typeof count==='object'||Number.isInteger(count)&&count>=0,'mark count');const log=a.length===3?lit(a[2]):true;req(typeof log==='boolean','mark log dynamic');return {op:v,who:who(callee(n),ctx),mark,count,log}}
+ if(v==='discard'&&a.length===1&&path(a[0])==='event.cards')return {op:'discardSelected',who:who(callee(n),ctx),selection:'costResult'};
  if(v==='addExpose'&&a.length===1&&typeof lit(a[0])==='number')return {op:'expose',who:who(callee(n),ctx),delta:lit(a[0])};
  if(v==='finish'&&path(n.callee)==='event.finish'&&a.length===0)return {op:'finish'};
  if(n.type==='UpdateExpression'&&n.operator==='++'&&path(n.argument)==='trigger.num')return {op:'addDrawCount',delta:1};
@@ -126,14 +130,58 @@ function filterExpr(f,ctx){
   err('unsupported filter statement '+a.type)
  }return recursively(body);
 }
+function costChoice(n,ctx){
+ const metadata=[];let call=n;
+ while(verb(call)==='set'){
+  const [k,v]=call.arguments;req(call.arguments.length===2&&lit(k)==='ai','unsupported cost choice modifier');metadataOnly(v);metadata.push({key:'ai',astSha256:sha(ctx.source.slice(v.start,v.end))});call=callee(call)
+ }
+ const v=verb(call),actor=who(callee(call),ctx);
+ if(v==='chooseBool'){
+  for(const a of call.arguments)metadataOnly(a);
+  return {op:'choiceBool',who:actor,bind:'costResult',optional:true,promptSha256:sha(ctx.source.slice(call.start,call.end)),...(metadata.length?{metadata}: {})}
+ }
+ if(v==='chooseTarget'){
+  let filter='sourceAll',forced=false,count=1;
+  const parseFilter=n=>{if(path(n)==='lib.filter.notMe')return 'sourceNotMe';if(n.type==='Literal'&&n.value===true)return 'sourceAll';err('unrecognized target predicate')};
+  if(call.arguments.length===1&&call.arguments[0].type==='ObjectExpression'){
+   const p=props(call.arguments[0]);for(const[k,x]of p){
+    if(k==='filterTarget')filter=parseFilter(x.value);
+    else if(k==='forced'){forced=lit(x.value);req(typeof forced==='boolean','dynamic forced target')}
+    else if(k==='selectTarget')count=lit(x.value);
+    else if(['prompt','prompt2','ai'].includes(k)){metadataOnly(x.value);metadata.push({key:k,astSha256:sha(ctx.source.slice(x.value.start,x.value.end))})}
+    else err('unsupported chooseTarget field '+k)
+   }
+  }else for(const a of call.arguments){
+   if(path(a)==='lib.filter.notMe')filter='sourceNotMe';
+   else if(a.type==='Literal'&&typeof a.value==='boolean')forced=a.value;
+   else if(a.type==='Literal'&&Number.isInteger(a.value))count=a.value;
+   else {metadataOnly(a);req(a.type==='Literal'&&typeof a.value==='string'||a.type==='CallExpression'||a.type==='BinaryExpression','unsupported target prompt')}
+  }
+  req(count===1,'unsupported target count');
+  return {op:'choiceTarget',who:actor,bind:'costResult',count,filter,forced,selection:'selectedTarget',metadata,promptSha256:sha(ctx.source.slice(call.start,call.end))}
+ }
+ if(v==='chooseToDiscard'){
+  // Distinct select-only cost: no removal until the explicit content discard.
+  req(call.arguments.length===1&&call.arguments[0].type==='ObjectExpression','discard cost requires reviewed object form');
+  const p=props(call.arguments[0]);let zone='h',min=1,max=1,chooseonly=false;
+  for(const[k,x]of p){
+   if(k==='position')zone=lit(x.value);
+   else if(k==='selectCard'){if(x.value.type==='ArrayExpression'){const a=x.value.elements.map(lit);req(a.length===2,'invalid discard range');[min,max]=a}else min=max=lit(x.value)}
+   else if(k==='chooseonly')chooseonly=lit(x.value);
+   else if(['prompt','prompt2','ai'].includes(k)){metadataOnly(x.value);metadata.push({key:k,astSha256:sha(ctx.source.slice(x.value.start,x.value.end))})}
+   else err('unsupported cost discard field '+k)
+  }
+  req(chooseonly===true&&['h','he','e'].includes(zone)&&Number.isInteger(min)&&Number.isInteger(max)&&min>=1&&min<=max&&max<=8,'unreviewed discard selection/payment');
+  return {op:'selectDiscardCards',who:actor,zone,min,max,optional:true,discardable:true,bind:'costResult',selection:'selectedCards',metadata,promptSha256:sha(ctx.source.slice(call.start,call.end))}
+ }
+ err('unsupported cost choice '+v)
+}
 function costBlock(f,ctx){
  const body=f.body?.body;req(body?.length>=1&&body.length<=2,'unsupported cost body');
  const a=body[0]?.expression;req(a?.type==='AssignmentExpression'&&a.operator==='='&&path(a.left)==='event.result','unsupported cost assignment');
  const result=un(a.right);req(verb(result)==='forResult'&&result.arguments.length===0,'unsupported cost result call');
- const call=callee(result);req(verb(call)==='chooseBool','unsupported cost choice');
- for(const arg of call.arguments)metadataOnly(arg);
- const out={op:'choiceBool',who:who(callee(call),ctx),bind:'costResult',optional:true,promptSha256:sha(ctx.source.slice(call.start,call.end))};
- if(body.length===2){const e=body[1].expression;req(e?.type==='AssignmentExpression'&&e.operator==='='&&path(e.left)==='event.result.targets'&&e.right.type==='ArrayExpression'&&e.right.elements.length===1,'unsupported cost target binding');out.targetOnAccept=who(e.right.elements[0],ctx)}
+ const out=costChoice(callee(result),ctx);
+ if(body.length===2){const e=body[1].expression;req(out.op==='choiceBool'&&e?.type==='AssignmentExpression'&&e.operator==='='&&path(e.left)==='event.result.targets'&&e.right.type==='ArrayExpression'&&e.right.elements.length===1,'unsupported cost target binding');out.targetOnAccept=who(e.right.elements[0],ctx)}
  return [out];
 }
 export function compile(loaded,id){
@@ -149,14 +197,17 @@ export function compile(loaded,id){
  let targetSelection=null;if(fields.has('filterTarget')){req(activation==='active'&&lit(fields.get('filterTarget').value)===true,'unsupported target filter');const n=fields.has('selectTarget')?lit(fields.get('selectTarget').value):1;req(Number.isInteger(n)&&n===1,'unsupported target count');targetSelection={count:1,filter:'sourceAnyLegalTarget',requiresDefaultTargetPolicy:!fields.has('selectTarget')}}
  else req(!fields.has('selectTarget'),'unbound selectTarget');
  let locked=null;if(fields.has('locked')){locked=lit(fields.get('locked').value);req(typeof locked==='boolean','dynamic locked flag')}
+ const countDiscards=xs=>xs.reduce((n,x)=>n+(x.op==='discardSelected'?1:0)+(x.op==='if'?countDiscards(x.then)+countDiscards(x.else):0),0);const paid=countDiscards(effect);
+ if(cost.some(x=>x.op==='selectDiscardCards'))req(paid===1&&effect[0].op==='discardSelected','select-only cost must have one explicit initial discard');else req(paid===0,'unbound selected-card payment');
  const requirements=new Set(['eventDispatch','skillOwnership','resumeAndPrivacy','sourceDecisionPolicy']);
  const scanExpr=x=>{if(!x||typeof x!=='object')return;if(x.ref)requirements.add('query:'+x.ref);if(x.op)requirements.add('expr:'+x.op);if(x.choiceAccepted)requirements.add('query:choiceAccepted');for(const v of Object.values(x)){if(Array.isArray(v))v.forEach(scanExpr);else if(v&&typeof v==='object')scanExpr(v)}};
  const scan=xs=>{for(const x of xs){requirements.add(x.op);if(x.op==='if'){scanExpr(x.test);scan(x.then);scan(x.else)}if(x.count&&typeof x.count==='object')scanExpr(x.count);if(x.metadata?.length)requirements.add('sourceAIChoicePolicy')}};
  scanExpr(guard);scan(cost);scan(effect);
+ if(cost.some(x=>x.op==='choiceTarget'))requirements.add('sourceTargetSelectionPolicy');if(cost.some(x=>x.op==='selectDiscardCards'))requirements.add('sourceSelectionReservationAndPayment');
  if(usage)requirements.add('sourceTurnUsage');if(targetSelection)requirements.add('sourceTargetPolicy');if(locked!==null)requirements.add('sourceLockedPolicy');
  if(fields.has('ai')||fields.has('check'))requirements.add('sourceAIChoicePolicy');
  if([...fields.keys()].some(k=>presentation.has(k)&&!['audio','audioname','audioname2','logAudio','ai','check'].includes(k)))requirements.add('sourcePresentationPolicy');
  const metadata={preHiddenOtherModesUnsupported:flag('preHidden'),audioNotImported:true,aiNotTranslated:fields.has('ai')||fields.has('check')||requirements.has('sourceAIChoicePolicy')};
  const staticMetadata=[...fields].filter(([k])=>presentation.has(k)).map(([k,v])=>({field:k,sha256:sha(loaded.source.slice(v.start,v.end))}));
- return {schema:'opensha.skill-ir/1',skill:id,sourceSha256:sha(loaded.source.slice(p.start,p.end)),trigger:triggers[0],...(triggers.length>1?{triggers}:{}),activation,mode:'identity',transport:'offline',guard,...(cost.length?{cost}:{}),...(usage?{usage}:{}),...(targetSelection?{targetSelection}:{}),...(locked!==null?{locked}:{}),effect,requirements:[...requirements].sort(),metadata,staticMetadata,productionEligible:false};
+ return {schema:'opensha.skill-ir/2',skill:id,sourceSha256:sha(loaded.source.slice(p.start,p.end)),trigger:triggers[0],...(triggers.length>1?{triggers}:{}),activation,mode:'identity',transport:'offline',guard,...(cost.length?{cost}:{}),...(usage?{usage}:{}),...(targetSelection?{targetSelection}:{}),...(locked!==null?{locked}:{}),effect,requirements:[...requirements].sort(),metadata,staticMetadata,productionEligible:false};
 }

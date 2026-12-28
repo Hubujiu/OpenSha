@@ -35,11 +35,10 @@ Code-only source fragments are executed in a constrained mocked API
 ## Contract
 
 The upstream internal skill ID is the truth source. Do not match names or
-Wiki page IDs. IR schema `opensha.skill-ir/1` is described by
+Wiki page IDs. IR schema `opensha.skill-ir/2` is described by
 `skill-ir.schema.json`; the old proof compiler is frozen byte-for-byte as
 `legacy-ir-converter.mjs` (SHA256 ef78ffe6b2af95ee3c1bce7198d8b9b15b05fc53020fc4adfc8d7d75edd31ca5),
-old schema /0. A /0 adapter must reject /1 until explicitly updated and
-tested. Envelope binds the exact source file/blob/property SHA. Top-level
+old schema /0. The /1 compiler is frozen byte-for-byte as `previous-ir-converter.mjs` (SHA256 dc33368e474a141edeb43384969909ed3623c99081ceb044c068dd9a65686a95). Older adapters must reject /2 until explicitly updated and tested. Envelope binds the exact source file/blob/property SHA. Top-level
 and nested definitions are inventoried separately; group, inherit,
 sourceSkill, derivation and nested links are resolved only as static
 references, never treated as executed or approved. Ambiguous and missing
@@ -61,7 +60,7 @@ Noname runtime/playable OpenSha hero.
 
 Actual benchmark on exact 65 input JS files: 6,223 top-level definitions,
 3,644 nested definitions. Legacy /0 accepts only 8/6223 syntax shapes;
-v1 accepts 21/6223 (0.337%) + seven nested syntax shapes. Static references:
+/1 accepts 21/6223 (0.337%), /2 accepts 23/6223 (0.370%) + seven nested syntax shapes. Static references:
 6,107 unique resolution edges, 111 missing, two ambiguous; not the
 hero-catalog printed-skill reference metric. Inventory preserves all
 field occurrences and all behavior method/AST type occurrences separately
@@ -69,9 +68,9 @@ from the first compiler rejection. The greatest remaining shared blockers
 are dependency/lifecycle semantics, active/card selection, cost, rules
 mods and source event roles; do not inflate coverage by discarding fields.
 
-Differential 46/46 cases (31 older + 15 new) compare actual pinned
+Differential 61/61 cases (46 older + 15 new) compare actual pinned
 source functions and generated IR with independent source trigger reads
-and explicit scripted human choices. New actual source cases:
+and explicit scripted human choices. Previous actual source cases:
 - sp2/nhxianshou: active once-per-turn interface, healthy target draws two,
   injured draws one, wrong phase/repeat/dead target rejected in bounded fixture.
 - sixiang/stddingyi: optional cost chooses on the event player, only when
@@ -93,3 +92,7 @@ The full requested scope is not complete: no direct whole-engine binding,
 no deterministic implementation of unknown JS, no real full-game or
 Lean verification here, no AI behavior equivalence, no media. See separate
 engine adapter and QA gates.
+
+## /2 target selection and explicit reservation/payment
+
+Actual new source cases: offline/tybenxiang selects one other target under a forced chooseTarget and draws three; SP/pxhefei uses chooseonly to reserve one or two discardable hand/equipment cards, performs exactly one explicit initial content discard, then draws the selected count. Fifteen additional source-fragment cases include forced decline/self/dead target rejection, wrong event source, no target, duplicate/locked/foreign/excess card rejection, decline without payment, and wrong skill grant/empty hand guard. Source player.js verifies chooseTarget default [1,1], library/index.js blob 7f87dd7b19c2ab8d5e029d61e127353fdd0b81d5 verifies notMe, and content.ts verifies result.cards/result.targets transfer. Unknown hooks, dynamic predicates and real reservation/ownership/auth remain target capability requirements. Do not equate mock differential with actual game engine. Scope coverage increased by only two top-level shapes on the same 65 blobs; no artificially loosened gates.

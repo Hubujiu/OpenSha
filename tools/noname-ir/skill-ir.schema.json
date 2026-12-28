@@ -1,11 +1,11 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Hubujiu/OpenSha/tools/noname-ir/skill-ir.schema.json",
-  "title": "Finite Noname source shape IR v1 (not production approval)",
+  "title": "Finite Noname source shape IR v2 (not production approval)",
   "type": "object",
   "properties": {
     "schema": {
-      "const": "opensha.skill-ir/1"
+      "const": "opensha.skill-ir/2"
     },
     "skill": {
       "type": "string"
@@ -231,7 +231,8 @@
                 "eventNumFixed",
                 "eventNum",
                 "eventCardType",
-                "mode"
+                "mode",
+                "selectedCardCount"
               ]
             }
           },
@@ -473,6 +474,52 @@
             "op",
             "who",
             "mark"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "eventAddedSkill"
+            },
+            "skill": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "op",
+            "skill"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "hasCards"
+            },
+            "who": {
+              "enum": [
+                "owner",
+                "eventPlayer",
+                "eventSource",
+                "eventTarget",
+                "selectedTarget"
+              ]
+            },
+            "zone": {
+              "enum": [
+                "h",
+                "he",
+                "e"
+              ]
+            }
+          },
+          "required": [
+            "op",
+            "who",
+            "zone"
           ],
           "additionalProperties": false
         }
@@ -854,6 +901,26 @@
                 "eventTarget",
                 "selectedTarget"
               ]
+            },
+            "metadata": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "astSha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                },
+                "required": [
+                  "key",
+                  "astSha256"
+                ],
+                "additionalProperties": false
+              }
             }
           },
           "required": [
@@ -862,6 +929,185 @@
             "bind",
             "optional",
             "promptSha256"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "choiceTarget"
+            },
+            "who": {
+              "enum": [
+                "owner",
+                "eventPlayer",
+                "eventSource",
+                "eventTarget",
+                "selectedTarget"
+              ]
+            },
+            "bind": {
+              "type": "string"
+            },
+            "count": {
+              "const": 1
+            },
+            "filter": {
+              "enum": [
+                "sourceNotMe",
+                "sourceAll"
+              ]
+            },
+            "forced": {
+              "type": "boolean"
+            },
+            "selection": {
+              "const": "selectedTarget"
+            },
+            "metadata": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "astSha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                },
+                "required": [
+                  "key",
+                  "astSha256"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "promptSha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "required": [
+            "op",
+            "who",
+            "bind",
+            "count",
+            "filter",
+            "forced",
+            "selection",
+            "metadata",
+            "promptSha256"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "selectDiscardCards"
+            },
+            "who": {
+              "enum": [
+                "owner",
+                "eventPlayer",
+                "eventSource",
+                "eventTarget",
+                "selectedTarget"
+              ]
+            },
+            "zone": {
+              "enum": [
+                "h",
+                "he",
+                "e"
+              ]
+            },
+            "min": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "max": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "optional": {
+              "const": true
+            },
+            "discardable": {
+              "const": true
+            },
+            "bind": {
+              "type": "string"
+            },
+            "selection": {
+              "const": "selectedCards"
+            },
+            "metadata": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "astSha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                },
+                "required": [
+                  "key",
+                  "astSha256"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "promptSha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "required": [
+            "op",
+            "who",
+            "zone",
+            "min",
+            "max",
+            "optional",
+            "discardable",
+            "bind",
+            "selection",
+            "metadata",
+            "promptSha256"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "discardSelected"
+            },
+            "who": {
+              "enum": [
+                "owner",
+                "eventPlayer",
+                "eventSource",
+                "eventTarget",
+                "selectedTarget"
+              ]
+            },
+            "selection": {
+              "const": "costResult"
+            }
+          },
+          "required": [
+            "op",
+            "who",
+            "selection"
           ],
           "additionalProperties": false
         }
