@@ -1,0 +1,263 @@
+{
+  "status": "paired actual original native source scheduler oracle; independent scope, no full identity claim",
+  "source": {
+    "repo": "libnoname/noname",
+    "ref": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+    "tree": "295b698d6407be077fbb1d3b25c6d5237e4f1490"
+  },
+  "browser": {
+    "candidate": {
+      "sha": "16a30a451582c39547059d76393de404d2eead57",
+      "tree": "67aa3ee8c4bfaf20cdf318e2c9be807d05649f9c"
+    },
+    "workflow": "5433986c4abc436d43619ff9b4390f978295e315",
+    "run": 52208499513,
+    "job": 161446532015,
+    "conclusion": "success",
+    "scope": {
+      "nativeModules": true,
+      "nativeDOMPlayers": true,
+      "nativeChoiceResult": true,
+      "syntheticSkillsAndScriptedControlInput": true,
+      "fullApplicationBootstrap": false
+    },
+    "actual": "Original fixed upstream source through its Vite config, actual GameEvent/Manager/Content/compilers, native Game/Player DOM constructor/buildProperty, native source get/filters, actual choice/cost/content promises and history. No module imports redirected; synthetic three seats/config/skills and one scripted index per scenario are test inputs. No full application bootstrap or official identity play."
+  },
+  "node": {
+    "candidate": {
+      "sha": "d770c4c374aff1fcb0355c7745787d6c1d6625b3",
+      "tree": "c5b4a6efd133c8bdfdb5a4df99e3343ad5fc12b2"
+    },
+    "workflow": "2cc0bef2ca3649b52591e2f290e6985d9629a99a",
+    "run": 52208038423,
+    "job": 161445058668,
+    "conclusion": "success",
+    "receipt": "1fca1a0082154e939cb4aa251ee664c2453d8236",
+    "scope": {
+      "source": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+      "verifiedBlobs": 14,
+      "nativeRanges": [
+        {
+          "path": "init/polyfill.ts",
+          "from": 430,
+          "to": 519,
+          "sha256": "3f14d21ea581f80336569534da7e1c96193047ea9c8379d91457fc99bae6ed63"
+        },
+        {
+          "path": "init/polyfill.ts",
+          "from": 600,
+          "to": 614,
+          "sha256": "c6872070b5956a7f5878624597ecdf01a345a666998778c1fb336adbd266e2ce"
+        },
+        {
+          "path": "get/index.js",
+          "from": 3213,
+          "to": 3283,
+          "sha256": "92b55a9f5ddf55ba8deecb09486eba283a8541d018233a875cbc49ebc09733b1"
+        },
+        {
+          "path": "get/index.js",
+          "from": 621,
+          "to": 647,
+          "sha256": "df315f9c29e709d0c1be4cb2b30e72a8d31d4d72f5ff68d5fdf427968bafa5f5"
+        },
+        {
+          "path": "get/index.js",
+          "from": 3665,
+          "to": 3779,
+          "sha256": "0e6fbec6a502f3d2d82b24f16b8cf40879a731167fae6613337d8c083389ef5a"
+        },
+        {
+          "path": "library/index.js",
+          "from": 10679,
+          "to": 10775,
+          "sha256": "a252a8258d813eb81d4e9a24eba7331ba1f5be7119bc143ddeaeb034b99b14c6"
+        },
+        {
+          "path": "library/index.js",
+          "from": 11810,
+          "to": 11821,
+          "sha256": "a040a598e9ad0c57786fbbfc74f8403dcaecfb574839b5b1cd93814b54549aed"
+        },
+        {
+          "path": "game/index.js",
+          "from": 6011,
+          "to": 6020,
+          "sha256": "4fd0ed828c5cabf3a155e9cc22559c4907fc26f24050d74dc49056960b12b23f"
+        },
+        {
+          "path": "game/index.js",
+          "from": 5983,
+          "to": 6004,
+          "sha256": "80a35a60fc31a26d8d3afaf4718a779d29dce9b0d1b6fbf7ed60efb30b10bbaa"
+        },
+        {
+          "path": "game/index.js",
+          "from": 10165,
+          "to": 10186,
+          "sha256": "8362886553202913f1ab841e506853eb780b274fc0ca24a9774a096812e950fd"
+        },
+        {
+          "path": "game/index.js",
+          "from": 1291,
+          "to": 1310,
+          "sha256": "9fbb8a571fb928a96fb5714dbc782f86ecb7c9e9e35d06c10712a9fa989b3e08"
+        },
+        {
+          "path": "library/element/player.js",
+          "from": 6918,
+          "to": 6954,
+          "sha256": "46456c83efb92dc29e6ab5af7f795a0e643465d3b7620a148804e8393e9d11c2"
+        }
+      ],
+      "redirectedImports": 10,
+      "scenarios": 3,
+      "commits": [
+        7,
+        4,
+        7
+      ],
+      "actualNativeCoreExecuted": true,
+      "fullApplicationExecuted": false,
+      "syntheticOuterPlayersSkillsAndInput": true
+    }
+  },
+  "paired": {
+    "comparison": "The actual JSON arrays parsed from the independent runner logs are byte-identical under JSON.stringify (no sort, no field removal/normalization). Both separately persisted Git blob objects have the same SHA1.",
+    "nodeTraceBlob": "3cda2bb35700626168b880ec3d901cf4009c524a",
+    "browserTraceBlob": "3cda2bb35700626168b880ec3d901cf4009c524a",
+    "canonicalJSONLength": 7912,
+    "tracePath": "docs/tasks/noname/Native-Scheduler-Paired-Actual-Trace.json",
+    "scenarios": 3,
+    "nativeHistory": 51,
+    "actualContentCommits": 18,
+    "scriptedChoiceInputs": 3,
+    "actualIndexedCosts": 5,
+    "actualCancelledTrigger": 1,
+    "scenarioSummary": [
+      {
+        "name": "phase-before-source",
+        "phase": "C",
+        "source": "A",
+        "groups": [
+          "firstDo",
+          "C",
+          "A",
+          "B",
+          "lastDo"
+        ],
+        "commits": [
+          "firstB",
+          "cTwo",
+          "cOne",
+          "aHigh",
+          "bIndexed",
+          "bIndexed",
+          "lastA"
+        ],
+        "history": 19,
+        "choices": [
+          {
+            "event": "chooseControl",
+            "owner": "C",
+            "controls": [
+              "cOne",
+              "cTwo"
+            ],
+            "parent": "arrangeTrigger"
+          }
+        ],
+        "costs": 2,
+        "pending": []
+      },
+      {
+        "name": "recheck-and-index-cancel",
+        "phase": "C",
+        "source": "A",
+        "groups": [
+          "firstDo",
+          "C",
+          "A",
+          "B",
+          "lastDo"
+        ],
+        "commits": [
+          "firstB",
+          "cTwo",
+          "aHigh",
+          "lastA"
+        ],
+        "history": 13,
+        "choices": [
+          {
+            "event": "chooseControl",
+            "owner": "C",
+            "controls": [
+              "cOne",
+              "cTwo"
+            ],
+            "parent": "arrangeTrigger"
+          }
+        ],
+        "costs": 1,
+        "pending": [
+          {
+            "owner": "C",
+            "pending": [
+              "cOne"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "source-fallback",
+        "phase": null,
+        "source": "A",
+        "groups": [
+          "firstDo",
+          "A",
+          "B",
+          "C",
+          "lastDo"
+        ],
+        "commits": [
+          "firstB",
+          "aHigh",
+          "bIndexed",
+          "bIndexed",
+          "cTwo",
+          "cOne",
+          "lastA"
+        ],
+        "history": 19,
+        "choices": [
+          {
+            "event": "chooseControl",
+            "owner": "C",
+            "controls": [
+              "cOne",
+              "cTwo"
+            ],
+            "parent": "arrangeTrigger"
+          }
+        ],
+        "costs": 2,
+        "pending": []
+      }
+    ]
+  },
+  "feasibility": {
+    "run": 52207963917,
+    "job": 161444811692,
+    "workflow": "376b921a74c4b30b04959e048971f6c4a7d8546d",
+    "conclusion": "success",
+    "scope": "code-only exact pinned native browser import, not full application"
+  },
+  "limitations": [
+    "Synthetic skill and seat configuration; no official hero rules or real cards here.",
+    "Scripted input is actual native chooseControl AI-choice path, not interactive mouse/touch or network input.",
+    "No full identity match, production restore/checkpoint, physical card transfer/hidden data or all scheduler categories.",
+    "No OpenSha engine/runtime equality asserted; this oracle yields expected source behavior for future independent lowering.",
+    "No media fetched, no main merge or deployment."
+  ]
+}
