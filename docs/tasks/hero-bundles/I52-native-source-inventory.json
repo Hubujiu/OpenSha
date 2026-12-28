@@ -1,0 +1,170 @@
+{
+  "mode": "read-only; no combined checkout or merge",
+  "base": "9e128dde8909271dd65cae3763f6bec0de022b0d",
+  "baseTree": "f050c1971d1f78152cc6434f11a1f87c9933a024",
+  "sources": {
+    "guan": {
+      "head": "88f0d6f5d11f2d0a61a025003447b527bbb021c4",
+      "tree": "31281906ee801ec2c321a5e764ba7d4449732b35",
+      "files": 33,
+      "changedPathsSha256": "ccdde3f8fddda0e247851acf3eef483832d70fc5316200046254a5c380f1bde3"
+    },
+    "yue": {
+      "head": "21e2fdea4113103659956a497bf85e0003de4d6e",
+      "tree": "4f16987e805b64f2f9b454218b3234360fed6ca8",
+      "files": 29,
+      "changedPathsSha256": "087fcca88d537773dc655053626844c5f8667aa0ffbab34069232c5412cfc507"
+    },
+    "xiang": {
+      "head": "6f240d80c4ff5bcc6c7c371c796eecdada5a87a3",
+      "tree": "2642ddba96d6e0fd9580f6c130bf9c96ff53a9ea",
+      "files": 33,
+      "changedPathsSha256": "701245179af91ce7d0f0e54d8d9d7330213421d131972f55cbd07a04c4ce110f"
+    }
+  },
+  "sharedPaths": {
+    "engine/abilities/pilot-contract.ts": [
+      "guan",
+      "yue"
+    ],
+    "engine/cards.ts": [
+      "guan",
+      "yue",
+      "xiang"
+    ],
+    "engine/effects.ts": [
+      "guan",
+      "yue",
+      "xiang"
+    ],
+    "engine/game.ts": [
+      "guan",
+      "yue",
+      "xiang"
+    ],
+    "engine/generated.ts": [
+      "guan",
+      "yue",
+      "xiang"
+    ],
+    "engine/intent.ts": [
+      "guan",
+      "xiang"
+    ],
+    "engine/kernel.ts": [
+      "guan",
+      "yue",
+      "xiang"
+    ],
+    "engine/model.ts": [
+      "guan",
+      "yue",
+      "xiang"
+    ],
+    "engine/rules.ts": [
+      "guan",
+      "xiang"
+    ],
+    "engine/use.ts": [
+      "guan",
+      "xiang"
+    ],
+    "formal/Main.lean": [
+      "guan",
+      "yue",
+      "xiang"
+    ],
+    "formal/OpenSha/Intent.lean": [
+      "guan",
+      "xiang"
+    ],
+    "formal/OpenSha/Kernel.lean": [
+      "guan",
+      "yue",
+      "xiang"
+    ],
+    "formal/OpenSha/Roster.lean": [
+      "guan",
+      "yue",
+      "xiang"
+    ],
+    "formal/OpenSha/State.lean": [
+      "yue",
+      "xiang"
+    ],
+    "standard/hero-pilot.ts": [
+      "guan",
+      "yue",
+      "xiang"
+    ],
+    "tests/h2-jie-dai-pilot.test.ts": [
+      "yue",
+      "xiang"
+    ],
+    "tests/pilot-roster-contract.ts": [
+      "guan",
+      "yue",
+      "xiang"
+    ],
+    "tests/qingjian-migration.test.ts": [
+      "guan",
+      "yue",
+      "xiang"
+    ],
+    "tools/verify.mjs": [
+      "guan",
+      "yue",
+      "xiang"
+    ]
+  },
+  "singleSourcePaths": {
+    "guan": [
+      "Guan.test.tsx",
+      "docs/tasks/hero-bundles/I52-Guan.md",
+      "docs/tasks/hero-bundles/integration/msgs-3120-classic.json",
+      "engine/abilities/guan-binding.ts",
+      "engine/abilities/guan-check.ts",
+      "engine/abilities/guan.ts",
+      "engine/abilities/loadout.ts",
+      "engine/invariants.ts",
+      "engine/skills.ts",
+      "formal/OpenSha/Inventory.lean",
+      "tests/guan-pilot.test.ts",
+      "tests/guan.ts",
+      "tools/compare-preflight/legacy52-guan-wire.mjs",
+      "tools/verify-guan.mjs",
+      "ui/hero-voice.ts"
+    ],
+    "yue": [
+      "engine/abilities/h3-yue-binding.ts",
+      "engine/abilities/h3-yue-check.ts",
+      "engine/abilities/h3-yue.ts",
+      "engine/abilities/msgs-2224.ts",
+      "engine/traits.ts",
+      "formal/OpenSha/Msgs2224.lean",
+      "formal/OpenSha/Xiaoguo.lean",
+      "tests/msgs-2224.test.ts",
+      "tests/yuejin-policy.ts",
+      "tests/yuejin-replay.test.ts",
+      "tools/compare-preflight/legacy52-yue-wire.mjs",
+      "tools/compare-preflight/real-yue.mjs",
+      "tools/verify-h3-yue.mjs"
+    ],
+    "xiang": [
+      "docs/tasks/xiangchong-native-host-receipt.json",
+      "docs/tasks/xiangchong-native-receipt.json",
+      "engine/abilities/xc-binding.ts",
+      "engine/abilities/xc-native.ts",
+      "engine/abilities/xc-wire.ts",
+      "engine/movement.ts",
+      "engine/responses.ts",
+      "formal/Audit.lean",
+      "formal/OpenSha/XiangChong.lean",
+      "formal/OpenSha/XiangChongScope.lean",
+      "formal/XiangChong.lean",
+      "tests/xiangchong-native-scope.test.ts",
+      "tools/probe-xc-native.mjs",
+      "tools/verify-xc-native.mjs"
+    ]
+  }
+}

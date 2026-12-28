@@ -140,3 +140,13 @@ test("[msgs-2584-classic-sk-2690] 恶荐 last mark may enter dying before Xu Jin
   expect(g.stack.at(-2)?.kind).toBe("draw");
   expect(checkLoss(g)).toBe(false);
 });
+
+test("[msgs-2584-classic-sk-2690] losing permission before reply cannot grant a card or advance RNG",()=>{
+  const g=start();
+  expect(afterTrick(g,finish(g))).toBe(true);
+  const q=fork(g);
+  g.players[0].withheld="msgs-2584-classic/sk-2690";
+  const before=JSON.stringify(g);
+  expect(chooseEjian(g,q,0)).toBe(false);
+  expect(JSON.stringify(g)).toBe(before);
+});

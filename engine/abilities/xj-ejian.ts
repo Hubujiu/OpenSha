@@ -40,7 +40,7 @@ export function afterTrick(g:Board,u:Use){
 
 export function chooseEjian(g:Board,q:Extract<Prompt,{kind:"pick"}>,index:number){
   const s=active(g,q.actor),r=s?.ejian;
-  if(!s || !r || g.prompt || q.title!==title || g.revision!==r.revision+1 ||
+  if(!s || !r || !has(g.players[q.actor],"msgs-2584-classic/sk-2690") || g.prompt || q.title!==title || g.revision!==r.revision+1 ||
      g.sequence!==r.seq || g.transfers.length || !Number.isSafeInteger(index) ||
      index<0 || index>r.targets.length || q.options.length!==r.targets.length+1 ||
      q.options.some((o,i)=>o.target!==r.targets[i] || o.steps.length) ||

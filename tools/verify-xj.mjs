@@ -134,3 +134,5 @@ const rejected=spawnSync(runner,["verify",wrongWire],{encoding:"utf8"});
 assert.equal(rejected.status,1);
 assert.match(rejected.stderr,/invalid Xu Jing wire scope/);
 reportPilot(scenario,[...traces.values()]);
+// Keep boundary observations in a separate report from the original three games.
+await import("./verify-xj-boundary.mjs");

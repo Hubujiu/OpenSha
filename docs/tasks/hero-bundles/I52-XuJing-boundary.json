@@ -1,0 +1,398 @@
+{
+  "base": "db3ed4bc0ece30230372171659db64f8b1cd8cfd",
+  "baseTree": "0821396546f1f4f9988a631ceb2980c9a6bc5f37",
+  "release": "hold",
+  "approved": false,
+  "playback": "unverified",
+  "sources": {
+    "许靖": {
+      "revision": 36611,
+      "url": "https://wiki.biligame.com/msgs/许靖",
+      "sha256": "c994db896054e106ae5c19cbd2cadc6d9f2b4d335a331ad5902b7b9c45b5a637"
+    },
+    "博名": {
+      "revision": 43286,
+      "url": "https://wiki.biligame.com/msgs/博名",
+      "sha256": "448390f7f09c2d8ff272bf4d5dac3b9166ea5e7e3af7573525cb2b5072202cce"
+    },
+    "恶荐": {
+      "revision": 43088,
+      "url": "https://wiki.biligame.com/msgs/恶荐",
+      "sha256": "7b7ca8849498931a31cbb52510c4201a96b34c10b7b9dac36e580e7cf687c69c"
+    },
+    "officialpc": {
+      "revision": null,
+      "url": "https://www.sanguosha.cn/pc/hero-detail-413.html",
+      "sha256": "30796d8350b238c09b508e6cedee3d70f8f59dc30dc87205c86931e71be86d5f"
+    }
+  },
+  "original": [
+    {
+      "seed": 1,
+      "steps": 219,
+      "result": "反贼",
+      "traceSha256": "2cf4aecf420c03e6b7be64b1634043cb37e09cbc6717cbab74e288a24d34a81c",
+      "saveSha256": "5867229770c2ddb4000beb28a378583e97c134874aef4af92795878e461964be"
+    },
+    {
+      "seed": 2,
+      "steps": 255,
+      "result": "主忠",
+      "traceSha256": "c7440ddd298c006b0ea274a3da3768d03608540145a09f021a5e68273d4dc789",
+      "saveSha256": "7bd70a0c2c1f357e44dc50212c0db5270e1f83376c4693547c264c938a854f59"
+    },
+    {
+      "seed": 18,
+      "steps": 246,
+      "result": "主忠",
+      "traceSha256": "ab37e0a77d41153dcece68714983533d9a6bc14cb63f1f3a931feaf70ff3e34b",
+      "saveSha256": "cff8aecb0a0052562800f53ad3bfd1d7b57fcc6bc4cfcff38d8596dddd548b24"
+    }
+  ],
+  "additional": [
+    {
+      "seed": 35,
+      "owner": 1,
+      "steps": 109,
+      "winner": "主忠",
+      "reveal": 39,
+      "transfer": 27,
+      "restored": [
+        20,
+        23,
+        26,
+        27,
+        36,
+        38,
+        39,
+        47,
+        48,
+        49
+      ],
+      "events": [
+        {
+          "n": 21,
+          "seq": 41,
+          "versionKey": "msgs-2584-classic",
+          "skillId": "sk-2690",
+          "sourceId": "printed",
+          "branchId": "grant"
+        },
+        {
+          "n": 24,
+          "seq": 44,
+          "versionKey": "msgs-2584-classic",
+          "skillId": "sk-2690",
+          "sourceId": "printed",
+          "branchId": "grant"
+        },
+        {
+          "n": 28,
+          "seq": 49,
+          "versionKey": "msgs-2584-classic",
+          "skillId": "sk-2690",
+          "sourceId": "printed",
+          "branchId": "grant"
+        },
+        {
+          "n": 37,
+          "seq": 57,
+          "versionKey": "msgs-2584-classic",
+          "skillId": "sk-2690",
+          "sourceId": "printed",
+          "branchId": "grant"
+        },
+        {
+          "n": 39,
+          "seq": 60,
+          "versionKey": "msgs-2584-classic",
+          "skillId": "sk-2689",
+          "sourceId": "printed",
+          "branchId": "reveal"
+        },
+        {
+          "n": 40,
+          "seq": 63,
+          "versionKey": "msgs-2584-classic",
+          "skillId": "sk-2689",
+          "sourceId": "printed",
+          "branchId": "use"
+        },
+        {
+          "n": 44,
+          "seq": 75,
+          "versionKey": "msgs-2584-classic",
+          "skillId": "sk-2690",
+          "sourceId": "printed",
+          "branchId": "loss"
+        },
+        {
+          "n": 48,
+          "seq": 83,
+          "versionKey": "msgs-2584-classic",
+          "skillId": "sk-2689",
+          "sourceId": "printed",
+          "branchId": "reveal"
+        },
+        {
+          "n": 49,
+          "seq": 87,
+          "versionKey": "msgs-2584-classic",
+          "skillId": "sk-2689",
+          "sourceId": "printed",
+          "branchId": "draw"
+        },
+        {
+          "n": 50,
+          "seq": 88,
+          "versionKey": "msgs-2584-classic",
+          "skillId": "sk-2689",
+          "sourceId": "printed",
+          "branchId": "use"
+        }
+      ],
+      "rejected": [
+        "unpaid",
+        "inherit",
+        "clear-survivor",
+        "other-legal-card"
+      ],
+      "traceSha256": "678d6c52f32f92b0e0d4b2c5461337e5b24784d74ab7f1dc4b650591b02655fb",
+      "saveSha256": "264e8b734ccf7e6240a6785f65a767e3390f5dc115b708d11f35c60345287dfd"
+    },
+    {
+      "seed": 52,
+      "owner": 4,
+      "steps": 170,
+      "winner": "反贼",
+      "reveal": 50,
+      "transfer": 76,
+      "restored": [
+        27,
+        49,
+        50,
+        73,
+        74,
+        75,
+        76,
+        79,
+        89,
+        92,
+        93,
+        103,
+        121
+      ],
+      "events": [
+        {
+          "n": 28,
+          "seq": 45,
+          "versionKey": "msgs-2584-classic",
+          "skillId": "sk-2690",
+          "sourceId": "printed",
+          "branchId": "grant"
+        },
+        {
+          "n": 50,
+          "seq": 95,
+          "versionKey": "msgs-2584-classic",
+          "skillId": "sk-2689",
+          "sourceId": "printed",
+          "branchId": "reveal"
+        },
+        {
+          "n": 51,
+          "seq": 98,
+          "versionKey": "msgs-2584-classic",
+          "skillId": "sk-2689",
+          "sourceId": "printed",
+          "branchId": "use"
+        },
+        {
+          "n": 74,
+          "seq": 161,
+          "versionKey": "msgs-2584-classic",
+          "skillId": "sk-2689",
+          "sourceId": "printed",
+          "branchId": "reveal"
+        },
+        {
+          "n": 75,
+          "seq": 163,
+          "versionKey": "msgs-2584-classic",
+          "skillId": "sk-2689",
+          "sourceId": "printed",
+          "branchId": "use"
+        },
+        {
+          "n": 76,
+          "seq": 173,
+          "versionKey": "msgs-2584-classic",
+          "skillId": "sk-2690",
+          "sourceId": "printed",
+          "branchId": "loss"
+        },
+        {
+          "n": 80,
+          "seq": 185,
+          "versionKey": "msgs-2584-classic",
+          "skillId": "sk-2689",
+          "sourceId": "printed",
+          "branchId": "reveal"
+        },
+        {
+          "n": 90,
+          "seq": 210,
+          "versionKey": "msgs-2584-classic",
+          "skillId": "sk-2690",
+          "sourceId": "printed",
+          "branchId": "grant"
+        },
+        {
+          "n": 91,
+          "seq": 213,
+          "versionKey": "msgs-2584-classic",
+          "skillId": "sk-2690",
+          "sourceId": "printed",
+          "branchId": "loss"
+        },
+        {
+          "n": 93,
+          "seq": 219,
+          "versionKey": "msgs-2584-classic",
+          "skillId": "sk-2689",
+          "sourceId": "printed",
+          "branchId": "reveal"
+        },
+        {
+          "n": 94,
+          "seq": 221,
+          "versionKey": "msgs-2584-classic",
+          "skillId": "sk-2689",
+          "sourceId": "printed",
+          "branchId": "use"
+        },
+        {
+          "n": 104,
+          "seq": 247,
+          "versionKey": "msgs-2584-classic",
+          "skillId": "sk-2689",
+          "sourceId": "printed",
+          "branchId": "reveal"
+        },
+        {
+          "n": 122,
+          "seq": 303,
+          "versionKey": "msgs-2584-classic",
+          "skillId": "sk-2689",
+          "sourceId": "printed",
+          "branchId": "reveal"
+        }
+      ],
+      "rejected": [
+        "unpaid",
+        "inherit",
+        "omit-loss"
+      ],
+      "traceSha256": "10889450d9cfde5b72567d191b305bb906ff64cd528dc8b9488b464eb092e6f6",
+      "saveSha256": "228d7c51cb97fdd4ab7664aaefb2f64c993d541128970369676d272d35449e9b"
+    }
+  ],
+  "rejectedOnly": [
+    {
+      "seed": 28,
+      "steps": 108,
+      "result": null,
+      "failure": {
+        "error": "Identity kernel rejected discard countdown",
+        "owner": 2,
+        "actor": 2,
+        "card": 2,
+        "count": 2,
+        "hp": 1,
+        "save": "0f477177d6552570149a6e505b2684b6ff88f5bbacb043fd5e85b5b9a12f0be4"
+      },
+      "sha": "202d494d6dcca065b81564a9e9888f0d15227788bf6a1067ff01c239ed914537",
+      "lean": "Lean accepted 1 game prefix, 108 submitted moves."
+    },
+    {
+      "seed": 29,
+      "steps": 96,
+      "result": null,
+      "failure": {
+        "error": "Identity kernel rejected discard countdown",
+        "owner": 1,
+        "actor": 1,
+        "card": 140,
+        "count": 3,
+        "hp": 3,
+        "save": "fbae8b7d20e5fee7606675e1debd02e1681343b06c8b7b97c98ff83f24941cc7"
+      },
+      "sha": "31dc03311eb28f7691e59eefe0789caa46d2a05a6e1f98e273f4b8b2ed9e72d5",
+      "lean": "Lean accepted 1 game prefix, 96 submitted moves."
+    },
+    {
+      "seed": 30,
+      "steps": 80,
+      "result": null,
+      "failure": {
+        "error": "Identity kernel rejected discard countdown",
+        "owner": 4,
+        "actor": 3,
+        "card": 37,
+        "count": 2,
+        "hp": 3,
+        "save": "85a5f65e917677bee707219e8f959d42a9b6616ce5eeab22f54eef7575c548fe"
+      },
+      "sha": "dcf30c3433b39d05e232ea5bfd846e6763605c569c27a90ac307a229a33f220c",
+      "lean": "Lean accepted 1 game prefix, 80 submitted moves."
+    },
+    {
+      "seed": 32,
+      "steps": 84,
+      "result": null,
+      "failure": {
+        "error": "Identity kernel rejected last discard",
+        "owner": 1,
+        "actor": 0,
+        "card": 138,
+        "count": 1,
+        "hp": 1,
+        "save": "b8728ac95ff0ecd2ba39093b1c04accb503c3db05c6330b17224640f2a3057c3"
+      },
+      "sha": "2ca1d72a0a25f4a8fe9e3d540cf27813ebd80c9f0da4751470d9298809529f2d",
+      "lean": "Lean accepted 1 game prefix, 84 submitted moves."
+    },
+    {
+      "seed": 44,
+      "steps": 88,
+      "result": null,
+      "failure": {
+        "error": "Identity kernel rejected discard countdown",
+        "owner": 3,
+        "actor": 2,
+        "card": 39,
+        "count": 3,
+        "hp": 4,
+        "save": "b5d3cd48eb6b2d0bbaf61f826ed38f8784a90406102a5b714b8e724e760b5e5e"
+      },
+      "sha": "17e1814eb28d09bc54b8a5171aafbef879af75e248ce80201763382eda2d6245",
+      "lean": "Lean accepted 1 game prefix, 88 submitted moves."
+    },
+    {
+      "seed": 49,
+      "steps": 49,
+      "result": null,
+      "failure": {
+        "error": "Identity kernel rejected last discard",
+        "owner": 3,
+        "actor": 3,
+        "card": 128,
+        "count": 1,
+        "hp": 3,
+        "save": "e4d12df97ff6222967a3a5f13e525ae1f23899c7a640d581cef3ce619e9ccba1"
+      },
+      "sha": "e293798e3310e4eb13269d5dab30805c776a337e94062206b7dff4c00215b5b2",
+      "lean": "Lean accepted 1 game prefix, 49 submitted moves."
+    }
+  ]
+}
