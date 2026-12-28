@@ -5,7 +5,7 @@ on:
       - 'tools/noname-native/**'
       - '.github/workflows/noname-native-test.yml'
   push:
-    branches: [coord/noname-native-lowering]
+    branches: [coord/noname-native-lowering, coord/noname-native-ir1]
     paths:
       - 'tools/noname-native/**'
       - '.github/workflows/noname-native-test.yml'
@@ -33,3 +33,5 @@ jobs:
           git -C "$RUNNER_TEMP/native-reference" checkout --detach FETCH_HEAD
       - name: Actual native differential
         run: node tools/noname-native/reproduce.mjs "$RUNNER_TEMP/native-reference"
+      - name: IR/1 exact mechanics adapter
+        run: node tools/noname-native/verify-ir1.mjs
