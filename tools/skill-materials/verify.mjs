@@ -7,7 +7,7 @@ import {verifyReport} from './report.mjs';
 import {createHash} from 'node:crypto';
 import {resolve, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {ownerEvidence, uniqueRecords, skillIdentity, skillRepair, capabilityPatterns, excludedPacks, referenceRevisions} from './parse.mjs';
+import {verifyHistorySlots, ownerEvidence, uniqueRecords, skillIdentity, skillRepair, capabilityPatterns, excludedPacks, referenceRevisions} from './parse.mjs';
 
 export async function verifySnapshot(directory, {requireComplete = false, requireAnalysis = false} = {}) {
   const manifest = JSON.parse(await readFile(resolve(directory, 'manifest.json'), 'utf8'));
@@ -59,13 +59,14 @@ export async function verifySnapshot(directory, {requireComplete = false, requir
     const solo=skill.repair==='lowercase-solo'&&skill.version==='1V1';
     const declared=solo?'1v1':skill.repair==='paired-history-in-mode'?skill.historical:skill.historical ? undefined : {'owner-in-mode':'嵇康','history-in-mode':'测试服原版'}[skill.repair];
     if (skill.declaredVersion !== declared || declared && !solo && skill.version !== '经典') throw Error('Invalid source mode correction');
-    if (skill.id !== skillIdentity(skill.source.pageId, generals.get(skill.generalId).source.pageId, skill.version, skill.historical) ||
+    if (skill.id !== skillIdentity(skill.source.pageId, generals.get(skill.generalId).source.pageId, skill.version, skill.historical, skill.templateIndex) ||
         skill.historical !== undefined && (typeof skill.historical !== 'string' || !skill.historical.trim()) ||
         !/^[a-f0-9]{64}$/.test(skill.ruleFingerprint)) throw new Error(`Invalid variant identity: ${skill.id}`);
     verifyDefaults(skill,skillsById,skillIdentity(skill.source.pageId,generals.get(skill.generalId).source.pageId,'经典',skill.historical));
     if (!skill.version || skill.admission !== 'material-only' || skill.requirements?.reviewStatus !== 'unreviewed') throw new Error(`Invalid skill material: ${skill.id}`);
     if (skill.requirements.capabilityTags.some(tag => !tags.has(tag))) throw new Error(`Unknown requirement tag: ${skill.id}`);
   }
+  verifyHistorySlots(data.skills);
   validatePages(manifest,data.skills,generals);
   if ((manifest.counts.inheritedVariants??0)!==data.skills.filter(x=>x.modeDefaults).length)throw Error('Variant inheritance count mismatch');
   if (manifest.counts.generalsParsed !== data.generals.length || manifest.counts.skillVariants !== data.skills.length) throw new Error('Material count mismatch');

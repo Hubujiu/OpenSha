@@ -233,9 +233,34 @@ export function mechanismRequirements(description, types = []) {
 
 // A single page may contain several independent historical templates for
 // the same owner and mode. Their labels are part of the source identity.
-export function skillIdentity(page, owner, version, historical = '') {
+export function skillIdentity(page, owner, version, historical = '', templateIndex) {
   const id = `biligame-msgs:skill:${page}:${owner}:${encodeURIComponent(version)}`;
-  return historical ? id + ':history:' + encodeURIComponent(historical) : id;
+  const label = historical ? id + ':history:' + encodeURIComponent(historical) : id;
+  return templateIndex === undefined ? label : label + ':template:' + templateIndex;
+}
+
+// Two different rules on this revision use exactly the same mode and
+// history label. Keep both literal labels and their 1-based template positions.
+// No other conflict is automatically assigned a new identity.
+const sharedLabel='2019年新国标版';
+const sharedFingerprints=[
+  '0a285ca717180af1cf4f7a47690aafb632cd7ca25a8b1cc12c18972cb32164ca',
+  '6441e5025ae3f950de376250778fd09a6c24b9bb6f9d59e3d326cfd679fee6f2',
+];
+const sharedRevision=s=>s.pageId===1074&&s.revisionId===33210&&s.title==='淑慎';
+export function verifyHistorySlots(records) {
+  const slots=new Set();
+  let pinned=false;
+  for(const r of records){
+    if(sharedRevision(r.source))pinned=true;
+    if(sharedRevision(r.source)&&r.historical===sharedLabel){
+      if(r.generalSource.pageId!==1070||r.generalName!=='甘夫人'||r.name!=='淑慎'||r.version!=='国战'||
+         r.ordinal!=='2'||![2,3].includes(r.templateIndex)||slots.has(r.templateIndex)||
+         r.ruleFingerprint!==sharedFingerprints[r.templateIndex-2])throw Error('Unverified history slot');
+      slots.add(r.templateIndex);
+    }else if(r.templateIndex!==undefined)throw Error('Unexpected history slot');
+  }
+  if(pinned&&slots.size!==sharedFingerprints.length)throw Error('Missing history slot');
 }
 
 // Reviewed edits only repair structural delimiters and field names.
@@ -322,7 +347,7 @@ export function parseSkills(page, generals, observe, excludedOwners) {
       throw Error('Unverified historical redirect');
   }
   const result = [], descriptions = [];
-  for (const {args} of candidates) {
+  for (const [index,{args}] of candidates.entries()) {
     const owners = list(args['所属武将']);
     const historical = plain(args['历史版本']);
     const declared = list(args['技能版本']);
@@ -347,9 +372,11 @@ export function parseSkills(page, generals, observe, excludedOwners) {
         const requirements = mechanismRequirements(description, types);
         const normalized = plain(description);
         if (!normalized) throw new Error(`Empty ${version} after normalization: ${page.title}`);
+        const templateIndex=sharedRevision(source)&&historical===sharedLabel?index+1:undefined;
         if (observe) descriptions.push(normalized);
         result.push({
-          id: skillIdentity(page.pageid, general.source.pageId, version, historical),
+          id: skillIdentity(page.pageid, general.source.pageId, version, historical, templateIndex),
+          ...(templateIndex?{templateIndex}:{}),
           ...(historical ? {historical} : declaredVersion ? {declaredVersion} : {}),
           name: plain(args['技能名']), generalId: general.id, generalName: general.name,
           ...(general.inclusion === 'reference' ? {ownerType: 'reference'} : {}),
@@ -366,6 +393,7 @@ export function parseSkills(page, generals, observe, excludedOwners) {
       }
     }
   }
+  verifyHistorySlots(result);
   // Do not expose a partially parsed page or attach descriptions to a public artifact.
   if (observe) result.forEach((row,i) => observe(row, descriptions[i]));
   return result;

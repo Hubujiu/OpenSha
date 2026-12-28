@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {mkdtemp, readFile, writeFile, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {parseGeneral, parseSkills, uniqueRecords, templates, mechanismRequirements} from './parse.mjs';
+import {skillIdentity, verifyHistorySlots, parseGeneral, parseSkills, uniqueRecords, templates, mechanismRequirements} from './parse.mjs';
 import {WikiClient} from './client.mjs';
 import {buildSnapshot, collect, saveSnapshot} from './import.mjs';
 import {verifySnapshot} from './verify.mjs';
@@ -401,4 +401,21 @@ test('separate multi-option phase overlap, consecutive targets and response bans
   const rows=['选择任意个选项','不可连续指定相同的目标','杀不可响应','若跳过的阶段有所重复，你翻面'];
   for(const [i,text] of rows.entries())assert.deepEqual(tags.filter(tag=>need(text).includes(tag)),[tags[i]]);
   assert(!tags.some(tag=>need('你可选择一名角色。若其响应此牌，重复此流程。').includes(tag)));
+});
+
+test('equal labels require two different verified fingerprints at their exact template positions',()=>{
+  const rows=['0a285ca717180af1cf4f7a47690aafb632cd7ca25a8b1cc12c18972cb32164ca',
+    '6441e5025ae3f950de376250778fd09a6c24b9bb6f9d59e3d326cfd679fee6f2'].map((ruleFingerprint,i)=>({
+      ruleFingerprint,templateIndex:i+2,source:{pageId:1074,revisionId:33210,title:'淑慎'},
+      generalSource:{pageId:1070},generalName:'甘夫人',name:'淑慎',ordinal:'2',
+      version:'国战',historical:'2019年新国标版',id:skillIdentity(1074,1070,'国战','2019年新国标版',i+2)
+    }));
+  verifyHistorySlots(rows);
+  assert.equal(uniqueRecords(rows).length,2);
+  assert.throws(()=>uniqueRecords([rows[0],{...rows[1],id:rows[0].id}]),/Conflicting duplicate/);
+  assert.throws(()=>verifyHistorySlots([rows[0]]),/Missing history slot/);
+  for(const patch of [{templateIndex:3},{templateIndex:undefined},{ordinal:'1'},{ruleFingerprint:rows[1].ruleFingerprint},
+    {source:{...rows[0].source,revisionId:33211}},{generalName:'other'},{historical:'旧版'},{version:'经典'}]){
+    assert.throws(()=>verifyHistorySlots([{...rows[0],...patch},rows[1]]),/history slot/);
+  }
 });
