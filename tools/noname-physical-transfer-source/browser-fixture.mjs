@@ -12,11 +12,12 @@ try{
  const {GameEvent,GameEventManager}=await import('./noname/library/element/gameEvent.ts');
  const {Content}=await import('./noname/library/element/content.ts');
  await import('./noname/init/polyfill.ts');
+ const {lib}=core;
+ lib.config={...lib.config,mode:'identity',debug:false,dev:false,ignore_error:false,touchscreen:false,autoskilllist:[],background_audio:false,background_speak:false,animation:false,low_performance:true,sync_speed:false,show_log:'off',sort_card:()=>2,reverse_sort:false,game_speed:'vvfast',layout:'default',intro:''};
  core.setStatus();core.setGame();
- const {game,get,_status,lib,ui}=core;
+ const {game,get,_status,ui}=core;
  check(lib.element.Player===Player&&lib.element.Card===Card&&lib.element.GameEvent===GameEvent&&lib.element.content===Content,'actual native source classes/content');
  check(_status.eventManager instanceof GameEventManager,'actual native event manager');
- lib.config={...lib.config,mode:'identity',debug:false,dev:false,ignore_error:false,touchscreen:false,autoskilllist:[],background_audio:false,background_speak:false,animation:false,low_performance:true,sync_speed:false,show_log:'off',sort_card:()=>2,reverse_sort:false,game_speed:'vvfast',layout:'default',intro:''};
  game.layout='default';game.roundNumber=1;_status.mode='normal';_status.gameDrawed=true;
  lib.skill.global=[];lib.hookmap={};lib.hook={globalskill:{}};
  function node(name){const n=document.createElement('div');n.className=name;return n;}
