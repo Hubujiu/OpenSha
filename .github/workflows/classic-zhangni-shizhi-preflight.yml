@@ -21,7 +21,9 @@ jobs:
         with:
           node-version: '24.22.3'
           package-manager-cache: false
-      - run: node tools/classic-zhangni-shizhi-preflight/wurong.mjs
+      - run: |
+          node tools/classic-zhangni-shizhi-preflight/wurong.mjs "$RUNNER_TEMP/wurong-rows.json"
+          node tools/classic-zhangni-shizhi-preflight/wurong-typed.mjs "$RUNNER_TEMP/wurong-rows.json" "$RUNNER_TEMP/ClassicRongActual.lean"
       - run: |
           node tools/classic-zhangni-shizhi-preflight/run.mjs "$RUNNER_TEMP/rows.json"
           node tools/classic-zhangni-shizhi-preflight/typed.mjs "$RUNNER_TEMP/rows.json" "$RUNNER_TEMP/ClassicShizhiActual.lean"
@@ -29,3 +31,4 @@ jobs:
           curl --proto '=https' --tlsv1.2 -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.19.0
           "$HOME/.elan/bin/lean" --version
           "$HOME/.elan/bin/lean" "$RUNNER_TEMP/ClassicShizhiActual.lean"
+          "$HOME/.elan/bin/lean" "$RUNNER_TEMP/ClassicRongActual.lean"
