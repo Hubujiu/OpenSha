@@ -103,7 +103,7 @@ function game(seed,strategy){
  if(process.argv.includes("--capture")){const work=resolve(fileURLToPath(new URL("../",import.meta.url)),".nsh/verify");mkdirSync(work,{recursive:true});writeFileSync(resolve(work,"sp-combined-"+seed+"-"+strategy+".trace.ndjson"),JSON.stringify(trace)+"\n");writeFileSync(resolve(work,"sp-combined-"+seed+"-"+strategy+".save.json"),save);}
  return {seed,strategy,steps:trace.moves.length,winner:m.state.result,grant,comparison,receipt:project(m.state).pilot.jianshu.receipt,ordinary,counter,delayed,assisted,calls,restores,stale,invalid,privacy,retained,fork,deny,traceSHA:hash(JSON.stringify(trace)+"\n"),saveSHA:hash(save)};
 }
-if(process.argv.includes("--fixed")){console.log("sp-combined-fixed "+JSON.stringify(game(2,"left")));}else{
+if(process.argv.includes("--fixed")){for(const strategy of ["left","grant-first"])console.log("sp-combined-fixed "+JSON.stringify(game(2,strategy)));}else{
 const reverse=process.argv.includes("--reverse");
 let tries=0,found=false,foundCounter=false;
 for(let seed=0;seed<240&&tries<120;seed++){

@@ -1,363 +1,718 @@
 {
-  "candidate": {
+  "base": {
     "sha": "d86f0d9e9e994cfb96c10f9bcd7bbe53e4ce03b4",
     "tree": "59dbfe0a298821835ff826856962a0952f4ddaa6"
   },
-  "run": 52192114920,
-  "job": 161394041503,
-  "status": "exact real host only, no Lean or standard",
-  "elapsedMs": 615,
-  "row": {
-    "seed": 2,
-    "strategy": "left",
-    "steps": 314,
-    "winner": "主忠",
-    "grant": {
-      "rev": 27,
-      "issuer": 2,
-      "recipient": 4,
-      "at": 28,
-      "damage": [
+  "baseHost": {
+    "run": 52192114920,
+    "job": 161394041503,
+    "elapsedMs": 615
+  },
+  "next": {
+    "sha": "0d0e8aaad1afffb87b09bb0ac587dcc2d5e879a2",
+    "tree": "190852d434e0a88b4fb5ce80d38476ad2489507b"
+  },
+  "nextRuns": {
+    "run": 52192564629,
+    "fixedJob": 161395492665,
+    "reverseJob": 161395492952,
+    "reverseElapsedMs": 338,
+    "fixedLean": true,
+    "reverseLean": false
+  },
+  "status": "exact actual two combined orderings; first Lean verified, reverse host only at this candidate",
+  "rows": [
+    {
+      "seed": 2,
+      "strategy": "left",
+      "steps": 314,
+      "winner": "主忠",
+      "grant": {
+        "rev": 27,
+        "issuer": 2,
+        "recipient": 4,
+        "at": 28,
+        "damage": [
+          {
+            "kind": 0,
+            "amount": 1
+          }
+        ],
+        "capBefore": 4,
+        "capAfter": 5,
+        "jianshuDone": true
+      },
+      "comparison": {
+        "rev": 10,
+        "left": 0,
+        "right": 1,
+        "first": 106,
+        "second": 128,
+        "winner": 1,
+        "grant": []
+      },
+      "receipt": {
+        "actor": 2,
+        "left": 0,
+        "right": 1,
+        "gift": 83,
+        "at": 9,
+        "first": 107,
+        "second": 129,
+        "winner": 1,
+        "discarded": [
+          129,
+          137
+        ],
+        "losses": [
+          1
+        ],
+        "phase": "done"
+      },
+      "ordinary": [
         {
-          "kind": 0,
-          "amount": 1
+          "card": 126,
+          "actor": 2,
+          "subject": 2,
+          "kind": "trick",
+          "stamp": 55,
+          "rev": 54,
+          "jDone": true,
+          "granted": true
+        },
+        {
+          "card": 126,
+          "actor": 2,
+          "subject": 3,
+          "kind": "trick",
+          "stamp": 56,
+          "rev": 55,
+          "jDone": true,
+          "granted": true
+        },
+        {
+          "card": 126,
+          "actor": 2,
+          "subject": 4,
+          "kind": "trick",
+          "stamp": 57,
+          "rev": 56,
+          "jDone": true,
+          "granted": true
+        },
+        {
+          "card": 126,
+          "actor": 2,
+          "subject": 0,
+          "kind": "trick",
+          "stamp": 58,
+          "rev": 57,
+          "jDone": true,
+          "granted": true
+        },
+        {
+          "card": 126,
+          "actor": 2,
+          "subject": 1,
+          "kind": "trick",
+          "stamp": 59,
+          "rev": 58,
+          "jDone": true,
+          "granted": true
+        },
+        {
+          "card": 100,
+          "actor": 2,
+          "subject": 1,
+          "kind": "trick",
+          "stamp": 245,
+          "rev": 244,
+          "jDone": true,
+          "granted": true
+        },
+        {
+          "card": 89,
+          "actor": 2,
+          "subject": 3,
+          "kind": "trick",
+          "stamp": 302,
+          "rev": 301,
+          "jDone": true,
+          "granted": true
         }
       ],
-      "capBefore": 4,
-      "capAfter": 5,
-      "jianshuDone": true
-    },
-    "comparison": {
-      "rev": 10,
-      "left": 0,
-      "right": 1,
-      "first": 106,
-      "second": 128,
-      "winner": 1,
-      "grant": []
-    },
-    "receipt": {
-      "actor": 2,
-      "left": 0,
-      "right": 1,
-      "gift": 83,
-      "at": 9,
-      "first": 107,
-      "second": 129,
-      "winner": 1,
-      "discarded": [
-        129,
-        137
+      "counter": [
+        {
+          "card": 108,
+          "actor": 2,
+          "subject": 3,
+          "kind": "counter",
+          "stamp": 68,
+          "rev": 67,
+          "jDone": true,
+          "granted": true
+        }
       ],
-      "losses": [
-        1
+      "delayed": [
+        {
+          "rev": 29,
+          "actor": 4,
+          "card": 130,
+          "target": 2,
+          "legalTarget": 0
+        },
+        {
+          "rev": 30,
+          "actor": 4,
+          "card": 130,
+          "target": 2,
+          "legalTarget": 0
+        },
+        {
+          "rev": 31,
+          "actor": 4,
+          "card": 130,
+          "target": 2,
+          "legalTarget": 0
+        },
+        {
+          "rev": 32,
+          "actor": 4,
+          "card": 130,
+          "target": 2,
+          "legalTarget": 0
+        },
+        {
+          "rev": 34,
+          "actor": 4,
+          "card": 130,
+          "target": 2,
+          "legalTarget": 0
+        },
+        {
+          "rev": 36,
+          "actor": 4,
+          "card": 130,
+          "target": 2,
+          "legalTarget": 0
+        },
+        {
+          "rev": 37,
+          "actor": 4,
+          "card": 130,
+          "target": 2,
+          "legalTarget": 0
+        },
+        {
+          "rev": 39,
+          "actor": 1,
+          "card": 131,
+          "target": 2,
+          "legalTarget": 0
+        },
+        {
+          "rev": 40,
+          "actor": 1,
+          "card": 131,
+          "target": 2,
+          "legalTarget": 0
+        },
+        {
+          "rev": 41,
+          "actor": 1,
+          "card": 131,
+          "target": 2,
+          "legalTarget": 0
+        },
+        {
+          "rev": 47,
+          "actor": 1,
+          "card": 131,
+          "target": 2,
+          "legalTarget": 0
+        },
+        {
+          "rev": 48,
+          "actor": 1,
+          "card": 131,
+          "target": 2,
+          "legalTarget": 0
+        },
+        {
+          "rev": 114,
+          "actor": 0,
+          "card": 132,
+          "target": 2,
+          "legalTarget": 1
+        },
+        {
+          "rev": 118,
+          "actor": 0,
+          "card": 132,
+          "target": 2,
+          "legalTarget": 1
+        },
+        {
+          "rev": 119,
+          "actor": 0,
+          "card": 132,
+          "target": 2,
+          "legalTarget": 1
+        },
+        {
+          "rev": 121,
+          "actor": 0,
+          "card": 132,
+          "target": 2,
+          "legalTarget": 1
+        },
+        {
+          "rev": 123,
+          "actor": 0,
+          "card": 132,
+          "target": 2,
+          "legalTarget": 1
+        },
+        {
+          "rev": 164,
+          "actor": 3,
+          "card": 133,
+          "target": 2,
+          "legalTarget": 0
+        },
+        {
+          "rev": 165,
+          "actor": 3,
+          "card": 133,
+          "target": 2,
+          "legalTarget": 0
+        },
+        {
+          "rev": 182,
+          "actor": 3,
+          "card": 134,
+          "target": 2,
+          "legalTarget": 0
+        },
+        {
+          "rev": 183,
+          "actor": 3,
+          "card": 134,
+          "target": 2,
+          "legalTarget": 0
+        },
+        {
+          "rev": 184,
+          "actor": 3,
+          "card": 134,
+          "target": 2,
+          "legalTarget": 0
+        }
       ],
-      "phase": "done"
+      "assisted": [
+        {
+          "rev": 65,
+          "recipient": 4,
+          "assistant": 2,
+          "card": 53
+        },
+        {
+          "rev": 87,
+          "recipient": 4,
+          "assistant": 2,
+          "card": 47
+        },
+        {
+          "rev": 91,
+          "recipient": 4,
+          "assistant": 2,
+          "card": 57
+        },
+        {
+          "rev": 142,
+          "recipient": 4,
+          "assistant": 2,
+          "card": 52
+        },
+        {
+          "rev": 202,
+          "recipient": 4,
+          "assistant": 2,
+          "card": 56
+        },
+        {
+          "rev": 222,
+          "recipient": 4,
+          "assistant": 2,
+          "card": 54
+        },
+        {
+          "rev": 291,
+          "recipient": 4,
+          "assistant": 2,
+          "card": 46
+        }
+      ],
+      "calls": [
+        {
+          "rev": 64,
+          "recipient": 4,
+          "issuer": 2
+        }
+      ],
+      "restores": 9,
+      "stale": 8,
+      "invalid": 8,
+      "privacy": 2,
+      "retained": 314,
+      "fork": 1,
+      "deny": 0,
+      "traceSHA": "54dfe8ada93a2958a83958b345524cc2d45f78e58261e7d118643c7457d65cb6",
+      "saveSHA": "e601a11e1f6305514691498dc3b469b72e288ade5d6ead610b578983344d32ea"
     },
-    "ordinary": [
-      {
-        "card": 126,
-        "actor": 2,
-        "subject": 2,
-        "kind": "trick",
-        "stamp": 55,
-        "rev": 54,
-        "jDone": true,
-        "granted": true
-      },
-      {
-        "card": 126,
-        "actor": 2,
-        "subject": 3,
-        "kind": "trick",
-        "stamp": 56,
-        "rev": 55,
-        "jDone": true,
-        "granted": true
-      },
-      {
-        "card": 126,
-        "actor": 2,
-        "subject": 4,
-        "kind": "trick",
-        "stamp": 57,
-        "rev": 56,
-        "jDone": true,
-        "granted": true
-      },
-      {
-        "card": 126,
-        "actor": 2,
-        "subject": 0,
-        "kind": "trick",
-        "stamp": 58,
-        "rev": 57,
-        "jDone": true,
-        "granted": true
-      },
-      {
-        "card": 126,
-        "actor": 2,
-        "subject": 1,
-        "kind": "trick",
-        "stamp": 59,
-        "rev": 58,
-        "jDone": true,
-        "granted": true
-      },
-      {
-        "card": 100,
-        "actor": 2,
-        "subject": 1,
-        "kind": "trick",
-        "stamp": 245,
-        "rev": 244,
-        "jDone": true,
-        "granted": true
-      },
-      {
-        "card": 89,
-        "actor": 2,
-        "subject": 3,
-        "kind": "trick",
-        "stamp": 302,
-        "rev": 301,
-        "jDone": true,
-        "granted": true
-      }
-    ],
-    "counter": [
-      {
-        "card": 108,
-        "actor": 2,
-        "subject": 3,
-        "kind": "counter",
-        "stamp": 68,
-        "rev": 67,
-        "jDone": true,
-        "granted": true
-      }
-    ],
-    "delayed": [
-      {
-        "rev": 29,
-        "actor": 4,
-        "card": 130,
-        "target": 2,
-        "legalTarget": 0
-      },
-      {
-        "rev": 30,
-        "actor": 4,
-        "card": 130,
-        "target": 2,
-        "legalTarget": 0
-      },
-      {
-        "rev": 31,
-        "actor": 4,
-        "card": 130,
-        "target": 2,
-        "legalTarget": 0
-      },
-      {
-        "rev": 32,
-        "actor": 4,
-        "card": 130,
-        "target": 2,
-        "legalTarget": 0
-      },
-      {
-        "rev": 34,
-        "actor": 4,
-        "card": 130,
-        "target": 2,
-        "legalTarget": 0
-      },
-      {
-        "rev": 36,
-        "actor": 4,
-        "card": 130,
-        "target": 2,
-        "legalTarget": 0
-      },
-      {
-        "rev": 37,
-        "actor": 4,
-        "card": 130,
-        "target": 2,
-        "legalTarget": 0
-      },
-      {
-        "rev": 39,
-        "actor": 1,
-        "card": 131,
-        "target": 2,
-        "legalTarget": 0
-      },
-      {
-        "rev": 40,
-        "actor": 1,
-        "card": 131,
-        "target": 2,
-        "legalTarget": 0
-      },
-      {
-        "rev": 41,
-        "actor": 1,
-        "card": 131,
-        "target": 2,
-        "legalTarget": 0
-      },
-      {
-        "rev": 47,
-        "actor": 1,
-        "card": 131,
-        "target": 2,
-        "legalTarget": 0
-      },
-      {
-        "rev": 48,
-        "actor": 1,
-        "card": 131,
-        "target": 2,
-        "legalTarget": 0
-      },
-      {
-        "rev": 114,
-        "actor": 0,
-        "card": 132,
-        "target": 2,
-        "legalTarget": 1
-      },
-      {
-        "rev": 118,
-        "actor": 0,
-        "card": 132,
-        "target": 2,
-        "legalTarget": 1
-      },
-      {
-        "rev": 119,
-        "actor": 0,
-        "card": 132,
-        "target": 2,
-        "legalTarget": 1
-      },
-      {
-        "rev": 121,
-        "actor": 0,
-        "card": 132,
-        "target": 2,
-        "legalTarget": 1
-      },
-      {
-        "rev": 123,
-        "actor": 0,
-        "card": 132,
-        "target": 2,
-        "legalTarget": 1
-      },
-      {
-        "rev": 164,
-        "actor": 3,
-        "card": 133,
-        "target": 2,
-        "legalTarget": 0
-      },
-      {
-        "rev": 165,
-        "actor": 3,
-        "card": 133,
-        "target": 2,
-        "legalTarget": 0
-      },
-      {
-        "rev": 182,
-        "actor": 3,
-        "card": 134,
-        "target": 2,
-        "legalTarget": 0
-      },
-      {
-        "rev": 183,
-        "actor": 3,
-        "card": 134,
-        "target": 2,
-        "legalTarget": 0
-      },
-      {
-        "rev": 184,
-        "actor": 3,
-        "card": 134,
-        "target": 2,
-        "legalTarget": 0
-      }
-    ],
-    "assisted": [
-      {
-        "rev": 65,
+    {
+      "seed": 2,
+      "strategy": "grant-first",
+      "steps": 204,
+      "winner": "主忠",
+      "grant": {
+        "rev": 18,
+        "issuer": 2,
         "recipient": 4,
-        "assistant": 2,
-        "card": 53
+        "at": 19,
+        "damage": [
+          {
+            "kind": 0,
+            "amount": 1
+          }
+        ],
+        "capBefore": 4,
+        "capAfter": 5,
+        "jianshuDone": false
       },
-      {
-        "rev": 87,
-        "recipient": 4,
-        "assistant": 2,
-        "card": 47
+      "comparison": {
+        "rev": 52,
+        "left": 0,
+        "right": 1,
+        "first": 129,
+        "second": 128,
+        "winner": 1,
+        "grant": [
+          2,
+          4,
+          19
+        ]
       },
-      {
-        "rev": 91,
-        "recipient": 4,
-        "assistant": 2,
-        "card": 57
+      "receipt": {
+        "actor": 2,
+        "left": 0,
+        "right": 1,
+        "gift": 18,
+        "at": 51,
+        "first": 130,
+        "second": 129,
+        "winner": 1,
+        "discarded": [
+          86,
+          102
+        ],
+        "losses": [
+          1
+        ],
+        "phase": "done"
       },
-      {
-        "rev": 142,
-        "recipient": 4,
-        "assistant": 2,
-        "card": 52
-      },
-      {
-        "rev": 202,
-        "recipient": 4,
-        "assistant": 2,
-        "card": 56
-      },
-      {
-        "rev": 222,
-        "recipient": 4,
-        "assistant": 2,
-        "card": 54
-      },
-      {
-        "rev": 291,
-        "recipient": 4,
-        "assistant": 2,
-        "card": 46
-      }
-    ],
-    "calls": [
-      {
-        "rev": 64,
-        "recipient": 4,
-        "issuer": 2
-      }
-    ],
-    "restores": 9,
-    "stale": 8,
-    "invalid": 8,
-    "privacy": 2,
-    "retained": 314,
-    "fork": 1,
-    "deny": 0,
-    "traceSHA": "54dfe8ada93a2958a83958b345524cc2d45f78e58261e7d118643c7457d65cb6",
-    "saveSHA": "e601a11e1f6305514691498dc3b469b72e288ade5d6ead610b578983344d32ea"
-  },
+      "ordinary": [
+        {
+          "card": 126,
+          "actor": 2,
+          "subject": 2,
+          "kind": "trick",
+          "stamp": 56,
+          "rev": 55,
+          "jDone": true,
+          "granted": true
+        },
+        {
+          "card": 126,
+          "actor": 2,
+          "subject": 3,
+          "kind": "trick",
+          "stamp": 57,
+          "rev": 56,
+          "jDone": true,
+          "granted": true
+        },
+        {
+          "card": 126,
+          "actor": 2,
+          "subject": 4,
+          "kind": "trick",
+          "stamp": 58,
+          "rev": 57,
+          "jDone": true,
+          "granted": true
+        },
+        {
+          "card": 126,
+          "actor": 2,
+          "subject": 0,
+          "kind": "trick",
+          "stamp": 59,
+          "rev": 58,
+          "jDone": true,
+          "granted": true
+        },
+        {
+          "card": 126,
+          "actor": 2,
+          "subject": 1,
+          "kind": "trick",
+          "stamp": 60,
+          "rev": 59,
+          "jDone": true,
+          "granted": true
+        },
+        {
+          "card": 96,
+          "actor": 2,
+          "subject": 0,
+          "kind": "trick",
+          "stamp": 91,
+          "rev": 90,
+          "jDone": true,
+          "granted": true
+        },
+        {
+          "card": 87,
+          "actor": 2,
+          "subject": 3,
+          "kind": "trick",
+          "stamp": 155,
+          "rev": 154,
+          "jDone": true,
+          "granted": true
+        },
+        {
+          "card": 121,
+          "actor": 2,
+          "subject": 4,
+          "kind": "trick",
+          "stamp": 157,
+          "rev": 156,
+          "jDone": true,
+          "granted": true
+        },
+        {
+          "card": 121,
+          "actor": 2,
+          "subject": 1,
+          "kind": "trick",
+          "stamp": 160,
+          "rev": 159,
+          "jDone": true,
+          "granted": true
+        },
+        {
+          "card": 91,
+          "actor": 2,
+          "subject": 3,
+          "kind": "trick",
+          "stamp": 163,
+          "rev": 162,
+          "jDone": true,
+          "granted": true
+        },
+        {
+          "card": 95,
+          "actor": 2,
+          "subject": 3,
+          "kind": "trick",
+          "stamp": 174,
+          "rev": 173,
+          "jDone": true,
+          "granted": true
+        }
+      ],
+      "counter": [
+        {
+          "card": 108,
+          "actor": 2,
+          "subject": 3,
+          "kind": "counter",
+          "stamp": 68,
+          "rev": 67,
+          "jDone": true,
+          "granted": true
+        }
+      ],
+      "delayed": [
+        {
+          "rev": 20,
+          "actor": 4,
+          "card": 130,
+          "target": 2,
+          "legalTarget": 0
+        },
+        {
+          "rev": 21,
+          "actor": 4,
+          "card": 130,
+          "target": 2,
+          "legalTarget": 0
+        },
+        {
+          "rev": 22,
+          "actor": 4,
+          "card": 130,
+          "target": 2,
+          "legalTarget": 0
+        },
+        {
+          "rev": 23,
+          "actor": 4,
+          "card": 130,
+          "target": 2,
+          "legalTarget": 0
+        },
+        {
+          "rev": 25,
+          "actor": 4,
+          "card": 130,
+          "target": 2,
+          "legalTarget": 0
+        },
+        {
+          "rev": 27,
+          "actor": 4,
+          "card": 130,
+          "target": 2,
+          "legalTarget": 0
+        },
+        {
+          "rev": 28,
+          "actor": 4,
+          "card": 130,
+          "target": 2,
+          "legalTarget": 0
+        },
+        {
+          "rev": 30,
+          "actor": 4,
+          "card": 130,
+          "target": 2,
+          "legalTarget": 0
+        },
+        {
+          "rev": 32,
+          "actor": 1,
+          "card": 131,
+          "target": 2,
+          "legalTarget": 0
+        },
+        {
+          "rev": 33,
+          "actor": 1,
+          "card": 131,
+          "target": 2,
+          "legalTarget": 0
+        },
+        {
+          "rev": 34,
+          "actor": 1,
+          "card": 131,
+          "target": 2,
+          "legalTarget": 0
+        },
+        {
+          "rev": 40,
+          "actor": 1,
+          "card": 131,
+          "target": 2,
+          "legalTarget": 0
+        },
+        {
+          "rev": 41,
+          "actor": 1,
+          "card": 131,
+          "target": 2,
+          "legalTarget": 0
+        },
+        {
+          "rev": 98,
+          "actor": 0,
+          "card": 132,
+          "target": 2,
+          "legalTarget": 1
+        },
+        {
+          "rev": 99,
+          "actor": 0,
+          "card": 132,
+          "target": 2,
+          "legalTarget": 1
+        },
+        {
+          "rev": 101,
+          "actor": 0,
+          "card": 132,
+          "target": 2,
+          "legalTarget": 1
+        },
+        {
+          "rev": 103,
+          "actor": 0,
+          "card": 132,
+          "target": 2,
+          "legalTarget": 1
+        }
+      ],
+      "assisted": [
+        {
+          "rev": 65,
+          "recipient": 4,
+          "assistant": 2,
+          "card": 53
+        },
+        {
+          "rev": 84,
+          "recipient": 4,
+          "assistant": 2,
+          "card": 47
+        },
+        {
+          "rev": 88,
+          "recipient": 4,
+          "assistant": 2,
+          "card": 57
+        },
+        {
+          "rev": 159,
+          "recipient": 4,
+          "assistant": 2,
+          "card": 61
+        }
+      ],
+      "calls": [
+        {
+          "rev": 64,
+          "recipient": 4,
+          "issuer": 2
+        }
+      ],
+      "restores": 9,
+      "stale": 8,
+      "invalid": 8,
+      "privacy": 2,
+      "retained": 204,
+      "fork": 1,
+      "deny": 0,
+      "traceSHA": "faa51595c96f289f682e0c2e75b1f8ea67a1a5ead52e87800c02b1f57e630ab8",
+      "saveSHA": "5fbbd98ae81f9607800f06b631223ea35efd6738356ae7d6dae45795dc3932dc"
+    }
+  ],
   "holds": [
-    "Opposite ordering awaiting real probe",
-    "No whole hero or production registration",
-    "Lightning transfer, other Yongdi grants and after-rescue source remain held"
+    "No whole hero or registered identity",
+    "Lightning transfer, other Yongdi grants and after-rescue source remain held",
+    "Reverse complete proof and new cross-skill typed negatives mandatory at next candidate"
   ]
 }

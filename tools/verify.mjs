@@ -381,3 +381,4 @@ execFileSync(process.execPath,["--experimental-strip-types","tools/verify-baiyi-
 execFileSync(process.execPath,["--experimental-strip-types","tools/verify-yongdi-hujia.mjs"],{cwd:root,stdio:"inherit"});
 execFileSync(process.execPath,["--experimental-strip-types","tools/verify-jianshu-native.mjs"],{cwd:root,stdio:"inherit"});
 execFileSync(process.execPath,["--experimental-strip-types","tools/verify-zhenlue-native.mjs"],{cwd:root,stdio:"inherit"});
+execFileSync(process.execPath,["--experimental-strip-types","tools/verify-sp-jiaxu-combined.mjs"],{cwd:root,stdio:"inherit"});
