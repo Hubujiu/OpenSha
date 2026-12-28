@@ -178,3 +178,15 @@ test('solo-only playable entry and non-character faction storage pages keep dist
     await assert.rejects(verifySnapshot(dir),/Unreviewed reference/);
   }finally{await rm(dir,{recursive:true,force:true});}
 });
+
+test('parallel historical templates retain their provenance and mode labels', () => {
+  const generals = new Map([['测试武将', parseGeneral(general)]]);
+  const head = '{{技能/武将|技能名=例|所属武将=测试武将|技能版本=经典,国|经典技能描述=摸一张牌|国战技能描述=摸两张牌';
+  const variants = parseSkills(page(3, '例', head + '}}' + head + '|历史版本=测试一}}' + head + '|历史版本=测试二}}'), generals);
+  assert.equal(uniqueRecords(variants).length, 6);
+  assert.deepEqual(variants.slice(-2).map(r => [r.version, r.historical]), [['经典','测试二'], ['国战','测试二']]);
+  assert.equal(variants[0].ruleFingerprint, variants[2].ruleFingerprint);
+  assert.notEqual(variants[0].id, variants[2].id);
+  const invalid = parseSkills(page(3, '例', head + '}}' + head.replace('一张', '三张') + '}}'), generals);
+  assert.throws(() => uniqueRecords(invalid), /Conflicting/);
+});

@@ -118,3 +118,20 @@ test('only invalid rows get a single corrective pass and stored choices are vali
   writeFileSync(path,JSON.stringify(cache));
   await assert.rejects(review(rows,{work}),/domain/);
 });
+
+test('provider schema and local validator isolate the vocabulary of each rule and each field',async()=>{
+  const {decodeStructured}=await import('./review.mjs');
+  const rows=[input(0),input(1,'限定技，失去一点体力。')],{body}=payload(rows);
+  const {properties}=body.text.format.schema,wires=JSON.parse(body.input);
+  const output=Object.fromEntries(Object.entries(properties).map(([k,v])=>[k,
+    Object.fromEntries(Object.entries(v.properties).map(([key,value])=>[key,key==='flags'?[]:value.items.enum]))]));
+  assert(output.r0.atom.includes('card.draw'));
+  assert(!output.r1.atom.includes('card.draw'));
+  assert(validateBatch(rows,decodeStructured(wires,output)).every(Boolean));
+  output.r1.atom.push('card.draw');
+  const result=validateBatch(rows,decodeStructured(wires,output));
+  assert(result[0]);assert.equal(result[1],null);
+  assert.throws(()=>decodeStructured(wires,{...output,r2:{}}),/count/);
+  delete output.r0.flags;
+  assert.throws(()=>decodeStructured(wires,output),/dimension/);
+});

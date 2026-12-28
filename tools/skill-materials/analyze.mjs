@@ -35,7 +35,7 @@ export function reportFor(snapshot,result){
   }
   if(checked.size!==byId.size)throw Error('Incomplete analysis accounting');
   const inventory=fingerprint(JSON.stringify(snapshot.skills.map(s=>[s.id,s.source.revisionId,s.ruleFingerprint])));
-  return {schema:1,sourceStatus:snapshot.manifest.status,inventory,model:result.model,policy:result.policy,
+  return {schema:1,sourceStatus:snapshot.manifest.status,inventory,model:result.model,policy:result.policy,policies:result.policies,
     admission:'material-only',reviewStatus:'unreviewed',total:checked.size,analyzed:result.analyzed,missing:result.missing};
 }
 

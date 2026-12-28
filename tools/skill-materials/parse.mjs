@@ -191,14 +191,22 @@ export function mechanismRequirements(description, types = []) {
   };
 }
 
+// A single page may contain several independent historical templates for
+// the same owner and mode. Their labels are part of the source identity.
+export function skillIdentity(page, owner, version, historical = '') {
+  const id = `biligame-msgs:skill:${page}:${owner}:${encodeURIComponent(version)}`;
+  return historical ? id + ':history:' + encodeURIComponent(historical) : id;
+}
+
 export function parseSkills(page, generals, observe) {
   const candidates = templates(wikiText(page)).filter(item => item.name === '技能/武将');
   if (!candidates.length) throw new Error(`Missing 技能/武将 template: ${page.title}`);
   const result = [], descriptions = [];
   for (const {args} of candidates) {
     const owners = list(args['所属武将']);
+    const historical = plain(args['历史版本']);
     const versions = [...new Set([
-      ...list(args['技能版本']),
+      ...list(args['技能版本']).map(v => v === '国' && !args['国技能描述'] ? '国战' : v),
       ...Object.keys(args).filter(key => key.endsWith('技能描述')).map(key => key.slice(0, -4)),
     ])];
     if (!owners.length || !args['技能名'] || !versions.length) throw new Error(`Incomplete skill identity: ${page.title}`);
@@ -214,7 +222,8 @@ export function parseSkills(page, generals, observe) {
         const requirements = mechanismRequirements(description, types);
         if (observe) descriptions.push(plain(description));
         result.push({
-          id: `biligame-msgs:skill:${page.pageid}:${general.source.pageId}:${encodeURIComponent(version)}`,
+          id: skillIdentity(page.pageid, general.source.pageId, version, historical),
+          ...(historical ? {historical} : {}),
           name: plain(args['技能名']), generalId: general.id, generalName: general.name,
           ...(general.inclusion === 'reference' ? {ownerType: 'reference'} : {}),
           version, ordinal: plain(args['技能序号']), derived: ['1', '是', 'true'].includes(plain(args['是衍生技']).toLowerCase()), types,
