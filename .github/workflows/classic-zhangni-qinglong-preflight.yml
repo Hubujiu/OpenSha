@@ -1,0 +1,35 @@
+name: Classic Zhang Ni Qinglong exact source preflight
+on:
+  push:
+    branches: [dot/classic-zhangni-qinglong-preflight]
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            ui
+            tools/classic-zhangni-shizhi-preflight
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - run: node tools/classic-zhangni-shizhi-preflight/blade-diagnostic.mjs "$RUNNER_TEMP/diagnostic-rows.json"
+      - run: |
+          node tools/classic-zhangni-shizhi-preflight/wurong.mjs "$RUNNER_TEMP/wurong-rows.json"
+          node tools/classic-zhangni-shizhi-preflight/wurong-typed.mjs "$RUNNER_TEMP/wurong-rows.json" "$RUNNER_TEMP/ClassicRongActual.lean"
+      - run: |
+          node tools/classic-zhangni-shizhi-preflight/run.mjs "$RUNNER_TEMP/rows.json"
+          node tools/classic-zhangni-shizhi-preflight/typed.mjs "$RUNNER_TEMP/rows.json" "$RUNNER_TEMP/ClassicShizhiActual.lean"
+      - run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.19.0
+          "$HOME/.elan/bin/lean" --version
+          "$HOME/.elan/bin/lean" "$RUNNER_TEMP/ClassicShizhiActual.lean"
+          "$HOME/.elan/bin/lean" "$RUNNER_TEMP/ClassicRongActual.lean"
