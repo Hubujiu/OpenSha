@@ -1,0 +1,32 @@
+name: Zhong exact Lord main request and prior native actual host policies
+on:
+  push:
+    branches: ['dot/zhong-lord-delay-hold-diag-ci']
+    paths: ['.github/workflows/zhong-lord-delay-hold-diag.yml']
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 7c829b9042ef40af0d9e04663d923bc55230cce6
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Actual Lord five request chains and payer ownership
+        run: |
+          test "$(git rev-parse HEAD)" = "7c829b9042ef40af0d9e04663d923bc55230cce6"
+          node --experimental-strip-types tools/probe-zhong-lord-certified-main.mjs /tmp/lord-main-wire.json /tmp/lord-replay
