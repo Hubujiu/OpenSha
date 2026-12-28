@@ -1,4 +1,4 @@
-name: Fixed artifact Noname callable and typed mapping breakdown
+name: Fixed matrix narrow original call shape intersection
 on:
   push:
     branches: ['dot/noname-interface-matrix-ci']
@@ -7,31 +7,36 @@ permissions:
   contents: read
   actions: read
 jobs:
-  breakdown:
+  narrow-shapes:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 7e7b89ee9d818d8f9ffcd8ecc1ff2dee9a7a52ba
+          ref: b74a82ac738a2cdc7cd33d8fcc63f6c45fc978b1
           persist-credentials: false
           sparse-checkout: tools/noname-registry
-      - name: Download exact existing matrix artifact (no source parser rerun)
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - run: npm ci --prefix tools/noname-registry --ignore-scripts --no-audit --no-fund
+      - name: Read exact original matrix artifact
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh run download 52223191242 --repo Hubujiu/OpenSha --name noname-interface-matrix --dir "$RUNNER_TEMP/matrix"
           cd "$RUNNER_TEMP/matrix"
           sha256sum -c SHA256SUMS
-      - name: Separate callable/member paths and mapping candidates
+      - run: node tools/noname-registry/prepare-closure.mjs "$RUNNER_TEMP/noname-closure"
+      - name: Verify exact source spans, literal argument and candidate dependency closure
         run: |
-          python3 tools/noname-registry/interface-matrix-breakdown.py "$RUNNER_TEMP/matrix" "$RUNNER_TEMP/breakdown"
-          cd "$RUNNER_TEMP/breakdown"
-          sha256sum *.csv *.json > SHA256SUMS
+          GIT_NO_LAZY_FETCH=1 node --max-old-space-size=4096 tools/noname-registry/interface-call-shapes.mjs "$RUNNER_TEMP/noname-closure" "$RUNNER_TEMP/matrix" "$RUNNER_TEMP/shapes"
+          cd "$RUNNER_TEMP/shapes"
+          sha256sum *.json > SHA256SUMS
           cat SHA256SUMS
-          wc -l *.csv
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: noname-matrix-breakdown
-          path: ${{ runner.temp }}/breakdown/
+          name: noname-narrow-call-shapes
+          path: ${{ runner.temp }}/shapes/
           if-no-files-found: error
