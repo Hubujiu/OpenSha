@@ -1,0 +1,251 @@
+{
+  "status": "actual independent native browser source observation and limited projection green",
+  "source": {
+    "repo": "libnoname/noname",
+    "ref": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+    "tree": "295b698d6407be077fbb1d3b25c6d5237e4f1490"
+  },
+  "candidate": {
+    "sha": "39804a4553028b2650c31d6e0d23ef7a45864c28",
+    "tree": "1fc4fef661969d51525ac6f0e37199a3c72b6180"
+  },
+  "workflow": "78b9faa441e905969720d8f219364ee4de223b80",
+  "run": 52209456121,
+  "job": 161449670116,
+  "conclusion": "success",
+  "sourcePins": {
+    "announce": "ccea021db1b204550dbaaea3781f89e4405a177a",
+    "eventManager": "e4794554f55676e28ba401bdac876f5f6b1d08dc",
+    "previousPairedSourceOracle": "47315454709bc018c4ad8654142373fafbe28a1c"
+  },
+  "comparison": {
+    "baselineScenarios": 3,
+    "observedScenarios": 3,
+    "comparison": "Actual JSON.stringify arrays including each commit/history/choice/cost/group compared to exact prior fixture; separately stored Git blob IDs identical, no normalization.",
+    "priorBlob": "3cda2bb35700626168b880ec3d901cf4009c524a",
+    "observerOffBlob": "3cda2bb35700626168b880ec3d901cf4009c524a",
+    "observerOnBlob": "3cda2bb35700626168b880ec3d901cf4009c524a"
+  },
+  "observed": {
+    "traceBlob": "b3ab8cb3a0e383d482f2fb50dad3874f6045e2bf",
+    "tracePath": "docs/tasks/noname/Native-Source-Observer-Actual-Traces.json",
+    "counts": [
+      {
+        "name": "phase-before-source",
+        "events": 19,
+        "switches": 37,
+        "actions": 7,
+        "contentFinished": 7,
+        "cancelled": 0,
+        "choices": 1,
+        "costs": 2
+      },
+      {
+        "name": "recheck-and-index-cancel",
+        "events": 13,
+        "switches": 25,
+        "actions": 5,
+        "contentFinished": 4,
+        "cancelled": 1,
+        "choices": 1,
+        "costs": 1
+      },
+      {
+        "name": "source-fallback",
+        "events": 19,
+        "switches": 37,
+        "actions": 7,
+        "contentFinished": 7,
+        "cancelled": 0,
+        "choices": 1,
+        "costs": 2
+      }
+    ],
+    "events": 51,
+    "switches": 99,
+    "actions": 19,
+    "contentFinished": 18,
+    "cancelled": 1,
+    "choices": 3,
+    "costs": 5,
+    "negative": 41,
+    "negativeCases": [
+      {
+        "label": "phase-before-source/choice-owner",
+        "error": "Error: invalid observed owner or event"
+      },
+      {
+        "label": "phase-before-source/choice-index",
+        "error": "Error: invalid choice result"
+      },
+      {
+        "label": "phase-before-source/foreign-action-owner",
+        "error": "Error: invalid observed owner or event"
+      },
+      {
+        "label": "phase-before-source/omitted-action",
+        "error": "Error: missing observed record"
+      },
+      {
+        "label": "phase-before-source/omitted-choice",
+        "error": "Error: missing observed record"
+      },
+      {
+        "label": "phase-before-source/wrong-parent",
+        "error": "Error: invalid event identity or parent"
+      },
+      {
+        "label": "phase-before-source/event-id",
+        "error": "Error: invalid event identity or parent"
+      },
+      {
+        "label": "phase-before-source/transition-order",
+        "error": "Error: invalid transition"
+      },
+      {
+        "label": "phase-before-source/unexpected-game-state",
+        "error": "Error: unexpected trace fields"
+      },
+      {
+        "label": "phase-before-source/foreign-source",
+        "error": "Error: invalid trace scope"
+      },
+      {
+        "label": "phase-before-source/untrusted-viewer",
+        "error": "Error: invalid viewer"
+      },
+      {
+        "label": "phase-before-source/missing-key",
+        "error": "Error: missing match projection key"
+      },
+      {
+        "label": "phase-before-source/rejected-cost-with-content",
+        "error": "Error: rejected cost cannot have finished content"
+      },
+      {
+        "label": "recheck-and-index-cancel/choice-owner",
+        "error": "Error: invalid observed owner or event"
+      },
+      {
+        "label": "recheck-and-index-cancel/choice-index",
+        "error": "Error: invalid choice result"
+      },
+      {
+        "label": "recheck-and-index-cancel/foreign-action-owner",
+        "error": "Error: invalid observed owner or event"
+      },
+      {
+        "label": "recheck-and-index-cancel/omitted-action",
+        "error": "Error: missing observed record"
+      },
+      {
+        "label": "recheck-and-index-cancel/omitted-choice",
+        "error": "Error: missing observed record"
+      },
+      {
+        "label": "recheck-and-index-cancel/wrong-parent",
+        "error": "Error: invalid event identity or parent"
+      },
+      {
+        "label": "recheck-and-index-cancel/event-id",
+        "error": "Error: invalid event identity or parent"
+      },
+      {
+        "label": "recheck-and-index-cancel/transition-order",
+        "error": "Error: invalid transition"
+      },
+      {
+        "label": "recheck-and-index-cancel/unexpected-game-state",
+        "error": "Error: unexpected trace fields"
+      },
+      {
+        "label": "recheck-and-index-cancel/foreign-source",
+        "error": "Error: invalid trace scope"
+      },
+      {
+        "label": "recheck-and-index-cancel/untrusted-viewer",
+        "error": "Error: invalid viewer"
+      },
+      {
+        "label": "recheck-and-index-cancel/missing-key",
+        "error": "Error: missing match projection key"
+      },
+      {
+        "label": "recheck-and-index-cancel/cancel-as-success",
+        "error": "Error: invalid action status"
+      },
+      {
+        "label": "recheck-and-index-cancel/cancel-as-no-content",
+        "error": "Error: invalid action status"
+      },
+      {
+        "label": "recheck-and-index-cancel/cancel-native-flag",
+        "error": "Error: invalid action status"
+      },
+      {
+        "label": "source-fallback/choice-owner",
+        "error": "Error: invalid observed owner or event"
+      },
+      {
+        "label": "source-fallback/choice-index",
+        "error": "Error: invalid choice result"
+      },
+      {
+        "label": "source-fallback/foreign-action-owner",
+        "error": "Error: invalid observed owner or event"
+      },
+      {
+        "label": "source-fallback/omitted-action",
+        "error": "Error: missing observed record"
+      },
+      {
+        "label": "source-fallback/omitted-choice",
+        "error": "Error: missing observed record"
+      },
+      {
+        "label": "source-fallback/wrong-parent",
+        "error": "Error: invalid event identity or parent"
+      },
+      {
+        "label": "source-fallback/event-id",
+        "error": "Error: invalid event identity or parent"
+      },
+      {
+        "label": "source-fallback/transition-order",
+        "error": "Error: invalid transition"
+      },
+      {
+        "label": "source-fallback/unexpected-game-state",
+        "error": "Error: unexpected trace fields"
+      },
+      {
+        "label": "source-fallback/foreign-source",
+        "error": "Error: invalid trace scope"
+      },
+      {
+        "label": "source-fallback/untrusted-viewer",
+        "error": "Error: invalid viewer"
+      },
+      {
+        "label": "source-fallback/missing-key",
+        "error": "Error: missing match projection key"
+      },
+      {
+        "label": "source-fallback/rejected-cost-with-content",
+        "error": "Error: rejected cost cannot have finished content"
+      }
+    ]
+  },
+  "privacy": {
+    "actualNativePrivateChoiceOwner": "C (seat2)",
+    "AorBChoicesExposed": 0,
+    "publicDisclosure": 0,
+    "projection": "Owner event/action/choice/cost only, private events keyed domain-specific HMAC, owner-local order and same-owner parent/content link, no private global ordinal or secret in viewer output; same match/key+JSON replay stable; different match under same test key opaque tokens differ; structural malformed source/revision/digest not invented."
+  },
+  "limitations": [
+    "Observer subscribes/reads native source; no scheduler, input, RNG, game state or physical movement mutation.",
+    "No full gameplay, actual official skills, real card results/payment, public source disclosure channel, networking or full protocol equivalence.",
+    "Raw actual synthetic trace is trusted/private; structural validation is not proof against a malicious host rewriting coherent history.",
+    "No main merge or deployment."
+  ]
+}
