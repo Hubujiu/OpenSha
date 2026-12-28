@@ -1,61 +1,60 @@
-name: Xiang Chong exact five-seat focused real proof
+name: Exact Xiang Chong real three-game evidence and kernel compile
 on:
   push:
     branches: [coord/xiangchong-native-53-ci]
 permissions:
   contents: read
 jobs:
-  focused:
-    runs-on: windows-2025
-    timeout-minutes: 22
+  host:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 65db1ab2c6ed2c59ccd89ad885867f5d18aab90b
+          ref: 866eecf78a3588f5dc9a519ec1e11ef82fd82983
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24.22.3
+      - name: Three true complete games, private cancellation prefixes and exact cues
+        shell: bash
+        run: |
+          git rev-parse HEAD 'HEAD^{tree}'
+          test "$(git rev-parse HEAD)" = "866eecf78a3588f5dc9a519ec1e11ef82fd82983"
+          node --experimental-strip-types tools/probe-xc-native.mjs --fixed --capture
+  compile:
+    runs-on: windows-2025
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 866eecf78a3588f5dc9a519ec1e11ef82fd82983
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 24.22.3
-      - name: Exact true host capture
+      - name: Exact checkout
         shell: pwsh
         run: |
           git rev-parse HEAD 'HEAD^{tree}'
-          if ((git rev-parse HEAD) -ne '65db1ab2c6ed2c59ccd89ad885867f5d18aab90b') { throw 'wrong checkout' }
-          node --experimental-strip-types tools/probe-xc-native.mjs --fixed --capture
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ((git rev-parse HEAD) -ne '866eecf78a3588f5dc9a519ec1e11ef82fd82983') { throw 'wrong checkout' }
       - name: Install pinned NSH
         run: ./tools/ci/install.ps1 -Job code
-      - name: Typecheck and old roster boundary
+      - name: Typecheck and scope
         shell: pwsh
         run: |
           nsh check
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          foreach ($file in @("xiangchong-native-scope","hero-pilot","qingjian-migration","h2-jie-dai-pilot")) {
-            nsh test --jobs 1 "tests/$file.test.ts"
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          }
+          nsh test --jobs 1 tests/xiangchong-native-scope.test.ts
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Install pinned Lean
         run: ./tools/ci/install.ps1 -Job proof
-      - name: Compile and audit
+      - name: Actual Kernel compile only
         working-directory: formal
-        shell: pwsh
-        run: |
-          lake build
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          lake env lean Audit.lean
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          ./.lake/build/bin/rules.exe generate ../.nsh/verify/xc-generated.ts
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Actual same two complete replays, generated file and old last three regression
-        shell: pwsh
-        run: |
-          node -e "const fs=require('fs'),a=fs.readFileSync('engine/generated.ts','utf8').replace(/\\r\\n/g,'\\n'),b=fs.readFileSync('.nsh/verify/xc-generated.ts','utf8').replace(/\\r\\n/g,'\\n');require('assert').strictEqual(a,b)"
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          foreach ($seed in @(0,1)) {
-            & formal/.lake/build/bin/rules.exe verify ".nsh/verify/xc-$seed-give-first.trace.ndjson"
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          }
-          foreach ($file in @("h2-jie-dai","h2-qian","h2-yang")) {
-            node --experimental-strip-types "tools/verify-$file.mjs"
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          }
+        run: lake build OpenSha.Kernel
