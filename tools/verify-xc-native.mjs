@@ -19,7 +19,7 @@ const rows=parse("xc-fixed "),cancels=parse("xc-cancel-prefix "),sources=parse("
 assert.deepEqual(rows,expected.rows,"three fixed true games changed");
 assert.deepEqual(cancels,expected.cancels,"actual cancellation prefixes changed");
 assert.deepEqual(sources,expected.sources,"actual hold source evidence changed");
-assert.equal(rows.length,3);assert.equal(cancels.length,24);
+assert.equal(rows.length,4);assert.equal(cancels.length,32);
 console.log(out.trim());
 for(const r of rows){
  assert.ok(r.winner&&r.privacy===r.restores&&r.retained===r.steps&&r.cancelled.length===8);
@@ -32,6 +32,9 @@ assert.ok(source&&source.revision===71&&source.title==="刚烈");
 const heldUse=rows[2].rows;
 assert.ok(heldUse.some(x=>x.kind==="track"&&x.revision===69&&x.card===6&&x.physical.some(m=>m.id===6&&m.src===15&&m.dst===2)));
 assert.ok(heldUse.some(x=>x.kind==="return"&&x.revision===72&&x.card===6&&x.physical.some(m=>m.id===6&&m.src===2&&m.dst===15)));
+const gearRow=rows[3],gearMoves=gearRow.rows.filter(x=>x.kind==="place"&&x.src===4+4*gearRow.owner&&x.ids.length);
+assert.equal(gearRow.seed,2);assert.equal(gearMoves.length,3);assert.deepEqual(gearMoves.map(x=>x.revision),[9,151,182]);
+assert.ok(gearMoves.every(x=>x.physical.some(m=>m.id===x.card&&m.src===x.src&&m.dst===4+4*x.target)&&x.ids.every(id=>x.physical.some(m=>m.id===id&&m.src===3+4*x.target&&m.dst===3+4*x.actor))));
 const traces=rows.map(r=>{
  const path=resolve(work,"xc-"+r.seed+"-"+r.strategy+".trace.ndjson"),raw=readFileSync(path,"utf8");
  assert.equal(createHash("sha256").update(raw).digest("hex"),r.traceSHA);
@@ -90,6 +93,7 @@ reject("Muzhen placed equipment cannot replace a fabricated target",e=>x(e.next)
 reject("Muzhen random hand receipt cannot claim an unrelated card",e=>{const r=rec(e,"place");return r?.ids.length?r:null;},e=>{const r=rec(e,"place");r.ids=[(r.ids[0]+1)%162];});
 reject("private staging cannot invent a different carried physical card",e=>x(e.next)?.menu.find(m=>m?.stage==="giftTake"),e=>{const m=x(e.next).menu.find(m=>m?.stage==="giftTake");m.first=(m.first+1)%162;});
 reject("actual cancellation cannot spend a hidden quota",(e,s)=>x(s)?.menu[e.action.choice]===null&&e.action.kind===0,e=>{e.next.flags.push(muzhenKey+"/1");},canceled);
+reject("equipped source cannot be claimed to have left the hand",e=>{const r=rec(e,"place");return r&&r.src===4+4*r.actor?r:null;},e=>{const r=rec(e,"place");r.src=3+4*r.actor;},[traces[3]]);
 if(batch)assert.equal(batch.finish(),labels.length);
 function invoke(name,t){const path=resolve(work,"xc-control-"+name+".ndjson");writeFileSync(path,JSON.stringify(t)+"\n");return spawnSync(runner,["prefix",path],{encoding:"utf8",timeout:30000,windowsHide:true});}
 const initial=traces[0].initial,legacy=project(newMatch(identity(5),0).state);
