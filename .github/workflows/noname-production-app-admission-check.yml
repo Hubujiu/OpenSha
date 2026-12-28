@@ -1,0 +1,69 @@
+name: Reviewed production App observations and holds
+on:
+  push:
+    branches: [dot/noname-production-app-admission-check]
+    paths: ['.github/workflows/noname-production-app-admission-check.yml']
+permissions:
+  contents: read
+jobs:
+  exact-observations:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 1253dd90316b556e19290ba5143a3a69ecbc3f91
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: tools/noname-runtime-admission/
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Read exact original aggregate bytes and checker source identity only
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 1253dd90316b556e19290ba5143a3a69ecbc3f91
+          test "$(git rev-parse HEAD^{tree})" = 3d81a5ba91381aeac4ee83a7ef08290cffbdac0a
+          repo="$RUNNER_TEMP/evidence-refs"
+          git init "$repo"
+          git -C "$repo" remote add origin https://github.com/Hubujiu/OpenSha.git
+          git -C "$repo" fetch --depth=1 --filter=blob:none --no-tags origin 4a36656f2c8e20ab8089c3745cfadfed07cbe925 b52dea392c66d9cd9b3236a574bada27299924e0 3893ac2e1245b5bfb858ce1faa55e429f649e4b7 7f8838d0f345d3e82de854d27b17d7524f6fc205
+          test "$(git -C "$repo" rev-parse '4a36656f2c8e20ab8089c3745cfadfed07cbe925^{tree}')" = 6376e6158d03ec9933ae37f6d2788483351db309
+          test "$(git -C "$repo" rev-parse 'b52dea392c66d9cd9b3236a574bada27299924e0^{tree}')" = 58bc691e150db05dfc8248f3dac04c4949fbf3e3
+          test "$(git -C "$repo" rev-parse '3893ac2e1245b5bfb858ce1faa55e429f649e4b7^{tree}')" = a4e3465bbbeca385cbb76ec577e412df7b087948
+          test "$(git -C "$repo" rev-parse '7f8838d0f345d3e82de854d27b17d7524f6fc205^{tree}')" = 429c94fbeb53714a2374529e516a907870475051
+          test "$(git -C "$repo" rev-parse '3893ac2e1245b5bfb858ce1faa55e429f649e4b7:tools/noname-identity-oracle/physical-checker.mjs')" = edf016e48427534d7d5c753da435e3ef442abd38
+          test "$(git -C "$repo" rev-parse '7f8838d0f345d3e82de854d27b17d7524f6fc205:tools/noname-source-gate/physical-checker.mjs')" = edf016e48427534d7d5c753da435e3ef442abd38
+          old="$RUNNER_TEMP/old-aggregate.json"
+          new="$RUNNER_TEMP/production-aggregate.json"
+          git -C "$repo" show '4a36656f2c8e20ab8089c3745cfadfed07cbe925:docs/tasks/noname/Native-Identity-Two-Seat-Actual-Observation.json' > "$old"
+          git -C "$repo" show 'b52dea392c66d9cd9b3236a574bada27299924e0:docs/tasks/noname/Native-Production-App-Tape-Observation.json' > "$new"
+          test "$(git -C "$repo" hash-object "$old")" = 11df20e8091cea1746565d57e75b998a451c31b7
+          test "$(git -C "$repo" hash-object "$new")" = 0da54ec63b9ae994051ac2be49e9f327ce258af8
+          printf '%s  %s\n%s  %s\n' 17b31432f4d6ff95378df896a93bc2e0043358013715d5bfdf44b8f847b5ae43 "$old" e68a5d732cd520f6e76a77464315b77f55c3c3449644af7057fdd41b7f4d233a "$new" | sha256sum -c -
+          printf 'IDENTITY_AGGREGATE=%s\nPRODUCTION_APP_AGGREGATE=%s\n' "$old" "$new" >> "$GITHUB_ENV"
+      - name: Preserve all scope controls and enforce strict replay and physical holds
+        env:
+          REVIEWED_SOURCE_RUNTIME_SHA256: '5bd3b95611b6d800e8377f778060e58e0cf7362ddeb0fb65b965524c024dd779'
+          REVIEWED_SOURCE_SUPPLEMENT_SHA256: '0ee4bcff1da4010e5321d253a157e46200b7aab54ee3e4c624bea9e02252a9f9'
+          REVIEWED_SOURCE_PRODUCTION_SHA256: 'ada8f347a92e8bdc9757d302d9aa472161c05dca4182576a595f321a33d9c74d'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd tools/noname-runtime-admission
+          printf '%s  reviewed-scopes.json\n%s  reviewed-supplement.json\n%s  reviewed-production-app.json\n' "$REVIEWED_SOURCE_RUNTIME_SHA256" "$REVIEWED_SOURCE_SUPPLEMENT_SHA256" "$REVIEWED_SOURCE_PRODUCTION_SHA256" | sha256sum -c -
+          node --test admission.test.mjs
+          node --test supplement.test.mjs
+          node --test production-app.test.mjs
+          args=(reviewed-scopes.json "$REVIEWED_SOURCE_RUNTIME_SHA256" reviewed-supplement.json "$REVIEWED_SOURCE_SUPPLEMENT_SHA256" "$IDENTITY_AGGREGATE" reviewed-production-app.json "$REVIEWED_SOURCE_PRODUCTION_SHA256" "$PRODUCTION_APP_AGGREGATE")
+          node production-app.mjs "${args[@]}" > "$RUNNER_TEMP/prod-scope-gate.json"
+          node -e 'const r=require(process.argv[1]);if(r.gate!=="HOLD"||r.productionReady||r.fullGameReplay||r.strictAppReplayAccepted||r.observedTerminalFlagsAcrossAppAttempts!==5||r.appAttemptFailures!==6)process.exit(1);console.log("ACTUAL_PRODUCTION_APP_SCOPE_GATE",JSON.stringify({gate:r.gate,appAttempts:r.appAttemptScopes,appFailures:r.appAttemptFailures,terminalFlags:r.observedTerminalFlagsAcrossAppAttempts,distinctSeeds:r.distinctObservedSeeds,productionNativeTerminalObservations:r.productionNativeTerminalObservations,fullGameReplay:r.fullGameReplay,productionReady:r.productionReady,productionRows:r.productionRows}))' "$RUNNER_TEMP/prod-scope-gate.json"
+          set +e
+          node production-app.mjs "${args[@]}" --require-production >/dev/null
+          status=$?
+          set -e
+          test "$status" = 2
+          echo 'PRODUCTION_HELD_EXIT_2'
+          git diff --exit-code HEAD
