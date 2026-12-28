@@ -1,0 +1,354 @@
+{
+  "versionKey": "msgs-1990-classic",
+  "mode": "contest-pairs-pilot-1-msgs-1990-classic-34822",
+  "status": "开发中",
+  "accepted": false,
+  "enabledByDefault": false,
+  "source": "docs/tasks/hero-bundles/deliveries/msgs-1990.json",
+  "name": "曹仁",
+  "version": "经典",
+  "faction": "魏",
+  "sourceFaction": "魏",
+  "gender": "男",
+  "hp": 4,
+  "maxHp": 4,
+  "page": "https://wiki.biligame.com/msgs/曹仁",
+  "revision": 34822,
+  "nameReview": "已与交付记录核对，待独立复核",
+  "profile": {
+    "text": "曹仁为曹氏宗亲，以将领身份随曹操征战，曾在江陵及樊城的艰难守备中表现坚决。游戏原创形象着重其耐力、营垒调度与援军未至时的自持。",
+    "source": "https://wk.100ke.info/zh-hans/三国志/卷09",
+    "review": "待复核"
+  },
+  "eligibility": {
+    "source": "docs/tasks/hero-bundles/ranked-sources.md",
+    "scope": "本地双人排位试点，仅证历届入池",
+    "changes": [
+      {
+        "season": "2026 S12",
+        "change": "正式将池 神话再临 曹仁",
+        "url": "https://www.sanguosha.cn/pc/news-detail-2438.html"
+      }
+    ]
+  },
+  "identity": {
+    "source": "docs/tasks/hero-bundles/integration/msgs-1990-classic.json",
+    "mode": "identity-pilot-1-5-msgs-1990-classic",
+    "review": "身份场另查，排位不代验"
+  },
+  "skills": [
+    {
+      "skillId": "sk-1991",
+      "name": "据守",
+      "source": "https://wiki.biligame.com/msgs/据守/曹仁",
+      "revision": 20562,
+      "review": "待独立裁定",
+      "branches": [
+        {
+          "branchId": "base",
+          "triggers": 6
+        }
+      ]
+    }
+  ],
+  "run": {
+    "seed": 0,
+    "seat": 0,
+    "moves": 99,
+    "events": [
+      {
+        "seq": 27,
+        "revision": 15,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-1990-classic",
+          "skillId": "sk-1991",
+          "sourceId": "printed",
+          "branchId": "base"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 125,
+        "revision": 58,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-1990-classic",
+          "skillId": "sk-1991",
+          "sourceId": "printed",
+          "branchId": "base"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 196,
+        "revision": 80,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-1990-classic",
+          "skillId": "sk-1991",
+          "sourceId": "printed",
+          "branchId": "base"
+        },
+        "audio": "missing"
+      }
+    ],
+    "winner": 0,
+    "additional": [
+      {
+        "seed": 18,
+        "seat": 0,
+        "moves": 61,
+        "events": [
+          {
+            "seq": 24,
+            "revision": 13,
+            "actor": 0,
+            "origin": {
+              "versionKey": "msgs-1990-classic",
+              "skillId": "sk-1991",
+              "sourceId": "printed",
+              "branchId": "base"
+            },
+            "audio": "missing"
+          },
+          {
+            "seq": 114,
+            "revision": 46,
+            "actor": 0,
+            "origin": {
+              "versionKey": "msgs-1990-classic",
+              "skillId": "sk-1991",
+              "sourceId": "printed",
+              "branchId": "base"
+            },
+            "audio": "missing"
+          }
+        ],
+        "winner": 1,
+        "restoreAfter": 13
+      }
+    ],
+    "prefixes": [
+      {
+        "seed": 0,
+        "seat": 0,
+        "moves": 58,
+        "events": [
+          {
+            "seq": 27,
+            "revision": 15,
+            "actor": 0,
+            "origin": {
+              "versionKey": "msgs-1990-classic",
+              "skillId": "sk-1991",
+              "sourceId": "printed",
+              "branchId": "base"
+            },
+            "audio": "missing"
+          }
+        ]
+      }
+    ],
+    "negatives": [
+      "wrong season pool",
+      "wrong season version",
+      "invalid menu index",
+      "Cao Ren erased offer",
+      "Cao Ren foreign owner",
+      "Cao Ren decline still draws",
+      "Cao Ren no flip",
+      "Cao Ren wrong flip owner",
+      "Cao Ren forged face up",
+      "Cao Ren wrong deck order",
+      "Cao Ren wrong drawn hand order",
+      "Cao Ren wrong flip parameter",
+      "Cao Ren missing face up",
+      "Cao Ren skip truncated"
+    ],
+    "verification": "tools/verify-ranked.mjs · 本局终局、存档恢复及 Lean 回放与反例",
+    "restoreAfter": 15,
+    "perTrigger": [
+      "过期与越席拒绝且状态不变",
+      "其他座位可见该公开事件",
+      "隐将与错误版本、来源、技能不进入语音队列"
+    ],
+    "playback": "未验收，审批目录无音频"
+  },
+  "portrait": {
+    "referenceSha256": null,
+    "candidateSha256": null,
+    "previewSha256": null,
+    "comparison": "未核实原画摘要与批准许可；未制成母稿、人物/纸层、卡位，不计验收",
+    "card": "无成稿，卡位待核",
+    "layers": "人物与纸底待分层",
+    "rights": "改编分发授权待核",
+    "accepted": false
+  },
+  "voice": {
+    "recording": "尚无真实录音、许可、文件或实际播放证据。地址均为候选，非批准音库。",
+    "lines": [
+      {
+        "workOrder": "msgs-1990-classic-intro",
+        "address": {
+          "versionKey": "msgs-1990-classic",
+          "kind": "intro",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "首次身份公开并选将结束",
+        "subtitle": "将士整列，先固营门。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-1990-classic-sk-1991",
+        "address": {
+          "versionKey": "msgs-1990-classic",
+          "kind": "skill",
+          "sourceId": "printed",
+          "branchId": "base",
+          "skillId": "sk-1991"
+        },
+        "trigger": "据守确认发动，三摸翻面前的公开事件",
+        "subtitle": "更换守卒，蓄力再战。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": [
+          {
+            "trace": "complete",
+            "seq": 27
+          },
+          {
+            "trace": "complete",
+            "seq": 125
+          },
+          {
+            "trace": "complete",
+            "seq": 196
+          },
+          {
+            "trace": "additional-0",
+            "seq": 24
+          },
+          {
+            "trace": "additional-0",
+            "seq": 114
+          },
+          {
+            "trace": "prefix-0",
+            "seq": 27
+          }
+        ]
+      },
+      {
+        "workOrder": "msgs-1990-classic-death",
+        "address": {
+          "versionKey": "msgs-1990-classic",
+          "kind": "death",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "确认阵亡",
+        "subtitle": "诸军可退，莫断归路。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-1990-classic-win",
+        "address": {
+          "versionKey": "msgs-1990-classic",
+          "kind": "win",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "公开终局胜者",
+        "subtitle": "营灯未灭，城垒无恙。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-1990-classic-loss",
+        "address": {
+          "versionKey": "msgs-1990-classic",
+          "kind": "loss",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "公开终局败者",
+        "subtitle": "撤回主力，重整军阵。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-1990-classic-draw",
+        "address": {
+          "versionKey": "msgs-1990-classic",
+          "kind": "draw",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "公开终局平局",
+        "subtitle": "天色已尽，双方收兵。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      }
+    ],
+    "missingLines": [],
+    "unseenSkillBranches": [],
+    "rights": "逐条授权及审批待核",
+    "accepted": false
+  },
+  "pending": [
+    "姓名、势力及小传独立复核",
+    "技能逐分支复核",
+    "身份场独立验收",
+    "立绘授权、分层与卡位验收",
+    "逐句台词、录音授权及听审",
+    "缺录音及文件地址",
+    "技能确认后实际发声、字幕同步与恢复不重播",
+    "Windows 原生实机",
+    "独立终审"
+  ]
+}
