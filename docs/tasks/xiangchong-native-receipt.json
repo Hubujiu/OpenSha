@@ -1,0 +1,3198 @@
+{
+  "source": {
+    "delivery": "91dda9d39661d12d19ac989cfaa7046e06839e29",
+    "hero": 41756,
+    "guying": 19289,
+    "muzhen": 26734,
+    "official": "https://www.sanguosha.cn/index.php/pc/hero-detail-415.html"
+  },
+  "host": {
+    "candidate": {
+      "sha": "866eecf78a3588f5dc9a519ec1e11ef82fd82983",
+      "tree": "1c0312d4bcfbb76dc89c1630f7a690520e373f8d"
+    },
+    "run": 52201305571,
+    "job": 161423488989,
+    "status": "true host only; Lean module compile had dependency error, separate narrow repair"
+  },
+  "rows": [
+    {
+      "seed": 0,
+      "strategy": "give-first",
+      "owner": 4,
+      "steps": 516,
+      "winner": "主忠",
+      "seen": [
+        "track",
+        "hold",
+        "hold-response",
+        "give",
+        "return",
+        "hold-discard",
+        "pay",
+        "clear",
+        "gift",
+        "place"
+      ],
+      "cancelled": [
+        "giftTarget",
+        "giftFirst",
+        "giftSecond",
+        "giftTake",
+        "giftDone",
+        "placeCard",
+        "placeTarget",
+        "placeDone"
+      ],
+      "restores": 24,
+      "retained": 516,
+      "invalid": 24,
+      "stale": 24,
+      "privacy": 24,
+      "offered": 5,
+      "rows": [
+        {
+          "kind": "track",
+          "actor": 4,
+          "card": 62,
+          "target": 0,
+          "at": 7,
+          "ids": [],
+          "src": 19,
+          "turn": 1,
+          "cursor": 1,
+          "revision": 6,
+          "physical": [
+            {
+              "id": 62,
+              "src": 19,
+              "dst": 2,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 0,
+          "afterDebt": 0
+        },
+        {
+          "kind": "hold",
+          "actor": 4,
+          "card": 62,
+          "target": 0,
+          "at": 7,
+          "ids": [],
+          "src": 19,
+          "turn": 1,
+          "cursor": 1,
+          "revision": 6,
+          "physical": [
+            {
+              "id": 62,
+              "src": 19,
+              "dst": 2,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 0,
+          "afterDebt": 0
+        },
+        {
+          "kind": "give",
+          "actor": 4,
+          "card": 62,
+          "target": 0,
+          "at": 8,
+          "ids": [
+            3
+          ],
+          "src": 3,
+          "turn": 1,
+          "cursor": 2,
+          "revision": 7,
+          "physical": [
+            {
+              "id": 62,
+              "src": 2,
+              "dst": 1,
+              "bottom": false
+            },
+            {
+              "id": 3,
+              "src": 3,
+              "dst": 19,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 0,
+          "afterDebt": 1
+        },
+        {
+          "kind": "track",
+          "actor": 4,
+          "card": 24,
+          "target": 1,
+          "at": 17,
+          "ids": [],
+          "src": 19,
+          "turn": 2,
+          "cursor": 1,
+          "revision": 16,
+          "physical": [
+            {
+              "id": 24,
+              "src": 19,
+              "dst": 2,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 1,
+          "afterDebt": 1
+        },
+        {
+          "kind": "hold",
+          "actor": 4,
+          "card": 24,
+          "target": 1,
+          "at": 17,
+          "ids": [],
+          "src": 19,
+          "turn": 2,
+          "cursor": 1,
+          "revision": 16,
+          "physical": [
+            {
+              "id": 24,
+              "src": 19,
+              "dst": 2,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 1,
+          "afterDebt": 1
+        },
+        {
+          "kind": "return",
+          "actor": 4,
+          "card": 24,
+          "target": 1,
+          "at": 18,
+          "ids": [
+            24
+          ],
+          "src": 2,
+          "turn": 2,
+          "cursor": 1,
+          "revision": 17,
+          "physical": [
+            {
+              "id": 24,
+              "src": 2,
+              "dst": 19,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 1,
+          "afterDebt": 2
+        },
+        {
+          "kind": "hold",
+          "actor": 4,
+          "card": 24,
+          "target": 2,
+          "at": 27,
+          "ids": [],
+          "src": 19,
+          "turn": 3,
+          "cursor": 1,
+          "revision": 26,
+          "physical": [
+            {
+              "id": 24,
+              "src": 19,
+              "dst": 2,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 2,
+          "afterDebt": 2
+        },
+        {
+          "kind": "return",
+          "actor": 4,
+          "card": 24,
+          "target": 2,
+          "at": 28,
+          "ids": [
+            24
+          ],
+          "src": 2,
+          "turn": 3,
+          "cursor": 1,
+          "revision": 27,
+          "physical": [
+            {
+              "id": 24,
+              "src": 2,
+              "dst": 19,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 2,
+          "afterDebt": 3
+        },
+        {
+          "kind": "hold",
+          "actor": 4,
+          "card": 24,
+          "target": 3,
+          "at": 37,
+          "ids": [],
+          "src": 19,
+          "turn": 4,
+          "cursor": 1,
+          "revision": 36,
+          "physical": [
+            {
+              "id": 24,
+              "src": 19,
+              "dst": 2,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 3,
+          "afterDebt": 3
+        },
+        {
+          "kind": "return",
+          "actor": 4,
+          "card": 24,
+          "target": 3,
+          "at": 38,
+          "ids": [
+            24
+          ],
+          "src": 2,
+          "turn": 4,
+          "cursor": 1,
+          "revision": 37,
+          "physical": [
+            {
+              "id": 24,
+              "src": 2,
+              "dst": 19,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 3,
+          "afterDebt": 4
+        },
+        {
+          "kind": "pay",
+          "actor": 4,
+          "card": 42,
+          "target": 4,
+          "at": 48,
+          "ids": [
+            42
+          ],
+          "src": 19,
+          "turn": 5,
+          "cursor": 1,
+          "revision": 47,
+          "physical": [
+            {
+              "id": 42,
+              "src": 19,
+              "dst": 1,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 4,
+          "afterDebt": 3
+        },
+        {
+          "kind": "pay",
+          "actor": 4,
+          "card": 3,
+          "target": 4,
+          "at": 49,
+          "ids": [
+            3
+          ],
+          "src": 19,
+          "turn": 5,
+          "cursor": 1,
+          "revision": 48,
+          "physical": [
+            {
+              "id": 3,
+              "src": 19,
+              "dst": 1,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 3,
+          "afterDebt": 2
+        },
+        {
+          "kind": "pay",
+          "actor": 4,
+          "card": 24,
+          "target": 4,
+          "at": 50,
+          "ids": [
+            24
+          ],
+          "src": 19,
+          "turn": 5,
+          "cursor": 1,
+          "revision": 49,
+          "physical": [
+            {
+              "id": 24,
+              "src": 19,
+              "dst": 1,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 2,
+          "afterDebt": 0
+        },
+        {
+          "kind": "clear",
+          "actor": 4,
+          "card": 0,
+          "target": 4,
+          "at": 50,
+          "ids": [],
+          "src": 0,
+          "turn": 5,
+          "cursor": 1,
+          "revision": 49,
+          "physical": [],
+          "beforeDebt": 2,
+          "afterDebt": 0
+        },
+        {
+          "kind": "gift",
+          "actor": 4,
+          "card": 155,
+          "target": 1,
+          "at": 56,
+          "ids": [
+            161,
+            110
+          ],
+          "src": 8,
+          "turn": 5,
+          "cursor": 3,
+          "revision": 55,
+          "physical": [
+            {
+              "id": 161,
+              "src": 19,
+              "dst": 7,
+              "bottom": false
+            },
+            {
+              "id": 110,
+              "src": 19,
+              "dst": 7,
+              "bottom": false
+            },
+            {
+              "id": 155,
+              "src": 8,
+              "dst": 19,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 0,
+          "afterDebt": 0
+        },
+        {
+          "kind": "place",
+          "actor": 4,
+          "card": 155,
+          "target": 0,
+          "at": 60,
+          "ids": [
+            73
+          ],
+          "src": 19,
+          "turn": 5,
+          "cursor": 3,
+          "revision": 59,
+          "physical": [
+            {
+              "id": 155,
+              "src": 19,
+              "dst": 2,
+              "bottom": false
+            },
+            {
+              "id": 155,
+              "src": 2,
+              "dst": 4,
+              "bottom": false
+            },
+            {
+              "id": 73,
+              "src": 3,
+              "dst": 19,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 0,
+          "afterDebt": 0
+        },
+        {
+          "kind": "gift",
+          "actor": 4,
+          "card": 155,
+          "target": 0,
+          "at": 92,
+          "ids": [
+            105,
+            38
+          ],
+          "src": 4,
+          "turn": 9,
+          "cursor": 3,
+          "revision": 91,
+          "physical": [
+            {
+              "id": 105,
+              "src": 19,
+              "dst": 3,
+              "bottom": false
+            },
+            {
+              "id": 38,
+              "src": 19,
+              "dst": 3,
+              "bottom": false
+            },
+            {
+              "id": 155,
+              "src": 4,
+              "dst": 19,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 0,
+          "afterDebt": 0
+        },
+        {
+          "kind": "place",
+          "actor": 4,
+          "card": 155,
+          "target": 0,
+          "at": 96,
+          "ids": [
+            105
+          ],
+          "src": 19,
+          "turn": 9,
+          "cursor": 3,
+          "revision": 95,
+          "physical": [
+            {
+              "id": 155,
+              "src": 19,
+              "dst": 2,
+              "bottom": false
+            },
+            {
+              "id": 155,
+              "src": 2,
+              "dst": 4,
+              "bottom": false
+            },
+            {
+              "id": 105,
+              "src": 3,
+              "dst": 19,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 0,
+          "afterDebt": 0
+        },
+        {
+          "kind": "track",
+          "actor": 4,
+          "card": 105,
+          "target": 0,
+          "at": 101,
+          "ids": [],
+          "src": 19,
+          "turn": 10,
+          "cursor": 1,
+          "revision": 100,
+          "physical": [
+            {
+              "id": 105,
+              "src": 19,
+              "dst": 2,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 0,
+          "afterDebt": 0
+        },
+        {
+          "kind": "hold",
+          "actor": 4,
+          "card": 105,
+          "target": 0,
+          "at": 101,
+          "ids": [],
+          "src": 19,
+          "turn": 10,
+          "cursor": 1,
+          "revision": 100,
+          "physical": [
+            {
+              "id": 105,
+              "src": 19,
+              "dst": 2,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 0,
+          "afterDebt": 0
+        },
+        {
+          "kind": "return",
+          "actor": 4,
+          "card": 105,
+          "target": 0,
+          "at": 102,
+          "ids": [
+            105
+          ],
+          "src": 2,
+          "turn": 10,
+          "cursor": 1,
+          "revision": 101,
+          "physical": [
+            {
+              "id": 105,
+              "src": 2,
+              "dst": 19,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 0,
+          "afterDebt": 1
+        }
+      ],
+      "voices": [
+        {
+          "revision": 8,
+          "turn": 1,
+          "actor": 4,
+          "skillId": "sk-2902",
+          "branchId": "give"
+        },
+        {
+          "revision": 18,
+          "turn": 2,
+          "actor": 4,
+          "skillId": "sk-2902",
+          "branchId": "return"
+        },
+        {
+          "revision": 28,
+          "turn": 3,
+          "actor": 4,
+          "skillId": "sk-2902",
+          "branchId": "return"
+        },
+        {
+          "revision": 38,
+          "turn": 4,
+          "actor": 4,
+          "skillId": "sk-2902",
+          "branchId": "return"
+        },
+        {
+          "revision": 48,
+          "turn": 5,
+          "actor": 4,
+          "skillId": "sk-2902",
+          "branchId": "debt"
+        },
+        {
+          "revision": 56,
+          "turn": 5,
+          "actor": 4,
+          "skillId": "sk-2903",
+          "branchId": "give"
+        },
+        {
+          "revision": 60,
+          "turn": 5,
+          "actor": 4,
+          "skillId": "sk-2903",
+          "branchId": "place"
+        },
+        {
+          "revision": 92,
+          "turn": 9,
+          "actor": 4,
+          "skillId": "sk-2903",
+          "branchId": "give"
+        },
+        {
+          "revision": 96,
+          "turn": 9,
+          "actor": 4,
+          "skillId": "sk-2903",
+          "branchId": "place"
+        },
+        {
+          "revision": 102,
+          "turn": 10,
+          "actor": 4,
+          "skillId": "sk-2902",
+          "branchId": "return"
+        }
+      ],
+      "traceSHA": "25c109cbaa83a5891e157d47904fcbf09ef578965fd51fc1d8b1e8b745fee234",
+      "saveSHA": "ce55e349c7a94826e1cfa767ff1597fc6759997179e7f53dac5a566f76b130c2"
+    },
+    {
+      "seed": 1,
+      "strategy": "give-first",
+      "owner": 0,
+      "steps": 340,
+      "winner": "反贼",
+      "seen": [
+        "place",
+        "gift",
+        "hold",
+        "hold-discard",
+        "return",
+        "return-equipment",
+        "track",
+        "hold-response",
+        "give",
+        "pay",
+        "clear"
+      ],
+      "cancelled": [
+        "placeCard",
+        "placeTarget",
+        "placeDone",
+        "giftTarget",
+        "giftFirst",
+        "giftSecond",
+        "giftTake",
+        "giftDone"
+      ],
+      "restores": 80,
+      "retained": 340,
+      "invalid": 80,
+      "stale": 80,
+      "privacy": 80,
+      "offered": 9,
+      "rows": [
+        {
+          "kind": "place",
+          "actor": 0,
+          "card": 149,
+          "target": 1,
+          "at": 9,
+          "ids": [
+            61
+          ],
+          "src": 3,
+          "turn": 1,
+          "cursor": 3,
+          "revision": 8,
+          "physical": [
+            {
+              "id": 149,
+              "src": 3,
+              "dst": 2,
+              "bottom": false
+            },
+            {
+              "id": 149,
+              "src": 2,
+              "dst": 8,
+              "bottom": false
+            },
+            {
+              "id": 61,
+              "src": 7,
+              "dst": 3,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 0,
+          "afterDebt": 0
+        },
+        {
+          "kind": "gift",
+          "actor": 0,
+          "card": 149,
+          "target": 1,
+          "at": 15,
+          "ids": [
+            121,
+            28
+          ],
+          "src": 8,
+          "turn": 1,
+          "cursor": 3,
+          "revision": 14,
+          "physical": [
+            {
+              "id": 121,
+              "src": 3,
+              "dst": 7,
+              "bottom": false
+            },
+            {
+              "id": 28,
+              "src": 3,
+              "dst": 7,
+              "bottom": false
+            },
+            {
+              "id": 149,
+              "src": 8,
+              "dst": 3,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 0,
+          "afterDebt": 0
+        },
+        {
+          "kind": "hold",
+          "actor": 0,
+          "card": 149,
+          "target": 1,
+          "at": 28,
+          "ids": [],
+          "src": 4,
+          "turn": 2,
+          "cursor": 1,
+          "revision": 27,
+          "physical": [
+            {
+              "id": 149,
+              "src": 4,
+              "dst": 2,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 0,
+          "afterDebt": 0
+        },
+        {
+          "kind": "return",
+          "actor": 0,
+          "card": 149,
+          "target": 1,
+          "at": 29,
+          "ids": [
+            149
+          ],
+          "src": 2,
+          "turn": 2,
+          "cursor": 1,
+          "revision": 28,
+          "physical": [
+            {
+              "id": 149,
+              "src": 2,
+              "dst": 3,
+              "bottom": false
+            },
+            {
+              "id": 149,
+              "src": 3,
+              "dst": 2,
+              "bottom": false
+            },
+            {
+              "id": 149,
+              "src": 2,
+              "dst": 4,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 0,
+          "afterDebt": 1
+        },
+        {
+          "kind": "track",
+          "actor": 0,
+          "card": 46,
+          "target": 4,
+          "at": 50,
+          "ids": [],
+          "src": 3,
+          "turn": 5,
+          "cursor": 1,
+          "revision": 49,
+          "physical": [
+            {
+              "id": 46,
+              "src": 3,
+              "dst": 2,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 1,
+          "afterDebt": 1
+        },
+        {
+          "kind": "hold",
+          "actor": 0,
+          "card": 46,
+          "target": 4,
+          "at": 50,
+          "ids": [],
+          "src": 3,
+          "turn": 5,
+          "cursor": 1,
+          "revision": 49,
+          "physical": [
+            {
+              "id": 46,
+              "src": 3,
+              "dst": 2,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 1,
+          "afterDebt": 1
+        },
+        {
+          "kind": "give",
+          "actor": 0,
+          "card": 46,
+          "target": 4,
+          "at": 51,
+          "ids": [
+            84
+          ],
+          "src": 19,
+          "turn": 5,
+          "cursor": 2,
+          "revision": 50,
+          "physical": [
+            {
+              "id": 46,
+              "src": 2,
+              "dst": 1,
+              "bottom": false
+            },
+            {
+              "id": 84,
+              "src": 19,
+              "dst": 3,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 1,
+          "afterDebt": 2
+        },
+        {
+          "kind": "pay",
+          "actor": 0,
+          "card": 61,
+          "target": 0,
+          "at": 62,
+          "ids": [
+            61
+          ],
+          "src": 3,
+          "turn": 6,
+          "cursor": 1,
+          "revision": 61,
+          "physical": [
+            {
+              "id": 61,
+              "src": 3,
+              "dst": 1,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 2,
+          "afterDebt": 1
+        },
+        {
+          "kind": "pay",
+          "actor": 0,
+          "card": 84,
+          "target": 0,
+          "at": 63,
+          "ids": [
+            84
+          ],
+          "src": 3,
+          "turn": 6,
+          "cursor": 1,
+          "revision": 62,
+          "physical": [
+            {
+              "id": 84,
+              "src": 3,
+              "dst": 1,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 1,
+          "afterDebt": 0
+        },
+        {
+          "kind": "gift",
+          "actor": 0,
+          "card": 155,
+          "target": 1,
+          "at": 69,
+          "ids": [
+            147,
+            140
+          ],
+          "src": 8,
+          "turn": 6,
+          "cursor": 3,
+          "revision": 68,
+          "physical": [
+            {
+              "id": 147,
+              "src": 3,
+              "dst": 7,
+              "bottom": false
+            },
+            {
+              "id": 140,
+              "src": 3,
+              "dst": 7,
+              "bottom": false
+            },
+            {
+              "id": 155,
+              "src": 8,
+              "dst": 3,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 0,
+          "afterDebt": 0
+        },
+        {
+          "kind": "place",
+          "actor": 0,
+          "card": 155,
+          "target": 1,
+          "at": 73,
+          "ids": [
+            140
+          ],
+          "src": 3,
+          "turn": 6,
+          "cursor": 3,
+          "revision": 72,
+          "physical": [
+            {
+              "id": 155,
+              "src": 3,
+              "dst": 2,
+              "bottom": false
+            },
+            {
+              "id": 155,
+              "src": 2,
+              "dst": 8,
+              "bottom": false
+            },
+            {
+              "id": 140,
+              "src": 7,
+              "dst": 3,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 0,
+          "afterDebt": 0
+        },
+        {
+          "kind": "gift",
+          "actor": 0,
+          "card": 155,
+          "target": 1,
+          "at": 104,
+          "ids": [
+            59,
+            99
+          ],
+          "src": 8,
+          "turn": 11,
+          "cursor": 3,
+          "revision": 103,
+          "physical": [
+            {
+              "id": 59,
+              "src": 3,
+              "dst": 7,
+              "bottom": false
+            },
+            {
+              "id": 99,
+              "src": 3,
+              "dst": 7,
+              "bottom": false
+            },
+            {
+              "id": 155,
+              "src": 8,
+              "dst": 3,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 0,
+          "afterDebt": 0
+        },
+        {
+          "kind": "place",
+          "actor": 0,
+          "card": 155,
+          "target": 1,
+          "at": 108,
+          "ids": [
+            157
+          ],
+          "src": 3,
+          "turn": 11,
+          "cursor": 3,
+          "revision": 107,
+          "physical": [
+            {
+              "id": 155,
+              "src": 3,
+              "dst": 2,
+              "bottom": false
+            },
+            {
+              "id": 155,
+              "src": 2,
+              "dst": 8,
+              "bottom": false
+            },
+            {
+              "id": 157,
+              "src": 7,
+              "dst": 3,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 0,
+          "afterDebt": 0
+        },
+        {
+          "kind": "gift",
+          "actor": 0,
+          "card": 147,
+          "target": 1,
+          "at": 143,
+          "ids": [
+            130,
+            76
+          ],
+          "src": 8,
+          "turn": 16,
+          "cursor": 3,
+          "revision": 142,
+          "physical": [
+            {
+              "id": 130,
+              "src": 3,
+              "dst": 7,
+              "bottom": false
+            },
+            {
+              "id": 76,
+              "src": 3,
+              "dst": 7,
+              "bottom": false
+            },
+            {
+              "id": 147,
+              "src": 8,
+              "dst": 3,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 0,
+          "afterDebt": 0
+        },
+        {
+          "kind": "place",
+          "actor": 0,
+          "card": 147,
+          "target": 1,
+          "at": 147,
+          "ids": [
+            76
+          ],
+          "src": 3,
+          "turn": 16,
+          "cursor": 3,
+          "revision": 146,
+          "physical": [
+            {
+              "id": 147,
+              "src": 3,
+              "dst": 2,
+              "bottom": false
+            },
+            {
+              "id": 147,
+              "src": 2,
+              "dst": 8,
+              "bottom": false
+            },
+            {
+              "id": 76,
+              "src": 7,
+              "dst": 3,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 0,
+          "afterDebt": 0
+        },
+        {
+          "kind": "hold",
+          "actor": 0,
+          "card": 149,
+          "target": 4,
+          "at": 168,
+          "ids": [],
+          "src": 4,
+          "turn": 20,
+          "cursor": 1,
+          "revision": 167,
+          "physical": [
+            {
+              "id": 149,
+              "src": 4,
+              "dst": 2,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 0,
+          "afterDebt": 0
+        },
+        {
+          "kind": "return",
+          "actor": 0,
+          "card": 149,
+          "target": 4,
+          "at": 169,
+          "ids": [
+            149
+          ],
+          "src": 2,
+          "turn": 20,
+          "cursor": 1,
+          "revision": 168,
+          "physical": [
+            {
+              "id": 149,
+              "src": 2,
+              "dst": 3,
+              "bottom": false
+            },
+            {
+              "id": 149,
+              "src": 3,
+              "dst": 2,
+              "bottom": false
+            },
+            {
+              "id": 149,
+              "src": 2,
+              "dst": 4,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 0,
+          "afterDebt": 1
+        },
+        {
+          "kind": "pay",
+          "actor": 0,
+          "card": 157,
+          "target": 0,
+          "at": 173,
+          "ids": [
+            157
+          ],
+          "src": 4,
+          "turn": 21,
+          "cursor": 1,
+          "revision": 172,
+          "physical": [
+            {
+              "id": 157,
+              "src": 4,
+              "dst": 1,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 1,
+          "afterDebt": 0
+        },
+        {
+          "kind": "gift",
+          "actor": 0,
+          "card": 155,
+          "target": 1,
+          "at": 179,
+          "ids": [
+            22,
+            74
+          ],
+          "src": 8,
+          "turn": 21,
+          "cursor": 3,
+          "revision": 178,
+          "physical": [
+            {
+              "id": 22,
+              "src": 3,
+              "dst": 7,
+              "bottom": false
+            },
+            {
+              "id": 74,
+              "src": 3,
+              "dst": 7,
+              "bottom": false
+            },
+            {
+              "id": 155,
+              "src": 8,
+              "dst": 3,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 0,
+          "afterDebt": 0
+        },
+        {
+          "kind": "place",
+          "actor": 0,
+          "card": 155,
+          "target": 1,
+          "at": 183,
+          "ids": [
+            57
+          ],
+          "src": 3,
+          "turn": 21,
+          "cursor": 3,
+          "revision": 182,
+          "physical": [
+            {
+              "id": 155,
+              "src": 3,
+              "dst": 2,
+              "bottom": false
+            },
+            {
+              "id": 155,
+              "src": 2,
+              "dst": 8,
+              "bottom": false
+            },
+            {
+              "id": 57,
+              "src": 7,
+              "dst": 3,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 0,
+          "afterDebt": 0
+        },
+        {
+          "kind": "track",
+          "actor": 0,
+          "card": 57,
+          "target": 1,
+          "at": 188,
+          "ids": [],
+          "src": 3,
+          "turn": 22,
+          "cursor": 1,
+          "revision": 187,
+          "physical": [
+            {
+              "id": 57,
+              "src": 3,
+              "dst": 2,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 0,
+          "afterDebt": 0
+        },
+        {
+          "kind": "hold",
+          "actor": 0,
+          "card": 57,
+          "target": 1,
+          "at": 188,
+          "ids": [],
+          "src": 3,
+          "turn": 22,
+          "cursor": 1,
+          "revision": 187,
+          "physical": [
+            {
+              "id": 57,
+              "src": 3,
+              "dst": 2,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 0,
+          "afterDebt": 0
+        },
+        {
+          "kind": "return",
+          "actor": 0,
+          "card": 57,
+          "target": 1,
+          "at": 189,
+          "ids": [
+            57
+          ],
+          "src": 2,
+          "turn": 22,
+          "cursor": 1,
+          "revision": 188,
+          "physical": [
+            {
+              "id": 57,
+              "src": 2,
+              "dst": 3,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 0,
+          "afterDebt": 1
+        },
+        {
+          "kind": "track",
+          "actor": 0,
+          "card": 57,
+          "target": 2,
+          "at": 201,
+          "ids": [],
+          "src": 3,
+          "turn": 23,
+          "cursor": 1,
+          "revision": 200,
+          "physical": [
+            {
+              "id": 57,
+              "src": 3,
+              "dst": 2,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 1,
+          "afterDebt": 1
+        },
+        {
+          "kind": "hold",
+          "actor": 0,
+          "card": 57,
+          "target": 2,
+          "at": 201,
+          "ids": [],
+          "src": 3,
+          "turn": 23,
+          "cursor": 1,
+          "revision": 200,
+          "physical": [
+            {
+              "id": 57,
+              "src": 3,
+              "dst": 2,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 1,
+          "afterDebt": 1
+        },
+        {
+          "kind": "return",
+          "actor": 0,
+          "card": 57,
+          "target": 2,
+          "at": 202,
+          "ids": [
+            57
+          ],
+          "src": 2,
+          "turn": 23,
+          "cursor": 1,
+          "revision": 201,
+          "physical": [
+            {
+              "id": 57,
+              "src": 2,
+              "dst": 3,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 1,
+          "afterDebt": 2
+        },
+        {
+          "kind": "track",
+          "actor": 0,
+          "card": 111,
+          "target": 3,
+          "at": 226,
+          "ids": [],
+          "src": 3,
+          "turn": 24,
+          "cursor": 1,
+          "revision": 225,
+          "physical": [
+            {
+              "id": 111,
+              "src": 3,
+              "dst": 2,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 2,
+          "afterDebt": 2
+        },
+        {
+          "kind": "hold",
+          "actor": 0,
+          "card": 111,
+          "target": 3,
+          "at": 226,
+          "ids": [],
+          "src": 3,
+          "turn": 24,
+          "cursor": 1,
+          "revision": 225,
+          "physical": [
+            {
+              "id": 111,
+              "src": 3,
+              "dst": 2,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 2,
+          "afterDebt": 2
+        },
+        {
+          "kind": "return",
+          "actor": 0,
+          "card": 111,
+          "target": 3,
+          "at": 227,
+          "ids": [
+            111
+          ],
+          "src": 2,
+          "turn": 24,
+          "cursor": 1,
+          "revision": 226,
+          "physical": [
+            {
+              "id": 111,
+              "src": 2,
+              "dst": 3,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 2,
+          "afterDebt": 3
+        },
+        {
+          "kind": "hold",
+          "actor": 0,
+          "card": 149,
+          "target": 4,
+          "at": 235,
+          "ids": [],
+          "src": 4,
+          "turn": 25,
+          "cursor": 1,
+          "revision": 234,
+          "physical": [
+            {
+              "id": 149,
+              "src": 4,
+              "dst": 2,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 3,
+          "afterDebt": 3
+        },
+        {
+          "kind": "return",
+          "actor": 0,
+          "card": 149,
+          "target": 4,
+          "at": 236,
+          "ids": [
+            149
+          ],
+          "src": 2,
+          "turn": 25,
+          "cursor": 1,
+          "revision": 235,
+          "physical": [
+            {
+              "id": 149,
+              "src": 2,
+              "dst": 3,
+              "bottom": false
+            },
+            {
+              "id": 149,
+              "src": 3,
+              "dst": 2,
+              "bottom": false
+            },
+            {
+              "id": 149,
+              "src": 2,
+              "dst": 4,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 3,
+          "afterDebt": 4
+        },
+        {
+          "kind": "pay",
+          "actor": 0,
+          "card": 57,
+          "target": 0,
+          "at": 241,
+          "ids": [
+            57
+          ],
+          "src": 3,
+          "turn": 26,
+          "cursor": 1,
+          "revision": 240,
+          "physical": [
+            {
+              "id": 57,
+              "src": 3,
+              "dst": 1,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 4,
+          "afterDebt": 3
+        },
+        {
+          "kind": "pay",
+          "actor": 0,
+          "card": 149,
+          "target": 0,
+          "at": 242,
+          "ids": [
+            149
+          ],
+          "src": 4,
+          "turn": 26,
+          "cursor": 1,
+          "revision": 241,
+          "physical": [
+            {
+              "id": 149,
+              "src": 4,
+              "dst": 1,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 3,
+          "afterDebt": 0
+        },
+        {
+          "kind": "clear",
+          "actor": 0,
+          "card": 0,
+          "target": 0,
+          "at": 242,
+          "ids": [],
+          "src": 0,
+          "turn": 26,
+          "cursor": 1,
+          "revision": 241,
+          "physical": [],
+          "beforeDebt": 3,
+          "afterDebt": 0
+        },
+        {
+          "kind": "gift",
+          "actor": 0,
+          "card": 147,
+          "target": 1,
+          "at": 248,
+          "ids": [
+            67,
+            116
+          ],
+          "src": 8,
+          "turn": 26,
+          "cursor": 3,
+          "revision": 247,
+          "physical": [
+            {
+              "id": 67,
+              "src": 3,
+              "dst": 7,
+              "bottom": false
+            },
+            {
+              "id": 116,
+              "src": 3,
+              "dst": 7,
+              "bottom": false
+            },
+            {
+              "id": 147,
+              "src": 8,
+              "dst": 3,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 0,
+          "afterDebt": 0
+        },
+        {
+          "kind": "place",
+          "actor": 0,
+          "card": 147,
+          "target": 1,
+          "at": 252,
+          "ids": [
+            45
+          ],
+          "src": 3,
+          "turn": 26,
+          "cursor": 3,
+          "revision": 251,
+          "physical": [
+            {
+              "id": 147,
+              "src": 3,
+              "dst": 2,
+              "bottom": false
+            },
+            {
+              "id": 147,
+              "src": 2,
+              "dst": 8,
+              "bottom": false
+            },
+            {
+              "id": 45,
+              "src": 7,
+              "dst": 3,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 0,
+          "afterDebt": 0
+        },
+        {
+          "kind": "track",
+          "actor": 0,
+          "card": 45,
+          "target": 4,
+          "at": 275,
+          "ids": [],
+          "src": 3,
+          "turn": 29,
+          "cursor": 1,
+          "revision": 274,
+          "physical": [
+            {
+              "id": 45,
+              "src": 3,
+              "dst": 2,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 0,
+          "afterDebt": 0
+        },
+        {
+          "kind": "hold",
+          "actor": 0,
+          "card": 45,
+          "target": 4,
+          "at": 275,
+          "ids": [],
+          "src": 3,
+          "turn": 29,
+          "cursor": 1,
+          "revision": 274,
+          "physical": [
+            {
+              "id": 45,
+              "src": 3,
+              "dst": 2,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 0,
+          "afterDebt": 0
+        },
+        {
+          "kind": "return",
+          "actor": 0,
+          "card": 45,
+          "target": 4,
+          "at": 276,
+          "ids": [
+            45
+          ],
+          "src": 2,
+          "turn": 29,
+          "cursor": 1,
+          "revision": 275,
+          "physical": [
+            {
+              "id": 45,
+              "src": 2,
+              "dst": 3,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 0,
+          "afterDebt": 1
+        },
+        {
+          "kind": "pay",
+          "actor": 0,
+          "card": 15,
+          "target": 0,
+          "at": 279,
+          "ids": [
+            15
+          ],
+          "src": 3,
+          "turn": 30,
+          "cursor": 1,
+          "revision": 278,
+          "physical": [
+            {
+              "id": 15,
+              "src": 3,
+              "dst": 1,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 1,
+          "afterDebt": 0
+        },
+        {
+          "kind": "gift",
+          "actor": 0,
+          "card": 152,
+          "target": 1,
+          "at": 285,
+          "ids": [
+            105,
+            11
+          ],
+          "src": 8,
+          "turn": 30,
+          "cursor": 3,
+          "revision": 284,
+          "physical": [
+            {
+              "id": 105,
+              "src": 3,
+              "dst": 7,
+              "bottom": false
+            },
+            {
+              "id": 11,
+              "src": 3,
+              "dst": 7,
+              "bottom": false
+            },
+            {
+              "id": 152,
+              "src": 8,
+              "dst": 3,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 0,
+          "afterDebt": 0
+        },
+        {
+          "kind": "place",
+          "actor": 0,
+          "card": 152,
+          "target": 1,
+          "at": 289,
+          "ids": [
+            69
+          ],
+          "src": 3,
+          "turn": 30,
+          "cursor": 3,
+          "revision": 288,
+          "physical": [
+            {
+              "id": 152,
+              "src": 3,
+              "dst": 2,
+              "bottom": false
+            },
+            {
+              "id": 152,
+              "src": 2,
+              "dst": 8,
+              "bottom": false
+            },
+            {
+              "id": 69,
+              "src": 7,
+              "dst": 3,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 0,
+          "afterDebt": 0
+        },
+        {
+          "kind": "track",
+          "actor": 0,
+          "card": 45,
+          "target": 4,
+          "at": 308,
+          "ids": [],
+          "src": 3,
+          "turn": 33,
+          "cursor": 1,
+          "revision": 307,
+          "physical": [
+            {
+              "id": 45,
+              "src": 3,
+              "dst": 2,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 0,
+          "afterDebt": 0
+        },
+        {
+          "kind": "hold",
+          "actor": 0,
+          "card": 45,
+          "target": 4,
+          "at": 308,
+          "ids": [],
+          "src": 3,
+          "turn": 33,
+          "cursor": 1,
+          "revision": 307,
+          "physical": [
+            {
+              "id": 45,
+              "src": 3,
+              "dst": 2,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 0,
+          "afterDebt": 0
+        },
+        {
+          "kind": "return",
+          "actor": 0,
+          "card": 45,
+          "target": 4,
+          "at": 309,
+          "ids": [
+            45
+          ],
+          "src": 2,
+          "turn": 33,
+          "cursor": 1,
+          "revision": 308,
+          "physical": [
+            {
+              "id": 45,
+              "src": 2,
+              "dst": 3,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 0,
+          "afterDebt": 1
+        },
+        {
+          "kind": "pay",
+          "actor": 0,
+          "card": 45,
+          "target": 0,
+          "at": 313,
+          "ids": [
+            45
+          ],
+          "src": 3,
+          "turn": 34,
+          "cursor": 1,
+          "revision": 312,
+          "physical": [
+            {
+              "id": 45,
+              "src": 3,
+              "dst": 1,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 1,
+          "afterDebt": 0
+        },
+        {
+          "kind": "gift",
+          "actor": 0,
+          "card": 155,
+          "target": 1,
+          "at": 319,
+          "ids": [
+            107,
+            114
+          ],
+          "src": 8,
+          "turn": 34,
+          "cursor": 3,
+          "revision": 318,
+          "physical": [
+            {
+              "id": 107,
+              "src": 3,
+              "dst": 7,
+              "bottom": false
+            },
+            {
+              "id": 114,
+              "src": 3,
+              "dst": 7,
+              "bottom": false
+            },
+            {
+              "id": 155,
+              "src": 8,
+              "dst": 3,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 0,
+          "afterDebt": 0
+        },
+        {
+          "kind": "place",
+          "actor": 0,
+          "card": 155,
+          "target": 1,
+          "at": 323,
+          "ids": [
+            48
+          ],
+          "src": 3,
+          "turn": 34,
+          "cursor": 3,
+          "revision": 322,
+          "physical": [
+            {
+              "id": 155,
+              "src": 3,
+              "dst": 2,
+              "bottom": false
+            },
+            {
+              "id": 155,
+              "src": 2,
+              "dst": 8,
+              "bottom": false
+            },
+            {
+              "id": 48,
+              "src": 7,
+              "dst": 3,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 0,
+          "afterDebt": 0
+        }
+      ],
+      "voices": [
+        {
+          "revision": 9,
+          "turn": 1,
+          "actor": 0,
+          "skillId": "sk-2903",
+          "branchId": "place"
+        },
+        {
+          "revision": 15,
+          "turn": 1,
+          "actor": 0,
+          "skillId": "sk-2903",
+          "branchId": "give"
+        },
+        {
+          "revision": 29,
+          "turn": 2,
+          "actor": 0,
+          "skillId": "sk-2902",
+          "branchId": "return"
+        },
+        {
+          "revision": 51,
+          "turn": 5,
+          "actor": 0,
+          "skillId": "sk-2902",
+          "branchId": "give"
+        },
+        {
+          "revision": 62,
+          "turn": 6,
+          "actor": 0,
+          "skillId": "sk-2902",
+          "branchId": "debt"
+        },
+        {
+          "revision": 69,
+          "turn": 6,
+          "actor": 0,
+          "skillId": "sk-2903",
+          "branchId": "give"
+        },
+        {
+          "revision": 73,
+          "turn": 6,
+          "actor": 0,
+          "skillId": "sk-2903",
+          "branchId": "place"
+        },
+        {
+          "revision": 104,
+          "turn": 11,
+          "actor": 0,
+          "skillId": "sk-2903",
+          "branchId": "give"
+        },
+        {
+          "revision": 108,
+          "turn": 11,
+          "actor": 0,
+          "skillId": "sk-2903",
+          "branchId": "place"
+        },
+        {
+          "revision": 143,
+          "turn": 16,
+          "actor": 0,
+          "skillId": "sk-2903",
+          "branchId": "give"
+        },
+        {
+          "revision": 147,
+          "turn": 16,
+          "actor": 0,
+          "skillId": "sk-2903",
+          "branchId": "place"
+        },
+        {
+          "revision": 169,
+          "turn": 20,
+          "actor": 0,
+          "skillId": "sk-2902",
+          "branchId": "return"
+        },
+        {
+          "revision": 173,
+          "turn": 21,
+          "actor": 0,
+          "skillId": "sk-2902",
+          "branchId": "debt"
+        },
+        {
+          "revision": 179,
+          "turn": 21,
+          "actor": 0,
+          "skillId": "sk-2903",
+          "branchId": "give"
+        },
+        {
+          "revision": 183,
+          "turn": 21,
+          "actor": 0,
+          "skillId": "sk-2903",
+          "branchId": "place"
+        },
+        {
+          "revision": 189,
+          "turn": 22,
+          "actor": 0,
+          "skillId": "sk-2902",
+          "branchId": "return"
+        },
+        {
+          "revision": 202,
+          "turn": 23,
+          "actor": 0,
+          "skillId": "sk-2902",
+          "branchId": "return"
+        },
+        {
+          "revision": 227,
+          "turn": 24,
+          "actor": 0,
+          "skillId": "sk-2902",
+          "branchId": "return"
+        },
+        {
+          "revision": 236,
+          "turn": 25,
+          "actor": 0,
+          "skillId": "sk-2902",
+          "branchId": "return"
+        },
+        {
+          "revision": 241,
+          "turn": 26,
+          "actor": 0,
+          "skillId": "sk-2902",
+          "branchId": "debt"
+        },
+        {
+          "revision": 248,
+          "turn": 26,
+          "actor": 0,
+          "skillId": "sk-2903",
+          "branchId": "give"
+        },
+        {
+          "revision": 252,
+          "turn": 26,
+          "actor": 0,
+          "skillId": "sk-2903",
+          "branchId": "place"
+        },
+        {
+          "revision": 276,
+          "turn": 29,
+          "actor": 0,
+          "skillId": "sk-2902",
+          "branchId": "return"
+        },
+        {
+          "revision": 279,
+          "turn": 30,
+          "actor": 0,
+          "skillId": "sk-2902",
+          "branchId": "debt"
+        },
+        {
+          "revision": 285,
+          "turn": 30,
+          "actor": 0,
+          "skillId": "sk-2903",
+          "branchId": "give"
+        },
+        {
+          "revision": 289,
+          "turn": 30,
+          "actor": 0,
+          "skillId": "sk-2903",
+          "branchId": "place"
+        },
+        {
+          "revision": 309,
+          "turn": 33,
+          "actor": 0,
+          "skillId": "sk-2902",
+          "branchId": "return"
+        },
+        {
+          "revision": 313,
+          "turn": 34,
+          "actor": 0,
+          "skillId": "sk-2902",
+          "branchId": "debt"
+        },
+        {
+          "revision": 319,
+          "turn": 34,
+          "actor": 0,
+          "skillId": "sk-2903",
+          "branchId": "give"
+        },
+        {
+          "revision": 323,
+          "turn": 34,
+          "actor": 0,
+          "skillId": "sk-2903",
+          "branchId": "place"
+        }
+      ],
+      "traceSHA": "2026f5c6fee194eade0ae8d5636849c52c9701ea99f0cdc126669eff000c35fd",
+      "saveSHA": "7a00b02c71dd981776f4cf19875a9cb2faabf761138f8ff98d66b4ce825ae0e2"
+    },
+    {
+      "seed": 45,
+      "strategy": "seek-use",
+      "owner": 3,
+      "steps": 124,
+      "winner": "反贼",
+      "seen": [
+        "track",
+        "hold",
+        "hold-response",
+        "give",
+        "pay",
+        "gift",
+        "place",
+        "return",
+        "hold-use"
+      ],
+      "cancelled": [
+        "giftTarget",
+        "giftFirst",
+        "giftSecond",
+        "giftTake",
+        "giftDone",
+        "placeCard",
+        "placeTarget",
+        "placeDone"
+      ],
+      "restores": 12,
+      "retained": 124,
+      "invalid": 12,
+      "stale": 12,
+      "privacy": 12,
+      "offered": 3,
+      "rows": [
+        {
+          "kind": "track",
+          "actor": 3,
+          "card": 62,
+          "target": 1,
+          "at": 8,
+          "ids": [],
+          "src": 15,
+          "turn": 1,
+          "cursor": 1,
+          "revision": 7,
+          "physical": [
+            {
+              "id": 62,
+              "src": 15,
+              "dst": 2,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 0,
+          "afterDebt": 0
+        },
+        {
+          "kind": "hold",
+          "actor": 3,
+          "card": 62,
+          "target": 1,
+          "at": 8,
+          "ids": [],
+          "src": 15,
+          "turn": 1,
+          "cursor": 1,
+          "revision": 7,
+          "physical": [
+            {
+              "id": 62,
+              "src": 15,
+              "dst": 2,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 0,
+          "afterDebt": 0
+        },
+        {
+          "kind": "give",
+          "actor": 3,
+          "card": 62,
+          "target": 1,
+          "at": 9,
+          "ids": [
+            147
+          ],
+          "src": 8,
+          "turn": 1,
+          "cursor": 2,
+          "revision": 8,
+          "physical": [
+            {
+              "id": 62,
+              "src": 2,
+              "dst": 1,
+              "bottom": false
+            },
+            {
+              "id": 147,
+              "src": 8,
+              "dst": 15,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 0,
+          "afterDebt": 1
+        },
+        {
+          "kind": "pay",
+          "actor": 3,
+          "card": 25,
+          "target": 3,
+          "at": 29,
+          "ids": [
+            25
+          ],
+          "src": 15,
+          "turn": 3,
+          "cursor": 1,
+          "revision": 28,
+          "physical": [
+            {
+              "id": 25,
+              "src": 15,
+              "dst": 1,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 1,
+          "afterDebt": 0
+        },
+        {
+          "kind": "gift",
+          "actor": 3,
+          "card": 155,
+          "target": 1,
+          "at": 36,
+          "ids": [
+            154,
+            28
+          ],
+          "src": 8,
+          "turn": 3,
+          "cursor": 3,
+          "revision": 35,
+          "physical": [
+            {
+              "id": 154,
+              "src": 15,
+              "dst": 7,
+              "bottom": false
+            },
+            {
+              "id": 28,
+              "src": 15,
+              "dst": 7,
+              "bottom": false
+            },
+            {
+              "id": 155,
+              "src": 8,
+              "dst": 15,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 0,
+          "afterDebt": 0
+        },
+        {
+          "kind": "place",
+          "actor": 3,
+          "card": 155,
+          "target": 0,
+          "at": 40,
+          "ids": [
+            15
+          ],
+          "src": 15,
+          "turn": 3,
+          "cursor": 3,
+          "revision": 39,
+          "physical": [
+            {
+              "id": 155,
+              "src": 15,
+              "dst": 2,
+              "bottom": false
+            },
+            {
+              "id": 155,
+              "src": 2,
+              "dst": 4,
+              "bottom": false
+            },
+            {
+              "id": 15,
+              "src": 3,
+              "dst": 15,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 0,
+          "afterDebt": 0
+        },
+        {
+          "kind": "track",
+          "actor": 3,
+          "card": 15,
+          "target": 4,
+          "at": 48,
+          "ids": [],
+          "src": 15,
+          "turn": 4,
+          "cursor": 1,
+          "revision": 47,
+          "physical": [
+            {
+              "id": 15,
+              "src": 15,
+              "dst": 2,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 0,
+          "afterDebt": 0
+        },
+        {
+          "kind": "hold",
+          "actor": 3,
+          "card": 15,
+          "target": 4,
+          "at": 50,
+          "ids": [],
+          "src": 15,
+          "turn": 4,
+          "cursor": 2,
+          "revision": 49,
+          "physical": [],
+          "beforeDebt": 0,
+          "afterDebt": 0
+        },
+        {
+          "kind": "return",
+          "actor": 3,
+          "card": 15,
+          "target": 4,
+          "at": 51,
+          "ids": [
+            15
+          ],
+          "src": 2,
+          "turn": 4,
+          "cursor": 1,
+          "revision": 50,
+          "physical": [
+            {
+              "id": 15,
+              "src": 2,
+              "dst": 15,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 0,
+          "afterDebt": 1
+        },
+        {
+          "kind": "track",
+          "actor": 3,
+          "card": 6,
+          "target": 0,
+          "at": 70,
+          "ids": [],
+          "src": 15,
+          "turn": 5,
+          "cursor": 1,
+          "revision": 69,
+          "physical": [
+            {
+              "id": 6,
+              "src": 15,
+              "dst": 2,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 1,
+          "afterDebt": 1
+        },
+        {
+          "kind": "hold",
+          "actor": 3,
+          "card": 6,
+          "target": 0,
+          "at": 72,
+          "ids": [],
+          "src": 15,
+          "turn": 5,
+          "cursor": 2,
+          "revision": 71,
+          "physical": [],
+          "beforeDebt": 1,
+          "afterDebt": 1
+        },
+        {
+          "kind": "return",
+          "actor": 3,
+          "card": 6,
+          "target": 0,
+          "at": 73,
+          "ids": [
+            6
+          ],
+          "src": 2,
+          "turn": 5,
+          "cursor": 1,
+          "revision": 72,
+          "physical": [
+            {
+              "id": 6,
+              "src": 2,
+              "dst": 15,
+              "bottom": false
+            }
+          ],
+          "beforeDebt": 1,
+          "afterDebt": 2
+        }
+      ],
+      "voices": [
+        {
+          "revision": 9,
+          "turn": 1,
+          "actor": 3,
+          "skillId": "sk-2902",
+          "branchId": "give"
+        },
+        {
+          "revision": 29,
+          "turn": 3,
+          "actor": 3,
+          "skillId": "sk-2902",
+          "branchId": "debt"
+        },
+        {
+          "revision": 36,
+          "turn": 3,
+          "actor": 3,
+          "skillId": "sk-2903",
+          "branchId": "give"
+        },
+        {
+          "revision": 40,
+          "turn": 3,
+          "actor": 3,
+          "skillId": "sk-2903",
+          "branchId": "place"
+        },
+        {
+          "revision": 51,
+          "turn": 4,
+          "actor": 3,
+          "skillId": "sk-2902",
+          "branchId": "return"
+        },
+        {
+          "revision": 73,
+          "turn": 5,
+          "actor": 3,
+          "skillId": "sk-2902",
+          "branchId": "return"
+        }
+      ],
+      "traceSHA": "7ea5eca7ad5d9e44bdb66384db80aff372ae04cf73b356f31172888c5b589bbc",
+      "saveSHA": "2e9b61ccf328b1d1e266b0d1c0f90012838d5d73ff9521aeb5a27a58752aed76"
+    }
+  ],
+  "cancels": [
+    {
+      "seed": 0,
+      "strategy": "give-first",
+      "stage": "giftTarget",
+      "revision": 51,
+      "moves": 52,
+      "file": "xc-cancel-0-give-first-giftTarget.trace.ndjson",
+      "sha": "bb0213feeb12dd0ab6391e9c5148ca2087797c71795aa5dd79b0e53aa4e7393f"
+    },
+    {
+      "seed": 0,
+      "strategy": "give-first",
+      "stage": "giftFirst",
+      "revision": 52,
+      "moves": 53,
+      "file": "xc-cancel-0-give-first-giftFirst.trace.ndjson",
+      "sha": "d8a4294d832a8c5d081b70965792147c9428a80a95ba90bae4474a4884b254e5"
+    },
+    {
+      "seed": 0,
+      "strategy": "give-first",
+      "stage": "giftSecond",
+      "revision": 53,
+      "moves": 54,
+      "file": "xc-cancel-0-give-first-giftSecond.trace.ndjson",
+      "sha": "ce6fb51695a9d0267fa2472329803526dea97dcecab0441f2fe68b475b27e866"
+    },
+    {
+      "seed": 0,
+      "strategy": "give-first",
+      "stage": "giftTake",
+      "revision": 54,
+      "moves": 55,
+      "file": "xc-cancel-0-give-first-giftTake.trace.ndjson",
+      "sha": "d3498f044e6044bb76690042e6d124b83a34b8987cd26aba1add94f67ddd9350"
+    },
+    {
+      "seed": 0,
+      "strategy": "give-first",
+      "stage": "giftDone",
+      "revision": 55,
+      "moves": 56,
+      "file": "xc-cancel-0-give-first-giftDone.trace.ndjson",
+      "sha": "e89ff363457b285e94485bf4f309d73194e082af705cb556038779d0efbc959d"
+    },
+    {
+      "seed": 0,
+      "strategy": "give-first",
+      "stage": "placeCard",
+      "revision": 57,
+      "moves": 58,
+      "file": "xc-cancel-0-give-first-placeCard.trace.ndjson",
+      "sha": "3833aea165a6a77606b8c8b95d4180a941e22944c6775c21b8aa993aeb225680"
+    },
+    {
+      "seed": 0,
+      "strategy": "give-first",
+      "stage": "placeTarget",
+      "revision": 58,
+      "moves": 59,
+      "file": "xc-cancel-0-give-first-placeTarget.trace.ndjson",
+      "sha": "5a9a0970def11410a600375f6cda01c13d9a57a73e7933cfe75d002eb8fbb42a"
+    },
+    {
+      "seed": 0,
+      "strategy": "give-first",
+      "stage": "placeDone",
+      "revision": 59,
+      "moves": 60,
+      "file": "xc-cancel-0-give-first-placeDone.trace.ndjson",
+      "sha": "818ecc437f9b747b137b063c4e929d0c0e18c9d9e87106697f8921324267338e"
+    },
+    {
+      "seed": 1,
+      "strategy": "give-first",
+      "stage": "placeCard",
+      "revision": 6,
+      "moves": 7,
+      "file": "xc-cancel-1-give-first-placeCard.trace.ndjson",
+      "sha": "89e59c1d35ce6314064f454f0d5a3b2102034e87226e491bc1d5929f3ceee6a6"
+    },
+    {
+      "seed": 1,
+      "strategy": "give-first",
+      "stage": "placeTarget",
+      "revision": 7,
+      "moves": 8,
+      "file": "xc-cancel-1-give-first-placeTarget.trace.ndjson",
+      "sha": "1cd8b38b8d413824ac2ba312296a926de59f4c98847a8cddd3999a76fb5d66aa"
+    },
+    {
+      "seed": 1,
+      "strategy": "give-first",
+      "stage": "placeDone",
+      "revision": 8,
+      "moves": 9,
+      "file": "xc-cancel-1-give-first-placeDone.trace.ndjson",
+      "sha": "4a48bbcdb91113c3ac874c6adf6e705febaea85de8036a6b7ebd4cfeb4f0b81e"
+    },
+    {
+      "seed": 1,
+      "strategy": "give-first",
+      "stage": "giftTarget",
+      "revision": 10,
+      "moves": 11,
+      "file": "xc-cancel-1-give-first-giftTarget.trace.ndjson",
+      "sha": "43740b36106bd2d09a8049770fd1a5e0a1cf010bb094d3edc95cd37b7f846d72"
+    },
+    {
+      "seed": 1,
+      "strategy": "give-first",
+      "stage": "giftFirst",
+      "revision": 11,
+      "moves": 12,
+      "file": "xc-cancel-1-give-first-giftFirst.trace.ndjson",
+      "sha": "d9b4743c4a1a6549b3373326a2a8f935e9f49eec0cd03cb6a8ff3226245dd178"
+    },
+    {
+      "seed": 1,
+      "strategy": "give-first",
+      "stage": "giftSecond",
+      "revision": 12,
+      "moves": 13,
+      "file": "xc-cancel-1-give-first-giftSecond.trace.ndjson",
+      "sha": "46353a4ea3022e8f83891687d2ccffa8315aa95bd25de2ca393eb6ae3e2c0e58"
+    },
+    {
+      "seed": 1,
+      "strategy": "give-first",
+      "stage": "giftTake",
+      "revision": 13,
+      "moves": 14,
+      "file": "xc-cancel-1-give-first-giftTake.trace.ndjson",
+      "sha": "bad603c1b078004003d7bb3fdff5686c0d290352125831b0062ea7de41258636"
+    },
+    {
+      "seed": 1,
+      "strategy": "give-first",
+      "stage": "giftDone",
+      "revision": 14,
+      "moves": 15,
+      "file": "xc-cancel-1-give-first-giftDone.trace.ndjson",
+      "sha": "6b9898f4623bf3242e748d2df0e47175ff9436d60eb8a6c379e9fca5e93e5b22"
+    },
+    {
+      "seed": 45,
+      "strategy": "seek-use",
+      "stage": "giftTarget",
+      "revision": 31,
+      "moves": 32,
+      "file": "xc-cancel-45-seek-use-giftTarget.trace.ndjson",
+      "sha": "ceec7bfec331dfeec823d7e1cfb33790f4e16c01cb5c95007898bdf778826b2a"
+    },
+    {
+      "seed": 45,
+      "strategy": "seek-use",
+      "stage": "giftFirst",
+      "revision": 32,
+      "moves": 33,
+      "file": "xc-cancel-45-seek-use-giftFirst.trace.ndjson",
+      "sha": "200bbb5c05dd83003e0ec0ca38ae32ca23eb0663761e7e92bd9cdfcb2ef6b92b"
+    },
+    {
+      "seed": 45,
+      "strategy": "seek-use",
+      "stage": "giftSecond",
+      "revision": 33,
+      "moves": 34,
+      "file": "xc-cancel-45-seek-use-giftSecond.trace.ndjson",
+      "sha": "694e375e37c54ab694e0de20a1913a53bbc610e3523a8eca325a02caa0010df5"
+    },
+    {
+      "seed": 45,
+      "strategy": "seek-use",
+      "stage": "giftTake",
+      "revision": 34,
+      "moves": 35,
+      "file": "xc-cancel-45-seek-use-giftTake.trace.ndjson",
+      "sha": "cbbd1e2e4efb4aa7b6b67210981b2aa12d0ab2561d173e031fb9eceb888f1ab8"
+    },
+    {
+      "seed": 45,
+      "strategy": "seek-use",
+      "stage": "giftDone",
+      "revision": 35,
+      "moves": 36,
+      "file": "xc-cancel-45-seek-use-giftDone.trace.ndjson",
+      "sha": "c653ce5930130f56dac4f6003d02dbd5c82f3bd951f8573506c89d59262e6c90"
+    },
+    {
+      "seed": 45,
+      "strategy": "seek-use",
+      "stage": "placeCard",
+      "revision": 37,
+      "moves": 38,
+      "file": "xc-cancel-45-seek-use-placeCard.trace.ndjson",
+      "sha": "46743bf999ca04b361272ff098afbb6127c0f0b02d9bba924d0d389b260eb25d"
+    },
+    {
+      "seed": 45,
+      "strategy": "seek-use",
+      "stage": "placeTarget",
+      "revision": 38,
+      "moves": 39,
+      "file": "xc-cancel-45-seek-use-placeTarget.trace.ndjson",
+      "sha": "b83b9a7d3a82b94a233d5e06f26e6755a3537f6f7a17ccf01b35c522c584ae7b"
+    },
+    {
+      "seed": 45,
+      "strategy": "seek-use",
+      "stage": "placeDone",
+      "revision": 39,
+      "moves": 40,
+      "file": "xc-cancel-45-seek-use-placeDone.trace.ndjson",
+      "sha": "a9c3858495c6e2c3c43d6a090cf7905629a25478ea0c859cda1a5dd9e32b5b4b"
+    }
+  ],
+  "sources": [
+    {
+      "seed": 0,
+      "revision": 6,
+      "held": {
+        "card": 62,
+        "turn": 1,
+        "kind": "response",
+        "src": 19,
+        "at": 7
+      },
+      "prompt": "evade",
+      "title": null,
+      "choice": {
+        "actor": 4,
+        "at": 6,
+        "type": "respond",
+        "card": 62
+      }
+    },
+    {
+      "seed": 0,
+      "revision": 16,
+      "held": {
+        "card": 24,
+        "turn": 2,
+        "kind": "response",
+        "src": 19,
+        "at": 17
+      },
+      "prompt": "duel",
+      "title": null,
+      "choice": {
+        "actor": 4,
+        "at": 16,
+        "type": "respond",
+        "card": 24
+      }
+    },
+    {
+      "seed": 0,
+      "revision": 26,
+      "held": {
+        "card": 24,
+        "turn": 3,
+        "kind": "discard",
+        "src": 19,
+        "at": 27
+      },
+      "prompt": "pick",
+      "title": "过河拆桥",
+      "choice": {
+        "actor": 2,
+        "at": 26,
+        "type": "choose",
+        "index": 0
+      }
+    },
+    {
+      "seed": 0,
+      "revision": 36,
+      "held": {
+        "card": 24,
+        "turn": 4,
+        "kind": "discard",
+        "src": 19,
+        "at": 37
+      },
+      "prompt": "pick",
+      "title": "过河拆桥",
+      "choice": {
+        "actor": 3,
+        "at": 36,
+        "type": "choose",
+        "index": 0
+      }
+    },
+    {
+      "seed": 0,
+      "revision": 100,
+      "held": {
+        "card": 105,
+        "turn": 10,
+        "kind": "response",
+        "src": 19,
+        "at": 101
+      },
+      "prompt": "counter",
+      "title": null,
+      "choice": {
+        "actor": 4,
+        "at": 100,
+        "type": "respond",
+        "card": 105
+      }
+    },
+    {
+      "seed": 1,
+      "revision": 27,
+      "held": {
+        "card": 149,
+        "turn": 2,
+        "kind": "discard",
+        "src": 4,
+        "at": 28
+      },
+      "prompt": "pick",
+      "title": "过河拆桥",
+      "choice": {
+        "actor": 1,
+        "at": 27,
+        "type": "choose",
+        "index": 1
+      }
+    },
+    {
+      "seed": 1,
+      "revision": 49,
+      "held": {
+        "card": 46,
+        "turn": 5,
+        "kind": "response",
+        "src": 3,
+        "at": 50
+      },
+      "prompt": "evade",
+      "title": null,
+      "choice": {
+        "actor": 0,
+        "at": 49,
+        "type": "respond",
+        "card": 46
+      }
+    },
+    {
+      "seed": 1,
+      "revision": 167,
+      "held": {
+        "card": 149,
+        "turn": 20,
+        "kind": "discard",
+        "src": 4,
+        "at": 168
+      },
+      "prompt": "pick",
+      "title": "过河拆桥",
+      "choice": {
+        "actor": 4,
+        "at": 167,
+        "type": "choose",
+        "index": 0
+      }
+    },
+    {
+      "seed": 1,
+      "revision": 187,
+      "held": {
+        "card": 57,
+        "turn": 22,
+        "kind": "response",
+        "src": 3,
+        "at": 188
+      },
+      "prompt": "evade",
+      "title": null,
+      "choice": {
+        "actor": 0,
+        "at": 187,
+        "type": "respond",
+        "card": 57
+      }
+    },
+    {
+      "seed": 1,
+      "revision": 200,
+      "held": {
+        "card": 57,
+        "turn": 23,
+        "kind": "response",
+        "src": 3,
+        "at": 201
+      },
+      "prompt": "evade",
+      "title": null,
+      "choice": {
+        "actor": 0,
+        "at": 200,
+        "type": "respond",
+        "card": 57
+      }
+    },
+    {
+      "seed": 1,
+      "revision": 225,
+      "held": {
+        "card": 111,
+        "turn": 24,
+        "kind": "response",
+        "src": 3,
+        "at": 226
+      },
+      "prompt": "counter",
+      "title": null,
+      "choice": {
+        "actor": 0,
+        "at": 225,
+        "type": "respond",
+        "card": 111
+      }
+    },
+    {
+      "seed": 1,
+      "revision": 234,
+      "held": {
+        "card": 149,
+        "turn": 25,
+        "kind": "discard",
+        "src": 4,
+        "at": 235
+      },
+      "prompt": "pick",
+      "title": "过河拆桥",
+      "choice": {
+        "actor": 4,
+        "at": 234,
+        "type": "choose",
+        "index": 1
+      }
+    },
+    {
+      "seed": 1,
+      "revision": 274,
+      "held": {
+        "card": 45,
+        "turn": 29,
+        "kind": "response",
+        "src": 3,
+        "at": 275
+      },
+      "prompt": "evade",
+      "title": null,
+      "choice": {
+        "actor": 0,
+        "at": 274,
+        "type": "respond",
+        "card": 45
+      }
+    },
+    {
+      "seed": 1,
+      "revision": 307,
+      "held": {
+        "card": 45,
+        "turn": 33,
+        "kind": "response",
+        "src": 3,
+        "at": 308
+      },
+      "prompt": "evade",
+      "title": null,
+      "choice": {
+        "actor": 0,
+        "at": 307,
+        "type": "respond",
+        "card": 45
+      }
+    },
+    {
+      "seed": 45,
+      "revision": 7,
+      "held": {
+        "card": 62,
+        "turn": 1,
+        "kind": "response",
+        "src": 15,
+        "at": 8
+      },
+      "prompt": "evade",
+      "title": null,
+      "choice": {
+        "actor": 3,
+        "at": 7,
+        "type": "respond",
+        "card": 62
+      }
+    },
+    {
+      "seed": 45,
+      "revision": 49,
+      "held": {
+        "card": 15,
+        "turn": 4,
+        "kind": "response",
+        "src": 15,
+        "at": 50
+      },
+      "prompt": "evade",
+      "title": null,
+      "choice": {
+        "actor": 1,
+        "at": 49,
+        "type": "respond",
+        "card": 28,
+        "as": "闪"
+      }
+    },
+    {
+      "seed": 45,
+      "revision": 71,
+      "held": {
+        "card": 6,
+        "turn": 5,
+        "kind": "use",
+        "src": 15,
+        "at": 72
+      },
+      "prompt": "pick",
+      "title": "刚烈",
+      "choice": {
+        "actor": 0,
+        "at": 71,
+        "type": "choose",
+        "index": 0
+      }
+    }
+  ],
+  "holds": [
+    "Only real direct ordinary single discard, single payment use and response are implemented; ice sword batch, treasure cargo and delegated response/complex reactive ordering remain held",
+    "Rescue use response was submitted in seed32, but no eligible hold was observed",
+    "Empty-hand placement and all rule ambiguity still require independent review",
+    "No authorized media or actual playback, ranked or formal whole-character acceptance"
+  ]
+}

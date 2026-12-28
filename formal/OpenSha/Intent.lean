@@ -1,4 +1,4 @@
-import OpenSha.XiangChong
+import OpenSha.XiangChongScope
 import OpenSha.State
 import OpenSha.Targeting
 
