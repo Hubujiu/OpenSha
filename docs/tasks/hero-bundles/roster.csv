@@ -752,8 +752,8 @@ msgs-2200,msgs-2200-classic,SP庞德,经典,魏,C21,H3,active-C11-onward,claimed
 msgs-3833,msgs-3833-classic,SP曹仁,经典,魏,C22,H3,active-C11-onward,claimed-batch-02,5,https://wiki.biligame.com/msgs/SP曹仁,41427,normal
 msgs-3807,msgs-3807-classic,SP蔡文姬,经典,魏,C22,H3,active-C11-onward,claimed-batch-02,5,https://wiki.biligame.com/msgs/SP蔡文姬,41430,normal
 msgs-3602,msgs-3602-classic,司马朗,经典,魏,C22,H3,active-C11-onward,claimed-batch-02,5,https://wiki.biligame.com/msgs/司马朗,41559,normal
-msgs-1983,msgs-1983-classic,曹洪,经典,魏,C22,H3,active-C11-onward,transfer-pending,5,https://wiki.biligame.com/msgs/曹洪,35802,normal
-msgs-1983,msgs-1983-guozhan,曹洪,国战,魏,G06,H3,active-C11-onward,transfer-pending,6,https://wiki.biligame.com/msgs/曹洪,35802,normal
+msgs-1983,msgs-1983-classic,曹洪,经典,魏,C22,H3,active-C11-onward,claimed-batch-18,5,https://wiki.biligame.com/msgs/曹洪,35802,normal
+msgs-1983,msgs-1983-guozhan,曹洪,国战,魏,G06,H3,active-C11-onward,claimed-deferred-mode,6,https://wiki.biligame.com/msgs/曹洪,35802,normal
 msgs-2217,msgs-2217-classic,李典,经典,魏,C22,H3,active-C11-onward,transfer-pending,5,https://wiki.biligame.com/msgs/李典,38079,normal
 msgs-2217,msgs-2217-guozhan,李典,国战,魏,G05,H3,active-C11-onward,transfer-pending,5,https://wiki.biligame.com/msgs/李典,38079,normal
 msgs-3990,msgs-3990-classic,李通,经典,魏,C22,H3,active-C11-onward,claimed-batch-03,4,https://wiki.biligame.com/msgs/李通,8111,normal
