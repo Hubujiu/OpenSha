@@ -34,6 +34,7 @@ import type { Invasion } from "./abilities/invasion.ts";
 import type { Payment } from "./abilities/payment.ts";
 import type { Economy } from "./abilities/economy.ts";
 import type { BusFrame } from "./triggers.ts";
+import type { ActivationRecord, ActivationStep } from "./ruleset/activation.ts";
 import type { TraitJob } from "./traits.ts";
 import type { ContestState, ContestEffect } from "./contest/types.ts";
 import type { TalentJob } from "./abilities/jobs.ts";
@@ -271,7 +272,7 @@ export type DamageEffect = {
 
 export type EventData =
   | { type: "turn" | "death" | "dying" | "selected" | "penalty"; actor: Seat }
-  | { type: "skill"; actor: Seat; name: string }
+  | { type: "skill"; actor: Seat; name: string; target?: Seat; sourceSkill?: string; rule?: number }
   | { type: "take"; actor: Seat; target: Seat; card: CardId | null; obtain: boolean }
   | { type: "judge"; actor: Seat; name: string; card: CardId }
   | { type: "phase" | "skip"; actor: Seat; phase: Phase }
@@ -293,6 +294,8 @@ export interface Game {
   contest?:ContestState;
   readonly rules: Pack;
   ruleMarks: Key[];
+  activationHistory?:readonly ActivationRecord[];
+  activationSteps?:readonly ActivationStep[];
   patterns?:Pattern[];
   rotated?:Seat;
   stratagem?:Stratagem;

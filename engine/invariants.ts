@@ -1,3 +1,4 @@
+import { checkActivationState } from "./ruleset/activation.ts";
 import { supported } from "./abilities/defiance.ts";
 import type { Game } from "./model.ts";
 import { fallback, discardOptions, legalActions, sameAction } from "./rules.ts";
@@ -7,6 +8,7 @@ import { checkContest } from "./contest/check.ts";
 
 /** Development assertions for snapshots at a decision boundary or game over. */
 export function checkState(g: Game) {
+  checkActivationState(g);
   function check(ok: unknown, what: string) {
     if (!ok) throw new Error(`${g.scenario.id} seed=${g.seed} step=${g.revision}: ${what}`);
   }

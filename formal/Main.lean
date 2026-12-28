@@ -1,5 +1,6 @@
 import OpenSha
 import Lean
+import OpenSha.Ruleset.Activation
 
 open OpenSha Lean
 
@@ -111,6 +112,10 @@ def main (args : List String) : IO UInt32 := do
       let pack : Ruleset.Pack ← IO.ofExcept (fromJson? json)
       unless toJson pack == json && pack.ok do throw (IO.userError "invalid rule pack or unknown fields")
       IO.println s!"Lean accepted {pack.rules.length} rules."
+    | ["activation-audit",path] =>
+      let bundle : Ruleset.Activation.Bundle ← IO.ofExcept (fromJson? (← jsonFile path))
+      unless Ruleset.Activation.check bundle do throw (IO.userError "invalid activation ledger")
+      IO.println s!"Lean accepted {bundle.steps.length} activation stages in {bundle.frames.length} history frames."
     | ["audit-pack",path] =>
       let bundle : Ruleset.Replay.Bundle ← IO.ofExcept (fromJson? (← jsonFile path))
       unless Ruleset.Replay.check bundle do throw (IO.userError "invalid rule journal")

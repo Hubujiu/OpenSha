@@ -11,7 +11,7 @@ def timings : List String := Flow.phases ++ Flow.timings ++
    "离开装备区后","失去最后手牌后","卡牌效果","主动发动",
    "登场","轮次开始时","回合开始时","回合结束时","准备阶段结束时","判定阶段结束时",
    "摸牌阶段结束时","出牌阶段结束时","弃牌阶段结束时","获得牌后","失去牌后","装备后",
-   "置入判定区后","打出时","打出后","回复体力后","翻面后","横置变化后","体力流失后"]
+   "置入判定区后","打出时","打出后","回复体力后","翻面后","横置变化后","体力流失后","activationBegin","activationEnd"]
 
 def gates : List String := ["@target","@canUse","@canPay","@canRespond","@canSave","@canRecast",
   "@canCounter","@canReplace","@canGift","@counterable","@counterableJudge","@cardUsableTarget",
@@ -50,6 +50,7 @@ def Operation.ok (point : String) : Operation → Bool
   | .draw w n | .heal w n | .loseHp w n | .loseMaxHp w n | .damage w n _ =>
     interactive point && w.ok && 0 < n && n ≤ 255
   | .signal s => interactive point && validName s
+  | .activationStage _ skill who => interactive point && validName skill && (who == .actor || who == .owner)
   | .extraTurn w => interactive point && w.ok
   | .takeJudgement w => point == "判定牌生效后" && w.ok
 
@@ -80,6 +81,24 @@ def Edit.ok (point : String) : Edit → Bool
     else if point == "@cardName" then 0 ≤ n && n ≤ 21 else -65535 ≤ n && n ≤ 65535
   | .add n | .floor n | .ceiling n => !gates.contains point && point != "@cardName" && -65535 ≤ n && n ≤ 65535
 
+def Program.hasActivation : Program → Bool
+  | .act (.activationStage ..) => true
+  | .seq x y | .branch _ x y | .ask x y => x.hasActivation || y.hasActivation
+  | _ => false
+
+/-- The closed optional-once source activation sequence. A general rule
+    cannot write a skill activation or consume another rule's usage. -/
+def Rule.activationOk (r : Rule) : Bool :=
+  if !r.body.hasActivation then true else
+    match r.body with
+    | .ask (.seq (.act (.activationStage .log skill who)) (.seq (.act (.mark id))
+        (.seq (.act (.activationStage .enter skill2 who2))
+          (.seq body (.act (.activationStage .finish skill3 who3)))))) .skip =>
+      r.bindTo == .skill skill && id == r.id && r.requireAll.contains (.unmarked r.id) &&
+      !["主动发动","登场","回合开始时","轮次开始时","回合结束时"].contains r.point &&
+      skill == skill2 && skill == skill3 && who == who2 && who == who3 && !body.hasActivation
+    | _ => false
+
 /-- The mandatory discard countdown cannot feed its own hand changes
 or new discard-window marks back into the limit. -/
 def stableLimit : Guard → Bool
@@ -95,7 +114,7 @@ def Rule.ok (r : Rule) : Bool :=
   | some edit => queries.contains r.point && !r.order.later && edit.ok r.point && decide (r.body = .skip)
   | none =>
     (timings.contains r.point || (r.point.startsWith "signal/" && validName (r.point.drop 7))) &&
-    r.body.ok r.point && r.body.ownsMarks r.id && r.body.depth ≤ 48 && r.body.nodes ≤ 256
+    r.body.ok r.point && r.body.ownsMarks r.id && r.body.depth ≤ 48 && r.body.nodes ≤ 256 && r.activationOk
 
 def approved (book : Library) :=
   book.length ≤ 1024 && decide (book.map Rule.id).Nodup && book.all Rule.ok

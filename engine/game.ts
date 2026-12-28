@@ -53,6 +53,7 @@ function begin(g: Game, seat: Seat, extra = false) {
   g.turn = turn(seat, g.turn.number + 1, g.turn.round || 1);
   g.turn.extra = extra;
   g.ruleMarks = [];
+  if(g.activationHistory!==undefined)g.activationHistory=Object.freeze([]);
   if (extra) g.turn.anchor = anchor;
   emit(g, { type: "turn", actor: seat });
   if(g.scenario.training)enterCamp(g,p);
@@ -258,7 +259,7 @@ export function createGame(scenario: Scenario, seed: number): Game {
 // hold them need copying. The same input can branch into independent games.
 function fork(g: Game): Game {
   return {
-    ...g, ruleMarks:[...g.ruleMarks], journal:[], revision: g.revision + 1, prompt: null, changes:g.players.map(()=>[]), edits:g.players.map(()=>[]), modes:[], bonuses:0, transfers:[], ticks:[], deaths:[], initialOrder:[],
+    ...g, ruleMarks:[...g.ruleMarks], journal:[], ...(g.activationSteps!==undefined?{activationSteps:Object.freeze([])}:{}), revision: g.revision + 1, prompt: null, changes:g.players.map(()=>[]), edits:g.players.map(()=>[]), modes:[], bonuses:0, transfers:[], ticks:[], deaths:[], initialOrder:[],
     ...(g.enduranceUse?{enduranceUse:undefined}:{}),
     ...(g.rotated!=null?{rotated:undefined}:{}),
     ...(g.camps?{camps:[]}:{}),

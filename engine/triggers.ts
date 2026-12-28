@@ -1,4 +1,5 @@
 import type { Effect, Game, Trace, Use } from "./model.ts";
+import { activationStage } from "./ruleset/activation.ts";
 import type { Key, Note, Operation, Program, Signal, View } from "./ruleset/language.ts";
 import { ruleById, listens, agenda, eligible, enabled, resolve, resolveQuery, sameKey, signal, snapshot, testGuard } from "./ruleset/core.ts";
 
@@ -42,6 +43,11 @@ function primitive(g:Game,v:View,e:Signal,k:Key,o:Operation) {
   push(g,{op:"output"});
   if (o === "announce") {
     g.stack.push({kind:"logSkill",actor:k.owner,name:title(g,k.id)});
+    return;
+  }
+  if ("activationStage" in o) {
+    const next=activationStage(g,e,k,o.activationStage);
+    if(next&&listens(g.rules.rules,next.point))push(g,{op:"open",root:true,event:next});
     return;
   }
   if ("mark" in o) {

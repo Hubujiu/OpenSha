@@ -172,6 +172,15 @@ def notice (b : Library) (v : View) (st : Stack) (l : Label) (result : Option Vi
   let t ← result
   let (.active _ :: .pending e _ :: _) := st | none
   let .automatic (.execute k op) := l | none
+  if let .activationStage stage skill who := op then
+    let point ← match stage with
+      | .enter => some "activationBegin"
+      | .finish => some "activationEnd"
+      | .log => none
+    let target ← who.resolve v e k
+    if b.any (fun r => r.point == point) then
+      return ⟨point,k.owner,some target,skill,"",k.id,none⟩
+    else none
   let (w,point) ← match op with
     | .draw w _ | .takeJudgement w => some (w,"获得牌后")
     | .heal w _ => some (w,"回复体力后")

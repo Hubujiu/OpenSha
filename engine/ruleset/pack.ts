@@ -68,6 +68,10 @@ function operation(x:unknown, point:string, id:number) {
     if (op === "damage" && !["normal","fire","thunder"].includes(text(d.element))) fail("damage type");
   } else if (op === "extraTurn" || op === "takeJudgement" && point === "判定牌生效后") {
     who(fields(data,"who").who);
+  } else if (op === "activationStage") {
+    const d=fields(data,"skill stage who");
+    if (!["log","enter","finish"].includes(text(d.stage)) || !["actor","owner"].includes(text(d.who))) fail("activation stage");
+    text(d.skill);
   } else if (op === "signal") text(fields(data,"name").name);
   else fail("operation " + op);
 }
@@ -86,6 +90,35 @@ function body(x:unknown, point:string, id:number, depth=1): number {
     return 1 + body(d.yes,point,id,depth+1) + body(d.no,point,id,depth+1);
   }
   return fail("program " + op);
+}
+function hasActivation(p:Program):boolean {
+  if(p==="skip")return false;
+  if("act" in p)return typeof p.act.effect==="object" && "activationStage" in p.act.effect;
+  if("seq" in p)return hasActivation(p.seq.first)||hasActivation(p.seq.rest);
+  if("branch" in p)return hasActivation(p.branch.yes)||hasActivation(p.branch.no);
+  return hasActivation(p.ask.yes)||hasActivation(p.ask.no);
+}
+function activationForm(r:Rule) {
+  if(!hasActivation(r.body))return;
+  const p=r.body;
+  if(typeof p!=="object"||!("ask" in p)||p.ask.no!=="skip"||
+      typeof r.bindTo!=="object"||!("skill" in r.bindTo)||
+      ["主动发动","登场","回合开始时","轮次开始时","回合结束时"].includes(r.point)||
+      !r.requireAll.some(g=>typeof g==="object"&&"unmarked" in g&&g.unmarked.n===r.id))fail("activation domain");
+  const split=(t:Program)=>{
+    if(typeof t!=="object"||!("seq" in t))fail("activation sequence");
+    return t.seq;
+  };
+  const stage=(t:Program,want:string)=>{
+    if(typeof t!=="object"||!("act" in t)||typeof t.act.effect!=="object"||!("activationStage" in t.act.effect)||
+      t.act.effect.activationStage.stage!==want)fail("activation stage sequence");
+    return t.act.effect.activationStage;
+  };
+  const a=split(p.ask.yes),log=stage(a.first,"log"),b=split(a.rest),c=split(b.rest),enter=stage(c.first,"enter"),d=split(c.rest),finish=stage(d.rest,"finish");
+  if(typeof b.first!=="object"||!("act" in b.first)||typeof b.first.act.effect!=="object"||
+     !("mark" in b.first.act.effect)||b.first.act.effect.mark.n!==r.id||
+     log.skill!==r.bindTo.skill.name||enter.skill!==log.skill||finish.skill!==log.skill||
+     enter.who!==log.who||finish.who!==log.who||hasActivation(d.first))fail("activation binding");
 }
 function checkRule(x:unknown): number {
   const r = fields(x,"bindTo body id order point replace requireAll");
@@ -110,6 +143,7 @@ function checkRule(x:unknown): number {
     if (point.startsWith("signal/")) text(point.slice(7));
     else if (!ruleTimings.some(t=>t === point)) fail("timing " + point);
     if (body(r.body,point,integer(r.id,1)) > 256) fail("program size");
+    activationForm(r as unknown as Rule);
   }
   return integer(r.id,1);
 }

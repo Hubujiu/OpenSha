@@ -18,10 +18,12 @@ export type Guard =
   | { isCard:Named } | { family:Named } | { turnIs:Amount } | { amountAtLeast:Amount }
   | { unmarked:Amount } | { marked:Amount } | "plainTurn";
 
+export type ActivationStage = "log" | "enter" | "finish";
 export type Operation =
   | { draw:Quantity } | { heal:Quantity } | { damage:Quantity & { element:Nature } }
   | { loseHp:Quantity } | { loseMaxHp:Quantity } | { extraTurn:Subject }
-  | { takeJudgement:Subject } | { mark:Amount } | "announce" | { signal:Named };
+  | { takeJudgement:Subject } | { mark:Amount } | "announce" | { signal:Named }
+  | { activationStage:{stage:ActivationStage;skill:string;who:"actor"|"owner"} };
 
 export type Program = "skip" | { act:{effect:Operation} }
   | { seq:{first:Program; rest:Program} }

@@ -43,6 +43,7 @@ def exactResult (v : View) (e : Signal) (k : Key) : Operation → Option View
   | .extraTurn w => onSeat v e k w fun i _ =>
     some (if v.extra then v else {v with extras := i :: v.extras})
   | .announce => some v
+  | .activationStage .. => some v
   | .loseHp w n => onSeat v e k w fun i p =>
     if 0 < p.hp ∧ p.hp ≤ n then none
     else some {v with people := v.people.set i {p with hp := p.hp - n}}

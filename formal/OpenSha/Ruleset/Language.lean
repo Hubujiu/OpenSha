@@ -44,6 +44,10 @@ inductive Element where
   | normal | fire | thunder
   deriving Repr, DecidableEq, FromJson, ToJson
 
+inductive ActivationStage where
+  | log | enter | finish
+  deriving Repr, DecidableEq, FromJson, ToJson
+
 inductive Operation where
   | draw (who : Who) (n : Nat)
   | heal (who : Who) (n : Nat)
@@ -55,6 +59,7 @@ inductive Operation where
   | mark (n : Nat)
   | announce
   | signal (name : String)
+  | activationStage (stage : ActivationStage) (skill : String) (who : Who)
   deriving Repr, DecidableEq, FromJson, ToJson
 
 /-- The two arms of a choice are programs; a continuation is never a

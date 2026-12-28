@@ -1,0 +1,30 @@
+name: Native reusable skill activation lifecycle
+on:
+  push:
+    branches: [coord/noname-native-activation]
+    paths: ['engine/**','formal/**','tools/noname-activation/**','.github/workflows/noname-activation.yml']
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /engine/
+            /standard/
+            /tools/noname-activation/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+      - name: Actual native lifecycle and physical choices
+        run: node tools/noname-activation/verify.mjs "$RUNNER_TEMP/activation"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-activation-host
+          path: ${{ runner.temp }}/activation/
+          if-no-files-found: error
