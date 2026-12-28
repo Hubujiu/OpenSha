@@ -1,0 +1,34 @@
+name: Zhong exact added native conversion categories actual host
+on:
+  push:
+    branches: ['dot/zhong-native-hold4-diagnostic-ci']
+    paths: ['.github/workflows/zhong-native-hold4-diagnostic.yml']
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 4893c4b4991473ed2c497552e3d3c6921ad5b5bd
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Actual fixed legal sources and negative controls
+        run: |
+          test "$(git rev-parse HEAD)" = "4893c4b4991473ed2c497552e3d3c6921ad5b5bd"
+          git rev-parse HEAD 'HEAD^{tree}'
+          node --experimental-strip-types tools/probe-zhong-native-source-categories.mjs /tmp/native-wire.json /tmp/native-replay
+          git diff --exit-code HEAD
