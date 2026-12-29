@@ -33,6 +33,10 @@
     {
       "ruleFingerprint": "0c1628d7013fb9b6acecb54e7be2356951d61a620415e392a43272c9dd395f56",
       "form": "distanceIn"
+    },
+    {
+      "ruleFingerprint": "78d9eae988b1b805324c968a1e571796179e9e6ec3ed2135eee25ce93decc119",
+      "form": "damagePerTarget"
     }
   ],
   "reviewed": [
@@ -339,6 +343,25 @@
       "sourceDigest": "cdeff061c4455b6120f9f55f38b7f639e260b61171d67d3a13d16400d2b5868a",
       "programDigest": "110760e5343eb9e00cd52671c3341d5b5b3735016611638a4062c0642ca816d8",
       "identity": "versioned"
+    },
+    {
+      "versionKey": "msgs-1065-classic",
+      "name": "界典韦",
+      "owner": 1065,
+      "revision": 35226,
+      "hp": 4,
+      "gender": "男",
+      "faction": "魏",
+      "skill": 4656,
+      "skillRevision": 20696,
+      "profileSha256": "0a795d63cb3e00710d3c229868f0e6975ccd9b0f44325be696558a6ef068cf6b",
+      "skillSha256": "57ce6b494027bea6437985c8e0d0c79db090c98811fbca6036e026507e3bee46",
+      "sourceDigest": "a81c3ba71d62ab4159176a3f6f411f53b9bef2a83ef07fba4b13be5930c02747",
+      "identity": "versioned",
+      "ruleIds": [
+        500001
+      ],
+      "programDigest": "a4bf887b79967d2f61a3a982464e1a87e8d97a850f88109e90bf7096680d5cb8"
     }
   ],
   "limitations": [

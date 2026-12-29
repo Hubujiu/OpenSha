@@ -179,3 +179,20 @@ test('replay examples and operation checks report divergences without treating t
     }
   }
 });
+
+test('two independently reviewed challenge editions keep separate quotas and source owners',()=>{
+  const original=emit('msgs-1058-classic'),changed=emit('msgs-1065-classic');
+  const [a]=original.compiled,[b]=changed.compiled;
+  assert.equal(a.title,b.title);
+  assert.notEqual(a.key,b.key);
+  assert.equal(b.id,500001);
+  assert.equal(changed.input.hero.profile.versionKey,'msgs-1065-classic');
+  assert.equal(changed.input.evidence[0].material.generalRevision,35226);
+  assert.equal(changed.input.evidence[0].material.skillRevision,20696);
+  assert.equal(quota(a,1),quota(a,2));
+  assert.notEqual(quota(b,1),quota(b,2));
+  assert.deepEqual(b.filters,['afterCostRange']);
+  assert.deepEqual(a.prices,b.prices);
+  assert.deepEqual(a.body,b.body);
+  assert.throws(()=>replayCandidate(plan,bytes({...changed,compiled:original.compiled})),/canonical/);
+});

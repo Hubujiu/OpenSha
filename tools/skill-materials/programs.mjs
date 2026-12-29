@@ -54,15 +54,16 @@ function makeRule(form,id,key){
     replace:null,body:{ask:{yes:{batch:{items:[step('announce'),step({draw:{who:'owner',n:quantity}})]}},no:'skip'}}};
 }
 
-function generate(form,r,{versionKey,identity}){
+function generate(form,r,{versionKey,identity,ruleIds}){
   const {name:title,generalName:runtimeName,source}=r;
   assert(['legacy','versioned'].includes(identity),'Missing candidate identity convention');
   const key=identity==='legacy'?title:versionKey+'/sk-'+source.pageId;
-  if(form==='damagePrice'){
-    // The price precedes the range test. Frequency is per play phase,
-    // independent of the number of different targets selected.
-    const data={id:500000+source.pageId,versionKey,key,title,
-      timing:'play',frequency:'play',filters:['afterCostRange'],
+  if(form==='damagePrice'||form==='damagePerTarget'){
+    // The two reviewed editions share a post-payment range check, but
+    // their quotas are deliberately independent, even for the same caption.
+    const perTarget=form==='damagePerTarget';
+    const data={id:ruleIds?.[0]??500000+source.pageId,versionKey,key,title,
+      timing:'play',frequency:perTarget?'target':'play',filters:['afterCostRange'],
       prices:[['hp',1,'hp',-1],['discardSlot','weapon','weapon',2]],
       prompt:'',priority:null,compare:null,announce:'price',body:[['paid',[['damage','owner','target',1]]]]};
     return {key,program:{kind:'challenge',data},compiled:compileChallenges([data])};
@@ -114,6 +115,7 @@ export function candidatePrograms({generals,skills},report){
     const {name,hp,gender,faction,identity}=pin;
     assert.equal(digest({name,hp,gender,faction,identity,key,program}),pin.programDigest,'Program changed after review');
     const executable=program.kind==='library'?compiled.pack.rules:compiled;
+    if(pin.ruleIds)assert.deepEqual(executable.map(r=>r.id),pin.ruleIds,'Wrong external rule IDs');
     for(const r of executable){
       assert(!ids.has(r.id),'Candidate rule ID collision');
       ids.add(r.id);
