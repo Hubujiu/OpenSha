@@ -325,3 +325,71 @@ test('phase history, recovery source, response demand and trick range stay indep
   assert(matchesQuery(range,{shape:'trick'}));
   assert(!matchesQuery(range,{shape:'attack'}));
 });
+
+test('replacement offers retain the ordinary draw and do not mix bonus and theft continuations',()=>{
+  const [steal]=emit('msgs-1931-classic').compiled,[bonus]=emit('msgs-679-classic').compiled;
+  for(const rule of [steal,bonus]){
+    assert.equal(rule.point,'replaceDraw');
+    assert.deepEqual(rule.body[0][6],[['draw','owner','normal',0]]);
+  }
+  assert.deepEqual(steal.body[0][3],['seats','otherHands',1,2,-1,1]);
+  assert.deepEqual(steal.body[0][5].slice(1),[['take','seats','randomHand','obtain']]);
+  assert.deepEqual(bonus.body[0][5].slice(1),[['turnBonus',['slash','duel'],1],['draw','owner','normal',-1]]);
+  assert.deepEqual(bonus.bonus,bonus.body[0][5][1]);
+  const [closing]=emit('msgs-1990-classic').compiled;
+  assert.equal(closing.point,'end');
+  assert.deepEqual(closing.body[0][5].slice(1),[['draw','owner',3,0],['turnOver','owner']]);
+  assert.deepEqual(closing.closing,{tag:closing.witness,draw:3,flip:true});
+});
+
+test('the two lord requests preserve their windows, allied factions and independent companion skills',async()=>{
+  const {matchesQuery}=await import('../../engine/skill-dsl/queries.ts');
+  const {progressIndex}=await import('../../engine/atomic/actions.ts');
+  const {enabled}=await import('../../engine/atomic/events.ts');
+  const [[claim],[wei]]=emit('msgs-458-classic').compiled,[[gift],[shu]]=emit('msgs-141-classic').compiled;
+  assert.equal(wei.value,'魏');
+  assert.equal(shu.value,'蜀');
+  for(const need of ['evade','slash','playSlash'])for(const lord of ['yes','no']){
+    assert.equal(matchesQuery(wei,{need,lord}),lord==='yes'&&need==='evade');
+    assert.equal(matchesQuery(shu,{need,lord}),lord==='yes'&&need!=='evade');
+  }
+  assert(!enabled(claim,true,0));
+  assert(enabled(claim,false,1));
+  assert.deepEqual(claim.body[0][5].at(-1),['claim','costs']);
+  assert.deepEqual(gift.cards,{from:'hand',min:1,max:'all',pay:'give'});
+  assert(!gift.once&&gift.targets.other);
+  const [[op,marks,reward]]=gift.body;
+  assert.equal(op,'progress');
+  assert.deepEqual(reward,[['heal','owner',1]]);
+  for(let previous=0;previous<=2;previous++)for(const count of [1,2,3])
+    assert.equal(progressIndex(marks.slice(0,previous),marks,count).crossed,previous<2&&previous+count>=2);
+});
+
+test('target exclusions and payment-dependent redirection are local to their reviewed slots',async()=>{
+  const {matchesQuery}=await import('../../engine/skill-dsl/queries.ts');
+  const [[survey],[empty]]=emit('msgs-359-classic').compiled;
+  assert.deepEqual(survey.body[0][5][1],['arrangeTop',5,'living','survey']);
+  for(const hand of ['empty','nonempty'])for(const shape of ['attack','challenge','trick','other'])
+    assert.equal(matchesQuery(empty,{shape,hand}),hand==='empty'&&['attack','challenge'].includes(shape));
+  const [[block],last]=emit('msgs-561-classic').compiled;
+  for(const face of ['顺手牵羊','乐不思蜀','杀'])assert.equal(matchesQuery(block,{face}),face!=='杀');
+  assert.equal(last.pack.rules[0].point,'失去最后手牌后');
+  const [[delay],[redirect]]=emit('msgs-1379-classic').compiled;
+  assert.equal(delay.value,'乐不思蜀');
+  assert(matchesQuery(delay,{zone:'equipment',suit:'♦'}));
+  assert(!matchesQuery(delay,{zone:'hand',suit:'♥'}));
+  assert.equal(redirect.point,'targeted');
+  assert.deepEqual(redirect.body[0][3],['cardSeat','owned','afterPaymentReach',1]);
+  assert.deepEqual(redirect.body[0][5].slice(1),[['pay','owner','single'],['resumeUse','selected']]);
+  assert.deepEqual(redirect.body[0][6],[['resumeUse','original']]);
+  const [[save],[heal]]=emit('msgs-2136-classic').compiled;
+  for(const window of ['rescue','other'])for(const turn of ['own','other'])for(const color of ['red','black'])
+    assert.equal(matchesQuery(save,{zone:'hand',color,turn,window}),window==='rescue'&&turn==='other'&&color==='red');
+  assert(heal.once&&heal.targets.injured&&!heal.targets.other);
+  assert.deepEqual(heal.cards,{from:'hand',min:1,max:1,pay:'discard'});
+  for(const pageId of [3473,3614,4278]){
+    const skill=selectCandidate(plan,'--skill',page(pageId).materialId);
+    assert(skill.groupReasons.includes('missing-programs'));
+    assert.throws(()=>emit(skill.evidence.material.versionKey),/No complete/);
+  }
+});

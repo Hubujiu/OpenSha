@@ -47,7 +47,7 @@ function makeRule(form,id,key){
     return {...base,point:'@distance',requireAll:outgoing?[self]:[{isTarget:{who:'owner'}}],
       replace:{add:{n:outgoing?-1:1}},body:'skip'};
   }
-  const windows={endDraw:'end',trickDraw:'使用时',gearDraw:'离开装备区后'};
+  const windows={endDraw:'end',trickDraw:'使用时',gearDraw:'离开装备区后',lastHandDraw:'失去最后手牌后'};
   assert(Object.hasOwn(windows,form),'Unreviewed rule form');
   const quantity=form==='gearDraw'?2:1;
   const requireAll=form==='trickDraw'?[self,{family:{name:'锦囊'}}]:[self];
@@ -61,6 +61,12 @@ function activeRule(form,id,key,versionKey){
   const empty={from:'hand',min:0,max:0,pay:'none'};
   const noTargets={count:0,other:false,injured:false,gender:'any',pair:'any',freeTreasure:false};
   const base={id,versionKey,key,timing:'play',order:'normal',once:true,minHand:0};
+  if(form==='secondGiftRecovery')return {...base,once:false,
+    cards:{from:'hand',min:1,max:'all',pay:'give'},targets:{...noTargets,count:1,other:true},
+    body:[['progress',[key+'·一',key+'·二'],[['heal','owner',1]]]],ai:{score:-1,need:'always',preference:0}};
+  if(form==='discardForRecovery')return {...base,cards:{from:'hand',min:1,max:1,pay:'discard'},
+    targets:{...noTargets,count:1,injured:true},
+    body:[['heal','target',1]],ai:{score:18,need:'ally',preference:-1}};
   if(form==='equalExchange')return {...base,cards:{from:'owned',min:1,max:'all',pay:'discard'},
     targets:noTargets,body:[['draw','owner','selected']],ai:{score:18,need:'always',preference:0}};
   if(form==='pairedRecovery')return {...base,cards:{from:'hand',min:2,max:2,pay:'discard'},
@@ -113,7 +119,7 @@ function generate(form,r,{versionKey,identity,ruleIds}){
   const id=ruleIds?.[0]??(form==='unlimitedAttack'?9:1000000000+64*source.pageId);
   const byOwner={general:{name:runtimeName}};
   const rules=form==='optionalDrawBonus'?drawBonus(ruleIds,byOwner):[makeRule(form,id,key)];
-  if(identity==='legacy'&&['gearDraw','trickDraw'].includes(form))rules[0].bindTo=byOwner;
+  if(identity==='legacy'&&['gearDraw','trickDraw','lastHandDraw'].includes(form))rules[0].bindTo=byOwner;
   const data={versionKey,runtimeName,skills:[{key,title,source:{url:source.revisionUrl,revision:source.revisionId},rules}]};
   return {key,program:{kind:'library',data},compiled:compileSkillLibrary(JSON.stringify({version:2,heroes:[data]}))};
 }
