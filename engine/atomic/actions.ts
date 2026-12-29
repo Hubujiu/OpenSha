@@ -1,3 +1,4 @@
+import { enqueueEffects } from "./stack.ts";
 import {sampleCard} from "./sampling.ts";
 import {deliverOwned} from "./materials.ts";
 import {atom} from "./commands.ts";
@@ -152,9 +153,9 @@ export function runProgram(g:Game,s:ProgramStep){
         emit(g,{type:"reveal",actor:seat(op[1]),card});break;
       case "differentSuit":
         if(card===undefined || !s.answer)throw Error("Missing suit evidence");
-        if(printed(g,who(op[1]),card).suit!==s.answer)g.stack.push(...lower(g,a,s,op[2]).reverse());
+        if(printed(g,who(op[1]),card).suit!==s.answer)enqueueEffects(g,...lower(g,a,s,op[2]).reverse());
         break;
-      default:g.stack.push(...lower(g,a,s,a.body,pc).reverse());return;
+      default:enqueueEffects(g,...lower(g,a,s,a.body,pc).reverse());return;
     }
   }
 }

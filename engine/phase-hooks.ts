@@ -1,3 +1,4 @@
+import { insertEffects } from "./atomic/stack.ts";
 import type {Game} from "./model.ts";
 import {phaseHooks} from "../content/phase-hooks.ts";
 
@@ -15,7 +16,7 @@ export function visitPhase(g:Game,point:PhaseCursor["point"],index=0,actor=g.tur
     handlers[i](g,p);
     if(g.prompt || g.stack.length>depth){
       if(i+1<handlers.length && g.result===null)
-        g.stack.splice(depth,0,{kind:"phaseHooks",point,turn,actor,index:i+1});
+        insertEffects(g,depth,{kind:"phaseHooks",point,turn,actor,index:i+1});
       return;
     }
   }

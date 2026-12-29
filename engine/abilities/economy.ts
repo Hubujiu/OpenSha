@@ -1,3 +1,4 @@
+import { enqueueEffects } from "../atomic/stack.ts";
 import {applyHeal,claimProcessing,recoverDiscard} from "../atomic/apply.ts";
 import {atom} from "../atomic/commands.ts";
 import { gather } from "./inspection.ts";
@@ -35,7 +36,7 @@ export function specialDraw(g:Game,p:Player){
   const actor=p.seat;
   if(has(p,"庸肆")){
     const factions=new Set(g.players.filter(t=>t.life!=="dead").map(t=>t.general?.faction));
-    g.stack.push(drawN(actor,factions.size),show(actor,"庸肆"));
+    enqueueEffects(g,drawN(actor,factions.size),show(actor,"庸肆"));
     return true;
   }
   if(has(p,"双雄")){
@@ -90,14 +91,14 @@ function recoverDraw(g:Game,p:Player){
 export function salute(g:Game,actor:Seat) {
   const i=g.scenario.training?.captain;
   if(i==null || i===actor || g.players[actor].general?.faction!=="魏")return;
-  if(has(g.players[i],"颂威") && isCaptain(g,g.players[i]))g.stack.push({kind:"economy",actor,name:"颂威",target:i});
+  if(has(g.players[i],"颂威") && isCaptain(g,g.players[i]))enqueueEffects(g,{kind:"economy",actor,name:"颂威",target:i});
 }
 
 export function inherit(g:Game,victim:Player) {
   const cards=owned(victim);
   if(!cards.length)return;
   for(const p of g.players)if(p!==victim && p.life==="alive" && has(p,"行殇"))
-    g.stack.push({kind:"economy",actor:p.seat,name:"行殇",cards});
+    enqueueEffects(g,{kind:"economy",actor:p.seat,name:"行殇",cards});
 }
 
 export function recoverCards(g:Game,p:Player,cards:readonly number[]) {

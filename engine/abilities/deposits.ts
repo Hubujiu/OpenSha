@@ -1,3 +1,4 @@
+import { enqueueEffects } from "../atomic/stack.ts";
 import {announceSkill,claimProcessing} from "../atomic/apply.ts";
 import {atom} from "../atomic/commands.ts";
 import {privateAttachment,put,release} from "../atomic/attachments.ts";
@@ -13,7 +14,7 @@ export function threshold(g:Game,p:Player,skill:"凿险"|"鸿举") {
   if((p.fields?.length??0)<3 || g.thresholds?.[p.seat]!=null)throw Error("Missing attachment threshold");
   (g.thresholds??={})[p.seat]=g.transfers.length;
   spendOnce(p,skill);
-  g.stack.push(atom.loseMaxHp(p.seat,1));
+  enqueueEffects(g,atom.loseMaxHp(p.seat,1));
 }
 
 // The host determines disclosure before the first card is posted. The
@@ -68,5 +69,5 @@ export function matching(g:Game,e:Matching){
   if(fields.length<(p.fields?.length??0))for(const card of p.hand)if(!hand.includes(card))
     opts.push({label:label(g,card),card,priority:-1,steps:[{...e,hand:[...hand,card]}]});
   if(opts.length)pick(g,actor,skill+" · 选手牌",[...opts,{label:"完成",steps:[finish]}]);
-  else g.stack.push(finish);
+  else enqueueEffects(g,finish);
 }

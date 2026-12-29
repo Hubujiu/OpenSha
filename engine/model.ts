@@ -271,7 +271,7 @@ export type Effect =
   | { kind: "logSkill"; actor: Seat; name: string; origin?:Extract<EventData,{type:"skill"}>["origin"] }
   | { kind: "flag"; name: string }
   | { kind: "afterDamage"; actor: Seat; source: Seat | null; amount: number; card?: CardId; materials?: CardId[];
-      reserveDone?:boolean; fieldDone?:boolean; counterSeq?:number; injuryTicket?:number; hitSeq?:number; reaction?: number }
+      reserveDone?:boolean; fieldDone?:boolean; offerDone?:true; counterSeq?:number; injuryTicket?:number; hitSeq?:number; reaction?: number }
   | { kind: "stars"; actor: Seat; remaining: CardId[]; top: CardId[]; bottom: CardId[];
       look?: number; keep?: number; title?: string; repeat?:boolean }
   | import("./atomic/events.ts").EventEffect

@@ -1,3 +1,4 @@
+import { enqueueEffects } from "./stack.ts";
 import {sampleCard} from "./sampling.ts";
 import {announceSkill,applyFlag} from "./apply.ts";
 import {atom} from "./commands.ts";
@@ -119,7 +120,7 @@ function resolve(g:Game,a:ChallengeProgram,e:Context){
       }
     }
   }
-  g.stack.push(...steps.reverse());
+  enqueueEffects(g,...steps.reverse());
 }
 function cardsFor(g:Game,a:ChallengeProgram,actor:number,target:number,first?:number){
   const c=a.compare!,who=first===undefined?actor:target,q=pending(g,a);
@@ -147,7 +148,7 @@ export function runChallenge(g:Game,e:ChallengeStep){
         target:chosen,label:publicName(g.players[chosen]),steps:[{...e,chosen}]})));
     }else{
       if(!seats.includes(e.chosen))throw Error("Expired range target");
-      g.stack.push(...hits(op[3],e,e.chosen).reverse());
+      enqueueEffects(g,...hits(op[3],e,e.chosen).reverse());
     }
     return;
   }
@@ -160,7 +161,7 @@ export function runChallenge(g:Game,e:ChallengeStep){
       if(price[0]==="free")throw Error("Missing price");
       announce(g,a,actor,price[2]);applyFlag(g,atom.flag(mark));
       resolve(g,a,{actor,target,result:"paid"});
-      g.stack.push(price[0]==="hp"?atom.loseHp(actor,price[1]):atom.discard(actor,e.card!));
+      enqueueEffects(g,price[0]==="hp"?atom.loseHp(actor,price[1]):atom.discard(actor,e.card!));
       return;
     }
     if(c.settle==="processing"){

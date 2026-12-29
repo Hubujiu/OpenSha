@@ -1,3 +1,4 @@
+import { enqueueEffects } from "./stack.ts";
 import {suspend} from "./continuations.ts";
 import {ruleEdition} from "../../content/identity-pool.ts";
 import {eventAt} from "../skill-dsl/event-editions.ts";
@@ -163,7 +164,10 @@ function lower(g:Game,a:CompiledEvent,ctx:EventContext,body:EventBody,b:Binding=
       }
       case "again":result.push({kind:"eventStart",id:a.id,actor});break;
       case "judge":{
-        const cursor:EventCursor={...ctx,block:index,index:pc};
+        // ctx may be an eventChoice. Its tag belongs to the consumed
+        // effect and must not escape into a newly issued judgment cursor.
+        const {id,source,amount,costs,revealed,strike,use,normal}=ctx;
+        const cursor:EventCursor={id,actor,source,amount,costs,revealed,strike,use,normal,block:index,index:pc};
         result.push({kind:"judgeStart",judge:{actor,reason:"event",cursor,source:ctx.source,attack:ctx.strike}});
         break;
       }
@@ -228,7 +232,7 @@ export function eventChoice(g:Game,e:Extract<EventEffect,{kind:"eventChoice"}>){
     ...o,steps:lower(g,a,e,op[5],binding),
   }));
   const fallback=lower(g,a,e,op[6]);
-  if(!options.length){g.stack.push(...fallback.reverse());return;}
+  if(!options.length){enqueueEffects(g,...fallback.reverse());return;}
   options.push({label:label(g,a,e,op[4]),steps:fallback});
   const suffix=label(g,a,e,op[2]);
   pick(g,actor,(a.title??a.key)+(suffix?" · "+suffix:""),options);
@@ -280,12 +284,12 @@ export function startEvent(g:Game,ctx:EventContext){
   if(a.repeat==="point"){
     if(ctx.amount!>255)throw Error("Excessive damage count");
     const amount=nextPoint(ctx.amount!);
-    if(amount!==null)g.stack.push({kind:"eventStart",...ctx,amount});
+    if(amount!==null)enqueueEffects(g,{kind:"eventStart",...ctx,amount});
   }
   if(a.point==="judged" && (ctx.revealed==null||!g.resolving.includes(ctx.revealed)))return;
   // All alternatives observe the same draw query, including its journal.
   const normal=a.point==="replaceDraw"?drawCount(g):undefined;
-  g.stack.push(...lower(g,a,{...ctx,costs,normal},a.body).reverse());
+  enqueueEffects(g,...lower(g,a,{...ctx,costs,normal},a.body).reverse());
 }
 
 export function belowHand(size:number,hp:number,cap:number,bound:"hp"|"maxHp"|number){
@@ -306,19 +310,19 @@ export function eventCondition(g:Game,e:Extract<EventEffect,{kind:"eventConditio
   if(a.title&&(!g.scenario.identity||p.general?.versionKey!==a.versionKey))throw Error("Unowned condition");
   if(op[0]==="drawTo"){
     const count=drawDeficit(q.hand.length,op[2]==="hp"?q.hp:q.maxHp,op[3]);
-    if(count)g.stack.push(atom.draw(q.seat,count));
+    if(count)enqueueEffects(g,atom.draw(q.seat,count));
     return;
   }
   if(belowHand(q.hand.length,q.hp,q.maxHp,op[2])){
     const binding=e.recipient==null?{}:{seats:[e.recipient]};
-    g.stack.push(...lower(g,a,e,op[3],binding).reverse());
+    enqueueEffects(g,...lower(g,a,e,op[3],binding).reverse());
   }
 }
 
 export function closingEvent(g:Game,p:Player){
   if(!g.scenario.identity||g.draft||g.turn.seat!==p.seat||p.life!=="alive")return false;
   const rows=eventRules(p,"end").filter(row=>row.versionKey===p.general?.versionKey);
-  for(const a of rows)g.stack.push({kind:"eventStart",actor:p.seat,id:a.id});
+  for(const a of rows)enqueueEffects(g,{kind:"eventStart",actor:p.seat,id:a.id});
   return !!rows.length;
 }
 export function eventTurnOver(g:Game,e:Extract<EventEffect,{kind:"eventTurnOver"}>){
@@ -351,7 +355,7 @@ export function eventGifts(g:Game,e:Extract<EventEffect,{kind:"eventGifts"}>){
     const {card,target}=e.offer;
     if(!pairs.some(x=>x.card===card&&x.target===target))throw Error("Expired distribution");
     const next={...e,given:given+1,offer:undefined};
-    g.stack.push(next,atom.gift(actor,target,[card]),announcement(a,actor,op[4]));
+    enqueueEffects(g,next,atom.gift(actor,target,[card]),announcement(a,actor,op[4]));
     return;
   }
   if(!pairs.length)return;
@@ -366,7 +370,7 @@ export function distribute(g:Game,e:Extract<EventEffect,{kind:"distribute"}>){
   const seats=seatOrder(g,actor).filter(i=>!e.others||i!==actor);
   const ids=e.ids?.slice()??[];
   if(!seats.length || g.players[actor].life==="dead"){
-    for(const card of ids)g.stack.push(suspend.settle(card));
+    for(const card of ids)enqueueEffects(g,suspend.settle(card));
     return;
   }
   if(!e.ids)ids.push(...reservePile(g,"top",e.count));

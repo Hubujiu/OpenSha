@@ -10,3 +10,4 @@
 /docs/unified/ability-inventory.json linguist-generated=true
 /docs/unified/p0/*.md linguist-generated=true
 /docs/unified/hero-validation.json linguist-generated=true
+/engine/atomic/effect-schema.ts linguist-generated=true

@@ -10,10 +10,10 @@
 
 | 来源域 | 来源条目 | 不同键 | 赋值或公开位置 |
 | --- | --- | --- | --- |
-| mask | 33 | 49 | [masks.ts#L83](../../../engine/abilities/masks.ts#L83)、[masks.ts#L135](../../../engine/abilities/masks.ts#L135) |
+| mask | 33 | 49 | [masks.ts#L84](../../../engine/abilities/masks.ts#L84)、[masks.ts#L136](../../../engine/abilities/masks.ts#L136) |
 | loan | 76 | 112 | [loadout.ts#L71](../../../engine/abilities/loadout.ts#L71) |
-| partner | 25 | 40 | [opening.ts#L127](../../../engine/contest/opening.ts#L127) |
-| talent | 1 | 14 | [events.ts#L293](../../../engine/contest/events.ts#L293) |
+| partner | 25 | 40 | [opening.ts#L128](../../../engine/contest/opening.ts#L128) |
+| talent | 1 | 14 | [events.ts#L294](../../../engine/contest/events.ts#L294) |
 
 ## 动态持有查询
 
@@ -21,48 +21,48 @@
 
 | 位置 | 调用上下文 | 谓词与实参 | 来源 | 可能键数 |
 | --- | --- | --- | --- | --- |
-| [actions.ts#L47](../../../engine/abilities/actions.ts#L47) | `activeTalents.ready` | `has(name)` | literal-callers | 9 |
-| [awakening.ts#L24](../../../engine/abilities/awakening.ts#L24) | `eligible` | `has(name)` | literal-callers | 4 |
+| [actions.ts#L48](../../../engine/abilities/actions.ts#L48) | `activeTalents.ready` | `has(name)` | literal-callers | 9 |
+| [awakening.ts#L25](../../../engine/abilities/awakening.ts#L25) | `eligible` | `has(name)` | literal-callers | 4 |
 | [jobs.ts#L48](../../../engine/abilities/jobs.ts#L48) | `each` | `has(skill)` | literal-callers | 4 |
 | [loadout.ts#L51](../../../engine/abilities/loadout.ts#L51) | `has` | `learned(skill)` | registry-forwarding | 278 |
-| [seizure.ts#L34](../../../engine/abilities/seizure.ts#L34) | `skills` | `has(s)` | loan-options | 112 |
-| [actions.ts#L46](../../../engine/atomic/actions.ts#L46) | `allowed` | `has(a.key)` | compiled-programs | 7 |
+| [seizure.ts#L35](../../../engine/abilities/seizure.ts#L35) | `skills` | `has(s)` | loan-options | 112 |
+| [actions.ts#L47](../../../engine/atomic/actions.ts#L47) | `allowed` | `has(a.key)` | compiled-programs | 7 |
 | [active-skill.ts#L11](../../../engine/atomic/active-skill.ts#L11) | `owner` | `has(skill.key)` | compiled-programs | 4 |
-| [challenges.ts#L62](../../../engine/atomic/challenges.ts#L62) | `authorized` | `has(a.key)` | compiled-programs | 4 |
-| [claims.ts#L25](../../../engine/atomic/claims.ts#L25) | `entitled` | `has(a.key)` | compiled-programs | 3 |
-| [counters.ts#L105](../../../engine/atomic/counters.ts#L105) | `resumeReaction` | `has(a.key)` | compiled-programs | 1 |
-| [decisions.ts#L23](../../../engine/atomic/decisions.ts#L23) | `convertFace` | `has(a.key)` | compiled-programs | 1 |
-| [decisions.ts#L27](../../../engine/atomic/decisions.ts#L27) | `recordFace` | `has(a.key)` | compiled-programs | 1 |
-| [decisions.ts#L33](../../../engine/atomic/decisions.ts#L33) | `matrixReady` | `has(a.key)` | compiled-programs | 1 |
-| [delays.ts#L26](../../../engine/atomic/delays.ts#L26) | `ready` | `has(a.key)` | compiled-programs | 2 |
-| [events.ts#L49](../../../engine/atomic/events.ts#L49) | `eventRules` | `has(row.key)` | compiled-programs | 19 |
-| [events.ts#L186](../../../engine/atomic/events.ts#L186) | `lower` | `learned(a.key)` | compiled-programs | 1 |
-| [events.ts#L267](../../../engine/atomic/events.ts#L267) | `startEvent` | `has(a.key)` | compiled-programs | 16 |
-| [events.ts#L305](../../../engine/atomic/events.ts#L305) | `eventCondition` | `has(a.key)` | compiled-programs | 1 |
-| [events.ts#L327](../../../engine/atomic/events.ts#L327) | `eventTurnOver` | `has(a.key)` | compiled-programs | 1 |
-| [events.ts#L343](../../../engine/atomic/events.ts#L343) | `eventGifts` | `has(a.key)` | compiled-programs | 1 |
-| [fields.ts#L35](../../../engine/atomic/fields.ts#L35) | `ready` | `has(a.key)` | compiled-programs | 6 |
-| [fields.ts#L262](../../../engine/atomic/fields.ts#L262) | `activeField` | `has(a.grant.key)` | compiled-programs | 2 |
+| [challenges.ts#L63](../../../engine/atomic/challenges.ts#L63) | `authorized` | `has(a.key)` | compiled-programs | 4 |
+| [claims.ts#L26](../../../engine/atomic/claims.ts#L26) | `entitled` | `has(a.key)` | compiled-programs | 3 |
+| [counters.ts#L106](../../../engine/atomic/counters.ts#L106) | `resumeReaction` | `has(a.key)` | compiled-programs | 1 |
+| [decisions.ts#L24](../../../engine/atomic/decisions.ts#L24) | `convertFace` | `has(a.key)` | compiled-programs | 1 |
+| [decisions.ts#L28](../../../engine/atomic/decisions.ts#L28) | `recordFace` | `has(a.key)` | compiled-programs | 1 |
+| [decisions.ts#L34](../../../engine/atomic/decisions.ts#L34) | `matrixReady` | `has(a.key)` | compiled-programs | 1 |
+| [delays.ts#L27](../../../engine/atomic/delays.ts#L27) | `ready` | `has(a.key)` | compiled-programs | 2 |
+| [events.ts#L50](../../../engine/atomic/events.ts#L50) | `eventRules` | `has(row.key)` | compiled-programs | 19 |
+| [events.ts#L190](../../../engine/atomic/events.ts#L190) | `lower` | `learned(a.key)` | compiled-programs | 1 |
+| [events.ts#L271](../../../engine/atomic/events.ts#L271) | `startEvent` | `has(a.key)` | compiled-programs | 16 |
+| [events.ts#L309](../../../engine/atomic/events.ts#L309) | `eventCondition` | `has(a.key)` | compiled-programs | 1 |
+| [events.ts#L331](../../../engine/atomic/events.ts#L331) | `eventTurnOver` | `has(a.key)` | compiled-programs | 1 |
+| [events.ts#L347](../../../engine/atomic/events.ts#L347) | `eventGifts` | `has(a.key)` | compiled-programs | 1 |
+| [fields.ts#L36](../../../engine/atomic/fields.ts#L36) | `ready` | `has(a.key)` | compiled-programs | 6 |
+| [fields.ts#L263](../../../engine/atomic/fields.ts#L263) | `activeField` | `has(a.grant.key)` | compiled-programs | 2 |
 | [gifts.ts#L30](../../../engine/atomic/gifts.ts#L30) | `available` | `has(a.key)` | compiled-programs | 7 |
 | [history.ts#L28](../../../engine/atomic/history.ts#L28) | `eligible` | `has(a.key)` | compiled-programs | 1 |
 | [history.ts#L88](../../../engine/atomic/history.ts#L88) | `historyReady` | `has(a.key)` | compiled-programs | 1 |
-| [intercepts.ts#L39](../../../engine/atomic/intercepts.ts#L39) | `active` | `has(a.key)` | compiled-programs | 5 |
-| [judgments.ts#L21](../../../engine/atomic/judgments.ts#L21) | `ready` | `has(a.key)` | compiled-programs | 2 |
-| [offers.ts#L26](../../../engine/atomic/offers.ts#L26) | `ready` | `has(a.key)` | compiled-programs | 6 |
+| [intercepts.ts#L40](../../../engine/atomic/intercepts.ts#L40) | `active` | `has(a.key)` | compiled-programs | 5 |
+| [judgments.ts#L22](../../../engine/atomic/judgments.ts#L22) | `ready` | `has(a.key)` | compiled-programs | 2 |
+| [offers.ts#L27](../../../engine/atomic/offers.ts#L27) | `ready` | `has(a.key)` | compiled-programs | 6 |
 | [progress.ts#L22](../../../engine/atomic/progress.ts#L22) | `ready` | `has(a.key)` | compiled-programs | 4 |
 | [progress.ts#L109](../../../engine/atomic/progress.ts#L109) | `ownsGrant` | `has(a.grant.key)` | compiled-programs | 1 |
 | [queries.ts#L17](../../../engine/atomic/queries.ts#L17) | `active` | `has(key)` | compiled-programs | 16 |
-| [reactions.ts#L31](../../../engine/atomic/reactions.ts#L31) | `ready` | `has(a.key)` | compiled-programs | 5 |
-| [records.ts#L42](../../../engine/atomic/records.ts#L42) | `authorized` | `has(a.key)` | compiled-programs | 3 |
+| [reactions.ts#L32](../../../engine/atomic/reactions.ts#L32) | `ready` | `has(a.key)` | compiled-programs | 5 |
+| [records.ts#L43](../../../engine/atomic/records.ts#L43) | `authorized` | `has(a.key)` | compiled-programs | 3 |
 | [refunds.ts#L20](../../../engine/atomic/refunds.ts#L20) | `listener` | `has(a.key)` | compiled-programs | 1 |
-| [reserves.ts#L38](../../../engine/atomic/reserves.ts#L38) | `ready` | `has(a.key)` | compiled-programs | 6 |
-| [sequences.ts#L27](../../../engine/atomic/sequences.ts#L27) | `enabled` | `has(a.key)` | compiled-programs | 2 |
-| [sets.ts#L25](../../../engine/atomic/sets.ts#L25) | `bearer` | `has(a.key)` | compiled-programs | 6 |
-| [staged.ts#L40](../../../engine/atomic/staged.ts#L40) | `owner` | `has(a.key)` | compiled-programs | 3 |
+| [reserves.ts#L39](../../../engine/atomic/reserves.ts#L39) | `ready` | `has(a.key)` | compiled-programs | 6 |
+| [sequences.ts#L28](../../../engine/atomic/sequences.ts#L28) | `enabled` | `has(a.key)` | compiled-programs | 2 |
+| [sets.ts#L26](../../../engine/atomic/sets.ts#L26) | `bearer` | `has(a.key)` | compiled-programs | 6 |
+| [staged.ts#L41](../../../engine/atomic/staged.ts#L41) | `owner` | `has(a.key)` | compiled-programs | 3 |
 | [stocks.ts#L19](../../../engine/atomic/stocks.ts#L19) | `ready` | `has(a.key)` | compiled-programs | 2 |
-| [strikes.ts#L47](../../../engine/atomic/strikes.ts#L47) | `enabled` | `has(a.key)` | compiled-programs | 2 |
-| [suits.ts#L20](../../../engine/atomic/suits.ts#L20) | `ready` | `has(a.key)` | compiled-programs | 2 |
-| [transfers.ts#L35](../../../engine/atomic/transfers.ts#L35) | `program` | `has(h.key)` | compiled-programs | 3 |
+| [strikes.ts#L48](../../../engine/atomic/strikes.ts#L48) | `enabled` | `has(a.key)` | compiled-programs | 2 |
+| [suits.ts#L21](../../../engine/atomic/suits.ts#L21) | `ready` | `has(a.key)` | compiled-programs | 2 |
+| [transfers.ts#L36](../../../engine/atomic/transfers.ts#L36) | `program` | `has(h.key)` | compiled-programs | 3 |
 | [rules.ts#L332](../../../engine/rules.ts#L332) | `materials` | `has(key)` | compiled-programs | 1 |
 | [rules.ts#L399](../../../engine/rules.ts#L399) | `activeSkills.ready` | `has(name)` | literal-callers | 1 |
 
@@ -151,29 +151,29 @@
 
 | 机制 | 时机 | 处理 | 能力 | 上下文 | 来源 |
 | --- | --- | --- | --- | --- | --- |
-| 换牌 | 开局 | 选择换起手牌并将旧牌洗回 | 持有者确认、摸牌、跨区移动、可回放随机 | redraw | [events.ts#L240](../../../engine/contest/events.ts#L240) |
-| 同伴阵亡 | 队友死亡 | 按模式选择摸牌、回复或放弃 | 阵亡与结局、多选项或代答、摸牌、回复体力 | support、draw、heal | [verdict.ts#L97](../../../engine/contest/verdict.ts#L97)、[events.ts#L240](../../../engine/contest/events.ts#L240) |
-| 应变 | 使用或打出最后手牌 | 每回合一次摸一张 | 次数与期限、历史与凭据、摸牌 | logSkill、draw | [events.ts#L40](../../../engine/contest/events.ts#L40) |
-| 跋扈 | 准备及杀次数查询 | 按主位规则多摸牌和增加杀次数 | 摸牌、用牌次数 | phase | [events.ts#L77](../../../engine/contest/events.ts#L77)、[events.ts#L47](../../../engine/contest/events.ts#L47) |
-| 备战 | 准备阶段 | 按模式给首位额外摸牌 | 摸牌、模式专属状态 | phase | [events.ts#L77](../../../engine/contest/events.ts#L77) |
-| 飞扬 | 主位判定阶段 | 选两张手牌支付后弃一张判定区牌 | 选择实体牌、支付与复验、弃置实体牌、延时牌放置与传递 | clearDelay、payment、discard | [events.ts#L77](../../../engine/contest/events.ts#L77)、[events.ts#L240](../../../engine/contest/events.ts#L240) |
-| 久战 | 结束阶段 | 按轮次与上次接阵记录失去体力 | 历史与凭据、失去体力 | loseHp | [events.ts#L77](../../../engine/contest/events.ts#L77) |
-| 同契 | 同伴主动使用杀或桃前 | 弃同名牌令杀增伤或桃的使用者摸二 | 支付与复验、征求代打、伤害量修正、摸牌 | commitPlay、discard、draw | [events.ts#L126](../../../engine/contest/events.ts#L126) |
-| 守契 | 首位即将受伤 | 可消耗共同保护次数抵挡本次伤害，拒绝则继续 | 持有者确认、资源计数、防止伤害 | applyDamage、ward | [events.ts#L106](../../../engine/contest/events.ts#L106)、[events.ts#L240](../../../engine/contest/events.ts#L240) |
-| 同袍 | 友军将造成伤害 | 扣减共享保护次数防止伤害 | 资源计数、防止伤害 | applyDamage | [events.ts#L106](../../../engine/contest/events.ts#L106) |
-| 夺宝 | 竞速造成伤害或死亡 | 按规则转移宝物计数 | 资源计数、模式专属状态 | applyDamage | [verdict.ts#L80](../../../engine/contest/verdict.ts#L80)、[verdict.ts#L84](../../../engine/contest/verdict.ts#L84) |
-| 烽火 | 准备、行动及累计伤害达三或八 | 多摸一、增加杀次数，按全局加成摸牌、强化杀、补牌或检索。达标随机择技，可重选 | 资源计数、可回放随机、多选项或代答、次数与期限、摸牌、用牌次数、伤害量修正、按条件检索牌堆 | mission、talent、draw、applyDamage | [events.ts#L142](../../../engine/contest/events.ts#L142)、[events.ts#L240](../../../engine/contest/events.ts#L240)、[events.ts#L77](../../../engine/contest/events.ts#L77)、[zones.ts#L122](../../../engine/zones.ts#L122)、[damage.ts#L91](../../../engine/damage.ts#L91) |
-| 领悟 | 烽火选定后 | 追加已选基础技能并摸两张 | 授予或借用技能、摸牌 | talent | [acquisition.ts#L26](../../../engine/abilities/acquisition.ts#L26)、[events.ts#L240](../../../engine/contest/events.ts#L240) |
-| 查探 | 伤害未明置目标后 | 消耗一点怒气获得有权限的私有阵营或身份情报 | 资源计数、私看、模式专属状态 | recon | [events.ts#L142](../../../engine/contest/events.ts#L142)、[events.ts#L240](../../../engine/contest/events.ts#L240) |
-| 蓄锐 | 第二轮起出牌阶段 | 消耗一点怒气，本回合下一次杀增加所需闪数 | 资源计数、次数与期限、响应窗口 | charge、attack | [events.ts#L181](../../../engine/contest/events.ts#L181)、[events.ts#L240](../../../engine/contest/events.ts#L240)、[use.ts#L63](../../../engine/use.ts#L63) |
-| 亮将 | 回合开始 | 按模式解除暗置 | 模式专属状态、授予或借用技能 | start | [events.ts#L68](../../../engine/contest/events.ts#L68) |
-| 亮明主公 | 准备或濒死时 | 转为可见，回复一点并摸一张 | 模式专属状态、回复体力、摸牌 | unveil | [events.ts#L77](../../../engine/contest/events.ts#L77)、[events.ts#L165](../../../engine/contest/events.ts#L165)、[events.ts#L240](../../../engine/contest/events.ts#L240) |
-| 脱身 | 伪装者首次濒死 | 检查怒气和全场存活条件，清区重置并回至二点、摸三 | 次数与期限、濒死与救援、资源计数、弃置实体牌、翻面、横置与连环、回复体力、摸牌 | distress | [events.ts#L165](../../../engine/contest/events.ts#L165) |
-| 行军 | 棋盘模式出牌阶段 | 选择可达格子更新位置，每回合一次 | 次数与期限、模式专属状态、多选项或代答、有向距离 | march | [events.ts#L181](../../../engine/contest/events.ts#L181)、[events.ts#L240](../../../engine/contest/events.ts#L240) |
-| 协力 | 同盟出牌阶段 | 交一张可赠手牌给同伴 | 次数与期限、选择实体牌、交给他人 | supply、flag、gift | [events.ts#L194](../../../engine/contest/events.ts#L194)、[events.ts#L240](../../../engine/contest/events.ts#L240) |
-| 强易 | 同盟首位出牌阶段 | 选未交换过的角色取一至两张，再交还等量手牌 | 次数与期限、选择角色、获取他人牌、交给他人、交换牌 | trade、take、gift | [events.ts#L211](../../../engine/contest/events.ts#L211) |
-| 内讧 | 阵亡归因 | 记录同盟破裂与失败 | 阵亡与结局、模式专属状态 | — | [verdict.ts#L97](../../../engine/contest/verdict.ts#L97) |
-| 接阵 | 替补进入时 | 替换出阵角色并重建该座位技能 | 模式专属状态、授予或借用技能、回合与阶段推进 | — | [verdict.ts#L161](../../../engine/contest/verdict.ts#L161) |
+| 换牌 | 开局 | 选择换起手牌并将旧牌洗回 | 持有者确认、摸牌、跨区移动、可回放随机 | redraw | [events.ts#L241](../../../engine/contest/events.ts#L241) |
+| 同伴阵亡 | 队友死亡 | 按模式选择摸牌、回复或放弃 | 阵亡与结局、多选项或代答、摸牌、回复体力 | support、draw、heal | [verdict.ts#L98](../../../engine/contest/verdict.ts#L98)、[events.ts#L241](../../../engine/contest/events.ts#L241) |
+| 应变 | 使用或打出最后手牌 | 每回合一次摸一张 | 次数与期限、历史与凭据、摸牌 | logSkill、draw | [events.ts#L41](../../../engine/contest/events.ts#L41) |
+| 跋扈 | 准备及杀次数查询 | 按主位规则多摸牌和增加杀次数 | 摸牌、用牌次数 | phase | [events.ts#L78](../../../engine/contest/events.ts#L78)、[events.ts#L48](../../../engine/contest/events.ts#L48) |
+| 备战 | 准备阶段 | 按模式给首位额外摸牌 | 摸牌、模式专属状态 | phase | [events.ts#L78](../../../engine/contest/events.ts#L78) |
+| 飞扬 | 主位判定阶段 | 选两张手牌支付后弃一张判定区牌 | 选择实体牌、支付与复验、弃置实体牌、延时牌放置与传递 | clearDelay、payment、discard | [events.ts#L78](../../../engine/contest/events.ts#L78)、[events.ts#L241](../../../engine/contest/events.ts#L241) |
+| 久战 | 结束阶段 | 按轮次与上次接阵记录失去体力 | 历史与凭据、失去体力 | loseHp | [events.ts#L78](../../../engine/contest/events.ts#L78) |
+| 同契 | 同伴主动使用杀或桃前 | 弃同名牌令杀增伤或桃的使用者摸二 | 支付与复验、征求代打、伤害量修正、摸牌 | commitPlay、discard、draw | [events.ts#L127](../../../engine/contest/events.ts#L127) |
+| 守契 | 首位即将受伤 | 可消耗共同保护次数抵挡本次伤害，拒绝则继续 | 持有者确认、资源计数、防止伤害 | applyDamage、ward | [events.ts#L107](../../../engine/contest/events.ts#L107)、[events.ts#L241](../../../engine/contest/events.ts#L241) |
+| 同袍 | 友军将造成伤害 | 扣减共享保护次数防止伤害 | 资源计数、防止伤害 | applyDamage | [events.ts#L107](../../../engine/contest/events.ts#L107) |
+| 夺宝 | 竞速造成伤害或死亡 | 按规则转移宝物计数 | 资源计数、模式专属状态 | applyDamage | [verdict.ts#L81](../../../engine/contest/verdict.ts#L81)、[verdict.ts#L85](../../../engine/contest/verdict.ts#L85) |
+| 烽火 | 准备、行动及累计伤害达三或八 | 多摸一、增加杀次数，按全局加成摸牌、强化杀、补牌或检索。达标随机择技，可重选 | 资源计数、可回放随机、多选项或代答、次数与期限、摸牌、用牌次数、伤害量修正、按条件检索牌堆 | mission、talent、draw、applyDamage | [events.ts#L143](../../../engine/contest/events.ts#L143)、[events.ts#L241](../../../engine/contest/events.ts#L241)、[events.ts#L78](../../../engine/contest/events.ts#L78)、[zones.ts#L123](../../../engine/zones.ts#L123)、[damage.ts#L92](../../../engine/damage.ts#L92) |
+| 领悟 | 烽火选定后 | 追加已选基础技能并摸两张 | 授予或借用技能、摸牌 | talent | [acquisition.ts#L26](../../../engine/abilities/acquisition.ts#L26)、[events.ts#L241](../../../engine/contest/events.ts#L241) |
+| 查探 | 伤害未明置目标后 | 消耗一点怒气获得有权限的私有阵营或身份情报 | 资源计数、私看、模式专属状态 | recon | [events.ts#L143](../../../engine/contest/events.ts#L143)、[events.ts#L241](../../../engine/contest/events.ts#L241) |
+| 蓄锐 | 第二轮起出牌阶段 | 消耗一点怒气，本回合下一次杀增加所需闪数 | 资源计数、次数与期限、响应窗口 | charge、attack | [events.ts#L182](../../../engine/contest/events.ts#L182)、[events.ts#L241](../../../engine/contest/events.ts#L241)、[use.ts#L64](../../../engine/use.ts#L64) |
+| 亮将 | 回合开始 | 按模式解除暗置 | 模式专属状态、授予或借用技能 | start | [events.ts#L69](../../../engine/contest/events.ts#L69) |
+| 亮明主公 | 准备或濒死时 | 转为可见，回复一点并摸一张 | 模式专属状态、回复体力、摸牌 | unveil | [events.ts#L78](../../../engine/contest/events.ts#L78)、[events.ts#L166](../../../engine/contest/events.ts#L166)、[events.ts#L241](../../../engine/contest/events.ts#L241) |
+| 脱身 | 伪装者首次濒死 | 检查怒气和全场存活条件，清区重置并回至二点、摸三 | 次数与期限、濒死与救援、资源计数、弃置实体牌、翻面、横置与连环、回复体力、摸牌 | distress | [events.ts#L166](../../../engine/contest/events.ts#L166) |
+| 行军 | 棋盘模式出牌阶段 | 选择可达格子更新位置，每回合一次 | 次数与期限、模式专属状态、多选项或代答、有向距离 | march | [events.ts#L182](../../../engine/contest/events.ts#L182)、[events.ts#L241](../../../engine/contest/events.ts#L241) |
+| 协力 | 同盟出牌阶段 | 交一张可赠手牌给同伴 | 次数与期限、选择实体牌、交给他人 | supply、flag、gift | [events.ts#L195](../../../engine/contest/events.ts#L195)、[events.ts#L241](../../../engine/contest/events.ts#L241) |
+| 强易 | 同盟首位出牌阶段 | 选未交换过的角色取一至两张，再交还等量手牌 | 次数与期限、选择角色、获取他人牌、交给他人、交换牌 | trade、take、gift | [events.ts#L212](../../../engine/contest/events.ts#L212) |
+| 内讧 | 阵亡归因 | 记录同盟破裂与失败 | 阵亡与结局、模式专属状态 | — | [verdict.ts#L98](../../../engine/contest/verdict.ts#L98) |
+| 接阵 | 替补进入时 | 替换出阵角色并重建该座位技能 | 模式专属状态、授予或借用技能、回合与阶段推进 | — | [verdict.ts#L162](../../../engine/contest/verdict.ts#L162) |
 
 ## 系统流程
 

@@ -1,3 +1,4 @@
+import { enqueueEffects } from "./stack.ts";
 import {suspend} from "./continuations.ts";
 import {announceSkill,applyDraw,discardOwned} from "./apply.ts";
 import {atom} from "./commands.ts";
@@ -105,7 +106,7 @@ export function settleBill(g:Game,h:DamageEffect,seq:number,payment:readonly num
   const ops=b.program.body[payment?6:7];
   const hit={...h};
   // Park the continuation below all events emitted by either price.
-  g.stack.push(suspend.applyDamage(hit,"paid"));
+  enqueueEffects(g,suspend.applyDamage(hit,"paid"));
   for(const op of ops)switch(op[0]){
     case "announce":announce(g,b.actor,b.program,op[1]);break;
     case "adjustHit":hit.damage+=op[1];break;
@@ -121,7 +122,7 @@ export function runImpact(g:Game,e:ImpactStep){
   if(a.timing==="replace"){
     if(e.stage!=="start")throw Error("Wrong judgement stage");
     announce(g,h.source,a,a.body[1]);
-    g.stack.push({kind:"judgeStart",judge:{reason:"intercept",actor:h.source,intercept:{id:a.id,hit:h}}});
+    enqueueEffects(g,{kind:"judgeStart",judge:{reason:"intercept",actor:h.source,intercept:{id:a.id,hit:h}}});
     return;
   }
   if(e.stage==="bill"){

@@ -1,3 +1,4 @@
+import { enqueueEffects, replaceEffect } from "./stack.ts";
 import {announceSkill,applyDraw,applyFlag,debitOwned} from "./apply.ts";
 import {atom} from "./commands.ts";
 import type {Game,Option,Phase,Player} from "../model.ts";
@@ -99,7 +100,7 @@ export function releaseAllowance(g:Game,actor:number,revision:number,card:number
   const x=reduction(g);
   if(!x||x.p.seat!==actor||g.revision!==revision||card!==null&&!x.p.fields!.includes(card))return false;
   const {p,a,top,r}=x;
-  g.stack[g.stack.length-1]={...top,fieldDone:[...top.fieldDone??[],a.id]};
+  replaceEffect(g,g.stack.length-1,{...top,fieldDone:[...top.fieldDone??[],a.id]});
   if(card===null)return false;
   debitOwned(g,p.seat,card);
   applyFlag(g,atom.flag(r[4][1]));
@@ -134,7 +135,7 @@ function select(g:Game,p:Player,a:Collection,e:Extract<FieldStep,{stage:"select"
   if(!max||cards.length>max||!uniqueCards(cards)||cards.some(id=>!pool.includes(id))||
      pass&&cards.length||done&&!pass&&!cards.length)throw Error("Invalid collection price");
   if(done||cards.length===max){
-    g.stack[g.stack.length-1]={...frame,fieldDone:true};
+    replaceEffect(g,g.stack.length-1,{...frame,fieldDone:true});
     if(pass)return;
     put(g,p.seat,"owned",actor,cards,"each","silent");
     cue(g,actor,a,a.cue);
@@ -151,7 +152,7 @@ export function queuePoints(g:Game,p:Player,amount:number){
   if(a?.listen[0]!=="damagePoint")return;
   const hit=g.events.findLast(e=>e.type==="damage"&&e.actor===p.seat);
   if(hit?.type!=="damage"||amount!==hit.amount||hit.turn!==g.turn.number)throw Error("Missing damage");
-  for(let point=amount-1;point>=0;point--)g.stack.push(step(a,p.seat,{stage:"point",point,seq:hit.seq}));
+  for(let point=amount-1;point>=0;point--)enqueueEffects(g,step(a,p.seat,{stage:"point",point,seq:hit.seq}));
 }
 function point(g:Game,p:Player,a:Collection,e:Extract<FieldStep,{stage:"point"|"accept"|"deposit"}>){
   const {actor,seq,point,stage,card}=e;
@@ -182,7 +183,7 @@ function point(g:Game,p:Player,a:Collection,e:Extract<FieldStep,{stage:"point"|"
 export function fieldAfterUse(g:Game,p:Player,targets:readonly number[]){
   const a=collection(p.general?.versionKey);
   if(a?.listen[0]==="playUse"&&g.turn.phase==="play"&&g.turn.seat===p.seat&&
-     targets.some(t=>t!==p.seat)&&ready(g,p,a))g.stack.push(step(a,p.seat,{stage:"use",targets:[...targets]}));
+     targets.some(t=>t!==p.seat)&&ready(g,p,a))enqueueEffects(g,step(a,p.seat,{stage:"use",targets:[...targets]}));
 }
 const targetPool=(g:Game,p:Player)=>g.players.filter(t=>t!==p&&t.life==="alive"&&owned(t).length>0);
 function tally(g:Game,p:Player,a:Collection,targets:readonly number[]){
@@ -211,7 +212,7 @@ function threshold(g:Game,p:Player,a:Threshold){
 export function scheduleThreshold(g:Game,p:Player,phase:Phase,when:"before"|"after"){
   const a=thresholdFor(p.general?.versionKey);
   if(a&&phase===a.require[0]&&a.timing===when&&threshold(g,p,a))
-    g.stack.push(step(a,p.seat,{stage:"prepare"}));
+    enqueueEffects(g,step(a,p.seat,{stage:"prepare"}));
 }
 function prepare(g:Game,p:Player,a:Threshold){
   if(!threshold(g,p,a))return;
@@ -222,12 +223,12 @@ function prepare(g:Game,p:Player,a:Threshold){
     pick(g,actor,a.title,opts);
   }else{
     cue(g,actor,a,r[2]);
-    g.stack.push(step(a,actor,{stage:"exchange",given:[],taken:[]}),atom.draw(actor,p.fields!.length*r[1]));
+    enqueueEffects(g,step(a,actor,{stage:"exchange",given:[],taken:[]}),atom.draw(actor,p.fields!.length*r[1]));
   }
 }
 function complete(g:Game,p:Player,a:Threshold){
   spendOnce(p,a.key);
-  g.stack.push(atom.loseMaxHp(p.seat,a.cost[1]));
+  enqueueEffects(g,atom.loseMaxHp(p.seat,a.cost[1]));
 }
 function reward(g:Game,p:Player,a:Threshold,choice:"draw"|"heal"){
   const r=a.reward;
@@ -235,7 +236,7 @@ function reward(g:Game,p:Player,a:Threshold,choice:"draw"|"heal"){
   const op=choice==="heal"?r[2]:r[1];
   complete(g,p,a);
   cue(g,p.seat,a,op[3]);
-  if(op[0]==="heal")g.stack.push(atom.heal(p.seat,op[1]));
+  if(op[0]==="heal")enqueueEffects(g,atom.heal(p.seat,op[1]));
   else applyDraw(g,atom.draw(p.seat,op[1]));
 }
 function exchange(g:Game,p:Player,a:Threshold,e:Extract<FieldStep,{stage:"exchange"}>){
@@ -295,8 +296,8 @@ function useGrant(g:Game,p:Player,a:Threshold,e:Extract<FieldStep,{stage:"grant"
     applyDraw(g,atom.draw(t.seat,op[1]));
     const strike=t.hand.length>p.hand.length;
     cue(g,actor,a,strike?op[3][3]:op[2],true);
-    if(strike)g.stack.push(atom.damage(actor,target,op[3][2],"normal",false));
-  }else g.stack.push(atom.take(actor,target,e.discard!,false));
+    if(strike)enqueueEffects(g,atom.damage(actor,target,op[3][2],"normal",false));
+  }else enqueueEffects(g,atom.take(actor,target,e.discard!,false));
 }
 
 export function runField(g:Game,e:FieldStep){

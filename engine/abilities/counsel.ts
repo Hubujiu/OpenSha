@@ -1,3 +1,4 @@
+import { enqueueEffects, insertEffects } from "../atomic/stack.ts";
 import {atom} from "../atomic/commands.ts";
 import type { Game,Option,Player,Use } from "../model.ts";
 import type { Seat } from "../cards.ts";
@@ -23,7 +24,7 @@ export function recommend(g:Game,u:Use,t:Player){
   const options=seats.filter(s=>g.players[s].hand.length===min).map(s=>
     targetOption(g.players[s],[show(t.seat,"荐降"),drawN(s,1)],t.team===g.players[s].team?1:-1));
   if(!options.length)return false;
-  g.stack.push({kind:"target",use:{...u,advised:true}});
+  enqueueEffects(g,{kind:"target",use:{...u,advised:true}});
   pick(g,t.seat,"荐降",[...options,omit]);
   return true;
 }
@@ -52,7 +53,7 @@ export function counsel(g:Game,e:Counsel){
     }
     case "阳":
       p.yin=true;
-      g.stack.push({...wounds(actor,e.target),counsel:true},
+      enqueueEffects(g,{...wounds(actor,e.target),counsel:true},
         atom.gift(actor,e.target,[e.card]));
       break;
     case "赏功":{
@@ -80,13 +81,13 @@ export function counsel(g:Game,e:Counsel){
       // closes. A concealed gift must never appear in a public Turn.
       const end=g.stack.findLastIndex(job=>job.kind==="closeOrders");
       if(end<0)throw Error("Missing turn boundary for counsel");
-      g.stack.splice(end+1,0,{...e,name:"核验"});
-      g.stack.push(atom.gift(actor,e.target,[e.card]));
+      insertEffects(g,end+1,{...e,name:"核验"});
+      enqueueEffects(g,atom.gift(actor,e.target,[e.card]));
       break;
     }
     case "核验":{
       const t=g.players[e.target],n=shortage(p);
-      if(n && owned(t).includes(e.card))g.stack.push(drawN(actor,n));
+      if(n && owned(t).includes(e.card))enqueueEffects(g,drawN(actor,n));
       break;
     }
   }

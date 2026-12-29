@@ -1,3 +1,4 @@
+import { enqueueEffects } from "../atomic/stack.ts";
 import {suspend} from "../atomic/continuations.ts";
 import {hostStatus} from "../atomic/status-boundaries.ts";
 import {talents} from "../abilities/acquisition.ts";
@@ -42,7 +43,7 @@ export function adapt(g:Game,p:Player,materials:readonly number[]) {
   if(g.scenario.contest!=="adaptive" || !p.hand.length || !p.hand.every(id=>materials.includes(id)) ||
     g.turn.flags.includes(flag))return;
   applyFlag(g,atom.flag(flag));
-  g.stack.push(atom.draw(p.seat,1),atom.announce(p.seat,"应变"));
+  enqueueEffects(g,atom.draw(p.seat,1),atom.announce(p.seat,"应变"));
 }
 export function attackBudget(g:Game) {
   const extra=g.contest && g.first===g.turn.seat?planFor(g.scenario.contest!).hostAttack:0;
@@ -83,21 +84,21 @@ export function contestPhase(g:Game,p:Player) {
       if(c.bonus===4)hostCards(g,"familyDraw",actor);
     }
     if(g.scenario.contest==="stratagem" && g.turn.round>=3 && p.role==="主公" && !c.visible[actor])
-      g.stack.push({kind:"unveil",actor});
+      enqueueEffects(g,{kind:"unveil",actor});
   }
   if(g.turn.phase==="judge" && isHost(g,actor) && p.hand.length>=2 && p.delays.length)
-    g.stack.push({kind:"clearDelay",actor,cards:[]});
+    enqueueEffects(g,{kind:"clearDelay",actor,cards:[]});
   if(g.turn.phase==="end") {
     if(plan.quietRounds) {
       const amount=rule("fatigue",g.turn.round,c.lastDeployment,plan.quietRounds);
       if(amount) {
         log(g,actor,"久战 · "+amount);
-        g.stack.push(atom.loseHp(actor,amount));
+        enqueueEffects(g,atom.loseHp(actor,amount));
       }
     }
     if(c.bonus===1)for(const q of g.players) if(q.life==="alive")applyDraw(g,atom.draw(q.seat,1));
     if(g.scenario.contest==="siege" && g.turn.round>=15)
-      g.stack.push(atom.loseHp(actor,1));
+      enqueueEffects(g,atom.loseHp(actor,1));
   }
 }
 
@@ -149,14 +150,14 @@ export function contestDamage(g:Game,p:Player,source:Seat|null,amount:number) {
       c.damage+=amount;
       while(c.stage<2 && c.damage>=(c.stage===0?3:8)) {
         c.stage++;
-        for(const s of c.order.slice().reverse()) g.stack.push({kind:"mission",actor:s});
+        for(const s of c.order.slice().reverse()) enqueueEffects(g,{kind:"mission",actor:s});
       }
       break;
     }
     case "stratagem":
       charge(g,actor,amount);
       if(attacker && source!==actor && c.rage[attacker.seat] && !c.visible[actor] && !c.intel[attacker.seat][actor])
-        g.stack.push({kind:"recon",actor:attacker.seat,target:actor});
+        enqueueEffects(g,{kind:"recon",actor:attacker.seat,target:actor});
       break;
   }
 }
@@ -192,13 +193,13 @@ export function contestActions(g:Game,p:Player) {
 }
 
 export function contestActivation(g:Game,actor:Seat,name:string):boolean {
-  if(name==="行军") g.stack.push({kind:"march",actor});
-  else if(name==="强易") g.stack.push({kind:"trade",actor});
-  else if(name==="蓄锐") g.stack.push({kind:"charge",actor});
+  if(name==="行军") enqueueEffects(g,{kind:"march",actor});
+  else if(name==="强易") enqueueEffects(g,{kind:"trade",actor});
+  else if(name==="蓄锐") enqueueEffects(g,{kind:"charge",actor});
   else if(name==="协力") {
     const t=g.players.find(p=>p.seat!==actor && p.team===g.players[actor].team && p.life==="alive");
     if(!t) return false;
-    g.stack.push({kind:"supply",actor,target:t.seat});
+    enqueueEffects(g,{kind:"supply",actor,target:t.seat});
   } else return false;
   return true;
 }

@@ -1,3 +1,4 @@
+import { enqueueEffects } from "../atomic/stack.ts";
 import {announceSkill,discardOwned} from "../atomic/apply.ts";
 import {atom} from "../atomic/commands.ts";
 import type { Game,Option,Player } from "../model.ts";
@@ -19,7 +20,7 @@ export function openingStars(g:Game) {
   for(const p of g.players)if(has(p,"七星")){
     put(g,p.seat,"stock",7,"exact","silent");
     announceSkill(g,atom.announce(p.seat,"七星"));
-    g.stack.push(matchCards(p.seat,"七星"));
+    enqueueEffects(g,matchCards(p.seat,"七星"));
   }
 }
 
@@ -30,7 +31,7 @@ export function clearSky(g:Game,p:Player) {
 export function endWeather(g:Game,p:Player) {
   if(!p.fields?.length || !has(p,"七星"))return;
   for(const name of ["大雾","狂风"] as const)
-    g.stack.push({kind:"forecast",actor:p.seat,name,cards:[],targets:[]});
+    enqueueEffects(g,{kind:"forecast",actor:p.seat,name,cards:[],targets:[]});
 }
 
 // Every paid star has one target. The payment is atomic even if moving
@@ -73,7 +74,7 @@ function chooseStars(g:Game,e:Forecast){
       steps:[{...next,select:true,cards:more}]});
   }
   if(!cards.length)opts.push(omit);
-  else if(!opts.length){g.stack.push(next);return}
+  else if(!opts.length){enqueueEffects(g,next);return}
   else opts.push({label:"选定 "+cards.length+" 张",priority:2,steps:[next]});
   pick(g,actor,name+" · 移去星",opts);
 }

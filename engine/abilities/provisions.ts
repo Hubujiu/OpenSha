@@ -1,3 +1,4 @@
+import { enqueueEffects } from "../atomic/stack.ts";
 import {atom} from "../atomic/commands.ts";
 import { noteFruit } from "./tokens.ts";
 import type { Seat } from "../cards.ts";
@@ -53,8 +54,8 @@ export function skipForFruit(g:Game,p:Player){
 }
 export function provisionPhase(g:Game,p:Player,phase:Phase){
   const actor=p.seat;
-  if(phase==="play" && has(p,"遗礼"))g.stack.push({kind:"provision",actor,name:"遗礼"});
-  if(phase==="end" && has(p,"镇骨"))g.stack.push({kind:"provision",actor,name:"镇骨"});
+  if(phase==="play" && has(p,"遗礼"))enqueueEffects(g,{kind:"provision",actor,name:"遗礼"});
+  if(phase==="end" && has(p,"镇骨"))enqueueEffects(g,{kind:"provision",actor,name:"镇骨"});
 }
 
 /** Resolve at the end of the issuer's current turn and of the recipient's
@@ -62,7 +63,7 @@ export function provisionPhase(g:Game,p:Player,phase:Phase){
 export function finishOrders(g:Game,actor:Seat){
   for(const p of g.players){
     for(const order of p.orders??[])if(p.seat===actor && order.turn===g.turn.number || order.target===actor){
-      g.stack.push({kind:"provision",actor:p.seat,name:"均手",target:order.target});
+      enqueueEffects(g,{kind:"provision",actor:p.seat,name:"均手",target:order.target});
     }
   }
 }
@@ -103,7 +104,7 @@ export function provision(g:Game,e:Provision){
     case "兵略":
       if(!p.raided?.includes(e.target)){
         p.raided=[...p.raided??[],e.target];
-        if(has(p,e.name)){announce(g,actor,name);g.stack.push(drawN(actor,2))}
+        if(has(p,e.name)){announce(g,actor,name);enqueueEffects(g,drawN(actor,2))}
       }
       break;
     case "遗礼":
@@ -122,7 +123,7 @@ export function provision(g:Game,e:Provision){
       break;
     case "捐橘":
       noteFruit(g,p,2,e.target);
-      g.stack.push({kind:"provision",actor,name:"授橘",target:e.target},loseOne(actor));
+      enqueueEffects(g,{kind:"provision",actor,name:"授橘",target:e.target},loseOne(actor));
       break;
     case "移橘":{
       const t=g.players[e.target];
@@ -150,7 +151,7 @@ export function provision(g:Game,e:Provision){
       if(g.turn.seat===t.seat || t.life!=="alive")p.orders=p.orders!.filter(x=>x!==order);
       if(t.life!=="alive" || !has(p,"镇骨"))break;
       const n=rule("equalize",5,p.hand.length,t.hand.length);
-      if(n)g.stack.push(n>0?drawN(t.seat,n):pay(t.seat,"镇骨",-n,[],false));
+      if(n)enqueueEffects(g,n>0?drawN(t.seat,n):pay(t.seat,"镇骨",-n,[],false));
       break;
     }
   }

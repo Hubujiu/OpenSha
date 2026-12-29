@@ -40,7 +40,7 @@ node tools/capability-map/index.mjs --tag turn.extra
 
 ## 证据分层
 
-1. [静态清单](../ability-inventory.json)覆盖 304 个源文件和 1074 个有类型的构造位置。734 个技能键与 Effect 的静态组合中，434 个组合有构造点引用，其余可由登记后端解释。静态分析包含同一分支、闭包和可解析的辅助函数，可能多报。
+1. [静态清单](../ability-inventory.json)覆盖 307 个源文件和 1074 个有类型的构造位置。734 个技能键与 Effect 的静态组合中，434 个组合有构造点引用，其余可由登记后端解释。静态分析包含同一分支、闭包和可解析的辅助函数，可能多报。
 2. 人工标注的上下文包含时机、查询、宿主中间步骤和阶段。它们可以解释一次结算涉及什么，不能当成必然入队的执行轨迹。
 3. BWIKI 材料只用于需求分析。版本、页号、修订和规则指纹分别核对。候选操作只覆盖列出的部分作用，具体技能仍需独立验证。参见[材料边界](../../skill-materials.md)和[需求族](../rule-demand.md)。
 
@@ -136,4 +136,4 @@ node tools/capability-map/index.mjs --tag turn.extra
 | `interrupt` | 中断当前回合 | 0 | 0 | 0 | 0 | 1 |
 | `restore` | 复原状态 | 0 | 0 | 0 | 2 | 1 |
 
-完整 JSON 按紧凑序列化计算的 SHA-256 为 `37e9eb6fba87e50809d64e287cce4ec655b2bd9b03317bcfda53fa14029d62cf`。
+完整 JSON 按紧凑序列化计算的 SHA-256 为 `e42cadd82c3534a9885c545594acc1cdd9c4788bfe9f9121d1e6f403576dd1f9`。

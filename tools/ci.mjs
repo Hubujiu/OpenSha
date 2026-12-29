@@ -26,6 +26,7 @@ const cliTests=["identity-intake","replay-summary","voice-sheet","device-report"
   "tools/branch-consolidation/index.test.mjs",
   "tools/hero-production-handoff/index.test.mjs",
   "tools/hero-production-handoff/discover.test.mjs",
+  "tools/effect-schema.test.mjs","tools/effect-contracts.test.mjs","tools/effect-stack.test.mjs",
   "tools/skill-dsl.test.mjs",
   "tools/skill-catalog.test.mjs",
   "tools/skill-actions.test.mjs",
@@ -116,6 +117,7 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     run(node,["tools/compile-challenges.mjs","--check"],"challenge-compiler");
     run(node,["tools/compile-history.mjs","--check"],"history-compiler");
     run(node,["tools/compile-events.mjs","--check"],"event-compiler");
+    run(node,["tools/compile-effect-schema.mjs","--check"],"effect-schema");
     run(node,["tools/ability-inventory/index.mjs","--check"],"ability-inventory");
     run(node,["tools/ability-inventory/atomic-hosts.mjs"],"atomic-hosts");
     run(node,["tools/skill-materials/verify.mjs"],"skill-materials");

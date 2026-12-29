@@ -1,3 +1,4 @@
+import { enqueueEffects } from "../atomic/stack.ts";
 import {applyDraw,applyFlag,debitOwned} from "../atomic/apply.ts";
 import {atom} from "../atomic/commands.ts";
 import { muted } from "./loadout.ts";
@@ -53,7 +54,7 @@ export function slotOptions(g:Game,p:Player,out:string[]){
 export function adviseTogether(g:Game,u:Use,targets:readonly Seat[]){
   if(targets.length<2 || def(g,u).family!=="锦囊")return;
   for(const actor of targets)if(has(g.players[actor],"从谏"))
-    g.stack.push({kind:"slots",actor,name:"从谏",seats:targets.slice()});
+    enqueueEffects(g,{kind:"slots",actor,name:"从谏",seats:targets.slice()});
 }
 
 export function slotBuff(g:Game,p:Player,slot:Slot){
@@ -64,9 +65,9 @@ export function wisdom(g:Game,p:Player,u:Use){
   const family=def(g,u).family;
   if(family!=="锦囊" && family!=="延时")return;
   if(has(p,"极略") && !u.as && (u.materials==null || u.materials.length===1 && u.materials[0]===u.card))
-    g.stack.push({kind:"endurance",actor:p.seat,name:"集智"});
+    enqueueEffects(g,{kind:"endurance",actor:p.seat,name:"集智"});
   if(slotBuff(g,p,"treasure"))
-    g.stack.push({kind:"slots",actor:p.seat,name:"集智"});
+    enqueueEffects(g,{kind:"slots",actor:p.seat,name:"集智"});
 }
 
 function breakSlot(g:Game,p:Player,slot:Slot){
@@ -74,7 +75,7 @@ function breakSlot(g:Game,p:Player,slot:Slot){
   if(first)p.benefit=slot;
   closeSlots(g,p,group(slot));
   if(slot==="weapon" || !first)applyFlag(g,atom.flag("决堰-"+slot));
-  if(slot==="armor")g.stack.push(drawN(actor,3));
+  if(slot==="armor")enqueueEffects(g,drawN(actor,3));
 }
 export function handleSlot(g:Game,e:SlotEffect){
   const actor=e.actor,p=g.players[actor],name=e.name,opts:Option[]=[];
@@ -90,12 +91,12 @@ export function handleSlot(g:Game,e:SlotEffect){
       if(has(p,e.name) && !spent(p,name) && (p.hp===1 || p.disabled?.length===slots.length)){
         announce(g,actor,name);
         spendOnce(p,name);
-        g.stack.push({kind:"slots",actor,name:"补牌"},atom.loseMaxHp(actor,1));
+        enqueueEffects(g,{kind:"slots",actor,name:"补牌"},atom.loseMaxHp(actor,1));
       }
       break;
     case "补牌":{
       const n=rule("refill",p.maxHp,p.maxHp,p.hand.length);
-      if(n)g.stack.push(drawN(actor,n));
+      if(n)enqueueEffects(g,drawN(actor,n));
       break;
     }
     case "雄乱":
@@ -138,7 +139,7 @@ export function handleSlot(g:Game,e:SlotEffect){
       const t=g.players[e.target];
       if(t.disabled?.includes(e.slot)){
         t.disabled=t.disabled.filter(s=>s!==e.slot);
-        g.stack.push(atom.gift(actor,e.target,[e.card]));
+        enqueueEffects(g,atom.gift(actor,e.target,[e.card]));
       }else relocate(g,p,t,e.card);
       break;
     }

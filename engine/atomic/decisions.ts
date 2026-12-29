@@ -1,3 +1,4 @@
+import { enqueueEffects } from "./stack.ts";
 import {deliverOwned} from "./materials.ts";
 import {announceSkill,applyFlag} from "./apply.ts";
 import {atom} from "./commands.ts";
@@ -113,5 +114,5 @@ export function resolveDecision(g:Game,e:DecisionChoice){
   const issued=first?.kind==="damage"&&second?.kind==="draw"?
     [first.target,first.source==null?0:first.source+1,first.damage,second.actor,second.count]:undefined;
   g.decisionResult={actor,target,seq:g.sequence,issued};
-  g.stack.push(...result.after.slice().reverse());
+  enqueueEffects(g,...result.after.slice().reverse());
 }

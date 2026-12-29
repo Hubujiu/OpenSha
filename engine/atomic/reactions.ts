@@ -1,3 +1,4 @@
+import { enqueueEffects, removeEffect } from "./stack.ts";
 import {announceSkill,applyDraw,applyFlag} from "./apply.ts";
 import {atom} from "./commands.ts";
 import type {Game,GameEvent,Option,Player,Use} from "../model.ts";
@@ -42,7 +43,7 @@ function relation(g:Game,actor:number){
 export function linkAtOpening(g:Game){
   for(const p of [...g.players].reverse()){
     const a=reactionFor("opening",p.general?.versionKey);
-    if(a&&!relation(g,p.seat)&&ready(g,p,a))g.stack.push(step(a,p.seat,{stage:"open"}));
+    if(a&&!relation(g,p.seat)&&ready(g,p,a))enqueueEffects(g,step(a,p.seat,{stage:"open"}));
   }
 }
 function actual(g:Game,event:GameEvent){
@@ -54,13 +55,13 @@ export function healthReactions(g:Game,event:GameEvent){
   if(!g.scenario.identity||(event.type!=="damage"&&event.type!=="heal"))return;
   const actor=event.actor;
   for(const r of g.relations??[]){
-    if(r.target===actor)g.stack.push(step(reactionById(r.id),r.actor,{stage:"mirror",event}));
+    if(r.target===actor)enqueueEffects(g,step(reactionById(r.id),r.actor,{stage:"mirror",event}));
   }
   if(event.type!=="damage")return;
   const v=g.players[actor].general?.versionKey;
   const points=reactionFor("injuredPoint",v),restriction=reactionFor("injured",v);
-  if(points)for(let i=0;i<event.amount;i++)g.stack.push(step(points,actor,{stage:"point",event}));
-  if(restriction&&event.source!=null)g.stack.push(step(restriction,actor,{stage:"category",event}));
+  if(points)for(let i=0;i<event.amount;i++)enqueueEffects(g,step(points,actor,{stage:"point",event}));
+  if(restriction&&event.source!=null)enqueueEffects(g,step(restriction,actor,{stage:"category",event}));
 }
 function reflect(g:Game,p:Player,a:ReactionProgram,event:GameEvent){
   if(a.on!=="opening"||!ready(g,p,a)||!actual(g,event)||(event.type!=="damage"&&event.type!=="heal"))return;
@@ -69,7 +70,7 @@ function reflect(g:Game,p:Player,a:ReactionProgram,event:GameEvent){
   applyFlag(g,atom.flag(stamp));
   const harmful=event.type==="damage";
   announce(g,p.seat,a,a.cues[harmful?1:2],false);
-  g.stack.push(harmful?atom.damage(null,p.seat,event.amount,"normal",false):atom.heal(p.seat,event.amount));
+  enqueueEffects(g,harmful?atom.damage(null,p.seat,event.amount,"normal",false):atom.heal(p.seat,event.amount));
 }
 
 function checkPoint(g:Game,p:Player,a:Test,event:GameEvent,accept?:boolean){
@@ -89,7 +90,7 @@ function checkPoint(g:Game,p:Player,a:Test,event:GameEvent,accept?:boolean){
   if(accept){
     announce(g,actor,a,a.check[2]);
     if(g.drawPile.length||g.discardPile.length)
-      g.stack.push({kind:"judgeStart",judge:{actor,reason:"reaction",reaction:a.id}});
+      enqueueEffects(g,{kind:"judgeStart",judge:{actor,reason:"reaction",reaction:a.id}});
   }
 }
 export function finishTest(g:Game,actor:number,id:number,card:number){
@@ -98,7 +99,7 @@ export function finishTest(g:Game,actor:number,id:number,card:number){
     throw Error("Missing final judgement");
   const black=isBlack(printed(g,g.players[actor],card));
   // Defer until claims and settlement of the final (possibly replaced) card.
-  g.stack.push(step(a,actor,{stage:"offer",session:{black,card}}));
+  enqueueEffects(g,step(a,actor,{stage:"offer",session:{black,card}}));
 }
 
 const categories={basic:"基本",trick:"锦囊",equipment:"装备"} as const;
@@ -142,7 +143,7 @@ function pending(g:Game,p:Player,a:Cancel,u:Use){
 export function watchTarget(g:Game,use:Use){
   if(use.target==null)return;
   const p=g.players[use.target],a=reactionFor("targeted",p.general?.versionKey);
-  if(a&&pending(g,p,a,use)>=0)g.stack.push(step(a,p.seat,{stage:"target",use}));
+  if(a&&pending(g,p,a,use)>=0)enqueueEffects(g,step(a,p.seat,{stage:"target",use}));
 }
 export function recordSuit(g:Game,u:Use):Release|undefined{
   if(!g.scenario.identity||g.turn.seat!==u.actor||g.turn.phase!=="play"||g.turn.skipped.includes("play"))return;
@@ -189,14 +190,14 @@ function resolve(g:Game,p:Player,a:ReactionProgram,b:Branch,choice:Choice){
   if(op[0]==="draw"){
     const reward=drawBranch(b,target===relation(g,actor)?.target);
     announce(g,actor,a,reward.cue);
-    g.stack.push(atom.draw(target,reward.count));
+    enqueueEffects(g,atom.draw(target,reward.count));
   }else if(op[0]==="damage"){
     announce(g,actor,a,b[0]);
-    g.stack.push(atom.damage(actor,target,op[2],"normal",false));
+    enqueueEffects(g,atom.damage(actor,target,op[2],"normal",false));
   }else{
     if(card===undefined)throw Error("Missing discard choice");
     announce(g,actor,a,b[0]);
-    g.stack.push(target===actor&&card!==null&&p.hand.includes(card)?atom.discard(actor,card):
+    enqueueEffects(g,target===actor&&card!==null&&p.hand.includes(card)?atom.discard(actor,card):
       atom.take(actor,target,card,false));
   }
 }
@@ -269,7 +270,7 @@ export function runReaction(g:Game,e:ReactionStep){
       }
       if(pos<0)throw Error("Expired target");
       for(const op of a.body)switch(op[0]){
-        case "cancel":g.stack.splice(pos,1);break;
+        case "cancel":removeEffect(g,pos);break;
         case "announce":announce(g,actor,a,op[1]);break;
         case "draw":applyDraw(g,atom.draw(p.seat,op[2]));break;
       }

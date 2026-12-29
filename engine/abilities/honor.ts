@@ -1,3 +1,4 @@
+import { enqueueEffects } from "../atomic/stack.ts";
 import {atom} from "../atomic/commands.ts";
 import type { Seat } from "../cards.ts";
 import type { Game,Option,Player,Use } from "../model.ts";
@@ -30,7 +31,7 @@ export function onThreat(g:Game,p:Player,u:Use,seats:readonly Seat[]){
   if(!has(p,"征荣"))return;
   const e=def(g,u).effect;
   if(["attack","challenge","invasion","fireAttack"].includes(e.kind))
-    g.stack.push({kind:"honor",name:"征荣",actor:p.seat,seats:seats.slice()});
+    enqueueEffects(g,{kind:"honor",name:"征荣",actor:p.seat,seats:seats.slice()});
 }
 export function honor(g:Game,e:Honor){
   const {actor,name}=e,p=g.players[actor];
@@ -61,7 +62,7 @@ export function honor(g:Game,e:Honor){
     }
     case "鸿举":
       if(has(p,e.name) && rule("unlock",2,+spent(p,name),p.fields?.length??0,0)){
-        g.stack.push(matchCards(actor,"鸿举"));
+        enqueueEffects(g,matchCards(actor,"鸿举"));
         announce(g,actor,name);
       }
       break;
@@ -71,7 +72,7 @@ export function honor(g:Game,e:Honor){
       if(opts.length)pick(g,actor,name,[...opts,omit]);
       break;
     case "收荣":
-      g.stack.push(pay(actor,"清侧",1,[{kind:"honor",actor,name:"除牌"}],false));
+      enqueueEffects(g,pay(actor,"清侧",1,[{kind:"honor",actor,name:"除牌"}],false));
       reclaim(g,p,e.card);
       break;
     case "除牌":

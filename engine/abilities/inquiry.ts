@@ -1,3 +1,4 @@
+import { enqueueEffects } from "../atomic/stack.ts";
 import {applyFlag} from "../atomic/apply.ts";
 import {atom} from "../atomic/commands.ts";
 import type { Game,Option,Player,Use } from "../model.ts";
@@ -38,7 +39,7 @@ export function inquiry(g:Game,e:Inquiry) {
       const small=others(g,p).every(t=>t.hand.length>=p.hand.length);
       const damaged=(g.turn.harm??0)>0,clean=!g.turn.threw;
       const count=rule("investigate",cards.length,+damaged,+clean,+small);
-      g.stack.push({kind:"inquiry",actor,name:"选牌",cards,kept:[],count,penalty:!small && !damaged && !clean});
+      enqueueEffects(g,{kind:"inquiry",actor,name:"选牌",cards,kept:[],count,penalty:!small && !damaged && !clean});
       break;
     }
     case "选牌":{
@@ -51,9 +52,9 @@ export function inquiry(g:Game,e:Inquiry) {
       }
       const all=e.kept.length<e.count;
       const kept=all?[...e.kept,...e.cards]:e.kept;
-      if(e.penalty)g.stack.push({kind:"inquiry",actor,name:"自责"});
-      for(const card of kept.slice().reverse())g.stack.push(atom.claim(actor,card));
-      if(!all && e.cards.length)g.stack.push({kind:"stars",actor,title:"罪论",remaining:e.cards,
+      if(e.penalty)enqueueEffects(g,{kind:"inquiry",actor,name:"自责"});
+      for(const card of kept.slice().reverse())enqueueEffects(g,atom.claim(actor,card));
+      if(!all && e.cards.length)enqueueEffects(g,{kind:"stars",actor,title:"罪论",remaining:e.cards,
         top:[],bottom:[],keep:e.cards.length});
       break;
     }

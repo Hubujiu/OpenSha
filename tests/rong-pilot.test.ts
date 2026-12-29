@@ -1,3 +1,4 @@
+import {yieldBetweenActions} from "./yield.ts";
 import {test,expect} from "nsh/test";
 import {encode,legalActions,perspective,submit,trySubmit} from "../engine/index.ts";
 import {authorize,command,project} from "../engine/kernel.ts";
@@ -49,8 +50,9 @@ test("[sk-13244] 怃戎 · blind exchange, tribute, and one skipped draw survive
   expect(saved.state.events.some(e=>e.type==="skip" && e.actor===0 && e.phase==="draw")).toBe(true);
 });
 
-test("[sk-13241] 矢志 · forced use and duel response preserve the physical dodge",()=>{
+test("[sk-13241] 矢志 · forced use and duel response preserve the physical dodge",async()=>{
   for(const [seed,n,orders] of [[2,99,1],[40,137,0]]){
+    await yieldBetweenActions();
     const m=rongAt(seed,n,orders),g=m.state,a=rongDecision(g,orders);
     if(a.type!=="play" && a.type!=="respond")throw Error("Missing Shizhi action");
     expect(g.players[a.actor].hp).toBe(1);

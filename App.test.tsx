@@ -1,3 +1,4 @@
+import {yieldBetweenActions} from "./tests/yield.ts";
 import { open, expect, test } from "nsh/test";
 import type { App } from "nsh/test";
 import { chooseBotAction } from "./engine/bot.ts";
@@ -197,7 +198,10 @@ test("a five-player game completes after a human move, cold resume and AI turns"
   expect(saved.state.prompt).toMatchObject({kind:"play",actor:0});
   expect(saved.state.players[0].hand.includes(8)).toBe(false);
   let finished = saved;
-  while (finished.state.prompt && finished.moves.length < 1500) finished = automatic(finished);
+  while (finished.state.prompt && finished.moves.length < 1500) {
+    finished = automatic(finished);
+    if (finished.moves.length % 32 === 0) await yieldBetweenActions();
+  }
   expect(finished.state.result).not.toBeNull();
 
   const resumed = await open("./App.tsx",{...options,storage:{[SAVE_KEY]:text}});

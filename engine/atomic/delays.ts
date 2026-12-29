@@ -1,3 +1,4 @@
+import { enqueueEffects } from "./stack.ts";
 import {announceSkill,applyFlag,debitOwned,recoverDiscard} from "./apply.ts";
 import {atom} from "./commands.ts";
 import type {Effect,Game,GameEvent,Option,Player} from "../model.ts";
@@ -60,13 +61,13 @@ export function observeDelay(g:Game,e:GameEvent){
     !discardOrigin(a,actor,(m.src-3)/4,catalog[card][1],catalog[card][2],m.dst===trash)||
     !eligibleTargets(g,a,actor,card).length)return;
   const ticket=reserveDiscard(g,a,actor,card,e.seq,i);
-  if(g.turn.phase!=="discard"||g.turn.seat!==actor)g.stack.push(offer(ticket));
+  if(g.turn.phase!=="discard"||g.turn.seat!==actor)enqueueEffects(g,offer(ticket));
 }
 // Defer compulsory discards in chronological order. The stack pops the
 // earliest offer first, after the whole mandatory payment has run.
 export function deferDiscards(g:Game){
   for(const r of [...g.discardOffers??[]].reverse())if(r.owner===g.turn.seat&&
-    !g.stack.some(e=>e.kind==="delayAction"&&e.stage==="offer"&&e.event===r.seq))g.stack.push(offer(r));
+    !g.stack.some(e=>e.kind==="delayAction"&&e.stage==="offer"&&e.event===r.seq))enqueueEffects(g,offer(r));
 }
 function reclaimMaterial(g:Game,a:Reuse,actor:number,card:number,event:number){
   if(!reserved(g,a,actor,card,event))throw Error("Expired discard reservation");
@@ -121,12 +122,12 @@ export function clearDelay(g:Game,actor:number,card:number,seq:number){
   const target=g.turn.seat,depth=g.stack.length;
   applyFlag(g,atom.flag(startMark(a,actor)));
   announce(g,a,actor,a.play[2]);
-  g.stack.push({kind:"delayAction",program:a.id,actor,stage:"finish",seq});
+  enqueueEffects(g,{kind:"delayAction",program:a.id,actor,stage:"finish",seq});
   debitOwned(g,target,card);
   emit(g,{type:"take",actor,target,card,obtain:false});
   const attack=launchAfterClear(g,a,actor,target);
   g.delayAttack={program:a.id,owner:actor,target,card,seq,turn:g.turn.number,depth,hits:0,launched:!!attack};
-  if(attack)g.stack.push(attack);
+  if(attack)enqueueEffects(g,attack);
   return true;
 }
 export function finishClear(g:Game,actor:number,seq:number){
@@ -141,7 +142,7 @@ export function finishClear(g:Game,actor:number,seq:number){
   const count=rewardMiss(a,r.hits);
   if(count){
     announce(g,a,actor,a.after[3]);
-    g.stack.push(atom.draw(actor,count,["delay",a.id]));
+    enqueueEffects(g,atom.draw(actor,count,["delay",a.id]));
   }
   return true;
 }

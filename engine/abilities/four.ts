@@ -1,3 +1,4 @@
+import { enqueueEffects } from "../atomic/stack.ts";
 import {applyFlag,discardOwned} from "../atomic/apply.ts";
 import {atom} from "../atomic/commands.ts";
 /** Four-suit commitment shared by a personal sacrifice and a private
@@ -34,13 +35,13 @@ function debit(g:Game,owner:Player,other:Player,cards:readonly number[]) {
 function chooseSuits(g:Game,p:Player,target:Seat,cards:readonly number[]){
   const actor=p.seat,t=g.players[target],attack=p===t,all=attack?p.hand:[...t.hand,...p.hand];
   if(cards.length===4){
-    if(attack){g.stack.push({kind:"four",actor,name:"分配",cards,hits:[]});return}
+    if(attack){enqueueEffects(g,{kind:"four",actor,name:"分配",cards,hits:[]});return}
     const own=cards.filter(id=>p.hand.includes(id));
     witness(g,{skill:"魄袭",actor,target,cards,picked:own,face:"",bonus:own.length});
-    if(!own.length)g.stack.push(atom.loseMaxHp(actor,1));
+    if(!own.length)enqueueEffects(g,atom.loseMaxHp(actor,1));
     if(own.length===1)applyFlag(g,atom.flag("魄袭停牌"));
-    if(own.length===3)g.stack.push(healOne(actor));
-    if(own.length===4)g.stack.push(drawN(actor,4));
+    if(own.length===3)enqueueEffects(g,healOne(actor));
+    if(own.length===4)enqueueEffects(g,drawN(actor,4));
     debit(g,p,t,cards);
     return;
   }
@@ -79,10 +80,10 @@ function ignite(g:Game,p:Player,cards:readonly number[],hits:readonly number[]){
   const order=seatOrder(g,g.turn.seat);
   witness(g,{skill:"业炎",actor,target:hits[0],cards,picked:hits,face:"火",bonus:heavy?3:0});
   for(const target of order.reverse())if(hits.includes(target))
-    g.stack.push(atom.damage(actor,target,hits.filter(s=>s===target).length,"fire",true));
+    enqueueEffects(g,atom.damage(actor,target,hits.filter(s=>s===target).length,"fire",true));
   // Effects are committed, so a fatal sacrifice cannot cancel them.
   if(heavy){
-    g.stack.push(atom.loseHp(actor,3));
+    enqueueEffects(g,atom.loseHp(actor,3));
     debit(g,p,p,cards);
   }
 }

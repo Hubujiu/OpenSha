@@ -1,3 +1,4 @@
+import { enqueueEffects } from "../atomic/stack.ts";
 import {atom} from "../atomic/commands.ts";
 import { discardOwned } from "../atomic/apply.ts";
 import type { Game, Effect } from "../model.ts";
@@ -35,8 +36,8 @@ export function payment(g:Game,e:Payment) {
     })));
     return;
   }
-  g.stack.push(...e.after.slice().reverse());
-  if(t)g.stack.push(atom.gift(p.seat,t.seat,e.cards));
+  enqueueEffects(g,...e.after.slice().reverse());
+  if(t)enqueueEffects(g,atom.gift(p.seat,t.seat,e.cards));
   else for(const card of e.cards){
     discardOwned(g,p.seat,card,card===e.cards[0]);
   }

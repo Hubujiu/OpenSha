@@ -1,3 +1,4 @@
+import { enqueueEffects, retainEffects } from "../atomic/stack.ts";
 import {suspend} from "../atomic/continuations.ts";
 import {discardOwned} from "../atomic/apply.ts";
 import type { Seat } from "../cards.ts";
@@ -27,12 +28,12 @@ function sustain(g:Game,p:Player) {
   if(p.life!=="dying" || !supported(g,p))return;
   p.life="alive";
   g.changes[p.seat].push({kind:6,amount:g.transfers.length});
-  g.stack=g.stack.filter(e=>(e.kind!=="rescue" && e.kind!=="distress") || e.target!==p.seat);
+  retainEffects(g,e=>(e.kind!=="rescue" && e.kind!=="distress") || e.target!==p.seat);
 }
 
 export function tryDefiance(g:Game,p:Player,source:Seat|null) {
   if(!has(p,"不屈") || p.maxHp<=0 || !g.drawPile.length && !g.discardPile.length)return false;
-  g.stack.push(suspend.distress(p.seat,source));
+  enqueueEffects(g,suspend.distress(p.seat,source));
   offer(g,p.seat,"不屈",[{kind:"defiance",actor:p.seat,name:"不屈"}],3);
   return true;
 }
@@ -72,6 +73,6 @@ export function withdrawScars(g:Game,p:Player) {
   if(p.hp<=0 && p.life==="alive"){
     p.life="dying";
     g.changes[p.seat].push({kind:7,amount:0});
-    g.stack.push(suspend.distress(p.seat,null));
+    enqueueEffects(g,suspend.distress(p.seat,null));
   }
 }

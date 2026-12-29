@@ -1,3 +1,4 @@
+import { enqueueEffects } from "./atomic/stack.ts";
 import {applyFlag,debitOwned} from "./atomic/apply.ts";
 import {atom} from "./atomic/commands.ts";
 import {recordLoss} from "./atomic/records.ts";
@@ -115,7 +116,7 @@ export function equip(g: Game, p: Player, slot: Slot, card: CardId) {
 /** Only the first loss of a simultaneous payment opens this window. */
 export function offTurnLoss(g:Game,p:Player) {
   if(g.scenario.training && p.seat!==g.turn.seat && p.life==="alive" && has(p,"屯田"))
-    g.stack.push({kind:"legacy",actor:p.seat,name:"屯田"});
+    enqueueEffects(g,{kind:"legacy",actor:p.seat,name:"屯田"});
 }
 
 /** Detach one physical card without moving it to a destination. */
@@ -131,7 +132,7 @@ export function detach(g: Game, p: Player, card: CardId, first=true,reason?:"dis
     const name="回流-"+p.seat;
     if(g.turn.flags.filter(f=>f===name).length<2){
       applyFlag(g,atom.flag(name));
-      g.stack.push(atom.draw(p.seat,1));
+      enqueueEffects(g,atom.draw(p.seat,1));
     }
   }
   if(reason==="discard" && g.turn.phase==="discard" && g.turn.seat===p.seat && p.hand.includes(card)){
@@ -154,7 +155,7 @@ export function detach(g: Game, p: Player, card: CardId, first=true,reason?:"dis
   }
   dispatch(g,{point:"离开装备区后",actor:p.seat,card});
   if (g.scenario.cards[card].name === "白银狮子" && p.hp < p.maxHp && !suppressedArmor(g,p)) {
-    g.stack.push(atom.heal(p.seat,1));
+    enqueueEffects(g,atom.heal(p.seat,1));
   }
   return gear(p.seat);
 }

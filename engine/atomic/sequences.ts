@@ -1,3 +1,4 @@
+import { insertEffects } from "./stack.ts";
 import {announceSkill,applyDraw} from "./apply.ts";
 import {atom} from "./commands.ts";
 import type {Action,Game,Option,Player} from "../model.ts";
@@ -69,7 +70,7 @@ function startPayment(g:Game,s:SequenceState,a:Intervention,e:Extract<Instructio
   s.due={helper,patient,turn:g.turn.number,depth:g.stack.length};
   announce(g,s,a,a.grant[2],[],[],"",helper,patient);
   applyDraw(g,atom.draw(helper,a.grant[1]));
-  g.stack.splice(s.due.depth,0,step(s,{stage:"pay",cards:[]}));
+  insertEffects(g,s.due.depth,step(s,{stage:"pay",cards:[]}));
 }
 function continuePayment(g:Game,s:SequenceState,a:Intervention,cards:number[]){
   const w=s.due,top=g.stack.at(-1);
@@ -144,7 +145,7 @@ function useName(g:Game,s:SequenceState,a:Repeat,action:Play){
   m.depth=g.stack.length;
   announce(g,s,a,a.cues[m.next++],[selected.card],targetsOf(selected),selected.as);
   commit(g,{actor:s.owner,card:selected.card,as:selected.as,target:selected.target,extra:selected.extra},false);
-  if(m.next<a.cues.length)g.stack.splice(m.depth,0,step(s,{stage:"recall"}));
+  if(m.next<a.cues.length)insertEffects(g,m.depth,step(s,{stage:"recall"}));
 }
 export function runSequence(g:Game,e:SequenceStep){
   const a=sequenceById(e.id),s=g.series?.find(x=>x.id===e.id&&x.owner===e.owner);

@@ -1,3 +1,4 @@
+import {yieldBetweenActions} from "./yield.ts";
 import {expect,test} from "nsh/test";
 import {encode,legalActions,newMatch,perspective,restoreAsync,submit,trySubmit} from "../engine/index.ts";
 import {wuBan} from "../content/wu-skill-library.ts";
@@ -38,6 +39,7 @@ test("13408 next phase first thunder Slash, second Slash remains dodgeable and d
   const first=submit(m,decide07(g,wuBan));
   expect(first.state.players[1].hp).toBe(g.players[1].hp-1);
   const second=submit(first,decide07(first.state,wuBan));
+  await yieldBetweenActions();
   const resumed=await restoreAsync(pilotIdentity(5,wuBan),encode(second));
   expect(resumed.state).toEqual(second.state);
   const dodge=legalActions(resumed.state).find(a=>a.type==="respond")!;

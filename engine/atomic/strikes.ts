@@ -1,3 +1,4 @@
+import { replaceEffect } from "./stack.ts";
 import {announceSkill,applyDraw,applyTake} from "./apply.ts";
 import {atom} from "./commands.ts";
 import type {Suit} from "../cards.ts";
@@ -95,7 +96,7 @@ export function strikeTiming(g:Game,u:Use,point:string){
 function bindTarget(g:Game,u:Use){
   const index=g.stack.findIndex(e=>e.kind==="target"&&e.use.strikeId===u.strikeId&&e.use.target===u.target);
   if(index<0)throw Error("Detached target");
-  g.stack[index]={kind:"target",use:u};
+  replaceEffect(g,index,{kind:"target",use:u});
 }
 function publish(g:Game,a:StrikeProgram,s:Listener,w:Target,branchId:string){
   announceSkill(g,atom.announce(s.owner,a.title,{versionKey:a.versionKey,

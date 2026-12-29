@@ -1,3 +1,4 @@
+import { enqueueEffects } from "./stack.ts";
 import {announceSkill,applyFlag,discardOwned} from "./apply.ts";
 import {atom} from "./commands.ts";
 import type {Game,Player,Option} from "../model.ts";
@@ -37,7 +38,7 @@ export function rewardReady(g:Game,p:Player){
 }
 export function finishScraps(g:Game){
   const actor=g.turn.seat,a=rewardReady(g,g.players[actor]);
-  if(a)g.stack.push({kind:"suit",program:a.id,stage:"reward",actor});
+  if(a)enqueueEffects(g,{kind:"suit",program:a.id,stage:"reward",actor});
 }
 export function chooseBenefit(g:Game,actor:number,seq:number,option:number|null){
   const p=g.players[actor],a=rewardReady(g,p);
@@ -45,7 +46,7 @@ export function chooseBenefit(g:Game,actor:number,seq:number,option:number|null)
   const [op,n,,branch]=a.options[option];
   applyFlag(g,atom.flag(a.key));
   announce(g,a,actor,branch);
-  g.stack.push(op==="draw"?atom.draw(actor,n):atom.heal(actor,n));
+  enqueueEffects(g,op==="draw"?atom.draw(actor,n):atom.heal(actor,n));
   return true;
 }
 export function suitForbidden(g:Game,p:Player,id:number){
@@ -89,7 +90,7 @@ export function paySuit(g:Game,actor:number,target:number,seq:number,card:number
   announce(g,a,actor,loss?a.when[5]:a.prohibit[4],target,card);
   if(loss){
     statusChange(g,actor,"penalizeSuit",card);
-    g.stack.push(atom.loseHp(target,loss));
+    enqueueEffects(g,atom.loseHp(target,loss));
   }
   const plays=legalActions({...g,prompt:{kind:"play",actor}});
   const available=playableHand(p.hand,plays.flatMap(x=>x.type==="play"&&!suitForbidden(g,p,x.card)?[x.card]:[]));

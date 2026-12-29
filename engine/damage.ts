@@ -1,3 +1,4 @@
+import { enqueueEffects, retainEffects } from "./atomic/stack.ts";
 import {suspend} from "./atomic/continuations.ts";
 import {applyFlag} from "./atomic/apply.ts";
 import {atom} from "./atomic/commands.ts";
@@ -39,7 +40,7 @@ export function heal(g: Game, p: Player, value: number) {
   if (!amount) return;
   const rescue = p.life === "dying";
   updateVitals(g,p,"heal",amount);
-  if (rescue && p.hp > 0) g.stack = g.stack.filter(e=>e.kind !== "rescue" || e.target !== p.seat);
+  if (rescue && p.hp > 0) retainEffects(g,e=>e.kind !== "rescue" || e.target !== p.seat);
   emit(g, { type: "heal", actor: p.seat, amount });
   if(g.rewards)recordRecovery(g);
   healthReactions(g,g.events.at(-1)!);
@@ -50,8 +51,8 @@ export function heal(g: Game, p: Player, value: number) {
   }
   dispatch(g,{point:"回复体力后",actor:p.seat,amount});
   if(g.scenario.training && has(p,"不屈") && p.fields?.length){
-    if(!rescue && p.hp<=0)g.stack.push(suspend.distress(p.seat,null));
-    g.stack.push({kind:"defiance",actor:p.seat,name:"移创"});
+    if(!rescue && p.hp<=0)enqueueEffects(g,suspend.distress(p.seat,null));
+    enqueueEffects(g,{kind:"defiance",actor:p.seat,name:"移创"});
   }
 }
 
@@ -69,7 +70,7 @@ export function distress(g:Game,p:Player,source:number|null) {
     if(p.hp>0) return;
   }
   if(g.scenario.training)sealRescue(g,p);
-  g.stack.push(suspend.rescue(source,p.seat,seatOrder(g,g.turn.seat)));
+  enqueueEffects(g,suspend.rescue(source,p.seat,seatOrder(g,g.turn.seat)));
   trace(g, { point: "濒死", actor: p.seat, target:source });
   if(g.scenario.training){allowRevival(g,p);brink(g,p)}
 }
@@ -148,15 +149,15 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
     const group = seatOrder(g, g.turn.seat).filter(s => g.players[s].linked);
     releaseChain(g,p,e.nature);
     for (const target of group.reverse()) {
-      if (target !== p.seat) g.stack.push({ ...e, target, damage: amount, spread: false, propagated: true, ignoreArmor: false });
+      if (target !== p.seat) enqueueEffects(g,{ ...e, target, damage: amount, spread: false, propagated: true, ignoreArmor: false });
     }
   }
   creditHit(g,e,p);
   if(g.scenario.training && e.counsel && e.source!=null && p.hp<=0)
-    g.stack.push({kind:"counsel",actor:e.source,name:"赏功",target:p.seat});
+    enqueueEffects(g,{kind:"counsel",actor:e.source,name:"赏功",target:p.seat});
   queuePoints(g,p,amount);
   onSlashDamage(g,e,amount);
-  g.stack.push(suspend.afterDamage(e,amount,hitSeq,counterSeq,injuryTicket));
+  enqueueEffects(g,suspend.afterDamage(e,amount,hitSeq,counterSeq,injuryTicket));
   if(g.contest) contestDamage(g,p,e.source,amount);
   if(g.scenario.training){damageTraits(g,e,amount);wounded(g,e,amount)}
   trace(g, { point: "扣减体力后", actor: p.seat, target: e.source, card: e.card, amount, nature: e.nature });

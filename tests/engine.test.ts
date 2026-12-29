@@ -1,3 +1,4 @@
+import {yieldBetweenActions} from "./yield.ts";
 import { expect, test } from "nsh/test";
 import { table } from "./table.ts";
 import { chooseBotAction } from "../engine/bot.ts";
@@ -339,15 +340,17 @@ test("invalid initial state is rejected before play", () => {
   expect(() => createGame({ ...table, seats: [{ team: 0, maxHp: 0 }] }, 1)).toThrow();
 });
 
-test("automated sessions maintain all zone invariants through victory and replay", () => {
+test("automated sessions maintain all zone invariants through victory and replay", async () => {
   for (const scenario of [table, fixture]) {
     let m = newMatch(scenario, 17);
     while (m.state.prompt && m.state.revision < 1000) {
+      if(m.state.revision%32===0)await yieldBetweenActions();
       checkState(m.state);
       m = submit(m, chooseBotAction(perspective(m.state, m.state.prompt.actor)));
     }
     checkState(m.state);
     expect(m.state.result).not.toBeNull();
+    await yieldBetweenActions();
     expect(restore(scenario, encode(m))).toEqual(m);
   }
 });

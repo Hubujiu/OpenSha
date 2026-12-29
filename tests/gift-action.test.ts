@@ -1,3 +1,4 @@
+import {yieldBetweenActions} from "./yield.ts";
 import {expect,test} from "nsh/test";
 import {encode,legalActions,restore,submit} from "../engine/index.ts";
 import {certify,command,project} from "../engine/kernel.ts";
@@ -57,7 +58,7 @@ test("all private continuations retain the original recipient and material prefi
   }
 });
 
-test("a zero draw still binds the refill response for one revision and survives a cold restore",()=>{
+test("a zero draw still binds the refill response for one revision and survives a cold restore",async()=>{
   const m=guoAt(1,65),s=project(m.state),[yes,no]=legalActions(m.state);
   const accepted=submit(m,yes),declined=submit(m,no);
   const t=project(accepted.state),u=project(declined.state);
@@ -70,6 +71,7 @@ test("a zero draw still binds the refill response for one revision and survives 
   expect(()=>certify(s,t,command(no))).toThrow();
   expect(()=>certify(s,u,command(yes))).toThrow();
   for(const match of [accepted,declined]){
+    await yieldBetweenActions();
     const loaded=restore(guoMode,encode(match));
     expect(loaded.state).toEqual(match.state);
     const after=submit(loaded,legalActions(loaded.state)[0]);

@@ -1,3 +1,4 @@
+import { enqueueEffects } from "../atomic/stack.ts";
 import {announceSkill,applyDraw,debitOwned} from "../atomic/apply.ts";
 import {atom} from "../atomic/commands.ts";
 import type { Game, Player } from "../model.ts";
@@ -117,10 +118,10 @@ export function contestDeath(g:Game,p:Player,source:Seat|null) {
   if(g.result!==null) return;
   const friend=friends[0];
   if(key==="stratagem" && living.length<=g.players.length-2 && !c.visible[c.leaders[0]])
-    g.stack.push({kind:"unveil",actor:c.leaders[0]});
-  if(friend && key==="pairs") g.stack.push({kind:"support",actor:friend.seat,amount:1,recover:false});
+    enqueueEffects(g,{kind:"unveil",actor:c.leaders[0]});
+  if(friend && key==="pairs") enqueueEffects(g,{kind:"support",actor:friend.seat,amount:1,recover:false});
   if(friend && (key==="landlord" || key==="allies" || key==="auction" || (key==="siege" && g.turn.round<3)))
-    g.stack.push({kind:"support",actor:friend.seat,amount:2,recover:true});
+    enqueueEffects(g,{kind:"support",actor:friend.seat,amount:2,recover:true});
   if(!killer) return;
   const commander=c.leaders.includes(killer.seat);
   switch(key) {
@@ -181,7 +182,7 @@ export function advanceContest(g:Game) {
     }
     const seat=c.order[c.cursor];
     if(g.players[seat].life!=="dead") {
-      g.stack.push({kind:"start",seat});
+      enqueueEffects(g,{kind:"start",seat});
       return;
     }
   }

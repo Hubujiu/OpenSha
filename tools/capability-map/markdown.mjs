@@ -97,7 +97,7 @@ function skillPage(m){
 
 function effectPage(m){
   const rows=m.effects.map(e=>[
-    code(e.kind),role[e.role]+' · '+routes[e.binding],e.shapes.length,e.meaning,verbs(e),list(e.backend),
+    code(e.kind),role[e.role]+' · '+routes[e.binding],code(e.contract.authority)+' / '+code(e.contract.scope),e.shapes.length,e.meaning,verbs(e),list(e.backend),
     site(e.runtimeDispatch[0]),e.producers.filter(p=>p.precision==='typed-effect').length]);
   const branches=m.effects.flatMap(e=>e.shapes.flatMap(shape=>shape.branches.map(b=>[
     code(e.kind+'.'+b.value),b.field,verbs(b),keyList(m,b.skills),list(b.rules?.map(r=>r.id)),
@@ -105,7 +105,8 @@ function effectPage(m){
       e.producers[shape.sites.factory[0][0]].payloads[shape.sites.factory[0][1]])])));
   return doc([...header('Effect、结构与分发'),
     '登记后端只列出明确绑定的原子操作。空白的后端仍有原生或宿主行为，可按最右侧分发位置核对。结构数按 TypeScript 联合成员去重，构造数只算有类型的位置。',
-    table(['Effect','类别与入口','结构','作用','能力','登记后端','执行分支','构造数'],rows),
+    '所有排程经过[统一队列](../../../engine/atomic/stack.ts)。入口列说明构造方法，权限列来自[逐类契约](../../../engine/atomic/effect-contracts.ts)，斜线后为适用场景。程序编号及结算义务见 JSON 的 `contract` 字段。',
+    table(['Effect','类别与入口','权限与场景','结构','作用','能力','登记后端','执行分支','构造数'],rows),
     '## 子步骤反查',
     '按名字、阶段或必要字段区分子步骤。位置指向承载该值的结构的一处构造依据。一个结构可允许多个值，该位置不保证实际走到每一个值。程序列只列带阶段选择器的规则。全部结构、字段类型、次级参数和其他位置可在离线报告中查阅。',
     table(['子步骤','字段','能力','关联技能','程序','结构依据'],branches)]);

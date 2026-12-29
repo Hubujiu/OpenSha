@@ -1,3 +1,4 @@
+import { enqueueEffects } from "./atomic/stack.ts";
 import {suspend} from "./atomic/continuations.ts";
 import {reserveUse,payReservedUse} from "./atomic/materials.ts";
 import {hostStatus} from "./atomic/status-boundaries.ts";
@@ -74,7 +75,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
     u.element=choices[resolveQuery(g,{point:"@nature",actor,target:null,name:c.name,family:c.family??"",
       amount:choices.indexOf(e.nature),card:null},0,2)];
   }
-  if (active) g.stack.push({ kind: "resume" });
+  if (active) enqueueEffects(g,{ kind: "resume" });
   const ask=g.expansion && expandUse(g,u);
   if (e.kind === "wine" && !u.rescuing) {
     if(g.turn.drank && rankFree(g,p,card))u.extraDrink=true;
@@ -111,9 +112,9 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   const silver = payer !== g.turn.seat && item(g,owner,"weapon") === "银月枪" && physical.length > 0 &&
     physical.every(id => (prepaid || owner.hand.includes(id)) && isBlack(printed(g,owner,id)));
   const release=recordSuit(g,u);
-  if(release)g.stack.push(release);
+  if(release)enqueueEffects(g,release);
   const reservation=prepaid?null:reserveUse(g,payer,physical);
-  for(const id of physical)g.stack.push(suspend.settle(id));
+  for(const id of physical)enqueueEffects(g,suspend.settle(id));
   if(g.scenario.training){
     afterPledge(g,p,physical);
     if(recordFamily(g,p,u)){
@@ -127,8 +128,8 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   if(g.useRecord && e.kind==="attack" && e.aim==="other")openCapture(g,u);
   if(g.strikes)u.strikeId=++g.strikes.serial;
   const useStart=g.stack.length;
-  g.stack.push({ kind: "time", point: useTimings[11], use: u });
-  if (e.kind === "wine" && !u.rescuing && !u.extraDrink) g.stack.push({kind:"closeDrink"});
+  enqueueEffects(g,{ kind: "time", point: useTimings[11], use: u });
+  if (e.kind === "wine" && !u.rescuing && !u.extraDrink) enqueueEffects(g,{kind:"closeDrink"});
   const selected=targets(g,u);
   const list=g.scenario.training ? selected.filter(t=>eligible(g,u,def(g,u),t)) : selected;
   if(list.length>1 && (g.strikes || g.players.some(t=>reactionFor("targeted",t.general?.versionKey))))u.chosen=list.slice();
@@ -139,11 +140,11 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
     for (const _ of list) {
       const [id]=reservePile(g,"market");
       if(id===undefined)break;
-      g.stack.push(suspend.settle(id));
+      enqueueEffects(g,suspend.settle(id));
     }
   }
   fieldAfterUse(g,p,list);
-  if(ask)g.stack.push(ask);
+  if(ask)enqueueEffects(g,ask);
   else schedule(g,list.reverse().map(target=>({...u,target})));
   if(g.scenario.training){
     uponSelection(g,p,u,list);
@@ -153,8 +154,8 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
     fervor(g,p,u,list);
     if(e.kind==="attack" && e.aim==="other")seekAid(g,owner);
   }
-  if (silver) g.stack.push({ kind: "silver", actor: payer });
-  for (const point of useTimings.slice(0, 2).reverse()) g.stack.push({ kind: "time", point, use: u });
+  if (silver) enqueueEffects(g,{ kind: "silver", actor: payer });
+  for (const point of useTimings.slice(0, 2).reverse()) enqueueEffects(g,{ kind: "time", point, use: u });
   if(g.contest)adapt(g,owner,physical);
   if(g.scenario.training && has(owner,"急袭") && u.as==="顺手牵羊" && owner.fields?.includes(card))
     announceSkill(g,atom.announce(actor,"急袭"));
@@ -172,11 +173,11 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
 }
 
 function schedule(g:Game,reversed:Use[]){
-  for (const use of reversed) g.stack.push({ kind: "target", use });
+  for (const use of reversed) enqueueEffects(g,{ kind: "target", use });
   // Each chosen player gets a distinct target lifecycle. A trigger can
   // remove one player without losing the other targets or paying again.
   for (const point of useTimings.slice(2, 6).reverse()) {
-    for (const use of reversed) g.stack.push({ kind: "time", point, use });
+    for (const use of reversed) enqueueEffects(g,{ kind: "time", point, use });
   }
 }
 
@@ -212,12 +213,12 @@ export function beginTarget(g: Game, use: Use) {
   if(slash && g.scenario.training && indulge(g,use,t))return;
   if (slash && !use.checkedWeapon && !t.concealed && !g.players[actor].concealed && item(g,g.players[actor],"weapon") === "雌雄双股剑" &&
     t.general?.gender !== g.players[actor].general?.gender && g.players[actor].life === "alive") {
-    g.stack.push({ kind: "target", use: { ...use, checkedRedirect: true, checkedWeapon: true } });
+    enqueueEffects(g,{ kind: "target", use: { ...use, checkedRedirect: true, checkedWeapon: true } });
     pick(g, actor, "雌雄双股剑", [{ label: "发动", priority: 1, steps: [{ kind: "twin", source: actor, target: t.seat }] },
       { label: "放弃", steps: [] }]);
     return;
   }
-  g.stack.push({ kind: "time", point: useTimings[10], use }, { kind: "validate", use },
+  enqueueEffects(g,{ kind: "time", point: useTimings[10], use }, { kind: "validate", use },
     { kind: "time", point: useTimings[6], use });
 }
 
@@ -238,9 +239,9 @@ export function validateTarget(g: Game, use: Use) {
   }
   if (!use.insist && (counterable || use.judging) && allowsCounter(g,actor,target,def(g,use),use.judging)) {
     const seats = seatOrder(g, g.turn.seat).filter(s => g.scenario.identity || g.contest || s !== actor);
-    g.stack.push({ kind: "counter", use, cancelled: false, seats });
-  } else g.stack.push({ kind: "perform", use });
-  g.stack.push({ kind: "time", point: useTimings[7], use });
+    enqueueEffects(g,{ kind: "counter", use, cancelled: false, seats });
+  } else enqueueEffects(g,{ kind: "perform", use });
+  enqueueEffects(g,{ kind: "time", point: useTimings[7], use });
 }
 
 export function zoneOptions(g: Game, actor: Seat, target: Seat, obtain: boolean, includeDelays = true): Option[] {
@@ -264,7 +265,7 @@ export function zoneSelections(g:Game,actor:Seat,target:Seat,obtain:boolean,incl
 
 export function perform(g: Game, use: Use) {
   if (g.players[use.target!].life === "dead") return;
-  g.stack.push({ kind: "time", point: useTimings[9], use }, { kind: "apply", use },
+  enqueueEffects(g,{ kind: "time", point: useTimings[9], use }, { kind: "apply", use },
     { kind: "time", point: useTimings[8], use });
 }
 
@@ -280,7 +281,7 @@ export function applyCard(g: Game, u: Use) {
     return;
   }
   if (u.judging) {
-    g.stack.push({ kind: "judgeStart", judge: { actor: t.seat, reason: "delay", use: u } });
+    enqueueEffects(g,{ kind: "judgeStart", judge: { actor: t.seat, reason: "delay", use: u } });
     return;
   }
   switch (e.kind) {
@@ -294,11 +295,11 @@ export function applyCard(g: Game, u: Use) {
         nature: u.element??e.nature, ignoreArmor: (slash && weapon === "青釭剑") || ignoresArmor(g,actor,t.seat),
         needed: (slash?Math.max(responseCount(p,"evade"),g.scenario.training&&doubleDodge(p,t)?2:1):1)+Number(!!u.empowered),
         as: u.as, materials: u.materials };
-      if(u.insist || slash && u.unanswerable)g.stack.push({kind:"hit",attack:strike});
+      if(u.insist || slash && u.unanswerable)enqueueEffects(g,{kind:"hit",attack:strike});
       else {
         const intercept=slash && eventRules(p,"beforeEvasion")[0];
         if(intercept)startEvent(g,{id:intercept.id,actor,strike});
-        else g.stack.push(strike);
+        else enqueueEffects(g,strike);
       }
       break;
     }
@@ -312,7 +313,7 @@ export function applyCard(g: Game, u: Use) {
     case "invasion":
     case "challenge":
       if(u.insist)answer(g,{kind:"duel",actor:t.seat,source:actor,card,invasion:e.kind==="invasion"},null);
-      else g.stack.push(atom.duel(actor,t.seat,e.kind==="challenge"?responseCount(p,"duel"):1,
+      else enqueueEffects(g,atom.duel(actor,t.seat,e.kind==="challenge"?responseCount(p,"duel"):1,
         ["card",card,e.kind==="invasion"]));
       break;
     case "massHeal": applyHeal(g,atom.heal(t.seat,1)); break;
@@ -330,7 +331,7 @@ export function applyCard(g: Game, u: Use) {
     case "borrow": {
       const request={kind:"borrow" as const,actor:t.seat,source:actor,target:u.extra![0]};
       if(u.insist)answer(g,request,null);
-      else g.stack.push(request);
+      else enqueueEffects(g,request);
       break;
     }
     case "status":

@@ -1,3 +1,4 @@
+import { enqueueEffects } from "./atomic/stack.ts";
 import {ruleEdition} from "../content/identity-pool.ts";
 import {suspend} from "./atomic/continuations.ts";
 import {enterProcessing,finishProcessing} from "./atomic/materials.ts";
@@ -41,8 +42,8 @@ export function ask(g: Game, q: Response) {
 export function requestHelp(g: Game, request: Request, seats: number[]) {
   if (g.players[request.actor].life === "dead") return;
   const [actor, ...rest] = seats;
-  if (actor !== undefined) g.stack.push({ kind: "assist", actor, request, rest });
-  else if (request.kind === "evade" && request.attack.helpOffered) g.stack.push(request.attack);
+  if (actor !== undefined) enqueueEffects(g,{ kind: "assist", actor, request, rest });
+  else if (request.kind === "evade" && request.attack.helpOffered) enqueueEffects(g,request.attack);
   else if (request.kind !== "lordAttack") ask(g, { ...request, called: true });
 }
 
@@ -59,13 +60,13 @@ export function assist(g: Game, q: Assist) {
 
 function defended(g: Game, q: Defense) {
   if (q.kind === "evade") {
-    if ((q.attack.needed ?? 1) > 1) g.stack.push({ ...q.attack, needed: q.attack.needed!-1, helpOffered: false });
-    else g.stack.push({ kind: "miss", attack: q.attack });
+    if ((q.attack.needed ?? 1) > 1) enqueueEffects(g,{ ...q.attack, needed: q.attack.needed!-1, helpOffered: false });
+    else enqueueEffects(g,{ kind: "miss", attack: q.attack });
   } else if (q.kind === "duel") {
     const owed=q.needed??1;
-    if(owed>1)g.stack.push(atom.duel(q.source,q.actor,owed-1,["reply",q.card]));
+    if(owed>1)enqueueEffects(g,atom.duel(q.source,q.actor,owed-1,["reply",q.card]));
     else if(!q.invasion)
-      g.stack.push(atom.duel(q.actor,q.source,responseCount(g.players[q.actor],"duel"),["reply",q.card]));
+      enqueueEffects(g,atom.duel(q.actor,q.source,responseCount(g.players[q.actor],"duel"),["reply",q.card]));
   }
 }
 
@@ -88,7 +89,7 @@ export function answer(g: Game, q: Response, reply: Reply | null,prepaid=false) 
   if (q.kind === "rescue") {
     // A rescue is a card use, with the same trigger windows as a proactive
     // use. An outstanding rescue continues only if the patient is still dying.
-    g.stack.push(suspend.rescue(q.source,q.target,q.rest,actor));
+    enqueueEffects(g,suspend.rescue(q.source,q.target,q.rest,actor));
     commit(g,{actor,card:reply.card,as:reply.as,materials:reply.materials,target:q.target,rescuing:true},false,actor,false,prepaid);
     return;
   }
@@ -119,8 +120,8 @@ export function answer(g: Game, q: Response, reply: Reply | null,prepaid=false) 
   const silver = actor !== g.turn.seat && item(g,p,"weapon") === "银月枪" && costs.length > 0 &&
     costs.every(id => (prepaid || p.hand.includes(id)) && isBlack(printed(g,p,id)));
   dispatch(g,{point:"打出后",actor,card:reply.card,as:reply.as});
-  g.stack.push({kind:"resolveReply",prompt:q,reply});
-  if (silver) g.stack.push({ kind:"silver",actor });
+  enqueueEffects(g,{kind:"resolveReply",prompt:q,reply});
+  if (silver) enqueueEffects(g,{ kind:"silver",actor });
   if(g.contest)adapt(g,p,costs);
   if(!prepaid)enterProcessing(g,actor,"response",costs);
   emit(g, { type: "respond", actor, card: reply.card, as: reply.as }); observeCard(g);
@@ -139,16 +140,16 @@ export function resolveReply(g: Game, q: Response, reply: Reply | null) {
   const costs = reply ? reply.materials ?? [reply.card] : [];
   switch (q.kind) {
     case "assist":
-      if (reply) g.stack.push({ kind: "helped", request: q.request });
-      else g.stack.push({ kind: "request", request: q.request, seats: q.rest });
+      if (reply) enqueueEffects(g,{ kind: "helped", request: q.request });
+      else enqueueEffects(g,{ kind: "request", request: q.request, seats: q.rest });
       break;
     case "evade":
-      if (!reply) g.stack.push({ kind: "hit", attack: q.attack });
+      if (!reply) enqueueEffects(g,{ kind: "hit", attack: q.attack });
       else defended(g,q);
       break;
     case "borrow": {
       const card = p.equipment.weapon;
-      if (card != null) g.stack.push(atom.take(q.source,actor,card,true));
+      if (card != null) enqueueEffects(g,atom.take(q.source,actor,card,true));
       break;
     }
     case "duel":
@@ -156,12 +157,12 @@ export function resolveReply(g: Game, q: Response, reply: Reply | null) {
         const bonus = !q.invasion && q.source===g.turn.seat?turnBonus(g.turn.flags,"duel"):0;
         const source=q.invasion && g.scenario.training ? dealer(g,q.source,q.card) : q.source;
         if(g.scenario.training && !q.invasion)wonClash(g,q.source,actor);
-        g.stack.push(atom.damage(source,actor,1+bonus,"normal",false,["duel",q.card,q.invasion]));
+        enqueueEffects(g,atom.damage(source,actor,1+bonus,"normal",false,["duel",q.card,q.invasion]));
       } else defended(g,q);
       break;
     case "counter": {
       if (!reply) {
-        g.stack.push({ kind: "counter", use: q.use, cancelled: q.cancelled, seats: q.rest, chain: q.chain });
+        enqueueEffects(g,{ kind: "counter", use: q.use, cancelled: q.cancelled, seats: q.rest, chain: q.chain });
         return;
       }
       const chain = q.chain ?? [];
@@ -170,19 +171,19 @@ export function resolveReply(g: Game, q: Response, reply: Reply | null) {
       if(release)use.afterUse=release;
       if(g.scenario.training && recordFamily(g,p,use))use.study=true;
       const seats = counterable(g,actor,use.target,def(g,use)) ? seatOrder(g, g.turn.seat).filter(s => s !== actor) : [];
-      g.stack.push({ kind: "counter", use: q.use, cancelled: rule("toggle", Number(q.cancelled)) === 1, seats, chain: [...chain, use] });
+      enqueueEffects(g,{ kind: "counter", use: q.use, cancelled: rule("toggle", Number(q.cancelled)) === 1, seats, chain: [...chain, use] });
       if(g.scenario.training)wisdom(g,p,use);
-      for (const point of useTimings.slice(2, 8).reverse()) g.stack.push({ kind: "time", point, use });
-      for (const point of useTimings.slice(0, 2).reverse()) g.stack.push({ kind: "time", point, use });
+      for (const point of useTimings.slice(2, 8).reverse()) enqueueEffects(g,{ kind: "time", point, use });
+      for (const point of useTimings.slice(0, 2).reverse()) enqueueEffects(g,{ kind: "time", point, use });
       return;
     }
     case "rescue": {
-      g.stack.push(suspend.rescue(q.source,q.target,q.rest));
+      enqueueEffects(g,suspend.rescue(q.source,q.target,q.rest));
       break;
     }
   }
   if(g.scenario.training && reply?.as==="闪" && costs.length===2 && has(p,"龙魂"))
-    g.stack.push({kind:"blackPair",actor});
+    enqueueEffects(g,{kind:"blackPair",actor});
   if(lastPhysicalReply(g,q,reply))return;
   finishProcessing(g,"release",costs);
 }
@@ -195,17 +196,17 @@ export function followCounter(g: Game, e: Extract<Effect, { kind: "counter" }>) 
   }
   // Resolve the last counter first. Until that point every earlier counter
   // stays in the processing zone and cannot be drawn by a nested skill.
-  g.stack.push(e.cancelled ? { kind: "cancel", use: e.use } : { kind: "perform", use: e.use });
+  enqueueEffects(g,e.cancelled ? { kind: "cancel", use: e.use } : { kind: "perform", use: e.use });
   const chain = e.chain ?? [];
   for (let i = 0; i < chain.length; i++) {
     const use = chain[i];
-    if(use.afterUse)g.stack.push(use.afterUse);
-    for (const card of use.materials ?? [use.card]) g.stack.push(suspend.settle(card));
+    if(use.afterUse)enqueueEffects(g,use.afterUse);
+    for (const card of use.materials ?? [use.card]) enqueueEffects(g,suspend.settle(card));
     if(g.scenario.training && use.as==="无懈可击" && use.materials?.length===2 && has(g.players[use.actor],"龙魂"))
-      g.stack.push({kind:"blackPair",actor:use.actor});
+      enqueueEffects(g,{kind:"blackPair",actor:use.actor});
     if(g.scenario.training)afterUse(g,use);
-    for (const point of useTimings.slice(10).reverse()) g.stack.push({ kind: "time", point, use });
-    if ((chain.length - i) % 2 === 0) g.stack.push({ kind: "cancel", use });
-    else for (const point of useTimings.slice(8,10).reverse()) g.stack.push({ kind: "time", point, use });
+    for (const point of useTimings.slice(10).reverse()) enqueueEffects(g,{ kind: "time", point, use });
+    if ((chain.length - i) % 2 === 0) enqueueEffects(g,{ kind: "cancel", use });
+    else for (const point of useTimings.slice(8,10).reverse()) enqueueEffects(g,{ kind: "time", point, use });
   }
 }

@@ -1,3 +1,4 @@
+import { enqueueEffects, retainEffects } from "../atomic/stack.ts";
 import type { Seat,Slot } from "../cards.ts";
 import type { Action,Game,Option,Player } from "../model.ts";
 import {loanOptions} from "./acquisition.ts";
@@ -52,9 +53,9 @@ export function afterInjury(g:Game,hit:Hit) {
   if(source==null || source===target)return;
   const p=g.players[source],t=g.players[target];
   if(has(p,"夺锐") && !p.seized && !deferred(g).length && source===g.turn.seat && g.turn.phase==="play")
-    g.stack.push({kind:"seizure",window:{owner:source,target,cause:"夺锐"}});
+    enqueueEffects(g,{kind:"seizure",window:{owner:source,target,cause:"夺锐"}});
   if(has(t,"止啼") && t.disabled?.length)
-    g.stack.push({kind:"seizure",window:{owner:target,target:source,cause:"受伤"}});
+    enqueueEffects(g,{kind:"seizure",window:{owner:target,target:source,cause:"受伤"}});
 }
 
 /** Only an actual comparison win or the last unanswered duel request
@@ -62,7 +63,7 @@ export function afterInjury(g:Game,hit:Hit) {
 export function wonClash(g:Game,owner:Seat,target:Seat,cards:readonly number[]=[]) {
   if(owner===target || !has(g.players[owner],"止啼"))return;
   (g.clashes??=[]).push({owner,target,cards});
-  g.stack.push({kind:"seizure",window:{owner,target,cause:cards.length?"拼点":"决斗"}});
+  enqueueEffects(g,{kind:"seizure",window:{owner,target,cause:cards.length?"拼点":"决斗"}});
 }
 
 function choices(g:Game,w:Window):Option[] {
@@ -107,7 +108,7 @@ export function seizure(g:Game,e:Seizure) {
         !slots.includes(slot) || p.disabled?.includes(slot)))throw Error("Invalid seizure cost");
     // Stack order matters. An acquired 枭姬 or 淑慎 cannot react
     // retroactively to this price or its 白银狮子 recovery.
-    g.stack.push({kind:"seizure",grant:{owner:p.seat,target:t.seat,skill}});
+    enqueueEffects(g,{kind:"seizure",grant:{owner:p.seat,target:t.seat,skill}});
     if(slot!==null)closeSlots(g,p,[slot]);
   }else{
     if(!slot || !p.disabled?.includes(slot) || skill)throw Error("Expected closed slot");
@@ -122,7 +123,7 @@ export function returnSkill(g:Game,seat?:Seat) {
   if(!loan)return;
   const {target,owner}=loan,p=g.players[owner];
   if(seat!==undefined && seat!==target && !(seat===p.seat && (p.life==="dead" || p.silenced)))return;
-  if(pending)g.stack=g.stack.filter(e=>!(e.kind==="seizure" && "grant" in e));
+  if(pending)retainEffects(g,e=>!(e.kind==="seizure" && "grant" in e));
   delete g.players[target].withheld;
   delete p.seized;
 }

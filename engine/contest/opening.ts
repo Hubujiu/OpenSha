@@ -1,3 +1,4 @@
+import { enqueueEffects } from "../atomic/stack.ts";
 import {hostStatus} from "../atomic/status-boundaries.ts";
 import {applyDraw} from "../atomic/apply.ts";
 import {hostCards,redrawEligible} from "../atomic/card-boundaries.ts";
@@ -153,10 +154,10 @@ export function chooseContest(g:Game,actor:Seat,index:number) {
       key==="auction"?auction(c.offers).firstCards:plan.firstCards;
     applyDraw(g,atom.draw(q.seat,i===0 ? first : i===seats.length-1 ? plan.lastCards : g.scenario.initialHand));
   }
-  g.stack.push({kind:"start",seat:g.first});
+  enqueueEffects(g,{kind:"start",seat:g.first});
   for(let i=seats.length-1;i>=0;i--) {
     const s=seats[i];
     if(redrawEligible(g,s))
-      g.stack.push({kind:"redraw",actor:s});
+      enqueueEffects(g,{kind:"redraw",actor:s});
   }
 }

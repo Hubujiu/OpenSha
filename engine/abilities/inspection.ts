@@ -1,3 +1,4 @@
+import { enqueueEffects } from "../atomic/stack.ts";
 import {claimProcessing,discardOwned} from "../atomic/apply.ts";
 import type { Seat } from "../cards.ts";
 import type { Game,Option,Player } from "../model.ts";
@@ -36,7 +37,7 @@ export function inspection(g:Game,e:Inspection) {
   switch(e.name){
     case "涉猎":{
       const cards=reservePile(g,"reveal",5,actor);
-      if(cards.length)g.stack.push({kind:"inspection",name:"分色",actor,cards,picked:[]});
+      if(cards.length)enqueueEffects(g,{kind:"inspection",name:"分色",actor,cards,picked:[]});
       break;
     }
     case "分色":{

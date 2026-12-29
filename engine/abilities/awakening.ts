@@ -1,3 +1,4 @@
+import { enqueueEffects } from "../atomic/stack.ts";
 import {atom} from "../atomic/commands.ts";
 /** The spent log is append-only. Derived skills can be reconstructed from
  * it and the initial loadout, without a second mutable set of powers. */
@@ -26,14 +27,14 @@ function eligible(p:Player,name:string,kind:number,n:number,bound=0) {
 export function legacyPhase(g:Game,p:Player,phase:Phase){
   const actor=p.seat;
   if(phase==="prepare"){
-    if(eligible(p,"志继",0,p.hand.length))g.stack.push({kind:"legacy",actor,name:"志继"});
-    if(eligible(p,"魂姿",1,p.hp))g.stack.push({kind:"legacy",actor,name:"魂姿"});
-    if(eligible(p,"凿险",2,p.fields?.length??0))g.stack.push({kind:"legacy",actor,name:"凿险"});
+    if(eligible(p,"志继",0,p.hand.length))enqueueEffects(g,{kind:"legacy",actor,name:"志继"});
+    if(eligible(p,"魂姿",1,p.hp))enqueueEffects(g,{kind:"legacy",actor,name:"魂姿"});
+    if(eligible(p,"凿险",2,p.fields?.length??0))enqueueEffects(g,{kind:"legacy",actor,name:"凿险"});
     if(isCaptain(g,p) && eligible(p,"若愚",3,p.hp,Math.min(...others(g,p).map(t=>t.hp))))
-      g.stack.push({kind:"legacy",actor,name:"若愚"});
+      enqueueEffects(g,{kind:"legacy",actor,name:"若愚"});
   }
   if(phase==="end" && g.turn.flags.includes("尽置底") && learned(p,"观星"))
-    g.stack.push({kind:"legacy",actor,name:"观星"});
+    enqueueEffects(g,{kind:"legacy",actor,name:"观星"});
 }
 
 export function challengeLord(g:Game,p:Player){
@@ -56,14 +57,14 @@ export function fervor(g:Game,p:Player,u:Use,targets:readonly Seat[]) {
   if(face.effect.kind!=="challenge" && !(face.effect.kind==="attack" && face.effect.aim==="other" &&
       cost.length && cost.every(id=>!isBlack(printed(g,p,id)))))return;
   for(const target of targets)if(target!==u.actor && has(g.players[target],"激昂"))
-    g.stack.push({kind:"legacy",actor:target,name:"激昂"});
-  if(has(p,"激昂"))g.stack.push({kind:"legacy",actor:u.actor,name:"激昂"});
+    enqueueEffects(g,{kind:"legacy",actor:target,name:"激昂"});
+  if(has(p,"激昂"))enqueueEffects(g,{kind:"legacy",actor:u.actor,name:"激昂"});
 }
 
 export function seekAid(g:Game,p:Player) {
   if(p.seat===g.turn.seat || p.general?.faction!=="蜀" || g.turn.flags.includes("援军"))return;
   const t=others(g,p).find(q=>isCaptain(g,q) && learned(q,"激将"));
-  if(t)g.stack.push({kind:"legacy",actor:p.seat,name:"激将",target:t.seat});
+  if(t)enqueueEffects(g,{kind:"legacy",actor:p.seat,name:"激将",target:t.seat});
 }
 export function indulge(g:Game,u:Use,t:Player){
   const p=g.players[u.actor];
@@ -74,7 +75,7 @@ export function indulge(g:Game,u:Use,t:Player){
     steps:[discardOne(p.seat,card),{kind:"target",use:{...u,taxed:true}}]}));
   const cancel:Effect={kind:"time",point:"使用结算结束时",use:u};
   if(opts.length)pick(g,p.seat,"享乐 · 追加基本牌",[...opts,{label:"此杀无效",steps:[cancel]}]);
-  else g.stack.push(cancel);
+  else enqueueEffects(g,cancel);
   return true;
 }
 
@@ -95,7 +96,7 @@ export function legacy(g:Game,e:Legacy) {
     case "魂姿":
       if(eligible(p,name,1,p.hp)){
         announce(g,actor,name);spendOnce(p,name);
-        g.stack.push(job(actor,"英魂"),lower(actor));
+        enqueueEffects(g,job(actor,"英魂"),lower(actor));
       }
       break;
     case "凿险":
@@ -108,11 +109,11 @@ export function legacy(g:Game,e:Legacy) {
         announce(g,actor,name);spendOnce(p,name);
         grow(g,p);
         emit(g,{type:"gainMaxHp",actor,amount:1});
-        g.stack.push(healOne(actor));
+        enqueueEffects(g,healOne(actor));
       }
       break;
     case "观星":
-      if(learned(p,e.name))g.stack.push({kind:"skill",actor,name});
+      if(learned(p,e.name))enqueueEffects(g,{kind:"skill",actor,name});
       break;
     case "激昂":offer(g,actor,name,[drawN(actor,1)]);break;
     case "放权":{
@@ -135,7 +136,7 @@ export function legacy(g:Game,e:Legacy) {
       if(spent(t,"魂姿"))pick(g,t.seat,"制霸 · 应战",[
         {label:"拼点",priority:1,steps:[duel]},{label:"拒绝",steps:[]},
       ]);
-      else g.stack.push(duel);
+      else enqueueEffects(g,duel);
       break;
     }
     case "纳牌":{

@@ -1,3 +1,5 @@
+import {auditEffectPort} from './effect-port.mjs';
+import {effectContracts} from '../../engine/atomic/effect-contracts.ts';
 import {fileURLToPath} from 'node:url';
 import {ts, sourceFile, sourceKey, sourceFiles, makeProgram, staticValue, variable, location, visit, literalStrings} from './ast.mjs';
 import {physicalInventory} from './physical-sites.mjs';
@@ -319,6 +321,22 @@ export function auditHosts(root) {
   const names = new Set(staticValue(variable(registry,'definitions').initializer,universe.checker).map(x=>x.operation));
   const installed = installedBindings(program,root,collectSkills(program,root,files),names);
   const report=scanHosts(program,root,files,universe,names,installed);
+  // Constructor classification remains independent of scheduling authority.
+  const audited=auditEffectPort(program,root,files);
+  report.port=audited.entries;
+  report.summary.port=audited.sites;
+  if(audited.sites.popEffect!==2 || !audited.sites.enqueueEffects || !audited.sites.peekEffect)
+    throw Error('Missing game dispatcher or terminal unwind');
+  const contracts=new Map(effectContracts.map(c=>[c.kind,c]));
+  if(contracts.size!==universe.byKind.size || contracts.size!==effectContracts.length)
+    throw Error('Effect contract inventory differs from runtime union');
+  for(const route of report.effectRoutes){
+    const contract=contracts.get(route.kind);
+    if(!contract || (route.route==='registered')!==Boolean(contract.command))
+      throw Error('Missing or inconsistent authority for '+route.kind);
+    route.contract=contract;
+  }
+  report.summary.routes.authority=count(effectContracts,'authority');
   const {missingDispatch,missingProducer}=report.summary.routes;
   if (missingDispatch.length||missingProducer.length)
     throw Error('Missing live scheduler evidence '+JSON.stringify({missingDispatch,missingProducer}));

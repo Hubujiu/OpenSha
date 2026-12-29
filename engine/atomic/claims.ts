@@ -1,3 +1,4 @@
+import { enqueueEffects } from "./stack.ts";
 import {suspend} from "./continuations.ts";
 import {announceSkill,applyDraw,claimProcessing,discardOwned} from "./apply.ts";
 import {atom} from "./commands.ts";
@@ -59,7 +60,7 @@ export function queueReclaim(g:Game,p:Player,ticket:number|undefined){
   const a=reclaimFor(p.general?.versionKey);
   if(!a)throw Error("Unbound damage ticket");
   holds(g,p.seat,ticket);
-  g.stack.push(step(a,p.seat,{stage:"offer",ticket}));
+  enqueueEffects(g,step(a,p.seat,{stage:"offer",ticket}));
 }
 export function openMeters(g:Game){
   if(g.turn.number!==1||g.turn.phase!=="prepare")return;
@@ -100,7 +101,7 @@ function claimMaterials(g:Game,a:Reclaim,p:Player,e:ClaimStep){
     if(!values.includes(e.draw)||e.cards.length!==cards.length||cards.some((k,i)=>e.cards[i]!==k))
       throw Error("Expired recovery or partial materials");
     consumeTicket(g,actor,t.id,"accept");announce(g,a,actor,e.stage,e.draw,a.draw[3]);
-    g.stack.push(step(a,actor,{stage:"debitOffer"}));
+    enqueueEffects(g,step(a,actor,{stage:"debitOffer"}));
     for(const id of cards){claimProcessing(g,p.seat,id,"required");}
     if(e.draw)applyDraw(g,atom.draw(p.seat,e.draw));
     return;
@@ -126,7 +127,7 @@ export function offerComparison(g:Game,p:Player){
   if(!a||!entitled(g,p,a)||p.balance===undefined||g.turn.seat!==p.seat||g.turn.phase!=="play"||!otherHands(g,p).length)return false;
   const masks=priceSuits(a,p.balance,printed(g,p));
   if(!masks.length)return false;
-  g.stack.push({kind:"resume"});
+  enqueueEffects(g,{kind:"resume"});
   pick(g,p.seat,a.title+" · "+a.pay[4],masks.map<Option>(mask=>({
     label:suitBits(mask).map(i=>claimSuits[i]).join(" "),priority:1,steps:[step(a,p.seat,{stage:"pay",mask})]
   })).concat([omit]));
@@ -142,7 +143,7 @@ function compareSuits(g:Game,a:Contrast,p:Player,e:ClaimStep){
       throw Error("Invalid suit price");
     const paid=paymentCards(p.hand,printedSuits,e.mask);
     announce(g,a,actor,e.stage,e.mask,a.pay[5]);
-    g.stack.push(step(a,actor,{stage:"targets",paid}));discardGroup(g,p,paid);return;
+    enqueueEffects(g,step(a,actor,{stage:"targets",paid}));discardGroup(g,p,paid);return;
   }
   if(e.stage==="targets"){
     const targets=otherHands(g,p);
@@ -164,9 +165,9 @@ function compareSuits(g:Game,a:Contrast,p:Player,e:ClaimStep){
     }
     if(!choices.includes(e.suit))throw Error("Expired inspected suit");
     const ids=paymentCards(t.hand,suits,1<<e.suit),amount=comparePaid(a,e.paid.length,ids.length);
-    g.stack.push(step(a,actor,{stage:"creditOffer"}));
+    enqueueEffects(g,step(a,actor,{stage:"creditOffer"}));
     discardGroup(g,t,ids);announce(g,a,actor,e.stage,e.suit,amount?a.when[3]:"");
-    if(amount)g.stack.push(atom.damage(actor,t.seat,amount,"normal",false));
+    if(amount)enqueueEffects(g,atom.damage(actor,t.seat,amount,"normal",false));
     return;
   }
   const meter=reclaimFor(p.general?.versionKey),value=creditMeter(a,n);
@@ -199,7 +200,7 @@ function delegateHit(g:Game,a:Redirect,p:Player,e:ClaimStep){
   if(!eligible.length||e.target!==null&&!eligible.includes(e.target))throw Error("Expired delegation");
   if(e.target!==null)p.delegatedRound=g.turn.round;
   announce(g,a,p.seat,e.stage,e.target===null?0:e.target+1,e.target===null?"":a.resume[2]);
-  g.stack.push(suspend.applyDamage({...e.hit,target:e.target??p.seat},"redirect"));
+  enqueueEffects(g,suspend.applyDamage({...e.hit,target:e.target??p.seat},"redirect"));
 }
 
 const stageOwner:Record<Point["stage"],ClaimProgram["claimKind"]>={

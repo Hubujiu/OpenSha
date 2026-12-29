@@ -1,3 +1,4 @@
+import { enqueueEffects } from "../atomic/stack.ts";
 import { witness } from "./patterns.ts";
 import type { Seat,Suit } from "../cards.ts";
 import type { Game,Player,Use } from "../model.ts";
@@ -44,6 +45,6 @@ export function blackPair(g:Game,actor:Seat) {
 export function brink(g:Game,p:Player){
   if(has(p,"绝境")){
     announce(g,p.seat,"绝境");
-    g.stack.push(drawN(p.seat,1));
+    enqueueEffects(g,drawN(p.seat,1));
   }
 }

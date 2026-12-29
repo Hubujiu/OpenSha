@@ -1,3 +1,4 @@
+import { enqueueEffects } from "../atomic/stack.ts";
 import {applyFlag} from "../atomic/apply.ts";
 import {atom} from "../atomic/commands.ts";
 import type { Seat } from "../cards.ts";
@@ -55,7 +56,7 @@ export function offerStance(g:Game,p:Player,t:Player,u:Use) {
   const opts=defensive?[{label:"各摸一张",priority:1,steps:[show(actor,"拒战"),drawN(actor,1),drawN(target,1),flip]}]:
     zoneOptions(g,actor,target,true,false).map(o=>({...o,steps:[show(actor,"拒战"),...o.steps,flip]}));
   if(!opts.length)return false;
-  g.stack.push({kind:"target",use:{...u,stance:true}});
+  enqueueEffects(g,{kind:"target",use:{...u,stance:true}});
   pick(g,actor,defensive?"拒战 · 阳":"拒战 · 阴",[...opts,omit]);
   return true;
 }

@@ -1,3 +1,4 @@
+import { enqueueEffects } from "../atomic/stack.ts";
 import {atom} from "../atomic/commands.ts";
 import type { Seat } from "../cards.ts";
 import type { Game,Option,Player } from "../model.ts";
@@ -54,7 +55,7 @@ function chooseLine(g:Game,p:Player,chosen:readonly Seat[]){
       p.team===t.team?-1:2+Object.keys(t.equipment).length));
   }
   const confirm:Strategy={kind:"strategy",name:"列阵",actor,chosen};
-  if(!opts.length){g.stack.push(confirm);return}
+  if(!opts.length){enqueueEffects(g,confirm);return}
   if(chosen.length)opts.push({label:"确定",priority:1,steps:[confirm]});
   pick(g,actor,"绽火 · "+chosen.length+"/"+n,[...opts,omit]);
 }
@@ -66,7 +67,7 @@ function stripLine(g:Game,p:Player){
     const target=b.targets[b.next],t=g.players[target];
     (g.disarms??=[]).push(g.transfers.length);
     g.fireline={...b,next:b.next+1};
-    g.stack.push({kind:"strategy",actor,name:"卸甲"});
+    enqueueEffects(g,{kind:"strategy",actor,name:"卸甲"});
     // One simultaneous loss per seat. Finish triggered choices (including
     // a treasure's cargo and armor recovery) before inspecting the next.
     if(t.life==="alive")payment(g,cost(target,"绽火",Object.values(t.equipment)));
@@ -94,10 +95,10 @@ export function strategy(g:Game,e:Strategy){
       const {target}=e;
       g.stratagem={actor,kind:marks%2?"奇袭":"横置",targets:[target]};
       announce(g,actor,"摧克");
-      g.stack.push({kind:"strategy",actor,name:"追击"});
-      if(marks%2)g.stack.push(wounds(actor,target));
+      enqueueEffects(g,{kind:"strategy",actor,name:"追击"});
+      if(marks%2)enqueueEffects(g,wounds(actor,target));
       else{
-        g.stack.push({kind:"strategy",actor,name:"弃牌",target});
+        enqueueEffects(g,{kind:"strategy",actor,name:"弃牌",target});
         linkUp(g,g.players[target]);
       }
       break;
@@ -115,7 +116,7 @@ export function strategy(g:Game,e:Strategy){
       g.stratagem={actor,kind:"齐攻",targets};
       p.strategy=0;
       announce(g,actor,"摧克");
-      for(const target of targets.slice().reverse())g.stack.push(wounds(actor,target));
+      for(const target of targets.slice().reverse())enqueueEffects(g,wounds(actor,target));
       break;
     }
     case "绽火":chooseLine(g,p,e.chosen);break;
@@ -137,7 +138,7 @@ export function strategy(g:Game,e:Strategy){
           g.players[e.target].life!=="alive")throw Error("Invalid fire target");
       delete g.fireline;
       g.stratagem={actor,kind:"点火",targets:[e.target]};
-      g.stack.push(atom.damage(actor,e.target,1,"fire",true));
+      enqueueEffects(g,atom.damage(actor,e.target,1,"fire",true));
       break;
     }
   }

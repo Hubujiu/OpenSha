@@ -1,3 +1,4 @@
+import { enqueueEffects } from "../atomic/stack.ts";
 import {hostStatus} from "../atomic/status-boundaries.ts";
 import {applyDraw} from "../atomic/apply.ts";
 import {atom} from "../atomic/commands.ts";
@@ -38,7 +39,7 @@ export function chain(g:Game,e:LinkedEffect){
       p.yin=!yin;
       g.rotated=actor;
       announce(g,actor,e.name);
-      g.stack.push({kind:"chain",actor,name:"变色",yin},
+      enqueueEffects(g,{kind:"chain",actor,name:"变色",yin},
         yin?atom.loseMaxHp(actor,1):loseOne(actor));
       break;
     }
@@ -58,7 +59,7 @@ export function chain(g:Game,e:LinkedEffect){
     }
     case "横置":
       announce(g,actor,"结营");
-      g.stack.push({kind:"chain",actor,name:"同袍",chosen:[]});
+      enqueueEffects(g,{kind:"chain",actor,name:"同袍",chosen:[]});
       linkUp(g,g.players[e.target]);
       break;
     case "同袍":{
@@ -70,7 +71,7 @@ export function chain(g:Game,e:LinkedEffect){
           {...e,chosen:[...e.chosen,i]}],p.team===t.team?2:-1));
       }
       const steps=order.filter(i=>e.chosen.includes(i)).map(i=>drawN(i,1));
-      if(!opts.length){g.stack.push(...steps.reverse());return}
+      if(!opts.length){enqueueEffects(g,...steps.reverse());return}
       if(steps.length)opts.push({label:"完成",steps});
       pick(g,actor,"结营 · 选择摸牌角色",opts);
       break;

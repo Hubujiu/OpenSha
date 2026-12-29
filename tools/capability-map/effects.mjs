@@ -1,3 +1,4 @@
+import {effectContract} from '../../engine/atomic/effect-contracts.ts';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {atom,atomicContract} from '../../engine/atomic/commands.ts';
@@ -72,7 +73,9 @@ export function effectMap(inv,operations){
         evidence:links[i].direct.length?'typed-single':'typed-factory'};
     });
     index(reviewed,x=>x.id,'shape');
-    return {...row,role,meaning,concepts:distinct([...tags(verbs,kind),...reviewed.flatMap(s=>s.concepts)]),
+    const contract=effectContract(kind);
+    assert.equal(factories[0],contract.command,'Factory differs from queue authority '+kind);
+    return {...row,contract,role,meaning,concepts:distinct([...tags(verbs,kind),...reviewed.flatMap(s=>s.concepts)]),
       binding:factories.length?'command':protocols.length?'host-queue':'native',
       factories,protocols,backend:backend.map(x=>x.id),shapes:reviewed};
   });

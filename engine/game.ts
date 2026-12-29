@@ -1,3 +1,4 @@
+import { enqueueEffects, peekEffect, popEffect } from "./atomic/stack.ts";
 import {hostStatus} from "./atomic/status-boundaries.ts";
 import {requireResult} from "./atomic/projection.ts";
 import {atom} from "./atomic/commands.ts";
@@ -105,14 +106,14 @@ function begin(g: Game, seat: Seat, extra = false) {
   if(p.general?.versionKey)stagedPhase(g,p,"start");
   if(g.scenario.training)enterCamp(g,p);
   if(g.contest) beginContestTurn(g,p);
-  if (!extra) g.stack.push({ kind: "next", after: seat });
+  if (!extra) enqueueEffects(g,{ kind: "next", after: seat });
   atTurnClose(g);
   if(g.scenario.training)planPursuit(g);
-  if(g.masks?.owner===seat)g.stack.push({kind:"mask",actor:seat,name:"回合结束"});
-  if(g.camp?.holder===seat && g.camp.owner!==seat)g.stack.push({kind:"camp",actor:seat,collect:true});
-  if(g.scenario.training)g.stack.push({kind:"closeOrders",actor:seat});
+  if(g.masks?.owner===seat)enqueueEffects(g,{kind:"mask",actor:seat,name:"回合结束"});
+  if(g.camp?.holder===seat && g.camp.owner!==seat)enqueueEffects(g,{kind:"camp",actor:seat,collect:true});
+  if(g.scenario.training)enqueueEffects(g,{kind:"closeOrders",actor:seat});
   orderBoundary(g,seat);
-  if(g.scenario.training && has(p,"放权"))g.stack.push({kind:"legacy",actor:seat,name:"放权"});
+  if(g.scenario.training && has(p,"放权"))enqueueEffects(g,{kind:"legacy",actor:seat,name:"放权"});
   dispatch(g,{point:"回合结束时",actor:seat});
   if (p.faceDown) {
     statusChange(g,seat,"faceUp");
@@ -126,14 +127,14 @@ function begin(g: Game, seat: Seat, extra = false) {
   }
   // Stack order is the reverse of play order. A phase may place effects on
   // top, but it never needs to call another phase, even after a skipped turn.
-  for (const phase of [...phases].reverse()) g.stack.push({ kind: "phase", phase });
+  for (const phase of [...phases].reverse()) enqueueEffects(g,{ kind: "phase", phase });
   dispatch(g,{point:"回合开始时",actor:seat});
   if(g.notifiedRound!==g.turn.round){
     g.notifiedRound=g.turn.round;
     dispatch(g,{point:"轮次开始时",actor:seat,amount:g.turn.round});
   }
   if(g.turn.number===1)for(const actor of seatOrder(g,seat).reverse())dispatch(g,{point:"登场",actor});
-  if(g.masks?.owner===seat)g.stack.push({kind:"mask",actor:seat,name:"回合开始"});
+  if(g.masks?.owner===seat)enqueueEffects(g,{kind:"mask",actor:seat,name:"回合开始"});
 }
 
 function resume(g: Game) {
@@ -199,8 +200,8 @@ function enter(g: Game, phase: Phase, checked = false, query?:number) {
   if(phase==="prepare"||phase==="judge"||phase==="draw"){
     dispatch(g,{actor,point:phase==="prepare"?"准备阶段结束时":phase==="judge"?"判定阶段结束时":"摸牌阶段结束时"});
   }
-  if(phase==="draw" && g.scenario.training && has(p,"七星"))g.stack.push(matchCards(actor,"七星"));
-  g.stack.push({ kind: "phaseBody", phase });
+  if(phase==="draw" && g.scenario.training && has(p,"七星"))enqueueEffects(g,matchCards(actor,"七星"));
+  enqueueEffects(g,{ kind: "phaseBody", phase });
   requestGift(g,phase);
   postAtPlay(g,phase);
   scheduleThreshold(g,p,phase,"after");
@@ -226,11 +227,11 @@ function phaseBody(g: Game, phase: Phase) {
     case "prepare":
       offerGate(g,p);
       openVisit(g,p);
-      for(const row of eventRules(p,"prepare"))g.stack.push({kind:"skill",actor,name:row.key});
+      for(const row of eventRules(p,"prepare"))enqueueEffects(g,{kind:"skill",actor,name:row.key});
       break;
     case "judge":
       // The most recently attached delayed card resolves first.
-      for (const { card } of p.delays) g.stack.push({ kind: "judge", card });
+      for (const { card } of p.delays) enqueueEffects(g,{ kind: "judge", card });
       openClearing(g);
       break;
     case "draw": {
@@ -239,7 +240,7 @@ function phaseBody(g: Game, phase: Phase) {
       if (choices.length>1) g.prompt={kind:"pick",actor,title:"摸牌阶段 · 选择替代技能",options:[
         ...choices.map(name=>({label:name,steps:[{kind:"skill" as const,actor,name}]})),
         {label:"正常摸牌",steps:[atom.draw(actor,drawCount(g))]}]};
-      else if (choices.length) g.stack.push({ kind: "skill", actor, name:choices[0] });
+      else if (choices.length) enqueueEffects(g,{ kind: "skill", actor, name:choices[0] });
       else applyDraw(g,atom.draw(p.seat,drawCount(g)));
       break;
     }
@@ -269,6 +270,11 @@ function advance(g: Game) {
   while (!g.prompt && g.result === null) {
     if (++depth > 10000) throw new Error("Runaway effect loop");
     if(g.giftMarks?.length)followGifts(g);
+    // Only the reaction windows below inspect a job before popEffect.
+    // Avoid scanning unrelated bus programs and card payloads a third time.
+    const top=g.stack.at(-1),kind=top&&Object.getOwnPropertyDescriptor(top,"kind")?.value;
+    if(g.rewards||g.inspection||!kind||kind==="rescue"||kind==="phaseBody"||kind==="afterDamage")
+      peekEffect(g);
     if(g.rewards && g.stack.at(-1)?.kind!=="progress")rewardWindow(g);
     if(g.prompt)break;
     if(!g.prompt)damageOffer(g);
@@ -280,7 +286,7 @@ function advance(g: Game) {
     if(!g.prompt && g.stack.at(-1)?.kind==="phaseBody")releaseAll(g);
     if(!g.prompt && g.stack.at(-1)?.kind==="phaseBody")offerRecord(g);
     if(g.prompt)break;
-    const e = g.stack.pop();
+    const e = popEffect(g);
     if (!e) throw new Error("Missing continuation");
     if (e.kind === "resume" || e.kind === "phase" || e.kind === "phaseBody" || e.kind === "judge" || e.kind === "next") {
       checkOutcome(g);
@@ -302,14 +308,14 @@ function advance(g: Game) {
         if(g.giftMarks?.length)expireGifts(g);
         const extra = g.extraTurns.pop();
         if (extra !== undefined) {
-          g.stack.push(e, { kind: "start", seat: extra, extra: true });
+          enqueueEffects(g,e, { kind: "start", seat: extra, extra: true });
           break;
         }
         if(g.contest) {advanceContest(g);break;}
         const seat = seatOrder(g, e.after + 1)[0];
         const order = (s: Seat) => (s - g.first + g.players.length) % g.players.length;
         if (order(seat) <= order(e.after)) g.turn.round++;
-        g.stack.push({ kind: "start", seat });
+        enqueueEffects(g,{ kind: "start", seat });
         break;
       }
       case "extraTurn": enqueueTurn(g,e); break;
@@ -470,7 +476,7 @@ export function transition(previous: Game, input: Action) {
       if(g.scenario.training && action.name==="蛊惑"){beginBluff(g,q);break}
       if (q.kind === "evade" || q.kind === "duel" || q.kind === "borrow") {
         announceSkill(g,atom.announce(actor,action.name));
-        g.stack.push({ kind: "request", request: q, seats: assistants(g,q) });
+        enqueueEffects(g,{ kind: "request", request: q, seats: assistants(g,q) });
       } else {
         if(historyReady(g,actor,action.name)){
           if(!closeHistory(g,actor,action.name,g.revision,true))throw Error("Invalid closing action");
@@ -483,25 +489,25 @@ export function transition(previous: Game, input: Action) {
           break;
         }
         const r = activeRules(g,actor).find(r=>activeName(r.id) === action.name);
-        g.stack.push({kind:"resume"});
+        enqueueEffects(g,{kind:"resume"});
         if(askGather(g,g.players[actor],action.name))break;
         if(g.contest && contestActivation(g,actor,action.name)) break;
         if(g.scenario.training && startTalent(g,actor,action.name))break;
         if(g.scenario.training && action.name==="机捷"){
           applyFlag(g,atom.flag(action.name));
           announceSkill(g,atom.announce(actor,action.name));
-          g.stack.push({kind:"trait",actor,name:action.name});
+          enqueueEffects(g,{kind:"trait",actor,name:action.name});
           break;
         }
         if (r) {
           applyFlag(g,atom.flag(action.name));
           trace(g,{point:"主动发动",actor,amount:r.id});
-        } else g.stack.push({kind:"selectSkill",actor,name:action.name,cards:[],targets:[]});
+        } else enqueueEffects(g,{kind:"selectSkill",actor,name:action.name,cards:[],targets:[]});
       }
       break;
     case "choose":
       if (q.kind === "draft") chooseGeneral(g, actor, action.index);
-      else if (q.kind === "pick") g.stack.push(...[...q.options[action.index].steps].reverse());
+      else if (q.kind === "pick") enqueueEffects(g,...[...q.options[action.index].steps].reverse());
       break;
     case "play": {
       const use={actor,card:action.card,target:action.target,extra:action.extra,as:action.as,materials:action.materials};
@@ -511,7 +517,7 @@ export function transition(previous: Game, input: Action) {
     case "recast":
       if(g.scenario.training && g.scenario.cards[action.card].family==="装备")
         announceSkill(g,atom.announce(actor,"怀柔"));
-      g.stack.push({ kind: "resume" }, atom.draw(actor,1));
+      enqueueEffects(g,{ kind: "resume" }, atom.draw(actor,1));
       debitOwned(g,actor,action.card);
       emit(g, { type: "recast", actor, card: action.card });
       break;
@@ -522,7 +528,7 @@ export function transition(previous: Game, input: Action) {
       break;
     case "discard":
       if(g.scenario.training || distinctFor(g.players[actor].general?.versionKey))g.turn.scraps=[...g.turn.scraps??[],action.card];
-      g.stack.push({ kind: "resume" });
+      enqueueEffects(g,{ kind: "resume" });
       discardOwned(g,actor,action.card,true,"discard");
       oneDiscard(g,action.card);
       if(g.scenario.training)creditDiscard(g,g.players[actor]);

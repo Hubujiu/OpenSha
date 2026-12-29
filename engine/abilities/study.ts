@@ -1,3 +1,4 @@
+import { enqueueEffects } from "../atomic/stack.ts";
 import {applyFlag} from "../atomic/apply.ts";
 import {atom} from "../atomic/commands.ts";
 import type { Seat } from "../cards.ts";
@@ -27,11 +28,11 @@ export function recordFamily(g:Game,p:Player,u:Use){
   return true;
 }
 export function afterUse(g:Game,u:Use) {
-  if(u.study)g.stack.push({kind:"study",actor:u.actor,name:"恃才",cards:u.materials??[u.card]});
+  if(u.study)enqueueEffects(g,{kind:"study",actor:u.actor,name:"恃才",cards:u.materials??[u.card]});
 }
 function stackOrder(g:Game,actor:Seat,cards:number[]) {
   if(!placePile(g,"returnUse",cards))return;
-  g.stack.push(drawN(actor,1));
+  enqueueEffects(g,drawN(actor,1));
 }
 function top(actor:Seat,cards:number[]):Effect[]{
   return [show(actor,"恃才"),{kind:"study",actor,name:"置顶",remaining:cards,chosen:[]}];
@@ -54,7 +55,7 @@ export function study(g:Game,e:Study){
       p.yin=!p.yin;
       applyFlag(g,atom.flag(e.name));
       announce(g,actor,e.name);
-      g.stack.push({kind:"study",actor,name:"定色",count:3-n,cards:[]},drawN(actor,n));
+      enqueueEffects(g,{kind:"study",actor,name:"定色",count:3-n,cards:[]},drawN(actor,n));
       break;
     }
     case "定色":{
@@ -67,7 +68,7 @@ export function study(g:Game,e:Study){
         break;
       }
       if(e.cards.length===e.count)g.turn.suits=e.cards.map(id=>printed(g,p,id).suit);
-      g.stack.push(cost(actor,"成略",e.cards));
+      enqueueEffects(g,cost(actor,"成略",e.cards));
       break;
     }
     case "恃才":{

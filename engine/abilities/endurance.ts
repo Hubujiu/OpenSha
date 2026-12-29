@@ -1,3 +1,4 @@
+import { enqueueEffects } from "../atomic/stack.ts";
 import {applyFlag} from "../atomic/apply.ts";
 import {atom} from "../atomic/commands.ts";
 import type { CardId,Seat } from "../cards.ts";
@@ -36,7 +37,7 @@ export function creditDiscard(g:Game,p:Player){
 // for rescue and all replacement effects before either of them is offered.
 export function creditWound(g:Game,p:Player,n:number){
   gain(g,p,n);
-  if(ready(p))g.stack.push({kind:"endurance",actor:p.seat,name:"放逐"});
+  if(ready(p))enqueueEffects(g,{kind:"endurance",actor:p.seat,name:"放逐"});
 }
 
 export function tactics(g:Game,p:Player,out:string[]){
@@ -64,7 +65,7 @@ export function sealRescue(g:Game,patient:Player){
   const owner=g.players[g.turn.seat];
   if(!owner.finalBlow || !has(owner,"完杀") || owner.life==="dead")return;
   for(const p of g.players)if(p!==owner && p!==patient)p.pressure=(p.pressure??0)+1;
-  g.stack.push({kind:"endurance",actor:patient.seat,name:"解禁"});
+  enqueueEffects(g,{kind:"endurance",actor:patient.seat,name:"解禁"});
 }
 
 export function creditDeath(g:Game,victim:Player,source:Seat|null){
@@ -86,7 +87,7 @@ export function creditDeath(g:Game,victim:Player,source:Seat|null){
 // Looking up the holder now does not require it to be their turn.
 export function planPursuit(g:Game){
   const p=g.players.find(p=>p.general?.name===strategist && p.life!=="dead" && !p.silenced);
-  if(p)g.stack.push({kind:"endurance",actor:p.seat,name:"连破"});
+  if(p)enqueueEffects(g,{kind:"endurance",actor:p.seat,name:"连破"});
 }
 
 function pursue(g:Game,p:Player){
@@ -98,7 +99,7 @@ function decide(g:Game,p:Player,skill:EnduranceDecision){
   if(g.enduranceUse)throw Error("Duplicate strategic decision");
   if(skill==="连破"){
     if(!pursue(g,p))throw Error("Uncredited extra turn");
-    g.stack.push(atom.extraTurn(p.seat));
+    enqueueEffects(g,atom.extraTurn(p.seat));
     announce(g,p.seat,skill);
   }else{
     if(!ready(p))throw Error("Unpaid endurance");
@@ -130,7 +131,7 @@ export function endurance(g:Game,e:Endurance){
     if(!has(p,e.name) || spent(p,name) || (p.endurance??0)<4)return;
     spendOnce(p,name);
     announce(g,actor,name);
-    g.stack.push(atom.loseMaxHp(actor,1));
+    enqueueEffects(g,atom.loseMaxHp(actor,1));
     return;
   }
   if(e.name==="连破"){

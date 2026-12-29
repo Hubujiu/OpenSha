@@ -1,3 +1,4 @@
+import { enqueueEffects } from "../atomic/stack.ts";
 import { muted } from "./loadout.ts";
 import type { Seat } from "../cards.ts";
 import type { Game,Option,Player,Phase } from "../model.ts";
@@ -21,8 +22,8 @@ const equipment=(g:Game,id:number)=>g.scenario.cards[id].effect.kind==="equipmen
 
 export function stringsPhase(g:Game,p:Player,phase:Phase){
   if(!has(p,"箜声"))return;
-  if(phase==="prepare")g.stack.push({kind:"strings",actor:p.seat,name:"箜声"});
-  if(phase==="end")g.stack.push({kind:"strings",actor:p.seat,name:"取回"});
+  if(phase==="prepare")enqueueEffects(g,{kind:"strings",actor:p.seat,name:"箜声"});
+  if(phase==="end")enqueueEffects(g,{kind:"strings",actor:p.seat,name:"取回"});
 }
 
 function chooseCards(g:Game,p:Player,cards:readonly number[]){
@@ -48,7 +49,7 @@ export function strings(g:Game,e:Strings){
       const restore=p.fields?.filter(id=>!equipment(g,id));
       if(!restore?.length)return;
       announce(g,actor,"箜声");
-      g.stack.push({kind:"strings",actor,name:"托奏"});
+      enqueueEffects(g,{kind:"strings",actor,name:"托奏"});
       for(const card of restore)reclaim(g,p,card);
       break;
     }
@@ -69,13 +70,13 @@ export function strings(g:Game,e:Strings){
         return allowed(g,target,"@canUse",c) && (old==null || allowed(g,target,"@canReplace",g.scenario.cards[old]));
       });
       const next=(card:number):Strings=>({kind:"strings",actor,target,name:"使用",card});
-      if(!available.length)g.stack.push(loseOne(target));
-      else if(available.length===1)g.stack.push(next(available[0]));
+      if(!available.length)enqueueEffects(g,loseOne(target));
+      else if(available.length===1)enqueueEffects(g,next(available[0]));
       else pick(g,target,"箜声 · 依次装备",available.map(card=>({card,label:label(g,card),steps:[next(card)]})));
       break;
     }
     case "使用":
-      g.stack.push({kind:"strings",actor,name:"装备",target:e.target});
+      enqueueEffects(g,{kind:"strings",actor,name:"装备",target:e.target});
       commit(g,{actor:e.target,target:null,card:e.card},false,actor);
       break;
     case "良姻":{

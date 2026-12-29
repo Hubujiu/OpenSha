@@ -1,3 +1,4 @@
+import { enqueueEffects } from "../atomic/stack.ts";
 import {applyFlag} from "../atomic/apply.ts";
 import {atom} from "../atomic/commands.ts";
 import { wonClash } from "./seizure.ts";
@@ -59,27 +60,27 @@ export function activeTalents(g:Game,p:Player,out:string[]) {
 export function startTalent(g:Game,actor:number,name:string) {
   switch(name){
     case "无前":case "神愤":chooseRage(g,g.players[actor],name);return true;
-    case "极略 · 制衡":g.stack.push({kind:"endurance",name:"制衡",actor,cards:[]});return true;
-    case "极略 · 完杀":g.stack.push({kind:"endurance",name:"完杀",actor});return true;
-    case "雄乱":case "决堰":case "踞襄":g.stack.push({kind:"slots",name,actor});return true;
-    case "业炎":case "魄袭":g.stack.push({kind:"four",actor,name});return true;
-    case "审时":g.stack.push({kind:"counsel",actor,name});return true;
-    case "贞良":g.stack.push({kind:"writ",actor,name});return true;
-    case "清侧":g.stack.push({kind:"honor",actor,name});return true;
-    case "攻心":g.stack.push({kind:"inspection",actor,name});return true;
-    case "成略":g.stack.push({kind:"study",actor,name});return true;
-    case "绽火":g.stack.push({kind:"strategy",actor,name,chosen:[]});return true;
-    case "飞军":g.stack.push({kind:"provision",actor,name});return true;
+    case "极略 · 制衡":enqueueEffects(g,{kind:"endurance",name:"制衡",actor,cards:[]});return true;
+    case "极略 · 完杀":enqueueEffects(g,{kind:"endurance",name:"完杀",actor});return true;
+    case "雄乱":case "决堰":case "踞襄":enqueueEffects(g,{kind:"slots",name,actor});return true;
+    case "业炎":case "魄袭":enqueueEffects(g,{kind:"four",actor,name});return true;
+    case "审时":enqueueEffects(g,{kind:"counsel",actor,name});return true;
+    case "贞良":enqueueEffects(g,{kind:"writ",actor,name});return true;
+    case "清侧":enqueueEffects(g,{kind:"honor",actor,name});return true;
+    case "攻心":enqueueEffects(g,{kind:"inspection",actor,name});return true;
+    case "成略":enqueueEffects(g,{kind:"study",actor,name});return true;
+    case "绽火":enqueueEffects(g,{kind:"strategy",actor,name,chosen:[]});return true;
+    case "飞军":enqueueEffects(g,{kind:"provision",actor,name});return true;
     case "制霸":{
       const t=challengeLord(g,g.players[actor]);
       if(!t)throw Error("Missing captain");
-      g.stack.push({kind:"legacy",actor,name,target:t.seat},flag(name),show(actor,name));
+      enqueueEffects(g,{kind:"legacy",actor,name,target:t.seat},flag(name),show(actor,name));
       return true;
     }
-    case "直谏":case "挑衅":g.stack.push({kind:"control",actor,name});return true;
-    case "缔盟":g.stack.push({kind:"economy",actor,name});return true;
-    case "强袭":case "黄天":case "奇谋":case "乱武":g.stack.push(job(actor,name));return true;
-    case "天义":case "驱虎":g.stack.push({kind:"ability",actor,name});return true;
+    case "直谏":case "挑衅":enqueueEffects(g,{kind:"control",actor,name});return true;
+    case "缔盟":enqueueEffects(g,{kind:"economy",actor,name});return true;
+    case "强袭":case "黄天":case "奇谋":case "乱武":enqueueEffects(g,job(actor,name));return true;
+    case "天义":case "驱虎":enqueueEffects(g,{kind:"ability",actor,name});return true;
     default:return false;
   }
 }
@@ -105,10 +106,10 @@ function compareCards(g:Game,e:Faceoff) {
   const won=rule("rankWin",left,right);
   if(won)wonClash(g,actor,target,[card,other]);
   else if(right>left)wonClash(g,target,actor,[other,card]);
-  if(skill==="天义")g.stack.push(flag(won?"天义胜":"天义败"));
-  if(skill==="驱虎")g.stack.push(won?{kind:"ability",name:"引虎",actor,target}:wounds(target,actor));
-  if(skill==="制霸" && !won)g.stack.push({kind:"legacy",name:"纳牌",actor:target,cards:[card,other]});
-  if(skill==="烈刃" && won)g.stack.push({kind:"ability",name:"夺牌",actor,target});
+  if(skill==="天义")enqueueEffects(g,flag(won?"天义胜":"天义败"));
+  if(skill==="驱虎")enqueueEffects(g,won?{kind:"ability",name:"引虎",actor,target}:wounds(target,actor));
+  if(skill==="制霸" && !won)enqueueEffects(g,{kind:"legacy",name:"纳牌",actor:target,cards:[card,other]});
+  if(skill==="烈刃" && won)enqueueEffects(g,{kind:"ability",name:"夺牌",actor,target});
   // Both players have committed. Resolve both moves before dispatching
   // any reaction originating from the revealed cards.
   payment(g,cost(actor,skill,[card]));
@@ -129,7 +130,7 @@ function forceSlash(g:Game,actor:Seat) {
       options.push({label:label(g,card)+" → "+publicName(t),card,target,priority:p.team===t.team?-1:1,steps:[{kind:"launch",use}]});
     }
   }
-  if(!options.length)g.stack.push(loseOne(actor));
+  if(!options.length)enqueueEffects(g,loseOne(actor));
   else pick(g,actor,"乱武 · 攻击近邻",[...options,{label:"失去体力",steps:[loseOne(actor)]}]);
 }
 

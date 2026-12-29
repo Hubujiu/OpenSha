@@ -1,3 +1,4 @@
+import { enqueueEffects } from "./stack.ts";
 import {announceSkill,applyFlag,discardOwned} from "./apply.ts";
 import {atom} from "./commands.ts";
 import type {Game,GameEvent,Player,Option} from "../model.ts";
@@ -61,7 +62,7 @@ export function payForTrial(g:Game,actor:number,seq:number,card:number,target:nu
   openJudgment(g,a,actor,target,card);
   applyFlag(g,atom.flag(pendingSeat(a,target)));
   announce(g,a,actor,a.judge[3]);
-  g.stack.push({kind:"judgeStart",judge:{actor:target,source:actor,reason:"paidJudgment",program:a.id}});
+  enqueueEffects(g,{kind:"judgeStart",judge:{actor:target,source:actor,reason:"paidJudgment",program:a.id}});
   discardOwned(g,p.seat,card);
   return true;
 }
@@ -80,7 +81,7 @@ export function resolveTrial(g:Game,target:number,card:number,program=g.pendingJ
   if(win){
     announce(g,a,actor,a.reward[4]);
     applyFlag(g,atom.flag(excludeSeat(a,target)));
-    if(draw>0)g.stack.push(atom.draw(target,draw,["judgment",a.id]));
+    if(draw>0)enqueueEffects(g,atom.draw(target,draw,["judgment",a.id]));
   }else turnOnFailure(g,a,actor,card);
   return true;
 }
@@ -93,7 +94,7 @@ export function observeJudgment(g:Game,event:GameEvent){
     const a=orientationFor(p.general?.versionKey);
     if(!a||!ready(g,p,a)||!orientationEvent(a,event.type,event.active))continue;
     const ticket=reserveStatus(g,a,p.seat,event);
-    g.stack.push({kind:"judgment",program:a.id,actor:p.seat,stage:"status",seq:ticket.seq});
+    enqueueEffects(g,{kind:"judgment",program:a.id,actor:p.seat,stage:"status",seq:ticket.seq});
   }
 }
 function validTicket(g:Game,p:Player,a:Orientation,seq:number){
@@ -111,7 +112,7 @@ export function answerStatus(g:Game,owner:number,seq:number,accept:boolean){
   applyFlag(g,atom.flag(statusMark(a,seq)));
   if(accept){
     announce(g,a,owner,orientationEvent(a,t.kind,t.active)!);
-    g.stack.push(atom.draw(t.actor,statusGrant(a,accept),["status",owner,seq]));
+    enqueueEffects(g,atom.draw(t.actor,statusGrant(a,accept),["status",owner,seq]));
   }else consumeStatus(g,owner,seq,"decline");
   return true;
 }

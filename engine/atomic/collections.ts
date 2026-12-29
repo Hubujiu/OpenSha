@@ -1,3 +1,4 @@
+import { enqueueEffects } from "./stack.ts";
 import {deliverOwned} from "./materials.ts";
 import {applyFlag,discardOwned} from "./apply.ts";
 import {atom} from "./commands.ts";
@@ -48,7 +49,7 @@ function revealCard(g:Game,a:Visit,p:Player,remaining:readonly number[],card:num
     new Set(remaining).size!==remaining.length)throw Error("Invalid ordered reveal");
   emit(g,{type:"reveal",actor:t.seat,card});
   // Preserve the unvisited suffix below any reaction to this transfer.
-  g.stack.push(step(a,p.seat,{stage:"visit",remaining:remaining.slice(1)}));
+  enqueueEffects(g,step(a,p.seat,{stage:"visit",remaining:remaining.slice(1)}));
   if(receiveSuit(a,suitIndex(g.scenario.cards[card].suit))){
     deliverOwned(g,t.seat,p.seat,"handCards",[card]);
     p.heldExempt=[...p.heldExempt??[],card];
@@ -71,7 +72,7 @@ export function startDiscount(g:Game,actor:number,key:string){
   const price=discountPrice(a,p.equipmentExits??0,a.cost[2]);
   applyFlag(g,atom.flag(key));
   announce(g,a,actor,a.draw[2]);
-  g.stack.push(step(a,actor,{stage:"pay",cost:price,selected:[]}),atom.draw(actor,a.draw[1]));
+  enqueueEffects(g,step(a,actor,{stage:"pay",cost:price,selected:[]}),atom.draw(actor,a.draw[1]));
 }
 function collectPrice(g:Game,a:Discount,p:Player,price:number,selected:readonly number[]){
   const actor=p.seat,pool=owned(p),required=Math.min(price,pool.length);
@@ -83,7 +84,7 @@ function collectPrice(g:Game,a:Discount,p:Player,price:number,selected:readonly 
     return ballot(g,printedSkill(a),actor,a.cost[5]+" · "+selected.length+"/"+required,opts);
   }
   const result=absentFamily(a,selected.map(id=>g.scenario.cards[id].family));
-  if(result.offer)g.stack.push(step(a,actor,{stage:"offer"}));
+  if(result.offer)enqueueEffects(g,step(a,actor,{stage:"offer"}));
   payment(g,cost(actor,a.title,selected));
   if(result.range)applyFlag(g,atom.flag(distanceFlag(a)));
   announce(g,a,actor,result.branch,[],[...selected]);
@@ -99,7 +100,7 @@ function offerAttack(g:Game,a:Discount,p:Player,target?:number){
   const face=a.offer[3],card=g.scenario.cards.findIndex(c=>c.name===face);
   if(card<0)throw Error("Unknown offered face");
   (g.collectionNotes??=[]).push({id:a.id,actor,seq:g.sequence,branch:"",seats:[target],cards:[]});
-  g.stack.push({kind:"launch",use:{actor,target,card,as:face,materials:[]}});
+  enqueueEffects(g,{kind:"launch",use:{actor,target,card,as:face,materials:[]}});
 }
 export function runCollection(g:Game,e:CollectionStep){
   const a=collectionById(e.id),p=g.players[e.actor];
@@ -110,7 +111,7 @@ export function runCollection(g:Game,e:CollectionStep){
       const remaining=visitSeats(a,live,e.actor,e.first);
       if(!remaining.length)throw Error("Invalid visit order");
       announce(g,a,e.actor,a.cue,[e.first]);
-      g.stack.push(step(a,e.actor,{stage:"visit",remaining}));
+      enqueueEffects(g,step(a,e.actor,{stage:"visit",remaining}));
       return;
     }
     if(e.stage==="visit")return nextVisit(g,a,e.actor,e.remaining);

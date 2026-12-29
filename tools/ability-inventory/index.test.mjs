@@ -985,3 +985,36 @@ test('site evidence separates same-line calls, shared callees and installed-only
     assert.deepEqual(one.producerRefs,{draw:[sites.findIndex(p=>p.function==='next')]});
   });
 });
+
+import {auditEffectPort} from './effect-port.mjs';
+
+test('effect port checks stack ownership, dispatch and production authority through import aliases',()=>{
+  const files={
+    'engine/atomic/stack.ts':'export function enqueueEffects(g:any, ...es:any[]) {g.stack.push(...es)}',
+    'engine/effects.ts':'export function resolveEffect(g:any, e:any) {}',
+    'engine/game.ts':`import {enqueueEffects as schedule} from './atomic/stack.ts';
+      import {resolveEffect as run} from './effects.ts';
+      function advance(g:any){schedule(g,{kind:"resume"});run(g,g.stack.at(-1))}`,
+  };
+  fixture(files,(root,paths)=>{
+    const report=auditEffectPort(makeProgram(paths),root,paths);
+    assert.deepEqual(report.sites,{enqueueEffects:1});
+  });
+  fixture({...files,'content/extra.ts':`
+    import {enqueueEffects as issue} from '../engine/atomic/stack.ts';
+    import {resolveEffect as run} from '../engine/effects.ts';
+    function bad(g:{stack:any[]}) {
+      const alias=g.stack;
+      g.stack[0]={};g.stack.length=0;g.stack.splice(1,0,{});
+      const {stack:copy}=g;
+      const key="stack";g[key].pop();
+      issue(g);run(g,{});
+    }`},(root,paths)=>{
+    assert.throws(()=>auditEffectPort(makeProgram(paths),root,paths),error=>{
+      for(const phrase of ['stack binding','stack edit or alias','computed stack access',
+        'rule content may not schedule host work','direct host dispatch'])
+        assert.ok(error.message.includes(phrase),phrase);
+      return true;
+    });
+  });
+});

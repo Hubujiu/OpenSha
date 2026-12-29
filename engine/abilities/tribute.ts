@@ -1,3 +1,4 @@
+import { enqueueEffects } from "../atomic/stack.ts";
 import {areas,hasArea,sampleArea} from "../atomic/sampling.ts";
 import {atom} from "../atomic/commands.ts";
 import type { Game } from "../model.ts";
@@ -21,12 +22,12 @@ export function tribute(g:Game,e:Tribute){
     const t=g.players[e.target];
     if(t.life!=="alive")return;
     const card=sampleArea(g,actor,t.seat,e.first);
-    if(card!==undefined)g.stack.push(atom.take(actor,t.seat,card,true));
+    if(card!==undefined)enqueueEffects(g,atom.take(actor,t.seat,card,true));
     return;
   }
   const targets=seatOrder(g,g.turn.seat).filter(i=>i!==actor && g.players[i].life==="alive");
   if(!targets.some(i=>hasArea(g,actor,i,"手牌区")))return;
-  if(e.left>1)g.stack.push({...e,left:e.left-1});
+  if(e.left>1)enqueueEffects(g,{...e,left:e.left-1});
   pick(g,actor,"归心 · 优先区域",[
     ...areas.map(first=>({
       label:first,priority:first==="装备区"?2:1,

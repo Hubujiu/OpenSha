@@ -1,3 +1,4 @@
+import { enqueueEffects } from "./stack.ts";
 import {suspend} from "./continuations.ts";
 import {announceSkill,claimProcessing,recoverDiscard} from "./apply.ts";
 import {atom} from "./commands.ts";
@@ -78,9 +79,9 @@ function runGift(g:Game,s:GiftStep){
     if(!offersGift(g,owner,s.use))throw Error("Expired target offer");
     const target=s.use.target!;
     cue(g,owner,a,b);
-    if(owner!==target)g.stack.push({kind:"giftOffer",id,stage:"give",owner,target});
+    if(owner!==target)enqueueEffects(g,{kind:"giftOffer",id,stage:"give",owner,target});
     const draw=find(b,"draw");
-    if(draw)g.stack.push(atom.draw(owner,draw[1]));
+    if(draw)enqueueEffects(g,atom.draw(owner,draw[1]));
     return;
   }
   const {target}=s;
@@ -93,8 +94,8 @@ function runGift(g:Game,s:GiftStep){
   const {card}=s;
   if(s.stage==="transfer"){
     if(!gifts(g,b,owner,target).includes(card))throw Error("Invalid gift payment");
-    if(find(b,"revealCard"))g.stack.push({...s,stage:"reveal"});
-    g.stack.push(atom.gift(owner,target,[card]));return;
+    if(find(b,"revealCard"))enqueueEffects(g,{...s,stage:"reveal"});
+    enqueueEffects(g,atom.gift(owner,target,[card]));return;
   }
   const equip=find(b,"useEquipment");
   const canUse=()=>!!equip&&g.result===null&&g.players[target]?.life==="alive"&&canEquip(g,target,card,true);
@@ -106,7 +107,7 @@ function runGift(g:Game,s:GiftStep){
     return;
   }
   if(!canUse())throw Error("Invalid equipment use");
-  g.stack.push({kind:"launch",use:{actor:target,target:null,card}});
+  enqueueEffects(g,{kind:"launch",use:{actor:target,target:null,card}});
 }
 
 function observed(g:Game,r:PhysicalReply,a:Flow<"lastReply">){
@@ -142,7 +143,7 @@ export function lastPhysicalReply(g:Game,q:Response,r:Reply|null){
       steps:[{kind:"replyAllocation",id:a.id,receipt,recipient}]};
   });
   if(!options.length)return false;
-  for(const card of [...costs].reverse())g.stack.push(suspend.settle(card));
+  for(const card of [...costs].reverse())enqueueEffects(g,suspend.settle(card));
   pick(g,q.source,title(a),[...options,decline(a)]);return true;
 }
 function followups(g:Game,a:number,t:number,rank:number,transferId:number){
@@ -174,7 +175,7 @@ export function openCapture(g:Game,u:Use){
     w.boost=false;delete w.increment;
   }
   state.pending.push({seq:g.sequence+1,slash:u,targets:[],responses:[],virtual:false,invalid:[]});
-  g.stack.push({kind:"finishCapture",card:u.card,id:a.id});
+  enqueueEffects(g,{kind:"finishCapture",card:u.card,id:a.id});
 }
 function current(g:Game,actor:number,card:number){
   const top=g.useRecord?.pending.at(-1);

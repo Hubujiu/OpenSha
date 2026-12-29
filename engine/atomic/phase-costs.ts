@@ -1,3 +1,4 @@
+import { enqueueEffects } from "./stack.ts";
 import {applyHeal} from "./apply.ts";
 import {atom} from "./commands.ts";
 import type {Game,Player} from "../model.ts";
@@ -44,7 +45,7 @@ function buyPhases(g:Game,a:PhaseExchange,p:Player,mask:number){
   for(const phase of skipped)if(!g.turn.skipped.includes(phase))g.turn.skipped.push(phase);
   if(flip)statusChange(g,actor,"overlapCost");
   announce(g,a,{actor,stage:"plan",choice:mask,branch:a.cue,target:null,face:null,blocked:false});
-  g.stack.push(step(a,actor,{stage:"next"}));
+  enqueueEffects(g,step(a,actor,{stage:"next"}));
 }
 function nextAttack(g:Game,a:PhaseExchange,p:Player,plan:PhasePlan){
   const prices=selectedPrices(a,plan.mask),actor=p.seat;
@@ -66,7 +67,7 @@ function commitAttack(g:Game,a:PhaseExchange,actor:number,plan:PhasePlan,target:
   g.phasePlan={...plan,cursor:plan.cursor+1,prior:target};
   announce(g,a,{actor,stage:"attack",choice:target*a.use[1].length+face,
     branch:price.cue,target,face:name,blocked:unanswerable});
-  g.stack.push(step(a,actor,{stage:"next"}),{kind:"launch",use:{actor,target,card,as:name,materials:[],unanswerable}});
+  enqueueEffects(g,step(a,actor,{stage:"next"}),{kind:"launch",use:{actor,target,card,as:name,materials:[],unanswerable}});
 }
 export function countDealt(g:Game,source:number|null,amount:number){
   if(source===g.turn.seat&&settlementFor(g.players[source].general?.versionKey))

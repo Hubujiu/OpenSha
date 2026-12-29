@@ -1,3 +1,4 @@
+import { enqueueEffects } from "./atomic/stack.ts";
 import {applyFlag} from "./atomic/apply.ts";
 import {atom} from "./atomic/commands.ts";
 import {removeOffer} from "./atomic/delay-ledger.ts";
@@ -51,7 +52,7 @@ export function move(g: Game, id: number, src: number, dst: number, bottom = fal
       const key="良姻-"+p.seat+(out?"出":"入");
       if(g.turn.flags.includes(key))continue;
       applyFlag(g,atom.flag(key));
-      g.stack.push({kind:"strings",actor:p.seat,name:"良姻",out});
+      enqueueEffects(g,{kind:"strings",actor:p.seat,name:"良姻",out});
     }
   }
 }

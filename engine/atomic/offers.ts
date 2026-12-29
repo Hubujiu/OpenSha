@@ -1,3 +1,4 @@
+import { enqueueEffects, replaceEffect } from "./stack.ts";
 import {atom} from "./commands.ts";
 import type {Game,Option,Player} from "../model.ts";
 import type {Offer} from "../skill-dsl/offers.ts";
@@ -85,7 +86,7 @@ export function queueEndOffers(g:Game){
   const target=g.turn.seat;
   for(let i=g.players.length-1;i>=0;i--){
     const p=g.players[i],a=offerAt("otherEnd",p.general?.versionKey);
-    if(a&&endReady(g,p,target,a))g.stack.push({...start(g,a,p.seat,target),stage:"open"});
+    if(a&&endReady(g,p,target,a))enqueueEffects(g,{...start(g,a,p.seat,target),stage:"open"});
   }
 }
 function openEnd(g:Game,a:Offer,e:OfferStep){
@@ -186,7 +187,7 @@ export function showPrice(g:Game,a:Offer,actor:number,revision:number,card:numbe
   const frame=g.stack.at(-1),target=hitSource(g,actor,a),p=g.players[actor];
   if(g.prompt||revision!==g.revision||target==null||frame?.kind!=="afterDamage"||!p.hand.length||
     card!==null&&!p.hand.includes(card))return false;
-  g.stack[g.stack.length-1]={...frame,...{offerDone:true}};
+  replaceEffect(g,g.stack.length-1,{...frame,offerDone:true});
   if(card===null)return false;
   requestFamily(g,a,{...start(g,a,actor,target),cards:[card]});
   return true;
@@ -226,7 +227,7 @@ function pay(g:Game,a:Offer,e:OfferStep){
   if(a.limit==="phase")applyFlag(g,atom.flag(a.key));
   if(a.spend==="hp")return applyLoss(g,atom.loseHp(actor,1));
   if(a.when==="otherEnd")g.offerCost={source:actor,target,turn:g.turn.number,cost:cards[0]};
-  g.stack.push({...e,stage:"ask"},atom.discard(actor,cards[0]));
+  enqueueEffects(g,{...e,stage:"ask"},atom.discard(actor,cards[0]));
 }
 function ticket(g:Game,a:Offer,e:OfferStep){
   const w=g.offerCost;
@@ -244,7 +245,7 @@ function ask(g:Game,a:Offer,e:OfferStep){
   const forced=a.response==="forceOwned",ids=replyCards(g,a,e);
   if(!ids.length){
     if(forced)settle(g,a,e,null);
-    else g.stack.push({...e,stage:"reply",card:null});
+    else enqueueEffects(g,{...e,stage:"reply",card:null});
     return;
   }
   const options:Option[]=ids.map(card=>({...(forced?{card,label:label(g,card)}:{label:label(g,card),card,priority:1}),
@@ -280,7 +281,7 @@ function settle(g:Game,a:Offer,e:OfferStep,card:number|null){
         const n=op[2]==="priceCount"?cards.length:op[2];
         if(op[1]==="each"){
           for(const seat of seatOrder(g,actor).reverse())if(cards.includes(seat))
-            g.stack.push(atom.draw(seat,n,["distribution",a.id]));
+            enqueueEffects(g,atom.draw(seat,n,["distribution",a.id]));
         }else{
           const drawStart=g.transfers.length,drawAvailable=g.drawPile.length+g.discardPile.length;
           const receiver=op[1]==="source"?actor:target;
@@ -292,10 +293,10 @@ function settle(g:Game,a:Offer,e:OfferStep,card:number|null){
         }
         break;
       }
-      case "heal":g.stack.push(atom.heal(actor,op[1]));break;
+      case "heal":enqueueEffects(g,atom.heal(actor,op[1]));break;
       case "damage":
         if(receipt)g.offerProof={...receipt,branch:2,gear:0,drawStart:0,drawEnd:0,drawAvailable:0,drawn:0,hitIndex:g.changes[target].length};
-        g.stack.push(atom.damage(actor,target,op[1],"normal",false));break;
+        enqueueEffects(g,atom.damage(actor,target,op[1],"normal",false));break;
       case "distanceOne":{
         applyFlag(g,atom.flag(rangeFlag(actor,target,g.turn.number)));
         anchor=g.scenario.cards.findIndex(c=>c.name==="杀");
@@ -333,7 +334,7 @@ export function runOffer(g:Game,e:OfferStep){
         return settle(g,a,e,null);
       }
       if(!replyCards(g,a,e).includes(e.card))throw Error("Invalid payment");
-      g.stack.push({...e,stage:"paid"},atom.discard(e.target,e.card));return;
+      enqueueEffects(g,{...e,stage:"paid"},atom.discard(e.target,e.card));return;
     case "inspect":case "paid":return settle(g,a,e,e.card);
   }
 }

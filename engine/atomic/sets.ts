@@ -1,3 +1,4 @@
+import { enqueueEffects, insertEffects } from "./stack.ts";
 import {announceSkill,applyDraw,applyFlag} from "./apply.ts";
 import {atom} from "./commands.ts";
 import type {Effect,Game,Option,Player} from "../model.ts";
@@ -118,7 +119,7 @@ export function commitSet(g:Game,e:Cursor){
     }
   }
   if(a.price)payment(g,{...cost(actor,a.title,cards),after});
-  else g.stack.push(...after.reverse());
+  else enqueueEffects(g,...after.reverse());
   return true;
 }
 
@@ -146,7 +147,7 @@ export function runSet(g:Game,e:SetStep){
     if(t!==p&&t.hand.length){
       const cards=t.hand.slice();
       // Draw reactions take priority over both sides of the exchange.
-      g.stack.splice(depth,0,{...pay(p.seat,a.title,cards.length,[],a.body[2][1]==="owned"),to:actor,returnId:a.id},
+      insertEffects(g,depth,{...pay(p.seat,a.title,cards.length,[],a.body[2][1]==="owned"),to:actor,returnId:a.id},
         atom.gift(actor,p.seat,cards));
     }
     return;
@@ -175,7 +176,7 @@ export function accountRank(g:Game,s:RankState,seq:number,n:number|undefined){
   const result=rankRelation(a,s.previous,n);
   s.lastUseSeq=seq;s.previous=physicalRank(n)?n:undefined;
   if(result.draw||result.unlimited)announce(g,p.seat,a,a.cues[result.draw?(result.unlimited?2:1):0]);
-  if(result.draw)for(const op of a.body)if(op[0]==="divisor")g.stack.push(atom.draw(p.seat,op[2]));
+  if(result.draw)for(const op of a.body)if(op[0]==="divisor")enqueueEffects(g,atom.draw(p.seat,op[2]));
   return result;
 }
 export function recordRank(g:Game,p:Player,costs:readonly number[]){

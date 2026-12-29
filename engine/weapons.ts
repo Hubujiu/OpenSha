@@ -1,3 +1,4 @@
+import { enqueueEffects } from "./atomic/stack.ts";
 import {atom} from "./atomic/commands.ts";
 import {prohibits} from "./atomic/queries.ts";
 import type { Attack, Effect, Game, Option } from "./model.ts";
@@ -24,7 +25,7 @@ export function silver(g: Game, actor: number) {
 export function twin(g: Game, source: number, target: number) {
   const t = g.players[target];
   const draw: Effect = atom.draw(source,1);
-  if (!t.hand.length) { g.stack.push(draw); return; }
+  if (!t.hand.length) { enqueueEffects(g,draw); return; }
   const options: Option[] = t.hand.map(card => ({ label: "弃置" + g.scenario.cards[card].name, card,
     steps: [atom.discard(target,card)] }));
   pick(g, target, "雌雄双股剑", [...options, { label: "令对方摸牌", priority: 1, steps: [draw] }]);
@@ -80,11 +81,11 @@ export function hit(g: Game, a: Attack) {
       return;
     }
   }
-  g.stack.push(harm);
+  enqueueEffects(g,harm);
 }
 
 export function ice(g: Game, e: Extract<Effect, { kind: "ice" }>) {
-  if (e.left === 2) g.stack.push({ ...e, left: 1 });
+  if (e.left === 2) enqueueEffects(g,{ ...e, left: 1 });
   const options = zoneOptions(g, e.source, e.target, false, false);
   pick(g, e.source, "寒冰剑 · 弃牌", options);
 }

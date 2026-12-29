@@ -1,3 +1,4 @@
+import { enqueueEffects, replaceEffect, retainEffects } from "./stack.ts";
 import {ruleEdition} from "../../content/identity-pool.ts";
 import {suspend} from "./continuations.ts";
 import {deliverOwned} from "./materials.ts";
@@ -84,7 +85,7 @@ export function onCommit(g:Game,use:Use,start:number){
 // The last timing marks the bottom of precisely this use. Keep payment,
 // cleanup and any outer frame, even if a virtual name or card is reused.
 function cancelTargets(g:Game,u:Use,start:number){
-  g.stack=g.stack.filter((s,i)=>{
+  retainEffects(g,(s,i)=>{
     if(i<=start||s.kind!=="time"&&s.kind!=="target"&&!(s.kind==="staged"&&s.stage==="aim"))return true;
     if(s.use.actor!==u.actor||s.use.card!==u.card)return true;
     return s.kind==="time"&&(s.point===useTimings[0]||s.point===useTimings[1]);
@@ -113,7 +114,7 @@ function recordChoice(g:Game,p:Player,a:Named,e:ReserveStep){
       option(step(a,actor,{stage:"seal",name}),"放弃",0)]);
     return;
   }
-  g.stack[g.stack.length-1]={...frame,reserveDone:true};
+  replaceEffect(g,g.stack.length-1,{...frame,reserveDone:true});
   if(e.stage==="seal"&&e.card!==undefined){
     if(!owned(p).includes(e.card))throw Error("Invalid record material");
     deposit(g,p,p,[e.card]);
@@ -142,13 +143,13 @@ function selectPrice(g:Game,p:Player,a:Balance,e:Extract<Stage,{stage:"price"}>)
   if(!b||frame?.kind!=="afterDamage"||cards.some(c=>!b.cards.includes(c))||cards.length!==new Set(cards).size)
     throw Error("Expired payment");
   if(e.done||cards.length&&cards.length===b.cards.length){
-    g.stack[g.stack.length-1]={...frame,reserveDone:true};
+    replaceEffect(g,g.stack.length-1,{...frame,reserveDone:true});
     if(e.pass)return;
     if(cards.length<b.min)throw Error("Incomplete price");
     announce(g,actor,a,b.draw?0:1);
     if(b.draw)applyDraw(g,atom.draw(p.seat,b.draw));
     else{
-      g.stack.push(atom.damage(actor,b.source,a.more[6],"normal",false));
+      enqueueEffects(g,atom.damage(actor,b.source,a.more[6],"normal",false));
       payment(g,cost(actor,a.title,cards));
     }
     return;
@@ -184,7 +185,7 @@ function posting(g:Game,p:Player,a:Escrow){
 export function postAtPlay(g:Game,phase:Phase){
   if(phase!=="play")return;
   const p=g.players[g.turn.seat],a=reserveFor("playStart",p.general?.versionKey);
-  if(a&&posting(g,p,a).length)g.stack.push(step(a,p.seat,{stage:"plan"}));
+  if(a&&posting(g,p,a).length)enqueueEffects(g,step(a,p.seat,{stage:"plan"}));
 }
 function postAll(g:Game,p:Player,a:Escrow,t:Player){
   const cards=posting(g,p,a);
@@ -198,7 +199,7 @@ export function onSlashDamage(g:Game,hit:DamageEffect,amount:number){
   if(!hit.slash||hit.source==null||amount<=0)return;
   for(const p of g.players){
     const a=reserveFor("playStart",p.general?.versionKey);
-    if(a)g.stack.push(step(a,p.seat,{stage:"collect",hit}));
+    if(a)enqueueEffects(g,step(a,p.seat,{stage:"collect",hit}));
   }
 }
 function claimable(g:Game,a:Escrow,hit:DamageEffect){
@@ -238,7 +239,7 @@ export function onTargeted(g:Game,u:Use,t:Player){
   if(!a||u.advised||u.actor===t.seat||!ready(g,t,a))return false;
   const list=ranking(g,t.seat,a.select);
   if(!list.length)return false;
-  g.stack.push({kind:"target",use:{...u,advised:true}});
+  enqueueEffects(g,{kind:"target",use:{...u,advised:true}});
   pick(g,t.seat,a.title,[...list.map(target=>({target,label:publicName(g.players[target]),
     steps:[step(a,t.seat,{stage:"rank",target})]})),omit]);
   return true;
@@ -264,14 +265,14 @@ export function alternateMenu(g:Game,actor:number,name:string){
 export function creditHit(g:Game,e:DamageEffect,t:Player){
   if(e.source==null||t.hp>0||!e.reserveCredit)return;
   const a=reserveFor("alternate",g.players[e.source].general?.versionKey);
-  if(a&&a.id===e.reserveCredit)g.stack.push(step(a,e.source,{stage:"death",target:t.seat,credit:e.reserveCredit}));
+  if(a&&a.id===e.reserveCredit)enqueueEffects(g,step(a,e.source,{stage:"death",target:t.seat,credit:e.reserveCredit}));
 }
 function canReturn(g:Game,p:Player,a:Alternation,source:number,amount:number){
   return ready(g,p,a)&&canAlternate(!!p.yin,false,false)&&sourceWindow(g,p.seat,source,amount)&&materials(g,p).length>0;
 }
 export function alternateDamage(g:Game,p:Player,source:number|null,amount:number){
   const a=reserveFor("alternate",p.general?.versionKey);
-  if(source!==null&&a&&canReturn(g,p,a,source,amount))g.stack.push(step(a,p.seat,{stage:"offer",target:source}));
+  if(source!==null&&a&&canReturn(g,p,a,source,amount))enqueueEffects(g,step(a,p.seat,{stage:"offer",target:source}));
 }
 export function watchPossession(g:Game,id:number,src:number,dst:number){
   for(const p of g.players){
@@ -286,7 +287,7 @@ export function watchPossession(g:Game,id:number,src:number,dst:number){
 export function atTurnClose(g:Game){
   for(const p of g.players){
     const a=reserveFor("alternate",p.general?.versionKey);
-    if(a)g.stack.push(step(a,p.seat,{stage:"close"}));
+    if(a)enqueueEffects(g,step(a,p.seat,{stage:"close"}));
   }
 }
 
@@ -310,7 +311,7 @@ export function runReserve(g:Game,e:ReserveStep){
       const flag=a.prevent[4]+source;
       if(!g.turn.flags.includes(flag))applyFlag(g,atom.flag(flag));
     }else{
-      g.stack.push(suspend.applyDamage(hit,"prevent"));
+      enqueueEffects(g,suspend.applyDamage(hit,"prevent"));
       announce(g,actor,a,0);
       const t=g.players[source];
       deliverOwned(g,source,actor,"handCards",t.hand.filter(i=>g.scenario.cards[i].suit===a.inspect[2]));
@@ -337,14 +338,14 @@ export function runReserve(g:Game,e:ReserveStep){
   if(a.trigger==="targeted"&&stage==="rank"){
     if(!ranking(g,actor,a.select).includes(e.target))throw Error("Invalid hand ranking");
     announce(g,actor,a,0);
-    g.stack.push(atom.draw(e.target,a.give[1]));
+    enqueueEffects(g,atom.draw(e.target,a.give[1]));
     return;
   }
   if(a.trigger!=="alternate")throw Error("Invalid reserve continuation");
   if(stage==="close"){
     const due=p.pledges?.filter(r=>r.turn===g.turn.number)??[];
     delete p.pledges;
-    for(const r of due.reverse())g.stack.push(step(a,actor,{stage:"retain",...r}));
+    for(const r of due.reverse())enqueueEffects(g,step(a,actor,{stage:"retain",...r}));
     return;
   }
   if(!ready(g,p,a))return;
@@ -354,7 +355,7 @@ export function runReserve(g:Game,e:ReserveStep){
       p.yin=true;
       applyFlag(g,atom.flag(a.key));
       announce(g,actor,a,0);
-      g.stack.push({...atom.damage(actor,e.target,a.give[3],"normal",false),reserveCredit:a.id},atom.gift(actor,e.target,[e.card]));
+      enqueueEffects(g,{...atom.damage(actor,e.target,a.give[3],"normal",false),reserveCredit:a.id},atom.gift(actor,e.target,[e.card]));
       break;
     case "death":{
       if(!credit(a.id,e.credit,g.players[e.target].life==="dead"))break;
@@ -366,7 +367,7 @@ export function runReserve(g:Game,e:ReserveStep){
     case "fill":{
       const n=a.onDeath[2]-g.players[e.target].hand.length;
       if(n<=0||g.players[e.target].life!=="alive")throw Error("Expired fill");
-      announce(g,actor,a,1);g.stack.push(atom.draw(e.target,n));
+      announce(g,actor,a,1);enqueueEffects(g,atom.draw(e.target,n));
       break;
     }
     case "offer":
@@ -385,13 +386,13 @@ export function runReserve(g:Game,e:ReserveStep){
       p.yin=false;
       announce(g,actor,a,2);
       p.pledges=[...p.pledges??[],{card:e.card,receiver:e.target,turn:g.turn.number,lost:false}];
-      g.stack.push(atom.gift(actor,e.target,[e.card]));
+      enqueueEffects(g,atom.gift(actor,e.target,[e.card]));
       break;
     case "retain":
       if(!e.lost&&e.turn===g.turn.number&&g.players[e.receiver].life==="alive"&&
         owned(g.players[e.receiver]).includes(e.card)&&p.hand.length<a.delayed[4]){
         announce(g,actor,a,3,false);
-        g.stack.push(atom.draw(actor,a.delayed[4]-p.hand.length));
+        enqueueEffects(g,atom.draw(actor,a.delayed[4]-p.hand.length));
       }
       break;
     default:throw Error("Invalid alternate continuation");

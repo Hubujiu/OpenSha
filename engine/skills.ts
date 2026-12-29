@@ -1,3 +1,4 @@
+import { enqueueEffects } from "./atomic/stack.ts";
 import {applyFlag} from "./atomic/apply.ts";
 import {atom} from "./atomic/commands.ts";
 import {activateGift} from "./atomic/gifts.ts";
@@ -86,7 +87,7 @@ export function afterDamage(g: Game, e: Extract<Effect, { kind: "afterDamage" }>
     queueReclaim(g,p,e.injuryTicket);
     // Each prompt suspends the resolver. Re-evaluate the next reaction
     // only after the previous choice (and all its consequences) settles.
-    for(const a of eventRules(p,"injured"))g.stack.push({...e,reaction:a.id});
+    for(const a of eventRules(p,"injured"))enqueueEffects(g,{...e,reaction:a.id});
     damageChoice(g,e);
     return;
   }

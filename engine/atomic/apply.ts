@@ -1,3 +1,4 @@
+import { enqueueEffects, requireImmediate } from "./stack.ts";
 import {suspend} from "./continuations.ts";
 import {blindHand} from "./sampling.ts";
 import type {CardId,Seat} from "../cards.ts";
@@ -71,12 +72,15 @@ export function recoverDiscard(g:Game,actor:Seat,card:CardId,mode:ClaimMode|"con
 // Voluntary selection and forced payments bind different permissions at
 // their origin. Both recheck the entire ordered debit before the first loss.
 export function applyGift(g:Game,e:Step<"gift">,window:"each"|"batch"="each"){
+  requireImmediate(g,"gift",e);
   const {actor,target,cards}=e;
   if(!deliverOwned(g,actor,target,"giftCards",cards,window))return;
   if(g.scenario.training)giftTraits(g,actor,target);
 }
 
 export function applyTake(g:Game,e:Step<"take">,notice?:Step<"logSkill">){
+  requireImmediate(g,"take",e);
+  if(notice)requireImmediate(g,"logSkill",notice);
   const {actor,target,card,obtain}=e;
   if(notice&&notice.actor!==actor)throw Error("Foreign take notice");
   if(!permitted(g,"take",actor,target,card,obtain)||!canTake(g,actor,target,obtain,card))return false;
@@ -103,6 +107,7 @@ export function replaceProcessing(g:Game,actor:Seat,old:CardId,card:CardId,obtai
 }
 
 export function applyDraw(g:Game,e:Step<"draw">){
+  requireImmediate(g,"draw",e);
   const start=g.transfers.length;
   if(permitted(g,"recipient",e.actor))draw(g,g.players[e.actor],e.count);
   // Receipts must also close on an empty deck or an expired recipient.
@@ -114,10 +119,12 @@ export function applyDraw(g:Game,e:Step<"draw">){
 }
 
 export function applyHeal(g:Game,e:Step<"heal">){
+  requireImmediate(g,"heal",e);
   if(permitted(g,"recipient",e.actor))heal(g,g.players[e.actor],e.amount);
 }
 
 export function applyLoss(g:Game,e:Step<"loseHp"|"loseMaxHp">){
+  requireImmediate(g,e.kind==="loseHp"?"loseHp":"loseMaxHp",e);
   if(permitted(g,"recipient",e.target))lose(g,e);
 }
 
@@ -139,7 +146,7 @@ export function openDamage(g:Game,e:Step<"damage">){
   permitted(g,"address",e.target);
   if(e.source!==null)permitted(g,"address",e.source);
   if(g.scenario.training&&preventedByRange(g,e))return;
-  g.stack.push(suspend.applyDamage(e,"open"));
+  enqueueEffects(g,suspend.applyDamage(e,"open"));
   trace(g,{point:"伤害前",actor:e.target,target:e.source,card:e.card,amount:e.damage,nature:e.nature});
   if(g.scenario.training)beforeDamageTraits(g,e);
 }
@@ -151,6 +158,7 @@ export function enqueueTurn(g:Game,e:Step<"extraTurn">){
 }
 
 export function announceSkill(g:Game,e:Step<"logSkill">){
+  requireImmediate(g,"logSkill",e);
   permitted(g,"address",e.actor);
   emit(g,{type:"skill",actor:e.actor,name:e.name,...(e.origin?{origin:e.origin}:{})});
 }
@@ -158,6 +166,8 @@ export function announceSkill(g:Game,e:Step<"logSkill">){
 // Some installed counters rely on repeated entries. Rule marks instead
 // belong to an owner and rule id and must be idempotent within the turn.
 export function applyFlag(g:Game,e:Step<"flag">,...more:Step<"flag">[]){
+  requireImmediate(g,"flag",e);
+  for(const flag of more)requireImmediate(g,"flag",flag);
   g.turn.flags.push(e.name,...more.map(entry=>entry.name));
 }
 

@@ -1,3 +1,4 @@
+import {yieldBetweenActions} from "./yield.ts";
 import {distance} from "../engine/rules.ts";
 import {expect,test} from "nsh/test";
 import {submit,trySubmit,legalActions,encode,perspective} from "../engine/index.ts";
@@ -39,8 +40,11 @@ test("[sk-3674] 明伐 · sealed answer and printed-rank reward follow the selec
   expect(events.some(e=>"card" in e && e.card===143)).toBe(false);
 });
 
-test("[sk-3674] 明伐 · blocked duel denies other targets and expires on turn change",()=>{
-  const m=load(encode(windowAt(1,139,1))),g=m.state;
+test("[sk-3674] 明伐 · blocked duel denies other targets and expires on turn change",async()=>{
+  const text=encode(windowAt(1,139,1));
+  await yieldBetweenActions();
+  const m=load(text),g=m.state;
+  await yieldBetweenActions();
   expect(g.bookmark?.restricted).toBe(g.turn.number);
   const open={...g,bookmark:undefined};
   const a=legalActions(open).find(x=>x.type==="play" && x.target!=null && x.target!==0);

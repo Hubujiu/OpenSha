@@ -1,3 +1,4 @@
+import { enqueueEffects, retainEffects } from "./atomic/stack.ts";
 import {hostStatus} from "./atomic/status-boundaries.ts";
 import {applyDraw,debitOwned} from "./atomic/apply.ts";
 import {atom} from "./atomic/commands.ts";
@@ -69,7 +70,7 @@ function deal(g: Game) {
     applyDraw(g,atom.draw(p.seat,g.scenario.initialHand));
   }
   for(const p of g.players)distanceCue(g,p.seat,"opening");
-  g.stack.push({ kind: "start", seat: g.first });
+  enqueueEffects(g,{ kind: "start", seat: g.first });
   if(g.scenario.training){
     openingWrits(g);
     openingStars(g);
@@ -105,7 +106,7 @@ export function identityOutcome(g: Game) {
 }
 
 export function fall(g: Game, p: Player, source: Seat | null) {
-  g.stack = g.stack.filter(e=>e.kind !== "rescue" || e.target !== p.seat);
+  retainEffects(g,e=>e.kind !== "rescue" || e.target !== p.seat);
   if(g.scenario.training && chooseFate(g,p,source))return;
   if(g.fate?.stage==="doomed" && g.fate.target===p.seat){
     g.fate={...g.fate,stage:"dead"};

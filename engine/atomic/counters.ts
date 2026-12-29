@@ -1,3 +1,4 @@
+import { enqueueEffects } from "./stack.ts";
 import {blindHand} from "./sampling.ts";
 import {announceSkill} from "./apply.ts";
 import {atom} from "./commands.ts";
@@ -38,7 +39,7 @@ export function bindDamage(g:Game){
   return q.seq;
 }
 export function queueReaction(g:Game,seq?:number){
-  if(seq!==undefined)g.stack.push(job(seq,"wait"));
+  if(seq!==undefined)enqueueEffects(g,job(seq,"wait"));
 }
 function advance(g:Game,q:CounterTicket,stage?:Stage){
   const rest=g.counterPending!.slice(1);
@@ -75,8 +76,8 @@ function sourceDamage(g:Game,a:CounterProgram,q:CounterTicket,first:boolean){
   log(g,q,first?"hit":"bonus",first?2:0,0,announce(g,a,q,cue));
   const follow=first&&!!followFor(a,"damage");
   advance(g,q,follow?"afterHit":undefined);
-  if(follow)g.stack.push(job(q.seq,"afterHit"));
-  g.stack.push(atom.damage(q.owner,q.source-1,a.damage[1],"normal",false));
+  if(follow)enqueueEffects(g,job(q.seq,"afterHit"));
+  enqueueEffects(g,atom.damage(q.owner,q.source-1,a.damage[1],"normal",false));
 }
 function discardReaction(g:Game,a:CounterProgram,q:CounterTicket,value:number){
   if(!discardOptions(g,q,a,q.stage==="pay"?"pay":"extra").some(o=>(o.steps[0] as CounterStep).value===value))
@@ -85,8 +86,8 @@ function discardReaction(g:Game,a:CounterProgram,q:CounterTicket,value:number){
   const follow=q.stage==="pay"&&q.source!==0&&paidColour(a,isBlack(printed(g,g.players[target],id)));
   log(g,q,"discard",value,id+1,announce(g,a,q,a.discard[6]),card===null?g.rng:0);
   advance(g,q,follow?"afterPay":undefined);
-  if(follow)g.stack.push(job(q.seq,"afterPay"));
-  g.stack.push(atom.discard(target,id));
+  if(follow)enqueueEffects(g,job(q.seq,"afterPay"));
+  enqueueEffects(g,atom.discard(target,id));
 }
 function afterHit(g:Game,a:CounterProgram,q:CounterTicket,live:boolean){
   if(!live||!compareHands(a,g.players[q.owner].hand.length,g.players[q.source-1].hand.length)){

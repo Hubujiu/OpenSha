@@ -21,15 +21,15 @@ const invasion='engine/abilities/invasion.ts';
 const filters='engine/abilities/filters.ts';
 const seizure='engine/abilities/seizure.ts';
 const raid=[
-  site(invasion,'openRaid',15,'kind:"invasionEnd"',
+  site(invasion,'openRaid',16,'kind:"invasionEnd"',
     '群体锦囊使用时记录首名存活的祸首持有者，不能由此确定国战多持有者顺序。','invasionEnd'),
-  site(invasion,'blocksRaid',18,'has(p,"祸首")','与巨象共用免疫检查，仅跳过当前受影响角色。'),
-  site(invasion,'dealer',23,'e.kind==="invasionEnd" && e.card===card',
+  site(invasion,'blocksRaid',19,'has(p,"祸首")','与巨象共用免疫检查，仅跳过当前受影响角色。'),
+  site(invasion,'dealer',24,'e.kind==="invasionEnd" && e.card===card',
     '按结算栈中相同实体牌读取伤害来源，无匹配时保留原使用者。','invasionEnd'),
 ];
 const gender=[
   site(filters,'doubleDodge',80,'has(p,"肉林")','分别检查杀的使用者和目标持技时对侧的性别。'),
-  site('engine/use.ts','applyCard',295,'g.scenario.training&&doubleDodge(p,t)',
+  site('engine/use.ts','applyCard',296,'g.scenario.training&&doubleDodge(p,t)',
     '仅在杀的响应计数中取较大值，仍可能叠加其他修正。','attack'),
 ];
 const clan=[
@@ -42,12 +42,12 @@ const armor=[
 ];
 function pressure(duel){
   return [
-    site(seizure,'intimidates',39,'has(p,"止啼") && threatens',
+    site(seizure,'intimidates',40,'has(p,"止啼") && threatens',
       '只筛选攻击范围内受伤的其他存活者，手牌上限扣减由 extendedLimit 计算。'),
-    site(seizure,'afterInjury',57,'kind:"seizure",window:{owner:target,target:source',
+    site(seizure,'afterInjury',58,'kind:"seizure",window:{owner:target,target:source',
       '受伤时要求存在异于本人的来源且已有废除栏，处理选择时再检查资格。','seizure'),
-    site(seizure,'wonClash',65,'cause:cards.length?"拼点":"决斗"',duel,'seizure'),
-    site(seizure,'seizure',114,'p.disabled=p.disabled.filter',
+    site(seizure,'wonClash',66,'cause:cards.length?"拼点":"决斗"',duel,'seizure'),
+    site(seizure,'seizure',115,'p.disabled=p.disabled.filter',
       '只恢复仍被废除的选中栏，资格检查另有张辽·神身份限制。','seizure'),
   ];
 }

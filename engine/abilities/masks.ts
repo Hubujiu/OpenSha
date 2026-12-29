@@ -1,3 +1,4 @@
+import { enqueueEffects } from "../atomic/stack.ts";
 import {maskPool as pool,maskOptions as options} from "./acquisition.ts";
 import type { General,Seat } from "../cards.ts";
 import type { Game,Option,Player } from "../model.ts";
@@ -34,14 +35,14 @@ export function openingMasks(g:Game) {
   g.masks={owner:p.seat,cards:[],owed:0,window:null};
   add(g,available(g));
   add(g,available(g));
-  g.stack.push({kind:"mask",actor:p.seat,name:"开局"});
+  enqueueEffects(g,{kind:"mask",actor:p.seat,name:"开局"});
 }
 
 export function invite(g:Game,p:Player,damage:number) {
   const book=g.masks;
   if(!book || book.owner!==p.seat || p.silenced)return;
   g.masks={...book,owed:book.owed+damage};
-  g.stack.push({kind:"mask",name:"新生",actor:p.seat,left:damage});
+  enqueueEffects(g,{kind:"mask",name:"新生",actor:p.seat,left:damage});
 }
 
 export function maskSnapshot(g:Game){
@@ -120,7 +121,7 @@ export function mask(g:Game,e:Mask) {
       add(g,ids);
       announce(g,actor,"新生");
     }
-    if(e.left>1)g.stack.push({kind:"mask",actor,name:"新生",left:e.left-1});
+    if(e.left>1)enqueueEffects(g,{kind:"mask",actor,name:"新生",left:e.left-1});
     return;
   }
   if(p.life!=="alive" || !has(p,"化身"))return;

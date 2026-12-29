@@ -1,3 +1,4 @@
+import { enqueueEffects, insertEffects } from "./stack.ts";
 import {announceSkill,applyDraw} from "./apply.ts";
 import {atom} from "./commands.ts";
 import type {Game,Action,Use,Player,Option} from "../model.ts";
@@ -124,7 +125,7 @@ function openDuel(g:Game,a:Deferred,s:Bookmark){
   if(s.shown.opened===undefined)return;
   const rows=peers(g,actor).map(p=>targetOption(p,[step(a,actor,{stage:"duel",target:p.seat})]));
   if(!rows.length){resolveDuel(g,s,g.sequence,null);return}
-  g.stack.push({kind:"resume"});
+  enqueueEffects(g,{kind:"resume"});
   menu(g,a,actor,a.duel[2],[...rows,{label:"放弃",steps:[step(a,actor,{stage:"decline"})]}]);
 }
 
@@ -226,7 +227,7 @@ export function expandUse(g:Game,u:Use){
   if(!w||!captureUse(g,w,u,g.sequence+1))return;
   const a=extendFor(w.versionKey)!;
   w.card=u.card;
-  g.stack.push(step(a,w.actor,{stage:"settle",seq:w.useSeq!}));
+  enqueueEffects(g,step(a,w.actor,{stage:"settle",seq:w.useSeq!}));
   w.choices=aims(g,a,u);
   if(w.choices.length)return step(a,w.actor,{stage:"aim",use:u,open:true});
 }
@@ -247,7 +248,7 @@ export function stagedPhase(g:Game,p:Player,phase:"start"|"play"|"end"|"finish")
   const v=p.general?.versionKey,b=extendFor(v),d=deferredFor(v),actor=p.seat;
   if(phase==="play"&&b&&owner(g,p,b)&&owned(p).length){
     g.expansion={actor,versionKey:b.versionKey,turn:g.turn.number,openingRevision:g.revision,cost:[],hit:0,added:[],choices:[]};
-    g.stack.push({kind:"resume"});
+    enqueueEffects(g,{kind:"resume"});
     return offerPrice(g,b,g.expansion);
   }
   if(phase==="play"&&startCaptures(g,p))return;
@@ -285,7 +286,7 @@ export function runStaged(g:Game,e:StagedEffect,schedule:(g:Game,u:Use,added:Aim
       case "answer":{
         const result=resolveDuel(g,s,g.sequence,{target:e.target,other:e.card});
         if(!result)throw Error("Invalid comparison");
-        if(typeof result!=="string")g.stack.push(step(a,actor,{stage:"reward",turn:result.turn,reward:result.reward}));
+        if(typeof result!=="string")enqueueEffects(g,step(a,actor,{stage:"reward",turn:result.turn,reward:result.reward}));
         return;
       }
       case "reward":return awardRank(g,{...e});
@@ -294,12 +295,12 @@ export function runStaged(g:Game,e:StagedEffect,schedule:(g:Game,u:Use,added:Aim
     if(e.stage==="muster"){
       const next=reserveSlots(g,{versionKey:a.versionKey,actor},g.sequence,e.target);
       if(!next)throw Error("Invalid equipment target");
-      g.stack.push(step(a,actor,{stage:"arm",...next}));
+      enqueueEffects(g,step(a,actor,{stage:"arm",...next}));
       return;
     }
     if(e.stage==="arm"){
       const q={target:e.target,turn:e.turn,pending:e.pending.slice()},index=g.stack.length;
-      if(installNext(g,q)&&q.pending.length)g.stack.splice(index,0,step(a,actor,{stage:"arm",...q}));
+      if(installNext(g,q)&&q.pending.length)insertEffects(g,index,step(a,actor,{stage:"arm",...q}));
       return;
     }
   }else{

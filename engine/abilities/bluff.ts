@@ -1,3 +1,4 @@
+import { enqueueEffects } from "../atomic/stack.ts";
 import {enterProcessing,finishProcessing} from "../atomic/materials.ts";
 import type { Seat } from "../cards.ts";
 import type { Action,Game,Option,Prompt,Response } from "../model.ts";
@@ -109,7 +110,7 @@ export function bluff(g:Game,e:Bluff) {
         use(g,origin,e.choice);
       }else{
         finishProcessing(g,"release",[card]);
-        if(origin.kind==="play")g.stack.push({kind:"resume"});
+        if(origin.kind==="play")enqueueEffects(g,{kind:"resume"});
         else ask(g,origin);
       }
       return;

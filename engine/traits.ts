@@ -1,3 +1,4 @@
+import { enqueueEffects } from "./atomic/stack.ts";
 import {announceSkill,applyFlag} from "./atomic/apply.ts";
 import {atom} from "./atomic/commands.ts";
 // Jobs outside the public rule language deal with hidden cards or costs.
@@ -31,29 +32,29 @@ const pair=(actor:Seat,target:Seat,name:Interaction):TraitJob=>({kind:"trait",ac
 
 export function phaseTraits(g:Game,p:Player,phase:Phase){
   const target=p.seat;
-  if(phase==="draw" && has(p,"恂恂"))g.stack.push(self(target,"恂恂"));
+  if(phase==="draw" && has(p,"恂恂"))enqueueEffects(g,self(target,"恂恂"));
   if(phase!=="prepare" && phase!=="end")return;
   const name=phase==="prepare"?"妄尊":"骁果";
   for(const seat of seatOrder(g,target).reverse()){
-    if(seat!==target && has(g.players[seat],name))g.stack.push(pair(seat,target,name));
+    if(seat!==target && has(g.players[seat],name))enqueueEffects(g,pair(seat,target,name));
   }
-  if(phase==="prepare" && has(p,"神智"))g.stack.push(self(target,"神智"));
+  if(phase==="prepare" && has(p,"神智"))enqueueEffects(g,self(target,"神智"));
 }
 
 export function healedTraits(g:Game,p:Player,amount:number){
-  if(has(p,"淑慎"))g.stack.push({kind:"trait",actor:p.seat,target:p.seat,left:amount,name:"淑慎"});
+  if(has(p,"淑慎"))enqueueEffects(g,{kind:"trait",actor:p.seat,target:p.seat,left:amount,name:"淑慎"});
 }
 
 export function damageTraits(g:Game,e:DamageEffect,amount:number){
   const {source,target}=e;
   if(source===null || source===target)return;
   const a=g.players[source], b=g.players[target];
-  if(has(b,"忘隙"))g.stack.push({kind:"trait",actor:target,target:source,left:amount,name:"忘隙"});
-  if(has(a,"忘隙"))g.stack.push({kind:"trait",actor:source,target,left:amount,name:"忘隙"});
+  if(has(b,"忘隙"))enqueueEffects(g,{kind:"trait",actor:target,target:source,left:amount,name:"忘隙"});
+  if(has(a,"忘隙"))enqueueEffects(g,{kind:"trait",actor:source,target,left:amount,name:"忘隙"});
   if(e.slash && g.turn.phase==="play" && g.turn.seat===source && has(a,"狂斧") &&
       !g.turn.flags.includes("狂斧")){
     applyFlag(g,atom.flag("狂斧"));
-    g.stack.push(pair(source,target,"狂斧"));
+    enqueueEffects(g,pair(source,target,"狂斧"));
   }
 }
 
@@ -61,11 +62,11 @@ export function beforeDamageTraits(g:Game,e:DamageEffect){
   const {source,target}=e;
   if(!e.slash || source===null || g.players[target].life!=="alive" || !has(g.players[target],"耀武"))return;
   const costs=e.materials??(e.card==null?[]:[e.card]);
-  if(costs.length && costs.every(id=>!isBlack(printed(g,g.players[source],id))))g.stack.push(pair(target,source,"耀武"));
+  if(costs.length && costs.every(id=>!isBlack(printed(g,g.players[source],id))))enqueueEffects(g,pair(target,source,"耀武"));
 }
 
 export function giftTraits(g:Game,actor:Seat,target:Seat){
-  if(actor!==target && has(g.players[actor],"急援"))g.stack.push(pair(actor,target,"急援"));
+  if(actor!==target && has(g.players[actor],"急援"))enqueueEffects(g,pair(actor,target,"急援"));
 }
 
 export function guardTarget(g:Game,u:Use,t:Player){
@@ -127,25 +128,25 @@ export function resolveTrait(g:Game,e:TraitJob){
         return {label:publicName(t)+"摸"+count+"张",target,priority:0,steps:[log,draw(target,count)]};
       });
       if(!options.length)return;
-      if(e.left>1)g.stack.push({...e,left:e.left-1});
+      if(e.left>1)enqueueEffects(g,{...e,left:e.left-1});
       pick(g,actor,name,[...options,quit]);
       return;
     }
     case "忘隙":
       if(g.players[e.target].life==="dead")return;
-      if(e.left>1)g.stack.push({...e,left:e.left-1});
+      if(e.left>1)enqueueEffects(g,{...e,left:e.left-1});
       offer("与"+publicName(g.players[e.target])+"各摸一张",[draw(actor),draw(e.target)]);
       return;
     case "狂斧":
       announceSkill(g,atom.announce(actor,name));
-      g.stack.push(g.players[e.target].hp<owner.hp ? draw(actor,2):atom.loseHp(actor,1));
+      enqueueEffects(g,g.players[e.target].hp<owner.hp ? draw(actor,2):atom.loseHp(actor,1));
       return;
     case "耀武":{
       const p=g.players[e.target];
       if(p.life!=="alive")return;
       const options:Option[]=[{label:"摸一张牌",steps:[log,draw(e.target)]}];
       if(p.hp<p.maxHp)options.push({label:"回复一点",priority:2,steps:[log,heal(e.target)]});
-      if(options.length===1)g.stack.push(draw(e.target),log);
+      if(options.length===1)enqueueEffects(g,draw(e.target),log);
       else pick(g,e.target,name,options);
       return;
     }
@@ -155,7 +156,7 @@ export function resolveTrait(g:Game,e:TraitJob){
       const count=rule("tribute",owner.hp,p.hp,Number(g.scenario.training?.captain===e.target));
       if(!count)return;
       if(count===2)applyFlag(g,atom.flag("妄尊"));
-      g.stack.push(draw(actor,count),log);
+      enqueueEffects(g,draw(actor,count),log);
       return;
     }
     case "骁果":{
@@ -168,7 +169,7 @@ export function resolveTrait(g:Game,e:TraitJob){
     case "应战":{
       const hit:Effect=atom.damage(e.target,actor,1,"normal",false);
       const costs=[...owner.hand.filter(id=>g.scenario.cards[id].family==="装备"),...Object.values(owner.equipment)];
-      if(!costs.length){g.stack.push(hit);return}
+      if(!costs.length){enqueueEffects(g,hit);return}
       const options:Option[]=costs.map(card=>({label:tag(g,card),card,priority:1,steps:[drop(actor,card)]}));
       pick(g,actor,"骁果 · 弃置一张装备牌",[...options,{label:"承受一点伤害",steps:[hit]}]);
       return;

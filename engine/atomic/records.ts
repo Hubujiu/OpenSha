@@ -1,3 +1,4 @@
+import { enqueueEffects } from "./stack.ts";
 import {sampleCard,obtainable} from "./sampling.ts";
 import {ruleEdition} from "../../content/identity-pool.ts";
 import {recordPass} from "../skill-dsl/event-editions.ts";
@@ -176,7 +177,7 @@ export function boundary(o:Order,owner:number,seat:number,turn:number,live:boole
 export function orderBoundary(g:Game,actor:number){
   if(!g.scenario.identity)return;
   for(const a of plans)if(scheduleOp(a)&&g.players.some(p=>p.general?.versionKey===a.versionKey))
-    g.stack.push({kind:"handOrder",id:a.id,stage:"close",actor});
+    enqueueEffects(g,{kind:"handOrder",id:a.id,stage:"close",actor});
 }
 export function settleOrder(g:Game,e:OrderStep){
   const a=byId(e.id),op=a&&scheduleOp(a),{actor,id}=e;
@@ -203,7 +204,7 @@ export function settleOrder(g:Game,e:OrderStep){
   if(e.stage==="close"){
     if(actor!==g.turn.seat)throw Error("Wrong closing seat");
     for(const order of [...g.recordJournal?.orders??[]].reverse())if(at(order)!=="wait")
-      g.stack.push({kind:"handOrder",id,actor:p.seat,stage:"settle",target:order.target,orderTurn:order.turn});
+      enqueueEffects(g,{kind:"handOrder",id,actor:p.seat,stage:"settle",target:order.target,orderTurn:order.turn});
     return;
   }
   const order=g.recordJournal?.orders?.find(o=>o.target===e.target&&o.turn===e.orderTurn);
@@ -215,5 +216,5 @@ export function settleOrder(g:Game,e:OrderStep){
   if(delta>0)applyDraw(g,atom.draw(target.seat,delta));
   journal(g).settled=[...g.recordJournal?.settled??[],{target:target.seat,orderTurn:order.turn,turn:g.turn.number,closing:g.turn.seat,
     start,stop:g.transfers.length,delta,expired}];
-  if(delta<0)g.stack.push({kind:"handOrder",id,actor:target.seat,stage:"pay",count:-delta,selected:[]});
+  if(delta<0)enqueueEffects(g,{kind:"handOrder",id,actor:target.seat,stage:"pay",count:-delta,selected:[]});
 }

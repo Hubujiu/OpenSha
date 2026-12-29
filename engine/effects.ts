@@ -1,3 +1,4 @@
+import { enqueueEffects } from "./atomic/stack.ts";
 import {damageWindow,nextRescuer,verifyReveal} from "./atomic/continuations.ts";
 import {discardRefund} from "./atomic/refunds.ts";
 import {atom} from "./atomic/commands.ts";
@@ -96,7 +97,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "matching": matching(g,e);break;
     case "sentence":
       g.fate={owner:e.actor,target:e.target,stage:"chosen",card:null};
-      g.stack.push({kind:"judgeStart",judge:{actor:e.target,reason:"武魂"}});
+      enqueueEffects(g,{kind:"judgeStart",judge:{actor:e.target,reason:"武魂"}});
       fall(g,g.players[e.actor],e.source);
       break;
     case "execution":
@@ -155,14 +156,14 @@ export function resolveEffect(g: Game, e: CardEffect) {
       if(e.point===useTimings[5])watchTarget(g,e.use);
       if(g.strikes)strikeTiming(g,e.use,e.point);
       if (e.point === useTimings[3] && g.stack.some(x=>x.kind === "target" && x.use === e.use))
-        g.stack.push({kind:"targetCheck",use:e.use});
+        enqueueEffects(g,{kind:"targetCheck",use:e.use});
       trace(g, { point: e.point, actor: e.use.actor, target: e.use.target, card: e.use.card, as: e.use.as });
       if(g.scenario.training && e.point===useTimings[1])trickFee(g,e.use);
       if(e.point===useTimings[5])targetedGifts(g,e.use);
       break;
     case "cancel":
       emit(g, { type: "cancel", actor: e.use.actor, card: e.use.card, as: e.use.as });
-      if (e.use.judging) g.stack.push({ kind: "transfer", use: e.use });
+      if (e.use.judging) enqueueEffects(g,{ kind: "transfer", use: e.use });
       break;
     case "judge": delayed(g, e.card); break;
     case "judgeStart": startJudge(g, e.judge); break;

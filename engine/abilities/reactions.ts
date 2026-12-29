@@ -1,3 +1,4 @@
+import { enqueueEffects } from "../atomic/stack.ts";
 import {suspend} from "../atomic/continuations.ts";
 import {hostStatus} from "../atomic/status-boundaries.ts";
 import {applyDraw,applyHeal,recoverDiscard} from "../atomic/apply.ts";
@@ -20,55 +21,55 @@ import type { TalentJob } from "./jobs.ts";
 
 export function specialPhase(g:Game,p:Player,phase:Phase){
   legacyPhase(g,p,phase);
-  if(phase==="play" && has(p,"摧克"))g.stack.push({kind:"strategy",actor:p.seat,name:"摧克"});
-  if(phase==="prepare" && has(p,"拜印"))g.stack.push({kind:"endurance",actor:p.seat,name:"拜印"});
-  if(phase==="play" && has(p,"龙怒"))g.stack.push({kind:"chain",actor:p.seat,name:"龙怒"});
-  if(phase==="prepare" && has(p,"破势"))g.stack.push({kind:"slots",actor:p.seat,name:"破势"});
-  if(phase==="prepare" && has(p,"鸿举"))g.stack.push({kind:"honor",actor:p.seat,name:"鸿举"});
-  if(phase==="end" && has(p,"明任"))g.stack.push({kind:"writ",actor:p.seat,name:"易任"});
+  if(phase==="play" && has(p,"摧克"))enqueueEffects(g,{kind:"strategy",actor:p.seat,name:"摧克"});
+  if(phase==="prepare" && has(p,"拜印"))enqueueEffects(g,{kind:"endurance",actor:p.seat,name:"拜印"});
+  if(phase==="play" && has(p,"龙怒"))enqueueEffects(g,{kind:"chain",actor:p.seat,name:"龙怒"});
+  if(phase==="prepare" && has(p,"破势"))enqueueEffects(g,{kind:"slots",actor:p.seat,name:"破势"});
+  if(phase==="prepare" && has(p,"鸿举"))enqueueEffects(g,{kind:"honor",actor:p.seat,name:"鸿举"});
+  if(phase==="end" && has(p,"明任"))enqueueEffects(g,{kind:"writ",actor:p.seat,name:"易任"});
   controlPhase(g,p,phase);
   provisionPhase(g,p,phase);
   stringsPhase(g,p,phase);
-  if(phase==="end" && has(p,"罪论"))g.stack.push({kind:"inquiry",actor:p.seat,name:"罪论"});
+  if(phase==="end" && has(p,"罪论"))enqueueEffects(g,{kind:"inquiry",actor:p.seat,name:"罪论"});
   if(phase==="end"){
     endWeather(g,p);
-    if(has(p,"结营"))g.stack.push({kind:"chain",actor:p.seat,name:"结营"});
-    if(has(p,"劫营"))g.stack.push({kind:"camp",actor:p.seat});
-    if(has(p,"崩坏"))g.stack.push(job(p.seat,"崩坏"));
-    if(has(p,"据守"))g.stack.push(job(p.seat,"据守"));
-  }else if(phase==="prepare" && has(p,"英魂"))g.stack.push(job(p.seat,"英魂"));
+    if(has(p,"结营"))enqueueEffects(g,{kind:"chain",actor:p.seat,name:"结营"});
+    if(has(p,"劫营"))enqueueEffects(g,{kind:"camp",actor:p.seat});
+    if(has(p,"崩坏"))enqueueEffects(g,job(p.seat,"崩坏"));
+    if(has(p,"据守"))enqueueEffects(g,job(p.seat,"据守"));
+  }else if(phase==="prepare" && has(p,"英魂"))enqueueEffects(g,job(p.seat,"英魂"));
 }
 export function skippedPhase(g:Game,p:Player,phase:Phase) {
   if(phase==="draw")each(g,"截辎",owner=>{
-    if(owner!==p)g.stack.push(drawN(owner.seat,1),show(owner.seat,"截辎"));
+    if(owner!==p)enqueueEffects(g,drawN(owner.seat,1),show(owner.seat,"截辎"));
   });
 }
 export function wounded(g:Game,e:DamageEffect,damage:number){
   const {source,target}=e, victim=g.players[target];
   credit(g,e,damage);
   if(g.masks)invite(g,victim,damage);
-  if(e.slash)each(g,"悲歌",owner=>g.stack.push({kind:"maneuver",actor:owner.seat,name:"悲歌",target,source}));
-  if(has(victim,"归心"))g.stack.push({kind:"tribute",actor:target,left:damage});
-  if(has(victim,"放逐"))g.stack.push({kind:"economy",actor:target,name:"放逐"});
-  if(has(victim,"节命"))g.stack.push({kind:"ability",name:"节命",actor:target,left:damage});
+  if(e.slash)each(g,"悲歌",owner=>enqueueEffects(g,{kind:"maneuver",actor:owner.seat,name:"悲歌",target,source}));
+  if(has(victim,"归心"))enqueueEffects(g,{kind:"tribute",actor:target,left:damage});
+  if(has(victim,"放逐"))enqueueEffects(g,{kind:"economy",actor:target,name:"放逐"});
+  if(has(victim,"节命"))enqueueEffects(g,{kind:"ability",name:"节命",actor:target,left:damage});
   if(source===null)return;
   if(source!==target && has(victim,"审时") && victim.yin)
-    g.stack.push({kind:"counsel",name:"察看",actor:target,target:source});
+    enqueueEffects(g,{kind:"counsel",name:"察看",actor:target,target:source});
   const dealer=g.players[source];
   if(has(dealer,"烈刃") && e.slash && !e.propagated && dealer!==victim)
-    g.stack.push({kind:"ability",name:"烈刃",actor:source,target});
+    enqueueEffects(g,{kind:"ability",name:"烈刃",actor:source,target});
   if(has(dealer,"狂骨") && distance(g,source,target)<=1)
-    g.stack.push({kind:"ability",name:"狂骨",actor:source,left:damage});
+    enqueueEffects(g,{kind:"ability",name:"狂骨",actor:source,left:damage});
   if(dealer.general?.faction==="群")each(g,"暴虐",owner=>{
     if(dealer!==owner && isCaptain(g,owner))
-      g.stack.push({kind:"ability",name:"暴虐",actor:source,target:owner.seat});
+      enqueueEffects(g,{kind:"ability",name:"暴虐",actor:source,target:owner.seat});
   });
 }
 export function allowRevival(g:Game,p:Player){
-  if(has(p,"涅槃") && !spent(p,"涅槃"))g.stack.push(job(p.seat,"涅槃"));
+  if(has(p,"涅槃") && !spent(p,"涅槃"))enqueueEffects(g,job(p.seat,"涅槃"));
 }
 export function lightning(g:Game,p:Player) {
-  if(has(p,"雷击"))g.stack.push(job(p.seat,"雷击"));
+  if(has(p,"雷击"))enqueueEffects(g,job(p.seat,"雷击"));
 }
 
 export function transferWound(g:Game,hit:DamageEffect){
@@ -151,13 +152,13 @@ export function reaction(g:Game,e:TalentJob) {
         {label:"减一点体力上限",priority:p.hp<p.maxHp?1:-1,steps:[atom.loseMaxHp(actor,1)]}]);
       break;
     case "节命":{
-      if(e.left>1)g.stack.push({...e,left:e.left-1});
+      if(e.left>1)enqueueEffects(g,{...e,left:e.left-1});
       const options=g.players.filter(t=>t.life==="alive").map(t=>targetOption(t,[
         show(actor,name),drawN(t.seat,refill(g,t))],t.team===p.team?refill(g,t):-1));
       pick(g,actor,name,[...options,omit]);break;
     }
     case "狂骨":{
-      if(e.left>1)g.stack.push({...e,left:e.left-1});
+      if(e.left>1)enqueueEffects(g,{...e,left:e.left-1});
       const options:Option[]=[{label:"摸一张",priority:1,steps:[show(actor,name),drawN(actor,1)]}];
       if(p.hp<p.maxHp)options.push({label:"回复",priority:2,steps:[show(actor,name),healOne(actor)]});
       pick(g,actor,name,[...options,omit]);break;

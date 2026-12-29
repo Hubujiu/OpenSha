@@ -337,23 +337,23 @@
 | 谋马超·马术 | modifier | 有向距离 | [core.ts#L158](../../../engine/ruleset/core.ts#L158) |
 | 公孙瓒·义从 | modifier | 有向距离 | [core.ts#L158](../../../engine/ruleset/core.ts#L158) |
 | 袁绍·乱击 | #materials | 两张同花色手牌组合 | [rules.ts#L363](../../../engine/rules.ts#L363) |
-| 甄姬·倾国 | viewAs | 牌面与响应材料 | [masks.ts#L92](../../../engine/abilities/masks.ts#L92)、[queries.ts#L22](../../../engine/atomic/queries.ts#L22) |
+| 甄姬·倾国 | viewAs | 牌面与响应材料 | [masks.ts#L93](../../../engine/abilities/masks.ts#L93)、[queries.ts#L22](../../../engine/atomic/queries.ts#L22) |
 | 吕蒙·克己 | skipPhase | 弃牌阶段跳过判据 | [queries.ts#L22](../../../engine/atomic/queries.ts#L22) |
 | 卧龙诸葛亮·八阵 | #item | 虚拟防具查询 | [rules.ts#L85](../../../engine/rules.ts#L85) |
-| 张飞·咆哮 | modifier | 出杀次数 | [masks.ts#L95](../../../engine/abilities/masks.ts#L95)、[core.ts#L158](../../../engine/ruleset/core.ts#L158) |
+| 张飞·咆哮 | modifier | 出杀次数 | [masks.ts#L96](../../../engine/abilities/masks.ts#L96)、[core.ts#L158](../../../engine/ruleset/core.ts#L158) |
 | 大乔·国色 | viewAs | 牌面与响应材料 | [queries.ts#L22](../../../engine/atomic/queries.ts#L22) |
 | 黄月英·奇才 | unlimitedRange | 锦囊距离豁免 | [queries.ts#L22](../../../engine/atomic/queries.ts#L22) |
-| 许攸·存目 | #draw | 从牌堆底部取牌 | [zones.ts#L85](../../../engine/zones.ts#L85) |
+| 许攸·存目 | #draw | 从牌堆底部取牌 | [zones.ts#L86](../../../engine/zones.ts#L86) |
 | 贾诩·帷幕 | #forbidden、#placementSeats | 黑色锦囊目标过滤 | [filters.ts#L50](../../../engine/abilities/filters.ts#L50)、[delay-check.ts#L73](../../../engine/atomic/delay-check.ts#L73) |
-| 华佗·急救 | viewAs | 牌面与响应材料 | [masks.ts#L92](../../../engine/abilities/masks.ts#L92)、[queries.ts#L22](../../../engine/atomic/queries.ts#L22) |
+| 华佗·急救 | viewAs | 牌面与响应材料 | [masks.ts#L93](../../../engine/abilities/masks.ts#L93)、[queries.ts#L22](../../../engine/atomic/queries.ts#L22) |
 | 曹操·护驾 | recruit | 求闪代理请求 | [queries.ts#L22](../../../engine/atomic/queries.ts#L22) |
 | 孙权·救援 | recoveryBonus | 回复增量 | [queries.ts#L22](../../../engine/atomic/queries.ts#L22) |
 | 徐晃·断粮 | #longShot、#variation | 转化与距离豁免 | [filters.ts#L126](../../../engine/abilities/filters.ts#L126)、[filters.ts#L37](../../../engine/abilities/filters.ts#L37) |
-| 吕布·无双 / 吕布·神·无双 | responseCount | 连续响应次数 | [loadout.ts#L40](../../../engine/abilities/loadout.ts#L40)、[loadout.ts#L62](../../../engine/abilities/loadout.ts#L62)、[masks.ts#L95](../../../engine/abilities/masks.ts#L95)、[queries.ts#L22](../../../engine/atomic/queries.ts#L22) |
-| 关羽·武圣 | viewAs | 牌面与响应材料 | [masks.ts#L95](../../../engine/abilities/masks.ts#L95)、[queries.ts#L22](../../../engine/atomic/queries.ts#L22) |
+| 吕布·无双 / 吕布·神·无双 | responseCount | 连续响应次数 | [loadout.ts#L40](../../../engine/abilities/loadout.ts#L40)、[loadout.ts#L62](../../../engine/abilities/loadout.ts#L62)、[masks.ts#L96](../../../engine/abilities/masks.ts#L96)、[queries.ts#L22](../../../engine/atomic/queries.ts#L22) |
+| 关羽·武圣 | viewAs | 牌面与响应材料 | [masks.ts#L96](../../../engine/abilities/masks.ts#L96)、[queries.ts#L22](../../../engine/atomic/queries.ts#L22) |
 | 卧龙诸葛亮·火计 | #variation | 增补可选牌名 | [filters.ts#L41](../../../engine/abilities/filters.ts#L41) |
 | 卧龙诸葛亮·看破 | #variation | 增补可选牌名 | [filters.ts#L42](../../../engine/abilities/filters.ts#L42) |
-| 诸葛亮·空城 | prohibit | 目标许可 | [masks.ts#L92](../../../engine/abilities/masks.ts#L92)、[queries.ts#L22](../../../engine/atomic/queries.ts#L22) |
+| 诸葛亮·空城 | prohibit | 目标许可 | [masks.ts#L93](../../../engine/abilities/masks.ts#L93)、[queries.ts#L22](../../../engine/atomic/queries.ts#L22) |
 | 小乔·红颜 | #printed | 生效花色改写 | [filters.ts#L15](../../../engine/abilities/filters.ts#L15) |
 | 董卓·肉林 | #doubleDodge | 额外闪请求 | [filters.ts#L79](../../../engine/abilities/filters.ts#L79) |
 | 袁绍·血裔 | #extendedLimit | 按势力计算手牌上限 | [filters.ts#L66](../../../engine/abilities/filters.ts#L66) |
@@ -362,7 +362,7 @@
 | 董卓·酒池 | #variation | 增补可选牌名 | [filters.ts#L44](../../../engine/abilities/filters.ts#L44) |
 | 曹操·神·飞影 | modifier | 有向距离 | [core.ts#L158](../../../engine/ruleset/core.ts#L158) |
 | 马超·马术 / 庞德·马术 | modifier | 有向距离 | [core.ts#L158](../../../engine/ruleset/core.ts#L158) |
-| 赵云·龙胆 | viewAs | 牌面与响应材料 | [masks.ts#L92](../../../engine/abilities/masks.ts#L92)、[queries.ts#L22](../../../engine/atomic/queries.ts#L22) |
+| 赵云·龙胆 | viewAs | 牌面与响应材料 | [masks.ts#L93](../../../engine/abilities/masks.ts#L93)、[queries.ts#L22](../../../engine/atomic/queries.ts#L22) |
 
 ## 追加技能的来源
 
@@ -390,11 +390,11 @@
 
 | 程序 | 技能 | 范围 | 旧版 | 新版 | 关联 Effect | 执行依据 |
 | --- | --- | --- | --- | --- | --- | --- |
-| 100016 | 吕蒙·克己 | 阶段入口 | 未使用或打出杀且手牌超限时才询问。 | 本回合出牌阶段未使用或打出杀即可询问。即使手牌未超限也能选择跳过，为他人打出杀计入记录。 | phase、skip | [game.ts#L155](../../../engine/game.ts#L155)、[responses.ts#L78](../../../engine/responses.ts#L78)、[phase-offer.ts#L27](../../../engine/atomic/phase-offer.ts#L27) |
-| 300007 | 郭嘉·遗计 | 事件程序 | 按次序分牌，接受分配后显式推进到下一点。放弃首点可能失去后续机会。 | 同时私看待分配的两张牌，自选交付次序。按点记录询问，放弃首点后仍会询问下一点。 | eventChoice、distribute | [event-editions.ts#L17](../../../engine/skill-dsl/event-editions.ts#L17)、[events.ts#L223](../../../engine/atomic/events.ts#L223)、[events.ts#L364](../../../engine/atomic/events.ts#L364)、[point-check.ts#L35](../../../engine/atomic/point-check.ts#L35) |
-| 300014 | 界郭嘉·遗计 | 回放凭据 | 逐点询问的回放帧没有 pointOffer 字段。 | 逐点询问时记下程序编号和剩余伤害点数，核对询问者及有效分支。此处只比较回放格式。 | eventChoice | [events.ts#L223](../../../engine/atomic/events.ts#L223)、[point-check.ts#L35](../../../engine/atomic/point-check.ts#L35) |
-| 300015 | 界荀彧·节命 | 回放凭据 | 逐点询问的回放帧没有 pointOffer 字段。 | 逐点询问时记下程序编号和剩余伤害点数，核对询问者及有效分支。此处只比较回放格式。 | eventChoice | [events.ts#L223](../../../engine/atomic/events.ts#L223)、[point-check.ts#L35](../../../engine/atomic/point-check.ts#L35) |
-| 300016 | 杨阜·借兵 | 事件程序 | 有合法目标时仍可放弃。 | 有合法目标时必须选择一人。排除伤害来源、自己及没有可取牌的角色。 | recordReply | [event-editions.ts#L21](../../../engine/skill-dsl/event-editions.ts#L21)、[records.ts#L85](../../../engine/atomic/records.ts#L85)、[records.ts#L115](../../../engine/atomic/records.ts#L115) |
-| 700002 | 周仓·忠勇 | 最后一张闪 | 只接受直接从手牌打出的实体闪。 | 目标本人最后一张闪可含视为材料。逐张核对手牌、装备或储存区到处理区的移动，随选择转交实体材料。 | resolveReply、replyAllocation | [transfers.ts#L126](../../../engine/atomic/transfers.ts#L126)、[transfer-check.ts#L74](../../../engine/atomic/transfer-check.ts#L74) |
-| 700003 | 界周仓·忠勇 | 代打与禁用 | 友军代闪可能走未响应分支。本人使用闪时未检查忠勇获得牌的本回合禁用。 | 友军代闪视为已有响应，不把代打牌当成本人的闪回收。本人使用闪时也检查本回合禁用。 | resolveReply、finishCapture、chooseAllocation | [responses.ts#L72](../../../engine/responses.ts#L72)、[transfers.ts#L187](../../../engine/atomic/transfers.ts#L187)、[reply-use.ts#L7](../../../engine/reply-use.ts#L7)、[rules.ts#L371](../../../engine/rules.ts#L371) |
-| 1300002 | 程昱·贲育 | 补摸上限 | 补后手牌数最多五张。本人四张、伤害来源八张时只补一张。 | 按双方手牌差额摸牌，单次至多五张。同一例子补四张。 | reserve | [reserves.ts#L125](../../../engine/atomic/reserves.ts#L125)、[reserve-book.ts#L24](../../../engine/skill-dsl/reserve-book.ts#L24) |
+| 100016 | 吕蒙·克己 | 阶段入口 | 未使用或打出杀且手牌超限时才询问。 | 本回合出牌阶段未使用或打出杀即可询问。即使手牌未超限也能选择跳过，为他人打出杀计入记录。 | phase、skip | [game.ts#L156](../../../engine/game.ts#L156)、[responses.ts#L79](../../../engine/responses.ts#L79)、[phase-offer.ts#L27](../../../engine/atomic/phase-offer.ts#L27) |
+| 300007 | 郭嘉·遗计 | 事件程序 | 按次序分牌，接受分配后显式推进到下一点。放弃首点可能失去后续机会。 | 同时私看待分配的两张牌，自选交付次序。按点记录询问，放弃首点后仍会询问下一点。 | eventChoice、distribute | [event-editions.ts#L17](../../../engine/skill-dsl/event-editions.ts#L17)、[events.ts#L227](../../../engine/atomic/events.ts#L227)、[events.ts#L368](../../../engine/atomic/events.ts#L368)、[point-check.ts#L35](../../../engine/atomic/point-check.ts#L35) |
+| 300014 | 界郭嘉·遗计 | 回放凭据 | 逐点询问的回放帧没有 pointOffer 字段。 | 逐点询问时记下程序编号和剩余伤害点数，核对询问者及有效分支。此处只比较回放格式。 | eventChoice | [events.ts#L227](../../../engine/atomic/events.ts#L227)、[point-check.ts#L35](../../../engine/atomic/point-check.ts#L35) |
+| 300015 | 界荀彧·节命 | 回放凭据 | 逐点询问的回放帧没有 pointOffer 字段。 | 逐点询问时记下程序编号和剩余伤害点数，核对询问者及有效分支。此处只比较回放格式。 | eventChoice | [events.ts#L227](../../../engine/atomic/events.ts#L227)、[point-check.ts#L35](../../../engine/atomic/point-check.ts#L35) |
+| 300016 | 杨阜·借兵 | 事件程序 | 有合法目标时仍可放弃。 | 有合法目标时必须选择一人。排除伤害来源、自己及没有可取牌的角色。 | recordReply | [event-editions.ts#L21](../../../engine/skill-dsl/event-editions.ts#L21)、[records.ts#L86](../../../engine/atomic/records.ts#L86)、[records.ts#L116](../../../engine/atomic/records.ts#L116) |
+| 700002 | 周仓·忠勇 | 最后一张闪 | 只接受直接从手牌打出的实体闪。 | 目标本人最后一张闪可含视为材料。逐张核对手牌、装备或储存区到处理区的移动，随选择转交实体材料。 | resolveReply、replyAllocation | [transfers.ts#L127](../../../engine/atomic/transfers.ts#L127)、[transfer-check.ts#L74](../../../engine/atomic/transfer-check.ts#L74) |
+| 700003 | 界周仓·忠勇 | 代打与禁用 | 友军代闪可能走未响应分支。本人使用闪时未检查忠勇获得牌的本回合禁用。 | 友军代闪视为已有响应，不把代打牌当成本人的闪回收。本人使用闪时也检查本回合禁用。 | resolveReply、finishCapture、chooseAllocation | [responses.ts#L73](../../../engine/responses.ts#L73)、[transfers.ts#L188](../../../engine/atomic/transfers.ts#L188)、[reply-use.ts#L7](../../../engine/reply-use.ts#L7)、[rules.ts#L371](../../../engine/rules.ts#L371) |
+| 1300002 | 程昱·贲育 | 补摸上限 | 补后手牌数最多五张。本人四张、伤害来源八张时只补一张。 | 按双方手牌差额摸牌，单次至多五张。同一例子补四张。 | reserve | [reserves.ts#L126](../../../engine/atomic/reserves.ts#L126)、[reserve-book.ts#L24](../../../engine/skill-dsl/reserve-book.ts#L24) |

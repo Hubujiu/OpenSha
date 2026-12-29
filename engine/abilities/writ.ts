@@ -1,3 +1,4 @@
+import { enqueueEffects } from "../atomic/stack.ts";
 import type { Seat } from "../cards.ts";
 import { isBlack } from "../cards.ts";
 import type { Game,Option,Player } from "../model.ts";
@@ -16,7 +17,7 @@ export type Writ={kind:"writ";actor:Seat} & (
 export function openingWrits(g:Game){
   for(const p of g.players.slice().reverse())if(has(p,"明任")){
     const actor=p.seat;
-    g.stack.push({kind:"writ",name:"明任",actor},drawN(actor,2),show(actor,"明任"));
+    enqueueEffects(g,{kind:"writ",name:"明任",actor},drawN(actor,2),show(actor,"明任"));
   }
 }
 function like(g:Game,p:Player,card:number){
@@ -32,7 +33,7 @@ export function canPledge(g:Game,p:Player) {
  * the orientation when popped, after any intervening decisions. */
 export function afterPledge(g:Game,p:Player,ids:readonly number[]){
   if(g.turn.seat!==p.seat && p.yin && has(p,"贞良") && ids.length && ids.every(id=>like(g,p,id)))
-    g.stack.push({kind:"writ",actor:p.seat,name:"答礼"});
+    enqueueEffects(g,{kind:"writ",actor:p.seat,name:"答礼"});
 }
 
 export function writ(g:Game,e:Writ){
