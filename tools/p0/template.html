@@ -73,6 +73,9 @@ details{border-top:1px solid var(--hair);padding:11px 0}
 summary{cursor:pointer;color:var(--leaf);font-weight:550}
 pre{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;background:#eceee9;padding:12px;border-radius:6px}
 .test{display:block;margin-top:8px;color:var(--leaf);font-size:14px}
+.observed{margin-top:9px}
+.observed summary{font-size:14px}
+.observed .dim{display:block;margin-top:8px}
 .note{color:#56635a;font-size:13px;padding:18px 0;margin-top:30px;border-top:1px solid #cbd4c9}
 .empty{padding:28px 16px;color:#667469}
 #choose{display:none}
@@ -308,6 +311,24 @@ const refs=(k,xs)=>(xs||[]).map(x=>entry(k,x)).join("")||blank;
 const cardsModes=x=>[...(x.cards||[]).map(v=>entry('p',v)),...(x.modes||[]).map(v=>entry('m',v))].join('')||blank;
 const lang=xs=>xs.map(x=>x.startsWith('Operation.')?entry('o',x.slice(10)):idx.l.has(x)?entry('l',x):idx.q.has(x)?entry('q',x):tags([x])).join('')||blank;
 const effects=xs=>(xs||[]).map(x=>pill('e',x)).join('')||blank;
+function caseLink(test){
+ const file=test.split(" / ",1)[0];
+ if(!file||file.split("/").some(part=>!part||part==="."||part===".."))return code(test);
+ return link(pathURL(file),esc(test),"test");
+}
+function observations(key,origin=false){
+ const report=m.observations;
+ if(!report)return "";
+ const group=origin?"byOrigin":"byEffect",hits=report[group][key]??[];
+ const title=(origin?"公开技能来源":"Effect 分派")+" · 实测 "+hits.length+" 个用例";
+ const note=hits.length?
+  "每个用例至少一次"+(origin?"发布了这个来源地址的技能事件":"到达了此处分派")+"。记录不能证明全部子路径都已覆盖，也不说明动作间的因果关系或提供形式证明。":
+  "本次测试没有观察到该"+(origin?"公开技能来源":"分派路径")+"。";
+ const sample=hits.slice(0,12);
+ const links=sample.map(i=>caseLink(report.tests[i-1])).join("");
+ const rest=hits.length>sample.length?dim("此处显示前 "+sample.length+" 个用例。完整编号见导出 JSON 的 observations."+group+"["+JSON.stringify(key)+"]，从 1 开始对应 observations.tests。"):"";
+ return '<details class="observed" data-observation="'+esc(key)+'"><summary>'+esc(title)+'</summary>'+dim(note)+links+rest+'</details>';
+}
 function stepLinks(xs){
  const a=new Map();
  for(const x of xs){if(!a.has(x.skill))a.set(x.skill,[]);a.get(x.skill).push(String(x.step)+(x.dormant?'†':''))}
@@ -344,13 +365,17 @@ function showSkill(r){
    if(s.dormant)html+=label('宿主未调用的辅助分支');
    if(s.effects.length)html+='<div>'+effects(s.effects)+'</div>';
    html+='<div>'+refs('c',s.capabilities)+'</div>'+locs(s.sources);
-   for(const o of events.filter(o=>o.step===s.index))html+='<div class="detail"><small>'+(o.sourceId==='-'?'无版本化技能事件':code(o.sourceId)+' / '+code(o.branchId))+'</small><div>'+esc(o.detail)+'</div>'+locs(o.sources)+'</div>';
+   for(const o of events.filter(o=>o.step===s.index)){
+    const silent=o.sourceId==='-';
+    html+='<div class="detail"><small>'+(silent?'无版本化技能事件':code(o.sourceId)+' / '+code(o.branchId))+'</small><div>'+esc(o.detail)+'</div>'+locs(o.sources)+
+      (silent?'':observations([o.skill,o.sourceId,o.branchId].join('/'),true))+'</div>';
+   }
    html+='</div></div>';
  }
  if(grant.length)html+=more('技能获得路径 · '+grant.length,grant.map(g=>'<p>'+(g.from==='mission'?entry('e','mission'):entry('s',g.from))+' → '+entry('s',g.to)+' '+esc(g.donor||'')+' '+esc(g.when)+'</p>'+locs(g.sources)).join(''));
  const rules=m.rules.filter(t=>t.skill===r.id);
  if(rules.length)html+=more('挂载规则与授权副本 · '+rules.length,'<pre>'+esc(JSON.stringify(rules,null,2))+'</pre>');
- if(tests.length)html+=more('关联的通过用例 · '+tests.length,tests.map(t=>link(pathURL(t.split(" / ")[0]),esc(t),"test")).join(""),true);
+ if(tests.length)html+=more('关联的通过用例 · '+tests.length,tests.map(caseLink).join(""),true);
  return html;
 }
 function shapeEvidence(s,i){
@@ -373,8 +398,9 @@ function branchEvidence(b,open){
  if(open)return more("分支证据 · "+b.ref,box(rows),true);
  const links=m.byEffect[b.ref].steps;
  const note=links.length&&links.every(x=>x.dormant)?label('仅保留声明，宿主未调用'):'';
- return more(b.ref, note+(b.detail?'<p>'+esc(b.detail)+'</p>':'')+
-   pill("e",b.ref,"分支详情")+" "+stepLinks(links)+box(rows));
+ const count=m.observations?" · 实测 "+(m.observations.byEffect[b.ref]?.length??0)+" 个用例":"";
+ return more(b.ref+count, note+(b.detail?'<p>'+esc(b.detail)+'</p>':'')+
+   pill("e",b.ref,"分支详情")+" "+stepLinks(links)+observations(b.ref)+box(rows));
 }
 function showEffect(r,ref){
  const rev=m.byEffect[ref],b=r.branches.find(b=>b.ref===ref),single=!!b;
@@ -383,6 +409,8 @@ function showEffect(r,ref){
   (single?label(r.field+" = "+b.value):''));
  html+=intro(subject.detail);
  if(rev.steps.length&&rev.steps.every(s=>s.dormant))html+=label('当前宿主未调用');
+ if(ref==="h4a.draw")html+='<p>主线没有调用 '+code("endA")+' 来调度此分支。精策的主动入口直接调用 '+code("jingce")+'，其公开摸牌事件单独计入技能来源。</p>';
+ html+=observations(ref);
  const rows=[field(single?'分支能力':'能力',refs('c',subject.capabilities)),field(single?'分支后继':'主要后继',effects(subject.continuations))];
  if(rev.continuedByBranch?.length)rows.push(field('前序分支',effects(rev.continuedByBranch)));
  if(rev.continuedByOmission?.length)rows.push(field('省略参数的前序',rev.continuedByOmission.map(k=>omissionLink(get("e",k))).join("")));
@@ -394,7 +422,7 @@ function showEffect(r,ref){
  html+=box(rows);
  if(r.omitted&&!single){
   const o=r.omitted;
-  html+='<section class="record" data-omitted><h3>省略 '+esc(r.field)+' 时</h3><p>'+esc(o.detail)+'</p>'+
+  html+='<section class="record" data-omitted><h3>省略 '+esc(r.field)+' 时</h3><p>'+esc(o.detail)+'</p>'+observations(r.kind+".?")+
     box([field('省略时能力',refs('c',o.capabilities)),field('省略时后继',o.continuations.length?effects(o.continuations):dim('没有直接后继 Effect')),field('处理源码',locs(o.sources))])+'</section>';
  }else if(r.omitted)html+=jump([omissionLink(r)]);
  if(r.branches.length)html+=h('主分支 · '+r.field)+(single?pill('e',r.kind,'返回整个 '+r.kind):'')+r.branches.map(b=>pill('e',b.ref,b.value)).join('');

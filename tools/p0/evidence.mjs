@@ -7,12 +7,22 @@ const decode = value => value.replaceAll("&quot;",'"').replaceAll("&apos;","'")
   .replaceAll("&lt;","<").replaceAll("&gt;",">").replaceAll("&amp;","&");
 const normalize = title => decode(title.replaceAll("\\","/"));
 
-export function evidence(xml,skills) {
-  const local=cases(xml,false);
+function suite(xml) {
+  assert(!/<(failure|error|skipped)\b/.test(xml),"Expected a passing suite");
   const tests=Array.from(xml.matchAll(/<testcase classname="([^"]+)" name="([^"]+)"/g),m=>
     ({file:m[1],name:m[2]}));
   const reported=xml.match(/<testsuites\b[^>]*\btests="(\d+)"/);
   assert(reported && tests.length===Number(reported[1]) && xml.trimEnd().endsWith("</testsuites>"),"Incomplete NSH JUnit suite");
+  return tests;
+}
+
+export function titles(xml) {
+  return suite(xml).map(t=>normalize(t.file+" / "+t.name)).sort();
+}
+
+export function evidence(xml,skills) {
+  const local=cases(xml,false);
+  const tests=suite(xml);
   const qualified=skills.filter(s=>s.id.includes("/"));
   const bySkill={};
   for(const {id,name} of skills){

@@ -2,7 +2,7 @@
 
 # 获得、借技与失效
 
-[目录](README.md) · [Effect](effects.md) · [能力](capabilities.md) · [规则](rules.md) · [牌](cards.md) · [模式](modes.md) · [获得与压制](grants.md) · [用例](tests.md)
+[目录](README.md) · [Effect](effects.md) · [能力](capabilities.md) · [规则](rules.md) · [牌](cards.md) · [模式](modes.md) · [获得与压制](grants.md) · [用例](tests.md) · [运行观察](observations.md)
 
 从 [原始持有与追加觉醒记录](../../engine/abilities/loadout.ts) 追踪能力。通用 has 检查扣留、暗置、静默、压制、初始表、夺锐与 learned。缠怨由 resent 单独判断。压制保留 locked 中的键以及魂姿后获得的英姿。个别版本另查场景、明置、座位和精确绑定。
 

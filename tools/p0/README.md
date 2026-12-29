@@ -15,6 +15,7 @@ node tools/p0/index.mjs json --report .nsh/p0.json --html .nsh/p0.html
 node tools/p0/index.mjs skill 清侧 --index .nsh/p0.json
 node tools/p0/index.mjs hero msgs-263-classic --index .nsh/p0.json
 node tools/p0/index.mjs effect bus.answer --index .nsh/p0.json
+node tools/p0/index.mjs effect 'afterDamage.?' --index .nsh/p0.json
 node tools/p0/index.mjs capability pay --index .nsh/p0.json
 node tools/p0/index.mjs material 1168@20127 --index .nsh/p0.json
 node tools/p0/index.mjs material '#496' --index .nsh/p0.json
@@ -39,7 +40,7 @@ node tools/ci.mjs code
 | `heroes` | 产品、试用、探针和隔离实现分池。每个版本列出初始 printed 和固定授予目标 acquired，后者可引用别将持有的同一执行键。获得者、临时授权与候选路径见 grants。 |
 | `skills` | id 为精确索引，runtimeKey 为实际持有键。owners 是原将或独有派生的来源。trigger、guard、cost、target、read、write 描述执行前提和关键状态。 |
 | `steps` | 每项技能按 1 起始编号。sources 可查 symbols 的文件和行范围。effects 既含触发入口，也含中间参数、同步处理和后续任务，具体控制流以 detail 为准。空数组表示该步没有单独列出的 Effect。 |
-| `origins` | 扩展技能事件绑定步骤。保留运行时 sourceId 与 branchId。两项均为短横线时，该路径没有带版本来源的技能事件。 |
+| `origins` | 产品扩展和隔离试验的技能事件绑定步骤。绝勇在两个不同步骤使用同一公开地址。保留运行时 sourceId 与 branchId。两项均为短横线时，该路径没有带版本来源的技能事件。 |
 | `effects` | 逐 kind 给出分派器和直接调用、静态构造位置、展开后的参数结构、主选择字段 field 与各分支 sites、额外有限字符串字段 axes、主要后继和语义。shapes[].sites 的 direct 为该成员对应的对象字面量，factory 从调用实参经可选的 via 转发点到 factory 指定的构造体。 |
 | `effects[].branches`、`omitted` | 每个选择值都有独立处理说明、来源、能力和直接后继。后继包含同步处理、压栈任务和可选菜单，无条件顺序另看说明。省略字段的两条入口单列。按 `kind.值` 查询只返回该值的能力与后继，按 shapeIds 限定能容纳此值的结构。编号从 1 起，指向整个 kind 的 shapes。构造位置按结构汇总，逐值位置另看分支 sites。 |
 | `byEffect`、`byCapability` | 从 kind、kind.主分支值或能力键逆查步骤、牌、模式和规则。分支键第一段固定为 Effect.kind，第二段按 field 解释。 |
@@ -52,6 +53,22 @@ node tools/ci.mjs code
 | `materials.versions`、`paths` | [技能资料](../../docs/p0/materials.md)按来源顺序排。通过 path 读取门槛、费用、目标和动作。p 是原分句号，cond 为当前步条件，op 为作用，caps 为需求导航。无独立能力时 reason 说明缘由。缺句单列在 unresolved，缺文则 path 为空。 |
 | `materials.byDemand`、`materials.byCapability` | [需求标签](../../docs/p0/demands.md)逆查草稿行号与位置，能力逆查行号与该材料的步骤序号。二者均不自动生成运行时边。 |
 | `materials.snapshot` | 对有序资料、来源、解读和需求词表的 JSON 做 SHA-256。与引擎源码摘要分开更新。 |
+
+## 实际调度与事件
+
+[运行观察](../../docs/p0/observations.md)从分派值或技能来源查找曾到达该处的测试。与按测试标题匹配的 `evidence.bySkill` 分开。JSON 的 `observations.byEffect` 和 `observations.byOrigin` 给出完整的用例编号，从 1 起对应 `observations.tests`。形如 `loyalty.?` 的键表示省略选择字段。`effect` 查询提供对应测试名，`skill` 逐个公开来源列出测试名。同一测试可分别走接受和放弃两条路径。
+
+需要重新测量时先将新增测试加入 Git 索引，在安装 NSH 的环境里从仓库根运行。常规 `check` 和 CI 读取已提交的测量记录，只运行原版测试。重新测量会在临时项目中串行执行一次全套测试，完成后移除临时项目。
+
+```sh
+node tools/p0/observe.mjs write
+node tools/p0/index.mjs write --junit .nsh/ci/reports/headless.xml
+```
+
+1. 采集器复制当前工作树里的已跟踪应用和测试。只在副本的两个分派入口、公开技能事件提交点和测试注册处插入观察代码。它只采集种类、选择字段、过滤隐藏来源后的技能地址与测试标识。
+2. 按串行测试的起止边界合并测试进程及 `open()` 子应用的记录。模块初始化时发生在用例外的事件不归给任何测试。一次测试内相同键只计一次。未映射标签、重叠测试、失败或不完整的 JUnit 都不能生成新快照。
+3. `data/observed.jsonl` 首行记录代码与测试输入摘要和用例数。其后按测试名排序，每行由文件与标题、分派键集合、公开来源集合组成。输入变化时隐藏旧快照，传入 JUnit 时逐项比对测试身份。
+4. 每行只说明某次测试执行到过相应分派或公开来源。测试包含多角色、重放、预演、直接调用和拒绝路径。不能仅凭两个键同在一个测试中就把它们连成调用关系。静默技能及直接执行的动作另查步骤和源码。
 
 ## 两份代码的复核
 

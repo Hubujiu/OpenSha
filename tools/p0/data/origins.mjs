@@ -1,4 +1,5 @@
-// Public skill events in the 54 product extensions. Columns are skill ID,
+// Public skill events for product extensions and isolated trials.
+// Columns are skill ID,
 // 1-based step, origin.sourceId, origin.branchId, source symbols, decision.
 // A pair of "-" denotes a path without a version-qualified skill event.
 // It may still change state or emit an ordinary unqualified game event.
@@ -188,4 +189,17 @@ export const origins = [
   ["msgs-3120-classic/sk-3121",2,"printed","base","guan.guanStep guan.pub","偶数次合格用牌选定有牌的供牌者，确认实体后发布并置为荣。"],
   ["msgs-3120-classic/sk-3122",1,"printed","base","guan.guanStep guan.pub","觉醒条件重验成功，按当前荣数安排摸牌，再进入等量交换。"],
   ["msgs-3120-classic/sk-3123",2,"sk-3122","base","guan.guanStep guan.pub","已有鸿举资格且完整组合合法，发布后先弃荣，再弃场上指定牌。"],
+  ["msgs-3931-classic/sk-3935",1,"printed","base","h108a.xuewei h108a.announce","傅肜在本人准备阶段以新序号登记一名其他存活者后发布。空答清除保护，后续替伤与反击均不再发布。"],
+  ["msgs-3931-classic/sk-3939",1,"printed","base","h108a.liechi h108a.announce","傅肜濒死，最新濒死事件、记录和救援帧均指向本次濒死，存活的伤害来源选定自己可弃的一张手牌或装备。傅肜发布后由来源支付。"],
+  ["msgs-3899-classic/sk-3902",1,"printed","base","h108a.tiansuan h108a.announce","周群在自己的出牌提示中，本轮未用且无有效旧签，从合规签池随机抽签后、记录签面与指定角色前发布。技能事件不公开签面或私加签。"],
+  ["msgs-3486-classic/sk-3487",1,"printed","base","h108b.breakB h108b.announce","傅佥在未跳过的出牌阶段，本回合未用且队列附牌仍在，确认可赠牌和其他存活者后发布，再记次、给牌、摸三、清附牌并失去一点体力。空答不发布。"],
+  ["msgs-3486-classic/sk-3488",1,"printed","base","h108b.captureB h108b.announce","训练中傅佥成为唯一目标，附牌数低于体力，非桃酒的未转化实体仍在处理区，有收尾帧且非本次重放牌。傅佥在取消目标并附牌前发布。"],
+  ["msgs-3486-classic/sk-3488",2,"printed","base","h108b.replayB h108b.announce","训练中傅佥进入未跳过的结束阶段，首次重放核实队首仍附着后发布。原用牌者已死也先发布再弃牌，同一批后续重放不重复发布。"],
+  ["msgs-3562-classic/sk-3563",1,"printed","base","h108b.fateB h108b.announce","谯周在正常准备阶段入口，以及未跳过弃牌阶段后的结束阶段入口各记一次并在摸一张前发布。后者包括结束阶段被跳过，置顶选择不再发布。"],
+  ["msgs-3562-classic/sk-3564",1,"printed","base","h108b.starB h108b.announce","谯周在正常结束阶段，阶段事件或知命完成序号吻合且应处理的知命已完成。确认发动后、取顶牌前发布，不要求揭满三张。拒绝也记次但不发布。"],
+  ["msgs-2213-classic/sk-2240",1,"printed","base","h108c.preventSlash h108c.announce","已受伤的胡金定面临非传导的正值杀伤害，在收取尚处于处理区的材料和减一点体力上限前发布。无剩余材料也发布并防止伤害。"],
+  ["msgs-2213-classic/sk-2241",1,"printed","base","h108c.giftSlash h108c.announce","胡金定在自己的出牌提示中本回合未用武缘，快照吻合并确认可赠的对人杀及其他存活者后发布，再记次、交牌和结算回复与摸牌。"],
+  ["msgs-2213-classic/sk-2242",1,"-","-","h108c.gate h108c.handLimit","绑定的胡金定通过技能检查时，限额查询直接返回体力上限和全部手牌副本，不发布技能事件。"],
+  ["msgs-2481-classic/sk-2482",1,"printed","base","h108c.pray h108c.announce","诸葛果最新入装备区的牌仍在装备，首次应询同意且牌堆中找到普通或延时锦囊后发布，再取牌并标记。拒绝或未命中也消耗此次询问，均不发布。"],
+  ["msgs-2481-classic/sk-2483",2,"printed","base","h108c.featherView h108c.feather h108c.announce","诸葛果在正常结束阶段手牌数大于体力且堆顶牌足够，私有快照和两端排序完整性通过后、实际移牌前发布。查询手牌限额或仅查看顶牌时静默。"],
 ];

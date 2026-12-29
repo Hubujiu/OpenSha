@@ -2,7 +2,7 @@
 
 # 隔离试验 · 12 个执行键
 
-[目录](README.md) · [Effect](effects.md) · [能力](capabilities.md) · [规则](rules.md) · [牌](cards.md) · [模式](modes.md) · [获得与压制](grants.md) · [用例](tests.md)
+[目录](README.md) · [Effect](effects.md) · [能力](capabilities.md) · [规则](rules.md) · [牌](cards.md) · [模式](modes.md) · [获得与压制](grants.md) · [用例](tests.md) · [运行观察](observations.md)
 
 仅在精确绑定的隔离试验中直接调用。这些函数依赖试验调用方提供窗口或恢复状态，不属于产品选将流程。 字段前缀按类型展开，`g Game`、`p Player`、`t Turn`、`u Use`、`a Attack`、`d DamageEffect`。读写列出技能有关的直接依赖与关键后果。公用发牌、移动、日志与救援的内部读写按共用路径追溯。
 
@@ -28,6 +28,10 @@
 | 1 | 登记目标、回合和序号，空答也推进游标并清保护。 | — | [chooseSeat](capabilities.md#c-chooseSeat) · [private](capabilities.md#c-private) · [record](capabilities.md#c-record) | [`h108a.bindA`](../../engine/abilities/h108a.ts#L42-L47) [`h108a.prepare`](../../engine/abilities/h108a.ts#L73-L77) [`h108a.xuewei`](../../engine/abilities/h108a.ts#L174-L181) |
 | 2 | 仅消费栈顶匹配正伤，先撤原帧并清保护。重建等量同属性、允许传播的伤害，原来源对傅肜先结，若替换时来源存活则在该链之后由傅肜反击来源。 | [`applyDamage`](effects.md#e-applyDamage) [`damage`](effects.md#e-damage) | [prevent](capabilities.md#c-prevent) · [redirect](capabilities.md#c-redirect) · [damage](capabilities.md#c-damage) · [expire](capabilities.md#c-expire) | [`h108a.current`](../../engine/abilities/h108a.ts#L169-L173) [`h108a.hit`](../../engine/abilities/h108a.ts#L183-L187) [`h108a.weiDamage`](../../engine/abilities/h108a.ts#L189-L199) |
 
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `printed` | `base` | 傅肜在本人准备阶段以新序号登记一名其他存活者后发布。空答清除保护，后续替伤与反击均不再发布。 | [`h108a.xuewei`](../../engine/abilities/h108a.ts#L174-L181) [`h108a.announce`](../../engine/abilities/h108a.ts#L55-L61) | [2 例](observations.md#oo-msgs-3931-classic-sk-3935-printed-base) |
+
 <a id="s-msgs-3931-classic-sk-3939"></a>
 
 ## 傅肜 · 烈斥　`msgs-3931-classic/sk-3939`
@@ -46,6 +50,10 @@
 | 步骤 | 执行与分支 | 相关 Effect | 能力 | 源码 |
 | --- | --- | --- | --- | --- |
 | 1 | 校验传入的回答座位、实体归属和 canTake，发布技能后同步支付一张。接口本身不增加重复调用标记。 | [`rescue`](effects.md#e-rescue) [`payment`](effects.md#e-payment) | [dying](capabilities.md#c-dying) · [check](capabilities.md#c-check) · [chooseCard](capabilities.md#c-chooseCard) · [discard](capabilities.md#c-discard) | [`h108a.active`](../../engine/abilities/h108a.ts#L48-L54) [`h108a.liechi`](../../engine/abilities/h108a.ts#L200-L210) [`payment.payment`](../../engine/abilities/payment.ts#L16-L44) |
+
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `printed` | `base` | 傅肜濒死，最新濒死事件、记录和救援帧均指向本次濒死，存活的伤害来源选定自己可弃的一张手牌或装备。傅肜发布后由来源支付。 | [`h108a.liechi`](../../engine/abilities/h108a.ts#L200-L210) [`h108a.announce`](../../engine/abilities/h108a.ts#L55-L61) | [1 例](observations.md#oo-msgs-3931-classic-sk-3939-printed-base) |
 
 <a id="s-msgs-3899-classic-sk-3902"></a>
 
@@ -68,6 +76,10 @@
 | 2 | 按 @canGain 过滤。上上签可看手牌并明取手牌、装备或判定牌，上签可盲取手牌或明取装备。自签排除手牌。无候选或其他签直接完成，有候选须取一张，手牌事件隐藏实体。 | — | [private](capabilities.md#c-private) · [take](capabilities.md#c-take) · [random](capabilities.md#c-random) · [gain](capabilities.md#c-gain) | [`h108a.lotChoices`](../../engine/abilities/h108a.ts#L233-L244) [`permissions.canTake`](../../engine/ruleset/permissions.ts#L85-L90) [`h108a.takeLot`](../../engine/abilities/h108a.ts#L255-L265) |
 | 3 | 下下签禁最终牌名桃和酒。待伤害命中则撤帧，上上签防止，上签改 1 且实际受 1 点后未死摸 1，中签改 1 点火焰，下签与下下签原值加 1。调整后同步执行伤害。 | [`applyDamage`](effects.md#e-applyDamage) | [suppress](capabilities.md#c-suppress) · [prevent](capabilities.md#c-prevent) · [damageValue](capabilities.md#c-damageValue) · [draw](capabilities.md#c-draw) | [`h108a.lotOf`](../../engine/abilities/h108a.ts#L266-L270) [`h108a.lotAllows`](../../engine/abilities/h108a.ts#L272-L274) [`h108a.lotDamage`](../../engine/abilities/h108a.ts#L275-L290) [`damage.damage`](../../engine/damage.ts#L82-L163) |
 
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `printed` | `base` | 周群在自己的出牌提示中，本轮未用且无有效旧签，从合规签池随机抽签后、记录签面与指定角色前发布。技能事件不公开签面或私加签。 | [`h108a.tiansuan`](../../engine/abilities/h108a.ts#L214-L225) [`h108a.announce`](../../engine/abilities/h108a.ts#L55-L61) | [3 例](observations.md#oo-msgs-3899-classic-sk-3902-printed-base) |
+
 <a id="s-msgs-3486-classic-sk-3487"></a>
 
 ## 傅佥 · 破降　`msgs-3486-classic/sk-3487`
@@ -87,6 +99,10 @@
 | --- | --- | --- | --- | --- |
 | 1 | 若有出牌提示先清提示并压 resume。记已用，赠牌，摸 3，记录新增手牌，弃绝勇队列的全部附牌并清队列，再同步失去 1 点体力。 | [`resume`](effects.md#e-resume) [`loseHp`](effects.md#e-loseHp) | [give](capabilities.md#c-give) · [draw](capabilities.md#c-draw) · [discard](capabilities.md#c-discard) · [loseHp](capabilities.md#c-loseHp) | [`h108b.ready`](../../engine/abilities/h108b.ts#L46-L53) [`h108b.breakB`](../../engine/abilities/h108b.ts#L194-L212) |
 | 2 | 仅本回合为自己返回新摸且当前仍在手中的实体，供试验调用方计算豁免。 | — | [limit](capabilities.md#c-limit) · [expire](capabilities.md#c-expire) | [`h108b.exemptB`](../../engine/abilities/h108b.ts#L213-L217) |
+
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `printed` | `base` | 傅佥在未跳过的出牌阶段，本回合未用且队列附牌仍在，确认可赠牌和其他存活者后发布，再记次、给牌、摸三、清附牌并失去一点体力。空答不发布。 | [`h108b.breakB`](../../engine/abilities/h108b.ts#L194-L212) [`h108b.announce`](../../engine/abilities/h108b.ts#L54-L58) | [2 例](observations.md#oo-msgs-3486-classic-sk-3487-printed-base) |
 
 <a id="s-msgs-3486-classic-sk-3488"></a>
 
@@ -108,6 +124,11 @@
 | 1 | 剔除该实体的 target 和除使用结算结束后之外的 time。发布取消，从处理区移至附牌，记录实体和原使用者。 | [`time`](effects.md#e-time) [`target`](effects.md#e-target) [`settle`](effects.md#e-settle) | [cancel](capabilities.md#c-cancel) · [pile](capabilities.md#c-pile) · [record](capabilities.md#c-record) | [`h108b.ready`](../../engine/abilities/h108b.ts#L46-L53) [`h108b.captureB`](../../engine/abilities/h108b.ts#L154-L174) |
 | 2 | 未跳过结束阶段，外部每次在相同栈深再调用一次。按先进先出取牌，原使用者死亡则弃掉，否则由其再对傅佥用牌，傅佥付附牌，不压 resume 且不计杀次数。队列为空再调时清 replay。 | — | [play](capabilities.md#c-play) · [continue](capabilities.md#c-continue) · [discard](capabilities.md#c-discard) | [`h108b.replayB`](../../engine/abilities/h108b.ts#L177-L193) [`use.commit`](../../engine/use.ts#L59-L171) |
 
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `printed` | `base` | 训练中傅佥成为唯一目标，附牌数低于体力，非桃酒的未转化实体仍在处理区，有收尾帧且非本次重放牌。傅佥在取消目标并附牌前发布。 | [`h108b.captureB`](../../engine/abilities/h108b.ts#L154-L174) [`h108b.announce`](../../engine/abilities/h108b.ts#L54-L58) | [3 例](observations.md#oo-msgs-3486-classic-sk-3488-printed-base) |
+| 2 | `printed` | `base` | 训练中傅佥进入未跳过的结束阶段，首次重放核实队首仍附着后发布。原用牌者已死也先发布再弃牌，同一批后续重放不重复发布。 | [`h108b.replayB`](../../engine/abilities/h108b.ts#L177-L193) [`h108b.announce`](../../engine/abilities/h108b.ts#L54-L58) | [3 例](observations.md#oo-msgs-3486-classic-sk-3488-printed-base) |
+
 <a id="s-msgs-3562-classic-sk-3563"></a>
 
 ## 谯周 · 知命　`msgs-3562-classic/sk-3563`
@@ -127,6 +148,10 @@
 | --- | --- | --- | --- | --- |
 | 1 | 按 start 与 exit 两键分别去重。摸后有牌建立 top 私有待办，结束阶段无牌则直接登记 afterTop。 | — | [listen](capabilities.md#c-listen) · [draw](capabilities.md#c-draw) · [record](capabilities.md#c-record) | [`h108b.fateB`](../../engine/abilities/h108b.ts#L221-L232) [`h108b.phase`](../../engine/abilities/h108b.ts#L59-L64) [`h108b.ask`](../../engine/abilities/h108b.ts#L66-L68) |
 | 2 | 按座位、阶段、深度、时序核验。一张牌从原区域回顶或拒绝，结束阶段两种答案都留下星卜可核验序号。 | — | [private](capabilities.md#c-private) · [chooseCard](capabilities.md#c-chooseCard) · [reorder](capabilities.md#c-reorder) · [continue](capabilities.md#c-continue) | [`h108b.choicesB`](../../engine/abilities/h108b.ts#L69-L77) [`h108b.answerB`](../../engine/abilities/h108b.ts#L92-L120) |
+
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `printed` | `base` | 谯周在正常准备阶段入口，以及未跳过弃牌阶段后的结束阶段入口各记一次并在摸一张前发布。后者包括结束阶段被跳过，置顶选择不再发布。 | [`h108b.fateB`](../../engine/abilities/h108b.ts#L221-L232) [`h108b.announce`](../../engine/abilities/h108b.ts#L54-L58) | [1 例](observations.md#oo-msgs-3562-classic-sk-3563-printed-base) |
 
 <a id="s-msgs-3562-classic-sk-3564"></a>
 
@@ -149,6 +174,10 @@
 | 2 | 受签者后续准备入口即绑定本回合，跳过准备也登记。红数 0 或 1 且准备未跳过、有手牌时弃 1 手牌。红数 2 跳过弃牌，红数 3 在正常摸牌入口另摸 2。 | — | [discard](capabilities.md#c-discard) · [skip](capabilities.md#c-skip) · [draw](capabilities.md#c-draw) | [`h108b.omenB`](../../engine/abilities/h108b.ts#L256-L272) [`h108b.answerB`](../../engine/abilities/h108b.ts#L92-L120) |
 | 3 | 该回合未跳过的出牌阶段，三红杀上限加一，两红减一，下限零。其他情形不改。 | — | [quota](capabilities.md#c-quota) · [expire](capabilities.md#c-expire) | [`h108b.slashLimitB`](../../engine/abilities/h108b.ts#L273-L278) |
 
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `printed` | `base` | 谯周在正常结束阶段，阶段事件或知命完成序号吻合且应处理的知命已完成。确认发动后、取顶牌前发布，不要求揭满三张。拒绝也记次但不发布。 | [`h108b.starB`](../../engine/abilities/h108b.ts#L233-L253) [`h108b.announce`](../../engine/abilities/h108b.ts#L54-L58) | [2 例](observations.md#oo-msgs-3562-classic-sk-3564-printed-base) |
+
 <a id="s-msgs-2213-classic-sk-2240"></a>
 
 ## 胡金定 · 仁释　`msgs-2213-classic/sk-2240`
@@ -167,6 +196,10 @@
 | 步骤 | 执行与分支 | 相关 Effect | 能力 | 源码 |
 | --- | --- | --- | --- | --- |
 | 1 | 按 materials 或单张 card 取得所有仍在处理区的实体，再同步减上限。返回 true 表示调用方需消费原伤害，即使无剩余材料也防止。 | [`damage`](effects.md#e-damage) [`loseMaxHp`](effects.md#e-loseMaxHp) | [prevent](capabilities.md#c-prevent) · [gain](capabilities.md#c-gain) · [loseMaxHp](capabilities.md#c-loseMaxHp) | [`h108c.preventSlash`](../../engine/abilities/h108c.ts#L145-L156) [`damage.lose`](../../engine/damage.ts#L68-L80) |
+
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `printed` | `base` | 已受伤的胡金定面临非传导的正值杀伤害，在收取尚处于处理区的材料和减一点体力上限前发布。无剩余材料也发布并防止伤害。 | [`h108c.preventSlash`](../../engine/abilities/h108c.ts#L145-L156) [`h108c.announce`](../../engine/abilities/h108c.ts#L37-L43) | [1 例](observations.md#oo-msgs-2213-classic-sk-2240-printed-base) |
 
 <a id="s-msgs-2213-classic-sk-2241"></a>
 
@@ -187,6 +220,10 @@
 | --- | --- | --- | --- | --- |
 | 1 | 确认后记武缘，直接 detach 后 receive，不排 gift。自己回复 1，对方摸 1。红牌再让对方回复 1，非普通属性再令其摸 1。红色属性杀两项叠加。 | — | [give](capabilities.md#c-give) · [mark](capabilities.md#c-mark) · [heal](capabilities.md#c-heal) · [draw](capabilities.md#c-draw) | [`h108c.restoreC`](../../engine/abilities/h108c.ts#L49-L51) [`h108c.giftSlash`](../../engine/abilities/h108c.ts#L128-L142) [`zones.detach`](../../engine/zones.ts#L120-L158) [`movement.receive`](../../engine/movement.ts#L56-L60) [`damage.heal`](../../engine/damage.ts#L27-L47) |
 
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `printed` | `base` | 胡金定在自己的出牌提示中本回合未用武缘，快照吻合并确认可赠的对人杀及其他存活者后发布，再记次、交牌和结算回复与摸牌。 | [`h108c.giftSlash`](../../engine/abilities/h108c.ts#L128-L142) [`h108c.announce`](../../engine/abilities/h108c.ts#L37-L43) | [1 例](observations.md#oo-msgs-2213-classic-sk-2241-printed-base) |
+
 <a id="s-msgs-2213-classic-sk-2242"></a>
 
 ## 胡金定 · 怀子　`msgs-2213-classic/sk-2242`
@@ -205,6 +242,10 @@
 | 步骤 | 执行与分支 | 相关 Effect | 能力 | 源码 |
 | --- | --- | --- | --- | --- |
 | 1 | 直接返回体力上限为 limit，全部手牌副本为 counted。未接入普通身份局 discardOptions。 | — | [limit](capabilities.md#c-limit) | [`h108c.gate`](../../engine/abilities/h108c.ts#L30-L36) [`h108c.handLimit`](../../engine/abilities/h108c.ts#L98-L102) |
+
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `-` | `-` | 绑定的胡金定通过技能检查时，限额查询直接返回体力上限和全部手牌副本，不发布技能事件。 | [`h108c.gate`](../../engine/abilities/h108c.ts#L30-L36) [`h108c.handLimit`](../../engine/abilities/h108c.ts#L98-L102) | 静默 |
 
 <a id="s-msgs-2481-classic-sk-2482"></a>
 
@@ -227,6 +268,10 @@
 | 2 | 仅查询副本移除标记牌 delay 或 remove 的距离，保留该实体未转化的合法 play。 | — | [range](capabilities.md#c-range) · [play](capabilities.md#c-play) | [`h108c.prayerPlays`](../../engine/abilities/h108c.ts#L90-L97) [`rules.legalActions`](../../engine/rules.ts#L531-L572) |
 | 3 | 调用方每次离手核对移动并去标记。只有移往处理区且最新事件是自己正常使用该牌、无 as 时再摸 1。 | — | [expire](capabilities.md#c-expire) · [draw](capabilities.md#c-draw) | [`h108c.prayerLoss`](../../engine/abilities/h108c.ts#L81-L89) |
 
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `printed` | `base` | 诸葛果最新入装备区的牌仍在装备，首次应询同意且牌堆中找到普通或延时锦囊后发布，再取牌并标记。拒绝或未命中也消耗此次询问，均不发布。 | [`h108c.pray`](../../engine/abilities/h108c.ts#L57-L78) [`h108c.announce`](../../engine/abilities/h108c.ts#L37-L43) | [2 例](observations.md#oo-msgs-2481-classic-sk-2482-printed-base) |
+
 <a id="s-msgs-2481-classic-sk-2483"></a>
 
 ## 诸葛果 · 羽化　`msgs-2481-classic/sk-2483`
@@ -246,3 +291,7 @@
 | --- | --- | --- | --- | --- |
 | 1 | 限额取当前体力，只有基本手牌计入。观牌门槛看全部手牌数，私下查看顶 N 张。 | — | [limit](capabilities.md#c-limit) · [count](capabilities.md#c-count) · [private](capabilities.md#c-private) | [`h108c.handLimit`](../../engine/abilities/h108c.ts#L98-L102) [`h108c.featherView`](../../engine/abilities/h108c.ts#L109-L115) |
 | 2 | 比对可信快照与全体实体。顶、底列表均按各自下次取牌顺序排列，经处理区逆序放回相应端。 | — | [reorder](capabilities.md#c-reorder) · [check](capabilities.md#c-check) | [`h108c.feather`](../../engine/abilities/h108c.ts#L116-L126) [`h108c.restoreC`](../../engine/abilities/h108c.ts#L49-L51) |
+
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `printed` | `base` | 诸葛果在正常结束阶段手牌数大于体力且堆顶牌足够，私有快照和两端排序完整性通过后、实际移牌前发布。查询手牌限额或仅查看顶牌时静默。 | [`h108c.featherView`](../../engine/abilities/h108c.ts#L109-L115) [`h108c.feather`](../../engine/abilities/h108c.ts#L116-L126) [`h108c.announce`](../../engine/abilities/h108c.ts#L37-L43) | [1 例](observations.md#oo-msgs-2481-classic-sk-2483-printed-base) |

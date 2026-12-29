@@ -2,7 +2,7 @@
 
 # 实验桌探针 · 134 个执行键
 
-[目录](README.md) · [Effect](effects.md) · [能力](capabilities.md) · [规则](rules.md) · [牌](cards.md) · [模式](modes.md) · [获得与压制](grants.md) · [用例](tests.md)
+[目录](README.md) · [Effect](effects.md) · [能力](capabilities.md) · [规则](rules.md) · [牌](cards.md) · [模式](modes.md) · [获得与压制](grants.md) · [用例](tests.md) · [运行观察](observations.md)
 
 仅列实验桌额外拥有的执行键。共用实现从持有者表进入。 字段前缀按类型展开，`g Game`、`p Player`、`t Turn`、`u Use`、`a Attack`、`d DamageEffect`。读写列出技能有关的直接依赖与关键后果。公用发牌、移动、日志与救援的内部读写按共用路径追溯。
 

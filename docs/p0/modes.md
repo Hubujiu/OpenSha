@@ -2,7 +2,7 @@
 
 # 比赛模式的独立入口
 
-[目录](README.md) · [Effect](effects.md) · [能力](capabilities.md) · [规则](rules.md) · [牌](cards.md) · [模式](modes.md) · [获得与压制](grants.md) · [用例](tests.md)
+[目录](README.md) · [Effect](effects.md) · [能力](capabilities.md) · [规则](rules.md) · [牌](cards.md) · [模式](modes.md) · [获得与压制](grants.md) · [用例](tests.md) · [运行观察](observations.md)
 
 这里记录 [比赛计划](../../engine/generated.ts) 中产生独立操作、技能事件或模式 Effect 的处理。模式技能与同名武将技能分别追踪。表中用运行时的计划键，未开放的产品入口仍按引擎现有实现记录。
 

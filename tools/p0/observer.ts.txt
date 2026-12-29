@@ -1,0 +1,43 @@
+// This module runs only in a throwaway NSH project. No game state is exported.
+const used=new Set<number>(), announced=new Set<number>(), unknown=new Set<string>();
+let host=false;
+
+function mark(group:"E"|"O",table:Record<string,number>,set:Set<number>,key:string) {
+  const n=table[key];
+  if(typeof n!=="number"){
+    if(host)unknown.add(key);
+    else console.log("@@P0CHILD@@UNKNOWN@@END@@");
+    return;
+  }
+  if(set.has(n))return;
+  // open() runs in a separate JS engine. Only one test may be active.
+  if(!host)console.log("@@P0CHILD@@"+group+n+"@@END@@");
+  set.add(n);
+}
+
+export function observe(e:any){
+  const kind=e.kind;
+  mark("E",refs,used,kind);
+  const keys=selector[kind];
+  if(!keys)return;
+  const v=keys.length===1?e[keys[0]]:e[keys[0]]?.[keys[1]];
+  mark("E",refs,used,kind+"."+(v===undefined?"?":v));
+}
+export function announce(o:any){
+  const key=o.versionKey+"/"+o.skillId+"/"+o.sourceId+"/"+o.branchId;
+  mark("O",origins,announced,key);
+}
+export function recording(register:any,file:string){
+  return (name:string,callback:any,...rest:any[])=>register(name,function(this:any,...args:any[]){
+    host=true;
+    used.clear();announced.clear();unknown.clear();
+    console.log("@@P0BEGIN@@"+JSON.stringify([file,name])+"@@END@@");
+    const close=()=>console.log("@@P0@@"+JSON.stringify([file,name,[...used],[...announced],[...unknown]])+"@@END@@");
+    let result;
+    try{result=callback.apply(this,args);}
+    catch(e){close();throw e;}
+    if(result&&typeof result.finally==="function")return result.finally(close);
+    close();
+    return result;
+  },...rest);
+}

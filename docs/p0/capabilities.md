@@ -2,7 +2,7 @@
 
 # 能力与现有 DSL 的边界
 
-[目录](README.md) · [Effect](effects.md) · [能力](capabilities.md) · [规则](rules.md) · [牌](cards.md) · [模式](modes.md) · [获得与压制](grants.md) · [用例](tests.md)
+[目录](README.md) · [Effect](effects.md) · [能力](capabilities.md) · [规则](rules.md) · [牌](cards.md) · [模式](modes.md) · [获得与压制](grants.md) · [用例](tests.md) · [运行观察](observations.md)
 
 以实际调用步骤反查。每种能力独立列出对应规则入口、宿主仍承担的部分和相关任务。一个 Effect 可能承担多项工作，索引只把该技能实际涉及的能力记入步骤。空的规则入口表示当前没有直接对应项。这里只描述 P0 现状。
 

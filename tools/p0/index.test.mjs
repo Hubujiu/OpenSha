@@ -9,9 +9,12 @@ import {evidence} from "./evidence.mjs";
 import {render} from "./render.mjs";
 import {createHash} from "node:crypto";
 import {html} from "./html.mjs";
+import {labels,readObservations,summarize} from "./observations.mjs";
+import {collect} from "./observe.mjs";
 import {materials,readVersions,readSources,checkPath} from "./materials.mjs";
 
 const scan=inspect(root), map=build(scan);
+map.observations=readObservations(root,map);
 const skill=id=>map.skills.find(s=>s.id===id);
 const jobs=ref=>map.byEffect[ref].steps.map(s=>s.skill);
 const effect=k=>map.effects.find(e=>e.kind===k);
@@ -117,6 +120,12 @@ test("shared comparison core keeps separate winners, partial prompts and receipt
 
 test("event origins, grant parents, variant subscriptions and exclusions",()=>{
   checkOrigins(map);
+  const t=map.totals;
+  assert.deepEqual([t.origins,t.isolatedOrigins,t.publicOrigins,t.silentOrigins],[193,13,179,13]);
+  const isolated=map.origins.filter(o=>skill(o.skill).pool==="isolated");
+  assert.equal(new Set(isolated.map(o=>o.skill)).size,12);
+  assert.deepEqual(isolated.filter(o=>o.skill.endsWith("/sk-3488")).map(o=>o.step),[1,2]);
+  assert.deepEqual(isolated.filter(o=>o.sourceId==="-").map(o=>skill(o.skill).name),["怀子"]);
   for(const [parent,child,origin] of [["3120-classic/sk-3122","3120-classic/sk-3123","sk-3122"],
     ["3004-classic/sk-3642","3004-classic/sk-3007","derived"],["263-classic/sk-265","263-classic/sk-273","sk-265"]]) {
     const id="msgs-"+child;
@@ -427,4 +436,50 @@ test("offline report embeds only data and the single authorized script",()=>{
   assert(body.includes("default-src 'none'"));
   assert(body.includes("script-src 'sha256-"+digest+"'"));
   assert(!body.includes(value));
+});
+
+test("runtime evidence separates observed, omitted, indirect and dormant paths",()=>{
+  const show=ref=>lookup(map,"effect",ref);
+  const {effects,origins}=labels(map);
+  assert.equal(new Set(effects).size,158+367+2);
+  assert.equal(origins.length,179);
+  assert.deepEqual(show("loyalty.?").continuations,[]);
+  assert(show("afterDamage.?").continuations.includes("h4b2.offerYin"));
+  assert.throws(()=>show("pilot.?"),/Unknown omitted/);
+  const stale=render({...map,observations:undefined});
+  assert.match(stale["observations.md"],/node tools\/p0\/observe.mjs write/);
+  assert.doesNotMatch(stale["observations.md"],/366\/367/);
+  // A different source fingerprint intentionally hides the snapshot. The
+  // link checks above still run in that case, including the rerun page.
+  const obs=map.observations;
+  if(!obs)return;
+  assert.deepEqual(obs.totals,{tests:1067,kinds:158,branches:366,omitted:2,origins:179});
+  assert.deepEqual(Object.entries(obs.byEffect).filter(([,ids])=>!ids.length).map(([k])=>k),["h4a.draw"]);
+  for(const ref of ["dz.draw","guan.clear","mouCao.reduce","h4b2.rewardDraw","sunLiu.gui","h207.loot","han.skipSupply"])
+    assert(show(ref).observed.some(s=>s.startsWith("tests/p0-")),ref);
+  assert(show("loyalty.?").observed.length&&show("afterDamage.?").observed.length);
+  assert.deepEqual(show("h4a.draw").observed,[]);
+  const [jingce]=lookup(map,"skill","msgs-2846-classic/sk-2847");
+  assert(jingce.origins.find(o=>o.branchId==="draw").observed.some(t=>t.includes("精策")));
+  const [silent]=lookup(map,"skill","msgs-2213-classic/sk-2242");
+  assert.equal(silent.origins[0].observed,undefined);
+});
+
+test("runtime collector keeps application observations inside a single passing test",()=>{
+  const sample={effects:["x","x.a"],origins:["s/printed/b"]};
+  const start=' info js @@P0BEGIN@@["x.test.ts","A"]@@END@@';
+  const app=" info js @@P0CHILD@@E1@@END@@";
+  const end=' info js @@P0@@["x.test.ts","A",[0],[0],[]]@@END@@';
+  const trace=(...lines)=>collect(lines.join("\n"),sample);
+  assert.deepEqual(trace(app,start,end),[["x.test.ts / A",["x"],["s/printed/b"]]]);
+  assert.deepEqual(trace(start,app,app,end),[["x.test.ts / A",["x","x.a"],["s/printed/b"]]]);
+  assert.throws(()=>trace(start,start,end),/Overlapping/);
+  assert.throws(()=>trace(start),/Unfinished/);
+  assert.throws(()=>trace(start,app.replace("E1","E2"),end),/Unknown observation/);
+  assert.throws(()=>trace(start,end.replace('"A"','"B"')),/Misattributed/);
+  assert.throws(()=>trace(start,end,start,end),/Duplicate/);
+  const head={tests:1},row=["x.test.ts / A",["dz.draw"],[]];
+  assert.throws(()=>summarize(map,head,[row]),/Branch without parent/);
+  const xml='<testsuites tests="1"><testcase classname="x.test.ts" name="B"/></testsuites>';
+  assert.throws(()=>summarize(map,head,[row],xml),/identities differ/);
 });

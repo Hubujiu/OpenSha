@@ -2,7 +2,7 @@
 
 # 卡牌的执行入口
 
-[目录](README.md) · [Effect](effects.md) · [能力](capabilities.md) · [规则](rules.md) · [牌](cards.md) · [模式](modes.md) · [获得与压制](grants.md) · [用例](tests.md)
+[目录](README.md) · [Effect](effects.md) · [能力](capabilities.md) · [规则](rules.md) · [牌](cards.md) · [模式](modes.md) · [获得与压制](grants.md) · [用例](tests.md) · [运行观察](observations.md)
 
 依据 [标准牌堆](../../standard/pack.ts) 的 0 起始实体编号展开，含全部 45 个名称。自定义场景可另用 draw 行为。普通装备使用经 [rules.targets](../../engine/rules.ts) 排除已废栏，替换时按旧装备查 @canReplace。[use.applyCard](../../engine/use.ts) 调用 [zones.equip](../../engine/zones.ts)，先卸下并弃旧，再从处理区装入新牌并投递装备后。特定技能另有直接装备和强制使用路径。
 

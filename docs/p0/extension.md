@@ -2,7 +2,7 @@
 
 # 扩展版本 · 96 个执行键
 
-[目录](README.md) · [Effect](effects.md) · [能力](capabilities.md) · [规则](rules.md) · [牌](cards.md) · [模式](modes.md) · [获得与压制](grants.md) · [用例](tests.md)
+[目录](README.md) · [Effect](effects.md) · [能力](capabilities.md) · [规则](rules.md) · [牌](cards.md) · [模式](modes.md) · [获得与压制](grants.md) · [用例](tests.md) · [运行观察](observations.md)
 
 产品技能以运行键和持有者区分。派生项另列授予来源。 字段前缀按类型展开，`g Game`、`p Player`、`t Turn`、`u Use`、`a Attack`、`d DamageEffect`。读写列出技能有关的直接依赖与关键后果。公用发牌、移动、日志与救援的内部读写按共用路径追溯。
 
@@ -31,11 +31,11 @@
 | 2 | 只给本人菜单。三色可指定自己的手牌、装备、判定牌，其他人的手牌仅能盲选，按 canTake 过滤。 | [`bingqing`](effects.md#e-bingqing) | [chooseSeat](capabilities.md#c-chooseSeat) · [chooseCard](capabilities.md#c-chooseCard) · [private](capabilities.md#c-private) | [`msgs-2828.offerMao`](../../engine/abilities/msgs-2828.ts#L114-L133) [`msgs-2828.bingqingChoices`](../../engine/abilities/msgs-2828.ts#L53-L74) |
 | 3 | 按 revision、回合和栈顶复核并弹出一次。空选不生效。二色同步摸 2。三色自己手牌直接弃，其余同步调用 take。四色由本人造成 1 点普通不传导伤害。 | [`bingqing`](effects.md#e-bingqing) [`take`](effects.md#e-take) [`damage`](effects.md#e-damage) | [expire](capabilities.md#c-expire) · [draw](capabilities.md#c-draw) · [take](capabilities.md#c-take) · [discard](capabilities.md#c-discard) · [damage](capabilities.md#c-damage) | [`msgs-2828.finishBingqing`](../../engine/abilities/msgs-2828.ts#L77-L96) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 3 | `printed` | `draw` | 确认时已有两种花色，指定存活者立即摸 2。 | [`msgs-2828.finishBingqing`](../../engine/abilities/msgs-2828.ts#L77-L96) [`msgs-2828.cues`](../../engine/abilities/msgs-2828.ts#L18-L21) |
-| 3 | `printed` | `discard` | 确认时已有三种花色。弃自己手牌直接移动，其余走 take，盲弃传 null。 | [`msgs-2828.finishBingqing`](../../engine/abilities/msgs-2828.ts#L77-L96) [`msgs-2828.cues`](../../engine/abilities/msgs-2828.ts#L18-L21) |
-| 3 | `printed` | `damage` | 确认时已有四种花色，对指定他人排 1 点普通不传导伤害。 | [`msgs-2828.finishBingqing`](../../engine/abilities/msgs-2828.ts#L77-L96) [`msgs-2828.cues`](../../engine/abilities/msgs-2828.ts#L18-L21) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 3 | `printed` | `draw` | 确认时已有两种花色，指定存活者立即摸 2。 | [`msgs-2828.finishBingqing`](../../engine/abilities/msgs-2828.ts#L77-L96) [`msgs-2828.cues`](../../engine/abilities/msgs-2828.ts#L18-L21) | [5 例](observations.md#oo-msgs-2828-classic-sk-2829-printed-draw) |
+| 3 | `printed` | `discard` | 确认时已有三种花色。弃自己手牌直接移动，其余走 take，盲弃传 null。 | [`msgs-2828.finishBingqing`](../../engine/abilities/msgs-2828.ts#L77-L96) [`msgs-2828.cues`](../../engine/abilities/msgs-2828.ts#L18-L21) | [4 例](observations.md#oo-msgs-2828-classic-sk-2829-printed-discard) |
+| 3 | `printed` | `damage` | 确认时已有四种花色，对指定他人排 1 点普通不传导伤害。 | [`msgs-2828.finishBingqing`](../../engine/abilities/msgs-2828.ts#L77-L96) [`msgs-2828.cues`](../../engine/abilities/msgs-2828.ts#L18-L21) | [1 例](observations.md#oo-msgs-2828-classic-sk-2829-printed-damage) |
 
 <a id="s-msgs-2762-classic-sk-2772"></a>
 
@@ -57,9 +57,9 @@
 | 1 | 用原始牌面 rank 做可达和检查。只显示仍能恰好凑足 13 的下一张，拒绝重复、越界或已不属于自己的牌。 | [`selectSkill`](effects.md#e-selectSkill) | [chooseCard](capabilities.md#c-chooseCard) · [pay](capabilities.md#c-pay) | [`rules.activeSkills`](../../engine/rules.ts#L407-L448) [`mi-gift.canAid`](../../engine/abilities/mi-gift.ts#L33-L37) [`mi-gift.possible`](../../engine/abilities/mi-gift.ts#L27-L29) [`mi-gift.aidMenu`](../../engine/abilities/mi-gift.ts#L38-L56) |
 | 2 | 和为 13 后选择并复核接收者。写技能键、发布 base，依次交付，最后同步回 1，满体力仍可收牌。 | [`selectSkill`](effects.md#e-selectSkill) | [chooseSeat](capabilities.md#c-chooseSeat) · [mark](capabilities.md#c-mark) · [give](capabilities.md#c-give) · [heal](capabilities.md#c-heal) | [`mi-gift.aidMenu`](../../engine/abilities/mi-gift.ts#L38-L56) [`movement.receive`](../../engine/movement.ts#L56-L60) [`damage.heal`](../../engine/damage.ts#L27-L47) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 2 | `printed` | `base` | 牌点数恰好 13 且接收者合法，先记次和播报，再交牌并尝试回复 1。 | [`mi-gift.aidMenu`](../../engine/abilities/mi-gift.ts#L38-L56) [`mi-gift.announce`](../../engine/abilities/mi-gift.ts#L13-L16) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `printed` | `base` | 牌点数恰好 13 且接收者合法，先记次和播报，再交牌并尝试回复 1。 | [`mi-gift.aidMenu`](../../engine/abilities/mi-gift.ts#L38-L56) [`mi-gift.announce`](../../engine/abilities/mi-gift.ts#L13-L16) | [4 例](observations.md#oo-msgs-2762-classic-sk-2772-printed-base) |
 
 <a id="s-msgs-2762-classic-sk-2773"></a>
 
@@ -81,10 +81,10 @@
 | 1 | 发布巨贾 base，直接额外摸当前 maxHp 张，计入主公上限加成。后续回合不重复，也不经过阶段摸牌数查询。 | [`start`](effects.md#e-start) | [check](capabilities.md#c-check) · [announce](capabilities.md#c-announce) · [draw](capabilities.md#c-draw) | [`game.begin`](../../engine/game.ts#L75-L137) [`mi-gift.miDeal`](../../engine/abilities/mi-gift.ts#L17-L23) [`zones.draw`](../../engine/zones.ts#L83-L93) |
 | 2 | 运行时在非训练桌的 handLimit(p) 上加当前 maxHp。内核校验行动座的决策边界时按 max(0, hp) 加投影中的 cap 复算。两者均在 @handLimit 修正之前按版本加成，无额外事件。 | — | [limit](capabilities.md#c-limit) | [`rules.turnLimit`](../../engine/rules.ts#L59-L65) [`rules.discardOptions`](../../engine/rules.ts#L68-L80) [`kernel.allowance`](../../engine/kernel.ts#L246-L251) [`kernel.checkFrame`](../../engine/kernel.ts#L269-L339) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 1 | `printed` | `base` | 开局按当前体力上限额外摸牌前发布一次。 | [`mi-gift.miDeal`](../../engine/abilities/mi-gift.ts#L17-L23) [`mi-gift.announce`](../../engine/abilities/mi-gift.ts#L13-L16) |
-| 2 | `-` | `-` | 非训练桌计算手牌上限时按版本加当前体力上限，内核校验时以 cap 复算，不再发布技能事件。 | [`rules.turnLimit`](../../engine/rules.ts#L59-L65) [`kernel.allowance`](../../engine/kernel.ts#L246-L251) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `printed` | `base` | 开局按当前体力上限额外摸牌前发布一次。 | [`mi-gift.miDeal`](../../engine/abilities/mi-gift.ts#L17-L23) [`mi-gift.announce`](../../engine/abilities/mi-gift.ts#L13-L16) | [5 例](observations.md#oo-msgs-2762-classic-sk-2773-printed-base) |
+| 2 | `-` | `-` | 非训练桌计算手牌上限时按版本加当前体力上限，内核校验时以 cap 复算，不再发布技能事件。 | [`rules.turnLimit`](../../engine/rules.ts#L59-L65) [`kernel.allowance`](../../engine/kernel.ts#L246-L251) | 静默 |
 
 <a id="s-msgs-3986-classic-sk-3987"></a>
 
@@ -109,10 +109,10 @@
 | 2 | 检查接收者手牌区第一次离区。仅移入处理区、之后有接收者同 ID 无 as 的 play 且赠者仍可发动时，赠者同步摸 1。单纯打出、弃置、转赠只消耗记录。 | — | [record](capabilities.md#c-record) · [check](capabilities.md#c-check) · [draw](capabilities.md#c-draw) | [`use.commit`](../../engine/use.ts#L59-L171) [`game.advance`](../../engine/game.ts#L279-L325) [`ma-gift.fumanUse`](../../engine/abilities/ma-gift.ts#L44-L59) |
 | 3 | 还在手中者保留到接收者后续回合收尾的 next 检查，以接收者和赠牌回合过滤过期记录。 | [`next`](effects.md#e-next) | [expire](capabilities.md#c-expire) | [`game.advance`](../../engine/game.ts#L279-L325) [`ma-gift.fumanEnd`](../../engine/abilities/ma-gift.ts#L60-L64) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 1 | `printed` | `base` | 杀和接收者完成复核，登记本目标并交付实体。 | [`ma-gift.giftMenu`](../../engine/abilities/ma-gift.ts#L25-L41) |
-| 2 | `-` | `-` | 接收者首次将赠牌从手中移入处理区且以原名使用，赠者摸 1，不再发布技能。 | [`ma-gift.fumanUse`](../../engine/abilities/ma-gift.ts#L44-L59) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `printed` | `base` | 杀和接收者完成复核，登记本目标并交付实体。 | [`ma-gift.giftMenu`](../../engine/abilities/ma-gift.ts#L25-L41) | [3 例](observations.md#oo-msgs-3986-classic-sk-3987-printed-base) |
+| 2 | `-` | `-` | 接收者首次将赠牌从手中移入处理区且以原名使用，赠者摸 1，不再发布技能。 | [`ma-gift.fumanUse`](../../engine/abilities/ma-gift.ts#L44-L59) | 静默 |
 
 <a id="s-msgs-2048-classic-sk-3570"></a>
 
@@ -134,9 +134,9 @@
 | 1 | 按判定拥有者和处理区实牌开窗，避免和既有自动取牌重复。 | [`judgeResult`](effects.md#e-judgeResult) | [judge](capabilities.md#c-judge) · [decide](capabilities.md#c-decide) · [check](capabilities.md#c-check) | [`judge.judgeResult`](../../engine/judge.ts#L100-L167) [`h4-pilot.h4Judge`](../../engine/abilities/h4-pilot.ts#L73-L79) [`h4-c26.tianduChoice`](../../engine/abilities/h4-c26.ts#L30-L32) |
 | 2 | 确认后再核对拥有权和实体，过期拒绝。发布 base 事件再入栈 gain，放弃留给原判定收束。 | [`h4.envy`](effects.md#e-h4-envy) [`gain`](effects.md#e-gain) | [announce](capabilities.md#c-announce) · [gain](capabilities.md#c-gain) | [`h4-pilot.h4Step`](../../engine/abilities/h4-pilot.ts#L91-L168) [`effects.resolveEffect`](../../engine/effects.ts#L97-L347) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 2 | `printed` | `base` | 判定者接受且实体仍可获得，发布后排 gain。 | [`h4-pilot.h4Step`](../../engine/abilities/h4-pilot.ts#L91-L168) [`h4-pilot.publish`](../../engine/abilities/h4-pilot.ts#L29-L32) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `printed` | `base` | 判定者接受且实体仍可获得，发布后排 gain。 | [`h4-pilot.h4Step`](../../engine/abilities/h4-pilot.ts#L91-L168) [`h4-pilot.publish`](../../engine/abilities/h4-pilot.ts#L29-L32) | [2 例](observations.md#oo-msgs-2048-classic-sk-3570-printed-base) |
 
 <a id="s-msgs-2048-classic-sk-3572"></a>
 
@@ -159,10 +159,10 @@
 | 2 | given=−1 表示确认，发布 draw，先摸 2 再以 given=0 打开赠牌菜单。 | [`h4.giftMenu`](effects.md#e-h4-giftMenu) [`draw`](effects.md#e-draw) | [announce](capabilities.md#c-announce) · [draw](capabilities.md#c-draw) | [`h4-pilot.h4Step`](../../engine/abilities/h4-pilot.ts#L91-L168) |
 | 3 | 从当前全部可赠手牌中逐张选择，重新校验牌和座位。先交付再重开，累计两张、无候选或选择保留时结束本点。 | [`h4.gift`](effects.md#e-h4-gift) [`gift`](effects.md#e-gift) [`h4.giftMenu`](effects.md#e-h4-giftMenu) | [chooseCard](capabilities.md#c-chooseCard) · [chooseSeat](capabilities.md#c-chooseSeat) · [give](capabilities.md#c-give) | [`h4-pilot.giveMenu`](../../engine/abilities/h4-pilot.ts#L86-L90) [`h4-c26.yijiGifts`](../../engine/abilities/h4-c26.ts#L38-L42) [`h4-pilot.h4Step`](../../engine/abilities/h4-pilot.ts#L91-L168) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 2 | `printed` | `draw` | 逐点受伤确认发动，given 为 −1 时先排摸 2。 | [`h4-pilot.h4Step`](../../engine/abilities/h4-pilot.ts#L91-L168) [`h4-pilot.publish`](../../engine/abilities/h4-pilot.ts#L29-L32) |
-| 3 | `printed` | `gift` | 每确认一组合法手牌和接收者各发一次，给出一张再重开菜单。 | [`h4-pilot.h4Step`](../../engine/abilities/h4-pilot.ts#L91-L168) [`h4-pilot.publish`](../../engine/abilities/h4-pilot.ts#L29-L32) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `printed` | `draw` | 逐点受伤确认发动，given 为 −1 时先排摸 2。 | [`h4-pilot.h4Step`](../../engine/abilities/h4-pilot.ts#L91-L168) [`h4-pilot.publish`](../../engine/abilities/h4-pilot.ts#L29-L32) | [1 例](observations.md#oo-msgs-2048-classic-sk-3572-printed-draw) |
+| 3 | `printed` | `gift` | 每确认一组合法手牌和接收者各发一次，给出一张再重开菜单。 | [`h4-pilot.h4Step`](../../engine/abilities/h4-pilot.ts#L91-L168) [`h4-pilot.publish`](../../engine/abilities/h4-pilot.ts#L29-L32) | [1 例](observations.md#oo-msgs-2048-classic-sk-3572-printed-gift) |
 
 <a id="s-msgs-1065-classic-sk-4656"></a>
 
@@ -186,10 +186,10 @@
 | 1 | 按代价与目标组成候选，剔除已有 技能键-座号 标记者。 | [`selectSkill`](effects.md#e-selectSkill) | [range](capabilities.md#c-range) · [chooseCard](capabilities.md#c-chooseCard) · [chooseSeat](capabilities.md#c-chooseSeat) | [`h4-pilot.assault`](../../engine/abilities/h4-pilot.ts#L37-L47) [`h4-c26.assaultChoices`](../../engine/abilities/h4-c26.ts#L50-L54) [`rules.threatens`](../../engine/rules.ts#L206-L214) [`h4-pilot.h4Menu`](../../engine/abilities/h4-pilot.ts#L59-L72) |
 | 2 | 复核整对选择，发布 hp 或 weapon、标记目标。伤害先入栈，支付先执行。返回后由自己造成 1 点普通不传导伤害。 | [`h4.assault`](effects.md#e-h4-assault) [`loseHp`](effects.md#e-loseHp) [`discard`](effects.md#e-discard) [`damage`](effects.md#e-damage) | [check](capabilities.md#c-check) · [mark](capabilities.md#c-mark) · [loseHp](capabilities.md#c-loseHp) · [discard](capabilities.md#c-discard) · [damage](capabilities.md#c-damage) | [`h4-pilot.h4Step`](../../engine/abilities/h4-pilot.ts#L91-L168) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 2 | `printed` | `hp` | 无武器材料，记本目标，先失去 1 体力再造成伤害。 | [`h4-pilot.h4Step`](../../engine/abilities/h4-pilot.ts#L91-L168) [`h4-pilot.publish`](../../engine/abilities/h4-pilot.ts#L29-L32) |
-| 2 | `printed` | `weapon` | 选择武器支付，记本目标，先弃指定武器再造成伤害。 | [`h4-pilot.h4Step`](../../engine/abilities/h4-pilot.ts#L91-L168) [`h4-pilot.publish`](../../engine/abilities/h4-pilot.ts#L29-L32) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `printed` | `hp` | 无武器材料，记本目标，先失去 1 体力再造成伤害。 | [`h4-pilot.h4Step`](../../engine/abilities/h4-pilot.ts#L91-L168) [`h4-pilot.publish`](../../engine/abilities/h4-pilot.ts#L29-L32) | [2 例](observations.md#oo-msgs-1065-classic-sk-4656-printed-hp) |
+| 2 | `printed` | `weapon` | 选择武器支付，记本目标，先弃指定武器再造成伤害。 | [`h4-pilot.h4Step`](../../engine/abilities/h4-pilot.ts#L91-L168) [`h4-pilot.publish`](../../engine/abilities/h4-pilot.ts#L29-L32) | [2 例](observations.md#oo-msgs-1065-classic-sk-4656-printed-weapon) |
 
 <a id="s-msgs-2153-classic-sk-4658"></a>
 
@@ -212,10 +212,10 @@
 | 2 | 记次并按各自 printed 点数严格大于判赢，平局同负。发布 win 或 not-win，依次展示并同步支付双方的牌。 | [`h4.duel`](effects.md#e-h4-duel) [`payment`](effects.md#e-payment) | [compare](capabilities.md#c-compare) · [reveal](capabilities.md#c-reveal) · [pay](capabilities.md#c-pay) · [discard](capabilities.md#c-discard) · [mark](capabilities.md#c-mark) | [`h4-pilot.h4Step`](../../engine/abilities/h4-pilot.ts#L91-L168) [`h4-c26.comparison`](../../engine/abilities/h4-c26.ts#L65-L69) [`payment.payment`](../../engine/abilities/payment.ts#L16-L44) |
 | 3 | 赢时等支付后再检查对方存活和范围，无候选结束，有则自己必选并复核。未赢时自己为受害者。两路均以对方为来源造成 1 点普通不传导伤害。 | [`h4.victim`](effects.md#e-h4-victim) [`damage`](effects.md#e-damage) | [range](capabilities.md#c-range) · [chooseSeat](capabilities.md#c-chooseSeat) · [damage](capabilities.md#c-damage) | [`h4-pilot.victims`](../../engine/abilities/h4-pilot.ts#L52-L54) [`h4-pilot.h4Step`](../../engine/abilities/h4-pilot.ts#L91-L168) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 2 | `printed` | `win` | 双方密选齐备，自己点数严格较高。公开并支付后再查对方范围内的受害人。 | [`h4-pilot.h4Step`](../../engine/abilities/h4-pilot.ts#L91-L168) [`h4-pilot.publish`](../../engine/abilities/h4-pilot.ts#L29-L32) |
-| 2 | `printed` | `not-win` | 自己点数较低或相同。公开并支付后由对方对自己造成 1 点伤害。 | [`h4-pilot.h4Step`](../../engine/abilities/h4-pilot.ts#L91-L168) [`h4-pilot.publish`](../../engine/abilities/h4-pilot.ts#L29-L32) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `printed` | `win` | 双方密选齐备，自己点数严格较高。公开并支付后再查对方范围内的受害人。 | [`h4-pilot.h4Step`](../../engine/abilities/h4-pilot.ts#L91-L168) [`h4-pilot.publish`](../../engine/abilities/h4-pilot.ts#L29-L32) | [1 例](observations.md#oo-msgs-2153-classic-sk-4658-printed-win) |
+| 2 | `printed` | `not-win` | 自己点数较低或相同。公开并支付后由对方对自己造成 1 点伤害。 | [`h4-pilot.h4Step`](../../engine/abilities/h4-pilot.ts#L91-L168) [`h4-pilot.publish`](../../engine/abilities/h4-pilot.ts#L29-L32) | [1 例](observations.md#oo-msgs-2153-classic-sk-4658-printed-not-win) |
 
 <a id="s-msgs-2153-classic-sk-4660"></a>
 
@@ -238,10 +238,10 @@
 | 2 | 复核接收者并发布 draw，先让目标摸 2。 | [`h4.jiemingDraw`](effects.md#e-h4-jiemingDraw) [`draw`](effects.md#e-draw) | [check](capabilities.md#c-check) · [draw](capabilities.md#c-draw) | [`h4-pilot.h4Step`](../../engine/abilities/h4-pilot.ts#L91-L168) [`h4-c26.jiemingTargets`](../../engine/abilities/h4-c26.ts#L73-L75) |
 | 3 | 等前一步及其子窗口完成后，目标仍存活且当前手牌数小于其体力上限时发布 bonus，自己另摸 1。 | [`h4.jiemingBonus`](effects.md#e-h4-jiemingBonus) [`draw`](effects.md#e-draw) | [check](capabilities.md#c-check) · [draw](capabilities.md#c-draw) | [`h4-pilot.h4Step`](../../engine/abilities/h4-pilot.ts#L91-L168) [`h4-c26.jiemingBonus`](../../engine/abilities/h4-c26.ts#L78-L81) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 2 | `printed` | `draw` | 确定本点伤害对应的摸牌者，目标摸 2。 | [`h4-pilot.h4Step`](../../engine/abilities/h4-pilot.ts#L91-L168) [`h4-pilot.publish`](../../engine/abilities/h4-pilot.ts#L29-L32) |
-| 3 | `printed` | `bonus` | 目标摸牌结清后仍活且手牌少于体力上限，自己摸 1。 | [`h4-pilot.h4Step`](../../engine/abilities/h4-pilot.ts#L91-L168) [`h4-pilot.publish`](../../engine/abilities/h4-pilot.ts#L29-L32) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `printed` | `draw` | 确定本点伤害对应的摸牌者，目标摸 2。 | [`h4-pilot.h4Step`](../../engine/abilities/h4-pilot.ts#L91-L168) [`h4-pilot.publish`](../../engine/abilities/h4-pilot.ts#L29-L32) | [2 例](observations.md#oo-msgs-2153-classic-sk-4660-printed-draw) |
+| 3 | `printed` | `bonus` | 目标摸牌结清后仍活且手牌少于体力上限，自己摸 1。 | [`h4-pilot.h4Step`](../../engine/abilities/h4-pilot.ts#L91-L168) [`h4-pilot.publish`](../../engine/abilities/h4-pilot.ts#L29-L32) | [2 例](observations.md#oo-msgs-2153-classic-sk-4660-printed-bonus) |
 
 <a id="s-msgs-3101-classic-sk-3102"></a>
 
@@ -263,9 +263,9 @@
 | 1 | 支付后的手牌数决定候选。先压回 advised=true 的原目标任务，再开选择。放弃也不重复询问。 | [`target`](effects.md#e-target) | [check](capabilities.md#c-check) · [chooseSeat](capabilities.md#c-chooseSeat) | [`use.beginTarget`](../../engine/use.ts#L192-L237) [`kuai.h4b2Target`](../../engine/abilities/kuai.ts#L45-L51) [`kuai-binding.recommendTargets`](../../engine/abilities/kuai-binding.ts#L18-L20) |
 | 2 | 确认后复查拥有权，发布 base，目标摸 1，再继续原目标处理。 | [`h4b2.recommend`](effects.md#e-h4b2-recommend) [`draw`](effects.md#e-draw) [`target`](effects.md#e-target) | [announce](capabilities.md#c-announce) · [draw](capabilities.md#c-draw) · [continue](capabilities.md#c-continue) | [`kuai.h4b2Step`](../../engine/abilities/kuai.ts#L66-L116) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 2 | `printed` | `base` | 同意让手牌最少者之一摸 1，原目标任务带 advised 标志继续。 | [`kuai.h4b2Step`](../../engine/abilities/kuai.ts#L66-L116) [`kuai.pub`](../../engine/abilities/kuai.ts#L23-L26) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `printed` | `base` | 同意让手牌最少者之一摸 1，原目标任务带 advised 标志继续。 | [`kuai.h4b2Step`](../../engine/abilities/kuai.ts#L66-L116) [`kuai.pub`](../../engine/abilities/kuai.ts#L23-L26) | [4 例](observations.md#oo-msgs-3101-classic-sk-3102-printed-base) |
 
 <a id="s-msgs-3101-classic-sk-3103"></a>
 
@@ -291,12 +291,12 @@
 | 3 | 阴同意后只给拥有者显示来源手牌，选择己牌后转阳，记 receiver、card、turn、lost=false 并赠出。 | [`h4b2.offerYin`](effects.md#e-h4b2-offerYin) [`h4b2.inspectYin`](effects.md#e-h4b2-inspectYin) [`h4b2.yin`](effects.md#e-h4b2-yin) [`gift`](effects.md#e-gift) | [decide](capabilities.md#c-decide) · [private](capabilities.md#c-private) · [give](capabilities.md#c-give) · [record](capabilities.md#c-record) | [`skills.afterDamage`](../../engine/skills.ts#L134-L177) [`kuai.h4b2Damage`](../../engine/abilities/kuai.ts#L52-L55) [`kuai.h4b2Step`](../../engine/abilities/kuai.ts#L66-L116) |
 | 4 | 离开接收者所属区或处理区到两者以外时标 lost。收尾取出并清空当回合记录，仅未丢失、接收者仍活且牌在其手牌或装备时，拥有者手牌不足 4 则补至 4。 | [`h4b2.close`](effects.md#e-h4b2-close) [`h4b2.retain`](effects.md#e-h4b2-retain) [`draw`](effects.md#e-draw) | [record](capabilities.md#c-record) · [expire](capabilities.md#c-expire) · [draw](capabilities.md#c-draw) | [`kuai.h4b2Move`](../../engine/abilities/kuai.ts#L56-L65) [`kuai.h4b2Start`](../../engine/abilities/kuai.ts#L42-L44) [`kuai.h4b2Step`](../../engine/abilities/kuai.ts#L66-L116) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 1 | `printed` | `yang` | 阳确认后转阴并记次，先交牌再排带 counsel 的伤害。 | [`kuai.h4b2Step`](../../engine/abilities/kuai.ts#L66-L116) [`kuai.pub`](../../engine/abilities/kuai.ts#L23-L26) |
-| 2 | `printed` | `reward` | 该伤害目标死亡并选择赏功对象，结算差额仍为正才补至 4。 | [`kuai.h4b2Step`](../../engine/abilities/kuai.ts#L66-L116) [`kuai.pub`](../../engine/abilities/kuai.ts#L23-L26) |
-| 3 | `printed` | `yin` | 查看来源手牌后交出的实体已确定，转阳并记赠牌。仅查看不发布。 | [`kuai.h4b2Step`](../../engine/abilities/kuai.ts#L66-L116) [`kuai.pub`](../../engine/abilities/kuai.ts#L23-L26) |
-| 4 | `printed` | `retain` | 收尾时接收者存活且赠牌未失仍持有，自己手牌不足 4 才补足。 | [`kuai.h4b2Step`](../../engine/abilities/kuai.ts#L66-L116) [`kuai.pub`](../../engine/abilities/kuai.ts#L23-L26) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `printed` | `yang` | 阳确认后转阴并记次，先交牌再排带 counsel 的伤害。 | [`kuai.h4b2Step`](../../engine/abilities/kuai.ts#L66-L116) [`kuai.pub`](../../engine/abilities/kuai.ts#L23-L26) | [5 例](observations.md#oo-msgs-3101-classic-sk-3103-printed-yang) |
+| 2 | `printed` | `reward` | 该伤害目标死亡并选择赏功对象，结算差额仍为正才补至 4。 | [`kuai.h4b2Step`](../../engine/abilities/kuai.ts#L66-L116) [`kuai.pub`](../../engine/abilities/kuai.ts#L23-L26) | [1 例](observations.md#oo-msgs-3101-classic-sk-3103-printed-reward) |
+| 3 | `printed` | `yin` | 查看来源手牌后交出的实体已确定，转阳并记赠牌。仅查看不发布。 | [`kuai.h4b2Step`](../../engine/abilities/kuai.ts#L66-L116) [`kuai.pub`](../../engine/abilities/kuai.ts#L23-L26) | [3 例](observations.md#oo-msgs-3101-classic-sk-3103-printed-yin) |
+| 4 | `printed` | `retain` | 收尾时接收者存活且赠牌未失仍持有，自己手牌不足 4 才补足。 | [`kuai.h4b2Step`](../../engine/abilities/kuai.ts#L66-L116) [`kuai.pub`](../../engine/abilities/kuai.ts#L23-L26) | [2 例](observations.md#oo-msgs-3101-classic-sk-3103-printed-retain) |
 
 <a id="s-msgs-3004-classic-sk-3641"></a>
 
@@ -319,9 +319,9 @@
 | 2 | 在下一个栈任务之前询问。回答先删除 offer，pass 不再产生效果。 | [`sun.self`](effects.md#e-sun-self) [`sun.patient`](effects.md#e-sun-patient) [`sun.pass`](effects.md#e-sun-pass) | [option](capabilities.md#c-option) · [expire](capabilities.md#c-expire) | [`game.advance`](../../engine/game.ts#L279-L325) [`h108a.sunWindow`](../../engine/abilities/h108a.ts#L139-L157) [`h108a.sunAnswer`](../../engine/abilities/h108a.ts#L158-L167) |
 | 3 | self 同步摸 1。patient 令当前回合座摸 2，只有手牌数实际增长才把此座去重追加到 patients。 | — | [draw](capabilities.md#c-draw) · [record](capabilities.md#c-record) | [`h108a.award`](../../engine/abilities/h108a.ts#L91-L99) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 3 | `printed` | `base` | 确认自己摸 1 或患者摸 2 均只发布一次，后者实际获得牌才记入返乡候选。 | [`h108a.award`](../../engine/abilities/h108a.ts#L91-L99) [`h108a.announce`](../../engine/abilities/h108a.ts#L55-L61) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 3 | `printed` | `base` | 确认自己摸 1 或患者摸 2 均只发布一次，后者实际获得牌才记入返乡候选。 | [`h108a.award`](../../engine/abilities/h108a.ts#L91-L99) [`h108a.announce`](../../engine/abilities/h108a.ts#L55-L61) | [9 例](observations.md#oo-msgs-3004-classic-sk-3641-printed-base) |
 
 <a id="s-msgs-3004-classic-sk-3642"></a>
 
@@ -345,9 +345,9 @@
 | 1 | 写入新上限和 sk-3642 消耗键，发布上限增加 1 及账本变化。 | [`phase`](effects.md#e-phase) | [check](capabilities.md#c-check) · [awaken](capabilities.md#c-awaken) · [gainMaxHp](capabilities.md#c-gainMaxHp) | [`game.enter`](../../engine/game.ts#L155-L226) [`h108a.prepare`](../../engine/abilities/h108a.ts#L73-L77) [`h108a.fanxiang`](../../engine/abilities/h108a.ts#L100-L114) |
 | 2 | 同步回复 1，再置 awake，记当前 revision 与最后移动索引。良助失效，获得本版 sk-3007 枭姬，之前的装备损失不补触发。 | — | [heal](capabilities.md#c-heal) · [grant](capabilities.md#c-grant) · [suppress](capabilities.md#c-suppress) · [record](capabilities.md#c-record) | [`h108a.fanxiang`](../../engine/abilities/h108a.ts#L100-L114) [`damage.heal`](../../engine/damage.ts#L27-L47) [`loadout.has`](../../engine/abilities/loadout.ts#L35-L42) [`loadout.learned`](../../engine/abilities/loadout.ts#L27-L34) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 1 | `printed` | `base` | 准备时有仍活且受伤的既往受益者。先播报，再加上限、记消耗、回复并完成觉醒。 | [`h108a.fanxiang`](../../engine/abilities/h108a.ts#L100-L114) [`h108a.announce`](../../engine/abilities/h108a.ts#L55-L61) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `printed` | `base` | 准备时有仍活且受伤的既往受益者。先播报，再加上限、记消耗、回复并完成觉醒。 | [`h108a.fanxiang`](../../engine/abilities/h108a.ts#L100-L114) [`h108a.announce`](../../engine/abilities/h108a.ts#L55-L61) | [6 例](observations.md#oo-msgs-3004-classic-sk-3642-printed-base) |
 
 <a id="s-msgs-2797-classic-sk-2833"></a>
 
@@ -371,9 +371,9 @@
 | 1 | 选择装备实体或盲选手牌，复核 canTake。标记已用，取一张入手并记 take，盲取不公布 ID。 | [`deng.pact`](effects.md#e-deng-pact) | [chooseSeat](capabilities.md#c-chooseSeat) · [chooseCard](capabilities.md#c-chooseCard) · [random](capabilities.md#c-random) · [take](capabilities.md#c-take) | [`game.enter`](../../engine/game.ts#L155-L226) [`deng.dengPhase`](../../engine/abilities/deng.ts#L13-L29) [`h108b.pactB`](../../engine/abilities/h108b.ts#L124-L139) |
 | 2 | 取后重算可赠数，含新牌。正数时只给本人逐张选，复核深度、时序、数量和不重复后整组交还并清 pending。 | [`deng.return`](effects.md#e-deng-return) | [private](capabilities.md#c-private) · [pay](capabilities.md#c-pay) · [give](capabilities.md#c-give) · [expire](capabilities.md#c-expire) | [`deng.dengStep`](../../engine/abilities/deng.ts#L30-L48) [`h108b.choicesB`](../../engine/abilities/h108b.ts#L69-L77) [`h108b.answerB`](../../engine/abilities/h108b.ts#L92-L120) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 1 | `printed` | `base` | 选定可取实体或盲取手牌时发布，按取牌后的可交集合计算归还数。 | [`h108b.pactB`](../../engine/abilities/h108b.ts#L124-L139) [`h108b.announce`](../../engine/abilities/h108b.ts#L54-L58) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `printed` | `base` | 选定可取实体或盲取手牌时发布，按取牌后的可交集合计算归还数。 | [`h108b.pactB`](../../engine/abilities/h108b.ts#L124-L139) [`h108b.announce`](../../engine/abilities/h108b.ts#L54-L58) | [4 例](observations.md#oo-msgs-2797-classic-sk-2833-printed-base) |
 
 <a id="s-msgs-2797-classic-sk-2834"></a>
 
@@ -395,9 +395,9 @@
 | 1 | 记本回合已发动，逐张发布自己的 reveal。创建 give 待答，付款人是指定角色。 | [`deng.reveal`](effects.md#e-deng-reveal) | [chooseSeat](capabilities.md#c-chooseSeat) · [reveal](capabilities.md#c-reveal) · [record](capabilities.md#c-record) | [`deng.dengPhase`](../../engine/abilities/deng.ts#L13-L29) [`h108b.revealB`](../../engine/abilities/h108b.ts#L140-L150) |
 | 2 | 仅付款人看到合法选择，必交一张，移入邓芝手牌后清 pending。回到弃牌主体才计算需弃张数。 | [`deng.give`](effects.md#e-deng-give) [`phaseBody`](effects.md#e-phaseBody) | [private](capabilities.md#c-private) · [chooseCard](capabilities.md#c-chooseCard) · [give](capabilities.md#c-give) · [limit](capabilities.md#c-limit) | [`deng.dengStep`](../../engine/abilities/deng.ts#L30-L48) [`h108b.choicesB`](../../engine/abilities/h108b.ts#L69-L77) [`h108b.answerB`](../../engine/abilities/h108b.ts#L92-L120) [`game.resume`](../../engine/game.ts#L139-L153) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 1 | `printed` | `base` | 确定付款人后先发布，再亮出本人全部手牌，付款人私选一张交付。 | [`h108b.revealB`](../../engine/abilities/h108b.ts#L140-L150) [`h108b.announce`](../../engine/abilities/h108b.ts#L54-L58) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `printed` | `base` | 确定付款人后先发布，再亮出本人全部手牌，付款人私选一张交付。 | [`h108b.revealB`](../../engine/abilities/h108b.ts#L140-L150) [`h108b.announce`](../../engine/abilities/h108b.ts#L54-L58) | [3 例](observations.md#oo-msgs-2797-classic-sk-2834-printed-base) |
 
 <a id="s-msgs-2468-classic-sk-2469"></a>
 
@@ -420,9 +420,9 @@
 | 2 | 按支付后装备、目标、权限及需求过滤。动作匹配校验 via、as 和材料顺序。仅打开菜单不计数。 | — | [target](capabilities.md#c-target) · [range](capabilities.md#c-range) · [quota](capabilities.md#c-quota) · [check](capabilities.md#c-check) | [`rules.playChoices`](../../engine/rules.ts#L466-L508) [`rules.responses`](../../engine/rules.ts#L383-L405) [`rules.sameAction`](../../engine/rules.ts#L577-L587) |
 | 3 | 合法 play 或 respond 才先将 uses 加 1 并播报，再走正常付款及用牌或响应。每个动作计一次。 | — | [count](capabilities.md#c-count) · [announce](capabilities.md#c-announce) · [pay](capabilities.md#c-pay) · [play](capabilities.md#c-play) · [respond](capabilities.md#c-respond) | [`game.transition`](../../engine/game.ts#L435-L532) [`h108c.recordYizan`](../../engine/abilities/h108c.ts#L165-L170) [`use.commit`](../../engine/use.ts#L59-L171) [`responses.answer`](../../engine/responses.ts#L72-L122) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 3 | `printed` | `base` | 通过 via 确认翊赞使用或打出，先增加实际使用数再发布，本次动作只计一次。 | [`game.transition`](../../engine/game.ts#L435-L532) [`h108c.recordYizan`](../../engine/abilities/h108c.ts#L165-L170) [`h108c.announce`](../../engine/abilities/h108c.ts#L37-L43) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 3 | `printed` | `base` | 通过 via 确认翊赞使用或打出，先增加实际使用数再发布，本次动作只计一次。 | [`game.transition`](../../engine/game.ts#L435-L532) [`h108c.recordYizan`](../../engine/abilities/h108c.ts#L165-L170) [`h108c.announce`](../../engine/abilities/h108c.ts#L37-L43) | [7 例](observations.md#oo-msgs-2468-classic-sk-2469-printed-base) |
 
 <a id="s-msgs-2468-classic-sk-2470"></a>
 
@@ -444,9 +444,9 @@
 | 1 | 达到第三次时不即时转换，准备阶段核验后发布龙渊并置 awake=true。 | [`phase`](effects.md#e-phase) | [check](capabilities.md#c-check) · [awaken](capabilities.md#c-awaken) | [`game.enter`](../../engine/game.ts#L155-L226) [`h108c.awaken`](../../engine/abilities/h108c.ts#L205-L211) [`h108c.phase`](../../engine/abilities/h108c.ts#L103-L107) |
 | 2 | 之后只枚举单张且含基本牌的集合。继续保留翊赞的途径标识和使用计数。 | — | [convert](capabilities.md#c-convert) · [pay](capabilities.md#c-pay) | [`h108c.yizanForms`](../../engine/abilities/h108c.ts#L175-L182) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 1 | `printed` | `base` | 准备阶段达到翊赞三次阈值才觉醒，后续转换只需单张基本牌。 | [`h108c.awaken`](../../engine/abilities/h108c.ts#L205-L211) [`h108c.announce`](../../engine/abilities/h108c.ts#L37-L43) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `printed` | `base` | 准备阶段达到翊赞三次阈值才觉醒，后续转换只需单张基本牌。 | [`h108c.awaken`](../../engine/abilities/h108c.ts#L205-L211) [`h108c.announce`](../../engine/abilities/h108c.ts#L37-L43) | [3 例](observations.md#oo-msgs-2468-classic-sk-2470-printed-base) |
 
 <a id="s-msgs-13406-classic-sk-13408"></a>
 
@@ -469,10 +469,10 @@
 | 2 | 按 flags 同键个数判第几张，强制使用也计。只在前两张追加键并发布事件，一次提交只记一次。 | — | [count](capabilities.md#c-count) · [mark](capabilities.md#c-mark) | [`use.commit`](../../engine/use.ts#L59-L171) [`h109-binding.jinTao`](../../engine/abilities/h109-binding.ts#L18-L28) |
 | 3 | 第一张写 unanswerable，生效时直入 hit。第二张在原 bonus 上加 1。之后不再改写。进入下一出牌阶段清对应旗标。 | [`apply`](effects.md#e-apply) [`hit`](effects.md#e-hit) | [respond](capabilities.md#c-respond) · [damageValue](capabilities.md#c-damageValue) · [expire](capabilities.md#c-expire) | [`use.applyCard`](../../engine/use.ts#L282-L370) [`game.enter`](../../engine/game.ts#L155-L226) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 1 | `-` | `-` | 杀、火杀、雷杀固定目标在距离内，杀次数加 1。规则查询本身无技能事件。 | [`h109-binding.jinRules`](../../engine/abilities/h109-binding.ts#L8-L15) |
-| 2 | `printed` | `base` | 本人出牌阶段前两次提交杀均在 play 后发布。第一次不可响应，第二次伤害加 1。 | [`h109-binding.jinTao`](../../engine/abilities/h109-binding.ts#L18-L28) [`use.commit`](../../engine/use.ts#L59-L171) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `-` | `-` | 杀、火杀、雷杀固定目标在距离内，杀次数加 1。规则查询本身无技能事件。 | [`h109-binding.jinRules`](../../engine/abilities/h109-binding.ts#L8-L15) | 静默 |
+| 2 | `printed` | `base` | 本人出牌阶段前两次提交杀均在 play 后发布。第一次不可响应，第二次伤害加 1。 | [`h109-binding.jinTao`](../../engine/abilities/h109-binding.ts#L18-L28) [`use.commit`](../../engine/use.ts#L59-L171) | [4 例](observations.md#oo-msgs-13406-classic-sk-13408-printed-base) |
 
 <a id="s-msgs-12409-classic-sk-12410"></a>
 
@@ -498,10 +498,10 @@
 | 3 | 按座位去重，可提前完成。借刀以目标与受害人配对。合并原目标后按当前回合座起的顺序独立排程，不重复付款。 | [`raidAim`](effects.md#e-raidAim) [`time`](effects.md#e-time) [`target`](effects.md#e-target) | [chooseSeat](capabilities.md#c-chooseSeat) · [continue](capabilities.md#c-continue) | [`raid-window.raidStep`](../../engine/abilities/raid-window.ts#L53-L89) [`use.scheduleRaid`](../../engine/use.ts#L182-L190) |
 | 4 | 未收尾时累加相同 card 的实际伤害。回到对应 useSeq 且仍有效时至多结算一次，正值直接摸 5。弃牌主体或新回合删除 raid。 | [`raidFinish`](effects.md#e-raidFinish) | [count](capabilities.md#c-count) · [draw](capabilities.md#c-draw) · [expire](capabilities.md#c-expire) | [`damage.damage`](../../engine/damage.ts#L82-L163) [`raid-window.raidStep`](../../engine/abilities/raid-window.ts#L53-L89) [`benxi.finish`](../../engine/abilities/h2/benxi.ts#L51-L56) [`game.phaseBody`](../../engine/game.ts#L228-L269) [`game.begin`](../../engine/game.ts#L75-L137) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 1 | `printed` | `base` | 确认整组弃牌且支付成功时发布，随后减距离并为首张合格牌保留追加目标窗口。 | [`raid-window.raidStep`](../../engine/abilities/raid-window.ts#L53-L89) [`benxi.benxi`](../../engine/abilities/h2/benxi.ts#L18-L27) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) |
-| 4 | `-` | `-` | 首次用牌收束且已有实际伤害时摸 5，收尾不再发布技能。 | [`raid-window.raidStep`](../../engine/abilities/raid-window.ts#L53-L89) [`benxi.finish`](../../engine/abilities/h2/benxi.ts#L51-L56) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `printed` | `base` | 确认整组弃牌且支付成功时发布，随后减距离并为首张合格牌保留追加目标窗口。 | [`raid-window.raidStep`](../../engine/abilities/raid-window.ts#L53-L89) [`benxi.benxi`](../../engine/abilities/h2/benxi.ts#L18-L27) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) | [5 例](observations.md#oo-msgs-12409-classic-sk-12410-printed-base) |
+| 4 | `-` | `-` | 首次用牌收束且已有实际伤害时摸 5，收尾不再发布技能。 | [`raid-window.raidStep`](../../engine/abilities/raid-window.ts#L53-L89) [`benxi.finish`](../../engine/abilities/h2/benxi.ts#L51-L56) | 静默 |
 
 <a id="s-msgs-17464-classic-sk-17496"></a>
 
@@ -524,9 +524,9 @@
 | 2 | 只能送对方原手牌没有的牌名，属性杀归为杀。按批次复核，允许同名不同实体。空送直接结束，否则逐张交付并汇总获得牌后事件。 | [`guo.gift`](effects.md#e-guo-gift) [`guo.send`](effects.md#e-guo-send) | [chooseCard](capabilities.md#c-chooseCard) · [give](capabilities.md#c-give) | [`guo-pilot.gift`](../../engine/abilities/guo-pilot.ts#L21-L29) [`msgs-17464.biqueChoice`](../../engine/abilities/msgs-17464.ts#L63-L72) [`msgs-17464.giftBique`](../../engine/abilities/msgs-17464.ts#L73-L85) |
 | 3 | 可补至送出牌的不同规范牌名数。清待答，接受才按正差额摸牌。 | [`guo.refill`](effects.md#e-guo-refill) | [decide](capabilities.md#c-decide) · [draw](capabilities.md#c-draw) · [expire](capabilities.md#c-expire) | [`msgs-17464.refillBique`](../../engine/abilities/msgs-17464.ts#L86-L92) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 1 | `printed` | `view` | 确认查看他人手牌即发布并消耗阶段机会，此后可以不赠牌。 | [`msgs-17464.viewBique`](../../engine/abilities/msgs-17464.ts#L56-L62) [`msgs-17464.publish`](../../engine/abilities/msgs-17464.ts#L35-L38) [`msgs-17464.guoAddresses`](../../engine/abilities/msgs-17464.ts#L16-L19) [`msgs-17464.printed`](../../engine/abilities/msgs-17464.ts#L15) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `printed` | `view` | 确认查看他人手牌即发布并消耗阶段机会，此后可以不赠牌。 | [`msgs-17464.viewBique`](../../engine/abilities/msgs-17464.ts#L56-L62) [`msgs-17464.publish`](../../engine/abilities/msgs-17464.ts#L35-L38) [`msgs-17464.guoAddresses`](../../engine/abilities/msgs-17464.ts#L16-L19) [`msgs-17464.printed`](../../engine/abilities/msgs-17464.ts#L15) | [4 例](observations.md#oo-msgs-17464-classic-sk-17496-printed-view) |
 
 <a id="s-msgs-17464-classic-sk-17498"></a>
 
@@ -551,9 +551,9 @@
 | 2 | 写 endId。选择实体则弃牌堆移回当前角色手牌，记 use 凭据并发布 return。 | [`guo.return`](effects.md#e-guo-return) | [chooseCard](capabilities.md#c-chooseCard) · [gain](capabilities.md#c-gain) | [`guo-pilot.resolveGuo`](../../engine/abilities/guo-pilot.ts#L37-L64) [`msgs-17464.returnZhongchun`](../../engine/abilities/msgs-17464.ts#L113-L123) |
 | 3 | 由接收者在临时 attacks=0 的合法菜单内选原实体、无转换无复合材料的 play。复核后不计次提交。放弃仅清凭据，保留手牌。 | [`guo.use`](effects.md#e-guo-use) | [option](capabilities.md#c-option) · [play](capabilities.md#c-play) · [expire](capabilities.md#c-expire) | [`msgs-17464.zhongchunUses`](../../engine/abilities/msgs-17464.ts#L131-L136) [`msgs-17464.useZhongchun`](../../engine/abilities/msgs-17464.ts#L137-L145) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 2 | `printed` | `return` | 从合格弃牌中确定实体并归还当前回合座时发布，之后可不使用。 | [`msgs-17464.returnZhongchun`](../../engine/abilities/msgs-17464.ts#L113-L123) [`msgs-17464.publish`](../../engine/abilities/msgs-17464.ts#L35-L38) [`msgs-17464.guoAddresses`](../../engine/abilities/msgs-17464.ts#L16-L19) [`msgs-17464.printed`](../../engine/abilities/msgs-17464.ts#L15) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `printed` | `return` | 从合格弃牌中确定实体并归还当前回合座时发布，之后可不使用。 | [`msgs-17464.returnZhongchun`](../../engine/abilities/msgs-17464.ts#L113-L123) [`msgs-17464.publish`](../../engine/abilities/msgs-17464.ts#L35-L38) [`msgs-17464.guoAddresses`](../../engine/abilities/msgs-17464.ts#L16-L19) [`msgs-17464.printed`](../../engine/abilities/msgs-17464.ts#L15) | [2 例](observations.md#oo-msgs-17464-classic-sk-17498-printed-return) |
 
 <a id="s-msgs-2973-classic-sk-4835"></a>
 
@@ -579,12 +579,12 @@
 | 3 | 另一分支将闪交第三人，杀额度加 1 并置 boost。下一张杀 bonus 加 1 后清 boost，同一标志不重复累加。 | [`loyalty.pass`](effects.md#e-loyalty-pass) | [give](capabilities.md#c-give) · [quota](capabilities.md#c-quota) · [damageValue](capabilities.md#c-damageValue) | [`zhongyong.zhongyong`](../../engine/abilities/h2/zhongyong.ts#L15-L45) [`zhongyong.nextSlash`](../../engine/abilities/h2/zhongyong.ts#L52-L56) [`rules.slashBudget`](../../engine/rules.ts#L176-L185) |
 | 4 | ban 检查主动使用及借刀、无懈、救援响应材料，不笼统禁止所有打出。新回合移除 loyalty。 | — | [suppress](capabilities.md#c-suppress) · [expire](capabilities.md#c-expire) | [`rules.playChoices`](../../engine/rules.ts#L466-L508) [`rules.responses`](../../engine/rules.ts#L383-L405) [`game.begin`](../../engine/game.ts#L75-L137) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 2 | `printed` | `keep` | 既无实体闪也无虚拟闪时收杀，该实体进入本回合禁用表。 | [`loyalty-window.resolveLoyalty`](../../engine/abilities/loyalty-window.ts#L45-L79) [`zhongyong.zhongyong`](../../engine/abilities/h2/zhongyong.ts#L15-L45) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) |
-| 2 | `printed` | `take` | 收取实际可回收的闪，不赠杀，收到的牌本回合禁用。 | [`loyalty-window.resolveLoyalty`](../../engine/abilities/loyalty-window.ts#L45-L79) [`zhongyong.zhongyong`](../../engine/abilities/h2/zhongyong.ts#L15-L45) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) |
-| 2 | `printed` | `gift` | 自己收闪并将杀交给非目标第三方，只有自己收到的实体禁用。 | [`loyalty-window.resolveLoyalty`](../../engine/abilities/loyalty-window.ts#L45-L79) [`zhongyong.zhongyong`](../../engine/abilities/h2/zhongyong.ts#L15-L45) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) |
-| 3 | `printed` | `pass` | 将闪交给非目标第三方，杀次数加 1 并记录下一次加伤。放弃没有事件。 | [`loyalty-window.resolveLoyalty`](../../engine/abilities/loyalty-window.ts#L45-L79) [`zhongyong.zhongyong`](../../engine/abilities/h2/zhongyong.ts#L15-L45) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `printed` | `keep` | 既无实体闪也无虚拟闪时收杀，该实体进入本回合禁用表。 | [`loyalty-window.resolveLoyalty`](../../engine/abilities/loyalty-window.ts#L45-L79) [`zhongyong.zhongyong`](../../engine/abilities/h2/zhongyong.ts#L15-L45) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) | [3 例](observations.md#oo-msgs-2973-classic-sk-4835-printed-keep) |
+| 2 | `printed` | `take` | 收取实际可回收的闪，不赠杀，收到的牌本回合禁用。 | [`loyalty-window.resolveLoyalty`](../../engine/abilities/loyalty-window.ts#L45-L79) [`zhongyong.zhongyong`](../../engine/abilities/h2/zhongyong.ts#L15-L45) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) | [2 例](observations.md#oo-msgs-2973-classic-sk-4835-printed-take) |
+| 2 | `printed` | `gift` | 自己收闪并将杀交给非目标第三方，只有自己收到的实体禁用。 | [`loyalty-window.resolveLoyalty`](../../engine/abilities/loyalty-window.ts#L45-L79) [`zhongyong.zhongyong`](../../engine/abilities/h2/zhongyong.ts#L15-L45) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) | [2 例](observations.md#oo-msgs-2973-classic-sk-4835-printed-gift) |
+| 3 | `printed` | `pass` | 将闪交给非目标第三方，杀次数加 1 并记录下一次加伤。放弃没有事件。 | [`loyalty-window.resolveLoyalty`](../../engine/abilities/loyalty-window.ts#L45-L79) [`zhongyong.zhongyong`](../../engine/abilities/h2/zhongyong.ts#L15-L45) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) | [1 例](observations.md#oo-msgs-2973-classic-sk-4835-printed-pass) |
 
 <a id="s-msgs-3670-classic-sk-3674"></a>
 
@@ -610,13 +610,13 @@
 | 3 | 赢时可取对方一张手牌或装备，有候选先取。其后本人仍活且原点数>1，随机获得当前牌堆一张原点数减一的牌，无匹配不补。 | [`take`](effects.md#e-take) [`pilot.reward`](effects.md#e-pilot-reward) | [take](capabilities.md#c-take) · [search](capabilities.md#c-search) · [random](capabilities.md#c-random) · [gain](capabilities.md#c-gain) | [`msgs-3670.compare`](../../engine/abilities/msgs-3670.ts#L58-L86) [`use.zoneOptions`](../../engine/use.ts#L261-L274) [`msgs-3670.reward`](../../engine/abilities/msgs-3670.ts#L89-L94) [`pile-search.gainMatching`](../../engine/abilities/pile-search.ts#L7-L23) |
 | 4 | 平或负写 restricted，过滤本回合指向他人的 play 及四种全体牌。结束阶段清限制与到期展示，查询也比对回合号。 | — | [suppress](capabilities.md#c-suppress) · [expire](capabilities.md#c-expire) | [`rules.legalActions`](../../engine/rules.ts#L531-L572) [`msgs-3670.ownerPhase`](../../engine/abilities/msgs-3670.ts#L40-L50) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 1 | `printed` | `show` | 展示本人手牌或装备，记为下一自身回合的拼点材料。 | [`msgs-3670.declare`](../../engine/abilities/msgs-3670.ts#L27-L34) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) |
-| 2 | `printed` | `duel` | 目标和回答实体通过复核，清除展示记录后、双方亮牌前发布。 | [`msgs-3670.compare`](../../engine/abilities/msgs-3670.ts#L58-L86) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) |
-| 2 | `printed` | `boost` | 双方亮牌后，自己的修正点数按原点数加 2、至多 13 处理。 | [`msgs-3670.compare`](../../engine/abilities/msgs-3670.ts#L58-L86) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) |
-| 2 | `printed` | `won` | 修正点数严格大于对方，支付后可取牌并检索原点数减一的牌。 | [`msgs-3670.compare`](../../engine/abilities/msgs-3670.ts#L58-L86) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) |
-| 2 | `printed` | `blocked` | 平点或较低，支付后登记本回合不得向他人用牌。 | [`msgs-3670.compare`](../../engine/abilities/msgs-3670.ts#L58-L86) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `printed` | `show` | 展示本人手牌或装备，记为下一自身回合的拼点材料。 | [`msgs-3670.declare`](../../engine/abilities/msgs-3670.ts#L27-L34) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) | [3 例](observations.md#oo-msgs-3670-classic-sk-3674-printed-show) |
+| 2 | `printed` | `duel` | 目标和回答实体通过复核，清除展示记录后、双方亮牌前发布。 | [`msgs-3670.compare`](../../engine/abilities/msgs-3670.ts#L58-L86) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) | [3 例](observations.md#oo-msgs-3670-classic-sk-3674-printed-duel) |
+| 2 | `printed` | `boost` | 双方亮牌后，自己的修正点数按原点数加 2、至多 13 处理。 | [`msgs-3670.compare`](../../engine/abilities/msgs-3670.ts#L58-L86) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) | [3 例](observations.md#oo-msgs-3670-classic-sk-3674-printed-boost) |
+| 2 | `printed` | `won` | 修正点数严格大于对方，支付后可取牌并检索原点数减一的牌。 | [`msgs-3670.compare`](../../engine/abilities/msgs-3670.ts#L58-L86) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) | [3 例](observations.md#oo-msgs-3670-classic-sk-3674-printed-won) |
+| 2 | `printed` | `blocked` | 平点或较低，支付后登记本回合不得向他人用牌。 | [`msgs-3670.compare`](../../engine/abilities/msgs-3670.ts#L58-L86) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) | [2 例](observations.md#oo-msgs-3670-classic-sk-3674-printed-blocked) |
 
 <a id="s-msgs-3670-classic-sk-3676"></a>
 
@@ -638,9 +638,9 @@
 | 1 | 记录未禁用的空栏，按武器、防具、进攻坐骑、防御坐骑、宝物的次序排队。 | [`selectSkill`](effects.md#e-selectSkill) [`pilot.muster`](effects.md#e-pilot-muster) | [chooseSeat](capabilities.md#c-chooseSeat) · [awaken](capabilities.md#c-awaken) · [slot](capabilities.md#c-slot) | [`pilot-windows.canMuster`](../../engine/abilities/pilot-windows.ts#L50-L52) [`pilot-windows.musterMenu`](../../engine/abilities/pilot-windows.ts#L53-L57) [`msgs-3670.beginMuster`](../../engine/abilities/msgs-3670.ts#L100-L109) |
 | 2 | 每次检查回合、终局和目标存活。已占槽或找不到牌就跳过。随机取当前牌堆匹配牌入手并由目标直接使用，保留未选牌序，不洗弃牌堆。下一 arm 插在该装备全部窗口之下。 | [`pilot.arm`](effects.md#e-pilot-arm) | [search](capabilities.md#c-search) · [random](capabilities.md#c-random) · [gain](capabilities.md#c-gain) · [equip](capabilities.md#c-equip) · [continue](capabilities.md#c-continue) | [`pilot-windows.pilotStep`](../../engine/abilities/pilot-windows.ts#L59-L106) [`msgs-3670.arm`](../../engine/abilities/msgs-3670.ts#L112-L127) [`pile-search.gainMatching`](../../engine/abilities/pile-search.ts#L7-L23) [`use.commit`](../../engine/use.ts#L59-L171) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 1 | `printed` | `base` | 目标至少有一个可用空栏时消耗一次限定技，再按空栏队列逐次装备。 | [`msgs-3670.beginMuster`](../../engine/abilities/msgs-3670.ts#L100-L109) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `printed` | `base` | 目标至少有一个可用空栏时消耗一次限定技，再按空栏队列逐次装备。 | [`msgs-3670.beginMuster`](../../engine/abilities/msgs-3670.ts#L100-L109) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) | [5 例](observations.md#oo-msgs-3670-classic-sk-3676-printed-base) |
 
 <a id="s-msgs-3990-classic-sk-3991"></a>
 
@@ -665,10 +665,10 @@
 | 2 | 准备时清空并弃掉全部 N 张附牌，同步摸 2N 张，追加 N 个 feng/3990。 | [`phaseBody`](effects.md#e-phaseBody) | [discard](capabilities.md#c-discard) · [draw](capabilities.md#c-draw) · [mark](capabilities.md#c-mark) | [`li-cheng.phaseLC`](../../engine/abilities/li-cheng.ts#L24-L33) [`msgs-3990.prepare3990`](../../engine/abilities/msgs-3990.ts#L44-L55) |
 | 3 | 自己回合将标记个数加到基础杀次数，之后仍受 @cardUsable 计算及无限次来源影响。标记随回合重置。 | — | [count](capabilities.md#c-count) · [quota](capabilities.md#c-quota) · [expire](capabilities.md#c-expire) | [`rules.slashBudget`](../../engine/rules.ts#L176-L185) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 1 | `printed` | `store` | 受伤窗口确认一组合法牌作为锋，未选不发。 | [`msgs-3990.tuifeng`](../../engine/abilities/msgs-3990.ts#L28-L43) [`msgs-3990.cue`](../../engine/abilities/msgs-3990.ts#L14-L18) |
-| 2 | `printed` | `release` | 准备阶段移去全部锋，按张数加杀次数并摸双倍。 | [`msgs-3990.prepare3990`](../../engine/abilities/msgs-3990.ts#L44-L55) [`msgs-3990.cue`](../../engine/abilities/msgs-3990.ts#L14-L18) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `printed` | `store` | 受伤窗口确认一组合法牌作为锋，未选不发。 | [`msgs-3990.tuifeng`](../../engine/abilities/msgs-3990.ts#L28-L43) [`msgs-3990.cue`](../../engine/abilities/msgs-3990.ts#L14-L18) | [3 例](observations.md#oo-msgs-3990-classic-sk-3991-printed-store) |
+| 2 | `printed` | `release` | 准备阶段移去全部锋，按张数加杀次数并摸双倍。 | [`msgs-3990.prepare3990`](../../engine/abilities/msgs-3990.ts#L44-L55) [`msgs-3990.cue`](../../engine/abilities/msgs-3990.ts#L14-L18) | [1 例](observations.md#oo-msgs-3990-classic-sk-3991-printed-release) |
 
 <a id="s-msgs-3998-classic-sk-3999"></a>
 
@@ -693,10 +693,10 @@
 | 2 | 按玩家顺序找第一位命中者。判定用 def 的名称，询问是否令此牌无效。 | [`time`](effects.md#e-time) [`target`](effects.md#e-target) | [listen](capabilities.md#c-listen) · [check](capabilities.md#c-check) · [decide](capabilities.md#c-decide) | [`use.commit`](../../engine/use.ts#L59-L171) [`li-cheng.ambushLC`](../../engine/abilities/li-cheng.ts#L34-L40) [`msgs-3998.match3998`](../../engine/abilities/msgs-3998.ts#L53-L60) [`msgs-3998.traps3998`](../../engine/abilities/msgs-3998.ts#L27-L30) |
 | 3 | 记录该次序号。接受时移除该使用者与实体对应的所有 target 和除时点 0、1、11 之外的 time，保留原支付及清理。删伏兵、弃实体、发布取消事件，自己摸 1。 | [`lc.cancel`](effects.md#e-lc-cancel) | [cancel](capabilities.md#c-cancel) · [discard](capabilities.md#c-discard) · [draw](capabilities.md#c-draw) · [record](capabilities.md#c-record) | [`li-cheng.lcStep`](../../engine/abilities/li-cheng.ts#L41-L72) [`msgs-3998.ambush3998`](../../engine/abilities/msgs-3998.ts#L63-L80) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 1 | `printed` | `set` | 选牌及伏兵牌名通过核验，公开设伏分支，隐藏实体和声明名。 | [`msgs-3998.shefu`](../../engine/abilities/msgs-3998.ts#L39-L52) [`msgs-3998.cue`](../../engine/abilities/msgs-3998.ts#L20-L24) |
-| 3 | `printed` | `cancel` | 面对匹配的用牌选择消耗伏兵，移除相关目标，弃伏兵并摸一张。 | [`msgs-3998.ambush3998`](../../engine/abilities/msgs-3998.ts#L63-L80) [`msgs-3998.cue`](../../engine/abilities/msgs-3998.ts#L20-L24) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `printed` | `set` | 选牌及伏兵牌名通过核验，公开设伏分支，隐藏实体和声明名。 | [`msgs-3998.shefu`](../../engine/abilities/msgs-3998.ts#L39-L52) [`msgs-3998.cue`](../../engine/abilities/msgs-3998.ts#L20-L24) | [5 例](observations.md#oo-msgs-3998-classic-sk-3999-printed-set) |
+| 3 | `printed` | `cancel` | 面对匹配的用牌选择消耗伏兵，移除相关目标，弃伏兵并摸一张。 | [`msgs-3998.ambush3998`](../../engine/abilities/msgs-3998.ts#L63-L80) [`msgs-3998.cue`](../../engine/abilities/msgs-3998.ts#L20-L24) | [5 例](observations.md#oo-msgs-3998-classic-sk-3999-printed-cancel) |
 
 <a id="s-msgs-3998-classic-sk-4000"></a>
 
@@ -720,10 +720,10 @@
 | 1 | H<min(5,X) 时仅可补牌。H>X 且能弃超过 X 张时逐张选至确认或全选。其他情况不开窗。 | [`afterDamage`](effects.md#e-afterDamage) [`lc.ben`](effects.md#e-lc-ben) | [count](capabilities.md#c-count) · [option](capabilities.md#c-option) · [chooseCard](capabilities.md#c-chooseCard) | [`li-cheng.damageLC`](../../engine/abilities/li-cheng.ts#L17-L23) [`li-cheng.lcStep`](../../engine/abilities/li-cheng.ts#L41-L72) [`msgs-3998.choices4000`](../../engine/abilities/msgs-3998.ts#L81-L92) |
 | 2 | 复核材料和版本后封闭帧，放弃也消耗窗口。补到 min(5,X)，或先压入对来源的 1 点普通伤害，再同步支付整组弃牌。 | [`lc.ben`](effects.md#e-lc-ben) [`payment`](effects.md#e-payment) [`damage`](effects.md#e-damage) | [record](capabilities.md#c-record) · [draw](capabilities.md#c-draw) · [pay](capabilities.md#c-pay) · [damage](capabilities.md#c-damage) | [`msgs-3998.benyu`](../../engine/abilities/msgs-3998.ts#L93-L107) [`payment.payment`](../../engine/abilities/payment.ts#L16-L44) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 2 | `printed` | `draw` | 手牌少于来源且不足五张，补至来源手牌数与五的较小值。 | [`msgs-3998.benyu`](../../engine/abilities/msgs-3998.ts#L93-L107) [`msgs-3998.cue`](../../engine/abilities/msgs-3998.ts#L20-L24) |
-| 2 | `printed` | `retaliate` | 弃牌数严格多于来源手牌数，先付款再对来源造成一点伤害。 | [`msgs-3998.benyu`](../../engine/abilities/msgs-3998.ts#L93-L107) [`msgs-3998.cue`](../../engine/abilities/msgs-3998.ts#L20-L24) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `printed` | `draw` | 手牌少于来源且不足五张，补至来源手牌数与五的较小值。 | [`msgs-3998.benyu`](../../engine/abilities/msgs-3998.ts#L93-L107) [`msgs-3998.cue`](../../engine/abilities/msgs-3998.ts#L20-L24) | [3 例](observations.md#oo-msgs-3998-classic-sk-4000-printed-draw) |
+| 2 | `printed` | `retaliate` | 弃牌数严格多于来源手牌数，先付款再对来源造成一点伤害。 | [`msgs-3998.benyu`](../../engine/abilities/msgs-3998.ts#L93-L107) [`msgs-3998.cue`](../../engine/abilities/msgs-3998.ts#L20-L24) | [2 例](observations.md#oo-msgs-3998-classic-sk-4000-printed-retaliate) |
 
 <a id="s-msgs-3956-classic-sk-3962"></a>
 
@@ -745,9 +745,9 @@
 | 1 | 先于界郭嘉及基础天妒询问。选放弃时不入队，按原安排结算判定牌。 | [`judgeResult`](effects.md#e-judgeResult) [`settle`](effects.md#e-settle) | [listen](capabilities.md#c-listen) · [decide](capabilities.md#c-decide) | [`judge.judgeResult`](../../engine/judge.ts#L100-L167) [`xi-yang.xyEnvy`](../../engine/abilities/xi-yang.ts#L41-L46) |
 | 2 | 重验凭据后发布本版天妒并压入 gain，在 settle 前获得实体。 | [`xy.envy`](effects.md#e-xy-envy) [`gain`](effects.md#e-gain) | [check](capabilities.md#c-check) · [announce](capabilities.md#c-announce) · [gain](capabilities.md#c-gain) | [`xi-yang.xyStep`](../../engine/abilities/xi-yang.ts#L47-L119) [`msgs-3956.announceEnvy`](../../engine/abilities/msgs-3956.ts#L69-L76) [`effects.resolveEffect`](../../engine/effects.ts#L97-L347) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 2 | `printed` | `base` | 本人的判定实体仍在处理区且选择获得，发布后排入收牌。 | [`msgs-3956.announceEnvy`](../../engine/abilities/msgs-3956.ts#L69-L76) [`msgs-3956.publish`](../../engine/abilities/msgs-3956.ts#L20-L23) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `printed` | `base` | 本人的判定实体仍在处理区且选择获得，发布后排入收牌。 | [`msgs-3956.announceEnvy`](../../engine/abilities/msgs-3956.ts#L69-L76) [`msgs-3956.publish`](../../engine/abilities/msgs-3956.ts#L20-L23) | [4 例](observations.md#oo-msgs-3956-classic-sk-3962-printed-base) |
 
 <a id="s-msgs-3956-classic-sk-3963"></a>
 
@@ -769,11 +769,11 @@
 | 1 | 排除自己并锁定 actor、target，公开选择分支。 | [`xy.open`](effects.md#e-xy-open) [`xy.choose`](effects.md#e-xy-choose) | [chooseSeat](capabilities.md#c-chooseSeat) · [record](capabilities.md#c-record) | [`game.enter`](../../engine/game.ts#L155-L226) [`xi-yang.xyOpen`](../../engine/abilities/xi-yang.ts#L18-L21) [`xi-yang.xyStep`](../../engine/abilities/xi-yang.ts#L47-L119) [`msgs-3956.chooseAid`](../../engine/abilities/msgs-3956.ts#L24-L30) |
 | 2 | 按事件序号去重，压入等量无来源普通伤害或等量回复。重新走本人的伤害、濒死及回复路径，伤害可再触发筹策。 | [`xy.mirror`](effects.md#e-xy-mirror) [`damage`](effects.md#e-damage) [`heal`](effects.md#e-heal) | [listen](capabilities.md#c-listen) · [mark](capabilities.md#c-mark) · [damage](capabilities.md#c-damage) · [heal](capabilities.md#c-heal) | [`damage.damage`](../../engine/damage.ts#L82-L163) [`damage.heal`](../../engine/damage.ts#L27-L47) [`xi-yang.xyHit`](../../engine/abilities/xi-yang.ts#L22-L33) [`msgs-3956.mirrorAid`](../../engine/abilities/msgs-3956.ts#L36-L44) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 1 | `printed` | `choose` | 选定其他角色作为先辅对象并保存其座位。 | [`msgs-3956.chooseAid`](../../engine/abilities/msgs-3956.ts#L24-L30) [`msgs-3956.publish`](../../engine/abilities/msgs-3956.ts#L20-L23) |
-| 2 | `printed` | `damage` | 对象受伤，按本次事件实伤值对自己排等量无来源伤害。 | [`msgs-3956.mirrorAid`](../../engine/abilities/msgs-3956.ts#L36-L44) [`msgs-3956.publish`](../../engine/abilities/msgs-3956.ts#L20-L23) |
-| 2 | `printed` | `heal` | 对象回复，按本次事件实际回复量对自己排等量回复。 | [`msgs-3956.mirrorAid`](../../engine/abilities/msgs-3956.ts#L36-L44) [`msgs-3956.publish`](../../engine/abilities/msgs-3956.ts#L20-L23) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `printed` | `choose` | 选定其他角色作为先辅对象并保存其座位。 | [`msgs-3956.chooseAid`](../../engine/abilities/msgs-3956.ts#L24-L30) [`msgs-3956.publish`](../../engine/abilities/msgs-3956.ts#L20-L23) | [6 例](observations.md#oo-msgs-3956-classic-sk-3963-printed-choose) |
+| 2 | `printed` | `damage` | 对象受伤，按本次事件实伤值对自己排等量无来源伤害。 | [`msgs-3956.mirrorAid`](../../engine/abilities/msgs-3956.ts#L36-L44) [`msgs-3956.publish`](../../engine/abilities/msgs-3956.ts#L20-L23) | [4 例](observations.md#oo-msgs-3956-classic-sk-3963-printed-damage) |
+| 2 | `printed` | `heal` | 对象回复，按本次事件实际回复量对自己排等量回复。 | [`msgs-3956.mirrorAid`](../../engine/abilities/msgs-3956.ts#L36-L44) [`msgs-3956.publish`](../../engine/abilities/msgs-3956.ts#L20-L23) | [1 例](observations.md#oo-msgs-3956-classic-sk-3963-printed-heal) |
 
 <a id="s-msgs-3956-classic-sk-3964"></a>
 
@@ -796,12 +796,12 @@
 | 2 | 用处理区最终牌按自己的 printed 判色，先压 outcome，再走判定结果、天妒和收牌。 | [`judgeResult`](effects.md#e-judgeResult) [`xy.outcome`](effects.md#e-xy-outcome) | [face](capabilities.md#c-face) · [record](capabilities.md#c-record) · [continue](capabilities.md#c-continue) | [`effects.resolveEffect`](../../engine/effects.ts#L97-L347) [`xi-yang.xyResult`](../../engine/abilities/xi-yang.ts#L38-L40) [`msgs-3956.planResult`](../../engine/abilities/msgs-3956.ts#L64-L68) [`judge.judgeResult`](../../engine/judge.ts#L100-L167) |
 | 3 | 红色摸 1，选先辅对象则摸 2。黑色可自弃指定手牌，或弃装备、判定牌、他人随机手牌。校验 canTake，自选手牌另排除鸡肋。无选项或完成后清 plan。 | [`xy.finish`](effects.md#e-xy-finish) [`draw`](effects.md#e-draw) [`discard`](effects.md#e-discard) [`take`](effects.md#e-take) | [chooseSeat](capabilities.md#c-chooseSeat) · [chooseCard](capabilities.md#c-chooseCard) · [draw](capabilities.md#c-draw) · [discard](capabilities.md#c-discard) · [random](capabilities.md#c-random) · [expire](capabilities.md#c-expire) | [`xi-yang.xyStep`](../../engine/abilities/xi-yang.ts#L47-L119) [`msgs-3956.finishPlan`](../../engine/abilities/msgs-3956.ts#L77-L96) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 1 | `printed` | `judge` | 每点受伤对应一次机会，接受即发布。摸牌堆和弃牌堆均空也发事件，只有可取牌时才启动判定。 | [`msgs-3956.beginPlan`](../../engine/abilities/msgs-3956.ts#L48-L63) [`msgs-3956.publish`](../../engine/abilities/msgs-3956.ts#L20-L23) |
-| 3 | `printed` | `red` | 最终判定红色，所选者不是先辅对象，摸一张。 | [`msgs-3956.finishPlan`](../../engine/abilities/msgs-3956.ts#L77-L96) [`msgs-3956.publish`](../../engine/abilities/msgs-3956.ts#L20-L23) |
-| 3 | `printed` | `double` | 最终判定红色，所选者正是先辅对象，摸两张。 | [`msgs-3956.finishPlan`](../../engine/abilities/msgs-3956.ts#L77-L96) [`msgs-3956.publish`](../../engine/abilities/msgs-3956.ts#L20-L23) |
-| 3 | `printed` | `black` | 最终判定黑色，确认可弃的区域牌或盲弃手牌。 | [`msgs-3956.finishPlan`](../../engine/abilities/msgs-3956.ts#L77-L96) [`msgs-3956.publish`](../../engine/abilities/msgs-3956.ts#L20-L23) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `printed` | `judge` | 每点受伤对应一次机会，接受即发布。摸牌堆和弃牌堆均空也发事件，只有可取牌时才启动判定。 | [`msgs-3956.beginPlan`](../../engine/abilities/msgs-3956.ts#L48-L63) [`msgs-3956.publish`](../../engine/abilities/msgs-3956.ts#L20-L23) | [5 例](observations.md#oo-msgs-3956-classic-sk-3964-printed-judge) |
+| 3 | `printed` | `red` | 最终判定红色，所选者不是先辅对象，摸一张。 | [`msgs-3956.finishPlan`](../../engine/abilities/msgs-3956.ts#L77-L96) [`msgs-3956.publish`](../../engine/abilities/msgs-3956.ts#L20-L23) | [1 例](observations.md#oo-msgs-3956-classic-sk-3964-printed-red) |
+| 3 | `printed` | `double` | 最终判定红色，所选者正是先辅对象，摸两张。 | [`msgs-3956.finishPlan`](../../engine/abilities/msgs-3956.ts#L77-L96) [`msgs-3956.publish`](../../engine/abilities/msgs-3956.ts#L20-L23) | [2 例](observations.md#oo-msgs-3956-classic-sk-3964-printed-double) |
+| 3 | `printed` | `black` | 最终判定黑色，确认可弃的区域牌或盲弃手牌。 | [`msgs-3956.finishPlan`](../../engine/abilities/msgs-3956.ts#L77-L96) [`msgs-3956.publish`](../../engine/abilities/msgs-3956.ts#L20-L23) | [1 例](observations.md#oo-msgs-3956-classic-sk-3964-printed-black) |
 
 <a id="s-msgs-4084-classic-sk-4085"></a>
 
@@ -823,9 +823,9 @@
 | 1 | 按原始名单判多目标，先前已有目标无效也不缩减该名单。入窗前重验。 | [`time`](effects.md#e-time) [`xy.askTrick`](effects.md#e-xy-askTrick) | [target](capabilities.md#c-target) · [decide](capabilities.md#c-decide) | [`use.commit`](../../engine/use.ts#L59-L171) [`effects.resolveEffect`](../../engine/effects.ts#L97-L347) [`xi-yang.xyTrick`](../../engine/abilities/xi-yang.ts#L34-L37) [`msgs-4084.mayDanlao`](../../engine/abilities/msgs-4084.ts#L26-L30) |
 | 2 | 同意时再验并删除最后一个匹配目标帧，发布技能，同步摸 1。其他目标照常执行。 | [`xy.avoid`](effects.md#e-xy-avoid) [`target`](effects.md#e-target) | [cancel](capabilities.md#c-cancel) · [draw](capabilities.md#c-draw) | [`xi-yang.xyStep`](../../engine/abilities/xi-yang.ts#L47-L119) [`msgs-4084.danlao`](../../engine/abilities/msgs-4084.ts#L31-L38) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 2 | `printed` | `base` | 同意啖酪且原多目标锦囊仍有本人的目标任务，删除该任务并摸一张。 | [`msgs-4084.danlao`](../../engine/abilities/msgs-4084.ts#L31-L38) [`msgs-4084.publish`](../../engine/abilities/msgs-4084.ts#L16-L19) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `printed` | `base` | 同意啖酪且原多目标锦囊仍有本人的目标任务，删除该任务并摸一张。 | [`msgs-4084.danlao`](../../engine/abilities/msgs-4084.ts#L31-L38) [`msgs-4084.publish`](../../engine/abilities/msgs-4084.ts#L16-L19) | [2 例](observations.md#oo-msgs-4084-classic-sk-4085-printed-base) |
 
 <a id="s-msgs-4084-classic-sk-4086"></a>
 
@@ -849,11 +849,11 @@
 | 1 | 无论接受与否均消耗本次事件。选择类别时按回合、来源和类别去重写禁用键。 | [`xy.askBan`](effects.md#e-xy-askBan) [`xy.ban`](effects.md#e-xy-ban) | [option](capabilities.md#c-option) · [mark](capabilities.md#c-mark) | [`xi-yang.xyHit`](../../engine/abilities/xi-yang.ts#L22-L33) [`xi-yang.xyStep`](../../engine/abilities/xi-yang.ts#L47-L119) [`msgs-4084.jilei`](../../engine/abilities/msgs-4084.ts#L43-L57) |
 | 2 | 逐张过滤出牌及响应材料，弃牌预算排除禁牌并保证上限至少为不可选手牌数，筹策自弃也过滤。已装备牌不匹配。仅对接入此检查的路径生效，随回合失效。 | — | [suppress](capabilities.md#c-suppress) · [limit](capabilities.md#c-limit) · [expire](capabilities.md#c-expire) | [`msgs-4084.jileiBlocked`](../../engine/abilities/msgs-4084.ts#L61-L65) [`rules.responses`](../../engine/rules.ts#L383-L405) [`rules.playChoices`](../../engine/rules.ts#L466-L508) [`rules.discardOptions`](../../engine/rules.ts#L68-L80) [`xi-yang.xyStep`](../../engine/abilities/xi-yang.ts#L47-L119) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 1 | `printed` | `basic` | 选择基本类，给实际伤害来源登记本回合的基本手牌限制。 | [`msgs-4084.jilei`](../../engine/abilities/msgs-4084.ts#L43-L57) [`msgs-4084.publish`](../../engine/abilities/msgs-4084.ts#L16-L19) [`msgs-4084.branches`](../../engine/abilities/msgs-4084.ts#L10) |
-| 1 | `printed` | `trick` | 选择锦囊类，限制来源手中普通和延时锦囊。 | [`msgs-4084.jilei`](../../engine/abilities/msgs-4084.ts#L43-L57) [`msgs-4084.publish`](../../engine/abilities/msgs-4084.ts#L16-L19) [`msgs-4084.branches`](../../engine/abilities/msgs-4084.ts#L10) |
-| 1 | `printed` | `equipment` | 选择装备类，仅限制来源手中装备牌，已装备实体除外。 | [`msgs-4084.jilei`](../../engine/abilities/msgs-4084.ts#L43-L57) [`msgs-4084.publish`](../../engine/abilities/msgs-4084.ts#L16-L19) [`msgs-4084.branches`](../../engine/abilities/msgs-4084.ts#L10) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `printed` | `basic` | 选择基本类，给实际伤害来源登记本回合的基本手牌限制。 | [`msgs-4084.jilei`](../../engine/abilities/msgs-4084.ts#L43-L57) [`msgs-4084.publish`](../../engine/abilities/msgs-4084.ts#L16-L19) [`msgs-4084.branches`](../../engine/abilities/msgs-4084.ts#L10) | [2 例](observations.md#oo-msgs-4084-classic-sk-4086-printed-basic) |
+| 1 | `printed` | `trick` | 选择锦囊类，限制来源手中普通和延时锦囊。 | [`msgs-4084.jilei`](../../engine/abilities/msgs-4084.ts#L43-L57) [`msgs-4084.publish`](../../engine/abilities/msgs-4084.ts#L16-L19) [`msgs-4084.branches`](../../engine/abilities/msgs-4084.ts#L10) | [3 例](observations.md#oo-msgs-4084-classic-sk-4086-printed-trick) |
+| 1 | `printed` | `equipment` | 选择装备类，仅限制来源手中装备牌，已装备实体除外。 | [`msgs-4084.jilei`](../../engine/abilities/msgs-4084.ts#L43-L57) [`msgs-4084.publish`](../../engine/abilities/msgs-4084.ts#L16-L19) [`msgs-4084.branches`](../../engine/abilities/msgs-4084.ts#L10) | [1 例](observations.md#oo-msgs-4084-classic-sk-4086-printed-equipment) |
 
 <a id="s-msgs-3776-classic-sk-3777"></a>
 
@@ -876,10 +876,10 @@
 | 2 | 来源选择查看时，仅给杜畿看完整手牌。确认后先压回原伤害，再取走来源当前全部红桃手牌，即使无红桃也继续伤害。 | [`dz.inspect`](effects.md#e-dz-inspect) [`dz.take`](effects.md#e-dz-take) [`applyDamage`](effects.md#e-applyDamage) | [private](capabilities.md#c-private) · [take](capabilities.md#c-take) · [gain](capabilities.md#c-gain) | [`du-zhong.dzStep`](../../engine/abilities/du-zhong.ts#L47-L112) [`msgs-3776.preview3776`](../../engine/abilities/msgs-3776.ts#L26-L28) [`msgs-3776.andong`](../../engine/abilities/msgs-3776.ts#L29-L40) |
 | 3 | 来源选择防止时不再压回伤害，记 andong/来源。本回合弃牌预算排除红桃手牌并按张数增加内部额度，公开上限不变。洛神豁免分支优先。 | [`dz.prevent`](effects.md#e-dz-prevent) | [prevent](capabilities.md#c-prevent) · [mark](capabilities.md#c-mark) · [limit](capabilities.md#c-limit) | [`msgs-3776.andong`](../../engine/abilities/msgs-3776.ts#L29-L40) [`rules.discardOptions`](../../engine/rules.ts#L68-L80) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 2 | `printed` | `inspect` | 来源允许查看，确认后杜畿取得来源的全部红桃手牌，仍继续伤害。 | [`msgs-3776.andong`](../../engine/abilities/msgs-3776.ts#L29-L40) [`msgs-3776.announce`](../../engine/abilities/msgs-3776.ts#L15-L18) |
-| 3 | `printed` | `prevent` | 来源选择防止，终止本笔伤害并登记本回合红桃手牌豁免。 | [`msgs-3776.andong`](../../engine/abilities/msgs-3776.ts#L29-L40) [`msgs-3776.announce`](../../engine/abilities/msgs-3776.ts#L15-L18) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `printed` | `inspect` | 来源允许查看，确认后杜畿取得来源的全部红桃手牌，仍继续伤害。 | [`msgs-3776.andong`](../../engine/abilities/msgs-3776.ts#L29-L40) [`msgs-3776.announce`](../../engine/abilities/msgs-3776.ts#L15-L18) | [4 例](observations.md#oo-msgs-3776-classic-sk-3777-printed-inspect) |
+| 3 | `printed` | `prevent` | 来源选择防止，终止本笔伤害并登记本回合红桃手牌豁免。 | [`msgs-3776.andong`](../../engine/abilities/msgs-3776.ts#L29-L40) [`msgs-3776.announce`](../../engine/abilities/msgs-3776.ts#L15-L18) | [1 例](observations.md#oo-msgs-3776-classic-sk-3777-printed-prevent) |
 
 <a id="s-msgs-3776-classic-sk-3778"></a>
 
@@ -902,11 +902,11 @@
 | 2 | 按伤害次而非点数，来源选一张尚在的酬入手，最后一张领取后删除登记。 | [`dz.reward`](effects.md#e-dz-reward) | [chooseCard](capabilities.md#c-chooseCard) · [gain](capabilities.md#c-gain) · [expire](capabilities.md#c-expire) | [`damage.damage`](../../engine/damage.ts#L82-L163) [`du-zhong.dzAfter`](../../engine/abilities/du-zhong.ts#L26-L35) [`msgs-3776.claimable`](../../engine/abilities/msgs-3776.ts#L67-L72) [`msgs-3776.claim3776`](../../engine/abilities/msgs-3776.ts#L77-L85) |
 | 3 | 挂酬者已死亡时先删除登记，将仍附着的剩余酬全部收归杜畿。 | — | [death](capabilities.md#c-death) · [gain](capabilities.md#c-gain) · [expire](capabilities.md#c-expire) | [`identity.fall`](../../engine/identity.ts#L106-L147) [`du-zhong.dzDeath`](../../engine/abilities/du-zhong.ts#L18) [`msgs-3776.recover3776`](../../engine/abilities/msgs-3776.ts#L86-L95) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 1 | `printed` | `post` | 出牌阶段确认挂酬者，将本人手中和装备区全部红桃作为酬公开附上。 | [`msgs-3776.post3776`](../../engine/abilities/msgs-3776.ts#L52-L66) [`msgs-3776.announce`](../../engine/abilities/msgs-3776.ts#L15-L18) |
-| 2 | `printed` | `claim` | 杀伤害来源确认领取一张尚在的酬，事件归属原技能主人。 | [`msgs-3776.claim3776`](../../engine/abilities/msgs-3776.ts#L77-L85) [`msgs-3776.announce`](../../engine/abilities/msgs-3776.ts#L15-L18) |
-| 3 | `printed` | `recover` | 挂酬者死亡，技能主人收回尚在的酬。 | [`msgs-3776.recover3776`](../../engine/abilities/msgs-3776.ts#L86-L95) [`msgs-3776.announce`](../../engine/abilities/msgs-3776.ts#L15-L18) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `printed` | `post` | 出牌阶段确认挂酬者，将本人手中和装备区全部红桃作为酬公开附上。 | [`msgs-3776.post3776`](../../engine/abilities/msgs-3776.ts#L52-L66) [`msgs-3776.announce`](../../engine/abilities/msgs-3776.ts#L15-L18) | [5 例](observations.md#oo-msgs-3776-classic-sk-3778-printed-post) |
+| 2 | `printed` | `claim` | 杀伤害来源确认领取一张尚在的酬，事件归属原技能主人。 | [`msgs-3776.claim3776`](../../engine/abilities/msgs-3776.ts#L77-L85) [`msgs-3776.announce`](../../engine/abilities/msgs-3776.ts#L15-L18) | [1 例](observations.md#oo-msgs-3776-classic-sk-3778-printed-claim) |
+| 3 | `printed` | `recover` | 挂酬者死亡，技能主人收回尚在的酬。 | [`msgs-3776.recover3776`](../../engine/abilities/msgs-3776.ts#L86-L95) [`msgs-3776.announce`](../../engine/abilities/msgs-3776.ts#L15-L18) | [1 例](observations.md#oo-msgs-3776-classic-sk-3778-printed-recover) |
 
 <a id="s-msgs-263-classic-sk-264"></a>
 
@@ -931,10 +931,10 @@
 | 2 | 复核待存序号和手牌，清待存，将所选的一张经处理区附作权。 | [`dz.store`](effects.md#e-dz-store) | [chooseCard](capabilities.md#c-chooseCard) · [pile](capabilities.md#c-pile) · [expire](capabilities.md#c-expire) | [`msgs-263.store263`](../../engine/abilities/msgs-263.ts#L39-L47) |
 | 3 | 非 training 的实际查询直接按钟会版本加全部 fields 数，随后可经 @handLimit 修正。此处不再检查技能状态。 | — | [limit](capabilities.md#c-limit) · [count](capabilities.md#c-count) | [`rules.turnLimit`](../../engine/rules.ts#L59-L65) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 1 | `printed` | `store` | 确认本次伤害的该点，先发布并摸一张，有手牌再强制存权。 | [`msgs-263.quanji`](../../engine/abilities/msgs-263.ts#L27-L38) [`msgs-263.announce`](../../engine/abilities/msgs-263.ts#L17-L21) |
-| 3 | `-` | `-` | 手牌上限计算按版本计入附牌数，不重复发事件。 | [`rules.turnLimit`](../../engine/rules.ts#L59-L65) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `printed` | `store` | 确认本次伤害的该点，先发布并摸一张，有手牌再强制存权。 | [`msgs-263.quanji`](../../engine/abilities/msgs-263.ts#L27-L38) [`msgs-263.announce`](../../engine/abilities/msgs-263.ts#L17-L21) | [8 例](observations.md#oo-msgs-263-classic-sk-264-printed-store) |
+| 3 | `-` | `-` | 手牌上限计算按版本计入附牌数，不重复发事件。 | [`rules.turnLimit`](../../engine/rules.ts#L59-L65) | 静默 |
 
 <a id="s-msgs-263-classic-sk-265"></a>
 
@@ -958,10 +958,10 @@
 | 1 | 选择后复核序号与受伤条件，先写 spent 并发布，成为排异的准入凭据。保留权。 | [`dz.prepare`](effects.md#e-dz-prepare) [`dz.draw`](effects.md#e-dz-draw) [`dz.heal`](effects.md#e-dz-heal) | [awaken](capabilities.md#c-awaken) · [option](capabilities.md#c-option) · [grant](capabilities.md#c-grant) | [`du-zhong.dzPhase`](../../engine/abilities/du-zhong.ts#L13-L17) [`du-zhong.dzStep`](../../engine/abilities/du-zhong.ts#L47-L112) [`msgs-263.canZili`](../../engine/abilities/msgs-263.ts#L48-L51) [`msgs-263.zili`](../../engine/abilities/msgs-263.ts#L52-L62) |
 | 2 | 先压入减上限，再同步摸 2 或压入回复 1，故两条路径都先领取收益再处理减上限。 | [`heal`](effects.md#e-heal) [`loseMaxHp`](effects.md#e-loseMaxHp) | [draw](capabilities.md#c-draw) · [heal](capabilities.md#c-heal) · [loseMaxHp](capabilities.md#c-loseMaxHp) | [`msgs-263.zili`](../../engine/abilities/msgs-263.ts#L52-L62) [`effects.resolveEffect`](../../engine/effects.ts#L97-L347) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 1 | `printed` | `draw` | 准备阶段达标选择摸两张，记录觉醒，先摸再减上限。 | [`msgs-263.zili`](../../engine/abilities/msgs-263.ts#L52-L62) [`msgs-263.announce`](../../engine/abilities/msgs-263.ts#L17-L21) |
-| 1 | `printed` | `heal` | 受伤并选择回复，记录觉醒，先回复一点再减上限。 | [`msgs-263.zili`](../../engine/abilities/msgs-263.ts#L52-L62) [`msgs-263.announce`](../../engine/abilities/msgs-263.ts#L17-L21) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `printed` | `draw` | 准备阶段达标选择摸两张，记录觉醒，先摸再减上限。 | [`msgs-263.zili`](../../engine/abilities/msgs-263.ts#L52-L62) [`msgs-263.announce`](../../engine/abilities/msgs-263.ts#L17-L21) | [1 例](observations.md#oo-msgs-263-classic-sk-265-printed-draw) |
+| 1 | `printed` | `heal` | 受伤并选择回复，记录觉醒，先回复一点再减上限。 | [`msgs-263.zili`](../../engine/abilities/msgs-263.ts#L52-L62) [`msgs-263.announce`](../../engine/abilities/msgs-263.ts#L17-L21) | [5 例](observations.md#oo-msgs-263-classic-sk-265-printed-heal) |
 
 <a id="s-msgs-3521-classic-sk-3522"></a>
 
@@ -982,9 +982,9 @@
 | --- | --- | --- | --- | --- |
 | 1 | 骑术规则按起点应用 add(−1)，与坐骑、支付后的距离共同夹取。宿主不再叠加独立的 maDistance。 | — | [distance](capabilities.md#c-distance) | [`cards.maPack`](../../engine/cards.ts#L114) [`h207-binding.maRule`](../../engine/abilities/h207-binding.ts#L9) [`rules.distances`](../../engine/rules.ts#L132-L168) [`core.distanceQuery`](../../engine/ruleset/core.ts#L186-L188) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 1 | `-` | `-` | 身份规则按有向距离起点减一，不生成公开技能事件。 | [`cards.maPack`](../../engine/cards.ts#L114) [`h207-binding.maRule`](../../engine/abilities/h207-binding.ts#L9) [`rules.distances`](../../engine/rules.ts#L132-L168) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `-` | `-` | 身份规则按有向距离起点减一，不生成公开技能事件。 | [`cards.maPack`](../../engine/cards.ts#L114) [`h207-binding.maRule`](../../engine/abilities/h207-binding.ts#L9) [`rules.distances`](../../engine/rules.ts#L132-L168) | 静默 |
 
 <a id="s-msgs-3521-classic-sk-3523"></a>
 
@@ -1010,11 +1010,11 @@
 | 3 | 有合法选项时必须选择，按 canGain 同步取一张指定装备或随机手牌，不含判定牌。没有选项直接清 pending。 | [`h207.loot`](effects.md#e-h207-loot) [`take`](effects.md#e-take) | [chooseCard](capabilities.md#c-chooseCard) · [random](capabilities.md#c-random) · [take](capabilities.md#c-take) | [`msgs-3521.tieqiLoot`](../../engine/abilities/msgs-3521.ts#L81-L87) [`msgs-3521.takeTieqi`](../../engine/abilities/msgs-3521.ts#L109-L115) [`use.zoneOptions`](../../engine/use.ts#L261-L274) |
 | 4 | 该目标直接进入 hit。时点 11 清本次攻击记录，目标的非锁定技过滤持续至下次 begin 清除 mountedSilence。 | [`hit`](effects.md#e-hit) [`time`](effects.md#e-time) | [slash](capabilities.md#c-slash) · [suppress](capabilities.md#c-suppress) · [expire](capabilities.md#c-expire) | [`use.applyCard`](../../engine/use.ts#L282-L370) [`loadout.suppressed`](../../engine/abilities/loadout.ts#L22-L23) [`msgs-3521.finishTieqi`](../../engine/abilities/msgs-3521.ts#L116-L121) [`h207.startH207`](../../engine/abilities/h207.ts#L14-L24) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 2 | `printed` | `blocked` | 双方密选同策，无额外奖励，已施加的失效和不可响应仍保留。 | [`msgs-3521.pickTieqi`](../../engine/abilities/msgs-3521.ts#L92-L108) |
-| 2 | `printed` | `draw` | 双方异策且攻方选摸牌，清除待答并摸两张。 | [`msgs-3521.pickTieqi`](../../engine/abilities/msgs-3521.ts#L92-L108) |
-| 2 | `printed` | `raid` | 双方异策且攻方选取牌，有合法目标牌才进一步取一张。 | [`msgs-3521.pickTieqi`](../../engine/abilities/msgs-3521.ts#L92-L108) [`msgs-3521.takeTieqi`](../../engine/abilities/msgs-3521.ts#L109-L115) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `printed` | `blocked` | 双方密选同策，无额外奖励，已施加的失效和不可响应仍保留。 | [`msgs-3521.pickTieqi`](../../engine/abilities/msgs-3521.ts#L92-L108) | [1 例](observations.md#oo-msgs-3521-classic-sk-3523-printed-blocked) |
+| 2 | `printed` | `draw` | 双方异策且攻方选摸牌，清除待答并摸两张。 | [`msgs-3521.pickTieqi`](../../engine/abilities/msgs-3521.ts#L92-L108) | [2 例](observations.md#oo-msgs-3521-classic-sk-3523-printed-draw) |
+| 2 | `printed` | `raid` | 双方异策且攻方选取牌，有合法目标牌才进一步取一张。 | [`msgs-3521.pickTieqi`](../../engine/abilities/msgs-3521.ts#L92-L108) [`msgs-3521.takeTieqi`](../../engine/abilities/msgs-3521.ts#L109-L115) | [1 例](observations.md#oo-msgs-3521-classic-sk-3523-printed-raid) |
 
 <a id="s-msgs-3525-classic-sk-3527"></a>
 
@@ -1040,10 +1040,10 @@
 | 3 | 接受后按 ID 与目标快照 S。先取并展示至多 max(0, \|S\|−1) 张再统一结算，原始牌面花色在 S 内的每张使本目标 bonus 加 1。 | [`h207.offer`](effects.md#e-h207-offer) [`target`](effects.md#e-target) | [decide](capabilities.md#c-decide) · [reserve](capabilities.md#c-reserve) · [reveal](capabilities.md#c-reveal) · [damageValue](capabilities.md#c-damageValue) | [`h207.resolveH207`](../../engine/abilities/h207.ts#L56-L81) [`msgs-3525.openLiegong`](../../engine/abilities/msgs-3525.ts#L62-L87) [`h207.replaceTarget`](../../engine/abilities/h207.ts#L44-L48) |
 | 4 | evade 排除单材料有效花色命中快照的响应。已发动的使用在时点 11 清 active 项与累计花色，即使未命中也清。 | [`time`](effects.md#e-time) | [respond](capabilities.md#c-respond) · [suppress](capabilities.md#c-suppress) · [expire](capabilities.md#c-expire) | [`rules.responses`](../../engine/rules.ts#L383-L405) [`msgs-3525.liegongBlocked`](../../engine/abilities/msgs-3525.ts#L88-L93) [`msgs-3525.finishLiegong`](../../engine/abilities/msgs-3525.ts#L96-L102) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 1 | `-` | `-` | 无武器时将属性杀的默认形态改为普通杀，不因转换本身发布。 | [`rules.materials`](../../engine/rules.ts#L340-L381) [`rules.responses`](../../engine/rules.ts#L383-L405) |
-| 3 | `printed` | `reveal` | 仅单一其他目标，接受后按使用序号保存花色快照，先发事件再逐张亮牌。 | [`msgs-3525.openLiegong`](../../engine/abilities/msgs-3525.ts#L62-L87) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `-` | `-` | 无武器时将属性杀的默认形态改为普通杀，不因转换本身发布。 | [`rules.materials`](../../engine/rules.ts#L340-L381) [`rules.responses`](../../engine/rules.ts#L383-L405) | 静默 |
+| 3 | `printed` | `reveal` | 仅单一其他目标，接受后按使用序号保存花色快照，先发事件再逐张亮牌。 | [`msgs-3525.openLiegong`](../../engine/abilities/msgs-3525.ts#L62-L87) | [4 例](observations.md#oo-msgs-3525-classic-sk-3527-printed-reveal) |
 
 <a id="s-msgs-3602-classic-sk-3609"></a>
 
@@ -1065,10 +1065,10 @@
 | 1 | 同意后写标记并由当前座摸 1。自己是持有者或摸后无手牌则结束。 | [`phaseBody`](effects.md#e-phaseBody) [`sima.accept`](effects.md#e-sima-accept) | [decide](capabilities.md#c-decide) · [draw](capabilities.md#c-draw) · [mark](capabilities.md#c-mark) | [`game.phaseBody`](../../engine/game.ts#L228-L269) [`sima-pilot.offerJun`](../../engine/abilities/sima-pilot.ts#L10-L14) [`msgs-3602.junOwner`](../../engine/abilities/msgs-3602.ts#L24-L28) [`msgs-3602.junbing`](../../engine/abilities/msgs-3602.ts#L32-L45) |
 | 2 | 在摸牌反应下方插入两步。先把摸后快照中的全部手牌交给司马朗，再由司马朗私选等量手牌或装备交回。 | [`gift`](effects.md#e-gift) [`payment`](effects.md#e-payment) | [private](capabilities.md#c-private) · [give](capabilities.md#c-give) · [pay](capabilities.md#c-pay) · [continue](capabilities.md#c-continue) | [`msgs-3602.junbing`](../../engine/abilities/msgs-3602.ts#L32-L45) [`payment.pay`](../../engine/abilities/payment.ts#L46-L48) [`payment.payment`](../../engine/abilities/payment.ts#L16-L44) [`effects.resolveEffect`](../../engine/effects.ts#L97-L347) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 1 | `printed` | `self` | 当前座即司马朗，自己摸一张，毋须交换。 | [`msgs-3602.junbing`](../../engine/abilities/msgs-3602.ts#L32-L45) [`msgs-3602.publish`](../../engine/abilities/msgs-3602.ts#L19-L22) |
-| 1 | `printed` | `exchange` | 当前座是他人，先由其摸一张，再按快照交牌并等量归还。 | [`msgs-3602.junbing`](../../engine/abilities/msgs-3602.ts#L32-L45) [`msgs-3602.publish`](../../engine/abilities/msgs-3602.ts#L19-L22) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `printed` | `self` | 当前座即司马朗，自己摸一张，毋须交换。 | [`msgs-3602.junbing`](../../engine/abilities/msgs-3602.ts#L32-L45) [`msgs-3602.publish`](../../engine/abilities/msgs-3602.ts#L19-L22) | [2 例](observations.md#oo-msgs-3602-classic-sk-3609-printed-self) |
+| 1 | `printed` | `exchange` | 当前座是他人，先由其摸一张，再按快照交牌并等量归还。 | [`msgs-3602.junbing`](../../engine/abilities/msgs-3602.ts#L32-L45) [`msgs-3602.publish`](../../engine/abilities/msgs-3602.ts#L19-L22) | [5 例](observations.md#oo-msgs-3602-classic-sk-3609-printed-exchange) |
 
 <a id="s-msgs-3602-classic-sk-3610"></a>
 
@@ -1090,10 +1090,10 @@
 | 1 | 先选足 X 张，再逐个选目标。至少一人可确认，到 X 人时只能确认或放弃。 | [`selectSkill`](effects.md#e-selectSkill) [`sima.select`](effects.md#e-sima-select) | [private](capabilities.md#c-private) · [chooseCard](capabilities.md#c-chooseCard) · [chooseSeat](capabilities.md#c-chooseSeat) | [`rules.activeSkills`](../../engine/rules.ts#L407-L448) [`sima-pilot.offerQu`](../../engine/abilities/sima-pilot.ts#L15-L17) [`sima-pilot.simaStep`](../../engine/abilities/sima-pilot.ts#L18-L40) [`msgs-3602.medicines`](../../engine/abilities/msgs-3602.ts#L47-L52) |
 | 2 | 复核事件序号、牌池与目标，按实体原色判黑。一次支付后从自己起按座序各回复 1，任何黑牌都只在最后失去 1 点体力。 | [`sima.confirm`](effects.md#e-sima-confirm) [`payment`](effects.md#e-payment) [`heal`](effects.md#e-heal) [`loseHp`](effects.md#e-loseHp) | [pay](capabilities.md#c-pay) · [heal](capabilities.md#c-heal) · [loseHp](capabilities.md#c-loseHp) | [`msgs-3602.patients`](../../engine/abilities/msgs-3602.ts#L53-L58) [`msgs-3602.quji`](../../engine/abilities/msgs-3602.ts#L60-L75) [`payment.payment`](../../engine/abilities/payment.ts#L16-L44) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 2 | `printed` | `black` | 选中的代价含原色黑牌。支付后依次治疗，再由本人失去一点体力。 | [`msgs-3602.quji`](../../engine/abilities/msgs-3602.ts#L60-L75) [`msgs-3602.publish`](../../engine/abilities/msgs-3602.ts#L19-L22) |
-| 2 | `printed` | `red` | 全部代价均为红色，支付后仅依次治疗所选伤者。 | [`msgs-3602.quji`](../../engine/abilities/msgs-3602.ts#L60-L75) [`msgs-3602.publish`](../../engine/abilities/msgs-3602.ts#L19-L22) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `printed` | `black` | 选中的代价含原色黑牌。支付后依次治疗，再由本人失去一点体力。 | [`msgs-3602.quji`](../../engine/abilities/msgs-3602.ts#L60-L75) [`msgs-3602.publish`](../../engine/abilities/msgs-3602.ts#L19-L22) | [1 例](observations.md#oo-msgs-3602-classic-sk-3610-printed-black) |
+| 2 | `printed` | `red` | 全部代价均为红色，支付后仅依次治疗所选伤者。 | [`msgs-3602.quji`](../../engine/abilities/msgs-3602.ts#L60-L75) [`msgs-3602.publish`](../../engine/abilities/msgs-3602.ts#L19-L22) | [3 例](observations.md#oo-msgs-3602-classic-sk-3610-printed-red) |
 
 <a id="s-msgs-3833-classic-sk-3845"></a>
 
@@ -1116,11 +1116,11 @@
 | 2 | 回到相同 resume 深度且双方存活才私看目标最新手牌，无牌清待办。有实体闪时只提供用杀，否则按手牌给出弃牌项。 | [`resume`](effects.md#e-resume) | [continue](capabilities.md#c-continue) · [private](capabilities.md#c-private) | [`game.advance`](../../engine/game.ts#L279-L325) [`cao-pilot.caoWindow`](../../engine/abilities/cao-pilot.ts#L24-L36) [`msgs-3833.feintHand`](../../engine/abilities/msgs-3833.ts#L65-L70) |
 | 3 | 有闪则本回合从自己到目标距离固定为 1，通过 @canUse 和 forbidden 后使用无材料杀。无闪则复核 canTake 并弃所选手牌。两路清待办。 | [`cao.slash`](effects.md#e-cao-slash) [`cao.discard`](effects.md#e-cao-discard) | [distance](capabilities.md#c-distance) · [slash](capabilities.md#c-slash) · [discard](capabilities.md#c-discard) · [expire](capabilities.md#c-expire) | [`msgs-3833.finishFeint`](../../engine/abilities/msgs-3833.ts#L71-L99) [`rules.distances`](../../engine/rules.ts#L132-L168) [`use.commit`](../../engine/use.ts#L59-L171) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 3 | `printed` | `slash` | 目标有闪且普通杀使用和目标许可通过，登记距离并提交无材料虚拟杀。 | [`msgs-3833.finishFeint`](../../engine/abilities/msgs-3833.ts#L71-L99) [`msgs-3833.announce`](../../engine/abilities/msgs-3833.ts#L27-L30) |
-| 3 | `printed` | `discard` | 目标无闪且已指定可弃手牌，令目标弃该实体。 | [`msgs-3833.finishFeint`](../../engine/abilities/msgs-3833.ts#L71-L99) [`msgs-3833.announce`](../../engine/abilities/msgs-3833.ts#L27-L30) |
-| 3 | `-` | `-` | 手牌已空、无牌可弃或有闪但禁用杀时不发布。有闪时距离标记仍生效。 | [`msgs-3833.finishFeint`](../../engine/abilities/msgs-3833.ts#L71-L99) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 3 | `printed` | `slash` | 目标有闪且普通杀使用和目标许可通过，登记距离并提交无材料虚拟杀。 | [`msgs-3833.finishFeint`](../../engine/abilities/msgs-3833.ts#L71-L99) [`msgs-3833.announce`](../../engine/abilities/msgs-3833.ts#L27-L30) | [4 例](observations.md#oo-msgs-3833-classic-sk-3845-printed-slash) |
+| 3 | `printed` | `discard` | 目标无闪且已指定可弃手牌，令目标弃该实体。 | [`msgs-3833.finishFeint`](../../engine/abilities/msgs-3833.ts#L71-L99) [`msgs-3833.announce`](../../engine/abilities/msgs-3833.ts#L27-L30) | [2 例](observations.md#oo-msgs-3833-classic-sk-3845-printed-discard) |
+| 3 | `-` | `-` | 手牌已空、无牌可弃或有闪但禁用杀时不发布。有闪时距离标记仍生效。 | [`msgs-3833.finishFeint`](../../engine/abilities/msgs-3833.ts#L71-L99) | 静默 |
 
 <a id="s-msgs-3833-classic-sk-3848"></a>
 
@@ -1144,9 +1144,9 @@
 | 1 | 逐个追加，已有目标才可确认。放弃转换为空名单确认。 | [`phaseBody`](effects.md#e-phaseBody) [`cao.select`](effects.md#e-cao-select) | [chooseSeat](capabilities.md#c-chooseSeat) | [`game.advance`](../../engine/game.ts#L279-L325) [`cao-pilot.caoWindow`](../../engine/abilities/cao-pilot.ts#L24-L36) [`cao-pilot.caoStep`](../../engine/abilities/cao-pilot.ts#L37-L56) |
 | 2 | 验证原阶段和全名单，空名单也写处理标记。非空则从自己起按座序各摸 1，原 phaseBody 保留。 | [`cao.confirm`](effects.md#e-cao-confirm) [`draw`](effects.md#e-draw) | [mark](capabilities.md#c-mark) · [draw](capabilities.md#c-draw) · [continue](capabilities.md#c-continue) | [`msgs-3833.rally`](../../engine/abilities/msgs-3833.ts#L103-L117) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 2 | `printed` | `base` | 确认非空合法伤者名单后发布，并从主人起按座次各摸一张。空名单只关闭。 | [`msgs-3833.rally`](../../engine/abilities/msgs-3833.ts#L103-L117) [`msgs-3833.announce`](../../engine/abilities/msgs-3833.ts#L27-L30) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `printed` | `base` | 确认非空合法伤者名单后发布，并从主人起按座次各摸一张。空名单只关闭。 | [`msgs-3833.rally`](../../engine/abilities/msgs-3833.ts#L103-L117) [`msgs-3833.announce`](../../engine/abilities/msgs-3833.ts#L27-L30) | [3 例](observations.md#oo-msgs-3833-classic-sk-3848-printed-base) |
 
 <a id="s-msgs-3807-classic-sk-3808"></a>
 
@@ -1171,11 +1171,11 @@
 | 2 | 摸牌反应后由协助者逐张选。复核回合、栈深、救援目标和全组实体，按该人 printed 判是否四种花色，然后同步支付。 | [`cai.pay`](effects.md#e-cai-pay) [`payment`](effects.md#e-payment) | [private](capabilities.md#c-private) · [pay](capabilities.md#c-pay) · [discard](capabilities.md#c-discard) · [face](capabilities.md#c-face) | [`cai-pilot.caiStep`](../../engine/abilities/cai-pilot.ts#L29-L72) [`msgs-3807.costs3807`](../../engine/abilities/msgs-3807.ts#L49-L54) [`msgs-3807.discard3807`](../../engine/abilities/msgs-3807.ts#L57-L79) [`payment.payment`](../../engine/abilities/payment.ts#L16-L44) |
 | 3 | 仅四色全异、目标仍濒死、允许救援且响应合法时，受托者以首张弃牌作展示锚点使用无材料桃，否则止于弃牌。 | — | [check](capabilities.md#c-check) · [convert](capabilities.md#c-convert) · [play](capabilities.md#c-play) · [dying](capabilities.md#c-dying) | [`msgs-3807.discard3807`](../../engine/abilities/msgs-3807.ts#L57-L79) [`rules.responses`](../../engine/rules.ts#L383-L405) [`use.commit`](../../engine/use.ts#L59-L171) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 1 | `printed` | `draw` | 确认另一名存活协助者，记本轮和患者，令协助者摸四张。 | [`msgs-3807.chenqing`](../../engine/abilities/msgs-3807.ts#L35-L48) [`msgs-3807.cue`](../../engine/abilities/msgs-3807.ts#L27-L32) |
-| 2 | `printed` | `discard` | 付款已确认而花色或救援条件未满足，仅弃牌。 | [`msgs-3807.discard3807`](../../engine/abilities/msgs-3807.ts#L57-L79) [`msgs-3807.cue`](../../engine/abilities/msgs-3807.ts#L27-L32) |
-| 3 | `printed` | `peach` | 四种花色齐全且可以救援仍濒死的患者，协助者提交虚拟桃。 | [`msgs-3807.discard3807`](../../engine/abilities/msgs-3807.ts#L57-L79) [`msgs-3807.cue`](../../engine/abilities/msgs-3807.ts#L27-L32) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `printed` | `draw` | 确认另一名存活协助者，记本轮和患者，令协助者摸四张。 | [`msgs-3807.chenqing`](../../engine/abilities/msgs-3807.ts#L35-L48) [`msgs-3807.cue`](../../engine/abilities/msgs-3807.ts#L27-L32) | [4 例](observations.md#oo-msgs-3807-classic-sk-3808-printed-draw) |
+| 2 | `printed` | `discard` | 付款已确认而花色或救援条件未满足，仅弃牌。 | [`msgs-3807.discard3807`](../../engine/abilities/msgs-3807.ts#L57-L79) [`msgs-3807.cue`](../../engine/abilities/msgs-3807.ts#L27-L32) | [3 例](observations.md#oo-msgs-3807-classic-sk-3808-printed-discard) |
+| 3 | `printed` | `peach` | 四种花色齐全且可以救援仍濒死的患者，协助者提交虚拟桃。 | [`msgs-3807.discard3807`](../../engine/abilities/msgs-3807.ts#L57-L79) [`msgs-3807.cue`](../../engine/abilities/msgs-3807.ts#L27-L32) | [1 例](observations.md#oo-msgs-3807-classic-sk-3808-printed-peach) |
 
 <a id="s-msgs-3807-classic-sk-3809"></a>
 
@@ -1200,10 +1200,10 @@
 | 2 | 结束阶段无前置询问时，从第一项开始。仅查询副本置 attacks=0，仍检查距离、目标和声明。 | [`phaseBody`](effects.md#e-phaseBody) [`cai.recall`](effects.md#e-cai-recall) | [chooseCard](capabilities.md#c-chooseCard) · [target](capabilities.md#c-target) · [convert](capabilities.md#c-convert) · [quota](capabilities.md#c-quota) | [`game.phaseBody`](../../engine/game.ts#L228-L269) [`cai-pilot.caiStep`](../../engine/abilities/cai-pilot.ts#L29-L72) [`msgs-3807.moshiChoices`](../../engine/abilities/msgs-3807.ts#L102-L111) [`rules.declarations`](../../engine/rules.ts#L512-L522) |
 | 3 | 校验前一 revision 的动作，按当前局面重算同一声明，递增 next 并以非主动方式用牌。第一次成功后把第二次询问插到该次结算下方。 | [`cai.commit`](effects.md#e-cai-commit) [`cai.recall`](effects.md#e-cai-recall) | [check](capabilities.md#c-check) · [play](capabilities.md#c-play) · [continue](capabilities.md#c-continue) | [`cai-pilot.caiStep`](../../engine/abilities/cai-pilot.ts#L29-L72) [`msgs-3807.moshi`](../../engine/abilities/msgs-3807.ts#L112-L122) [`use.commit`](../../engine/use.ts#L59-L171) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 3 | `printed` | `first` | 第一次复现出牌阶段记录，确认当前声明后发布。 | [`msgs-3807.moshi`](../../engine/abilities/msgs-3807.ts#L112-L122) [`msgs-3807.cue`](../../engine/abilities/msgs-3807.ts#L27-L32) |
-| 3 | `printed` | `second` | 通过第二次复现的合法性检查，发布并按对应声明用牌。 | [`msgs-3807.moshi`](../../engine/abilities/msgs-3807.ts#L112-L122) [`msgs-3807.cue`](../../engine/abilities/msgs-3807.ts#L27-L32) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 3 | `printed` | `first` | 第一次复现出牌阶段记录，确认当前声明后发布。 | [`msgs-3807.moshi`](../../engine/abilities/msgs-3807.ts#L112-L122) [`msgs-3807.cue`](../../engine/abilities/msgs-3807.ts#L27-L32) | [6 例](observations.md#oo-msgs-3807-classic-sk-3809-printed-first) |
+| 3 | `printed` | `second` | 通过第二次复现的合法性检查，发布并按对应声明用牌。 | [`msgs-3807.moshi`](../../engine/abilities/msgs-3807.ts#L112-L122) [`msgs-3807.cue`](../../engine/abilities/msgs-3807.ts#L27-L32) | [4 例](observations.md#oo-msgs-3807-classic-sk-3809-printed-second) |
 
 <a id="s-msgs-2200-classic-sk-2201"></a>
 
@@ -1224,9 +1224,9 @@
 | --- | --- | --- | --- | --- |
 | 1 | 计算基础距离后通过规则 22201 加 −1 并夹取，攻击范围查询和决死目标共用该距离。 | — | [distance](capabilities.md#c-distance) | [`cards.pangPack`](../../engine/cards.ts#L116) [`msgs-2200.riding`](../../engine/abilities/msgs-2200.ts#L6-L7) [`rules.distances`](../../engine/rules.ts#L132-L168) [`core.distanceQuery`](../../engine/ruleset/core.ts#L186-L188) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 1 | `-` | `-` | 身份规则按有向距离起点减一，无公开技能事件。 | [`cards.pangPack`](../../engine/cards.ts#L116) [`msgs-2200.riding`](../../engine/abilities/msgs-2200.ts#L6-L7) [`rules.distances`](../../engine/rules.ts#L132-L168) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `-` | `-` | 身份规则按有向距离起点减一，无公开技能事件。 | [`cards.pangPack`](../../engine/cards.ts#L116) [`msgs-2200.riding`](../../engine/abilities/msgs-2200.ts#L6-L7) [`rules.distances`](../../engine/rules.ts#L132-L168) | 静默 |
 
 <a id="s-msgs-2200-classic-sk-2202"></a>
 
@@ -1248,12 +1248,12 @@
 | 1 | 先选杀，重新按 threatens 范围列目标。确认后先支付己方弃牌，再回到 paid 续体。 | [`selectSkill`](effects.md#e-selectSkill) [`deathChoice`](effects.md#e-deathChoice) | [range](capabilities.md#c-range) · [chooseCard](capabilities.md#c-chooseCard) · [chooseSeat](capabilities.md#c-chooseSeat) | [`rules.activeSkills`](../../engine/rules.ts#L407-L448) [`pang-pilot.pangOptions`](../../engine/abilities/pang-pilot.ts#L11-L17) [`msgs-2200.options2200`](../../engine/abilities/msgs-2200.ts#L16-L22) [`pang-pilot.pangMenu`](../../engine/abilities/pang-pilot.ts#L18-L22) |
 | 2 | 目标仍有牌则自选弃一张，弃牌及反应完成才比较。无应弃牌、弃的是杀、自己体力较高、自己不存活或目标不能决斗均不发动决斗。其余以已弃的杀为展示锚点，对目标使用无材料决斗。 | [`discard`](effects.md#e-discard) [`deathChoice`](effects.md#e-deathChoice) | [pay](capabilities.md#c-pay) · [discard](capabilities.md#c-discard) · [duel](capabilities.md#c-duel) · [play](capabilities.md#c-play) | [`pang-pilot.resolvePang`](../../engine/abilities/pang-pilot.ts#L23-L46) [`msgs-2200.outcome2200`](../../engine/abilities/msgs-2200.ts#L28-L32) [`rules.canDuel`](../../engine/rules.ts#L84-L86) [`use.commit`](../../engine/use.ts#L59-L171) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 2 | `printed` | `slash` | 目标弃杀类牌，结束决死，不再比较体力。 | [`pang-pilot.resolvePang`](../../engine/abilities/pang-pilot.ts#L23-L46) [`msgs-2200.outcome2200`](../../engine/abilities/msgs-2200.ts#L28-L32) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) |
-| 2 | `printed` | `higher` | 目标弃非杀且弃后主人体力较高，不追加决斗。 | [`pang-pilot.resolvePang`](../../engine/abilities/pang-pilot.ts#L23-L46) [`msgs-2200.outcome2200`](../../engine/abilities/msgs-2200.ts#L28-L32) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) |
-| 2 | `printed` | `blocked` | 无实际弃牌，或满足体力条件但无法决斗，结束本次处理。 | [`pang-pilot.resolvePang`](../../engine/abilities/pang-pilot.ts#L23-L46) [`msgs-2200.outcome2200`](../../engine/abilities/msgs-2200.ts#L28-L32) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) |
-| 2 | `printed` | `duel` | 弃非杀且主人体力不高于目标，可决斗时以已公开代价为锚提交无材料决斗。 | [`pang-pilot.resolvePang`](../../engine/abilities/pang-pilot.ts#L23-L46) [`msgs-2200.outcome2200`](../../engine/abilities/msgs-2200.ts#L28-L32) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `printed` | `slash` | 目标弃杀类牌，结束决死，不再比较体力。 | [`pang-pilot.resolvePang`](../../engine/abilities/pang-pilot.ts#L23-L46) [`msgs-2200.outcome2200`](../../engine/abilities/msgs-2200.ts#L28-L32) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) | [3 例](observations.md#oo-msgs-2200-classic-sk-2202-printed-slash) |
+| 2 | `printed` | `higher` | 目标弃非杀且弃后主人体力较高，不追加决斗。 | [`pang-pilot.resolvePang`](../../engine/abilities/pang-pilot.ts#L23-L46) [`msgs-2200.outcome2200`](../../engine/abilities/msgs-2200.ts#L28-L32) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) | [6 例](observations.md#oo-msgs-2200-classic-sk-2202-printed-higher) |
+| 2 | `printed` | `blocked` | 无实际弃牌，或满足体力条件但无法决斗，结束本次处理。 | [`pang-pilot.resolvePang`](../../engine/abilities/pang-pilot.ts#L23-L46) [`msgs-2200.outcome2200`](../../engine/abilities/msgs-2200.ts#L28-L32) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) | [1 例](observations.md#oo-msgs-2200-classic-sk-2202-printed-blocked) |
+| 2 | `printed` | `duel` | 弃非杀且主人体力不高于目标，可决斗时以已公开代价为锚提交无材料决斗。 | [`pang-pilot.resolvePang`](../../engine/abilities/pang-pilot.ts#L23-L46) [`msgs-2200.outcome2200`](../../engine/abilities/msgs-2200.ts#L28-L32) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) | [2 例](observations.md#oo-msgs-2200-classic-sk-2202-printed-duel) |
 
 <a id="s-msgs-13237-classic-sk-13244"></a>
 
@@ -1279,13 +1279,13 @@
 | 3 | 镇压遇归顺，有牌才先取一张指定装备、判定牌或随机手牌，然后给回 min(2, 自己现有手牌与装备数) 张。 | [`payment`](effects.md#e-payment) [`gift`](effects.md#e-gift) | [take](capabilities.md#c-take) · [random](capabilities.md#c-random) · [pay](capabilities.md#c-pay) · [give](capabilities.md#c-give) | [`wurong.wurong`](../../engine/abilities/h2/wurong.ts#L15-L40) [`payment.payment`](../../engine/abilities/payment.ts#L16-L44) |
 | 4 | 安抚遇归顺，目标手牌加装备足两张就交给主人两张，否则去重登记跳过目标下次摸牌阶段，进入该阶段即消费。 | [`payment`](effects.md#e-payment) [`gift`](effects.md#e-gift) [`phase`](effects.md#e-phase) | [give](capabilities.md#c-give) · [skip](capabilities.md#c-skip) · [expire](capabilities.md#c-expire) | [`wurong.wurong`](../../engine/abilities/h2/wurong.ts#L15-L40) [`wurong.skipDraw`](../../engine/abilities/h2/wurong.ts#L41-L46) [`game.enter`](../../engine/game.ts#L155-L226) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 2 | `printed` | `strike` | 镇压遇反抗，由自己伤害对方一点，再自己摸一张。 | [`rong.resolveRong`](../../engine/abilities/rong.ts#L41-L69) [`wurong.wurong`](../../engine/abilities/h2/wurong.ts#L15-L40) [`rong.announce`](../../engine/abilities/rong.ts#L13-L16) |
-| 2 | `printed` | `wound` | 安抚遇反抗，自己受一点无来源伤害后摸一张。 | [`rong.resolveRong`](../../engine/abilities/rong.ts#L41-L69) [`wurong.wurong`](../../engine/abilities/h2/wurong.ts#L15-L40) [`rong.announce`](../../engine/abilities/rong.ts#L13-L16) |
-| 3 | `printed` | `exchange` | 镇压遇归顺，有牌先取一，再按现有手牌和装备数交还至多两张。 | [`rong.resolveRong`](../../engine/abilities/rong.ts#L41-L69) [`wurong.wurong`](../../engine/abilities/h2/wurong.ts#L15-L40) [`rong.announce`](../../engine/abilities/rong.ts#L13-L16) |
-| 4 | `printed` | `tribute` | 安抚遇归顺，对方手牌及装备至少两张，必须交给主人两张。 | [`rong.resolveRong`](../../engine/abilities/rong.ts#L41-L69) [`wurong.wurong`](../../engine/abilities/h2/wurong.ts#L15-L40) [`rong.announce`](../../engine/abilities/rong.ts#L13-L16) |
-| 4 | `printed` | `skip` | 安抚遇归顺，对方手牌及装备不足两张，登记跳过其下一摸牌阶段。 | [`rong.resolveRong`](../../engine/abilities/rong.ts#L41-L69) [`wurong.wurong`](../../engine/abilities/h2/wurong.ts#L15-L40) [`rong.announce`](../../engine/abilities/rong.ts#L13-L16) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `printed` | `strike` | 镇压遇反抗，由自己伤害对方一点，再自己摸一张。 | [`rong.resolveRong`](../../engine/abilities/rong.ts#L41-L69) [`wurong.wurong`](../../engine/abilities/h2/wurong.ts#L15-L40) [`rong.announce`](../../engine/abilities/rong.ts#L13-L16) | [3 例](observations.md#oo-msgs-13237-classic-sk-13244-printed-strike) |
+| 2 | `printed` | `wound` | 安抚遇反抗，自己受一点无来源伤害后摸一张。 | [`rong.resolveRong`](../../engine/abilities/rong.ts#L41-L69) [`wurong.wurong`](../../engine/abilities/h2/wurong.ts#L15-L40) [`rong.announce`](../../engine/abilities/rong.ts#L13-L16) | [2 例](observations.md#oo-msgs-13237-classic-sk-13244-printed-wound) |
+| 3 | `printed` | `exchange` | 镇压遇归顺，有牌先取一，再按现有手牌和装备数交还至多两张。 | [`rong.resolveRong`](../../engine/abilities/rong.ts#L41-L69) [`wurong.wurong`](../../engine/abilities/h2/wurong.ts#L15-L40) [`rong.announce`](../../engine/abilities/rong.ts#L13-L16) | [2 例](observations.md#oo-msgs-13237-classic-sk-13244-printed-exchange) |
+| 4 | `printed` | `tribute` | 安抚遇归顺，对方手牌及装备至少两张，必须交给主人两张。 | [`rong.resolveRong`](../../engine/abilities/rong.ts#L41-L69) [`wurong.wurong`](../../engine/abilities/h2/wurong.ts#L15-L40) [`rong.announce`](../../engine/abilities/rong.ts#L13-L16) | [1 例](observations.md#oo-msgs-13237-classic-sk-13244-printed-tribute) |
+| 4 | `printed` | `skip` | 安抚遇归顺，对方手牌及装备不足两张，登记跳过其下一摸牌阶段。 | [`rong.resolveRong`](../../engine/abilities/rong.ts#L41-L69) [`wurong.wurong`](../../engine/abilities/h2/wurong.ts#L15-L40) [`rong.announce`](../../engine/abilities/rong.ts#L13-L16) | [1 例](observations.md#oo-msgs-13237-classic-sk-13244-printed-skip) |
 
 <a id="s-msgs-13237-classic-sk-13241"></a>
 
@@ -1307,9 +1307,9 @@
 | 1 | 以杀替换原闪作为默认形态，后续转化也读取替换后的牌面。 | — | [face](capabilities.md#c-face) · [convert](capabilities.md#c-convert) · [slash](capabilities.md#c-slash) · [respond](capabilities.md#c-respond) | [`rules.materials`](../../engine/rules.ts#L340-L381) [`wurong.shizhi`](../../engine/abilities/h2/wurong.ts#L48-L50) [`rules.playChoices`](../../engine/rules.ts#L466-L508) [`rules.responses`](../../engine/rules.ts#L383-L405) |
 | 2 | 自己支付或打出单张原闪，未传 materials 且 as 为杀或火杀时才发矢志事件。 | — | [announce](capabilities.md#c-announce) | [`use.commit`](../../engine/use.ts#L59-L171) [`responses.answer`](../../engine/responses.ts#L72-L122) [`rong.recordShizhi`](../../engine/abilities/rong.ts#L18-L21) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 2 | `printed` | `base` | 体力恰为一，单张闪无复合材料按杀或火杀使用或打出才发事件。 | [`rong.recordShizhi`](../../engine/abilities/rong.ts#L18-L21) [`rong.announce`](../../engine/abilities/rong.ts#L13-L16) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `printed` | `base` | 体力恰为一，单张闪无复合材料按杀或火杀使用或打出才发事件。 | [`rong.recordShizhi`](../../engine/abilities/rong.ts#L18-L21) [`rong.announce`](../../engine/abilities/rong.ts#L13-L16) | [1 例](observations.md#oo-msgs-13237-classic-sk-13241-printed-base) |
 
 <a id="s-msgs-4367-classic-sk-4369"></a>
 
@@ -1332,11 +1332,11 @@
 | 2 | 重复饮酒时置 atlasDrink，生效后累加 atlasWine。下次当前回合座使用 limited 攻击时并入 bonus 后清零。 | [`apply`](effects.md#e-apply) | [record](capabilities.md#c-record) · [damageValue](capabilities.md#c-damageValue) · [expire](capabilities.md#c-expire) | [`use.commit`](../../engine/use.ts#L59-L171) [`use.applyCard`](../../engine/use.ts#L282-L370) |
 | 3 | 按最新 play 或无懈 respond 校验。P 是 N 的倍数则摸 1，相等时两项皆得。单材料更新前值，无点数重置为 0。一般打出、预览与重铸不推进。 | [`draw`](effects.md#e-draw) | [record](capabilities.md#c-record) · [draw](capabilities.md#c-draw) | [`use.commit`](../../engine/use.ts#L59-L171) [`responses.answer`](../../engine/responses.ts#L72-L122) [`msgs-4367.recordAtlas`](../../engine/abilities/msgs-4367.ts#L73-L78) [`msgs-4367.atlasUse`](../../engine/abilities/msgs-4367.ts#L31-L42) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 3 | `printed` | `multiple` | 本次点数是上一点数的真倍数，命中次数豁免，不额外摸牌。 | [`msgs-4367.atlasUse`](../../engine/abilities/msgs-4367.ts#L31-L42) [`msgs-4367.announce`](../../engine/abilities/msgs-4367.ts#L14-L18) |
-| 3 | `printed` | `divisor` | 本次点数是上一点数的真约数，排入摸一张。 | [`msgs-4367.atlasUse`](../../engine/abilities/msgs-4367.ts#L31-L42) [`msgs-4367.announce`](../../engine/abilities/msgs-4367.ts#L14-L18) |
-| 3 | `printed` | `both` | 连续两次使用的有效点数相同，两种效果兼有，发布一个事件。 | [`msgs-4367.atlasUse`](../../engine/abilities/msgs-4367.ts#L31-L42) [`msgs-4367.announce`](../../engine/abilities/msgs-4367.ts#L14-L18) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 3 | `printed` | `multiple` | 本次点数是上一点数的真倍数，命中次数豁免，不额外摸牌。 | [`msgs-4367.atlasUse`](../../engine/abilities/msgs-4367.ts#L31-L42) [`msgs-4367.announce`](../../engine/abilities/msgs-4367.ts#L14-L18) | [4 例](observations.md#oo-msgs-4367-classic-sk-4369-printed-multiple) |
+| 3 | `printed` | `divisor` | 本次点数是上一点数的真约数，排入摸一张。 | [`msgs-4367.atlasUse`](../../engine/abilities/msgs-4367.ts#L31-L42) [`msgs-4367.announce`](../../engine/abilities/msgs-4367.ts#L14-L18) | [5 例](observations.md#oo-msgs-4367-classic-sk-4369-printed-divisor) |
+| 3 | `printed` | `both` | 连续两次使用的有效点数相同，两种效果兼有，发布一个事件。 | [`msgs-4367.atlasUse`](../../engine/abilities/msgs-4367.ts#L31-L42) [`msgs-4367.announce`](../../engine/abilities/msgs-4367.ts#L14-L18) | [3 例](observations.md#oo-msgs-4367-classic-sk-4369-printed-both) |
 
 <a id="s-msgs-4367-classic-sk-4368"></a>
 
@@ -1359,9 +1359,9 @@
 | 2 | 复核技能与精确实体集合，先按 printed 记点数和，再同步弃置。 | [`grantCommit`](effects.md#e-grantCommit) [`payment`](effects.md#e-payment) | [pay](capabilities.md#c-pay) · [count](capabilities.md#c-count) · [discard](capabilities.md#c-discard) | [`msgs-4367.commitGrant`](../../engine/abilities/msgs-4367.ts#L105-L108) [`msgs-4367.resolveGrant`](../../engine/abilities/msgs-4367.ts#L51-L62) [`payment.payment`](../../engine/abilities/payment.ts#L16-L44) |
 | 3 | 目标点数为总和模 13，余 0 取 13。等概率抽取一张匹配牌入手，恢复越过的牌序，无命中不重洗、不返还费用。 | — | [search](capabilities.md#c-search) · [random](capabilities.md#c-random) · [gain](capabilities.md#c-gain) | [`msgs-4367.gainRank`](../../engine/abilities/msgs-4367.ts#L44-L46) [`pile-search.gainMatching`](../../engine/abilities/pile-search.ts#L7-L23) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 2 | `printed` | `base` | 复核至少两张不同代价并计算修正点数和后发布，支付并按模十三检索。 | [`msgs-4367.resolveGrant`](../../engine/abilities/msgs-4367.ts#L51-L62) [`msgs-4367.announce`](../../engine/abilities/msgs-4367.ts#L14-L18) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `printed` | `base` | 复核至少两张不同代价并计算修正点数和后发布，支付并按模十三检索。 | [`msgs-4367.resolveGrant`](../../engine/abilities/msgs-4367.ts#L51-L62) [`msgs-4367.announce`](../../engine/abilities/msgs-4367.ts#L14-L18) | [5 例](observations.md#oo-msgs-4367-classic-sk-4368-printed-base) |
 
 <a id="s-msgs-4743-classic-sk-4744"></a>
 
@@ -1383,9 +1383,9 @@
 | 1 | 按装备区筛选，逐一追加目标，确认前不消耗次数。 | [`selectSkill`](effects.md#e-selectSkill) | [chooseSeat](capabilities.md#c-chooseSeat) · [check](capabilities.md#c-check) | [`rules.activeSkills`](../../engine/rules.ts#L407-L448) [`msgs-4743.fleetActions`](../../engine/abilities/msgs-4743.ts#L56-L61) [`msgs-4743.fleetMenu`](../../engine/abilities/msgs-4743.ts#L63-L75) |
 | 2 | 提交时复核回合、阶段、资格和去重名单，按从自己起的座序各摸 1。记录技能键，下一次进入出牌阶段清除此键。 | [`fleetCommit`](effects.md#e-fleetCommit) [`draw`](effects.md#e-draw) | [mark](capabilities.md#c-mark) · [draw](capabilities.md#c-draw) | [`msgs-4743.commitFleet`](../../engine/abilities/msgs-4743.ts#L77-L83) [`msgs-4743.resolveFleet`](../../engine/abilities/msgs-4743.ts#L19-L49) [`game.enter`](../../engine/game.ts#L155-L226) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 2 | `printed` | `base` | 至少两个具有装备的存活角色，整组复核并记次后依座序各摸一张。 | [`msgs-4743.resolveFleet`](../../engine/abilities/msgs-4743.ts#L19-L49) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `printed` | `base` | 至少两个具有装备的存活角色，整组复核并记次后依座序各摸一张。 | [`msgs-4743.resolveFleet`](../../engine/abilities/msgs-4743.ts#L19-L49) | [4 例](observations.md#oo-msgs-4743-classic-sk-4744-printed-base) |
 
 <a id="s-msgs-4743-classic-sk-4745"></a>
 
@@ -1407,9 +1407,9 @@
 | 1 | 仅列出已横置者。确认时检验整个名单并按当前座序排序。 | [`selectSkill`](effects.md#e-selectSkill) [`fleetCommit`](effects.md#e-fleetCommit) | [chooseSeat](capabilities.md#c-chooseSeat) · [mark](capabilities.md#c-mark) | [`msgs-4743.fleetActions`](../../engine/abilities/msgs-4743.ts#L56-L61) [`msgs-4743.fleetMenu`](../../engine/abilities/msgs-4743.ts#L63-L75) [`msgs-4743.commitFleet`](../../engine/abilities/msgs-4743.ts#L77-L83) |
 | 2 | 逆序压入来自王濬的逐人 1 点火焰伤害，spread 为 true。第一击执行前已对全部目标解除连环并将其中背面者翻正，逐项发事件。 | [`damage`](effects.md#e-damage) | [link](capabilities.md#c-link) · [flip](capabilities.md#c-flip) · [damage](capabilities.md#c-damage) | [`msgs-4743.resolveFleet`](../../engine/abilities/msgs-4743.ts#L19-L49) [`status.statusChange`](../../engine/status.ts#L13-L25) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 2 | `printed` | `base` | 至少一个横置的存活角色，记次、解除整组横置并翻正，再依序结算火焰伤害。 | [`msgs-4743.resolveFleet`](../../engine/abilities/msgs-4743.ts#L19-L49) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `printed` | `base` | 至少一个横置的存活角色，记次、解除整组横置并翻正，再依序结算火焰伤害。 | [`msgs-4743.resolveFleet`](../../engine/abilities/msgs-4743.ts#L19-L49) | [1 例](observations.md#oo-msgs-4743-classic-sk-4745-printed-base) |
 
 <a id="s-msgs-1541-classic-sk-1539"></a>
 
@@ -1430,9 +1430,9 @@
 | --- | --- | --- | --- | --- |
 | 1 | 规则 31539 将出向距离加 −1 并夹取，后续潜袭用结算当下的实际距离。 | — | [distance](capabilities.md#c-distance) | [`cards.cohortMaPack`](../../engine/cards.ts#L115) [`h110-cohort-binding.cohortRiding`](../../engine/abilities/h110-cohort-binding.ts#L12) [`rules.distances`](../../engine/rules.ts#L132-L168) [`core.distanceQuery`](../../engine/ruleset/core.ts#L186-L188) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 1 | `-` | `-` | 规则按出向距离减一，无公开技能事件。 | [`cards.cohortMaPack`](../../engine/cards.ts#L115) [`h110-cohort-binding.cohortRiding`](../../engine/abilities/h110-cohort-binding.ts#L12) [`rules.distances`](../../engine/rules.ts#L132-L168) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `-` | `-` | 规则按出向距离减一，无公开技能事件。 | [`cards.cohortMaPack`](../../engine/cards.ts#L115) [`h110-cohort-binding.cohortRiding`](../../engine/abilities/h110-cohort-binding.ts#L12) [`rules.distances`](../../engine/rules.ts#L132-L168) | 静默 |
 
 <a id="s-msgs-1541-classic-sk-1540"></a>
 
@@ -1454,9 +1454,9 @@
 | 1 | 放弃时携 ambushChecked 回到原伤害。接受后重核攻击来源、距离与栈内用牌凭据。 | [`applyDamage`](effects.md#e-applyDamage) [`cohortAmbush`](effects.md#e-cohortAmbush) | [distance](capabilities.md#c-distance) · [check](capabilities.md#c-check) · [decide](capabilities.md#c-decide) | [`effects.resolveEffect`](../../engine/effects.ts#L97-L347) [`h110-cohort.ambushEligible`](../../engine/abilities/h110-cohort.ts#L19-L25) [`h110-cohort.offerAmbush`](../../engine/abilities/h110-cohort.ts#L26-L33) |
 | 2 | 判定保留原 hit。最终按马岱视角非红桃则整次伤害替换为目标减 1 上限，红桃或无判定牌则携检查标记续原伤害。 | [`judgeStart`](effects.md#e-judgeStart) [`judgeResult`](effects.md#e-judgeResult) [`loseMaxHp`](effects.md#e-loseMaxHp) [`applyDamage`](effects.md#e-applyDamage) | [judge](capabilities.md#c-judge) · [prevent](capabilities.md#c-prevent) · [loseMaxHp](capabilities.md#c-loseMaxHp) · [continue](capabilities.md#c-continue) | [`h110-cohort.resolveAmbush`](../../engine/abilities/h110-cohort.ts#L34-L38) [`judge.startJudge`](../../engine/judge.ts#L47-L65) [`judge.judgeResult`](../../engine/judge.ts#L100-L167) [`h110-cohort.finishAmbush`](../../engine/abilities/h110-cohort.ts#L39-L45) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 2 | `printed` | `base` | 本人确认潜袭且伤害仍合法，发布后发起判定。非红桃改减上限，否则恢复原伤害。 | [`h110-cohort.resolveAmbush`](../../engine/abilities/h110-cohort.ts#L34-L38) [`h110-cohort.announce`](../../engine/abilities/h110-cohort.ts#L15-L17) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `printed` | `base` | 本人确认潜袭且伤害仍合法，发布后发起判定。非红桃改减上限，否则恢复原伤害。 | [`h110-cohort.resolveAmbush`](../../engine/abilities/h110-cohort.ts#L34-L38) [`h110-cohort.announce`](../../engine/abilities/h110-cohort.ts#L15-L17) | [2 例](observations.md#oo-msgs-1541-classic-sk-1540-printed-base) |
 
 <a id="s-msgs-3345-classic-sk-3346"></a>
 
@@ -1481,9 +1481,9 @@
 | 2 | 距离按次数减至最小 1。选杀目标时按支付后的装备测距，全近则基础目标上限加一，至多三人。 | — | [distance](capabilities.md#c-distance) · [target](capabilities.md#c-target) | [`rules.distances`](../../engine/rules.ts#L132-L168) [`h110-cohort.benxiCount`](../../engine/abilities/h110-cohort.ts#L47-L49) [`rules.targetLimit`](../../engine/rules.ts#L216-L225) [`h110-cohort.benxiClose`](../../engine/abilities/h110-cohort.ts#L50-L53) |
 | 3 | 按结算时全近条件动态绕过他人防具，包括目标免疫、攻击 ignoreArmor 和伤害修正检查。 | [`validate`](effects.md#e-validate) [`apply`](effects.md#e-apply) [`attack`](effects.md#e-attack) | [armor](capabilities.md#c-armor) | [`h110-cohort.benxiArmor`](../../engine/abilities/h110-cohort.ts#L54-L56) [`use.validateTarget`](../../engine/use.ts#L239-L259) [`use.applyCard`](../../engine/use.ts#L282-L370) [`damage.damage`](../../engine/damage.ts#L82-L163) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 1 | `printed` | `base` | 本人回合每次实际使用或真实无懈响应各追加一次计数并发布，距离和防具查询不另发。 | [`h110-cohort.countUse`](../../engine/abilities/h110-cohort.ts#L57-L61) [`h110-cohort.announce`](../../engine/abilities/h110-cohort.ts#L15-L17) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `printed` | `base` | 本人回合每次实际使用或真实无懈响应各追加一次计数并发布，距离和防具查询不另发。 | [`h110-cohort.countUse`](../../engine/abilities/h110-cohort.ts#L57-L61) [`h110-cohort.announce`](../../engine/abilities/h110-cohort.ts#L15-L17) | [4 例](observations.md#oo-msgs-3345-classic-sk-3346-printed-base) |
 
 <a id="s-msgs-3439-classic-sk-3440"></a>
 
@@ -1508,9 +1508,9 @@
 | 2 | 目标是他人时重算可赠手牌或装备，交给对方。交付后实体仍在其手牌才公开。 | [`caoAng.give`](effects.md#e-caoAng-give) [`caoAng.transfer`](effects.md#e-caoAng-transfer) [`gift`](effects.md#e-gift) [`caoAng.reveal`](effects.md#e-caoAng-reveal) | [chooseCard](capabilities.md#c-chooseCard) · [give](capabilities.md#c-give) · [reveal](capabilities.md#c-reveal) | [`caoang.caoAngStep`](../../engine/abilities/caoang.ts#L40-L69) [`caoang.gifts`](../../engine/abilities/caoang.ts#L22-L25) |
 | 3 | 若为可用装备且手未锁、栏未废、已有装备可替换，询问受赠者。接受时再次验证并 launch 使用该实体。 | [`caoAng.equip`](effects.md#e-caoAng-equip) [`launch`](effects.md#e-launch) | [equip](capabilities.md#c-equip) · [option](capabilities.md#c-option) · [play](capabilities.md#c-play) | [`caoang.canEquip`](../../engine/abilities/caoang.ts#L26-L31) [`caoang.caoAngStep`](../../engine/abilities/caoang.ts#L40-L69) [`use.commit`](../../engine/use.ts#L59-L171) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 1 | `printed` | `assist` | 每个合格杀目标经独立确认后发布，先摸一张，目标为他人才继续赠牌。 | [`caoang.caoAngStep`](../../engine/abilities/caoang.ts#L40-L69) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `printed` | `assist` | 每个合格杀目标经独立确认后发布，先摸一张，目标为他人才继续赠牌。 | [`caoang.caoAngStep`](../../engine/abilities/caoang.ts#L40-L69) | [3 例](observations.md#oo-msgs-3439-classic-sk-3440-printed-assist) |
 
 <a id="s-msgs-2938-classic-sk-2971"></a>
 
@@ -1535,9 +1535,9 @@
 | 2 | 重验收据，将闪从处理区直接移入受赠者手牌，自己收牌时结束。 | [`zhouClassic`](effects.md#e-zhouClassic) | [gain](capabilities.md#c-gain) · [give](capabilities.md#c-give) | [`zhou-classic.resolveZhouClassic`](../../engine/abilities/zhou-classic.ts#L49-L57) |
 | 3 | 对其他受赠者按 borrow 响应枚举未转化实体手牌杀，复核空城、使用许可和支付后的距离。可另行 launch 一张，不消耗主动杀次数。 | [`launch`](effects.md#e-launch) | [range](capabilities.md#c-range) · [slash](capabilities.md#c-slash) · [play](capabilities.md#c-play) | [`zhou-classic.followups`](../../engine/abilities/zhou-classic.ts#L40-L48) [`rules.responses`](../../engine/rules.ts#L383-L405) [`use.commit`](../../engine/use.ts#L59-L171) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 2 | `printed` | `base` | 将闪从处理区交付指定角色后发布，交给本人即结束，否则可有追杀。 | [`zhou-classic.resolveZhouClassic`](../../engine/abilities/zhou-classic.ts#L49-L57) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `printed` | `base` | 将闪从处理区交付指定角色后发布，交给本人即结束，否则可有追杀。 | [`zhou-classic.resolveZhouClassic`](../../engine/abilities/zhou-classic.ts#L49-L57) | [5 例](observations.md#oo-msgs-2938-classic-sk-2971-printed-base) |
 
 <a id="s-msgs-13676-classic-sk-13702"></a>
 
@@ -1562,12 +1562,12 @@
 | 2 | 先弃时自选手牌或装备，来源的手牌盲弃，装备明弃。按被弃者视角判色，弃后若是黑色且来源存活，追加对来源 1 点普通伤害。 | [`xiaClosing.ganglieDiscard`](effects.md#e-xiaClosing-ganglieDiscard) [`discard`](effects.md#e-discard) [`xiaClosing.ganglieFollow`](effects.md#e-xiaClosing-ganglieFollow) [`damage`](effects.md#e-damage) | [chooseCard](capabilities.md#c-chooseCard) · [random](capabilities.md#c-random) · [discard](capabilities.md#c-discard) · [face](capabilities.md#c-face) · [damage](capabilities.md#c-damage) | [`xia-closing-pilot.xiaStep`](../../engine/abilities/xia-closing-pilot.ts#L37-L63) [`xia-closing-pilot.discardMenu`](../../engine/abilities/xia-closing-pilot.ts#L27-L36) |
 | 3 | 先打时对来源造成 1 点普通伤害，待伤害全链结束再查双方手牌。相等且来源存活则再开一次弃牌，不再触发黑色追伤。 | [`damage`](effects.md#e-damage) [`xiaClosing.ganglieFollow`](effects.md#e-xiaClosing-ganglieFollow) [`xiaClosing.ganglieDiscard`](effects.md#e-xiaClosing-ganglieDiscard) [`discard`](effects.md#e-discard) | [damage](capabilities.md#c-damage) · [count](capabilities.md#c-count) · [discard](capabilities.md#c-discard) | [`xia-closing-pilot.xiaStep`](../../engine/abilities/xia-closing-pilot.ts#L37-L63) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 2 | `printed` | `discard` | 已确定实际弃牌和颜色才发布。先弃及先伤后追加弃牌共用此分支。 | [`xia-closing-pilot.xiaStep`](../../engine/abilities/xia-closing-pilot.ts#L37-L63) [`xia-closing-pilot.pub`](../../engine/abilities/xia-closing-pilot.ts#L20-L23) |
-| 2 | `printed` | `black-damage` | 先弃路线弃出黑色牌且来源仍活，追加对来源一点伤害。 | [`xia-closing-pilot.xiaStep`](../../engine/abilities/xia-closing-pilot.ts#L37-L63) [`xia-closing-pilot.pub`](../../engine/abilities/xia-closing-pilot.ts#L20-L23) |
-| 3 | `printed` | `damage` | 先伤路线要求来源在场，先对其造成一点伤害，随后比较手牌数。 | [`xia-closing-pilot.xiaStep`](../../engine/abilities/xia-closing-pilot.ts#L37-L63) [`xia-closing-pilot.pub`](../../engine/abilities/xia-closing-pilot.ts#L20-L23) |
-| 3 | `printed` | `equal-discard` | 先伤后来源仍活且手牌等量，发布后尝试开弃牌菜单。若弃牌成功还发布一次弃牌分支。 | [`xia-closing-pilot.xiaStep`](../../engine/abilities/xia-closing-pilot.ts#L37-L63) [`xia-closing-pilot.pub`](../../engine/abilities/xia-closing-pilot.ts#L20-L23) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `printed` | `discard` | 已确定实际弃牌和颜色才发布。先弃及先伤后追加弃牌共用此分支。 | [`xia-closing-pilot.xiaStep`](../../engine/abilities/xia-closing-pilot.ts#L37-L63) [`xia-closing-pilot.pub`](../../engine/abilities/xia-closing-pilot.ts#L20-L23) | [7 例](observations.md#oo-msgs-13676-classic-sk-13702-printed-discard) |
+| 2 | `printed` | `black-damage` | 先弃路线弃出黑色牌且来源仍活，追加对来源一点伤害。 | [`xia-closing-pilot.xiaStep`](../../engine/abilities/xia-closing-pilot.ts#L37-L63) [`xia-closing-pilot.pub`](../../engine/abilities/xia-closing-pilot.ts#L20-L23) | [4 例](observations.md#oo-msgs-13676-classic-sk-13702-printed-black-damage) |
+| 3 | `printed` | `damage` | 先伤路线要求来源在场，先对其造成一点伤害，随后比较手牌数。 | [`xia-closing-pilot.xiaStep`](../../engine/abilities/xia-closing-pilot.ts#L37-L63) [`xia-closing-pilot.pub`](../../engine/abilities/xia-closing-pilot.ts#L20-L23) | [1 例](observations.md#oo-msgs-13676-classic-sk-13702-printed-damage) |
+| 3 | `printed` | `equal-discard` | 先伤后来源仍活且手牌等量，发布后尝试开弃牌菜单。若弃牌成功还发布一次弃牌分支。 | [`xia-closing-pilot.xiaStep`](../../engine/abilities/xia-closing-pilot.ts#L37-L63) [`xia-closing-pilot.pub`](../../engine/abilities/xia-closing-pilot.ts#L20-L23) | [1 例](observations.md#oo-msgs-13676-classic-sk-13702-printed-equal-discard) |
 
 <a id="s-msgs-13676-classic-sk-13704"></a>
 
@@ -1592,9 +1592,9 @@
 | 2 | 每次真实 discard 动作验证手牌差集与移动。仅起始欠一且本次完成才开启返还询问，多张批次的最后一张不能单独触发。 | — | [check](capabilities.md#c-check) · [decide](capabilities.md#c-decide) | [`game.transition`](../../engine/game.ts#L435-L532) [`qing-closing.qingDiscarded`](../../engine/abilities/qing-closing.ts#L19-L28) [`discard-budget.discardStep`](../../engine/abilities/discard-budget.ts#L61-L75) |
 | 3 | pick 的空步骤由 qingAnswer 专门处理。拒绝封闭本批。接受则先把原实体返还，再由技能主人摸 1，验证返还和摸牌凭据，消耗该对资格并重算最多 2 张新溢出。 | [`resume`](effects.md#e-resume) | [gain](capabilities.md#c-gain) · [draw](capabilities.md#c-draw) · [record](capabilities.md#c-record) · [expire](capabilities.md#c-expire) | [`game.transition`](../../engine/game.ts#L435-L532) [`qing-closing.qingAnswer`](../../engine/abilities/qing-closing.ts#L29-L42) [`discard-budget.answerWithLedger`](../../engine/abilities/discard-budget.ts#L125-L129) [`discard-budget.answerReturn`](../../engine/abilities/discard-budget.ts#L80-L102) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 3 | `printed` | `base` | 初始仅欠一张的强制弃牌批次接受返还，发布后原牌返回弃牌者，再由主人摸一张。 | [`qing-closing.qingAnswer`](../../engine/abilities/qing-closing.ts#L29-L42) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 3 | `printed` | `base` | 初始仅欠一张的强制弃牌批次接受返还，发布后原牌返回弃牌者，再由主人摸一张。 | [`qing-closing.qingAnswer`](../../engine/abilities/qing-closing.ts#L29-L42) | [4 例](observations.md#oo-msgs-13676-classic-sk-13704-printed-base) |
 
 <a id="s-msgs-4647-classic-sk-4644"></a>
 
@@ -1618,11 +1618,11 @@
 | 3 | 拒绝只消票。接受则校验并消票，先收全部剩余材料，再摸自选 1 至现有治世数的牌，零治世只收材料。 | [`mouCao.recoverDecline`](effects.md#e-mouCao-recoverDecline) [`mouCao.recover`](effects.md#e-mouCao-recover) | [gain](capabilities.md#c-gain) · [draw](capabilities.md#c-draw) · [option](capabilities.md#c-option) | [`h4b-mou-cao.mouCaoStep`](../../engine/abilities/h4b-mou-cao.ts#L68-L147) [`h4b-mou-cao.consume`](../../engine/abilities/h4b-mou-cao.ts#L48-L51) |
 | 4 | 获得与摸牌后仍有治世可移除 1 个，拒绝不改标记。 | [`mouCao.reduceOffer`](effects.md#e-mouCao-reduceOffer) [`mouCao.reduce`](effects.md#e-mouCao-reduce) | [decide](capabilities.md#c-decide) · [mark](capabilities.md#c-mark) | [`h4b-mou-cao.mouCaoStep`](../../engine/abilities/h4b-mou-cao.ts#L68-L147) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 1 | `printed` | `initial` | 初始选一或两个治世才发布，选零仅写状态。 | [`h4b-mou-cao.mouCaoStep`](../../engine/abilities/h4b-mou-cao.ts#L68-L147) [`h4b-mou-cao.emitSkill`](../../engine/abilities/h4b-mou-cao.ts#L21-L24) |
-| 3 | `printed` | `reclaim` | 接受受伤后的回收，核销伤害凭据，收仍在处理区的材料并按选择摸牌。 | [`h4b-mou-cao.mouCaoStep`](../../engine/abilities/h4b-mou-cao.ts#L68-L147) [`h4b-mou-cao.emitSkill`](../../engine/abilities/h4b-mou-cao.ts#L21-L24) |
-| 4 | `printed` | `remove` | 收牌后尚有治世且接受移除，实际减一个后发布。 | [`h4b-mou-cao.mouCaoStep`](../../engine/abilities/h4b-mou-cao.ts#L68-L147) [`h4b-mou-cao.emitSkill`](../../engine/abilities/h4b-mou-cao.ts#L21-L24) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `printed` | `initial` | 初始选一或两个治世才发布，选零仅写状态。 | [`h4b-mou-cao.mouCaoStep`](../../engine/abilities/h4b-mou-cao.ts#L68-L147) [`h4b-mou-cao.emitSkill`](../../engine/abilities/h4b-mou-cao.ts#L21-L24) | [5 例](observations.md#oo-msgs-4647-classic-sk-4644-printed-initial) |
+| 3 | `printed` | `reclaim` | 接受受伤后的回收，核销伤害凭据，收仍在处理区的材料并按选择摸牌。 | [`h4b-mou-cao.mouCaoStep`](../../engine/abilities/h4b-mou-cao.ts#L68-L147) [`h4b-mou-cao.emitSkill`](../../engine/abilities/h4b-mou-cao.ts#L21-L24) | [2 例](observations.md#oo-msgs-4647-classic-sk-4644-printed-reclaim) |
+| 4 | `printed` | `remove` | 收牌后尚有治世且接受移除，实际减一个后发布。 | [`h4b-mou-cao.mouCaoStep`](../../engine/abilities/h4b-mou-cao.ts#L68-L147) [`h4b-mou-cao.emitSkill`](../../engine/abilities/h4b-mou-cao.ts#L21-L24) | [1 例](observations.md#oo-msgs-4647-classic-sk-4644-printed-remove) |
 
 <a id="s-msgs-4647-classic-sk-4645"></a>
 
@@ -1645,11 +1645,11 @@
 | 2 | 支付后才选其他人。仅给自己按花色展示其手牌，强制选其中一种全部弃置，若已无合法目标则止。 | [`mouCao.qingTarget`](effects.md#e-mouCao-qingTarget) [`mouCao.qingLook`](effects.md#e-mouCao-qingLook) [`mouCao.qingSuit`](effects.md#e-mouCao-qingSuit) | [chooseSeat](capabilities.md#c-chooseSeat) · [private](capabilities.md#c-private) · [discard](capabilities.md#c-discard) | [`h4b-mou-cao.mouCaoStep`](../../engine/abilities/h4b-mou-cao.ts#L68-L147) [`h4b-mou-cao.otherHands`](../../engine/abilities/h4b-mou-cao.ts#L26) |
 | 3 | 目标实际弃置张数少于自己支付数则先造成 1 点普通伤害。随后仍有奸雄且治世少于 2 时可令治世加 1，与是否造成伤害无关。 | [`damage`](effects.md#e-damage) [`mouCao.qingGainOffer`](effects.md#e-mouCao-qingGainOffer) [`mouCao.qingGain`](effects.md#e-mouCao-qingGain) | [count](capabilities.md#c-count) · [damage](capabilities.md#c-damage) · [mark](capabilities.md#c-mark) | [`h4b-mou-cao.mouCaoStep`](../../engine/abilities/h4b-mou-cao.ts#L68-L147) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 1 | `printed` | `base` | 选定完整花色成本后发动，弃牌后才重算他人候选。 | [`h4b-mou-cao.mouCaoStep`](../../engine/abilities/h4b-mou-cao.ts#L68-L147) [`h4b-mou-cao.emitSkill`](../../engine/abilities/h4b-mou-cao.ts#L21-L24) |
-| 3 | `printed` | `damage` | 对方被弃实体数少于主人支付数，对其排一点伤害。 | [`h4b-mou-cao.mouCaoStep`](../../engine/abilities/h4b-mou-cao.ts#L68-L147) [`h4b-mou-cao.emitSkill`](../../engine/abilities/h4b-mou-cao.ts#L21-L24) |
-| 3 | `printed` | `mark` | 本人仍有奸雄、治世不足两个且同意时加一个，事件归清正。 | [`h4b-mou-cao.mouCaoStep`](../../engine/abilities/h4b-mou-cao.ts#L68-L147) [`h4b-mou-cao.emitSkill`](../../engine/abilities/h4b-mou-cao.ts#L21-L24) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `printed` | `base` | 选定完整花色成本后发动，弃牌后才重算他人候选。 | [`h4b-mou-cao.mouCaoStep`](../../engine/abilities/h4b-mou-cao.ts#L68-L147) [`h4b-mou-cao.emitSkill`](../../engine/abilities/h4b-mou-cao.ts#L21-L24) | [5 例](observations.md#oo-msgs-4647-classic-sk-4645-printed-base) |
+| 3 | `printed` | `damage` | 对方被弃实体数少于主人支付数，对其排一点伤害。 | [`h4b-mou-cao.mouCaoStep`](../../engine/abilities/h4b-mou-cao.ts#L68-L147) [`h4b-mou-cao.emitSkill`](../../engine/abilities/h4b-mou-cao.ts#L21-L24) | [4 例](observations.md#oo-msgs-4647-classic-sk-4645-printed-damage) |
+| 3 | `printed` | `mark` | 本人仍有奸雄、治世不足两个且同意时加一个，事件归清正。 | [`h4b-mou-cao.mouCaoStep`](../../engine/abilities/h4b-mou-cao.ts#L68-L147) [`h4b-mou-cao.emitSkill`](../../engine/abilities/h4b-mou-cao.ts#L21-L24) | [1 例](observations.md#oo-msgs-4647-classic-sk-4645-printed-mark) |
 
 <a id="s-msgs-4647-classic-sk-4646"></a>
 
@@ -1671,9 +1671,9 @@
 | 1 | 列魏势力候选及放弃项，确认时重验主公、轮次、技能和原目标。 | [`applyDamage`](effects.md#e-applyDamage) [`mouCao.guard`](effects.md#e-mouCao-guard) | [decide](capabilities.md#c-decide) · [chooseSeat](capabilities.md#c-chooseSeat) | [`effects.resolveEffect`](../../engine/effects.ts#L97-L347) [`h4b-mou-cao.mouCaoBefore`](../../engine/abilities/h4b-mou-cao.ts#L61-L67) [`h4b-mou-cao.wei`](../../engine/abilities/h4b-mou-cao.ts#L27) |
 | 2 | 同意才记本轮，复制原伤害仅改目标，放弃用原目标。双方路径均以 accepted=true 续算，跳过受此旗标保护的前置询问。 | [`applyDamage`](effects.md#e-applyDamage) | [redirect](capabilities.md#c-redirect) · [record](capabilities.md#c-record) · [continue](capabilities.md#c-continue) | [`h4b-mou-cao.mouCaoStep`](../../engine/abilities/h4b-mou-cao.ts#L68-L147) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 2 | `printed` | `base` | 主公选定其他魏角色，记本轮护驾并将伤害目标改为该座。 | [`h4b-mou-cao.mouCaoStep`](../../engine/abilities/h4b-mou-cao.ts#L68-L147) [`h4b-mou-cao.emitSkill`](../../engine/abilities/h4b-mou-cao.ts#L21-L24) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `printed` | `base` | 主公选定其他魏角色，记本轮护驾并将伤害目标改为该座。 | [`h4b-mou-cao.mouCaoStep`](../../engine/abilities/h4b-mou-cao.ts#L68-L147) [`h4b-mou-cao.emitSkill`](../../engine/abilities/h4b-mou-cao.ts#L21-L24) | [2 例](observations.md#oo-msgs-4647-classic-sk-4646-printed-base) |
 
 <a id="s-msgs-1990-classic-sk-1991"></a>
 
@@ -1695,9 +1695,9 @@
 | 1 | 同意后重验并记录技能，先摸三张牌，摸牌引起的后续先于翻面。 | [`phaseBody`](effects.md#e-phaseBody) [`pilot.jushou`](effects.md#e-pilot-jushou) [`draw`](effects.md#e-draw) | [decide](capabilities.md#c-decide) · [announce](capabilities.md#c-announce) · [draw](capabilities.md#c-draw) | [`game.phaseBody`](../../engine/game.ts#L228-L269) [`pilot-windows.pilotPhase`](../../engine/abilities/pilot-windows.ts#L22-L47) [`pilot-windows.pilotStep`](../../engine/abilities/pilot-windows.ts#L59-L106) |
 | 2 | 再次核对主人及阶段，按 jushou 状态转换翻面，发出翻面后的实际朝向。 | [`pilot.jushouFlip`](effects.md#e-pilot-jushouFlip) | [flip](capabilities.md#c-flip) | [`pilot-windows.pilotStep`](../../engine/abilities/pilot-windows.ts#L59-L106) [`status.statusChange`](../../engine/status.ts#L13-L25) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 1 | `printed` | `base` | 结束阶段确认发动据守，先摸三张，待摸牌窗口全部收束后再翻面。 | [`pilot-windows.pilotStep`](../../engine/abilities/pilot-windows.ts#L59-L106) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `printed` | `base` | 结束阶段确认发动据守，先摸三张，待摸牌窗口全部收束后再翻面。 | [`pilot-windows.pilotStep`](../../engine/abilities/pilot-windows.ts#L59-L106) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) | [2 例](observations.md#oo-msgs-1990-classic-sk-1991-printed-base) |
 
 <a id="s-msgs-12405-classic-sk-12406"></a>
 
@@ -1720,9 +1720,9 @@
 | 2 | 重验手牌后公布。黑牌归谋甄姬并去重登记豁免，红牌直接弃置。下一座在当前移动反应后继续。 | [`zhen.show`](effects.md#e-zhen-show) [`zhen.next`](effects.md#e-zhen-next) | [chooseCard](capabilities.md#c-chooseCard) · [reveal](capabilities.md#c-reveal) · [gain](capabilities.md#c-gain) · [discard](capabilities.md#c-discard) | [`h4b-zhen.zhenStep`](../../engine/abilities/h4b-zhen.ts#L30-L59) |
 | 3 | 登记牌不列为弃牌选项且增加内部额度。实体离手移除该项，下一回合开始清空。 | — | [limit](capabilities.md#c-limit) · [expire](capabilities.md#c-expire) | [`h4b-zhen.zhenExempt`](../../engine/abilities/h4b-zhen.ts#L19-L21) [`rules.discardOptions`](../../engine/rules.ts#L68-L80) [`movement.move`](../../engine/movement.ts#L21-L49) [`game.begin`](../../engine/game.ts#L75-L137) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 1 | `printed` | `base` | 确定起点和处理名单后只发一次，后续逐人亮牌、收黑或弃红。 | [`h4b-zhen.zhenStep`](../../engine/abilities/h4b-zhen.ts#L30-L59) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `printed` | `base` | 确定起点和处理名单后只发一次，后续逐人亮牌、收黑或弃红。 | [`h4b-zhen.zhenStep`](../../engine/abilities/h4b-zhen.ts#L30-L59) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) | [5 例](observations.md#oo-msgs-12405-classic-sk-12406-printed-base) |
 
 <a id="s-msgs-12405-classic-sk-12407"></a>
 
@@ -1744,9 +1744,9 @@
 | 1 | 按实体原色加入闪候选，普通响应规则再过滤。不包括存牌和装备。 | — | [convert](capabilities.md#c-convert) · [respond](capabilities.md#c-respond) | [`rules.conversions`](../../engine/rules.ts#L320-L338) [`h4b-zhen.zhenDodge`](../../engine/abilities/h4b-zhen.ts#L22-L24) [`rules.responses`](../../engine/rules.ts#L383-L405) |
 | 2 | 实答 as=闪且没有材料数组或数组仅含自身才发布本版技能，沿原响应继续。 | [`resolveReply`](effects.md#e-resolveReply) | [pay](capabilities.md#c-pay) · [announce](capabilities.md#c-announce) | [`responses.answer`](../../engine/responses.ts#L72-L122) [`h4b-zhen.zhenRespond`](../../engine/abilities/h4b-zhen.ts#L25-L29) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 2 | `printed` | `base` | 单张合法黑色手牌按闪实际响应时发布，候选枚举不发。 | [`h4b-zhen.zhenRespond`](../../engine/abilities/h4b-zhen.ts#L25-L29) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `printed` | `base` | 单张合法黑色手牌按闪实际响应时发布，候选枚举不发。 | [`h4b-zhen.zhenRespond`](../../engine/abilities/h4b-zhen.ts#L25-L29) | [1 例](observations.md#oo-msgs-12405-classic-sk-12407-printed-base) |
 
 <a id="s-msgs-2475-classic-sk-2476"></a>
 
@@ -1771,13 +1771,13 @@
 | 2 | 逐张选满才弃。若不含锦囊及延时，标记本阶段锦囊和延时的距离豁免。不含基本牌则安排额外杀。零弃牌两项都满足。 | [`chun.pay`](effects.md#e-chun-pay) | [chooseCard](capabilities.md#c-chooseCard) · [discard](capabilities.md#c-discard) · [range](capabilities.md#c-range) | [`h4b-chun.chunStep`](../../engine/abilities/h4b-chun.ts#L27-L63) [`h4b-chun.freeTrick`](../../engine/abilities/h4b-chun.ts#L15-L16) [`rules.targets`](../../engine/rules.ts#L234-L292) |
 | 3 | 弃牌反应后重测攻击范围与空城。可选一人使用无材料普通杀，不扣主动次数。 | [`chun.offer`](effects.md#e-chun-offer) [`chun.slash`](effects.md#e-chun-slash) [`launch`](effects.md#e-launch) | [decide](capabilities.md#c-decide) · [chooseSeat](capabilities.md#c-chooseSeat) · [slash](capabilities.md#c-slash) | [`h4b-chun.chunStep`](../../engine/abilities/h4b-chun.ts#L27-L63) [`rules.threatens`](../../engine/rules.ts#L206-L214) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 1 | `printed` | `base` | 确认发动时记次并冻结支付要求，随后选择代价牌。 | [`h4b-chun.startChun`](../../engine/abilities/h4b-chun.ts#L18-L25) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) |
-| 2 | `printed` | `both` | 弃牌既无基本又无普通或延时锦囊，含零张情形。获得距离放宽并安排杀的机会。 | [`h4b-chun.chunStep`](../../engine/abilities/h4b-chun.ts#L27-L63) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) |
-| 2 | `printed` | `slash` | 弃牌无基本但有普通或延时锦囊，仅安排一次杀的机会。 | [`h4b-chun.chunStep`](../../engine/abilities/h4b-chun.ts#L27-L63) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) |
-| 2 | `printed` | `range` | 弃牌有基本而无普通或延时锦囊，仅获得本阶段锦囊距离放宽。 | [`h4b-chun.chunStep`](../../engine/abilities/h4b-chun.ts#L27-L63) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) |
-| 2 | `printed` | `none` | 同时弃出基本和普通或延时锦囊，已支付但不授予两项奖励。 | [`h4b-chun.chunStep`](../../engine/abilities/h4b-chun.ts#L27-L63) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `printed` | `base` | 确认发动时记次并冻结支付要求，随后选择代价牌。 | [`h4b-chun.startChun`](../../engine/abilities/h4b-chun.ts#L18-L25) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) | [4 例](observations.md#oo-msgs-2475-classic-sk-2476-printed-base) |
+| 2 | `printed` | `both` | 弃牌既无基本又无普通或延时锦囊，含零张情形。获得距离放宽并安排杀的机会。 | [`h4b-chun.chunStep`](../../engine/abilities/h4b-chun.ts#L27-L63) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) | [2 例](observations.md#oo-msgs-2475-classic-sk-2476-printed-both) |
+| 2 | `printed` | `slash` | 弃牌无基本但有普通或延时锦囊，仅安排一次杀的机会。 | [`h4b-chun.chunStep`](../../engine/abilities/h4b-chun.ts#L27-L63) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) | [1 例](observations.md#oo-msgs-2475-classic-sk-2476-printed-slash) |
+| 2 | `printed` | `range` | 弃牌有基本而无普通或延时锦囊，仅获得本阶段锦囊距离放宽。 | [`h4b-chun.chunStep`](../../engine/abilities/h4b-chun.ts#L27-L63) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) | [1 例](observations.md#oo-msgs-2475-classic-sk-2476-printed-range) |
+| 2 | `printed` | `none` | 同时弃出基本和普通或延时锦囊，已支付但不授予两项奖励。 | [`h4b-chun.chunStep`](../../engine/abilities/h4b-chun.ts#L27-L63) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) | [1 例](observations.md#oo-msgs-2475-classic-sk-2476-printed-none) |
 
 <a id="s-msgs-2611-classic-sk-2649"></a>
 
@@ -1800,9 +1800,9 @@
 | 2 | 回合收尾逐单核对。首次改 ownDone，第二次或失效删除。每次用当前手牌重算，目标较少时补到 min(郝昭牌数,5) 且不倒扣，较多时弃至郝昭手牌数。记录差额、移动范围及过期状态。 | [`hao.close`](effects.md#e-hao-close) [`hao.settle`](effects.md#e-hao-settle) | [listen](capabilities.md#c-listen) · [count](capabilities.md#c-count) · [draw](capabilities.md#c-draw) · [expire](capabilities.md#c-expire) | [`game.begin`](../../engine/game.ts#L75-L137) [`h4b-hao.haoStep`](../../engine/abilities/h4b-hao.ts#L23-L65) [`h4b-hao-binding.haoDelta`](../../engine/abilities/h4b-hao-binding.ts#L6-L8) |
 | 3 | 需弃时由目标私选精确差额的手牌，校验去重和持有后逐张弃置。 | [`hao.pay`](effects.md#e-hao-pay) | [private](capabilities.md#c-private) · [chooseCard](capabilities.md#c-chooseCard) · [discard](capabilities.md#c-discard) | [`h4b-hao.haoStep`](../../engine/abilities/h4b-hao.ts#L23-L65) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 1 | `printed` | `base` | 选定目标并记录镇骨命令，仅在登记时发布，两个收尾窗口不重发。 | [`h4b-hao.haoStep`](../../engine/abilities/h4b-hao.ts#L23-L65) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `printed` | `base` | 选定目标并记录镇骨命令，仅在登记时发布，两个收尾窗口不重发。 | [`h4b-hao.haoStep`](../../engine/abilities/h4b-hao.ts#L23-L65) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) | [2 例](observations.md#oo-msgs-2611-classic-sk-2649-printed-base) |
 
 <a id="s-msgs-14396-classic-sk-14402"></a>
 
@@ -1826,12 +1826,12 @@
 | 1 | 按位合并阶段并去重，掩码 3、6、7 时翻面。按选项编号递增执行。 | [`xia.plan`](effects.md#e-xia-plan) [`xia.next`](effects.md#e-xia-next) | [option](capabilities.md#c-option) · [skip](capabilities.md#c-skip) · [flip](capabilities.md#c-flip) · [record](capabilities.md#c-record) | [`game.enter`](../../engine/game.ts#L155-L226) [`h4b-xia.xiaOffer`](../../engine/abilities/h4b-xia.ts#L14-L21) [`h4b-xia-binding.xiaSkip`](../../engine/abilities/h4b-xia-binding.ts#L6) [`h4b-xia-binding.xiaOverlap`](../../engine/abilities/h4b-xia-binding.ts#L5) [`h4b-xia.xiaStep`](../../engine/abilities/h4b-xia.ts#L26-L63) |
 | 2 | 每组重列普通、火、雷三类无材料杀与合法目标。第一类阶段组合可响应，第二、三类不可响应。每杀结算完再继续，失去技能或无候选则终止余组。 | [`xia.next`](effects.md#e-xia-next) [`xia.slash`](effects.md#e-xia-slash) [`launch`](effects.md#e-launch) [`hit`](effects.md#e-hit) | [chooseSeat](capabilities.md#c-chooseSeat) · [slash](capabilities.md#c-slash) · [continue](capabilities.md#c-continue) · [suppress](capabilities.md#c-suppress) | [`h4b-xia.eligible`](../../engine/abilities/h4b-xia.ts#L12) [`h4b-xia.xiaStep`](../../engine/abilities/h4b-xia.ts#L26-L63) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 1 | `printed` | `base` | 选定计划，合并跳过阶段，存在重叠则先翻面，再发布本次计划。 | [`h4b-xia.xiaStep`](../../engine/abilities/h4b-xia.ts#L26-L63) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) |
-| 2 | `printed` | `judge-draw` | 跳判定和摸牌的选项，确定牌名和目标后发出可响应的虚拟杀。 | [`h4b-xia.xiaStep`](../../engine/abilities/h4b-xia.ts#L26-L63) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) |
-| 2 | `printed` | `draw-play` | 跳摸牌和出牌的选项，确定牌名和目标后发出不可响应的虚拟杀。 | [`h4b-xia.xiaStep`](../../engine/abilities/h4b-xia.ts#L26-L63) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) |
-| 2 | `printed` | `play-discard` | 跳出牌和弃牌的选项，确定牌名和目标后发出不可响应的虚拟杀。 | [`h4b-xia.xiaStep`](../../engine/abilities/h4b-xia.ts#L26-L63) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `printed` | `base` | 选定计划，合并跳过阶段，存在重叠则先翻面，再发布本次计划。 | [`h4b-xia.xiaStep`](../../engine/abilities/h4b-xia.ts#L26-L63) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) | [3 例](observations.md#oo-msgs-14396-classic-sk-14402-printed-base) |
+| 2 | `printed` | `judge-draw` | 跳判定和摸牌的选项，确定牌名和目标后发出可响应的虚拟杀。 | [`h4b-xia.xiaStep`](../../engine/abilities/h4b-xia.ts#L26-L63) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) | [3 例](observations.md#oo-msgs-14396-classic-sk-14402-printed-judge-draw) |
+| 2 | `printed` | `draw-play` | 跳摸牌和出牌的选项，确定牌名和目标后发出不可响应的虚拟杀。 | [`h4b-xia.xiaStep`](../../engine/abilities/h4b-xia.ts#L26-L63) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) | [1 例](observations.md#oo-msgs-14396-classic-sk-14402-printed-draw-play) |
+| 2 | `printed` | `play-discard` | 跳出牌和弃牌的选项，确定牌名和目标后发出不可响应的虚拟杀。 | [`h4b-xia.xiaStep`](../../engine/abilities/h4b-xia.ts#L26-L63) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) | [1 例](observations.md#oo-msgs-14396-classic-sk-14402-printed-play-discard) |
 
 <a id="s-msgs-14396-classic-sk-14401"></a>
 
@@ -1855,9 +1855,9 @@
 | 1 | 按实际扣减量累计，限来源为当前回合的谋夏侯渊，无须伤害来自神速。 | [`phaseBody`](effects.md#e-phaseBody) | [record](capabilities.md#c-record) · [count](capabilities.md#c-count) · [decide](capabilities.md#c-decide) | [`damage.damage`](../../engine/damage.ts#L82-L163) [`h4b-xia.xiaRecover`](../../engine/abilities/h4b-xia.ts#L22-L25) [`game.phaseBody`](../../engine/game.ts#L228-L269) |
 | 2 | 再次核验阈值，先同步回复 1，再翻正并解除连环，只为原先背面或横置的状态各发相应事件。 | [`xia.recover`](effects.md#e-xia-recover) | [heal](capabilities.md#c-heal) · [flip](capabilities.md#c-flip) · [link](capabilities.md#c-link) | [`h4b-xia.xiaStep`](../../engine/abilities/h4b-xia.ts#L26-L63) [`damage.heal`](../../engine/damage.ts#L27-L47) [`status.statusChange`](../../engine/status.ts#L13-L25) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 2 | `printed` | `base` | 结束阶段造成伤害累计值至少为当前体力，接受后回复一点、翻正并解除横置。 | [`h4b-xia.xiaStep`](../../engine/abilities/h4b-xia.ts#L26-L63) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `printed` | `base` | 结束阶段造成伤害累计值至少为当前体力，接受后回复一点、翻正并解除横置。 | [`h4b-xia.xiaStep`](../../engine/abilities/h4b-xia.ts#L26-L63) [`pilot-contract.publish`](../../engine/abilities/pilot-contract.ts#L61-L64) | [1 例](observations.md#oo-msgs-14396-classic-sk-14401-printed-base) |
 
 <a id="s-msgs-2846-classic-sk-2847"></a>
 
@@ -1882,9 +1882,9 @@
 | 2 | 实际 activate 单独分流。同步标记并摸 2，随后派发出牌阶段结束时，无 resume。普通 end 不自动询问。 | — | [decide](capabilities.md#c-decide) · [draw](capabilities.md#c-draw) · [signal](capabilities.md#c-signal) | [`rules.activeSkills`](../../engine/rules.ts#L407-L448) [`msgs-2846.canJingce`](../../engine/abilities/msgs-2846.ts#L22-L25) [`game.transition`](../../engine/game.ts#L435-L532) [`msgs-2846.jingce`](../../engine/abilities/msgs-2846.ts#L27-L35) |
 | 3† | 保留的接受或放弃分支可调用 jingce，当前宿主没有调用 endA，不能将其算成第二个发动窗口。 | [`h4a.draw`](effects.md#e-h4a-draw) | [decide](capabilities.md#c-decide) | [`h4a.endA`](../../engine/abilities/h4a.ts#L43-L47) [`h4a.stepA`](../../engine/abilities/h4a.ts#L60-L85) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 2 | `printed` | `draw` | 本阶段不同计数序号达标，确认精策时发布并直接摸两张，然后结束出牌。 | [`msgs-2846.jingce`](../../engine/abilities/msgs-2846.ts#L27-L35) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `printed` | `draw` | 本阶段不同计数序号达标，确认精策时发布并直接摸两张，然后结束出牌。 | [`msgs-2846.jingce`](../../engine/abilities/msgs-2846.ts#L27-L35) | [3 例](observations.md#oo-msgs-2846-classic-sk-2847-printed-draw) |
 
 <a id="s-msgs-1642-classic-sk-1664"></a>
 
@@ -1907,10 +1907,10 @@
 | 2 | 同意才取顶牌，经处理区置于自己附牌区。 | [`h4a.store`](effects.md#e-h4a-store) | [reserve](capabilities.md#c-reserve) · [pile](capabilities.md#c-pile) | [`msgs-1642.store1642`](../../engine/abilities/msgs-1642.ts#L31-L43) |
 | 3 | 他人出牌时封闭当前窗口。选一张则弃掉并记 sidi/1642，出牌阶段基础杀额度减 1 至少为 0。实际查询看标记是否存在，不按个数多扣。 | [`phaseBody`](effects.md#e-phaseBody) [`h4a.reduce`](effects.md#e-h4a-reduce) | [chooseCard](capabilities.md#c-chooseCard) · [discard](capabilities.md#c-discard) · [quota](capabilities.md#c-quota) | [`game.advance`](../../engine/game.ts#L279-L325) [`h4a.windowA`](../../engine/abilities/h4a.ts#L27-L42) [`msgs-1642.reduction1642`](../../engine/abilities/msgs-1642.ts#L44-L49) [`msgs-1642.reduce1642`](../../engine/abilities/msgs-1642.ts#L50-L60) [`events.attackBudget`](../../engine/contest/events.ts#L42-L46) [`rules.slashBudget`](../../engine/rules.ts#L176-L185) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 2 | `printed` | `store` | 闪的窗口接受且取到顶牌，经处理区置入本人附牌后发布。 | [`msgs-1642.store1642`](../../engine/abilities/msgs-1642.ts#L31-L43) [`msgs-1642.cue`](../../engine/abilities/msgs-1642.ts#L15-L18) |
-| 3 | `printed` | `reduce` | 他人出牌阶段主体前弃一张附牌，登记该阶段杀额度减一并发布。 | [`msgs-1642.reduce1642`](../../engine/abilities/msgs-1642.ts#L50-L60) [`msgs-1642.cue`](../../engine/abilities/msgs-1642.ts#L15-L18) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `printed` | `store` | 闪的窗口接受且取到顶牌，经处理区置入本人附牌后发布。 | [`msgs-1642.store1642`](../../engine/abilities/msgs-1642.ts#L31-L43) [`msgs-1642.cue`](../../engine/abilities/msgs-1642.ts#L15-L18) | [2 例](observations.md#oo-msgs-1642-classic-sk-1664-printed-store) |
+| 3 | `printed` | `reduce` | 他人出牌阶段主体前弃一张附牌，登记该阶段杀额度减一并发布。 | [`msgs-1642.reduce1642`](../../engine/abilities/msgs-1642.ts#L50-L60) [`msgs-1642.cue`](../../engine/abilities/msgs-1642.ts#L15-L18) | [2 例](observations.md#oo-msgs-1642-classic-sk-1664-printed-reduce) |
 
 <a id="s-msgs-3300-classic-sk-3301"></a>
 
@@ -1932,10 +1932,10 @@
 | 1 | 逐张选择，选满一张即能指定目标。复核后记阶段使用及原始牌组，同步一次支付。 | [`selectSkill`](effects.md#e-selectSkill) [`h4a.select`](effects.md#e-h4a-select) [`h4a.charge`](effects.md#e-h4a-charge) [`payment`](effects.md#e-payment) | [chooseCard](capabilities.md#c-chooseCard) · [chooseSeat](capabilities.md#c-chooseSeat) · [pay](capabilities.md#c-pay) | [`rules.activeSkills`](../../engine/rules.ts#L407-L448) [`h4a.startJun`](../../engine/abilities/h4a.ts#L17-L19) [`h4a.stepA`](../../engine/abilities/h4a.ts#L60-L85) [`msgs-3300.junCards`](../../engine/abilities/msgs-3300.ts#L25-L29) [`msgs-3300.junxing`](../../engine/abilities/msgs-3300.ts#L30-L38) |
 | 2 | 目标可弃一张类别未出现在原组中的可弃手牌，延时算锦囊。否则目标翻面并摸原组张数。处理先删除待答，原组不再扣费。 | [`h4a.reply`](effects.md#e-h4a-reply) [`payment`](effects.md#e-payment) | [private](capabilities.md#c-private) · [discard](capabilities.md#c-discard) · [flip](capabilities.md#c-flip) · [draw](capabilities.md#c-draw) · [expire](capabilities.md#c-expire) | [`h4a.replyMenu`](../../engine/abilities/h4a.ts#L20-L26) [`msgs-3300.replies3300`](../../engine/abilities/msgs-3300.ts#L57-L63) [`msgs-3300.reply3300`](../../engine/abilities/msgs-3300.ts#L64-L81) [`status.statusChange`](../../engine/status.ts#L13-L25) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 2 | `printed` | `discard` | 目标支付一张原弃牌组之外类别的手牌后发布，不翻面。 | [`msgs-3300.reply3300`](../../engine/abilities/msgs-3300.ts#L64-L81) [`msgs-3300.cue`](../../engine/abilities/msgs-3300.ts#L21-L24) |
-| 2 | `printed` | `flip` | 目标未交牌，翻面并按发动者支付数摸牌后发布。 | [`msgs-3300.reply3300`](../../engine/abilities/msgs-3300.ts#L64-L81) [`msgs-3300.cue`](../../engine/abilities/msgs-3300.ts#L21-L24) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `printed` | `discard` | 目标支付一张原弃牌组之外类别的手牌后发布，不翻面。 | [`msgs-3300.reply3300`](../../engine/abilities/msgs-3300.ts#L64-L81) [`msgs-3300.cue`](../../engine/abilities/msgs-3300.ts#L21-L24) | [2 例](observations.md#oo-msgs-3300-classic-sk-3301-printed-discard) |
+| 2 | `printed` | `flip` | 目标未交牌，翻面并按发动者支付数摸牌后发布。 | [`msgs-3300.reply3300`](../../engine/abilities/msgs-3300.ts#L64-L81) [`msgs-3300.cue`](../../engine/abilities/msgs-3300.ts#L21-L24) | [2 例](observations.md#oo-msgs-3300-classic-sk-3301-printed-flip) |
 
 <a id="s-msgs-3300-classic-sk-3302"></a>
 
@@ -1957,10 +1957,10 @@
 | 1 | 即使放弃也替换原帧写 yuceDone。展示时记展示实体和伤害来源，不移牌。 | [`afterDamage`](effects.md#e-afterDamage) [`h4a.show`](effects.md#e-h4a-show) | [decide](capabilities.md#c-decide) · [reveal](capabilities.md#c-reveal) · [record](capabilities.md#c-record) | [`game.advance`](../../engine/game.ts#L279-L325) [`h4a.windowA`](../../engine/abilities/h4a.ts#L27-L42) [`msgs-3300.yuceCards`](../../engine/abilities/msgs-3300.ts#L39-L44) [`msgs-3300.yuce`](../../engine/abilities/msgs-3300.ts#L45-L54) |
 | 2 | 来源可支付一张其他类别的可弃手牌，延时并入锦囊。未支付则满宠回复 1。清待答，之后原伤害帧继续。 | [`h4a.reply`](effects.md#e-h4a-reply) [`payment`](effects.md#e-payment) [`heal`](effects.md#e-heal) | [private](capabilities.md#c-private) · [discard](capabilities.md#c-discard) · [heal](capabilities.md#c-heal) · [expire](capabilities.md#c-expire) | [`h4a.replyMenu`](../../engine/abilities/h4a.ts#L20-L26) [`msgs-3300.replies3300`](../../engine/abilities/msgs-3300.ts#L57-L63) [`msgs-3300.reply3300`](../../engine/abilities/msgs-3300.ts#L64-L81) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 2 | `printed` | `discard` | 来源弃一张与展示牌类别不同的手牌后发布。 | [`msgs-3300.reply3300`](../../engine/abilities/msgs-3300.ts#L64-L81) [`msgs-3300.cue`](../../engine/abilities/msgs-3300.ts#L21-L24) |
-| 2 | `printed` | `heal` | 来源未交牌，安排发动者回复一点后发布。单纯展示不发技能事件。 | [`msgs-3300.reply3300`](../../engine/abilities/msgs-3300.ts#L64-L81) [`msgs-3300.cue`](../../engine/abilities/msgs-3300.ts#L21-L24) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `printed` | `discard` | 来源弃一张与展示牌类别不同的手牌后发布。 | [`msgs-3300.reply3300`](../../engine/abilities/msgs-3300.ts#L64-L81) [`msgs-3300.cue`](../../engine/abilities/msgs-3300.ts#L21-L24) | [2 例](observations.md#oo-msgs-3300-classic-sk-3302-printed-discard) |
+| 2 | `printed` | `heal` | 来源未交牌，安排发动者回复一点后发布。单纯展示不发技能事件。 | [`msgs-3300.reply3300`](../../engine/abilities/msgs-3300.ts#L64-L81) [`msgs-3300.cue`](../../engine/abilities/msgs-3300.ts#L21-L24) | [2 例](observations.md#oo-msgs-3300-classic-sk-3302-printed-heal) |
 
 <a id="s-msgs-3170-classic-sk-3173"></a>
 
@@ -1982,10 +1982,10 @@
 | 1 | 按当前 max(0,maxHp−hp) 逐点减出向距离，最小 1。回复后查询自动反映新数值。 | — | [distance](capabilities.md#c-distance) · [count](capabilities.md#c-count) | [`rules.distances`](../../engine/rules.ts#L132-L168) [`msgs-3170.lostB`](../../engine/abilities/msgs-3170.ts#L17-L20) |
 | 2 | 受到伤害或失去体力后若仍有伤，发布技能事件，不额外累加距离标记。 | — | [announce](capabilities.md#c-announce) | [`zones.emit`](../../engine/zones.ts#L36-L54) [`msgs-3170.horse`](../../engine/abilities/msgs-3170.ts#L21-L25) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 1 | `-` | `-` | 查询按当前已损体力减少出向距离，不单独生成技能事件。 | [`rules.distances`](../../engine/rules.ts#L132-L168) [`msgs-3170.lostB`](../../engine/abilities/msgs-3170.ts#L17-L20) |
-| 2 | `printed` | `base` | 伤害或体力流失事件后，有效主人仍有已损体力时发布。 | [`zones.emit`](../../engine/zones.ts#L36-L54) [`msgs-3170.horse`](../../engine/abilities/msgs-3170.ts#L21-L25) [`msgs-3170.publish`](../../engine/abilities/msgs-3170.ts#L13-L16) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `-` | `-` | 查询按当前已损体力减少出向距离，不单独生成技能事件。 | [`rules.distances`](../../engine/rules.ts#L132-L168) [`msgs-3170.lostB`](../../engine/abilities/msgs-3170.ts#L17-L20) | 静默 |
+| 2 | `printed` | `base` | 伤害或体力流失事件后，有效主人仍有已损体力时发布。 | [`zones.emit`](../../engine/zones.ts#L36-L54) [`msgs-3170.horse`](../../engine/abilities/msgs-3170.ts#L21-L25) [`msgs-3170.publish`](../../engine/abilities/msgs-3170.ts#L13-L16) | [2 例](observations.md#oo-msgs-3170-classic-sk-3173-printed-base) |
 
 <a id="s-msgs-3170-classic-sk-3174"></a>
 
@@ -2007,10 +2007,10 @@
 | 1 | 放弃以 accepted 续原伤害。接受后目标有足量手牌才提供逐张私选，随时可改选伤害加一。 | [`applyDamage`](effects.md#e-applyDamage) [`caoXiu.collect`](effects.md#e-caoXiu-collect) | [decide](capabilities.md#c-decide) · [count](capabilities.md#c-count) · [private](capabilities.md#c-private) | [`effects.resolveEffect`](../../engine/effects.ts#L97-L347) [`h4b-cao-xiu.beforeCaoXiu`](../../engine/abilities/h4b-cao-xiu.ts#L9-L17) [`msgs-3170.weaponBill`](../../engine/abilities/msgs-3170.ts#L26-L35) |
 | 2 | 复核事件序号、武器和全组。未付则原伤害加 1。支付则先压回原伤害，再依次弃目标手牌及曹休武器，弃牌反应先走。两种续算都置 accepted。 | [`caoXiu.bill`](effects.md#e-caoXiu-bill) [`applyDamage`](effects.md#e-applyDamage) | [pay](capabilities.md#c-pay) · [discard](capabilities.md#c-discard) · [damageValue](capabilities.md#c-damageValue) · [continue](capabilities.md#c-continue) | [`h4b-cao-xiu.caoXiuStep`](../../engine/abilities/h4b-cao-xiu.ts#L18-L36) [`msgs-3170.assault`](../../engine/abilities/msgs-3170.ts#L36-L52) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 2 | `printed` | `discard` | 目标支付武器攻击范围对应数量的手牌，再弃主人武器，原伤害量不变。 | [`msgs-3170.assault`](../../engine/abilities/msgs-3170.ts#L36-L52) [`msgs-3170.publish`](../../engine/abilities/msgs-3170.ts#L13-L16) |
-| 2 | `printed` | `boost` | 已发动而目标不支付，续算的伤害增加一点，保留武器。 | [`msgs-3170.assault`](../../engine/abilities/msgs-3170.ts#L36-L52) [`msgs-3170.publish`](../../engine/abilities/msgs-3170.ts#L13-L16) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `printed` | `discard` | 目标支付武器攻击范围对应数量的手牌，再弃主人武器，原伤害量不变。 | [`msgs-3170.assault`](../../engine/abilities/msgs-3170.ts#L36-L52) [`msgs-3170.publish`](../../engine/abilities/msgs-3170.ts#L13-L16) | [1 例](observations.md#oo-msgs-3170-classic-sk-3174-printed-discard) |
+| 2 | `printed` | `boost` | 已发动而目标不支付，续算的伤害增加一点，保留武器。 | [`msgs-3170.assault`](../../engine/abilities/msgs-3170.ts#L36-L52) [`msgs-3170.publish`](../../engine/abilities/msgs-3170.ts#L13-L16) | [2 例](observations.md#oo-msgs-3170-classic-sk-3174-printed-boost) |
 
 <a id="s-msgs-14393-classic-sk-14394"></a>
 
@@ -2034,9 +2034,9 @@
 | 1 | 特殊 activate 先派发出牌阶段结束时，不安排 resume，随后按当前序号执行灌沙。 | — | [check](capabilities.md#c-check) · [signal](capabilities.md#c-signal) | [`lou-runtime.louActive`](../../engine/abilities/lou-runtime.ts#L6-L11) [`msgs-14393.sandCards`](../../engine/abilities/msgs-14393.ts#L32-L36) [`game.transition`](../../engine/game.ts#L435-L532) |
 | 2 | 写 spent 后整组弃置，连续随机检索 N 张基本牌入手，维持未取牌序。所得牌每个不同牌名写一次标记，自己本回合手牌上限按标记数增加。 | — | [pay](capabilities.md#c-pay) · [discard](capabilities.md#c-discard) · [random](capabilities.md#c-random) · [search](capabilities.md#c-search) · [gain](capabilities.md#c-gain) · [limit](capabilities.md#c-limit) | [`msgs-14393.guansha`](../../engine/abilities/msgs-14393.ts#L37-L46) [`msgs-14393.pickPile`](../../engine/abilities/msgs-14393.ts#L21-L30) [`rules.turnLimit`](../../engine/rules.ts#L59-L65) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 2 | `printed` | `replace` | 确认合法替换，消耗限定技，整组弃置后按原数量检索基本牌。 | [`msgs-14393.guansha`](../../engine/abilities/msgs-14393.ts#L37-L46) [`msgs-14393.cue`](../../engine/abilities/msgs-14393.ts#L15-L18) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `printed` | `replace` | 确认合法替换，消耗限定技，整组弃置后按原数量检索基本牌。 | [`msgs-14393.guansha`](../../engine/abilities/msgs-14393.ts#L37-L46) [`msgs-14393.cue`](../../engine/abilities/msgs-14393.ts#L15-L18) | [2 例](observations.md#oo-msgs-14393-classic-sk-14394-printed-replace) |
 
 <a id="s-msgs-14393-classic-sk-14395"></a>
 
@@ -2059,10 +2059,10 @@
 | 2 | 基本、锦囊、装备三类排除所弃类别，延时算锦囊。每个其余类别各随机取一张，缺类不补。首次至少取一张才登记实际 ID。 | — | [search](capabilities.md#c-search) · [random](capabilities.md#c-random) · [gain](capabilities.md#c-gain) · [record](capabilities.md#c-record) | [`msgs-14393.jiyu14393`](../../engine/abilities/msgs-14393.ts#L52-L66) [`msgs-14393.pickPile`](../../engine/abilities/msgs-14393.ts#L21-L30) |
 | 3 | 以实际用牌材料从记录中移除，全部用完才清使用键并写 second。再次发动不再登记，普通弃置不算使用，换回合清记录。 | — | [listen](capabilities.md#c-listen) · [expire](capabilities.md#c-expire) · [quota](capabilities.md#c-quota) | [`use.commit`](../../engine/use.ts#L59-L171) [`msgs-14393.used14393`](../../engine/abilities/msgs-14393.ts#L67-L76) [`game.begin`](../../engine/game.ts#L75-L137) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 2 | `printed` | `first` | 首次弃一张手牌后检索其他两类，有实际所得才建立再发动跟踪。 | [`msgs-14393.jiyu14393`](../../engine/abilities/msgs-14393.ts#L52-L66) [`msgs-14393.cue`](../../engine/abilities/msgs-14393.ts#L15-L18) |
-| 2 | `printed` | `repeat` | 首批所得已全部使用后再次支付，第二批不再追踪重开机会。 | [`msgs-14393.jiyu14393`](../../engine/abilities/msgs-14393.ts#L52-L66) [`msgs-14393.cue`](../../engine/abilities/msgs-14393.ts#L15-L18) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `printed` | `first` | 首次弃一张手牌后检索其他两类，有实际所得才建立再发动跟踪。 | [`msgs-14393.jiyu14393`](../../engine/abilities/msgs-14393.ts#L52-L66) [`msgs-14393.cue`](../../engine/abilities/msgs-14393.ts#L15-L18) | [2 例](observations.md#oo-msgs-14393-classic-sk-14395-printed-first) |
+| 2 | `printed` | `repeat` | 首批所得已全部使用后再次支付，第二批不再追踪重开机会。 | [`msgs-14393.jiyu14393`](../../engine/abilities/msgs-14393.ts#L52-L66) [`msgs-14393.cue`](../../engine/abilities/msgs-14393.ts#L15-L18) | [1 例](observations.md#oo-msgs-14393-classic-sk-14395-printed-repeat) |
 
 <a id="s-msgs-2731-classic-sk-2746"></a>
 
@@ -2086,9 +2086,9 @@
 | 1 | 按事件和实体登记。自己的弃牌阶段暂缓，进入结束阶段再按原 discard 顺序询问，其余时机直接入栈。 | [`han.supplyAsk`](effects.md#e-han-supplyAsk) | [listen](capabilities.md#c-listen) · [record](capabilities.md#c-record) · [delay](capabilities.md#c-delay) | [`zones.emit`](../../engine/zones.ts#L36-L54) [`h4b-han.eventHan`](../../engine/abilities/h4b-han.ts#L10-L20) [`h4b-han.endHan`](../../engine/abilities/h4b-han.ts#L22-L28) [`msgs-2731.supplyTargets`](../../engine/abilities/msgs-2731.ts#L22-L32) |
 | 2 | 无候选或放弃清实体待办。接受后重验目标，记录牌与目标，将原牌从弃牌堆临时移回手牌并立即作为兵粮寸断提交，不额外触发获得牌。 | [`han.skipSupply`](effects.md#e-han-skipSupply) [`han.supply`](effects.md#e-han-supply) | [decide](capabilities.md#c-decide) · [chooseSeat](capabilities.md#c-chooseSeat) · [convert](capabilities.md#c-convert) · [play](capabilities.md#c-play) | [`h4b-han.hanStep`](../../engine/abilities/h4b-han.ts#L40-L66) [`msgs-2731.supply`](../../engine/abilities/msgs-2731.ts#L33-L46) [`use.commit`](../../engine/use.ts#L59-L171) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 2 | `printed` | `base` | 弃牌记录和目标通过复核，暂移回本人手牌并作为兵粮寸断提交使用。 | [`msgs-2731.supply`](../../engine/abilities/msgs-2731.ts#L33-L46) [`msgs-2731.publish`](../../engine/abilities/msgs-2731.ts#L18-L21) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `printed` | `base` | 弃牌记录和目标通过复核，暂移回本人手牌并作为兵粮寸断提交使用。 | [`msgs-2731.supply`](../../engine/abilities/msgs-2731.ts#L33-L46) [`msgs-2731.publish`](../../engine/abilities/msgs-2731.ts#L18-L21) | [3 例](observations.md#oo-msgs-2731-classic-sk-2746-printed-base) |
 
 <a id="s-msgs-2731-classic-sk-2747"></a>
 
@@ -2112,10 +2112,10 @@
 | 1 | 选定后重验，记本回合已用，弃指定延时实体并发弃置型 take。 | [`judge`](effects.md#e-judge) [`han.raid`](effects.md#e-han-raid) | [range](capabilities.md#c-range) · [chooseCard](capabilities.md#c-chooseCard) · [discard](capabilities.md#c-discard) · [mark](capabilities.md#c-mark) | [`game.phaseBody`](../../engine/game.ts#L228-L269) [`h4b-han.phaseHan`](../../engine/abilities/h4b-han.ts#L29-L39) [`msgs-2731.raidCards`](../../engine/abilities/msgs-2731.ts#L47-L53) [`msgs-2731.raid`](../../engine/abilities/msgs-2731.ts#L54-L65) |
 | 2 | 能决斗且使用、目标许可通过则先用无材料杀。续体按启动序号检查其后是否有任何来源为自己的 damage 事件。没有则摸 1，包括不能出杀的情况。 | [`launch`](effects.md#e-launch) [`han.resolve`](effects.md#e-han-resolve) [`draw`](effects.md#e-draw) | [slash](capabilities.md#c-slash) · [check](capabilities.md#c-check) · [draw](capabilities.md#c-draw) | [`h4b-han.hanStep`](../../engine/abilities/h4b-han.ts#L40-L66) [`msgs-2731.raid`](../../engine/abilities/msgs-2731.ts#L54-L65) [`msgs-2731.finishRaid`](../../engine/abilities/msgs-2731.ts#L66-L76) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 1 | `printed` | `slash` | 选定并复核判定区实体即发布，先弃该牌，再检查是否实际允许提交虚拟杀。 | [`msgs-2731.raid`](../../engine/abilities/msgs-2731.ts#L54-L65) [`msgs-2731.publish`](../../engine/abilities/msgs-2731.ts#L18-L21) |
-| 2 | `printed` | `miss` | 本次序号后未见主人为来源的实际伤害事件，收尾额外摸一张。 | [`msgs-2731.finishRaid`](../../engine/abilities/msgs-2731.ts#L66-L76) [`msgs-2731.publish`](../../engine/abilities/msgs-2731.ts#L18-L21) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `printed` | `slash` | 选定并复核判定区实体即发布，先弃该牌，再检查是否实际允许提交虚拟杀。 | [`msgs-2731.raid`](../../engine/abilities/msgs-2731.ts#L54-L65) [`msgs-2731.publish`](../../engine/abilities/msgs-2731.ts#L18-L21) | [2 例](observations.md#oo-msgs-2731-classic-sk-2747-printed-slash) |
+| 2 | `printed` | `miss` | 本次序号后未见主人为来源的实际伤害事件，收尾额外摸一张。 | [`msgs-2731.finishRaid`](../../engine/abilities/msgs-2731.ts#L66-L76) [`msgs-2731.publish`](../../engine/abilities/msgs-2731.ts#L18-L21) | [2 例](observations.md#oo-msgs-2731-classic-sk-2747-printed-miss) |
 
 <a id="s-msgs-1532-classic-sk-1549"></a>
 
@@ -2139,10 +2139,10 @@
 | 1 | 仅按 discard 动作收集，技能支付或其他弃牌不会自动计入。结束阶段重验整组花色。 | [`phase`](effects.md#e-phase) [`sunLiu.gui`](effects.md#e-sunLiu-gui) | [record](capabilities.md#c-record) · [check](capabilities.md#c-check) · [face](capabilities.md#c-face) | [`game.transition`](../../engine/game.ts#L435-L532) [`game.enter`](../../engine/game.ts#L155-L226) [`h4c-sun-liu.endDiscardSunLiu`](../../engine/abilities/h4c-sun-liu.ts#L18-L21) [`msgs-1532.mayGui`](../../engine/abilities/msgs-1532.ts#L21-L26) |
 | 2 | 摸 1 或在受伤时回复 1，确认才写使用标记。 | [`sunLiu.gui`](effects.md#e-sunLiu-gui) [`draw`](effects.md#e-draw) [`heal`](effects.md#e-heal) | [option](capabilities.md#c-option) · [mark](capabilities.md#c-mark) · [draw](capabilities.md#c-draw) · [heal](capabilities.md#c-heal) | [`h4c-sun-liu.sunLiuStep`](../../engine/abilities/h4c-sun-liu.ts#L22-L40) [`msgs-1532.guizao`](../../engine/abilities/msgs-1532.ts#L27-L34) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 2 | `printed` | `draw` | 结束阶段核对整组弃牌花色各异，确认选择摸一张。 | [`msgs-1532.guizao`](../../engine/abilities/msgs-1532.ts#L27-L34) [`msgs-1532.cue`](../../engine/abilities/msgs-1532.ts#L17-L20) |
-| 2 | `printed` | `heal` | 花色条件达标且本人受伤，确认选择回复一点。 | [`msgs-1532.guizao`](../../engine/abilities/msgs-1532.ts#L27-L34) [`msgs-1532.cue`](../../engine/abilities/msgs-1532.ts#L17-L20) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `printed` | `draw` | 结束阶段核对整组弃牌花色各异，确认选择摸一张。 | [`msgs-1532.guizao`](../../engine/abilities/msgs-1532.ts#L27-L34) [`msgs-1532.cue`](../../engine/abilities/msgs-1532.ts#L17-L20) | [2 例](observations.md#oo-msgs-1532-classic-sk-1549-printed-draw) |
+| 2 | `printed` | `heal` | 花色条件达标且本人受伤，确认选择回复一点。 | [`msgs-1532.guizao`](../../engine/abilities/msgs-1532.ts#L27-L34) [`msgs-1532.cue`](../../engine/abilities/msgs-1532.ts#L17-L20) | [1 例](observations.md#oo-msgs-1532-classic-sk-1549-printed-heal) |
 
 <a id="s-msgs-1532-classic-sk-1550"></a>
 
@@ -2167,10 +2167,10 @@
 | 2 | 记目标与所弃花色，实体落弃牌堆。若黑桃则主人先翻面，再令弃牌者失去 1 体力。 | [`sunLiu.discard`](effects.md#e-sunLiu-discard) [`loseHp`](effects.md#e-loseHp) | [discard](capabilities.md#c-discard) · [mark](capabilities.md#c-mark) · [flip](capabilities.md#c-flip) · [loseHp](capabilities.md#c-loseHp) | [`msgs-1532.jiyu`](../../engine/abilities/msgs-1532.ts#L48-L66) [`status.statusChange`](../../engine/status.ts#L13-L25) |
 | 3 | 出牌及 evade、rescue、borrow、counter 按花色过滤每张材料。若手中不再有未禁且可实际 play 的牌，写停止键。下次进入出牌阶段清停止键。 | — | [suppress](capabilities.md#c-suppress) · [check](capabilities.md#c-check) · [expire](capabilities.md#c-expire) | [`msgs-1532.blocked1532`](../../engine/abilities/msgs-1532.ts#L36-L38) [`rules.playChoices`](../../engine/rules.ts#L466-L508) [`rules.responses`](../../engine/rules.ts#L383-L405) [`h4c-sun-liu.phaseSunLiu`](../../engine/abilities/h4c-sun-liu.ts#L15-L17) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 2 | `printed` | `lock` | 目标弃非黑桃手牌，记录已选目标并限制本人该花色的手牌。 | [`msgs-1532.jiyu`](../../engine/abilities/msgs-1532.ts#L48-L66) [`msgs-1532.cue`](../../engine/abilities/msgs-1532.ts#L17-L20) |
-| 2 | `printed` | `spade` | 目标弃黑桃，保留目标与花色限制，另翻转主人并令目标失去一点体力。 | [`msgs-1532.jiyu`](../../engine/abilities/msgs-1532.ts#L48-L66) [`msgs-1532.cue`](../../engine/abilities/msgs-1532.ts#L17-L20) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `printed` | `lock` | 目标弃非黑桃手牌，记录已选目标并限制本人该花色的手牌。 | [`msgs-1532.jiyu`](../../engine/abilities/msgs-1532.ts#L48-L66) [`msgs-1532.cue`](../../engine/abilities/msgs-1532.ts#L17-L20) | [2 例](observations.md#oo-msgs-1532-classic-sk-1550-printed-lock) |
+| 2 | `printed` | `spade` | 目标弃黑桃，保留目标与花色限制，另翻转主人并令目标失去一点体力。 | [`msgs-1532.jiyu`](../../engine/abilities/msgs-1532.ts#L48-L66) [`msgs-1532.cue`](../../engine/abilities/msgs-1532.ts#L17-L20) | [1 例](observations.md#oo-msgs-1532-classic-sk-1550-printed-spade) |
 
 <a id="s-msgs-3338-classic-sk-3339"></a>
 
@@ -2195,11 +2195,11 @@
 | 2 | 选牌与伤者后登记支付、判定待办并弃牌，目标进行定品判定。 | [`selectSkill`](effects.md#e-selectSkill) [`chen.pay`](effects.md#e-chen-pay) [`chen.ding`](effects.md#e-chen-ding) [`judgeStart`](effects.md#e-judgeStart) | [chooseCard](capabilities.md#c-chooseCard) · [chooseSeat](capabilities.md#c-chooseSeat) · [pay](capabilities.md#c-pay) · [judge](capabilities.md#c-judge) | [`h4b-chen.activateChen`](../../engine/abilities/h4b-chen.ts#L10-L14) [`h4b-chen.chenStep`](../../engine/abilities/h4b-chen.ts#L23-L39) [`msgs-3338.ding`](../../engine/abilities/msgs-3338.ts#L37-L49) [`chen-judge-ledger.beginChenDing`](../../engine/abilities/chen-judge-ledger.ts#L8-L11) |
 | 3 | 按改判后目标的 printed 判色，记审计条目。黑色才置 done，目标按当前损失体力摸牌并记实际数。红色改为陈群翻面，可触发法恩。 | [`swapJudge`](effects.md#e-swapJudge) [`judgeResult`](effects.md#e-judgeResult) [`draw`](effects.md#e-draw) | [retrial](capabilities.md#c-retrial) · [face](capabilities.md#c-face) · [draw](capabilities.md#c-draw) · [flip](capabilities.md#c-flip) | [`chen-judge-ledger.chenJudgeStart`](../../engine/abilities/chen-judge-ledger.ts#L12-L20) [`chen-judge-ledger.chenJudgeSwap`](../../engine/abilities/chen-judge-ledger.ts#L21-L27) [`msgs-3338.resultB`](../../engine/abilities/msgs-3338.ts#L50-L67) [`chen-judge-ledger.finishChenReward`](../../engine/abilities/chen-judge-ledger.ts#L37-L43) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 2 | `printed` | `judge` | 确认未用类别的代价和受伤目标后，启动本次定品判定。 | [`msgs-3338.ding`](../../engine/abilities/msgs-3338.ts#L37-L49) [`msgs-3338.publish`](../../engine/abilities/msgs-3338.ts#L17-L20) |
-| 3 | `printed` | `black` | 最终判定黑色，记录目标已完成，目标按已损体力摸牌。 | [`msgs-3338.resultB`](../../engine/abilities/msgs-3338.ts#L50-L67) [`msgs-3338.publish`](../../engine/abilities/msgs-3338.ts#L17-L20) |
-| 3 | `printed` | `red` | 最终判定红色，给主人翻面，不登记本目标已完成。 | [`msgs-3338.resultB`](../../engine/abilities/msgs-3338.ts#L50-L67) [`msgs-3338.publish`](../../engine/abilities/msgs-3338.ts#L17-L20) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `printed` | `judge` | 确认未用类别的代价和受伤目标后，启动本次定品判定。 | [`msgs-3338.ding`](../../engine/abilities/msgs-3338.ts#L37-L49) [`msgs-3338.publish`](../../engine/abilities/msgs-3338.ts#L17-L20) | [3 例](observations.md#oo-msgs-3338-classic-sk-3339-printed-judge) |
+| 3 | `printed` | `black` | 最终判定黑色，记录目标已完成，目标按已损体力摸牌。 | [`msgs-3338.resultB`](../../engine/abilities/msgs-3338.ts#L50-L67) [`msgs-3338.publish`](../../engine/abilities/msgs-3338.ts#L17-L20) | [3 例](observations.md#oo-msgs-3338-classic-sk-3339-printed-black) |
+| 3 | `printed` | `red` | 最终判定红色，给主人翻面，不登记本目标已完成。 | [`msgs-3338.resultB`](../../engine/abilities/msgs-3338.ts#L50-L67) [`msgs-3338.publish`](../../engine/abilities/msgs-3338.ts#L17-L20) | [3 例](observations.md#oo-msgs-3338-classic-sk-3339-printed-red) |
 
 <a id="s-msgs-3338-classic-sk-3340"></a>
 
@@ -2221,10 +2221,10 @@
 | 1 | 翻正与翻背均可，解除连环不触发。询问前重验持有者与事件角色。 | [`chen.aid`](effects.md#e-chen-aid) | [listen](capabilities.md#c-listen) · [decide](capabilities.md#c-decide) | [`zones.emit`](../../engine/zones.ts#L36-L54) [`h4b-chen.eventChen`](../../engine/abilities/h4b-chen.ts#L15-L22) [`h4b-chen.chenStep`](../../engine/abilities/h4b-chen.ts#L23-L39) |
 | 2 | 按事件序号写标记，接受才发布对应 flip 或 link 分支并让该人摸 1。 | [`chen.draw`](effects.md#e-chen-draw) [`draw`](effects.md#e-draw) | [mark](capabilities.md#c-mark) · [draw](capabilities.md#c-draw) | [`msgs-3338.faen`](../../engine/abilities/msgs-3338.ts#L68-L79) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 2 | `printed` | `flip` | 翻正或翻至背面的事件接受后，让该角色摸一张。 | [`msgs-3338.faen`](../../engine/abilities/msgs-3338.ts#L68-L79) [`msgs-3338.publish`](../../engine/abilities/msgs-3338.ts#L17-L20) |
-| 2 | `printed` | `link` | 新横置事件接受后，让该角色摸一张。解除横置不进入。 | [`msgs-3338.faen`](../../engine/abilities/msgs-3338.ts#L68-L79) [`msgs-3338.publish`](../../engine/abilities/msgs-3338.ts#L17-L20) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `printed` | `flip` | 翻正或翻至背面的事件接受后，让该角色摸一张。 | [`msgs-3338.faen`](../../engine/abilities/msgs-3338.ts#L68-L79) [`msgs-3338.publish`](../../engine/abilities/msgs-3338.ts#L17-L20) | [3 例](observations.md#oo-msgs-3338-classic-sk-3340-printed-flip) |
+| 2 | `printed` | `link` | 新横置事件接受后，让该角色摸一张。解除横置不进入。 | [`msgs-3338.faen`](../../engine/abilities/msgs-3338.ts#L68-L79) [`msgs-3338.publish`](../../engine/abilities/msgs-3338.ts#L17-L20) | [1 例](observations.md#oo-msgs-3338-classic-sk-3340-printed-link) |
 
 <a id="s-msgs-3664-classic-sk-3667"></a>
 
@@ -2249,9 +2249,9 @@
 | 2 | 把可取手牌和装备合入同一个随机池，取一张入手并展示，记录实体及随机状态前后值。 | [`yangBorrow`](effects.md#e-yangBorrow) | [random](capabilities.md#c-random) · [take](capabilities.md#c-take) · [reveal](capabilities.md#c-reveal) · [record](capabilities.md#c-record) | [`h2-yang-borrow.pool`](../../engine/abilities/h2-yang-borrow.ts#L18-L21) [`h2-yang-borrow.yangBorrow`](../../engine/abilities/h2-yang-borrow.ts#L37-L57) |
 | 3 | 若是装备且栏位、替换、手牌锁和使用权限允许，强制安排自己使用，实体离开处理区清装备凭据。 | [`launch`](effects.md#e-launch) | [equip](capabilities.md#c-equip) · [play](capabilities.md#c-play) · [expire](capabilities.md#c-expire) | [`h2-yang-borrow.yangBorrow`](../../engine/abilities/h2-yang-borrow.ts#L37-L57) [`movement.move`](../../engine/movement.ts#L21-L49) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 2 | `printed` | `take` | 确认第三方，随机取其一张牌并展示后发布，装备的强制使用另查许可。 | [`h2-yang-borrow.yangBorrow`](../../engine/abilities/h2-yang-borrow.ts#L37-L57) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `printed` | `take` | 确认第三方，随机取其一张牌并展示后发布，装备的强制使用另查许可。 | [`h2-yang-borrow.yangBorrow`](../../engine/abilities/h2-yang-borrow.ts#L37-L57) | [2 例](observations.md#oo-msgs-3664-classic-sk-3667-printed-take) |
 
 <a id="s-msgs-3664-classic-sk-3668"></a>
 
@@ -2274,9 +2274,9 @@
 | 2 | 自己先选只密封，不移牌。对方选定后才按各自 printed 取点，双方实体入处理区、依次公开再结算。 | [`privateCompare.owner`](effects.md#e-privateCompare-owner) [`privateCompare.peer`](effects.md#e-privateCompare-peer) | [private](capabilities.md#c-private) · [compare](capabilities.md#c-compare) · [reveal](capabilities.md#c-reveal) · [discard](capabilities.md#c-discard) | [`private-compare.compareMenu`](../../engine/abilities/private-compare.ts#L20-L24) [`private-compare.seal`](../../engine/abilities/private-compare.ts#L30-L40) [`private-compare.outcomeOf`](../../engine/abilities/private-compare.ts#L25-L29) |
 | 3 | 清待办并写结果。胜者对败者造成 1 点普通伤害，杨阜也可能是受伤方。平点不造成伤害。 | [`damage`](effects.md#e-damage) | [record](capabilities.md#c-record) · [damage](capabilities.md#c-damage) · [expire](capabilities.md#c-expire) | [`h2-yang-compare.compareStep`](../../engine/abilities/h2-yang-compare.ts#L21-L35) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 1 | `printed` | `challenge` | 选定合法拼点目标即记次并发布，再依次密选双方手牌。 | [`h2-yang-compare.compareStep`](../../engine/abilities/h2-yang-compare.ts#L21-L35) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `printed` | `challenge` | 选定合法拼点目标即记次并发布，再依次密选双方手牌。 | [`h2-yang-compare.compareStep`](../../engine/abilities/h2-yang-compare.ts#L21-L35) | [2 例](observations.md#oo-msgs-3664-classic-sk-3668-printed-challenge) |
 
 <a id="s-msgs-12848-classic-sk-12853"></a>
 
@@ -2302,10 +2302,10 @@
 | 3 | 平点或失败时从自己剩余可弃手牌及装备中随机弃一张，记录随机凭据。没有候选则免。获胜则替换同一主人和来源的防护记录。 | [`discard`](effects.md#e-discard) | [random](capabilities.md#c-random) · [discard](capabilities.md#c-discard) · [record](capabilities.md#c-record) | [`h2-qian.qianStep`](../../engine/abilities/h2-qian.ts#L29-L45) |
 | 4 | 获胜后该来源对牵招的正伤害在扣护甲前全数防止，记录每次防止量，不消耗防护。轮到来源在后续回合走 next 时移除。 | [`applyDamage`](effects.md#e-applyDamage) [`next`](effects.md#e-next) | [prevent](capabilities.md#c-prevent) · [expire](capabilities.md#c-expire) | [`damage.damage`](../../engine/damage.ts#L82-L163) [`h2-qian.qianPrevent`](../../engine/abilities/h2-qian.ts#L46-L51) [`game.advance`](../../engine/game.ts#L279-L325) [`h2-qian.qianClose`](../../engine/abilities/h2-qian.ts#L52-L56) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 1 | `printed` | `compare` | 选定拼点目标即记次并发布，胜负不会再发本分支。 | [`h2-qian.qianStep`](../../engine/abilities/h2-qian.ts#L29-L45) [`h2-qian.publish`](../../engine/abilities/h2-qian.ts#L28) |
-| 4 | `printed` | `prevent` | 获胜后，在对应来源防护有效期间每笔被防止的正伤害各发布一次。 | [`h2-qian.qianPrevent`](../../engine/abilities/h2-qian.ts#L46-L51) [`h2-qian.publish`](../../engine/abilities/h2-qian.ts#L28) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `printed` | `compare` | 选定拼点目标即记次并发布，胜负不会再发本分支。 | [`h2-qian.qianStep`](../../engine/abilities/h2-qian.ts#L29-L45) [`h2-qian.publish`](../../engine/abilities/h2-qian.ts#L28) | [3 例](observations.md#oo-msgs-12848-classic-sk-12853-printed-compare) |
+| 4 | `printed` | `prevent` | 获胜后，在对应来源防护有效期间每笔被防止的正伤害各发布一次。 | [`h2-qian.qianPrevent`](../../engine/abilities/h2-qian.ts#L46-L51) [`h2-qian.publish`](../../engine/abilities/h2-qian.ts#L28) | [1 例](observations.md#oo-msgs-12848-classic-sk-12853-printed-prevent) |
 
 <a id="s-msgs-12848-classic-sk-12854"></a>
 
@@ -2327,9 +2327,9 @@
 | 1 | 仅计本人的对应区域到弃牌堆，按 revision 与移动索引去重。单有失牌而无对应事件或实体不算。 | — | [listen](capabilities.md#c-listen) · [record](capabilities.md#c-record) | [`zones.emit`](../../engine/zones.ts#L36-L54) [`h2-qian.qianLossEvent`](../../engine/abilities/h2-qian.ts#L57-L73) |
 | 2 | 有目标才记已询问。回答后核对回合与候选，记完成及收据。放弃写空目标，否则给目标 1 护甲并发布技能和护甲事件。 | [`qianShield`](effects.md#e-qianShield) | [chooseSeat](capabilities.md#c-chooseSeat) · [armor](capabilities.md#c-armor) · [record](capabilities.md#c-record) | [`game.phaseBody`](../../engine/game.ts#L228-L269) [`h2-qian.offerQianShield`](../../engine/abilities/h2-qian.ts#L79-L85) [`h2-qian.qianShield`](../../engine/abilities/h2-qian.ts#L86-L95) [`status.statusChange`](../../engine/status.ts#L13-L25) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 2 | `printed` | `shield` | 结束阶段实际确认其他存活座位，增加护甲后发布技能和护甲事件。 | [`h2-qian.qianShield`](../../engine/abilities/h2-qian.ts#L86-L95) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `printed` | `shield` | 结束阶段实际确认其他存活座位，增加护甲后发布技能和护甲事件。 | [`h2-qian.qianShield`](../../engine/abilities/h2-qian.ts#L86-L95) | [2 例](observations.md#oo-msgs-12848-classic-sk-12854-printed-shield) |
 
 <a id="s-msgs-1556-classic-sk-4778"></a>
 
@@ -2351,10 +2351,10 @@
 | 1 | 开局对实际有此绑定的精确座位播报 ride。 | — | [announce](capabilities.md#c-announce) | [`identity.deal`](../../engine/identity.ts#L59-L76) [`h2-jie-dai.jieDaiOpening`](../../engine/abilities/h2-jie-dai.ts#L13) |
 | 2 | 由原生距离函数执行 max(1,d−1)。潜袭传 native=true，不在辅助函数里再扣一次。 | — | [distance](capabilities.md#c-distance) | [`rules.distances`](../../engine/rules.ts#L132-L168) [`h2-jie-dai.jieDaiDistance`](../../engine/abilities/h2-jie-dai.ts#L10) [`msgs-1556.daiDistance`](../../engine/abilities/msgs-1556.ts#L30-L34) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 1 | `printed` | `ride` | 开局检查专属场景和准确原始绑定，各匹配座位发布一次。 | [`h2-jie-dai.jieDaiOpening`](../../engine/abilities/h2-jie-dai.ts#L13) [`h2-jie-dai.publish`](../../engine/abilities/h2-jie-dai.ts#L12) |
-| 2 | `-` | `-` | 距离查询由原生函数减一，潜袭辅助函数不重复扣减，不再播报。 | [`h2-jie-dai.jieDaiDistance`](../../engine/abilities/h2-jie-dai.ts#L10) [`msgs-1556.daiDistance`](../../engine/abilities/msgs-1556.ts#L30-L34) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `printed` | `ride` | 开局检查专属场景和准确原始绑定，各匹配座位发布一次。 | [`h2-jie-dai.jieDaiOpening`](../../engine/abilities/h2-jie-dai.ts#L13) [`h2-jie-dai.publish`](../../engine/abilities/h2-jie-dai.ts#L12) | [2 例](observations.md#oo-msgs-1556-classic-sk-4778-printed-ride) |
+| 2 | `-` | `-` | 距离查询由原生函数减一，潜袭辅助函数不重复扣减，不再播报。 | [`h2-jie-dai.jieDaiDistance`](../../engine/abilities/h2-jie-dai.ts#L10) [`msgs-1556.daiDistance`](../../engine/abilities/msgs-1556.ts#L30-L34) | 静默 |
 
 <a id="s-msgs-1556-classic-sk-4780"></a>
 
@@ -2379,9 +2379,9 @@
 | 2 | 按自己 printed 先记所弃颜色，弃后重算距离。无目标则空结，否则锁定一个目标和颜色并清待办。 | [`jieDai.pay`](effects.md#e-jieDai-pay) [`jieDai.target`](effects.md#e-jieDai-target) | [chooseCard](capabilities.md#c-chooseCard) · [discard](capabilities.md#c-discard) · [face](capabilities.md#c-face) · [distance](capabilities.md#c-distance) · [chooseSeat](capabilities.md#c-chooseSeat) | [`msgs-1556.qianxiCosts`](../../engine/abilities/msgs-1556.ts#L46-L50) [`msgs-1556.payQianxi`](../../engine/abilities/msgs-1556.ts#L51-L58) [`msgs-1556.qianxiTargets`](../../engine/abilities/msgs-1556.ts#L60-L63) [`msgs-1556.chooseQianxi`](../../engine/abilities/msgs-1556.ts#L64-L72) |
 | 3 | 本回合在最终动作列表过滤目标的 play 和 respond。仅非空且所有材料按目标视角均为禁色时阻止，混色及无材料通过。下回合开始清除。 | — | [suppress](capabilities.md#c-suppress) · [respond](capabilities.md#c-respond) · [expire](capabilities.md#c-expire) | [`rules.legalActions`](../../engine/rules.ts#L531-L572) [`h2-jie-dai.jieDaiAllowed`](../../engine/abilities/h2-jie-dai.ts#L38) [`msgs-1556.qianxiAllowed`](../../engine/abilities/msgs-1556.ts#L75-L81) [`h2-jie-dai.resetJieDai`](../../engine/abilities/h2-jie-dai.ts#L14) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 1 | `printed` | `ambush` | 准备阶段接受且先摸一张后才发布，后续才进行弃牌和选人。 | [`h2-jie-dai.jieDaiStep`](../../engine/abilities/h2-jie-dai.ts#L19-L37) [`msgs-1556.openQianxi`](../../engine/abilities/msgs-1556.ts#L35-L45) [`h2-jie-dai.publish`](../../engine/abilities/h2-jie-dai.ts#L12) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `printed` | `ambush` | 准备阶段接受且先摸一张后才发布，后续才进行弃牌和选人。 | [`h2-jie-dai.jieDaiStep`](../../engine/abilities/h2-jie-dai.ts#L19-L37) [`msgs-1556.openQianxi`](../../engine/abilities/msgs-1556.ts#L35-L45) [`h2-jie-dai.publish`](../../engine/abilities/h2-jie-dai.ts#L12) | [1 例](observations.md#oo-msgs-1556-classic-sk-4780-printed-ambush) |
 
 <a id="s-msgs-2224-classic-sk-2227"></a>
 
@@ -2405,10 +2405,10 @@
 | 3 | 目标弃装备后，等费用反应完成才同步让乐进摸 1，记录移动范围和实际摸到数，清票据。 | [`discard`](effects.md#e-discard) [`yue.draw`](effects.md#e-yue-draw) | [discard](capabilities.md#c-discard) · [draw](capabilities.md#c-draw) · [record](capabilities.md#c-record) | [`h3-yue.resolveYue`](../../engine/abilities/h3-yue.ts#L35-L58) |
 | 4 | 目标拒弃或无装备时，乐进对其造成 1 点普通伤害，复核实际扣减索引及数值后结票。 | [`damage`](effects.md#e-damage) [`applyDamage`](effects.md#e-applyDamage) | [damage](capabilities.md#c-damage) · [record](capabilities.md#c-record) · [expire](capabilities.md#c-expire) | [`h3-yue.resolveYue`](../../engine/abilities/h3-yue.ts#L35-L58) [`h3-yue.yueDamageStart`](../../engine/abilities/h3-yue.ts#L59-L64) [`h3-yue.yueDamageEnd`](../../engine/abilities/h3-yue.ts#L65-L71) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 3 | `printed` | `equip` | 目标弃装备并结清失装反应后发布，仅乐进摸一张。 | [`h3-yue.resolveYue`](../../engine/abilities/h3-yue.ts#L35-L58) [`h3-yue.cue`](../../engine/abilities/h3-yue.ts#L15) |
-| 4 | `printed` | `damage` | 目标无装备或拒弃装备，发布后由乐进造成一点普通伤害。 | [`h3-yue.resolveYue`](../../engine/abilities/h3-yue.ts#L35-L58) [`h3-yue.cue`](../../engine/abilities/h3-yue.ts#L15) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 3 | `printed` | `equip` | 目标弃装备并结清失装反应后发布，仅乐进摸一张。 | [`h3-yue.resolveYue`](../../engine/abilities/h3-yue.ts#L35-L58) [`h3-yue.cue`](../../engine/abilities/h3-yue.ts#L15) | [7 例](observations.md#oo-msgs-2224-classic-sk-2227-printed-equip) |
+| 4 | `printed` | `damage` | 目标无装备或拒弃装备，发布后由乐进造成一点普通伤害。 | [`h3-yue.resolveYue`](../../engine/abilities/h3-yue.ts#L35-L58) [`h3-yue.cue`](../../engine/abilities/h3-yue.ts#L15) | [4 例](observations.md#oo-msgs-2224-classic-sk-2227-printed-damage) |
 
 <a id="s-msgs-3120-classic-sk-3121"></a>
 
@@ -2432,9 +2432,9 @@
 | 1 | 冻结初始目标列表，在调度各目标前先压下计数任务。多目标只计一，累计值保存在玩家上，跨回合继续。 | [`guan.honorCount`](effects.md#e-guan-honorCount) | [count](capabilities.md#c-count) · [target](capabilities.md#c-target) · [record](capabilities.md#c-record) | [`use.commit`](../../engine/use.ts#L59-L171) [`guan.guanAfterUse`](../../engine/abilities/guan.ts#L49-L52) [`guan-binding.tallyHonor`](../../engine/abilities/guan-binding.ts#L10-L13) [`guan.guanStep`](../../engine/abilities/guan.ts#L53-L93) |
 | 2 | 每逢偶数选择供牌者，在其手牌和装备合集中随机取一，经处理区公开附为荣。无候选不补发。 | [`guan.honor`](effects.md#e-guan-honor) | [chooseSeat](capabilities.md#c-chooseSeat) · [random](capabilities.md#c-random) · [pile](capabilities.md#c-pile) · [reveal](capabilities.md#c-reveal) | [`guan-binding.honorTargets`](../../engine/abilities/guan-binding.ts#L14-L16) [`guan-binding.honorCard`](../../engine/abilities/guan-binding.ts#L17-L20) [`deposits.deposit`](../../engine/abilities/deposits.ts#L19-L24) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 2 | `printed` | `base` | 偶数次合格用牌选定有牌的供牌者，确认实体后发布并置为荣。 | [`guan.guanStep`](../../engine/abilities/guan.ts#L53-L93) [`guan.pub`](../../engine/abilities/guan.ts#L27-L30) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `printed` | `base` | 偶数次合格用牌选定有牌的供牌者，确认实体后发布并置为荣。 | [`guan.guanStep`](../../engine/abilities/guan.ts#L53-L93) [`guan.pub`](../../engine/abilities/guan.ts#L27-L30) | [3 例](observations.md#oo-msgs-3120-classic-sk-3121-printed-base) |
 
 <a id="s-msgs-3120-classic-sk-3122"></a>
 
@@ -2458,9 +2458,9 @@
 | 1 | 入栈与执行时都核验，按当时荣的总数摸牌。 | [`guan.awake`](effects.md#e-guan-awake) [`draw`](effects.md#e-draw) | [awaken](capabilities.md#c-awaken) · [count](capabilities.md#c-count) · [draw](capabilities.md#c-draw) | [`game.enter`](../../engine/game.ts#L155-L226) [`guan.guanPhase`](../../engine/abilities/guan.ts#L45-L48) [`guan-binding.awaken`](../../engine/abilities/guan-binding.ts#L21-L23) [`guan.guanStep`](../../engine/abilities/guan.ts#L53-L93) |
 | 2 | 交替选择手牌和荣，等量时可完成，允许零交换。整组检验后先存再取，写鸿举消耗键取得本版清侧，再处理减上限。 | [`guan.exchange`](effects.md#e-guan-exchange) [`loseMaxHp`](effects.md#e-loseMaxHp) | [exchange](capabilities.md#c-exchange) · [chooseCard](capabilities.md#c-chooseCard) · [grant](capabilities.md#c-grant) · [loseMaxHp](capabilities.md#c-loseMaxHp) | [`guan-binding.exchangeHonor`](../../engine/abilities/guan-binding.ts#L24-L27) [`deposits.swapDeposits`](../../engine/abilities/deposits.ts#L40-L47) [`guan.guanStep`](../../engine/abilities/guan.ts#L53-L93) [`filters.spendOnce`](../../engine/abilities/filters.ts#L59-L62) [`loadout.learned`](../../engine/abilities/loadout.ts#L27-L34) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 1 | `printed` | `base` | 觉醒条件重验成功，按当前荣数安排摸牌，再进入等量交换。 | [`guan.guanStep`](../../engine/abilities/guan.ts#L53-L93) [`guan.pub`](../../engine/abilities/guan.ts#L27-L30) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `printed` | `base` | 觉醒条件重验成功，按当前荣数安排摸牌，再进入等量交换。 | [`guan.guanStep`](../../engine/abilities/guan.ts#L53-L93) [`guan.pub`](../../engine/abilities/guan.ts#L27-L30) | [1 例](observations.md#oo-msgs-3120-classic-sk-3122-printed-base) |
 
 <a id="s-msgs-3120-classic-sk-3123"></a>
 
@@ -2484,9 +2484,9 @@
 | 1 | 枚举每张荣与合法公开实体的组合，菜单同时锁定供费牌、目标和要弃的牌。 | [`selectSkill`](effects.md#e-selectSkill) | [check](capabilities.md#c-check) · [chooseSeat](capabilities.md#c-chooseSeat) · [chooseCard](capabilities.md#c-chooseCard) | [`rules.activeSkills`](../../engine/rules.ts#L407-L448) [`guan.canQingce`](../../engine/abilities/guan.ts#L34-L36) [`guan.clearOptions`](../../engine/abilities/guan.ts#L31-L33) [`guan-binding.clearHonor`](../../engine/abilities/guan-binding.ts#L28-L31) [`guan.qingceMenu`](../../engine/abilities/guan.ts#L37-L44) |
 | 2 | 重验完整组合，以 sk-3122 为来源公布技能，先把荣经处理区弃掉，再用 obtain=false 的 take 弃指定实体。 | [`guan.clear`](effects.md#e-guan-clear) [`take`](effects.md#e-take) | [pay](capabilities.md#c-pay) · [discard](capabilities.md#c-discard) · [pile](capabilities.md#c-pile) | [`guan.guanStep`](../../engine/abilities/guan.ts#L53-L93) [`deposits.releaseCard`](../../engine/abilities/deposits.ts#L26-L30) [`effects.resolveEffect`](../../engine/effects.ts#L97-L347) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 2 | `sk-3122` | `base` | 已有鸿举资格且完整组合合法，发布后先弃荣，再弃场上指定牌。 | [`guan.guanStep`](../../engine/abilities/guan.ts#L53-L93) [`guan.pub`](../../engine/abilities/guan.ts#L27-L30) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `sk-3122` | `base` | 已有鸿举资格且完整组合合法，发布后先弃荣，再弃场上指定牌。 | [`guan.guanStep`](../../engine/abilities/guan.ts#L53-L93) [`guan.pub`](../../engine/abilities/guan.ts#L27-L30) | [1 例](observations.md#oo-msgs-3120-classic-sk-3123-sk-3122-base) |
 
 <a id="s-msgs-3004-classic-sk-3007"></a>
 
@@ -2510,9 +2510,9 @@
 | 1 | 没有待答时扫描从上次损失游标之后的移动。先逐条消费凭据，保留剩余 losses，再开 loss 窗口。 | — | [listen](capabilities.md#c-listen) · [record](capabilities.md#c-record) · [continue](capabilities.md#c-continue) | [`game.advance`](../../engine/game.ts#L279-L325) [`h108a.sunWindow`](../../engine/abilities/h108a.ts#L139-L157) [`h108a.xiaoji`](../../engine/abilities/h108a.ts#L116-L126) |
 | 2 | 消耗一次询问。同意才发布 sourceId=derived 的技能事件并直接摸 2，否则继续余下条目。不同于基础规则 4。 | [`sun.draw`](effects.md#e-sun-draw) [`sun.pass`](effects.md#e-sun-pass) | [decide](capabilities.md#c-decide) · [expire](capabilities.md#c-expire) · [announce](capabilities.md#c-announce) · [draw](capabilities.md#c-draw) | [`h108a.sunAnswer`](../../engine/abilities/h108a.ts#L158-L167) [`h108a.rewardLoss`](../../engine/abilities/h108a.ts#L128-L131) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 2 | `derived` | `base` | 返乡后每个合格失装凭据单独接受，摸 2。事件来源固定为 derived。 | [`h108a.rewardLoss`](../../engine/abilities/h108a.ts#L128-L131) [`h108a.announce`](../../engine/abilities/h108a.ts#L55-L61) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `derived` | `base` | 返乡后每个合格失装凭据单独接受，摸 2。事件来源固定为 derived。 | [`h108a.rewardLoss`](../../engine/abilities/h108a.ts#L128-L131) [`h108a.announce`](../../engine/abilities/h108a.ts#L55-L61) | [4 例](observations.md#oo-msgs-3004-classic-sk-3007-derived-base) |
 
 <a id="s-msgs-263-classic-sk-273"></a>
 
@@ -2536,7 +2536,7 @@
 | 1 | 逐一列出权与存活座的组合。 | [`selectSkill`](effects.md#e-selectSkill) | [check](capabilities.md#c-check) · [chooseSeat](capabilities.md#c-chooseSeat) · [chooseCard](capabilities.md#c-chooseCard) | [`rules.activeSkills`](../../engine/rules.ts#L407-L448) [`skills.selectSkill`](../../engine/skills.ts#L233-L314) [`du-zhong.dzCan`](../../engine/abilities/du-zhong.ts#L36) [`du-zhong.dzActivate`](../../engine/abilities/du-zhong.ts#L37-L45) [`msgs-263.canPaiyi`](../../engine/abilities/msgs-263.ts#L63-L66) |
 | 2 | 确认后记已用，弃权，目标同步摸 2。此时目标手牌严格多于自己才追加自己对其 1 点普通伤害，否则仅发布补给分支。 | [`dz.expel`](effects.md#e-dz-expel) [`damage`](effects.md#e-damage) | [pay](capabilities.md#c-pay) · [discard](capabilities.md#c-discard) · [draw](capabilities.md#c-draw) · [count](capabilities.md#c-count) · [damage](capabilities.md#c-damage) | [`du-zhong.dzStep`](../../engine/abilities/du-zhong.ts#L47-L112) [`msgs-263.paiyi`](../../engine/abilities/msgs-263.ts#L67-L79) |
 
-| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
-| --- | --- | --- | --- | --- |
-| 2 | `sk-265` | `strike` | 支付权并让目标摸两张后，其手牌严格多于自己，再对其造成一点伤害。 | [`msgs-263.paiyi`](../../engine/abilities/msgs-263.ts#L67-L79) [`msgs-263.announce`](../../engine/abilities/msgs-263.ts#L17-L21) |
-| 2 | `sk-265` | `supply` | 支付权并让目标摸两张后，其手牌不多于自己，无后续伤害。 | [`msgs-263.paiyi`](../../engine/abilities/msgs-263.ts#L67-L79) [`msgs-263.announce`](../../engine/abilities/msgs-263.ts#L17-L21) |
+| 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `sk-265` | `strike` | 支付权并让目标摸两张后，其手牌严格多于自己，再对其造成一点伤害。 | [`msgs-263.paiyi`](../../engine/abilities/msgs-263.ts#L67-L79) [`msgs-263.announce`](../../engine/abilities/msgs-263.ts#L17-L21) | [3 例](observations.md#oo-msgs-263-classic-sk-273-sk-265-strike) |
+| 2 | `sk-265` | `supply` | 支付权并让目标摸两张后，其手牌不多于自己，无后续伤害。 | [`msgs-263.paiyi`](../../engine/abilities/msgs-263.ts#L67-L79) [`msgs-263.announce`](../../engine/abilities/msgs-263.ts#L17-L21) | [1 例](observations.md#oo-msgs-263-classic-sk-273-sk-265-supply) |

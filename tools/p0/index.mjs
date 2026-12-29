@@ -6,6 +6,7 @@ import {parseArgs} from "node:util";
 import {fileURLToPath} from "node:url";
 import {spawnSync} from "node:child_process";
 import {html} from "./html.mjs";
+import {readObservations} from "./observations.mjs";
 import {build} from "./build.mjs";
 import {evidence} from "./evidence.mjs";
 import {inspect} from "./inspect.mjs";
@@ -29,11 +30,13 @@ export function lookup(map,kind,key) {
   const exact=s=>s.id===draftId||s.id===key||s.runtimeKey===key||s.name===key||s.id.endsWith("/"+key);
   const source=names=>Object.fromEntries([...new Set(names)].map(x=>[x,map.symbols[x]]));
   const version=v=>({...v,execution:v.path?map.materials.paths[v.path]:null});
+  const observations=(table,key)=>map.observations?.[table][key]?.map(n=>map.observations.tests[n-1]);
   const skill=id=>{
     const item=map.skills.find(s=>s.id===id);
     const origins=map.origins.filter(o=>o.skill===item.id);
     const material=map.materials.versions.find(v=>v.skill===id);
-    return {...item,origins,material:material&&version(material),reference:map.reference.skills.find(s=>s.id===id),rules:map.rules.filter(r=>r.skill===id),
+    const published=origins.map(o=>({...o,observed:observations("byOrigin",[id,o.sourceId,o.branchId].join("/"))}));
+    return {...item,origins:published,material:material&&version(material),reference:map.reference.skills.find(s=>s.id===id),rules:map.rules.filter(r=>r.skill===id),
       grants:map.grants.filter(g=>g.from===id||g.to===id),
       suppressions:map.suppressions.filter(g=>g.from===id||g.to===id),
       locations:source([...item.steps,...origins,item.boundary].filter(Boolean).flatMap(s=>s.sources)),
@@ -68,11 +71,17 @@ export function lookup(map,kind,key) {
   if(kind==="hero")return requireMatch(map.heroes.filter(h=>h.key===key||h.name===key),key)
     .map(h=>({...h,skills:[...h.printed,...h.acquired].map(skill)}));
   if(kind==="effect") {
+    if(key.endsWith(".?")){
+      const e=map.effects.find(e=>e.kind+".?"===key);
+      assert(e?.omitted,"Unknown omitted selector "+key);
+      return {kind:e.kind,field:e.field,...e.omitted,locations:source(e.omitted.sources),
+        shapes:e.omitted.shapeIds.map(n=>e.shapes[n-1]),observed:observations("byEffect",key)};
+    }
     assert(Object.hasOwn(map.byEffect,key),"Unknown Effect selector "+key);
     const effect=map.effects.find(e=>e.kind===key.split(".")[0]), links=map.byEffect[key];
     const branch=effect.branches.find(b=>b.ref===key);
     const {omitted,...base}=effect;
-    return {...base,...(!branch&&omitted?{omitted}:{}),...(branch?{detail:branch.detail,capabilities:branch.capabilities,
+    return {...base,observed:observations("byEffect",key),...(!branch&&omitted?{omitted}:{}),...(branch?{detail:branch.detail,capabilities:branch.capabilities,
       continuations:branch.continuations,locations:source(branch.sources),
       shapes:branch.shapeIds.map(n=>effect.shapes[n-1]),shapeIds:branch.shapeIds}:{}),
       branches:branch?[branch]:effect.branches,
@@ -97,8 +106,9 @@ export function checkOrigins(map) {
     if(!files.has(file))files.set(file,readFileSync(join(root,file),"utf8").split("\n"));
     return files.get(file).slice(line-1,end).join("\n");
   };
-  for (const {skill,sourceId,branchId,sources} of map.origins) {
-    const key=[skill,sourceId,branchId].join("/");
+  for (const {skill,step,sourceId,branchId,sources} of map.origins) {
+    // One public address can be emitted at distinct execution steps (绝勇).
+    const key=[skill,step,sourceId,branchId].join("/");
     assert(!seen.has(key),"Duplicate origin "+key);
     seen.add(key);
     if(sourceId==="-")continue;
@@ -140,7 +150,9 @@ export function main(args){
   const map=values.index?JSON.parse(readFileSync(values.index,"utf8")):build(inspect(root));
   assert.equal(map.schema,1,"Unsupported map format");
   if(!values.index)checkOrigins(map);
-  if(values.junit)map.evidence=evidence(readFileSync(values.junit,"utf8"),map.skills);
+  const xml=values.junit?readFileSync(values.junit,"utf8"):undefined;
+  if(xml!==undefined)map.evidence=evidence(xml,map.skills);
+  if(!values.index)map.observations=readObservations(root,map,xml);
   if(!full){
     console.log(JSON.stringify(lookup(map,command,key),null,2));
     return;
@@ -166,6 +178,10 @@ export function main(args){
   console.log("P0 "+command+" · "+n.productVersions+" 版本 · "+n.productPrinted+" 初始 + "+n.productAcquired+" 派生 · "+n.skills+" 技能键 · "+n.steps+" 步 · "+n.effects+" Effect · "+n.cases+" 主分支 · "+n.capabilities+" 能力");
   const m=map.materials.totals;
   console.log("资料 "+m.available+"/"+m.versions+" 项有规则 · "+m.clauses+" 分句 · "+m.steps+" 条分步记录 · "+m.unknown+" 项无正文");
+  if(map.observations){
+    const o=map.observations.totals;
+    console.log("实测 "+o.kinds+" 种 Effect · "+o.branches+" 个分支 · "+o.omitted+" 个参数缺省入口 · "+o.origins+" 个公开来源");
+  }
   if(map.evidence)console.log("JUnit "+map.evidence.tests+" 例通过 · "+map.evidence.matchedSkills+" 个技能键有定向用例");
 }
 

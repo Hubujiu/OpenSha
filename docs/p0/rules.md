@@ -2,7 +2,7 @@
 
 # 规则表、查询与宿主边界
 
-[目录](README.md) · [Effect](effects.md) · [能力](capabilities.md) · [规则](rules.md) · [牌](cards.md) · [模式](modes.md) · [获得与压制](grants.md) · [用例](tests.md)
+[目录](README.md) · [Effect](effects.md) · [能力](capabilities.md) · [规则](rules.md) · [牌](cards.md) · [模式](modes.md) · [获得与压制](grants.md) · [用例](tests.md) · [运行观察](observations.md)
 
 实际装载见 [loadPack](../../engine/ruleset/pack.ts) 和 [实验桌规则包](../../standard/lab.ts)。身份局使用标准规则及该版本追加包。实验桌由名单决定是否加持有条件和借技副本。普通时机按 later、相对当前座是否回绕、座位、层、优先级降序、ID 排序。查询先按层升序、优先级降序，再按回绕、座位和 ID 排序。见 [排序定义](../../formal/OpenSha/Ruleset/Order.lean#L33-L37)。
 

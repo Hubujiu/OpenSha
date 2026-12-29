@@ -170,7 +170,9 @@ export function build(scan, data=definitions) {
     if(sourceId==="derived")assert(expected.get(skill).acquired,"Invalid derived event "+skill);
     return {skill,step,sourceId,branchId,sources:locations(source,skill+" event"),detail:required(detail,skill+" event")};
   });
-  same(origins.map(r=>r.skill),rows.filter(r=>r.pool==="extension").map(r=>r.id),"Extension events");
+  same(origins.map(r=>r.skill),rows.filter(r=>r.pool==="extension"||r.pool==="isolated").map(r=>r.id),"Versioned events");
+  const isolatedOrigins=count(origins,r=>expected.get(r.skill).pool==="isolated");
+  const publicOrigins=distinct(origins.filter(r=>r.sourceId!=="-").map(r=>[r.skill,r.sourceId,r.branchId].join("/")));
   const rules=rulesFor(rows,installedRules());
   const cases=distinct(rows.flatMap(r=>r.effects)).filter(k=>k.includes("."));
   same(cases,selectors,"Effect selectors without skill paths");
@@ -337,7 +339,9 @@ export function build(scan, data=definitions) {
     factoryShapes:count(shapes,s=>s.sites.some(x=>x.role==="factory")),
     scheduler:count(effects,e=>e.dispatch.fn==="advance"),resolver:count(effects,e=>e.dispatch.fn==="resolveEffect"),
     cases:cases.length,omitted:optional.length,branchEdges:allBranches.reduce((n,b)=>n+b.continuations.length,0),
-    indirect:data.indirect.length,shared:data.shared.length,axes:extra.length,origins:origins.length,cards:pack.length,faces:distinct(pack.map(c=>c.name)).length,
+    indirect:data.indirect.length,shared:data.shared.length,axes:extra.length,origins:origins.length,
+    isolatedOrigins,publicOrigins:publicOrigins.length,silentOrigins:count(origins,r=>r.sourceId==="-"),
+    cards:pack.length,faces:distinct(pack.map(c=>c.name)).length,
     modes:modes.length,plans:plans.size,queries:queries.length,timings:timings.length};
   const map={schema:1,totals,sourceHash:digest(scan.source),source:scan.source,symbols,
     heroes,skills:rows,origins,grants,suppressions,locked,forbidden,checks:scan.checks,
