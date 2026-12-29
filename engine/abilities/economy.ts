@@ -1,10 +1,11 @@
+import {applyHeal,claimProcessing} from "../atomic/apply.ts";
+import {atom} from "../atomic/commands.ts";
 import { gather } from "./inspection.ts";
 import type { Seat } from "../cards.ts";
 import type { Game,Player,Effect,Option } from "../model.ts";
 import { emit,pick,takeTop,remove } from "../zones.ts";
 import { deck,processCard,discard,receive,table,trash } from "../movement.ts";
 import { has,publicName } from "../rules.ts";
-import { heal } from "../damage.ts";
 import { drawCount } from "../ruleset/core.ts";
 import { isCaptain } from "./filters.ts";
 import { rule } from "../vm.ts";
@@ -86,11 +87,10 @@ function recoverDraw(g:Game,p:Player){
   }
   let hearts=0;
   for(const id of ids){
-    remove(g.resolving,id);
-    if(g.scenario.cards[id].suit==="♥"){discard(g,id,table);hearts++}
-    else receive(g,p,id,table);
+    if(g.scenario.cards[id].suit==="♥"){remove(g.resolving,id);discard(g,id,table);hearts++}
+    else claimProcessing(g,p.seat,id,"required");
   }
-  if(hearts)heal(g,p,hearts);
+  if(hearts)applyHeal(g,atom.heal(p.seat,hearts));
 }
 
 export function salute(g:Game,actor:Seat) {

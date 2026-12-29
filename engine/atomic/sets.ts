@@ -1,3 +1,4 @@
+import {announceSkill,applyDraw,applyFlag} from "./apply.ts";
 import {atom} from "./commands.ts";
 import type {Effect,Game,Option,Player} from "../model.ts";
 import type {SetAction,SetProgram,RankUse} from "../skill-dsl/sets.ts";
@@ -14,7 +15,7 @@ import {publicName} from "../rules.ts";
 import {listens,snapshot} from "../ruleset/core.ts";
 import {canTake,decide} from "../ruleset/permissions.ts";
 import {statusChange} from "../status.ts";
-import {def,draw,emit,pick} from "../zones.ts";
+import {def,emit,pick} from "../zones.ts";
 
 export type SetStep={kind:"setStep";id:number;actor:number;seq:number;cards:number[];targets:number[];next?:number}|
   {kind:"drawExchange";id:number;actor:number;owner:number;seq:number};
@@ -26,8 +27,8 @@ function bearer(g:Game,p:Player,a:SetProgram){
   return v.name===expected.name&&("revision" in v?v.revision:undefined)===expected.revision;
 }
 function announce(g:Game,actor:number,a:SetProgram,branchId:string){
-  emit(g,{type:"skill",actor,name:a.title,origin:{versionKey:a.versionKey,
-    skillId:a.key.slice(a.versionKey.length+1),sourceId:"printed",branchId}});
+  announceSkill(g,atom.announce(actor,a.title,{versionKey:a.versionKey,
+    skillId:a.key.slice(a.versionKey.length+1),sourceId:"printed",branchId}));
 }
 function pool(g:Game,p:Player,a:SetAction){
   if(!a.price)return [];
@@ -88,7 +89,7 @@ export function commitSet(g:Game,e:Cursor){
   if(a?.form!=="activate"||e.next!==undefined||!menu(g,e)?.ready)return false;
   const {actor,cards}=e,p=g.players[actor],order=selectedOrder(g.players.length,actor,e.targets);
   const color=(black:boolean)=>cards.some(i=>isBlack(g.scenario.cards[i])===black);
-  if(a.once)g.turn.flags.push(a.key);
+  if(a.once)applyFlag(g,atom.flag(a.key));
   announce(g,actor,a,typeof a.cue==="string"?a.cue:a.cue[color(true)?1:2]);
   const after:Effect[]=[];
   for(const op of a.body){
@@ -144,9 +145,9 @@ export function runSet(g:Game,e:SetStep){
     if(!p||a?.form!=="close"||!bearer(g,p,a)||g.turn.phase!=="end"||e.seq!==g.sequence||
         g.turn.seat!==actor||p.life!=="alive"||t.life!=="alive"||t.hand.length>=a.threshold||g.turn.flags.includes(a.key))
       throw Error("Expired hand exchange");
-    g.turn.flags.push(a.key);announce(g,p.seat,a,a.cues[Number(p!==t)]);
+    applyFlag(g,atom.flag(a.key));announce(g,p.seat,a,a.cues[Number(p!==t)]);
     const depth=g.stack.length;
-    draw(g,t,a.body[0][1]);
+    applyDraw(g,atom.draw(t.seat,a.body[0][1]));
     if(t!==p&&t.hand.length){
       const cards=t.hand.slice();
       // Draw reactions take priority over both sides of the exchange.

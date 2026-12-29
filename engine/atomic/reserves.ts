@@ -1,14 +1,16 @@
+import {announceSkill,applyDraw,applyFlag,debitOwned} from "./apply.ts";
+import {atom} from "./commands.ts";
 import type {DamageEffect,Game,Option,Phase,Player,Use} from "../model.ts";
 import {useTimings} from "../model.ts";
 import {reserveFor,reserveById,balance,ranked,privateView,escrowWindow,credit,departed,canAlternate} from "../skill-dsl/reserve-book.ts";
 import type {Alternation,Balance,Escrow,Named,Ranking,ReserveProgram} from "../skill-dsl/reserves.ts";
 import {canGift,canTake} from "../ruleset/permissions.ts";
-import {attached,delay,discard,gear,hand,move,receive,stored,table} from "../movement.ts";
+import {attached,delay,gear,hand,move,receive,stored,table} from "../movement.ts";
 import {has} from "../abilities/loadout.ts";
 import {cost,payment} from "../abilities/payment.ts";
 import {deposit} from "../abilities/deposits.ts";
-import {drawN,label,omit,owned,targetOption,wounds} from "../abilities/jobs.ts";
-import {def,detach,draw,emit,pick} from "../zones.ts";
+import {label,omit,owned,targetOption} from "../abilities/jobs.ts";
+import {def,detach,emit,pick} from "../zones.ts";
 import {publicName} from "../rules.ts";
 
 export type RecordName={actor:number;name:string;card:number};
@@ -35,7 +37,7 @@ function announce(g:Game,actor:number,a:ReserveProgram,index:number,manual=true)
   if(!ready(g,g.players[actor],a)||!a.cues[index]||manual&&g.reserveNotice!==undefined)
     throw Error("Invalid reserve announcement");
   const {versionKey,key,title}=a;
-  emit(g,{type:"skill",actor,name:title,origin:{versionKey,skillId:key.slice(versionKey.length+1),sourceId:"printed",branchId:a.cues[index]}});
+  announceSkill(g,atom.announce(actor,title,{versionKey,skillId:key.slice(versionKey.length+1),sourceId:"printed",branchId:a.cues[index]}));
   if(manual)g.reserveNotice=g.sequence;
 }
 function option(e:ReserveStep,label:string,priority=1,card?:number):Option{
@@ -91,10 +93,10 @@ function recordChoice(g:Game,p:Player,a:Named,e:ReserveStep){
     if(!e.accept)return;
     cancelTargets(g,e.use,e.start);
     g.hiddenNames=g.hiddenNames!.filter(t=>t.card!==e.card);
-    discard(g,e.card,detach(g,p,e.card));
+    debitOwned(g,p.seat,e.card);
     announce(g,actor,a,1);
     emit(g,{type:"cancel",actor:e.use.actor,card:e.use.card,as:e.use.as});
-    draw(g,p,a.consume[3]);
+    applyDraw(g,atom.draw(p.seat,a.consume[3]));
     return;
   }
   const frame=g.stack.at(-1),legal=names(g,p,a);
@@ -140,9 +142,9 @@ function selectPrice(g:Game,p:Player,a:Balance,e:Extract<Stage,{stage:"price"}>)
     if(e.pass)return;
     if(cards.length<b.min)throw Error("Incomplete price");
     announce(g,actor,a,b.draw?0:1);
-    if(b.draw)draw(g,p,b.draw);
+    if(b.draw)applyDraw(g,atom.draw(p.seat,b.draw));
     else{
-      g.stack.push(wounds(actor,b.source,a.more[6]));
+      g.stack.push(atom.damage(actor,b.source,a.more[6],"normal",false));
       payment(g,cost(actor,a.title,cards));
     }
     return;
@@ -183,7 +185,7 @@ export function postAtPlay(g:Game,phase:Phase){
 function postAll(g:Game,p:Player,a:Escrow,t:Player){
   const cards=posting(g,p,a);
   if(!cards.length||p===t||t.life!=="alive")throw Error("Invalid public deposit");
-  g.turn.flags.push(a.key);
+  applyFlag(g,atom.flag(a.key));
   g.reserveStock={id:a.id,owner:p.seat,holder:t.seat,cards};
   announce(g,p.seat,a,0);
   for(const id of cards){
@@ -313,7 +315,7 @@ export function runReserve(g:Game,e:ReserveStep){
     }else if(stage==="reply"){
       announce(g,actor,a,1);
       const flag=a.prevent[4]+source;
-      if(!g.turn.flags.includes(flag))g.turn.flags.push(flag);
+      if(!g.turn.flags.includes(flag))applyFlag(g,atom.flag(flag));
     }else{
       g.stack.push({kind:"applyDamage",hit,after:"prevent"});
       announce(g,actor,a,0);
@@ -342,7 +344,7 @@ export function runReserve(g:Game,e:ReserveStep){
   if(a.trigger==="targeted"&&stage==="rank"){
     if(!ranking(g,actor,a.select).includes(e.target))throw Error("Invalid hand ranking");
     announce(g,actor,a,0);
-    g.stack.push(drawN(e.target,a.give[1]));
+    g.stack.push(atom.draw(e.target,a.give[1]));
     return;
   }
   if(a.trigger!=="alternate")throw Error("Invalid reserve continuation");
@@ -357,9 +359,9 @@ export function runReserve(g:Game,e:ReserveStep){
     case "send":
       if(!materials(g,p).includes(e.card)||!sendTargets(g,p,a).includes(e.target))throw Error("Expired first gift");
       p.yin=true;
-      g.turn.flags.push(a.key);
+      applyFlag(g,atom.flag(a.key));
       announce(g,actor,a,0);
-      g.stack.push({...wounds(actor,e.target,a.give[3]),reserveCredit:a.id},{kind:"gift",actor,target:e.target,cards:[e.card]});
+      g.stack.push({...atom.damage(actor,e.target,a.give[3],"normal",false),reserveCredit:a.id},{kind:"gift",actor,target:e.target,cards:[e.card]});
       break;
     case "death":{
       if(!credit(a.id,e.credit,g.players[e.target].life==="dead"))break;
@@ -371,7 +373,7 @@ export function runReserve(g:Game,e:ReserveStep){
     case "fill":{
       const n=a.onDeath[2]-g.players[e.target].hand.length;
       if(n<=0||g.players[e.target].life!=="alive")throw Error("Expired fill");
-      announce(g,actor,a,1);g.stack.push(drawN(e.target,n));
+      announce(g,actor,a,1);g.stack.push(atom.draw(e.target,n));
       break;
     }
     case "offer":
@@ -396,7 +398,7 @@ export function runReserve(g:Game,e:ReserveStep){
       if(!e.lost&&e.turn===g.turn.number&&g.players[e.receiver].life==="alive"&&
         owned(g.players[e.receiver]).includes(e.card)&&p.hand.length<a.delayed[4]){
         announce(g,actor,a,3,false);
-        g.stack.push(drawN(actor,a.delayed[4]-p.hand.length));
+        g.stack.push(atom.draw(actor,a.delayed[4]-p.hand.length));
       }
       break;
     default:throw Error("Invalid alternate continuation");

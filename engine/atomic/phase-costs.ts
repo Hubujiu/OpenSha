@@ -1,3 +1,5 @@
+import {applyHeal} from "./apply.ts";
+import {atom} from "./commands.ts";
 import type {Game,Player} from "../model.ts";
 import type {PhaseExchange,PhaseProgram,Settlement} from "../skill-dsl/phase-costs.ts";
 import {exchangeFor,settlementFor,phaseById,printedPhase,selectedPrices,costs,
@@ -8,7 +10,6 @@ import {prohibits} from "./queries.ts";
 import {publicName} from "../rules.ts";
 import {emit} from "../zones.ts";
 import {statusChange} from "../status.ts";
-import {heal} from "../damage.ts";
 
 type Point={stage:"plan";mask:number}|{stage:"next"}|{stage:"attack";target:number;face:number}|{stage:"settle"};
 export type PhaseStep={kind:"phaseCost";id:number;actor:number}&Point;
@@ -81,7 +82,7 @@ function settleTurn(g:Game,a:Settlement,p:Player){
   if(!healthThreshold(a,g.turn.dealt??0,p.hp))throw Error("Insufficient damage");
   const actor=p.seat,down=p.faceDown,linked=p.linked;
   announce(g,a,{actor,stage:"settle",choice:0,branch:a.cue,target:null,face:null,blocked:false});
-  heal(g,p,a.then[1]);statusChange(g,p,"restoreStatus",0);
+  applyHeal(g,atom.heal(p.seat,a.then[1]));statusChange(g,p,"restoreStatus",0);
   if(down)emit(g,{type:"flip",actor,active:false});
   if(linked)emit(g,{type:"link",actor,active:false});
 }

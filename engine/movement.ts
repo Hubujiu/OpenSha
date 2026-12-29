@@ -1,3 +1,5 @@
+import {applyFlag} from "./atomic/apply.ts";
+import {atom} from "./atomic/commands.ts";
 import {removeOffer} from "./atomic/delay-ledger.ts";
 import {watchBookmark} from "./atomic/staged.ts";
 import {countExits} from "./atomic/progress.ts";
@@ -48,7 +50,7 @@ export function move(g: Game, id: number, src: number, dst: number, bottom = fal
     for(const p of g.players)if(p.life==="alive" && has(p,"良姻")){
       const key="良姻-"+p.seat+(out?"出":"入");
       if(g.turn.flags.includes(key))continue;
-      g.turn.flags.push(key);
+      applyFlag(g,atom.flag(key));
       g.stack.push({kind:"strings",actor:p.seat,name:"良姻",out});
     }
   }

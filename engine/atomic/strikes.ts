@@ -1,3 +1,5 @@
+import {announceSkill,applyDraw} from "./apply.ts";
+import {atom} from "./commands.ts";
 import type {Suit} from "../cards.ts";
 import type {Game,Use} from "../model.ts";
 import {useTimings} from "../model.ts";
@@ -5,7 +7,7 @@ import {has} from "../abilities/loadout.ts";
 import {printed} from "../abilities/filters.ts";
 import {label} from "../abilities/jobs.ts";
 import {deck,processCard} from "../movement.ts";
-import {def,draw,emit,pick,settle,takeTop} from "../zones.ts";
+import {def,emit,pick,settle,takeTop} from "../zones.ts";
 import {zoneSelections} from "../use.ts";
 import {resolveEffect} from "../effects.ts";
 import {strikeById,strikeFor,permittedTarget,resolvePlan,revealCount,matchBonus,refused} from "../skill-dsl/strike-book.ts";
@@ -96,8 +98,8 @@ function bindTarget(g:Game,u:Use){
   g.stack[index]={kind:"target",use:u};
 }
 function publish(g:Game,a:StrikeProgram,s:Listener,w:Target,branchId:string){
-  emit(g,{type:"skill",actor:s.owner,name:a.title,origin:{versionKey:a.versionKey,
-    skillId:a.key.slice(a.versionKey.length+1),sourceId:"printed",branchId}});
+  announceSkill(g,atom.announce(s.owner,a.title,{versionKey:a.versionKey,
+    skillId:a.key.slice(a.versionKey.length+1),sourceId:"printed",branchId}));
   const record={kind:"publish" as const,id:s.id,owner:s.owner,serial:w.serial,target:w.target,
     seq:g.sequence,start:g.transfers.length,bonus:0,shown:[] as number[]};
   (g.strikeRecords??=[]).push(record);
@@ -147,7 +149,7 @@ function counterPlan(g:Game,a:Contest,s:Listener,reply:number){
     }
   }
   delete s.pending;
-  if(p&&p.reward[0]==="draw")draw(g,g.players[s.owner],p.reward[1]);
+  if(p&&p.reward[0]==="draw")applyDraw(g,atom.draw(s.owner,p.reward[1]));
 }
 export function resolveStrikeChoice(g:Game,e:StrikeChoice){
   const a=strikeById(e.id),s=g.strikes?.listeners.find(w=>w.id===e.id&&w.owner===e.owner);

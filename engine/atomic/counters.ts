@@ -1,11 +1,13 @@
+import {announceSkill} from "./apply.ts";
+import {atom} from "./commands.ts";
 import type {Game,Option} from "../model.ts";
 import type {CounterProgram} from "../skill-dsl/counters.ts";
 import {counterFor} from "../skill-dsl/counter-book.ts";
 import {cardCode,compareHands,decodeCard,followFor,paidColour,reactionMenu,scoped} from "../skill-dsl/counters.ts";
 import {has,publicName} from "../rules.ts";
 import {isBlack} from "../cards.ts";
-import {emit,pick,randomIndex} from "../zones.ts";
-import {discardOne,label,wounds} from "../abilities/jobs.ts";
+import {pick,randomIndex} from "../zones.ts";
+import {label} from "../abilities/jobs.ts";
 import {printed} from "../abilities/filters.ts";
 
 type Stage="wait"|"choose"|"pay"|"extra"|"afterHit"|"afterPay";
@@ -44,8 +46,8 @@ function advance(g:Game,q:CounterTicket,stage?:Stage){
   else delete g.counterPending;
 }
 function announce(g:Game,a:CounterProgram,q:CounterTicket,branchId:string){
-  emit(g,{type:"skill",actor:q.owner,name:a.title,origin:{versionKey:a.versionKey,
-    skillId:a.key.slice(a.versionKey.length+1),sourceId:"printed",branchId}});
+  announceSkill(g,atom.announce(q.owner,a.title,{versionKey:a.versionKey,
+    skillId:a.key.slice(a.versionKey.length+1),sourceId:"printed",branchId}));
   return g.sequence;
 }
 export function discardOptions(g:Game,q:CounterTicket,a:CounterProgram,stage:"pay"|"extra"){
@@ -73,7 +75,7 @@ function sourceDamage(g:Game,a:CounterProgram,q:CounterTicket,first:boolean){
   const follow=first&&!!followFor(a,"damage");
   advance(g,q,follow?"afterHit":undefined);
   if(follow)g.stack.push(job(q.seq,"afterHit"));
-  g.stack.push(wounds(q.owner,q.source-1,a.damage[1]));
+  g.stack.push(atom.damage(q.owner,q.source-1,a.damage[1],"normal",false));
 }
 function blindHand(g:Game,target:number){
   const hand=g.players[target].hand;
@@ -88,7 +90,7 @@ function discardReaction(g:Game,a:CounterProgram,q:CounterTicket,value:number){
   log(g,q,"discard",value,id+1,announce(g,a,q,a.discard[6]),card===null?g.rng:0);
   advance(g,q,follow?"afterPay":undefined);
   if(follow)g.stack.push(job(q.seq,"afterPay"));
-  g.stack.push(discardOne(target,id));
+  g.stack.push(atom.discard(target,id));
 }
 function afterHit(g:Game,a:CounterProgram,q:CounterTicket,live:boolean){
   if(!live||!compareHands(a,g.players[q.owner].hand.length,g.players[q.source-1].hand.length)){

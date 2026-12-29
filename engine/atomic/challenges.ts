@@ -1,3 +1,4 @@
+import {announceSkill,applyFlag} from "./apply.ts";
 import {atom} from "./commands.ts";
 import {inIdentityPool} from "../../content/identity-pool.ts";
 import {challengePrograms} from "../skill-dsl/installed.ts";
@@ -7,7 +8,7 @@ import type {Result} from "../skill-dsl/challenge-book.ts";
 import type {ComparePending,CompareOutcome} from "../abilities/private-compare.ts";
 import type {ChallengeProgram,ChallengeOp,Filter,Role} from "../skill-dsl/challenges.ts";
 import type {DamageEffect,Game,Effect,Option,Player} from "../model.ts";
-import {discardOne,label,omit,owned,targetOption,wounds} from "../abilities/jobs.ts";
+import {label,omit,owned,targetOption} from "../abilities/jobs.ts";
 import {has} from "../abilities/loadout.ts";
 import {cost,payment} from "../abilities/payment.ts";
 import {beginCompare,compareMenu,compareTargets,seal} from "../abilities/private-compare.ts";
@@ -81,7 +82,7 @@ export function challengeActions(g:Game,p:Player){
   return challengePrograms.filter(a=>a.versionKey===p.general?.versionKey&&offers(g,p,a).length).map(a=>a.key);
 }
 function announce(g:Game,a:ChallengeProgram,actor:number,branchId:string){
-  emit(g,{type:"skill",actor,name:a.title,origin:{versionKey:a.versionKey,skillId:a.skillId,sourceId:"printed",branchId}});
+  announceSkill(g,atom.announce(actor,a.title,{versionKey:a.versionKey,skillId:a.skillId,sourceId:"printed",branchId}));
 }
 export function challengeMenu(g:Game,actor:number,name:string){
   const a=byKey.get(name);
@@ -98,7 +99,7 @@ export function challengeMenu(g:Game,actor:number,name:string){
   return true;
 }
 function hits(body:readonly Extract<ChallengeOp,readonly ["damage",...unknown[]]>[],e:Context,chosen?:number){
-  return body.map(([,from,to,n])=>wounds(challengeRole(from,e,chosen),challengeRole(to,e,chosen),n));
+  return body.map(([,from,to,n])=>atom.damage(challengeRole(from,e,chosen),challengeRole(to,e,chosen),n,"normal",false));
 }
 function resolve(g:Game,a:ChallengeProgram,e:Context){
   const {actor,target,result}=e,steps:Effect[]=[];
@@ -115,7 +116,7 @@ function resolve(g:Game,a:ChallengeProgram,e:Context){
         if(candidates.length){
           const before=g.rng,card=candidates[randomIndex(g,candidates.length)];
           journal(g).discard={owner:actor,card,rngBefore:before,rngAfter:g.rng};
-          steps.push(discardOne(actor,card));
+          steps.push(atom.discard(actor,card));
         }
         break;
       }
@@ -160,16 +161,16 @@ export function runChallenge(g:Game,e:ChallengeStep){
     if(!c){
       const price=a.prices[e.price];
       if(price[0]==="free")throw Error("Missing price");
-      announce(g,a,actor,price[2]);g.turn.flags.push(mark);
+      announce(g,a,actor,price[2]);applyFlag(g,atom.flag(mark));
       resolve(g,a,{actor,target,result:"paid"});
-      g.stack.push(price[0]==="hp"?atom.loseHp(actor,price[1]):discardOne(actor,e.card!));
+      g.stack.push(price[0]==="hp"?atom.loseHp(actor,price[1]):atom.discard(actor,e.card!));
       return;
     }
     if(c.settle==="processing"){
       const q=beginCompare(g,g.revision,actor,target);
       if(!q)throw Error("Expired comparison");
       journal(g).pending={...q,id:a.id};
-      g.turn.flags.push(mark);announce(g,a,actor,a.announce as string);
+      applyFlag(g,atom.flag(mark));announce(g,a,actor,a.announce as string);
     }
     cardsFor(g,a,actor,target);return;
   }
@@ -192,7 +193,7 @@ export function runChallenge(g:Game,e:ChallengeStep){
     if(e.first===undefined){cardsFor(g,a,actor,target,e.card);return;}
     if(!p.hand.includes(e.first)||e.first===e.card)throw Error("Expired sealed hand");
     const result=rankResult(printed(g,p,e.first).rank,printed(g,t,e.card).rank);
-    g.turn.flags.push(mark);
+    applyFlag(g,atom.flag(mark));
     announce(g,a,actor,typeof a.announce==="string"?a.announce:a.announce[result==="win"?0:1]);
     emit(g,{type:"reveal",actor,card:e.first});emit(g,{type:"reveal",actor:target,card:e.card});
     resolve(g,a,{actor,target,result});

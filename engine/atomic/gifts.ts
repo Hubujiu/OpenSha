@@ -1,3 +1,5 @@
+import {announceSkill,applyDraw,applyFlag,applyHeal} from "./apply.ts";
+import {atom} from "./commands.ts";
 import type {Action,Game,Option,Phase,Player} from "../model.ts";
 import type {GiftAction,GiftClose,GiftProgram,GiftRequest} from "../skill-dsl/gifts.ts";
 import {absentNames,exactGift,giftById,giftClose,giftFlag,giftFor,giftKey,giftPhase,giftStart,hasSum,payRanks,refillCount,useCredit} from "../skill-dsl/gift-book.ts";
@@ -5,8 +7,7 @@ import {has} from "../abilities/loadout.ts";
 import {label,omit,owned,targetOption} from "../abilities/jobs.ts";
 import {canGift,canTake} from "../ruleset/permissions.ts";
 import {hand,receive,table,trash} from "../movement.ts";
-import {detach,draw,emit,pick,randomIndex,remove} from "../zones.ts";
-import {heal} from "../damage.ts";
+import {detach,emit,pick,randomIndex,remove} from "../zones.ts";
 import {publicName,legalActions,sameAction} from "../rules.ts";
 import {dispatch} from "../triggers.ts";
 import {commit} from "../use.ts";
@@ -31,7 +32,7 @@ function available(g:Game,p:Player,a:GiftProgram){
 }
 function announce(g:Game,p:Player,a:GiftProgram){
   const versionKey=a.versionKey,skillId=a.key.slice(versionKey.length+1);
-  emit(g,{type:"skill",actor:p.seat,name:a.title,origin:{versionKey,skillId,sourceId:"printed",branchId:a.cue}});
+  announceSkill(g,atom.announce(p.seat,a.title,{versionKey,skillId,sourceId:"printed",branchId:a.cue}));
 }
 const recipients=(g:Game,p:Player)=>g.players.filter(t=>p!==t&&t.life==="alive");
 const giftable=(g:Game,p:Player)=>owned(p).filter(id=>canGift(g,p.seat,id));
@@ -50,7 +51,7 @@ export function startingGifts(g:Game){
     const a=giftStart(p.general?.versionKey);
     if(!a||!available(g,p,a))continue;
     announce(g,p,a);
-    for(const [op] of a.body)if(op==="draw")draw(g,p,p.maxHp);
+    for(const [op] of a.body)if(op==="draw")applyDraw(g,atom.draw(p.seat,p.maxHp));
   }
 }
 
@@ -106,10 +107,10 @@ function commitGift(g:Game,p:Player,a:GiftAction,t:Player,cards:number[]){
     cards.some(id=>!pool(g,p,a).includes(id))||(a.payment[0]==="rankSum"?
     ranks(g,cards).reduce((sum,r)=>sum+r,0)!==a.payment[2]:cards.length!==1))throw Error("Invalid gift payment");
   const flag=giftFlag(a,t.seat);
-  g.turn.flags.push(flag);
+  applyFlag(g,atom.flag(flag));
   announce(g,p,a);
   deliver(g,p,t,cards,a.delivery==="batch");
-  if(a.reward[0]==="heal")heal(g,t,a.reward[2]);
+  if(a.reward[0]==="heal")applyHeal(g,atom.heal(t.seat,a.reward[2]));
   else{
     const marks=(g.giftMarks??[]).filter(m=>!cards.includes(m.id));
     for(const id of cards)marks.push({program:a.id,owner:p.seat,id,target:t.seat,turn:g.turn.number,seq:g.sequence});
@@ -135,7 +136,7 @@ export function followGifts(g:Game){
   g.giftMarks=pending;
   for(const {p,n,id} of rewards){
     const start=g.transfers.length;
-    draw(g,p,n);
+    applyDraw(g,atom.draw(p.seat,n));
     (g.giftRewards??=[]).push({id,owner:p.seat,start,stop:g.transfers.length});
   }
 }
@@ -169,7 +170,7 @@ function action(g:Game,p:Player,a:GiftAction,e:GiftStep){
       const t=g.players[e.target];
       if(a.target!=="inspectOther"||activeGift(g,p)!==a.key||!targets(g,p,a).includes(t))throw Error("Invalid viewer");
       announce(g,p,a);
-      g.turn.flags.push(giftFlag(a,t.seat));
+      applyFlag(g,atom.flag(giftFlag(a,t.seat)));
       return offered(g,p,a,t,[]);
     }
     case "gift":return offered(g,p,a,g.players[e.target],e.cards);
@@ -188,7 +189,7 @@ function action(g:Game,p:Player,a:GiftAction,e:GiftStep){
       if(a.reward[0]!=="refill"||!g.turn.flags.includes(a.key)||g.turn.seat!==p.seat||g.turn.phase!=="play")
         throw Error("Expired refill");
       const count=refillCount(e.names,p.hand.length);
-      if(e.yes&&count)draw(g,p,count);
+      if(e.yes&&count)applyDraw(g,atom.draw(p.seat,count));
       return;
     }
     default:throw Error("Invalid gift action");

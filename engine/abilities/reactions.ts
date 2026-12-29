@@ -1,3 +1,4 @@
+import {applyDraw,applyHeal} from "../atomic/apply.ts";
 import {atom} from "../atomic/commands.ts";
 import { endWeather } from "./weather.ts";
 import { invite } from "./masks.ts";
@@ -8,10 +9,9 @@ import { controlPhase } from "./control.ts";
 import type { DamageEffect,Game,Option,Effect,Player,Use,Phase } from "../model.ts";
 import { credit } from "./invasion.ts";
 import { distance,has,publicName } from "../rules.ts";
-import { clearZones,draw,emit,pick,remove } from "../zones.ts";
+import {clearZones,emit,pick,remove} from "../zones.ts";
 import { receive,trash } from "../movement.ts";
 import { rule } from "../vm.ts";
-import { heal } from "../damage.ts";
 import { isCaptain,printed,spent,spendOnce } from "./filters.ts";
 import { announce,discardOne,drawN,each,healOne,job,label,loseOne,offer,omit,others,owned,show,targetOption,wounds } from "./jobs.ts";
 import type { TalentJob } from "./jobs.ts";
@@ -118,8 +118,8 @@ export function reaction(g:Game,e:TalentJob) {
       if(p.linked)emit(g,{type:"link",actor,active:false});
       if(p.faceDown)emit(g,{type:"flip",actor,active:false});
       p.linked=p.faceDown=false;
-      draw(g,p,3);
-      heal(g,p,rule("refill",3,p.maxHp,p.hp));
+      applyDraw(g,atom.draw(p.seat,3));
+      applyHeal(g,atom.heal(p.seat,rule("refill",3,p.maxHp,p.hp)));
       break;
     case "暴虐":
       if(g.players[e.target].life==="alive" && g.players[e.target].hp<g.players[e.target].maxHp)
@@ -142,7 +142,7 @@ export function reaction(g:Game,e:TalentJob) {
     case "拾取":
       if(g.discardPile.includes(e.card)){remove(g.discardPile,e.card);receive(g,p,e.card,trash)}
       break;
-    case "息伤":draw(g,p,Math.min(5,p.maxHp-p.hp));break;
+    case "息伤":applyDraw(g,atom.draw(p.seat,Math.min(5,p.maxHp-p.hp)));break;
     case "据守":offer(g,actor,name,[drawN(actor,3),job(actor,"翻面")]);break;
     case "崩坏":
       if(!others(g,p).some(t=>p.hp>t.hp))break;

@@ -1,3 +1,4 @@
+import {announceSkill,applyFlag,debitOwned} from "./apply.ts";
 import {atom} from "./commands.ts";
 import type {Effect,Game,GameEvent,Option,Player} from "../model.ts";
 import type {DelayProgram,Reuse,Clear} from "../skill-dsl/delays.ts";
@@ -7,8 +8,8 @@ import {availableDelay,clearFor,delayById,delayKind,discardOrigin,finishMark,iss
   judgeOpening,reuseFor,rewardMiss,startMark,ticketMark} from "../skill-dsl/delay-book.ts";
 import {catalog} from "../generated.ts";
 import {commit} from "../use.ts";
-import {def,detach,emit,pick,remove} from "../zones.ts";
-import {discard,hand,move,trash} from "../movement.ts";
+import {def,emit,pick,remove} from "../zones.ts";
+import {hand,move,trash} from "../movement.ts";
 import {attackRange,canDuel,distance} from "../rules.ts";
 import {allowed,canTake} from "../ruleset/permissions.ts";
 import {forbidden} from "../abilities/filters.ts";
@@ -26,7 +27,7 @@ function ready(g:Game,p:Player,a:DelayProgram){
 }
 function announce(g:Game,a:DelayProgram,actor:number,branchId:string){
   const origin={versionKey:a.versionKey,skillId:a.key.slice(a.versionKey.length+1),sourceId:"printed" as const,branchId};
-  emit(g,{type:"skill",actor,name:a.title,origin});
+  announceSkill(g,atom.announce(actor,a.title,origin));
 }
 function eligibleTargets(g:Game,a:Reuse,actor:number,card:number){
   const p=g.players[actor],face=g.scenario.cards.find(c=>c.name===a.play[1]);
@@ -115,10 +116,10 @@ export function clearDelay(g:Game,actor:number,card:number,seq:number){
   const a=clearFor(g.players[actor]?.general?.versionKey);
   if(!a||g.sequence!==seq||g.delayAttack||!reachableDelays(g,actor).includes(card))return false;
   const target=g.turn.seat,depth=g.stack.length;
-  g.turn.flags.push(startMark(a,actor));
+  applyFlag(g,atom.flag(startMark(a,actor)));
   announce(g,a,actor,a.play[2]);
   g.stack.push({kind:"delayAction",program:a.id,actor,stage:"finish",seq});
-  discard(g,card,detach(g,g.players[target],card));
+  debitOwned(g,target,card);
   emit(g,{type:"take",actor,target,card,obtain:false});
   const attack=launchAfterClear(g,a,actor,target);
   g.delayAttack={program:a.id,owner:actor,target,card,seq,turn:g.turn.number,depth,hits:0,launched:!!attack};
@@ -133,7 +134,7 @@ export function finishClear(g:Game,actor:number,seq:number){
   g.delayResult={attack:r,limit:g.applied?.length??0,start,stop:start,draw:0,expired};
   delete g.delayAttack;
   if(expired)return true;
-  g.turn.flags.push(finishMark(a,actor));
+  applyFlag(g,atom.flag(finishMark(a,actor)));
   const count=rewardMiss(a,r.hits);
   if(count){
     announce(g,a,actor,a.after[3]);

@@ -1,3 +1,5 @@
+import {applyFlag} from "../atomic/apply.ts";
+import {atom} from "../atomic/commands.ts";
 import type { Seat } from "../cards.ts";
 import type { Game,Player,Use } from "../model.ts";
 import { has } from "./loadout.ts";
@@ -75,7 +77,7 @@ export function rage(g:Game,e:Rage) {
       break;
     case "神愤":{
       charge(g,p,6,actor);
-      g.turn.flags.push(name);
+      applyFlag(g,atom.flag(name));
       announce(g,actor,name);
       // Finish each pass around the table, including nested reactions,
       // before inspecting any cards for the next pass.

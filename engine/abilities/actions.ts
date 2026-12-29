@@ -1,3 +1,4 @@
+import {applyFlag} from "../atomic/apply.ts";
 import {atom} from "../atomic/commands.ts";
 import { wonClash } from "./seizure.ts";
 import { tactics } from "./endurance.ts";
@@ -174,7 +175,7 @@ export function runTalent(g:Game,e:TalentJob) {
       break;
     }
     case "负伤":
-      if(g.turn.seat===actor)for(let i=0;i<e.points;i++)g.turn.flags.push("奇谋");
+      if(g.turn.seat===actor)for(let i=0;i<e.points;i++)applyFlag(g,atom.flag("奇谋"));
       break;
     case "强袭":{
       const options:Option[]=[];

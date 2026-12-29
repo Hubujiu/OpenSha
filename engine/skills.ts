@@ -1,3 +1,4 @@
+import {applyFlag} from "./atomic/apply.ts";
 import {atom} from "./atomic/commands.ts";
 import {activateGift} from "./atomic/gifts.ts";
 import {activateField} from "./atomic/fields.ts";
@@ -53,7 +54,7 @@ export function stars(g: Game, e: Extract<Effect, { kind: "stars" }>) {
     }
   }
   if (!remaining.length) {
-    if(e.repeat && !top.length && bottom.length)g.turn.flags.push("尽置底");
+    if(e.repeat && !top.length && bottom.length)applyFlag(g,atom.flag("尽置底"));
     for (const card of [...top].reverse()) {
       remove(g.resolving,card);
       move(g,card,table,deck);

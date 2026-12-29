@@ -1,11 +1,11 @@
+import {applyFlag,discardOwned} from "../atomic/apply.ts";
 import {atom} from "../atomic/commands.ts";
 /** Four-suit commitment shared by a personal sacrifice and a private
  * two-hand inspection. All material is selected before the first loss. */
 import type { Seat } from "../cards.ts";
 import type { Game,Player,Option,Effect } from "../model.ts";
 import { has,publicName,seatOrder } from "../rules.ts";
-import { discard } from "../movement.ts";
-import { detach,emit,pick } from "../zones.ts";
+import {pick} from "../zones.ts";
 import { spendOnce } from "./filters.ts";
 import { privateHand } from "./inspection.ts";
 import { witness } from "./patterns.ts";
@@ -26,8 +26,7 @@ function debit(g:Game,owner:Player,other:Player,cards:readonly number[]) {
   const seen=new Set<Seat>();
   for(const card of cards){
     const p=owner.hand.includes(card)?owner:other;
-    discard(g,card,detach(g,p,card,!seen.has(p.seat)));
-    emit(g,{type:"discard",actor:p.seat,card});
+    discardOwned(g,p.seat,card,!seen.has(p.seat));
     seen.add(p.seat);
   }
 }
@@ -39,7 +38,7 @@ function chooseSuits(g:Game,p:Player,target:Seat,cards:readonly number[]){
     const own=cards.filter(id=>p.hand.includes(id));
     witness(g,{skill:"魄袭",actor,target,cards,picked:own,face:"",bonus:own.length});
     if(!own.length)g.stack.push(atom.loseMaxHp(actor,1));
-    if(own.length===1)g.turn.flags.push("魄袭停牌");
+    if(own.length===1)applyFlag(g,atom.flag("魄袭停牌"));
     if(own.length===3)g.stack.push(healOne(actor));
     if(own.length===4)g.stack.push(drawN(actor,4));
     debit(g,p,t,cards);

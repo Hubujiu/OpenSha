@@ -1,3 +1,5 @@
+import {announceSkill,applyDraw,applyFlag,applyHeal} from "./atomic/apply.ts";
+import {atom} from "./atomic/commands.ts";
 import {eventRules,startEvent,turnBonus} from "./atomic/events.ts";
 import {recoveryBonus,responseCount} from "./atomic/queries.ts";
 import {fieldAfterUse,observeCard} from "./atomic/fields.ts";
@@ -35,14 +37,13 @@ import { adapt,isLord } from "./contest/events.ts";
 import { guardTarget } from "./traits.ts";
 import { doubleDodge,eligible,printed } from "./abilities/filters.ts";
 import { bow } from "./abilities/reactions.ts";
-import { heal } from "./damage.ts";
 import { useTimings } from "./model.ts";
 import type { Effect, Game, Option, Use } from "./model.ts";
 import { extraSlash, slashBudget, seatOrder, has, item } from "./rules.ts";
 import { blocksRaid,openRaid } from "./abilities/invasion.ts";
 import { dispatch } from "./triggers.ts";
 import { listens,resolveQuery } from "./ruleset/core.ts";
-import { def, detach, draw, emit, equip, pick, remove, takeTop, trace } from "./zones.ts";
+import {def,detach,emit,equip,pick,remove,takeTop,trace} from "./zones.ts";
 
 function targets(g: Game, u: Use) {
   const e = def(g, u).effect;
@@ -81,7 +82,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
       !input.materials && heartStrike(g,p,card)){
     u.unanswerable=true;
     counted=false;
-    emit(g,{type:"skill",actor,name:"武神"});
+    announceSkill(g,atom.announce(actor,"武神"));
   }
   if (e.kind === "attack" && e.limited && g.turn.seat === actor) {
     const price=physical.length>1?physical:physical[0];
@@ -100,9 +101,9 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
       u.bonus=(u.bonus??0)+1;
     if(g.scenario.contest==="stratagem" && g.turn.flags.includes("蓄锐") && !g.turn.flags.includes("已蓄锐")) {
       u.empowered=true;
-      g.turn.flags.push("已蓄锐");
+      applyFlag(g,atom.flag("已蓄锐"));
     }
-    if (g.turn.phase === "play") g.turn.flags.push("usedAttack");
+    if (g.turn.phase === "play") applyFlag(g,atom.flag("usedAttack"));
   }
   const silver = payer !== g.turn.seat && item(g,owner,"weapon") === "银月枪" && physical.length > 0 &&
     physical.every(id => (prepaid || owner.hand.includes(id)) && isBlack(printed(g,owner,id)));
@@ -157,7 +158,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   for (const point of useTimings.slice(0, 2).reverse()) g.stack.push({ kind: "time", point, use: u });
   if(g.contest)adapt(g,owner,physical);
   if(g.scenario.training && has(owner,"急袭") && u.as==="顺手牵羊" && owner.fields?.includes(card))
-    emit(g,{type:"skill",actor,name:"急袭"});
+    announceSkill(g,atom.announce(actor,"急袭"));
   if(!prepaid)for (const id of physical) move(g,id,detach(g,owner,id,id===physical[0]),table);
   emit(g, { type: "play", actor, card, target: u.target, as: u.as, extra: u.extra });
   recordName(g,actor);
@@ -276,7 +277,7 @@ export function applyCard(g: Game, u: Use) {
   if (t.life === "dead") return;
   if (u.rescuing) {
     const bonus = recoveryBonus(t,p,isLord(g,t));
-    if (t.life === "dying") heal(g,t,(e.kind === "recover" ? e.amount + (u.bonus??0) : 1) + Number(bonus));
+    if (t.life === "dying") applyHeal(g,atom.heal(t.seat,(e.kind === "recover" ? e.amount + (u.bonus??0) : 1) + Number(bonus)));
     return;
   }
   if (u.judging) {
@@ -302,20 +303,20 @@ export function applyCard(g: Game, u: Use) {
       }
       break;
     }
-    case "recover": heal(g, t, e.amount+(u.bonus??0)); break;
+    case "recover": applyHeal(g,atom.heal(t.seat,e.amount+(u.bonus??0))); break;
     case "wine":
       if(u.extraDrink)g.turn.atlasWine=(g.turn.atlasWine??0)+1;
       else spend(g,"resolve");
       break;
     case "program": trace(g,{point:"卡牌效果",actor,card,target,as:u.as}); break;
-    case "draw": draw(g, t, e.amount); break;
+    case "draw": applyDraw(g,atom.draw(t.seat,e.amount)); break;
     case "invasion":
     case "challenge":
       if(u.insist)answer(g,{kind:"duel",actor:t.seat,source:actor,card,invasion:e.kind==="invasion"},null);
       else g.stack.push({ kind: "duel", source: actor, target: t.seat, card, invasion: e.kind === "invasion",
         needed: e.kind === "challenge" ? responseCount(p,"duel") : 1 });
       break;
-    case "massHeal": heal(g, t, 1); break;
+    case "massHeal": applyHeal(g,atom.heal(t.seat,1)); break;
     case "harvest":
       pick(g, t.seat, "五谷丰登", g.market.map(id => ({
         label: g.scenario.cards[id].name, card: id, priority: g.scenario.cards[id].name === "桃" ? 5 : 1,
@@ -335,10 +336,10 @@ export function applyCard(g: Game, u: Use) {
     }
     case "status":
       if(g.scenario.training && e.flag==="linked" && t.linked && has(t,"结营")){
-        emit(g,{type:"skill",actor:t.seat,name:"结营"});break;
+        announceSkill(g,atom.announce(t.seat,"结营"));break;
       }
       if(g.scenario.training && e.flag==="linked" && !t.linked && has(t,"谦节")){
-        emit(g,{type:"skill",actor:t.seat,name:"谦节"});break;
+        announceSkill(g,atom.announce(t.seat,"谦节"));break;
       }
       if (e.flag === "linked") statusChange(g,t,"chain",card);
       else t.faceDown = !t.faceDown;

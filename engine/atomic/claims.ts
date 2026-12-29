@@ -1,3 +1,4 @@
+import {announceSkill,applyDraw,claimProcessing,discardOwned} from "./apply.ts";
 import {atom} from "./commands.ts";
 import type {Game,Player,DamageEffect,Option} from "../model.ts";
 import type {ClaimProgram,Reclaim,Contrast,Redirect} from "../skill-dsl/claims.ts";
@@ -6,8 +7,7 @@ import {reclaimFor,contrastFor,redirectFor,claimById,openingCounts,drawInterval,
   from "../skill-dsl/claim-book.ts";
 import {has} from "../abilities/loadout.ts";
 import {label,targetOption} from "../abilities/jobs.ts";
-import {detach,draw,emit,pick,remove} from "../zones.ts";
-import {discard,receive,table} from "../movement.ts";
+import {pick} from "../zones.ts";
 
 export type DamageTicket={owner:number;id:number;amount:number;source:number|null;index:number;cards:readonly number[]};
 export type TicketUse={owner:number;id:number;reason:"accept"|"decline"|"empty"|"dead"|"suppressed"};
@@ -27,8 +27,8 @@ const otherHands=(g:Game,p:Player)=>g.players.filter(t=>t!==p&&t.life==="alive"&
 const printed=(g:Game,p:Player)=>p.hand.map(id=>claimSuits.indexOf(g.scenario.cards[id].suit));
 function announce(g:Game,a:ClaimProgram,owner:number,stage:string,choice:number,branch=""){
   if(!entitled(g,g.players[owner],a)||g.claimReceipt)throw Error("Invalid claim receipt");
-  if(branch)emit(g,{type:"skill",actor:owner,name:a.title,origin:{versionKey:a.versionKey,
-    skillId:a.key.slice(a.versionKey.length+1),sourceId:"printed",branchId:branch}});
+  if(branch)announceSkill(g,atom.announce(owner,a.title,{versionKey:a.versionKey,
+    skillId:a.key.slice(a.versionKey.length+1),sourceId:"printed",branchId:branch}));
   g.claimReceipt={owner,id:a.id,stage,choice,branch,seq:g.sequence};
 }
 function holds(g:Game,owner:number,id:number){
@@ -100,8 +100,8 @@ function claimMaterials(g:Game,a:Reclaim,p:Player,e:ClaimStep){
       throw Error("Expired recovery or partial materials");
     consumeTicket(g,actor,t.id,"accept");announce(g,a,actor,e.stage,e.draw,a.draw[3]);
     g.stack.push(step(a,actor,{stage:"debitOffer"}));
-    for(const id of cards){remove(g.resolving,id);receive(g,p,id,table);}
-    if(e.draw)draw(g,p,e.draw);
+    for(const id of cards){claimProcessing(g,p.seat,id,"required");}
+    if(e.draw)applyDraw(g,atom.draw(p.seat,e.draw));
     return;
   }
   const value=debitMeter(a,n);
@@ -117,7 +117,7 @@ function claimMaterials(g:Game,a:Reclaim,p:Player,e:ClaimStep){
 function discardGroup(g:Game,p:Player,ids:readonly number[]){
   if(!ids.length||new Set(ids).size!==ids.length||ids.some(id=>!p.hand.includes(id)))throw Error("Invalid suit payment");
   for(const card of ids){
-    discard(g,card,detach(g,p,card,card===ids[0]));emit(g,{type:"discard",actor:p.seat,card});
+    discardOwned(g,p.seat,card,card===ids[0]);
   }
 }
 export function offerComparison(g:Game,p:Player){

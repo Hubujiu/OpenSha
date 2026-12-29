@@ -1,3 +1,4 @@
+import {announceSkill,applyDraw,applyFlag} from "./apply.ts";
 import {atom} from "./commands.ts";
 import type {Game,GameEvent,Option,Player,Use} from "../model.ts";
 import type {Suit} from "../cards.ts";
@@ -5,11 +6,11 @@ import {isBlack} from "../cards.ts";
 import type {Branch,Family,ReactionProgram,Test,Cancel,Restriction} from "../skill-dsl/reactions.ts";
 import {canResolve,distinctStep,drawBranch,familyFlag,mirrorEvent,originalSet,pointBranch,reactionById,
   reactionFor,restricted,suitBranch} from "../skill-dsl/reaction-book.ts";
-import {discardOne,drawN,label,omit,targetOption,wounds} from "../abilities/jobs.ts";
+import {label,omit,targetOption} from "../abilities/jobs.ts";
 import {has} from "../abilities/loadout.ts";
 import {printed} from "../abilities/filters.ts";
 import {canTake} from "../ruleset/permissions.ts";
-import {def,draw,emit,pick} from "../zones.ts";
+import {def,pick} from "../zones.ts";
 
 export type Relation={id:number;actor:number;target:number};
 export type SuitTrack={actor:number;program:number;turn:number;last:number;suits:Suit[];pending:number[]};
@@ -32,7 +33,7 @@ function ready(g:Game,p:Player,a:ReactionProgram){
 function announce(g:Game,actor:number,a:ReactionProgram,branchId:string,manual=true){
   const {versionKey,key,title}=a;
   if(manual&&g.reactionNotice!==undefined)throw Error("Repeated reaction announcement");
-  emit(g,{type:"skill",actor,name:title,origin:{versionKey,skillId:key.slice(versionKey.length+1),sourceId:"printed",branchId}});
+  announceSkill(g,atom.announce(actor,title,{versionKey,skillId:key.slice(versionKey.length+1),sourceId:"printed",branchId}));
   if(manual)g.reactionNotice=g.sequence;
 }
 function relation(g:Game,actor:number){
@@ -65,10 +66,10 @@ function reflect(g:Game,p:Player,a:ReactionProgram,event:GameEvent){
   if(a.on!=="opening"||!ready(g,p,a)||!actual(g,event)||(event.type!=="damage"&&event.type!=="heal"))return;
   const r=relation(g,p.seat),stamp=a.key+"/"+event.seq;
   if(r?.id!==a.id||!mirrorEvent(p.seat,r.target,event.actor,g.turn.flags.includes(stamp)))return;
-  g.turn.flags.push(stamp);
+  applyFlag(g,atom.flag(stamp));
   const harmful=event.type==="damage";
   announce(g,p.seat,a,a.cues[harmful?1:2],false);
-  g.stack.push(harmful?wounds(null,p.seat,event.amount):atom.heal(p.seat,event.amount));
+  g.stack.push(harmful?atom.damage(null,p.seat,event.amount,"normal",false):atom.heal(p.seat,event.amount));
 }
 
 function checkPoint(g:Game,p:Player,a:Test,event:GameEvent,accept?:boolean){
@@ -84,7 +85,7 @@ function checkPoint(g:Game,p:Player,a:Test,event:GameEvent,accept?:boolean){
       {label:"判定",priority:2,steps:[issue(true)]},{label:"放弃",steps:[issue(false)]}]);
     return;
   }
-  g.turn.flags.push(stamp);
+  applyFlag(g,atom.flag(stamp));
   if(accept){
     announce(g,actor,a,a.check[2]);
     if(g.drawPile.length||g.discardPile.length)
@@ -122,10 +123,10 @@ function restrictSource(g:Game,p:Player,a:Restriction,event:GameEvent,family?:Fa
     return;
   }
   if(family!==null&&!options.includes(family))throw Error("Unknown category");
-  g.turn.flags.push(stamp);
+  applyFlag(g,atom.flag(stamp));
   if(family!==null){
     const flag=familyFlag(a,event.turn,event.source,family);
-    if(!g.turn.flags.includes(flag))g.turn.flags.push(flag);
+    if(!g.turn.flags.includes(flag))applyFlag(g,atom.flag(flag));
     announce(g,actor,a,family);
   }
 }
@@ -188,14 +189,14 @@ function resolve(g:Game,p:Player,a:ReactionProgram,b:Branch,choice:Choice){
   if(op[0]==="draw"){
     const reward=drawBranch(b,target===relation(g,actor)?.target);
     announce(g,actor,a,reward.cue);
-    g.stack.push(drawN(target,reward.count));
+    g.stack.push(atom.draw(target,reward.count));
   }else if(op[0]==="damage"){
     announce(g,actor,a,b[0]);
     g.stack.push(atom.damage(actor,target,op[2],"normal",false));
   }else{
     if(card===undefined)throw Error("Missing discard choice");
     announce(g,actor,a,b[0]);
-    g.stack.push(target===actor&&card!==null&&p.hand.includes(card)?discardOne(actor,card):
+    g.stack.push(target===actor&&card!==null&&p.hand.includes(card)?atom.discard(actor,card):
       {kind:"take",actor,target,card,obtain:false});
   }
 }
@@ -270,7 +271,7 @@ export function runReaction(g:Game,e:ReactionStep){
       for(const op of a.body)switch(op[0]){
         case "cancel":g.stack.splice(pos,1);break;
         case "announce":announce(g,actor,a,op[1]);break;
-        case "draw":draw(g,p,op[2]);break;
+        case "draw":applyDraw(g,atom.draw(p.seat,op[2]));break;
       }
       return;
     }

@@ -1,10 +1,12 @@
+import {announceSkill,applyDraw} from "./apply.ts";
+import {atom} from "./commands.ts";
 import type {Game,Action,Use,Player,Option} from "../model.ts";
 import type {Slot} from "../cards.ts";
 import type {StagedProgram,Deferred,Equip,Extend} from "../skill-dsl/staged.ts";
 import type {Aim} from "../skill-dsl/staged-book.ts";
 import {adjusted,rewardRank,dueAt,vacancies,pendingAfter,contracted,firstUse,consumeAim,nextAim,damageReward,
   stagedAt,equipFor,deferredFor,extendFor} from "../skill-dsl/staged-book.ts";
-import {emit,pick,def,draw} from "../zones.ts";
+import {emit,pick,def} from "../zones.ts";
 import {gear,hand,table} from "../movement.ts";
 import {distance,playChoices,publicName,has} from "../rules.ts";
 import {commit,zoneOptions} from "../use.ts";
@@ -43,8 +45,8 @@ function permitted(g:Game,i:number,a:StagedProgram){
 }
 function publish(g:Game,actor:number,a:StagedProgram,branchId:string){
   if(!permitted(g,actor,a))throw Error("Expired program");
-  emit(g,{type:"skill",actor,name:a.title,...(g.scenario.identity?{origin:{versionKey:a.versionKey,
-    skillId:a.key.slice(a.versionKey.length+1),sourceId:"printed" as const,branchId}}:{})});
+  announceSkill(g,atom.announce(actor,a.title,g.scenario.identity?{versionKey:a.versionKey,
+    skillId:a.key.slice(a.versionKey.length+1),sourceId:"printed" as const,branchId}:undefined));
 }
 function menu(g:Game,a:StagedProgram,seat:number,title:string,rows:Option[],cancel=false){
   if(!owner(g,g.players[g.turn.seat],a)||!rows.length||g.players[seat]?.life!=="alive")throw Error("Invalid stage");
@@ -236,7 +238,7 @@ export function settleUse(g:Game,w:PhaseWindow,seq:number,damage:number){
   if(!a||!phaseActive(g,w,a.versionKey)||w.useSeq!==seq||w.settled)return false;
   const amount=damageReward(a,damage,!!w.settled);
   w.settled=true;
-  if(amount)draw(g,g.players[w.actor],amount);
+  if(amount)applyDraw(g,atom.draw(w.actor,amount));
   return true;
 }
 export function stagedPhase(g:Game,p:Player,phase:"start"|"play"|"end"|"finish"){

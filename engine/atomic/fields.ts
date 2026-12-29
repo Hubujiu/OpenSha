@@ -1,14 +1,15 @@
+import {announceSkill,applyDraw,applyFlag,debitOwned} from "./apply.ts";
 import {atom} from "./commands.ts";
 import type {Game,Option,Phase,Player} from "../model.ts";
 import type {Collection,FieldProgram,Threshold} from "../skill-dsl/fields.ts";
 import {allowedGrant,canSwap,collection,fieldById,grantFor,readyThreshold,thresholdFor,uniqueCards} from "../skill-dsl/field-book.ts";
 import {has} from "../abilities/loadout.ts";
-import {drawN,label,omit,owned,targetOption,wounds} from "../abilities/jobs.ts";
+import {label,omit,owned,targetOption} from "../abilities/jobs.ts";
 import {releaseCard,swapDeposits} from "../abilities/deposits.ts";
 import {spendOnce} from "../abilities/filters.ts";
 import {publicName} from "../rules.ts";
 import {attached,deck,discard,move,table} from "../movement.ts";
-import {def,detach,draw,emit,pick,randomIndex,remove,takeTop} from "../zones.ts";
+import {def,detach,emit,pick,randomIndex,remove,takeTop} from "../zones.ts";
 import {observePublished} from "./history.ts";
 
 type Stage=
@@ -37,7 +38,7 @@ function cue(g:Game,actor:number,a:FieldProgram,branchId:string,derived=false){
   const skill=derived&&a.form==="threshold"?a.grant:a;
   const skillId=skill.key.slice(versionKey.length+1);
   const sourceId=derived?a.key.slice(versionKey.length+1) as `sk-${number}`:"printed";
-  emit(g,{type:"skill",actor,name:skill.title,origin:{versionKey,skillId,sourceId,branchId}});
+  announceSkill(g,atom.announce(actor,skill.title,{versionKey,skillId,sourceId,branchId}));
 }
 function put(g:Game,p:Player,card:number,from:number,reveal=false){
   move(g,card,from,table);
@@ -62,7 +63,7 @@ export function collectAfterEvade(g:Game,actor:number,seq:number,dodger:number,a
   if(g.prompt||seq!==g.sequence||evasionOwner(g,dodger)!==actor)return false;
   const p=g.players[actor],a=collection(p.general?.versionKey);
   if(a?.listen[0]!=="evade")return false;
-  g.turn.flags.push(a.listen[2]+seq);
+  applyFlag(g,atom.flag(a.listen[2]+seq));
   if(!accept)return false;
   const card=takeTop(g);
   if(card===null)return false;
@@ -107,8 +108,8 @@ export function releaseAllowance(g:Game,actor:number,revision:number,card:number
   const {p,a,top,r}=x;
   g.stack[g.stack.length-1]={...top,fieldDone:[...top.fieldDone??[],a.id]};
   if(card===null)return false;
-  discard(g,card,detach(g,p,card));
-  g.turn.flags.push(r[4][1]);
+  debitOwned(g,p.seat,card);
+  applyFlag(g,atom.flag(r[4][1]));
   cue(g,actor,a,r[3]);
   return true;
 }
@@ -120,8 +121,8 @@ export function releaseAll(g:Game){
   p.fields=[];
   for(const id of cards)discard(g,id,attached(p.seat));
   cue(g,p.seat,a,r[2]);
-  draw(g,p,r[3][1]*cards.length);
-  for(const _ of cards)g.turn.flags.push(r[4][1]);
+  applyDraw(g,atom.draw(p.seat,r[3][1]*cards.length));
+  for(const _ of cards)applyFlag(g,atom.flag(r[4][1]));
 }
 
 // Counts, reservations and confirmation are all rechecked against the
@@ -178,9 +179,9 @@ function point(g:Game,p:Player,a:Collection,e:Extract<FieldStep,{stage:"point"|"
     pick(g,actor,a.title,[{label:a.deposit[2],priority:2,steps:[{...e,stage:"accept"}]},omit]);
     return;
   }
-  g.turn.flags.push(key);
+  applyFlag(g,atom.flag(key));
   cue(g,actor,a,a.cue);
-  draw(g,p,a.listen[2]);
+  applyDraw(g,atom.draw(p.seat,a.listen[2]));
   if(!p.hand.length)return;
   g.pendingField={actor,seq:g.sequence,id:a.id};
   pick(g,actor,prompt(a.title,"选择手牌"),p.hand.map(card=>({card,label:label(g,card),steps:[
@@ -231,7 +232,7 @@ function prepare(g:Game,p:Player,a:Threshold){
     pick(g,actor,a.title,opts);
   }else{
     cue(g,actor,a,r[2]);
-    g.stack.push(step(a,actor,{stage:"exchange",given:[],taken:[]}),drawN(actor,p.fields!.length*r[1]));
+    g.stack.push(step(a,actor,{stage:"exchange",given:[],taken:[]}),atom.draw(actor,p.fields!.length*r[1]));
   }
 }
 function complete(g:Game,p:Player,a:Threshold){
@@ -245,7 +246,7 @@ function reward(g:Game,p:Player,a:Threshold,choice:"draw"|"heal"){
   complete(g,p,a);
   cue(g,p.seat,a,op[3]);
   if(op[0]==="heal")g.stack.push(atom.heal(p.seat,op[1]));
-  else draw(g,p,op[1]);
+  else applyDraw(g,atom.draw(p.seat,op[1]));
 }
 function exchange(g:Game,p:Player,a:Threshold,e:Extract<FieldStep,{stage:"exchange"}>){
   if(a.reward[0]!=="drawPer"||!threshold(g,p,a))throw Error("Expired exchange");
@@ -296,15 +297,15 @@ function useGrant(g:Game,p:Player,a:Threshold,e:Extract<FieldStep,{stage:"grant"
   if(activeField(g,p)!==b.key||!p.fields!.includes(card)||t?.life!=="alive"||
     (op[0]==="discardBoard"?(e.discard===undefined||e.discard===card||!board(t).includes(e.discard)):e.discard!==undefined))
     throw Error("Expired payment");
-  if(b.limit==="phase")g.turn.flags.push(b.key);
+  if(b.limit==="phase")applyFlag(g,atom.flag(b.key));
   if(op[0]==="discardBoard")cue(g,actor,a,op[1],true);
-  if(b.pay[1]==="direct")discard(g,card,detach(g,p,card));
+  if(b.pay[1]==="direct")debitOwned(g,p.seat,card);
   else{releaseCard(g,p,card);remove(g.resolving,card);discard(g,card,table);}
   if(op[0]==="draw"){
-    draw(g,t,op[1]);
+    applyDraw(g,atom.draw(t.seat,op[1]));
     const strike=t.hand.length>p.hand.length;
     cue(g,actor,a,strike?op[3][3]:op[2],true);
-    if(strike)g.stack.push(wounds(actor,target,op[3][2]));
+    if(strike)g.stack.push(atom.damage(actor,target,op[3][2],"normal",false));
   }else g.stack.push({kind:"take",actor,target,card:e.discard!,obtain:false});
 }
 

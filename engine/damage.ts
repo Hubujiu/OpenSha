@@ -1,3 +1,5 @@
+import {applyFlag} from "./atomic/apply.ts";
+import {atom} from "./atomic/commands.ts";
 import {bindDamage} from "./atomic/counters.ts";
 import {issueTicket} from "./atomic/claims.ts";
 import {countDealt} from "./atomic/phase-costs.ts";
@@ -96,7 +98,7 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
   let amount = resolveQuery(g,event,0,255);
   const charged="破阵-"+e.source;
   if(g.contest?.bonus===2 && amount && e.slash && !e.propagated && !g.turn.flags.includes(charged)){
-    g.turn.flags.push(charged);
+    applyFlag(g,atom.flag(charged));
     amount++;
   }
   if(g.sky)amount=weatherDamage(g,p.seat,amount,e.nature);

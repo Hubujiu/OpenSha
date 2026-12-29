@@ -1,3 +1,4 @@
+import {applyFlag} from "../atomic/apply.ts";
 import {atom} from "../atomic/commands.ts";
 import type { CardId,Seat } from "../cards.ts";
 import type { Effect,Game,Judge,Option,Player } from "../model.ts";
@@ -104,7 +105,7 @@ function decide(g:Game,p:Player,skill:EnduranceDecision){
     if(skill==="制衡" || skill==="完杀"){
       if(g.turn.seat!==p.seat || g.turn.phase!=="play" ||
           (skill==="制衡"?g.turn.flags.includes(playName(skill)):p.finalBlow))throw Error("Unavailable endurance");
-      if(skill==="制衡")g.turn.flags.push(playName(skill));
+      if(skill==="制衡")applyFlag(g,atom.flag(playName(skill)));
       else p.finalBlow=true;
     }
     p.endurance=p.endurance!-1;

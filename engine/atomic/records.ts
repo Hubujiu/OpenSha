@@ -1,3 +1,5 @@
+import {announceSkill,applyDraw,discardOwned} from "./apply.ts";
+import {atom} from "./commands.ts";
 import {plans,byId,recordFor,scheduleOp} from "../skill-dsl/record-book.ts";
 import type {Program} from "../skill-dsl/record-book.ts";
 import {inIdentityPool} from "../../content/identity-pool.ts";
@@ -6,9 +8,9 @@ import type {RecordChoice} from "../skill-dsl/records.ts";
 import {has} from "../abilities/loadout.ts";
 import {label,owned,targetOption} from "../abilities/jobs.ts";
 import {allowed,canTake,permissions} from "../ruleset/permissions.ts";
-import {def,detach,draw,emit,pick,randomIndex} from "../zones.ts";
+import {def,detach,emit,pick,randomIndex} from "../zones.ts";
 import {commit} from "../use.ts";
-import {discard,receive} from "../movement.ts";
+import {receive} from "../movement.ts";
 import {statusChange} from "../status.ts";
 
 export type Hit={seq:number;actor:number;source:number|null;amount:number};
@@ -126,8 +128,8 @@ export function recordedReply(g:Game,e:RecordReply){
   for(const op of a.record[6]){
     switch(op[0]){
       case "announce":
-        emit(g,{type:"skill",actor,name:a.title,origin:{versionKey:a.versionKey,
-          skillId:a.key.slice(a.versionKey.length+1),sourceId:"printed",branchId:op[1]}});break;
+        announceSkill(g,atom.announce(actor,a.title,{versionKey:a.versionKey,
+          skillId:a.key.slice(a.versionKey.length+1),sourceId:"printed",branchId:op[1]}));break;
       case "sampleOwned":{
         const pool=obtainable(g,actor,target);
         if(!pool.length)throw Error("Unpayable sample");
@@ -186,8 +188,7 @@ export function settleOrder(g:Game,e:OrderStep){
           steps:[{...e,selected:[...e.selected,card]}]})));return;
     }
     for(const card of e.selected){
-      discard(g,card,detach(g,p,card,card===e.selected[0]));
-      emit(g,{type:"discard",actor,card});
+      discardOwned(g,p.seat,card,card===e.selected[0]);
     }
     return;
   }
@@ -207,7 +208,7 @@ export function settleOrder(g:Game,e:OrderStep){
   if(stage==="wait")throw Error("Wrong order boundary");
   journal(g).orders=g.recordJournal!.orders!.flatMap(o=>o!==order?[o]:stage==="first"?[{...o,ownDone:true}]:[]);
   const delta=expired?0:handDelta(p.hand.length,target.hand.length,action[3]),start=g.transfers.length;
-  if(delta>0)draw(g,target,delta);
+  if(delta>0)applyDraw(g,atom.draw(target.seat,delta));
   journal(g).settled=[...g.recordJournal?.settled??[],{target:target.seat,orderTurn:order.turn,turn:g.turn.number,closing:g.turn.seat,
     start,stop:g.transfers.length,delta,expired}];
   if(delta<0)g.stack.push({kind:"handOrder",id,actor:target.seat,stage:"pay",count:-delta,selected:[]});

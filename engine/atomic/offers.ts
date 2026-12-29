@@ -4,15 +4,15 @@ import type {Offer} from "../skill-dsl/offers.ts";
 import {attackName,branchOf,distinctFamily,inspected,offerAt,offerById,offerFor,offersFor,rangeFlag} from "../skill-dsl/offer-book.ts";
 import {inIdentityPool} from "../../content/identity-pool.ts";
 import {has} from "../abilities/loadout.ts";
-import {discardOne,label,omit,owned,targetOption} from "../abilities/jobs.ts";
+import {label,omit,owned,targetOption} from "../abilities/jobs.ts";
 import {cost,payment} from "../abilities/payment.ts";
 import {canDuel,publicName,seatOrder,threatens} from "../rules.ts";
 import {allowed,canTake} from "../ruleset/permissions.ts";
 import {forbidden} from "../abilities/filters.ts";
-import {applyLoss,discardOwned} from "./apply.ts";
+import {applyLoss,discardOwned,applyFlag,announceSkill,applyDraw} from "./apply.ts";
 import {commit} from "../use.ts";
 import {statusChange} from "../status.ts";
-import {draw,emit,pick} from "../zones.ts";
+import {emit,pick} from "../zones.ts";
 
 export type OfferTicket={source:number;target:number;turn:number;cost:number};
 export type OfferReceipt=OfferTicket&{branch:number;gear:number;drawStart:number;drawEnd:number;drawAvailable:number;drawn:number;hitIndex:number};
@@ -124,7 +124,7 @@ function group(g:Game,a:Offer,e:OfferStep){
   const {actor,cards:seats}=e;
   if(!validGroup(g,a,actor,seats))throw Error("Invalid closing selection");
   if(e.stage==="confirm"){
-    g.turn.flags.push(a.key);
+    applyFlag(g,atom.flag(a.key));
     if(seats.length)settle(g,a,e,null);
     return;
   }
@@ -178,7 +178,7 @@ export function chargeFamily(g:Game,a:Offer,actor:number,revision:number,target:
     actor===target||g.players[target]?.life!=="alive"||new Set(cards).size!==cards.length)return false;
   const ids=pool(g,g.players[actor],a);
   if(cards.some(id=>!ids.includes(id)))return false;
-  if(a.limit==="phase")g.turn.flags.push(a.key);
+  if(a.limit==="phase")applyFlag(g,atom.flag(a.key));
   requestFamily(g,a,{...start(a,actor,target),cards});
   return true;
 }
@@ -223,10 +223,10 @@ function pay(g:Game,a:Offer,e:OfferStep){
     if(cards.length||g.stack.at(-1)?.kind!=="resume"||g.contest||g.inspection)throw Error("Invalid inspection frame");
     g.inspection={actor,target,id:a.id,turn:g.turn.number,depth:g.stack.length};
   }else if(cards.length!==1||!pool(g,p,a).includes(cards[0]))throw Error("Invalid offer price");
-  if(a.limit==="phase")g.turn.flags.push(a.key);
+  if(a.limit==="phase")applyFlag(g,atom.flag(a.key));
   if(a.spend==="hp")return applyLoss(g,atom.loseHp(actor,1));
   if(a.response==="equipment")g.offerCost={source:actor,target,turn:g.turn.number,cost:cards[0]};
-  g.stack.push({...e,stage:"ask"},discardOne(actor,cards[0]));
+  g.stack.push({...e,stage:"ask"},atom.discard(actor,cards[0]));
 }
 function ticket(g:Game,a:Offer,e:OfferStep){
   const w=g.offerCost;
@@ -272,7 +272,7 @@ function settle(g:Game,a:Offer,e:OfferStep,card:number|null){
   for(const op of ops){
     switch(op[0]){
       case "announce":
-        emit(g,{type:"skill",actor,name:a.title,origin:{versionKey:a.versionKey,skillId:a.key.slice(a.versionKey.length+1),sourceId:"printed",branchId:op[1]}});
+        announceSkill(g,atom.announce(actor,a.title,{versionKey:a.versionKey,skillId:a.key.slice(a.versionKey.length+1),sourceId:"printed",branchId:op[1]}));
         break;
       case "turnOver":
         statusChange(g,t,"offerFlip",actor);
@@ -284,7 +284,7 @@ function settle(g:Game,a:Offer,e:OfferStep,card:number|null){
             g.stack.push(atom.draw(seat,n,["distribution",a.id]));
         }else{
           const drawStart=g.transfers.length,drawAvailable=g.drawPile.length+g.discardPile.length;
-          draw(g,op[1]==="source"?p:t,n);
+          applyDraw(g,atom.draw((op[1]==="source"?p:t).seat,n));
           if(receipt){
             const drawEnd=g.transfers.length,drawn=g.transfers.slice(drawStart,drawEnd).filter(m=>m.src===0&&m.dst===3+4*actor).length;
             g.offerProof={...receipt,branch:1,gear:card!+1,drawStart,drawEnd,drawAvailable,drawn,hitIndex:0};
@@ -297,7 +297,7 @@ function settle(g:Game,a:Offer,e:OfferStep,card:number|null){
         if(receipt)g.offerProof={...receipt,branch:2,gear:0,drawStart:0,drawEnd:0,drawAvailable:0,drawn:0,hitIndex:g.changes[target].length};
         g.stack.push(atom.damage(actor,target,op[1],"normal",false));break;
       case "distanceOne":{
-        g.turn.flags.push(rangeFlag(actor,target,g.turn.number));
+        applyFlag(g,atom.flag(rangeFlag(actor,target,g.turn.number)));
         anchor=g.scenario.cards.findIndex(c=>c.name==="杀");
         const face=g.scenario.cards[anchor];
         if(anchor<0||!allowed(g,actor,"@canUse",face)||forbidden(g,p,t,face,[]))return;
@@ -332,7 +332,7 @@ export function runOffer(g:Game,e:OfferStep){
         return settle(g,a,e,null);
       }
       if(!replyCards(g,a,e).includes(e.card))throw Error("Invalid payment");
-      g.stack.push({...e,stage:"paid"},discardOne(e.target,e.card));return;
+      g.stack.push({...e,stage:"paid"},atom.discard(e.target,e.card));return;
     case "inspect":case "paid":return settle(g,a,e,e.card);
   }
 }

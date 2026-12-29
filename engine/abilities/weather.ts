@@ -1,7 +1,9 @@
+import {announceSkill,discardOwned} from "../atomic/apply.ts";
+import {atom} from "../atomic/commands.ts";
 import type { Game,Option,Player } from "../model.ts";
 import type { Nature,Seat } from "../cards.ts";
-import { attached,deck,move,table,discard } from "../movement.ts";
-import { detach,emit,pick,takeTop } from "../zones.ts";
+import {attached,deck,move,table} from "../movement.ts";
+import {pick,takeTop} from "../zones.ts";
 import { has } from "./loadout.ts";
 import { matchCards } from "./deposits.ts";
 import { label,omit,targetOption } from "./jobs.ts";
@@ -23,7 +25,7 @@ export function openingStars(g:Game) {
       ids.push(card);
     }
     p.fields=ids;
-    emit(g,{type:"skill",name:"七星",actor:p.seat});
+    announceSkill(g,atom.announce(p.seat,"七星"));
     g.stack.push(matchCards(p.seat,"七星"));
   }
 }
@@ -58,10 +60,9 @@ export function forecast(g:Game,e:Forecast) {
       throw Error("Invalid star selection");
     const prev=g.sky??{owner:actor,wind:null,fog:[]};
     g.sky=name==="狂风"?{...prev,wind:targets[0]}:{...prev,fog:targets};
-    emit(g,{type:"skill",actor,name});
+    announceSkill(g,atom.announce(actor,name));
     for(const card of cards){
-      discard(g,card,detach(g,p,card));
-      emit(g,{type:"discard",actor,card});
+      discardOwned(g,p.seat,card);
     }
     return;
   }
@@ -89,7 +90,7 @@ export function weatherDamage(g:Game,t:Seat,amount:number,nature:Nature){
   if(!sky)return amount;
   const value=rule("weather",amount,nature==="thunder"?2:nature==="fire"?1:0,
     +(sky.wind===t),+sky.fog.includes(t));
-  if(value!==amount)emit(g,{type:"skill",actor:sky.owner,name:value?"狂风":"大雾"});
+  if(value!==amount)announceSkill(g,atom.announce(sky.owner,value?"狂风":"大雾"));
   return value;
 }
 

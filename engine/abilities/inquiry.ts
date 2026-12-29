@@ -1,3 +1,4 @@
+import {applyFlag} from "../atomic/apply.ts";
 import {atom} from "../atomic/commands.ts";
 import type { Game,Option,Player,Use } from "../model.ts";
 import { deck,processCard } from "../movement.ts";
@@ -18,7 +19,7 @@ export function ward(g:Game,p:Player,t:Player,u:Use) {
   const e=def(g,u).effect;
   if(e.kind!=="challenge" && !(e.kind==="attack" && e.aim==="other"))return false;
   const key="父荫-"+t.seat,seen=g.turn.flags.includes(key);
-  if(!seen)g.turn.flags.push(key);
+  if(!seen)applyFlag(g,atom.flag(key));
   if(!rule("firstWard",+seen,t.hand.length,p.hand.length))return false;
   announce(g,t.seat,"父荫");
   emit(g,{type:"immune",actor:t.seat,card:u.card,as:u.as});

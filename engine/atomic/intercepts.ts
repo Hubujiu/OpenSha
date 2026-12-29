@@ -1,3 +1,5 @@
+import {announceSkill,applyDraw,discardOwned} from "./apply.ts";
+import {atom} from "./commands.ts";
 import {catalogHero} from "../../content/hero-catalog.ts";
 import {inIdentityPool} from "../../content/identity-pool.ts";
 import type {Intercept,InterceptAt,HitGuard} from "../skill-dsl/intercepts.ts";
@@ -10,7 +12,7 @@ import {printed} from "../abilities/filters.ts";
 import {canTake} from "../ruleset/permissions.ts";
 import {distance} from "../rules.ts";
 import {discard} from "../movement.ts";
-import {detach,draw,emit,pick} from "../zones.ts";
+import {detach,emit,pick} from "../zones.ts";
 
 type Source=InterceptAt<"enhance"|"replace">;
 type Prepare=InterceptAt<"prepare">;
@@ -37,8 +39,8 @@ function active(g:Game,p:Player,a:Intercept){
   return has(p,a.key)&&p.withheld!==a.title;
 }
 function announce(g:Game,actor:number,a:Intercept,branchId:string){
-  emit(g,{type:"skill",actor,name:a.title,origin:{versionKey:a.versionKey,skillId:a.key.slice(a.versionKey.length+1),
-    sourceId:"printed",branchId}});
+  announceSkill(g,atom.announce(actor,a.title,{versionKey:a.versionKey,skillId:a.key.slice(a.versionKey.length+1),
+    sourceId:"printed",branchId}));
 }
 export function distanceCredit(g:Game,actor:number){
   const p=g.players[actor],a=interceptAt("distance",p.general?.versionKey);
@@ -95,8 +97,7 @@ export function acceptsBill(allowed:readonly number[],count:number,payment:reado
   return payment.length===count&&new Set(payment).size===count&&payment.every(c=>allowed.includes(c));
 }
 function drop(g:Game,actor:number,id:number){
-  discard(g,id,detach(g,g.players[actor],id));
-  emit(g,{type:"discard",actor,card:id});
+  discardOwned(g,actor,id);
 }
 export function settleBill(g:Game,h:DamageEffect,seq:number,payment:readonly number[]|null){
   const b=quoteHit(g,h);
@@ -177,7 +178,7 @@ export function runGate(g:Game,e:GateStep){
     const ticket:Gate={program:id,actor,turn};
     g.materialGate=ticket;
     if(!e.accept)return;
-    draw(g,p,a.body[0][1]);
+    applyDraw(g,atom.draw(p.seat,a.body[0][1]));
     announce(g,actor,a,a.body[1][1]);
     const cards=prices(g,p,a);
     if(!cards.length)return;

@@ -1,9 +1,10 @@
+import {claimProcessing} from "../atomic/apply.ts";
 import type { Seat } from "../cards.ts";
 import type { Game,Option,Player } from "../model.ts";
 import { has } from "./loadout.ts";
-import { deck,discard,move,processCard,receive,table } from "../movement.ts";
+import {deck,discard,move,processCard,table} from "../movement.ts";
 import { drawCount } from "../ruleset/core.ts";
-import { detach,emit,pick,remove,settle,takeTop } from "../zones.ts";
+import {detach,emit,pick,settle,takeTop} from "../zones.ts";
 import { drawN,flag,label,omit,others,show,targetOption } from "./jobs.ts";
 import { witness } from "./patterns.ts";
 
@@ -57,8 +58,7 @@ export function inspection(g:Game,e:Inspection) {
       witness(g,{skill:"涉猎",actor,target:actor,cards,picked,face:"",bonus:0});
       for(const id of cards){
         if(!picked.includes(id)){settle(g,id);continue}
-        remove(g.resolving,id);
-        receive(g,p,id,table);
+        claimProcessing(g,p.seat,id,"required");
       }
       break;
     }

@@ -1,3 +1,5 @@
+import {applyFlag} from "../atomic/apply.ts";
+import {atom} from "../atomic/commands.ts";
 import type { Seat } from "../cards.ts";
 import type { Game,Effect,Player,Use } from "../model.ts";
 import { has } from "./loadout.ts";
@@ -21,7 +23,7 @@ export function recordFamily(g:Game,p:Player,u:Use){
   const face=def(g,u),family=face.family==="延时"?"锦囊":face.family;
   const key="恃才-"+p.seat+"-"+family;
   if(g.turn.flags.includes(key))return false;
-  g.turn.flags.push(key);
+  applyFlag(g,atom.flag(key));
   return true;
 }
 export function afterUse(g:Game,u:Use) {
@@ -55,7 +57,7 @@ export function study(g:Game,e:Study){
     case "成略":{
       const n=p.yin?2:1;
       p.yin=!p.yin;
-      g.turn.flags.push(e.name);
+      applyFlag(g,atom.flag(e.name));
       announce(g,actor,e.name);
       g.stack.push({kind:"study",actor,name:"定色",count:3-n,cards:[]},drawN(actor,n));
       break;

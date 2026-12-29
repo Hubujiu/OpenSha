@@ -1,3 +1,4 @@
+import {applyFlag,debitOwned} from "./atomic/apply.ts";
 import {atom} from "./atomic/commands.ts";
 import {recordLoss} from "./atomic/records.ts";
 import {observeJudgment} from "./atomic/judgments.ts";
@@ -103,7 +104,7 @@ export function equip(g: Game, p: Player, slot: Slot, card: CardId) {
   if(p.disabled?.includes(slot))throw Error("Disabled equipment area");
   const old = p.equipment[slot];
   if (old != null) {
-    discard(g,old,detach(g,p,old));
+    debitOwned(g,p.seat,old);
   }
   remove(g.resolving, card);
   move(g,card,table,gear(p.seat));
@@ -129,7 +130,7 @@ export function detach(g: Game, p: Player, card: CardId, first=true,reason?:"dis
     !p.storage.includes(card) && !p.delays.some(d=>d.card===card)){
     const name="回流-"+p.seat;
     if(g.turn.flags.filter(f=>f===name).length<2){
-      g.turn.flags.push(name);
+      applyFlag(g,atom.flag(name));
       g.stack.push(atom.draw(p.seat,1));
     }
   }

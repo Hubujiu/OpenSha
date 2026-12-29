@@ -1,10 +1,11 @@
+import {applyDraw} from "../atomic/apply.ts";
 import {atom} from "../atomic/commands.ts";
 import type { Seat,Nature } from "../cards.ts";
 import type { Game,Player,Option } from "../model.ts";
 import { has } from "./loadout.ts";
 import { seatOrder } from "../rules.ts";
 import { statusChange } from "../status.ts";
-import { draw,emit,pick } from "../zones.ts";
+import {emit,pick} from "../zones.ts";
 import { announce,drawN,loseOne,others,targetOption } from "./jobs.ts";
 
 export type LinkedEffect={kind:"chain";actor:Seat} & (
@@ -43,7 +44,7 @@ export function chain(g:Game,e:LinkedEffect){
     }
     case "变色":{
       const n=e.yin?p.hp:p.maxHp-p.hp;
-      if(n>0)draw(g,p,n);
+      if(n>0)applyDraw(g,atom.draw(p.seat,n));
       g.turn.fury=e.yin?"thunder":"fire";
       break;
     }

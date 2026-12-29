@@ -1,3 +1,4 @@
+import {announceSkill,applyDraw,applyFlag,applyHeal} from "../atomic/apply.ts";
 import {atom} from "../atomic/commands.ts";
 import {fieldQuota} from "../skill-dsl/field-book.ts";
 import { muted } from "../abilities/loadout.ts";
@@ -5,11 +6,11 @@ import { cost } from "../abilities/payment.ts";
 import { nourished } from "../abilities/provisions.ts";
 import { canGift } from "../ruleset/permissions.ts";
 import { queryEvent,resolveQuery } from "../ruleset/core.ts";
-import type { DamageEffect, Game, Option, Player, Effect, Use } from "../model.ts";
+import type {DamageEffect,Game,Option,Player,Use} from "../model.ts";
 import type { Seat } from "../cards.ts";
 import type { ContestEffect } from "./types.ts";
 import { planFor } from "./types.ts";
-import { draw,emit,pick,shuffle,clearZones,def } from "../zones.ts";
+import {emit,pick,shuffle,clearZones,def} from "../zones.ts";
 import { zoneOptions } from "../use.ts";
 import { deck, hand, move, receive, table, trash } from "../movement.ts";
 import { coordinate, gridDistance, reachable } from "./grid.ts";
@@ -17,11 +18,10 @@ export { coordinate, gridDistance, reachable } from "./grid.ts";
 import { raid } from "./verdict.ts";
 import { extendedAttack } from "../abilities/filters.ts";
 import { rule } from "../vm.ts";
-import { heal } from "../damage.ts";
 
 const skip:Option={label:"放弃",steps:[]};
 const nameOf=(g:Game,s:number)=>g.players[s].concealed ? (s+1)+"号位" : g.players[s].general?.name;
-const log=(g:Game,actor:number,name:string)=>emit(g,{type:"skill",actor,name});
+const log=(g:Game,actor:number,name:string)=>announceSkill(g,atom.announce(actor,name));
 
 export function isLord(g:Game,p:Player) {
   if(g.scenario.training)return g.scenario.training.captain===p.seat;
@@ -38,7 +38,7 @@ export function adapt(g:Game,p:Player,materials:readonly number[]) {
   const flag="应变-"+p.seat;
   if(g.scenario.contest!=="adaptive" || !p.hand.length || !p.hand.every(id=>materials.includes(id)) ||
     g.turn.flags.includes(flag))return;
-  g.turn.flags.push(flag);
+  applyFlag(g,atom.flag(flag));
   g.stack.push(atom.draw(p.seat,1),atom.announce(p.seat,"应变"));
 }
 export function attackBudget(g:Game) {
@@ -74,9 +74,9 @@ export function beginContestTurn(g:Game,p:Player) {
 export function contestPhase(g:Game,p:Player) {
   const c=g.contest!, actor=p.seat, plan=planFor(g.scenario.contest!);
   if(g.turn.phase==="prepare") {
-    if(g.first===actor && plan.hostDraw) {log(g,actor,isHost(g,actor)?"跋扈":"备战");draw(g,p,plan.hostDraw);}
+    if(g.first===actor && plan.hostDraw) {log(g,actor,isHost(g,actor)?"跋扈":"备战");applyDraw(g,atom.draw(p.seat,plan.hostDraw));}
     if(g.scenario.contest==="surge") {
-      draw(g,p,1);
+      applyDraw(g,atom.draw(p.seat,1));
       if(c.bonus===4) for(const kind of ["基本","锦囊"]) {
         const match=(id:number)=>g.scenario.cards[id].family===kind;
         const stock=g.drawPile.some(match)?g.drawPile:g.discardPile;
@@ -101,7 +101,7 @@ export function contestPhase(g:Game,p:Player) {
         g.stack.push(atom.loseHp(actor,amount));
       }
     }
-    if(c.bonus===1)for(const q of g.players) if(q.life==="alive")draw(g,q,1);
+    if(c.bonus===1)for(const q of g.players) if(q.life==="alive")applyDraw(g,atom.draw(q.seat,1));
     if(g.scenario.contest==="siege" && g.turn.round>=15)
       g.stack.push(atom.loseHp(actor,1));
   }
@@ -177,8 +177,8 @@ export function revealDying(g:Game,p:Player) {
     if(c.rage[actor]>=2 && g.players.every(q=>q.life!=="dead")) {
       clearZones(g,p);
       p.linked=p.faceDown=false;
-      heal(g,p,2-p.hp);
-      draw(g,p,3);
+      applyHeal(g,atom.heal(p.seat,2-p.hp));
+      applyDraw(g,atom.draw(p.seat,3));
       log(g,actor,"脱身");
     }
   }
@@ -263,7 +263,7 @@ export function contestEffect(g:Game,e:ContestEffect) {
       const old=p.hand;
       p.hand=[];
       for(const id of old) move(g,id,hand(actor),table);
-      draw(g,p,old.length);
+      applyDraw(g,atom.draw(p.seat,old.length));
       for(const id of old) {
         move(g,id,table,deck);
         g.drawPile.push(id);
@@ -305,14 +305,14 @@ export function contestEffect(g:Game,e:ContestEffect) {
     case "talent":
       p.general={...p.general!,skills:[...p.general!.skills,e.name]};
       log(g,actor,"领悟 · "+e.name);
-      draw(g,p,2);
+      applyDraw(g,atom.draw(p.seat,2));
       break;
     case "unveil":
       if(!c.visible[actor]) {
         c.visible[actor]=true;
         log(g,actor,"亮明主公");
-        heal(g,p,1);
-        draw(g,p,1);
+        applyHeal(g,atom.heal(p.seat,1));
+        applyDraw(g,atom.draw(p.seat,1));
       }
       break;
     case "recon":{
@@ -330,13 +330,13 @@ export function contestEffect(g:Game,e:ContestEffect) {
     }
     case "charge":
       c.rage[actor]--;
-      g.turn.flags.push("蓄锐");
+      applyFlag(g,atom.flag("蓄锐"));
       log(g,actor,"蓄锐");
       break;
     case "march":{
       if(e.cell!=null) {
         c.cells[actor]=e.cell;
-        g.turn.flags.push("行军");
+        applyFlag(g,atom.flag("行军"));
         log(g,actor,"行军至 "+coordinate(e.cell));
         break;
       }

@@ -1,3 +1,4 @@
+import {announceSkill,applyFlag,claimProcessing} from "./atomic/apply.ts";
 import {atom} from "./atomic/commands.ts";
 import {retrial} from "./atomic/queries.ts";
 import {eventRules,judgementBranch,judgementName,startEvent} from "./atomic/events.ts";
@@ -7,7 +8,7 @@ import {finishImpact} from "./atomic/intercepts.ts";
 import {recordDefense} from "./atomic/transfers.ts";
 import { offerRetrial } from "./abilities/endurance.ts";
 import { resolveFate } from "./abilities/sentence.ts";
-import { attached, table, deck, move, delay, processCard, discard, receive } from "./movement.ts";
+import {attached,table,deck,move,delay,processCard,discard} from "./movement.ts";
 import { isBlack, matches, pip } from "./cards.ts";
 import type { CardId, Seat } from "./cards.ts";
 import type { Effect, Game, Judge, Option, Use } from "./model.ts";
@@ -94,13 +95,12 @@ export function replaceJudge(g: Game, judge: Judge, revealed: CardId, seats: Sea
 export function swapJudge(g: Game, e: Extract<Effect, { kind: "swapJudge" }>) {
   const p = g.players[e.actor];
   const source = detach(g,p,e.card);
-  remove(g.resolving, e.old);
-  if (e.obtain) receive(g,p,e.old,table);
-  else discard(g,e.old,table);
+  if (e.obtain) claimProcessing(g,p.seat,e.old,"required");
+  else {remove(g.resolving,e.old);discard(g,e.old,table);}
   processCard(g,e.card,source);
   replaceJudgment(g,e.old,e.card,e.actor);
   if(g.fate?.stage==="chosen" && g.fate.card===e.old)g.fate={...g.fate,card:e.card};
-  emit(g, { type: "skill", actor: e.actor, name: e.name });
+  announceSkill(g,atom.announce(e.actor,e.name));
 }
 
 export function judgeResult(g: Game, judge: Judge, revealed: CardId) {
@@ -132,7 +132,7 @@ export function judgeResult(g: Game, judge: Judge, revealed: CardId) {
     if (judge.assist) after.push(red ? { kind: "helped", request: judge.assist.request } : judge.assist);
     if(branch)after.push(...branch.after);
     if(reason==="武魂")after.push(...resolveFate(g,actor,revealed));
-    if(reason==="双雄")g.turn.flags.push(red?"双雄红":"双雄黑");
+    if(reason==="双雄")applyFlag(g,atom.flag(red?"双雄红":"双雄黑"));
     if(reason==="悲歌"){
       if(card.suit==="♥")after.push(healOne(actor));
       if(card.suit==="♦")after.push(atom.draw(actor,2));

@@ -1,10 +1,12 @@
+import {announceSkill,applyFlag,debitOwned,discardOwned} from "./apply.ts";
+import {atom} from "./commands.ts";
 import type {Game,Player,Option,Use} from "../model.ts";
 import type {Exchange,Gather,StockProgram} from "../skill-dsl/stocks.ts";
 import {enough,extraLimit,keepStock,limitMark,needsUse,otherGroups,repeatMark,stackGroup,stockClass} from "../skill-dsl/stocks.ts";
 import {exchangeFor,gatherFor} from "../skill-dsl/stock-book.ts";
 import {catalog} from "../generated.ts";
-import {deck,discard,move,receive,table} from "../movement.ts";
-import {detach,emit,pick,randomIndex} from "../zones.ts";
+import {deck,move,receive,table} from "../movement.ts";
+import {pick,randomIndex} from "../zones.ts";
 import {has} from "../abilities/loadout.ts";
 import {canTake} from "../ruleset/permissions.ts";
 import {label,omit} from "../abilities/jobs.ts";
@@ -18,7 +20,7 @@ function ready(g:Game,p:Player,a:StockProgram){
 }
 function announce(g:Game,a:StockProgram,actor:number,branchId:string){
   const origin={versionKey:a.versionKey,skillId:a.key.slice(a.versionKey.length+1),sourceId:"printed" as const,branchId};
-  emit(g,{type:"skill",actor,name:a.title,origin});
+  announceSkill(g,atom.announce(actor,a.title,origin));
   return g.sequence;
 }
 export function exchangePrice(g:Game,p:Player){
@@ -84,7 +86,7 @@ function search(g:Game,a:StockProgram,owner:number,seq:number,paid:number[],grou
 }
 function applyLimit(g:Game,a:Exchange,got:readonly number[]){
   const amount=extraLimit(a,got.map(id=>catalog[id][0]));
-  for(let i=0;i<amount;i++)g.turn.flags.push(limitMark(a));
+  for(let i=0;i<amount;i++)applyFlag(g,atom.flag(limitMark(a)));
 }
 export function finishExchange(g:Game,actor:number,seq:number,accept:boolean){
   const p=g.players[actor],a=exchangeFor(p?.general?.versionKey);
@@ -93,7 +95,7 @@ export function finishExchange(g:Game,actor:number,seq:number,accept:boolean){
   if(!paid.length)return false;
   p.spent=[...p.spent??[],a.key];
   const stamp=announce(g,a,actor,a.take[3]);
-  for(const id of paid)discard(g,id,detach(g,p,id,id===paid[0]));
+  for(const id of paid)debitOwned(g,p.seat,id,id===paid[0]);
   const got=search(g,a,actor,stamp,paid,paid.map(()=>stockClass(a.take[2])));
   if(got.length!==paid.length)throw Error("Incomplete pile exchange");
   applyLimit(g,a,got);
@@ -103,10 +105,9 @@ export function payGather(g:Game,actor:number,seq:number,id:number|null){
   const p=g.players[actor],a=gatherFor(p?.general?.versionKey);
   if(!a||id==null||seq!==g.sequence||!gatherCosts(g,p).includes(id))return false;
   const again=g.turn.flags.includes(repeatMark(a));
-  g.turn.flags.push(a.key);
+  applyFlag(g,atom.flag(a.key));
   const stamp=announce(g,a,actor,again?a.repeat[2]:a.take[3]);
-  discard(g,id,detach(g,p,id));
-  emit(g,{type:"discard",actor,card:id});
+  discardOwned(g,p.seat,id);
   const got=search(g,a,actor,stamp,[id],otherGroups(a,catalog[id][1]));
   const pending=needsUse(a,again,got);
   if(pending.length)g.stockObligation=pending;
@@ -119,7 +120,7 @@ export function runStock(g:Game,e:StockStep){
 function reopen(g:Game,a:Gather){
   delete g.stockObligation;
   g.turn.flags=g.turn.flags.filter(f=>f!==a.key);
-  g.turn.flags.push(repeatMark(a));
+  applyFlag(g,atom.flag(repeatMark(a)));
 }
 // Only the materials of an actual use count. Loss, transfer or payment
 // of the same cards as another skill's cost cannot discharge this debt.

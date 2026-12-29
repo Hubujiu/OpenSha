@@ -1,3 +1,5 @@
+import {applyFlag} from "./apply.ts";
+import {atom} from "./commands.ts";
 import type {Game} from "../model.ts";
 import type {Reuse} from "../skill-dsl/delays.ts";
 import {reuseFor,ticketMark,issuedMark} from "../skill-dsl/delay-book.ts";
@@ -10,7 +12,7 @@ export type DelayResult={attack:DelayAttack;limit:number;start:number;stop:numbe
 export function reserveDiscard(g:Game,a:Reuse,owner:number,card:number,seq:number,move:number){
   const ticket={program:a.id,owner,card,seq,turn:g.turn.number,move};
   if(g.discardOffers?.some(r=>r.card===card||r.seq===seq))throw Error("Duplicate discard opportunity");
-  g.turn.flags.push(issuedMark(a,seq),ticketMark(a,owner,card));
+  applyFlag(g,atom.flag(issuedMark(a,seq)),atom.flag(ticketMark(a,owner,card)));
   g.discardOffers=[...g.discardOffers??[],ticket];
   g.newDiscards=[...g.newDiscards??[],ticket];
   return ticket;

@@ -1,3 +1,4 @@
+import {announceSkill} from "./apply.ts";
 import {atom} from "./commands.ts";
 import type {Game,Response,Reply,Attack,Option,Use,Player} from "../model.ts";
 import type {TransferPlan,TransferOp,TransferBranch} from "../skill-dsl/transfers.ts";
@@ -43,8 +44,8 @@ function find<K extends TransferOp[0]>(b:TransferBranch,k:K){
 function title(a:TransferPlan,s=a.prompt){return a.title+(s?" · "+s:"");}
 function cue(g:Game,actor:number,a:TransferPlan,b:TransferBranch){
   const branchId=find(b,"announce")![1];
-  emit(g,{type:"skill",actor,name:a.title,origin:{versionKey:a.versionKey,skillId:a.key.slice(a.versionKey.length+1),
-    sourceId:"printed",branchId}});
+  announceSkill(g,atom.announce(actor,a.title,{versionKey:a.versionKey,skillId:a.key.slice(a.versionKey.length+1),
+    sourceId:"printed",branchId}));
 }
 function decline(a:TransferPlan):Option{return {label:a.decline,steps:[]};}
 const priority=(p:number)=>p?{priority:p}:{};

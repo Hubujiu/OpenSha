@@ -1,8 +1,10 @@
+import {applyDraw} from "../atomic/apply.ts";
+import {atom} from "../atomic/commands.ts";
 import {openingVoices} from "../voice-origin.ts";
 import type { General,Seat } from "../cards.ts";
 import type { Game,Player } from "../model.ts";
 import { roster } from "../generated.ts";
-import { draw,emit,randomIndex,shuffle } from "../zones.ts";
+import {emit,randomIndex,shuffle} from "../zones.ts";
 import { planFor } from "./types.ts";
 import type { Contest } from "./types.ts";
 import { formation } from "./grid.ts";
@@ -148,7 +150,7 @@ export function chooseContest(g:Game,actor:Seat,index:number) {
     if(key==="fort" && (i===0 || i===4)) q.shield=2;
     const first=key==="pact"?4+Number(q.general!.hp>=4)+Number(q.partner!.hp>=4):
       key==="auction"?auction(c.offers).firstCards:plan.firstCards;
-    draw(g,q,i===0 ? first : i===seats.length-1 ? plan.lastCards : g.scenario.initialHand);
+    applyDraw(g,atom.draw(q.seat,i===0 ? first : i===seats.length-1 ? plan.lastCards : g.scenario.initialHand));
   }
   g.stack.push({kind:"start",seat:g.first});
   for(let i=seats.length-1;i>=0;i--) {

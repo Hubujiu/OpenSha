@@ -1,3 +1,5 @@
+import {applyDraw,debitOwned} from "./atomic/apply.ts";
+import {atom} from "./atomic/commands.ts";
 import {distanceCue} from "./atomic/intercepts.ts";
 import {openingVoices,deathVoices,resultVoices} from "./voice-origin.ts";
 import {returnOnDeath} from "./atomic/reserves.ts";
@@ -23,7 +25,7 @@ import { rule } from "./vm.ts";
 import { updateVitals } from "./health.ts";
 import type { Game, Player, Result } from "./model.ts";
 import { seatOrder } from "./rules.ts";
-import { clearZones, detach, draw, emit, shuffle, trace } from "./zones.ts";
+import {clearZones,emit,shuffle,trace} from "./zones.ts";
 
 export function prepareDraft(g: Game) {
   if(g.scenario.contest) return openContest(g);
@@ -63,7 +65,7 @@ function deal(g: Game) {
     const p = g.players[seat];
     if (p.general && g.scenario.identity) p.maxHp = p.hp = initialHp(p.general.hp,p.role!,g.players.length);
     if(g.scenario.training && p.general?.name==="甘宁·神")updateVitals(g,p,"loseHp",3);
-    draw(g, p, g.scenario.initialHand);
+    applyDraw(g,atom.draw(p.seat,g.scenario.initialHand));
   }
   for(const p of g.players)distanceCue(g,p.seat,"opening");
   g.stack.push({ kind: "start", seat: g.first });
@@ -131,11 +133,11 @@ export function fall(g: Game, p: Player, source: Seat | null) {
     identityOutcome(g);
     const killer = credit === null ? null : g.players[credit];
     const award = rule("reward",results.findIndex(name=>name===g.result),killer ? roleCode[killer.role!] : 4,roleCode[p.role!]);
-    if (killer && award === 1) draw(g,killer,3);
+    if (killer && award === 1) applyDraw(g,atom.draw(killer.seat,3));
     if (killer && award === 2) {
       emit(g, { type: "penalty", actor: killer.seat });
       for (const card of [...killer.hand, ...Object.values(killer.equipment)]) {
-        discard(g,card,detach(g,killer,card));
+        debitOwned(g,killer.seat,card);
       }
     }
     // A decisive death may already have swept the processing zone. Such

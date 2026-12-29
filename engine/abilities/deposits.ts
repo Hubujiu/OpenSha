@@ -1,12 +1,13 @@
+import {announceSkill,claimProcessing} from "../atomic/apply.ts";
 import {atom} from "../atomic/commands.ts";
 import {reserveFor} from "../skill-dsl/reserve-book.ts";
 import {privateStore} from "../skill-dsl/field-book.ts";
 import type { Game,Player,Option } from "../model.ts";
 import { label } from "./jobs.ts";
 import { has } from "./loadout.ts";
-import { detach,emit,pick,remove } from "../zones.ts";
+import {detach,emit,pick} from "../zones.ts";
 import { spendOnce } from "./filters.ts";
-import { attached,move,receive,table } from "../movement.ts";
+import {attached,move,table} from "../movement.ts";
 
 /** Preserve the exact prefix of the physical transfer ledger at which
  * the three-card prerequisite was used. Cards may move again afterwards. */
@@ -34,8 +35,7 @@ export function releaseCard(g:Game,holder:Player,id:number){
 
 export function reclaim(g:Game,holder:Player,id:number){
   releaseCard(g,holder,id);
-  remove(g.resolving,id);
-  receive(g,holder,id,table);
+  claimProcessing(g,holder.seat,id,"required");
 }
 
 /** Do the exchange only after the complete matching has been selected.
@@ -64,7 +64,7 @@ export function matching(g:Game,e:Matching){
   if(e.done){
     swapDeposits(g,p,hand,fields);
     if(skill==="鸿举")threshold(g,p,skill);
-    else if(hand.length)emit(g,{type:"skill",name:skill,actor});
+    else if(hand.length)announceSkill(g,atom.announce(actor,skill));
     return;
   }
   const opts:Option[]=[];

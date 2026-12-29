@@ -1,3 +1,5 @@
+import {announceSkill,applyDraw,applyHeal} from "./apply.ts";
+import {atom} from "./commands.ts";
 import type {ConversionKey} from "../skill-dsl/progress-book.ts";
 import type {Game,Option,Player} from "../model.ts";
 import type {ProgressProgram,Growth} from "../skill-dsl/progress.ts";
@@ -7,9 +9,8 @@ import {admittedProfile,productionCatalog} from "../skill-dsl/catalog.ts";
 import {has} from "../abilities/loadout.ts";
 import {owned} from "../abilities/jobs.ts";
 import {trialVitals} from "../health.ts";
-import {heal} from "../damage.ts";
 import {gear} from "../movement.ts";
-import {pick,draw,emit} from "../zones.ts";
+import {pick,emit} from "../zones.ts";
 
 export type RewardState={
   owner:number;cursor:number;patients:number[];losses:number;
@@ -31,8 +32,8 @@ function bound(g:Game,p:Player,a:ProgressProgram){
 }
 function publish(g:Game,p:Player,a:ProgressProgram,grant?:Growth["grant"]){
   const skill=grant??a,versionKey=a.versionKey;
-  emit(g,{type:"skill",actor:p.seat,name:skill.title,origin:grant?grantedOrigin(versionKey,grant):{versionKey,
-    skillId:skill.key.slice(versionKey.length+1),sourceId:"printed",branchId:"base"}});
+  announceSkill(g,atom.announce(p.seat,skill.title,grant?grantedOrigin(versionKey,grant):{versionKey,
+    skillId:skill.key.slice(versionKey.length+1),sourceId:"printed",branchId:"base"}));
 }
 export function startProgress(g:Game){
   for(const p of g.players){
@@ -101,7 +102,7 @@ export function prepareProgress(g:Game,p:Player){
   p.spent=[...p.spent??[],a.key];
   emit(g,{type:"gainMaxHp",actor:p.seat,amount:a.grow[1]});
   g.changes[p.seat].push(delta);
-  heal(g,p,a.grow[3]);
+  applyHeal(g,atom.heal(p.seat,a.grow[3]));
   g.rewardStart=g.transfers.length;
 }
 function ownsGrant(g:Game,p:Player,a:Growth){
@@ -147,7 +148,7 @@ export function runProgress(g:Game,e:ProgressStep){
     const t=row[0]==="healed"?g.players[recipient]:p,before=t.hand.length;
     publish(g,p,a);
     g.rewardNotice=g.sequence;
-    draw(g,t,row[1]);
+    applyDraw(g,atom.draw(t.seat,row[1]));
     g.rewards={...next,patients:newBeneficiary(s.patients,recipient,row[0]==="healed",t.hand.length>before)};
   }else{
     const a=growthFor(v);
@@ -155,6 +156,6 @@ export function runProgress(g:Game,e:ProgressStep){
     g.rewards={...next,losses:s.losses-1};
     if(e.choice==="pass")return;
     if(e.choice!==a.grant.select[0])throw Error("Invalid equipment reward");
-    publish(g,p,a,a.grant);g.rewardNotice=g.sequence;draw(g,p,a.grant.select[1]);
+    publish(g,p,a,a.grant);g.rewardNotice=g.sequence;applyDraw(g,atom.draw(p.seat,a.grant.select[1]));
   }
 }

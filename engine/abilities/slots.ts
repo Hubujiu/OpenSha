@@ -1,3 +1,4 @@
+import {applyDraw,applyFlag,debitOwned} from "../atomic/apply.ts";
 import {atom} from "../atomic/commands.ts";
 import { muted } from "./loadout.ts";
 import type { Seat,Slot } from "../cards.ts";
@@ -5,8 +6,7 @@ import type { Game,Option,Player,Use } from "../model.ts";
 import { has,publicName } from "../rules.ts";
 import { isCaptain,spent,spendOnce } from "./filters.ts";
 import { relocate } from "./maneuvers.ts";
-import { discard } from "../movement.ts";
-import { def,detach,draw,emit,pick } from "../zones.ts";
+import {def,emit,pick} from "../zones.ts";
 import { announce,discardOne,drawN,flag,label,omit,others,owned,show,targetOption } from "./jobs.ts";
 import { rule } from "../vm.ts";
 
@@ -31,7 +31,7 @@ export function closeSlots(g:Game,p:Player,categories:readonly Slot[]){
   for(const slot of newly){
     const card=p.equipment[slot];
     if(card!=null){
-      discard(g,card,detach(g,p,card,first));
+      debitOwned(g,p.seat,card,first);
       emit(g,{type:"broken",actor:p.seat,card});
       first=false;
     }
@@ -73,7 +73,7 @@ function breakSlot(g:Game,p:Player,slot:Slot){
   const actor=p.seat,first=!p.benefit;
   if(first)p.benefit=slot;
   closeSlots(g,p,group(slot));
-  if(slot==="weapon" || !first)g.turn.flags.push("决堰-"+slot);
+  if(slot==="weapon" || !first)applyFlag(g,atom.flag("决堰-"+slot));
   if(slot==="armor")g.stack.push(drawN(actor,3));
 }
 export function handleSlot(g:Game,e:SlotEffect){
@@ -107,7 +107,7 @@ export function handleSlot(g:Game,e:SlotEffect){
       spendOnce(p,"雄乱");
       closeSlots(g,p,slots);
       p.noJudge=true;
-      for(const d of p.delays.slice())discard(g,d.card,detach(g,p,d.card));
+      for(const d of p.delays.slice())debitOwned(g,p.seat,d.card);
       g.turn.lockedHand=e.target;
       break;
     case "从谏":{
@@ -151,7 +151,7 @@ export function handleSlot(g:Game,e:SlotEffect){
 
 export function insight(g:Game,actor:Seat){
   const p=g.players[actor],n=p.hand.length;
-  draw(g,p,1);
+  applyDraw(g,atom.draw(p.seat,1));
   if(p.hand.length!==n+1)return;
   const card=p.hand[n];
   if(g.scenario.cards[card].family==="基本")pick(g,actor,"集智 · 基本牌",[

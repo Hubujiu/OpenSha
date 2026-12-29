@@ -1,5 +1,5 @@
 import {atom} from "./atomic/commands.ts";
-import {enqueueTurn} from "./atomic/apply.ts";
+import {enqueueTurn,applyDraw,announceSkill,applyFlag,debitOwned} from "./atomic/apply.ts";
 import {requestGift,startingGifts,followGifts,expireGifts} from "./atomic/gifts.ts";
 import {orderBoundary} from "./atomic/records.ts";
 import {eventRules} from "./atomic/events.ts";
@@ -52,11 +52,11 @@ import { resolveEffect } from "./effects.ts";
 import { answer } from "./responses.ts";
 import { commit } from "./use.ts";
 import { phases } from "./model.ts";
-import type { Action, Effect, Game, Phase, Player, Turn } from "./model.ts";
+import type {Action,Game,Phase,Player,Turn} from "./model.ts";
 import { assistants, seatOrder, has, legalActions, sameAction, discardOptions } from "./rules.ts";
 import { specialDraw } from "./abilities/economy.ts";
 import { phaseTraits } from "./traits.ts";
-import { detach, draw, emit, trace } from "./zones.ts";
+import {detach,emit,trace} from "./zones.ts";
 import { chooseGeneral, finish, prepareDraft } from "./identity.ts";
 import { discard } from "./movement.ts";
 import { tick } from "./schedule.ts";
@@ -239,7 +239,7 @@ function phaseBody(g: Game, phase: Phase) {
         ...choices.map(name=>({label:name,steps:[{kind:"skill" as const,actor,name}]})),
         {label:"正常摸牌",steps:[atom.draw(actor,drawCount(g))]}]};
       else if (choices.length) g.stack.push({ kind: "skill", actor, name:choices[0] });
-      else draw(g, p, drawCount(g));
+      else applyDraw(g,atom.draw(p.seat,drawCount(g)));
       break;
     }
     case "play":
@@ -462,7 +462,7 @@ export function transition(previous: Game, input: Action) {
     case "activate":
       if(g.scenario.training && action.name==="蛊惑"){beginBluff(g,q);break}
       if (q.kind === "evade" || q.kind === "duel" || q.kind === "borrow") {
-        emit(g, { type: "skill", actor, name: action.name });
+        announceSkill(g,atom.announce(actor,action.name));
         g.stack.push({ kind: "request", request: q, seats: assistants(g,q) });
       } else {
         if(historyReady(g,actor,action.name)){
@@ -481,13 +481,13 @@ export function transition(previous: Game, input: Action) {
         if(g.contest && contestActivation(g,actor,action.name)) break;
         if(g.scenario.training && startTalent(g,actor,action.name))break;
         if(g.scenario.training && action.name==="机捷"){
-          g.turn.flags.push(action.name);
-          emit(g,{type:"skill",actor,name:action.name});
+          applyFlag(g,atom.flag(action.name));
+          announceSkill(g,atom.announce(actor,action.name));
           g.stack.push({kind:"trait",actor,name:action.name});
           break;
         }
         if (r) {
-          g.turn.flags.push(action.name);
+          applyFlag(g,atom.flag(action.name));
           trace(g,{point:"主动发动",actor,amount:r.id});
         } else g.stack.push({kind:"selectSkill",actor,name:action.name,cards:[],targets:[]});
       }
@@ -503,9 +503,9 @@ export function transition(previous: Game, input: Action) {
     }
     case "recast":
       if(g.scenario.training && g.scenario.cards[action.card].family==="装备")
-        emit(g,{type:"skill",actor,name:"怀柔"});
+        announceSkill(g,atom.announce(actor,"怀柔"));
       g.stack.push({ kind: "resume" }, atom.draw(actor,1));
-      discard(g,action.card,detach(g,g.players[actor],action.card));
+      debitOwned(g,actor,action.card);
       emit(g, { type: "recast", actor, card: action.card });
       break;
     case "end":

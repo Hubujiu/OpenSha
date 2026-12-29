@@ -1,6 +1,8 @@
 import type {Game,Player,Option} from "../model.ts";
 import {has} from "../abilities/loadout.ts";
-import {emit,pick} from "../zones.ts";
+import {pick} from "../zones.ts";
+import {announceSkill} from "./apply.ts";
+import {atom} from "./commands.ts";
 
 type Skill=Readonly<{versionKey:string;key:string;id:string;title:string}>;
 
@@ -10,7 +12,7 @@ export function owner(g:Game,p:Player,skill:Skill){
 }
 export function publish(g:Game,actor:number,s:Skill,branchId:string){
   if(!owner(g,g.players[actor],s))throw Error("Active skill owner mismatch");
-  emit(g,{type:"skill",actor,name:s.title,origin:{versionKey:s.versionKey,skillId:s.id,sourceId:"printed",branchId}});
+  announceSkill(g,atom.announce(actor,s.title,{versionKey:s.versionKey,skillId:s.id,sourceId:"printed",branchId}));
 }
 
 // Options contain immutable server-only continuations. Only the seat that

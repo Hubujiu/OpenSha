@@ -1,3 +1,5 @@
+import {applyFlag} from "../atomic/apply.ts";
+import {atom} from "../atomic/commands.ts";
 import type { Seat } from "../cards.ts";
 import type { Game,Player,Use } from "../model.ts";
 import { has } from "./loadout.ts";
@@ -40,7 +42,7 @@ export function rememberUse(g:Game,u:Use,list:readonly Seat[]) {
   if(list.some(t=>t!==u.actor))g.turn.directed=(g.turn.directed??0)+1;
   if(u.insist){
     announce(g,u.actor,"往烈");
-    if(!g.turn.flags.includes("往烈"))g.turn.flags.push("往烈");
+    if(!g.turn.flags.includes("往烈"))applyFlag(g,atom.flag("往烈"));
   }
 }
 

@@ -1,7 +1,8 @@
+import {discardOwned} from "../atomic/apply.ts";
 import type { Seat } from "../cards.ts";
 import type { Game,Player } from "../model.ts";
-import { attached,deck,discard,move,table } from "../movement.ts";
-import { detach,emit,pick,takeTop } from "../zones.ts";
+import {attached,deck,move,table} from "../movement.ts";
+import {emit,pick,takeTop} from "../zones.ts";
 import { has } from "./loadout.ts";
 import { label,offer } from "./jobs.ts";
 
@@ -36,8 +37,7 @@ export function tryDefiance(g:Game,p:Player,source:Seat|null) {
 }
 
 function drop(g:Game,p:Player,id:number){
-  discard(g,id,detach(g,p,id));
-  emit(g,{type:"discard",actor:p.seat,card:id});
+  discardOwned(g,p.seat,id);
 }
 
 export function defiance(g:Game,e:Defiance) {

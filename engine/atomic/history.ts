@@ -1,9 +1,11 @@
+import {announceSkill,applyDraw,applyFlag} from "./apply.ts";
+import {atom} from "./commands.ts";
 import type {Game,Player,Use,Reply,Response} from "../model.ts";
 import type {HistoryProgram} from "../skill-dsl/history.ts";
 import {historyPrograms} from "../skill-dsl/installed.ts";
 import {inIdentityPool} from "../../content/identity-pool.ts";
 import {catalogHero} from "../../content/hero-catalog.ts";
-import {def,draw,emit} from "../zones.ts";
+import {def} from "../zones.ts";
 import {has} from "../abilities/loadout.ts";
 import {distance} from "../rules.ts";
 import type {CardId} from "../cards.ts";
@@ -29,9 +31,9 @@ function eligible(g:Game,p:Player,a:HistoryProgram){
 }
 
 function publish(g:Game,actor:number,a:HistoryProgram){
-  emit(g,{type:"skill",name:a.title,actor,origin:{
+  announceSkill(g,atom.announce(actor,a.title,{
     versionKey:a.versionKey,skillId:a.skillId,sourceId:"printed",branchId:a.branch,
-  }});
+  }));
 }
 export function committedEdit(a:HistoryProgram,count:number){
   const advance=a.listen==="commit"&&count>=0&&count<a.limit;
@@ -55,7 +57,7 @@ export function editCommitted(g:Game,u:Use,slash:boolean){
     if(a.listen!=="commit"||!eligible(g,g.players[u.actor],a))continue;
     const edit=committedEdit(a,g.turn.flags.filter(x=>x===a.key).length);
     if(!edit.advance)continue;
-    g.turn.flags.push(a.key);
+    applyFlag(g,atom.flag(a.key));
     if(edit.deny)u.unanswerable=true;
     if(edit.bonus)u.bonus=(u.bonus??0)+edit.bonus;
     if(edit.deny||edit.bonus)changed.push(a);
@@ -73,7 +75,7 @@ export function observePublished(g:Game){
     if(a.listen!=="published"||!eligible(g,g.players[e.actor],a)||g.turn.flags.includes(a.key))continue;
     if(e.type==="respond"&&!a.responses.some(kind=>kind===def(g,e).effect.kind))continue;
     const flag=a.key+"/"+e.seq;
-    if(!g.turn.flags.includes(flag))g.turn.flags.push(flag);
+    if(!g.turn.flags.includes(flag))applyFlag(g,atom.flag(flag));
   }
 }
 export function meetsThreshold(a:HistoryProgram,flags:readonly string[],hp:number,cap:number){
@@ -91,10 +93,10 @@ export function closingActions(g:Game,p:Player){
 export function closeHistory(g:Game,actor:number,key:string,revision:number,accept:boolean){
   const a=bySkill.get(key);
   if(!a?.close||g.prompt||g.revision!==revision||!historyReady(g,actor,key))return false;
-  g.turn.flags.push(key);
+  applyFlag(g,atom.flag(key));
   if(!accept)return false;
   publish(g,actor,a);
-  draw(g,g.players[actor],a.close[2][1]);
+  applyDraw(g,atom.draw(actor,a.close[2][1]));
   return true;
 }
 
@@ -107,7 +109,7 @@ export function observeUse(g:Game,actor:number,q?:Response,reply?:Reply){
   }else if(e.type!=="play")return;
   for(const a of owned(g,actor)){
     if(a.listen!=="use"||!eligible(g,g.players[actor],a))continue;
-    g.turn.flags.push(a.key+"/use");
+    applyFlag(g,atom.flag(a.key+"/use"));
     publish(g,actor,a);
   }
 }

@@ -1,6 +1,8 @@
+import {announceSkill} from "../atomic/apply.ts";
+import {atom} from "../atomic/commands.ts";
 import type { Game,Player } from "../model.ts";
 import { has } from "./loadout.ts";
-import { pick,emit } from "../zones.ts";
+import {pick} from "../zones.ts";
 
 export type Fate={
   owner:number;target:number;card:number|null;
@@ -15,7 +17,7 @@ export function markDream(g:Game,p:Player,source:number|null,amount:number) {
   const t=g.players[source];
   if(t.life==="dead")return;
   t.nightmares=(t.nightmares??0)+amount;
-  emit(g,{type:"skill",actor:p.seat,name:"武魂"});
+  announceSkill(g,atom.announce(p.seat,"武魂"));
 }
 
 // Marks accrue only at damage end. In particular, an unresolved lethal

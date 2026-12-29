@@ -1,3 +1,4 @@
+import {applyFlag} from "../atomic/apply.ts";
 import {atom} from "../atomic/commands.ts";
 import type { Seat } from "../cards.ts";
 import type { DamageEffect,Game,Player,Use,Option,Effect } from "../model.ts";
@@ -57,7 +58,7 @@ export function afterPlay(g:Game,p:Player){
       const n=rule("refill",p.hp,p.maxHp,p.hand.length);
       if(n)g.stack.push(drawN(actor,n),show(actor,"庸肆"));
     }else if(harm>1){
-      g.turn.flags.push("庸肆");
+      applyFlag(g,atom.flag("庸肆"));
       announce(g,actor,"庸肆");
     }
   }

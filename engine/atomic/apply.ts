@@ -15,14 +15,24 @@ import {detach,draw,emit,remove,trace} from "../zones.ts";
 
 type Step<K extends AtomicStep["kind"]>=Extract<AtomicStep,{kind:K}>;
 
-export function discardOwned(g:Game,actor:Seat,card:CardId,first=true):void{
+// Replacement, recast, transfer fees and broken slots spend an owned
+// card without publishing a discard action. Their distinct event follows
+// the physical transfer at the calling site.
+export function debitOwned(g:Game,actor:Seat,card:CardId,first=true):void{
   permitted(g,"discard",actor,card);
   discard(g,card,detach(g,g.players[actor],card,first));
+}
+
+export function discardOwned(g:Game,actor:Seat,card:CardId,first=true):void{
+  debitOwned(g,actor,card,first);
   emit(g,{type:"discard",actor,card});
 }
 
-export function claimProcessing(g:Game,actor:Seat,card:CardId){
-  if(!permitted(g,"claim",actor,card))return false;
+export function claimProcessing(g:Game,actor:Seat,card:CardId,mode:"race"|"required"="race"){
+  if(!permitted(g,"claim",actor,card)){
+    if(mode==="required")throw Error("Expired reserved material");
+    return false;
+  }
   remove(g.resolving,card);
   receive(g,g.players[actor],card,table);
   return true;
@@ -71,8 +81,8 @@ export function announceSkill(g:Game,e:Step<"logSkill">){
 
 // Some installed counters rely on repeated entries. Rule marks instead
 // belong to an owner and rule id and must be idempotent within the turn.
-export function applyFlag(g:Game,e:Step<"flag">){
-  g.turn.flags.push(e.name);
+export function applyFlag(g:Game,e:Step<"flag">,...more:Step<"flag">[]){
+  g.turn.flags.push(e.name,...more.map(entry=>entry.name));
 }
 
 export function writeRuleMark(g:Game,key:Key){

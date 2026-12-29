@@ -1,3 +1,5 @@
+import {announceSkill,applyDraw} from "./apply.ts";
+import {atom} from "./commands.ts";
 import type {Game} from "../model.ts";
 import type {RefundProgram} from "../skill-dsl/refunds.ts";
 import {refundFor} from "../skill-dsl/refund-book.ts";
@@ -5,7 +7,7 @@ import {recipientAllowed,singleBatch} from "../skill-dsl/refunds.ts";
 import {has} from "../abilities/loadout.ts";
 import {closingWithLedger,discardStep,answerWithLedger,startLedger,rollLedger} from "../abilities/discard-budget.ts";
 import type {ClosingBatch} from "../abilities/discard-budget.ts";
-import {draw,remove,emit,pick} from "../zones.ts";
+import {remove,pick} from "../zones.ts";
 import {receive,trash,hand,deck} from "../movement.ts";
 
 export type RefundStep=Readonly<{kind:"refund";program:number;owner:number;recipient:number;round:number;
@@ -77,13 +79,13 @@ export function discardRefund(g:Game,e:RefundStep){
     !g.discardPile.includes(card))throw Error("Expired single discard response");
   const p=g.players[recipient],a=sub.program,start=g.transfers.length;
   if(accept){
-    emit(g,{type:"skill",actor:owner,name:a.title,origin:{versionKey:a.versionKey,
-      skillId:a.key.slice(a.versionKey.length+1),sourceId:"printed",branchId:a.offer[3]}});
+    announceSkill(g,atom.announce(owner,a.title,{versionKey:a.versionKey,
+      skillId:a.key.slice(a.versionKey.length+1),sourceId:"printed",branchId:a.offer[3]}));
     for(const op of a.settle){
       if(op[0]==="return"){
         remove(g.discardPile,card);
         receive(g,p,card,trash);
-      }else draw(g,g.players[owner],op[2]);
+      }else applyDraw(g,atom.draw(owner,op[2]));
     }
   }
   const moves=g.transfers.slice(start),first=moves[0],reward=moves.find(m=>m.src===deck&&m.dst===hand(owner));

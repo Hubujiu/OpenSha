@@ -1,3 +1,4 @@
+import {announceSkill,applyFlag} from "./apply.ts";
 import {atom} from "./commands.ts";
 import type {Effect,Game,Option,Player} from "../model.ts";
 import {has} from "../abilities/loadout.ts";
@@ -5,7 +6,7 @@ import {label,omit,owned} from "../abilities/jobs.ts";
 import {pay} from "../abilities/payment.ts";
 import {receive} from "../movement.ts";
 import {publicName} from "../rules.ts";
-import {detach,emit,pick,randomIndex} from "../zones.ts";
+import {detach,pick,randomIndex} from "../zones.ts";
 import {phaseActive} from "./staged.ts";
 import type {PhaseWindow} from "./staged.ts";
 import {matrixFor,matrixAction,faceFor,faceAt,announced,decideCell,sources,branch,paymentCount,consumeDraw,deferDraw} from "../skill-dsl/decision-book.ts";
@@ -14,8 +15,8 @@ import type {DecisionProgram} from "../skill-dsl/decisions.ts";
 export type DecisionChoice={kind:"decisionChoice";id:number;actor:number;target:number;row?:number;column?:number;code?:number};
 export type DecisionResult={actor:number;target:number;seq:number;issued?:number[]};
 function announce(g:Game,actor:number,a:DecisionProgram,branchId:string){
-  emit(g,{type:"skill",actor,name:a.title,origin:{versionKey:a.versionKey,sourceId:"printed",branchId,
-    skillId:a.key.slice(a.versionKey.length+1)}});
+  announceSkill(g,atom.announce(actor,a.title,{versionKey:a.versionKey,sourceId:"printed",branchId,
+    skillId:a.key.slice(a.versionKey.length+1)}));
 }
 export function convertFace(p:Player,name:string){
   const a=faceFor(p.general?.versionKey);
@@ -105,7 +106,7 @@ export function resolveDecision(g:Game,e:DecisionChoice){
     claims,g.revision,target,row,column,code);
   if(!result)throw Error("Invalid sealed result");
   g.drawClaims=claims;
-  g.turn.flags.push(a.key);
+  applyFlag(g,atom.flag(a.key));
   announce(g,actor,a,result.branch);
   // Record the ordered pre-interception requests. An actual hit can be
   // prevented or redirected, and a rescue may suspend the following draw.

@@ -1,3 +1,4 @@
+import {announceSkill,applyFlag} from "./atomic/apply.ts";
 import {atom} from "./atomic/commands.ts";
 import {recordSuit} from "./atomic/reactions.ts";
 import {turnBonus} from "./atomic/events.ts";
@@ -78,8 +79,7 @@ export function answer(g: Game, q: Response, reply: Reply | null,prepaid=false) 
   if(reply.as && (!reply.materials || reply.materials.length===1 && reply.materials[0]===reply.card)){
     const row=viewAs(p,reply.card,printed(g,p,reply.card),g.scenario.cards[reply.card],
       g.turn.seat===p.seat,q.kind==="rescue").find(r=>r.value===reply.as && r.announce);
-    if(row?.announce)emit(g,{type:"skill",actor:p.seat,name:row.announce,
-      origin:{versionKey:row.versionKey,skillId:row.key.split("/")[1],sourceId:"printed",branchId:"base"}});
+    if(row?.announce)announceSkill(g,atom.announce(p.seat,row.announce,{versionKey:row.versionKey,skillId:row.key.split("/")[1],sourceId:"printed",branchId:"base"}));
   }
   if(q.kind==="evade" || q.kind==="counter")trackMaterials(g,reply);
   if (q.kind === "rescue") {
@@ -124,7 +124,7 @@ export function answer(g: Game, q: Response, reply: Reply | null,prepaid=false) 
   if(q.kind==="counter")recordRank(g,p,costs);
   if(g.scenario.training && def(g,reply).effect.kind==="evade")lightning(g,p);
   if (g.turn.seat === actor && g.turn.phase === "play" && def(g, reply).effect.kind === "attack") {
-    g.turn.flags.push("usedAttack");
+    applyFlag(g,atom.flag("usedAttack"));
   }
 }
 

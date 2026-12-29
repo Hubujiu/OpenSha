@@ -1,3 +1,4 @@
+import {announceSkill,applyFlag} from "./atomic/apply.ts";
 import {atom} from "./atomic/commands.ts";
 // Jobs outside the public rule language deal with hidden cards or costs.
 // The public interface is still a stamped choice, never an executable hook.
@@ -8,7 +9,7 @@ import { isBlack,pip } from "./cards.ts";
 import type { Game,Player,Effect,Option,Use,DamageEffect,Phase } from "./model.ts";
 import { rule } from "./vm.ts";
 import { deck, processCard } from "./movement.ts";
-import { emit, pick, takeBottom } from "./zones.ts";
+import {pick,takeBottom} from "./zones.ts";
 import { distance,has,publicName,attackRange,seatOrder } from "./rules.ts";
 
 type Personal = "神智"|"恂恂"|"机捷";
@@ -51,7 +52,7 @@ export function damageTraits(g:Game,e:DamageEffect,amount:number){
   if(has(a,"忘隙"))g.stack.push({kind:"trait",actor:source,target,left:amount,name:"忘隙"});
   if(e.slash && g.turn.phase==="play" && g.turn.seat===source && has(a,"狂斧") &&
       !g.turn.flags.includes("狂斧")){
-    g.turn.flags.push("狂斧");
+    applyFlag(g,atom.flag("狂斧"));
     g.stack.push(pair(source,target,"狂斧"));
   }
 }
@@ -137,7 +138,7 @@ export function resolveTrait(g:Game,e:TraitJob){
       offer("与"+publicName(g.players[e.target])+"各摸一张",[draw(actor),draw(e.target)]);
       return;
     case "狂斧":
-      emit(g,{type:"skill",actor,name});
+      announceSkill(g,atom.announce(actor,name));
       g.stack.push(g.players[e.target].hp<owner.hp ? draw(actor,2):atom.loseHp(actor,1));
       return;
     case "耀武":{
@@ -154,7 +155,7 @@ export function resolveTrait(g:Game,e:TraitJob){
       if(p.life!=="alive")return;
       const count=rule("tribute",owner.hp,p.hp,Number(g.scenario.training?.captain===e.target));
       if(!count)return;
-      if(count===2)g.turn.flags.push("妄尊");
+      if(count===2)applyFlag(g,atom.flag("妄尊"));
       g.stack.push(draw(actor,count),log);
       return;
     }

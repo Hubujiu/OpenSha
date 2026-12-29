@@ -1,3 +1,4 @@
+import {announceSkill,applyFlag,discardOwned} from "./apply.ts";
 import {atom} from "./commands.ts";
 import type {Game,GameEvent,Player,Option} from "../model.ts";
 import type {JudgmentProgram,PaidJudgment,Orientation} from "../skill-dsl/judgments.ts";
@@ -9,8 +10,7 @@ import {has} from "../abilities/loadout.ts";
 import {printed} from "../abilities/filters.ts";
 import {isBlack} from "../cards.ts";
 import {statusChange} from "../status.ts";
-import {def,detach,emit,pick} from "../zones.ts";
-import {discard} from "../movement.ts";
+import {def,emit,pick} from "../zones.ts";
 
 export type JudgmentStep={kind:"judgment";actor:number;program:number}&(
   {stage:"price";card:number}|{stage:"target";card:number;target:number;seq:number}|
@@ -22,7 +22,7 @@ function ready(g:Game,p:Player,a:JudgmentProgram){
 }
 function announce(g:Game,a:JudgmentProgram,actor:number,branchId:string){
   const origin={versionKey:a.versionKey,skillId:a.key.slice(a.versionKey.length+1),sourceId:"printed" as const,branchId};
-  emit(g,{type:"skill",actor,name:a.title,origin});
+  announceSkill(g,atom.announce(actor,a.title,origin));
 }
 export function recordFamily(g:Game,event:GameEvent){
   if(event.type!=="play"&&event.type!=="discard"&&!(event.type==="take"&&!event.obtain&&event.card!=null))return;
@@ -32,7 +32,7 @@ export function recordFamily(g:Game,event:GameEvent){
   const card=event.type==="play"?def(g,event):g.scenario.cards[event.card!];
   if(!card.family)throw Error("Unclassified played card");
   const mark=familyMark(a,card.family);
-  if(!g.turn.flags.includes(mark))g.turn.flags.push(mark);
+  if(!g.turn.flags.includes(mark))applyFlag(g,atom.flag(mark));
 }
 export function trialCosts(g:Game,p:Player){
   const a=trialFor(p?.general?.versionKey);
@@ -59,11 +59,10 @@ export function payForTrial(g:Game,actor:number,seq:number,card:number,target:nu
   if(!a||seq!==g.sequence||!trialCosts(g,p).includes(card)||!trialTargets(g,a).includes(t)||
     g.pendingJudgment||g.turn.flags.includes(pendingSeat(a,target)))return false;
   openJudgment(g,a,actor,target,card);
-  g.turn.flags.push(pendingSeat(a,target));
+  applyFlag(g,atom.flag(pendingSeat(a,target)));
   announce(g,a,actor,a.judge[3]);
   g.stack.push({kind:"judgeStart",judge:{actor:target,source:actor,reason:"paidJudgment",program:a.id}});
-  discard(g,card,detach(g,p,card));
-  emit(g,{type:"discard",actor,card});
+  discardOwned(g,p.seat,card);
   return true;
 }
 function turnOnFailure(g:Game,p:Player,card:number){
@@ -80,7 +79,7 @@ export function resolveTrial(g:Game,target:number,card:number,program=g.pendingJ
   g.turn.flags.splice(i,1);
   announce(g,a,actor,win?a.reward[4]:a.fallback[1]);
   if(win){
-    g.turn.flags.push(excludeSeat(a,target));
+    applyFlag(g,atom.flag(excludeSeat(a,target)));
     if(draw>0)g.stack.push(atom.draw(target,draw,["judgment",a.id]));
   }else turnOnFailure(g,p,card);
   return true;
@@ -109,7 +108,7 @@ export function answerStatus(g:Game,owner:number,seq:number,accept:boolean){
   if(!a)return false;
   const t=validTicket(g,p,a,seq);
   if(!t)return false;
-  g.turn.flags.push(statusMark(a,seq));
+  applyFlag(g,atom.flag(statusMark(a,seq)));
   if(accept){
     announce(g,a,owner,orientationEvent(a,t.kind,t.active)!);
     g.stack.push(atom.draw(t.actor,statusGrant(a,accept),["status",owner,seq]));

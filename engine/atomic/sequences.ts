@@ -1,3 +1,5 @@
+import {announceSkill,applyDraw} from "./apply.ts";
+import {atom} from "./commands.ts";
 import type {Action,Game,Option,Player} from "../model.ts";
 import type {SequenceProgram,Intervention,Repeat} from "../skill-dsl/sequences.ts";
 import {interventionFor,repeatFor,sequenceById,helpers,roundAvailable,paymentSize,completeSuits,canRescue,
@@ -5,7 +7,7 @@ import {interventionFor,repeatFor,sequenceById,helpers,roundAvailable,paymentSiz
 import {declarations,has,publicName,responses,sameAction} from "../rules.ts";
 import {canTake} from "../ruleset/permissions.ts";
 import {commit} from "../use.ts";
-import {def,draw,emit,pick} from "../zones.ts";
+import {def,pick} from "../zones.ts";
 import {printed,rescueAllowed} from "../abilities/filters.ts";
 import {owned,label,targetOption,omit} from "../abilities/jobs.ts";
 import {cost,payment} from "../abilities/payment.ts";
@@ -34,8 +36,8 @@ function state(g:Game,id:number,owner:number){
 function announce(g:Game,s:SequenceState,a:SequenceProgram,branchId:string,cards:number[],targets:number[],
   face="",helper=0,patient=0){
   const owner=s.owner;
-  emit(g,{type:"skill",actor:owner,name:a.title,origin:{versionKey:a.versionKey,sourceId:"printed",
-    skillId:a.key.slice(a.versionKey.length+1),branchId}});
+  announceSkill(g,atom.announce(owner,a.title,{versionKey:a.versionKey,sourceId:"printed",
+    skillId:a.key.slice(a.versionKey.length+1),branchId}));
   const receipt={id:a.id,owner,seq:g.sequence,helper,patient,cards:cards.slice(),targets,face};
   if(a.sequence==="intervention"&&branchId===a.price[5]&&!cards.length)g.seriesEmpty=receipt;
   else g.seriesNotice=receipt;
@@ -66,7 +68,7 @@ function startPayment(g:Game,s:SequenceState,a:Intervention,e:Extract<Instructio
   s.spent=g.turn.round;
   s.due={helper,patient,turn:g.turn.number,depth:g.stack.length};
   announce(g,s,a,a.grant[2],[],[],"",helper,patient);
-  draw(g,g.players[helper],a.grant[1]);
+  applyDraw(g,atom.draw(helper,a.grant[1]));
   g.stack.splice(s.due.depth,0,step(s,{stage:"pay",cards:[]}));
 }
 function continuePayment(g:Game,s:SequenceState,a:Intervention,cards:number[]){

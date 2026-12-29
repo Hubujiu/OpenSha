@@ -1,10 +1,12 @@
+import {applyFlag} from "./apply.ts";
+import {atom} from "./commands.ts";
 import type {Game,Player} from "../model.ts";
 import type {CollectionProgram,Discount,Visit} from "../skill-dsl/collections.ts";
 import {visitFor,discountFor,discountKey,collectionById,printedSkill,visitSeats,receiveSuit,discountPrice,
   distanceFlag,distanceScope,absentFamily} from "../skill-dsl/collection-book.ts";
 import {suitIndex} from "../skill-dsl/reserve-book.ts";
 import {owner,publish,ballot} from "./active-skill.ts";
-import {owned,label,drawN,targetOption} from "../abilities/jobs.ts";
+import {owned,label,targetOption} from "../abilities/jobs.ts";
 import {canDuel,threatens} from "../rules.ts";
 import {cost,payment} from "../abilities/payment.ts";
 import {detach,emit} from "../zones.ts";
@@ -69,9 +71,9 @@ export function startDiscount(g:Game,actor:number,key:string){
   const p=g.players[actor],a=availableDiscount(g,p);
   if(!a||a!==discountKey(key))throw Error("Invalid discounted action");
   const price=discountPrice(a,p.equipmentExits??0,a.cost[2]);
-  g.turn.flags.push(key);
+  applyFlag(g,atom.flag(key));
   announce(g,a,actor,a.draw[2]);
-  g.stack.push(step(a,actor,{stage:"pay",cost:price,selected:[]}),drawN(actor,a.draw[1]));
+  g.stack.push(step(a,actor,{stage:"pay",cost:price,selected:[]}),atom.draw(actor,a.draw[1]));
 }
 function collectPrice(g:Game,a:Discount,p:Player,price:number,selected:readonly number[]){
   const actor=p.seat,pool=owned(p),required=Math.min(price,pool.length);
@@ -85,7 +87,7 @@ function collectPrice(g:Game,a:Discount,p:Player,price:number,selected:readonly 
   const result=absentFamily(a,selected.map(id=>g.scenario.cards[id].family));
   if(result.offer)g.stack.push(step(a,actor,{stage:"offer"}));
   payment(g,cost(actor,a.title,selected));
-  if(result.range)g.turn.flags.push(distanceFlag(a));
+  if(result.range)applyFlag(g,atom.flag(distanceFlag(a)));
   announce(g,a,actor,result.branch,[],[...selected]);
 }
 function offerAttack(g:Game,a:Discount,p:Player,target?:number){
