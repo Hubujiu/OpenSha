@@ -1,4 +1,4 @@
-import {eventAt} from "./skill-dsl/event-editions.ts";
+import {pointStep,pointWindow,pointView} from "./atomic/point-check.ts";
 import {sameData} from "./same-data.ts";
 import {counterMatches,counterView} from "./atomic/counter-check.ts";
 import {replayHeader,completeEvidence} from "./replay-schema.ts";
@@ -208,7 +208,7 @@ export function project(g: Game) {
       extra:g.useRecord?.window.quota??0,boost:g.useRecord?.window.boost??false,
       banned:g.useRecord?.ban.cards??[],...receiptCards(g),
     },
-    ...replayHeader(ruleEdition(g.scenario),q?.kind==="pick"?q.pointOffer:undefined),
+    ...replayHeader(ruleEdition(g.scenario),pointView(g)),
     ...seriesView(g,first),
     ...decisionResult(g),
     atlasRank:g.atlasRank??0,atlasWine:g.turn.atlasWine??0,borrowUse:q?.kind==="borrow",
@@ -304,24 +304,6 @@ function paymentSet(s:Frame,limit:number){
     i=>suitExempt(s.flags,s.actor,catalog[i][2]) || held.includes(i),
     i=>restricted(s.flags,s.turn,s.actor,catalog[i][1]));
 }
-function pointWindow(s:Frame){
-  const xs=s.pointOffer;
-  if(!xs?.length)return true;
-  const [id,amount]=xs,a=eventAt(id,1),p=s.people[s.actor];
-  return xs.length===2&&s.ruleEdition===1&&amount>=1&&amount<=255&&a?.repeat==="point"&&
-    s.result===0&&s.prompt===2&&s.count>1&&p?.life===0&&visible(s,p,s.actor).includes(a.key);
-}
-
-function pointStep(s:Frame,t:Frame,c:Command){
-  if(!pointWindow(s))return false;
-  if(!s.pointOffer?.length||c.kind!==0||c.choice+1!==s.count)return true;
-  const [id,left]=s.pointOffer;
-  if(left===1)return true;
-  return t.actor===s.actor&&t.count===s.count&&t.turn===s.turn&&t.owner===s.owner&&t.phase===s.phase&&
-    sameData(t.pointOffer,[id,left-1])&&!t.transfers.length&&sameData(s.people.map(p=>({...p,changes:[],edits:[]})),t.people)&&sameData(s.draw,t.draw)&&
-    sameData(s.discard,t.discard)&&sameData(s.resolving,t.resolving);
-}
-
 export function checkFrame(s: Frame) {
   requireRule(completeEvidence(s),"missing or unsupported replay evidence");
   requireRule(pointWindow(s),"per-point offer");

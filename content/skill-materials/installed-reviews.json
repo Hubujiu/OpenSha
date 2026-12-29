@@ -10,7 +10,7 @@
     {"page":1943,"revision":20080,"name":"突袭","signals":["一般技","upper-bound","optional"],"status":"bounded","scope":"以一或两名有手牌的其他角色代替正常摸牌，每人一张。","receipt":"4d542d707dc8b594f4dc832a954c3e002dc28ca67bb95af8fb2c75ff37e13d3a"},
     {"page":681,"revision":32681,"name":"裸衣","signals":["一般技","optional"],"status":"bounded","scope":"替代摸牌少一张，杀和决斗增加一点本回合基础伤害。","receipt":"c425ec685666402af11d80d4358a21aa6549d50b4300f45a2cf218e05aee39f6"},
     {"page":2050,"revision":20141,"name":"天妒","signals":["一般技","optional"],"status":"bounded","scope":"判定生效后取得仍在处理区的本次判定牌。","receipt":"0a251a560b3df2faef0564ee5fbbd71b96e7bb1db4f1dc6089d5c7d85806b6e5"},
-    {"page":2051,"revision":28314,"name":"遗计","signals":["一般技","per-damage-point","optional"],"status":"bounded","scope":"受到伤害后按点询问，可逐次放弃。五人池种子 21 首点放弃后仍可分配第二点的两张牌。","receipt":"56e6b01715c1c148ca6a053e5a6cb569deca125a24df7267472c60a1de06e53d"},
+    {"page":2051,"revision":28314,"name":"遗计","signals":["一般技","per-damage-point","optional"],"status":"bounded","scope":"受到伤害后按点询问，首点放弃后仍可接受第二点。选牌者可同时查看两张处理区牌，任选交付先后与合法获得者，其他座位看不到牌面。","receipt":"793812eecb3afa2e4488cb8ff7a46a971d12dd894583f5ff20b25ea3fa3b0b00"},
     {"page":2041,"revision":20087,"name":"倾国","signals":["一般技","optional"],"status":"unresolved","scope":"仅手牌的文字与同文谋版不同处理。此版还接受存牌并采用生效颜色，外部存牌规则待核。","receipt":"67a094ded9180714176aff2c67b78690d28c3b85501e1ad85503ba92530dceb8"},
     {"page":2040,"revision":20432,"name":"洛神","signals":["一般技","optional"],"status":"bounded","scope":"准备阶段判黑取牌并可继续判定。","receipt":"e41ea92fcaf583a1c10dfe64aa7d21e063a063b2d9d568f5c05b77b18ca5847b"},
     {"page":3459,"revision":30110,"name":"仁德","signals":["一般技","optional"],"status":"bounded","scope":"出牌阶段给他人手牌，在跨过第二张时回复一次。","receipt":"d3c71984e2b02ddf74fe6929f06af2c3864a20dc606554189ea31463873f23e1"},

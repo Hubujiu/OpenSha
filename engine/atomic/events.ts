@@ -39,7 +39,7 @@ export type EventEffect=
   | ({kind:"eventGifts";given:number;offer?:{card:number;target:number}}&EventCursor)
   | {kind:"eventTurnOver";id:number;actor:number}
   | ({kind:"eventStart"}&EventContext)
-  | {kind:"distribute";actor:number;title:string;count:number;others:boolean;priority:number;ids?:number[];then?:EventContext};
+  | {kind:"distribute";actor:number;title:string;count:number;others:boolean;priority:number;ids?:number[];then?:EventContext;allocation?:{id:number;point:number}};
 
 type Offer=Extract<EventInstruction,readonly ["choose",...unknown[]]>;
 type Judgment=Extract<EventInstruction,readonly ["judge",...unknown[]]>;
@@ -206,7 +206,8 @@ function lower(g:Game,a:CompiledEvent,ctx:EventContext,body:EventBody,b:Binding=
         result.push(op[2]==="single"?atom.discard(seat(op[1]),b.cards[0]):cost(seat(op[1]),a.key,b.cards));
         break;
       case "distribute":
-        result.push({kind:"distribute",title:a.key,actor,count:op[1],others:op[2]==="others",priority:op[3]});break;
+        result.push({kind:"distribute",title:a.title??a.key,actor,count:op[1],others:op[2]==="others",priority:op[3],
+          ...(op[4]==="freeOrder"?{allocation:{id:a.id,point:ctx.amount!}}:{})});break;
     }
   }
   return result;
@@ -368,12 +369,19 @@ export function distribute(g:Game,e:Extract<EventEffect,{kind:"distribute"}>){
     return;
   }
   if(!e.ids)ids.push(...reservePile(g,"top",e.count));
-  const [card,...rest]=ids;
-  if(card==null)return;
-  pick(g,actor,e.title+" · "+face(g,card),seats.map(target=>{
-    const steps:Effect[]=[atom.claim(target,card)];
-    if(rest.length)steps.push({...e,ids:rest});
-    else if(e.then)steps.push({kind:"eventStart",...e.then});
-    return {label:publicName(g.players[target]),target,priority:target===actor?e.priority:0,steps};
-  }));
+  if(!ids.length)return;
+  const order=e.allocation;
+  const options=(order?ids:ids.slice(0,1)).flatMap(card=>{
+    const rest=ids.filter(i=>i!==card);
+    return seats.map((target):Option=>{
+      const steps:Effect[]=[atom.claim(target,card)];
+      if(rest.length)steps.push({...e,ids:rest});
+      else if(e.then)steps.push({kind:"eventStart",...e.then});
+      const name=publicName(g.players[target]);
+      return {label:order?face(g,card)+" → "+name:name,...(order?{card}:{}),
+        target,priority:target===actor?e.priority:0,steps};
+    });
+  });
+  pick(g,actor,e.title+" · "+(order?"选择牌与获得者":face(g,ids[0])),options);
+  if(order&&g.prompt?.kind==="pick")g.prompt.pointOffer=[order.id,order.point,...ids];
 }

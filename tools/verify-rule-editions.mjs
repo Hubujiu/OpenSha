@@ -40,7 +40,7 @@ const controls=[];
 const mutations=[];
 function play(table,inputs,exercise=false){
   let match=newMatch(table,exercise?21:seed);
-  let required=0,passed=0;
+  let required=0,passed=0,distributed=0;
   function reject(frame,move,label,mutate,rule){
     const next=structuredClone(move.next);
     mutate(next);
@@ -62,7 +62,29 @@ function play(table,inputs,exercise=false){
     }
     const view=perspective(g,g.prompt.actor);
     let a=inputs?inputs[g.revision]:chooseBotAction(view);
-    const pass=exercise&&frame.pointOffer[1]>1;
+    const pass=exercise&&frame.pointOffer.length===2&&frame.pointOffer[1]>1;
+    const batch=exercise&&frame.pointOffer.length>2;
+    if(exercise&&frame.pointOffer.length===2&&!pass)a=view.actions[0];
+    if(batch){
+      const cards=frame.pointOffer.slice(2);
+      assert.deepEqual([...new Set(view.prompt.options.map(o=>o.card))],cards);
+      const seats=g.players.filter(p=>p.life!=='dead');
+      for(const card of cards){
+        const targets=view.prompt.options.filter(o=>o.card===card).map(o=>o.target);
+        assert.deepEqual(targets.sort(),seats.map(p=>p.seat).sort());
+      }
+      for(const p of g.players)if(p.seat!==frame.actor){
+        const other=perspective(g,p.seat);
+        assert.deepEqual(other.actions,[]);
+        assert.deepEqual(other.prompt,{kind:'pick',actor:frame.actor,title:'选择中',options:[]});
+      }
+      const clone=structuredClone(g);
+      clone.prompt.options[0].steps[0].actor=(frame.actor+1)%g.players.length;
+      assert.throws(()=>project(clone),/Invalid private card choice/);
+      const chosen=view.prompt.options.findIndex(o=>o.card===cards.at(-1)&&o.target===frame.actor);
+      assert(chosen>=0);
+      a=view.actions[chosen];
+    }
     const must=exercise&&frame.pilot.tag==='recordDamage';
     if(must){
       assert(frame.pilot.damageChoices.length&&frame.pilot.damageChoices.every(n=>n>0));
@@ -85,6 +107,36 @@ function play(table,inputs,exercise=false){
     match=submit(match,a);
     const move={action:command(a),next:project(match.state)};
     certify(frame,move.next,move.action);
+    if(batch){
+      const [id,amount,...cards]=frame.pointOffer;
+      assert(!match.state.events.some(e=>e.seq>g.sequence&&e.type==='reveal'&&cards.includes(e.card)));
+      assert.equal(move.next.transfers[0].id,cards.at(-1));
+      assert(match.state.players[frame.actor].hand.includes(cards.at(-1)));
+      if(cards.length===2){
+        assert.deepEqual(move.next.pointOffer,[id,amount,cards[0]]);
+        if(!distributed++){
+          for(const delta of [1,-frame.count/2]){
+            const action={...move.action,choice:move.action.choice+delta};
+            assert(action.choice>=0&&action.choice<frame.count);
+            assert.throws(()=>certify(frame,move.next,action),/per-point continuation/);
+            mutations.push({label:delta===1?'wrong-seat':'wrong-card',revision:g.revision,
+              record:{initial:trace.initial,moves:[...trace.moves,{action,next:move.next}]}});
+          }
+          reject(frame,move,'lost-remainder',s=>{s.pointOffer=[];},/per-point continuation/);
+          reject(frame,move,'wrong-remainder',s=>{s.pointOffer[2]=cards[1];},/per-point continuation/);
+        }
+        const saved=encode(match);
+        match=restore(table,saved);
+        assert.equal(encode(match),saved);
+        assert.deepEqual(project(match.state),move.next);
+      }
+    }
+    if(exercise&&!distributed&&move.next.pointOffer.length===4){
+      const ids=move.next.pointOffer.slice(2);
+      assert.deepEqual(ids,g.drawPile.slice(-2).reverse());
+      reject(frame,move,'reordered-private-cards',s=>{s.pointOffer.splice(2,2,...ids.reverse());},/per-point continuation/);
+      reject(frame,move,'duplicate-private-card',s=>{s.pointOffer[2]=s.pointOffer[3];},/per-point continuation/);
+    }
     if(exercise&&move.next.pilot.tag==='recordDamage'&&!required){
       reject(frame,move,'required-pass',s=>{s.pilot.damageChoices.push(0);s.count++;},/recorded choices/);
       reject(frame,move,'substitute-pass',s=>{s.pilot.damageChoices[0]=0;},/recorded choices/);
@@ -125,7 +177,7 @@ function play(table,inputs,exercise=false){
   }else assert.throws(()=>restore(old,encode(match)),/Unsupported save/);
   if(exercise){
     assert(required>0&&passed>0);
-    assert(mutations.length>=8);
+    assert(distributed>0&&mutations.length>=14);
   }
   return trace;
 }

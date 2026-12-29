@@ -318,14 +318,78 @@ def ordersMatch (s t : Frame) (a : Command) (plan : RecordPlan) (p q : Ledger) :
         (t.result != 0 || !remaining.any fun o => bounds.any fun (n,i) =>
           n < t.turn && (if !o.ownDone then n == o.turn && i == h else n > o.turn && i == o.target))
 
+def recipients (s : Frame) (others : Bool) :=
+  ((List.range s.people.length).map fun i => (s.actor+i) % s.people.length).filter fun i =>
+    (!others || i != s.actor) && s.people[i]?.any (·.life != 2)
+
+def options (cards seats : List Nat) :=
+  cards.flatMap fun card => seats.map fun seat => (card,seat)
+
+theorem option_membership {cards seats : List Nat} {card seat : Nat} :
+    (card,seat) ∈ options cards seats ↔ card ∈ cards ∧ seat ∈ seats := by
+  simp [options]
+
+theorem option_count (cards seats : List Nat) :
+    (options cards seats).length = cards.length * seats.length := by
+  induction cards with
+  | nil => simp [options]
+  | cons c cs ih => simp only [options, List.flatMap_cons, List.length_append, List.length_map,
+      List.length_cons] at *
+                    rw [ih, Nat.add_mul, Nat.one_mul, Nat.add_comm]
+
 def pointWindow (s : Frame) : Bool :=
   match s.pointOffer?.getD [] with
   | [] => true
-  | [program,n] => s.ruleEdition == 1 && n > 0 && n ≤ 255 &&
-      s.result == 0 && s.prompt == 2 && s.count > 1 &&
-      (s.people[s.actor]?).any fun p => p.life == 0 &&
-        byPoint.any fun (id,key) => id == program && Intent.has s s.actor p key
+  | program::n::cards => s.ruleEdition == 1 && n > 0 && n ≤ 255 &&
+      s.result == 0 && s.prompt == 2 &&
+      ((s.people[s.actor]?).any fun p => p.life == 0 &&
+        byPoint.any fun (id,key) => id == program && Intent.has s s.actor p key) &&
+      match allocation program with
+      | none => cards.isEmpty && s.count > 1
+      | some (amount,others) =>
+        if cards.isEmpty then s.count == 2 else
+        cards.length ≤ amount && decide cards.Nodup && s.count > 0 &&
+        cards.all (fun i => s.resolving.contains i && !s.market.contains i) &&
+        s.count == (options cards (recipients s others)).length
   | _ => false
+
+def openBatch (s t : Frame) (program n : Nat) :=
+  match allocation program with
+  | none => true
+  | some (amount,others) =>
+    let size := min amount (s.draw.length + s.discard.length)
+    let opened := (t.transfers.filter (fun (m : Routing.Move) => m.src == 0 && m.dst == 2)).map Routing.Move.id
+    (recipients s others).isEmpty || size == 0 ||
+      (t.actor == s.actor && opened.length == size && t.pointOffer? == some (program::n::opened))
+
+def giveOne (s t : Frame) (program n i : Nat) (cards : List Nat) :=
+  match allocation program with
+  | none => false
+  | some (_,others) =>
+    match (options cards (recipients s others))[i]? with
+    | none => false
+    | some (card,target) =>
+      let rest := cards.erase card
+      t.transfers.head?.any (fun (m : Routing.Move) => m.src == 2 && m.dst == hand target && m.id == card && !m.bottom) &&
+      if rest.isEmpty then n == 1 || (t.actor == s.actor && t.pointOffer? == some [program,n-1])
+      else t.actor == s.actor && t.pointOffer? == some (program::n::rest)
+
+theorem given_once {s t : Frame} {program n i : Nat} {cards : List Nat}
+    (ok : giveOne s t program n i cards = true) :
+    ∃ card target, card ∈ cards ∧ (cards.erase card).length + 1 = cards.length ∧
+      t.transfers.head?.any (fun (m : Routing.Move) => m.src == 2 && m.dst == hand target && m.id == card && !m.bottom) = true := by
+  unfold giveOne at ok
+  split at ok
+  · contradiction
+  split at ok
+  · contradiction
+  next card target selected =>
+    have bound := List.mem_of_getElem? selected
+    have owns := (option_membership.mp bound).1
+    refine ⟨card,target,owns,?_,((Bool.and_eq_true _ _).mp ok).1⟩
+    rw [List.length_erase_of_mem owns]
+    have := List.length_pos_of_mem owns
+    omega
 
 /-- A decline is a silent continuation, even when the initial damage was
     accompanied by card movement or HP edits. These deltas are single-step. -/
@@ -344,7 +408,8 @@ def pointStep (s t : Frame) (c : Command) :=
     match s.pointOffer? with
     | some [program,n] =>
       if c.kind = 0 ∧ c.choice+1 = s.count ∧ 1 < n then decide (continues s t program n)
-      else true
+      else if c.choice+1 ≠ s.count then openBatch s t program n else true
+    | some (program::n::card::rest) => giveOne s t program n c.choice (card::rest)
     | _ => true
 
 def accepts (s t : Frame) (c : Command) :=

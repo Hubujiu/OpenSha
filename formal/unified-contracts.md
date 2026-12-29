@@ -769,3 +769,13 @@ The same edition selects the legal targets of each recorded menu.
 offers the sentinel zero. The seed 21 replay checks this in a complete
 game, declines the first of two points, restores the second prompt and
 runs malformed successors through both validators.
+
+An allocation with `freeOrder` exposes the entire reserved set to its
+owner. During this subchoice, `pointOffer` appends the remaining physical
+IDs in deck order. The independent validator enumerates the product of
+those cards and eligible seats, checks the chosen move from processing
+to the recipient's hand and requires the remaining queue.
+`RecordReplay.option_membership` and `option_count` cover the menu, and
+`given_once` proves a successful choice selects a reserved card and
+removes exactly one occurrence. The implementation checks uniqueness.
+Privacy is checked separately through the public view in seed 21.

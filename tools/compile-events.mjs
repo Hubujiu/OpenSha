@@ -56,6 +56,14 @@ def byPoint : List (Nat × String) := [${compiled.filter(a=>a.repeat==="point").
 
 theorem unique_point : (byPoint.map Prod.fst).Nodup := by decide
 
+def allocations : List (Nat × Nat × Bool) :=
+  [${compiled.filter(a=>a.allocation).map(a=>"("+a.id+","+a.allocation.amount+","+a.allocation.others+")").join(",")}]
+
+def allocation (id : Nat) : Option (Nat × Bool) := allocations.lookup id
+
+theorem installed_allocations : allocations.all (fun (id,n,_) =>
+    byPoint.any (·.1 == id) && n > 0 && n ≤ 16) = true := by decide
+
 def records : List RecordPlan := [
 ${subscriptions.join(",\n")}]
 

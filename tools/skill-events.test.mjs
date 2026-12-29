@@ -32,6 +32,9 @@ test("closed trigger trees bind exact program identity, source, price and contin
   reject("观星",o=>o[5][1][1]=17);
   reject("观星",o=>o[5].push(["again"]));
   reject("观星",o=>o[5].push(["nextPoint"]));
+  reject("遗计",o=>o[5][1][4]="showAll");
+  reject("遗计",o=>o[5].shift());
+  reject("遗计",(_,s)=>delete s.repeat);
   reject("遗计",o=>o[6].push(["announce"]));
   reject("遗计",(o,s)=>s.body.push(["draw","owner",1,0]));
   reject("遗计",o=>o[5][1][1]=0);

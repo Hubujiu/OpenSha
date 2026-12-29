@@ -33,7 +33,7 @@ export type EventInstruction=RecordChoice
   | readonly ["ifHandBelow",Subject|"recipient","hp"|"maxHp"|number,EventBody]
   | readonly ["damage",Subject,Subject,number,"normal"|"fire"|"thunder"]
   | readonly ["take",Subject|"seats","randomHand"|"selected","obtain"|"discard"]
-  | readonly ["distribute",number,"all"|"others",number]
+  | readonly ["distribute",number,"all"|"others",number,"freeOrder"?]
   | readonly ["pay",Subject,"single"|"batch"]
   | readonly ["resolveStrike","normal"|"hit"]
   | readonly ["resumeUse","selected"|"original"];
@@ -46,6 +46,7 @@ export type EventProgram=Readonly<{
 export type CompiledEvent=EventProgram & Readonly<{
   blocks:readonly EventBody[];
   record?:RecordChoice;
+  allocation?:Readonly<{amount:number;others:boolean}>;
   closing?:Readonly<{tag:string;draw:number;flip:boolean}>;
   bonus?:Extract<EventInstruction,readonly ["turnBonus",...unknown[]]>;
 }>;
@@ -63,7 +64,7 @@ type Scope={
   source:boolean;costs:boolean;point:EventPoint;judged:boolean;judging:boolean;
   chooser?:Subject;select?:Selection;canRepeat:boolean;qualified:boolean;
 };
-type Limit={left:number;bonus?:CompiledEvent["bonus"]};
+type Limit={left:number;allocation?:CompiledEvent["allocation"];bonus?:CompiledEvent["bonus"]};
 
 function participant(x:unknown,s:Scope):Subject{
   const who=member(x,["owner","source"]);
@@ -216,7 +217,17 @@ function read(input:unknown,s:Scope,budget:Limit,depth=0):EventBody{
       case "distribute":
         if(!last&&(index+2!==ops.length||list(ops[index+1],1)[0]!=="nextPoint"))
           invalid("distribution must finish before continuing");
-        width(4);body.push([op,integer(a[1],1,16),member(a[2],["all","others"]),integer(a[3],-16,16)]);break;
+        if(a.length===5){
+          if(a[4]!=="freeOrder"||s.point!=="injured"||s.canRepeat||depth!==1||!last||
+              s.select?.[0]!=="button"||s.chooser!=="owner"||index!==1||body[0][0]!=="announce")
+            invalid("unbound distribution");
+          const amount=integer(a[1],1,16),seats=member(a[2],["all","others"]);
+          budget.allocation={amount,others:seats==="others"};
+          body.push([op,amount,seats,integer(a[3],-16,16),a[4]]);
+        }else{
+          width(4);body.push([op,integer(a[1],1,16),member(a[2],["all","others"]),integer(a[3],-16,16)]);
+        }
+        break;
       case "pay":{
         width(3);
         const target=who(a[1]),mode=member(a[2],["single","batch"]);
@@ -312,7 +323,7 @@ export function compileEvents(input:unknown):readonly CompiledEvent[]{
     return {id,key,versionKey,point,when,body,blocks,
       ...(title?{title}:{}),...(receipt?{record:receipt}:{}),...(closing?{closing,witness:closing.tag}:{}),...(x.repeat?{repeat:"point" as const}:{}),
       ...(preference===undefined?{}:{preference}),
-      ...(budget.bonus?{bonus:budget.bonus}:{})};
+      ...(budget.allocation?{allocation:budget.allocation}:{}),...(budget.bonus?{bonus:budget.bonus}:{})};
   });
   return freezeData(result);
 }

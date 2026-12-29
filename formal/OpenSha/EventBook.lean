@@ -28,6 +28,14 @@ def byPoint : List (Nat × String) := [(300007,"遗计"),(300014,"msgs-2048-clas
 
 theorem unique_point : (byPoint.map Prod.fst).Nodup := by decide
 
+def allocations : List (Nat × Nat × Bool) :=
+  [(300007,2,false)]
+
+def allocation (id : Nat) : Option (Nat × Bool) := allocations.lookup id
+
+theorem installed_allocations : allocations.all (fun (id,n,_) =>
+    byPoint.any (·.1 == id) && n > 0 && n ≤ 16) = true := by decide
+
 def records : List RecordPlan := [
   ⟨300016,"msgs-3664-classic","msgs-3664-classic/sk-3667","actualDamage",true,true,["sampleOwned","moveCard","revealCard","announce","useEquipment"],0,0,true,false⟩,
   ⟨300017,"msgs-12848-classic","msgs-12848-classic/sk-12854","discardLoss",false,false,["shield","announce"],0,1,true,true⟩,

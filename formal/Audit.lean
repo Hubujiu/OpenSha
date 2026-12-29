@@ -504,6 +504,10 @@ run_cmd do
 #print axioms OpenSha.RecordReplay.required_target
 #print axioms OpenSha.RecordReplay.declined_point
 #print axioms OpenSha.RecordReplay.no_lost_point
+#print axioms OpenSha.EventProgram.installed_allocations
+#print axioms OpenSha.RecordReplay.option_count
+#print axioms OpenSha.RecordReplay.option_membership
+#print axioms OpenSha.RecordReplay.given_once
 #print axioms OpenSha.RecordReplay.menu_authority
 #print axioms OpenSha.RecordReplay.credit_authority
 #print axioms OpenSha.RecordReplay.single_recipient

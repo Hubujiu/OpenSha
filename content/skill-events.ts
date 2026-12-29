@@ -39,7 +39,7 @@ export const skillEvents=[
   ]},
   {id:300007,versionKey:"msgs-2047-classic",key:"遗计",point:"injured",when:[],repeat:"point",body:[
     ["choose","owner","",["button","分配两张牌",1],"放弃",[
-      ["announce"],["distribute",2,"all",2],
+      ["announce"],["distribute",2,"all",2,"freeOrder"],
     ],[]],
   ]},
   {id:300008,versionKey:"msgs-458-classic",key:"奸雄",point:"injured",when:["processingCosts"],body:[
