@@ -10,7 +10,7 @@ EXTENDS Naturals, Sequences, FiniteSets
 ***************************************************************************)
 Seats == 0..4
 Nobody == 5
-Strict == [owner |-> TRUE, quota |-> TRUE, top |-> TRUE,
+Strict == [owner |-> TRUE, serial |-> TRUE, quota |-> TRUE, top |-> TRUE,
            lifetime |-> TRUE, expire |-> TRUE]
 
 New(phase, ask) ==
@@ -86,7 +86,7 @@ Operations(m) ==
       [] m.ask = "price" -> {"pay"}
       [] OTHER -> {"choose"}
 Allowed(m,c,g) ==
-    /\ c.revision = m.revision
+    /\ (~g.serial \/ c.revision = m.revision)
     /\ (~g.owner \/ c.actor = m.actor)
     /\ c.op \in Operations(m)
 

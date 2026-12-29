@@ -40,13 +40,14 @@ GameStep(s,r) ==
        /\ \A i \in 2..Len(clocks) : ClockStep(clocks[i-1],clocks[i])
        /\ (s.blocked => t.blocked = (s.clock.turn = t.clock.turn))
        /\ r.results = (IF t.ended THEN 1 ELSE 0)
+GameBoundary(m,last) ==
+    /\ m.ended = last
+    /\ IF last THEN m.actor = Nobody /\ m.seats = <<>> /\ m.depth = 0
+       ELSE m.actor \in Seats /\ m.seats = <<m.actor>>
 GameAgreement ==
     ~scope =>
         LET state == At(Trace,index)
-        IN /\ state.ended = Last
-           /\ state.revision = index
-           /\ IF Last THEN state.actor = Nobody /\ state.seats = <<>> /\ state.depth = 0
-              ELSE state.actor \in Seats /\ state.seats = <<state.actor>>
+        IN /\ GameBoundary(state,Last) /\ state.revision = index
            /\ (index > 0 => GameStep(At(Trace,index-1),Trace.rows[index]))
 
 \* Bind the seat renaming, relative clocks and observed responses back to
@@ -66,11 +67,18 @@ WindowAgreement ==
            /\ (Last => Done(m) /\ m.revision = Trace.stop - Trace.start)
            /\ (index > 0 =>
                  LET r == Trace.rows[index]
-                 IN Step(At(Trace,index-1),r.command,r.accepted,r.next))
+                     before == At(Trace,index-1)
+                 IN /\ Step(before,r.command,r.accepted,r.next)
+                    /\ (r.retimed =>
+                          /\ ~r.accepted /\ r.command.revision < before.revision
+                          /\ Step(before,[r.command EXCEPT !.revision = before.revision],
+                                  TRUE,r.retimedNext)))
 RejectCorruptions ==
-    scope /\ index > 0 =>
+    index > 0 =>
         LET r == Trace.rows[index]
+            before == At(Trace,index-1)
         IN \A i \in 1..Len(r.negative) :
             LET bad == r.negative[i]
-            IN ~Step(At(Trace,index-1),bad.command,bad.accepted,bad.next)
+            IN IF scope THEN ~Step(before,bad.command,bad.accepted,bad.next)
+               ELSE ~(GameBoundary(bad.next,Last) /\ GameStep(before,bad))
 ===========================================================================

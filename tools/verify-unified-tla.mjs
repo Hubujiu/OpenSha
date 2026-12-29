@@ -36,12 +36,15 @@ const dataPath=resolve(work,"runtime-windows.json");
 writeFileSync(dataPath,evidence);
 const lengths=paths=>paths.reduce((sum,p)=>sum+p.rows.length,0);
 const commands=traces.windows.flatMap(w=>w.rows);
-const corruptions=commands.flatMap(r=>r.negative.map(n=>n.name));
+const corruptions=[...traces.games,...traces.windows].flatMap(path=>
+  path.rows.flatMap(r=>r.negative.map(n=>n.name)));
+const collisions=traces.windows.flatMap(w=>w.rows.filter(r=>r.retimed).map(r=>w.name));
+assert.deepEqual(collisions,["closing","rescue"],"Missing a same-seat, same-payload race");
 assert.equal(new Set(corruptions).size,corruptions.length);
 const samples={games:traces.games.map(g=>({seed:g.seed,decisions:g.rows.length})),
   windows:traces.windows.map(({name,game,start,stop,restores})=>({name,game,start,stop,restores})),
   decisions:lengths(traces.games),accepted:commands.filter(r=>r.accepted).length,
-  rejected:commands.filter(r=>!r.accepted).length,corruptions};
+  rejected:commands.filter(r=>!r.accepted).length,collisions,corruptions};
 assert.ok(samples.rejected>0&&corruptions.length>0);
 assert.equal(samples.accepted,traces.windows.reduce((n,w)=>n+w.stop-w.start,0));
 
@@ -69,10 +72,13 @@ const cases=[
   reach(resource,"competing-material","NoConflictingChoice"),
   {model:turn,name:"turn-windows",config:turn.config},
   negative(turn,"foreign-seat","CheckOwner","OwnerOnly"),
+  negative(turn,"stale-window","CheckSerial","CurrentAnswer"),
   negative(turn,"repeat-opening","CheckQuota","Quota"),
   negative(turn,"early-parent","CheckTop","Lifo"),
   negative(turn,"early-expiry","CheckLifetime","TurnLifetime"),
   negative(turn,"unexpired-terminal","CheckExpiry","TerminalExpiry"),
+  reach(turn,"same-seat-collision","NoStaleCollision"),
+  reach(turn,"late-terminal-reply","NoLateDelivery"),
   {model:runtime,name:"runtime-windows",config:runtime.config},
 ];
 const results=[];
@@ -110,7 +116,7 @@ const digestOf=text=>createHash("sha256").update(text).digest("hex");
 const bounds=new Map([
   [scheduler,{keys:2,seats:2,clients:2,physicalCards:2,maxCrashes:1,choicesPerKey:2}],
   [resource,{physicalCards:3,committedCards:2,competingDebits:1,maxCrashes:1,responseWindows:2}],
-  [turn,{seats:5,turnChanges:1,delayedDebits:1,nestedOffers:2,marketRecipients:2}],
+  [turn,{seats:5,clients:2,delayedProposals:1,turnChanges:1,delayedDebits:1,nestedOffers:2,marketRecipients:2}],
   [runtime,{games:traces.games.length,windows:traces.windows.length}],
 ]);
 const report={schemaVersion:3,tool:{url,sha256:digest},
@@ -130,6 +136,7 @@ assert.equal(readFileSync(shared,"utf8"),sharedSource,"Shared transition relatio
 assert.equal(readFileSync(dataPath,"utf8"),evidence,"Runtime observations changed");
 writeFileSync(resolve(work,"summary.json"),JSON.stringify(report,null,2)+"\n");
 console.log("TLC explored "+results.filter(t=>!t.invariant).map(t=>t.module+"="+t.distinct).join(", ")+
-  " distinct states, rejected "+cases.filter(t=>t.failure&&!t.witness).length+" weakened models and reached both witness states.");
+  " distinct states, rejected "+cases.filter(t=>t.failure&&!t.witness).length+" weakened models and reached "+
+  cases.filter(t=>t.witness).length+" witness states.");
 console.log("TLC checked "+samples.decisions+" full-game decisions and "+commands.length+
   " focused attempts, rejecting "+corruptions.length+" corrupted observations.");

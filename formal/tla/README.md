@@ -69,7 +69,7 @@ to a set of allowed next decisions. It contains no seed or recorded trace.
 `TurnWindows.tla` explores it independently and `RuntimeWindows.tla` checks
 observed `trySubmit` attempts against the same relation with all guards on.
 
-The search covers five seats, one turn transition, one optional debit at
+The search covers five seats, one competing packet, one turn transition, one optional debit at
 judgement, two outstanding offer serials and up to two market recipients.
 It begins at an optional debit, a restricted play phase, or a pending offer
 interrupted by a counter or rescue. A miss can settle immediately. Damage
@@ -83,10 +83,15 @@ TLC checks the responding seat, single debit, exact nested return order,
 turn restriction, terminal expiry and correspondence of pending and parked
 continuations. It checks that every scope finishes, every waiting parent
 settles or expires, and every nested offer returns under weak fairness of
-valid progress. Finishing a scope can transfer control back to play or
+valid progress. A second client may queue an alternative response at any
+decision. It may win, arrive during an interruption or compete with a
+resumed offer. Every packet must be delivered. Finishing a scope can
+transfer control back to play or
 ordinary judgement. It need not terminate the match. Separate runs disable
-the seat, quota, stack-top, restriction and expiry guards in turn. Each must
-violate its specified invariant.
+the seat, revision, quota, stack-top, restriction and expiry guards in turn.
+Each must violate its specified invariant. Two more runs with all guards
+enabled require a late response after terminal expiry and a stale proposal
+with the same actor and command shape as the new prompt.
 
 ## Comparing real game runs
 
@@ -114,7 +119,10 @@ stack frames, marks, events and transfers directly from the reducer.
 Each focused decision is restored from its encoded command prefix before
 testing foreign seats, future revisions, out-of-range menu indices and
 competing proposals. The latter retain the revision of the original menu.
-Rejections must retain the match and save bytes. TLC checks the projected
+Rejections must retain the entire state, match identity and save bytes.
+Two collisions at the closing and rescue windows preserve the actor and
+every choice field. Submitting the old command fails. Changing only its
+revision on a separate branch succeeds. TLC checks both branches, the projected
 no-op, the accepted successor and the link to the full match. Deliberately
 corrupted observations must fail the same relation. The replay cursor never
 uses acceptance as a guard, and the runner checks that TLC visited every

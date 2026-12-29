@@ -1,6 +1,7 @@
 // Capture real reducer boundaries for formal/tla/RuntimeWindows.tla. Do not
 // call the kernel's projection or implement the scheduler relation here.
 import assert from "node:assert/strict";
+import {isDeepStrictEqual} from "node:util";
 import {newMatch,trySubmit,restore,encode} from "../engine/match.ts";
 import {chooseBotAction} from "../engine/bot.ts";
 import {perspective} from "../engine/view.ts";
@@ -22,11 +23,11 @@ const samples=[
   {seed:10183,ids:[2828,3004,2078,3120,1541],scopes:[["rescue",58,61,[4]]]},
 ];
 
-function decision(view,sample,random){
+function decision(g,view,sample,random){
   if(sample.pilot){
     const i=view.candidates.findIndex(h=>h.versionKey===pilot);
-    if(i>=0)return view.actions[i];
-    if(view.prompt?.kind==="pick"&&/^(慎断|勇略)/.test(view.prompt.title)){
+    if(g.draft&&i>=0)return view.actions[i];
+    if(g.prompt.kind==="pick"&&g.prompt.options[0].steps[0]?.kind==="delayAction"){
       return sample.decline?view.actions.at(-1):view.actions[0];
     }
   }
@@ -48,7 +49,7 @@ function observed(before,after,action){
   return {revision:action.at,actor:action.actor,
     clocks:events.filter(e=>e.type==="turn"||e.type==="phase")
       .map(e=>({turn:e.turn,seat:e.actor,phase:e.type==="turn"?"turn":e.phase})),
-    results:events.filter(e=>e.type==="result").length,next:boundary(after)};
+    results:events.filter(e=>e.type==="result").length,next:boundary(after),negative:[]};
 }
 
 function ask(p){
@@ -135,10 +136,12 @@ function windowState(w,g){
 }
 
 function record(w,match,a,op,commit){
-  const before=match.state,saved=encode(match),result=trySubmit(match,a),after=result.match.state;
+  const before=match.state,saved=encode(match),prior=commit?null:structuredClone(before);
+  const result=trySubmit(match,a),after=result.match.state;
   assert.equal(result.accepted,commit,w.name+" at "+before.revision+" "+op+" "+(result.reason??""));
   if(!result.accepted){
     assert.equal(result.match,match);
+    assert.deepEqual(after,prior);
     assert.equal(encode(result.match),saved);
   }else if(w.opener){
     w.paid+=after.transfers.filter(m=>m.id===w.opener.card&&m.src===delay(w.seats[1])&&m.dst===trash).length;
@@ -146,7 +149,7 @@ function record(w,match,a,op,commit){
       .reduce((n,e)=>n+e.amount,0);
   }
   w.rows.push({command:{revision:a.at-w.start,actor:role(w,a.actor),op},accepted:result.accepted,
-    next:windowState(w,after),negative:[]});
+    next:windowState(w,after),retimed:false,negative:[]});
   return result.match;
 }
 
@@ -164,24 +167,51 @@ function probe(w,match,a,view){
 
   // The second client chooses from the same valid menu, before the first
   // commit. Preserve its old revision when delivering it after that commit.
-  const rival=view.actions.find(x=>JSON.stringify(x)!==JSON.stringify(a))??a;
-  const next=record(w,restored,a,op,true);
-  record(w,next,rival,operation(p,rival),false);
+  const rival=view.actions.find(x=>!isDeepStrictEqual(x,a))??a;
+  const next=record(w,restored,a,op,true),old=operation(p,rival);
+  record(w,next,rival,old,false);
+  // Distinguish a stale collision from a command whose seat or option also
+  // changed. Try the identical payload with only its stamp updated on a fork.
+  const t=next.state,fresh={...rival,at:t.revision};
+  if(t.prompt?.actor===rival.actor&&perspective(t,rival.actor).actions.some(x=>isDeepStrictEqual(x,fresh))&&
+      operation(t.prompt,fresh)===old){
+    const fork=trySubmit(next,fresh);
+    assert.ok(fork.accepted,fork.reason);
+    assert.equal(fork.match.state.revision,t.revision+1);
+    const row=w.rows.at(-1);
+    row.retimed=true;
+    row.retimedNext=windowState(w,fork.match.state);
+    row.negative.push({name:"stale-wins-"+w.name,command:row.command,accepted:true,next:row.retimedNext});
+  }
   if(next.state.result!==null)record(w,next,{...a,at:next.state.revision},op,false);
   return next;
 }
 
 // Preserve every predecessor and every other observation. TLC checks the
 // unmodified edge and requires each altered edge to fail the same relation.
-function controls(windows){
+function controls(games,windows){
+  function change(row,name,edit){
+    const {negative,...source}=row;
+    const bad=structuredClone({name,...source});
+    edit(bad);
+    assert.notDeepEqual(bad,{name,...source},name);
+    negative.push(bad);
+  }
+  const whole=games.find(g=>g.seed===324).rows;
+  change(whole[0],"second-controller",r=>r.next.seats.push(0));
+  change(whole[79],"foreign-command",r=>r.actor=3);
+  change(whole[79],"stale-command",r=>r.revision--);
+  change(whole[79],"phase-owner",r=>r.clocks[0].seat=3);
+  change(whole[79],"backwards-phase",r=>r.clocks[0].phase="play");
+  change(whole[79],"premature-result",r=>r.results=1);
+  change(whole[82],"missing-turn",r=>r.clocks.shift());
+  change(whole[82],"surviving-restriction",r=>r.next.blocked=true);
+  change(whole.at(-1),"no-result",r=>r.results=0);
+  change(whole.at(-1),"orphan-terminal-stack",r=>r.next.depth++);
   function corrupt(scope,revision,name,edit){
     const w=windows.find(x=>x.name===scope);
     const row=w.rows.find(r=>r.accepted&&r.command.revision===revision-w.start);
-    const {command,accepted,next}=row;
-    const bad=structuredClone({name,command,accepted,next});
-    edit(bad.next,bad.command,bad);
-    assert.notDeepEqual(bad,{name,command,accepted,next},name);
-    row.negative.push(bad);
+    change(row,name,r=>edit(r.next,r.command));
   }
   corrupt("closing",79,"early-expiry",s=>s.blocked=false);
   corrupt("closing",80,"wrong-return-seat",s=>s.actor=1);
@@ -214,7 +244,7 @@ export function runtimeWindows(){
       assert.ok(g.revision<3000,"nonterminating game");
       const view=perspective(g,g.prompt.actor);
       random=(Math.imul(1664525,random)+1013904223)>>>0;
-      const a=decision(view,sample,random);
+      const a=decision(g,view,sample,random);
       const opening=sample.scopes.find(([,start])=>g.revision===start);
       if(opening){
         assert.ok(!w);
@@ -238,6 +268,6 @@ export function runtimeWindows(){
     games.push(game);
   }
   assert.equal(windows.length,samples.flatMap(s=>s.scopes).length);
-  controls(windows);
+  controls(games,windows);
   return {games,windows};
 }
