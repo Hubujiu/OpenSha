@@ -5,7 +5,13 @@ import {literalStrings,location,sourceFile,sourceKey,staticValue,ts,unwrap,varia
 // A new caller in an existing module is still reported as outstanding.
 const materials = 'engine/atomic/materials.ts', apply = 'engine/atomic/apply.ts', board = 'engine/atomic/board.ts';
 const pile = 'engine/atomic/pile.ts', attachments = 'engine/atomic/attachments.ts';
-const boundaries = 'engine/atomic/card-boundaries.ts';
+const boundaries = 'engine/atomic/card-boundaries.ts', sampling = 'engine/atomic/sampling.ts';
+const draws = new Map([
+  [sampling+'#drawIndex','implementation'],[pile+'#sampleStock','implementation'],
+  ['engine/zones.ts#shuffle','primitive'],['engine/abilities/masks.ts#add','scenario'],
+  ['engine/contest/opening.ts#openContest','scenario'],['engine/contest/verdict.ts#distribute','scenario'],
+]);
+const sampleCalls = new Set(['sampleCard','blindHand','sampleArea','obtainable','hasArea']);
 const movement = 'engine/movement.ts', zones = 'engine/zones.ts';
 const primitive = new Map([
   [movement,new Set(['move','receive','discard','processCard'])],
@@ -25,7 +31,7 @@ const physical = new Map([
 ]);
 const appends = new Set(['push','pop','shift','unshift','splice','sort','reverse','fill','copyWithin']);
 const fields = new Map([
-  ['Game',new Set(['resolving','drawPile','discardPile','market','initialOrder'])],
+  ['Game',new Set(['resolving','drawPile','discardPile','market','initialOrder','rng'])],
   ['Player',new Set(['hand','equipment','delays','storage','fields','escrow'])],
 ]);
 const aliases = new Set(['Game.market','Game.initialOrder']);
@@ -43,6 +49,7 @@ export function physicalInventory(program,root,files,checker) {
     }
   }
   tags.set('installEquipment',{index:4,names:new Set(['use','grant'])});
+  readCommands(sampling,[['sampleCard','sampleSizes',2]]);
   readCommands(boundaries,[['hostCards','boundarySizes',1]]);
   readCommands(materials,[['enterProcessing','processingSizes',2],['deliverOwned','deliverySizes',3],
     ['finishProcessing','settlementSizes',1]]);
@@ -114,15 +121,30 @@ export function physicalInventory(program,root,files,checker) {
     function write(operation,keys) {
       // References alias visible cards or record a historical deck. Keep
       // them in their own ledger so physical ownership counts remain exact.
-      const zones=keys.filter(key=>!aliases.has(key)),references=keys.filter(key=>aliases.has(key));
-      if (zones.length) record({layer,kind:'mutation',operation,zones},layer==='remaining');
+      if (keys.includes('Game.rng')) {
+        const raw=file!==zones||fn!=='randomIndex';
+        record({layer:raw?'remaining':'primitive',kind:'sample',access:'write',operation},raw);
+      }
+      const physicalKeys=keys.filter(key=>key!=='Game.rng');
+      const owned=physicalKeys.filter(key=>!aliases.has(key)),references=physicalKeys.filter(key=>aliases.has(key));
+      if (owned.length) record({layer,kind:'mutation',operation,zones:owned},layer==='remaining');
       if (references.length) record({layer,kind:'reference',operation,zones:references},layer==='remaining');
     }
     const change=mutation(node);
     if (change?.zones.length) write(change.op,change.zones);
     if (!callee) return;
     const {file:path,function:name}=callee;
-    if (((path===materials||path===board) && command.get(path).has(name) && name!=='cargo') ||
+    if (path===zones && name==='randomIndex') {
+      const source=draws.get(file+'#'+fn)??'remaining';
+      record({layer:source,kind:'sample',access:'draw',operation:name},source==='remaining');
+    } else if (path===sampling && sampleCalls.has(name)) {
+      const binding=tags.get(name);
+      const argument=binding && node.arguments[binding.index];
+      const commands=argument ? literalStrings(checker.getTypeAtLocation(argument)) : binding?[]:[name];
+      const unknown=binding && (!commands.length || commands.some(tag=>!binding.names.has(tag)));
+      const access=['obtainable','hasArea'].includes(name)?'preview':'entry';
+      record({layer:file===sampling?'implementation':'entry',kind:'sample',access,operation:name,commands},unknown);
+    } else if (((path===materials||path===board) && command.get(path).has(name) && name!=='cargo') ||
         ((path===pile || path===attachments || path===boundaries) && tags.has(name))) {
       const binding=tags.get(name);
       const argument=binding && node.arguments[binding.index];

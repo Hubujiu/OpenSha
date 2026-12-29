@@ -1,3 +1,4 @@
+import {sampleCard} from "./sampling.ts";
 import {deliverOwned} from "./materials.ts";
 import {atom} from "./commands.ts";
 import {actionPrograms} from "../skill-dsl/installed.ts";
@@ -11,7 +12,7 @@ import {canInstigate,item,publicName,shownGeneral} from "../rules.ts";
 import {pip} from "../cards.ts";
 import type {Suit} from "../cards.ts";
 import type {Effect,Game,Option,Player} from "../model.ts";
-import {emit,pick,randomIndex} from "../zones.ts";
+import {emit,pick} from "../zones.ts";
 import {responseCount} from "./queries.ts";
 import {rule} from "../vm.ts";
 
@@ -138,9 +139,9 @@ export function runProgram(g:Game,s:ProgramStep){
         return;
       }
       case "sampleHand":{
-        const p=who(op[1]);
-        if(!p.hand.length)return;
-        card=p.hand[randomIndex(g,p.hand.length)];break;
+        card=sampleCard(g,seat(op[1]),"sampleHand");
+        if(card===undefined)return;
+        break;
       }
       case "moveCard":{
         if(card===undefined||!who(op[1]).hand.includes(card))throw Error("Missing sampled card");

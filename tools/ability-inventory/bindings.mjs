@@ -98,8 +98,8 @@ export function installedBindings(program, root, skills, atomicNames) {
           const handlers = ['bindDamage','queueReaction','resumeReaction','chooseReaction','discardOptions',
             'blindHand','discardReaction','sourceDamage','afterHit'];
           if (names.some(n => !atomicNames.has(n))) throw new Error('Unknown damage operation ' + id);
-          const module = source('engine/atomic/counters.ts');
           const dispatchers = handlers.map(name => {
+            const module = source(name === 'blindHand' ? 'engine/atomic/sampling.ts' : 'engine/atomic/counters.ts');
             const fn = module.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === name && n.body?.statements.length);
             if (!fn) throw new Error('Missing damage response handler ' + name);
             return {...location(root,fn),function:name};

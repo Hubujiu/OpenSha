@@ -758,3 +758,54 @@ test('host card boundaries retain exact contracts and reject direct clearance, h
       ['hostCards','clearZones','push','shuffle','update','assign','splice','assign']);
   });
 });
+
+test('sampling audit resolves aliases and rejects unregistered draws, order tags and RNG writes', () => {
+  fixture({
+    'engine/model.ts': `
+      export interface Game {rng:number}
+      export type Effect={kind:"draw";actor:number};`,
+    'engine/atomic/commands.ts': `
+      import type {Effect} from "../model.ts";
+      const operations={draw:"draw"};
+      export const atom={draw(actor:number):Effect{return {kind:"draw",actor}}};`,
+    'engine/zones.ts': `
+      import type {Game} from "./model.ts";
+      export function randomIndex(g:Game,n:number){g.rng+=1;return g.rng%n;}
+      export function shuffle(g:Game){return randomIndex(g,3);}`,
+    'engine/atomic/sampling.ts': `
+      import type {Game} from "../model.ts";
+      import {randomIndex as roll} from "../zones.ts";
+      const sampleSizes={blindHand:1};
+      function drawIndex(g:Game){return roll(g,1);}
+      export function sampleCard(g:Game,i:number,kind:string){return drawIndex(g);}
+      export function other(g:Game){return roll(g,1);}`,
+    'engine/contest/opening.ts': `
+      import type {Game} from "../model.ts";
+      import {randomIndex as roll} from "../zones.ts";
+      export function openContest(g:Game){return roll(g,5);}
+      export function other(g:Game){return roll(g,5);}`,
+    'engine/other.ts': `
+      import type {Game} from "./model.ts";
+      import {sampleCard as select} from "./atomic/sampling.ts";
+      import {randomIndex as roll} from "./zones.ts";
+      export function effect(g:Game,kind:string){
+        select(g,2,"blindHand");select(g,2,kind);
+        roll(g,3);
+        g.rng++;
+        Object.assign(g,{rng:2});
+        const record={rng:1};record.rng++;
+      }`,
+  }, (root, paths) => {
+    const program=makeProgram(paths);
+    const report=scanHosts(program,root,paths,effectUniverse(program,root),new Set(['draw']));
+    assert.deepEqual(report.summary.sampling.draws,{primitive:1,implementation:1,scenario:1,remaining:3});
+    assert.deepEqual(report.summary.sampling.access,{write:3,draw:6,entry:2});
+    assert.equal(report.summary.sampling.remainingCount,5);
+    assert.equal(report.summary.sampling.unresolved,6);
+    assert.deepEqual(report.samplingSites.filter(r=>r.layer==='entry').map(r=>r.commands),[['blindHand'],[]]);
+    assert.deepEqual(report.bypasses.map(r=>r.operation),
+      ['randomIndex','randomIndex','sampleCard','randomIndex','update','assign']);
+    assert.ok(report.bypasses.every(row=>row.category==='unrouted-sample'));
+    assert.equal(report.physicalSites.length,0);
+  });
+});

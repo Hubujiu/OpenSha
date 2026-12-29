@@ -1,3 +1,4 @@
+import {blindHand} from "./sampling.ts";
 import {announceSkill} from "./apply.ts";
 import {atom} from "./commands.ts";
 import type {Game,Option} from "../model.ts";
@@ -6,7 +7,7 @@ import {counterFor} from "../skill-dsl/counter-book.ts";
 import {cardCode,compareHands,decodeCard,followFor,paidColour,reactionMenu,scoped} from "../skill-dsl/counters.ts";
 import {has,publicName} from "../rules.ts";
 import {isBlack} from "../cards.ts";
-import {pick,randomIndex} from "../zones.ts";
+import {pick} from "../zones.ts";
 import {label} from "../abilities/jobs.ts";
 import {printed} from "../abilities/filters.ts";
 
@@ -76,11 +77,6 @@ function sourceDamage(g:Game,a:CounterProgram,q:CounterTicket,first:boolean){
   advance(g,q,follow?"afterHit":undefined);
   if(follow)g.stack.push(job(q.seq,"afterHit"));
   g.stack.push(atom.damage(q.owner,q.source-1,a.damage[1],"normal",false));
-}
-function blindHand(g:Game,target:number){
-  const hand=g.players[target].hand;
-  if(!hand.length)throw Error("Expired blind hand");
-  return hand[randomIndex(g,hand.length)];
 }
 function discardReaction(g:Game,a:CounterProgram,q:CounterTicket,value:number){
   if(!discardOptions(g,q,a,q.stage==="pay"?"pay":"extra").some(o=>(o.steps[0] as CounterStep).value===value))

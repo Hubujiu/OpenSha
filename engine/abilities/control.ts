@@ -1,3 +1,4 @@
+import {blindHand} from "../atomic/sampling.ts";
 import {enterProcessing} from "../atomic/materials.ts";
 import {atom} from "../atomic/commands.ts";
 /** Abilities which move existing cards between players. Only legal menu
@@ -8,7 +9,7 @@ import type { Effect, Game, Option, Phase, Player, Use } from "../model.ts";
 import { threatens, canDuel, has, publicName, responses } from "../rules.ts";
 import {recoverDiscard} from "../atomic/apply.ts";
 import {installEquipment} from "../atomic/board.ts";
-import { def, emit, pick, randomIndex } from "../zones.ts";
+import { def, emit, pick } from "../zones.ts";
 import { zoneOptions } from "../use.ts";
 import { drawN, each, flag, label, offer, omit, others, owned, show, targetOption } from "./jobs.ts";
 import { pay } from "./payment.ts";
@@ -160,7 +161,10 @@ export function control(g:Game,e:Control) {
       break;
     }
     case "弃置":{
-      const t=g.players[e.target], id=e.card??t.hand[randomIndex(g,t.hand.length)];
+      const t=g.players[e.target];
+      if(actor===e.target?e.card===null:e.card!==null&&!Object.values(t.equipment).includes(e.card))
+        throw Error("Invalid discard visibility");
+      const id=e.card??blindHand(g,e.target);
       if(!owned(t).includes(id))throw Error("Missing card for committed discard");
       if(e.use){
         const weapon=g.scenario.cards[id].family==="装备";

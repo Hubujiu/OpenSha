@@ -1,7 +1,8 @@
+import {blindHand} from "./sampling.ts";
 import type {CardId,Seat} from "../cards.ts";
 import type {Game} from "../model.ts";
 import {discard,hand,move,processCard,receive,table} from "../movement.ts";
-import {detach,offTurnLoss,randomIndex,remove,settle} from "../zones.ts";
+import {detach,offTurnLoss,remove,settle} from "../zones.ts";
 import {dispatch} from "../triggers.ts";
 import {permitted} from "./access.ts";
 import {registeredContract} from "./commands.ts";
@@ -53,7 +54,7 @@ export function deliverOwned(g:Game,from:Seat,to:Seat,...order:Delivery){
     // This private matrix has already authorized its choice. It has no
     // public take event and no new rule query after the sealed ballot.
     if(q.life==="dead"||!permitted(g,"take",to,from,card,true))throw Error("Expired board choice");
-    cards=[card??p.hand[randomIndex(g,p.hand.length)]];
+    cards=[card??blindHand(g,from)];
   }else{
     if(kind==="giftCards"||kind==="moveCard")registeredContract(kind);
     cards=kind==="allHand"?p.hand.slice():kind==="moveCard"?[order[1]]:order[1];

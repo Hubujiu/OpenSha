@@ -1,10 +1,11 @@
+import {sampleCard,blindHand} from "./sampling.ts";
 import type {CardId,Seat} from "../cards.ts";
 import type {Game,Player} from "../model.ts";
 import type {ReserveStock} from "./reserves.ts";
 import {attached,deck,discard,move,processCard,receive,table} from "../movement.ts";
 import {privateStore} from "../skill-dsl/field-book.ts";
 import {reserveFor} from "../skill-dsl/reserve-book.ts";
-import {detach,emit,randomIndex,remove,takeTop} from "../zones.ts";
+import {detach,emit,remove,takeTop} from "../zones.ts";
 import {permitted} from "./access.ts";
 import {registeredContract} from "./commands.ts";
 import {checkPrice} from "./materials.ts";
@@ -30,11 +31,12 @@ export function selectField(g:Game,seat:Seat,source:Seat,...order:Sample):CardId
     if(source!==seat&&!equipment.includes(id))throw Error("Private attachment source");
     return id;
   }
-  if(order[0]==="sampleOwned")registeredContract("sampleOwned");
   const pool=order[0]==="sampleOwned"?[...p.hand,...equipment]:p.hand;
   if(source===seat||!pool.length)throw Error("Invalid attachment sample");
   checkPrice(g,source,pool,"owned");
-  return pool[randomIndex(g,pool.length)];
+  const id=order[0]==="sampleOwned"?sampleCard(g,source,"sampleOwned"):blindHand(g,source);
+  if(id===undefined)throw Error("Invalid attachment sample");
+  return id;
 }
 
 type Notice="reveal"|"silent";

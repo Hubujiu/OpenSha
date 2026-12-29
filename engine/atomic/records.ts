@@ -1,3 +1,4 @@
+import {sampleCard,obtainable} from "./sampling.ts";
 import {ruleEdition} from "../../content/identity-pool.ts";
 import {recordPass} from "../skill-dsl/event-editions.ts";
 import {deliverOwned} from "./materials.ts";
@@ -10,8 +11,8 @@ import type {Game,Player,GameEvent,Effect} from "../model.ts";
 import type {RecordChoice} from "../skill-dsl/records.ts";
 import {has} from "../abilities/loadout.ts";
 import {label,owned,targetOption} from "../abilities/jobs.ts";
-import {allowed,canTake,permissions} from "../ruleset/permissions.ts";
-import {def,emit,pick,randomIndex} from "../zones.ts";
+import {allowed,permissions} from "../ruleset/permissions.ts";
+import {def,emit,pick} from "../zones.ts";
 import {commit} from "../use.ts";
 import {statusChange} from "../status.ts";
 import type {ShieldNotice} from "../status.ts";
@@ -59,11 +60,7 @@ export function recordLoss(g:Game,e:GameEvent){
   if(index<0||g.recordJournal?.losses?.some(r=>r.revision===g.revision&&r.index===index))return;
   journal(g).losses=[...g.recordJournal?.losses??[],{owner,actor:e.actor,turn:e.turn,seq:e.seq,card:e.card,kind:e.type,revision:g.revision,index}];
 }
-export function obtainable(g:Game,actor:number,target:number){
-  const t=g.players[target];
-  if(t?.life!=="alive")return [];
-  return owned(t).filter(id=>canTake(g,actor,target,true,t.hand.includes(id)?null:id));
-}
+export {obtainable};
 function verified(g:Game,a:Program,p:Player,hit?:Hit){
   if(!authorized(g,p,a))return false;
   if(a.record[1]==="actualDamage"){
@@ -137,9 +134,10 @@ export function recordedReply(g:Game,e:RecordReply){
         announceSkill(g,atom.announce(actor,a.title,{versionKey:a.versionKey,
           skillId:a.key.slice(a.versionKey.length+1),sourceId:"printed",branchId:op[1]}));break;
       case "sampleOwned":{
-        const pool=obtainable(g,actor,target);
-        if(!pool.length)throw Error("Unpayable sample");
-        rngBefore=g.rng;card=pool[randomIndex(g,pool.length)];rngAfter=g.rng;break;
+        rngBefore=g.rng;
+        card=sampleCard(g,target,"obtainable",actor);
+        if(card===undefined)throw Error("Unpayable sample");
+        rngAfter=g.rng;break;
       }
       case "moveCard":
         if(card===undefined||!owned(t).includes(card))throw Error("Unheld sample");

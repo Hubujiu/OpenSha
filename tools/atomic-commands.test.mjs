@@ -13,7 +13,8 @@ import {statusCommands,statusContract} from "../engine/atomic/status.ts";
 import {laboratory} from "../standard/lab.ts";
 import {cost,payment} from "../engine/abilities/payment.ts";
 import {attached,deck,table,hand,gear,stored,delay,trash,processCard} from "../engine/movement.ts";
-import {readPack} from "../engine/ruleset/pack.ts";
+import {blindHand,hasArea,obtainable,sampleArea,sampleCard} from "../engine/atomic/sampling.ts";
+import {definePack,readPack} from "../engine/ruleset/pack.ts";
 import {snapshot} from "../engine/ruleset/core.ts";
 import {atom,atomicContract} from "../engine/atomic/commands.ts";
 import {authorizeAtom} from "../engine/atomic/access.ts";
@@ -895,4 +896,103 @@ test("only a surviving enemy can receive the crossing reward and clearance canno
   assert.deepEqual(p.hand,[]);
   assert.deepEqual(g.transfers.slice(start).filter(m=>ids.includes(m.id)).map(m=>[m.id,m.src,m.dst]),
     ids.map(id=>[id,hand(p.seat),hand(enemy.seat)]));
+});
+
+test("blind samples spend exactly one roll even for a singleton and never spend a card",()=>{
+  const g=initial(),p=g.players[2];
+  for(const order of [["blindHand"],["sampleHand"],["sampleOwned"],["obtainable",1],["discardRandom"]])
+    unchanged(g,()=>assert.equal(sampleCard(g,2,...order),undefined));
+  unchanged(g,()=>blindHand(g,2),/Expired blind/);
+  p.hand.push(g.drawPile.pop());
+  for(const order of [["blindHand"],["sampleHand"],["sampleOwned"],["obtainable",1],["discardRandom"]]){
+    const expected=structuredClone(g);
+    expected.rng=(Math.imul(1664525,g.rng)+1013904223)>>>0;
+    assert.equal(sampleCard(g,2,...order),p.hand[0]);
+    assert.deepEqual(g,expected);
+  }
+  for(const order of [["blindHand",p.hand[0]],["sampleOwned",[0]],["discardRandom",()=>true],["obtainable"],["other"]])
+    unchanged(g,()=>sampleCard(g,2,...order),/Invalid sample order/);
+  unchanged(g,()=>sampleCard(g,2,"obtainable",52),/authority/);
+  unchanged(g,()=>assert.equal(sampleCard(g,2,"obtainable",2),undefined));
+  p.hand.push(p.hand[0]);
+  unchanged(g,()=>sampleCard(g,2,"sampleHand"),/pool/);
+  p.hand.pop();
+  p.life="dead";
+  unchanged(g,()=>assert.equal(sampleCard(g,2,"discardRandom"),undefined));
+});
+
+function sampleFixture(){
+  const g=initial(),p=g.players[2];
+  function remove(name){
+    const i=g.drawPile.findIndex(id=>g.scenario.cards[id].name===name);
+    assert.ok(i>=0,name);
+    return g.drawPile.splice(i,1)[0];
+  }
+  p.hand.push(remove("桃"),remove("闪"));
+  p.equipment.weapon=remove("青釭剑");
+  p.equipment.armor=remove("八卦阵");
+  const card=remove("乐不思蜀");
+  p.delays.push({card,actor:2});
+  return {g,p,card};
+}
+
+test("obtainable never checks a hand face and random payment checks each face in stable order",()=>{
+  const {g,p}=sampleFixture();
+  const ban=(id,point,name)=>({id,point,title:"禁止",bindTo:"actor",
+    requireAll:name?[{isCard:{name}}]:[],replace:{fix:{n:0}}});
+  g.rules=readPack(definePack([ban(501,"@canGain","桃"),ban(502,"@canGain","青釭剑"),
+    ban(503,"@discardable","闪"),ban(504,"@discardable","八卦阵")]));
+  const allowed=[...p.hand,p.equipment.armor];
+  unchanged(g,()=>assert.deepEqual(obtainable(g,1,2),allowed));
+  for(const [order,pool] of [
+    [["sampleHand"],p.hand],[["obtainable",1],allowed],[["discardRandom"],[p.hand[0],p.equipment.weapon]],
+    [["sampleOwned"],[...p.hand,...Object.values(p.equipment)]],
+  ]){
+    const seen=new Set();
+    for(let i=0;i<48;i++){
+      const next=(Math.imul(1664525,g.rng)+1013904223)>>>0;
+      const card=sampleCard(g,2,...order);
+      assert.equal(card,pool[Math.floor(next/4294967296*pool.length)]);
+      assert.equal(g.rng,next);
+      seen.add(card);
+    }
+    assert.deepEqual(seen,new Set(pool));
+  }
+  g.rules=readPack(definePack([ban(505,"@canGain"),ban(506,"@discardable")]));
+  unchanged(g,()=>assert.equal(sampleCard(g,2,"obtainable",1),undefined));
+  unchanged(g,()=>assert.equal(sampleCard(g,2,"discardRandom"),undefined));
+  unchanged(g,()=>assert.equal(sampleArea(g,1,2,"判定区"),undefined));
+});
+
+test("a zone preview defers a hidden draw, takes a public singleton directly and samples a public tie",()=>{
+  const {g,p,card}=sampleFixture();
+  for(const zone of ["手牌区","装备区","判定区"])
+    unchanged(g,()=>assert.equal(hasArea(g,1,2,zone),true));
+  unchanged(g,()=>assert.equal(sampleArea(g,1,2,"手牌区"),null));
+  unchanged(g,()=>assert.equal(sampleArea(g,1,2,"判定区"),card));
+  const next=(Math.imul(1664525,g.rng)+1013904223)>>>0;
+  assert.equal(sampleArea(g,1,2,"装备区"),Object.values(p.equipment)[Math.floor(next/4294967296*2)]);
+  assert.equal(g.rng,next);
+  delete p.equipment.armor;
+  unchanged(g,()=>assert.equal(sampleArea(g,1,2,"装备区"),p.equipment.weapon));
+  delete p.equipment.weapon;
+  unchanged(g,()=>assert.equal(sampleArea(g,1,2,"装备区"),null));
+  p.hand=[];
+  unchanged(g,()=>assert.equal(sampleArea(g,1,2,"装备区"),card));
+  unchanged(g,()=>sampleArea(g,1,2,"手牌"),/priority/);
+  unchanged(g,()=>sampleArea(g,2,2,"手牌区"),/priority/);
+  p.life="dying";
+  unchanged(g,()=>assert.equal(hasArea(g,1,2,"手牌区"),false));
+  unchanged(g,()=>assert.equal(sampleArea(g,1,2,"手牌区"),undefined));
+});
+
+test("a committed hidden discard rejects a forged opponent id and a self blind choice before drawing",()=>{
+  const {g,p}=sampleFixture();
+  const effect={kind:"control",actor:1,name:"弃置",target:2,card:p.hand[0]};
+  unchanged(g,()=>resolveEffect(g,effect),/visibility/);
+  unchanged(g,()=>resolveEffect(g,{...effect,actor:2,card:null}),/visibility/);
+  const next=(Math.imul(1664525,g.rng)+1013904223)>>>0;
+  resolveEffect(g,{...effect,card:null});
+  assert.equal(g.rng,next);
+  assert.deepEqual(g.stack.at(-1),atom.discard(2,p.hand[Math.floor(next/4294967296*p.hand.length)]));
 });

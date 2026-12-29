@@ -1,3 +1,4 @@
+import {blindHand} from "./sampling.ts";
 import type {CardId,Seat} from "../cards.ts";
 import type {Game} from "../model.ts";
 import type {Key} from "../ruleset/language.ts";
@@ -13,7 +14,7 @@ import {heal,lose} from "../damage.ts";
 import {sameKey} from "../ruleset/core.ts";
 import {canTake} from "../ruleset/permissions.ts";
 import {tick} from "../schedule.ts";
-import {detach,draw,emit,randomIndex,remove,trace} from "../zones.ts";
+import {detach,draw,emit,remove,trace} from "../zones.ts";
 
 type Step<K extends AtomicStep["kind"]>=Extract<AtomicStep,{kind:K}>;
 
@@ -80,7 +81,7 @@ export function applyTake(g:Game,e:Step<"take">,notice?:Step<"logSkill">){
   if(!permitted(g,"take",actor,target,card,obtain)||!canTake(g,actor,target,obtain,card))return false;
   const source=g.players[target];
   // Draw a private index only after eligibility and visibility have passed.
-  const id=card??source.hand[randomIndex(g,source.hand.length)];
+  const id=card??blindHand(g,target);
   if(notice)announceSkill(g,notice);
   const src=detach(g,source,id);
   if(obtain&&g.players[actor].life!=="dead")receive(g,g.players[actor],id,src);

@@ -1,3 +1,4 @@
+import {sampleCard} from "./sampling.ts";
 import {announceSkill,applyFlag} from "./apply.ts";
 import {atom} from "./commands.ts";
 import {inIdentityPool} from "../../content/identity-pool.ts";
@@ -13,10 +14,8 @@ import {has} from "../abilities/loadout.ts";
 import {cost,payment} from "../abilities/payment.ts";
 import {beginCompare,compareMenu,compareTargets,seal} from "../abilities/private-compare.ts";
 import {printed} from "../abilities/filters.ts";
-import {decide} from "../ruleset/permissions.ts";
-import {listens,snapshot} from "../ruleset/core.ts";
 import {publicName,threatens} from "../rules.ts";
-import {emit,pick,randomIndex} from "../zones.ts";
+import {emit,pick} from "../zones.ts";
 
 type Paid={target:number;price:number;card?:number};
 type Context={actor:number;target:number;result:Result};
@@ -111,10 +110,8 @@ function resolve(g:Game,a:ChallengeProgram,e:Context){
         journal(g).wards=[...(g.comparison?.wards??[]).filter(w=>w.owner!==actor||w.source!==target),
           {id:a.id,owner:actor,source:target,opened:g.turn.number}];break;
       case "discardRandom":{
-        const book=g.rules.rules,v=listens(book,"@discardable")?snapshot(g):null;
-        const candidates=owned(g.players[actor]).filter(id=>!v||decide(book,v,"@discardable",actor,null,g.scenario.cards[id],1,0,1));
-        if(candidates.length){
-          const before=g.rng,card=candidates[randomIndex(g,candidates.length)];
+        const before=g.rng,card=sampleCard(g,actor,"discardRandom");
+        if(card!==undefined){
           journal(g).discard={owner:actor,card,rngBefore:before,rngAfter:g.rng};
           steps.push(atom.discard(actor,card));
         }

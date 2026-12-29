@@ -89,7 +89,7 @@ export function scanHosts(program, root, files, universe, atomicNames, installed
   const methods = atomicMethods(sourceFile(program, commands, root), universe, atomicNames);
   const status = statusMetadata(program,root,files,checker,atomicNames);
   const covered = new Set([...methods.values()].filter(x => x.effect).map(x => x.kind));
-  const producers = [], commits = [], hosts = [], bypasses = [], physicalSites = [], cardReferences = [];
+  const producers = [], commits = [], hosts = [], bypasses = [], physicalSites = [], cardReferences = [], samplingSites = [];
   const inspectPhysical = physicalInventory(program,root,files,checker);
   const graph = new Map(), index = new Map(), entries = [];
   function point(fn, file) {
@@ -122,8 +122,9 @@ export function scanHosts(program, root, files, universe, atomicNames, installed
       }
       function inspect(callee) {
         inspectPhysical(node,file,nameOf(fn),callee,(attributes,raw)=>{
-          record(attributes.kind==='reference'?cardReferences:physicalSites,attributes);
-          if (raw) record(bypasses,{category:'unrouted-physical',operation:attributes.operation});
+          const sampling=attributes.kind==='sample';
+          record(sampling?samplingSites:attributes.kind==='reference'?cardReferences:physicalSites,attributes);
+          if (raw) record(bypasses,{category:sampling?'unrouted-sample':'unrouted-physical',operation:attributes.operation});
         });
       }
       function direct(name) {
@@ -260,14 +261,18 @@ export function scanHosts(program, root, files, universe, atomicNames, installed
   const physical = {sites:count(physicalSites,'layer'),remaining:count(remaining,'kind'),remainingCount:remaining.length,
     references:count(cardReferences,'layer'),hostContracts:count(hostCards,'name'),
     remainingByFile:count(remaining,'file')};
-  const summary = {physical,statusSites,commands:methods.size, commonEffects:covered.size, otherEffects:otherEffects.length,
+  const sampling = {sites:count(samplingSites,'layer'),access:count(samplingSites,'access'),
+    draws:count(samplingSites.filter(row=>row.access==='draw'),'layer'),
+    unresolved:bypasses.filter(row=>row.category==='unrouted-sample').length,
+    remainingCount:samplingSites.filter(row=>row.layer==='remaining').length};
+  const summary = {physical,sampling,statusSites,commands:methods.size, commonEffects:covered.size, otherEffects:otherEffects.length,
     producerSites:producers.length, producers:count(producers,'delivery'), commits:count(commits,'delivery'),
     hostBoundaries:count(hosts,'category'), entries:count(entries,'mode'),
     entriesWithoutSite:count(entries.filter(row=>!row.sites.length),'mode'),
     producersWithoutOrigin:producers.filter(row=>!row.origins.length).length,
     commitsWithoutOrigin:commits.filter(row=>!row.origins.length).length,
     bypasses:bypasses.length};
-  return {summary, producers, commits, hosts, bypasses, physicalSites, cardReferences, otherEffects, entries, uncoupled};
+  return {summary, producers, commits, hosts, bypasses, physicalSites, cardReferences, samplingSites, otherEffects, entries, uncoupled};
 }
 
 export function auditHosts(root) {
