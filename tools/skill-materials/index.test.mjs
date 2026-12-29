@@ -932,3 +932,23 @@ test('complete main-page coverage preserves independent acquisition and analysis
   await assert.rejects(verifySnapshot(path,{requireAnalysis:true}),
     /missing=1.*source-unavailable biligame-msgs:skill:16786:16782/);
 });
+
+test('the category counter supplement accounts for two template pages without adjusting the denominator',async()=>{
+  const {checkCategoryScope}=await import('./category.mjs');
+  const load=async name=>JSON.parse(await readFile(new URL('../../content/skill-materials/'+name+'.json',import.meta.url)));
+  const scope=await load('source-scope'),{inventories}=await load('manifest');
+  const skills=inventories.find(i=>i.category==='分类:技能');
+  checkCategoryScope(inventories,scope);
+  assert.equal(skills.complete,false);
+  assert.equal(skills.expected-skills.enumerated,2);
+  assert.deepEqual(scope.categorySupplement.members.map(m=>[m.pageid,m.ns]),[[187,10],[13968,10]]);
+  for(const change of [
+    s=>delete s.categorySupplement,s=>s.categorySupplement.members.pop(),
+    s=>s.categorySupplement.members[1].ns=0,s=>s.categorySupplement.members[1].pageid=187,
+    s=>s.categorySupplement.missingTitles.pop(),s=>s.categorySupplement.unavailable.parentId=1,
+  ]){
+    const copy=structuredClone(scope);
+    change(copy);
+    assert.throws(()=>checkCategoryScope(inventories,copy),/Supplemental/);
+  }
+});

@@ -18,7 +18,9 @@
 
 7 个无具名工单模式中，[马良 3198@43521](https://wiki.biligame.com/msgs/index.php?oldid=43521) 的国战权限未开放，未见对应技能版本。士燮巅峰只找到[避乱](https://wiki.biligame.com/msgs/index.php?oldid=41396)和[礼下](https://wiki.biligame.com/msgs/index.php?oldid=41394)的测试服历史模板，陶谦巅峰只找到[义襄](https://wiki.biligame.com/msgs/index.php?oldid=43228)和[揖让](https://wiki.biligame.com/msgs/index.php?oldid=41403)的测试服历史模板。另四项分别为[魏](https://wiki.biligame.com/msgs/index.php?oldid=39992)、[蜀](https://wiki.biligame.com/msgs/index.php?oldid=40000)、[吴](https://wiki.biligame.com/msgs/index.php?oldid=40001)、[群](https://wiki.biligame.com/msgs/index.php?oldid=40553)的国战资料页。以上均不补造现行技能。
 
-本次已采集并解析主名字空间全部 1,769 个技能页，未采页为 0。其中 1,577 页对应已知武将或资料页，6 页有规则但属主未关联，169 页仅对应排除范围内的武将，另有 1 页索引和 16 页只有击杀或亮将台词。分类元数据中的 1,771 页与主名字空间的 1,769 页尚待对账。本次采集间隔为 20 分钟。
+本次已采集并解析主名字空间全部 1,769 个技能页，未采页为 0。其中 1,577 页对应已知武将或资料页，6 页有规则但属主未关联，169 页仅对应排除范围内的武将，另有 1 页索引和 16 页只有击杀或亮将台词。分类元数据的 1,771 页已对账，主名字空间之外的两页另列于下。本次采集间隔为 20 分钟。
+
+2026-12-29 03:00:09 UTC 补查分类 995，元数据仍为 1,771 页。另查非主名字空间得到 [187 模板:技能/武将](https://wiki.biligame.com/msgs/?curid=187) 和 [13968 模板:技能/武将/文档](https://wiki.biligame.com/msgs/?curid=13968)，均属名字空间 10。这两页与主名字空间实收的 1,769 页之和恰为 1,771。模板不进入技能版本分母，原始分类计数、目录计数及完整性标志全部保留。补查同时复核了两个未关联署名和「起·许劭」的缺页状态，窥目仍为首次修订 37845，无可回退的上一版。`source-scope.json` 保留补查元数据，可用 `node tools/skill-materials/supplement.mjs /path/to/private-supplement` 离线复算。
 
 697 位纳入范围内的武将已有直接技能。`skills.json` 保留 2,640 个版本，其中 9 个为有主技能引用证据的附属规则，26 个来自资料页。另有 `unlinked.json` 中的 8 个独立版本。合计 2,648 个版本，其中现行 2,005 个、历史 643 个。2,647 个已有逐项校验过的候选选择，另 1 个版本[窥目](https://wiki.biligame.com/msgs/index.php?oldid=37845)的描述为「未知」。231 个版本按[技能模板修订 40441](https://wiki.biligame.com/msgs/index.php?oldid=40441)继承缺省字段。只有模板声明的短标记 `国` 和 `1V1` 可分别继承同一模板内的经典描述和类型。显式内容优先，校验器核对武将、技能、序号、衍生标志、版本历史、页面修订和字段内容。可用 `node tools/skill-materials/modes.mjs <模板原文文件>` 核对模板摘要与字段逻辑。
 

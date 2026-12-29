@@ -41,6 +41,47 @@
     {"category": "分类:武将", "categoryPageId": 994, "expected": 771, "enumerated": 771, "namespace": 0, "memberSetSha256": "8065e8bf6f8bc96e2bd3e14bf0dfc1634178c0d20157e1330d49d6959f14bd1e"},
     {"category": "分类:技能", "categoryPageId": 995, "expected": 1771, "enumerated": 1769, "namespace": 0, "memberSetSha256": "b13fd7aca566828cac229514a9bc42245366a02407d14ec15f34180047087e87"}
   ],
+  "categorySupplement": {
+    "observedAt": "2026-12-29T03:00:09Z",
+    "requestSha256": "5211d1edde0236293e28d3147aa767b2eb5e68ba0c97de47d9e4541ad2a69c40",
+    "responseSha256": "a1639fdabd077d8ed7605cd686aead221419f2313d454e538cef602bdbd7a00f",
+    "category": {
+      "pageId": 995,
+      "revisionId": 1526,
+      "title": "分类:技能",
+      "counts": {
+        "size": 1771,
+        "pages": 1771,
+        "files": 0,
+        "subcats": 0
+      }
+    },
+    "members": [
+      {
+        "pageid": 187,
+        "ns": 10,
+        "title": "模板:技能/武将",
+        "type": "page"
+      },
+      {
+        "pageid": 13968,
+        "ns": 10,
+        "title": "模板:技能/武将/文档",
+        "type": "page"
+      }
+    ],
+    "missingTitles": [
+      "极略神司马",
+      "起·许劭",
+      "起许劭"
+    ],
+    "unavailable": {
+      "pageId": 16786,
+      "title": "窥目",
+      "revisionId": 37845,
+      "parentId": 0
+    }
+  },
   "observedPageCounters": {
     "generalPages": 770,
     "classicAndBreakthrough": 745,

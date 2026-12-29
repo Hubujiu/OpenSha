@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
 
@@ -85,10 +86,25 @@ export function verifyInventories(manifest,{generals,skills,unlinked}) {
   validateReceipt(byCategory.get('分类:技能'),skillPages,manifest.counts.skillPagesFetched);
 }
 
+export function checkSupplement(inventory,receipt){
+  assert(receipt&&createHash('sha256').update(JSON.stringify(receipt)).digest('hex')==='1d71b4183a22d42df66c43c317144d941ed95f45ac84e09b241d2a714490c670',
+    'Supplemental category or missing-page evidence changed');
+  const {category,members}=receipt;
+  assert.equal(category.pageId,inventory.categoryPageId);
+  assert.equal(category.title,inventory.category);
+  assert.equal(category.counts.pages,inventory.expected);
+  assert.equal(category.counts.pages,inventory.enumerated+members.length);
+  assert.equal(new Set(members.map(m=>m.pageid)).size,members.length);
+  assert(members.every(m=>m.ns===10&&m.type==='page'&&m.title.startsWith('模板:')));
+}
+
 // Reuse the same enumerated identities as collection advances. A different
 // snapshot must be explicitly reviewed before changing this independent pin.
 export function checkCategoryScope(inventories,scope) {
   const observed=inventories.map(({category,categoryPageId,expected,enumerated,namespace,memberSetSha256})=>
     ({category,categoryPageId,expected,enumerated,namespace,memberSetSha256}));
   if(!isDeepStrictEqual(observed,scope.categoryReceipts))throw Error('Observed category scope changed');
+  const skill=observed.find(i=>i.category==='分类:技能');
+  if(scope.categorySupplement||skill&&skill.expected!==skill.enumerated)
+    checkSupplement(skill,scope.categorySupplement);
 }
