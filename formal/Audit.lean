@@ -553,3 +553,15 @@ run_cmd do
 #print axioms OpenSha.PreparationReplay.prepayment_colour
 #print axioms OpenSha.PreparationReplay.selected_target
 #print axioms OpenSha.PreparationReplay.expiry
+#print axioms OpenSha.AtomicTransfers.gift_preflight
+#print axioms OpenSha.AtomicTransfers.gift_all_or_none
+#print axioms OpenSha.AtomicTransfers.gift_order
+#print axioms OpenSha.AtomicTransfers.funded
+#print axioms OpenSha.AtomicTransfers.gift_refines
+#print axioms OpenSha.AtomicTransfers.denied_stable
+#print axioms OpenSha.AtomicTransfers.private_opaque
+#print axioms OpenSha.AtomicTransfers.selected_exact
+#print axioms OpenSha.AtomicTransfers.private_owned
+#print axioms OpenSha.AtomicTransfers.public_deterministic
+#print axioms OpenSha.AtomicTransfers.take_authority
+#print axioms OpenSha.AtomicTransfers.take_refines
