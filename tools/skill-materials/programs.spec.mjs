@@ -898,3 +898,79 @@ test('the family comparison checks every paid card and never conflates reveal wi
     assert.throws(()=>replayCandidate(plan,bytes(copy)),/canonical/);
   }
 });
+
+test('whole-clause parameter extraction preserves direction, grant, operation and complete tails',async()=>{
+  const {readExpression}=await import('./source-rules.mjs');
+  const charge='你计算与其他角色的距离-2。';
+  assert.deepEqual(readExpression(charge),{family:'distance',owner:'source',delta:-2});
+  assert.deepEqual(readExpression('其他角色计算与你的距离+3。'),{family:'distance',owner:'target',delta:3});
+  assert.deepEqual(readExpression('结束阶段，你可以摸四张牌。'),{family:'draw',at:'end',quantity:4});
+  assert.deepEqual(readExpression('摸牌阶段，你可以多摸三张牌。'),{family:'draw',at:'drawBonus',quantity:3});
+  assert.deepEqual(readExpression('当你受到1点伤害后，你可以获得造成此伤害的牌并摸两张牌。'),
+    {family:'gain',after:'point',from:'costs',draw:2});
+  assert.deepEqual(readExpression('你可以将一张红色手牌当【闪】使用或打出。'),
+    {family:'convert',window:'any',from:'hand',property:'color',filter:'red',face:'闪',respond:true});
+  assert.deepEqual(readExpression('当一名角色的判定牌生效前，你可以打出一张红色手牌替换之。'),
+    {family:'retrial',from:'hand',color:'red',change:'exchange'});
+  const recruit=face=>'当你需要使用或打出【闪】时，你可以令所有其他吴势力角色依次选择是否打出一张【'+face+
+    '】，若有角色打出【闪】，视为你使用或打出一张【闪】。';
+  assert.deepEqual(readExpression(recruit('闪')),{family:'recruit',face:'闪',faction:'吴'});
+  for(const unknown of [charge+'然后摸牌。','若你受伤，'+charge,charge+'\n',charge.slice(0,-1),
+    '你计算与一名其他角色的距离-2。','结束阶段，你可以多摸一张牌。','当你受到2点伤害后，你可以获得造成此伤害的牌。',
+    '你可以将一张【杀】当【闪】、【闪】当【桃】使用或打出。',recruit('杀')])
+    assert.equal(readExpression(unknown),undefined,unknown);
+});
+
+test('recognized versions and approved programs are checked independently of the source grammar',async()=>{
+  const {checkExpressions,expressionCoverage,checkExpressionEvidence,expressionReceipt}=await import('./source-rules.mjs');
+  const snapshot={skills:json('skills'),unlinked:json('unlinked')};
+  const receipt=json('source-rules'),expressions=checkExpressions(snapshot,receipt);
+  const coverage=expressionCoverage(snapshot,expressions);
+  assert.equal(coverage.recognized+coverage.outsideGrammar,plan.materials.length);
+  assert.equal(coverage.recognized,plan.materials.filter(m=>m.expression).length);
+  assert.deepEqual(coverage.families.map(f=>f.family),['convert','distance','draw','gain','recruit','retrial','swap']);
+  for(const m of plan.materials)assert.deepEqual(m.expression,expressions.get(m.ruleFingerprint));
+  const historical=plan.materials.find(m=>m.expression&&m.historical);
+  assert(historical.reasons.includes('historical'));
+  assert.throws(()=>selectCandidate(plan,'--skill',historical.materialId),/No reviewed/);
+  for(const change of [
+    r=>r.rows.find(t=>t.expression.family==='convert').expression.respond=false,
+    r=>r.rows.find(t=>t.expression.family==='gain').expression.after='round',
+    r=>r.rows[0].versions++,r=>r.rows.pop(),r=>r.rows[0].bindings='0'.repeat(64),
+  ]){
+    const altered=structuredClone(receipt);
+    change(altered);
+    assert.throws(()=>checkExpressions(snapshot,altered),/Unreviewed/);
+  }
+  assert.throws(()=>checkExpressions({...snapshot,unlinked:[]},receipt),/associations/);
+  const m=page(239),s=snapshot.skills.find(s=>s.id===m.materialId);
+  const data=json('evidence').analyzed.find(e=>e.id===s.id);
+  checkExpressionEvidence(s,data,m.expression);
+  assert.throws(()=>expressionReceipt([{skill:s,clauses:['一般技','仅有标签']}]),/fingerprint/);
+  const changed=structuredClone(data);
+  changed.facts.atom=changed.facts.atom.filter(([name])=>name!=='card.respond');
+  assert.throws(()=>checkExpressionEvidence(s,changed,m.expression),/missing clause support/);
+  assert.throws(()=>checkExpressionEvidence({...s,types:['锁定技']},data,m.expression),/expression grant/);
+  assert.deepEqual(page(2041).expression,page(12407).expression);
+  assert.deepEqual(page(2041).expression.from,'hand');
+  assert(page(2041).reasons.length&&page(12407).reasons.length);
+});
+
+test('the same compiler binds variable parameters without borrowing a hero name or another receipt',async()=>{
+  const {responseForm}=await import('./response-forms.mjs');
+  const {readExpression}=await import('./source-rules.mjs');
+  const build=(text,id)=>responseForm('independent',[id],'msgs-999-classic','msgs-999-classic/sk-123',
+    '示例',readExpression(text)).compiled[0];
+  const [angle,recovery]=['出牌阶段，你可以将一张黑色牌当【乐不思蜀】使用。','你的回合外，你可以将一张♣牌当【桃】使用。']
+    .map((t,i)=>build(t,199100+i));
+  assert.deepEqual(angle.conditions,[{fact:'zone',allowed:['hand','storage','equipment']},{fact:'color',allowed:['black']}]);
+  assert.equal(angle.value,'乐不思蜀');
+  assert.deepEqual(recovery.conditions.slice(1),[{fact:'suit',allowed:['♣']},{fact:'window',allowed:['rescue']},
+    {fact:'turn',allowed:['other']}]);
+  assert.equal(recovery.announce,'示例');
+  assert.throws(()=>build('你可以将一张红色手牌当【闪】使用或打出。',199103),/hand-only/);
+  const gain=build('当你受到伤害后，你可以获得造成此伤害的牌并摸两张牌。',399100);
+  assert.equal(gain.point,'injured');
+  assert.deepEqual(gain.body[0][5].slice(1),[['claim','availableCosts'],['draw','owner',2,0]]);
+  assert.throws(()=>build('当你受到1点伤害后，你可以获得造成此伤害的牌。',399101),/injury event/);
+});

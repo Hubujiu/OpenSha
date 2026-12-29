@@ -4,12 +4,13 @@ import {fileURLToPath} from 'node:url';
 import {resolve} from 'node:path';
 import {verifySnapshot} from './verify.mjs';
 import {auditCapabilityLinks,readCapabilityInputs} from './capabilities.mjs';
+import {expressionFor,checkExpressions,expressionReceipt,checkExpressionEvidence} from './source-rules.mjs';
 import {checkClarifications,clarificationReceipt} from './clarifications.mjs';
 import {checkCategoryScope,checkRuleContexts} from './category.mjs';
 import {checkRoster} from './roster.mjs';
 import {responseForm} from './response-forms.mjs';
 import {installedForm} from './installed-forms.mjs';
-import {compareInstalled,installedInputs,readOriginals} from './installed.mjs';
+import {compareInstalled,installedInputs} from './installed.mjs';
 import {auditAssignments,auditModes} from './versions.mjs';
 import {readPack} from '../../engine/ruleset/pack.ts';
 import {compileIntercepts} from '../../engine/skill-dsl/intercepts.ts';
@@ -55,20 +56,20 @@ function materialIdentity(s,versionKey){
     ...(sections?{sections}:{})};
 }
 
-function makeRule(form,id,key){
+function makeRule(form,id,key,expression){
   const base={id,bindTo:{skill:{name:key}},order,requireAll:[self]};
   if(form==='unlimitedAttack')return {id,point:'@unlimitedUse',bindTo:base.bindTo,order,
     requireAll:[self,{isCard:{name:'杀'}}],replace:{set:{n:1}},body:'skip'};
-  if(form==='distanceOut'||form==='distanceIn'){
-    const outgoing=form==='distanceOut';
-    return {...base,point:'@distance',requireAll:outgoing?[self]:[{isTarget:{who:'owner'}}],
-      replace:{add:{n:outgoing?-1:1}},body:'skip'};
+  if(expression?.family==='distance'){
+    const {owner,delta}=expression;
+    return {...base,point:'@distance',requireAll:owner==='source'?[self]:[{isTarget:{who:'owner'}}],
+      replace:{add:{n:delta}},body:'skip'};
   }
-  const windows={endDraw:'end',trickDraw:'使用时',gearDraw:'离开装备区后',lastHandDraw:'失去最后手牌后'};
-  assert(Object.hasOwn(windows,form),'Unreviewed rule form');
-  const quantity=form==='gearDraw'?2:1;
-  const requireAll=form==='trickDraw'?[self,{family:{name:'锦囊'}}]:[self];
-  return {id,point:windows[form],bindTo:base.bindTo,order:{layer:0,priority:0,later:false},requireAll,
+  const windows={end:'end',trick:'使用时',equipment:'离开装备区后',emptyHand:'失去最后手牌后'};
+  assert(expression?.family==='draw'&&Object.hasOwn(windows,expression.at),'Unreviewed rule form');
+  const {at,quantity}=expression;
+  const requireAll=at==='trick'?[self,{family:{name:'锦囊'}}]:[self];
+  return {id,point:windows[at],bindTo:base.bindTo,order:{layer:0,priority:0,later:false},requireAll,
     replace:null,body:{ask:{yes:{batch:{items:[step('announce'),step({draw:{who:'owner',n:quantity}})]}},no:'skip'}}};
 }
 
@@ -95,35 +96,37 @@ function activeRule(form,id,key,versionKey){
     ai:{score:18,need:'hostile',preference:1}};
 }
 
-function drawBonus(ids,bindTo){
+function drawBonus(ids,bindTo,quantity){
   const [trigger,query]=ids;
   const common={bindTo,order};
   return [
     {...common,id:trigger,point:'draw',requireAll:[self],replace:null,
       body:{ask:{yes:{batch:{items:[step('announce'),step({mark:{n:trigger}})]}},no:'skip'}}},
     {...common,id:query,point:'@drawCount',requireAll:[self,{marked:{n:trigger}}],
-      replace:{add:{n:1}},body:'skip'},
+      replace:{add:{n:quantity}},body:'skip'},
   ];
 }
 
 function generate(form,r,{versionKey,identity,ruleIds,installedFormat}){
   const {name:title,generalName:runtimeName,source}=r;
+  const expression=expressionFor(r.ruleFingerprint);
   assert(['legacy','versioned'].includes(identity),'Missing candidate identity convention');
   const key=identity==='legacy'?title:versionKey+'/sk-'+source.pageId;
   if(installedFormat){
-    assert(identity==='versioned'&&form==='distanceOut'&&ruleIds?.length===1&&
+    assert(identity==='versioned'&&expression?.family==='distance'&&expression.owner==='source'&&
+      expression.delta<0&&ruleIds?.length===1&&
       productionCatalog.heroes.some(h=>h.versionKey===versionKey&&h.skills.some(p=>p.key===key)),
       'A reviewed distance format requires its existing qualified slot');
     const [id]=ruleIds;
     if(installedFormat==='rule'){
-      const rule=makeRule(form,id,key);
+      const rule=makeRule(form,id,key,expression);
       const data={versionKey,key,title,rule};
       const compiled=readPack(JSON.stringify({version:1,rules:[rule],labels:[]})).rules;
       return {key,program:{kind:installedFormat,data},compiled};
     }
     assert.equal(installedFormat,'intercept');
     const data={id,versionKey,key,title,scope:'pool',timing:'distance',locked:true,
-      body:[['distanceCredit',1],['announce','opening','ride']]};
+      body:[['distanceCredit',-expression.delta],['announce','opening','ride']]};
     return {key,program:{kind:installedFormat,data},compiled:compileIntercepts([data])};
   }
   const reviewed=installedForm(form,ruleIds,versionKey,key,title,source,runtimeName);
@@ -132,7 +135,7 @@ function generate(form,r,{versionKey,identity,ruleIds,installedFormat}){
       h.skills.some(p=>p.key===key)),'Existing profile required by this reviewed program');
     return reviewed;
   }
-  const response=responseForm(form,ruleIds,versionKey,key,identity==='versioned'?title:undefined);
+  const response=responseForm(form,ruleIds,versionKey,key,identity==='versioned'?title:undefined,expression);
   if(response)return response;
   const action=activeRule(form,ruleIds?.[0],key,versionKey);
   if(action)return {key,program:{kind:'action',data:action},compiled:compileActions([action])};
@@ -175,8 +178,9 @@ function generate(form,r,{versionKey,identity,ruleIds,installedFormat}){
   // and ID assignment. No ordinal is derived from a list's iteration order.
   const id=ruleIds?.[0]??(form==='unlimitedAttack'?9:1000000000+64*source.pageId);
   const byOwner={general:{name:runtimeName}};
-  const rules=form==='optionalDrawBonus'?drawBonus(ruleIds,byOwner):[makeRule(form,id,key)];
-  if(identity==='legacy'&&['gearDraw','trickDraw','lastHandDraw','distanceOut','endDraw'].includes(form))rules[0].bindTo=byOwner;
+  const bonus=expression?.family==='draw'&&expression.at==='drawBonus';
+  const rules=bonus?drawBonus(ruleIds,byOwner,expression.quantity):[makeRule(form,id,key,expression)];
+  if(!bonus&&identity==='legacy'&&['draw','distance'].includes(expression?.family))rules[0].bindTo=byOwner;
   const data={versionKey,runtimeName,skills:[{key,title,source:{url:source.revisionUrl,revision:source.revisionId},rules}]};
   return {key,program:{kind:'library',data},compiled:compileSkillLibrary(JSON.stringify({version:2,heroes:[data]}))};
 }
@@ -195,7 +199,9 @@ function verifySource(pin,s,g,result){
   const evidence={profileSha256:pin.profileSha256,skillSha256:pin.skillSha256,material:materialIdentity(s,pin.versionKey)};
   assert.equal(digest([evidence]),pin.sourceDigest,'Unreviewed candidate revision or rule text');
   assert(result&&!result.flags.length&&result.facts.atom.length,'Missing or unresolved candidate analysis');
-  checkPublished(result,s);
+  const expression=expressionFor(s.ruleFingerprint);
+  if(expression)checkExpressionEvidence(s,result,expression);
+  else checkPublished(result,s);
   return evidence;
 }
 
@@ -358,7 +364,8 @@ function materialRows(snapshot,evidence,programs,mechanisms){
     if(limitations.has(s.id))reasons.push(limitations.get(s.id));
     if(!programs.has(s.id))reasons.push('no-exact-review');
     else assert(!reasons.length,'Ineligible reviewed material '+s.id);
-    return {materialId:s.id,mode:s.version,historical:s.historical??null,
+    const expression=expressionFor(s.ruleFingerprint);
+    return {materialId:s.id,mode:s.version,historical:s.historical??null,...expression?{expression}:{},
       generalPageId:s.generalSource?.pageId??null,generalRevision:s.generalSource?.revisionId??null,
       skillId:'sk-'+s.source.pageId,skillPageId:s.source.pageId,skillRevision:s.source.revisionId,
       ruleFingerprint:s.ruleFingerprint,reasons};
@@ -433,6 +440,7 @@ export async function candidatePlan(){
   checkCategoryScope(snapshot.manifest.inventories,scope);
   checkRuleContexts(snapshot.skills,scope);
   checkClarifications(snapshot.generals,review.reviewed);
+  checkExpressions(snapshot);
   const assignments=auditAssignments(snapshot,versions,scope);
   const modes=auditModes(snapshot,versions,exclusions,scope,assignments);
   const programs=candidatePrograms(snapshot,inputs.evidence);
@@ -491,11 +499,14 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const plan=await candidatePlan();
   let result;
   if(option==='--checkpoint'){
-    const source=await readOriginals(value);
+    const {cachedMaterials}=await import('./analyze.mjs');
+    const {collection:source,inputs}=await cachedMaterials(value);
+    const expressions=expressionReceipt(inputs);
+    assert.deepEqual(expressions,json('source-rules'),'Changed source expressions');
     const questions=clarificationReceipt(source.generalPages);
     assert.deepEqual(questions,json('clarifications'),'Changed original questions or profile data');
     result={...selectCandidate(plan,'--check'),verifiedSources:checkRawReviews(source),
-      verifiedQuestionPages:questions.rows.length};
+      verifiedQuestionPages:questions.rows.length,verifiedExpressions:expressions.rows.length};
   }else if(option==='--replay')result=replayCandidate(plan,readFileSync(value,'utf8'));
   else result=selectCandidate(plan,option,value);
   console.log(JSON.stringify(result));
