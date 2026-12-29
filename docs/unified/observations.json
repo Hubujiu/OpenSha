@@ -20,7 +20,7 @@
     "intentQuota": {
       "accepted": 192,
       "rejected": 0,
-      "sha256": "33e169387c2684b779aa72ff59c54f6b7ade1c95c5baad550dca2b95f978ef5f"
+      "sha256": "1d8c4ccdb2bfa9672bee5ecfb618ddab977ec04c79d1504c88c3b36c8d74339f"
     },
     "compile": {
       "accepted": 2011,
@@ -230,7 +230,7 @@
     "sequenceStep": {
       "accepted": 19,
       "rejected": 0,
-      "sha256": "285a5414b83c9649b9270582bda50bfedc6f8f64abb58cf0ae946c0d380887be"
+      "sha256": "73c4abaf68619f4c1ff9b77d5d050680d7819572033415165d077d4481196eb7"
     },
     "rescueWindow": {
       "accepted": 240,
@@ -375,7 +375,7 @@
     "taggedAuthority": {
       "accepted": 18,
       "rejected": 0,
-      "sha256": "b1b1f669abc36d58bf2e2789838f23966a6308d4b59a8615403a8af4167603c8"
+      "sha256": "d4960b2530350af2ef8c7611fcca4dd099295002e877bedbc90c1882ca84d2b9"
     },
     "balanceHands": {
       "accepted": 1000,
