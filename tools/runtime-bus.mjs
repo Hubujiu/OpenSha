@@ -171,6 +171,12 @@ export function runtimeBus(){
     edit(bad);assert.notDeepEqual(bad,row,name);
     negative.push({name,...bad});
   }
+  // Client 1 may issue from either modeled seat. These fail only when
+  // Issue itself checks the domains, including on direct label replay.
+  const rival=t=>t.op==="issue"&&t.client===1;
+  corrupt("foreign-client",rival,t=>t.client=2);
+  corrupt("foreign-seat",rival,t=>t.seat=2);
+  corrupt("nonboolean-answer",rival,t=>t.answer=2);
   corrupt("stale-client-wins",t=>t.op==="reject",t=>t.op="reply");
   corrupt("old-issued-stamp",t=>t.op==="reply"&&t.key===1&&t.stamp>0,t=>t.stamp=0);
   corrupt("reject-valid-answer",t=>t.op==="reply",t=>t.op="reject");

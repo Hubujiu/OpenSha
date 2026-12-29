@@ -5,6 +5,7 @@ import {existsSync, mkdirSync, readFileSync, rmSync, writeFileSync} from "node:f
 import {resolve} from "node:path";
 import {fileURLToPath} from "node:url";
 import {runtimeWindows} from "./runtime-windows.mjs";
+import {summarizeTlc} from "./tlc-results.mjs";
 import {runtimeBus} from "./runtime-bus.mjs";
 
 const root=fileURLToPath(new URL("../",import.meta.url));
@@ -29,6 +30,8 @@ const input=(name)=>({
   name,config:readFileSync(resolve(directory,name+".cfg"),"utf8"),
   source:readFileSync(resolve(directory,name+".tla"),"utf8"),
 });
+const effect=input("EffectScheduler"),settlement=input("EffectSettlement");
+const stack=resolve(directory,"EffectStack.tla"),stackSource=readFileSync(stack,"utf8");
 const scheduler=input("UnifiedScheduler"),resource=input("ResourceWindows");
 const turn=input("TurnWindows"),runtime=input("RuntimeWindows"),bus=input("RuntimeBus");
 const shared=resolve(directory,"DecisionWindows.tla"),sharedSource=readFileSync(shared,"utf8");
@@ -60,7 +63,8 @@ const replay={paths:paths.length,labels:busSteps.length,replies:countBus("reply"
 assert.equal(replay.paths,4+16,"Missing binary choice paths");
 assert.equal(replay.suppressed,16,"Missing active child recursion checks");
 assert.equal(replay.restores,replay.paths);
-assert.ok(replay.corruptions.length>0);
+for(const name of ["active-reentry","foreign-client","foreign-seat","nonboolean-answer"])
+  assert.ok(replay.corruptions.includes(name),"Missing bus control "+name);
 
 function weaken(model,key){
   const checked=new RegExp("^\\s*"+key+" = TRUE\\s*$","gm");
@@ -68,7 +72,8 @@ function weaken(model,key){
   const config=model.config.replace(checked,"  "+key+" = FALSE");
   // Only shorten the original abstract counterexample searches. Actual
   // trace replays require the crash that occurs in the captured input.
-  return model===scheduler||model===resource?config.replace("MaxCrashes = 1","MaxCrashes = 0"):config;
+  const omitCrash=model===scheduler||(model===resource&&key!=="CheckRecovery");
+  return omitCrash?config.replace("MaxCrashes = 1","MaxCrashes = 0"):config;
 }
 function negative(model,name,key,failure){
   return {model,name,config:weaken(model,key),failure};
@@ -76,7 +81,35 @@ function negative(model,name,key,failure){
 function reach(model,name,invariant){
   return {model,name,config:model.config+"\nINVARIANT "+invariant+"\n",failure:invariant,witness:true};
 }
+function temporal(model,name,config,property){
+  // Isolate the temporal target so an unrelated branch cannot explain failure.
+  const start=config.indexOf("PROPERTIES");
+  assert.ok(start>0&&config.slice(start).split(/\s+/).includes(property));
+  return {model,name,config:config.slice(0,start)+"PROPERTY "+property+"\n",temporal:property};
+}
 const cases=[
+  {model:effect,name:"effect-scheduler",config:effect.config},
+  negative(effect,"partial-batch","CheckAdmit","Admitted"),
+  negative(effect,"wrong-depth","CheckDepth","DispatchOrder"),
+  negative(effect,"reversed-filter","CheckOrder","DispatchOrder"),
+  negative(effect,"double-delivery","CheckRemoval","NoMint"),
+  negative(effect,"exposed-prefix","CheckRollback","ExactRollback"),
+  negative(effect,"lost-snapshot","CheckRestore","Restored"),
+  reach(effect,"late-abort","NoLateAbort"),
+  reach(effect,"committed-after-crash","NoRecoveredCommit"),
+  reach(effect,"restart-candidate","NoRetry"),
+  {model:settlement,name:"effect-settlement",config:settlement.config},
+  negative(settlement,"stale-claim","CheckSource","FreshAcquisition"),
+  negative(settlement,"stale-payment","CheckDebit","OwnedDebit"),
+  negative(settlement,"dead-recipient","CheckLife","LiveCommit"),
+  negative(settlement,"missing-material","CheckRequired","OptionalExpiry"),
+  negative(settlement,"partial-transfer","CheckRollback","ExactRollback"),
+  reach(settlement,"processing-race","NoProcessingRace"),
+  reach(settlement,"discard-race","NoDiscardRace"),
+  reach(settlement,"rollback-after-recovery","NoSpentRollback"),
+  temporal(scheduler,"undelivered-request",weaken(scheduler,"CheckReject"),"EventuallyDrained"),
+  {model:resource,name:"reset-on-restore",config:weaken(resource,"CheckRecovery"),action:"RecoverExact"},
+  temporal(resource,"no-progress",resource.config.replace("SPECIFICATION Spec","SPECIFICATION Unfair"),"Finished"),
   {model:scheduler,name:"scheduler",config:scheduler.config},
   negative(scheduler,"missing-serial","CheckSerial","CurrentRevision"),
   negative(scheduler,"missing-active-key","CheckActive","NoReentry"),
@@ -99,32 +132,30 @@ const cases=[
   {model:runtime,name:"runtime-windows",config:runtime.config},
   {model:bus,name:"runtime-bus",config:bus.config},
   negative(bus,"bus-stale-reply","CheckSerial","CanConsume"),
-  negative(bus,"bus-active-reentry","CheckActive","RejectCorruptions"),
+  negative(bus,"bus-active-reentry","CheckActive","RejectActiveReentry"),
 ];
 const results=[];
+const digestOf=text=>createHash("sha256").update(text).digest("hex");
+assert.equal(new Set(cases.map(t=>t.name)).size,cases.length,"Duplicate TLC report name");
 for(const test of cases){
   const cfg=resolve(work,test.name+".cfg");
   writeFileSync(cfg,test.config);
   const child=spawnSync(process.env.JAVA??"java",["-XX:ActiveProcessorCount=1","-XX:+UseParallelGC","-Xmx1024m","-cp",jar,
     "tlc2.TLC","-workers","1","-fp","0","-seed","1","-noGenerateSpecTE",
     "-config",cfg,"-metadir",resolve(work,test.name+"-states"),test.model.name+".tla"],
-    {cwd:directory,encoding:"utf8",windowsHide:true,maxBuffer:16*1024*1024,timeout:180_000});
+    {cwd:directory,encoding:"utf8",windowsHide:true,maxBuffer:16*1024*1024,timeout:test.model===scheduler?420_000:180_000});
   if(child.error)throw child.error;
   const text=(child.stdout??"")+(child.stderr??"");
   writeFileSync(resolve(work,test.name+".log"),text);
-  if(test.failure){
-    assert.notEqual(child.status,0,"TLC accepted a deliberately weakened model");
-    assert.ok(text.includes("Invariant "+test.failure+" is violated"),text);
-  }else{
-    assert.equal(child.status,0,text);
-    assert.ok(text.includes("Model checking completed. No error has been found."),text);
-    assert.ok(text.includes("Finished checking temporal properties"),"Liveness was not checked");
+  assert.equal(readFileSync(cfg,"utf8"),test.config,"TLC configuration changed");
+  results.push({...summarizeTlc(test,child.status,text),configSha256:digestOf(test.config)});
+  if(!test.failure&&!test.temporal&&!test.action){
+    if(test.model===scheduler)assert.equal(results.at(-1).distinct,319275,"Scheduler exploration changed");
+    if(test.model===turn)assert.equal(results.at(-1).distinct,278,"Window exploration changed");
+    if(test.model===resource)assert.equal(results.at(-1).distinct,389,"Resource exploration changed");
+    if(test.model===effect)assert.equal(results.at(-1).distinct,3103,"Stack exploration changed");
+    if(test.model===settlement)assert.equal(results.at(-1).distinct,6020,"Settlement exploration changed");
   }
-  const metrics=[...text.matchAll(/([\d,]+) states generated, ([\d,]+) distinct states found/g)].at(-1);
-  assert.ok(metrics&&Number(metrics[2].replaceAll(",",""))>1,"No nontrivial state exploration was reported");
-  results.push({module:test.model.name,name:test.name,outcome:test.witness?"reachable":test.failure?"expected counterexample":"passed",
-    invariant:test.failure??null,generated:metrics?Number(metrics[1].replaceAll(",","")):null,
-    distinct:metrics?Number(metrics[2].replaceAll(",","")):null});
   if(test.model===runtime){
     // One state for each initial observation and every subsequent attempt.
     assert.equal(results.at(-1).distinct,samples.decisions+commands.length+
@@ -135,18 +166,21 @@ for(const test of cases){
   }
   console.log("TLC "+test.name+": "+results.at(-1).outcome);
 }
-const digestOf=text=>createHash("sha256").update(text).digest("hex");
 const bounds=new Map([
+  [effect,{parents:2,reactions:2,inserted:2,edits:1,maxPending:6,maxCrashes:1}],
+  [settlement,{seats:2,physicalCards:2,parentJobs:2,initialBoards:8,interruptBatches:8,
+    maxInterrupts:1,maxChildJobs:2,maxPending:4,maxLifeChanges:1}],
   [scheduler,{keys:2,seats:2,clients:2,physicalCards:2,maxCrashes:1,choicesPerKey:2}],
   [resource,{physicalCards:3,committedCards:2,competingDebits:1,maxCrashes:1,responseWindows:2}],
   [turn,{seats:5,clients:2,delayedProposals:1,turnChanges:1,delayedDebits:1,nestedOffers:2,marketRecipients:2}],
   [runtime,{games:traces.games.length,windows:traces.windows.length}],
   [bus,{paths:paths.length,keys:2,choicesPerKey:2,maxCrashes:1}],
 ]);
-const report={schemaVersion:3,tool:{url,sha256:digest},
+const report={schemaVersion:4,tool:{url,sha256:digest},
   models:[...bounds].map(([model,limits])=>({
     name:model.name,modelSha256:digestOf(model.source),configSha256:digestOf(model.config),
     ...([turn,runtime].includes(model)?{decisionWindowsSha256:digestOf(sharedSource)}:{}),
+    ...(model===effect?{effectStackSha256:digestOf(stackSource)}:{}),
     ...(model===bus?{unifiedSchedulerSha256:digestOf(scheduler.source)}:{}),
     bounds:limits,
   })),
@@ -158,13 +192,14 @@ const report={schemaVersion:3,tool:{url,sha256:digest},
 for(const model of bounds.keys()){
   assert.deepEqual(input(model.name),model,"TLC input changed during checking");
 }
+assert.equal(readFileSync(stack,"utf8"),stackSource,"Effect relation changed");
 assert.equal(readFileSync(shared,"utf8"),sharedSource,"Shared transition relation changed");
 assert.equal(readFileSync(dataPath,"utf8"),evidence,"Runtime observations changed");
 assert.equal(readFileSync(busFile,"utf8"),busEvidence,"Bus observations changed");
 writeFileSync(resolve(work,"summary.json"),JSON.stringify(report,null,2)+"\n");
-const searches=results.filter(t=>!t.invariant&&![runtime.name,bus.name].includes(t.module));
+const searches=results.filter(t=>!t.invariant&&!t.temporal&&!t.action&&![runtime.name,bus.name].includes(t.module));
 console.log("TLC explored "+searches.map(t=>t.module+"="+t.distinct).join(", ")+
-  " distinct states, rejected "+cases.filter(t=>t.failure&&!t.witness).length+" weakened models and reached "+
+  " distinct states, rejected "+cases.filter(t=>(t.failure||t.temporal||t.action)&&!t.witness).length+" weakened models and reached "+
   cases.filter(t=>t.witness).length+" witness states.");
 console.log("TLC checked "+samples.decisions+" full-game decisions and "+commands.length+
   " focused attempts, rejecting "+corruptions.length+" corrupted observations.");

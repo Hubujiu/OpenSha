@@ -1,7 +1,7 @@
 ------------------------- MODULE UnifiedScheduler -------------------------
 EXTENDS Naturals, Sequences, FiniteSets, TLC
 
-CONSTANTS MaxCrashes, CheckSerial, CheckActive
+CONSTANTS MaxCrashes, CheckSerial, CheckActive, CheckReject
 
 Keys == {1, 2}
 Seats == {0, 1}
@@ -39,7 +39,9 @@ Commit(next) == /\ machine' = next
 
 SetTop(pc) == [machine.stack EXCEPT ![Len(machine.stack)].pc = pc]
 
+\* RuntimeBus can supply a label directly, outside ClientStep's enumeration.
 Issue(client, seat, answer) ==
+    /\ client \in Clients /\ seat \in Seats /\ answer \in BOOLEAN
     /\ Waiting
     /\ <<Top.key, Top.pc, client>> \notin issued
     /\ (client = 0 => seat = Owner(Top.key))
@@ -65,8 +67,11 @@ Reply(request) ==
     /\ requests' = requests \ {request}
     /\ UNCHANGED issued
 
+\* Keep stale requests deliverable even after the last frame has returned.
+\* The negative control drops only that final cleanup.
 Reject(request) ==
     /\ online
+    /\ (CheckReject \/ ~Finished)
     /\ request \in requests
     /\ ~Valid(request)
     /\ requests' = requests \ {request}
@@ -118,10 +123,10 @@ Recover ==
     /\ machine' = durable
     /\ UNCHANGED <<durable, crashes, requests, issued>>
 
-ClientStep == \E c \in Clients, s \in Seats, a \in BOOLEAN : Issue(c, s, a)
-AnswerStep == \E request \in requests : Reply(request)
+ClientStep == Waiting /\ \E c \in Clients, s \in Seats, a \in BOOLEAN : Issue(c, s, a)
+AnswerStep == Waiting /\ \E request \in requests : Reply(request)
 RejectStep == \E request \in requests : Reject(request)
-Automatic == Pay \/ (\E key \in Keys : Nest(key)) \/ NoChild \/ Return
+Automatic == online /\ ~Waiting /\ (Pay \/ (\E key \in Keys : Nest(key)) \/ NoChild \/ Return)
 Progress == ClientStep \/ AnswerStep \/ RejectStep \/ Automatic \/ Recover
 Next == Progress \/ Crash \/ (Finished /\ UNCHANGED vars)
 
@@ -154,4 +159,5 @@ NoReplyReplay == \A i,j \in 1..Len(durable.answers) :
     i < j => durable.answers[i].revision < durable.answers[j].revision
 CompletedNotActive == durable.completed \cap Active(durable.stack) = {}
 EventuallyFinished == <>Finished
+EventuallyDrained == <>(Finished /\ requests = {})
 =============================================================================

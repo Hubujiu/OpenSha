@@ -5,6 +5,62 @@ The driver downloads the pinned TLA+ 1.8.0 release and checks its SHA-256, or us
 `TLA2TOOLS_JAR` when supplied. Missing tools, malformed specifications, incomplete
 checking and unexpected negative-control outcomes fail the command.
 
+## Effect edits and publication
+
+[EffectStack](EffectStack.tla) models the six operations of the P1 stack.
+Positions start at zero at the bottom. Each positive ticket labels an
+occurrence with an authorized stable projection. Zero denotes an invalid
+job in a mixed batch. The model consumes that decision as an input. The
+authorization relation is in [EffectAuthority](../OpenSha/EffectAuthority.lean).
+
+[EffectScheduler](EffectScheduler.tla) starts with two suspended parents.
+Two reactions arrive before a pair of resumptions is inserted at the
+original depth. The host may replace one of the six jobs, erase one, or
+retain any of the 64 subsets. A separate top-first schedule updates by
+ticket identity and checks every prefix. The host may execute any prefix
+before committing or attempting to publish an invalid batch. Until commit the
+saved stack and receipts must stay at the entrance snapshot. After commit,
+continuations must drain in order.
+
+One crash can occur before or after publication. A failed speculative
+transaction starts again from the entrance snapshot. Published progress
+survives recovery. The retry and recovery witnesses require at least one pop
+before the crash. TLC visits 3,103 distinct states and checks termination,
+recovery and delivery under weak fairness of progress. Six separate controls
+drop batch admission, insertion depth, survivor order, removal after delivery,
+rollback and recovery. Three more checks exhibit rejection after a pop,
+retry after a speculative pop, and recovery with a replacement and some
+durable work already consumed.
+
+## Late card ownership
+
+[EffectSettlement](EffectSettlement.tla) instantiates the direct physical
+operations in the [P2 contract](../OpenSha/EffectSettlement.lean). The model
+has two seats and two cards. The eight initial states vary the first card's
+zone, the obligation to acquire it, and the order of the two parent jobs.
+An interrupt can insert one of eight batches of up to two jobs. There is at
+most one external change of life to dying or dead. Every pop consults live
+ownership. A separate fold over receipts reconstructs the card locations and
+checks that expiry, payment and delivery respected that history.
+
+TLC visits 6,020 distinct states. Under weak fairness of popping or
+publishing, every active child settles or the transaction aborts. The
+controls independently disable source validation, debit ownership, life,
+mandatory payment and exact rollback. Three witnesses exercise a dying
+recipient winning a processing claim, two legitimate acquisitions from
+discard, and rollback after three tentative successes and a change of life.
+The finite ledger excludes new card issuance and damage propagation.
+
+## Validation of counterexamples
+
+The driver checks the exit class, exact property name, state counts and
+traversal completion. A temporal counterexample also needs a stuttering or
+looping behavior. Reachability tests negate just the requested witness.
+Each configuration digest is recorded with its result. An unexpected
+violation, parse error, incomplete traversal or timeout fails CI.
+
+## Requests and replies
+
 `UnifiedScheduler` models the control rules shared by `Ruleset.Cursor.move`, the
 native trigger continuation stack, and the transactional `trySubmit` boundary:
 
@@ -25,7 +81,10 @@ does not assume concurrent mutation of one JavaScript object is safe.
 
 Safety checks cover ownership, current revision, replay prevention, active-key
 exclusion, exact top continuation, one payment, stable card identities, and
-recovery. The runner also removes the serial check and the active-key check in
+recovery. In addition to reaching an empty stack, every request must
+eventually be consumed or rejected. Disabling end-of-game cleanup leaves
+a stale request in a terminal state and violates `EventuallyDrained`.
+The runner also removes the serial check and the active-key check in
 separate configurations. TLC must produce the specific `CurrentRevision` and
 `NoReentry` counterexamples, respectively.
 
@@ -65,7 +124,9 @@ simulating a torn disk write.
 The runner checks every label and rejects mutations to the observed stack,
 payment, eligibility and replies. Removing the revision check must make the
 real stale rejection impossible. Removing active-key exclusion must admit
-the deliberately injected self-entry. The projected label stream is saved
+the deliberately injected self-entry and violate the dedicated
+`RejectActiveReentry` invariant. Client and seat domains and the Boolean
+answer are checked even for externally supplied replay labels. The projected label stream is saved
 to `.nsh/ci/reports/unified/tlc/runtime-bus.json`.
 
 ## Private material selection and interrupted payments
@@ -84,6 +145,12 @@ order, privacy of the uncommitted choice, the nested response barrier, and
 matching live and durable state. Under weak fairness of progress, every
 pending window closes and the turn finishes. The finite search visits 389
 distinct states.
+
+`RecoverExact` compares the new live state and the new saved state with the
+previous durable snapshot on every recovery. Resetting both copies to the
+initial state would satisfy equality of the two copies but lose a paid
+request. That mutation must violate this action property. Dropping weak
+fairness separately supplies a stuttering counterexample to `Finished`.
 
 The runner independently disables each of the availability, barrier, preview
 visibility and atomic commit checks. It requires the respective

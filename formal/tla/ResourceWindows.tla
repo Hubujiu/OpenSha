@@ -7,7 +7,7 @@ EXTENDS Naturals, FiniteSets, Sequences
  Private material IDs become public only after an atomic, revalidated pay.
  The competing debit models a card leaving the owner's hand before pay.
 ***************************************************************************)
-CONSTANTS CheckAvailable, CheckBarrier, CheckVisibility, CheckCommit, MaxCrashes
+CONSTANTS CheckAvailable, CheckBarrier, CheckVisibility, CheckCommit, CheckRecovery, MaxCrashes
 VARIABLES live, saved, online, crashes, recoveredPending
 vars == <<live, saved, online, crashes, recoveredPending>>
 Cards == 0..2
@@ -56,13 +56,16 @@ Crash ==
     /\ online' = FALSE /\ crashes' = crashes + 1 /\ live' = Initial
     /\ UNCHANGED <<saved, recoveredPending>>
 Recover ==
-    /\ ~online /\ online' = TRUE /\ live' = saved
+    /\ ~online /\ online' = TRUE
+    /\ live' = (IF CheckRecovery \/ ~saved.pending THEN saved ELSE Initial)
+    /\ saved' = live'
     /\ recoveredPending' = (recoveredPending \/ saved.pending)
-    /\ UNCHANGED <<saved, crashes>>
+    /\ UNCHANGED crashes
 Progress == (\E pair \in Pairs : Choose(pair)) \/ (\E set \in SUBSET Cards : Compete(set))
             \/ Cancel \/ Pay \/ Answer \/ Settle \/ Turn \/ Recover
 Next == Progress \/ Crash \/ (Finish /\ live.turn = 2 /\ UNCHANGED vars)
-Spec == Init /\ [][Next]_vars /\ WF_vars(Progress)
+Unfair == Init /\ [][Next]_vars
+Spec == Unfair /\ WF_vars(Progress)
 
 TypeOK == /\ saved.stage \in Stages
           /\ saved.chosen \in Pairs \cup {<<>>}
@@ -86,6 +89,8 @@ NestedBarrier == /\ ~saved.early
                  /\ (saved.stage = "respond" <=> saved.pending)
                  /\ saved.answered = Len(saved.placed) + IF saved.stage = "resume" THEN 1 ELSE 0
 TurnBoundary == saved.turn = 2 => (~saved.pending /\ saved.held = <<>> /\ saved.stage \in {"done","cancel"})
+\* A new transaction after a reset must not count as a restored payment.
+RecoverExact == [][(~online /\ online') => (live' = saved /\ saved' = saved)]_vars
 Finished == <>(online /\ live.turn = 2)
 ResponseProgress == (online /\ live.pending) ~> (online /\ ~live.pending)
 \* Reachability targets checked in dedicated runs, to rule out vacuity.

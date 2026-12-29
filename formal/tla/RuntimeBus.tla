@@ -47,9 +47,12 @@ Signal(t) ==
             /\ NoChild
        ELSE /\ Paths[path].nested /\ t.child = 2
             /\ Nest(t.child)
+\* TLC cannot compare values of different base types. Reject non-Booleans
+\* on the JSON boundary before invoking the typed Issue relation.
 Action(t) ==
     CASE t.op = "observe" -> Observe(t)
-      [] t.op = "issue" -> /\ Waiting /\ t.key = Top.key /\ t.stamp = Len(machine.answers)
+      [] t.op = "issue" -> /\ ToJson(t.answer) \in {"true","false"}
+                           /\ Waiting /\ t.key = Top.key /\ t.stamp = Len(machine.answers)
                            /\ Issue(t.client,t.seat,t.answer)
       [] t.op \in {"reply","reject"} -> Deliver(t)
       [] t.op = "pay" -> t.key = Top.key /\ Pay
@@ -66,9 +69,14 @@ Replay == Start /\ [][ReplayNext]_replayVars /\ WF_replayVars(Consume)
 CanConsume ==
     IF Complete THEN Finished /\ requests = {} /\ crashes = 1
     ELSE ENABLED Action(Steps[cursor])
-RejectCorruptions ==
+\* The CheckActive mutation must fail on the injected recursive signal.
+\* A different admissible corruption cannot satisfy that negative control.
+RejectInjected(reentry) ==
     ~Complete =>
         LET bad == Steps[cursor].negative
-        IN \A i \in 1..Len(bad) : ~ENABLED Action(bad[i])
+        IN \A i \in 1..Len(bad) :
+            ((bad[i].name = "active-reentry") = reentry) => ~ENABLED Action(bad[i])
+RejectActiveReentry == RejectInjected(TRUE)
+RejectCorruptions == RejectInjected(FALSE)
 EveryLabelConsumed == <>Complete
 ===========================================================================

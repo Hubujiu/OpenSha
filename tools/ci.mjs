@@ -26,6 +26,7 @@ const cliTests=["identity-intake","replay-summary","voice-sheet","device-report"
   "tools/branch-consolidation/index.test.mjs",
   "tools/hero-production-handoff/index.test.mjs",
   "tools/hero-production-handoff/discover.test.mjs",
+  "tools/tlc-results.test.mjs",
   "tools/effect-schema.test.mjs","tools/effect-contracts.test.mjs","tools/effect-stack.test.mjs",
   "tools/skill-dsl.test.mjs",
   "tools/skill-catalog.test.mjs",
