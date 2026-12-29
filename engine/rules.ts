@@ -9,7 +9,7 @@ import {rankFree,activeSets} from "./atomic/sets.ts";
 import {challengeActions} from "./atomic/challenges.ts";
 import {availableActions} from "./atomic/actions.ts";
 import {materialsAllowed,distanceCredit} from "./atomic/intercepts.ts";
-import {canChen} from "./abilities/h4b-chen.ts";
+import {activeTrial} from "./atomic/judgments.ts";
 import {suitForbidden,activePayment} from "./atomic/suits.ts";
 import {louActive} from "./abilities/lou-runtime.ts";
 import {alternateActive} from "./atomic/reserves.ts";
@@ -397,7 +397,7 @@ function activeSkills(g: Game, p: Player) {
   out.push(...closingActions(g,p),...activeSets(g,p));
   out.push(...activeOffers(g,p));
   const payment=activePayment(g,p);if(payment)out.push(payment.key);
-  if(canChen(g,p))out.push("msgs-3338-classic/sk-3339");
+  const trial=activeTrial(g,p);if(trial)out.push(trial.key);
   const field=activeField(g,p);if(field)out.push(field);
   if(p.general?.versionKey)out.push(...alternateActive(g,p));
   const gift=activeGift(g,p);if(gift)out.push(gift);

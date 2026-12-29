@@ -1,3 +1,4 @@
+import OpenSha.JudgmentReplay
 import OpenSha.SuitReplay
 import OpenSha.ClaimReplay
 import OpenSha.PhaseCostReplay
@@ -115,6 +116,29 @@ def rejected : Json := Json.mkObj [("accepted", toJson false)]
 def process (json : Json) : Except String Json := do
   let domain ← json.getObjValAs? String "domain"
   match domain with
+  | "trialRules" =>
+    let some a := Judgment.lookup (← json.getObjValAs? Nat "id") | return rejected
+    let owner ← json.getObjValAs? Nat "owner"
+    let target ← json.getObjValAs? Nat "target"
+    let flags ← json.getObjValAs? (List String) "flags"
+    let suit ← json.getObjValAs? Nat "suit"
+    let group ← json.getObjValAs? Nat "group"
+    let hp ← json.getObjValAs? Int "hp"
+    let cap ← json.getObjValAs? Nat "cap"
+    let f := Judgment.category group
+    return accepted (Json.arr #[toJson (Judgment.mark a f),toJson (Judgment.fresh a flags f),
+      toJson (Judgment.allowed a flags owner target hp cap),toJson (Judgment.wins a suit),
+      toJson (Judgment.draws a hp cap),toJson (Judgment.exclude a target)])
+  | "orientationRules" =>
+    let some a := Judgment.lookup (← json.getObjValAs? Nat "id") | return rejected
+    let owner ← json.getObjValAs? Nat "owner"
+    let seq ← json.getObjValAs? Nat "seq"
+    let tickets ← json.getObjValAs? (List OrientationTicket) "tickets"
+    let k ← json.getObjValAs? String "kind"
+    let active ← json.getObjValAs? Bool "active"
+    let accept ← json.getObjValAs? Bool "accept"
+    return accepted (Json.arr #[toJson (Judgment.branch a k active),toJson (Judgment.grant a accept),
+      toJson (Judgment.mark a (toString seq)),toJson (Judgment.consume tickets owner seq)])
   | "distinctSuits" =>
     let some a := Suit.lookup (← json.getObjValAs? Nat "id") | return rejected
     let scraps ← json.getObjValAs? (List Nat) "scraps"

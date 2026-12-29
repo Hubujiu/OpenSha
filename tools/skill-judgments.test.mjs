@@ -1,0 +1,112 @@
+import assert from "node:assert/strict";
+import {test} from "node:test";
+import {skillJudgments} from "../content/skill-judgments.ts";
+import {compileJudgments,judgmentOperations} from "../engine/skill-dsl/judgments.ts";
+import {judgmentPrograms} from "../engine/skill-dsl/installed.ts";
+import {drawJudgment,finalColor,woundedSeat,excludeSeat,familyMark,unusedFamily,
+  orientationEvent,statusGrant,remainingTickets} from "../engine/skill-dsl/judgment-book.ts";
+import {catalogSource,admitCatalog} from "../engine/skill-dsl/catalog.ts";
+import {atomicCapabilities} from "../engine/atomic/registry.ts";
+import {judgmentMatches} from "../engine/atomic/judgment-check.ts";
+import {reserveStatus,consumeStatus} from "../engine/atomic/judgment-ledger.ts";
+import {project,command,certify} from "../engine/kernel.ts";
+import {newMatch,submit,perspective,encode,restore,chooseBotAction} from "../engine/index.ts";
+import {pilotIdentity} from "../standard/hero-pilot.ts";
+
+const [p,r]=judgmentPrograms;
+test("paid judgments and orientation grants are closed, immutable and recompiled at admission",()=>{
+  const rows=structuredClone(skillJudgments),compiled=compileJudgments(rows);
+  assert.deepEqual(compiled,judgmentPrograms);
+  rows[0].reward[2]=3;
+  assert.equal(compiled[0].reward[2],"lostHP");
+  for(const a of compiled){
+    for(const op of judgmentOperations(a))assert(atomicCapabilities.some(d=>d.operation===op),op);
+    assert(Object.isFrozen(a)&&Object.isFrozen(a.listen?.[0]??a.choose));
+    const payload=JSON.parse(catalogSource);
+    const skill=payload.heroes.flatMap(h=>h.skills).find(row=>row.key===a.key);
+    const b=skill.programs.find(d=>d.kind==="judgment").data;
+    if(b.judgmentRule==="paid")b.reward[0]="red";
+    else b.grant[3]=2;
+    assert.doesNotThrow(()=>compileJudgments([b]));
+    assert.throws(()=>admitCatalog(JSON.stringify(payload)),/altered version/);
+  }
+  for(const edit of [a=>a[0].at="afterStatus",a=>a[0].observe.pop(),a=>a[0].price[1]="anyFamily",
+    a=>a[0].choose[1]="any",a=>a[0].judge[2]="raw",a=>a[0].reward[0]="none",
+    a=>a[0].reward[2]=0,a=>a[0].reward[2]=10,a=>a[0].reward[4]=a[0].fallback[1],
+    a=>a[0].fallback[0]="flipTarget",a=>a[1].listen[0][1]="all",a=>a[1].listen=[],
+    a=>a[1].listen[1][0]="flip",a=>a[1].listen.reverse()&&a[1].listen[0].push("extra"),
+    a=>a[1].grant[0]="required",a=>a[1].grant[1]="owner",a=>a[1].grant[3]=1.2,
+    a=>a[1].grant[3]=10,a=>a[1].key="msgs-1-classic/sk-2",a=>a[1].id=a[0].id,
+    a=>a[1].key=a[0].key,a=>a[1].handler="callback",a=>a.push({...a[0],id:2300022,key:a[0].key+"2"})]){
+    const x=structuredClone(skillJudgments);edit(x);assert.throws(()=>compileJudgments(x),/Invalid skill DSL/);
+  }
+});
+test("color, price, exclusions, listener directions and grant quantities are program data",()=>{
+  const [trial,listener]=compileJudgments([{...p,choose:["wounded","other","目标"],
+    reward:["red","drawTarget",2,"excludeTurn","pass"]},{...r,listen:[["link","off","release"]],
+    grant:["optional","eventSeat","draw",3,"摸牌"]}]);
+  assert.equal(finalColor(p,true),true);
+  assert.equal(finalColor(trial,true),false);
+  assert.equal(drawJudgment(trial,2,5),2);
+  assert.equal(drawJudgment(p,2,5),3);
+  assert.equal(woundedSeat(trial,[],1,1,1,2),false);
+  assert.equal(woundedSeat(trial,[],1,3,1,2),true);
+  assert.equal(woundedSeat(trial,[excludeSeat(trial,3)],1,3,1,2),false);
+  assert.equal(unusedFamily(trial,[familyMark(trial,"延时")],"锦囊"),false);
+  assert.equal(orientationEvent(listener,"link",false),"release");
+  assert.equal(orientationEvent(listener,"link",true),undefined);
+  assert.equal(orientationEvent(listener,"flip",true),undefined);
+  assert.equal(statusGrant(listener,true),3);
+  assert.equal(statusGrant(listener,false),0);
+});
+test("two observers can independently consume a shared event without disturbing another turn",()=>{
+  const state={edits:[[{kind:2,value:0}]],transfers:[]};
+  const event={actor:0,type:"flip",seq:33,turn:2,active:false};
+  const first=reserveStatus(state,r,1,event);
+  assert.throws(()=>reserveStatus(state,r,1,event),/Duplicate/);
+  const second=reserveStatus(state,r,2,event),later=reserveStatus(state,r,1,{...event,seq:37,turn:3});
+  const before=state.statusTickets;
+  consumeStatus(state,1,33,"decline");
+  assert.deepEqual(state.statusTickets,[second,later]);
+  assert.deepEqual(before,[first,second,later]);
+  assert.throws(()=>consumeStatus(state,1,33,"decline"),/Unknown/);
+  assert.deepEqual(remainingTickets(state.statusTickets,2,33),[later]);
+});
+test("a real status prompt binds its observer, original edits, target, decision and exact draw",()=>{
+  const mode=pilotIdentity(5,p.versionKey);
+  let match=newMatch(mode,1);
+  while(match.state.prompt&&match.moves.length<500){
+    const g=match.state,q=g.prompt,v=perspective(g,q.actor),s=project(g);
+    if(s.pilot.tag==="judgmentStatus"){
+      assert.deepEqual(restore(mode,encode(match)).state,g);
+      const {waiting,current}=s.pilot.judgment;
+      const ticket=waiting.find(x=>x.seq===current&&x.owner===q.actor);
+      assert(ticket&&ticket.program===r.id);
+      for(const action of v.actions){
+        const c=command(action),next=submit(match,action),t=project(next.state);
+        const {answered,waiting:after}=t.pilot.judgment;
+        const x=answered.find(y=>y.seq===current&&y.owner===q.actor);
+        assert.equal(x.result,c.choice?"decline":"accept");
+        assert.equal(x.stop,c.choice?0:1);
+        assert(!after.some(y=>y.seq===current&&y.owner===q.actor));
+        if(!c.choice)assert.equal(t.transfers[0].dst,3+4*ticket.actor);
+        assert(judgmentMatches(s,t,c));
+        const other={...c,choice:1-c.choice};
+        assert.equal(judgmentMatches(s,t,other),false);
+        assert.throws(()=>certify(s,t,other));
+      }
+      for(const patch of [{actor:5},{program:p.id},{accept:false},{seq:current+1}]){
+        const bad=structuredClone(g);
+        Object.assign(bad.prompt.options[0].steps[0],patch);
+        assert.throws(()=>project(bad));
+      }
+      return;
+    }
+    const selected=v.candidates.findIndex(h=>h.versionKey===p.versionKey);
+    const a=g.draft&&selected>=0?v.actions[selected]:v.prompt?.kind==="pick"&&v.prompt.title.startsWith(p.title)?
+      v.actions[0]:v.actions.find(x=>x.type==="play"&&v.scenario.cards[x.card].name==="铁索连环")??
+        v.actions.find(x=>x.type==="activate"&&x.name===p.key)??chooseBotAction(v);
+    match=submit(match,a);
+  }
+  assert.fail("No orientation prompt reached");
+});

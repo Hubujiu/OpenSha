@@ -1,3 +1,4 @@
+import {judgmentById} from "../skill-dsl/judgment-book.ts";
 import {reactionById} from "../skill-dsl/reaction-book.ts";
 import {interceptById} from "../skill-dsl/intercept-book.ts";
 import {eventPrograms} from "../skill-dsl/installed.ts";
@@ -243,6 +244,11 @@ export function judgementBranch(g:Game,judge:Judge,id:number,suit:Suit){
   return {before,after:lower(g,a,ctx,body,{},before?1:0)};
 }
 export function judgementName(judge:Judge){
+  if(judge.reason==="paidJudgment"){
+    const a=judgmentById(judge.program!);
+    if(a?.judgmentRule!=="paid")throw Error("Invalid paid judgment identity");
+    return a.title;
+  }
   if(judge.reaction!==undefined)return reactionById(judge.reaction).title;
   return judge.intercept?interceptById(judge.intercept.id).title:judge.cursor?operation(judge.cursor,"judge").a.key:judge.reason;
 }

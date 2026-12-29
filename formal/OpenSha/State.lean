@@ -258,14 +258,16 @@ structure HanSupply where
   target : Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
-structure ChenDingState where
+structure PendingJudgment where
+  program : Nat
   owner : Nat
   target : Nat
   paid : Nat
   card : Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
-structure ChenReward where
+structure JudgmentReward where
+  program : Nat
   owner : Nat
   target : Nat
   paid : Nat
@@ -273,7 +275,8 @@ structure ChenReward where
   wanted : Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
-structure ChenDingEntry where
+structure JudgmentEntry where
+  program : Nat
   owner : Nat
   target : Nat
   paid : Nat
@@ -284,6 +287,41 @@ structure ChenDingEntry where
   draw : Nat
   start : Nat
   «end» : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure OrientationTicket where
+  program : Nat
+  owner : Nat
+  actor : Nat
+  seq : Nat
+  turn : Nat
+  edit : Nat
+  kind : String
+  active : Bool
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure OrientationResult where
+  owner : Nat
+  seq : Nat
+  result : String
+  start : Nat
+  stop : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure JudgmentLedger where
+  program : Nat
+  cards : List Nat
+  targets : List Nat
+  paid : Nat
+  retrials : List Nat
+  pending : List PendingJudgment
+  rewards : List JudgmentReward
+  journal : List JudgmentEntry
+  issued : List OrientationTicket
+  waiting : List OrientationTicket
+  answered : List OrientationResult
+  current : Nat
+  clock : Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
 structure ComparePending where
@@ -764,13 +802,7 @@ structure Pilot where
   compareCards : List Nat := []
   comparePending : List ComparePending := []
   compareResults : List CompareResult := []
-  chenCards : List Nat := []
-  chenTargets : List Nat := []
-  chenPaid : Nat := 0
-  chenRetrials : List Nat := []
-  chenPending : List ChenDingState := []
-  chenRewards : List ChenReward := []
-  chenJournal : List ChenDingEntry := []
+  judgment : JudgmentLedger := ⟨0,[],[],0,[],[],[],[],[],[],[],0,0⟩
   suitWindow : SuitWindow := ⟨0,[],[],none⟩
   supplyCard : Nat := 0
   supplyTargets : List Nat := []

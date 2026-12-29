@@ -513,3 +513,24 @@ carries a nullable receipt, so deleting the field is a wire error. Tests
 decode each positive control before rejecting each missing field. Three
 games reject every one of 102 in-range menu substitutions and 30 typed
 mutations at the precise revision.
+
+## Paid judgments and orientation responses
+
+`JudgmentSpec.lean` proves the shared trick category, inability to reuse
+a paid family or an excluded seat, and preservation of program, owner,
+target and payment through a replacement. The final test uses the judged
+seat's effective suit. A failed test requires the exact turn-over edit.
+`JudgmentReplay.lean` checks the source and destination of each revealed,
+replaced and granted card, the menu ordering and each journal interval.
+
+Orientation changes are reconstructed from status edits, including both
+parts of a restoration. The listener filters by event kind and direction.
+A ticket carries both the event sequence and the observing owner. Consuming
+the pair removes that opportunity and preserves a different observer of
+the same event. The accepted-step theorem accounts for the waiting list
+by folding the actual results over previous and newly issued tickets.
+The grant checks the deck and discard supply and exact recipient. A
+decline consumes its ticket without a transfer. Five complete runs include
+an all-decline policy. The negative controls cover forged programs, event
+identity, repeated responses, changes of direction, altered transfer
+slices and omission of each field on eight independently decodable frames.

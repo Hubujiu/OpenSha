@@ -25,6 +25,7 @@ export function installedBindings(program, root, skills, atomicNames) {
   const catalog = value('content/hero-catalog.ts', 'heroCatalog');
   const queries = value('content/skill-queries.ts', 'skillQueries');
   const actions = value('content/skill-actions.ts', 'skillActions');
+  const judgmentPrograms = value('content/skill-judgments.ts', 'skillJudgments');
   const suitPrograms = value('content/skill-suits.ts', 'skillSuits');
   const claimPrograms = value('content/skill-claims.ts', 'skillClaims');
   const phasePrograms = value('content/skill-phase-costs.ts', 'skillPhaseCosts');
@@ -62,6 +63,34 @@ export function installedBindings(program, root, skills, atomicNames) {
     const custom = profile.identity.rulePack ? JSON.parse(profile.identity.rulePack).rules : [];
     for (const skill of hero.skills) for (const [index, id] of skill.dslRuleIds.entries()) {
       if ((skill.dslRuleSchemas?.[index] ?? skill.dslSchema) === 3) {
+        const judgment = judgmentPrograms.find(a => a.id === id);
+        if (judgment) {
+          const {key,versionKey,at} = judgment;
+          if (key !== skill.key || versionKey !== hero.versionKey) throw new Error('Foreign judgment program ' + id);
+          const names = ['ask','draw','announce'];
+          let handlers,ledger;
+          if (judgment.judgmentRule === 'paid') {
+            names.push('recordFamily','unusedFamily','selectCards','payCards','selectTargets','woundedSeat','openJudgment',
+              'replaceJudgment','finalColor','drawJudgment','excludeSeat','turnOnFailure');
+            handlers = ['activateTrial','recordFamily','trialCosts','trialTargets','payForTrial','resolveTrial','turnOnFailure'];
+            ledger = ['openJudgment','revealJudgment','replaceJudgment','finishJudgment','settleJudgmentDraw'];
+          } else if (judgment.judgmentRule === 'orientation') {
+            names.push('orientationEvent','reserveStatus','consumeStatus','grantStatusDraw');
+            handlers = ['observeJudgment','validTicket','answerStatus'];
+            ledger = ['reserveStatus','consumeStatus','grantStatusDraw'];
+          } else throw new Error('Unsupported judgment program ' + id);
+          if (names.some(n => !atomicNames.has(n))) throw new Error('Unknown judgment operation ' + id);
+          const dispatchers = [...handlers,'runJudgment',...ledger].map(name => {
+            const module = source(ledger.includes(name)?'engine/atomic/judgment-ledger.ts':'engine/atomic/judgments.ts');
+            const fn = module.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === name && n.body?.statements.length);
+            if (!fn) throw new Error('Missing judgment handler ' + name);
+            return {...location(root,fn),function:name};
+          });
+          if (!evidence.has(key)) evidence.set(key, []);
+          evidence.get(key).push({id,point:at,operations:[...new Set(names)].sort(),origin:'content/skill-judgments.ts',
+            dispatcher:dispatchers[0],continuations:dispatchers.slice(1)});
+          continue;
+        }
         const suit = suitPrograms.find(a => a.id === id);
         if (suit) {
           const {key,versionKey,at} = suit;

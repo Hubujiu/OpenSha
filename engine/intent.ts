@@ -1,3 +1,4 @@
+import {trialAction,familyOf,unusedFamily,woundedSeat} from "./skill-dsl/judgment-book.ts";
 import type {Payment} from "./skill-dsl/suits.ts";
 import {blockedSuit,paymentByKey,paymentFor,stopped,unusedTarget} from "./skill-dsl/suit-book.ts";
 import {discountKey,discountFor,distanceScope} from "./skill-dsl/collection-book.ts";
@@ -276,9 +277,10 @@ function activate(s: Frame, p: Person, name: string) {
           k==="higherHp"?t.hp>p.hp:threatensAfter(s,s.owner,i,paid))));
     });
   }
-  if(name==="msgs-3338-classic/sk-3339")return has(s,p,name) && s.actor===s.owner && s.phase===3 &&
-    p.hand.some(i=>!s.flags.includes(name+"/"+["基本","锦囊","锦囊","装备"][catalog[i][1]])) &&
-    s.people.some((t,i)=>t.life===0 && t.hp<t.cap && !s.flags.includes(name+"/done/"+i));
+  const trial=trialAction(name);
+  if(trial)return p.general===trial.versionKey&&has(s,p,name)&&s.actor===s.owner&&s.phase===3&&
+    p.hand.some(i=>unusedFamily(trial,s.flags,familyOf(catalog[i][1])))&&
+    s.people.some((t,i)=>t.life===0&&woundedSeat(trial,s.flags,s.owner,i,t.hp,t.cap));
   const closing=historyPrograms.find(a=>a.close&&a.key===name);
   if(closing)return p.general===closing.versionKey&&has(s,p,name)&&s.actor===s.owner&&s.phase===3&&
     meetsThreshold(closing,s.flags,p.hp,p.cap);

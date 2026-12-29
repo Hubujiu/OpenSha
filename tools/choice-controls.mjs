@@ -1,3 +1,4 @@
+import {judgmentMatches} from "../engine/atomic/judgment-check.ts";
 import {suitMatches} from "../engine/atomic/suit-check.ts";
 import {claimMatches} from "../engine/atomic/claim-check.ts";
 import {phaseMatches} from "../engine/atomic/phase-check.ts";
@@ -104,6 +105,10 @@ export function checkClaimChoices(runs,dir,required){
 export function checkSuitChoices(runs,dir,required){
   return checkBallots(runs,dir,required,"suit",s=>s.pilot.suitWindow.program?s.pilot.tag:null,
     suitMatches,/Identity kernel rejected printed suit payment, lock or reward$/);
+}
+export function checkJudgmentChoices(runs,dir,required){
+  return checkBallots(runs,dir,required,"judgment",s=>s.pilot.judgment.program?s.pilot.tag:null,
+    judgmentMatches,/Identity kernel rejected paid judgment, retrial, result, orientation and reward ledger$/);
 }
 function checkBallots(runs,dir,required,family,point,matches,error){
   const windows={},runner="formal/.lake/build/bin/rules"+(process.platform==="win32"?".exe":"");

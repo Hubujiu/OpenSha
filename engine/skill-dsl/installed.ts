@@ -84,3 +84,7 @@ export const claimPrograms=linkClaims(compileClaims(skillClaims));
 import {skillSuits} from "../../content/skill-suits.ts";
 import {compileSuits} from "./suits.ts";
 export const suitPrograms=compileSuits(skillSuits);
+
+import {skillJudgments} from "../../content/skill-judgments.ts";
+import {compileJudgments} from "./judgments.ts";
+export const judgmentPrograms=compileJudgments(skillJudgments);

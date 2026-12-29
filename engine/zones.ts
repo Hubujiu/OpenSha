@@ -1,5 +1,5 @@
 import {recordLoss} from "./atomic/records.ts";
-import {eventChen} from "./abilities/h4b-chen.ts";
+import {observeJudgment} from "./atomic/judgments.ts";
 import {eventHan} from "./abilities/h4b-han.ts";
 import {distanceCue} from "./atomic/intercepts.ts";
 import {recordDiscard} from "./atomic/gifts.ts";
@@ -45,7 +45,7 @@ export function emit(g: Game, data: EventData) {
   g.events.push({ ...data, seq: ++g.sequence, turn: g.turn.number });
   if (g.events.length > 160) g.events.shift();
   recordLoss(g,g.events.at(-1)!);
-  eventChen(g,g.events.at(-1)!);
+  observeJudgment(g,g.events.at(-1)!);
   eventHan(g,g.events.at(-1)!);
   if(data.type==="damage" || data.type==="loseHp")distanceCue(g,data.actor,"wound");
   if(data.type==="flip"||data.type==="link"){

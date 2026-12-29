@@ -1,6 +1,6 @@
 import {retrial} from "./atomic/queries.ts";
 import {eventRules,judgementBranch,judgementName,startEvent} from "./atomic/events.ts";
-import {chenJudgeStart,chenJudgeSwap} from "./abilities/chen-judge-ledger.ts";
+import {revealJudgment,replaceJudgment} from "./atomic/judgment-ledger.ts";
 import {virtualEvade} from "./atomic/fields.ts";
 import {finishImpact} from "./atomic/intercepts.ts";
 import {recordDefense} from "./atomic/transfers.ts";
@@ -46,7 +46,7 @@ export function transfer(g: Game, use: Use) {
 
 export function startJudge(g: Game, judge: Judge) {
   const revealed = takeTop(g);
-  chenJudgeStart(g,judge,revealed);
+  revealJudgment(g,judge,revealed);
   if (revealed === null) {
     const replacement=finishImpact(g,judge,null);if(replacement)g.stack.push(replacement);
     if (judge.reason==="武魂")resolveFate(g,judge.actor,null);
@@ -97,7 +97,7 @@ export function swapJudge(g: Game, e: Extract<Effect, { kind: "swapJudge" }>) {
   if (e.obtain) receive(g,p,e.old,table);
   else discard(g,e.old,table);
   processCard(g,e.card,source);
-  chenJudgeSwap(g,e.old,e.card,e.actor);
+  replaceJudgment(g,e.old,e.card,e.actor);
   if(g.fate?.stage==="chosen" && g.fate.card===e.old)g.fate={...g.fate,card:e.card};
   emit(g, { type: "skill", actor: e.actor, name: e.name });
 }

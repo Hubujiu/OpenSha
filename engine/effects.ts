@@ -8,9 +8,8 @@ import {distribute,eventChoice,startEvent,eventTurnOver,eventGifts,eventConditio
 import {runProgram} from "./atomic/actions.ts";
 import {prohibits} from "./atomic/queries.ts";
 import {runField} from "./atomic/fields.ts";
-import {finishChenReward} from "./abilities/chen-judge-ledger.ts";
-import {chenStep} from "./abilities/h4b-chen.ts";
-import {resultB} from "./abilities/msgs-3338.ts";
+import {settleJudgmentDraw,grantStatusDraw} from "./atomic/judgment-ledger.ts";
+import {runJudgment,resolveTrial} from "./atomic/judgments.ts";
 import {runSuit} from "./atomic/suits.ts";
 import {hanStep} from "./abilities/h4b-han.ts";
 import {stepLou} from "./abilities/lou-runtime.ts";
@@ -167,7 +166,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "swapJudge": swapJudge(g, e); break;
     case "judgeReward": judgeReward(g,e.actor,e.card);break;
     case "judgeResult":
-      if(e.judge.reason==="定品")resultB(g,e.judge.actor,e.revealed);
+      if(e.judge.reason==="paidJudgment")resolveTrial(g,e.judge.actor,e.revealed,e.judge.program);
       if(e.judge.reason==="reaction")finishTest(g,e.judge.actor,e.judge.reaction!,e.revealed);
       judgeResult(g, e.judge, e.revealed); break;
     case "transfer": transfer(g, e.use); break;
@@ -211,7 +210,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "gateReply": runGate(g,e); break;
     case "han": hanStep(g,e); break;
     case "suit": runSuit(g,e); break;
-    case "chen": chenStep(g,e); break;
+    case "judgment": runJudgment(g,e); break;
     case "recordReply": recordedReply(g,e); break;
     case "challenge": runChallenge(g,e); break;
     case "staged":runStaged(g,e,scheduleExtended);break;
@@ -295,7 +294,8 @@ export function resolveEffect(g: Game, e: CardEffect) {
       if(g.players[e.actor].life!=="dead")draw(g,g.players[e.actor],e.count);
       if(e.distribution!==undefined)
         g.visits=[...(g.visits??[]),{id:e.distribution,seat:e.actor,start,stop:g.transfers.length}];
-      if(e.chenReward)finishChenReward(g,e.actor,e.count,start);
+      if(e.judgmentDraw)settleJudgmentDraw(g,e.judgmentDraw,e.actor,e.count,start);
+      if(e.statusDraw)grantStatusDraw(g,e.statusDraw.owner,e.statusDraw.seq,e.actor,start);
       break;
     }
     case "heal": heal(g, g.players[e.actor], e.amount); break;

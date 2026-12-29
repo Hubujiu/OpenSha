@@ -38,7 +38,7 @@ const pool=structuredClone(legacy);pool.initial.pool[0].push("msgs-3664-classic"
 verify("legacy-yang-pool",pool,"legacy Yang wire cannot contain Yang");
 const reserved=structuredClone(legacy);reserved.initial.pilot.tag="yangBorrow";
 verify("legacy-prompt",reserved,"legacy Yang wire cannot contain Yang prompt");
-const unrelated=structuredClone(legacy);delete unrelated.initial.pilot.chenJournal;verify("missing-old-field",unrelated,"chenJournal");
+const unrelated=structuredClone(legacy);delete unrelated.initial.pilot.judgment.journal;verify("missing-old-field",unrelated,"journal");
 const trueYang=JSON.parse(readFileSync(".nsh/verify/yang-borrow/hand.ndjson","utf8"));
 verify("actual-yang-omits-all",oldShape(trueYang),"legacy Yang wire cannot contain Yang");
 const partial=structuredClone(trueYang);delete partial.initial.pilot.yangMenuHit;

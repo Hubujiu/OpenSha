@@ -40,7 +40,7 @@ import OpenSha.Msgs2731
 
 import OpenSha.SuitReplay
 
-import OpenSha.Msgs3338
+import OpenSha.JudgmentReplay
 
 import OpenSha.Unified
 import OpenSha.UnifiedLowering

@@ -1,3 +1,4 @@
+import OpenSha.JudgmentBook
 import OpenSha.SuitBook
 import OpenSha.CollectionBook
 import OpenSha.DecisionBook
@@ -617,9 +618,10 @@ def activate (s : Frame) (p : Person) (name : String) :=
   else !s.flags.contains name &&
     (if let some a := Challenge.book.find? (·.key == name) then !(challengeOffers s p a).isEmpty
      else if (ActionProgram.lookup name).isSome then (ActionProgram.lookup name).any (canStart s p)
-     else (name == "msgs-3338-classic/sk-3339" && has s s.actor p name && s.actor == s.owner && s.phase == 3 &&
-       p.hand.any (fun i => !s.flags.contains (name ++ "/" ++ (["基本","锦囊","锦囊","装备"][(Deck.card i).family]?).getD "")) &&
-       s.people.zipIdx.any (fun (t,i) => t.life == 0 && t.hp < (t.cap : Int) && !s.flags.contains (name ++ "/done/" ++ toString i))) ||
+     else ((Judgment.action name).any fun a => a.version == p.general && has s s.actor p name &&
+       s.actor == s.owner && s.phase == 3 &&
+       p.hand.any (fun i => Judgment.fresh a s.flags (Judgment.family i)) &&
+       s.people.zipIdx.any (fun (t,i) => t.life == 0 && Judgment.allowed a s.flags s.owner i t.hp t.cap)) ||
        (UseHistory.book.any (fun a => a.key == name && a.versionKey == p.general &&
          has s s.actor p name && s.actor == s.owner && s.phase == 3 && UseHistory.ready a s.flags p.hp.toNat p.cap)) ||
        ((Reserve.atPoint p.general "alternate").any fun a => a.key == name && has s s.actor p name &&

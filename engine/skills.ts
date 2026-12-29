@@ -6,7 +6,7 @@ import {challengeMenu} from "./atomic/challenges.ts";
 import {eventProgram,eventRules,startEvent} from "./atomic/events.ts";
 import {selectAction} from "./atomic/actions.ts";
 import {damageChoice} from "./atomic/records.ts";
-import {activateChen} from "./abilities/h4b-chen.ts";
+import {activateTrial} from "./atomic/judgments.ts";
 import {startPayment} from "./atomic/suits.ts";
 import {xiaDamage} from "./abilities/xia-closing-pilot.ts";
 import {alternateMenu,alternateDamage} from "./atomic/reserves.ts";
@@ -110,7 +110,7 @@ export function selectSkill(g: Game, e: Extract<Effect, { kind: "selectSkill" }>
   if(selectAction(g,e)||selectSet(g,e))return;
   const {actor,name}=e;
   if(startPayment(g,g.players[actor],name))return;
-  if(name==="msgs-3338-classic/sk-3339"){activateChen(g,g.players[actor]);return;}
+  if(activateTrial(g,g.players[actor],name))return;
   if(activateOffer(g,actor,name))return;
   if(activateField(g,actor,name))return;
   if(alternateMenu(g,actor,name))return;

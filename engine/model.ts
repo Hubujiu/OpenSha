@@ -168,7 +168,7 @@ export type Timing = typeof ruleTimings[number];
 export type Trace = { point: Timing; actor: Seat; target?: Seat | null; card?: CardId; as?: string;
   amount?: number; nature?: Nature };
 export type Option = { label: string; card?: CardId; target?: Seat; cell?:number; priority?: number; steps: Effect[] };
-export type Judge = { actor: Seat; reason: "定品" | "intercept" | "reaction" | "delay" | "武魂" | "悲歌" | "双雄" | "屯田" | "八卦阵" | "event" | "暴虐" | "雷击";
+export type Judge = { actor: Seat; program?:number; reason: "paidJudgment" | "intercept" | "reaction" | "delay" | "武魂" | "悲歌" | "双雄" | "屯田" | "八卦阵" | "event" | "暴虐" | "雷击";
   reaction?:number; cursor?:import("./atomic/events.ts").EventCursor; use?: Use; attack?: Attack; source?: Seat; assist?: Assist; intercept?:{id:number;hit:DamageEffect} };
 export type Attack = { kind: "attack"; source: Seat; target: Seat; card: CardId; damage: number; nature: Nature;
   strikeId?:number;
@@ -222,7 +222,7 @@ export type Effect =
   | import("./atomic/intercepts.ts").ImpactStep
   | import("./abilities/h4b-han.ts").HanStep
   | import("./atomic/suits.ts").SuitStep
-  | import("./abilities/h4b-chen.ts").ChenStep
+  | import("./atomic/judgments.ts").JudgmentStep
   | Endurance
   | Rage
   | Economy | Payment | Invasion | Seizure
@@ -264,7 +264,7 @@ export type Effect =
   | { kind: "show"; actor: Seat; card: CardId; source: Seat; cause: CardId }
   | { kind: "take"; actor: Seat; target: Seat; card: CardId | null; obtain: boolean }
   | { kind: "discard"; actor: Seat; card: CardId }
-  | { kind: "draw"; actor: Seat; count: number; chenReward?:boolean; distribution?:number }
+  | { kind: "draw"; actor: Seat; count: number; judgmentDraw?:number; statusDraw?:{owner:number;seq:number}; distribution?:number }
   | { kind: "heal"; actor: Seat; amount: number }
   | { kind: "market"; actor: Seat; card: CardId }
   | { kind: "skill"; actor: Seat; name: string }
@@ -359,9 +359,12 @@ export interface Game {
   qianDiscard?:{owner:number;card:number;rngBefore:number;rngAfter:number};
   privateCompare?:import("./abilities/private-compare.ts").ComparePending;
   compareOutcome?:import("./abilities/private-compare.ts").CompareOutcome;
-  chenDing?:import("./abilities/chen-judge-ledger.ts").ChenDingState;
-  chenReward?:import("./abilities/chen-judge-ledger.ts").ChenReward;
-  chenJournal?:import("./abilities/chen-judge-ledger.ts").ChenDingEntry[];
+  pendingJudgment?:import("./atomic/judgment-ledger.ts").PendingJudgment;
+  judgmentReward?:import("./atomic/judgment-ledger.ts").JudgmentReward;
+  judgmentJournal?:import("./atomic/judgment-ledger.ts").JudgmentEntry[];
+  statusTickets?:import("./atomic/judgment-ledger.ts").OrientationTicket[];
+  issuedStatus?:import("./atomic/judgment-ledger.ts").OrientationTicket[];
+  statusResults?:import("./atomic/judgment-ledger.ts").OrientationResult[];
   hanSupplies?:{card:number;target:number}[];
   pendingTickets?:readonly DamageTicket[];
   issuedTickets?:DamageTicket[];

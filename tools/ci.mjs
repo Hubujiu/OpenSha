@@ -30,7 +30,7 @@ const cliTests=["replay-summary","voice-sheet","device-report"].map(name=>"tools
   "tools/skill-actions.test.mjs",
   "tools/skill-events.test.mjs",
   "tools/skill-history.test.mjs","tools/skill-challenges.test.mjs","tools/skill-intercepts.test.mjs",
-  "tools/skill-suits.test.mjs","tools/skill-claims.test.mjs","tools/skill-phase-costs.test.mjs","tools/skill-collections.test.mjs","tools/skill-sequences.test.mjs","tools/skill-decisions.test.mjs","tools/skill-strikes.test.mjs","tools/skill-staged.test.mjs","tools/skill-progress.test.mjs","tools/skill-reserves.test.mjs","tools/skill-reactions.test.mjs","tools/skill-gifts.test.mjs","tools/skill-fields.test.mjs","tools/skill-offers.test.mjs","tools/skill-sets.test.mjs","tools/skill-queries.test.mjs","tools/skill-transfers.test.mjs",
+  "tools/skill-judgments.test.mjs","tools/skill-suits.test.mjs","tools/skill-claims.test.mjs","tools/skill-phase-costs.test.mjs","tools/skill-collections.test.mjs","tools/skill-sequences.test.mjs","tools/skill-decisions.test.mjs","tools/skill-strikes.test.mjs","tools/skill-staged.test.mjs","tools/skill-progress.test.mjs","tools/skill-reserves.test.mjs","tools/skill-reactions.test.mjs","tools/skill-gifts.test.mjs","tools/skill-fields.test.mjs","tools/skill-offers.test.mjs","tools/skill-sets.test.mjs","tools/skill-queries.test.mjs","tools/skill-transfers.test.mjs",
   "tools/skill-dsl-review.test.mjs",
   "tools/skill-dsl-portable-isolation.test.mjs",
   "tools/skill-materials/index.test.mjs",
@@ -83,6 +83,7 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     run(node,["tools/compile-queries.mjs","--check"],"query-compiler");
     run(node,["tools/compile-actions.mjs","--check"],"action-compiler");
     run(node,["tools/compile-kinds.mjs","--check"],"skill-kinds");
+    run(node,["tools/compile-judgments.mjs","--check"],"judgment-compiler");
     run(node,["tools/compile-suits.mjs","--check"],"suit-compiler");
     run(node,["tools/compile-claims.mjs","--check"],"claim-compiler");
     run(node,["tools/compile-phase-costs.mjs","--check"],"phase-cost-compiler");

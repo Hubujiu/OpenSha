@@ -11,6 +11,8 @@ export type EventCapability = "recordChoice"|"sampleOwned"|"useEquipment"|"shiel
   "ifHandBelow"|"turnOver"|"giveUpTo"|"choose"|"claim"|"take"|"arrangeTop"|"judge"|"turnBonus"|
   "distribute"|"nextPoint"|"again"|"resolveStrike"|"resumeUse";
 
+export type JudgmentCapability="recordFamily"|"unusedFamily"|"woundedSeat"|"openJudgment"|"replaceJudgment"|"finalColor"|"drawJudgment"|"excludeSeat"|"turnOnFailure"|"orientationEvent"|"reserveStatus"|"consumeStatus"|"grantStatusDraw";
+
 export type SuitCapability="phaseScraps"|"distinctSuits"|"unusedTarget"|"discardFromHand"|"blockSuit"|"penalizeSuit"|"playableHand";
 
 export type ClaimCapability="openMeter"|"issueTicket"|"consumeTicket"|"recoverMaterial"|"drawInterval"|"debitMeter"|"priceSuits"|"inspectSuit"|"comparePaid"|"creditMeter"|"factionDelegate"|"redirectHit"|"roundLock";
@@ -52,7 +54,7 @@ export type HistoryCapability = "countUse"|"onCount"|"atClose"|"denyResponse"|"a
 
 export type Capability = Readonly<{
   id:string;
-  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability|ChallengeCapability|InterceptCapability|TransferCapability|SetCapability|OfferCapability|FieldCapability|GiftCapability|ReactionCapability|ReserveCapability|ProgressCapability|StagedCapability|StrikeCapability|DecisionCapability|SequenceCapability|CollectionCapability|PhaseCapability|ClaimCapability|SuitCapability;
+  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability|ChallengeCapability|InterceptCapability|TransferCapability|SetCapability|OfferCapability|FieldCapability|GiftCapability|ReactionCapability|ReserveCapability|ProgressCapability|StagedCapability|StrikeCapability|DecisionCapability|SequenceCapability|CollectionCapability|PhaseCapability|ClaimCapability|SuitCapability|JudgmentCapability;
   reads:readonly string[];
   writes:readonly string[];
   suspends:boolean;
@@ -61,6 +63,32 @@ export type Capability = Readonly<{
 }>;
 
 const definitions:Capability[]=[
+  {id:"history.recordFamily",operation:"recordFamily",reads:["owner","turn","use","discard"],writes:["flags"],suspends:false,
+    contracts:["OpenSha.Judgment.delay_as_trick","OpenSha.Judgment.spend_family"],boundary:"Record uses and discards by printed family. Recasts and death settlements do not count."},
+  {id:"filter.unusedFamily",operation:"unusedFamily",reads:["owner","turn","flags","hand"],writes:[],suspends:false,
+    contracts:["OpenSha.Judgment.no_reuse","OpenSha.Judgment.spend_family"],boundary:"Only a family absent from this turn can be paid."},
+  {id:"target.woundedSeat",operation:"woundedSeat",reads:["target","owner","life","hp","cap","flags"],writes:["targets"],suspends:false,
+    contracts:["OpenSha.Judgment.black_lock","OpenSha.Judgment.wounded","OpenSha.Judgment.allowed_wound"],boundary:"Check the wound, self permission and previous successful exclusions on the same turn."},
+  {id:"judgment.openJudgment",operation:"openJudgment",reads:["owner","target","price"],writes:["pending","continuations"],suspends:true,
+    contracts:["OpenSha.Judgment.no_reveal"],boundary:"Record a paid judgment without guessing its result before revealing a card."},
+  {id:"judgment.replaceJudgment",operation:"replaceJudgment",reads:["pending","replacement"],writes:["pending","transfers"],suspends:true,
+    contracts:["OpenSha.Judgment.replaced"],boundary:"A replacement changes the revealed card and keeps the price, program, owner and target."},
+  {id:"query.finalColor",operation:"finalColor",reads:["target","suit","modifiers"],writes:[],suspends:false,
+    contracts:["OpenSha.Judgment.wins_iff"],boundary:"Read the effective suit of the last card in processing for the judged seat."},
+  {id:"reward.drawJudgment",operation:"drawJudgment",reads:["result","target","hp","cap"],writes:["reward","continuations"],suspends:true,
+    contracts:["OpenSha.Judgment.wound_draw"],boundary:"A passing color grants the programmed fixed or missing life amount to the judged seat."},
+  {id:"limit.excludeSeat",operation:"excludeSeat",reads:["result","target","turn"],writes:["flags"],suspends:false,
+    contracts:["OpenSha.Judgment.exclude_seat"],boundary:"A successful judgment prevents reselecting that target until the next turn."},
+  {id:"status.turnOnFailure",operation:"turnOnFailure",reads:["owner","result"],writes:["edits","orientation"],suspends:false,
+    contracts:["OpenSha.Judgment.failure_flips"],boundary:"Turn the paying owner over on a failed color."},
+  {id:"filter.orientationEvent",operation:"orientationEvent",reads:["status","edits"],writes:["branch"],suspends:false,
+    contracts:["OpenSha.Judgment.no_unlink","OpenSha.Judgment.no_release","OpenSha.Judgment.either_side","OpenSha.Judgment.unobserved"],boundary:"Subscribe to selected changes and directions, excluding unrelated state transitions."},
+  {id:"window.reserveStatus",operation:"reserveStatus",reads:["owner","event","edit"],writes:["tickets","continuations"],suspends:true,
+    contracts:["OpenSha.Judgment.reserve_order"],boundary:"Issue one event-bound choice per eligible observer in seat order."},
+  {id:"window.consumeStatus",operation:"consumeStatus",reads:["tickets","reply"],writes:["tickets","flags"],suspends:false,
+    contracts:["OpenSha.Judgment.closed_once","OpenSha.Judgment.keeps_neighbor"],boundary:"Resolve the chosen event once and preserve other observers and events."},
+  {id:"reward.grantStatusDraw",operation:"grantStatusDraw",reads:["event","reply","deck"],writes:["hand","transfers"],suspends:true,
+    contracts:["OpenSha.Judgment.decline_quiet","OpenSha.Judgment.accept_bound"],boundary:"After consent, draw for the subject of the event. Declining grants no cards."},
   {id:"history.phaseScraps",operation:"phaseScraps",reads:["turn","owner","discard"],writes:["scraps"],suspends:false,
     contracts:["OpenSha.Suit.clear_scraps","OpenSha.Suit.record_scrap"],boundary:"Record only ordered payments in the current discard phase."},
   {id:"filter.distinctSuits",operation:"distinctSuits",reads:["scraps","minimum"],writes:["eligible"],suspends:false,

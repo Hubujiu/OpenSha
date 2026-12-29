@@ -1,6 +1,6 @@
 import OpenSha.ActionReplay
 import OpenSha.Impact
-import OpenSha.Chen
+import OpenSha.JudgmentReplay
 
 namespace OpenSha.Intercept
 
@@ -82,7 +82,7 @@ def settle (s t : Frame) (q : Selection) (accept : Bool) : Bool :=
 
 def finish (s t : Frame) (j : Trial) : Option (Option Pending) := do
   if t.resolving.contains j.card then
-    guard (t.prompt == 2 && t.count == (Chen.retrials t).length + 1 && !(Chen.retrials t).isEmpty)
+    guard (t.prompt == 2 && t.count == (Judgment.retrials t).length + 1 && !(Judgment.retrials t).isEmpty)
     return some (.judging j)
   let suit := ["♠","♥","♣","♦"][(Deck.card j.card).suit]?
   if verdict j.test suit then
@@ -92,12 +92,12 @@ def finish (s t : Frame) (j : Trial) : Option (Option Pending) := do
   return none
 
 def retrial (s t : Frame) (c : Command) (j : Trial) : Option (Option Pending) := do
-  let ids := Chen.retrials s
+  let ids := Judgment.retrials s
   guard (s.prompt == 2 && s.count == ids.length+1 && c.kind == 0 && s.resolving.contains j.card)
   if c.choice == ids.length then return ← finish s t j
   let id := (← ids[c.choice]?) - 1
   let p ← s.people[s.actor]?
-  let obtain := ((Chen.replacement s p id).map (·.value) |>.getD "obtain") == "obtain"
+  let obtain := ((Judgment.replacement s p id).map (·.value) |>.getD "obtain") == "obtain"
   let dst := if obtain then 3+4*s.actor else 1
   let src := (if p.hand.contains id then 3 else 4)+4*s.actor
   guard (t.transfers.take 2 == [⟨j.card,2,dst,false⟩,⟨id,src,2,false⟩])

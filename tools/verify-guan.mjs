@@ -201,6 +201,15 @@ const previousTrace=structuredClone(trace),stock=legacyStockMigration.source;
 for(const frame of [previousTrace.initial,...previousTrace.moves.map(x=>x.next)]){
   assert.deepEqual(frame.book,[...stock.rules,...legacyStockMigration.addedRules],"#60 unexpected stock-rule delta");
   frame.book=frame.book.slice(0,stock.rules.length);
+  // The frozen roster has no judgment listener or paid program.
+  assert(!frame.people.some(p=>p.general==="msgs-3338-classic"));
+  assert.deepEqual(frame.pilot.judgment,{program:0,cards:[],targets:[],paid:0,retrials:[],pending:[],rewards:[],
+    journal:[],issued:[],waiting:[],answered:[],current:0,clock:0});
+  delete frame.pilot.judgment;
+  for(const key of ["chenCards","chenTargets","chenPaid","chenRetrials","chenPending","chenRewards","chenJournal"]){
+    assert(!(key in frame.pilot));
+    frame.pilot[key]=key==="chenPaid"?0:[];
+  }
   // The old lineup cannot install either suit program or have a suit result.
   assert(!frame.people.some(p=>p.general==="msgs-1532-classic"));
   assert.deepEqual(frame.pilot.suitWindow,{program:0,scraps:[],menu:[],note:null});

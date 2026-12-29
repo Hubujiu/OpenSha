@@ -92,7 +92,7 @@ export const heroSkillText: Readonly<Record<string,string>> = {
   "msgs-3170-classic/sk-3174":"装备武器且以杀造成伤害前，可令目标弃置等同于武器范围的手牌。其弃牌则你弃置武器，否则本次伤害加一。",
   "msgs-14393-classic/sk-14394":"限定技。出牌阶段结束时可将全部手牌和装备换成牌堆中等量的基本牌。本回合手牌上限增加获得牌的不同牌名数。",
   "msgs-14393-classic/sk-14395":"出牌阶段弃一张手牌，分别从牌堆获得另外两类牌各一张。用完首次获得的牌后，本阶段可再发动一次。",
-  // msgs-2731.ts, skill-suits.ts, msgs-3338.ts, skill-challenges.ts, skill-intercepts.ts
+  // msgs-2731.ts, skill-suits.ts, skill-judgments.ts, skill-challenges.ts, skill-intercepts.ts
   "msgs-2731-classic/sk-2746":"手牌中的黑色基本牌被弃置后，可将该牌当兵粮寸断对另一人使用，不受距离限制。",
   "msgs-2731-classic/sk-2747":"攻击范围内另一人的判定阶段，可弃置其一张判定区的牌，视为对其使用杀；若未造成伤害，你摸一张牌。",
   "msgs-1532-classic/sk-1549":"弃牌阶段弃了至少两张且花色各不相同的牌后，可回复一点体力或摸一张牌。",

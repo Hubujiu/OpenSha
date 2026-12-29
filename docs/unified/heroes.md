@@ -24,10 +24,10 @@ DSL-complete only when every initial skill has a complete DSL implementation.
 | --- | ---: |
 | Existing versions in the unified content catalog | 79 |
 | Initial hero-to-skill bindings | 133 |
-| Skills executed fully through the DSL | 125 |
+| Skills executed fully through the DSL | 127 |
 | Skills requiring both DSL and native code | 0 |
-| Remaining native skills | 8 |
-| Heroes with all initial skills completely in DSL | 75 |
+| Remaining native skills | 6 |
+| Heroes with all initial skills completely in DSL | 76 |
 
 The first ten DSL bindings are the seven classic base skills 咆哮、闭月、集智、连营、枭姬、英姿、马术
 and the individual 马术 bindings of 谋马超、马岱、SP庞德. The base seven have v2 content
@@ -84,6 +84,14 @@ and lost-HP distance credits, private weapon-range prices, judgement
 replacement and turn-scoped restrictions based on the final payment.
 马岱 retains the existing v1 riding rule. The other version uses its own
 distance clause and does not receive that old modifier.
+
+The judgment book implements 陈群’s 定品 and 法恩. A paid judgment retains
+the actual payment, eligible wounded seat, original reveal and any retrial
+through the final effective suit. Turn history records uses and discards,
+excluding recasts and death settlements. A separate listener observes
+flips in either direction and links being applied. Its optional grant goes
+to the event subject, with a separate response per observer. Five complete
+games cover 126 prompts, 226 in-range substitutions and 40 mutation classes.
 
 The printed suit programs implement 孙资刘放’s 瑰藻 and 讥谀. The first
 filters the actual discard-phase payments, then offers benefits in order.

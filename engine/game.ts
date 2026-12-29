@@ -20,7 +20,7 @@ import {linkAtOpening} from "./atomic/reactions.ts";
 import {offerIntervention} from "./atomic/sequences.ts";
 import {visitPhase} from "./phase-hooks.ts";
 import {offerComparison} from "./atomic/claims.ts";
-import {dingKey} from "./abilities/msgs-3338.ts";
+import {isTrialFlag} from "./skill-dsl/judgment-book.ts";
 import {openVisit} from "./atomic/collections.ts";
 import {stagedPhase} from "./atomic/staged.ts";
 import {skipClaim} from "./atomic/decisions.ts";
@@ -183,9 +183,9 @@ function enter(g: Game, phase: Phase, checked = false) {
     return;
   }
   if(phase==="play" && p.general?.versionKey){
-    const prefix=p.general.versionKey+"/";
+    const version=p.general.versionKey,prefix=version+"/";
     // Keep turn-scoped history, including counterspells during judgment.
-    g.turn.flags=g.turn.flags.filter(f=>turnFlag(f) || f.startsWith(dingKey+"/") || !f.startsWith(prefix));
+    g.turn.flags=g.turn.flags.filter(f=>turnFlag(f) || isTrialFlag(version,f) || !f.startsWith(prefix));
   }
   emit(g, { type: "phase", actor, phase });
   scheduleThreshold(g,p,phase,"before");
@@ -345,7 +345,9 @@ function fork(g: Game): Game {
     ...(g.issuedTickets?{issuedTickets:[]}:{}),...(g.usedTickets?{usedTickets:[]}:{}),
     ...(g.claimReceipt?{claimReceipt:undefined}:{}),
     ...(g.haoReceipts?{haoReceipts:[]}:{}),
-    ...(g.chenJournal?{chenJournal:[]}:{}),
+    ...(g.judgmentJournal?{judgmentJournal:[]}:{}),
+    ...(g.issuedStatus?{issuedStatus:[]}:{}),
+    ...(g.statusResults?{statusResults:[]}:{}),
     ...(g.awakeningProof?{awakeningProof:undefined}:{}),
     ...(g.rewardStart!==undefined?{rewardStart:undefined}:{}),
     ...(g.rewardNotice?{rewardNotice:undefined}:{}),
