@@ -17,7 +17,7 @@ export function decode(edit){
 function features(path){
   const names=new Set(),ids=new Map(path.pending.map(f=>[f.ticket,f.job.kind]));
   let before=path.initial;
-  for(const {edit,expected} of path.steps){
+  for(const {edit,expected,unwind} of path.steps){
     const {op,index,keep,jobs}=decode(edit);
     names.add(op);
     const fields=edit[op]??{};
@@ -25,7 +25,7 @@ function features(path){
       ids.set(frame.ticket,frame.job.kind);
       names.add(op+"."+frame.job.kind);
     }
-    if(op==="pop")names.add(op+"."+ids.get(expected.delivered[0]));
+    if(op==="pop")names.add((unwind?"unwind.":"pop.")+ids.get(expected.delivered[0]));
     if(op==="insert"&&index<before.length&&jobs.length)names.add("interrupt");
     if(op==="retain"){
       if(keep.includes(false))names.add("drop");
@@ -67,7 +67,7 @@ function project(path){
 // removals under a suspended parent. The Lean comparison uses *all* paths.
 export function samples({paths,games,versions}){
   const seen=new Set(),chosen=new Set(),byGame=[];
-  for(const {seed,first,paths:count} of games){
+  for(const {seed,domain,scenario,first,paths:count} of games){
     const selected=[];
     for(let i=first;i<first+count;i++){
       const row=paths[i],keys=features(row);
@@ -77,7 +77,7 @@ export function samples({paths,games,versions}){
       selected.push(i);
     }
     assert.ok(selected.length,"Empty game "+seed);
-    byGame.push({seed,segments:selected.length});
+    byGame.push({domain,scenario,seed,segments:selected.length});
   }
   for(const goal of ["push","insert","replace","erase","retain","pop","interrupt","batch","order"])
     assert.ok(seen.has(goal),"Missing stack example "+goal);

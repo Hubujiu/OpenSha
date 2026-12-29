@@ -88,7 +88,10 @@ const sampled=JSON.parse(collected);
 const stackReplay={versions:sampled.versions,byGame:sampled.byGame,paths:sampled.paths.length,
   edits:sampled.paths.reduce((n,p)=>n+p.steps.length,0),features:sampled.features};
 assert.equal(stackReplay.versions,79);
-assert.equal(stackReplay.byGame.length,16);
+for(const [domain,count] of [["identity",17],["laboratory",7],["contest",5]])
+  assert.ok(stackReplay.byGame.filter(g=>g.domain===domain).length>=count,"Missing "+domain+" games");
+assert.equal(new Set(stackReplay.features.filter(x=>x.startsWith("pop."))).size,149);
+assert(stackReplay.features.some(x=>x.startsWith("unwind.")));
 assert.equal(stackReplay.paths,stackReplay.byGame.reduce((n,g)=>n+g.segments,0));
 assert(sampled.paths.every(p=>p.steps.length>0&&p.steps.length<=48));
 assert(stackReplay.edits>=1000);

@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import {addresses,contextOf} from "./addresses.mjs";
 import {observing} from "./observe.mjs";
 
-export function recorder(host,contractFor){
+export function recorder(host,contractFor,identify){
   let current=null,ticket=0;
   const ids=new WeakMap(),kinds=new Set(),mutations=new Map(),side=new Map(),paths=[];
   const counts={push:0,insert:0,replace:0,erase:0,retain:0,pop:0,peek:0,immediate:0,nested:0};
@@ -84,7 +84,7 @@ export function recorder(host,contractFor){
       const {context,pending,steps,initial,game}=current;
       assert.deepEqual(game.stack.map(e=>ref(e).ticket),steps.at(-1).expected.pending,
         "Mutation after last observed edit");
-      paths.push({context,pending,steps,initial});
+      paths.push({context,pending,steps,initial,revision:game.revision});
     }
     current=null;
   }
@@ -143,7 +143,11 @@ export function recorder(host,contractFor){
     const expected={accepted:true,pending:g.stack.map(e=>ref(e).ticket),
       delivered:edit==="pop"?[ref(result).ticket]:[]};
     counts[edit==="pop"?"pop":Object.keys(edit)[0]]++;
-    current.steps.push({edit,expected});
+    // The terminal unwinder also pops, but does not run the pending job.
+    // Record metadata separately from the Lean input and expected answer.
+    const unwind=edit==="pop"&&g.result!==null;
+    const delivered=identify&&edit==="pop"&&!unwind?identify(result):undefined;
+    current.steps.push({edit,expected,unwind,delivered});
     return result;
   }
   return {

@@ -4,12 +4,47 @@ import {loadObservedHost} from "./effect-runtime/observe.mjs";
 import {recorder} from "./effect-runtime/record.mjs";
 import {decode} from "./effect-runtime/samples.mjs";
 import {addresses} from "./effect-runtime/addresses.mjs";
+import {deliveries,joinCoverage,shapeReader} from "./effect-runtime/coverage.mjs";
 
 const host=await loadObservedHost();
 const {effectContract}=await import("../engine/atomic/effect-contracts.ts");
 const table=()=>({players:[{seat:0},{seat:1}],stack:[],
   scenario:{identity:true,cards:Array(10).fill({})},rules:{rules:[]}});
 const draw=()=>({kind:"draw",actor:1,count:1});
+
+test("real delivery requires an active pop of the same ticket in the attributed game",()=>{
+  const one={required:["kind","actor","count"],optional:[],literalFields:{kind:["draw"]},id:"draw-fixture"};
+  const many={...one,required:[...one.required,"extra"],id:"draw-other"};
+  const effects=[{kind:"draw",shapes:[one,many]}];
+  const read=shapeReader(effects),run=recorder(host,effectContract,read);
+  const g={...table(),result:null,revision:4};
+  run.play(()=>{
+    host.port.enqueueEffects(g,draw(),draw(),draw());
+    host.port.peekEffect(g);
+    host.port.removeEffect(g,0);
+    host.port.popEffect(g);
+    g.result=0;
+    host.port.popEffect(g);
+  });
+  const data={...run.report(),games:[{first:0,paths:1,moves:4}]};
+  const probes=[one,many].map((s,i)=>({kind:"draw",label:"draw/"+i,shape:s.id}));
+  const map=joinCoverage({effects},data,probes);
+  assert.deepEqual([map.runtime.live,map.runtime.terminal,map.runtime.probeShapes],[1,1,2]);
+  assert.equal(map.effects[0].liveShapes,1);
+  assert.deepEqual(map.effects[0].shapes[0].delivery.first,{game:0,revision:4,segment:0,offset:2});
+  assert.equal(map.effects[0].shapes[1].delivery,undefined);
+  assert.throws(()=>joinCoverage({effects},data,probes.slice(1)),/Missing shape probe/);
+  assert.throws(()=>joinCoverage({effects},data,[probes[1],probes[1]]),/Duplicate shape probe/);
+  assert.throws(()=>deliveries({...data,games:[]}));
+  const wrong=structuredClone(data);
+  wrong.paths[0].steps[2].expected.delivered=[99];
+  assert.throws(()=>deliveries(wrong),/Missing delivered ticket/);
+  const cancelled=structuredClone(data);
+  cancelled.paths[0].steps.at(-1).unwind=false;
+  assert.throws(()=>deliveries(cancelled),/Missing live delivery/);
+  assert.throws(()=>shapeReader([{kind:"draw",shapes:[one,one]}])(draw()),/unique checked/);
+  assert.throws(()=>read({...draw(),forged:1}),/unique checked/);
+});
 
 test("identical commands have separate occurrence tickets and the real callback runs just once per entry",()=>{
   const run=recorder(host,effectContract),g=table(),visits=[];

@@ -7,7 +7,12 @@ export function browse(){
   const versions=new Map(m.programs.versionCases.map(v=>[v.id,v]));
   const statuses={different:'存在差异',unresolved:'待核实',bounded:'有界核对',narrower:'范围较窄',wider:'范围较宽'};
   const grades={candidate:'局部示例',lowering:'仅转换路径',gap:'缺见证'};
-  const route={command:'共用命令','host-queue':'宿主队列',native:'原生路径'};
+  const route={command:'命令工厂','host-queue':'续体工厂',native:'直接构造'};
+  const authority={command:'绑定命令',scheduler:'调度',host:'宿主',installed:'已安装程序',training:'训练场',contest:'赛制'};
+  const area={any:'所有场景',identity:'身份局',training:'训练场',contest:'赛制'};
+  const venue={identity:'身份局',laboratory:'训练场',contest:'赛制'};
+  const operationIds=new Map(m.operations.map(o=>[o.operation,o.id]));
+  const contracts=new Map(m.operations.map(o=>[o.operation,m.effects.filter(e=>e.contract.operations.includes(o.operation)).map(e=>e.kind)]));
   const tabs={skill:'技能',effect:'Effect',operation:'操作',material:'材料',tag:'需求标签',
     concept:'语义',card:'卡牌',mode:'赛制与流程',domain:'动态来源'};
   const groups={},byId={};
@@ -36,15 +41,23 @@ export function browse(){
         cases.length&&'新旧版本对照']);
   }
   for(const e of m.effects){
+    const c=e.contract,issuer=authority[c.authority];
+    const games=distinct(e.shapes.flatMap(s=>s.delivery?.games??[])).map(i=>m.runtime.fixtures[i]);
+    const locations=distinct(games.map(g=>venue[g.domain]));
     const keys=e.shapes.flatMap(s=>[s.id,...Object.keys(s.fieldTypes),...[...s.branches,...s.parameters??[]]
       .flatMap(b=>[b.value,e.kind+'.'+b.value,e.kind+'.'+b.field+'.'+b.value])]);
-    add('effect',e.kind,e.kind,route[e.binding]+' · '+e.shapes.length+' 个结构',e,
-      [e.meaning,...keys,...e.contextSkills,...e.backend,...e.rules.map(r=>r.id),...e.cards],
-      [route[e.binding],e.shapes.length>1&&'多结构',e.shapes.some(s=>s.evidence==='typed-factory')&&'依赖工厂实参',
+    const coverage=m.runtime?' · 实战 '+e.liveShapes+'/'+e.shapes.length:' · '+e.shapes.length+' 个结构';
+    add('effect',e.kind,e.kind,issuer+' · '+route[e.binding]+coverage,e,
+      [e.meaning,...keys,...e.contextSkills,...e.backend,...e.rules.map(r=>r.id),...e.cards,c.authority,
+        c.scope,c.family,c.command,c.obligation,...c.programIds??[],...c.operations,...c.operations.map(o=>operationIds.get(o)),
+        ...games.flatMap(g=>[g.scenario,g.seed,venue[g.domain]])],
+      [route[e.binding],'权限 · '+issuer,...locations.map(x=>'实战 · '+x),
+        m.runtime&&(e.liveShapes===e.shapes.length?'全部结构有实战':'仍有结构仅探针'),
+        e.shapes.length>1&&'多结构',e.shapes.some(s=>s.evidence==='typed-factory')&&'依赖工厂实参',
         e.versionRules.length&&'新旧版本对照']);
   }
   for(const o of m.operations)add('operation',o.id,o.id,o.operation+' · '+(o.suspends?'可暂停':'同步'),o,
-    [o.operation,...o.reads,...o.writes,...o.skills,...o.nativeBackendKinds,...o.demands,...o.contracts],
+    [o.operation,...o.reads,...o.writes,...o.skills,...o.nativeBackendKinds,...contracts.get(o.operation),...o.demands,...o.contracts],
     [o.suspends?'可暂停':'同步',o.skills.length?'有技能规则':'无技能规则',o.commands.length&&'共用命令']);
   for(const r of m.materials.rows)add('material',r.id,version(r),r.page+'@'+r.revision+' · '+
     (r.missing?'来源未给规则':r.binding?'已安装':r.reviewedProgram?'候选程序':'仅材料'),r,
@@ -169,6 +182,13 @@ export function browse(){
   function effect(e){
     el('p',e.meaning,panel,'lead');
     chips('concept',e.concepts);
+    const c=e.contract;
+    title('调度契约 · '+authority[c.authority]+' / '+area[c.scope]);
+    el('small',[c.family,c.authority,c.scope,c.command].filter(Boolean).join(' · '));
+    el('p',c.obligation);
+    chips('operation',c.operations.map(o=>operationIds.get(o)),panel,'契约关联操作');
+    chips(null,c.programIds,panel,'授权程序');
+    chips(null,c.modes,panel,'适用赛制');
     el('small','分发 · '+site(e.runtimeDispatch[0]));
     el('small','执行 · '+site(e.runtimeBehavior.implementation));
     chips('operation',e.backend,panel,'登记的后端操作');
@@ -179,10 +199,25 @@ export function browse(){
     }
     const typed=e.producers.filter(p=>p.precision==='typed-effect');
     title('结构与子步骤 · '+e.shapes.length);
+    if(m.runtime)note(e.liveDeliveries+' 次实战出栈，覆盖 '+e.liveShapes+' / '+e.shapes.length+
+      ' 个结构。仅统计终局前的出栈，独立探针只检查准入和调度。');
     el('small',typed.length+' 个有类型的构造位置。字段取值表示类型边界，实际路径还受规则限制。');
     for(const shape of e.shapes){
       const body=line(''),names=shape.branches.map(b=>b.field+' = '+b.value);
       el('strong',names.join(' / ')||shape.id,body);
+      if(shape.probe){
+        const hit=shape.delivery;
+        if(hit){
+          const {game,revision,segment,offset}=hit.first,fixture=m.runtime.fixtures[game];
+          el('small','实战 '+hit.count+' 次，涉及 '+hit.games.length+' 局 · 探针 '+shape.probe,body);
+          const runs=detail('首次见于'+venue[fixture.domain]+' · 种子 '+fixture.seed+' · 修订 '+revision,body);
+          el('small','段下标 '+segment+' · 编辑下标 '+offset+' · '+fixture.scenario,runs);
+          for(const i of hit.games){
+            const f=m.runtime.fixtures[i];
+            el('small','第 '+(i+1)+' 局 · '+venue[f.domain]+' · 种子 '+f.seed+' · '+f.moves+' 步 · '+f.scenario,runs);
+          }
+        }else note('仅有结构探针 '+shape.probe+'。本次样本未见实战出栈。',true,body);
+      }
       el('small','必要字段 · '+shape.required.join('、'),body);
       if(shape.optional.length)el('small','可选字段 · '+shape.optional.join('、'),body);
       for(const b of shape.branches){
@@ -283,6 +318,7 @@ export function browse(){
       chips(null,x.reads,panel,'读取');
       chips(null,x.writes,panel,'写入');
       chips('effect',x.nativeBackendKinds,panel,'登记后端');
+      chips('effect',contracts.get(x.operation),panel,'关联此操作的调度契约');
       chips(null,x.commands,panel,'共用命令');
       chips('skill',owners(x.skills),panel,'有程序使用的技能键');
       chips('skill',owners(x.constructorSkills),panel,'构造调用的静态候选');

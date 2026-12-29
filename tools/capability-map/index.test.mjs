@@ -106,6 +106,20 @@ test('effect shapes and all secondary selectors keep distinct type and site evid
   assert.deepEqual(one('effect','seizure.grant').skills,['夺锐']);
 });
 
+test('authority, individual shapes and operation names join to the same queue obligations',()=>{
+  const names=['command','scheduler','host','installed','training','contest'];
+  const rows=names.flatMap(n=>lookup(m,'authority',n));
+  assert.equal(rows.length,m.effects.length);
+  assert.deepEqual(new Set(rows.map(r=>r.kind)),new Set(m.effects.map(e=>e.kind)));
+  assert.equal(rows.flatMap(r=>r.shapes).length,s.effectShapes);
+  const step=one('effect','challenge.choose');
+  assert.deepEqual(step.contract,one('effect',step.shape).contract);
+  for(const e of rows)for(const op of e.operations){
+    assert(one('operation',op).schedulingContracts.includes(e.kind));
+  }
+  assert.deepEqual(lookup(m,'authority','any'),[]);
+});
+
 test('shared IDs keep the printed and granted stages separate',()=>{
   const id='msgs-263-classic/sk-273',r=one('rule','1000004');
   assert.deepEqual(new Set(r.skillKeys),new Set([id,'msgs-263-classic/sk-265']));

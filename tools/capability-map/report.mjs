@@ -17,7 +17,7 @@ export function html(report){
 <style>${style}</style></head>
 <body>
 <header><div class="wrap">
-<div class="brand"><b>OS</b> OpenSha <span>/</span> P0 <span>·</span> 离线审阅</div>
+<div class="brand"><b>OS</b> OpenSha <span>/</span> ${report.runtime?'P0 + P5':'P0'} <span>·</span> 离线审阅</div>
 <h1>技能与 Effect 能力映射</h1>
 <nav aria-label="映射目录"></nav></div></header>
 <main class="wrap">

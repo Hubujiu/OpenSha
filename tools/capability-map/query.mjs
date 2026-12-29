@@ -1,7 +1,7 @@
 import {expandRoutes} from './routes.mjs';
 // Exact selectors never choose among homonyms. Return all matching versions,
 // including source-only versions and alternative owners of a runtime key.
-export const selectors=['route','skill','hero','rule','effect','operation','material','tag','concept','card','mode','domain'];
+export const selectors=['route','skill','hero','rule','effect','authority','operation','material','tag','concept','card','mode','domain'];
 
 export function lookup(m,selector,value){
   if(!selectors.includes(selector)||!value?.trim())throw Error('Expected a selector and a nonempty value');
@@ -31,15 +31,20 @@ export function lookup(m,selector,value){
     case 'effect':return m.effects.flatMap(e=>{
       if(is(e.kind))return [{...e,versionCases:m.programs.versionCases.filter(v=>e.versionRules.includes(v.id))}];
       return e.shapes.flatMap(shape=>{
-        if(is(shape.id))return [{kind:e.kind,shape,producers:e.producers,runtimeDispatch:e.runtimeDispatch}];
+        if(is(shape.id))return [{kind:e.kind,contract:e.contract,shape,producers:e.producers,runtimeDispatch:e.runtimeDispatch}];
         return [...shape.branches,...shape.parameters??[]].filter(b=>
           is(e.kind+'.'+b.field+'.'+b.value,e.kind+'.'+b.value)).map(b=>({
-            kind:e.kind,shape:shape.id,...b,fields:shape.fieldTypes,sites:shape.sites,producers:e.producers,
+            kind:e.kind,contract:e.contract,shape:shape.id,...b,fields:shape.fieldTypes,sites:shape.sites,producers:e.producers,
             runtimeDispatch:e.runtimeDispatch,
           }));
       });
     });
-    case 'operation':return m.operations.filter(o=>is(o.id,o.operation));
+    case 'authority':return m.effects.filter(e=>is(e.contract.authority)).map(e=>({
+      ...e.contract,shapes:e.shapes.map(s=>s.id),runtimeDispatch:e.runtimeDispatch,
+    }));
+    case 'operation':return m.operations.filter(o=>is(o.id,o.operation)).map(o=>({...o,
+      schedulingContracts:m.effects.filter(e=>e.contract.operations.includes(o.operation)).map(e=>e.kind),
+    }));
     case 'material':return m.materials.rows.filter(r=>is(r.id,r.page,r.name,r.ruleFingerprint,r.page+'@'+r.revision));
     case 'tag':return m.materials.demands.filter(d=>is(d.tag));
     case 'concept':return m.concepts.filter(c=>is(c.id,c.title));

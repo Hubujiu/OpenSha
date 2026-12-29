@@ -17,6 +17,10 @@ node tools/capability-map/index.mjs --check
 
 `--check` 和 `--write` 同时在 `.nsh/ci/reports/` 生成 `p0-map.json` 与 `p0-map.html`。也可以下载 GitHub Actions 的 `opensha-review`，解压后单独打开 HTML。检索页内嵌同一份数据，只导航到本地片段，不载入游戏或联网。页内搜索按空白分词，输入名称、编号、上下文或标签，精确名称优先。
 
+使用 `node tools/capability-map/index.mjs --authority installed` 查看所有须绑定程序的队列契约。也可把 `installed` 换成 `command`、`scheduler`、`host`、`training` 或 `contest`。`--operation` 的 `schedulingContracts` 是按契约声明反查的关联，`nativeBackendKinds` 是原操作表登记的后端。两者各有范围。
+
+按 [P5](../../docs/unified/runtime-conformance.md) 跑完宿主与 Lean 差分后，打开 `.nsh/ci/reports/unified/effect-map.html`，在 Effect 页按权限、场景或覆盖情况筛选。每个有实战证据的结构会列出首个出栈位置和观察到该结构的对局。结构探针逐个列出。类型相同的参数不同，仍可能触发不同规则。
+
 ## 按键查证
 
 每次选择一个查询，结果为 JSON 数组。精确同名会返回所有命中版本。找不到、数据过期或选项错误时退出码非零。`--json` 直接输出完整报告。

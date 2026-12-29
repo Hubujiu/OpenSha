@@ -1,8 +1,10 @@
-// Play full five-seat drafts, compare each observed intermediate stack
+// Play full identity, laboratory and contest games, compare each intermediate stack
 // and every delivery with EffectTrace, then export a coverage sample for
 // RuntimeEffects.tla. Keep all engine imports after loadObservedHost.
 import {captureGames} from "./effect-runtime/games.mjs";
 import {saveSamples} from "./effect-runtime/samples.mjs";
+import {joinCoverage} from "./effect-runtime/coverage.mjs";
+import {html} from "./capability-map/report.mjs";
 import assert from "node:assert/strict";
 import {spawnSync} from "node:child_process";
 import {createHash} from "node:crypto";
@@ -16,14 +18,17 @@ const lean=resolve(root,"formal/.lake/build/bin",process.platform==="win32"?"rul
 mkdirSync(work,{recursive:true});
 mkdirSync(resolve(out,".."),{recursive:true});
 rmSync(out,{force:true});
+rmSync(resolve(out,"../effect-map.html"),{force:true});
 
-function replay(label,history,reject=false){
+function replay(label,history,reject=false,domain="identity"){
   const file=resolve(work,label+".ndjson");
   writeFileSync(file,JSON.stringify(history)+"\n");
-  const result=spawnSync(lean,[reject?"prefix":"verify",file],{encoding:"utf8",windowsHide:true,timeout:90_000});
+  const mode=reject?"prefix":domain==="identity"?"verify":domain;
+  const result=spawnSync(lean,[mode,file],{encoding:"utf8",windowsHide:true,timeout:90_000});
   if(result.error)throw result.error;
   assert.equal(result.status,reject?1:0,label+" "+result.stdout+" "+result.stderr);
   if(reject)assert.match(result.stderr,/invalid reaction choice or history/);
+  else assert(result.stdout.includes((history.moves??history.steps).length+" submitted moves."),result.stdout);
   rmSync(file);
 }
 
@@ -31,8 +36,8 @@ function replay(label,history,reject=false){
 // while both checkers counted only direct plays and responses. Do not
 // drop the interrupted use or let the repeated suit mint another offer.
 let controlled;
-const real=await captureGames((seed,history)=>{
-  replay(seed.toString(),history);
+const real=await captureGames((seed,history,domain)=>{
+  replay(domain+"-"+seed,history,false,domain);
   if(seed===41025)controlled=history;
 });
 const {certify}=await import("../engine/kernel.ts");
@@ -54,7 +59,11 @@ for(const [label,change] of Object.entries(changes)){
   replay(label,{initial,moves:[...moves.slice(0,index),{action,next:altered}]},true);
 }
 
-const synthetic=probeVariants(real.host,real.contractFor);
+const synthetic=probeVariants(real.host,real.contractFor,real.identify);
+const map=joinCoverage(real.map,real,synthetic.probes);
+const {fixtures,...coverage}=map.runtime;
+assert.equal(coverage.kinds,map.effects.length,
+  "Missing live delivery "+map.effects.filter(e=>!e.liveDeliveries).map(e=>e.kind));
 function rows(run){
   return [...run.paths.map(({context,pending,steps},i)=>({
     domain:"trace",label:"segment "+i,input:{context,pending,edits:steps.map(x=>x.edit)},
@@ -84,9 +93,11 @@ for(const op of ["push","insert","replace","erase","retain","pop","peek","immedi
   assert(games.counts[op]>0,"Missing operation "+op);
 const summary={versions:real.versions,games:real.games.length,
   moves:real.games.reduce((n,g)=>n+g.moves,0),restores:real.games.filter(g=>g.cold).length,
-  historyRejections:Object.keys(changes).length,runtime:games,synthetic:variants,
+  historyRejections:Object.keys(changes).length,runtime:games,synthetic:variants,coverage,
   sample:saveSamples(real),sha256:digest.digest("hex"),mismatches:0};
-writeFileSync(out,JSON.stringify({...summary,fixtures:real.games,observedKinds:real.kinds,
+writeFileSync(out,JSON.stringify({...summary,fixtures,observedKinds:real.kinds,
+  delivered:map.effects.flatMap(e=>e.shapes.filter(s=>s.delivery).map(s=>s.delivery)),
   mutations:real.mutations.map(x=>x.label),variants:synthetic.labels,
   claim:"Admission and scheduler projection only. The shape probes execute no game mechanics."},null,2)+"\n");
+writeFileSync(resolve(out,"../effect-map.html"),html(map));
 console.log("EFFECT_RUNTIME "+JSON.stringify(summary));

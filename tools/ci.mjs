@@ -49,7 +49,7 @@ const artTests=["tools/art/margins/index.test.mjs","tools/art/atlas/index.test.m
 for(const file of cliTests)assert.deepEqual(plan([file]),["code"]);
 for(const file of artTests)assert.deepEqual(plan([file]),["art"]);
 assert.ok(plan(["engine/game.ts"]).includes("proof"));
-for(const file of ["effect-runtime/record","effect-settlement-runtime","quantity-runtime","mission-answers","compile-training","compile-roster","compile-skills","skill-materials/programs","identity-intake/index",
+for(const file of ["effect-runtime/record","effect-runtime/coverage","strain","effect-settlement-runtime","quantity-runtime","mission-answers","compile-training","compile-roster","compile-skills","skill-materials/programs","identity-intake/index",
   "identity-intake/compile","identity-intake/stage","identity-intake/play","identity-intake/product",
   "identity-intake/screen","identity-intake/options","identity-intake/bundle","identity-intake/admission","identity-intake/witnesses"])
   assert.deepEqual(plan(["tools/"+file+".mjs"]),["proof","code"]);
@@ -264,7 +264,9 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     const missions=differential("mission-runtime","MISSION_RUNTIME");
     assert(missions.mismatches===0&&missions.games>=100&&missions.restores>0&&missions.rejected>0);
     const effects=differential("effect-runtime","EFFECT_RUNTIME");
-    assert(effects.mismatches===0&&effects.versions===79&&effects.games===effects.restores&&effects.runtime.edits>=80000);
+    assert(effects.mismatches===0&&effects.versions===79&&effects.games===effects.restores&&effects.runtime.edits>=120000);
+    assert(effects.coverage.kinds===149&&effects.coverage.shapes>=248&&effects.coverage.probeShapes===312);
+    assert(effects.coverage.live+effects.coverage.terminal===effects.runtime.counts.pop);
     assert.match(effects.sample.sha256,/^[a-f0-9]{64}$/);
     run(node,["tools/verify-unified-tla.mjs",effects.sample.sha256],"unified-scheduler");
     run(node,["--test","tools/identity-intake/admission.test.mjs"],"identity-admission");
