@@ -179,12 +179,12 @@
 - **费用与次数**　每次均可拒绝。
 - **目标**　受赠者或当前濒死角色。
 - **读取**　`g.rules` `p.life` `p.general`
-- **写入**　`g.stack` `p.hand`
+- **写入**　`g.stack` `p.hand` `g.drawPile` `g.journal`
 
 | 步骤 | 执行与分支 | 相关 Effect | 能力 | 源码 |
 | --- | --- | --- | --- | --- |
 | 1 | 完整 gift 交付后排一次，机捷 gain 有独立接续。接受则播报并令受赠者摸 1。直接移动不会普遍触发。 | [`gift`](effects.md#e-gift) [`gain`](effects.md#e-gain) [`trait.急援`](effects.md#e-trait-急援) [`logSkill`](effects.md#e-logSkill) [`draw`](effects.md#e-draw) | [listen](capabilities.md#c-listen) · [decide](capabilities.md#c-decide) · [draw](capabilities.md#c-draw) | [`effects.resolveEffect`](../../engine/effects.ts#L97-L347) [`traits.giftTraits`](../../engine/traits.ts#L67-L69) [`traits.resolveTrait`](../../engine/traits.ts#L89-L180) |
-| 2 | 另一路由濒死时点进入 askOwner，接受后播报并令信号 actor 摸 1，不需先有赠牌。 | [`bus.open`](effects.md#e-bus-open) [`bus.enter`](effects.md#e-bus-enter) [`bus.answer`](effects.md#e-bus-answer) [`logSkill`](effects.md#e-logSkill) [`draw`](effects.md#e-draw) | [dying](capabilities.md#c-dying) · [decide](capabilities.md#c-decide) · [draw](capabilities.md#c-draw) | [`lab.extra`](../../standard/lab.ts#L15-L26) [`triggers.dispatch`](../../engine/triggers.ts#L20-L23) [`triggers.interpret`](../../engine/triggers.ts#L67-L88) [`triggers.primitive`](../../engine/triggers.ts#L34-L65) |
+| 2 | 濒死时不需先有赠牌。规则 103 复核失败记略过，通过后询问拥有者。接受则播报并令信号 actor 摸 1，各记一次 output。拒绝走 skip，仍记 return。窗口内所有规则处理完才 close。 | [`bus.open`](effects.md#e-bus-open) [`bus.enter`](effects.md#e-bus-enter) [`bus.eval`](effects.md#e-bus-eval) [`bus.answer`](effects.md#e-bus-answer) [`logSkill`](effects.md#e-logSkill) [`draw`](effects.md#e-draw) [`bus.output`](effects.md#e-bus-output) [`bus.return`](effects.md#e-bus-return) [`bus.close`](effects.md#e-bus-close) | [dying](capabilities.md#c-dying) · [decide](capabilities.md#c-decide) · [announce](capabilities.md#c-announce) · [draw](capabilities.md#c-draw) · [continue](capabilities.md#c-continue) | [`lab.extra`](../../standard/lab.ts#L15-L26) [`triggers.dispatch`](../../engine/triggers.ts#L20-L23) [`triggers.runFrame`](../../engine/triggers.ts#L90-L128) [`triggers.interpret`](../../engine/triggers.ts#L67-L88) [`triggers.primitive`](../../engine/triggers.ts#L34-L65) |
 
 <a id="s-rewangzun"></a>
 
@@ -211,7 +211,7 @@
 初始持有者 袁术 `trial/袁术` · 运行键 `同疾` · 宿主 · [定向用例](tests.md#t-retongji)
 
 - **时机**　实验桌杀进入 beginTarget，尚未 guarded
-- **条件**　同疾持有者存活，既非杀来源也非当前目标，未在 chosen 中，原目标弃牌后能攻击到他。
+- **条件**　持有者存活，既非杀来源也非当前目标，原目标弃牌后能攻击到他。仅在传入 chosen 时排除其中座位，不另查 extra、空城或 barred。
 - **费用与次数**　由原目标决定弃一张自己的手牌或装备，或保留目标。
 - **目标**　满足条件的同疾持有者。
 - **读取**　`u.actor` `u.target` `u.chosen` `u.guarded` `p.hand` `p.equipment` `p.life`
@@ -219,5 +219,5 @@
 
 | 步骤 | 执行与分支 | 相关 Effect | 能力 | 源码 |
 | --- | --- | --- | --- | --- |
-| 1 | 逐个枚举持有者与费用，按支付后的距离和攻击范围计算 redirect。无合法组合则不暂停。 | [`target`](effects.md#e-target) | [range](capabilities.md#c-range) · [chooseCard](capabilities.md#c-chooseCard) · [chooseSeat](capabilities.md#c-chooseSeat) | [`use.beginTarget`](../../engine/use.ts#L192-L237) [`traits.guardTarget`](../../engine/traits.ts#L71-L87) [`vm.rule`](../../engine/vm.ts#L9-L38) |
+| 1 | commit 仅在多目标且有 h207 或 msgs-4084-classic 时生成 chosen，普通实验桌不生成。逐个枚举持有者与费用，按支付后距离与攻击范围计算 redirect。无合法组合则不暂停。 | [`target`](effects.md#e-target) | [range](capabilities.md#c-range) · [chooseCard](capabilities.md#c-chooseCard) · [chooseSeat](capabilities.md#c-chooseSeat) | [`use.commit`](../../engine/use.ts#L59-L171) [`use.beginTarget`](../../engine/use.ts#L192-L237) [`traits.guardTarget`](../../engine/traits.ts#L71-L87) [`vm.rule`](../../engine/vm.ts#L9-L38) |
 | 2 | 改向时先以同疾者名义播报，原目标弃牌，再以新目标进入 target。保留时原目标重入，两条路径都设 guarded 避免再问。 | [`logSkill`](effects.md#e-logSkill) [`discard`](effects.md#e-discard) [`target`](effects.md#e-target) | [redirect](capabilities.md#c-redirect) · [discard](capabilities.md#c-discard) · [continue](capabilities.md#c-continue) | [`traits.guardTarget`](../../engine/traits.ts#L71-L87) |

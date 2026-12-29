@@ -2,7 +2,7 @@
 
 # P0 全技能与 Effect 执行映射
 
-**79 个可选版本 · 133 个初始技能 · 3 个派生技能 · 334 个执行步骤**
+**79 个可选版本 · 133 个初始技能 · 3 个派生技能 · 335 个执行步骤**
 
 从武将表点进技能，按步骤查看时机、前提、费用、目标、分支、状态和源码。再点 Effect 看分派器、后继与反向引用，或点能力查当前 DSL 已能表达的范围。
 
@@ -13,10 +13,10 @@
 | [能力反查](capabilities.md) · [规则接口](rules.md) | 68 项能力、48 个时机、34 个查询、10 个操作，含实际挂载的规则。 |
 | [获得与压制](grants.md) | 191 条获得路径，含觉醒、临时获得、化身、夺锐及烽火。 |
 | [卡牌](cards.md) · [比赛模式](modes.md) | 162 张实体、45 个牌名、24 个模式机制。 |
-| [试用将](trial.md) · [探针](probe.md) · [隔离试验](isolated.md) | 额外列出仓库仍有实现的技能。合并共用键后全仓 294 个执行键，639 个步骤。 |
+| [试用将](trial.md) · [探针](probe.md) · [隔离试验](isolated.md) | 额外列出仓库仍有实现的技能。合并共用键后全仓 294 个执行键，640 个步骤。 |
 | [定向用例](tests.md) · [维护说明](../../tools/p0/README.md) | 按真实注册表、类型、源码和通过的测试标题交叉核对。 |
 
-扩展技能按执行步骤另列 179 条原生事件或静默路径。源码保持 sourceId 与 branchId 原值。两项均为短横线时，没有带版别的公开技能事件。
+扩展技能按执行步骤另列 180 条原生事件或静默路径。源码保持 sourceId 与 branchId 原值。两项均为短横线时，没有带版别的公开技能事件。
 
 ## 查找与复核
 
@@ -40,13 +40,14 @@ node tools/p0/index.mjs write --junit .nsh/ci/reports/headless.xml
 
 - [产品注册表](../../standard/product-heroes.ts)决定可选范围。随机局使用基础池，扩展版本逐一进入自己的五人身份场景。实验桌和隔离测试另计。
 - 基础技能在运行时使用中文键，本地审计 ID 区分派生实现。扩展键包含版本和 `sk-*`。修订列仅列 `general.revision` 实际值，横线表示该字段未设置。实验桌的 trial/ 与 probe/ 仅为本索引的检索前缀。
+- 固定授予路径包括觉醒及临时授权，列在来源武将名下。实际受益者按技能步骤确定，例如缠怨给质疑者。共用执行键只建一项，化身、夺锐和烽火的候选另见[获得与压制](grants.md)。
 - 步骤按执行顺序描述。条件、取消、重入与过期写在对应步骤。关联的 Effect 包含触发帧、同步传参、提示续体和入栈任务。横向列举不表示每项都入栈。† 表示保留的辅助分支，当前宿主未调用。
 - 字段前缀按类型展开，`g Game`、`p Player`、`t Turn`、`u Use`、`a Attack`、`d DamageEffect`。读写列出技能有关的直接依赖与关键后果。公用发牌、移动、日志与救援的内部读写按共用路径追溯。
 - 当前 DSL 对照描述已存在的入口及局限。测试通过与静态映射只能说明具体证据所及的范围，分支可达性、形式等价和完成迁移仍需另行验证。
 
 ## 五人身份局
 
-| 武将 | 版本键或索引 | 运行时修订 | 初始技能 | 后续获得 |
+| 武将 | 版本键或索引 | 运行时修订 | 初始技能 | 固定授予路径 |
 | --- | --- | --- | --- | --- |
 | 曹操 | `msgs-458-classic` | — | [奸雄](base.md#s-jianxiong)、[护驾](base.md#s-hujia) | — |
 | 司马懿 | `msgs-1166-classic` | — | [反馈](base.md#s-fankui)、[鬼才](base.md#s-guicai) | — |
@@ -132,7 +133,7 @@ node tools/p0/index.mjs write --junit .nsh/ci/reports/headless.xml
 
 [实验桌](../../standard/lab.ts)沿用基础武将，另列以下试用与探针。相同执行键可以有多个初始持有者，例如马超和实验桌庞德的马术。H108 中已进入产品的版本只计入产品表。
 
-| 武将 | 版本键或索引 | 运行时修订 | 初始技能 | 后续获得 |
+| 武将 | 版本键或索引 | 运行时修订 | 初始技能 | 固定授予路径 |
 | --- | --- | --- | --- | --- |
 | 乐进 | `trial/乐进` | — | [骁果](trial.md#s-stdxiaoguo) | — |
 | 李典 | `trial/李典` | — | [恂恂](trial.md#s-xunxun)、[忘隙](trial.md#s-wangxi) | — |
@@ -165,7 +166,7 @@ node tools/p0/index.mjs write --junit .nsh/ci/reports/headless.xml
 | 王基 | `probe/王基` | — | [奇制](probe.md#s-qizhi)、[进趋](probe.md#s-jinqu) | — |
 | 庞德 | `probe/庞德` | — | [马术](base.md#s-mashu)、[鞬出](probe.md#s-jianchu) | — |
 | 姜维 | `probe/姜维` | — | [挑衅](probe.md#s-tiaoxin)、[志继](probe.md#s-zhiji) | [观星](probe.md#s-reguanxing) |
-| 孙策 | `probe/孙策` | — | [激昂](probe.md#s-jiang)、[魂姿](probe.md#s-hunzi)、[制霸](probe.md#s-zhiba) | [英姿](probe.md#s-reyingzi) |
+| 孙策 | `probe/孙策` | — | [激昂](probe.md#s-jiang)、[魂姿](probe.md#s-hunzi)、[制霸](probe.md#s-zhiba) | [英姿](probe.md#s-reyingzi)、[英魂](probe.md#s-gzyinghun) |
 | 刘禅 | `probe/刘禅` | — | [享乐](probe.md#s-xiangle)、[放权](probe.md#s-fangquan)、[若愚](probe.md#s-ruoyu) | [激将](probe.md#s-rejijiang) |
 | 邓艾 | `probe/邓艾` | — | [屯田](probe.md#s-tuntian)、[凿险](probe.md#s-zaoxian) | [急袭](probe.md#s-jixi) |
 | 夏侯渊 | `probe/夏侯渊` | — | [神速](probe.md#s-xinshensu) | — |
@@ -199,8 +200,8 @@ node tools/p0/index.mjs write --junit .nsh/ci/reports/headless.xml
 | 甘宁·神 | `probe/甘宁·神` | — | [魄袭](probe.md#s-drlt_poxi)、[劫营](probe.md#s-drlt_jieying) | — |
 | 刘备·神 | `probe/刘备·神` | — | [龙怒](probe.md#s-nzry_longnu)、[结营](probe.md#s-nzry_jieying) | — |
 | 陆逊·神 | `probe/陆逊·神` | — | [军略](probe.md#s-nzry_junlve)、[摧克](probe.md#s-nzry_cuike)、[绽火](probe.md#s-nzry_dinghuo) | — |
-| 吕布·神 | `probe/吕布·神` | — | [狂暴](probe.md#s-baonu)、[无谋](probe.md#s-wumou)、[无前](probe.md#s-ol_wuqian)、[神愤](probe.md#s-ol_shenfen) | — |
-| 司马懿·神 | `probe/司马懿·神` | — | [忍戒](probe.md#s-renjie)、[拜印](probe.md#s-sbaiyin)、[连破](probe.md#s-lianpo) | [极略](probe.md#s-jilue) |
+| 吕布·神 | `probe/吕布·神` | — | [狂暴](probe.md#s-baonu)、[无谋](probe.md#s-wumou)、[无前](probe.md#s-ol_wuqian)、[神愤](probe.md#s-ol_shenfen) | [无双](base.md#s-wushuang) |
+| 司马懿·神 | `probe/司马懿·神` | — | [忍戒](probe.md#s-renjie)、[拜印](probe.md#s-sbaiyin)、[连破](probe.md#s-lianpo) | [极略](probe.md#s-jilue)、[完杀](probe.md#s-wansha) |
 | 张辽·神 | `probe/张辽·神` | — | [夺锐](probe.md#s-drlt_duorui)、[止啼](probe.md#s-drlt_zhiti) | — |
 | 傅肜 | `msgs-3931-classic` | 41681 | [血卫](isolated.md#s-msgs-3931-classic-sk-3935)、[烈斥](isolated.md#s-msgs-3931-classic-sk-3939) | — |
 | 周群 | `msgs-3899-classic` | 41762 | [天算](isolated.md#s-msgs-3899-classic-sk-3902) | — |

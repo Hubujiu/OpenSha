@@ -201,7 +201,7 @@ export const base = [
     read:"u.actor u.as g.rules g.drawPile", write:"p.hand g.drawPile g.journal",
     steps:[
       ["use.commit responses.resolveReply core.signal","time bus.open","listen check","取转换后牌面。无懈链也投递使用时。多目标的使用时在按目标分派之前仅投递一次。"],
-      ["triggers.runFrame triggers.interpret triggers.primitive","bus.enter bus.eval bus.answer logSkill draw","decide announce draw","规则 2 复查通过后询问，确认先播报再摸 1。否分支 skip。实验桌决堰临时获得的集智另走 rejizhi。"],
+      ["triggers.runFrame triggers.interpret triggers.primitive","bus.enter bus.eval bus.answer logSkill draw bus.output bus.return bus.close","decide announce draw continue","规则 2 复核失败则记略过，成功才询问。接受后先播报再摸 1，各记一次 output。拒绝走 skip，仍记 return。窗口内所有规则处理完才 close。实验桌决堰临时获得的集智另走 rejizhi。"],
     ],
   },
   {
@@ -264,7 +264,7 @@ export const base = [
     cost:"无，规则 6 可放弃。", target:"本回合自己的阶段摸牌数。",
     read:"g.ruleMarks g.rules t.seat", write:"g.ruleMarks g.journal",
     steps:[
-      ["game.enter triggers.interpret triggers.primitive","phase bus.open bus.answer logSkill","decide announce mark","同意后先播报，按 (owner,6) 去重写入本回合标记，拒绝不写。"],
+      ["game.enter triggers.runFrame triggers.interpret triggers.primitive","phase bus.open bus.enter bus.eval bus.answer logSkill bus.output bus.return bus.close","decide announce mark continue","规则 6 复核失败记略过，成功才询问。接受后先播报，再按 (owner,6) 去重写本回合标记，各记一次 output。拒绝走 skip，不写标记。已进入的规则返回后，待本窗口处理完再关闭。"],
       ["game.phaseBody core.drawCount core.modify game.begin","phaseBody","drawCount expire","规则 7 将查询值增加 1，在摸牌主体取数，不生成独立的额外摸牌任务。新回合重置标记。魂姿获得版另见 reyingzi。"],
     ],
   },
@@ -289,10 +289,10 @@ export const base = [
   {
     id:"liuli", name:"流离", trigger:"单体杀进入目标处理，防具验证之前",
     guard:"目标有流离且尚未 checkedRedirect。按每个候选代价预扣武器、坐骑后测距。",
-    cost:"弃一张手牌或装备，可放弃。", target:"自己范围内满足 canDuel 的第三人，排除杀来源、自己和额外目标。实验桌排除 chosen，未 insist 时还排除原攻击者对候选的 barred。",
-    read:"u.actor u.extra u.checkedRedirect p.equipment p.hand", write:"p.hand p.equipment g.discardPile u.target u.checkedRedirect",
+    cost:"弃一张手牌或装备，可放弃。", target:"自己范围内满足 canDuel 的第三人，排除杀来源、自己和额外目标。实验桌仅在传入 chosen 时排除其中座位，未 insist 时还排除原攻击者对候选的 barred。",
+    read:"u.actor u.extra u.chosen u.insist u.checkedRedirect p.equipment p.hand", write:"p.hand p.equipment g.discardPile u.target u.checkedRedirect",
     steps:[
-      ["use.beginTarget rules.attackRange rules.distance rules.canDuel","target","range chooseCard chooseSeat","枚举支付牌与替代座位的合法组合。无组合直接继续，放弃以原目标、checkedRedirect=true 重入。"],
+      ["use.commit use.beginTarget rules.attackRange rules.distance rules.canDuel vows.barred","target","range chooseCard chooseSeat","枚举支付牌与替代座位的合法组合。无组合直接继续，放弃以原目标、checkedRedirect=true 重入。"],
       ["use.beginTarget effects.resolveEffect","logSkill discard target","discard redirect","确认先弃牌再以替换目标和 checkedRedirect=true 重入 target，保留攻击者及原材料，新目标不再流离。"],
     ],
   },
@@ -311,7 +311,7 @@ export const base = [
     read:"p.hand g.rules", write:"p.hand g.drawPile g.journal",
     steps:[
       ["zones.detach payment.exchange","bus.open","listen","手牌移出后长度为零时开窗。储存、装备不计手牌。批量换手以最终结果判断，不因中间临时清空而触发。"],
-      ["triggers.runFrame triggers.interpret triggers.primitive","bus.enter bus.answer logSkill draw","decide announce draw","规则 3 复核绑定和 actor，不额外复查此刻是否仍空手。接受播报并摸 1，拒绝结束。"],
+      ["triggers.runFrame triggers.interpret triggers.primitive","bus.enter bus.eval bus.answer logSkill draw bus.output bus.return bus.close","decide announce draw continue","规则 3 复核绑定和 actor，失败记略过，不另查此刻是否仍空手。接受后播报并摸 1，各记一次 output。拒绝走 skip，仍记 return。窗口内所有规则处理完才 close。"],
     ],
   },
   {
@@ -330,7 +330,7 @@ export const base = [
     read:"p.equipment g.rules", write:"p.hand g.drawPile g.journal",
     steps:[
       ["zones.detach triggers.dispatch","bus.open","listen equip","删去装备槽，宝物先清载荷，再投递离开装备区后。卸下未受压制的白银狮子且当时受伤，另压回复任务，先于该窗口结算。"],
-      ["triggers.runFrame triggers.interpret triggers.primitive","bus.enter bus.answer logSkill draw","decide announce draw","规则 4 每个窗口询问一次，接受则播报并摸 2。SP 孙尚香觉醒所得由 sk-3007 单独处理。"],
+      ["triggers.runFrame triggers.interpret triggers.primitive","bus.enter bus.eval bus.answer logSkill draw bus.output bus.return bus.close","decide announce draw continue","规则 4 复核失败记略过，通过则每个窗口询问一次。接受后播报并摸 2，各记一次 output。拒绝走 skip，仍记 return。窗口内所有规则处理完才 close。SP 孙尚香觉醒所得由 sk-3007 单独处理。"],
     ],
   },
   {
@@ -376,8 +376,8 @@ export const base = [
     guard:"本人或搭档绑定貂蝉，owner=actor，监听到达时仍符合资格。", cost:"无，可放弃。", target:"自己。",
     read:"t.seat t.skipped g.rules", write:"p.hand g.drawPile g.journal",
     steps:[
-      ["game.enter zones.trace triggers.dispatch","phase bus.open bus.enter","listen check","阶段主体先入栈，随后由时机投递规则 1，进入时复核拥有者。"],
-      ["triggers.interpret triggers.primitive triggers.runFrame","bus.eval bus.answer logSkill draw bus.output bus.return bus.close","decide announce draw continue","接受按先播报后摸 1 顺序执行，两次操作各有 output。拒绝直接返回并关窗。"],
+      ["game.enter zones.trace triggers.dispatch triggers.runFrame","phase bus.open bus.enter","listen check","阶段主体先入栈，随后由时机投递规则 1。进入时复核拥有者，失败记略过，不询问也不排 return。"],
+      ["triggers.interpret triggers.primitive triggers.runFrame","bus.eval bus.answer logSkill draw bus.output bus.return bus.close","decide announce draw continue","接受后先播报再摸 1，两次操作各记一次 output。拒绝走 skip，仍记 return。窗口内所有规则处理完才 close。"],
     ],
   },
 ];

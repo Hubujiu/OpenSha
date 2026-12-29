@@ -66,7 +66,7 @@ export function render(map) {
     return [...group].map(([key,items])=>skillLink(key,true)+" "+items.join("/")).join("、")||"—";
   };
   const originName=g=>g.from==="mission"?efRef("mission"):skillLink(g.from,true);
-  const idTable=pool=>rows(["武将","版本键或索引","运行时修订","初始技能","后续获得"],heroes.filter(h=>pool.includes(h.pool)).map(h=>
+  const idTable=pool=>rows(["武将","版本键或索引","运行时修订","初始技能","固定授予路径"],heroes.filter(h=>pool.includes(h.pool)).map(h=>
     [h.name,code(h.key),h.revision??"—",skillLinks(h.printed),skillLinks(h.acquired)]));
   const routes=Object.entries(routeName).map(([key,value])=>value+" "+impl.filter(r=>r.route===key).length+" 项").join("、");
   const queryExamples="命令从仓库根目录运行，使用 Node 24。重名查询列出全部命中项。精确查询可用完整版本技能键或本地审计键。"+code("json")+" 导出按技能、步骤、Effect 分支和能力组织的机器索引。传入 "+code("--junit")+" 后附本轮实际通过的测试名。";
@@ -89,6 +89,7 @@ export function render(map) {
     bullets([
       file("产品注册表","standard/product-heroes.ts")+"决定可选范围。随机局使用基础池，扩展版本逐一进入自己的五人身份场景。实验桌和隔离测试另计。",
       "基础技能在运行时使用中文键，本地审计 ID 区分派生实现。扩展键包含版本和 "+code("sk-*")+"。修订列仅列 "+code("general.revision")+" 实际值，横线表示该字段未设置。实验桌的 trial/ 与 probe/ 仅为本索引的检索前缀。",
+      "固定授予路径包括觉醒及临时授权，列在来源武将名下。实际受益者按技能步骤确定，例如缠怨给质疑者。共用执行键只建一项，化身、夺锐和烽火的候选另见[获得与压制](grants.md)。",
       "步骤按执行顺序描述。条件、取消、重入与过期写在对应步骤。关联的 Effect 包含触发帧、同步传参、提示续体和入栈任务。横向列举不表示每项都入栈。† 表示保留的辅助分支，当前宿主未调用。",
       fieldNames,
       "当前 DSL 对照描述已存在的入口及局限。测试通过与静态映射只能说明具体证据所及的范围，分支可达性、形式等价和完成迁移仍需另行验证。",
@@ -127,6 +128,12 @@ export function render(map) {
       members.map(r=>link(owners(r)+"·"+r.name,"#s-"+slug(r.id))).join(" · "),...body);
   }
   const sites=(bs,role)=>distinct(bs.filter(s=>s.role===role).map(s=>location(s))).join(" ")||"—";
+  const handling=bs=>{
+    const body=bs.find(s=>s.role==="body");
+    const comparison=sites(bs,"handler");
+    if(!body)return comparison;
+    return (comparison==="—"?"":comparison+" · ")+location(body,"处理 L"+body.line)+" "+body.detail;
+  };
   const groups=distinct(effects.map(e=>e.group));
   const effectContents=groups.map(g=>"**"+g+"**　"+jobs(effects.filter(e=>e.group===g).map(e=>e.kind))).join("\n\n");
   const details=effects.map(e=>{
@@ -136,8 +143,8 @@ export function render(map) {
     const helpers=distinct(e.dispatch.calls.map(s=>location(s,code(s.call))));
     const fieldTable=e.axes.length?rows(["附加字段","取值","作用","源码"],e.axes.map(a=>[
       code(a.field),a.field==="point"?link("时机表","rules.md#timings"):inline(a.values),a.detail,refs(a.sources)])):"";
-    const branches=e.branches.length?rows([code(e.field),"类型","构造","显式比较","关联技能与步骤"],e.branches.map(b=>[
-      anchor("e-"+e.kind+"-"+b.value)+code(b.value),sites(b.sites,"type"),sites(b.sites,"producer"),sites(b.sites,"handler"),
+    const branches=e.branches.length?rows([code(e.field),"类型","构造","比较与处理","关联技能与步骤"],e.branches.map(b=>[
+      anchor("e-"+e.kind+"-"+b.value)+code(b.value),sites(b.sites,"type"),sites(b.sites,"producer"),handling(b.sites),
       stepLinks(byEffect[b.ref].steps)])):"";
     const summary=[
       "**执行**　"+location(e.dispatch,code(e.dispatch.fn)+" L"+e.dispatch.line)+(helpers.length?" → "+helpers.join(" "):""),
@@ -155,7 +162,7 @@ export function render(map) {
   const tagHandlers=effects.flatMap(e=>e.branches).filter(b=>b.sites.some(s=>s.role==="handler")).length;
   out["effects.md"]=page("Effect 的构造、分派与分支",
     file("Effect 联合类型","engine/model.ts")+"展开为 "+n.effects+" 个 kind，"+n.scheduler+" 个由 "+file("advance","engine/game.ts")+" 处理，"+n.resolver+" 个由 "+file("resolveEffect","engine/effects.ts")+" 处理。栈后进先出。选择项中的 steps 按指定顺序运行，子任务可以抢先完成。主要后继列出需继续追踪的条件路径，不表示无条件压栈。",
-    "技能名后为步骤号。† 为当前宿主未调用的辅助路径。"+n.cases+" 个主分支值均有类型与构造位置，其中 "+tagHandlers+" 个有显式比较证据。比较列为空时查看共享处理函数。构造位置是静态证据，不能单独证明对局可达。完整构造点、参数和源码范围可导出为 JSON。",
+    "技能名后为步骤号。† 为当前宿主未调用的辅助路径。"+n.cases+" 个主分支值均有类型、构造与处理位置。"+tagHandlers+" 个直接比较选择字段，其余 "+n.indirect+" 个标出共享处理、参数转发或前序返回后的执行范围。另有 "+n.shared+" 个在比较外标出实际操作。构造位置是静态证据，不能单独证明对局可达。完整构造点、参数和源码范围可导出为 JSON。",
     effectContents,...details);
   out["capabilities.md"]=page("能力与现有 DSL 的边界",
     "以实际调用步骤反查。每种能力独立列出对应规则入口、宿主仍承担的部分和相关任务。一个 Effect 可能承担多项工作，索引只把该技能实际涉及的能力记入步骤。空的规则入口表示当前没有直接对应项。这里只描述 P0 现状。",

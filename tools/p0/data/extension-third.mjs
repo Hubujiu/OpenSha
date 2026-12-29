@@ -57,7 +57,7 @@ export const third = [
     cost:"每点可放弃一次，放弃也消耗该点。", target:"红色为任一存活座，黑色为任一有合法可弃牌的存活座，均含自己。",
     read:"g.xi3956 g.events t.flags g.drawPile g.discardPile p.life p.hand p.equipment p.delays", write:"t.flags g.xi3956 g.resolving p.hand p.equipment p.delays g.discardPile g.rng",
     steps:[
-      ["xi-yang.xyHit xi-yang.xyStep msgs-3956.beginPlan","xy.askPlan xy.judge judgeStart","decide count judge","记录该点。接受且有可判牌才置 waiting，发起筹策判定，沿共用改判链处理。"],
+      ["xi-yang.xyHit xi-yang.xyStep msgs-3956.beginPlan","xy.askPlan xy.judge judgeStart","decide count announce judge","先记录该点，放弃即止。接受后立即发布 judge，若摸牌堆和弃牌堆均空则止于此。否则置 waiting 并压入 judgeStart，沿共用改判链处理。"],
       ["effects.resolveEffect xi-yang.xyResult msgs-3956.planResult judge.judgeResult","judgeResult xy.outcome","face record continue","用处理区最终牌按自己的 printed 判色，先压 outcome，再走判定结果、天妒和收牌。"],
       ["xi-yang.xyStep msgs-3956.finishPlan","xy.finish draw discard take","chooseSeat chooseCard draw discard random expire","红色摸 1，选先辅对象则摸 2。黑色可自弃指定手牌，或弃装备、判定牌、他人随机手牌。校验 canTake，自选手牌另排除鸡肋。无选项或完成后清 plan。"],
     ],

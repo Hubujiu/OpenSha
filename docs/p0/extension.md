@@ -61,20 +61,22 @@
 
 初始持有者 糜竺 `msgs-2762-classic` · 运行键 `msgs-2762-classic/sk-2773` · 宿主 · [定向用例](tests.md#t-msgs-2762-classic-sk-2773)
 
-- **时机**　身份局初次进入 begin，常规发牌已结束且回合号仍为 0
-- **条件**　找到精确版糜竺且 has 巨贾。
+- **时机**　身份局初次进入 begin，常规发牌已结束且回合号仍为 0。另在计算手牌上限时生效。
+- **条件**　初始摸牌要求精确版糜竺且 has 巨贾。非训练桌手牌上限直接按版本判定。
 - **费用与次数**　强制，无支付。
 - **目标**　本人。
-- **读取**　`t.number` `p.general` `p.maxHp` `g.scenario`
+- **读取**　`t.number` `p.general` `p.hp` `p.maxHp` `g.scenario` `g.rules`
 - **写入**　`p.hand` `g.drawPile` `g.events`
 
 | 步骤 | 执行与分支 | 相关 Effect | 能力 | 源码 |
 | --- | --- | --- | --- | --- |
 | 1 | 发布巨贾 base，直接额外摸当前 maxHp 张，计入主公上限加成。后续回合不重复，也不经过阶段摸牌数查询。 | [`start`](effects.md#e-start) | [check](capabilities.md#c-check) · [announce](capabilities.md#c-announce) · [draw](capabilities.md#c-draw) | [`game.begin`](../../engine/game.ts#L75-L137) [`mi-gift.miDeal`](../../engine/abilities/mi-gift.ts#L17-L23) [`zones.draw`](../../engine/zones.ts#L83-L93) |
+| 2 | 运行时在非训练桌的 handLimit(p) 上加当前 maxHp。内核校验行动座的决策边界时按 max(0, hp) 加投影中的 cap 复算。两者均在 @handLimit 修正之前按版本加成，无额外事件。 | — | [limit](capabilities.md#c-limit) | [`rules.turnLimit`](../../engine/rules.ts#L59-L65) [`rules.discardOptions`](../../engine/rules.ts#L68-L80) [`kernel.allowance`](../../engine/kernel.ts#L246-L251) [`kernel.checkFrame`](../../engine/kernel.ts#L269-L339) |
 
 | 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
 | --- | --- | --- | --- | --- |
 | 1 | `printed` | `base` | 开局按当前体力上限额外摸牌前发布一次。 | [`mi-gift.miDeal`](../../engine/abilities/mi-gift.ts#L17-L23) [`mi-gift.announce`](../../engine/abilities/mi-gift.ts#L13-L16) |
+| 2 | `-` | `-` | 非训练桌计算手牌上限时按版本加当前体力上限，内核校验时以 cap 复算，不再发布技能事件。 | [`rules.turnLimit`](../../engine/rules.ts#L59-L65) [`kernel.allowance`](../../engine/kernel.ts#L246-L251) |
 
 <a id="s-msgs-3986-classic-sk-3987"></a>
 
@@ -706,13 +708,13 @@
 
 | 步骤 | 执行与分支 | 相关 Effect | 能力 | 源码 |
 | --- | --- | --- | --- | --- |
-| 1 | 记录该点。接受且有可判牌才置 waiting，发起筹策判定，沿共用改判链处理。 | [`xy.askPlan`](effects.md#e-xy-askPlan) [`xy.judge`](effects.md#e-xy-judge) [`judgeStart`](effects.md#e-judgeStart) | [decide](capabilities.md#c-decide) · [count](capabilities.md#c-count) · [judge](capabilities.md#c-judge) | [`xi-yang.xyHit`](../../engine/abilities/xi-yang.ts#L22-L33) [`xi-yang.xyStep`](../../engine/abilities/xi-yang.ts#L47-L119) [`msgs-3956.beginPlan`](../../engine/abilities/msgs-3956.ts#L48-L63) |
+| 1 | 先记录该点，放弃即止。接受后立即发布 judge，若摸牌堆和弃牌堆均空则止于此。否则置 waiting 并压入 judgeStart，沿共用改判链处理。 | [`xy.askPlan`](effects.md#e-xy-askPlan) [`xy.judge`](effects.md#e-xy-judge) [`judgeStart`](effects.md#e-judgeStart) | [decide](capabilities.md#c-decide) · [count](capabilities.md#c-count) · [announce](capabilities.md#c-announce) · [judge](capabilities.md#c-judge) | [`xi-yang.xyHit`](../../engine/abilities/xi-yang.ts#L22-L33) [`xi-yang.xyStep`](../../engine/abilities/xi-yang.ts#L47-L119) [`msgs-3956.beginPlan`](../../engine/abilities/msgs-3956.ts#L48-L63) |
 | 2 | 用处理区最终牌按自己的 printed 判色，先压 outcome，再走判定结果、天妒和收牌。 | [`judgeResult`](effects.md#e-judgeResult) [`xy.outcome`](effects.md#e-xy-outcome) | [face](capabilities.md#c-face) · [record](capabilities.md#c-record) · [continue](capabilities.md#c-continue) | [`effects.resolveEffect`](../../engine/effects.ts#L97-L347) [`xi-yang.xyResult`](../../engine/abilities/xi-yang.ts#L38-L40) [`msgs-3956.planResult`](../../engine/abilities/msgs-3956.ts#L64-L68) [`judge.judgeResult`](../../engine/judge.ts#L100-L167) |
 | 3 | 红色摸 1，选先辅对象则摸 2。黑色可自弃指定手牌，或弃装备、判定牌、他人随机手牌。校验 canTake，自选手牌另排除鸡肋。无选项或完成后清 plan。 | [`xy.finish`](effects.md#e-xy-finish) [`draw`](effects.md#e-draw) [`discard`](effects.md#e-discard) [`take`](effects.md#e-take) | [chooseSeat](capabilities.md#c-chooseSeat) · [chooseCard](capabilities.md#c-chooseCard) · [draw](capabilities.md#c-draw) · [discard](capabilities.md#c-discard) · [random](capabilities.md#c-random) · [expire](capabilities.md#c-expire) | [`xi-yang.xyStep`](../../engine/abilities/xi-yang.ts#L47-L119) [`msgs-3956.finishPlan`](../../engine/abilities/msgs-3956.ts#L77-L96) |
 
 | 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 |
 | --- | --- | --- | --- | --- |
-| 1 | `printed` | `judge` | 每点受伤对应一次机会，接受且有可判牌才发起判定。 | [`msgs-3956.beginPlan`](../../engine/abilities/msgs-3956.ts#L48-L63) [`msgs-3956.publish`](../../engine/abilities/msgs-3956.ts#L20-L23) |
+| 1 | `printed` | `judge` | 每点受伤对应一次机会，接受即发布。摸牌堆和弃牌堆均空也发事件，只有可取牌时才启动判定。 | [`msgs-3956.beginPlan`](../../engine/abilities/msgs-3956.ts#L48-L63) [`msgs-3956.publish`](../../engine/abilities/msgs-3956.ts#L20-L23) |
 | 3 | `printed` | `red` | 最终判定红色，所选者不是先辅对象，摸一张。 | [`msgs-3956.finishPlan`](../../engine/abilities/msgs-3956.ts#L77-L96) [`msgs-3956.publish`](../../engine/abilities/msgs-3956.ts#L20-L23) |
 | 3 | `printed` | `double` | 最终判定红色，所选者正是先辅对象，摸两张。 | [`msgs-3956.finishPlan`](../../engine/abilities/msgs-3956.ts#L77-L96) [`msgs-3956.publish`](../../engine/abilities/msgs-3956.ts#L20-L23) |
 | 3 | `printed` | `black` | 最终判定黑色，确认可弃的区域牌或盲弃手牌。 | [`msgs-3956.finishPlan`](../../engine/abilities/msgs-3956.ts#L77-L96) [`msgs-3956.publish`](../../engine/abilities/msgs-3956.ts#L20-L23) |

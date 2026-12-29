@@ -21,11 +21,12 @@ export const gifts = [
     ],
   },
   {
-    id:"msgs-2762-classic/sk-2773", name:"巨贾", trigger:"身份局初次进入 begin，常规发牌已结束且回合号仍为 0",
-    guard:"找到精确版糜竺且 has 巨贾。", cost:"强制，无支付。", target:"本人。",
-    read:"t.number p.general p.maxHp g.scenario", write:"p.hand g.drawPile g.events",
+    id:"msgs-2762-classic/sk-2773", name:"巨贾", trigger:"身份局初次进入 begin，常规发牌已结束且回合号仍为 0。另在计算手牌上限时生效。",
+    guard:"初始摸牌要求精确版糜竺且 has 巨贾。非训练桌手牌上限直接按版本判定。", cost:"强制，无支付。", target:"本人。",
+    read:"t.number p.general p.hp p.maxHp g.scenario g.rules", write:"p.hand g.drawPile g.events",
     steps:[
       ["game.begin mi-gift.miDeal zones.draw","start","check announce draw","发布巨贾 base，直接额外摸当前 maxHp 张，计入主公上限加成。后续回合不重复，也不经过阶段摸牌数查询。"],
+      ["rules.turnLimit rules.discardOptions kernel.allowance kernel.checkFrame","-","limit","运行时在非训练桌的 handLimit(p) 上加当前 maxHp。内核校验行动座的决策边界时按 max(0, hp) 加投影中的 cap 复算。两者均在 @handLimit 修正之前按版本加成，无额外事件。"],
     ],
   },
   {

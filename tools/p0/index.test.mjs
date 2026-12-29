@@ -41,6 +41,7 @@ test("all paths and typed branch sites close in both directions",()=>{
   const branches=map.effects.flatMap(e=>e.branches);
   for(const b of branches){
     assert(jobs(b.ref).length,b.ref);
+    assert(b.sites.some(s=>s.role==="handler"||s.role==="body"),b.ref+" consumption");
     for(const role of ["type","producer"])assert(b.sites.some(s=>s.role===role),b.ref+" "+role);
   }
   for(const e of map.effects) {
@@ -63,6 +64,33 @@ test("all paths and typed branch sites close in both directions",()=>{
     const sites=effect(k).branches.find(b=>b.value==="应战").sites.filter(s=>s.role==="handler");
     assert(sites.length&&sites.every(s=>s.file===source));
   }
+});
+
+test("indirect dispatch uses a checked range in the corresponding function",()=>{
+  const bodies=ref=>lookup(map,"effect",ref).branches[0].sites.filter(s=>s.role==="body");
+  assert.equal(map.totals.indirect,22);
+  assert.equal(bodies("privateCompare.peer")[0].symbol,"h2-yang-compare.compareStep");
+  assert.equal(bodies("qianCompare.peer")[0].symbol,"h2-qian.qianStep");
+  assert.match(bodies("sun.patient")[0].detail,/摸 2/);
+  assert.match(bodies("sun.self")[0].detail,/摸 1/);
+  assert.match(bodies("forecast.大雾")[0].detail,/fog/);
+  invalid(d=>d.indirect.pop(),/Indirect branches/);
+  invalid(d=>d.indirect[0][1]="game.begin",/Wrong dispatch target/);
+  invalid(d=>d.indirect[0][2]="unknownSnippet",/body anchor/);
+  invalid(d=>d.shared[0][2]="if",/Non-unique/);
+});
+
+test("every installed program reaches its own continuations and native operation",()=>{
+  const ask=map.rules.filter(r=>r.body.ask);
+  assert(ask.length);
+  for(const r of ask)for(const ref of ["open","enter","eval","answer","output","return","close"])
+    assert(jobs("bus."+ref).includes(r.skill),r.skill+" "+ref);
+  assert(map.byEffect["bus.output"].cards.includes("无中生有"));
+  assert(!map.byEffect["bus.answer"].cards.includes("无中生有"));
+  invalid(d=>{
+    const r=d.skills.find(s=>s.id==="jizhi");
+    for(const step of r.steps)step[1]=step[1].replace(" bus.return","");
+  },/Missing rule path standard\/2 bus.return/);
 });
 
 test("shared comparison core keeps separate winners, partial prompts and receipts",()=>{
@@ -90,6 +118,14 @@ test("event origins, grant parents, variant subscriptions and exclusions",()=>{
   assert(map.grants.some(g=>g.from==="hunzi"&&g.to==="reyingzi"));
   assert(map.grants.some(g=>g.from==="hunzi"&&g.to==="gzyinghun"));
   assert(!map.grants.some(g=>g.from==="hunzi"&&g.to==="yingzi"));
+  const ce=lookup(map,"hero","probe/孙策")[0];
+  assert.deepEqual(ce.acquired,["reyingzi","gzyinghun"]);
+  assert(ce.skills.some(s=>s.id==="gzyinghun"&&s.owners.includes("probe/孙坚")));
+  assert(lookup(map,"hero","probe/司马懿·神")[0].acquired.includes("wansha"));
+  assert(lookup(map,"hero","probe/吕布·神")[0].acquired.includes("wushuang"));
+  const cap=skill("msgs-2762-classic/sk-2773");
+  assert(cap.steps.some(s=>s.sources.includes("rules.turnLimit")&&s.capabilities.includes("limit")));
+  assert(map.origins.some(o=>o.skill===cap.id&&o.sourceId==="-"&&o.step===2));
   assert.equal(map.grants.filter(g=>g.via==="talent").length,14);
   assert.equal(skill("msgs-13406-classic/sk-13408").route,"hybrid");
   for (const offset of [200,400]){

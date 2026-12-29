@@ -148,8 +148,8 @@ export const economy = [
     guard:"存在能攻击到自己的其他存活者。", cost:"可在指定前放弃。", target:"该名他人。",
     read:"t.flags p.hand p.equipment p.life", write:"t.flags p.hand p.equipment g.stack g.discardPile",
     steps:[
-      ["control.controls control.challenge control.control","control.挑衅 logSkill flag control.应战","range chooseSeat mark","选定后标记，对方按 borrow 响应枚举可向自己使用的杀并按支付后范围过滤。"],
-      ["control.control rules.responses use.zoneOptions","launch control.撤牌 take","slash option take discard","接受即实际用杀。拒绝或无合法杀则由发起者弃该人一张可弃的随机手牌或指定装备。无牌则止，杀未命中不会再索牌。"],
+      ["control.controls control.challenge control.control rules.canDuel rules.responses rules.threatens","control.挑衅 logSkill flag control.应战","range chooseSeat mark","选定后标记。发起者已失活则停止。通过 canDuel 才按 borrow 枚举对方的杀，复核攻击范围只传 action.card，不传全部材料。"],
+      ["control.control effects.resolveEffect use.commit use.zoneOptions","launch control.撤牌 take","slash option take discard","接受则 launch 保留全部材料，非主动且不计杀次数。发起者空城空手、对方拒绝或无合法杀均转撤牌，由发起者盲弃其手牌或指定装备。无可弃牌即止，杀未命中不再索牌。"],
     ],
   },
 ];

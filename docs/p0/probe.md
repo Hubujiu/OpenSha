@@ -823,8 +823,8 @@
 
 | 步骤 | 执行与分支 | 相关 Effect | 能力 | 源码 |
 | --- | --- | --- | --- | --- |
-| 1 | 选定后标记，对方按 borrow 响应枚举可向自己使用的杀并按支付后范围过滤。 | [`control.挑衅`](effects.md#e-control-挑衅) [`logSkill`](effects.md#e-logSkill) [`flag`](effects.md#e-flag) [`control.应战`](effects.md#e-control-应战) | [range](capabilities.md#c-range) · [chooseSeat](capabilities.md#c-chooseSeat) · [mark](capabilities.md#c-mark) | [`control.controls`](../../engine/abilities/control.ts#L31-L34) [`control.challenge`](../../engine/abilities/control.ts#L27-L29) [`control.control`](../../engine/abilities/control.ts#L73-L175) |
-| 2 | 接受即实际用杀。拒绝或无合法杀则由发起者弃该人一张可弃的随机手牌或指定装备。无牌则止，杀未命中不会再索牌。 | [`launch`](effects.md#e-launch) [`control.撤牌`](effects.md#e-control-撤牌) [`take`](effects.md#e-take) | [slash](capabilities.md#c-slash) · [option](capabilities.md#c-option) · [take](capabilities.md#c-take) · [discard](capabilities.md#c-discard) | [`control.control`](../../engine/abilities/control.ts#L73-L175) [`rules.responses`](../../engine/rules.ts#L383-L405) [`use.zoneOptions`](../../engine/use.ts#L261-L274) |
+| 1 | 选定后标记。发起者已失活则停止。通过 canDuel 才按 borrow 枚举对方的杀，复核攻击范围只传 action.card，不传全部材料。 | [`control.挑衅`](effects.md#e-control-挑衅) [`logSkill`](effects.md#e-logSkill) [`flag`](effects.md#e-flag) [`control.应战`](effects.md#e-control-应战) | [range](capabilities.md#c-range) · [chooseSeat](capabilities.md#c-chooseSeat) · [mark](capabilities.md#c-mark) | [`control.controls`](../../engine/abilities/control.ts#L31-L34) [`control.challenge`](../../engine/abilities/control.ts#L27-L29) [`control.control`](../../engine/abilities/control.ts#L73-L175) [`rules.canDuel`](../../engine/rules.ts#L84-L86) [`rules.responses`](../../engine/rules.ts#L383-L405) [`rules.threatens`](../../engine/rules.ts#L206-L214) |
+| 2 | 接受则 launch 保留全部材料，非主动且不计杀次数。发起者空城空手、对方拒绝或无合法杀均转撤牌，由发起者盲弃其手牌或指定装备。无可弃牌即止，杀未命中不再索牌。 | [`launch`](effects.md#e-launch) [`control.撤牌`](effects.md#e-control-撤牌) [`take`](effects.md#e-take) | [slash](capabilities.md#c-slash) · [option](capabilities.md#c-option) · [take](capabilities.md#c-take) · [discard](capabilities.md#c-discard) | [`control.control`](../../engine/abilities/control.ts#L73-L175) [`effects.resolveEffect`](../../engine/effects.ts#L97-L347) [`use.commit`](../../engine/use.ts#L59-L171) [`use.zoneOptions`](../../engine/use.ts#L261-L274) |
 
 <a id="s-zhiji"></a>
 
@@ -1713,17 +1713,17 @@
 
 **授予**　[49 条候选路径](grants.md)
 
-- **时机**　实验桌开局，自己的正常回合开始和回合收尾
+- **时机**　实验桌开局及自己回合的开始与收尾，含额外回合
 - **条件**　首位化身持有者，池为编译的 roster 和 trials，排除场上原将、已持有及无可借技能者。
 - **费用与次数**　开局必选，其后有当前化身可保留。
 - **目标**　自己私有化身集合中的一个武将与一项技能，排除激将、护驾和救援。
-- **读取**　`g.scenario` `g.masks` `p.general` `p.mask` `p.life`
+- **读取**　`g.scenario` `g.masks` `p.general` `p.mask` `p.life` `p.faceDown`
 - **写入**　`g.rng` `g.masks` `p.general` `p.mask`
 
 | 步骤 | 执行与分支 | 相关 Effect | 能力 | 源码 |
 | --- | --- | --- | --- | --- |
 | 1 | 开局不重复抽两将，私有列表按将和可借技能展开。 | [`mask.开局`](effects.md#e-mask-开局) | [random](capabilities.md#c-random) · [private](capabilities.md#c-private) · [chooseCard](capabilities.md#c-chooseCard) | [`masks.openingMasks`](../../engine/abilities/masks.ts#L35-L42) [`masks.available`](../../engine/abilities/masks.ts#L25-L29) [`masks.add`](../../engine/abilities/masks.ts#L30-L33) [`masks.mask`](../../engine/abilities/masks.ts#L104-L153) |
-| 2 | 开始、收尾重开窗口，翻面跳回合无开始选择但保留收尾。保留仅关窗。亮出时重查持有，性别和势力取自所选化身，技能为原将技能加所选一技，不累加旧借技。断肠还原原将。 | [`mask.回合开始`](effects.md#e-mask-回合开始) [`mask.回合结束`](effects.md#e-mask-回合结束) [`mask.亮出`](effects.md#e-mask-亮出) [`mask.保留`](effects.md#e-mask-保留) | [option](capabilities.md#c-option) · [mode](capabilities.md#c-mode) · [grant](capabilities.md#c-grant) · [expire](capabilities.md#c-expire) | [`game.begin`](../../engine/game.ts#L75-L137) [`masks.mask`](../../engine/abilities/masks.ts#L104-L153) [`masks.revealable`](../../engine/abilities/masks.ts#L82-L84) [`masks.dropMask`](../../engine/abilities/masks.ts#L90-L94) |
+| 2 | 先预排收尾，翻面跳回合时只省略开始选择。窗口执行时须存活且仍有化身。保留仅关窗。亮出时重查持有，性别和势力取自所选化身，技能为原将技能加所选一技，不累加旧借技。断肠还原原将。 | [`mask.回合开始`](effects.md#e-mask-回合开始) [`mask.回合结束`](effects.md#e-mask-回合结束) [`mask.亮出`](effects.md#e-mask-亮出) [`mask.保留`](effects.md#e-mask-保留) | [option](capabilities.md#c-option) · [mode](capabilities.md#c-mode) · [grant](capabilities.md#c-grant) · [expire](capabilities.md#c-expire) | [`game.begin`](../../engine/game.ts#L75-L137) [`masks.mask`](../../engine/abilities/masks.ts#L104-L153) [`masks.revealable`](../../engine/abilities/masks.ts#L82-L84) [`masks.dropMask`](../../engine/abilities/masks.ts#L90-L94) |
 
 <a id="s-xinsheng"></a>
 

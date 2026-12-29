@@ -136,7 +136,7 @@ export function inspect(root) {
   const selectors = selectorIndex(checker,(node,end)=>sourceRef(root,node,end),union);
   const effects = readEffect(checker,union,root,selectors);
   const symbols = {};
-  const source = {};
+  const source = {}, lines = new Map();
   const lists = {};
   const checks = [];
   const vocabulary = new Set(["loadout.grants","loadout.locked","masks.forbidden","events.talents","h108b.names"]);
@@ -161,6 +161,7 @@ export function inspect(root) {
     const module = basename(path, ".ts");
     const filePath = slash(relative(root,path));
     source[filePath] = digest(sf.text);
+    lines.set(filePath,sf.text.split(/\r?\n/));
     function register(node) {
       if (!node.name || !ts.isIdentifier(node.name)) return;
       const key = module + "." + node.name.text;
@@ -209,5 +210,5 @@ export function inspect(root) {
   selectors.finish();
   for (const row of Object.values(effects)) assert(row.dispatch,"Undispatched Effect: " + row.kind);
   assert.equal(Object.keys(lists).length,vocabulary.size,"Missing loadout or talent list");
-  return { effects, fields, symbols, source, language, lists, checks };
+  return { effects, fields, symbols, source, language, lists, checks, lines };
 }

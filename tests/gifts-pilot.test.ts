@@ -1,5 +1,5 @@
 import {test,expect} from "nsh/test";
-import {encode,legalActions,perspective,restore,submit,trySubmit} from "../engine/index.ts";
+import {encode,legalActions,perspective,restore,submit,trySubmit,turnLimit} from "../engine/index.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
 import {at07} from "./h207.ts";
 import {giftDecision} from "./gifts.ts";
@@ -36,6 +36,12 @@ test("[sk-2773] 2762 巨贾 · lord cap 4, 资援 private sum 13 and heal only i
   const key="msgs-2762-classic";
   let m=offer(key,5);
   expect(m.state.players[0].hand.length).toBe(10);
+  const lord=m.state.players[0],events=m.state.events.length;
+  expect(lord.maxHp).toBe(4);
+  expect(turnLimit(m.state,lord)).toBe(8);
+  expect(turnLimit(m.state,{...lord,hp:2})).toBe(6);
+  expect(turnLimit(m.state,{...lord,silenced:true})).toBe(8);
+  expect(m.state.events.length).toBe(events);
   const original=m.state.players[0].hand;
   for(let n=0;n<3;n++)m=submit(m,giftDecision(m.state,key));
   const full=submit(m,giftDecision(m.state,key));

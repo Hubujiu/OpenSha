@@ -10,11 +10,13 @@ import {cardPaths} from "./data/cards.mjs";
 import {capabilities} from "./data/capabilities.mjs";
 import {language,operations,queries,timings} from "./data/language.mjs";
 import {axes} from "./data/axes.mjs";
+import {indirect} from "./data/indirect.mjs";
+import {shared} from "./data/shared.mjs";
 import {modes} from "./data/modes.mjs";
 import {origins} from "./data/origins.mjs";
 import {registry,installedRules,same,unique} from "./registry.mjs";
 
-export const definitions = {skills,effectGroups,cardPaths,capabilities,language,operations,queries,timings,axes,modes,origins};
+export const definitions = {skills,effectGroups,cardPaths,capabilities,language,operations,queries,timings,axes,modes,origins,indirect,shared};
 const list = s => s==="-" ? [] : s.split(" ");
 const distinct = xs => [...new Set(xs)];
 const count = (xs,predicate) => xs.filter(predicate).length;
@@ -58,6 +60,32 @@ function rulesFor(map,installed) {
   same(used,ids.keys(),"Installed DSL rules");
   unique(rules,r=>r.context+"/"+r.id,"Installed rules");
   return rules;
+}
+
+// Check the installed event programs against each owner separately. Another
+// rule using that bus frame cannot fill in a missing step for this rule.
+function checkPrograms(rules,skills,cards,operations) {
+  const op=new Map(operations.map(r=>[r.key,r.effects]));
+  for(const rule of rules) {
+    if(rule.replace!==null)continue; // queries are evaluated synchronously
+    const row=rule.skill?skills.find(s=>s.id===rule.skill):cards.find(c=>c.name===rule.card);
+    const need=new Set(["bus.open","bus.enter","bus.eval","bus.return","bus.close"]);
+    function visit(body) {
+      if(body==="skip")return;
+      if(body.seq){visit(body.seq.first);visit(body.seq.rest);return;}
+      const choice=body.ask??body.branch;
+      if(choice) {
+        if(body.ask)need.add("bus.answer");
+        visit(choice.yes);visit(choice.no);return;
+      }
+      const {effect}=body.act;
+      const key=typeof effect==="string"?effect:Object.keys(effect)[0];
+      if(key!=="signal")need.add("bus.output");
+      for(const ref of op.get(key))need.add(ref);
+    }
+    visit(rule.body);
+    for(const ref of need)assert(row.effects.includes(ref),"Missing rule path "+rule.context+"/"+rule.id+" "+ref);
+  }
 }
 
 export function build(scan, data=definitions) {
@@ -134,11 +162,36 @@ export function build(scan, data=definitions) {
   const entries=Object.entries(data.effectGroups).flatMap(([group,all])=>all.map(r=>[group,...r]));
   checkKeys(entries.map(r=>r[1]),kinds,"Effect kinds");
   same(data.effectGroups["比赛模式"].map(r=>r[0]),scan.language.ContestEffect,"ContestEffect");
+  // Some continuations fall through after preceding arms return, or receive
+  // the selector as a separate parameter. Some comparisons merely score a
+  // menu. Bind the reviewed body in the function actually called by dispatch.
+  const bodySites=unique([...data.indirect,...data.shared],r=>r[0],"Branch body");
+  const compares=ref=>{
+    const [kind,value]=ref.split(".");
+    return scan.effects[kind]?.selectorSites?.[value]?.some(s=>s.role==="handler");
+  };
+  checkKeys(data.indirect.map(r=>r[0]),selectors.filter(ref=>!compares(ref)),"Indirect branches");
+  for(const [ref] of data.shared)assert(references.has(ref)&&compares(ref),"Missing comparison for "+ref);
+  function bodySite(ref,dispatch) {
+    const [,symbol,from,through,detail]=bodySites.get(ref);
+    const {file,line,end}=scan.symbols[locations(symbol,ref)[0]];
+    assert(dispatch.calls.some(c=>c.file===file&&c.line===line&&c.end===end),"Wrong dispatch target for "+ref);
+    const body=scan.lines.get(file).slice(line-1,end);
+    const locate=snippet=>{
+      const hits=body.flatMap((s,i)=>s.includes(snippet)?[i+line]:[]);
+      assert.equal(hits.length,1,"Non-unique or missing body anchor for "+ref+" "+snippet);
+      return hits[0];
+    };
+    const first=locate(from),last=locate(through);
+    assert(first<=last,"Reversed body anchors for "+ref);
+    return {role:"body",symbol,file,line:first,end:last,detail:required(detail,ref)};
+  }
   const effects=entries.map(([group,kind,caps,links,detail])=>{
     const {dispatch,producers,shapes,field,cases}=scan.effects[kind];
     assert(dispatch && producers.length && shapes.length,"Incomplete dispatch or producer for "+kind);
     const branches=(cases??[]).map(value=>{
-      const sites=scan.effects[kind].selectorSites[value],ref=kind+"."+value;
+      const sites=[...scan.effects[kind].selectorSites[value]],ref=kind+"."+value;
+      if (bodySites.has(ref))sites.push(bodySite(ref,dispatch));
       for(const role of ["type","producer"])assert(sites.some(s=>s.role===role),"Missing "+role+" for "+ref);
       return {value,ref,sites};
     });
@@ -168,6 +221,7 @@ export function build(scan, data=definitions) {
   }
   language.Operation=data.operations.map(([key,ef,caps,detail])=>({key,...path(key,"triggers.primitive",ef,caps,detail)}));
   checkKeys(language.Operation.map(r=>r.key),scan.language.Operation,"Operation");
+  checkPrograms(rules,rows,cards,language.Operation);
   const timings=data.timings.flatMap(([keys,source,detail])=>list(keys).map(key=>({
     key,useIndex:useTimings.includes(key)?useTimings.indexOf(key):null,
     sources:locations(source,key),detail:required(detail,key),
@@ -214,7 +268,7 @@ export function build(scan, data=definitions) {
     productSteps:productSkills.reduce((n,r)=>n+r.steps.length,0),skills:rows.length,steps:steps.length,
     grants:grants.length,capabilities:capabilities.length,effects:kinds.length,
     scheduler:count(effects,e=>e.dispatch.fn==="advance"),resolver:count(effects,e=>e.dispatch.fn==="resolveEffect"),
-    cases:cases.length,axes:extra.length,origins:origins.length,cards:pack.length,faces:distinct(pack.map(c=>c.name)).length,
+    cases:cases.length,indirect:data.indirect.length,shared:data.shared.length,axes:extra.length,origins:origins.length,cards:pack.length,faces:distinct(pack.map(c=>c.name)).length,
     modes:modes.length,plans:plans.size,queries:queries.length,timings:timings.length};
   return {schema:1,totals,sourceHash:digest(scan.source),source:scan.source,symbols,
     heroes,skills:rows,origins,grants,suppressions,locked,forbidden,checks:scan.checks,

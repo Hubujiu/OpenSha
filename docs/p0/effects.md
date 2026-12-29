@@ -6,7 +6,7 @@
 
 [Effect 联合类型](../../engine/model.ts)展开为 158 个 kind，7 个由 [advance](../../engine/game.ts) 处理，151 个由 [resolveEffect](../../engine/effects.ts) 处理。栈后进先出。选择项中的 steps 按指定顺序运行，子任务可以抢先完成。主要后继列出需继续追踪的条件路径，不表示无条件压栈。
 
-技能名后为步骤号。† 为当前宿主未调用的辅助路径。367 个主分支值均有类型与构造位置，其中 345 个有显式比较证据。比较列为空时查看共享处理函数。构造位置是静态证据，不能单独证明对局可达。完整构造点、参数和源码范围可导出为 JSON。
+技能名后为步骤号。† 为当前宿主未调用的辅助路径。367 个主分支值均有类型、构造与处理位置。345 个直接比较选择字段，其余 22 个标出共享处理、参数转发或前序返回后的执行范围。另有 7 个在比较外标出实际操作。构造位置是静态证据，不能单独证明对局可达。完整构造点、参数和源码范围可导出为 JSON。
 
 **调度与规则总线**　[`start`](effects.md#e-start) [`phase`](effects.md#e-phase) [`skip`](effects.md#e-skip) [`phaseBody`](effects.md#e-phaseBody) [`resume`](effects.md#e-resume) [`next`](effects.md#e-next) [`extraTurn`](effects.md#e-extraTurn) [`bus`](effects.md#e-bus) [`time`](effects.md#e-time) [`targetCheck`](effects.md#e-targetCheck) [`logSkill`](effects.md#e-logSkill) [`flag`](effects.md#e-flag)
 
@@ -202,15 +202,15 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **牌、模式与操作**　`无中生有` `Operation.signal`
 - **前项索引**　[`start`](effects.md#e-start) [`phase`](effects.md#e-phase) [`resume`](effects.md#e-resume) [`bus`](effects.md#e-bus) [`time`](effects.md#e-time) [`apply`](effects.md#e-apply) [`transfer`](effects.md#e-transfer) [`judgeStart`](effects.md#e-judgeStart) [`judgeResult`](effects.md#e-judgeResult) [`damage`](effects.md#e-damage) [`applyDamage`](effects.md#e-applyDamage) [`afterDamage`](effects.md#e-afterDamage) [`heal`](effects.md#e-heal) [`loseHp`](effects.md#e-loseHp) [`distress`](effects.md#e-distress)
 
-| `frame.op` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `frame.op` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-bus-answer"></a>`answer` | [triggers.ts L12](../../engine/triggers.ts#L12) | [triggers.ts L86](../../engine/triggers.ts#L86) | [triggers.ts L117](../../engine/triggers.ts#L117-L120) | [黄月英·集智](base.md#s-jizhi) 2、[周瑜·英姿](base.md#s-yingzi) 1、[陆逊·连营](base.md#s-lianying) 2、[孙尚香·枭姬](base.md#s-xiaoji) 2、[貂蝉·闭月](base.md#s-biyue) 2、[伊籍·急援](trial.md#s-xinfu_jiyuan) 2 |
-| <a id="e-bus-close"></a>`close` | [triggers.ts L8](../../engine/triggers.ts#L8) | [triggers.ts L100](../../engine/triggers.ts#L100) | [triggers.ts L123](../../engine/triggers.ts#L123-L126) | [貂蝉·闭月](base.md#s-biyue) 2 |
-| <a id="e-bus-enter"></a>`enter` | [triggers.ts L9](../../engine/triggers.ts#L9) | [triggers.ts L101](../../engine/triggers.ts#L101) | [triggers.ts L104](../../engine/triggers.ts#L104-L115) | [黄月英·集智](base.md#s-jizhi) 2、[陆逊·连营](base.md#s-lianying) 2、[孙尚香·枭姬](base.md#s-xiaoji) 2、[貂蝉·闭月](base.md#s-biyue) 1、[伊籍·急援](trial.md#s-xinfu_jiyuan) 2 |
-| <a id="e-bus-eval"></a>`eval` | [triggers.ts L11](../../engine/triggers.ts#L11) | [triggers.ts L69](../../engine/triggers.ts#L69) [triggers.ts L113](../../engine/triggers.ts#L113) | [triggers.ts L116](../../engine/triggers.ts#L116) | [黄月英·集智](base.md#s-jizhi) 2、[貂蝉·闭月](base.md#s-biyue) 2 |
+| <a id="e-bus-close"></a>`close` | [triggers.ts L8](../../engine/triggers.ts#L8) | [triggers.ts L100](../../engine/triggers.ts#L100) | [triggers.ts L123](../../engine/triggers.ts#L123-L126) | [黄月英·集智](base.md#s-jizhi) 2、[周瑜·英姿](base.md#s-yingzi) 1、[陆逊·连营](base.md#s-lianying) 2、[孙尚香·枭姬](base.md#s-xiaoji) 2、[貂蝉·闭月](base.md#s-biyue) 2、[伊籍·急援](trial.md#s-xinfu_jiyuan) 2 |
+| <a id="e-bus-enter"></a>`enter` | [triggers.ts L9](../../engine/triggers.ts#L9) | [triggers.ts L101](../../engine/triggers.ts#L101) | [triggers.ts L104](../../engine/triggers.ts#L104-L115) | [黄月英·集智](base.md#s-jizhi) 2、[周瑜·英姿](base.md#s-yingzi) 1、[陆逊·连营](base.md#s-lianying) 2、[孙尚香·枭姬](base.md#s-xiaoji) 2、[貂蝉·闭月](base.md#s-biyue) 1、[伊籍·急援](trial.md#s-xinfu_jiyuan) 2 |
+| <a id="e-bus-eval"></a>`eval` | [triggers.ts L11](../../engine/triggers.ts#L11) | [triggers.ts L69](../../engine/triggers.ts#L69) [triggers.ts L113](../../engine/triggers.ts#L113) | [triggers.ts L116](../../engine/triggers.ts#L116) | [黄月英·集智](base.md#s-jizhi) 2、[周瑜·英姿](base.md#s-yingzi) 1、[陆逊·连营](base.md#s-lianying) 2、[孙尚香·枭姬](base.md#s-xiaoji) 2、[貂蝉·闭月](base.md#s-biyue) 2、[伊籍·急援](trial.md#s-xinfu_jiyuan) 2 |
 | <a id="e-bus-open"></a>`open` | [triggers.ts L8](../../engine/triggers.ts#L8) | [triggers.ts L22](../../engine/triggers.ts#L22) [triggers.ts L37](../../engine/triggers.ts#L37) | [triggers.ts L93](../../engine/triggers.ts#L93-L103) | [黄月英·集智](base.md#s-jizhi) 1、[周瑜·英姿](base.md#s-yingzi) 1、[陆逊·连营](base.md#s-lianying) 1、[孙尚香·枭姬](base.md#s-xiaoji) 1、[貂蝉·闭月](base.md#s-biyue) 1、[伊籍·急援](trial.md#s-xinfu_jiyuan) 2 |
-| <a id="e-bus-output"></a>`output` | [triggers.ts L13](../../engine/triggers.ts#L13) | [triggers.ts L42](../../engine/triggers.ts#L42) | [triggers.ts L121](../../engine/triggers.ts#L121) | [貂蝉·闭月](base.md#s-biyue) 2 |
-| <a id="e-bus-return"></a>`return` | [triggers.ts L10](../../engine/triggers.ts#L10) | [triggers.ts L112](../../engine/triggers.ts#L112) | [triggers.ts L96](../../engine/triggers.ts#L96) [triggers.ts L122](../../engine/triggers.ts#L122) | [貂蝉·闭月](base.md#s-biyue) 2 |
+| <a id="e-bus-output"></a>`output` | [triggers.ts L13](../../engine/triggers.ts#L13) | [triggers.ts L42](../../engine/triggers.ts#L42) | [triggers.ts L121](../../engine/triggers.ts#L121) | [黄月英·集智](base.md#s-jizhi) 2、[周瑜·英姿](base.md#s-yingzi) 1、[陆逊·连营](base.md#s-lianying) 2、[孙尚香·枭姬](base.md#s-xiaoji) 2、[貂蝉·闭月](base.md#s-biyue) 2、[伊籍·急援](trial.md#s-xinfu_jiyuan) 2 |
+| <a id="e-bus-return"></a>`return` | [triggers.ts L10](../../engine/triggers.ts#L10) | [triggers.ts L112](../../engine/triggers.ts#L112) | [triggers.ts L96](../../engine/triggers.ts#L96) [triggers.ts L122](../../engine/triggers.ts#L122) | [黄月英·集智](base.md#s-jizhi) 2、[周瑜·英姿](base.md#s-yingzi) 1、[陆逊·连营](base.md#s-lianying) 2、[孙尚香·枭姬](base.md#s-xiaoji) 2、[貂蝉·闭月](base.md#s-biyue) 2、[伊籍·急援](trial.md#s-xinfu_jiyuan) 2 |
 
 <details><summary>参数结构（省略 kind）</summary>
 
@@ -1219,7 +1219,7 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **技能步骤**　[曹操·奸雄](base.md#s-jianxiong) 1、[司马懿·反馈](base.md#s-fankui) 1、[夏侯惇·刚烈](base.md#s-ganglie) 1、[郭嘉·遗计](base.md#s-yiji) 1、[界郭嘉·遗计](extension.md#s-msgs-2048-classic-sk-3572) 1、[界荀彧·节命](extension.md#s-msgs-2153-classic-sk-4660) 1、[李通·推锋](extension.md#s-msgs-3990-classic-sk-3991) 1、[程昱·贲育](extension.md#s-msgs-3998-classic-sk-4000) 1、[谋夏侯惇·刚烈](extension.md#s-msgs-13676-classic-sk-13702) 1、[谋曹操·奸雄](extension.md#s-msgs-4647-classic-sk-4644) 2、[满宠·御策](extension.md#s-msgs-3300-classic-sk-3302) 1、[杨阜·借兵](extension.md#s-msgs-3664-classic-sk-3667) 1、[关羽·神·武魂](probe.md#s-new_wuhun) 1、[陆逊·神·军略](probe.md#s-nzry_junlve) 1、[吕布·神·狂暴](probe.md#s-baonu) 1、[司马懿·神·忍戒](probe.md#s-renjie) 1、[张辽·神·夺锐](probe.md#s-drlt_duorui) 1、[张辽·神·止啼](probe.md#s-drlt_zhiti) 2
 - **前项索引**　[`applyDamage`](effects.md#e-applyDamage) [`afterDamage`](effects.md#e-afterDamage)
 
-| `reaction` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `reaction` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-afterDamage-刚烈"></a>`刚烈` | [model.ts L281](../../engine/model.ts#L281) | [skills.ts L157](../../engine/skills.ts#L157) | [skills.ts L173](../../engine/skills.ts#L173) | [夏侯惇·刚烈](base.md#s-ganglie) 1 |
 | <a id="e-afterDamage-反馈"></a>`反馈` | [model.ts L281](../../engine/model.ts#L281) | [skills.ts L157](../../engine/skills.ts#L157) | [skills.ts L169](../../engine/skills.ts#L169) | [司马懿·反馈](base.md#s-fankui) 1 |
@@ -1487,7 +1487,7 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **技能步骤**　[乐进·骁果](extension.md#s-msgs-2224-classic-sk-2227) 1、[乐进·骁果](trial.md#s-stdxiaoguo) 1/2、[李典·恂恂](trial.md#s-xunxun) 1、[李典·忘隙](trial.md#s-wangxi) 1/2、[甘夫人·淑慎](trial.md#s-stdshushen) 1、[甘夫人·神智](trial.md#s-shenzhi) 1、[潘凤·狂斧](trial.md#s-stdkuangfu) 1、[华雄·耀武](trial.md#s-yaowu) 1、[伊籍·机捷](trial.md#s-xinfu_jijie) 1/2、[伊籍·急援](trial.md#s-xinfu_jiyuan) 1、[袁术·妄尊](trial.md#s-rewangzun) 1
 - **前项索引**　[`phase`](effects.md#e-phase) [`gift`](effects.md#e-gift) [`damage`](effects.md#e-damage) [`heal`](effects.md#e-heal) [`trait`](effects.md#e-trait)
 
-| `name` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `name` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-trait-妄尊"></a>`妄尊` | [traits.ts L19](../../engine/traits.ts#L19) | [traits.ts L30](../../engine/traits.ts#L30) | [traits.ts L154](../../engine/traits.ts#L154-L162) | [袁术·妄尊](trial.md#s-rewangzun) 1 |
 | <a id="e-trait-应战"></a>`应战` | [traits.ts L19](../../engine/traits.ts#L19) | [msgs-2224.ts L31](../../engine/abilities/msgs-2224.ts#L31) [traits.ts L30](../../engine/traits.ts#L30) [traits.ts L166](../../engine/traits.ts#L166) | [traits.ts L93](../../engine/traits.ts#L93) [traits.ts L170](../../engine/traits.ts#L170-L177) | [乐进·骁果](trial.md#s-stdxiaoguo) 2 |
@@ -1524,7 +1524,7 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **技能步骤**　[庞统·涅槃](probe.md#s-oldniepan) 1、[贾诩·乱武](probe.md#s-luanwu) 1、[曹仁·据守](probe.md#s-jushou) 1、[董卓·崩坏](probe.md#s-benghuai) 1、[董卓·暴虐](probe.md#s-baonue) 1、[孙坚·英魂](probe.md#s-gzyinghun) 1/2、[荀彧·驱虎](probe.md#s-quhu) 1/2、[荀彧·节命](probe.md#s-jieming) 1、[魏延·狂骨](probe.md#s-xinkuanggu) 1/2、[魏延·奇谋](probe.md#s-qimou) 1、[小乔·天香](probe.md#s-retianxiang) 1/2/3、[张角·雷击](probe.md#s-releiji) 1、[张角·黄天](probe.md#s-huangtian) 1、[太史慈·天义](probe.md#s-tianyi) 1、[典韦·强袭](probe.md#s-qiangxix) 1、[祝融·烈刃](probe.md#s-lieren) 1/2、[曹丕·放逐](probe.md#s-fangzhu) 1、[孙策·魂姿](probe.md#s-hunzi) 1、[孙策·制霸](probe.md#s-zhiba) 2/3、[夏侯渊·神速](probe.md#s-xinshensu) 2、[蔡文姬·悲歌](probe.md#s-beige) 2、[陆抗·谦节](probe.md#s-drlt_qianjie) 1、[曹操·神·归心](probe.md#s-new_guixin) 2、[吕布·神·神愤](probe.md#s-ol_shenfen) 2、[张辽·神·止啼](probe.md#s-drlt_zhiti) 2、[司马懿·神·极略](probe.md#s-jilue) 5
 - **前项索引**　[`judgeResult`](effects.md#e-judgeResult) [`applyDamage`](effects.md#e-applyDamage) [`distress`](effects.md#e-distress) [`ability`](effects.md#e-ability) [`legacy`](effects.md#e-legacy) [`economy`](effects.md#e-economy) [`tribute`](effects.md#e-tribute) [`rage`](effects.md#e-rage) [`endurance`](effects.md#e-endurance)
 
-| `name` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `name` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-ability-乱武"></a>`乱武` | [jobs.ts L10](../../engine/abilities/jobs.ts#L10) | [jobs.ts L31](../../engine/abilities/jobs.ts#L31) | [actions.ts L160](../../engine/abilities/actions.ts#L160-L164) | [贾诩·乱武](probe.md#s-luanwu) 1 |
 | <a id="e-ability-复原"></a>`复原` | [jobs.ts L10](../../engine/abilities/jobs.ts#L10) | [jobs.ts L31](../../engine/abilities/jobs.ts#L31) [reactions.ts L111](../../engine/abilities/reactions.ts#L111) | [reactions.ts L113](../../engine/abilities/reactions.ts#L113-L122) | [庞统·涅槃](probe.md#s-oldniepan) 1 |
@@ -1588,7 +1588,7 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **技能步骤**　[姜维·志继](probe.md#s-zhiji) 1、[孙策·激昂](probe.md#s-jiang) 1、[孙策·魂姿](probe.md#s-hunzi) 1、[孙策·制霸](probe.md#s-zhiba) 1/3、[刘禅·放权](probe.md#s-fangquan) 2、[刘禅·若愚](probe.md#s-ruoyu) 1、[邓艾·屯田](probe.md#s-tuntian) 1、[邓艾·凿险](probe.md#s-zaoxian) 1、[姜维·观星](probe.md#s-reguanxing) 2、[刘禅·激将](probe.md#s-rejijiang) 2
 - **前项索引**　[`start`](effects.md#e-start) [`legacy`](effects.md#e-legacy)
 
-| `name` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `name` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-legacy-凿险"></a>`凿险` | [awakening.ts L16](../../engine/abilities/awakening.ts#L16) | [awakening.ts L30](../../engine/abilities/awakening.ts#L30) | [awakening.ts L100](../../engine/abilities/awakening.ts#L100-L104) | [邓艾·凿险](probe.md#s-zaoxian) 1 |
 | <a id="e-legacy-制霸"></a>`制霸` | [awakening.ts L17](../../engine/abilities/awakening.ts#L17) | [actions.ts L74](../../engine/abilities/actions.ts#L74) | [awakening.ts L130](../../engine/abilities/awakening.ts#L130-L139) | [孙策·制霸](probe.md#s-zhiba) 1 |
@@ -1625,7 +1625,7 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **技能步骤**　[张郃·巧变](probe.md#s-qiaobian) 2/3、[蔡文姬·悲歌](probe.md#s-beige) 1
 - **前项索引**　[`maneuver`](effects.md#e-maneuver)
 
-| `name` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `name` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-maneuver-取牌"></a>`取牌` | [maneuvers.ts L22](../../engine/abilities/maneuvers.ts#L22) | [maneuvers.ts L66](../../engine/abilities/maneuvers.ts#L66) | [maneuvers.ts L117](../../engine/abilities/maneuvers.ts#L117-L126) | [张郃·巧变](probe.md#s-qiaobian) 2 |
 | <a id="e-maneuver-悲歌"></a>`悲歌` | [maneuvers.ts L25](../../engine/abilities/maneuvers.ts#L25) | [reactions.ts L47](../../engine/abilities/reactions.ts#L47) | [maneuvers.ts L142](../../engine/abilities/maneuvers.ts#L142-L149) | [蔡文姬·悲歌](probe.md#s-beige) 1 |
@@ -1656,7 +1656,7 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **技能步骤**　[王平·飞军](probe.md#s-nzry_feijun) 1/2、[王平·兵略](probe.md#s-nzry_binglve) 1、[陆绩·遗礼](probe.md#s-nzry_yili) 1/2、[陆绩·整论](probe.md#s-nzry_zhenglun) 1、[郝昭·镇骨](probe.md#s-drlt_zhengu) 1/2
 - **前项索引**　[`provision`](effects.md#e-provision) [`closeOrders`](effects.md#e-closeOrders)
 
-| `name` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `name` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-provision-兵略"></a>`兵略` | [provisions.ts L13](../../engine/abilities/provisions.ts#L13) | [provisions.ts L88](../../engine/abilities/provisions.ts#L88) | [provisions.ts L102](../../engine/abilities/provisions.ts#L102-L107) | [王平·飞军](probe.md#s-nzry_feijun) 2、[王平·兵略](probe.md#s-nzry_binglve) 1 |
 | <a id="e-provision-均手"></a>`均手` | [provisions.ts L13](../../engine/abilities/provisions.ts#L13) | [provisions.ts L64](../../engine/abilities/provisions.ts#L64) | [provisions.ts L145](../../engine/abilities/provisions.ts#L145-L154) | [郝昭·镇骨](probe.md#s-drlt_zhengu) 2 |
@@ -1715,7 +1715,7 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **技能步骤**　[诸葛瞻·罪论](probe.md#s-xinfu_zuilun) 1/2/3
 - **前项索引**　[`inquiry`](effects.md#e-inquiry)
 
-| `name` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `name` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-inquiry-察看"></a>`察看` | [inquiry.ts L9](../../engine/abilities/inquiry.ts#L9) | [inquiry.ts L32](../../engine/abilities/inquiry.ts#L32) | [inquiry.ts L34](../../engine/abilities/inquiry.ts#L34-L47) | [诸葛瞻·罪论](probe.md#s-xinfu_zuilun) 1 |
 | <a id="e-inquiry-罪论"></a>`罪论` | [inquiry.ts L9](../../engine/abilities/inquiry.ts#L9) | [reactions.ts L29](../../engine/abilities/reactions.ts#L29) | [inquiry.ts L31](../../engine/abilities/inquiry.ts#L31-L33) | [诸葛瞻·罪论](probe.md#s-xinfu_zuilun) 1 |
@@ -1744,7 +1744,7 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **技能步骤**　[袁术·雷·伪帝](probe.md#s-drlt_weidi) 1、[孙亮·溃诛](probe.md#s-nzry_kuizhu) 1/2、[孙亮·立军](probe.md#s-nzry_lijun) 1/2
 - **前项索引**　[`authority`](effects.md#e-authority)
 
-| `name` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `name` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-authority-伪帝"></a>`伪帝` | [authority.ts L11](../../engine/abilities/authority.ts#L11) | [authority.ts L76](../../engine/abilities/authority.ts#L76) | [authority.ts L119](../../engine/abilities/authority.ts#L119-L132) | [袁术·雷·伪帝](probe.md#s-drlt_weidi) 1 |
 | <a id="e-authority-增援"></a>`增援` | [authority.ts L15](../../engine/abilities/authority.ts#L15) | [authority.ts L147](../../engine/abilities/authority.ts#L147) | [authority.ts L150](../../engine/abilities/authority.ts#L150-L153) | [孙亮·立军](probe.md#s-nzry_lijun) 2 |
@@ -1823,7 +1823,7 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **技能步骤**　[张昭张纮·直谏](probe.md#s-zhijian) 1、[张昭张纮·固政](probe.md#s-guzheng) 1/2、[王基·奇制](probe.md#s-qizhi) 1/2、[王基·进趋](probe.md#s-jinqu) 1、[庞德·鞬出](probe.md#s-jianchu) 1/2、[姜维·挑衅](probe.md#s-tiaoxin) 1/2
 - **前项索引**　[`control`](effects.md#e-control)
 
-| `name` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `name` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-control-回收"></a>`回收` | [control.ts L17](../../engine/abilities/control.ts#L17) | [control.ts L102](../../engine/abilities/control.ts#L102) | [control.ts L107](../../engine/abilities/control.ts#L107-L116) | [张昭张纮·固政](probe.md#s-guzheng) 2 |
 | <a id="e-control-固政"></a>`固政` | [control.ts L16](../../engine/abilities/control.ts#L16) | [control.ts L39](../../engine/abilities/control.ts#L39) | [control.ts L97](../../engine/abilities/control.ts#L97-L106) | [张昭张纮·固政](probe.md#s-guzheng) 1 |
@@ -1865,7 +1865,7 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **技能步骤**　[孟获·再起](probe.md#s-zaiqixx) 1/2、[曹丕·行殇](probe.md#s-xingshang) 1/2、[曹丕·放逐](probe.md#s-fangzhu) 1、[曹丕·颂威](probe.md#s-songwei) 1、[鲁肃·好施](probe.md#s-haoshi) 1/2、[鲁肃·缔盟](probe.md#s-dimeng) 1/2
 - **前项索引**　[`economy`](effects.md#e-economy)
 
-| `name` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `name` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-economy-交换"></a>`交换` | [economy.ts L17](../../engine/abilities/economy.ts#L17) | [economy.ts L148](../../engine/abilities/economy.ts#L148) | [economy.ts L154](../../engine/abilities/economy.ts#L154) | [鲁肃·缔盟](probe.md#s-dimeng) 2 |
 | <a id="e-economy-再起"></a>`再起` | [economy.ts L15](../../engine/abilities/economy.ts#L15) | [economy.ts L49](../../engine/abilities/economy.ts#L49) | [economy.ts L121](../../engine/abilities/economy.ts#L121) | [孟获·再起](probe.md#s-zaiqixx) 1/2 |
@@ -1922,7 +1922,7 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **技能步骤**　[卢植·明任](probe.md#s-nzry_mingren) 1/2、[卢植·贞良](probe.md#s-nzry_zhenliang) 1/2
 - **前项索引**　[`writ`](effects.md#e-writ)
 
-| `name` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `name` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-writ-托付"></a>`托付` | [writ.ts L12](../../engine/abilities/writ.ts#L12) | [writ.ts L45](../../engine/abilities/writ.ts#L45) | [writ.ts L49](../../engine/abilities/writ.ts#L49-L52) | [卢植·明任](probe.md#s-nzry_mingren) 1/2 |
 | <a id="e-writ-明任"></a>`明任` | [writ.ts L11](../../engine/abilities/writ.ts#L11) | [writ.ts L19](../../engine/abilities/writ.ts#L19) | [writ.ts L43](../../engine/abilities/writ.ts#L43-L48) | [卢植·明任](probe.md#s-nzry_mingren) 1 |
@@ -1954,7 +1954,7 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **技能步骤**　[毌丘俭·征荣](probe.md#s-zhengrong) 1/2、[毌丘俭·鸿举](probe.md#s-hongju) 1、[毌丘俭·清侧](probe.md#s-qingce) 1/2
 - **前项索引**　[`honor`](effects.md#e-honor)
 
-| `name` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `name` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-honor-取荣"></a>`取荣` | [honor.ts L14](../../engine/abilities/honor.ts#L14) | [honor.ts L45](../../engine/abilities/honor.ts#L45) | [honor.ts L54](../../engine/abilities/honor.ts#L54-L59) | [毌丘俭·征荣](probe.md#s-zhengrong) 2 |
 | <a id="e-honor-征荣"></a>`征荣` | [honor.ts L13](../../engine/abilities/honor.ts#L13) | [honor.ts L31](../../engine/abilities/honor.ts#L31) | [honor.ts L38](../../engine/abilities/honor.ts#L38-L53) | [毌丘俭·征荣](probe.md#s-zhengrong) 1 |
@@ -1987,7 +1987,7 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **技能步骤**　[许攸·成略](probe.md#s-nzry_chenglve) 1、[许攸·恃才](probe.md#s-nzry_shicai) 1/2/3
 - **前项索引**　[`counter`](effects.md#e-counter) [`study`](effects.md#e-study)
 
-| `name` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `name` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-study-定色"></a>`定色` | [study.ts L12](../../engine/abilities/study.ts#L12) | [study.ts L60](../../engine/abilities/study.ts#L60) | [study.ts L63](../../engine/abilities/study.ts#L63-L75) | [许攸·成略](probe.md#s-nzry_chenglve) 1 |
 | <a id="e-study-恃才"></a>`恃才` | [study.ts L13](../../engine/abilities/study.ts#L13) | [study.ts L28](../../engine/abilities/study.ts#L28) | [study.ts L76](../../engine/abilities/study.ts#L76-L81) | [许攸·恃才](probe.md#s-nzry_shicai) 1/3 |
@@ -2018,7 +2018,7 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **技能步骤**　[蒯良蒯越·审时](probe.md#s-nzry_shenshi) 1/2/3/4
 - **前项索引**　[`applyDamage`](effects.md#e-applyDamage) [`counsel`](effects.md#e-counsel)
 
-| `name` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `name` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-counsel-审时"></a>`审时` | [counsel.ts L9](../../engine/abilities/counsel.ts#L9) | [actions.ts L64](../../engine/abilities/actions.ts#L64) | [counsel.ts L46](../../engine/abilities/counsel.ts#L46-L51) | [蒯良蒯越·审时](probe.md#s-nzry_shenshi) 1 |
 | <a id="e-counsel-察看"></a>`察看` | [counsel.ts L10](../../engine/abilities/counsel.ts#L10) | [reactions.ts L53](../../engine/abilities/reactions.ts#L53) | [counsel.ts L64](../../engine/abilities/counsel.ts#L64-L67) | [蒯良蒯越·审时](probe.md#s-nzry_shenshi) 3 |
@@ -2051,7 +2051,7 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **技能步骤**　[陆抗·决堰](probe.md#s-drlt_jueyan) 1/2、[陆抗·破势](probe.md#s-drlt_poshi) 1/2、[张绣·雄乱](probe.md#s-drlt_xiongluan) 1、[张绣·从谏](probe.md#s-drlt_congjian) 1、[张绣·踞襄](probe.md#s-twjuxiang) 1、[陆抗·集智](probe.md#s-rejizhi) 1
 - **前项索引**　[`slots`](effects.md#e-slots)
 
-| `name` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `name` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-slots-从谏"></a>`从谏` | [slots.ts L19](../../engine/abilities/slots.ts#L19) | [slots.ts L55](../../engine/abilities/slots.ts#L55) | [slots.ts L112](../../engine/abilities/slots.ts#L112-L123) | [张绣·从谏](probe.md#s-drlt_congjian) 1 |
 | <a id="e-slots-决堰"></a>`决堰` | [slots.ts L15](../../engine/abilities/slots.ts#L15) | [actions.ts L62](../../engine/abilities/actions.ts#L62) | [slots.ts L82](../../engine/abilities/slots.ts#L82-L86) | [陆抗·决堰](probe.md#s-drlt_jueyan) 1 |
@@ -2114,7 +2114,7 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **技能步骤**　[周妃·良姻](probe.md#s-olliangyin) 1/2、[周妃·箜声](probe.md#s-olkongsheng) 1/2/3
 - **前项索引**　[`strings`](effects.md#e-strings)
 
-| `name` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `name` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-strings-使用"></a>`使用` | [strings.ts L16](../../engine/abilities/strings.ts#L16) | [strings.ts L71](../../engine/abilities/strings.ts#L71) | [strings.ts L77](../../engine/abilities/strings.ts#L77-L80) | [周妃·箜声](probe.md#s-olkongsheng) 3 |
 | <a id="e-strings-储存"></a>`储存` | [strings.ts L14](../../engine/abilities/strings.ts#L14) | [strings.ts L32](../../engine/abilities/strings.ts#L32) | [strings.ts L43](../../engine/abilities/strings.ts#L43) | [周妃·箜声](probe.md#s-olkongsheng) 1 |
@@ -2152,10 +2152,10 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **技能步骤**　[周泰·不屈](probe.md#s-gzbuqu) 1/3
 - **前项索引**　[`heal`](effects.md#e-heal) [`loseHp`](effects.md#e-loseHp) [`defiance`](effects.md#e-defiance)
 
-| `name` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `name` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-defiance-不屈"></a>`不屈` | [defiance.ts L9](../../engine/abilities/defiance.ts#L9) | [defiance.ts L34](../../engine/abilities/defiance.ts#L34) | [defiance.ts L46](../../engine/abilities/defiance.ts#L46) | [周泰·不屈](probe.md#s-gzbuqu) 1 |
-| <a id="e-defiance-移创"></a>`移创` | [defiance.ts L9](../../engine/abilities/defiance.ts#L9) | [damage.ts L45](../../engine/damage.ts#L45) | — | [周泰·不屈](probe.md#s-gzbuqu) 3 |
+| <a id="e-defiance-移创"></a>`移创` | [defiance.ts L9](../../engine/abilities/defiance.ts#L9) | [damage.ts L45](../../engine/damage.ts#L45) | [处理 L59](../../engine/abilities/defiance.ts#L59-L73) 进入不屈以外的分支，先移去指定的创。仍有多余时，单张自动移去，多张交给本人选择并重入，最后复查存活。 | [周泰·不屈](probe.md#s-gzbuqu) 3 |
 
 <details><summary>参数结构（省略 kind）</summary>
 
@@ -2179,13 +2179,13 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **技能步骤**　[左慈·化身](probe.md#s-huashen) 1/2、[左慈·新生](probe.md#s-xinsheng) 1
 - **前项索引**　[`start`](effects.md#e-start) [`mask`](effects.md#e-mask)
 
-| `name` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `name` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
-| <a id="e-mask-亮出"></a>`亮出` | [masks.ts L22](../../engine/abilities/masks.ts#L22) | [masks.ts L148](../../engine/abilities/masks.ts#L148) | [masks.ts L131](../../engine/abilities/masks.ts#L131) | [左慈·化身](probe.md#s-huashen) 2 |
+| <a id="e-mask-亮出"></a>`亮出` | [masks.ts L22](../../engine/abilities/masks.ts#L22) | [masks.ts L148](../../engine/abilities/masks.ts#L148) | [masks.ts L131](../../engine/abilities/masks.ts#L131) · [处理 L135](../../engine/abilities/masks.ts#L135-L140) 先关闭声明窗口。未选保留则验证持有和可借技能，再据原武将重建性别、势力与技能列表。 | [左慈·化身](probe.md#s-huashen) 2 |
 | <a id="e-mask-保留"></a>`保留` | [masks.ts L21](../../engine/abilities/masks.ts#L21) | [masks.ts L150](../../engine/abilities/masks.ts#L150) | [masks.ts L131](../../engine/abilities/masks.ts#L131) [masks.ts L134](../../engine/abilities/masks.ts#L134) | [左慈·化身](probe.md#s-huashen) 2 |
-| <a id="e-mask-回合开始"></a>`回合开始` | [masks.ts L19](../../engine/abilities/masks.ts#L19) | [game.ts L136](../../engine/game.ts#L136) | — | [左慈·化身](probe.md#s-huashen) 2 |
-| <a id="e-mask-回合结束"></a>`回合结束` | [masks.ts L19](../../engine/abilities/masks.ts#L19) | [game.ts L110](../../engine/game.ts#L110) | [masks.ts L143](../../engine/abilities/masks.ts#L143) | [左慈·化身](probe.md#s-huashen) 2 |
-| <a id="e-mask-开局"></a>`开局` | [masks.ts L19](../../engine/abilities/masks.ts#L19) | [masks.ts L41](../../engine/abilities/masks.ts#L41) | — | [左慈·化身](probe.md#s-huashen) 1 |
+| <a id="e-mask-回合开始"></a>`回合开始` | [masks.ts L19](../../engine/abilities/masks.ts#L19) | [game.ts L136](../../engine/game.ts#L136) | [处理 L143](../../engine/abilities/masks.ts#L143-L152) 与开局共用菜单，排除当前化身与技能的同一组合。已有化身可保留，等待回答时窗口名为回合开始。 | [左慈·化身](probe.md#s-huashen) 2 |
+| <a id="e-mask-回合结束"></a>`回合结束` | [masks.ts L19](../../engine/abilities/masks.ts#L19) | [game.ts L110](../../engine/game.ts#L110) | [masks.ts L143](../../engine/abilities/masks.ts#L143) · [处理 L143](../../engine/abilities/masks.ts#L143-L152) 结束时按收尾优先级列出可用化身，已有化身时可保留。记下当前窗口并由本人选择。 | [左慈·化身](probe.md#s-huashen) 2 |
+| <a id="e-mask-开局"></a>`开局` | [masks.ts L19](../../engine/abilities/masks.ts#L19) | [masks.ts L41](../../engine/abilities/masks.ts#L41) | [处理 L143](../../engine/abilities/masks.ts#L143-L152) 初始化身入册后，按回合开始权重列出可亮出的技能。记录开局窗口，没有当前化身时无保留项。 | [左慈·化身](probe.md#s-huashen) 1 |
 | <a id="e-mask-新生"></a>`新生` | [masks.ts L20](../../engine/abilities/masks.ts#L20) | [masks.ts L48](../../engine/abilities/masks.ts#L48) [masks.ts L127](../../engine/abilities/masks.ts#L127) | [masks.ts L107](../../engine/abilities/masks.ts#L107) | [左慈·新生](probe.md#s-xinsheng) 1 |
 
 <details><summary>参数结构（省略 kind）</summary>
@@ -2212,7 +2212,7 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **技能步骤**　[于吉·蛊惑](probe.md#s-xinfu_guhuo) 1/2/3、[于吉·缠怨](probe.md#s-chanyuan) 1
 - **前项索引**　[`bluff`](effects.md#e-bluff)
 
-| `name` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `name` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-bluff-信任"></a>`信任` | [bluff.ts L14](../../engine/abilities/bluff.ts#L14) | [bluff.ts L53](../../engine/abilities/bluff.ts#L53) | [bluff.ts L94](../../engine/abilities/bluff.ts#L94-L99) | [于吉·蛊惑](probe.md#s-xinfu_guhuo) 2 |
 | <a id="e-bluff-声明"></a>`声明` | [bluff.ts L13](../../engine/abilities/bluff.ts#L13) | [bluff.ts L36](../../engine/abilities/bluff.ts#L36) | [bluff.ts L69](../../engine/abilities/bluff.ts#L69-L82) | [于吉·蛊惑](probe.md#s-xinfu_guhuo) 1 |
@@ -2243,7 +2243,7 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **技能步骤**　[吕蒙·神·涉猎](probe.md#s-shelie) 1/2、[吕蒙·神·攻心](probe.md#s-gongxin) 1/2
 - **前项索引**　[`inspection`](effects.md#e-inspection)
 
-| `name` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `name` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-inspection-分色"></a>`分色` | [inspection.ts L12](../../engine/abilities/inspection.ts#L12) | [inspection.ts L44](../../engine/abilities/inspection.ts#L44) | [inspection.ts L47](../../engine/abilities/inspection.ts#L47-L64) | [吕蒙·神·涉猎](probe.md#s-shelie) 2 |
 | <a id="e-inspection-展示"></a>`展示` | [inspection.ts L14](../../engine/abilities/inspection.ts#L14) | [inspection.ts L76](../../engine/abilities/inspection.ts#L76) | [inspection.ts L81](../../engine/abilities/inspection.ts#L81-L87) | [吕蒙·神·攻心](probe.md#s-gongxin) 2 |
@@ -2340,9 +2340,9 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **技能步骤**　[诸葛亮·神·狂风](probe.md#s-kuangfeng) 1、[诸葛亮·神·大雾](probe.md#s-dawu) 1
 - **前项索引**　[`forecast`](effects.md#e-forecast)
 
-| `name` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `name` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
-| <a id="e-forecast-大雾"></a>`大雾` | [weather.ts L12](../../engine/abilities/weather.ts#L12) | [weather.ts L38](../../engine/abilities/weather.ts#L38) | [weather.ts L51](../../engine/abilities/weather.ts#L51) | [诸葛亮·神·大雾](probe.md#s-dawu) 1 |
+| <a id="e-forecast-大雾"></a>`大雾` | [weather.ts L12](../../engine/abilities/weather.ts#L12) | [weather.ts L38](../../engine/abilities/weather.ts#L38) | [weather.ts L51](../../engine/abilities/weather.ts#L51) · [处理 L55](../../engine/abilities/weather.ts#L55-L64) 选星和选人完成后复核实体与目标去重。非狂风分支写入 fog 名单并保留已有风，随后逐张弃星。 | [诸葛亮·神·大雾](probe.md#s-dawu) 1 |
 | <a id="e-forecast-狂风"></a>`狂风` | [weather.ts L12](../../engine/abilities/weather.ts#L12) | [weather.ts L38](../../engine/abilities/weather.ts#L38) | [weather.ts L57](../../engine/abilities/weather.ts#L57) [weather.ts L60](../../engine/abilities/weather.ts#L60) [weather.ts L74](../../engine/abilities/weather.ts#L74) | [诸葛亮·神·狂风](probe.md#s-kuangfeng) 1 |
 
 <details><summary>参数结构（省略 kind）</summary>
@@ -2366,9 +2366,9 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **技能步骤**　[毌丘俭·鸿举](probe.md#s-hongju) 1/2、[诸葛亮·神·七星](probe.md#s-qixing) 1/2
 - **前项索引**　[`phase`](effects.md#e-phase) [`honor`](effects.md#e-honor) [`matching`](effects.md#e-matching)
 
-| `skill` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `skill` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
-| <a id="e-matching-七星"></a>`七星` | [deposits.ts L54](../../engine/abilities/deposits.ts#L54) | [deposits.ts L56](../../engine/abilities/deposits.ts#L56) [weather.ts L27](../../engine/abilities/weather.ts#L27) [game.ts L211](../../engine/game.ts#L211) | [deposits.ts L71](../../engine/abilities/deposits.ts#L71) | [诸葛亮·神·七星](probe.md#s-qixing) 1/2 |
+| <a id="e-matching-七星"></a>`七星` | [deposits.ts L54](../../engine/abilities/deposits.ts#L54) | [deposits.ts L56](../../engine/abilities/deposits.ts#L56) [weather.ts L27](../../engine/abilities/weather.ts#L27) [game.ts L211](../../engine/game.ts#L211) | [deposits.ts L71](../../engine/abilities/deposits.ts#L71) · [处理 L61](../../engine/abilities/deposits.ts#L61-L64) 确认后调用 swapDeposits 交换整组手牌与星。非鸿举分支仅在实际交换时播报。 | [诸葛亮·神·七星](probe.md#s-qixing) 1/2 |
 | <a id="e-matching-鸿举"></a>`鸿举` | [deposits.ts L54](../../engine/abilities/deposits.ts#L54) | [deposits.ts L56](../../engine/abilities/deposits.ts#L56) [honor.ts L62](../../engine/abilities/honor.ts#L62) | [deposits.ts L63](../../engine/abilities/deposits.ts#L63) | [毌丘俭·鸿举](probe.md#s-hongju) 1/2 |
 
 <details><summary>参数结构（省略 kind）</summary>
@@ -2392,7 +2392,7 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **技能步骤**　[周瑜·神·业炎](probe.md#s-yeyan) 1/2/3、[周瑜·神·琴音](probe.md#s-qinyin) 1、[甘宁·神·魄袭](probe.md#s-drlt_poxi) 1
 - **前项索引**　[`four`](effects.md#e-four)
 
-| `name` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `name` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-four-业炎"></a>`业炎` | [four.ts L14](../../engine/abilities/four.ts#L14) | [actions.ts L63](../../engine/abilities/actions.ts#L63) | [four.ts L103](../../engine/abilities/four.ts#L103-L109) | [周瑜·神·业炎](probe.md#s-yeyan) 1 |
 | <a id="e-four-分配"></a>`分配` | [four.ts L16](../../engine/abilities/four.ts#L16) | [four.ts L37](../../engine/abilities/four.ts#L37) [four.ts L63](../../engine/abilities/four.ts#L63) [four.ts L104](../../engine/abilities/four.ts#L104) | [four.ts L117](../../engine/abilities/four.ts#L117) | [周瑜·神·业炎](probe.md#s-yeyan) 2 |
@@ -2424,7 +2424,7 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **技能步骤**　[陆抗·谦节](probe.md#s-drlt_qianjie) 2、[刘备·神·龙怒](probe.md#s-nzry_longnu) 1、[刘备·神·结营](probe.md#s-nzry_jieying) 3
 - **前项索引**　[`chain`](effects.md#e-chain)
 
-| `name` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `name` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-chain-变色"></a>`变色` | [chain.ts L11](../../engine/abilities/chain.ts#L11) | [chain.ts L39](../../engine/abilities/chain.ts#L39) | [chain.ts L43](../../engine/abilities/chain.ts#L43-L48) | [刘备·神·龙怒](probe.md#s-nzry_longnu) 1 |
 | <a id="e-chain-同袍"></a>`同袍` | [chain.ts L13](../../engine/abilities/chain.ts#L13) | [chain.ts L59](../../engine/abilities/chain.ts#L59) | [chain.ts L62](../../engine/abilities/chain.ts#L62-L75) | [刘备·神·结营](probe.md#s-nzry_jieying) 3 |
@@ -2503,7 +2503,7 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **技能步骤**　[陆逊·神·摧克](probe.md#s-nzry_cuike) 1/2/3、[陆逊·神·绽火](probe.md#s-nzry_dinghuo) 1/2/3
 - **前项索引**　[`strategy`](effects.md#e-strategy)
 
-| `name` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `name` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-strategy-列阵"></a>`列阵` | [strategy.ts L15](../../engine/abilities/strategy.ts#L15) | [strategy.ts L55](../../engine/abilities/strategy.ts#L55) | [strategy.ts L121](../../engine/abilities/strategy.ts#L121-L132) | [陆逊·神·绽火](probe.md#s-nzry_dinghuo) 1 |
 | <a id="e-strategy-卸甲"></a>`卸甲` | [strategy.ts L13](../../engine/abilities/strategy.ts#L13) | [strategy.ts L68](../../engine/abilities/strategy.ts#L68) | [strategy.ts L82](../../engine/abilities/strategy.ts#L82) | [陆逊·神·绽火](probe.md#s-nzry_dinghuo) 2 |
@@ -2560,7 +2560,7 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **技能步骤**　[吕布·神·无谋](probe.md#s-wumou) 1、[吕布·神·无前](probe.md#s-ol_wuqian) 1、[吕布·神·神愤](probe.md#s-ol_shenfen) 1/2
 - **前项索引**　[`time`](effects.md#e-time) [`rage`](effects.md#e-rage)
 
-| `name` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `name` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-rage-弃四张"></a>`弃四张` | [rage.ts L15](../../engine/abilities/rage.ts#L15) | [rage.ts L84](../../engine/abilities/rage.ts#L84) | [rage.ts L92](../../engine/abilities/rage.ts#L92-L94) | [吕布·神·神愤](probe.md#s-ol_shenfen) 2 |
 | <a id="e-rage-弃装备"></a>`弃装备` | [rage.ts L15](../../engine/abilities/rage.ts#L15) | [rage.ts L85](../../engine/abilities/rage.ts#L85) | [rage.ts L89](../../engine/abilities/rage.ts#L89-L91) | [吕布·神·神愤](probe.md#s-ol_shenfen) 2 |
@@ -2591,7 +2591,7 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **技能步骤**　[司马懿·神·拜印](probe.md#s-sbaiyin) 1、[司马懿·神·连破](probe.md#s-lianpo) 1/2、[司马懿·神·极略](probe.md#s-jilue) 1/2/3/4/5/6
 - **前项索引**　[`start`](effects.md#e-start) [`replaceJudge`](effects.md#e-replaceJudge) [`afterDamage`](effects.md#e-afterDamage) [`distress`](effects.md#e-distress) [`endurance`](effects.md#e-endurance)
 
-| `name` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `name` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-endurance-制衡"></a>`制衡` | [endurance.ts L13](../../engine/abilities/endurance.ts#L13) | [actions.ts L60](../../engine/abilities/actions.ts#L60) | [endurance.ts L141](../../engine/abilities/endurance.ts#L141-L155) | [司马懿·神·极略](probe.md#s-jilue) 1 |
 | <a id="e-endurance-发动"></a>`发动` | [endurance.ts L14](../../engine/abilities/endurance.ts#L14) | [endurance.ts L19](../../engine/abilities/endurance.ts#L19) | [endurance.ts L125](../../engine/abilities/endurance.ts#L125) | [司马懿·神·连破](probe.md#s-lianpo) 2、[司马懿·神·极略](probe.md#s-jilue) 1/2/4/5/6 |
@@ -2650,10 +2650,10 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **技能步骤**　[曹昂·慷忾](extension.md#s-msgs-3439-classic-sk-3440) 1/2/3
 - **前项索引**　[`time`](effects.md#e-time) [`caoAng`](effects.md#e-caoAng)
 
-| `stage` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `stage` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-caoAng-accept"></a>`accept` | [caoang.ts L32](../../engine/abilities/caoang.ts#L32) | [caoang.ts L37](../../engine/abilities/caoang.ts#L37) | [caoang.ts L42](../../engine/abilities/caoang.ts#L42) | [曹昂·慷忾](extension.md#s-msgs-3439-classic-sk-3440) 1 |
-| <a id="e-caoAng-equip"></a>`equip` | [caoang.ts L34](../../engine/abilities/caoang.ts#L34) | [caoang.ts L64](../../engine/abilities/caoang.ts#L64) | — | [曹昂·慷忾](extension.md#s-msgs-3439-classic-sk-3440) 3 |
+| <a id="e-caoAng-equip"></a>`equip` | [caoang.ts L34](../../engine/abilities/caoang.ts#L34) | [caoang.ts L64](../../engine/abilities/caoang.ts#L64) | [处理 L67](../../engine/abilities/caoang.ts#L67-L68) 接受使用装备后，复核收牌者仍可装备这张牌，由收牌者发起使用。展示后放弃不会进入此处。 | [曹昂·慷忾](extension.md#s-msgs-3439-classic-sk-3440) 3 |
 | <a id="e-caoAng-give"></a>`give` | [caoang.ts L33](../../engine/abilities/caoang.ts#L33) | [caoang.ts L46](../../engine/abilities/caoang.ts#L46) | [caoang.ts L50](../../engine/abilities/caoang.ts#L50) | [曹昂·慷忾](extension.md#s-msgs-3439-classic-sk-3440) 2 |
 | <a id="e-caoAng-reveal"></a>`reveal` | [caoang.ts L34](../../engine/abilities/caoang.ts#L34) | [caoang.ts L58](../../engine/abilities/caoang.ts#L58) | [caoang.ts L60](../../engine/abilities/caoang.ts#L60) | [曹昂·慷忾](extension.md#s-msgs-3439-classic-sk-3440) 2 |
 | <a id="e-caoAng-transfer"></a>`transfer` | [caoang.ts L34](../../engine/abilities/caoang.ts#L34) | [caoang.ts L52](../../engine/abilities/caoang.ts#L52) | [caoang.ts L56](../../engine/abilities/caoang.ts#L56) | [曹昂·慷忾](extension.md#s-msgs-3439-classic-sk-3440) 2 |
@@ -2681,7 +2681,7 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **技能步骤**　[谋夏侯惇·刚烈](extension.md#s-msgs-13676-classic-sk-13702) 1/2/3
 - **前项索引**　[`afterDamage`](effects.md#e-afterDamage) [`xiaClosing`](effects.md#e-xiaClosing)
 
-| `stage` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `stage` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-xiaClosing-ganglie"></a>`ganglie` | [xia-closing-pilot.ts L10](../../engine/abilities/xia-closing-pilot.ts#L10) | [xia-closing-pilot.ts L42](../../engine/abilities/xia-closing-pilot.ts#L42) | [xia-closing-pilot.ts L44](../../engine/abilities/xia-closing-pilot.ts#L44-L48) | [谋夏侯惇·刚烈](extension.md#s-msgs-13676-classic-sk-13702) 1 |
 | <a id="e-xiaClosing-ganglieDiscard"></a>`ganglieDiscard` | [xia-closing-pilot.ts L11](../../engine/abilities/xia-closing-pilot.ts#L11) | [xia-closing-pilot.ts L31](../../engine/abilities/xia-closing-pilot.ts#L31) | [xia-closing-pilot.ts L49](../../engine/abilities/xia-closing-pilot.ts#L49-L56) | [谋夏侯惇·刚烈](extension.md#s-msgs-13676-classic-sk-13702) 2/3 |
@@ -2716,12 +2716,12 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **技能步骤**　[谋夏侯渊·神速](extension.md#s-msgs-14396-classic-sk-14402) 1/2、[谋夏侯渊·整辎](extension.md#s-msgs-14396-classic-sk-14401) 2
 - **前项索引**　[`xia`](effects.md#e-xia)
 
-| `stage` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `stage` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-xia-next"></a>`next` | [h4b-xia.ts L11](../../engine/abilities/h4b-xia.ts#L11) | [h4b-xia.ts L44](../../engine/abilities/h4b-xia.ts#L44) [h4b-xia.ts L62](../../engine/abilities/h4b-xia.ts#L62) | [h4b-xia.ts L33](../../engine/abilities/h4b-xia.ts#L33) [h4b-xia.ts L51](../../engine/abilities/h4b-xia.ts#L51) | [谋夏侯渊·神速](extension.md#s-msgs-14396-classic-sk-14402) 1/2 |
 | <a id="e-xia-plan"></a>`plan` | [h4b-xia.ts L11](../../engine/abilities/h4b-xia.ts#L11) | [h4b-xia.ts L20](../../engine/abilities/h4b-xia.ts#L20) | [h4b-xia.ts L35](../../engine/abilities/h4b-xia.ts#L35) | [谋夏侯渊·神速](extension.md#s-msgs-14396-classic-sk-14402) 1 |
 | <a id="e-xia-recover"></a>`recover` | [h4b-xia.ts L11](../../engine/abilities/h4b-xia.ts#L11) | [h4b-xia.ts L24](../../engine/abilities/h4b-xia.ts#L24) | [h4b-xia.ts L28](../../engine/abilities/h4b-xia.ts#L28) | [谋夏侯渊·整辎](extension.md#s-msgs-14396-classic-sk-14401) 2 |
-| <a id="e-xia-slash"></a>`slash` | [h4b-xia.ts L11](../../engine/abilities/h4b-xia.ts#L11) | [h4b-xia.ts L54](../../engine/abilities/h4b-xia.ts#L54) | — | [谋夏侯渊·神速](extension.md#s-msgs-14396-classic-sk-14402) 2 |
+| <a id="e-xia-slash"></a>`slash` | [h4b-xia.ts L11](../../engine/abilities/h4b-xia.ts#L11) | [h4b-xia.ts L54](../../engine/abilities/h4b-xia.ts#L54) | [处理 L57](../../engine/abilities/h4b-xia.ts#L57-L62) 已有计划且当前项存在时，核验目标和杀的牌面，推进游标并记前一目标。无实体杀先结算，再回到 next。第二、三项不可响应。 | [谋夏侯渊·神速](extension.md#s-msgs-14396-classic-sk-14402) 2 |
 
 <details><summary>参数结构（省略 kind）</summary>
 
@@ -2767,11 +2767,11 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **技能步骤**　[谋曹操·奸雄](extension.md#s-msgs-4647-classic-sk-4644) 1/2/3/4、[谋曹操·清正](extension.md#s-msgs-4647-classic-sk-4645) 1/2/3、[谋曹操·护驾](extension.md#s-msgs-4647-classic-sk-4646) 1
 - **前项索引**　[`applyDamage`](effects.md#e-applyDamage) [`afterDamage`](effects.md#e-afterDamage) [`mouCao`](effects.md#e-mouCao)
 
-| `stage` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `stage` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-mouCao-guard"></a>`guard` | [h4b-mou-cao.ts L17](../../engine/abilities/h4b-mou-cao.ts#L17) | [h4b-mou-cao.ts L64](../../engine/abilities/h4b-mou-cao.ts#L64) [h4b-mou-cao.ts L65](../../engine/abilities/h4b-mou-cao.ts#L65) | [h4b-mou-cao.ts L74](../../engine/abilities/h4b-mou-cao.ts#L74) | [谋曹操·护驾](extension.md#s-msgs-4647-classic-sk-4646) 1 |
 | <a id="e-mouCao-init"></a>`init` | [h4b-mou-cao.ts L9](../../engine/abilities/h4b-mou-cao.ts#L9) | [h4b-mou-cao.ts L42](../../engine/abilities/h4b-mou-cao.ts#L42) | [h4b-mou-cao.ts L70](../../engine/abilities/h4b-mou-cao.ts#L70) | [谋曹操·奸雄](extension.md#s-msgs-4647-classic-sk-4644) 1 |
-| <a id="e-mouCao-qingGain"></a>`qingGain` | [h4b-mou-cao.ts L16](../../engine/abilities/h4b-mou-cao.ts#L16) | [h4b-mou-cao.ts L143](../../engine/abilities/h4b-mou-cao.ts#L143) | — | [谋曹操·清正](extension.md#s-msgs-4647-classic-sk-4645) 3 |
+| <a id="e-mouCao-qingGain"></a>`qingGain` | [h4b-mou-cao.ts L16](../../engine/abilities/h4b-mou-cao.ts#L16) | [h4b-mou-cao.ts L143](../../engine/abilities/h4b-mou-cao.ts#L143) | [处理 L145](../../engine/abilities/h4b-mou-cao.ts#L145-L146) 清正询问接受后再次检查仍有奸雄且治世小于 2，标记加 1 并记录 mark 分支。 | [谋曹操·清正](extension.md#s-msgs-4647-classic-sk-4645) 3 |
 | <a id="e-mouCao-qingGainOffer"></a>`qingGainOffer` | [h4b-mou-cao.ts L16](../../engine/abilities/h4b-mou-cao.ts#L16) | [h4b-mou-cao.ts L137](../../engine/abilities/h4b-mou-cao.ts#L137) | [h4b-mou-cao.ts L142](../../engine/abilities/h4b-mou-cao.ts#L142) | [谋曹操·清正](extension.md#s-msgs-4647-classic-sk-4645) 3 |
 | <a id="e-mouCao-qingLook"></a>`qingLook` | [h4b-mou-cao.ts L14](../../engine/abilities/h4b-mou-cao.ts#L14) | [h4b-mou-cao.ts L123](../../engine/abilities/h4b-mou-cao.ts#L123) | [h4b-mou-cao.ts L126](../../engine/abilities/h4b-mou-cao.ts#L126) | [谋曹操·清正](extension.md#s-msgs-4647-classic-sk-4645) 2 |
 | <a id="e-mouCao-qingPay"></a>`qingPay` | [h4b-mou-cao.ts L13](../../engine/abilities/h4b-mou-cao.ts#L13) | [h4b-mou-cao.ts L58](../../engine/abilities/h4b-mou-cao.ts#L58) | [h4b-mou-cao.ts L114](../../engine/abilities/h4b-mou-cao.ts#L114) | [谋曹操·清正](extension.md#s-msgs-4647-classic-sk-4645) 1 |
@@ -2780,7 +2780,7 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 | <a id="e-mouCao-recover"></a>`recover` | [h4b-mou-cao.ts L11](../../engine/abilities/h4b-mou-cao.ts#L11) | [h4b-mou-cao.ts L94](../../engine/abilities/h4b-mou-cao.ts#L94) | [h4b-mou-cao.ts L84](../../engine/abilities/h4b-mou-cao.ts#L84) [h4b-mou-cao.ts L85](../../engine/abilities/h4b-mou-cao.ts#L85) [h4b-mou-cao.ts L96](../../engine/abilities/h4b-mou-cao.ts#L96) | [谋曹操·奸雄](extension.md#s-msgs-4647-classic-sk-4644) 3 |
 | <a id="e-mouCao-recoverDecline"></a>`recoverDecline` | [h4b-mou-cao.ts L11](../../engine/abilities/h4b-mou-cao.ts#L11) | [h4b-mou-cao.ts L94](../../engine/abilities/h4b-mou-cao.ts#L94) | [h4b-mou-cao.ts L83](../../engine/abilities/h4b-mou-cao.ts#L83) | [谋曹操·奸雄](extension.md#s-msgs-4647-classic-sk-4644) 3 |
 | <a id="e-mouCao-recoverOffer"></a>`recoverOffer` | [h4b-mou-cao.ts L10](../../engine/abilities/h4b-mou-cao.ts#L10) | [h4b-mou-cao.ts L46](../../engine/abilities/h4b-mou-cao.ts#L46) | [h4b-mou-cao.ts L84](../../engine/abilities/h4b-mou-cao.ts#L84) [h4b-mou-cao.ts L85](../../engine/abilities/h4b-mou-cao.ts#L85) [h4b-mou-cao.ts L87](../../engine/abilities/h4b-mou-cao.ts#L87) | [谋曹操·奸雄](extension.md#s-msgs-4647-classic-sk-4644) 2 |
-| <a id="e-mouCao-reduce"></a>`reduce` | [h4b-mou-cao.ts L12](../../engine/abilities/h4b-mou-cao.ts#L12) | [h4b-mou-cao.ts L108](../../engine/abilities/h4b-mou-cao.ts#L108) | [h4b-mou-cao.ts L84](../../engine/abilities/h4b-mou-cao.ts#L84) | [谋曹操·奸雄](extension.md#s-msgs-4647-classic-sk-4644) 4 |
+| <a id="e-mouCao-reduce"></a>`reduce` | [h4b-mou-cao.ts L12](../../engine/abilities/h4b-mou-cao.ts#L12) | [h4b-mou-cao.ts L108](../../engine/abilities/h4b-mou-cao.ts#L108) | [h4b-mou-cao.ts L84](../../engine/abilities/h4b-mou-cao.ts#L84) · [处理 L110](../../engine/abilities/h4b-mou-cao.ts#L110-L111) 奸雄四个阶段共用入口。排除回收、回收询问与减标询问后，复核治世仍有余量，扣一枚并播报。 | [谋曹操·奸雄](extension.md#s-msgs-4647-classic-sk-4644) 4 |
 | <a id="e-mouCao-reduceOffer"></a>`reduceOffer` | [h4b-mou-cao.ts L12](../../engine/abilities/h4b-mou-cao.ts#L12) | [h4b-mou-cao.ts L103](../../engine/abilities/h4b-mou-cao.ts#L103) | [h4b-mou-cao.ts L84](../../engine/abilities/h4b-mou-cao.ts#L84) [h4b-mou-cao.ts L107](../../engine/abilities/h4b-mou-cao.ts#L107) | [谋曹操·奸雄](extension.md#s-msgs-4647-classic-sk-4644) 4 |
 
 <details><summary>参数结构（省略 kind）</summary>
@@ -2816,11 +2816,11 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **技能步骤**　[谋甄姬·洛神](extension.md#s-msgs-12405-classic-sk-12406) 1/2
 - **前项索引**　[`phaseBody`](effects.md#e-phaseBody) [`zhen`](effects.md#e-zhen)
 
-| `stage` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `stage` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-zhen-choose"></a>`choose` | [h4b-zhen.ts L11](../../engine/abilities/h4b-zhen.ts#L11) | [h4b-zhen.ts L17](../../engine/abilities/h4b-zhen.ts#L17) | [h4b-zhen.ts L33](../../engine/abilities/h4b-zhen.ts#L33) | [谋甄姬·洛神](extension.md#s-msgs-12405-classic-sk-12406) 1 |
 | <a id="e-zhen-next"></a>`next` | [h4b-zhen.ts L11](../../engine/abilities/h4b-zhen.ts#L11) | [h4b-zhen.ts L38](../../engine/abilities/h4b-zhen.ts#L38) [h4b-zhen.ts L50](../../engine/abilities/h4b-zhen.ts#L50) | [h4b-zhen.ts L42](../../engine/abilities/h4b-zhen.ts#L42) | [谋甄姬·洛神](extension.md#s-msgs-12405-classic-sk-12406) 1/2 |
-| <a id="e-zhen-show"></a>`show` | [h4b-zhen.ts L12](../../engine/abilities/h4b-zhen.ts#L12) | [h4b-zhen.ts L45](../../engine/abilities/h4b-zhen.ts#L45) | — | [谋甄姬·洛神](extension.md#s-msgs-12405-classic-sk-12406) 2 |
+| <a id="e-zhen-show"></a>`show` | [h4b-zhen.ts L12](../../engine/abilities/h4b-zhen.ts#L12) | [h4b-zhen.ts L45](../../engine/abilities/h4b-zhen.ts#L45) | [处理 L47](../../engine/abilities/h4b-zhen.ts#L47-L57) 展示者仍存活且持有该牌才公开并安排下一位。黑牌交给技能主人且记入豁免，其他牌弃掉并发布弃牌事件。 | [谋甄姬·洛神](extension.md#s-msgs-12405-classic-sk-12406) 2 |
 
 <details><summary>参数结构（省略 kind）</summary>
 
@@ -2845,7 +2845,7 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **技能步骤**　[毌丘俭·征荣](extension.md#s-msgs-3120-classic-sk-3121) 1/2、[毌丘俭·鸿举](extension.md#s-msgs-3120-classic-sk-3122) 1/2、[毌丘俭·清侧](extension.md#s-msgs-3120-classic-sk-3123) 2
 - **前项索引**　[`guan`](effects.md#e-guan)
 
-| `stage` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `stage` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-guan-awake"></a>`awake` | [guan.ts L16](../../engine/abilities/guan.ts#L16) | [guan.ts L47](../../engine/abilities/guan.ts#L47) | [guan.ts L68](../../engine/abilities/guan.ts#L68-L71) | [毌丘俭·鸿举](extension.md#s-msgs-3120-classic-sk-3122) 1 |
 | <a id="e-guan-clear"></a>`clear` | [guan.ts L18](../../engine/abilities/guan.ts#L18) | [guan.ts L41](../../engine/abilities/guan.ts#L41) | [guan.ts L87](../../engine/abilities/guan.ts#L87-L91) | [毌丘俭·清侧](extension.md#s-msgs-3120-classic-sk-3123) 2 |
@@ -2878,7 +2878,7 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **技能步骤**　[蒯越蒯良·荐降](extension.md#s-msgs-3101-classic-sk-3102) 2、[蒯越蒯良·审时](extension.md#s-msgs-3101-classic-sk-3103) 1/2/3/4
 - **前项索引**　[`start`](effects.md#e-start) [`target`](effects.md#e-target) [`applyDamage`](effects.md#e-applyDamage) [`afterDamage`](effects.md#e-afterDamage) [`h4b2`](effects.md#e-h4b2)
 
-| `stage` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `stage` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-h4b2-close"></a>`close` | [kuai.ts L13](../../engine/abilities/kuai.ts#L13) | [kuai.ts L43](../../engine/abilities/kuai.ts#L43) | [kuai.ts L68](../../engine/abilities/kuai.ts#L68) | [蒯越蒯良·审时](extension.md#s-msgs-3101-classic-sk-3103) 4 |
 | <a id="e-h4b2-inspectYin"></a>`inspectYin` | [kuai.ts L13](../../engine/abilities/kuai.ts#L13) | [kuai.ts L102](../../engine/abilities/kuai.ts#L102) | [kuai.ts L105](../../engine/abilities/kuai.ts#L105-L109) | [蒯越蒯良·审时](extension.md#s-msgs-3101-classic-sk-3103) 3 |
@@ -2913,11 +2913,11 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **技能步骤**　[曹纯·缮甲](extension.md#s-msgs-2475-classic-sk-2476) 1/2/3
 - **前项索引**　[`chun`](effects.md#e-chun)
 
-| `stage` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `stage` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-chun-offer"></a>`offer` | [h4b-chun.ts L11](../../engine/abilities/h4b-chun.ts#L11) | [h4b-chun.ts L45](../../engine/abilities/h4b-chun.ts#L45) | [h4b-chun.ts L55](../../engine/abilities/h4b-chun.ts#L55) | [曹纯·缮甲](extension.md#s-msgs-2475-classic-sk-2476) 3 |
 | <a id="e-chun-pay"></a>`pay` | [h4b-chun.ts L10](../../engine/abilities/h4b-chun.ts#L10) | [h4b-chun.ts L24](../../engine/abilities/h4b-chun.ts#L24) [h4b-chun.ts L40](../../engine/abilities/h4b-chun.ts#L40) | [h4b-chun.ts L32](../../engine/abilities/h4b-chun.ts#L32) | [曹纯·缮甲](extension.md#s-msgs-2475-classic-sk-2476) 1/2 |
-| <a id="e-chun-slash"></a>`slash` | [h4b-chun.ts L11](../../engine/abilities/h4b-chun.ts#L11) | [h4b-chun.ts L57](../../engine/abilities/h4b-chun.ts#L57) | — | [曹纯·缮甲](extension.md#s-msgs-2475-classic-sk-2476) 3 |
+| <a id="e-chun-slash"></a>`slash` | [h4b-chun.ts L11](../../engine/abilities/h4b-chun.ts#L11) | [h4b-chun.ts L57](../../engine/abilities/h4b-chun.ts#L57) | [处理 L60](../../engine/abilities/h4b-chun.ts#L60-L62) 使用杀的询问被接受后，以当前攻击范围重验目标，按无实体普通杀发起使用。 | [曹纯·缮甲](extension.md#s-msgs-2475-classic-sk-2476) 3 |
 
 <details><summary>参数结构（省略 kind）</summary>
 
@@ -2942,12 +2942,12 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **技能步骤**　[郝昭·镇骨](extension.md#s-msgs-2611-classic-sk-2649) 1/2/3
 - **前项索引**　[`start`](effects.md#e-start) [`hao`](effects.md#e-hao)
 
-| `stage` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `stage` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-hao-choose"></a>`choose` | [h4b-hao.ts L10](../../engine/abilities/h4b-hao.ts#L10) | [h4b-hao.ts L18](../../engine/abilities/h4b-hao.ts#L18) | [h4b-hao.ts L33](../../engine/abilities/h4b-hao.ts#L33) | [郝昭·镇骨](extension.md#s-msgs-2611-classic-sk-2649) 1 |
 | <a id="e-hao-close"></a>`close` | [h4b-hao.ts L10](../../engine/abilities/h4b-hao.ts#L10) | [game.ts L113](../../engine/game.ts#L113) | [h4b-hao.ts L25](../../engine/abilities/h4b-hao.ts#L25) | [郝昭·镇骨](extension.md#s-msgs-2611-classic-sk-2649) 2 |
 | <a id="e-hao-pay"></a>`pay` | [h4b-hao.ts L12](../../engine/abilities/h4b-hao.ts#L12) | [h4b-hao.ts L64](../../engine/abilities/h4b-hao.ts#L64) | [h4b-hao.ts L39](../../engine/abilities/h4b-hao.ts#L39) | [郝昭·镇骨](extension.md#s-msgs-2611-classic-sk-2649) 3 |
-| <a id="e-hao-settle"></a>`settle` | [h4b-hao.ts L11](../../engine/abilities/h4b-hao.ts#L11) | [h4b-hao.ts L30](../../engine/abilities/h4b-hao.ts#L30) | — | [郝昭·镇骨](extension.md#s-msgs-2611-classic-sk-2649) 2 |
+| <a id="e-hao-settle"></a>`settle` | [h4b-hao.ts L11](../../engine/abilities/h4b-hao.ts#L11) | [h4b-hao.ts L30](../../engine/abilities/h4b-hao.ts#L30) | [处理 L53](../../engine/abilities/h4b-hao.ts#L53-L64) 依目标和原回合找回镇骨记录。自己结束标为已办，目标结束或失效时移除。失效差额为零，正差直接摸，负差另排支付。 | [郝昭·镇骨](extension.md#s-msgs-2611-classic-sk-2649) 2 |
 
 <details><summary>参数结构（省略 kind）</summary>
 
@@ -2973,7 +2973,7 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **技能步骤**　[界郭嘉·天妒](extension.md#s-msgs-2048-classic-sk-3570) 2、[界郭嘉·遗计](extension.md#s-msgs-2048-classic-sk-3572) 1/2/3、[界典韦·强袭](extension.md#s-msgs-1065-classic-sk-4656) 2、[界荀彧·驱虎](extension.md#s-msgs-2153-classic-sk-4658) 1/2/3、[界荀彧·节命](extension.md#s-msgs-2153-classic-sk-4660) 1/2/3
 - **前项索引**　[`judgeResult`](effects.md#e-judgeResult) [`afterDamage`](effects.md#e-afterDamage) [`h4`](effects.md#e-h4)
 
-| `stage` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `stage` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-h4-assault"></a>`assault` | [h4-pilot.ts L19](../../engine/abilities/h4-pilot.ts#L19) | [h4-pilot.ts L64](../../engine/abilities/h4-pilot.ts#L64) | [h4-pilot.ts L130](../../engine/abilities/h4-pilot.ts#L130-L135) | [界典韦·强袭](extension.md#s-msgs-1065-classic-sk-4656) 2 |
 | <a id="e-h4-duel"></a>`duel` | [h4-pilot.ts L20](../../engine/abilities/h4-pilot.ts#L20) | [h4-pilot.ts L67](../../engine/abilities/h4-pilot.ts#L67) | [h4-pilot.ts L136](../../engine/abilities/h4-pilot.ts#L136-L154) | [界荀彧·驱虎](extension.md#s-msgs-2153-classic-sk-4658) 1/2 |
@@ -3014,7 +3014,7 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **技能步骤**　[郭淮·精策](extension.md#s-msgs-2846-classic-sk-2847) 3†、[曹真·司敌](extension.md#s-msgs-1642-classic-sk-1664) 1/2/3、[满宠·峻刑](extension.md#s-msgs-3300-classic-sk-3301) 1/2、[满宠·御策](extension.md#s-msgs-3300-classic-sk-3302) 1/2
 - **前项索引**　[`h4a`](effects.md#e-h4a)
 
-| `stage` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `stage` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-h4a-charge"></a>`charge` | [h4a.ts L8](../../engine/abilities/h4a.ts#L8) | [h4a.ts L65](../../engine/abilities/h4a.ts#L65) | [h4a.ts L72](../../engine/abilities/h4a.ts#L72-L74) | [满宠·峻刑](extension.md#s-msgs-3300-classic-sk-3301) 1 |
 | <a id="e-h4a-draw"></a>`draw` | [h4a.ts L9](../../engine/abilities/h4a.ts#L9) | [h4a.ts L46](../../engine/abilities/h4a.ts#L46) | [h4a.ts L81](../../engine/abilities/h4a.ts#L81) | [郭淮·精策](extension.md#s-msgs-2846-classic-sk-2847) 3† |
@@ -3049,7 +3049,7 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **技能步骤**　[曹休·倾袭](extension.md#s-msgs-3170-classic-sk-3174) 1/2
 - **前项索引**　[`applyDamage`](effects.md#e-applyDamage) [`caoXiu`](effects.md#e-caoXiu)
 
-| `stage` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `stage` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-caoXiu-bill"></a>`bill` | [h4b-cao-xiu.ts L7](../../engine/abilities/h4b-cao-xiu.ts#L7) | [h4b-cao-xiu.ts L25](../../engine/abilities/h4b-cao-xiu.ts#L25) [h4b-cao-xiu.ts L29](../../engine/abilities/h4b-cao-xiu.ts#L29) | [h4b-cao-xiu.ts L33](../../engine/abilities/h4b-cao-xiu.ts#L33-L34) | [曹休·倾袭](extension.md#s-msgs-3170-classic-sk-3174) 2 |
 | <a id="e-caoXiu-collect"></a>`collect` | [h4b-cao-xiu.ts L7](../../engine/abilities/h4b-cao-xiu.ts#L7) | [h4b-cao-xiu.ts L14](../../engine/abilities/h4b-cao-xiu.ts#L14) | [h4b-cao-xiu.ts L20](../../engine/abilities/h4b-cao-xiu.ts#L20-L32) | [曹休·倾袭](extension.md#s-msgs-3170-classic-sk-3174) 1 |
@@ -3076,7 +3076,7 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **技能步骤**　[韩浩史涣·慎断](extension.md#s-msgs-2731-classic-sk-2746) 1/2、[韩浩史涣·勇略](extension.md#s-msgs-2731-classic-sk-2747) 1/2
 - **前项索引**　[`han`](effects.md#e-han)
 
-| `stage` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `stage` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-han-raid"></a>`raid` | [h4b-han.ts L8](../../engine/abilities/h4b-han.ts#L8) | [h4b-han.ts L34](../../engine/abilities/h4b-han.ts#L34) | [h4b-han.ts L60](../../engine/abilities/h4b-han.ts#L60-L63) | [韩浩史涣·勇略](extension.md#s-msgs-2731-classic-sk-2747) 1 |
 | <a id="e-han-resolve"></a>`resolve` | [h4b-han.ts L8](../../engine/abilities/h4b-han.ts#L8) | [h4b-han.ts L61](../../engine/abilities/h4b-han.ts#L61) | [h4b-han.ts L64](../../engine/abilities/h4b-han.ts#L64) | [韩浩史涣·勇略](extension.md#s-msgs-2731-classic-sk-2747) 2 |
@@ -3108,7 +3108,7 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **构造**　[h4c-sun-liu.ts L11](../../engine/abilities/h4c-sun-liu.ts#L11) [h4c-sun-liu.ts L20](../../engine/abilities/h4c-sun-liu.ts#L20)
 - **技能步骤**　[孙资刘放·瑰藻](extension.md#s-msgs-1532-classic-sk-1549) 1/2、[孙资刘放·讥谀](extension.md#s-msgs-1532-classic-sk-1550) 1/2
 
-| `stage` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `stage` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-sunLiu-discard"></a>`discard` | [h4c-sun-liu.ts L6](../../engine/abilities/h4c-sun-liu.ts#L6) | [h4c-sun-liu.ts L11](../../engine/abilities/h4c-sun-liu.ts#L11) | [h4c-sun-liu.ts L33](../../engine/abilities/h4c-sun-liu.ts#L33-L38) | [孙资刘放·讥谀](extension.md#s-msgs-1532-classic-sk-1550) 1/2 |
 | <a id="e-sunLiu-gui"></a>`gui` | [h4c-sun-liu.ts L6](../../engine/abilities/h4c-sun-liu.ts#L6) | [h4c-sun-liu.ts L20](../../engine/abilities/h4c-sun-liu.ts#L20) | [h4c-sun-liu.ts L26](../../engine/abilities/h4c-sun-liu.ts#L26-L32) | [孙资刘放·瑰藻](extension.md#s-msgs-1532-classic-sk-1549) 1/2 |
@@ -3139,7 +3139,7 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **技能步骤**　[陈群·定品](extension.md#s-msgs-3338-classic-sk-3339) 2、[陈群·法恩](extension.md#s-msgs-3338-classic-sk-3340) 1/2
 - **前项索引**　[`chen`](effects.md#e-chen)
 
-| `stage` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `stage` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-chen-aid"></a>`aid` | [h4b-chen.ts L7](../../engine/abilities/h4b-chen.ts#L7) | [h4b-chen.ts L20](../../engine/abilities/h4b-chen.ts#L20) | [h4b-chen.ts L31](../../engine/abilities/h4b-chen.ts#L31-L36) | [陈群·法恩](extension.md#s-msgs-3338-classic-sk-3340) 1 |
 | <a id="e-chen-ding"></a>`ding` | [h4b-chen.ts L6](../../engine/abilities/h4b-chen.ts#L6) | [h4b-chen.ts L28](../../engine/abilities/h4b-chen.ts#L28) | [h4b-chen.ts L29](../../engine/abilities/h4b-chen.ts#L29-L30) | [陈群·定品](extension.md#s-msgs-3338-classic-sk-3339) 2 |
@@ -3170,10 +3170,10 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **技能步骤**　[杨阜·扞难](extension.md#s-msgs-3664-classic-sk-3668) 1/2
 - **前项索引**　[`privateCompare`](effects.md#e-privateCompare)
 
-| `stage` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `stage` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
-| <a id="e-privateCompare-owner"></a>`owner` | [h2-yang-compare.ts L7](../../engine/abilities/h2-yang-compare.ts#L7) | [h2-yang-compare.ts L17](../../engine/abilities/h2-yang-compare.ts#L17) [h2-yang-compare.ts L27](../../engine/abilities/h2-yang-compare.ts#L27) | [h2-yang-compare.ts L29](../../engine/abilities/h2-yang-compare.ts#L29) | [杨阜·扞难](extension.md#s-msgs-3664-classic-sk-3668) 2 |
-| <a id="e-privateCompare-peer"></a>`peer` | [h2-yang-compare.ts L7](../../engine/abilities/h2-yang-compare.ts#L7) | [h2-yang-compare.ts L17](../../engine/abilities/h2-yang-compare.ts#L17) [h2-yang-compare.ts L31](../../engine/abilities/h2-yang-compare.ts#L31) | — | [杨阜·扞难](extension.md#s-msgs-3664-classic-sk-3668) 2 |
+| <a id="e-privateCompare-owner"></a>`owner` | [h2-yang-compare.ts L7](../../engine/abilities/h2-yang-compare.ts#L7) | [h2-yang-compare.ts L17](../../engine/abilities/h2-yang-compare.ts#L17) [h2-yang-compare.ts L27](../../engine/abilities/h2-yang-compare.ts#L27) | [h2-yang-compare.ts L29](../../engine/abilities/h2-yang-compare.ts#L29) · [处理 L30](../../engine/abilities/h2-yang-compare.ts#L30-L31) 扞难首次提交时检查尚无首牌，密封发动者所选手牌，保存待比记录，转由对方密选。 | [杨阜·扞难](extension.md#s-msgs-3664-classic-sk-3668) 2 |
+| <a id="e-privateCompare-peer"></a>`peer` | [h2-yang-compare.ts L7](../../engine/abilities/h2-yang-compare.ts#L7) | [h2-yang-compare.ts L17](../../engine/abilities/h2-yang-compare.ts#L17) [h2-yang-compare.ts L31](../../engine/abilities/h2-yang-compare.ts#L31) | [处理 L29](../../engine/abilities/h2-yang-compare.ts#L29-L34) 目标已定且主人已密封首牌。第二次 seal 结算后清除待办，保存结果。非平点才安排胜者对败者造成伤害。 | [杨阜·扞难](extension.md#s-msgs-3664-classic-sk-3668) 2 |
 | <a id="e-privateCompare-target"></a>`target` | [h2-yang-compare.ts L7](../../engine/abilities/h2-yang-compare.ts#L7) | [h2-yang-compare.ts L13](../../engine/abilities/h2-yang-compare.ts#L13) | [h2-yang-compare.ts L22](../../engine/abilities/h2-yang-compare.ts#L22) | [杨阜·扞难](extension.md#s-msgs-3664-classic-sk-3668) 1 |
 
 <details><summary>参数结构（省略 kind）</summary>
@@ -3198,10 +3198,10 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **技能步骤**　[牵招·势吓](extension.md#s-msgs-12848-classic-sk-12853) 1/2
 - **前项索引**　[`qianCompare`](effects.md#e-qianCompare)
 
-| `stage` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `stage` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
-| <a id="e-qianCompare-owner"></a>`owner` | [h2-qian.ts L10](../../engine/abilities/h2-qian.ts#L10) | [h2-qian.ts L25](../../engine/abilities/h2-qian.ts#L25) [h2-qian.ts L33](../../engine/abilities/h2-qian.ts#L33) | [h2-qian.ts L35](../../engine/abilities/h2-qian.ts#L35) | [牵招·势吓](extension.md#s-msgs-12848-classic-sk-12853) 2 |
-| <a id="e-qianCompare-peer"></a>`peer` | [h2-qian.ts L10](../../engine/abilities/h2-qian.ts#L10) | [h2-qian.ts L25](../../engine/abilities/h2-qian.ts#L25) [h2-qian.ts L37](../../engine/abilities/h2-qian.ts#L37) | — | [牵招·势吓](extension.md#s-msgs-12848-classic-sk-12853) 2 |
+| <a id="e-qianCompare-owner"></a>`owner` | [h2-qian.ts L10](../../engine/abilities/h2-qian.ts#L10) | [h2-qian.ts L25](../../engine/abilities/h2-qian.ts#L25) [h2-qian.ts L33](../../engine/abilities/h2-qian.ts#L33) | [h2-qian.ts L35](../../engine/abilities/h2-qian.ts#L35) · [处理 L36](../../engine/abilities/h2-qian.ts#L36-L37) 势吓首次提交时检查尚无首牌，密封发动者所选手牌，保存待比记录，转由对方密选。 | [牵招·势吓](extension.md#s-msgs-12848-classic-sk-12853) 2 |
+| <a id="e-qianCompare-peer"></a>`peer` | [h2-qian.ts L10](../../engine/abilities/h2-qian.ts#L10) | [h2-qian.ts L25](../../engine/abilities/h2-qian.ts#L25) [h2-qian.ts L37](../../engine/abilities/h2-qian.ts#L37) | [处理 L35](../../engine/abilities/h2-qian.ts#L35-L44) 目标已定且首牌已密封，第二次 seal 关闭待办。牵招胜则替换对应防护，平点或败则有可弃牌时随机弃一张。 | [牵招·势吓](extension.md#s-msgs-12848-classic-sk-12853) 2 |
 | <a id="e-qianCompare-target"></a>`target` | [h2-qian.ts L10](../../engine/abilities/h2-qian.ts#L10) | [h2-qian.ts L21](../../engine/abilities/h2-qian.ts#L21) | [h2-qian.ts L30](../../engine/abilities/h2-qian.ts#L30) | [牵招·势吓](extension.md#s-msgs-12848-classic-sk-12853) 1 |
 
 <details><summary>参数结构（省略 kind）</summary>
@@ -3268,11 +3268,11 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **技能步骤**　[界马岱·潜袭](extension.md#s-msgs-1556-classic-sk-4780) 1/2
 - **前项索引**　[`phaseBody`](effects.md#e-phaseBody) [`jieDai`](effects.md#e-jieDai)
 
-| `stage` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `stage` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-jieDai-offer"></a>`offer` | [h2-jie-dai.ts L7](../../engine/abilities/h2-jie-dai.ts#L7) | [h2-jie-dai.ts L16](../../engine/abilities/h2-jie-dai.ts#L16) | [h2-jie-dai.ts L21](../../engine/abilities/h2-jie-dai.ts#L21) | [界马岱·潜袭](extension.md#s-msgs-1556-classic-sk-4780) 1 |
 | <a id="e-jieDai-pay"></a>`pay` | [h2-jie-dai.ts L7](../../engine/abilities/h2-jie-dai.ts#L7) | [h2-jie-dai.ts L27](../../engine/abilities/h2-jie-dai.ts#L27) | [h2-jie-dai.ts L30](../../engine/abilities/h2-jie-dai.ts#L30) | [界马岱·潜袭](extension.md#s-msgs-1556-classic-sk-4780) 2 |
-| <a id="e-jieDai-target"></a>`target` | [h2-jie-dai.ts L7](../../engine/abilities/h2-jie-dai.ts#L7) | [h2-jie-dai.ts L34](../../engine/abilities/h2-jie-dai.ts#L34) | — | [界马岱·潜袭](extension.md#s-msgs-1556-classic-sk-4780) 2 |
+| <a id="e-jieDai-target"></a>`target` | [h2-jie-dai.ts L7](../../engine/abilities/h2-jie-dai.ts#L7) | [h2-jie-dai.ts L34](../../engine/abilities/h2-jie-dai.ts#L34) | [处理 L36](../../engine/abilities/h2-jie-dai.ts#L36) 使用支付后的距离重验所选角色，登记当回合颜色限制并清掉支付凭据。无候选时在 pay 内直接以空目标结束。 | [界马岱·潜袭](extension.md#s-msgs-1556-classic-sk-4780) 2 |
 
 <details><summary>参数结构（省略 kind）</summary>
 
@@ -3297,10 +3297,10 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **技能步骤**　[乐进·骁果](extension.md#s-msgs-2224-classic-sk-2227) 1/2/3
 - **前项索引**　[`phase`](effects.md#e-phase) [`yue`](effects.md#e-yue)
 
-| `stage` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `stage` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-yue-answer"></a>`answer` | [h3-yue.ts L6](../../engine/abilities/h3-yue.ts#L6) | [h3-yue.ts L42](../../engine/abilities/h3-yue.ts#L42) | [h3-yue.ts L45](../../engine/abilities/h3-yue.ts#L45) | [乐进·骁果](extension.md#s-msgs-2224-classic-sk-2227) 2 |
-| <a id="e-yue-draw"></a>`draw` | [h3-yue.ts L6](../../engine/abilities/h3-yue.ts#L6) | [h3-yue.ts L49](../../engine/abilities/h3-yue.ts#L49) | — | [乐进·骁果](extension.md#s-msgs-2224-classic-sk-2227) 3 |
+| <a id="e-yue-draw"></a>`draw` | [h3-yue.ts L6](../../engine/abilities/h3-yue.ts#L6) | [h3-yue.ts L49](../../engine/abilities/h3-yue.ts#L49) | [处理 L52](../../engine/abilities/h3-yue.ts#L52-L57) 弃装备及其反应完成后，发布 equip，乐进直接摸 1。写入本次移动区间、可摸数与实际摸牌数，清除待办。 | [乐进·骁果](extension.md#s-msgs-2224-classic-sk-2227) 3 |
 | <a id="e-yue-pay"></a>`pay` | [h3-yue.ts L6](../../engine/abilities/h3-yue.ts#L6) | [h3-yue.ts L21](../../engine/abilities/h3-yue.ts#L21) | [h3-yue.ts L37](../../engine/abilities/h3-yue.ts#L37) | [乐进·骁果](extension.md#s-msgs-2224-classic-sk-2227) 1 |
 | <a id="e-yue-settle"></a>`settle` | [h3-yue.ts L6](../../engine/abilities/h3-yue.ts#L6) | [h3-yue.ts L28](../../engine/abilities/h3-yue.ts#L28) [h3-yue.ts L33](../../engine/abilities/h3-yue.ts#L33) | [h3-yue.ts L46](../../engine/abilities/h3-yue.ts#L46) | [乐进·骁果](extension.md#s-msgs-2224-classic-sk-2227) 2 |
 
@@ -3410,7 +3410,7 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **技能步骤**　[界周仓·忠勇](extension.md#s-msgs-2973-classic-sk-4835) 2/3
 - **前项索引**　[`collectSlash`](effects.md#e-collectSlash)
 
-| `choice.kind` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `choice.kind` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-loyalty-keep"></a>`keep` | [zhongyong.ts L14](../../engine/abilities/h2/zhongyong.ts#L14) | [loyalty-window.ts L54](../../engine/abilities/loyalty-window.ts#L54) | [zhongyong.ts L22](../../engine/abilities/h2/zhongyong.ts#L22) [zhongyong.ts L28](../../engine/abilities/h2/zhongyong.ts#L28) | [界周仓·忠勇](extension.md#s-msgs-2973-classic-sk-4835) 2 |
 | <a id="e-loyalty-pass"></a>`pass` | [zhongyong.ts L14](../../engine/abilities/h2/zhongyong.ts#L14) | [loyalty-window.ts L61](../../engine/abilities/loyalty-window.ts#L61) | [zhongyong.ts L23](../../engine/abilities/h2/zhongyong.ts#L23) [zhongyong.ts L39](../../engine/abilities/h2/zhongyong.ts#L39) [zhongyong.ts L40](../../engine/abilities/h2/zhongyong.ts#L40) | [界周仓·忠勇](extension.md#s-msgs-2973-classic-sk-4835) 3 |
@@ -3437,7 +3437,7 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **技能步骤**　[羊祜·明伐](extension.md#s-msgs-3670-classic-sk-3674) 1/2/3、[羊祜·戎备](extension.md#s-msgs-3670-classic-sk-3676) 1/2、[曹仁·据守](extension.md#s-msgs-1990-classic-sk-1991) 1/2
 - **前项索引**　[`pilot`](effects.md#e-pilot)
 
-| `stage` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `stage` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-pilot-answer"></a>`answer` | [pilot-windows.ts L17](../../engine/abilities/pilot-windows.ts#L17) | [pilot-windows.ts L80](../../engine/abilities/pilot-windows.ts#L80) | [pilot-windows.ts L84](../../engine/abilities/pilot-windows.ts#L84-L89) | [羊祜·明伐](extension.md#s-msgs-3670-classic-sk-3674) 2 |
 | <a id="e-pilot-arm"></a>`arm` | [pilot-windows.ts L17](../../engine/abilities/pilot-windows.ts#L17) | [pilot-windows.ts L95](../../engine/abilities/pilot-windows.ts#L95) [pilot-windows.ts L102](../../engine/abilities/pilot-windows.ts#L102) | [pilot-windows.ts L98](../../engine/abilities/pilot-windows.ts#L98-L104) | [羊祜·戎备](extension.md#s-msgs-3670-classic-sk-3676) 2 |
@@ -3476,11 +3476,11 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **技能步骤**　[谋马超·铁骑](extension.md#s-msgs-3521-classic-sk-3523) 1/2/3、[谋黄忠·烈弓](extension.md#s-msgs-3525-classic-sk-3527) 3
 - **前项索引**　[`time`](effects.md#e-time) [`h207`](effects.md#e-h207)
 
-| `stage` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `stage` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-h207-loot"></a>`loot` | [h207.ts L13](../../engine/abilities/h207.ts#L13) | [h207.ts L79](../../engine/abilities/h207.ts#L79) | [h207.ts L71](../../engine/abilities/h207.ts#L71) | [谋马超·铁骑](extension.md#s-msgs-3521-classic-sk-3523) 3 |
 | <a id="e-h207-offer"></a>`offer` | [h207.ts L11](../../engine/abilities/h207.ts#L11) | [h207.ts L40](../../engine/abilities/h207.ts#L40) | [h207.ts L58](../../engine/abilities/h207.ts#L58) | [谋马超·铁骑](extension.md#s-msgs-3521-classic-sk-3523) 1、[谋黄忠·烈弓](extension.md#s-msgs-3525-classic-sk-3527) 3 |
-| <a id="e-h207-plan"></a>`plan` | [h207.ts L12](../../engine/abilities/h207.ts#L12) | [h207.ts L53](../../engine/abilities/h207.ts#L53) | — | [谋马超·铁骑](extension.md#s-msgs-3521-classic-sk-3523) 2 |
+| <a id="e-h207-plan"></a>`plan` | [h207.ts L12](../../engine/abilities/h207.ts#L12) | [h207.ts L53](../../engine/abilities/h207.ts#L53) | [处理 L75](../../engine/abilities/h207.ts#L75-L80) 攻方先密选，再询问守方。同策无奖励，异策按攻方所选直接摸 2 或在可取牌时询问。 | [谋马超·铁骑](extension.md#s-msgs-3521-classic-sk-3523) 2 |
 
 | 附加字段 | 取值 | 作用 | 源码 |
 | --- | --- | --- | --- |
@@ -3508,12 +3508,12 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **构造**　[h108a.ts L153](../../engine/abilities/h108a.ts#L153)
 - **技能步骤**　[SP孙尚香·良助](extension.md#s-msgs-3004-classic-sk-3641) 2、[SP孙尚香·枭姬](extension.md#s-msgs-3004-classic-sk-3007) 2
 
-| `choice` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `choice` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
-| <a id="e-sun-draw"></a>`draw` | [model.ts L292](../../engine/model.ts#L292) | [h108a.ts L153](../../engine/abilities/h108a.ts#L153) [h108a.ts L156](../../engine/abilities/h108a.ts#L156) | — | [SP孙尚香·枭姬](extension.md#s-msgs-3004-classic-sk-3007) 2 |
-| <a id="e-sun-pass"></a>`pass` | [model.ts L292](../../engine/model.ts#L292) | [h108a.ts L153](../../engine/abilities/h108a.ts#L153) [h108a.ts L156](../../engine/abilities/h108a.ts#L156) | — | [SP孙尚香·良助](extension.md#s-msgs-3004-classic-sk-3641) 2、[SP孙尚香·枭姬](extension.md#s-msgs-3004-classic-sk-3007) 2 |
-| <a id="e-sun-patient"></a>`patient` | [model.ts L292](../../engine/model.ts#L292) | [h108a.ts L153](../../engine/abilities/h108a.ts#L153) [h108a.ts L155](../../engine/abilities/h108a.ts#L155) | — | [SP孙尚香·良助](extension.md#s-msgs-3004-classic-sk-3641) 2 |
-| <a id="e-sun-self"></a>`self` | [model.ts L292](../../engine/model.ts#L292) | [h108a.ts L153](../../engine/abilities/h108a.ts#L153) [h108a.ts L155](../../engine/abilities/h108a.ts#L155) | — | [SP孙尚香·良助](extension.md#s-msgs-3004-classic-sk-3641) 2 |
+| <a id="e-sun-draw"></a>`draw` | [model.ts L292](../../engine/model.ts#L292) | [h108a.ts L153](../../engine/abilities/h108a.ts#L153) [h108a.ts L156](../../engine/abilities/h108a.ts#L156) | [处理 L161](../../engine/abilities/h108a.ts#L161-L164) 分派器只传入 choice。清除 offer 后，loss 与 draw 同时成立才调用 rewardLoss，让返乡后的枭姬持有者摸 2。 | [SP孙尚香·枭姬](extension.md#s-msgs-3004-classic-sk-3007) 2 |
+| <a id="e-sun-pass"></a>`pass` | [model.ts L292](../../engine/model.ts#L292) | [h108a.ts L153](../../engine/abilities/h108a.ts#L153) [h108a.ts L156](../../engine/abilities/h108a.ts#L156) | [处理 L161](../../engine/abilities/h108a.ts#L161-L163) 良助和枭姬共用放弃路径，先清除已保留的询问，再直接返回，不摸牌。 | [SP孙尚香·良助](extension.md#s-msgs-3004-classic-sk-3641) 2、[SP孙尚香·枭姬](extension.md#s-msgs-3004-classic-sk-3007) 2 |
+| <a id="e-sun-patient"></a>`patient` | [model.ts L292](../../engine/model.ts#L292) | [h108a.ts L153](../../engine/abilities/h108a.ts#L153) [h108a.ts L155](../../engine/abilities/h108a.ts#L155) | [处理 L161](../../engine/abilities/h108a.ts#L161-L165) 消耗 aid 询问后由 award 令当前回合座摸 2。仅实际增加手牌时将该座去重写入返乡记录。 | [SP孙尚香·良助](extension.md#s-msgs-3004-classic-sk-3641) 2 |
+| <a id="e-sun-self"></a>`self` | [model.ts L292](../../engine/model.ts#L292) | [h108a.ts L153](../../engine/abilities/h108a.ts#L153) [h108a.ts L155](../../engine/abilities/h108a.ts#L155) | [处理 L161](../../engine/abilities/h108a.ts#L161-L165) 消耗 aid 询问后由 award 令技能主人摸 1，不登记返乡候选。 | [SP孙尚香·良助](extension.md#s-msgs-3004-classic-sk-3641) 2 |
 
 <details><summary>参数结构（省略 kind）</summary>
 
@@ -3536,9 +3536,9 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **技能步骤**　[李通·推锋](extension.md#s-msgs-3990-classic-sk-3991) 1、[程昱·设伏](extension.md#s-msgs-3998-classic-sk-3999) 1/3、[程昱·贲育](extension.md#s-msgs-3998-classic-sk-4000) 1/2
 - **前项索引**　[`lc`](effects.md#e-lc)
 
-| `step` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `step` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
-| <a id="e-lc-ben"></a>`ben` | [li-cheng.ts L7](../../engine/abilities/li-cheng.ts#L7) | [li-cheng.ts L22](../../engine/abilities/li-cheng.ts#L22) [li-cheng.ts L68](../../engine/abilities/li-cheng.ts#L68) [li-cheng.ts L69](../../engine/abilities/li-cheng.ts#L69) [li-cheng.ts L70](../../engine/abilities/li-cheng.ts#L70) | — | [程昱·贲育](extension.md#s-msgs-3998-classic-sk-4000) 1/2 |
+| <a id="e-lc-ben"></a>`ben` | [li-cheng.ts L7](../../engine/abilities/li-cheng.ts#L7) | [li-cheng.ts L22](../../engine/abilities/li-cheng.ts#L22) [li-cheng.ts L68](../../engine/abilities/li-cheng.ts#L68) [li-cheng.ts L69](../../engine/abilities/li-cheng.ts#L69) [li-cheng.ts L70](../../engine/abilities/li-cheng.ts#L70) | [处理 L55](../../engine/abilities/li-cheng.ts#L55-L71) 贲育与推锋共用受伤后窗口。排除推锋后使用贲育的候选与下限，确认、选满或放弃后由 benyu 处理。 | [程昱·贲育](extension.md#s-msgs-3998-classic-sk-4000) 1/2 |
 | <a id="e-lc-cancel"></a>`cancel` | [li-cheng.ts L7](../../engine/abilities/li-cheng.ts#L7) | [li-cheng.ts L38](../../engine/abilities/li-cheng.ts#L38) [li-cheng.ts L39](../../engine/abilities/li-cheng.ts#L39) | [li-cheng.ts L43](../../engine/abilities/li-cheng.ts#L43) | [程昱·设伏](extension.md#s-msgs-3998-classic-sk-3999) 3 |
 | <a id="e-lc-feng"></a>`feng` | [li-cheng.ts L7](../../engine/abilities/li-cheng.ts#L7) | [li-cheng.ts L21](../../engine/abilities/li-cheng.ts#L21) [li-cheng.ts L68](../../engine/abilities/li-cheng.ts#L68) [li-cheng.ts L69](../../engine/abilities/li-cheng.ts#L69) [li-cheng.ts L70](../../engine/abilities/li-cheng.ts#L70) | [li-cheng.ts L59](../../engine/abilities/li-cheng.ts#L59) [li-cheng.ts L60](../../engine/abilities/li-cheng.ts#L60) [li-cheng.ts L61](../../engine/abilities/li-cheng.ts#L61) [li-cheng.ts L63](../../engine/abilities/li-cheng.ts#L63) [li-cheng.ts L71](../../engine/abilities/li-cheng.ts#L71) | [李通·推锋](extension.md#s-msgs-3990-classic-sk-3991) 1 |
 | <a id="e-lc-set"></a>`set` | [li-cheng.ts L8](../../engine/abilities/li-cheng.ts#L8) | [li-cheng.ts L31](../../engine/abilities/li-cheng.ts#L31) [li-cheng.ts L32](../../engine/abilities/li-cheng.ts#L32) [li-cheng.ts L51](../../engine/abilities/li-cheng.ts#L51) [li-cheng.ts L52](../../engine/abilities/li-cheng.ts#L52) | [li-cheng.ts L44](../../engine/abilities/li-cheng.ts#L44) | [程昱·设伏](extension.md#s-msgs-3998-classic-sk-3999) 1 |
@@ -3566,7 +3566,7 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **技能步骤**　[戏志才·天妒](extension.md#s-msgs-3956-classic-sk-3962) 2、[戏志才·先辅](extension.md#s-msgs-3956-classic-sk-3963) 1/2、[戏志才·筹策](extension.md#s-msgs-3956-classic-sk-3964) 1/2/3、[杨修·啖酪](extension.md#s-msgs-4084-classic-sk-4085) 1/2、[杨修·鸡肋](extension.md#s-msgs-4084-classic-sk-4086) 1
 - **前项索引**　[`time`](effects.md#e-time) [`judgeResult`](effects.md#e-judgeResult) [`heal`](effects.md#e-heal) [`xy`](effects.md#e-xy)
 
-| `stage` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `stage` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-xy-askBan"></a>`askBan` | [xi-yang.ts L11](../../engine/abilities/xi-yang.ts#L11) | [xi-yang.ts L32](../../engine/abilities/xi-yang.ts#L32) | [xi-yang.ts L107](../../engine/abilities/xi-yang.ts#L107-L114) | [杨修·鸡肋](extension.md#s-msgs-4084-classic-sk-4086) 1 |
 | <a id="e-xy-askPlan"></a>`askPlan` | [xi-yang.ts L11](../../engine/abilities/xi-yang.ts#L11) | [xi-yang.ts L30](../../engine/abilities/xi-yang.ts#L30) | [xi-yang.ts L56](../../engine/abilities/xi-yang.ts#L56-L61) | [戏志才·筹策](extension.md#s-msgs-3956-classic-sk-3964) 1 |
@@ -3633,11 +3633,11 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **技能步骤**　[邓芝·急盟](extension.md#s-msgs-2797-classic-sk-2833) 1/2、[邓芝·率言](extension.md#s-msgs-2797-classic-sk-2834) 1/2
 - **前项索引**　[`deng`](effects.md#e-deng)
 
-| `stage` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `stage` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
-| <a id="e-deng-give"></a>`give` | [deng.ts L11](../../engine/abilities/deng.ts#L11) | [deng.ts L46](../../engine/abilities/deng.ts#L46) | — | [邓芝·率言](extension.md#s-msgs-2797-classic-sk-2834) 2 |
+| <a id="e-deng-give"></a>`give` | [deng.ts L11](../../engine/abilities/deng.ts#L11) | [deng.ts L46](../../engine/abilities/deng.ts#L46) | [处理 L34](../../engine/abilities/deng.ts#L34-L46) 率言从 pending 读出付款人和 give 类型。被指定者交一张给邓芝，按候选逐张选择，凑齐后由 answerB 校验并交付。 | [邓芝·率言](extension.md#s-msgs-2797-classic-sk-2834) 2 |
 | <a id="e-deng-pact"></a>`pact` | [deng.ts L9](../../engine/abilities/deng.ts#L9) | [deng.ts L24](../../engine/abilities/deng.ts#L24) | [deng.ts L32](../../engine/abilities/deng.ts#L32) | [邓芝·急盟](extension.md#s-msgs-2797-classic-sk-2833) 1 |
-| <a id="e-deng-return"></a>`return` | [deng.ts L11](../../engine/abilities/deng.ts#L11) | [deng.ts L46](../../engine/abilities/deng.ts#L46) | — | [邓芝·急盟](extension.md#s-msgs-2797-classic-sk-2833) 2 |
+| <a id="e-deng-return"></a>`return` | [deng.ts L11](../../engine/abilities/deng.ts#L11) | [deng.ts L46](../../engine/abilities/deng.ts#L46) | [处理 L34](../../engine/abilities/deng.ts#L34-L46) 急盟从 pending 读出 return 类型。邓芝按取牌后体力与可交牌数的较小值交还，选足才由 answerB 校验并交付。 | [邓芝·急盟](extension.md#s-msgs-2797-classic-sk-2833) 2 |
 | <a id="e-deng-reveal"></a>`reveal` | [deng.ts L10](../../engine/abilities/deng.ts#L10) | [deng.ts L22](../../engine/abilities/deng.ts#L22) | [deng.ts L33](../../engine/abilities/deng.ts#L33) | [邓芝·率言](extension.md#s-msgs-2797-classic-sk-2834) 1 |
 
 <details><summary>参数结构（省略 kind）</summary>
@@ -3663,7 +3663,7 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **技能步骤**　[杜畿·安东](extension.md#s-msgs-3776-classic-sk-3777) 1/2/3、[杜畿·应势](extension.md#s-msgs-3776-classic-sk-3778) 1/2、[钟会·权计](extension.md#s-msgs-263-classic-sk-264) 1/2、[钟会·自立](extension.md#s-msgs-263-classic-sk-265) 1、[钟会·排异](extension.md#s-msgs-263-classic-sk-273) 2
 - **前项索引**　[`applyDamage`](effects.md#e-applyDamage) [`dz`](effects.md#e-dz)
 
-| `stage` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `stage` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-dz-answer"></a>`answer` | [du-zhong.ts L8](../../engine/abilities/du-zhong.ts#L8) | [du-zhong.ts L22](../../engine/abilities/du-zhong.ts#L22) | [du-zhong.ts L50](../../engine/abilities/du-zhong.ts#L50-L57) | [杜畿·安东](extension.md#s-msgs-3776-classic-sk-3777) 1 |
 | <a id="e-dz-draw"></a>`draw` | [du-zhong.ts L9](../../engine/abilities/du-zhong.ts#L9) | [du-zhong.ts L103](../../engine/abilities/du-zhong.ts#L103) | [du-zhong.ts L109](../../engine/abilities/du-zhong.ts#L109) | [钟会·自立](extension.md#s-msgs-263-classic-sk-265) 1 |
@@ -3725,7 +3725,7 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **技能步骤**　[谋郭攸之·裨阙](extension.md#s-msgs-17464-classic-sk-17496) 1/2/3、[谋郭攸之·忠纯](extension.md#s-msgs-17464-classic-sk-17498) 2/3
 - **前项索引**　[`guo`](effects.md#e-guo)
 
-| `stage` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `stage` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-guo-gift"></a>`gift` | [guo-pilot.ts L9](../../engine/abilities/guo-pilot.ts#L9) | [guo-pilot.ts L25](../../engine/abilities/guo-pilot.ts#L25) | [guo-pilot.ts L44](../../engine/abilities/guo-pilot.ts#L44) | [谋郭攸之·裨阙](extension.md#s-msgs-17464-classic-sk-17496) 2 |
 | <a id="e-guo-refill"></a>`refill` | [guo-pilot.ts L10](../../engine/abilities/guo-pilot.ts#L10) | [guo-pilot.ts L49](../../engine/abilities/guo-pilot.ts#L49) | [guo-pilot.ts L52](../../engine/abilities/guo-pilot.ts#L52) | [谋郭攸之·裨阙](extension.md#s-msgs-17464-classic-sk-17496) 3 |
@@ -3759,11 +3759,11 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **技能步骤**　[司马朗·郡兵](extension.md#s-msgs-3602-classic-sk-3609) 1、[司马朗·去疾](extension.md#s-msgs-3602-classic-sk-3610) 1/2
 - **前项索引**　[`phaseBody`](effects.md#e-phaseBody) [`sima`](effects.md#e-sima)
 
-| `stage` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `stage` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-sima-accept"></a>`accept` | [sima-pilot.ts L7](../../engine/abilities/sima-pilot.ts#L7) | [sima-pilot.ts L13](../../engine/abilities/sima-pilot.ts#L13) | [sima-pilot.ts L20](../../engine/abilities/sima-pilot.ts#L20) | [司马朗·郡兵](extension.md#s-msgs-3602-classic-sk-3609) 1 |
 | <a id="e-sima-confirm"></a>`confirm` | [sima-pilot.ts L8](../../engine/abilities/sima-pilot.ts#L8) | [sima-pilot.ts L38](../../engine/abilities/sima-pilot.ts#L38) | [sima-pilot.ts L25](../../engine/abilities/sima-pilot.ts#L25) | [司马朗·去疾](extension.md#s-msgs-3602-classic-sk-3610) 2 |
-| <a id="e-sima-select"></a>`select` | [sima-pilot.ts L8](../../engine/abilities/sima-pilot.ts#L8) | [sima-pilot.ts L16](../../engine/abilities/sima-pilot.ts#L16) | — | [司马朗·去疾](extension.md#s-msgs-3602-classic-sk-3610) 1 |
+| <a id="e-sima-select"></a>`select` | [sima-pilot.ts L8](../../engine/abilities/sima-pilot.ts#L8) | [sima-pilot.ts L16](../../engine/abilities/sima-pilot.ts#L16) | [处理 L29](../../engine/abilities/sima-pilot.ts#L29-L39) 去疾校验事件序号与可选牌，先选满已损体力张牌，再选一至已损体力名伤者。可放弃，确认前不支付。 | [司马朗·去疾](extension.md#s-msgs-3602-classic-sk-3610) 1 |
 
 <details><summary>参数结构（省略 kind）</summary>
 
@@ -3787,7 +3787,7 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **技能步骤**　[SP蔡文姬·陈情](extension.md#s-msgs-3807-classic-sk-3808) 1/2、[SP蔡文姬·默识](extension.md#s-msgs-3807-classic-sk-3809) 2/3
 - **前项索引**　[`phaseBody`](effects.md#e-phaseBody) [`cai`](effects.md#e-cai)
 
-| `stage` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `stage` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-cai-choose"></a>`choose` | [cai-pilot.ts L6](../../engine/abilities/cai-pilot.ts#L6) | [cai-pilot.ts L26](../../engine/abilities/cai-pilot.ts#L26) [cai-pilot.ts L27](../../engine/abilities/cai-pilot.ts#L27) | [cai-pilot.ts L34](../../engine/abilities/cai-pilot.ts#L34-L38) | [SP蔡文姬·陈情](extension.md#s-msgs-3807-classic-sk-3808) 1 |
 | <a id="e-cai-commit"></a>`commit` | [cai-pilot.ts L7](../../engine/abilities/cai-pilot.ts#L7) | [cai-pilot.ts L57](../../engine/abilities/cai-pilot.ts#L57) | [cai-pilot.ts L62](../../engine/abilities/cai-pilot.ts#L62-L70) | [SP蔡文姬·默识](extension.md#s-msgs-3807-classic-sk-3809) 3 |
@@ -3818,7 +3818,7 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **技能步骤**　[SP曹仁·伪溃](extension.md#s-msgs-3833-classic-sk-3845) 1/3、[SP曹仁·励战](extension.md#s-msgs-3833-classic-sk-3848) 1/2
 - **前项索引**　[`cao`](effects.md#e-cao)
 
-| `stage` | 类型 | 构造 | 显式比较 | 关联技能与步骤 |
+| `stage` | 类型 | 构造 | 比较与处理 | 关联技能与步骤 |
 | --- | --- | --- | --- | --- |
 | <a id="e-cao-confirm"></a>`confirm` | [cao-pilot.ts L10](../../engine/abilities/cao-pilot.ts#L10) | [cao-pilot.ts L49](../../engine/abilities/cao-pilot.ts#L49) [cao-pilot.ts L50](../../engine/abilities/cao-pilot.ts#L50) | [cao-pilot.ts L53](../../engine/abilities/cao-pilot.ts#L53-L54) | [SP曹仁·励战](extension.md#s-msgs-3833-classic-sk-3848) 2 |
 | <a id="e-cao-discard"></a>`discard` | [cao-pilot.ts L9](../../engine/abilities/cao-pilot.ts#L9) | [cao-pilot.ts L31](../../engine/abilities/cao-pilot.ts#L31) | [cao-pilot.ts L43](../../engine/abilities/cao-pilot.ts#L43-L45) [cao-pilot.ts L44](../../engine/abilities/cao-pilot.ts#L44) | [SP曹仁·伪溃](extension.md#s-msgs-3833-classic-sk-3845) 3 |

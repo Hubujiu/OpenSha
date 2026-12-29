@@ -117,11 +117,19 @@ export function registry({lists}) {
     grants.push({from,to,via,when,sources:sources.split(" "),...(donor?{donor}:{})});
   }
   function acquire(from,to,runtimeKey) {
-    if (expected.has(to)) return;
     const owners=[...assertKey(expected.get(from),from).owners];
+    // The same execution key may already be printed elsewhere. Keep the
+    // grant on the originating hero without adding a second implementation.
+    for (const owner of owners) {
+      const {acquired}=byHero.get(owner);
+      if (!acquired.includes(to))acquired.push(to);
+    }
+    if (expected.has(to)) {
+      assert.equal(expected.get(to).runtimeKey,runtimeKey,"Incorrect grant key "+to);
+      return;
+    }
     const pool=to.includes("/")?"extension":"probe";
     const name=to.includes("/")?skillTitle(to):runtimeKey;
-    for (const owner of owners)byHero.get(owner).acquired.push(to);
     expected.set(to,{id:to,name,owners,pool,runtimeKey,acquired:true});
   }
   for (const [a,b] of lists["loadout.grants"]) {
@@ -132,7 +140,7 @@ export function registry({lists}) {
     edge(from,to,"spent","觉醒状态写入后，经 loadout 的持有与压制检查。","loadout.grants loadout.learned loadout.has");
   }
   for (const [from,to,via,when,sources] of temporary) {
-    if (!expected.has(to))acquire(from,to,assertKey(learned[to]??derived[to],to));
+    acquire(from,to,assertKey(expected.get(to)?.runtimeKey??learned[to]??derived[to],to));
     edge(from,to,via,when,sources);
   }
   suppressions.push(

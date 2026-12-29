@@ -110,13 +110,13 @@ export const loadout = [
     ],
   },
   {
-    id:"huashen", name:"化身", trigger:"实验桌开局，自己的正常回合开始和回合收尾",
+    id:"huashen", name:"化身", trigger:"实验桌开局及自己回合的开始与收尾，含额外回合",
     guard:"首位化身持有者，池为编译的 roster 和 trials，排除场上原将、已持有及无可借技能者。",
     cost:"开局必选，其后有当前化身可保留。", target:"自己私有化身集合中的一个武将与一项技能，排除激将、护驾和救援。",
-    read:"g.scenario g.masks p.general p.mask p.life", write:"g.rng g.masks p.general p.mask",
+    read:"g.scenario g.masks p.general p.mask p.life p.faceDown", write:"g.rng g.masks p.general p.mask",
     steps:[
       ["masks.openingMasks masks.available masks.add masks.mask","mask.开局","random private chooseCard","开局不重复抽两将，私有列表按将和可借技能展开。"],
-      ["game.begin masks.mask masks.revealable masks.dropMask","mask.回合开始 mask.回合结束 mask.亮出 mask.保留","option mode grant expire","开始、收尾重开窗口，翻面跳回合无开始选择但保留收尾。保留仅关窗。亮出时重查持有，性别和势力取自所选化身，技能为原将技能加所选一技，不累加旧借技。断肠还原原将。"],
+      ["game.begin masks.mask masks.revealable masks.dropMask","mask.回合开始 mask.回合结束 mask.亮出 mask.保留","option mode grant expire","先预排收尾，翻面跳回合时只省略开始选择。窗口执行时须存活且仍有化身。保留仅关窗。亮出时重查持有，性别和势力取自所选化身，技能为原将技能加所选一技，不累加旧借技。断肠还原原将。"],
     ],
   },
   {

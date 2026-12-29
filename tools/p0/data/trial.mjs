@@ -89,10 +89,10 @@ export const trials = [
     id:"xinfu_jiyuan", name:"急援", rules:[103], mixed:true, trigger:"赠牌给他人后、机捷分给他人后，或濒死信号",
     guard:"原生部分要求他人未死亡，交付时本人持有。规则 103 由绑定主人在濒死时选择。",
     cost:"每次均可拒绝。", target:"受赠者或当前濒死角色。",
-    read:"g.rules p.life p.general", write:"g.stack p.hand",
+    read:"g.rules p.life p.general", write:"g.stack p.hand g.drawPile g.journal",
     steps:[
       ["effects.resolveEffect traits.giftTraits traits.resolveTrait","gift gain trait.急援 logSkill draw","listen decide draw","完整 gift 交付后排一次，机捷 gain 有独立接续。接受则播报并令受赠者摸 1。直接移动不会普遍触发。"],
-      ["lab.extra triggers.dispatch triggers.interpret triggers.primitive","bus.open bus.enter bus.answer logSkill draw","dying decide draw","另一路由濒死时点进入 askOwner，接受后播报并令信号 actor 摸 1，不需先有赠牌。"],
+      ["lab.extra triggers.dispatch triggers.runFrame triggers.interpret triggers.primitive","bus.open bus.enter bus.eval bus.answer logSkill draw bus.output bus.return bus.close","dying decide announce draw continue","濒死时不需先有赠牌。规则 103 复核失败记略过，通过后询问拥有者。接受则播报并令信号 actor 摸 1，各记一次 output。拒绝走 skip，仍记 return。窗口内所有规则处理完才 close。"],
     ],
   },
   {
@@ -107,11 +107,11 @@ export const trials = [
   },
   {
     id:"retongji", name:"同疾", trigger:"实验桌杀进入 beginTarget，尚未 guarded",
-    guard:"同疾持有者存活，既非杀来源也非当前目标，未在 chosen 中，原目标弃牌后能攻击到他。",
+    guard:"持有者存活，既非杀来源也非当前目标，原目标弃牌后能攻击到他。仅在传入 chosen 时排除其中座位，不另查 extra、空城或 barred。",
     cost:"由原目标决定弃一张自己的手牌或装备，或保留目标。", target:"满足条件的同疾持有者。",
     read:"u.actor u.target u.chosen u.guarded p.hand p.equipment p.life", write:"p.hand p.equipment g.discardPile u.target u.guarded g.stack",
     steps:[
-      ["use.beginTarget traits.guardTarget vm.rule","target","range chooseCard chooseSeat","逐个枚举持有者与费用，按支付后的距离和攻击范围计算 redirect。无合法组合则不暂停。"],
+      ["use.commit use.beginTarget traits.guardTarget vm.rule","target","range chooseCard chooseSeat","commit 仅在多目标且有 h207 或 msgs-4084-classic 时生成 chosen，普通实验桌不生成。逐个枚举持有者与费用，按支付后距离与攻击范围计算 redirect。无合法组合则不暂停。"],
       ["traits.guardTarget","logSkill discard target","redirect discard continue","改向时先以同疾者名义播报，原目标弃牌，再以新目标进入 target。保留时原目标重入，两条路径都设 guarded 避免再问。"],
     ],
   },

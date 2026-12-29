@@ -390,7 +390,7 @@
 | 步骤 | 执行与分支 | 相关 Effect | 能力 | 源码 |
 | --- | --- | --- | --- | --- |
 | 1 | 取转换后牌面。无懈链也投递使用时。多目标的使用时在按目标分派之前仅投递一次。 | [`time`](effects.md#e-time) [`bus.open`](effects.md#e-bus-open) | [listen](capabilities.md#c-listen) · [check](capabilities.md#c-check) | [`use.commit`](../../engine/use.ts#L59-L171) [`responses.resolveReply`](../../engine/responses.ts#L124-L175) [`core.signal`](../../engine/ruleset/core.ts#L20-L25) |
-| 2 | 规则 2 复查通过后询问，确认先播报再摸 1。否分支 skip。实验桌决堰临时获得的集智另走 rejizhi。 | [`bus.enter`](effects.md#e-bus-enter) [`bus.eval`](effects.md#e-bus-eval) [`bus.answer`](effects.md#e-bus-answer) [`logSkill`](effects.md#e-logSkill) [`draw`](effects.md#e-draw) | [decide](capabilities.md#c-decide) · [announce](capabilities.md#c-announce) · [draw](capabilities.md#c-draw) | [`triggers.runFrame`](../../engine/triggers.ts#L90-L128) [`triggers.interpret`](../../engine/triggers.ts#L67-L88) [`triggers.primitive`](../../engine/triggers.ts#L34-L65) |
+| 2 | 规则 2 复核失败则记略过，成功才询问。接受后先播报再摸 1，各记一次 output。拒绝走 skip，仍记 return。窗口内所有规则处理完才 close。实验桌决堰临时获得的集智另走 rejizhi。 | [`bus.enter`](effects.md#e-bus-enter) [`bus.eval`](effects.md#e-bus-eval) [`bus.answer`](effects.md#e-bus-answer) [`logSkill`](effects.md#e-logSkill) [`draw`](effects.md#e-draw) [`bus.output`](effects.md#e-bus-output) [`bus.return`](effects.md#e-bus-return) [`bus.close`](effects.md#e-bus-close) | [decide](capabilities.md#c-decide) · [announce](capabilities.md#c-announce) · [draw](capabilities.md#c-draw) · [continue](capabilities.md#c-continue) | [`triggers.runFrame`](../../engine/triggers.ts#L90-L128) [`triggers.interpret`](../../engine/triggers.ts#L67-L88) [`triggers.primitive`](../../engine/triggers.ts#L34-L65) |
 
 <a id="s-qicai"></a>
 
@@ -515,7 +515,7 @@
 
 | 步骤 | 执行与分支 | 相关 Effect | 能力 | 源码 |
 | --- | --- | --- | --- | --- |
-| 1 | 同意后先播报，按 (owner,6) 去重写入本回合标记，拒绝不写。 | [`phase`](effects.md#e-phase) [`bus.open`](effects.md#e-bus-open) [`bus.answer`](effects.md#e-bus-answer) [`logSkill`](effects.md#e-logSkill) | [decide](capabilities.md#c-decide) · [announce](capabilities.md#c-announce) · [mark](capabilities.md#c-mark) | [`game.enter`](../../engine/game.ts#L155-L226) [`triggers.interpret`](../../engine/triggers.ts#L67-L88) [`triggers.primitive`](../../engine/triggers.ts#L34-L65) |
+| 1 | 规则 6 复核失败记略过，成功才询问。接受后先播报，再按 (owner,6) 去重写本回合标记，各记一次 output。拒绝走 skip，不写标记。已进入的规则返回后，待本窗口处理完再关闭。 | [`phase`](effects.md#e-phase) [`bus.open`](effects.md#e-bus-open) [`bus.enter`](effects.md#e-bus-enter) [`bus.eval`](effects.md#e-bus-eval) [`bus.answer`](effects.md#e-bus-answer) [`logSkill`](effects.md#e-logSkill) [`bus.output`](effects.md#e-bus-output) [`bus.return`](effects.md#e-bus-return) [`bus.close`](effects.md#e-bus-close) | [decide](capabilities.md#c-decide) · [announce](capabilities.md#c-announce) · [mark](capabilities.md#c-mark) · [continue](capabilities.md#c-continue) | [`game.enter`](../../engine/game.ts#L155-L226) [`triggers.runFrame`](../../engine/triggers.ts#L90-L128) [`triggers.interpret`](../../engine/triggers.ts#L67-L88) [`triggers.primitive`](../../engine/triggers.ts#L34-L65) |
 | 2 | 规则 7 将查询值增加 1，在摸牌主体取数，不生成独立的额外摸牌任务。新回合重置标记。魂姿获得版另见 reyingzi。 | [`phaseBody`](effects.md#e-phaseBody) | [drawCount](capabilities.md#c-drawCount) · [expire](capabilities.md#c-expire) | [`game.phaseBody`](../../engine/game.ts#L228-L269) [`core.drawCount`](../../engine/ruleset/core.ts#L199-L201) [`core.modify`](../../engine/ruleset/core.ts#L157-L170) [`game.begin`](../../engine/game.ts#L75-L137) |
 
 <a id="s-fanjian"></a>
@@ -563,13 +563,13 @@
 - **时机**　单体杀进入目标处理，防具验证之前
 - **条件**　目标有流离且尚未 checkedRedirect。按每个候选代价预扣武器、坐骑后测距。
 - **费用与次数**　弃一张手牌或装备，可放弃。
-- **目标**　自己范围内满足 canDuel 的第三人，排除杀来源、自己和额外目标。实验桌排除 chosen，未 insist 时还排除原攻击者对候选的 barred。
-- **读取**　`u.actor` `u.extra` `u.checkedRedirect` `p.equipment` `p.hand`
+- **目标**　自己范围内满足 canDuel 的第三人，排除杀来源、自己和额外目标。实验桌仅在传入 chosen 时排除其中座位，未 insist 时还排除原攻击者对候选的 barred。
+- **读取**　`u.actor` `u.extra` `u.chosen` `u.insist` `u.checkedRedirect` `p.equipment` `p.hand`
 - **写入**　`p.hand` `p.equipment` `g.discardPile` `u.target` `u.checkedRedirect`
 
 | 步骤 | 执行与分支 | 相关 Effect | 能力 | 源码 |
 | --- | --- | --- | --- | --- |
-| 1 | 枚举支付牌与替代座位的合法组合。无组合直接继续，放弃以原目标、checkedRedirect=true 重入。 | [`target`](effects.md#e-target) | [range](capabilities.md#c-range) · [chooseCard](capabilities.md#c-chooseCard) · [chooseSeat](capabilities.md#c-chooseSeat) | [`use.beginTarget`](../../engine/use.ts#L192-L237) [`rules.attackRange`](../../engine/rules.ts#L111-L117) [`rules.distance`](../../engine/rules.ts#L170-L172) [`rules.canDuel`](../../engine/rules.ts#L84-L86) |
+| 1 | 枚举支付牌与替代座位的合法组合。无组合直接继续，放弃以原目标、checkedRedirect=true 重入。 | [`target`](effects.md#e-target) | [range](capabilities.md#c-range) · [chooseCard](capabilities.md#c-chooseCard) · [chooseSeat](capabilities.md#c-chooseSeat) | [`use.commit`](../../engine/use.ts#L59-L171) [`use.beginTarget`](../../engine/use.ts#L192-L237) [`rules.attackRange`](../../engine/rules.ts#L111-L117) [`rules.distance`](../../engine/rules.ts#L170-L172) [`rules.canDuel`](../../engine/rules.ts#L84-L86) [`vows.barred`](../../engine/abilities/vows.ts#L12-L16) |
 | 2 | 确认先弃牌再以替换目标和 checkedRedirect=true 重入 target，保留攻击者及原材料，新目标不再流离。 | [`logSkill`](effects.md#e-logSkill) [`discard`](effects.md#e-discard) [`target`](effects.md#e-target) | [discard](capabilities.md#c-discard) · [redirect](capabilities.md#c-redirect) | [`use.beginTarget`](../../engine/use.ts#L192-L237) [`effects.resolveEffect`](../../engine/effects.ts#L97-L347) |
 
 <a id="s-qianxun"></a>
@@ -606,7 +606,7 @@
 | 步骤 | 执行与分支 | 相关 Effect | 能力 | 源码 |
 | --- | --- | --- | --- | --- |
 | 1 | 手牌移出后长度为零时开窗。储存、装备不计手牌。批量换手以最终结果判断，不因中间临时清空而触发。 | [`bus.open`](effects.md#e-bus-open) | [listen](capabilities.md#c-listen) | [`zones.detach`](../../engine/zones.ts#L120-L158) [`payment.exchange`](../../engine/abilities/payment.ts#L57-L72) |
-| 2 | 规则 3 复核绑定和 actor，不额外复查此刻是否仍空手。接受播报并摸 1，拒绝结束。 | [`bus.enter`](effects.md#e-bus-enter) [`bus.answer`](effects.md#e-bus-answer) [`logSkill`](effects.md#e-logSkill) [`draw`](effects.md#e-draw) | [decide](capabilities.md#c-decide) · [announce](capabilities.md#c-announce) · [draw](capabilities.md#c-draw) | [`triggers.runFrame`](../../engine/triggers.ts#L90-L128) [`triggers.interpret`](../../engine/triggers.ts#L67-L88) [`triggers.primitive`](../../engine/triggers.ts#L34-L65) |
+| 2 | 规则 3 复核绑定和 actor，失败记略过，不另查此刻是否仍空手。接受后播报并摸 1，各记一次 output。拒绝走 skip，仍记 return。窗口内所有规则处理完才 close。 | [`bus.enter`](effects.md#e-bus-enter) [`bus.eval`](effects.md#e-bus-eval) [`bus.answer`](effects.md#e-bus-answer) [`logSkill`](effects.md#e-logSkill) [`draw`](effects.md#e-draw) [`bus.output`](effects.md#e-bus-output) [`bus.return`](effects.md#e-bus-return) [`bus.close`](effects.md#e-bus-close) | [decide](capabilities.md#c-decide) · [announce](capabilities.md#c-announce) · [draw](capabilities.md#c-draw) · [continue](capabilities.md#c-continue) | [`triggers.runFrame`](../../engine/triggers.ts#L90-L128) [`triggers.interpret`](../../engine/triggers.ts#L67-L88) [`triggers.primitive`](../../engine/triggers.ts#L34-L65) |
 
 <a id="s-jieyin"></a>
 
@@ -642,7 +642,7 @@
 | 步骤 | 执行与分支 | 相关 Effect | 能力 | 源码 |
 | --- | --- | --- | --- | --- |
 | 1 | 删去装备槽，宝物先清载荷，再投递离开装备区后。卸下未受压制的白银狮子且当时受伤，另压回复任务，先于该窗口结算。 | [`bus.open`](effects.md#e-bus-open) | [listen](capabilities.md#c-listen) · [equip](capabilities.md#c-equip) | [`zones.detach`](../../engine/zones.ts#L120-L158) [`triggers.dispatch`](../../engine/triggers.ts#L20-L23) |
-| 2 | 规则 4 每个窗口询问一次，接受则播报并摸 2。SP 孙尚香觉醒所得由 sk-3007 单独处理。 | [`bus.enter`](effects.md#e-bus-enter) [`bus.answer`](effects.md#e-bus-answer) [`logSkill`](effects.md#e-logSkill) [`draw`](effects.md#e-draw) | [decide](capabilities.md#c-decide) · [announce](capabilities.md#c-announce) · [draw](capabilities.md#c-draw) | [`triggers.runFrame`](../../engine/triggers.ts#L90-L128) [`triggers.interpret`](../../engine/triggers.ts#L67-L88) [`triggers.primitive`](../../engine/triggers.ts#L34-L65) |
+| 2 | 规则 4 复核失败记略过，通过则每个窗口询问一次。接受后播报并摸 2，各记一次 output。拒绝走 skip，仍记 return。窗口内所有规则处理完才 close。SP 孙尚香觉醒所得由 sk-3007 单独处理。 | [`bus.enter`](effects.md#e-bus-enter) [`bus.eval`](effects.md#e-bus-eval) [`bus.answer`](effects.md#e-bus-answer) [`logSkill`](effects.md#e-logSkill) [`draw`](effects.md#e-draw) [`bus.output`](effects.md#e-bus-output) [`bus.return`](effects.md#e-bus-return) [`bus.close`](effects.md#e-bus-close) | [decide](capabilities.md#c-decide) · [announce](capabilities.md#c-announce) · [draw](capabilities.md#c-draw) · [continue](capabilities.md#c-continue) | [`triggers.runFrame`](../../engine/triggers.ts#L90-L128) [`triggers.interpret`](../../engine/triggers.ts#L67-L88) [`triggers.primitive`](../../engine/triggers.ts#L34-L65) |
 
 <a id="s-jijiu"></a>
 
@@ -735,5 +735,5 @@
 
 | 步骤 | 执行与分支 | 相关 Effect | 能力 | 源码 |
 | --- | --- | --- | --- | --- |
-| 1 | 阶段主体先入栈，随后由时机投递规则 1，进入时复核拥有者。 | [`phase`](effects.md#e-phase) [`bus.open`](effects.md#e-bus-open) [`bus.enter`](effects.md#e-bus-enter) | [listen](capabilities.md#c-listen) · [check](capabilities.md#c-check) | [`game.enter`](../../engine/game.ts#L155-L226) [`zones.trace`](../../engine/zones.ts#L12-L16) [`triggers.dispatch`](../../engine/triggers.ts#L20-L23) |
-| 2 | 接受按先播报后摸 1 顺序执行，两次操作各有 output。拒绝直接返回并关窗。 | [`bus.eval`](effects.md#e-bus-eval) [`bus.answer`](effects.md#e-bus-answer) [`logSkill`](effects.md#e-logSkill) [`draw`](effects.md#e-draw) [`bus.output`](effects.md#e-bus-output) [`bus.return`](effects.md#e-bus-return) [`bus.close`](effects.md#e-bus-close) | [decide](capabilities.md#c-decide) · [announce](capabilities.md#c-announce) · [draw](capabilities.md#c-draw) · [continue](capabilities.md#c-continue) | [`triggers.interpret`](../../engine/triggers.ts#L67-L88) [`triggers.primitive`](../../engine/triggers.ts#L34-L65) [`triggers.runFrame`](../../engine/triggers.ts#L90-L128) |
+| 1 | 阶段主体先入栈，随后由时机投递规则 1。进入时复核拥有者，失败记略过，不询问也不排 return。 | [`phase`](effects.md#e-phase) [`bus.open`](effects.md#e-bus-open) [`bus.enter`](effects.md#e-bus-enter) | [listen](capabilities.md#c-listen) · [check](capabilities.md#c-check) | [`game.enter`](../../engine/game.ts#L155-L226) [`zones.trace`](../../engine/zones.ts#L12-L16) [`triggers.dispatch`](../../engine/triggers.ts#L20-L23) [`triggers.runFrame`](../../engine/triggers.ts#L90-L128) |
+| 2 | 接受后先播报再摸 1，两次操作各记一次 output。拒绝走 skip，仍记 return。窗口内所有规则处理完才 close。 | [`bus.eval`](effects.md#e-bus-eval) [`bus.answer`](effects.md#e-bus-answer) [`logSkill`](effects.md#e-logSkill) [`draw`](effects.md#e-draw) [`bus.output`](effects.md#e-bus-output) [`bus.return`](effects.md#e-bus-return) [`bus.close`](effects.md#e-bus-close) | [decide](capabilities.md#c-decide) · [announce](capabilities.md#c-announce) · [draw](capabilities.md#c-draw) · [continue](capabilities.md#c-continue) | [`triggers.interpret`](../../engine/triggers.ts#L67-L88) [`triggers.primitive`](../../engine/triggers.ts#L34-L65) [`triggers.runFrame`](../../engine/triggers.ts#L90-L128) |

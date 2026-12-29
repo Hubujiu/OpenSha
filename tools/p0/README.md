@@ -30,7 +30,7 @@ node tools/ci.mjs code
 
 | 字段 | 含义 |
 | --- | --- |
-| `heroes` | 产品、试用、探针和隔离实现分池。每个版本列出初始 printed 和该来源独有的 acquired 键。共用技能的其他授予路径见 grants。 |
+| `heroes` | 产品、试用、探针和隔离实现分池。每个版本列出初始 printed 和固定授予目标 acquired，后者可引用别将持有的同一执行键。获得者、临时授权与候选路径见 grants。 |
 | `skills` | id 为精确索引，runtimeKey 为实际持有键。owners 是原将或独有派生的来源。trigger、guard、cost、target、read、write 描述执行前提和关键状态。 |
 | `steps` | 每项技能按 1 起始编号。sources 可查 symbols 的文件和行范围。effects 既含触发入口，也含中间参数、同步处理和后续任务，具体控制流以 detail 为准。空数组表示该步没有单独列出的 Effect。 |
 | `origins` | 扩展技能事件绑定步骤。保留运行时 sourceId 与 branchId。两项均为短横线时，该路径没有带版本来源的技能事件。 |
@@ -46,7 +46,7 @@ node tools/ci.mjs code
 
 1. 以 [产品注册表](../../standard/product-heroes.ts)、[实验桌](../../standard/lab.ts)、[H108 版本表](../../engine/abilities/h108.ts) 与 [授权逻辑](../../engine/abilities/loadout.ts) 为准。注册身份分母与手写执行步骤分开维护。新增技能须接入对应定向用例。
 2. 在 [data](data) 的相应模块复核和更新路径。每一步依次记录源符号、Effect 引用、能力键和分支描述。前三列用空格分隔，直接路径无单列 Effect 用 `-`。保留空选代价、前后状态、支付时点、是否耗次、重新入栈及清理条件。步骤调整后重查事件指向。
-3. [inspect.mjs](inspect.mjs) 用 TypeChecker 展开别名、联合、交叉与多 kind 成员。只采集 advance 和 resolveEffect 的外层 e.kind 分派，处理共用 case。选择器按声明身份区分同名分支，委托 [selectors.mjs](selectors.mjs) 定位类型、构造与显式比较。构造位置和比较命中均是静态线索。动态转发、隐式 else、队列能否在特定场景抵达，仍须读宿主。
+3. [inspect.mjs](inspect.mjs) 用 TypeChecker 展开别名、联合、交叉与多 kind 成员。只采集 advance 和 resolveEffect 的外层 e.kind 分派，处理共用 case。选择器按声明身份区分同名分支，委托 [selectors.mjs](selectors.mjs) 定位类型、构造与显式比较。站点 role 中 type 表示声明，producer 表示构造，handler 表示选择字段比较，body 表示经复核的执行范围。缺少直接比较的路径须在 [indirect.mjs](data/indirect.mjs) 登记。比较与实际处理分离时可在 [shared.mjs](data/shared.mjs) 补充。两端源码片段须在分派器所调函数内各自匹配唯一一行。静态线索不保证队列能在特定场景抵达。
 4. 核对场景、语义和测试后再更新文档。只运行 `write` 会保留已有用例页，传入 JUnit 才更新该页。CI 会核对全部页面。不要只为消除摘要差异而重写文档。
 
 ```sh
