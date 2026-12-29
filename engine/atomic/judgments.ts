@@ -1,3 +1,4 @@
+import {suspend} from "./continuations.ts";
 import {announceSkill,applyFlag,discardOwned} from "./apply.ts";
 import {atom} from "./commands.ts";
 import type {Game,GameEvent,Player,Option} from "../model.ts";
@@ -61,7 +62,7 @@ export function payForTrial(g:Game,actor:number,seq:number,card:number,target:nu
   openJudgment(g,a,actor,target,card);
   applyFlag(g,atom.flag(pendingSeat(a,target)));
   announce(g,a,actor,a.judge[3]);
-  g.stack.push({kind:"judgeStart",judge:{actor:target,source:actor,reason:"paidJudgment",program:a.id}});
+  g.stack.push(suspend.judgeStart({actor:target,source:actor,reason:"paidJudgment",program:a.id}));
   discardOwned(g,p.seat,card);
   return true;
 }

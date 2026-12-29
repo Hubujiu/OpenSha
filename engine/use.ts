@@ -280,7 +280,7 @@ export function applyCard(g: Game, u: Use) {
     return;
   }
   if (u.judging) {
-    g.stack.push({ kind: "judgeStart", judge: { actor: t.seat, reason: "delay", use: u } });
+    g.stack.push(suspend.judgeStart({ actor: t.seat, reason: "delay", use: u }));
     return;
   }
   switch (e.kind) {

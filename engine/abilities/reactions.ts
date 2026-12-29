@@ -122,11 +122,11 @@ export function reaction(g:Game,e:TalentJob) {
       break;
     case "暴虐":
       if(g.players[e.target].life==="alive" && g.players[e.target].hp<g.players[e.target].maxHp)
-        offer(g,actor,name,[{kind:"judgeStart",judge:{actor,source:e.target,reason:"暴虐"}}]);
+        offer(g,actor,name,[suspend.judgeStart({actor,source:e.target,reason:"暴虐"})]);
       break;
     case "雷击":{
       const options=others(g,p).map(t=>targetOption(t,[show(actor,name),
-        {kind:"judgeStart",judge:{actor:t.seat,reason:"雷击",source:actor}}],p.team===t.team?-1:1));
+        suspend.judgeStart({actor:t.seat,reason:"雷击",source:actor})],p.team===t.team?-1:1));
       if(options.length)pick(g,actor,name,[...options,omit]);
       break;
     }

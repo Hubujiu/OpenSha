@@ -1,3 +1,4 @@
+import {suspend} from "../atomic/continuations.ts";
 import {atom} from "../atomic/commands.ts";
 /** The spent log is append-only. Derived skills can be reconstructed from
  * it and the initial loadout, without a second mutable set of powers. */
@@ -82,7 +83,7 @@ export function legacy(g:Game,e:Legacy) {
   const {actor,name}=e,p=g.players[actor];
   if(p.life!=="alive")return;
   switch(e.name){
-    case "屯田":offer(g,actor,name,[{kind:"judgeStart",judge:{actor,reason:"屯田"}}]);break;
+    case "屯田":offer(g,actor,name,[suspend.judgeStart({actor,reason:"屯田"})]);break;
     case "志继":{
       if(!eligible(p,name,0,p.hand.length))break;
       announce(g,actor,name);

@@ -1,4 +1,4 @@
-import {suspend} from "./atomic/continuations.ts";
+import {judgmentWindow,suspend,verifyRetrial} from "./atomic/continuations.ts";
 import {announceSkill,applyFlag,replaceProcessing} from "./atomic/apply.ts";
 import {atom} from "./atomic/commands.ts";
 import {retrial} from "./atomic/queries.ts";
@@ -44,6 +44,8 @@ export function transfer(g: Game, use: Use) {
 }
 
 export function startJudge(g: Game, judge: Judge) {
+  judgmentWindow(g,judge);
+  if(judge.use&&def(g,judge.use).effect.kind!=="delay")throw Error("Invalid delay");
   const revealed = reservePile(g,"judge",judge)[0]??null;
   if (revealed === null) {
     const replacement=finishImpact(g,judge,null);if(replacement)g.stack.push(replacement);
@@ -57,14 +59,15 @@ export function startJudge(g: Game, judge: Judge) {
     return;
   }
   if(judge.reason==="武魂" && g.fate)g.fate={...g.fate,card:revealed};
-  g.stack.push({ kind: "replaceJudge", judge, revealed, seats: seatOrder(g, g.turn.seat) });
+  g.stack.push(suspend.replaceJudge(judge,revealed,seatOrder(g,g.turn.seat)));
   trace(g, { point: "判定牌生效前", actor: judge.actor, card: revealed });
 }
 
 export function replaceJudge(g: Game, judge: Judge, revealed: CardId, seats: Seat[]) {
+  judgmentWindow(g,judge,revealed,seats);
   const [actor, ...rest] = seats;
   if (actor === undefined) {
-    g.stack.push({ kind: "judgeResult", judge, revealed });
+    g.stack.push(suspend.judgeResult(judge,revealed));
     return;
   }
   const p = g.players[actor];
@@ -77,12 +80,12 @@ export function replaceJudge(g: Game, judge: Judge, revealed: CardId, seats: Sea
     name?pool.filter(id=>isBlack(printed(g,p,id))):[];
   const obtain=first?first.value==="obtain":!!name;
   const ids=retrialCards(g,p,candidates);
-  const next: Effect = { kind: "replaceJudge", judge, revealed, seats: rest };
+  const next=suspend.replaceJudge(judge,revealed,rest);
   if (!ids.length) { g.stack.push(next); return; }
   const choices: Option[] = ids.map(card => ({
     card, label: g.scenario.cards[card].name,
-    steps: [{ kind: "swapJudge", actor, card, old: revealed, name, obtain,
-      ...(first?.announce?{queryId:first.id}:{}) }, { ...next, revealed: card }],
+    steps: [suspend.swapJudge(actor,card,revealed,name,obtain,first?.announce?first.id:undefined),
+      suspend.replaceJudge(judge,card,rest)],
   }));
   choices.push({ label: "不改判", priority: 1, steps: [next] });
   pick(g, actor, name + " · " + pip(g.scenario.cards[revealed]), choices);
@@ -99,6 +102,7 @@ export function swapJudge(g: Game, e: Extract<Effect, { kind: "swapJudge" }>) {
     origin={versionKey:query.versionKey,skillId:query.key.slice(query.versionKey.length+1),
       sourceId:"printed" as const,branchId:"retrial"};
   }
+  verifyRetrial(g,e);
   replaceProcessing(g,e.actor,e.old,e.card,e.obtain??false);
   replaceJudgment(g,e.old,e.card,e.actor);
   if(g.fate?.stage==="chosen" && g.fate.card===e.old)g.fate={...g.fate,card:e.card};
@@ -157,7 +161,7 @@ export function judgeResult(g: Game, judge: Judge, revealed: CardId) {
   }
   if (reason==="双雄" || branch?.before) g.stack.push(atom.claim(actor,revealed));
   trace(g, { point: "判定牌生效后", actor, card: revealed });
-  if(g.prompt){g.stack.push({kind:"judgeReward",actor,card:revealed});return}
+  if(g.prompt){g.stack.push(suspend.judgeReward(actor,revealed));return}
   judgeReward(g,actor,revealed);
 }
 export function judgeReward(g:Game,actor:number,revealed:CardId){

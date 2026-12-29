@@ -25,7 +25,7 @@ import {installEquipment,placeDelay,openDelay,moveBoardCard} from "../engine/ato
 import {checkPiles} from "../engine/ledger.ts";
 import {reservePile,placePile,gainMatching} from "../engine/atomic/pile.ts";
 import {put,release,selectField} from "../engine/atomic/attachments.ts";
-import {reservePrograms} from "../engine/skill-dsl/installed.ts";
+import {eventPrograms,interceptPrograms,reactionPrograms,judgmentPrograms,reservePrograms} from "../engine/skill-dsl/installed.ts";
 import {thirdAt} from "../tests/h3-third.ts";
 import {reserveUse,payReservedUse,enterProcessing,deliverOwned,finishProcessing} from "../engine/atomic/materials.ts";
 import {applyGift,applyTake,replaceProcessing,claimProcessing,discardOwned,debitOwned,recoverDiscard,enqueueTurn,writeRuleMark} from "../engine/atomic/apply.ts";
@@ -1102,4 +1102,98 @@ test("scheduled reveals, market claims and settlement recheck the actual zone be
     assert.throws(()=>lowerIntent([name,0,1,2]));
   }
   checkState(g);
+});
+
+test("a judgment only resumes its installed route, event cursor and original target",()=>{
+  const g=initial();
+  const {id}=judgmentPrograms.find(a=>a.judgmentRule==="paid");
+  const paid={actor:1,source:2,program:id,reason:"paidJudgment"};
+  const event=eventPrograms.find(a=>a.point==="beforeEvasion"&&a.blocks.some(b=>b.some(op=>op[0]==="judge")));
+  const block=event.blocks.findIndex(b=>b.some(op=>op[0]==="judge"));
+  const index=event.blocks[block].findIndex(op=>op[0]==="judge");
+  const attack={kind:"attack",source:3,target:1,card:3,nature:"normal",damage:1};
+  const cursor={id:event.id,block,index,actor:3,source:1,strike:attack};
+  const evt={reason:"event",actor:3,cursor,source:1,attack:structuredClone(attack)};
+  const reaction={reason:"reaction",actor:1,reaction:reactionPrograms.find(p=>p.on==="injuredPoint").id};
+  const intercept={reason:"intercept",actor:1,intercept:{
+    id:interceptPrograms.find(p=>p.timing==="replace").id,hit:atom.damage(1,2,1,"normal",false)}};
+  const delay={reason:"delay",actor:1,use:{actor:3,target:1,judging:true,card:2}};
+  const assist={kind:"assist",actor:0,checked:true,rest:[3,4],
+    request:{kind:"evade",actor:1,source:3,card:3,nature:"normal",damage:1,attack}};
+  const assisted={reason:"八卦阵",actor:0,assist};
+  for(const judge of [evt,paid,reaction,intercept,delay,{reason:"八卦阵",actor:1,attack},assisted]){
+    assert.deepEqual(suspend.judgeStart(judge),{kind:"judgeStart",judge});
+    const saved=JSON.parse(JSON.stringify(judge));
+    assert.deepEqual(suspend.replaceJudge(saved,14,[1,2]),{kind:"replaceJudge",judge:saved,revealed:14,seats:[1,2]});
+  }
+  for(const judge of [
+    {...paid,program:id+1000},{...paid,source:undefined},{...paid,reaction:reaction.reaction},
+    {...evt,actor:0},{...evt,source:0},{...evt,cursor:{...cursor,index:index+1}},
+    {...evt,attack:{...attack,damage:2}},{...evt,cursor:{...cursor,block:-1}},
+    {...reaction,reaction:id},{...intercept,actor:2},{...delay,actor:0},
+    {...delay,use:{...delay.use,judging:false}},{...delay,source:2},
+    {...assisted,attack},{...assisted,assist:{...assist,rest:[0]}},
+    {...assisted,assist:{...assist,request:{...assist.request,card:2}}},
+    {...assisted,assist:{...assist,checked:false}},{reason:"unknown",actor:1},
+  ]){
+    assert.throws(()=>suspend.judgeStart(judge));
+    unchanged(g,()=>resolveEffect(g,{kind:"judgeStart",judge}),/Invalid/);
+  }
+  unchanged(g,()=>resolveEffect(g,suspend.judgeStart(intercept)),/judgement provenance/);
+  unchanged(g,()=>resolveEffect(g,suspend.judgeStart(reaction)),/judgment reaction/);
+  unchanged(g,()=>resolveEffect(g,suspend.judgeStart(paid)),/initial judgment/);
+  const card=g.drawPile.at(-1);
+  g.pendingJudgment={program:id,target:1,owner:2,card:0,paid:4};
+  resolveEffect(g,suspend.judgeStart(paid));
+  assert.equal(g.pendingJudgment.card,card+1);
+  unchanged(g,()=>resolveEffect(g,suspend.judgeResult({...paid,source:0},card)),/judgment receipt/);
+  unchanged(g,()=>resolveEffect(g,suspend.judgeResult(evt,card)),/judgment receipt/);
+  unchanged(g,()=>resolveEffect(g,suspend.judgeResult(paid,g.drawPile.at(-1))),/judgment card/);
+});
+
+test("retrial passes a frozen clockwise suffix, replacing just the physical card",()=>{
+  const g=createGame(laboratory(["司马懿","张角","吕布","马超"]),324);
+  const judge={reason:"暴虐",actor:2},card=g.drawPile.at(-1);
+  g.prompt=null;
+  g.transfers=[];
+  const before=structuredClone(g);
+  resolveEffect(g,suspend.judgeStart(judge));
+  const frame=g.stack.pop();
+  assert.deepEqual(frame,suspend.replaceJudge(judge,card,[0,1,2,3]));
+  const seats=frame.seats.slice();
+  const stable=suspend.replaceJudge(judge,card,seats);
+  seats.shift();
+  assert.deepEqual(stable,frame);
+  for(const seq of [[0,2,1],[0,2,2],[4]]){
+    unchanged(g,()=>resolveEffect(g,{...frame,seats:seq}),/Invalid/);
+  }
+  resolveEffect(g,frame);
+  const choices=g.prompt.options;
+  const [pass]=choices.at(-1).steps;
+  const [swap,next]=choices[0].steps;
+  assert.deepEqual(pass,suspend.replaceJudge(judge,card,[1,2,3]));
+  assert.deepEqual(next,suspend.replaceJudge(judge,swap.card,[1,2,3]));
+  assert.deepEqual(swap,suspend.swapJudge(0,swap.card,card,swap.name,false));
+  for(const corrupt of [{name:""},{old:swap.card},{obtain:1}]){
+    unchanged(g,()=>resolveEffect(g,{...swap,...corrupt}),/Invalid retrial/);
+  }
+  assert.throws(()=>suspend.swapJudge(1,3,2,"answer",undefined,52),/Invalid retrial/);
+  g.prompt=null;
+  resolveEffect(g,swap);
+  assert.ok(g.discardPile.includes(card));
+  assert.ok(g.resolving.includes(swap.card));
+  unchanged(g,()=>resolveEffect(g,pass),/judgment card/);
+  resolveEffect(g,JSON.parse(JSON.stringify(next)));
+  assert.equal(g.prompt.actor,1);
+  const [take,rest]=g.prompt.options[0].steps;
+  assert.equal(take.obtain,true);
+  g.prompt=null;
+  resolveEffect(g,take);
+  assert.ok(g.players[1].hand.includes(swap.card));
+  assert.ok(g.resolving.includes(take.card));
+  assert.deepEqual(rest,suspend.replaceJudge(judge,take.card,[2,3]));
+  for(let i=0;i<3;i++)resolveEffect(g,i===0?rest:g.stack.pop());
+  assert.deepEqual(g.stack.at(-1),suspend.judgeResult(judge,take.card));
+  unchanged(g,()=>resolveEffect(g,suspend.judgeReward(2,card)));
+  checkPiles(before,g);
 });

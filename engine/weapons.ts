@@ -1,3 +1,4 @@
+import {suspend} from "./atomic/continuations.ts";
 import {atom} from "./atomic/commands.ts";
 import {prohibits} from "./atomic/queries.ts";
 import type { Attack, Effect, Game, Option } from "./model.ts";
@@ -48,7 +49,7 @@ export function defend(g: Game, a: Attack, allowArmor: boolean) {
       return;
     }
     pick(g, p.seat, "八卦阵", [
-      { label: "判定出闪", priority: 2, steps: [{ kind: "judgeStart", judge: { actor: p.seat, reason: "八卦阵", attack: a } }] },
+      { label: "判定出闪", priority: 2, steps: [suspend.judgeStart({ actor: p.seat, reason: "八卦阵", attack: a })] },
       { label: "放弃", steps: [{ kind: "evade", attack: a }] },
     ]);
   } else ask(g, request);

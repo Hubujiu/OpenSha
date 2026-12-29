@@ -164,7 +164,7 @@ function lower(g:Game,a:CompiledEvent,ctx:EventContext,body:EventBody,b:Binding=
       case "again":result.push({kind:"eventStart",id:a.id,actor});break;
       case "judge":{
         const cursor:EventCursor={...ctx,block:index,index:pc};
-        result.push({kind:"judgeStart",judge:{actor,reason:"event",cursor,source:ctx.source,attack:ctx.strike}});
+        result.push(suspend.judgeStart({actor,reason:"event",cursor,source:ctx.source,attack:ctx.strike}));
         break;
       }
       case "resolveStrike":

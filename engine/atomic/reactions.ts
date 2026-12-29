@@ -1,3 +1,4 @@
+import {suspend} from "./continuations.ts";
 import {announceSkill,applyDraw,applyFlag} from "./apply.ts";
 import {atom} from "./commands.ts";
 import type {Game,GameEvent,Option,Player,Use} from "../model.ts";
@@ -89,7 +90,7 @@ function checkPoint(g:Game,p:Player,a:Test,event:GameEvent,accept?:boolean){
   if(accept){
     announce(g,actor,a,a.check[2]);
     if(g.drawPile.length||g.discardPile.length)
-      g.stack.push({kind:"judgeStart",judge:{actor,reason:"reaction",reaction:a.id}});
+      g.stack.push(suspend.judgeStart({actor,reason:"reaction",reaction:a.id}));
   }
 }
 export function finishTest(g:Game,actor:number,id:number,card:number){

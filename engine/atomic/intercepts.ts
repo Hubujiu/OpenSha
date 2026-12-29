@@ -1,4 +1,4 @@
-import {suspend} from "./continuations.ts";
+import {replacementProgram,suspend} from "./continuations.ts";
 import {announceSkill,applyDraw,discardOwned} from "./apply.ts";
 import {atom} from "./commands.ts";
 import {catalogHero} from "../../content/hero-catalog.ts";
@@ -121,7 +121,7 @@ export function runImpact(g:Game,e:ImpactStep){
   if(a.timing==="replace"){
     if(e.stage!=="start")throw Error("Wrong judgement stage");
     announce(g,h.source,a,a.body[1]);
-    g.stack.push({kind:"judgeStart",judge:{reason:"intercept",actor:h.source,intercept:{id:a.id,hit:h}}});
+    g.stack.push(suspend.judgeStart({reason:"intercept",actor:h.source,intercept:{id:a.id,hit:h}}));
     return;
   }
   if(e.stage==="bill"){
@@ -145,10 +145,7 @@ export function replaceVerdict(test:InterceptAt<"replace">["body"][2],suit:strin
 export function finishImpact(g:Game,j:Judge,revealed:number|null):Effect|undefined{
   if(j.reason!=="intercept")return;
   if(!j.intercept)throw Error("Missing judgement program");
-  const {id,hit}=j.intercept,a=interceptById(id);
-  if(a.timing!=="replace"||hit.source!==j.actor||g.players[j.actor]?.general?.versionKey!==a.versionKey||
-    a.when.includes("slash")&&!hit.slash||a.when.includes("direct")&&hit.propagated||
-    a.when.includes("useFrame")&&hit.card===undefined)throw Error("Invalid judgement provenance");
+  const {hit}=j.intercept,a=replacementProgram(g,j);
   if(replaceVerdict(a.body[2],revealed===null?null:printed(g,g.players[j.actor],revealed).suit))
     return atom[a.body[3][0]](hit.target,a.body[3][2]);
   return suspend.applyDamage(hit,"replace");

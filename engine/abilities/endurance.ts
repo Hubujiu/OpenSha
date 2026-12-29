@@ -1,3 +1,4 @@
+import {suspend} from "../atomic/continuations.ts";
 import {applyFlag} from "../atomic/apply.ts";
 import {atom} from "../atomic/commands.ts";
 import type { CardId,Seat } from "../cards.ts";
@@ -49,10 +50,10 @@ export function offerRetrial(g:Game,p:Player,judge:Judge,revealed:CardId,seats:S
   if(!ready(p))return false;
   const actor=p.seat,ids=retrialCards(g,p,[...owned(p),...p.storage]);
   if(!ids.length)return false;
-  const next:Effect={kind:"replaceJudge",judge,revealed,seats};
+  const next=suspend.replaceJudge(judge,revealed,seats);
   const name=playName("鬼才");
   const opts=ids.map((card):Option=>({
-    card,label:label(g,card),steps:[commit(actor,"鬼才"),{kind:"swapJudge",actor,card,old:revealed,name},{...next,revealed:card}],
+    card,label:label(g,card),steps:[commit(actor,"鬼才"),suspend.swapJudge(actor,card,revealed,name),suspend.replaceJudge(judge,card,seats)],
   }));
   pick(g,actor,name+" · "+label(g,revealed),[...opts,{label:"不改判",priority:1,steps:[next]}]);
   return true;

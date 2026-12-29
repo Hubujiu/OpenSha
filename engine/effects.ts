@@ -1,4 +1,4 @@
-import {damageWindow,nextRescuer,verifyReveal} from "./atomic/continuations.ts";
+import {damageWindow,judgmentWindow,nextRescuer,suspend,verifyReveal} from "./atomic/continuations.ts";
 import {discardRefund} from "./atomic/refunds.ts";
 import {atom} from "./atomic/commands.ts";
 import {applyDraw,applyHeal,applyLoss,applyFlag,applyGift,applyTake,canOpenDuel,openDamage,claimProcessing,discardOwned,announceSkill} from "./atomic/apply.ts";
@@ -96,7 +96,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "matching": matching(g,e);break;
     case "sentence":
       g.fate={owner:e.actor,target:e.target,stage:"chosen",card:null};
-      g.stack.push({kind:"judgeStart",judge:{actor:e.target,reason:"武魂"}});
+      g.stack.push(suspend.judgeStart({actor:e.target,reason:"武魂"}));
       fall(g,g.players[e.actor],e.source);
       break;
     case "execution":
@@ -170,6 +170,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "swapJudge": swapJudge(g, e); break;
     case "judgeReward": judgeReward(g,e.actor,e.card);break;
     case "judgeResult":
+      judgmentWindow(g,e.judge,e.revealed);
       if(e.judge.reason==="paidJudgment")resolveTrial(g,e.judge.actor,e.revealed,e.judge.program);
       if(e.judge.reason==="reaction")finishTest(g,e.judge.actor,e.judge.reaction!,e.revealed);
       judgeResult(g, e.judge, e.revealed); break;

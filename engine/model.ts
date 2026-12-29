@@ -167,7 +167,10 @@ export type Timing = typeof ruleTimings[number];
 export type Trace = { point: Timing; actor: Seat; target?: Seat | null; card?: CardId; as?: string;
   amount?: number; nature?: Nature };
 export type Option = { label: string; card?: CardId; target?: Seat; cell?:number; priority?: number; steps: Effect[] };
-export type Judge = { actor: Seat; program?:number; reason: "paidJudgment" | "intercept" | "reaction" | "delay" | "武魂" | "悲歌" | "双雄" | "屯田" | "八卦阵" | "event" | "暴虐" | "雷击";
+// Saved training games encode these unresolved judgments by display name.
+// Installed programs use their numeric identity and continuation instead.
+export const legacyJudgments=Object.freeze(["武魂","悲歌","双雄","屯田","暴虐","雷击"] as const);
+export type Judge = { actor: Seat; program?:number; reason: "paidJudgment" | "intercept" | "reaction" | "delay" | "八卦阵" | "event" | typeof legacyJudgments[number];
   reaction?:number; cursor?:import("./atomic/events.ts").EventCursor; use?: Use; attack?: Attack; source?: Seat; assist?: Assist; intercept?:{id:number;hit:DamageEffect} };
 export type Attack = { kind: "attack"; source: Seat; target: Seat; card: CardId; damage: number; nature: Nature;
   strikeId?:number;

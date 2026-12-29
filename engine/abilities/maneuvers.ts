@@ -1,3 +1,4 @@
+import {suspend} from "../atomic/continuations.ts";
 import {atom} from "../atomic/commands.ts";
 import {prohibits} from "../atomic/queries.ts";
 /** Optional replacements offered before the phase clock advances.
@@ -126,7 +127,7 @@ export function maneuver(g:Game,e:Maneuver){
       if(!has(p,e.name) || g.players[e.target].life!=="alive")break;
       const opts:Option[]=owned(p).map(card=>({card,label:label(g,card),
         priority:p.team===g.players[e.target].team?1:-1,steps:[show(actor,name),discardOne(actor,card),
-          {kind:"judgeStart",judge:{reason:"悲歌",actor:e.target,source:e.source??undefined}}]}));
+          suspend.judgeStart({reason:"悲歌",actor:e.target,source:e.source??undefined})]}));
       if(opts.length)pick(g,actor,"悲歌 · "+publicName(g.players[e.target]),[...opts,omit]);
       break;
     }

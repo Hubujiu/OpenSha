@@ -51,7 +51,7 @@ export function assist(g: Game, q: Assist) {
   if (request.kind === "evade" && !q.checked && item(g, g.players[actor], "armor") === "八卦阵") {
     const checked = { ...q, checked: true };
     pick(g, actor, (recruitRule(g,request)?.key??"协助")+" · 八卦阵", [
-      { label: "判定出闪", priority: 1, steps: [{ kind: "judgeStart", judge: { actor, reason: "八卦阵", assist: checked } }] },
+      { label: "判定出闪", priority: 1, steps: [suspend.judgeStart({ actor, reason: "八卦阵", assist: checked })] },
       { label: "放弃判定", steps: [checked] },
     ]);
   } else ask(g, q);

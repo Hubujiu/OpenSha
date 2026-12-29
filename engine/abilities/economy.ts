@@ -1,3 +1,4 @@
+import {suspend} from "../atomic/continuations.ts";
 import {applyHeal,claimProcessing,recoverDiscard} from "../atomic/apply.ts";
 import {atom} from "../atomic/commands.ts";
 import { gather } from "./inspection.ts";
@@ -41,7 +42,7 @@ export function specialDraw(g:Game,p:Player){
   if(has(p,"双雄")){
     pick(g,actor,"双雄",[
       {label:"判定并获得判定牌",priority:p.hand.length>=3?1:-1,
-        steps:[show(actor,"双雄"),{kind:"judgeStart",judge:{actor,reason:"双雄"}}]},
+        steps:[show(actor,"双雄"),suspend.judgeStart({actor,reason:"双雄"})]},
       {label:"正常摸牌",steps:[drawN(actor,drawCount(g))]},
     ]);
     return true;

@@ -1,3 +1,4 @@
+import {suspend} from "./atomic/continuations.ts";
 import {hostStatus} from "./atomic/status-boundaries.ts";
 import {requireResult} from "./atomic/projection.ts";
 import {atom} from "./atomic/commands.ts";
@@ -230,7 +231,7 @@ function phaseBody(g: Game, phase: Phase) {
       break;
     case "judge":
       // The most recently attached delayed card resolves first.
-      for (const { card } of p.delays) g.stack.push({ kind: "judge", card });
+      for (const { card } of p.delays) g.stack.push(suspend.judge(card));
       openClearing(g);
       break;
     case "draw": {
