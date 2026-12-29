@@ -162,6 +162,10 @@ node tools/skill-materials/verify.mjs ../bwiki-audit
 node tools/skill-materials/verify.mjs ../bwiki-audit --require-analysis
 ```
 
+`evidence.json` 中的 `coverage` 统计所有版本，包括未关联规则。每种原子能力分别记录整段词法匹配的版本数 `lexical`、存在分句证据的版本数 `witnessed` 和有该项模型选择的版本数 `selected`。每版每个标签只计一次。校验器从材料、分句坐标和已检查选择重新计算八个维度的计数、标签计数和待核标记。某版有多个标记时只在 `flaggedVersions` 计一次。
+
+`lexicalOnlyVersions` 记录至少一项词法匹配没有独立分句支持的版本。这些匹配不能作为审核结果引用。`withoutSelectedTrigger` 单列未选出触发时机的版本，其中包括六经的静态分类、愁醴的游戏外牌说明和界小乔红颜的国战第二版花色替代规则。原子能力标记为零缺项也不能消除来源歧义或时序疑点。例如[界曹真司敌修订 43293](https://wiki.biligame.com/msgs/index.php?oldid=43293)的旧版保留 `contradiction` 待核标记，仍需人工判读。
+
 每条技能的 `index` 给出各候选标签可引用的分句序号。整段词法检索可能跨句命中候选，模型只能选择有独立分句证据的标签。`evidence.json` 只保留决策、来源标识、模型与策略指纹。公有校验器复算条目集合、身份、分句坐标和各文件摘要。原文是否对应这些坐标需用相同修订的私有来源复建核对。对原文为「未知」等占位内容的版本，保留来源和缺口 `source-unavailable`，不发送分析请求。采集未完成、分析缺项或存在 `unmapped` 时，发布命令返回 2，严格的 `--require-analysis` 也会失败。即使三类检查都通过，候选机制仍需规则复核与独立的运行时准入。
 
 绝响的修订 38073 和谋黄月英集智的修订 25890 分别在版本栏填入了武将名、历史标签。两处仅按精确页面、修订及字段布局恢复明确存在的经典描述，记录 `declaredVersion`，保留其他历史模板的独立身份。

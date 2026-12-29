@@ -1,6 +1,42 @@
-import {checkPublished,checkIndex,fingerprint,unavailable} from './evidence.mjs';
+import {vocabulary,auditFlags,checkPublished,checkIndex,fingerprint,unavailable} from './evidence.mjs';
 import {allMaterials} from './unlinked.mjs';
 import {model,policy,pilotPolicy} from './review.mjs';
+
+// Count each version at most once per label. Whole-rule matching may span
+// sentence boundaries, whereas selection requires a witnessed clause.
+// Neither count is a claim that the runtime implements the operation.
+export function mechanismCoverage(rows,analyzed){
+  const dimensions=Object.fromEntries(Object.keys(vocabulary).map(k=>[k,{offered:0,selected:0}]));
+  const atoms=Object.fromEntries(vocabulary.atom.map(k=>[k,{lexical:0,witnessed:0,selected:0}]));
+  const flags=Object.fromEntries(auditFlags.map(k=>[k,0]));
+  let lexicalOnlyVersions=0,flaggedVersions=0;
+  for(const skill of rows){
+    checkIndex(skill.index);
+    const offered=new Set();
+    let lexicalOnly=false;
+    for(const k of skill.requirements.capabilityTags){
+      if(!Object.hasOwn(atoms,k))throw Error('Unknown lexical operation');
+      atoms[k].lexical++;
+      if(!Object.hasOwn(skill.index.labels,'atom.'+k))lexicalOnly=true;
+    }
+    if(lexicalOnly)lexicalOnlyVersions++;
+    for(const code of Object.keys(skill.index.labels)){
+      const scope=code.slice(0,code.indexOf('.'));
+      offered.add(scope);
+      if(scope==='atom')atoms[code.slice(5)].witnessed++;
+    }
+    for(const scope of offered)dimensions[scope].offered++;
+  }
+  for(const row of analyzed){
+    if(row.flags.length)flaggedVersions++;
+    for(const flag of row.flags)flags[flag]++;
+    for(const [scope,terms] of Object.entries(row.facts))if(terms.length)dimensions[scope].selected++;
+    for(const [label] of row.facts.atom)atoms[label].selected++;
+  }
+  for(const {lexical,witnessed,selected} of Object.values(atoms))
+    if(selected>witnessed||witnessed>lexical)throw Error('Inconsistent operation coverage');
+  return {lexicalOnlyVersions,flaggedVersions,flags,dimensions,atoms};
+}
 
 export function reportFor(snapshot,result){
   const rows=allMaterials(snapshot);
@@ -22,7 +58,8 @@ export function reportFor(snapshot,result){
   if(checked.size!==byId.size)throw Error('Incomplete analysis accounting');
   const inventory=fingerprint(JSON.stringify(rows.map(s=>[s.id,s.source.revisionId,s.ruleFingerprint])));
   return {schema:1,sourceStatus:snapshot.manifest.status,inventory,model:result.model,policy:result.policy,policies:result.policies,
-    admission:'material-only',reviewStatus:'unreviewed',total:checked.size,analyzed:result.analyzed,missing:result.missing};
+    admission:'material-only',reviewStatus:'unreviewed',total:checked.size,coverage:mechanismCoverage(rows,result.analyzed),
+    analyzed:result.analyzed,missing:result.missing};
 }
 
 export function verifyReport(snapshot,report){

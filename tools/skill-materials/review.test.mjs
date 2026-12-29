@@ -385,3 +385,22 @@ test('source-specific missing operations need independent, positive witnesses',(
   for(const code of ['condition.overflow','atom.resource.overflow','atom.query.healthDelta',
     'atom.usage.increase','atom.rule.increaseHandLimit'])assert(overflow.includes(code),code);
 });
+
+test('whole-rule lexical hits remain distinguishable from evidenced and selected operations',async t=>{
+  const {inputs,snapshot}=fixture('当你使用技能时，若为首次。然后你摸两张牌。');
+  const row=inputs[0];
+  // The older whole-rule pattern can cross the full stop. Neither the
+  // model nor the public report may cite that match as a witnessed use.
+  assert(row.skill.requirements.capabilityTags.includes('card.use'));
+  assert(!row.terms.some(x=>x.key==='card.use'));
+  const result=await review(inputs,{work:dir(t),send:true,transport:mock});
+  const report=reportFor(snapshot,result);
+  const {atoms,dimensions,lexicalOnlyVersions}=report.coverage;
+  assert.deepEqual(atoms['card.use'],{lexical:1,witnessed:0,selected:0});
+  assert.deepEqual(atoms['card.draw'],{lexical:1,witnessed:1,selected:1});
+  assert.equal(lexicalOnlyVersions,1);
+  assert.deepEqual(dimensions.atom,{offered:1,selected:1});
+  assert.equal(verifyReport(snapshot,report).analyzed,1);
+  atoms['card.use'].selected++;
+  assert.throws(()=>verifyReport(snapshot,report),/inventory or status/);
+});

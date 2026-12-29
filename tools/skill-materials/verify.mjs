@@ -144,7 +144,12 @@ export async function verifySnapshot(directory, {requireComplete = false, requir
     const hash=manifest.artifacts['evidence.json'];
     if(hash.sha256!==createHash('sha256').update(body).digest('hex')||hash.bytes!==body.length)
       throw Error('Analysis artifact mismatch');
-    analysis=verifyReport({...data,manifest},JSON.parse(body));
+    const report=JSON.parse(body);
+    const verified=verifyReport({...data,manifest},report);
+    const {flaggedVersions,flags,lexicalOnlyVersions,dimensions,atoms}=report.coverage;
+    analysis={...verified,flaggedVersions,flags,lexicalOnlyVersions,
+      withoutSelectedTrigger:verified.analyzed-dimensions.trigger.selected,
+      distinctSelectedAtoms:Object.values(atoms).filter(row=>row.selected).length};
   }
   if(requireAnalysis&&(!analysis||analysis.missing||analysis.unmapped||!analysis.total||manifest.status!=='complete'))
     throw Error('Incomplete analysis or acquisition');

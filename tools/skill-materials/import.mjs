@@ -157,7 +157,7 @@ export async function saveSnapshot(output, snapshot) {
   if(snapshot.evidence){
     verifyReport(snapshot,snapshot.evidence);
     const {analyzed,missing,...info}=snapshot.evidence;
-    data.evidence=JSON.stringify(info).slice(0,-1)+',\n"analyzed":'+lines(analyzed)+',\n"missing":'+lines(missing)+'}\n';
+    data.evidence=JSON.stringify(info,null,2).slice(0,-2)+',\n"analyzed":'+lines(analyzed)+',\n"missing":'+lines(missing)+'}\n';
   }
   const manifest = {...snapshot.manifest, artifacts: Object.fromEntries(Object.entries(data).map(([name, text]) => [
     `${name}.json`, {sha256: createHash('sha256').update(text).digest('hex'), bytes: Buffer.byteLength(text)},

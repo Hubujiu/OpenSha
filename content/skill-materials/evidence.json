@@ -1,4 +1,635 @@
-{"schema":1,"sourceStatus":"incomplete","inventory":"e80e4b1290b51b83b7f5b776750cd06402bcf36683d6ede5f4b471cecea58743","model":"gpt-4.1-mini-2025-04-14","policy":"7f70b9f533a3bdcf788e0031b65320a25543292c9adef56f80ce3289d0d51750","policies":["7f70b9f533a3bdcf788e0031b65320a25543292c9adef56f80ce3289d0d51750","bf7acc9124b6d3b3a7a66205e4ba238484b41ba16d7d951d6789f9d2f33f6e31"],"admission":"material-only","reviewStatus":"unreviewed","total":2550,
+{
+  "schema": 1,
+  "sourceStatus": "incomplete",
+  "inventory": "e80e4b1290b51b83b7f5b776750cd06402bcf36683d6ede5f4b471cecea58743",
+  "model": "gpt-4.1-mini-2025-04-14",
+  "policy": "7f70b9f533a3bdcf788e0031b65320a25543292c9adef56f80ce3289d0d51750",
+  "policies": [
+    "7f70b9f533a3bdcf788e0031b65320a25543292c9adef56f80ce3289d0d51750",
+    "bf7acc9124b6d3b3a7a66205e4ba238484b41ba16d7d951d6789f9d2f33f6e31"
+  ],
+  "admission": "material-only",
+  "reviewStatus": "unreviewed",
+  "total": 2550,
+  "coverage": {
+    "lexicalOnlyVersions": 88,
+    "flaggedVersions": 36,
+    "flags": {
+      "ambiguous": 4,
+      "externalSkill": 7,
+      "unmapped": 0,
+      "numeric": 9,
+      "ordering": 14,
+      "exception": 1,
+      "contradiction": 1
+    },
+    "dimensions": {
+      "trigger": {
+        "offered": 2546,
+        "selected": 2546
+      },
+      "condition": {
+        "offered": 2548,
+        "selected": 2547
+      },
+      "target": {
+        "offered": 2549,
+        "selected": 2549
+      },
+      "cost": {
+        "offered": 1711,
+        "selected": 1687
+      },
+      "state": {
+        "offered": 2339,
+        "selected": 2337
+      },
+      "choice": {
+        "offered": 2333,
+        "selected": 2329
+      },
+      "timing": {
+        "offered": 2412,
+        "selected": 2412
+      },
+      "atom": {
+        "offered": 2549,
+        "selected": 2549
+      }
+    },
+    "atoms": {
+      "card.draw": {
+        "lexical": 905,
+        "witnessed": 905,
+        "selected": 897
+      },
+      "card.move": {
+        "lexical": 884,
+        "witnessed": 851,
+        "selected": 845
+      },
+      "card.discard": {
+        "lexical": 726,
+        "witnessed": 726,
+        "selected": 715
+      },
+      "card.viewAs": {
+        "lexical": 229,
+        "witnessed": 225,
+        "selected": 222
+      },
+      "card.use": {
+        "lexical": 994,
+        "witnessed": 962,
+        "selected": 942
+      },
+      "card.respond": {
+        "lexical": 290,
+        "witnessed": 290,
+        "selected": 280
+      },
+      "card.reveal": {
+        "lexical": 181,
+        "witnessed": 181,
+        "selected": 178
+      },
+      "card.inspect": {
+        "lexical": 86,
+        "witnessed": 86,
+        "selected": 86
+      },
+      "card.deckOrder": {
+        "lexical": 129,
+        "witnessed": 129,
+        "selected": 126
+      },
+      "card.search": {
+        "lexical": 128,
+        "witnessed": 126,
+        "selected": 124
+      },
+      "card.shuffle": {
+        "lexical": 3,
+        "witnessed": 3,
+        "selected": 3
+      },
+      "card.discardHand": {
+        "lexical": 12,
+        "witnessed": 12,
+        "selected": 12
+      },
+      "card.distributeAttached": {
+        "lexical": 3,
+        "witnessed": 3,
+        "selected": 3
+      },
+      "card.enterDiscard": {
+        "lexical": 83,
+        "witnessed": 83,
+        "selected": 83
+      },
+      "card.searchDiscard": {
+        "lexical": 32,
+        "witnessed": 32,
+        "selected": 32
+      },
+      "card.classify": {
+        "lexical": 27,
+        "witnessed": 27,
+        "selected": 27
+      },
+      "health.damage": {
+        "lexical": 793,
+        "witnessed": 793,
+        "selected": 758
+      },
+      "health.lose": {
+        "lexical": 208,
+        "witnessed": 208,
+        "selected": 206
+      },
+      "health.recover": {
+        "lexical": 245,
+        "witnessed": 245,
+        "selected": 245
+      },
+      "health.max": {
+        "lexical": 177,
+        "witnessed": 177,
+        "selected": 175
+      },
+      "armor.gain": {
+        "lexical": 21,
+        "witnessed": 21,
+        "selected": 21
+      },
+      "armor.lose": {
+        "lexical": 4,
+        "witnessed": 4,
+        "selected": 4
+      },
+      "resource.gain": {
+        "lexical": 24,
+        "witnessed": 24,
+        "selected": 24
+      },
+      "resource.spend": {
+        "lexical": 23,
+        "witnessed": 23,
+        "selected": 23
+      },
+      "resource.limit": {
+        "lexical": 5,
+        "witnessed": 5,
+        "selected": 5
+      },
+      "resource.overflow": {
+        "lexical": 1,
+        "witnessed": 1,
+        "selected": 1
+      },
+      "query.healthFloor": {
+        "lexical": 3,
+        "witnessed": 3,
+        "selected": 3
+      },
+      "query.healthDelta": {
+        "lexical": 1,
+        "witnessed": 1,
+        "selected": 1
+      },
+      "resource.query": {
+        "lexical": 19,
+        "witnessed": 19,
+        "selected": 19
+      },
+      "mark.write": {
+        "lexical": 324,
+        "witnessed": 324,
+        "selected": 317
+      },
+      "skill.acquire": {
+        "lexical": 190,
+        "witnessed": 178,
+        "selected": 174
+      },
+      "skill.disable": {
+        "lexical": 89,
+        "witnessed": 86,
+        "selected": 85
+      },
+      "rule.modify": {
+        "lexical": 343,
+        "witnessed": 343,
+        "selected": 335
+      },
+      "usage.spent": {
+        "lexical": 20,
+        "witnessed": 20,
+        "selected": 19
+      },
+      "usage.limit": {
+        "lexical": 880,
+        "witnessed": 880,
+        "selected": 866
+      },
+      "phase.control": {
+        "lexical": 177,
+        "witnessed": 177,
+        "selected": 175
+      },
+      "turn.interrupt": {
+        "lexical": 1,
+        "witnessed": 1,
+        "selected": 1
+      },
+      "turn.extra": {
+        "lexical": 42,
+        "witnessed": 41,
+        "selected": 41
+      },
+      "event.cancel": {
+        "lexical": 145,
+        "witnessed": 144,
+        "selected": 142
+      },
+      "event.replace": {
+        "lexical": 129,
+        "witnessed": 129,
+        "selected": 127
+      },
+      "choice.request": {
+        "lexical": 2041,
+        "witnessed": 2041,
+        "selected": 2016
+      },
+      "choice.simultaneous": {
+        "lexical": 27,
+        "witnessed": 25,
+        "selected": 25
+      },
+      "response.delegate": {
+        "lexical": 40,
+        "witnessed": 40,
+        "selected": 40
+      },
+      "judgement.resolve": {
+        "lexical": 110,
+        "witnessed": 110,
+        "selected": 110
+      },
+      "judgement.replace": {
+        "lexical": 5,
+        "witnessed": 5,
+        "selected": 5
+      },
+      "contest.pindian": {
+        "lexical": 70,
+        "witnessed": 70,
+        "selected": 70
+      },
+      "status.chain": {
+        "lexical": 52,
+        "witnessed": 52,
+        "selected": 49
+      },
+      "status.turnOver": {
+        "lexical": 51,
+        "witnessed": 51,
+        "selected": 50
+      },
+      "relation.distance": {
+        "lexical": 368,
+        "witnessed": 368,
+        "selected": 361
+      },
+      "relation.seat": {
+        "lexical": 10,
+        "witnessed": 10,
+        "selected": 10
+      },
+      "character.transform": {
+        "lexical": 2,
+        "witnessed": 2,
+        "selected": 2
+      },
+      "mission.state": {
+        "lexical": 98,
+        "witnessed": 98,
+        "selected": 80
+      },
+      "history.query": {
+        "lexical": 166,
+        "witnessed": 165,
+        "selected": 164
+      },
+      "zone.disableJudgement": {
+        "lexical": 3,
+        "witnessed": 3,
+        "selected": 3
+      },
+      "zone.disableEquipment": {
+        "lexical": 4,
+        "witnessed": 4,
+        "selected": 4
+      },
+      "card.blockHand": {
+        "lexical": 3,
+        "witnessed": 3,
+        "selected": 3
+      },
+      "rule.ignoreArmor": {
+        "lexical": 9,
+        "witnessed": 9,
+        "selected": 9
+      },
+      "rule.unlimitedDistance": {
+        "lexical": 86,
+        "witnessed": 86,
+        "selected": 86
+      },
+      "usage.increase": {
+        "lexical": 25,
+        "witnessed": 25,
+        "selected": 25
+      },
+      "rule.unlimitedTarget": {
+        "lexical": 5,
+        "witnessed": 5,
+        "selected": 5
+      },
+      "equipment.slot": {
+        "lexical": 22,
+        "witnessed": 22,
+        "selected": 21
+      },
+      "card.remove": {
+        "lexical": 8,
+        "witnessed": 8,
+        "selected": 8
+      },
+      "card.relabel": {
+        "lexical": 21,
+        "witnessed": 21,
+        "selected": 21
+      },
+      "query.handLimit": {
+        "lexical": 131,
+        "witnessed": 131,
+        "selected": 127
+      },
+      "query.wounded": {
+        "lexical": 1,
+        "witnessed": 1,
+        "selected": 1
+      },
+      "skill.virtual": {
+        "lexical": 31,
+        "witnessed": 31,
+        "selected": 30
+      },
+      "card.introduce": {
+        "lexical": 23,
+        "witnessed": 23,
+        "selected": 23
+      },
+      "equipment.virtual": {
+        "lexical": 8,
+        "witnessed": 8,
+        "selected": 8
+      },
+      "skill.modify": {
+        "lexical": 18,
+        "witnessed": 18,
+        "selected": 18
+      },
+      "relation.ally": {
+        "lexical": 12,
+        "witnessed": 12,
+        "selected": 12
+      },
+      "choice.predict": {
+        "lexical": 3,
+        "witnessed": 3,
+        "selected": 3
+      },
+      "skill.repeat": {
+        "lexical": 4,
+        "witnessed": 4,
+        "selected": 4
+      },
+      "skill.amplify": {
+        "lexical": 1,
+        "witnessed": 1,
+        "selected": 1
+      },
+      "rule.increaseHandLimit": {
+        "lexical": 1,
+        "witnessed": 1,
+        "selected": 1
+      },
+      "card.repeatResolution": {
+        "lexical": 6,
+        "witnessed": 6,
+        "selected": 6
+      },
+      "card.gainNamed": {
+        "lexical": 16,
+        "witnessed": 16,
+        "selected": 16
+      },
+      "damage.adjustChain": {
+        "lexical": 3,
+        "witnessed": 3,
+        "selected": 3
+      },
+      "health.set": {
+        "lexical": 23,
+        "witnessed": 23,
+        "selected": 23
+      },
+      "character.removeDeputy": {
+        "lexical": 4,
+        "witnessed": 4,
+        "selected": 4
+      },
+      "status.restore": {
+        "lexical": 11,
+        "witnessed": 11,
+        "selected": 11
+      },
+      "query.forceRange": {
+        "lexical": 7,
+        "witnessed": 7,
+        "selected": 7
+      },
+      "choice.requireWhen": {
+        "lexical": 1,
+        "witnessed": 1,
+        "selected": 1
+      },
+      "query.formation": {
+        "lexical": 6,
+        "witnessed": 6,
+        "selected": 6
+      },
+      "character.conceal": {
+        "lexical": 1,
+        "witnessed": 1,
+        "selected": 1
+      },
+      "rule.blockReveal": {
+        "lexical": 3,
+        "witnessed": 3,
+        "selected": 3
+      },
+      "card.claimDiscard": {
+        "lexical": 21,
+        "witnessed": 21,
+        "selected": 21
+      },
+      "query.factionSize": {
+        "lexical": 4,
+        "witnessed": 4,
+        "selected": 4
+      },
+      "query.matchFaction": {
+        "lexical": 38,
+        "witnessed": 38,
+        "selected": 37
+      },
+      "query.population": {
+        "lexical": 23,
+        "witnessed": 23,
+        "selected": 23
+      },
+      "query.handSum": {
+        "lexical": 1,
+        "witnessed": 1,
+        "selected": 1
+      },
+      "query.halfDown": {
+        "lexical": 7,
+        "witnessed": 7,
+        "selected": 7
+      },
+      "card.distributeDiscard": {
+        "lexical": 1,
+        "witnessed": 1,
+        "selected": 1
+      },
+      "relation.addDistance": {
+        "lexical": 57,
+        "witnessed": 57,
+        "selected": 57
+      },
+      "query.rangeCount": {
+        "lexical": 4,
+        "witnessed": 4,
+        "selected": 4
+      },
+      "target.excludePrevious": {
+        "lexical": 1,
+        "witnessed": 1,
+        "selected": 1
+      },
+      "phase.skipOverlap": {
+        "lexical": 1,
+        "witnessed": 1,
+        "selected": 1
+      },
+      "choice.optionSubset": {
+        "lexical": 1,
+        "witnessed": 1,
+        "selected": 1
+      },
+      "response.forbid": {
+        "lexical": 49,
+        "witnessed": 49,
+        "selected": 49
+      },
+      "card.gainDamage": {
+        "lexical": 2,
+        "witnessed": 2,
+        "selected": 2
+      },
+      "card.takeEach": {
+        "lexical": 2,
+        "witnessed": 2,
+        "selected": 2
+      },
+      "usage.firstCard": {
+        "lexical": 2,
+        "witnessed": 2,
+        "selected": 2
+      },
+      "card.discardSuit": {
+        "lexical": 3,
+        "witnessed": 3,
+        "selected": 3
+      },
+      "card.drawTo": {
+        "lexical": 38,
+        "witnessed": 38,
+        "selected": 37
+      },
+      "card.discardMinimum": {
+        "lexical": 7,
+        "witnessed": 7,
+        "selected": 7
+      },
+      "card.attachNamed": {
+        "lexical": 66,
+        "witnessed": 66,
+        "selected": 65
+      },
+      "card.drawEqual": {
+        "lexical": 33,
+        "witnessed": 33,
+        "selected": 33
+      },
+      "card.keepAndDiscard": {
+        "lexical": 2,
+        "witnessed": 2,
+        "selected": 2
+      },
+      "character.drawReserve": {
+        "lexical": 1,
+        "witnessed": 1,
+        "selected": 1
+      },
+      "character.replenishReserve": {
+        "lexical": 1,
+        "witnessed": 1,
+        "selected": 1
+      },
+      "character.removeVisitor": {
+        "lexical": 1,
+        "witnessed": 1,
+        "selected": 1
+      },
+      "skill.invokeBorrowed": {
+        "lexical": 1,
+        "witnessed": 1,
+        "selected": 1
+      },
+      "skill.acquireByFaction": {
+        "lexical": 3,
+        "witnessed": 3,
+        "selected": 3
+      },
+      "skill.acquireMissing": {
+        "lexical": 5,
+        "witnessed": 5,
+        "selected": 5
+      },
+      "faction.change": {
+        "lexical": 12,
+        "witnessed": 12,
+        "selected": 12
+      }
+    }
+  },
 "analyzed":[
 {"id":"biligame-msgs:skill:1003:1001:%E5%9B%BD%E6%88%98","revision":21046,"ruleFingerprint":"9531afc7145d7200e1eb872ef103c5bb32cb776125ac856674049da2923af5e3","facts":{"trigger":[["cardsMoved",[1]]],"condition":[["optional",[1]]],"target":[["self",[1]],["other",[1]],["player",[1]],["card",[1]]],"cost":[["discard",[1]]],"state":[["equipment",[1]]],"choice":[["accept",[1]],["select",[1]]],"timing":[["after",[1]]],"atom":[["card.discard",[1]],["choice.request",[1]]]},"flags":[],"reviewStatus":"unreviewed","admission":"material-only"},
 {"id":"biligame-msgs:skill:1004:1001:%E5%9B%BD%E6%88%98","revision":21047,"ruleFingerprint":"e07318d9e301b8f7a79e4ed2d8fa0d4a342b7c989b5cf1bdcb8c7aa0cb0a2e43","facts":{"trigger":[["play",[1]]],"condition":[["optional",[1]],["quota",[1]],["family",[1]]],"target":[["self",[1]],["card",[1]]],"cost":[["move",[1]]],"state":[["equipment",[1]]],"choice":[["accept",[1]],["select",[1]]],"timing":[["phase",[1]]],"atom":[["card.move",[1]],["usage.limit",[0]]]},"flags":[],"reviewStatus":"unreviewed","admission":"material-only"},
