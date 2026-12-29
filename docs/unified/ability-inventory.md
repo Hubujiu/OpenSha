@@ -16,7 +16,7 @@ node --test tools/ability-inventory/index.test.mjs
 
 | 项目 | 数量 |
 | --- | ---: |
-| 运行时/内容源文件 | 281 |
+| 运行时/内容源文件 | 282 |
 | Effect kind | 149 |
 | Effect 结构形态（按 kind 分组后） | 312 |
 | 统一原子目录 | 296 |
@@ -598,7 +598,7 @@ node --test tools/ability-inventory/index.test.mjs
 | miss | engine/model.ts | 2 | 2 | engine/effects.ts#L250 |
 | mission | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L137 |
 | next | engine/model.ts | 1 | 2 | engine/game.ts#L298 |
-| offer | engine/atomic/offers.ts | 1 | 8 | engine/effects.ts#L219 |
+| offer | engine/atomic/offers.ts | 1 | 10 | engine/effects.ts#L219 |
 | payment | engine/abilities/payment.ts | 1 | 2 | engine/effects.ts#L133 |
 | perform | engine/model.ts | 2 | 1 | engine/effects.ts#L179 |
 | phase | engine/model.ts | 7 | 2 | engine/game.ts#L291 |
