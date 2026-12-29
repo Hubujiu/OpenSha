@@ -94,6 +94,21 @@ theorem gift_remaining {hand living : List Nat} {owner given cap card target : N
   · omega
   · contradiction
 
+def drawDeficit (held bound limit : Nat) := min bound limit - held
+
+theorem deficit_exact (held bound limit : Nat) :
+    held + drawDeficit held bound limit = max held (min bound limit) := by
+  unfold drawDeficit
+  omega
+
+theorem deficit_bounded (held bound limit : Nat) :
+    drawDeficit held bound limit ≤ bound ∧ drawDeficit held bound limit ≤ limit := by
+  unfold drawDeficit
+  omega
+
+theorem no_surplus_loss {held bound limit : Nat} (h : min bound limit ≤ held) :
+    drawDeficit held bound limit = 0 := Nat.sub_eq_zero_of_le h
+
 def below (size hp cap : Nat) (bound : String) (fixed : Nat) : Bool :=
   decide (size < if bound == "maxHp" then cap else if bound == "hp" then hp else fixed)
 

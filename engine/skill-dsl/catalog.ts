@@ -259,7 +259,7 @@ function recompile(program:SourceProgram,owner:SourceHero,key:string):CheckedPro
     "cue" in executable&&"trigger" in executable?capabilities(giftOperations(executable)):
     "form" in executable&&(executable.form==="collect"||executable.form==="threshold")?capabilities(fieldOperations(executable)):
     "response" in executable&&"when" in executable?capabilities(offerOperations(executable)):"form" in executable?capabilities(setOperations(executable)):"trigger" in executable?capabilities(transferOperations(executable)):"scope" in executable&&"timing" in executable?capabilities(interceptOperations(executable)):"prices" in executable?capabilities(challengeOperations(executable)):"listen" in executable?capabilities(historyOperations(executable)):"blocks" in executable?capabilities([
-    ...executable.blocks.flatMap(block=>block.flatMap(op=>op[0]==="recordChoice"?recordOperations(op):op[0]==="giveUpTo"?["giveUpTo","giftCards","announce"]:
+    ...executable.blocks.flatMap(block=>block.flatMap(op=>op[0]==="recordChoice"?recordOperations(op):op[0]==="drawTo"?["drawTo","draw"]:op[0]==="giveUpTo"?["giveUpTo","giftCards","announce"]:
       [op[0]==="pay"?"payCards":op[0]])),...executable.repeat?["nextPoint"]:[]]):
     "cards" in executable?actionCapabilities(executable):capabilities([executable.point]);
   return [{kind,executable,capabilities:ids}];

@@ -843,6 +843,12 @@ def process (json : Json) : Except String Json := do
     let claimed ← json.getObjValAs? Bool "claimed"
     let plans := EventProgram.listeners EventProgram.book keys point source n claimed
     return accepted (toJson (plans.map EventProgram.Plan.id))
+  | "drawDeficit" =>
+    let held ← json.getObjValAs? Nat "held"
+    let goal ← json.getObjValAs? Nat "goal"
+    let limit ← json.getObjValAs? Nat "limit"
+    if limit == 0 || limit > 32 then return rejected
+    return accepted (toJson (EventProgram.drawDeficit held goal limit))
   | "handThreshold" =>
     let size ← json.getObjValAs? Nat "size"
     let hp ← json.getObjValAs? Nat "hp"

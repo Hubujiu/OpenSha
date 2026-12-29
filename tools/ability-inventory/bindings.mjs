@@ -802,6 +802,7 @@ export function installedBindings(program, root, skills, atomicNames) {
               }
               if (op[0] === 'choose') { collect(op[5]); collect(op[6]); }
               if (op[0] === 'judge') { collect(op[2]); collect(op[3]); }
+              if (op[0] === 'drawTo') names.add('draw');
               if (op[0] === 'ifHandBelow') collect(op[3]);
             }
           }

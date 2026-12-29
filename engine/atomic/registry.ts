@@ -8,7 +8,7 @@ export type ActionCapability = "confirmAction"|"selectCards"|"selectTargets"|"pa
   "duel"|"progress"|"chooseSuit"|"sampleHand"|"moveCard"|"revealCard"|"differentSuit";
 
 export type EventCapability = "recordChoice"|"sampleOwned"|"useEquipment"|"shield"|"schedule"|"matchHand"|
-  "ifHandBelow"|"turnOver"|"giveUpTo"|"choose"|"claim"|"take"|"arrangeTop"|"judge"|"turnBonus"|
+  "drawTo"|"ifHandBelow"|"turnOver"|"giveUpTo"|"choose"|"claim"|"take"|"arrangeTop"|"judge"|"turnBonus"|
   "distribute"|"nextPoint"|"again"|"resolveStrike"|"resumeUse";
 
 export type RefundCapability="completeBatch"|"oneDiscard"|"recipientCredit"|"discardRefund"|"reopenDebt"|"rewardAfterReturn";
@@ -557,6 +557,9 @@ const definitions:Capability[]=[
     contracts:["OpenSha.Challenge.ward_expiry","OpenSha.Challenge.foreign_source"],boundary:"A source-specific prevention relation expires at the end of that source's next turn."},
   {id:"card.discardRandom",operation:"discardRandom",reads:["hand","equipment","permission","rng"],writes:["rng","discard","events"],suspends:false,
     contracts:["OpenSha.Challenge.sample_owned","OpenSha.Challenge.empty_pool","OpenSha.PhysicalCost.from_hand","OpenSha.PhysicalCost.absent","OpenSha.PhysicalCost.installed_last"],boundary:"Sample once from the current discardable set and record the generator transition."},
+  {id:"hand.drawDeficit",operation:"drawTo",reads:["hand","life","hp","maxHp"],writes:["continuations"],suspends:false,
+    contracts:["OpenSha.EventProgram.deficit_exact","OpenSha.EventProgram.deficit_bounded","OpenSha.EventProgram.no_surplus_loss"],
+    boundary:"After preceding payments settle, schedule a draw for the remaining gap to the smaller of the live hand goal and the printed limit."},
   {id:"guard.handBelow",operation:"ifHandBelow",reads:["hand","life","hp","maxHp"],writes:["continuations"],suspends:false,
     contracts:["OpenSha.EventProgram.below_iff"],boundary:"Measure a living bound recipient's hand after earlier draw effects and their nested windows settle."},
   {id:"status.turnOver",operation:"turnOver",reads:["owner","phase","choice","orientation"],writes:["orientation","edits"],suspends:false,

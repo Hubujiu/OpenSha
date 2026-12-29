@@ -313,3 +313,25 @@ test("a damage receiver may claim only the remaining materials without requiring
     mutate(bad);assert.throws(()=>compileEvents([bad]),/Invalid skill DSL/);
   }
 });
+
+test("bounded draws use the live hand gap and can never demand a discard",async()=>{
+  const {drawDeficit}=await import("../engine/atomic/events.ts");
+  for(const held of [0,1,2,3,4,5,6,162])for(const goal of [0,1,3,4,5,6,9,255])
+    for(const ceiling of [1,5,32]){
+      const n=drawDeficit(held,goal,ceiling);
+      assert.equal(held+n,Math.max(held,Math.min(goal,ceiling)));
+      assert(n<=ceiling&&n<=goal&&n>=0);
+    }
+  for(const values of [[-1,2,5],[1,-2,5],[0,4,0],[0,4,33],[0,4,1.5]])assert.throws(()=>drawDeficit(...values));
+  const p=structuredClone(skillEvents.find(a=>a.id===300015));
+  p.body[0][5]=[["announce","draw"],["drawTo","recipient","maxHp",5]];
+  const [plan]=compileEvents([p]);
+  assert.deepEqual(plan.blocks[1][1],["drawTo","recipient","maxHp",5]);
+  for(const fn of [
+    x=>x.body[0][3]=["button","发动",1],x=>x.body[0][5][1][2]="hand",
+    x=>x.body[0][5][1][3]=0,x=>x.body[0][5][1][3]=33,x=>x.body[0][5].push(["announce","again"]),
+    x=>x.body[0][6].push(["drawTo","recipient","maxHp",5]),
+  ]){
+    const row=structuredClone(p);fn(row);assert.throws(()=>compileEvents([row]),/Invalid skill DSL/);
+  }
+});

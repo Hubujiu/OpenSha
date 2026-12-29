@@ -29,6 +29,7 @@ export type EventInstruction=RecordChoice
   | readonly ["arrangeTop",number,"living"|"constant","survey"|"normal"]
   | readonly ["turnBonus",readonly FaceClass[],number]
   | readonly ["draw",Subject|"recipient",number|"normal"|"amount",number]
+  | readonly ["drawTo",Subject|"recipient","maxHp"|"hp",number]
   | readonly ["ifHandBelow",Subject|"recipient","hp"|"maxHp"|number,EventBody]
   | readonly ["damage",Subject,Subject,number,"normal"|"fire"|"thunder"]
   | readonly ["take",Subject|"seats","randomHand"|"selected","obtain"|"discard"]
@@ -188,6 +189,11 @@ function read(input:unknown,s:Scope,budget:Limit,depth=0):EventBody{
         const n=a[2]==="normal"&&s.point==="replaceDraw"?"normal":
           a[2]==="amount"&&s.point==="injured"?"amount":integer(a[2],0,32);
         body.push([op,bound(a[1]),n,integer(a[3],-16,16)]);break;
+      }
+      case "drawTo":{
+        width(4);
+        if(s.point!=="injured"||s.judging||!last)invalid("draw-to continuation");
+        body.push([op,bound(a[1]),member(a[2],["maxHp","hp"]),integer(a[3],1,32)]);break;
       }
       case "ifHandBelow":{
         width(4);

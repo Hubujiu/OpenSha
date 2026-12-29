@@ -139,7 +139,7 @@ function lower(g:Game,a:CompiledEvent,ctx:EventContext,body:EventBody,b:Binding=
     switch(op[0]){
       case "recordChoice":throw Error("Missing physical evidence");
       case "announce":result.push(announcement(a,actor,op[1]));break;
-      case "ifHandBelow":
+      case "drawTo":case "ifHandBelow":
         result.push({...ctx,kind:"eventCondition",block:index,index:pc,recipient:b.seats?.[0]});break;
       case "turnOver":result.push({kind:"eventTurnOver",id:a.id,actor});break;
       case "giveUpTo":
@@ -286,13 +286,23 @@ export function belowHand(size:number,hp:number,cap:number,bound:"hp"|"maxHp"|nu
   const goal=bound==="hp"?hp:bound==="maxHp"?cap:bound;
   return Number.isSafeInteger(size)&&size>=0&&Number.isSafeInteger(goal)&&size<goal;
 }
+export function drawDeficit(held:number,bound:number,limit:number){
+  if(![held,bound,limit].every(Number.isSafeInteger)||held<0||bound<0||limit<1||limit>32)
+    throw Error("Invalid hand bound");
+  return Math.max(0,Math.min(bound,limit)-held);
+}
 export function eventCondition(g:Game,e:Extract<EventEffect,{kind:"eventCondition"}>){
   const a=byId.get(e.id),op=a?.blocks[e.block]?.[e.index];
-  if(!a||op?.[0]!=="ifHandBelow")throw Error("Invalid condition");
+  if(!a||op?.[0]!=="ifHandBelow"&&op?.[0]!=="drawTo")throw Error("Invalid condition");
   const p=g.players[e.actor],q=g.players[op[1]==="recipient"?e.recipient!:subject(e,op[1])];
   if(!p||!q)throw Error("Unbound hand condition");
   if(p.life!=="alive"||q.life!=="alive"||!has(p,a.key))return;
   if(a.title&&(!g.scenario.identity||p.general?.versionKey!==a.versionKey))throw Error("Unowned condition");
+  if(op[0]==="drawTo"){
+    const count=drawDeficit(q.hand.length,op[2]==="hp"?q.hp:q.maxHp,op[3]);
+    if(count)g.stack.push(atom.draw(q.seat,count));
+    return;
+  }
   if(belowHand(q.hand.length,q.hp,q.maxHp,op[2])){
     const binding=e.recipient==null?{}:{seats:[e.recipient]};
     g.stack.push(...lower(g,a,e,op[3],binding).reverse());
