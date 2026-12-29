@@ -3,7 +3,7 @@
 // RuntimeEffects.tla. Keep all engine imports after loadObservedHost.
 import {captureGames} from "./effect-runtime/games.mjs";
 import {saveSamples} from "./effect-runtime/samples.mjs";
-import {joinCoverage} from "./effect-runtime/coverage.mjs";
+import {joinCoverage,requireLiveShapes} from "./effect-runtime/coverage.mjs";
 import {html} from "./capability-map/report.mjs";
 import assert from "node:assert/strict";
 import {spawnSync} from "node:child_process";
@@ -36,9 +36,9 @@ function replay(label,history,reject=false,domain="identity"){
 // while both checkers counted only direct plays and responses. Do not
 // drop the interrupted use or let the repeated suit mint another offer.
 let controlled;
-const real=await captureGames((seed,history,domain)=>{
-  replay(domain+"-"+seed,history,false,domain);
-  if(seed===41025)controlled=history;
+const real=await captureGames((seed,history,domain,game)=>{
+  replay(domain+"-"+game+"-"+seed,history,false,domain);
+  if(domain==="identity"&&seed===41025)controlled=history;
 });
 const {certify}=await import("../engine/kernel.ts");
 const {checkEffectInputs}=await import("./verify-effect-port.mjs");
@@ -62,6 +62,8 @@ for(const [label,change] of Object.entries(changes)){
 const synthetic=probeVariants(real.host,real.contractFor,real.identify);
 const map=joinCoverage(real.map,real,synthetic.probes);
 const {fixtures,...coverage}=map.runtime;
+requireLiveShapes(map);
+assert.equal(coverage.shapes,312);
 assert.equal(coverage.kinds,map.effects.length,
   "Missing live delivery "+map.effects.filter(e=>!e.liveDeliveries).map(e=>e.kind));
 function rows(run){

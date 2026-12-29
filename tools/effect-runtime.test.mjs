@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {loadObservedHost} from "./effect-runtime/observe.mjs";
 import {recorder} from "./effect-runtime/record.mjs";
-import {decode} from "./effect-runtime/samples.mjs";
+import {decode,samples} from "./effect-runtime/samples.mjs";
 import {addresses} from "./effect-runtime/addresses.mjs";
-import {deliveries,joinCoverage,shapeReader} from "./effect-runtime/coverage.mjs";
+import {deliveries,joinCoverage,requireLiveShapes,shapeReader} from "./effect-runtime/coverage.mjs";
 
 const host=await loadObservedHost();
 const {effectContract}=await import("../engine/atomic/effect-contracts.ts");
@@ -33,6 +33,9 @@ test("real delivery requires an active pop of the same ticket in the attributed 
   assert.equal(map.effects[0].liveShapes,1);
   assert.deepEqual(map.effects[0].shapes[0].delivery.first,{game:0,revision:4,segment:0,offset:2});
   assert.equal(map.effects[0].shapes[1].delivery,undefined);
+  assert.throws(()=>requireLiveShapes(map),/Missing live delivery draw-other/);
+  const single=joinCoverage({effects:[{kind:"draw",shapes:[one]}]},data,[probes[0]]);
+  assert.doesNotThrow(()=>requireLiveShapes(single));
   assert.throws(()=>joinCoverage({effects},data,probes.slice(1)),/Missing shape probe/);
   assert.throws(()=>joinCoverage({effects},data,[probes[1],probes[1]]),/Duplicate shape probe/);
   assert.throws(()=>deliveries({...data,games:[]}));
@@ -91,6 +94,26 @@ test("an aliased pending object is ambiguous and cannot be reported as two obser
   const run=recorder(host,effectContract),g=table(),e=draw();
   g.stack.push(e,e);
   assert.throws(()=>run.play(()=>host.port.popEffect(g)),/Shared pending job identity/);
+});
+
+test("the same seed and bench ID retain distinct formations in the TLC sample",()=>{
+  const run=recorder(host,effectContract);
+  const games=[0,1].map(game=>{
+    const g={...table(),result:null,revision:1};
+    run.play(()=>{
+      const p=host.port;
+      p.enqueueEffects(g,draw(),draw());
+      p.insertEffects(g,1,draw());
+      p.replaceEffect(g,1,draw());
+      p.retainEffects(g,()=>true);
+      p.removeEffect(g,0);
+      p.popEffect(g);
+    });
+    return {game,domain:"laboratory",scenario:"skill-bench-1",seed:5,
+      formation:{captain:game,seats:["A","B"]},first:game,paths:1};
+  });
+  const {byGame}=samples({...run.report(),games});
+  assert.deepEqual(byGame,games.map(({first,paths,...record})=>({...record,segments:1})));
 });
 
 test("address extraction distinguishes a reserved target, a seat prefix and a physical card",()=>{

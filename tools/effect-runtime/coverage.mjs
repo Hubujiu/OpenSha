@@ -88,3 +88,11 @@ export function joinCoverage(map,run,probes){
   const {rows,...totals}=observed;
   return {...map,effects,runtime:{...totals,fixtures:run.games,probeShapes:probes.length}};
 }
+
+// A synthetic admission does not prove a real delivery. Require every
+// declared shape, even when a sibling of the same kind was already popped.
+export function requireLiveShapes(map){
+  const missing=map.effects.flatMap(e=>e.shapes.filter(s=>!s.delivery).map(s=>s.id));
+  assert.equal(missing.length,0,"Missing live delivery "+missing.join(", "));
+  assert.equal(map.runtime.shapes,map.runtime.probeShapes);
+}

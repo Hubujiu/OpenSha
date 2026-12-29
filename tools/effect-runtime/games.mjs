@@ -21,6 +21,8 @@ export async function captureGames(verifyGame){
   const seen=new Set(),capture=recorder(host,effectContract,identify),games=[];
   function play({scenario,seed,keys,choose=chooseBotAction}){
     const domain=keys?"identity":scenario.training?"laboratory":"contest";
+    const game=games.length;
+    const formation=scenario.training&&{captain:scenario.training.captain,seats:scenario.seats.map(s=>s.general.name)};
     const first=capture.report().paths.length;
     let match=capture.play(()=>newMatch(scenario,seed));
     const start=match.state;
@@ -33,11 +35,11 @@ export async function captureGames(verifyGame){
     let cold;
     while(match.state.prompt){
       const g=match.state;
-      assert(g.revision<3000,"Unterminated game "+seed);
+      assert(g.revision<3000,"Unterminated game "+game+" seed "+seed);
       const view=perspective(g,g.prompt.actor),action=choose(view);
-      assert(view.actions.includes(action),"Decision outside the live menu");
+      assert(view.actions.includes(action),"Decision outside the live menu in game "+game+" at "+g.revision);
       try{match=capture.play(()=>submit(match,action))}
-      catch(error){throw Error(JSON.stringify({seed,scenario:scenario.id,revision:g.revision,action,tag:g.prompt.kind}),{cause:error})}
+      catch(error){throw Error(JSON.stringify({game,seed,scenario:scenario.id,formation,revision:g.revision,action,tag:g.prompt.kind}),{cause:error})}
       const next=match.state;
       checkState(next);
       if(history){
@@ -60,9 +62,9 @@ export async function captureGames(verifyGame){
       assert.deepEqual(new Set(versions),new Set(keys),"The chosen versions changed");
       for(const k of versions)seen.add(k);
     }
-    games.push({domain,scenario:scenario.id,seed,versions,first,paths:capture.report().paths.length-first,
+    games.push({game,domain,scenario:scenario.id,formation,seed,versions,first,paths:capture.report().paths.length-first,
       moves:match.state.revision,cold});
-    if(verifyGame)verifyGame(seed,history,domain);
+    if(verifyGame)verifyGame(seed,history,domain,game);
   }
   for(let i=0;i<poolKeys.length;i+=5){
     const keys=Array.from({length:5},(_,slot)=>poolKeys[(i+slot)%poolKeys.length]);
@@ -70,5 +72,7 @@ export async function captureGames(verifyGame){
   }
   assert.deepEqual(seen,new Set(poolKeys));
   for(const fixture of otherFixtures())play(fixture);
+  const distinct=new Set(games.map(g=>JSON.stringify([g.domain,g.scenario,g.seed,g.formation])));
+  assert.equal(distinct.size,games.length,"Duplicate Effect fixture");
   return {...capture.report(),games,versions:seen.size,host,contractFor:effectContract,map,identify};
 }

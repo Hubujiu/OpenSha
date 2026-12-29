@@ -11,6 +11,8 @@ export function browse(){
   const authority={command:'绑定命令',scheduler:'调度',host:'宿主',installed:'已安装程序',training:'训练场',contest:'赛制'};
   const area={any:'所有场景',identity:'身份局',training:'训练场',contest:'赛制'};
   const venue={identity:'身份局',laboratory:'训练场',contest:'赛制'};
+  const table=g=>g.formation?g.scenario+' · '+g.formation.seats.map((name,i)=>
+    i===g.formation.captain?name+'（主公）':name).join('、'):g.scenario;
   const operationIds=new Map(m.operations.map(o=>[o.operation,o.id]));
   const contracts=new Map(m.operations.map(o=>[o.operation,m.effects.filter(e=>e.contract.operations.includes(o.operation)).map(e=>e.kind)]));
   const tabs={skill:'技能',effect:'Effect',operation:'操作',material:'材料',tag:'需求标签',
@@ -50,7 +52,7 @@ export function browse(){
     add('effect',e.kind,e.kind,issuer+' · '+route[e.binding]+coverage,e,
       [e.meaning,...keys,...e.contextSkills,...e.backend,...e.rules.map(r=>r.id),...e.cards,c.authority,
         c.scope,c.family,c.command,c.obligation,...c.programIds??[],...c.operations,...c.operations.map(o=>operationIds.get(o)),
-        ...games.flatMap(g=>[g.scenario,g.seed,venue[g.domain]])],
+        ...games.flatMap(g=>[table(g),g.seed,venue[g.domain]])],
       [route[e.binding],'权限 · '+issuer,...locations.map(x=>'实战 · '+x),
         m.runtime&&(e.liveShapes===e.shapes.length?'全部结构有实战':'仍有结构仅探针'),
         e.shapes.length>1&&'多结构',e.shapes.some(s=>s.evidence==='typed-factory')&&'依赖工厂实参',
@@ -210,11 +212,11 @@ export function browse(){
         if(hit){
           const {game,revision,segment,offset}=hit.first,fixture=m.runtime.fixtures[game];
           el('small','实战 '+hit.count+' 次，涉及 '+hit.games.length+' 局 · 探针 '+shape.probe,body);
-          const runs=detail('首次见于'+venue[fixture.domain]+' · 种子 '+fixture.seed+' · 修订 '+revision,body);
-          el('small','段下标 '+segment+' · 编辑下标 '+offset+' · '+fixture.scenario,runs);
+          const runs=detail('首次见于第 '+(game+1)+' 局 · '+venue[fixture.domain]+' · 种子 '+fixture.seed+' · 修订 '+revision,body);
+          el('small','段下标 '+segment+' · 编辑下标 '+offset+' · '+table(fixture),runs);
           for(const i of hit.games){
             const f=m.runtime.fixtures[i];
-            el('small','第 '+(i+1)+' 局 · '+venue[f.domain]+' · 种子 '+f.seed+' · '+f.moves+' 步 · '+f.scenario,runs);
+            el('small','第 '+(i+1)+' 局 · '+venue[f.domain]+' · 种子 '+f.seed+' · '+f.moves+' 步 · '+table(f),runs);
           }
         }else note('仅有结构探针 '+shape.probe+'。本次样本未见实战出栈。',true,body);
       }

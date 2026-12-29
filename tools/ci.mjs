@@ -265,7 +265,7 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     assert(missions.mismatches===0&&missions.games>=100&&missions.restores>0&&missions.rejected>0);
     const effects=differential("effect-runtime","EFFECT_RUNTIME");
     assert(effects.mismatches===0&&effects.versions===79&&effects.games===effects.restores&&effects.runtime.edits>=120000);
-    assert(effects.coverage.kinds===149&&effects.coverage.shapes>=248&&effects.coverage.probeShapes===312);
+    assert(effects.coverage.kinds===149&&effects.coverage.shapes===312&&effects.coverage.probeShapes===312);
     assert(effects.coverage.live+effects.coverage.terminal===effects.runtime.counts.pop);
     assert.match(effects.sample.sha256,/^[a-f0-9]{64}$/);
     run(node,["tools/verify-unified-tla.mjs",effects.sample.sha256],"unified-scheduler");

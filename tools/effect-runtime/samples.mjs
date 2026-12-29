@@ -67,7 +67,7 @@ function project(path){
 // removals under a suspended parent. The Lean comparison uses *all* paths.
 export function samples({paths,games,versions}){
   const seen=new Set(),chosen=new Set(),byGame=[];
-  for(const {seed,domain,scenario,first,paths:count} of games){
+  for(const {game,seed,domain,scenario,formation,first,paths:count} of games){
     const selected=[];
     for(let i=first;i<first+count;i++){
       const row=paths[i],keys=features(row);
@@ -77,7 +77,7 @@ export function samples({paths,games,versions}){
       selected.push(i);
     }
     assert.ok(selected.length,"Empty game "+seed);
-    byGame.push({domain,scenario,seed,segments:selected.length});
+    byGame.push({game,domain,scenario,formation,seed,segments:selected.length});
   }
   for(const goal of ["push","insert","replace","erase","retain","pop","interrupt","batch","order"])
     assert.ok(seen.has(goal),"Missing stack example "+goal);

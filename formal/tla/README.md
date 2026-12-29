@@ -240,15 +240,16 @@ and all possible interleavings of hero programs remain outside this check.
 
 [RuntimeEffects](RuntimeEffects.tla) reuses the admission and edit relation
 from [EffectStack](EffectStack.tla). Its input is a selection of production
-stack segments from 17 identity games covering all 79 versions, seven
-laboratory games and five contest games. The
+stack segments from 21 identity games covering all 79 versions, eleven
+laboratory games and five contest games. The sample records the game index,
+scenario and seed, plus the seat order and captain for each laboratory game. The
 [recorder](../../tools/effect-runtime/record.mjs) observes the inputs and
 the actual stack after each operation. Lean checks all segments with stable
 authorization data. TLC checks at least one segment from every game, every
 observed edit and kind combination, batched pushes, in-place interruption
 and ordered filtering. Occurrence IDs distinguish equal payloads.
 
-There are 170 segments with 3,332 steps, hence 3,502 distinct replay positions
+There are 178 segments with 3,513 steps, hence 3,691 distinct replay positions
 including the initial checkpoints. Progress does not depend on matching an
 observation. At every step TLC checks the exact pending stack and delivery,
 rejects a malformed edit and rejects a mutated output. Removing admission,
@@ -256,5 +257,6 @@ insertion depth, survivor order or removal after a pop must yield the
 designated counterexample. CI checks the SHA-256 of the same
 `.nsh/ci/reports/unified/tlc/runtime-effects.json` that the Lean differential
 exported. The sampler distinguishes terminal cleanup from live pops and
-requires a live pop for each of the 149 kinds. The independent bounded
-searches above provide separate scheduling coverage.
+requires a live pop for each of the 149 kinds. The full runtime comparison
+also requires a live pop for each of the 312 payload shapes before sampling.
+The independent bounded searches above provide separate scheduling coverage.
