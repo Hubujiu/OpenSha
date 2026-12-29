@@ -76,20 +76,29 @@ test("[sk-4368] 爵制 · physical payment gates block both menu and kernel",()=
   }
 });
 
-test("[sk-4369] 行图 · self-rescue and counter count as uses, unlike recast and ordinary responses",()=>{
-  const rescue=atlasAt(18,59);
+test("[sk-4369] 行图 · self-rescue and counter count as uses, unlike recast and ordinary responses",async()=>{
+  // Keep every submitted move, yielding between batches within NSH's
+  // two-second synchronous host call budget on Windows.
+  async function advance(m:ReturnType<typeof atlasAt>,revision:number){
+    while(m.state.revision<revision){
+      m=atlasStep(m);
+      if(m.state.revision%32===0)await new Promise<void>(resolve=>setTimeout(resolve,0));
+    }
+    return m;
+  }
+  const rescue=await advance(atlasAt(18,0),59);
   expect(rescue.state.players[3].life).toBe("dying");
   expect(rescue.state.atlasRank).toBe(1);
   const saved=atlasStep(rescue).state;
   expect(saved.players[3].life).toBe("alive");
   expect(saved.atlasRank).toBe(4);
-  const counter=atlasAt(1,77);
+  const counter=await advance(atlasAt(1,0),77);
   expect(counter.state.prompt?.kind).toBe("counter");
   expect(counter.state.atlasRank).toBe(5);
   expect(atlasStep(counter).state.atlasRank).toBe(13);
-  let m=atlasAt(0,116);
+  let m=atlasAt(0,0);
   for(const [revision,kind] of [[116,"play"],[223,"duel"],[254,"evade"]] as const){
-    while(m.state.revision<revision)m=atlasStep(m);
+    m=await advance(m,revision);
     expect(m.state.prompt?.kind).toBe(kind);
     expect(atlasDecision(m.state).type).toBe(kind==="play"?"recast":"respond");
     expect(atlasStep(m).state.atlasRank).toBe(m.state.atlasRank);
