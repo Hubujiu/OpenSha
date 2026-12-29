@@ -779,3 +779,27 @@ to the recipient's hand and requires the remaining queue.
 `given_once` proves a successful choice selects a reserved card and
 removes exactly one occurrence. The implementation checks uniqueness.
 Privacy is checked separately through the public view in seed 21.
+## Discard-phase queries
+
+`Frame.skip_authority` ties a request to an installed, currently visible
+query. In the reviewed edition, `Kernel.accepted_skip` requires that exact
+program after an accepted end-play command with no pending discard gift,
+even when the hand fits its limit. `Closing.archived_route` and
+`Kernel.archived_skip_debt` retain the original positive-overflow gate in
+edition zero. This gate describes the old implementation.
+
+A pending request carries the program ID and discard phase. Entering that
+phase records whether the chosen effects actually skipped it.
+`Closing.chosen_branch` checks that one-step receipt against the request,
+responding seat and command. `Kernel.closing_decreases` counts the choice
+even when neither branch owes any discards. `Kernel.slash_blocks_skip` and
+`Kernel.reply_blocks_skip` cover played attacks and the reviewed owner's
+attack replies during play. The latter guarantee depends on the seat and
+effective face of that accepted reply.
+
+`tools/verify-phase-skip.mjs` replays both editions with identical cards and
+drafts. It checks card and seat ownership during a Duel, toggles each choice
+and alters the receipt. Historical booleans are decoded only for a whole
+matching wire layout, with a positive request rechecked against the compiled
+query and outstanding debt. A historical transcript established the selected
+command and resulting state but carried no separate branch receipt.

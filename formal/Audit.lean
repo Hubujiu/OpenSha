@@ -280,7 +280,15 @@ run_cmd do
 #print axioms OpenSha.Kernel.stream_safety
 #print axioms OpenSha.Kernel.end_play_bound
 #print axioms OpenSha.Kernel.closing_decreases
-#print axioms OpenSha.Kernel.slash_blocks_keji
+#print axioms OpenSha.Frame.skip_authority
+#print axioms OpenSha.Closing.offer_without_debt
+#print axioms OpenSha.Closing.archived_route
+#print axioms OpenSha.Closing.chosen_branch
+#print axioms OpenSha.Kernel.archived_skip_debt
+#print axioms OpenSha.Kernel.accepted_skip
+#print axioms OpenSha.Kernel.attack_blocks_skip
+#print axioms OpenSha.Kernel.slash_blocks_skip
+#print axioms OpenSha.Kernel.reply_blocks_skip
 #print axioms OpenSha.Kernel.no_events_after_win
 #print axioms OpenSha.Kernel.decisive_death
 #print axioms OpenSha.Kernel.decisive_cleanup

@@ -27,7 +27,7 @@ import {transferTicket,transferMatches} from "./atomic/transfer-check.ts";
 import {transferAt,allocations,allocationMoves} from "./skill-dsl/transfer-book.ts";
 import {recordWire} from "./atomic/record-wire.ts";
 import {comparisonWire} from "./atomic/comparison-wire.ts";
-import {skipPhase} from "./atomic/queries.ts";
+import {asking,phaseWindow,phaseRequest as skipRequest,phaseStep} from "./atomic/phase-offer.ts";
 import {visible} from "./intent.ts";
 import {ruleIdentity,ruleEdition} from "../content/identity-pool.ts";
 import {offerView} from "./atomic/offer-view.ts";
@@ -220,7 +220,7 @@ export function project(g: Game) {
     flags:[...g.turn.flags,...stockSpent(g.players[g.turn.seat].general?.versionKey,g.players[g.turn.seat].spent)],
     callAllowed, slashReply, followUps,
     pool:g.draft?.pool.map(row=>row.map(h=>ruleIdentity(h))) ?? [],
-    keji:q?.kind === "pick" && q.keji === true,
+    phaseWindow:phaseWindow(g),
     receipts:g.receipts??[],windows:windows(g), transfers:g.transfers, deaths:g.deaths, initialOrder:g.initialOrder, ticks:g.ticks, round:g.turn.round, anchor:g.turn.anchor,
     extra:g.turn.extra, extras:[...g.extraTurns].reverse(),
     usage:{attacks:g.turn.attacks,drank:g.turn.drank,wine:g.turn.wine,pending:g.turn.pending}, modes:g.modes, bonuses:g.bonuses,
@@ -252,7 +252,6 @@ function requireRule(ok: unknown, reason: string): asserts ok {
 }
 const heroes = new Map<string,number>([...roster,...pilotRoster].map(h=>[h.name,h.hp]));
 heroes.set("",0);
-const canSkip = (s:Frame) => !!s.people[s.actor] && !!skipPhase(visible(s,s.people[s.actor],s.actor),s.flags,"discard");
 export function checkOpening(s: Frame) {
   requireRule(!s.series&&!s.pilot.declaration,"initial sequence ledger");
   requireRule(!s.pilot.decision&&!s.pilot.issued&&!s.decisionBranch&&s.decisionTarget===0&&!s.pilot.claims&&!s.pilot.consumed,"initial sealed ledger");
@@ -263,6 +262,7 @@ export function checkOpening(s: Frame) {
   requireRule(!s.pilot.giftChoice&&s.pilot.giftRefill===undefined&&!s.pilot.gifts&&!s.pilot.giftRewards,"initial gift ledger");
   requireRule(!s.pilot.returns.length&&!s.pilot.recovery,"initial return ledger");
   requireRule(!s.pilot.paymentTracks.length,"initial payment ledger");
+  requireRule(!asking(s)&&!s.phaseWindow.answer.length,"initial phase receipt");
   requireRule(!s.pilot.blocked,"initial turn restriction");
   requireRule(!s.pilot.claimLedger&&!s.pilot.applied,"initial damage ledger");
   requireRule(sameData(s.refund,{program:0,owner:0,anchor:0,used:[],initial:0,card:0,eligible:false}),"initial discard credit");
@@ -327,11 +327,13 @@ export function checkFrame(s: Frame) {
     (!s.slashReply || (s.slashReply === 1 || s.slashReply === 2) && s.demand === 2) &&
     (s.slashReply===1 ? natural(s.aidedTarget) && s.aidedTarget<s.people.length && s.aidedTarget!==s.owner : s.aidedTarget===0) &&
     s.followUps.every(i=>natural(i) && i < s.count && s.prompt === 2),"usage context");
-  if (s.keji) {
+  if (asking(s)) {
     const owner = s.people[s.owner];
-    requireRule(s.prompt === 2 && s.phase === 3 && s.actor === s.owner && s.count === 2 && canSkip(s) &&
-      !s.followUps.length && !s.resolving.length && owner.life === 0 && rule("overflow",owner.hand.length,allowance(s)) > 0,
-      "克己 choice");
+    requireRule(s.prompt === 2 && s.phase === 3 && s.actor === s.owner && s.count === 2 &&
+      sameList(s.phaseWindow.request,skipRequest(s)) &&
+      !s.followUps.length && !s.resolving.length && owner.life === 0 &&
+      (s.ruleEdition===1||rule("overflow",owner.hand.length,allowance(s)) > 0),
+      "phase skip choice");
   }
   if (s.prompt === 1) {
     const pool = s.pool.flat();
@@ -541,10 +543,12 @@ function checkDeaths(s:Frame,t:Frame) {
 }
 
 // OpenSha.Closing. No extra play step is allowed once the player ends play.
-// 克己 is a tagged choice so translated menu text never controls this gate.
+// The compiled query supplies the source of each phase request.
 function closePhase(s: Frame,t: Frame,c: Command) {
-  if (s.turn === t.turn && (s.flags.includes("usedAttack") || (c.kind === 2 && cardTag(c) === 1))) {
-    requireRule(t.flags.includes("usedAttack"),"forgotten attack before 克己");
+  requireRule(phaseStep(s,t,c),"phase request or selected branch");
+  const ownReply=s.ruleEdition===1&&s.phase===3&&c.kind===6&&c.actor===s.owner;
+  if(s.turn===t.turn&&(s.flags.includes("usedAttack")||(c.kind===2||ownReply)&&cardTag(c)===1)){
+    requireRule(t.flags.includes("usedAttack"),"forgotten attack before phase skip");
   }
   const disposition=refundTransition(s,t,c);
   requireRule(disposition!=="invalid","single discard batch, recipient credit or return");
@@ -552,16 +556,17 @@ function closePhase(s: Frame,t: Frame,c: Command) {
   const request=discardGiftStep(s,t,c,allowance);
   requireRule(request!=="invalid","phase gift and compulsory discard");
   if(request==="settled")return;
-  if (c.kind !== 4 && !s.keji && s.prompt !== 4) return;
+  if (c.kind !== 4 && !asking(s) && s.prompt !== 4) return;
   const p = s.people[s.actor], q = t.people[t.actor];
   const past = t.turn > s.turn || (t.turn === s.turn && t.phase > 4);
   const same = s.turn === t.turn && t.actor === s.actor && q?.hp === p.hp && allowance(t) === allowance(s);
   if (c.kind === 4) {
-    const route = rule("closePlay",p.hand.length,allowance(s),+canSkip(s));
+    const route = rule("closePlay",p.hand.length,allowance(s),Number(!!skipRequest(s).length),s.ruleEdition??0);
     if (route === 1) return requireRule(past,"end play");
-    if (route === 2) return requireRule(same && t.keji && sameList(q.hand,p.hand),"offer 克己");
-  } else if (s.keji) {
-    if (c.choice === 0) return requireRule(past,"skip discard");
+    if (route === 2) return requireRule(same && asking(t) && sameList(t.phaseWindow.request,skipRequest(s)) &&
+      sameList(q.hand,p.hand),"offer phase skip");
+  } else if (asking(s)) {
+    if(c.choice===0 || rule("overflow",p.hand.length,allowance(s))===0)return requireRule(past,"finish discard");
   } else {
     if (s.count === 1) return requireRule(past,"last discard");
     const remaining = p.hand.filter(id=>id !== c.costs[0]);

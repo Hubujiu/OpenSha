@@ -4,30 +4,64 @@ import OpenSha.GiftPhase
 namespace OpenSha.Closing
 open Expr
 
-/-- Disposition on ending play in the standard identity pack.
-1 = no excess, 2 = offer 克己, 3 = discard the excess. -/
-def closePlay := Expr.ite (Expr.eq Rules.overflow 0) 1 (Expr.ite (Expr.eq (arg 2) 1) 2 3)
+/-- A query may offer a skip even when entering discard would have
+    no compulsory payments. Edition zero keeps the original debt gate.
+    1 advances, 2 requests a choice and 3 opens compulsory discard. -/
+def closePlay := Expr.ite (Expr.eq (arg 2) 1)
+  (Expr.ite (Expr.eq (arg 3) 1) 2 (Expr.ite (Expr.eq Rules.overflow 0) 1 2))
+  (Expr.ite (Expr.eq Rules.overflow 0) 1 3)
 
-theorem close_formula (hand hp skip : Int) :
-    closePlay.eval [hand,hp,skip] =
-      if max 0 (hand - max 0 hp) = 0 then 1 else if skip = 1 then 2 else 3 := by
-  change (if (if max 0 (hand - max 0 hp) = 0 then (1:Int) else 0) = 1 then (1:Int)
-    else if (if skip = 1 then (1:Int) else 0) = 1 then 2 else 3) = _
-  simp
+theorem close_formula (hand hp skip edition : Int) :
+    closePlay.eval [hand,hp,skip,edition] =
+      if skip = 1 ∧ (edition = 1 ∨ 0 < max 0 (hand - max 0 hp)) then 2
+      else if max 0 (hand - max 0 hp) = 0 then 1 else 3 := by
+  change (if (if skip = 1 then (1:Int) else 0) = 1 then
+    if (if edition = 1 then (1:Int) else 0) = 1 then (2:Int)
+    else if (if max 0 (hand - max 0 hp) = 0 then (1:Int) else 0) = 1 then 1 else 2
+    else if (if max 0 (hand - max 0 hp) = 0 then (1:Int) else 0) = 1 then 1 else 3) = _
+  repeat' first | split | omega
 
-def route (s : Frame) := closePlay.eval [s.activeHand.length,s.allowance,bit s.canSkip]
+def route (s : Frame) := closePlay.eval [s.activeHand.length,s.allowance,bit s.canSkip,s.ruleEdition]
+def mayOffer (s : Frame) := s.canSkip && (s.ruleEdition == 1 || s.owed > 0)
 
 theorem route_formula (s : Frame) : route s =
-    if s.owed = 0 then 1 else if s.canSkip then 2 else 3 := by
-  rw [route,close_formula,Frame.owed,Rules.discard_formula]
-  unfold bit
-  repeat' first | split | omega
+    if mayOffer s then 2 else if s.owed = 0 then 1 else 3 := by
+  rw [route,close_formula]
+  simp only [mayOffer,Frame.owed,Rules.discard_formula,Bool.and_eq_true,Bool.or_eq_true,
+    beq_iff_eq,decide_eq_true_eq]
+  by_cases can : s.canSkip <;> by_cases ed : s.ruleEdition = 1 <;>
+    simp [bit,can,ed] <;> split <;> omega
+
+theorem offer_without_debt {s : Frame} (edition : s.ruleEdition = 1) (can : s.canSkip) :
+    route s = 2 := by simp [route_formula,mayOffer,can,edition]
+
+theorem archived_route {s : Frame} (edition : s.ruleEdition = 0) :
+    route s = if s.owed = 0 then 1 else if s.canSkip then 2 else 3 := by
+  by_cases empty : s.owed = 0
+  · simp [route_formula,mayOffer,edition,empty]
+  · simp [route_formula,mayOffer,edition,empty,Nat.pos_of_ne_zero empty]
+
+def receipt (s : Frame) (c : Command) :=
+  if s.asking then s.phaseWindow.request ++ [s.actor,c.choice] else []
+
+/-- A phase request may follow an explicit end, a skipped play phase or
+    a turn boundary. A request cannot be issued inside a payment. -/
+def phaseStep (s t : Frame) (c : Command) :=
+  t.phaseWindow.answer == receipt s c &&
+    (!s.asking || c.kind == 0 && c.actor == s.actor && c.choice < 2) &&
+    (!t.asking || s.turn < t.turn || s.phase < 3 || c.kind == 4 && t.phaseWindow.request == s.skipRequest)
+
+theorem chosen_branch {s t c} (h : phaseStep s t c) (asked : s.asking) :
+    t.phaseWindow.answer = s.phaseWindow.request ++ [s.actor,c.choice] := by
+  simp only [phaseStep,Bool.and_eq_true] at h
+  simpa [receipt,asked] using h.1.1
 
 /-- One phase may finish and several turns can elapse before the next
 decision. Entering the end phase is already past the discard stage. -/
 def Past (turn : Nat) (t : Frame) := turn < t.turn ∨ (turn = t.turn ∧ 4 < t.phase)
-def Ask (s t : Frame) := t.turn = s.turn ∧ t.keji = true ∧ t.activeHand = s.activeHand ∧
-  t.allowance = s.allowance ∧ t.activeHP = s.activeHP ∧ t.actor = s.actor
+def Ask (s t : Frame) := t.turn = s.turn ∧ t.asking = true ∧ t.activeHand = s.activeHand ∧
+  t.allowance = s.allowance ∧ t.activeHP = s.activeHP ∧ t.actor = s.actor ∧
+  t.phaseWindow.request = s.skipRequest
 def Force (s t : Frame) (n : Nat) (hand : List Nat) := t.turn = s.turn ∧ t.prompt = 4 ∧
   t.actor = s.actor ∧ t.activeHP = s.activeHP ∧ t.allowance = s.allowance ∧ t.activeHand = hand ∧ t.count = n
 
@@ -36,7 +70,7 @@ def Force (s t : Frame) (n : Nat) (hand : List Nat) := t.turn = s.turn ∧ t.pro
 def donors (s : Frame) := (Gift.offersAtDiscard s).map Prod.fst
 def ready (s : Frame) := !(donors s).isEmpty
 
-def stage (s : Frame) := s.prompt == 2 && !s.keji && s.phase == 4 &&
+def stage (s : Frame) := s.prompt == 2 && !s.asking && s.phase == 4 &&
   (Gift.requesting s || Gift.paying s)
 
 def left (s : Frame) :=
@@ -90,8 +124,8 @@ def LegacyRequired (s t : Frame) (c : Command) : Prop :=
   if c.kind = 4 then
     if ready s then Offered s t else if route s = 1 then Past s.turn t
     else if route s = 2 then Ask s t else Force s t s.owed s.activeHand
-  else if s.keji then
-    if c.choice = 0 then Past s.turn t else Force s t s.owed s.activeHand
+  else if s.asking then
+    if c.choice = 0 ∨ s.owed = 0 then Past s.turn t else Force s t s.owed s.activeHand
   else if s.prompt = 4 then
     if s.count = 1 then Past s.turn t
     else Force s t (s.count-1) (s.activeHand.erase (c.costs.headD 162))
@@ -125,7 +159,7 @@ def refundFields (s : Frame) : Bool :=
   ((s.round != 0 && !owners.isEmpty) || w.used.isEmpty) &&
   w.used.all (· < s.people.length) && decide w.used.Nodup &&
   if w.card > 0 then
-    w.anchor > 0 && s.prompt == 2 && s.phase == 4 && !s.keji && s.count == 2 &&
+    w.anchor > 0 && s.prompt == 2 && s.phase == 4 && !s.asking && s.count == 2 &&
     w.initial == 1 && w.eligible && w.owner == s.actor+1 && s.discard.contains (w.card-1)
   else if s.prompt == 4 && needs then
     w.initial ≥ s.count && w.anchor > 0 && w.initial - s.count == s.revision+1 - w.anchor
@@ -169,19 +203,22 @@ def refundInitial (s t : Frame) : Prop :=
     else t.refund.initial = t.count ∧ t.refund.anchor = t.revision+1)
 
 def refundStable (s t : Frame) (c : Command) : Prop :=
-  (c.kind = 4 ∨ s.keji = true ∨ s.prompt = 4 ∨ stage s = true) → ¬ Past s.turn t → t.refund.eligible = s.refund.eligible
+  (c.kind = 4 ∨ s.asking = true ∨ s.prompt = 4 ∨ stage s = true) → ¬ Past s.turn t → t.refund.eligible = s.refund.eligible
 
 def Required (s t : Frame) (c : Command) : Prop :=
   refundFields s = true ∧ refundFields t = true ∧ refundLedger s t c ∧ refundInitial s t ∧
+  phaseStep s t c = true ∧
   if refundStage s then refundAnswer s t c
   else if refundStage t then refundOpen s t c
   else LegacyRequired s t c ∧ refundStable s t c ∧ ¬ (s.prompt = 4 ∧ s.count = 1 ∧ s.refund.initial = 1 ∧ s.refund.eligible = true)
 
-/-- An active attack, including a converted slash, prevents using 克己
-for the rest of this play phase. -/
+/-- A converted attack has the same effective face as a printed one.
+    Recorded replies by the owner also count during the play phase. -/
 def Remembers (s t : Frame) (c : Command) :=
   s.turn = t.turn →
-    ("usedAttack" ∈ s.flags ∨ (c.kind = 2 ∧ Targeting.tag (Intent.effective c) = 1)) →
+    ("usedAttack" ∈ s.flags ∨ ((c.kind = 2 ∨
+      (s.ruleEdition = 1 ∧ s.phase = 3 ∧ c.kind = 6 ∧ c.actor = s.owner)) ∧
+        Targeting.tag (Intent.effective c) = 1)) →
       "usedAttack" ∈ t.flags
 
 instance (s t : Frame) (c : Command) : Decidable (LegacyRequired s t c) := by
@@ -237,7 +274,7 @@ theorem accepted_return {s t : Frame} {c : Command} (step : Closing.Required s t
     t.transfers.head? = some ⟨s.refund.card-1,1,3+4*s.owner,false⟩ ∧
     t.refund.used = s.refund.used ++ [s.owner] ∧ t.refund.eligible = false ∧
     t.refund.card = 0 ∧ t.owner = s.owner ∧ t.prompt = 4 := by
-  obtain ⟨_,_,credit,_,answer⟩ := step
+  obtain ⟨_,_,credit,_,_,answer⟩ := step
   rw [if_pos asked] at answer
   unfold Closing.refundAnswer at answer
   rw [if_pos yes] at answer
@@ -248,7 +285,7 @@ theorem accepted_return {s t : Frame} {c : Command} (step : Closing.Required s t
 theorem decline_free {s t : Frame} {c : Command} (step : Closing.Required s t c)
     (asked : Closing.refundStage s) (no : c.choice ≠ 0) :
     t.refund.used = (if s.round = t.round then s.refund.used else []) ∧ Closing.Past s.turn t := by
-  obtain ⟨_,_,credit,_,answer⟩ := step
+  obtain ⟨_,_,credit,_,_,answer⟩ := step
   rw [if_pos asked] at answer
   unfold Closing.refundAnswer at answer
   rw [if_neg no] at answer

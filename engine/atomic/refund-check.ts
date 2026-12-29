@@ -1,3 +1,4 @@
+import {asking} from "./phase-offer.ts";
 import {discardingGift} from "./gift-phase.ts";
 import {refundById,refundFor} from "../skill-dsl/refund-book.ts";
 import {recipientAllowed,refundAvailable,returnDebt,rewardsDraw,singleBatch} from "../skill-dsl/refunds.ts";
@@ -21,7 +22,7 @@ export function refundFields(s:Frame){
     w.used.some(i=>!natural(i)||i>=s.people.length))return false;
   const expected=!!active&&s.turn!==0&&refundAvailable(active.a,active.i,s.owner,w.used);
   if(w.eligible!==expected)return false;
-  if(w.card)return !!active&&w.eligible&&w.anchor>0&&s.prompt===2&&!s.keji&&s.phase===4&&
+  if(w.card)return !!active&&w.eligible&&w.anchor>0&&s.prompt===2&&!asking(s)&&s.phase===4&&
     s.count===2&&w.initial===1&&active.i===s.actor&&s.discard.includes(w.card-1);
   return s.prompt===4&&active&&recipientAllowed(active.a,active.i,s.owner)?
     w.initial>=s.count&&w.anchor>0&&w.initial-s.count===s.revision+1-w.anchor:
@@ -70,6 +71,6 @@ export function refundTransition(s:Frame,t:Frame,c:Command):"invalid"|"settled"|
     return ok?"settled":"invalid";
   }
   if(s.prompt===4&&s.count===1&&q.initial===1&&q.eligible)return "invalid";
-  if((c.kind===4||s.keji||s.prompt===4||discardingGift(s))&&!past&&q.eligible!==r.eligible)return "invalid";
+  if((c.kind===4||asking(s)||s.prompt===4||discardingGift(s))&&!past&&q.eligible!==r.eligible)return "invalid";
   return "ordinary";
 }

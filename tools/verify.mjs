@@ -321,9 +321,9 @@ reject("discard order silently changed",(_,s)=>s.prompt===4 && s.count>1 && hand
   e=>{hand(e.next).reverse();},"transition");
 reject("last discard returns to play",(_,s)=>s.prompt===4 && s.count===1,
   freezeAtNextRevision,"transition");
-reject("decline 克己 then skip",(e,s)=>s.keji && e.action.choice===0,
+reject("decline 克己 then skip",(e,s)=>s.phaseWindow.request.length>0 && e.action.choice===0,
   e=>{e.action.choice=1;},"transition");
-reject("attack then offer 克己",e=>e.next.keji,
+reject("attack then offer 克己",e=>e.next.phaseWindow.request.length>0,
   e=>{e.next.flags.push("usedAttack");},"transition");
 reject("erase slash flag",(e,s)=>charging(e,s) && e.next.turn===s.turn && e.next.flags.includes("usedAttack"),
   e=>{e.next.flags=e.next.flags.filter(name=>name!=="usedAttack");},"transition");

@@ -1,4 +1,7 @@
 import {eventAt} from "../engine/skill-dsl/event-editions.ts";
+import {phaseSample} from "./phase-skip-samples.mjs";
+import {phaseStep,phaseRequest,phaseAnswer} from "../engine/atomic/phase-offer.ts";
+import {rule as runtimeRule} from "../engine/vm.ts";
 import {observations,pinObservations} from "./unified-observations.mjs";
 import {expectedResult} from "../engine/atomic/projection.ts";
 import {refundPrograms} from "../engine/skill-dsl/installed.ts";
@@ -768,6 +771,45 @@ for(const a of progressPrograms.filter(a=>a.watch==="conversion")){
         });
       }
 }
+// Both rule editions use the same VM instruction. Check the interpretation
+// independently at every hand-limit boundary, including negative limits.
+for(const edition of [0,1])for(const eligible of [0,1])
+  for(let hand=0;hand<=12;hand++)for(let allowance=-2;allowance<=10;allowance++){
+    const value=runtimeRule("closePlay",hand,allowance,eligible,edition);
+    const over=hand>Math.max(allowance,0);
+    assert.equal(value,eligible&&(edition||over)?2:over?3:1);
+    record({domain:"phaseRoute",hand,allowance,eligible,edition},{accepted:true,value});
+  }
+for(const edition of [0,1]){
+  const {end}=phaseSample(edition);
+  for(const n of [29,30,31,33,35,37]){
+    function compare(trace,expected,edit){
+      const [state,entry]=structuredClone([trace.moves.at(-2).next,trace.moves.at(-1)]);
+      edit?.(entry.next.phaseWindow,entry.action,state);
+      const ok=phaseStep(state,entry.next,entry.action);
+      assert.equal(ok,expected,"phase receipt at "+state.revision);
+      record({domain:"phaseChoice",state,entry},ok?
+        {accepted:true,value:[phaseRequest(state),phaseAnswer(state,entry.action)]}:{accepted:false});
+    }
+    const open=end(n).trace;
+    compare(open,true);
+    compare(open,false,w=>w.answer.push(1));
+    if(!open.moves.at(-1).next.phaseWindow.request.length)continue;
+    compare(open,false,w=>w.request[0]++);
+    compare(open,false,w=>w.request[1]++);
+    compare(open,false,(_,a)=>a.kind=0);
+    compare(open,false,(_,a,s)=>s.flags.push("usedAttack"));
+    for(const i of [0,1]){
+      const answer=end(n,i).trace;
+      compare(answer,true);
+      compare(answer,false,w=>w.answer=[]);
+      for(const j of [0,1,2,3])compare(answer,false,w=>w.answer[j]++);
+      compare(answer,false,(_,a)=>a.choice=1-i);
+      compare(answer,false,(_,a)=>a.actor++);
+      compare(answer,false,(_,a)=>a.kind=4);
+    }
+  }
+}
 // Observe both printed uses and actual replies, including the threshold
 // crossed by a separate seat's action before the fourth payment.
 for(const [seed,n] of [[1,5],[1,6],[1,37],[1,69],[1,70],[9,10],[9,27]]){
@@ -1226,7 +1268,7 @@ const report={schemaVersion:1,counts,total:rows.length,routingMoves,contracts,co
     "engine/atomic/judgments.ts","engine/atomic/judgment-check.ts","engine/atomic/judgment-ledger.ts","engine/skill-dsl/judgment-book.ts",
     "engine/atomic/suits.ts","engine/atomic/suit-check.ts","engine/skill-dsl/suit-book.ts",
     "engine/atomic/claims.ts","engine/atomic/claim-check.ts","engine/skill-dsl/claim-book.ts","engine/impact.ts",
-    "engine/atomic/phase-costs.ts","engine/atomic/phase-check.ts","engine/skill-dsl/phase-book.ts",
+    "engine/atomic/phase-offer.ts","engine/atomic/phase-costs.ts","engine/atomic/phase-check.ts","engine/skill-dsl/phase-book.ts",
     "engine/atomic/collections.ts","engine/atomic/collection-check.ts","engine/skill-dsl/collection-book.ts",
     "engine/atomic/sequences.ts","engine/atomic/sequence-check.ts","engine/skill-dsl/sequence-book.ts",
     "engine/atomic/decisions.ts","engine/atomic/decision-check.ts","engine/skill-dsl/decision-book.ts",

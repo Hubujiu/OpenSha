@@ -1,3 +1,4 @@
+import {ruleEdition} from "../content/identity-pool.ts";
 import {enterProcessing,finishProcessing} from "./atomic/materials.ts";
 import {announceSkill,applyFlag} from "./atomic/apply.ts";
 import {atom} from "./atomic/commands.ts";
@@ -98,6 +99,10 @@ export function answer(g: Game, q: Response, reply: Reply | null,prepaid=false) 
     // The ally pays the actual card. Its color, nature and materials remain
     // intact, but the lord is the user and the source of any damage.
     const r = q.request;
+    // The helper is the responding seat even if the requester is the
+    // eventual user. The use itself records the requester's attack.
+    if(ruleEdition(g.scenario)===1&&g.turn.seat===actor&&g.turn.phase==="play"&&
+       actor!==r.actor&&def(g,reply).effect.kind==="attack")applyFlag(g,atom.flag("usedAttack"));
     emit(g, { type: "respond", actor, card: reply.card, as: reply.as }); observeCard(g);
     dispatch(g,{point:"打出后",actor,card:reply.card,as:reply.as});
     commit(g, { actor:r.actor, target:r.target, card:reply.card, as:reply.as, materials:reply.materials }, false, actor, r.kind === "lordAttack",prepaid);

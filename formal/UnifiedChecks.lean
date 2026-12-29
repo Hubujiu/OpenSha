@@ -1,3 +1,4 @@
+import OpenSha.Closing
 import OpenSha.PaymentReplay
 import OpenSha.UnifiedTransfer
 import OpenSha.RefundBook
@@ -523,6 +524,17 @@ def process (json : Json) : Except String Json := do
     let paid := Progress.paid 1 awake owned command
     return accepted (Json.mkObj [("paid",toJson paid),
       ("receipts",toJson (if paid then Progress.receipts command else []))])
+  | "phaseRoute" =>
+    let hand ← json.getObjValAs? Int "hand"
+    let allowance ← json.getObjValAs? Int "allowance"
+    let eligible ← json.getObjValAs? Int "eligible"
+    let edition ← json.getObjValAs? Int "edition"
+    return accepted (toJson (Closing.closePlay.eval [hand,allowance,eligible,edition]))
+  | "phaseChoice" =>
+    let state ← json.getObjValAs? Frame "state"
+    let entry ← json.getObjValAs? Entry "entry"
+    unless Closing.phaseStep state entry.next entry.action do return rejected
+    return accepted (Json.arr #[toJson state.skipRequest,toJson (Closing.receipt state entry.action)])
   | "paymentTrack" =>
     let state ← json.getObjValAs? Frame "state"
     let entry ← json.getObjValAs? Entry "entry"

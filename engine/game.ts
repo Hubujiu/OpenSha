@@ -7,6 +7,8 @@ import {requestGift,startingGifts,followGifts,expireGifts} from "./atomic/gifts.
 import {orderBoundary} from "./atomic/records.ts";
 import {eventRules} from "./atomic/events.ts";
 import {skipPhase} from "./atomic/queries.ts";
+import {offerSkip,recordPhase} from "./atomic/phase-offer.ts";
+import {ruleEdition} from "../content/identity-pool.ts";
 import {damageOffer,queueEndOffers,resumeOffer} from "./atomic/offers.ts";
 import {scheduleThreshold,damageField,releaseAll,fieldWindow} from "./atomic/fields.ts";
 import {closeWards} from "./atomic/challenges.ts";
@@ -150,7 +152,8 @@ function resume(g: Game) {
   }
 }
 
-function enter(g: Game, phase: Phase, checked = false) {
+function enter(g: Game, phase: Phase, checked = false, query?:number) {
+  if(query!==undefined)recordPhase(g,phase,checked,query);
   const actor = g.turn.seat;
   const p = g.players[actor];
   if (p.life !== "alive") {
@@ -160,11 +163,8 @@ function enter(g: Game, phase: Phase, checked = false) {
   }
   if(!checked && g.scenario.training && (beforePhase(g,p,phase) || phase==="play" && skipPlay(g,p)))return;
   const skip=phase==="discard" && !checked && !g.turn.skipped.includes(phase) && skipPhase(p,g.turn.flags,phase);
-  if(skip && rule("closePlay",p.hand.length,discardOptions(g,p).allowance,1)===2){
-    g.prompt = { kind:"pick", actor, title:skip.key, keji:true, options:[
-      { label: "跳过弃牌", priority: 2, steps: [atom.announce(actor,skip.key), { kind: "skip", phase }, { kind: "phase", phase, checked:true }] },
-      { label: "弃牌", steps: [{ kind: "phase", phase, checked: true }] },
-    ] };
+  if(skip && rule("closePlay",p.hand.length,discardOptions(g,p).allowance,1,ruleEdition(g.scenario))===2){
+    offerSkip(g,skip);
     return;
   }
   tick(g,"phase",phases.indexOf(phase));
@@ -289,7 +289,7 @@ function advance(g: Game) {
     const expected=takeExpectation(g);
     switch (e.kind) {
       case "start": begin(g, e.seat, e.extra); break;
-      case "phase": enter(g, e.phase, e.checked); break;
+      case "phase": enter(g, e.phase, e.checked, e.query); break;
       case "skip":
         g.turn.skipped.push(e.phase);
         break;
@@ -419,6 +419,7 @@ function fork(g: Game): Game {
   // in ordinary saves after the first damage of the game.
   delete next.counterSteps;
   delete next.returnedPlay;
+  delete next.phaseAnswer;
   delete next.stockReceipt;
   delete next.applied;
   delete next.absorbed;

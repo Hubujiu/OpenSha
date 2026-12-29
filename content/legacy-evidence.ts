@@ -64,3 +64,4 @@ export const archivedPrompts:ReadonlyMap<string,string>=new Map([
 
 // These two scalar fields were emitted together even with no subscriber.
 export const archivedPayments=Object.freeze(["yizan","longyuan"] as const);
+export const archivedPhase="keji";

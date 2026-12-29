@@ -34,6 +34,8 @@ function histories(trace,seed){
     const p=published[i].pilot;
     assert.equal("paymentTracks" in p,false);
     assert.equal(f.evidenceVersion,1);
+    delete f.phaseWindow;
+    f.keji=published[i].keji;
     delete f.pilot.paymentTracks;
     Object.assign(f.pilot,{yizan:p.yizan,longyuan:p.longyuan});
   }

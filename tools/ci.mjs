@@ -182,6 +182,7 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     await verifyReplays(out);
     run(node,["tools/verify-atomic-commands.mjs"],"atomic-commands");
     run(node,["tools/verify-rule-editions.mjs","--proof"],"rule-editions");
+    run(node,["tools/verify-phase-skip.mjs","--proof"],"phase-skip");
     const mixed=run(node,["tools/verify-pool.mjs","--proof"],"mixed-proof");
     const stats=JSON.parse(mixed.match(/^MIXED_IDENTITY (.+)$/m)[1]);
     assert.ok(stats.games>=34 && stats.games===stats.leanGames && stats.negativeChecks>=5);

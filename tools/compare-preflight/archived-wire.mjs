@@ -13,7 +13,7 @@ import {project,command,authorize,certify,checkFrame} from "../../engine/kernel.
 import {catalog} from "../../engine/generated.ts";
 import {pilotIdentity} from "../../standard/hero-pilot.ts";
 import {legacyStockMigration} from "../../content/legacy-stock-pack.ts";
-import {archivedFields,archivedPrompts,archivedPayments} from "../../content/legacy-evidence.ts";
+import {archivedFields,archivedPrompts,archivedPayments,archivedPhase} from "../../content/legacy-evidence.ts";
 import {legacyFrame} from "../legacy-replay.mjs";
 
 const fixtures=[
@@ -80,7 +80,9 @@ const oldJudgment=j=>({
 });
 
 function migrate(raw,initial,live){
-  const {pilot:previous,rongBranch,rongTarget,qing,...rest}=raw;
+  const {pilot:previous,rongBranch,rongTarget,qing,[archivedPhase]:wasAsking,...rest}=raw;
+  assert.equal(wasAsking,false);
+  assert.deepEqual(initial.phaseWindow,{request:[],answer:[]});
   assert.deepEqual(rest.book,stock);
   assert.deepEqual(qing,{used:[],initial:0,card:0,eligible:false});
   assert.equal(rongBranch,"");assert.equal(rongTarget,0);
@@ -114,10 +116,11 @@ function migrate(raw,initial,live){
       pilot.gatePaid=v?[v-1,catalog[v-1][2]%2]:[];
     }else pilot[key]=v;
   }
-  const frame={...rest,pilot,evidenceVersion:initial.evidenceVersion,refund:initial.refund,
+  const frame={...rest,pilot,phaseWindow:initial.phaseWindow,evidenceVersion:initial.evidenceVersion,refund:initial.refund,
     counterWindow:initial.counterWindow,decisionBranch:rongBranch,decisionTarget:rongTarget};
   // A round trip must preserve the archived flat payment and all shared ledgers.
   const old=legacyFrame(frame);
+  assert.equal(old[archivedPhase],wasAsking);
   for(const [k,v] of Object.entries(previous))if(k!=="tag"&&!Object.hasOwn(unchanged,k))
     assert.deepEqual(old.pilot[k],v,k);
   return frame;

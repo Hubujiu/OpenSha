@@ -1,3 +1,4 @@
+import OpenSha.Closing
 import OpenSha.GiftAction
 import OpenSha.OfferBook
 import OpenSha.State
@@ -104,6 +105,23 @@ private def upgradePayment (frame : Json) : Except String Json := do
     if k == "yizan" || k == "longyuan" then xs else (k,v) :: xs) []
   return frame.setObjVal! "pilot" (Json.mkObj (("paymentTracks",toJson tracks) :: entries))
 
+/-- Earlier producers authenticated a boolean and the chosen action. Only
+    restore a positive request from an eligible installed owner with a
+    positive overflow. The following receipt is determined by this request
+    and the immediately following command. -/
+private def upgradePhase (frame : Json) (answer : List Nat := []) : Except String Json := do
+  if hasField frame "phaseWindow" || !hasField frame "keji" then
+    throw "missing or mixed historical phase fields"
+  let asking ← frame.getObjValAs? Bool "keji"
+  let entries := (← frame.getObj?).fold (fun xs k v =>
+    if k == "keji" then xs else (k,v) :: xs) []
+  let w : PhaseWindow := {answer}
+  let plain := Json.mkObj (("phaseWindow",toJson w) :: entries)
+  if !asking then return plain
+  let s : Frame ← fromJson? plain
+  unless s.canSkip && s.owed > 0 do throw "invalid historical phase request"
+  return plain.setObjVal! "phaseWindow" (toJson {w with request := s.skipRequest})
+
 def current (frame : Json) : Except String Unit := do
   let version := (frame.getObjVal? "evidenceVersion").toOption
   if version == some (toJson (1 : Nat)) then
@@ -116,6 +134,9 @@ def current (frame : Json) : Except String Unit := do
   let pilot ← frame.getObjVal? "pilot"
   let tag ← (← pilot.getObjVal? "tag").getStr?
   if singlePayment pilot then throw "mixed payment fields in a versioned frame"
+  if hasField frame "keji" then throw "mixed phase fields in a versioned frame"
+  let phase ← frame.getObjValAs? PhaseWindow "phaseWindow"
+  unless toJson phase == (← frame.getObjVal? "phaseWindow") do throw "noncanonical phase window"
   if hasField pilot "paymentTracks" then
     let tracks ← pilot.getObjValAs? (List PaymentTrack) "paymentTracks"
     unless toJson tracks == (← pilot.getObjVal? "paymentTracks") do throw "noncanonical payment ledger"
@@ -141,7 +162,7 @@ private def legacy (frame : Json) : Except String Unit := do
   if hasField pilot "giftChoice" then
     unless Gift.isPhase (← pilot.getObjValAs? GiftChoice "giftChoice") do
       throw "unexpected active menu in historical producer"
-  if hasField pilot "paymentTracks" || hasField pilot "recovery" || hasField pilot "giftRefill" || hasField frame "ruleEdition" || hasField frame "pointOffer" || hasField frame "evidenceVersion" || names.any (fun row => hasField pilot row.2) ||
+  if hasField frame "phaseWindow" || hasField pilot "paymentTracks" || hasField pilot "recovery" || hasField pilot "giftRefill" || hasField frame "ruleEdition" || hasField frame "pointOffer" || hasField frame "evidenceVersion" || names.any (fun row => hasField pilot row.2) ||
       tags.any (·.2 == tag) then throw "missing version or ambiguous replay evidence"
   unless ["haoOrders","haoReceipts","haoCost","haoPicked"].all (hasField pilot) do
     throw "unrecognized historical replay evidence"
@@ -160,6 +181,7 @@ private def upgrade (frame : Json) : Except String Json := do
     let value := if k == "tag" then toJson currentTag else if k == "daiPaid" then toJson receipt else v
     ((names.lookup k).getD k,value) :: xs) []
   let result := (frame.setObjVal! "pilot" (Json.mkObj entries)).setObjVal! "evidenceVersion" (toJson (1 : Nat))
+  let result ← upgradePhase result
   current result
   return result
 
@@ -217,15 +239,21 @@ def normalize (json : Json) : Except String Json := do
   let raw ← json.getObjVal? "initial"
   let moves ← (← json.getObjVal? "moves").getArr?
   if hasField raw "evidenceVersion" then
-    -- The original single-counter layout also existed with a versioned
-    -- header. Preserve that header and require one layout for all frames.
-    if singlePayment (← raw.getObjVal? "pilot") then
-      let first ← upgradePayment raw
+    -- Two published versioned layouts had a boolean phase marker,
+    -- first with two scalar counters, then a per-program ledger. The
+    -- header and the selected layout stay mandatory throughout a game.
+    if hasField raw "keji" then
+      let scalar := singlePayment (← raw.getObjVal? "pilot")
+      let stage := fun f => if scalar then upgradePayment f else pure f
+      let first ← upgradePhase (← stage raw)
       current first
+      let mut before : Frame ← fromJson? first
       let mut next := #[]
       for e in moves do
-        let frame ← upgradePayment (← e.getObjVal? "next")
+        let c ← e.getObjValAs? Command "action"
+        let frame ← upgradePhase (← stage (← e.getObjVal? "next")) (Closing.receipt before c)
         current frame
+        before ← fromJson? frame
         next := next.push (e.setObjVal! "next" frame)
       return (json.setObjVal! "initial" first).setObjVal! "moves" (Json.arr next)
     current raw
@@ -257,6 +285,8 @@ def normalize (json : Json) : Except String Json := do
     let mut frame ← complete absent (← entry.getObjVal? "next")
     let c ← entry.getObjValAs? Command "action"
     let t : Frame ← fromJson? frame
+    if before.asking then
+      frame := frame.setObjVal! "phaseWindow" (toJson {t.phaseWindow with answer := Closing.receipt before c})
     if let some w := Gift.Recovery.issued before t c then
       let pilot ← frame.getObjVal? "pilot"
       frame := frame.setObjVal! "pilot" (pilot.setObjVal! "recovery" (toJson w))

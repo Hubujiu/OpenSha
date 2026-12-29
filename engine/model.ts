@@ -184,7 +184,7 @@ export type Assist = { kind: "assist"; actor: Seat; request: Request; rest: Seat
 
 export type Prompt =
   | { kind: "draft"; actor: Seat }
-  | { kind: "pick"; actor: Seat; title: string; options: Option[]; keji?: true; pointOffer?:number[] }
+  | { kind: "pick"; actor: Seat; title: string; options: Option[]; pointOffer?:number[] }
   | { kind: "play"; actor: Seat }
   | { kind: "discard"; actor: Seat; count: number }
   | Defense | Assist
@@ -241,7 +241,7 @@ export type Effect =
   | { kind: "phaseBody"; phase: Phase; reserveDone?:boolean; fieldDone?:number[] }
   | import("./phase-hooks.ts").PhaseCursor
   | { kind: "start"; seat: Seat; extra?: boolean }
-  | { kind: "phase"; phase: Phase; checked?: boolean }
+  | { kind: "phase"; phase: Phase; checked?: boolean; query?:number }
   | { kind: "skip"; phase: Phase }
   | { kind: "resume" }
   | { kind: "next"; after: Seat }
@@ -382,6 +382,7 @@ export interface Game {
   strikes?:import("./atomic/strikes.ts").StrikeWindow;
   strikeRecords?:import("./atomic/strikes.ts").StrikeRecord[];
   expansion?:import("./atomic/staged.ts").Expansion;
+  phaseAnswer?:number[];
   returnSources?:{possible:number[];required:number[]};
   returnedPlay?:number[];
   returnHistory?:{turn:number;cards:number[]};

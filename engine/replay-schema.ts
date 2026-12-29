@@ -1,4 +1,4 @@
-import {archivedFields,archivedPrompts,archivedPayments} from "../content/legacy-evidence.ts";
+import {archivedFields,archivedPrompts,archivedPayments,archivedPhase} from "../content/legacy-evidence.ts";
 import type {Frame} from "./kernel.ts";
 
 // These fields are mandatory even in matches with no installed subscribers.
@@ -25,7 +25,10 @@ export function completeEvidence(s:Frame){
   const valid=s.evidenceVersion===1?!Object.hasOwn(s,"ruleEdition")&&!Object.hasOwn(s,"pointOffer"):
     s.evidenceVersion===2&&Object.hasOwn(s,"ruleEdition")&&s.ruleEdition===1&&s.people.length===5&&
     Object.hasOwn(s,"pointOffer")&&Array.isArray(s.pointOffer)&&s.pointOffer.every(Number.isSafeInteger);
-  return valid&&!!s.pilot&&typeof s.pilot.tag==="string"&&!obsoleteTags.has(s.pilot.tag)&&
+  const phase=s.phaseWindow;
+  return valid&&!Object.hasOwn(s,archivedPhase)&&Object.hasOwn(s,"phaseWindow")&&!!phase&&
+    Object.keys(phase).length===2&&[phase.request,phase.answer].every(xs=>Array.isArray(xs)&&
+      xs.every(n=>Number.isSafeInteger(n)&&n>=0))&&!!s.pilot&&typeof s.pilot.tag==="string"&&!obsoleteTags.has(s.pilot.tag)&&
     Array.isArray(s.pilot.paymentTracks)&&s.pilot.paymentTracks.every(w=>!!w&&Object.keys(w).length===4&&
       [w.owner,w.program,w.uses,w.discount].every(n=>Number.isSafeInteger(n)&&n>=0))&&
     Array.isArray(s.pilot.returns)&&(!Object.hasOwn(s.pilot,"recovery")||!!s.pilot.recovery&&

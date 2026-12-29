@@ -1,9 +1,10 @@
+import {phaseStep,phaseRequest,asking} from "../engine/atomic/phase-offer.ts";
 import {createHash} from "node:crypto";
 import {conversionFor,discountFor} from "../engine/skill-dsl/progress-book.ts";
 import {paymentMatches} from "../engine/atomic/payment-check.ts";
 import {returnMatches} from "../engine/atomic/gift-return.ts";
 import {actionTicket,giftActionMatches} from "../engine/atomic/gift-action.ts";
-import {archivedFields as fields,archivedPrompts as prompts,archivedPayments} from "../content/legacy-evidence.ts";
+import {archivedFields as fields,archivedPrompts as prompts,archivedPayments,archivedPhase} from "../content/legacy-evidence.ts";
 import assert from "node:assert/strict";
 import {catalog} from "../engine/generated.ts";
 import {completeEvidence} from "../engine/replay-schema.ts";
@@ -11,6 +12,7 @@ import {completeEvidence} from "../engine/replay-schema.ts";
 // Inverse of formal/OpenSha/ReplayWire.lean, for the frozen producers only.
 // Never insert a missing ledger, discard a paid card or change a command.
 export function legacyFrame(frame){
+  assert(!frame.phaseWindow.answer.length,"a phase reply requires its authenticated prefix");
   assert(!frame.pilot.paymentTracks.length,"a payment requires its authenticated prefix");
   assert(!frame.pilot.returns.length,"a return requires its authenticated prefix");
   return archivedFrame(frame);
@@ -47,7 +49,9 @@ function archivedFrame(frame){
   });
   assert.equal(new Set(entries.map(([k])=>k)).size,entries.length,"ambiguous legacy evidence");
   // Restore the same key position as well as the same values.
-  const copy={...frame,pilot:Object.fromEntries(entries)};
+  if(asking(frame))assert.deepEqual(frame.phaseWindow.request,phaseRequest(frame),"unbound historical phase request");
+  const copy=Object.fromEntries(Object.entries({...frame,pilot:Object.fromEntries(entries)})
+    .map(([k,v])=>k==="phaseWindow"?[archivedPhase,asking(frame)]:[k,v]));
   delete copy.evidenceVersion;
   return copy;
 }
@@ -58,6 +62,7 @@ export function legacyTranscript(trace){
   let before=trace.initial;
   for(const [i,entry] of copy.moves.entries()){
     const {next,action}=trace.moves[i];
+    assert(phaseStep(before,next,action),"cannot restore unbound phase history");
     assert(paymentMatches(before,next,action),"cannot restore unbound payment history");
     assert(giftActionMatches(before,next,action),"cannot restore an unbound active gift");
     assert(returnMatches(before,next,action),"cannot restore unbound discard or usage evidence");

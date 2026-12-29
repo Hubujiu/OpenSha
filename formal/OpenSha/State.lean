@@ -738,6 +738,13 @@ structure SuitTrack where
   pending : List Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
+/-- A request names its query and phase. The answer records that
+    request, the deciding seat and the branch reached on resumption. -/
+structure PhaseWindow where
+  request : List Nat := []
+  answer : List Nat := []
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
 structure PaymentTrack where
   owner : Nat
   program : Nat
@@ -1039,7 +1046,7 @@ structure Frame where
   extras : List Nat
   receipts : List Conversions.Receipt
   windows : List Windows.Window
-  keji : Bool
+  phaseWindow : PhaseWindow
   deaths : List Death
   book : Ruleset.Library
   ruleMarks : List Ruleset.Key
@@ -1193,10 +1200,33 @@ def owed (s : Frame) := (Rules.overflow.eval [s.activeHand.length,s.allowance]).
 def skipFacts (s : Frame) : Query.Facts :=
   [("phase","discard"),("attacked",if s.flags.contains "usedAttack" then "yes" else "no")]
 
-def canSkip (s : Frame) : Bool :=
-  (s.people[s.actor]?).any fun p =>
+def skipSource (s : Frame) : Option Nat := do
+  let p ← s.people[s.actor]?
+  let keys := Roster.publicSkills p.general (p.awakened || p.returned) (s.pilot.silenced.contains s.actor)
+  let a ← (Query.run Query.book keys "skipPhase" s.skipFacts).head?
+  return a.id
+
+def canSkip (s : Frame) : Bool := s.skipSource.isSome
+def asking (s : Frame) : Bool := !s.phaseWindow.request.isEmpty
+def skipRequest (s : Frame) := (s.skipSource.map (fun id => [id,4])).getD []
+
+theorem skip_authority {s : Frame} {id : Nat} (h : s.skipSource = some id) :
+    ∃ p, s.people[s.actor]? = some p ∧ ∃ a ∈ Query.book, a.id = id ∧ a.point = "skipPhase" ∧
+      a.key ∈ Roster.publicSkills p.general (p.awakened || p.returned) (s.pilot.silenced.contains s.actor) := by
+  cases seat : s.people[s.actor]? with
+  | none => simp [skipSource,seat] at h
+  | some p =>
     let keys := Roster.publicSkills p.general (p.awakened || p.returned) (s.pilot.silenced.contains s.actor)
-    !(Query.run Query.book keys "skipPhase" s.skipFacts).isEmpty
+    unfold skipSource at h
+    rw [seat] at h
+    change ((Query.run Query.book keys "skipPhase" s.skipFacts).head?.bind fun a => some a.id) = some id at h
+    cases query : Query.run Query.book keys "skipPhase" s.skipFacts with
+    | nil => simp [query] at h
+    | cons a xs =>
+      have mem : a ∈ Query.run Query.book keys "skipPhase" s.skipFacts := by simp [query]
+      obtain ⟨installed,point,skill,_⟩ := Query.enabled_iff.mp mem
+      simp [query] at h
+      exact ⟨p,rfl,a,installed,h,point,skill⟩
 
 private theorem noUsedClause :
     ∀ c ∈ Query.book, c.point = "skipPhase" →
@@ -1212,7 +1242,10 @@ theorem used_cannot_skip {s : Frame} (used : s.flags.contains "usedAttack" = tru
     rw [skipFacts,if_pos used,noUsedClause c mem ok.1.1] at conditions
     contradiction
   unfold canSkip
-  cases s.people[s.actor]? <;> simp [blocked]
+  cases h : s.people[s.actor]? <;> simp [skipSource,h,blocked]
+
+def activeSkip (s : Frame) :=
+  s.canSkip && (s.ruleEdition == 1 || s.owed > 0) && s.phaseWindow.request == s.skipRequest
 
 def contextOK (s : Frame) : Prop :=
   (if s.turn = 0 then s.round = 0 ∧ s.anchor = 0 ∧ s.extra = false ∧ s.extras = [] ∧ s.ticks = [] ∧ s.initialOrder = [] ∧ s.deaths = []
@@ -1225,8 +1258,8 @@ def contextOK (s : Frame) : Prop :=
   (if s.slashReply = 1 then s.aidedTarget < s.people.length ∧ s.aidedTarget ≠ s.owner
     else s.aidedTarget = 0) ∧
   (∀ i ∈ s.followUps, i < s.count ∧ s.prompt = 2) ∧
-  (s.keji = true → s.prompt = 2 ∧ s.actor = s.owner ∧ s.phase = 3 ∧ s.count = 2 ∧
-    s.canSkip = true ∧ 0 < s.owed ∧ s.followUps = [] ∧ s.activeLife = 0 ∧ s.resolving = [])
+  (s.asking = true → s.prompt = 2 ∧ s.actor = s.owner ∧ s.phase = 3 ∧ s.count = 2 ∧
+    s.activeSkip = true ∧ s.followUps = [] ∧ s.activeLife = 0 ∧ s.resolving = [])
 
 instance (s : Frame) : Decidable s.contextOK := by unfold contextOK; infer_instance
 

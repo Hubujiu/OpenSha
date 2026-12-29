@@ -38,11 +38,12 @@ $$
 
 [关闭出牌阶段](OpenSha/Closing.lean)给出可执行的分支选择。游戏的阶段调度和提交检查都使用同一条生成指令 `closePlay`。[EndPlay.lean](OpenSha/EndPlay.lean) 对已接受的操作序列证明以下性质。
 
-令 $d=\max(0,\text{手牌数}-\max(0,\text{体力}))$。在玩家提交“结束出牌”之后计算上界 $b$。如果 $d>0$ 且本次可询问「克己」，则 $b=d+1$，否则 $b=d$。结束出牌这一步本身不计入 $b$。
+令 $d=\max(0,\text{手牌数}-\max(0,\text{手牌上限}))$。在玩家提交“结束出牌”后计算上界，结束出牌这一步本身不计入上界。普通流程的基础预算是 $d$。可询问跳过弃牌时，预算为 $d+1$。旧版仅在 $d>0$ 时询问，新版会在 $d=0$ 时保留一次选择。若先进入赠牌窗口，基础预算改用 $d$ 加上 `Gift.reserved` 给出的提问与付款上界。若仍可触发弃牌返还，`closingBudget` 将基础预算 $n$ 调整为 $2n+4$。
 
-- `end_play_bound` 证明当前回合不再出现主动出牌窗口。继续接受 $b$ 次操作后，一定已进入该回合的结束阶段或更晚的回合。若牌局已经结束，无法再凑够这些操作，终局保持不变。
-- `closing_decreases` 证明还未离开时，询问「克己」的剩余量是 $d+1$，弃牌中的剩余量是当前还应弃的张数。一次被接受的操作要么离开这段流程，要么使剩余量严格下降。`closing_countdown` 将单步下降推广到任意长的后续回放。
-- `slash_blocks_keji` 证明主动使用杀后，本回合不能再出现「克己」选项。技能和武器转化出的杀也按实际使用的牌名判断。
+- `end_play_bound` 证明当前回合不再出现主动出牌窗口。继续接受达到上界次数的操作后，一定已进入该回合的结束阶段或更晚的回合。若牌局已经结束，无法再凑够这些操作，终局保持不变。
+- `closing_decreases` 证明每次被接受的操作要么离开弃牌流程，要么使剩余量严格下降。`closing_countdown` 将单步下降推广到任意长的后续回放。
+- `accepted_skip` 证明新版可用查询在没有赠牌窗口时必定发出相应程序的询问。`Closing.chosen_branch` 绑定程序、阶段、主体和真实选择，因此零溢出时也能区分两种选择。
+- `slash_blocks_skip` 证明主动使用杀后本回合不能再出现「克己」选项。`reply_blocks_skip` 同样覆盖新版出牌阶段内本人应答打出的杀。转化后的牌按实际牌名判断。
 
 例子是 5 点体力、8 张手牌。普通角色还应弃 3 张。若这时吕蒙符合「克己」条件，可以一步选择跳过，或者用一步放弃发动后再弃 3 张。以上结论以当前武将池、手牌上限规则及每次选一张弃牌的输入方式为准。等待玩家的时间和被拒绝的操作都不计入上界。
 
@@ -68,7 +69,7 @@ $$
 | 牌的唯一性 | [Cards](OpenSha/Cards.lean) 将实体牌检查等价到与编号 0 至 161 的排列关系。五谷丰登的展示行引用处理区，不重复计数 | [kernel](../engine/kernel.ts) |
 | 牌的位置、发牌与回收 | [Inventory](OpenSha/Inventory.lean) 核对初始每座四张和材料支付去向。[Routing](OpenSha/Routing.lean) 检查合法来源、目的和不可重复支付。[Kernel.no_teleport](OpenSha/Kernel.lean) 要求跨区移动留下记录。[Piles](OpenSha/Piles.lean) 的 `every_draw`、`recycle_only_when_empty`、`no_draw_during_sweep` 约束牌堆顶和回收顺序 | [movement](../engine/movement.ts)、[zones](../engine/zones.ts) |
 | 回合、阶段与插入 | [Schedule](OpenSha/Schedule.lean) 的 `normal_iff`、`insert_lifo`、`no_early_turn`、`forward` 约束轮转与阶段位置。[Kernel.no_phase_holes](OpenSha/Kernel.lean) 要求回合内经过的阶段位置连续。跳过的阶段也占一个位置。[Flow](OpenSha/Flow.lean) 单独证明栈和调度原语的顺序 | [game](../engine/game.ts)、[schedule](../engine/schedule.ts) |
-| 结束出牌与弃牌 | [Closing](OpenSha/Closing.lean) 的 `route_formula` 核对手牌上限和「克己」分支。[EndPlay](OpenSha/EndPlay.lean) 的 `end_play_bound`、`closing_decreases` 和 `slash_blocks_keji` 证明上述上界和使用限制 | [game](../engine/game.ts)、[kernel](../engine/kernel.ts) |
+| 结束出牌与弃牌 | [Closing](OpenSha/Closing.lean) 的 `route_formula` 核对手牌上限和「克己」分支。[EndPlay](OpenSha/EndPlay.lean) 的 `end_play_bound`、`closing_decreases` 和 `slash_blocks_skip`、`reply_blocks_skip` 证明上述上界和使用限制 | [game](../engine/game.ts)、[kernel](../engine/kernel.ts) |
 | 选目标与响应 | [Targeting](OpenSha/Targeting.lean) 与 [Intent](OpenSha/Intent.lean) 核对实体材料、转化、牌种、目标数、距离、延时重复和响应种类。[Actions](OpenSha/Actions.lean) 从实际接受的输入推出 `no_proactive_reply`、`legal_slash`、`slash_in_range`、`can_only_save_self_with_wine` | [rules](../engine/rules.ts)、[intent](../engine/intent.ts) |
 | 杀和酒 | [Usage](OpenSha/Usage.lean) 和 [Budget](OpenSha/Budget.lean) 验证每回合至多一次主动饮酒和一次加成消耗、无豁免时至多一次计次杀。[paid_slash](OpenSha/Actions.lean) 验证一张主动杀计次一次。酒的使用与生效允许被连营隔开 | [usage](../engine/usage.ts)、[use](../engine/use.ts) |
 | 体力与状态 | [Health](OpenSha/Health.lean) 的 `run_preserves`、`death_stable` 验证体力事件序列。[Status](OpenSha/Status.lean) 区分铁索横置、属性传导解除、翻回正面和吸收伤害。死亡须清空私有区域及状态 | [health](../engine/health.ts)、[status](../engine/status.ts)、[damage](../engine/damage.ts) |

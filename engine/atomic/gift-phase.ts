@@ -1,3 +1,4 @@
+import {asking} from "./phase-offer.ts";
 import type {Command,Frame} from "../kernel.ts";
 import type {Effect,Game} from "../model.ts";
 import {rulesView,visible} from "../intent.ts";
@@ -160,7 +161,7 @@ function phaseEvidence(s:Frame){
   return tag?s.pilot.tag===tag:s.pilot.tag!=="discardRequest"&&s.pilot.tag!=="discardPayment";
 }
 export function discardingGift(s:Frame){
-  return s.phase===4&&s.prompt===2&&!s.keji&&!!label(s)&&phaseEvidence(s);
+  return s.phase===4&&s.prompt===2&&!asking(s)&&!!label(s)&&phaseEvidence(s);
 }
 
 // Ask the same plan and permission rules as normal phase entry. The owner
