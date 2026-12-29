@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { poolKeys } from "../content/identity-pool.ts";
 import { heroCompositions } from "../content/hero-compositions.ts";
+import { pip } from "../engine/cards.ts";
 import { newMatch } from "../engine/match.ts";
 import { perspective } from "../engine/view.ts";
 import { scenarioId } from "../engine/ruleset/pack.ts";
@@ -10,6 +11,7 @@ import { pilotIdentity } from "../standard/hero-pilot.ts";
 import { productHeroes } from "../standard/product-heroes.ts";
 import { productLayout, swapProductVersion } from "../standard/product-table.ts";
 import { heroPoolIdentity, heroScenarioById, unifiedIdentity } from "../standard/unified-identity.ts";
+import { instruction, message, skillCaption } from "../ui/labels.ts";
 import {
   PRODUCT_LAYOUT_INDEX, automatic, draftBots, layoutIndex, layoutName, layouts, lineup,
   load, loadAsync, localDecision, serialize, startChosenProductTable, startProductTable, startTable,
@@ -17,6 +19,27 @@ import {
 
 const versions = s => s.identity.generals.map(h => h.versionKey);
 const roles = state => state.players.map(p => p.role);
+
+test("public skill captions translate complete registered keys without changing prompts or events", () => {
+  const key = "msgs-1065-classic/sk-4656";
+  const prompt = Object.freeze({kind:"pick",actor:0,title:key+" · 八卦阵"});
+  const event = Object.freeze({type:"skill",actor:0,name:key});
+  const view = {viewer:0,scenario:productLayout,prompt};
+  assert.equal(instruction(view), "强袭 · 八卦阵");
+  assert.equal(message(view,event), "你发动「强袭」");
+  assert.equal(message(view,{type:"judge",actor:0,name:key,card:0}),
+    "你判定强袭 · "+pip(productLayout.cards[0]));
+  assert.equal(skillCaption(key), "强袭");
+  assert.equal(skillCaption("发动"+key), "发动强袭");
+  assert.equal(skillCaption("界典韦 · "+key), "界典韦 · 强袭");
+  for (const label of ["护驾 · 八卦阵","取消",key+"1","别名"+key,"发动"+key+"/other"]) {
+    assert.equal(skillCaption(label),label);
+  }
+  const observer = {...view,viewer:1,players:[{general:{name:"界典韦"}}]};
+  assert.equal(instruction(observer), "界典韦 思考中");
+  assert.equal(prompt.title,key+" · 八卦阵");
+  assert.equal(event.name,key);
+});
 
 async function roundTrip(m, index) {
   const text = serialize(m);

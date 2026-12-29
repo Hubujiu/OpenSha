@@ -51,7 +51,10 @@ function challenge({a,actor,steps,notice,events,moves,next,activated}){
   const {target}=s;
   if(!a.compare&&s.stage==='target'&&activated(1)){
     const price=a.prices[s.price];
-    if(price?.[2]!==notice.origin.branchId)return;
+    // A paid challenge may be interrupted by a rescue or prevention.
+    // Only publish a complete receipt with an actual target delta.
+    if(price?.[2]!==notice.origin.branchId||
+       !next.people[target].changes.some(d=>d.kind===0&&d.amount>0))return;
     if(price[0]==='hp'&&events.some(e=>e.seq>notice.seq&&e.type==='loseHp'&&e.actor===actor&&e.amount===price[1])&&
       next.people[actor].changes.some(d=>d.kind===1&&d.amount===price[1]))return {target,price:s.price,hp:price[1]};
     if(price[0]==='discardSlot'&&[hand(actor),gear(actor)].some(src=>paid(moves,s.card,src,trash)))

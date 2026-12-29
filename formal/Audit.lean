@@ -858,6 +858,10 @@ run_cmd do
 #print axioms OpenSha.IdentityAdmission.witness_iff
 #print axioms OpenSha.IdentityAdmission.witness_unique
 #print axioms OpenSha.IdentityAdmission.witness_linked
+#print axioms OpenSha.IdentityAdmission.witness_physical
+#print axioms OpenSha.IdentityReceipt.physical
+#print axioms OpenSha.IdentityReceipt.moved
+#print axioms OpenSha.IdentityReceipt.debit
 #print axioms OpenSha.IdentityAdmission.witnessed
 #print axioms OpenSha.IdentityPool.shuffle_perm
 #print axioms OpenSha.IdentityPool.shuffle_map

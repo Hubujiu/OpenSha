@@ -8,6 +8,7 @@ import {candidatePlan,selectCandidate} from '../skill-materials/programs.mjs';
 import {productionCatalog} from '../../engine/skill-dsl/catalog.ts';
 import {compilePlan} from './compile.mjs';
 import {verifyAdmission} from './admission.mjs';
+import {reportedReceipt,physicalFrame} from './receipts.mjs';
 
 // Unit fixtures exercise the boundary for installed-only audits, including
 // legacy general bindings, legacy skill bindings and a mixed library/history
@@ -23,6 +24,33 @@ const observation={source:manifest.source,versions:programs.length,initial:slots
   witnesses:[],games:[{seed:7,keys,seats:[...keys].reverse(),steps:72,sha256:'a'.repeat(64),traceSha256:'b'.repeat(64)}],
   steps:72,negative:0,cold:3,
   commands:180,forged:19,lean:{games:1,steps:72,rejected:0}};
+
+test('a physical receipt has exactly one payment form and no ignored fields',()=>{
+  const common={point:'play',event:73,branch:'hp',target:2,price:0};
+  const hp={...common,hp:1};
+  assert.deepEqual(reportedReceipt(hp),{
+    event:73,branch:'hp',outcome:{health:{target:2,price:0,hp:1}},
+  });
+  for(const malformed of [
+    common,{...hp,card:34},{...hp,cards:[]},{...hp,helper:4},
+    {...hp,point:'unobserved'},{point:'recruit',branch:'',event:1,effect:2,helper:4,need:'evade',cards:[9]},
+    {point:'retrial',event:40,branch:'retrial',card:9,zone:'hand'},
+  ])assert.throws(()=>reportedReceipt(malformed),/receipt|evidence contract/);
+});
+
+test('extract the last damage per seat in the same turn, independent of later payments',()=>{
+  const row=(turn,...changes)=>({action:{stamp:turn},next:{
+    turn,draw:[1],discard:[2],people:changes.map(changes=>({changes})),
+  }});
+  const damage=amount=>({kind:0,amount});
+  const input=[row(5,[damage(5)],[damage(3)]),row(6,[damage(1),damage(2)],[]),
+    row(6,[{kind:1,amount:1}],[]),row(6,[],[damage(4)])];
+  const f=physicalFrame(input,3);
+  assert.deepEqual(f.people.map(p=>p.damage),[2,null]);
+  assert.deepEqual(f.people.map(p=>p.changes),[[],[damage(4)]]);
+  assert.equal(f.pile,2);
+  assert.deepEqual(f.recent.map(a=>a.stamp),[6,6,5]);
+});
 
 test('installed-only review preserves every entry and requires a complete group witness',()=>{
   assert(artifacts);

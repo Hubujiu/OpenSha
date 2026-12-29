@@ -52,6 +52,7 @@ test('a real commitment has one deterministic trace address and requires the ori
   for(const patch of [
     r=>r.trace.moves.at(-2).action.name+='/foreign',
     r=>r.trace.moves.at(-1).next.people[row.actor].changes=[],
+    r=>r.trace.moves.at(-1).next.people[row.target].changes=[],
     r=>r.after.events.find(e=>e.seq===row.event).origin.versionKey+='/foreign',
     r=>r.after.events.find(e=>e.seq===row.event).origin.sourceId='sk-100',
     r=>r.after.events.find(e=>e.seq===row.event).origin.branchId='weapon',

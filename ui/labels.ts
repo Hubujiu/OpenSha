@@ -29,6 +29,13 @@ for(const a of [...fieldPrograms,...progressPrograms])if("grant" in a)printedTit
 const admittedLabels: readonly (readonly [string,string,string])[] = importLabels;
 for(const [key,title] of admittedLabels)printedTitles.set(key,title);
 export const skillTitle=(key:string)=>printedTitles.get(key)??key;
+// Prompts retain their exact keys for actions and replay. Only translate
+// complete labels, including the confirmation form produced by selectAction.
+export function skillCaption(text: string) {
+  if (!text.includes("/sk-")) return text;
+  return text.split(" · ").map(part => part.startsWith("发动")
+    ? "发动" + skillTitle(part.slice(2)) : skillTitle(part)).join(" · ");
+}
 export const skills: Record<string,string> = {
   ...heroSkillText,
   ...Object.fromEntries(admittedLabels.map(([key,,text])=>[key,text])),
@@ -98,7 +105,7 @@ export function message(v: Perspective, e: GameEvent): string {
     case "loseMaxHp": return n + "失去 " + e.amount + " 点体力上限";
     case "dying": return n + "进入濒死状态";
     case "death": return n + "阵亡 · " + crest(v,v.players[e.actor]);
-    case "skill": return n + "发动「" + e.name + "」";
+    case "skill": return n + "发动「" + skillTitle(e.name) + "」";
     case "result": return outcome(v);
     case "cancel": return card + "被抵消";
     case "immune": return n + "免疫" + card;
@@ -106,7 +113,7 @@ export function message(v: Perspective, e: GameEvent): string {
     case "flip": return n + (e.active ? "翻面" : "翻回正面");
     case "reveal": return n + "展示" + pip(v.scenario.cards[e.card]) + card;
     case "judgement": return n + "判定" + card + " · " + (e.revealed == null ? "无牌" : pip(v.scenario.cards[e.revealed])) + (e.hit ? " 生效" : " 未中");
-    case "judge": return n + "判定" + e.name + " · " + pip(v.scenario.cards[e.card]);
+    case "judge": return n + "判定" + skillTitle(e.name) + " · " + pip(v.scenario.cards[e.card]);
     case "absorb": return n + "的" + card + "抵消 " + e.amount + " 点伤害";
     case "shuffle": return "弃牌已洗回牌堆";
     case "penalty": return v.contest ? n+"误伤同伴，弃置手牌和装备" : "主公击杀忠臣，弃置手牌和装备";
@@ -129,7 +136,7 @@ export function instruction(v: Perspective) {
     case "borrow": return "向" + who(v,q.target) + "出杀，否则交出武器";
     case "assist": return "主公请你协助出" + (q.request.kind === "evade" ? "闪" : "杀");
     case "rescue": return who(v,q.target) + "濒死，仍需 " + (1 - v.players[q.target].hp) + " 点回复";
-    case "pick": return q.title;
+    case "pick": return skillCaption(q.title);
   }
 }
 

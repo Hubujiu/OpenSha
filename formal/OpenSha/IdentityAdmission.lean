@@ -1,5 +1,6 @@
 import Std
 import Lean.Data.Json
+import OpenSha.IdentityReceipt
 
 /-!
 An isolated build relates four different inputs: the original catalog, the
@@ -122,6 +123,7 @@ structure Witness where
   actor : Nat
   command : Command
   sha256 : String
+  receipt : IdentityReceipt.Report
   deriving Lean.FromJson, DecidableEq
 
 /-- Independently read from accepted.ndjson. Trace numbering is one-based,
@@ -132,6 +134,7 @@ structure Frame where
   nextRevision : Nat
   people : List String
   command : Command
+  physical : IdentityReceipt.Frame
   deriving Lean.FromJson
 
 structure Replay where
@@ -298,6 +301,29 @@ instance (q : Request) (w : Witness) : Decidable (AddedSlot q w) := by
   unfold AddedSlot
   infer_instance
 
+/-- Obtain a helper's faction from the checked catalog and the draft, not
+    from the reported skill or the action's display name. -/
+def factionsAt (q : Request) (w : Witness) : List String :=
+  match q.observed.games[w.trace-1]? with
+  | none => []
+  | some game => game.seats.map fun key =>
+    ((q.staged.find? (fun e => e.hero.versionKey == key)).bind fun e => do
+      let profile ← (Lean.Json.parse e.hero.profile).toOption
+      (profile.getObjValAs? String "faction").toOption).getD ""
+
+def Confirmed (q : Request) (w : Witness) (f : Frame) : Prop :=
+  ((Lean.Json.parse f.command.body).toOption.bind fun j =>
+    (Lean.fromJson? (α := IdentityReceipt.Order) j).toOption) = some f.physical.action ∧
+  ∃ e ∈ q.staged, e.hero.versionKey = w.versionKey ∧
+    ∃ pair ∈ (e.hero.skills.flatMap Slot.rules).zip e.capabilities,
+      pair.1.id = w.program ∧ pair.1.key = w.key ∧ pair.1.point = w.point ∧
+      IdentityReceipt.check w.point w.key pair.1.body w.program w.actor w.command.actor w.revision
+        pair.2 (factionsAt q w) f.physical w.receipt = true
+
+instance (q : Request) (w : Witness) (f : Frame) : Decidable (Confirmed q w f) := by
+  unfold Confirmed
+  infer_instance
+
 def Linked (q : Request) (w : Witness) : Prop :=
   0 < w.trace ∧ w.actor < 5 ∧ w.command.actor < 5 ∧ w.command.stamp = w.revision ∧
   w.command.body ≠ "" ∧
@@ -307,7 +333,7 @@ def Linked (q : Request) (w : Witness) : Prop :=
     g.seats[w.actor]? = some w.versionKey) ∧
   ∃ f ∈ q.observed.frames, f.trace = w.trace ∧ f.index = w.revision ∧
     f.command = w.command ∧ f.nextRevision = w.revision+1 ∧
-    f.people.length = 5 ∧ f.people[w.actor]? = some w.versionKey
+    f.people.length = 5 ∧ f.people[w.actor]? = some w.versionKey ∧ Confirmed q w f
 
 instance (q : Request) (w : Witness) : Decidable (Linked q w) := by
   unfold Linked
@@ -528,5 +554,12 @@ theorem witness_unique (ok : check q = true) {a b : Witness}
 theorem witness_linked (ok : check q = true) {w : Witness} (mem : w ∈ q.observed.witnesses) :
     AddedSlot q w ∧ Linked q w :=
   (coverage ok).2.2.2.2 w mem
+
+theorem witness_physical (ok : check q = true) {w : Witness} (mem : w ∈ q.observed.witnesses) :
+    ∃ f ∈ q.observed.frames, f.trace = w.trace ∧ f.index = w.revision ∧
+      f.command = w.command ∧ IdentityReceipt.Charged w.actor f.physical w.receipt.outcome := by
+  obtain ⟨_,_,_,_,_,_,f,hf,trace,rev,cmd,_,_,_,_,_,_,_,_,_,_,_,_,evidence⟩ :=
+    (witness_linked ok mem).2
+  exact ⟨f,hf,trace,rev,cmd,IdentityReceipt.physical evidence⟩
 
 end OpenSha.IdentityAdmission

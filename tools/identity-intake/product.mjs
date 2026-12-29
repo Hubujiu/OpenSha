@@ -14,7 +14,7 @@ import {pilotGeneral,pilotKeys} from '../../standard/hero-pilot.ts';
 import {productHeroes} from '../../standard/product-heroes.ts';
 import {heroIdentity,heroScenarioById,heroVersion,unifiedIdentity} from '../../standard/unified-identity.ts';
 import {load,serialize,startChosenProductTable,startProductTable} from '../../ui/session.ts';
-import {skillTitle,skills} from '../../ui/labels.ts';
+import {instruction,message,skillCaption,skillTitle,skills} from '../../ui/labels.ts';
 
 function archive(keys){
   const stock=unifiedIdentity(keys);
@@ -59,6 +59,11 @@ function inspect({baseline,additions,checks}){
   for(const [key,title,description] of importLabels){
     assert.equal(skillTitle(key),title);
     assert.equal(skills[key],description);
+    const view={viewer:0,prompt:{kind:'pick',actor:0,title:key}};
+    assert.equal(message(view,{type:'skill',actor:0,name:key}),'你发动「'+title+'」');
+    assert.equal(instruction(view),title);
+    assert.equal(instruction({...view,prompt:{...view.prompt,title:key+' · 八卦阵'}}),title+' · 八卦阵');
+    assert.equal(skillCaption('发动'+key),'发动'+title);
   }
   const selected=[];
   for(const key of additions){

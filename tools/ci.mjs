@@ -292,7 +292,7 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     assert.equal(admission.requested,intake.reviewed.length);
     assert.equal(admission.installed,intake.baseline+intake.additions.length);
     assert.equal(admission.initial,intake.screen.installedSkills+intake.screen.eligibleSkills);
-    assert.ok(admission.rules>=146&&admission.negativeControls>=47);
+    assert.ok(admission.rules>=146&&admission.negativeControls>=89);
     assert.equal(admission.witnesses,witnesses.length);
     assert.equal(admission.games,intake.lean.games);
     assert.equal(admission.steps,intake.steps);

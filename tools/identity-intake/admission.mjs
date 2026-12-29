@@ -13,6 +13,7 @@ import {ruleIdentity} from '../../content/identity-profiles.ts';
 import {atomicCapabilities} from '../../engine/atomic/registry.ts';
 import {candidatePrograms,digest} from '../skill-materials/programs.mjs';
 import {challengeOperations,eventOperations,packOperations} from '../ability-inventory/instructions.mjs';
+import {physicalFrame,reportedReceipt} from './receipts.mjs';
 
 const read=name=>JSON.parse(readFileSync(new URL('../../content/skill-materials/'+name+'.json',import.meta.url),'utf8'));
 const canonical=value=>JSON.stringify(value,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?
@@ -164,9 +165,10 @@ function framesFrom(path,witnesses,games){
       for(const w of witnesses){
         if(w.trace!==trace)continue;
         const move=entry.moves[w.revision];
-        if(!move)continue;
+        if(!move||w.revision<5)continue;
         frames.push({trace,index:w.revision,nextRevision:move.next.revision,
-          people:move.next.people.map(p=>p.general),command:command(move.action)});
+          people:move.next.people.map(p=>p.general),command:command(move.action),
+          physical:physicalFrame(entry.moves,w.revision)});
       }
       bytes=0;
       pieces=[];
@@ -194,7 +196,8 @@ function request(plan,programs,observed,accepted){
   const {versions,initial,games,steps,negative,cold,commands,forged,lean}=observed;
   assert(Array.isArray(observed.witnesses),'Missing slot evidence');
   const witnesses=observed.witnesses.map(w=>({versionKey:w.versionKey,key:w.key,program:w.program,
-    point:w.point,seed:w.seed,trace:w.trace,revision:w.revision,actor:w.actor,command:command(w.command),sha256:w.sha256}));
+    point:w.point,seed:w.seed,trace:w.trace,revision:w.revision,actor:w.actor,command:command(w.command),
+    sha256:w.sha256,receipt:reportedReceipt(w)}));
   const traces=framesFrom(accepted,witnesses,games);
   const atoms=atomicCapabilities.map(({operation,id})=>({operation,id})).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
   return {production:productionCatalog.heroes.map(edition),permits:permits(),atoms,
@@ -296,6 +299,45 @@ function controls(request){
     reject('different save','games','observed',witness(w=>w.sha256+='x'));
     reject('different accepted trace','games','observed',q=>q.observed.lineDigests[0]+='x');
     reject('out-of-order move','games','observed',q=>q.observed.frames[0].nextRevision++);
+    for(const [i,w] of request.observed.witnesses.entries()){
+      const [kind]=Object.keys(w.receipt.outcome);
+      const change=(label,edit)=>reject(label+' '+w.key,'games','observed',q=>{
+        const r=q.observed.witnesses[i].receipt;
+        edit(r.outcome[kind],r);
+      });
+      // Leave the command and the line digest intact. These claims have
+      // to fail by comparison with the independently extracted transition.
+      change('wrong branch',(_,r)=>r.branch+='-other');
+      change('wrong recipient',o=>{
+        const k=kind==='recruit'?'helper':'target';
+        if(kind==='retrial')o.zone=o.zone==='hand'?'equipment':'hand';
+        else o[k]=(o[k]+1)%5;
+      });
+      change('wrong payment',o=>{
+        if(kind==='health')o.hp++;
+        else if(kind==='retrial')[o.old,o.card]=[o.card,o.old];
+        else if(kind==='equipment')o.card=(o.card+1)%162;
+        else if(kind==='contest')o.cards.reverse();
+        else o.cards[0]=(o.cards[0]+1)%162;
+      });
+      if(kind==='injured'){
+        change('wrong injury',o=>o.amount++);
+        change('premature effect',(o,r)=>o.effect=r.event);
+        if(w.receipt.outcome.injured.cards.length>1)change('short draw',o=>o.cards.pop());
+      }else if(kind==='recruit')change('wrong demand',o=>o.need='slash');
+      else if(kind==='equipment'||kind==='health')change('wrong price',o=>o.price++);
+      const frame=(label,edit)=>reject(label+' '+w.key,'games','observed',q=>{
+        const f=q.observed.frames.find(f=>f.trace===w.trace&&f.index===w.revision);
+        edit(f.physical);
+      });
+      frame('no physical commitment',f=>{
+        if(kind==='health')f.people[w.actor].changes=[];
+        else f.transfers=[];
+      });
+      if(w.point==='play'||w.point==='recruit')frame('detached activation',f=>f.recent.at(kind==='contest'?2:0).name+='-other');
+      if(kind==='retrial')frame('wrong swap order',f=>[f.transfers[0],f.transfers[1]]=[f.transfers[1],f.transfers[0]]);
+      if(kind==='recruit')frame('wrong caller',f=>f.aidedTarget=(w.actor+1)%5);
+    }
   }
   return cases;
 }
