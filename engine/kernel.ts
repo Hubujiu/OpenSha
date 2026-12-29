@@ -19,17 +19,16 @@ import {setReceipt,setMatches,rankMatches} from "./atomic/set-check.ts";
 import {transferTicket,transferMatches} from "./atomic/transfer-check.ts";
 import {transferAt,allocations,allocationMoves} from "./skill-dsl/transfer-book.ts";
 import {recordWire} from "./atomic/record-wire.ts";
-import {challengeChannel} from "./atomic/challenges.ts";
+import {comparisonWire} from "./atomic/comparison-wire.ts";
 import {skipPhase} from "./atomic/queries.ts";
 import {visible} from "./intent.ts";
 import {ruleIdentity} from "../content/identity-pool.ts";
 import {equipmentMatches} from "./atomic/equipment-reply.ts";
 import {offerById} from "./skill-dsl/offer-book.ts";
 import {attachedGate,fieldMatches,fieldView} from "./atomic/field-check.ts";
-import {qianMatches} from "./abilities/qian-shixia-check.ts";
 import {gateMatches} from "./atomic/gate-check.ts";
 import {recordMatches,emptyRecords} from "./atomic/record-check.ts";
-import {compareMatches} from "./abilities/private-compare-check.ts";
+import {comparisonMatches} from "./atomic/comparison-check.ts";
 import {suspended} from "./impact.ts";
 import {judgmentMatches,judgmentView,judgmentTag} from "./atomic/judgment-check.ts";
 import {suitMatches,suitView,suitTag} from "./atomic/suit-check.ts";
@@ -116,8 +115,7 @@ export function project(g: Game) {
   const endOffer=offer?.response==="equipment"&&first?.kind==="offer"?first:undefined;
   const forced=offer?.response==="forceOwned"&&first?.kind==="offer"?first:undefined;
   const recorded=recordWire(g,first);
-  const comparison=first?.kind==="challenge"&&challengeChannel(first.id)===1?first.stage:"";
-  const qianComparison=first?.kind==="challenge"&&challengeChannel(first.id)===2?first.stage:"";
+  const comparison=comparisonWire(g,first);
   const memory=first?.kind==="sequence"?g.series?.find(s=>s.id===first.id&&s.owner===first.owner)?.memory:undefined;
   const declaration=first?.kind==="sequence"&&first.stage==="commit"&&q?.kind==="pick"&&memory&&first.action.type==="play"
     ? {name:first.action.as??"",prior:memory.names,position:memory.next,cards:q.options.flatMap(o=>{
@@ -183,18 +181,12 @@ export function project(g: Game) {
       suitWindow:suitView(g,first),
       judgment:judgmentView(g,first),
       ...recorded.credit,
-      qianTargets:qianComparison==="target"&&q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.target!):[],
-      qianCards:(qianComparison==="owner"||qianComparison==="peer")&&q?.kind==="pick"?q.options.map(o=>o.card!):[],
-      qianPending:g.qianCompare?[{owner:g.qianCompare.owner,target:g.qianCompare.target,first:(g.qianCompare.first??-1)+1}]:[],
-      qianResults:g.qianOutcome?[{owner:g.qianOutcome.owner,target:g.qianOutcome.target,cards:g.qianOutcome.cards,ranks:g.qianOutcome.ranks,winner:(g.qianOutcome.winner??-1)+1,loser:(g.qianOutcome.loser??-1)+1}]:[],
-      qianWards:g.qianWards??[],qianPrevented:g.qianPrevented??[],qianExpired:g.qianExpired??[],...recorded.loss,qianDiscard:g.qianDiscard?[g.qianDiscard]:[],
-      qianRng:qianComparison==="peer"?g.rng:0,
+      ...comparison.second,
+      ...recorded.loss,
+      ...comparison.random,
       ...recorded.damage,
-      compareTargets:comparison==="target"&&q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.target!):[],
-      compareCards:(comparison==="owner"||comparison==="peer")&&q?.kind==="pick"?q.options.map(o=>o.card!):[],
-      comparePending:g.privateCompare?[{owner:g.privateCompare.owner,target:g.privateCompare.target,first:(g.privateCompare.first??-1)+1}]:[],
-      compareResults:g.compareOutcome?[{owner:g.compareOutcome.owner,target:g.compareOutcome.target,cards:g.compareOutcome.cards,ranks:g.compareOutcome.ranks,winner:(g.compareOutcome.winner??-1)+1,loser:(g.compareOutcome.loser??-1)+1}]:[],
-      tag:endOffer?(endOffer.stage==="pay"?"xiaoguo":"xiaoguo-reply"):first?.kind==="gateReply"?(first.stage==="offer"?"daiOffer":first.stage==="pay"?"daiPay":"daiTarget"):recorded.tag?recorded.tag:qianComparison==="target"?"qianTarget":qianComparison==="owner"?"qianOwner":qianComparison==="peer"?"qianPeer":comparison==="target"?"compareTarget":comparison==="owner"?"compareOwner":comparison==="peer"?"comparePeer":judgment?judgment:first?.kind==="suit"?suitTag(first):delayPrompt?delayPrompt:first?.kind==="offer" && first.stage==="reply" && offer?.spend==="handSet"?"manJunReply":
+      ...comparison.first,
+      tag:endOffer?(endOffer.stage==="pay"?"xiaoguo":"xiaoguo-reply"):first?.kind==="gateReply"?(first.stage==="offer"?"daiOffer":first.stage==="pay"?"daiPay":"daiTarget"):recorded.tag?recorded.tag:comparison.tag?comparison.tag:judgment?judgment:first?.kind==="suit"?suitTag(first):delayPrompt?delayPrompt:first?.kind==="offer" && first.stage==="reply" && offer?.spend==="handSet"?"manJunReply":
         first?.kind==="phaseCost"?(first.stage==="plan"?"phasePlan":first.stage==="attack"?"phaseAttack":"phaseSettle"):
         first?.kind==="claim"?"claim-"+first.stage:
         first?.kind==="donate" && first.stage==="reveal"?"dengOffer":
@@ -853,8 +845,7 @@ export function certify(before: Frame, next: Frame, c: Command) {
   requireRule(gateMatches(before,next,c),"Phase draw, physical payment, post-payment distance and colour restriction");
   requireRule(suitMatches(before,next,c),"printed suit payment, lock or reward");
   requireRule(judgmentMatches(before,next,c),"paid judgment, retrial, result, orientation and reward ledger");
-  requireRule(compareMatches(before,next,c),"Private comparison exact choice, physical cards and ranks");
-  requireRule(qianMatches(before,next,c),"private compare, ward source and window");
+  requireRule(comparisonMatches(before,next,c),"sealed cards, ranks, declared comparison effects and source windows");
   requireRule(recordMatches(before,next,c),"recorded choices, physical receipts and scheduled orders");
   requireRule(declarationOK(before,c,next),"menu declaration material");
   const inUse=frameUse(before,c);

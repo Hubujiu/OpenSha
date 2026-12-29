@@ -7,7 +7,7 @@ namespace OpenSha.Frame
 the source, amount, recipient and the consuming effect must all agree. -/
 def intervened (t : Frame) (source : Option Nat) (target amount : Nat) : Bool :=
   amount > 0 && t.people[target]?.any fun p =>
-    t.pilot.qianPrevented.any (fun r => r.owner == target && some r.source == source && r.amount == amount) ||
+    t.pilot.prevented.any (fun r => r.owner == target && some r.source == source && r.amount == amount) ||
     t.pilot.interruptions.any fun r =>
       r.source == source && r.target == target && r.amount == amount &&
       if r.route == "shield" then p.edits[r.index]? == some ⟨3,amount⟩

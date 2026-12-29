@@ -15,9 +15,8 @@ import OpenSha.Selection
 import OpenSha.Inventory
 import OpenSha.Piles
 import OpenSha.JudgmentReplay
-import OpenSha.PrivateCompare
+import OpenSha.ComparisonReplay
 import OpenSha.RecordReplay
-import OpenSha.QianShixia
 
 /-!
 A command has a revision and a seat. The expansion layer proposes the next
@@ -406,7 +405,7 @@ def accepts (s : Frame) (e : Entry) : Bool :=
   Intent.debitOK s e.next e.action && Inventory.paid s e.next e.action && advances s e.next e.action &&
   decide (Closing.Required s e.next e.action) && decide (Closing.Remembers s e.next e.action) &&
   Verdict.check s e.next && e.next.check && decide (Extends s e) && decide (Issued s e) &&
-  decide (declarationOK s e.next e.action = true ∧ e.next.receipts = receiptsB s e ∧ Counter.accepts s e.next e.action = true ∧ Stock.accepts s e.next e.action = true ∧ Delay.accepts s e.next e.action = true ∧ Suit.accepts s e.next e.action = true ∧ Judgment.accepts s e.next e.action = true ∧ PrivateCompare.accepts s e.next e.action = true ∧ RecordReplay.accepts s e.next e.action = true ∧ QianShixia.accepts s e.next e.action = true ∧ MaterialGate.accepts s e.next e.action = true ∧ EquipmentReply.accepts s e.next e.action = true)
+  decide (declarationOK s e.next e.action = true ∧ e.next.receipts = receiptsB s e ∧ Counter.accepts s e.next e.action = true ∧ Stock.accepts s e.next e.action = true ∧ Delay.accepts s e.next e.action = true ∧ Suit.accepts s e.next e.action = true ∧ Judgment.accepts s e.next e.action = true ∧ ComparisonReplay.accepts s e.next e.action = true ∧ RecordReplay.accepts s e.next e.action = true ∧ MaterialGate.accepts s e.next e.action = true ∧ EquipmentReply.accepts s e.next e.action = true)
 
 def commit (s : Frame) (e : Entry) : Frame := if accepts s e then e.next else s
 
@@ -436,7 +435,7 @@ structure Transition (s : Frame) (e : Entry) : Prop where
   valid : e.next.Safe
   extensions : Extends s e
   issued : Issued s e
-  converts : declarationOK s e.next e.action = true ∧ e.next.receipts = receiptsB s e ∧ Counter.accepts s e.next e.action = true ∧ Stock.accepts s e.next e.action = true ∧ Delay.accepts s e.next e.action = true ∧ Suit.accepts s e.next e.action = true ∧ Judgment.accepts s e.next e.action = true ∧ PrivateCompare.accepts s e.next e.action = true ∧ RecordReplay.accepts s e.next e.action = true ∧ QianShixia.accepts s e.next e.action = true ∧ MaterialGate.accepts s e.next e.action = true ∧ EquipmentReply.accepts s e.next e.action = true
+  converts : declarationOK s e.next e.action = true ∧ e.next.receipts = receiptsB s e ∧ Counter.accepts s e.next e.action = true ∧ Stock.accepts s e.next e.action = true ∧ Delay.accepts s e.next e.action = true ∧ Suit.accepts s e.next e.action = true ∧ Judgment.accepts s e.next e.action = true ∧ ComparisonReplay.accepts s e.next e.action = true ∧ RecordReplay.accepts s e.next e.action = true ∧ MaterialGate.accepts s e.next e.action = true ∧ EquipmentReply.accepts s e.next e.action = true
 
 theorem accepts_iff (s : Frame) (e : Entry) : accepts s e = true ↔ Transition s e := by
   simp only [accepts, advances, Bool.and_eq_true, authorizes_iff, Selection.check_iff, Inventory.paid_iff,deckOrder_iff, decide_eq_true_eq, advance_iff,

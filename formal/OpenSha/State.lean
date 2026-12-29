@@ -455,18 +455,18 @@ structure Acquisition where
   rngAfter : Nat
   equip : Bool
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
-structure QianWard where
+structure SourceWard where
   owner : Nat
   source : Nat
   opened : Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
-structure QianExpire where
+structure WardExpiry where
   owner : Nat
   source : Nat
   opened : Nat
   closed : Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
-structure QianPrevention where
+structure Prevention where
   owner : Nat
   source : Nat
   turn : Nat
@@ -482,7 +482,7 @@ structure LossEvidence where
   revision : Nat
   index : Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
-structure QianDiscard where
+structure RandomDiscard where
   owner : Nat
   card : Nat
   rngBefore : Nat
@@ -876,11 +876,11 @@ structure Pilot where
   qianCards : List Nat := []
   qianPending : List ComparePending := []
   qianResults : List CompareResult := []
-  qianWards : List QianWard := []
-  qianPrevented : List QianPrevention := []
-  qianExpired : List QianExpire := []
+  qianWards : List SourceWard := []
+  qianPrevented : List Prevention := []
+  qianExpired : List WardExpiry := []
   qianLoss : List LossEvidence := []
-  qianDiscard : List QianDiscard := []
+  qianDiscard : List RandomDiscard := []
   qianRng : Nat := 0
   daiTurn : Nat := 0
   daiPaid : Nat := 0
@@ -934,6 +934,7 @@ structure Pilot where
 
 -- Sparse additions leave the existing replay wire legible. Absent evidence
 -- represents an empty queue, never an authorization.
+def Pilot.prevented (p : Pilot) := p.qianPrevented
 def Pilot.interruptions (p : Pilot) := p.interruptions?.getD []
 def Pilot.awaitingPrepare (p : Pilot) := p.awaitingPrepare?.getD false
 def Pilot.collectionNotes (p : Pilot) := p.collectionNotes?.getD []

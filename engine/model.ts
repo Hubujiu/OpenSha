@@ -343,14 +343,7 @@ export interface Game {
   offerProof?:import('./atomic/offers.ts').OfferReceipt;
   materialGate?:import("./atomic/intercepts.ts").Gate;
   recordJournal?:RecordJournal;
-  qianCompare?:import("./abilities/private-compare.ts").ComparePending;
-  qianOutcome?:import("./abilities/private-compare.ts").CompareOutcome;
-  qianWards?:import("./atomic/challenges.ts").Ward[];
-  qianPrevented?:import("./atomic/challenges.ts").Prevention[];
-  qianExpired?:(import("./atomic/challenges.ts").Ward&{closed:number})[];
-  qianDiscard?:{owner:number;card:number;rngBefore:number;rngAfter:number};
-  privateCompare?:import("./abilities/private-compare.ts").ComparePending;
-  compareOutcome?:import("./abilities/private-compare.ts").CompareOutcome;
+  comparison?:import("./atomic/challenges.ts").ComparisonJournal;
   pendingJudgment?:import("./atomic/judgment-ledger.ts").PendingJudgment;
   judgmentReward?:import("./atomic/judgment-ledger.ts").JudgmentReward;
   judgmentJournal?:import("./atomic/judgment-ledger.ts").JudgmentEntry[];

@@ -9,6 +9,11 @@ import {challengeRole,runChallenge,rankResult,targetAllows,wardExpires,closeWard
 import {encode,newMatch,perspective,restore,submit,trySubmit} from "../engine/index.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
 import {decide} from "../tests/h4.ts";
+import {project,command} from "../engine/kernel.ts";
+import {challengeSeats} from "../engine/intent.ts";
+import {catalog} from "../engine/generated.ts";
+import {discardRoute} from "../engine/atomic/physical-cost.ts";
+import {comparisonMatches} from "../engine/atomic/comparison-check.ts";
 
 test("challenge program authority, limits, branch scope and operation inventory",()=>{
   const plans=()=>structuredClone(skillChallenges);
@@ -55,16 +60,16 @@ test("constraints use actual range after payment, actual hands, rank ties and in
     assert.equal(challengeRole("loser",e),left<right?2:4);
   }
   const a1={owner:1,source:2,opened:3},b1={owner:1,source:4,opened:2},c1={owner:0,source:2,opened:4};
-  const g={qianWards:[a1,b1,c1],turn:{seat:2,number:4}};
+  const g={comparison:{wards:[a1,b1,c1]},turn:{seat:2,number:4}};
   assert.equal(wardExpires(a1,2,3),false);
   closeWards(g);closeWards(g);
-  assert.deepEqual(g.qianWards,[b1,c1]);
-  assert.deepEqual(g.qianExpired,[{...a1,closed:4}]);
+  assert.deepEqual(g.comparison.wards,[b1,c1]);
+  assert.deepEqual(g.comparison.expired,[{...a1,closed:4}]);
 });
 
-function reach(index,stage){
+function reach(index,stage,seed=index){
   const {versionKey}=skillChallenges[index],mode=pilotIdentity(5,versionKey);
-  let m=newMatch(mode,index);
+  let m=newMatch(mode,seed);
   for(let i=0;i<450&&m.state.prompt;i++){
     const q=m.state.prompt;
     if(q.kind==="pick"&&q.options[0].steps[0]?.kind==="challenge"&&q.options[0].steps[0].stage===stage)
@@ -107,4 +112,49 @@ test("weapon and HP alternatives charge mutually exclusive prices and consume th
     assert.equal(t.transfers.some(v=>v.id===gear.card&&v.dst===1),selected===gear);
     assert.deepEqual(restore(mode,encode(n)).state,t);
   }
+});
+
+test("both processing channels bind the selected program, public ownership, and private card menu",()=>{
+  for(const index of [2,3]){
+    const {mode,m,q}=reach(index,"target",0);
+    const choose=m=>({at:m.state.revision,type:"choose",actor:m.state.prompt.actor,index:0});
+    const original=project(m.state),plan=challengePrograms[index],owner=original.people[q.actor];
+    assert.deepEqual(challengeSeats(original,owner,plan),q.options.slice(0,-1).map(o=>o.target));
+    const filtered={...plan,filters:[...plan.filters,"higherHp"]};
+    const snapshot=structuredClone(original),peer=q.options[0].target;
+    snapshot.people[peer].hp=snapshot.people[snapshot.actor].hp;
+    assert(!challengeSeats(snapshot,snapshot.people[snapshot.actor],filtered).includes(peer));
+    assert(challengeSeats(snapshot,snapshot.people[snapshot.actor],plan).includes(peer));
+    const selected=submit(m,choose(m)),sealed=submit(selected,choose(selected));
+    assert.equal(sealed.state.comparison.pending.id,plan.id);
+    assert.equal(selected.state.comparison.pending.first,undefined);
+    assert.deepEqual(restore(mode,encode(sealed)).state,sealed.state);
+    const next=project(sealed.state),before=project(selected.state),cmd=command(choose(selected));
+    assert(comparisonMatches(before,next,cmd));
+    for(const mutation of [
+      x=>x.pilot.silenced=[x.owner],
+      x=>x.flags=[],
+      x=>x.people[x.owner].equipment=[...x.people[x.owner].equipment,999],
+      x=>x.actor=x.owner,
+    ]){
+      const bad=structuredClone(next);mutation(bad);
+      assert.equal(comparisonMatches(before,bad,cmd),false,String(mutation));
+    }
+    const bad=structuredClone(sealed.state);
+    bad.comparison.pending.id=challengePrograms[index===2?3:2].id;
+    assert.throws(()=>project(bad),/comparison/);
+    const stale=structuredClone(sealed.state);
+    stale.prompt.options[0].steps[0].first=500;
+    assert.throws(()=>project(stale),/comparison/);
+  }
+});
+
+test("a discard charge empties storage only when removing its installed treasure",()=>{
+  const id=catalog.findIndex(c=>c[4]==="treasure"),storage=[0,1].filter(card=>card!==id);
+  assert(id>=0&&storage.length>0);
+  const move=(id,src)=>({id,src,dst:1,bottom:false});
+  assert.deepEqual(discardRoute({hand:[],equipment:[],storage},2,id),[]);
+  assert.deepEqual(discardRoute({hand:[id],equipment:[],storage},2,id),[move(id,11)]);
+  assert.deepEqual(discardRoute({hand:[],equipment:[id],storage},2,id),
+    [...storage.map(card=>move(card,14)),move(id,12)]);
 });

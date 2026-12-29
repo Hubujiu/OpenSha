@@ -18,6 +18,8 @@ import {transferAt} from "./skill-dsl/transfer-book.ts";
 import {discounted,gateAllows,interceptAt} from "./skill-dsl/intercept-book.ts";
 import {actionProgram} from "./atomic/actions.ts";
 import {recruitment,materialFacts,prohibits,querySkills,unboundedRange} from "./atomic/queries.ts";
+import type {ChallengeProgram} from "./skill-dsl/challenges.ts";
+import {quota as challengeQuota} from "./skill-dsl/challenge-book.ts";
 import {challengePrograms,historyPrograms} from "./skill-dsl/installed.ts";
 import {meetsThreshold} from "./atomic/history.ts";
 import {normalizeStrike,weaponlessKey} from "./skill-dsl/strike-book.ts";
@@ -267,6 +269,18 @@ export function stockReady(s:Frame,p:Person,a:StockProgram){
   return a.stockRule==="exchange"?enough(a,s.pilot.stockWindow.spent.includes(a.id),
     p.hand.length+p.equipment.length,s.draw.map(id=>catalog[id][1])):discardableHand(s,s.actor,s.actor).length>0;
 }
+// This is the independent projection used by both activation and recovery
+// of a private comparison. Never trust seat order supplied by the host.
+export function challengeSeats(s:Frame,p:Person,challenge:ChallengeProgram){
+  if(p.general!==challenge.versionKey||p.life!==0||s.actor!==s.owner||s.phase!==3||
+    !has(s,p,challenge.key)||s.flags.includes(challenge.key))return [];
+  return challenge.prices.flatMap(price=>{
+    const costs=price[0]==="discardSlot"?[...p.hand,...p.equipment].filter(id=>catalog[id][4]===price[1]).map(i=>[i]):[[]];
+    return costs.flatMap(paid=>s.people.flatMap((t,i)=>i!==s.owner&&t.life===0&&!s.flags.includes(challengeQuota(challenge,i))&&
+      challenge.filters.every(k=>k==="comparable"?p.hand.length>0&&t.hand.length>0&&!has(s,t,"谦节"):
+        k==="higherHp"?t.hp>p.hp:threatensAfter(s,s.owner,i,paid))?[i]:[]));
+  });
+}
 function activate(s: Frame, p: Person, name: string) {
   const need=s.prompt===3?"playSlash":s.demand===1?"evade":s.demand===2?"slash":null;
   const ask=need && s.callAllowed && recruitment(visible(s,p,s.actor),p.role===0,need);
@@ -276,16 +290,7 @@ function activate(s: Frame, p: Person, name: string) {
   if(payable)return s.actor===s.owner&&suitTargets(s,payable).length>0;
   if (s.flags.includes(name)) return false;
   const challenge=challengePrograms.find(a=>a.key===name);
-  if(challenge){
-    if(p.general!==challenge.versionKey||p.life!==0||s.actor!==s.owner||s.phase!==3||!has(s,p,name))return false;
-    return challenge.prices.some(price=>{
-      const costs=price[0]==="discardSlot"?[...p.hand,...p.equipment].filter(id=>catalog[id][4]===price[1]).map(i=>[i]):[[]];
-      return costs.some(paid=>s.people.some((t,i)=>i!==s.owner&&t.life===0&&
-        !(challenge.frequency==="target"&&s.flags.includes(name+"-"+i))&&
-        challenge.filters.every(k=>k==="comparable"?p.hand.length>0&&t.hand.length>0&&!has(s,t,"谦节"):
-          k==="higherHp"?t.hp>p.hp:threatensAfter(s,s.owner,i,paid))));
-    });
-  }
+  if(challenge)return challengeSeats(s,p,challenge).length>0;
   const trial=trialAction(name);
   if(trial)return p.general===trial.versionKey&&has(s,p,name)&&s.actor===s.owner&&s.phase===3&&
     p.hand.some(i=>unusedFamily(trial,s.flags,familyOf(catalog[i][1])))&&

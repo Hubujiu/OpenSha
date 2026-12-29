@@ -1,4 +1,5 @@
 import {counterFor} from "./skill-dsl/counter-book.ts";
+import {effectsView} from "./atomic/comparison-wire.ts";
 import {clearFor} from "./skill-dsl/delay-book.ts";
 import {settlementFor} from "./skill-dsl/phase-book.ts";
 import {claimFor} from "./skill-dsl/claim-book.ts";
@@ -36,7 +37,7 @@ export function suspended(e?:Effect):Interruption|undefined {
 export function intervened(t:Frame,source:number|null,target:number,amount:number){
   const p=t.people[target];
   if(!p||amount<=0)return false;
-  if(t.pilot.qianPrevented.some(r=>r.owner===target&&r.source===source&&r.amount===amount))return true;
+  if(effectsView(t).prevented.some(r=>r.owner===target&&r.source===source&&r.amount===amount))return true;
   return t.pilot.interruptions?.some(r=>{
     if(r.source!==source||r.target!==target||r.amount!==amount)return false;
     if(r.route==="shield")return p.edits[r.index]?.kind===3 && p.edits[r.index].value===amount;

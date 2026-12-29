@@ -6,7 +6,7 @@ import {pilotIdentity} from "../../standard/hero-pilot.ts";
 import {newMatch,submit,trySubmit,restore,encode,perspective,chooseBotAction,checkState} from "../../engine/index.ts";
 import {project,command,certify} from "../../engine/kernel.ts";
 import {recordMatches} from "../../engine/atomic/record-check.ts";
-import {qianMatches} from "../../engine/abilities/qian-shixia-check.ts";
+import {comparisonMatches} from "../../engine/atomic/comparison-check.ts";
 import {printed} from "../../engine/abilities/filters.ts";
 const version="msgs-12848-classic",key=version+"/sk-12853",zhenfu=version+"/sk-12854",mode=pilotIdentity(5,version),dir=".nsh/verify/qian-shixia";
 mkdirSync(dir,{recursive:true});const hostOnly=process.argv.includes("--host-only"),runner="formal/.lake/build/bin/rules"+(process.platform==="win32"?".exe":"");const sha=x=>createHash("sha256").update(x).digest("hex");
@@ -33,7 +33,7 @@ function run(seed,desired,foreignProbe=false,shieldPolicy="decline",takeProbe=fa
   const g=m.state,q=g.prompt,v=perspective(g,q.actor),before=project(g);
   assert.ok(!v.actions.some(a=>a.type==="activate"&&a.name===zhenfu),"reactive shield must never be manually offered");
   let a;const draft=v.candidates.findIndex(h=>h.versionKey===version);
-  const tag=q.title==="势吓 · 选择拼点角色"?"target":q.title==="势吓 · 选择拼点手牌"?(g.qianCompare?.first===undefined?"owner":"peer"):"";
+  const tag=q.title==="势吓 · 选择拼点角色"?"target":q.title==="势吓 · 选择拼点手牌"?(g.comparison?.pending?.first===undefined?"owner":"peer"):"";
   const shieldMenu=q.title==="镇抚 · 选择获得护甲角色";let shieldTarget=null;
   if(g.draft&&draft>=0)a=v.actions[draft];
   else if(shieldMenu){
@@ -81,10 +81,10 @@ function run(seed,desired,foreignProbe=false,shieldPolicy="decline",takeProbe=fa
   }
   if(!a&&done&&desired==="win"){
    const owner=planned.owner,source=planned.target;
-   if((q.actor===source||foreignProbe&&q.actor!==owner)&&g.qianWards?.some(w=>w.owner===owner&&w.source===source)){
+   if((q.actor===source||foreignProbe&&q.actor!==owner)&&g.comparison?.wards?.some(w=>w.owner===owner&&w.source===source)){
     a=v.actions.find(x=>x.type==="play"&&x.target===owner&&["杀","火杀","雷杀","决斗"].includes(x.as??g.scenario.cards[x.card].name));
    }
-   if(!a&&q.actor===owner&&["evade","duel"].includes(q.kind)&&(q.source===source||foreignProbe)&&g.qianWards?.some(w=>w.owner===owner&&w.source===source))
+   if(!a&&q.actor===owner&&["evade","duel"].includes(q.kind)&&(q.source===source||foreignProbe)&&g.comparison?.wards?.some(w=>w.owner===owner&&w.source===source))
     a=v.actions.find(x=>x.type==="pass");
   }
   a??=chooseBotAction({...v,actions:v.actions.filter(x=>!(x.type==="activate"&&x.name===key)&&!(takeProbe&&g.players[q.actor].general?.versionKey===version&&x.type==="play"&&g.scenario.cards[x.card].name==="借刀杀人"))});
@@ -92,7 +92,7 @@ function run(seed,desired,foreignProbe=false,shieldPolicy="decline",takeProbe=fa
   const next=project(m.state),events=m.state.events.filter(e=>e.seq>g.sequence);trace.moves.push({action:command(a),next});
   function witness(name,mutate,direct=true){
     if(neg.some(n=>n.name===name))return;
-    const x=structuredClone(next);mutate(x);if(direct)assert.equal(qianMatches(before,x,command(a))&&recordMatches(before,x,command(a)),false,name);assert.throws(()=>certify(before,x,command(a)));neg.push({name,at:i,revision:before.revision,next:x});
+    const x=structuredClone(next);mutate(x);if(direct)assert.equal(comparisonMatches(before,x,command(a))&&recordMatches(before,x,command(a)),false,name);assert.throws(()=>certify(before,x,command(a)));neg.push({name,at:i,revision:before.revision,next:x});
   }
   if(next.pilot.tag==="qianShield"){
     witness("suppressed-offer",x=>{x.pilot.silenced=[...(x.pilot.silenced??[]),x.actor];});
@@ -129,27 +129,27 @@ function run(seed,desired,foreignProbe=false,shieldPolicy="decline",takeProbe=fa
   }
   if(i===0)witness("foreign-draft-ward",x=>x.pilot.qianWards=[{owner:0,source:1,opened:0}]);
   if(tag==="target"&&a.index===q.options.length-1){
-   assert.equal(m.state.qianCompare,undefined);assert.ok(!m.state.turn.flags.includes(key));assert.equal(next.transfers.length,0);
+   assert.equal(m.state.comparison?.pending,undefined);assert.ok(!m.state.turn.flags.includes(key));assert.equal(next.transfers.length,0);
    assert.ok(!events.some(e=>e.origin?.versionKey===version&&e.origin?.branchId==="compare"));
    witness("cancel-fabricated-ward",x=>x.pilot.qianWards.push({owner:q.actor,source:(q.actor+1)%g.players.length,opened:g.turn.number}));
   }
   if(tag==="owner"){
-   assert.equal(m.state.qianCompare.first,planned.a);assert.equal(next.transfers.length,0);
+   assert.equal(m.state.comparison?.pending.first,planned.a);assert.equal(next.transfers.length,0);
    assert.ok(!events.some(e=>e.type==="reveal")," first choice must not reveal");
    witness("wrong-sealed-card",x=>x.pilot.qianPending[0].first=planned.b+1);
   }
   if(tag==="peer"){
-   assert.deepEqual(m.state.qianOutcome.cards,[planned.a,planned.b]);outcome=m.state.qianOutcome;
+   assert.deepEqual(m.state.comparison?.outcome.cards,[planned.a,planned.b]);outcome=m.state.comparison?.outcome;
    const label=outcome.winner===null?"tie":outcome.winner===planned.owner?"win":"lose";assert.equal(label,desired);
    assert.deepEqual(events.filter(e=>e.type==="reveal").slice(0,2).map(e=>[e.actor,e.card]),[[planned.owner,planned.a],[planned.target,planned.b]]);
    assert.deepEqual(next.transfers.slice(0,4).map(x=>[x.id,x.src,x.dst]),[[planned.a,3+4*planned.owner,2],[planned.b,3+4*planned.target,2],[planned.a,2,1],[planned.b,2,1]]);
    if(desired==="win"){
-    assert.ok(m.state.qianWards.some(w=>w.owner===planned.owner&&w.source===planned.target&&w.opened===g.turn.number));
-    assert.equal(m.state.qianDiscard,undefined);
+    assert.ok(m.state.comparison?.wards.some(w=>w.owner===planned.owner&&w.source===planned.target&&w.opened===g.turn.number));
+    assert.equal(m.state.comparison?.discard,undefined);
     assert.ok(!(m.state.recordJournal?.losses??[]).slice(g.recordJournal?.losses?.length??0).some(x=>x.card===planned.a||x.card===planned.b),"comparison is not discard");
    }else{
     const p=g.players[planned.owner],pool=[...p.hand.filter(x=>x!==planned.a),...Object.values(p.equipment)];
-    discard=m.state.qianDiscard;assert.ok(discard,"remaining legal card must be randomly discarded");
+    discard=m.state.comparison?.discard;assert.ok(discard,"remaining legal card must be randomly discarded");
     assert.equal(discard.card,pool[Math.floor(discard.rngAfter/4294967296*pool.length)]);assert.equal(discard.rngAfter,(Math.imul(1664525,discard.rngBefore)+1013904223)>>>0);
     assert.ok(next.transfers.some(x=>x.id===discard.card&&(x.src===3+4*planned.owner||x.src===4+4*planned.owner)&&x.dst===1));
     assert.ok((m.state.recordJournal?.losses??[]).slice(g.recordJournal?.losses?.length??0).some(x=>x.owner===planned.owner&&x.card===discard.card&&x.kind==="discard"));
@@ -171,8 +171,8 @@ function run(seed,desired,foreignProbe=false,shieldPolicy="decline",takeProbe=fa
    }
    compareAt=i;compareTurn=g.turn.number;done=true;
   }
-  for(const hit of m.state.qianPrevented??[]){
-   assert.ok((g.qianWards??[]).some(w=>w.owner===hit.owner&&w.source===hit.source)||(m.state.qianWards??[]).some(w=>w.owner===hit.owner&&w.source===hit.source));
+  for(const hit of m.state.comparison?.prevented??[]){
+   assert.ok((g.comparison?.wards??[]).some(w=>w.owner===hit.owner&&w.source===hit.source)||(m.state.comparison?.wards??[]).some(w=>w.owner===hit.owner&&w.source===hit.source));
    assert.ok(events.some(e=>e.type==="skill"&&e.actor===hit.owner&&e.origin?.versionKey===version&&e.origin.branchId==="prevent"));
    assert.ok(!events.some(e=>e.type==="damage"&&e.actor===hit.owner&&e.source===hit.source),"protected source damage not committed");
    const recovered=restore(mode,encode(m));assert.deepEqual(recovered.state,m.state);
@@ -180,14 +180,14 @@ function run(seed,desired,foreignProbe=false,shieldPolicy="decline",takeProbe=fa
    witness("late-prevention",x=>x.pilot.qianPrevented[0].turn=next.turn+1);
    prevented.push({...hit,at:i});
   }
-  for(const w of m.state.qianExpired??[]){
+  for(const w of m.state.comparison?.expired??[]){
    assert.equal(w.owner,planned.owner);assert.equal(w.source,planned.target);assert.ok(w.closed>w.opened);
-   assert.ok(!m.state.qianWards.some(x=>x.owner===w.owner&&x.source===w.source));
+   assert.ok(!m.state.comparison?.wards.some(x=>x.owner===w.owner&&x.source===w.source));
    witness("omit-expiry",x=>x.pilot.qianExpired=[]);
    witness("extend-expired-ward",x=>x.pilot.qianWards.push({owner:w.owner,source:w.source,opened:w.opened}));expired.push({...w,at:i});
   }
   if(done&&desired==="win")for(const e of events.filter(e=>e.type==="damage"&&e.actor===planned.owner)){
-    if(e.source!==planned.target&&g.qianWards?.some(w=>w.owner===planned.owner&&w.source===planned.target))foreignDamage.push({at:i,source:e.source,amount:e.amount});
+    if(e.source!==planned.target&&g.comparison?.wards?.some(w=>w.owner===planned.owner&&w.source===planned.target))foreignDamage.push({at:i,source:e.source,amount:e.amount});
     if(e.source===planned.target&&expired.length)postExpiryDamage.push({at:i,source:e.source,amount:e.amount});
   }
   if(done&&desired==="win"&&g.turn.number===compareTurn&&m.state.turn.number>compareTurn&&
