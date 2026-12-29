@@ -6,6 +6,7 @@ import {verifySnapshot} from './verify.mjs';
 import {auditCapabilityLinks,readCapabilityInputs} from './capabilities.mjs';
 import {checkCategoryScope} from './category.mjs';
 import {checkRoster} from './roster.mjs';
+import {responseForm} from './response-forms.mjs';
 import {compareInstalled,installedInputs,readOriginals} from './installed.mjs';
 import {auditAssignments,auditModes} from './versions.mjs';
 import {compileSkillLibrary} from '../../engine/skill-dsl/library.ts';
@@ -86,6 +87,8 @@ function generate(form,r,{versionKey,identity,ruleIds}){
   const {name:title,generalName:runtimeName,source}=r;
   assert(['legacy','versioned'].includes(identity),'Missing candidate identity convention');
   const key=identity==='legacy'?title:versionKey+'/sk-'+source.pageId;
+  const response=responseForm(form,ruleIds,versionKey,key,identity==='versioned'?title:undefined);
+  if(response)return response;
   const action=activeRule(form,ruleIds?.[0],key,versionKey);
   if(action)return {key,program:{kind:'action',data:action},compiled:compileActions([action])};
   if(form==='damagePrice'||form==='damagePerTarget'){
@@ -146,7 +149,9 @@ export function candidatePrograms({generals,skills},report){
     const {key,program,compiled}=generate(form,s,pin);
     const {name,hp,gender,faction,identity}=pin;
     assert.equal(digest({name,hp,gender,faction,identity,key,program}),pin.programDigest,'Program changed after review');
-    const executable=program.kind==='library'?compiled.pack.rules:compiled;
+    const chain=Array.isArray(program)?program:[program];
+    assert(chain.length>0&&chain.every(p=>p.kind===chain[0].kind),'Mixed program chain');
+    const executable=chain[0].kind==='library'?compiled.pack.rules:compiled;
     if(pin.ruleIds)assert.deepEqual(executable.map(r=>r.id),pin.ruleIds,'Wrong external rule IDs');
     for(const r of executable){
       assert(!ids.has(r.id),'Candidate rule ID collision');
@@ -154,7 +159,7 @@ export function candidatePrograms({generals,skills},report){
     }
     used.add(form);
     records.set(s.id,{source:s,versionKey:pin.versionKey,hp,gender,faction,identity,
-      evidence,key,program,compiled});
+      evidence,key,chain,compiled});
   }
   assert.equal(used.size,forms.size,'Unused review form');
   return records;
@@ -192,23 +197,23 @@ function groupCandidate(versionKey,owner,programs){
     assert(item.versionKey===versionKey&&item.hp===hp&&item.gender===gender&&item.faction===faction&&
       item.identity===identity&&item.source.generalId===owner.id,'Cross-version program group');
     const source={url:owner.source.revisionUrl,revision:owner.source.revisionId,scope:'general-page'};
-    skills.push({key:item.key,source,programs:[item.program]});
+    skills.push({key:item.key,source,programs:item.chain});
     evidence.push(item.evidence);
   }
   const hero={versionKey,profile,skills};
   if(installed){
     checkInstalledProfile(profile,versionKey,owner.source.revisionId,installed.profile);
     assert.equal(programs.length,installed.skills.length,'Incomplete installed skill set');
-    programs.forEach(({key,program,compiled},i)=>{
+    programs.forEach(({key,chain,compiled},i)=>{
       const prior=installed.skills[i];
       const {materialId,mode,generalPageId,generalRevision,skillPageId,skillRevision,types,ruleFingerprint}=
         programs[i].evidence.material;
       assert.deepEqual(prior.reference,{material:materialId,mode,generalPageId,generalRevision,
         skillPageId,skillRevision,types,ruleFingerprint},'Installed reference differs from the reviewed rule');
       assert.equal(prior.key,key,'Installed skill order mismatch');
-      const rules=program.kind==='library'?compiled.pack.rules:compiled;
+      const rules=chain[0].kind==='library'?compiled.pack.rules:compiled;
       assert.deepEqual(rules,prior.programs.map(p=>p.executable),'Installed program differs from the reviewed rule');
-      assert(prior.programs.every(p=>p.kind===program.kind),'Installed program kind mismatch');
+      assert(prior.programs.every(p=>p.kind===chain[0].kind),'Installed program kind mismatch');
     });
   }
   const input={schema:1,admission:'material-only',mode:review.mode,evidence,hero,
@@ -334,10 +339,11 @@ export async function candidatePlan(){
   const programs=candidatePrograms(snapshot,inputs.evidence);
   const materials=materialRows(snapshot,inputs.evidence,programs,mechanisms);
   const {groups,heroes}=groupPlans(snapshot,modes.details,versions,programs);
-  const skills=[...programs.values()].map(({versionKey,evidence,key,program,compiled})=>{
+  const skills=[...programs.values()].map(({versionKey,evidence,key,chain,compiled})=>{
     const group=groups.find(g=>g.versionKey===versionKey);
     assert(group?.current?.includes(evidence.material.materialId),'Skill outside preserved roster');
-    return {admission:'material-only',evidence,key,program,compiled,groupReasons:group.reasons};
+    const selected=chain.length===1?{program:chain[0]}:{programs:chain};
+    return {admission:'material-only',evidence,key,...selected,compiled,groupReasons:group.reasons};
   });
   const counts={materials:materials.length,modes:modes.total,extraModes:modes.extraModes,
     patterns:forms.size,compiledSkills:skills.length,completeGroups:heroes.length};

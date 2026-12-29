@@ -232,3 +232,39 @@ test('mixed library and action groups compile every ordered printed skill and re
   assert(exchange.groupReasons.includes('missing-programs'));
   assert.throws(()=>emit('msgs-2122-classic'),/No complete/);
 });
+
+test('a new two-skill identity has independent per-point and replacement material semantics',async()=>{
+  const {matchesQuery}=await import('../../engine/skill-dsl/queries.ts');
+  const {enabled}=await import('../../engine/atomic/events.ts');
+  const standard=emit('msgs-1166-classic'),updated=emit('msgs-1178-classic');
+  const [[oldTake],[oldSwap]]=standard.compiled,[[take],[swap]]=updated.compiled;
+  assert.equal(oldTake.repeat,undefined);
+  assert.equal(take.repeat,'point');
+  assert.equal(take.title,'反馈');
+  assert.equal(take.id,303506);
+  assert(enabled(take,true,0)&&!enabled(take,false,0));
+  assert.deepEqual(take.body[0][3],['zone','source','obtain',false]);
+  assert.deepEqual(take.body[0][5],[['announce','base'],['take','source','selected','obtain']]);
+  assert.deepEqual(take.body[0][6],[]);
+  assert.equal(swap.id,103507);
+  assert.equal(swap.announce,'鬼才');
+  assert.equal(swap.value,'discard');
+  for(const zone of ['hand','storage','equipment']){
+    assert.equal(matchesQuery(oldSwap,{zone}),zone==='hand');
+    assert.equal(matchesQuery(swap,{zone}),zone==='hand'||zone==='equipment');
+  }
+  assert.deepEqual(updated.input.evidence.map(e=>[e.material.generalRevision,e.material.skillPageId,
+    e.material.skillRevision]),[[34826,3506,20129],[34826,3507,20130]]);
+  assert.equal(replayCandidate(plan,bytes(updated)).verified,'--emit');
+  for(const change of [
+    h=>delete h.skills[0].programs[0].data.repeat,
+    h=>h.skills[1].programs[0].data.when.zone=['hand'],
+    h=>h.skills[1].programs[0].data.announce='反馈',
+    h=>h.skills[0]=standard.input.hero.skills[0],
+  ]){
+    const copy=structuredClone(updated);
+    change(copy.input.hero);
+    copy.input.heroDigest=digest(copy.input.hero);
+    assert.throws(()=>replayCandidate(plan,bytes(copy)),/canonical/);
+  }
+});
