@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "total": 167237,
+  "total": 167957,
   "domains": {
     "health": {
       "accepted": 1698,
@@ -591,6 +591,11 @@
       "accepted": 5120,
       "rejected": 0,
       "sha256": "e7ed572042e659fc7d838c40509e5aabbd246f90a68013c80f605b7eb42fb59c"
+    },
+    "drawDeficit": {
+      "accepted": 540,
+      "rejected": 180,
+      "sha256": "a3177b294207be804ee1c1dd5fc8150ec290e16e52d3fe1ea406b34653887785"
     },
     "handThreshold": {
       "accepted": 945,

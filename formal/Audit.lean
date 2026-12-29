@@ -612,3 +612,6 @@ run_cmd do
 #print axioms OpenSha.AtomicMaterials.exact_processing
 #print axioms OpenSha.AtomicMaterials.funded_route
 #print axioms OpenSha.AtomicMaterials.routing
+#print axioms OpenSha.EventProgram.deficit_exact
+#print axioms OpenSha.EventProgram.deficit_bounded
+#print axioms OpenSha.EventProgram.no_surplus_loss

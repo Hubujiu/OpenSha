@@ -16,10 +16,10 @@ node --test tools/ability-inventory/index.test.mjs
 
 | 项目 | 数量 |
 | --- | ---: |
-| 运行时/内容源文件 | 293 |
+| 运行时/内容源文件 | 294 |
 | Effect kind | 149 |
 | Effect 结构形态（按 kind 分组后） | 312 |
-| 统一原子目录 | 296 |
+| 统一原子目录 | 297 |
 | 产品武将版本 | 79 |
 | 产品初始技能槽位 | 133 |
 | 已声明 DSL / 混合 / 原生技能 | 133 / 0 / 0 |
@@ -294,6 +294,7 @@ node --test tools/ability-inventory/index.test.mjs
 | choice.chooseInRange | chooseInRange | 由解释器控制或纯查询实现 | Re-evaluate the source seat's reach after both cards leave their hands. |
 | relation.preventFrom | preventFrom | 由解释器控制或纯查询实现 | A source-specific prevention relation expires at the end of that source's next turn. |
 | card.discardRandom | discardRandom | 由解释器控制或纯查询实现 | Sample once from the current discardable set and record the generator transition. |
+| hand.drawDeficit | drawTo | 由解释器控制或纯查询实现 | After preceding payments settle, schedule a draw for the remaining gap to the smaller of the live hand goal and the printed limit. |
 | guard.handBelow | ifHandBelow | eventCondition | Measure a living bound recipient's hand after earlier draw effects and their nested windows settle. |
 | status.turnOver | turnOver | eventTurnOver | A closing choice binds the observed draws and orientation edit to its exact owner and reply. |
 | choice.giveUpTo | giveUpTo | eventGifts | The owner selects one eligible physical card and another living seat. Each delivery consumes one unit. |
@@ -546,7 +547,7 @@ node --test tools/ability-inventory/index.test.mjs
 | distress | engine/model.ts | 3 | 3 | engine/effects.ts#L110 |
 | distribute | engine/atomic/events.ts | 1 | 1 | engine/effects.ts#L228 |
 | donate | engine/atomic/gifts.ts | 2 | 1 | engine/effects.ts#L152 |
-| draw | engine/model.ts | 116 | 3 | engine/effects.ts#L265 |
+| draw | engine/model.ts | 117 | 3 | engine/effects.ts#L265 |
 | drawExchange | engine/atomic/sets.ts | 1 | 2 | engine/effects.ts#L217 |
 | duel | engine/model.ts | 6 | 1 | engine/effects.ts#L240 |
 | economy | engine/abilities/economy.ts | 8 | 1 | engine/effects.ts#L128 |
