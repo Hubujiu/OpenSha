@@ -10,7 +10,7 @@ import {verifyReport} from './report.mjs';
 import {createHash} from 'node:crypto';
 import {resolve, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {excludedCategoryNames,materialScope,countCapabilities,verifyHistorySlots, ownerEvidence, uniqueRecords, skillIdentity, skillRepair, capabilityPatterns, excludedPacks, referenceRevisions} from './parse.mjs';
+import {versionCoverage,excludedCategoryNames,materialScope,countCapabilities,verifyHistorySlots, ownerEvidence, uniqueRecords, skillIdentity, skillRepair, capabilityPatterns, excludedPacks, referenceRevisions} from './parse.mjs';
 
 export async function verifySnapshot(directory, {requireComplete = false, requireAnalysis = false} = {}) {
   const manifest = JSON.parse(await readFile(resolve(directory, 'manifest.json'), 'utf8'));
@@ -107,6 +107,7 @@ export async function verifySnapshot(directory, {requireComplete = false, requir
   }
   if(checkLinkedRules(data.skills)!==(manifest.counts.linkedVariants??0))throw Error('Linked rule count mismatch');
   verifyHistorySlots(data.skills);
+  if(!isDeepStrictEqual(manifest.versionCoverage,versionCoverage(allMaterials(data))))throw Error('Version coverage mismatch');
   validatePages(manifest,data.skills,generals,unlinkedPages);
   if ((manifest.counts.inheritedVariants??0)!==data.skills.filter(x=>x.modeDefaults).length)throw Error('Variant inheritance count mismatch');
   if (manifest.counts.generalsParsed !== data.generals.length || manifest.counts.skillVariants !== data.skills.length) throw new Error('Material count mismatch');
@@ -148,7 +149,7 @@ export async function verifySnapshot(directory, {requireComplete = false, requir
   if(requireAnalysis&&(!analysis||analysis.missing||analysis.unmapped||!analysis.total||manifest.status!=='complete'))
     throw Error('Incomplete analysis or acquisition');
   if (requireComplete && manifest.status !== 'complete') throw new Error(`Source acquisition incomplete: ${manifest.issues.map(item => item.message).join('; ')}`);
-  return {status: manifest.status, counts: manifest.counts, semanticStatus: manifest.semanticStatus,...(analysis?{analysis}:{})};
+  return {status: manifest.status, counts: manifest.counts, versionCoverage:manifest.versionCoverage, semanticStatus: manifest.semanticStatus,...(analysis?{analysis}:{})};
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

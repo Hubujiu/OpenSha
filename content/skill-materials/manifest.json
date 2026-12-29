@@ -554,6 +554,58 @@
     "unlinkedVariants": 8,
     "totalVariants": 2479
   },
+  "versionCoverage": {
+    "current": 1866,
+    "historical": 613,
+    "repeatedEntries": 1,
+    "sourceEntries": 2480,
+    "byMode": {
+      "1V1": {
+        "current": 131,
+        "historical": 2
+      },
+      "使命失败": {
+        "current": 20,
+        "historical": 12
+      },
+      "使命失败2": {
+        "current": 2,
+        "historical": 0
+      },
+      "使命成功": {
+        "current": 24,
+        "historical": 13
+      },
+      "使命成功2": {
+        "current": 3,
+        "historical": 0
+      },
+      "国战": {
+        "current": 280,
+        "historical": 105
+      },
+      "巅峰": {
+        "current": 41,
+        "historical": 6
+      },
+      "巅峰1": {
+        "current": 1,
+        "historical": 0
+      },
+      "巅峰2": {
+        "current": 18,
+        "historical": 0
+      },
+      "巅峰3": {
+        "current": 6,
+        "historical": 0
+      },
+      "经典": {
+        "current": 1340,
+        "historical": 475
+      }
+    }
+  },
   "ancillaryPages": [
     {
       "kind": "index",
@@ -3350,8 +3402,8 @@
       "bytes": 504087
     },
     "skills.json": {
-      "sha256": "b2b01aca8071053ed6fb8d4565500909969050a28715dd09a131b9273f23306c",
-      "bytes": 4186774
+      "sha256": "7f9c77bbfe584c5ca7b02b90f451afb5ecbaf70f55f76e16821c58536f7d7fd7",
+      "bytes": 4186794
     },
     "unlinked.json": {
       "sha256": "f5165d2a41a092254eeaaf57dbd2074bce687112aa6d1077bab8f5ec8c1a0aba",

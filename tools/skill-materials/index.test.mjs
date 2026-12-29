@@ -197,8 +197,10 @@ test('parallel historical templates retain their provenance and mode labels', ()
   assert.deepEqual(variants.slice(-2).map(r => [r.version, r.historical]), [['经典','测试二'], ['国战','测试二']]);
   assert.equal(variants[0].ruleFingerprint, variants[2].ruleFingerprint);
   assert.notEqual(variants[0].id, variants[2].id);
-  const invalid = parseSkills(page(3, '例', head + '}}' + head.replace('一张', '三张') + '}}'), generals);
-  assert.throws(() => uniqueRecords(invalid), /Conflicting/);
+  const changed=head.replace('一张', '三张') + '}}';
+  const duplicate=parseSkills(page(3, '例', changed),generals);
+  assert.throws(() => uniqueRecords([...variants,...duplicate]), /Conflicting/);
+  assert.throws(() => parseSkills(page(3, '例', head + '}}' + changed),generals), /Conflicting/);
 });
 
 test('ally-counted skill edits and prediction modifiers have separate material requirements', () => {
@@ -748,4 +750,26 @@ test('historical assignments reconcile by owner, mode and exact page without pro
   const edited=structuredClone(versions);
   edited[0][3][0][0]++;
   assert.throws(()=>auditAssignments({generals,skills,manifest},edited,scope),/version index mismatch/);
+});
+
+test('identical source occurrences retain positions while distinct history labels keep their own versions',async()=>{
+  const {versionCoverage}=await import('./parse.mjs');
+  const rows=JSON.parse(await readFile(new URL('../../content/skill-materials/skills.json',import.meta.url),'utf8'))
+    .filter(r=>r.source.pageId===636);
+  assert.equal(rows.length,4);
+  assert.equal(new Set(rows.map(r=>r.id)).size,4);
+  assert.equal(new Set(rows.map(r=>r.ruleFingerprint)).size,1);
+  verifyHistorySlots(rows);
+  assert.deepEqual(versionCoverage(rows),{current:1,historical:3,repeatedEntries:1,sourceEntries:5,
+    byMode:{经典:{current:1,historical:3}}});
+  const repeated=rows.find(r=>r.historical==='正式服原版');
+  assert.deepEqual(repeated.sourceSlots,[2,3]);
+  assert.throws(()=>verifyHistorySlots(rows.filter(r=>r!==repeated)),/Missing repeated/);
+  repeated.sourceSlots.reverse();
+  assert.throws(()=>verifyHistorySlots(rows),/Unverified repeated/);
+  const text='{{技能/武将|技能名=例|所属武将=测试武将|经典技能描述=摸一张牌}}';
+  let observed=0;
+  assert.throws(()=>parseSkills(page(777,'例',text+text),new Map([['测试武将',parseGeneral(general)]]),
+    ()=>observed++),/duplicate skill template/);
+  assert.equal(observed,0);
 });

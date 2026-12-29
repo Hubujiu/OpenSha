@@ -10,7 +10,7 @@ import {withCheckpoint} from './checkpoint.mjs';
 import {WikiClient} from './client.mjs';
 import {indexFor} from './evidence.mjs';
 import {verifyReport} from './report.mjs';
-import {parseGeneral, parseSkills, uniqueRecords, sourceFor, countCapabilities, materialScope} from './parse.mjs';
+import {parseGeneral, parseSkills, uniqueRecords, sourceFor, countCapabilities, materialScope, versionCoverage} from './parse.mjs';
 
 export function buildSnapshot({generalPages, skillPages, inventories, failures = [], indexSource = null, fetchedAt}, {observe} = {}) {
   const issues = [...failures];
@@ -103,6 +103,7 @@ export function buildSnapshot({generalPages, skillPages, inventories, failures =
       unlinkedSkillPages: new Set(uniqueUnlinked.map(s=>s.source.pageId)).size,
       unlinkedVariants: uniqueUnlinked.length, totalVariants: uniqueSkills.length + uniqueUnlinked.length,
     },
+    versionCoverage:versionCoverage([...uniqueSkills,...uniqueUnlinked]),
     ancillaryPages, excludedPages, capabilityCounts, unlinkedCapabilityCounts, issues,
     completenessMeaning: 'Acquisition and parsing coverage only; lexical tags do not establish semantic equivalence or runtime admission.',
     rights: 'Only names, classification, revision references, fingerprints, and independently selected mechanism labels are published. Descriptions, voice lines, artwork, and audio are not redistributed.',

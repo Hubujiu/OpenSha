@@ -258,6 +258,17 @@ export function parseGeneral(page) {
   };
 }
 
+export function versionCoverage(rows) {
+  const modes=Map.groupBy(rows,row=>row.version);
+  const historical=rows.filter(r=>r.historical).length;
+  const duplicates=rows.reduce((total,row)=>total+(row.sourceSlots?.length??1)-1,0);
+  const byMode=Object.fromEntries([...modes.keys()].sort().map(name=>{
+    const group=modes.get(name),history=group.filter(r=>r.historical).length;
+    return [name,{current:group.length-history,historical:history}];
+  }));
+  return {current:rows.length-historical,historical,repeatedEntries:duplicates,sourceEntries:rows.length+duplicates,byMode};
+}
+
 export function countCapabilities(rows) {
   const counts = Object.fromEntries(capabilityPatterns.map(([tag]) => [tag, 0]));
   for (const skill of rows) for (const tag of skill.requirements.capabilityTags) counts[tag]++;
@@ -291,10 +302,39 @@ const sharedFingerprints=[
   '6441e5025ae3f950de376250778fd09a6c24b9bb6f9d59e3d326cfd679fee6f2',
 ];
 const sharedRevision=s=>s.pageId===1074&&s.revisionId===33210&&s.title==='淑慎';
+// The duplicate here is an identical template on the same revision. Its
+// two source positions belong to one version. Every other same-ID collision
+// must be investigated before any rule from that page reaches analysis.
+const repeatedSource=s=>s.pageId===636&&s.revisionId===43372&&s.title==='神愤';
+const repeatedLabels=[undefined,'正式服原版','3月爆料的未上线修改版','2026年5月修改版'];
+function resolveDuplicateTemplates(source,text,candidates,records,descriptions){
+  if(repeatedSource(source)){
+    if(createHash('sha256').update(text).digest('hex')!=='d95862079a0db83b73ae4f13f81876e76f49a8ca4c1e46cb24abb8bc1d13ba11'||
+       candidates.length!==5||records.length!==5||JSON.stringify(candidates[1])!==JSON.stringify(candidates[2])||
+       JSON.stringify(records[1])!==JSON.stringify(records[2]))throw Error('Unverified repeated history template');
+    records[1].sourceSlots=[2,3];
+    records.splice(2,1);
+    descriptions.splice(2,1);
+  }
+  if(new Set(records.map(r=>r.id)).size!==records.length){
+    uniqueRecords(records); // Reject conflicting rows before the observer can receive either one.
+    throw Error('Unreviewed duplicate skill template');
+  }
+}
+
 export function verifyHistorySlots(records) {
+  const labels=new Set();
   const slots=new Set();
   let pinned=false;
   for(const r of records){
+    if(repeatedSource(r.source)){
+      if(!repeatedLabels.includes(r.historical)||labels.has(r.historical)||r.name!=='神愤'||r.version!=='经典'||
+         r.generalSource.pageId!==632||r.generalName!=='神吕布'||r.ordinal!=='4'||r.derived!==false||
+         r.ruleFingerprint!=='e9444f3b51e45913edbc8705acb2619ae9ebc879a128d068a7411aea99c28856'||
+         JSON.stringify(r.sourceSlots)!==(r.historical==='正式服原版'?'[2,3]':undefined))
+        throw Error('Unverified repeated history slot');
+      labels.add(r.historical);
+    }else if(r.sourceSlots!==undefined)throw Error('Unexpected repeated history slot');
     if(sharedRevision(r.source))pinned=true;
     if(sharedRevision(r.source)&&r.historical===sharedLabel){
       if(r.generalSource.pageId!==1070||r.generalName!=='甘夫人'||r.name!=='淑慎'||r.version!=='国战'||
@@ -303,6 +343,7 @@ export function verifyHistorySlots(records) {
       slots.add(r.templateIndex);
     }else if(r.templateIndex!==undefined)throw Error('Unexpected history slot');
   }
+  if(labels.size&&labels.size!==repeatedLabels.length)throw Error('Missing repeated history slot');
   if(pinned&&slots.size!==sharedFingerprints.length)throw Error('Missing history slot');
 }
 
@@ -451,6 +492,7 @@ export function parseSkills(page, generals, observe, excludedOwners, primarySkil
       }
     }
   }
+  resolveDuplicateTemplates(source,text,candidates,result,descriptions);
   verifyHistorySlots(result);
   checkLinkedRules(result,primarySkills);
   // Do not expose a partially parsed page or attach descriptions to a public artifact.

@@ -14,13 +14,15 @@
 
 本次断点包含 1,650 个技能页，1,650 页已完成分类与解析。其中 1,467 页对应已知武将或资料页，6 页有规则但属主未关联，160 页仅对应排除范围内的武将，另有 1 页索引和 16 页只有击杀或亮将台词。分类元数据中的 1,771 页与主名字空间的 1,769 页尚待对账。当前采集间隔为 20 分钟。
 
-683 位纳入范围内的武将已有直接技能。`skills.json` 保留 2,471 个版本，其中 9 个为有主技能引用证据的附属规则，26 个来自资料页。另有 `unlinked.json` 中的 8 个独立版本。合计 2,479 个版本，2,478 个已有逐项校验过的候选选择，另 1 个版本[窥目](https://wiki.biligame.com/msgs/index.php?oldid=37845)的描述为「未知」。213 个版本按[技能模板修订 40441](https://wiki.biligame.com/msgs/index.php?oldid=40441)继承缺省字段。只有模板声明的短标记 `国` 和 `1V1` 可分别继承同一模板内的经典描述和类型。显式内容优先，校验器核对武将、技能、序号、衍生标志、版本历史、页面修订和字段内容。可用 `node tools/skill-materials/modes.mjs <模板原文文件>` 核对模板摘要与字段逻辑。
+683 位纳入范围内的武将已有直接技能。`skills.json` 保留 2,471 个版本，其中 9 个为有主技能引用证据的附属规则，26 个来自资料页。另有 `unlinked.json` 中的 8 个独立版本。合计 2,479 个版本，其中现行 1,866 个、历史 613 个。2,478 个已有逐项校验过的候选选择，另 1 个版本[窥目](https://wiki.biligame.com/msgs/index.php?oldid=37845)的描述为「未知」。213 个版本按[技能模板修订 40441](https://wiki.biligame.com/msgs/index.php?oldid=40441)继承缺省字段。只有模板声明的短标记 `国` 和 `1V1` 可分别继承同一模板内的经典描述和类型。显式内容优先，校验器核对武将、技能、序号、衍生标志、版本历史、页面修订和字段内容。可用 `node tools/skill-materials/modes.mjs <模板原文文件>` 核对模板摘要与字段逻辑。
 
 [拜印](https://wiki.biligame.com/msgs/index.php?oldid=28109)、[忍戒](https://wiki.biligame.com/msgs/index.php?oldid=27768)、[连破](https://wiki.biligame.com/msgs/index.php?oldid=27772)、[极略](https://wiki.biligame.com/msgs/index.php?oldid=28107)的署名为「极略神司马」，[盈门](https://wiki.biligame.com/msgs/index.php?oldid=33066)和[评鉴](https://wiki.biligame.com/msgs/index.php?oldid=33067)的署名为「起许劭」。查询两处署名均未找到武将页或重定向。按原署名保留规则及历史，固定来源修订、整页摘要和逐版本规则指纹。「拜印」两个版本的规则相同，分析复用同一份凭证。「极略」两个版本的规则不同，现行文中的次数公式有疑义，未擅自订正。独立材料不构造武将 ID，不计入已有技能武将数，不提供游戏准入。清单按页保留 `owner-unlinked` 警示，单列 `unlinkedCapabilityCounts`，分析校验器复核所有版本和未关联子集。
 
 每个技能页在已关联规则页、未关联规则页、仅含排除武将的页面、附属页面和解析缺口之间只能归入一类。附属页面按修订逐个登记，发生变化时重新核验。这些页面不产生技能或模型请求。妙语修订 38827 的两个安弱历史模板把历史标识同时写入了模式栏，按明确的经典字段读取规则，分别保留爆料版和 I 版的来源标识。
 
 [暝眩修订 41390](https://wiki.biligame.com/msgs/index.php?oldid=41390) 同页的两个测试服历史版本仍署名杨婉。[杨婉修订 8210](https://wiki.biligame.com/msgs/index.php?oldid=8210) 明确重定向到[谋杨婉修订 41388](https://wiki.biligame.com/msgs/index.php?oldid=41388)。仅在三个页面身份、两个历史标签和模板次序全部匹配时使用该归属，并在历史条目保留旧名和原重定向修订。
+
+[神愤修订 43372](https://wiki.biligame.com/msgs/index.php?oldid=43372)包含 5 个模板。第 2 和第 3 个模板的模式、历史名称和所有字段一致，保留两个 `sourceSlots` 位置和同一个版本身份。其他三个模板即使规则指纹相同，也各自保留版本。清单的 `versionCoverage` 分模式列出现行、历史版本，并单列重复来源次数。遇到未经核验的重复身份时整页报错。
 
 [淑慎修订 33210](https://wiki.biligame.com/msgs/index.php?oldid=33210) 的第 2 和第 3 个武将技能模板都标注「2019年新国标版」国战。前者还有一次失去多张牌的触发条件，并限制受益人的势力。后者仅在回复后触发，受益人是其他角色。保留同一历史标签，按来源模板位置区分，成对核验原文摘要。其他身份冲突仍拒绝写入。
 
