@@ -22,7 +22,7 @@ import { queryEvent, resolveQuery, signal } from "./ruleset/core.ts";
 import { dispatch } from "./triggers.ts";
 import { statusChange } from "./status.ts";
 import { revealDying, contestDamage } from "./contest/events.ts";
-import { discard, gear } from "./movement.ts";
+import {consumeArmor} from "./atomic/board.ts";
 import type { Effect, Game, Player } from "./model.ts";
 import { seatOrder } from "./rules.ts";
 import { emit, trace } from "./zones.ts";
@@ -122,8 +122,7 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
     const prevented = Math.max(0,old-amount);
     if (prevented) emit(g, { type: "absorb", actor: p.seat, card: armor, amount: prevented });
     if (guard.consumable) {
-      delete p.equipment.armor;
-      discard(g,armor,gear(p.seat));
+      consumeArmor(g,p.seat,armor);
       emit(g, { type: "broken", actor: p.seat, card: armor });
     }
   }

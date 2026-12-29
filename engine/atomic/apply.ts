@@ -2,16 +2,16 @@ import type {CardId,Seat} from "../cards.ts";
 import type {Game} from "../model.ts";
 import type {Key} from "../ruleset/language.ts";
 import type {AtomicStep} from "./commands.ts";
+import {checkPrice,deliverOwned} from "./materials.ts";
 import {permitted} from "./access.ts";
 import {settleJudgmentDraw,grantStatusDraw} from "./judgment-ledger.ts";
 import {settleMiss} from "./delay-ledger.ts";
 import {preventedByRange} from "../abilities/authority.ts";
 import {beforeDamageTraits,giftTraits} from "../traits.ts";
-import {discard,receive,table,trash} from "../movement.ts";
+import {discard,processCard,receive,table,trash} from "../movement.ts";
 import {heal,lose} from "../damage.ts";
 import {sameKey} from "../ruleset/core.ts";
 import {canTake} from "../ruleset/permissions.ts";
-import {dispatch} from "../triggers.ts";
 import {tick} from "../schedule.ts";
 import {detach,draw,emit,randomIndex,remove,trace} from "../zones.ts";
 
@@ -61,23 +61,34 @@ export function recoverDiscard(g:Game,actor:Seat,card:CardId,mode:ClaimMode|"con
 // their origin. Both recheck the entire ordered debit before the first loss.
 export function applyGift(g:Game,e:Step<"gift">,window:"each"|"batch"="each"){
   const {actor,target,cards}=e;
-  if(!permitted(g,"gift",actor,target,cards))return;
-  for(const [i,card] of cards.entries())
-    receive(g,g.players[target],card,detach(g,g.players[actor],card,i===0),window==="each");
-  if(window==="batch")dispatch(g,{point:"获得牌后",actor:target,amount:cards.length});
+  if(!deliverOwned(g,actor,target,"giftCards",cards,window))return;
   if(g.scenario.training)giftTraits(g,actor,target);
 }
 
-export function applyTake(g:Game,e:Step<"take">){
+export function applyTake(g:Game,e:Step<"take">,notice?:Step<"logSkill">){
   const {actor,target,card,obtain}=e;
-  if(!permitted(g,"take",actor,target,card,obtain)||!canTake(g,actor,target,obtain,card))return;
+  if(notice&&notice.actor!==actor)throw Error("Foreign take notice");
+  if(!permitted(g,"take",actor,target,card,obtain)||!canTake(g,actor,target,obtain,card))return false;
   const source=g.players[target];
   // Draw a private index only after eligibility and visibility have passed.
   const id=card??source.hand[randomIndex(g,source.hand.length)];
+  if(notice)announceSkill(g,notice);
   const src=detach(g,source,id);
   if(obtain&&g.players[actor].life!=="dead")receive(g,g.players[actor],id,src);
   else discard(g,id,src);
   emit(g,{type:"take",actor,target,card:obtain?card:id,obtain});
+  return true;
+}
+
+// The old judgment leaves after the price is detached and before the new
+// card is put on the table. Both sources must exist before either is spent.
+export function replaceProcessing(g:Game,actor:Seat,old:CardId,card:CardId,obtain:boolean){
+  checkPrice(g,actor,[card],"retrial");
+  if(!permitted(g,"claim",actor,old)||typeof obtain!=="boolean")throw Error("Expired replacement");
+  const source=detach(g,g.players[actor],card);
+  if(obtain)claimProcessing(g,actor,old,"required");
+  else {remove(g.resolving,old);discard(g,old,table);}
+  processCard(g,card,source);
 }
 
 export function applyDraw(g:Game,e:Step<"draw">){

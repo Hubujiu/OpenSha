@@ -1,12 +1,12 @@
+import {deliverOwned} from "./materials.ts";
 import {announceSkill,applyFlag} from "./apply.ts";
 import {atom} from "./commands.ts";
 import type {Effect,Game,Option,Player} from "../model.ts";
 import {has} from "../abilities/loadout.ts";
 import {label,omit,owned} from "../abilities/jobs.ts";
 import {pay} from "../abilities/payment.ts";
-import {receive} from "../movement.ts";
 import {publicName} from "../rules.ts";
-import {detach,pick,randomIndex} from "../zones.ts";
+import {pick} from "../zones.ts";
 import {phaseActive} from "./staged.ts";
 import type {PhaseWindow} from "./staged.ts";
 import {matrixFor,matrixAction,faceFor,faceAt,announced,decideCell,sources,branch,paymentCount,consumeDraw,deferDraw} from "../skill-dsl/decision-book.ts";
@@ -70,8 +70,7 @@ export function settleCell(g:Game,w:PhaseWindow&{spent?:boolean},claims:number[]
     const options=sourceChoices(q);
     if(options.length){
       if(code===undefined||!options.includes(code))return;
-      const id=code===0?q.hand[randomIndex(g,q.hand.length)]:code-1;
-      receive(g,p,id,detach(g,q,id));
+      deliverOwned(g,target,p.seat,"boardChoice",code===0?null:code-1);
     }else if(code!==undefined)return;
     const count=paymentCount(cell,owned(p).length);
     if(count)after.push({...pay(p.seat,a.title,count),to:target,decisionId:a.id});

@@ -1,0 +1,119 @@
+import type {CardId,Seat} from "../cards.ts";
+import type {Game} from "../model.ts";
+import {move,processCard,receive,table} from "../movement.ts";
+import {detach,randomIndex} from "../zones.ts";
+import {dispatch} from "../triggers.ts";
+import {permitted} from "./access.ts";
+import {registeredContract} from "./commands.ts";
+
+// Private selections and gifts have distinct source and notice rules.
+// A sampled hand id cannot serve as a public equipment or delay choice.
+export type Delivery=
+  |readonly ["handCards",cards:readonly CardId[]]
+  |readonly ["allHand"]
+  |readonly ["moveCard",card:CardId]
+  |readonly ["giftCards",cards:readonly CardId[],notice:"each"|"batch"]
+  |readonly ["boardChoice",card:CardId|null];
+const deliverySizes={handCards:2,allHand:1,moveCard:2,giftCards:3,boardChoice:2} as const satisfies
+  {[K in Delivery[0]]:Extract<Delivery,readonly [K,...unknown[]]>["length"]};
+
+export function deliverOwned(g:Game,from:Seat,to:Seat,...order:Delivery){
+  const [kind]=order;
+  if(!Object.hasOwn(deliverySizes,kind)||order.length!==deliverySizes[kind]||from===to)
+    throw Error("Invalid transfer authority");
+  permitted(g,"address",from);
+  permitted(g,"address",to);
+  const p=g.players[from],q=g.players[to];
+  let cards:readonly CardId[];
+  if(kind==="boardChoice"){
+    const card=order[1];
+    // This private matrix has already authorized its choice. It has no
+    // public take event and no new rule query after the sealed ballot.
+    if(q.life==="dead"||!permitted(g,"take",to,from,card,true))throw Error("Expired board choice");
+    cards=[card??p.hand[randomIndex(g,p.hand.length)]];
+  }else{
+    if(kind==="giftCards"||kind==="moveCard")registeredContract(kind);
+    cards=kind==="allHand"?p.hand.slice():kind==="moveCard"?[order[1]]:order[1];
+    if(kind==="giftCards"&&order[2]!=="each"&&order[2]!=="batch")throw Error("Invalid gift notice");
+    if(kind==="handCards"||kind==="allHand"){
+      if(!Array.isArray(cards)||!cards.every(id=>p.hand.includes(id)))throw Error("Invalid hand source");
+      if(!cards.length)return true;
+    }
+    if(!permitted(g,"gift",from,to,cards)){
+      if(kind==="giftCards")return false;
+      throw Error("Expired transfer");
+    }
+  }
+  const batch=kind==="giftCards"&&order[2]==="batch";
+  // A full hand is one loss. Separately inspected cards can each cause
+  // an off-turn loss. The recipient's notice grouping is independent.
+  const together=kind==="allHand"||kind==="giftCards";
+  for(const [index,card] of cards.slice().entries())
+    receive(g,q,card,detach(g,p,card,!together||index===0),!batch);
+  if(batch)dispatch(g,{point:"获得牌后",actor:to,amount:cards.length});
+  return true;
+}
+
+type Source="hand"|"retrial"|"material";
+
+// Preflight the entire ordered set before any loss notification can run.
+// Detaching a treasure spends its remaining cargo immediately. A later
+// charge cannot consume the same cargo again.
+export function checkPrice(g:Game,owner:Seat,cards:readonly CardId[],scope:Source,reserved=false){
+  permitted(g,"address",owner);
+  const p=g.players[owner];
+  if(!["hand","retrial","material"].includes(scope)||!Array.isArray(cards)||new Set(cards).size!==cards.length)
+    throw Error("Invalid material set");
+  let released=false;
+  for(const id of cards){
+    permitted(g,"material",owner,id);
+    if(g.resolving.includes(id)!==reserved||released&&p.storage.includes(id))throw Error("Stale material set");
+    // The training retrial ballot may explicitly bind a stored card.
+    if(scope==="hand"&&!p.hand.includes(id)||scope==="retrial"&&!p.hand.includes(id)&&
+       !Object.values(p.equipment).includes(id)&&!(g.scenario.training&&p.storage.includes(id)))
+      throw Error("Invalid material source");
+    if(p.equipment.treasure===id)released=true;
+  }
+}
+
+// Announce every physical material before target and use hooks observe the
+// play. Actual loss remains at the original payment point after those hooks.
+export function reserveUse(g:Game,payer:Seat,cards:readonly CardId[]){
+  checkPrice(g,payer,cards,"material");
+  const reserved=Object.freeze({payer,cards:Object.freeze(cards.slice()),start:g.resolving.length});
+  g.resolving.push(...reserved.cards);
+  return reserved;
+}
+
+export function payReservedUse(g:Game,r:ReturnType<typeof reserveUse>){
+  const {payer,cards,start}=r;
+  if(!Number.isSafeInteger(start)||start<0||!cards.every((id,i)=>g.resolving[start+i]===id))
+    throw Error("Lost material reservation");
+  checkPrice(g,payer,cards,"material",true);
+  for(const [i,id] of cards.entries())move(g,id,detach(g,g.players[payer],id,i===0),table);
+}
+
+export type Processing=
+  |readonly ["response",cards:readonly CardId[]]
+  |readonly ["commitHand",card:CardId]
+  |readonly ["compareRanks",card:CardId,target:Seat,other:CardId];
+const processingSizes={response:2,commitHand:2,compareRanks:4} as const satisfies
+  {[K in Processing[0]]:Extract<Processing,readonly [K,...unknown[]]>["length"]};
+
+export function enterProcessing(g:Game,owner:Seat,...order:Processing){
+  if(!Object.hasOwn(processingSizes,order[0])||processingSizes[order[0]]!==order.length)
+    throw Error("Invalid processing authority");
+  const cards=order[0]==="response"?order[1]:[order[1]];
+  checkPrice(g,owner,cards,order[0]==="response"?"material":"hand");
+  if(order[0]==="compareRanks"){
+    registeredContract(order[0]);
+    if(order[2]===owner||order[3]===order[1])throw Error("Invalid comparison price");
+    checkPrice(g,order[2],[order[3]],"hand");
+  }
+  for(const [index,id] of cards.slice().entries())
+    processCard(g,id,detach(g,g.players[owner],id,index===0));
+  if(order[0]==="compareRanks"){
+    const [,,,other]=order;
+    processCard(g,other,detach(g,g.players[order[2]],other));
+  }
+}

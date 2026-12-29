@@ -3,7 +3,7 @@ import type {Game,Player} from "../model.ts";
 
 type Board=Pick<Game,"players"|"resolving"|"discardPile"|"scenario">;
 export type Access=readonly ["address"|"recipient",Seat]
-  |readonly ["discard"|"claim"|"recover",Seat,CardId]
+  |readonly ["discard"|"material"|"delay"|"claim"|"recover",Seat,CardId]
   |readonly ["gift",actor:Seat,target:Seat,cards:readonly CardId[]]
   |readonly ["take",actor:Seat,target:Seat,card:CardId|null,obtain:boolean];
 export type Verdict="commit"|"expired"|"invalid";
@@ -15,7 +15,7 @@ function owns(p:Player,id:CardId){
     p.delays.some(d=>d.card===id)||Object.values(p.equipment).includes(id);
 }
 
-const sizes={address:2,recipient:2,discard:3,claim:3,recover:3,gift:4,take:5} as const satisfies Record<Access[0],Access["length"]>;
+const sizes={address:2,recipient:2,discard:3,material:3,delay:3,claim:3,recover:3,gift:4,take:5} as const satisfies Record<Access[0],Access["length"]>;
 function address(g:Board,seat:Seat){
   return Number.isSafeInteger(seat)&&seat>=0&&g.players[seat]?.seat===seat;
 }
@@ -50,10 +50,13 @@ export function authorizeAtom(g:Board,...access:Access):Verdict{
       Object.values(source.equipment).includes(card)||source.delays.some(d=>d.card===card);
     return available?"commit":"expired";
   }
-  if(kind==="discard"||kind==="claim"||kind==="recover"){
+  if(kind==="discard"||kind==="material"||kind==="delay"||kind==="claim"||kind==="recover"){
     const card=access[2];
     if(!physical(g,card))return "invalid";
-    if(kind==="discard")return p.life!=="dead"&&owns(p,card)?"commit":"invalid";
+    if(kind==="delay")return p.life==="alive"&&p.delays.some(d=>d.card===card)?"commit":"invalid";
+    if(kind==="discard"||kind==="material")
+      return p.life!=="dead"&&owns(p,card)&&!(kind==="material"&&p.delays.some(d=>d.card===card))
+        ?"commit":"invalid";
     const available=kind==="claim"?g.resolving:g.discardPile;
     if(!available.includes(card))return "expired";
   }

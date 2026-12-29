@@ -1,3 +1,4 @@
+import {deliverOwned} from "./materials.ts";
 import {announceSkill,applyDraw,applyFlag,debitOwned} from "./apply.ts";
 import {atom} from "./commands.ts";
 import type {DamageEffect,Game,Option,Phase,Player,Use} from "../model.ts";
@@ -320,7 +321,7 @@ export function runReserve(g:Game,e:ReserveStep){
       g.stack.push({kind:"applyDamage",hit,after:"prevent"});
       announce(g,actor,a,0);
       const t=g.players[source];
-      for(const id of t.hand.filter(i=>g.scenario.cards[i].suit===a.inspect[2]))receive(g,p,id,detach(g,t,id));
+      deliverOwned(g,source,actor,"handCards",t.hand.filter(i=>g.scenario.cards[i].suit===a.inspect[2]));
     }
     return;
   }

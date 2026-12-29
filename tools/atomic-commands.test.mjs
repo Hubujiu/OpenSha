@@ -9,12 +9,14 @@ import {hostStatus} from "../engine/atomic/status-boundaries.ts";
 import {statusCommands,statusContract} from "../engine/atomic/status.ts";
 import {laboratory} from "../standard/lab.ts";
 import {cost,payment} from "../engine/abilities/payment.ts";
-import {deck,table,hand,gear,trash,processCard} from "../engine/movement.ts";
+import {deck,table,hand,gear,stored,delay,trash,processCard} from "../engine/movement.ts";
 import {readPack} from "../engine/ruleset/pack.ts";
 import {snapshot} from "../engine/ruleset/core.ts";
 import {atom,atomicContract} from "../engine/atomic/commands.ts";
 import {authorizeAtom} from "../engine/atomic/access.ts";
-import {applyGift,claimProcessing,discardOwned,debitOwned,recoverDiscard,enqueueTurn,writeRuleMark} from "../engine/atomic/apply.ts";
+import {placeDelay,openDelay,moveBoardCard} from "../engine/atomic/board.ts";
+import {reserveUse,payReservedUse,enterProcessing,deliverOwned} from "../engine/atomic/materials.ts";
+import {applyGift,applyTake,replaceProcessing,claimProcessing,discardOwned,debitOwned,recoverDiscard,enqueueTurn,writeRuleMark} from "../engine/atomic/apply.ts";
 import {bindOperation,lowerIntent,lowerOperation} from "../engine/atomic/lower.ts";
 
 const scenario=identity(5);
@@ -38,6 +40,7 @@ test("every common command has a typed result and a registered contract",()=>{
     [["extraTurn",2],"extraTurn",{kind:"extraTurn",target:2}],
     [["discard",2,3],"payCards",{kind:"discard",actor:2,card:3}],
     [["claim",2,3],"claim",{kind:"gain",actor:2,card:3}],
+    [["store",2,4,3],"store",{kind:"store",actor:2,card:4,target:3}],
     [["gift",2,3,[4,5]],"giftCards",{kind:"gift",actor:2,target:3,cards:[4,5]}],
     [["take",2,3,null,true],"take",{kind:"take",actor:2,target:3,card:null,obtain:true}],
     [["flag","已使用"],"usageFlag",{kind:"flag",name:"已使用"}],
@@ -356,4 +359,158 @@ test("training recovery preserves pre-reset link-before-flip notifications and c
   hostStatus(g,2,"death");
   assert.equal(p.shield,0);
   assert.deepEqual(g.edits,edits);
+});
+
+test("announced materials keep the original reservation order and reject stale or repeated debits",()=>{
+  const g=initial(),p=g.players[1];
+  resolveEffect(g,atom.draw(1,3));
+  const [one,two,three]=p.hand,order=[two,one];
+  const start=g.transfers.length;
+  unchanged(g,()=>reserveUse(g,1,[one,one]),/material set/);
+  unchanged(g,()=>reserveUse(g,1,[one,g.drawPile.at(-1)]),/authority/);
+  const reserved=reserveUse(g,1,order);
+  order.reverse();
+  assert.deepEqual(g.resolving,[two,one]);
+  assert.deepEqual(p.hand,[one,two,three]);
+  assert.equal(g.transfers.length,start);
+  unchanged(g,()=>reserveUse(g,1,[one]),/Stale material/);
+  g.resolving.reverse();
+  unchanged(g,()=>payReservedUse(g,reserved),/Lost material/);
+  g.resolving.reverse();
+  // A harvest may publish additional cards after the original material.
+  const extra=g.drawPile.pop();
+  processCard(g,extra,deck);
+  payReservedUse(g,reserved);
+  assert.deepEqual(g.resolving,[two,one,extra]);
+  assert.deepEqual(g.transfers.slice(start+1),[two,one].map(id=>({id,src:hand(1),dst:table,bottom:false})));
+  assert.deepEqual(p.hand,[three]);
+  unchanged(g,()=>payReservedUse(g,reserved),/authority/);
+  checkState(g);
+});
+
+test("reply, hand placement and two-seat comparisons preflight the complete price",()=>{
+  const g=initial(),p=g.players[1],q=g.players[2];
+  const treasure=g.drawPile.find(id=>g.scenario.cards[id].effect.slot==="treasure");
+  assert.notEqual(treasure,undefined);
+  g.drawPile.splice(g.drawPile.indexOf(treasure),1);
+  p.equipment.treasure=treasure;
+  resolveEffect(g,atom.draw(1,3));
+  resolveEffect(g,atom.draw(2,1));
+  const [one,two,three]=p.hand,[other]=q.hand;
+  const cargo=g.drawPile.pop();
+  p.storage.push(cargo);
+  unchanged(g,()=>enterProcessing(g,1,"commitHand",treasure),/material source/);
+  unchanged(g,()=>enterProcessing(g,1,"response",[one,treasure,cargo]),/Stale material/);
+  unchanged(g,()=>enterProcessing(g,1,"compareRanks",one,2,two),/authority/);
+  unchanged(g,()=>enterProcessing(g,1,"compareRanks",one,2,one),/comparison price/);
+  unchanged(g,()=>enterProcessing(g,1,"response",[one,other]),/authority/);
+  enterProcessing(g,1,"compareRanks",two,2,other);
+  enterProcessing(g,1,"commitHand",one);
+  enterProcessing(g,1,"response",[three,cargo,treasure]);
+  assert.deepEqual(g.resolving,[two,other,one,three,cargo,treasure]);
+  assert.equal(p.storage.length,0);
+  assert.equal(p.hand.length,0);
+  assert.equal(q.hand.length,0);
+  checkState(g);
+});
+
+test("private hand transfers and visible choices retain distinct zones, RNG and disclosure",()=>{
+  const g=initial(),p=g.players[1],q=g.players[2];
+  resolveEffect(g,atom.draw(1,4));
+  const [one,two]=p.hand;
+  const weapon=g.drawPile.find(id=>g.scenario.cards[id].effect.slot==="weapon");
+  g.drawPile.splice(g.drawPile.indexOf(weapon),1);
+  p.equipment.weapon=weapon;
+  const seq=g.sequence,rng=g.rng;
+  unchanged(g,()=>deliverOwned(g,1,2,"handCards",[one,weapon]),/hand source/);
+  unchanged(g,()=>deliverOwned(g,1,2,"boardChoice",one),/board choice/);
+  unchanged(g,()=>deliverOwned(g,1,2,"giftCards",[one],"bad"),/gift notice/);
+  deliverOwned(g,1,2,"handCards",[two]);
+  deliverOwned(g,1,2,"moveCard",weapon);
+  assert.equal(g.rng,rng);
+  deliverOwned(g,1,2,"boardChoice",null);
+  assert.notEqual(g.rng,rng);
+  const rest=p.hand.slice();
+  deliverOwned(g,1,2,"allHand");
+  assert.deepEqual(q.hand.slice(0,2),[two,weapon]);
+  assert.deepEqual(q.hand.slice(-rest.length),rest);
+  assert.equal(g.sequence,seq);
+  const cue=atom.announce(1,"取牌");
+  unchanged(g,()=>applyTake(g,atom.take(2,1,null,true),cue),/Foreign/);
+  assert.equal(applyTake(g,atom.take(1,2,null,true),cue),true);
+  assert.deepEqual(g.events.slice(-2).map(e=>e.type),["skill","take"]);
+  assert.equal(g.events.at(-1).card,null);
+  checkState(g);
+});
+
+test("replacement validates both physical sources before settling the preceding judgment",()=>{
+  for(const obtain of [false,true]){
+    const g=initial(),p=g.players[1];
+    resolveEffect(g,atom.draw(1,1));
+    const card=p.hand[0],old=g.drawPile.pop();
+    processCard(g,old,deck);
+    unchanged(g,()=>replaceProcessing(g,1,g.drawPile.at(-1),card,obtain),/replacement/);
+    unchanged(g,()=>replaceProcessing(g,1,old,g.drawPile.at(-1),obtain),/authority/);
+    replaceProcessing(g,1,old,card,obtain);
+    assert.deepEqual(g.resolving,[card]);
+    assert.deepEqual(p.hand,obtain?[old]:[]);
+    assert.deepEqual(g.transfers.slice(-2),[
+      {id:old,src:table,dst:obtain?hand(1):trash,bottom:false},
+      {id:card,src:hand(1),dst:table,bottom:false},
+    ]);
+    checkState(g);
+  }
+});
+
+test("store and intact equipment relocation preserve different transfer and notification orders",()=>{
+  const g=initial(),p=g.players[1],t=g.players[2];
+  const treasure=g.drawPile.find(id=>g.scenario.cards[id].effect.slot==="treasure");
+  g.drawPile.splice(g.drawPile.indexOf(treasure),1);
+  const first=g.drawPile.pop(),second=g.drawPile.pop();
+  p.hand.push(first,second);
+  unchanged(g,()=>resolveEffect(g,atom.store(1,first,2)),/Invalid treasure/);
+  p.equipment.treasure=treasure;
+  t.disabled=["treasure"];
+  unchanged(g,()=>resolveEffect(g,atom.store(1,first,2)),/Invalid treasure/);
+  delete t.disabled;
+  resolveEffect(g,atom.store(1,first,1));
+  const start=g.transfers.length;
+  resolveEffect(g,atom.store(1,second,2));
+  const receipts=()=>g.transfers.slice(start).map(({id,src,dst})=>[id,src,dst]);
+  assert.deepEqual(receipts(),[
+    [second,hand(1),stored(1)],[treasure,gear(1),gear(2)],
+    [first,stored(1),stored(2)],[second,stored(1),stored(2)],
+  ]);
+  assert.deepEqual(t.storage,[first,second]);
+  assert.equal(p.equipment.treasure,undefined);
+  unchanged(g,()=>moveBoardCard(g,1,2,treasure),/Invalid equipment/);
+  moveBoardCard(g,2,1,treasure);
+  assert.deepEqual(receipts().slice(-3),[
+    [first,stored(2),stored(1)],[second,stored(2),stored(1)],[treasure,gear(2),gear(1)],
+  ]);
+  assert.deepEqual(p.storage,[first,second]);
+  assert.deepEqual(t.storage,[]);
+  assert.equal(p.equipment.treasure,treasure);
+  checkState(g);
+});
+
+test("delays preserve the bound source on transfer and expire before a scheduled judgment",()=>{
+  const g=initial(),p=g.players[1],t=g.players[2];
+  const card=g.drawPile.find(id=>g.scenario.cards[id].effect.kind==="delay");
+  g.drawPile.splice(g.drawPile.indexOf(card),1);
+  const entry={source:0,card,as:g.scenario.cards[card].name};
+  processCard(g,card,deck);
+  placeDelay(g,1,entry);
+  unchanged(g,()=>placeDelay(g,2,entry),/Expired/);
+  unchanged(g,()=>enterProcessing(g,1,"response",[card]),/authority/);
+  moveBoardCard(g,1,2,card);
+  assert.deepEqual(p.delays,[]);
+  assert.deepEqual(t.delays,[entry]);
+  unchanged(g,()=>assert.equal(openDelay(g,1,card),undefined));
+  assert.deepEqual(openDelay(g,2,card),entry);
+  assert.deepEqual(g.transfers.slice(-4).map(m=>[m.src,m.dst]),[
+    [table,delay(1)],[delay(1),table],[table,delay(2)],[delay(2),table],
+  ]);
+  unchanged(g,()=>assert.equal(openDelay(g,2,card),undefined));
+  checkState(g);
 });

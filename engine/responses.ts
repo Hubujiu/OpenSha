@@ -1,3 +1,4 @@
+import {enterProcessing} from "./atomic/materials.ts";
 import {announceSkill,applyFlag} from "./atomic/apply.ts";
 import {atom} from "./atomic/commands.ts";
 import {recordSuit} from "./atomic/reactions.ts";
@@ -18,14 +19,13 @@ import { printed } from "./abilities/filters.ts";
 import { seekAid } from "./abilities/awakening.ts";
 import { dealer } from "./abilities/invasion.ts";
 import { dispatch } from "./triggers.ts";
-import { processCard } from "./movement.ts";
 import { useTimings } from "./model.ts";
 import type { Assist, Defense, Effect, Game, Reply, Request, Response, Use } from "./model.ts";
 import { canDeclare,assistants,recruitRule, seatOrder, has, item, responses } from "./rules.ts";
 import { isBlack } from "./cards.ts";
 import {recordRank} from "./atomic/sets.ts";
 import { commit } from "./use.ts";
-import { def, detach, emit, pick, settle } from "./zones.ts";
+import { def, emit, pick, settle } from "./zones.ts";
 import { rule } from "./vm.ts";
 import { adapt } from "./contest/events.ts";
 import { lightning } from "./abilities/reactions.ts";
@@ -115,9 +115,7 @@ export function answer(g: Game, q: Response, reply: Reply | null,prepaid=false) 
   g.stack.push({kind:"resolveReply",prompt:q,reply});
   if (silver) g.stack.push({ kind:"silver",actor });
   if(g.contest)adapt(g,p,costs);
-  if(!prepaid)for (const card of costs) {
-    processCard(g,card,detach(g,p,card,card===costs[0]));
-  }
+  if(!prepaid)enterProcessing(g,actor,"response",costs);
   emit(g, { type: "respond", actor, card: reply.card, as: reply.as }); observeCard(g);
   observeUse(g,actor,q,reply);
   dispatch(g,{point:"打出时",actor,card:reply.card,as:reply.as});

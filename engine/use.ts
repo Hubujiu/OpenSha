@@ -1,3 +1,4 @@
+import {reserveUse,payReservedUse} from "./atomic/materials.ts";
 import {hostStatus} from "./atomic/status-boundaries.ts";
 import {announceSkill,applyDraw,applyFlag,applyHeal} from "./atomic/apply.ts";
 import {atom} from "./atomic/commands.ts";
@@ -32,7 +33,7 @@ import { uponAttack,uponSelection } from "./abilities/control.ts";
 import { statusChange } from "./status.ts";
 import { isBlack } from "./cards.ts";
 import type { Seat } from "./cards.ts";
-import { deck, table, delay, move, processCard } from "./movement.ts";
+import { deck, processCard } from "./movement.ts";
 import { spend } from "./usage.ts";
 import { adapt,isLord } from "./contest/events.ts";
 import { guardTarget } from "./traits.ts";
@@ -42,9 +43,9 @@ import { useTimings } from "./model.ts";
 import type { Effect, Game, Option, Use } from "./model.ts";
 import { extraSlash, slashBudget, seatOrder, has, item } from "./rules.ts";
 import { blocksRaid,openRaid } from "./abilities/invasion.ts";
-import { dispatch } from "./triggers.ts";
+import {placeDelay} from "./atomic/board.ts";
 import { listens,resolveQuery } from "./ruleset/core.ts";
-import {def,detach,emit,equip,pick,remove,takeTop,trace} from "./zones.ts";
+import {def,emit,equip,pick,takeTop,trace} from "./zones.ts";
 
 function targets(g: Game, u: Use) {
   const e = def(g, u).effect;
@@ -110,10 +111,8 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
     physical.every(id => (prepaid || owner.hand.includes(id)) && isBlack(printed(g,owner,id)));
   const release=recordSuit(g,u);
   if(release)g.stack.push(release);
-  for (const id of physical) {
-    g.stack.push({ kind: "settle", card: id });
-    if(!prepaid)g.resolving.push(id);
-  }
+  const reservation=prepaid?null:reserveUse(g,payer,physical);
+  for(const id of physical)g.stack.push({kind:"settle",card:id});
   if(g.scenario.training){
     afterPledge(g,p,physical);
     if(recordFamily(g,p,u)){
@@ -160,7 +159,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   if(g.contest)adapt(g,owner,physical);
   if(g.scenario.training && has(owner,"急袭") && u.as==="顺手牵羊" && owner.fields?.includes(card))
     announceSkill(g,atom.announce(actor,"急袭"));
-  if(!prepaid)for (const id of physical) move(g,id,detach(g,owner,id,id===physical[0]),table);
+  if(reservation)payReservedUse(g,reservation);
   emit(g, { type: "play", actor, card, target: u.target, as: u.as, extra: u.extra });
   recordName(g,actor);
   observeCard(g);
@@ -346,10 +345,7 @@ export function applyCard(g: Game, u: Use) {
       else hostStatus(g,t.seat,"cardFlip",card);
       break;
     case "delay":
-      remove(g.resolving, card);
-      move(g,card,table,delay(t.seat));
-      t.delays.push({ card, source: actor, as: u.as });
-      dispatch(g,{point:"置入判定区后",actor:t.seat,target:actor,card,as:u.as});
+      placeDelay(g,t.seat,{card,source:actor,as:u.as});
       break;
     case "equipment": equip(g, p, e.slot, card); break;
     case "counter":

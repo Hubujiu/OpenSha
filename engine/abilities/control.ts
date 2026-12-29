@@ -1,3 +1,4 @@
+import {enterProcessing} from "../atomic/materials.ts";
 import {atom} from "../atomic/commands.ts";
 /** Abilities which move existing cards between players. Only legal menu
  * choices cross the decision boundary. Random hand losses are sampled
@@ -6,8 +7,7 @@ import type { Seat } from "../cards.ts";
 import type { Effect, Game, Option, Phase, Player, Use } from "../model.ts";
 import { threatens, canDuel, has, publicName, responses } from "../rules.ts";
 import {recoverDiscard} from "../atomic/apply.ts";
-import { table, move } from "../movement.ts";
-import { def, detach, emit, equip, pick, randomIndex } from "../zones.ts";
+import { def, emit, equip, pick, randomIndex } from "../zones.ts";
 import { zoneOptions } from "../use.ts";
 import { drawN, each, flag, label, offer, omit, others, owned, show, targetOption } from "./jobs.ts";
 import { pay } from "./payment.ts";
@@ -90,8 +90,7 @@ export function control(g:Game,e:Control) {
       const t=g.players[e.target], c=g.scenario.cards[e.card];
       if(t===p || !p.hand.includes(e.card) || c.effect.kind!=="equipment" || t.life!=="alive" || !canPlace(g,e.card,t))break;
       g.stack.push(drawN(actor,1));
-      move(g,e.card,detach(g,p,e.card),table);
-      g.resolving.push(e.card);
+      enterProcessing(g,actor,"commitHand",e.card);
       equip(g,t,c.effect.slot,e.card);
       emit(g,{type:"reveal",actor:t.seat,card:e.card});
       break;

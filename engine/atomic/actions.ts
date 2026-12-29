@@ -1,3 +1,4 @@
+import {deliverOwned} from "./materials.ts";
 import {atom} from "./commands.ts";
 import {actionPrograms} from "../skill-dsl/installed.ts";
 export {actionPrograms};
@@ -10,8 +11,7 @@ import {canInstigate,item,publicName,shownGeneral} from "../rules.ts";
 import {pip} from "../cards.ts";
 import type {Suit} from "../cards.ts";
 import type {Effect,Game,Option,Player} from "../model.ts";
-import {detach,emit,pick,randomIndex} from "../zones.ts";
-import {receive} from "../movement.ts";
+import {emit,pick,randomIndex} from "../zones.ts";
 import {responseCount} from "./queries.ts";
 import {rule} from "../vm.ts";
 
@@ -144,7 +144,7 @@ export function runProgram(g:Game,s:ProgramStep){
       }
       case "moveCard":{
         if(card===undefined||!who(op[1]).hand.includes(card))throw Error("Missing sampled card");
-        receive(g,who(op[2]),card,detach(g,who(op[1]),card));break;
+        deliverOwned(g,seat(op[1]),seat(op[2]),"handCards",[card]);break;
       }
       case "revealCard":
         if(card===undefined || !who(op[1]).hand.includes(card))throw Error("Missing reveal card");
@@ -165,7 +165,7 @@ function commit(a:ActionProgram,g:Game,e:Cursor):Effect[]{
   switch(a.cards.pay){
     case "discard":steps.push(cost(actor,name,cards));break;
     case "give":steps.push(atom.gift(actor,target,cards));break;
-    case "store":steps.push({kind:"store",actor,card:cards[0],target});break;
+    case "store":steps.push(atom.store(actor,cards[0],target));break;
   }
   return [...steps,...lower(g,a,e,a.body)];
 }

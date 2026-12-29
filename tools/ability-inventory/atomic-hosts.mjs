@@ -1,5 +1,6 @@
 import {fileURLToPath} from 'node:url';
 import {ts, sourceFile, sourceKey, sourceFiles, makeProgram, staticValue, variable, location, visit, literalStrings} from './ast.mjs';
+import {physicalInventory} from './physical-sites.mjs';
 import {atomicMethods} from './atomic-methods.mjs';
 import {installedBindings} from './bindings.mjs';
 import {effectUniverse} from './effects.mjs';
@@ -14,7 +15,7 @@ const backend = new Map(Object.entries({
 const activation = new Set(['play','action','activate','alternate','grantedAction','finishPlay']);
 const query = new Set(['querySkills','quota','modify','conversionForms','distanceCredit','rankFree']);
 const operation = new Map(Object.entries({
-  applyGift:'gift', applyTake:'take', applyDraw:'draw', applyHeal:'heal', applyLoss:'loseHp|loseMaxHp', openDamage:'damage',
+  applyStore:'store', applyGift:'gift', applyTake:'take', applyDraw:'draw', applyHeal:'heal', applyLoss:'loseHp|loseMaxHp', openDamage:'damage',
   applyFlag:'flag', announceSkill:'announce', enqueueTurn:'extraTurn', writeRuleMark:'mark',
   discardOwned:'discard', debitOwned:'debit', claimProcessing:'claim', recoverDiscard:'recover',
 }));
@@ -88,7 +89,8 @@ export function scanHosts(program, root, files, universe, atomicNames, installed
   const methods = atomicMethods(sourceFile(program, commands, root), universe, atomicNames);
   const status = statusMetadata(program,root,files,checker,atomicNames);
   const covered = new Set([...methods.values()].filter(x => x.effect).map(x => x.kind));
-  const producers = [], commits = [], hosts = [], bypasses = [];
+  const producers = [], commits = [], hosts = [], bypasses = [], physicalSites = [];
+  const inspectPhysical = physicalInventory(program,root,files,checker);
   const graph = new Map(), index = new Map(), entries = [];
   function point(fn, file) {
     if (!fn) return {file, line:0, function:'<module>'};
@@ -118,6 +120,15 @@ export function scanHosts(program, root, files, universe, atomicNames, installed
         dest.push(row);
         region(fn,file).rows.push(row);
       }
+      function inspect(callee) {
+        const source = callee?.file==='engine/movement.ts' ?
+          node.arguments[callee.function==='receive'?3:2] : undefined;
+        const nested = source && target(source);
+        inspectPhysical(node,file,nameOf(fn),callee,nested && point(nested),(attributes,raw)=>{
+          record(physicalSites,attributes);
+          if (raw) record(bypasses,{category:'unrouted-physical',operation:attributes.operation});
+        });
+      }
       function direct(name) {
         const authorized = file === apply && nameOf(fn) === backend.get(name);
         record(authorized ? hosts : bypasses, {category:'backend',operation:name});
@@ -127,6 +138,8 @@ export function scanHosts(program, root, files, universe, atomicNames, installed
           (file === statusBoundary && nameOf(fn) === 'hostStatus');
         record(authorized ? hosts : bypasses, {category:'status-write',operation});
       }
+      if (ts.isBinaryExpression(node) || ts.isDeleteExpression(node))
+        inspect();
       if (update || ts.isDeleteExpression(node)) {
         for (const key of status.writes(update ? node.operand : node.expression)) statusWrite(key);
         return;
@@ -166,6 +179,7 @@ export function scanHosts(program, root, files, universe, atomicNames, installed
         }
       }
       const declaration = target(node);
+      inspect(declaration && ts.isFunctionDeclaration(declaration) ? point(declaration) : undefined);
       if (!declaration) return;
       const factory = methods.get(declaration);
       if (factory) {
@@ -177,7 +191,7 @@ export function scanHosts(program, root, files, universe, atomicNames, installed
       }
       if (!ts.isFunctionDeclaration(declaration) && !ts.isFunctionExpression(declaration) && !ts.isArrowFunction(declaration)) return;
       const callee = point(declaration), name = callee.function;
-      if (callee.file === apply && operation.has(name)) {
+      if (callee.file === apply && operation.has(name) || callee.file === 'engine/atomic/board.ts' && name==='applyStore') {
         record(commits,{operation:operation.get(name),handler:name,
           delivery:['resolveEffect','advance','primitive'].includes(nameOf(fn))?'dispatcher':'immediate'});
         return;
@@ -244,14 +258,17 @@ export function scanHosts(program, root, files, universe, atomicNames, installed
   const uncoupled = entries.filter(row => !row.sites.length).map(({key,id,point}) => ({key,id,point}));
   const statusSites = Object.fromEntries(Object.keys(status.actions).map(name =>
     [name,hosts.filter(row => row.category === 'status-ledger' && row.commands.includes(name)).length]));
-  const summary = {statusSites,commands:methods.size, commonEffects:covered.size, otherEffects:otherEffects.length,
+  const remaining = physicalSites.filter(row => row.layer === 'remaining');
+  const physical = {sites:count(physicalSites,'layer'),remaining:count(remaining,'kind'),
+    remainingByFile:count(remaining,'file')};
+  const summary = {physical,statusSites,commands:methods.size, commonEffects:covered.size, otherEffects:otherEffects.length,
     producerSites:producers.length, producers:count(producers,'delivery'), commits:count(commits,'delivery'),
     hostBoundaries:count(hosts,'category'), entries:count(entries,'mode'),
     entriesWithoutSite:count(entries.filter(row=>!row.sites.length),'mode'),
     producersWithoutOrigin:producers.filter(row=>!row.origins.length).length,
     commitsWithoutOrigin:commits.filter(row=>!row.origins.length).length,
     bypasses:bypasses.length};
-  return {summary, producers, commits, hosts, bypasses, otherEffects, entries, uncoupled};
+  return {summary, producers, commits, hosts, bypasses, physicalSites, otherEffects, entries, uncoupled};
 }
 
 export function auditHosts(root) {

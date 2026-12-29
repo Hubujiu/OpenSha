@@ -11,11 +11,10 @@ import { withdrawScars } from "./defiance.ts";
 import type { Seat } from "../cards.ts";
 import type { Effect,Game,Option,Phase,Player } from "../model.ts";
 import { phaseName } from "../model.ts";
-import { delay,gear,move,processCard,stored,table } from "../movement.ts";
+import {moveBoardCard} from "../atomic/board.ts";
 import { canDuel,has,publicName } from "../rules.ts";
 import { allowed,canTake } from "../ruleset/permissions.ts";
-import { def,detach,emit,pick,remove } from "../zones.ts";
-import { dispatch } from "../triggers.ts";
+import { def,emit,pick } from "../zones.ts";
 import { skipForFruit } from "./provisions.ts";
 import { forbidden } from "./filters.ts";
 import { announce,discardOne,job,label,omit,others,owned,show,targetOption } from "./jobs.ts";
@@ -90,25 +89,7 @@ function canMove(g:Game,from:Player,to:Player,id:number){
  * unequipping still discards its contents via detach. */
 export function relocate(g:Game,from:Player,to:Player,card:number){
   if(!canMove(g,from,to,card))return;
-  const d=from.delays.find(d=>d.card===card);
-  if(d){
-    processCard(g,card,detach(g,from,card));
-    remove(g.resolving,card);
-    move(g,card,table,delay(to.seat));
-    to.delays.push(d);
-    dispatch(g,{point:"置入判定区后",actor:to.seat,target:d.source,card,as:d.as});
-  }else{
-    const e=g.scenario.cards[card].effect;
-    if(e.kind!=="equipment")throw Error("Expected equipment");
-    if(e.slot==="treasure"){
-      for(const id of from.storage)move(g,id,stored(from.seat),stored(to.seat));
-      to.storage=from.storage;
-      from.storage=[];
-    }
-    move(g,card,detach(g,from,card),gear(to.seat));
-    to.equipment[e.slot]=card;
-    dispatch(g,{point:"装备后",actor:to.seat,card});
-  }
+  moveBoardCard(g,from.seat,to.seat,card);
   emit(g,{type:"reveal",actor:to.seat,card});
 }
 

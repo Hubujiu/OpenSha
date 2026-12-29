@@ -1,3 +1,4 @@
+import {deliverOwned} from "./materials.ts";
 import {announceSkill,applyDraw,discardOwned} from "./apply.ts";
 import {atom} from "./commands.ts";
 import {plans,byId,recordFor,scheduleOp} from "../skill-dsl/record-book.ts";
@@ -8,9 +9,8 @@ import type {RecordChoice} from "../skill-dsl/records.ts";
 import {has} from "../abilities/loadout.ts";
 import {label,owned,targetOption} from "../abilities/jobs.ts";
 import {allowed,canTake,permissions} from "../ruleset/permissions.ts";
-import {def,detach,emit,pick,randomIndex} from "../zones.ts";
+import {def,emit,pick,randomIndex} from "../zones.ts";
 import {commit} from "../use.ts";
-import {receive} from "../movement.ts";
 import {statusChange} from "../status.ts";
 import type {ShieldNotice} from "../status.ts";
 
@@ -138,7 +138,7 @@ export function recordedReply(g:Game,e:RecordReply){
       }
       case "moveCard":
         if(card===undefined||!owned(t).includes(card))throw Error("Unheld sample");
-        receive(g,p,card,detach(g,t,card));break;
+        deliverOwned(g,target,actor,"moveCard",card);break;
       case "revealCard":
         if(card===undefined||!p.hand.includes(card))throw Error("Unheld reveal");
         emit(g,{type:"reveal",actor,card});revealed=true;break;

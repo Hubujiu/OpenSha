@@ -1,4 +1,4 @@
-import {announceSkill} from "./apply.ts";
+import {announceSkill,claimProcessing,recoverDiscard} from "./apply.ts";
 import {atom} from "./commands.ts";
 import type {Game,Response,Reply,Attack,Option,Use,Player} from "../model.ts";
 import type {TransferPlan,TransferOp,TransferBranch} from "../skill-dsl/transfers.ts";
@@ -8,8 +8,8 @@ import {catalogHero} from "../../content/hero-catalog.ts";
 import {inIdentityPool} from "../../content/identity-pool.ts";
 import {has} from "../abilities/loadout.ts";
 import {owned} from "../abilities/jobs.ts";
-import {def,emit,pick,remove} from "../zones.ts";
-import {hand,receive,table,trash} from "../movement.ts";
+import {def,emit,pick} from "../zones.ts";
+import {hand,table,trash} from "../movement.ts";
 import {attackRange,distance,responses,publicName} from "../rules.ts";
 import {allowed,canGift} from "../ruleset/permissions.ts";
 import {canEquip} from "./records.ts";
@@ -211,8 +211,8 @@ function assign(g:Game,a:TransferPlan,f:CaptureFacts,c:Allocation,state?:UseReco
       case "moveSet":
         for(const m of moves)if(m.from===op[1]){
           const source=m.from==="reply"&&a.trigger==="useEnd"?trash:table;
-          remove(source===trash?g.discardPile:g.resolving,m.card);
-          receive(g,g.players[m.actor],m.card,source);
+          if(source===trash)recoverDiscard(g,m.actor,m.card,"required");
+          else claimProcessing(g,m.actor,m.card,"required");
           if(m.actor===actor)gains.push(m.card);
         }
         break;

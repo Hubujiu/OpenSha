@@ -85,6 +85,9 @@ export const atom=Object.freeze({
   claim(actor:Seat,card:CardId):Step<"gain">{
     return {kind:"gain",actor:nat(actor),card:nat(card)};
   },
+  store(actor:Seat,card:CardId,target:Seat):Step<"store">{
+    return {kind:"store",actor:nat(actor),card:nat(card),target:nat(target)};
+  },
   gift(actor:Seat,target:Seat,cards:readonly CardId[]):Step<"gift">{
     if(!Array.isArray(cards)||!cards.length||new Set(cards).size!==cards.length||actor===target)
       throw Error("Invalid gift selection");
@@ -132,7 +135,7 @@ export type AtomicStep=Exclude<AtomicResult,{kind:"mark"|"signal"}>;
 // needs the current judgement event, checked in lowerOperation.
 const operations={
   draw:"draw",heal:"heal",damage:"damage",loseHp:"loseHp",loseMaxHp:"loseMaxHp",
-  extraTurn:"extraTurn",discard:"payCards",claim:"claim",gift:"giftCards",take:"take",flag:"usageFlag",
+  extraTurn:"extraTurn",discard:"payCards",claim:"claim",gift:"giftCards",store:"store",take:"take",flag:"usageFlag",
   announce:"announce",mark:"mark",signal:"signal",
 } as const satisfies Record<AtomicName,Capability["operation"]>;
 const registry=new Map(atomicCapabilities.map(c=>[c.operation,c]));

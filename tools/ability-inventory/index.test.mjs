@@ -552,3 +552,54 @@ test('status audit keeps replay entry points apart from untracked direct changes
     assert.deepEqual(report.bypasses.map(row=>row.operation),['statusChange','linked','faceDown','shield','shield','linked']);
   });
 });
+
+test('physical audit preserves aliased mutations and separates primitive calls from pending migration', () => {
+  fixture({
+    'engine/model.ts': `
+      export interface Player {hand:number[];storage:number[]}
+      export interface Game {resolving:number[];drawPile:number[]}
+      export type Effect={kind:"draw";actor:number};`,
+    'engine/atomic/commands.ts': `
+      import type {Effect} from "../model.ts";
+      const operations={draw:"draw"};
+      export const atom={draw(actor:number):Effect{return {kind:"draw",actor}}};`,
+    'engine/zones.ts': `
+      import type {Player,Game} from "./model.ts";
+      export function detach(g:Game,p:Player,i:number){p.hand.splice(p.hand.indexOf(i),1);return 3;}`,
+    'engine/movement.ts': `
+      import type {Game} from "./model.ts";
+      export function processCard(g:Game,i:number,from:number){g.resolving.push(i);}`,
+    'engine/atomic/materials.ts': `
+      import {processCard} from "../movement.ts";
+      import {detach} from "../zones.ts";
+      import type {Player,Game} from "../model.ts";
+      const processingSizes={response:2};
+      const deliverySizes={handCards:2};
+      export function enterProcessing(g:Game,p:Player,kind:string,i:number){
+        processCard(g,i,detach(g,p,i));
+      }`,
+    'engine/other.ts': `
+      import type {Game,Player} from "./model.ts";
+      import {enterProcessing as pay} from "./atomic/materials.ts";
+      import {processCard as push} from "./movement.ts";
+      import {detach as take} from "./zones.ts";
+      export function effect(g:Game,p:Player,id:number,operation:string){
+        pay(g,p,"response",id);
+        pay(g,p,operation,id);
+        push(g,id,take(g,p,id));
+        const hand=p.hand;
+        hand.pop();
+        hand.slice().pop();
+        p.storage=[];
+        g.drawPile[0]=id;
+      }`,
+  }, (root, paths) => {
+    const program=makeProgram(paths);
+    const report=scanHosts(program,root,paths,effectUniverse(program,root),new Set(['draw']));
+    assert.deepEqual(report.summary.physical.sites,{primitive:2,implementation:2,entry:2,remaining:5});
+    assert.deepEqual(report.summary.physical.remaining,{call:2,mutation:3});
+    assert.deepEqual(report.bypasses.map(row=>row.operation),['enterProcessing','processCard']);
+    assert.deepEqual(report.physicalSites.filter(row=>row.layer==='remaining'&&row.kind==='mutation')
+      .map(row=>row.zones),[['Player.hand'],['Player.storage'],['Game.drawPile']]);
+  });
+});

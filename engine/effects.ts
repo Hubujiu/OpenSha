@@ -65,7 +65,7 @@ import { payment } from "./abilities/payment.ts";
 import { economy } from "./abilities/economy.ts";
 import { printed } from "./abilities/filters.ts";
 import { resolveTrait } from "./traits.ts";
-import { stored, gear, move } from "./movement.ts";
+import {applyStore} from "./atomic/board.ts";
 import { damage, distress } from "./damage.ts";
 import { fall } from "./identity.ts";
 import { delayed, judgeReward, judgeResult, replaceJudge, startJudge, swapJudge, transfer } from "./judge.ts";
@@ -77,7 +77,7 @@ import { afterDamage, selectSkill, skill, stars } from "./skills.ts";
 import { applyCard, beginTarget, commit, perform, validateTarget } from "./use.ts";
 import { runFrame, recordTarget } from "./triggers.ts";
 import { defend, hit, ice, miss, silver, twin } from "./weapons.ts";
-import { detach, emit, pick, remove, settle, trace } from "./zones.ts";
+import { emit, pick, remove, settle, trace } from "./zones.ts";
 
 type CardEffect = Exclude<Effect, { kind: "start" | "phase" | "skip" | "phaseBody" | "phaseHooks" | "resume" | "next" | "extraTurn" }>;
 export function resolveEffect(g: Game, e: CardEffect) {
@@ -230,20 +230,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "flag": applyFlag(g,e); break;
     case "programStep": runProgram(g,e); break;
     case "gift": applyGift(g,e); break;
-    case "store": {
-      const p = g.players[e.actor], t = g.players[e.target];
-      move(g,e.card,detach(g,p,e.card),stored(p.seat));
-      p.storage.push(e.card);
-      if (p !== t) {
-        move(g,p.equipment.treasure!,gear(p.seat),gear(t.seat));
-        for (const id of p.storage) move(g,id,stored(p.seat),stored(t.seat));
-        t.equipment.treasure = p.equipment.treasure;
-        delete p.equipment.treasure;
-        t.storage = p.storage;
-        p.storage = [];
-      }
-      break;
-    }
+    case "store":applyStore(g,e);break;
     case "attack": defend(g, e, true); break;
     case "evade": defend(g, e.attack, false); break;
     case "hit": hit(g, e.attack); break;

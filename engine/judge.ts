@@ -1,4 +1,4 @@
-import {announceSkill,applyFlag,claimProcessing} from "./atomic/apply.ts";
+import {announceSkill,applyFlag,replaceProcessing} from "./atomic/apply.ts";
 import {atom} from "./atomic/commands.ts";
 import {retrial} from "./atomic/queries.ts";
 import {eventRules,judgementBranch,judgementName,startEvent} from "./atomic/events.ts";
@@ -8,14 +8,14 @@ import {finishImpact} from "./atomic/intercepts.ts";
 import {recordDefense} from "./atomic/transfers.ts";
 import { offerRetrial } from "./abilities/endurance.ts";
 import { resolveFate } from "./abilities/sentence.ts";
-import {attached,table,deck,move,delay,processCard,discard} from "./movement.ts";
+import {attached,table,deck,move,processCard} from "./movement.ts";
 import { isBlack, matches, pip } from "./cards.ts";
 import type { CardId, Seat } from "./cards.ts";
 import type { Effect, Game, Judge, Option, Use } from "./model.ts";
 import { seatOrder, has } from "./rules.ts";
 import { salute } from "./abilities/economy.ts";
-import { dispatch } from "./triggers.ts";
-import { def, detach, emit, pick, remove, takeTop, trace } from "./zones.ts";
+import {openDelay,placeDelay} from "./atomic/board.ts";
+import { def, emit, pick, remove, takeTop, trace } from "./zones.ts";
 import { rule } from "./vm.ts";
 import { eligible,printed,retrialCards } from "./abilities/filters.ts";
 import { healOne } from "./abilities/jobs.ts";
@@ -25,10 +25,8 @@ import { lightning } from "./abilities/reactions.ts";
  * phase. The trick and the revealed judgement card are different objects. */
 export function delayed(g: Game, card: CardId) {
   const p = g.players[g.turn.seat];
-  const i = p.delays.findIndex(d => d.card === card);
-  if (p.life !== "alive" || i < 0) return;
-  const [entry] = p.delays.splice(i, 1);
-  processCard(g,card,delay(p.seat));
+  const entry=openDelay(g,p.seat,card);
+  if(!entry)return;
   const use = { actor: entry.source, card, target: p.seat, judging: true, as: entry.as };
   g.stack.push({ kind: "settle", card }, { kind: "target", use });
 }
@@ -40,10 +38,7 @@ export function transfer(g: Game, use: Use) {
     (!g.scenario.training || eligible(g,use,def(g,use),i)) &&
     !g.players[i].delays.some(d => def(g, d).name === def(g, use).name));
   if (next === undefined) return;
-  remove(g.resolving, use.card);
-  move(g,use.card,table,delay(next));
-  g.players[next].delays.push({ source: use.actor, card: use.card, as: use.as });
-  dispatch(g,{point:"置入判定区后",actor:next,target:use.actor,card:use.card,as:use.as});
+  placeDelay(g,next,{source:use.actor,card:use.card,as:use.as});
 }
 
 export function startJudge(g: Game, judge: Judge) {
@@ -93,11 +88,7 @@ export function replaceJudge(g: Game, judge: Judge, revealed: CardId, seats: Sea
 }
 
 export function swapJudge(g: Game, e: Extract<Effect, { kind: "swapJudge" }>) {
-  const p = g.players[e.actor];
-  const source = detach(g,p,e.card);
-  if (e.obtain) claimProcessing(g,p.seat,e.old,"required");
-  else {remove(g.resolving,e.old);discard(g,e.old,table);}
-  processCard(g,e.card,source);
+  replaceProcessing(g,e.actor,e.old,e.card,e.obtain??false);
   replaceJudgment(g,e.old,e.card,e.actor);
   if(g.fate?.stage==="chosen" && g.fate.card===e.old)g.fate={...g.fate,card:e.card};
   announceSkill(g,atom.announce(e.actor,e.name));

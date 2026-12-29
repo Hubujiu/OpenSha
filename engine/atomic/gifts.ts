@@ -1,4 +1,4 @@
-import {announceSkill,applyDraw,applyFlag,applyHeal,applyGift,recoverDiscard} from "./apply.ts";
+import {announceSkill,applyDraw,applyFlag,applyHeal,applyGift,applyTake,recoverDiscard} from "./apply.ts";
 import {atom} from "./commands.ts";
 import type {Action,Game,Option,Phase,Player} from "../model.ts";
 import type {GiftAction,GiftClose,GiftProgram,GiftRequest} from "../skill-dsl/gifts.ts";
@@ -6,8 +6,8 @@ import {absentNames,exactGift,giftById,giftClose,giftFlag,giftFor,giftKey,giftPh
 import {has} from "../abilities/loadout.ts";
 import {label,omit,owned,targetOption} from "../abilities/jobs.ts";
 import {canGift,canTake} from "../ruleset/permissions.ts";
-import {hand,receive,table} from "../movement.ts";
-import {detach,emit,pick,randomIndex} from "../zones.ts";
+import {hand,table} from "../movement.ts";
+import {emit,pick} from "../zones.ts";
 import {publicName,legalActions,sameAction} from "../rules.ts";
 import {commit} from "../use.ts";
 
@@ -29,9 +29,9 @@ function available(g:Game,p:Player,a:GiftProgram){
   return !!g.scenario.identity&&!g.draft&&g.result===null&&p.life==="alive"&&
     p.general?.versionKey===a.versionKey&&has(p,a.key);
 }
-function announce(g:Game,p:Player,a:GiftProgram){
+function announce(p:Player,a:GiftProgram){
   const versionKey=a.versionKey,skillId=a.key.slice(versionKey.length+1);
-  announceSkill(g,atom.announce(p.seat,a.title,{versionKey,skillId,sourceId:"printed",branchId:a.cue}));
+  return atom.announce(p.seat,a.title,{versionKey,skillId,sourceId:"printed",branchId:a.cue});
 }
 const recipients=(g:Game,p:Player)=>g.players.filter(t=>p!==t&&t.life==="alive");
 const giftable=(g:Game,p:Player)=>owned(p).filter(id=>canGift(g,p.seat,id));
@@ -48,7 +48,7 @@ export function startingGifts(g:Game){
   for(const p of g.players){
     const a=giftStart(p.general?.versionKey);
     if(!a||!available(g,p,a))continue;
-    announce(g,p,a);
+    announceSkill(g,announce(p,a));
     for(const [op] of a.body)if(op==="draw")applyDraw(g,atom.draw(p.seat,p.maxHp));
   }
 }
@@ -106,7 +106,7 @@ function commitGift(g:Game,p:Player,a:GiftAction,t:Player,cards:number[]){
     ranks(g,cards).reduce((sum,r)=>sum+r,0)!==a.payment[2]:cards.length!==1))throw Error("Invalid gift payment");
   const flag=giftFlag(a,t.seat);
   applyFlag(g,atom.flag(flag));
-  announce(g,p,a);
+  announceSkill(g,announce(p,a));
   deliver(g,p,t,cards,a.delivery==="batch");
   if(a.reward[0]==="heal")applyHeal(g,atom.heal(t.seat,a.reward[2]));
   else{
@@ -167,7 +167,7 @@ function action(g:Game,p:Player,a:GiftAction,e:GiftStep){
     case "view":{
       const t=g.players[e.target];
       if(a.target!=="inspectOther"||activeGift(g,p)!==a.key||!targets(g,p,a).includes(t))throw Error("Invalid viewer");
-      announce(g,p,a);
+      announceSkill(g,announce(p,a));
       applyFlag(g,atom.flag(giftFlag(a,t.seat)));
       return offered(g,p,a,t,[]);
     }
@@ -239,14 +239,11 @@ function respond(g:Game,p:Player,a:GiftRequest,e:GiftStep){
     throw Error("Expired request");
   if(e.stage==="obtain"){
     const {card}=e;
-    if(!(card===null?t.hand.length:Object.values(t.equipment).includes(card))||!canTake(g,actor,target,true,card))
+    if(!(card===null?t.hand.length:Object.values(t.equipment).includes(card))||
+       !applyTake(g,atom.take(actor,target,card,true),announce(p,a)))
       throw Error("Unauthorized hidden card");
-    const id=card??t.hand[randomIndex(g,t.hand.length)];
-    announce(g,p,a);
-    receive(g,p,id,detach(g,t,id));
-    emit(g,{type:"take",actor,target,card,obtain:true});
   }else{
-    announce(g,p,a);
+    announceSkill(g,announce(p,a));
     for(const card of p.hand)emit(g,{type:"reveal",actor,card});
   }
   const [from,to]=a.transfer[1]==="owner"?[p,t]:[t,p];
@@ -293,7 +290,7 @@ function resume(g:Game,p:Player,a:GiftClose,e:GiftStep){
     if(card===null)return;
     if(!returning(g).includes(card))throw Error("Invalid discard source");
     recoverDiscard(g,actor,card,"required");
-    announce(g,p,a);
+    announceSkill(g,announce(p,a));
     const use=(action:Action|null)=>step(a,p.seat,{stage:"use",actor,card,action});
     const opts:Option[]=uses(g,actor,card).map(action=>({
       label:action.type==="play"?[label(g,action.card),action.target,action.extra].join(" "):"",steps:[use(action)]}));

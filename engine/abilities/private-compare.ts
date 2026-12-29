@@ -1,8 +1,8 @@
+import {enterProcessing} from "../atomic/materials.ts";
 // Real shared two-seat comparison transaction. Trusted host owns the private
 // state; never expose it in a public perspective or accept arbitrary client state.
 import type {Game} from "../model.ts";
-import {processCard} from "../movement.ts";
-import {detach,emit,settle} from "../zones.ts";
+import {emit,settle} from "../zones.ts";
 import {printed} from "./filters.ts";
 import {has,muted} from "./loadout.ts";
 export type ComparePending={owner:number;target:number;turn:number;first?:number};
@@ -32,8 +32,8 @@ export function seal(g:Game,s:ComparePending,at:number,viewer:number,card:number
   if(at!==g.revision||!compareMenu(g,s,viewer).includes(card))return;
   if(s.first===undefined)return {kind:"sealed",pending:{...s,first:card}};
   if(card===s.first)return;
-  const r=outcomeOf(g,s.owner,s.target,s.first,card),a=g.players[s.owner],b=g.players[s.target];
-  processCard(g,s.first,detach(g,a,s.first));processCard(g,card,detach(g,b,card));
+  const r=outcomeOf(g,s.owner,s.target,s.first,card);
+  enterProcessing(g,s.owner,"compareRanks",s.first,s.target,card);
   emit(g,{type:"reveal",actor:s.owner,card:s.first});emit(g,{type:"reveal",actor:s.target,card});
   settle(g,s.first);settle(g,card);
   return {kind:"compared",outcome:r};
