@@ -16,7 +16,7 @@ for(let seed=0;seed<70;seed++){
    const g=m.state,before=project(g),a=hit.length?haoDecision(g,"zero"):haoHighDecision(g);
    m=submit(m,a);checkState(m.state);const after=project(m.state);
    trace.moves.push({action:command(a),next:after});
-   for(const r of after.pilot.haoReceipts){
+   for(const r of after.pilot.handSettlements){
     if(r.expired)continue;
     const h=after.people.findIndex(p=>p.general===haoHero.versionKey),zone=i=>3+4*i;
     const n=i=>before.people[i].hand.length+after.transfers.slice(0,r.start).reduce((v,x)=>v+Number(x.dst===zone(i))-Number(x.src===zone(i)),0);

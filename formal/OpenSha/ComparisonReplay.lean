@@ -30,12 +30,12 @@ def view (p : Pilot) (slot : Nat) : View :=
       else if p.tag == "comparePeer" then Stage.peer else Stage.idle
     ⟨stage,p.compareTargets,p.compareCards,p.comparePending,p.compareResults,0⟩
   else
-    let stage := if p.tag == "qianTarget" then Stage.target else if p.tag == "qianOwner" then Stage.owner
-      else if p.tag == "qianPeer" then Stage.peer else Stage.idle
-    ⟨stage,p.qianTargets,p.qianCards,p.qianPending,p.qianResults,p.qianRng⟩
+    let stage := if p.tag == "compareTarget2" then Stage.target else if p.tag == "compareOwner2" then Stage.owner
+      else if p.tag == "comparePeer2" then Stage.peer else Stage.idle
+    ⟨stage,p.comparison2Targets,p.comparison2Cards,p.comparison2Pending,p.comparison2Results,p.comparisonSeed⟩
 
 def effects (p : Pilot) : Effects :=
-  ⟨p.qianWards,p.prevented,p.qianExpired,p.qianDiscard⟩
+  ⟨p.sourceWards,p.prevented,p.expiredWards,p.sampledDiscards⟩
 
 def quiet (s t : Frame) :=
   t.transfers.isEmpty && s.turn == t.turn && s.owner == t.owner && t.phase == 3 &&

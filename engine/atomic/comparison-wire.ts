@@ -7,7 +7,7 @@ import type {Frame} from "../kernel.ts";
 type Slot=1|2;
 const tags={
   1:{target:"compareTarget",owner:"compareOwner",peer:"comparePeer"},
-  2:{target:"qianTarget",owner:"qianOwner",peer:"qianPeer"},
+  2:{target:"compareTarget2",owner:"compareOwner2",peer:"comparePeer2"},
 } as const;
 const channel=(id:number)=>challengeById(id)?.compare?.channel;
 function projectSlot(g:Game,first:Effect|undefined,slot:Slot){
@@ -49,10 +49,10 @@ export function comparisonWire(g:Game,first:Effect|undefined){
   return {
     tag:a.tag||b.tag,
     first:{compareTargets:a.targets,compareCards:a.cards,comparePending:a.pending,compareResults:a.results},
-    second:{qianTargets:b.targets,qianCards:b.cards,qianPending:b.pending,qianResults:b.results,
-      qianWards:j?.wards?.map(({owner,source,opened})=>({owner,source,opened}))??[],
-      qianPrevented:j?.prevented??[],qianExpired:j?.expired??[]},
-    random:{qianDiscard:j?.discard?[j.discard]:[],qianRng:b.rng},
+    second:{comparison2Targets:b.targets,comparison2Cards:b.cards,comparison2Pending:b.pending,comparison2Results:b.results,
+      sourceWards:j?.wards?.map(({owner,source,opened})=>({owner,source,opened}))??[],
+      prevented:j?.prevented??[],expiredWards:j?.expired??[]},
+    random:{sampledDiscards:j?.discard?[j.discard]:[],comparisonSeed:b.rng},
   };
 }
 
@@ -61,8 +61,8 @@ export function comparisonView({pilot:p}:Frame,slot:Slot){
   const stage=p.tag===names.target?"target":p.tag===names.owner?"owner":p.tag===names.peer?"peer":"";
   return slot===1?
     {stage,targets:p.compareTargets,cards:p.compareCards,pending:p.comparePending,results:p.compareResults,rng:0}:
-    {stage,targets:p.qianTargets,cards:p.qianCards,pending:p.qianPending,results:p.qianResults,rng:p.qianRng};
+    {stage,targets:p.comparison2Targets,cards:p.comparison2Cards,pending:p.comparison2Pending,results:p.comparison2Results,rng:p.comparisonSeed};
 }
 export const effectsView=({pilot:p}:Frame)=>({
-  wards:p.qianWards,prevented:p.qianPrevented,expired:p.qianExpired,discard:p.qianDiscard,
+  wards:p.sourceWards,prevented:p.prevented,expired:p.expiredWards,discard:p.sampledDiscards,
 });

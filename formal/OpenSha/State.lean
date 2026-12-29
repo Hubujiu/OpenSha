@@ -493,13 +493,13 @@ structure TurnGrant where
   turn : Nat
   target : Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
-structure YuePending where
+structure OfferCost where
   source : Nat
   target : Nat
   turn : Nat
   cost : Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
-structure YueReceipt where
+structure OfferOutcome where
   source : Nat
   target : Nat
   turn : Nat
@@ -859,41 +859,40 @@ structure Pilot where
   awaitingPrepare? : Option Bool := none
   collection? : Option CollectionWindow := none
   collectionNotes? : Option (List CollectionNote) := none
-  yueGear? : Option Nat := none
+  paidEquipment? : Option Nat := none
   silenced? : Option (List Nat) := none
   silenceTarget? : Option Nat := none
   awakeningProof : Option AwakeningProof := none
-  yuePending : List YuePending := []
-  yueReceipt : List YueReceipt := []
-  yueMenu : List Nat := []
-  -- These fields retain the flat replay protocol. RecordReplay.view and
-  -- the comparison projection decode them at the boundary.
-  qianShieldTargets : List Nat := []
-  qianAskedTurn : Nat := 0
-  qianDoneTurn : Nat := 0
-  qianShieldReceipt : List TurnGrant := []
-  qianTargets : List Nat := []
-  qianCards : List Nat := []
-  qianPending : List ComparePending := []
-  qianResults : List CompareResult := []
-  qianWards : List SourceWard := []
-  qianPrevented : List Prevention := []
-  qianExpired : List WardExpiry := []
-  qianLoss : List LossEvidence := []
-  qianDiscard : List RandomDiscard := []
-  qianRng : Nat := 0
-  daiTurn : Nat := 0
-  daiPaid : Nat := 0
-  daiBan : List Nat := []
-  daiMenu : List Nat := []
-  yangDamage : List DamageEvidence := []
-  yangClosed : List Nat := []
-  yangReceipt : List Acquisition := []
-  yangOpen : List Nat := []
-  yangEquipment : List EquipmentTicket := []
-  yangMenuHit : Nat := 0
-  yangTargets : List Nat := []
-  yangRng : Nat := 0
+  offerCosts : List OfferCost := []
+  offerOutcomes : List OfferOutcome := []
+  paymentChoices : List Nat := []
+  -- Mechanism evidence is versioned at the transcript boundary.
+  lossChoices : List Nat := []
+  lossPromptTurn : Nat := 0
+  lossDoneTurn : Nat := 0
+  shieldGrants : List TurnGrant := []
+  comparison2Targets : List Nat := []
+  comparison2Cards : List Nat := []
+  comparison2Pending : List ComparePending := []
+  comparison2Results : List CompareResult := []
+  sourceWards : List SourceWard := []
+  prevented : List Prevention := []
+  expiredWards : List WardExpiry := []
+  discardLosses : List LossEvidence := []
+  sampledDiscards : List RandomDiscard := []
+  comparisonSeed : Nat := 0
+  gateTurn : Nat := 0
+  gatePaid : Nat := 0
+  materialBan : List Nat := []
+  gateMenu : List Nat := []
+  damageEvidence : List DamageEvidence := []
+  closedDamage : List Nat := []
+  acquisitions : List Acquisition := []
+  pendingDamage : List Nat := []
+  equipmentTickets : List EquipmentTicket := []
+  damageRequest : Nat := 0
+  damageChoices : List Nat := []
+  damageSeed : Nat := 0
   compareTargets : List Nat := []
   compareCards : List Nat := []
   comparePending : List ComparePending := []
@@ -903,10 +902,10 @@ structure Pilot where
   delayWindow : DelayWindow := ⟨0,0,0,0,[],[],[],[],[],none,none,none,false⟩
   claimLedger? : Option ClaimLedger := none
   applied? : Option (List TurnHit) := none
-  haoOrders : List HandOrder := []
-  haoReceipts : List HandSettlement := []
-  haoCost : Nat := 0
-  haoPicked : List Nat := []
+  handOrders : List HandOrder := []
+  handSettlements : List HandSettlement := []
+  handCost : Nat := 0
+  handPicked : List Nat := []
   stockWindow : StockWindow := ⟨0,[],[],[],false,0,0,none⟩
   phaseAccount? : Option PhaseAccount := none
   yizan : Nat := 0
@@ -934,11 +933,10 @@ structure Pilot where
 
 -- Sparse additions leave the existing replay wire legible. Absent evidence
 -- represents an empty queue, never an authorization.
-def Pilot.prevented (p : Pilot) := p.qianPrevented
 def Pilot.interruptions (p : Pilot) := p.interruptions?.getD []
 def Pilot.awaitingPrepare (p : Pilot) := p.awaitingPrepare?.getD false
 def Pilot.collectionNotes (p : Pilot) := p.collectionNotes?.getD []
-def Pilot.yueGear (p : Pilot) := p.yueGear?.getD 0
+def Pilot.paidEquipment (p : Pilot) := p.paidEquipment?.getD 0
 def Pilot.silenced (p : Pilot) := p.silenced?.getD []
 
 structure RefundWindow where

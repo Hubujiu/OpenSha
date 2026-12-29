@@ -177,9 +177,9 @@ function checkRetained(history,seed){
   if(seed===10394){
     const i=13,p=history.moves[i].next.pilot;
     assert(p.silenced.includes(0));
-    assert.equal(p.tag,"yangBorrow");
-    assert.deepEqual(p.yangOpen,[32]);
-    rejectPrefix(history,i,"mandatory-wound",row=>row.next.pilot.yangOpen=[],
+    assert.equal(p.tag,"recordDamage");
+    assert.deepEqual(p.pendingDamage,[32]);
+    rejectPrefix(history,i,"mandatory-wound",row=>row.next.pilot.pendingDamage=[],
       /rejected after revision 13/,/recorded choices, physical receipts and scheduled orders/);
   }
 }

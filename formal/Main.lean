@@ -1,3 +1,4 @@
+import OpenSha.ReplayWire
 import OpenSha
 import Lean
 
@@ -7,202 +8,10 @@ structure Transcript where
   initial : Frame
   moves : List Entry
 
-/-- The 49-hero historical wire had no Yang fields. Permit that exact legacy
-shape only across an entire transcript where Yang cannot be selected or
-present. Partial omissions and all omissions in Yang traces are errors. -/
-private def yangWireDefaults : List (String × Json) :=
-  (["compareTargets","compareCards","comparePending","compareResults","yangDamage","yangClosed",
-     "yangReceipt","yangOpen","yangEquipment","yangTargets"].map (fun key => (key,Json.arr #[]))) ++
-  [("yangMenuHit",toJson (0 : Nat)),("yangRng",toJson (0 : Nat))]
-
-private def wireCount (frame : Json) : Except String Nat := do
-  let pilot ← frame.getObjVal? "pilot"
-  let _ ← pilot.getObj?
-  return (yangWireDefaults.filter fun (key,_) =>
-    match pilot.getObjVal? key with | .ok _ => true | .error _ => false).length
-
-private def legacyYangFrame (frame : Json) : Except String Json := do
-  let pilot ← frame.getObjVal? "pilot"
-  let tag ← (← pilot.getObjVal? "tag").getStr?
-  if ["compareTarget","compareOwner","comparePeer","yangBorrow"].contains tag then
-    throw "legacy Yang wire cannot contain Yang prompt"
-  let people ← (← frame.getObjVal? "people").getArr?
-  for person in people do
-    if (← (← person.getObjVal? "general").getStr?) == "msgs-3664-classic" then
-      throw "legacy Yang wire cannot contain Yang"
-  let pools ← (← frame.getObjVal? "pool").getArr?
-  for pool in pools do
-    let generals ← pool.getArr?
-    for general in generals do
-      if (← general.getStr?) == "msgs-3664-classic" then
-        throw "legacy Yang wire cannot contain Yang"
-  let normalized := yangWireDefaults.foldl (fun obj (key,value) => obj.setObjVal! key value) pilot
-  return frame.setObjVal! "pilot" normalized
-
-private def normalizeYangWire (json : Json) : Except String Json := do
-  let initial ← json.getObjVal? "initial"
-  let moves ← (← json.getObjVal? "moves").getArr?
-  let later ← moves.mapM (fun entry => entry.getObjVal? "next")
-  let frames := #[initial] ++ later
-  let counts ← frames.mapM wireCount
-  if counts.all (· == yangWireDefaults.length) then return json
-  unless counts.all (· == 0) do throw "mixed or partial Yang wire fields"
-  let init ← legacyYangFrame initial
-  let next ← moves.mapM fun entry => do
-    let frame ← legacyYangFrame (← entry.getObjVal? "next")
-    return entry.setObjVal! "next" frame
-  return (json.setObjVal! "initial" init).setObjVal! "moves" (Json.arr next)
-
-/-- Independent historical 50-hero compatibility. The preceding Yang
-normalizer remains exact; this only adds the fourteen empty Qian fields to
-whole old transcripts with no Qian seat, draft candidate or reserved prompt. -/
-private def qianWireDefaults : List (String × Json) :=
-  (["qianShieldTargets","qianShieldReceipt","qianTargets","qianCards","qianPending","qianResults",
-     "qianWards","qianPrevented","qianExpired","qianLoss","qianDiscard"].map (fun key => (key,Json.arr #[]))) ++
-  [("qianAskedTurn",toJson (0 : Nat)),("qianDoneTurn",toJson (0 : Nat)),("qianRng",toJson (0 : Nat))]
-
-private def qianWireCount (frame : Json) : Except String Nat := do
-  let pilot ← frame.getObjVal? "pilot"
-  let _ ← pilot.getObj?
-  return (qianWireDefaults.filter fun (key,_) =>
-    match pilot.getObjVal? key with | .ok _ => true | .error _ => false).length
-
-private def legacyQianFrame (frame : Json) : Except String Json := do
-  let pilot ← frame.getObjVal? "pilot"
-  let tag ← (← pilot.getObjVal? "tag").getStr?
-  if ["qianTarget","qianOwner","qianPeer","qianShield"].contains tag then
-    throw "legacy Qian wire cannot contain Qian prompt"
-  let people ← (← frame.getObjVal? "people").getArr?
-  for person in people do
-    if (← (← person.getObjVal? "general").getStr?) == "msgs-12848-classic" then
-      throw "legacy Qian wire cannot contain Qian"
-  let pools ← (← frame.getObjVal? "pool").getArr?
-  for pool in pools do
-    let generals ← pool.getArr?
-    for general in generals do
-      if (← general.getStr?) == "msgs-12848-classic" then
-        throw "legacy Qian wire cannot contain Qian"
-  let normalized := qianWireDefaults.foldl (fun obj (key,value) => obj.setObjVal! key value) pilot
-  return frame.setObjVal! "pilot" normalized
-
-private def normalizeQianWire (json : Json) : Except String Json := do
-  let initial ← json.getObjVal? "initial"
-  let moves ← (← json.getObjVal? "moves").getArr?
-  let later ← moves.mapM (fun entry => entry.getObjVal? "next")
-  let frames := #[initial] ++ later
-  let counts ← frames.mapM qianWireCount
-  if counts.all (· == qianWireDefaults.length) then return json
-  unless counts.all (· == 0) do throw "mixed or partial Qian wire fields"
-  let init ← legacyQianFrame initial
-  let next ← moves.mapM fun entry => do
-    let frame ← legacyQianFrame (← entry.getObjVal? "next")
-    return entry.setObjVal! "next" frame
-  return (json.setObjVal! "initial" init).setObjVal! "moves" (Json.arr next)
-
-/-- Preserve whole old 51-version transcripts only when the exact Jie Dai
-version and its private menus are absent everywhere. The Yang and Qian
-normalizers run unchanged first. No individual partial default is permitted. -/
-private def daiWireDefaults : List (String × Json) :=
-  [("daiTurn",toJson (0 : Nat)),("daiPaid",toJson (0 : Nat)),("daiBan",Json.arr #[]),("daiMenu",Json.arr #[])]
-
-private def daiWireCount (frame : Json) : Except String Nat := do
-  let pilot ← frame.getObjVal? "pilot"
-  let _ ← pilot.getObj?
-  return (daiWireDefaults.filter fun (key,_) =>
-    match pilot.getObjVal? key with | .ok _ => true | .error _ => false).length
-
-private def legacyDaiFrame (frame : Json) : Except String Json := do
-  let pilot ← frame.getObjVal? "pilot"
-  let tag ← (← pilot.getObjVal? "tag").getStr?
-  if ["daiOffer","daiPay","daiTarget"].contains tag then
-    throw "legacy Jie Dai wire cannot contain Jie Dai prompt"
-  let people ← (← frame.getObjVal? "people").getArr?
-  for p in people do
-    if (← (← p.getObjVal? "general").getStr?) == "msgs-1556-classic" then
-      throw "legacy Jie Dai wire cannot contain Jie Dai"
-  let pools ← (← frame.getObjVal? "pool").getArr?
-  for pool in pools do
-    let generals ← pool.getArr?
-    for general in generals do
-      if (← general.getStr?) == "msgs-1556-classic" then
-        throw "legacy Jie Dai wire cannot contain Jie Dai"
-  let normalized := daiWireDefaults.foldl (fun obj (key,value) => obj.setObjVal! key value) pilot
-  return frame.setObjVal! "pilot" normalized
-
-private def normalizeDaiWire (json : Json) : Except String Json := do
-  let initial ← json.getObjVal? "initial"
-  let moves ← (← json.getObjVal? "moves").getArr?
-  let later ← moves.mapM (fun entry => entry.getObjVal? "next")
-  let frames := #[initial] ++ later
-  let counts ← frames.mapM daiWireCount
-  if counts.all (· == daiWireDefaults.length) then return json
-  unless counts.all (· == 0) do throw "mixed or partial Jie Dai wire fields"
-  let init ← legacyDaiFrame initial
-  let next ← moves.mapM fun entry => do
-    let frame ← legacyDaiFrame (← entry.getObjVal? "next")
-    return entry.setObjVal! "next" frame
-  return (json.setObjVal! "initial" init).setObjVal! "moves" (Json.arr next)
-
-/-- Exact historical 52 and earlier wire compatibility: the three Yue
-fields may be defaulted only for the whole transcript with no exact Yue
-member, candidate or private prompt. All older guards remain independent. -/
-private def yueWireDefaults : List (String × Json) :=
-  ["yuePending","yueReceipt","yueMenu"].map (fun key => (key,Json.arr #[]))
-
-private def yueWireCount (frame : Json) : Except String Nat := do
-  let pilot ← frame.getObjVal? "pilot"
-  let _ ← pilot.getObj?
-  return (yueWireDefaults.filter fun (key,_) =>
-    match pilot.getObjVal? key with | .ok _ => true | .error _ => false).length
-
-private def legacyYueFrame (frame : Json) : Except String Json := do
-  let pilot ← frame.getObjVal? "pilot"
-  let tag ← (← pilot.getObjVal? "tag").getStr?
-  if ["xiaoguo","xiaoguo-reply"].contains tag then
-    throw "legacy Yue wire cannot contain Yue prompt"
-  let people ← (← frame.getObjVal? "people").getArr?
-  for person in people do
-    if OpenSha.Offer.hasGear (← (← person.getObjVal? "general").getStr?) then
-      throw "legacy Yue wire cannot contain Yue"
-  let pools ← (← frame.getObjVal? "pool").getArr?
-  for pool in pools do
-    let generals ← pool.getArr?
-    for general in generals do
-      if OpenSha.Offer.hasGear (← general.getStr?) then
-        throw "legacy Yue wire cannot contain Yue"
-  let normalized := yueWireDefaults.foldl (fun obj (key,value) => obj.setObjVal! key value) pilot
-  return frame.setObjVal! "pilot" normalized
-
-private def normalizeYueWire (json : Json) : Except String Json := do
-  let initial ← json.getObjVal? "initial"
-  let moves ← (← json.getObjVal? "moves").getArr?
-  let later ← moves.mapM (fun entry => entry.getObjVal? "next")
-  let frames := #[initial] ++ later
-  let counts ← frames.mapM yueWireCount
-  if counts.all (· == yueWireDefaults.length) then return json
-  unless counts.all (· == 0) do throw "mixed or partial Yue wire fields"
-  let init ← legacyYueFrame initial
-  let next ← moves.mapM fun entry => do
-    let frame ← legacyYueFrame (← entry.getObjVal? "next")
-    return entry.setObjVal! "next" frame
-  return (json.setObjVal! "initial" init).setObjVal! "moves" (Json.arr next)
-
 instance : FromJson Transcript where
   fromJson? json := do
-    let normalized ← normalizeYangWire json
-    let normalized ← normalizeQianWire normalized
-    let normalized ← normalizeDaiWire normalized
-    let normalized ← normalizeYueWire normalized
+    let normalized ← ReplayWire.normalize json
     let initial : Frame ← fromJson? (← normalized.getObjVal? "initial")
-    -- The isolated Guan producer used the full Yang wire before Qian and
-    -- Jie Dai were installed. There was no intermediate Guan wire.
-    if initial.pool.any (fun pool => pool.contains "msgs-3120-classic") ||
-       initial.people.any (fun p => p.general == "msgs-3120-classic") then
-      let raw ← json.getObjVal? "initial"
-      if (← wireCount raw) != yangWireDefaults.length ||
-         ((← qianWireCount raw) == 0) != ((← daiWireCount raw) == 0) ||
-         ((← qianWireCount raw) == 0 && (← yueWireCount raw) != 0) then
-        throw "invalid Guan wire scope"
     let moves : List Entry ← fromJson? (← normalized.getObjVal? "moves")
     return ⟨initial,moves⟩
 
@@ -361,11 +170,12 @@ def checkFrameFields (path : System.FilePath) : IO Unit := do
   let frames ← IO.ofExcept (data.getObjVal? "complete" >>= Json.getArr?)
   let missing ← IO.ofExcept (data.getObjVal? "missing" >>= Json.getArr?)
   if frames.isEmpty || missing.isEmpty then throw (IO.userError "no frame probes")
+  let decode := fun frame => ReplayWire.current frame *> (fromJson? frame : Except String Frame)
   for frame in frames do
-    discard <| IO.ofExcept (fromJson? frame : Except String Frame)
+    discard <| IO.ofExcept (decode frame)
   for row in missing do
     let frame ← IO.ofExcept (row.getObjVal? "frame")
-    if (fromJson? frame : Except String Frame).isOk then
+    if (decode frame).isOk then
       let label ← IO.ofExcept (row.getObjValAs? String "label")
       throw (IO.userError s!"accepted missing frame field {label}")
   IO.println s!"checked {frames.size} frames and rejected {missing.size} missing fields"

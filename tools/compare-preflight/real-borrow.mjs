@@ -52,7 +52,7 @@ function run(seed,policy){
   a??=chooseBotAction({...v,actions:v.actions.filter(a=>!(a.type==="activate"&&a.name===version+"/sk-3668"))});
   m=submit(m,a);checkState(m.state);const next=project(m.state);trace.moves.push({action:command(a),next});
   if(i===0){
-   const x=structuredClone(next);x.pilot.yangClosed=[1];
+   const x=structuredClone(next);x.pilot.closedDamage=[1];
    assert.equal(recordMatches(before,x,command(a)),false);assert.throws(()=>certify(before,x,command(a)));
    neg.push({name:"foreign-draft-ticket",at:i,next:x});
   }
@@ -65,27 +65,27 @@ function run(seed,policy){
     assert.ok(m.state.transfers.some(x=>x.id===expected.card&&x.src===expected.src&&x.dst===3+4*q.actor));
    }else assert.equal(cue.length,0);
    const variants=[
-     ["missing-receipt",x=>x.pilot.yangReceipt=[]],
-     ["wrong-seq",x=>x.pilot.yangReceipt[0].seq++],
-     ["not-closed",x=>x.pilot.yangClosed.pop()],
-     ["reopen-closed",x=>{x.pilot.yangOpen.push(step.hit.seq);x.pilot.yangOpen.sort((a,b)=>a-b);}],
-     ["wrong-donor",x=>x.pilot.yangReceipt[0].target=(step.target??0)+1===1?2:1],
-     ["changed-history",x=>x.pilot.yangDamage.find(h=>h.seq===step.hit.seq).source=(step.hit.source??-1)+2],
+     ["missing-receipt",x=>x.pilot.acquisitions=[]],
+     ["wrong-seq",x=>x.pilot.acquisitions[0].seq++],
+     ["not-closed",x=>x.pilot.closedDamage.pop()],
+     ["reopen-closed",x=>{x.pilot.pendingDamage.push(step.hit.seq);x.pilot.pendingDamage.sort((a,b)=>a-b);}],
+     ["wrong-donor",x=>x.pilot.acquisitions[0].target=(step.target??0)+1===1?2:1],
+     ["changed-history",x=>x.pilot.damageEvidence.find(h=>h.seq===step.hit.seq).source=(step.hit.source??-1)+2],
    ];
    if(expected)variants.push(
-     ["wrong-card",x=>x.pilot.yangReceipt[0].card=x.pilot.yangReceipt[0].card===1?2:1],
-     ["wrong-rng",x=>x.pilot.yangReceipt[0].rngAfter=(x.pilot.yangReceipt[0].rngAfter+1)>>>0],
-     ["wrong-equip",x=>x.pilot.yangReceipt[0].equip=!x.pilot.yangReceipt[0].equip],
+     ["wrong-card",x=>x.pilot.acquisitions[0].card=x.pilot.acquisitions[0].card===1?2:1],
+     ["wrong-rng",x=>x.pilot.acquisitions[0].rngAfter=(x.pilot.acquisitions[0].rngAfter+1)>>>0],
+     ["wrong-equip",x=>x.pilot.acquisitions[0].equip=!x.pilot.acquisitions[0].equip],
      ["wrong-route",x=>{const z=x.transfers.find(y=>y.id===expected.card&&y.src===expected.src&&y.dst===3+4*q.actor);z.src=0;}]
    );
    if(expected?.gear)variants.push(["skip-immediate-use",x=>{
-     x.pilot.yangReceipt[0].equip=false;
-     x.pilot.yangEquipment=x.pilot.yangEquipment.filter(e=>e.card!==expected.card);
+     x.pilot.acquisitions[0].equip=false;
+     x.pilot.equipmentTickets=x.pilot.equipmentTickets.filter(e=>e.card!==expected.card);
      x.transfers=x.transfers.filter(m=>m.id!==expected.card||m.src===expected.src);
    }]);
-   if(next.pilot.yangEquipment.length)variants.push(
-     ["drop-pending-equipment",x=>x.pilot.yangEquipment=[]],
-     ["wrong-pending-equipment-owner",x=>x.pilot.yangEquipment[0].actor=(x.pilot.yangEquipment[0].actor+1)%g.players.length]
+   if(next.pilot.equipmentTickets.length)variants.push(
+     ["drop-pending-equipment",x=>x.pilot.equipmentTickets=[]],
+     ["wrong-pending-equipment-owner",x=>x.pilot.equipmentTickets[0].actor=(x.pilot.equipmentTickets[0].actor+1)%g.players.length]
    );
    // Each class once per complete match. The actual accepted trace remains unchanged.
    for(const [name,mutate] of variants)if(!neg.some(n=>n.name===name)){
@@ -125,13 +125,13 @@ if(process.argv.includes("--probe-lightning")){
 }
 if(process.argv.includes("--seed2")){
  const r=run(2,"hand");assert.ok(r,"seed2 must finish");
- const pendingAt=r.trace.moves.findIndex(m=>m.next.pilot.yangEquipment.length>0);
+ const pendingAt=r.trace.moves.findIndex(m=>m.next.pilot.equipmentTickets.length>0);
  assert.ok(pendingAt>=0,"seed2 actual suspended equipment must reach pending boundary");
- const pending=r.trace.moves[pendingAt].next.pilot.yangEquipment[0];
+ const pending=r.trace.moves[pendingAt].next.pilot.equipmentTickets[0];
  const settledAt=r.trace.moves.findIndex((m,i)=>i>pendingAt&&m.next.transfers.some(x=>x.id===pending.card&&x.src===2));
  assert.ok(settledAt>pendingAt,"seed2 must later resolve exact equipment use");
  const resolution=r.trace.moves[settledAt],exit=resolution.next.transfers.find(x=>x.id===pending.card&&x.src===2);
- assert.ok(!resolution.next.pilot.yangEquipment.some(x=>x.seq===pending.seq));
+ assert.ok(!resolution.next.pilot.equipmentTickets.some(x=>x.seq===pending.seq));
  assert.equal(exit.dst,1,"actual seed2 ends during silver-spear inserted attack, before armor application");
  assert.ok(resolution.next.result!==0,"only actual terminal cleanup permits this alive actor's equipment discard");
  assert.equal(resolution.next.people[pending.actor].life,0);

@@ -2,10 +2,8 @@ import {byId,scheduleOp} from "../skill-dsl/record-book.ts";
 import type {Game,Effect} from "../model.ts";
 import type {Frame} from "../kernel.ts";
 
-// Previous wire versions allocated separate flat fields. Keep both the
-// old names and their insertion order here so archived transcripts, including
-// the byte-for-byte isolated proofs, do not acquire a new encoding.
-const tags={actualDamage:"yangBorrow",discardLoss:"qianShield",closing:"haoChoose",payment:"haoPay"} as const;
+// Bind every serialized choice to its program and originating evidence.
+const tags={actualDamage:"recordDamage",discardLoss:"recordLoss",closing:"orderChoice",payment:"orderPayment"} as const;
 export function recordWire(g:Game,first:Effect|undefined){
   const j=g.recordJournal,q=g.prompt,reply=first?.kind==="recordReply"?first:undefined;
   const evidence=reply?byId(reply.id)?.record[1]:undefined,hit=reply?.hit;
@@ -42,23 +40,23 @@ export function recordWire(g:Game,first:Effect|undefined){
   }):[];
   return {
     tag:evidence?tags[evidence]:pay?tags.payment:"",
-    closing:{haoOrders:j?.orders??[],haoReceipts:j?.settled??[],haoCost:pay?.count??0,haoPicked:picked},
-    credit:{qianShieldTargets:evidence==="discardLoss"?targets:[],qianAskedTurn:j?.asked??0,qianDoneTurn:j?.done??0,
-      qianShieldReceipt:j?.grant?[j.grant]:[]},
-    loss:{qianLoss:j?.losses??[]},
-    damage:{yangDamage:j?.damage??[],yangClosed:j?.closed??[],yangReceipt:j?.acquisition?[j.acquisition]:[],
-      yangEquipment:j?.equipment??[],yangOpen:[...g.stack.flatMap(e=>e.kind==="afterDamage"&&!e.reaction&&e.hitSeq!==undefined?
+    closing:{handOrders:j?.orders??[],handSettlements:j?.settled??[],handCost:pay?.count??0,handPicked:picked},
+    credit:{lossChoices:evidence==="discardLoss"?targets:[],lossPromptTurn:j?.asked??0,lossDoneTurn:j?.done??0,
+      shieldGrants:j?.grant?[j.grant]:[]},
+    loss:{discardLosses:j?.losses??[]},
+    damage:{damageEvidence:j?.damage??[],closedDamage:j?.closed??[],acquisitions:j?.acquisition?[j.acquisition]:[],
+      equipmentTickets:j?.equipment??[],pendingDamage:[...g.stack.flatMap(e=>e.kind==="afterDamage"&&!e.reaction&&e.hitSeq!==undefined?
         [e.hitSeq]:[]),...(hit?[hit.seq]:[])].sort((a,b)=>a-b),
-      yangMenuHit:hit?.seq??0,yangTargets:evidence==="actualDamage"?targets:[],yangRng:hit?g.rng:0},
+      damageRequest:hit?.seq??0,damageChoices:evidence==="actualDamage"?targets:[],damageSeed:hit?g.rng:0},
   };
 }
 export function recordView({pilot:p}:Frame){
   return {
-    damage:p.yangDamage,open:p.yangOpen,closed:p.yangClosed,acquisition:p.yangReceipt,equipment:p.yangEquipment,
-    hit:p.yangMenuHit,rng:p.yangRng,damageTargets:p.yangTargets,fromDamage:p.tag===tags.actualDamage,
-    losses:p.qianLoss,asked:p.qianAskedTurn,done:p.qianDoneTurn,grant:p.qianShieldReceipt,
-    lossTargets:p.qianShieldTargets,fromLoss:p.tag===tags.discardLoss,
-    orders:p.haoOrders,settled:p.haoReceipts,cost:p.haoCost,picked:p.haoPicked,
+    damage:p.damageEvidence,open:p.pendingDamage,closed:p.closedDamage,acquisition:p.acquisitions,equipment:p.equipmentTickets,
+    hit:p.damageRequest,rng:p.damageSeed,damageTargets:p.damageChoices,fromDamage:p.tag===tags.actualDamage,
+    losses:p.discardLosses,asked:p.lossPromptTurn,done:p.lossDoneTurn,grant:p.shieldGrants,
+    lossTargets:p.lossChoices,fromLoss:p.tag===tags.discardLoss,
+    orders:p.handOrders,settled:p.handSettlements,cost:p.handCost,picked:p.handPicked,
     scheduling:p.tag===tags.closing,paying:p.tag===tags.payment,
   };
 }

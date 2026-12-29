@@ -1,0 +1,177 @@
+import OpenSha.OfferBook
+import OpenSha.State
+import Lean.Data.Json
+
+open Lean
+
+namespace OpenSha.ReplayWire
+
+-- This is the sole decoder for the archived unversioned channel names.
+-- Do not supply defaults for any missing field of a versioned frame.
+private def names : List (String × String) := [
+  ("yangDamage","damageEvidence"),
+  ("yangClosed","closedDamage"),
+  ("yangReceipt","acquisitions"),
+  ("yangOpen","pendingDamage"),
+  ("yangEquipment","equipmentTickets"),
+  ("yangTargets","damageChoices"),
+  ("yangMenuHit","damageRequest"),
+  ("yangRng","damageSeed"),
+  ("qianShieldTargets","lossChoices"),
+  ("qianAskedTurn","lossPromptTurn"),
+  ("qianDoneTurn","lossDoneTurn"),
+  ("qianShieldReceipt","shieldGrants"),
+  ("qianTargets","comparison2Targets"),
+  ("qianCards","comparison2Cards"),
+  ("qianPending","comparison2Pending"),
+  ("qianResults","comparison2Results"),
+  ("qianWards","sourceWards"),
+  ("qianPrevented","prevented"),
+  ("qianExpired","expiredWards"),
+  ("qianLoss","discardLosses"),
+  ("qianDiscard","sampledDiscards"),
+  ("qianRng","comparisonSeed"),
+  ("daiTurn","gateTurn"),
+  ("daiPaid","gatePaid"),
+  ("daiBan","materialBan"),
+  ("daiMenu","gateMenu"),
+  ("yuePending","offerCosts"),
+  ("yueReceipt","offerOutcomes"),
+  ("yueMenu","paymentChoices"),
+  ("yueGear","paidEquipment"),
+  ("haoOrders","handOrders"),
+  ("haoReceipts","handSettlements"),
+  ("haoCost","handCost"),
+  ("haoPicked","handPicked")]
+
+private def tags : List (String × String) := [
+  ("yangBorrow","recordDamage"),
+  ("qianShield","recordLoss"),
+  ("haoChoose","orderChoice"),
+  ("haoPay","orderPayment"),
+  ("qianTarget","compareTarget2"),
+  ("qianOwner","compareOwner2"),
+  ("qianPeer","comparePeer2"),
+  ("daiOffer","gateOffer"),
+  ("daiPay","gatePay"),
+  ("daiTarget","gateTarget"),
+  ("xiaoguo-reply","costOffer-reply"),
+  ("xiaoguo","costOffer")]
+
+private def required : List String :=
+  ["compareTargets","compareCards","comparePending","compareResults"] ++
+    (names.filter (·.1 != "yueGear")).map Prod.snd
+
+private def hasField (obj : Json) (name : String) := (obj.getObjVal? name).toOption.isSome
+
+def current (frame : Json) : Except String Unit := do
+  unless (frame.getObjVal? "evidenceVersion").toOption == some (toJson (1 : Nat)) do
+    throw "unknown or mixed replay evidence version"
+  let pilot ← frame.getObjVal? "pilot"
+  let tag ← (← pilot.getObjVal? "tag").getStr?
+  if names.any (fun row => hasField pilot row.1) || tags.any (·.1 == tag) then
+    throw "legacy fields or prompt in a versioned frame"
+  for key in required do
+    unless hasField pilot key do throw s!"missing replay evidence {key}"
+
+/-- The archived 49, 50, 51, 52 and 53 producers, and the later stock
+    producer, all emitted this entire closing ledger. It distinguishes a
+    historical trace from a versioned trace with its marker stripped. -/
+private def legacy (frame : Json) : Except String Unit := do
+  let pilot ← frame.getObjVal? "pilot"
+  let tag ← (← pilot.getObjVal? "tag").getStr?
+  if hasField frame "evidenceVersion" || names.any (fun row => hasField pilot row.2) ||
+      tags.any (·.2 == tag) then throw "missing version or ambiguous replay evidence"
+  unless ["haoOrders","haoReceipts","haoCost","haoPicked"].all (hasField pilot) do
+    throw "unrecognized historical replay evidence"
+
+private def upgrade (frame : Json) : Except String Json := do
+  let pilot ← frame.getObjVal? "pilot"
+  let tag ← (← pilot.getObjVal? "tag").getStr?
+  let currentTag := (tags.lookup tag).getD tag
+  let entries := (← pilot.getObj?).fold (fun xs k v =>
+    ((names.lookup k).getD k,if k == "tag" then toJson currentTag else v) :: xs) []
+  let result := (frame.setObjVal! "pilot" (Json.mkObj entries)).setObjVal! "evidenceVersion" (toJson (1 : Nat))
+  current result
+  return result
+
+/-- These are the four *historically* sparse channels. A default is
+    admissible only if the whole channel is absent in the whole game and
+    there is no candidate, occupant or prompt that could have used it. -/
+private structure Channel where
+  label : String
+  member : String → Bool
+  prompts : List String
+  lists : List String
+  counts : List String := []
+  optional : List String := []
+
+private def channels : List Channel := [
+  { label := "Yang", member := (· == "msgs-3664-classic"),
+    prompts := ["compareTarget","compareOwner","comparePeer","yangBorrow"],
+    lists := ["compareTargets","compareCards","comparePending","compareResults","yangDamage",
+      "yangClosed","yangReceipt","yangOpen","yangEquipment","yangTargets"],
+    counts := ["yangMenuHit","yangRng"] },
+  { label := "Qian", member := (· == "msgs-12848-classic"),
+    prompts := ["qianTarget","qianOwner","qianPeer","qianShield"],
+    lists := ["qianShieldTargets","qianShieldReceipt","qianTargets","qianCards","qianPending","qianResults",
+      "qianWards","qianPrevented","qianExpired","qianLoss","qianDiscard"],
+    counts := ["qianAskedTurn","qianDoneTurn","qianRng"] },
+  { label := "Jie Dai", member := (· == "msgs-1556-classic"),
+    prompts := ["daiOffer","daiPay","daiTarget"], lists := ["daiBan","daiMenu"],
+    counts := ["daiTurn","daiPaid"] },
+  { label := "Yue", member := Offer.hasGear, prompts := ["xiaoguo","xiaoguo-reply"],
+    lists := ["yuePending","yueReceipt","yueMenu"], optional := ["yueGear"] }]
+
+private def Channel.scope (a : Channel) (frame : Json) : Except String Bool := do
+  let pilot ← frame.getObjVal? "pilot"
+  let fields := a.lists ++ a.counts
+  if fields.all (hasField pilot) then return true
+  if (fields ++ a.optional).any (hasField pilot) then throw s!"mixed or partial {a.label} wire fields"
+  if a.prompts.contains (← (← pilot.getObjVal? "tag").getStr?) then
+    throw s!"legacy {a.label} wire cannot contain {a.label} prompt"
+  for person in (← (← frame.getObjVal? "people").getArr?) do
+    if a.member (← (← person.getObjVal? "general").getStr?) then
+      throw s!"legacy {a.label} wire cannot contain {a.label}"
+  for pool in (← (← frame.getObjVal? "pool").getArr?) do
+    for general in (← pool.getArr?) do
+      if a.member (← general.getStr?) then throw s!"legacy {a.label} wire cannot contain {a.label}"
+  return false
+
+private def complete (absent : List Channel) (frame : Json) : Except String Json := do
+  let mut pilot ← frame.getObjVal? "pilot"
+  for channel in absent do
+    for key in channel.lists do pilot := pilot.setObjVal! key (Json.arr #[])
+    for key in channel.counts do pilot := pilot.setObjVal! key (toJson (0 : Nat))
+  upgrade (frame.setObjVal! "pilot" pilot)
+
+def normalize (json : Json) : Except String Json := do
+  let raw ← json.getObjVal? "initial"
+  let moves ← (← json.getObjVal? "moves").getArr?
+  if hasField raw "evidenceVersion" then
+    current raw
+    for e in moves do current (← e.getObjVal? "next")
+    return json
+  legacy raw
+  let absent ← channels.filterM fun a => return !(← a.scope raw)
+  for e in moves do
+    let frame ← e.getObjVal? "next"
+    legacy frame
+    for a in channels do
+      if (← a.scope frame) == absent.any (·.label == a.label) then
+        throw s!"mixed or partial {a.label} wire fields"
+  let first ← complete absent raw
+  let initial : Frame ← fromJson? first
+  -- The isolated Guan producer used the full Yang wire before Qian and
+  -- Jie Dai were installed. There was no intermediate Guan wire.
+  if initial.pool.any (fun pool => pool.contains "msgs-3120-classic") ||
+     initial.people.any (fun p => p.general == "msgs-3120-classic") then
+    let missing := absent.map (·.label)
+    unless [[],["Yue"],["Qian","Jie Dai","Yue"]].contains missing do
+      throw "invalid Guan wire scope"
+  let next ← moves.mapM fun entry => do
+    let frame ← complete absent (← entry.getObjVal? "next")
+    return entry.setObjVal! "next" frame
+  return (json.setObjVal! "initial" first).setObjVal! "moves" (Json.arr next)
+
+end OpenSha.ReplayWire

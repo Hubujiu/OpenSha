@@ -1,3 +1,4 @@
+import {legacyTranscript} from "./legacy-replay.mjs";
 import {checkFieldChoices} from "./choice-controls.mjs";
 import {trackPilot,reportPilot} from "./hero-evidence.mjs";
 import {spawnSync} from "node:child_process";
@@ -197,7 +198,7 @@ assert.deepEqual(nextBody,previousBody,"#60 seed, scenario, or canonical command
 const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==="object"?
   Object.fromEntries(Object.entries(v).sort(([a],[b])=>a<b?-1:a>b?1:0).map(([k,x])=>[k,canonical(x)])):v;
 const canonicalDigest=v=>digest(JSON.stringify(canonical(v)));
-const previousTrace=structuredClone(trace),stock=legacyStockMigration.source;
+const previousTrace=legacyTranscript(trace),stock=legacyStockMigration.source;
 for(const frame of [previousTrace.initial,...previousTrace.moves.map(x=>x.next)]){
   assert.deepEqual(frame.book,[...stock.rules,...legacyStockMigration.addedRules],"#60 unexpected stock-rule delta");
   frame.book=frame.book.slice(0,stock.rules.length);

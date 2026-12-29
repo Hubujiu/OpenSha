@@ -86,7 +86,7 @@ function expected(s:Frame,a:Offer,w:Ticket):number[]|undefined{
   if(stage!=="reply"||!paid.length)return;
   if(a.response==="forceOwned"&&paid.length===1&&s.pilot.pangCost===paid[0]+1&&s.owner===owner&&
     owner!==s.actor&&s.phase===3&&catalog[paid[0]][6]===1)return [...t.hand,...t.equipment].map(face);
-  if(a.response==="equipment"&&paid.length===1&&paid[0]===s.pilot.yuePending[0]?.cost)
+  if(a.response==="equipment"&&paid.length===1&&paid[0]===s.pilot.offerCosts[0]?.cost)
     return [...t.hand.filter(id=>catalog[id][1]===3),...t.equipment].map(face).concat(0);
   if(a.response==="otherFamily"){
     if(a.spend==="show"?(paid.length!==1||!p.hand.includes(paid[0])):(

@@ -66,7 +66,7 @@ def expected (s : Frame) (a : Plan) (w : OfferWindow) : Option (List Nat) := do
       w.owner != s.actor && s.phase == 3 && tag (Deck.face paid.head!) == 1)
     return (forcedPool t.hand t.equipment).map card
   if a.response == "equipment" then
-    guard (paid == s.pilot.yuePending.map YuePending.cost && paid.length == 1)
+    guard (paid == s.pilot.offerCosts.map OfferCost.cost && paid.length == 1)
     return (EquipmentReply.gears t).map card ++ [0]
   guard (a.response == "otherFamily")
   if a.spend == "show" then guard (paid.length == 1 && paid.all p.hand.contains)

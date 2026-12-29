@@ -31,10 +31,10 @@ structure Ledger where
   paying : Bool
 
 def view (p : Pilot) : Ledger :=
-  ⟨p.yangDamage,p.yangOpen,p.yangClosed,p.yangReceipt,p.yangEquipment,p.yangMenuHit,p.yangRng,
-   p.yangTargets,p.tag == "yangBorrow",p.qianLoss,p.qianAskedTurn,p.qianDoneTurn,p.qianShieldReceipt,
-   p.qianShieldTargets,p.tag == "qianShield",p.haoOrders,p.haoReceipts,p.haoCost,p.haoPicked,
-   p.tag == "haoChoose",p.tag == "haoPay"⟩
+  ⟨p.damageEvidence,p.pendingDamage,p.closedDamage,p.acquisitions,p.equipmentTickets,p.damageRequest,p.damageSeed,
+   p.damageChoices,p.tag == "recordDamage",p.discardLosses,p.lossPromptTurn,p.lossDoneTurn,p.shieldGrants,
+   p.lossChoices,p.tag == "recordLoss",p.handOrders,p.handSettlements,p.handCost,p.handPicked,
+   p.tag == "orderChoice",p.tag == "orderPayment"⟩
 
 def emptyDamage (p : Ledger) :=
   p.damage.isEmpty && p.openHits.isEmpty && p.closed.isEmpty && p.acquisition.isEmpty &&

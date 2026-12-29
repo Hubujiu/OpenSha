@@ -1,3 +1,4 @@
+import {legacyFrame,legacyTranscript} from "./legacy-replay.mjs";
 // Host-only migration check: exact same #68 real replay loop and mutations.
 // Does not compile or invoke Lean. The original verifier remains untouched.
 import assert from "node:assert/strict";
@@ -16,7 +17,7 @@ import {legacyStockMigration} from "../content/legacy-stock-pack.ts";
 // historical byte order. Never regenerate the expected hashes in this test.
 const frozen="yizan longyuan returns pangCost tag shown spent blocked range cost raidCard hit settled added candidates extra boost banned slash dodges aims".split(" ");
 const extension=p=>Object.fromEntries(Object.entries(p).filter(([k])=>!frozen.includes(k)&&k!=="applied"));
-const fresh=project(newMatch(mode,0).state);
+const fresh=legacyFrame(project(newMatch(mode,0).state));
 function previousFrame(frame){
   const {counterWindow,refund,pilot,decisionBranch,decisionTarget,...other}=frame;
   assert.deepEqual(extension(pilot),extension(fresh.pilot));
@@ -52,8 +53,9 @@ const run=(trace,seed,kind="real")=>{
  const raw=JSON.stringify(trace)+"\n";let prior=trace.initial,rejection="";
  try{for(const m of trace.moves){certify(prior,m.next,m.action);prior=m.next;}}catch(e){rejection=String(e);}
  assert.equal(!rejection,kind==="real",kind+" "+rejection);
- const previous={initial:previousFrame(trace.initial),
-   moves:trace.moves.map(({action,next})=>({action,next:previousFrame(next)}))};
+ const historical=legacyTranscript(trace);
+ const previous={initial:previousFrame(historical.initial),
+   moves:historical.moves.map(({action,next})=>({action,next:previousFrame(next)}))};
  return {sha:hash(JSON.stringify(previous)+"\n"),currentSha:hash(raw),host:rejection||"Host accepted complete real match"};
 };
 const results=[],negatives=[];

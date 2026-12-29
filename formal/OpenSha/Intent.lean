@@ -666,7 +666,7 @@ def suitsAllowed (s : Frame) (p : Person) (c : Command) : Bool :=
       c.costs.any (fun i => s.flags.contains (Suit.mark a s.actor (Deck.card i).suit)))
 
 def materialsAllowed (s : Frame) (c : Command) : Bool :=
-  match s.pilot.daiBan with
+  match s.pilot.materialBan with
   | [target,colour] => target != s.actor || s.people[s.owner]?.any fun p =>
       (Intercept.gate p.general).any fun g =>
         Intercept.permits g.kinds (if c.kind == 2 then "play" else "respond") colour

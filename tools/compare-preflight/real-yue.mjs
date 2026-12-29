@@ -48,12 +48,12 @@ function run(seed,variant){
  function wrongAction(name,s,t,c,index){const badAction={...c,choice:index};assert.equal(yueMatches(s,t,badAction),false,name);assert.throws(()=>certify(s,t,badAction));neg.push({name,at:s.revision,badAction});}
  for(let i=0;i<3000&&m.state.prompt;i++){
   const g=m.state,q=g.prompt,before=project(g),tag=before.pilot.tag,a=decide(g,variant),cm=command(a);
-  const isAsk=tag==="xiaoguo",reply=tag==="xiaoguo-reply";
+  const isAsk=tag==="costOffer",reply=tag==="costOffer-reply";
   if(isAsk||reply){
    assert.equal(q.kind,"pick");const source=isAsk?q.actor:g.offerCost.source,target=g.turn.seat;
    assert.notEqual(source,target);assert.equal(g.players[source].general.versionKey,version);assert.equal(g.turn.phase,"end");
    const expected=isAsk?g.players[source].hand.filter(id=>g.scenario.cards[id].family==="基本"):[...g.players[target].hand.filter(id=>g.scenario.cards[id].family==="装备"),...Object.values(g.players[target].equipment)];
-   assert.deepEqual(q.options.slice(0,-1).map(o=>o.card),expected);assert.deepEqual(before.pilot.yueMenu,expected);
+   assert.deepEqual(q.options.slice(0,-1).map(o=>o.card),expected);assert.deepEqual(before.pilot.paymentChoices,expected);
    for(const p of g.players.filter(p=>p.seat!==q.actor)){const v=perspective(g,p.seat);assert.equal(v.prompt.title,"选择中");assert.equal(v.prompt.options.length,0);assert.equal(v.actions.length,0);assert.equal("hand" in v.players[q.actor],false);}
    for(const x of [{...a,at:a.at-1},{...a,index:9999},{...a,index:-1},{...a,actor:(a.actor+1)%g.players.length}]){const r=trySubmit(m,x);assert.equal(r.accepted,false);assert.equal(encode(r.match),encode(m));}
    const restored=restore(mode,encode(m));assert.equal(encode(restored),encode(m));const n=submit(m,a);assert.equal(encode(submit(restored,a)),encode(n));assert.deepEqual(project(m.state),before);restores++;
@@ -61,15 +61,15 @@ function run(seed,variant){
   }
   const n=submit(m,a),after=project(n.state);checkState(n.state);assert.ok(yueMatches(before,after,cm));trace.moves.push({action:cm,next:after});
   const newEvents=perspective(n.state,0).events.filter(e=>e.seq>g.sequence),feed=publicVoiceEvents(version,newEvents);qv.observe(feed);assert.equal(qv.take(),undefined);
-  const cues=feed.filter(x=>x.address?.versionKey===version&&x.address.kind==="skill"),rec=after.pilot.yueReceipt[0];
-  if(isAsk&&a.index===before.pilot.yueMenu.length){assert.equal(cues.length,0);assert.deepEqual(after.pilot.yuePending,[]);assert.deepEqual(after.pilot.yueReceipt,[]);}
-  if(after.pilot.tag==="xiaoguo"&&g.turn.number!==n.state.turn.number||after.pilot.tag==="xiaoguo"&&tag!=="xiaoguo"){
-   if(!isAsk&&!reply&&after.ticks.some(t=>t.kind===2&&t.value===5)){windowChecks++;reject("omitted-retained-end-offer",before,after,cm,t=>{t.pilot.tag="";t.pilot.yueMenu=[];});}
+  const cues=feed.filter(x=>x.address?.versionKey===version&&x.address.kind==="skill"),rec=after.pilot.offerOutcomes[0];
+  if(isAsk&&a.index===before.pilot.paymentChoices.length){assert.equal(cues.length,0);assert.deepEqual(after.pilot.offerCosts,[]);assert.deepEqual(after.pilot.offerOutcomes,[]);}
+  if(after.pilot.tag==="costOffer"&&g.turn.number!==n.state.turn.number||after.pilot.tag==="costOffer"&&tag!=="costOffer"){
+   if(!isAsk&&!reply&&after.ticks.some(t=>t.kind===2&&t.value===5)){windowChecks++;reject("omitted-retained-end-offer",before,after,cm,t=>{t.pilot.tag="";t.pilot.paymentChoices=[];});}
   }
-  if(isAsk&&after.pilot.tag==="xiaoguo-reply"){
-   assert.equal(cues.length,0);reject("wrong-menu-payer",before,after,cm,t=>{t.pilot.yuePending[0].cost=(t.pilot.yuePending[0].cost+1)%162;});
-   reject("wrong-menu-order",before,after,cm,t=>t.pilot.yueMenu.push(999));
-   if(before.pilot.yueMenu.length)wrongAction("in-range-wrong-basic",before,after,cm,a.index===0?before.pilot.yueMenu.length:0);
+  if(isAsk&&after.pilot.tag==="costOffer-reply"){
+   assert.equal(cues.length,0);reject("wrong-menu-payer",before,after,cm,t=>{t.pilot.offerCosts[0].cost=(t.pilot.offerCosts[0].cost+1)%162;});
+   reject("wrong-menu-order",before,after,cm,t=>t.pilot.paymentChoices.push(999));
+   if(before.pilot.paymentChoices.length)wrongAction("in-range-wrong-basic",before,after,cm,a.index===0?before.pilot.paymentChoices.length:0);
   }
   if(rec){
    assert.equal(cues.length,1);const x=cues[0],ev=newEvents.find(e=>e.seq===x.seq),branch=rec.branch===1?"equip":"damage";
@@ -79,17 +79,17 @@ function run(seed,variant){
    if(branch==="damage"){
     damage++;if(isAsk)noGear++;
     assert.deepEqual(newEvents[at+1],{...newEvents[at+1],type:"damage",actor:rec.target,source:rec.source,amount:1,nature:"normal"});
-    reject("wrong-damage-index",before,after,cm,t=>t.pilot.yueReceipt[0].hitIndex=1);
+    reject("wrong-damage-index",before,after,cm,t=>t.pilot.offerOutcomes[0].hitIndex=1);
    }else{
     const p=g.players[rec.target],id=rec.gear-1,stored=p.equipment.treasure===id?p.storage:[];
     if(p.hand.includes(id))held++;else installed++;
     if(stored.length){treasure++;treasureDetails.push({at:g.revision,source:rec.source,target:rec.target,card:id,stored:[...stored],prefix:after.transfers.slice(0,stored.length+1)});assert.deepEqual(after.transfers.slice(0,stored.length+1).map(x=>x.id),[...stored,id]);reject("wrong-treasure-order",before,after,cm,t=>[t.transfers[0],t.transfers[1]]=[t.transfers[1],t.transfers[0]]);}
     assert.equal(newEvents[at+1].type,"draw");assert.equal(newEvents[at+1].actor,rec.source);assert.equal(newEvents[at+1].amount,rec.drawn);assert.equal("card" in newEvents[at+1],false);
-    reject("wrong-draw-count",before,after,cm,t=>t.pilot.yueReceipt[0].drawn=2);
-    reject("wrong-draw-transfer-span",before,after,cm,t=>t.pilot.yueReceipt[0].drawEnd=t.pilot.yueReceipt[0].drawStart);
+    reject("wrong-draw-count",before,after,cm,t=>t.pilot.offerOutcomes[0].drawn=2);
+    reject("wrong-draw-transfer-span",before,after,cm,t=>t.pilot.offerOutcomes[0].drawEnd=t.pilot.offerOutcomes[0].drawStart);
    }
-   for(const [name,fn] of [["wrong-source",t=>t.pilot.yueReceipt[0].source=rec.target],["wrong-target",t=>t.pilot.yueReceipt[0].target=rec.source],["wrong-cost",t=>t.pilot.yueReceipt[0].cost=(rec.cost+1)%162],["wrong-outcome",t=>t.pilot.yueReceipt[0].branch=rec.branch===1?2:1],["omitted-outcome",t=>t.pilot.yueReceipt=[]]])reject(name,before,after,cm,fn);
-   if(before.pilot.yueMenu.length)wrongAction("in-range-wrong-outcome",before,after,cm,a.index===0?before.pilot.yueMenu.length:0);
+   for(const [name,fn] of [["wrong-source",t=>t.pilot.offerOutcomes[0].source=rec.target],["wrong-target",t=>t.pilot.offerOutcomes[0].target=rec.source],["wrong-cost",t=>t.pilot.offerOutcomes[0].cost=(rec.cost+1)%162],["wrong-outcome",t=>t.pilot.offerOutcomes[0].branch=rec.branch===1?2:1],["omitted-outcome",t=>t.pilot.offerOutcomes=[]]])reject(name,before,after,cm,fn);
+   if(before.pilot.paymentChoices.length)wrongAction("in-range-wrong-outcome",before,after,cm,a.index===0?before.pilot.paymentChoices.length:0);
    events.push({at:g.revision,seq:x.seq,source:rec.source,target:rec.target,branch,paid:rec.cost,gear:rec.gear,drawn:rec.drawn});
   }else assert.equal(cues.length,0);
   m=n;

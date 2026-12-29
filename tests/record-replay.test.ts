@@ -10,7 +10,7 @@ import {haoDecision} from "./h4b-hao-policy.ts";
 function closing(){
   const a=recordFor("closing")!;
   let m=newMatch(pilotIdentity(5,a.versionKey),0);
-  while(m.state.prompt&&project(m.state).pilot.tag!=="haoChoose")m=submit(m,haoDecision(m.state,"draw"));
+  while(m.state.prompt&&project(m.state).pilot.tag!=="orderChoice")m=submit(m,haoDecision(m.state,"draw"));
   return m;
 }
 
@@ -37,7 +37,7 @@ test("a recorded closing offer binds each continuation and leaves sibling branch
   expect(recordMatches({...before,pilot:{...before.pilot,silenced:[q.actor]}},after,command(a))).toBe(false);
   expect(project(g)).toEqual(before);
   const pass=submit(m,{type:"choose",actor:q.actor,at:g.revision,index:q.options.length-1});
-  expect(project(pass.state).pilot.haoOrders).toHaveLength(0);
+  expect(project(pass.state).pilot.handOrders).toHaveLength(0);
   expect(project(next.state)).toEqual(after);
   const other=q.options[1].steps[0];
   if(other?.kind!=="recordReply")throw Error("Missing recorded reply");

@@ -94,9 +94,9 @@ function run(seed,desired,foreignProbe=false,shieldPolicy="decline",takeProbe=fa
     if(neg.some(n=>n.name===name))return;
     const x=structuredClone(next);mutate(x);if(direct)assert.equal(comparisonMatches(before,x,command(a))&&recordMatches(before,x,command(a)),false,name);assert.throws(()=>certify(before,x,command(a)));neg.push({name,at:i,revision:before.revision,next:x});
   }
-  if(next.pilot.tag==="qianShield"){
+  if(next.pilot.tag==="recordLoss"){
     witness("suppressed-offer",x=>{x.pilot.silenced=[...(x.pilot.silenced??[]),x.actor];});
-    witness("offer-without-loss",x=>{x.pilot.qianLoss=x.pilot.qianLoss.filter(l=>l.turn!==x.turn);});
+    witness("offer-without-loss",x=>{x.pilot.discardLosses=x.pilot.discardLosses.filter(l=>l.turn!==x.turn);});
   }
   if(shieldMenu){
    const receipt=m.state.recordJournal?.grant,grants=next.people.flatMap((p,i)=>p.edits.filter(x=>x.kind===10).map(x=>({seat:i,value:x.value})));
@@ -112,31 +112,31 @@ function run(seed,desired,foreignProbe=false,shieldPolicy="decline",takeProbe=fa
     witness("missing-shield-edit",x=>{x.people[shieldTarget].edits=x.people[shieldTarget].edits.filter(e=>e.kind!==10);},false);
     witness("wrong-shield-seat",x=>{x.people[shieldTarget].edits=x.people[shieldTarget].edits.filter(e=>e.kind!==10);x.people[q.actor].edits.push({kind:10,value:1});x.people[q.actor].status.shield++;},false);
    }
-   witness("wrong-shield-receipt-target",x=>{x.pilot.qianShieldReceipt[0].target=receipt.target===0?1:0;});
-   witness("missing-shield-receipt",x=>{x.pilot.qianShieldReceipt=[];});
-   witness("shield-choice-not-closed",x=>{x.pilot.qianDoneTurn=0;});
+   witness("wrong-shield-receipt-target",x=>{x.pilot.shieldGrants[0].target=receipt.target===0?1:0;});
+   witness("missing-shield-receipt",x=>{x.pilot.shieldGrants=[];});
+   witness("shield-choice-not-closed",x=>{x.pilot.lossDoneTurn=0;});
    shields.push({at:i,turn:g.turn.number,owner:q.actor,target:shieldTarget,cues:cue.length,lossKinds:g.recordJournal?.losses.filter(x=>x.turn===g.turn.number&&x.owner===q.actor).map(x=>x.kind)});
   }
   for(const loss of (m.state.recordJournal?.losses??[]).slice(g.recordJournal?.losses?.length??0)){
    const actual=events.find(e=>e.seq===loss.seq);assert.ok(actual&&actual.type===loss.kind&&actual.actor===loss.actor&&actual.card===loss.card);
    if(loss.kind==="take"){assert.equal(actual.target,loss.owner);assert.equal(actual.obtain,false);
     if(loss.actor!==loss.owner){
-     witness("take-fabricated-own-discard",x=>{x.pilot.qianLoss.find(r=>r.seq===loss.seq).kind="discard";});
-     witness("take-wrong-discarder",x=>{x.pilot.qianLoss.find(r=>r.seq===loss.seq).actor=x.people.length;});
-     witness("take-wrong-owner-turn",x=>{x.pilot.qianLoss.find(r=>r.seq===loss.seq).turn=x.turn+1;});
+     witness("take-fabricated-own-discard",x=>{x.pilot.discardLosses.find(r=>r.seq===loss.seq).kind="discard";});
+     witness("take-wrong-discarder",x=>{x.pilot.discardLosses.find(r=>r.seq===loss.seq).actor=x.people.length;});
+     witness("take-wrong-owner-turn",x=>{x.pilot.discardLosses.find(r=>r.seq===loss.seq).turn=x.turn+1;});
     }
    }else assert.equal(loss.actor,loss.owner);
   }
-  if(i===0)witness("foreign-draft-ward",x=>x.pilot.qianWards=[{owner:0,source:1,opened:0}]);
+  if(i===0)witness("foreign-draft-ward",x=>x.pilot.sourceWards=[{owner:0,source:1,opened:0}]);
   if(tag==="target"&&a.index===q.options.length-1){
    assert.equal(m.state.comparison?.pending,undefined);assert.ok(!m.state.turn.flags.includes(key));assert.equal(next.transfers.length,0);
    assert.ok(!events.some(e=>e.origin?.versionKey===version&&e.origin?.branchId==="compare"));
-   witness("cancel-fabricated-ward",x=>x.pilot.qianWards.push({owner:q.actor,source:(q.actor+1)%g.players.length,opened:g.turn.number}));
+   witness("cancel-fabricated-ward",x=>x.pilot.sourceWards.push({owner:q.actor,source:(q.actor+1)%g.players.length,opened:g.turn.number}));
   }
   if(tag==="owner"){
    assert.equal(m.state.comparison?.pending.first,planned.a);assert.equal(next.transfers.length,0);
    assert.ok(!events.some(e=>e.type==="reveal")," first choice must not reveal");
-   witness("wrong-sealed-card",x=>x.pilot.qianPending[0].first=planned.b+1);
+   witness("wrong-sealed-card",x=>x.pilot.comparison2Pending[0].first=planned.b+1);
   }
   if(tag==="peer"){
    assert.deepEqual(m.state.comparison?.outcome.cards,[planned.a,planned.b]);outcome=m.state.comparison?.outcome;
@@ -156,18 +156,18 @@ function run(seed,desired,foreignProbe=false,shieldPolicy="decline",takeProbe=fa
     assert.ok(!(m.state.recordJournal?.losses??[]).slice(g.recordJournal?.losses?.length??0).some(x=>x.card===planned.a||x.card===planned.b),"comparison cards are not discard");
    }
    assert.ok(!events.some(e=>e.type==="damage"&&e.actor===planned.target&&e.source===planned.owner),"Qian does not copy Yang winner damage");
-   witness("wrong-result",x=>x.pilot.qianResults[0].winner=outcome.winner===null?1:0);
-   witness("wrong-rank",x=>x.pilot.qianResults[0].ranks[0]++);
+   witness("wrong-result",x=>x.pilot.comparison2Results[0].winner=outcome.winner===null?1:0);
+   witness("wrong-rank",x=>x.pilot.comparison2Results[0].ranks[0]++);
    witness("wrong-physical",x=>x.transfers[0].src=3+4*planned.target);
    if(desired==="win"){
-    witness("wrong-ward-source",x=>x.pilot.qianWards[0].source=(planned.target+1)%g.players.length);
-    witness("omit-ward",x=>x.pilot.qianWards=[]);
+    witness("wrong-ward-source",x=>x.pilot.sourceWards[0].source=(planned.target+1)%g.players.length);
+    witness("omit-ward",x=>x.pilot.sourceWards=[]);
     witness("grant-on-compare",x=>{x.people[planned.target].edits.push({kind:10,value:1});x.people[planned.target].status.shield++;},false);
    }else{
-    witness("wrong-random-card",x=>x.pilot.qianDiscard[0].card=planned.a);
-    witness("wrong-random-seed",x=>x.pilot.qianDiscard[0].rngAfter=(x.pilot.qianDiscard[0].rngAfter+1)>>>0);
-    witness("comparison-fake-discard",x=>{const r=x.pilot.qianLoss.at(-1);r.card=planned.a;r.index=0;});
-    witness("missing-real-discard",x=>x.pilot.qianLoss=x.pilot.qianLoss.slice(0,-1));
+    witness("wrong-random-card",x=>x.pilot.sampledDiscards[0].card=planned.a);
+    witness("wrong-random-seed",x=>x.pilot.sampledDiscards[0].rngAfter=(x.pilot.sampledDiscards[0].rngAfter+1)>>>0);
+    witness("comparison-fake-discard",x=>{const r=x.pilot.discardLosses.at(-1);r.card=planned.a;r.index=0;});
+    witness("missing-real-discard",x=>x.pilot.discardLosses=x.pilot.discardLosses.slice(0,-1));
    }
    compareAt=i;compareTurn=g.turn.number;done=true;
   }
@@ -176,15 +176,15 @@ function run(seed,desired,foreignProbe=false,shieldPolicy="decline",takeProbe=fa
    assert.ok(events.some(e=>e.type==="skill"&&e.actor===hit.owner&&e.origin?.versionKey===version&&e.origin.branchId==="prevent"));
    assert.ok(!events.some(e=>e.type==="damage"&&e.actor===hit.owner&&e.source===hit.source),"protected source damage not committed");
    const recovered=restore(mode,encode(m));assert.deepEqual(recovered.state,m.state);
-   witness("wrong-prevent-source",x=>x.pilot.qianPrevented[0].source=(hit.source+1)%g.players.length);
-   witness("late-prevention",x=>x.pilot.qianPrevented[0].turn=next.turn+1);
+   witness("wrong-prevent-source",x=>x.pilot.prevented[0].source=(hit.source+1)%g.players.length);
+   witness("late-prevention",x=>x.pilot.prevented[0].turn=next.turn+1);
    prevented.push({...hit,at:i});
   }
   for(const w of m.state.comparison?.expired??[]){
    assert.equal(w.owner,planned.owner);assert.equal(w.source,planned.target);assert.ok(w.closed>w.opened);
    assert.ok(!m.state.comparison?.wards.some(x=>x.owner===w.owner&&x.source===w.source));
-   witness("omit-expiry",x=>x.pilot.qianExpired=[]);
-   witness("extend-expired-ward",x=>x.pilot.qianWards.push({owner:w.owner,source:w.source,opened:w.opened}));expired.push({...w,at:i});
+   witness("omit-expiry",x=>x.pilot.expiredWards=[]);
+   witness("extend-expired-ward",x=>x.pilot.sourceWards.push({owner:w.owner,source:w.source,opened:w.opened}));expired.push({...w,at:i});
   }
   if(done&&desired==="win")for(const e of events.filter(e=>e.type==="damage"&&e.actor===planned.owner)){
     if(e.source!==planned.target&&g.comparison?.wards?.some(w=>w.owner===planned.owner&&w.source===planned.target))foreignDamage.push({at:i,source:e.source,amount:e.amount});

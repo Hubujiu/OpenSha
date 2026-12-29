@@ -350,7 +350,7 @@ export function validIntent(s: Frame, c: Command) {
   if (!p) return false;
   if (c.kind === 1) return activate(s,p,c.name);
   if (!material(s,p,c)) return false;
-  const ban=s.pilot.daiBan;
+  const ban=s.pilot.materialBan;
   if((c.kind===2||c.kind===6)&&ban.length===2&&ban[0]===s.actor){
     const gate=interceptAt("prepare",s.people[s.owner]?.general);
     if(!gate||!gateAllows(gate.body[4][3],c.kind===2?"play":"respond",ban[1]===0,c.costs.map(id=>catalog[id][2]%2===0)))return false;

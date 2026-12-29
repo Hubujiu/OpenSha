@@ -1,4 +1,5 @@
 import {counterMatches,counterView} from "./atomic/counter-check.ts";
+import {evidenceVersion,completeEvidence} from "./replay-schema.ts";
 import {delayMatches,delayTag,delayView,reuseUse,conversionKind} from "./atomic/delay-check.ts";
 import {seriesView,sequenceMatches} from "./atomic/sequence-check.ts";
 import {loadout} from "./intent.ts";
@@ -130,7 +131,7 @@ export function project(g: Game) {
   const group=setReceipt(first),offerTicket=offerView(g,first),field=fieldView(g,first);
   const transfer=q?.kind==="pick"?transferTicket(first,q.options):undefined;
   const held=suspended(first);
-  const yueDraw=g.stack.find(e=>e.kind==="offer"&&e.stage==="paid"&&offerById(e.id).response==="equipment");
+  const paidOffer=g.stack.find(e=>e.kind==="offer"&&e.stage==="paid"&&offerById(e.id).response==="equipment");
   const interruptions=held?[...g.absorbed??[],held]:g.absorbed;
   const judgment=judgmentTag(g,first);
   const delayPrompt=delayTag(first);
@@ -163,14 +164,14 @@ export function project(g: Game) {
       ...(silenceTarget!=null?{silenceTarget}:{}),
       ...(g.players.some(p=>p.mountedSilence)?{silenced:g.players.flatMap(p=>p.mountedSilence?[p.seat]:[])}:{}),
       ...(g.stack.some(e=>e.kind==="phaseBody"&&e.phase==="prepare")?{awaitingPrepare:true}:{}),
-      ...(yueDraw?.kind==="offer"&&yueDraw.stage==="paid"?{yueGear:yueDraw.card!+1}:{}),
+      ...(paidOffer?.kind==="offer"&&paidOffer.stage==="paid"?{paidEquipment:paidOffer.card!+1}:{}),
       ...(g.awakeningProof?{awakeningProof:g.awakeningProof}:{}),
       ...(interruptions?.length?{interruptions}:{}),
-      yuePending:g.offerCost?[g.offerCost]:[],yueReceipt:g.offerProof?[g.offerProof]:[],
-      yueMenu:endOffer&&q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.card!):[],
-      daiTurn:g.materialGate?.turn??0,daiPaid:(g.materialGate?.paid??-1)+1,
-      daiBan:g.materialGate?.ban?[g.materialGate.ban.target,g.materialGate.ban.black?0:1]:[],
-      daiMenu:first?.kind==="gateReply"&&q?.kind==="pick"?q.options.flatMap(o=>{const e=o.steps[0];return e?.kind==="gateReply"&&e.stage==="pay"?[e.card]:e?.kind==="gateReply"&&e.stage==="target"?[e.target]:[]}):[],
+      offerCosts:g.offerCost?[g.offerCost]:[],offerOutcomes:g.offerProof?[g.offerProof]:[],
+      paymentChoices:endOffer&&q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.card!):[],
+      gateTurn:g.materialGate?.turn??0,gatePaid:(g.materialGate?.paid??-1)+1,
+      materialBan:g.materialGate?.ban?[g.materialGate.ban.target,g.materialGate.ban.black?0:1]:[],
+      gateMenu:first?.kind==="gateReply"&&q?.kind==="pick"?q.options.flatMap(o=>{const e=o.steps[0];return e?.kind==="gateReply"&&e.stage==="pay"?[e.card]:e?.kind==="gateReply"&&e.stage==="target"?[e.target]:[]}):[],
       ...claimView(g,first),...appliedView(g),
       ...recorded.closing,
       stockWindow:stockView(g,first),
@@ -187,7 +188,7 @@ export function project(g: Game) {
       ...comparison.random,
       ...recorded.damage,
       ...comparison.first,
-      tag:endOffer?(endOffer.stage==="pay"?"xiaoguo":"xiaoguo-reply"):first?.kind==="gateReply"?(first.stage==="offer"?"daiOffer":first.stage==="pay"?"daiPay":"daiTarget"):recorded.tag?recorded.tag:comparison.tag?comparison.tag:judgment?judgment:first?.kind==="suit"?suitTag(first):delayPrompt?delayPrompt:first?.kind==="offer" && first.stage==="reply" && offer?.spend==="handSet"?"manJunReply":
+      tag:endOffer?(endOffer.stage==="pay"?"costOffer":"costOffer-reply"):first?.kind==="gateReply"?(first.stage==="offer"?"gateOffer":first.stage==="pay"?"gatePay":"gateTarget"):recorded.tag?recorded.tag:comparison.tag?comparison.tag:judgment?judgment:first?.kind==="suit"?suitTag(first):delayPrompt?delayPrompt:first?.kind==="offer" && first.stage==="reply" && offer?.spend==="handSet"?"manJunReply":
         first?.kind==="phaseCost"?(first.stage==="plan"?"phasePlan":first.stage==="attack"?"phaseAttack":"phaseSettle"):
         first?.kind==="claim"?"claim-"+first.stage:
         first?.kind==="donate" && first.stage==="reveal"?"dengOffer":
@@ -208,6 +209,7 @@ export function project(g: Game) {
       extra:g.useRecord?.window.quota??0,boost:g.useRecord?.window.boost??false,
       banned:g.useRecord?.ban.cards??[],...receiptCards(g),
     },
+    evidenceVersion,
     ...seriesView(g,first),
     ...decisionResult(g),
     atlasRank:g.atlasRank??0,atlasWine:g.turn.atlasWine??0,borrowUse:q?.kind==="borrow",
@@ -302,6 +304,7 @@ function paymentSet(s:Frame,limit:number){
     i=>restricted(s.flags,s.turn,s.actor,catalog[i][1]));
 }
 export function checkFrame(s: Frame) {
+  requireRule(completeEvidence(s),"missing or unsupported replay evidence");
   if(s.receipts.length)requireRule(s.revision>0 && unique(s.receipts.map(r=>r.id)) &&
     s.receipts.every(r=>natural(r.id) && natural(r.kind) && r.kind<=6 && (s.resolving.includes(r.id) ||
       s.people.some(p=>p.delays.some((id,i)=>id===r.id && p.delayKinds[i]===r.kind)))),"inactive conversion");
@@ -675,6 +678,7 @@ function journalLoadouts(s:Frame,t:Frame){
   });
 }
 export function certify(before: Frame, next: Frame, c: Command) {
+  requireRule(completeEvidence(before),"missing or unsupported replay evidence");
   const tag=before.pilot.tag,target=before.pilot.silenceTarget;
   requireRule(installMatches(before,next,c),"equipment grant lifetime");
   requireRule(restrictionMatches(before,next,c),"deferred comparison and turn restriction");
@@ -802,7 +806,7 @@ export function certify(before: Frame, next: Frame, c: Command) {
   }
   checkFrame(next);
   requireRule(delayMatches(before,next,c),"delayed payment, target or virtual attack ledger");
-  requireRule(equipmentMatches(before,next,c),"exact Yue end window, physical cost and exclusive source outcome");
+  requireRule(equipmentMatches(before,next,c),"end window, physical cost and exclusive source outcome");
   requireRule(offerMatches(before,next,c),"Paid selection, response and settlement authority");
   requireRule(rewardMatches(before,next,c),"Recovery and equipment rewards");
   requireRule(reserveMatches(before,next,c),"Reserve choice or history");

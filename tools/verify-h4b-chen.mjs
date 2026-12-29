@@ -1,3 +1,4 @@
+import {completeEvidence,requiredEvidence} from "../engine/replay-schema.ts";
 import {checkJudgmentChoices} from "./choice-controls.mjs";
 // Isolated source experiment, NOT a formal roster or Lean acceptance receipt.
 import assert from "node:assert/strict";
@@ -164,6 +165,14 @@ const elements=["program","cards","targets","paid","retrials","pending","rewards
 const missing=[];
 for(const name of frameNames){
  assert.ok(wire[name],name);
+ assert(completeEvidence(wire[name]));
+ for(const key of ["evidenceVersion",...requiredEvidence]){
+   const frame=structuredClone(wire[name]);
+   const parent=key==="evidenceVersion"?frame:frame.pilot;
+   assert(Object.hasOwn(parent,key));delete parent[key];
+   assert(!completeEvidence(frame));
+   missing.push({label:name+"/"+key,frame});
+ }
  for(const k of refundFields){
    const frame=structuredClone(wire[name]),s=frame.refund;
    assert(Object.hasOwn(s,k));delete s[k];
@@ -202,7 +211,7 @@ for(const name of frameNames){
 }
 for(const k of ["omit-original-pending-zero","swap-wrong-owner","swap-wrong-old-route","swap-omitted","final-owner","reward-amount"])assert.ok(verified.has(k),k);
 const complete=frameNames.map(name=>wire[name]);
-assert.equal(missing.length,complete.length*(keys.length+4+elements.length+delayFields.length+stockFields.length+counterFields.length+1+refundFields.length+1));
+assert.equal(missing.length,complete.length*(keys.length+4+elements.length+delayFields.length+stockFields.length+counterFields.length+1+refundFields.length+1+1+requiredEvidence.length));
 writeFileSync(dir+"/wire.json",JSON.stringify({...wire,complete,missing}));
 for(const k of ["foreign-judgmentPay","foreign-judgmentTarget","foreign-judgmentRetrial","foreign-judgmentStatus",
   "foreign-ledger","status-edit","status-missing","status-owner","status-direction","status-clock","status-repeat",

@@ -22,9 +22,9 @@ function run(seed,policy="accept"){
    for(const p of g.players.filter(p=>p.seat!==dai.seat&&p.life!=="dead")){const actual=distance(g,dai.seat,p.seat);const live=g.players.filter(p=>p.life!=="dead").map(p=>p.seat),gap=Math.abs(live.indexOf(p.seat)-live.indexOf(dai.seat));const plain=Math.max(1,Math.min(gap,live.length-gap)+Number(p.equipment.defensive!=null)-Number(dai.equipment.offensive!=null));if(actual<plain&&!ride.some(x=>x.seat===p.seat))ride.push({at:g.revision,seat:p.seat,actual,plain});}
   }
   if(g.draft&&draft>=0)a=v.actions[draft];
-  else if(tag==="daiOffer"){
+  else if(tag==="gateOffer"){
    offers++;a=v.actions[policy==="decline"?1:0];if(policy==="decline")declined++;
-  }else if(tag==="daiPay"){
+  }else if(tag==="gatePay"){
    const prefer=g.players.find(p=>p.seat!==q.actor&&p.role!==dai.role&&p.life==="alive"&&p.hand.some(i=>g.scenario.cards[i].name==="闪"));
    const opts=q.options.map(o=>o.card);let ix=0;
    const desired=policy==="black"?true:policy==="red"?false:null;
@@ -32,7 +32,7 @@ function run(seed,policy="accept"){
    if(desired!==null){const at=opts.findIndex(i=>isBlack(g.scenario.cards[i])===desired);if(at>=0)ix=at;}
    else if(prefer&&policy!=="mount"){const dodge=prefer.hand.find(i=>g.scenario.cards[i].name==="闪"),same=opts.findIndex(i=>isBlack(g.scenario.cards[i])===isBlack(g.scenario.cards[dodge]));if(same>=0)ix=same;}
    a=v.actions[ix];
-  } else if(tag==="daiTarget"){
+  } else if(tag==="gateTarget"){
    const black=isBlack(g.scenario.cards[g.materialGate.paid]);const opts=q.options.map(o=>o.target);
    let ix=opts.findIndex(i=>g.players[i].hand.some(id=>g.scenario.cards[id].name==="闪"&&isBlack(g.scenario.cards[id])===black));if(ix<0)ix=0;
    a=v.actions[ix];
@@ -51,7 +51,7 @@ function run(seed,policy="accept"){
    }
    a??=chooseBotAction(v);
   }
-  if(tag.startsWith("dai")){
+  if(tag.startsWith("gate")){
    for(const p of g.players.filter(x=>x.seat!==q.actor)){const view=perspective(g,p.seat);assert.equal(view.actions.length,0);assert.equal(view.prompt.options.length,0);}
    for(const x of [{...a,at:a.at-1},{...a,actor:(a.actor+1)%g.players.length},{...a,index:9999}]){const r=trySubmit(m,x);assert.equal(r.accepted,false);assert.equal(encode(r.match),encode(m));}
    const restored=restore(mode,encode(m));assert.equal(encode(restored),encode(m));restores++;assert.equal(encode(submit(restored,a)),encode(submit(m,a)));assert.deepEqual(project(m.state),before,"previous true match projection is unchanged after branch");
@@ -59,12 +59,12 @@ function run(seed,policy="accept"){
   const n=submit(m,a),after=project(n.state),cmd=command(a);assert.ok(gateMatches(before,after,cmd));trace.moves.push({action:cmd,next:after});
   const cues=n.state.events.filter(e=>e.seq>g.sequence&&e.type==="skill"&&e.origin?.versionKey===version);
   for(const e of cues){assert.equal(e.origin.sourceId,"printed");if(e.origin.branchId==="ride"){assert.equal(e.origin.skillId,"sk-4778");rideCues++;}else{assert.equal(e.origin.branchId,"ambush");assert.equal(e.origin.skillId,"sk-4780");ambushCues++;}}
-  if(tag==="daiOffer")assert.equal(cues.filter(e=>e.origin.branchId==="ambush").length,a.index===0?1:0);
+  if(tag==="gateOffer")assert.equal(cues.filter(e=>e.origin.branchId==="ambush").length,a.index===0?1:0);
   else assert.equal(cues.filter(e=>e.origin.branchId==="ambush").length,0);
-  if(tag==="daiOffer"&&a.index===0&&after.pilot.tag==="daiPay")corrupt("omit-draw",before,after,cmd,t=>{t.transfers=t.transfers.filter(m=>!(m.src===0&&m.dst===3+4*g.turn.seat));});
-  if(tag==="daiPay"){paid.push({at:g.revision,card:q.options[a.index].card,paid:after.pilot.daiPaid,source:g.players[q.actor].hand.includes(q.options[a.index].card)?"hand":g.players[q.actor].equipment.offensive===q.options[a.index].card?"offensive":"gear"});if(after.pilot.tag==="daiTarget"){corrupt("wrong-payment",before,after,cmd,t=>t.pilot.daiPaid=0);corrupt("wrong-target-menu",before,after,cmd,t=>t.pilot.daiMenu=[]);if(paid.at(-1).source==="offensive"){assert.ok(!after.people[g.turn.seat].slots.includes("offensive"));corrupt("mount-wrong-distance-menu",before,after,cmd,t=>{t.pilot.daiMenu.push(t.owner);t.count++;});}}}
-  if(tag==="daiTarget"&&after.pilot.daiBan.length){targets.push({at:g.revision,turn:g.turn.number,card:g.materialGate.paid,ban:after.pilot.daiBan});corrupt("wrong-colour",before,after,cmd,t=>t.pilot.daiBan[1]=1-t.pilot.daiBan[1]);corrupt("wrong-target",before,after,cmd,t=>t.pilot.daiBan[0]=g.turn.seat);corrupt("omitted-ban",before,after,cmd,t=>t.pilot.daiBan=[]);}
-  if(before.pilot.daiBan.length&&before.turn!==after.turn){expired++;assert.deepEqual(after.pilot.daiBan,[]);}
+  if(tag==="gateOffer"&&a.index===0&&after.pilot.tag==="gatePay")corrupt("omit-draw",before,after,cmd,t=>{t.transfers=t.transfers.filter(m=>!(m.src===0&&m.dst===3+4*g.turn.seat));});
+  if(tag==="gatePay"){paid.push({at:g.revision,card:q.options[a.index].card,paid:after.pilot.gatePaid,source:g.players[q.actor].hand.includes(q.options[a.index].card)?"hand":g.players[q.actor].equipment.offensive===q.options[a.index].card?"offensive":"gear"});if(after.pilot.tag==="gateTarget"){corrupt("wrong-payment",before,after,cmd,t=>t.pilot.gatePaid=0);corrupt("wrong-target-menu",before,after,cmd,t=>t.pilot.gateMenu=[]);if(paid.at(-1).source==="offensive"){assert.ok(!after.people[g.turn.seat].slots.includes("offensive"));corrupt("mount-wrong-distance-menu",before,after,cmd,t=>{t.pilot.gateMenu.push(t.owner);t.count++;});}}}
+  if(tag==="gateTarget"&&after.pilot.materialBan.length){targets.push({at:g.revision,turn:g.turn.number,card:g.materialGate.paid,ban:after.pilot.materialBan});corrupt("wrong-colour",before,after,cmd,t=>t.pilot.materialBan[1]=1-t.pilot.materialBan[1]);corrupt("wrong-target",before,after,cmd,t=>t.pilot.materialBan[0]=g.turn.seat);corrupt("omitted-ban",before,after,cmd,t=>t.pilot.materialBan=[]);}
+  if(before.pilot.materialBan.length&&before.turn!==after.turn){expired++;assert.deepEqual(after.pilot.materialBan,[]);}
   m=n;
  }
  assert.ok(m.state.result);if(offers){assert.equal(rideCues,1);assert.equal(ambushCues,offers-declined);}assert.equal(encode(restore(mode,encode(m))),encode(m));const skill=m.state.events.filter(e=>e.type==="skill"&&e.origin?.versionKey===version);
