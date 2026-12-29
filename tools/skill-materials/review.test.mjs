@@ -284,3 +284,38 @@ test('the payment correction reuses only exact clauses whose selected terms all 
   assert.equal(stale.reusedPayments,0);
   assert.equal(stale.missing[0].reason,'pending');
 });
+
+test('skill grants and modifications are not marker changes or card names',()=>{
+  const keys=text=>input(1,text).terms.map(t=>t.scope+'.'+t.key);
+  const granted=keys('【已发动】若你已受伤，你获得技能“甲”且修改技能“乙”。');
+  for(const k of ['atom.skill.acquire','atom.skill.modify','atom.usage.spent','state.history','state.health'])
+    assert(granted.includes(k),k);
+  assert(!granted.includes('atom.mark.write')&&!granted.includes('condition.face'));
+  const withCard=keys('【已发动】你获得一张【杀】。');
+  assert(withCard.includes('condition.face'));
+  assert(!keys('移去该“访客”。').some(k=>['atom.mark.write','cost.mark'].includes(k)));
+  assert(keys('获得技能“甲”后获得一枚“乙”标记。').includes('atom.mark.write'));
+});
+
+test('a removed marker candidate can be replayed only if the model rejected it', async t=>{
+  const {priorMark}=await import('./evidence.mjs');
+  const row=input(1,'获得技能“新技能”。');
+  const old=priorMark(row);
+  const mark=old.terms.findIndex(t=>t.scope==='atom'&&t.key==='mark.write');
+  assert(mark>=0);
+  const work=dir(t);
+  const prior=await review([old],{work,send:true,transport:async body=>{
+    const reply=mock(body);
+    reply.result.rows[0].use=reply.result.rows[0].use.filter(n=>n!==mark);
+    return reply;
+  }});
+  const next=await review([row],{work});
+  assert.equal(next.reusedMarks,1);
+  assert.equal(next.requests,0);
+  assert.deepEqual(next.analyzed,prior.analyzed);
+  const different=dir(t);
+  await review([old],{work:different,send:true,transport:mock});
+  const stale=await review([row],{work:different});
+  assert.equal(stale.reusedMarks,0);
+  assert.equal(stale.missing[0].reason,'pending');
+});

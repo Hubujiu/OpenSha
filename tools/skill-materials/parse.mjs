@@ -24,10 +24,12 @@ export const capabilityPatterns = [
   ['health.lose', /失去.{0,12}体力/],
   ['health.recover', /回复.{0,12}体力|恢复.{0,12}体力/],
   ['health.max', /体力上限/],
-  ['mark.write', /标记|移去.{0,10}[“「]|获得.{0,10}[“「]/],
+  // A quoted skill name or a borrowed character card is not a marker.
+  ['mark.write', /标记|移去(?!(?:该|另一张)[“「]访客[”」]).{0,10}[“「]|获得(?!技能[“「]|(?:一个)?[“「][^”」]{1,20}[”」](?:中包含的)?技能).{0,10}[“「]/],
   ['skill.acquire', /获得(?![“「][^”」]{1,16}[”」]标记)(?:.{0,40}(技能|技)|[“「])/],
   ['skill.disable', /失去.{0,40}技能|技能失效|非锁定技.{0,10}(?:无效|失效)/],
   ['rule.modify', /不能|不计入|无距离限制|无次数限制|无视/],
+  ['usage.spent', /【已发动】/],
   ['usage.limit', /限.{0,5}次|限定技|次数/],
   ['phase.control', /跳过|执行.{0,12}阶段|阶段结束|结束此阶段/],
   ['turn.interrupt', /结束(?:此|当前|本|其|该角色的|对手的)回合|(?:令|使).{0,8}回合立即结束/],
@@ -62,7 +64,7 @@ export const capabilityPatterns = [
   ['skill.virtual', /视为拥有.{0,12}(?:技能|主公技)/],
   ['card.introduce', /游戏外|洗入牌堆|加入游戏|置入游戏/],
   ['equipment.virtual', /视为.{0,15}(?:装备|拥有防具|拥有武器)|如同装备/],
-  ['skill.modify', /你令本局[“「].{1,24}[”」].{0,12}(?:添加|减少)|你(?:执行|发动)?[“「].{1,24}[”」].{0,28}(?:预测|改为|张数[+-])/],
+  ['skill.modify', /修改(?:技能)?[“「]|你令本局[“「].{1,24}[”」].{0,12}(?:添加|减少)|你(?:执行|发动)?[“「].{1,24}[”」].{0,28}(?:预测|改为|张数[+-])/],
   ['relation.ally', /在场且与你阵营一致|全场友(?:势力)?武将数/],
   ['choice.predict', /可预测的牌数|预测.{0,10}的结果/],
   ['card.repeatResolution', /额外结算|多结算一次|再次结算|结算两次/],
@@ -208,7 +210,7 @@ function reviewedGeneral(page, source) {
 }
 
 export const referenceRevisions = new Map([
-  [17530, [40733, '眩惑武将']],
+  [16985, [41474, '其他角色']], [17530, [40733, '眩惑武将']],
   [17362, [39992, '魏势力武将']], [17366, [40000, '蜀势力武将']], [17367, [40001, '吴势力武将']], [17368, [40553, '群势力武将']],
 ]);
 
@@ -229,17 +231,22 @@ export function parseGeneral(page) {
   const solo = source.pageId === 2862 && source.revisionId === 34824 && source.title === '牛金' &&
     args['武将名'] === source.title && modes.length === 1 && modes[0] === '1V1' && !!args['1V1获取方式'];
   const reference = referenceRevisions.get(source.pageId);
-  const holder = reference?.[0] === source.revisionId && reference[1] === source.title &&
-    args['武将名'] === source.title && modes.length === 1 && modes[0] === '国战' &&
+  const reviewed = reference?.[0] === source.revisionId && reference[1] === source.title && args['武将名'] === source.title;
+  // The generic recipient page has an explicit package field, but its
+  // only value is “无”. Check the declaration as well as its page identity.
+  const tool = reviewed && source.pageId === 16985 && args['经典获取方式'] === '不是真的武将，只是一个工具页面' &&
+    modes.length === 2 && modes[0] === '身份' && modes[1] === '欢乐' && args['武将包'] === '无' && !nationalPacks.length;
+  const holder = tool || reviewed && source.pageId !== 16985 && modes.length === 1 && modes[0] === '国战' &&
     (source.pageId === 17530 ?
       args['国战获取方式']?.startsWith('仅用于记录{{头像|武将|小|界法正|国战}}的眩惑技能表') :
       args['国战获取方式'] === '不是武将，只是一个存放的页面');
+  if (!holder && (reference || packs.includes('无'))) issues.push('unverified-reference-page');
   if (!packs.length && !nationalPacks.length && !solo && !holder) issues.push('missing-package');
   return {
     id: `biligame-msgs:general:${page.pageid}`,
     name: plain(args['武将名']) || page.title,
     packs, nationalPacks, factions: list(args['势力']), modes,
-    source, ...(repair ? {repair} : {}), ...(solo ? {classificationEvidence: 'solo-acquisition'} : {}),
+    source, ...(repair ? {repair} : {}), ...(solo ? {classificationEvidence: 'solo-acquisition'} : tool ? {classificationEvidence: 'recipient-page'} : {}),
     inclusion: excluded.length || excludedCategories.length ? 'excluded' : issues.length ? 'unresolved' : holder ? 'reference' : 'included',
     exclusionReasons: [...excluded, ...excludedCategories], issues,
   };

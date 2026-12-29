@@ -1,6 +1,6 @@
 import {closeSync,existsSync,mkdirSync,openSync,readFileSync,readdirSync,renameSync,unlinkSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
-import {priorPayment,auditFlags,fingerprint,projected,validateDecision,unavailable} from './evidence.mjs';
+import {priorPayment,priorMark,auditFlags,fingerprint,projected,validateDecision,unavailable} from './evidence.mjs';
 
 export const model='gpt-4.1-mini-2025-04-14';
 const instructions=[
@@ -163,10 +163,13 @@ export async function review(rows,options){
     const previous=new Map();
     for(const [k,row] of byKey){
       if(approved.has(k)||blocked.has(k)||invalid.has(k))continue;
-      const old=priorPayment(row);
-      if(old)for(const v of [policy,pilotPolicy])previous.set(cacheKey(old,v),{k,old,row});
+      const mark=priorMark(row);
+      const variants=[[priorPayment(row),false],[mark,true],[mark&&priorPayment(mark),true]];
+      for(const [old,hasMark] of variants){
+        if(old)for(const v of [policy,pilotPolicy])previous.set(cacheKey(old,v),{k,old,row,hasMark});
+      }
     }
-    let reusedPayments=0;
+    let reusedPayments=0,reusedMarks=0;
     for(const batch of batches){
       if(batch.state!=='valid'||![policy,pilotPolicy].includes(batch.policy))continue;
       for(const [i,hash] of batch.keys.entries()){
@@ -177,7 +180,7 @@ export async function review(rows,options){
         if(use.includes(-1))continue;
         approved.set(k,validateDecision(row,{use,flags:answer.flags}));
         policies.add(batch.policy);
-        reusedPayments++;
+        if(hit.hasMark)reusedMarks++;else reusedPayments++;
       }
     }
     const pending=()=>[...byKey.keys()].filter(k=>!approved.has(k)&&!blocked.has(k)&&!invalid.has(k));
@@ -247,7 +250,7 @@ export async function review(rows,options){
       if(approved.has(k))analyzed.push(projected(row,approved.get(k)));
       else missing.push({id:row.skill.id,reason:blocked.has(k)?'uncertain':invalid.has(k)?'invalid':'pending'});
     }
-    return {policy,policies:[...policies].sort(),model,requests,reusedPayments,chargedMicros:charged,stopped,uniqueInputs:byKey.size,
+    return {policy,policies:[...policies].sort(),model,requests,reusedPayments,reusedMarks,chargedMicros:charged,stopped,uniqueInputs:byKey.size,
       analyzed,missing,admission:'material-only',reviewStatus:'unreviewed'};
   }finally{unlinkSync(latch);}
 }

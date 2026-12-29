@@ -605,3 +605,35 @@ test('visitor replenishment and borrowing skills have distinct sources and witne
   const tags=mechanismRequirements('根据势力获得一个技能（你已有的技能除外）。').capabilityTags;
   assert(tags.includes('skill.acquireByFaction')&&tags.includes('skill.acquireMissing'));
 });
+
+test('the recipient listed under 无 remains material but cannot satisfy a playable general',async()=>{
+  const text='{{武将|武将名=其他角色|武将包=无|出现模式=身份,欢乐|经典获取方式=不是真的武将，只是一个工具页面}}';
+  const p=page(16985,'其他角色',text);
+  assert.equal(parseGeneral(p).inclusion,'unresolved');
+  p.revisions[0].revid=41474;
+  assert.equal(parseGeneral(p).inclusion,'reference');
+  for(const changed of [text.replace('欢乐','国战'),text.replace('无','标准包'),text.replace('工具页面','样本')]){
+    const edited=page(16985,'其他角色',changed);
+    edited.revisions[0].revid=41474;
+    assert.equal(parseGeneral(edited).inclusion,'unresolved');
+  }
+  const attached=page(4,'共享技能','{{技能/武将|技能名=共享|所属武将=其他角色|经典技能描述=摸一张牌。}}');
+  const snapshot=buildSnapshot({generalPages:[general,p],skillPages:[attached],
+    inventories:[{...inventories[0],expected:2,enumerated:2},inventories[1]]});
+  const {counts}=snapshot.manifest;
+  assert.equal(counts.generalsParsed,2);
+  assert.equal(counts.includedGenerals,1);
+  assert.equal(counts.generalsWithSkills,0);
+  assert.equal(counts.referencePages,1);
+  assert.equal(counts.referenceVariants,1);
+  assert.equal(snapshot.skills[0].ownerType,'reference');
+  assert.equal(snapshot.manifest.status,'incomplete');
+  const dir=await mkdtemp(join(tmpdir(),'material-recipient-'));
+  try {
+    await saveSnapshot(dir,snapshot);
+    assert.equal((await verifySnapshot(dir)).counts.referenceVariants,1);
+    snapshot.generals.find(g=>g.source.pageId===16985).inclusion='included';
+    await saveSnapshot(dir,snapshot);
+    await assert.rejects(verifySnapshot(dir),/Reference page counted/);
+  }finally{await rm(dir,{recursive:true,force:true});}
+});

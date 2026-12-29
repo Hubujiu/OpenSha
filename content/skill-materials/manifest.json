@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "source": "biligame-msgs",
-  "fetchedAt": "2026-12-29T01:20:06.148Z",
+  "fetchedAt": "2026-12-29T01:40:06.380Z",
   "indexSource": {
     "site": "biligame-msgs",
     "pageId": 93,
@@ -50,24 +50,24 @@
   "counts": {
     "generalPagesFetched": 771,
     "generalsParsed": 771,
-    "includedGenerals": 698,
+    "includedGenerals": 697,
     "excludedGenerals": 68,
     "unresolvedGenerals": 0,
-    "referencePages": 5,
-    "referencesWithSkills": 1,
-    "referenceVariants": 6,
+    "referencePages": 6,
+    "referencesWithSkills": 2,
+    "referenceVariants": 26,
     "linkedVariants": 9,
-    "skillPagesFetched": 1600,
-    "skillPagesParsed": 1600,
-    "ruleBearingPages": 1420,
-    "excludedSkillPages": 157,
+    "skillPagesFetched": 1650,
+    "skillPagesParsed": 1650,
+    "ruleBearingPages": 1467,
+    "excludedSkillPages": 160,
     "ancillaryPages": 17,
-    "inheritedVariants": 204,
-    "skillVariants": 2398,
-    "generalsWithSkills": 681,
+    "inheritedVariants": 213,
+    "skillVariants": 2471,
+    "generalsWithSkills": 683,
     "unlinkedSkillPages": 6,
     "unlinkedVariants": 8,
-    "totalVariants": 2406
+    "totalVariants": 2479
   },
   "ancillaryPages": [
     {
@@ -2505,93 +2505,136 @@
       "generalIds": [
         "biligame-msgs:general:16701"
       ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 15560,
+        "title": "凿险/势邓艾（峥嵘）",
+        "revisionId": 43272,
+        "revisionTimestamp": "2026-12-25T08:09:49Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%87%BF%E9%99%A9/%E5%8A%BF%E9%82%93%E8%89%BE%EF%BC%88%E5%B3%A5%E5%B5%98%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43272"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16113"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16452,
+        "title": "仗势",
+        "revisionId": 43232,
+        "revisionTimestamp": "2026-12-25T08:05:18Z",
+        "url": "https://wiki.biligame.com/msgs/%E4%BB%97%E5%8A%BF",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43232"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16415"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16480,
+        "title": "瘴临",
+        "revisionId": 43362,
+        "revisionTimestamp": "2026-12-25T08:26:56Z",
+        "url": "https://wiki.biligame.com/msgs/%E7%98%B4%E4%B8%B4",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43362"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16419"
+      ]
     }
   ],
   "capabilityCounts": {
-    "card.draw": 832,
-    "card.move": 824,
-    "card.discard": 775,
-    "card.viewAs": 213,
-    "card.use": 941,
-    "card.respond": 269,
-    "card.reveal": 172,
-    "card.inspect": 84,
-    "card.deckOrder": 123,
-    "card.search": 164,
+    "card.draw": 869,
+    "card.move": 853,
+    "card.discard": 811,
+    "card.viewAs": 226,
+    "card.use": 978,
+    "card.respond": 288,
+    "card.reveal": 178,
+    "card.inspect": 85,
+    "card.deckOrder": 127,
+    "card.search": 168,
     "card.classify": 27,
-    "health.damage": 748,
-    "health.lose": 193,
-    "health.recover": 228,
-    "health.max": 163,
-    "mark.write": 399,
-    "skill.acquire": 170,
-    "skill.disable": 83,
-    "rule.modify": 328,
-    "usage.limit": 811,
-    "phase.control": 160,
+    "health.damage": 771,
+    "health.lose": 204,
+    "health.recover": 238,
+    "health.max": 169,
+    "mark.write": 344,
+    "skill.acquire": 178,
+    "skill.disable": 88,
+    "rule.modify": 338,
+    "usage.spent": 19,
+    "usage.limit": 842,
+    "phase.control": 167,
     "turn.interrupt": 1,
     "turn.extra": 41,
-    "event.cancel": 134,
-    "event.replace": 124,
-    "choice.request": 1914,
+    "event.cancel": 136,
+    "event.replace": 127,
+    "choice.request": 1971,
     "choice.simultaneous": 26,
     "response.delegate": 40,
-    "judgement.resolve": 107,
+    "judgement.resolve": 108,
     "judgement.replace": 4,
-    "contest.pindian": 65,
-    "status.chain": 50,
+    "contest.pindian": 67,
+    "status.chain": 51,
     "status.turnOver": 51,
-    "relation.distance": 339,
+    "relation.distance": 356,
     "relation.seat": 10,
     "character.transform": 2,
-    "mission.state": 90,
-    "history.query": 156,
+    "mission.state": 92,
+    "history.query": 164,
     "zone.disableJudgement": 3,
     "zone.disableEquipment": 4,
     "card.blockHand": 3,
     "rule.ignoreArmor": 9,
-    "rule.unlimitedDistance": 81,
-    "usage.increase": 22,
+    "rule.unlimitedDistance": 84,
+    "usage.increase": 24,
     "rule.unlimitedTarget": 5,
     "equipment.slot": 22,
     "card.remove": 8,
     "card.relabel": 21,
-    "query.handLimit": 126,
+    "query.handLimit": 129,
     "query.wounded": 1,
     "skill.virtual": 31,
     "card.introduce": 23,
     "equipment.virtual": 8,
-    "skill.modify": 6,
+    "skill.modify": 18,
     "relation.ally": 10,
     "choice.predict": 2,
     "card.repeatResolution": 6,
-    "card.gainNamed": 15,
+    "card.gainNamed": 16,
     "damage.adjustChain": 3,
     "health.set": 23,
     "character.removeDeputy": 4,
     "status.restore": 10,
-    "query.forceRange": 5,
+    "query.forceRange": 7,
     "choice.requireWhen": 1,
     "query.factionSize": 4,
-    "query.matchFaction": 37,
-    "query.population": 22,
+    "query.matchFaction": 38,
+    "query.population": 23,
     "query.handSum": 1,
     "query.halfDown": 7,
     "card.distributeDiscard": 1,
-    "relation.addDistance": 56,
+    "relation.addDistance": 57,
     "query.rangeCount": 4,
     "target.excludePrevious": 1,
     "phase.skipOverlap": 1,
     "choice.optionSubset": 1,
-    "response.forbid": 47,
+    "response.forbid": 49,
     "card.gainDamage": 1,
     "card.takeEach": 2,
-    "usage.firstCard": 1,
+    "usage.firstCard": 2,
     "card.discardSuit": 3,
-    "card.drawTo": 36,
+    "card.drawTo": 38,
     "card.discardMinimum": 7,
-    "card.attachNamed": 61,
-    "card.drawEqual": 21,
+    "card.attachNamed": 62,
+    "card.drawEqual": 22,
     "card.keepAndDiscard": 2,
     "character.drawReserve": 0,
     "character.replenishReserve": 0,
@@ -2599,7 +2642,7 @@
     "skill.invokeBorrowed": 0,
     "skill.acquireByFaction": 1,
     "skill.acquireMissing": 2,
-    "faction.change": 10
+    "faction.change": 12
   },
   "unlinkedCapabilityCounts": {
     "card.draw": 1,
@@ -2617,10 +2660,11 @@
     "health.lose": 0,
     "health.recover": 0,
     "health.max": 2,
-    "mark.write": 7,
+    "mark.write": 3,
     "skill.acquire": 5,
     "skill.disable": 0,
     "rule.modify": 1,
+    "usage.spent": 0,
     "usage.limit": 2,
     "phase.control": 0,
     "turn.interrupt": 0,
@@ -2769,11 +2813,6 @@
     },
     {
       "stage": "general-coverage",
-      "generalId": "biligame-msgs:general:15394",
-      "message": "No skill material found"
-    },
-    {
-      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:1663",
       "message": "No skill material found"
     },
@@ -2790,16 +2829,6 @@
     {
       "stage": "general-coverage",
       "generalId": "biligame-msgs:general:2596",
-      "message": "No skill material found"
-    },
-    {
-      "stage": "general-coverage",
-      "generalId": "biligame-msgs:general:2611",
-      "message": "No skill material found"
-    },
-    {
-      "stage": "general-coverage",
-      "generalId": "biligame-msgs:general:2712",
       "message": "No skill material found"
     },
     {
@@ -2832,20 +2861,20 @@
   "rights": "Only names, classification, revision references, fingerprints, and independently selected mechanism labels are published. Descriptions, voice lines, artwork, and audio are not redistributed.",
   "artifacts": {
     "generals.json": {
-      "sha256": "960b4fe2612044649d188cc0356c35bd97bf9580d79f001dbc042d511dfd9c09",
-      "bytes": 504038
+      "sha256": "82b94ab248af971685ed2e585f7976fc09df1239e1f61ee0f8b88cc468291bdf",
+      "bytes": 504087
     },
     "skills.json": {
-      "sha256": "d8450eb16fbf0db6a385b34671babf17cafbb197d06e31f0097b4e4fbce371b5",
-      "bytes": 4057349
+      "sha256": "b2b01aca8071053ed6fb8d4565500909969050a28715dd09a131b9273f23306c",
+      "bytes": 4186774
     },
     "unlinked.json": {
-      "sha256": "05fb553f03339285f1e5b3ccd12ad3baf225d7800086b7674e4d81b93e16b646",
-      "bytes": 11142
+      "sha256": "f5165d2a41a092254eeaaf57dbd2074bce687112aa6d1077bab8f5ec8c1a0aba",
+      "bytes": 10982
     },
     "evidence.json": {
-      "sha256": "614153d6f0be6fb01b10836d85f89a104085b59bbbaa48adc0b27d47018b0771",
-      "bytes": 1714934
+      "sha256": "3751e6319044e2a79ddc15c56359797ab2fdca91eaba7202815ce0555acc32ff",
+      "bytes": 1770929
     }
   }
 }

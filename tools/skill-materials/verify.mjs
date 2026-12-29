@@ -29,12 +29,18 @@ export async function verifySnapshot(directory, {requireComplete = false, requir
   for (const general of data.generals) {
     if (!['included','excluded','unresolved','reference'].includes(general.inclusion))
       throw new Error(`Missing general classification: ${general.id}`);
+    const entry = referenceRevisions.get(general.source?.pageId);
     if (general.inclusion === 'reference') {
-      const entry = referenceRevisions.get(general.source?.pageId);
-      if (!entry || entry[0] !== general.source.revisionId || entry[1] !== general.name || general.name !== general.source.title ||
-          general.modes.length !== 1 || general.modes[0] !== '国战')
+      const recipient = general.source?.pageId === 16985;
+      const valid = recipient ?
+        isDeepStrictEqual(general.modes,['身份','欢乐']) && isDeepStrictEqual(general.packs,['无']) &&
+          !general.nationalPacks.length && general.classificationEvidence==='recipient-page' :
+        isDeepStrictEqual(general.modes,['国战']) && !general.packs.length && !general.nationalPacks.length;
+      if (!entry || entry[0] !== general.source.revisionId || entry[1] !== general.name || general.name !== general.source.title || !valid)
         throw new Error(`Unreviewed reference page: ${general.id}`);
     }
+    if (general.inclusion === 'included' && (entry || general.packs.includes('无') || general.classificationEvidence==='recipient-page'))
+      throw new Error('Reference page counted as a playable general: '+general.id);
     if (general.inclusion === 'included' && !general.packs.length && !general.nationalPacks.length &&
         !(general.source?.pageId === 2862 && general.source.revisionId === 34824 && general.name === '牛金' &&
           general.modes.length === 1 && general.modes[0] === '1V1' && general.classificationEvidence === 'solo-acquisition'))
