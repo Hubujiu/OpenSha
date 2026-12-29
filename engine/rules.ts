@@ -1,3 +1,5 @@
+import {replyUse} from "./reply-use.ts";
+import {ruleEdition} from "../content/identity-pool.ts";
 import {exceptionFlag,suitExempt,suitIndex} from "./skill-dsl/reserve-book.ts";
 import {giftLimit} from "./skill-dsl/gift-book.ts";
 import {activeGift} from "./atomic/gifts.ts";
@@ -374,7 +376,7 @@ export function responses(g: Game, q: Prompt,inputs?:readonly Material[]): Actio
     if(q.kind==="evade"&&g.strikes&&denySuit(g,q.attack.strikeId,q.actor,m))return false;
     if((m.materials??[m.card]).some(id=>blockedMaterial(g,q.actor,id)))return false;
     if(["evade","rescue","borrow","counter"].includes(q.kind) && (m.materials??[m.card]).some(id=>suitForbidden(g,g.players[q.actor],id)))return false;
-    if(g.useRecord?.ban.actor===q.actor && (q.kind==="borrow" || q.kind==="counter" || q.kind==="rescue") &&
+    if(g.useRecord?.ban.actor===q.actor && replyUse(ruleEdition(g.scenario),q.kind) &&
       (m.materials??[m.card]).some(id=>g.useRecord!.ban.cards.includes(id)))return false;
     if(g.scenario.training && q.actor===g.turn.lockedHand &&
       (m.materials??[m.card]).some(id=>g.players[q.actor].hand.includes(id)))return false;

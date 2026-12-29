@@ -70,6 +70,8 @@ function defended(g: Game, q: Defense) {
 }
 
 export function helped(g: Game, q: Request) {
+  // The ally supplied its own card, the requester used a virtual dodge.
+  if(q.kind==="evade"&&g.useRecord&&ruleEdition(g.scenario)===1)recordDefense(g,q.attack);
   if (q.kind === "evade" || q.kind === "duel") defended(g, q);
 }
 

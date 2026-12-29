@@ -1,3 +1,4 @@
+import {userReplies} from "./reply-use.ts";
 import {searchByKey} from "./skill-dsl/stock-book.ts";
 import {enough} from "./skill-dsl/stocks.ts";
 import type {StockProgram} from "./skill-dsl/stocks.ts";
@@ -359,10 +360,20 @@ function activate(s: Frame, p: Person, name: string) {
     !prohibits(visible(s,t,s.people.indexOf(t)),"决斗","challenge",t.hand.length)));
 }
 
+// A direct use cannot be relabelled as help for an arbitrary player.
+function evasionProvider(s:Frame,p:Person){
+  if(s.ruleEdition!==1||s.demand!==1||s.actor===s.aidedTarget)return true;
+  const i=s.aidedTarget,recipient=s.people[i];
+  if(!recipient||recipient.life!==0||p.life===2||s.callAllowed)return false;
+  const ask=recruitment(visible(s,recipient,i),recipient.role===0,"evade");
+  return !!ask&&ask.value===factions.get(p.general);
+}
+
 export function validIntent(s: Frame, c: Command) {
   if (![1,2,3,6].includes(c.kind)) return c.name === "";
   const p = s.people[s.actor];
   if (!p) return false;
+  if(c.kind===6&&!evasionProvider(s,p))return false;
   if (c.kind === 1) return activate(s,p,c.name);
   if (!material(s,p,c)) return false;
   const ban=s.pilot.materialBan;
@@ -371,11 +382,11 @@ export function validIntent(s: Frame, c: Command) {
     if(!gate||!gateAllows(gate.body[4][3],c.kind===2?"play":"respond",ban[1]===0,c.costs.map(id=>frameSuit(s,s.actor,id)%2===0)))return false;
   }
   const payment=paymentFor(p.general);
-  if(payment&&(c.kind===2||c.kind===6&&(s.borrowUse||[1,3,4].includes(s.demand)))&&
+  if(payment&&(c.kind===2||c.kind===6&&(userReplies(s)||s.ruleEdition!==1&&s.demand===1))&&
     c.costs.some(i=>s.flags.includes(blockedSuit(payment,s.actor,catalog[i][2]))))return false;
   if(c.kind!==3 && c.costs.some(i=>p.hand.includes(i)&&restricted(s.flags,s.turn,s.actor,catalog[i][1])))return false;
   if(s.actor===s.owner && transferAt("useEnd",p.general) && (c.kind===2 || c.kind===6 &&
-    (s.borrowUse || s.demand===3 || s.demand===4)) && c.costs.some(id=>s.pilot.banned.includes(id)))return false;
+    userReplies(s)) && c.costs.some(id=>s.pilot.banned.includes(id)))return false;
   if(c.kind===2 && s.pilot.blocked && (c.targets.some(i=>i!==c.actor) ||
     ["万箭齐发","南蛮入侵","桃园结义","五谷丰登"].includes(effective(c))))return false;
   if(hasPolicy(s.book)){

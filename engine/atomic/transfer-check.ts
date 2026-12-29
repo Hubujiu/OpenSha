@@ -21,8 +21,8 @@ export function transferTicket(first:Effect|undefined,opts:Option[]):Ticket|unde
     if(first.stage==="equip")return {id,owner,stage:"equip",source:null,target:first.target,card:first.card,menu:[]};
   }
   if(first?.kind==="replyAllocation"){
-    const {dodge,defender,actor}=first.receipt;
-    return {id:first.id,owner:actor,stage:"reply",source:null,target:defender,card:dodge,menu:opts.flatMap(o=>o.target==null?[]:[o.target])};
+    const {dodge,defender,actor,as,materials}=first.receipt;
+    return {id:first.id,owner:actor,stage:"reply",source:null,target:defender,card:dodge,...(as?{claim:as}:{}),...(materials?{materials}:{}),menu:opts.flatMap(o=>o.target==null?[]:[o.target])};
   }
   if(first?.kind==="launch"&&first.transferId!==undefined)return {
     id:first.transferId,owner:first.use.actor,stage:"follow",source:null,target:first.use.target!,card:null,menu:cards(opts)};
@@ -39,13 +39,17 @@ function giftCards(s:Frame,owner:number){
 function valid(s:Frame,w:Ticket){
   const {stage,menu,owner,target,card}=w,p=s.people[owner],q=s.people[target];
   if((stage==="offer")!==(w.source!==null)||s.prompt!==2||s.actor!==(stage==="equip"?target:owner)||!p||!q||q.life!==0)return false;
-  if(stage!=="offer"&&(w.claim!==undefined||w.materials!==undefined))return false;
+  if(stage!=="offer"&&!(stage==="reply"&&s.ruleEdition===1)&&(w.claim!==undefined||w.materials!==undefined))return false;
   if(stage==="reply"||stage==="follow"){
     const a=transferAt("lastReply",p.general);
     if(!a||a.id!==w.id||owner!==s.owner||s.phase!==3||p.life!==0||owner===target||
         !menu.length||s.count!==menu.length+1||new Set(menu).size!==menu.length)return false;
-    if(stage==="reply")return card!==null&&s.resolving.includes(card)&&catalog[card]?.[0]===a.reply&&
-      eq(menu,s.people.flatMap((t,i)=>i!==target&&t.life===0?[i]:[]));
+    if(stage==="reply"){
+      if(card===null||(w.claim??catalog[card]?.[0])!==a.reply)return false;
+      const paid=w.materials??[card];
+      return (!w.materials||!!w.claim&&paid.length>1)&&paid[0]===card&&new Set(paid).size===paid.length&&
+        paid.every(id=>s.resolving.includes(id))&&eq(menu,s.people.flatMap((t,i)=>i!==target&&t.life===0?[i]:[]));
+    }
     return card===null&&a.branches[0].body.some(o=>o[0]==="followAttack")&&
       eq(s.followUps,menu.map((_,i)=>i))&&menu.every(id=>{
         if(!p.hand.includes(id)||catalog[id][6]!==1)return false;
@@ -68,12 +72,18 @@ function valid(s:Frame,w:Ticket){
     !!catalog[card]?.[4]&&a.branches[0].body.some(op=>op[0]==="useEquipment");
 }
 export function transferMatches(s:Frame,t:Frame,c:Command){
+  // A successful defence (including an ally's payment) cannot open a
+  // capture for an unanswered use of these same physical materials.
+  if(s.ruleEdition===1&&s.demand===1&&c.kind===6&&s.pilot.aims.includes(s.aidedTarget)&&
+      s.pilot.slash.length&&t.pilot.tag==="loyalty"&&eq(s.pilot.slash,t.pilot.slash)&&!t.pilot.dodges.length)return false;
   const w=s.pilot.transfer,v=t.pilot.transfer;
   if(v&&(!valid(t,v)||
     v.stage==="give"&&(w?.stage!=="offer"||c.choice!==0||v.id!==w.id||v.owner!==w.owner||v.target!==w.target)||
     v.stage==="equip"&&(w?.stage!=="give"||v.id!==w.id||v.owner!==w.owner||v.target!==w.target||v.card!==w.menu[c.choice])||
-    v.stage==="reply"&&(s.demand!==1||c.kind!==6||v.target!==s.actor||!eq(c.costs,[v.card!])||
-      !t.transfers.some(m=>m.id===v.card&&m.src===hand(s.actor)&&m.dst===2))||
+    v.stage==="reply"&&(s.demand!==1||c.kind!==6||v.target!==s.actor||s.ruleEdition===1&&s.aidedTarget!==s.actor||
+      c.name!==(v.claim??"")||!eq(c.costs,v.materials??[v.card!])||!c.costs.every(id=>
+        t.transfers.some(m=>m.id===id&&m.dst===2&&!m.bottom&&
+          (m.src===hand(s.actor)||s.ruleEdition===1&&[1,3].includes(m.src-hand(s.actor))))))||
     v.stage==="follow"&&(w?.stage!=="reply"||w.id!==v.id||w.owner!==v.owner||v.target!==w.menu[c.choice])))return false;
   if(!w)return true;
   if(!valid(s,w)||c.kind!==0||c.choice<0||c.choice>=s.count)return false;
@@ -99,7 +109,7 @@ export function transferMatches(s:Frame,t:Frame,c:Command){
     case "give":
       return moved(menu[n],hand(owner)+Number(!s.people[owner].hand.includes(menu[n])),hand(target));
     case "equip":return moved(card!,hand(target),2)===(n===0);
-    case "reply":return n<menu.length?moved(card!,2,hand(menu[n])):moved(card!,2,1);
+    case "reply":return (w.materials??[card!]).every(id=>moved(id,2,n<menu.length?hand(menu[n]):1));
     case "follow":return n===menu.length?
       !menu.some(id=>moved(id,hand(owner),2)&&t.modes.includes(3)):
       moved(menu[n],hand(owner),2)&&t.modes.includes(3);

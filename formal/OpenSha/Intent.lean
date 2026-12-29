@@ -690,11 +690,28 @@ def activate (s : Frame) (p : Person) (name : String) :=
 def permitted (s : Frame) (p : Person) (c : Command) :=
   !Transfer.records p.general || s.owner != s.actor || !c.costs.any s.pilot.banned.contains
 
+def evasionProvider (s : Frame) (p : Person) : Bool :=
+  s.ruleEdition != 1 || s.demand != 1 || s.actor == s.aidedTarget ||
+  (s.people[s.aidedTarget]?.any fun q =>
+    q.life == 0 && p.life != 2 && !s.callAllowed &&
+    (queries s s.aidedTarget q "recruit" [("lord",if q.role == 0 then "yes" else "no"),("need","evade")]).head?.any
+      (fun a => (Roster.lookup p.general).any (fun h => h.faction == a.value)))
+
+def replyPermission (s : Frame) (p : Person) (c : Command) :=
+  evasionProvider s p && (!s.userReplies || permitted s p c)
+
+theorem banned_direct_evasion {s : Frame} {p : Person} {c : Command} {id : Nat}
+    (current : s.ruleEdition = 1) (evade : s.demand = 1) (own : s.actor = s.aidedTarget)
+    (record : Transfer.records p.general) (active : s.owner = s.actor)
+    (paid : id ∈ c.costs) (ban : id ∈ s.pilot.banned) : replyPermission s p c = false := by
+  have blocked : c.costs.any s.pilot.banned.contains := List.any_eq_true.mpr ⟨id,paid,by simpa using ban⟩
+  simp [replyPermission,Frame.direct_evasion_use current evade own,permitted,active,record,blocked]
+
 def unblockedHand (s : Frame) (p : Person) (c : Command) :=
   !c.costs.any fun i => Reaction.blocks (s.handRestriction i) p.hand i
 
 def suitsAllowed (s : Frame) (p : Person) (c : Command) : Bool :=
-  !(c.kind == 2 || (c.kind == 6 && (s.borrowUse || [1,3,4].contains s.demand))) ||
+  !(c.kind == 2 || (c.kind == 6 && (s.userReplies || s.ruleEdition != 1 && s.demand == 1))) ||
     !(Suit.forOwner p.general "payment").any (fun a =>
       c.costs.any (fun i => s.flags.contains (Suit.mark a s.actor (Deck.card i).suit)))
 
@@ -719,7 +736,7 @@ def cardOrSkill (s : Frame) (p : Person) (c : Command) : Bool :=
       !["万箭齐发","南蛮入侵","桃园结义","五谷丰登"].contains (effective c)))) &&
       (policy s c && bounds s p c) && material s p c && decide (shape.code.eval (shapeArgs s p c) = 1) && targets s c
   | 3 => policy s c && recast s p c
-  | 6 => allowedSuit s c && materialsAllowed s c && suitsAllowed s p c && unblockedHand s p c && (policy s c && (bounds s p c && (!(s.borrowUse || s.demand == 3 || s.demand == 4) || permitted s p c))) && material s p c &&
+  | 6 => allowedSuit s c && materialsAllowed s c && suitsAllowed s p c && unblockedHand s p c && (policy s c && (bounds s p c && replyPermission s p c)) && material s p c &&
     decide (reply.code.eval [s.demand,tag (effective c),s.actor,s.patient] = 1)
   | _ => false
 

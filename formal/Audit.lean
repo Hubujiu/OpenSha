@@ -696,3 +696,9 @@ run_cmd do
 #print axioms OpenSha.AtomicSamples.no_hidden_id
 #print axioms OpenSha.AtomicSamples.visible_not_deferred
 #print axioms OpenSha.AtomicSamples.deferred_exact
+#print axioms OpenSha.Frame.direct_evasion_use
+#print axioms OpenSha.Frame.assisted_evasion_response
+#print axioms OpenSha.Frame.duel_response
+#print axioms OpenSha.Intent.banned_direct_evasion
+#print axioms OpenSha.Transfer.paid_response_origin
+#print axioms OpenSha.Transfer.defence_excludes_unanswered

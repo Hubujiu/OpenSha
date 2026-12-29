@@ -29,13 +29,16 @@ def valid (s : Frame) (w : TransferTicket) : Bool := Id.run do
   let some b := a.branches.head? | return false
   if !(q.life == 0 && s.prompt == 2 && a.id == w.id && (w.stage == "offer") == w.source.isSome &&
       s.actor == (if w.stage == "equip" then w.target else w.owner)) then return false
-  if w.stage != "offer" && (w.claim?.isSome || w.materials?.isSome) then return false
+  if w.stage != "offer" && !(w.stage == "reply" && s.ruleEdition == 1) && (w.claim?.isSome || w.materials?.isSome) then return false
   if replying then
     if !(w.owner == s.owner && s.phase == 3 && p.life == 0 && w.owner != w.target &&
         !w.menu.isEmpty && s.count == w.menu.length+1 && decide w.menu.Nodup) then return false
     if w.stage == "reply" then
-      return w.card.any (fun id => s.resolving.contains id && Deck.face id == a.reply) &&
-        w.menu == recipients s w.target
+      let some id := w.card | return false
+      let paid := w.materials?.getD [id]
+      return w.claim?.getD (Deck.face id) == a.reply &&
+        (w.materials?.isNone || w.claim?.isSome && paid.length > 1) && paid.head? == some id &&
+        decide paid.Nodup && paid.all s.resolving.contains && w.menu == recipients s w.target
     return b.follow && w.card.isNone && s.followUps == List.range w.menu.length &&
       w.menu.all (followCard s w p q)
   if w.stage == "offer" then
@@ -56,6 +59,18 @@ def valid (s : Frame) (w : TransferTicket) : Bool := Id.run do
 
 def moved (t : Frame) (id src dst : Nat) := t.transfers.contains ⟨id,src,dst,false⟩
 
+def paidReply (s t : Frame) (c : Command) (v : TransferTicket) : Bool :=
+  s.demand == 1 && c.kind == 6 && v.target == s.actor && (s.ruleEdition != 1 || s.aidedTarget == s.actor) &&
+    c.name == v.claim?.getD "" && c.costs == v.materials?.getD v.card.toList &&
+    c.costs.all (fun id => moved t id (hand s.actor) 2 || s.ruleEdition == 1 &&
+      (moved t id (hand s.actor+1) 2 || moved t id (hand s.actor+3) 2))
+
+theorem paid_response_origin {s t c v} (ok : paidReply s t c v) {id : Nat} (paid : id ∈ c.costs) :
+    moved t id (hand s.actor) 2 ∨ s.ruleEdition = 1 ∧
+      (moved t id (hand s.actor+1) 2 ∨ moved t id (hand s.actor+3) 2) := by
+  simp [paidReply] at ok
+  exact ok.2 id paid
+
 def opening (s t : Frame) (c : Command) (v : TransferTicket) : Bool :=
   valid t v &&
     match v.stage with
@@ -64,8 +79,7 @@ def opening (s t : Frame) (c : Command) (v : TransferTicket) : Bool :=
     | "equip" => s.pilot.transfer?.any fun w =>
       w.stage == "give" && v.id == w.id && v.owner == w.owner && v.target == w.target &&
       v.card == w.menu[c.choice]?
-    | "reply" => s.demand == 1 && c.kind == 6 && v.target == s.actor &&
-      v.card.any fun id => c.costs == [id] && moved t id (hand s.actor) 2
+    | "reply" => paidReply s t c v
     | "follow" => s.pilot.transfer?.any fun w =>
       w.stage == "reply" && v.id == w.id && v.owner == w.owner && w.menu[c.choice]? == some v.target
     | "offer" => true
@@ -101,15 +115,26 @@ def closing (s t : Frame) (c : Command) (w : TransferTicket) : Bool := Id.run do
     return w.card.any fun id => moved t id (hand w.target) 2 == (n == 0)
   | "reply" =>
     let dst := (w.menu[n]?.map hand).getD 1
-    return w.card.any (fun id => moved t id 2 dst)
+    return (w.materials?.getD w.card.toList).all (fun id => moved t id 2 dst)
   | "follow" =>
     let paid := fun id => moved t id (hand w.owner) 2 && t.modes.contains 3
     if n == w.menu.length then return !w.menu.any paid
     return w.menu[n]?.any paid
   | _ => return false
 
+def responded (s : Frame) (c : Command) :=
+  s.ruleEdition == 1 && s.demand == 1 && c.kind == 6 &&
+    s.pilot.aims.contains s.aidedTarget && !s.pilot.slash.isEmpty
+
+def unanswered (s t : Frame) :=
+  t.pilot.tag == "loyalty" && s.pilot.slash == t.pilot.slash && t.pilot.dodges.isEmpty
+
 def accepts (s t : Frame) (c : Command) :=
-  (t.pilot.transfer?.all (opening s t c)) && s.pilot.transfer?.all (closing s t c)
+  t.pilot.transfer?.all (opening s t c) && (s.pilot.transfer?.all (closing s t c) &&
+    !(responded s c && unanswered s t))
+
+theorem defence_excludes_unanswered {s t c} (defence : responded s c) (noReply : unanswered s t) :
+    accepts s t c = false := by simp [accepts,defence,noReply]
 
 theorem accepted_opening {s t c v} (h : accepts s t c) (n : t.pilot.transfer? = some v) :
     valid t v := by

@@ -215,7 +215,9 @@ export function project(g: Game) {
     book:g.rules.rules, ruleMarks:g.ruleMarks, journal:g.journal,
     revision:g.revision, turn:g.turn.number, phase:phases.indexOf(g.turn.phase), owner:g.turn.seat,
     first:g.first, result, prompt:q ? promptCode[q.kind] : 0, actor:q?.actor ?? 0, count,
-    aidedTarget:q?.kind==="assist" && q.request.kind==="lordAttack"?q.request.target:0,
+    aidedTarget:q?.kind==="assist" && q.request.kind==="lordAttack"?q.request.target:
+      ruleEdition(g.scenario)!==1?0:q?.kind==="evade"?q.actor:
+      q?.kind==="assist"&&q.request.kind==="evade"?q.request.actor:0,
     demand, patient:q?.kind === "rescue" ? q.target : 0,
     flags:[...g.turn.flags,...stockSpent(g.players[g.turn.seat].general?.versionKey,g.players[g.turn.seat].spent)],
     callAllowed, slashReply, followUps,
@@ -325,7 +327,8 @@ export function checkFrame(s: Frame) {
       s.resolving.some(i=>recognized(s.receipts,i,catalog[i]?.[0],"酒"))) &&
     (!(s.usage.pending || s.usage.wine) || s.usage.drank) &&
     (!s.slashReply || (s.slashReply === 1 || s.slashReply === 2) && s.demand === 2) &&
-    (s.slashReply===1 ? natural(s.aidedTarget) && s.aidedTarget<s.people.length && s.aidedTarget!==s.owner : s.aidedTarget===0) &&
+    (s.slashReply===1 ? natural(s.aidedTarget) && s.aidedTarget<s.people.length && s.aidedTarget!==s.owner :
+      s.ruleEdition===1&&s.demand===1?natural(s.aidedTarget)&&s.aidedTarget<s.people.length:s.aidedTarget===0) &&
     s.followUps.every(i=>natural(i) && i < s.count && s.prompt === 2),"usage context");
   if (asking(s)) {
     const owner = s.people[s.owner];

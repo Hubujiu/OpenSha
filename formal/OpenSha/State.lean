@@ -1073,6 +1073,22 @@ namespace Frame
 
 def ruleEdition (s : Frame) := s.ruleEdition?.getD 0
 
+/-- Distinguish use by the submitting player from a card provided for another seat. -/
+def userReplies (s : Frame) : Bool :=
+  s.borrowUse || s.demand == 3 || s.demand == 4 ||
+    s.ruleEdition == 1 && s.demand == 1 && s.actor == s.aidedTarget
+
+theorem direct_evasion_use {s : Frame} (current : s.ruleEdition = 1)
+    (evade : s.demand = 1) (own : s.actor = s.aidedTarget) : s.userReplies := by
+  simp [userReplies, current, evade, own]
+
+theorem assisted_evasion_response {s : Frame} (evade : s.demand = 1)
+    (other : s.actor ≠ s.aidedTarget) (free : s.borrowUse = false) : s.userReplies = false := by
+  simp [userReplies, evade, other, free]
+
+theorem duel_response {s : Frame} (duel : s.demand = 2) (free : s.borrowUse = false) :
+    s.userReplies = false := by simp [userReplies, duel, free]
+
 def clock (s : Frame) : Schedule.Clock :=
   ⟨s.turn, s.owner, if s.turn = 0 then 0 else s.phase+1, s.round, s.anchor,
     s.extra, s.extras, s.people.map Person.alive⟩
@@ -1256,6 +1272,7 @@ def contextOK (s : Frame) : Prop :=
   (s.usage.pending = true ∨ s.usage.wine = true → s.usage.drank = true) ∧
   (s.slashReply = 0 ∨ ((s.slashReply = 1 ∨ s.slashReply = 2) ∧ s.demand = 2)) ∧
   (if s.slashReply = 1 then s.aidedTarget < s.people.length ∧ s.aidedTarget ≠ s.owner
+    else if s.ruleEdition = 1 ∧ s.demand = 1 then s.aidedTarget < s.people.length
     else s.aidedTarget = 0) ∧
   (∀ i ∈ s.followUps, i < s.count ∧ s.prompt = 2) ∧
   (s.asking = true → s.prompt = 2 ∧ s.actor = s.owner ∧ s.phase = 3 ∧ s.count = 2 ∧

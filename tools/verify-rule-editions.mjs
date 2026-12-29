@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {newMatch,submit,restore,encode} from '../engine/match.ts';
-import {project,command,certify,checkFrame} from '../engine/kernel.ts';
+import {project,command,authorize,certify,checkFrame} from '../engine/kernel.ts';
 import {perspective} from '../engine/view.ts';
 import {chooseBotAction} from '../engine/bot.ts';
 import {ruleEdition,poolFromId} from '../content/identity-pool.ts';
@@ -242,6 +242,108 @@ function refillTrials(){
   return logs;
 }
 
+// These inputs stop immediately before a disallowed re-use, after a delegated
+// evasion and after a conversion. The fixed prefixes are inputs, never states.
+const transferControls=[];
+function defenceTrials(){
+  const logs=[];
+  const control=(list,label,trace,s,move,reason)=>{
+    checkFrame(move.next);
+    assert.throws(()=>{authorize(s,move.action);certify(s,move.next,move.action);},reason);
+    list.push({label,revision:s.revision,record:{initial:trace.initial,moves:[...trace.moves,move]}});
+  };
+  for(const kind of ['ban','assist-zc','converted-dodge']){
+    const data=JSON.parse(readFileSync(new URL('fixtures/unified/'+kind+'-prefix.json',import.meta.url)));
+    const {seed,rev,actions,keys}=data;
+    assert.equal(actions.length,rev);
+    const current=unifiedIdentity(keys);
+    const legacy=heroScenarioById(current.id.replace('pool-3-','pool-2-'));
+    let old,checked=0;
+    for(const table of [legacy,current]){
+      const latest=ruleEdition(table)===1;
+      logs.push(trial(table,seed,(g,v)=>{
+        if(g.revision<rev)return actions[g.revision];
+        if(g.revision!==rev)return;
+        if(kind==='ban')return latest?v.actions.find(a=>a.card===62):data.action;
+        if(kind==='converted-dodge'&&latest)return v.actions[1];
+      },(g,v,a,s,move,trace)=>{
+        if(g.revision<rev)assert.deepEqual(a,actions[g.revision]);
+        if(kind==='ban'&&g.revision===rev){
+          checked++;
+          assert.equal(g.prompt.kind,'evade');
+          assert.deepEqual(s.pilot.banned,[61]);
+          assert.deepEqual(v.actions.filter(a=>a.type==='respond').map(a=>a.card),latest?[62,51]:[62,51,61]);
+          if(!latest){old=move;return true;}
+          assert.equal(s.aidedTarget,s.actor);
+          assert.equal(a.card,62);
+          const text=JSON.stringify(s);
+          assert.throws(()=>submit({state:g,moves:actions},data.action),/Illegal action at step 18/);
+          assert.equal(JSON.stringify(project(g)),text);
+          const replay={action:old.action,next:{...old.next,ruleEdition:1,evidenceVersion:2,pointOffer:[]}};
+          control(mutations,'reuse-prohibited-response',trace,s,replay,/card or skill/);
+          // A genuine response frame at the same step cannot be disguised as
+          // aid for a seat without the corresponding delegation skill.
+          const forged={...s,aidedTarget:2};
+          checkFrame(forged);
+          const prefix=trace.moves.slice(0,-1);
+          const prev={...trace.moves.at(-1),next:forged};
+          authorize(prefix.at(-1).next,prev.action);
+          certify(prefix.at(-1).next,forged,prev.action);
+          control(mutations,'forged-help', {...trace,moves:[...prefix,prev]},forged,replay,/card or skill/);
+          return true;
+        }
+        if(kind==='assist-zc'&&g.revision===rev-1){
+          checked++;
+          assert.equal(g.prompt.kind,'assist');
+          assert.equal(g.prompt.request.kind,'evade');
+          assert.deepEqual([s.actor,s.aidedTarget,a.card,s.pilot.aims,s.pilot.slash],[1,0,58,[0],[4]]);
+          if(!latest){
+            assert.equal(move.next.pilot.tag,'loyalty');
+            old=move;return true;
+          }
+          assert.equal(move.next.prompt,3);
+          assert.deepEqual(move.next.pilot.slash,[]);
+          const replay={action:old.action,next:{...old.next,ruleEdition:1,evidenceVersion:2,pointOffer:[]}};
+          control(transferControls,'claim-after-assisted-defence',trace,s,replay,/Physical response allocation/);
+          return true;
+        }
+        if(kind==='converted-dodge'&&g.revision===rev-1){
+          checked++;
+          assert.equal(g.prompt.kind,'evade');
+          assert.deepEqual([a.as,a.card],['闪',38]);
+          if(!latest){
+            assert.equal(move.next.prompt,3);
+            assert.equal(move.next.pilot.transfer,undefined);
+            return true;
+          }
+          const t=move.next.pilot.transfer;
+          assert.deepEqual([t.owner,t.target,t.stage,t.card,t.claim,t.menu],[0,4,'reply',38,'闪',[0,1,2,3]]);
+          for(const [label,patch] of [['missing-face',{claim:undefined}],['other-face',{claim:'杀'}],
+              ['extra-material',{materials:[38,18]}],['duplicate-material',{materials:[38,38]}],
+              ['changed-recipient',{menu:[0,1,2,4]}]]){
+            const next=structuredClone(move.next);
+            Object.assign(next.pilot.transfer,patch);
+            control(transferControls,label,trace,s,{...move,next},/Physical response allocation/);
+          }
+          return true;
+        }
+        if(kind==='converted-dodge'&&latest&&g.revision===rev){
+          assert.equal(g.prompt.options[a.index].target,1);
+          assert.equal(g.prompt.actor,0);
+          assert(move.next.people[1].hand.includes(38));
+          assert(!move.next.discard.includes(38));
+          assert.deepEqual(move.next.transfers.filter(m=>m.id===38),[{id:38,src:2,dst:7,bottom:false}]);
+          control(transferControls,'misdirected-card',trace,s,{...move,action:{...move.action,choice:2}},/Physical response allocation/);
+          return true;
+        }
+      }));
+    }
+    assert.equal(checked,2);
+  }
+  assert.equal(transferControls.length,7);
+  return logs;
+}
+
 const historical=play(old,archived.moves),latest=play(current),multi=play(current,null,true);
 assert.equal(previous.digest('hex'),'9f9e09f0a5108693118704da40f041bfc71725eaf55d377313a53cb8d766a657');
 assert.throws(()=>legacyFrame(latest.initial),/archived codec/);
@@ -261,8 +363,10 @@ for(const [initial,patch] of [
 assert.equal(controls.length,6);
 const refills=refillTrials();
 assert.equal(reserveControls.length,3);
-const matches=[historical,latest,multi,...refills];
+const defences=defenceTrials();
+const matches=[historical,latest,multi,...refills,...defences];
 const stats={refills:refills.map(t=>t.moves.length),archived:historical.moves.length,current:latest.moves.length,multi:multi.moves.length,
+  defences:defences.map(t=>t.moves.length),transferControls:transferControls.length,
   reserveControls:reserveControls.length,changes:controls.length,wire:bad.length,mutations:mutations.length};
 if(process.argv.includes('--proof')){
   const dir=resolve('.nsh/verify/rule-editions');
@@ -286,6 +390,8 @@ if(process.argv.includes('--proof')){
   assert.equal(run(['negative','identity'],lines(mutations)),'rejected '+mutations.length);
   writeFileSync(resolve(dir,'reserve.ndjson'),lines(reserveControls));
   assert.equal(run(['negative','reserve'],lines(reserveControls)),'rejected '+reserveControls.length);
+  writeFileSync(resolve(dir,'transfer.ndjson'),lines(transferControls));
+  assert.equal(run(['negative','transfer'],lines(transferControls)),'rejected '+transferControls.length);
   stats.lean=matches.length;
 }
 console.log('RULE_EDITIONS '+JSON.stringify(stats));

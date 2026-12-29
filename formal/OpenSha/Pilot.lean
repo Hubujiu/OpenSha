@@ -173,7 +173,7 @@ def retain (t : Frame) (r : Nat × List Nat) :=
 def issue (s : Frame) (e : Entry) (old : Tickets) : Tickets :=
   let t := e.next
   let keep := old.filter (retain t)
-  if captures s && e.action.kind == 6 && s.demand == 1 &&
+  if captures s && e.action.kind == 6 && s.demand == 1 && (s.ruleEdition != 1 || s.actor == s.aidedTarget) &&
      s.pilot.aims.contains s.actor && !s.pilot.slash.isEmpty &&
      s.pilot.slash.all s.resolving.contains then
     keep ++ (e.action.costs.filter (fun i => t.discard.contains i &&

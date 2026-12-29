@@ -6,11 +6,11 @@ import type {TransferPlan,TransferOp,TransferBranch} from "../skill-dsl/transfer
 import type {Flow,CaptureFacts,Allocation} from "../skill-dsl/transfer-book.ts";
 import {transferAt,transferById,allocations,allocationMoves} from "../skill-dsl/transfer-book.ts";
 import {catalogHero} from "../../content/hero-catalog.ts";
-import {inIdentityPool} from "../../content/identity-pool.ts";
+import {inIdentityPool,ruleEdition} from "../../content/identity-pool.ts";
 import {has} from "../abilities/loadout.ts";
 import {owned} from "../abilities/jobs.ts";
 import {def,emit,pick} from "../zones.ts";
-import {hand,table,trash} from "../movement.ts";
+import {hand,gear,stored,table,trash} from "../movement.ts";
 import {attackRange,distance,responses,publicName} from "../rules.ts";
 import {allowed,canGift} from "../ruleset/permissions.ts";
 import {canEquip} from "./records.ts";
@@ -20,7 +20,7 @@ type GiftStep={kind:"giftOffer";id:number;owner:number}&(
   | {stage:"accept";use:Use}
   | {stage:"give";target:number}
   | {stage:"transfer"|"reveal"|"equip";target:number;card:number});
-export type PhysicalReply={actor:number;dodge:number;defender:number;attack:Attack;seq:number};
+export type PhysicalReply={actor:number;dodge:number;defender:number;attack:Attack;seq:number;as?:string;materials?:number[]};
 export type TransferStep=GiftStep|
   {kind:"replyAllocation";id:number;receipt:PhysicalReply;recipient:number}|
   {kind:"finishCapture";card:number;id:number}|{kind:"chooseAllocation";id:number;choice?:Allocation};
@@ -112,31 +112,37 @@ function runGift(g:Game,s:GiftStep){
 function observed(g:Game,r:PhysicalReply,a:Flow<"lastReply">){
   const e=g.events.at(-1),use=r.attack,actor=r.actor;
   if(program("lastReply",g,g.players[actor])!==a||use.source!==actor||use.target!==r.defender||r.defender===actor||
-    g.players[r.defender]?.life!=="alive"||e?.type!=="respond"||e.actor!==r.defender||e.seq!==r.seq||e.card!==r.dodge||e.as||
-    e.turn!==g.turn.number||g.scenario.cards[r.dodge]?.effect.kind!=="evade"||g.scenario.cards[r.dodge].name!==a.reply||
-    !g.resolving.includes(r.dodge)||!g.resolving.includes(use.card))return false;
+    g.players[r.defender]?.life!=="alive"||e?.type!=="respond"||e.actor!==r.defender||e.seq!==r.seq||e.card!==r.dodge||e.as!==r.as||
+    e.turn!==g.turn.number||(e.as??g.scenario.cards[r.dodge]?.name)!==a.reply||
+    !(r.materials??[r.dodge]).every(i=>g.resolving.includes(i))||!g.resolving.includes(use.card))return false;
   const face=def(g,use).effect,used=g.events.findLast(x=>x.type==="play"&&x.actor===actor&&x.card===use.card&&x.as===use.as);
   return face.kind===a.on&&face.aim==="other"&&used?.turn===g.turn.number&&used.seq<e.seq&&
     g.stack.some(x=>x.kind==="miss"&&x.attack.source===actor&&x.attack.target===use.target&&x.attack.card===use.card);
 }
 const liveSeats=(g:Game)=>g.players.filter(p=>p.life==="alive").map(p=>p.seat);
 const responseFacts=(g:Game,r:PhysicalReply):CaptureFacts=>({
-  actor:r.actor,targets:[r.defender],live:liveSeats(g),use:[],reply:[r.dodge],answered:true,
+  actor:r.actor,targets:[r.defender],live:liveSeats(g),use:[],reply:r.materials??[r.dodge],answered:true,
 });
 export function lastPhysicalReply(g:Game,q:Response,r:Reply|null){
-  if(q.kind!=="evade"||!r||r.actor!==q.actor||r.as||r.materials||q.attack.target!==q.actor||
+  if(q.kind!=="evade"||!r||r.actor!==q.actor||q.attack.target!==q.actor||
     q.source!==q.attack.source||q.attack.card!==q.card||(q.attack.needed??1)!==1)return false;
   const a=program("lastReply",g,g.players[q.source]);if(!a)return false;
-  const receipt={actor:q.source,dodge:r.card,defender:q.actor,attack:q.attack,seq:g.sequence};
-  const moved=g.transfers.filter(x=>x.id===r.card).at(-1);
-  if(!observed(g,receipt,a)||moved?.src!==hand(q.actor)||moved.dst!==table)return false;
+  const current=ruleEdition(g.scenario)===1,costs=r.materials??[r.card];
+  if(!current&&(r.as||r.materials)||costs[0]!==r.card||new Set(costs).size!==costs.length)return false;
+  const receipt={actor:q.source,dodge:r.card,defender:q.actor,attack:q.attack,seq:g.sequence,
+    ...(r.as?{as:r.as}:{}),...(costs.length>1?{materials:costs}:{})};
+  const owned=current?[hand(q.actor),gear(q.actor),stored(q.actor)]:[hand(q.actor)];
+  if(!observed(g,receipt,a)||!costs.every(id=>{
+    const moved=g.transfers.findLast(x=>x.id===id);
+    return moved&&owned.includes(moved.src)&&moved.dst===table&&!moved.bottom;
+  }))return false;
   const options:Option[]=allocations(a,responseFacts(g,receipt)).map(({index,recipient})=>{
     const b=a.branches[index];
     return {label:b.label+publicName(g.players[recipient]),target:recipient,...priority(b.priority),
       steps:[{kind:"replyAllocation",id:a.id,receipt,recipient}]};
   });
   if(!options.length)return false;
-  g.stack.push(suspend.settle(r.card));
+  for(const card of [...costs].reverse())g.stack.push(suspend.settle(card));
   pick(g,q.source,title(a),[...options,decline(a)]);return true;
 }
 function followups(g:Game,a:number,t:number,rank:number,transferId:number){
