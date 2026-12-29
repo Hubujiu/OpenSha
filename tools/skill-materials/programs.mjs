@@ -54,10 +54,40 @@ function makeRule(form,id,key){
     replace:null,body:{ask:{yes:{batch:{items:[step('announce'),step({draw:{who:'owner',n:quantity}})]}},no:'skip'}}};
 }
 
+// Narrow play-phase forms use the same selection contracts as the normal
+// action compiler. The old IDs are reviewed inputs, not lookups by title.
+function activeRule(form,id,key,versionKey){
+  const empty={from:'hand',min:0,max:0,pay:'none'};
+  const noTargets={count:0,other:false,injured:false,gender:'any',pair:'any',freeTreasure:false};
+  const base={id,versionKey,key,timing:'play',order:'normal',once:true,minHand:0};
+  if(form==='equalExchange')return {...base,cards:{from:'owned',min:1,max:'all',pay:'discard'},
+    targets:noTargets,body:[['draw','owner','selected']],ai:{score:18,need:'always',preference:0}};
+  if(form==='pairedRecovery')return {...base,cards:{from:'hand',min:2,max:2,pay:'discard'},
+    targets:{...noTargets,count:1,other:true,injured:true,gender:'男'},
+    body:[['heal','owner',1],['heal','target',1]],ai:{score:18,need:'ally',preference:-1}};
+  if(form==='suitChallenge')return {...base,minHand:1,cards:empty,targets:{...noTargets,count:1,other:true},
+    body:[['chooseSuit','target','猜花色'],['sampleHand','owner'],['moveCard','owner','target'],
+      ['revealCard','target'],['differentSuit','target',[['damage','owner','target',1,'normal']]]],
+    ai:{score:18,need:'hostile',preference:1}};
+}
+
+function drawBonus(ids,bindTo){
+  const [trigger,query]=ids;
+  const common={bindTo,order};
+  return [
+    {...common,id:trigger,point:'draw',requireAll:[self],replace:null,
+      body:{ask:{yes:{batch:{items:[step('announce'),step({mark:{n:trigger}})]}},no:'skip'}}},
+    {...common,id:query,point:'@drawCount',requireAll:[self,{marked:{n:trigger}}],
+      replace:{add:{n:1}},body:'skip'},
+  ];
+}
+
 function generate(form,r,{versionKey,identity,ruleIds}){
   const {name:title,generalName:runtimeName,source}=r;
   assert(['legacy','versioned'].includes(identity),'Missing candidate identity convention');
   const key=identity==='legacy'?title:versionKey+'/sk-'+source.pageId;
+  const action=activeRule(form,ruleIds?.[0],key,versionKey);
+  if(action)return {key,program:{kind:'action',data:action},compiled:compileActions([action])};
   if(form==='damagePrice'||form==='damagePerTarget'){
     // The two reviewed editions share a post-payment range check, but
     // their quotas are deliberately independent, even for the same caption.
@@ -77,8 +107,10 @@ function generate(form,r,{versionKey,identity,ruleIds}){
   }
   // The classic slot is zero. Other modes need their own explicit review
   // and ID assignment. No ordinal is derived from a list's iteration order.
-  const id=form==='unlimitedAttack'?9:1000000000+64*source.pageId;
-  const rules=[makeRule(form,id,key)];
+  const id=ruleIds?.[0]??(form==='unlimitedAttack'?9:1000000000+64*source.pageId);
+  const byOwner={general:{name:runtimeName}};
+  const rules=form==='optionalDrawBonus'?drawBonus(ruleIds,byOwner):[makeRule(form,id,key)];
+  if(identity==='legacy'&&form==='gearDraw')rules[0].bindTo=byOwner;
   const data={versionKey,runtimeName,skills:[{key,title,source:{url:source.revisionUrl,revision:source.revisionId},rules}]};
   return {key,program:{kind:'library',data},compiled:compileSkillLibrary(JSON.stringify({version:2,heroes:[data]}))};
 }

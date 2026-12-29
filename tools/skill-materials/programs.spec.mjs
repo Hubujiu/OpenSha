@@ -196,3 +196,39 @@ test('two independently reviewed challenge editions keep separate quotas and sou
   assert.deepEqual(a.body,b.body);
   assert.throws(()=>replayCandidate(plan,bytes({...changed,compiled:original.compiled})),/canonical/);
 });
+
+test('mixed library and action groups compile every ordered printed skill and reject truncated evidence',()=>{
+  const z=emit('msgs-1416-classic'),s=emit('msgs-1602-classic');
+  const [phase,guess]=z.compiled;
+  assert.deepEqual(phase.pack.rules.map(r=>[r.id,r.point]),[[6,'draw'],[7,'@drawCount']]);
+  assert.equal(phase.pack.rules[1].requireAll[1].marked.n,phase.pack.rules[0].id);
+  assert.deepEqual(phase.pack.rules[1].replace,{add:{n:1}});
+  assert.deepEqual(guess[0].body.map(op=>op[0]),['chooseSuit','sampleHand','moveCard','revealCard','differentSuit']);
+  assert.equal(guess[0].once,true);
+  assert.equal(guess[0].minHand,1);
+  const [recovery,draw]=s.compiled;
+  assert.deepEqual(recovery[0].cards,{from:'hand',min:2,max:2,pay:'discard'});
+  assert.deepEqual(recovery[0].targets,{count:1,other:true,injured:true,gender:'男',pair:'any',freeTreasure:false});
+  assert.deepEqual(recovery[0].body,[['heal','owner',1],['heal','target',1]]);
+  assert.equal(draw.pack.rules[0].point,'离开装备区后');
+  assert.equal(draw.pack.rules[0].body.ask.yes.seq.rest.act.effect.draw.n,2);
+  for(const group of [z,s]){
+    assert.deepEqual(group.input.evidence.map(e=>e.material.ordinal),['1','2']);
+    assert.deepEqual(group.input.hero.profile.skills,group.input.hero.skills.map(slot=>slot.key));
+    assert.equal(replayCandidate(plan,bytes(group)).verified,'--emit');
+    for(const keep of [rows=>rows.slice(0,1),rows=>rows.slice(1),rows=>rows.toReversed()]){
+      const copy=structuredClone(group);
+      copy.input.hero.skills=keep(copy.input.hero.skills);
+      copy.input.hero.profile.skills=keep(copy.input.hero.profile.skills);
+      copy.input.evidence=keep(copy.input.evidence);
+      copy.compiled=keep(copy.compiled);
+      copy.input.heroDigest=digest(copy.input.hero);
+      copy.input.sourceDigest=digest(copy.input.evidence);
+      assert.throws(()=>replayCandidate(plan,bytes(copy)),/canonical/);
+    }
+  }
+  const exchange=selectCandidate(plan,'--skill',page(2123).materialId);
+  assert.deepEqual(exchange.compiled[0].body,[['draw','owner','selected']]);
+  assert(exchange.groupReasons.includes('missing-programs'));
+  assert.throws(()=>emit('msgs-2122-classic'),/No complete/);
+});

@@ -37,6 +37,22 @@
     {
       "ruleFingerprint": "78d9eae988b1b805324c968a1e571796179e9e6ec3ed2135eee25ce93decc119",
       "form": "damagePerTarget"
+    },
+    {
+      "ruleFingerprint": "32a8fb88121ce517f3645facec69619339e545fbf2c077db469d968f4e35a842",
+      "form": "optionalDrawBonus"
+    },
+    {
+      "ruleFingerprint": "6ceea6c723d99fe1a26c1065ad614d9bf2928428e76fdf4caff74b5bc4104659",
+      "form": "suitChallenge"
+    },
+    {
+      "ruleFingerprint": "9e6d6c176940174b5ceadf4859f951d48d17df474948ece9a8d8a53dfca3c939",
+      "form": "pairedRecovery"
+    },
+    {
+      "ruleFingerprint": "9f6a80d2a27194830c90b05f6861f4659cd0efe4e9af3815c7ee049d8c7b4345",
+      "form": "equalExchange"
     }
   ],
   "reviewed": [
@@ -149,8 +165,11 @@
       "profileSha256": "30fc0226aa3842447b23d7743dadae3e3ca87c8d1459f3daf66c2710658fab7a",
       "skillSha256": "1ddbeff08f92098c13dc778d49d3661a4d8bdef699858d479131f93209d1008e",
       "sourceDigest": "317a9d2468695de50f6e60c563dbbc95dbff8488c46447faace50a04bbab2847",
-      "programDigest": "edd2798e8d61baaed11e154ca021859197cec19a8d912c0dfba41fc82d8601c6",
-      "identity": "versioned"
+      "identity": "legacy",
+      "ruleIds": [
+        4
+      ],
+      "programDigest": "7270338770748f426cf194f32a392e20a85c84202b550fabe569ba31c827493c"
     },
     {
       "versionKey": "msgs-1613-classic",
@@ -362,6 +381,83 @@
         500001
       ],
       "programDigest": "a4bf887b79967d2f61a3a982464e1a87e8d97a850f88109e90bf7096680d5cb8"
+    },
+    {
+      "versionKey": "msgs-1416-classic",
+      "name": "周瑜",
+      "owner": 1416,
+      "revision": 41787,
+      "hp": 3,
+      "gender": "男",
+      "faction": "吴",
+      "skill": 1417,
+      "skillRevision": 20165,
+      "profileSha256": "933adeaea8bce771f58fe7ba387711338e9108f699fb21266b5997b442454ba0",
+      "skillSha256": "c0f5c1491ffbd29d07ca44b0f9e811da24868d9d0c3fc702770340e5de09a474",
+      "sourceDigest": "25973d026957a365b0447377becb3bd7ea079aacca1d91a934f1da84aaed6d9b",
+      "identity": "legacy",
+      "ruleIds": [
+        6,
+        7
+      ],
+      "programDigest": "549de18b17d4a5f13d5d24f548e5b87d4de2c04c0c1acbca8cd4a16e9a893bc4"
+    },
+    {
+      "versionKey": "msgs-1416-classic",
+      "name": "周瑜",
+      "owner": 1416,
+      "revision": 41787,
+      "hp": 3,
+      "gender": "男",
+      "faction": "吴",
+      "skill": 1418,
+      "skillRevision": 20167,
+      "profileSha256": "933adeaea8bce771f58fe7ba387711338e9108f699fb21266b5997b442454ba0",
+      "skillSha256": "485deef5763a842c942f70ac02baa28f1f34a33c6e7f647e8afb7db1a1daaba0",
+      "sourceDigest": "8cf6cf7b3b6c07bcf070849e4cb7a63d1bce3fcedfc3b8226ae2bdd04a85fdb3",
+      "identity": "legacy",
+      "ruleIds": [
+        200004
+      ],
+      "programDigest": "02900601274bd71f020d1e6ece504d5257f6a4c955eaaee552115cd4d21ef51c"
+    },
+    {
+      "versionKey": "msgs-1602-classic",
+      "name": "孙尚香",
+      "owner": 1602,
+      "revision": 41793,
+      "hp": 3,
+      "gender": "女",
+      "faction": "吴",
+      "skill": 1603,
+      "skillRevision": 20057,
+      "profileSha256": "30fc0226aa3842447b23d7743dadae3e3ca87c8d1459f3daf66c2710658fab7a",
+      "skillSha256": "e691c85425e01318046b8323e29a6bc24e46c891ea8596ea7ca237bb80ac67e9",
+      "sourceDigest": "036b3fbb74ba05ef58d604b38de5a4fb218a06892379fbb6ae1f73947f7d963f",
+      "identity": "legacy",
+      "ruleIds": [
+        200006
+      ],
+      "programDigest": "33e2499bd1c016c230e6e58cb7ced705eaf444c49f084e77c5918519f2f92f49"
+    },
+    {
+      "versionKey": "msgs-2122-classic",
+      "name": "孙权",
+      "owner": 2122,
+      "revision": 41794,
+      "hp": 4,
+      "gender": "男",
+      "faction": "吴",
+      "skill": 2123,
+      "skillRevision": 20158,
+      "profileSha256": "49726f4631a23d6c6c8857608fce3d3b4f55ca1d1c52c5aaa9285a50f167384f",
+      "skillSha256": "6ede789165773a914b513fc5dea57ed131d5039d37878e8cc009720d4de48af2",
+      "sourceDigest": "eb07bcd08c0039706905412e8f6de7e939354b4140e6f2ab4dda9057fdaddb94",
+      "identity": "legacy",
+      "ruleIds": [
+        200002
+      ],
+      "programDigest": "4586a136f2f037825df1bc0be947ce0477eb9f3c48bb33a4ad4d3d23a2512d5d"
     }
   ],
   "limitations": [
