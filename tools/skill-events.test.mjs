@@ -294,3 +294,22 @@ test("ordered hand adjustment distinguishes death, own close, foreign and later 
     assert.equal(admissibleEquipment(...facts),false);
   }
 });
+
+test("a damage receiver may claim only the remaining materials without requiring any to trigger",()=>{
+  const p={id:303503,key:"msgs-467-classic/sk-3503",title:"奸雄",versionKey:"msgs-467-classic",point:"injured",
+    when:[],body:[["choose","owner","",["button","获得伤害牌并摸牌",1],"放弃",[
+      ["announce","base"],["claim","availableCosts"],["draw","owner",1,0],
+    ],[]]]};
+  const [a]=compileEvents([p]);
+  assert(enabled(a,false,0));
+  assert(enabled(a,true,1));
+  assert.deepEqual(a.body[0][5][1],["claim","availableCosts"]);
+  for(const mutate of [
+    x=>x.point="judged", x=>x.point="prepare", x=>x.when=["processingCosts"],
+    x=>x.body[0][5][1][1]="costs",x=>x.body[0][5].push(["claim","availableCosts"]),
+    x=>x.body[0][5][1][1]="judgement",x=>x.body[0][2]="获得{costs}",
+  ]){
+    const bad=structuredClone(p);
+    mutate(bad);assert.throws(()=>compileEvents([bad]),/Invalid skill DSL/);
+  }
+});

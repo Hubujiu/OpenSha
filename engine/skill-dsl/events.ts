@@ -25,7 +25,7 @@ export type EventInstruction=RecordChoice
   | readonly ["turnOver","owner"]
   | readonly ["giveUpTo","hand",number,"others",string,string,string]
   | readonly ["judge",readonly Suit[],EventBody,EventBody]
-  | readonly ["claim","costs"|"judgement"]
+  | readonly ["claim","costs"|"availableCosts"|"judgement"]
   | readonly ["arrangeTop",number,"living"|"constant","survey"|"normal"]
   | readonly ["turnBonus",readonly FaceClass[],number]
   | readonly ["draw",Subject|"recipient",number|"normal"|"amount",number]
@@ -168,8 +168,10 @@ function read(input:unknown,s:Scope,budget:Limit,depth=0):EventBody{
       }
       case "claim":{
         width(2);
-        const source=member(a[1],["costs","judgement"]);
-        if(claimed || (source==="judgement"?!s.judged:!s.costs))invalid("claim provenance");
+        const source=member(a[1],["costs","availableCosts","judgement"]);
+        if(claimed || (source==="judgement"?!s.judged:
+            source==="costs"?!s.costs:s.point!=="injured"||s.costs||s.judged||s.judging))
+          invalid("claim provenance");
         if(s.judging && (index!==0 || source!=="judgement"))invalid("claim after settlement");
         claimed=true;body.push([op,source]);break;
       }

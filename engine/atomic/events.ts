@@ -174,7 +174,7 @@ function lower(g:Game,a:CompiledEvent,ctx:EventContext,body:EventBody,b:Binding=
         result.push({kind:"target",use:{...use,checkedRedirect:true,target}});break;
       }
       case "claim":{
-        const cards=op[1]==="costs"?ctx.costs!:[ctx.revealed!];
+        const cards=op[1]==="judgement"?[ctx.revealed!]:ctx.costs??[];
         for(const card of cards)if(g.resolving.includes(card))result.push(atom.claim(actor,card));
         break;
       }
