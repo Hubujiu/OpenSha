@@ -615,3 +615,11 @@ run_cmd do
 #print axioms OpenSha.EventProgram.deficit_exact
 #print axioms OpenSha.EventProgram.deficit_bounded
 #print axioms OpenSha.EventProgram.no_surplus_loss
+#print axioms OpenSha.Progress.price_source
+#print axioms OpenSha.Progress.Payment.hand_route
+#print axioms OpenSha.Progress.Payment.charged_materials
+#print axioms OpenSha.Progress.Payment.charge_iff
+#print axioms OpenSha.Progress.Payment.isolation
+#print axioms OpenSha.Progress.Payment.activation
+#print axioms OpenSha.Progress.Payment.discount_stable
+#print axioms OpenSha.Progress.Payment.exact_tracks

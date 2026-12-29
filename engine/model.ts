@@ -378,7 +378,7 @@ export interface Game {
   giftRefill?:boolean;
   giftRewards?:{id:number;owner:number;start:number;stop:number}[];
   giftMarks?:import("./atomic/gifts.ts").GiftMark[];
-  conversion?:import("./atomic/progress.ts").PaymentState;
+  paymentTracks?:import("./skill-dsl/progress-book.ts").PaymentTrack[];
   strikes?:import("./atomic/strikes.ts").StrikeWindow;
   strikeRecords?:import("./atomic/strikes.ts").StrikeRecord[];
   expansion?:import("./atomic/staged.ts").Expansion;

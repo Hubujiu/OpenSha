@@ -3,7 +3,7 @@ import {atom} from "./commands.ts";
 import type {ConversionKey} from "../skill-dsl/progress-book.ts";
 import type {Game,Option,Player} from "../model.ts";
 import type {ProgressProgram,Growth} from "../skill-dsl/progress.ts";
-import {recoveryFor,conversionFor,promotionFor,growthFor,formsOf,newBeneficiary,eligibleRecipient,
+import {recoveryFor,conversionFor,discountFor,discounted,trackFor,growthFor,formsOf,newBeneficiary,eligibleRecipient,
   equipmentExit,earned,grantedOrigin,actualRecovery} from "../skill-dsl/progress-book.ts";
 import {admittedProfile,productionCatalog} from "../skill-dsl/catalog.ts";
 import {has} from "../abilities/loadout.ts";
@@ -16,7 +16,6 @@ export type RewardState={
   owner:number;cursor:number;patients:number[];losses:number;
   offer?:"aid"|"loss";recipient?:number;
 };
-export type PaymentState={owner:number;uses:number;awake:boolean};
 export type ProgressStep={kind:"progress";id:number;actor:number;choice:"self"|"healed"|"draw"|"pass"};
 function ready(g:Game,p:Player,a:ProgressProgram,dying=false){
   return !!g.scenario.identity&&!g.draft&&g.result===null&&(p.life==="alive"||dying&&p.life==="dying")&&
@@ -44,9 +43,9 @@ export function startProgress(g:Game){
       g.rewards={owner:p.seat,cursor:-1,patients:[],losses:0};
     }
     if(c){
-      if(g.conversion)throw Error("Duplicate material history");
+      if(trackFor(g.paymentTracks,p.seat,c))throw Error("Duplicate material history");
       bound(g,p,c);
-      g.conversion={owner:p.seat,uses:0,awake:false};
+      (g.paymentTracks??=[]).push({owner:p.seat,program:c.id,uses:0,discount:0});
     }
   }
 }
@@ -54,16 +53,16 @@ export function startProgress(g:Game){
 // The declaration only supplies candidate physical sets. Both ordinary
 // uses and replies still pass their respective targeting and permission gates.
 export function conversionForms(g:Game,p:Player){
-  const a=conversionFor(p.general?.versionKey),s=g.conversion;
-  if(!a||s?.owner!==p.seat||!ready(g,p,a,true)||g.turn.lockedHand===p.seat)return [];
+  const a=conversionFor(p.general?.versionKey),s=a&&trackFor(g.paymentTracks,p.seat,a);
+  if(!a||!s||!ready(g,p,a,true)||g.turn.lockedHand===p.seat)return [];
   const basics=[...new Set(g.scenario.cards.filter(c=>c.family==="基本").map(c=>c.name))];
-  return formsOf(a,s.awake,owned(p),id=>g.scenario.cards[id].family==="基本")
+  return formsOf(a,discounted(a,s),owned(p),id=>g.scenario.cards[id].family==="基本")
     .flatMap(materials=>basics.map(as=>({as,card:materials[0],materials,via:a.key as ConversionKey})));
 }
 export function countPayment(g:Game,actor:number,key:string){
-  const p=g.players[actor],a=conversionFor(p.general?.versionKey),s=g.conversion;
-  if(!a||a.key!==key||s?.owner!==actor||!ready(g,p,a,true))throw Error("Invalid tagged payment");
-  g.conversion={...s,uses:s.uses+1};
+  const p=g.players[actor],a=conversionFor(p.general?.versionKey),s=a&&trackFor(g.paymentTracks,actor,a);
+  if(!a||a.key!==key||!s||!ready(g,p,a,true))throw Error("Invalid tagged payment");
+  g.paymentTracks=g.paymentTracks!.map(row=>row===s?{...row,uses:row.uses+1}:row);
   publish(g,p,a);
 }
 
@@ -82,10 +81,10 @@ export function prepareProgress(g:Game,p:Player){
   const e=g.events.at(-1),v=p.general?.versionKey;
   if(g.prompt||g.turn.seat!==p.seat||e?.type!=="phase"||e.actor!==p.seat||e.phase!=="prepare"||
     e.turn!==g.turn.number||e.seq!==g.sequence||g.turn.phase!==e.phase)return;
-  const discount=promotionFor(v),counter=g.conversion;
-  if(discount&&counter?.owner===p.seat&&!counter.awake&&ready(g,p,discount)&&earned(counter.uses,discount.require[1],true)){
+  const plan=conversionFor(v),discount=plan&&discountFor(plan),counter=plan&&trackFor(g.paymentTracks,p.seat,plan);
+  if(discount&&counter&&!counter.discount&&ready(g,p,discount)&&earned(counter.uses,discount.require[1],true)){
     publish(g,p,discount);
-    g.conversion={...counter,awake:true};
+    g.paymentTracks=g.paymentTracks!.map(row=>row===counter?{...row,discount:discount.id}:row);
   }
   const a=growthFor(v),s=g.rewards;
   if(!a||s?.owner!==p.seat||p.spent?.includes(a.key)||!ready(g,p,a))return;

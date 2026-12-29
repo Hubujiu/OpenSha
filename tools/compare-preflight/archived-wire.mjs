@@ -13,7 +13,7 @@ import {project,command,authorize,certify,checkFrame} from "../../engine/kernel.
 import {catalog} from "../../engine/generated.ts";
 import {pilotIdentity} from "../../standard/hero-pilot.ts";
 import {legacyStockMigration} from "../../content/legacy-stock-pack.ts";
-import {archivedFields,archivedPrompts} from "../../content/legacy-evidence.ts";
+import {archivedFields,archivedPrompts,archivedPayments} from "../../content/legacy-evidence.ts";
 import {legacyFrame} from "../legacy-replay.mjs";
 
 const fixtures=[
@@ -90,6 +90,10 @@ function migrate(raw,initial,live){
   const unchanged={...retired,...oldJudgment(judgment)};
   for(const [k,v] of Object.entries(unchanged))assert.deepEqual(previous[k],v,k);
   const pilot={...initial.pilot,judgment};
+  // None of these pinned drafts includes a conversion owner. The round
+  // trip below must reproduce both historical scalars on every frame.
+  assert.deepEqual(archivedPayments.map(key=>previous[key]),[0,false]);
+  assert.deepEqual(pilot.paymentTracks,[]);
   if(live?.pilot.interruptions){
     for(const r of live.pilot.interruptions){
       assert.equal(r.route,"shield");
@@ -98,7 +102,7 @@ function migrate(raw,initial,live){
     pilot.interruptions=live.pilot.interruptions;
   }
   for(const [k,v] of Object.entries(previous)){
-    if(Object.hasOwn(unchanged,k))continue;
+    if(Object.hasOwn(unchanged,k)||archivedPayments.includes(k))continue;
     const key=fields.get(k)??k;
     assert(Object.hasOwn(pilot,key),"unknown historical field "+k);
     if(k==="tag"){

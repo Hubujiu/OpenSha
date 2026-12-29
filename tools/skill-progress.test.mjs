@@ -8,7 +8,9 @@ import {progressPrograms} from "../engine/skill-dsl/installed.ts";
 import {atomicCapabilities} from "../engine/atomic/registry.ts";
 import {countExits,rewardWindow,runProgress,recordRecovery} from "../engine/atomic/progress.ts";
 import {gear,hand,trash} from "../engine/movement.ts";
-import {project,command} from "../engine/kernel.ts";
+import {material} from "../engine/intent.ts";
+import {paymentMatches,paymentView} from "../engine/atomic/payment-check.ts";
+import {project,command,certify} from "../engine/kernel.ts";
 import {beginUse} from "../engine/conversions.ts";
 import {encode,newMatch,perspective,restore,submit,trySubmit} from "../engine/index.ts";
 import {sun,sunMode,sunDecision} from "../tests/sun-pilot.ts";
@@ -75,12 +77,12 @@ test("a tagged cost has one basic material, keeps wire identity and masks the se
 
 test("only an accepted payment advances the counter, including on cold restore",()=>{
   let m=brothersAt(1,5),paid=0;
-  while(m.state.prompt&&!m.state.conversion.awake){
+  while(m.state.prompt&&!m.state.paymentTracks[0].discount){
     const a=brothersDecision(m.state);
     if(a.via){
       const saved=encode(m),cold=restore(brothersMode,saved);
       assert.deepEqual(cold.state,m.state);
-      const old=cold.state.conversion.uses;
+      const old=cold.state.paymentTracks[0].uses;
       assert.equal(old,paid);
       assert.equal(a.materials.length,2);
       assert.equal(command(a).choice,conversionFor(brothers).wire.choice);
@@ -89,10 +91,10 @@ test("only an accepted payment advances the counter, including on cold restore",
         assert.equal(encode(cold),saved);
       }
       m=submit(cold,a);
-      assert.equal(m.state.conversion.uses,++paid);
+      assert.equal(m.state.paymentTracks[0].uses,++paid);
     }else m=submit(m,a);
   }
-  assert(paid>=3&&m.state.conversion.awake);
+  assert(paid>=3&&m.state.paymentTracks[0].discount);
   assert.deepEqual(restore(brothersMode,encode(m)).state,m.state);
 });
 
@@ -146,4 +148,32 @@ test("losses survive an intervening decision, retain transfer order and consume 
   assert.equal(g.rewards.losses,0);
   assert.equal(m.state.rewards.losses,1);
   assert.equal(m.state.prompt.kind,"pick");
+});
+
+test("one seat cannot borrow another seat's price, history or material route",()=>{
+  const m=brothersAt(1,6),a=brothersDecision(m.state),c=command(a);
+  const s=project(m.state),t=project(submit(m,a).state);
+  assert(paymentMatches(s,t,c));
+  assert.deepEqual(t.transfers.map(m=>m.id),c.costs);
+  const reverse={...t,transfers:t.transfers.toReversed()};
+  assert(!paymentMatches(s,reverse,c));
+  assert.throws(()=>certify(s,reverse,c),/Tagged payment progression/);
+  assert(!paymentMatches(s,t,{...c,costs:c.costs.toReversed()}));
+  const bad=structuredClone(m.state.paymentTracks);
+  bad[0].owner=1;
+  assert.throws(()=>paymentView({...m.state,paymentTracks:bad}),/Invalid payment/);
+
+  // An isolated ledger check. The sample does not enter the draft.
+  for(const state of [s,t]){
+    state.people[1]={...state.people[1],general:brothers};
+    state.pilot.paymentTracks.push({owner:1,program:1400003,uses:3,discount:1400004});
+  }
+  assert(paymentMatches(s,t,c));
+  assert(material(s,s.people[0],c));
+  assert(!material(s,s.people[0],{...c,costs:c.costs.slice(0,1)}));
+  t.pilot.paymentTracks[1].uses++;
+  assert(!paymentMatches(s,t,c));
+  t.pilot.paymentTracks[1].uses--;
+  t.pilot.paymentTracks.reverse();
+  assert(!paymentMatches(s,t,c));
 });

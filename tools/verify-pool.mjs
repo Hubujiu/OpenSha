@@ -147,10 +147,11 @@ function checkSuppression(history){
   assert.equal(history.moves.length,254);
   const s=history.moves[252].next,t=history.moves[253].next;
   assert.equal(s.people[1].general,"msgs-2468-classic");
-  assert.deepEqual([s.people[1].hand,s.pilot.silenced,s.pilot.yizan,s.pilot.longyuan],[[19],[1],9,true]);
-  assert.deepEqual([t.prompt,t.people[1].life,t.people[1].hp,t.pilot.yizan,t.pilot.longyuan],[0,2,0,9,true]);
-  for(const field of ["yizan","longyuan"]){
-    rejectPrefix(history,253,"silence-"+field,row=>row.next.pilot[field]=field==="yizan"?10:false,
+  const tracks=[{owner:1,program:1400003,uses:9,discount:1400004}];
+  assert.deepEqual([s.people[1].hand,s.pilot.silenced,s.pilot.paymentTracks],[[19],[1],tracks]);
+  assert.deepEqual([t.prompt,t.people[1].life,t.people[1].hp,t.pilot.paymentTracks],[0,2,0,tracks]);
+  for(const field of ["uses","discount"]){
+    rejectPrefix(history,253,"silence-"+field,row=>row.next.pilot.paymentTracks[0][field]=field==="uses"?10:0,
       /invalid pilot continuation/,/Tagged payment progression/);
   }
 }

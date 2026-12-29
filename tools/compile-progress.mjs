@@ -19,7 +19,7 @@ function emit(a){
   const upgrade=rows.find(b=>b.require?.[2]===a.key);
   const fields=[a.id,a.versionKey,a.key,a.watch==="prepare"?a.grant?"growth":"discount":a.watch,
     a.require?.[2]??"",a.grant?.key??"",a.menu?.[0][1]??a.cost?.[1]??a.grant?.select[1]??0,
-    a.menu?.[1][1]??upgrade?.override?.[1]??0,a.override?a.require[1]:0,a.wire?.choice??0];
+    a.menu?.[1][1]??upgrade?.override?.[1]??a.cost?.[1]??0,a.override?a.require[1]:0,a.wire?.choice??0];
   return "⟨"+fields.map(encode).join(",")+"⟩";
 }
 const path="formal/OpenSha/ProgressBook.lean";

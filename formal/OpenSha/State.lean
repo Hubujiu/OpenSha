@@ -738,6 +738,13 @@ structure SuitTrack where
   pending : List Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
+structure PaymentTrack where
+  owner : Nat
+  program : Nat
+  uses : Nat
+  discount : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
 structure ReturnWindow where
   possible : List Nat
   required : List Nat
@@ -916,8 +923,7 @@ structure Pilot where
   handPicked : List Nat := []
   stockWindow : StockWindow := ⟨0,[],[],[],false,0,0,none⟩
   phaseAccount? : Option PhaseAccount := none
-  yizan : Nat := 0
-  longyuan : Bool := false
+  paymentTracks : List PaymentTrack := []
   tag : String := ""
   shown : Nat := 0
   spent : Bool := false

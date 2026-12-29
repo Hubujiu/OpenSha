@@ -413,6 +413,21 @@ distinctness of the materials, the masked secondary receipt and the
 preparation threshold. `Intent.tagged_owner` also requires the skill to be
 available to the paying actor at that instant.
 
+`PaymentReplay.lean` keeps an ordered ledger of nonzero conversion counts
+by seat and compiled program. An explicit play or reply must pay its
+materials to processing in order, releasing stored cards first when a
+treasure is spent. Only the corresponding seat's program advances. A
+discount must name the declaration attached to that program. The first
+activation requires a qualifying preparation tick at or above the
+declared threshold. A later payment cannot reset it.
+
+The historical decoder accepts a scalar pair only as a complete layout
+across the entire transcript. A nonzero pair requires exactly one
+conversion subscriber. Two older games cover 358 commands, including
+plays, replies and a price change. The payment differential checks
+eight accepted and 72 rejected transitions, including isolated tests
+with two simultaneous subscriptions.
+
 `ProgressReplay.lean` checks the menu, draw route, origin and transfer
 indices. Its conservation equation credits each eligible departure once
 and consumes one credit per completed equipment choice, including a pass.

@@ -29,7 +29,8 @@ def validate (t : Transcript) (complete : Bool) : Except String Frame := do
       let mut before := t.initial
       for move in t.moves do
         unless Gift.Active.accepts before move.next move.action &&
-            Gift.Recovery.accepts before move.next move.action do
+            Gift.Recovery.accepts before move.next move.action &&
+            Progress.Payment.accepts before move.next move.action do
           throw s!"invalid pilot continuation, rejected after revision {before.revision}, actor {before.actor}, action {move.action.kind}"
         before := move.next
       throw "invalid pilot continuation"

@@ -1,4 +1,5 @@
 import OpenSha.GiftAction
+import OpenSha.PaymentReplay
 import OpenSha.StrikeReplay
 import OpenSha.StagedBook
 import OpenSha.TransferReplay
@@ -316,14 +317,6 @@ theorem silence_end {s : Frame} {e : Entry} (ok : silenceLedger s e)
 def strikeStep (s : Frame) (e : Entry) :=
   silenceLedger s e && Strike.step s e
 
-def conversionStep (s : Frame) (e : Entry) :=
-  let c := e.action
-  let t := e.next
-  let uses := Progress.charge s.pilot.yizan ((c.kind == 2 || c.kind == 6) && Progress.registered c.choice)
-  let ready := t.people.zipIdx.any fun (p,i) =>
-    (Progress.promotion p.general).any fun a => Progress.earned uses a.threshold (Kernel.enteredPrepare s t i)
-  t.pilot.yizan == uses && t.pilot.longyuan == (s.pilot.longyuan || ready)
-
 def closingWindow (s : Frame) (a : EventProgram.Closing) :=
   s.pilot.tag == a.tag && s.prompt == 2 && s.phase == 5 &&
   s.owner == s.actor && s.count == 2 && s.generals[s.owner]? == some a.owner &&
@@ -342,7 +335,7 @@ def closingStep (s : Frame) (e : Entry) :=
 
 def walk (s : Frame) (tickets : Tickets) : List Entry → Bool
   | [] => true
-  | e :: es => Gift.Recovery.accepts s e.next e.action && closingStep s e && conversionStep s e && strikeStep s e && commandStep s e && raidStep s e && allocationStep s e tickets && Transfer.accepts s e.next e.action && walk e.next (issue s e tickets) es
+  | e :: es => Gift.Recovery.accepts s e.next e.action && closingStep s e && Progress.Payment.accepts s e.next e.action && strikeStep s e && commandStep s e && raidStep s e && allocationStep s e tickets && Transfer.accepts s e.next e.action && walk e.next (issue s e tickets) es
 
 def check (s : Frame) (es : List Entry) := s.pilot.strike?.isNone && s.pilot.silenced.isEmpty && s.pilot.silenceTarget?.isNone &&
   Intercept.walk s none es && Challenge.walk s none es && ActionProgram.walk s none es && gearWalk s none es && Gift.Active.check s es && walk s [] es

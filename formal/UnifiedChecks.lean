@@ -1,3 +1,4 @@
+import OpenSha.PaymentReplay
 import OpenSha.UnifiedTransfer
 import OpenSha.RefundBook
 import OpenSha.CounterReplay
@@ -522,6 +523,11 @@ def process (json : Json) : Except String Json := do
     let paid := Progress.paid 1 awake owned command
     return accepted (Json.mkObj [("paid",toJson paid),
       ("receipts",toJson (if paid then Progress.receipts command else []))])
+  | "paymentTrack" =>
+    let state ← json.getObjValAs? Frame "state"
+    let entry ← json.getObjValAs? Entry "entry"
+    let ok := Progress.Payment.accepts state entry.next entry.action
+    return if ok then accepted (toJson true) else rejected
   | "taggedAuthority" =>
     let state ← json.getObjValAs? Frame "state"
     let command ← json.getObjValAs? OpenSha.Command "command"

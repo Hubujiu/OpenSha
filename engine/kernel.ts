@@ -7,7 +7,8 @@ import {loadout} from "./intent.ts";
 import {decisionView,decisionResult,decisionMatches} from "./atomic/decision-check.ts";
 import {strikeMatches,strikeView} from "./atomic/strike-check.ts";
 import {rewardState,rewardMatches} from "./atomic/progress-check.ts";
-import {conversionKey,earned,promotionFor,growthFor,tagged,recoveryFor} from "./skill-dsl/progress-book.ts";
+import {conversionKey,growthFor,recoveryFor} from "./skill-dsl/progress-book.ts";
+import {prepared,paymentView,paymentMatches} from "./atomic/payment-check.ts";
 import {reserveState,reserveView,reserveMatches} from "./atomic/reserve-check.ts";
 import {reserveFor,exceptionFlag,suitExempt,postSuit} from "./skill-dsl/reserve-book.ts";
 import {reactionCue,reactionView,reactionMatches,trackView} from "./atomic/reaction-check.ts";
@@ -176,7 +177,7 @@ export function project(g: Game) {
       ...recorded.closing,
       stockWindow:stockView(g,first),
       ...phaseView(g,first),
-      yizan:g.conversion?.uses??0,longyuan:g.conversion?.awake??false,
+      paymentTracks:paymentView(g),
       returns:restore.returns,
       ...(restore.recovery?{recovery:restore.recovery}:{}),
       lockedAttack:charge.lockedAttack,
@@ -260,6 +261,7 @@ export function checkOpening(s: Frame) {
   requireRule(!s.pilot.reactionCue&&!s.pilot.reaction&&!s.pilot.relations&&!s.pilot.suitTrack,"initial reaction ledger");
   requireRule(!s.pilot.giftChoice&&s.pilot.giftRefill===undefined&&!s.pilot.gifts&&!s.pilot.giftRewards,"initial gift ledger");
   requireRule(!s.pilot.returns.length&&!s.pilot.recovery,"initial return ledger");
+  requireRule(!s.pilot.paymentTracks.length,"initial payment ledger");
   requireRule(!s.pilot.blocked,"initial turn restriction");
   requireRule(!s.pilot.claimLedger&&!s.pilot.applied,"initial damage ledger");
   requireRule(sameData(s.refund,{program:0,owner:0,anchor:0,used:[],initial:0,card:0,eligible:false}),"initial discard credit");
@@ -581,14 +583,6 @@ function useLedger(before:Frame,next:Frame,c:Command){
     return now===old+Number(used);
   });
 }
-function prepared(s:Frame,t:Frame,seat:number){
-  let owner=s.owner;
-  for(const tick of t.ticks){
-    if(tick.kind<=1)owner=tick.value;
-    if(owner===seat && tick.kind===2 && tick.value===0 && !t.people[seat].edits.some(d=>d.kind===2))return true;
-  }
-  return false;
-}
 function patientAtGrowth(s:Frame,t:Frame,patients:readonly number[]){
   const witness=t.pilot.awakeningProof;
   if(!witness||!patients.includes(witness.patient))return false;
@@ -634,13 +628,7 @@ export function certify(before: Frame, next: Frame, c: Command) {
   requireRule(useLedger(before,next,c),"turn use ledger");
   requireRule(sameData(before.book,next.book),"changed rule pack");
   requireRule(journalLoadouts(before,next),"public skill journal loadout");
-  const paid=(c.kind===2 || c.kind===6) && !!tagged(c.choice);
-  const uses=before.pilot.yizan+Number(paid);
-  const wake=next.people.some((p,i)=>{
-    const promotion=promotionFor(p.general);
-    return promotion&&earned(uses,promotion.require[1],prepared(before,next,i));
-  });
-  requireRule(next.pilot.yizan===uses && next.pilot.longyuan===(before.pilot.longyuan || wake),"Tagged payment progression");
+  requireRule(paymentMatches(before,next,c),"Tagged payment progression");
   if (c.kind === 1 && c.name.startsWith("rule#")) {
     const v = rulesView(before);
     const r = before.book.find(r=>activeName(r.id) === c.name && canInvoke(r,before.actor,v,before.flags));

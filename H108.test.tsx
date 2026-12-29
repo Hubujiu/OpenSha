@@ -38,7 +38,7 @@ test("[sk-2469] 赵统赵广 · select a two-card wine conversion",async()=>{
   await app.waitUntil(()=>JSON.parse(app.storage()[SAVE_KEY]).moves.length===6);
   const g=load(app.storage()[SAVE_KEY]).state;
   expect(g.turn.wine).toBe(true);
-  expect(g.conversion?.uses).toBe(1);
+  expect(g.paymentTracks).toEqual([{owner:0,program:1400003,uses:1,discount:0}]);
   expect(g.events.some(e=>e.type==="skill" && e.origin?.skillId==="sk-2469")).toBe(true);
 });
 

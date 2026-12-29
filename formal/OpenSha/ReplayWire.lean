@@ -72,10 +72,37 @@ private def tags : List (String × String) := [
   ("guoUse","followPhysical")]
 
 private def required : List String :=
-  ["compareTargets","compareCards","comparePending","compareResults","returns"] ++
+  ["compareTargets","compareCards","comparePending","compareResults","returns","paymentTracks"] ++
     (names.filter (·.1 != "yueGear")).map Prod.snd
 
 private def hasField (obj : Json) (name : String) := (obj.getObjVal? name).toOption.isSome
+
+private def singlePayment (pilot : Json) :=
+  hasField pilot "yizan" || hasField pilot "longyuan"
+
+/-- Earlier producers always emitted both scalars. A single conversion
+    subscriber is the only unambiguous source of a nonzero receipt. -/
+private def upgradePayment (frame : Json) : Except String Json := do
+  let pilot ← frame.getObjVal? "pilot"
+  if hasField pilot "paymentTracks" || !hasField pilot "yizan" || !hasField pilot "longyuan" then
+    throw "missing or mixed historical payment fields"
+  let uses ← pilot.getObjValAs? Nat "yizan"
+  let active ← pilot.getObjValAs? Bool "longyuan"
+  let people ← (← frame.getObjVal? "people").getArr?
+  let mut source : Option (Nat × Progress.Plan) := none
+  for (p,i) in people.toList.zipIdx do
+    if let some a := Progress.atPoint (← p.getObjValAs? String "general") "conversion" then
+      if source.isSome then throw "ambiguous historical payment source"
+      source := some (i,a)
+  let mut tracks : List PaymentTrack := []
+  if uses != 0 || active then
+    let some (seat,a) := source | throw "absent historical payment source"
+    let discount := (Progress.discountFor a).map (·.id)
+    if active && discount.isNone then throw "absent historical discount"
+    tracks := [⟨seat,a.id,uses,if active then discount.getD 0 else 0⟩]
+  let entries := (← pilot.getObj?).fold (fun xs k v =>
+    if k == "yizan" || k == "longyuan" then xs else (k,v) :: xs) []
+  return frame.setObjVal! "pilot" (Json.mkObj (("paymentTracks",toJson tracks) :: entries))
 
 def current (frame : Json) : Except String Unit := do
   let version := (frame.getObjVal? "evidenceVersion").toOption
@@ -87,6 +114,10 @@ def current (frame : Json) : Except String Unit := do
   else throw "unknown or mixed replay evidence version"
   let pilot ← frame.getObjVal? "pilot"
   let tag ← (← pilot.getObjVal? "tag").getStr?
+  if singlePayment pilot then throw "mixed payment fields in a versioned frame"
+  if hasField pilot "paymentTracks" then
+    let tracks ← pilot.getObjValAs? (List PaymentTrack) "paymentTracks"
+    unless toJson tracks == (← pilot.getObjVal? "paymentTracks") do throw "noncanonical payment ledger"
   if hasField pilot "recovery" then
     let w ← pilot.getObjValAs? ReturnWindow "recovery"
     unless toJson w == (← pilot.getObjVal? "recovery") do throw "noncanonical recovery window"
@@ -109,12 +140,13 @@ private def legacy (frame : Json) : Except String Unit := do
   if hasField pilot "giftChoice" then
     unless Gift.isPhase (← pilot.getObjValAs? GiftChoice "giftChoice") do
       throw "unexpected active menu in historical producer"
-  if hasField pilot "recovery" || hasField pilot "giftRefill" || hasField frame "ruleEdition" || hasField frame "evidenceVersion" || names.any (fun row => hasField pilot row.2) ||
+  if hasField pilot "paymentTracks" || hasField pilot "recovery" || hasField pilot "giftRefill" || hasField frame "ruleEdition" || hasField frame "evidenceVersion" || names.any (fun row => hasField pilot row.2) ||
       tags.any (·.2 == tag) then throw "missing version or ambiguous replay evidence"
   unless ["haoOrders","haoReceipts","haoCost","haoPicked"].all (hasField pilot) do
     throw "unrecognized historical replay evidence"
 
 private def upgrade (frame : Json) : Except String Json := do
+  let frame ← upgradePayment frame
   let pilot ← frame.getObjVal? "pilot"
   let tag ← (← pilot.getObjVal? "tag").getStr?
   let currentTag := (tags.lookup tag).getD tag
@@ -184,6 +216,17 @@ def normalize (json : Json) : Except String Json := do
   let raw ← json.getObjVal? "initial"
   let moves ← (← json.getObjVal? "moves").getArr?
   if hasField raw "evidenceVersion" then
+    -- The original single-counter layout also existed with a versioned
+    -- header. Preserve that header and require one layout for all frames.
+    if singlePayment (← raw.getObjVal? "pilot") then
+      let first ← upgradePayment raw
+      current first
+      let mut next := #[]
+      for e in moves do
+        let frame ← upgradePayment (← e.getObjVal? "next")
+        current frame
+        next := next.push (e.setObjVal! "next" frame)
+      return (json.setObjVal! "initial" first).setObjVal! "moves" (Json.arr next)
     current raw
     for e in moves do current (← e.getObjVal? "next")
     return json

@@ -5,7 +5,7 @@ import {trialAction,familyOf,unusedFamily,woundedSeat} from "./skill-dsl/judgmen
 import type {Payment} from "./skill-dsl/suits.ts";
 import {blockedSuit,paymentByKey,paymentFor,stopped,unusedTarget} from "./skill-dsl/suit-book.ts";
 import {discountKey,discountFor,distanceScope} from "./skill-dsl/collection-book.ts";
-import {paidForm,tagged} from "./skill-dsl/progress-book.ts";
+import {paidForm,tagged,trackFor,discounted as paymentDiscount} from "./skill-dsl/progress-book.ts";
 import {alternateRows} from "./atomic/reserve-check.ts";
 import {reserveFor} from "./skill-dsl/reserve-book.ts";
 import {restricted} from "./skill-dsl/reaction-book.ts";
@@ -74,7 +74,7 @@ export function material(s: Frame, p: Person, c: Command): boolean {
   if(c.choice!==0){
     const a=tagged(c.choice);
     return !!a&&c.actor===s.actor&&p.general===a.versionKey&&has(s,p,a.key)&&(c.kind===2||c.kind===6)&&familyByName.get(c.name)==="基本"&&
-      paidForm(a,s.pilot.longyuan,[...p.hand,...p.equipment],c.costs,id=>catalog[id][1]===0);
+      paidForm(a,paymentDiscount(a,trackFor(s.pilot.paymentTracks,c.actor,a)),[...p.hand,...p.equipment],c.costs,id=>catalog[id][1]===0);
   }
   if (c.costs.length === 2) return equipped(p) === "丈八蛇矛" && c.name === "杀" && c.costs.every(i=>held(p,i));
   if (c.costs.length !== 1) return false;

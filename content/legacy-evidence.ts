@@ -61,3 +61,6 @@ export const archivedPrompts:ReadonlyMap<string,string>=new Map([
   ["restoreDiscard","guoReturn"],
   ["followPhysical","guoUse"]
 ]);
+
+// These two scalar fields were emitted together even with no subscriber.
+export const archivedPayments=Object.freeze(["yizan","longyuan"] as const);

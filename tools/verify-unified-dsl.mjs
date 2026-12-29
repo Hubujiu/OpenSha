@@ -40,6 +40,8 @@ import {adjusted,rewardRank,dueAt,keepBlock,vacancies,pendingAfter,contracted,fi
   nextAim,damageReward,encodeAim} from "../engine/skill-dsl/staged-book.ts";
 import {depart} from "../engine/atomic/staged.ts";
 import {progressPrograms} from "../engine/skill-dsl/installed.ts";
+import {paymentMatches} from "../engine/atomic/payment-check.ts";
+import {brothersAt,brothersDecision} from "../tests/yizan-pilot.ts";
 import {paidForm,earned,actualRecovery,eligibleRecipient,newBeneficiary,equipmentExit} from "../engine/skill-dsl/progress-book.ts";
 import {material} from "../engine/intent.ts";
 import {beginUse} from "../engine/conversions.ts";
@@ -765,6 +767,46 @@ for(const a of progressPrograms.filter(a=>a.watch==="conversion")){
         });
       }
 }
+// Observe both printed uses and actual replies, including the threshold
+// crossed by a separate seat's action before the fourth payment.
+for(const [seed,n] of [[1,5],[1,6],[1,37],[1,69],[1,70],[9,10],[9,27]]){
+  const m=brothersAt(seed,n),a=brothersDecision(m.state);
+  const base=project(m.state),step={action:command(a),next:project(submit(m,a).state)};
+  function compare(expected,edit){
+    const [state,entry]=structuredClone([base,step]);
+    edit?.(entry.next.pilot.paymentTracks,entry,state);
+    const ok=paymentMatches(state,entry.next,entry.action);
+    assert.equal(ok,expected,"tagged payment at "+n);
+    record({domain:"paymentTrack",state,entry},ok?{accepted:true,value:true}:{accepted:false});
+  }
+  compare(true);
+  compare(false,x=>x[0].uses++);
+  compare(false,x=>x[0].program++);
+  compare(false,x=>x[0].owner++);
+  compare(false,x=>x[0].discount=x[0].discount?0:1400004);
+  compare(false,x=>x.push({...x[0]}));
+  compare(false,x=>x.length=0);
+  if(n===69){
+    compare(false,(_,e)=>e.next.ticks=[]);
+    continue;
+  }
+  compare(false,(_,e)=>e.action.choice=0);
+  compare(false,(_,e)=>e.action.actor++);
+  compare(false,(_,e)=>e.next.transfers[0].dst=1);
+  if(step.action.costs.length===2){
+    compare(false,(_,e)=>e.action.costs.reverse());
+    compare(false,(_,e)=>{const ms=e.next.transfers;[ms[0],ms[1]]=[ms[1],ms[0]];});
+  }
+  // Isolated ledger checks use two subscriptions. These artificial
+  // positions never enter a match or count as roster admission.
+  if(n===6)for(const valid of [false,true])compare(valid,(_,e,s)=>{
+    for(const p of [s,e.next]){
+      p.people[1].general=s.people[0].general;
+      p.pilot.paymentTracks.push({owner:1,program:1400003,uses:3,discount:1400004});
+    }
+    if(!valid)e.next.pilot.paymentTracks[1].uses++;
+  });
+}
 // Reconstruct the formerly offered self-save from the last legal command.
 // The same payment must work after lifting temporary skill suppression.
 {
@@ -772,12 +814,14 @@ for(const a of progressPrograms.filter(a=>a.watch==="conversion")){
   let m=newMatch(unifiedIdentity(ids),10328);
   while(m.state.revision<253)m=submit(m,chooseBotAction(perspective(m.state,m.state.prompt.actor)));
   const base=project(m.state);
-  assert.deepEqual([base.pilot.silenced,base.people[1].hand,base.pilot.yizan,base.pilot.longyuan],[[1],[19],9,true]);
+  assert.deepEqual([base.pilot.silenced,base.people[1].hand,base.pilot.paymentTracks],
+    [[1],[19],[{owner:1,program:1400003,uses:9,discount:1400004}]]);
   for(const silenced of [[],[1],[2]])for(const choice of [0,2469,2470])for(const awake of [false,true]){
     const state=structuredClone(base);
     Object.assign(state,{revision:254,actor:1,prompt:5,demand:4,patient:1});
     Object.assign(state.people[1],{hp:0,life:1});
-    Object.assign(state.pilot,{silenced,longyuan:awake});
+    state.pilot.silenced=silenced;
+    state.pilot.paymentTracks[0].discount=awake?1400004:0;
     const command={kind:6,choice,costs:[19],name:"桃",stamp:254,actor:1,targets:[]};
     const ok=choice===2469&&awake&&!silenced.includes(1);
     assert.equal(material(state,state.people[1],command),ok);
@@ -1179,7 +1223,7 @@ const report={schemaVersion:1,counts,total:rows.length,routingMoves,contracts,co
     "engine/atomic/decisions.ts","engine/atomic/decision-check.ts","engine/skill-dsl/decision-book.ts",
     "engine/atomic/strikes.ts","engine/atomic/strike-check.ts","engine/skill-dsl/strike-book.ts",
     "engine/atomic/staged.ts","engine/atomic/staged-check.ts","engine/skill-dsl/staged-book.ts",
-    "engine/atomic/progress.ts","engine/atomic/progress-check.ts","engine/skill-dsl/progress-book.ts",
+    "engine/atomic/progress.ts","engine/atomic/progress-check.ts","engine/atomic/payment-check.ts","engine/skill-dsl/progress-book.ts",
     "engine/atomic/reserves.ts","engine/atomic/reserve-check.ts","engine/skill-dsl/reserve-book.ts",
     "engine/atomic/reactions.ts","engine/atomic/reaction-check.ts","engine/skill-dsl/reaction-book.ts",
     "engine/atomic/gifts.ts","engine/atomic/gift-check.ts","engine/atomic/gift-phase.ts","engine/atomic/gift-action.ts","engine/atomic/gift-return.ts","engine/skill-dsl/gift-book.ts",

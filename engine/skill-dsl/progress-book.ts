@@ -41,8 +41,20 @@ export function wireCode(kind:"play"|"respond",via:string|undefined){
 export function decodeTag(tag:unknown){
   return typeof tag==="number"?wire.get(tag):undefined;
 }
+export type PaymentTrack={owner:number;program:number;uses:number;discount:number};
+export function discountFor(a:Conversion){
+  const b=promotionFor(a.versionKey);
+  return b?.require[2]===a.key?b:undefined;
+}
+export function trackFor(rows:readonly PaymentTrack[]|undefined,owner:number,a:Conversion){
+  return rows?.find(row=>row.owner===owner&&row.program===a.id);
+}
+export function discounted(a:Conversion,row:PaymentTrack|undefined){
+  const b=discountFor(a);
+  return !!b&&row?.program===a.id&&row.discount===b.id&&row.uses>=b.require[1];
+}
 export function price(a:Conversion,awake:boolean){
-  return awake?promotionFor(a.versionKey)?.override[1]??a.cost[1]:a.cost[1];
+  return awake?discountFor(a)?.override[1]??a.cost[1]:a.cost[1];
 }
 export function formsOf(a:Conversion,awake:boolean,owned:readonly number[],basic:(i:number)=>boolean){
   const n=price(a,awake);

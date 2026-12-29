@@ -43,6 +43,19 @@ end Gift.Recovery
 namespace Progress
 open Conversions
 
+def discountFor (a : Plan) := (promotion a.version).filter fun b => b.source == a.key
+
+def discounted (s : Frame) (seat : Nat) (a : Plan) :=
+  s.pilot.paymentTracks.any fun row =>
+    row.owner == seat && row.program == a.id &&
+    (discountFor a).any fun b => row.discount == b.id && row.uses >= b.threshold
+
+theorem price_source {s seat a} (h : discounted s seat a) :
+    ∃ row ∈ s.pilot.paymentTracks, row.owner = seat ∧ row.program = a.id ∧
+      ∃ b, discountFor a = some b ∧ row.discount = b.id ∧ b.threshold ≤ row.uses := by
+  cases eq : discountFor a <;> simp [discounted, eq, and_assoc] at h ⊢
+  exact h
+
 def paid (owner : Nat) (awake : Bool) (owned : List Nat) (c : Command) : Bool :=
   (tagged c.choice).any fun a =>
     classify c.actor owner c.choice a.wire c.kind && basic c.name &&
@@ -217,7 +230,7 @@ theorem physical_or_spear {s : Frame} {p : Person} {c : Command}
 def material (s : Frame) (p : Person) (c : Command) :=
   ordinaryMaterial s p c || (Progress.tagged c.choice).any fun a =>
     p.general == a.version && has s s.actor p a.key &&
-    Progress.paid s.actor s.pilot.longyuan (p.hand ++ p.equipment) c
+    Progress.paid s.actor (Progress.discounted s s.actor a) (p.hand ++ p.equipment) c
 
 theorem tagged_owner {s : Frame} {p : Person} {c : Command} {a : Progress.Plan}
     (source : Progress.tagged c.choice = some a) (valid : material s p c) :
