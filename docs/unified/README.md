@@ -244,6 +244,12 @@ node tools/compile-skills.mjs --input /path/to/skill-library.json --output /path
 
 输出 `pack.json` 与 `admission.json`。运行时使用 `admitSkillLibrary` 后，调用 `instantiateSkillTable` 构建可移植场景，或 `admittedGeneral` 得到经过属性检查的角色档案。这个路径已经用实际游戏运行、属主选择、错误回复拒绝、冷恢复和整局结束验证。
 
+### 自动生成名册和技能绑定
+
+`node tools/compile-roster.mjs --check` 从实际程序和内容档案重建技能绑定与 Lean 名册，按武将版本、技能键、规则编号核对所有权。133 个技能槽对应 139 条规则，龙胆的两项查询、吴班的四条基础规则和一条历史监听各自保留先后顺序。单独的装备程序不占武将技能槽。遇到缺项、重复编号、所属版本错误、旧规则包和编译结果不符时拒绝生成。
+
+有意修改内容时执行 `node tools/compile-roster.mjs --write` 后构建 Lean。历史扩展名册的顺序由 `content/identity-order.ts` 固定。正式选将顺序仍取自统一目录。
+
 ### 生产目录准入
 
 `admitCatalog` 接受闭合的 v3 JSON。目录中每个完整版本都按初始技能的顺序带上来源与实际程序。编译器重新解析规则，逐一核对程序 ID、选择、付款、触发分支、归属和安装内容。规则运行时与准入器共用不可变程序表。生产池要求目录完整，任一版本编译失败或遗漏都会拒绝构建。逐一删除 133 个技能的测试保证不会回退到原生分支。

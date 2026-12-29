@@ -14,6 +14,23 @@ product game from the same 79-version pool. An ordered subset of at least five
 versions can be saved and restored by its canonical ID. The prior `heroIdentity`
 and `heroPoolIdentity` factories remain available for historical layouts.
 
+## Compiling the roster
+
+`node tools/compile-roster.mjs --check` reconstructs the program IDs and
+schema of each skill directly from the installed programs and versioned
+profiles. The linker validates complete ownership, duplicate IDs, cross-owner
+references and the exact compiled content of v2 rules also shipped in a
+version-specific pack. It preserves two query rules for a single slot and
+a v2 rule group followed by a v3 listener. The equipment action has its own
+namespace. Missing programs fail the build.
+
+The same invocation reconstructs `formal/OpenSha/RosterData.lean`. The
+historical ordering of version IDs in `content/identity-order.ts` is separate
+from the default draft order. A new version follows that prefix. An omitted
+or duplicated historical ID fails. Use `--write` after intentionally changing
+content, then build Lean, regenerate the runtime tables and review the
+inventory, catalog and replay checks.
+
 ## Executable skill coverage
 
 `content/hero-skill-bindings.ts` reports execution coverage per exact version and

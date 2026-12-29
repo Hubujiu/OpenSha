@@ -25,7 +25,7 @@
     ]
   },
   "summary": {
-    "sourceFiles": 282,
+    "sourceFiles": 284,
     "effectKinds": 149,
     "effectShapes": 312,
     "atomicCapabilities": 296,
@@ -32618,14 +32618,14 @@
       "key": "msgs-1065-classic/sk-4656",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 46,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 49,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 78,
+          "file": "content/hero-catalog.ts",
+          "line": 46,
           "function": "<module>",
           "form": "literal"
         },
@@ -32727,14 +32727,14 @@
       "key": "msgs-12405-classic/sk-12406",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 79,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 107,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 145,
+          "file": "content/hero-catalog.ts",
+          "line": 79,
           "function": "<module>",
           "form": "literal"
         },
@@ -32863,14 +32863,14 @@
       "key": "msgs-12405-classic/sk-12407",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 79,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 108,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 91,
+          "file": "content/hero-catalog.ts",
+          "line": 79,
           "function": "<module>",
           "form": "literal"
         },
@@ -32928,14 +32928,14 @@
       "key": "msgs-12409-classic/sk-12410",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 53,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 61,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 25,
+          "file": "content/hero-catalog.ts",
+          "line": 53,
           "function": "<module>",
           "form": "literal"
         },
@@ -33129,14 +33129,14 @@
       "key": "msgs-12848-classic/sk-12853",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 92,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 129,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 81,
+          "file": "content/hero-catalog.ts",
+          "line": 92,
           "function": "<module>",
           "form": "literal"
         },
@@ -33259,14 +33259,14 @@
       "key": "msgs-12848-classic/sk-12854",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 92,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 130,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 76,
+          "file": "content/hero-catalog.ts",
+          "line": 92,
           "function": "<module>",
           "form": "literal"
         },
@@ -33351,14 +33351,14 @@
       "key": "msgs-13237-classic/sk-13241",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 69,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 91,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 150,
+          "file": "content/hero-catalog.ts",
+          "line": 69,
           "function": "<module>",
           "form": "literal"
         },
@@ -33484,14 +33484,14 @@
       "key": "msgs-13237-classic/sk-13244",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 69,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 90,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 149,
+          "file": "content/hero-catalog.ts",
+          "line": 69,
           "function": "<module>",
           "form": "literal"
         },
@@ -33630,14 +33630,14 @@
       "key": "msgs-13406-classic/sk-13408",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 52,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 60,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 82,
+          "file": "content/hero-catalog.ts",
+          "line": 52,
           "function": "<module>",
           "form": "literal"
         },
@@ -33877,14 +33877,14 @@
       "key": "msgs-13676-classic/sk-13702",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 76,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 101,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 141,
+          "file": "content/hero-catalog.ts",
+          "line": 76,
           "function": "<module>",
           "form": "literal"
         },
@@ -34066,14 +34066,14 @@
       "key": "msgs-13676-classic/sk-13704",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 76,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 102,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 142,
+          "file": "content/hero-catalog.ts",
+          "line": 76,
           "function": "<module>",
           "form": "literal"
         },
@@ -34214,14 +34214,14 @@
       "key": "msgs-14393-classic/sk-14394",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 87,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 119,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 139,
+          "file": "content/hero-catalog.ts",
+          "line": 87,
           "function": "<module>",
           "form": "literal"
         },
@@ -34391,14 +34391,14 @@
       "key": "msgs-14393-classic/sk-14395",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 87,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 120,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 140,
+          "file": "content/hero-catalog.ts",
+          "line": 87,
           "function": "<module>",
           "form": "literal"
         },
@@ -34601,14 +34601,14 @@
       "key": "msgs-14396-classic/sk-14401",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 82,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 112,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 144,
+          "file": "content/hero-catalog.ts",
+          "line": 82,
           "function": "<module>",
           "form": "literal"
         },
@@ -34736,14 +34736,14 @@
       "key": "msgs-14396-classic/sk-14402",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 82,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 111,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 143,
+          "file": "content/hero-catalog.ts",
+          "line": 82,
           "function": "<module>",
           "form": "literal"
         },
@@ -34882,14 +34882,14 @@
       "key": "msgs-1532-classic/sk-1549",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 89,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 123,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 133,
+          "file": "content/hero-catalog.ts",
+          "line": 89,
           "function": "<module>",
           "form": "literal"
         },
@@ -35028,14 +35028,14 @@
       "key": "msgs-1532-classic/sk-1550",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 89,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 124,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 134,
+          "file": "content/hero-catalog.ts",
+          "line": 89,
           "function": "<module>",
           "form": "literal"
         },
@@ -35196,14 +35196,14 @@
       "key": "msgs-1541-classic/sk-1539",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 72,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 96,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 154,
+          "file": "content/hero-catalog.ts",
+          "line": 72,
           "function": "<module>",
           "form": "literal"
         },
@@ -35261,14 +35261,14 @@
       "key": "msgs-1541-classic/sk-1540",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 72,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 97,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 73,
+          "file": "content/hero-catalog.ts",
+          "line": 72,
           "function": "<module>",
           "form": "literal"
         },
@@ -35396,14 +35396,14 @@
       "key": "msgs-1556-classic/sk-4778",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 93,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 131,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 71,
+          "file": "content/hero-catalog.ts",
+          "line": 93,
           "function": "<module>",
           "form": "literal"
         },
@@ -35518,14 +35518,14 @@
       "key": "msgs-1556-classic/sk-4780",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 93,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 132,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 74,
+          "file": "content/hero-catalog.ts",
+          "line": 93,
           "function": "<module>",
           "form": "literal"
         },
@@ -35645,14 +35645,14 @@
       "key": "msgs-1642-classic/sk-1664",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 84,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 114,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 49,
+          "file": "content/hero-catalog.ts",
+          "line": 84,
           "function": "<module>",
           "form": "literal"
         },
@@ -35820,14 +35820,14 @@
       "key": "msgs-17464-classic/sk-17496",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 54,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 62,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 47,
+          "file": "content/hero-catalog.ts",
+          "line": 54,
           "function": "<module>",
           "form": "literal"
         },
@@ -35999,14 +35999,14 @@
       "key": "msgs-17464-classic/sk-17498",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 54,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 63,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 48,
+          "file": "content/hero-catalog.ts",
+          "line": 54,
           "function": "<module>",
           "form": "literal"
         },
@@ -36163,14 +36163,14 @@
       "key": "msgs-1990-classic/sk-1991",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 78,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 106,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 85,
+          "file": "content/hero-catalog.ts",
+          "line": 78,
           "function": "<module>",
           "form": "literal"
         },
@@ -36236,14 +36236,14 @@
       "key": "msgs-2048-classic/sk-3570",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 45,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 47,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 86,
+          "file": "content/hero-catalog.ts",
+          "line": 45,
           "function": "<module>",
           "form": "literal"
         },
@@ -36307,14 +36307,14 @@
       "key": "msgs-2048-classic/sk-3572",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 45,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 48,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 87,
+          "file": "content/hero-catalog.ts",
+          "line": 45,
           "function": "<module>",
           "form": "literal"
         },
@@ -36384,14 +36384,14 @@
       "key": "msgs-2153-classic/sk-4658",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 47,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 50,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 79,
+          "file": "content/hero-catalog.ts",
+          "line": 47,
           "function": "<module>",
           "form": "literal"
         },
@@ -36496,14 +36496,14 @@
       "key": "msgs-2153-classic/sk-4660",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 47,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 51,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 88,
+          "file": "content/hero-catalog.ts",
+          "line": 47,
           "function": "<module>",
           "form": "literal"
         },
@@ -36571,14 +36571,14 @@
       "key": "msgs-2200-classic/sk-2201",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 68,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 88,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 155,
+          "file": "content/hero-catalog.ts",
+          "line": 68,
           "function": "<module>",
           "form": "literal"
         },
@@ -36648,14 +36648,14 @@
       "key": "msgs-2200-classic/sk-2202",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 68,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 89,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 55,
+          "file": "content/hero-catalog.ts",
+          "line": 68,
           "function": "<module>",
           "form": "literal"
         },
@@ -36829,14 +36829,14 @@
       "key": "msgs-2224-classic/sk-2227",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 94,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 133,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 56,
+          "file": "content/hero-catalog.ts",
+          "line": 94,
           "function": "<module>",
           "form": "literal"
         },
@@ -37001,14 +37001,14 @@
       "key": "msgs-2468-classic/sk-2469",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 51,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 58,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 28,
+          "file": "content/hero-catalog.ts",
+          "line": 51,
           "function": "<module>",
           "form": "literal"
         },
@@ -37347,14 +37347,14 @@
       "key": "msgs-2468-classic/sk-2470",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 51,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 59,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 29,
+          "file": "content/hero-catalog.ts",
+          "line": 51,
           "function": "<module>",
           "form": "literal"
         },
@@ -37508,14 +37508,14 @@
       "key": "msgs-2475-classic/sk-2476",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 80,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 109,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 146,
+          "file": "content/hero-catalog.ts",
+          "line": 80,
           "function": "<module>",
           "form": "literal"
         },
@@ -37648,14 +37648,14 @@
       "key": "msgs-2611-classic/sk-2649",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 81,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 110,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 77,
+          "file": "content/hero-catalog.ts",
+          "line": 81,
           "function": "<module>",
           "form": "literal"
         },
@@ -37757,14 +37757,14 @@
       "key": "msgs-263-classic/sk-264",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 62,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 77,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 51,
+          "file": "content/hero-catalog.ts",
+          "line": 62,
           "function": "<module>",
           "form": "literal"
         },
@@ -37904,14 +37904,14 @@
       "key": "msgs-263-classic/sk-265",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 62,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 78,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 52,
+          "file": "content/hero-catalog.ts",
+          "line": 62,
           "function": "<module>",
           "form": "literal"
         },
@@ -38228,14 +38228,14 @@
       "key": "msgs-2731-classic/sk-2746",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 88,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 121,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 137,
+          "file": "content/hero-catalog.ts",
+          "line": 88,
           "function": "<module>",
           "form": "literal"
         },
@@ -38426,14 +38426,14 @@
       "key": "msgs-2731-classic/sk-2747",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 88,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 122,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 138,
+          "file": "content/hero-catalog.ts",
+          "line": 88,
           "function": "<module>",
           "form": "literal"
         },
@@ -38605,14 +38605,14 @@
       "key": "msgs-2762-classic/sk-2772",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 43,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 44,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 42,
+          "file": "content/hero-catalog.ts",
+          "line": 43,
           "function": "<module>",
           "form": "literal"
         },
@@ -38784,13 +38784,13 @@
       "key": "msgs-2762-classic/sk-2773",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 43,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 45,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
+          "file": "content/hero-catalog.ts",
           "line": 43,
           "function": "<module>",
           "form": "literal"
@@ -38907,14 +38907,14 @@
       "key": "msgs-2797-classic/sk-2833",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 50,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 56,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 45,
+          "file": "content/hero-catalog.ts",
+          "line": 50,
           "function": "<module>",
           "form": "literal"
         },
@@ -39063,14 +39063,14 @@
       "key": "msgs-2797-classic/sk-2834",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 50,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 57,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 46,
+          "file": "content/hero-catalog.ts",
+          "line": 50,
           "function": "<module>",
           "form": "literal"
         },
@@ -39219,14 +39219,14 @@
       "key": "msgs-2828-classic/sk-2829",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 42,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 43,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 37,
+          "file": "content/hero-catalog.ts",
+          "line": 42,
           "function": "<module>",
           "form": "literal"
         },
@@ -39377,13 +39377,13 @@
       "key": "msgs-2846-classic/sk-2847",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 83,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 113,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
+          "file": "content/hero-catalog.ts",
           "line": 83,
           "function": "<module>",
           "form": "literal"
@@ -39490,14 +39490,14 @@
       "key": "msgs-2938-classic/sk-2971",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 75,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 100,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 68,
+          "file": "content/hero-catalog.ts",
+          "line": 75,
           "function": "<module>",
           "form": "literal"
         },
@@ -39624,14 +39624,14 @@
       "key": "msgs-2973-classic/sk-4835",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 55,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 64,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 69,
+          "file": "content/hero-catalog.ts",
+          "line": 55,
           "function": "<module>",
           "form": "literal"
         },
@@ -39905,14 +39905,14 @@
       "key": "msgs-3004-classic/sk-3641",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 49,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 54,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 26,
+          "file": "content/hero-catalog.ts",
+          "line": 49,
           "function": "<module>",
           "form": "literal"
         },
@@ -40121,14 +40121,14 @@
       "key": "msgs-3004-classic/sk-3642",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 49,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 55,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 27,
+          "file": "content/hero-catalog.ts",
+          "line": 49,
           "function": "<module>",
           "form": "literal"
         },
@@ -40367,14 +40367,14 @@
       "key": "msgs-3101-classic/sk-3102",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 48,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 52,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 34,
+          "file": "content/hero-catalog.ts",
+          "line": 48,
           "function": "<module>",
           "form": "literal"
         },
@@ -40501,14 +40501,14 @@
       "key": "msgs-3101-classic/sk-3103",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 48,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 53,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 35,
+          "file": "content/hero-catalog.ts",
+          "line": 48,
           "function": "<module>",
           "form": "literal"
         },
@@ -40704,14 +40704,14 @@
       "key": "msgs-3120-classic/sk-3121",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 95,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 134,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 53,
+          "file": "content/hero-catalog.ts",
+          "line": 95,
           "function": "<module>",
           "form": "literal"
         },
@@ -40870,14 +40870,14 @@
       "key": "msgs-3120-classic/sk-3122",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 95,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 135,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 54,
+          "file": "content/hero-catalog.ts",
+          "line": 95,
           "function": "<module>",
           "form": "literal"
         },
@@ -41182,14 +41182,14 @@
       "key": "msgs-3170-classic/sk-3173",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 86,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 117,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 70,
+          "file": "content/hero-catalog.ts",
+          "line": 86,
           "function": "<module>",
           "form": "literal"
         },
@@ -41304,14 +41304,14 @@
       "key": "msgs-3170-classic/sk-3174",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 86,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 118,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 72,
+          "file": "content/hero-catalog.ts",
+          "line": 86,
           "function": "<module>",
           "form": "literal"
         },
@@ -41452,14 +41452,14 @@
       "key": "msgs-3300-classic/sk-3301",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 85,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 115,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 57,
+          "file": "content/hero-catalog.ts",
+          "line": 85,
           "function": "<module>",
           "form": "literal"
         },
@@ -41645,14 +41645,14 @@
       "key": "msgs-3300-classic/sk-3302",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 85,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 116,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 58,
+          "file": "content/hero-catalog.ts",
+          "line": 85,
           "function": "<module>",
           "form": "literal"
         },
@@ -41813,14 +41813,14 @@
       "key": "msgs-3338-classic/sk-3339",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 90,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 125,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 135,
+          "file": "content/hero-catalog.ts",
+          "line": 90,
           "function": "<module>",
           "form": "literal"
         },
@@ -42049,14 +42049,14 @@
       "key": "msgs-3338-classic/sk-3340",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 90,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 126,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 136,
+          "file": "content/hero-catalog.ts",
+          "line": 90,
           "function": "<module>",
           "form": "literal"
         },
@@ -42215,14 +42215,14 @@
       "key": "msgs-3345-classic/sk-3346",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 73,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 98,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 84,
+          "file": "content/hero-catalog.ts",
+          "line": 73,
           "function": "<module>",
           "form": "literal"
         },
@@ -42351,14 +42351,14 @@
       "key": "msgs-3439-classic/sk-3440",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 74,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 99,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 67,
+          "file": "content/hero-catalog.ts",
+          "line": 74,
           "function": "<module>",
           "form": "literal"
         },
@@ -42490,14 +42490,14 @@
       "key": "msgs-3521-classic/sk-3522",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 63,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 79,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 153,
+          "file": "content/hero-catalog.ts",
+          "line": 63,
           "function": "<module>",
           "form": "literal"
         },
@@ -42555,14 +42555,14 @@
       "key": "msgs-3521-classic/sk-3523",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 63,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 80,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 151,
+          "file": "content/hero-catalog.ts",
+          "line": 63,
           "function": "<module>",
           "form": "literal"
         },
@@ -42725,14 +42725,14 @@
       "key": "msgs-3525-classic/sk-3527",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 64,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 81,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 152,
+          "file": "content/hero-catalog.ts",
+          "line": 64,
           "function": "<module>",
           "form": "literal"
         },
@@ -42902,13 +42902,13 @@
       "key": "msgs-3602-classic/sk-3609",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 65,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 82,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
+          "file": "content/hero-catalog.ts",
           "line": 65,
           "function": "<module>",
           "form": "literal"
@@ -43020,14 +43020,14 @@
       "key": "msgs-3602-classic/sk-3610",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 65,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 83,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 66,
+          "file": "content/hero-catalog.ts",
+          "line": 65,
           "function": "<module>",
           "form": "literal"
         },
@@ -43162,14 +43162,14 @@
       "key": "msgs-3664-classic/sk-3667",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 91,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 127,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 75,
+          "file": "content/hero-catalog.ts",
+          "line": 91,
           "function": "<module>",
           "form": "literal"
         },
@@ -43269,14 +43269,14 @@
       "key": "msgs-3664-classic/sk-3668",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 91,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 128,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 80,
+          "file": "content/hero-catalog.ts",
+          "line": 91,
           "function": "<module>",
           "form": "literal"
         },
@@ -43379,14 +43379,14 @@
       "key": "msgs-3670-classic/sk-3674",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 56,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 65,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 23,
+          "file": "content/hero-catalog.ts",
+          "line": 56,
           "function": "<module>",
           "form": "literal"
         },
@@ -43583,14 +43583,14 @@
       "key": "msgs-3670-classic/sk-3676",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 56,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 66,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 24,
+          "file": "content/hero-catalog.ts",
+          "line": 56,
           "function": "<module>",
           "form": "literal"
         },
@@ -43746,14 +43746,14 @@
       "key": "msgs-3776-classic/sk-3777",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 61,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 75,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 32,
+          "file": "content/hero-catalog.ts",
+          "line": 61,
           "function": "<module>",
           "form": "literal"
         },
@@ -43881,14 +43881,14 @@
       "key": "msgs-3776-classic/sk-3778",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 61,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 76,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 33,
+          "file": "content/hero-catalog.ts",
+          "line": 61,
           "function": "<module>",
           "form": "literal"
         },
@@ -44066,14 +44066,14 @@
       "key": "msgs-3807-classic/sk-3808",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 67,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 86,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 147,
+          "file": "content/hero-catalog.ts",
+          "line": 67,
           "function": "<module>",
           "form": "literal"
         },
@@ -44217,14 +44217,14 @@
       "key": "msgs-3807-classic/sk-3809",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 67,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 87,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 148,
+          "file": "content/hero-catalog.ts",
+          "line": 67,
           "function": "<module>",
           "form": "literal"
         },
@@ -44371,14 +44371,14 @@
       "key": "msgs-3833-classic/sk-3845",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 66,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 84,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 59,
+          "file": "content/hero-catalog.ts",
+          "line": 66,
           "function": "<module>",
           "form": "literal"
         },
@@ -44542,14 +44542,14 @@
       "key": "msgs-3833-classic/sk-3848",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 66,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 85,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 60,
+          "file": "content/hero-catalog.ts",
+          "line": 66,
           "function": "<module>",
           "form": "literal"
         },
@@ -44677,14 +44677,14 @@
       "key": "msgs-3956-classic/sk-3962",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 59,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 70,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 36,
+          "file": "content/hero-catalog.ts",
+          "line": 59,
           "function": "<module>",
           "form": "literal"
         },
@@ -44748,14 +44748,14 @@
       "key": "msgs-3956-classic/sk-3963",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 59,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 71,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 38,
+          "file": "content/hero-catalog.ts",
+          "line": 59,
           "function": "<module>",
           "form": "literal"
         },
@@ -44903,14 +44903,14 @@
       "key": "msgs-3956-classic/sk-3964",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 59,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 72,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 39,
+          "file": "content/hero-catalog.ts",
+          "line": 59,
           "function": "<module>",
           "form": "literal"
         },
@@ -45083,13 +45083,13 @@
       "key": "msgs-3986-classic/sk-3987",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 44,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 46,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
+          "file": "content/hero-catalog.ts",
           "line": 44,
           "function": "<module>",
           "form": "literal"
@@ -45281,14 +45281,14 @@
       "key": "msgs-3990-classic/sk-3991",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 57,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 67,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 50,
+          "file": "content/hero-catalog.ts",
+          "line": 57,
           "function": "<module>",
           "form": "literal"
         },
@@ -45437,14 +45437,14 @@
       "key": "msgs-3998-classic/sk-3999",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 58,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 68,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 30,
+          "file": "content/hero-catalog.ts",
+          "line": 58,
           "function": "<module>",
           "form": "literal"
         },
@@ -45603,14 +45603,14 @@
       "key": "msgs-3998-classic/sk-4000",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 58,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 69,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 31,
+          "file": "content/hero-catalog.ts",
+          "line": 58,
           "function": "<module>",
           "form": "literal"
         },
@@ -45752,14 +45752,14 @@
       "key": "msgs-4084-classic/sk-4085",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 60,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 73,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 40,
+          "file": "content/hero-catalog.ts",
+          "line": 60,
           "function": "<module>",
           "form": "literal"
         },
@@ -45886,14 +45886,14 @@
       "key": "msgs-4084-classic/sk-4086",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 60,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 74,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 41,
+          "file": "content/hero-catalog.ts",
+          "line": 60,
           "function": "<module>",
           "form": "literal"
         },
@@ -46028,14 +46028,14 @@
       "key": "msgs-4367-classic/sk-4368",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 70,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 93,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 64,
+          "file": "content/hero-catalog.ts",
+          "line": 70,
           "function": "<module>",
           "form": "literal"
         },
@@ -46164,14 +46164,14 @@
       "key": "msgs-4367-classic/sk-4369",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 70,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 92,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 63,
+          "file": "content/hero-catalog.ts",
+          "line": 70,
           "function": "<module>",
           "form": "literal"
         },
@@ -46300,14 +46300,14 @@
       "key": "msgs-4647-classic/sk-4644",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 77,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 103,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 130,
+          "file": "content/hero-catalog.ts",
+          "line": 77,
           "function": "<module>",
           "form": "literal"
         },
@@ -46458,14 +46458,14 @@
       "key": "msgs-4647-classic/sk-4645",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 77,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 104,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 131,
+          "file": "content/hero-catalog.ts",
+          "line": 77,
           "function": "<module>",
           "form": "literal"
         },
@@ -46598,14 +46598,14 @@
       "key": "msgs-4647-classic/sk-4646",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 77,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 105,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 132,
+          "file": "content/hero-catalog.ts",
+          "line": 77,
           "function": "<module>",
           "form": "literal"
         },
@@ -46722,14 +46722,14 @@
       "key": "msgs-4743-classic/sk-4744",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 71,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 94,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 61,
+          "file": "content/hero-catalog.ts",
+          "line": 71,
           "function": "<module>",
           "form": "literal"
         },
@@ -46857,14 +46857,14 @@
       "key": "msgs-4743-classic/sk-4745",
       "sourceReferences": [
         {
-          "file": "content/hero-catalog.ts",
-          "line": 71,
+          "file": "content/compiled/skill-bindings.ts",
+          "line": 95,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "content/hero-skill-bindings.ts",
-          "line": 62,
+          "file": "content/hero-catalog.ts",
+          "line": 71,
           "function": "<module>",
           "form": "literal"
         },
@@ -77753,10 +77753,12 @@
   },
   "sourceHashes": {
     "content/compiled/base-pack.ts": "50b4a6adf8ce48ef3a8655db2c38673c0ecc750969d8d9779d0d005b4ab36001",
+    "content/compiled/skill-bindings.ts": "aa87d91d2bb333046b9158b918714cc7d6e312e5bcbbf90d3247105ead34529f",
     "content/hero-catalog.ts": "476665fde899f9af11a24e1664fbdf4e1ab6d49133980e0183557557ffce055d",
     "content/hero-compositions.ts": "09584508e3f11c0a9a5924b83ff241943bfda4335342d0d00a577bf62a9ced3f",
     "content/hero-pilot.ts": "9fd5d6cfcf26a739da154d0447de1d7c03758b9e738c246e01094a3bc53c50c9",
-    "content/hero-skill-bindings.ts": "60b4958497814331e1255cfa0e800a1f81eb56c4cd01b452ef77110bb13ec521",
+    "content/hero-skill-bindings.ts": "9206851165c5199ea39cb90721a885a0feddddb398cf576d23a38150943a040d",
+    "content/identity-order.ts": "47b779134a70dd6b665b885247f56a88e71c070749c25149e817dca0d7e8ba70",
     "content/identity-pool.ts": "f9d7c416be77a36c090df8c2e0f0c2b8500b051be1e15bf0293599b1e6524426",
     "content/legacy-evidence.ts": "5101e3335ab81e31923df41828b1e721b7945a19c94a0302ddfccffe16ce5b6e",
     "content/legacy-stock-pack.ts": "ca549cba19f1f6e93344c0a5ef84a98a4548cda20a12e540cf2eabf930ff9cc5",
