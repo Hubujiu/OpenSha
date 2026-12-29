@@ -1,7 +1,7 @@
 import type {CardId,Seat} from "../cards.ts";
 import type {Game} from "../model.ts";
-import {move,processCard,receive,table} from "../movement.ts";
-import {detach,randomIndex} from "../zones.ts";
+import {discard,move,processCard,receive,table} from "../movement.ts";
+import {detach,randomIndex,remove,settle} from "../zones.ts";
 import {dispatch} from "../triggers.ts";
 import {permitted} from "./access.ts";
 import {registeredContract} from "./commands.ts";
@@ -115,5 +115,39 @@ export function enterProcessing(g:Game,owner:Seat,...order:Processing){
   if(order[0]==="compareRanks"){
     const [,,,other]=order;
     processCard(g,other,detach(g,g.players[order[2]],other));
+  }
+}
+
+export type Settlement=
+  |readonly ["release",cards:readonly CardId[]]
+  |readonly ["spend",cards:readonly CardId[]]
+  |readonly ["scheduled",card:CardId]
+  |readonly ["terminal"];
+const settlementSizes={release:2,spend:2,scheduled:2,terminal:1} as const satisfies
+  {[K in Settlement[0]]:Extract<Settlement,readonly [K,...unknown[]]>["length"]};
+
+// Mandatory payment must still be funded as a whole. Deferred cleanup
+// skips cards won by another claimant. Terminal cleanup consumes the
+// processing zone in place before clearing all outstanding market aliases.
+export function finishProcessing(g:Game,...order:Settlement){
+  if(!Object.hasOwn(settlementSizes,order[0])||order.length!==settlementSizes[order[0]])
+    throw Error("Invalid processing settlement");
+  if(order[0]==="terminal"){
+    if(g.result===null)throw Error("Premature terminal settlement");
+    for(const id of g.resolving)discard(g,id,table);
+    g.resolving=[];
+    g.market=[];
+    return;
+  }
+  const cards=order[0]==="scheduled"?[order[1]]:order[1];
+  if(!Array.isArray(cards)||new Set(cards).size!==cards.length||
+    cards.some(id=>!Number.isSafeInteger(id)||id<0||id>=g.scenario.cards.length))
+    throw Error("Invalid settlement price");
+  if(order[0]!=="scheduled"&&cards.some(id=>g.market.includes(id)))throw Error("Unscheduled market settlement");
+  if(order[0]==="spend"&&cards.some(id=>!g.resolving.includes(id)))
+    throw Error("Expired settlement price");
+  for(const card of cards.slice()){
+    settle(g,card);
+    if(order[0]==="scheduled"&&g.market.includes(card))remove(g.market,card);
   }
 }

@@ -2,20 +2,21 @@ import {announceSkill,applyFlag,replaceProcessing} from "./atomic/apply.ts";
 import {atom} from "./atomic/commands.ts";
 import {retrial} from "./atomic/queries.ts";
 import {eventRules,judgementBranch,judgementName,startEvent} from "./atomic/events.ts";
-import {revealJudgment,replaceJudgment} from "./atomic/judgment-ledger.ts";
+import {replaceJudgment} from "./atomic/judgment-ledger.ts";
 import {virtualEvade} from "./atomic/fields.ts";
 import {finishImpact} from "./atomic/intercepts.ts";
 import {recordDefense} from "./atomic/transfers.ts";
 import { offerRetrial } from "./abilities/endurance.ts";
 import { resolveFate } from "./abilities/sentence.ts";
-import {attached,table,deck,move,processCard} from "./movement.ts";
+import {reservePile} from "./atomic/pile.ts";
+import {attached,table,move} from "./movement.ts";
 import { isBlack, matches, pip } from "./cards.ts";
 import type { CardId, Seat } from "./cards.ts";
 import type { Effect, Game, Judge, Option, Use } from "./model.ts";
 import { seatOrder, has } from "./rules.ts";
 import { salute } from "./abilities/economy.ts";
 import {openDelay,placeDelay} from "./atomic/board.ts";
-import { def, emit, pick, remove, takeTop, trace } from "./zones.ts";
+import { def, emit, pick, remove, trace } from "./zones.ts";
 import { rule } from "./vm.ts";
 import { eligible,printed,retrialCards } from "./abilities/filters.ts";
 import { healOne } from "./abilities/jobs.ts";
@@ -42,8 +43,7 @@ export function transfer(g: Game, use: Use) {
 }
 
 export function startJudge(g: Game, judge: Judge) {
-  const revealed = takeTop(g);
-  revealJudgment(g,judge,revealed);
+  const revealed = reservePile(g,"judge",judge)[0]??null;
   if (revealed === null) {
     const replacement=finishImpact(g,judge,null);if(replacement)g.stack.push(replacement);
     if (judge.reason==="武魂")resolveFate(g,judge.actor,null);
@@ -55,7 +55,6 @@ export function startJudge(g: Game, judge: Judge) {
     if (judge.assist) g.stack.push(judge.assist);
     return;
   }
-  processCard(g,revealed,deck);
   if(judge.reason==="武魂" && g.fate)g.fate={...g.fate,card:revealed};
   g.stack.push({ kind: "replaceJudge", judge, revealed, seats: seatOrder(g, g.turn.seat) });
   trace(g, { point: "判定牌生效前", actor: judge.actor, card: revealed });

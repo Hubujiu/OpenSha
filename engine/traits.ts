@@ -8,8 +8,8 @@ import type { Seat } from "./cards.ts";
 import { isBlack,pip } from "./cards.ts";
 import type { Game,Player,Effect,Option,Use,DamageEffect,Phase } from "./model.ts";
 import { rule } from "./vm.ts";
-import { deck, processCard } from "./movement.ts";
-import {pick,takeBottom} from "./zones.ts";
+import {reservePile} from "./atomic/pile.ts";
+import {pick} from "./zones.ts";
 import { distance,has,publicName,attackRange,seatOrder } from "./rules.ts";
 
 type Personal = "神智"|"恂恂"|"机捷";
@@ -108,9 +108,8 @@ export function resolveTrait(g:Game,e:TraitJob){
       ]);
       return;
     case "机捷":{
-      const card=takeBottom(g);
-      if(card===null)return;
-      processCard(g,card,deck,true);
+      const [card]=reservePile(g,"bottom",1);
+      if(card===undefined)return;
       const options=seatOrder(g,actor).map(target=>{
         const steps:Effect[]=[atom.claim(target,card)];
         if(target!==actor && has(owner,"急援"))steps.push(pair(actor,target,"急援"));

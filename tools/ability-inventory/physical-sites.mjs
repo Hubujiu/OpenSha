@@ -4,6 +4,7 @@ import {literalStrings,location,sourceFile,sourceKey,staticValue,ts,unwrap,varia
 // named implementations below count as command internals or zone primitives.
 // A new caller in an existing module is still reported as outstanding.
 const materials = 'engine/atomic/materials.ts', apply = 'engine/atomic/apply.ts', board = 'engine/atomic/board.ts';
+const pile = 'engine/atomic/pile.ts';
 const movement = 'engine/movement.ts', zones = 'engine/zones.ts';
 const primitive = new Map([
   [movement,new Set(['move','receive','discard','processCard'])],
@@ -11,7 +12,8 @@ const primitive = new Map([
 ]);
 const command = new Map([
   [board,new Set(['openDelay','placeDelay','cargo','moveBoardCard','applyStore','consumeArmor'])],
-  [materials,new Set(['reserveUse','payReservedUse','enterProcessing','deliverOwned'])],
+  [materials,new Set(['reserveUse','payReservedUse','enterProcessing','deliverOwned','finishProcessing'])],
+  [pile,new Set(['reservePile','placePile','extractStock','restoreSkipped'])],
   [apply,new Set(['transferToDiscard','acquire','applyTake','replaceProcessing','applyDraw'])],
 ]);
 const physical = new Map([
@@ -27,12 +29,18 @@ const where = (file,name) => primitive.get(file)?.has(name) ? 'primitive'
   : command.get(file)?.has(name) ? 'implementation' : 'remaining';
 
 export function physicalInventory(program,root,files,checker) {
-  const source = files.some(path=>sourceKey(path,root)===sourceKey(materials,root)) && sourceFile(program,materials,root);
   const tags = new Map();
-  if (source) for (const [name,table,index] of [['enterProcessing','processingSizes',2],['deliverOwned','deliverySizes',3]]) {
-    const sizes = staticValue(variable(source,table).initializer,checker);
-    tags.set(name,{index,names:new Set(Object.keys(sizes))});
+  function readCommands(path,bindings) {
+    if (!files.some(file=>sourceKey(file,root)===sourceKey(path,root))) return;
+    const source = sourceFile(program,path,root);
+    for (const [name,table,index] of bindings) {
+      const sizes = staticValue(variable(source,table).initializer,checker);
+      tags.set(name,{index,names:new Set(Object.keys(sizes))});
+    }
   }
+  readCommands(materials,[['enterProcessing','processingSizes',2],['deliverOwned','deliverySizes',3],
+    ['finishProcessing','settlementSizes',1]]);
+  readCommands(pile,[['reservePile','reservationSizes',1],['placePile','placementSizes',1],['gainMatching','searchSizes',2]]);
   // A local alias can still point at the backing pile. A copy produced by
   // map, slice, filter or a spread is a new array and is deliberately not
   // treated as an in-place edit to the original cards.
@@ -82,7 +90,8 @@ export function physicalInventory(program,root,files,checker) {
     if (change?.zones.length) record({layer,kind:'mutation',operation:change.op,zones:change.zones});
     if (!callee) return;
     const {file:path,function:name}=callee;
-    if ((path===materials||path===board) && command.get(path).has(name) && name!=='cargo') {
+    if (((path===materials||path===board) && command.get(path).has(name) && name!=='cargo') ||
+        (path===pile && tags.has(name))) {
       const binding=tags.get(name);
       const argument=binding && node.arguments[binding.index];
       const selected=argument ? literalStrings(checker.getTypeAtLocation(argument)) : [];
@@ -91,8 +100,8 @@ export function physicalInventory(program,root,files,checker) {
     } else if (path===apply && name==='replaceProcessing') {
       record({layer:'entry',kind:'call',operation:name});
     } else if (physical.get(path)?.has(name)) {
-      const raw=layer==='remaining' && ['receive','processCard'].includes(name) &&
-        nested?.file===zones && nested.function==='detach';
+      const raw=layer==='remaining' && (['processCard','settle','takeBottom'].includes(name) ||
+        name==='receive' && nested?.file===zones && nested.function==='detach');
       record({layer,kind:'call',operation:name,arguments:node.arguments.slice(1).map(arg=>arg.getText())},raw);
     } else if (path===zones && (name==='remove'||name==='shuffle')) {
       const zones=container(node.arguments[name==='remove'?0:1]);

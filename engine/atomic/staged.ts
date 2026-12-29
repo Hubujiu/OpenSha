@@ -11,7 +11,7 @@ import {gear,hand,table} from "../movement.ts";
 import {distance,playChoices,publicName,has} from "../rules.ts";
 import {commit,zoneOptions} from "../use.ts";
 import {printed,spendOnce,spent} from "../abilities/filters.ts";
-import {gainMatching} from "../abilities/pile-search.ts";
+import {gainMatching} from "./pile.ts";
 import {owned,label,targetOption} from "../abilities/jobs.ts";
 import {cost,payment} from "../abilities/payment.ts";
 import {wonClash} from "../abilities/seizure.ts";
@@ -155,10 +155,7 @@ export function installNext(g:Game,q:Install){
     const slot=q.pending[0];
     q.pending=pendingAfter(q.pending,slot);
     if(t.disabled?.includes(slot)||t.equipment[slot]!=null)continue;
-    const card=gainMatching(g,t.seat,id=>{
-      const e=g.scenario.cards[id].effect;
-      return e.kind==="equipment"&&e.slot===slot;
-    });
+    const card=gainMatching(g,t.seat,"slot",slot);
     if(card===undefined)continue;
     commit(g,{actor:t.seat,card,target:t.seat},false);
     return true;

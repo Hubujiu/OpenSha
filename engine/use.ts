@@ -33,7 +33,7 @@ import { uponAttack,uponSelection } from "./abilities/control.ts";
 import { statusChange } from "./status.ts";
 import { isBlack } from "./cards.ts";
 import type { Seat } from "./cards.ts";
-import { deck, processCard } from "./movement.ts";
+import {reservePile} from "./atomic/pile.ts";
 import { spend } from "./usage.ts";
 import { adapt,isLord } from "./contest/events.ts";
 import { guardTarget } from "./traits.ts";
@@ -45,7 +45,7 @@ import { extraSlash, slashBudget, seatOrder, has, item } from "./rules.ts";
 import { blocksRaid,openRaid } from "./abilities/invasion.ts";
 import {placeDelay} from "./atomic/board.ts";
 import { listens,resolveQuery } from "./ruleset/core.ts";
-import {def,emit,equip,pick,takeTop,trace} from "./zones.ts";
+import {def,emit,equip,pick,trace} from "./zones.ts";
 
 function targets(g: Game, u: Use) {
   const e = def(g, u).effect;
@@ -136,10 +136,8 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   }
   if (e.kind === "harvest") {
     for (const _ of list) {
-      const id = takeTop(g);
-      if (id === null) break;
-      g.market.push(id);
-      processCard(g,id,deck);
+      const [id]=reservePile(g,"market");
+      if(id===undefined)break;
       g.stack.push({ kind: "settle", card: id });
     }
   }

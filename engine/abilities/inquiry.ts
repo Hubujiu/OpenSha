@@ -1,10 +1,10 @@
 import {applyFlag} from "../atomic/apply.ts";
 import {atom} from "../atomic/commands.ts";
 import type { Game,Option,Player,Use } from "../model.ts";
-import { deck,processCard } from "../movement.ts";
+import {reservePile} from "../atomic/pile.ts";
 import { rule } from "../vm.ts";
 import { has } from "./loadout.ts";
-import { def,emit,pick,takeTop } from "../zones.ts";
+import { def,emit,pick } from "../zones.ts";
 import { announce,label,loseOne,offer,others,targetOption } from "./jobs.ts";
 
 export type Inquiry={kind:"inquiry";actor:number} & (
@@ -34,13 +34,7 @@ export function inquiry(g:Game,e:Inquiry) {
       if(has(p,e.name))offer(g,actor,e.name,[{...e,name:"察看"}]);
       break;
     case "察看":{
-      const cards:number[]=[];
-      while(cards.length<3){
-        const id=takeTop(g);
-        if(id==null)break;
-        processCard(g,id,deck);
-        cards.push(id);
-      }
+      const cards=reservePile(g,"top",3);
       const small=others(g,p).every(t=>t.hand.length>=p.hand.length);
       const damaged=(g.turn.harm??0)>0,clean=!g.turn.threw;
       const count=rule("investigate",cards.length,+damaged,+clean,+small);

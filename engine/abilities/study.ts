@@ -3,8 +3,8 @@ import {atom} from "../atomic/commands.ts";
 import type { Seat } from "../cards.ts";
 import type { Game,Effect,Player,Use } from "../model.ts";
 import { has } from "./loadout.ts";
-import { deck,move,table } from "../movement.ts";
-import { def,pick,remove } from "../zones.ts";
+import {placePile} from "../atomic/pile.ts";
+import { def,pick } from "../zones.ts";
 import { cost } from "./payment.ts";
 import { announce,drawN,label,omit,show } from "./jobs.ts";
 import { printed } from "./filters.ts";
@@ -30,12 +30,7 @@ export function afterUse(g:Game,u:Use) {
   if(u.study)g.stack.push({kind:"study",actor:u.actor,name:"恃才",cards:u.materials??[u.card]});
 }
 function stackOrder(g:Game,actor:Seat,cards:number[]) {
-  if(cards.some(id=>!g.resolving.includes(id)))return;
-  for(const card of cards.slice().reverse()){
-    remove(g.resolving,card);
-    move(g,card,table,deck);
-    g.drawPile.push(card);
-  }
+  if(!placePile(g,"returnUse",cards))return;
   g.stack.push(drawN(actor,1));
 }
 function top(actor:Seat,cards:number[]):Effect[]{

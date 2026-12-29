@@ -23,12 +23,12 @@ import { creditWound } from "./abilities/endurance.ts";
 import { markDream } from "./abilities/sentence.ts";
 import { gainRage } from "./abilities/rage.ts";
 import { rule } from "./vm.ts";
-import { deck, table, move, processCard } from "./movement.ts";
+import {reservePile,placePile} from "./atomic/pile.ts";
 import { pip } from "./cards.ts";
 import type { Seat } from "./cards.ts";
 import type { Effect, Game, Option } from "./model.ts";
 import { assistants, recruitRule, seatOrder, lordTargets, publicName } from "./rules.ts";
-import { pick, remove, takeTop, trace } from "./zones.ts";
+import { pick, trace } from "./zones.ts";
 
 const decline: Option = { label: "放弃", steps: [] };
 const log = atom.announce;
@@ -46,25 +46,11 @@ export function stars(g: Game, e: Extract<Effect, { kind: "stars" }>) {
   const remaining = [...e.remaining];
   if (!remaining.length && !top.length && !bottom.length) {
     const n = e.look ?? Math.min(seatOrder(g, actor).length, 5);
-    for (let i = 0; i < n; i++) {
-      const card = takeTop(g);
-      if (card === null) break;
-      remaining.push(card);
-      processCard(g,card,deck);
-    }
+    remaining.push(...reservePile(g,"top",n));
   }
   if (!remaining.length) {
     if(e.repeat && !top.length && bottom.length)applyFlag(g,atom.flag("尽置底"));
-    for (const card of [...top].reverse()) {
-      remove(g.resolving,card);
-      move(g,card,table,deck);
-      g.drawPile.push(card);
-    }
-    for (const card of bottom) {
-      remove(g.resolving,card);
-      move(g,card,table,deck,true);
-      g.drawPile.unshift(card);
-    }
+    placePile(g,"arrangeTop",top,bottom);
     return;
   }
   const options: Option[] = [];

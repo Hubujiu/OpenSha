@@ -123,8 +123,9 @@ export function installedBindings(program, root, skills, atomicNames) {
             handlers.push('gatherCosts','askGather','runStock','payGather','trackMaterials','reopen');
           } else throw new Error('Unsupported pile search ' + id);
           if (names.some(n => !atomicNames.has(n))) throw new Error('Unknown pile operation ' + id);
-          const module = source('engine/atomic/stocks.ts');
+          const stockModule = source('engine/atomic/stocks.ts'), pileModule = source('engine/atomic/pile.ts');
           const dispatchers = handlers.map(name => {
+            const module = ['sampleStock','extractStock','restoreSkipped'].includes(name) ? pileModule : stockModule;
             const fn = module.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === name && n.body?.statements.length);
             if (!fn) throw new Error('Missing pile search handler ' + name);
             return {...location(root,fn),function:name};

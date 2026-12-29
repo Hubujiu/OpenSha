@@ -575,6 +575,7 @@ test('physical audit preserves aliased mutations and separates primitive calls f
       import type {Player,Game} from "../model.ts";
       const processingSizes={response:2};
       const deliverySizes={handCards:2};
+      const settlementSizes={release:2};
       export function enterProcessing(g:Game,p:Player,kind:string,i:number){
         processCard(g,i,detach(g,p,i));
       }`,
@@ -601,5 +602,55 @@ test('physical audit preserves aliased mutations and separates primitive calls f
     assert.deepEqual(report.bypasses.map(row=>row.operation),['enterProcessing','processCard']);
     assert.deepEqual(report.physicalSites.filter(row=>row.layer==='remaining'&&row.kind==='mutation')
       .map(row=>row.zones),[['Player.hand'],['Player.storage'],['Game.drawPile']]);
+  });
+});
+
+test('physical pile commands resolve tags through aliases and reject unbound searches and raw processing writes', () => {
+  fixture({
+    'engine/model.ts': `
+      export interface Game {resolving:number[];drawPile:number[]}
+      export type Effect={kind:"draw";actor:number};`,
+    'engine/atomic/commands.ts': `
+      import type {Effect} from "../model.ts";
+      const operations={draw:"draw"};
+      export const atom={draw(actor:number):Effect{return {kind:"draw",actor}}};`,
+    'engine/zones.ts': `
+      import type {Game} from "./model.ts";
+      export function settle(g:Game,i:number){g.resolving.splice(g.resolving.indexOf(i),1);}
+      export function takeBottom(g:Game){return g.drawPile.shift();}`,
+    'engine/movement.ts': `
+      import type {Game} from "./model.ts";
+      export function processCard(g:Game,i:number,from:number){g.resolving.push(i);}`,
+    'engine/atomic/pile.ts': `
+      import {processCard} from "../movement.ts";
+      import {takeBottom} from "../zones.ts";
+      import type {Game} from "../model.ts";
+      const reservationSizes={bottom:2},placementSizes={returnHand:3},searchSizes={rank:2};
+      export function reservePile(g:Game,mode:string,n:number){
+        processCard(g,takeBottom(g)!,0);
+      }
+      export function placePile(g:Game,mode:string,seat:number,i:number){g.drawPile.push(i);}
+      export function gainMatching(g:Game,seat:number,mode:string,n:number){return g.drawPile[0];}`,
+    'engine/other.ts': `
+      import type {Game} from "./model.ts";
+      import {reservePile as reserve,placePile as place,gainMatching as search} from "./atomic/pile.ts";
+      import {processCard as raw} from "./movement.ts";
+      import {settle as release,takeBottom as bottom} from "./zones.ts";
+      export function effect(g:Game,kind:string,id:number){
+        reserve(g,"bottom",1);
+        place(g,"returnHand",3,id);
+        search(g,3,"rank",4);
+        search(g,3,kind,5);
+        reserve(g,"top",1);
+        raw(g,bottom(g)!,0);
+        release(g,id);
+      }`,
+  }, (root, paths) => {
+    const program=makeProgram(paths);
+    const report=scanHosts(program,root,paths,effectUniverse(program,root),new Set(['draw']));
+    assert.deepEqual(report.summary.physical.sites,{primitive:3,implementation:3,entry:5,remaining:3});
+    assert.deepEqual(report.physicalSites.filter(r=>r.layer==='entry').map(r=>r.commands),
+      [['bottom'],['returnHand'],['rank'],[],['top']]);
+    assert.deepEqual(report.bypasses.map(row=>row.operation),['gainMatching','reservePile','processCard','takeBottom','settle']);
   });
 });

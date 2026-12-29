@@ -1,4 +1,4 @@
-import {enterProcessing} from "./atomic/materials.ts";
+import {enterProcessing,finishProcessing} from "./atomic/materials.ts";
 import {announceSkill,applyFlag} from "./atomic/apply.ts";
 import {atom} from "./atomic/commands.ts";
 import {recordSuit} from "./atomic/reactions.ts";
@@ -25,7 +25,7 @@ import { canDeclare,assistants,recruitRule, seatOrder, has, item, responses } fr
 import { isBlack } from "./cards.ts";
 import {recordRank} from "./atomic/sets.ts";
 import { commit } from "./use.ts";
-import { def, emit, pick, settle } from "./zones.ts";
+import { def, emit, pick } from "./zones.ts";
 import { rule } from "./vm.ts";
 import { adapt } from "./contest/events.ts";
 import { lightning } from "./abilities/reactions.ts";
@@ -177,7 +177,7 @@ export function resolveReply(g: Game, q: Response, reply: Reply | null) {
   if(g.scenario.training && reply?.as==="闪" && costs.length===2 && has(p,"龙魂"))
     g.stack.push({kind:"blackPair",actor});
   if(lastPhysicalReply(g,q,reply))return;
-  for (const card of costs) settle(g, card);
+  finishProcessing(g,"release",costs);
 }
 
 export function followCounter(g: Game, e: Extract<Effect, { kind: "counter" }>) {

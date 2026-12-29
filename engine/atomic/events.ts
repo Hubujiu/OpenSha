@@ -15,9 +15,9 @@ import {attackRange,canDuel,distance,publicName,seatOrder} from "../rules.ts";
 import {drawCount} from "../ruleset/core.ts";
 import {canGift} from "../ruleset/permissions.ts";
 import {statusChange} from "../status.ts";
-import {pick,takeTop} from "../zones.ts";
+import {pick} from "../zones.ts";
 import {zoneSelections} from "../use.ts";
-import {deck,processCard} from "../movement.ts";
+import {reservePile} from "./pile.ts";
 import {rule} from "../vm.ts";
 
 const byKey=new Map(eventPrograms.map(row=>[row.key,row]));
@@ -353,14 +353,7 @@ export function distribute(g:Game,e:Extract<EventEffect,{kind:"distribute"}>){
     for(const card of ids)g.stack.push({kind:"settle",card});
     return;
   }
-  if(!e.ids){
-    for(let i=0;i<e.count;i++){
-      const id=takeTop(g);
-      if(id==null)break;
-      ids.push(id);
-      processCard(g,id,deck);
-    }
-  }
+  if(!e.ids)ids.push(...reservePile(g,"top",e.count));
   const [card,...rest]=ids;
   if(card==null)return;
   pick(g,actor,e.title+" · "+face(g,card),seats.map(target=>{

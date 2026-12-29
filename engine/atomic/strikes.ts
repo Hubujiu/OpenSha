@@ -6,8 +6,9 @@ import {useTimings} from "../model.ts";
 import {has} from "../abilities/loadout.ts";
 import {printed} from "../abilities/filters.ts";
 import {label} from "../abilities/jobs.ts";
-import {deck,processCard} from "../movement.ts";
-import {def,emit,pick,settle,takeTop} from "../zones.ts";
+import {reservePile} from "./pile.ts";
+import {finishProcessing} from "./materials.ts";
+import {def,emit,pick} from "../zones.ts";
 import {zoneSelections} from "../use.ts";
 import {strikeById,strikeFor,permittedTarget,resolvePlan,revealCount,matchBonus,refused} from "../skill-dsl/strike-book.ts";
 import type {Contest,Marks,StrikeProgram} from "../skill-dsl/strikes.ts";
@@ -109,14 +110,13 @@ function reserveReveal(g:Game,a:Marks,s:Listener,w:Target,u:Use){
   // Keep the complete group out of the discard pile across a refill.
   const count=revealCount(a,s.marks.length);
   for(let i=0;i<count;i++){
-    const card=takeTop(g);
-    if(card===null)break;
-    processCard(g,card,deck);
+    const [card]=reservePile(g,"top",1);
+    if(card===undefined)break;
     record.shown.push(card);
     emit(g,{type:"reveal",actor:s.owner,card});
   }
   record.bonus=matchBonus(a,s.marks,record.shown.map(id=>g.scenario.cards[id].suit));
-  for(const card of record.shown)settle(g,card);
+  finishProcessing(g,"release",record.shown);
   bindTarget(g,{...u,bonus:(u.bonus??0)+record.bonus});
 }
 export function denySuit(g:Game,serial:number|undefined,actor:number,u:Pick<Use,"card"|"materials">){

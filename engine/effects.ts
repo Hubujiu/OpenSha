@@ -77,7 +77,8 @@ import { afterDamage, selectSkill, skill, stars } from "./skills.ts";
 import { applyCard, beginTarget, commit, perform, validateTarget } from "./use.ts";
 import { runFrame, recordTarget } from "./triggers.ts";
 import { defend, hit, ice, miss, silver, twin } from "./weapons.ts";
-import { emit, pick, remove, settle, trace } from "./zones.ts";
+import {finishProcessing} from "./atomic/materials.ts";
+import { emit, pick, remove, trace } from "./zones.ts";
 
 type CardEffect = Exclude<Effect, { kind: "start" | "phase" | "skip" | "phaseBody" | "phaseHooks" | "resume" | "next" | "extraTurn" }>;
 export function resolveEffect(g: Game, e: CardEffect) {
@@ -179,8 +180,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "perform": perform(g, e.use); break;
     case "apply": applyCard(g, e.use); break;
     case "settle":
-      settle(g, e.card);
-      if (g.market.includes(e.card)) remove(g.market, e.card);
+      finishProcessing(g,"scheduled",e.card);
       break;
     case "damage": openDamage(g,e); break;
     case "applyDamage":

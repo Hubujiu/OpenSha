@@ -19,7 +19,7 @@ import { openContest,chooseContest } from "./contest/opening.ts";
 import { contestDeath } from "./contest/verdict.ts";
 import { unwind } from "./triggers.ts";
 import type { Seat } from "./cards.ts";
-import { table, discard } from "./movement.ts";
+import {finishProcessing} from "./atomic/materials.ts";
 import { tick } from "./schedule.ts";
 import { initialHp, lifeCode, results, roleCode } from "./codes.ts";
 import { rule } from "./vm.ts";
@@ -88,9 +88,7 @@ export function finish(g: Game, result: Result, winners: Seat[]) {
   unwind(g);
   g.extraTurns = [];
   if(g.scenario.training)for(const p of g.players){delete p.finalBlow;delete p.pressure}
-  for (const id of g.resolving) discard(g,id,table);
-  g.resolving = [];
-  g.market = [];
+  finishProcessing(g,"terminal");
   const voiceOrigins=resultVoices(g,result,winners);
   emit(g, { type: "result", winner: result,...(voiceOrigins.length?{voiceOrigins}:{}) });
 }

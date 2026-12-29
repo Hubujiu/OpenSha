@@ -9,7 +9,7 @@ import {has} from "../abilities/loadout.ts";
 import {label,omit,owned} from "../abilities/jobs.ts";
 import {cost,pay,payment} from "../abilities/payment.ts";
 import {printed} from "../abilities/filters.ts";
-import {gainMatching} from "../abilities/pile-search.ts";
+import {gainMatching} from "./pile.ts";
 import {isBlack} from "../cards.ts";
 import {publicName} from "../rules.ts";
 import {listens,snapshot} from "../ruleset/core.ts";
@@ -80,7 +80,7 @@ export function selectSet(g:Game,e:Extract<Effect,{kind:"selectSkill"}>){
   select(g,a,{kind:"setStep",actor:e.actor,id:a.id,seq:g.sequence,cards:[],targets:[]});return true;
 }
 export function gainRank(g:Game,actor:number,n:number){
-  return gainMatching(g,actor,id=>g.scenario.cards[id].rank===n);
+  return gainMatching(g,actor,"rank",n);
 }
 // Choice consumption starts only after re-checking the whole price,
 // including any cards and permission gates selected at an earlier pause.

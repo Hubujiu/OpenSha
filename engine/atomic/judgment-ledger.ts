@@ -14,11 +14,17 @@ export function openJudgment(g:Game,a:PaidJudgment,owner:number,target:number,pa
   if(g.pendingJudgment)throw Error("Paid judgment already pending");
   g.pendingJudgment={program:a.id,owner,target,paid,card:0};
 }
-export function revealJudgment(g:Game,j:Judge,revealed:number|null){
+export function checkJudgment(g:Game,j:Judge){
   if(j.reason!=="paidJudgment")return;
   const p=g.pendingJudgment;
-  if(!p||p.program!==j.program||p.owner!==j.source||p.target!==j.actor||p.card!==0||revealed===null)
+  if(!p||p.program!==j.program||p.owner!==j.source||p.target!==j.actor||p.card!==0)
     throw Error("Invalid initial judgment");
+  return p;
+}
+export function revealJudgment(g:Game,j:Judge,revealed:number|null){
+  const p=checkJudgment(g,j);
+  if(!p)return;
+  if(revealed===null)throw Error("Invalid initial judgment");
   const next={...p,card:revealed+1};
   g.pendingJudgment=next;
   record(g,{...next,kind:0,old:0,actor:p.owner,draw:0,start:g.transfers.length,end:g.transfers.length+1});

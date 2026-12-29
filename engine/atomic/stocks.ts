@@ -2,11 +2,11 @@ import {announceSkill,applyFlag,debitOwned,discardOwned} from "./apply.ts";
 import {atom} from "./commands.ts";
 import type {Game,Player,Option,Use} from "../model.ts";
 import type {Exchange,Gather,StockProgram} from "../skill-dsl/stocks.ts";
-import {enough,extraLimit,keepStock,limitMark,needsUse,otherGroups,repeatMark,stackGroup,stockClass} from "../skill-dsl/stocks.ts";
+import {enough,extraLimit,keepStock,limitMark,needsUse,otherGroups,repeatMark,stockClass} from "../skill-dsl/stocks.ts";
 import {exchangeFor,gatherFor} from "../skill-dsl/stock-book.ts";
 import {catalog} from "../generated.ts";
-import {deck,move,receive,table} from "../movement.ts";
-import {pick,randomIndex} from "../zones.ts";
+import {gainMatching} from "./pile.ts";
+import {pick} from "../zones.ts";
 import {has} from "../abilities/loadout.ts";
 import {canTake} from "../ruleset/permissions.ts";
 import {label,omit} from "../abilities/jobs.ts";
@@ -52,34 +52,11 @@ export function askGather(g:Game,p:Player,key:string){
   return true;
 }
 
-// The physical pile is bottom-first. A miss consumes no randomness and
-// must never turn a search into a refill from the discard pile.
-function sampleStock(g:Game,group:number){
-  const pool=g.drawPile.filter(id=>stackGroup(catalog[id][1])===group);
-  return pool.length?pool[randomIndex(g,pool.length)]:undefined;
-}
-function extractStock(g:Game,owner:number,id:number){
-  const skipped=g.drawPile.splice(g.drawPile.indexOf(id)+1);
-  for(let i=skipped.length-1;i>=0;i--)move(g,skipped[i],deck,table);
-  if(g.drawPile.pop()!==id)throw Error("Invalid pile extraction");
-  move(g,id,deck,table);
-  restoreSkipped(g,skipped);
-  receive(g,g.players[owner],id,table);
-}
-function restoreSkipped(g:Game,cards:readonly number[]){
-  for(const id of cards){
-    move(g,id,table,deck);
-    g.drawPile.push(id);
-  }
-}
 function search(g:Game,a:StockProgram,owner:number,seq:number,paid:number[],groups:readonly number[]){
   const before=g.rng,got:number[]=[];
   for(const group of groups){
-    const id=sampleStock(g,group);
-    if(id!==undefined){
-      extractStock(g,owner,id);
-      got.push(id);
-    }
+    const id=gainMatching(g,owner,"group",group);
+    if(id!==undefined)got.push(id);
   }
   g.stockReceipt={program:a.id,turn:g.turn.number,owner,seq,paid,got,before,after:g.rng,stop:g.transfers.length};
   return got;

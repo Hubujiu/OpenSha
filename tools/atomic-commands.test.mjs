@@ -15,7 +15,9 @@ import {snapshot} from "../engine/ruleset/core.ts";
 import {atom,atomicContract} from "../engine/atomic/commands.ts";
 import {authorizeAtom} from "../engine/atomic/access.ts";
 import {placeDelay,openDelay,moveBoardCard} from "../engine/atomic/board.ts";
-import {reserveUse,payReservedUse,enterProcessing,deliverOwned} from "../engine/atomic/materials.ts";
+import {checkPiles} from "../engine/ledger.ts";
+import {reservePile,placePile,gainMatching} from "../engine/atomic/pile.ts";
+import {reserveUse,payReservedUse,enterProcessing,deliverOwned,finishProcessing} from "../engine/atomic/materials.ts";
 import {applyGift,applyTake,replaceProcessing,claimProcessing,discardOwned,debitOwned,recoverDiscard,enqueueTurn,writeRuleMark} from "../engine/atomic/apply.ts";
 import {bindOperation,lowerIntent,lowerOperation} from "../engine/atomic/lower.ts";
 
@@ -512,5 +514,138 @@ test("delays preserve the bound source on transfer and expire before a scheduled
     [table,delay(1)],[delay(1),table],[table,delay(2)],[delay(2),table],
   ]);
   unchanged(g,()=>assert.equal(openDelay(g,2,card),undefined));
+  checkState(g);
+});
+
+test("a grouped public reveal holds the full set across a short draw pile and never recycles a rejected card",()=>{
+  const g=initial(),all=g.drawPile.splice(0);
+  g.drawPile.push(...all.splice(0,2));
+  g.discardPile.push(...all.splice(0,3));
+  g.players[3].hand.push(...all);
+  const before=structuredClone(g);
+  unchanged(g,()=>reservePile(g,"top",0.5),/Invalid pile count/);
+  unchanged(g,()=>reservePile(g,"reveal",2,99),/authority/);
+  unchanged(g,()=>reservePile(g,"market",2),/reservation/);
+  const ids=reservePile(g,"reveal",8,2);
+  assert.equal(ids.length,5);
+  assert.equal(new Set(ids).size,5);
+  assert.deepEqual(ids.slice(0,2),before.drawPile.slice().reverse());
+  assert.deepEqual(g.resolving,ids);
+  assert.deepEqual(g.events.slice(before.events.length).map(e=>e.type),
+    ["reveal","reveal","shuffle","reveal","reveal","reveal"]);
+  assert.deepEqual(g.events.filter(e=>e.type==="reveal").map(e=>[e.actor,e.card]),ids.map(id=>[2,id]));
+  assert.deepEqual(reservePile(g,"bottom",1),[]);
+  checkPiles(before,g);
+  checkState(g);
+});
+
+test("paid judgment rechecks the binding before refill and records only the actual processing edge",()=>{
+  const g=initial(),judge={reason:"paidJudgment",program:53,source:1,actor:3};
+  g.discardPile=g.drawPile;
+  g.drawPile=[];
+  const pending={program:53,owner:1,target:3,paid:88,card:0};
+  g.pendingJudgment=pending;
+  unchanged(g,()=>reservePile(g,"judge",{...judge,source:2}),/initial judgment/);
+  const total=g.discardPile.length,start=g.transfers.length+total;
+  const [card]=reservePile(g,"judge",judge);
+  assert.deepEqual(g.pendingJudgment,{...pending,card:card+1});
+  assert.deepEqual(g.judgmentJournal,[{...pending,card:card+1,kind:0,old:0,actor:1,draw:0,start,end:start+1}]);
+  assert.deepEqual(g.transfers[start],{id:card,src:deck,dst:table,bottom:false});
+  unchanged(g,()=>reservePile(g,"judge",judge),/initial judgment/);
+  checkState(g);
+});
+
+test("placing both ends validates every card and keeps the player's exact choice order",()=>{
+  const g=initial(),before=structuredClone(g);
+  const [a,b,c,d]=reservePile(g,"top",4),old=g.drawPile.slice();
+  unchanged(g,()=>placePile(g,"arrangeTop",[a,b],[c,b]),/Repeated/);
+  unchanged(g,()=>placePile(g,"arrangeTop",[a,b],[c,old[0]]),/Expired/);
+  unchanged(g,()=>assert.equal(placePile(g,"returnUse",[a,old[0]]),false));
+  assert.equal(placePile(g,"arrangeTop",[a,b],[c,d]),true);
+  assert.deepEqual(g.drawPile,[d,c,...old,b,a]);
+  assert.deepEqual(g.resolving,[]);
+  assert.deepEqual(reservePile(g,"bottom",2),[d,c]);
+  assert.deepEqual(reservePile(g,"top",2),[a,b]);
+  assert.equal(placePile(g,"returnUse",[d,b]),true);
+  assert.deepEqual(g.drawPile,[...old,b,d]);
+  assert.deepEqual(g.resolving,[c,a]);
+  checkPiles(before,g);
+  checkState(g);
+});
+
+test("hand placement requires an exact hand source and does not create a pending material",()=>{
+  const g=initial(),id=g.drawPile.pop(),foreign=g.drawPile.pop();
+  g.players[2].hand.push(id);
+  g.players[1].hand.push(foreign);
+  unchanged(g,()=>placePile(g,"returnHand",2,foreign),/authority/);
+  assert.equal(placePile(g,"returnHand",2,id),true);
+  assert.equal(g.drawPile.at(-1),id);
+  assert.deepEqual(g.transfers.slice(-2),[
+    {id,src:hand(2),dst:table,bottom:false},{id,src:table,dst:deck,bottom:false},
+  ]);
+  assert.deepEqual(g.resolving,[]);
+  unchanged(g,()=>placePile(g,"returnHand",2,id),/authority/);
+  checkState(g);
+});
+
+test("settlement separates required costs, expired claims, market aliases and terminal cleanup",()=>{
+  const g=initial(),[a,b,c]=reservePile(g,"top",3),[market]=reservePile(g,"market");
+  assert.deepEqual(g.market,[market]);
+  unchanged(g,()=>finishProcessing(g,"terminal"),/Premature/);
+  unchanged(g,()=>finishProcessing(g,"spend",[a,market]),/market/);
+  unchanged(g,()=>placePile(g,"arrangeTop",[market],[]),/Expired/);
+  assert.equal(claimProcessing(g,3,b),true);
+  unchanged(g,()=>finishProcessing(g,"spend",[a,b]),/Expired/);
+  finishProcessing(g,"release",[a,b]);
+  unchanged(g,()=>finishProcessing(g,"release",[b]));
+  assert.deepEqual(g.discardPile,[a]);
+  finishProcessing(g,"scheduled",market);
+  assert.deepEqual(g.market,[]);
+  assert.deepEqual(g.discardPile,[a,market]);
+  const [last]=reservePile(g,"market");
+  g.result="主忠";
+  finishProcessing(g,"terminal");
+  assert.deepEqual(g.resolving,[]);
+  assert.deepEqual(g.market,[]);
+  assert.deepEqual(g.discardPile,[a,market,c,last]);
+  assert.deepEqual(g.players[3].hand,[b]);
+});
+
+test("stock group, rank and slot searches sample the physical pile once and restore skipped cards before delivery",()=>{
+  for(const [query,filter] of [
+    [["rank",7],c=>c.rank===7],
+    [["group",1],c=>c.family==="锦囊"||c.family==="延时"],
+    [["slot","weapon"],c=>c.effect.kind==="equipment"&&c.effect.slot==="weapon"],
+  ]){
+    const g=initial(),before=structuredClone(g),pool=g.drawPile.filter(id=>filter(g.scenario.cards[id]));
+    assert.ok(pool.length);
+    const rng=(Math.imul(g.rng,1664525)+1013904223)>>>0;
+    const id=pool[Math.floor(rng*pool.length/4294967296)],skipped=g.drawPile.slice(g.drawPile.indexOf(id)+1);
+    assert.ok(skipped.length);
+    assert.equal(gainMatching(g,1,...query),id);
+    assert.equal(g.rng,rng);
+    assert.deepEqual(g.drawPile,before.drawPile.filter(i=>i!==id));
+    assert.deepEqual(g.players[1].hand,[id]);
+    assert.deepEqual(g.events,before.events);
+    assert.deepEqual(g.resolving,before.resolving);
+    assert.deepEqual(g.transfers.slice(before.transfers.length).map(m=>[m.id,m.src,m.dst]),[
+      ...skipped.slice().reverse().map(i=>[i,deck,table]),[id,deck,table],
+      ...skipped.map(i=>[i,table,deck]),[id,table,hand(1)],
+    ]);
+    checkPiles(before,g);
+    checkState(g);
+  }
+});
+
+test("a failed or unauthorized stock search cannot consume RNG, run a predicate or recycle discards",()=>{
+  const g=initial();
+  for(const query of [["slot","cloak"],["group",2],["rank",1.1],["rank",2,3],[()=>true]])
+    unchanged(g,()=>gainMatching(g,2,...query),/Invalid stock query/);
+  unchanged(g,()=>gainMatching(g,99,"slot","armor"),/authority/);
+  const p=g.players[3];p.life="dead";p.hp=0;
+  unchanged(g,()=>assert.equal(gainMatching(g,3,"rank",9),undefined));
+  g.discardPile=g.drawPile;
+  g.drawPile=[];
+  unchanged(g,()=>assert.equal(gainMatching(g,1,"rank",9),undefined));
   checkState(g);
 });

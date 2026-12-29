@@ -2,9 +2,10 @@ import {claimProcessing,discardOwned} from "../atomic/apply.ts";
 import type { Seat } from "../cards.ts";
 import type { Game,Option,Player } from "../model.ts";
 import { has } from "./loadout.ts";
-import {deck,move,processCard,table} from "../movement.ts";
+import {reservePile,placePile} from "../atomic/pile.ts";
+import {finishProcessing} from "../atomic/materials.ts";
 import { drawCount } from "../ruleset/core.ts";
-import {detach,emit,pick,settle,takeTop} from "../zones.ts";
+import {emit,pick} from "../zones.ts";
 import { drawN,flag,label,omit,others,show,targetOption } from "./jobs.ts";
 import { witness } from "./patterns.ts";
 
@@ -34,14 +35,7 @@ export function inspection(g:Game,e:Inspection) {
   if(p.life!=="alive")return;
   switch(e.name){
     case "涉猎":{
-      const cards:number[]=[];
-      for(let n=0;n<5;n++){
-        const card=takeTop(g);
-        if(card==null)break;
-        processCard(g,card,deck);
-        cards.push(card);
-        emit(g,{type:"reveal",actor,card});
-      }
+      const cards=reservePile(g,"reveal",5,actor);
       if(cards.length)g.stack.push({kind:"inspection",name:"分色",actor,cards,picked:[]});
       break;
     }
@@ -57,7 +51,7 @@ export function inspection(g:Game,e:Inspection) {
       }
       witness(g,{skill:"涉猎",actor,target:actor,cards,picked,face:"",bonus:0});
       for(const id of cards){
-        if(!picked.includes(id)){settle(g,id);continue}
+        if(!picked.includes(id)){finishProcessing(g,"release",[id]);continue}
         claimProcessing(g,p.seat,id,"required");
       }
       break;
@@ -91,9 +85,7 @@ export function inspection(g:Game,e:Inspection) {
       if(e.name==="弃置"){
         discardOwned(g,t.seat,id);
       }else{
-        move(g,id,detach(g,t,id),table);
-        move(g,id,table,deck);
-        g.drawPile.push(id);
+        placePile(g,"returnHand",t.seat,id);
       }
       break;
     }

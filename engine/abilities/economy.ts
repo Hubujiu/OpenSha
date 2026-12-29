@@ -3,8 +3,9 @@ import {atom} from "../atomic/commands.ts";
 import { gather } from "./inspection.ts";
 import type { Seat } from "../cards.ts";
 import type { Game,Player,Effect,Option } from "../model.ts";
-import { emit,pick,takeTop,remove } from "../zones.ts";
-import { deck,processCard,discard,table } from "../movement.ts";
+import { pick } from "../zones.ts";
+import {reservePile} from "../atomic/pile.ts";
+import {finishProcessing} from "../atomic/materials.ts";
 import { has,publicName } from "../rules.ts";
 import { drawCount } from "../ruleset/core.ts";
 import { isCaptain } from "./filters.ts";
@@ -77,17 +78,10 @@ function distribute(g:Game,p:Player) {
 function recoverDraw(g:Game,p:Player){
   // First reserve all cards. No rejected heart may be shuffled back
   // into the very reveal that discarded it.
-  const ids:number[]=[];
-  for(let n=p.maxHp-p.hp+1;n>0;n--){
-    const id=takeTop(g);
-    if(id===null)break;
-    processCard(g,id,deck);
-    ids.push(id);
-    emit(g,{type:"reveal",actor:p.seat,card:id});
-  }
+  const ids=reservePile(g,"reveal",p.maxHp-p.hp+1,p.seat);
   let hearts=0;
   for(const id of ids){
-    if(g.scenario.cards[id].suit==="♥"){remove(g.resolving,id);discard(g,id,table);hearts++}
+    if(g.scenario.cards[id].suit==="♥"){finishProcessing(g,"spend",[id]);hearts++}
     else claimProcessing(g,p.seat,id,"required");
   }
   if(hearts)applyHeal(g,atom.heal(p.seat,hearts));
