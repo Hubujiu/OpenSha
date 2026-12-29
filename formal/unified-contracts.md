@@ -662,3 +662,17 @@ discard for the original actor from an accepted same-round closing step.
 the current round's credits unchanged, clearing them at rollover. The existing
 weighted end-of-play measure covers the additional discard debt. These
 results concern mandatory hand discards in the archived five-seat rules.
+
+### Ordered status edits
+
+`AtomicStatus.lean` relates checked requests to `Status.stepGranted` for a
+fixed seat and scope. Each action requires its own evidence such as an
+active card recognized by a receipt, a discarded card or sufficient shield.
+Skill eligibility and the selected reply remain obligations of each replay.
+The proof treats failed submissions as leaving the original state unchanged
+and successful ones as appending the edit in order. The balance theorem
+accounts for actual shield decrements including the zero boundary. Replay
+refinement is for the recorded status projection. It assumes the caller
+supplies a faithful window and does not certify arbitrary host state.
+`node tools/verify-atomic-commands.mjs` exercises both the runtime and Lean
+with valid, expired and altered traces.

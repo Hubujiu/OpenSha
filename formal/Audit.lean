@@ -573,3 +573,15 @@ run_cmd do
 #print axioms OpenSha.AtomicTransfers.public_deterministic
 #print axioms OpenSha.AtomicTransfers.take_authority
 #print axioms OpenSha.AtomicTransfers.take_refines
+#print axioms OpenSha.AtomicStatus.distinct_codes
+#print axioms OpenSha.AtomicStatus.submit_iff
+#print axioms OpenSha.AtomicStatus.step_refines
+#print axioms OpenSha.AtomicStatus.release_once
+#print axioms OpenSha.AtomicStatus.expired
+#print axioms OpenSha.AtomicStatus.paid_source
+#print axioms OpenSha.AtomicStatus.judgment_source
+#print axioms OpenSha.AtomicStatus.restore_order
+#print axioms OpenSha.AtomicStatus.rejected_no_effect
+#print axioms OpenSha.AtomicStatus.replay_refines
+#print axioms OpenSha.AtomicStatus.balance_step
+#print axioms OpenSha.AtomicStatus.shield_balance

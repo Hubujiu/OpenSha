@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "total": 166098,
+  "total": 166907,
   "domains": {
     "health": {
       "accepted": 1698,
@@ -431,6 +431,11 @@
       "accepted": 32,
       "rejected": 0,
       "sha256": "0a7b8919bd6c7f389de902abdaa0791b980a08c7a8e931fecb1c7703f2c1d018"
+    },
+    "giftBound": {
+      "accepted": 809,
+      "rejected": 0,
+      "sha256": "ad2e45487075fae2ef19377f4ec6299ea4d9dacab6d260b927e73bb4661b61b2"
     },
     "giftRequest": {
       "accepted": 1575,
