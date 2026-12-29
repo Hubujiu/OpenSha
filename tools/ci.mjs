@@ -197,6 +197,11 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     assert.equal(intake.baseline,79);
     assert.ok(intake.additions.includes("msgs-1058-classic")&&intake.reviewed.length>=3);
     assert.ok(intake.additions.includes("msgs-1178-classic")&&intake.reviewed.length>=8);
+    assert.ok(intake.reviewed.length>=27&&["msgs-467-classic","msgs-2150-classic"].every(k=>intake.additions.includes(k)));
+    for(const key of ["msgs-2153-classic/sk-4658","msgs-2150-classic/sk-2151"])
+      assert.ok(intake.duels.some(x=>x.key===key&&x.actor!==x.target&&new Set(x.cards).size===2));
+    for(const key of ["msgs-467-classic/sk-3503","msgs-2150-classic/sk-2152"])
+      assert.ok(intake.responses.some(x=>x.key===key&&x.zone==="event"&&x.amount>0));
     for(const zone of ["hand","equipment","event"])assert.ok(intake.responses.some(r=>r.zone===zone));
     assert.ok(intake.lean.games>0&&intake.lean.steps===intake.steps&&intake.lean.rejected>=4);
     assert.ok(intake.cold>=3*intake.lean.games&&intake.commands>=intake.steps&&intake.forged>=19);

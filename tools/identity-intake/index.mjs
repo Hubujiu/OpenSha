@@ -44,7 +44,7 @@ if(mode==='--trial'){
       writeFileSync(resolve(output,'verification.json'),JSON.stringify(result,null,2)+'\n');
     }
     Object.assign(summary,{steps:result.steps,cold:result.cold,forged:result.forged,commands:result.commands,
-      limits:result.limits,responses:result.responses,lean:result.lean});
+      limits:result.limits,duels:result.duels,responses:result.responses,lean:result.lean});
   }finally{rmSync(dir,{recursive:true,force:true});}
 }
 console.log('IDENTITY_INTAKE '+JSON.stringify(summary));
