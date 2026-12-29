@@ -2,7 +2,7 @@
 
 [按武将查阅](../../docs/p0/README.md) · [能力索引](../../docs/p0/capabilities.md) · [Effect 索引](../../docs/p0/effects.md)
 
-本工具在 Node 24 中读取源码、检查记录、生成 Markdown 和 JSON。TypeScript 只安装在本目录。对局、UI、存档和 Lean 导出均不导入这套开发工具。生成和 CI 全程可离线运行，安装依赖后无需模型或 API 密钥。
+本工具在 Node 24 中读取源码、检查记录、生成 Markdown、JSON 和独立 HTML 检索页。TypeScript 只安装在本目录。对局、UI、存档和 Lean 导出均不导入这套开发工具。生成和 CI 全程可离线运行，安装依赖后无需模型或 API 密钥。
 
 ## 使用
 
@@ -11,20 +11,26 @@
 ```sh
 npm ci --prefix tools/p0 --ignore-scripts --no-audit --no-fund
 node tools/p0/index.mjs check
-node tools/p0/index.mjs json --report .nsh/p0.json
+node tools/p0/index.mjs json --report .nsh/p0.json --html .nsh/p0.html
 node tools/p0/index.mjs skill 清侧 --index .nsh/p0.json
 node tools/p0/index.mjs hero msgs-263-classic --index .nsh/p0.json
 node tools/p0/index.mjs effect bus.answer --index .nsh/p0.json
 node tools/p0/index.mjs capability pay --index .nsh/p0.json
+node tools/p0/index.mjs material 1168@20127 --index .nsh/p0.json
+node tools/p0/index.mjs material '#496' --index .nsh/p0.json
+node tools/p0/index.mjs program 1000004 --index .nsh/p0.json
+node tools/p0/index.mjs demand skill.modify --index .nsh/p0.json
 node tools/p0/index.mjs query @canReplace --index .nsh/p0.json
 node tools/p0/index.mjs timing 使用时 --index .nsh/p0.json
 node tools/p0/index.mjs card 桃 --index .nsh/p0.json
 node tools/p0/index.mjs mode 烽火 --index .nsh/p0.json
-node --test tools/p0/index.test.mjs
+node --test tools/p0/*.test.mjs
 node tools/ci.mjs code
 ```
 
-查询未提供 `--index` 时从当前源码重建。已保存的索引只用于快速查询，不能用于 `check` 或 `write`。比对分支时先核实 `sourceHash`。传 `--junit` 会加入本轮用例，CI 的完整报告为 `.nsh/ci/reports/p0.json`。
+查询未提供 `--index` 时从当前源码重建。已保存的索引只用于快速查询，不能用于 `check` 或 `write`。比对分支时先核实 `sourceHash`。传 `--junit` 会加入本轮用例，CI 的 `opensha-review` 附件包含 `.nsh/ci/reports/p0.json` 和 `p0.html`。用浏览器直接打开 HTML 即可离线查询。只有点击源码链接时才需要 GitHub。链接按生成报告时的 HEAD 固定，本地改动先以工作树为准。
+
+`skill` 查现有实现，支持名字、运行键、完整 ID 或草稿的产品键。`material` 查材料名、完整资料 ID、武将名或编号键、`页号@修订号`、带井号的草稿行号，以及已关联的主线和离线技能键。一个页面修订也可能对应多个版本。用 `program` 查草稿程序 ID，保留多个共享者。`demand` 查草稿需求标签与全部位置。位置 0 是类型栏，正文从第 1 句起。
 
 ## 如何读取 JSON
 
@@ -35,23 +41,46 @@ node tools/ci.mjs code
 | `steps` | 每项技能按 1 起始编号。sources 可查 symbols 的文件和行范围。effects 既含触发入口，也含中间参数、同步处理和后续任务，具体控制流以 detail 为准。空数组表示该步没有单独列出的 Effect。 |
 | `origins` | 扩展技能事件绑定步骤。保留运行时 sourceId 与 branchId。两项均为短横线时，该路径没有带版本来源的技能事件。 |
 | `effects` | 逐 kind 给出分派器和直接调用、静态构造位置、展开后的参数结构、主选择字段 field 与各分支 sites、额外有限字符串字段 axes、主要后继和语义。shapes[].sites 的 direct 为该成员对应的对象字面量，factory 从调用实参经可选的 via 转发点到 factory 指定的构造体。 |
+| `effects[].branches`、`omitted` | 每个选择值都有独立处理说明、来源、能力和直接后继。后继包含同步处理、压栈任务和可选菜单，无条件顺序另看说明。省略字段的两条入口单列。按 `kind.值` 查询只返回该值的能力与后继，按 shapeIds 限定能容纳此值的结构。编号从 1 起，指向整个 kind 的 shapes。构造位置按结构汇总，逐值位置另看分支 sites。 |
 | `byEffect`、`byCapability` | 从 kind、kind.主分支值或能力键逆查步骤、牌、模式和规则。分支键第一段固定为 Effect.kind，第二段按 field 解释。 |
 | `rules`、`language`、`timings`、`queries` | 实际装载规则与操作、查询、时机、动作、提示、判定的执行边界。route 按该技能是否直接挂载专属规则区分 native、dsl、hybrid。通用门控不会自动把宿主技能算作 DSL。 |
 | `grants`、`suppressions`、`locked`、`forbidden` | 追加、借用和替换的关系，压制保留键与化身排除表。候选出现不代表任何一局都可获得。 |
 | `checks` | 解析到 loadout.has 或 learned 的调用点。固定字面量键进入核对，动态表达式保留原文，运行资格按对应步骤复核。 |
 | `source`、`symbols` | 相对源码路径的内容摘要、符号声明的 1 起始行范围。摘要按 LF 规范化，排除测试计时和机器路径。 |
 | `evidence.bySkill` | 仅传 JUnit 时存在。每键关联实际通过的测试文件和标题。它说明哪些用例有证据，不代表整条执行路径或每个分支都经动态验证。 |
+| `reference` | [草稿 #229 对照](../../docs/p0/reference.md) 的程序绑定、调用和后端分派。草稿 Effect 与当前代码分开编号并核对。 |
+| `materials.versions`、`paths` | [技能资料](../../docs/p0/materials.md)按来源顺序排。通过 path 读取门槛、费用、目标和动作。p 是原分句号，cond 为当前步条件，op 为作用，caps 为需求导航。无独立能力时 reason 说明缘由。缺句单列在 unresolved，缺文则 path 为空。 |
+| `materials.byDemand`、`materials.byCapability` | [需求标签](../../docs/p0/demands.md)逆查草稿行号与位置，能力逆查行号与该材料的步骤序号。二者均不自动生成运行时边。 |
+| `materials.snapshot` | 对有序资料、来源、解读和需求词表的 JSON 做 SHA-256。与引擎源码摘要分开更新。 |
+
+## 两份代码的复核
+
+主线的执行事实来自当前工作树。另用 [#229 的固定修订](https://github.com/Hubujiu/OpenSha/tree/c860daa73556290ff75696102af03528f2596817) 比较草稿已有的能力、技能资料、程序和分支。普通检查只读本仓库。需要从原快照复算时，在独立目录准备该修订，以下命令从当前仓库运行。
+
+```sh
+node tools/p0/reference.mjs check ../OpenSha-P0-reference
+node tools/p0/materials.mjs check ../OpenSha-P0-reference
+node tools/p0/materials.mjs check ../OpenSha-P0-reference .nsh/normalized-rules.json
+```
+
+前两条核实输入摘要与投影结果，材料检查还核对每条证据的文件和行范围。最后一条可选，接受本地的 JSON 对象，键为完整材料 ID，值为该版本的规范化正文。须包含所有标注已核的版本。工具先检查固定修订下的索引器和依赖，再逐条校验 SHA-256 与原 `indexFor` 的分句和标签坐标。该文件只用于本地复验，不随报告提交。
+
+- `data/materials.jsonl` 按草稿 `versions.jsonl` 行号保留身份、原文指纹、分句证据、提示和需求。相同技能名不会自动合并。只有规则指纹、顺序一致的技能类型与名称全部相同时，才共用 `data/paths.jsonl` 的同一条解读。
+- `data/sources.jsonl` 区分原修订、同文复验、图鉴原文和图鉴技能引用规范化。四类都经过原指纹及分句索引复验。没有复验的图鉴对照、仅草稿证据和无正文条目列在[待核清单](../../docs/p0/pending.md)。解读不等于程序准入。
+- 初次整理时用 GPT-5.4 mini 和 GPT-5.4 批量拆句、对照和复核，再针对计数、目标、可选分支与版本差异修订。指纹只能核实材料版本。运行时映射以当前源码为准，历史解读有独立的证据等级。后续复核直接编辑结构化记录，生成器无网络请求。
+- 更新来源时先核对新修订、摘要、所有者与程序。用 `reference.mjs write` 和 `materials.mjs write` 加工作树路径重建各自的固定投影，重新复核对应的语义和测试。禁止用相近版本补齐缺文。
 
 ## 维护
 
 1. 以 [产品注册表](../../standard/product-heroes.ts)、[实验桌](../../standard/lab.ts)、[H108 版本表](../../engine/abilities/h108.ts) 与 [授权逻辑](../../engine/abilities/loadout.ts) 为准。注册身份分母与手写执行步骤分开维护。新增技能须接入对应定向用例。
 2. 在 [data](data) 的相应模块复核和更新路径。每一步依次记录源符号、Effect 引用、能力键和分支描述。前三列用空格分隔，直接路径无单列 Effect 用 `-`。保留空选代价、前后状态、支付时点、是否耗次、重新入栈及清理条件。步骤调整后重查事件指向。
 3. [inspect.mjs](inspect.mjs) 用 TypeChecker 展开别名、联合、交叉与多 kind 成员。只采集 advance 和 resolveEffect 的外层 e.kind 分派，处理共用 case。选择器按声明身份区分同名分支，委托 [selectors.mjs](selectors.mjs) 定位类型、构造与显式比较。站点 role 中 type 表示声明，producer 表示构造，handler 表示选择字段比较，body 表示经复核的执行范围。缺少直接比较的路径须在 [indirect.mjs](data/indirect.mjs) 登记。比较与实际处理分离时可在 [shared.mjs](data/shared.mjs) 补充。两端源码片段须在分派器所调函数内各自匹配唯一一行。静态线索不保证队列能在特定场景抵达。
-4. 核对场景、语义和测试后再更新文档。只运行 `write` 会保留已有用例页，传入 JUnit 才更新该页。CI 会核对全部页面。不要只为消除摘要差异而重写文档。
+4. 在 `data/branches-*.mjs` 逐值登记处理和后继。引用包含实际分支处理位置的函数。共享入口的能力不自动下放给所有分支。参数缺省另在 `build.mjs` 记录。检查正反向索引和不同分支间是否混入无关能力。
+5. 核对场景、语义和测试后再更新文档。只运行 `write` 会保留已有用例页，传入 JUnit 才更新该页。CI 会核对全部页面。不要只为消除摘要差异而重写文档。
 
 ```sh
 nsh test --jobs 4 --junit .nsh/ci/reports/headless.xml
 node tools/p0/index.mjs write --junit .nsh/ci/reports/headless.xml
 node tools/p0/index.mjs check --junit .nsh/ci/reports/headless.xml --report .nsh/ci/reports/p0.json
-node --test tools/p0/index.test.mjs
+node --test tools/p0/*.test.mjs
 ```

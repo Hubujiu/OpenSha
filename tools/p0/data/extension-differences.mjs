@@ -2,12 +2,13 @@
 // 一项只列关键差异或待核裁定。未列出不代表已证明等价。
 export const extensionDifferences = [
   ["msgs-2828-classic/sk-2829","msgs-2828.recordBingqing msgs-2828.bingqingChoices msgs-2828.finishBingqing","仅单张实体材料贡献花色。结算回到原使用序号时按届时的累计花色数给出选项，嵌套用牌可能改变外层奖励。"],
-  ["msgs-3986-classic/sk-3987","ma-gift.giftMenu ma-gift.fumanUse ma-gift.fumanEnd","接收者首次失去赠牌即消耗追踪。只有该次离手进入处理区且存在同实体、未转换的用牌记录才奖摸，转交后再拿回也不会恢复资格。"],
+  ["msgs-3986-classic/sk-3987","ma-gift.giftMenu ma-gift.fumanUse ma-gift.fumanEnd","接收者首次失去赠牌即消耗追踪。只有该次离手进入处理区且存在同实体、未转换的用牌记录才奖摸，原赠牌记录不会因转交后拿回而恢复。"],
   ["msgs-1065-classic/sk-4656","h4-pilot.assault rules.threatens rules.attackRange","按每种代价分别试算支付后的攻击范围。若只有已装备的武器能让目标进入范围，不能以弃掉该武器为代价选择该目标。"],
   ["msgs-3101-classic/sk-3103","kuai-binding.counselTargets kuai.h4b2Damage kuai.h4b2Move kuai.h4b2Step","阳面先按全场计算最多手牌，再排除本人，独占最多时无目标。阴面须先有可赠牌才可看牌，收尾还要求接收者存活且原牌仍在其手牌或装备区。"],
   ["msgs-2797-classic/sk-2833","h108b.pactB h108b.answerB","先取牌再计算回赠数量，取到的牌也能交还。体力值高于可赠牌数时只交可赠数量，数量为零则不开回赠窗口。"],
   ["msgs-12409-classic/sk-12410","raid-window.captureRaid benxi.extend benxi.finish damage.damage","首张符合类别的用牌即占用机会。除摸牌和回复效果专门枚举外，原目标为空时不生成追加目标，仍会按该牌的伤害记录结算奖励。"],
-  ["msgs-17464-classic/sk-17498","msgs-17464.recordGuoDiscard zones.emit msgs-17464.zhongchunUses","只登记本回合座发出的 discard 事件。被他人以 take 弃置的实体不入选，返牌后的即时使用也排除转换和复合材料。"],
+  ["msgs-17464-classic/sk-17498","msgs-17464.recordGuoDiscard zones.emit msgs-17464.zhongchunUses","只登记本回合座发出的 discard 事件。单凭他人的弃置型 take 事件不能入选，返牌后的即时使用也排除转换和复合材料。"],
+  ["msgs-2973-classic/sk-4835","loyalty-window.resolveLoyalty rules.playChoices rules.responses kernel.project intent.validIntent","禁用记录检查主动用牌、借刀、无懈及救援。若本回合又须闪避，收回的闪仍可通过这项检查，运行时与内核均未把闪避纳入禁用范围。"],
   ["msgs-3670-classic/sk-3674","msgs-3670.compare msgs-3670.boosted msgs-3670.reward","点数加成只在明伐自身的拼点函数中计算，封顶 13。获胜检索用加成前的点数减一，原点数为 1 时无检索。其他拼点入口没有通用加点钩子。"],
   ["msgs-3990-classic/sk-3991","msgs-3990.options3990 msgs-3990.tuifeng","一笔多点伤害只开一次选牌窗口，整组数量以实际伤害为上限。一次确认或放弃后该帧关闭，各点之间没有独立的结算与再选择。"],
   ["msgs-3998-classic/sk-3999","msgs-3998.ambushNames msgs-3998.match3998 responses.answer responses.resolveReply","现有伏兵的同名记录不能重复设置。触发要求最新事件为 play，响应链中的无懈可击即使进入用牌时机，写入的仍是 respond，无法按此入口引爆。"],

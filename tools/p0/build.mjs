@@ -13,13 +13,25 @@ import {axes} from "./data/axes.mjs";
 import {indirect} from "./data/indirect.mjs";
 import {shared} from "./data/shared.mjs";
 import {modes} from "./data/modes.mjs";
+import {branchesA} from "./data/branches-a.mjs";
+import {branchesB} from "./data/branches-b.mjs";
+import {branchesC} from "./data/branches-c.mjs";
+import {branchesD} from "./data/branches-d.mjs";
 import {baseDifferences} from "./data/base-differences.mjs";
 import {extensionDifferences} from "./data/extension-differences.mjs";
+import {materials} from "./materials.mjs";
 import {reference} from "./reference.mjs";
 import {origins} from "./data/origins.mjs";
 import {registry,installedRules,same,unique} from "./registry.mjs";
 
-export const definitions = {skills,effectGroups,cardPaths,capabilities,language,operations,queries,timings,axes,modes,origins,indirect,shared,baseDifferences,extensionDifferences};
+// Missing optional selectors follow concrete paths of their own. Do not
+// invent a new discriminant value (the literal-value denominator is 367).
+const omitted=[
+  ["afterDamage","首次处理未带 reaction。训练场先记实伤，依条件排入夺锐、止啼，更新梦魇、军略、暴怒与忍并检查放逐。派发伤害后，再检查审时阴、刚烈、遗计、节命和谋曹操伤害票据。仅为持有的基础反应依刚烈、反馈、遗计、奸雄顺序压栈，按逆序逐次恢复。最后还可打开借兵选择。","listen record count signal continue decide","seizure endurance.放逐 bus.open h4b2.offerYin xiaClosing.offerGanglie h4.yiji h4.jieming mouCao.recoverOffer afterDamage.刚烈 afterDamage.反馈 afterDamage.遗计 afterDamage.奸雄 yangBorrow","skills.afterDamage seizure.afterInjury endurance.creditWound zones.trace triggers.dispatch kuai.h4b2Damage xia-closing-pilot.xiaDamage h4-pilot.h4Damage h4b-mou-cao.mouCaoAfter h2-yang-borrow.offerYangBorrow"],
+  ["loyalty","未带 choice 是放弃忠勇。先要求最内层杀记录并将其弹出，不转移材料，不发布获得或赠予事件，外层杀记录仍在。","decide expire","-","loyalty-window.resolveLoyalty"],
+];
+const branches=[...branchesA,...branchesB,...branchesC,...branchesD];
+export const definitions = {branches,omitted,skills,effectGroups,cardPaths,capabilities,language,operations,queries,timings,axes,modes,origins,indirect,shared,baseDifferences,extensionDifferences};
 const list = s => s==="-" ? [] : s.split(" ");
 const distinct = xs => [...new Set(xs)];
 const count = (xs,predicate) => xs.filter(predicate).length;
@@ -196,6 +208,14 @@ export function build(scan, data=definitions) {
     assert(first<=last,"Reversed body anchors for "+ref);
     return {role:"body",symbol,file,line:first,end:last,detail:required(detail,ref)};
   }
+  const branchIndex=unique(data.branches,r=>r[0],"Branch execution");
+  same(branchIndex.keys(),selectors,"Branch inventory");
+  const optional=kinds.filter(k=>{
+    const {shapes,field}=scan.effects[k];
+    return field&&shapes.some(s=>Object.hasOwn(s.fields,field.split(".")[0]+"?"));
+  });
+  const absentIndex=unique(data.omitted,r=>r[0],"Omitted selector");
+  same(absentIndex.keys(),optional,"Omitted selectors");
   const effects=entries.map(([group,kind,caps,links,detail])=>{
     const {dispatch,producers,shapes,field,cases}=scan.effects[kind];
     assert(dispatch && producers.length && shapes.length,"Incomplete dispatch or producer for "+kind);
@@ -209,9 +229,33 @@ export function build(scan, data=definitions) {
       const sites=[...scan.effects[kind].selectorSites[value]],ref=kind+"."+value;
       if (bodySites.has(ref))sites.push(bodySite(ref,dispatch));
       for(const role of ["type","producer"])assert(sites.some(s=>s.role===role),"Missing "+role+" for "+ref);
-      return {value,ref,sites};
+      const row=branchIndex.get(ref);
+      assert.equal(row.length,5,ref);
+      const [,detail,caps,next,code]=row;
+      const sources=locations(code,ref);
+      assert(sources.some(k=>sites.some(s=>{
+        const f=symbols[k];
+        return (s.role==="handler"||s.role==="body")&&s.file===f.file&&f.line<=s.line&&s.line<=f.end;
+      })),"Cited function does not handle "+ref);
+      const shapeIds=shapes.flatMap((s,i)=>s.selectors.includes(value)?[i+1]:[]);
+      assert(shapeIds.length,"Missing parameter shape for "+ref);
+      return {value,ref,shapeIds,sites,sources,detail:required(detail,ref),
+        capabilities:use(caps,capIndex,ref+" capability"),continuations:use(next,references,ref+" successor",true)};
     });
-    return {kind,group,capabilities:use(caps,capIndex,kind),continuations:use(links,new Set(kinds),kind+" continuation",true),
+    // Preserve kind-level observation, including transitive shared paths.
+    // A branch lookup below uses only the explicit branch edges.
+    let omitted;
+    if(absentIndex.has(kind)){
+      const [,label,abilities,successors,source]=absentIndex.get(kind);
+      const shapeIds=shapes.flatMap((s,i)=>Object.hasOwn(s.fields,field.split(".")[0]+"?")?[i+1]:[]);
+      omitted={shapeIds,detail:required(label,kind),capabilities:use(abilities,capIndex,kind),
+        continuations:use(successors,references,kind+" successor",true),sources:locations(source,kind)};
+    }
+    const paths=omitted?[...branches,omitted]:branches;
+    const capabilities=distinct([...use(caps,capIndex,kind),...paths.flatMap(b=>b.capabilities)]);
+    const continuations=distinct([...use(links,new Set(kinds),kind+" continuation",true),
+      ...paths.flatMap(b=>b.continuations.map(ref=>ref.split(".")[0]))]);
+    return {kind,group,capabilities,continuations,...(omitted?{omitted}:{}),
       detail:required(detail,kind),dispatch,producers,shapes,field:field??null,branches,axes:extra.filter(r=>r.kind===kind)};
   });
   const cards=data.cardPaths.flatMap(([names,behaviour,...parts])=>
@@ -256,6 +300,7 @@ export function build(scan, data=definitions) {
   // Only explicit references create an edge. An Effect's capabilities and
   // secondary effects are conditional and must not leak into every caller.
   const steps=rows.flatMap(s=>s.steps.map(step=>({skill:s.id,...step})));
+  const allBranches=effects.flatMap(e=>e.branches);
   const byEffect=Object.fromEntries([...references].map(key=>{
     const matches=e=>e===key||e.startsWith(key+".");
     const linked=steps.filter(r=>r.effects.some(matches)).map(r=>({
@@ -265,12 +310,16 @@ export function build(scan, data=definitions) {
     return [key,{steps:linked,cards:cards.filter(r=>r.effects.some(matches)).map(r=>r.name??"Behaviour.draw"),
       modes:modes.filter(r=>r.effects.some(matches)).map(r=>r.name),
       operations:language.Operation.filter(r=>r.effects.some(matches)).map(r=>r.key),
+      continuedByOmission:effects.filter(e=>e.omitted?.continuations.some(matches)).map(e=>e.kind),
+      continuedByBranch:allBranches.filter(b=>b.continuations.some(matches)).map(b=>b.ref),
       continuedFrom:effects.filter(r=>r.continuations.includes(key)).map(r=>r.kind)}];
   }));
   const byCapability=Object.fromEntries(capabilities.map(({id})=>{
     const has=r=>r.capabilities.includes(id);
     const uses={steps:steps.filter(has).map(r=>({skill:r.skill,step:r.index})),
-      effects:effects.filter(has).map(r=>r.kind),cards:cards.filter(has).map(r=>r.name??"Behaviour.draw"),
+      effects:effects.filter(has).map(r=>r.kind),branches:allBranches.filter(has).map(b=>b.ref),
+      omitted:effects.filter(e=>e.omitted&&has(e.omitted)).map(e=>e.kind),
+      cards:cards.filter(has).map(r=>r.name??"Behaviour.draw"),
       modes:modes.filter(has).map(r=>r.name),queries:queries.filter(has).map(r=>r.key),
       language:Object.entries(language).flatMap(([group,records])=>records.filter(has).map(r=>group+"."+r.key))};
     assert(Object.values(uses).some(v=>v.length),"Unused capability "+id);
@@ -287,11 +336,13 @@ export function build(scan, data=definitions) {
     shapes:shapes.length,directShapes:count(shapes,s=>s.sites.some(x=>x.role==="direct")),
     factoryShapes:count(shapes,s=>s.sites.some(x=>x.role==="factory")),
     scheduler:count(effects,e=>e.dispatch.fn==="advance"),resolver:count(effects,e=>e.dispatch.fn==="resolveEffect"),
-    cases:cases.length,indirect:data.indirect.length,shared:data.shared.length,axes:extra.length,origins:origins.length,cards:pack.length,faces:distinct(pack.map(c=>c.name)).length,
+    cases:cases.length,omitted:optional.length,branchEdges:allBranches.reduce((n,b)=>n+b.continuations.length,0),
+    indirect:data.indirect.length,shared:data.shared.length,axes:extra.length,origins:origins.length,cards:pack.length,faces:distinct(pack.map(c=>c.name)).length,
     modes:modes.length,plans:plans.size,queries:queries.length,timings:timings.length};
   const map={schema:1,totals,sourceHash:digest(scan.source),source:scan.source,symbols,
     heroes,skills:rows,origins,grants,suppressions,locked,forbidden,checks:scan.checks,
     effects,capabilities,cards,pack,modes,plans:contests,rules,language,timings,queries,byEffect,byCapability};
   map.reference=reference(map);
+  map.materials=materials(map);
   return map;
 }

@@ -26,11 +26,17 @@ function findTags(checker, kind, types) {
   const field = tags[kind] ?? ["stage", "step", "name", "choice"].find(key =>
     types.every(t => t.getProperty(key) && literals(prop(checker,t,key)).length));
   if (!field) return {};
+  return {field,cases:sort(selectorValues(checker,field,types))};
+}
+
+// Read literal types from each union member before presentation. A printed
+// alias (e.g. SimpleName) or a nested selector cannot be split as text.
+function selectorValues(checker,field,types) {
   let values = types;
   for (const key of field.split(".")) {
     values = values.flatMap(t => parts(prop(checker,t,key))).filter(t => !(t.flags & ts.TypeFlags.Undefined));
   }
-  return { field, cases: sort(values.flatMap(literals)) };
+  return values.flatMap(literals);
 }
 
 function readEffect(checker, union, root, selectors, constructors) {
@@ -61,6 +67,10 @@ function readEffect(checker, union, root, selectors, constructors) {
       return { at: sourceRef(root,t.getProperty("kind").declarations[0]), fields };
     });
     const selector = findTags(checker,kind,types);
+    if(selector.field)shapes.forEach((s,i)=>{
+      s.selectors=sort(selectorValues(checker,selector.field,[types[i]]));
+      assert(s.selectors.length,"Shape without a selector for "+kind);
+    });
     delete axes[selector.field];
     const row = {kind, ...selector, axes, shapes, producers: []};
     selectors.define(row,types);

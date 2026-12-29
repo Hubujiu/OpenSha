@@ -14,7 +14,7 @@
 
 初始持有者 曹操 `msgs-458-classic` · 运行键 `奸雄` · 宿主 · [定向用例](tests.md#t-jianxiong)
 
-[草稿 #229 的绑定](reference.md#ref-jianxiong)
+[规则解读 · 技能页修订 30691](materials-24.md#m-2363) · [草稿 #229 的绑定](reference.md#ref-jianxiong)
 
 - **时机**　实际受伤后，伤害后续体的奸雄分支
 - **条件**　入队时有技能，轮到时自己仍为 alive。取 materials，未提供时才回退到单张 card，且只留仍在处理区的实体。
@@ -34,7 +34,7 @@
 
 初始持有者 曹操 `msgs-458-classic` · 运行键 `护驾` · 宿主 · [定向用例](tests.md#t-hujia)
 
-[草稿 #229 的绑定](reference.md#ref-hujia)
+[规则解读 · 技能页修订 26603](materials-20.md#m-1965) · [草稿 #229 的绑定](reference.md#ref-hujia)
 
 **主线实现边界**　协助者实际出闪时，打出事件归协助者。主公的防御需求直接减一，不再为主公生成一条打出闪的事件。依赖打出者身份的联动需分开核对。 [`responses.assist`](../../engine/responses.ts#L44-L53) [`responses.answer`](../../engine/responses.ts#L72-L122) [`responses.resolveReply`](../../engine/responses.ts#L124-L175) [`responses.helped`](../../engine/responses.ts#L68-L70) [`responses.defended`](../../engine/responses.ts#L55-L66)
 
@@ -57,7 +57,7 @@
 
 初始持有者 司马懿 `msgs-1166-classic` · 运行键 `反馈` · 宿主 · [定向用例](tests.md#t-fankui)
 
-[草稿 #229 的绑定](reference.md#ref-fankui)
+[规则解读 · 技能页修订 20125](materials-01.md#m-74) · [草稿 #229 的绑定](reference.md#ref-fankui)
 
 **主线实现边界**　只从来源的手牌或装备区取牌，不能取判定区的牌。若来源是自己，连手牌选项也排除，只能收回可取得的装备。 [`skills.afterDamage`](../../engine/skills.ts#L134-L177) [`use.zoneOptions`](../../engine/use.ts#L261-L274)
 
@@ -79,7 +79,7 @@
 
 初始持有者 司马懿 `msgs-1166-classic` · 运行键 `鬼才` · 宿主 · [定向用例](tests.md#t-guicai)
 
-[草稿 #229 的绑定](reference.md#ref-guicai)
+[规则解读 · 技能页修订 20127](materials-01.md#m-72) · [草稿 #229 的绑定](reference.md#ref-guicai)
 
 - **时机**　判定牌生效前时机之后，逐座改判
 - **条件**　从当前回合座起轮到自己，有可用手牌。实验桌先处理极略，鬼才优先于鬼道，retrialCards 另查手牌封锁和响应权限。
@@ -99,7 +99,7 @@
 
 初始持有者 夏侯惇 `msgs-2017-classic` · 运行键 `刚烈` · 宿主 · [定向用例](tests.md#t-ganglie)
 
-[草稿 #229 的绑定](reference.md#ref-ganglie)
+[规则解读 · 技能页修订 20131](materials-20.md#m-1977) · [草稿 #229 的绑定](reference.md#ref-ganglie)
 
 **主线实现边界**　伤害没有来源或来源已死时，连判定机会也省略。若来源在判定期间死亡，后续不会再要求弃牌或反击。 [`skills.afterDamage`](../../engine/skills.ts#L134-L177) [`judge.judgeResult`](../../engine/judge.ts#L100-L167) [`skills.retaliate`](../../engine/skills.ts#L204-L215)
 
@@ -122,7 +122,7 @@
 
 初始持有者 张辽 `msgs-1931-classic` · 运行键 `突袭` · 宿主 · [定向用例](tests.md#t-tuxi)
 
-[草稿 #229 的绑定](reference.md#ref-tuxi)
+[规则解读 · 技能页修订 20080](materials-13.md#m-1257) · [草稿 #229 的绑定](reference.md#ref-tuxi)
 
 - **时机**　未跳过的摸牌阶段主体，实验桌特殊摸牌替代之后
 - **条件**　有突袭，按座次枚举其他有手牌且未死者。与裸衣并存时先选替代技能或正常摸牌。
@@ -142,7 +142,7 @@
 
 初始持有者 许褚 `msgs-679-classic` · 运行键 `裸衣` · 宿主 · [定向用例](tests.md#t-luoyi)
 
-[草稿 #229 的绑定](reference.md#ref-luoyi)
+[规则解读 · 技能页修订 32681](materials-27.md#m-2629) · [草稿 #229 的绑定](reference.md#ref-luoyi)
 
 - **时机**　摸牌阶段替代，之后检查本回合杀及决斗
 - **条件**　有裸衣且进入正常摸牌主体，选择该替代。
@@ -162,7 +162,7 @@
 
 初始持有者 郭嘉 `msgs-2047-classic` · 运行键 `天妒` · 宿主 · [定向用例](tests.md#t-tiandu)
 
-[草稿 #229 的绑定](reference.md#ref-tiandu)
+[规则解读 · 技能页修订 20141](materials-13.md#m-1292) · [草稿 #229 的绑定](reference.md#ref-tiandu)
 
 - **时机**　自己的最终判定牌生效后
 - **条件**　判定有实体结果，先尝试戏志才及界郭嘉的独立分支，再检查本技能。
@@ -182,7 +182,7 @@
 
 初始持有者 郭嘉 `msgs-2047-classic` · 运行键 `遗计` · 宿主 · [定向用例](tests.md#t-yiji)
 
-[草稿 #229 的绑定](reference.md#ref-yiji)
+[规则解读 · 技能页修订 28314](materials-13.md#m-1296) · [草稿 #229 的绑定](reference.md#ref-yiji)
 
 **主线实现边界**　原描述允许先看两张再分配。当前虽先保留两张，首次选人时只显示第一张，第二张要等第一张交付后才显示。多点伤害中放弃一次会结束剩余次数。 [`skills.bequeath`](../../engine/skills.ts#L179-L202) [`view.perspective`](../../engine/view.ts#L53-L93)
 
@@ -205,7 +205,7 @@
 
 初始持有者 甄姬 `msgs-2027-classic` · 运行键 `倾国` · 宿主 · [定向用例](tests.md#t-qingguo)
 
-[草稿 #229 的绑定](reference.md#ref-qingguo)
+[规则解读 · 技能页修订 20087](materials-13.md#m-1288) · [草稿 #229 的绑定](reference.md#ref-qingguo)
 
 **主线实现边界**　原描述限定手牌。当前黑色木牛流马储存牌也可转为闪，已装入装备栏的黑牌仍不在范围内。 [`rules.materials`](../../engine/rules.ts#L340-L381) [`rules.conversions`](../../engine/rules.ts#L320-L338)
 
@@ -227,7 +227,7 @@
 
 初始持有者 甄姬 `msgs-2027-classic` · 运行键 `洛神` · 宿主 · [定向用例](tests.md#t-luoshen)
 
-[草稿 #229 的绑定](reference.md#ref-luoshen)
+[规则解读 · 技能页修订 20432](materials-13.md#m-1285) · [草稿 #229 的绑定](reference.md#ref-luoshen)
 
 - **时机**　准备阶段主体，黑色判定后可再发动
 - **条件**　拥有洛神，技能执行时未死。与观星并存时观星后压栈，先执行。
@@ -247,7 +247,7 @@
 
 初始持有者 刘备 `msgs-141-classic` · 运行键 `仁德` · 宿主 · [定向用例](tests.md#t-rende)
 
-[草稿 #229 的绑定](reference.md#ref-rende)
+[规则解读 · 技能页修订 30110](materials-19.md#m-1893) · [草稿 #229 的绑定](reference.md#ref-rende)
 
 - **时机**　出牌阶段主动，可多次
 - **条件**　存在其他存活者及可通过 @canGift 的手牌。
@@ -268,7 +268,7 @@
 
 初始持有者 刘备 `msgs-141-classic` · 运行键 `激将` · 宿主 · [定向用例](tests.md#t-jijiang)
 
-[草稿 #229 的绑定](reference.md#ref-jijiang)
+[规则解读 · 技能页修订 38746](materials-14.md#m-1373) · [草稿 #229 的绑定](reference.md#ref-jijiang)
 
 **主线实现边界**　代为出杀时，协助者支付并留下打出记录。主动求杀和借刀把主公作为使用者提交，决斗及南蛮只消耗一份应杀需求，主公没有额外的打出记录。 [`responses.answer`](../../engine/responses.ts#L72-L122) [`responses.resolveReply`](../../engine/responses.ts#L124-L175) [`responses.helped`](../../engine/responses.ts#L68-L70) [`use.commit`](../../engine/use.ts#L59-L171)
 
@@ -292,7 +292,7 @@
 
 初始持有者 关羽 `msgs-228-classic` · 运行键 `武圣` · 宿主 · [定向用例](tests.md#t-wusheng)
 
-[草稿 #229 的绑定](reference.md#ref-wusheng)
+[规则解读 · 技能页修订 38941](materials-15.md#m-1446) · [草稿 #229 的绑定](reference.md#ref-wusheng)
 
 - **时机**　生成主动及响应杀材料
 - **条件**　有武圣，按持有人视角为红色，可转换名与原牌名不同。
@@ -312,7 +312,7 @@
 
 初始持有者 张飞 `msgs-351-classic` · 运行键 `咆哮` · 宿主 · [定向用例](tests.md#t-paoxiao)
 
-[草稿 #229 的绑定](reference.md#ref-paoxiao)
+[规则解读 · 技能页修订 40742](materials-20.md#m-1995) · [草稿 #229 的绑定](reference.md#ref-paoxiao)
 
 **主线实现边界**　没有 @cardUsable 监听时免除出杀次数上限。若牌包注册此查询，改以 65535 为查询初值并服从返回上限，仍可能被限制。 [`rules.slashBudget`](../../engine/rules.ts#L176-L185) [`use.commit`](../../engine/use.ts#L59-L171)
 
@@ -334,7 +334,7 @@
 
 初始持有者 诸葛亮 `msgs-359-classic` · 运行键 `观星` · 宿主 · [定向用例](tests.md#t-guanxing)
 
-[草稿 #229 的绑定](reference.md#ref-guanxing)
+[规则解读 · 技能页修订 40222](materials-21.md#m-2071) · [草稿 #229 的绑定](reference.md#ref-guanxing)
 
 - **时机**　准备阶段主体
 - **条件**　有技能且未死。此条为初始版，志继获得的另见 reguanxing。
@@ -354,7 +354,7 @@
 
 初始持有者 诸葛亮 `msgs-359-classic` · 运行键 `空城` · 宿主 · [定向用例](tests.md#t-kongcheng)
 
-[草稿 #229 的绑定](reference.md#ref-kongcheng)
+[规则解读 · 技能页修订 19841](materials-20.md#m-1909) · [草稿 #229 的绑定](reference.md#ref-kongcheng)
 
 - **时机**　杀、决斗和部分派生目标的合法性检查
 - **条件**　有空城且 hand 为空。木牛储存和装备不计手牌。
@@ -374,7 +374,7 @@
 
 初始持有者 赵云 `msgs-355-classic` · 运行键 `龙胆` · 宿主 · [定向用例](tests.md#t-longdan)
 
-[草稿 #229 的绑定](reference.md#ref-longdan)
+[规则解读 · 技能页修订 43505](materials-21.md#m-2020) · [草稿 #229 的绑定](reference.md#ref-longdan)
 
 - **时机**　主动出牌及响应枚举时
 - **条件**　牌名为闪，或为 aim=other 的攻击牌。
@@ -394,7 +394,7 @@
 
 初始持有者 马超 `msgs-363-classic`、庞德 `probe/庞德` · 运行键 `马术` · 规则表 [#8](rules.md#r-8) [#104](rules.md#r-104) · [定向用例](tests.md#t-mashu)
 
-[草稿 #229 的绑定](reference.md#ref-mashu)
+[规则解读 · 技能页修订 6692](materials-21.md#m-2096) · [草稿 #229 的绑定](reference.md#ref-mashu)
 
 - **时机**　有向距离 @distance 查询
 - **条件**　标准规则 8 绑定马超，实验桌另有规则 104 绑定庞德。只改拥有者出向距离，本人或搭档的武将名命中且未静默。
@@ -414,7 +414,7 @@
 
 初始持有者 马超 `msgs-363-classic` · 运行键 `铁骑` · 宿主 · [定向用例](tests.md#t-tieji)
 
-[草稿 #229 的绑定](reference.md#ref-tieji)
+[规则解读 · 技能页修订 19866](materials-20.md#m-1936) · [草稿 #229 的绑定](reference.md#ref-tieji)
 
 **主线实现边界**　实际询问在防具免疫检查之后。目标已免疫，或该杀已被标成不可响应而直接进入命中时，均没有铁骑判定机会。 [`use.validateTarget`](../../engine/use.ts#L239-L259) [`use.applyCard`](../../engine/use.ts#L282-L370) [`judge.judgeResult`](../../engine/judge.ts#L100-L167)
 
@@ -436,7 +436,7 @@
 
 初始持有者 黄月英 `msgs-367-classic` · 运行键 `集智` · 规则表 [#2](rules.md#r-2) · [定向用例](tests.md#t-jizhi)
 
-[草稿 #229 的绑定](reference.md#ref-jizhi)
+[规则解读 · 技能页修订 33207](materials-22.md#m-2106) · [草稿 #229 的绑定](reference.md#ref-jizhi)
 
 - **时机**　使用时，一次 Use 一次
 - **条件**　本人或搭档绑定黄月英，owner=actor，信号 family 为锦囊。延时牌不符合。
@@ -456,7 +456,7 @@
 
 初始持有者 黄月英 `msgs-367-classic` · 运行键 `奇才` · 宿主 · [定向用例](tests.md#t-qicai)
 
-[草稿 #229 的绑定](reference.md#ref-qicai)
+[规则解读 · 技能页修订 6704](materials-22.md#m-2120) · [草稿 #229 的绑定](reference.md#ref-qicai)
 
 - **时机**　构造有距离上限的非攻击牌目标
 - **条件**　has 有效，目标枚举进入 delay 或 remove 的距离分支。
@@ -475,7 +475,7 @@
 
 初始持有者 孙权 `msgs-2122-classic` · 运行键 `制衡` · 宿主 · [定向用例](tests.md#t-zhiheng)
 
-[草稿 #229 的绑定](reference.md#ref-zhiheng)
+[规则解读 · 技能页修订 20158](materials-14.md#m-1325) · [草稿 #229 的绑定](reference.md#ref-zhiheng)
 
 **主线实现边界**　确认至少要选一张手牌或已安装装备，木牛流马储存牌不计入候选。限次标记存在回合内，进入出牌阶段时不会单独重置。 [`rules.activeSkills`](../../engine/rules.ts#L407-L448) [`skills.selectSkill`](../../engine/skills.ts#L233-L314) [`game.begin`](../../engine/game.ts#L75-L137)
 
@@ -498,7 +498,7 @@
 
 初始持有者 孙权 `msgs-2122-classic` · 运行键 `救援` · 宿主 · [定向用例](tests.md#t-jiuyuan)
 
-[草稿 #229 的绑定](reference.md#ref-jiuyuan)
+[规则解读 · 技能页修订 26602](materials-20.md#m-1946) · [草稿 #229 的绑定](reference.md#ref-jiuyuan)
 
 **主线实现边界**　加回复量只在救援用牌分支计算，目标须仍为濒死主公，施救者须是明置的其他吴将。普通回复分支不检查救援。 [`rules.canRespond`](../../engine/rules.ts#L294-L306) [`responses.answer`](../../engine/responses.ts#L72-L122) [`use.applyCard`](../../engine/use.ts#L282-L370)
 
@@ -520,7 +520,7 @@
 
 初始持有者 甘宁 `msgs-1016-classic` · 运行键 `奇袭` · 宿主 · [定向用例](tests.md#t-qixi)
 
-[草稿 #229 的绑定](reference.md#ref-qixi)
+[规则解读 · 技能页修订 39419](materials-16.md#m-1571) · [草稿 #229 的绑定](reference.md#ref-qixi)
 
 - **时机**　主动用牌枚举
 - **条件**　持有人视角黑色牌，可转换成过河拆桥，牌名去重。
@@ -540,7 +540,7 @@
 
 初始持有者 吕蒙 `msgs-1932-classic` · 运行键 `克己` · 宿主 · [定向用例](tests.md#t-keji)
 
-[草稿 #229 的绑定](reference.md#ref-keji)
+[规则解读 · 技能页修订 38755](materials-20.md#m-1952) · [草稿 #229 的绑定](reference.md#ref-keji)
 
 **主线实现边界**　未在出牌阶段用杀或打出杀仍须有手牌超限才询问。未超限时照常进入弃牌阶段，不记主动跳过，阶段时机也因此不同。 [`game.enter`](../../engine/game.ts#L155-L226) [`rules.discardOptions`](../../engine/rules.ts#L68-L80) [`use.commit`](../../engine/use.ts#L59-L171) [`responses.answer`](../../engine/responses.ts#L72-L122)
 
@@ -562,7 +562,7 @@
 
 初始持有者 黄盖 `msgs-1536-classic` · 运行键 `苦肉` · 宿主 · [定向用例](tests.md#t-kurou)
 
-[草稿 #229 的绑定](reference.md#ref-kurou)
+[规则解读 · 技能页修订 20229](materials-07.md#m-680) · [草稿 #229 的绑定](reference.md#ref-kurou)
 
 - **时机**　出牌阶段主动，可多次
 - **条件**　有技能，无额外牌数或体力下限检查。
@@ -582,7 +582,7 @@
 
 初始持有者 周瑜 `msgs-1416-classic` · 运行键 `英姿` · 规则表 [#6](rules.md#r-6) [#7](rules.md#r-7) · [定向用例](tests.md#t-yingzi)
 
-[草稿 #229 的绑定](reference.md#ref-yingzi)
+[规则解读 · 技能页修订 20165](materials-06.md#m-522) · [草稿 #229 的绑定](reference.md#ref-yingzi)
 
 - **时机**　摸牌阶段开窗，随后查询 @drawCount
 - **条件**　本人或搭档绑定周瑜，owner=actor。规则 7 另要求同拥有者的规则 6 标记。
@@ -602,7 +602,7 @@
 
 初始持有者 周瑜 `msgs-1416-classic` · 运行键 `反间` · 宿主 · [定向用例](tests.md#t-fanjian)
 
-[草稿 #229 的绑定](reference.md#ref-fanjian)
+[规则解读 · 技能页修订 20167](materials-06.md#m-525) · [草稿 #229 的绑定](reference.md#ref-fanjian)
 
 **主线实现边界**　猜完后从当时的手牌随机交出一张。展示的是该实体，是否猜对则按接收者视角的有效花色判断，花色修正可能改变结果。 [`skills.guess`](../../engine/skills.ts#L217-L231) [`filters.printed`](../../engine/abilities/filters.ts#L15-L25)
 
@@ -624,7 +624,7 @@
 
 初始持有者 大乔 `msgs-1379-classic` · 运行键 `国色` · 宿主 · [定向用例](tests.md#t-guose)
 
-[草稿 #229 的绑定](reference.md#ref-guose)
+[规则解读 · 技能页修订 20199](materials-05.md#m-431) · [草稿 #229 的绑定](reference.md#ref-guose)
 
 - **时机**　主动用牌枚举，之后在目标判定阶段执行
 - **条件**　持有人视角方块，能转换为乐不思蜀。
@@ -644,7 +644,7 @@
 
 初始持有者 大乔 `msgs-1379-classic` · 运行键 `流离` · 宿主 · [定向用例](tests.md#t-liuli)
 
-[草稿 #229 的绑定](reference.md#ref-liuli)
+[规则解读 · 技能页修订 38979](materials-05.md#m-449) · [草稿 #229 的绑定](reference.md#ref-liuli)
 
 **主线实现边界**　按扣除代价后的武器和坐骑计算可转目标。改指后沿用已检查流离的标记，即使新目标也有流离，仍不能再次转移这次杀。 [`use.beginTarget`](../../engine/use.ts#L192-L237) [`rules.attackRange`](../../engine/rules.ts#L111-L117) [`rules.distance`](../../engine/rules.ts#L170-L172)
 
@@ -666,7 +666,7 @@
 
 初始持有者 陆逊 `msgs-561-classic` · 运行键 `谦逊` · 宿主 · [定向用例](tests.md#t-qianxun)
 
-[草稿 #229 的绑定](reference.md#ref-qianxun)
+[规则解读 · 技能页修订 43433](materials-26.md#m-2552) · [草稿 #229 的绑定](reference.md#ref-qianxun)
 
 - **时机**　合法目标枚举，另含实验桌延时移动
 - **条件**　自己拥有谦逊，牌面名为顺手牵羊或乐不思蜀。
@@ -686,7 +686,7 @@
 
 初始持有者 陆逊 `msgs-561-classic` · 运行键 `连营` · 规则表 [#3](rules.md#r-3) · [定向用例](tests.md#t-lianying)
 
-[草稿 #229 的绑定](reference.md#ref-lianying)
+[规则解读 · 技能页修订 24417](materials-26.md#m-2554) · [草稿 #229 的绑定](reference.md#ref-lianying)
 
 - **时机**　失去最后手牌后
 - **条件**　本人或搭档绑定陆逊，事件 actor 为拥有者，投递时由实际手牌离区造成空手。
@@ -706,7 +706,7 @@
 
 初始持有者 孙尚香 `msgs-1602-classic` · 运行键 `结姻` · 宿主 · [定向用例](tests.md#t-jieyin)
 
-[草稿 #229 的绑定](reference.md#ref-jieyin)
+[规则解读 · 技能页修订 20057](materials-08.md#m-780) · [草稿 #229 的绑定](reference.md#ref-jieyin)
 
 - **时机**　出牌阶段主动
 - **条件**　至少两张手牌，存在其他明置受伤男性，本回合未用。自己无需受伤。
@@ -726,7 +726,7 @@
 
 初始持有者 孙尚香 `msgs-1602-classic` · 运行键 `枭姬` · 规则表 [#4](rules.md#r-4) · [定向用例](tests.md#t-xiaoji)
 
-[草稿 #229 的绑定](reference.md#ref-xiaoji)
+[规则解读 · 技能页修订 20044](materials-08.md#m-794) · [草稿 #229 的绑定](reference.md#ref-xiaoji)
 
 - **时机**　经 detach 离开装备区后，逐张投递
 - **条件**　本人或搭档绑定孙尚香，装备原拥有者为 actor。
@@ -746,7 +746,7 @@
 
 初始持有者 华佗 `msgs-2136-classic` · 运行键 `急救` · 宿主 · [定向用例](tests.md#t-jijiu)
 
-[草稿 #229 的绑定](reference.md#ref-jijiu)
+[规则解读 · 技能页修订 20504](materials-21.md#m-2056) · [草稿 #229 的绑定](reference.md#ref-jijiu)
 
 - **时机**　自己回合外的 rescue 响应
 - **条件**　当前回合座不是自己，持有人视角为红色且牌名可转换为桃。
@@ -766,7 +766,7 @@
 
 初始持有者 华佗 `msgs-2136-classic` · 运行键 `青囊` · 宿主 · [定向用例](tests.md#t-qingnang)
 
-[草稿 #229 的绑定](reference.md#ref-qingnang)
+[规则解读 · 技能页修订 28185](materials-21.md#m-2061) · [草稿 #229 的绑定](reference.md#ref-qingnang)
 
 **主线实现边界**　实际目标必须存活且受伤，可选自己。全场满体力时没有青囊入口，也不能为弃牌而指定满体力者。 [`rules.activeSkills`](../../engine/rules.ts#L407-L448) [`skills.selectSkill`](../../engine/skills.ts#L233-L314)
 
@@ -788,7 +788,7 @@
 
 初始持有者 吕布 `msgs-2078-classic` · 运行键 `无双` · 宿主 · [定向用例](tests.md#t-wushuang)
 
-[草稿 #229 的绑定](reference.md#ref-wushuang)
+[规则解读 · 技能页修订 39350](materials-14.md#m-1303) · [草稿 #229 的绑定](reference.md#ref-wushuang)
 
 **获得**　[吕布·神·无前](probe.md#s-ol_wuqian) 无前支付后至本回合结束，随 breaches 清除。
 
@@ -811,7 +811,7 @@
 
 初始持有者 貂蝉 `msgs-2086-classic` · 运行键 `离间` · 宿主 · [定向用例](tests.md#t-lijian)
 
-[草稿 #229 的绑定](reference.md#ref-lijian)
+[规则解读 · 技能页修订 20517](materials-21.md#m-2053) · [草稿 #229 的绑定](reference.md#ref-lijian)
 
 **主线实现边界**　原描述由后选者向先选者发起决斗。当前方向相反，先选者是来源，后选者先出杀，首轮无双也查先选者。支付后直接进入决斗应答，跳过通常的用牌与无懈窗口。 [`rules.canInstigate`](../../engine/rules.ts#L88-L93) [`skills.selectSkill`](../../engine/skills.ts#L233-L314) [`effects.resolveEffect`](../../engine/effects.ts#L97-L347) [`responses.defended`](../../engine/responses.ts#L55-L66)
 
@@ -834,7 +834,7 @@
 
 初始持有者 貂蝉 `msgs-2086-classic` · 运行键 `闭月` · 规则表 [#1](rules.md#r-1) · [定向用例](tests.md#t-biyue)
 
-[草稿 #229 的绑定](reference.md#ref-biyue)
+[规则解读 · 技能页修订 20516](materials-21.md#m-2049) · [草稿 #229 的绑定](reference.md#ref-biyue)
 
 - **时机**　未跳过的结束阶段入口 end
 - **条件**　本人或搭档绑定貂蝉，owner=actor，监听到达时仍符合资格。

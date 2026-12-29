@@ -7,6 +7,9 @@ import {build,definitions} from "./build.mjs";
 import {checkOrigins,checkPage,lookup,root} from "./index.mjs";
 import {evidence} from "./evidence.mjs";
 import {render} from "./render.mjs";
+import {createHash} from "node:crypto";
+import {html} from "./html.mjs";
+import {materials,readVersions,readSources,checkPath} from "./materials.mjs";
 
 const scan=inspect(root), map=build(scan);
 const skill=id=>map.skills.find(s=>s.id===id);
@@ -222,4 +225,206 @@ test("pages are portable, anchors exist and drift fails closed",()=>{
     }
   }
   assert.throws(()=>checkPage("example","one\ntwo","one\nthree"),/line 2/);
+});
+
+test("branch execution and reverse links cover all 367 selectors without sibling leakage",()=>{
+  const branches=map.effects.flatMap(e=>e.branches);
+  const selectors=Object.entries(scan.effects).flatMap(([kind,e])=>(e.cases??[]).map(v=>kind+"."+v));
+  assert.equal(branches.length,367);
+  assert.deepEqual(branches.map(b=>b.ref).sort(),selectors.sort());
+  const incoming=new Map(),uses=new Map(),absent=new Map();
+  const add=(index,key,source)=>{
+    if(!index.has(key))index.set(key,new Set());
+    index.get(key).add(source);
+  };
+  const edges=(index,from,to)=>{
+    for(const ref of to){
+      assert(Object.hasOwn(map.byEffect,ref),from+" → "+ref);
+      add(index,ref,from);
+      add(index,ref.split(".")[0],from);
+    }
+  };
+  let total=0;
+  for(const b of branches){
+    const result=lookup(map,"effect",b.ref);
+    assert.deepEqual(result.branches,[b],b.ref);
+    const shapes=effect(b.ref.split(".")[0]).shapes;
+    assert.deepEqual(b.shapeIds,shapes.flatMap((s,i)=>s.selectors.includes(b.value)?[i+1]:[]),b.ref);
+    assert.deepEqual(result.shapes,b.shapeIds.map(n=>shapes[n-1]),b.ref);
+    assert(result.shapes.length&&result.shapes.every(s=>s.selectors.includes(b.value)),b.ref);
+    assert(!Object.hasOwn(result,"omitted"),b.ref);
+    assert(result.detail.trim()&&result.capabilities.length&&b.sources.length,b.ref);
+    for(const key of ["detail","capabilities","continuations"])assert.deepEqual(result[key],b[key],b.ref);
+    assert.deepEqual(Object.keys(result.locations),b.sources,b.ref);
+    for(const id of b.capabilities){
+      assert(Object.hasOwn(map.byCapability,id),b.ref+" "+id);
+      add(uses,id,b.ref);
+    }
+    edges(incoming,b.ref,b.continuations);
+    total+=b.continuations.length;
+  }
+  assert.equal(map.totals.branchEdges,total);
+  assert.equal(lookup(map,"effect","pilot.answer").shapes.length,1);
+  assert.equal(lookup(map,"effect","bus.open").shapes[0].fields.frame,"BusFrame");
+  for(const e of map.effects)if(e.omitted){
+    for(const cap of e.omitted.capabilities)assert(map.byCapability[cap].omitted.includes(e.kind));
+    for(const n of e.omitted.shapeIds)assert(Object.hasOwn(e.shapes[n-1].fields,e.field.split(".")[0]+"?"));
+  }
+  for(const e of map.effects)if(e.omitted)edges(absent,e.kind,e.omitted.continuations);
+  const exact=(list,index,key)=>assert.deepEqual(list.toSorted(),[...(index.get(key)??[])].sort(),key);
+  for(const [ref,links] of Object.entries(map.byEffect)){
+    exact(links.continuedByBranch,incoming,ref);
+    exact(links.continuedByOmission,absent,ref);
+  }
+  for(const [id,links] of Object.entries(map.byCapability))exact(links.branches,uses,id);
+});
+
+test("branch lookup separates sealed cards, synchronous payment and queued recovery",()=>{
+  const find=ref=>lookup(map,"effect",ref);
+  const owner=find("qianCompare.owner"),peer=find("qianCompare.peer");
+  assert.deepEqual(owner.continuations,["qianCompare.peer"]);
+  assert.deepEqual(peer.continuations,["discard"]);
+  assert(!owner.capabilities.includes("reveal")&&peer.capabilities.includes("reveal"));
+  assert.deepEqual(peer.links.continuedByBranch,["qianCompare.owner"]);
+  assert(!find("discard").links.continuedByBranch.includes("qianCompare.owner"));
+  const answer=find("pilot.answer");
+  assert.deepEqual(answer.continuations.toSorted(),["payment","pilot.reward","seizure","take"]);
+  assert(answer.locations["payment.payment"]&&answer.locations["seizure.wonClash"]);
+  assert(find("ability.比点").continuations.includes("payment"));
+  assert(find("slots.献装").continuations.includes("bus.open"));
+  const draw=find("dz.draw"),heal=find("dz.heal");
+  assert.deepEqual(draw.continuations,["loseMaxHp"]);
+  assert.deepEqual(heal.continuations,["heal","loseMaxHp"]);
+  assert(draw.capabilities.includes("draw")&&!draw.capabilities.includes("heal"));
+  assert(heal.capabilities.includes("heal")&&!heal.capabilities.includes("draw"));
+});
+
+test("omitted selectors keep the injury entry and declined loyalty off the named branches",()=>{
+  assert.equal(map.totals.omitted,2);
+  assert.deepEqual(map.effects.filter(e=>e.omitted).map(e=>e.kind).sort(),["afterDamage","loyalty"]);
+  const start=lookup(map,"effect","afterDamage").omitted;
+  const pass=lookup(map,"effect","loyalty").omitted;
+  assert(start.sources.includes("skills.afterDamage"));
+  for(const b of effect("afterDamage").branches){
+    assert(start.continuations.includes(b.ref),b.ref);
+    assert.deepEqual(map.byEffect[b.ref].continuedByOmission,["afterDamage"]);
+    assert(!b.continuations.some(c=>c.startsWith("afterDamage.")),b.ref);
+  }
+  assert(pass.sources.includes("loyalty-window.resolveLoyalty"));
+  assert.deepEqual(pass.continuations,[]);
+  assert(pass.capabilities.includes("expire")&&!pass.capabilities.includes("gain"));
+  invalid(d=>d.omitted.pop(),/Omitted selectors/);
+  invalid(d=>d.branches.pop(),/Branch inventory/);
+  invalid(d=>d.branches[0][3]="bus.unknown",/successor bus.unknown/);
+});
+
+test("the material ledger preserves every fixed identity, type and numbered clause",()=>{
+  const {versions,totals:t,paths,snapshot}=map.materials;
+  assert.match(snapshot,/^[0-9a-f]{64}$/);
+  assert.deepEqual([t.versions,t.available,t.owners,t.paths,t.clauses,t.derived,t.historical],
+    [2648,2647,697,2129,4905,180,643]);
+  assert.deepEqual(["included","reference","unlinked"].map(k=>versions.filter(v=>v.inclusion===k).length),
+    [2614,26,8]);
+  assert.deepEqual([t.product,t.isolated,t.offline,t.unbound,t.unknown],[136,12,23,2488,1]);
+  assert.deepEqual([t.verified,t.verifiedProduct,t.parallel,t.draft,t.unresolved],[2494,134,85,68,15]);
+  assert.equal(new Set(versions.map(v=>v.id)).size,t.versions);
+  assert.equal(new Set(versions.filter(v=>v.skill).map(v=>v.skill)).size,t.product+t.isolated);
+  assert.equal(versions.filter(v=>v.unresolved).length,10);
+  let count=0;
+  for(const v of versions){
+    assert.equal(v.draft.hints.length,v.clauses,v.id);
+    if(!v.path)continue;
+    const p=paths[v.path],missing=v.unresolved??[];
+    assert.deepEqual([...new Set(p.steps.map(s=>s.p)),...missing].sort((a,b)=>a-b),
+      Array.from({length:v.clauses},(_,i)=>i+1),v.id);
+    for(const s of p.steps){
+      assert.equal(!s.caps.length,Boolean(s.reason),v.id);
+      count++;
+    }
+    if(v.skill)assert.equal(skill(v.skill).name,v.name,v.id);
+    if(v.offline)assert(!v.skill,v.id);
+  }
+  assert.equal(count,t.steps);
+});
+
+test("material, runtime and draft queries preserve multiple meanings and unbound versions",()=>{
+  const query=k=>lookup(map,"material",k);
+  const [unknown]=query("16786@37845");
+  assert.equal(unknown.name,"窥目");
+  assert.equal(unknown.execution,null);
+  assert.equal(unknown.skill,undefined);
+  assert.equal(unknown.provenance,"unavailable");
+  assert.deepEqual(query(unknown.id),query("#"+unknown.line));
+  assert.equal(query("1168@20127").length,2);
+  assert.equal(query("制衡").length,10);
+  assert.equal(query("msgs-4367-classic/sk-4369")[0].provenance,"parallel");
+  const offline=lookup(map,"program","501059");
+  assert.equal(offline[0].id,undefined);
+  assert.equal(query(offline[0].materialId)[0].offline,offline[0].skillKey);
+  assert.throws(()=>lookup(map,"skill",offline[0].skillKey),/No exact entry/);
+  assert.equal(lookup(map,"program","1000004").length,2);
+  assert.equal(lookup(map,"program","103")[0].scope,"lab");
+  assert.throws(()=>query("16786@37844"),/No exact entry/);
+  assert.throws(()=>lookup(map,"program","1000004x"),/No exact entry/);
+});
+
+test("version/step indices and draft demand positions round-trip independently",()=>{
+  const {versions,byDemand,byCapability,paths,totals}=map.materials;
+  assert.equal(Object.keys(byDemand).length,119);
+  assert.deepEqual(Object.keys(byDemand).filter(k=>!byDemand[k].capabilities.length),
+    ["card.introduce","card.remove","health.set"]);
+  const demands={},caps={};
+  for(const {line,draft,path} of versions){
+    for(const {tag,positions} of draft.needs)(demands[tag]??=[]).push({line,positions});
+    if(path)paths[path].steps.forEach((s,i)=>{
+      for(const cap of s.caps)(caps[cap]??=[]).push({line,step:i+1});
+    });
+  }
+  let positions=0;
+  for(const [key,record] of Object.entries(byDemand)){
+    assert.deepEqual(demands[key],record.uses,key);
+    const result=lookup(map,"demand",key);
+    for(const u of result.uses){
+      assert.equal(versions[u.line-1].id,u.id);
+      positions+=u.positions.length;
+    }
+    for(const cap of record.capabilities)
+      assert(lookup(map,"capability",cap).demands.some(d=>d.tag===key),key);
+  }
+  assert.deepEqual(caps,byCapability);
+  assert.equal(positions,15036);
+  assert.equal(positions,totals.positions);
+  assert.throws(()=>lookup(map,"demand","constructor"),/Unknown material demand/);
+});
+
+test("reject missing steps, misplaced evidence and unsupported capability guesses",()=>{
+  const {paths,versions}=map.materials,rows=readVersions(),sources=readSources();
+  const first=rows[0].path;
+  assert.throws(()=>materials(map,rows,{...paths,[first]:undefined},sources),/Missing semantic path/);
+  assert.throws(()=>materials(map,rows,paths,[{...sources[0],id:rows[1].id},...sources.slice(1)]),/override/);
+  assert.throws(()=>materials(map,rows,paths,[{...sources[0],path:"x"},...sources.slice(1)]),/Source path/);
+  const v=versions.find(x=>x.clauses>1&&x.provenance==="revision");
+  function reject(change,re){
+    const p=structuredClone(paths[v.path]);
+    change(p);
+    assert.throws(()=>checkPath(p,v),re);
+  }
+  reject(p=>p.steps.reverse(),/Clause order/);
+  reject(p=>p.steps=p.steps.filter(s=>s.p!==1),/Incomplete clause coverage/);
+  reject(p=>p.steps[0]={p:1,cond:"",op:"捏造能力",caps:["unknown"]},/Unknown or duplicate/);
+  reject(p=>p.steps[0].op="按规则处理",/Invalid action text/);
+  reject(p=>p.steps[0]={p:1,cond:"",op:"未说明",caps:[]},/biligame/);
+});
+
+test("offline report embeds only data and the single authorized script",()=>{
+  const value="</script><script>alert(1)</script>&'$&$1\u2028\u2029";
+  const body=html({text:value},value);
+  const scripts=[...body.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)];
+  assert.equal(scripts.length,2);
+  assert.match(scripts[0][1],/application\/json/);
+  assert.deepEqual(JSON.parse(scripts[0][2]),{text:value});
+  const digest=createHash("sha256").update(scripts[1][2]).digest("base64");
+  assert(body.includes("default-src 'none'"));
+  assert(body.includes("script-src 'sha256-"+digest+"'"));
+  assert(!body.includes(value));
 });

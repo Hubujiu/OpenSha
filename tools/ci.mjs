@@ -63,7 +63,7 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     const xml=readFileSync(report,"utf8");
     assert.ok(xml.includes("<testcase")&&!/<(failure|error|skipped)\b/.test(xml),"Empty or incomplete tests");
     // Includes the original exact-ID audit plus versioned and acquired keys.
-    run(node,["tools/p0/index.mjs","check","--junit",report,"--report",join(out,"p0.json")],"p0");
+    run(node,["tools/p0/index.mjs","check","--junit",report,"--report",join(out,"p0.json"),"--html",join(out,"p0.html")],"p0");
     run(node,["tools/ci/audio.mjs"],"audio");
     run(node,["--test",...cliTests],"cli-tests");
   }

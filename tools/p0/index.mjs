@@ -4,6 +4,8 @@ import {existsSync,mkdirSync,readFileSync,writeFileSync} from "node:fs";
 import {dirname,join,resolve} from "node:path";
 import {parseArgs} from "node:util";
 import {fileURLToPath} from "node:url";
+import {spawnSync} from "node:child_process";
+import {html} from "./html.mjs";
 import {build} from "./build.mjs";
 import {evidence} from "./evidence.mjs";
 import {inspect} from "./inspect.mjs";
@@ -12,8 +14,8 @@ import {render} from "./render.mjs";
 export const root=fileURLToPath(new URL("../../",import.meta.url));
 const directory=join(root,"docs","p0");
 const help=[
-  "node tools/p0/index.mjs check | write | json [--junit PATH] [--report PATH]",
-  "node tools/p0/index.mjs hero | skill | effect | capability | card | mode | timing | query KEY [--index PATH]",
+  "node tools/p0/index.mjs check | write | json [--junit PATH] [--report PATH] [--html PATH]",
+  "node tools/p0/index.mjs hero | skill | material | demand | program | effect | capability | card | mode | timing | query KEY [--index PATH]",
   "例如  node tools/p0/index.mjs effect privateCompare.peer",
 ].join("\n");
 const requireMatch=(items,key)=>{
@@ -26,10 +28,12 @@ export function lookup(map,kind,key) {
   const draftId=map.reference.skills.find(s=>s.skillKey===key)?.id;
   const exact=s=>s.id===draftId||s.id===key||s.runtimeKey===key||s.name===key||s.id.endsWith("/"+key);
   const source=names=>Object.fromEntries([...new Set(names)].map(x=>[x,map.symbols[x]]));
+  const version=v=>({...v,execution:v.path?map.materials.paths[v.path]:null});
   const skill=id=>{
     const item=map.skills.find(s=>s.id===id);
     const origins=map.origins.filter(o=>o.skill===item.id);
-    return {...item,origins,reference:map.reference.skills.find(s=>s.id===id),rules:map.rules.filter(r=>r.skill===id),
+    const material=map.materials.versions.find(v=>v.skill===id);
+    return {...item,origins,material:material&&version(material),reference:map.reference.skills.find(s=>s.id===id),rules:map.rules.filter(r=>r.skill===id),
       grants:map.grants.filter(g=>g.from===id||g.to===id),
       suppressions:map.suppressions.filter(g=>g.from===id||g.to===id),
       locations:source([...item.steps,...origins,item.boundary].filter(Boolean).flatMap(s=>s.sources)),
@@ -39,19 +43,47 @@ export function lookup(map,kind,key) {
     const s=map.skills.find(item=>item.id===skill);
     return {skill,name:s.name,owners:s.owners,step,detail:s.steps[step-1].detail,...(dormant?{dormant}:{} )};
   });
+  if(kind==="material"){
+    const versions=map.materials.versions.filter(v=>v.name===key||v.id===key||v.owner===key||v.ownerName===key||
+      v.page+"@"+v.revision===key||"#"+v.line===key||v.skill===key||(draftId&&v.skill===draftId)||v.offline===key);
+    return requireMatch(versions,key).map(version);
+  }
+  if(kind==="demand"){
+    const {byDemand,versions}=map.materials;
+    assert(Object.hasOwn(byDemand,key),"Unknown material demand "+key);
+    const entry=byDemand[key];
+    return {...entry,tag:key,uses:entry.uses.map(({line,positions})=>{
+      const {id,name,ownerName,version,revision,provenance,skill,offline}=versions[line-1];
+      return {line,id,name,ownerName,version,revision,provenance,skill,offline,positions};
+    })};
+  }
+  if(kind==="program"){
+    const {skills,offline,labRules}=map.reference;
+    const bindings=[...skills,...offline].flatMap(({rules,...item})=>
+      rules.filter(r=>String(r.id)===key).map(rule=>({...item,rule})));
+    const lab=labRules.filter(r=>String(r.id)===key).map(rule=>({scope:"lab",rule}));
+    return requireMatch([...bindings,...lab],key);
+  }
   if(kind==="skill")return requireMatch(map.skills.filter(exact),key).map(r=>skill(r.id));
   if(kind==="hero")return requireMatch(map.heroes.filter(h=>h.key===key||h.name===key),key)
     .map(h=>({...h,skills:[...h.printed,...h.acquired].map(skill)}));
   if(kind==="effect") {
     assert(Object.hasOwn(map.byEffect,key),"Unknown Effect selector "+key);
     const effect=map.effects.find(e=>e.kind===key.split(".")[0]), links=map.byEffect[key];
-    return {...effect,branches:effect.branches.filter(b=>key===effect.kind||key===b.ref),
+    const branch=effect.branches.find(b=>b.ref===key);
+    const {omitted,...base}=effect;
+    return {...base,...(!branch&&omitted?{omitted}:{}),...(branch?{detail:branch.detail,capabilities:branch.capabilities,
+      continuations:branch.continuations,locations:source(branch.sources),
+      shapes:branch.shapeIds.map(n=>effect.shapes[n-1]),shapeIds:branch.shapeIds}:{}),
+      branches:branch?[branch]:effect.branches,
       links:{...links,steps:steps(links.steps)}};
   }
   if(kind==="capability"){
     assert(Object.hasOwn(map.byCapability,key),"Unknown capability "+key);
     const links=map.byCapability[key];
-    return {...map.capabilities.find(c=>c.id===key),links:{...links,steps:steps(links.steps)}};
+    const demands=Object.entries(map.materials.byDemand).filter(([,d])=>d.capabilities.includes(key))
+      .map(([tag,d])=>({tag,detail:d.detail,versions:d.uses.length}));
+    return {...map.capabilities.find(c=>c.id===key),demands,materials:map.materials.byCapability[key]??[],links:{...links,steps:steps(links.steps)}};
   }
   const family={card:"cards",mode:"modes",timing:"timings",query:"queries"}[kind];
   assert(family&&Array.isArray(map[family]),help);
@@ -97,14 +129,14 @@ function pages(map,write) {
 
 export function main(args){
   const {values,positionals}=parseArgs({args,allowPositionals:true,options:{
-    junit:{type:"string"},report:{type:"string"},index:{type:"string"},help:{type:"boolean",short:"h"},
+    junit:{type:"string"},html:{type:"string"},report:{type:"string"},index:{type:"string"},help:{type:"boolean",short:"h"},
   }});
   const [command,key]=positionals;
   if(values.help||!command){console.log(help);return;}
   const full=["json","check","write"].includes(command);
   assert.equal(positionals.length,full?1:2,help);
   assert(!values.index||(!full&&!values.junit&&!values.report),"--index is only for looking up an existing report");
-  assert(full||!values.report,help);
+  assert(full||(!values.report&&!values.html),help);
   const map=values.index?JSON.parse(readFileSync(values.index,"utf8")):build(inspect(root));
   assert.equal(map.schema,1,"Unsupported map format");
   if(!values.index)checkOrigins(map);
@@ -114,6 +146,13 @@ export function main(args){
     return;
   }
   if(command!=="json")pages(map,command==="write");
+  if(values.html){
+    const path=resolve(values.html);
+    assert(path.endsWith(".html"),"Use an .html report name");
+    const revision=spawnSync("git",["rev-parse","HEAD"],{cwd:root,encoding:"utf8"}).stdout?.trim();
+    mkdirSync(dirname(path),{recursive:true});
+    writeFileSync(path,html(map,revision));
+  }
   if(values.report) {
     const path=resolve(values.report);
     assert(path.endsWith(".json"),"Use a .json report name");
@@ -125,6 +164,8 @@ export function main(args){
   }
   const n=map.totals;
   console.log("P0 "+command+" · "+n.productVersions+" 版本 · "+n.productPrinted+" 初始 + "+n.productAcquired+" 派生 · "+n.skills+" 技能键 · "+n.steps+" 步 · "+n.effects+" Effect · "+n.cases+" 主分支 · "+n.capabilities+" 能力");
+  const m=map.materials.totals;
+  console.log("资料 "+m.available+"/"+m.versions+" 项有规则 · "+m.clauses+" 分句 · "+m.steps+" 条分步记录 · "+m.unknown+" 项无正文");
   if(map.evidence)console.log("JUnit "+map.evidence.tests+" 例通过 · "+map.evidence.matchedSkills+" 个技能键有定向用例");
 }
 

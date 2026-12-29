@@ -9,15 +9,19 @@
 | 入口 | 覆盖范围 |
 | --- | --- |
 | [基础](base.md) · [扩展](extension.md) | 25 + 54 个产品版本，136 个执行键。按实际挂载分为宿主 126 项、规则表 9 项、规则表与宿主 1 项。 |
-| [Effect](effects.md) | 158 种，调度器 7 种，结算器 151 种。326 个参数结构、367 个主分支值及 19 个额外有限字符串字段。 |
+| [Effect](effects.md) | 158 种，调度器 7 种，结算器 151 种。326 个参数结构、367 个主分支值、2 个省略参数入口、577 条分支后继关系及 19 个额外有限字符串字段。 |
 | [能力反查](capabilities.md) · [规则接口](rules.md) | 68 项能力、48 个时机、34 个查询、10 个操作，含实际挂载的规则。 |
 | [获得与压制](grants.md) | 191 条获得路径，含觉醒、临时获得、化身、夺锐及烽火。 |
 | [卡牌](cards.md) · [比赛模式](modes.md) | 162 张实体、45 个牌名、24 个模式机制。 |
 | [试用将](trial.md) · [探针](probe.md) · [隔离试验](isolated.md) | 额外列出仓库仍有实现的技能。合并共用键后全仓 294 个执行键，640 个步骤。 |
+| [技能资料逐版索引](materials.md) | 2648 条版本身份，2647 条有规则材料，4905 条分句，7825 条分步记录。缺文项保留来源。 |
+| [材料需求反查](demands.md) · [证据待核](pending.md) | 119 种需求、15036 个位置。已按原指纹与分句索引核对 2494 条，另有 85 条图鉴对照、68 条仅存草稿证据、1 条无正文。 |
 | [草稿 #229 对照](reference.md) | 136 个产品键、142 条程序绑定、23 个仅离线版本。两套调度器分开统计。 |
 | [定向用例](tests.md) · [维护说明](../../tools/p0/README.md) | 按真实注册表、类型、源码和通过的测试标题交叉核对。 |
 
 扩展技能按执行步骤另列 180 条原生事件或静默路径。源码保持 sourceId 与 branchId 原值。两项均为短横线时，没有带版别的公开技能事件。
+
+资料范围包含未实装与历史版本。4905 个有编号分句中，15 句证据不足，详见[待核清单](pending.md)。材料中的动作说明不自动产生主线 Effect 边。对照时按版本键区分材料解释、草稿程序与当前执行。材料快照 SHA-256 为 `fabab7deb1fdcf411a7de5fed257c2d192c7cc29a214392ef8f448c0c8e02a45`。
 
 ## 查找与复核
 
@@ -29,11 +33,14 @@ node tools/p0/index.mjs check
 node tools/p0/index.mjs hero msgs-13676-classic
 node tools/p0/index.mjs skill msgs-13676-classic/sk-13704
 node tools/p0/index.mjs skill 马术
+node tools/p0/index.mjs material 1168@20127
+node tools/p0/index.mjs demand skill.modify
+node tools/p0/index.mjs program 1000004
 node tools/p0/index.mjs effect privateCompare.peer
 node tools/p0/index.mjs capability retrial
 node tools/p0/index.mjs card 无中生有
 node tools/p0/index.mjs query @damage
-node tools/p0/index.mjs json --report .nsh/p0.json
+node tools/p0/index.mjs json --report .nsh/p0.json --html .nsh/p0.html
 node tools/p0/index.mjs write --junit .nsh/ci/reports/headless.xml
 ```
 
@@ -44,7 +51,8 @@ node tools/p0/index.mjs write --junit .nsh/ci/reports/headless.xml
 - 固定授予路径包括觉醒及临时授权，列在来源武将名下。实际受益者按技能步骤确定，例如缠怨给质疑者。共用执行键只建一项，化身、夺锐和烽火的候选另见[获得与压制](grants.md)。
 - 步骤按执行顺序描述。条件、取消、重入与过期写在对应步骤。关联的 Effect 包含触发帧、同步传参、提示续体和入栈任务。横向列举不表示每项都入栈。† 表示保留的辅助分支，当前宿主未调用。
 - 字段前缀按类型展开，`g Game`、`p Player`、`t Turn`、`u Use`、`a Attack`、`d DamageEffect`。读写列出技能有关的直接依赖与关键后果。公用发牌、移动、日志与救援的内部读写按共用路径追溯。
-- 在 53 项产品技能中单列了会影响结果或观察的实现细节。未列出边界的技能仍需按具体口径判断。
+- 资料表按技能页、武将、模式和历史标签保留身份，覆盖 697 位收录武将和额外参考项。解读是独立复核后的需求，主线执行步骤和草稿程序另列。技能页修订与武将页修订分开核对。
+- 在 54 项产品技能中单列了会影响结果或观察的实现细节。未列出边界的技能仍需按具体口径判断。
 - 当前 DSL 对照描述已存在的入口及局限。测试通过与静态映射只能说明具体证据所及的范围，分支可达性、形式等价和完成迁移仍需另行验证。
 
 ## 五人身份局

@@ -1,5 +1,6 @@
 // All checked-in pages are generated from the same object as the JSON report.
 // Links stay relative to the checked-out revision on GitHub and in local editors.
+import {materialLink,materialPages} from "./material-pages.mjs";
 import {referencePage} from "./reference-page.mjs";
 const tick=String.fromCharCode(96);
 const code=s=>tick+s+tick;
@@ -29,19 +30,24 @@ const usage=[
   "node tools/p0/index.mjs hero msgs-13676-classic",
   "node tools/p0/index.mjs skill msgs-13676-classic/sk-13704",
   "node tools/p0/index.mjs skill 马术",
+  "node tools/p0/index.mjs material 1168@20127",
+  "node tools/p0/index.mjs demand skill.modify",
+  "node tools/p0/index.mjs program 1000004",
   "node tools/p0/index.mjs effect privateCompare.peer",
   "node tools/p0/index.mjs capability retrial",
   "node tools/p0/index.mjs card 无中生有",
   "node tools/p0/index.mjs query @damage",
-  "node tools/p0/index.mjs json --report .nsh/p0.json",
+  "node tools/p0/index.mjs json --report .nsh/p0.json --html .nsh/p0.html",
   "node tools/p0/index.mjs write --junit .nsh/ci/reports/headless.xml",
 ].join("\n");
 const fence=(body,lang="sh")=>tick.repeat(3)+lang+"\n"+body+"\n"+tick.repeat(3);
 
 export function render(map) {
   const {heroes,skills,effects,capabilities,byEffect,byCapability,totals:n}=map;
-  const out={"reference.md":referencePage(map)};
+  const out={"reference.md":referencePage(map),...materialPages(map)};
   const draft=map.reference.totals;
+  const catalog=map.materials.totals;
+  const materials=new Map(map.materials.versions.filter(v=>v.skill).map(v=>[v.skill,v]));
   const skillById=new Map(skills.map(r=>[r.id,r]));
   const heroByKey=new Map(heroes.map(h=>[h.key,h]));
   const capLabel=new Map(capabilities.map(c=>[c.id,c.meaning]));
@@ -78,15 +84,18 @@ export function render(map) {
     "从武将表点进技能，按步骤查看时机、前提、费用、目标、分支、状态和源码。再点 Effect 看分派器、后继与反向引用，或点能力查当前 DSL 已能表达的范围。",
     rows(["入口","覆盖范围"],[
       ["[基础](base.md) · [扩展](extension.md)",n.base+" + "+n.extension+" 个产品版本，"+n.productSkills+" 个执行键。按实际挂载分为"+routes+"。"],
-      ["[Effect](effects.md)",n.effects+" 种，调度器 "+n.scheduler+" 种，结算器 "+n.resolver+" 种。"+n.shapes+" 个参数结构、"+n.cases+" 个主分支值及 "+n.axes+" 个额外有限字符串字段。"],
+      ["[Effect](effects.md)",n.effects+" 种，调度器 "+n.scheduler+" 种，结算器 "+n.resolver+" 种。"+n.shapes+" 个参数结构、"+n.cases+" 个主分支值、"+n.omitted+" 个省略参数入口、"+n.branchEdges+" 条分支后继关系及 "+n.axes+" 个额外有限字符串字段。"],
       ["[能力反查](capabilities.md) · [规则接口](rules.md)",n.capabilities+" 项能力、"+n.timings+" 个时机、"+n.queries+" 个查询、"+map.language.Operation.length+" 个操作，含实际挂载的规则。"],
       ["[获得与压制](grants.md)",n.grants+" 条获得路径，含觉醒、临时获得、化身、夺锐及烽火。"],
       ["[卡牌](cards.md) · [比赛模式](modes.md)",n.cards+" 张实体、"+n.faces+" 个牌名、"+n.modes+" 个模式机制。"],
       ["[试用将](trial.md) · [探针](probe.md) · [隔离试验](isolated.md)","额外列出仓库仍有实现的技能。合并共用键后全仓 "+n.skills+" 个执行键，"+n.steps+" 个步骤。"],
+      ["[技能资料逐版索引](materials.md)",catalog.versions+" 条版本身份，"+catalog.available+" 条有规则材料，"+catalog.clauses+" 条分句，"+catalog.steps+" 条分步记录。缺文项保留来源。"],
+      ["[材料需求反查](demands.md) · [证据待核](pending.md)",catalog.demands+" 种需求、"+catalog.positions+" 个位置。已按原指纹与分句索引核对 "+catalog.verified+" 条，另有 "+catalog.parallel+" 条图鉴对照、"+catalog.draft+" 条仅存草稿证据、"+catalog.unknown+" 条无正文。"],
       ["[草稿 #229 对照](reference.md)",draft.skills+" 个产品键、"+draft.rules+" 条程序绑定、"+draft.offline+" 个仅离线版本。两套调度器分开统计。"],
       ["[定向用例](tests.md) · [维护说明](../../tools/p0/README.md)","按真实注册表、类型、源码和通过的测试标题交叉核对。"],
     ]),
     "扩展技能按执行步骤另列 "+n.origins+" 条原生事件或静默路径。源码保持 sourceId 与 branchId 原值。两项均为短横线时，没有带版别的公开技能事件。",
+    "资料范围包含未实装与历史版本。"+catalog.clauses+" 个有编号分句中，"+catalog.unresolved+" 句证据不足，详见[待核清单](pending.md)。材料中的动作说明不自动产生主线 Effect 边。对照时按版本键区分材料解释、草稿程序与当前执行。材料快照 SHA-256 为 "+code(map.materials.snapshot)+"。",
     "## 查找与复核",queryExamples,fence(usage),
     "## 口径",
     bullets([
@@ -95,6 +104,7 @@ export function render(map) {
       "固定授予路径包括觉醒及临时授权，列在来源武将名下。实际受益者按技能步骤确定，例如缠怨给质疑者。共用执行键只建一项，化身、夺锐和烽火的候选另见[获得与压制](grants.md)。",
       "步骤按执行顺序描述。条件、取消、重入与过期写在对应步骤。关联的 Effect 包含触发帧、同步传参、提示续体和入栈任务。横向列举不表示每项都入栈。† 表示保留的辅助分支，当前宿主未调用。",
       fieldNames,
+      "资料表按技能页、武将、模式和历史标签保留身份，覆盖 "+catalog.owners+" 位收录武将和额外参考项。解读是独立复核后的需求，主线执行步骤和草稿程序另列。技能页修订与武将页修订分开核对。",
       "在 "+impl.filter(r=>r.boundary).length+" 项产品技能中单列了会影响结果或观察的实现细节。未列出边界的技能仍需按具体口径判断。",
       "当前 DSL 对照描述已存在的入口及局限。测试通过与静态映射只能说明具体证据所及的范围，分支可达性、形式等价和完成迁移仍需另行验证。",
     ]),
@@ -117,7 +127,8 @@ export function render(map) {
       return [
         anchor("s-"+id),"## "+owners(r)+" · "+r.name+"　"+code(r.id),
         scope+" · 运行键 "+code(r.runtimeKey)+" · "+routeName[r.route]+(r.rules.length?" "+r.rules.map(k=>link("#"+k,"rules.md#r-"+k)).join(" "):"")+" · "+link("定向用例","tests.md#t-"+id),
-        core(r)?link("草稿 #229 的绑定","reference.md#ref-"+id):"",
+        materials.has(r.id)?[link("规则解读 · 技能页修订 "+materials.get(r.id).revision,materialLink(materials.get(r.id).line)),
+          core(r)?link("草稿 #229 的绑定","reference.md#ref-"+id):""].filter(Boolean).join(" · "):"",
         r.boundary?"**主线实现边界**　"+r.boundary.detail+" "+refs(r.boundary.sources):"",
         learned.length?"**获得**　"+learned.map(g=>originName(g)+" "+g.when).join(" "):"",
         rel.length?"**授予**　"+(rel.length>4?link(rel.length+" 条候选路径","grants.md"):skillLinks(rel.map(g=>g.to),true)):"",
@@ -149,33 +160,43 @@ export function render(map) {
     const helpers=distinct(e.dispatch.calls.map(s=>location(s,code(s.call))));
     const fieldTable=e.axes.length?rows(["附加字段","取值","作用","源码"],e.axes.map(a=>[
       code(a.field),a.field==="point"?link("时机表","rules.md#timings"):inline(a.values),a.detail,refs(a.sources)])):"";
-    const branches=e.branches.length?rows([code(e.field),"类型","构造","比较与处理","关联技能与步骤"],e.branches.map(b=>[
-      anchor("e-"+e.kind+"-"+b.value)+code(b.value),sites(b.sites,"type"),sites(b.sites,"producer"),handling(b.sites),
-      stepLinks(byEffect[b.ref].steps)])):"";
+    const branches=e.branches.length?rows([code(e.field),"分支动作与条件","能力","直接后继","技能步骤与来源"],e.branches.map(b=>[
+      anchor("e-"+e.kind+"-"+b.value)+code(b.value)+"<br>结构 "+b.shapeIds.join("、"),b.detail+"<br>"+refs(b.sources),
+      caps(b.capabilities),jobs(b.continuations),stepLinks(byEffect[b.ref].steps)+
+        (byEffect[b.ref].continuedByOmission.length?"<br>来自省略字段 "+jobs(byEffect[b.ref].continuedByOmission):"")+
+        (byEffect[b.ref].continuedByBranch.length?"<br>来自 "+jobs(byEffect[b.ref].continuedByBranch):"")])):"";
+    const evidence=e.branches.length?"<details><summary>选择字段的声明、构造与消费</summary>\n\n"+
+      rows(["值","类型","构造","比较与处理"],e.branches.map(b=>[efRef(b.ref),sites(b.sites,"type"),
+        sites(b.sites,"producer"),handling(b.sites)]))+"\n\n</details>":"";
     const summary=[
       "**执行**　"+location(e.dispatch,code(e.dispatch.fn)+" L"+e.dispatch.line)+(helpers.length?" → "+helpers.join(" "):""),
       "**能力**　"+caps(e.capabilities),
       "**主要后继**　"+jobs(e.continuations),
       "**构造**　"+producers.slice(0,7).join(" ")+(producers.length>7?" 等 "+producers.length+" 处":""),
     ];
+    if(e.omitted)summary.push("**省略 "+code(e.field.split(".")[0])+"**　结构 "+e.omitted.shapeIds.join("、")+"。"+e.omitted.detail+" "+refs(e.omitted.sources)+
+      " · "+caps(e.omitted.capabilities)+" · 后继 "+jobs(e.omitted.continuations));
     if(reverse.steps.length)summary.push("**技能步骤**　"+stepLinks(reverse.steps));
     if(uses.length)summary.push("**牌、模式与操作**　"+inline(uses));
+    if(reverse.continuedByOmission.length)summary.push("**来自省略选择字段的路径**　"+jobs(reverse.continuedByOmission));
+    if(reverse.continuedByBranch.length)summary.push("**直接前序分支**　"+jobs(reverse.continuedByBranch));
     if(reverse.continuedFrom.length)summary.push("**前项索引**　"+jobs(reverse.continuedFrom));
     const shapeLines=e.shapes.map((shape,i)=>{
       const fields=Object.entries(shape.fields).map(([k,v])=>k+": "+v).join(", ");
       const direct=shape.sites.filter(x=>x.role==="direct");
       const factories=shape.sites.filter(x=>x.role==="factory").map(x=>
         [x,...(x.via??[]),x.factory].map(s=>location(s)).join(" → "));
-      return [String(i+1),location(shape.at),code("{ "+fields+" }"),
+      return [String(i+1)+(shape.selectors?"<br>"+jobs(shape.selectors.map(v=>e.kind+"."+v)):""),location(shape.at),code("{ "+fields+" }"),
         direct.map(x=>location(x)).join(" ")||"—",factories.join("、")||"—"];
     });
     const shapes="<details><summary>参数结构与精确构造 · "+e.shapes.length+" 项</summary>\n\n"+
       rows(["序号","声明","参数（省略 kind）","直接构造","实参 → 工厂"],shapeLines)+"\n\n</details>";
-    return [anchor("e-"+e.kind),"## "+code(e.kind)+"　"+e.group,e.detail,bullets(summary),branches,fieldTable,shapes].filter(Boolean).join("\n\n");
+    return [anchor("e-"+e.kind),"## "+code(e.kind)+"　"+e.group,e.detail,bullets(summary),branches,evidence,fieldTable,shapes].filter(Boolean).join("\n\n");
   });
   const tagHandlers=effects.flatMap(e=>e.branches).filter(b=>b.sites.some(s=>s.role==="handler")).length;
   out["effects.md"]=page("Effect 的构造、分派与分支",
     file("Effect 联合类型","engine/model.ts")+"展开为 "+n.effects+" 个 kind，"+n.scheduler+" 个由 "+file("advance","engine/game.ts")+" 处理，"+n.resolver+" 个由 "+file("resolveEffect","engine/effects.ts")+" 处理。栈后进先出。选择项中的 steps 按指定顺序运行，子任务可以抢先完成。主要后继列出需继续追踪的条件路径，不表示无条件压栈。",
+    "另记 "+n.omitted+" 个可省略选择字段的入口。逐分支列出 "+n.branchEdges+" 条直接后继关系，含菜单作业、专用帮助函数产生的任务和带 kind 的同步调用。通用函数内部的后续广播与调用方已有栈帧不向每个分支传递。后继到某一类时不推定具体选择值。只看单个选择值时，以该行能力为准。",
     "按 kind 展开 "+n.shapes+" 个参数结构。"+n.directShapes+" 个定位到直接构造，"+n.factoryShapes+" 个定位到工厂实参，其中 "+(n.directShapes+n.factoryShapes-n.shapes)+" 个兼有两种证据。展开各项下方的参数表查看逐结构位置。工厂路径从调用点经转发函数指向构造体。",
     "技能名后为步骤号。† 为当前宿主未调用的辅助路径。"+n.cases+" 个主分支值均有类型、构造与处理位置。"+tagHandlers+" 个直接比较选择字段，其余 "+n.indirect+" 个标出共享处理、参数转发或前序返回后的执行范围。另有 "+n.shared+" 个在比较外标出实际操作。构造位置是静态证据，不能单独证明对局可达。完整构造点、参数和源码范围可导出为 JSON。",
     effectContents,...details);
@@ -187,11 +208,16 @@ export function render(map) {
     })),
     ...capabilities.map(c=>{
       const use=byCapability[c.id];
+      const demands=Object.entries(map.materials.byDemand).filter(([,d])=>d.capabilities.includes(c.id))
+        .map(([tag])=>link(code(tag),"demands.md#d-"+tag));
       return [anchor("c-"+c.id),"## "+code(c.id)+" · "+capLabel.get(c.id),c.boundary,
         bullets([
           "**DSL 相关入口**　"+inline(c.dsl),"**Effect**　"+jobs(use.effects),
+          "**分支**　"+jobs(use.branches),
+          ...(use.omitted.length?["**省略选择字段**　"+jobs(use.omitted)]:[]),
           "**技能步骤**　"+stepLinks(use.steps),"**卡牌和模式**　"+inline([...use.cards,...use.modes]),
           "**查询与语言构件**　"+inline([...use.queries,...use.language]),
+          "**相关材料需求**　"+(demands.join(" · ")||"—"),
         ])].join("\n\n");
     }));
   out["cards.md"]=page("卡牌的执行入口",

@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="x-dns-prefetch-control" content="off">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>OpenSha · P0 执行索引</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f8f7f3;--ink:#1d2623;--grey:#606b64;--hair:#d8dcd4;--leaf:#185744;--red:#962f20;--wash:#edf3ea;--paper2:#fff;--side:320px;color-scheme:light}
+html{scroll-padding-top:8px}
+body{margin:0;font:15px/1.68 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--paper)}
+header{position:sticky;top:0;z-index:5;min-height:60px;background:#163e34;color:#fff;padding:13px 30px;display:flex;align-items:center;gap:16px}
+header strong{font:600 23px Georgia,serif;letter-spacing:-.5px}
+header .stamp{padding:2px 7px;background:#b94730;font:bold 15px Georgia,serif;border:1px solid #df9b88;outline:1px solid #a83f2e}
+header small{color:#d3e8df;font-size:13px}
+header a,header button{color:white;text-decoration:none;font-size:13px}
+header button{border:1px solid #97afa5;border-radius:4px;padding:5px 10px;background:none;cursor:pointer}
+a{color:var(--leaf);text-decoration-color:#a8bdb4;text-underline-offset:4px}
+a:hover{color:var(--red)}
+header a:hover,header button:hover{color:#ffe8b5}
+h1,h2,h3,p{margin:0}
+code{font:500 13px/1.5 ui-monospace,"SFMono-Regular",Consolas,monospace;overflow-wrap:anywhere}
+button,input,select{font:inherit;color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #b67b37}
+main{display:grid;grid-template-columns:var(--side) minmax(0,1fr);max-width:1580px;margin:0 auto;align-items:start}
+aside{position:sticky;top:60px;display:flex;flex-direction:column;height:calc(100dvh - 60px);border-inline:1px solid var(--hair);background:#fdfdfa}
+.controls{padding:19px 17px 13px;border-bottom:1px solid var(--hair)}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+nav button{border:1px solid var(--hair);background:transparent;border-radius:4px;cursor:pointer;font-size:13px;padding:4px 9px}
+nav button[aria-pressed=true]{background:var(--leaf);border-color:var(--leaf);color:white}
+input,select{width:100%;border:1px solid #bfc6bd;border-radius:5px;padding:8px 10px;background:white;font-size:14px}
+select{margin-top:8px}
+.stats{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--grey);margin-top:12px}
+.stats button{font-size:12px;border:none;color:var(--red);background:none;cursor:pointer}
+#list{overflow:auto;padding:4px 0}
+#list a{display:block;padding:9px 16px 11px;text-decoration:none;color:var(--ink);border-left:3px solid transparent;border-bottom:1px solid #e9ebe6}
+#list a:hover{background:#f1f4ee}
+#list b{font-size:16px;font-weight:580}
+#list a.active{background:#e6f0e8;border-left-color:var(--leaf)}
+#list small{display:block;font-size:12px;color:var(--grey);overflow-wrap:anywhere}
+#list .pool{font-size:11px;color:var(--red);float:right;margin-top:4px}
+article{max-width:1110px;padding:28px clamp(18px,3.8vw,64px) 80px;overflow-wrap:anywhere}
+.kicker{font-size:12px;font-weight:600;letter-spacing:1px;color:var(--red);margin-bottom:10px}
+h1{font:600 clamp(30px,4vw,45px)/1.4 "Songti SC","Noto Serif CJK SC",serif}
+h1 span{font-family:system-ui;font-weight:400;font-size:19px;letter-spacing:0;color:var(--grey);margin-right:12px}
+.id{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:6px;color:var(--grey)}
+h2{font-size:18px;font-weight:620;margin:28px 0 12px;display:flex;align-items:center;gap:10px}
+h2::before{content:"";width:4px;height:17px;background:var(--leaf)}
+h3{font-size:16px;color:var(--leaf);font-weight:600}
+p{margin:6px 0 10px}
+.badge,.pill,.field{display:inline-block;padding:2px 8px;margin:3px 4px 3px 0;font-size:13px;border-radius:3px;line-height:1.55;overflow-wrap:anywhere}
+.pill{background:#e8efe7;border:1px solid #d1e0d2;text-decoration:none}
+.pill:hover{background:#fff0eb;border-color:#e5c4bc}
+.field{background:#e9eae7;color:#38443f}
+.badge{border:1px solid #d2ac9c;color:var(--red);background:#faf0ea}
+.intro{font-size:17px;margin:20px 0 5px}
+.dim{color:var(--grey);font-size:13px}
+dl{display:grid;grid-template-columns:98px minmax(0,1fr);margin:20px 0 0;border-block:1px solid var(--hair);background:#fff}
+dt,dd{padding:11px 15px;border-bottom:1px solid #eceee8;margin:0}
+dt{font-size:13px;font-weight:600;color:var(--grey);padding-right:0;background:#f1f2ed}
+.step{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;border-top:1px solid var(--hair);padding:18px 0 20px}
+.number{font:italic 25px Georgia,serif;color:var(--leaf);text-align:left}
+.step p{font-size:16px;margin:0 0 8px}
+.step{scroll-margin-top:78px}.step.flash{background:var(--wash);box-shadow:inset 3px 0 var(--leaf);padding-inline:13px}.step.flash .number{color:var(--red)}.number a{text-decoration:none}.number a:hover{text-decoration:underline}
+.trace{margin-top:9px;display:flex;flex-wrap:wrap;gap:6px 14px}
+.trace a{font-size:13px}
+.detail{margin:10px 0;border-left:3px solid #d9c0ad;background:#f1eee7;padding:9px 13px}
+.detail small{color:var(--red)}
+small+div{margin-top:3px}
+details{border-top:1px solid var(--hair);padding:11px 0}
+summary{cursor:pointer;color:var(--leaf);font-weight:550}
+pre{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;background:#eceee9;padding:12px;border-radius:6px}
+.test{display:block;margin-top:8px;color:var(--leaf);font-size:14px}
+.note{color:#56635a;font-size:13px;padding:18px 0;margin-top:30px;border-top:1px solid #cbd4c9}
+.empty{padding:28px 16px;color:#667469}
+#choose{display:none}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+nav button{padding:5px 1px}
+nav button:nth-child(13):last-child{grid-column:1/-1}
+.jump{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 8px;margin-top:9px}
+.jump .pill{margin:2px 0}
+.detail,.step,.trace,.trace a,summary,.badge,.field,.pill{max-width:100%;min-width:0;overflow-wrap:anywhere}
+.trace,.jump{row-gap:6px}
+#list{overflow-wrap:anywhere;scrollbar-gutter:stable;min-height:0}
+#list .pool{margin-left:6px}
+#pager{display:flex;justify-content:space-between;align-items:center;padding:9px 15px;border-top:1px solid var(--hair);font-size:13px;color:var(--grey)}
+#pager[hidden]{display:none}
+#pager button{background:white;border:1px solid var(--hair);border-radius:4px;color:var(--leaf);cursor:pointer;padding:4px 8px}
+#pager button:disabled{color:var(--grey);opacity:.55;cursor:default}
+.record{padding:12px 15px;background:var(--wash);margin:14px 0 4px;border-left:3px solid var(--leaf)}
+.record p:last-child,.detail p:last-child{margin-bottom:0}
+.record h3,.detail h3{font-size:14px}
+.detail h3{color:var(--red)}
+.record,.detail{scroll-margin-top:78px}
+.record.flash,.detail.flash{outline:2px solid var(--leaf)}
+.reason{font-size:14px;color:var(--red)}
+.record .trace a,.detail .trace a{font-size:12px}
+.step>div,.id>*,.trace>*{min-width:0}
+.shape{border-left:2px solid var(--hair);padding-left:14px;margin:16px 0 22px}
+.shape pre{margin:6px 0}
+.shape .trace{margin:4px 0}
+.shape .dim{display:block;margin-top:8px}
+.shape code{font-size:12px}
+.shape .via{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.shape .via a{min-width:0}
+.step .cond{font-size:13px;color:var(--grey);margin-bottom:3px}
+.edge{padding-bottom:6px}
+.trace+.trace{margin-top:4px}
+header strong{white-space:nowrap}
+@media(max-width:850px){:root{--side:270px}header{padding:12px 18px}header small{display:none}article{padding-inline:22px}}
+@media(max-width:680px){header{padding:10px 14px;gap:9px;min-height:54px}header strong{font-size:20px}header .title,header a{display:none}#choose{display:inline-block}main{display:block}aside{display:none;position:static;width:100%;height:calc(100dvh - 54px)}body.browsing aside{display:flex}body.browsing article{display:none}article{padding:20px 16px 50px}.step{grid-template-columns:25px minmax(0,1fr);gap:10px}.number{font-size:21px}dl{grid-template-columns:78px minmax(0,1fr)}dt,dd{padding:9px 10px}h1 span{font-size:17px}.intro{font-size:16px}}
+@media(max-width:1000px){header small{display:none}}
+@media(max-width:680px){
+  aside{height:calc(100dvh - 54px);height:calc(100svh - 54px)}
+  nav button{font-size:14px;min-height:36px}
+  .controls{padding:12px 15px 8px}
+  .controls input,.controls select{font-size:16px}
+  .pill{padding:4px 8px}
+  .shape{padding-left:8px}
+  .step.flash{padding-inline:8px}
+  #list a{padding:11px 16px}
+  .stats{margin-top:6px}
+  .stats button{padding:4px}
+}
+@media(max-width:375px){header{padding-inline:8px;gap:7px}header button{padding:5px 8px}header strong{font-size:18px}}
+@media(max-height:570px) and (max-width:680px){
+  nav{grid-template-columns:repeat(6,minmax(0,1fr));margin-bottom:5px}
+  nav button{font-size:12px;min-height:30px}
+  aside{height:auto}
+  #list{min-height:160px;max-height:65dvh}
+}
+</style>
+<header><strong>OpenSha</strong><span class="stamp">P0</span><span class="title">执行索引</span><small id="summary"></small><div style="flex:1"></div><button id="save">导出 JSON</button><button id="choose" aria-controls="sidebar" aria-expanded="false">查找</button></header>
+<main>
+<aside id="sidebar">
+<div class="controls">
+<nav id="tabs" aria-label="索引类型"></nav>
+<input type="search" id="filter" placeholder="武将、技能、版本或分支" aria-label="搜索">
+<select id="scope" aria-label="选择范围"></select>
+<div class="stats"><span id="count" aria-live="polite"></span><button id="reset">清空条件</button></div>
+</div>
+<div id="list" aria-label="匹配列表"></div>
+<div id="pager" hidden><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></div>
+</aside>
+<article id="detail" tabindex="-1"></article>
+</main>
+<script type="application/json" id="payload">__JSON_DATA__</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),m=JSON.parse($('payload').textContent);
+const commit=__COMMIT__, draft=m.reference, materials=m.materials;
+const esc=s=>String(s??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
+const code=s=>"<code>"+esc(s)+"</code>", trail=xs=>xs.filter(x=>x!==undefined&&x!==null&&x!=="").join(" · "), blank='<span class="dim">—</span>';
+const link=(href,text,cls="")=>'<a class="'+cls+'" rel="noreferrer noopener" target="_blank" href="'+esc(href)+'">'+text+' ↗</a>';
+const pathURL=(path,revision=commit)=>"https://github.com/Hubujiu/OpenSha/blob/"+encodeURIComponent(revision)+"/"+path.split("/").map(encodeURIComponent).join("/");
+function url(kind,id,steps=[],demand){
+ const args=[];
+ if(steps.length)args.push("step="+steps.join(","));
+ if(demand)args.push("demand="+encodeURIComponent(demand));
+ return '#'+kind+'/'+encodeURIComponent(id)+(args.length?'?'+args.join('&'):'');
+}
+const pill=(kind,id,text,steps,demand)=>'<a class="pill" href="'+esc(url(kind,id,steps,demand))+'">'+esc(text??id)+'</a>';
+const tags=xs=>(xs||[]).map(x=>'<code class="field">'+esc(x)+'</code>').join('')||blank;
+function src(r,title,revision=commit){
+ if(!r?.file)return code(title||"—");
+ const range=(r.line?'L'+r.line:'')+(r.end>r.line?'-L'+r.end:'');
+ const target=pathURL(r.file,revision)+(range?'#'+range:'');
+ return link(target,code(title??trail([r.file,range])));
+}
+const locs=xs=>'<div class="trace">'+xs.map(x=>typeof x==='string'?src(m.symbols[x],x):src(x)).join('')+'</div>';
+const field=(k,v)=>'<dt>'+esc(k)+'</dt><dd>'+(v||blank)+'</dd>', box=ls=>'<dl>'+ls.join("")+'</dl>';
+const h=s=>'<h2>'+esc(s)+'</h2>', more=(title,html,open=false)=>'<details'+(open?' open':'')+'><summary>'+esc(title)+'</summary>'+html+'</details>';
+const label=t=>'<span class="badge">'+esc(t)+'</span>';
+const intro=t=>'<p class="intro">'+esc(t)+'</p>',dim=t=>'<span class="dim">'+esc(t)+'</span>';
+const hero=Object.fromEntries(m.heroes.map(h=>[h.key,h.name])), cap=Object.fromEntries(m.capabilities.map(c=>[c.id,c.meaning]));
+const pool={base:'基础',extension:'扩展',probe:'实验桌',trial:'试用',isolated:'隔离试验'};
+const route={dsl:'规则表',hybrid:'规则表与宿主',native:'宿主'};
+const assessment={bounded:"有界",narrower:"范围较窄",different:"不同",unresolved:"待核实"};
+const status={installed:"#229 已装载",offline:"#229 离线程序",unbound:"#229 未绑定","source-unavailable":"来源不可用"};
+const sources={
+ revision:["原修订解析","从指定修订中解析规则。"],
+ sameText:["同文复用","复用规则指纹相同的已取得正文。"],
+ atlas:["图鉴匹配","使用图鉴中匹配的技能描述。"],
+ canonical:["规范引用后匹配","将图鉴中的技能引用规范到资料页标题。"],
+ parallel:["同版图鉴对照","对照同武将、同技能、同版别的图鉴描述。尚未复验原修订指纹，文字与顺序仍需核对。"],
+ draft:["仓库证据","依据 #229 的分句索引、程序及其他仓库证据整理。尚未核对原文，缺少的条件与顺序仍待确认。"]
+};
+function verification(v){
+ if(v.path===null)return "缺正文";
+ return ["revision","sameText","atlas","canonical"].includes(v.provenance)?"已核":"待核";
+}
+const title=s=>s.owners.map(k=>hero[k]).join("、");
+const types={s:'技能',h:'武将',e:'Effect',c:'能力',p:'牌面',m:'模式',q:'查询',t:'时机',o:'操作',l:'构件'};
+const data={s:m.skills,h:m.heroes,e:m.effects,c:m.capabilities,p:m.cards,m:m.modes,q:m.queries,t:m.timings,o:m.language.Operation,
+ l:Object.entries(m.language).filter(([k])=>k!=='Operation').flatMap(([k,xs])=>xs.map(x=>({...x,key:k+'.'+x.key})))};
+const bySkill=new Map(), byMaterial=new Map(), byDraft=new Map(), versionsByName=new Map(), stepsByCap=new Map();
+const stepsByDemand=new Map(),demandsByCap=new Map();
+const omitted=m.effects.filter(e=>e.omitted);
+function omissionLink(e){
+ return '<a class="pill" href="'+esc(url("e",e.kind)+"?omit=1")+'">'+esc(e.kind+" · 省略 "+e.field)+'</a>';
+}
+const refByEffect=new Map();
+const versionName=v=>trail([v.ownerName,v.name,v.version,v.historical]);
+const pathOf=v=>v.path==null?null:materials.paths[v.path];
+function append(map,k,value){
+ if(!map.has(k))map.set(k,[]);
+ map.get(k).push(value);
+}
+if(materials){
+ types.v='资料版本';
+ data.v=materials.versions;
+ for(const v of data.v){
+  if(v.skill)bySkill.set(v.skill,v);
+  append(versionsByName,v.name,v);
+  pathOf(v)?.steps.forEach((step,i)=>{
+   for(const key of step.caps){
+    const id=key.toLowerCase();
+    if(!stepsByCap.has(id))stepsByCap.set(id,new Map());
+    append(stepsByCap.get(id),v.id,i+1);
+   }
+  });
+ }
+}
+const draftKind={current:"产品技能",offline:"离线程序",lab:"实验规则",handler:"草稿 Effect"};
+if(draft){
+ types.r='#229';
+ data.r=[
+  ...draft.skills.map((r,i)=>({...r,local:r.id,id:r.skillKey,group:"current",line:i+1})),
+  ...draft.offline.map((r,i)=>({...r,id:r.skillKey,group:"offline",line:i+1})),
+  ...draft.labRules.map(rule=>({id:"rule-"+rule.id,group:"lab",name:rule.key,rules:[rule],
+    local:m.rules.find(r=>r.context==="lab"&&r.id===rule.id)?.skill})),
+  ...draft.handlers.map(r=>({...r,group:"handler",id:"effect-"+r.kind,name:r.kind,rules:[]}))
+ ];
+ for(const r of data.r){
+  if(r.materialId)byMaterial.set(r.materialId,r);
+  if(r.local)append(byDraft,r.local,r);
+  const kinds=new Set(r.rules.flatMap(rule=>[...rule.backend,...rule.context].map(e=>e.kind)));
+  for(const kind of kinds)append(refByEffect,kind,r);
+ }
+}
+if(materials?.byDemand){
+ types.d='分句需求';
+ data.d=Object.entries(materials.byDemand).map(([id,row])=>({id,...row}));
+ for(const {id,capabilities,uses} of data.d){
+  const versions=new Map();
+  for(const {line,positions} of uses){
+   const v=data.v[line-1],steps=pathOf(v)?.steps??[];
+   versions.set(v.id,steps.flatMap((s,i)=>positions.includes(s.p)?[i+1]:[]));
+  }
+  stepsByDemand.set(id.toLowerCase(),versions);
+  for(const key of capabilities)append(demandsByCap,key,id);
+ }
+}
+$('summary').textContent=trail([m.totals.productVersions+' 个可选版本',m.skills.length+' 个技能键',m.effects.length+' 种 Effect',materials&&materials.versions.length+' 条版本资料']);
+const skillNames=Object.fromEntries(m.skills.map(s=>[s.id,s.name]));
+const idx={},branchIndex=new Map();let view="s",active="",activeKind="",activeRef="",pageNumber=0;
+for(const effect of m.effects)for(const b of effect.branches){
+ const label=trail([effect.group,effect.field+" = "+b.value]);
+ const search=[b.ref,label,b.detail,...(b.sources||[]),...(b.continuations||[]),...(b.capabilities||[]),...(b.capabilities||[]).map(id=>cap[id])].join(" ").toLowerCase();
+ branchIndex.set(b.ref,{id:b.ref,name:b.ref,sub:label,r:effect,search});
+}
+function describe(k,r){
+ if(k==="d")return trail([r.uses.length+" 份资料",r.detail.split("。")[0]]);
+ if(k==="h")return trail([r.key,[...r.printed,...r.acquired].map(id=>skillNames[id]).join("、")]);
+ if(k==="s")return trail([title(r),r.id]);
+ if(k==="e")return trail([r.group,r.shapes.length+" 个结构",r.branches.length?r.branches.length+" 个分支":"",r.omitted&&"可省略 "+r.field]);
+ if(k==="v")return trail([r.ownerName,r.version,r.historical,"修订 "+r.revision,verification(r)]);
+ if(k==="r")return trail([r.ownerName,r.id,r.group==="handler"?r.shapes.length+" 个结构":r.rules.map(rule=>rule.id).join("、")]);
+ return r.behaviour||r.id||r.initial||"";
+}
+function searchTerms(k,r){
+ if(k==="d")return [r.detail];
+ if(k==="e")return [r.detail,r.omitted?.detail,...(r.omitted?.sources??[]),...(r.omitted?.capabilities??[]),
+   ...r.branches.map(b=>branchIndex.get(b.ref).search)];
+ if(k==="v"){
+  const p=pathOf(r);
+  return [r.ruleFingerprint,r.page,r.owner,r.inclusion,r.status,status[r.status],r.skill,r.offline,"L"+r.line,r.path,r.derived?"衍生":"",
+    r.provenance,sources[r.provenance]?.[0],r.note,...(r.evidence||[]),
+    ...r.types,...(r.draft?.needs.map(t=>t.tag)??[]),...(r.draft?.hints.flatMap(t=>Object.values(t).flat())??[]),
+    ...Object.entries(r.draft?.facts??{}).flatMap(([axis,rows])=>rows.map(([tag])=>axis+"."+tag)),...(r.draft?.flags??[]),
+    r.draft?.wholeRule?.boundary,...(r.draft?.wholeRule?.components??[]),
+    p?.gate,p?.cost,p?.target,...(p?.steps.flatMap(s=>[s.cond,s.op,s.reason,...s.caps,...s.caps.map(id=>cap[id])])??[])];
+ }
+ if(k==="r")return [draftKind[r.group],r.local,r.materialId,r.versionKey,r.ruleFingerprint,r.assessment,r.boundary,
+  ...r.rules.flatMap(t=>[t.id,t.point,t.origin,t.programKind,...t.atoms.map(a=>a.atom),...t.backend.map(e=>e.kind),...t.context.map(e=>e.kind)]),
+  ...(r.shapes||[]).flatMap(t=>[t.id,...t.branches.flat()])];
+ if(k==="s")return [r.boundary?.detail,bySkill.get(r.id)?.id,...(byDraft.get(r.id)||[]).map(t=>t.id)];
+ return [];
+}
+for(const [k,ls] of Object.entries(data)){
+ idx[k]=new Map();
+ for(const r of ls){
+  const id=r.id||r.kind||r.key||r.name||"Behaviour.draw",name=r.name||r.key||r.kind||r.meaning||id,sub=describe(k,r);
+  const search=[name,id,sub,...(r.effects??[]),...(r.capabilities??[]),...(r.branches??[]).map(x=>x.ref),...(r.owners??[]),...(r.plans??[]),...(r.printed??[]),...(Array.isArray(r.acquired)?r.acquired:[]),...(r.ids??[]),...((r.capabilities??[]).map(c=>cap[c])),r.runtimeKey,r.revision,...searchTerms(k,r)].join(" ").toLowerCase();
+  idx[k].set(id,{r,id,name,sub,search});
+ }
+}
+const get=(k,id)=>idx[k]?.get(id)?.r;
+function entry(k,id){
+ const s=get(k,id);
+ if(!s)return code(id);
+ const text=k==='s'?title(s)+' · '+s.name:k==='c'?cap[id]:k==='h'?s.name+' · '+id:k==='v'?versionName(s):k==='r'?trail([s.ownerName,s.name,draftKind[s.group]]):id;
+ return pill(k,id,text);
+}
+const refs=(k,xs)=>(xs||[]).map(x=>entry(k,x)).join("")||blank;
+const cardsModes=x=>[...(x.cards||[]).map(v=>entry('p',v)),...(x.modes||[]).map(v=>entry('m',v))].join('')||blank;
+const lang=xs=>xs.map(x=>x.startsWith('Operation.')?entry('o',x.slice(10)):idx.l.has(x)?entry('l',x):idx.q.has(x)?entry('q',x):tags([x])).join('')||blank;
+const effects=xs=>(xs||[]).map(x=>pill('e',x)).join('')||blank;
+function stepLinks(xs){
+ const a=new Map();
+ for(const x of xs){if(!a.has(x.skill))a.set(x.skill,[]);a.get(x.skill).push(String(x.step)+(x.dormant?'†':''))}
+ return [...a].map(([id,steps])=>pill('s',id,title(get('s',id))+' · '+get('s',id).name+'　'+steps.join('/'),steps.map(x=>parseInt(x,10)))).join('')||blank;
+}
+const head=(k,main,small,subtitle)=>'<div class="kicker">'+esc(k)+'</div><h1>'+(small?'<span>'+esc(small)+'</span>':'')+esc(main)+'</h1><div class="id">'+subtitle+'</div>';
+const stepNum=(k,id,i)=>'<div class="step" data-step="'+esc(i)+'"><div class="number"><a aria-label="定位到第 '+esc(i)+' 步" href="'+esc(url(k,id,[i]))+'">'+esc(String(i).padStart(2,'0'))+'</a></div>';
+function showHero(r){
+ const keys=[...r.printed,...r.acquired],ss=keys.map(id=>get('s',id));
+ let html=head('武将 / '+pool[r.pool],r.name,'',code(r.key)+(r.revision!==null?label('修订 '+r.revision):''));
+ html+=box([field('初始技能',refs('s',r.printed)),field('独有派生',refs('s',r.acquired)),field('能力',refs('c',[...new Set(ss.flatMap(s=>s.capabilities))]))]);
+ for(const s of ss){
+   html+=h(s.name)+'<div>'+pill('s',s.id,'查阅 '+s.steps.length+' 个步骤')+label(route[s.route])+'</div><p>'+esc(s.trigger)+'</p><p>'+esc(s.guard)+'</p>'+(s.effects.length?effects(s.effects):'');
+ }
+ return html;
+}
+const boundary=s=>s?.boundary?'<section class="detail"><h3>当前实现的行为边界</h3><p>'+esc(s.boundary.detail)+'</p>'+locs(s.boundary.sources)+'</section>':'';
+function showSkill(r){
+ const events=m.origins.filter(o=>o.skill===r.id), tests=m.evidence?.bySkill?.[r.id]??[];
+ const grant=m.grants.filter(g=>g.to===r.id||g.from===r.id);
+ let html=head(pool[r.pool]+' / '+(r.acquired?'派生技能':'初始技能'),r.name,title(r),code(r.id)+label(route[r.route])+(r.rules.length?tags(r.rules.map(x=>'#'+x)):""));
+ html+=intro(r.trigger);
+ const v=bySkill.get(r.id), programs=byDraft.get(r.id)??[];
+ if(v||programs.length)html+='<div class="jump">'+(v?pill('v',v.id,'资料版本 · '+v.version):'')+
+   programs.map(p=>pill('r',p.id,'#229 '+(p.group==="lab"?'实验规则 '+p.rules[0].id:'程序对照'))).join('')+'</div>';
+ const suppressed=m.suppressions.filter(g=>g.from===r.id||g.to===r.id);
+ const locked=m.locked.includes(r.runtimeKey),forbidden=m.forbidden.includes(r.runtimeKey);
+ html+=box([field('来源',refs('h',r.owners)),...(r.runtimeKey!==r.id?[field('运行时键',code(r.runtimeKey))]:[]),field('条件',esc(r.guard)),field('费用与次数',esc(r.cost)),field('目标',esc(r.target)),field('读取',tags(r.read)),field('写入',tags(r.write))]);
+ html+=boundary(r);
+ if(locked||forbidden||suppressed.length)html+='<div class="detail">'+(locked?label('压制保留表'):'')+(forbidden?label('化身排除表'):'')+suppressed.map(g=>'<div>'+entry('s',g.from)+' → '+entry('s',g.to)+esc(g.when)+'</div>').join("")+'</div>';
+ html+=h('执行顺序 · '+r.steps.length+' 步');
+ for(const s of r.steps){
+   html+=stepNum('s',r.id,s.index)+'<div><p>'+esc(s.detail)+'</p>';
+   if(s.dormant)html+=label('宿主未调用的辅助分支');
+   if(s.effects.length)html+='<div>'+effects(s.effects)+'</div>';
+   html+='<div>'+refs('c',s.capabilities)+'</div>'+locs(s.sources);
+   for(const o of events.filter(o=>o.step===s.index))html+='<div class="detail"><small>'+(o.sourceId==='-'?'无版本化技能事件':code(o.sourceId)+' / '+code(o.branchId))+'</small><div>'+esc(o.detail)+'</div>'+locs(o.sources)+'</div>';
+   html+='</div></div>';
+ }
+ if(grant.length)html+=more('技能获得路径 · '+grant.length,grant.map(g=>'<p>'+(g.from==='mission'?entry('e','mission'):entry('s',g.from))+' → '+entry('s',g.to)+' '+esc(g.donor||'')+' '+esc(g.when)+'</p>'+locs(g.sources)).join(''));
+ const rules=m.rules.filter(t=>t.skill===r.id);
+ if(rules.length)html+=more('挂载规则与授权副本 · '+rules.length,'<pre>'+esc(JSON.stringify(rules,null,2))+'</pre>');
+ if(tests.length)html+=more('关联的通过用例 · '+tests.length,tests.map(t=>link(pathURL(t.split(" / ")[0]),esc(t),"test")).join(""),true);
+ return html;
+}
+function shapeEvidence(s,i){
+ const direct=s.sites.filter(x=>x.role==="direct"), factories=s.sites.filter(x=>x.role==="factory");
+ const args=Object.entries(s.fields).map(([name,type])=>name+": "+type).join(", ");
+ return '<section class="shape"><h3>结构 '+(i+1)+'　'+src(s.at)+'</h3><pre>'+esc('{ '+args+' }')+'</pre>'+
+  (direct.length?dim("直接构造 · "+direct.length)+locs(direct):'')+
+  (factories.length?dim("实参 → 工厂 · "+factories.length)+factories.map(x=>'<div class="via">'+
+   [x,...(x.via??[]),x.factory].map(loc=>src(loc)).join(' <span>→</span> ')+'</div>').join(''):'')+'</section>';
+}
+function branchEvidence(b,open){
+ const rows=[];
+ for(const [role,name] of [['type','类型声明'],['producer','构造位置'],['handler','显式比较']]){
+  const sites=b.sites.filter(s=>s.role===role);
+  if(sites.length)rows.push(field(name,locs(sites)));
+ }
+ for(const s of b.sites.filter(s=>s.role==='body'||s.role==='shared')){
+  rows.push(field(b.sites.some(x=>x.role==="handler")?'共享处理段':'实际处理段',esc(s.detail)+locs([s])));
+ }
+ if(open)return more("分支证据 · "+b.ref,box(rows),true);
+ const links=m.byEffect[b.ref].steps;
+ const note=links.length&&links.every(x=>x.dormant)?label('仅保留声明，宿主未调用'):'';
+ return more(b.ref, note+(b.detail?'<p>'+esc(b.detail)+'</p>':'')+
+   pill("e",b.ref,"分支详情")+" "+stepLinks(links)+box(rows));
+}
+function showEffect(r,ref){
+ const rev=m.byEffect[ref],b=r.branches.find(b=>b.ref===ref),single=!!b;
+ const subject=b?.detail?b:r;
+ let html=head('Effect / '+r.group+(single?' / 分支':''),ref,'',src(r.dispatch,r.dispatch.fn+' · L'+r.dispatch.line)+
+  (single?label(r.field+" = "+b.value):''));
+ html+=intro(subject.detail);
+ if(rev.steps.length&&rev.steps.every(s=>s.dormant))html+=label('当前宿主未调用');
+ const rows=[field(single?'分支能力':'能力',refs('c',subject.capabilities)),field(single?'分支后继':'主要后继',effects(subject.continuations))];
+ if(rev.continuedByBranch?.length)rows.push(field('前序分支',effects(rev.continuedByBranch)));
+ if(rev.continuedByOmission?.length)rows.push(field('省略参数的前序',rev.continuedByOmission.map(k=>omissionLink(get("e",k))).join("")));
+ if(b?.sources?.length)rows.push(field('分支源码',locs(b.sources)));
+ rows.push(field('技能步骤',stepLinks(rev.steps)),field('牌与模式',cardsModes(rev)));
+ if(rev.operations.length)rows.push(field('操作',refs('o',rev.operations)));
+ if(rev.continuedFrom.length)rows.push(field('前序 Effect',effects(rev.continuedFrom)));
+ rows.push(field('分派调用',r.dispatch.calls.map(c=>src(c,c.call)).join(' ')||blank));
+ html+=box(rows);
+ if(r.omitted&&!single){
+  const o=r.omitted;
+  html+='<section class="record" data-omitted><h3>省略 '+esc(r.field)+' 时</h3><p>'+esc(o.detail)+'</p>'+
+    box([field('省略时能力',refs('c',o.capabilities)),field('省略时后继',o.continuations.length?effects(o.continuations):dim('没有直接后继 Effect')),field('处理源码',locs(o.sources))])+'</section>';
+ }else if(r.omitted)html+=jump([omissionLink(r)]);
+ if(r.branches.length)html+=h('主分支 · '+r.field)+(single?pill('e',r.kind,'返回整个 '+r.kind):'')+r.branches.map(b=>pill('e',b.ref,b.value)).join('');
+ for(const b of r.branches.filter(b=>!single||b.ref===ref))html+=branchEvidence(b,single);
+ if(r.axes.length)html+=h('其他分支条件')+r.axes.map(a=>'<p>'+code(a.field)+'　'+esc(a.detail)+'</p>'+tags(a.values)+locs(a.sources)).join('');
+ html+=h('参数与源码');
+ const ids=b?.shapeIds??r.shapes.map((_,i)=>i+1);
+ const scope=single?"仅列能容纳本选择值的类型，构造位置按结构汇总。此值的直接证据见上方分支证据。":"按整个 "+r.kind+" 类型展开。";
+ html+=more('参数结构与精确构造 · '+ids.length,dim(scope+"参数省略 kind。构造证据不保证该路径在对局中可达。")+ids.map(n=>shapeEvidence(r.shapes[n-1],n-1)).join(""),ids.length<=3);
+ html+=more('按 kind 汇总的构造位置 · '+r.producers.length,locs(r.producers));
+ if(get("r","effect-"+r.kind))html+='<div class="jump">'+pill("r","effect-"+r.kind,"#229 同名 Effect 对照")+'</div>';
+ return html;
+}
+function showCap(r){
+ const u=m.byCapability[r.id],count=stepsByCap.get(r.id.toLowerCase())?.size;
+ let html=head('能力',r.meaning,'',code(r.id))+intro(r.boundary)+box([field('DSL 入口',lang(r.dsl)),field('Effect',effects(u.effects)),field('查询',refs('q',u.queries)),field('语言构件',lang(u.language))]);
+ if(count)html+='<div class="jump"><button class="pill" data-cap="'+esc(r.id)+'">按此能力查找 '+count+' 条资料</button>'+dim("资料中的标签表示需求")+'</div>';
+ if(u.branches?.length)html+=more('Effect 分支 · '+u.branches.length,effects(u.branches),u.branches.length<=12);
+ const paths=omitted.filter(e=>e.omitted.capabilities.includes(r.id));
+ if(paths.length)html+=h('省略参数的路径')+paths.map(omissionLink).join("");
+ const keys=demandsByCap.get(r.id);
+ if(keys)html+=more('关联的分句需求 · '+keys.length,refs('d',keys),keys.length<=6);
+ return html+h('技能步骤')+stepLinks(u.steps)+h('卡牌与模式')+cardsModes(u);
+}
+function showOther(k,id,r){
+ const items=[field('能力',r.capabilities?refs('c',r.capabilities):blank)];
+ if(r.effects)items.push(field('Effect',effects(r.effects)));
+ if(r.behaviour)items.push(field('实体编号',tags(r.ids)));
+ if(r.plans)items.push(field('计划',tags(r.plans)));
+ if(r.bounds)items.push(field('初始值',esc(r.initial)),field('取值范围',esc(r.bounds)));
+ if(r.useIndex!=null)items.push(field('用牌序号',esc(r.useIndex)));
+ if(k==='t')items.shift();
+ items.push(field('源码',locs(r.sources)));
+ return head(types[k],id,'',r.behaviour?code(r.behaviour):'')+'<p class="intro">'+esc(r.detail)+'</p>'+box(items);
+}
+const inclusion={included:"收录",reference:"参考",unlinked:"未关联武将编号"};
+const jump=links=>'<div class="jump">'+links.filter(Boolean).join('')+'</div>';
+const positions=ps=>ps.map(p=>p===0?"技能类型":"第 "+p+" 句").join("、");
+function showDemand(r){
+ const list=stepsByDemand.get(r.id.toLowerCase());
+ let html=head("资料版本 / 分句需求",r.id,"",label(r.uses.length+" 份资料"))+intro(r.detail);
+ html+=box([field("相关能力",refs("c",r.capabilities))]);
+ html+='<div class="jump"><button class="pill" data-demand="'+esc(r.id)+'">查找全部 '+r.uses.length+' 份资料</button></div>';
+ html+=h("分句位置")+dim("选中资料可定位到对应分句，命中技能类型或未确定分句时仅列线索。需求来自 #229 的标签，能力关联不代表主线已实现。");
+ const sample=r.uses.slice(0,12);
+ html+=box(sample.map(({line,positions:ps})=>{
+  const v=data.v[line-1];
+  return field("L"+line,pill("v",v.id,versionName(v),list.get(v.id),r.id)+" "+dim(positions(ps)));
+ }));
+ if(sample.length<r.uses.length)html+=dim("此处展示前 "+sample.length+" 份资料。使用上方查找按钮可查看全部结果。");
+ return html;
+}
+function showHints({needs,hints,wholeRule,facts,flags,clauseFactsLine}){
+ const names={suggested:"建议",unmapped:"待映射",review:"复核",withheld:"暂缓",detected:"检测记录"};
+ const rows=[];
+ if(wholeRule)rows.push(field("整条边界",esc(wholeRule.boundary)),field("整条构件",tags(wholeRule.components)));
+ if(needs.length)rows.push(field("需求位置",needs.map(n=>'<div>'+entry("d",n.tag)+' · '+esc(positions(n.positions))+'</div>').join("")));
+ for(const [i,hint] of hints.entries()){
+  const body=Object.entries(hint).filter(([,xs])=>xs.length).map(([k,xs])=>'<div>'+dim(names[k]||k)+' '+tags(xs)+'</div>').join("");
+  rows.push(field("第 "+(i+1)+" 句",body||dim("无建议")));
+ }
+ if(clauseFactsLine)rows.push(field("检测依据",sourceEvidence("tools/capability-map/clause-facts.jsonl#L"+clauseFactsLine)));
+ let html=rows.length?more("#229 条文记录",'<p>下列建议保留了草稿中的原子名称和复核意见。当前实现的能力及执行顺序请查技能页。</p>'+box(rows)):"";
+ if(facts){
+  const axes={trigger:"时机",condition:"条件",target:"目标",cost:"费用",state:"状态",choice:"选择",timing:"时序",atom:"原子"};
+  const table=Object.entries(facts).map(([k,labels])=>field(axes[k]||k,
+   labels.map(([tag,ps])=>'<div>'+code(k+"."+tag)+" · "+esc(positions(ps))+"</div>").join("")));
+  if(flags?.length)table.push(field("复核标记",tags(flags)));
+  html+=more("#229 八维证据",'<p>这些线索只用于定位条文。一个词可以出现在条件、费用或结果中，不能单独确定执行动作。</p>'+box(table));
+ }
+ return html;
+}
+function sourceEvidence(path){
+ const match=/^([^#?:\\]+)(?:#L([1-9]\d*)(?:-L([1-9]\d*))?)?$/.exec(path);
+ if(!draft||!match||match[1].split("/").some(part=>!part||part==="."||part===".."))return code(path);
+ const [,file,line,end]=match;
+ return src({file,line:Number(line),end:Number(end)},path,draft.commit);
+}
+function materialStatus(v){
+ const check=verification(v),verified=check==="已核";
+ const [name,note]=sources[v.provenance]??["依据未标明","尚未核对原文。"];
+ const title=v.path===null?"规则正文缺失":trail(["本次资料核验",check,name]);
+ const detail=v.path===null?"仅保留已核对的版本身份和来源。此处无法判断触发条件、操作顺序和所需能力。":
+  note+(verified?"已重新核对规则指纹与分句索引，两项均一致。":"");
+ return '<div class="'+(verified?'record':'detail')+'"><h3>'+esc(title)+'</h3><p>'+esc(detail)+'</p>'+
+   (v.note?'<p>'+esc(v.note)+'</p>':'')+
+   (v.unresolved?.length?'<p>尚不能确定动作的分句为 '+esc(positions(v.unresolved))+'。</p>':'')+
+   (v.evidence?.length?'<div class="trace">'+v.evidence.map(sourceEvidence).join('')+'</div>':'')+'</div>';
+}
+function showVersion(v,demand){
+ const path=pathOf(v), item=v.skill&&get("s",v.skill), program=byMaterial.get(v.id);
+ let html=head('资料版本 / '+trail([v.version,v.historical]),v.name,v.ownerName,
+   code("L"+v.line)+(item?label(item.pool==="isolated"?"隔离试验":"产品技能"):"")+label(status[v.status]||v.status)+label("修订 "+v.revision)+(v.derived?label("衍生"):""));
+ html+=jump([item&&pill('s',v.skill,'当前执行 · '+item.name),program&&pill('r',program.id,program.group==='offline'?'查看 #229 离线程序':'#229 程序对照')]);
+ html+=materialStatus(v);
+ if(path){
+  html+=h("资料解读")+dim("核验状态只针对版本资料，能力标签表示需求。"+(item?"实际执行请查当前技能。":"此版本没有关联当前运行时技能。"));
+  html+=box([field("时机与条件",esc(path.gate)),field("费用与次数",esc(path.cost)),field("目标",esc(path.target))]);
+  const match=demand&&v.draft?.needs.find(n=>n.tag.toLowerCase()===demand.toLowerCase());
+  if(match){
+   html+='<div class="record" data-match><h3>需求命中位置</h3>'+entry("d",match.tag)+" · "+esc(positions(match.positions))+
+    (match.positions.includes(0)?'<p>技能类型 '+tags(v.types)+'。类型线索没有对应的动作步骤。</p>':'')+'</div>';
+  }
+  html+=h((v.provenance==="draft"?"分句线索":"条文步骤")+" · "+v.clauses+" 句 · "+path.steps.length+(v.provenance==="draft"?" 条":" 步"));
+  let i=0;
+  for(let p=1;p<=v.clauses;p++){
+   if(v.unresolved?.includes(p)){
+    const needs=v.draft?.needs.filter(n=>n.positions.includes(p)).map(n=>n.tag);
+    html+='<section class="detail" data-unresolved="'+p+'"><h3>第 '+p+' 句 · 动作未确定</h3>'+
+     (needs?.length?'<p>仅有下列分句需求线索。</p>'+refs("d",needs):'<p>现有资料不足以确定该句的动作。</p>')+'</section>';
+   }
+   while(path.steps[i]?.p===p){
+    const step=path.steps[i++];
+    html+=stepNum('v',v.id,i)+'<div>'+
+      '<div class="cond">'+esc(trail(["第 "+p+" 句",step.cond]))+'</div><p>'+esc(step.op)+'</p>'+
+      (step.caps.length?refs("c",step.caps):label("无独立能力标签"))+
+      (step.reason?'<div class="reason">'+esc(step.reason)+'</div>':'')+'</div></div>';
+   }
+  }
+  if(v.draft)html+=showHints(v.draft);
+ }
+ if(item)html+=boundary(item);
+ const line=draft?src({file:"docs/unified/p0/versions.jsonl",line:v.line},"#229 · versions.jsonl L"+v.line,draft.commit):code("L"+v.line);
+ html+=h("资料来源")+box([field("来源行",line),field("技能页",code(v.page)),field("类型",tags(v.types)),field("收录情况",esc(inclusion[v.inclusion]||v.inclusion)),
+  ...(v.owner?[field("武将 ID",code(v.owner))]:[]),field("资料 ID",code(v.id)),field("规则指纹",code(v.ruleFingerprint)),...(v.path?[field("条文路径",code(v.path))]:[])]);
+ const related=versionsByName.get(v.name).filter(t=>t.id!==v.id);
+ if(related.length)html+=more("同名技能资料 · "+related.length,refs('v',related.map(t=>t.id)));
+ return html;
+}
+function draftEdges(edges){
+ return edges.map(edge=>{
+  const variants=edge.branches?.map(([id,k,v])=>k+" = "+v+" · "+id)??[edge.unique];
+  return '<div class="edge">'+entry("r","effect-"+edge.kind)+tags(variants)+'</div>';
+ }).join("")||blank;
+}
+function draftRule(t){
+ const d=t.dispatcher;
+ const rows=[field("时机",code(t.point))];
+ if(t.programKind)rows.push(field("程序类型",code(t.programKind)));
+ if(t.origin)rows.push(field("来源",src({file:t.origin},t.origin,draft.commit)));
+ if(d)rows.push(field("分派函数",src(d,d.function+" · L"+d.line,draft.commit)));
+ if(t.requiresSpent)rows.push(field("解锁来源",entry('s',t.requiresSpent)));
+ if(t.scope)rows.push(field("作用范围",esc(t.scope.role==="grant"?"派生技能":"来源技能")));
+ rows.push(field("原子",t.atoms.map(a=>'<div>'+code(a.atom)+' '+(a.effects||[]).map(e=>entry('r','effect-'+e)).join('')+'</div>').join("")),
+  field("执行 Effect",draftEdges(t.backend)),field("上下文",draftEdges(t.context)));
+ return h("草稿程序 · "+t.id)+box(rows)+more("查看程序记录",'<pre>'+esc(JSON.stringify(t,null,2))+'</pre>');
+}
+function showDraft(r){
+ const v=r.materialId&&get("v",r.materialId), skill=r.local&&get('s',r.local);
+ let html=head('#229 草稿 / '+draftKind[r.group],r.name,r.ownerName,code(r.id)+(r.revision?label("修订 "+r.revision):""));
+ html+=jump([skill&&pill('s',r.local,'当前执行 · '+skill.name),v&&pill('v',v.id,'资料版本 · '+v.version),r.group==='handler'&&get('e',r.kind)&&pill('e',r.kind,'当前同名 Effect')]);
+ html+='<div class="detail"><h3>参考提交 · '+esc(draft.commit.slice(0,10))+'</h3><p>以下程序与评估来自 #229 草稿。'+
+   (r.group==='offline'?'此程序仅离线编译，未关联当前产品技能。':'同名技能、Effect 或分支可能采用不同的参数与执行方式。')+'</p></div>';
+ if(r.group==="handler"){
+  const list=refByEffect.get(r.kind)??[];
+  if(list.length)html+=h("关联程序 · "+list.length)+refs("r",list.map(x=>x.id));
+  html+=h("草稿结构 · "+r.shapes.length);
+  for(const [i,shape] of r.shapes.entries()){
+   html+=more((i+1)+" · "+shape.id,box([field("必填",tags(shape.required)),field("可选",tags(shape.optional)),
+     field("选择条件",tags(shape.branches.map(([k,v])=>k+" = "+v)))]),r.shapes.length<=3);
+  }
+  return html;
+ }
+ if(r.boundary||r.assessment)html+=box([field("草稿评估",esc(assessment[r.assessment]||r.assessment)),field("草稿边界",esc(r.boundary))]);
+ if(r.materialId)html+=more("版本与指纹",box([field("运行时键",code(r.runtimeKey??r.skillKey)),field("资料 ID",code(r.materialId)),field("规则指纹",code(r.ruleFingerprint))]));
+ for(const rule of r.rules)html+=draftRule(rule);
+ return html;
+}
+function section(k,id,r,demand){
+ switch(k){
+  case 'h':return showHero(r);
+  case 's':return showSkill(r);
+  case 'c':return showCap(r);
+  case 'd':return showDemand(r);
+  case 'e':return showEffect(r,id);
+  case 'v':return showVersion(r,demand);
+  case 'r':return showDraft(r);
+  default:return showOther(k,id,r);
+ }
+}
+function scopeOptions(k){
+ if(k==='e')return {"":"按 Effect 查找 · "+idx.e.size,"branches":"按分支查找 · "+branchIndex.size,...(omitted.length?{omitted:"省略选择参数 · "+omitted.length}:{})};
+ if(k==='s'||k==='h')return {"":k==='h'?'全部武将':'全部技能',product:"五人身份局",base:"基础版本",extension:"扩展版本",learned:k==='s'?"派生技能":"含独有派生",lab:"实验桌额外实现",isolated:"隔离试验",...(k==='s'?{boundary:"已标注行为边界"}:{})};
+ if(k==='v')return {"":"全部版本",verified:"资料已核",pending:"资料待核",missing:"缺少规则正文",unresolved:"含未确定分句",untagged:"含无独立能力标签的步骤",linked:"已关联当前技能",product:"产品技能",isolated:"隔离试验",offline:"#229 离线程序",unbound:"#229 未绑定程序",history:"历史版本",derived:"衍生技能",ready:"已整理分句",
+  ...Object.fromEntries(Object.entries(sources).map(([key,[name]])=>["source-"+key,"来源 · "+name]))};
+ if(k==='r')return {"":"全部草稿记录",...draftKind};
+ return {};
+}
+function inside(r,scope){
+ if(!scope)return true;
+ if(view==='e')return scope!=="omitted"||!!r.omitted;
+ if(view==='v'){
+  if(scope==='verified')return verification(r)==='已核';
+  if(scope==='pending')return verification(r)==='待核';
+  if(scope==='unresolved')return !!r.unresolved?.length;
+  if(scope==='untagged')return pathOf(r)?.steps.some(t=>!t.caps.length);
+  if(scope.startsWith('source-'))return r.path!==null&&r.provenance===scope.slice(7);
+  if(scope==='linked')return !!r.skill;
+  if(scope==='product')return !!r.skill&&get("s",r.skill)?.pool!=="isolated";
+  if(scope==='isolated')return !!r.skill&&get("s",r.skill)?.pool==="isolated";
+  if(scope==='derived')return r.derived;
+  if(scope==='history')return !!r.historical;
+  if(scope==='missing')return !pathOf(r);
+  if(scope==='ready')return !!pathOf(r);
+  return r.status===scope;
+ }
+ if(view==='r')return r.group===scope;
+ if(scope==='product')return ['base','extension'].includes(r.pool);
+ if(scope==='lab')return ['trial','probe'].includes(r.pool);
+ if(scope==='learned')return view==='s'?r.acquired:r.acquired.length;
+ if(scope==='boundary')return !!r.boundary;
+ return r.pool===scope;
+}
+function filter(reveal=false){
+ const term=$("filter").value.trim().toLowerCase(),scope=$("scope").value, words=term.split(/\s+/);
+ const field=view==="v"&&/^(能力|需求)\s*[=＝]\s*(.*)$/.exec(term);
+ const demand=field&&field[1]==="需求"?field[2]:null;
+ const matching=field?(demand!==null?stepsByDemand:stepsByCap).get(field[2])??new Map():null;
+ const byBranch=view==="e"&&scope==="branches",index=byBranch?branchIndex:idx[view],selected=byBranch?activeRef:active;
+ const exact=view==="e"||view==="d"||view==="c"?[...index.keys()].find(k=>k.toLowerCase()===term):null;
+ const exactBranch=view==="e"&&!byBranch&&[...branchIndex.values()].find(b=>b.id.toLowerCase()===term);
+ const candidates=[...index.values()].filter(({r,id,search})=>{
+  if(!inside(r,scope))return false;
+  if(matching)return matching.has(r.id);
+  if(view==="v"&&/^l\d+$/.test(term))return r.line===Number(term.slice(1));
+  if(exact)return exact===id;
+  if(exactBranch)return exactBranch.r.kind===id;
+  return words.every(t=>search.includes(t));
+ });
+ const chunk=view==="v"?80:Math.max(candidates.length,1);
+ const pages=Math.ceil(candidates.length/chunk);
+ const pos=reveal&&activeKind===view?candidates.findIndex(x=>x.id===selected):-1;
+ pageNumber=pos>=0?Math.floor(pos/chunk):Math.max(0,Math.min(pageNumber,pages-1));
+ $("count").textContent=candidates.length+' / '+index.size+' 条';
+ $("pager").hidden=pages<=1;
+ $("page").textContent=(pageNumber+1)+' / '+pages;
+ $("prev").disabled=pageNumber===0;
+ $("next").disabled=pageNumber+1>=pages;
+ $("list").innerHTML=candidates.slice(pageNumber*chunk,(pageNumber+1)*chunk).map(({r,id,name,sub})=>{
+  const dest=view==='e'&&!byBranch?(r.branches.find(b=>b.ref.toLowerCase()===term)?.ref??id):id;
+  const badge=view==='v'?(r.skill?(get('s',r.skill)?.pool==='isolated'?'隔离试验':'产品技能'):r.offline?'离线程序':!pathOf(r)?'缺正文':'L'+r.line):view==='r'?draftKind[r.group]:
+   ['s','h'].includes(view)?(view==='s'&&r.acquired?'派生 · ':'')+pool[r.pool]:'';
+  const current=activeKind===view&&selected===id;
+  const steps=matching?.get(id);
+  const matched=demand&&r.draft?.needs.find(n=>n.tag.toLowerCase()===demand);
+  const href=url(view,dest,steps,matched?.tag)+(view==="e"&&scope==="omitted"?"?omit=1":"");
+  return '<a '+(current?'class="active" aria-current="page" ':'')+'href="'+esc(href)+'">'+(badge?'<span class="pool">'+esc(badge)+'</span>':'')+'<b>'+esc(name)+'</b><small>'+esc(sub)+(matched?' · '+esc(positions(matched.positions)):'')+(steps?.length?' · 第 '+steps.join('、')+' 步':'')+'</small></a>';
+ }).join('')||'<div class="empty">当前范围没有匹配项。请切换类别或清空搜索。</div>';
+ $("list").scrollTop=0;
+ return pos>=0;
+}
+function tab(k,clear){
+ if(view!==k||clear){
+  $("scope").replaceChildren(...Object.entries(scopeOptions(k)).map(([value,name])=>new Option(name,value)));
+  $("filter").value="";
+  pageNumber=0;
+ }
+ view=k;
+ $("tabs").innerHTML=Object.entries(types).map(([key,value])=>'<button data-kind="'+key+'" aria-pressed="'+(view===key)+'">'+value+'</button>').join("");
+ $("scope").hidden=!$("scope").options.length;
+ $("filter").placeholder=({s:"搜索武将、技能、编号或 Effect",e:"搜索分支，如 privateCompare.peer",c:"搜索能力名称或英文键",v:"武将、技能、版本、条文或能力",r:"武将、程序编号、原子或 Effect"}[k]||'搜索'+types[k]);
+ filter(true);
+}
+function browsing(on){
+ document.body.classList.toggle("browsing",on);
+ $("choose").textContent=on?"返回":"查找";
+ $("choose").setAttribute("aria-expanded",String(on));
+}
+function go(){
+ const initial=idx.s.has('msgs-13676-classic/sk-13704')?'msgs-13676-classic/sk-13704':m.skills[0].id;
+ const [hash,params]=location.hash.slice(1).split("?");
+ const query=new URLSearchParams(params),demand=query.get("demand");
+ const steps=(query.get('step')||'').split(',').map(Number).filter(i=>Number.isSafeInteger(i)&&i>0);
+ let [kind,...rest]=hash.split("/");
+ if(!Object.hasOwn(types,kind))kind="s";
+ let id;
+ try{id=decodeURIComponent(rest.join('/'))}catch{id=""}
+ let key=kind==="e"?id.split(".")[0]:id;
+ if(!idx[kind].has(key)||(kind==="e"&&!Object.hasOwn(m.byEffect,id))){kind="s";id=key=initial}
+ active=key;activeRef=id;activeKind=kind;
+ const item=get(kind,key);
+ if(kind!==view||!filter(true))tab(kind,true);
+ browsing(false);
+ const tests=m.evidence?.tests!=null?m.evidence.tests+" 个通过用例":"未载入 JUnit 测试报告";
+ $("detail").innerHTML=section(kind,id,item,demand)+'<div class="note">OpenSha　·　'+code(commit.slice(0,10))+'　·　'+esc(tests)+'<br>技能名后的数字为步骤号。† 表示宿主未调用的辅助路径。执行步骤可能中止或重入。<br>本页可离线查阅。标有 ↗ 的源码与测试链接指向 GitHub，按 / 可搜索。</div>';
+ document.title=(kind==="e"?id:item.name||item.meaning||id)+' · OpenSha P0';
+ const listed=$("list").querySelector(".active");
+ if(listed)$("list").scrollTop=Math.max(0,listed.offsetTop-$("list").offsetTop-$("list").clientHeight*.28);
+ if(kind==='s'||kind==='v')for(const i of steps)$("detail").querySelector('[data-step="'+i+'"]')?.classList.add('flash');
+ if(kind==="e"&&query.has("omit"))$("detail").querySelector("[data-omitted]")?.classList.add("flash");
+ if(kind==="v"&&demand){
+  const match=item.draft?.needs.find(n=>n.tag.toLowerCase()===demand.toLowerCase());
+  for(const p of match?.positions??[])$("detail").querySelector(p?'[data-unresolved="'+p+'"]':'[data-match]')?.classList.add("flash");
+ }
+ const first=$("detail").querySelector(".flash");
+ if(first)first.scrollIntoView({block:"center"});else window.scrollTo(0,0);
+}
+$("filter").oninput=$("scope").onchange=()=>{pageNumber=0;filter()};
+$("prev").onclick=()=>{pageNumber--;filter()};
+$("next").onclick=()=>{pageNumber++;filter()};
+$("reset").onclick=()=>tab(view,true);
+$("tabs").onclick=e=>{if(e.target.dataset.kind)tab(e.target.dataset.kind,true)};
+$("choose").onclick=()=>browsing(!document.body.classList.contains("browsing"));
+$("detail").addEventListener("click",e=>{
+ const {cap,demand}=e.target.closest("button")?.dataset??{};
+ if((cap||demand)&&materials){
+  tab('v',true);$("filter").value=cap?'能力='+cap:'需求='+demand;pageNumber=0;filter();
+  if(window.innerWidth<=680)browsing(true);
+  $("filter").focus();
+ }
+});
+$("list").addEventListener("click",e=>{if(e.target.closest("a")?.hash===location.hash)go()});
+window.addEventListener("hashchange",go);
+document.addEventListener("keydown",e=>{
+ if(e.key==="/"&&e.target!==$("filter")){e.preventDefault();if(window.innerWidth<=680)browsing(true);$("filter").focus()}
+ if(e.key==="Enter"&&e.target===$("filter"))$("list").querySelector("a")?.click();
+ if(e.key==="Escape"){tab(view,true);$("filter").blur();browsing(false)}
+});
+$("save").onclick=()=>{
+ const url=URL.createObjectURL(new Blob([JSON.stringify(m,null,2)+"\n"],{type:"application/json;charset=utf-8"}));
+ const a=document.createElement("a");a.href=url;a.download="OpenSha-P0.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),2500);
+};
+tab("s",true);go();
+</script>
+</html>
