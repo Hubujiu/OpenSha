@@ -66,3 +66,40 @@ test('historical slots are stable and new qualified rows append after the old pr
     {skills:['msgs-990001-classic/sk-1']},{skills:[v+'/sk-1"\n#eval 1']}])
     assert.throws(()=>profileRows(plus({...profile,...patch}),historicalPilotOrder));
 });
+
+test('every catalog credential is bound to a current owner, skill, mode, revision and text fingerprint',async()=>{
+  const {catalogSource,admitCatalog}=await import('../engine/skill-dsl/catalog.ts');
+  const {sourceReferences,sourceSnapshot}=await import('./compile-roster.mjs');
+  const {heroes}=JSON.parse(catalogSource);
+  const snapshot=sourceSnapshot(),byId=new Map(snapshot.skills.map(s=>[s.id,s]));
+  const seen=new Set();
+  for(const h of heroes){
+    const input={version:3,heroes:[h]},receipt=admitCatalog(JSON.stringify(input));
+    for(const [i,s] of h.skills.entries()){
+      const r=s.reference,source=byId.get(r.material);
+      assert(source&&!source.historical&&!source.derived&&!seen.has(r.material));
+      seen.add(r.material);
+      assert.equal(r.generalPageId,source.generalSource.pageId);
+      assert.equal(r.generalRevision,source.generalSource.revisionId);
+      assert.equal(r.skillPageId,source.source.pageId);
+      assert.equal(r.skillRevision,source.source.revisionId);
+      assert.equal(r.mode,source.version);
+      assert.equal(r.ruleFingerprint,source.ruleFingerprint);
+      assert.deepEqual(r.types,source.types);
+      assert.deepEqual(receipt.heroes[0].skills[i].reference,r);
+      assert(Object.isFrozen(receipt.heroes[0].skills[i].reference.types));
+      for(const patch of [null,{generalPageId:r.generalPageId+1},{generalRevision:r.generalRevision+1},
+        {skillPageId:r.skillPageId+1},{skillRevision:r.skillRevision-1},{mode:'国战'},
+        {ruleFingerprint:'0'.repeat(64)},{types:[]},{material:r.material+'legacy'}]){
+        if(patch)s.reference={...r,...patch};
+        else delete s.reference;
+        assert.throws(()=>admitCatalog(JSON.stringify(input)),/altered version/);
+        s.reference=r;
+      }
+    }
+  }
+  assert.equal(seen.size,133);
+  const old=structuredClone(heroCatalog),p=old.find(r=>r.general.revision);
+  p.general.revision--;
+  assert.throws(()=>sourceReferences(old,snapshot),/Stale general source/);
+});

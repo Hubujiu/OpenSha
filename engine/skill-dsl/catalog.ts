@@ -1,3 +1,4 @@
+import {skillReferences} from "../../content/compiled/skill-references.ts";
 import {skillRefunds} from "../../content/skill-refunds.ts";
 import {compileRefunds,refundOperations} from "./refunds.ts";
 import type {RefundProgram} from "./refunds.ts";
@@ -93,12 +94,14 @@ import {compileSkillLibrary} from "./library.ts";
 import {freezeData,invalid,list,object,plainData,text} from "./data.ts";
 
 type SourceProgram=Readonly<{kind:"rule"|"library"|"query"|"action"|"event"|"history"|"challenge"|"intercept"|"transfer"|"set"|"offer"|"field"|"gift"|"reaction"|"reserve"|"progress"|"staged"|"strike"|"decision"|"sequence"|"collection"|"phaseCost"|"claim"|"suit"|"judgment"|"delay"|"stock"|"counter"|"refund";data:unknown}>;
-type SourceSkill=Readonly<{key:string;source:SkillBinding["source"];programs:readonly SourceProgram[]}>;
+type Reference=Readonly<{material:string;mode:string;generalPageId:number;generalRevision:number;
+  skillPageId:number;skillRevision:number;types:readonly string[];ruleFingerprint:string}>;
+type SourceSkill=Readonly<{key:string;reference:Reference;source:SkillBinding["source"];programs:readonly SourceProgram[]}>;
 type SourceHero=Readonly<{versionKey:string;profile:General;skills:readonly SourceSkill[]}>;
 type Executable=Rule|RefundProgram|CounterProgram|StockProgram|DelayProgram|JudgmentProgram|SuitProgram|ClaimProgram|PhaseProgram|CollectionProgram|SequenceProgram|DecisionProgram|StrikeProgram|StagedProgram|ProgressProgram|ReserveProgram|ReactionProgram|GiftProgram|FieldProgram|Offer|SetProgram|TransferPlan|Intercept|ChallengeProgram|HistoryProgram|ActionProgram|CompiledEvent|typeof compiledQueries[number];
 type CheckedProgram=Readonly<{kind:SourceProgram["kind"];executable:Executable;capabilities:readonly string[]}>;
 type CheckedHero=Readonly<{versionKey:string;profile:General;skills:readonly Readonly<{
-  key:string;programs:readonly CheckedProgram[];
+  key:string;reference:Reference;programs:readonly CheckedProgram[];
 }>[]}>;
 export type CatalogAdmission=Readonly<{
   scope:"installed-identity-pool";heroes:readonly CheckedHero[];capabilities:readonly string[];
@@ -140,6 +143,24 @@ for(const [kind,source,book] of [
   for(const row of book)installed.set(row.id,row);
 }
 
+// The reference records the observed skill text. The installed program,
+// including historical scope restrictions, remains separately checked.
+const references=new Map<string,Reference>(skillReferences);
+if(references.size!==skillReferences.length||
+    references.size!==heroSkillBindings.reduce((n,h)=>n+h.skills.length,0))invalid("skill reference coverage");
+function referenceFor(version:string,key:string,pin:number|null){
+  const id=key.includes("/sk-")?key:version+"/"+key;
+  const r=references.get(id);
+  if(!r||r.mode!=="经典"||version!=="msgs-"+r.generalPageId+"-classic"||
+    pin!==null&&pin!==r.generalRevision||
+    key.includes("/sk-")&&key!==version+"/sk-"+r.skillPageId||
+    r.material!=="biligame-msgs:skill:"+r.skillPageId+":"+r.generalPageId+":"+encodeURIComponent(r.mode)||
+    !Number.isSafeInteger(r.generalRevision)||!Number.isSafeInteger(r.skillRevision)||
+    r.generalRevision<1||r.skillRevision<1||!r.types.length||!/^[0-9a-f]{64}$/.test(r.ruleFingerprint))
+    invalid("mismatched skill reference "+id);
+  return r;
+}
+
 function sourceFor(row:HeroSkillBinding,skill:SkillBinding):SourceSkill {
   const {versionKey}=row,{key,source,dslRuleIds:ids}=skill;
   if(skill.implementation!=="dsl"||!ids.length)invalid("incomplete skill "+key);
@@ -158,7 +179,7 @@ function sourceFor(row:HeroSkillBinding,skill:SkillBinding):SourceSkill {
     else if(formats[i]===1)programs.push({kind:"rule",data:rules.find(r=>r.id===id)??invalid("missing rule")});
     else invalid("schema");
   });
-  return {key,source,programs};
+  return {key,source,reference:referenceFor(versionKey,key,source.revision),programs};
 }
 
 const complete=heroSkillBindings.filter(row=>row.executableDslComplete);
@@ -264,7 +285,7 @@ export function admitCatalog(source:string,requireAll=false):CatalogAdmission{
           p.capabilities.some(id=>!atomicCapabilities.some(a=>a.id===id)))invalid("duplicate or unregistered program");
         ids.add(p.executable.id);
       }
-      return {key,programs:checked};
+      return {key,reference:known.skills[index].reference,programs:checked};
     });
     if(!same(skills.map(s=>s.key),known.profile.skills))invalid("skill identity");
     return {versionKey,profile:known.profile,skills};
