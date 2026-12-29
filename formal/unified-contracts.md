@@ -36,14 +36,45 @@ behavior, or all interactions among legacy native hero implementations. A
 well-typed composition can still encode the wrong intended skill. Such content
 must not be promoted merely because the generic invariant theorem exists.
 
+## Concrete host and immediate settlement
+
+`OpenSha.UnifiedHost.interpret` executes the lowered plans on the concrete
+`Ruleset.Arena.Board`. For any library, title function, view of that board,
+signal, key and source operation, `compatible` equates the complete board and
+the ordered child signals with the independent Arena operation. The
+`eval_compatible`, `dispatch_compatible` and `all_windows` theorems preserve
+the interactive process, including nested dispatches and both replies.
+`primitives_safe` discharges the host premise for `Arena.Safe n m`.
+`program_safe` carries the invariant through the entire tree.
+`replies_safe` covers arbitrary input lists and bounds the sum of the serial
+and the remaining height by the initial height. These statements concern this
+board and its semantics. Production TS uses richer state and separate ledgers.
+
+`UnifiedTransfer.exact` proves that projecting a lowered plan gives
+`Transfer.exactResult` on every public view, including missing seats, empty
+stock, already claimed cards and duplicate marks. `deferred_iff` fixes the
+boundary at which nested resolution takes responsibility.
+`Ruleset.Replay.expected_exact` links the executable replay check to that
+specification. The live bus computes a second prediction from the authored
+operation. It compares the complete immediate public result before post-effect
+callbacks run. A fork replaces the pending frame on its own stack, leaving the
+parent and all siblings intact. Damage and lethal debits can open windows
+whose final outcomes require the separate ledgers.
+
 ## Independent runtime comparisons
 
 Run:
 
 ```sh
-node tools/verify-unified-dsl.mjs
+node tools/verify-unified-dsl.mjs --check
 node tools/verify-unified-tla.mjs
 ```
+
+After comparing every response, the driver checks each domain's ordered
+input and result digest and the number of accepted and rejected inputs
+against [the reviewed corpus](../docs/unified/observations.json). For an
+intentional update use `--write` and inspect the per-domain changes. The
+same comparison with Lean is required for both modes.
 
 The first command builds the Lean modules and runs the independent JSON
 reference in `UnifiedChecks.lean`. It compares the actual TypeScript
