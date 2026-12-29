@@ -1,3 +1,4 @@
+import {routeFiles} from './routes.mjs';
 import {concepts} from './concepts.mjs';
 import {digest} from './build.mjs';
 import {distinct} from './shared.mjs';
@@ -28,6 +29,7 @@ const keyList=(m,keys)=>list(keys.map(k=>named(m.profiles,k)));
 function overview(m){
   const s=m.summary,t=s.materials,a=s.installed.classifications;
   return doc([...header('P0 · 技能与 Effect 能力映射'),
+    '[逐版本执行证据与能力缺口](gaps.md)列出全部版本、分句、程序入口与结构依据。',
     '从武将版本、技能键或分句需求出发，可以查到对应操作、队列结构和执行位置。反查时先看具体规则或子步骤，再看同类能力。用同一个词描述两个动作，不能据此断定它们能互换。',
     table(['范围','本次结果','证据边界'],[
       ['[技能](skills.md)',s.productHeroes+' 个产品版本，'+s.productInitialSkills+' 个初始绑定。连同实验台和衍生能力共 '+s.knownSkillKeys+' 个键、'+s.profiles+' 条持有者记录',s.unresolvedSkillMappings+' 个未定位映射，'+s.inline+' 个无直接队列构造的技能另列同步结果'],
@@ -171,6 +173,6 @@ function materialPage(m){
 }
 
 export function documents(map){
-  return {'README.md':overview(map),'skills.md':skillPage(map),'effects.md':effectPage(map),
+  return {...routeFiles(map),'README.md':overview(map),'skills.md':skillPage(map),'effects.md':effectPage(map),
     'operations.md':operationPage(map),'contexts.md':contextsPage(map),'materials.md':materialPage(map)};
 }

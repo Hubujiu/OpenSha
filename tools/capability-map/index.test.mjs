@@ -254,3 +254,38 @@ test('inert JSON cannot close its script block and only the local viewer is exec
   const source=page.match(/<script>([\s\S]*?)<\/script>/)[1];
   assert(page.includes("script-src 'sha256-"+createHash('sha256').update(source).digest('base64')+"'"));
 });
+
+test('version routes preserve ownership, status and rule-specific shape evidence',()=>{
+  const files=documents(m);
+  const read=name=>files[name+'.jsonl'].trim().split('\n').map(line=>JSON.parse(line));
+  const versions=read('versions'),generals=read('generals'),gaps=read('gaps');
+  assert.equal(generals.length,697);
+  assert.equal(new Set(generals.flatMap(g=>g.versions)).size,2614);
+  assert.equal(versions.length,2648);
+  assert.equal(gaps.filter(g=>g.evidence==='gap').length,52);
+  assert.equal(new Set(gaps.flatMap(g=>g.versions.map(v=>v.id))).size,352);
+  for(const v of versions){
+    if(v.status==='installed')assert.deepEqual(v.rules.map(r=>r.id),v.binding.ruleIds);
+    else if(v.status==='offline')assert(v.rules.length&&v.rules.every(r=>!r.dispatcher));
+    else assert.deepEqual(v.rules,[]);
+    for(const rule of v.rules)for(const edge of [...rule.backend,...rule.context]){
+      assert(edge.unique||edge.branches?.length,edge.kind);
+      const effect=m.effects.find(e=>e.kind===edge.kind);
+      for(const [shape,field,value] of edge.branches??[]){
+        assert(effect.shapes.find(s=>s.id===shape).branches.some(b=>b.field===field&&b.value===value&&
+          b.rules?.some(r=>r.key===rule.key&&r.id===rule.id)));
+      }
+    }
+  }
+  const variants=lookup(m,'route','1168@20127');
+  assert.equal(variants.length,2);
+  const ghost=variants.find(v=>v.binding);
+  assert.equal(ghost.rules[0].dispatcher.function,'querySkills');
+  assert(ghost.handlers.some(h=>h.kind==='replaceJudge'));
+  const unknown=one('route','16786@37845');
+  assert.equal(unknown.status,'source-unavailable');
+  assert.deepEqual(unknown.candidates,[]);
+  const parallel=lookup(m,'route','鬼才').find(v=>!v.binding&&v.comparisons.length);
+  assert(parallel.comparisons.every(c=>c.ruleFingerprint===parallel.ruleFingerprint&&c.binding));
+  assert.deepEqual(parallel.rules,[]);
+});

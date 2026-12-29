@@ -1,11 +1,13 @@
+import {expandRoutes} from './routes.mjs';
 // Exact selectors never choose among homonyms. Return all matching versions,
 // including source-only versions and alternative owners of a runtime key.
-export const selectors=['skill','hero','rule','effect','operation','material','tag','concept','card','mode','domain'];
+export const selectors=['route','skill','hero','rule','effect','operation','material','tag','concept','card','mode','domain'];
 
 export function lookup(m,selector,value){
   if(!selectors.includes(selector)||!value?.trim())throw Error('Expected a selector and a nonempty value');
   const is=(...names)=>names.some(n=>n!=null&&String(n)===value);
   switch(selector){
+    case 'route':return expandRoutes(m,value);
     case 'skill':{
       const matches=m.profiles.filter(p=>is(p.id,p.title,p.key,p.product?.qualifiedKey));
       return m.skills.filter(s=>matches.some(p=>p.key===s.key)).map(s=>({
