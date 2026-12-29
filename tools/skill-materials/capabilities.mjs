@@ -6,6 +6,8 @@ import {resolve} from 'node:path';
 import {atomicContract} from '../../engine/atomic/commands.ts';
 import {atomicCapabilities} from '../../engine/atomic/registry.ts';
 import {eventChoice,startEvent} from '../../engine/atomic/events.ts';
+import {identity} from '../../standard/identity.ts';
+import {unifiedIdentity} from '../../standard/unified-identity.ts';
 import {vocabulary} from './evidence.mjs';
 import {verifySnapshot} from './verify.mjs';
 
@@ -125,11 +127,11 @@ function checkPopulation(witnesses){
   for(const {atoms,point,rule,key} of witnesses){
     if(point!=='prepare'||!atoms.some(a=>a.operation==='arrangeTop'&&a.reads.includes('livingSeats')))
       throw Error('Missing population observation');
-    for(let living=1;living<=8;living++){
-      const players=Array.from({length:8},(_,seat)=>({
+    for(const scenario of [identity(8),unifiedIdentity()])for(let living=1;living<=scenario.seats.length;living++){
+      const players=Array.from(scenario.seats,(_,seat)=>({
         seat,life:seat>=living?'dead':seat===1?'dying':'alive',general:{skills:seat?[]:[key]},
       }));
-      const g={players,stack:[]};
+      const g={scenario,players,stack:[]};
       startEvent(g,{actor:0,id:rule});
       const choice=g.stack.pop();
       if(choice?.kind!=='eventChoice')throw Error('Missing population choice');
