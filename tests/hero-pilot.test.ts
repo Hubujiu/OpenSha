@@ -1,3 +1,4 @@
+import {yieldBetweenActions} from "./yield.ts";
 import {expect,test} from "nsh/test";
 import {assertPilotRosterContract} from "./pilot-roster-contract.ts";
 import {encode,legalActions,newMatch,perspective,restore,submit,trySubmit} from "../engine/index.ts";
@@ -51,8 +52,9 @@ test("[sk-4744] 王濬 · 筑舰 hidden selection, cancellation, retry and mid-c
   expect(testQueue.take()).toBe(undefined);
 });
 
-test("[sk-4745] 王濬 · 断索 clears only the selected link before fire on a real chain",()=>{
+test("[sk-4745] 王濬 · 断索 clears only the selected link before fire on a real chain",async()=>{
   const m=toStep(142);
+  await yieldBetweenActions();
   expect(pilotDecision(m.state)).toMatchObject({type:"activate",name:cut.key});
   const done=step(step(step(m)));
   expect(done.state.players.slice(0,2).map(p=>[p.linked,p.hp])).toEqual([[false,2],[true,3]]);
@@ -81,11 +83,12 @@ test("pilot identity rejects forged or unbound loadouts and unsigned saves",()=>
   expect(()=>restore(mode,encode(newMatch(identity(5),0)))).toThrow();
 });
 
-test("pilot native subscription is addressable by exact DSL key only",()=>{
+test("pilot native subscription is addressable by exact DSL key only",async()=>{
   const make=(key:string)=>pilotIdentity(5,wangJun.versionKey,definePack([{
     id:90010,title:"测试",bindTo:{skill:{name:key}},point:"主动发动",body:actOn({draw:{who:"owner",n:1}}),
   }]));
   for(const key of [build.key,"筑舰","msgs-4743-alt/sk-4744"]){
+    await yieldBetweenActions();
     let m=newMatch(make(key),0);
     while(m.state.revision<39)m=step(m);
     const a=legalActions(m.state).find(x=>x.type==="activate" && x.name==="rule#90010");

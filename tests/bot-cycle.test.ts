@@ -1,3 +1,4 @@
+import {yieldBetweenActions} from "./yield.ts";
 import {expect,test} from "nsh/test";
 import {act,chooseBotAction,createGame,perspective,legalActions} from "../engine/index.ts";
 import {laboratory} from "../standard/lab.ts";
@@ -46,9 +47,11 @@ test("Seed 500 can finish a defensive endgame with two repeatable healing abilit
   expect(g.result===null).toBe(false);
 });
 
-test("Seed 2283 can replace an early weapon through a long recovery duel",()=>{
+test("Seed 2283 can replace an early weapon through a long recovery duel",async()=>{
   let g=createGame(laboratory(["张昭张纮","孟获","许褚","许攸","贾诩","孙坚"],{captain:0}),2283);
-  while(g.result===null && g.revision<1800)
+  while(g.result===null && g.revision<1800){
     g=act(g,chooseBotAction(perspective(g,g.prompt!.actor)));
+    if(g.revision%64===0)await yieldBetweenActions();
+  }
   expect(g.result===null).toBe(false);
 });

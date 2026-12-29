@@ -1,3 +1,4 @@
+import {yieldBetweenActions} from "./yield.ts";
 import {expect,test} from "nsh/test";
 import {bench,fixture,hurt,activate,pickSeat,pickCard} from "./lab.ts";
 import {can,choose,end,equip,play,run,take} from "./position.ts";
@@ -258,7 +259,7 @@ test("[drlt_zhiti] 止啼 recognizes the defending winner of a sealed comparison
   }
 });
 
-test("[drlt_zhiti] 止啼 seed 51 leaves the zero-limit 连营 draw available but the bot ends its discard",()=>{
+test("[drlt_zhiti] 止啼 seed 51 leaves the zero-limit 连营 draw available but the bot ends its discard",async()=>{
   let g=createGame(laboratory([commander,"陆逊","貂蝉","伊籍","诸葛亮·神"],{captain:0}),51);
   let tested=false;
   while(g.result===null && g.revision<1200){
@@ -270,6 +271,7 @@ test("[drlt_zhiti] 止啼 seed 51 leaves the zero-limit 连营 draw available bu
       expect(a).toMatchObject({type:"choose",index:1});
     }
     g=act(g,a);
+    if(g.revision%64===0)await yieldBetweenActions();
   }
   expect(tested).toBe(true);
   expect(g.result===null).toBe(false);
