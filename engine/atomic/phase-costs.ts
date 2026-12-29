@@ -2,7 +2,7 @@ import type {Game,Player} from "../model.ts";
 import type {PhaseExchange,PhaseProgram,Settlement} from "../skill-dsl/phase-costs.ts";
 import {exchangeFor,settlementFor,phaseById,printedPhase,selectedPrices,costs,
   phaseSubset,nextOpponent,healthThreshold} from "../skill-dsl/phase-book.ts";
-import {owner,publish,ballot} from "../abilities/pilot-contract.ts";
+import {owner,publish,ballot} from "./active-skill.ts";
 import {targetOption} from "../abilities/jobs.ts";
 import {prohibits} from "./queries.ts";
 import {publicName} from "../rules.ts";

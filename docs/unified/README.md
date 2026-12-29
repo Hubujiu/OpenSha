@@ -38,6 +38,8 @@ flowchart TD
 
 张飞的咆哮现由精确技能绑定的 `@unlimitedUse` 规则表达。通用额度组合器用 `null`（Lean 为 `Option.none`）表示真正无上限；有限的 `set`、`ceiling`、`fix` 可以收紧额度，强禁止仍优先，不能用 65535 充当无穷。原有次数、费用、司敌、武器被支付、技能获得/归还和训练场景均有回归；菜单与独立内核使用同一含义的额度与扣费模式。
 
+[原子命令](atomic-commands.md)把可排程的操作和立即支付分开。进入系统前检查参数和来源，实际移牌时重新检查当前区域、角色和已支付状态。静态库存追踪这些命令到构造、分派和后续 Effect。直接宿主操作仍单独列证。
+
 ### v3 查询条款
 
 [查询内容](../../content/skill-queries.ts)提供有序的精确版别、技能键、查询点、观察条件和结果。编译器限定每个查询点可读的字段和有穷取值，拒绝跨技能冒用、重复 ID、悬空条件和宿主对象。不同条件同时成立，单个条件允许列举多个值。缺失观察始终不匹配。
@@ -351,6 +353,8 @@ node tools/verify-unified-tla.mjs
 ```
 
 需要 Node 24+、仓库固定版本 Lean 4.19.0；TLC 使用固定版本 1.8.0 的官方 JAR 并核对 SHA-256，需要 Java 11+。设置 `LEAN_BIN` 或 `TLA2TOOLS_JAR` 可使用本地工具。完整项目类型检查与测试继续由仓库固定 NSH 0.9.0 执行。
+
+证明任务先构建 Lean 并完成内核、合约和通用回放。随后 `verify-replays.mjs` 分两组执行全部 43 个专项驱动。共享同一目录的策略串行运行，每个子进程有独立超时和报告，任意错误或漏跑都会使任务失败。直接执行 `node tools/verify.mjs` 同样运行内核和全部专项。
 
 新增检查已经接入 `tools/ci.mjs` 与现有 `OpenSha CI`。报告输出到 `.nsh/ci/reports/` 并由工作流收集；不写入源码目录。库存来源变化时需运行 `node tools/ability-inventory/index.mjs --write` 并审阅差异。更新 79 将的提交快照使用 `node tools/verify-unified-heroes.mjs --write`。
 

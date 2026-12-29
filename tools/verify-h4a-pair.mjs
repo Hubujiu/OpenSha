@@ -6,7 +6,7 @@ import {createHash} from "node:crypto";
 import {chooseBotAction,newMatch,perspective,submit,trySubmit,restore,encode,checkState} from "../engine/index.ts";
 import {command,project} from "../engine/kernel.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
-import {fourthA} from "../engine/abilities/h4a-binding.ts";
+import {fourthA} from "./fixtures/h4a-reference.mjs";
 import {heroVoiceQueue,publicVoiceEvents} from "../ui/hero-voice.ts";
 import {skillTitle} from "../ui/labels.ts";
 

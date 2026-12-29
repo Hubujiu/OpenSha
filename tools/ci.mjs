@@ -30,7 +30,7 @@ const cliTests=["replay-summary","voice-sheet","device-report"].map(name=>"tools
   "tools/skill-actions.test.mjs",
   "tools/skill-events.test.mjs",
   "tools/skill-history.test.mjs","tools/skill-challenges.test.mjs","tools/skill-intercepts.test.mjs",
-  "tools/skill-refunds.test.mjs","tools/skill-counters.test.mjs","tools/skill-stocks.test.mjs","tools/skill-delays.test.mjs","tools/skill-judgments.test.mjs","tools/skill-suits.test.mjs","tools/skill-claims.test.mjs","tools/skill-phase-costs.test.mjs","tools/skill-collections.test.mjs","tools/skill-sequences.test.mjs","tools/skill-decisions.test.mjs","tools/skill-strikes.test.mjs","tools/skill-staged.test.mjs","tools/skill-progress.test.mjs","tools/skill-reserves.test.mjs","tools/skill-reactions.test.mjs","tools/skill-gifts.test.mjs","tools/skill-fields.test.mjs","tools/skill-offers.test.mjs","tools/skill-sets.test.mjs","tools/skill-queries.test.mjs","tools/skill-transfers.test.mjs",
+  "tools/atomic-commands.test.mjs","tools/skill-refunds.test.mjs","tools/skill-counters.test.mjs","tools/skill-stocks.test.mjs","tools/skill-delays.test.mjs","tools/skill-judgments.test.mjs","tools/skill-suits.test.mjs","tools/skill-claims.test.mjs","tools/skill-phase-costs.test.mjs","tools/skill-collections.test.mjs","tools/skill-sequences.test.mjs","tools/skill-decisions.test.mjs","tools/skill-strikes.test.mjs","tools/skill-staged.test.mjs","tools/skill-progress.test.mjs","tools/skill-reserves.test.mjs","tools/skill-reactions.test.mjs","tools/skill-gifts.test.mjs","tools/skill-fields.test.mjs","tools/skill-offers.test.mjs","tools/skill-sets.test.mjs","tools/skill-queries.test.mjs","tools/skill-transfers.test.mjs",
   "tools/skill-dsl-review.test.mjs",
   "tools/skill-dsl-portable-isolation.test.mjs",
   "tools/skill-materials/index.test.mjs",
@@ -116,7 +116,7 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     run(node,["tools/verify-pool.mjs"],"mixed-pairs");
   }
   if(suite==="proof"){
-    const result=run(node,["tools/verify.mjs"],"lean");
+    const result=run(node,["tools/verify.mjs","--kernel-only"],"lean");
     assert.match(result,/Audited [1-9][0-9]* theorem declarations/);
     for(const t of ["Kernel.safe_run","Kernel.game_safety","Kernel.complete_contract","Ruleset.Replay.check_sound",
       "Ruleset.Replay.callback_exact","Ruleset.Replay.one_delivery",
@@ -167,6 +167,9 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     assert.match(result,/Lean accepted [1-9][0-9]* selection records, [1-9][0-9]* submitted moves/);
     assert.match(result,/Lean accepted [1-9][0-9]* laboratory records, [1-9][0-9]* submitted moves/);
     assert.match(result,/Lean rejected [1-9][0-9]* modified laboratory records/);
+    const {verifyReplays}=await import("./verify-replays.mjs");
+    await verifyReplays(out);
+    run(node,["tools/verify-atomic-commands.mjs"],"atomic-commands");
     const mixed=run(node,["tools/verify-pool.mjs","--proof"],"mixed-proof");
     const stats=JSON.parse(mixed.match(/^MIXED_IDENTITY (.+)$/m)[1]);
     assert.ok(stats.games>=34 && stats.games===stats.leanGames && stats.negativeChecks>=5);

@@ -14,7 +14,6 @@ import {runField} from "./atomic/fields.ts";
 import {runJudgment,resolveTrial} from "./atomic/judgments.ts";
 import {runSuit} from "./atomic/suits.ts";
 import {runDelay} from "./atomic/delays.ts";
-import {settleMiss} from "./atomic/delay-ledger.ts";
 import {runStock} from "./atomic/stocks.ts";
 import {runTransfer,targetedGifts} from "./atomic/transfers.ts";
 import {resumeReaction} from "./atomic/counters.ts";

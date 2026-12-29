@@ -21,7 +21,7 @@ function check(path,reason){
 }
 async function api(root){
   const result={};
-  for(const path of ["standard/hero-pilot","engine/index","engine/kernel","engine/generated","engine/abilities/pilot-contract"])
+  for(const path of ["standard/hero-pilot","engine/index","engine/kernel","engine/generated",root==="."?"engine/atomic/active-skill":"engine/abilities/pilot-contract"])
     Object.assign(result,await import(pathToFileURL(resolve(root,path+".ts"))));
   return result;
 }

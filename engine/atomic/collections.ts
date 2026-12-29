@@ -3,7 +3,7 @@ import type {CollectionProgram,Discount,Visit} from "../skill-dsl/collections.ts
 import {visitFor,discountFor,discountKey,collectionById,printedSkill,visitSeats,receiveSuit,discountPrice,
   distanceFlag,distanceScope,absentFamily} from "../skill-dsl/collection-book.ts";
 import {suitIndex} from "../skill-dsl/reserve-book.ts";
-import {owner,publish,ballot} from "../abilities/pilot-contract.ts";
+import {owner,publish,ballot} from "./active-skill.ts";
 import {owned,label,drawN,targetOption} from "../abilities/jobs.ts";
 import {canDuel,threatens} from "../rules.ts";
 import {cost,payment} from "../abilities/payment.ts";

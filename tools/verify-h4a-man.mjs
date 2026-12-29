@@ -6,7 +6,7 @@ import {createHash} from "node:crypto";
 import {chooseBotAction,newMatch,perspective,submit,trySubmit,restore,encode,checkState} from "../engine/index.ts";
 import {command,project,certify} from "../engine/kernel.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
-import {fourthA} from "../engine/abilities/h4a-binding.ts";
+import {fourthA} from "./fixtures/h4a-reference.mjs";
 import {heroVoiceQueue,publicVoiceEvents} from "../ui/hero-voice.ts";
 import {skillTitle} from "../ui/labels.ts";
 const dir=".nsh/verify/h4a-man",version="msgs-3300-classic",profile=fourthA.find(h=>h.versionKey===version),mode=pilotIdentity(5,version);
