@@ -161,6 +161,18 @@
     {
       "ruleFingerprint": "fb41f605034622a922e9dd571ecc2cbf06b44b4156b74542f76fbcf278ce353a",
       "form": "claimAvailableThenDraw"
+    },
+    {
+      "ruleFingerprint": "0e8d8a8fa6b7b67396b1b96a0839e3917e5c2bd4ca78f97c2a48e00cc6cfba1d",
+      "form": "compareHigher"
+    },
+    {
+      "ruleFingerprint": "233b70e318feb2af46425801733862368b6be8ff4bdc1182107615348c6f1bee",
+      "form": "refillByCap"
+    },
+    {
+      "ruleFingerprint": "8860e0ce641e36706e1c084004689be3c6145780385ba3603a8834a9cfe1de7a",
+      "form": "recipientBonus"
     }
   ],
   "reviewed": [
@@ -1198,6 +1210,82 @@
         303503
       ],
       "programDigest": "d5bf6d1cd7fd44ec9251b1541ee3796b32fdc7065babc7f96fbe755fbd8136db"
+    },
+    {
+      "versionKey": "msgs-2150-classic",
+      "name": "荀彧",
+      "owner": 2150,
+      "revision": 34831,
+      "hp": 3,
+      "gender": "男",
+      "faction": "魏",
+      "skill": 2151,
+      "skillRevision": 43487,
+      "profileSha256": "1caf7eb8c1a42e842835645e7521006c09ed269d3e442925aed031fdace83a43",
+      "skillSha256": "621be31cdc9ac6930f86cf4bcabc460615bedbbf90fa4dd1f68635b3a53e6c18",
+      "sourceDigest": "fbe223aef38e70f827cedeedf2e8f213a1028add4961303923f613504ff51f02",
+      "identity": "versioned",
+      "ruleIds": [
+        502151
+      ],
+      "programDigest": "d01ee260f275fb5a0beea72aaa0dd59c7a01b9d88ee9e0a1577c92a14ed8a096"
+    },
+    {
+      "versionKey": "msgs-2150-classic",
+      "name": "荀彧",
+      "owner": 2150,
+      "revision": 34831,
+      "hp": 3,
+      "gender": "男",
+      "faction": "魏",
+      "skill": 2152,
+      "skillRevision": 20699,
+      "profileSha256": "1caf7eb8c1a42e842835645e7521006c09ed269d3e442925aed031fdace83a43",
+      "skillSha256": "d276ef1e82430a2ac7be5b8664845f6327f5734661ad3ae246f9e01b3d44a5a8",
+      "sourceDigest": "78036cd9ba288b572ac9d0659b1e1408bea22e7e14cf83d2247c126d0e8e7d14",
+      "identity": "versioned",
+      "ruleIds": [
+        302152
+      ],
+      "programDigest": "f7aa0bda3e79bd29f9a9cd2f425c5ce8d921424e4ce418cf976e9780bd51db6b"
+    },
+    {
+      "versionKey": "msgs-2153-classic",
+      "name": "界荀彧",
+      "owner": 2153,
+      "revision": 34070,
+      "hp": 3,
+      "gender": "男",
+      "faction": "魏",
+      "skill": 4658,
+      "skillRevision": 43486,
+      "profileSha256": "e32888d63bf8e5f8930cf095c48c5c4d4bea4742b13feb021a7258d39d186051",
+      "skillSha256": "f30165bb7c71f6d6ec8afa166155e45a561453f9c69bee2911771ebd97909390",
+      "sourceDigest": "1f3773fd216c9cbe35263ea5a2e492aef2066126d1ab86a41905f308c92c798a",
+      "identity": "versioned",
+      "ruleIds": [
+        500002
+      ],
+      "programDigest": "f49748894b24f98963c2bd09b698d0215b413041740f50b90c4b5a352eb5520c"
+    },
+    {
+      "versionKey": "msgs-2153-classic",
+      "name": "界荀彧",
+      "owner": 2153,
+      "revision": 34070,
+      "hp": 3,
+      "gender": "男",
+      "faction": "魏",
+      "skill": 4660,
+      "skillRevision": 20702,
+      "profileSha256": "e32888d63bf8e5f8930cf095c48c5c4d4bea4742b13feb021a7258d39d186051",
+      "skillSha256": "94fc72f4631a014d60b9ce7f9f87a64facf1781bf1112359e1bc2eacc10d4809",
+      "sourceDigest": "8c4a3634a8deae51cc45fe731ccc117cef00bf03391192a4e8d52e9d98836e15",
+      "identity": "versioned",
+      "ruleIds": [
+        300015
+      ],
+      "programDigest": "2e23f0649fc645e61fd2a0c73715a2acd4447dc9164b2da7fc5b8d0f6a225964"
     }
   ],
   "limitations": [

@@ -15,6 +15,14 @@ function event(form,base,title){
   if(form==='tradeDrawForDamage')return {...base,point:'replaceDraw',when:[],
     body:choose(['button','发动{skill}',-1],[announce,['turnBonus',['slash','duel'],1],
       ['draw','owner','normal',-1]],normal)};
+  if(form==='refillByCap'||form==='recipientBonus'){
+    const refill=form==='refillByCap';
+    const draws=refill?[['drawTo','recipient','maxHp',5]]:[['draw','recipient',2,0],
+      ['ifHandBelow','recipient','maxHp',[['announce','bonus'],['draw','owner',1,0]]]];
+    const prompt=refill?'令一名角色补足手牌':'令一名角色摸两张';
+    return {...base,...printed,point:'injured',when:[],repeat:'point',
+      body:choose(['living','all',2,0],[['announce','draw'],...draws],{prompt})};
+  }
   if(form==='claimAvailableThenDraw')return {...base,...printed,point:'injured',when:[],
     body:choose(['button','获得伤害牌并摸牌',1],[announce,['claim','availableCosts'],['draw','owner',1,0]])};
   if(form==='claimDamageCard')return {...base,point:'injured',when:['processingCosts'],

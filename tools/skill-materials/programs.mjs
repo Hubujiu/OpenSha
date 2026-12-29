@@ -97,6 +97,14 @@ function generate(form,r,{versionKey,identity,ruleIds}){
   if(response)return response;
   const action=activeRule(form,ruleIds?.[0],key,versionKey);
   if(action)return {key,program:{kind:'action',data:action},compiled:compileActions([action])};
+  if(form==='compareHigher'){
+    const data={id:ruleIds[0],versionKey,key,title,timing:'play',frequency:'play',
+      filters:['comparable','higherHp'],prices:[['free']],prompt:'',priority:null,
+      compare:{channel:0,settle:'payment',title:'拼点',rankPriority:true},announce:['win','not-win'],
+      body:[['win',[['chooseInRange','target','指定受伤者',[['damage','target','chosen',1]]]]],
+        ['notWin',[['damage','target','owner',1]]]]};
+    return {key,program:{kind:'challenge',data},compiled:compileChallenges([data])};
+  }
   if(form==='damagePrice'||form==='damagePerTarget'){
     // The two reviewed editions share a post-payment range check, but
     // their quotas are deliberately independent, even for the same caption.

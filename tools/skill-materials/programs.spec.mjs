@@ -424,3 +424,44 @@ test('the second injury receiver offers one draw even without claimable cards',a
     assert.throws(()=>replayCandidate(plan,bytes(copy)),/canonical/);
   }
 });
+
+test('matched comparisons preserve range and tie branches while injury draw rules differ by edition',async()=>{
+  const {drawDeficit,belowHand}=await import('../../engine/atomic/events.ts');
+  const {instruction}=await import('../../engine/skill-dsl/challenge-book.ts');
+  const original=emit('msgs-2150-classic'),changed=emit('msgs-2153-classic');
+  const [[compare],[refill]]=original.compiled,[[second],[bonus]]=changed.compiled;
+  assert.deepEqual(original.input.evidence.map(e=>[e.material.generalRevision,e.material.skillRevision]),
+    [[34831,43487],[34831,20699]]);
+  assert.deepEqual(changed.input.evidence.map(e=>[e.material.generalRevision,e.material.skillRevision]),
+    [[34070,43486],[34070,20702]]);
+  assert.notEqual(compare.key,second.key);
+  assert.deepEqual(compare.body,second.body);
+  assert.deepEqual(compare.compare,second.compare);
+  for(const a of [compare,second]){
+    assert.equal(quota(a,1),quota(a,2));
+    assert.equal(a.compare.settle,'payment');
+    for(const higher of [true,false])for(const comparable of [true,false])
+      assert.equal(targetAllows(a.filters,true,true,false,comparable,higher,false),higher&&comparable);
+    assert.deepEqual(instruction(a,'win'),[['chooseInRange','target','指定受伤者',[['damage','target','chosen',1]]]]);
+    for(const outcome of ['loss','tie'])assert.deepEqual(instruction(a,outcome),[['damage','target','owner',1]]);
+  }
+  for(const a of [refill,bonus]){
+    assert.equal(a.repeat,'point');
+    assert.deepEqual(a.body[0][3].slice(0,2),['living','all']);
+    assert.deepEqual(a.body[0][6],[]);
+  }
+  const [,fill]=refill.body[0][5];
+  assert.deepEqual(fill,['drawTo','recipient','maxHp',5]);
+  assert.equal(drawDeficit(1,4,fill[3]),3);
+  assert.equal(drawDeficit(1,7,fill[3]),4);
+  assert.equal(drawDeficit(6,7,fill[3]),0);
+  const [,two,conditional]=bonus.body[0][5];
+  assert.deepEqual(two,['draw','recipient',2,0]);
+  assert.deepEqual(conditional,['ifHandBelow','recipient','maxHp',[['announce','bonus'],['draw','owner',1,0]]]);
+  assert(belowHand(3,1,4,conditional[2]));
+  assert(!belowHand(4,1,4,conditional[2]));
+  const mixed=structuredClone(original);
+  mixed.input.hero.skills[1].programs[0].data.body=changed.input.hero.skills[1].programs[0].data.body;
+  mixed.input.heroDigest=digest(mixed.input.hero);
+  assert.throws(()=>replayCandidate(plan,bytes(mixed)),/canonical/);
+});
