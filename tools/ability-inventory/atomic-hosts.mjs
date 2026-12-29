@@ -1,0 +1,205 @@
+import {fileURLToPath} from 'node:url';
+import {ts, sourceFile, sourceKey, sourceFiles, makeProgram, staticValue, variable, location, visit, literalStrings} from './ast.mjs';
+import {atomicMethods} from './atomic-methods.mjs';
+import {installedBindings} from './bindings.mjs';
+import {effectUniverse} from './effects.mjs';
+import {collectSkills} from './skills.mjs';
+
+const commands = 'engine/atomic/commands.ts', apply = 'engine/atomic/apply.ts';
+const backend = new Map(Object.entries({
+  draw:'applyDraw', heal:'applyHeal', lose:'applyLoss', 'emit.skill':'announceSkill',
+  'emit.discard':'discardOwned', 'g.turn.flags.push':'applyFlag','g.extraTurns.push':'enqueueTurn',
+  'g.ruleMarks.unshift':'writeRuleMark', discardOwned:'transferToDiscard', recoverDiscard:'acquire',
+}));
+const activation = new Set(['play','action','activate','alternate','grantedAction','finishPlay']);
+const query = new Set(['querySkills','quota','modify','conversionForms','distanceCredit','rankFree']);
+const operation = new Map(Object.entries({
+  applyDraw:'draw', applyHeal:'heal', applyLoss:'loseHp|loseMaxHp', openDamage:'damage',
+  applyFlag:'flag', announceSkill:'announce', enqueueTurn:'extraTurn', writeRuleMark:'mark',
+  discardOwned:'discard', debitOwned:'debit', claimProcessing:'claim', recoverDiscard:'recover',
+}));
+const count = (rows,key) => {
+  const result = {};
+  for (const row of rows) result[row[key]] = (result[row[key]] ?? 0) + 1;
+  return result;
+};
+const id = row => row.file + ':' + row.line + '#' + row.function;
+function entryMode(rule) {
+  if (rule.point.startsWith('@') || query.has(rule.dispatcher.function)) return 'query';
+  return activation.has(rule.point) ? 'active' : 'trigger';
+}
+function owner(node) {
+  for (let p = node; p && !ts.isSourceFile(p); p = p.parent) {
+    if (ts.isFunctionDeclaration(p) || ts.isMethodDeclaration(p)) return p;
+    if ((ts.isFunctionExpression(p) || ts.isArrowFunction(p)) && ts.isVariableDeclaration(p.parent)) return p;
+  }
+}
+function nameOf(fn) {
+  return fn?.name?.getText() ?? (fn && ts.isVariableDeclaration(fn.parent) ? fn.parent.name.getText() : '<module>');
+}
+function types(checker, expression, field) {
+  if (!expression) return [];
+  const type = checker.getTypeAtLocation(expression);
+  const property = type.getProperty(field);
+  return property ? literalStrings(checker.getTypeOfSymbolAtLocation(property, expression)) : [];
+}
+
+// An independent site audit. Command construction and execution are separate
+// observations. The same synchronous operation can have one row in each list.
+// A declared entry is a conservative origin, never a semantic proof for a key.
+export function scanHosts(program, root, files, universe, atomicNames, installed = new Map()) {
+  const {checker, type, byKind} = universe;
+  const methods = atomicMethods(sourceFile(program, commands, root), universe, atomicNames);
+  const covered = new Set([...methods.values()].filter(x => x.effect).map(x => x.kind));
+  const producers = [], commits = [], hosts = [], bypasses = [];
+  const graph = new Map(), index = new Map(), entries = [];
+  function point(fn, file) {
+    if (!fn) return {file, line:0, function:'<module>'};
+    if (!index.has(fn)) index.set(fn, {...location(root,fn),function:nameOf(fn)});
+    return index.get(fn);
+  }
+  function region(fn,file) {
+    const key = id(point(fn,file));
+    if (!graph.has(key)) graph.set(key, {calls:new Set(), rows:[]});
+    return graph.get(key);
+  }
+  const target = call => ts.isCallExpression(call) ? checker.getResolvedSignature(call)?.declaration : undefined;
+  for (const path of files) {
+    const source = sourceFile(program,path,root);
+    const file = location(root,source).file;
+    if (!file.startsWith('engine/')) continue;
+    visit(source, node => {
+      if (ts.isFunctionDeclaration(node) && node.body) region(node,file);
+      if (!(ts.isCallExpression(node) || ts.isObjectLiteralExpression(node) || ts.isBinaryExpression(node))) return;
+      const fn = owner(node);
+      function record(dest, attributes) {
+        const row = {...location(root,node), column:source.getLineAndCharacterOfPosition(node.getStart()).character + 1,
+          function:nameOf(fn), ...attributes, origins:[]};
+        dest.push(row);
+        region(fn,file).rows.push(row);
+      }
+      function direct(name) {
+        const authorized = file === apply && nameOf(fn) === backend.get(name);
+        record(authorized ? hosts : bypasses, {category:'backend',operation:name});
+      }
+      if (ts.isObjectLiteralExpression(node)) {
+        if (file === commands) return;
+        const tag = node.properties.find(p => (ts.isPropertyAssignment(p) || ts.isShorthandPropertyAssignment(p)) &&
+          (ts.isComputedPropertyName(p.name) ? literalStrings(checker.getTypeAtLocation(p.name.expression)).includes('kind') :
+            p.name.getText().replaceAll(/['"]/g,'') === 'kind'));
+        if (!tag) return;
+        const kinds = literalStrings(checker.getTypeAtLocation(tag.initializer ?? tag.name)).filter(k => covered.has(k));
+        if (!kinds.length) return;
+        const typed = [checker.getTypeAtLocation(node),checker.getContextualType(node)]
+          .some(t => t && !(t.flags & (ts.TypeFlags.Unknown | ts.TypeFlags.Any)) && checker.isTypeAssignableTo(t,type));
+        if (typed) record(bypasses,{category:'raw-effect',operation:kinds.join('|')});
+        return;
+      }
+      if (ts.isBinaryExpression(node)) {
+        if (node.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
+            /[.](turn[.]flags|ruleMarks|extraTurns)$/.test(node.left.getText()))
+          record(hosts,{category:'reset-or-replace',operation:node.left.getText()});
+        return;
+      }
+      if (ts.isPropertyAccessExpression(node.expression)) {
+        const path = node.expression.expression.getText(), name = node.expression.name.text;
+        if (/[.](turn[.]flags|ruleMarks|extraTurns)$/.test(path)) {
+          if (name === 'push' || name === 'unshift') direct(path+'.'+name);
+          if (['pop','shift','splice'].includes(name)) record(hosts,{category:'consume-or-reset',operation:path+'.'+name});
+        }
+      }
+      const declaration = target(node);
+      if (!declaration) return;
+      const factory = methods.get(declaration);
+      if (factory) {
+        const consumer = target(node.parent);
+        const inline = consumer && point(consumer).file === apply && operation.has(nameOf(consumer));
+        record(producers,{operation:factory.name,kind:factory.kind,contract:factory.operation,
+          delivery:inline?'immediate':file === 'engine/atomic/lower.ts'?'lowering':'constructed'});
+        return;
+      }
+      if (!ts.isFunctionDeclaration(declaration) && !ts.isFunctionExpression(declaration) && !ts.isArrowFunction(declaration)) return;
+      const callee = point(declaration), name = callee.function;
+      if (callee.file === apply && operation.has(name)) {
+        record(commits,{operation:operation.get(name),handler:name,
+          delivery:['resolveEffect','advance','primitive'].includes(nameOf(fn))?'dispatcher':'immediate'});
+        return;
+      }
+      if (callee.file === 'engine/zones.ts') {
+        if (name === 'draw') direct('draw');
+        if (name === 'remove' && /[.]discardPile$/.test(node.arguments[0]?.getText())) direct('recoverDiscard');
+        if (name === 'emit') {
+          const tags = types(checker,node.arguments[1],'type');
+          if (tags.includes('skill') || tags.includes('discard')) direct('emit.'+tags.join('|'));
+          else if (!tags.length) record(hosts,{category:'event-unresolved',operation:name});
+        }
+        if (['detach','settle','takeTop','takeBottom','equip','clearZones','shuffle'].includes(name))
+          record(hosts,{category:'zone',operation:name});
+      }
+      if (callee.file === 'engine/damage.ts') {
+        if (name === 'heal' || name === 'lose') direct(name);
+        if (name === 'damage' || name === 'distress') record(hosts,{category:'hit-or-rescue',operation:name});
+      }
+      if (callee.file === 'engine/movement.ts' && ['discard','receive','move','processCard'].includes(name)) {
+        const source = node.arguments[name === 'receive' ? 3 : 2];
+        const nested = source && target(source);
+        if (name === 'discard' && nested && point(nested).file === 'engine/zones.ts' && nameOf(nested) === 'detach')
+          direct('discardOwned');
+        else record(hosts,{category:'physical-transfer',operation:name,source:source?.getText()});
+      }
+      if (callee.file === 'engine/health.ts' && ['updateVitals','grow'].includes(name))
+        record(hosts,{category:'health-ledger',operation:name});
+      if (callee.file === 'engine/status.ts' && name === 'statusChange')
+        record(hosts,{category:'status-ledger',operation:name});
+      // Follow local helpers and shared implementations, stopping at the
+      // generic dispatch and engine services. Do not join all branches by
+      // following the outer match loop back into all possible effects.
+      if (callee.file === file || ['engine/atomic/active-skill.ts','engine/abilities/jobs.ts',
+          'engine/abilities/payment.ts','engine/atomic/lower.ts'].includes(callee.file))
+        region(fn,file).calls.add(id(callee));
+    });
+  }
+  for (const [key,rules] of installed) for (const rule of rules) {
+    const mode = entryMode(rule), roots = [rule.dispatcher,...rule.continuations ?? []].map(id);
+    const pending = new Set(roots), witnesses = new Set();
+    for (const root of roots) if (!graph.has(root)) throw Error('Unknown dispatcher '+root);
+    for (const key of pending) {
+      const block = graph.get(key);
+      if (!block) continue;
+      for (const child of block.calls) pending.add(child);
+      for (const row of block.rows) {
+        if (!row.origins.includes(mode)) row.origins.push(mode);
+        witnesses.add(row.file+':'+row.line+':'+row.column);
+      }
+    }
+    entries.push({key, id:rule.id,point:rule.point,mode,roots,sites:[...witnesses].sort()});
+  }
+  const otherEffects = [...byKind.keys()].filter(kind => !covered.has(kind)).sort();
+  const uncoupled = entries.filter(row => !row.sites.length).map(({key,id,point}) => ({key,id,point}));
+  const summary = {commands:methods.size, commonEffects:covered.size, otherEffects:otherEffects.length,
+    producerSites:producers.length, producers:count(producers,'delivery'), commits:count(commits,'delivery'),
+    hostBoundaries:count(hosts,'category'), entries:count(entries,'mode'),
+    entriesWithoutSite:count(entries.filter(row=>!row.sites.length),'mode'),
+    producersWithoutOrigin:producers.filter(row=>!row.origins.length).length,
+    commitsWithoutOrigin:commits.filter(row=>!row.origins.length).length,
+    bypasses:bypasses.length};
+  return {summary, producers, commits, hosts, bypasses, otherEffects, entries, uncoupled};
+}
+
+export function auditHosts(root) {
+  const files = sourceFiles(root), program = makeProgram(files);
+  const universe = effectUniverse(program,root);
+  const registry = sourceFile(program,'engine/atomic/registry.ts',root);
+  const names = new Set(staticValue(variable(registry,'definitions').initializer,universe.checker).map(x=>x.operation));
+  const installed = installedBindings(program,root,collectSkills(program,root,files),names);
+  return scanHosts(program,root,files,universe,names,installed);
+}
+
+if (process.argv[1] && sourceKey(fileURLToPath(import.meta.url)) === sourceKey(process.argv[1])) {
+  const report = auditHosts(fileURLToPath(new URL('../../',import.meta.url)));
+  console.log(JSON.stringify(process.argv.includes('--json') ? report : report.summary));
+  if (report.bypasses.length) {
+    console.error('Unrouted common operations',report.bypasses);
+    process.exitCode = 1;
+  }
+}

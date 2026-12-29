@@ -149,7 +149,7 @@ export function finishImpact(g:Game,j:Judge,revealed:number|null):Effect|undefin
     a.when.includes("slash")&&!hit.slash||a.when.includes("direct")&&hit.propagated||
     a.when.includes("useFrame")&&hit.card===undefined)throw Error("Invalid judgement provenance");
   if(replaceVerdict(a.body[2],revealed===null?null:printed(g,g.players[j.actor],revealed).suit))
-    return {kind:a.body[3][0],target:hit.target,amount:a.body[3][2]};
+    return atom[a.body[3][0]](hit.target,a.body[3][2]);
   return {kind:"applyDamage",hit,after:"replace"};
 }
 

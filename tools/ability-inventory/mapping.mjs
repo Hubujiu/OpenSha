@@ -1,4 +1,5 @@
-import {ts, visit, location, sourceFile, sourceKey, literalStrings, enclosingFunction, variable, staticValue, unwrap} from './ast.mjs';
+import {atomicMethods} from './atomic-methods.mjs';
+import {ts, visit, location, sourceFile, sourceKey, literalStrings, enclosingFunction} from './ast.mjs';
 import {splitKeys} from './bindings.mjs';
 import {dataResolver} from './constants.mjs';
 
@@ -170,33 +171,14 @@ export function scanRuntime(program, root, files, universe, skillKeys, atomicNam
       dispatched.set(kind, region(body));
     }
   }
-  // Resolve the actual factory declaration. A name match would attribute
-  // unrelated methods and miss calls through renamed imports. Each command
-  // has one registered contract and at most one exact Effect discriminator.
   const factories = new Map(), boundKinds = new Map();
   if (fileSet.has(sourceKey('engine/atomic/commands.ts', root))) {
     const file = sourceFile(program, 'engine/atomic/commands.ts', root);
-    const initializer = unwrap(variable(file, 'atom').initializer);
-    const methods = ts.isCallExpression(initializer) && initializer.expression.getText() === 'Object.freeze'
-      ? unwrap(initializer.arguments[0]) : initializer;
-    if (!ts.isObjectLiteralExpression(methods)) throw new Error('Unknown atomic method table');
-    const operations = staticValue(variable(file, 'operations').initializer, checker);
-    for (const declaration of methods.properties) {
-      const name = declaration.name?.getText();
-      if (!ts.isMethodDeclaration(declaration) || !atomicNames.has(operations[name]))
-        throw new Error('Unregistered atomic method ' + name);
-      const result = checker.getReturnTypeOfSignature(checker.getSignatureFromDeclaration(declaration));
-      const tag = result.getProperty('kind');
-      const kinds = tag && literalStrings(checker.getTypeOfSymbolAtLocation(tag, declaration));
-      if (kinds?.length !== 1) throw new Error('Ambiguous atomic result ' + name);
-      if (!byKind.has(kinds[0])) {
-        if (['mark', 'signal'].includes(kinds[0]) && !assignable(result)) continue;
-        throw new Error('Unknown atomic result ' + name);
-      }
-      if (!assignable(result)) throw new Error('Non-Effect atomic result ' + name);
-      factories.set(declaration, {name, kind:kinds[0]});
-      boundKinds.set(name, kinds[0]);
-      byKind.get(kinds[0]).atomicOperations.push(operations[name]);
+    for (const [declaration, row] of atomicMethods(file, universe, atomicNames)) {
+      if (!row.effect) continue;
+      factories.set(declaration, row);
+      boundKinds.set(row.name, row.kind);
+      byKind.get(row.kind).atomicOperations.push(row.operation);
     }
   }
   function producer(node, kinds, typed, viaAtomic) {

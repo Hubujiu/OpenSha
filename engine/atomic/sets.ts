@@ -108,13 +108,13 @@ export function commitSet(g:Game,e:Cursor){
         break;
       case "each":
         for(const target of order){
-          if(op[1]==="damage")after.push({kind:op[1],source:actor,target,damage:op[2],nature:op[3],spread:op[4]});
-          else if(op[1]==="draw")after.push({kind:op[1],actor:target,count:op[2],distribution:a.id});
-          else after.push({kind:op[1],actor:target,amount:op[2]});
+          if(op[1]==="damage")after.push(atom[op[1]](actor,target,op[2],op[3],op[4]));
+          else if(op[1]==="draw")after.push(atom[op[1]](target,op[2],["distribution",a.id]));
+          else after.push(atom[op[1]](target,op[2]));
         }
         break;
       case "priceColor":
-        if(color(op[1]==="black"))after.push({kind:op[2],target:actor,amount:op[3]});
+        if(color(op[1]==="black"))after.push(atom[op[2]](actor,op[3]));
         break;
       case "searchRank":{
         const n=searchNumber(cards.map(i=>printed(g,p,i).rank),op[1]);

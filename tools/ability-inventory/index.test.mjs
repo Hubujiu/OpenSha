@@ -5,6 +5,7 @@ import {tmpdir} from 'node:os';
 import {join, dirname, win32} from 'node:path';
 import {ts, makeProgram, sourceFile, sourceKey, relativeSourcePath, staticValue, variable} from './ast.mjs';
 import {effectUniverse, scanRuntime} from './effects.mjs';
+import {scanHosts} from './atomic-hosts.mjs';
 import {assertSnapshot} from './index.mjs';
 
 function fixture(files, action) {
@@ -370,5 +371,66 @@ test('unregistered or ambiguous atomic factories fail closed', () => {
     const analyze = names => scanRuntime(program, root, paths, effectUniverse(program, root, 'model.ts'), new Set(), new Set(names));
     assert.throws(() => analyze([]), /Unregistered atomic method/);
     assert.throws(() => analyze(['draw']), /Ambiguous atomic result/);
+  });
+});
+
+test('host audit separates activation, trigger, primitive backend and unresolved direct accesses', () => {
+  fixture({
+    'engine/model.ts': 'export type Effect = {kind:"draw";actor:number;count:number};',
+    'engine/atomic/commands.ts': `
+      import type {Effect} from "../model.ts";
+      const operations={draw:"draw"} as const;
+      export const atom=Object.freeze({
+        draw(actor:number,count:number):Effect{return {kind:"draw",actor,count}}
+      });`,
+    'engine/zones.ts': `
+      export function draw(actor:number,count:number){return actor+count;}
+      export function remove(cards:number[],id:number){cards.splice(cards.indexOf(id),1);}`,
+    'engine/atomic/apply.ts': `
+      import {draw as physical} from "../zones.ts";
+      import type {Effect} from "../model.ts";
+      export function applyDraw(e:Effect){physical(e.actor,e.count);}`,
+    'engine/atomic/actions.ts': `
+      import {applyDraw as apply} from "./apply.ts";
+      import {atom as local} from "./commands.ts";
+      function helper(){apply(local.draw(0,2));}
+      export function select(){helper();}
+      export function react(){const op=["draw"] as const;return local[op[0]](1,2);}
+      export function read(){return 2;}`,
+    'engine/other.ts': `
+      import type {Effect} from "./model.ts";
+      import {draw as unchecked,remove} from "./zones.ts";
+      const unrelated={draw(){return 1;}};
+      export function tuple():Effect{const op=["draw"] as const;return {kind:op[0],actor:1,count:2};}
+      export function shorthand():Effect{const kind="draw";return {kind,actor:1,count:2};}
+      export function unsafe(g:{turn:{flags:string[]};discardPile:number[]}):Effect{
+        unchecked(0,1);
+        unrelated.draw();
+        g.turn.flags.push("flag");
+        remove(g.discardPile,3);
+        return {kind:"draw",actor:1,count:2};
+      }`,
+  }, (root, paths) => {
+    const program = makeProgram(paths), universe = effectUniverse(program, root);
+    const file = 'engine/atomic/actions.ts', actions = sourceFile(program,file,root);
+    const installed = new Map();
+    for (const [i,[name,point]] of [['select','play'],['react','afterDamage'],['read','@distance']].entries()) {
+      const fn = actions.statements.find(s => ts.isFunctionDeclaration(s) && s.name.text === name);
+      const line = actions.getLineAndCharacterOfPosition(fn.getStart()).line+1;
+      installed.set(name,[{id:i,point,dispatcher:{file,function:name,line}}]);
+    }
+    const report = scanHosts(program,root,paths,universe,new Set(['draw']),installed);
+    assert.deepEqual(report.entries.map(e => e.mode), ['active','trigger','query']);
+    assert.deepEqual(report.producers.map(p => [p.delivery,p.origins]),
+      [['immediate',['active']],['constructed',['trigger']]]);
+    assert.deepEqual(report.commits.map(c => c.origins), [['active']]);
+    assert.equal(report.hosts.filter(h => h.operation === 'draw').length,1);
+    assert.deepEqual(report.bypasses.map(row => row.operation), ['draw','draw','draw','g.turn.flags.push','recoverDiscard','draw']);
+    assert.deepEqual(report.bypasses.filter(row => row.category === 'raw-effect').map(row => row.function),
+      ['tuple','shorthand','unsafe']);
+    assert.equal(report.bypasses.at(-1).category, 'raw-effect');
+    assert.deepEqual(report.uncoupled.map(entry => entry.key), ['read']);
+    installed.get('read')[0].dispatcher.line = 200;
+    assert.throws(() => scanHosts(program,root,paths,universe,new Set(['draw']),installed), /Unknown dispatcher/);
   });
 });
