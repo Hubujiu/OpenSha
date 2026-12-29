@@ -86,7 +86,7 @@ export function verifyInventories(manifest,{generals,skills,unlinked}) {
   validateReceipt(byCategory.get('分类:技能'),skillPages,manifest.counts.skillPagesFetched);
 }
 
-export function checkSupplement(inventory,receipt,audit){
+export function checkSupplement(inventory,receipt,audit,owners){
   assert(receipt&&createHash('sha256').update(JSON.stringify(receipt)).digest('hex')==='1d71b4183a22d42df66c43c317144d941ed95f45ac84e09b241d2a714490c670',
     'Supplemental category or missing-page evidence changed');
   const {category,members}=receipt;
@@ -108,6 +108,14 @@ export function checkSupplement(inventory,receipt,audit){
   assert.equal(rule.parent,0);
   assert(receipt.missingTitles.every(t=>audit.missingTitles.includes(t)));
   assert.deepEqual(audit.publicLog.map(l=>[l.title,l.action]),[['起许劭','delete'],['起许劭','create']]);
+  assert(owners&&createHash('sha256').update(JSON.stringify(owners)).digest('hex')===
+    'afcf5ad0859a72feaab702d45db13a81d227a6339a49b4409c806f33b5242ffe',
+    'Supplemental owner, rule or search evidence changed');
+  assert.deepEqual(owners.probes.map(p=>[p.id,p.title]),audit.searchHits);
+  assert.deepEqual(owners.probes.filter(p=>p.mentionsName).map(p=>p.id),[rule.id]);
+  assert.deepEqual(new Set(owners.rules.map(r=>r.owner)),new Set(owners.missingTitles));
+  const deleted=[...audit.publicLog,...owners.publicLog].filter(l=>l.action==='delete');
+  assert.deepEqual(new Set(deleted.map(l=>l.title)),new Set(owners.missingTitles));
 }
 
 // Reuse the same enumerated identities as collection advances. A different
@@ -118,5 +126,5 @@ export function checkCategoryScope(inventories,scope) {
   if(!isDeepStrictEqual(observed,scope.categoryReceipts))throw Error('Observed category scope changed');
   const skill=observed.find(i=>i.category==='分类:技能');
   if(scope.categorySupplement||skill&&skill.expected!==skill.enumerated)
-    checkSupplement(skill,scope.categorySupplement,scope.namespaceAudit);
+    checkSupplement(skill,scope.categorySupplement,scope.namespaceAudit,scope.ownerAudit);
 }

@@ -228,6 +228,156 @@
       }
     ]
   },
+  "ownerAudit": {
+    "observedAt": "2026-12-29T03:40:23Z",
+    "requestSha256": "124fdf6f6d9bbca3f4620b5229f7b613dfd244f16249f2cf3a222119e92fa324",
+    "responseSha256": "f3953e5e689143c8e0dd44b3dabd3989c95fb5afccd51e018f7667c0ee50a909",
+    "missingTitles": [
+      "极略神司马",
+      "起许劭"
+    ],
+    "probes": [
+      {
+        "id": 16786,
+        "title": "窥目",
+        "revision": 37845,
+        "sha256": "36a5c9e7ec2d1872f128ddb0582d45584b2d00f9d2ddc0000cebd304c04a7275",
+        "mentionsName": true
+      },
+      {
+        "id": 1279,
+        "title": "技能图鉴",
+        "revision": 28490,
+        "sha256": "b0c43cfd187cd91ee221c7b032e64ef53d695416db88921be5f761b9dbd9a89e",
+        "mentionsName": false
+      },
+      {
+        "id": 16782,
+        "title": "疑蒋干",
+        "revision": 37840,
+        "sha256": "5d664e08859a45e2b4a367f99ee68b8f12c53ec24b99cfbe38ede2dd90be9bbc",
+        "mentionsName": false
+      },
+      {
+        "id": 12538,
+        "title": "台词查询工具",
+        "revision": 23589,
+        "sha256": "f1746e3c4145906575a2117f58405e35bd284e7ef7d235efab43dc5a44fcffa8",
+        "mentionsName": false
+      }
+    ],
+    "rules": [
+      {
+        "page": 13943,
+        "revision": 28109,
+        "owner": "极略神司马",
+        "variants": [
+          "biligame-msgs:unlinked:13943:%E7%BB%8F%E5%85%B8",
+          "biligame-msgs:unlinked:13943:%E7%BB%8F%E5%85%B8:history:%E6%B5%8B%E8%AF%95%E6%9C%8D%E5%8E%9F%E7%89%88"
+        ]
+      },
+      {
+        "page": 13944,
+        "revision": 27768,
+        "owner": "极略神司马",
+        "variants": [
+          "biligame-msgs:unlinked:13944:%E7%BB%8F%E5%85%B8"
+        ]
+      },
+      {
+        "page": 13945,
+        "revision": 27772,
+        "owner": "极略神司马",
+        "variants": [
+          "biligame-msgs:unlinked:13945:%E7%BB%8F%E5%85%B8"
+        ]
+      },
+      {
+        "page": 13946,
+        "revision": 28107,
+        "owner": "极略神司马",
+        "variants": [
+          "biligame-msgs:unlinked:13946:%E7%BB%8F%E5%85%B8",
+          "biligame-msgs:unlinked:13946:%E7%BB%8F%E5%85%B8:history:%E6%B5%8B%E8%AF%95%E6%9C%8D%E5%8E%9F%E7%89%88"
+        ]
+      },
+      {
+        "page": 15529,
+        "revision": 33066,
+        "owner": "起许劭",
+        "variants": [
+          "biligame-msgs:unlinked:15529:%E7%BB%8F%E5%85%B8"
+        ]
+      },
+      {
+        "page": 15530,
+        "revision": 33067,
+        "owner": "起许劭",
+        "variants": [
+          "biligame-msgs:unlinked:15530:%E7%BB%8F%E5%85%B8"
+        ]
+      }
+    ],
+    "publicLog": [
+      {
+        "ns": 0,
+        "title": "极略神司马",
+        "type": "delete",
+        "action": "delete",
+        "timestamp": "2024-09-14T15:19:45Z"
+      }
+    ],
+    "searchHits": [
+      [
+        13946,
+        "极略/极略神司马"
+      ],
+      [
+        13943,
+        "拜印/极略神司马"
+      ],
+      [
+        13944,
+        "忍戒/极略神司马"
+      ],
+      [
+        13945,
+        "连破/极略神司马"
+      ],
+      [
+        14244,
+        "武将修改相关记录页面"
+      ],
+      [
+        1279,
+        "技能图鉴"
+      ],
+      [
+        652,
+        "连破"
+      ],
+      [
+        653,
+        "极略"
+      ],
+      [
+        13952,
+        "连破/神司马懿（应天）"
+      ],
+      [
+        12442,
+        "历史技能"
+      ],
+      [
+        13942,
+        "战功*三分一统（极略）"
+      ],
+      [
+        12538,
+        "台词查询工具"
+      ]
+    ]
+  },
   "observedPageCounters": {
     "generalPages": 770,
     "classicAndBreakthrough": 745,

@@ -222,6 +222,10 @@ export function auditModes({generals,skills,unlinked,manifest},versions,exclusio
   }
   assert.equal(keys.size,scope.legacyRoster.versions,'Historical mode set incomplete');
   const extraModes=new Map(),linked=[],derived=[],sourceOnly=new Set(assignments.sourceOnly);
+  const independent=scope.ownerAudit.rules.flatMap(({page,revision,owner,variants})=>
+    variants.map(id=>[page,revision,owner,id]));
+  assert.deepEqual(unlinked.map(r=>[r.source.pageId,r.source.revisionId,r.declaredOwner,r.id]),
+    independent,'Unlinked assignment differs from the supplemental source');
   const materials=new Set(),missing=[];
   for(const rule of [...skills,...unlinked]){
     assert(!materials.has(rule.id),'Duplicate mode material '+rule.id);

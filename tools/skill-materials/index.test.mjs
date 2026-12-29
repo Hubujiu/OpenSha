@@ -909,6 +909,9 @@ test('the full historical mode list retains mixed ownership, empty modes and unl
   assert.equal(report.linked,9);
   assert.deepEqual(report.unavailable,assignments.unavailable);
   assert.throws(()=>audit(snapshot,exclusions.slice(1)),/exclusion index/);
+  assert.throws(()=>audit({...snapshot,unlinked:unlinked.slice(1)}),/Unlinked assignment/);
+  assert.throws(()=>audit({...snapshot,unlinked:unlinked.map((r,i)=>i?r:{...r,declaredOwner:'神司马懿'})}),
+    /Unlinked assignment/);
   const owners=new Map(generals.map(g=>[g.id,g]));
   const mixed=manifest.mixedExclusions[0];
   assert.equal(mixed.pageId,5229);
@@ -953,6 +956,9 @@ test('the category counter supplement accounts for two template pages without ad
     s=>s.namespaceAudit.publicLog.pop(),s=>s.namespaceAudit.searchHits.pop(),
     s=>s.namespaceAudit.pages.find(p=>p.id===13968).revision++,
     s=>s.namespaceAudit.pages.find(p=>p.id===16786).parent=1,
+    s=>delete s.ownerAudit,s=>s.ownerAudit.publicLog.pop(),s=>s.ownerAudit.missingTitles.pop(),
+    s=>s.ownerAudit.probes.find(p=>p.id===1279).mentionsName=true,
+    s=>s.ownerAudit.rules[0].variants.pop(),s=>s.ownerAudit.rules.at(-1).revision++,
   ]){
     const copy=structuredClone(scope);
     change(copy);

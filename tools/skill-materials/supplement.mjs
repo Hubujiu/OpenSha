@@ -1,6 +1,7 @@
 import {checkSupplement} from './category.mjs';
 import {WikiClient} from './client.mjs';
 import {verifyTemplate} from './modes.mjs';
+import {unlinkedPage} from './unlinked.mjs';
 import {templates,wikiText} from './parse.mjs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -49,6 +50,44 @@ function authorityRequest(namespaces){
     letitle:'起许劭',leprop:'title|type|timestamp',lelimit:50,curtimestamp:1};
 }
 
+const ownerTitles=['技能图鉴','台词查询工具','窥目','疑蒋干','极略神司马','起许劭','拜印/极略神司马',
+  '忍戒/极略神司马','连破/极略神司马','极略/极略神司马','盈门','评鉴'];
+const ownerRequest={action:'query',titles:ownerTitles.join('|'),redirects:1,prop:'revisions|redirects',
+  rvprop:'ids|timestamp|sha1|content',rvslots:'main',rdlimit:500,rdprop:'pageid|title',
+  list:'search|logevents',srsearch:'极略神司马',srwhat:'text',srnamespace:'0|10',srprop:'size|timestamp',
+  srlimit:50,letitle:'极略神司马',leprop:'title|type|timestamp',lelimit:50,curtimestamp:1};
+
+// Search includes template expansions. Verify each actual revision and
+// independently parse the six pages with missing owners. No page text is
+// written into the public observation.
+function ownerReceipt(response,url,audit){
+  const {query:q,curtimestamp}=response;
+  assert(!response.continue&&!response.warnings&&!response.error&&response.batchcomplete===''&&
+    !q.redirects&&!q.normalized,'Partial or redirected owner observation');
+  const pages=Object.values(q.pages);
+  assert.deepEqual(pages.map(p=>p.title).sort(),[...ownerTitles].sort());
+  const missingTitles=pages.filter(p=>p.missing==='').map(p=>p.title).sort();
+  assert.deepEqual(missingTitles,['极略神司马','起许劭']);
+  const probes=audit.searchHits.map(([id,title])=>{
+    const page=q.pages[id],r=page.revisions[0],raw=wikiText(page);
+    assert.equal(page.title,title);
+    const prior=audit.pages.find(p=>p.id===id);
+    if(prior)assert.deepEqual([prior.revision,prior.sha256],[r.revid,sha(raw)]);
+    return {id,title,revision:r.revid,sha256:sha(raw),mentionsName:raw.includes('窥目')};
+  });
+  const rules=[];
+  for(const p of pages){
+    if(p.missing===''||probes.some(probe=>probe.id===p.pageid))continue;
+    const variants=unlinkedPage(p,new Set(),()=>{});
+    assert(variants?.length&&missingTitles.includes(variants[0].declaredOwner));
+    rules.push({page:p.pageid,revision:p.revisions[0].revid,owner:variants[0].declaredOwner,
+      variants:variants.map(v=>v.id)});
+  }
+  assert.equal(q.searchinfo.totalhits,q.search.length);
+  return {observedAt:curtimestamp,requestSha256:sha(url),responseSha256:sha(JSON.stringify(response)),
+    missingTitles,probes,rules,publicLog:q.logevents,searchHits:q.search.map(p=>[p.pageid,p.title])};
+}
+
 export function readSupplement(directory){
   const client=new WikiClient();
   const read=url=>JSON.parse(readFileSync(resolve(directory,sha(url)+'.json'),'utf8'));
@@ -81,16 +120,19 @@ export function readSupplement(directory){
     responseSha256:sha(JSON.stringify(second)),namespaces,pages,
     missingTitles:observed.filter(p=>p.missing==='').map(p=>p.title).sort(),
     searchHits:q.search.map(p=>[p.pageid,p.title]),publicLog:q.logevents};
-  return {categorySupplement:receipt,namespaceAudit};
+  const owners=client.url(ownerRequest).href;
+  const ownerAudit=ownerReceipt(read(owners),owners,namespaceAudit);
+  return {categorySupplement:receipt,namespaceAudit,ownerAudit};
 }
 
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const [directory,...rest]=process.argv.slice(2);
   if(!directory||rest.length)throw Error('Usage: node supplement.mjs private-supplement-directory');
   const scope=JSON.parse(readFileSync(new URL('../../content/skill-materials/source-scope.json',import.meta.url)));
-  const {categorySupplement,namespaceAudit}=readSupplement(directory);
+  const {categorySupplement,namespaceAudit,ownerAudit}=readSupplement(directory);
   assert.deepEqual(categorySupplement,scope.categorySupplement);
   assert.deepEqual(namespaceAudit,scope.namespaceAudit);
-  checkSupplement(scope.categoryReceipts.find(i=>i.category===request.cmtitle),categorySupplement,namespaceAudit);
-  console.log(JSON.stringify({categorySupplement,namespaceAudit}));
+  assert.deepEqual(ownerAudit,scope.ownerAudit);
+  checkSupplement(scope.categoryReceipts.find(i=>i.category===request.cmtitle),categorySupplement,namespaceAudit,ownerAudit);
+  console.log(JSON.stringify({categorySupplement,namespaceAudit,ownerAudit}));
 }
