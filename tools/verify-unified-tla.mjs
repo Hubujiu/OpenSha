@@ -4,6 +4,7 @@ import {spawnSync} from "node:child_process";
 import {existsSync, mkdirSync, readFileSync, rmSync, writeFileSync} from "node:fs";
 import {resolve} from "node:path";
 import {fileURLToPath} from "node:url";
+import {runtimeWindows} from "./runtime-windows.mjs";
 
 const root=fileURLToPath(new URL("../",import.meta.url));
 const work=resolve(root,".nsh/ci/reports/unified/tlc");
@@ -28,6 +29,22 @@ const input=(name)=>({
   source:readFileSync(resolve(directory,name+".tla"),"utf8"),
 });
 const scheduler=input("UnifiedScheduler"),resource=input("ResourceWindows");
+const turn=input("TurnWindows"),runtime=input("RuntimeWindows");
+const shared=resolve(directory,"DecisionWindows.tla"),sharedSource=readFileSync(shared,"utf8");
+const traces=runtimeWindows(),evidence=JSON.stringify(traces)+"\n";
+const dataPath=resolve(work,"runtime-windows.json");
+writeFileSync(dataPath,evidence);
+const lengths=paths=>paths.reduce((sum,p)=>sum+p.rows.length,0);
+const commands=traces.windows.flatMap(w=>w.rows);
+const corruptions=commands.flatMap(r=>r.negative.map(n=>n.name));
+assert.equal(new Set(corruptions).size,corruptions.length);
+const samples={games:traces.games.map(g=>({seed:g.seed,decisions:g.rows.length})),
+  windows:traces.windows.map(({name,game,start,stop,restores})=>({name,game,start,stop,restores})),
+  decisions:lengths(traces.games),accepted:commands.filter(r=>r.accepted).length,
+  rejected:commands.filter(r=>!r.accepted).length,corruptions};
+assert.ok(samples.rejected>0&&corruptions.length>0);
+assert.equal(samples.accepted,traces.windows.reduce((n,w)=>n+w.stop-w.start,0));
+
 function weaken(model,key){
   const checked=new RegExp("^\\s*"+key+" = TRUE\\s*$","gm");
   assert.equal([...model.config.matchAll(checked)].length,1,"Expected exactly one enabled "+key);
@@ -50,13 +67,20 @@ const cases=[
   negative(resource,"lost-commit","CheckCommit","SavedExactly"),
   reach(resource,"recover-and-finish","NoRecoveredSettlement"),
   reach(resource,"competing-material","NoConflictingChoice"),
+  {model:turn,name:"turn-windows",config:turn.config},
+  negative(turn,"foreign-seat","CheckOwner","OwnerOnly"),
+  negative(turn,"repeat-opening","CheckQuota","Quota"),
+  negative(turn,"early-parent","CheckTop","Lifo"),
+  negative(turn,"early-expiry","CheckLifetime","TurnLifetime"),
+  negative(turn,"unexpired-terminal","CheckExpiry","TerminalExpiry"),
+  {model:runtime,name:"runtime-windows",config:runtime.config},
 ];
 const results=[];
 for(const test of cases){
   const cfg=resolve(work,test.name+".cfg");
   writeFileSync(cfg,test.config);
-  const child=spawnSync(process.env.JAVA??"java",["-XX:+UseParallelGC","-Xmx1536m","-cp",jar,
-    "tlc2.TLC","-workers","2","-fp","0","-seed","1","-noGenerateSpecTE",
+  const child=spawnSync(process.env.JAVA??"java",["-XX:ActiveProcessorCount=1","-XX:+UseParallelGC","-Xmx1024m","-cp",jar,
+    "tlc2.TLC","-workers","1","-fp","0","-seed","1","-noGenerateSpecTE",
     "-config",cfg,"-metadir",resolve(work,test.name+"-states"),test.model.name+".tla"],
     {cwd:directory,encoding:"utf8",windowsHide:true,maxBuffer:16*1024*1024,timeout:180_000});
   if(child.error)throw child.error;
@@ -75,21 +99,37 @@ for(const test of cases){
   results.push({module:test.model.name,name:test.name,outcome:test.witness?"reachable":test.failure?"expected counterexample":"passed",
     invariant:test.failure??null,generated:metrics?Number(metrics[1].replaceAll(",","")):null,
     distinct:metrics?Number(metrics[2].replaceAll(",","")):null});
+  if(test.model===runtime){
+    // One state for each initial observation and every subsequent attempt.
+    assert.equal(results.at(-1).distinct,samples.decisions+commands.length+
+      traces.games.length+traces.windows.length,"Incomplete runtime trace traversal");
+  }
   console.log("TLC "+test.name+": "+results.at(-1).outcome);
 }
 const digestOf=text=>createHash("sha256").update(text).digest("hex");
-const report={schemaVersion:2,tool:{url,sha256:digest},
-  models:[scheduler,resource].map(model=>({
+const bounds=new Map([
+  [scheduler,{keys:2,seats:2,clients:2,physicalCards:2,maxCrashes:1,choicesPerKey:2}],
+  [resource,{physicalCards:3,committedCards:2,competingDebits:1,maxCrashes:1,responseWindows:2}],
+  [turn,{seats:5,turnChanges:1,delayedDebits:1,nestedOffers:2,marketRecipients:2}],
+  [runtime,{games:traces.games.length,windows:traces.windows.length}],
+]);
+const report={schemaVersion:3,tool:{url,sha256:digest},
+  models:[...bounds].map(([model,limits])=>({
     name:model.name,modelSha256:digestOf(model.source),configSha256:digestOf(model.config),
-    bounds:model===scheduler?{keys:2,seats:2,clients:2,physicalCards:2,maxCrashes:1,choicesPerKey:2}:
-      {physicalCards:3,committedCards:2,competingDebits:1,maxCrashes:1,responseWindows:2},
+    ...([turn,runtime].includes(model)?{decisionWindowsSha256:digestOf(sharedSource)}:{}),
+    bounds:limits,
   })),
+  observations:{sha256:digestOf(evidence),...samples},
   assumption:"Weak fairness of valid progress, a valid owner response, and atomic durable commit.",
-  claim:"Finite-state scheduler and private payment abstractions.",
+  claim:"Finite scheduling and payment models. RuntimeWindows checks sampled reducer traces only.",
   results};
-for(const model of [scheduler,resource]){
+for(const model of bounds.keys()){
   assert.deepEqual(input(model.name),model,"TLC input changed during checking");
 }
+assert.equal(readFileSync(shared,"utf8"),sharedSource,"Shared transition relation changed");
+assert.equal(readFileSync(dataPath,"utf8"),evidence,"Runtime observations changed");
 writeFileSync(resolve(work,"summary.json"),JSON.stringify(report,null,2)+"\n");
 console.log("TLC explored "+results.filter(t=>!t.invariant).map(t=>t.module+"="+t.distinct).join(", ")+
-  " distinct states, rejected six weakened models and reached both witness states.");
+  " distinct states, rejected "+cases.filter(t=>t.failure&&!t.witness).length+" weakened models and reached both witness states.");
+console.log("TLC checked "+samples.decisions+" full-game decisions and "+commands.length+
+  " focused attempts, rejecting "+corruptions.length+" corrupted observations.");

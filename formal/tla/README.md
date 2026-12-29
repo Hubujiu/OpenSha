@@ -1,6 +1,6 @@
 # Unified ability scheduling model
 
-Run `node tools/verify-unified-tla.mjs` from the repository root. Java 11 or newer is required.
+Run `node tools/verify-unified-tla.mjs` from the repository root with Node 24+ and Java 11+.
 The driver downloads the pinned TLA+ 1.8.0 release and checks its SHA-256, or uses
 `TLA2TOOLS_JAR` when supplied. Missing tools, malformed specifications, incomplete
 checking and unexpected negative-control outcomes fail the command.
@@ -29,12 +29,12 @@ recovery. The runner also removes the serial check and the active-key check in
 separate configurations. TLC must produce the specific `CurrentRevision` and
 `NoReentry` counterexamples, respectively.
 
-This is an abstraction. It does not prove disk writes are atomic, implement a
-network protocol, model every weapon or skill, or establish a refinement map
-from every native `Effect` to TLA+. The actual runtime is tested independently
-by `tools/verify-unified-dsl.mjs`, including native response rejection, rollback,
-physical transfers and cold recovery. Test observations and a finite TLC search
-are recorded separately from Lean theorems.
+This abstraction assumes atomic persistence. It leaves disk failures, transport
+and the effects of individual weapons or skills outside its scope.
+`tools/verify-unified-dsl.mjs` also checks response rejection, rollback,
+physical transfers and cold recovery against the host. The runtime trace
+checks below use their own bounded decision relation. The finite searches,
+runtime observations and Lean theorems provide separate evidence.
 
 ## Private material selection and interrupted payments
 
@@ -61,3 +61,70 @@ reach a conflicting selection and a completed two-card settlement following
 recovery with a pending response. This model abstracts interleaving of
 resource effects inside a serial reducer. It assumes atomic persistence at a
 decision boundary and does not model a disk or network protocol.
+
+## Interruptions, turn boundaries and expiry
+
+`DecisionWindows.tla` defines a relation from a current decision and command
+to a set of allowed next decisions. It contains no seed or recorded trace.
+`TurnWindows.tla` explores it independently and `RuntimeWindows.tla` checks
+observed `trySubmit` attempts against the same relation with all guards on.
+
+The search covers five seats, one turn transition, one optional debit at
+judgement, two outstanding offer serials and up to two market recipients.
+It begins at an optional debit, a restricted play phase, or a pending offer
+interrupted by a counter or rescue. A miss can settle immediately. Damage
+can suspend the parent across a new trigger, a replacement judgement and a
+payment, or across a rescue. The parent remains present exactly once until
+settlement or expiry. A lethal interruption ends the game and drops the
+continuation without paying a reward. End-phase decisions retain the current
+turn restriction until the turn advances.
+
+TLC checks the responding seat, single debit, exact nested return order,
+turn restriction, terminal expiry and correspondence of pending and parked
+continuations. It checks that every scope finishes, every waiting parent
+settles or expires, and every nested offer returns under weak fairness of
+valid progress. Finishing a scope can transfer control back to play or
+ordinary judgement. It need not terminate the match. Separate runs disable
+the seat, quota, stack-top, restriction and expiry guards in turn. Each must
+violate its specified invariant.
+
+## Comparing real game runs
+
+`tools/runtime-windows.mjs` plays six full matches. For every accepted action,
+TLC checks the sole seat with available actions, the actor and revision,
+ordered phase and turn events, restriction lifetime and terminal closure.
+The event sequence can cross multiple turns in one command. Focused checks
+also examine the following contiguous revision ranges. Both endpoints
+are included.
+
+| Seed | Revisions | Additional obligations |
+| --- | --- | --- |
+| 324 | 79–83 | End phase, return, immediate use and reveal keep the restriction until the next turn. |
+| 0, accept | 70–71 | Debit a delayed card and draw one after a miss. |
+| 0, accept | 114–118 | Retain the parent through three responses and release once without a reward. |
+| 0, decline | 70–71 | Decline the debit and hand control to the ordinary counter window. |
+| 10283 | 165–167 | A fatal rescue pass expires the suspended debit. |
+| 10025 | 71–76 | Finish the inner counter offer before resuming the market and original offer. |
+| 10183 | 58–61 | The rescue offer resolves before its parent. |
+
+The capture fixes a seat permutation per scope and uses relative revisions
+and turns. It checks physical card, target, transfer, damage, event and
+return-frame identity before erasing those details. It reads prompts,
+stack frames, marks, events and transfers directly from the reducer.
+Each focused decision is restored from its encoded command prefix before
+testing foreign seats, future revisions, out-of-range menu indices and
+competing proposals. The latter retain the revision of the original menu.
+Rejections must retain the match and save bytes. TLC checks the projected
+no-op, the accepted successor and the link to the full match. Deliberately
+corrupted observations must fail the same relation. The replay cursor never
+uses acceptance as a guard, and the runner checks that TLC visited every
+recorded index.
+
+The driver writes the projection to
+`.nsh/ci/reports/unified/tlc/runtime-windows.json`. The adjacent
+`summary.json` includes input hashes, model bounds, case results, coverage
+and the names of mutated observations. Run the driver before invoking TLC on
+`RuntimeWindows.cfg` from this directory. The replay state count measures
+visited trace positions. The exhaustive state counts apply to the bounded
+models alone. Other seeds, arbitrary effect stacks, all legal card choices
+and all possible interleavings of hero programs remain outside this check.
