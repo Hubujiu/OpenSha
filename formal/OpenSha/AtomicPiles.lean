@@ -193,6 +193,151 @@ theorem expired (s : Supply) (q : Query) (atSeat : q.actor < s.board.life.size)
     (dead : s.board.life[q.actor]? = some .dead) : search s q = idle s true := by
   simp only [search,if_neg (Nat.not_le.mpr atSeat),if_pos dead]
 
+theorem route_cat {n : Nat} {before after : Array Nat} {moves : List Move}
+    (ok : Routing.run n before moves = some after) (tail : List Move) :
+    Routing.run n before (moves ++ tail) = Routing.run n after tail := by
+  induction moves generalizing before with
+  | nil =>
+    simp only [Routing.run,Option.some.injEq] at ok
+    rw [ok,List.nil_append]
+  | cons m ms ih =>
+    rw [Routing.run] at ok
+    rw [List.cons_append,Routing.run]
+    split at ok
+    · rename_i valid
+      rw [if_pos valid]
+      exact ih ok
+    contradiction
+
+theorem to_table (n id : Nat) (zones : Array Nat) (inPile : zones[id]? = some 0) :
+    Routing.Legal n zones (Stock.lift id) := by
+  simp [Routing.Legal,Stock.lift,inPile,Routing.Path,Routing.kind]
+  left
+  omega
+
+theorem to_stock (n id : Nat) (zones : Array Nat) (onTable : zones[id]? = some 2) :
+    Routing.Legal n zones (Stock.restore id) := by
+  simp [Routing.Legal,Stock.restore,onTable,Routing.Path,Routing.kind]
+  left
+  omega
+
+def expose (top : List Nat) (id : Nat) :=
+  top.map Stock.lift ++ [Stock.lift id] ++ top.reverse.map Stock.restore
+
+theorem skip_restored (zones : Array Nat) (skip id : Nat) (different : skip ≠ id)
+    (held : zones[skip]? = some 0) :
+    ((zones.setIfInBounds skip 2).setIfInBounds id 2).setIfInBounds skip 0 =
+      zones.setIfInBounds id 2 := by
+  rw [Array.setIfInBounds_comm 2 0 (Ne.symm different),Array.setIfInBounds_setIfInBounds]
+  have same : zones.setIfInBounds skip 0 = zones := by
+    apply Array.ext_getElem?
+    intro i
+    rw [Array.getElem?_setIfInBounds]
+    split
+    · rename_i eq
+      subst i
+      obtain ⟨bound,_⟩ := Array.getElem?_eq_some_iff.mp held
+      rw [if_pos bound,held]
+    rfl
+  rw [same]
+
+theorem exposed (n id : Nat) (zones : Array Nat) (top : List Nat)
+    (unique : (id::top).Nodup) (held : ∀ i ∈ id::top, zones[i]? = some 0) :
+    Routing.run n zones (expose top id) = some (zones.setIfInBounds id 2) := by
+  induction top generalizing zones with
+  | nil =>
+    have h := to_table n id zones (held id (by simp))
+    change Routing.run n zones [Stock.lift id] = _
+    rw [Routing.run,if_pos ((Routing.valid_iff ..).mpr h),Routing.run]
+    rfl
+  | cons skip rest ih =>
+    simp only [List.nodup_cons,List.mem_cons,not_or] at unique
+    have different : skip ≠ id := Ne.symm unique.1.1
+    have here := held skip (by simp)
+    have enter := to_table n skip zones here
+    have price : ∀ i ∈ id::rest, (zones.setIfInBounds skip 2)[i]? = some 0 := by
+      intro i mem
+      have other : i ≠ skip := by
+        intro eq
+        subst i
+        simp [different,unique.2.1] at mem
+      have same := (Routing.first_move enter).2 i other
+      exact same.trans (held i (by simpa [other] using mem))
+    have suffix := ih _ (List.nodup_cons.mpr ⟨unique.1.2,unique.2.2⟩) price
+    have onTable : ((zones.setIfInBounds skip 2).setIfInBounds id 2)[skip]? = some 2 := by
+      rw [Array.getElem?_setIfInBounds,if_neg unique.1.1]
+      exact (Routing.first_move enter).1
+    have back := to_stock n skip _ onTable
+    have cons : expose (skip::rest) id = Stock.lift skip :: (expose rest id ++ [Stock.restore skip]) := by
+      simp [expose,List.append_assoc]
+    rw [cons,Routing.run,if_pos ((Routing.valid_iff ..).mpr enter)]
+    change Routing.run n (zones.setIfInBounds skip 2) _ = _
+    rw [route_cat suffix,Routing.run,if_pos ((Routing.valid_iff ..).mpr back),Routing.run]
+    exact congrArg some (skip_restored zones skip id different here)
+
+theorem extracted_route (n owner id : Nat) (zones : Array Nat) (pile : List Nat)
+    (small : n ≤ 10) (seat : owner < n) (unique : pile.Nodup) (selected : id ∈ pile)
+    (held : ∀ i ∈ pile, zones[i]? = some 0) :
+    Routing.run n zones (Stock.extract owner pile id) =
+      some (zones.setIfInBounds id (3+4*owner)) := by
+  let above := Stock.above pile id
+  have disjoint : (id::above).Nodup := by
+    have split := (split_first id pile selected).1
+    have ordered : (pile.take (pile.idxOf id) ++ id::above).Nodup := by
+      rw [split] at unique
+      exact unique
+    exact (List.pairwise_append.mp ordered).2.1
+  have suitable : (id::above.reverse).Nodup := by
+    obtain ⟨out,others⟩ := List.nodup_cons.mp disjoint
+    exact List.nodup_cons.mpr ⟨by simpa using out,
+      List.pairwise_reverse.mpr (List.Pairwise.imp (fun h => Ne.symm h) others)⟩
+  have onDeck : ∀ i ∈ id::above.reverse, zones[i]? = some 0 := by
+    intro i mem
+    apply held
+    rcases List.mem_cons.mp mem with eq|right
+    · exact eq.symm ▸ selected
+    exact List.mem_of_mem_drop (List.mem_reverse.mp right)
+  have first := exposed n id zones above.reverse suitable onDeck
+  have atTable : (zones.setIfInBounds id 2)[id]? = some 2 :=
+    (Routing.first_move (to_table n id zones (held id selected))).1
+  let final : Move := ⟨id,2,3+4*owner,false⟩
+  have deliver : Routing.Legal n (zones.setIfInBounds id 2) final := by
+    have kind : Routing.kind (3+4*owner) = 3 := by
+      have low : 3 ≤ 3+4*owner := by omega
+      have high : 3+4*owner < 43 := by omega
+      simp [Routing.kind,Nat.not_lt.mpr low,Nat.not_le.mpr high]
+      omega
+    refine ⟨atTable,?_,Or.inl ⟨?_,?_,Or.inl ?_⟩⟩
+    · simp [final]; omega
+    · simp [final]; omega
+    · simp [final]; omega
+    · simp [final,kind,Routing.Path,show Routing.kind 2 = 2 from rfl]
+  have bill : Stock.extract owner pile id = expose above.reverse id ++ [final] := by
+    simp [Stock.extract,expose,final,above]
+  rw [bill,route_cat first,Routing.run,if_pos ((Routing.valid_iff ..).mpr deliver),Routing.run]
+  simp [final]
+
+def after (s : Supply) (q : Query) : Array Nat :=
+  match (search s q).selected with
+  | none => s.board.zones
+  | some id => s.board.zones.setIfInBounds id (3+4*q.actor)
+
+theorem search_route (s : Supply) (q : Query) (small : s.board.life.size ≤ 10)
+    (unique : s.stock.Nodup) (held : ∀ id ∈ s.stock, s.board.zones[id]? = some 0) :
+    Routing.run s.board.life.size s.board.zones (search s q).moves = some (after s q) := by
+  unfold after search
+  split
+  · rfl
+  rename_i seat
+  split
+  · rfl
+  split
+  · split
+    · rfl
+    rename_i id next hit
+    exact extracted_route _ q.actor id _ _ small (by omega) unique (sampled hit).1 held
+  rfl
+
 structure Placement where
   returnUse : Bool
   top : List Nat

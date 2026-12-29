@@ -27,6 +27,8 @@ run_cmd do
       `OpenSha.AtomicPiles.sampled, `OpenSha.AtomicPiles.sample_rng,
       `OpenSha.AtomicPiles.search_piles, `OpenSha.AtomicPiles.search_miss,
       `OpenSha.AtomicPiles.search_owner, `OpenSha.AtomicPiles.expired,
+      `OpenSha.AtomicPiles.skip_restored, `OpenSha.AtomicPiles.exposed,
+      `OpenSha.AtomicPiles.extracted_route, `OpenSha.AtomicPiles.search_route,
       `OpenSha.AtomicPiles.placed_iff, `OpenSha.AtomicPiles.no_market,
       `OpenSha.AtomicPiles.stale_use, `OpenSha.AtomicPiles.no_repeat,
       `OpenSha.AtomicPiles.placed_piles, `OpenSha.AtomicPiles.placed_route,
@@ -65,9 +67,12 @@ def settle (b : Board) (r : OpenSha.AtomicTransfers.Receipt) : Except String Jso
   return Json.mkObj [("verdict", toJson r.verdict), ("moves", toJson r.moves), ("rng", toJson r.rng),
     ("published", toJson r.published), ("zones", toJson after)]
 
-def inventory (s : OpenSha.AtomicPiles.Supply) (r : OpenSha.AtomicPiles.Receipt) : Except String Json := do
+def inventory (s : OpenSha.AtomicPiles.Supply) (r : OpenSha.AtomicPiles.Receipt)
+    (expected : Option (Array Nat) := none) : Except String Json := do
   let some after := OpenSha.Routing.run s.board.life.size s.board.zones r.moves
     | throw "Invalid pile routing"
+  if let some zones := expected then
+    unless after = zones do throw "Unexpected ownership after search"
   unless OpenSha.Piles.run ⟨s.stock.reverse,s.waste.reverse,false⟩ r.moves =
       some ⟨r.stock.reverse,s.waste.reverse,false⟩ do
     throw "Invalid pile order"
@@ -82,7 +87,9 @@ def check (json : Json) : Except String Json := do
     if s.board.life.size > 10 then throw "Too many seats"
     if domain = some "search" then
       let q ← json.getObjValAs? OpenSha.AtomicPiles.Query "query"
-      return ← inventory s (OpenSha.AtomicPiles.search s q)
+      unless s.stock.Nodup ∧ (∀ id ∈ s.stock, s.board.zones[id]? = some 0) do
+        throw "Invalid initial stock"
+      return ← inventory s (OpenSha.AtomicPiles.search s q) (some (OpenSha.AtomicPiles.after s q))
     let p ← json.getObjValAs? OpenSha.AtomicPiles.Placement "placement"
     return ← inventory s (OpenSha.AtomicPiles.place s p)
   if domain = some "material" then
