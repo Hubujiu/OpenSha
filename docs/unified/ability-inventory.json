@@ -25,7 +25,7 @@
     ]
   },
   "summary": {
-    "sourceFiles": 279,
+    "sourceFiles": 280,
     "effectKinds": 149,
     "effectShapes": 312,
     "atomicCapabilities": 296,
@@ -46,7 +46,7 @@
     "skillsWithQueryReturns": 43,
     "skillsWithResolvedCallbacks": 4,
     "runtimeDispatchCases": 149,
-    "analyzedFunctions": 4594,
+    "analyzedFunctions": 4596,
     "analyzedRegions": 839,
     "unresolvedEffectDispatch": 0,
     "skillsWithoutStaticEffects": 32,
@@ -3698,7 +3698,12 @@
         "OpenSha.Offer.other_end",
         "OpenSha.Offer.exclusive",
         "OpenSha.Offer.only_gear_draws",
-        "OpenSha.Offer.no_self"
+        "OpenSha.Offer.no_self",
+        "OpenSha.Offer.unique_end_payment",
+        "OpenSha.Offer.bound_price",
+        "OpenSha.Offer.effect_from_plan",
+        "OpenSha.Offer.installed_payment_effects",
+        "OpenSha.Offer.physical_charge"
       ],
       "boundary": "Record an exclusive draw or harm proposal for the paid end window, including nested equipment effects.",
       "nativeBackendKinds": []
@@ -13065,7 +13070,7 @@
         },
         {
           "file": "engine/kernel.ts",
-          "line": 201,
+          "line": 199,
           "function": "project",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -14539,7 +14544,7 @@
         },
         {
           "file": "engine/atomic/offers.ts",
-          "line": 298,
+          "line": 299,
           "function": "settle",
           "precision": "typed-effect",
           "viaAtomic": "damage"
@@ -14576,7 +14581,8 @@
           "file": "engine/atomic/sets.ts",
           "line": 111,
           "function": "commitSet",
-          "precision": "typed-effect"
+          "precision": "typed-effect",
+          "viaAtomic": "damage"
         },
         {
           "file": "engine/effects.ts",
@@ -15296,7 +15302,7 @@
         },
         {
           "file": "engine/atomic/offers.ts",
-          "line": 335,
+          "line": 337,
           "function": "runOffer",
           "precision": "typed-effect",
           "viaAtomic": "discard"
@@ -16354,7 +16360,7 @@
         },
         {
           "file": "engine/atomic/offers.ts",
-          "line": 287,
+          "line": 288,
           "function": "settle",
           "precision": "typed-effect",
           "viaAtomic": "draw"
@@ -16447,7 +16453,8 @@
           "file": "engine/atomic/sets.ts",
           "line": 112,
           "function": "commitSet",
-          "precision": "typed-effect"
+          "precision": "typed-effect",
+          "viaAtomic": "draw"
         },
         {
           "file": "engine/atomic/sets.ts",
@@ -18807,7 +18814,7 @@
         },
         {
           "file": "engine/atomic/offers.ts",
-          "line": 300,
+          "line": 301,
           "function": "settle",
           "precision": "typed-effect",
           "viaAtomic": "flag"
@@ -20142,7 +20149,7 @@
         },
         {
           "file": "engine/atomic/offers.ts",
-          "line": 295,
+          "line": 296,
           "function": "settle",
           "precision": "typed-effect",
           "viaAtomic": "heal"
@@ -20172,7 +20179,8 @@
           "file": "engine/atomic/sets.ts",
           "line": 113,
           "function": "commitSet",
-          "precision": "typed-effect"
+          "precision": "typed-effect",
+          "viaAtomic": "heal"
         },
         {
           "file": "engine/atomic/suits.ts",
@@ -23183,7 +23191,8 @@
           "file": "engine/atomic/sets.ts",
           "line": 117,
           "function": "commitSet",
-          "precision": "typed-effect"
+          "precision": "typed-effect",
+          "viaAtomic": "loseHp"
         },
         {
           "file": "engine/atomic/suits.ts",
@@ -23349,7 +23358,8 @@
           "file": "engine/atomic/intercepts.ts",
           "line": 152,
           "function": "finishImpact",
-          "precision": "typed-effect"
+          "precision": "typed-effect",
+          "viaAtomic": "loseMaxHp"
         },
         {
           "file": "engine/atomic/lower.ts",
@@ -24284,7 +24294,9 @@
             "stage",
             "target"
           ],
-          "optional": [],
+          "optional": [
+            "turn"
+          ],
           "literalFields": {
             "kind": [
               "offer"
@@ -24306,7 +24318,9 @@
             "stage",
             "target"
           ],
-          "optional": [],
+          "optional": [
+            "turn"
+          ],
           "literalFields": {
             "kind": [
               "offer"
@@ -24333,15 +24347,43 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/offer-check.ts",
-          "line": 33,
+          "line": 35,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
         },
         {
           "file": "engine/atomic/offer-check.ts",
-          "line": 34,
+          "line": 36,
           "function": "<callback>",
+          "precision": "typed-kind-dispatch-reference",
+          "form": "kind-comparison"
+        },
+        {
+          "file": "engine/atomic/offer-view.ts",
+          "line": 12,
+          "function": "<callback>",
+          "precision": "typed-kind-dispatch-reference",
+          "form": "kind-comparison"
+        },
+        {
+          "file": "engine/atomic/offer-view.ts",
+          "line": 17,
+          "function": "chargeView",
+          "precision": "typed-kind-dispatch-reference",
+          "form": "kind-comparison"
+        },
+        {
+          "file": "engine/atomic/offer-view.ts",
+          "line": 24,
+          "function": "<callback>",
+          "precision": "typed-kind-dispatch-reference",
+          "form": "kind-comparison"
+        },
+        {
+          "file": "engine/atomic/offer-view.ts",
+          "line": 32,
+          "function": "chargeView",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
         },
@@ -24351,13 +24393,6 @@
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
-        },
-        {
-          "file": "engine/kernel.ts",
-          "line": 137,
-          "function": "<callback>",
-          "precision": "typed-kind-dispatch-reference",
-          "form": "kind-comparison"
         },
         {
           "file": "engine/kernel.ts",
@@ -24738,7 +24773,7 @@
         },
         {
           "file": "engine/kernel.ts",
-          "line": 169,
+          "line": 168,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -35604,7 +35639,7 @@
         },
         {
           "file": "engine/atomic/offers.ts",
-          "line": 313,
+          "line": 314,
           "function": "runOffer"
         },
         {
@@ -35674,7 +35709,7 @@
             },
             {
               "file": "engine/atomic/offers.ts",
-              "line": 313,
+              "line": 314,
               "function": "runOffer"
             },
             {
@@ -35785,7 +35820,7 @@
         },
         {
           "file": "engine/atomic/offers.ts",
-          "line": 313,
+          "line": 314,
           "function": "runOffer"
         },
         {
@@ -35844,7 +35879,7 @@
             },
             {
               "file": "engine/atomic/offers.ts",
-              "line": 313,
+              "line": 314,
               "function": "runOffer"
             },
             {
@@ -35941,13 +35976,13 @@
         },
         {
           "file": "engine/kernel.ts",
-          "line": 236,
+          "line": 234,
           "function": "command",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/kernel.ts",
-          "line": 237,
+          "line": 235,
           "function": "command",
           "form": "resolved-data-binding"
         },
@@ -36082,7 +36117,7 @@
         },
         {
           "file": "engine/kernel.ts",
-          "line": 233,
+          "line": 231,
           "function": "command"
         },
         {
@@ -36177,7 +36212,7 @@
         },
         {
           "file": "engine/kernel.ts",
-          "line": 237,
+          "line": 235,
           "target": "engine/skill-dsl/progress-book.ts",
           "function": "conversionKey",
           "precision": "resolved-native-host-call"
@@ -40413,7 +40448,7 @@
         },
         {
           "file": "engine/atomic/offers.ts",
-          "line": 313,
+          "line": 314,
           "function": "runOffer"
         },
         {
@@ -40488,7 +40523,7 @@
             },
             {
               "file": "engine/atomic/offers.ts",
-              "line": 313,
+              "line": 314,
               "function": "runOffer"
             },
             {
@@ -40611,7 +40646,7 @@
         },
         {
           "file": "engine/atomic/offers.ts",
-          "line": 313,
+          "line": 314,
           "function": "runOffer"
         }
       ],
@@ -40659,7 +40694,7 @@
             },
             {
               "file": "engine/atomic/offers.ts",
-              "line": 313,
+              "line": 314,
               "function": "runOffer"
             },
             {
@@ -43322,7 +43357,7 @@
         },
         {
           "file": "engine/atomic/offers.ts",
-          "line": 313,
+          "line": 314,
           "function": "runOffer"
         },
         {
@@ -43387,7 +43422,7 @@
             },
             {
               "file": "engine/atomic/offers.ts",
-              "line": 313,
+              "line": 314,
               "function": "runOffer"
             },
             {
@@ -43493,7 +43528,7 @@
         },
         {
           "file": "engine/atomic/offers.ts",
-          "line": 313,
+          "line": 314,
           "function": "runOffer"
         }
       ],
@@ -43523,7 +43558,7 @@
             },
             {
               "file": "engine/atomic/offers.ts",
-              "line": 313,
+              "line": 314,
               "function": "runOffer"
             },
             {
@@ -76595,7 +76630,6 @@
     "engine/atomic/delay-ledger.ts": "f74c71e7e5280828984f9fdb396942ac2a6c3844a906ca6f126fc0640a61761a",
     "engine/atomic/delays.ts": "284d3ddb08de61a6e13f99fdef1c423b2673a6e55c73a304bf75af20a3541ce5",
     "engine/atomic/distribution.ts": "21fd79ddf1bd5dcc23f98f86bd341028d9df02aef7228dd123ab7c8dc1348deb",
-    "engine/atomic/equipment-reply.ts": "5d94df8c377e1f85cb8daf13618efe7cc4d7807c96adb1b437e7628ff93e264c",
     "engine/atomic/events.ts": "ba48ffa2982795647dfa6aeb28da0b4c1f95e34e8a3657ee8ade7a78fafa3aa8",
     "engine/atomic/field-check.ts": "67fd3171804eaed8aea01338ffc4a9c9e9212e983a8285f609fac1b49cb5bab5",
     "engine/atomic/fields.ts": "4bbb1cbd7d784345a6fb2e960d8527d3f73c9947bdd7e8edf7d9f0b3dcec030f",
@@ -76603,13 +76637,15 @@
     "engine/atomic/gift-check.ts": "c25258e6a2605f7662f0c0a956afafa0ffdc987d43bd924d92bb661634894fc6",
     "engine/atomic/gifts.ts": "888d261c57f0f973dde35c3ce5ef358ad4645d221ccccd59b92d6a45c2ea3124",
     "engine/atomic/history.ts": "3739db81684afd0bfa4afe6a2bd875bf1428430be4b2b3edeecbc0a4cc783d6e",
-    "engine/atomic/intercepts.ts": "fcf58263a8345ee145c1693e0e7b631e1b3e094cba4c5145441a3900a867ba22",
+    "engine/atomic/intercepts.ts": "949505b0b74983077a1e129d73cc1c3c6e257ce8e4d35ded962b70fadcdb92dc",
     "engine/atomic/judgment-check.ts": "4a79791042fa5b26dea692dbe18bf45fa838071d59b65c1b2b2be06a57b4fcf9",
     "engine/atomic/judgment-ledger.ts": "f8574df364023dce2413392bd1954a8046770589277c762b21b2f7b6861acf8a",
     "engine/atomic/judgments.ts": "f70c67b350d3206d5d9e6f83e3a78bfdc6b26837dac1d001f127167c444be84e",
     "engine/atomic/lower.ts": "77d76a0bc681f2507e1a2ffd820742f4a53797f2509d1a75d4d3eff19342f734",
-    "engine/atomic/offer-check.ts": "4527615109cfb24374099b242e047dcd383840c34ea0d0516d609163b87a00f1",
-    "engine/atomic/offers.ts": "b3e6a18b5ed954f3e9e90dbe2d846b9486d511ea46f9e766d196ee4a429ef010",
+    "engine/atomic/offer-check.ts": "554d6f7afc437d31bf9c3224cb783cf9675c03f73ca064b28817cd6209a16ec2",
+    "engine/atomic/offer-payment.ts": "c1affdc023c075c6b983a6ee62dc999ef25aaddc5edf013ca9139ce0bb8fe312",
+    "engine/atomic/offer-view.ts": "8e588eea1041f7e89311503ae82b46aeebc797756965aee9c949661ee10fad74",
+    "engine/atomic/offers.ts": "fb8401d747c1d545fa7ecedf965982eef6edbb0f7cf532f99519b1eec82d5873",
     "engine/atomic/phase-check.ts": "dfae17a3912f949c61f0c014fe37d4a7911df918e51c5a8b30e34b22a052331e",
     "engine/atomic/phase-costs.ts": "dc932634bcf1fcf473155a8c1ad37572c4b477a84714c9ddef092636d771ab80",
     "engine/atomic/physical-cost.ts": "5bb97a574ebb14526c093fdc32f66869cb4f9c80d8a5e54eb269e8dc9df59aff",
@@ -76625,13 +76661,13 @@
     "engine/atomic/records.ts": "d9316b637e762cfdb6078732dacd31d8d15ac22a25fad9a30878762d1f871a45",
     "engine/atomic/refund-check.ts": "d44820d07d0b90f01e94219951762c169e13dcf91b126df763bc4b195e8e4d09",
     "engine/atomic/refunds.ts": "d42b519d6da3c3291da89c0bd12a21521b296c3ba638eab60fdbcf666e660903",
-    "engine/atomic/registry.ts": "b6471bc194769164a7df7ffc1ac213df8f3a872636d2cc5d6181b94de40a7613",
+    "engine/atomic/registry.ts": "46576ed1b1c4cf4977317c7b80b958889f6dcf689da59ef3d982e65f0a03787a",
     "engine/atomic/reserve-check.ts": "f24ca60adcec9c3b722e3b065cc238f8a5775afe1eacd3b78db786f00f95e092",
     "engine/atomic/reserves.ts": "005b7ec8065213bc24b4060aea6274ba050f1d00ae7ca5e20ebddaa60d291501",
     "engine/atomic/sequence-check.ts": "6101aca587956d22bbaf387adf871c527902060eda226c403ccc804bbfcec1f8",
     "engine/atomic/sequences.ts": "2e469e9a16469ef9b30e96423352171b2ba3eb92631fc4db34fb6fdd3dd6d3bf",
     "engine/atomic/set-check.ts": "b22766c729809e14d21a348c89939af44d70e72b82698ce615363aabea2fdc00",
-    "engine/atomic/sets.ts": "e9bfb43efb48d3167d478fbe4b640206be29cedfb5303a12371ab5d95bf3d671",
+    "engine/atomic/sets.ts": "8aa08f1db92b904dc820e12eb92573c30e849b952d2f98183c91c2aecad10cd8",
     "engine/atomic/staged-check.ts": "2349c683a910dfa19f5f844ece50a475f42321d92e6164b1e892fea8f2f86ef9",
     "engine/atomic/staged.ts": "d22e62d312c957d19a7ce50d91824aaadc49aa5a4200f5a7fffbc56fddcb9f94",
     "engine/atomic/stock-check.ts": "95045286f3e627c845ed215d6daeed27a15f7b72174b9b9cbd64af547bb0fe1b",
@@ -76667,7 +76703,7 @@
     "engine/intent.ts": "ceed49b64900bf0f267c64108b3f0d7c94f9dfb077b772dc1f8c4d30409b2eaa",
     "engine/invariants.ts": "fb41fe99d97c2359506f467d2d7afa85f35a37cffcae97c3fa452320837149a5",
     "engine/judge.ts": "5fc606d119b5ece0761a80fe26077e7920bc53cdd396090ea2c2831ebc0af6e3",
-    "engine/kernel.ts": "47ef66c738e72b6190214bc89c6f02e027372ccc3e1f1543c08141014705eaff",
+    "engine/kernel.ts": "4aaa04e8a1c9f99eb74033611f59a61576ea24a4cf3da2a41a368c23a9b38a5c",
     "engine/ledger.ts": "c60aa4ddaf616941f0209ce0895de05e09bc2954fec64ba887522d43c02684ea",
     "engine/legacy-stock-save.ts": "291f5edcf7300fa15a6c94f9d5f5c52b8b28591dea446249792ad6debe8bdfea",
     "engine/match.ts": "afdc55893b1c80c049cf7510117ff89bb2dd72628674debe717598735f0f1648",
@@ -76716,7 +76752,7 @@
     "engine/skill-dsl/judgments.ts": "6d1ef2b7bd37bc19bc1c86214d69a4852d4098781fbf10648615b9d24a05ded2",
     "engine/skill-dsl/language.ts": "a36a1e616935d42ce5e024784984606a2a4c960c9a3a4e5f2842499024edb904",
     "engine/skill-dsl/library.ts": "9919e2d91de2cc4a058dd58e9661c4e9ced627c3303e4ad38f8ae1513ed7ab2f",
-    "engine/skill-dsl/offer-book.ts": "0c5a4268fe08d33db17766a1262708a53fcb0213ff5c28222f6705c92b4f6698",
+    "engine/skill-dsl/offer-book.ts": "e2ffacf3ea663fde398ee88055f888d228b0d71c56c66e5be06eb833a7ce7004",
     "engine/skill-dsl/offers.ts": "3ce5a5f9459c87d29bceb755b25ecec1881bdbf70e1e770bd1e4946865892788",
     "engine/skill-dsl/phase-book.ts": "4de93bae6d5f927a811e3829922772e380d95a9fa3141b51e7afcf139479cc18",
     "engine/skill-dsl/phase-costs.ts": "57aed17aea721d203b861796e71ee58202b7185a298ba6544bf5b42619f98302",
