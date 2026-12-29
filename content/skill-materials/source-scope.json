@@ -82,6 +82,152 @@
       "parentId": 0
     }
   },
+  "namespaceAudit": {
+    "observedAt": "2026-12-29T03:20:15Z",
+    "requestSha256": "83fa038f94abe7dea0b1d4055e103c3c48ff6446ed925acd02f495a919bdc336",
+    "responseSha256": "f1274eddbe1e10cf08e58e7a0415348b9fbba841fbdabb7d4855ce11a0102fcf",
+    "namespaces": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      15,
+      102,
+      103,
+      106,
+      107,
+      108,
+      109,
+      112,
+      113,
+      114,
+      115,
+      274,
+      275,
+      828,
+      829,
+      2300,
+      2301,
+      2302,
+      2303,
+      2600
+    ],
+    "pages": [
+      {
+        "id": 187,
+        "title": "模板:技能/武将",
+        "namespace": 10,
+        "revision": 40441,
+        "parent": 40440,
+        "sha256": "6a44e508e91086b8462a7556bb7b8f034e6fbfff732ce613a78b37d69bb7b388"
+      },
+      {
+        "id": 649,
+        "title": "神司马懿",
+        "namespace": 0,
+        "revision": 39025,
+        "parent": 38570,
+        "sha256": "8eff08b4459afcb1b15667ce13985d744269424abbd35cf9a871816ed513e482"
+      },
+      {
+        "id": 995,
+        "title": "分类:技能",
+        "namespace": 14,
+        "revision": 1526,
+        "parent": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "id": 13968,
+        "title": "模板:技能/武将/文档",
+        "namespace": 10,
+        "revision": 32968,
+        "parent": 32967,
+        "sha256": "af50f4ea8c2db823714aacef960cb8a9fd109d4e81a648fa60f0e2b569c14d13"
+      },
+      {
+        "id": 16701,
+        "title": "神司马懿（应天）",
+        "namespace": 0,
+        "revision": 37480,
+        "parent": 37445,
+        "sha256": "b63d282b8c60c8f85d11559e08e235f69ff65d42ed07f33d01970a1fbe659e32"
+      },
+      {
+        "id": 16782,
+        "title": "疑蒋干",
+        "namespace": 0,
+        "revision": 37840,
+        "parent": 0,
+        "sha256": "5d664e08859a45e2b4a367f99ee68b8f12c53ec24b99cfbe38ede2dd90be9bbc"
+      },
+      {
+        "id": 16786,
+        "title": "窥目",
+        "namespace": 0,
+        "revision": 37845,
+        "parent": 0,
+        "sha256": "36a5c9e7ec2d1872f128ddb0582d45584b2d00f9d2ddc0000cebd304c04a7275"
+      }
+    ],
+    "missingTitles": [
+      "极略神司马",
+      "极略神司马懿",
+      "疑·蒋干",
+      "疑蒋干/窥目",
+      "神司马懿（极略）",
+      "窥目/疑蒋干",
+      "许劭",
+      "许劭（起）",
+      "许邵",
+      "起·许劭",
+      "起·许邵",
+      "起许劭",
+      "起许邵"
+    ],
+    "searchHits": [
+      [
+        16786,
+        "窥目"
+      ],
+      [
+        1279,
+        "技能图鉴"
+      ],
+      [
+        16782,
+        "疑蒋干"
+      ],
+      [
+        12538,
+        "台词查询工具"
+      ]
+    ],
+    "publicLog": [
+      {
+        "ns": 0,
+        "title": "起许劭",
+        "type": "delete",
+        "action": "delete",
+        "timestamp": "2026-01-20T16:50:53Z"
+      },
+      {
+        "ns": 0,
+        "title": "起许劭",
+        "type": "create",
+        "action": "create",
+        "timestamp": "2025-09-02T06:55:17Z"
+      }
+    ]
+  },
   "observedPageCounters": {
     "generalPages": 770,
     "classicAndBreakthrough": 745,

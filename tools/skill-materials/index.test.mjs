@@ -946,6 +946,10 @@ test('the category counter supplement accounts for two template pages without ad
     s=>delete s.categorySupplement,s=>s.categorySupplement.members.pop(),
     s=>s.categorySupplement.members[1].ns=0,s=>s.categorySupplement.members[1].pageid=187,
     s=>s.categorySupplement.missingTitles.pop(),s=>s.categorySupplement.unavailable.parentId=1,
+    s=>delete s.namespaceAudit,s=>s.namespaceAudit.namespaces.pop(),
+    s=>s.namespaceAudit.publicLog.pop(),s=>s.namespaceAudit.searchHits.pop(),
+    s=>s.namespaceAudit.pages.find(p=>p.id===13968).revision++,
+    s=>s.namespaceAudit.pages.find(p=>p.id===16786).parent=1,
   ]){
     const copy=structuredClone(scope);
     change(copy);

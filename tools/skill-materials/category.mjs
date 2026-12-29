@@ -86,7 +86,7 @@ export function verifyInventories(manifest,{generals,skills,unlinked}) {
   validateReceipt(byCategory.get('分类:技能'),skillPages,manifest.counts.skillPagesFetched);
 }
 
-export function checkSupplement(inventory,receipt){
+export function checkSupplement(inventory,receipt,audit){
   assert(receipt&&createHash('sha256').update(JSON.stringify(receipt)).digest('hex')==='1d71b4183a22d42df66c43c317144d941ed95f45ac84e09b241d2a714490c670',
     'Supplemental category or missing-page evidence changed');
   const {category,members}=receipt;
@@ -96,6 +96,18 @@ export function checkSupplement(inventory,receipt){
   assert.equal(category.counts.pages,inventory.enumerated+members.length);
   assert.equal(new Set(members.map(m=>m.pageid)).size,members.length);
   assert(members.every(m=>m.ns===10&&m.type==='page'&&m.title.startsWith('模板:')));
+  assert(audit&&createHash('sha256').update(JSON.stringify(audit)).digest('hex')===
+    'de9bac21b9477f37659116f16980775a7ee4881b72d87a0a794c3e1d161931e6',
+    'Supplemental namespace, revision or public log evidence changed');
+  assert(audit.namespaces.includes(10)&&audit.namespaces.every(n=>n>0&&n!==6&&n!==14));
+  const templates=audit.pages.filter(p=>p.namespace===10);
+  assert.deepEqual(templates.map(p=>[p.id,p.title]),members.map(m=>[m.pageid,m.title]));
+  assert.equal(inventory.expected,inventory.enumerated+templates.length);
+  const rule=audit.pages.find(p=>p.id===receipt.unavailable.pageId);
+  assert.equal(rule.revision,receipt.unavailable.revisionId);
+  assert.equal(rule.parent,0);
+  assert(receipt.missingTitles.every(t=>audit.missingTitles.includes(t)));
+  assert.deepEqual(audit.publicLog.map(l=>[l.title,l.action]),[['起许劭','delete'],['起许劭','create']]);
 }
 
 // Reuse the same enumerated identities as collection advances. A different
@@ -106,5 +118,5 @@ export function checkCategoryScope(inventories,scope) {
   if(!isDeepStrictEqual(observed,scope.categoryReceipts))throw Error('Observed category scope changed');
   const skill=observed.find(i=>i.category==='分类:技能');
   if(scope.categorySupplement||skill&&skill.expected!==skill.enumerated)
-    checkSupplement(skill,scope.categorySupplement);
+    checkSupplement(skill,scope.categorySupplement,scope.namespaceAudit);
 }

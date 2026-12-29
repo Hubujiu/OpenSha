@@ -1,5 +1,7 @@
 import {checkSupplement} from './category.mjs';
 import {WikiClient} from './client.mjs';
+import {verifyTemplate} from './modes.mjs';
+import {templates,wikiText} from './parse.mjs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
@@ -32,14 +34,63 @@ function supplementReceipt(response,url){
       revisionId:missingRule.revisions[0].revid,parentId:missingRule.revisions[0].parentid}};
 }
 
+// categoryinfo separates files and subcategories. Ask for every other
+// positive namespace advertised by siteinfo, including custom namespaces.
+const titles=['分类:技能','模板:技能/武将','模板:技能/武将/文档','窥目','疑蒋干','窥目/疑蒋干','疑·蒋干','疑蒋干/窥目',
+  '极略神司马','神司马懿（极略）','神司马懿','神司马懿（应天）','极略神司马懿',
+  '起许劭','起·许劭','许劭（起）','许劭','许邵','起许邵','起·许邵'];
+
+function authorityRequest(namespaces){
+  return {action:'query',titles:titles.join('|'),redirects:1,prop:'categoryinfo|revisions|redirects',
+    rvprop:'ids|timestamp|sha1|content',rvslots:'main',rdlimit:500,rdprop:'pageid|title',
+    list:'categorymembers|search|logevents',cmtitle:'分类:技能',cmnamespace:namespaces.join('|'),
+    cmtype:'page',cmprop:'ids|title|type',cmlimit:500,
+    srsearch:'窥目',srwhat:'text',srnamespace:'0|10',srprop:'size|timestamp',srlimit:50,
+    letitle:'起许劭',leprop:'title|type|timestamp',lelimit:50,curtimestamp:1};
+}
+
+export function readSupplement(directory){
+  const client=new WikiClient();
+  const read=url=>JSON.parse(readFileSync(resolve(directory,sha(url)+'.json'),'utf8'));
+  const url=client.url(request).href,first=read(url);
+  const receipt=supplementReceipt(first,url);
+  const namespaces=Object.values(first.query.namespaces).map(n=>n.id)
+    .filter(id=>id>0&&id!==6&&id!==14).sort((a,b)=>a-b);
+  const follow=client.url(authorityRequest(namespaces)).href;
+  const second=read(follow),{query:q}=second;
+  assert(!second.continue&&!second.warnings&&!second.error&&second.batchcomplete===''&&
+    !q.redirects&&!q.normalized,'Partial or redirected namespace observation');
+  assert.deepEqual(q.categorymembers,receipt.members);
+  assert.deepEqual(q.pages[995].categoryinfo,receipt.category.counts);
+  const observed=Object.values(q.pages);
+  assert.deepEqual(observed.map(p=>p.title).sort(),[...titles].sort());
+  assert(observed.every(p=>!p.redirects));
+  const pages=observed.filter(p=>p.pageid).map(p=>{
+    const revision=p.revisions[0];
+    return {id:p.pageid,title:p.title,namespace:p.ns,revision:revision.revid,
+      parent:revision.parentid,sha256:sha(wikiText(p))};
+  });
+  verifyTemplate(wikiText(q.pages[187]));
+  const rules=templates(wikiText(q.pages[16786])).filter(t=>t.name==='技能/武将');
+  assert.equal(rules.length,1);
+  assert.equal(rules[0].args['经典技能描述'].trim(),'未知');
+  assert.equal(rules[0].args['所属武将'].trim(),'疑蒋干');
+  assert(!wikiText(q.pages[16782]).includes('窥目'));
+  assert.equal(q.searchinfo.totalhits,q.search.length);
+  const namespaceAudit={observedAt:second.curtimestamp,requestSha256:sha(follow),
+    responseSha256:sha(JSON.stringify(second)),namespaces,pages,
+    missingTitles:observed.filter(p=>p.missing==='').map(p=>p.title).sort(),
+    searchHits:q.search.map(p=>[p.pageid,p.title]),publicLog:q.logevents};
+  return {categorySupplement:receipt,namespaceAudit};
+}
+
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const [directory,...rest]=process.argv.slice(2);
   if(!directory||rest.length)throw Error('Usage: node supplement.mjs private-supplement-directory');
-  const url=new WikiClient().url(request).href;
-  const data=JSON.parse(readFileSync(resolve(directory,sha(url)+'.json'),'utf8'));
   const scope=JSON.parse(readFileSync(new URL('../../content/skill-materials/source-scope.json',import.meta.url)));
-  const receipt=supplementReceipt(data,url);
-  assert.deepEqual(receipt,scope.categorySupplement);
-  checkSupplement(scope.categoryReceipts.find(i=>i.category===request.cmtitle),receipt);
-  console.log(JSON.stringify(receipt));
+  const {categorySupplement,namespaceAudit}=readSupplement(directory);
+  assert.deepEqual(categorySupplement,scope.categorySupplement);
+  assert.deepEqual(namespaceAudit,scope.namespaceAudit);
+  checkSupplement(scope.categoryReceipts.find(i=>i.category===request.cmtitle),categorySupplement,namespaceAudit);
+  console.log(JSON.stringify({categorySupplement,namespaceAudit}));
 }
