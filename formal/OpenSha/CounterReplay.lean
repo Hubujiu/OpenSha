@@ -1,3 +1,4 @@
+import OpenSha.PhysicalCost
 import OpenSha.CounterBook
 import OpenSha.Intent
 import OpenSha.Impact
@@ -41,20 +42,17 @@ def drawCard (s : Frame) (r : Step) (p : Person) :=
   if r.value % 163 == 0 then Challenge.sample p.hand s.counterWindow.rng
   else some (r.value % 163 - 1,0)
 
-def price (i id : Nat) (p : Person) : List Routing.Move :=
-  let src := if p.hand.contains id then 3+4*i else 4+4*i
-  let cargo := if p.equipment[p.slots.idxOf "treasure"]? == some id then p.storage else []
-  cargo.map (fun c => ⟨c,6+4*i,1,false⟩) ++ [⟨id,src,1,false⟩]
-
 def payment (s t : Frame) (r : Step) :=
   let i := r.value / 163
   s.people[i]?.any fun p =>
     (drawCard s r p).any fun (id,seed) =>
-      id+1 == r.card && seed == r.roll && t.transfers.take (price i id p).length == price i id p
+      id+1 == r.card && seed == r.roll && !(PhysicalCost.route p i id).isEmpty &&
+        t.transfers.take (PhysicalCost.route p i id).length == PhysicalCost.route p i id
 
 theorem exact_payment {s t : Frame} {r : Step} (h : payment s t r) :
     ∃ p id, s.people[r.value / 163]? = some p ∧ drawCard s r p = some (id,r.roll) ∧
-      id+1 = r.card ∧ t.transfers.take (price (r.value / 163) id p).length = price (r.value / 163) id p := by
+      id+1 = r.card ∧ PhysicalCost.route p (r.value / 163) id ≠ [] ∧
+      t.transfers.take (PhysicalCost.route p (r.value / 163) id).length = PhysicalCost.route p (r.value / 163) id := by
   simp only [payment] at h
   cases p : s.people[r.value / 163]? with
   | none => simp [p] at h
@@ -64,7 +62,7 @@ theorem exact_payment {s t : Frame} {r : Step} (h : payment s t r) :
     | some pair =>
       obtain ⟨id,seed⟩ := pair
       simp [p,d] at h
-      exact ⟨player,id,rfl,by rw [d,h.1.2],h.1.1,h.2⟩
+      exact ⟨player,id,rfl,by rw [d,h.1.1.2],h.1.1.1,h.1.2,h.2⟩
 
 def held (s t : Frame) (i pos : Nat) :=
   let moves := t.transfers.take pos

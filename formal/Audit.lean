@@ -494,3 +494,15 @@ run_cmd do
 #print axioms OpenSha.Counter.step_bounded
 #print axioms OpenSha.Counter.ledger_bounded
 #print axioms OpenSha.Counter.pending_bounded
+#print axioms OpenSha.RecordReplay.installed_coverage
+#print axioms OpenSha.RecordReplay.menu_authority
+#print axioms OpenSha.RecordReplay.credit_authority
+#print axioms OpenSha.RecordReplay.single_recipient
+#print axioms OpenSha.RecordReplay.above_cap_discards_only_excess
+#print axioms OpenSha.RecordReplay.above_cap_no_forced_discard
+#print axioms OpenSha.ComparisonReplay.private_stability
+#print axioms OpenSha.ComparisonReplay.tie_roles_unbound
+#print axioms OpenSha.ComparisonReplay.uninterrupted_damage
+#print axioms OpenSha.PhysicalCost.from_hand
+#print axioms OpenSha.PhysicalCost.absent
+#print axioms OpenSha.PhysicalCost.installed_last

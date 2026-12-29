@@ -6,7 +6,8 @@ import {counterFor,counterById} from "../skill-dsl/counter-book.ts";
 import {scoped,cardCode,decodeCard,compareHands,followFor,paidColour,reactionMenu} from "../skill-dsl/counters.ts";
 import {frameSuit,visible} from "../intent.ts";
 import {intervened} from "../impact.ts";
-import {gear,hand,stored,trash} from "../movement.ts";
+import {hand} from "../movement.ts";
+import {discardRoute} from "./physical-cost.ts";
 
 type Window={clock:number;rng:number;menu:number[];pending:readonly Ticket[];steps:readonly Step[]};
 const same=(a:readonly number[],b:readonly number[])=>a.length===b.length&&a.every((n,i)=>n===b[i]);
@@ -91,11 +92,10 @@ function payment(s:Frame,t:Frame,r:Step){
   const rng=card===null?(Math.imul(1664525,s.counterWindow.rng)+1013904223)>>>0:0;
   const id=card??p.hand[Math.floor(rng*p.hand.length/4294967296)];
   if(id===undefined||id+1!==r.card||r.roll!==rng)return false;
-  const src=p.hand.includes(id)?hand(target):gear(target);
-  const cargo=p.equipment[p.slots.indexOf("treasure")]===id?p.storage:[];
-  return [...cargo,id].every((c,i)=>{
-    const m=t.transfers[i];
-    return m?.id===c&&m.src===(i<cargo.length?stored(target):src)&&m.dst===trash&&!m.bottom;
+  const route=discardRoute(p,target,id);
+  return route.length>0&&route.every((m,i)=>{
+    const actual=t.transfers[i];
+    return actual?.id===m.id&&actual.src===m.src&&actual.dst===m.dst&&!actual.bottom;
   });
 }
 function held(s:Frame,t:Frame,seat:number,pos:number){

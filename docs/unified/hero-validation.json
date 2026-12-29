@@ -1,8 +1,8 @@
 {
   "schema": 2,
   "node": "v24.22.3",
-  "sourceSha256": "63fee13149df4837ea796c6c932142de4a9c69e3f360a099ec3aedd35380f49b",
-  "sourceFiles": 271,
+  "sourceSha256": "9905c90554b4861451d8d6bce9ff9c4f9ab225d0ebc5419615793d51b90f1413",
+  "sourceFiles": 273,
   "scope": "79 legacy five-seat selections; six original 4–8 seat factory/opening layouts; one exact registered 27-candidate native composition with both qualified owners selected",
   "doesNotEstablish": [
     "all native skills migrated to DSL",

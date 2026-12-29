@@ -16,7 +16,7 @@ node --test tools/ability-inventory/index.test.mjs
 
 | 项目 | 数量 |
 | --- | ---: |
-| 运行时/内容源文件 | 269 |
+| 运行时/内容源文件 | 271 |
 | Effect kind | 148 |
 | Effect 结构形态（按 kind 分组后） | 311 |
 | 统一原子目录 | 290 |
@@ -508,7 +508,7 @@ node --test tools/ability-inventory/index.test.mjs
 | camp | engine/abilities/camp.ts | 2 | 1 | engine/effects.ts#L88 |
 | cancel | engine/model.ts | 2 | 1 | engine/effects.ts#L160 |
 | chain | engine/abilities/chain.ts | 5 | 1 | engine/effects.ts#L86 |
-| challenge | engine/atomic/challenges.ts | 4 | 1 | engine/effects.ts#L216 |
+| challenge | engine/atomic/challenges.ts | 4 | 2 | engine/effects.ts#L216 |
 | charge | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L136 |
 | chooseAllocation | engine/atomic/transfers.ts | 2 | 2 | engine/effects.ts#L218 |
 | claim | engine/atomic/claims.ts | 1 | 3 | engine/effects.ts#L127 |
@@ -551,7 +551,7 @@ node --test tools/ability-inventory/index.test.mjs
 | gateReply | engine/atomic/intercepts.ts | 3 | 2 | engine/effects.ts#L211 |
 | gift | engine/model.ts | 16 | 1 | engine/effects.ts#L235 |
 | giftOffer | engine/atomic/transfers.ts | 3 | 2 | engine/effects.ts#L218 |
-| handOrder | engine/atomic/records.ts | 3 | 1 | engine/effects.ts#L129 |
+| handOrder | engine/atomic/records.ts | 3 | 2 | engine/effects.ts#L129 |
 | heal | engine/model.ts | 11 | 1 | engine/effects.ts#L303 |
 | helped | engine/model.ts | 2 | 1 | engine/effects.ts#L140 |
 | hit | engine/model.ts | 4 | 1 | engine/effects.ts#L257 |
