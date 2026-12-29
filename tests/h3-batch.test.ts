@@ -1,3 +1,4 @@
+import {yieldBetweenActions} from "./yield.ts";
 import {expect,test} from "nsh/test";
 import {encode,legalActions,submit,trySubmit,perspective,newMatch} from "../engine/index.ts";
 import {load} from "../ui/session.ts";
@@ -16,10 +17,11 @@ test("[sk-3609] 郡兵 · third player cannot see payment, interrupted return sa
   expect(encode(done)).toBe(encode(simaAt(1,39)));
   expect(done.state.players[3].hand.length).toBe(2);
 });
-test("[sk-3610] 去疾 · wrong ID, stale and cancelled payment, real heal",()=>{
+test("[sk-3610] 去疾 · wrong ID, stale and cancelled payment, real heal",async()=>{
   const m=simaAt(1,57),a=simaDecision(m.state);
   expect(a).toMatchObject({type:"activate",name:qu.key});
   expect(trySubmit(m,{...a,type:"activate",name:"去疾"}).accepted).toBe(false);
+  await yieldBetweenActions();
   const ready=simaAt(1,60),before=encode(ready);
   expect(trySubmit(ready,a).accepted).toBe(false);
   expect(encode(ready)).toBe(before);
@@ -27,6 +29,7 @@ test("[sk-3610] 去疾 · wrong ID, stale and cancelled payment, real heal",()=>
   expect(cancelled.state.events).toEqual(m.state.events);
   expect(cancelled.state.players[0].hand).toEqual(m.state.players[0].hand);
   expect(cancelled.state.turn.flags).toEqual(m.state.turn.flags);
+  await yieldBetweenActions();
   const paid=submit(load(before),simaDecision(ready.state));
   expect(paid.state.players[0].hp).toBe(4);
   expect(paid.state.turn.flags).toContain(qu.key);

@@ -1,3 +1,4 @@
+import {yieldBetweenActions} from "./yield.ts";
 import {test,expect} from "nsh/test";
 import {newMatch,submit,trySubmit,restore,encode,perspective} from "../engine/index.ts";
 import {project,command,authorize,certify} from "../engine/kernel.ts";
@@ -35,7 +36,7 @@ test("[sk-12406] 谋洛神 actual retained exempt discard rejects the protected 
  throw Error("No actual retained exempt discard window");
 });
 
-test("[sk-12407] 谋倾国 actual accepted black hand dodge, red hand and stale command negative",()=>{
+test("[sk-12407] 谋倾国 actual accepted black hand dodge, red hand and stale command negative",async()=>{
  let m=newMatch(mode,0);
  while(m.state.prompt&&m.state.revision<1200){
    const g=m.state,a=zhenDecision(g,true);
@@ -50,6 +51,7 @@ test("[sk-12407] 谋倾国 actual accepted black hand dodge, red hand and stale 
      return;
    }
    m=submit(m,a);
+   if(m.state.revision%32===0)await yieldBetweenActions();
  }
  throw Error("No real black-hand response");
 });

@@ -1,3 +1,4 @@
+import {yieldBetweenActions} from "./yield.ts";
 import {test,expect} from "nsh/test";
 import {submit,trySubmit,newMatch,encode,perspective,restore,legalActions} from "../engine/index.ts";
 import {publicSkills,has} from "../engine/abilities/loadout.ts";
@@ -34,8 +35,9 @@ test("SP孙尚香 · 返乡加上限必须消耗一次觉醒，失去良助并�
   forged.people[0].returned=false;
   expect(()=>certify(project(g),forged,command(a))).toThrow();
 });
-test("SP孙尚香 · 枭姬失装后允许放弃，恢复后只结算一次",()=>{
+test("SP孙尚香 · 枭姬失装后允许放弃，恢复后只结算一次",async()=>{
   const m=at(140),g=m.state,actions=legalActions(g);
+  await yieldBetweenActions();
   const decline=submit(m,actions[1]).state,draw=submit(restore(sunMode,encode(m)),actions[0]).state;
   expect(draw.players[0].hand.length-decline.players[0].hand.length).toBe(2);
   for(const after of [decline,draw])expect(after.events.filter(e=>e.seq>g.sequence && e.type==="skill" &&
