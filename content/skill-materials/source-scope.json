@@ -34,7 +34,8 @@
     },
     "assignments": 1967,
     "excludedAssignments": 170,
-    "versionsSha256": "349c7ec6f6063de87b06a3b53a23abb87773aa91da032a1fb3a8d787543e635f"
+    "versionsSha256": "349c7ec6f6063de87b06a3b53a23abb87773aa91da032a1fb3a8d787543e635f",
+    "exclusionsSha256": "ddf81abe4b201175146b00c7a65a36a3916f409ee008249c194653b8d3193b9f"
   },
   "categoryReceipts": [
     {"category": "分类:武将", "categoryPageId": 994, "expected": 771, "enumerated": 771, "namespace": 0, "memberSetSha256": "8065e8bf6f8bc96e2bd3e14bf0dfc1634178c0d20157e1330d49d6959f14bd1e"},

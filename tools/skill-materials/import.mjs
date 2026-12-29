@@ -10,7 +10,7 @@ import {withCheckpoint} from './checkpoint.mjs';
 import {WikiClient} from './client.mjs';
 import {indexFor} from './evidence.mjs';
 import {verifyReport} from './report.mjs';
-import {parseGeneral, parseSkills, uniqueRecords, sourceFor, countCapabilities, materialScope, versionCoverage} from './parse.mjs';
+import {parseGeneral, parseSkills, uniqueRecords, sourceFor, wikiText, countCapabilities, materialScope, versionCoverage} from './parse.mjs';
 
 export function buildSnapshot({generalPages, skillPages, inventories, failures = [], indexSource = null, fetchedAt}, {observe} = {}) {
   const issues = [...failures];
@@ -35,7 +35,7 @@ export function buildSnapshot({generalPages, skillPages, inventories, failures =
     }
   }
   let parsedSkillPages = 0;
-  const excludedPages=[];
+  const excludedPages=[],mixedExclusions=[];
   const ancillaryPages=[];
   const record = (skill,text) => {
     skill.index=indexFor(text,skill.types);
@@ -62,6 +62,10 @@ export function buildSnapshot({generalPages, skillPages, inventories, failures =
       const excludedOwners=new Set();
       const parsed=parseSkills(page,byName,record,excludedOwners,skills);
       if(!parsed.length)excludedPages.push({source:sourceFor(page),generalIds:[...excludedOwners].sort()});
+      else if(excludedOwners.size)mixedExclusions.push({
+        pageId:page.pageid,revisionId:sourceFor(page).revisionId,generalIds:[...excludedOwners].sort(),
+        sourceSha256:createHash('sha256').update(wikiText(page)).digest('hex'),
+      });
       skills.push(...parsed);
       parsedSkillPages++;
     }
@@ -104,7 +108,7 @@ export function buildSnapshot({generalPages, skillPages, inventories, failures =
       unlinkedVariants: uniqueUnlinked.length, totalVariants: uniqueSkills.length + uniqueUnlinked.length,
     },
     versionCoverage:versionCoverage([...uniqueSkills,...uniqueUnlinked]),
-    ancillaryPages, excludedPages, capabilityCounts, unlinkedCapabilityCounts, issues,
+    ancillaryPages, excludedPages, mixedExclusions, capabilityCounts, unlinkedCapabilityCounts, issues,
     completenessMeaning: 'Acquisition and parsing coverage only; lexical tags do not establish semantic equivalence or runtime admission.',
     rights: 'Only names, classification, revision references, fingerprints, and independently selected mechanism labels are published. Descriptions, voice lines, artwork, and audio are not redistributed.',
   };

@@ -1,3 +1,4 @@
+import {isDeepStrictEqual} from 'node:util';
 import {createHash} from 'node:crypto';
 import {sourceFor,templates,wikiText} from './parse.mjs';
 
@@ -54,6 +55,23 @@ export function validatePages(manifest,skills,generals,unlinkedPages=new Set()){
     const prior=revisions.get(source.pageId);
     if(prior&&Object.keys(source).some(k=>prior[k]!==source[k]))throw Error('Mixed skill revisions');
     revisions.set(source.pageId,source);
+  }
+  // One page can have an excluded current owner and independent retained
+  // historical owners. Such a page contributes only once to the inventory.
+  const mixed=revisions.get(5229);
+  const expected=mixed?[{pageId:5229,revisionId:32252,generalIds:['biligame-msgs:general:15317'],
+    sourceSha256:'75b5e8c292312e715574266c49c083e319cc33877827d618f88c6a7eeebc6e54'}]:[];
+  if(!isDeepStrictEqual(manifest.mixedExclusions,expected))throw Error('Unverified mixed exclusion');
+  if(mixed){
+    const excluded=generals.get(expected[0].generalIds[0]);
+    const kept=skills.filter(s=>s.source.pageId===5229);
+    if(mixed.revisionId!==32252||mixed.title!=='荡魔'||excluded?.inclusion!=='excluded'||
+       excluded.source.revisionId!==32244||excluded.name!=='神太史慈（荡魔）'||
+       !isDeepStrictEqual(kept.map(s=>s.historical).sort(),['III版','II版','I版'])||
+       kept.some(s=>s.generalSource.pageId!==1651||s.generalSource.revisionId!==39823||
+        s.version!=='经典'||s.name!=='荡魔'||s.ruleFingerprint!==
+        '3b06214c445c2ae82c2bbccd131275c5e148ca1ee90f19af9857f495d752d854'))
+      throw Error('Unverified retained history on a mixed exclusion page');
   }
   const ids=new Set(revisions.keys());
   for(const id of unlinkedPages){

@@ -1,6 +1,6 @@
 import {heroCatalog} from '../../content/hero-catalog.ts';
 import {retainedSkills} from '../../content/skill-kinds.ts';
-import {legacyAssignments,auditAssignments,installedSources} from './versions.mjs';
+import {legacyAssignments,auditAssignments,auditModes,installedSources} from './versions.mjs';
 import {checkCategoryScope} from './category.mjs';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
@@ -62,20 +62,23 @@ export function checkRoster(generals,scope){
 
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const scope=json('source-scope'),generals=json('generals'),versions=json('legacy-versions');
+  const exclusions=json('legacy-exclusions');
   if(process.argv.includes('--history')){
     assert.deepEqual(historyReceipt(),scope.legacyRoster);
-    assert.deepEqual(assignmentsFromHistory(generals),{versions,receipt:scope.legacyAssignments});
+    assert.deepEqual(assignmentsFromHistory(generals),{versions,exclusions,receipt:scope.legacyAssignments});
   }
   checkRoster(generals,scope);
   const manifest=json('manifest');
   checkCategoryScope(manifest.inventories,scope);
   for(const [key,value] of Object.entries(scope.source))
     assert.equal(manifest.indexSource[key],key==='url'?new URL(value).href:value,'Unexpected index '+key);
-  const snapshot={generals,skills:json('skills'),manifest};
+  const snapshot={generals,skills:json('skills'),unlinked:json('unlinked'),manifest};
   const result=auditAssignments(snapshot,versions,scope);
+  const {details,...modes}=auditModes(snapshot,versions,exclusions,scope,result);
+  result.modes=process.argv.includes('--details')?{...modes,details}:modes;
   const {bindings,...installed}=installedSources(snapshot,heroCatalog,retainedSkills);
   result.installed=process.argv.includes('--details')?{...installed,bindings}:installed;
   if(process.argv.includes('--details'))console.log(JSON.stringify(result,null,2));
   else console.log(JSON.stringify({...result,sourceOnly:result.sourceOnly.length}));
-  console.log('Matched the complete set of '+scope.legacyRoster.pages+' general page IDs in the preserved roster.');
+  if(!process.argv.includes('--details'))console.log('Matched the complete set of '+scope.legacyRoster.pages+' general page IDs in the preserved roster.');
 }

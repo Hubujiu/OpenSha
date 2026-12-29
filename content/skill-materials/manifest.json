@@ -2770,6 +2770,16 @@
       ]
     }
   ],
+  "mixedExclusions": [
+    {
+      "pageId": 5229,
+      "revisionId": 32252,
+      "generalIds": [
+        "biligame-msgs:general:15317"
+      ],
+      "sourceSha256": "75b5e8c292312e715574266c49c083e319cc33877827d618f88c6a7eeebc6e54"
+    }
+  ],
   "capabilityCounts": {
     "card.draw": 935,
     "card.move": 903,

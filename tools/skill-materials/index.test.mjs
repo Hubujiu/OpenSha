@@ -882,3 +882,37 @@ test('the lowering-only extra turn candidate respects the existing host limit',a
   assert.deepEqual(lower({...view,extra:true}),{kind:'effects',steps:[]});
   assert.deepEqual(lower({...view,people:[{...seat,alive:false}]}),{kind:'effects',steps:[]});
 });
+
+test('the full historical mode list retains mixed ownership, empty modes and unlisted source rules',async()=>{
+  const {auditModes,auditAssignments}=await import('./versions.mjs');
+  const load=async name=>JSON.parse(await readFile(new URL('../../content/skill-materials/'+name+'.json',import.meta.url),'utf8'));
+  const [generals,skills,manifest,unlinked,versions,exclusions,scope]=await Promise.all(
+    ['generals','skills','manifest','unlinked','legacy-versions','legacy-exclusions','source-scope'].map(load));
+  const snapshot={generals,skills,manifest,unlinked};
+  const assignments=auditAssignments(snapshot,versions,scope);
+  const audit=(data=snapshot,excluded=exclusions)=>auditModes(data,versions,excluded,scope,assignments);
+  const report=audit();
+  assert.equal(report.total,1010);
+  assert.equal(report.details.rows.length,1010);
+  assert.equal(report.excluded,68);
+  assert.equal(report.excludedMatched+report.excludedPending,170);
+  assert.deepEqual(report.historicalOnly,['msgs-208-peak','msgs-3928-peak']);
+  assert.deepEqual(report.withoutCurrent,assignments.unresolvedVersions);
+  const extra=report.details.extraModes.flatMap(r=>r.current);
+  assert(extra.includes(skills.find(r=>r.source.pageId===2370&&r.generalSource.pageId===16985&&
+    r.derived&&!r.historical&&r.version==='国战').id));
+  assert.equal(report.unlinked,8);
+  assert.equal(report.linked,9);
+  assert.deepEqual(report.unavailable,assignments.unavailable);
+  assert.throws(()=>audit(snapshot,exclusions.slice(1)),/exclusion index/);
+  const owners=new Map(generals.map(g=>[g.id,g]));
+  const mixed=manifest.mixedExclusions[0];
+  assert.equal(mixed.pageId,5229);
+  const changed={...manifest,mixedExclusions:[]};
+  assert.throws(()=>audit({...snapshot,manifest:changed}),/Wrong excluded page owner/);
+  assert.throws(()=>validatePages(changed,skills,owners),/mixed exclusion/);
+  const [one]=skills.filter(s=>s.source.pageId===5229);
+  assert.throws(()=>validatePages(manifest,skills.filter(s=>s!==one),owners),/retained history/);
+  assert.throws(()=>validatePages({...manifest,mixedExclusions:[{...mixed,sourceSha256:'0'.repeat(64)}]},
+    skills,owners),/mixed exclusion/);
+});
