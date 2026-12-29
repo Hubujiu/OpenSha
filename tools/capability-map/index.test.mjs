@@ -289,3 +289,50 @@ test('version routes preserve ownership, status and rule-specific shape evidence
   assert(parallel.comparisons.every(c=>c.ruleFingerprint===parallel.ruleFingerprint&&c.binding));
   assert.deepEqual(parallel.rules,[]);
 });
+
+test('clause opinions are version-scoped, contract-checked and cannot install a rule',async()=>{
+  const {clauseReviews}=await import('./clause-review.mjs');
+  const data=readFileSync(new URL('./clause-reviews.jsonl',import.meta.url),'utf8')
+    .trim().split('\n').map(line=>JSON.parse(line));
+  const reviewed=clauseReviews(materials,m.operations,data);
+  assert.equal(reviewed.size,2647);
+  assert.equal([...reviewed.values()].flatMap(r=>r.parts).length,4905);
+  const first=materials.rows.find(r=>r.id===data[1].id);
+  const changed=structuredClone(data[1]);
+  changed.clauses[0]=['event.signal'];
+  assert.throws(()=>clauseReviews(materials,m.operations,[data[0],changed,...data.slice(2)]),/Unwitnessed/);
+  assert.throws(()=>clauseReviews(materials,m.operations,[data[0],...data.slice(2)]),/Stale clause/);
+  assert.throws(()=>clauseReviews({...materials,rows:[{...first,revision:first.revision+1}]},m.operations,data),/Stale clause/);
+  const files=documents(m);
+  const read=name=>files[name+'.jsonl'].trim().split('\n').map(line=>JSON.parse(line));
+  const atoms=read('atom-routes'),programs=read('rule-routes');
+  assert.equal(atoms.length,m.operations.length);
+  for(const a of atoms)for(const [key,id] of a.references){
+    const rule=programs.find(r=>r.id===id&&r.key===key);
+    assert(rule?.dispatcher&&rule.atoms.some(o=>o.atom===a.id));
+  }
+  for(const v of read('versions')){
+    if(v.status==='unbound')assert.deepEqual(v.rules,[]);
+    if(v.status==='source-unavailable')assert(!v.review);
+    for(const p of v.review?.parts??[]){
+      assert(p.position>0);
+      assert(p.suggested.every(a=>!p.withheld?.includes(a)&&atoms.some(o=>o.id===a)));
+    }
+  }
+});
+
+test('source operands keep draw modifiers, transfers and substitutions distinct',()=>{
+  const versions=documents(m)['versions.jsonl'].trim().split('\n').map(line=>JSON.parse(line));
+  const plans=versions.filter(v=>v.expression);
+  assert.equal(plans.length,119);
+  assert.equal(plans.filter(v=>v.rules.length).length,40);
+  for(const v of plans){
+    const {operands,links}=v.expression;
+    if(operands.at==='drawBonus')assert.deepEqual(links.map(l=>l.atom),['rule.modify']);
+    if(operands.family==='gain')assert(links.some(l=>l.atom===(operands.from==='source'?'card.take':'card.claim')));
+    for(const {atom,ruleIds} of links){
+      assert.equal(!!ruleIds.length,!!v.rules.length);
+      for(const id of ruleIds)assert(v.rules.some(r=>r.id===id&&r.atoms.some(a=>a.atom===atom)));
+    }
+  }
+});

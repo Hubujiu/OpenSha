@@ -13,7 +13,7 @@ node --test tools/ability-inventory/index.test.mjs tools/capability-map/index.te
 node tools/capability-map/index.mjs --check
 ```
 
-`--check` 对照六份阅读表和完整结果的 SHA-256。源码或清单改变后，先用 `node tools/ability-inventory/index.mjs --write` 更新静态清单，再审阅结构、持有者、程序与材料证据的变化。补齐相应语义表后运行 `node tools/capability-map/index.mjs --write`，审阅 `docs/unified/p0/` 的差异并重跑上述检查。CI 的 `code` 会独立重建清单、核验材料并检查 P0，不会自动重写已提交的文件。
+`--check` 对照阅读表、逐版 JSONL 索引和完整结果的 SHA-256。源码或清单改变后，先用 `node tools/ability-inventory/index.mjs --write` 更新静态清单，再审阅结构、持有者、程序与材料证据的变化。补齐相应语义表后运行 `node tools/capability-map/index.mjs --write`，审阅 `docs/unified/p0/` 的差异并重跑上述检查。CI 的 `code` 会独立重建清单、核验材料并检查 P0，不会自动重写已提交的文件。
 
 `--check` 和 `--write` 同时在 `.nsh/ci/reports/` 生成 `p0-map.json` 与 `p0-map.html`。也可以下载 GitHub Actions 的 `opensha-review`，解压后单独打开 HTML。检索页内嵌同一份数据，只导航到本地片段，不载入游戏或联网。页内搜索按空白分词，输入名称、编号、上下文或标签，精确名称优先。
 
@@ -22,6 +22,7 @@ node tools/capability-map/index.mjs --check
 每次选择一个查询，结果为 JSON 数组。精确同名会返回所有命中版本。找不到、数据过期或选项错误时退出码非零。`--json` 直接输出完整报告。
 
 ```sh
+node tools/capability-map/index.mjs --route 1168@20127
 node tools/capability-map/index.mjs --hero msgs-263-classic
 node tools/capability-map/index.mjs --skill 孙策/英姿
 node tools/capability-map/index.mjs --skill msgs-263-classic/sk-273
@@ -51,3 +52,9 @@ node tools/capability-map/index.mjs --tag turn.extra
 - `materials.rows` 按唯一材料 ID 组织，保留页号、修订、版本、指纹和分句位置。`needs` 只计已选中的标签。`lexicalOnly` 与 `unselected` 是未采用的整段候选及分句位置。`differentAnnotations` 标出同一正文指纹内存在差异的版本组。`review` 仅补充需注意的规则问题，不改变原分析。对来源没有提供规则的条目保留 `missing`，需求为空。
 - `materials.demands` 只按现有能力证据关联规则和操作。`candidate` 为已有规则的局部示例，`lowering` 只有转换路径，`gap` 缺少已验证的局部示例。反查时 `versions`、`clauseOnly` 和 `lexicalOnly` 三组互斥。`candidateCapabilities` 不是该技能的执行计划。
 - `materials.rows[].binding` 指向实际产品技能或版本化衍生技能。`reviewedProgram` 是独立候选编译的结果，是否已安装由 `installed` 标明。`exclusions` 说明材料为何不能进入该候选集，已安装技能也可能没有单独的候选复核。P0 的映射不会改变规则包或分配准入凭证。
+
+## 分句映射证据
+
+`clause-reviews.jsonl` 固定模型版本与逐版结果，不分发原文。输入摘要覆盖版本身份、修订、正文指纹、类型、分句标签、候选操作及契约边界。分句从正文位置 1 起，技能类型栏另列。批量分析以同一版本的有序分句为单位，编号只允许引用该句已选需求对应的原子。模型可以不选操作。负数 -1 至 -13 按 `clause-review.mjs` 的 concerns 顺序指向待核维度，-14 表示模型未提出额外问题。生成器还独立核对费用、时机等条件。模型建议不能改变可执行程序、武将池或准入状态。
+
+`revision` 表示本次取得指定修订并核验指纹，`same-text` 表示由同指纹正文提供输入，`labels` 只使用已有的分句标签。更新原文后应复核所有受影响版本，不能只改证据类型。版本规则与候选规则分开查阅。原子路径表列出的所有规则仅用于追溯该原子的实现，版本路径中的 rules 才属于该版本。结构依据及缺口见 [逐版本说明](../../docs/unified/p0/gaps.md)。

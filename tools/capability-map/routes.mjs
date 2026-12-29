@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {clauseReviews,expressionPlan} from './clause-review.mjs';
 import {index,exact} from './shared.mjs';
 
 const roster=JSON.parse(readFileSync(new URL('../../content/skill-materials/generals.json',import.meta.url)));
@@ -52,6 +53,19 @@ export function versionRoutes({materials,skills,effects,operations}){
     assert(rule?.dispatcher,key+'#'+id);
     return route(key,rule);
   }
+  const reviews=clauseReviews(materials,operations);
+  // Only the native lowering belongs to the atom. Other effects and
+  // continuation windows remain scoped to the referencing rule.
+  const programs=new Map();
+  const atoms=operations.map(({id,boundary,nativeBackendKinds,rules})=>{
+    const references=rules.map(({key,id:ruleId})=>{
+      const ref=JSON.stringify([key,ruleId]);
+      if(!programs.has(ref))programs.set(ref,installed(key,ruleId));
+      assert(programs.get(ref).atoms.some(a=>a.atom===id),ref+' '+id);
+      return [key,ruleId];
+    });
+    return {id,boundary,native:nativeBackendKinds.map(kind=>edge(kind)),references};
+  });
   const demands=index(materials.demands,d=>d.tag,'demand');
   const examples=materials.demands.map(({tag,evidence,scope,remaining,witnesses,capabilities})=>({
     tag,evidence,scope,remaining,capabilities,
@@ -76,7 +90,10 @@ export function versionRoutes({materials,skills,effects,operations}){
     });
     assert(needs.length||r.missing,id);
     const parallels=(byText[ruleFingerprint]??[]).filter(v=>v.id!==id).map(v=>v.id);
-    return {parallels,id,owner,ownerName,inclusion,name,version,historical,revision,ruleFingerprint,status,binding,
+    const review=reviews.get(id);
+    const typeTags=r.clauses.find(c=>c.position===0)?.atom??[];
+    const expression=expressionPlan(r.expression,rules);
+    return {expression,review,typeTags,parallels,id,owner,ownerName,inclusion,name,version,historical,revision,ruleFingerprint,status,binding,
       needs,rules,unannotated:r.clauses.filter(c=>!c.atom?.length).map(c=>c.position)};
   });
   for(const g of gaps)assert.equal(g.versions.length,demands.get(g.tag).counts.selected,g.tag);
@@ -86,14 +103,19 @@ export function versionRoutes({materials,skills,effects,operations}){
     producers:producers.map(({file,line,column})=>[file,line,column])
   }));
   const counts=Object.fromEntries(Object.entries(Object.groupBy(versions,v=>v.status)).map(([k,a])=>[k,a.length]));
-  return {generals,versions,examples,handlers,counts,gaps};
+  return {generals,versions,examples,handlers,counts,gaps,atoms,programs:[...programs.values()]};
 }
 
 export function routeFiles(map){
-  const {generals,versions,examples,handlers,counts,gaps}=versionRoutes(map);
+  const {generals,versions,examples,handlers,counts,gaps,atoms,programs}=versionRoutes(map);
   const lines=rows=>rows.map(r=>JSON.stringify(r)).join('\n')+'\n';
   const missing=versions.filter(v=>v.status==='source-unavailable');
-  return {'versions.jsonl':lines(versions),'generals.jsonl':lines(generals),'examples.jsonl':lines(examples),
+  const distribution=Object.groupBy(versions.filter(v=>v.review),v=>v.review.basis);
+  const pending=versions.flatMap(v=>v.review?.parts.filter(p=>p.unmapped.length||p.review.length||p.withheld)
+    .map(({position,unmapped,review,withheld})=>({id:v.id,position,unmapped,review,withheld}))??[]);
+  const all=versions.flatMap(v=>v.review?.parts??[]);
+  return {'atom-routes.jsonl':lines(atoms),'rule-routes.jsonl':lines(programs),'pending.jsonl':lines(pending),
+    'versions.jsonl':lines(versions),'generals.jsonl':lines(generals),'examples.jsonl':lines(examples),
     'handlers.jsonl':lines(handlers),'gaps.jsonl':lines(gaps),
     'gaps.md':[
       '# 逐版本执行证据与能力缺口','',
@@ -104,6 +126,12 @@ export function routeFiles(map){
       '1. needs.positions 为分句位置。用 tag 查 [需求示例](examples.jsonl)，仅 selected 是该示例所选原子。overlap 只表示本版本规则也用到该原子。unannotated 为无原子标注的分句。词面命中不产生绑定。',
       '2. rules 按技能键与规则编号定位。dispatcher 是执行入口，continuations 是后续入口。atoms.effects 仅列本规则后端与原子后端的交集。context 单列宿主上下文。离线程序没有已安装入口。',
       '3. 按 kind 查 [结构与分发位置](handlers.jsonl)。unique 为唯一结构，branches 记录规则限定的结构、字段和值。skillSites 首项是结构 ID，后续为技能级构造位置下标。unresolvedShape 表示无法按规则确定结构，不能把同类结构全部视作命中。','',
+      '## 已审核来源表达式','',
+      '有 '+versions.filter(v=>v.expression).length+' 个版本按正文指纹保留结构化表达式。expression.operands 记录时机、区域、数量和方向等参数，links 给出主要动作对应的原子和本版本规则编号。其中 '+versions.filter(v=>v.expression&&v.rules.length).length+' 个有对应程序。空编号表示只有需求，不能沿用同名技能的入口。表达式优先于模型候选。','',
+      '## 分句复核','',
+      '本轮使用 gpt-4.1-2025-04-14 对 '+(versions.length-missing.length)+' 个版本的 '+all.length+' 个正文分句逐句筛选。核对本版修订原文 '+(distribution.revision?.length??0)+' 个，复用相同正文指纹 '+(distribution['same-text']?.length??0)+' 个，仅有仓库分句标签 '+(distribution.labels?.length??0)+' 个。类型栏的标签单列为 typeTags，位置 0 不计入正文。','',
+      '按 review.parts 的 position 查分句。suggested 是本句标签范围内的契约候选。对费用、触发方向、次数等另核对分句标签，证据不足的建议记入 withheld，不作为候选。按候选 ID 查 [原子路径](atom-routes.jsonl)，native 仅列直接后端，references 以技能键与规则编号指向 [已安装规则](rule-routes.jsonl)。规则的上下文和后续入口可能由多个操作共享。只有版本自身的 rules 可作为该版本程序证据。','',
+      '共有 '+all.filter(p=>p.suggested.length).length+' 句有候选。另列 [待核分句](pending.jsonl) '+pending.length+' 句，包含未选中对应操作的需求 unmapped 和模型提出的待核维度 review，也保留被拦下的建议，各类可重叠。无待核提示也不代表语义等价。共有 '+versions.filter(v=>v.review?.conflictingText).length+' 个版本在相同正文下候选集不一致，标为 conflictingText。','',
       '## 来源缺失','',...missing.map(v=>'- '+v.ownerName+' / '+v.name+' / '+v.version+'，修订 '+v.revision),'',
       '## 缺少规则见证或只有转换路径','',
       '[逐项版本与分句](gaps.jsonl)按需求汇总，同一版本可命中多项。未绑定程序与引擎缺少能力分开统计。','',
@@ -112,16 +140,20 @@ export function routeFiles(map){
 }
 
 export function expandRoutes(map,value){
-  const {versions,examples,handlers}=versionRoutes(map);
+  const {versions,examples,handlers,atoms,programs}=versionRoutes(map);
   const sources=index(map.materials.rows,r=>r.id,'source');
   const byId=index(versions,v=>v.id,'version');
   return versions.filter(v=>[v.id,v.owner,v.ownerName,v.name,sources.get(v.id).page+'@'+v.revision].includes(value)).map(v=>{
     const source=sources.get(v.id);
     const comparisons=v.parallels.map(id=>byId.get(id));
     const candidates=examples.filter(e=>v.needs.some(n=>n.tag===e.tag));
-    const routes=[...v.rules,...comparisons.flatMap(c=>c.rules),...candidates.flatMap(e=>e.witnesses)];
+    const selected=new Set(v.review?.parts.flatMap(p=>p.suggested));
+    for(const link of v.expression?.links??[])selected.add(link.atom);
+    const atomRoutes=atoms.filter(a=>selected.has(a.id));
+    const ruleExamples=programs.filter(r=>r.atoms.some(a=>selected.has(a.atom)));
+    const routes=[...ruleExamples,...atomRoutes.flatMap(a=>a.native),...v.rules,...comparisons.flatMap(c=>c.rules),...candidates.flatMap(e=>e.witnesses)];
     const kinds=new Set(routes.flatMap(r=>r.kind?[r.kind]:[...r.backend,...r.context].map(e=>e.kind)));
-    return {...v,clauses:source.clauses,revisionUrl:source.revisionUrl,comparisons,candidates,
+    return {...v,atomRoutes,ruleExamples,clauses:source.clauses,revisionUrl:source.revisionUrl,comparisons,candidates,
       handlers:handlers.filter(h=>kinds.has(h.kind))};
   });
 }
