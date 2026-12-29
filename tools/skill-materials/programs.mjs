@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url';
 import {resolve} from 'node:path';
 import {verifySnapshot} from './verify.mjs';
 import {auditCapabilityLinks,readCapabilityInputs} from './capabilities.mjs';
-import {checkCategoryScope} from './category.mjs';
+import {checkCategoryScope,checkRuleContexts} from './category.mjs';
 import {checkRoster} from './roster.mjs';
 import {responseForm} from './response-forms.mjs';
 import {installedForm} from './installed-forms.mjs';
@@ -389,6 +389,7 @@ export async function candidatePlan(){
   const scope=json('source-scope'),versions=json('legacy-versions'),exclusions=json('legacy-exclusions');
   checkRoster(snapshot.generals,scope);
   checkCategoryScope(snapshot.manifest.inventories,scope);
+  checkRuleContexts(snapshot.skills,scope);
   const assignments=auditAssignments(snapshot,versions,scope);
   const modes=auditModes(snapshot,versions,exclusions,scope,assignments);
   const programs=candidatePrograms(snapshot,inputs.evidence);

@@ -378,6 +378,314 @@
       ]
     ]
   },
+  "ruleAudit": {
+    "observedAt": "2026-12-29T04:00:30Z",
+    "requestSha256": "f8978da0c1ec398cf3c9ac0c88e540f222decd1660a952f7b563d573ee51dd85",
+    "responseSha256": "4be6ff44429ebc50d738281435f2df33026b4a087ab1145907b8d999b6793691",
+    "pages": [
+      {
+        "id": 93,
+        "title": "武将图鉴",
+        "revision": 43539,
+        "sha256": "4e54aa45ffec8fd1c5226d42177a167f4e418dbeb34a8fca7489fc302858e82e"
+      },
+      {
+        "id": 460,
+        "title": "护驾",
+        "revision": 6735,
+        "sha256": "2c9b860f58bedbdbc88a6c1f6dae922b0f2445c0d5287c97634bb44029a8a403"
+      },
+      {
+        "id": 652,
+        "title": "连破",
+        "revision": 41249,
+        "sha256": "b432e25cc2b02190d8e7836fc3576dd4e20655e212ccbe4d68afb4febc7c5e8f"
+      },
+      {
+        "id": 653,
+        "title": "极略",
+        "revision": 43137,
+        "sha256": "f5f695ed59f39a6c92956c1661863a24a6f0279237b28cf353c148ff8dbc8553"
+      },
+      {
+        "id": 2079,
+        "title": "无双/吕布",
+        "revision": 39350,
+        "sha256": "54d82072aaf6234856e3d87e5d3190af7a88a1a34aea00627acab10a337661f9"
+      },
+      {
+        "id": 2971,
+        "title": "忠勇/周仓",
+        "revision": 38852,
+        "sha256": "a32355424e40df44905785a9666cfec88def32f120024bda5d1fd0cf7cebd76a"
+      },
+      {
+        "id": 3440,
+        "title": "慷忾",
+        "revision": 38859,
+        "sha256": "ca540a8805b00fa05e42221d4ced63207178b1274de4d53095f42743abae8399"
+      },
+      {
+        "id": 3491,
+        "title": "铁骑/马超",
+        "revision": 19866,
+        "sha256": "093371c895736f4798b4f5c6b8e916fd0186966580b2a45cf65f52a152a2b6a8"
+      },
+      {
+        "id": 3504,
+        "title": "护驾/界曹操",
+        "revision": 30694,
+        "sha256": "5a9cd0ba664c67da5c07f2a2b4e35950e78d9bd5f58f559c84a799aba266ba9e"
+      },
+      {
+        "id": 3505,
+        "title": "护驾/曹操",
+        "revision": 26603,
+        "sha256": "caacc5c62915d0b274b979ca0f82f159af238f325c2f4a5bb3759edd35f2103c"
+      },
+      {
+        "id": 3881,
+        "title": "八卦阵",
+        "revision": 26100,
+        "sha256": "c26d71061facc8ea67263de06ab67cb89896bce0993fe1bf828aa1f614c97e7a"
+      },
+      {
+        "id": 3915,
+        "title": "SP黄月英",
+        "revision": 41435,
+        "sha256": "61c1fe9bb6833ad22faaa232a8cee4adef7e70819c5af75faa60f13b3515d1dc"
+      },
+      {
+        "id": 4835,
+        "title": "忠勇/界周仓",
+        "revision": 38853,
+        "sha256": "6a7509b089320b3c252c36d5f6443f9bb87a7c29ca193fcd18ee359ec1ea2dbc"
+      },
+      {
+        "id": 12442,
+        "title": "历史技能",
+        "revision": 21038,
+        "sha256": "d8a4f637b33ffa4a6596984f46d341555d49a9e12dd9903080d26ee90e945e70"
+      },
+      {
+        "id": 13942,
+        "title": "战功*三分一统（极略）",
+        "revision": 27763,
+        "sha256": "fb5bc2ac2c247063b0810bccf056ab192665dd404f290de1aab3f7c0706881f3"
+      },
+      {
+        "id": 13952,
+        "title": "连破/神司马懿（应天）",
+        "revision": 37478,
+        "sha256": "2dd24020749dc84f3ece1932168d59a156104d9914d43b250b1b39faab3c9ba8"
+      },
+      {
+        "id": 14244,
+        "title": "武将修改相关记录页面",
+        "revision": 43543,
+        "sha256": "56e81392187d48915534171e274481d1fb006942309f27247bc58316481433d7"
+      },
+      {
+        "id": 16701,
+        "title": "神司马懿（应天）",
+        "revision": 37480,
+        "sha256": "b63d282b8c60c8f85d11559e08e235f69ff65d42ed07f33d01970a1fbe659e32"
+      },
+      {
+        "id": 16782,
+        "title": "疑蒋干",
+        "revision": 37840,
+        "sha256": "5d664e08859a45e2b4a367f99ee68b8f12c53ec24b99cfbe38ede2dd90be9bbc"
+      }
+    ],
+    "missingTitles": [
+      "三国杀移动版规则集",
+      "三国杀规则集",
+      "使用",
+      "使用牌",
+      "关键词",
+      "响应",
+      "宝物",
+      "手牌",
+      "手牌区",
+      "打出",
+      "打出牌",
+      "木牛流马/卡牌",
+      "木牛流马/宝物",
+      "木牛流马/装备牌",
+      "木牛流马（卡牌）",
+      "木牛流马（宝物）",
+      "木牛流马（装备牌）",
+      "术语",
+      "杀",
+      "极略神司马",
+      "牌堆",
+      "装备牌",
+      "规则术语",
+      "规则集",
+      "起许劭",
+      "闪",
+      "闪/卡牌",
+      "闪（卡牌）"
+    ],
+    "contexts": [
+      {
+        "id": 652,
+        "revision": 41249,
+        "kind": "skill",
+        "name": "连破",
+        "owner": "神司马懿",
+        "mode": "经典",
+        "ruleFingerprint": "7de52d16dd2f861cc91a2caa040e9efc25669b5a8f463dad78136c17479b3456",
+        "roles": []
+      },
+      {
+        "id": 653,
+        "revision": 43137,
+        "kind": "skill",
+        "name": "极略",
+        "owner": "神司马懿",
+        "mode": "经典",
+        "ruleFingerprint": "ce7d207942f1315a6f7528499a15bcd85b23bfdcf1e95677b8619cffb77fad64",
+        "roles": []
+      },
+      {
+        "id": 2079,
+        "revision": 39350,
+        "kind": "skill",
+        "name": "无双",
+        "owner": "吕布",
+        "mode": "经典",
+        "ruleFingerprint": "9e1db17aedc46e64033d47a788810cd65096d6681a4164cb863be6e8c19c6581",
+        "roles": [
+          "evade-use",
+          "duel-play"
+        ]
+      },
+      {
+        "id": 2971,
+        "revision": 38852,
+        "kind": "skill",
+        "name": "忠勇",
+        "owner": "周仓",
+        "mode": "经典",
+        "ruleFingerprint": "986986ad988afd196b36f9b293cfb075c6db7188b97e5e22c3a658ddd6ba529e",
+        "roles": [
+          "evade-use"
+        ]
+      },
+      {
+        "id": 3440,
+        "revision": 38859,
+        "kind": "skill",
+        "name": "慷忾",
+        "owner": "曹昂",
+        "mode": "经典",
+        "ruleFingerprint": "37cd008f932ef1344ba263f5b4ccb935eb9aa16cfd37bd8e0aa3e830c360801e",
+        "roles": []
+      },
+      {
+        "id": 3491,
+        "revision": 19866,
+        "kind": "skill",
+        "name": "铁骑",
+        "owner": "马超",
+        "mode": "经典",
+        "ruleFingerprint": "f63f8cf47f86a11c7d1841d532923696adb0a933655bdcc76e1ea0f4934dc725",
+        "roles": [
+          "evade-use"
+        ]
+      },
+      {
+        "id": 3504,
+        "revision": 30694,
+        "kind": "skill",
+        "name": "护驾",
+        "owner": "界曹操",
+        "mode": "经典",
+        "ruleFingerprint": "2c10abb1468b42d2fcde77f68b56252a29d39e385d3ed24fb3cfec356b5974f7",
+        "roles": [
+          "ally-play",
+          "substitute-context"
+        ]
+      },
+      {
+        "id": 3505,
+        "revision": 26603,
+        "kind": "skill",
+        "name": "护驾",
+        "owner": "曹操",
+        "mode": "经典",
+        "ruleFingerprint": "2c10abb1468b42d2fcde77f68b56252a29d39e385d3ed24fb3cfec356b5974f7",
+        "roles": [
+          "ally-play",
+          "substitute-context"
+        ]
+      },
+      {
+        "id": 3881,
+        "revision": 26100,
+        "kind": "card",
+        "ruleFingerprint": "778f950573a44a2579cdf01e410c4ea33c18bdc6f6d3558dad37f92820fc7302",
+        "roles": [
+          "substitute-context"
+        ]
+      },
+      {
+        "id": 4835,
+        "revision": 38853,
+        "kind": "skill",
+        "name": "忠勇",
+        "owner": "界周仓",
+        "mode": "经典",
+        "ruleFingerprint": "085a0a33a060a10a9d9bd3598134b45d5e8de6d5d15414313d16428c1306ebe9",
+        "roles": [
+          "evade-use",
+          "ban-use"
+        ]
+      }
+    ],
+    "references": [
+      {
+        "name": "极略神司马",
+        "mentions": [
+          13942,
+          14244
+        ]
+      },
+      {
+        "name": "起许劭",
+        "mentions": []
+      },
+      {
+        "name": "窥目",
+        "mentions": []
+      }
+    ],
+    "publicLog": [
+      {
+        "ns": 0,
+        "title": "疑蒋干",
+        "type": "create",
+        "action": "create",
+        "timestamp": "2026-03-29T23:45:14Z"
+      }
+    ],
+    "searchHits": [
+      [
+        15530,
+        "评鉴"
+      ],
+      [
+        15529,
+        "盈门"
+      ],
+      [
+        12538,
+        "台词查询工具"
+      ]
+    ]
+  },
   "observedPageCounters": {
     "generalPages": 770,
     "classicAndBreakthrough": 745,

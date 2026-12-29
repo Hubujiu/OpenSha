@@ -1,7 +1,7 @@
 import {heroCatalog} from '../../content/hero-catalog.ts';
 import {retainedSkills} from '../../content/skill-kinds.ts';
 import {legacyAssignments,auditAssignments,auditModes,installedSources} from './versions.mjs';
-import {checkCategoryScope} from './category.mjs';
+import {checkCategoryScope,checkRuleContexts} from './category.mjs';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
@@ -73,6 +73,7 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   for(const [key,value] of Object.entries(scope.source))
     assert.equal(manifest.indexSource[key],key==='url'?new URL(value).href:value,'Unexpected index '+key);
   const snapshot={generals,skills:json('skills'),unlinked:json('unlinked'),manifest};
+  checkRuleContexts(snapshot.skills,scope);
   const result=auditAssignments(snapshot,versions,scope);
   const {details,...modes}=auditModes(snapshot,versions,exclusions,scope,result);
   result.modes=process.argv.includes('--details')?{...modes,details}:modes;

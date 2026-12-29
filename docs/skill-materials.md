@@ -184,6 +184,18 @@ node tools/skill-materials/installed.mjs --require-aligned
 
 [校验器](../tools/skill-materials/capabilities.mjs)将 [原子注册表](../engine/atomic/registry.ts) 与 [能力清单](unified/ability-inventory.json) 核对，并通过技能键、规则 ID、触发点和操作名验证关联。声明和调度位置应与当前源码摘要一致。CI 还会独立重建清单。对照不复制源码位置或整份清单的摘要。词表缺行、重复、遗漏规则、引错操作、孤立的宿主构造、证据过期以及伪造准入均会失败。程序能验证引用和计数，语义等价和形式契约的证明范围需分别复核。
 
+## 响应语义与署名复核
+
+2026-12-29 04:00:30 UTC 对照 47 个标题，其中取到 19 页，28 个缺页。补查元数据保留在 `source-scope.json` 的 `ruleAudit`。离线复建时提取九条现行经典技能和一条装备规则，逐项核对标题、所属武将、修订和规则指纹。角色的用牌限制按当前响应者的行为判断。
+
+| 响应情形 | 逐页依据 |
+| --- | --- |
+| 目标以闪响应杀，属于使用 | [界周仓](https://wiki.biligame.com/msgs/index.php?oldid=38853)同时规定本回合禁用经忠勇获得的牌。[周仓](https://wiki.biligame.com/msgs/index.php?oldid=38852)、[马超](https://wiki.biligame.com/msgs/index.php?oldid=19866)对闪的表述一致。 |
+| 决斗中的杀属于打出 | [吕布](https://wiki.biligame.com/msgs/index.php?oldid=39350)在同一条无双中区分了闪避和决斗的连续响应。 |
+| 护驾的协助者打出闪 | [曹操](https://wiki.biligame.com/msgs/index.php?oldid=26603)与[界曹操](https://wiki.biligame.com/msgs/index.php?oldid=30694)分别规定，其他魏角色打出后，主公视当前情境完成使用或打出。[八卦阵](https://wiki.biligame.com/msgs/index.php?oldid=26100)的判定替代也保留这两类情境。 |
+
+同批搜索「起许劭」仅命中盈门、评鉴和台词查询工具。未取得武将页，不能改动归属。[战功](https://wiki.biligame.com/msgs/index.php?oldid=27763)和[修订汇编](https://wiki.biligame.com/msgs/index.php?oldid=43543)提到极略神司马。保留两处线索，禁止据此替换[连破](https://wiki.biligame.com/msgs/index.php?oldid=41249)和[极略](https://wiki.biligame.com/msgs/index.php?oldid=43137)各自标明的神司马懿。19 页中均未找到「窥目」的字面提及。以上核查不会补写缺失的技能正文。
+
 ## 从材料生成候选规则
 
 `tools/skill-materials/programs.mjs` 逐项列出 2,648 条材料、1,010 个保全模式和另外 32 个实收模式。每条材料都带有页号、修订、模式、历史标识、技能 ID、规则指纹和阻断原因。未关联规则保留空武将页号。排除范围、未采页、派生或附属规则、仅有历史版、模式不匹配、来源缺失、机制缺口和需复核项均不能自动补成可运行技能。完整武将只允许归属明确、支持身份模式的现行经典版，必须同时对齐保全清单和实收技能，逐项核对名称、顺序和页号。

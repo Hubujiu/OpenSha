@@ -959,9 +959,31 @@ test('the category counter supplement accounts for two template pages without ad
     s=>delete s.ownerAudit,s=>s.ownerAudit.publicLog.pop(),s=>s.ownerAudit.missingTitles.pop(),
     s=>s.ownerAudit.probes.find(p=>p.id===1279).mentionsName=true,
     s=>s.ownerAudit.rules[0].variants.pop(),s=>s.ownerAudit.rules.at(-1).revision++,
+    s=>delete s.ruleAudit,s=>s.ruleAudit.contexts.find(c=>c.id===4835).roles.pop(),
+    s=>s.ruleAudit.contexts.find(c=>c.id===3504).roles.push('evade-use'),
+    s=>s.ruleAudit.references.at(-1).mentions.push(16782),s=>s.ruleAudit.searchHits.pop(),
   ]){
     const copy=structuredClone(scope);
     change(copy);
     assert.throws(()=>checkCategoryScope(inventories,copy),/Supplemental/);
   }
+});
+
+test('independent response references preserve printed verbs, owners and exact classic revisions',async()=>{
+  const {checkRuleContexts}=await import('./category.mjs');
+  const load=async name=>JSON.parse(await readFile(new URL('../../content/skill-materials/'+name+'.json',import.meta.url)));
+  const scope=await load('source-scope'),skills=await load('skills');
+  const {contexts}=scope.ruleAudit;
+  assert.equal(contexts.filter(c=>c.kind==='skill').length,9);
+  assert.deepEqual(contexts.filter(c=>c.kind==='card').map(c=>c.id),[3881]);
+  checkRuleContexts(skills,scope);
+  const original=skills.find(s=>s.source.pageId===3504&&!s.historical&&s.version==='经典');
+  const other=skills.find(s=>s.source.pageId===3505&&!s.historical&&s.version==='经典');
+  assert.equal(original.ruleFingerprint,other.ruleFingerprint);
+  const rest=skills.filter(s=>s!==original);
+  for(const changes of [
+    [],[original,original],[other],[{...original,generalName:other.generalName}],
+    [{...original,source:{...original.source,revisionId:other.source.revisionId}}],
+    [{...original,version:'国战'}],[{...original,historical:'历史'}],[{...original,ruleFingerprint:'0'.repeat(64)}],
+  ])assert.throws(()=>checkRuleContexts([...rest,...changes],scope),/Supplemental rule/);
 });

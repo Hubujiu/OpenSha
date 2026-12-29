@@ -1,8 +1,8 @@
-import {checkSupplement} from './category.mjs';
+import {checkSupplement,checkRuleContexts} from './category.mjs';
 import {WikiClient} from './client.mjs';
 import {verifyTemplate} from './modes.mjs';
 import {unlinkedPage} from './unlinked.mjs';
-import {templates,wikiText} from './parse.mjs';
+import {plain,templates,wikiText} from './parse.mjs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
@@ -88,6 +88,57 @@ function ownerReceipt(response,url,audit){
     missingTitles,probes,rules,publicLog:q.logevents,searchHits:q.search.map(p=>[p.pageid,p.title])};
 }
 
+// Compare response verbs within their own clauses. A substitute responder
+// can provide a card on behalf of another seat without using it personally.
+const ruleTitles=['武将修改相关记录页面','历史技能','战功*三分一统（极略）','神司马懿（应天）','连破/神司马懿（应天）',
+  '连破','极略','武将图鉴','疑蒋干','起许劭','极略神司马','SP黄月英','手牌','使用','打出','规则集','三国杀规则集',
+  '牌堆','装备牌','宝物','木牛流马（卡牌）','木牛流马（装备牌）','木牛流马（宝物）','木牛流马/装备牌','木牛流马/卡牌',
+  '木牛流马/宝物','闪','闪/卡牌','闪（卡牌）','杀','护驾/界曹操','护驾/曹操','无双/吕布','忠勇/界周仓',
+  '铁骑/马超','关键词','术语','响应','使用牌','打出牌','三国杀移动版规则集','规则术语','护驾','八卦阵',
+  '手牌区','忠勇/周仓','慷忾'];
+const ruleRequest={action:'query',titles:ruleTitles.join('|'),redirects:1,prop:'revisions|redirects',
+  rvprop:'ids|timestamp|sha1|content',rvslots:'main',rdlimit:500,rdprop:'pageid|title',
+  list:'search|logevents',srsearch:'起许劭',srwhat:'text',srnamespace:'0|10',srprop:'size|timestamp',
+  srlimit:50,letitle:'疑蒋干',leprop:'title|type|timestamp',lelimit:50,curtimestamp:1};
+
+function contextReceipt(id,page){
+  const card=id===3881;
+  const records=templates(wikiText(page)).filter(t=>t.name===(card?'卡牌':'技能/武将')&&!t.args['历史版本']);
+  assert.equal(records.length,1);
+  const {args}=records[0],text=plain(args[card?'描述':'经典技能描述']);
+  assert(text);
+  const roles=[];
+  if(/使用(?:两张)?【闪】/.test(text))roles.push('evade-use');
+  if(/打出两张【杀】/.test(text))roles.push('duel-play');
+  if(/魏势力[^，。]+打出一张【闪】/.test(text))roles.push('ally-play');
+  if(/视为你使用或打出一张【闪】/.test(text))roles.push('substitute-context');
+  if(/不能使用本回合/.test(text))roles.push('ban-use');
+  const source=card?{kind:'card'}:{kind:'skill',name:plain(args['技能名']),owner:plain(args['所属武将']),mode:'经典'};
+  return {id,revision:page.revisions[0].revid,...source,ruleFingerprint:sha(text),roles};
+}
+
+function ruleReceipt(response,url,audit){
+  const {query:q,curtimestamp}=response;
+  assert(!response.continue&&!response.warnings&&!response.error&&response.batchcomplete===''&&
+    !q.redirects&&!q.normalized,'Partial or redirected context observation');
+  const observed=Object.values(q.pages);
+  assert.deepEqual(observed.map(p=>p.title).sort(),[...ruleTitles].sort());
+  assert(observed.every(p=>p.ns===0&&!p.redirects));
+  const pages=observed.filter(p=>p.pageid).map(p=>{
+    const raw=wikiText(p),revision=p.revisions[0].revid,sha256=sha(raw);
+    const prior=audit.pages.find(r=>r.id===p.pageid);
+    if(prior)assert.deepEqual([revision,sha256],[prior.revision,prior.sha256]);
+    return {id:p.pageid,title:p.title,revision,sha256};
+  });
+  const missingTitles=observed.filter(p=>p.missing==='').map(p=>p.title).sort();
+  const contexts=[652,653,2079,2971,3440,3491,3504,3505,3881,4835].map(id=>contextReceipt(id,q.pages[id]));
+  const references=['极略神司马','起许劭','窥目'].map(name=>({name,mentions:pages
+    .filter(p=>wikiText(q.pages[p.id]).includes(name)).map(p=>p.id)}));
+  assert.equal(q.searchinfo.totalhits,q.search.length);
+  return {observedAt:curtimestamp,requestSha256:sha(url),responseSha256:sha(JSON.stringify(response)),
+    pages,missingTitles,contexts,references,publicLog:q.logevents,searchHits:q.search.map(p=>[p.pageid,p.title])};
+}
+
 export function readSupplement(directory){
   const client=new WikiClient();
   const read=url=>JSON.parse(readFileSync(resolve(directory,sha(url)+'.json'),'utf8'));
@@ -122,17 +173,22 @@ export function readSupplement(directory){
     searchHits:q.search.map(p=>[p.pageid,p.title]),publicLog:q.logevents};
   const owners=client.url(ownerRequest).href;
   const ownerAudit=ownerReceipt(read(owners),owners,namespaceAudit);
-  return {categorySupplement:receipt,namespaceAudit,ownerAudit};
+  const ruleUrl=client.url(ruleRequest).href;
+  const ruleAudit=ruleReceipt(read(ruleUrl),ruleUrl,namespaceAudit);
+  return {categorySupplement:receipt,namespaceAudit,ownerAudit,ruleAudit};
 }
 
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const [directory,...rest]=process.argv.slice(2);
   if(!directory||rest.length)throw Error('Usage: node supplement.mjs private-supplement-directory');
   const scope=JSON.parse(readFileSync(new URL('../../content/skill-materials/source-scope.json',import.meta.url)));
-  const {categorySupplement,namespaceAudit,ownerAudit}=readSupplement(directory);
+  const {categorySupplement,namespaceAudit,ownerAudit,ruleAudit}=readSupplement(directory);
   assert.deepEqual(categorySupplement,scope.categorySupplement);
   assert.deepEqual(namespaceAudit,scope.namespaceAudit);
   assert.deepEqual(ownerAudit,scope.ownerAudit);
-  checkSupplement(scope.categoryReceipts.find(i=>i.category===request.cmtitle),categorySupplement,namespaceAudit,ownerAudit);
-  console.log(JSON.stringify({categorySupplement,namespaceAudit,ownerAudit}));
+  assert.deepEqual(ruleAudit,scope.ruleAudit);
+  checkSupplement(scope.categoryReceipts.find(i=>i.category===request.cmtitle),
+    categorySupplement,namespaceAudit,ownerAudit,ruleAudit);
+  checkRuleContexts(JSON.parse(readFileSync(new URL('../../content/skill-materials/skills.json',import.meta.url))),scope);
+  console.log(JSON.stringify({categorySupplement,namespaceAudit,ownerAudit,ruleAudit}));
 }

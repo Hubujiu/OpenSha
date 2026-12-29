@@ -86,7 +86,7 @@ export function verifyInventories(manifest,{generals,skills,unlinked}) {
   validateReceipt(byCategory.get('分类:技能'),skillPages,manifest.counts.skillPagesFetched);
 }
 
-export function checkSupplement(inventory,receipt,audit,owners){
+export function checkSupplement(inventory,receipt,audit,owners,rules){
   assert(receipt&&createHash('sha256').update(JSON.stringify(receipt)).digest('hex')==='1d71b4183a22d42df66c43c317144d941ed95f45ac84e09b241d2a714490c670',
     'Supplemental category or missing-page evidence changed');
   const {category,members}=receipt;
@@ -116,6 +116,36 @@ export function checkSupplement(inventory,receipt,audit,owners){
   assert.deepEqual(new Set(owners.rules.map(r=>r.owner)),new Set(owners.missingTitles));
   const deleted=[...audit.publicLog,...owners.publicLog].filter(l=>l.action==='delete');
   assert.deepEqual(new Set(deleted.map(l=>l.title)),new Set(owners.missingTitles));
+  assert(rules&&createHash('sha256').update(JSON.stringify(rules)).digest('hex')===
+    '35d807a36763de8684f6a284abea8b7552816cd7145ce0bee32cc9cf9d98d96a',
+    'Supplemental response, owner or history context changed');
+  assert.deepEqual(rules.publicLog.map(l=>[l.title,l.action]),[['疑蒋干','create']]);
+  assert(owners.missingTitles.every(t=>rules.missingTitles.includes(t)));
+  const candidates=new Set([...owners.rules.map(r=>r.page),...owners.probes.map(p=>p.id)]);
+  assert(rules.searchHits.every(([id])=>candidates.has(id)));
+  assert.equal(rules.pages.length+rules.missingTitles.length,47);
+  assert.deepEqual(rules.references.find(r=>r.name===rule.title).mentions,[]);
+  for(const ctx of rules.contexts)assert(rules.pages.some(p=>p.id===ctx.id&&p.revision===ctx.revision));
+  const withRole=role=>rules.contexts.filter(c=>c.roles.includes(role)).map(c=>c.id);
+  assert.deepEqual(withRole('evade-use'),[2079,2971,3491,4835]);
+  assert.deepEqual(withRole('duel-play'),[2079]);
+  assert.deepEqual(withRole('ally-play'),[3504,3505]);
+  assert.deepEqual(withRole('substitute-context'),[3504,3505,3881]);
+  assert.deepEqual(withRole('ban-use'),[4835]);
+}
+
+// Bind every supplementary rule to one current material. Same-title or
+// same-text rows and historical versions cannot substitute for one another.
+export function checkRuleContexts(skills,scope){
+  const {ruleAudit}=scope;
+  for(const c of ruleAudit.contexts){
+    if(c.kind==='card')continue;
+    const matches=skills.filter(s=>s.source.pageId===c.id&&s.version===c.mode&&!s.historical);
+    assert.equal(matches.length,1,'Supplemental rule must bind one current material');
+    const [s]=matches,p=ruleAudit.pages.find(p=>p.id===c.id);
+    assert.deepEqual([s.source.title,s.source.revisionId,s.name,s.generalName,s.ruleFingerprint],
+      [p.title,c.revision,c.name,c.owner,c.ruleFingerprint],'Supplemental rule does not match its source');
+  }
 }
 
 // Reuse the same enumerated identities as collection advances. A different
@@ -126,5 +156,5 @@ export function checkCategoryScope(inventories,scope) {
   if(!isDeepStrictEqual(observed,scope.categoryReceipts))throw Error('Observed category scope changed');
   const skill=observed.find(i=>i.category==='分类:技能');
   if(scope.categorySupplement||skill&&skill.expected!==skill.enumerated)
-    checkSupplement(skill,scope.categorySupplement,scope.namespaceAudit,scope.ownerAudit);
+    checkSupplement(skill,scope.categorySupplement,scope.namespaceAudit,scope.ownerAudit,scope.ruleAudit);
 }
