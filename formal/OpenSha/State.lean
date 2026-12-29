@@ -882,7 +882,7 @@ structure Pilot where
   sampledDiscards : List RandomDiscard := []
   comparisonSeed : Nat := 0
   gateTurn : Nat := 0
-  gatePaid : Nat := 0
+  gatePaid : List Nat := []
   materialBan : List Nat := []
   gateMenu : List Nat := []
   damageEvidence : List DamageEvidence := []

@@ -62,7 +62,10 @@ function run(seed,policy="accept"){
   if(tag==="gateOffer")assert.equal(cues.filter(e=>e.origin.branchId==="ambush").length,a.index===0?1:0);
   else assert.equal(cues.filter(e=>e.origin.branchId==="ambush").length,0);
   if(tag==="gateOffer"&&a.index===0&&after.pilot.tag==="gatePay")corrupt("omit-draw",before,after,cmd,t=>{t.transfers=t.transfers.filter(m=>!(m.src===0&&m.dst===3+4*g.turn.seat));});
-  if(tag==="gatePay"){paid.push({at:g.revision,card:q.options[a.index].card,paid:after.pilot.gatePaid,source:g.players[q.actor].hand.includes(q.options[a.index].card)?"hand":g.players[q.actor].equipment.offensive===q.options[a.index].card?"offensive":"gear"});if(after.pilot.tag==="gateTarget"){corrupt("wrong-payment",before,after,cmd,t=>t.pilot.gatePaid=0);corrupt("wrong-target-menu",before,after,cmd,t=>t.pilot.gateMenu=[]);if(paid.at(-1).source==="offensive"){assert.ok(!after.people[g.turn.seat].slots.includes("offensive"));corrupt("mount-wrong-distance-menu",before,after,cmd,t=>{t.pilot.gateMenu.push(t.owner);t.count++;});}}}
+  if(tag==="gatePay"){paid.push({at:g.revision,card:q.options[a.index].card,paid:after.pilot.gatePaid,source:g.players[q.actor].hand.includes(q.options[a.index].card)?"hand":g.players[q.actor].equipment.offensive===q.options[a.index].card?"offensive":"gear"});if(after.pilot.tag==="gateTarget"){corrupt("wrong-payment",before,after,cmd,t=>t.pilot.gatePaid=[]);corrupt("wrong-target-menu",before,after,cmd,t=>t.pilot.gateMenu=[]);
+    corrupt("payment-colour",before,after,cmd,t=>t.pilot.gatePaid[1]^=1);
+    corrupt("payment-route",before,after,cmd,t=>t.transfers[0].bottom=true);
+    if(paid.at(-1).source==="offensive"){assert.ok(!after.people[g.turn.seat].slots.includes("offensive"));corrupt("mount-wrong-distance-menu",before,after,cmd,t=>{t.pilot.gateMenu.push(t.owner);t.count++;});}}}
   if(tag==="gateTarget"&&after.pilot.materialBan.length){targets.push({at:g.revision,turn:g.turn.number,card:g.materialGate.paid,ban:after.pilot.materialBan});corrupt("wrong-colour",before,after,cmd,t=>t.pilot.materialBan[1]=1-t.pilot.materialBan[1]);corrupt("wrong-target",before,after,cmd,t=>t.pilot.materialBan[0]=g.turn.seat);corrupt("omitted-ban",before,after,cmd,t=>t.pilot.materialBan=[]);}
   if(before.pilot.materialBan.length&&before.turn!==after.turn){expired++;assert.deepEqual(after.pilot.materialBan,[]);}
   m=n;

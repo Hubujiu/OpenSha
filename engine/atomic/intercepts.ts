@@ -16,7 +16,7 @@ type Source=InterceptAt<"enhance"|"replace">;
 type Prepare=InterceptAt<"prepare">;
 export type ImpactStep={kind:"hitReply";id:number;hit:DamageEffect;seq:number}&(
   | {stage:"start"} | {stage:"collect";cards:number[]} | {stage:"bill";cards:number[]|null});
-export type GateStep={kind:"gateReply";id:number;actor:number}&(
+export type GateStep={kind:"gateReply";id:number;actor:number;turn:number}&(
   | {stage:"offer";accept:boolean} | {stage:"pay";card:number} | {stage:"target";target:number});
 export type Gate={program:number;actor:number;turn:number;due?:boolean;paid?:number;black?:boolean;
   ban?:{turn:number;target:number;black:boolean}};
@@ -165,12 +165,12 @@ function targets(g:Game,actor:number,a:Prepare){
 export function offerGate(g:Game,p:Player){
   const a=interceptAt("prepare",p.general?.versionKey);
   if(!a||!ready(g,p,a)||g.materialGate?.turn===g.turn.number)return;
-  const answer=(accept:boolean):GateStep=>({kind:"gateReply",id:a.id,actor:p.seat,stage:"offer",accept});
+  const answer=(accept:boolean):GateStep=>({kind:"gateReply",id:a.id,actor:p.seat,turn:g.turn.number,stage:"offer",accept});
   pick(g,p.seat,title(a,a.prompt[0]),options(a,answer(true),answer(false)));
 }
 export function runGate(g:Game,e:GateStep){
   const {id,actor}=e,p=g.players[actor],a=interceptById(id),turn=g.turn.number;
-  if(a.timing!=="prepare"||!ready(g,p,a))throw Error("Expired phase choice");
+  if(a.timing!=="prepare"||e.turn!==turn||!ready(g,p,a))throw Error("Expired phase choice");
   const gate=g.materialGate;
   if(e.stage==="offer"){
     if(gate?.turn===turn)throw Error("Repeated phase choice");
@@ -183,7 +183,7 @@ export function runGate(g:Game,e:GateStep){
     if(!cards.length)return;
     ticket.due=true;
     pick(g,actor,title(a,a.body[2][2]),cards.map(card=>({label:label(g,card),card,
-      steps:[{kind:"gateReply",id,actor,stage:"pay",card}]})));
+      steps:[{kind:"gateReply",id,actor,turn,stage:"pay",card}]})));
     return;
   }
   if(!gate||gate.actor!==actor||gate.turn!==turn||gate.program!==id||!gate.due)throw Error("Missing phase ticket");
@@ -198,7 +198,7 @@ export function runGate(g:Game,e:GateStep){
     if(!seats.length){delete gate.due;return;}
     gate.paid=e.card;gate.black=black;
     pick(g,actor,title(a,a.body[3][3]),seats.map(t=>targetOption(t,
-      [{kind:"gateReply",id,actor,stage:"target",target:t.seat}])));
+      [{kind:"gateReply",id,actor,turn,stage:"target",target:t.seat}])));
     return;
   }
   if(gate.paid===undefined||gate.black===undefined||!targets(g,actor,a).some(t=>t.seat===e.target))

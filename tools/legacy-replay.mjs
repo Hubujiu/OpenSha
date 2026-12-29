@@ -1,5 +1,6 @@
 import {archivedFields as fields,archivedPrompts as prompts} from "../content/legacy-evidence.ts";
 import assert from "node:assert/strict";
+import {catalog} from "../engine/generated.ts";
 import {completeEvidence} from "../engine/replay-schema.ts";
 
 // Inverse of formal/OpenSha/ReplayWire.lean, for the frozen producers only.
@@ -7,8 +8,14 @@ import {completeEvidence} from "../engine/replay-schema.ts";
 export function legacyFrame(frame){
   assert(completeEvidence(frame),"expected current replay evidence");
   const {pilot}=frame;
-  const entries=Object.entries(pilot).map(([name,value])=>
-    [fields.get(name)??name,name==="tag"?(prompts.get(value)??value):value]);
+  const entries=Object.entries(pilot).map(([name,value])=>{
+    if(name==="gatePaid"){
+      assert(Array.isArray(value));
+      if(value.length)assert.deepEqual(value,[value[0],catalog[value[0]][2]%2],"lossy legacy payment");
+      value=value.length?value[0]+1:0;
+    }
+    return [fields.get(name)??name,name==="tag"?(prompts.get(value)??value):value];
+  });
   assert.equal(new Set(entries.map(([k])=>k)).size,entries.length,"ambiguous legacy evidence");
   // Restore the same key position as well as the same values.
   const copy={...frame,pilot:Object.fromEntries(entries)};

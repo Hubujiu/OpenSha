@@ -487,13 +487,18 @@ def canInvoke (s : Frame) (id : Nat) :=
   s.actor == s.owner && !s.flags.contains (activatedName id) &&
     Ruleset.enabled s.book s.rulesView ⟨"主动发动",s.actor,none,"","",id,none⟩ false ⟨s.actor,id⟩
 
-def discardableByOwner (s : Frame) (id : Nat) :=
+def discardableBy (s : Frame) (actor target id : Nat) : Bool :=
   let n := Deck.face id
   if s.book.any (·.point == "@canDiscard") then
-    let e := Ruleset.Signal.mk "@canDiscard" s.actor (some s.actor) n (family n) 1 none
+    let e := Ruleset.Signal.mk "@canDiscard" actor (some target) n (family n) 1 none
     decide (Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length)
       s.rulesView e ⟨0,1⟩ 1 = 1)
   else true
+
+def discardableByOwner (s : Frame) := discardableBy s s.actor s.actor
+
+def discardableCards (s : Frame) (actor target : Nat) (cards : List Nat) : List Nat :=
+  cards.filter (discardableBy s actor target)
 
 def pricePool (s : Frame) (p : Person) (a : SelectionSet.Plan) :=
   if a.price == "" then [] else
@@ -582,12 +587,7 @@ def offerSeats (s : Frame) (actor : Nat) (p : Person) (a : Offer.Plan) :=
           distance s actor i p q [] <= reach s actor p [])
 
 def discardableHand (s : Frame) (actor target : Nat) : List Nat :=
-  let cards := (s.people[target]?.map Person.hand).getD []
-  if !(s.book.any (·.point == "@canDiscard")) then cards else
-    cards.filter fun id =>
-      let n := Deck.face id
-      let e := Ruleset.Signal.mk "@canDiscard" actor (some target) n (family n) 1 none
-      decide (Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length) s.rulesView e ⟨0,1⟩ 1 = 1)
+  discardableCards s actor target ((s.people[target]?.map Person.hand).getD [])
 
 def offerReady (s : Frame) (p : Person) (a : Offer.Plan) :=
   a.timing == "action" && p.general == a.version && s.actor == s.owner && has s s.owner p a.key &&
@@ -668,9 +668,9 @@ def suitsAllowed (s : Frame) (p : Person) (c : Command) : Bool :=
 def materialsAllowed (s : Frame) (c : Command) : Bool :=
   match s.pilot.materialBan with
   | [target,colour] => target != s.actor || s.people[s.owner]?.any fun p =>
-      (Intercept.gate p.general).any fun g =>
+      (Intercept.preparation p.general).any fun (_,g) =>
         Intercept.permits g.kinds (if c.kind == 2 then "play" else "respond") colour
-          (c.costs.map fun id => (Deck.card id).suit % 2)
+          (c.costs.map fun id => (suit s id).toNat % 2)
   | _ => true
 
 def allowedSuit (s : Frame) (c : Command) :=

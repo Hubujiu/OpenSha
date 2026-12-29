@@ -232,10 +232,13 @@ export function allows(s: Frame, c: Command, tag: number, a: number, t: number) 
     +blocked,+blocked,+allowed,limited?2:d,allowed?Math.max(range,d):0,+dup);
 }
 
-export function discardableHand(s:Frame,actor:number,target:number){
+export function discardableCards(s:Frame,actor:number,target:number,cards:readonly number[]){
   const v=rulesView(s);
-  return s.people[target].hand.filter(id=>!!decide(s.book,v,"@canDiscard",actor,target,
+  return cards.filter(id=>!!decide(s.book,v,"@canDiscard",actor,target,
     {name:catalog[id][0],family:families[catalog[id][1]]},1,0,1));
+}
+export function discardableHand(s:Frame,actor:number,target:number){
+  return discardableCards(s,actor,target,s.people[target].hand);
 }
 export function offerTargets(s:Frame,a:Offer,owner:number){
   const p=s.people[owner],seats=s.people.map((_,i)=>i).filter(i=>s.people[i].life!==2);
@@ -353,7 +356,7 @@ export function validIntent(s: Frame, c: Command) {
   const ban=s.pilot.materialBan;
   if((c.kind===2||c.kind===6)&&ban.length===2&&ban[0]===s.actor){
     const gate=interceptAt("prepare",s.people[s.owner]?.general);
-    if(!gate||!gateAllows(gate.body[4][3],c.kind===2?"play":"respond",ban[1]===0,c.costs.map(id=>catalog[id][2]%2===0)))return false;
+    if(!gate||!gateAllows(gate.body[4][3],c.kind===2?"play":"respond",ban[1]===0,c.costs.map(id=>frameSuit(s,s.actor,id)%2===0)))return false;
   }
   const payment=paymentFor(p.general);
   if(payment&&(c.kind===2||c.kind===6&&(s.borrowUse||[1,3,4].includes(s.demand)))&&

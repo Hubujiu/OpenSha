@@ -43,12 +43,15 @@ theorem unique_id : (book.map Plan.id).Nodup := by decide
 theorem unique_skill : (book.map Plan.key).Nodup := by decide
 theorem unique_stage : (book.map (fun a => (a.general, timing a.body))).Nodup := by decide
 
-def lookup (version stage : String) :=
-  (book.find? fun a => a.general == version && timing a.body == stage).map Plan.body
+def installed (version stage : String) :=
+  book.find? fun a => a.general == version && timing a.body == stage
 
-def gate (version : String) : Option Gate := do
-  let .prepare g ← lookup version "prepare" | none
-  return g
+def lookup (version stage : String) := (installed version stage).map Plan.body
+
+def preparation (version : String) : Option (Plan × Gate) := do
+  let a ← installed version "prepare"
+  let .prepare g := a.body | none
+  return (a,g)
 
 def distance (d : Int) (version : String) (active : Bool) (hp cap : Int) :=
   match lookup version "distance" with

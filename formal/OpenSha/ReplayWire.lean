@@ -89,8 +89,14 @@ private def upgrade (frame : Json) : Except String Json := do
   let pilot ← frame.getObjVal? "pilot"
   let tag ← (← pilot.getObjVal? "tag").getStr?
   let currentTag := (tags.lookup tag).getD tag
+  -- Historical games paid the card's printed colour. The current wire
+  -- retains the colour observed before any equipment was removed.
+  let paid ← pilot.getObjValAs? Nat "daiPaid"
+  unless paid <= Deck.size do throw "invalid legacy payment"
+  let receipt := if paid == 0 then [] else [paid-1,(Deck.card (paid-1)).suit % 2]
   let entries := (← pilot.getObj?).fold (fun xs k v =>
-    ((names.lookup k).getD k,if k == "tag" then toJson currentTag else v) :: xs) []
+    let value := if k == "tag" then toJson currentTag else if k == "daiPaid" then toJson receipt else v
+    ((names.lookup k).getD k,value) :: xs) []
   let result := (frame.setObjVal! "pilot" (Json.mkObj entries)).setObjVal! "evidenceVersion" (toJson (1 : Nat))
   current result
   return result

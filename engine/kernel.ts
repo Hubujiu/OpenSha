@@ -27,6 +27,7 @@ import {ruleIdentity} from "../content/identity-pool.ts";
 import {equipmentMatches} from "./atomic/equipment-reply.ts";
 import {offerById} from "./skill-dsl/offer-book.ts";
 import {attachedGate,fieldMatches,fieldView} from "./atomic/field-check.ts";
+import {preparationView} from "./atomic/preparation-view.ts";
 import {gateMatches} from "./atomic/gate-check.ts";
 import {recordMatches,emptyRecords} from "./atomic/record-check.ts";
 import {comparisonMatches} from "./atomic/comparison-check.ts";
@@ -116,6 +117,7 @@ export function project(g: Game) {
   const offer=first?.kind==="offer"?offerById(first.id):undefined;
   const endOffer=offer?.response==="equipment"&&first?.kind==="offer"?first:undefined;
   const forced=offer?.response==="forceOwned"&&first?.kind==="offer"?first:undefined;
+  const preparation=preparationView(g,first);
   const recorded=recordWire(g,first);
   const comparison=comparisonWire(g,first);
   const memory=first?.kind==="sequence"?g.series?.find(s=>s.id===first.id&&s.owner===first.owner)?.memory:undefined;
@@ -169,9 +171,7 @@ export function project(g: Game) {
       ...(interruptions?.length?{interruptions}:{}),
       offerCosts:g.offerCost?[g.offerCost]:[],offerOutcomes:g.offerProof?[g.offerProof]:[],
       paymentChoices:endOffer&&q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.card!):[],
-      gateTurn:g.materialGate?.turn??0,gatePaid:(g.materialGate?.paid??-1)+1,
-      materialBan:g.materialGate?.ban?[g.materialGate.ban.target,g.materialGate.ban.black?0:1]:[],
-      gateMenu:first?.kind==="gateReply"&&q?.kind==="pick"?q.options.flatMap(o=>{const e=o.steps[0];return e?.kind==="gateReply"&&e.stage==="pay"?[e.card]:e?.kind==="gateReply"&&e.stage==="target"?[e.target]:[]}):[],
+      ...preparation.ledger,
       ...claimView(g,first),...appliedView(g),
       ...recorded.closing,
       stockWindow:stockView(g,first),
@@ -188,7 +188,7 @@ export function project(g: Game) {
       ...comparison.random,
       ...recorded.damage,
       ...comparison.first,
-      tag:endOffer?(endOffer.stage==="pay"?"costOffer":"costOffer-reply"):first?.kind==="gateReply"?(first.stage==="offer"?"gateOffer":first.stage==="pay"?"gatePay":"gateTarget"):recorded.tag?recorded.tag:comparison.tag?comparison.tag:judgment?judgment:first?.kind==="suit"?suitTag(first):delayPrompt?delayPrompt:first?.kind==="offer" && first.stage==="reply" && offer?.spend==="handSet"?"manJunReply":
+      tag:endOffer?(endOffer.stage==="pay"?"costOffer":"costOffer-reply"):preparation.tag?preparation.tag:recorded.tag?recorded.tag:comparison.tag?comparison.tag:judgment?judgment:first?.kind==="suit"?suitTag(first):delayPrompt?delayPrompt:first?.kind==="offer" && first.stage==="reply" && offer?.spend==="handSet"?"manJunReply":
         first?.kind==="phaseCost"?(first.stage==="plan"?"phasePlan":first.stage==="attack"?"phaseAttack":"phaseSettle"):
         first?.kind==="claim"?"claim-"+first.stage:
         first?.kind==="donate" && first.stage==="reveal"?"dengOffer":
