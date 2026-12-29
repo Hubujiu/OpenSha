@@ -342,30 +342,8 @@ def closingStep (s : Frame) (e : Entry) :=
 
 def walk (s : Frame) (tickets : Tickets) : List Entry → Bool
   | [] => true
-  | e :: es => closingStep s e && conversionStep s e && strikeStep s e && commandStep s e && raidStep s e && allocationStep s e tickets && Transfer.accepts s e.next e.action && walk e.next (issue s e tickets) es
-
-def returnGiftWalk (s : Frame) (cards : List Nat) : List Entry → Bool
-  | [] => true
-  | e :: es =>
-    let t := e.next
-    let fresh := t.transfers.filter fun m => e.action.kind != 3 && m.dst == 1 && (m.src == hand s.owner || m.src == hand s.owner + 1)
-    let valid := if s.pilot.tag == "guoReturn" then
-      s.generals[s.actor]?.any Gift.mayReturn && s.phase == 5 && s.prompt == 2 &&
-      e.action.kind == 0 && s.count == s.pilot.returns.length + 1 &&
-      s.pilot.returns.all (fun id => cards.contains id && s.discard.contains id) &&
-      match s.pilot.returns[e.action.choice]? with
-      | none => t.transfers.all (fun m => m.src != 1 || m.dst != hand s.owner)
-      | some id => t.pilot.tag == "guoUse" && t.pilot.returns == [id] && t.transfers.length == 1 && t.transfers.all (fun m =>
-        m.id == id && m.src == 1 && m.dst == hand s.owner && !m.bottom)
-    else if s.pilot.tag == "guoUse" then
-      s.actor == s.owner && s.phase == 5 && s.prompt == 2 && e.action.kind == 0 &&
-      match s.pilot.returns with
-      | [id] => e.action.choice + 1 == s.count || t.transfers.any (fun m =>
-        m.id == id && m.src == hand s.owner && m.dst == 2)
-      | _ => false
-    else t.pilot.tag != "guoUse"
-    valid && returnGiftWalk t (if t.turn == s.turn then cards ++ fresh.map (·.id) else []) es
+  | e :: es => Gift.Recovery.accepts s e.next e.action && closingStep s e && conversionStep s e && strikeStep s e && commandStep s e && raidStep s e && allocationStep s e tickets && Transfer.accepts s e.next e.action && walk e.next (issue s e tickets) es
 
 def check (s : Frame) (es : List Entry) := s.pilot.strike?.isNone && s.pilot.silenced.isEmpty && s.pilot.silenceTarget?.isNone &&
-  Intercept.walk s none es && Challenge.walk s none es && ActionProgram.walk s none es && gearWalk s none es && Gift.Active.check s es && walk s [] es && returnGiftWalk s [] es
+  Intercept.walk s none es && Challenge.walk s none es && ActionProgram.walk s none es && gearWalk s none es && Gift.Active.check s es && walk s [] es
 end OpenSha.PilotReplay

@@ -738,6 +738,13 @@ structure SuitTrack where
   pending : List Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
+structure ReturnWindow where
+  possible : List Nat
+  required : List Nat
+  menu : List (List Nat)
+  played : List Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
 structure GiftChoice where
   id : Nat
   stage : String
@@ -928,6 +935,7 @@ structure Pilot where
   banned : List Nat := []
   slash : List Nat := []
   returns : List Nat := []
+  recovery? : Option ReturnWindow := none
   dodges : List Nat := []
   aims : List Nat := []
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq

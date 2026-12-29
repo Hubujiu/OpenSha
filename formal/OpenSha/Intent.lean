@@ -28,6 +28,18 @@ structure Command where
   name : String
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
+namespace Gift.Recovery
+
+def following (s : Frame) := s.pilot.tag == "followPhysical"
+
+def physicalChoice (s : Frame) (c : Command) : Option Nat := do
+  guard (c.kind == 0 && following s)
+  let w ← s.pilot.recovery?
+  let row ← w.menu[c.choice]?
+  row.head?
+
+end Gift.Recovery
+
 namespace Progress
 open Conversions
 
@@ -711,8 +723,7 @@ def debits (s : Frame) (c : Command) : List Nat :=
   else if (c.kind = 2 ∧ k = 1) ∨ (c.kind = 6 ∧ s.slashReply = 1) then
     let unlim := (s.people[s.owner]?.map (fun p => extended s p c)).getD false
     [if unlim then 2 else 1]
-  else if c.kind = 0 ∧ s.pilot.tag = "guoUse" ∧ c.choice+1 < s.count ∧
-      s.pilot.returns.any (fun i => tag (Deck.face i) == 3) then [0]
+  else if (Gift.Recovery.physicalChoice s c).any (fun i => tag (Deck.face i) == 3) then [0]
   else if (c.kind = 0 ∧ c.choice ∈ s.followUps) ∨ (c.kind = 6 ∧ s.slashReply = 2) then [3]
   else []
 

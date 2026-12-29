@@ -1,3 +1,4 @@
+import {inReturn,returnMatches} from "../engine/atomic/gift-return.ts";
 import {giftActionMatches} from "../engine/atomic/gift-action.ts";
 import {requestMatches} from "../engine/atomic/gift-phase.ts";
 import {offerMatches} from "../engine/atomic/offer-check.ts";
@@ -94,9 +95,10 @@ function checkRecord(trace,label,revision,mutate,slot,rule,formal){
 }
 
 export function checkGiftBallots(runs,dir,required){
-  return checkBallots(runs,dir,required,"gift",s=>s.pilot.giftChoice?.stage,
-    (s,t,c)=>requestMatches(s,t,c)&&giftActionMatches(s,t,c),
-    /Identity kernel rejected (Gift request or exact payment|phase gift and compulsory discard|Gift action, price, recipient or refill)$/);
+  return checkBallots(runs,dir,required,"gift",s=>inReturn(s)?s.pilot.tag:s.pilot.giftChoice?.stage,
+    (s,t,c)=>requestMatches(s,t,c)&&giftActionMatches(s,t,c)&&returnMatches(s,t,c),
+    s=>inReturn(s)?/Identity kernel rejected (invalid discard recovery|discard return, physical use or target|return payment|card use charge)$/:
+      /Identity kernel rejected (Gift request or exact payment|phase gift and compulsory discard|Gift action, price, recipient or refill)$/);
 }
 export function checkOfferBallots(runs,dir,required){
   return checkBallots(runs,dir,required,"offer",s=>s.pilot.offer?.stage,
@@ -159,7 +161,7 @@ function checkBallots(runs,dir,required,family,point,matches,error){
           const substitute={...action,choice};
           assert.equal(matches(before,next,substitute),false);
           // Declining the attack can violate the common card-use rule first.
-          assert.throws(()=>certify(before,next,substitute),error);
+          assert.throws(()=>certify(before,next,substitute),typeof error==="function"?error(before):error);
           count++;
         }
       }

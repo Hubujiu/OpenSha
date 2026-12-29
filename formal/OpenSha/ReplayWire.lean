@@ -67,10 +67,12 @@ private def tags : List (String × String) := [
   ("dengGive","discardPayment"),
   ("guoView","inspectTarget"),
   ("guoGift","batchGift"),
-  ("guoRefill","optionalRefill")]
+  ("guoRefill","optionalRefill"),
+  ("guoReturn","restoreDiscard"),
+  ("guoUse","followPhysical")]
 
 private def required : List String :=
-  ["compareTargets","compareCards","comparePending","compareResults"] ++
+  ["compareTargets","compareCards","comparePending","compareResults","returns"] ++
     (names.filter (·.1 != "yueGear")).map Prod.snd
 
 private def hasField (obj : Json) (name : String) := (obj.getObjVal? name).toOption.isSome
@@ -80,6 +82,9 @@ def current (frame : Json) : Except String Unit := do
     throw "unknown or mixed replay evidence version"
   let pilot ← frame.getObjVal? "pilot"
   let tag ← (← pilot.getObjVal? "tag").getStr?
+  if hasField pilot "recovery" then
+    let w ← pilot.getObjValAs? ReturnWindow "recovery"
+    unless toJson w == (← pilot.getObjVal? "recovery") do throw "noncanonical recovery window"
   if hasField pilot "giftRefill" then
     let _ ← pilot.getObjValAs? Bool "giftRefill"
   if hasField pilot "giftChoice" then
@@ -99,7 +104,7 @@ private def legacy (frame : Json) : Except String Unit := do
   if hasField pilot "giftChoice" then
     unless Gift.isPhase (← pilot.getObjValAs? GiftChoice "giftChoice") do
       throw "unexpected active menu in historical producer"
-  if hasField pilot "giftRefill" || hasField frame "evidenceVersion" || names.any (fun row => hasField pilot row.2) ||
+  if hasField pilot "recovery" || hasField pilot "giftRefill" || hasField frame "evidenceVersion" || names.any (fun row => hasField pilot row.2) ||
       tags.any (·.2 == tag) then throw "missing version or ambiguous replay evidence"
   unless ["haoOrders","haoReceipts","haoCost","haoPicked"].all (hasField pilot) do
     throw "unrecognized historical replay evidence"
@@ -203,6 +208,9 @@ def normalize (json : Json) : Except String Json := do
     let mut frame ← complete absent (← entry.getObjVal? "next")
     let c ← entry.getObjValAs? Command "action"
     let t : Frame ← fromJson? frame
+    if let some w := Gift.Recovery.issued before t c then
+      let pilot ← frame.getObjVal? "pilot"
+      frame := frame.setObjVal! "pilot" (pilot.setObjVal! "recovery" (toJson w))
     if (Gift.Active.ticket before).isSome || c.kind == 1 && (Gift.action c.name).isSome then
       let some outcome := Gift.Active.expected before t c |
         throw s!"invalid historical gift after revision {before.revision}"
@@ -211,8 +219,7 @@ def normalize (json : Json) : Except String Json := do
       if let some w := outcome.menu then pilot := pilot.setObjVal! "giftChoice" (toJson w)
       if let some yes := outcome.refill then pilot := pilot.setObjVal! "giftRefill" (toJson yes)
       frame := frame.setObjVal! "pilot" pilot
-      before ← fromJson? frame
-    else before := t
+    before ← fromJson? frame
     next := next.push (entry.setObjVal! "next" frame)
   return (json.setObjVal! "initial" first).setObjVal! "moves" (Json.arr next)
 

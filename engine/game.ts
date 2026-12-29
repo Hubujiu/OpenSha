@@ -2,6 +2,7 @@ import {hostStatus} from "./atomic/status-boundaries.ts";
 import {requireResult} from "./atomic/projection.ts";
 import {atom} from "./atomic/commands.ts";
 import {enqueueTurn,applyDraw,announceSkill,applyFlag,debitOwned,discardOwned} from "./atomic/apply.ts";
+import {saveReturnSources} from "./atomic/gift-return.ts";
 import {requestGift,startingGifts,followGifts,expireGifts} from "./atomic/gifts.ts";
 import {orderBoundary} from "./atomic/records.ts";
 import {eventRules} from "./atomic/events.ts";
@@ -417,6 +418,7 @@ function fork(g: Game): Game {
   // Receipts describe this transition only. Do not retain an empty ledger
   // in ordinary saves after the first damage of the game.
   delete next.counterSteps;
+  delete next.returnedPlay;
   delete next.stockReceipt;
   delete next.applied;
   delete next.absorbed;
@@ -538,6 +540,7 @@ export function transition(previous: Game, input: Action) {
     const c=command(action);
     const active=frameUse(before,c);
     if(active.length || reuseUse(before,c,g.transfers))g.receipts=receiptsAfter(before,c,g.transfers);
+    saveReturnSources(before,g,c);
     certify(before,project(g),c);
   }
   if (g.contest) certifyContest(previous,g,action);

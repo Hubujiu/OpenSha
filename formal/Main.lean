@@ -28,7 +28,8 @@ def validate (t : Transcript) (complete : Bool) : Except String Frame := do
     unless t.initial.pilot == {} && PilotReplay.check t.initial t.moves do
       let mut before := t.initial
       for move in t.moves do
-        unless Gift.Active.accepts before move.next move.action do
+        unless Gift.Active.accepts before move.next move.action &&
+            Gift.Recovery.accepts before move.next move.action do
           throw s!"invalid pilot continuation, rejected after revision {before.revision}, actor {before.actor}, action {move.action.kind}"
         before := move.next
       throw "invalid pilot continuation"
@@ -61,7 +62,8 @@ def validate (t : Transcript) (complete : Bool) : Except String Frame := do
 def ballotAudit (t : Transcript) (mode : String) : Except String Nat := do
   let stages := if mode == "strikes" then Strike.stages else ["show","duel","answer","muster","raidPay","raidAim"]
   let accept := fun s e => if mode == "refunds" then decide (Closing.Required s e.next e.action)
-    else if mode == "gifts" then Gift.Active.accepts s e.next e.action && Gift.step s e.next e.action
+    else if mode == "gifts" then Gift.Active.accepts s e.next e.action &&
+      Gift.Recovery.accepts s e.next e.action && Gift.step s e.next e.action
     else if mode == "offers" then Offer.step s e.next e.action
     else if mode == "counters" then Counter.accepts s e.next e.action
     else if mode == "stocks" then Stock.accepts s e.next e.action
@@ -79,7 +81,7 @@ def ballotAudit (t : Transcript) (mode : String) : Except String Nat := do
   let mut n := 0
   for e in t.moves do
     if (if mode == "refunds" then decide (Closing.refundStage s)
-        else if mode == "gifts" then s.pilot.giftChoice?.isSome
+        else if mode == "gifts" then s.pilot.giftChoice?.isSome || Gift.Recovery.inMenu s
         else if mode == "offers" then s.pilot.offer?.isSome
         else if mode == "counters" then Counter.inMenu s
         else if mode == "stocks" then Stock.inMenu s

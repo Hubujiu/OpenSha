@@ -57,5 +57,7 @@ export const archivedPrompts:ReadonlyMap<string,string>=new Map([
   ["discardPayment","dengGive"],
   ["inspectTarget","guoView"],
   ["batchGift","guoGift"],
-  ["optionalRefill","guoRefill"]
+  ["optionalRefill","guoRefill"],
+  ["restoreDiscard","guoReturn"],
+  ["followPhysical","guoUse"]
 ]);

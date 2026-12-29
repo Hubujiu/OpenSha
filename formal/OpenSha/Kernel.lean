@@ -1,4 +1,5 @@
 import OpenSha.CounterReplay
+import OpenSha.GiftReturn
 import OpenSha.StockReplay
 import OpenSha.DelayReplay
 import OpenSha.SuitReplay
@@ -255,9 +256,7 @@ def receiptsB (s : Frame) (e : Entry) :=
 def reclaim (s t : Frame) : Bool :=
   if Delay.route s t then true else
   let xs := t.transfers.filter (fun m => m.src == 1)
-  let returned := s.pilot.tag == "guoReturn" && s.generals[s.actor]?.any Gift.mayReturn &&
-    s.prompt == 2 && s.phase == 5 && t.transfers.length == 1 && xs.length == 1 &&
-    xs.all (fun m => m.dst == 3 + 4*s.owner && !m.bottom && s.pilot.returns.contains m.id)
+  let returned := Gift.Recovery.route s t
   let refund := s.refund.card > 0 && s.refund.eligible && s.prompt == 2 && s.phase == 4 && Closing.refundMoves s t
   (refund || returned || (s.pilot.tag == "loyalty" && s.generals[s.actor]?.any Transfer.records &&
     s.prompt == 2 && s.actor == s.owner && s.phase == 3 && !xs.isEmpty &&

@@ -382,6 +382,8 @@ export interface Game {
   strikes?:import("./atomic/strikes.ts").StrikeWindow;
   strikeRecords?:import("./atomic/strikes.ts").StrikeRecord[];
   expansion?:import("./atomic/staged.ts").Expansion;
+  returnSources?:{possible:number[];required:number[]};
+  returnedPlay?:number[];
   returnHistory?:{turn:number;cards:number[]};
   useRecord?:import("./atomic/transfers.ts").UseRecord;
   bookmark?:import("./atomic/staged.ts").Bookmark;

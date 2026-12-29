@@ -8,8 +8,10 @@ import {skillGifts} from "../content/skill-gifts.ts";
 import {absentNames,exactGift,hasSum,payRanks,refillCount,useCredit} from "../engine/skill-dsl/gift-book.ts";
 import {giftMatches} from "../engine/atomic/gift-check.ts";
 import {requestMatches} from "../engine/atomic/gift-phase.ts";
-import {command,project} from "../engine/kernel.ts";
-import {newMatch,perspective,submit} from "../engine/index.ts";
+import {guoAt} from "../tests/guo-pilot.ts";
+import {returnMatches,physicalRows} from "../engine/atomic/gift-return.ts";
+import {command,project,certify} from "../engine/kernel.ts";
+import {newMatch,perspective,submit,legalActions} from "../engine/index.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
 import {giftDecision} from "../tests/gifts.ts";
 import {at07} from "../tests/h207.ts";
@@ -119,4 +121,35 @@ test("physical rewards cannot be redirected, replayed, revived or invented",()=>
   }
   assert.equal(credited,5);
   assert(ended>credited);
+});
+
+test("all immediate printed uses are checked against normal restrictions after waiving the attack count",()=>{
+  // An isolated menu probe. No synthetic frame is submitted as a match.
+  const g=guoAt(12,122).state,actor=g.turn.seat;
+  let checked=0;
+  for(const id of g.scenario.cards.keys()){
+    const state={...g,players:g.players.map((p,i)=>i===actor?{...p,hand:[id]}:p),
+      prompt:{kind:"play",actor}};
+    const view=project({...state,turn:{...state.turn,attacks:9}});
+    const actions=legalActions({...state,turn:{...state.turn,attacks:0}});
+    const offered=actions.flatMap(a=>a.type==="play"&&a.card===id&&!a.as&&!a.materials&&!a.via?
+      [[a.card,...a.target===null?[]:[a.target,...a.extra??[]]]]:[]);
+    assert.deepEqual(physicalRows(view,id),offered);
+    checked+=offered.length;
+  }
+  assert.equal(checked,846);
+});
+
+test("an immediate use is bound to the printed id, actual target order and private beneficiary",()=>{
+  const m=guoAt(12,122),s=project(m.state),q=m.state.prompt,actions=legalActions(m.state);
+  if(q?.kind!=="pick")throw Error("Missing use menu");
+  assert.equal(actions.length,15);
+  for(const [i,a] of actions.entries()){
+    const next=project(submit(m,a).state);
+    assert.deepEqual(next.pilot.recovery?.played??[],s.pilot.recovery.menu[i]??[]);
+    for(const [j,b] of actions.entries())if(i!==j){
+      assert.equal(returnMatches(s,next,command(b)),false);
+      assert.throws(()=>certify(s,next,command(b)));
+    }
+  }
 });

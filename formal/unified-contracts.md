@@ -362,6 +362,22 @@ Four archived policies cover 585 commands, 98 alternative action choices
 and the same physical transitions through the historical decoder. The
 differential also checks 21 accepted and 110 rejected action transitions.
 
+`GiftReturn.lean` reconstructs the active seat's possible discards in
+transfer order. They expire at turn end. Recasts and equipment replacements
+are excluded. Every compulsory discard still in the pile must appear on
+the menu once. The host records actual discard reasons at the event site.
+For other payments the transfer trace proves a physical upper bound only.
+It cannot distinguish every optional discard from another cost.
+
+The receipt for an immediate printed use includes the physical card and
+all targets in order. Replay enumerates legal target lists with
+`Intent.check`, preserving the end phase and use restrictions while
+waiving the attack count. Declining is distinct from using a card with no
+targets. Differential checks cover all 162 printed cards in one position,
+seven accepted recovery steps and 30 rejected changes. The archived
+policies above supply 12 more alternative indices at the return and
+immediate-use prompts.
+
 ## Scoped reactions and nested uses
 
 `ReactionSpec.lean` proves the freshness guard, last-in first-out release,

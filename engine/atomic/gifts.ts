@@ -6,7 +6,7 @@ import {absentNames,exactGift,giftById,giftClose,giftFlag,giftFor,giftKey,giftPh
 import {has} from "../abilities/loadout.ts";
 import {label,omit,owned,targetOption} from "../abilities/jobs.ts";
 import {canGift,canTake} from "../ruleset/permissions.ts";
-import {hand,table} from "../movement.ts";
+import {gear,hand,table,trash} from "../movement.ts";
 import {emit,pick} from "../zones.ts";
 import {publicName,legalActions,sameAction} from "../rules.ts";
 import {commit} from "../use.ts";
@@ -261,6 +261,8 @@ function respond(g:Game,p:Player,a:GiftRequest,e:GiftStep){
 export function recordDiscard(g:Game,actor:number,card:number){
   if(actor!==g.turn.seat||!g.discardPile.includes(card)||!g.scenario.identity||
      !g.players.some(p=>giftClose(p.general?.versionKey)))return;
+  const move=g.transfers.findLast(m=>m.id===card);
+  if(!move||move.bottom||move.dst!==trash||move.src!==hand(actor)&&move.src!==gear(actor))return;
   const prev=g.returnHistory?.turn===g.turn.number?g.returnHistory.cards:[];
   if(!prev.includes(card))g.returnHistory={turn:g.turn.number,cards:[...prev,card]};
 }
@@ -284,7 +286,7 @@ export function returnGifts(g:Game){
 function uses(g:Game,actor:number,card:number){
   if(g.turn.seat!==actor||!g.players[actor].hand.includes(card))return [];
   const actions=legalActions({...g,turn:{...g.turn,attacks:0},prompt:{kind:"play",actor}});
-  return actions.filter(x=>x.type==="play"&&x.card===card&&!x.as&&!x.materials);
+  return actions.filter(x=>x.type==="play"&&x.card===card&&!x.as&&!x.materials&&!x.via);
 }
 function resume(g:Game,p:Player,a:GiftClose,e:GiftStep){
   const actor=g.turn.seat;
@@ -306,6 +308,7 @@ function resume(g:Game,p:Player,a:GiftClose,e:GiftStep){
   const value={...e.action,at:g.revision};
   const x=uses(g,actor,e.card).find(a=>sameAction(a,value));
   if(x?.type!=="play")throw Error("Illegal returned card");
+  g.returnedPlay=[x.card,...x.target===null?[]:[x.target,...x.extra??[]]];
   commit(g,{actor,card:x.card,target:x.target,extra:x.extra},false,actor,false);
 }
 export function runGift(g:Game,e:GiftStep){

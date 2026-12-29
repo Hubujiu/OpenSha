@@ -15,7 +15,8 @@ import {restricted,restrictionFlag} from "./skill-dsl/reaction-book.ts";
 import {giftActionChoice,giftActionMatches,giftActionTag} from "./atomic/gift-action.ts";
 import {giftMatches} from "./atomic/gift-check.ts";
 import {giftChoice,requestMatches,discardGiftStep,phaseTag} from "./atomic/gift-phase.ts";
-import {giftLimit,giftClose} from "./skill-dsl/gift-book.ts";
+import {returnView,returnMatches,returnRoute,returningDiscard,physicalChoice} from "./atomic/gift-return.ts";
+import {giftLimit} from "./skill-dsl/gift-book.ts";
 import {collection,fieldLimit,thresholdFor} from "./skill-dsl/field-book.ts";
 import {queuedDraws} from "./atomic/distribution.ts";
 import {offerMatches} from "./atomic/offer-check.ts";
@@ -80,9 +81,9 @@ export function project(g: Game) {
   const slashReply = q?.kind === "assist" && q.request.kind === "lordAttack" ? 1 :
     (q?.kind === "assist" && q.request.kind === "borrow" && q.request.actor === g.turn.seat ||
      q?.kind === "borrow" && q.actor === g.turn.seat) ? 2 : 0;
-  const followUps = q?.kind === "pick" ? q.options.flatMap((opt,i) =>
-    opt.steps.some(e=>e.kind==="donate" && e.stage==="use" && e.action?.type==="play" &&
-      cardTag(command(e.action))===1 || e.kind === "launch" && e.use.actor === g.turn.seat || e.kind==="collection"&&e.stage==="target"&&e.actor===g.turn.seat || e.kind==="phaseCost"&&e.stage==="attack"&&e.actor===g.turn.seat ||
+  const restore=returnView(g,q?.kind==="pick"?q.options[0]?.steps[0]:undefined);
+  const followUps = restore.tag?restore.follow:q?.kind === "pick" ? q.options.flatMap((opt,i) =>
+    opt.steps.some(e=>e.kind === "launch" && e.use.actor === g.turn.seat || e.kind==="collection"&&e.stage==="target"&&e.actor===g.turn.seat || e.kind==="phaseCost"&&e.stage==="attack"&&e.actor===g.turn.seat ||
       e.kind==="offer" && e.stage==="inspect" && e.card===null && e.actor===g.turn.seat ||
       e.kind==="sequence" && e.stage==="commit" && e.action.type==="play" &&
         e.action.actor===g.turn.seat && ["杀","火杀","雷杀"].includes(e.action.as??"")) ? [i] : []) : [];
@@ -137,7 +138,6 @@ export function project(g: Game) {
   const interruptions=held?[...g.absorbed??[],held]:g.absorbed;
   const judgment=judgmentTag(g,first);
   const delayPrompt=delayTag(first);
-  const returns=first?.kind==="donate" && first.stage==="return" && q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.card!):[];
   return {
     counterWindow:counterView(g,first),
     refund:refundView(g),
@@ -177,7 +177,8 @@ export function project(g: Game) {
       stockWindow:stockView(g,first),
       ...phaseView(g,first),
       yizan:g.conversion?.uses??0,longyuan:g.conversion?.awake??false,
-      returns:first?.kind==="donate"&&first.stage==="use"?[first.card]:returns,
+      returns:restore.returns,
+      ...(restore.recovery?{recovery:restore.recovery}:{}),
       lockedAttack:charge.lockedAttack,
       delayWindow:delayView(g,first),
       suitWindow:suitView(g,first),
@@ -192,7 +193,7 @@ export function project(g: Game) {
         first?.kind==="phaseCost"?(first.stage==="plan"?"phasePlan":first.stage==="attack"?"phaseAttack":"phaseSettle"):
         first?.kind==="claim"?"claim-"+first.stage:
         requestTag?requestTag:stage?stage:
-        first?.kind==="donate"&&first.stage==="use"?"guoUse":returns.length?"guoReturn":
+        restore.tag?restore.tag:
         q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="chooseAllocation"?"loyalty":
         first?.kind==="staged"?(first.stage==="price"?"raidPay":first.stage==="aim"?"raidAim":first.stage):
         q?.kind==="pick"?closingTag(q.options[0]?.steps??[]):"",
@@ -258,6 +259,7 @@ export function checkOpening(s: Frame) {
   requireRule(!s.pilot.reserve&&!s.pilot.reserveCue&&!s.pilot.namedCards&&!s.pilot.pledges&&!s.pilot.polarity,"initial reserve ledger");
   requireRule(!s.pilot.reactionCue&&!s.pilot.reaction&&!s.pilot.relations&&!s.pilot.suitTrack,"initial reaction ledger");
   requireRule(!s.pilot.giftChoice&&s.pilot.giftRefill===undefined&&!s.pilot.gifts&&!s.pilot.giftRewards,"initial gift ledger");
+  requireRule(!s.pilot.returns.length&&!s.pilot.recovery,"initial return ledger");
   requireRule(!s.pilot.blocked,"initial turn restriction");
   requireRule(!s.pilot.claimLedger&&!s.pilot.applied,"initial damage ledger");
   requireRule(sameData(s.refund,{program:0,owner:0,anchor:0,used:[],initial:0,card:0,eligible:false}),"initial discard credit");
@@ -431,11 +433,8 @@ function checkTransfers(before: Frame, next: Frame, c: Command) {
     requireRule(claims.length===1,"extra discard payment hop");
   }else if(claims.length && before.refund.card){
     requireRule(claims.length===1&&physicalRefund(before,c,claims[0].id,claims[0].dst),"single discard return");
-  }else if(claims.length && before.pilot.tag==="guoReturn"){
-    requireRule(!!giftClose(before.people[before.actor].general) && before.phase===5 &&
-      before.prompt===2 && c.kind===0 && before.count===before.pilot.returns.length+1 &&
-      next.transfers.length===1 && claims[0].id===before.pilot.returns[c.choice] &&
-      claims[0].dst===hand(before.owner),"invalid Zhongchun receipt");
+  }else if(claims.length && returningDiscard(before)){
+    requireRule(returnRoute(before,next,c),"invalid discard recovery");
   }else if(claims.length){
     const plan=transferAt("useEnd",before.people[before.actor].general);
     const facts={actor:before.owner,targets:before.pilot.aims,live:before.people.flatMap((p,i)=>p.life===0?[i]:[]),
@@ -656,12 +655,11 @@ export function certify(before: Frame, next: Frame, c: Command) {
   }
   closePhase(before,next,c);
   const k = cardTag(c);
-  const usingReturn=before.pilot.tag==="guoUse" && c.kind===0 && c.choice+1<before.count;
-  const returned=before.pilot.returns[0];
-  if(usingReturn)requireRule(before.phase===5 && before.owner===before.actor &&
+  const returned=physicalChoice(before,c);
+  if(returned!==undefined)requireRule(before.phase===5 && before.owner===before.actor &&
     next.transfers.some(m=>m.id===returned && m.src===hand(before.owner) && m.dst===2),"return payment");
   let debits:number[] = [];
-  if(usingReturn && catalog[returned][6]===3)debits=[0];
+  if(returned!==undefined && catalog[returned][6]===3)debits=[0];
   else if (c.kind === 2 && k === 3 && !(before.usage.drank && rankMultiple(before,before.people[c.actor],c.costs))) debits = [0];
   else if (c.kind === 2 && k === 1 || c.kind === 6 && before.slashReply === 1)
     debits = [extended(before,c) ? 2 : 1];
@@ -749,6 +747,7 @@ export function certify(before: Frame, next: Frame, c: Command) {
   requireRule(reactionMatches(before,next,c),"Reaction choice or history");
   requireRule(requestMatches(before,next,c),"Gift request or exact payment");
   requireRule(giftActionMatches(before,next,c),"Gift action, price, recipient or refill");
+  requireRule(returnMatches(before,next,c),"discard return, physical use or target");
   requireRule(giftMatches(before,next,c),"Gift history or draw recipient");
   requireRule(fieldMatches(before,next,c),"Attached card choice and settlement authority");
   requireRule(setMatches(before,next,c),"Ordered selection, price or equal return");

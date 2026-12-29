@@ -1,4 +1,5 @@
 import {createHash} from "node:crypto";
+import {returnMatches} from "../engine/atomic/gift-return.ts";
 import {actionTicket,giftActionMatches} from "../engine/atomic/gift-action.ts";
 import {archivedFields as fields,archivedPrompts as prompts} from "../content/legacy-evidence.ts";
 import assert from "node:assert/strict";
@@ -8,8 +9,12 @@ import {completeEvidence} from "../engine/replay-schema.ts";
 // Inverse of formal/OpenSha/ReplayWire.lean, for the frozen producers only.
 // Never insert a missing ledger, discard a paid card or change a command.
 export function legacyFrame(frame){
+  assert(!frame.pilot.returns.length,"a return requires its authenticated prefix");
+  return archivedFrame(frame);
+}
+function archivedFrame(frame){
   assert(completeEvidence(frame),"expected current replay evidence");
-  assert(!actionTicket(frame)&&frame.pilot.giftRefill===undefined,"an active gift requires its authenticated prefix");
+  assert(!frame.pilot.recovery&&!actionTicket(frame)&&frame.pilot.giftRefill===undefined,"an active gift requires its authenticated prefix");
   const {pilot}=frame;
   const entries=Object.entries(pilot).map(([name,value])=>{
     if(name==="gatePaid"){
@@ -33,9 +38,11 @@ export function legacyTranscript(trace){
   for(const [i,entry] of copy.moves.entries()){
     const {next,action}=trace.moves[i];
     assert(giftActionMatches(before,next,action),"cannot restore an unbound active gift");
+    assert(returnMatches(before,next,action),"cannot restore unbound discard or usage evidence");
     if(actionTicket(next))delete entry.next.pilot.giftChoice;
+    delete entry.next.pilot.recovery;
     delete entry.next.pilot.giftRefill;
-    entry.next=legacyFrame(entry.next);
+    entry.next=archivedFrame(entry.next);
     before=next;
   }
   return copy;

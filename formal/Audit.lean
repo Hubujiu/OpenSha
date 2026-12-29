@@ -529,6 +529,13 @@ run_cmd do
 #print axioms OpenSha.Gift.Active.authenticated
 #print axioms OpenSha.Gift.Active.draw_supply
 #print axioms OpenSha.Gift.Active.unique_receipt
+#print axioms OpenSha.Gift.Recovery.no_recast
+#print axioms OpenSha.Gift.Recovery.expires
+#print axioms OpenSha.Gift.Recovery.authorized
+#print axioms OpenSha.Gift.Recovery.compulsory
+#print axioms OpenSha.Gift.Recovery.physical_only
+#print axioms OpenSha.Gift.Recovery.restriction_held
+#print axioms OpenSha.Gift.Recovery.exact_window
 #print axioms OpenSha.Refund.unique_id
 #print axioms OpenSha.Refund.unique_key
 #print axioms OpenSha.Refund.unique_point

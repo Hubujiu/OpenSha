@@ -18,6 +18,7 @@ import OpenSha.ReactionBook
 import OpenSha.GiftBook
 import OpenSha.GiftPhase
 import OpenSha.GiftAction
+import OpenSha.GiftReturn
 import OpenSha.FieldBook
 import OpenSha.OfferBook
 import OpenSha.OfferPayment
@@ -606,6 +607,15 @@ def process (json : Json) : Except String Json := do
     let actor ← json.getObjValAs? Nat "actor"
     let category ← json.getObjValAs? Nat "category"
     return accepted (toJson (Reaction.restricted flags turn actor category))
+  | "giftTargets" =>
+    let state ← json.getObjValAs? Frame "state"
+    let id ← json.getObjValAs? Nat "id"
+    return accepted (toJson (Gift.Recovery.actions state id))
+  | "giftReturn" =>
+    let state ← json.getObjValAs? Frame "state"
+    let entry ← json.getObjValAs? Entry "entry"
+    let ok := Gift.Recovery.accepts state entry.next entry.action
+    return if ok then accepted (toJson true) else rejected
   | "giftAction" =>
     let state ← json.getObjValAs? Frame "state"
     let entry ← json.getObjValAs? Entry "entry"

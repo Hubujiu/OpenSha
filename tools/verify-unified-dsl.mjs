@@ -48,6 +48,7 @@ import {reservePrograms} from "../engine/skill-dsl/installed.ts";
 import {balance,ranked,suitExempt,departed,canAlternate,privateView,credit,escrowWindow} from "../engine/skill-dsl/reserve-book.ts";
 import {reactionPrograms} from "../engine/skill-dsl/installed.ts";
 import {canResolve,distinctStep,drawBranch,familyFlag,mirrorEvent,originalSet,pointBranch,restricted,suitBranch} from "../engine/skill-dsl/reaction-book.ts";
+import {physicalRows,returnMatches} from "../engine/atomic/gift-return.ts";
 import {giftActionMatches} from "../engine/atomic/gift-action.ts";
 import {guoAt,guoDecision} from "../tests/guo-pilot.ts";
 import {giftDecision} from "../tests/gifts.ts";
@@ -810,6 +811,33 @@ for(let owner=0;owner<5;owner++)for(let target=0;target<5;target++){
     add({domain:"escrowWindow",owner,target,amount,slash,live},()=>escrowWindow(owner,target,slash,amount,live));
 }
 
+// Isolate the printed card menu from other parts of the transition.
+// Keep the real end phase, equipment and turn restrictions unchanged.
+{
+  const base=project(guoAt(12,122).state);
+  for(const id of catalog.keys()){
+    const state={...base,usage:{...base.usage,attacks:9},
+      people:base.people.map((p,i)=>i===base.owner?{...p,hand:[id]}:p)};
+    add({domain:"giftTargets",state,id},()=>physicalRows(state,id));
+  }
+}
+for(const [seed,n] of [[1,19],[1,24],[1,25],[1,26],[1,44],[1,60],[12,122]]){
+  const m=guoAt(seed,n),state=project(m.state),a=guoDecision(m.state);
+  const action=command(a),next=project(submit(m,a).state);
+  function compare(entry,expected){
+    const ok=returnMatches(state,entry.next,entry.action);
+    assert.equal(ok,expected,"discard return at "+n);
+    record({domain:"giftReturn",state,entry},ok?{accepted:true,value:true}:{accepted:false});
+  }
+  compare({action,next},true);
+  const bad=structuredClone(next);
+  if(bad.pilot.recovery)delete bad.pilot.recovery;
+  else bad.pilot.recovery={possible:[],required:[],menu:[],played:[45]};
+  compare({action,next:bad},false);
+  if(action.kind===0)for(let choice=0;choice<state.count;choice++){
+    if(choice!==action.choice)compare({action:{...action,choice},next},false);
+  }
+}
 // Check actual payment boundaries, including an accepted zero-card
 // refill whose physical moves are indistinguishable from declining it.
 for(const a of giftPrograms.filter(a=>a.trigger==="activate")){
@@ -1151,7 +1179,7 @@ const report={schemaVersion:1,counts,total:rows.length,routingMoves,contracts,co
     "engine/atomic/progress.ts","engine/atomic/progress-check.ts","engine/skill-dsl/progress-book.ts",
     "engine/atomic/reserves.ts","engine/atomic/reserve-check.ts","engine/skill-dsl/reserve-book.ts",
     "engine/atomic/reactions.ts","engine/atomic/reaction-check.ts","engine/skill-dsl/reaction-book.ts",
-    "engine/atomic/gifts.ts","engine/atomic/gift-check.ts","engine/atomic/gift-phase.ts","engine/atomic/gift-action.ts","engine/skill-dsl/gift-book.ts",
+    "engine/atomic/gifts.ts","engine/atomic/gift-check.ts","engine/atomic/gift-phase.ts","engine/atomic/gift-action.ts","engine/atomic/gift-return.ts","engine/skill-dsl/gift-book.ts",
     "engine/atomic/fields.ts","engine/atomic/field-check.ts","engine/skill-dsl/field-book.ts",
     "engine/atomic/offer-contract.ts","engine/atomic/offer-view.ts",
     "engine/atomic/offers.ts","engine/atomic/offer-check.ts","engine/atomic/distribution.ts","engine/skill-dsl/offer-book.ts","engine/atomic/sets.ts","engine/atomic/set-check.ts","engine/skill-dsl/set-book.ts","engine/atomic/history.ts","engine/atomic/transfers.ts","engine/atomic/transfer-check.ts","engine/skill-dsl/transfer-book.ts","engine/atomic/intercepts.ts","engine/skill-dsl/intercept-book.ts","engine/atomic/challenges.ts","engine/atomic/records.ts","engine/ruleset/core.ts","engine/ruleset/permissions.ts","engine/intent.ts"]};

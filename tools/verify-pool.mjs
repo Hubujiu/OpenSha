@@ -59,7 +59,7 @@ function* coveringBlocks(n){
 function checkClosingRestriction(history){
   const rows=history.moves.slice(78,83);
   assert.deepEqual(rows.map(({next:s})=>[s.revision,s.turn,s.pilot.tag,s.pilot.blocked]),[
-    [79,9,"",true],[80,9,"guoReturn",true],[81,9,"guoUse",true],[82,9,"show",true],[83,10,"",false],
+    [79,9,"",true],[80,9,"restoreDiscard",true],[81,9,"followPhysical",true],[82,9,"show",true],[83,10,"",false],
   ]);
   for(const {action,next} of rows){
     const previous=history.moves[next.revision-2].next;
