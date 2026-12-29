@@ -63,6 +63,36 @@
 
 后五项维持普通压制行为。材料审计另把分配实体牌、记录牌名或类别、将入弃牌堆的牌置为附牌单列。弃牌分配同时收录随机和指定两类描述，执行策略仍须分别确定。分牌证据排除分配伤害、技能和非牌标记的表述。
 
+## 现行修订和已发行程序的差异
+
+[逐条核查记录](../content/skill-materials/installed-reviews.json)覆盖 79 个版本、133 个初始技能、139 个有序程序。34 个武将的 57 个技能在已发行绑定中固定了武将页修订，另 45 个武将的 76 个技能只固定页号。逐条比对时保留原绑定的来源范围，不把本次发现的技能修订倒填为发行依据。核验离线断点时会对比武将姓名、性别、体力、模式和势力。羊祜、裴秀和王濬的来源写作「群（晋）」，已发行身份使用「群」，三者另列待核。
+
+核查 2 个限定技、4 个觉醒技及阶段次数、轮次、距离、目标和时机等条件后，114 条仅在所列字段内未见差异，5 条范围偏窄、1 条范围偏宽、1 条方向不同，另有 12 条存在释义或时机疑问。条件标记用于定位原句，可能重叠。运行时证据和具体程序按标识查阅。任何未决项阻断相应的材料候选。所列字段内一致也不自动获得生成或发行资格。
+
+| 当前出处和程序 | 核查结果 |
+| --- | --- |
+| [郭嘉 · 遗计 2051@28314](https://wiki.biligame.com/msgs/index.php?oldid=28314) · 300007 | 标准五人种子 1，第 166 步受两点伤害。放弃首点后未询问第二点。继续计数只在接受分配的分支。 |
+| [貂蝉 · 离间 3608@20517](https://wiki.biligame.com/msgs/index.php?oldid=20517) · 200007 | 标准五人种子 0，第 53、54 步先后选座位 0 和 1，第 55 步生成 0 向 1 发起的决斗，修订所述方向为 1 向 0。无懈窗口也需独立复核。 |
+| [杨阜 · 借兵 3667@31298](https://wiki.biligame.com/msgs/index.php?oldid=31298) · 300016 | 单扩展五人种子 0，第 47 步有两个合法目标，锁定技仍允许提交放弃。 |
+| [羊祜 · 明伐 3674@11379](https://wiki.biligame.com/msgs/index.php?oldid=11379) · 1500001 | 羊祜作为拼点目标时，通用双方比较对点数 6 的牌仍取 6，按明伐的亮牌调整应取 8。 |
+| [程昱 · 贲育 4000@43437](https://wiki.biligame.com/msgs/index.php?oldid=43437) · 1300002 | 本人四张、来源八张时程序只补一张。现行限制一次摸牌的数量，应补四张。旧版和 2026 年 5 月修改版均限制补后手牌数。 |
+| [曹纯 · 缮甲 2476@43400](https://wiki.biligame.com/msgs/index.php?oldid=43400) · 1900002 | 未弃置锦囊时的距离放宽只覆盖普通、延时锦囊，未覆盖基本牌。 |
+| [谋夏侯惇 · 清俭 13704@43168](https://wiki.biligame.com/msgs/index.php?oldid=43168) · 2700001 | 每轮按受益者限一次可定位。订阅范围限于强制手牌弃置，未覆盖所有一次性单张弃牌。 |
+
+前三行用正常选将和提交动作复现，后四行单独检查宿主运算或程序声明。选择对应武将后使用当前机器人策略。其余 12 条的疑问和复核范围见 `--issues`。验收时要区分保持旧存档行为、明确选择目标修订和完成规则迁移这三件事。
+
+```sh
+node tools/skill-materials/installed.mjs --check
+node tools/skill-materials/installed.mjs --issues
+node tools/skill-materials/installed.mjs --page 4000
+node tools/skill-materials/installed.mjs --details
+node tools/skill-materials/installed.mjs --witnesses
+node tools/skill-materials/installed.mjs --checkpoint /path/to/private-checkpoint
+node tools/skill-materials/installed.mjs --require-aligned
+```
+
+`--check` 核对完整集合、程序顺序、来源、审阅字段和摘要。`--checkpoint` 重新解析私有断点，复核所有现行技能的规则指纹、所列条件、武将身份和原始页面摘要。`--require-aligned` 在上述差异、未决项和势力写法未解决时失败。复核记录与输出都不包含技能原文。
+
 ## 规则文本与修订边界
 
 导入时，版本对比的划去段落不进入现行规则指纹，增改段落保留。注音和悬浮框同时保留显示值与补充说明，避免丢失军争与团战的不同次数。纯删文造成的空规则会中止该页解析。

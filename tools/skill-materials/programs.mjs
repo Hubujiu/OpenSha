@@ -6,6 +6,7 @@ import {verifySnapshot} from './verify.mjs';
 import {auditCapabilityLinks,readCapabilityInputs} from './capabilities.mjs';
 import {checkCategoryScope} from './category.mjs';
 import {checkRoster} from './roster.mjs';
+import {compareInstalled,installedInputs,readOriginals} from './installed.mjs';
 import {auditAssignments,auditModes} from './versions.mjs';
 import {compileSkillLibrary} from '../../engine/skill-dsl/library.ts';
 import {compileChallenges} from '../../engine/skill-dsl/challenges.ts';
@@ -166,6 +167,10 @@ function groupCandidate(versionKey,owner,programs){
     assert.equal(programs.length,installed.skills.length,'Incomplete installed skill set');
     programs.forEach(({key,program,compiled},i)=>{
       const prior=installed.skills[i];
+      const {materialId,mode,generalPageId,generalRevision,skillPageId,skillRevision,types,ruleFingerprint}=
+        programs[i].evidence.material;
+      assert.deepEqual(prior.reference,{material:materialId,mode,generalPageId,generalRevision,
+        skillPageId,skillRevision,types,ruleFingerprint},'Installed reference differs from the reviewed rule');
       assert.equal(prior.key,key,'Installed skill order mismatch');
       const rules=program.kind==='library'?compiled.pack.rules:compiled;
       assert.deepEqual(rules,prior.programs.map(p=>p.executable),'Installed program differs from the reviewed rule');
@@ -204,6 +209,10 @@ const json=name=>JSON.parse(readFileSync(resolve(directory,name+'.json'),'utf8')
 function materialRows(snapshot,evidence,programs,mechanisms){
   const {skills,generals,unlinked}=snapshot;
   const limitations=scopeLimitations(skills);
+  for(const row of compareInstalled(installedInputs(snapshot)).rows){
+    if(row.status!=='bounded'&&!limitations.has(row.reference.material))
+      limitations.set(row.reference.material,'installed-scope-'+row.status);
+  }
   const results=new Map(evidence.analyzed.map(r=>[r.id,r]));
   const gaps=new Set(mechanisms.filter(r=>r.status==='gap').map(r=>r.tag));
   const owners=new Map(generals.map(g=>[g.id,g]));
@@ -343,12 +352,7 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const plan=await candidatePlan();
   let result;
   if(option==='--checkpoint'){
-    const {WikiClient}=await import('./client.mjs');
-    const {withCheckpoint}=await import('./checkpoint.mjs');
-    const {collect}=await import('./import.mjs');
-    const client=new WikiClient();
-    client.request=async()=>{throw Error('Missing local acquisition receipt')};
-    const source=await collect(withCheckpoint(client,resolve(value)));
+    const source=await readOriginals(value);
     result={...selectCandidate(plan,'--check'),verifiedSources:checkRawReviews(source)};
   }else if(option==='--replay')result=replayCandidate(plan,readFileSync(value,'utf8'));
   else result=selectCandidate(plan,option,value);

@@ -121,3 +121,61 @@ test('a fabricated in-memory plan is not a trusted verifier for itself',()=>{
   assert.throws(()=>replayCandidate(fake,bytes(fake.heroes[0])),/regenerated/);
   assert.throws(()=>{plan.heroes[0].input.admission='approved';},TypeError);
 });
+
+test('current sources and released program scopes are checked independently for every registered slot',async()=>{
+  const {compareInstalled,installedInputs}=await import('./installed.mjs');
+  const input=installedInputs(),report=compareInstalled(input);
+  assert.equal(report.counts.versions,input.catalog.length);
+  assert.equal(report.counts.skills,input.bindings.flatMap(h=>h.skills).length);
+  assert.equal(report.counts.programs,input.catalog.flatMap(h=>h.skills).flatMap(s=>s.programs).length);
+  assert.equal(report.counts.signals['限定技'],2);
+  assert.equal(report.counts.signals['觉醒技'],4);
+  assert.equal(report.counts.signals['round-once'],2);
+  assert.equal(report.counts.signals['recipient-per-round'],1);
+  assert(report.counts.installedSkillReferences.page>0&&report.counts.installedSkillReferences.revision>0);
+  for(const row of report.rows){
+    assert.equal(row.reference.mode,'经典');
+    if(row.status!=='bounded')
+      assert(page(row.reference.skillPageId).reasons.some(s=>s.startsWith('installed-')));
+  }
+});
+
+test('an edited program, forged scope or copied reference cannot retain an installed review',async()=>{
+  const {compareInstalled,installedInputs}=await import('./installed.mjs');
+  const input=installedInputs();
+  for(const change of [
+    x=>x.catalog[0].skills[0].reference.mode='1V1',
+    x=>x.catalog[0].skills[0].reference=x.catalog[0].skills[1].reference,
+    x=>x.catalog[0].skills[0].programs[0].executable.body=[],
+    x=>x.catalog[0].skills[0].programs=[],
+    x=>x.bindings[0].skills[0].source.revision=x.catalog[0].skills[0].reference.generalRevision,
+    x=>x.reviews.rows.pop(),
+    x=>x.reviews.rows.push(x.reviews.rows[0]),
+    x=>x.reviews.rows[0].signals.push('round-once'),
+    x=>x.reviews.rows[0].scope='审核通过',
+    x=>x.reviews.rows.find(r=>r.status!=='bounded').status='bounded',
+  ]){
+    const partial={...input,...structuredClone({catalog:input.catalog,bindings:input.bindings,reviews:input.reviews})};
+    change(partial);
+    assert.throws(()=>compareInstalled(partial));
+  }
+});
+
+test('replay examples and operation checks report divergences without treating them as approved semantics',async()=>{
+  const {compareInstalled,installedInputs}=await import('./installed.mjs');
+  const {installedWitnesses}=await import('./witnesses.mjs');
+  const input=installedInputs(),report=compareInstalled(input);
+  const examples=installedWitnesses(report,input.catalog);
+  assert(examples.some(w=>w.kind==='legal-prefix')&&examples.some(w=>w.kind==='operation'));
+  for(const w of examples){
+    const review=report.rows.find(r=>r.reference.skillPageId===w.page);
+    assert.equal(w.reference.material,review.reference.material);
+    if(!w.aligned){
+      assert.notDeepEqual(w.actual,w.expected);
+      assert(['narrower','wider','different'].includes(review.status),'Unreported installed discrepancy');
+    }else{
+      assert.deepEqual(w.actual,w.expected);
+      assert.equal(review.status,'bounded','Revisit the source assessment of the changed example');
+    }
+  }
+});
