@@ -229,8 +229,11 @@ test('mixed library and action groups compile every ordered printed skill and re
   }
   const exchange=selectCandidate(plan,'--skill',page(2123).materialId);
   assert.deepEqual(exchange.compiled[0].body,[['draw','owner','selected']]);
-  assert(exchange.groupReasons.includes('missing-programs'));
-  assert.throws(()=>emit('msgs-2122-classic'),/No complete/);
+  assert.deepEqual(exchange.groupReasons,[]);
+  assert.deepEqual(emit('msgs-2122-classic').compiled[0],exchange.compiled);
+  const unfinished=selectCandidate(plan,'--skill',page(3720).materialId);
+  assert(unfinished.groupReasons.includes('missing-programs'));
+  assert.throws(()=>emit('msgs-1039-classic'),/No complete/);
 });
 
 test('a new two-skill identity has independent per-point and replacement material semantics',async()=>{
@@ -267,4 +270,58 @@ test('a new two-skill identity has independent per-point and replacement materia
     copy.input.heroDigest=digest(copy.input.hero);
     assert.throws(()=>replayCandidate(plan,bytes(copy)),/canonical/);
   }
+});
+
+test('a single view-as slot keeps both ordered conversions and rejects edition substitutions',async()=>{
+  const {matchesQuery}=await import('../../engine/skill-dsl/queries.ts');
+  const pair=emit('msgs-355-classic'),[attack,evade]=pair.compiled;
+  assert.equal(pair.input.hero.skills.length,1);
+  assert.deepEqual(pair.compiled.map(r=>[r.id,r.value]),[[100002,'杀'],[100003,'闪']]);
+  const draft=selectCandidate(plan,'--skill',page(1457).materialId);
+  assert.deepEqual(draft.programs.map(p=>p.data.announce),['龙胆','龙胆']);
+  assert.equal(draft.evidence.material.ruleFingerprint,pair.input.evidence[0].material.ruleFingerprint);
+  assert.notEqual(draft.evidence.material.generalPageId,pair.input.evidence[0].material.generalPageId);
+  assert.throws(()=>emit('msgs-1447-classic'),/No complete/);
+  assert.equal(replayCandidate(plan,bytes(draft)).verified,'--skill');
+  const [red]=emit('msgs-228-classic').compiled,[black]=emit('msgs-1016-classic').compiled;
+  assert.equal(red.value,'杀');
+  assert.equal(black.value,'过河拆桥');
+  for(const zone of ['hand','equipment','storage',undefined]){
+    const valid=zone!==undefined;
+    assert.equal(matchesQuery(attack,{zone,face:'闪'}),valid);
+    assert.equal(matchesQuery(evade,{zone,shape:'attack'}),valid);
+    assert(!matchesQuery(attack,{zone,face:'杀'}));
+    assert(!matchesQuery(evade,{zone,shape:'other'}));
+    for(const color of ['red','black',undefined]){
+      assert.equal(matchesQuery(red,{zone,color}),valid&&color==='red');
+      assert.equal(matchesQuery(black,{zone,color}),valid&&color==='black');
+    }
+  }
+  for(const change of [a=>a.pop(),a=>a.reverse(),a=>a.push(a[0]),a=>a[0]=draft.programs[0]]){
+    const copy=structuredClone(pair);
+    change(copy.input.hero.skills[0].programs);
+    copy.input.heroDigest=digest(copy.input.hero);
+    assert.throws(()=>replayCandidate(plan,bytes(copy)),/canonical/);
+  }
+});
+
+test('phase history, recovery source, response demand and trick range stay independently guarded',async()=>{
+  const {matchesQuery}=await import('../../engine/skill-dsl/queries.ts');
+  const [skip]=emit('msgs-1932-classic').compiled;
+  assert(matchesQuery(skip,{phase:'discard',attacked:'no'}));
+  assert(!matchesQuery(skip,{phase:'discard',attacked:'yes'}));
+  assert(!matchesQuery(skip,{attacked:'no'}));
+  const lord=emit('msgs-2122-classic'),[bonus]=lord.compiled[1];
+  assert.deepEqual(lord.input.evidence[1].material.types,['主公技','锁定技']);
+  assert.equal(bonus.value,'1');
+  for(const lord of ['no','yes'])for(const other of ['no','yes'])for(const faction of ['吴','魏','hidden'])
+    assert.equal(matchesQuery(bonus,{lord,other,faction}),lord==='yes'&&other==='yes'&&faction==='吴');
+  const [twice]=emit('msgs-2078-classic').compiled;
+  assert.equal(twice.value,'2');
+  for(const request of ['evade','duel'])assert(matchesQuery(twice,{request}));
+  assert(!matchesQuery(twice,{need:'slash'}));
+  const [draw,[range]]=emit('msgs-367-classic').compiled;
+  assert.deepEqual(draw.pack.rules[0].requireAll[1],{family:{name:'锦囊'}});
+  assert(matchesQuery(range,{shape:'trick'}));
+  assert(!matchesQuery(range,{shape:'attack'}));
 });

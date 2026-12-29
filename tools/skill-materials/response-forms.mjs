@@ -15,7 +15,20 @@ function event(form,base,title){
   }
 }
 
-function query(form,base,title){
+function query(form,base,title,ids){
+  const view=(filter,value,id=base.id)=>({...base,id,point:'viewAs',
+    when:{zone:['hand','storage','equipment'],...filter},value,...(title?{announce:title}:{})});
+  if(form==='redAttack')return [view({color:['red']},'杀')];
+  if(form==='blackDiscardTrick')return [view({color:['black']},'过河拆桥')];
+  // Keep both conversions in the same slot. The first matches the printed
+  // dodge face, the second the whole attack family including elemental cards.
+  if(form==='swapAttackEvade')return [view({face:['闪']},'杀'),view({shape:['attack']},'闪',ids[1])];
+  if(form==='trickRange')return [{...base,point:'unlimitedRange',when:{shape:['trick']},value:'yes'}];
+  if(form==='doubleResponse')return [{...base,point:'responseCount',when:{request:['evade','duel']},value:'2'}];
+  if(form==='alliedPeach')return [{...base,point:'recoveryBonus',
+    when:{lord:['yes'],other:['yes'],faction:['吴']},value:'1'}];
+  if(form==='noAttackSkip')return [{...base,point:'skipPhase',
+    when:{phase:['discard'],attacked:['no']},value:'yes'}];
   if(form==='replaceWithHand'||form==='replaceWithOwned'){
     const zone=form==='replaceWithHand'?['hand']:['hand','equipment'];
     return [{...base,point:'retrial',when:{zone},value:'discard',...(title?{announce:title}:{})}];
@@ -29,7 +42,7 @@ export function responseForm(form,ids,versionKey,key,title){
     const compiled=compileEvents([data]);
     return {key,program:{kind:'event',data},compiled};
   }
-  const clauses=query(form,base,title);
+  const clauses=query(form,base,title,ids);
   if(!clauses)return;
   const compiled=compileQueries(clauses);
   assert.deepEqual(compiled.map(p=>p.id),ids,'Unreviewed query count or order');

@@ -113,7 +113,7 @@ function generate(form,r,{versionKey,identity,ruleIds}){
   const id=ruleIds?.[0]??(form==='unlimitedAttack'?9:1000000000+64*source.pageId);
   const byOwner={general:{name:runtimeName}};
   const rules=form==='optionalDrawBonus'?drawBonus(ruleIds,byOwner):[makeRule(form,id,key)];
-  if(identity==='legacy'&&form==='gearDraw')rules[0].bindTo=byOwner;
+  if(identity==='legacy'&&['gearDraw','trickDraw'].includes(form))rules[0].bindTo=byOwner;
   const data={versionKey,runtimeName,skills:[{key,title,source:{url:source.revisionUrl,revision:source.revisionId},rules}]};
   return {key,program:{kind:'library',data},compiled:compileSkillLibrary(JSON.stringify({version:2,heroes:[data]}))};
 }
