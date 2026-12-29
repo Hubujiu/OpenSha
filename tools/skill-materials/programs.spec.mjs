@@ -465,3 +465,54 @@ test('matched comparisons preserve range and tie branches while injury draw rule
   mixed.input.heroDigest=digest(mixed.input.hero);
   assert.throws(()=>replayCandidate(plan,bytes(mixed)),/canonical/);
 });
+
+test('retrial settlement, repeatable black judgements and per-point gifts retain distinct windows',async()=>{
+  const {enabled,giftPairs}=await import('../../engine/atomic/events.ts');
+  const pair=emit('msgs-2048-classic');
+  const [[claim],[share]]=pair.compiled;
+  assert.deepEqual(pair.input.evidence.map(e=>[e.material.skillPageId,e.material.skillRevision]),
+    [[3570,20154],[3572,28315]]);
+  assert.equal(claim.point,'judged');
+  assert(enabled(claim,false,0,false)&&!enabled(claim,false,0,true));
+  assert.deepEqual(claim.body[0][5],[['announce','base'],['claim','judgement']]);
+  for(const id of [2050,3962]){
+    const other=selectCandidate(plan,'--skill',page(id).materialId);
+    assert.equal(other.evidence.material.ruleFingerprint,pair.input.evidence[0].material.ruleFingerprint);
+    assert.notEqual(other.key,claim.key);
+    assert.throws(()=>replayCandidate(plan,bytes({...other,compiled:[claim]})),/canonical/);
+  }
+  const repeat=selectCandidate(plan,'--skill',page(2040).materialId).compiled[0];
+  assert.equal(repeat.point,'prepare');
+  assert.deepEqual(repeat.body[0][5][1],['judge',['♠','♣'],[['claim','judgement'],['again']],[]]);
+  assert.equal(share.repeat,'point');
+  const [,draw,distribution]=share.body[0][5];
+  assert.deepEqual(draw,['draw','owner',2,0]);
+  assert.deepEqual(distribution.slice(0,4),['giveUpTo','hand',2,'others']);
+  for(const given of [0,1,2]){
+    const pairs=giftPairs([7,9],[0,1,3],1,given,distribution[2]);
+    assert.equal(pairs.length,given>=2?0:4);
+    assert(pairs.every(p=>p.target!==1&&p.target!==2));
+  }
+});
+
+test('scheduled hand equalization uses both close boundaries and caps draws alone',async()=>{
+  const {boundary,handDelta}=await import('../../engine/atomic/records.ts');
+  const {scheduleOp}=await import('../../engine/skill-dsl/record-book.ts');
+  const candidate=emit('msgs-2611-classic'),[record]=candidate.compiled;
+  assert.deepEqual(record.record.slice(0,4),['recordChoice','closing','others','any']);
+  const op=scheduleOp(record);
+  assert.deepEqual(op,['schedule','ownClose','nextRecipientClose',['matchHand','owner','recipient',5,'弃置手牌']]);
+  const pending={turn:7,target:4,ownDone:false};
+  assert.equal(boundary(pending,0,0,7,true),'first');
+  pending.ownDone=true;
+  assert.equal(boundary(pending,0,3,8,true),'wait');
+  assert.equal(boundary(pending,0,4,9,true),'last');
+  assert.equal(boundary(pending,0,4,9,false),'expire');
+  assert.equal(handDelta(9,1,op[3][3]),4);
+  assert.equal(handDelta(9,6,op[3][3]),0);
+  assert.equal(handDelta(7,9,op[3][3]),-2);
+  const copy=structuredClone(candidate);
+  copy.input.hero.skills[0].programs[0].data.body[0][6][0][3][3]=9;
+  copy.input.heroDigest=digest(copy.input.hero);
+  assert.throws(()=>replayCandidate(plan,bytes(copy)),/canonical/);
+});

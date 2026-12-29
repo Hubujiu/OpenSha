@@ -173,6 +173,22 @@
     {
       "ruleFingerprint": "8860e0ce641e36706e1c084004689be3c6145780385ba3603a8834a9cfe1de7a",
       "form": "recipientBonus"
+    },
+    {
+      "ruleFingerprint": "f18aa324697f84d529974e7a780f1648294d17978251f100397fe0fda2e5f6a8",
+      "form": "claimOwnJudgement"
+    },
+    {
+      "ruleFingerprint": "4ce1ec7ce04f7eb098aae9df9e750e0ff607eb374112978cf9c50e35103ebd90",
+      "form": "drawAndShare"
+    },
+    {
+      "ruleFingerprint": "9eb309e4ca29a51443af3286eade68bb4495f84ff37691035c0c909f00da073d",
+      "form": "repeatBlackJudgement"
+    },
+    {
+      "ruleFingerprint": "87f08ba8c799b398cda893845c015c929d7181486db7b0dd73c3c638620bac79",
+      "form": "matchAtBothCloses"
     }
   ],
   "reviewed": [
@@ -1286,6 +1302,159 @@
         300015
       ],
       "programDigest": "2e23f0649fc645e61fd2a0c73715a2acd4447dc9164b2da7fc5b8d0f6a225964"
+    },
+    {
+      "versionKey": "msgs-2047-classic",
+      "name": "郭嘉",
+      "owner": 2047,
+      "revision": 34838,
+      "hp": 3,
+      "gender": "男",
+      "faction": "魏",
+      "skill": 2050,
+      "skillRevision": 20141,
+      "profileSha256": "02b69f63f562d975c84eae97c4326269b611010658c63a55547a04dfc02a26e0",
+      "skillSha256": "37b8060753310e64b17a40dc4fa8039cc921a9ad1be67a4dc3b5b39af742bb7d",
+      "sourceDigest": "1eaa8deeee73550e5ea874cd3ea80be2ffd0910a659603b3d53c5976b31a8730",
+      "identity": "legacy",
+      "ruleIds": [
+        300009
+      ],
+      "programDigest": "eda9e457ff674cb9e627c39f24d6768b5e49184e2ab89e44bbcf5239fb9a9378"
+    },
+    {
+      "versionKey": "msgs-2048-classic",
+      "name": "界郭嘉",
+      "owner": 2048,
+      "revision": 34830,
+      "hp": 3,
+      "gender": "男",
+      "faction": "魏",
+      "skill": 3570,
+      "skillRevision": 20154,
+      "profileSha256": "f44a3acd9bfe0fb9b7eb001a50fbf1e515eea9ffeb7ff908023b049a6b7a8aa6",
+      "skillSha256": "b1f247d0d5101aaf5288d7e16ca03684cb52fd2e1a08f2e574a5d67e36b5db21",
+      "sourceDigest": "b697d52541aceadc6429207236fc823a394ff472fb29229aab126f8c4a593f95",
+      "identity": "versioned",
+      "ruleIds": [
+        300013
+      ],
+      "programDigest": "bbf619541ab081cff847cdec4eec615d45cc1fc8dfdb6c9938adad50b1c375fe"
+    },
+    {
+      "versionKey": "msgs-3956-classic",
+      "name": "戏志才",
+      "owner": 3956,
+      "revision": 22338,
+      "hp": 3,
+      "gender": "男",
+      "faction": "魏",
+      "skill": 3962,
+      "skillRevision": 20147,
+      "profileSha256": "45075b5778facf28346263e68f694936aa5d04df381981ddf939de18d1fdf0b0",
+      "skillSha256": "0d76acffdcfd4df8685e2b979304da1e9db12d7ea032243a17c7960724e51a92",
+      "sourceDigest": "31f6dd1797544111d1cc115607e7bdcc7feef71edaca026e6d32b42f7c2663b8",
+      "identity": "versioned",
+      "ruleIds": [
+        300019
+      ],
+      "programDigest": "622afe98217deb516455556c898da557bfd0fa58ac0038e62a9347efc0a93f1c"
+    },
+    {
+      "versionKey": "msgs-2048-classic",
+      "name": "界郭嘉",
+      "owner": 2048,
+      "revision": 34830,
+      "hp": 3,
+      "gender": "男",
+      "faction": "魏",
+      "skill": 3572,
+      "skillRevision": 28315,
+      "profileSha256": "f44a3acd9bfe0fb9b7eb001a50fbf1e515eea9ffeb7ff908023b049a6b7a8aa6",
+      "skillSha256": "9977539d1f884240a7f9469b1c2a84df3a0d4f31a7f1cdeccbbe2a1617481aeb",
+      "sourceDigest": "cf8b83d34e5810cde35bfe544d1d2ee0f274edb6f33e472f04736264f43b39c7",
+      "identity": "versioned",
+      "ruleIds": [
+        300014
+      ],
+      "programDigest": "c35704b1e7ff49a44d540f75ad14aff2cc1c4ed6bf7bad2f65750833394b0381"
+    },
+    {
+      "versionKey": "msgs-2027-classic",
+      "name": "甄姬",
+      "owner": 2027,
+      "revision": 30726,
+      "hp": 3,
+      "gender": "女",
+      "faction": "魏",
+      "skill": 2040,
+      "skillRevision": 20432,
+      "profileSha256": "74c7cc865246d96d9bb32aeaf2f3db1a7f32efd35b73e47f6c3c621fc8345467",
+      "skillSha256": "e888379b9b58e8faaaa39ed8a01cb74d8a7ffce65abf93a2bee22145c88f7b59",
+      "sourceDigest": "6bd80f7541b1a994afd8ee6e476e71a719212c16e7e1549f00623c69a14820a6",
+      "identity": "legacy",
+      "ruleIds": [
+        300001
+      ],
+      "programDigest": "5f566829c6c00f21b1bc9c2c83fb21000692bdbbea185819a273f937cde040e2"
+    },
+    {
+      "versionKey": "msgs-2611-classic",
+      "name": "郝昭",
+      "owner": 2611,
+      "revision": 31304,
+      "hp": 4,
+      "gender": "男",
+      "faction": "魏",
+      "skill": 2649,
+      "skillRevision": 20846,
+      "profileSha256": "29b933cb2112d79cb83631494a357076d6b91a3538a10b0de05a7c588bad88bf",
+      "skillSha256": "040307c6fb2474647a6fdeb164a3a9e8d8d17c237b10c98ab5e1ae5b1b8bea50",
+      "sourceDigest": "4051c45ddf9b1b610825c4ec16aceb10f91ee8f51577c0b7525f43c0bb9a3cde",
+      "identity": "versioned",
+      "ruleIds": [
+        300018
+      ],
+      "programDigest": "128a8764880397ef910041d53e74ae196eaa18cf807a20607716c2e9e58b3c6c"
+    },
+    {
+      "versionKey": "msgs-1189-classic",
+      "name": "SP关羽",
+      "owner": 1189,
+      "revision": 41418,
+      "hp": 4,
+      "gender": "男",
+      "faction": "魏",
+      "skill": 1237,
+      "skillRevision": 38938,
+      "profileSha256": "63f31963204924a4b19afae7ca7261260e6288d6c4ccb395c8e4b7f70025396b",
+      "skillSha256": "3dd3eaec5cba52f6ec54f7b8fcc19cc686a8420c742218f6423b09d6cc295c3d",
+      "sourceDigest": "100e521d385a816f50f8aed245dd80048911a957e6ac23a30f1223c1d5d4f196",
+      "identity": "versioned",
+      "ruleIds": [
+        101237
+      ],
+      "programDigest": "5cb66a7a82cb98ec21c9b127a9eb4e1f9a3de99321bb9dde504ee4ce8a017c1c"
+    },
+    {
+      "versionKey": "msgs-406-classic",
+      "name": "界赵云",
+      "owner": 406,
+      "revision": 33930,
+      "hp": 4,
+      "gender": "男",
+      "faction": "蜀",
+      "skill": 3475,
+      "skillRevision": 43216,
+      "profileSha256": "4bb3a5d6237e947615314a251740f44d1331c2acbaf2ef01c038d7bb9ea097e1",
+      "skillSha256": "66a4bca71ff67a3e5e862673806a049e1d7e052e3f428f85821fef2c4efdcca1",
+      "sourceDigest": "2b2d9bf7e61b70bd221a021edbd1e0ffcfca9c6e97fe90485bed729bf12de9ae",
+      "identity": "versioned",
+      "ruleIds": [
+        103475,
+        153475
+      ],
+      "programDigest": "b867a81dda6d93fdda74c55545dc33d6c8a1ddb3bc46138ba22436c47dcc770f"
     }
   ],
   "limitations": [

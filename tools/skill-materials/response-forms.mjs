@@ -10,6 +10,20 @@ function event(form,base,title){
   const choose=(selection,accept,{prompt='',fallback='放弃',decline=[]}={})=>
     [['choose','owner',prompt,selection,fallback,accept,decline]];
   const normal={fallback:'正常摸牌',decline:[['draw','owner','normal',0]]};
+  if(form==='claimOwnJudgement'){
+    const accept=[['claim','judgement']];
+    if(title)accept.unshift(announce);
+    return {...base,...printed,point:'judged',when:title?['unclaimed']:[],
+      body:choose(['button','获得判定牌',2],accept,{prompt:title?'{card}':'{pip}'})};
+  }
+  if(form==='drawAndShare')return {...base,...printed,point:'injured',when:[],repeat:'point',
+    body:choose(['button','发动',2],[['announce','draw'],['draw','owner',2,0],
+      ['giveUpTo','hand',2,'others','gift','可再分配 {n} 张','保留']],{prompt:'摸两张'})};
+  if(form==='repeatBlackJudgement')return {...base,point:'prepare',when:[],
+    body:choose(['button','判定',1],[announce,['judge',['♠','♣'],[['claim','judgement'],['again']],[]]])};
+  if(form==='matchAtBothCloses')return {...base,...printed,point:'recorded',when:[],
+    body:[['recordChoice','closing','others','any','选择其他角色','放弃',[
+      ['schedule','ownClose','nextRecipientClose',['matchHand','owner','recipient',5,'弃置手牌']],announce]]]};
   if(form==='drawFromHands')return {...base,point:'replaceDraw',when:[],
     body:choose(['seats','otherHands',1,2,-1,1],[announce,['take','seats','randomHand','obtain']],normal)};
   if(form==='tradeDrawForDamage')return {...base,point:'replaceDraw',when:[],
