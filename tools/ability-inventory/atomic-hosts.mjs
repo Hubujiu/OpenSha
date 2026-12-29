@@ -15,7 +15,7 @@ const backend = new Map(Object.entries({
 const activation = new Set(['play','action','activate','alternate','grantedAction','finishPlay']);
 const query = new Set(['querySkills','quota','modify','conversionForms','distanceCredit','rankFree']);
 const operation = new Map(Object.entries({
-  applyStore:'store', applyGift:'gift', applyTake:'take', applyDraw:'draw', applyHeal:'heal', applyLoss:'loseHp|loseMaxHp', openDamage:'damage',
+  canOpenDuel:'duel', eventTurnOver:'turnOver',applyStore:'store', applyGift:'gift', applyTake:'take', applyDraw:'draw', applyHeal:'heal', applyLoss:'loseHp|loseMaxHp', openDamage:'damage',
   applyFlag:'flag', announceSkill:'announce', enqueueTurn:'extraTurn', writeRuleMark:'mark',
   discardOwned:'discard', debitOwned:'debit', claimProcessing:'claim', recoverDiscard:'recover',
 }));
@@ -189,7 +189,8 @@ export function scanHosts(program, root, files, universe, atomicNames, installed
       }
       if (!ts.isFunctionDeclaration(declaration) && !ts.isFunctionExpression(declaration) && !ts.isArrowFunction(declaration)) return;
       const callee = point(declaration), name = callee.function;
-      if (callee.file === apply && operation.has(name) || callee.file === 'engine/atomic/board.ts' && name==='applyStore') {
+      if (callee.file === apply && operation.has(name) || callee.file === 'engine/atomic/board.ts' && name==='applyStore' ||
+          callee.file === 'engine/atomic/events.ts' && name==='eventTurnOver') {
         record(commits,{operation:operation.get(name),handler:name,
           delivery:['resolveEffect','advance','primitive'].includes(nameOf(fn))?'dispatcher':'immediate'});
         return;

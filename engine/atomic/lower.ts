@@ -44,7 +44,7 @@ export function bindOperation(view:View,event:Signal,key:Key,op:Operation,title:
 // verifies each bound against the constructor's own parameter list.
 type Size<K extends AtomicName>=Extract<AtomicIntent,readonly [K,...unknown[]]>["length"];
 const sizes={
-  draw:[3,4],heal:[3],damage:[6,7],loseHp:[3],loseMaxHp:[3],extraTurn:[2],
+  draw:[3,4],heal:[3],duel:[4,5],turnOver:[3],damage:[6,7],loseHp:[3],loseMaxHp:[3],extraTurn:[2],
   claim:[3],discard:[3],gift:[4],store:[4],take:[5],flag:[2],announce:[3,4],mark:[3],signal:[4],
 } as const satisfies {[K in AtomicName]:readonly Size<K>[]};
 
@@ -54,6 +54,8 @@ export function lowerIntent(c:AtomicIntent):AtomicResult{
   switch(c[0]){
     case "draw":return atom.draw(c[1],c[2],c[3]);
     case "heal":return atom.heal(c[1],c[2]);
+    case "duel":return atom.duel(c[1],c[2],c[3],c[4]);
+    case "turnOver":return atom.turnOver(c[1],c[2]);
     case "damage":return atom.damage(c[1],c[2],c[3],c[4],c[5],c[6]);
     case "loseHp":return atom.loseHp(c[1],c[2]);
     case "loseMaxHp":return atom.loseMaxHp(c[1],c[2]);

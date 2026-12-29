@@ -143,7 +143,7 @@ function lower(g:Game,a:CompiledEvent,ctx:EventContext,body:EventBody,b:Binding=
       case "announce":result.push(announcement(a,actor,op[1]));break;
       case "drawTo":case "ifHandBelow":
         result.push({...ctx,kind:"eventCondition",block:index,index:pc,recipient:b.seats?.[0]});break;
-      case "turnOver":result.push({kind:"eventTurnOver",id:a.id,actor});break;
+      case "turnOver":result.push(atom.turnOver(actor,a.id));break;
       case "giveUpTo":
         result.push({...ctx,kind:"eventGifts",block:index,index:pc,given:0});break;
       case "choose":

@@ -6,6 +6,7 @@ import {chooseBotAction} from "../engine/bot.ts";
 import {perspective} from "../engine/view.ts";
 import {contest} from "../standard/contest.ts";
 import {checkState} from "../engine/invariants.ts";
+import {helped} from "../engine/responses.ts";
 import {resolveEffect} from "../engine/effects.ts";
 import {statusChange} from "../engine/status.ts";
 import {hostStatus} from "../engine/atomic/status-boundaries.ts";
@@ -43,6 +44,8 @@ test("every common command has a typed result and a registered contract",()=>{
   const cases=[
     [["draw",2,0],"draw",{kind:"draw",actor:2,count:0}],
     [["heal",2,3],"heal",{kind:"heal",actor:2,amount:3}],
+    [["duel",1,2,2],"duel",{kind:"duel",source:1,target:2,needed:2}],
+    [["turnOver",2,310],"turnOver",{kind:"eventTurnOver",id:310,actor:2}],
     [["damage",null,2,3,"fire",true],"damage",
       {kind:"damage",source:null,target:2,damage:3,nature:"fire",spread:true}],
     [["loseHp",2,3],"loseHp",{kind:"loseHp",target:2,amount:3}],
@@ -995,4 +998,33 @@ test("a committed hidden discard rejects a forged opponent id and a self blind c
   resolveEffect(g,{...effect,card:null});
   assert.equal(g.rng,next);
   assert.deepEqual(g.stack.at(-1),atom.discard(2,p.hand[Math.floor(next/4294967296*p.hand.length)]));
+});
+
+test("duel debt binds its pair, retains the paid card and changes roles only after the last response",()=>{
+  const g=initial();
+  g.stack=[];
+  for(const count of [1,2,3,4]){
+    const active=["duel",1,2,count,["card",9,false]];
+    assert.deepEqual(lowerIntent(active),{kind:"duel",source:1,target:2,card:9,invasion:false,needed:count});
+    for(let left=count;left>0;left--){
+      helped(g,{kind:"duel",source:1,actor:2,card:9,needed:left});
+      assert.deepEqual(g.stack.pop(),left===1?
+        {kind:"duel",source:2,target:1,needed:1,card:9}:
+        {kind:"duel",source:1,target:2,needed:left-1,card:9});
+    }
+  }
+  unchanged(g,()=>helped(g,{kind:"duel",source:1,actor:2,card:9,needed:1,invasion:true}));
+  helped(g,{kind:"duel",source:1,actor:2});
+  assert.deepEqual(g.stack.pop(),{kind:"duel",source:2,target:1,needed:1,card:undefined});
+  const q=atom.duel(1,2,2,["reply",9]);
+  for(const bad of [
+    ["duel",1,2,2,["card",9,true]],["duel",1,1,1],["duel",1,2,0],["duel",1,2,5],
+    ["duel",1,2,2,["card",9]],["duel",1,2,1,["reply",9,true]],["duel",1,2,1,{}],
+    ["turnOver",1,0],["turnOver",1,2,"extra"],
+  ])assert.throws(()=>lowerIntent(bad));
+  for(const bad of [{needed:0},{needed:5},{invasion:true},{source:2},{card:g.scenario.cards.length}])
+    unchanged(g,()=>resolveEffect(g,{...q,...bad}),/duel window/);
+  g.players[2].life="dead";
+  unchanged(g,()=>resolveEffect(g,q));
+  unchanged(g,()=>resolveEffect(g,atom.turnOver(2,310)),/Expired orientation/);
 });

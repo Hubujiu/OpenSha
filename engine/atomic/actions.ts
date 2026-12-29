@@ -101,7 +101,7 @@ function lower(g:Game,a:ActionProgram,s:Selection,body:readonly Instruction[],pc
         out.push(atom.damage(seat(op[1]),seat(op[2]),op[3],op[4],false));break;
       case "duel":{
         const source=seat(op[1]);
-        out.push({kind:"duel",source,target:seat(op[2]),needed:responseCount(g.players[source],"duel")});break;
+        out.push(atom.duel(source,seat(op[2]),responseCount(g.players[source],"duel")));break;
       }
       case "progress":{
         const next=progressIndex(g.turn.flags,op[1],s.cards.length);

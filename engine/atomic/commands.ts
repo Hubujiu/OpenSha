@@ -11,6 +11,8 @@ type Origin=Extract<EventData,{type:"skill"}>["origin"];
 // and a new hit cannot supply a resolved damage ticket or a continuation.
 export type DrawCredit=readonly ["delay"|"judgment"|"distribution",program:number]
   |readonly ["status",owner:Seat,sequence:number];
+export type DuelOrigin=readonly ["card",card:CardId,invasion:boolean]
+  |readonly ["reply",card:CardId|undefined];
 export type DamageOrigin=readonly ["card",card:CardId]
   |readonly ["duel",card:CardId|undefined,invasion:boolean|undefined]
   |readonly ["strike",card:CardId,materials:CardId[]|undefined,ignoreArmor:boolean|undefined,slash:boolean];
@@ -45,6 +47,21 @@ export const atom=Object.freeze({
   },
   heal(actor:Seat,amount:number):Step<"heal">{
     return {kind:"heal",actor:nat(actor),amount:nat(amount)};
+  },
+  duel(source:Seat,target:Seat,needed:number,why?:DuelOrigin):Step<"duel">{
+    nat(source);nat(target);nat(needed);
+    if(source===target||needed===0||needed>4)throw Error("Invalid duel participants or count");
+    if(why===undefined)return {kind:"duel",source,target,needed};
+    if(!Array.isArray(why))throw Error("Invalid duel origin");
+    if(why[0]==="card"&&why.length===3&&typeof why[2]==="boolean"&&(!why[2]||needed===1))
+      return {kind:"duel",source,target,card:nat(why[1]),invasion:why[2],needed};
+    if(why[0]==="reply"&&why.length===2)
+      return {kind:"duel",source,target,needed,card:why[1]===undefined?undefined:nat(why[1])};
+    throw Error("Invalid duel origin");
+  },
+  turnOver(actor:Seat,program:number):Step<"eventTurnOver">{
+    if(!nat(program))throw Error("Missing orientation program");
+    return {kind:"eventTurnOver",id:program,actor:nat(actor)};
   },
   damage(source:Seat|null,target:Seat,damage:number,nature:Nature,spread:boolean,why?:DamageOrigin):DamageEffect{
     if(source!==null)nat(source);
@@ -134,7 +151,7 @@ export type AtomicStep=Exclude<AtomicResult,{kind:"mark"|"signal"}>;
 // requires the material to remain in processing. A judgement additionally
 // needs the current judgement event, checked in lowerOperation.
 const operations={
-  draw:"draw",heal:"heal",damage:"damage",loseHp:"loseHp",loseMaxHp:"loseMaxHp",
+  draw:"draw",heal:"heal",duel:"duel",turnOver:"turnOver",damage:"damage",loseHp:"loseHp",loseMaxHp:"loseMaxHp",
   extraTurn:"extraTurn",discard:"payCards",claim:"claim",gift:"giftCards",store:"store",take:"take",flag:"usageFlag",
   announce:"announce",mark:"mark",signal:"signal",
 } as const satisfies Record<AtomicName,Capability["operation"]>;

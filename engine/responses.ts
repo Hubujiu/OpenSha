@@ -61,11 +61,10 @@ function defended(g: Game, q: Defense) {
     if ((q.attack.needed ?? 1) > 1) g.stack.push({ ...q.attack, needed: q.attack.needed!-1, helpOffered: false });
     else g.stack.push({ kind: "miss", attack: q.attack });
   } else if (q.kind === "duel") {
-    if ((q.needed ?? 1) > 1) {
-      g.stack.push({ kind: "duel", source: q.source, target: q.actor, needed: 1, card: q.card });
-    } else if (!q.invasion) {
-      g.stack.push({ kind: "duel", source: q.actor, target: q.source, needed: responseCount(g.players[q.actor],"duel"), card: q.card });
-    }
+    const owed=q.needed??1;
+    if(owed>1)g.stack.push(atom.duel(q.source,q.actor,owed-1,["reply",q.card]));
+    else if(!q.invasion)
+      g.stack.push(atom.duel(q.actor,q.source,responseCount(g.players[q.actor],"duel"),["reply",q.card]));
   }
 }
 

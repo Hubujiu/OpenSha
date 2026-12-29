@@ -1,6 +1,6 @@
 import {discardRefund} from "./atomic/refunds.ts";
 import {atom} from "./atomic/commands.ts";
-import {applyDraw,applyHeal,applyLoss,applyFlag,applyGift,applyTake,openDamage,claimProcessing,discardOwned,announceSkill} from "./atomic/apply.ts";
+import {applyDraw,applyHeal,applyLoss,applyFlag,applyGift,applyTake,canOpenDuel,openDamage,claimProcessing,discardOwned,announceSkill} from "./atomic/apply.ts";
 import {runGift} from "./atomic/gifts.ts";
 import {runOffer} from "./atomic/offers.ts";
 import {runSet} from "./atomic/sets.ts";
@@ -238,7 +238,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "ice": ice(g, e); break;
     case "counter": followCounter(g, e); break;
     case "duel":
-      if (g.players[e.target].life !== "dead") ask(g, { kind: "duel", actor: e.target, source: e.source,
+      if (canOpenDuel(g,e)) ask(g, { kind: "duel", actor: e.target, source: e.source,
         card: e.card, invasion: e.invasion, needed: e.needed });
       break;
     case "borrow": {

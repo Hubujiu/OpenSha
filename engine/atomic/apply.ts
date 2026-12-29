@@ -120,6 +120,18 @@ export function applyLoss(g:Game,e:Step<"loseHp"|"loseMaxHp">){
   if(permitted(g,"recipient",e.target))lose(g,e);
 }
 
+// A duel window binds both seats and the current debt. Source death
+// cannot revoke an already issued attack. A dead recipient cannot reply.
+export function canOpenDuel(g:Game,e:Step<"duel">){
+  permitted(g,"address",e.source);
+  const active=permitted(g,"recipient",e.target),n=e.needed??1;
+  if(e.target===e.source||!Number.isSafeInteger(n)||n<1||n>4||
+     e.invasion!==undefined&&(typeof e.invasion!=="boolean"||e.card===undefined||e.invasion&&n!==1)||
+     e.card!==undefined&&(!Number.isSafeInteger(e.card)||e.card<0||e.card>=g.scenario.cards.length))
+    throw Error("Invalid duel window");
+  return active;
+}
+
 export function openDamage(g:Game,e:Step<"damage">){
   // A source can die after issuing the hit. Final target liveness is checked
   // by damage after prevention and redirection, never before these windows.

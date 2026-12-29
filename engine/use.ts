@@ -311,8 +311,8 @@ export function applyCard(g: Game, u: Use) {
     case "invasion":
     case "challenge":
       if(u.insist)answer(g,{kind:"duel",actor:t.seat,source:actor,card,invasion:e.kind==="invasion"},null);
-      else g.stack.push({ kind: "duel", source: actor, target: t.seat, card, invasion: e.kind === "invasion",
-        needed: e.kind === "challenge" ? responseCount(p,"duel") : 1 });
+      else g.stack.push(atom.duel(actor,t.seat,e.kind==="challenge"?responseCount(p,"duel"):1,
+        ["card",card,e.kind==="invasion"]));
       break;
     case "massHeal": applyHeal(g,atom.heal(t.seat,1)); break;
     case "harvest":
