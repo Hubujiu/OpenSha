@@ -117,6 +117,7 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     run(node,["tools/ability-inventory/atomic-hosts.mjs"],"atomic-hosts");
     run(node,["tools/skill-materials/verify.mjs"],"skill-materials");
     run(node,["tools/skill-materials/roster.mjs"],"skill-roster");
+    run(node,["tools/skill-materials/installed.mjs","--witnesses"],"installed-sources");
     run(node,["tools/skill-materials/capabilities.mjs","--check"],"material-capabilities");
     run(node,["tools/verify-unified-heroes.mjs"],"unified-heroes");
     run(node,["tools/verify-pool.mjs"],"mixed-pairs");
