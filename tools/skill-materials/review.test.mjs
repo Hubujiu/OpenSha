@@ -435,3 +435,28 @@ test('a rejected request is free only for the reviewed status codes',async t=>{
   writeFileSync(path,JSON.stringify({...stored,http:503}));
   await assert.rejects(review(rows,{work}),/Invalid review journal/);
 });
+
+test('card distribution needs a card object, independent of damage or skill assignment',()=>{
+  const codes=text=>input(7,text).terms.filter(t=>t.scope==='atom').map(t=>t.key);
+  for(const text of ['观看牌堆顶的三张牌，并分配给任意角色。','将手牌随机分配给其他角色。',
+    '将这些牌分配并扣置在其他角色的武将牌上。','弃置的牌可以分配给其他角色。'])
+    assert(codes(text).includes('card.distribute'),text);
+  const attached=codes('你将“米”牌分配给其他角色。');
+  assert(attached.includes('card.distribute')&&attached.includes('card.distributeAttached'));
+  for(const text of ['你将三点火焰伤害分配给其他角色。','本回合你可以分配所有“蓄”。',
+    '你将获得的技能分配给其他角色。','你弃置两张牌，然后分配给每名角色一个标记。'])
+    assert(!codes(text).includes('card.distribute'),text);
+});
+
+test('recorded faces and distribution sources have distinct operation evidence',()=>{
+  const codes=text=>input(7,text).terms.filter(t=>t.scope==='atom').map(t=>t.key);
+  assert(codes('你记录一种非基本牌的类别或一种基本牌的牌名。').includes('history.recordFace'));
+  assert(codes('将此牌扣置并记录此牌的牌名。').includes('history.recordFace'));
+  assert(!codes('X为已记录牌名的数量。').includes('history.recordFace'));
+  assert(codes('你弃置的牌可以分配给任意名角色。').includes('card.distributeDiscard'));
+  assert(!codes('将这些手牌分配给任意名角色。').includes('card.distributeDiscard'));
+  assert(codes('当一张牌置入弃牌堆时，你将此牌置于你的武将牌上。').includes('card.attachDiscard'));
+  for(const text of ['一张牌置入弃牌堆时，你摸一张牌。你将此牌置于武将牌上。',
+    '当一张牌置入弃牌堆时，你将手牌置于你的武将牌上。'])
+    assert(!codes(text).includes('card.attachDiscard'));
+});

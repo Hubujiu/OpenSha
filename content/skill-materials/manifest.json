@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "source": "biligame-msgs",
-  "fetchedAt": "2026-12-29T02:00:06.856Z",
+  "fetchedAt": "2026-12-29T02:20:06.796Z",
   "indexSource": {
     "site": "biligame-msgs",
     "pageId": 93,
@@ -54,48 +54,12 @@
       "memberSetSha256": "b13fd7aca566828cac229514a9bc42245366a02407d14ec15f34180047087e87",
       "pending": [
         {
-          "pageId": 265,
-          "title": "自立/钟会"
-        },
-        {
-          "pageId": 322,
-          "title": "恣睢"
-        },
-        {
-          "pageId": 551,
-          "title": "筑围"
-        },
-        {
-          "pageId": 566,
-          "title": "自守/刘表"
-        },
-        {
           "pageId": 567,
           "title": "宗室/刘表"
         },
         {
-          "pageId": 670,
-          "title": "止啼"
-        },
-        {
-          "pageId": 1093,
-          "title": "周旋"
-        },
-        {
           "pageId": 1159,
           "title": "佐幸"
-        },
-        {
-          "pageId": 1265,
-          "title": "诛害/徐庶"
-        },
-        {
-          "pageId": 1273,
-          "title": "诛害/SP徐庶"
-        },
-        {
-          "pageId": 1481,
-          "title": "自缚/王凌"
         },
         {
           "pageId": 1491,
@@ -106,28 +70,8 @@
           "title": "纵适/简雍"
         },
         {
-          "pageId": 1496,
-          "title": "直言/虞翻"
-        },
-        {
           "pageId": 1618,
           "title": "罪辞/孙邵"
-        },
-        {
-          "pageId": 1697,
-          "title": "治严"
-        },
-        {
-          "pageId": 2163,
-          "title": "智愚"
-        },
-        {
-          "pageId": 2315,
-          "title": "资粮"
-        },
-        {
-          "pageId": 2464,
-          "title": "执义"
         },
         {
           "pageId": 2659,
@@ -138,72 +82,12 @@
           "title": "宗祚"
         },
         {
-          "pageId": 2761,
-          "title": "忠鉴"
-        },
-        {
-          "pageId": 2772,
-          "title": "资援"
-        },
-        {
           "pageId": 2824,
           "title": "尊嫡"
         },
         {
-          "pageId": 2894,
-          "title": "惴恐/伏皇后"
-        },
-        {
-          "pageId": 2925,
-          "title": "追击"
-        },
-        {
-          "pageId": 2971,
-          "title": "忠勇/周仓"
-        },
-        {
-          "pageId": 3059,
-          "title": "止息"
-        },
-        {
           "pageId": 3117,
           "title": "罪论/诸葛瞻"
-        },
-        {
-          "pageId": 3194,
-          "title": "咒缚"
-        },
-        {
-          "pageId": 3199,
-          "title": "自书"
-        },
-        {
-          "pageId": 3274,
-          "title": "追忆/步练师"
-        },
-        {
-          "pageId": 3399,
-          "title": "专对"
-        },
-        {
-          "pageId": 3948,
-          "title": "追忆/界步练师"
-        },
-        {
-          "pageId": 4135,
-          "title": "纵傀"
-        },
-        {
-          "pageId": 4337,
-          "title": "自立/界钟会"
-        },
-        {
-          "pageId": 4744,
-          "title": "筑舰"
-        },
-        {
-          "pageId": 4798,
-          "title": "自守/界刘表"
         },
         {
           "pageId": 4800,
@@ -218,40 +102,8 @@
           "title": "纵玄/界虞翻"
         },
         {
-          "pageId": 4822,
-          "title": "直言/界虞翻"
-        },
-        {
-          "pageId": 4825,
-          "title": "惴恐/界伏皇后"
-        },
-        {
-          "pageId": 4835,
-          "title": "忠勇/界周仓"
-        },
-        {
-          "pageId": 12582,
-          "title": "众斥"
-        },
-        {
-          "pageId": 12802,
-          "title": "自守/谋刘表"
-        },
-        {
           "pageId": 12803,
           "title": "宗室/谋刘表"
-        },
-        {
-          "pageId": 13050,
-          "title": "自谋"
-        },
-        {
-          "pageId": 13570,
-          "title": "州贤"
-        },
-        {
-          "pageId": 13599,
-          "title": "咒鳞"
         },
         {
           "pageId": 13744,
@@ -262,68 +114,16 @@
           "title": "阻进"
         },
         {
-          "pageId": 14032,
-          "title": "诛宦"
-        },
-        {
           "pageId": 14177,
           "title": "坐瞻"
-        },
-        {
-          "pageId": 14449,
-          "title": "助国"
-        },
-        {
-          "pageId": 14460,
-          "title": "筑墼"
-        },
-        {
-          "pageId": 14786,
-          "title": "壮誓"
-        },
-        {
-          "pageId": 14789,
-          "title": "忠傲"
-        },
-        {
-          "pageId": 14913,
-          "title": "筑关"
-        },
-        {
-          "pageId": 15290,
-          "title": "自缚/王凌（谋立）"
-        },
-        {
-          "pageId": 15310,
-          "title": "忠佐/贾逵（忠佐）"
         },
         {
           "pageId": 15345,
           "title": "罪辞/孙邵（罪辞）"
         },
         {
-          "pageId": 16000,
-          "title": "重差"
-        },
-        {
           "pageId": 16331,
           "title": "醉酒"
-        },
-        {
-          "pageId": 17412,
-          "title": "置重"
-        },
-        {
-          "pageId": 17433,
-          "title": "致用"
-        },
-        {
-          "pageId": 17498,
-          "title": "忠纯"
-        },
-        {
-          "pageId": 17611,
-          "title": "筑殿"
         },
         {
           "pageId": 17626,
@@ -342,50 +142,50 @@
     "referencesWithSkills": 2,
     "referenceVariants": 26,
     "linkedVariants": 9,
-    "skillPagesFetched": 1700,
-    "skillPagesParsed": 1700,
-    "ruleBearingPages": 1515,
-    "excludedSkillPages": 162,
+    "skillPagesFetched": 1750,
+    "skillPagesParsed": 1750,
+    "ruleBearingPages": 1561,
+    "excludedSkillPages": 166,
     "ancillaryPages": 17,
-    "inheritedVariants": 221,
-    "skillVariants": 2542,
-    "generalsWithSkills": 688,
+    "inheritedVariants": 229,
+    "skillVariants": 2617,
+    "generalsWithSkills": 697,
     "unlinkedSkillPages": 6,
     "unlinkedVariants": 8,
-    "totalVariants": 2550
+    "totalVariants": 2625
   },
   "versionCoverage": {
-    "current": 1927,
-    "historical": 623,
+    "current": 1987,
+    "historical": 638,
     "repeatedEntries": 1,
-    "sourceEntries": 2551,
+    "sourceEntries": 2626,
     "byMode": {
       "1V1": {
-        "current": 132,
+        "current": 134,
         "historical": 2
       },
       "使命失败": {
-        "current": 20,
-        "historical": 12
+        "current": 22,
+        "historical": 13
       },
       "使命失败2": {
         "current": 2,
         "historical": 0
       },
       "使命成功": {
-        "current": 24,
-        "historical": 13
+        "current": 27,
+        "historical": 14
       },
       "使命成功2": {
         "current": 3,
         "historical": 0
       },
       "国战": {
-        "current": 289,
-        "historical": 106
+        "current": 299,
+        "historical": 107
       },
       "巅峰": {
-        "current": 43,
+        "current": 44,
         "historical": 6
       },
       "巅峰1": {
@@ -401,8 +201,8 @@
         "historical": 0
       },
       "经典": {
-        "current": 1387,
-        "historical": 484
+        "current": 1429,
+        "historical": 496
       }
     }
   },
@@ -2912,30 +2712,87 @@
       "generalIds": [
         "biligame-msgs:general:16277"
       ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 12802,
+        "title": "自守/谋刘表",
+        "revisionId": 22990,
+        "revisionTimestamp": "2023-05-17T04:41:03Z",
+        "url": "https://wiki.biligame.com/msgs/%E8%87%AA%E5%AE%88/%E8%B0%8B%E5%88%98%E8%A1%A8",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=22990"
+      },
+      "generalIds": [
+        "biligame-msgs:general:12798"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 14913,
+        "title": "筑关",
+        "revisionId": 32732,
+        "revisionTimestamp": "2025-08-17T07:28:16Z",
+        "url": "https://wiki.biligame.com/msgs/%E7%AD%91%E5%85%B3",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=32732"
+      },
+      "generalIds": [
+        "biligame-msgs:general:15469"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 15290,
+        "title": "自缚/王凌（谋立）",
+        "revisionId": 43408,
+        "revisionTimestamp": "2026-12-25T08:43:08Z",
+        "url": "https://wiki.biligame.com/msgs/%E8%87%AA%E7%BC%9A/%E7%8E%8B%E5%87%8C%EF%BC%88%E8%B0%8B%E7%AB%8B%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43408"
+      },
+      "generalIds": [
+        "biligame-msgs:general:15284"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 15310,
+        "title": "忠佐/贾逵（忠佐）",
+        "revisionId": 40779,
+        "revisionTimestamp": "2026-10-22T05:31:50Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%BF%A0%E4%BD%90/%E8%B4%BE%E9%80%B5%EF%BC%88%E5%BF%A0%E4%BD%90%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=40779"
+      },
+      "generalIds": [
+        "biligame-msgs:general:15311"
+      ]
     }
   ],
   "capabilityCounts": {
-    "card.draw": 904,
-    "card.move": 883,
-    "card.discard": 726,
-    "card.viewAs": 229,
-    "card.use": 993,
-    "card.respond": 289,
-    "card.reveal": 181,
-    "card.inspect": 86,
-    "card.deckOrder": 129,
-    "card.search": 128,
+    "card.draw": 935,
+    "card.move": 903,
+    "card.discard": 748,
+    "card.viewAs": 236,
+    "card.use": 1038,
+    "card.respond": 299,
+    "card.reveal": 192,
+    "card.inspect": 89,
+    "card.deckOrder": 136,
+    "card.search": 129,
     "card.shuffle": 3,
     "card.discardHand": 12,
+    "card.distribute": 19,
     "card.distributeAttached": 3,
-    "card.enterDiscard": 83,
-    "card.searchDiscard": 32,
-    "card.classify": 27,
-    "health.damage": 793,
-    "health.lose": 208,
-    "health.recover": 245,
-    "health.max": 175,
-    "armor.gain": 21,
+    "card.enterDiscard": 85,
+    "card.searchDiscard": 33,
+    "card.classify": 30,
+    "health.damage": 808,
+    "health.lose": 214,
+    "health.recover": 263,
+    "health.max": 182,
+    "armor.gain": 23,
     "armor.lose": 4,
     "resource.gain": 24,
     "resource.spend": 23,
@@ -2944,46 +2801,47 @@
     "query.healthFloor": 3,
     "query.healthDelta": 1,
     "resource.query": 19,
-    "mark.write": 321,
-    "skill.acquire": 185,
+    "mark.write": 325,
+    "skill.acquire": 194,
     "skill.disable": 89,
-    "rule.modify": 342,
+    "rule.modify": 358,
     "usage.spent": 20,
-    "usage.limit": 878,
-    "phase.control": 177,
+    "usage.limit": 911,
+    "phase.control": 187,
     "turn.interrupt": 1,
     "turn.extra": 41,
-    "event.cancel": 145,
-    "event.replace": 129,
-    "choice.request": 2037,
+    "event.cancel": 149,
+    "event.replace": 139,
+    "choice.request": 2089,
     "choice.simultaneous": 27,
     "response.delegate": 40,
-    "judgement.resolve": 110,
+    "judgement.resolve": 112,
     "judgement.replace": 5,
-    "contest.pindian": 70,
+    "contest.pindian": 77,
     "status.chain": 52,
     "status.turnOver": 51,
-    "relation.distance": 368,
+    "relation.distance": 378,
     "relation.seat": 10,
     "character.transform": 2,
-    "mission.state": 96,
-    "history.query": 166,
+    "mission.state": 101,
+    "history.recordFace": 15,
+    "history.query": 174,
     "zone.disableJudgement": 3,
     "zone.disableEquipment": 4,
     "card.blockHand": 3,
-    "rule.ignoreArmor": 9,
-    "rule.unlimitedDistance": 86,
-    "usage.increase": 25,
+    "rule.ignoreArmor": 10,
+    "rule.unlimitedDistance": 88,
+    "usage.increase": 27,
     "rule.unlimitedTarget": 5,
-    "equipment.slot": 22,
+    "equipment.slot": 24,
     "card.remove": 8,
-    "card.relabel": 21,
-    "query.handLimit": 131,
+    "card.relabel": 22,
+    "query.handLimit": 141,
     "query.wounded": 1,
-    "skill.virtual": 31,
+    "skill.virtual": 33,
     "card.introduce": 23,
     "equipment.virtual": 8,
-    "skill.modify": 18,
+    "skill.modify": 19,
     "relation.ally": 12,
     "choice.predict": 3,
     "skill.repeat": 4,
@@ -3000,26 +2858,27 @@
     "query.formation": 6,
     "character.conceal": 1,
     "rule.blockReveal": 3,
-    "card.claimDiscard": 21,
+    "card.claimDiscard": 22,
     "query.factionSize": 4,
-    "query.matchFaction": 38,
+    "query.matchFaction": 40,
     "query.population": 23,
     "query.handSum": 1,
     "query.halfDown": 7,
-    "card.distributeDiscard": 1,
+    "card.distributeDiscard": 2,
+    "card.attachDiscard": 3,
     "relation.addDistance": 57,
     "query.rangeCount": 4,
     "target.excludePrevious": 1,
     "phase.skipOverlap": 1,
     "choice.optionSubset": 1,
-    "response.forbid": 49,
+    "response.forbid": 52,
     "card.gainDamage": 2,
     "card.takeEach": 2,
     "usage.firstCard": 2,
     "card.discardSuit": 3,
-    "card.drawTo": 38,
+    "card.drawTo": 40,
     "card.discardMinimum": 7,
-    "card.attachNamed": 65,
+    "card.attachNamed": 67,
     "card.drawEqual": 31,
     "card.keepAndDiscard": 2,
     "character.drawReserve": 0,
@@ -3043,6 +2902,7 @@
     "card.search": 0,
     "card.shuffle": 0,
     "card.discardHand": 0,
+    "card.distribute": 0,
     "card.distributeAttached": 0,
     "card.enterDiscard": 0,
     "card.searchDiscard": 0,
@@ -3083,6 +2943,7 @@
     "relation.seat": 0,
     "character.transform": 0,
     "mission.state": 2,
+    "history.recordFace": 0,
     "history.query": 0,
     "zone.disableJudgement": 0,
     "zone.disableEquipment": 0,
@@ -3123,6 +2984,7 @@
     "query.handSum": 0,
     "query.halfDown": 0,
     "card.distributeDiscard": 0,
+    "card.attachDiscard": 0,
     "relation.addDistance": 0,
     "query.rangeCount": 0,
     "target.excludePrevious": 0,
@@ -3192,51 +3054,6 @@
       "title": "盈门",
       "declaredOwner": "起许劭",
       "message": "No verified general page or redirect for declared owner"
-    },
-    {
-      "stage": "general-coverage",
-      "generalId": "biligame-msgs:general:13039",
-      "message": "No skill material found"
-    },
-    {
-      "stage": "general-coverage",
-      "generalId": "biligame-msgs:general:1490",
-      "message": "No skill material found"
-    },
-    {
-      "stage": "general-coverage",
-      "generalId": "biligame-msgs:general:1492",
-      "message": "No skill material found"
-    },
-    {
-      "stage": "general-coverage",
-      "generalId": "biligame-msgs:general:1663",
-      "message": "No skill material found"
-    },
-    {
-      "stage": "general-coverage",
-      "generalId": "biligame-msgs:general:2463",
-      "message": "No skill material found"
-    },
-    {
-      "stage": "general-coverage",
-      "generalId": "biligame-msgs:general:2938",
-      "message": "No skill material found"
-    },
-    {
-      "stage": "general-coverage",
-      "generalId": "biligame-msgs:general:2973",
-      "message": "No skill material found"
-    },
-    {
-      "stage": "general-coverage",
-      "generalId": "biligame-msgs:general:536",
-      "message": "No skill material found"
-    },
-    {
-      "stage": "general-coverage",
-      "generalId": "biligame-msgs:general:568",
-      "message": "No skill material found"
     }
   ],
   "completenessMeaning": "Acquisition and parsing coverage only; lexical tags do not establish semantic equivalence or runtime admission.",
@@ -3247,16 +3064,16 @@
       "bytes": 504087
     },
     "skills.json": {
-      "sha256": "ff48e78b5414e35d7522fc4f89b9b23f3d566bbe54d2987d4fcfd53e0a6eb1aa",
-      "bytes": 4314980
+      "sha256": "2af4ae3220e259c292cd1ce004aad065a6977a6f429a81a50755ec7aa5d80829",
+      "bytes": 4446826
     },
     "unlinked.json": {
       "sha256": "5c353d4a205f1a5bc8cfbdb7aa3c1e16a67ab9f6b725d59c1b5a3e0d543c8a3a",
       "bytes": 10926
     },
     "evidence.json": {
-      "sha256": "b6dc29239fa46636f4fb50dd0f22ec1c8cfdf880c145170fcb7f8974c4ee2148",
-      "bytes": 1839850
+      "sha256": "bd79eee44c8367e36589a524ddf444ef7e4f1fae00725a1fc7958c1bb9182a6a",
+      "bytes": 1896036
     }
   }
 }

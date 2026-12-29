@@ -1,6 +1,7 @@
 // Independently reviewed printed kinds for the installed identity pool.
 // Each entry cites the skill page and the revision declaring its kind.
 export const retainedSkills=[
+  ["msgs-263-classic/sk-265",265,23274,"觉醒技"],
   ["msgs-3120-classic/sk-3121",3121,43338,"锁定技"],
   ["msgs-3120-classic/sk-3122",3122,43499,"觉醒技"],
   ["咆哮",353,40742,"锁定技"],
