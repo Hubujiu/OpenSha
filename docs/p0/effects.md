@@ -6,6 +6,8 @@
 
 [Effect 联合类型](../../engine/model.ts)展开为 158 个 kind，7 个由 [advance](../../engine/game.ts) 处理，151 个由 [resolveEffect](../../engine/effects.ts) 处理。栈后进先出。选择项中的 steps 按指定顺序运行，子任务可以抢先完成。主要后继列出需继续追踪的条件路径，不表示无条件压栈。
 
+按 kind 展开 326 个参数结构。300 个定位到直接构造，35 个定位到工厂实参，其中 9 个兼有两种证据。展开各项下方的参数表查看逐结构位置。工厂路径从调用点经转发函数指向构造体。
+
 技能名后为步骤号。† 为当前宿主未调用的辅助路径。367 个主分支值均有类型、构造与处理位置。345 个直接比较选择字段，其余 22 个标出共享处理、参数转发或前序返回后的执行范围。另有 7 个在比较外标出实际操作。构造位置是静态证据，不能单独证明对局可达。完整构造点、参数和源码范围可导出为 JSON。
 
 **调度与规则总线**　[`start`](effects.md#e-start) [`phase`](effects.md#e-phase) [`skip`](effects.md#e-skip) [`phaseBody`](effects.md#e-phaseBody) [`resume`](effects.md#e-resume) [`next`](effects.md#e-next) [`extraTurn`](effects.md#e-extraTurn) [`bus`](effects.md#e-bus) [`time`](effects.md#e-time) [`targetCheck`](effects.md#e-targetCheck) [`logSkill`](effects.md#e-logSkill) [`flag`](effects.md#e-flag)
@@ -38,11 +40,11 @@
 - **牌、模式与操作**　`亮将` `怒气`
 - **前项索引**　[`next`](effects.md#e-next)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ seat: number, extra?: boolean | undefined }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L250](../../engine/model.ts#L250) | `{ seat: number, extra?: boolean \| undefined }` | [opening.ts L153](../../engine/contest/opening.ts#L153) [verdict.ts L183](../../engine/contest/verdict.ts#L183) [game.ts L311](../../engine/game.ts#L311) [game.ts L318](../../engine/game.ts#L318) [identity.ts L69](../../engine/identity.ts#L69) | — |
 
 </details>
 
@@ -64,11 +66,11 @@
 | --- | --- | --- | --- |
 | `phase` | `prepare` `judge` `draw` `play` `discard` `end` | 准备、判定、摸牌、出牌、弃牌、结束。入场时分别判断跳过和替代，成功才发出同名时机。 | [`game.enter`](../../engine/game.ts#L155-L226) |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ phase: "play" | "prepare" | "judge" | "draw" | "discard" | "end", checked?: boolean | undefined }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L251](../../engine/model.ts#L251) | `{ phase: "play" \| "prepare" \| "judge" \| "draw" \| "discard" \| "end", checked?: boolean \| undefined }` | [awakening.ts L46](../../engine/abilities/awakening.ts#L46) [awakening.ts L47](../../engine/abilities/awakening.ts#L47) [maneuvers.ts L28](../../engine/abilities/maneuvers.ts#L28) [provisions.ts L45](../../engine/abilities/provisions.ts#L45) [game.ts L129](../../engine/game.ts#L129) [game.ts L167](../../engine/game.ts#L167) [game.ts L168](../../engine/game.ts#L168) | — |
 
 </details>
 
@@ -89,11 +91,11 @@
 | --- | --- | --- | --- |
 | `phase` | `prepare` `judge` `draw` `play` `discard` `end` | 仅追加指定阶段到跳过表，后续进入该阶段再处理。 | [`game.advance`](../../engine/game.ts#L279-L325) [`game.enter`](../../engine/game.ts#L155-L226) |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ phase: "play" | "prepare" | "judge" | "draw" | "discard" | "end" }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L252](../../engine/model.ts#L252) | `{ phase: "play" \| "prepare" \| "judge" \| "draw" \| "discard" \| "end" }` | [awakening.ts L46](../../engine/abilities/awakening.ts#L46) [maneuvers.ts L29](../../engine/abilities/maneuvers.ts#L29) [provisions.ts L48](../../engine/abilities/provisions.ts#L48) [game.ts L167](../../engine/game.ts#L167) | — |
 
 </details>
 
@@ -114,11 +116,11 @@
 | --- | --- | --- | --- |
 | `phase` | `prepare` `judge` `draw` `play` `discard` `end` | 复核存活。准备安排技能，判定后置入的延时牌先结算，摸牌处理特殊替代及突袭、裸衣，出牌先问专属技能，弃牌清 raid 再恢复超限选择，结束处理酒和各技能收尾。 | [`game.phaseBody`](../../engine/game.ts#L228-L269) |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ phase: "play" | "prepare" | "judge" | "draw" | "discard" | "end" }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L249](../../engine/model.ts#L249) | `{ phase: "play" \| "prepare" \| "judge" \| "draw" \| "discard" \| "end" }` | [msgs-1642.ts L54](../../engine/abilities/msgs-1642.ts#L54) [msgs-3998.ts L44](../../engine/abilities/msgs-3998.ts#L44) [game.ts L212](../../engine/game.ts#L212) | — |
 
 </details>
 
@@ -136,11 +138,11 @@
 - **牌、模式与操作**　`铁索连环` `同契`
 - **前项索引**　[`commitPlay`](effects.md#e-commitPlay) [`bluff`](effects.md#e-bluff)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{  }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L253](../../engine/model.ts#L253) | `{  }` | [bluff.ts L112](../../engine/abilities/bluff.ts#L112) [h108b.ts L201](../../engine/abilities/h108b.ts#L201) [h4b-mou-cao.ts L56](../../engine/abilities/h4b-mou-cao.ts#L56) [pilot-windows.ts L45](../../engine/abilities/pilot-windows.ts#L45) [raid-window.ts L18](../../engine/abilities/raid-window.ts#L18) [game.ts L465](../../engine/game.ts#L465) [game.ts L493](../../engine/game.ts#L493) [game.ts L504](../../engine/game.ts#L504) [use.ts L73](../../engine/use.ts#L73) | — |
 
 </details>
 
@@ -158,11 +160,11 @@
 - **牌、模式与操作**　`接阵`
 - **前项索引**　[`start`](effects.md#e-start) [`next`](effects.md#e-next)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ after: number }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L254](../../engine/model.ts#L254) | `{ after: number }` | [game.ts L107](../../engine/game.ts#L107) | — |
 
 </details>
 
@@ -180,11 +182,11 @@
 - **牌、模式与操作**　`Operation.extraTurn`
 - **前项索引**　[`bus`](effects.md#e-bus) [`legacy`](effects.md#e-legacy) [`endurance`](effects.md#e-endurance)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ target: number }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L328](../../engine/model.ts#L328) | `{ target: number }` | [awakening.ts L122](../../engine/abilities/awakening.ts#L122) [endurance.ts L99](../../engine/abilities/endurance.ts#L99) [triggers.ts L62](../../engine/triggers.ts#L62) | — |
 
 </details>
 
@@ -212,11 +214,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 | <a id="e-bus-output"></a>`output` | [triggers.ts L13](../../engine/triggers.ts#L13) | [triggers.ts L42](../../engine/triggers.ts#L42) | [triggers.ts L121](../../engine/triggers.ts#L121) | [黄月英·集智](base.md#s-jizhi) 2、[周瑜·英姿](base.md#s-yingzi) 1、[陆逊·连营](base.md#s-lianying) 2、[孙尚香·枭姬](base.md#s-xiaoji) 2、[貂蝉·闭月](base.md#s-biyue) 2、[伊籍·急援](trial.md#s-xinfu_jiyuan) 2 |
 | <a id="e-bus-return"></a>`return` | [triggers.ts L10](../../engine/triggers.ts#L10) | [triggers.ts L112](../../engine/triggers.ts#L112) | [triggers.ts L96](../../engine/triggers.ts#L96) [triggers.ts L122](../../engine/triggers.ts#L122) | [黄月英·集智](base.md#s-jizhi) 2、[周瑜·英姿](base.md#s-yingzi) 1、[陆逊·连营](base.md#s-lianying) 2、[孙尚香·枭姬](base.md#s-xiaoji) 2、[貂蝉·闭月](base.md#s-biyue) 2、[伊籍·急援](trial.md#s-xinfu_jiyuan) 2 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ frame: BusFrame }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L246](../../engine/model.ts#L246) | `{ frame: BusFrame }` | [triggers.ts L15](../../engine/triggers.ts#L15) | — |
 
 </details>
 
@@ -238,11 +240,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 | --- | --- | --- | --- |
 | `point` | [时机表](rules.md#timings) | time 按 Use 携带使用者、目标、实体与转换名，专门用牌时机另有原生检查。其他时机的派发点见时机表。嵌套 signal/ 由总线单独派发。 | [`effects.resolveEffect`](../../engine/effects.ts#L97-L347) [`triggers.primitive`](../../engine/triggers.ts#L34-L65) [`core.signal`](../../engine/ruleset/core.ts#L20-L25) |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ point: "play" | "prepare" | "judge" | "draw" | "discard" | "end" | "选择目标时" | "使用时" | "指定目标时" | "成为目标时" | "指定目标后" | "成为目标后" | "使用结算开始时" | "生效前" | "生效时" | "生效后" | "使用结算结束时" | "使用结算结束后" | "判定牌生效前" | "判定牌生效后" | "伤害前" | "扣减体力后" | "伤害后" | "濒死" | "死亡" | "离开装备区后" | "失去最后手牌后" | "卡牌效果" | "主动发动" | "登场" | "轮次开始时" | "回合开始时" | "回合结束时" | "准备阶段结束时" | "判定阶段结束时" | "摸牌阶段结束时" | "出牌阶段结束时" | "弃牌阶段结束时" | "获得牌后" | "失去牌后" | "装备后" | "置入判定区后" | "打出时" | "打出后" | "回复体力后" | "翻面后" | "横置变化后" | "体力流失后", use: Use }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L262](../../engine/model.ts#L262) | `{ point: "play" \| "prepare" \| "judge" \| "draw" \| "discard" \| "end" \| "选择目标时" \| "使用时" \| "指定目标时" \| "成为目标时" \| "指定目标后" \| "成为目标后" \| "使用结算开始时" \| "生效前" \| "生效时" \| "生效后" \| "使用结算结束时" \| "使用结算结束后" \| "判定牌生效前" \| "判定牌生效后" \| "伤害前" \| "扣减体力后" \| "伤害后" \| "濒死" \| "死亡" \| "离开装备区后" \| "失去最后手牌后" \| "卡牌效果" \| "主动发动" \| "登场" \| "轮次开始时" \| "回合开始时" \| "回合结束时" \| "准备阶段结束时" \| "判定阶段结束时" \| "摸牌阶段结束时" \| "出牌阶段结束时" \| "弃牌阶段结束时" \| "获得牌后" \| "失去牌后" \| "装备后" \| "置入判定区后" \| "打出时" \| "打出后" \| "回复体力后" \| "翻面后" \| "横置变化后" \| "体力流失后", use: Use }` | [awakening.ts L74](../../engine/abilities/awakening.ts#L74) [responses.ts L162](../../engine/responses.ts#L162) [responses.ts L163](../../engine/responses.ts#L163) [responses.ts L193](../../engine/responses.ts#L193) [responses.ts L195](../../engine/responses.ts#L195) [use.ts L126](../../engine/use.ts#L126) [use.ts L155](../../engine/use.ts#L155) [use.ts L178](../../engine/use.ts#L178) [use.ts L235](../../engine/use.ts#L235) [use.ts L236](../../engine/use.ts#L236) [use.ts L258](../../engine/use.ts#L258) [use.ts L278](../../engine/use.ts#L278) [use.ts L279](../../engine/use.ts#L279) | — |
 
 </details>
 
@@ -258,11 +260,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **构造**　[effects.ts L174](../../engine/effects.ts#L174)
 - **前项索引**　[`time`](effects.md#e-time)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ use: Use }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L247](../../engine/model.ts#L247) | `{ use: Use }` | [effects.ts L174](../../engine/effects.ts#L174) | — |
 
 </details>
 
@@ -280,11 +282,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **牌、模式与操作**　`银月枪` `飞扬` `协力` `同契` `应变` `Operation.announce`
 - **前项索引**　[`bus`](effects.md#e-bus) [`target`](effects.md#e-target) [`silver`](effects.md#e-silver) [`skill`](effects.md#e-skill) [`selectSkill`](effects.md#e-selectSkill) [`bequeath`](effects.md#e-bequeath) [`trait`](effects.md#e-trait) [`ability`](effects.md#e-ability) [`invasionEnd`](effects.md#e-invasionEnd) [`slots`](effects.md#e-slots) [`clearDelay`](effects.md#e-clearDelay) [`supply`](effects.md#e-supply)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number, name: string, origin?: { versionKey: string; skillId: string; sourceId: "printed" | "sk-265" | "sk-3122"; branchId: string; } | { versionKey: "msgs-3004-classic"; skillId: "sk-3007"; sourceId: "derived"; branchId: "base"; } | undefined }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L278](../../engine/model.ts#L278) | `{ actor: number, name: string, origin?: { versionKey: string; skillId: string; sourceId: "printed" \| "sk-265" \| "sk-3122"; branchId: string; } \| { versionKey: "msgs-3004-classic"; skillId: "sk-3007"; sourceId: "derived"; branchId: "base"; } \| undefined }` | [jobs.ts L22](../../engine/abilities/jobs.ts#L22) [msgs-2224.ts L36](../../engine/abilities/msgs-2224.ts#L36-L37) [events.ts L40](../../engine/contest/events.ts#L40) [events.ts L138](../../engine/contest/events.ts#L138) [events.ts L288](../../engine/contest/events.ts#L288) [events.ts L352](../../engine/contest/events.ts#L352) [game.ts L167](../../engine/game.ts#L167) [skills.ts L53](../../engine/skills.ts#L53) [traits.ts L25](../../engine/traits.ts#L25) [triggers.ts L44](../../engine/triggers.ts#L44) [use.ts L218](../../engine/use.ts#L218) [weapons.ts L15](../../engine/weapons.ts#L15) [weapons.ts L41](../../engine/weapons.ts#L41) | — |
 
 </details>
 
@@ -302,11 +304,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **牌、模式与操作**　`木牛流马` `协力`
 - **前项索引**　[`skill`](effects.md#e-skill) [`selectSkill`](effects.md#e-selectSkill) [`ability`](effects.md#e-ability) [`legacy`](effects.md#e-legacy) [`authority`](effects.md#e-authority) [`slots`](effects.md#e-slots) [`insight`](effects.md#e-insight) [`inspection`](effects.md#e-inspection) [`supply`](effects.md#e-supply)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ name: string }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L279](../../engine/model.ts#L279) | `{ name: string }` | [jobs.ts L28](../../engine/abilities/jobs.ts#L28) [events.ts L352](../../engine/contest/events.ts#L352) [skills.ts L79](../../engine/skills.ts#L79) [skills.ts L293](../../engine/skills.ts#L293) [skills.ts L301](../../engine/skills.ts#L301) [skills.ts L302](../../engine/skills.ts#L302) | — |
 
 </details>
 
@@ -324,11 +326,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **牌、模式与操作**　`青龙偃月刀`
 - **前项索引**　[`miss`](effects.md#e-miss) [`ability`](effects.md#e-ability) [`control`](effects.md#e-control) [`zhouClassic`](effects.md#e-zhouClassic) [`caoAng`](effects.md#e-caoAng) [`xia`](effects.md#e-xia) [`chun`](effects.md#e-chun) [`han`](effects.md#e-han) [`yangBorrow`](effects.md#e-yangBorrow)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ use: Use }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L263](../../engine/model.ts#L263) | `{ use: Use }` | [actions.ts L127](../../engine/abilities/actions.ts#L127) [caoang.ts L68](../../engine/abilities/caoang.ts#L68) [control.ts L133](../../engine/abilities/control.ts#L133) [h2-yang-borrow.ts L55](../../engine/abilities/h2-yang-borrow.ts#L55) [h4b-chun.ts L62](../../engine/abilities/h4b-chun.ts#L62) [h4b-xia.ts L62](../../engine/abilities/h4b-xia.ts#L62) [maneuvers.ts L44](../../engine/abilities/maneuvers.ts#L44) [msgs-2731.ts L63](../../engine/abilities/msgs-2731.ts#L63) [zhou-classic.ts L46](../../engine/abilities/zhou-classic.ts#L46) [weapons.ts L101](../../engine/weapons.ts#L101) | — |
 
 </details>
 
@@ -344,11 +346,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **构造**　[events.ts L139](../../engine/contest/events.ts#L139) [events.ts L142](../../engine/contest/events.ts#L142)
 - **牌、模式与操作**　`同契` `蓄锐`
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ use: Use }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L264](../../engine/model.ts#L264) | `{ use: Use }` | [events.ts L139](../../engine/contest/events.ts#L139) [events.ts L142](../../engine/contest/events.ts#L142) | — |
 
 </details>
 
@@ -366,11 +368,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **牌、模式与操作**　`闪电` `乐不思蜀` `兵粮寸断` `雌雄双股剑` `方天画戟`
 - **前项索引**　[`launch`](effects.md#e-launch) [`commitPlay`](effects.md#e-commitPlay) [`target`](effects.md#e-target) [`judge`](effects.md#e-judge) [`insist`](effects.md#e-insist) [`control`](effects.md#e-control) [`strings`](effects.md#e-strings) [`h4b2`](effects.md#e-h4b2) [`han`](effects.md#e-han) [`raidAim`](effects.md#e-raidAim) [`deathChoice`](effects.md#e-deathChoice)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ use: Use }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L257](../../engine/model.ts#L257) | `{ use: Use }` | [awakening.ts L73](../../engine/abilities/awakening.ts#L73) [control.ts L159](../../engine/abilities/control.ts#L159) [control.ts L167](../../engine/abilities/control.ts#L167) [counsel.ts L25](../../engine/abilities/counsel.ts#L25) [h207.ts L47](../../engine/abilities/h207.ts#L47) [kuai.ts L49](../../engine/abilities/kuai.ts#L49) [reactions.ts L92](../../engine/abilities/reactions.ts#L92) [reactions.ts L93](../../engine/abilities/reactions.ts#L93) [study.ts L46](../../engine/abilities/study.ts#L46) [vows.ts L56](../../engine/abilities/vows.ts#L56) [judge.ts L31](../../engine/judge.ts#L31) [traits.ts L81](../../engine/traits.ts#L81) [traits.ts L85](../../engine/traits.ts#L85) [use.ts L174](../../engine/use.ts#L174) [use.ts L219](../../engine/use.ts#L219) [use.ts L223](../../engine/use.ts#L223) [use.ts L230](../../engine/use.ts#L230) | — |
 
 </details>
 
@@ -388,11 +390,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **牌、模式与操作**　`闪电` `乐不思蜀` `兵粮寸断` `仁王盾` `藤甲`
 - **前项索引**　[`target`](effects.md#e-target)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ use: Use }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L258](../../engine/model.ts#L258) | `{ use: Use }` | [use.ts L235](../../engine/use.ts#L235) | — |
 
 </details>
 
@@ -410,11 +412,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **牌、模式与操作**　`无懈可击` `闪电` `乐不思蜀` `兵粮寸断`
 - **前项索引**　[`validate`](effects.md#e-validate) [`counter`](effects.md#e-counter) [`resolveReply`](effects.md#e-resolveReply)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ use: Use, cancelled: boolean, seats: number[], chain?: Use[] | undefined }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L321](../../engine/model.ts#L321) | `{ use: Use, cancelled: boolean, seats: number[], chain?: Use[] \| undefined }` | [responses.ts L153](../../engine/responses.ts#L153) [responses.ts L160](../../engine/responses.ts#L160) [use.ts L256](../../engine/use.ts#L256) | — |
 
 </details>
 
@@ -432,11 +434,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **牌、模式与操作**　`无懈可击` `闪电` `乐不思蜀` `兵粮寸断`
 - **前项索引**　[`counter`](effects.md#e-counter)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ use: Use }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L260](../../engine/model.ts#L260) | `{ use: Use }` | [responses.ts L185](../../engine/responses.ts#L185) [responses.ts L194](../../engine/responses.ts#L194) | — |
 
 </details>
 
@@ -453,11 +455,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **牌、模式与操作**　`无懈可击`
 - **前项索引**　[`validate`](effects.md#e-validate) [`counter`](effects.md#e-counter)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ use: Use }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L320](../../engine/model.ts#L320) | `{ use: Use }` | [responses.ts L185](../../engine/responses.ts#L185) [use.ts L257](../../engine/use.ts#L257) | — |
 
 </details>
 
@@ -475,11 +477,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **牌、模式与操作**　`杀` `火杀` `雷杀` `桃` `酒` `过河拆桥` `顺手牵羊` `决斗` `借刀杀人` `无中生有` `铁索连环` `火攻` `万箭齐发` `南蛮入侵` `桃园结义` `五谷丰登` `闪电` `乐不思蜀` `兵粮寸断` `诸葛连弩` `青釭剑` `古锭刀` `丈八蛇矛` `朱雀羽扇` `Behaviour.draw` `备战`
 - **前项索引**　[`perform`](effects.md#e-perform)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ use: Use }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L259](../../engine/model.ts#L259) | `{ use: Use }` | [use.ts L278](../../engine/use.ts#L278) | — |
 
 </details>
 
@@ -496,11 +498,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **牌、模式与操作**　`酒`
 - **前项索引**　[`commitPlay`](effects.md#e-commitPlay)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{  }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L248](../../engine/model.ts#L248) | `{  }` | [use.ts L127](../../engine/use.ts#L127) | — |
 
 </details>
 
@@ -518,11 +520,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **牌、模式与操作**　`火攻`
 - **前项索引**　[`apply`](effects.md#e-apply)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number, card: number, source: number, cause: number }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L271](../../engine/model.ts#L271) | `{ actor: number, card: number, source: number, cause: number }` | [use.ts L340](../../engine/use.ts#L340) | — |
 
 </details>
 
@@ -539,11 +541,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **牌、模式与操作**　`木牛流马`
 - **前项索引**　[`selectSkill`](effects.md#e-selectSkill)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number, card: number, target: number }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L309](../../engine/model.ts#L309) | `{ actor: number, card: number, target: number }` | [skills.ts L295](../../engine/skills.ts#L295) | — |
 
 </details>
 
@@ -561,11 +563,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **牌、模式与操作**　`贯石斧` `飞扬`
 - **前项索引**　[`payment`](effects.md#e-payment) [`miss`](effects.md#e-miss) [`selectSkill`](effects.md#e-selectSkill) [`retaliate`](effects.md#e-retaliate) [`ability`](effects.md#e-ability) [`provision`](effects.md#e-provision) [`control`](effects.md#e-control) [`economy`](effects.md#e-economy) [`honor`](effects.md#e-honor) [`study`](effects.md#e-study) [`strings`](effects.md#e-strings) [`strategy`](effects.md#e-strategy) [`rage`](effects.md#e-rage) [`endurance`](effects.md#e-endurance) [`h4`](effects.md#e-h4) [`h4a`](effects.md#e-h4a) [`raidPay`](effects.md#e-raidPay) [`pilot`](effects.md#e-pilot) [`lc`](effects.md#e-lc) [`sima`](effects.md#e-sima) [`cai`](effects.md#e-cai) [`rong`](effects.md#e-rong) [`grantCommit`](effects.md#e-grantCommit) [`clearDelay`](effects.md#e-clearDelay)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number, title: string, count: number, equipment: boolean, cards: number[], to?: number | undefined, after: Effect[] }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [payment.ts L12](../../engine/abilities/payment.ts#L12) | `{ actor: number, title: string, count: number, equipment: boolean, cards: number[], to?: number \| undefined, after: Effect[] }` | [economy.ts L71](../../engine/abilities/economy.ts#L71) [wurong.ts L33](../../engine/abilities/h2/wurong.ts#L33) [wurong.ts L36](../../engine/abilities/h2/wurong.ts#L36) [msgs-3602.ts L42](../../engine/abilities/msgs-3602.ts#L42) [msgs-3602.ts L73](../../engine/abilities/msgs-3602.ts#L73) [payment.ts L34](../../engine/abilities/payment.ts#L34) [payment.ts L47](../../engine/abilities/payment.ts#L47) [payment.ts L52](../../engine/abilities/payment.ts#L52) | — |
 
 </details>
 
@@ -583,11 +585,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **牌、模式与操作**　`协力` `强易`
 - **前项索引**　[`payment`](effects.md#e-payment) [`selectSkill`](effects.md#e-selectSkill) [`ability`](effects.md#e-ability) [`provision`](effects.md#e-provision) [`authority`](effects.md#e-authority) [`counsel`](effects.md#e-counsel) [`slots`](effects.md#e-slots) [`caoAng`](effects.md#e-caoAng) [`h4b2`](effects.md#e-h4b2) [`h4`](effects.md#e-h4) [`sima`](effects.md#e-sima) [`rong`](effects.md#e-rong) [`supply`](effects.md#e-supply) [`trade`](effects.md#e-trade)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number, target: number, cards: number[] }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L307](../../engine/model.ts#L307) | `{ actor: number, target: number, cards: number[] }` | [actions.ts L197](../../engine/abilities/actions.ts#L197) [authority.ts L126](../../engine/abilities/authority.ts#L126) [caoang.ts L58](../../engine/abilities/caoang.ts#L58) [counsel.ts L55](../../engine/abilities/counsel.ts#L55) [counsel.ts L83](../../engine/abilities/counsel.ts#L83) [h4-pilot.ts L114](../../engine/abilities/h4-pilot.ts#L114) [kuai.ts L90](../../engine/abilities/kuai.ts#L90) [kuai.ts L113](../../engine/abilities/kuai.ts#L113) [msgs-3602.ts L41](../../engine/abilities/msgs-3602.ts#L41) [payment.ts L39](../../engine/abilities/payment.ts#L39) [provisions.ts L98](../../engine/abilities/provisions.ts#L98) [slots.ts L119](../../engine/abilities/slots.ts#L119) [slots.ts L140](../../engine/abilities/slots.ts#L140) [events.ts L239](../../engine/contest/events.ts#L239) [events.ts L352](../../engine/contest/events.ts#L352) [skills.ts L298](../../engine/skills.ts#L298) | — |
 
 </details>
 
@@ -605,11 +607,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **牌、模式与操作**　`过河拆桥` `顺手牵羊` `借刀杀人` `寒冰剑` `强易`
 - **前项索引**　[`apply`](effects.md#e-apply) [`resolveReply`](effects.md#e-resolveReply) [`borrow`](effects.md#e-borrow) [`ice`](effects.md#e-ice) [`afterDamage`](effects.md#e-afterDamage) [`skill`](effects.md#e-skill) [`ability`](effects.md#e-ability) [`maneuver`](effects.md#e-maneuver) [`control`](effects.md#e-control) [`honor`](effects.md#e-honor) [`blackPair`](effects.md#e-blackPair) [`tribute`](effects.md#e-tribute) [`strategy`](effects.md#e-strategy) [`guan`](effects.md#e-guan) [`pilot`](effects.md#e-pilot) [`h207`](effects.md#e-h207) [`xy`](effects.md#e-xy) [`bingqing`](effects.md#e-bingqing) [`trade`](effects.md#e-trade)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number, target: number, card: number | null, obtain: boolean }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L272](../../engine/model.ts#L272) | `{ actor: number, target: number, card: number \| null, obtain: boolean }` | [guan.ts L90](../../engine/abilities/guan.ts#L90) [honor.ts L80](../../engine/abilities/honor.ts#L80) [maneuvers.ts L120](../../engine/abilities/maneuvers.ts#L120) [msgs-2828.ts L92](../../engine/abilities/msgs-2828.ts#L92) [msgs-3521.ts L113](../../engine/abilities/msgs-3521.ts#L113) [msgs-3956.ts L90](../../engine/abilities/msgs-3956.ts#L90) [tribute.ts L37](../../engine/abilities/tribute.ts#L37-L38) [responses.ts L139](../../engine/responses.ts#L139) [skills.ts L66](../../engine/skills.ts#L66) [use.ts L264](../../engine/use.ts#L264) | — |
 
 </details>
 
@@ -627,11 +629,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **牌、模式与操作**　`火攻` `雌雄双股剑` `麒麟弓` `飞扬` `同契`
 - **前项索引**　[`target`](effects.md#e-target) [`show`](effects.md#e-show) [`hit`](effects.md#e-hit) [`twin`](effects.md#e-twin) [`trait`](effects.md#e-trait) [`ability`](effects.md#e-ability) [`legacy`](effects.md#e-legacy) [`maneuver`](effects.md#e-maneuver) [`provision`](effects.md#e-provision) [`control`](effects.md#e-control) [`writ`](effects.md#e-writ) [`insight`](effects.md#e-insight) [`strategy`](effects.md#e-strategy) [`xiaClosing`](effects.md#e-xiaClosing) [`h4`](effects.md#e-h4) [`qianCompare`](effects.md#e-qianCompare) [`yue`](effects.md#e-yue) [`xy`](effects.md#e-xy) [`deathChoice`](effects.md#e-deathChoice) [`clearDelay`](effects.md#e-clearDelay)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number, card: number }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L273](../../engine/model.ts#L273) | `{ actor: number, card: number }` | [control.ts L170](../../engine/abilities/control.ts#L170) [h3-yue.ts L42](../../engine/abilities/h3-yue.ts#L42) [h3-yue.ts L49](../../engine/abilities/h3-yue.ts#L49) [jobs.ts L24](../../engine/abilities/jobs.ts#L24) [msgs-2224.ts L30](../../engine/abilities/msgs-2224.ts#L30) [msgs-2224.ts L48](../../engine/abilities/msgs-2224.ts#L48) [events.ts L138](../../engine/contest/events.ts#L138) [events.ts L288](../../engine/contest/events.ts#L288) [effects.ts L340](../../engine/effects.ts#L340) [traits.ts L26](../../engine/traits.ts#L26) [use.ts L218](../../engine/use.ts#L218) [weapons.ts L27](../../engine/weapons.ts#L27) [weapons.ts L73](../../engine/weapons.ts#L73) | — |
 
 </details>
 
@@ -649,11 +651,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **牌、模式与操作**　`无中生有` `铁索连环` `雌雄双股剑` `同伴阵亡` `同契` `应变` `烽火加成` `Operation.draw`
 - **前项索引**　[`phaseBody`](effects.md#e-phaseBody) [`bus`](effects.md#e-bus) [`judgeResult`](effects.md#e-judgeResult) [`twin`](effects.md#e-twin) [`heal`](effects.md#e-heal) [`distress`](effects.md#e-distress) [`skill`](effects.md#e-skill) [`selectSkill`](effects.md#e-selectSkill) [`trait`](effects.md#e-trait) [`ability`](effects.md#e-ability) [`legacy`](effects.md#e-legacy) [`provision`](effects.md#e-provision) [`authority`](effects.md#e-authority) [`control`](effects.md#e-control) [`economy`](effects.md#e-economy) [`invasionEnd`](effects.md#e-invasionEnd) [`writ`](effects.md#e-writ) [`study`](effects.md#e-study) [`counsel`](effects.md#e-counsel) [`slots`](effects.md#e-slots) [`strings`](effects.md#e-strings) [`four`](effects.md#e-four) [`chain`](effects.md#e-chain) [`endurance`](effects.md#e-endurance) [`caoAng`](effects.md#e-caoAng) [`guan`](effects.md#e-guan) [`h4b2`](effects.md#e-h4b2) [`h4`](effects.md#e-h4) [`han`](effects.md#e-han) [`sunLiu`](effects.md#e-sunLiu) [`chen`](effects.md#e-chen) [`pilot`](effects.md#e-pilot) [`xy`](effects.md#e-xy) [`cao`](effects.md#e-cao) [`rong`](effects.md#e-rong) [`fleetCommit`](effects.md#e-fleetCommit) [`support`](effects.md#e-support)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number, count: number, chenReward?: boolean | undefined }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L274](../../engine/model.ts#L274) | `{ actor: number, count: number, chenReward?: boolean \| undefined }` | [caoang.ts L47](../../engine/abilities/caoang.ts#L47) [wurong.ts L24](../../engine/abilities/h2/wurong.ts#L24) [jobs.ts L23](../../engine/abilities/jobs.ts#L23) [msgs-2224.ts L49](../../engine/abilities/msgs-2224.ts#L49) [msgs-3338.ts L60](../../engine/abilities/msgs-3338.ts#L60) [events.ts L40](../../engine/contest/events.ts#L40) [events.ts L139](../../engine/contest/events.ts#L139) [events.ts L274](../../engine/contest/events.ts#L274) [game.ts L248](../../engine/game.ts#L248) [game.ts L493](../../engine/game.ts#L493) [judge.ts L132](../../engine/judge.ts#L132) [skills.ts L61](../../engine/skills.ts#L61) [skills.ts L79](../../engine/skills.ts#L79) [skills.ts L294](../../engine/skills.ts#L294) [skills.ts L305](../../engine/skills.ts#L305) [traits.ts L24](../../engine/traits.ts#L24) [triggers.ts L55](../../engine/triggers.ts#L55) [weapons.ts L24](../../engine/weapons.ts#L24) [zones.ts L132](../../engine/zones.ts#L132) | — |
 
 </details>
 
@@ -671,11 +673,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **牌、模式与操作**　`Operation.takeJudgement`
 - **前项索引**　[`bus`](effects.md#e-bus) [`judgeResult`](effects.md#e-judgeResult) [`afterDamage`](effects.md#e-afterDamage) [`bequeath`](effects.md#e-bequeath) [`trait`](effects.md#e-trait) [`inquiry`](effects.md#e-inquiry) [`authority`](effects.md#e-authority) [`control`](effects.md#e-control) [`invasionEnd`](effects.md#e-invasionEnd) [`h4`](effects.md#e-h4) [`xy`](effects.md#e-xy)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number, card: number }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L315](../../engine/model.ts#L315) | `{ actor: number, card: number }` | [authority.ts L146](../../engine/abilities/authority.ts#L146) [control.ts L168](../../engine/abilities/control.ts#L168) [h4-pilot.ts L98](../../engine/abilities/h4-pilot.ts#L98) [inquiry.ts L59](../../engine/abilities/inquiry.ts#L59) [invasion.ts L49](../../engine/abilities/invasion.ts#L49) [msgs-3956.ts L74](../../engine/abilities/msgs-3956.ts#L74) [judge.ts L157](../../engine/judge.ts#L157) [judge.ts L163](../../engine/judge.ts#L163) [skills.ts L165](../../engine/skills.ts#L165) [skills.ts L198](../../engine/skills.ts#L198) [traits.ts L116](../../engine/traits.ts#L116) [triggers.ts L64](../../engine/triggers.ts#L64) | — |
 
 </details>
 
@@ -692,11 +694,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **牌、模式与操作**　`五谷丰登`
 - **前项索引**　[`apply`](effects.md#e-apply)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number, card: number }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L276](../../engine/model.ts#L276) | `{ actor: number, card: number }` | [use.ts L334](../../engine/use.ts#L334) | — |
 
 </details>
 
@@ -714,11 +716,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **牌、模式与操作**　`无懈可击` `五谷丰登` `闪电` `乐不思蜀` `兵粮寸断`
 - **前项索引**　[`launch`](effects.md#e-launch) [`commitPlay`](effects.md#e-commitPlay) [`counter`](effects.md#e-counter) [`judge`](effects.md#e-judge) [`judgeResult`](effects.md#e-judgeResult) [`insist`](effects.md#e-insist)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ card: number }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L256](../../engine/model.ts#L256) | `{ card: number }` | [zhou-classic.ts L35](../../engine/abilities/zhou-classic.ts#L35) [judge.ts L31](../../engine/judge.ts#L31) [judge.ts L148](../../engine/judge.ts#L148) [responses.ts L189](../../engine/responses.ts#L189) [use.ts L111](../../engine/use.ts#L111) [use.ts L140](../../engine/use.ts#L140) | — |
 
 </details>
 
@@ -736,11 +738,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **牌、模式与操作**　`闪电` `乐不思蜀` `兵粮寸断`
 - **前项索引**　[`phaseBody`](effects.md#e-phaseBody)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ card: number }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L255](../../engine/model.ts#L255) | `{ card: number }` | [game.ts L240](../../engine/game.ts#L240) | — |
 
 </details>
 
@@ -758,11 +760,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **牌、模式与操作**　`闪电` `乐不思蜀` `兵粮寸断`
 - **前项索引**　[`cancel`](effects.md#e-cancel)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ use: Use }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L261](../../engine/model.ts#L261) | `{ use: Use }` | [effects.ts L181](../../engine/effects.ts#L181) | — |
 
 </details>
 
@@ -780,11 +782,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **牌、模式与操作**　`闪电` `乐不思蜀` `兵粮寸断` `八卦阵`
 - **前项索引**　[`apply`](effects.md#e-apply) [`assist`](effects.md#e-assist) [`attack`](effects.md#e-attack) [`cohortAmbush`](effects.md#e-cohortAmbush) [`afterDamage`](effects.md#e-afterDamage) [`skill`](effects.md#e-skill) [`ability`](effects.md#e-ability) [`legacy`](effects.md#e-legacy) [`maneuver`](effects.md#e-maneuver) [`sentence`](effects.md#e-sentence) [`chen`](effects.md#e-chen) [`xy`](effects.md#e-xy)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ judge: Judge }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L310](../../engine/model.ts#L310) | `{ judge: Judge }` | [awakening.ts L84](../../engine/abilities/awakening.ts#L84) [economy.ts L42](../../engine/abilities/economy.ts#L42) [h110-cohort.ts L37](../../engine/abilities/h110-cohort.ts#L37) [maneuvers.ts L146](../../engine/abilities/maneuvers.ts#L146) [msgs-3338.ts L44](../../engine/abilities/msgs-3338.ts#L44) [msgs-3956.ts L59](../../engine/abilities/msgs-3956.ts#L59) [reactions.ts L125](../../engine/abilities/reactions.ts#L125) [reactions.ts L129](../../engine/abilities/reactions.ts#L129) [effects.ts L111](../../engine/effects.ts#L111) [responses.ts L49](../../engine/responses.ts#L49) [skills.ts L83](../../engine/skills.ts#L83) [skills.ts L175](../../engine/skills.ts#L175) [use.ts L294](../../engine/use.ts#L294) [use.ts L311](../../engine/use.ts#L311) [weapons.ts L48](../../engine/weapons.ts#L48) | — |
 
 </details>
 
@@ -801,11 +803,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **技能步骤**　[司马懿·鬼才](base.md#s-guicai) 1/2、[张角·鬼道](probe.md#s-guidao) 1/2、[司马懿·神·极略](probe.md#s-jilue) 4
 - **前项索引**　[`judgeStart`](effects.md#e-judgeStart) [`replaceJudge`](effects.md#e-replaceJudge)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ judge: Judge, revealed: number, seats: number[] }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L311](../../engine/model.ts#L311) | `{ judge: Judge, revealed: number, seats: number[] }` | [endurance.ts L50](../../engine/abilities/endurance.ts#L50) [endurance.ts L53](../../engine/abilities/endurance.ts#L53) [judge.ts L63](../../engine/judge.ts#L63) [judge.ts L78](../../engine/judge.ts#L78) [judge.ts L82](../../engine/judge.ts#L82) | — |
 
 </details>
 
@@ -822,11 +824,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **技能步骤**　[司马懿·鬼才](base.md#s-guicai) 2、[陈群·定品](extension.md#s-msgs-3338-classic-sk-3339) 3、[张角·鬼道](probe.md#s-guidao) 2、[关羽·神·武魂](probe.md#s-new_wuhun) 3、[司马懿·神·极略](probe.md#s-jilue) 4
 - **前项索引**　[`replaceJudge`](effects.md#e-replaceJudge)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number, card: number, old: number, name: string }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L313](../../engine/model.ts#L313) | `{ actor: number, card: number, old: number, name: string }` | [endurance.ts L53](../../engine/abilities/endurance.ts#L53) [judge.ts L82](../../engine/judge.ts#L82) | — |
 
 </details>
 
@@ -844,11 +846,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **牌、模式与操作**　`闪电` `乐不思蜀` `兵粮寸断` `八卦阵`
 - **前项索引**　[`replaceJudge`](effects.md#e-replaceJudge)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ judge: Judge, revealed: number }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L312](../../engine/model.ts#L312) | `{ judge: Judge, revealed: number }` | [judge.ts L70](../../engine/judge.ts#L70) | — |
 
 </details>
 
@@ -865,11 +867,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **技能步骤**　[曹操·护驾](base.md#s-hujia) 1/3、[刘备·激将](base.md#s-jijiang) 1/2、[刘禅·激将](probe.md#s-rejijiang) 1
 - **前项索引**　[`resolveReply`](effects.md#e-resolveReply) [`attack`](effects.md#e-attack) [`selectSkill`](effects.md#e-selectSkill)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ request: Request, seats: number[] }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L265](../../engine/model.ts#L265) | `{ request: Request, seats: number[] }` | [game.ts L452](../../engine/game.ts#L452) [responses.ts L131](../../engine/responses.ts#L131) [skills.ts L259](../../engine/skills.ts#L259) [weapons.ts L42](../../engine/weapons.ts#L42) | — |
 
 </details>
 
@@ -886,11 +888,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **技能步骤**　[曹操·护驾](base.md#s-hujia) 2、[刘备·激将](base.md#s-jijiang) 2、[卧龙诸葛亮·八阵](probe.md#s-bazhen) 1/2、[刘禅·激将](probe.md#s-rejijiang) 1
 - **前项索引**　[`judgeStart`](effects.md#e-judgeStart) [`judgeResult`](effects.md#e-judgeResult) [`request`](effects.md#e-request) [`assist`](effects.md#e-assist)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number, request: Request, rest: number[], checked?: boolean | undefined }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L180](../../engine/model.ts#L180) | `{ actor: number, request: Request, rest: number[], checked?: boolean \| undefined }` | [responses.ts L39](../../engine/responses.ts#L39) [responses.ts L47](../../engine/responses.ts#L47) | — |
 
 </details>
 
@@ -908,11 +910,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **牌、模式与操作**　`闪` `八卦阵`
 - **前项索引**　[`judgeResult`](effects.md#e-judgeResult) [`resolveReply`](effects.md#e-resolveReply)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ request: Request }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L266](../../engine/model.ts#L266) | `{ request: Request }` | [judge.ts L126](../../engine/judge.ts#L126) [responses.ts L130](../../engine/responses.ts#L130) | — |
 
 </details>
 
@@ -930,11 +932,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **牌、模式与操作**　`闪` `决斗` `借刀杀人` `无懈可击` `丈八蛇矛`
 - **前项索引**　[`assist`](effects.md#e-assist) [`bluff`](effects.md#e-bluff)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ prompt: Response, reply: { actor: Seat; at: number; } & { type: "respond"; card: CardId; as?: string; materials?: CardId[]; via?: "msgs-2468-classic/sk-2469"; } }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L245](../../engine/model.ts#L245) | `{ prompt: Response, reply: { actor: Seat; at: number; } & { type: "respond"; card: CardId; as?: string; materials?: CardId[]; via?: "msgs-2468-classic/sk-2469"; } }` | [responses.ts L108](../../engine/responses.ts#L108) | — |
 
 </details>
 
@@ -952,11 +954,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **牌、模式与操作**　`借刀杀人`
 - **前项索引**　[`apply`](effects.md#e-apply)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number, source: number, target: number }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L270](../../engine/model.ts#L270) | `{ actor: number, source: number, target: number }` | [use.ts L343](../../engine/use.ts#L343) | — |
 
 </details>
 
@@ -974,11 +976,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **牌、模式与操作**　`决斗` `南蛮入侵`
 - **前项索引**　[`apply`](effects.md#e-apply) [`helped`](effects.md#e-helped) [`resolveReply`](effects.md#e-resolveReply) [`duel`](effects.md#e-duel) [`selectSkill`](effects.md#e-selectSkill)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ source: number, target: number, needed?: number | undefined, invasion?: boolean | undefined, card?: number | undefined }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L323](../../engine/model.ts#L323) | `{ source: number, target: number, needed?: number \| undefined, invasion?: boolean \| undefined, card?: number \| undefined }` | [responses.ts L61](../../engine/responses.ts#L61) [responses.ts L63](../../engine/responses.ts#L63) [skills.ts L308](../../engine/skills.ts#L308-L309) [use.ts L327](../../engine/use.ts#L327-L328) | — |
 
 </details>
 
@@ -1000,11 +1002,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 | --- | --- | --- | --- |
 | `nature` | `normal` `fire` `thunder` | 攻击防御及命中传递已决议属性。aim=other 的攻击可由 @nature 统一改写为普通、火、雷。 | [`weapons.defend`](../../engine/weapons.ts#L31-L52) [`use.applyCard`](../../engine/use.ts#L282-L370) [`use.commit`](../../engine/use.ts#L59-L171) |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ source: number, target: number, card: number, damage: number, nature: Nature, h207Id?: number | undefined, ignoreArmor?: boolean | undefined, needed?: number | undefined, helpOffered?: boolean | undefined, as?: string | undefined, materials?: number[] | undefined }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L169](../../engine/model.ts#L169) | `{ source: number, target: number, card: number, damage: number, nature: Nature, h207Id?: number \| undefined, ignoreArmor?: boolean \| undefined, needed?: number \| undefined, helpOffered?: boolean \| undefined, as?: string \| undefined, materials?: number[] \| undefined }` | [judge.ts L123](../../engine/judge.ts#L123) [responses.ts L57](../../engine/responses.ts#L57) [use.ts L303](../../engine/use.ts#L303-L307) [weapons.ts L16](../../engine/weapons.ts#L16) [weapons.ts L39](../../engine/weapons.ts#L39) | — |
 
 </details>
 
@@ -1022,11 +1024,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **牌、模式与操作**　`八卦阵`
 - **前项索引**　[`judgeStart`](effects.md#e-judgeStart) [`judgeResult`](effects.md#e-judgeResult) [`attack`](effects.md#e-attack)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ attack: Attack }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L316](../../engine/model.ts#L316) | `{ attack: Attack }` | [judge.ts L57](../../engine/judge.ts#L57) [judge.ts L122](../../engine/judge.ts#L122) [weapons.ts L49](../../engine/weapons.ts#L49) | — |
 
 </details>
 
@@ -1044,11 +1046,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **牌、模式与操作**　`杀` `火杀` `雷杀` `万箭齐发` `寒冰剑` `贯石斧` `麒麟弓`
 - **前项索引**　[`apply`](effects.md#e-apply) [`judgeResult`](effects.md#e-judgeResult) [`resolveReply`](effects.md#e-resolveReply) [`attack`](effects.md#e-attack) [`evade`](effects.md#e-evade) [`miss`](effects.md#e-miss)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ attack: Attack }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L317](../../engine/model.ts#L317) | `{ attack: Attack }` | [judge.ts L127](../../engine/judge.ts#L127) [responses.ts L134](../../engine/responses.ts#L134) [use.ts L308](../../engine/use.ts#L308) [weapons.ts L110](../../engine/weapons.ts#L110) | — |
 
 </details>
 
@@ -1066,11 +1068,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **牌、模式与操作**　`杀` `火杀` `雷杀` `闪` `万箭齐发` `贯石斧` `青龙偃月刀` `八卦阵`
 - **前项索引**　[`judgeResult`](effects.md#e-judgeResult) [`helped`](effects.md#e-helped) [`resolveReply`](effects.md#e-resolveReply) [`attack`](effects.md#e-attack) [`evade`](effects.md#e-evade)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ attack: Attack }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L318](../../engine/model.ts#L318) | `{ attack: Attack }` | [judge.ts L124](../../engine/judge.ts#L124) [responses.ts L58](../../engine/responses.ts#L58) | — |
 
 </details>
 
@@ -1087,11 +1089,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **牌、模式与操作**　`寒冰剑`
 - **前项索引**　[`hit`](effects.md#e-hit) [`ice`](effects.md#e-ice)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ source: number, target: number, left: number }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L319](../../engine/model.ts#L319) | `{ source: number, target: number, left: number }` | [weapons.ts L64](../../engine/weapons.ts#L64) [weapons.ts L85](../../engine/weapons.ts#L85) | — |
 
 </details>
 
@@ -1108,11 +1110,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **牌、模式与操作**　`银月枪`
 - **前项索引**　[`launch`](effects.md#e-launch) [`commitPlay`](effects.md#e-commitPlay)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L269](../../engine/model.ts#L269) | `{ actor: number }` | [responses.ts L109](../../engine/responses.ts#L109) [use.ts L154](../../engine/use.ts#L154) | — |
 
 </details>
 
@@ -1129,11 +1131,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **牌、模式与操作**　`雌雄双股剑`
 - **前项索引**　[`target`](effects.md#e-target)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ source: number, target: number }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L268](../../engine/model.ts#L268) | `{ source: number, target: number }` | [use.ts L231](../../engine/use.ts#L231) | — |
 
 </details>
 
@@ -1155,11 +1157,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 | --- | --- | --- | --- |
 | `nature` | `normal` `fire` `thunder` | 已传导的横置受体先解链。普通伤害不触发属性连锁，火或雷仍须满足实际扣血、横置和传导条件。 | [`damage.damage`](../../engine/damage.ts#L82-L163) |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ source: number | null, target: number, damage: number, nature: Nature, counsel?: boolean | undefined, spread: boolean, propagated?: boolean | undefined, ignoreArmor?: boolean | undefined, card?: number | undefined, materials?: number[] | undefined, slash?: boolean | undefined, invasion?: boolean | undefined }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L332](../../engine/model.ts#L332) | `{ source: number \| null, target: number, damage: number, nature: Nature, counsel?: boolean \| undefined, spread: boolean, propagated?: boolean \| undefined, ignoreArmor?: boolean \| undefined, card?: number \| undefined, materials?: number[] \| undefined, slash?: boolean \| undefined, invasion?: boolean \| undefined }` | [counsel.ts L54](../../engine/abilities/counsel.ts#L54) [four.ts L82](../../engine/abilities/four.ts#L82) [h108a.ts L196](../../engine/abilities/h108a.ts#L196) [h108a.ts L197](../../engine/abilities/h108a.ts#L197) [h108a.ts L282](../../engine/abilities/h108a.ts#L282-L283) [wurong.ts L23](../../engine/abilities/h2/wurong.ts#L23-L24) [h3-yue.ts L47](../../engine/abilities/h3-yue.ts#L47) [h4b-mou-cao.ts L81](../../engine/abilities/h4b-mou-cao.ts#L81) [h4b-mou-cao.ts L139](../../engine/abilities/h4b-mou-cao.ts#L139) [jobs.ts L25](../../engine/abilities/jobs.ts#L25) [kuai.ts L90](../../engine/abilities/kuai.ts#L90) [msgs-2224.ts L45](../../engine/abilities/msgs-2224.ts#L45) [msgs-2828.ts L94](../../engine/abilities/msgs-2828.ts#L94) [msgs-3170.ts L41](../../engine/abilities/msgs-3170.ts#L41) [msgs-3998.ts L103](../../engine/abilities/msgs-3998.ts#L103) [msgs-4743.ts L37](../../engine/abilities/msgs-4743.ts#L37) [strategy.ts L139](../../engine/abilities/strategy.ts#L139) [damage.ts L150](../../engine/damage.ts#L150) [effects.ts L341](../../engine/effects.ts#L341) [judge.ts L114](../../engine/judge.ts#L114-L115) [judge.ts L141](../../engine/judge.ts#L141) [responses.ts L147](../../engine/responses.ts#L147-L148) [skills.ts L212](../../engine/skills.ts#L212) [skills.ts L229](../../engine/skills.ts#L229) [traits.ts L171](../../engine/traits.ts#L171) [triggers.ts L57](../../engine/triggers.ts#L57-L58) [weapons.ts L59](../../engine/weapons.ts#L59-L61) | — |
 
 </details>
 
@@ -1177,11 +1179,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **牌、模式与操作**　`青釭剑` `藤甲` `白银狮子` `守契` `同袍` `夺宝` `烽火加成` `怒气`
 - **前项索引**　[`judgeStart`](effects.md#e-judgeStart) [`judgeResult`](effects.md#e-judgeResult) [`damage`](effects.md#e-damage) [`applyDamage`](effects.md#e-applyDamage) [`mouCao`](effects.md#e-mouCao) [`caoXiu`](effects.md#e-caoXiu) [`dz`](effects.md#e-dz)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ hit: DamageEffect, accepted?: boolean | undefined, ambushChecked?: boolean | undefined }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L325](../../engine/model.ts#L325) | `{ hit: DamageEffect, accepted?: boolean \| undefined, ambushChecked?: boolean \| undefined }` | [du-zhong.ts L23](../../engine/abilities/du-zhong.ts#L23) [du-zhong.ts L52](../../engine/abilities/du-zhong.ts#L52) [du-zhong.ts L68](../../engine/abilities/du-zhong.ts#L68) [h110-cohort.ts L30](../../engine/abilities/h110-cohort.ts#L30) [h110-cohort.ts L44](../../engine/abilities/h110-cohort.ts#L44) [h4b-cao-xiu.ts L15](../../engine/abilities/h4b-cao-xiu.ts#L15) [h4b-mou-cao.ts L81](../../engine/abilities/h4b-mou-cao.ts#L81) [msgs-3170.ts L41](../../engine/abilities/msgs-3170.ts#L41) [reactions.ts L81](../../engine/abilities/reactions.ts#L81) [events.ts L121](../../engine/contest/events.ts#L121) [effects.ts L204](../../engine/effects.ts#L204) | — |
 
 </details>
 
@@ -1198,11 +1200,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **技能步骤**　[马岱·潜袭](extension.md#s-msgs-1541-classic-sk-1540) 1
 - **前项索引**　[`applyDamage`](effects.md#e-applyDamage)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ hit: DamageEffect }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L326](../../engine/model.ts#L326) | `{ hit: DamageEffect }` | [h110-cohort.ts L29](../../engine/abilities/h110-cohort.ts#L29) | — |
 
 </details>
 
@@ -1226,11 +1228,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 | <a id="e-afterDamage-奸雄"></a>`奸雄` | [model.ts L281](../../engine/model.ts#L281) | [skills.ts L157](../../engine/skills.ts#L157) | [skills.ts L163](../../engine/skills.ts#L163) | [曹操·奸雄](base.md#s-jianxiong) 1 |
 | <a id="e-afterDamage-遗计"></a>`遗计` | [model.ts L281](../../engine/model.ts#L281) | [skills.ts L157](../../engine/skills.ts#L157) | [skills.ts L167](../../engine/skills.ts#L167) | [郭嘉·遗计](base.md#s-yiji) 1 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number, source: number | null, amount: number, card?: number | undefined, materials?: number[] | undefined, mouTicket?: number | undefined, yangSeq?: number | undefined, reaction?: "遗计" | "奸雄" | "反馈" | "刚烈" | undefined }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L280](../../engine/model.ts#L280) | `{ actor: number, source: number \| null, amount: number, card?: number \| undefined, materials?: number[] \| undefined, mouTicket?: number \| undefined, yangSeq?: number \| undefined, reaction?: "遗计" \| "奸雄" \| "反馈" \| "刚烈" \| undefined }` | [msgs-3300.ts L49](../../engine/abilities/msgs-3300.ts#L49) [msgs-3990.ts L34](../../engine/abilities/msgs-3990.ts#L34) [msgs-3998.ts L98](../../engine/abilities/msgs-3998.ts#L98) [damage.ts L158](../../engine/damage.ts#L158) [skills.ts L157](../../engine/skills.ts#L157) | — |
 
 </details>
 
@@ -1248,11 +1250,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **牌、模式与操作**　`白银狮子` `同伴阵亡` `Operation.heal`
 - **前项索引**　[`bus`](effects.md#e-bus) [`judgeResult`](effects.md#e-judgeResult) [`selectSkill`](effects.md#e-selectSkill) [`trait`](effects.md#e-trait) [`ability`](effects.md#e-ability) [`legacy`](effects.md#e-legacy) [`strings`](effects.md#e-strings) [`four`](effects.md#e-four) [`h4a`](effects.md#e-h4a) [`sunLiu`](effects.md#e-sunLiu) [`xy`](effects.md#e-xy) [`dz`](effects.md#e-dz) [`sima`](effects.md#e-sima) [`support`](effects.md#e-support)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number, amount: number }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L275](../../engine/model.ts#L275) | `{ actor: number, amount: number }` | [jobs.ts L27](../../engine/abilities/jobs.ts#L27) [msgs-3300.ts L77](../../engine/abilities/msgs-3300.ts#L77) [msgs-3956.ts L42](../../engine/abilities/msgs-3956.ts#L42) [events.ts L275](../../engine/contest/events.ts#L275) [skills.ts L301](../../engine/skills.ts#L301) [skills.ts L306](../../engine/skills.ts#L306) [skills.ts L307](../../engine/skills.ts#L307) [traits.ts L27](../../engine/traits.ts#L27) [triggers.ts L56](../../engine/triggers.ts#L56) [zones.ts L155](../../engine/zones.ts#L155) | — |
 
 </details>
 
@@ -1270,11 +1272,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **牌、模式与操作**　`久战` `Operation.loseHp`
 - **前项索引**　[`bus`](effects.md#e-bus) [`selectSkill`](effects.md#e-selectSkill) [`trait`](effects.md#e-trait) [`ability`](effects.md#e-ability) [`provision`](effects.md#e-provision) [`inquiry`](effects.md#e-inquiry) [`strings`](effects.md#e-strings) [`four`](effects.md#e-four) [`chain`](effects.md#e-chain) [`rage`](effects.md#e-rage) [`h4`](effects.md#e-h4) [`sunLiu`](effects.md#e-sunLiu) [`sima`](effects.md#e-sima)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ target: number, amount: number }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L327](../../engine/model.ts#L327) | `{ target: number, amount: number }` | [actions.ts L170](../../engine/abilities/actions.ts#L170) [four.ts L85](../../engine/abilities/four.ts#L85) [h108b.ts L210](../../engine/abilities/h108b.ts#L210) [jobs.ts L26](../../engine/abilities/jobs.ts#L26) [msgs-3833.ts L54](../../engine/abilities/msgs-3833.ts#L54) [events.ts L99](../../engine/contest/events.ts#L99) [events.ts L104](../../engine/contest/events.ts#L104) [skills.ts L294](../../engine/skills.ts#L294) [traits.ts L143](../../engine/traits.ts#L143) [triggers.ts L59](../../engine/triggers.ts#L59) | — |
 
 </details>
 
@@ -1292,11 +1294,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **牌、模式与操作**　`Operation.loseMaxHp`
 - **前项索引**　[`bus`](effects.md#e-bus) [`judgeResult`](effects.md#e-judgeResult) [`legacy`](effects.md#e-legacy) [`slots`](effects.md#e-slots) [`matching`](effects.md#e-matching) [`four`](effects.md#e-four) [`chain`](effects.md#e-chain) [`endurance`](effects.md#e-endurance) [`guan`](effects.md#e-guan) [`dz`](effects.md#e-dz)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ target: number, amount: number }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L327](../../engine/model.ts#L327) | `{ target: number, amount: number }` | [awakening.ts L21](../../engine/abilities/awakening.ts#L21) [chain.ts L40](../../engine/abilities/chain.ts#L40) [deposits.ts L14](../../engine/abilities/deposits.ts#L14) [endurance.ts L131](../../engine/abilities/endurance.ts#L131) [four.ts L40](../../engine/abilities/four.ts#L40) [guan.ts L76](../../engine/abilities/guan.ts#L76) [h108c.ts L154](../../engine/abilities/h108c.ts#L154) [h110-cohort.ts L44](../../engine/abilities/h110-cohort.ts#L44) [msgs-263.ts L58](../../engine/abilities/msgs-263.ts#L58) [reactions.ts L151](../../engine/abilities/reactions.ts#L151) [slots.ts L92](../../engine/abilities/slots.ts#L92) [triggers.ts L60](../../engine/triggers.ts#L60) | — |
 
 </details>
 
@@ -1313,11 +1315,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **技能步骤**　[周泰·不屈](probe.md#s-gzbuqu) 1/3、[赵云·神·绝境](probe.md#s-xinjuejing) 1、[司马懿·神·极略](probe.md#s-jilue) 3
 - **前项索引**　[`heal`](effects.md#e-heal) [`loseHp`](effects.md#e-loseHp)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ target: number, source: number | null }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L239](../../engine/model.ts#L239) | `{ target: number, source: number \| null }` | [defiance.ts L33](../../engine/abilities/defiance.ts#L33) [defiance.ts L82](../../engine/abilities/defiance.ts#L82) [damage.ts L44](../../engine/damage.ts#L44) | — |
 
 </details>
 
@@ -1335,11 +1337,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **牌、模式与操作**　`桃` `酒` `内讧` `夺宝` `脱身`
 - **前项索引**　[`resolveReply`](effects.md#e-resolveReply) [`applyDamage`](effects.md#e-applyDamage) [`loseHp`](effects.md#e-loseHp) [`distress`](effects.md#e-distress) [`rescue`](effects.md#e-rescue)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ source: number | null, target: number, seats: number[] }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L329](../../engine/model.ts#L329) | `{ source: number \| null, target: number, seats: number[] }` | [damage.ts L63](../../engine/damage.ts#L63) [responses.ts L81](../../engine/responses.ts#L81) [responses.ts L167](../../engine/responses.ts#L167) | — |
 
 </details>
 
@@ -1356,11 +1358,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **技能步骤**　[张辽·突袭](base.md#s-tuxi) 1、[许褚·裸衣](base.md#s-luoyi) 1、[甄姬·洛神](base.md#s-luoshen) 1/2、[诸葛亮·观星](base.md#s-guanxing) 1、[姜维·观星](probe.md#s-reguanxing) 1/2
 - **前项索引**　[`phaseBody`](effects.md#e-phaseBody) [`judgeResult`](effects.md#e-judgeResult) [`legacy`](effects.md#e-legacy)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number, name: string }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L277](../../engine/model.ts#L277) | `{ actor: number, name: string }` | [awakening.ts L114](../../engine/abilities/awakening.ts#L114) [game.ts L236](../../engine/game.ts#L236) [game.ts L247](../../engine/game.ts#L247) [game.ts L249](../../engine/game.ts#L249) [judge.ts L143](../../engine/judge.ts#L143) | — |
 
 </details>
 
@@ -1378,11 +1380,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **牌、模式与操作**　`木牛流马`
 - **前项索引**　[`selectSkill`](effects.md#e-selectSkill)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ name: string, actor: number, cards: number[], targets: number[] }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L306](../../engine/model.ts#L306) | `{ name: string, actor: number, cards: number[], targets: number[] }` | [ma-gift.ts L29](../../engine/abilities/ma-gift.ts#L29) [ma-gift.ts L32](../../engine/abilities/ma-gift.ts#L32) [mi-gift.ts L46](../../engine/abilities/mi-gift.ts#L46) [mi-gift.ts L49](../../engine/abilities/mi-gift.ts#L49) [msgs-4367.ts L100](../../engine/abilities/msgs-4367.ts#L100) [msgs-4743.ts L70](../../engine/abilities/msgs-4743.ts#L70) [game.ts L478](../../engine/game.ts#L478) [skills.ts L274](../../engine/skills.ts#L274) [skills.ts L287](../../engine/skills.ts#L287) | — |
 
 </details>
 
@@ -1403,11 +1405,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 | --- | --- | --- | --- |
 | `suit` | `♠` `♥` `♣` `♦` | 无值时目标猜一种花色。答复后发动者无手牌即止，否则随机取一张交给目标并亮出，按目标视角比较，不等则发动者对目标造成 1 点普通伤害。 | [`skills.guess`](../../engine/skills.ts#L217-L231) [`filters.printed`](../../engine/abilities/filters.ts#L15-L25) |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number, target: number, suit?: Suit | undefined }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L308](../../engine/model.ts#L308) | `{ actor: number, target: number, suit?: Suit \| undefined }` | [skills.ts L220](../../engine/skills.ts#L220) [skills.ts L296](../../engine/skills.ts#L296) | — |
 
 </details>
 
@@ -1424,11 +1426,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **技能步骤**　[诸葛亮·观星](base.md#s-guanxing) 1/2、[李典·恂恂](trial.md#s-xunxun) 1/2、[诸葛瞻·罪论](probe.md#s-xinfu_zuilun) 2、[姜维·观星](probe.md#s-reguanxing) 1/2
 - **前项索引**　[`skill`](effects.md#e-skill) [`stars`](effects.md#e-stars) [`trait`](effects.md#e-trait) [`inquiry`](effects.md#e-inquiry)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number, remaining: number[], top: number[], bottom: number[], look?: number | undefined, keep?: number | undefined, title?: string | undefined, repeat?: boolean | undefined }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L282](../../engine/model.ts#L282) | `{ actor: number, remaining: number[], top: number[], bottom: number[], look?: number \| undefined, keep?: number \| undefined, title?: string \| undefined, repeat?: boolean \| undefined }` | [inquiry.ts L60](../../engine/abilities/inquiry.ts#L60-L61) [skills.ts L88](../../engine/skills.ts#L88-L89) [skills.ts L128](../../engine/skills.ts#L128) [skills.ts L129](../../engine/skills.ts#L129) [traits.ts L108](../../engine/traits.ts#L108) | — |
 
 </details>
 
@@ -1445,11 +1447,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **技能步骤**　[郭嘉·遗计](base.md#s-yiji) 1/2/3
 - **前项索引**　[`afterDamage`](effects.md#e-afterDamage) [`bequeath`](effects.md#e-bequeath)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number, left: number, ids?: number[] | undefined }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L284](../../engine/model.ts#L284) | `{ actor: number, left: number, ids?: number[] \| undefined }` | [skills.ts L167](../../engine/skills.ts#L167) [skills.ts L184](../../engine/skills.ts#L184) [skills.ts L199](../../engine/skills.ts#L199) | — |
 
 </details>
 
@@ -1466,11 +1468,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **技能步骤**　[夏侯惇·刚烈](base.md#s-ganglie) 2
 - **前项索引**　[`judgeResult`](effects.md#e-judgeResult)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number, target: number }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L314](../../engine/model.ts#L314) | `{ actor: number, target: number }` | [judge.ts L145](../../engine/judge.ts#L145) | — |
 
 </details>
 
@@ -1501,13 +1503,13 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 | <a id="e-trait-耀武"></a>`耀武` | [traits.ts L19](../../engine/traits.ts#L19) | [traits.ts L30](../../engine/traits.ts#L30) [traits.ts L64](../../engine/traits.ts#L64) | [traits.ts L145](../../engine/traits.ts#L145-L153) | [华雄·耀武](trial.md#s-yaowu) 1 |
 | <a id="e-trait-骁果"></a>`骁果` | [traits.ts L19](../../engine/traits.ts#L19) | [msgs-2224.ts L19](../../engine/abilities/msgs-2224.ts#L19) [traits.ts L30](../../engine/traits.ts#L30) | [traits.ts L92](../../engine/traits.ts#L92) [traits.ts L163](../../engine/traits.ts#L163-L169) | [乐进·骁果](extension.md#s-msgs-2224-classic-sk-2227) 1、[乐进·骁果](trial.md#s-stdxiaoguo) 1 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 3 项</summary>
 
-```ts
-{ actor: number, name: Personal }
-{ actor: number, name: Interaction, target: number }
-{ actor: number, name: Repeated, target: number, left: number }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [traits.ts L18](../../engine/traits.ts#L18) | `{ actor: number, name: Personal }` | [game.ts L472](../../engine/game.ts#L472) [traits.ts L29](../../engine/traits.ts#L29) | — |
+| 2 | [traits.ts L18](../../engine/traits.ts#L18) | `{ actor: number, name: Interaction, target: number }` | [msgs-2224.ts L19](../../engine/abilities/msgs-2224.ts#L19) [msgs-2224.ts L31](../../engine/abilities/msgs-2224.ts#L31) [traits.ts L30](../../engine/traits.ts#L30) | — |
+| 3 | [traits.ts L18](../../engine/traits.ts#L18) | `{ actor: number, name: Repeated, target: number, left: number }` | [traits.ts L44](../../engine/traits.ts#L44) [traits.ts L51](../../engine/traits.ts#L51) [traits.ts L52](../../engine/traits.ts#L52) [traits.ts L132](../../engine/traits.ts#L132) [traits.ts L138](../../engine/traits.ts#L138) | — |
 
 </details>
 
@@ -1558,20 +1560,20 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 | --- | --- | --- | --- |
 | `skill` | `制霸` `天义` `烈刃` `驱虎` | 严格大于才赢。制霸未赢由对方纳牌。天义按胜负写旗。烈刃胜才夺牌。驱虎胜引虎，未胜由对方对己造成伤害。 | [`actions.compareCards`](../../engine/abilities/actions.ts#L86-L114) |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 10 项</summary>
 
-```ts
-{ actor: number, name: SimpleName }
-{ actor: number, name: "节命" | "狂骨" | "强制弃牌", left: number }
-{ actor: number, name: "暴虐" | "近攻" | "夺牌", target: number }
-{ actor: number, name: "转移", card: number, target: number, source: number | null }
-{ actor: number, name: "拾取", card: number }
-{ actor: number, name: "驱虎" | "天义" | "烈刃", target?: number | undefined }
-{ actor: number, name: "比点", skill: RankSkill, target: number, card?: number | undefined, other?: number | undefined }
-{ actor: number, name: "引虎", target: number }
-{ actor: number, name: "负伤", points: number }
-{ actor: number, name: "消耗", skill: string }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [jobs.ts L9](../../engine/abilities/jobs.ts#L9) | `{ actor: number, name: SimpleName }` | [jobs.ts L31](../../engine/abilities/jobs.ts#L31) [judge.ts L135](../../engine/judge.ts#L135) | — |
+| 2 | [jobs.ts L9](../../engine/abilities/jobs.ts#L9) | `{ actor: number, name: "节命" \| "狂骨" \| "强制弃牌", left: number }` | [reactions.ts L50](../../engine/abilities/reactions.ts#L50) [reactions.ts L58](../../engine/abilities/reactions.ts#L58) [reactions.ts L154](../../engine/abilities/reactions.ts#L154) [reactions.ts L160](../../engine/abilities/reactions.ts#L160) [reactions.ts L171](../../engine/abilities/reactions.ts#L171) [reactions.ts L179](../../engine/abilities/reactions.ts#L179) [judge.ts L134](../../engine/judge.ts#L134) | — |
+| 3 | [jobs.ts L9](../../engine/abilities/jobs.ts#L9) | `{ actor: number, name: "暴虐" \| "近攻" \| "夺牌", target: number }` | [actions.ts L109](../../engine/abilities/actions.ts#L109) [actions.ts L161](../../engine/abilities/actions.ts#L161) [reactions.ts L61](../../engine/abilities/reactions.ts#L61) | — |
+| 4 | [jobs.ts L9](../../engine/abilities/jobs.ts#L9) | `{ actor: number, name: "转移", card: number, target: number, source: number \| null }` | [reactions.ts L78](../../engine/abilities/reactions.ts#L78) | — |
+| 5 | [jobs.ts L9](../../engine/abilities/jobs.ts#L9) | `{ actor: number, name: "拾取", card: number }` | [awakening.ts L142](../../engine/abilities/awakening.ts#L142) [reactions.ts L138](../../engine/abilities/reactions.ts#L138) | — |
+| 6 | [jobs.ts L9](../../engine/abilities/jobs.ts#L9) | `{ actor: number, name: "驱虎" \| "天义" \| "烈刃", target?: number \| undefined }` | [actions.ts L80](../../engine/abilities/actions.ts#L80) [reactions.ts L56](../../engine/abilities/reactions.ts#L56) | — |
+| 7 | [jobs.ts L9](../../engine/abilities/jobs.ts#L9) | `{ actor: number, name: "比点", skill: RankSkill, target: number, card?: number \| undefined, other?: number \| undefined }` | [actions.ts L93](../../engine/abilities/actions.ts#L93) [actions.ts L142](../../engine/abilities/actions.ts#L142) [awakening.ts L133](../../engine/abilities/awakening.ts#L133) | — |
+| 8 | [jobs.ts L9](../../engine/abilities/jobs.ts#L9) | `{ actor: number, name: "引虎", target: number }` | [actions.ts L107](../../engine/abilities/actions.ts#L107) | — |
+| 9 | [jobs.ts L9](../../engine/abilities/jobs.ts#L9) | `{ actor: number, name: "负伤", points: number }` | [actions.ts L170](../../engine/abilities/actions.ts#L170) | — |
+| 10 | [jobs.ts L9](../../engine/abilities/jobs.ts#L9) | `{ actor: number, name: "消耗", skill: string }` | [jobs.ts L29](../../engine/abilities/jobs.ts#L29) | — |
 
 </details>
 
@@ -1602,13 +1604,13 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 | <a id="e-legacy-观星"></a>`观星` | [awakening.ts L16](../../engine/abilities/awakening.ts#L16) | [awakening.ts L35](../../engine/abilities/awakening.ts#L35) | [awakening.ts L113](../../engine/abilities/awakening.ts#L113-L115) | [姜维·观星](probe.md#s-reguanxing) 2 |
 | <a id="e-legacy-魂姿"></a>`魂姿` | [awakening.ts L16](../../engine/abilities/awakening.ts#L16) | [awakening.ts L29](../../engine/abilities/awakening.ts#L29) | [awakening.ts L94](../../engine/abilities/awakening.ts#L94-L99) | [孙策·魂姿](probe.md#s-hunzi) 1 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 3 项</summary>
 
-```ts
-{ actor: number, name: "观星" | "激昂" | "放权" | "志继" | "魂姿" | "若愚" | "凿险" | "屯田" }
-{ actor: number, name: "激将" | "制霸", target: number }
-{ actor: number, name: "纳牌", cards: readonly number[] }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [awakening.ts L15](../../engine/abilities/awakening.ts#L15) | `{ actor: number, name: "观星" \| "激昂" \| "放权" \| "志继" \| "魂姿" \| "若愚" \| "凿险" \| "屯田" }` | [awakening.ts L28](../../engine/abilities/awakening.ts#L28) [awakening.ts L29](../../engine/abilities/awakening.ts#L29) [awakening.ts L30](../../engine/abilities/awakening.ts#L30) [awakening.ts L32](../../engine/abilities/awakening.ts#L32) [awakening.ts L35](../../engine/abilities/awakening.ts#L35) [awakening.ts L58](../../engine/abilities/awakening.ts#L58) [awakening.ts L59](../../engine/abilities/awakening.ts#L59) [game.ts L114](../../engine/game.ts#L114) [zones.ts L116](../../engine/zones.ts#L116) | — |
+| 2 | [awakening.ts L15](../../engine/abilities/awakening.ts#L15) | `{ actor: number, name: "激将" \| "制霸", target: number }` | [actions.ts L74](../../engine/abilities/actions.ts#L74) [awakening.ts L65](../../engine/abilities/awakening.ts#L65) | — |
+| 3 | [awakening.ts L15](../../engine/abilities/awakening.ts#L15) | `{ actor: number, name: "纳牌", cards: readonly number[] }` | [actions.ts L108](../../engine/abilities/actions.ts#L108) | — |
 
 </details>
 
@@ -1632,14 +1634,14 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 | <a id="e-maneuver-调动"></a>`调动` | [maneuvers.ts L23](../../engine/abilities/maneuvers.ts#L23) | [maneuvers.ts L67](../../engine/abilities/maneuvers.ts#L67) | [maneuvers.ts L127](../../engine/abilities/maneuvers.ts#L127-L140) | [张郃·巧变](probe.md#s-qiaobian) 3 |
 | <a id="e-maneuver-迁移"></a>`迁移` | [maneuvers.ts L24](../../engine/abilities/maneuvers.ts#L24) | [maneuvers.ts L135](../../engine/abilities/maneuvers.ts#L135) | [maneuvers.ts L141](../../engine/abilities/maneuvers.ts#L141) | [张郃·巧变](probe.md#s-qiaobian) 3 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 4 项</summary>
 
-```ts
-{ actor: number, name: "取牌", first?: number | undefined }
-{ actor: number, name: "调动" }
-{ actor: number, name: "迁移", from: number, target: number, card: number }
-{ actor: number, name: "悲歌", target: number, source: number | null }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [maneuvers.ts L21](../../engine/abilities/maneuvers.ts#L21) | `{ actor: number, name: "取牌", first?: number \| undefined }` | [maneuvers.ts L66](../../engine/abilities/maneuvers.ts#L66) [maneuvers.ts L121](../../engine/abilities/maneuvers.ts#L121) | — |
+| 2 | [maneuvers.ts L21](../../engine/abilities/maneuvers.ts#L21) | `{ actor: number, name: "调动" }` | [maneuvers.ts L67](../../engine/abilities/maneuvers.ts#L67) | — |
+| 3 | [maneuvers.ts L21](../../engine/abilities/maneuvers.ts#L21) | `{ actor: number, name: "迁移", from: number, target: number, card: number }` | [maneuvers.ts L135](../../engine/abilities/maneuvers.ts#L135) | — |
+| 4 | [maneuvers.ts L21](../../engine/abilities/maneuvers.ts#L21) | `{ actor: number, name: "悲歌", target: number, source: number \| null }` | [reactions.ts L47](../../engine/abilities/reactions.ts#L47) | — |
 
 </details>
 
@@ -1670,14 +1672,14 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 | <a id="e-provision-镇骨"></a>`镇骨` | [provisions.ts L11](../../engine/abilities/provisions.ts#L11) | [provisions.ts L56](../../engine/abilities/provisions.ts#L56) | [provisions.ts L135](../../engine/abilities/provisions.ts#L135-L142) | [郝昭·镇骨](probe.md#s-drlt_zhengu) 1 |
 | <a id="e-provision-飞军"></a>`飞军` | [provisions.ts L11](../../engine/abilities/provisions.ts#L11) | [actions.ts L70](../../engine/abilities/actions.ts#L70) | [provisions.ts L81](../../engine/abilities/provisions.ts#L81-L91) | [王平·飞军](probe.md#s-nzry_feijun) 1 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 4 项</summary>
 
-```ts
-{ actor: number, name: "镇骨" | "飞军" | "遗礼" }
-{ actor: number, name: "索取", target: number, equipment: boolean }
-{ actor: number, name: "兵略" | "授橘" | "移橘" | "捐橘" | "结约" | "均手", target: number }
-{ actor: number, name: "整论" }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [provisions.ts L10](../../engine/abilities/provisions.ts#L10) | `{ actor: number, name: "镇骨" \| "飞军" \| "遗礼" }` | [actions.ts L70](../../engine/abilities/actions.ts#L70) [provisions.ts L55](../../engine/abilities/provisions.ts#L55) [provisions.ts L56](../../engine/abilities/provisions.ts#L56) | — |
+| 2 | [provisions.ts L10](../../engine/abilities/provisions.ts#L10) | `{ actor: number, name: "索取", target: number, equipment: boolean }` | [provisions.ts L87](../../engine/abilities/provisions.ts#L87) | — |
+| 3 | [provisions.ts L10](../../engine/abilities/provisions.ts#L10) | `{ actor: number, name: "兵略" \| "授橘" \| "移橘" \| "捐橘" \| "结约" \| "均手", target: number }` | [provisions.ts L64](../../engine/abilities/provisions.ts#L64) [provisions.ts L88](../../engine/abilities/provisions.ts#L88) [provisions.ts L111](../../engine/abilities/provisions.ts#L111) [provisions.ts L113](../../engine/abilities/provisions.ts#L113) [provisions.ts L124](../../engine/abilities/provisions.ts#L124) [provisions.ts L138](../../engine/abilities/provisions.ts#L138) | — |
+| 4 | [provisions.ts L10](../../engine/abilities/provisions.ts#L10) | `{ actor: number, name: "整论" }` | [provisions.ts L48](../../engine/abilities/provisions.ts#L48) | — |
 
 </details>
 
@@ -1694,11 +1696,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **技能步骤**　[郝昭·镇骨](probe.md#s-drlt_zhengu) 2
 - **前项索引**　[`start`](effects.md#e-start)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L240](../../engine/model.ts#L240) | `{ actor: number }` | [game.ts L112](../../engine/game.ts#L112) | — |
 
 </details>
 
@@ -1722,12 +1724,12 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 | <a id="e-inquiry-自责"></a>`自责` | [inquiry.ts L9](../../engine/abilities/inquiry.ts#L9) | [inquiry.ts L58](../../engine/abilities/inquiry.ts#L58) | [inquiry.ts L64](../../engine/abilities/inquiry.ts#L64-L68) | [诸葛瞻·罪论](probe.md#s-xinfu_zuilun) 3 |
 | <a id="e-inquiry-选牌"></a>`选牌` | [inquiry.ts L10](../../engine/abilities/inquiry.ts#L10) | [inquiry.ts L45](../../engine/abilities/inquiry.ts#L45) | [inquiry.ts L48](../../engine/abilities/inquiry.ts#L48-L63) | [诸葛瞻·罪论](probe.md#s-xinfu_zuilun) 2 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 2 项</summary>
 
-```ts
-{ actor: number, name: "罪论" | "察看" | "自责" }
-{ actor: number, name: "选牌", cards: number[], kept: number[], count: number, penalty: boolean }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [inquiry.ts L8](../../engine/abilities/inquiry.ts#L8) | `{ actor: number, name: "罪论" \| "察看" \| "自责" }` | [inquiry.ts L32](../../engine/abilities/inquiry.ts#L32) [inquiry.ts L58](../../engine/abilities/inquiry.ts#L58) [reactions.ts L29](../../engine/abilities/reactions.ts#L29) | — |
+| 2 | [inquiry.ts L8](../../engine/abilities/inquiry.ts#L8) | `{ actor: number, name: "选牌", cards: number[], kept: number[], count: number, penalty: boolean }` | [inquiry.ts L45](../../engine/abilities/inquiry.ts#L45) [inquiry.ts L52](../../engine/abilities/inquiry.ts#L52) | — |
 
 </details>
 
@@ -1756,15 +1758,15 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 | --- | --- | --- | --- |
 | `mode` | `damage` `draw` | 溃诛摸牌按人数减预算，至少一人可早停。伤害按体力扣预算，只列剩余可凑齐的目标，恰好清零时结算。两模式均按发动者起座次序逐人摸 1 或受 1 点伤害。 | [`authority.group`](../../engine/abilities/authority.ts#L92-L113) [`authority.canCover`](../../engine/abilities/authority.ts#L20-L37) |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 5 项</summary>
 
-```ts
-{ actor: number, name: "伪帝", left: number, used: readonly number[] }
-{ actor: number, name: "溃诛", n: number }
-{ actor: number, name: "点选", mode: "draw" | "damage", left: number, chosen: readonly number[] }
-{ actor: number, name: "立军", cards: readonly number[], lord: number }
-{ actor: number, name: "增援", target: number }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [authority.ts L10](../../engine/abilities/authority.ts#L10) | `{ actor: number, name: "伪帝", left: number, used: readonly number[] }` | [authority.ts L76](../../engine/abilities/authority.ts#L76) [authority.ts L127](../../engine/abilities/authority.ts#L127) | — |
+| 2 | [authority.ts L10](../../engine/abilities/authority.ts#L10) | `{ actor: number, name: "溃诛", n: number }` | [authority.ts L81](../../engine/abilities/authority.ts#L81) | — |
+| 3 | [authority.ts L10](../../engine/abilities/authority.ts#L10) | `{ actor: number, name: "点选", mode: "draw" \| "damage", left: number, chosen: readonly number[] }` | [authority.ts L105](../../engine/abilities/authority.ts#L105) [authority.ts L135](../../engine/abilities/authority.ts#L135) [authority.ts L138](../../engine/abilities/authority.ts#L138) | — |
+| 4 | [authority.ts L10](../../engine/abilities/authority.ts#L10) | `{ actor: number, name: "立军", cards: readonly number[], lord: number }` | [authority.ts L89](../../engine/abilities/authority.ts#L89) | — |
+| 5 | [authority.ts L10](../../engine/abilities/authority.ts#L10) | `{ actor: number, name: "增援", target: number }` | [authority.ts L147](../../engine/abilities/authority.ts#L147) | — |
 
 </details>
 
@@ -1781,11 +1783,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **技能步骤**　[陈到·往烈](probe.md#s-dcwanglie) 1
 - **前项索引**　[`launch`](effects.md#e-launch) [`commitPlay`](effects.md#e-commitPlay)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ use: Use, active: boolean, payer: number, counted: boolean }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [vows.ts L9](../../engine/abilities/vows.ts#L9) | `{ use: Use, active: boolean, payer: number, counted: boolean }` | [vows.ts L24](../../engine/abilities/vows.ts#L24) | — |
 
 </details>
 
@@ -1802,11 +1804,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **技能步骤**　[严颜·拒战](probe.md#s-nzry_juzhan) 2
 - **前项索引**　[`target`](effects.md#e-target)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number, target: number, defensive: boolean }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [vows.ts L10](../../engine/abilities/vows.ts#L10) | `{ actor: number, target: number, defensive: boolean }` | [vows.ts L52](../../engine/abilities/vows.ts#L52) | — |
 
 </details>
 
@@ -1838,17 +1840,17 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 | <a id="e-control-进趋"></a>`进趋` | [control.ts L14](../../engine/abilities/control.ts#L14) | [control.ts L44](../../engine/abilities/control.ts#L44) | [control.ts L145](../../engine/abilities/control.ts#L145-L146) | [王基·进趋](probe.md#s-jinqu) 1 |
 | <a id="e-control-鞬出"></a>`鞬出` | [control.ts L19](../../engine/abilities/control.ts#L19) | [control.ts L53](../../engine/abilities/control.ts#L53) | [control.ts L157](../../engine/abilities/control.ts#L157-L161) | [庞德·鞬出](probe.md#s-jianchu) 1 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 7 项</summary>
 
-```ts
-{ actor: number, name: "直谏" | "进趋" | "挑衅" | "收束" }
-{ actor: number, name: "置装", card: number, target: number }
-{ actor: number, name: "固政" | "应战" | "撤牌", target: number }
-{ actor: number, name: "回收", target: number, card: number }
-{ actor: number, name: "奇制", excluded: readonly number[] }
-{ actor: number, name: "鞬出", use: Use, target: number }
-{ actor: number, name: "弃置", target: number, card: number | null, use?: Use | undefined }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [control.ts L13](../../engine/abilities/control.ts#L13) | `{ actor: number, name: "直谏" \| "进趋" \| "挑衅" \| "收束" }` | [actions.ts L77](../../engine/abilities/actions.ts#L77) [control.ts L44](../../engine/abilities/control.ts#L44) [control.ts L145](../../engine/abilities/control.ts#L145) | — |
+| 2 | [control.ts L13](../../engine/abilities/control.ts#L13) | `{ actor: number, name: "置装", card: number, target: number }` | [control.ts L82](../../engine/abilities/control.ts#L82) | — |
+| 3 | [control.ts L13](../../engine/abilities/control.ts#L13) | `{ actor: number, name: "固政" \| "应战" \| "撤牌", target: number }` | [control.ts L39](../../engine/abilities/control.ts#L39) [control.ts L119](../../engine/abilities/control.ts#L119) [control.ts L135](../../engine/abilities/control.ts#L135) | — |
+| 4 | [control.ts L13](../../engine/abilities/control.ts#L13) | `{ actor: number, name: "回收", target: number, card: number }` | [control.ts L102](../../engine/abilities/control.ts#L102) | — |
+| 5 | [control.ts L13](../../engine/abilities/control.ts#L13) | `{ actor: number, name: "奇制", excluded: readonly number[] }` | [control.ts L49](../../engine/abilities/control.ts#L49) | — |
+| 6 | [control.ts L13](../../engine/abilities/control.ts#L13) | `{ actor: number, name: "鞬出", use: Use, target: number }` | [control.ts L53](../../engine/abilities/control.ts#L53) | — |
+| 7 | [control.ts L13](../../engine/abilities/control.ts#L13) | `{ actor: number, name: "弃置", target: number, card: number \| null, use?: Use \| undefined }` | [control.ts L64](../../engine/abilities/control.ts#L64) | — |
 
 </details>
 
@@ -1876,15 +1878,15 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 | <a id="e-economy-行殇"></a>`行殇` | [economy.ts L18](../../engine/abilities/economy.ts#L18) | [economy.ts L106](../../engine/abilities/economy.ts#L106) | [economy.ts L126](../../engine/abilities/economy.ts#L126-L130) | [曹丕·行殇](probe.md#s-xingshang) 1/2 |
 | <a id="e-economy-颂威"></a>`颂威` | [economy.ts L19](../../engine/abilities/economy.ts#L19) | [economy.ts L99](../../engine/abilities/economy.ts#L99) | [economy.ts L123](../../engine/abilities/economy.ts#L123-L125) | [曹丕·颂威](probe.md#s-songwei) 1 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 5 项</summary>
 
-```ts
-{ actor: number, name: "再起" | "放逐" | "好施" }
-{ actor: number, name: "缔盟", first?: number | undefined }
-{ actor: number, name: "交换", left: number, right: number }
-{ actor: number, name: "行殇" | "收取", cards: number[] }
-{ actor: number, name: "颂威", target: number }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [economy.ts L14](../../engine/abilities/economy.ts#L14) | `{ actor: number, name: "再起" \| "放逐" \| "好施" }` | [economy.ts L49](../../engine/abilities/economy.ts#L49) [economy.ts L58](../../engine/abilities/economy.ts#L58) [reactions.ts L49](../../engine/abilities/reactions.ts#L49) | — |
+| 2 | [economy.ts L14](../../engine/abilities/economy.ts#L14) | `{ actor: number, name: "缔盟", first?: number \| undefined }` | [actions.ts L78](../../engine/abilities/actions.ts#L78) [economy.ts L143](../../engine/abilities/economy.ts#L143) | — |
+| 3 | [economy.ts L14](../../engine/abilities/economy.ts#L14) | `{ actor: number, name: "交换", left: number, right: number }` | [economy.ts L148](../../engine/abilities/economy.ts#L148) | — |
+| 4 | [economy.ts L14](../../engine/abilities/economy.ts#L14) | `{ actor: number, name: "行殇" \| "收取", cards: number[] }` | [economy.ts L106](../../engine/abilities/economy.ts#L106) [economy.ts L128](../../engine/abilities/economy.ts#L128) | — |
+| 5 | [economy.ts L14](../../engine/abilities/economy.ts#L14) | `{ actor: number, name: "颂威", target: number }` | [economy.ts L99](../../engine/abilities/economy.ts#L99) | — |
 
 </details>
 
@@ -1901,11 +1903,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **技能步骤**　[孟获·祸首](probe.md#s-huoshou) 1、[孟获·酋首](probe.md#s-twqiushou) 1/2、[祝融·巨象](probe.md#s-juxiang) 2
 - **牌、模式与操作**　`南蛮入侵`
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ user: number, card: number, ids: number[], source: number, dealt: number, victims: number[] }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [invasion.ts L9](../../engine/abilities/invasion.ts#L9) | `{ user: number, card: number, ids: number[], source: number, dealt: number, victims: number[] }` | [invasion.ts L14](../../engine/abilities/invasion.ts#L14-L15) [invasion.ts L32](../../engine/abilities/invasion.ts#L32) | — |
 
 </details>
 
@@ -1931,13 +1933,13 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 | <a id="e-writ-贞良"></a>`贞良` | [writ.ts L11](../../engine/abilities/writ.ts#L11) | [actions.ts L65](../../engine/abilities/actions.ts#L65) | [writ.ts L53](../../engine/abilities/writ.ts#L53-L62) | [卢植·贞良](probe.md#s-nzry_zhenliang) 1 |
 | <a id="e-writ-转换"></a>`转换` | [writ.ts L13](../../engine/abilities/writ.ts#L13) | [writ.ts L57](../../engine/abilities/writ.ts#L57) [writ.ts L66](../../engine/abilities/writ.ts#L66) | [writ.ts L70](../../engine/abilities/writ.ts#L70) | [卢植·贞良](probe.md#s-nzry_zhenliang) 1/2 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 3 项</summary>
 
-```ts
-{ actor: number, name: "明任" | "易任" | "贞良" | "答礼" }
-{ actor: number, name: "托付", card: number }
-{ actor: number, name: "转换", yin: boolean }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [writ.ts L10](../../engine/abilities/writ.ts#L10) | `{ actor: number, name: "明任" \| "易任" \| "贞良" \| "答礼" }` | [actions.ts L65](../../engine/abilities/actions.ts#L65) [reactions.ts L25](../../engine/abilities/reactions.ts#L25) [writ.ts L19](../../engine/abilities/writ.ts#L19) [writ.ts L35](../../engine/abilities/writ.ts#L35) | — |
+| 2 | [writ.ts L10](../../engine/abilities/writ.ts#L10) | `{ actor: number, name: "托付", card: number }` | [writ.ts L45](../../engine/abilities/writ.ts#L45) | — |
+| 3 | [writ.ts L10](../../engine/abilities/writ.ts#L10) | `{ actor: number, name: "转换", yin: boolean }` | [writ.ts L57](../../engine/abilities/writ.ts#L57) [writ.ts L66](../../engine/abilities/writ.ts#L66) | — |
 
 </details>
 
@@ -1963,14 +1965,14 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 | <a id="e-honor-除牌"></a>`除牌` | [honor.ts L15](../../engine/abilities/honor.ts#L15) | [honor.ts L72](../../engine/abilities/honor.ts#L72) | [honor.ts L75](../../engine/abilities/honor.ts#L75-L83) | [毌丘俭·清侧](probe.md#s-qingce) 2 |
 | <a id="e-honor-鸿举"></a>`鸿举` | [honor.ts L15](../../engine/abilities/honor.ts#L15) | [reactions.ts L24](../../engine/abilities/reactions.ts#L24) | [honor.ts L60](../../engine/abilities/honor.ts#L60-L65) | [毌丘俭·鸿举](probe.md#s-hongju) 1 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 4 项</summary>
 
-```ts
-{ actor: number, name: "征荣", seats: readonly number[] }
-{ actor: number, name: "取荣", target: number, card: number | null }
-{ actor: number, name: "鸿举" | "清侧" | "除牌" }
-{ actor: number, name: "收荣", card: number }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [honor.ts L12](../../engine/abilities/honor.ts#L12) | `{ actor: number, name: "征荣", seats: readonly number[] }` | [honor.ts L31](../../engine/abilities/honor.ts#L31) | — |
+| 2 | [honor.ts L12](../../engine/abilities/honor.ts#L12) | `{ actor: number, name: "取荣", target: number, card: number \| null }` | [honor.ts L45](../../engine/abilities/honor.ts#L45) | — |
+| 3 | [honor.ts L12](../../engine/abilities/honor.ts#L12) | `{ actor: number, name: "鸿举" \| "清侧" \| "除牌" }` | [actions.ts L66](../../engine/abilities/actions.ts#L66) [honor.ts L72](../../engine/abilities/honor.ts#L72) [reactions.ts L24](../../engine/abilities/reactions.ts#L24) | — |
+| 4 | [honor.ts L12](../../engine/abilities/honor.ts#L12) | `{ actor: number, name: "收荣", card: number }` | [honor.ts L68](../../engine/abilities/honor.ts#L68) | — |
 
 </details>
 
@@ -1994,14 +1996,14 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 | <a id="e-study-成略"></a>`成略` | [study.ts L11](../../engine/abilities/study.ts#L11) | [actions.ts L68](../../engine/abilities/actions.ts#L68) | [study.ts L55](../../engine/abilities/study.ts#L55-L62) | [许攸·成略](probe.md#s-nzry_chenglve) 1 |
 | <a id="e-study-置顶"></a>`置顶` | [study.ts L14](../../engine/abilities/study.ts#L14) | [study.ts L40](../../engine/abilities/study.ts#L40) | [study.ts L82](../../engine/abilities/study.ts#L82-L87) | [许攸·恃才](probe.md#s-nzry_shicai) 2/3 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 4 项</summary>
 
-```ts
-{ actor: number, name: "成略" }
-{ actor: number, name: "定色", count: number, cards: number[] }
-{ actor: number, name: "恃才", cards: number[] }
-{ actor: number, name: "置顶", remaining: number[], chosen: number[] }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [study.ts L10](../../engine/abilities/study.ts#L10) | `{ actor: number, name: "成略" }` | [actions.ts L68](../../engine/abilities/actions.ts#L68) | — |
+| 2 | [study.ts L10](../../engine/abilities/study.ts#L10) | `{ actor: number, name: "定色", count: number, cards: number[] }` | [study.ts L60](../../engine/abilities/study.ts#L60) [study.ts L68](../../engine/abilities/study.ts#L68) | — |
+| 3 | [study.ts L10](../../engine/abilities/study.ts#L10) | `{ actor: number, name: "恃才", cards: number[] }` | [study.ts L28](../../engine/abilities/study.ts#L28) | — |
+| 4 | [study.ts L10](../../engine/abilities/study.ts#L10) | `{ actor: number, name: "置顶", remaining: number[], chosen: number[] }` | [study.ts L40](../../engine/abilities/study.ts#L40) [study.ts L85](../../engine/abilities/study.ts#L85) | — |
 
 </details>
 
@@ -2028,13 +2030,13 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 | <a id="e-counsel-阳"></a>`阳` | [counsel.ts L11](../../engine/abilities/counsel.ts#L11) | [counsel.ts L36](../../engine/abilities/counsel.ts#L36) [counsel.ts L48](../../engine/abilities/counsel.ts#L48) | [counsel.ts L52](../../engine/abilities/counsel.ts#L52-L56) | [蒯良蒯越·审时](probe.md#s-nzry_shenshi) 1 |
 | <a id="e-counsel-阴"></a>`阴` | [counsel.ts L11](../../engine/abilities/counsel.ts#L11) | [counsel.ts L37](../../engine/abilities/counsel.ts#L37) [counsel.ts L69](../../engine/abilities/counsel.ts#L69) | [counsel.ts L76](../../engine/abilities/counsel.ts#L76-L85) | [蒯良蒯越·审时](probe.md#s-nzry_shenshi) 3 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 3 项</summary>
 
-```ts
-{ actor: number, name: "审时" }
-{ actor: number, name: "察看" | "赠牌" | "赏功", target: number }
-{ actor: number, name: "阳" | "阴" | "核验", target: number, card: number }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [counsel.ts L8](../../engine/abilities/counsel.ts#L8) | `{ actor: number, name: "审时" }` | [actions.ts L64](../../engine/abilities/actions.ts#L64) | — |
+| 2 | [counsel.ts L8](../../engine/abilities/counsel.ts#L8) | `{ actor: number, name: "察看" \| "赠牌" \| "赏功", target: number }` | [counsel.ts L66](../../engine/abilities/counsel.ts#L66) [reactions.ts L53](../../engine/abilities/reactions.ts#L53) [damage.ts L156](../../engine/damage.ts#L156) | — |
+| 3 | [counsel.ts L8](../../engine/abilities/counsel.ts#L8) | `{ actor: number, name: "阳" \| "阴" \| "核验", target: number, card: number }` | [counsel.ts L36](../../engine/abilities/counsel.ts#L36) [counsel.ts L37](../../engine/abilities/counsel.ts#L37) [counsel.ts L82](../../engine/abilities/counsel.ts#L82) | — |
 
 </details>
 
@@ -2068,15 +2070,15 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 | --- | --- | --- | --- |
 | `slot` | `weapon` `armor` `offensive` `defensive` `treasure` | 献装遇废栏先恢复该栏再交牌，否则搬入。决堰用 offensive 同废双坐骑。首项写 benefit，后续写本回合标记，武器总写标记。武器标记加 3 杀、武器 benefit 另加 1，防具摸 3 并加 3 上限，坐骑放宽距离，宝物触发集智。 | [`slots.handleSlot`](../../engine/abilities/slots.ts#L78-L149) [`slots.breakSlot`](../../engine/abilities/slots.ts#L71-L77) [`slots.slotBuff`](../../engine/abilities/slots.ts#L58-L60) [`filters.extendedAttack`](../../engine/abilities/filters.ts#L85-L89) [`filters.extendedLimit`](../../engine/abilities/filters.ts#L66-L78) [`filters.longShot`](../../engine/abilities/filters.ts#L121-L129) |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 5 项</summary>
 
-```ts
-{ actor: number, name: "集智" | "破势" | "决堰" | "雄乱" | "踞襄" | "补牌" }
-{ actor: number, name: "废除", slot: Slot }
-{ actor: number, name: "封锁", target: number }
-{ actor: number, name: "献装", target: number, card: number, slot: Slot }
-{ actor: number, name: "从谏", seats: readonly number[] }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [slots.ts L14](../../engine/abilities/slots.ts#L14) | `{ actor: number, name: "集智" \| "破势" \| "决堰" \| "雄乱" \| "踞襄" \| "补牌" }` | [actions.ts L62](../../engine/abilities/actions.ts#L62) [reactions.ts L23](../../engine/abilities/reactions.ts#L23) [slots.ts L68](../../engine/abilities/slots.ts#L68) [slots.ts L92](../../engine/abilities/slots.ts#L92) | — |
+| 2 | [slots.ts L14](../../engine/abilities/slots.ts#L14) | `{ actor: number, name: "废除", slot: Slot }` | [slots.ts L84](../../engine/abilities/slots.ts#L84) | — |
+| 3 | [slots.ts L14](../../engine/abilities/slots.ts#L14) | `{ actor: number, name: "封锁", target: number }` | [slots.ts L102](../../engine/abilities/slots.ts#L102) | — |
+| 4 | [slots.ts L14](../../engine/abilities/slots.ts#L14) | `{ actor: number, name: "献装", target: number, card: number, slot: Slot }` | [slots.ts L131](../../engine/abilities/slots.ts#L131) | — |
+| 5 | [slots.ts L14](../../engine/abilities/slots.ts#L14) | `{ actor: number, name: "从谏", seats: readonly number[] }` | [slots.ts L55](../../engine/abilities/slots.ts#L55) | — |
 
 </details>
 
@@ -2093,11 +2095,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **技能步骤**　[司马懿·神·极略](probe.md#s-jilue) 6、[陆抗·集智](probe.md#s-rejizhi) 1/2
 - **前项索引**　[`slots`](effects.md#e-slots) [`endurance`](effects.md#e-endurance)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L240](../../engine/model.ts#L240) | `{ actor: number }` | [endurance.ts L167](../../engine/abilities/endurance.ts#L167) [slots.ts L146](../../engine/abilities/slots.ts#L146) | — |
 
 </details>
 
@@ -2126,16 +2128,16 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 | <a id="e-strings-良姻"></a>`良姻` | [strings.ts L17](../../engine/abilities/strings.ts#L17) | [movement.ts L46](../../engine/movement.ts#L46) | [strings.ts L81](../../engine/abilities/strings.ts#L81-L88) | [周妃·良姻](probe.md#s-olliangyin) 1 |
 | <a id="e-strings-装备"></a>`装备` | [strings.ts L15](../../engine/abilities/strings.ts#L15) | [strings.ts L58](../../engine/abilities/strings.ts#L58) [strings.ts L78](../../engine/abilities/strings.ts#L78) | [strings.ts L62](../../engine/abilities/strings.ts#L62-L76) | [周妃·箜声](probe.md#s-olkongsheng) 3 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 6 项</summary>
 
-```ts
-{ actor: number, name: "箜声" | "取回" | "托奏" }
-{ actor: number, name: "储存" | "确认", cards: readonly number[] }
-{ actor: number, name: "装备", target: number }
-{ actor: number, name: "使用", target: number, card: number }
-{ actor: number, name: "良姻", out: boolean }
-{ actor: number, name: "回复", target: number }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [strings.ts L12](../../engine/abilities/strings.ts#L12) | `{ actor: number, name: "箜声" \| "取回" \| "托奏" }` | [strings.ts L24](../../engine/abilities/strings.ts#L24) [strings.ts L25](../../engine/abilities/strings.ts#L25) [strings.ts L51](../../engine/abilities/strings.ts#L51) | — |
+| 2 | [strings.ts L12](../../engine/abilities/strings.ts#L12) | `{ actor: number, name: "储存" \| "确认", cards: readonly number[] }` | [strings.ts L32](../../engine/abilities/strings.ts#L32) [strings.ts L34](../../engine/abilities/strings.ts#L34) | — |
+| 3 | [strings.ts L12](../../engine/abilities/strings.ts#L12) | `{ actor: number, name: "装备", target: number }` | [strings.ts L58](../../engine/abilities/strings.ts#L58) [strings.ts L78](../../engine/abilities/strings.ts#L78) | — |
+| 4 | [strings.ts L12](../../engine/abilities/strings.ts#L12) | `{ actor: number, name: "使用", target: number, card: number }` | [strings.ts L71](../../engine/abilities/strings.ts#L71) | — |
+| 5 | [strings.ts L12](../../engine/abilities/strings.ts#L12) | `{ actor: number, name: "良姻", out: boolean }` | [movement.ts L46](../../engine/movement.ts#L46) | — |
+| 6 | [strings.ts L12](../../engine/abilities/strings.ts#L12) | `{ actor: number, name: "回复", target: number }` | [strings.ts L85](../../engine/abilities/strings.ts#L85) | — |
 
 </details>
 
@@ -2157,12 +2159,12 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 | <a id="e-defiance-不屈"></a>`不屈` | [defiance.ts L9](../../engine/abilities/defiance.ts#L9) | [defiance.ts L34](../../engine/abilities/defiance.ts#L34) | [defiance.ts L46](../../engine/abilities/defiance.ts#L46) | [周泰·不屈](probe.md#s-gzbuqu) 1 |
 | <a id="e-defiance-移创"></a>`移创` | [defiance.ts L9](../../engine/abilities/defiance.ts#L9) | [damage.ts L45](../../engine/damage.ts#L45) | [处理 L59](../../engine/abilities/defiance.ts#L59-L73) 进入不屈以外的分支，先移去指定的创。仍有多余时，单张自动移去，多张交给本人选择并重入，最后复查存活。 | [周泰·不屈](probe.md#s-gzbuqu) 3 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 2 项</summary>
 
-```ts
-{ actor: number, name: "不屈" }
-{ actor: number, name: "移创", card?: number | undefined }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [defiance.ts L8](../../engine/abilities/defiance.ts#L8) | `{ actor: number, name: "不屈" }` | [defiance.ts L34](../../engine/abilities/defiance.ts#L34) | — |
+| 2 | [defiance.ts L8](../../engine/abilities/defiance.ts#L8) | `{ actor: number, name: "移创", card?: number \| undefined }` | [defiance.ts L67](../../engine/abilities/defiance.ts#L67) [damage.ts L45](../../engine/damage.ts#L45) | — |
 
 </details>
 
@@ -2188,14 +2190,14 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 | <a id="e-mask-开局"></a>`开局` | [masks.ts L19](../../engine/abilities/masks.ts#L19) | [masks.ts L41](../../engine/abilities/masks.ts#L41) | [处理 L143](../../engine/abilities/masks.ts#L143-L152) 初始化身入册后，按回合开始权重列出可亮出的技能。记录开局窗口，没有当前化身时无保留项。 | [左慈·化身](probe.md#s-huashen) 1 |
 | <a id="e-mask-新生"></a>`新生` | [masks.ts L20](../../engine/abilities/masks.ts#L20) | [masks.ts L48](../../engine/abilities/masks.ts#L48) [masks.ts L127](../../engine/abilities/masks.ts#L127) | [masks.ts L107](../../engine/abilities/masks.ts#L107) | [左慈·新生](probe.md#s-xinsheng) 1 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 4 项</summary>
 
-```ts
-{ actor: number, name: "开局" | "回合开始" | "回合结束" }
-{ actor: number, name: "新生", left: number, gain?: boolean | undefined }
-{ actor: number, name: "保留" }
-{ actor: number, name: "亮出", id: number, skill: string }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [masks.ts L18](../../engine/abilities/masks.ts#L18) | `{ actor: number, name: "开局" \| "回合开始" \| "回合结束" }` | [masks.ts L41](../../engine/abilities/masks.ts#L41) [game.ts L110](../../engine/game.ts#L110) [game.ts L136](../../engine/game.ts#L136) | — |
+| 2 | [masks.ts L18](../../engine/abilities/masks.ts#L18) | `{ actor: number, name: "新生", left: number, gain?: boolean \| undefined }` | [masks.ts L48](../../engine/abilities/masks.ts#L48) [masks.ts L117](../../engine/abilities/masks.ts#L117) [masks.ts L118](../../engine/abilities/masks.ts#L118) [masks.ts L127](../../engine/abilities/masks.ts#L127) | — |
+| 3 | [masks.ts L18](../../engine/abilities/masks.ts#L18) | `{ actor: number, name: "保留" }` | [masks.ts L150](../../engine/abilities/masks.ts#L150) | — |
+| 4 | [masks.ts L18](../../engine/abilities/masks.ts#L18) | `{ actor: number, name: "亮出", id: number, skill: string }` | [masks.ts L148](../../engine/abilities/masks.ts#L148) | — |
 
 </details>
 
@@ -2220,13 +2222,13 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 | <a id="e-bluff-撤回"></a>`撤回` | [bluff.ts L13](../../engine/abilities/bluff.ts#L13) | [bluff.ts L28](../../engine/abilities/bluff.ts#L28) | [bluff.ts L68](../../engine/abilities/bluff.ts#L68) [game.ts L422](../../engine/game.ts#L422) | [于吉·蛊惑](probe.md#s-xinfu_guhuo) 1 |
 | <a id="e-bluff-质疑"></a>`质疑` | [bluff.ts L14](../../engine/abilities/bluff.ts#L14) | [bluff.ts L52](../../engine/abilities/bluff.ts#L52) | [bluff.ts L100](../../engine/abilities/bluff.ts#L100-L116) | [于吉·蛊惑](probe.md#s-xinfu_guhuo) 3、[于吉·缠怨](probe.md#s-chanyuan) 1 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 3 项</summary>
 
-```ts
-{ origin: Origin, name: "撤回" }
-{ origin: Origin, name: "声明", card: number }
-{ origin: Origin, name: "扣置" | "信任" | "质疑", choice: Choice }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [bluff.ts L12](../../engine/abilities/bluff.ts#L12) | `{ origin: Origin, name: "撤回" }` | [bluff.ts L28](../../engine/abilities/bluff.ts#L28) | — |
+| 2 | [bluff.ts L12](../../engine/abilities/bluff.ts#L12) | `{ origin: Origin, name: "声明", card: number }` | [bluff.ts L36](../../engine/abilities/bluff.ts#L36) | — |
+| 3 | [bluff.ts L12](../../engine/abilities/bluff.ts#L12) | `{ origin: Origin, name: "扣置" \| "信任" \| "质疑", choice: Choice }` | [bluff.ts L52](../../engine/abilities/bluff.ts#L52) [bluff.ts L53](../../engine/abilities/bluff.ts#L53) [bluff.ts L78](../../engine/abilities/bluff.ts#L78) | — |
 
 </details>
 
@@ -2253,14 +2255,14 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 | <a id="e-inspection-置顶"></a>`置顶` | [inspection.ts L14](../../engine/abilities/inspection.ts#L14) | [inspection.ts L85](../../engine/abilities/inspection.ts#L85) | [inspection.ts L88](../../engine/abilities/inspection.ts#L88-L101) | [吕蒙·神·攻心](probe.md#s-gongxin) 2 |
 | <a id="e-inspection-观看"></a>`观看` | [inspection.ts L13](../../engine/abilities/inspection.ts#L13) | [inspection.ts L67](../../engine/abilities/inspection.ts#L67) | [inspection.ts L72](../../engine/abilities/inspection.ts#L72-L80) | [吕蒙·神·攻心](probe.md#s-gongxin) 1 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 4 项</summary>
 
-```ts
-{ actor: number, name: "涉猎" | "攻心" }
-{ actor: number, name: "分色", cards: readonly number[], picked: readonly number[] }
-{ actor: number, name: "观看", target: number }
-{ actor: number, name: "展示" | "弃置" | "置顶", target: number, card: number }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [inspection.ts L10](../../engine/abilities/inspection.ts#L10) | `{ actor: number, name: "涉猎" \| "攻心" }` | [actions.ts L67](../../engine/abilities/actions.ts#L67) [inspection.ts L21](../../engine/abilities/inspection.ts#L21) | — |
+| 2 | [inspection.ts L10](../../engine/abilities/inspection.ts#L10) | `{ actor: number, name: "分色", cards: readonly number[], picked: readonly number[] }` | [inspection.ts L44](../../engine/abilities/inspection.ts#L44) [inspection.ts L53](../../engine/abilities/inspection.ts#L53) | — |
+| 3 | [inspection.ts L10](../../engine/abilities/inspection.ts#L10) | `{ actor: number, name: "观看", target: number }` | [inspection.ts L67](../../engine/abilities/inspection.ts#L67) | — |
+| 4 | [inspection.ts L10](../../engine/abilities/inspection.ts#L10) | `{ actor: number, name: "展示" \| "弃置" \| "置顶", target: number, card: number }` | [inspection.ts L76](../../engine/abilities/inspection.ts#L76) [inspection.ts L84](../../engine/abilities/inspection.ts#L84) [inspection.ts L85](../../engine/abilities/inspection.ts#L85) | — |
 
 </details>
 
@@ -2277,11 +2279,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **技能步骤**　[关羽·神·武魂](probe.md#s-new_wuhun) 2
 - **前项索引**　[`rescue`](effects.md#e-rescue)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number, target: number, source: number | null }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [sentence.ts L10](../../engine/abilities/sentence.ts#L10) | `{ actor: number, target: number, source: number \| null }` | [sentence.ts L34](../../engine/abilities/sentence.ts#L34) | — |
 
 </details>
 
@@ -2298,11 +2300,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **技能步骤**　[关羽·神·武魂](probe.md#s-new_wuhun) 3
 - **前项索引**　[`judgeResult`](effects.md#e-judgeResult)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [sentence.ts L11](../../engine/abilities/sentence.ts#L11) | `{ actor: number }` | [sentence.ts L50](../../engine/abilities/sentence.ts#L50) | — |
 
 </details>
 
@@ -2319,11 +2321,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **技能步骤**　[赵云·神·龙魂](probe.md#s-relonghun) 3
 - **前项索引**　[`counter`](effects.md#e-counter) [`resolveReply`](effects.md#e-resolveReply)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L237](../../engine/model.ts#L237) | `{ actor: number }` | [responses.ts L172](../../engine/responses.ts#L172) [responses.ts L191](../../engine/responses.ts#L191) | — |
 
 </details>
 
@@ -2345,11 +2347,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 | <a id="e-forecast-大雾"></a>`大雾` | [weather.ts L12](../../engine/abilities/weather.ts#L12) | [weather.ts L38](../../engine/abilities/weather.ts#L38) | [weather.ts L51](../../engine/abilities/weather.ts#L51) · [处理 L55](../../engine/abilities/weather.ts#L55-L64) 选星和选人完成后复核实体与目标去重。非狂风分支写入 fog 名单并保留已有风，随后逐张弃星。 | [诸葛亮·神·大雾](probe.md#s-dawu) 1 |
 | <a id="e-forecast-狂风"></a>`狂风` | [weather.ts L12](../../engine/abilities/weather.ts#L12) | [weather.ts L38](../../engine/abilities/weather.ts#L38) | [weather.ts L57](../../engine/abilities/weather.ts#L57) [weather.ts L60](../../engine/abilities/weather.ts#L60) [weather.ts L74](../../engine/abilities/weather.ts#L74) | [诸葛亮·神·狂风](probe.md#s-kuangfeng) 1 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ select?: boolean | undefined, actor: number, name: "狂风" | "大雾", cards: readonly number[], targets: readonly number[] }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [weather.ts L12](../../engine/abilities/weather.ts#L12) | `{ select?: boolean \| undefined, actor: number, name: "狂风" \| "大雾", cards: readonly number[], targets: readonly number[] }` | [weather.ts L38](../../engine/abilities/weather.ts#L38) [weather.ts L50](../../engine/abilities/weather.ts#L50) [weather.ts L75](../../engine/abilities/weather.ts#L75) [weather.ts L79](../../engine/abilities/weather.ts#L79) | — |
 
 </details>
 
@@ -2371,11 +2373,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 | <a id="e-matching-七星"></a>`七星` | [deposits.ts L54](../../engine/abilities/deposits.ts#L54) | [deposits.ts L56](../../engine/abilities/deposits.ts#L56) [weather.ts L27](../../engine/abilities/weather.ts#L27) [game.ts L211](../../engine/game.ts#L211) | [deposits.ts L71](../../engine/abilities/deposits.ts#L71) · [处理 L61](../../engine/abilities/deposits.ts#L61-L64) 确认后调用 swapDeposits 交换整组手牌与星。非鸿举分支仅在实际交换时播报。 | [诸葛亮·神·七星](probe.md#s-qixing) 1/2 |
 | <a id="e-matching-鸿举"></a>`鸿举` | [deposits.ts L54](../../engine/abilities/deposits.ts#L54) | [deposits.ts L56](../../engine/abilities/deposits.ts#L56) [honor.ts L62](../../engine/abilities/honor.ts#L62) | [deposits.ts L63](../../engine/abilities/deposits.ts#L63) | [毌丘俭·鸿举](probe.md#s-hongju) 1/2 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number, skill: "鸿举" | "七星", hand: readonly number[], fields: readonly number[], done?: boolean | undefined }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [deposits.ts L54](../../engine/abilities/deposits.ts#L54) | `{ actor: number, skill: "鸿举" \| "七星", hand: readonly number[], fields: readonly number[], done?: boolean \| undefined }` | [deposits.ts L56](../../engine/abilities/deposits.ts#L56) [deposits.ts L70](../../engine/abilities/deposits.ts#L70) [deposits.ts L74](../../engine/abilities/deposits.ts#L74) [deposits.ts L76](../../engine/abilities/deposits.ts#L76) | — |
 
 </details>
 
@@ -2401,13 +2403,13 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 | <a id="e-four-花色"></a>`花色` | [four.ts L15](../../engine/abilities/four.ts#L15) | [four.ts L52](../../engine/abilities/four.ts#L52) [four.ts L106](../../engine/abilities/four.ts#L106) [four.ts L112](../../engine/abilities/four.ts#L112) | [four.ts L116](../../engine/abilities/four.ts#L116) | [周瑜·神·业炎](probe.md#s-yeyan) 1、[甘宁·神·魄袭](probe.md#s-drlt_poxi) 1 |
 | <a id="e-four-魄袭"></a>`魄袭` | [four.ts L14](../../engine/abilities/four.ts#L14) | [actions.ts L63](../../engine/abilities/actions.ts#L63) | [four.ts L110](../../engine/abilities/four.ts#L110-L115) | [甘宁·神·魄袭](probe.md#s-drlt_poxi) 1 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 3 项</summary>
 
-```ts
-{ actor: number, name: "琴音" | "业炎" | "魄袭" }
-{ actor: number, name: "花色", target: number, cards: readonly number[] }
-{ actor: number, name: "点火" | "分配", cards: readonly number[], hits: readonly number[] }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [four.ts L13](../../engine/abilities/four.ts#L13) | `{ actor: number, name: "琴音" \| "业炎" \| "魄袭" }` | [actions.ts L63](../../engine/abilities/actions.ts#L63) [authority.ts L80](../../engine/abilities/authority.ts#L80) | — |
+| 2 | [four.ts L13](../../engine/abilities/four.ts#L13) | `{ actor: number, name: "花色", target: number, cards: readonly number[] }` | [four.ts L52](../../engine/abilities/four.ts#L52) [four.ts L106](../../engine/abilities/four.ts#L106) [four.ts L112](../../engine/abilities/four.ts#L112) | — |
+| 3 | [four.ts L13](../../engine/abilities/four.ts#L13) | `{ actor: number, name: "点火" \| "分配", cards: readonly number[], hits: readonly number[] }` | [four.ts L37](../../engine/abilities/four.ts#L37) [four.ts L59](../../engine/abilities/four.ts#L59) [four.ts L63](../../engine/abilities/four.ts#L63) [four.ts L104](../../engine/abilities/four.ts#L104) | — |
 
 </details>
 
@@ -2432,14 +2434,14 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 | <a id="e-chain-结营"></a>`结营` | [chain.ts L10](../../engine/abilities/chain.ts#L10) | [reactions.ts L32](../../engine/abilities/reactions.ts#L32) | [chain.ts L49](../../engine/abilities/chain.ts#L49-L56) | [刘备·神·结营](probe.md#s-nzry_jieying) 3 |
 | <a id="e-chain-龙怒"></a>`龙怒` | [chain.ts L10](../../engine/abilities/chain.ts#L10) | [reactions.ts L22](../../engine/abilities/reactions.ts#L22) | [chain.ts L33](../../engine/abilities/chain.ts#L33-L42) | [刘备·神·龙怒](probe.md#s-nzry_longnu) 1 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 4 项</summary>
 
-```ts
-{ actor: number, name: "龙怒" | "结营" }
-{ actor: number, name: "变色", yin: boolean }
-{ actor: number, name: "横置", target: number }
-{ actor: number, name: "同袍", chosen: readonly number[] }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [chain.ts L9](../../engine/abilities/chain.ts#L9) | `{ actor: number, name: "龙怒" \| "结营" }` | [reactions.ts L22](../../engine/abilities/reactions.ts#L22) [reactions.ts L32](../../engine/abilities/reactions.ts#L32) | — |
+| 2 | [chain.ts L9](../../engine/abilities/chain.ts#L9) | `{ actor: number, name: "变色", yin: boolean }` | [chain.ts L39](../../engine/abilities/chain.ts#L39) | — |
+| 3 | [chain.ts L9](../../engine/abilities/chain.ts#L9) | `{ actor: number, name: "横置", target: number }` | [chain.ts L52](../../engine/abilities/chain.ts#L52) | — |
+| 4 | [chain.ts L9](../../engine/abilities/chain.ts#L9) | `{ actor: number, name: "同袍", chosen: readonly number[] }` | [chain.ts L59](../../engine/abilities/chain.ts#L59) [chain.ts L68](../../engine/abilities/chain.ts#L68) | — |
 
 </details>
 
@@ -2456,11 +2458,11 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 - **技能步骤**　[甘宁·神·劫营](probe.md#s-drlt_jieying) 2/3
 - **前项索引**　[`start`](effects.md#e-start) [`camp`](effects.md#e-camp)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number, target?: number | undefined, collect?: boolean | undefined }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [camp.ts L10](../../engine/abilities/camp.ts#L10) | `{ actor: number, target?: number \| undefined, collect?: boolean \| undefined }` | [camp.ts L48](../../engine/abilities/camp.ts#L48) [reactions.ts L33](../../engine/abilities/reactions.ts#L33) [game.ts L111](../../engine/game.ts#L111) | — |
 
 </details>
 
@@ -2481,12 +2483,12 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 | --- | --- | --- | --- |
 | `first` | `手牌区` `装备区` `判定区` | 归心先查指定区，再按手、装、判重查第一个有合法牌的区。手牌使用盲取，其他区域从合法实体中抽取。 | [`tribute.available`](../../engine/abilities/tribute.ts#L15-L26) [`tribute.tribute`](../../engine/abilities/tribute.ts#L30-L51) |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 2 项</summary>
 
-```ts
-{ actor: number, left: number }
-{ actor: number, target: number, first: "手牌区" | "装备区" | "判定区" }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [tribute.ts L11](../../engine/abilities/tribute.ts#L11) | `{ actor: number, left: number }` | [reactions.ts L48](../../engine/abilities/reactions.ts#L48) [tribute.ts L43](../../engine/abilities/tribute.ts#L43) | — |
+| 2 | [tribute.ts L11](../../engine/abilities/tribute.ts#L11) | `{ actor: number, target: number, first: "手牌区" \| "装备区" \| "判定区" }` | [tribute.ts L47](../../engine/abilities/tribute.ts#L47) | — |
 
 </details>
 
@@ -2515,13 +2517,13 @@ open 快照排序，排除栈中有 return 的活动键。enter 重验后记略�
 | <a id="e-strategy-首击"></a>`首击` | [strategy.ts L14](../../engine/abilities/strategy.ts#L14) | [strategy.ts L88](../../engine/abilities/strategy.ts#L88) | [strategy.ts L92](../../engine/abilities/strategy.ts#L92-L103) | [陆逊·神·摧克](probe.md#s-nzry_cuike) 1 |
 | <a id="e-strategy-齐攻"></a>`齐攻` | [strategy.ts L13](../../engine/abilities/strategy.ts#L13) | [strategy.ts L110](../../engine/abilities/strategy.ts#L110) | [strategy.ts L112](../../engine/abilities/strategy.ts#L112-L119) | [陆逊·神·摧克](probe.md#s-nzry_cuike) 3 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 3 项</summary>
 
-```ts
-{ actor: number, name: "摧克" | "追击" | "齐攻" | "卸甲" }
-{ actor: number, name: "首击" | "弃牌" | "点火", target: number }
-{ actor: number, name: "绽火" | "列阵", chosen: readonly number[] }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [strategy.ts L12](../../engine/abilities/strategy.ts#L12) | `{ actor: number, name: "摧克" \| "追击" \| "齐攻" \| "卸甲" }` | [reactions.ts L20](../../engine/abilities/reactions.ts#L20) [strategy.ts L68](../../engine/abilities/strategy.ts#L68) [strategy.ts L96](../../engine/abilities/strategy.ts#L96) [strategy.ts L110](../../engine/abilities/strategy.ts#L110) | — |
+| 2 | [strategy.ts L12](../../engine/abilities/strategy.ts#L12) | `{ actor: number, name: "首击" \| "弃牌" \| "点火", target: number }` | [strategy.ts L77](../../engine/abilities/strategy.ts#L77) [strategy.ts L88](../../engine/abilities/strategy.ts#L88) [strategy.ts L99](../../engine/abilities/strategy.ts#L99) | — |
+| 3 | [strategy.ts L12](../../engine/abilities/strategy.ts#L12) | `{ actor: number, name: "绽火" \| "列阵", chosen: readonly number[] }` | [actions.ts L69](../../engine/abilities/actions.ts#L69) [strategy.ts L52](../../engine/abilities/strategy.ts#L52) [strategy.ts L55](../../engine/abilities/strategy.ts#L55) | — |
 
 </details>
 
@@ -2538,12 +2540,12 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **技能步骤**　[张辽·神·夺锐](probe.md#s-drlt_duorui) 1/2、[张辽·神·止啼](probe.md#s-drlt_zhiti) 2/3
 - **前项索引**　[`afterDamage`](effects.md#e-afterDamage) [`seizure`](effects.md#e-seizure)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 2 项</summary>
 
-```ts
-{ window: Window, choice?: Exchange | undefined }
-{ grant: Loan }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [seizure.ts L17](../../engine/abilities/seizure.ts#L17) | `{ window: Window, choice?: Exchange \| undefined }` | [seizure.ts L56](../../engine/abilities/seizure.ts#L56) [seizure.ts L58](../../engine/abilities/seizure.ts#L58) [seizure.ts L66](../../engine/abilities/seizure.ts#L66) [seizure.ts L73](../../engine/abilities/seizure.ts#L73) | — |
+| 2 | [seizure.ts L18](../../engine/abilities/seizure.ts#L18) | `{ grant: Loan }` | [seizure.ts L109](../../engine/abilities/seizure.ts#L109) | — |
 
 </details>
 
@@ -2568,13 +2570,13 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 | <a id="e-rage-无谋"></a>`无谋` | [rage.ts L13](../../engine/abilities/rage.ts#L13) | [rage.ts L37](../../engine/abilities/rage.ts#L37) | [rage.ts L67](../../engine/abilities/rage.ts#L67-L70) | [吕布·神·无谋](probe.md#s-wumou) 1 |
 | <a id="e-rage-神愤"></a>`神愤` | [rage.ts L15](../../engine/abilities/rage.ts#L15) | [rage.ts L57](../../engine/abilities/rage.ts#L57) | [rage.ts L76](../../engine/abilities/rage.ts#L76-L88) | [吕布·神·神愤](probe.md#s-ol_shenfen) 1 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 3 项</summary>
 
-```ts
-{ actor: number, name: "无谋", card: number, mark: boolean }
-{ actor: number, name: "无前", target: number }
-{ actor: number, name: "神愤" | "弃装备" | "弃四张" }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [rage.ts L12](../../engine/abilities/rage.ts#L12) | `{ actor: number, name: "无谋", card: number, mark: boolean }` | [rage.ts L37](../../engine/abilities/rage.ts#L37) [rage.ts L40](../../engine/abilities/rage.ts#L40) | — |
+| 2 | [rage.ts L12](../../engine/abilities/rage.ts#L12) | `{ actor: number, name: "无前", target: number }` | [rage.ts L59](../../engine/abilities/rage.ts#L59) | — |
+| 3 | [rage.ts L12](../../engine/abilities/rage.ts#L12) | `{ actor: number, name: "神愤" \| "弃装备" \| "弃四张" }` | [rage.ts L57](../../engine/abilities/rage.ts#L57) [rage.ts L84](../../engine/abilities/rage.ts#L84) [rage.ts L85](../../engine/abilities/rage.ts#L85) | — |
 
 </details>
 
@@ -2606,13 +2608,13 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 | --- | --- | --- | --- |
 | `skill` | `制衡` `完杀` `放逐` `连破` `集智` `鬼才` | 连破另查击杀归属，安排额外回合，不扣忍。其余五项复核并扣 1 忍。制衡和完杀另查本人出牌阶段及次数，鬼才由改判负责播报。 | [`endurance.decide`](../../engine/abilities/endurance.ts#L95-L114) [`endurance.pursue`](../../engine/abilities/endurance.ts#L90-L93) [`endurance.offerRetrial`](../../engine/abilities/endurance.ts#L46-L57) |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 3 项</summary>
 
-```ts
-{ actor: number, name: "集智" | "完杀" | "放逐" | "拜印" | "连破" | "解禁" }
-{ actor: number, name: "制衡", cards: number[] }
-{ actor: number, name: "发动", skill: EnduranceDecision }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [endurance.ts L11](../../engine/abilities/endurance.ts#L11) | `{ actor: number, name: "集智" \| "完杀" \| "放逐" \| "拜印" \| "连破" \| "解禁" }` | [actions.ts L61](../../engine/abilities/actions.ts#L61) [endurance.ts L37](../../engine/abilities/endurance.ts#L37) [endurance.ts L65](../../engine/abilities/endurance.ts#L65) [endurance.ts L87](../../engine/abilities/endurance.ts#L87) [reactions.ts L21](../../engine/abilities/reactions.ts#L21) [slots.ts L66](../../engine/abilities/slots.ts#L66) | — |
+| 2 | [endurance.ts L11](../../engine/abilities/endurance.ts#L11) | `{ actor: number, name: "制衡", cards: number[] }` | [actions.ts L60](../../engine/abilities/actions.ts#L60) [endurance.ts L145](../../engine/abilities/endurance.ts#L145) | — |
+| 3 | [endurance.ts L11](../../engine/abilities/endurance.ts#L11) | `{ actor: number, name: "发动", skill: EnduranceDecision }` | [endurance.ts L19](../../engine/abilities/endurance.ts#L19) | — |
 
 </details>
 
@@ -2629,11 +2631,11 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **技能步骤**　[周仓·忠勇](extension.md#s-msgs-2938-classic-sk-2971) 2
 - **前项索引**　[`resolveReply`](effects.md#e-resolveReply)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ receipt: ClassicReceipt, recipient: number }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [zhou-classic.ts L9](../../engine/abilities/zhou-classic.ts#L9) | `{ receipt: ClassicReceipt, recipient: number }` | [zhou-classic.ts L33](../../engine/abilities/zhou-classic.ts#L33) | — |
 
 </details>
 
@@ -2658,13 +2660,13 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 | <a id="e-caoAng-reveal"></a>`reveal` | [caoang.ts L34](../../engine/abilities/caoang.ts#L34) | [caoang.ts L58](../../engine/abilities/caoang.ts#L58) | [caoang.ts L60](../../engine/abilities/caoang.ts#L60) | [曹昂·慷忾](extension.md#s-msgs-3439-classic-sk-3440) 2 |
 | <a id="e-caoAng-transfer"></a>`transfer` | [caoang.ts L34](../../engine/abilities/caoang.ts#L34) | [caoang.ts L52](../../engine/abilities/caoang.ts#L52) | [caoang.ts L56](../../engine/abilities/caoang.ts#L56) | [曹昂·慷忾](extension.md#s-msgs-3439-classic-sk-3440) 2 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 3 项</summary>
 
-```ts
-{ stage: "accept", owner: number, use: Use }
-{ stage: "give", owner: number, target: number }
-{ stage: "transfer" | "reveal" | "equip", owner: number, target: number, card: number }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [caoang.ts L32](../../engine/abilities/caoang.ts#L32) | `{ stage: "accept", owner: number, use: Use }` | [caoang.ts L37](../../engine/abilities/caoang.ts#L37) | — |
+| 2 | [caoang.ts L33](../../engine/abilities/caoang.ts#L33) | `{ stage: "give", owner: number, target: number }` | [caoang.ts L46](../../engine/abilities/caoang.ts#L46) | — |
+| 3 | [caoang.ts L34](../../engine/abilities/caoang.ts#L34) | `{ stage: "transfer" \| "reveal" \| "equip", owner: number, target: number, card: number }` | [caoang.ts L52](../../engine/abilities/caoang.ts#L52) [caoang.ts L58](../../engine/abilities/caoang.ts#L58) [caoang.ts L64](../../engine/abilities/caoang.ts#L64) | — |
 
 </details>
 
@@ -2692,14 +2694,14 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 | --- | --- | --- | --- |
 | `first` | `discard` `damage` | 可弃本人或存活来源的手牌、装备。先弃且按原持有者视角为黑，来源存活则追伤 1。先伤 1 后来源存活且双方手牌数相等则再选弃牌，此次不再追伤。 | [`xia-closing-pilot.xiaStep`](../../engine/abilities/xia-closing-pilot.ts#L37-L63) [`xia-closing-pilot.discardMenu`](../../engine/abilities/xia-closing-pilot.ts#L27-L36) |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 4 项</summary>
 
-```ts
-{ actor: number, stage: "offerGanglie", source: number | null, amount: number }
-{ actor: number, stage: "ganglie", source: number | null, first: "discard" | "damage" }
-{ actor: number, stage: "ganglieDiscard", source: number | null, target: number, card: number | null, follow: boolean }
-{ actor: number, stage: "ganglieFollow", source: number, first: "discard" | "damage", black: boolean }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [xia-closing-pilot.ts L12](../../engine/abilities/xia-closing-pilot.ts#L12) | `{ actor: number, stage: "offerGanglie", source: number \| null, amount: number }` | — | [xia-closing-pilot.ts L25](../../engine/abilities/xia-closing-pilot.ts#L25) → [xia-closing-pilot.ts L13](../../engine/abilities/xia-closing-pilot.ts#L13) |
+| 2 | [xia-closing-pilot.ts L12](../../engine/abilities/xia-closing-pilot.ts#L12) | `{ actor: number, stage: "ganglie", source: number \| null, first: "discard" \| "damage" }` | — | [xia-closing-pilot.ts L42](../../engine/abilities/xia-closing-pilot.ts#L42) → [xia-closing-pilot.ts L13](../../engine/abilities/xia-closing-pilot.ts#L13) |
+| 3 | [xia-closing-pilot.ts L12](../../engine/abilities/xia-closing-pilot.ts#L12) | `{ actor: number, stage: "ganglieDiscard", source: number \| null, target: number, card: number \| null, follow: boolean }` | — | [xia-closing-pilot.ts L31](../../engine/abilities/xia-closing-pilot.ts#L31) → [xia-closing-pilot.ts L13](../../engine/abilities/xia-closing-pilot.ts#L13) |
+| 4 | [xia-closing-pilot.ts L12](../../engine/abilities/xia-closing-pilot.ts#L12) | `{ actor: number, stage: "ganglieFollow", source: number, first: "discard" \| "damage", black: boolean }` | — | [xia-closing-pilot.ts L47](../../engine/abilities/xia-closing-pilot.ts#L47) → [xia-closing-pilot.ts L13](../../engine/abilities/xia-closing-pilot.ts#L13)、[xia-closing-pilot.ts L54](../../engine/abilities/xia-closing-pilot.ts#L54) → [xia-closing-pilot.ts L13](../../engine/abilities/xia-closing-pilot.ts#L13) |
 
 </details>
 
@@ -2723,14 +2725,14 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 | <a id="e-xia-recover"></a>`recover` | [h4b-xia.ts L11](../../engine/abilities/h4b-xia.ts#L11) | [h4b-xia.ts L24](../../engine/abilities/h4b-xia.ts#L24) | [h4b-xia.ts L28](../../engine/abilities/h4b-xia.ts#L28) | [谋夏侯渊·整辎](extension.md#s-msgs-14396-classic-sk-14401) 2 |
 | <a id="e-xia-slash"></a>`slash` | [h4b-xia.ts L11](../../engine/abilities/h4b-xia.ts#L11) | [h4b-xia.ts L54](../../engine/abilities/h4b-xia.ts#L54) | [处理 L57](../../engine/abilities/h4b-xia.ts#L57-L62) 已有计划且当前项存在时，核验目标和杀的牌面，推进游标并记前一目标。无实体杀先结算，再回到 next。第二、三项不可响应。 | [谋夏侯渊·神速](extension.md#s-msgs-14396-classic-sk-14402) 2 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 4 项</summary>
 
-```ts
-{ actor: number, stage: "plan", mask: number }
-{ actor: number, stage: "next" }
-{ actor: number, stage: "slash", target: number, face: number }
-{ actor: number, stage: "recover" }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [h4b-xia.ts L10](../../engine/abilities/h4b-xia.ts#L10) | `{ actor: number, stage: "plan", mask: number }` | [h4b-xia.ts L20](../../engine/abilities/h4b-xia.ts#L20) | — |
+| 2 | [h4b-xia.ts L10](../../engine/abilities/h4b-xia.ts#L10) | `{ actor: number, stage: "next" }` | [h4b-xia.ts L44](../../engine/abilities/h4b-xia.ts#L44) [h4b-xia.ts L62](../../engine/abilities/h4b-xia.ts#L62) | — |
+| 3 | [h4b-xia.ts L10](../../engine/abilities/h4b-xia.ts#L10) | `{ actor: number, stage: "slash", target: number, face: number }` | [h4b-xia.ts L54](../../engine/abilities/h4b-xia.ts#L54) | — |
+| 4 | [h4b-xia.ts L10](../../engine/abilities/h4b-xia.ts#L10) | `{ actor: number, stage: "recover" }` | [h4b-xia.ts L24](../../engine/abilities/h4b-xia.ts#L24) | — |
 
 </details>
 
@@ -2746,11 +2748,11 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **构造**　[lou-runtime.ts L14](../../engine/abilities/lou-runtime.ts#L14)
 - **技能步骤**　[势娄圭·急御](extension.md#s-msgs-14393-classic-sk-14395) 1
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number, id: number }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [lou-runtime.ts L5](../../engine/abilities/lou-runtime.ts#L5) | `{ actor: number, id: number }` | [lou-runtime.ts L14](../../engine/abilities/lou-runtime.ts#L14) | — |
 
 </details>
 
@@ -2783,23 +2785,23 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 | <a id="e-mouCao-reduce"></a>`reduce` | [h4b-mou-cao.ts L12](../../engine/abilities/h4b-mou-cao.ts#L12) | [h4b-mou-cao.ts L108](../../engine/abilities/h4b-mou-cao.ts#L108) | [h4b-mou-cao.ts L84](../../engine/abilities/h4b-mou-cao.ts#L84) · [处理 L110](../../engine/abilities/h4b-mou-cao.ts#L110-L111) 奸雄四个阶段共用入口。排除回收、回收询问与减标询问后，复核治世仍有余量，扣一枚并播报。 | [谋曹操·奸雄](extension.md#s-msgs-4647-classic-sk-4644) 4 |
 | <a id="e-mouCao-reduceOffer"></a>`reduceOffer` | [h4b-mou-cao.ts L12](../../engine/abilities/h4b-mou-cao.ts#L12) | [h4b-mou-cao.ts L103](../../engine/abilities/h4b-mou-cao.ts#L103) | [h4b-mou-cao.ts L84](../../engine/abilities/h4b-mou-cao.ts#L84) [h4b-mou-cao.ts L107](../../engine/abilities/h4b-mou-cao.ts#L107) | [谋曹操·奸雄](extension.md#s-msgs-4647-classic-sk-4644) 4 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 13 项</summary>
 
-```ts
-{ actor: number, stage: "init", marks: number }
-{ actor: number, stage: "recoverOffer", ticket: number }
-{ actor: number, stage: "recover", ticket: number, cards: readonly number[], draw: number }
-{ actor: number, stage: "recoverDecline", ticket: number }
-{ actor: number, stage: "reduceOffer" }
-{ actor: number, stage: "reduce" }
-{ actor: number, stage: "qingPay", mask: number }
-{ actor: number, stage: "qingTarget", paid: readonly number[] }
-{ actor: number, stage: "qingLook", paid: readonly number[], target: number }
-{ actor: number, stage: "qingSuit", paid: readonly number[], target: number, suit: number }
-{ actor: number, stage: "qingGainOffer" }
-{ actor: number, stage: "qingGain" }
-{ actor: number, stage: "guard", hit: DamageEffect, target: number | null }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [h4b-mou-cao.ts L8](../../engine/abilities/h4b-mou-cao.ts#L8) | `{ actor: number, stage: "init", marks: number }` | [h4b-mou-cao.ts L42](../../engine/abilities/h4b-mou-cao.ts#L42) | — |
+| 2 | [h4b-mou-cao.ts L8](../../engine/abilities/h4b-mou-cao.ts#L8) | `{ actor: number, stage: "recoverOffer", ticket: number }` | [h4b-mou-cao.ts L46](../../engine/abilities/h4b-mou-cao.ts#L46) | — |
+| 3 | [h4b-mou-cao.ts L8](../../engine/abilities/h4b-mou-cao.ts#L8) | `{ actor: number, stage: "recover", ticket: number, cards: readonly number[], draw: number }` | [h4b-mou-cao.ts L94](../../engine/abilities/h4b-mou-cao.ts#L94) | — |
+| 4 | [h4b-mou-cao.ts L8](../../engine/abilities/h4b-mou-cao.ts#L8) | `{ actor: number, stage: "recoverDecline", ticket: number }` | [h4b-mou-cao.ts L94](../../engine/abilities/h4b-mou-cao.ts#L94) | — |
+| 5 | [h4b-mou-cao.ts L8](../../engine/abilities/h4b-mou-cao.ts#L8) | `{ actor: number, stage: "reduceOffer" }` | [h4b-mou-cao.ts L103](../../engine/abilities/h4b-mou-cao.ts#L103) | — |
+| 6 | [h4b-mou-cao.ts L8](../../engine/abilities/h4b-mou-cao.ts#L8) | `{ actor: number, stage: "reduce" }` | [h4b-mou-cao.ts L108](../../engine/abilities/h4b-mou-cao.ts#L108) | — |
+| 7 | [h4b-mou-cao.ts L8](../../engine/abilities/h4b-mou-cao.ts#L8) | `{ actor: number, stage: "qingPay", mask: number }` | [h4b-mou-cao.ts L58](../../engine/abilities/h4b-mou-cao.ts#L58) | — |
+| 8 | [h4b-mou-cao.ts L8](../../engine/abilities/h4b-mou-cao.ts#L8) | `{ actor: number, stage: "qingTarget", paid: readonly number[] }` | [h4b-mou-cao.ts L118](../../engine/abilities/h4b-mou-cao.ts#L118) | — |
+| 9 | [h4b-mou-cao.ts L8](../../engine/abilities/h4b-mou-cao.ts#L8) | `{ actor: number, stage: "qingLook", paid: readonly number[], target: number }` | [h4b-mou-cao.ts L123](../../engine/abilities/h4b-mou-cao.ts#L123) | — |
+| 10 | [h4b-mou-cao.ts L8](../../engine/abilities/h4b-mou-cao.ts#L8) | `{ actor: number, stage: "qingSuit", paid: readonly number[], target: number, suit: number }` | [h4b-mou-cao.ts L131](../../engine/abilities/h4b-mou-cao.ts#L131) | — |
+| 11 | [h4b-mou-cao.ts L8](../../engine/abilities/h4b-mou-cao.ts#L8) | `{ actor: number, stage: "qingGainOffer" }` | [h4b-mou-cao.ts L137](../../engine/abilities/h4b-mou-cao.ts#L137) | — |
+| 12 | [h4b-mou-cao.ts L8](../../engine/abilities/h4b-mou-cao.ts#L8) | `{ actor: number, stage: "qingGain" }` | [h4b-mou-cao.ts L143](../../engine/abilities/h4b-mou-cao.ts#L143) | — |
+| 13 | [h4b-mou-cao.ts L8](../../engine/abilities/h4b-mou-cao.ts#L8) | `{ actor: number, stage: "guard", hit: DamageEffect, target: number \| null }` | [h4b-mou-cao.ts L64](../../engine/abilities/h4b-mou-cao.ts#L64) [h4b-mou-cao.ts L65](../../engine/abilities/h4b-mou-cao.ts#L65) | — |
 
 </details>
 
@@ -2822,13 +2824,13 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 | <a id="e-zhen-next"></a>`next` | [h4b-zhen.ts L11](../../engine/abilities/h4b-zhen.ts#L11) | [h4b-zhen.ts L38](../../engine/abilities/h4b-zhen.ts#L38) [h4b-zhen.ts L50](../../engine/abilities/h4b-zhen.ts#L50) | [h4b-zhen.ts L42](../../engine/abilities/h4b-zhen.ts#L42) | [谋甄姬·洛神](extension.md#s-msgs-12405-classic-sk-12406) 1/2 |
 | <a id="e-zhen-show"></a>`show` | [h4b-zhen.ts L12](../../engine/abilities/h4b-zhen.ts#L12) | [h4b-zhen.ts L45](../../engine/abilities/h4b-zhen.ts#L45) | [处理 L47](../../engine/abilities/h4b-zhen.ts#L47-L57) 展示者仍存活且持有该牌才公开并安排下一位。黑牌交给技能主人且记入豁免，其他牌弃掉并发布弃牌事件。 | [谋甄姬·洛神](extension.md#s-msgs-12405-classic-sk-12406) 2 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 3 项</summary>
 
-```ts
-{ actor: number, stage: "choose", start: number }
-{ actor: number, stage: "next", remaining: readonly number[] }
-{ actor: number, stage: "show", remaining: readonly number[], card: number }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [h4b-zhen.ts L10](../../engine/abilities/h4b-zhen.ts#L10) | `{ actor: number, stage: "choose", start: number }` | [h4b-zhen.ts L17](../../engine/abilities/h4b-zhen.ts#L17) | — |
+| 2 | [h4b-zhen.ts L10](../../engine/abilities/h4b-zhen.ts#L10) | `{ actor: number, stage: "next", remaining: readonly number[] }` | [h4b-zhen.ts L38](../../engine/abilities/h4b-zhen.ts#L38) [h4b-zhen.ts L43](../../engine/abilities/h4b-zhen.ts#L43) [h4b-zhen.ts L50](../../engine/abilities/h4b-zhen.ts#L50) | — |
+| 3 | [h4b-zhen.ts L10](../../engine/abilities/h4b-zhen.ts#L10) | `{ actor: number, stage: "show", remaining: readonly number[], card: number }` | [h4b-zhen.ts L45](../../engine/abilities/h4b-zhen.ts#L45) | — |
 
 </details>
 
@@ -2853,15 +2855,15 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 | <a id="e-guan-honor"></a>`honor` | [guan.ts L14](../../engine/abilities/guan.ts#L14) | [guan.ts L61](../../engine/abilities/guan.ts#L61) | [guan.ts L63](../../engine/abilities/guan.ts#L63-L67) | [毌丘俭·征荣](extension.md#s-msgs-3120-classic-sk-3121) 2 |
 | <a id="e-guan-honorCount"></a>`honorCount` | [guan.ts L15](../../engine/abilities/guan.ts#L15) | [guan.ts L51](../../engine/abilities/guan.ts#L51) | [guan.ts L57](../../engine/abilities/guan.ts#L57-L62) | [毌丘俭·征荣](extension.md#s-msgs-3120-classic-sk-3121) 1 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 5 项</summary>
 
-```ts
-{ actor: number, stage: "honor", target: number }
-{ actor: number, stage: "honorCount", targets: number[] }
-{ actor: number, stage: "awake" }
-{ actor: number, stage: "exchange", given: number[], taken: number[], done?: boolean | undefined }
-{ actor: number, stage: "clear", card: number, target?: number | undefined, discard?: number | undefined }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [guan.ts L19](../../engine/abilities/guan.ts#L19) | `{ actor: number, stage: "honor", target: number }` | — | [guan.ts L61](../../engine/abilities/guan.ts#L61) → [guan.ts L20](../../engine/abilities/guan.ts#L20) |
+| 2 | [guan.ts L19](../../engine/abilities/guan.ts#L19) | `{ actor: number, stage: "honorCount", targets: number[] }` | — | [guan.ts L51](../../engine/abilities/guan.ts#L51) → [guan.ts L20](../../engine/abilities/guan.ts#L20) |
+| 3 | [guan.ts L19](../../engine/abilities/guan.ts#L19) | `{ actor: number, stage: "awake" }` | — | [guan.ts L47](../../engine/abilities/guan.ts#L47) → [guan.ts L20](../../engine/abilities/guan.ts#L20) |
+| 4 | [guan.ts L19](../../engine/abilities/guan.ts#L19) | `{ actor: number, stage: "exchange", given: number[], taken: number[], done?: boolean \| undefined }` | [guan.ts L80](../../engine/abilities/guan.ts#L80) [guan.ts L82](../../engine/abilities/guan.ts#L82) [guan.ts L83](../../engine/abilities/guan.ts#L83) | [guan.ts L70](../../engine/abilities/guan.ts#L70) → [guan.ts L20](../../engine/abilities/guan.ts#L20) |
+| 5 | [guan.ts L19](../../engine/abilities/guan.ts#L19) | `{ actor: number, stage: "clear", card: number, target?: number \| undefined, discard?: number \| undefined }` | — | [guan.ts L41](../../engine/abilities/guan.ts#L41) → [guan.ts L20](../../engine/abilities/guan.ts#L20) |
 
 </details>
 
@@ -2890,13 +2892,13 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 | <a id="e-h4b2-yang"></a>`yang` | [kuai.ts L12](../../engine/abilities/kuai.ts#L12) | [kuai.ts L37](../../engine/abilities/kuai.ts#L37) | [kuai.ts L87](../../engine/abilities/kuai.ts#L87-L91) | [蒯越蒯良·审时](extension.md#s-msgs-3101-classic-sk-3103) 1 |
 | <a id="e-h4b2-yin"></a>`yin` | [kuai.ts L12](../../engine/abilities/kuai.ts#L12) | [kuai.ts L107](../../engine/abilities/kuai.ts#L107) | [kuai.ts L110](../../engine/abilities/kuai.ts#L110-L114) | [蒯越蒯良·审时](extension.md#s-msgs-3101-classic-sk-3103) 3 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 3 项</summary>
 
-```ts
-{ actor: number, stage: "yin" | "reward" | "recommend" | "yang" | "rewardDraw", target: number, card?: number | undefined }
-{ actor: number, stage: "close" | "inspectYin" | "offerYin", target?: number | undefined }
-{ actor: number, stage: "retain", card: number, receiver: number, turn: number, lost: boolean }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [kuai.ts L15](../../engine/abilities/kuai.ts#L15) | `{ actor: number, stage: "yin" \| "reward" \| "recommend" \| "yang" \| "rewardDraw", target: number, card?: number \| undefined }` | [damage.ts L154](../../engine/damage.ts#L154) | [kuai.ts L37](../../engine/abilities/kuai.ts#L37) → [kuai.ts L16](../../engine/abilities/kuai.ts#L16)、[kuai.ts L50](../../engine/abilities/kuai.ts#L50) → [kuai.ts L16](../../engine/abilities/kuai.ts#L16)、[kuai.ts L97](../../engine/abilities/kuai.ts#L97) → [kuai.ts L16](../../engine/abilities/kuai.ts#L16)、[kuai.ts L107](../../engine/abilities/kuai.ts#L107) → [kuai.ts L16](../../engine/abilities/kuai.ts#L16) |
+| 2 | [kuai.ts L15](../../engine/abilities/kuai.ts#L15) | `{ actor: number, stage: "close" \| "inspectYin" \| "offerYin", target?: number \| undefined }` | [kuai.ts L102](../../engine/abilities/kuai.ts#L102) | [kuai.ts L43](../../engine/abilities/kuai.ts#L43) → [kuai.ts L16](../../engine/abilities/kuai.ts#L16)、[kuai.ts L54](../../engine/abilities/kuai.ts#L54) → [kuai.ts L16](../../engine/abilities/kuai.ts#L16) |
+| 3 | [kuai.ts L15](../../engine/abilities/kuai.ts#L15) | `{ actor: number, stage: "retain", card: number, receiver: number, turn: number, lost: boolean }` | — | [kuai.ts L73](../../engine/abilities/kuai.ts#L73) → [kuai.ts L16](../../engine/abilities/kuai.ts#L16) |
 
 </details>
 
@@ -2919,13 +2921,13 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 | <a id="e-chun-pay"></a>`pay` | [h4b-chun.ts L10](../../engine/abilities/h4b-chun.ts#L10) | [h4b-chun.ts L24](../../engine/abilities/h4b-chun.ts#L24) [h4b-chun.ts L40](../../engine/abilities/h4b-chun.ts#L40) | [h4b-chun.ts L32](../../engine/abilities/h4b-chun.ts#L32) | [曹纯·缮甲](extension.md#s-msgs-2475-classic-sk-2476) 1/2 |
 | <a id="e-chun-slash"></a>`slash` | [h4b-chun.ts L11](../../engine/abilities/h4b-chun.ts#L11) | [h4b-chun.ts L57](../../engine/abilities/h4b-chun.ts#L57) | [处理 L60](../../engine/abilities/h4b-chun.ts#L60-L62) 使用杀的询问被接受后，以当前攻击范围重验目标，按无实体普通杀发起使用。 | [曹纯·缮甲](extension.md#s-msgs-2475-classic-sk-2476) 3 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 3 项</summary>
 
-```ts
-{ actor: number, stage: "pay", cost: number, selected: readonly number[] }
-{ actor: number, stage: "offer" }
-{ actor: number, stage: "slash", target: number }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [h4b-chun.ts L9](../../engine/abilities/h4b-chun.ts#L9) | `{ actor: number, stage: "pay", cost: number, selected: readonly number[] }` | [h4b-chun.ts L24](../../engine/abilities/h4b-chun.ts#L24) [h4b-chun.ts L40](../../engine/abilities/h4b-chun.ts#L40) | — |
+| 2 | [h4b-chun.ts L9](../../engine/abilities/h4b-chun.ts#L9) | `{ actor: number, stage: "offer" }` | [h4b-chun.ts L45](../../engine/abilities/h4b-chun.ts#L45) | — |
+| 3 | [h4b-chun.ts L9](../../engine/abilities/h4b-chun.ts#L9) | `{ actor: number, stage: "slash", target: number }` | [h4b-chun.ts L57](../../engine/abilities/h4b-chun.ts#L57) | — |
 
 </details>
 
@@ -2949,14 +2951,14 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 | <a id="e-hao-pay"></a>`pay` | [h4b-hao.ts L12](../../engine/abilities/h4b-hao.ts#L12) | [h4b-hao.ts L64](../../engine/abilities/h4b-hao.ts#L64) | [h4b-hao.ts L39](../../engine/abilities/h4b-hao.ts#L39) | [郝昭·镇骨](extension.md#s-msgs-2611-classic-sk-2649) 3 |
 | <a id="e-hao-settle"></a>`settle` | [h4b-hao.ts L11](../../engine/abilities/h4b-hao.ts#L11) | [h4b-hao.ts L30](../../engine/abilities/h4b-hao.ts#L30) | [处理 L53](../../engine/abilities/h4b-hao.ts#L53-L64) 依目标和原回合找回镇骨记录。自己结束标为已办，目标结束或失效时移除。失效差额为零，正差直接摸，负差另排支付。 | [郝昭·镇骨](extension.md#s-msgs-2611-classic-sk-2649) 2 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 4 项</summary>
 
-```ts
-{ actor: number, stage: "choose", target: number }
-{ actor: number, stage: "close" }
-{ actor: number, stage: "settle", target: number, orderTurn: number }
-{ actor: number, stage: "pay", count: number, selected: readonly number[] }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [h4b-hao.ts L9](../../engine/abilities/h4b-hao.ts#L9) | `{ actor: number, stage: "choose", target: number }` | [h4b-hao.ts L18](../../engine/abilities/h4b-hao.ts#L18) | — |
+| 2 | [h4b-hao.ts L9](../../engine/abilities/h4b-hao.ts#L9) | `{ actor: number, stage: "close" }` | [game.ts L113](../../engine/game.ts#L113) | — |
+| 3 | [h4b-hao.ts L9](../../engine/abilities/h4b-hao.ts#L9) | `{ actor: number, stage: "settle", target: number, orderTurn: number }` | [h4b-hao.ts L30](../../engine/abilities/h4b-hao.ts#L30) | — |
+| 4 | [h4b-hao.ts L9](../../engine/abilities/h4b-hao.ts#L9) | `{ actor: number, stage: "pay", count: number, selected: readonly number[] }` | [h4b-hao.ts L44](../../engine/abilities/h4b-hao.ts#L44) [h4b-hao.ts L64](../../engine/abilities/h4b-hao.ts#L64) | — |
 
 </details>
 
@@ -2986,18 +2988,18 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 | <a id="e-h4-victim"></a>`victim` | [h4-pilot.ts L21](../../engine/abilities/h4-pilot.ts#L21) | [h4-pilot.ts L150](../../engine/abilities/h4-pilot.ts#L150) | [h4-pilot.ts L155](../../engine/abilities/h4-pilot.ts#L155-L166) | [界荀彧·驱虎](extension.md#s-msgs-2153-classic-sk-4658) 3 |
 | <a id="e-h4-yiji"></a>`yiji` | [h4-pilot.ts L15](../../engine/abilities/h4-pilot.ts#L15) | [h4-pilot.ts L83](../../engine/abilities/h4-pilot.ts#L83) | [h4-pilot.ts L99](../../engine/abilities/h4-pilot.ts#L99-L103) | [界郭嘉·遗计](extension.md#s-msgs-2048-classic-sk-3572) 1 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 8 项</summary>
 
-```ts
-{ actor: number, stage: "envy", card: number }
-{ actor: number, stage: "yiji" | "jieming", left: number }
-{ actor: number, stage: "giftMenu", given: number }
-{ actor: number, stage: "gift", given: number, card: number, target: number }
-{ actor: number, stage: "jiemingDraw" | "jiemingBonus", target: number }
-{ actor: number, stage: "assault", target: number, card: number | null }
-{ actor: number, stage: "duel", target: number, card?: number | undefined, other?: number | undefined }
-{ actor: number, stage: "victim", target: number, victim: number }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [h4-pilot.ts L22](../../engine/abilities/h4-pilot.ts#L22) | `{ actor: number, stage: "envy", card: number }` | — | [h4-pilot.ts L77](../../engine/abilities/h4-pilot.ts#L77) → [h4-pilot.ts L23](../../engine/abilities/h4-pilot.ts#L23) |
+| 2 | [h4-pilot.ts L22](../../engine/abilities/h4-pilot.ts#L22) | `{ actor: number, stage: "yiji" \| "jieming", left: number }` | [h4-pilot.ts L101](../../engine/abilities/h4-pilot.ts#L101) [h4-pilot.ts L116](../../engine/abilities/h4-pilot.ts#L116) | [h4-pilot.ts L83](../../engine/abilities/h4-pilot.ts#L83) → [h4-pilot.ts L23](../../engine/abilities/h4-pilot.ts#L23)、[h4-pilot.ts L84](../../engine/abilities/h4-pilot.ts#L84) → [h4-pilot.ts L23](../../engine/abilities/h4-pilot.ts#L23) |
+| 3 | [h4-pilot.ts L22](../../engine/abilities/h4-pilot.ts#L22) | `{ actor: number, stage: "giftMenu", given: number }` | — | [h4-pilot.ts L102](../../engine/abilities/h4-pilot.ts#L102) → [h4-pilot.ts L23](../../engine/abilities/h4-pilot.ts#L23)、[h4-pilot.ts L108](../../engine/abilities/h4-pilot.ts#L108) → [h4-pilot.ts L23](../../engine/abilities/h4-pilot.ts#L23)、[h4-pilot.ts L114](../../engine/abilities/h4-pilot.ts#L114) → [h4-pilot.ts L23](../../engine/abilities/h4-pilot.ts#L23) |
+| 4 | [h4-pilot.ts L22](../../engine/abilities/h4-pilot.ts#L22) | `{ actor: number, stage: "gift", given: number, card: number, target: number }` | — | [h4-pilot.ts L88](../../engine/abilities/h4-pilot.ts#L88) → [h4-pilot.ts L23](../../engine/abilities/h4-pilot.ts#L23) |
+| 5 | [h4-pilot.ts L22](../../engine/abilities/h4-pilot.ts#L22) | `{ actor: number, stage: "jiemingDraw" \| "jiemingBonus", target: number }` | — | [h4-pilot.ts L119](../../engine/abilities/h4-pilot.ts#L119) → [h4-pilot.ts L23](../../engine/abilities/h4-pilot.ts#L23)、[h4-pilot.ts L123](../../engine/abilities/h4-pilot.ts#L123) → [h4-pilot.ts L23](../../engine/abilities/h4-pilot.ts#L23) |
+| 6 | [h4-pilot.ts L22](../../engine/abilities/h4-pilot.ts#L22) | `{ actor: number, stage: "assault", target: number, card: number \| null }` | — | [h4-pilot.ts L64](../../engine/abilities/h4-pilot.ts#L64) → [h4-pilot.ts L23](../../engine/abilities/h4-pilot.ts#L23) |
+| 7 | [h4-pilot.ts L22](../../engine/abilities/h4-pilot.ts#L22) | `{ actor: number, stage: "duel", target: number, card?: number \| undefined, other?: number \| undefined }` | [h4-pilot.ts L143](../../engine/abilities/h4-pilot.ts#L143) | [h4-pilot.ts L67](../../engine/abilities/h4-pilot.ts#L67) → [h4-pilot.ts L23](../../engine/abilities/h4-pilot.ts#L23) |
+| 8 | [h4-pilot.ts L22](../../engine/abilities/h4-pilot.ts#L22) | `{ actor: number, stage: "victim", target: number, victim: number }` | [h4-pilot.ts L161](../../engine/abilities/h4-pilot.ts#L161) | [h4-pilot.ts L150](../../engine/abilities/h4-pilot.ts#L150) → [h4-pilot.ts L23](../../engine/abilities/h4-pilot.ts#L23) |
 
 </details>
 
@@ -3024,15 +3026,15 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 | <a id="e-h4a-show"></a>`show` | [h4a.ts L9](../../engine/abilities/h4a.ts#L9) | [h4a.ts L33](../../engine/abilities/h4a.ts#L33) [h4a.ts L34](../../engine/abilities/h4a.ts#L34) | [h4a.ts L75](../../engine/abilities/h4a.ts#L75-L79) | [满宠·御策](extension.md#s-msgs-3300-classic-sk-3302) 1 |
 | <a id="e-h4a-store"></a>`store` | [h4a.ts L10](../../engine/abilities/h4a.ts#L10) | [h4a.ts L51](../../engine/abilities/h4a.ts#L51) [h4a.ts L52](../../engine/abilities/h4a.ts#L52) | [h4a.ts L82](../../engine/abilities/h4a.ts#L82) | [曹真·司敌](extension.md#s-msgs-1642-classic-sk-1664) 1/2 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 5 项</summary>
 
-```ts
-{ actor: number, stage: "select", cards: number[] }
-{ actor: number, stage: "charge", cards: number[], target: number }
-{ actor: number, stage: "reduce" | "reply" | "show", card: number | null }
-{ actor: number, stage: "draw", accept: boolean }
-{ actor: number, stage: "store", dodger: number, seq: number, accept: boolean }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [h4a.ts L11](../../engine/abilities/h4a.ts#L11) | `{ actor: number, stage: "select", cards: number[] }` | [h4a.ts L18](../../engine/abilities/h4a.ts#L18) | [h4a.ts L67](../../engine/abilities/h4a.ts#L67) → [h4a.ts L13](../../engine/abilities/h4a.ts#L13) |
+| 2 | [h4a.ts L11](../../engine/abilities/h4a.ts#L11) | `{ actor: number, stage: "charge", cards: number[], target: number }` | — | [h4a.ts L65](../../engine/abilities/h4a.ts#L65) → [h4a.ts L13](../../engine/abilities/h4a.ts#L13) |
+| 3 | [h4a.ts L11](../../engine/abilities/h4a.ts#L11) | `{ actor: number, stage: "reduce" \| "reply" \| "show", card: number \| null }` | — | [h4a.ts L23](../../engine/abilities/h4a.ts#L23) → [h4a.ts L13](../../engine/abilities/h4a.ts#L13)、[h4a.ts L24](../../engine/abilities/h4a.ts#L24) → [h4a.ts L13](../../engine/abilities/h4a.ts#L13)、[h4a.ts L33](../../engine/abilities/h4a.ts#L33) → [h4a.ts L13](../../engine/abilities/h4a.ts#L13)、[h4a.ts L34](../../engine/abilities/h4a.ts#L34) → [h4a.ts L13](../../engine/abilities/h4a.ts#L13)、[h4a.ts L39](../../engine/abilities/h4a.ts#L39) → [h4a.ts L13](../../engine/abilities/h4a.ts#L13)、[h4a.ts L40](../../engine/abilities/h4a.ts#L40) → [h4a.ts L13](../../engine/abilities/h4a.ts#L13) |
+| 4 | [h4a.ts L11](../../engine/abilities/h4a.ts#L11) | `{ actor: number, stage: "draw", accept: boolean }` | — | [h4a.ts L46](../../engine/abilities/h4a.ts#L46) → [h4a.ts L13](../../engine/abilities/h4a.ts#L13) |
+| 5 | [h4a.ts L11](../../engine/abilities/h4a.ts#L11) | `{ actor: number, stage: "store", dodger: number, seq: number, accept: boolean }` | — | [h4a.ts L51](../../engine/abilities/h4a.ts#L51) → [h4a.ts L13](../../engine/abilities/h4a.ts#L13)、[h4a.ts L52](../../engine/abilities/h4a.ts#L52) → [h4a.ts L13](../../engine/abilities/h4a.ts#L13) |
 
 </details>
 
@@ -3054,12 +3056,12 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 | <a id="e-caoXiu-bill"></a>`bill` | [h4b-cao-xiu.ts L7](../../engine/abilities/h4b-cao-xiu.ts#L7) | [h4b-cao-xiu.ts L25](../../engine/abilities/h4b-cao-xiu.ts#L25) [h4b-cao-xiu.ts L29](../../engine/abilities/h4b-cao-xiu.ts#L29) | [h4b-cao-xiu.ts L33](../../engine/abilities/h4b-cao-xiu.ts#L33-L34) | [曹休·倾袭](extension.md#s-msgs-3170-classic-sk-3174) 2 |
 | <a id="e-caoXiu-collect"></a>`collect` | [h4b-cao-xiu.ts L7](../../engine/abilities/h4b-cao-xiu.ts#L7) | [h4b-cao-xiu.ts L14](../../engine/abilities/h4b-cao-xiu.ts#L14) | [h4b-cao-xiu.ts L20](../../engine/abilities/h4b-cao-xiu.ts#L20-L32) | [曹休·倾袭](extension.md#s-msgs-3170-classic-sk-3174) 1 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 2 项</summary>
 
-```ts
-{ actor: number, hit: DamageEffect, seq: number, stage: "collect", cards: number[] }
-{ actor: number, hit: DamageEffect, seq: number, stage: "bill", cards: number[] | null }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [h4b-cao-xiu.ts L6](../../engine/abilities/h4b-cao-xiu.ts#L6) | `{ actor: number, hit: DamageEffect, seq: number, stage: "collect", cards: number[] }` | [h4b-cao-xiu.ts L14](../../engine/abilities/h4b-cao-xiu.ts#L14) [h4b-cao-xiu.ts L28](../../engine/abilities/h4b-cao-xiu.ts#L28) | — |
+| 2 | [h4b-cao-xiu.ts L6](../../engine/abilities/h4b-cao-xiu.ts#L6) | `{ actor: number, hit: DamageEffect, seq: number, stage: "bill", cards: number[] \| null }` | [h4b-cao-xiu.ts L25](../../engine/abilities/h4b-cao-xiu.ts#L25) [h4b-cao-xiu.ts L29](../../engine/abilities/h4b-cao-xiu.ts#L29) | — |
 
 </details>
 
@@ -3084,15 +3086,15 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 | <a id="e-han-supply"></a>`supply` | [h4b-han.ts L7](../../engine/abilities/h4b-han.ts#L7) | [h4b-han.ts L48](../../engine/abilities/h4b-han.ts#L48) | [h4b-han.ts L56](../../engine/abilities/h4b-han.ts#L56-L59) | [韩浩史涣·慎断](extension.md#s-msgs-2731-classic-sk-2746) 2 |
 | <a id="e-han-supplyAsk"></a>`supplyAsk` | [h4b-han.ts L6](../../engine/abilities/h4b-han.ts#L6) | [h4b-han.ts L17](../../engine/abilities/h4b-han.ts#L17) [h4b-han.ts L27](../../engine/abilities/h4b-han.ts#L27) | [h4b-han.ts L43](../../engine/abilities/h4b-han.ts#L43-L52) | [韩浩史涣·慎断](extension.md#s-msgs-2731-classic-sk-2746) 1 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 5 项</summary>
 
-```ts
-{ actor: number, stage: "supplyAsk", event: GameEvent }
-{ actor: number, stage: "skipSupply", card: number }
-{ actor: number, stage: "supply", event: GameEvent, card: number, target: number, seq: number }
-{ actor: number, stage: "raid", card: number, seq: number }
-{ actor: number, stage: "resolve", seq: number }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [h4b-han.ts L5](../../engine/abilities/h4b-han.ts#L5) | `{ actor: number, stage: "supplyAsk", event: GameEvent }` | [h4b-han.ts L17](../../engine/abilities/h4b-han.ts#L17) [h4b-han.ts L27](../../engine/abilities/h4b-han.ts#L27) | — |
+| 2 | [h4b-han.ts L5](../../engine/abilities/h4b-han.ts#L5) | `{ actor: number, stage: "skipSupply", card: number }` | [h4b-han.ts L49](../../engine/abilities/h4b-han.ts#L49) | — |
+| 3 | [h4b-han.ts L5](../../engine/abilities/h4b-han.ts#L5) | `{ actor: number, stage: "supply", event: GameEvent, card: number, target: number, seq: number }` | [h4b-han.ts L48](../../engine/abilities/h4b-han.ts#L48) | — |
+| 4 | [h4b-han.ts L5](../../engine/abilities/h4b-han.ts#L5) | `{ actor: number, stage: "raid", card: number, seq: number }` | [h4b-han.ts L34](../../engine/abilities/h4b-han.ts#L34) | — |
+| 5 | [h4b-han.ts L5](../../engine/abilities/h4b-han.ts#L5) | `{ actor: number, stage: "resolve", seq: number }` | [h4b-han.ts L61](../../engine/abilities/h4b-han.ts#L61) | — |
 
 </details>
 
@@ -3117,12 +3119,12 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 | --- | --- | --- | --- |
 | `choice` | `draw` `heal` | 进入结束阶段且未跳弃牌，弃牌记录至少两张且花色各异，瑰藻可摸 1，受伤可改为回复 1。确认时复核序号和条件，写本回合标记。 | [`h4c-sun-liu.sunLiuStep`](../../engine/abilities/h4c-sun-liu.ts#L22-L40) [`msgs-1532.mayGui`](../../engine/abilities/msgs-1532.ts#L21-L26) [`msgs-1532.guizao`](../../engine/abilities/msgs-1532.ts#L27-L34) |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 2 项</summary>
 
-```ts
-{ actor: number, stage: "gui", choice?: "draw" | "heal" | undefined }
-{ actor: number, stage: "discard", target: number, id?: number | undefined }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [h4c-sun-liu.ts L5](../../engine/abilities/h4c-sun-liu.ts#L5) | `{ actor: number, stage: "gui", choice?: "draw" \| "heal" \| undefined }` | [h4c-sun-liu.ts L20](../../engine/abilities/h4c-sun-liu.ts#L20) [h4c-sun-liu.ts L29](../../engine/abilities/h4c-sun-liu.ts#L29) [h4c-sun-liu.ts L30](../../engine/abilities/h4c-sun-liu.ts#L30) | — |
+| 2 | [h4c-sun-liu.ts L5](../../engine/abilities/h4c-sun-liu.ts#L5) | `{ actor: number, stage: "discard", target: number, id?: number \| undefined }` | [h4c-sun-liu.ts L11](../../engine/abilities/h4c-sun-liu.ts#L11) [h4c-sun-liu.ts L35](../../engine/abilities/h4c-sun-liu.ts#L35) | — |
 
 </details>
 
@@ -3146,14 +3148,14 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 | <a id="e-chen-draw"></a>`draw` | [h4b-chen.ts L7](../../engine/abilities/h4b-chen.ts#L7) | [h4b-chen.ts L34](../../engine/abilities/h4b-chen.ts#L34) [h4b-chen.ts L35](../../engine/abilities/h4b-chen.ts#L35) | [h4b-chen.ts L37](../../engine/abilities/h4b-chen.ts#L37) | [陈群·法恩](extension.md#s-msgs-3338-classic-sk-3340) 2 |
 | <a id="e-chen-pay"></a>`pay` | [h4b-chen.ts L6](../../engine/abilities/h4b-chen.ts#L6) | [h4b-chen.ts L12](../../engine/abilities/h4b-chen.ts#L12) | [h4b-chen.ts L26](../../engine/abilities/h4b-chen.ts#L26-L28) | [陈群·定品](extension.md#s-msgs-3338-classic-sk-3339) 2 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 4 项</summary>
 
-```ts
-{ actor: number, stage: "pay", card: number }
-{ actor: number, stage: "ding", card: number, target: number, seq: number }
-{ actor: number, stage: "aid", event: GameEvent }
-{ actor: number, stage: "draw", event: GameEvent, accept: boolean }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [h4b-chen.ts L5](../../engine/abilities/h4b-chen.ts#L5) | `{ actor: number, stage: "pay", card: number }` | [h4b-chen.ts L12](../../engine/abilities/h4b-chen.ts#L12) | — |
+| 2 | [h4b-chen.ts L5](../../engine/abilities/h4b-chen.ts#L5) | `{ actor: number, stage: "ding", card: number, target: number, seq: number }` | [h4b-chen.ts L28](../../engine/abilities/h4b-chen.ts#L28) | — |
+| 3 | [h4b-chen.ts L5](../../engine/abilities/h4b-chen.ts#L5) | `{ actor: number, stage: "aid", event: GameEvent }` | [h4b-chen.ts L20](../../engine/abilities/h4b-chen.ts#L20) | — |
+| 4 | [h4b-chen.ts L5](../../engine/abilities/h4b-chen.ts#L5) | `{ actor: number, stage: "draw", event: GameEvent, accept: boolean }` | [h4b-chen.ts L34](../../engine/abilities/h4b-chen.ts#L34) [h4b-chen.ts L35](../../engine/abilities/h4b-chen.ts#L35) | — |
 
 </details>
 
@@ -3176,12 +3178,12 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 | <a id="e-privateCompare-peer"></a>`peer` | [h2-yang-compare.ts L7](../../engine/abilities/h2-yang-compare.ts#L7) | [h2-yang-compare.ts L17](../../engine/abilities/h2-yang-compare.ts#L17) [h2-yang-compare.ts L31](../../engine/abilities/h2-yang-compare.ts#L31) | [处理 L29](../../engine/abilities/h2-yang-compare.ts#L29-L34) 目标已定且主人已密封首牌。第二次 seal 结算后清除待办，保存结果。非平点才安排胜者对败者造成伤害。 | [杨阜·扞难](extension.md#s-msgs-3664-classic-sk-3668) 2 |
 | <a id="e-privateCompare-target"></a>`target` | [h2-yang-compare.ts L7](../../engine/abilities/h2-yang-compare.ts#L7) | [h2-yang-compare.ts L13](../../engine/abilities/h2-yang-compare.ts#L13) | [h2-yang-compare.ts L22](../../engine/abilities/h2-yang-compare.ts#L22) | [杨阜·扞难](extension.md#s-msgs-3664-classic-sk-3668) 1 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 2 项</summary>
 
-```ts
-{ actor: number, stage: "target", target: number }
-{ actor: number, stage: "owner" | "peer", card: number }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [h2-yang-compare.ts L7](../../engine/abilities/h2-yang-compare.ts#L7) | `{ actor: number, stage: "target", target: number }` | [h2-yang-compare.ts L13](../../engine/abilities/h2-yang-compare.ts#L13) | — |
+| 2 | [h2-yang-compare.ts L7](../../engine/abilities/h2-yang-compare.ts#L7) | `{ actor: number, stage: "owner" \| "peer", card: number }` | [h2-yang-compare.ts L17](../../engine/abilities/h2-yang-compare.ts#L17) | — |
 
 </details>
 
@@ -3204,12 +3206,12 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 | <a id="e-qianCompare-peer"></a>`peer` | [h2-qian.ts L10](../../engine/abilities/h2-qian.ts#L10) | [h2-qian.ts L25](../../engine/abilities/h2-qian.ts#L25) [h2-qian.ts L37](../../engine/abilities/h2-qian.ts#L37) | [处理 L35](../../engine/abilities/h2-qian.ts#L35-L44) 目标已定且首牌已密封，第二次 seal 关闭待办。牵招胜则替换对应防护，平点或败则有可弃牌时随机弃一张。 | [牵招·势吓](extension.md#s-msgs-12848-classic-sk-12853) 2 |
 | <a id="e-qianCompare-target"></a>`target` | [h2-qian.ts L10](../../engine/abilities/h2-qian.ts#L10) | [h2-qian.ts L21](../../engine/abilities/h2-qian.ts#L21) | [h2-qian.ts L30](../../engine/abilities/h2-qian.ts#L30) | [牵招·势吓](extension.md#s-msgs-12848-classic-sk-12853) 1 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 2 项</summary>
 
-```ts
-{ actor: number, stage: "target", target: number }
-{ actor: number, stage: "owner" | "peer", card: number }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [h2-qian.ts L10](../../engine/abilities/h2-qian.ts#L10) | `{ actor: number, stage: "target", target: number }` | [h2-qian.ts L21](../../engine/abilities/h2-qian.ts#L21) | — |
+| 2 | [h2-qian.ts L10](../../engine/abilities/h2-qian.ts#L10) | `{ actor: number, stage: "owner" \| "peer", card: number }` | [h2-qian.ts L25](../../engine/abilities/h2-qian.ts#L25) | — |
 
 </details>
 
@@ -3226,11 +3228,11 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **技能步骤**　[牵招·镇抚](extension.md#s-msgs-12848-classic-sk-12854) 2
 - **前项索引**　[`phaseBody`](effects.md#e-phaseBody)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number, turn: number, target: number | null }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [h2-qian.ts L11](../../engine/abilities/h2-qian.ts#L11) | `{ actor: number, turn: number, target: number \| null }` | [h2-qian.ts L82](../../engine/abilities/h2-qian.ts#L82) | — |
 
 </details>
 
@@ -3247,11 +3249,11 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **技能步骤**　[杨阜·借兵](extension.md#s-msgs-3664-classic-sk-3667) 2
 - **前项索引**　[`afterDamage`](effects.md#e-afterDamage)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number, hit: YangHit, target: number | null }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [h2-yang-borrow.ts L12](../../engine/abilities/h2-yang-borrow.ts#L12) | `{ actor: number, hit: YangHit, target: number \| null }` | [h2-yang-borrow.ts L34](../../engine/abilities/h2-yang-borrow.ts#L34) | — |
 
 </details>
 
@@ -3274,13 +3276,13 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 | <a id="e-jieDai-pay"></a>`pay` | [h2-jie-dai.ts L7](../../engine/abilities/h2-jie-dai.ts#L7) | [h2-jie-dai.ts L27](../../engine/abilities/h2-jie-dai.ts#L27) | [h2-jie-dai.ts L30](../../engine/abilities/h2-jie-dai.ts#L30) | [界马岱·潜袭](extension.md#s-msgs-1556-classic-sk-4780) 2 |
 | <a id="e-jieDai-target"></a>`target` | [h2-jie-dai.ts L7](../../engine/abilities/h2-jie-dai.ts#L7) | [h2-jie-dai.ts L34](../../engine/abilities/h2-jie-dai.ts#L34) | [处理 L36](../../engine/abilities/h2-jie-dai.ts#L36) 使用支付后的距离重验所选角色，登记当回合颜色限制并清掉支付凭据。无候选时在 pay 内直接以空目标结束。 | [界马岱·潜袭](extension.md#s-msgs-1556-classic-sk-4780) 2 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 3 项</summary>
 
-```ts
-{ actor: number, stage: "offer", accept: boolean }
-{ actor: number, stage: "pay", card: number }
-{ actor: number, stage: "target", target: number }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [h2-jie-dai.ts L7](../../engine/abilities/h2-jie-dai.ts#L7) | `{ actor: number, stage: "offer", accept: boolean }` | [h2-jie-dai.ts L16](../../engine/abilities/h2-jie-dai.ts#L16) | — |
+| 2 | [h2-jie-dai.ts L7](../../engine/abilities/h2-jie-dai.ts#L7) | `{ actor: number, stage: "pay", card: number }` | [h2-jie-dai.ts L27](../../engine/abilities/h2-jie-dai.ts#L27) | — |
+| 3 | [h2-jie-dai.ts L7](../../engine/abilities/h2-jie-dai.ts#L7) | `{ actor: number, stage: "target", target: number }` | [h2-jie-dai.ts L34](../../engine/abilities/h2-jie-dai.ts#L34) | — |
 
 </details>
 
@@ -3304,14 +3306,14 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 | <a id="e-yue-pay"></a>`pay` | [h3-yue.ts L6](../../engine/abilities/h3-yue.ts#L6) | [h3-yue.ts L21](../../engine/abilities/h3-yue.ts#L21) | [h3-yue.ts L37](../../engine/abilities/h3-yue.ts#L37) | [乐进·骁果](extension.md#s-msgs-2224-classic-sk-2227) 1 |
 | <a id="e-yue-settle"></a>`settle` | [h3-yue.ts L6](../../engine/abilities/h3-yue.ts#L6) | [h3-yue.ts L28](../../engine/abilities/h3-yue.ts#L28) [h3-yue.ts L33](../../engine/abilities/h3-yue.ts#L33) | [h3-yue.ts L46](../../engine/abilities/h3-yue.ts#L46) | [乐进·骁果](extension.md#s-msgs-2224-classic-sk-2227) 2 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 4 项</summary>
 
-```ts
-{ source: number, target: number, stage: "pay", card: number | null }
-{ source: number, target: number, stage: "answer" }
-{ source: number, target: number, stage: "settle", card: number | null }
-{ source: number, target: number, stage: "draw", card: number }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [h3-yue.ts L5](../../engine/abilities/h3-yue.ts#L5) | `{ source: number, target: number, stage: "pay", card: number \| null }` | [h3-yue.ts L21](../../engine/abilities/h3-yue.ts#L21) | — |
+| 2 | [h3-yue.ts L5](../../engine/abilities/h3-yue.ts#L5) | `{ source: number, target: number, stage: "answer" }` | [h3-yue.ts L42](../../engine/abilities/h3-yue.ts#L42) | — |
+| 3 | [h3-yue.ts L5](../../engine/abilities/h3-yue.ts#L5) | `{ source: number, target: number, stage: "settle", card: number \| null }` | [h3-yue.ts L28](../../engine/abilities/h3-yue.ts#L28) [h3-yue.ts L33](../../engine/abilities/h3-yue.ts#L33) | — |
+| 4 | [h3-yue.ts L5](../../engine/abilities/h3-yue.ts#L5) | `{ source: number, target: number, stage: "draw", card: number }` | [h3-yue.ts L49](../../engine/abilities/h3-yue.ts#L49) | — |
 
 </details>
 
@@ -3328,11 +3330,11 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **技能步骤**　[界吴懿·奔袭](extension.md#s-msgs-12409-classic-sk-12410) 1
 - **前项索引**　[`raidPay`](effects.md#e-raidPay)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ card?: number | undefined, confirm?: boolean | undefined }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [raid-window.ts L11](../../engine/abilities/raid-window.ts#L11) | `{ card?: number \| undefined, confirm?: boolean \| undefined }` | [raid-window.ts L23](../../engine/abilities/raid-window.ts#L23) [raid-window.ts L24](../../engine/abilities/raid-window.ts#L24) [raid-window.ts L25](../../engine/abilities/raid-window.ts#L25) | — |
 
 </details>
 
@@ -3349,11 +3351,11 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **技能步骤**　[界吴懿·奔袭](extension.md#s-msgs-12409-classic-sk-12410) 3
 - **前项索引**　[`launch`](effects.md#e-launch) [`commitPlay`](effects.md#e-commitPlay) [`raidAim`](effects.md#e-raidAim)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ use: Use, choice?: Aim | undefined, open?: boolean | undefined }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [raid-window.ts L12](../../engine/abilities/raid-window.ts#L12) | `{ use: Use, choice?: Aim \| undefined, open?: boolean \| undefined }` | [raid-window.ts L83](../../engine/abilities/raid-window.ts#L83) [raid-window.ts L84](../../engine/abilities/raid-window.ts#L84) [use.ts L144](../../engine/use.ts#L144) | — |
 
 </details>
 
@@ -3369,11 +3371,11 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **构造**　[raid-window.ts L36](../../engine/abilities/raid-window.ts#L36)
 - **技能步骤**　[界吴懿·奔袭](extension.md#s-msgs-12409-classic-sk-12410) 2/4
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ seq: number }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [raid-window.ts L12](../../engine/abilities/raid-window.ts#L12) | `{ seq: number }` | [raid-window.ts L36](../../engine/abilities/raid-window.ts#L36) | — |
 
 </details>
 
@@ -3389,11 +3391,11 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **构造**　[loyalty-window.ts L21](../../engine/abilities/loyalty-window.ts#L21)
 - **技能步骤**　[界周仓·忠勇](extension.md#s-msgs-2973-classic-sk-4835) 1
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ card: number }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [loyalty-window.ts L9](../../engine/abilities/loyalty-window.ts#L9) | `{ card: number }` | [loyalty-window.ts L21](../../engine/abilities/loyalty-window.ts#L21) | — |
 
 </details>
 
@@ -3416,11 +3418,11 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 | <a id="e-loyalty-pass"></a>`pass` | [zhongyong.ts L14](../../engine/abilities/h2/zhongyong.ts#L14) | [loyalty-window.ts L61](../../engine/abilities/loyalty-window.ts#L61) | [zhongyong.ts L23](../../engine/abilities/h2/zhongyong.ts#L23) [zhongyong.ts L39](../../engine/abilities/h2/zhongyong.ts#L39) [zhongyong.ts L40](../../engine/abilities/h2/zhongyong.ts#L40) | [界周仓·忠勇](extension.md#s-msgs-2973-classic-sk-4835) 3 |
 | <a id="e-loyalty-take"></a>`take` | [zhongyong.ts L14](../../engine/abilities/h2/zhongyong.ts#L14) | [loyalty-window.ts L56](../../engine/abilities/loyalty-window.ts#L56) [loyalty-window.ts L59](../../engine/abilities/loyalty-window.ts#L59) | [zhongyong.ts L23](../../engine/abilities/h2/zhongyong.ts#L23) [zhongyong.ts L29](../../engine/abilities/h2/zhongyong.ts#L29) [zhongyong.ts L31](../../engine/abilities/h2/zhongyong.ts#L31) | [界周仓·忠勇](extension.md#s-msgs-2973-classic-sk-4835) 2 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ choice?: Choice | undefined }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [loyalty-window.ts L9](../../engine/abilities/loyalty-window.ts#L9) | `{ choice?: Choice \| undefined }` | [loyalty-window.ts L54](../../engine/abilities/loyalty-window.ts#L54) [loyalty-window.ts L56](../../engine/abilities/loyalty-window.ts#L56) [loyalty-window.ts L59](../../engine/abilities/loyalty-window.ts#L59) [loyalty-window.ts L61](../../engine/abilities/loyalty-window.ts#L61) [loyalty-window.ts L65](../../engine/abilities/loyalty-window.ts#L65) | — |
 
 </details>
 
@@ -3449,17 +3451,17 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 | <a id="e-pilot-reward"></a>`reward` | [pilot-windows.ts L18](../../engine/abilities/pilot-windows.ts#L18) | [pilot-windows.ts L87](../../engine/abilities/pilot-windows.ts#L87) | [pilot-windows.ts L90](../../engine/abilities/pilot-windows.ts#L90) | [羊祜·明伐](extension.md#s-msgs-3670-classic-sk-3674) 3 |
 | <a id="e-pilot-show"></a>`show` | [pilot-windows.ts L16](../../engine/abilities/pilot-windows.ts#L16) | [pilot-windows.ts L35](../../engine/abilities/pilot-windows.ts#L35) | [pilot-windows.ts L73](../../engine/abilities/pilot-windows.ts#L73-L75) | [羊祜·明伐](extension.md#s-msgs-3670-classic-sk-3674) 1 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 7 项</summary>
 
-```ts
-{ actor: number, stage: "jushou" | "jushouFlip" }
-{ actor: number, stage: "decline" }
-{ actor: number, stage: "show", card: number }
-{ actor: number, stage: "duel" | "muster", target: number }
-{ actor: number, stage: "answer", target: number, card: number }
-{ actor: number, stage: "arm", target: number, pending: Slot[], turn: number }
-{ actor: number, stage: "reward", reward: number, turn: number }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [pilot-windows.ts L19](../../engine/abilities/pilot-windows.ts#L19) | `{ actor: number, stage: "jushou" \| "jushouFlip" }` | [pilot-windows.ts L64](../../engine/abilities/pilot-windows.ts#L64) | [pilot-windows.ts L24](../../engine/abilities/pilot-windows.ts#L24) → [pilot-windows.ts L20](../../engine/abilities/pilot-windows.ts#L20) |
+| 2 | [pilot-windows.ts L19](../../engine/abilities/pilot-windows.ts#L19) | `{ actor: number, stage: "decline" }` | — | [pilot-windows.ts L46](../../engine/abilities/pilot-windows.ts#L46) → [pilot-windows.ts L20](../../engine/abilities/pilot-windows.ts#L20) |
+| 3 | [pilot-windows.ts L19](../../engine/abilities/pilot-windows.ts#L19) | `{ actor: number, stage: "show", card: number }` | — | [pilot-windows.ts L35](../../engine/abilities/pilot-windows.ts#L35) → [pilot-windows.ts L20](../../engine/abilities/pilot-windows.ts#L20) |
+| 4 | [pilot-windows.ts L19](../../engine/abilities/pilot-windows.ts#L19) | `{ actor: number, stage: "duel" \| "muster", target: number }` | — | [pilot-windows.ts L43](../../engine/abilities/pilot-windows.ts#L43) → [pilot-windows.ts L20](../../engine/abilities/pilot-windows.ts#L20)、[pilot-windows.ts L56](../../engine/abilities/pilot-windows.ts#L56) → [pilot-windows.ts L20](../../engine/abilities/pilot-windows.ts#L20) |
+| 5 | [pilot-windows.ts L19](../../engine/abilities/pilot-windows.ts#L19) | `{ actor: number, stage: "answer", target: number, card: number }` | — | [pilot-windows.ts L80](../../engine/abilities/pilot-windows.ts#L80) → [pilot-windows.ts L20](../../engine/abilities/pilot-windows.ts#L20) |
+| 6 | [pilot-windows.ts L19](../../engine/abilities/pilot-windows.ts#L19) | `{ actor: number, stage: "arm", target: number, pending: Slot[], turn: number }` | — | [pilot-windows.ts L95](../../engine/abilities/pilot-windows.ts#L95) → [pilot-windows.ts L20](../../engine/abilities/pilot-windows.ts#L20)、[pilot-windows.ts L102](../../engine/abilities/pilot-windows.ts#L102) → [pilot-windows.ts L20](../../engine/abilities/pilot-windows.ts#L20) |
+| 7 | [pilot-windows.ts L19](../../engine/abilities/pilot-windows.ts#L19) | `{ actor: number, stage: "reward", reward: number, turn: number }` | — | [pilot-windows.ts L87](../../engine/abilities/pilot-windows.ts#L87) → [pilot-windows.ts L20](../../engine/abilities/pilot-windows.ts#L20) |
 
 </details>
 
@@ -3486,13 +3488,13 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 | --- | --- | --- | --- |
 | `plan` | `draw` `raid` | 谋弈攻守同策不获奖励，异策按攻方选择摸 2 或在有合法牌时取一张手牌或装备。已施加的非锁定技失效及该杀不能出闪仍生效。 | [`h207.resolveH207`](../../engine/abilities/h207.ts#L56-L81) [`msgs-3521.pickTieqi`](../../engine/abilities/msgs-3521.ts#L92-L108) [`msgs-3521.tieqiLoot`](../../engine/abilities/msgs-3521.ts#L81-L87) [`msgs-3521.takeTieqi`](../../engine/abilities/msgs-3521.ts#L109-L115) |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 3 项</summary>
 
-```ts
-{ stage: "offer", use: Use, accept: boolean }
-{ stage: "plan", actor: number, plan: "draw" | "raid" }
-{ stage: "loot", card: number | null }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [h207.ts L10](../../engine/abilities/h207.ts#L10) | `{ stage: "offer", use: Use, accept: boolean }` | [h207.ts L40](../../engine/abilities/h207.ts#L40) | — |
+| 2 | [h207.ts L10](../../engine/abilities/h207.ts#L10) | `{ stage: "plan", actor: number, plan: "draw" \| "raid" }` | [h207.ts L53](../../engine/abilities/h207.ts#L53) | — |
+| 3 | [h207.ts L10](../../engine/abilities/h207.ts#L10) | `{ stage: "loot", card: number \| null }` | [h207.ts L79](../../engine/abilities/h207.ts#L79) | — |
 
 </details>
 
@@ -3515,11 +3517,11 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 | <a id="e-sun-patient"></a>`patient` | [model.ts L292](../../engine/model.ts#L292) | [h108a.ts L153](../../engine/abilities/h108a.ts#L153) [h108a.ts L155](../../engine/abilities/h108a.ts#L155) | [处理 L161](../../engine/abilities/h108a.ts#L161-L165) 消耗 aid 询问后由 award 令当前回合座摸 2。仅实际增加手牌时将该座去重写入返乡记录。 | [SP孙尚香·良助](extension.md#s-msgs-3004-classic-sk-3641) 2 |
 | <a id="e-sun-self"></a>`self` | [model.ts L292](../../engine/model.ts#L292) | [h108a.ts L153](../../engine/abilities/h108a.ts#L153) [h108a.ts L155](../../engine/abilities/h108a.ts#L155) | [处理 L161](../../engine/abilities/h108a.ts#L161-L165) 消耗 aid 询问后由 award 令技能主人摸 1，不登记返乡候选。 | [SP孙尚香·良助](extension.md#s-msgs-3004-classic-sk-3641) 2 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ choice: "draw" | "self" | "pass" | "patient" }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L292](../../engine/model.ts#L292) | `{ choice: "draw" \| "self" \| "pass" \| "patient" }` | [h108a.ts L153](../../engine/abilities/h108a.ts#L153) | — |
 
 </details>
 
@@ -3543,13 +3545,13 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 | <a id="e-lc-feng"></a>`feng` | [li-cheng.ts L7](../../engine/abilities/li-cheng.ts#L7) | [li-cheng.ts L21](../../engine/abilities/li-cheng.ts#L21) [li-cheng.ts L68](../../engine/abilities/li-cheng.ts#L68) [li-cheng.ts L69](../../engine/abilities/li-cheng.ts#L69) [li-cheng.ts L70](../../engine/abilities/li-cheng.ts#L70) | [li-cheng.ts L59](../../engine/abilities/li-cheng.ts#L59) [li-cheng.ts L60](../../engine/abilities/li-cheng.ts#L60) [li-cheng.ts L61](../../engine/abilities/li-cheng.ts#L61) [li-cheng.ts L63](../../engine/abilities/li-cheng.ts#L63) [li-cheng.ts L71](../../engine/abilities/li-cheng.ts#L71) | [李通·推锋](extension.md#s-msgs-3990-classic-sk-3991) 1 |
 | <a id="e-lc-set"></a>`set` | [li-cheng.ts L8](../../engine/abilities/li-cheng.ts#L8) | [li-cheng.ts L31](../../engine/abilities/li-cheng.ts#L31) [li-cheng.ts L32](../../engine/abilities/li-cheng.ts#L32) [li-cheng.ts L51](../../engine/abilities/li-cheng.ts#L51) [li-cheng.ts L52](../../engine/abilities/li-cheng.ts#L52) | [li-cheng.ts L44](../../engine/abilities/li-cheng.ts#L44) | [程昱·设伏](extension.md#s-msgs-3998-classic-sk-3999) 1 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 3 项</summary>
 
-```ts
-{ actor: number, step: "feng" | "ben", cards: number[], done?: boolean | undefined, pass?: boolean | undefined }
-{ actor: number, step: "cancel", accept: boolean }
-{ actor: number, step: "set", name?: string | undefined, card?: number | undefined }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [li-cheng.ts L9](../../engine/abilities/li-cheng.ts#L9) | `{ actor: number, step: "feng" \| "ben", cards: number[], done?: boolean \| undefined, pass?: boolean \| undefined }` | [li-cheng.ts L21](../../engine/abilities/li-cheng.ts#L21) [li-cheng.ts L22](../../engine/abilities/li-cheng.ts#L22) [li-cheng.ts L70](../../engine/abilities/li-cheng.ts#L70) | [li-cheng.ts L68](../../engine/abilities/li-cheng.ts#L68) → [li-cheng.ts L11](../../engine/abilities/li-cheng.ts#L11)、[li-cheng.ts L69](../../engine/abilities/li-cheng.ts#L69) → [li-cheng.ts L11](../../engine/abilities/li-cheng.ts#L11) |
+| 2 | [li-cheng.ts L9](../../engine/abilities/li-cheng.ts#L9) | `{ actor: number, step: "cancel", accept: boolean }` | — | [li-cheng.ts L38](../../engine/abilities/li-cheng.ts#L38) → [li-cheng.ts L11](../../engine/abilities/li-cheng.ts#L11)、[li-cheng.ts L39](../../engine/abilities/li-cheng.ts#L39) → [li-cheng.ts L11](../../engine/abilities/li-cheng.ts#L11) |
+| 3 | [li-cheng.ts L9](../../engine/abilities/li-cheng.ts#L9) | `{ actor: number, step: "set", name?: string \| undefined, card?: number \| undefined }` | — | [li-cheng.ts L31](../../engine/abilities/li-cheng.ts#L31) → [li-cheng.ts L11](../../engine/abilities/li-cheng.ts#L11)、[li-cheng.ts L32](../../engine/abilities/li-cheng.ts#L32) → [li-cheng.ts L11](../../engine/abilities/li-cheng.ts#L11)、[li-cheng.ts L51](../../engine/abilities/li-cheng.ts#L51) → [li-cheng.ts L11](../../engine/abilities/li-cheng.ts#L11)、[li-cheng.ts L52](../../engine/abilities/li-cheng.ts#L52) → [li-cheng.ts L11](../../engine/abilities/li-cheng.ts#L11) |
 
 </details>
 
@@ -3585,18 +3587,18 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 | --- | --- | --- | --- |
 | `family` | `基本` `装备` `锦囊` | 鸡肋对当回合伤害来源按所选类别限制手牌的使用、响应及本人弃牌，延时归锦囊。逐实体检查，空材料、已安装装备及被他人取牌不受限。 | [`xi-yang.xyStep`](../../engine/abilities/xi-yang.ts#L47-L119) [`msgs-4084.jilei`](../../engine/abilities/msgs-4084.ts#L43-L57) [`msgs-4084.jileiBlocked`](../../engine/abilities/msgs-4084.ts#L61-L65) |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 8 项</summary>
 
-```ts
-{ actor: number, stage: "open" | "outcome" }
-{ actor: number, stage: "choose", target: number }
-{ actor: number, stage: "mirror" | "askPlan" | "askBan", event: GameEvent }
-{ actor: number, stage: "judge", event: GameEvent, accept: boolean }
-{ actor: number, stage: "finish", target: number, card: number | null }
-{ actor: number, stage: "envy", card: number }
-{ actor: number, stage: "askTrick" | "avoid", use: Use }
-{ actor: number, stage: "ban", event: GameEvent, family: BanFamily | null }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [xi-yang.ts L9](../../engine/abilities/xi-yang.ts#L9) | `{ actor: number, stage: "open" \| "outcome" }` | [xi-yang.ts L20](../../engine/abilities/xi-yang.ts#L20) [xi-yang.ts L39](../../engine/abilities/xi-yang.ts#L39) | — |
+| 2 | [xi-yang.ts L9](../../engine/abilities/xi-yang.ts#L9) | `{ actor: number, stage: "choose", target: number }` | [xi-yang.ts L52](../../engine/abilities/xi-yang.ts#L52) | — |
+| 3 | [xi-yang.ts L9](../../engine/abilities/xi-yang.ts#L9) | `{ actor: number, stage: "mirror" \| "askPlan" \| "askBan", event: GameEvent }` | [xi-yang.ts L25](../../engine/abilities/xi-yang.ts#L25) [xi-yang.ts L30](../../engine/abilities/xi-yang.ts#L30) [xi-yang.ts L32](../../engine/abilities/xi-yang.ts#L32) | — |
+| 4 | [xi-yang.ts L9](../../engine/abilities/xi-yang.ts#L9) | `{ actor: number, stage: "judge", event: GameEvent, accept: boolean }` | [xi-yang.ts L59](../../engine/abilities/xi-yang.ts#L59) [xi-yang.ts L60](../../engine/abilities/xi-yang.ts#L60) | — |
+| 5 | [xi-yang.ts L9](../../engine/abilities/xi-yang.ts#L9) | `{ actor: number, stage: "finish", target: number, card: number \| null }` | [xi-yang.ts L75](../../engine/abilities/xi-yang.ts#L75) | — |
+| 6 | [xi-yang.ts L9](../../engine/abilities/xi-yang.ts#L9) | `{ actor: number, stage: "envy", card: number }` | [xi-yang.ts L44](../../engine/abilities/xi-yang.ts#L44) | — |
+| 7 | [xi-yang.ts L9](../../engine/abilities/xi-yang.ts#L9) | `{ actor: number, stage: "askTrick" \| "avoid", use: Use }` | [xi-yang.ts L36](../../engine/abilities/xi-yang.ts#L36) [xi-yang.ts L102](../../engine/abilities/xi-yang.ts#L102) | — |
+| 8 | [xi-yang.ts L9](../../engine/abilities/xi-yang.ts#L9) | `{ actor: number, stage: "ban", event: GameEvent, family: BanFamily \| null }` | [xi-yang.ts L111](../../engine/abilities/xi-yang.ts#L111) [xi-yang.ts L112](../../engine/abilities/xi-yang.ts#L112) | — |
 
 </details>
 
@@ -3612,11 +3614,11 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **构造**　[msgs-2828.ts L105](../../engine/abilities/msgs-2828.ts#L105)
 - **技能步骤**　[毛玠·秉清](extension.md#s-msgs-2828-classic-sk-2829) 1/2/3
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ id: number, choice?: Choice | null | undefined }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [msgs-2828.ts L100](../../engine/abilities/msgs-2828.ts#L100) | `{ id: number, choice?: Choice \| null \| undefined }` | [msgs-2828.ts L105](../../engine/abilities/msgs-2828.ts#L105) [msgs-2828.ts L129](../../engine/abilities/msgs-2828.ts#L129) [msgs-2828.ts L132](../../engine/abilities/msgs-2828.ts#L132) | — |
 
 </details>
 
@@ -3640,13 +3642,13 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 | <a id="e-deng-return"></a>`return` | [deng.ts L11](../../engine/abilities/deng.ts#L11) | [deng.ts L46](../../engine/abilities/deng.ts#L46) | [处理 L34](../../engine/abilities/deng.ts#L34-L46) 急盟从 pending 读出 return 类型。邓芝按取牌后体力与可交牌数的较小值交还，选足才由 answerB 校验并交付。 | [邓芝·急盟](extension.md#s-msgs-2797-classic-sk-2833) 2 |
 | <a id="e-deng-reveal"></a>`reveal` | [deng.ts L10](../../engine/abilities/deng.ts#L10) | [deng.ts L22](../../engine/abilities/deng.ts#L22) | [deng.ts L33](../../engine/abilities/deng.ts#L33) | [邓芝·率言](extension.md#s-msgs-2797-classic-sk-2834) 1 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 3 项</summary>
 
-```ts
-{ stage: "pact", target: number, card: number | null }
-{ stage: "reveal", target: number }
-{ stage: "return" | "give", ids: number[] }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [deng.ts L8](../../engine/abilities/deng.ts#L8) | `{ stage: "pact", target: number, card: number \| null }` | [deng.ts L24](../../engine/abilities/deng.ts#L24) | — |
+| 2 | [deng.ts L8](../../engine/abilities/deng.ts#L8) | `{ stage: "reveal", target: number }` | [deng.ts L22](../../engine/abilities/deng.ts#L22) | — |
+| 3 | [deng.ts L8](../../engine/abilities/deng.ts#L8) | `{ stage: "return" \| "give", ids: number[] }` | [deng.ts L46](../../engine/abilities/deng.ts#L46) | — |
 
 </details>
 
@@ -3680,14 +3682,14 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 | <a id="e-dz-store"></a>`store` | [du-zhong.ts L10](../../engine/abilities/du-zhong.ts#L10) | [du-zhong.ts L95](../../engine/abilities/du-zhong.ts#L95) | [du-zhong.ts L99](../../engine/abilities/du-zhong.ts#L99) | [钟会·权计](extension.md#s-msgs-263-classic-sk-264) 2 |
 | <a id="e-dz-take"></a>`take` | [du-zhong.ts L8](../../engine/abilities/du-zhong.ts#L8) | [du-zhong.ts L62](../../engine/abilities/du-zhong.ts#L62) | [du-zhong.ts L65](../../engine/abilities/du-zhong.ts#L65-L71) [du-zhong.ts L68](../../engine/abilities/du-zhong.ts#L68) [du-zhong.ts L69](../../engine/abilities/du-zhong.ts#L69) | [杜畿·安东](extension.md#s-msgs-3776-classic-sk-3777) 2 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 4 项</summary>
 
-```ts
-{ stage: "answer" | "reward" | "take" | "inspect" | "prevent", hit: DamageEffect, card?: number | undefined }
-{ stage: "play" | "prepare" | "draw" | "heal" | "post", actor: number, target?: number | undefined }
-{ stage: "store" | "quan" | "drawOne", actor: number, seq: number, point: number, card?: number | undefined }
-{ stage: "expel", actor: number, card: number, target: number }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [du-zhong.ts L7](../../engine/abilities/du-zhong.ts#L7) | `{ stage: "answer" \| "reward" \| "take" \| "inspect" \| "prevent", hit: DamageEffect, card?: number \| undefined }` | [du-zhong.ts L22](../../engine/abilities/du-zhong.ts#L22) [du-zhong.ts L34](../../engine/abilities/du-zhong.ts#L34) [du-zhong.ts L54](../../engine/abilities/du-zhong.ts#L54) [du-zhong.ts L55](../../engine/abilities/du-zhong.ts#L55) [du-zhong.ts L62](../../engine/abilities/du-zhong.ts#L62) [du-zhong.ts L82](../../engine/abilities/du-zhong.ts#L82) | — |
+| 2 | [du-zhong.ts L7](../../engine/abilities/du-zhong.ts#L7) | `{ stage: "play" \| "prepare" \| "draw" \| "heal" \| "post", actor: number, target?: number \| undefined }` | [du-zhong.ts L16](../../engine/abilities/du-zhong.ts#L16) [du-zhong.ts L75](../../engine/abilities/du-zhong.ts#L75) [du-zhong.ts L103](../../engine/abilities/du-zhong.ts#L103) [du-zhong.ts L104](../../engine/abilities/du-zhong.ts#L104) | — |
+| 3 | [du-zhong.ts L7](../../engine/abilities/du-zhong.ts#L7) | `{ stage: "store" \| "quan" \| "drawOne", actor: number, seq: number, point: number, card?: number \| undefined }` | [du-zhong.ts L31](../../engine/abilities/du-zhong.ts#L31) [du-zhong.ts L89](../../engine/abilities/du-zhong.ts#L89) [du-zhong.ts L95](../../engine/abilities/du-zhong.ts#L95) | — |
+| 4 | [du-zhong.ts L7](../../engine/abilities/du-zhong.ts#L7) | `{ stage: "expel", actor: number, card: number, target: number }` | [du-zhong.ts L41](../../engine/abilities/du-zhong.ts#L41) | — |
 
 </details>
 
@@ -3704,11 +3706,11 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **技能步骤**　[SP庞德·决死](extension.md#s-msgs-2200-classic-sk-2202) 1/2
 - **前项索引**　[`deathChoice`](effects.md#e-deathChoice)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number, cost: number, target?: number | undefined, paid?: boolean | undefined, reply?: number | undefined }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [pang-pilot.ts L9](../../engine/abilities/pang-pilot.ts#L9) | `{ actor: number, cost: number, target?: number \| undefined, paid?: boolean \| undefined, reply?: number \| undefined }` | [pang-pilot.ts L20](../../engine/abilities/pang-pilot.ts#L20) [pang-pilot.ts L29](../../engine/abilities/pang-pilot.ts#L29) [pang-pilot.ts L33](../../engine/abilities/pang-pilot.ts#L33) [pang-pilot.ts L38](../../engine/abilities/pang-pilot.ts#L38) | — |
 
 </details>
 
@@ -3734,15 +3736,15 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 | <a id="e-guo-use"></a>`use` | [guo-pilot.ts L10](../../engine/abilities/guo-pilot.ts#L10) | [guo-pilot.ts L58](../../engine/abilities/guo-pilot.ts#L58) [guo-pilot.ts L59](../../engine/abilities/guo-pilot.ts#L59) | [guo-pilot.ts L62](../../engine/abilities/guo-pilot.ts#L62) | [谋郭攸之·忠纯](extension.md#s-msgs-17464-classic-sk-17498) 3 |
 | <a id="e-guo-view"></a>`view` | [guo-pilot.ts L9](../../engine/abilities/guo-pilot.ts#L9) | [guo-pilot.ts L18](../../engine/abilities/guo-pilot.ts#L18) | [guo-pilot.ts L40](../../engine/abilities/guo-pilot.ts#L40-L43) | [谋郭攸之·裨阙](extension.md#s-msgs-17464-classic-sk-17496) 1 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 5 项</summary>
 
-```ts
-{ stage: "view", target: number }
-{ stage: "gift" | "send", ids: number[] }
-{ stage: "refill", yes: boolean }
-{ stage: "return", card: number | null }
-{ stage: "use", action: Action | null }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [guo-pilot.ts L8](../../engine/abilities/guo-pilot.ts#L8) | `{ stage: "view", target: number }` | [guo-pilot.ts L18](../../engine/abilities/guo-pilot.ts#L18) | — |
+| 2 | [guo-pilot.ts L8](../../engine/abilities/guo-pilot.ts#L8) | `{ stage: "gift" \| "send", ids: number[] }` | [guo-pilot.ts L25](../../engine/abilities/guo-pilot.ts#L25) [guo-pilot.ts L26](../../engine/abilities/guo-pilot.ts#L26) [guo-pilot.ts L27](../../engine/abilities/guo-pilot.ts#L27) | — |
+| 3 | [guo-pilot.ts L8](../../engine/abilities/guo-pilot.ts#L8) | `{ stage: "refill", yes: boolean }` | [guo-pilot.ts L49](../../engine/abilities/guo-pilot.ts#L49) | — |
+| 4 | [guo-pilot.ts L8](../../engine/abilities/guo-pilot.ts#L8) | `{ stage: "return", card: number \| null }` | [guo-pilot.ts L34](../../engine/abilities/guo-pilot.ts#L34) [guo-pilot.ts L35](../../engine/abilities/guo-pilot.ts#L35) | — |
+| 5 | [guo-pilot.ts L8](../../engine/abilities/guo-pilot.ts#L8) | `{ stage: "use", action: Action \| null }` | [guo-pilot.ts L58](../../engine/abilities/guo-pilot.ts#L58) [guo-pilot.ts L59](../../engine/abilities/guo-pilot.ts#L59) | — |
 
 </details>
 
@@ -3765,12 +3767,12 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 | <a id="e-sima-confirm"></a>`confirm` | [sima-pilot.ts L8](../../engine/abilities/sima-pilot.ts#L8) | [sima-pilot.ts L38](../../engine/abilities/sima-pilot.ts#L38) | [sima-pilot.ts L25](../../engine/abilities/sima-pilot.ts#L25) | [司马朗·去疾](extension.md#s-msgs-3602-classic-sk-3610) 2 |
 | <a id="e-sima-select"></a>`select` | [sima-pilot.ts L8](../../engine/abilities/sima-pilot.ts#L8) | [sima-pilot.ts L16](../../engine/abilities/sima-pilot.ts#L16) | [处理 L29](../../engine/abilities/sima-pilot.ts#L29-L39) 去疾校验事件序号与可选牌，先选满已损体力张牌，再选一至已损体力名伤者。可放弃，确认前不支付。 | [司马朗·去疾](extension.md#s-msgs-3602-classic-sk-3610) 1 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 2 项</summary>
 
-```ts
-{ actor: number, seq: number, stage: "accept" }
-{ actor: number, seq: number, stage: "select" | "confirm", cards: number[], targets: number[] }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [sima-pilot.ts L6](../../engine/abilities/sima-pilot.ts#L6) | `{ actor: number, seq: number, stage: "accept" }` | [sima-pilot.ts L13](../../engine/abilities/sima-pilot.ts#L13) | — |
+| 2 | [sima-pilot.ts L6](../../engine/abilities/sima-pilot.ts#L6) | `{ actor: number, seq: number, stage: "select" \| "confirm", cards: number[], targets: number[] }` | [sima-pilot.ts L16](../../engine/abilities/sima-pilot.ts#L16) [sima-pilot.ts L33](../../engine/abilities/sima-pilot.ts#L33) [sima-pilot.ts L37](../../engine/abilities/sima-pilot.ts#L37) [sima-pilot.ts L38](../../engine/abilities/sima-pilot.ts#L38) | — |
 
 </details>
 
@@ -3794,14 +3796,14 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 | <a id="e-cai-pay"></a>`pay` | [cai-pilot.ts L7](../../engine/abilities/cai-pilot.ts#L7) | [cai-pilot.ts L36](../../engine/abilities/cai-pilot.ts#L36) [cai-pilot.ts L47](../../engine/abilities/cai-pilot.ts#L47) | [cai-pilot.ts L39](../../engine/abilities/cai-pilot.ts#L39-L50) | [SP蔡文姬·陈情](extension.md#s-msgs-3807-classic-sk-3808) 2 |
 | <a id="e-cai-recall"></a>`recall` | [cai-pilot.ts L7](../../engine/abilities/cai-pilot.ts#L7) | [cai-pilot.ts L68](../../engine/abilities/cai-pilot.ts#L68) [game.ts L266](../../engine/game.ts#L266) | [cai-pilot.ts L51](../../engine/abilities/cai-pilot.ts#L51-L61) | [SP蔡文姬·默识](extension.md#s-msgs-3807-classic-sk-3809) 2/3 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 4 项</summary>
 
-```ts
-{ stage: "choose", helper: number | null }
-{ stage: "pay", cards: number[] }
-{ stage: "recall" }
-{ stage: "commit", action: Action }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [cai-pilot.ts L6](../../engine/abilities/cai-pilot.ts#L6) | `{ stage: "choose", helper: number \| null }` | [cai-pilot.ts L26](../../engine/abilities/cai-pilot.ts#L26) [cai-pilot.ts L27](../../engine/abilities/cai-pilot.ts#L27) | — |
+| 2 | [cai-pilot.ts L6](../../engine/abilities/cai-pilot.ts#L6) | `{ stage: "pay", cards: number[] }` | [cai-pilot.ts L36](../../engine/abilities/cai-pilot.ts#L36) [cai-pilot.ts L47](../../engine/abilities/cai-pilot.ts#L47) | — |
+| 3 | [cai-pilot.ts L6](../../engine/abilities/cai-pilot.ts#L6) | `{ stage: "recall" }` | [cai-pilot.ts L68](../../engine/abilities/cai-pilot.ts#L68) [game.ts L266](../../engine/game.ts#L266) | — |
+| 4 | [cai-pilot.ts L6](../../engine/abilities/cai-pilot.ts#L6) | `{ stage: "commit", action: Action }` | [cai-pilot.ts L57](../../engine/abilities/cai-pilot.ts#L57) | — |
 
 </details>
 
@@ -3826,14 +3828,14 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 | <a id="e-cao-select"></a>`select` | [cao-pilot.ts L10](../../engine/abilities/cao-pilot.ts#L10) | [cao-pilot.ts L35](../../engine/abilities/cao-pilot.ts#L35) | [cao-pilot.ts L46](../../engine/abilities/cao-pilot.ts#L46-L52) | [SP曹仁·励战](extension.md#s-msgs-3833-classic-sk-3848) 1 |
 | <a id="e-cao-slash"></a>`slash` | [cao-pilot.ts L9](../../engine/abilities/cao-pilot.ts#L9) | [cao-pilot.ts L30](../../engine/abilities/cao-pilot.ts#L30) | [cao-pilot.ts L43](../../engine/abilities/cao-pilot.ts#L43-L45) | [SP曹仁·伪溃](extension.md#s-msgs-3833-classic-sk-3845) 3 |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 4 项</summary>
 
-```ts
-{ actor: number, stage: "pay", target: number }
-{ actor: number, stage: "slash" }
-{ actor: number, stage: "discard", card: number }
-{ actor: number, stage: "select" | "confirm", targets: number[] }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [cao-pilot.ts L8](../../engine/abilities/cao-pilot.ts#L8) | `{ actor: number, stage: "pay", target: number }` | [cao-pilot.ts L20](../../engine/abilities/cao-pilot.ts#L20) | — |
+| 2 | [cao-pilot.ts L8](../../engine/abilities/cao-pilot.ts#L8) | `{ actor: number, stage: "slash" }` | [cao-pilot.ts L30](../../engine/abilities/cao-pilot.ts#L30) | — |
+| 3 | [cao-pilot.ts L8](../../engine/abilities/cao-pilot.ts#L8) | `{ actor: number, stage: "discard", card: number }` | [cao-pilot.ts L31](../../engine/abilities/cao-pilot.ts#L31) | — |
+| 4 | [cao-pilot.ts L8](../../engine/abilities/cao-pilot.ts#L8) | `{ actor: number, stage: "select" \| "confirm", targets: number[] }` | [cao-pilot.ts L35](../../engine/abilities/cao-pilot.ts#L35) [cao-pilot.ts L48](../../engine/abilities/cao-pilot.ts#L48) [cao-pilot.ts L49](../../engine/abilities/cao-pilot.ts#L49) [cao-pilot.ts L50](../../engine/abilities/cao-pilot.ts#L50) | — |
 
 </details>
 
@@ -3856,11 +3858,11 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 | `reply` | `反抗` `归顺` | 目标密答。反抗转伤害与摸牌，归顺遇镇压则交换，遇安抚有两张手牌或装备就交两张，否则登记跳过下一次摸牌阶段。 | [`rong.resolveRong`](../../engine/abilities/rong.ts#L41-L69) [`wurong.wurong`](../../engine/abilities/h2/wurong.ts#L15-L40) |
 | `take` | `hand` | 镇压且归顺时 hand 为随机手牌，另有数字实体指定装备或判定牌。 | [`rong.resolveRong`](../../engine/abilities/rong.ts#L41-L69) [`wurong.wurong`](../../engine/abilities/h2/wurong.ts#L15-L40) |
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number, target: number, order?: "镇压" | "安抚" | undefined, reply?: "反抗" | "归顺" | undefined, take?: number | "hand" | undefined }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [rong.ts L10](../../engine/abilities/rong.ts#L10) | `{ actor: number, target: number, order?: "镇压" \| "安抚" \| undefined, reply?: "反抗" \| "归顺" \| undefined, take?: number \| "hand" \| undefined }` | [rong.ts L35](../../engine/abilities/rong.ts#L35) [rong.ts L46](../../engine/abilities/rong.ts#L46) [rong.ts L47](../../engine/abilities/rong.ts#L47) [rong.ts L50](../../engine/abilities/rong.ts#L50) [rong.ts L51](../../engine/abilities/rong.ts#L51) [rong.ts L55](../../engine/abilities/rong.ts#L55) [rong.ts L57](../../engine/abilities/rong.ts#L57) | — |
 
 </details>
 
@@ -3876,11 +3878,11 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **构造**　[msgs-4367.ts L102](../../engine/abilities/msgs-4367.ts#L102)
 - **技能步骤**　[裴秀·爵制](extension.md#s-msgs-4367-classic-sk-4368) 2
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number, cards: number[] }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L304](../../engine/model.ts#L304) | `{ actor: number, cards: number[] }` | [msgs-4367.ts L102](../../engine/abilities/msgs-4367.ts#L102) | — |
 
 </details>
 
@@ -3896,11 +3898,11 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **构造**　[msgs-4743.ts L72](../../engine/abilities/msgs-4743.ts#L72)
 - **技能步骤**　[王濬·筑舰](extension.md#s-msgs-4743-classic-sk-4744) 2、[王濬·断索](extension.md#s-msgs-4743-classic-sk-4745) 1
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number, name: string, targets: number[] }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [model.ts L305](../../engine/model.ts#L305) | `{ actor: number, name: string, targets: number[] }` | [msgs-4743.ts L72](../../engine/abilities/msgs-4743.ts#L72) | — |
 
 </details>
 
@@ -3917,11 +3919,11 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **牌、模式与操作**　`换牌`
 - **前项索引**　[`redraw`](effects.md#e-redraw)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number, agreed?: boolean | undefined }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [types.ts L48](../../engine/contest/types.ts#L48) | `{ actor: number, agreed?: boolean \| undefined }` | [events.ts L258](../../engine/contest/events.ts#L258) [opening.ts L157](../../engine/contest/opening.ts#L157) | — |
 
 </details>
 
@@ -3937,11 +3939,11 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **构造**　[verdict.ts L119](../../engine/contest/verdict.ts#L119) [verdict.ts L121](../../engine/contest/verdict.ts#L121)
 - **牌、模式与操作**　`同伴阵亡`
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number, amount: number, recover: boolean }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [types.ts L49](../../engine/contest/types.ts#L49) | `{ actor: number, amount: number, recover: boolean }` | [verdict.ts L119](../../engine/contest/verdict.ts#L119) [verdict.ts L121](../../engine/contest/verdict.ts#L121) | — |
 
 </details>
 
@@ -3958,11 +3960,11 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **牌、模式与操作**　`飞扬`
 - **前项索引**　[`clearDelay`](effects.md#e-clearDelay)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number, cards: number[] }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [types.ts L50](../../engine/contest/types.ts#L50) | `{ actor: number, cards: number[] }` | [events.ts L93](../../engine/contest/events.ts#L93) [events.ts L283](../../engine/contest/events.ts#L283) | — |
 
 </details>
 
@@ -3979,11 +3981,11 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **牌、模式与操作**　`烽火`
 - **前项索引**　[`mission`](effects.md#e-mission)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number, choices?: string[] | undefined, refreshed?: boolean | undefined }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [types.ts L51](../../engine/contest/types.ts#L51) | `{ actor: number, choices?: string[] \| undefined, refreshed?: boolean \| undefined }` | [events.ts L156](../../engine/contest/events.ts#L156) [events.ts L298](../../engine/contest/events.ts#L298) | — |
 
 </details>
 
@@ -4000,11 +4002,11 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **牌、模式与操作**　`烽火`
 - **前项索引**　[`mission`](effects.md#e-mission)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number, name: string }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [types.ts L52](../../engine/contest/types.ts#L52) | `{ actor: number, name: string }` | [events.ts L297](../../engine/contest/events.ts#L297) | — |
 
 </details>
 
@@ -4021,11 +4023,11 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **牌、模式与操作**　`查探`
 - **前项索引**　[`recon`](effects.md#e-recon)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number, target: number, agreed?: boolean | undefined }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [types.ts L53](../../engine/contest/types.ts#L53) | `{ actor: number, target: number, agreed?: boolean \| undefined }` | [events.ts L163](../../engine/contest/events.ts#L163) [events.ts L320](../../engine/contest/events.ts#L320) | — |
 
 </details>
 
@@ -4042,11 +4044,11 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **牌、模式与操作**　`行军`
 - **前项索引**　[`march`](effects.md#e-march)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number, cell?: number | undefined }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [types.ts L54](../../engine/contest/types.ts#L54) | `{ actor: number, cell?: number \| undefined }` | [events.ts L199](../../engine/contest/events.ts#L199) [events.ts L346](../../engine/contest/events.ts#L346) | — |
 
 </details>
 
@@ -4062,11 +4064,11 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **构造**　[events.ts L90](../../engine/contest/events.ts#L90) [events.ts L172](../../engine/contest/events.ts#L172) [verdict.ts L118](../../engine/contest/verdict.ts#L118)
 - **牌、模式与操作**　`亮明主公`
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [types.ts L55](../../engine/contest/types.ts#L55) | `{ actor: number }` | [events.ts L90](../../engine/contest/events.ts#L90) [events.ts L172](../../engine/contest/events.ts#L172) [verdict.ts L118](../../engine/contest/verdict.ts#L118) | — |
 
 </details>
 
@@ -4082,11 +4084,11 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **构造**　[events.ts L205](../../engine/contest/events.ts#L205)
 - **牌、模式与操作**　`协力`
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number, target: number, card?: number | undefined }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [types.ts L56](../../engine/contest/types.ts#L56) | `{ actor: number, target: number, card?: number \| undefined }` | [events.ts L205](../../engine/contest/events.ts#L205) | — |
 
 </details>
 
@@ -4103,11 +4105,11 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **牌、模式与操作**　`强易`
 - **前项索引**　[`trade`](effects.md#e-trade)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number, target?: number | undefined, count?: number | undefined, taken?: number | undefined, returns?: number[] | undefined }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [types.ts L57](../../engine/contest/types.ts#L57) | `{ actor: number, target?: number \| undefined, count?: number \| undefined, taken?: number \| undefined, returns?: number[] \| undefined }` | [events.ts L200](../../engine/contest/events.ts#L200) [events.ts L222](../../engine/contest/events.ts#L222) [events.ts L232](../../engine/contest/events.ts#L232) [events.ts L239](../../engine/contest/events.ts#L239) | — |
 
 </details>
 
@@ -4124,11 +4126,11 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **牌、模式与操作**　`守契`
 - **前项索引**　[`applyDamage`](effects.md#e-applyDamage)
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [types.ts L58](../../engine/contest/types.ts#L58) | `{ actor: number }` | [events.ts L120](../../engine/contest/events.ts#L120) | — |
 
 </details>
 
@@ -4144,10 +4146,10 @@ window 区分夺锐、受伤、拼点胜和决斗胜。choice 提交废栏或恢
 - **构造**　[events.ts L201](../../engine/contest/events.ts#L201)
 - **牌、模式与操作**　`蓄锐`
 
-<details><summary>参数结构（省略 kind）</summary>
+<details><summary>参数结构与精确构造 · 1 项</summary>
 
-```ts
-{ actor: number }
-```
+| 序号 | 声明 | 参数（省略 kind） | 直接构造 | 实参 → 工厂 |
+| --- | --- | --- | --- | --- |
+| 1 | [types.ts L59](../../engine/contest/types.ts#L59) | `{ actor: number }` | [events.ts L201](../../engine/contest/events.ts#L201) | — |
 
 </details>

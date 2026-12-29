@@ -13,10 +13,13 @@ import {axes} from "./data/axes.mjs";
 import {indirect} from "./data/indirect.mjs";
 import {shared} from "./data/shared.mjs";
 import {modes} from "./data/modes.mjs";
+import {baseDifferences} from "./data/base-differences.mjs";
+import {extensionDifferences} from "./data/extension-differences.mjs";
+import {reference} from "./reference.mjs";
 import {origins} from "./data/origins.mjs";
 import {registry,installedRules,same,unique} from "./registry.mjs";
 
-export const definitions = {skills,effectGroups,cardPaths,capabilities,language,operations,queries,timings,axes,modes,origins,indirect,shared};
+export const definitions = {skills,effectGroups,cardPaths,capabilities,language,operations,queries,timings,axes,modes,origins,indirect,shared,baseDifferences,extensionDifferences};
 const list = s => s==="-" ? [] : s.split(" ");
 const distinct = xs => [...new Set(xs)];
 const count = (xs,predicate) => xs.filter(predicate).length;
@@ -136,6 +139,13 @@ export function build(scan, data=definitions) {
       read:use(r.read,fields,id+" read",true),write:use(r.write,fields,id+" write",true),
       capabilities:distinct(steps.flatMap(step=>step.capabilities)),effects:refs,steps};
   });
+  for(const pool of ["base","extension"]){
+    for(const [id,source,detail] of data[pool+"Differences"]){
+      const item=rows.find(s=>s.id===id);
+      assert(item && item.pool===pool && !item.boundary,"Invalid boundary "+id);
+      item.boundary={sources:locations(source,id+" boundary"),detail:required(detail,id+" boundary")};
+    }
+  }
   for (const g of grants)locations(g.sources.join(" "),g.via);
   for (const s of suppressions)assert(expected.has(s.from)&&expected.has(s.to),"Unknown suppression");
   const runtime=new Set(rows.map(s=>s.runtimeKey));
@@ -189,6 +199,12 @@ export function build(scan, data=definitions) {
   const effects=entries.map(([group,kind,caps,links,detail])=>{
     const {dispatch,producers,shapes,field,cases}=scan.effects[kind];
     assert(dispatch && producers.length && shapes.length,"Incomplete dispatch or producer for "+kind);
+    for (const [i,shape] of shapes.entries()) {
+      assert(shape.sites.length,"Missing typed constructor for "+kind+" shape "+(i+1));
+      for(const site of shape.sites) {
+        assert(site.role==="direct"||site.role==="factory"&&site.factory,"Invalid shape site "+kind);
+      }
+    }
     const branches=(cases??[]).map(value=>{
       const sites=[...scan.effects[kind].selectorSites[value]],ref=kind+"."+value;
       if (bodySites.has(ref))sites.push(bodySite(ref,dispatch));
@@ -262,15 +278,20 @@ export function build(scan, data=definitions) {
   }));
   const product=r=>r.pool==="base"||r.pool==="extension";
   const productSkills=rows.filter(product);
+  const shapes=effects.flatMap(e=>e.shapes);
   const totals={productVersions:count(heroes,product),base:count(heroes,h=>h.pool==="base"),
     extension:count(heroes,h=>h.pool==="extension"),productPrinted:count(productSkills,r=>!r.acquired),
     productAcquired:count(productSkills,r=>r.acquired),productSkills:productSkills.length,
     productSteps:productSkills.reduce((n,r)=>n+r.steps.length,0),skills:rows.length,steps:steps.length,
     grants:grants.length,capabilities:capabilities.length,effects:kinds.length,
+    shapes:shapes.length,directShapes:count(shapes,s=>s.sites.some(x=>x.role==="direct")),
+    factoryShapes:count(shapes,s=>s.sites.some(x=>x.role==="factory")),
     scheduler:count(effects,e=>e.dispatch.fn==="advance"),resolver:count(effects,e=>e.dispatch.fn==="resolveEffect"),
     cases:cases.length,indirect:data.indirect.length,shared:data.shared.length,axes:extra.length,origins:origins.length,cards:pack.length,faces:distinct(pack.map(c=>c.name)).length,
     modes:modes.length,plans:plans.size,queries:queries.length,timings:timings.length};
-  return {schema:1,totals,sourceHash:digest(scan.source),source:scan.source,symbols,
+  const map={schema:1,totals,sourceHash:digest(scan.source),source:scan.source,symbols,
     heroes,skills:rows,origins,grants,suppressions,locked,forbidden,checks:scan.checks,
     effects,capabilities,cards,pack,modes,plans:contests,rules,language,timings,queries,byEffect,byCapability};
+  map.reference=reference(map);
+  return map;
 }

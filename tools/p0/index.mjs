@@ -23,15 +23,16 @@ const requireMatch=(items,key)=>{
 
 export function lookup(map,kind,key) {
   assert(key,"Missing lookup key");
-  const exact=s=>s.id===key||s.runtimeKey===key||s.name===key||s.id.endsWith("/"+key);
+  const draftId=map.reference.skills.find(s=>s.skillKey===key)?.id;
+  const exact=s=>s.id===draftId||s.id===key||s.runtimeKey===key||s.name===key||s.id.endsWith("/"+key);
   const source=names=>Object.fromEntries([...new Set(names)].map(x=>[x,map.symbols[x]]));
   const skill=id=>{
     const item=map.skills.find(s=>s.id===id);
     const origins=map.origins.filter(o=>o.skill===item.id);
-    return {...item,origins,rules:map.rules.filter(r=>r.skill===id),
+    return {...item,origins,reference:map.reference.skills.find(s=>s.id===id),rules:map.rules.filter(r=>r.skill===id),
       grants:map.grants.filter(g=>g.from===id||g.to===id),
       suppressions:map.suppressions.filter(g=>g.from===id||g.to===id),
-      locations:source([...item.steps,...origins].flatMap(s=>s.sources)),
+      locations:source([...item.steps,...origins,item.boundary].filter(Boolean).flatMap(s=>s.sources)),
       tests:map.evidence?.bySkill[id]};
   };
   const steps=uses=>uses.map(({skill,step,dormant})=>{

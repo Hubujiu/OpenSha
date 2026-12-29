@@ -14,6 +14,10 @@
 
 初始持有者 毛玠 `msgs-2828-classic` · 运行键 `msgs-2828-classic/sk-2829` · 宿主 · [定向用例](tests.md#t-msgs-2828-classic-sk-2829)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-2828-classic-sk-2829)
+
+**主线实现边界**　仅单张实体材料贡献花色。结算回到原使用序号时按届时的累计花色数给出选项，嵌套用牌可能改变外层奖励。 [`msgs-2828.recordBingqing`](../../engine/abilities/msgs-2828.ts#L37-L51) [`msgs-2828.bingqingChoices`](../../engine/abilities/msgs-2828.ts#L53-L74) [`msgs-2828.finishBingqing`](../../engine/abilities/msgs-2828.ts#L77-L96)
+
 - **时机**　本人出牌阶段提交使用时记花色，整张牌结算返回时询问
 - **条件**　明置、存活、未被压制，非判定使用。恰好一个实体材料，取持有人 printed 花色。新阶段重置，重复花色不入栈。
 - **费用与次数**　可放弃。弃牌分支弃目标的一张，首种花色没有收益。
@@ -39,6 +43,8 @@
 
 初始持有者 糜竺 `msgs-2762-classic` · 运行键 `msgs-2762-classic/sk-2772` · 宿主 · [定向用例](tests.md#t-msgs-2762-classic-sk-2772)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-2762-classic-sk-2772)
+
 - **时机**　本人出牌阶段主动
 - **条件**　有其他存活者，未用，手牌与装备中存在可赠送且实体点数和为 13 的非空子集。
 - **费用与次数**　所选牌全部交给目标，选牌与选人均可放弃。
@@ -60,6 +66,8 @@
 ## 糜竺 · 巨贾　`msgs-2762-classic/sk-2773`
 
 初始持有者 糜竺 `msgs-2762-classic` · 运行键 `msgs-2762-classic/sk-2773` · 宿主 · [定向用例](tests.md#t-msgs-2762-classic-sk-2773)
+
+[草稿 #229 的绑定](reference.md#ref-msgs-2762-classic-sk-2773)
 
 - **时机**　身份局初次进入 begin，常规发牌已结束且回合号仍为 0。另在计算手牌上限时生效。
 - **条件**　初始摸牌要求精确版糜竺且 has 巨贾。非训练桌手牌上限直接按版本判定。
@@ -83,6 +91,10 @@
 ## 马忠 · 抚蛮　`msgs-3986-classic/sk-3987`
 
 初始持有者 马忠 `msgs-3986-classic` · 运行键 `msgs-3986-classic/sk-3987` · 宿主 · [定向用例](tests.md#t-msgs-3986-classic-sk-3987)
+
+[草稿 #229 的绑定](reference.md#ref-msgs-3986-classic-sk-3987)
+
+**主线实现边界**　接收者首次失去赠牌即消耗追踪。只有该次离手进入处理区且存在同实体、未转换的用牌记录才奖摸，转交后再拿回也不会恢复资格。 [`ma-gift.giftMenu`](../../engine/abilities/ma-gift.ts#L25-L41) [`ma-gift.fumanUse`](../../engine/abilities/ma-gift.ts#L44-L59) [`ma-gift.fumanEnd`](../../engine/abilities/ma-gift.ts#L60-L64)
 
 - **时机**　出牌阶段赠杀，随后按实体离手与用牌事件结算
 - **条件**　身份局本人存活明置，有可赠的单体杀手牌。每回合每名接收者一次。
@@ -108,6 +120,8 @@
 
 初始持有者 界郭嘉 `msgs-2048-classic` · 运行键 `msgs-2048-classic/sk-3570` · 宿主 · [定向用例](tests.md#t-msgs-2048-classic-sk-3570)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-2048-classic-sk-3570)
+
 - **时机**　自己最终判定牌生效后，戏志才分支之后、初始天妒之前
 - **条件**　界郭嘉持有该精确技能，牌仍在处理区且尚无同牌 gain 待执行。
 - **费用与次数**　可放弃。
@@ -129,6 +143,8 @@
 ## 界郭嘉 · 遗计　`msgs-2048-classic/sk-3572`
 
 初始持有者 界郭嘉 `msgs-2048-classic` · 运行键 `msgs-2048-classic/sk-3572` · 宿主 · [定向用例](tests.md#t-msgs-2048-classic-sk-3572)
+
+[草稿 #229 的绑定](reference.md#ref-msgs-2048-classic-sk-3572)
 
 - **时机**　受伤后，按实际伤害点数开窗
 - **条件**　明置存活的界郭嘉，实际点数为 1 到 255 的整数。
@@ -154,6 +170,10 @@
 
 初始持有者 界典韦 `msgs-1065-classic` · 运行键 `msgs-1065-classic/sk-4656` · 宿主 · [定向用例](tests.md#t-msgs-1065-classic-sk-4656)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-1065-classic-sk-4656)
+
+**主线实现边界**　按每种代价分别试算支付后的攻击范围。若只有已装备的武器能让目标进入范围，不能以弃掉该武器为代价选择该目标。 [`h4-pilot.assault`](../../engine/abilities/h4-pilot.ts#L37-L47) [`rules.threatens`](../../engine/rules.ts#L206-L214) [`rules.attackRange`](../../engine/rules.ts#L111-L117)
+
 - **时机**　本人出牌阶段主动
 - **条件**　每个其他存活目标限一次。按每种代价重新计算支付后的攻击范围，不设两次总上限。
 - **费用与次数**　流失 1 点体力，或弃一张手牌区或装备区的武器。可取消。
@@ -176,6 +196,8 @@
 ## 界荀彧 · 驱虎　`msgs-2153-classic/sk-4658`
 
 初始持有者 界荀彧 `msgs-2153-classic` · 运行键 `msgs-2153-classic/sk-4658` · 宿主 · [定向用例](tests.md#t-msgs-2153-classic-sk-4658)
+
+[草稿 #229 的绑定](reference.md#ref-msgs-2153-classic-sk-4658)
 
 - **时机**　本人出牌阶段主动，限一次
 - **条件**　本人和对方均有手牌，对方体力严格更高，存活且无谦节。
@@ -201,6 +223,8 @@
 
 初始持有者 界荀彧 `msgs-2153-classic` · 运行键 `msgs-2153-classic/sk-4660` · 宿主 · [定向用例](tests.md#t-msgs-2153-classic-sk-4660)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-2153-classic-sk-4660)
+
 - **时机**　实际受伤后，每一点一次
 - **条件**　身份局明置存活，按 1 至 255 的实际伤害点数初始化。
 - **费用与次数**　每点可单独放弃。
@@ -225,6 +249,8 @@
 
 初始持有者 蒯越蒯良 `msgs-3101-classic` · 运行键 `msgs-3101-classic/sk-3102` · 宿主 · [定向用例](tests.md#t-msgs-3101-classic-sk-3102)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-3101-classic-sk-3102)
+
 - **时机**　其他角色使用牌对自己执行 beginTarget
 - **条件**　拥有者明置存活，u.actor 非自己且此目标续体尚未 advised。
 - **费用与次数**　可放弃。
@@ -246,6 +272,10 @@
 ## 蒯越蒯良 · 审时　`msgs-3101-classic/sk-3103`
 
 初始持有者 蒯越蒯良 `msgs-3101-classic` · 运行键 `msgs-3101-classic/sk-3103` · 宿主 · [定向用例](tests.md#t-msgs-3101-classic-sk-3103)
+
+[草稿 #229 的绑定](reference.md#ref-msgs-3101-classic-sk-3103)
+
+**主线实现边界**　阳面先按全场计算最多手牌，再排除本人，独占最多时无目标。阴面须先有可赠牌才可看牌，收尾还要求接收者存活且原牌仍在其手牌或装备区。 [`kuai-binding.counselTargets`](../../engine/abilities/kuai-binding.ts#L21-L23) [`kuai.h4b2Damage`](../../engine/abilities/kuai.ts#L52-L55) [`kuai.h4b2Move`](../../engine/abilities/kuai.ts#L56-L65) [`kuai.h4b2Step`](../../engine/abilities/kuai.ts#L66-L116)
 
 - **时机**　阳为自己出牌阶段主动，阴为受到其他角色实际伤害后，回合收尾复查赠牌
 - **条件**　初始阳。阳未写本回合技能键，阴要求非空且存活的其他来源。两面均须有可赠的手牌或装备。
@@ -274,6 +304,8 @@
 
 初始持有者 SP孙尚香 `msgs-3004-classic` · 运行键 `msgs-3004-classic/sk-3641` · 宿主 · [定向用例](tests.md#t-msgs-3004-classic-sk-3641)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-3004-classic-sk-3641)
+
 - **时机**　当前回合角色在其出牌阶段实际回复体力后
 - **条件**　精确绑定的 SP 孙尚香存活明置、尚未觉醒，无同类待答。最后 heal 序号新于 cursor，回复量正且与体力账本末项相符。
 - **费用与次数**　自己摸一、回复者摸二、放弃三选一。
@@ -296,6 +328,8 @@
 ## SP孙尚香 · 返乡　`msgs-3004-classic/sk-3642`
 
 初始持有者 SP孙尚香 `msgs-3004-classic` · 运行键 `msgs-3004-classic/sk-3642` · 宿主 · [定向用例](tests.md#t-msgs-3004-classic-sk-3642)
+
+[草稿 #229 的绑定](reference.md#ref-msgs-3004-classic-sk-3642)
 
 **授予**　[SP孙尚香·枭姬](extension.md#s-msgs-3004-classic-sk-3007)
 
@@ -321,6 +355,10 @@
 
 初始持有者 邓芝 `msgs-2797-classic` · 运行键 `msgs-2797-classic/sk-2833` · 宿主 · [定向用例](tests.md#t-msgs-2797-classic-sk-2833)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-2797-classic-sk-2833)
+
+**主线实现边界**　先取牌再计算回赠数量，取到的牌也能交还。体力值高于可赠牌数时只交可赠数量，数量为零则不开回赠窗口。 [`h108b.pactB`](../../engine/abilities/h108b.ts#L124-L139) [`h108b.answerB`](../../engine/abilities/h108b.ts#L92-L120)
+
 - **时机**　自己出牌阶段开始，phaseBody 入栈后
 - **条件**　身份局邓芝，匹配当前阶段事件、序号及绑定。阶段内未用，目标有可取的手牌或装备。
 - **费用与次数**　可放弃。取牌后必须交还 min(当前体力, 自己可赠牌数) 张。
@@ -343,6 +381,8 @@
 
 初始持有者 邓芝 `msgs-2797-classic` · 运行键 `msgs-2797-classic/sk-2834` · 宿主 · [定向用例](tests.md#t-msgs-2797-classic-sk-2834)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-2797-classic-sk-2834)
+
 - **时机**　自己未跳过的弃牌阶段入口
 - **条件**　至少两张手牌，其他存活者有手牌或装备，执行时核对可赠性、当前阶段事件与未使用记录。
 - **费用与次数**　可放弃，启动后公开全部手牌。
@@ -364,6 +404,8 @@
 ## 赵统赵广 · 翊赞　`msgs-2468-classic/sk-2469`
 
 初始持有者 赵统赵广 `msgs-2468-classic` · 运行键 `msgs-2468-classic/sk-2469` · 宿主 · [定向用例](tests.md#t-msgs-2468-classic-sk-2469)
+
+[草稿 #229 的绑定](reference.md#ref-msgs-2468-classic-sk-2469)
 
 - **时机**　生成主动、打出及救援材料，提交带 via 的合法动作时计数
 - **条件**　精确绑定赵统赵广、未死明置且 gate 通过，未被 lockedHand 锁定。仅选本局有定义的基本牌名。
@@ -388,6 +430,8 @@
 
 初始持有者 赵统赵广 `msgs-2468-classic` · 运行键 `msgs-2468-classic/sk-2470` · 宿主 · [定向用例](tests.md#t-msgs-2468-classic-sk-2470)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-2468-classic-sk-2470)
+
 - **时机**　本人未跳过的准备阶段入口
 - **条件**　精确绑定，有匹配的阶段事件和当前序号，无待答，未觉醒且翊赞 uses≥3。
 - **费用与次数**　强制一次，不扣体力或上限。
@@ -409,6 +453,8 @@
 ## 吴班 · 进讨　`msgs-13406-classic/sk-13408`
 
 初始持有者 吴班 `msgs-13406-classic` · 运行键 `msgs-13406-classic/sk-13408` · 规则表与宿主 [#134081](rules.md#r-134081) [#134082](rules.md#r-134082) [#134083](rules.md#r-134083) [#134084](rules.md#r-134084) · [定向用例](tests.md#t-msgs-13406-classic-sk-13408)
+
+[草稿 #229 的绑定](reference.md#ref-msgs-13406-classic-sk-13408)
 
 - **时机**　杀范围与次数查询，及本人出牌阶段每次单体杀提交
 - **条件**　范围和次数由技能订阅且 owner=actor 控制。原生部分另查身份局精确版本、初始键、存活明置、当前座及 play。
@@ -433,6 +479,10 @@
 ## 界吴懿 · 奔袭　`msgs-12409-classic/sk-12410`
 
 初始持有者 界吴懿 `msgs-12409-classic` · 运行键 `msgs-12409-classic/sk-12410` · 宿主 · [定向用例](tests.md#t-msgs-12409-classic-sk-12410)
+
+[草稿 #229 的绑定](reference.md#ref-msgs-12409-classic-sk-12410)
+
+**主线实现边界**　首张符合类别的用牌即占用机会。除摸牌和回复效果专门枚举外，原目标为空时不生成追加目标，仍会按该牌的伤害记录结算奖励。 [`raid-window.captureRaid`](../../engine/abilities/raid-window.ts#L31-L51) [`benxi.extend`](../../engine/abilities/h2/benxi.ts#L35-L50) [`benxi.finish`](../../engine/abilities/h2/benxi.ts#L51-L56) [`damage.damage`](../../engine/damage.ts#L82-L163)
 
 - **时机**　本人出牌阶段开始支付，本阶段首张基本牌或普通锦囊提交与收尾
 - **条件**　明置存活的界吴懿有手牌或装备，支付按 openingRevision 与当前回合复核。
@@ -459,6 +509,8 @@
 
 初始持有者 谋郭攸之 `msgs-17464-classic` · 运行键 `msgs-17464-classic/sk-17496` · 宿主 · [定向用例](tests.md#t-msgs-17464-classic-sk-17496)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-17464-classic-sk-17496)
+
 - **时机**　本人出牌阶段主动
 - **条件**　有其他存活者，明置可发动且无重叠的裨阙或忠纯待答。playId 未用。
 - **费用与次数**　查看前可取消。提交查看即耗次，之后可以不交牌。
@@ -482,6 +534,10 @@
 
 初始持有者 谋郭攸之 `msgs-17464-classic` · 运行键 `msgs-17464-classic/sk-17498` · 宿主 · [定向用例](tests.md#t-msgs-17464-classic-sk-17498)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-17464-classic-sk-17498)
+
+**主线实现边界**　只登记本回合座发出的 discard 事件。被他人以 take 弃置的实体不入选，返牌后的即时使用也排除转换和复合材料。 [`msgs-17464.recordGuoDiscard`](../../engine/abilities/msgs-17464.ts#L96-L102) [`zones.emit`](../../engine/zones.ts#L36-L54) [`msgs-17464.zhongchunUses`](../../engine/abilities/msgs-17464.ts#L131-L136)
+
 - **时机**　登记当回合弃置，任一角色结束阶段主体询问
 - **条件**　当前回合座仍存活，结束阶段未跳过。持有者能发动，弃牌有本回合 discard 事实且仍在弃牌堆。
 - **费用与次数**　可不归还，拒绝也消费本次机会。收牌者可不使用。
@@ -504,6 +560,8 @@
 ## 界周仓 · 忠勇　`msgs-2973-classic/sk-4835`
 
 初始持有者 界周仓 `msgs-2973-classic` · 运行键 `msgs-2973-classic/sk-4835` · 宿主 · [定向用例](tests.md#t-msgs-2973-classic-sk-4835)
+
+[草稿 #229 的绑定](reference.md#ref-msgs-2973-classic-sk-4835)
 
 - **时机**　本人出牌阶段单体杀提交、目标确认与响应跟踪，原材料收束前结算
 - **条件**　精确拥有者，按轮次和待结算杀的栈顶凭据复核。处理区的杀、未离开过弃牌堆的响应闪才可回收。
@@ -531,6 +589,10 @@
 ## 羊祜 · 明伐　`msgs-3670-classic/sk-3674`
 
 初始持有者 羊祜 `msgs-3670-classic` · 运行键 `msgs-3670-classic/sk-3674` · 宿主 · [定向用例](tests.md#t-msgs-3670-classic-sk-3674)
+
+[草稿 #229 的绑定](reference.md#ref-msgs-3670-classic-sk-3674)
+
+**主线实现边界**　点数加成只在明伐自身的拼点函数中计算，封顶 13。获胜检索用加成前的点数减一，原点数为 1 时无检索。其他拼点入口没有通用加点钩子。 [`msgs-3670.compare`](../../engine/abilities/msgs-3670.ts#L58-L86) [`msgs-3670.boosted`](../../engine/abilities/msgs-3670.ts#L54) [`msgs-3670.reward`](../../engine/abilities/msgs-3670.ts#L89-L94)
 
 - **时机**　结束阶段展示，下一自身回合首次出牌阶段拼点
 - **条件**　身份局已绑定羊祜，展示牌仍为本人所持，due 与 opened 符合当前回合和事件序号。
@@ -560,6 +622,8 @@
 
 初始持有者 羊祜 `msgs-3670-classic` · 运行键 `msgs-3670-classic/sk-3676` · 宿主 · [定向用例](tests.md#t-msgs-3670-classic-sk-3676)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-3670-classic-sk-3676)
+
 - **时机**　本人出牌阶段主动，限定一次
 - **条件**　羊祜拥有该技能且未 spent。菜单要求目标装备数少于五，提交再查实际可用空槽。
 - **费用与次数**　选人可取消，确认即永久耗用，即使牌堆无匹配也消耗。
@@ -581,6 +645,10 @@
 ## 李通 · 推锋　`msgs-3990-classic/sk-3991`
 
 初始持有者 李通 `msgs-3990-classic` · 运行键 `msgs-3990-classic/sk-3991` · 宿主 · [定向用例](tests.md#t-msgs-3990-classic-sk-3991)
+
+[草稿 #229 的绑定](reference.md#ref-msgs-3990-classic-sk-3991)
+
+**主线实现边界**　一笔多点伤害只开一次选牌窗口，整组数量以实际伤害为上限。一次确认或放弃后该帧关闭，各点之间没有独立的结算与再选择。 [`msgs-3990.options3990`](../../engine/abilities/msgs-3990.ts#L19-L25) [`msgs-3990.tuifeng`](../../engine/abilities/msgs-3990.ts#L28-L43)
 
 - **时机**　无 reaction 的 afterDamage 出栈前，及自己准备阶段主体出栈前
 - **条件**　身份局李通有效，伤害大于零且有手牌或装备，当前帧未写 lcDone。释放时附牌非空。
@@ -606,6 +674,10 @@
 
 初始持有者 程昱 `msgs-3998-classic` · 运行键 `msgs-3998-classic/sk-3999` · 宿主 · [定向用例](tests.md#t-msgs-3998-classic-sk-3999)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-3998-classic-sk-3999)
+
+**主线实现边界**　现有伏兵的同名记录不能重复设置。触发要求最新事件为 play，响应链中的无懈可击即使进入用牌时机，写入的仍是 respond，无法按此入口引爆。 [`msgs-3998.ambushNames`](../../engine/abilities/msgs-3998.ts#L31-L38) [`msgs-3998.match3998`](../../engine/abilities/msgs-3998.ts#L53-L60) [`responses.answer`](../../engine/responses.ts#L72-L122) [`responses.resolveReply`](../../engine/responses.ts#L124-L175)
+
 - **时机**　自己的结束阶段主体前，及回合外他人出牌后、指向具体目标前
 - **条件**　结束时有手牌或装备且阶段帧未处理。引爆要求最后事件为他人 play，使用时序仍在栈上，序号未放过且有效牌名命中尚在附牌区的伏兵。
 - **费用与次数**　埋伏时从牌库定义中选未记录的非装备牌名，再扣一张手牌或装备。两步及引爆均可放弃。
@@ -630,6 +702,10 @@
 
 初始持有者 程昱 `msgs-3998-classic` · 运行键 `msgs-3998-classic/sk-4000` · 宿主 · [定向用例](tests.md#t-msgs-3998-classic-sk-4000)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-3998-classic-sk-4000)
+
+**主线实现边界**　摸牌上限按补牌后的手牌总数计算。本人 3 张、来源 8 张时只补 2 张。材料中的五张上限是限制摸取量还是持有量，仍需裁定。 [`msgs-3998.choices4000`](../../engine/abilities/msgs-3998.ts#L81-L92) [`msgs-3998.benyu`](../../engine/abilities/msgs-3998.ts#L93-L107)
+
 - **时机**　afterDamage 基础帧出栈前，每次伤害询问一次
 - **条件**　有效程昱受正伤，来源存在且存活，帧无 reaction 和 lcDone。X 为来源手牌数，H 为自己手牌数。
 - **费用与次数**　可放弃。反击需弃至少 X+1 张可自弃手牌。
@@ -653,6 +729,8 @@
 
 初始持有者 戏志才 `msgs-3956-classic` · 运行键 `msgs-3956-classic/sk-3962` · 宿主 · [定向用例](tests.md#t-msgs-3956-classic-sk-3962)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-3956-classic-sk-3962)
+
 - **时机**　自己的判定牌生效后，settle 已在栈中
 - **条件**　身份局戏志才有此技能。最后一条 trace 的时点、座位和牌完全匹配，牌在处理区，栈上没有同牌 gain。
 - **费用与次数**　可放弃，无额外费用。
@@ -674,6 +752,8 @@
 ## 戏志才 · 先辅　`msgs-3956-classic/sk-3963`
 
 初始持有者 戏志才 `msgs-3956-classic` · 运行键 `msgs-3956-classic/sk-3963` · 宿主 · [定向用例](tests.md#t-msgs-3956-classic-sk-3963)
+
+[草稿 #229 的绑定](reference.md#ref-msgs-3956-classic-sk-3963)
 
 - **时机**　第一回合准备阶段入口绑定，此后被绑定者实际受伤或回复
 - **条件**　未绑定时找首个持有者。同步时持有者仍有效，事件与本回合实际记录相符，事件序号尚未处理。
@@ -698,6 +778,8 @@
 ## 戏志才 · 筹策　`msgs-3956-classic/sk-3964`
 
 初始持有者 戏志才 `msgs-3956-classic` · 运行键 `msgs-3956-classic/sk-3964` · 宿主 · [定向用例](tests.md#t-msgs-3956-classic-sk-3964)
+
+[草稿 #229 的绑定](reference.md#ref-msgs-3956-classic-sk-3964)
 
 - **时机**　自己实际受伤，每点一个窗口，救援后复查
 - **条件**　有效戏志才且已建立先辅关联，无进行中 plan。匹配本回合伤害事件，已处理点数小于实际伤害量。
@@ -725,6 +807,8 @@
 
 初始持有者 杨修 `msgs-4084-classic` · 运行键 `msgs-4084-classic/sk-4085` · 宿主 · [定向用例](tests.md#t-msgs-4084-classic-sk-4085)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-4084-classic-sk-4085)
+
 - **时机**　成为目标后，逐个目标的 time 时点 5
 - **条件**　自己是锦囊目标，非判定，原 chosen 去重后至少两人且含自己。栈内尚有 actor、card、target、as 匹配的 target。
 - **费用与次数**　可放弃。
@@ -746,6 +830,10 @@
 ## 杨修 · 鸡肋　`msgs-4084-classic/sk-4086`
 
 初始持有者 杨修 `msgs-4084-classic` · 运行键 `msgs-4084-classic/sk-4086` · 宿主 · [定向用例](tests.md#t-msgs-4084-classic-sk-4086)
+
+[草稿 #229 的绑定](reference.md#ref-msgs-4084-classic-sk-4086)
+
+**主线实现边界**　类别限制逐张检查手牌材料及强制弃牌菜单，通用的 canTake 弃牌许可没有读取鸡肋。技能另行自弃时须看该入口是否显式检查。 [`msgs-4084.jileiBlocked`](../../engine/abilities/msgs-4084.ts#L61-L65) [`rules.playChoices`](../../engine/rules.ts#L466-L508) [`rules.responses`](../../engine/rules.ts#L383-L405) [`rules.discardOptions`](../../engine/rules.ts#L68-L80) [`permissions.canTake`](../../engine/ruleset/permissions.ts#L85-L90)
 
 - **时机**　自己受伤有来源时，每次事件一次
 - **条件**　自身和来源仍存活，事件序号、伤害值、回合、双方与记录相符，事件未处理。
@@ -771,6 +859,8 @@
 
 初始持有者 杜畿 `msgs-3776-classic` · 运行键 `msgs-3776-classic/sk-3777` · 宿主 · [定向用例](tests.md#t-msgs-3776-classic-sk-3777)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-3776-classic-sk-3777)
+
 - **时机**　首次 applyDamage，伤害正式落地前
 - **条件**　自己为正伤害目标，来源是存活的另一人，技能有效，未标 accepted。
 - **费用与次数**　自己先决定是否发动，发动后改由来源二选一。
@@ -794,6 +884,8 @@
 ## 杜畿 · 应势　`msgs-3776-classic/sk-3778`
 
 初始持有者 杜畿 `msgs-3776-classic` · 运行键 `msgs-3776-classic/sk-3778` · 宿主 · [定向用例](tests.md#t-msgs-3776-classic-sk-3778)
+
+[草稿 #229 的绑定](reference.md#ref-msgs-3776-classic-sk-3778)
 
 - **时机**　自己出牌阶段入口，挂酬者实际受杀伤害后或死亡时
 - **条件**　杜畿有效，尚无 duReward 且本回合未用。领取要求来源和挂酬者存活，酬仍附着。死亡收回要求杜畿仍有效。
@@ -820,6 +912,10 @@
 
 初始持有者 钟会 `msgs-263-classic` · 运行键 `msgs-263-classic/sk-264` · 宿主 · [定向用例](tests.md#t-msgs-263-classic-sk-264)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-263-classic-sk-264)
+
+**主线实现边界**　上限加成按钟会版本直接取附牌区总张数，不区分附牌来源，也不复查权计是否失效。其他途径放入同一区域的牌会一并计入。 [`rules.turnLimit`](../../engine/rules.ts#L59-L65) [`kernel.allowance`](../../engine/kernel.ts#L246-L251) [`msgs-263.store263`](../../engine/abilities/msgs-263.ts#L39-L47)
+
 - **时机**　自己实际受伤后每点一次，另有手牌上限查询
 - **条件**　身份局钟会，存活、明置且未失效。核对当回合真实伤害序号、点索引及唯一待存凭据。
 - **费用与次数**　每点可独立放弃。接受后如有手牌必须置一张。
@@ -843,6 +939,8 @@
 ## 钟会 · 自立　`msgs-263-classic/sk-265`
 
 初始持有者 钟会 `msgs-263-classic` · 运行键 `msgs-263-classic/sk-265` · 宿主 · [定向用例](tests.md#t-msgs-263-classic-sk-265)
+
+[草稿 #229 的绑定](reference.md#ref-msgs-263-classic-sk-265)
 
 **授予**　[钟会·排异](extension.md#s-msgs-263-classic-sk-273)
 
@@ -869,6 +967,8 @@
 
 初始持有者 谋马超 `msgs-3521-classic` · 运行键 `msgs-3521-classic/sk-3522` · 规则表 [#23522](rules.md#r-23522) · [定向用例](tests.md#t-msgs-3521-classic-sk-3522)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-3521-classic-sk-3522)
+
 - **时机**　有向距离查询 @distance
 - **条件**　身份场景校验所装 maPack，规则绑定本版技能，owner 是起点。
 - **费用与次数**　常驻查询，无消耗。
@@ -889,6 +989,10 @@
 ## 谋马超 · 铁骑　`msgs-3521-classic/sk-3523`
 
 初始持有者 谋马超 `msgs-3521-classic` · 运行键 `msgs-3521-classic/sk-3523` · 宿主 · [定向用例](tests.md#t-msgs-3521-classic-sk-3523)
+
+[草稿 #229 的绑定](reference.md#ref-msgs-3521-classic-sk-3523)
+
+**主线实现边界**　接受后把该目标的杀改为直接命中，跳过整个防闪流程，包括防具代闪。谋弈被防住只取消额外奖励，不撤销直接命中及失效标记。 [`h207.resolveH207`](../../engine/abilities/h207.ts#L56-L81) [`msgs-3521.openTieqi`](../../engine/abilities/msgs-3521.ts#L53-L75) [`use.applyCard`](../../engine/use.ts#L282-L370)
 
 - **时机**　杀指定目标后，时点 4 按每次使用 ID 和目标各问一次
 - **条件**　h207.rider 绑定，明置存活且未失效、未受 pressure，目标为存活他人，无待决谋弈，ID 及 revision 有效。
@@ -916,6 +1020,10 @@
 
 初始持有者 谋黄忠 `msgs-3525-classic` · 运行键 `msgs-3525-classic/sk-3527` · 宿主 · [定向用例](tests.md#t-msgs-3525-classic-sk-3527)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-3525-classic-sk-3527)
+
+**主线实现边界**　花色记录与禁闪共用单实体取色逻辑。即使多张材料全部同花色也按无花色处理，禁闪检查只接入本人 evade 应答。 [`msgs-3525.suitOf`](../../engine/abilities/msgs-3525.ts#L44-L48) [`msgs-3525.recordLiegong`](../../engine/abilities/msgs-3525.ts#L51-L58) [`msgs-3525.liegongBlocked`](../../engine/abilities/msgs-3525.ts#L88-L93) [`rules.responses`](../../engine/rules.ts#L383-L405)
+
 - **时机**　出牌及响应材料枚举，使用时、成为目标后记录花色，单目标杀指定目标后可发动
 - **条件**　材料替换看版本与空武器栏。记录及发动另要求 h207.bow 有效、明置存活、无 pressure 或失效。判定用牌不记入。
 - **费用与次数**　发动可放弃，消耗该次使用机会，保留未发动的累计花色。
@@ -941,6 +1049,8 @@
 
 初始持有者 司马朗 `msgs-3602-classic` · 运行键 `msgs-3602-classic/sk-3609` · 宿主 · [定向用例](tests.md#t-msgs-3602-classic-sk-3609)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-3602-classic-sk-3609)
+
 - **时机**　任意角色结束阶段主体中，前序处理没开询问时
 - **条件**　当前座存活，手牌少于两张，本回合未触发，存在有效司马朗。
 - **费用与次数**　由结束阶段角色决定是否接受。
@@ -964,6 +1074,8 @@
 
 初始持有者 司马朗 `msgs-3602-classic` · 运行键 `msgs-3602-classic/sk-3610` · 宿主 · [定向用例](tests.md#t-msgs-3602-classic-sk-3610)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-3602-classic-sk-3610)
+
 - **时机**　自己出牌阶段主动，阶段一次
 - **条件**　司马朗受伤，X=体力上限−当前体力，能自弃的手牌和装备至少 X 张。
 - **费用与次数**　恰好弃 X 张不同牌。确认前可放弃，有黑色还要失去 1 点体力。
@@ -986,6 +1098,8 @@
 ## SP曹仁 · 伪溃　`msgs-3833-classic/sk-3845`
 
 初始持有者 SP曹仁 `msgs-3833-classic` · 运行键 `msgs-3833-classic/sk-3845` · 宿主 · [定向用例](tests.md#t-msgs-3833-classic-sk-3845)
+
+[草稿 #229 的绑定](reference.md#ref-msgs-3833-classic-sk-3845)
 
 - **时机**　自己出牌阶段主动，阶段一次
 - **条件**　有效 SP 曹仁，目标有手牌，支付时栈顶是 resume，无其他 feint3833。
@@ -1012,6 +1126,10 @@
 
 初始持有者 SP曹仁 `msgs-3833-classic` · 运行键 `msgs-3833-classic/sk-3848` · 宿主 · [定向用例](tests.md#t-msgs-3833-classic-sk-3848)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-3833-classic-sk-3848)
+
+**主线实现边界**　励战在结束阶段的订阅处理后、phaseBody 执行前结算。此时结束阶段主体尚未处理酒的到期，和阶段主体完成后的时点有先后差别。 [`msgs-3833.rally`](../../engine/abilities/msgs-3833.ts#L103-L117) [`game.phaseBody`](../../engine/game.ts#L228-L269)
+
 - **时机**　自己的结束阶段主体出栈前
 - **条件**　有效 SP 曹仁，阶段未跳过，尚未处理且场上有伤者。
 - **费用与次数**　可放弃，无需支付牌。
@@ -1033,6 +1151,10 @@
 ## SP蔡文姬 · 陈情　`msgs-3807-classic/sk-3808`
 
 初始持有者 SP蔡文姬 `msgs-3807-classic` · 运行键 `msgs-3807-classic/sk-3808` · 宿主 · [定向用例](tests.md#t-msgs-3807-classic-sk-3808)
+
+[草稿 #229 的绑定](reference.md#ref-msgs-3807-classic-sk-3808)
+
+**主线实现边界**　协助者能弃的牌不足四张时按实际可弃数支付。即使这些牌花色互异，也须凑足四种花色且救援许可通过才会使用虚拟桃。 [`msgs-3807.costs3807`](../../engine/abilities/msgs-3807.ts#L49-L54) [`msgs-3807.discard3807`](../../engine/abilities/msgs-3807.ts#L57-L79)
 
 - **时机**　每个新的濒死事件与栈顶 rescue 匹配时，每轮最多确认发动一次
 - **条件**　SP 蔡文姬未死亡且明置，有技能，无 pending，未拒绝过该事件，本轮未发动。可以自己濒死。
@@ -1059,6 +1181,10 @@
 
 初始持有者 SP蔡文姬 `msgs-3807-classic` · 运行键 `msgs-3807-classic/sk-3809` · 宿主 · [定向用例](tests.md#t-msgs-3807-classic-sk-3809)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-3807-classic-sk-3809)
+
+**主线实现边界**　记忆只读取 play 事件。无懈可击以 respond 记录，不能占据复现名额。复现杀时仅在查询副本清零已用次数，原有距离限制仍生效。 [`msgs-3807.remember3807`](../../engine/abilities/msgs-3807.ts#L83-L94) [`msgs-3807.moshiChoices`](../../engine/abilities/msgs-3807.ts#L102-L111) [`responses.answer`](../../engine/responses.ts#L72-L122)
+
 - **时机**　自己出牌阶段每次公开用牌后记录，结束阶段主体可依次再使用
 - **条件**　同回合有记忆，当前持有者存活，手牌未锁，无陈情待办，后续每次须回到相同栈深。
 - **费用与次数**　每次使用一张自己的当前手牌。无合法声明或放弃则不继续。
@@ -1083,6 +1209,8 @@
 
 初始持有者 SP庞德 `msgs-2200-classic` · 运行键 `msgs-2200-classic/sk-2201` · 规则表 [#22201](rules.md#r-22201) · [定向用例](tests.md#t-msgs-2200-classic-sk-2201)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-2200-classic-sk-2201)
+
 - **时机**　有向距离查询 @distance
 - **条件**　SP 庞德的 pangPack 绑定当前技能键，查询 actor 是 owner。
 - **费用与次数**　常驻无费用。
@@ -1103,6 +1231,8 @@
 ## SP庞德 · 决死　`msgs-2200-classic/sk-2202`
 
 初始持有者 SP庞德 `msgs-2200-classic` · 运行键 `msgs-2200-classic/sk-2202` · 宿主 · [定向用例](tests.md#t-msgs-2200-classic-sk-2202)
+
+[草稿 #229 的绑定](reference.md#ref-msgs-2200-classic-sk-2202)
 
 - **时机**　自己出牌阶段主动，无本阶段次数标记
 - **条件**　有效 SP 庞德，存在实体杀手牌和攻击范围内有手牌或装备的另一名存活者。
@@ -1128,6 +1258,10 @@
 ## 界张嶷 · 怃戎　`msgs-13237-classic/sk-13244`
 
 初始持有者 界张嶷 `msgs-13237-classic` · 运行键 `msgs-13237-classic/sk-13244` · 宿主 · [定向用例](tests.md#t-msgs-13237-classic-sk-13244)
+
+[草稿 #229 的绑定](reference.md#ref-msgs-13237-classic-sk-13244)
+
+**主线实现边界**　镇压遇归顺时，对方区域为空也会继续计算回赠。本人可交牌不足两张时按实际张数交付，只有安抚遇归顺的缺牌分支才会登记跳摸。 [`rong.resolveRong`](../../engine/abilities/rong.ts#L41-L69) [`wurong.wurong`](../../engine/abilities/h2/wurong.ts#L15-L40)
 
 - **时机**　自己出牌阶段主动，阶段一次
 - **条件**　有效界张嶷且有其他存活者。每次推进重验主人、目标和使用标记。
@@ -1157,6 +1291,8 @@
 
 初始持有者 界张嶷 `msgs-13237-classic` · 运行键 `msgs-13237-classic/sk-13241` · 宿主 · [定向用例](tests.md#t-msgs-13237-classic-sk-13241)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-13237-classic-sk-13241)
+
 - **时机**　出牌与响应材料枚举时强制替换牌名
 - **条件**　身份局界张嶷且 hp 恰为 1，原实体名为闪。材料路径直接按版本和体力判断。
 - **费用与次数**　无额外代价，实际使用才支付实体。
@@ -1178,6 +1314,8 @@
 ## 裴秀 · 行图　`msgs-4367-classic/sk-4369`
 
 初始持有者 裴秀 `msgs-4367-classic` · 运行键 `msgs-4367-classic/sk-4369` · 宿主 · [定向用例](tests.md#t-msgs-4367-classic-sk-4369)
+
+[草稿 #229 的绑定](reference.md#ref-msgs-4367-classic-sk-4369)
 
 - **时机**　杀、酒次数查询，及成功使用牌或打出无懈可击后
 - **条件**　身份局裴秀有效，前次点数 P 与本次单材料点数 N 都在 1 到 13 才可比较。场景不允许 @rank。
@@ -1204,6 +1342,8 @@
 
 初始持有者 裴秀 `msgs-4367-classic` · 运行键 `msgs-4367-classic/sk-4368` · 宿主 · [定向用例](tests.md#t-msgs-4367-classic-sk-4368)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-4367-classic-sk-4368)
+
 - **时机**　自己出牌阶段主动，可重复
 - **条件**　有效裴秀，至少两张能自弃且通过适用 @canPay、@discardable 的手牌或装备。
 - **费用与次数**　整组弃掉至少两张不同牌，确认前可取消。
@@ -1227,6 +1367,8 @@
 
 初始持有者 王濬 `msgs-4743-classic` · 运行键 `msgs-4743-classic/sk-4744` · 宿主 · [定向用例](tests.md#t-msgs-4743-classic-sk-4744)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-4743-classic-sk-4744)
+
 - **时机**　自己出牌阶段主动，阶段一次
 - **条件**　有效王濬，至少两名存活角色装备区非空，本阶段未用本键。
 - **费用与次数**　可取消，选择达到下限后可确认。
@@ -1248,6 +1390,8 @@
 ## 王濬 · 断索　`msgs-4743-classic/sk-4745`
 
 初始持有者 王濬 `msgs-4743-classic` · 运行键 `msgs-4743-classic/sk-4745` · 宿主 · [定向用例](tests.md#t-msgs-4743-classic-sk-4745)
+
+[草稿 #229 的绑定](reference.md#ref-msgs-4743-classic-sk-4745)
 
 - **时机**　自己出牌阶段主动，阶段一次，独立于筑舰
 - **条件**　有效王濬，至少一名存活者处于连环，本阶段未用本键。
@@ -1271,6 +1415,8 @@
 
 初始持有者 马岱 `msgs-1541-classic` · 运行键 `msgs-1541-classic/sk-1539` · 规则表 [#31539](rules.md#r-31539) · [定向用例](tests.md#t-msgs-1541-classic-sk-1539)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-1541-classic-sk-1539)
+
 - **时机**　规则包的有向距离查询 @distance
 - **条件**　精确的马岱版本装入 cohortMaPack，actor 为 owner。
 - **费用与次数**　常驻无消耗。
@@ -1291,6 +1437,8 @@
 ## 马岱 · 潜袭　`msgs-1541-classic/sk-1540`
 
 初始持有者 马岱 `msgs-1541-classic` · 运行键 `msgs-1541-classic/sk-1540` · 宿主 · [定向用例](tests.md#t-msgs-1541-classic-sk-1540)
+
+[草稿 #229 的绑定](reference.md#ref-msgs-1541-classic-sk-1540)
 
 - **时机**　首次未标 ambushChecked 的 applyDamage，伤害应用前
 - **条件**　有效马岱对存活他人造成正值、非传导的杀伤害，距离恰为 1，有对应 card 和使用结算结束后的 time 见证，存在可判牌。
@@ -1313,6 +1461,10 @@
 ## 吴懿 · 奔袭　`msgs-3345-classic/sk-3346`
 
 初始持有者 吴懿 `msgs-3345-classic` · 运行键 `msgs-3345-classic/sk-3346` · 宿主 · [定向用例](tests.md#t-msgs-3345-classic-sk-3346)
+
+[草稿 #229 的绑定](reference.md#ref-msgs-3345-classic-sk-3346)
+
+**主线实现边界**　全近时杀的目标数仍封顶为 3。方天画戟已经给出三个目标时，奔袭不会再放宽到第四个目标。 [`rules.targetLimit`](../../engine/rules.ts#L216-L225) [`h110-cohort.benxiClose`](../../engine/abilities/h110-cohort.ts#L50-L53)
 
 - **时机**　自己整个回合的实际用牌、距离查询、杀目标数及防具检查
 - **条件**　有效吴懿，本人是回合座。计数须最新事件与实际提交匹配，额外效果要求到其他每个未死亡座距离都为 1。
@@ -1337,6 +1489,10 @@
 
 初始持有者 曹昂 `msgs-3439-classic` · 运行键 `msgs-3439-classic/sk-3440` · 宿主 · [定向用例](tests.md#t-msgs-3439-classic-sk-3440)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-3439-classic-sk-3440)
+
+**主线实现边界**　曹昂本人也是合法的受杀目标。此时接受只摸一张，跳过交牌、展示和即时使用装备的后续步骤。 [`caoang.canKangKai`](../../engine/abilities/caoang.ts#L16-L21) [`caoang.caoAngStep`](../../engine/abilities/caoang.ts#L40-L69)
+
 - **时机**　每个杀目标成为目标后，时点 5
 - **条件**　匹配曹昂场景、版本与 revision，本人存活且未失效，目标存活且不同于使用者，是自己或与自己距离至多 1。
 - **费用与次数**　可不发动。护助他人时摸后有可赠牌就必须交一张。
@@ -1360,6 +1516,10 @@
 
 初始持有者 周仓 `msgs-2938-classic` · 运行键 `msgs-2938-classic/sk-2971` · 宿主 · [定向用例](tests.md#t-msgs-2938-classic-sk-2971)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-2938-classic-sk-2971)
+
+**主线实现边界**　只接受防御者本人由手牌支付、未转化且完成最后一次闪避的实体闪。代闪与转化闪不能转交，追杀也只列未转化的手牌杀。 [`zhou-classic.offerZhouClassic`](../../engine/abilities/zhou-classic.ts#L27-L37) [`zhou-classic.valid`](../../engine/abilities/zhou-classic.ts#L17-L25) [`zhou-classic.followups`](../../engine/abilities/zhou-classic.ts#L40-L48)
+
 - **时机**　自己出牌阶段杀被最终实体闪抵消，miss 已入栈而闪尚未结算
 - **条件**　有效周仓。防御者本人从手牌支付未转化的单张闪，剩余需求为 1，杀闪均在处理区，响应、移动、用牌及 miss 凭据相符。
 - **费用与次数**　可放弃交闪，交给他人后追杀仍可放弃，追杀自付手牌。
@@ -1382,6 +1542,10 @@
 ## 谋夏侯惇 · 刚烈　`msgs-13676-classic/sk-13702`
 
 初始持有者 谋夏侯惇 `msgs-13676-classic` · 运行键 `msgs-13676-classic/sk-13702` · 宿主 · [定向用例](tests.md#t-msgs-13676-classic-sk-13702)
+
+[草稿 #229 的绑定](reference.md#ref-msgs-13676-classic-sk-13702)
+
+**主线实现边界**　每次发动至多执行两项。先弃黑牌后追加的伤害不再比较手牌，先伤后追加的弃牌即使为黑色也不会再次追伤。 [`xia-closing-pilot.xiaStep`](../../engine/abilities/xia-closing-pilot.ts#L37-L63) [`xia-closing-pilot.discardMenu`](../../engine/abilities/xia-closing-pilot.ts#L27-L36)
 
 - **时机**　伤害后基础帧，每次正伤害一次
 - **条件**　有效谋夏侯惇存活。自己或存活来源有手牌或装备才可选弃牌，来源存活才可选伤害。
@@ -1409,6 +1573,10 @@
 
 初始持有者 谋夏侯惇 `msgs-13676-classic` · 运行键 `msgs-13676-classic/sk-13704` · 宿主 · [定向用例](tests.md#t-msgs-13676-classic-sk-13704)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-13676-classic-sk-13704)
+
+**主线实现边界**　清俭只接入弃牌阶段的强制弃牌批次，且批次开始时只能欠一张。技能支付或其他时机单独弃一张，以及多张批次的最后一张，均不触发。 [`game.resume`](../../engine/game.ts#L139-L153) [`game.transition`](../../engine/game.ts#L435-L532) [`qing-closing.qingStart`](../../engine/abilities/qing-closing.ts#L13-L18) [`qing-closing.qingDiscarded`](../../engine/abilities/qing-closing.ts#L19-L28)
+
 - **时机**　弃牌阶段强制弃牌的完整批次结束，直接截获选项回答
 - **条件**　有效谋夏侯惇，本轮此持有者对该弃牌座未成功使用。批次初始欠弃恰好 1，唯一实体从该座手牌移入弃牌堆且仍在。
 - **费用与次数**　可拒绝，仅接受消耗本轮这对座位的资格。
@@ -1431,6 +1599,8 @@
 ## 谋曹操 · 奸雄　`msgs-4647-classic/sk-4644`
 
 初始持有者 谋曹操 `msgs-4647-classic` · 运行键 `msgs-4647-classic/sk-4644` · 宿主 · [定向用例](tests.md#t-msgs-4647-classic-sk-4644)
+
+[草稿 #229 的绑定](reference.md#ref-msgs-4647-classic-sk-4644)
 
 - **时机**　首回合准备阶段入口初始化，随后每次自己实际受伤后
 - **条件**　谋曹操明置存活且技能有效。伤害结算生成唯一票据，按 revision 与体力变化索引归属，未消费方可领取。
@@ -1458,6 +1628,8 @@
 
 初始持有者 谋曹操 `msgs-4647-classic` · 运行键 `msgs-4647-classic/sk-4645` · 宿主 · [定向用例](tests.md#t-msgs-4647-classic-sk-4645)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-4647-classic-sk-4645)
+
 - **时机**　自己出牌阶段主体开始时，在 resume 之前
 - **条件**　有其他存活者持手牌，自己手牌至少有 3−治世数 种花色。
 - **费用与次数**　初次可放弃，选定后弃尽所选 3−治世数 种花色的全部手牌。
@@ -1483,6 +1655,8 @@
 
 初始持有者 谋曹操 `msgs-4647-classic` · 运行键 `msgs-4647-classic/sk-4646` · 宿主 · [定向用例](tests.md#t-msgs-4647-classic-sk-4646)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-4647-classic-sk-4646)
+
 - **时机**　谋曹操将承受伤害，未标 accepted 的 applyDamage
 - **条件**　自己为主公且技能有效，本轮没有转移，存在其他存活魏势力角色。
 - **费用与次数**　可放弃，不消耗轮次。
@@ -1505,6 +1679,8 @@
 
 初始持有者 曹仁 `msgs-1990-classic` · 运行键 `msgs-1990-classic/sk-1991` · 宿主 · [定向用例](tests.md#t-msgs-1990-classic-sk-1991)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-1990-classic-sk-1991)
+
 - **时机**　自己结束阶段主体的 pilotPhase
 - **条件**　曹仁版本、技能及身份局主人校验通过，仍处于结束阶段。
 - **费用与次数**　可不发动。发动后需翻面。
@@ -1526,6 +1702,8 @@
 ## 谋甄姬 · 洛神　`msgs-12405-classic/sk-12406`
 
 初始持有者 谋甄姬 `msgs-12405-classic` · 运行键 `msgs-12405-classic/sk-12406` · 宿主 · [定向用例](tests.md#t-msgs-12405-classic-sk-12406)
+
+[草稿 #229 的绑定](reference.md#ref-msgs-12405-classic-sk-12406)
 
 - **时机**　自己准备阶段主体
 - **条件**　谋甄姬有效，存活人数大于 1。
@@ -1550,6 +1728,8 @@
 
 初始持有者 谋甄姬 `msgs-12405-classic` · 运行键 `msgs-12405-classic/sk-12407` · 宿主 · [定向用例](tests.md#t-msgs-12405-classic-sk-12407)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-12405-classic-sk-12407)
+
 - **时机**　响应候选转换及实际打出时
 - **条件**　身份局谋甄姬有效，实体是自己的黑色手牌。
 - **费用与次数**　支付该一张手牌。
@@ -1571,6 +1751,10 @@
 ## 曹纯 · 缮甲　`msgs-2475-classic/sk-2476`
 
 初始持有者 曹纯 `msgs-2475-classic` · 运行键 `msgs-2475-classic/sk-2476` · 宿主 · [定向用例](tests.md#t-msgs-2475-classic-sk-2476)
+
+[草稿 #229 的绑定](reference.md#ref-msgs-2475-classic-sk-2476)
+
+**主线实现边界**　无锦囊代价的距离豁免只用于普通锦囊和延时牌。普通杀仍受攻击范围限制，缮甲另给的虚拟杀也要通过范围检查。 [`h4b-chun.chunStep`](../../engine/abilities/h4b-chun.ts#L27-L63) [`h4b-chun.freeTrick`](../../engine/abilities/h4b-chun.ts#L15-L16) [`rules.targets`](../../engine/rules.ts#L234-L292) [`rules.threatens`](../../engine/rules.ts#L206-L214) [`intent.allows`](../../engine/intent.ts#L122-L150)
 
 - **时机**　装备移出累计记录，自己出牌阶段主动一次
 - **条件**　有效曹纯，本阶段尚未发动。
@@ -1599,6 +1783,8 @@
 
 初始持有者 郝昭 `msgs-2611-classic` · 运行键 `msgs-2611-classic/sk-2649` · 宿主 · [定向用例](tests.md#t-msgs-2611-classic-sk-2649)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-2611-classic-sk-2649)
+
 - **时机**　自己的结束阶段指定，自己当回合结束及目标以后首个回合结束各一次
 - **条件**　有效郝昭，当前回合未登记，本阶段有其他存活者。失效或目标不再存活时到边界取消。
 - **费用与次数**　登记可放弃。到期后强制调整。
@@ -1621,6 +1807,10 @@
 ## 谋夏侯渊 · 神速　`msgs-14396-classic/sk-14402`
 
 初始持有者 谋夏侯渊 `msgs-14396-classic` · 运行键 `msgs-14396-classic/sk-14402` · 宿主 · [定向用例](tests.md#t-msgs-14396-classic-sk-14402)
+
+[草稿 #229 的绑定](reference.md#ref-msgs-14396-classic-sk-14402)
+
+**主线实现边界**　选择计划挂在准备阶段入口，跳过准备时没有机会。仅一名合法目标时最多选一组，多组选项按编号执行，后续无合格目标就停止。 [`game.enter`](../../engine/game.ts#L155-L226) [`h4b-xia.xiaOffer`](../../engine/abilities/h4b-xia.ts#L14-L21) [`h4b-xia.xiaStep`](../../engine/abilities/h4b-xia.ts#L26-L63)
 
 - **时机**　自己准备阶段入口
 - **条件**　明置、正面朝上的有效谋夏侯渊，有 canDuel 的其他人。仅一名候选时只能选一组。
@@ -1647,6 +1837,10 @@
 
 初始持有者 谋夏侯渊 `msgs-14396-classic` · 运行键 `msgs-14396-classic/sk-14401` · 宿主 · [定向用例](tests.md#t-msgs-14396-classic-sk-14401)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-14396-classic-sk-14401)
+
+**主线实现边界**　伤害阈值在结束阶段主体内检查，早于回合结束边界。跳过结束阶段便不询问，之后发生的伤害也不能补开本次窗口。 [`game.phaseBody`](../../engine/game.ts#L228-L269) [`h4b-xia.xiaRecover`](../../engine/abilities/h4b-xia.ts#L22-L25) [`h4b-xia.xiaStep`](../../engine/abilities/h4b-xia.ts#L26-L63)
+
 - **时机**　自己结束阶段主体
 - **条件**　谋夏侯渊有效，本回合自己作为来源的实际伤害累计至少为当前体力。
 - **费用与次数**　可放弃，无材料。
@@ -1668,6 +1862,10 @@
 ## 郭淮 · 精策　`msgs-2846-classic/sk-2847`
 
 初始持有者 郭淮 `msgs-2846-classic` · 运行键 `msgs-2846-classic/sk-2847` · 宿主 · [定向用例](tests.md#t-msgs-2846-classic-sk-2847)
+
+[草稿 #229 的绑定](reference.md#ref-msgs-2846-classic-sk-2847)
+
+**主线实现边界**　精策需要主动选择技能来结束出牌，普通结束动作不补问。计数还包括本阶段响应的闪和无懈可击，按事件序号去重。 [`msgs-2846.record2846`](../../engine/abilities/msgs-2846.ts#L14-L21) [`rules.activeSkills`](../../engine/rules.ts#L407-L448) [`game.transition`](../../engine/game.ts#L435-L532) [`msgs-2846.jingce`](../../engine/abilities/msgs-2846.ts#L27-L35)
 
 - **时机**　本人出牌阶段逐次记牌，达到阈值时出现主动结束选项
 - **条件**　有效郭淮，当前阶段记下的不同序号数不少于当前 hp，未使用过精策。
@@ -1691,6 +1889,8 @@
 ## 曹真 · 司敌　`msgs-1642-classic/sk-1664`
 
 初始持有者 曹真 `msgs-1642-classic` · 运行键 `msgs-1642-classic/sk-1664` · 宿主 · [定向用例](tests.md#t-msgs-1642-classic-sk-1664)
+
+[草稿 #229 的绑定](reference.md#ref-msgs-1642-classic-sk-1664)
 
 - **时机**　自己使用或打出闪，或自己回合中他人用闪。另在他人出牌阶段主体前
 - **条件**　曹真有效。储牌需有可取牌且事件序号未处理。扣次数需自己有附牌且对应 phaseBody 未写 sidiDone。
@@ -1716,6 +1916,8 @@
 
 初始持有者 满宠 `msgs-3300-classic` · 运行键 `msgs-3300-classic/sk-3301` · 宿主 · [定向用例](tests.md#t-msgs-3300-classic-sk-3301)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-3300-classic-sk-3301)
+
 - **时机**　自己出牌阶段主动，阶段一次
 - **条件**　有效满宠，无 manDecision，有可自弃手牌和存活他人。
 - **费用与次数**　至少一张不同手牌，指定目标前可取消。
@@ -1738,6 +1940,8 @@
 ## 满宠 · 御策　`msgs-3300-classic/sk-3302`
 
 初始持有者 满宠 `msgs-3300-classic` · 运行键 `msgs-3300-classic/sk-3302` · 宿主 · [定向用例](tests.md#t-msgs-3300-classic-sk-3302)
+
+[草稿 #229 的绑定](reference.md#ref-msgs-3300-classic-sk-3302)
 
 - **时机**　栈顶为自己的正伤害 afterDamage 基础帧
 - **条件**　有效满宠，无其他待答，自己有手牌，伤害来源仍存活，当前帧未写 yuceDone。
@@ -1762,6 +1966,8 @@
 
 初始持有者 曹休 `msgs-3170-classic` · 运行键 `msgs-3170-classic/sk-3173` · 宿主 · [定向用例](tests.md#t-msgs-3170-classic-sk-3173)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-3170-classic-sk-3173)
+
 - **时机**　每次计算出向距离，另在 damage、loseHp 事件后播报
 - **条件**　身份局曹休有效。
 - **费用与次数**　无。
@@ -1784,6 +1990,8 @@
 ## 曹休 · 倾袭　`msgs-3170-classic/sk-3174`
 
 初始持有者 曹休 `msgs-3170-classic` · 运行键 `msgs-3170-classic/sk-3174` · 宿主 · [定向用例](tests.md#t-msgs-3170-classic-sk-3174)
+
+[草稿 #229 的绑定](reference.md#ref-msgs-3170-classic-sk-3174)
 
 - **时机**　未 accepted 的 applyDamage，曹休造成直接杀伤害前
 - **条件**　来源有效，有实际武器，目标为存活他人，正伤害且未传导。N 取武器实体的 value。
@@ -1808,6 +2016,10 @@
 
 初始持有者 势娄圭 `msgs-14393-classic` · 运行键 `msgs-14393-classic/sk-14394` · 宿主 · [定向用例](tests.md#t-msgs-14393-classic-sk-14394)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-14393-classic-sk-14394)
+
+**主线实现边界**　灌沙只通过专门的结束出牌动作发动。替换范围为手牌和装备，须非空且当前摸牌堆有足量基本牌，不能靠洗入弃牌堆补足。 [`msgs-14393.sandCards`](../../engine/abilities/msgs-14393.ts#L32-L36) [`msgs-14393.guansha`](../../engine/abilities/msgs-14393.ts#L37-L46) [`game.transition`](../../engine/game.ts#L435-L532)
+
 - **时机**　自己出牌阶段，主动替代正常结束
 - **条件**　有效势娄圭，未消耗，全部手牌和装备共 N>0，当前摸牌堆至少 N 张基本牌。
 - **费用与次数**　限定一次，弃尽 N 张牌并结束出牌阶段。
@@ -1829,6 +2041,8 @@
 ## 势娄圭 · 急御　`msgs-14393-classic/sk-14395`
 
 初始持有者 势娄圭 `msgs-14393-classic` · 运行键 `msgs-14393-classic/sk-14395` · 宿主 · [定向用例](tests.md#t-msgs-14393-classic-sk-14395)
+
+[草稿 #229 的绑定](reference.md#ref-msgs-14393-classic-sk-14395)
 
 - **时机**　自己出牌阶段主动，首次取得的牌用尽后可再发动一次
 - **条件**　势娄圭有效，技能键未锁，有可自弃的手牌。
@@ -1854,6 +2068,10 @@
 
 初始持有者 韩浩史涣 `msgs-2731-classic` · 运行键 `msgs-2731-classic/sk-2746` · 宿主 · [定向用例](tests.md#t-msgs-2731-classic-sk-2746)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-2731-classic-sk-2746)
+
+**主线实现边界**　本人弃牌阶段内的慎断延至进入结束阶段再询问，只回放仍可查的 discard 事件。若结束阶段跳过，这批机会不会按原弃牌时点处理。 [`h4b-han.eventHan`](../../engine/abilities/h4b-han.ts#L10-L20) [`h4b-han.endHan`](../../engine/abilities/h4b-han.ts#L22-L28) [`msgs-2731.supplyTargets`](../../engine/abilities/msgs-2731.ts#L22-L32) [`game.enter`](../../engine/game.ts#L155-L226)
+
 - **时机**　自己的黑色基本手牌进入弃牌堆并出现 discard 或带实体的弃置型 take
 - **条件**　有效韩浩史涣，仍在弃牌堆，有当回合事件和移动凭据或已登记序号，允许使用兵粮寸断。
 - **费用与次数**　可放弃。接受以这张刚弃的牌作为材料。
@@ -1875,6 +2093,10 @@
 ## 韩浩史涣 · 勇略　`msgs-2731-classic/sk-2747`
 
 初始持有者 韩浩史涣 `msgs-2731-classic` · 运行键 `msgs-2731-classic/sk-2747` · 宿主 · [定向用例](tests.md#t-msgs-2731-classic-sk-2747)
+
+[草稿 #229 的绑定](reference.md#ref-msgs-2731-classic-sk-2747)
+
+**主线实现边界**　摸牌判断检查启动序号之后所有以本人为来源的伤害，不核对杀的实体或目标。其他伤害可能阻止摸牌，虚拟杀因权限未能使用也可能摸牌。 [`h4b-han.hanStep`](../../engine/abilities/h4b-han.ts#L40-L66) [`msgs-2731.raid`](../../engine/abilities/msgs-2731.ts#L54-L65) [`msgs-2731.finishRaid`](../../engine/abilities/msgs-2731.ts#L66-L76)
 
 - **时机**　他人未跳过的判定阶段主体，原判定任务已入栈
 - **条件**　有效韩浩史涣，回合座在攻击范围内且有可弃判定牌，本回合尚未发动。
@@ -1899,6 +2121,10 @@
 
 初始持有者 孙资刘放 `msgs-1532-classic` · 运行键 `msgs-1532-classic/sk-1549` · 宿主 · [定向用例](tests.md#t-msgs-1532-classic-sk-1549)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-1532-classic-sk-1549)
+
+**主线实现边界**　只按强制弃牌动作积累花色记录，其他支付不计，洗牌会清空记录。询问挂在结束阶段入口，跳过结束阶段也会失去机会。 [`game.transition`](../../engine/game.ts#L435-L532) [`game.enter`](../../engine/game.ts#L155-L226) [`h4c-sun-liu.endDiscardSunLiu`](../../engine/abilities/h4c-sun-liu.ts#L18-L21) [`msgs-1532.mayGui`](../../engine/abilities/msgs-1532.ts#L21-L26) [`zones.refill`](../../engine/zones.ts#L64-L73)
+
 - **时机**　进入结束阶段时回查本回合强制弃牌
 - **条件**　有效孙资刘放，弃牌阶段未跳过，scraps 至少两张且实体原花色全不同，未用。
 - **费用与次数**　可放弃。
@@ -1921,6 +2147,10 @@
 ## 孙资刘放 · 讥谀　`msgs-1532-classic/sk-1550`
 
 初始持有者 孙资刘放 `msgs-1532-classic` · 运行键 `msgs-1532-classic/sk-1550` · 宿主 · [定向用例](tests.md#t-msgs-1532-classic-sk-1550)
+
+[草稿 #229 的绑定](reference.md#ref-msgs-1532-classic-sk-1550)
+
+**主线实现边界**　禁用花色按每张实体材料判断，混合材料含一张禁色也被排除。响应仅过滤闪避、救援、借刀和无懈，决斗等打出请求不走这项过滤。 [`msgs-1532.blocked1532`](../../engine/abilities/msgs-1532.ts#L36-L38) [`msgs-1532.jiyu`](../../engine/abilities/msgs-1532.ts#L48-L66) [`rules.responses`](../../engine/rules.ts#L383-L405) [`rules.playChoices`](../../engine/rules.ts#L466-L508)
 
 - **时机**　自己出牌阶段主动，按目标限制并可连续发动
 - **条件**　有效孙资刘放，未触发 jiyu/stop。首次可选任一能自弃手牌的存活者，追加时排除已选目标。
@@ -1945,6 +2175,10 @@
 ## 陈群 · 定品　`msgs-3338-classic/sk-3339`
 
 初始持有者 陈群 `msgs-3338-classic` · 运行键 `msgs-3338-classic/sk-3339` · 宿主 · [定向用例](tests.md#t-msgs-3338-classic-sk-3339)
+
+[草稿 #229 的绑定](reference.md#ref-msgs-3338-classic-sk-3339)
+
+**主线实现边界**　进入出牌阶段会清除版本前缀标记，包括此前记录的已用或已弃类别。同回合若再次进入该阶段，已完成黑判的目标限制也会清掉。 [`msgs-3338.rememberChen`](../../engine/abilities/msgs-3338.ts#L22-L29) [`msgs-3338.dingCards`](../../engine/abilities/msgs-3338.ts#L30-L33) [`msgs-3338.resultB`](../../engine/abilities/msgs-3338.ts#L50-L67) [`game.enter`](../../engine/game.ts#L155-L226)
 
 - **时机**　本人回合记录牌类，自己出牌阶段可主动
 - **条件**　有效陈群，有未记类别的手牌，存在未被 done 限制的存活伤者，无对应待判。
@@ -1971,6 +2205,8 @@
 
 初始持有者 陈群 `msgs-3338-classic` · 运行键 `msgs-3338-classic/sk-3340` · 宿主 · [定向用例](tests.md#t-msgs-3338-classic-sk-3340)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-3338-classic-sk-3340)
+
 - **时机**　发布任一翻面事件或进入连环的 link 事件
 - **条件**　陈群有效，事件角色仍存活，事件在本回合且序号、主体与 active 均可回查。
 - **费用与次数**　每事件可独立选择，放弃也消耗事件。
@@ -1993,6 +2229,10 @@
 ## 杨阜 · 借兵　`msgs-3664-classic/sk-3667`
 
 初始持有者 杨阜 `msgs-3664-classic` · 运行键 `msgs-3664-classic/sk-3667` · 宿主 · [定向用例](tests.md#t-msgs-3664-classic-sk-3667)
+
+[草稿 #229 的绑定](reference.md#ref-msgs-3664-classic-sk-3667)
+
+**主线实现边界**　存在合格供牌者时仍提供放弃选项。放弃会关闭该伤害序号且不取牌，取得装备后也要通过栏位、锁手和使用许可才会自动使用。 [`h2-yang-borrow.offerYangBorrow`](../../engine/abilities/h2-yang-borrow.ts#L30-L36) [`h2-yang-borrow.yangBorrow`](../../engine/abilities/h2-yang-borrow.ts#L37-L57)
 
 - **时机**　杨阜实际受伤，基础 afterDamage 末尾
 - **条件**　专属身份场景，技能有效，正伤害记录、序号、来源与实际事件一致，未关闭该序号，存在有牌的第三方。
@@ -2017,6 +2257,8 @@
 
 初始持有者 杨阜 `msgs-3664-classic` · 运行键 `msgs-3664-classic/sk-3668` · 宿主 · [定向用例](tests.md#t-msgs-3664-classic-sk-3668)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-3664-classic-sk-3668)
+
 - **时机**　自己出牌阶段主动，阶段一次
 - **条件**　专属身份场景，杨阜有效、无待拼点且有手牌，阶段未跳过。
 - **费用与次数**　选人前可取消，确认后双方各支付一张手牌。
@@ -2039,6 +2281,10 @@
 ## 牵招 · 势吓　`msgs-12848-classic/sk-12853`
 
 初始持有者 牵招 `msgs-12848-classic` · 运行键 `msgs-12848-classic/sk-12853` · 宿主 · [定向用例](tests.md#t-msgs-12848-classic-sk-12853)
+
+[草稿 #229 的绑定](reference.md#ref-msgs-12848-classic-sk-12853)
+
+**主线实现边界**　当前只在指定五人身份场景建立本人防护。材料另列的团战和斗地主分支要求保护己方角色，主线这条路径不覆盖队友。 [`h2-qian.exact`](../../engine/abilities/h2-qian.ts#L16) [`h2-qian.qianStep`](../../engine/abilities/h2-qian.ts#L29-L45) [`h2-qian.qianPrevent`](../../engine/abilities/h2-qian.ts#L46-L51)
 
 - **时机**　自己出牌阶段主动拼点，随后伤害和回合边界检查
 - **条件**　专属身份场景，牵招技能有效，阶段未跳过，自己有手牌且无待拼点或使用键。
@@ -2065,6 +2311,8 @@
 
 初始持有者 牵招 `msgs-12848-classic` · 运行键 `msgs-12848-classic/sk-12854` · 宿主 · [定向用例](tests.md#t-msgs-12848-classic-sk-12854)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-12848-classic-sk-12854)
+
 - **时机**　自己回合记录失牌，未跳过的结束阶段主体一次
 - **条件**　有效牵招。本人本回合有 discard 或非获得 take 的具体实体及手牌、装备或判定区到弃牌堆的匹配移动。
 - **费用与次数**　可放弃，询问和处理均按回合去重。
@@ -2086,6 +2334,8 @@
 ## 界马岱 · 马术　`msgs-1556-classic/sk-4778`
 
 初始持有者 界马岱 `msgs-1556-classic` · 运行键 `msgs-1556-classic/sk-4778` · 宿主 · [定向用例](tests.md#t-msgs-1556-classic-sk-4778)
+
+[草稿 #229 的绑定](reference.md#ref-msgs-1556-classic-sk-4778)
 
 - **时机**　界马岱专属身份场景发牌及距离查询
 - **条件**　无额外规则包，精确身份版本，角色存活明置、未 muted、未扣留马术且原始绑定包含此键。
@@ -2110,6 +2360,10 @@
 
 初始持有者 界马岱 `msgs-1556-classic` · 运行键 `msgs-1556-classic/sk-4780` · 宿主 · [定向用例](tests.md#t-msgs-1556-classic-sk-4780)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-1556-classic-sk-4780)
+
+**主线实现边界**　只过滤目标的使用和响应动作。非空且每张材料都为禁色时才阻止，混色组合和无材料虚拟牌通过这项检查。 [`msgs-1556.qianxiAllowed`](../../engine/abilities/msgs-1556.ts#L75-L81) [`h2-jie-dai.jieDaiAllowed`](../../engine/abilities/h2-jie-dai.ts#L38) [`rules.legalActions`](../../engine/rules.ts#L531-L572)
+
 - **时机**　自己的准备阶段主体，每回合一次机会
 - **条件**　有效界马岱，未跳过准备，无待办，非受压制状态，当前回合尚未询问。
 - **费用与次数**　可拒绝。发动先摸 1，之后有可弃手牌或装备就必须弃 1。
@@ -2132,6 +2386,8 @@
 ## 乐进 · 骁果　`msgs-2224-classic/sk-2227`
 
 初始持有者 乐进 `msgs-2224-classic` · 运行键 `msgs-2224-classic/sk-2227` · 宿主 · [定向用例](tests.md#t-msgs-2224-classic-sk-2227)
+
+[草稿 #229 的绑定](reference.md#ref-msgs-2224-classic-sk-2227)
 
 - **时机**　其他角色的结束阶段入口
 - **条件**　精确乐进场景，双方存活，乐进技能可用且有基本手牌，无未完成票据。
@@ -2158,6 +2414,10 @@
 
 初始持有者 毌丘俭 `msgs-3120-classic` · 运行键 `msgs-3120-classic/sk-3121` · 宿主 · [定向用例](tests.md#t-msgs-3120-classic-sk-3121)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-3120-classic-sk-3121)
+
+**主线实现边界**　每次用牌最多计一次，计数保存在角色上并跨回合累计。前次出牌阶段遗留奇数时，下次出牌阶段的第一张合格牌就能收荣。 [`guan.guanAfterUse`](../../engine/abilities/guan.ts#L49-L52) [`guan.guanStep`](../../engine/abilities/guan.ts#L53-L93) [`guan-binding.tallyHonor`](../../engine/abilities/guan-binding.ts#L10-L13)
+
 - **时机**　自己出牌阶段使用的牌含至少一个其他目标，目标结算后累计
 - **条件**　有效毌丘俭。每次符合条件的用牌计一次，计数成为偶数且有其他角色有可取牌时收荣。
 - **费用与次数**　有候选时必须选一人。
@@ -2179,6 +2439,8 @@
 ## 毌丘俭 · 鸿举　`msgs-3120-classic/sk-3122`
 
 初始持有者 毌丘俭 `msgs-3120-classic` · 运行键 `msgs-3120-classic/sk-3122` · 宿主 · [定向用例](tests.md#t-msgs-3120-classic-sk-3122)
+
+[草稿 #229 的绑定](reference.md#ref-msgs-3120-classic-sk-3122)
 
 **授予**　[毌丘俭·清侧](extension.md#s-msgs-3120-classic-sk-3123)
 
@@ -2204,6 +2466,8 @@
 
 派生持有者 毌丘俭 `msgs-3120-classic` · 运行键 `msgs-3120-classic/sk-3123` · 宿主 · [定向用例](tests.md#t-msgs-3120-classic-sk-3123)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-3120-classic-sk-3123)
+
 **获得**　[毌丘俭·鸿举](extension.md#s-msgs-3120-classic-sk-3122) 觉醒状态写入后，经 loadout 的持有与压制检查。
 
 - **时机**　鸿举后自己的出牌阶段主动，有荣可重复
@@ -2228,6 +2492,8 @@
 
 派生持有者 SP孙尚香 `msgs-3004-classic` · 运行键 `msgs-3004-classic/sk-3007` · 宿主 · [定向用例](tests.md#t-msgs-3004-classic-sk-3007)
 
+[草稿 #229 的绑定](reference.md#ref-msgs-3004-classic-sk-3007)
+
 **获得**　[SP孙尚香·返乡](extension.md#s-msgs-3004-classic-sk-3642) 觉醒状态写入后，经 loadout 的持有与压制检查。
 
 - **时机**　觉醒后 advance 轮询新的装备离区账目
@@ -2251,6 +2517,8 @@
 ## 钟会 · 排异　`msgs-263-classic/sk-273`
 
 派生持有者 钟会 `msgs-263-classic` · 运行键 `msgs-263-classic/sk-273` · 宿主 · [定向用例](tests.md#t-msgs-263-classic-sk-273)
+
+[草稿 #229 的绑定](reference.md#ref-msgs-263-classic-sk-273)
 
 **获得**　[钟会·自立](extension.md#s-msgs-263-classic-sk-265) 觉醒状态写入后，经 loadout 的持有与压制检查。
 

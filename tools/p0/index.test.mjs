@@ -38,6 +38,12 @@ test("separate all product versions, additional learned keys, laboratory and iso
 
 test("all paths and typed branch sites close in both directions",()=>{
   assert.deepEqual([map.totals.effects,map.totals.scheduler,map.totals.resolver,map.totals.cases],[158,7,151,367]);
+  const {shapes,directShapes,factoryShapes}=map.totals;
+  assert.deepEqual([shapes,directShapes,factoryShapes],[326,300,35]);
+  for(const e of map.effects) {
+    const sites=e.shapes.flatMap(s=>s.sites.map(x=>x.factory??x));
+    for(const p of e.producers)assert(sites.some(x=>x.file===p.file&&x.line===p.line&&x.end===p.end),e.kind);
+  }
   const branches=map.effects.flatMap(e=>e.branches);
   for(const b of branches){
     assert(jobs(b.ref).length,b.ref);
@@ -180,21 +186,38 @@ test("evidence requires a passing complete suite and exact tokens including vers
   assert.throws(()=>evidence(valid.replace("</testsuites>","<skipped/></testsuites>"),map.skills),/passing suite/);
 });
 
+test("draft keys resolve one current program without changing the execution index",()=>{
+  for(const item of map.reference.skills){
+    const [s,...others]=lookup(map,"skill",item.skillKey);
+    assert.equal(others.length,0);
+    assert.equal(s.id,item.id);
+    assert.equal(s.reference.materialId,item.materialId);
+    for(const key of s.boundary?.sources??[])assert(s.locations[key]);
+  }
+  assert.match(skill("lijian").boundary.detail,/决斗/);
+  assert(skill("yiji").boundary.sources.includes("view.perspective"));
+  invalid(d=>d.baseDifferences.push(d.baseDifferences[0]),/Invalid boundary/);
+  invalid(d=>d.extensionDifferences[0][1]="unverified.symbol",/boundary source/);
+});
+
 test("pages are portable, anchors exist and drift fails closed",()=>{
   const pages=render(map);
   pages["tests.md"]=readFileSync(join(root,"docs/p0/tests.md"),"utf8");
+  const anchors=Object.fromEntries(Object.entries(pages).map(([key,text])=>
+    [key,new Set(Array.from(text.matchAll(/<a id="([^"]+)">/g),m=>m[1]))]));
   for(const [file,text] of Object.entries(pages)){
     assert(!text.includes(root),"Absolute path "+file);
     assert(!text.includes("[object Object]"),file);
     const ids=[...text.matchAll(/<a id="([^"]+)">/g)].map(m=>m[1]);
     assert.equal(new Set(ids).size,ids.length,"Duplicate anchors "+file);
     for(const [,target,hash] of text.matchAll(/\]\(([^#)\n]*)(?:#([^)\n]+))?\)/g)){
+      if(target.startsWith("https://github.com/Hubujiu/OpenSha/blob/"+map.reference.commit+"/"))continue;
       if(target.startsWith("../../")){
         assert(existsSync(join(root,target.slice(6))),target);
       }else{
         const dest=pages[target||file];
         assert(dest,"Missing page "+target);
-        if(hash)assert(dest.includes('id="'+hash+'"'),"Missing "+target+"#"+hash);
+        if(hash)assert(anchors[target||file].has(hash),"Missing "+target+"#"+hash);
       }
     }
   }

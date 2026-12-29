@@ -34,7 +34,7 @@ node tools/ci.mjs code
 | `skills` | id 为精确索引，runtimeKey 为实际持有键。owners 是原将或独有派生的来源。trigger、guard、cost、target、read、write 描述执行前提和关键状态。 |
 | `steps` | 每项技能按 1 起始编号。sources 可查 symbols 的文件和行范围。effects 既含触发入口，也含中间参数、同步处理和后续任务，具体控制流以 detail 为准。空数组表示该步没有单独列出的 Effect。 |
 | `origins` | 扩展技能事件绑定步骤。保留运行时 sourceId 与 branchId。两项均为短横线时，该路径没有带版本来源的技能事件。 |
-| `effects` | 逐 kind 给出分派器和直接调用、静态构造位置、展开后的参数结构、主选择字段 field 与各分支 sites、额外有限字符串字段 axes、主要后继和语义。 |
+| `effects` | 逐 kind 给出分派器和直接调用、静态构造位置、展开后的参数结构、主选择字段 field 与各分支 sites、额外有限字符串字段 axes、主要后继和语义。shapes[].sites 的 direct 为该成员对应的对象字面量，factory 从调用实参经可选的 via 转发点到 factory 指定的构造体。 |
 | `byEffect`、`byCapability` | 从 kind、kind.主分支值或能力键逆查步骤、牌、模式和规则。分支键第一段固定为 Effect.kind，第二段按 field 解释。 |
 | `rules`、`language`、`timings`、`queries` | 实际装载规则与操作、查询、时机、动作、提示、判定的执行边界。route 按该技能是否直接挂载专属规则区分 native、dsl、hybrid。通用门控不会自动把宿主技能算作 DSL。 |
 | `grants`、`suppressions`、`locked`、`forbidden` | 追加、借用和替换的关系，压制保留键与化身排除表。候选出现不代表任何一局都可获得。 |

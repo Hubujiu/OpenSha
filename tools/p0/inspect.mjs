@@ -6,6 +6,7 @@ import { readdirSync } from "node:fs";
 import { basename, join, relative, resolve } from "node:path";
 import ts from "typescript";
 import { selectorIndex } from "./selectors.mjs";
+import { shapeIndex } from "./shapes.mjs";
 
 const parts = type => type.isUnion() ? type.types : [type];
 const literals = type => parts(type).filter(t => t.isStringLiteral()).map(t => t.value);
@@ -32,7 +33,7 @@ function findTags(checker, kind, types) {
   return { field, cases: sort(values.flatMap(literals)) };
 }
 
-function readEffect(checker, union, root, selectors) {
+function readEffect(checker, union, root, selectors, constructors) {
   const groups = new Map();
   for (const type of parts(union)) {
     const symbol = type.getProperty("kind");
@@ -63,6 +64,7 @@ function readEffect(checker, union, root, selectors) {
     delete axes[selector.field];
     const row = {kind, ...selector, axes, shapes, producers: []};
     selectors.define(row,types);
+    constructors.define(row,types);
     return [kind,row];
   }));
 }
@@ -134,7 +136,8 @@ export function inspect(root) {
   }
   const union = named("Effect");
   const selectors = selectorIndex(checker,(node,end)=>sourceRef(root,node,end),union);
-  const effects = readEffect(checker,union,root,selectors);
+  const constructors = shapeIndex(checker,node=>sourceRef(root,node),union);
+  const effects = readEffect(checker,union,root,selectors,constructors);
   const symbols = {};
   const source = {}, lines = new Map();
   const lists = {};
@@ -188,7 +191,10 @@ export function inspect(root) {
     // context count. Factories, forwarded data and direct calls are mapped
     // separately. A Prompt or a Card.behaviour is not a producer.
     walk(sf,node=>{
-      if (live) selectors.visit(node);
+      if (live) {
+        selectors.visit(node);
+        constructors.visit(node);
+      }
       // Resolve the actual callee to omit Map.has(), Set.has() and other
       // unrelated methods. A computed key is recorded as a dynamic site.
       if (ts.isCallExpression(node) && ["has","learned"].includes(node.expression.getText())) {
@@ -208,6 +214,7 @@ export function inspect(root) {
     });
   }
   selectors.finish();
+  constructors.finish();
   for (const row of Object.values(effects)) assert(row.dispatch,"Undispatched Effect: " + row.kind);
   assert.equal(Object.keys(lists).length,vocabulary.size,"Missing loadout or talent list");
   return { effects, fields, symbols, source, language, lists, checks, lines };
