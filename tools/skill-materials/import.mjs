@@ -1,3 +1,4 @@
+import {checkFetched,inventoryReceipt} from './category.mjs';
 import {unlinkedPage,ownerGap} from './unlinked.mjs';
 import {linkedPage} from './links.mjs';
 import {ancillaryPage} from './ancillary.mjs';
@@ -9,7 +10,7 @@ import {withCheckpoint} from './checkpoint.mjs';
 import {WikiClient} from './client.mjs';
 import {indexFor} from './evidence.mjs';
 import {verifyReport} from './report.mjs';
-import {parseGeneral, parseSkills, uniqueRecords, sourceFor, countCapabilities, excludedPacks} from './parse.mjs';
+import {parseGeneral, parseSkills, uniqueRecords, sourceFor, countCapabilities, materialScope} from './parse.mjs';
 
 export function buildSnapshot({generalPages, skillPages, inventories, failures = [], indexSource = null, fetchedAt}, {observe} = {}) {
   const issues = [...failures];
@@ -78,17 +79,17 @@ export function buildSnapshot({generalPages, skillPages, inventories, failures =
   const referenceOwners = new Set(uniqueSkills.filter(item => item.ownerType === 'reference').map(item => item.generalId));
   const noSkills = included.filter(item => !represented.has(item.id)).map(item => item.id);
   for (const id of noSkills) issues.push({stage: 'general-coverage', generalId: id, message: 'No skill material found'});
-  const countsMatch = inventories.length === 2 && inventories.every(item => item.complete)
+  const countsMatch = inventories.length === 2 && inventories.every(item => item.complete && item.enumerated > 0)
     && inventories.find(item => item.category === '分类:武将')?.enumerated === generalPages.length
     && inventories.find(item => item.category === '分类:技能')?.enumerated === skillPages.length;
   const capabilityCounts = countCapabilities(uniqueSkills);
   const unlinkedCapabilityCounts = countCapabilities(uniqueUnlinked);
   const manifest = {
     schemaVersion: 1, source: 'biligame-msgs', fetchedAt, indexSource,
-    scope: {generalCategory: '分类:武将', skillCategory: '分类:技能', excludedPacks: [...excludedPacks], versions: 'all described current skill-page variants'},
+    scope: materialScope(),
     status: countsMatch && !issues.length ? 'complete' : 'incomplete',
     semanticStatus: 'unreviewed', admissionStatus: 'material-only',
-    inventories: inventories.map(({members, ...info}) => info),
+    inventories: inventories.map(item=>inventoryReceipt(item,item.category==='分类:武将'?generalPages:skillPages)),
     counts: {
       generalPagesFetched: generalPages.length, generalsParsed: uniqueGenerals.length,
       includedGenerals: included.length, excludedGenerals: excluded.length, unresolvedGenerals: unresolved.length,
@@ -123,7 +124,9 @@ export async function collect(client, progress = () => {}) {
       for (let start = 0; start < inventory.members.length; start += 50) {
         stage = `fetch:${category}`;
         const members = inventory.members.slice(start, start + 50);
-        collection[field].push(...await client.pages(members.map(item => item.pageid)));
+        const pages=await client.pages(members.map(item => item.pageid));
+        if(checkFetched(pages,members,category).size)throw Error('Missing category member in batch');
+        collection[field].push(...pages);
         progress({stage, fetched: collection[field].length, total: inventory.enumerated});
       }
     }

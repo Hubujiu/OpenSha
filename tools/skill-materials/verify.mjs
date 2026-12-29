@@ -1,7 +1,8 @@
+import {verifyInventories} from './category.mjs';
 import {checkUnlinked,allMaterials} from './unlinked.mjs';
 import {checkLinkedRules} from './links.mjs';
 import {isDeepStrictEqual} from 'node:util';
-import {validatePages} from './ancillary.mjs';
+import {validatePages,assertSource} from './ancillary.mjs';
 import {verifyDefaults} from './modes.mjs';
 import {readFile,readdir} from 'node:fs/promises';
 import {checkIndex} from './evidence.mjs';
@@ -9,7 +10,7 @@ import {verifyReport} from './report.mjs';
 import {createHash} from 'node:crypto';
 import {resolve, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {countCapabilities,verifyHistorySlots, ownerEvidence, uniqueRecords, skillIdentity, skillRepair, capabilityPatterns, excludedPacks, referenceRevisions} from './parse.mjs';
+import {excludedCategoryNames,materialScope,countCapabilities,verifyHistorySlots, ownerEvidence, uniqueRecords, skillIdentity, skillRepair, capabilityPatterns, excludedPacks, referenceRevisions} from './parse.mjs';
 
 export async function verifySnapshot(directory, {requireComplete = false, requireAnalysis = false} = {}) {
   const manifest = JSON.parse(await readFile(resolve(directory, 'manifest.json'), 'utf8'));
@@ -24,6 +25,12 @@ export async function verifySnapshot(directory, {requireComplete = false, requir
   }
   if (manifest.schemaVersion !== 1 || !['complete', 'incomplete'].includes(manifest.status)) throw new Error('Unknown material manifest schema/status');
   if (manifest.semanticStatus !== 'unreviewed' || manifest.admissionStatus !== 'material-only') throw new Error('Unproven material admission claim');
+  if(manifest.source!=='biligame-msgs'||!isDeepStrictEqual(manifest.scope,materialScope()))
+    throw Error('Unexpected material scope');
+  if(manifest.indexSource){
+    assertSource(manifest.indexSource);
+    if(manifest.indexSource.title!=='武将图鉴')throw Error('Unexpected material index');
+  }
   const generals = new Map(data.generals.map(item => [item.id, item]));
   const tags = new Set(capabilityPatterns.map(([tag]) => tag));
   for (const general of data.generals) {
@@ -46,7 +53,16 @@ export async function verifySnapshot(directory, {requireComplete = false, requir
           general.modes.length === 1 && general.modes[0] === '1V1' && general.classificationEvidence === 'solo-acquisition'))
       throw new Error(`Missing general package: ${general.id}`);
     if (general.packs.some(pack => excludedPacks.has(pack)) && general.inclusion !== 'excluded') throw new Error(`Excluded pack entered corpus: ${general.name}`);
-    if (!Number.isInteger(general.source?.revisionId) || !Number.isInteger(general.source?.pageId)) throw new Error(`Missing general revision: ${general.id}`);
+    assertSource(general.source);
+    if(general.id!=='biligame-msgs:general:'+general.source.pageId||typeof general.name!=='string'||!general.name.trim())
+      throw Error('Invalid general identity');
+    const packExclusions=general.packs.filter(p=>excludedPacks.has(p));
+    if(!Array.isArray(general.exclusionReasons)||!Array.isArray(general.issues)||
+       !isDeepStrictEqual(packExclusions,general.exclusionReasons.slice(0,packExclusions.length))||
+       general.exclusionReasons.slice(packExclusions.length).some(k=>!excludedCategoryNames.has(k))||
+       (general.exclusionReasons.length!==0)!==(general.inclusion==='excluded')||
+       (general.inclusion!=='excluded'&&!!general.issues.length!==(general.inclusion==='unresolved')))
+      throw Error('General classification evidence mismatch');
   }
   const skillsById=new Map(data.skills.map(row=>[row.id,row]));
   for (const skill of allMaterials(data)) {
@@ -54,7 +70,8 @@ export async function verifySnapshot(directory, {requireComplete = false, requir
     if (!skill.version || skill.admission !== 'material-only' || skill.requirements?.reviewStatus !== 'unreviewed' ||
         skill.requirements.detection !== 'lexical-candidates-v1') throw new Error(`Invalid skill material: ${skill.id}`);
     const candidates=skill.requirements.capabilityTags;
-    if (!Array.isArray(candidates)||new Set(candidates).size!==candidates.length||candidates.some(tag => !tags.has(tag)))
+    if (!Array.isArray(candidates)||!isDeepStrictEqual(candidates,[...tags].filter(t=>candidates.includes(t)))||
+        Object.keys(skill.index.labels).some(key=>key.startsWith('atom.')&&!candidates.includes(key.slice(5))))
       throw new Error(`Unknown requirement tag: ${skill.id}`);
   }
   const unlinkedPages=checkUnlinked(manifest,data.unlinked,data.skills,data.generals);
@@ -67,6 +84,7 @@ export async function verifySnapshot(directory, {requireComplete = false, requir
     if (!Number.isInteger(skill.source?.revisionId) || !Number.isInteger(skill.source?.pageId)) throw new Error(`Missing skill revision: ${skill.id}`);
     const owner=generals.get(skill.generalId);
     if(skill.generalName!==owner.name||!isDeepStrictEqual(skill.generalSource,owner.source)||
+       !isDeepStrictEqual(skill.packs,owner.packs)||!isDeepStrictEqual(skill.nationalPacks,owner.nationalPacks)||
        !isDeepStrictEqual(skill.ownerRedirect,ownerEvidence(skill.source,owner,skill.historical,skill.name,skill.version)))
       throw Error('Unverified skill owner evidence: '+skill.id);
     if (skill.repair !== skillRepair(skill.source)) throw new Error(`Unreviewed skill correction: ${skill.id}`);
@@ -103,13 +121,17 @@ export async function verifySnapshot(directory, {requireComplete = false, requir
       new Set(extras.map(item => item.generalId)).size !== (manifest.counts.referencesWithSkills ?? 0) ||
       new Set(data.skills.filter(item => !item.ownerType).map(item => item.generalId)).size !== manifest.counts.generalsWithSkills ||
       included + excluded + unresolved + references.length !== data.generals.length) throw new Error('Material owner count mismatch');
+  const represented = new Set(data.skills.filter(item=>!item.ownerType).map(item=>item.generalId));
+  const missing=data.generals.filter(item=>item.inclusion==='included'&&!represented.has(item.id)).map(g=>g.id).sort();
+  const gaps=manifest.issues.filter(i=>i.stage==='general-coverage').map(i=>i.generalId).sort();
+  if(!isDeepStrictEqual(missing,gaps))throw Error('Inconsistent general coverage warnings');
+  verifyInventories(manifest,data);
   if (manifest.status === 'complete') {
-    if (manifest.issues.length || manifest.inventories.length !== 2 || manifest.inventories.some(item => !item.complete || item.expected !== item.enumerated)) throw new Error('Invalid completeness claim');
+    if (manifest.issues.length || manifest.inventories.length !== 2 || manifest.inventories.some(item => !item.complete || !item.enumerated || item.expected !== item.enumerated)) throw new Error('Invalid completeness claim');
     const generalInventory = manifest.inventories.find(item => item.category === '分类:武将');
     const skillInventory = manifest.inventories.find(item => item.category === '分类:技能');
     if (generalInventory?.enumerated !== data.generals.length || generalInventory?.enumerated !== manifest.counts.generalPagesFetched ||
         skillInventory?.enumerated !== manifest.counts.skillPagesFetched || manifest.counts.skillPagesParsed !== manifest.counts.skillPagesFetched) throw new Error('Source count does not match acquired material');
-    const represented = new Set(data.skills.map(item => item.generalId));
     if (data.generals.some(item => item.inclusion === 'unresolved' || item.inclusion === 'included' && !represented.has(item.id))) throw new Error('Incomplete general coverage');
   }
   if((await readdir(directory)).includes('evidence.json')!==!!manifest.artifacts?.['evidence.json'])

@@ -39,7 +39,7 @@ export function ancillaryPage(page,byName){
     throw Error('Changed event voice reference: '+source.title);
   return {kind,source,generalId:g.id,version:'国战'};
 }
-function assertSource(source){
+export function assertSource(source){
   if (!source||typeof source.title!=='string'||!source.title.trim()||!Number.isInteger(source.pageId)||source.pageId<1||
       !Number.isInteger(source.revisionId)||source.revisionId<1||!Number.isFinite(Date.parse(source.revisionTimestamp)))
     throw Error('Missing page revision');

@@ -42,7 +42,9 @@
 
 入口使用 `分类:武将`、`分类:技能` 的 MediaWiki 分页接口，不使用默认“经典”筛选，也不依赖技能图鉴每张表最多 1000 条的展示上限。每个分类必须耗尽 continuation，再核对去重后的页面数与 categoryinfo 计数。武将页和技能页均按批获取其真实 pageid、revision id、修订时间、归属与版本。
 
-技能身份由技能页面 ID、所属武将页面 ID、技能版本共同构成。一个名字可以在多个武将上具有不同规则，一个武将页也可以同时存在经典、国战、1V1、觉醒、使命等形式。解析器保留所有显式版本和描述字段；缺失任何声明版本的描述会报告失败。
+分类 994 和 995 的主名字空间目录各自按页面 ID 排序，将 `[pageId,title]` 数组序列化为 UTF-8 JSON 后计算 SHA-256。`source-scope.json` 固定枚举结果。实收页需逐项匹配目录中的 ID、标题、名字空间和分类。清单中的 `pending` 只列尚未抓取的目录项，校验器将它们和已抓取的规则页、排除页、附属页及解析缺口合并，复算整份目录摘要。等量替页、重复计数、删除缺口、加入未枚举的同名页均不能通过。原始 `expected` 和 `enumerated` 仍分别记录分类元数据与主名字空间目录的数量。
+
+已关联技能身份由技能页面 ID、所属武将页面 ID、技能版本共同构成。一个名字可以在多个武将上具有不同规则，一个武将页也可以同时存在经典、国战、1V1、觉醒、使命等形式。解析器保留所有显式版本和描述字段；缺失任何声明版本的描述会报告失败。
 
 根据图鉴修订 43539，排除以下武将包：
 
@@ -114,7 +116,7 @@ node --test tools/skill-materials/index.test.mjs
 node tools/skill-materials/import.mjs --from-archive /path/to/authorized-export.json --output /path/to/new-snapshot
 ```
 
-档案对象由 `generalPages`、`skillPages`、`inventories`、`failures`、`indexSource`、`fetchedAt` 组成。页面结构保留 MediaWiki `query.pages` 返回的 pageid、title、revisions/slots/main；每个 inventory 包含 category、expected、enumerated、complete 和分页枚举得到的 members。`collect()` 返回这个结构，但程序默认不持久化含第三方原文的响应。导入器核对库存数量与实际页数，调用方声明 `complete` 不能弥补缺页。
+档案对象由 `generalPages`、`skillPages`、`inventories`、`failures`、`indexSource`、`fetchedAt` 组成。页面结构保留 MediaWiki `query.pages` 返回的 pageid、title、revisions/slots/main；每个 inventory 包含 category、expected、enumerated、complete 和分页枚举得到的 members。`collect()` 返回这个结构，但程序默认不持久化含第三方原文的响应。目录项需含 pageid、title、ns 和 type，分类元数据需含 categoryPageId。导入器核对目录、实收页面和逐项归属，调用方声明 `complete` 不能弥补缺页。
 
 测试覆盖嵌套模板和链接分隔、同名技能跨版本身份、精确 NPC 排除、缺版本拒绝、来源分页去重、访问保护立即停止、缺页不能通过完成检查、失败不能覆盖旧完整快照。测试中使用自造规则，避免依赖实时站点或重分发原始条文。
 

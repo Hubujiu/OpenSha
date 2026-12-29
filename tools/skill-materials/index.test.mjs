@@ -14,15 +14,18 @@ import {verifyDefaults,verifyTemplate,template} from './modes.mjs';
 import {ancillaryPage,validatePages} from './ancillary.mjs';
 
 function page(pageid, title, text) {
-  return {pageid, title, revisions: [{revid: pageid + 1000, timestamp: '2026-12-28T00:00:00Z', slots: {main: {'*': text}}}]};
+  const category=text.startsWith('{{武将')?'分类:武将':'分类:技能';
+  return {pageid, title, ns:0, categories:[{title:category}], revisions: [{revid: pageid + 1000, timestamp: '2026-12-28T00:00:00Z', slots: {main: {'*': text}}}]};
 }
 
 const general = page(1, '测试武将', '{{武将|武将名=测试武将|武将包=标准包|势力=魏}}');
 const skill = page(2, '测试技能', '{{技能/武将|技能名=测试技能|所属武将=测试武将|技能序号=1|技能版本=经典,国战|经典技能描述=你可以摸两张牌。|国战技能描述=你可以摸一张牌。|经典技能类型=一般技}}');
-const inventories = [
-  {category: '分类:武将', expected: 1, enumerated: 1, complete: true},
-  {category: '分类:技能', expected: 1, enumerated: 1, complete: true},
-];
+const member = ({pageid,title}) => ({pageid,title,ns:0,type:'page'});
+const categoriesFor=(generals,skills)=>[generals,skills].map((pages,i)=>({
+  category:i?'分类:技能':'分类:武将',categoryPageId:994+i,expected:pages.length,enumerated:pages.length,
+  complete:true,members:pages.map(member),
+}));
+const inventories=categoriesFor([general],[skill]);
 
 test('nested markup and link pipes remain inside the correct field', () => {
   const parsed = templates('{{武将|武将名=[[测试|测试武将]]|武将包={{color|red|标准包}}|其他={{提示|x|a=b}}}}').find(item => item.name === '武将');
@@ -73,8 +76,8 @@ test('tag extraction reports requirements rather than executable commands', () =
 test('category pagination follows continuation and checks deduplicated count', async () => {
   const calls = [];
   const responses = [
-    {continue: {cmcontinue: 'next', continue: '-||'}, query: {pages: {9: {categoryinfo: {pages: 2}}}, categorymembers: [{pageid: 1, title: '甲'}]}},
-    {query: {pages: {9: {categoryinfo: {pages: 2}}}, categorymembers: [{pageid: 1, title: '甲'}, {pageid: 2, title: '乙'}]}},
+    {continue: {cmcontinue: 'next', continue: '-||'}, query: {pages: {9: {pageid:9,title:'分类:武将',categoryinfo: {pages: 2}}}, categorymembers: [member({pageid:1,title:'甲'})]}},
+    {query: {pages: {9: {pageid:9,title:'分类:武将',categoryinfo: {pages: 2}}}, categorymembers: [member({pageid:1,title:'甲'}), member({pageid:2,title:'乙'})]}},
   ];
   const client = new WikiClient({intervalMs: 0, fetcher: async url => { calls.push(String(url)); return Response.json(responses.shift()); }});
   const category = await client.category('分类:武将');
@@ -99,6 +102,8 @@ test('coverage counts cannot be satisfied by a sample or a missing skill', () =>
   const missing = buildSnapshot({generalPages: [general], skillPages: [], inventories});
   assert.equal(missing.manifest.status, 'incomplete');
   assert.ok(missing.manifest.issues.some(item => item.stage === 'general-coverage'));
+  const empty=buildSnapshot({generalPages:[],skillPages:[],inventories:categoriesFor([],[])});
+  assert.equal(empty.manifest.status,'incomplete');
   const missingInventory = buildSnapshot({generalPages: [general], skillPages: [skill], inventories: []});
   assert.equal(missingInventory.manifest.status, 'incomplete');
 });
@@ -167,7 +172,7 @@ test('solo-only playable entry and non-character faction storage pages keep dist
   b.revisions[0].revid=40553;
   assert.equal(parseGeneral(b).inclusion,'reference');
   const c=page(201,'合并技能','{{技能/武将|技能名=测试|所属武将=牛金,群势力武将|技能版本=1V1|1V1技能描述=摸牌。}}');
-  const source={generalPages:[a,b],skillPages:[c],inventories:[{...inventories[0],enumerated:2,expected:2},inventories[1]]};
+  const source={generalPages:[a,b],skillPages:[c],inventories:categoriesFor([a,b],[c])};
   const snapshot=buildSnapshot(source);
   assert.equal(snapshot.manifest.status,'complete');
   const {counts}=snapshot.manifest;
@@ -324,7 +329,7 @@ test('event recordings require a reviewed revision, owner and a dialogue-only te
   assert.equal(ancillaryPage({...p,pageid:17321},byName),undefined);
   assert.equal(ancillaryPage(p,byName).kind,'event-voice');
   assert.throws(()=>ancillaryPage(p,new Map()),/event voice/);
-  const {manifest,skills}=buildSnapshot({generalPages:[g],skillPages:[p],inventories});
+  const {manifest,skills}=buildSnapshot({generalPages:[g],skillPages:[p],inventories:categoriesFor([g],[p])});
   assert.equal(skills.length,0);
   assert.equal(manifest.status,'incomplete');
   assert.equal(manifest.counts.ancillaryPages,1);
@@ -339,7 +344,8 @@ test('event recordings require a reviewed revision, owner and a dialogue-only te
 test('excluded pages and parse gaps must stay disjoint from each other and included rules',()=>{
   const npc=page(23,'甲','{{武将|武将名=甲|武将包=缘包}}');
   const ignored=page(24,'旧技','{{技能/武将|技能名=旧技|所属武将=甲|技能版本=经典|经典技能描述=摸牌}}');
-  const {manifest,generals,skills}=buildSnapshot({generalPages:[general,npc],skillPages:[skill,ignored,page(25,'缺','')],inventories});
+  const skillPages=[skill,ignored,page(25,'缺','')];
+  const {manifest,generals,skills}=buildSnapshot({generalPages:[general,npc],skillPages,inventories:categoriesFor([general,npc],skillPages)});
   const check=()=>validatePages(manifest,skills,new Map(generals.map(g=>[g.id,g])));
   check();
   assert.equal(manifest.counts.excludedSkillPages,1);
@@ -619,7 +625,7 @@ test('the recipient listed under 无 remains material but cannot satisfy a playa
   }
   const attached=page(4,'共享技能','{{技能/武将|技能名=共享|所属武将=其他角色|经典技能描述=摸一张牌。}}');
   const snapshot=buildSnapshot({generalPages:[general,p],skillPages:[attached],
-    inventories:[{...inventories[0],expected:2,enumerated:2},inventories[1]]});
+    inventories:categoriesFor([general,p],[attached])});
   const {counts}=snapshot.manifest;
   assert.equal(counts.generalsParsed,2);
   assert.equal(counts.includedGenerals,1);
@@ -635,5 +641,82 @@ test('the recipient listed under 无 remains material but cannot satisfy a playa
     snapshot.generals.find(g=>g.source.pageId===16985).inclusion='included';
     await saveSnapshot(dir,snapshot);
     await assert.rejects(verifySnapshot(dir),/Reference page counted/);
+  }finally{await rm(dir,{recursive:true,force:true});}
+});
+
+test('source inventories match identities, namespaces and titles, including unacquired members',async()=>{
+  const {verifyInventories,checkCategoryScope}=await import('./category.mjs');
+  const other=page(3,'另一技能','{{技能/武将|技能名=例|所属武将=测试武将|经典技能描述=摸一张牌}}');
+  const categories=categoriesFor([general],[skill,other]);
+  const build=pages=>buildSnapshot({generalPages:[general],skillPages:pages,inventories:categories});
+  const partial=build([skill]),all=build([other,skill]);
+  assert.equal(partial.manifest.status,'incomplete');
+  assert.equal(all.manifest.status,'complete');
+  verifyInventories(partial.manifest,partial);
+  verifyInventories(all.manifest,all);
+  const before=partial.manifest.inventories[1],after=all.manifest.inventories[1];
+  assert.deepEqual(before.pending,[{pageId:3,title:'另一技能'}]);
+  assert.deepEqual(after.pending,[]);
+  assert.equal(before.memberSetSha256,after.memberSetSha256);
+  const scope={categoryReceipts:all.manifest.inventories.map(({complete,pending,...receipt})=>receipt)};
+  checkCategoryScope(partial.manifest.inventories,scope);
+  assert.throws(()=>build([skill,skill]),/does not match/);
+  assert.throws(()=>build([{...skill,pageid:8}]),/does not match/);
+  assert.throws(()=>build([{...skill,title:'错误名称'}]),/does not match/);
+  assert.throws(()=>build([{...skill,ns:10}]),/does not match/);
+  assert.throws(()=>build([{...skill,categories:[]}]),/does not match/);
+  for(const edit of [
+    r=>r.pending[0].pageId=2,r=>r.pending[0].title='改名',r=>r.memberSetSha256='a'.repeat(64),
+    r=>r.pending=[],r=>r.pending[0].unexpected=true,r=>r.namespace=10,
+  ]){
+    const altered=structuredClone(partial.manifest);
+    edit(altered.inventories[1]);
+    assert.throws(()=>verifyInventories(altered,partial));
+  }
+  before.expected=3;
+  assert.throws(()=>checkCategoryScope(partial.manifest.inventories,scope),/scope changed/);
+  assert.throws(()=>verifyInventories(partial.manifest,partial),/completeness/);
+  const first=categories[1].members[0];
+  for(const changes of [{ns:10},{type:'file'},{pageid:0},{title:''}]){
+    categories[1].members[0]={...first,...changes};
+    assert.throws(()=>build([skill]),/Invalid main-namespace/);
+  }
+  categories[1].members=[];
+  assert.throws(()=>build([skill]),/Missing category member/);
+});
+
+test('page and category cursors reject cross-batch substitutions and changing category counts',async()=>{
+  const client=new WikiClient({intervalMs:0});
+  client.request=async()=>({query:{pages:{2:skill}}});
+  await assert.rejects(client.pages([1]),/Unrequested page/);
+  await assert.rejects(client.pages([1,1]),/Invalid page ID/);
+  let calls=0;
+  client.request=async()=>({
+    query:{pages:{9:{pageid:9,title:'分类:技能',categoryinfo:{pages:++calls}}},
+      categorymembers:[member(skill)]},
+    ...(calls===1?{continue:{cmcontinue:'next',continue:'-||'}}:{}),
+  });
+  await assert.rejects(client.category('分类:技能'),/count changed/);
+});
+
+test('a self-consistently rehashed artifact cannot change owner, package, scope or capability evidence',async()=>{
+  const base=buildSnapshot({generalPages:[general],skillPages:[skill],inventories});
+  const dir=await mkdtemp(join(tmpdir(),'material-provenance-'));
+  try{
+    for(const [change,pattern] of [
+      [s=>s.generals[0].source.url='https://example.org/',/source links/],
+      [s=>s.generals[0].id='other',/general identity/],
+      [s=>s.generals[0].exclusionReasons.push('废将'),/classification evidence/],
+      [s=>s.skills[0].nationalPacks=['虚构包'],/owner evidence/],
+      [s=>s.skills[0].requirements.capabilityTags=[],/requirement tag/],
+      [s=>s.manifest.capabilityCounts['card.draw']++,/Capability count/],
+      [s=>s.manifest.scope.excludedPacks.push('标准包'),/material scope/],
+      [s=>s.manifest.issues.push({stage:'general-coverage',generalId:base.generals[0].id}),/coverage warnings/],
+    ]){
+      const changed=structuredClone(base);
+      change(changed);
+      await saveSnapshot(dir,changed);
+      await assert.rejects(verifySnapshot(dir),pattern);
+    }
   }finally{await rm(dir,{recursive:true,force:true});}
 });

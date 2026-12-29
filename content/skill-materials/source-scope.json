@@ -24,6 +24,10 @@
       }
     ]
   },
+  "categoryReceipts": [
+    {"category": "分类:武将", "categoryPageId": 994, "expected": 771, "enumerated": 771, "namespace": 0, "memberSetSha256": "8065e8bf6f8bc96e2bd3e14bf0dfc1634178c0d20157e1330d49d6959f14bd1e"},
+    {"category": "分类:技能", "categoryPageId": 995, "expected": 1771, "enumerated": 1769, "namespace": 0, "memberSetSha256": "b13fd7aca566828cac229514a9bc42245366a02407d14ec15f34180047087e87"}
+  ],
   "observedPageCounters": {
     "generalPages": 770,
     "classicAndBreakthrough": 745,

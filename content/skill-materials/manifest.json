@@ -35,16 +35,501 @@
   "inventories": [
     {
       "category": "分类:武将",
+      "categoryPageId": 994,
       "expected": 771,
       "enumerated": 771,
-      "complete": true
+      "complete": true,
+      "namespace": 0,
+      "memberSetSha256": "8065e8bf6f8bc96e2bd3e14bf0dfc1634178c0d20157e1330d49d6959f14bd1e",
+      "pending": []
     },
     {
       "category": "分类:技能",
+      "categoryPageId": 995,
       "expected": 1771,
       "enumerated": 1769,
       "complete": false,
-      "issue": "category-count-mismatch-or-missing"
+      "issue": "category-count-mismatch-or-missing",
+      "namespace": 0,
+      "memberSetSha256": "b13fd7aca566828cac229514a9bc42245366a02407d14ec15f34180047087e87",
+      "pending": [
+        {
+          "pageId": 265,
+          "title": "自立/钟会"
+        },
+        {
+          "pageId": 322,
+          "title": "恣睢"
+        },
+        {
+          "pageId": 551,
+          "title": "筑围"
+        },
+        {
+          "pageId": 566,
+          "title": "自守/刘表"
+        },
+        {
+          "pageId": 567,
+          "title": "宗室/刘表"
+        },
+        {
+          "pageId": 659,
+          "title": "制衡/神司马懿"
+        },
+        {
+          "pageId": 670,
+          "title": "止啼"
+        },
+        {
+          "pageId": 1093,
+          "title": "周旋"
+        },
+        {
+          "pageId": 1159,
+          "title": "佐幸"
+        },
+        {
+          "pageId": 1196,
+          "title": "整经"
+        },
+        {
+          "pageId": 1265,
+          "title": "诛害/徐庶"
+        },
+        {
+          "pageId": 1273,
+          "title": "诛害/SP徐庶"
+        },
+        {
+          "pageId": 1354,
+          "title": "真仪"
+        },
+        {
+          "pageId": 1372,
+          "title": "制霸/孙策"
+        },
+        {
+          "pageId": 1481,
+          "title": "自缚/王凌"
+        },
+        {
+          "pageId": 1491,
+          "title": "纵玄/虞翻"
+        },
+        {
+          "pageId": 1495,
+          "title": "纵适/简雍"
+        },
+        {
+          "pageId": 1496,
+          "title": "直言/虞翻"
+        },
+        {
+          "pageId": 1574,
+          "title": "诤荐"
+        },
+        {
+          "pageId": 1618,
+          "title": "罪辞/孙邵"
+        },
+        {
+          "pageId": 1697,
+          "title": "治严"
+        },
+        {
+          "pageId": 1699,
+          "title": "知略"
+        },
+        {
+          "pageId": 1760,
+          "title": "志继/姜维"
+        },
+        {
+          "pageId": 1891,
+          "title": "雉盗"
+        },
+        {
+          "pageId": 2123,
+          "title": "制衡/孙权"
+        },
+        {
+          "pageId": 2163,
+          "title": "智愚"
+        },
+        {
+          "pageId": 2315,
+          "title": "资粮"
+        },
+        {
+          "pageId": 2327,
+          "title": "直谏/张昭张纮"
+        },
+        {
+          "pageId": 2393,
+          "title": "制蛮/马谡"
+        },
+        {
+          "pageId": 2419,
+          "title": "镇庭"
+        },
+        {
+          "pageId": 2464,
+          "title": "执义"
+        },
+        {
+          "pageId": 2551,
+          "title": "整军"
+        },
+        {
+          "pageId": 2622,
+          "title": "整论"
+        },
+        {
+          "pageId": 2659,
+          "title": "佐定"
+        },
+        {
+          "pageId": 2664,
+          "title": "止戈"
+        },
+        {
+          "pageId": 2665,
+          "title": "宗祚"
+        },
+        {
+          "pageId": 2716,
+          "title": "制衡/谋孙权（统业）"
+        },
+        {
+          "pageId": 2761,
+          "title": "忠鉴"
+        },
+        {
+          "pageId": 2771,
+          "title": "镇卫/文聘"
+        },
+        {
+          "pageId": 2772,
+          "title": "资援"
+        },
+        {
+          "pageId": 2824,
+          "title": "尊嫡"
+        },
+        {
+          "pageId": 2894,
+          "title": "惴恐/伏皇后"
+        },
+        {
+          "pageId": 2925,
+          "title": "追击"
+        },
+        {
+          "pageId": 2971,
+          "title": "忠勇/周仓"
+        },
+        {
+          "pageId": 3059,
+          "title": "止息"
+        },
+        {
+          "pageId": 3117,
+          "title": "罪论/诸葛瞻"
+        },
+        {
+          "pageId": 3121,
+          "title": "征荣"
+        },
+        {
+          "pageId": 3145,
+          "title": "智迟/陈宫"
+        },
+        {
+          "pageId": 3168,
+          "title": "镇行"
+        },
+        {
+          "pageId": 3194,
+          "title": "咒缚"
+        },
+        {
+          "pageId": 3199,
+          "title": "自书"
+        },
+        {
+          "pageId": 3274,
+          "title": "追忆/步练师"
+        },
+        {
+          "pageId": 3399,
+          "title": "专对"
+        },
+        {
+          "pageId": 3563,
+          "title": "知命"
+        },
+        {
+          "pageId": 3687,
+          "title": "直辩"
+        },
+        {
+          "pageId": 3718,
+          "title": "制衡/界孙权"
+        },
+        {
+          "pageId": 3948,
+          "title": "追忆/界步练师"
+        },
+        {
+          "pageId": 3976,
+          "title": "制蛮/关索"
+        },
+        {
+          "pageId": 3977,
+          "title": "征南"
+        },
+        {
+          "pageId": 4135,
+          "title": "纵傀"
+        },
+        {
+          "pageId": 4337,
+          "title": "自立/界钟会"
+        },
+        {
+          "pageId": 4683,
+          "title": "志继/界姜维"
+        },
+        {
+          "pageId": 4696,
+          "title": "制霸/界孙策"
+        },
+        {
+          "pageId": 4698,
+          "title": "直谏/界张昭张纮"
+        },
+        {
+          "pageId": 4744,
+          "title": "筑舰"
+        },
+        {
+          "pageId": 4798,
+          "title": "自守/界刘表"
+        },
+        {
+          "pageId": 4800,
+          "title": "宗室/界刘表"
+        },
+        {
+          "pageId": 4805,
+          "title": "纵适/界简雍"
+        },
+        {
+          "pageId": 4821,
+          "title": "纵玄/界虞翻"
+        },
+        {
+          "pageId": 4822,
+          "title": "直言/界虞翻"
+        },
+        {
+          "pageId": 4825,
+          "title": "惴恐/界伏皇后"
+        },
+        {
+          "pageId": 4835,
+          "title": "忠勇/界周仓"
+        },
+        {
+          "pageId": 12531,
+          "title": "志继/谋姜维"
+        },
+        {
+          "pageId": 12581,
+          "title": "征建"
+        },
+        {
+          "pageId": 12582,
+          "title": "众斥"
+        },
+        {
+          "pageId": 12606,
+          "title": "智迟/谋陈宫"
+        },
+        {
+          "pageId": 12788,
+          "title": "制霸/谋孙策"
+        },
+        {
+          "pageId": 12802,
+          "title": "自守/谋刘表"
+        },
+        {
+          "pageId": 12803,
+          "title": "宗室/谋刘表"
+        },
+        {
+          "pageId": 13050,
+          "title": "自谋"
+        },
+        {
+          "pageId": 13570,
+          "title": "州贤"
+        },
+        {
+          "pageId": 13599,
+          "title": "咒鳞"
+        },
+        {
+          "pageId": 13607,
+          "title": "智盟"
+        },
+        {
+          "pageId": 13744,
+          "title": "佐佑"
+        },
+        {
+          "pageId": 13880,
+          "title": "阻进"
+        },
+        {
+          "pageId": 13939,
+          "title": "振鞘"
+        },
+        {
+          "pageId": 13960,
+          "title": "政略"
+        },
+        {
+          "pageId": 14032,
+          "title": "诛宦"
+        },
+        {
+          "pageId": 14177,
+          "title": "坐瞻"
+        },
+        {
+          "pageId": 14265,
+          "title": "智诫"
+        },
+        {
+          "pageId": 14401,
+          "title": "整辎"
+        },
+        {
+          "pageId": 14449,
+          "title": "助国"
+        },
+        {
+          "pageId": 14460,
+          "title": "筑墼"
+        },
+        {
+          "pageId": 14786,
+          "title": "壮誓"
+        },
+        {
+          "pageId": 14789,
+          "title": "忠傲"
+        },
+        {
+          "pageId": 14913,
+          "title": "筑关"
+        },
+        {
+          "pageId": 15290,
+          "title": "自缚/王凌（谋立）"
+        },
+        {
+          "pageId": 15310,
+          "title": "忠佐/贾逵（忠佐）"
+        },
+        {
+          "pageId": 15345,
+          "title": "罪辞/孙邵（罪辞）"
+        },
+        {
+          "pageId": 15393,
+          "title": "治暗"
+        },
+        {
+          "pageId": 15421,
+          "title": "制衡/谋孙权"
+        },
+        {
+          "pageId": 15554,
+          "title": "正朔"
+        },
+        {
+          "pageId": 16000,
+          "title": "重差"
+        },
+        {
+          "pageId": 16138,
+          "title": "镇围"
+        },
+        {
+          "pageId": 16152,
+          "title": "震袭"
+        },
+        {
+          "pageId": 16206,
+          "title": "智囊/工神月英"
+        },
+        {
+          "pageId": 16265,
+          "title": "制蛮/鲍三娘"
+        },
+        {
+          "pageId": 16279,
+          "title": "镇卫/机雷白虎"
+        },
+        {
+          "pageId": 16331,
+          "title": "醉酒"
+        },
+        {
+          "pageId": 16442,
+          "title": "征蓬"
+        },
+        {
+          "pageId": 16922,
+          "title": "征辟"
+        },
+        {
+          "pageId": 17333,
+          "title": "征戎"
+        },
+        {
+          "pageId": 17412,
+          "title": "置重"
+        },
+        {
+          "pageId": 17433,
+          "title": "致用"
+        },
+        {
+          "pageId": 17498,
+          "title": "忠纯"
+        },
+        {
+          "pageId": 17611,
+          "title": "筑殿"
+        },
+        {
+          "pageId": 17626,
+          "title": "罪论/界诸葛瞻"
+        },
+        {
+          "pageId": 17647,
+          "title": "振锐"
+        },
+        {
+          "pageId": 17670,
+          "title": "正一/谋张鲁"
+        }
+      ]
     }
   ],
   "counts": {

@@ -1,3 +1,4 @@
+import {checkMember} from './category.mjs';
 import {setTimeout as delay} from 'node:timers/promises';
 
 export class SourceError extends Error {
@@ -65,17 +66,26 @@ export class WikiClient {
     const members = new Map();
     const seen = new Set();
     let continuation = {};
-    let expected = null;
+    let expected = null, categoryPageId;
     do {
       const result = await this.request({
         action: 'query', titles: title, prop: 'categoryinfo', list: 'categorymembers',
         cmtitle: title, cmnamespace: 0, cmtype: 'page', cmprop: 'ids|title|type', cmlimit: 500,
         ...continuation,
       });
-      const info = Object.values(result.query?.pages ?? {}).find(page => page.categoryinfo)?.categoryinfo;
-      if (expected === null && Number.isInteger(info?.pages)) expected = info.pages;
+      const page = Object.values(result.query?.pages ?? {}).find(value => value.categoryinfo);
+      if (page) {
+        const count=page.categoryinfo.pages;
+        if(page.title!==title||!Number.isSafeInteger(page.pageid)||page.pageid<1||
+           !Number.isSafeInteger(count)||count<0||categoryPageId!==undefined&&
+             (page.pageid!==categoryPageId||count!==expected))
+          throw new SourceError('Category identity or count changed during enumeration');
+        categoryPageId=page.pageid;
+        expected=count;
+      }
       if (!Array.isArray(result.query?.categorymembers)) throw new SourceError(`Missing category list: ${title}`);
       for (const member of result.query.categorymembers) {
+        checkMember(member);
         const previous = members.get(member.pageid);
         if (previous && previous.title !== member.title) throw new SourceError(`Page renamed during enumeration: ${member.pageid}`);
         members.set(member.pageid, member);
@@ -87,7 +97,8 @@ export class WikiClient {
         seen.add(key);
       }
     } while (continuation);
-    const result = {category: title, expected, enumerated: members.size, members: [...members.values()], complete: true};
+    if(!categoryPageId)throw new SourceError('Missing category metadata: '+title);
+    const result = {category: title, categoryPageId, expected, enumerated: members.size, members: [...members.values()], complete: true};
     if (expected === null || expected !== members.size) {
       result.complete = false;
       result.issue = 'category-count-mismatch-or-missing';
@@ -96,6 +107,9 @@ export class WikiClient {
   }
 
   async pages(ids) {
+    const requested = new Set(ids);
+    if(!ids.length||ids.length!==requested.size||ids.some(id=>!Number.isSafeInteger(id)||id<1))
+      throw new SourceError('Invalid page ID list');
     const pages = new Map();
     let continuation = {};
     const seen = new Set();
@@ -107,7 +121,9 @@ export class WikiClient {
       });
       if (!data.query?.pages) throw new SourceError('Missing revision result');
       for (const page of Object.values(data.query.pages)) {
+        if(!requested.has(page.pageid))throw new SourceError('Unrequested page in batch');
         const previous = pages.get(page.pageid);
+        if(previous && previous.title!==page.title)throw new SourceError('Page renamed during fetch');
         if (previous?.revisions && page.revisions && previous.revisions[0].revid !== page.revisions[0].revid) {
           throw new SourceError(`Revision changed during fetch: ${page.title}`);
         }

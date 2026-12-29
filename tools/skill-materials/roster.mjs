@@ -1,3 +1,4 @@
+import {checkCategoryScope} from './category.mjs';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
@@ -47,5 +48,9 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const scope=json('source-scope');
   if(process.argv.includes('--history'))assert.deepEqual(historyReceipt(),scope.legacyRoster);
   checkRoster(json('generals'),scope);
+  const manifest=json('manifest');
+  checkCategoryScope(manifest.inventories,scope);
+  for(const [key,value] of Object.entries(scope.source))
+    assert.equal(manifest.indexSource[key],key==='url'?new URL(value).href:value,'Unexpected index '+key);
   console.log('Matched the complete set of '+scope.legacyRoster.pages+' general page IDs in the preserved roster.');
 }

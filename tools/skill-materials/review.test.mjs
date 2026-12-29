@@ -140,12 +140,13 @@ test('provider schema and local validator isolate the vocabulary of each rule an
 
 
 function fixture(rule){
-  const page=(pageid,title,text)=>({pageid,title,revisions:[{timestamp:'2026-12-28T00:00:00Z',revid:pageid+100,'*':text}]});
+  const page=(pageid,title,text)=>({pageid,title,ns:0,categories:[{title:pageid===1?'分类:武将':'分类:技能'}],revisions:[{timestamp:'2026-12-28T00:00:00Z',revid:pageid+100,'*':text}]});
   const inputs=[];
   const snapshot=buildSnapshot({
     generalPages:[page(1,'甲','{{武将|武将名=甲|武将包=标准包}}')],
     skillPages:[page(2,'例','{{技能/武将|技能名=例|所属武将=甲|技能版本=经典|经典技能描述='+rule+'}}')],
-    inventories:['分类:武将','分类:技能'].map(category=>({category,expected:1,enumerated:1,complete:true})),
+    inventories:['分类:武将','分类:技能'].map((category,i)=>({category,categoryPageId:99+i,expected:1,
+      enumerated:1,complete:true,members:[{pageid:i+1,ns:0,title:i?'例':'甲',type:'page'}]})),
   },{observe:(skill,text)=>inputs.push(sourceCandidate(skill,text))});
   return {inputs,snapshot};
 }
@@ -200,13 +201,13 @@ test('offline publication replays the acquisition and journal without trusting a
   const {withCheckpoint}=await import('./checkpoint.mjs');
   const {publish}=await import('./publish.mjs');
   const home=dir(t),checkpoint=join(home,'raw'),work=join(home,'work'),output=join(home,'output');
-  const page=(pageid,title,text)=>({pageid,title,revisions:[{timestamp:'2026-12-28T00:00:00Z',revid:pageid+100,'*':text}]});
+  const page=(pageid,title,text)=>({pageid,title,ns:0,categories:[{title:pageid===1?'分类:武将':'分类:技能'}],revisions:[{timestamp:'2026-12-28T00:00:00Z',revid:pageid+100,'*':text}]});
   const pages=[page(3,'武将图鉴',''),page(1,'甲','{{武将|武将名=甲|武将包=标准包}}'),
     page(2,'例','{{技能/武将|技能名=例|所属武将=甲|技能版本=经典|经典技能描述=摸两张牌。}}')];
   const mockClient=new WikiClient();
   mockClient.request=async p=>{
     const id=p.cmtitle==='分类:武将'?1:2;
-    return {query:p.cmtitle?{pages:{9:{categoryinfo:{pages:1}}},categorymembers:[{pageid:id,title:pages[id].title}]}:
+    return {query:p.cmtitle?{pages:{9:{pageid:9,title:p.cmtitle,categoryinfo:{pages:1}}},categorymembers:[{pageid:id,title:pages[id].title,ns:0,type:'page'}]}:
       {pages:{page:pages[Number(p.pageids??0)]}}};
   };
   const collection=await collect(withCheckpoint(mockClient,checkpoint));

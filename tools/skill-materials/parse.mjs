@@ -8,6 +8,12 @@ export const excludedPacks = new Set([
   '武将试炼专属', '摸金模式专属',
 ]);
 
+export const excludedCategoryNames = new Set(['废案武将','废将','NPC武将','活动场NPC','特殊关卡NPC']);
+export const materialScope = () => ({
+  generalCategory:'分类:武将',skillCategory:'分类:技能',excludedPacks:[...excludedPacks],
+  versions:'all described current skill-page variants',
+});
+
 export const capabilityPatterns = [
   ['card.draw', /摸.{0,16}张牌|摸牌/],
   ['card.move', /获得.{0,30}牌|交给|交予|移动.{0,20}牌|交换.{0,15}牌|置于/],
@@ -224,7 +230,7 @@ export function parseGeneral(page) {
   const nationalPacks = list(args['国战包']);
   const categories = (page.categories ?? []).map(item => item.title.replace(/^分类:|^Category:/, ''));
   const excluded = packs.filter(pack => excludedPacks.has(pack));
-  const excludedCategories = categories.filter(value => /^(废案武将|废将|NPC武将|活动场NPC|特殊关卡NPC)$/.test(value));
+  const excludedCategories = categories.filter(value => excludedCategoryNames.has(value));
   const issues = [];
   if (!args['武将名']) issues.push('missing-general-name');
   const modes = list(args['出现模式']);
