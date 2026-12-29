@@ -31,11 +31,24 @@ const step=effect=>({act:{effect}});
 const self={isActor:{who:'owner'}};
 const order={priority:0,layer:0,later:false};
 
+// Some classic fields combine several game modes. Keep the whole text
+// fingerprint and the exact reviewed boundary in the candidate evidence.
+export function checkSections(text,receipt){
+  const match=/^【身份】([^【】]+) 【团战\/斗地主】([^【】]+)$/u.exec(text);
+  assert(match&&receipt.selected==='身份'&&receipt.excluded==='团战/斗地主'&&
+    fingerprint(text)===receipt.ruleFingerprint&&fingerprint(match[1])===receipt.selectedFingerprint&&
+    fingerprint(match[2])===receipt.excludedFingerprint,'Unreviewed identity rule section');
+}
+
 function materialIdentity(s,versionKey){
+  const sections=review.modeSections.find(r=>r.skill===s.source.pageId);
+  if(sections)assert(sections.revision===s.source.revisionId&&sections.ruleFingerprint===s.ruleFingerprint&&
+    sections.selected==='身份'&&sections.excluded==='团战/斗地主','Wrong source section');
   return {materialId:s.id,versionKey,skillId:'sk-'+s.source.pageId,mode:s.version,
     generalPageId:s.generalSource.pageId,generalRevision:s.generalSource.revisionId,
     skillPageId:s.source.pageId,skillRevision:s.source.revisionId,
-    name:s.name,ordinal:s.ordinal,derived:s.derived,types:s.types,ruleFingerprint:s.ruleFingerprint};
+    name:s.name,ordinal:s.ordinal,derived:s.derived,types:s.types,ruleFingerprint:s.ruleFingerprint,
+    ...(sections?{sections}:{})};
 }
 
 function makeRule(form,id,key){
@@ -97,6 +110,16 @@ function generate(form,r,{versionKey,identity,ruleIds}){
   if(response)return response;
   const action=activeRule(form,ruleIds?.[0],key,versionKey);
   if(action)return {key,program:{kind:'action',data:action},compiled:compileActions([action])};
+  if(form==='compareOwnSafety'||form==='compareWinnerDamage'){
+    const selfOnly=form==='compareOwnSafety';
+    const data={id:ruleIds[0],versionKey,key,title,timing:'play',frequency:'play',
+      filters:['comparable'],prices:[['free']],prompt:'选择拼点角色',priority:1,
+      compare:{channel:selfOnly?2:1,settle:'processing',title:'选择拼点手牌',rankPriority:false},
+      announce:selfOnly?'compare':'challenge',
+      body:selfOnly?[['win',[['preventFrom','target','throughNextTurn','prevent']]],
+        ['notWin',[['discardRandom','owner','owned']]]]:[['different',[['damage','winner','loser',1]]]]};
+    return {key,program:{kind:'challenge',data},compiled:compileChallenges([data])};
+  }
   if(form==='compareHigher'){
     const data={id:ruleIds[0],versionKey,key,title,timing:'play',frequency:'play',
       filters:['comparable','higherHp'],prices:[['free']],prompt:'',priority:null,
@@ -160,6 +183,7 @@ export function candidatePrograms({generals,skills},report){
     const evidence=verifySource(pin,s,owner,report.analyzed.find(a=>a.id===s.id));
     const form=forms.get(s.ruleFingerprint);
     assert(form,'No exact program review');
+    assert.equal(!!evidence.material.sections,form==='compareOwnSafety','Missing or unrelated mode selection');
     const {key,program,compiled}=generate(form,s,pin);
     const {name,hp,gender,faction,identity}=pin;
     assert.equal(digest({name,hp,gender,faction,identity,key,program}),pin.programDigest,'Program changed after review');
@@ -176,6 +200,8 @@ export function candidatePrograms({generals,skills},report){
       evidence,key,chain,compiled});
   }
   assert.equal(used.size,forms.size,'Unused review form');
+  assert.equal(review.modeSections.length,[...records.values()].filter(r=>r.evidence.material.sections).length,
+    'Unbound or duplicated section review');
   return records;
 }
 
@@ -244,6 +270,12 @@ export function checkRawReviews({generalPages,skillPages}){
       'Missing original review revision');
     assert.equal(fingerprint(wikiText(general)),pin.profileSha256,'Changed owner source');
     assert.equal(fingerprint(wikiText(skill)),pin.skillSha256,'Changed skill source');
+    const sections=review.modeSections.find(r=>r.skill===pin.skill);
+    if(sections){
+      const fields=templates(wikiText(skill)).filter(t=>t.name==='技能/武将'&&!t.args['历史版本']);
+      assert.equal(fields.length,1);
+      checkSections(plain(fields[0].args['经典技能描述']),sections);
+    }
     const args=templates(wikiText(general)).filter(t=>t.name==='武将').map(t=>t.args);
     assert.equal(args.length,1);
     const [a]=args;

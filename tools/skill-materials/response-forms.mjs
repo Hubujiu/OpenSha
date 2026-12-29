@@ -21,6 +21,9 @@ function event(form,base,title){
       ['giveUpTo','hand',2,'others','gift','可再分配 {n} 张','保留']],{prompt:'摸两张'})};
   if(form==='repeatBlackJudgement')return {...base,point:'prepare',when:[],
     body:choose(['button','判定',1],[announce,['judge',['♠','♣'],[['claim','judgement'],['again']],[]]])};
+  if(form==='shieldAfterDiscard')return {...base,...printed,point:'recorded',when:[],
+    body:[['recordChoice','discardLoss','others','any','选择获得护甲角色','放弃',[
+      ['shield','recipient',1],['announce','shield']]]]};
   if(form==='matchAtBothCloses')return {...base,...printed,point:'recorded',when:[],
     body:[['recordChoice','closing','others','any','选择其他角色','放弃',[
       ['schedule','ownClose','nextRecipientClose',['matchHand','owner','recipient',5,'弃置手牌']],announce]]]};

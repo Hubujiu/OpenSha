@@ -516,3 +516,54 @@ test('scheduled hand equalization uses both close boundaries and caps draws alon
   copy.input.heroDigest=digest(copy.input.hero);
   assert.throws(()=>replayCandidate(plan,bytes(copy)),/canonical/);
 });
+
+test('a mixed classic description must bind both original sections and select identity alone',async()=>{
+  const {checkSections}=await import('./programs.mjs');
+  const {fingerprint}=await import('./evidence.mjs');
+  const sample='【身份】甲 【团战/斗地主】乙';
+  const pin={selected:'身份',excluded:'团战/斗地主',ruleFingerprint:fingerprint(sample),
+    selectedFingerprint:fingerprint('甲'),excludedFingerprint:fingerprint('乙')};
+  checkSections(sample,pin);
+  for(const text of ['【身份】甲','【团战/斗地主】乙 【身份】甲','【身份】乙 【团战/斗地主】甲',
+    '【身份】甲 【身份】乙','【身份】甲 【团战/斗地主】乙 【国战】丙'])
+    assert.throws(()=>checkSections(text,{...pin,ruleFingerprint:fingerprint(text)}),/identity rule section/);
+  const group=emit('msgs-12848-classic');
+  const [first,second]=group.input.evidence.map(e=>e.material);
+  assert.equal(first.sections.skill,12853);
+  assert.equal(first.sections.revision,27886);
+  assert.equal(first.sections.ruleFingerprint,first.ruleFingerprint);
+  assert.equal(first.sections.selected,'身份');
+  assert.equal(first.sections.excluded,'团战/斗地主');
+  assert.notEqual(first.sections.selectedFingerprint,first.sections.excludedFingerprint);
+  assert.equal(second.sections,undefined);
+  for(const change of [
+    m=>delete m.sections,m=>m.sections.selected='团战/斗地主',
+    m=>m.sections.selectedFingerprint=m.sections.excludedFingerprint,
+  ]){
+    const copy=structuredClone(group);
+    change(copy.input.evidence[0].material);
+    copy.input.sourceDigest=digest(copy.input.evidence);
+    assert.throws(()=>replayCandidate(plan,bytes(copy)),/canonical/);
+  }
+});
+
+test('the identity ward and winner-only comparison preserve distinct channels and tie handling',async()=>{
+  const {instruction}=await import('../../engine/skill-dsl/challenge-book.ts');
+  const {wardExpires}=await import('../../engine/atomic/challenges.ts');
+  const [[ward],[shield]]=emit('msgs-12848-classic').compiled;
+  const [wound]=selectCandidate(plan,'--skill',page(3668).materialId).compiled;
+  assert.deepEqual([wound.compare.channel,ward.compare.channel],[1,2]);
+  for(const a of [ward,wound]){
+    assert.equal(a.compare.settle,'processing');
+    assert.equal(quota(a,0),quota(a,2));
+    assert.deepEqual(a.filters,['comparable']);
+  }
+  assert.deepEqual(instruction(ward,'win'),[['preventFrom','target','throughNextTurn','prevent']]);
+  for(const r of ['loss','tie'])assert.deepEqual(instruction(ward,r),[['discardRandom','owner','owned']]);
+  for(const r of ['win','loss'])assert.deepEqual(instruction(wound,r),[['damage','winner','loser',1]]);
+  assert.deepEqual(instruction(wound,'tie'),[]);
+  const saved={source:3,owner:1,opened:5};
+  assert(!wardExpires(saved,3,5)&&!wardExpires(saved,1,6)&&wardExpires(saved,3,6));
+  assert.deepEqual(shield.record.slice(0,4),['recordChoice','discardLoss','others','any']);
+  assert.deepEqual(shield.record[6][0],['shield','recipient',1]);
+});

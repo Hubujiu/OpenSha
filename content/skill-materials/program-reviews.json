@@ -189,6 +189,18 @@
     {
       "ruleFingerprint": "87f08ba8c799b398cda893845c015c929d7181486db7b0dd73c3c638620bac79",
       "form": "matchAtBothCloses"
+    },
+    {
+      "ruleFingerprint": "d4458d8bb7c21178e55d242ac6fa07fb31b1642b3e8707ae5b62380de947d990",
+      "form": "compareOwnSafety"
+    },
+    {
+      "ruleFingerprint": "28f4266830657b38c7ab48a97bb0b06abdc632d7adc6a1d0050cbbe1d2c1754b",
+      "form": "shieldAfterDiscard"
+    },
+    {
+      "ruleFingerprint": "2be8154cf6c6f88b99f183c93d98ef3bc407148ee873d89188549cf9251f74ca",
+      "form": "compareWinnerDamage"
     }
   ],
   "reviewed": [
@@ -1455,6 +1467,63 @@
         153475
       ],
       "programDigest": "b867a81dda6d93fdda74c55545dc33d6c8a1ddb3bc46138ba22436c47dcc770f"
+    },
+    {
+      "versionKey": "msgs-12848-classic",
+      "name": "牵招",
+      "owner": 12848,
+      "revision": 31846,
+      "hp": 4,
+      "gender": "男",
+      "faction": "魏",
+      "skill": 12853,
+      "skillRevision": 27886,
+      "profileSha256": "451c56164a4a3aa36968486ccb5021af0bb1846c1070700925465f695db847c1",
+      "skillSha256": "99d2ce19fcf8473d3e9ec8062ab16978387003cd5379300a931234564aeb9055",
+      "sourceDigest": "173c61213ca5785edff9f2560b41abc9b3100fe7b54ea34082c13ed8620e92f0",
+      "identity": "versioned",
+      "ruleIds": [
+        500004
+      ],
+      "programDigest": "d47bb92cbe4d0f2dcca96d52bb07348f3b73de6e68bf7586051f33bc367e9889"
+    },
+    {
+      "versionKey": "msgs-12848-classic",
+      "name": "牵招",
+      "owner": 12848,
+      "revision": 31846,
+      "hp": 4,
+      "gender": "男",
+      "faction": "魏",
+      "skill": 12854,
+      "skillRevision": 24438,
+      "profileSha256": "451c56164a4a3aa36968486ccb5021af0bb1846c1070700925465f695db847c1",
+      "skillSha256": "c913b9c12b15af1e1619e896b3fac1d3f5ebde1695a9bbd8f17149a99b19c6bf",
+      "sourceDigest": "b8c75b25f0637e0f6a0b49c1db0e075cdb55ac0f9e06cdf168a2cfa814fe3c68",
+      "identity": "versioned",
+      "ruleIds": [
+        300017
+      ],
+      "programDigest": "3d40c5f98d29e5d2efcc07363cde64a20f6ad5f44960fbf6e058ef6488aa8890"
+    },
+    {
+      "versionKey": "msgs-3664-classic",
+      "name": "杨阜",
+      "owner": 3664,
+      "revision": 38216,
+      "hp": 3,
+      "gender": "男",
+      "faction": "魏",
+      "skill": 3668,
+      "skillRevision": 31302,
+      "profileSha256": "cd43dc753958acd54e084fa0db437cdf29bdb60c11aa81cfb8bb4632d25dc97d",
+      "skillSha256": "0ea52590424a554842fa0d58082d8c4e6bad13ddb834614d480bda89d00ffc15",
+      "sourceDigest": "d055712a4e70d4047d990121797aec8d6108b5dc886807bea2cb44f589509872",
+      "identity": "versioned",
+      "ruleIds": [
+        500003
+      ],
+      "programDigest": "9f79ba52a8809ed8f06d612f383262ca73456f89197001d0179935723327a1cc"
     }
   ],
   "limitations": [
@@ -1463,6 +1532,17 @@
       "revision": 43400,
       "ruleFingerprint": "5b62fe7159daa0b13e49721b4ad4435f4a95dcdd79d095cfd9d07784bfbdc0dc",
       "reason": "installed-distance-scope-narrower"
+    }
+  ],
+  "modeSections": [
+    {
+      "skill": 12853,
+      "revision": 27886,
+      "ruleFingerprint": "d4458d8bb7c21178e55d242ac6fa07fb31b1642b3e8707ae5b62380de947d990",
+      "selected": "身份",
+      "selectedFingerprint": "2d2c6c7ec8de43947d2cf331c80e6381c84f1a4a5c568f8809d986fd056c3780",
+      "excluded": "团战/斗地主",
+      "excludedFingerprint": "14e800e5190644f7316e2b23165ffe5e5f4337075d07fa2daff91d9f6c055b95"
     }
   ]
 }
