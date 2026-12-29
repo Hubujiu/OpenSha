@@ -5,6 +5,7 @@ import {createHash} from "node:crypto";
 import {pilotIdentity} from "../../standard/hero-pilot.ts";
 import {newMatch,submit,trySubmit,restore,encode,perspective,chooseBotAction,checkState} from "../../engine/index.ts";
 import {project,command,certify} from "../../engine/kernel.ts";
+import {recordMatches} from "../../engine/atomic/record-check.ts";
 import {qianMatches} from "../../engine/abilities/qian-shixia-check.ts";
 import {printed} from "../../engine/abilities/filters.ts";
 const version="msgs-12848-classic",key=version+"/sk-12853",zhenfu=version+"/sk-12854",mode=pilotIdentity(5,version),dir=".nsh/verify/qian-shixia";
@@ -37,7 +38,7 @@ function run(seed,desired,foreignProbe=false,shieldPolicy="decline",takeProbe=fa
   if(g.draft&&draft>=0)a=v.actions[draft];
   else if(shieldMenu){
     assert.equal(g.turn.phase,"end");assert.equal(g.turn.seat,q.actor);
-    assert.ok(g.qianLoss.some(x=>x.owner===q.actor&&x.turn===g.turn.number));
+    assert.ok(g.recordJournal?.losses.some(x=>x.owner===q.actor&&x.turn===g.turn.number));
     const targets=g.players.filter(p=>p.life==="alive"&&p.seat!==q.actor).map(p=>p.seat);
     assert.deepEqual(q.options.slice(0,-1).map(o=>o.target),targets);
     for(const other of g.players.filter(p=>p.seat!==q.actor)){const view=perspective(g,other.seat);assert.equal(view.prompt.options.length,0);assert.equal(view.actions.length,0);}
@@ -91,13 +92,17 @@ function run(seed,desired,foreignProbe=false,shieldPolicy="decline",takeProbe=fa
   const next=project(m.state),events=m.state.events.filter(e=>e.seq>g.sequence);trace.moves.push({action:command(a),next});
   function witness(name,mutate,direct=true){
     if(neg.some(n=>n.name===name))return;
-    const x=structuredClone(next);mutate(x);if(direct)assert.equal(qianMatches(before,x,command(a)),false,name);assert.throws(()=>certify(before,x,command(a)));neg.push({name,at:i,revision:before.revision,next:x});
+    const x=structuredClone(next);mutate(x);if(direct)assert.equal(qianMatches(before,x,command(a))&&recordMatches(before,x,command(a)),false,name);assert.throws(()=>certify(before,x,command(a)));neg.push({name,at:i,revision:before.revision,next:x});
+  }
+  if(next.pilot.tag==="qianShield"){
+    witness("suppressed-offer",x=>{x.pilot.silenced=[...(x.pilot.silenced??[]),x.actor];});
+    witness("offer-without-loss",x=>{x.pilot.qianLoss=x.pilot.qianLoss.filter(l=>l.turn!==x.turn);});
   }
   if(shieldMenu){
-   const receipt=m.state.qianShieldReceipt,grants=next.people.flatMap((p,i)=>p.edits.filter(x=>x.kind===10).map(x=>({seat:i,value:x.value})));
+   const receipt=m.state.recordJournal?.grant,grants=next.people.flatMap((p,i)=>p.edits.filter(x=>x.kind===10).map(x=>({seat:i,value:x.value})));
    const cue=events.filter(e=>e.type==="skill"&&e.origin?.versionKey===version&&e.origin.skillId==="sk-12854"&&e.origin.branchId==="shield");
    assert.deepEqual(receipt,{owner:q.actor,turn:g.turn.number,target:(shieldTarget??-1)+1});
-   assert.equal(m.state.qianDoneTurn,g.turn.number);
+   assert.equal(m.state.recordJournal?.done,g.turn.number);
    if(shieldTarget===null){assert.deepEqual(grants,[]);assert.equal(cue.length,0);}
    else{
     assert.deepEqual(grants,[{seat:shieldTarget,value:1}]);assert.equal(cue.length,1);
@@ -110,9 +115,9 @@ function run(seed,desired,foreignProbe=false,shieldPolicy="decline",takeProbe=fa
    witness("wrong-shield-receipt-target",x=>{x.pilot.qianShieldReceipt[0].target=receipt.target===0?1:0;});
    witness("missing-shield-receipt",x=>{x.pilot.qianShieldReceipt=[];});
    witness("shield-choice-not-closed",x=>{x.pilot.qianDoneTurn=0;});
-   shields.push({at:i,turn:g.turn.number,owner:q.actor,target:shieldTarget,cues:cue.length,lossKinds:g.qianLoss.filter(x=>x.turn===g.turn.number&&x.owner===q.actor).map(x=>x.kind)});
+   shields.push({at:i,turn:g.turn.number,owner:q.actor,target:shieldTarget,cues:cue.length,lossKinds:g.recordJournal?.losses.filter(x=>x.turn===g.turn.number&&x.owner===q.actor).map(x=>x.kind)});
   }
-  for(const loss of (m.state.qianLoss??[]).slice(g.qianLoss?.length??0)){
+  for(const loss of (m.state.recordJournal?.losses??[]).slice(g.recordJournal?.losses?.length??0)){
    const actual=events.find(e=>e.seq===loss.seq);assert.ok(actual&&actual.type===loss.kind&&actual.actor===loss.actor&&actual.card===loss.card);
    if(loss.kind==="take"){assert.equal(actual.target,loss.owner);assert.equal(actual.obtain,false);
     if(loss.actor!==loss.owner){
@@ -141,14 +146,14 @@ function run(seed,desired,foreignProbe=false,shieldPolicy="decline",takeProbe=fa
    if(desired==="win"){
     assert.ok(m.state.qianWards.some(w=>w.owner===planned.owner&&w.source===planned.target&&w.opened===g.turn.number));
     assert.equal(m.state.qianDiscard,undefined);
-    assert.ok(!(m.state.qianLoss??[]).slice(g.qianLoss?.length??0).some(x=>x.card===planned.a||x.card===planned.b),"comparison is not discard");
+    assert.ok(!(m.state.recordJournal?.losses??[]).slice(g.recordJournal?.losses?.length??0).some(x=>x.card===planned.a||x.card===planned.b),"comparison is not discard");
    }else{
     const p=g.players[planned.owner],pool=[...p.hand.filter(x=>x!==planned.a),...Object.values(p.equipment)];
     discard=m.state.qianDiscard;assert.ok(discard,"remaining legal card must be randomly discarded");
     assert.equal(discard.card,pool[Math.floor(discard.rngAfter/4294967296*pool.length)]);assert.equal(discard.rngAfter,(Math.imul(1664525,discard.rngBefore)+1013904223)>>>0);
     assert.ok(next.transfers.some(x=>x.id===discard.card&&(x.src===3+4*planned.owner||x.src===4+4*planned.owner)&&x.dst===1));
-    assert.ok((m.state.qianLoss??[]).slice(g.qianLoss?.length??0).some(x=>x.owner===planned.owner&&x.card===discard.card&&x.kind==="discard"));
-    assert.ok(!(m.state.qianLoss??[]).slice(g.qianLoss?.length??0).some(x=>x.card===planned.a||x.card===planned.b),"comparison cards are not discard");
+    assert.ok((m.state.recordJournal?.losses??[]).slice(g.recordJournal?.losses?.length??0).some(x=>x.owner===planned.owner&&x.card===discard.card&&x.kind==="discard"));
+    assert.ok(!(m.state.recordJournal?.losses??[]).slice(g.recordJournal?.losses?.length??0).some(x=>x.card===planned.a||x.card===planned.b),"comparison cards are not discard");
    }
    assert.ok(!events.some(e=>e.type==="damage"&&e.actor===planned.target&&e.source===planned.owner),"Qian does not copy Yang winner damage");
    witness("wrong-result",x=>x.pilot.qianResults[0].winner=outcome.winner===null?1:0);
@@ -186,8 +191,8 @@ function run(seed,desired,foreignProbe=false,shieldPolicy="decline",takeProbe=fa
     if(e.source===planned.target&&expired.length)postExpiryDamage.push({at:i,source:e.source,amount:e.amount});
   }
   if(done&&desired==="win"&&g.turn.number===compareTurn&&m.state.turn.number>compareTurn&&
-      !(m.state.qianLoss??[]).some(x=>x.owner===planned.owner&&x.turn===compareTurn)){
-    assert.notEqual(m.state.qianAskedTurn,compareTurn,"pure comparison must not authorize shield");noLossTurn=true;
+      !(m.state.recordJournal?.losses??[]).some(x=>x.owner===planned.owner&&x.turn===compareTurn)){
+    assert.notEqual(m.state.recordJournal?.asked,compareTurn,"pure comparison must not authorize shield");noLossTurn=true;
   }
   for(const grant of shields.filter(x=>x.target!==null&&x.at<i)){
    for(const e of next.people[grant.target].edits.filter(x=>x.kind===3)){
@@ -199,7 +204,7 @@ function run(seed,desired,foreignProbe=false,shieldPolicy="decline",takeProbe=fa
  if(!done||m.state.result===null)return null;
  assert.ok(cancelled&&privateSteps===2&&restores===2&&cues===1);
  assert.deepEqual(restore(mode,encode(m)).state,m.state);
- return {trace,neg,summary:{seed,desired,foreignProbe,shieldPolicy,takeProbe,takeLoss:(m.state.qianLoss??[]).filter(x=>x.kind==="take"),shields,shieldRestores,absorbs,noLossTurn,steps:trace.moves.length,compareAt,outcome,discard,prevented,expired,foreignDamage,postExpiryDamage,privateSteps,restores:restores+1,negative:neg.map(n=>n.name),save:sha(encode(m)),trace:sha(JSON.stringify(trace)+"\n"),result:m.state.result}};
+ return {trace,neg,summary:{seed,desired,foreignProbe,shieldPolicy,takeProbe,takeLoss:(m.state.recordJournal?.losses??[]).filter(x=>x.kind==="take"),shields,shieldRestores,absorbs,noLossTurn,steps:trace.moves.length,compareAt,outcome,discard,prevented,expired,foreignDamage,postExpiryDamage,privateSteps,restores:restores+1,negative:neg.map(n=>n.name),save:sha(encode(m)),trace:sha(JSON.stringify(trace)+"\n"),result:m.state.result}};
 }
 function emitResult(name,r){
  lean(name,r.trace);

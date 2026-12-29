@@ -32,7 +32,8 @@ export function move(g: Game, id: number, src: number, dst: number, bottom = fal
   if(g.rewards)countExits(g,src,dst);
   watchPossession(g,id,src,dst);
   g.transfers.push({id,src,dst,bottom});
-  if(src===table&&g.yangEquipment?.some(x=>x.card===id))g.yangEquipment=g.yangEquipment.filter(x=>x.card!==id);
+  if(src===table&&g.recordJournal?.equipment?.some(x=>x.card===id))
+    g.recordJournal.equipment=g.recordJournal.equipment.filter(x=>x.card!==id);
   if(src!==dst&&src>=3&&(src-3)%4===0){
     const p=g.players[(src-3)/4];
     if(p?.heldExempt?.includes(id))p.heldExempt=removeHeld(p.heldExempt,id);

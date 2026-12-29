@@ -239,12 +239,12 @@ structure ClaimLedger where
   note : Option ClaimReceipt
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
-structure HaoOrder where
+structure HandOrder where
   target : Nat
   turn : Nat
   ownDone : Bool
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
-structure HaoReceipt where
+structure HandSettlement where
   target : Nat
   orderTurn : Nat
   turn : Nat
@@ -433,7 +433,7 @@ structure CompareResult where
   loser : Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
-structure YangDamage where
+structure DamageEvidence where
   seq : Nat
   actor : Nat
   source : Nat
@@ -441,12 +441,12 @@ structure YangDamage where
   revision : Nat
   index : Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
-structure YangEquipTicket where
+structure EquipmentTicket where
   seq : Nat
   actor : Nat
   card : Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
-structure YangReceipt where
+structure Acquisition where
   seq : Nat
   actor : Nat
   target : Nat
@@ -472,7 +472,7 @@ structure QianPrevention where
   turn : Nat
   amount : Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
-structure QianLoss where
+structure LossEvidence where
   owner : Nat
   actor : Nat
   turn : Nat
@@ -488,7 +488,7 @@ structure QianDiscard where
   rngBefore : Nat
   rngAfter : Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
-structure QianShieldReceipt where
+structure TurnGrant where
   owner : Nat
   turn : Nat
   target : Nat
@@ -866,10 +866,12 @@ structure Pilot where
   yuePending : List YuePending := []
   yueReceipt : List YueReceipt := []
   yueMenu : List Nat := []
+  -- These fields retain the flat replay protocol. RecordReplay.view and
+  -- the comparison projection decode them at the boundary.
   qianShieldTargets : List Nat := []
   qianAskedTurn : Nat := 0
   qianDoneTurn : Nat := 0
-  qianShieldReceipt : List QianShieldReceipt := []
+  qianShieldReceipt : List TurnGrant := []
   qianTargets : List Nat := []
   qianCards : List Nat := []
   qianPending : List ComparePending := []
@@ -877,18 +879,18 @@ structure Pilot where
   qianWards : List QianWard := []
   qianPrevented : List QianPrevention := []
   qianExpired : List QianExpire := []
-  qianLoss : List QianLoss := []
+  qianLoss : List LossEvidence := []
   qianDiscard : List QianDiscard := []
   qianRng : Nat := 0
   daiTurn : Nat := 0
   daiPaid : Nat := 0
   daiBan : List Nat := []
   daiMenu : List Nat := []
-  yangDamage : List YangDamage := []
+  yangDamage : List DamageEvidence := []
   yangClosed : List Nat := []
-  yangReceipt : List YangReceipt := []
+  yangReceipt : List Acquisition := []
   yangOpen : List Nat := []
-  yangEquipment : List YangEquipTicket := []
+  yangEquipment : List EquipmentTicket := []
   yangMenuHit : Nat := 0
   yangTargets : List Nat := []
   yangRng : Nat := 0
@@ -901,8 +903,8 @@ structure Pilot where
   delayWindow : DelayWindow := ⟨0,0,0,0,[],[],[],[],[],none,none,none,false⟩
   claimLedger? : Option ClaimLedger := none
   applied? : Option (List TurnHit) := none
-  haoOrders : List HaoOrder := []
-  haoReceipts : List HaoReceipt := []
+  haoOrders : List HandOrder := []
+  haoReceipts : List HandSettlement := []
   haoCost : Nat := 0
   haoPicked : List Nat := []
   stockWindow : StockWindow := ⟨0,[],[],[],false,0,0,none⟩

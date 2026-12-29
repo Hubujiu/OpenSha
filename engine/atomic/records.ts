@@ -19,6 +19,14 @@ export type TurnChoice={owner:number;turn:number;target:number};
 export type LossRecord={owner:number;actor:number;turn:number;seq:number;card:number;kind:"discard"|"take";revision:number;index:number};
 export type Order={target:number;turn:number;ownDone:boolean};
 export type HandReceipt={target:number;orderTurn:number;turn:number;closing:number;start:number;stop:number;delta:number;expired:boolean};
+// Durable evidence is separate from revision-local replies. All updates
+// replace arrays so that a submitted action cannot affect another fork.
+export type RecordJournal={
+  damage?:DamageRecord[]; closed?:number[]; equipment?:UseTicket[];
+  losses?:LossRecord[]; asked?:number; done?:number; orders?:Order[];
+  acquisition?:Acquisition; grant?:TurnChoice; settled?:HandReceipt[];
+};
+const journal=(g:Game)=>g.recordJournal??={};
 export type RecordReply={kind:"recordReply";id:number;actor:number;turn:number;hit?:Hit;target:number|null};
 export type OrderStep={kind:"handOrder";id:number;actor:number}&(
   {stage:"close"}|{stage:"settle";target:number;orderTurn:number}|
@@ -28,15 +36,14 @@ const printed=(g:Game,p:Player,a:Program)=>p?.general?.versionKey===a.versionKey
 const authorized=(g:Game,p:Player,a:Program)=>printed(g,p,a)&&p.life==="alive"&&has(p,a.key)&&p.withheld!==a.title&&
   g.result===null&&!g.draft;
 
-// These counters retain the existing serialized evidence channels. A skill
-// trigger must be backed by an actual health delta or a physical transfer.
+// A trigger must be backed by an actual health delta or a physical transfer.
 export function recordDamage(g:Game,p:Player,source:number|null,amount:number){
   const a=recordFor("actualDamage");
   if(!a||!printed(g,p,a))return;
   const seq=g.sequence+1,index=g.changes[p.seat].length-1;
   const change=g.changes[p.seat][index];
   if(change?.kind!==0||change.amount!==amount||amount<=0)throw Error("Unbacked damage trigger");
-  g.yangDamage=[...g.yangDamage??[],{seq,actor:p.seat,source:(source??-1)+1,amount,revision:g.revision,index}];
+  journal(g).damage=[...g.recordJournal?.damage??[],{seq,actor:p.seat,source:(source??-1)+1,amount,revision:g.revision,index}];
   return seq;
 }
 export function recordLoss(g:Game,e:GameEvent){
@@ -44,8 +51,8 @@ export function recordLoss(g:Game,e:GameEvent){
   const owner=e.type==="take"?e.target:e.actor,a=recordFor("discardLoss");
   if(!a||owner!==g.turn.seat||!printed(g,g.players[owner],a))return;
   const index=g.transfers.findLastIndex(m=>m.id===e.card&&m.dst===1&&[3+4*owner,4+4*owner,5+4*owner].includes(m.src));
-  if(index<0||g.qianLoss?.some(r=>r.revision===g.revision&&r.index===index))return;
-  g.qianLoss=[...g.qianLoss??[],{owner,actor:e.actor,turn:e.turn,seq:e.seq,card:e.card,kind:e.type,revision:g.revision,index}];
+  if(index<0||g.recordJournal?.losses?.some(r=>r.revision===g.revision&&r.index===index))return;
+  journal(g).losses=[...g.recordJournal?.losses??[],{owner,actor:e.actor,turn:e.turn,seq:e.seq,card:e.card,kind:e.type,revision:g.revision,index}];
 }
 export function obtainable(g:Game,actor:number,target:number){
   const t=g.players[target];
@@ -55,15 +62,15 @@ export function obtainable(g:Game,actor:number,target:number){
 function verified(g:Game,a:Program,p:Player,hit?:Hit){
   if(!authorized(g,p,a))return false;
   if(a.record[1]==="actualDamage"){
-    if(!hit||hit.actor!==p.seat||hit.amount<=0||!Number.isSafeInteger(hit.seq)||g.yangBorrowClosed?.includes(hit.seq))return false;
-    const ticket=g.yangDamage?.find(e=>e.seq===hit.seq),event=g.events.find(e=>e.seq===hit.seq);
+    if(!hit||hit.actor!==p.seat||hit.amount<=0||!Number.isSafeInteger(hit.seq)||g.recordJournal?.closed?.includes(hit.seq))return false;
+    const ticket=g.recordJournal?.damage?.find(e=>e.seq===hit.seq),event=g.events.find(e=>e.seq===hit.seq);
     return ticket?.actor===hit.actor&&ticket.source===(hit.source??-1)+1&&ticket.amount===hit.amount&&
       event?.type==="damage"&&event.actor===hit.actor&&event.source===hit.source&&event.amount===hit.amount;
   }
   if(hit||g.turn.seat!==p.seat||g.turn.phase!=="end"||g.turn.skipped.includes("end"))return false;
-  if(a.record[1]==="discardLoss")return g.qianDoneTurn!==g.turn.number&&
-    !!g.qianLoss?.some(x=>x.owner===p.seat&&x.turn===g.turn.number);
-  return !p.haoOrders?.some(o=>o.turn===g.turn.number);
+  if(a.record[1]==="discardLoss")return g.recordJournal?.done!==g.turn.number&&
+    !!g.recordJournal?.losses?.some(x=>x.owner===p.seat&&x.turn===g.turn.number);
+  return !g.recordJournal?.orders?.some(o=>o.turn===g.turn.number);
 }
 export function eligibleSeat(filter:RecordChoice[2],alive:boolean,actor:number,source:number|null,target:number){
   return alive&&actor!==target&&(filter!=="nonParticipants"||source!==target);
@@ -74,11 +81,11 @@ function choices(g:Game,a:Program,p:Player,hit?:Hit){
     (a.record[3]==="any"||obtainable(g,p.seat,t.seat).length>0)).map(t=>t.seat);
 }
 function offer(g:Game,a:Program,p:Player,hit?:Hit){
-  if(a.record[1]==="discardLoss"&&g.qianAskedTurn===g.turn.number)return;
+  if(a.record[1]==="discardLoss"&&g.recordJournal?.asked===g.turn.number)return;
   const seats=choices(g,a,p,hit);
   if(!seats.length)return;
   const reply=(target:number|null):RecordReply=>({kind:"recordReply",id:a.id,actor:p.seat,turn:g.turn.number,...hit?{hit}:{},target});
-  if(a.record[1]==="discardLoss")g.qianAskedTurn=g.turn.number;
+  if(a.record[1]==="discardLoss")journal(g).asked=g.turn.number;
   const pass=a.record[1]==="closing"?[]:[reply(null)];
   pick(g,p.seat,a.title+" · "+a.record[4],[...seats.map(t=>targetOption(g.players[t],[reply(t)])),{label:a.record[5],steps:pass}]);
 }
@@ -103,15 +110,15 @@ export function canEquip(g:Game,actor:number,card:number,revealed:boolean){
 }
 export function recordedReply(g:Game,e:RecordReply){
   const {actor,target,hit}=e,p=g.players[actor],a=byId(e.id);
-  if(!a||e.turn!==g.turn.number||a.record[1]==="discardLoss"&&g.qianAskedTurn!==e.turn)throw Error("Expired recorded turn");
+  if(!a||e.turn!==g.turn.number||a.record[1]==="discardLoss"&&g.recordJournal?.asked!==e.turn)throw Error("Expired recorded turn");
   const seats=choices(g,a,p,hit);
   if(!seats.length||target!==null&&!seats.includes(target))throw Error("Expired recorded choice");
-  if(hit)g.yangBorrowClosed=[...g.yangBorrowClosed??[],hit.seq];
+  if(hit)journal(g).closed=[...g.recordJournal?.closed??[],hit.seq];
   if(a.record[1]==="discardLoss"){
-    g.qianDoneTurn=e.turn;g.qianShieldReceipt={owner:actor,turn:e.turn,target:(target??-1)+1};
+    journal(g).done=e.turn;journal(g).grant={owner:actor,turn:e.turn,target:(target??-1)+1};
   }
   if(target===null){
-    if(hit)g.yangReceipt={seq:hit.seq,actor,target:0,card:0,rngBefore:0,rngAfter:0,equip:false};
+    if(hit)journal(g).acquisition={seq:hit.seq,actor,target:0,card:0,rngBefore:0,rngAfter:0,equip:false};
     return;
   }
   const t=g.players[target];
@@ -138,14 +145,14 @@ export function recordedReply(g:Game,e:RecordReply){
       case "shield":
         credit=op[2];statusChange(g,t,"eventShield",credit);break;
       case "schedule":
-        p.haoOrders=[...p.haoOrders??[],{target,turn:e.turn,ownDone:false}];break;
+        journal(g).orders=[...g.recordJournal?.orders??[],{target,turn:e.turn,ownDone:false}];break;
     }
   }
   if(credit)emit(g,{type:"shield",actor:target,amount:credit});
   if(hit&&card!==undefined){
-    g.yangReceipt={seq:hit.seq,actor,target:target+1,card:card+1,rngBefore,rngAfter,equip};
+    journal(g).acquisition={seq:hit.seq,actor,target:target+1,card:card+1,rngBefore,rngAfter,equip};
     if(equip){
-      g.yangEquipment=[...g.yangEquipment??[],{seq:hit.seq,actor,card}];
+      journal(g).equipment=[...g.recordJournal?.equipment??[],{seq:hit.seq,actor,card}];
       commit(g,{actor,card,target:null},false);
     }
   }
@@ -190,18 +197,18 @@ export function settleOrder(g:Game,e:OrderStep){
   const at=(o:Order)=>boundary(o,p.seat,g.turn.seat,g.turn.number,p.life==="alive"&&g.players[o.target].life==="alive");
   if(e.stage==="close"){
     if(actor!==g.turn.seat)throw Error("Wrong closing seat");
-    for(const order of [...p.haoOrders??[]].reverse())if(at(order)!=="wait")
+    for(const order of [...g.recordJournal?.orders??[]].reverse())if(at(order)!=="wait")
       g.stack.push({kind:"handOrder",id,actor:p.seat,stage:"settle",target:order.target,orderTurn:order.turn});
     return;
   }
-  const order=p.haoOrders?.find(o=>o.target===e.target&&o.turn===e.orderTurn);
+  const order=g.recordJournal?.orders?.find(o=>o.target===e.target&&o.turn===e.orderTurn);
   if(!order||p.seat!==actor)throw Error("Missing scheduled order");
   const stage=at(order),expired=stage==="expire",target=g.players[order.target];
   if(stage==="wait")throw Error("Wrong order boundary");
-  p.haoOrders=p.haoOrders!.flatMap(o=>o!==order?[o]:stage==="first"?[{...o,ownDone:true}]:[]);
+  journal(g).orders=g.recordJournal!.orders!.flatMap(o=>o!==order?[o]:stage==="first"?[{...o,ownDone:true}]:[]);
   const delta=expired?0:handDelta(p.hand.length,target.hand.length,action[3]),start=g.transfers.length;
   if(delta>0)draw(g,target,delta);
-  (g.haoReceipts??=[]).push({target:target.seat,orderTurn:order.turn,turn:g.turn.number,closing:g.turn.seat,
-    start,stop:g.transfers.length,delta,expired});
+  journal(g).settled=[...g.recordJournal?.settled??[],{target:target.seat,orderTurn:order.turn,turn:g.turn.number,closing:g.turn.seat,
+    start,stop:g.transfers.length,delta,expired}];
   if(delta<0)g.stack.push({kind:"handOrder",id,actor:target.seat,stage:"pay",count:-delta,selected:[]});
 }

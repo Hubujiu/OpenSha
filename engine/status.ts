@@ -1,7 +1,7 @@
 import {exchangeFor,settlementFor} from "./skill-dsl/phase-book.ts";
 import {offersFor} from "./skill-dsl/offer-book.ts";
 import {closingWindow} from "./skill-dsl/closing.ts";
-import {qianGrant} from "./abilities/qian-shixia-check.ts";
+import {shieldCredit} from "./atomic/record-check.ts";
 import {judgmentFlip} from "./atomic/judgment-check.ts";
 import {suitFlip} from "./atomic/suit-check.ts";
 import { recognized } from "./conversions.ts";
@@ -44,8 +44,8 @@ export function statusMatches(s: Frame, t: Frame, inUse:readonly Receipt[],c:Com
     if(q.edits.filter(e=>e.kind===8).length!==Number(trial!==undefined))return false;
     const paidFlip=suitFlip(s,c,i);
     if(q.edits.filter(e=>e.kind===9).length!==Number(paidFlip!==undefined))return false;
-    const grant=qianGrant(s,t,c,i);
-    if(q.edits.filter(e=>e.kind===10).length!==Number(grant))return false;
+    const grant=shieldCredit(s,t,c,i);
+    if(q.edits.filter(e=>e.kind===10).length!==Number(grant>0))return false;
     let {linked,faceDown,shield} = p.status;
     for (const {kind,value:v} of q.edits) {
       if (!Number.isSafeInteger(v)) return false;
@@ -59,7 +59,7 @@ export function statusMatches(s: Frame, t: Frame, inUse:readonly Receipt[],c:Com
       else if (kind === 7 && flip && v === s.owner) faceDown = !faceDown;
       else if (kind === 8 && trial!==undefined && v===trial) faceDown = !faceDown;
       else if (kind === 9 && paidFlip!==undefined && v===paidFlip) faceDown = !faceDown;
-      else if (kind === 10 && grant && v===1) shield+=1;
+      else if (kind === 10 && grant && v===grant) shield+=grant;
       else return false;
     }
     if (q.life === 2) { linked=faceDown=false; shield=0; }

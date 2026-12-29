@@ -1,4 +1,4 @@
-import OpenSha.EventBook
+import OpenSha.RecordReplay
 import OpenSha.Intent
 namespace OpenSha.QianShixia
 def version := ((Challenge.channel 2).map Challenge.Plan.versionKey).getD ""
@@ -17,8 +17,7 @@ def noCompare (s : Frame) := !tags.contains s.pilot.tag && empty s && s.pilot.qi
 def scope (s : Frame) :=
   (s.revision != 0 && s.people.any (fun p => p.general == version)) ||
   (noCompare s && s.pilot.qianWards.isEmpty && s.pilot.qianPrevented.isEmpty && s.pilot.qianExpired.isEmpty &&
-    s.pilot.qianLoss.isEmpty && s.pilot.qianDiscard.isEmpty && s.pilot.qianShieldTargets.isEmpty &&
-    s.pilot.qianShieldReceipt.isEmpty && s.pilot.qianAskedTurn == 0 && s.pilot.qianDoneTurn == 0 && s.pilot.tag != "qianShield")
+    s.pilot.qianDiscard.isEmpty)
 structure WardClock where
   turn : Nat
   owner : Nat
@@ -47,29 +46,6 @@ def wards (s t : Frame) (added : Option QianWard) : Bool :=
     (t.people[hit.owner]?).any (fun p => p.general == version) &&
     active.any (fun w => w.owner == hit.owner && w.source == hit.source && w.opened <= hit.turn &&
       !last.expired.any (fun x => x.owner == w.owner && x.source == w.source && x.opened == w.opened && x.closed < hit.turn)))
-def ownerAt (want : Nat) (turn owner : Nat) (live : List Bool) (ticks : List Schedule.Tick) : Option Nat :=
-  if turn == want then some owner else
-  match ticks with
-  | [] => none
-  | tick::rest =>
-    if tick.kind == 4 then ownerAt want turn owner (live.set tick.value false) rest
-    else if tick.kind == 0 || (tick.kind == 1 && live[tick.value]?.getD false) then ownerAt want (turn+1) tick.value live rest
-    else ownerAt want turn owner live rest
-def lossOrder (xs : List QianLoss) (last : Nat) : Bool :=
-  match xs with
-  | [] => true
-  | x::rest => x.seq > last && lossOrder rest x.seq
-def losses (s t : Frame) : Bool :=
-  let p := s.pilot.qianLoss
-  let q := t.pilot.qianLoss
-  let added := q.drop p.length
-  q.take p.length == p && decide (added.map (·.index)).Nodup &&
-  lossOrder added ((p.getLast?).map (·.seq) |>.getD 0) &&
-  added.all (fun r => r.revision == t.revision && r.turn >= s.turn && r.turn <= t.turn &&
-    ownerAt r.turn s.turn s.owner (s.people.map (fun p => p.life != 2)) t.ticks == some r.owner &&
-    (t.people[r.owner]?).any (fun p => p.general == version) && r.actor < t.people.length &&
-    ((r.kind == "discard" && r.actor == r.owner) || r.kind == "take") &&
-    (t.transfers[r.index]?).any (fun m => m.id == r.card && m.dst == 1 && [3+4*r.owner,4+4*r.owner,5+4*r.owner].contains m.src))
 def result (s : Frame) (a : ComparePending) (card : Nat) : CompareResult :=
   let first := a.first-1
   let ar := Intent.comparisonRank s a.owner first
@@ -93,38 +69,13 @@ def settled (s t : Frame) (a : ComparePending) (card : Nat) : Bool :=
       (Challenge.sample pool p.qianRng).any (fun (chosen,rng) =>
         match q.qianDiscard with
         | [r] => r.owner == a.owner && r.card == chosen && r.rngBefore == p.qianRng && r.rngAfter == rng &&
-          (q.qianLoss.drop p.qianLoss.length).any (fun x => x.owner == a.owner && x.card == chosen && x.turn == s.turn && x.kind == "discard")
+          ((RecordReplay.view q).losses.drop (RecordReplay.view p).losses.length).any (fun x => x.owner == a.owner && x.card == chosen && x.turn == s.turn && x.kind == "discard")
         | _ => false))
-def lossRecord := EventProgram.subscription "discardLoss"
-def shieldTargets (s : Frame) : List Nat :=
-  s.people.zipIdx.filterMap (fun (p,i) => if i != s.owner && p.life == 0 then some (i+1) else none)
-def shieldMenu (s : Frame) : Bool :=
-  let p := s.pilot
-  if p.tag != "qianShield" then p.qianShieldTargets.isEmpty
-  else s.phase == 5 && s.actor == s.owner && s.prompt == 2 &&
-    (s.people[s.owner]?).any (fun p => p.general == version && p.life == 0 &&
-      lossRecord.any (fun a => p.general == a.versionKey && a.credit == 1)) &&
-    p.qianAskedTurn == s.turn && p.qianDoneTurn != s.turn &&
-    p.qianLoss.any (fun x => x.owner == s.owner && x.turn == s.turn) && !(shieldTargets s).isEmpty &&
-    p.qianShieldTargets == shieldTargets s ++ [0] && s.count == p.qianShieldTargets.length
-def shieldMatches (s t : Frame) (c : Command) : Bool :=
-  let p := s.pilot
-  let q := t.pilot
-  shieldMenu s && shieldMenu t &&
-  (if p.tag == "qianShield" then
-    (p.qianShieldTargets[c.choice]?).any (fun target =>
-      c.kind == 0 && q.qianDoneTurn == s.turn && q.qianShieldReceipt == [⟨s.owner,s.turn,target⟩])
-   else q.qianDoneTurn == p.qianDoneTurn && q.qianShieldReceipt.isEmpty) &&
-  (if q.tag == "qianShield" then q.qianAskedTurn == t.turn && p.qianAskedTurn != t.turn &&
-     (p.tag != "qianShield" || t.turn > s.turn)
-   else q.qianAskedTurn == p.qianAskedTurn)
-def grant (s t : Frame) (c : Command) (seat : Nat) : Bool :=
-  s.pilot.tag == "qianShield" && shieldMatches s t c && s.pilot.qianShieldTargets[c.choice]? == some (seat+1)
 def accepts (s t : Frame) (c : Command) : Bool :=
   let p := s.pilot
   let q := t.pilot
   let sameTurn := s.turn == t.turn && s.owner == t.owner && t.phase == 3
-  scope s && scope t && losses s t && shieldMatches s t c &&
+  scope s && scope t &&
   (if c.kind == 1 && c.name == key then
     stable s t && ownsComparison s && s.actor == s.owner && !s.flags.contains key && !(targets s).isEmpty &&
     p.qianPending.isEmpty && quiet s t && sameTurn && q.tag == "qianTarget" && t.actor == s.owner && t.prompt == 2 &&

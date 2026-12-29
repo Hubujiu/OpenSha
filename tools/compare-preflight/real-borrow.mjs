@@ -6,7 +6,7 @@ import {pilotIdentity} from "../../standard/hero-pilot.ts";
 import {newMatch,submit,trySubmit,restore,encode,perspective,chooseBotAction,checkState} from "../../engine/index.ts";
 import {project,command,certify} from "../../engine/kernel.ts";
 import {randomIndex} from "../../engine/zones.ts";
-import {yangBorrowMatches} from "../../engine/abilities/yang-borrow-check.ts";
+import {recordMatches} from "../../engine/atomic/record-check.ts";
 import {obtainable as pool} from "../../engine/atomic/records.ts";
 const version="msgs-3664-classic",mode=pilotIdentity(5,version);
 const sha=x=>createHash("sha256").update(x).digest("hex");
@@ -53,12 +53,12 @@ function run(seed,policy){
   m=submit(m,a);checkState(m.state);const next=project(m.state);trace.moves.push({action:command(a),next});
   if(i===0){
    const x=structuredClone(next);x.pilot.yangClosed=[1];
-   assert.equal(yangBorrowMatches(before,x,command(a)),false);assert.throws(()=>certify(before,x,command(a)));
+   assert.equal(recordMatches(before,x,command(a)),false);assert.throws(()=>certify(before,x,command(a)));
    neg.push({name:"foreign-draft-ticket",at:i,next:x});
   }
   if(borrow){
    const events=m.state.events.filter(e=>e.seq>g.sequence),cue=events.filter(e=>e.type==="skill"&&e.origin?.versionKey===version&&e.origin.skillId==="sk-3667");
-   assert.ok(m.state.yangBorrowClosed.includes(step.hit.seq));
+   assert.ok(m.state.recordJournal?.closed.includes(step.hit.seq));
    if(expected){
     assert.equal(cue.length,1);assert.equal(cue[0].origin.branchId,"take");
     assert.ok(events.some(e=>e.type==="reveal"&&e.actor===q.actor&&e.card===expected.card));
@@ -78,13 +78,18 @@ function run(seed,policy){
      ["wrong-equip",x=>x.pilot.yangReceipt[0].equip=!x.pilot.yangReceipt[0].equip],
      ["wrong-route",x=>{const z=x.transfers.find(y=>y.id===expected.card&&y.src===expected.src&&y.dst===3+4*q.actor);z.src=0;}]
    );
+   if(expected?.gear)variants.push(["skip-immediate-use",x=>{
+     x.pilot.yangReceipt[0].equip=false;
+     x.pilot.yangEquipment=x.pilot.yangEquipment.filter(e=>e.card!==expected.card);
+     x.transfers=x.transfers.filter(m=>m.id!==expected.card||m.src===expected.src);
+   }]);
    if(next.pilot.yangEquipment.length)variants.push(
      ["drop-pending-equipment",x=>x.pilot.yangEquipment=[]],
      ["wrong-pending-equipment-owner",x=>x.pilot.yangEquipment[0].actor=(x.pilot.yangEquipment[0].actor+1)%g.players.length]
    );
    // Each class once per complete match. The actual accepted trace remains unchanged.
    for(const [name,mutate] of variants)if(!neg.some(n=>n.name===name)){
-     const x=structuredClone(next);mutate(x);assert.equal(yangBorrowMatches(before,x,command(a)),false);assert.throws(()=>certify(before,x,command(a)));neg.push({name,at:i,next:x});
+     const x=structuredClone(next);mutate(x);assert.equal(recordMatches(before,x,command(a)),false);assert.throws(()=>certify(before,x,command(a)));neg.push({name,at:i,next:x});
    }
    const equipment=expected?Object.values(m.state.players[q.actor].equipment).includes(expected.card):false;
    checks.push({at:i,hit:step.hit.seq,source:step.hit.source,amount:step.hit.amount,target:step.target,card:expected?.card??null,gear:expected?.gear??false,equipment,src:expected?.src??null,restored:true,publicCues:cue.length});
@@ -131,7 +136,7 @@ if(process.argv.includes("--seed2")){
  assert.ok(resolution.next.result!==0,"only actual terminal cleanup permits this alive actor's equipment discard");
  assert.equal(resolution.next.people[pending.actor].life,0);
  const before=r.trace.moves[settledAt-1].next,bad=structuredClone(resolution.next);bad.result=0;
- assert.equal(yangBorrowMatches(before,bad,resolution.action),false);
+ assert.equal(recordMatches(before,bad,resolution.action),false);
  assert.throws(()=>certify(before,bad,resolution.action));
  r.neg.push({name:"nonterminal-equipment-abort",at:settledAt,next:bad});
  r.summary.negatives.push("nonterminal-equipment-abort");

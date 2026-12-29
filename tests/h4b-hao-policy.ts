@@ -30,7 +30,7 @@ export function haoHighDecision(g:Game){
   }
   if(q.kind==="play"&&h?.life==="alive"){
     if(p===h||p.general?.name==="吕蒙")return v.actions.find(a=>a.type==="end")!;
-    if(h.haoOrders?.some(o=>o.ownDone)&&h.hand.length<9){
+    if(g.recordJournal?.orders?.some(o=>o.ownDone)&&h.hand.length<9){
       const aid=v.actions.find(a=>a.type==="activate"&&a.name==="仁德");
       if(aid)return aid;
       const harvest=v.actions.find(a=>a.type==="play"&&g.scenario.cards[a.card].name==="五谷丰登");

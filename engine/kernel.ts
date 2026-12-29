@@ -18,7 +18,7 @@ import {offerMatches,offerView} from "./atomic/offer-check.ts";
 import {setReceipt,setMatches,rankMatches} from "./atomic/set-check.ts";
 import {transferTicket,transferMatches} from "./atomic/transfer-check.ts";
 import {transferAt,allocations,allocationMoves} from "./skill-dsl/transfer-book.ts";
-import {recordFor,evidenceOf} from "./skill-dsl/record-book.ts";
+import {recordWire} from "./atomic/record-wire.ts";
 import {challengeChannel} from "./atomic/challenges.ts";
 import {skipPhase} from "./atomic/queries.ts";
 import {visible} from "./intent.ts";
@@ -28,7 +28,7 @@ import {offerById} from "./skill-dsl/offer-book.ts";
 import {attachedGate,fieldMatches,fieldView} from "./atomic/field-check.ts";
 import {qianMatches} from "./abilities/qian-shixia-check.ts";
 import {gateMatches} from "./atomic/gate-check.ts";
-import {yangBorrowMatches} from "./abilities/yang-borrow-check.ts";
+import {recordMatches,emptyRecords} from "./atomic/record-check.ts";
 import {compareMatches} from "./abilities/private-compare-check.ts";
 import {suspended} from "./impact.ts";
 import {judgmentMatches,judgmentView,judgmentTag} from "./atomic/judgment-check.ts";
@@ -39,7 +39,6 @@ import {qingView} from "./abilities/qing-closing.ts";
 import {claimView,claimMatches} from "./atomic/claim-check.ts";
 import {appliedView,appliedMatches} from "./impact.ts";
 import {collectionView,collectionMatches} from "./atomic/collection-check.ts";
-import {haoMatches} from "./abilities/h4b-hao-check.ts";
 import {phaseView,phaseMatches} from "./atomic/phase-check.ts";
 import {stockMatches,stockView} from "./atomic/stock-check.ts";
 import {stockLimit,stockSpent} from "./skill-dsl/stock-book.ts";
@@ -116,11 +115,7 @@ export function project(g: Game) {
   const offer=first?.kind==="offer"?offerById(first.id):undefined;
   const endOffer=offer?.response==="equipment"&&first?.kind==="offer"?first:undefined;
   const forced=offer?.response==="forceOwned"&&first?.kind==="offer"?first:undefined;
-  const evidence=first?.kind==="recordReply"?evidenceOf(first.id):undefined;
-  const hit=first?.kind==="recordReply"?first.hit:undefined;
-  const recordTargets=evidence&&q?.kind==="pick"?q.options.map(o=>{
-    const reply=o.steps[0];return reply?.kind==="recordReply"?(reply.target??-1)+1:0;
-  }):[];
+  const recorded=recordWire(g,first);
   const comparison=first?.kind==="challenge"&&challengeChannel(first.id)===1?first.stage:"";
   const qianComparison=first?.kind==="challenge"&&challengeChannel(first.id)===2?first.stage:"";
   const memory=first?.kind==="sequence"?g.series?.find(s=>s.id===first.id&&s.owner===first.owner)?.memory:undefined;
@@ -178,10 +173,7 @@ export function project(g: Game) {
       daiBan:g.materialGate?.ban?[g.materialGate.ban.target,g.materialGate.ban.black?0:1]:[],
       daiMenu:first?.kind==="gateReply"&&q?.kind==="pick"?q.options.flatMap(o=>{const e=o.steps[0];return e?.kind==="gateReply"&&e.stage==="pay"?[e.card]:e?.kind==="gateReply"&&e.stage==="target"?[e.target]:[]}):[],
       ...claimView(g,first),...appliedView(g),
-      haoOrders:g.players.find(p=>p.general?.versionKey===recordFor("closing")?.versionKey)?.haoOrders??[],
-      haoReceipts:g.haoReceipts??[],
-      haoCost:first?.kind==="handOrder"&&first.stage==="pay"?first.count:0,
-      haoPicked:first?.kind==="handOrder"&&first.stage==="pay"?first.selected.slice(0,-1):[],
+      ...recorded.closing,
       stockWindow:stockView(g,first),
       ...phaseView(g,first),
       yizan:g.conversion?.uses??0,longyuan:g.conversion?.awake??false,
@@ -190,28 +182,21 @@ export function project(g: Game) {
       delayWindow:delayView(g,first),
       suitWindow:suitView(g,first),
       judgment:judgmentView(g,first),
-      qianShieldTargets:evidence==="discardLoss"?recordTargets:[],
-      qianAskedTurn:g.qianAskedTurn??0,qianDoneTurn:g.qianDoneTurn??0,qianShieldReceipt:g.qianShieldReceipt?[g.qianShieldReceipt]:[],
+      ...recorded.credit,
       qianTargets:qianComparison==="target"&&q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.target!):[],
       qianCards:(qianComparison==="owner"||qianComparison==="peer")&&q?.kind==="pick"?q.options.map(o=>o.card!):[],
       qianPending:g.qianCompare?[{owner:g.qianCompare.owner,target:g.qianCompare.target,first:(g.qianCompare.first??-1)+1}]:[],
       qianResults:g.qianOutcome?[{owner:g.qianOutcome.owner,target:g.qianOutcome.target,cards:g.qianOutcome.cards,ranks:g.qianOutcome.ranks,winner:(g.qianOutcome.winner??-1)+1,loser:(g.qianOutcome.loser??-1)+1}]:[],
-      qianWards:g.qianWards??[],qianPrevented:g.qianPrevented??[],qianExpired:g.qianExpired??[],qianLoss:g.qianLoss??[],qianDiscard:g.qianDiscard?[g.qianDiscard]:[],
+      qianWards:g.qianWards??[],qianPrevented:g.qianPrevented??[],qianExpired:g.qianExpired??[],...recorded.loss,qianDiscard:g.qianDiscard?[g.qianDiscard]:[],
       qianRng:qianComparison==="peer"?g.rng:0,
-      yangDamage:g.yangDamage??[],yangClosed:g.yangBorrowClosed??[],yangReceipt:g.yangReceipt?[g.yangReceipt]:[],
-      yangEquipment:g.yangEquipment??[],
-      yangOpen:[...g.stack.flatMap(e=>e.kind==="afterDamage"&&!e.reaction&&e.hitSeq!==undefined?[e.hitSeq]:[]),...(hit?[hit.seq]:[])].sort((a,b)=>a-b),
-      yangMenuHit:hit?.seq??0,
-      yangTargets:evidence==="actualDamage"?recordTargets:[],
-      yangRng:hit?g.rng:0,
+      ...recorded.damage,
       compareTargets:comparison==="target"&&q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.target!):[],
       compareCards:(comparison==="owner"||comparison==="peer")&&q?.kind==="pick"?q.options.map(o=>o.card!):[],
       comparePending:g.privateCompare?[{owner:g.privateCompare.owner,target:g.privateCompare.target,first:(g.privateCompare.first??-1)+1}]:[],
       compareResults:g.compareOutcome?[{owner:g.compareOutcome.owner,target:g.compareOutcome.target,cards:g.compareOutcome.cards,ranks:g.compareOutcome.ranks,winner:(g.compareOutcome.winner??-1)+1,loser:(g.compareOutcome.loser??-1)+1}]:[],
-      tag:endOffer?(endOffer.stage==="pay"?"xiaoguo":"xiaoguo-reply"):first?.kind==="gateReply"?(first.stage==="offer"?"daiOffer":first.stage==="pay"?"daiPay":"daiTarget"):evidence==="discardLoss"?"qianShield":qianComparison==="target"?"qianTarget":qianComparison==="owner"?"qianOwner":qianComparison==="peer"?"qianPeer":evidence==="actualDamage"?"yangBorrow":comparison==="target"?"compareTarget":comparison==="owner"?"compareOwner":comparison==="peer"?"comparePeer":judgment?judgment:first?.kind==="suit"?suitTag(first):delayPrompt?delayPrompt:first?.kind==="offer" && first.stage==="reply" && offer?.spend==="handSet"?"manJunReply":
+      tag:endOffer?(endOffer.stage==="pay"?"xiaoguo":"xiaoguo-reply"):first?.kind==="gateReply"?(first.stage==="offer"?"daiOffer":first.stage==="pay"?"daiPay":"daiTarget"):recorded.tag?recorded.tag:qianComparison==="target"?"qianTarget":qianComparison==="owner"?"qianOwner":qianComparison==="peer"?"qianPeer":comparison==="target"?"compareTarget":comparison==="owner"?"compareOwner":comparison==="peer"?"comparePeer":judgment?judgment:first?.kind==="suit"?suitTag(first):delayPrompt?delayPrompt:first?.kind==="offer" && first.stage==="reply" && offer?.spend==="handSet"?"manJunReply":
         first?.kind==="phaseCost"?(first.stage==="plan"?"phasePlan":first.stage==="attack"?"phaseAttack":"phaseSettle"):
         first?.kind==="claim"?"claim-"+first.stage:
-        evidence==="closing"?"haoChoose":first?.kind==="handOrder"?"haoPay":
         first?.kind==="donate" && first.stage==="reveal"?"dengOffer":
         first?.kind==="donate" && first.stage==="exact" && first.giver!==first.owner?"dengGive":stage?stage:forced?(forced.stage==="reply"?"pangReply":forced.stage==="choose"?"pangPay":"pangAim"):
         first?.kind==="donate" && first.stage==="view"?"guoView":
@@ -295,7 +280,7 @@ export function checkOpening(s: Frame) {
   requireRule(!s.pilot.phaseAccount,"initial phase ledger");
   requireRule(!s.pilot.collection&&!s.pilot.collectionNotes&&
     s.people.every(p=>p.heldExempt===undefined&&p.equipmentExits===undefined),"initial collection ledger");
-  requireRule(!s.pilot.haoOrders.length&&!s.pilot.haoReceipts.length&&!s.pilot.haoPicked.length&&s.pilot.haoCost===0,"initial Hao Zhao ledger");
+  requireRule(emptyRecords(s),"initial recorded events");
   checkFrame(s);
   requireRule(s.revision === 0 && s.prompt === 1 && s.actor === s.first && s.depth === 0 &&
     s.draw.length === 162 && s.draw.every((id,i)=>id===i) && s.phase === 0 && s.turn === 0 && s.result === 0 &&
@@ -869,8 +854,8 @@ export function certify(before: Frame, next: Frame, c: Command) {
   requireRule(suitMatches(before,next,c),"printed suit payment, lock or reward");
   requireRule(judgmentMatches(before,next,c),"paid judgment, retrial, result, orientation and reward ledger");
   requireRule(compareMatches(before,next,c),"Private comparison exact choice, physical cards and ranks");
-  requireRule(qianMatches(before,next,c),"Qian private compare, ward source/window and real discard journal");
-  requireRule(yangBorrowMatches(before,next,c),"Yang borrow wound ticket, menu, random acquisition and physical route");
+  requireRule(qianMatches(before,next,c),"private compare, ward source and window");
+  requireRule(recordMatches(before,next,c),"recorded choices, physical receipts and scheduled orders");
   requireRule(declarationOK(before,c,next),"menu declaration material");
   const inUse=frameUse(before,c);
   if(inUse.length || next.receipts.length || reuseUse(before,c,next.transfers))requireRule(sameData(receiptsAfter(before,c,next.transfers),next.receipts),"conversion receipt");
@@ -889,7 +874,6 @@ export function certify(before: Frame, next: Frame, c: Command) {
   requireRule(appliedMatches(before,next),"actual damage ledger");
   requireRule(claimMatches(before,next,c),"damage claims, suit comparison or redirect");
   requireRule(collectionMatches(before,next,c),"ordered collection or discount ledger");
-  requireRule(haoMatches(before,next,c),"classic Hao Zhao order ledger");
   requireRule(phaseMatches(before,next,c),"phase costs and damage settlement");
   requireRule(counterMatches(before,next,c),"damage response, guarded follow-up or payment");
   requireRule(stockMatches(before,next,c),"pile search payment, order, random selection and reuse");

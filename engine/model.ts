@@ -1,4 +1,4 @@
-import type {Order,HandReceipt,OrderStep,RecordReply,Acquisition,UseTicket,TurnChoice,LossRecord,DamageRecord} from "./atomic/records.ts";
+import type {OrderStep,RecordReply,RecordJournal} from "./atomic/records.ts";
 import type {StockReceipt,StockStep} from "./atomic/stocks.ts";
 import type { Loan,Exchange,Clash,Seizure } from "./abilities/seizure.ts";
 import type { Endurance,EnduranceDecision } from "./abilities/endurance.ts";
@@ -87,7 +87,6 @@ export interface Player {
   delegatedRound?:number;
   heldExempt?:readonly number[];
   equipmentExits?:number;
-  haoOrders?:readonly Order[];
   raided?: readonly Seat[];
   orders?: readonly {target:Seat;turn:number}[];
   spent?: readonly string[];
@@ -343,19 +342,12 @@ export interface Game {
   visits?:{id:number;seat:number;start:number;stop:number}[];
   offerProof?:import('./atomic/offers.ts').OfferReceipt;
   materialGate?:import("./atomic/intercepts.ts").Gate;
-  yangBorrowClosed?:number[];
-  yangDamage?:DamageRecord[];
-  yangReceipt?:Acquisition;
-  yangEquipment?:UseTicket[];
-  qianAskedTurn?:number;
-  qianDoneTurn?:number;
-  qianShieldReceipt?:TurnChoice;
+  recordJournal?:RecordJournal;
   qianCompare?:import("./abilities/private-compare.ts").ComparePending;
   qianOutcome?:import("./abilities/private-compare.ts").CompareOutcome;
   qianWards?:import("./atomic/challenges.ts").Ward[];
   qianPrevented?:import("./atomic/challenges.ts").Prevention[];
   qianExpired?:(import("./atomic/challenges.ts").Ward&{closed:number})[];
-  qianLoss?:LossRecord[];
   qianDiscard?:{owner:number;card:number;rngBefore:number;rngAfter:number};
   privateCompare?:import("./abilities/private-compare.ts").ComparePending;
   compareOutcome?:import("./abilities/private-compare.ts").CompareOutcome;
@@ -454,7 +446,6 @@ export interface Game {
   modes: number[];
   bonuses: number;
   transfers: Transfer[];
-  haoReceipts?: HandReceipt[];
   offerDecision?:import("./atomic/offers.ts").OfferDecision;
   initialOrder: number[];
   ticks: Tick[];
