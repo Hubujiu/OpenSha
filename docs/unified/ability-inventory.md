@@ -16,7 +16,7 @@ node --test tools/ability-inventory/index.test.mjs
 
 | 项目 | 数量 |
 | --- | ---: |
-| 运行时/内容源文件 | 298 |
+| 运行时/内容源文件 | 302 |
 | Effect kind | 149 |
 | Effect 结构形态（按 kind 分组后） | 312 |
 | 统一原子目录 | 297 |
@@ -46,7 +46,7 @@ node --test tools/ability-inventory/index.test.mjs
 | mask | 33 | 49 | engine/abilities/masks.ts#L83, engine/abilities/masks.ts#L135 |
 | loan | 76 | 112 | engine/abilities/loadout.ts#L63 |
 | partner | 25 | 40 | engine/contest/opening.ts#L127 |
-| talent | 1 | 14 | engine/contest/events.ts#L292 |
+| talent | 1 | 14 | engine/contest/events.ts#L293 |
 
 每个来源的可授予键、调用来源检查的位置、实际赋值或公开位置逐项保存在 JSON。保留所有动态位置，来源域的并集不授予跨武将借用权。
 
@@ -326,7 +326,7 @@ node --test tools/ability-inventory/index.test.mjs
 | health.bonus | recoveryBonus | 由解释器控制或纯查询实现 | Recovery bonus before the health cap, with no access to a concealed faction. |
 | judgement.replace | retrial | 由解释器控制或纯查询实现 | The replacement and original cards are checked against separate zone receipts. |
 | response.recruit | recruit | 由解释器控制或纯查询实现 | Eligible ordered providers only. Their replies still require valid payment and the active window. |
-| turn.skipPhase | skipPhase | 由解释器控制或纯查询实现 | Permission to offer a phase skip. Overflow and the owner choice are checked separately. |
+| turn.skipPhase | skipPhase | 由解释器控制或纯查询实现 | Permission from the installed query. The phase transition checks the edition, debt and selected branch. |
 | choice.confirm | confirmAction | 由解释器控制或纯查询实现 | Opening and cancellation are private. The command stream reconstructs confirmation. |
 | choice.cards | selectCards | 由解释器控制或纯查询实现 | The ordered subset is checked against the fresh eligible pool. |
 | choice.targets | selectTargets | 由解释器控制或纯查询实现 | A bound on distinct seats with a host-provided candidate relation. |
@@ -512,155 +512,155 @@ node --test tools/ability-inventory/index.test.mjs
 
 | kind | 声明模块 | 生产位置数 | 分派引用数 | 执行分支 |
 | --- | --- | ---: | ---: | --- |
-| ability | engine/abilities/jobs.ts | 19 | 1 | engine/effects.ts#L135 |
-| afterDamage | engine/model.ts | 1 | 5 | engine/effects.ts#L202 |
-| apply | engine/model.ts | 1 | 1 | engine/effects.ts#L181 |
-| applyDamage | engine/model.ts | 9 | 2 | engine/effects.ts#L186 |
-| assist | engine/model.ts | 1 | 1 | engine/effects.ts#L141 |
-| attack | engine/model.ts | 4 | 1 | engine/effects.ts#L234 |
-| authority | engine/abilities/authority.ts | 7 | 1 | engine/effects.ts#L118 |
-| blackPair | engine/model.ts | 2 | 1 | engine/effects.ts#L105 |
-| bluff | engine/abilities/bluff.ts | 5 | 3 | engine/effects.ts#L108 |
-| borrow | engine/model.ts | 6 | 1 | engine/effects.ts#L244 |
-| bus | engine/model.ts | 1 | 3 | engine/effects.ts#L146 |
-| camp | engine/abilities/camp.ts | 2 | 1 | engine/effects.ts#L90 |
-| cancel | engine/model.ts | 2 | 1 | engine/effects.ts#L162 |
-| chain | engine/abilities/chain.ts | 5 | 1 | engine/effects.ts#L88 |
-| challenge | engine/atomic/challenges.ts | 4 | 2 | engine/effects.ts#L213 |
-| charge | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L138 |
-| chooseAllocation | engine/atomic/transfers.ts | 2 | 2 | engine/effects.ts#L215 |
-| claim | engine/atomic/claims.ts | 1 | 3 | engine/effects.ts#L129 |
-| clearDelay | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L138 |
-| closeDrink | engine/model.ts | 1 | 1 | engine/effects.ts#L147 |
-| closeOrders | engine/model.ts | 1 | 2 | engine/effects.ts#L123 |
-| collection | engine/atomic/collections.ts | 1 | 4 | engine/effects.ts#L130 |
-| commitPlay | engine/model.ts | 2 | 1 | engine/effects.ts#L179 |
-| control | engine/abilities/control.ts | 11 | 1 | engine/effects.ts#L126 |
-| counsel | engine/abilities/counsel.ts | 5 | 1 | engine/effects.ts#L114 |
-| counter | engine/model.ts | 5 | 2 | engine/effects.ts#L239 |
-| damage | engine/model.ts | 25 | 2 | engine/effects.ts#L185 |
-| damageResponse | engine/atomic/counters.ts | 1 | 3 | engine/effects.ts#L204 |
-| decisionChoice | engine/atomic/decisions.ts | 1 | 2 | engine/effects.ts#L220 |
-| defiance | engine/abilities/defiance.ts | 2 | 1 | engine/effects.ts#L109 |
-| delayAction | engine/atomic/delays.ts | 3 | 3 | engine/effects.ts#L209 |
-| discard | engine/model.ts | 33 | 1 | engine/effects.ts#L257 |
-| distress | engine/model.ts | 3 | 3 | engine/effects.ts#L110 |
-| distribute | engine/atomic/events.ts | 1 | 1 | engine/effects.ts#L228 |
-| donate | engine/atomic/gifts.ts | 2 | 1 | engine/effects.ts#L152 |
-| draw | engine/model.ts | 117 | 3 | engine/effects.ts#L262 |
-| drawExchange | engine/atomic/sets.ts | 1 | 2 | engine/effects.ts#L217 |
-| duel | engine/model.ts | 6 | 1 | engine/effects.ts#L240 |
-| economy | engine/abilities/economy.ts | 8 | 1 | engine/effects.ts#L128 |
-| endurance | engine/abilities/endurance.ts | 8 | 2 | engine/effects.ts#L87 |
-| evade | engine/model.ts | 5 | 1 | engine/effects.ts#L235 |
-| eventChoice | engine/atomic/events.ts | 1 | 1 | engine/effects.ts#L226 |
-| eventCondition | engine/atomic/events.ts | 1 | 1 | engine/effects.ts#L223 |
-| eventGifts | engine/atomic/events.ts | 1 | 1 | engine/effects.ts#L225 |
-| eventStart | engine/atomic/events.ts | 5 | 1 | engine/effects.ts#L227 |
-| eventTurnOver | engine/atomic/events.ts | 1 | 1 | engine/effects.ts#L224 |
-| execution | engine/abilities/sentence.ts | 1 | 1 | engine/effects.ts#L101 |
+| ability | engine/abilities/jobs.ts | 19 | 1 | engine/effects.ts#L136 |
+| afterDamage | engine/model.ts | 2 | 5 | engine/effects.ts#L201 |
+| apply | engine/model.ts | 1 | 1 | engine/effects.ts#L182 |
+| applyDamage | engine/model.ts | 13 | 2 | engine/effects.ts#L187 |
+| assist | engine/model.ts | 1 | 1 | engine/effects.ts#L142 |
+| attack | engine/model.ts | 4 | 1 | engine/effects.ts#L233 |
+| authority | engine/abilities/authority.ts | 7 | 1 | engine/effects.ts#L119 |
+| blackPair | engine/model.ts | 2 | 1 | engine/effects.ts#L106 |
+| bluff | engine/abilities/bluff.ts | 5 | 3 | engine/effects.ts#L109 |
+| borrow | engine/model.ts | 6 | 1 | engine/effects.ts#L243 |
+| bus | engine/model.ts | 1 | 3 | engine/effects.ts#L147 |
+| camp | engine/abilities/camp.ts | 2 | 1 | engine/effects.ts#L91 |
+| cancel | engine/model.ts | 2 | 1 | engine/effects.ts#L163 |
+| chain | engine/abilities/chain.ts | 5 | 1 | engine/effects.ts#L89 |
+| challenge | engine/atomic/challenges.ts | 4 | 2 | engine/effects.ts#L212 |
+| charge | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L139 |
+| chooseAllocation | engine/atomic/transfers.ts | 2 | 2 | engine/effects.ts#L214 |
+| claim | engine/atomic/claims.ts | 1 | 3 | engine/effects.ts#L130 |
+| clearDelay | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L139 |
+| closeDrink | engine/model.ts | 1 | 1 | engine/effects.ts#L148 |
+| closeOrders | engine/model.ts | 1 | 2 | engine/effects.ts#L124 |
+| collection | engine/atomic/collections.ts | 1 | 4 | engine/effects.ts#L131 |
+| commitPlay | engine/model.ts | 2 | 1 | engine/effects.ts#L180 |
+| control | engine/abilities/control.ts | 11 | 1 | engine/effects.ts#L127 |
+| counsel | engine/abilities/counsel.ts | 5 | 1 | engine/effects.ts#L115 |
+| counter | engine/model.ts | 5 | 2 | engine/effects.ts#L238 |
+| damage | engine/model.ts | 25 | 3 | engine/effects.ts#L186 |
+| damageResponse | engine/atomic/counters.ts | 1 | 3 | engine/effects.ts#L203 |
+| decisionChoice | engine/atomic/decisions.ts | 1 | 2 | engine/effects.ts#L219 |
+| defiance | engine/abilities/defiance.ts | 2 | 1 | engine/effects.ts#L110 |
+| delayAction | engine/atomic/delays.ts | 3 | 3 | engine/effects.ts#L208 |
+| discard | engine/model.ts | 33 | 1 | engine/effects.ts#L255 |
+| distress | engine/model.ts | 4 | 3 | engine/effects.ts#L111 |
+| distribute | engine/atomic/events.ts | 1 | 2 | engine/effects.ts#L227 |
+| donate | engine/atomic/gifts.ts | 2 | 1 | engine/effects.ts#L153 |
+| draw | engine/model.ts | 117 | 3 | engine/effects.ts#L260 |
+| drawExchange | engine/atomic/sets.ts | 1 | 2 | engine/effects.ts#L216 |
+| duel | engine/model.ts | 10 | 1 | engine/effects.ts#L239 |
+| economy | engine/abilities/economy.ts | 8 | 1 | engine/effects.ts#L129 |
+| endurance | engine/abilities/endurance.ts | 8 | 2 | engine/effects.ts#L88 |
+| evade | engine/model.ts | 5 | 1 | engine/effects.ts#L234 |
+| eventChoice | engine/atomic/events.ts | 1 | 1 | engine/effects.ts#L225 |
+| eventCondition | engine/atomic/events.ts | 1 | 1 | engine/effects.ts#L222 |
+| eventGifts | engine/atomic/events.ts | 1 | 1 | engine/effects.ts#L224 |
+| eventStart | engine/atomic/events.ts | 5 | 1 | engine/effects.ts#L226 |
+| eventTurnOver | engine/atomic/events.ts | 3 | 1 | engine/effects.ts#L223 |
+| execution | engine/abilities/sentence.ts | 1 | 1 | engine/effects.ts#L102 |
 | extraTurn | engine/model.ts | 4 | 2 | engine/game.ts#L315 |
-| field | engine/atomic/fields.ts | 1 | 2 | engine/effects.ts#L205 |
-| finishCapture | engine/atomic/transfers.ts | 1 | 2 | engine/effects.ts#L215 |
-| flag | engine/model.ts | 94 | 1 | engine/effects.ts#L230 |
-| forecast | engine/abilities/weather.ts | 1 | 1 | engine/effects.ts#L94 |
-| four | engine/abilities/four.ts | 9 | 1 | engine/effects.ts#L93 |
-| gain | engine/model.ts | 10 | 2 | engine/effects.ts#L259 |
-| gateReply | engine/atomic/intercepts.ts | 3 | 3 | engine/effects.ts#L208 |
-| gift | engine/model.ts | 19 | 1 | engine/effects.ts#L232 |
-| giftOffer | engine/atomic/transfers.ts | 3 | 2 | engine/effects.ts#L215 |
-| handOrder | engine/atomic/records.ts | 3 | 2 | engine/effects.ts#L131 |
-| heal | engine/model.ts | 22 | 1 | engine/effects.ts#L263 |
-| helped | engine/model.ts | 2 | 1 | engine/effects.ts#L142 |
-| hit | engine/model.ts | 4 | 1 | engine/effects.ts#L236 |
-| hitReply | engine/atomic/intercepts.ts | 1 | 2 | engine/effects.ts#L207 |
-| honor | engine/abilities/honor.ts | 6 | 1 | engine/effects.ts#L116 |
-| ice | engine/model.ts | 1 | 1 | engine/effects.ts#L238 |
-| inquiry | engine/abilities/inquiry.ts | 3 | 1 | engine/effects.ts#L121 |
-| insight | engine/model.ts | 2 | 1 | engine/effects.ts#L113 |
-| insist | engine/abilities/vows.ts | 1 | 1 | engine/effects.ts#L120 |
-| inspection | engine/abilities/inspection.ts | 4 | 1 | engine/effects.ts#L106 |
-| invasionEnd | engine/abilities/invasion.ts | 1 | 3 | engine/effects.ts#L127 |
-| judge | engine/model.ts | 1 | 2 | engine/effects.ts#L166 |
-| judgeResult | engine/model.ts | 1 | 1 | engine/effects.ts#L171 |
-| judgeReward | engine/model.ts | 1 | 1 | engine/effects.ts#L170 |
-| judgeStart | engine/model.ts | 13 | 1 | engine/effects.ts#L167 |
-| judgment | engine/atomic/judgments.ts | 2 | 2 | engine/effects.ts#L211 |
-| launch | engine/model.ts | 9 | 2 | engine/effects.ts#L178 |
-| legacy | engine/abilities/awakening.ts | 12 | 1 | engine/effects.ts#L125 |
-| logSkill | engine/model.ts | 121 | 1 | engine/effects.ts#L229 |
-| loseHp | engine/model.ts | 13 | 1 | engine/effects.ts#L200 |
-| loseMaxHp | engine/model.ts | 11 | 2 | engine/effects.ts#L200 |
-| maneuver | engine/abilities/maneuvers.ts | 4 | 1 | engine/effects.ts#L124 |
-| march | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L138 |
-| market | engine/model.ts | 1 | 2 | engine/effects.ts#L259 |
-| mask | engine/abilities/masks.ts | 7 | 1 | engine/effects.ts#L107 |
-| matching | engine/abilities/deposits.ts | 1 | 1 | engine/effects.ts#L95 |
-| miss | engine/model.ts | 2 | 2 | engine/effects.ts#L237 |
-| mission | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L138 |
+| field | engine/atomic/fields.ts | 1 | 2 | engine/effects.ts#L204 |
+| finishCapture | engine/atomic/transfers.ts | 1 | 2 | engine/effects.ts#L214 |
+| flag | engine/model.ts | 95 | 1 | engine/effects.ts#L229 |
+| forecast | engine/abilities/weather.ts | 1 | 1 | engine/effects.ts#L95 |
+| four | engine/abilities/four.ts | 9 | 1 | engine/effects.ts#L94 |
+| gain | engine/model.ts | 10 | 3 | engine/effects.ts#L257 |
+| gateReply | engine/atomic/intercepts.ts | 3 | 3 | engine/effects.ts#L207 |
+| gift | engine/model.ts | 19 | 1 | engine/effects.ts#L231 |
+| giftOffer | engine/atomic/transfers.ts | 3 | 2 | engine/effects.ts#L214 |
+| handOrder | engine/atomic/records.ts | 3 | 2 | engine/effects.ts#L132 |
+| heal | engine/model.ts | 22 | 1 | engine/effects.ts#L261 |
+| helped | engine/model.ts | 2 | 1 | engine/effects.ts#L143 |
+| hit | engine/model.ts | 4 | 1 | engine/effects.ts#L235 |
+| hitReply | engine/atomic/intercepts.ts | 1 | 2 | engine/effects.ts#L206 |
+| honor | engine/abilities/honor.ts | 6 | 1 | engine/effects.ts#L117 |
+| ice | engine/model.ts | 1 | 1 | engine/effects.ts#L237 |
+| inquiry | engine/abilities/inquiry.ts | 3 | 1 | engine/effects.ts#L122 |
+| insight | engine/model.ts | 2 | 1 | engine/effects.ts#L114 |
+| insist | engine/abilities/vows.ts | 1 | 1 | engine/effects.ts#L121 |
+| inspection | engine/abilities/inspection.ts | 4 | 1 | engine/effects.ts#L107 |
+| invasionEnd | engine/abilities/invasion.ts | 1 | 3 | engine/effects.ts#L128 |
+| judge | engine/model.ts | 1 | 2 | engine/effects.ts#L167 |
+| judgeResult | engine/model.ts | 1 | 1 | engine/effects.ts#L172 |
+| judgeReward | engine/model.ts | 1 | 1 | engine/effects.ts#L171 |
+| judgeStart | engine/model.ts | 13 | 1 | engine/effects.ts#L168 |
+| judgment | engine/atomic/judgments.ts | 2 | 2 | engine/effects.ts#L210 |
+| launch | engine/model.ts | 9 | 2 | engine/effects.ts#L179 |
+| legacy | engine/abilities/awakening.ts | 12 | 1 | engine/effects.ts#L126 |
+| logSkill | engine/model.ts | 121 | 1 | engine/effects.ts#L228 |
+| loseHp | engine/model.ts | 13 | 1 | engine/effects.ts#L199 |
+| loseMaxHp | engine/model.ts | 11 | 2 | engine/effects.ts#L199 |
+| maneuver | engine/abilities/maneuvers.ts | 4 | 1 | engine/effects.ts#L125 |
+| march | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L139 |
+| market | engine/model.ts | 2 | 2 | engine/effects.ts#L257 |
+| mask | engine/abilities/masks.ts | 7 | 1 | engine/effects.ts#L108 |
+| matching | engine/abilities/deposits.ts | 1 | 1 | engine/effects.ts#L96 |
+| miss | engine/model.ts | 2 | 2 | engine/effects.ts#L236 |
+| mission | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L139 |
 | next | engine/model.ts | 1 | 2 | engine/game.ts#L299 |
-| offer | engine/atomic/offers.ts | 1 | 10 | engine/effects.ts#L219 |
-| payment | engine/abilities/payment.ts | 1 | 2 | engine/effects.ts#L134 |
-| perform | engine/model.ts | 2 | 1 | engine/effects.ts#L180 |
-| phase | engine/model.ts | 7 | 2 | engine/game.ts#L292 |
+| offer | engine/atomic/offers.ts | 1 | 10 | engine/effects.ts#L218 |
+| payment | engine/abilities/payment.ts | 1 | 2 | engine/effects.ts#L135 |
+| perform | engine/model.ts | 2 | 1 | engine/effects.ts#L181 |
+| phase | engine/model.ts | 6 | 3 | engine/game.ts#L292 |
 | phaseBody | engine/model.ts | 1 | 3 | engine/game.ts#L296 |
-| phaseCost | engine/atomic/phase-costs.ts | 1 | 3 | engine/effects.ts#L132 |
+| phaseCost | engine/atomic/phase-costs.ts | 1 | 3 | engine/effects.ts#L133 |
 | phaseHooks | engine/phase-hooks.ts | 1 | 1 | engine/game.ts#L297 |
-| programStep | engine/atomic/actions.ts | 1 | 1 | engine/effects.ts#L231 |
-| progress | engine/atomic/progress.ts | 1 | 2 | engine/effects.ts#L151 |
-| provision | engine/abilities/provisions.ts | 11 | 2 | engine/effects.ts#L122 |
-| rage | engine/abilities/rage.ts | 5 | 1 | engine/effects.ts#L89 |
-| reaction | engine/atomic/reactions.ts | 2 | 2 | engine/effects.ts#L150 |
-| recon | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L138 |
-| recordReply | engine/atomic/records.ts | 1 | 2 | engine/effects.ts#L212 |
-| redraw | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L138 |
-| refund | engine/atomic/refunds.ts | 1 | 3 | engine/effects.ts#L203 |
-| replaceJudge | engine/model.ts | 3 | 2 | engine/effects.ts#L168 |
-| replyAllocation | engine/atomic/transfers.ts | 1 | 2 | engine/effects.ts#L215 |
-| request | engine/model.ts | 4 | 1 | engine/effects.ts#L143 |
-| rescue | engine/model.ts | 5 | 9 | engine/effects.ts#L250 |
-| reserve | engine/atomic/reserves.ts | 1 | 3 | engine/effects.ts#L206 |
-| resolveReply | engine/model.ts | 1 | 1 | engine/effects.ts#L140 |
+| programStep | engine/atomic/actions.ts | 1 | 1 | engine/effects.ts#L230 |
+| progress | engine/atomic/progress.ts | 1 | 2 | engine/effects.ts#L152 |
+| provision | engine/abilities/provisions.ts | 11 | 2 | engine/effects.ts#L123 |
+| rage | engine/abilities/rage.ts | 5 | 1 | engine/effects.ts#L90 |
+| reaction | engine/atomic/reactions.ts | 2 | 2 | engine/effects.ts#L151 |
+| recon | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L139 |
+| recordReply | engine/atomic/records.ts | 1 | 2 | engine/effects.ts#L211 |
+| redraw | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L139 |
+| refund | engine/atomic/refunds.ts | 1 | 3 | engine/effects.ts#L202 |
+| replaceJudge | engine/model.ts | 3 | 2 | engine/effects.ts#L169 |
+| replyAllocation | engine/atomic/transfers.ts | 1 | 2 | engine/effects.ts#L214 |
+| request | engine/model.ts | 4 | 1 | engine/effects.ts#L144 |
+| rescue | engine/model.ts | 6 | 9 | engine/effects.ts#L249 |
+| reserve | engine/atomic/reserves.ts | 1 | 3 | engine/effects.ts#L205 |
+| resolveReply | engine/model.ts | 1 | 1 | engine/effects.ts#L141 |
 | resume | engine/model.ts | 8 | 2 | engine/game.ts#L298 |
-| seizure | engine/abilities/seizure.ts | 5 | 4 | engine/effects.ts#L86 |
-| selectSkill | engine/model.ts | 1 | 1 | engine/effects.ts#L221 |
-| sentence | engine/abilities/sentence.ts | 1 | 2 | engine/effects.ts#L96 |
-| sequence | engine/atomic/sequences.ts | 1 | 5 | engine/effects.ts#L218 |
-| setStep | engine/atomic/sets.ts | 1 | 1 | engine/effects.ts#L217 |
-| settle | engine/model.ts | 7 | 1 | engine/effects.ts#L182 |
-| show | engine/model.ts | 1 | 1 | engine/effects.ts#L265 |
-| silver | engine/model.ts | 2 | 1 | engine/effects.ts#L144 |
-| skill | engine/model.ts | 4 | 1 | engine/effects.ts#L201 |
+| seizure | engine/abilities/seizure.ts | 5 | 4 | engine/effects.ts#L87 |
+| selectSkill | engine/model.ts | 1 | 1 | engine/effects.ts#L220 |
+| sentence | engine/abilities/sentence.ts | 1 | 2 | engine/effects.ts#L97 |
+| sequence | engine/atomic/sequences.ts | 1 | 5 | engine/effects.ts#L217 |
+| setStep | engine/atomic/sets.ts | 1 | 1 | engine/effects.ts#L216 |
+| settle | engine/model.ts | 8 | 1 | engine/effects.ts#L183 |
+| show | engine/model.ts | 2 | 1 | engine/effects.ts#L263 |
+| silver | engine/model.ts | 2 | 1 | engine/effects.ts#L145 |
+| skill | engine/model.ts | 4 | 1 | engine/effects.ts#L200 |
 | skip | engine/model.ts | 6 | 1 | engine/game.ts#L293 |
-| slots | engine/abilities/slots.ts | 8 | 1 | engine/effects.ts#L112 |
-| staged | engine/atomic/staged.ts | 1 | 2 | engine/effects.ts#L214 |
-| stance | engine/abilities/vows.ts | 1 | 1 | engine/effects.ts#L119 |
-| stars | engine/model.ts | 3 | 1 | engine/effects.ts#L222 |
+| slots | engine/abilities/slots.ts | 8 | 1 | engine/effects.ts#L113 |
+| staged | engine/atomic/staged.ts | 1 | 2 | engine/effects.ts#L213 |
+| stance | engine/abilities/vows.ts | 1 | 1 | engine/effects.ts#L120 |
+| stars | engine/model.ts | 3 | 1 | engine/effects.ts#L221 |
 | start | engine/model.ts | 5 | 1 | engine/game.ts#L291 |
-| stockSearch | engine/atomic/stocks.ts | 1 | 2 | engine/effects.ts#L133 |
-| store | engine/model.ts | 3 | 1 | engine/effects.ts#L233 |
-| strategy | engine/abilities/strategy.ts | 10 | 2 | engine/effects.ts#L92 |
-| strikeChoice | engine/atomic/strikes.ts | 3 | 2 | engine/effects.ts#L149 |
-| strings | engine/abilities/strings.ts | 10 | 1 | engine/effects.ts#L111 |
-| study | engine/abilities/study.ts | 4 | 1 | engine/effects.ts#L117 |
-| suit | engine/atomic/suits.ts | 2 | 2 | engine/effects.ts#L210 |
-| supply | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L138 |
-| support | engine/contest/types.ts | 2 | 2 | engine/effects.ts#L138 |
-| swapJudge | engine/model.ts | 2 | 2 | engine/effects.ts#L169 |
-| take | engine/model.ts | 13 | 2 | engine/effects.ts#L264 |
-| talent | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L138 |
-| target | engine/model.ts | 16 | 6 | engine/effects.ts#L176 |
-| targetCheck | engine/model.ts | 1 | 1 | engine/effects.ts#L148 |
-| time | engine/model.ts | 13 | 6 | engine/effects.ts#L153 |
-| trade | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L138 |
-| trait | engine/traits.ts | 6 | 1 | engine/effects.ts#L136 |
-| transfer | engine/model.ts | 1 | 1 | engine/effects.ts#L175 |
-| tribute | engine/abilities/tribute.ts | 2 | 1 | engine/effects.ts#L91 |
-| twin | engine/model.ts | 1 | 1 | engine/effects.ts#L145 |
-| unveil | engine/contest/types.ts | 3 | 2 | engine/effects.ts#L138 |
-| validate | engine/model.ts | 1 | 1 | engine/effects.ts#L177 |
-| ward | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L138 |
-| writ | engine/abilities/writ.ts | 7 | 1 | engine/effects.ts#L115 |
+| stockSearch | engine/atomic/stocks.ts | 1 | 2 | engine/effects.ts#L134 |
+| store | engine/model.ts | 3 | 1 | engine/effects.ts#L232 |
+| strategy | engine/abilities/strategy.ts | 10 | 2 | engine/effects.ts#L93 |
+| strikeChoice | engine/atomic/strikes.ts | 3 | 2 | engine/effects.ts#L150 |
+| strings | engine/abilities/strings.ts | 10 | 1 | engine/effects.ts#L112 |
+| study | engine/abilities/study.ts | 4 | 1 | engine/effects.ts#L118 |
+| suit | engine/atomic/suits.ts | 2 | 2 | engine/effects.ts#L209 |
+| supply | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L139 |
+| support | engine/contest/types.ts | 2 | 2 | engine/effects.ts#L139 |
+| swapJudge | engine/model.ts | 2 | 2 | engine/effects.ts#L170 |
+| take | engine/model.ts | 13 | 2 | engine/effects.ts#L262 |
+| talent | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L139 |
+| target | engine/model.ts | 16 | 6 | engine/effects.ts#L177 |
+| targetCheck | engine/model.ts | 1 | 1 | engine/effects.ts#L149 |
+| time | engine/model.ts | 13 | 6 | engine/effects.ts#L154 |
+| trade | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L139 |
+| trait | engine/traits.ts | 6 | 1 | engine/effects.ts#L137 |
+| transfer | engine/model.ts | 1 | 1 | engine/effects.ts#L176 |
+| tribute | engine/abilities/tribute.ts | 2 | 1 | engine/effects.ts#L92 |
+| twin | engine/model.ts | 1 | 1 | engine/effects.ts#L146 |
+| unveil | engine/contest/types.ts | 3 | 2 | engine/effects.ts#L139 |
+| validate | engine/model.ts | 1 | 1 | engine/effects.ts#L178 |
+| ward | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L139 |
+| writ | engine/abilities/writ.ts | 7 | 1 | engine/effects.ts#L116 |
 
 ## 尚未静态闭合的部分
 

@@ -1,8 +1,8 @@
 {
   "schema": 2,
   "node": "v24.22.3",
-  "sourceSha256": "68c51dd7e81c95c6e28599e2bebefad7ae68c7d3f14693304501c0b1429bfc08",
-  "sourceFiles": 300,
+  "sourceSha256": "18cde62764472b43fa1c5b2348779852c265d4ea6d8aa22371a4c77772d506bb",
+  "sourceFiles": 304,
   "scope": "79 legacy five-seat selections; six original 4–8 seat factory/opening layouts; one exact registered 27-candidate historical composition with both qualified owners selected",
   "doesNotEstablish": [
     "all host paths formalized",
@@ -14,7 +14,7 @@
     "versions": 79,
     "initialSkillBindings": 133,
     "completeGames": 79,
-    "submittedMoves": 17571,
+    "submittedMoves": 17577,
     "coldRestores": 158,
     "negativeControls": 719,
     "executableDslSkills": 133,
@@ -157,10 +157,10 @@
     {
       "versionKey": "msgs-1932-classic",
       "seed": 1,
-      "moves": 270,
+      "moves": 276,
       "result": "主忠",
       "openingSaveSha256": "d247e132e36d6fbee02258e7f76cd8831719c5f72350832d3d23b43b42c7f3ea",
-      "finalSaveSha256": "89893ad85493e75a9c2e5055fae0ac017aa5928d0a906af9b5ebd6f6f307b405"
+      "finalSaveSha256": "f48ce8f89981860ee2d9018be49f0fedc3f395e94a632d86264b995fd517f1db"
     },
     {
       "versionKey": "msgs-1536-classic",
