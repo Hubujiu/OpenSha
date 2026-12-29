@@ -28566,7 +28566,7 @@
         },
         {
           "file": "content/skill-kinds.ts",
-          "line": 26,
+          "line": 27,
           "function": "<module>",
           "form": "literal"
         },
@@ -28844,7 +28844,7 @@
         },
         {
           "file": "content/skill-kinds.ts",
-          "line": 18,
+          "line": 19,
           "function": "<module>",
           "form": "literal"
         },
@@ -30848,7 +30848,7 @@
         },
         {
           "file": "content/skill-kinds.ts",
-          "line": 21,
+          "line": 22,
           "function": "<module>",
           "form": "literal"
         },
@@ -31072,7 +31072,7 @@
         },
         {
           "file": "content/skill-kinds.ts",
-          "line": 25,
+          "line": 26,
           "function": "<module>",
           "form": "literal"
         },
@@ -32264,7 +32264,7 @@
         },
         {
           "file": "content/skill-kinds.ts",
-          "line": 20,
+          "line": 21,
           "function": "<module>",
           "form": "literal"
         },
@@ -33040,7 +33040,7 @@
         },
         {
           "file": "content/skill-kinds.ts",
-          "line": 17,
+          "line": 18,
           "function": "<module>",
           "form": "literal"
         },
@@ -34541,7 +34541,7 @@
         },
         {
           "file": "content/skill-kinds.ts",
-          "line": 15,
+          "line": 16,
           "function": "<module>",
           "form": "literal"
         },
@@ -35896,7 +35896,7 @@
         },
         {
           "file": "content/skill-kinds.ts",
-          "line": 16,
+          "line": 17,
           "function": "<module>",
           "form": "literal"
         },
@@ -36975,7 +36975,7 @@
         },
         {
           "file": "content/skill-kinds.ts",
-          "line": 23,
+          "line": 24,
           "function": "<module>",
           "form": "literal"
         },
@@ -38469,7 +38469,7 @@
         },
         {
           "file": "content/skill-kinds.ts",
-          "line": 22,
+          "line": 23,
           "function": "<module>",
           "form": "literal"
         },
@@ -38726,7 +38726,7 @@
         },
         {
           "file": "content/skill-kinds.ts",
-          "line": 19,
+          "line": 20,
           "function": "<module>",
           "form": "literal"
         },
@@ -39410,7 +39410,7 @@
         },
         {
           "file": "content/skill-kinds.ts",
-          "line": 24,
+          "line": 25,
           "function": "<module>",
           "form": "literal"
         },
@@ -40983,7 +40983,7 @@
         },
         {
           "file": "content/skill-kinds.ts",
-          "line": 14,
+          "line": 15,
           "function": "<module>",
           "form": "literal"
         },
@@ -42397,6 +42397,12 @@
           "form": "literal"
         },
         {
+          "file": "content/skill-kinds.ts",
+          "line": 14,
+          "function": "<module>",
+          "form": "literal"
+        },
+        {
           "file": "content/skill-sets.ts",
           "line": 10,
           "function": "<module>",
@@ -42413,6 +42419,12 @@
           "line": 3,
           "function": "<module>",
           "form": "resolved-data-binding"
+        },
+        {
+          "file": "engine/generated.ts",
+          "line": 53,
+          "function": "<module>",
+          "form": "literal"
         },
         {
           "file": "engine/generated.ts",
@@ -71295,7 +71307,7 @@
     "content/skill-gifts.ts": "664e16d102c1549af13c49d7c5198729492b0a3beb239da5c11a31597893797f",
     "content/skill-history.ts": "0febd454dd282738466bd07424f5fb6d9428f06759604e82b6852f6a391c39c5",
     "content/skill-intercepts.ts": "87585e146045ace5e5ed5fd70f5b3a750e781ccd7f2d0f7ff91bc0fae6690ed0",
-    "content/skill-kinds.ts": "d0a1643dd0a614dbe8f69f9908f363e93e708aae00e5fad2c2b7715122bd0555",
+    "content/skill-kinds.ts": "f15f94d7949fa28dd2425f8a2af72639ce4cf04a58283000d3c8a2b4b1372b41",
     "content/skill-library.ts": "7e6062825eb827471818bce8a3aa85864c9a505460f53eae91a5b13b11f1b534",
     "content/skill-offers.ts": "651d7111a62b8dceab37b822479a238cd789c7003bbef1c7a8994d11e0266c95",
     "content/skill-phase-costs.ts": "3aa7ae5900302f4b0e8a88020ef5a2266a628ad85a5897361191c7112db88f34",
@@ -71440,7 +71452,7 @@
     "engine/damage.ts": "b150d30cfd228ebe7bf3597714c95297cd838db39b0db2cdf7fff2d7b9fcede8",
     "engine/effects.ts": "5e7c3cd252492b07db448edae0d80dcff2d221fb90589fa7787f7a7725fdd7f0",
     "engine/game.ts": "4cb3e75e5d6d2d0a43a6fb105f9e49422a5f557e7bb1b86d673fc2cbcdad186a",
-    "engine/generated.ts": "952b1043d62cdc0a7be456ae43d027cb1d0d1caf8c4d31e29a019a551226ccb0",
+    "engine/generated.ts": "92f45ebce4e6eb657cbc8f9a58aaea777969089c187a7e74ef7ce133431a254e",
     "engine/health.ts": "20660a6454a68d338d2a2e82364a131387eb67b518abee603c69ba46cfb53fc6",
     "engine/hero-admission.ts": "196b0111fbd1f3522914474b5ed51be5b3a5bbf7dd2fa12bc793aaa34d73f867",
     "engine/hero-registry.ts": "d027a85b832b039001b8f28c77b885626899c23345e7495d3d60628725f910c8",

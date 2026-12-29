@@ -1,3 +1,8 @@
+import {rankFree} from "../engine/atomic/sets.ts";
+import {rankMultiple} from "../engine/intent.ts";
+import {publicSkills} from "../engine/abilities/loadout.ts";
+import {catalogHero} from "../content/hero-catalog.ts";
+import {catalog} from "../engine/generated.ts";
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {skillSets} from "../content/skill-sets.ts";
@@ -88,4 +93,22 @@ test("a genuine exchange and loss-based recovery bind every intermediate receipt
   assert(m.state.result);
   assert(checked>=50);
   assert.deepEqual([...stages].sort(),["offer","return","select"]);
+});
+
+test("行图 remains active under non-locked suppression while 爵制 is unavailable",()=>{
+  const version="msgs-4367-classic",general=catalogHero(version).general;
+  for(const mode of [{pressure:true},{mountedSilence:true}]){
+    const p={seat:0,hp:general.hp,general,life:"alive",...mode},q={general:version};
+    assert.deepEqual(publicSkills(p),[version+"/sk-4369"]);
+    const g={scenario:{identity:{},cards:catalog.map(c=>({rank:c[3]}))},result:null,atlasRank:3};
+    const s={people:[q],atlasRank:3,pilot:{silenced:[0]}};
+    for(const [id,row] of catalog.entries()){
+      const yes=row[3]%3===0;
+      assert.equal(rankFree(g,p,id),yes);
+      assert.equal(rankMultiple(s,q,[id]),yes);
+      assert(!rankFree(g,{...p,silenced:true},id));
+    }
+    assert(!rankFree(g,p,[1,2]));
+    assert(!rankMultiple(s,q,[1,2]));
+  }
 });

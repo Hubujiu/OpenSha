@@ -468,3 +468,18 @@ test('a directly cited marker keeps every historical slot and cannot duplicate t
     assert.throws(()=>checkLinkedRules([...others,{...row,ruleFingerprint:others[0].ruleFingerprint}],[primary]),/Incorrect linked rule/);
   }
 });
+
+test('discarding a zone, blocking hand cards and lifting both limits require different mechanisms',()=>{
+  const tags=d=>mechanismRequirements(d,[]).capabilityTags;
+  const cost=tags('废除你的判定区和装备区，选择其他角色。');
+  assert(cost.includes('zone.disableJudgement')&&cost.includes('zone.disableEquipment'));
+  assert(!cost.includes('judgement.resolve'));
+  const locks=tags('你对其使用牌无距离与次数限制，其不能使用或打出手牌。');
+  assert(locks.includes('rule.unlimitedTarget')&&locks.includes('card.blockHand'));
+  for(const x of ['对其使用牌无距离限制','本阶段可以使用或打出手牌','你不能弃置手牌']){
+    assert(!tags(x).includes('card.blockHand')&&!tags(x).includes('rule.unlimitedTarget'));
+  }
+  assert(!tags('判定阶段开始时，移动判定区内的牌').includes('judgement.resolve'));
+  assert(tags('若判定区为空，你进行一次判定。').includes('judgement.resolve'));
+  assert(!tags('封印装备栏，若你的判定区为空则摸一张牌').includes('zone.disableJudgement'));
+});
