@@ -1066,6 +1066,9 @@ structure Frame where
   ruleEdition? : Option Nat := none
   -- In v2 an empty list means no open damage-point prompt.
   pointOffer? : Option (List Nat) := none
+  -- Historical frames omit the key. The interpreter still reconstructs
+  -- the pending question from its own cursor in every edition.
+  ruleAnswer? : Option Ruleset.Key := none
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
 namespace Frame
@@ -1282,10 +1285,22 @@ instance (s : Frame) : Decidable s.contextOK := by unfold contextOK; infer_insta
 def windowsOK (s : Frame) := Windows.validate s.receipts s.windows s.owner s.demand s.actor s.patient
   s.result s.resolving (s.people.map Person.pending)
 
+def offersChoice : Ruleset.Program → Bool
+  | .ask .. => true
+  | .seq x y | .branch _ x y => offersChoice x || offersChoice y
+  | _ => false
+
+def validRuleAnswer (s : Frame) : Bool :=
+  s.ruleAnswer?.all fun k =>
+    s.result == 0 && s.prompt == 2 && s.count == 2 && s.actor == k.owner &&
+    k.owner < s.people.length && (Ruleset.lookup s.book k).any (fun r =>
+      r.replace.isNone && offersChoice r.body)
+
 def Registered (s : Frame) :=
   Ruleset.approved s.book = true ∧ s.ruleMarks.Nodup ∧
   (∀ m ∈ s.ruleMarks, m.owner < s.people.length ∧ Ruleset.MarkLedger.writer s.book m = true) ∧
   (s.prompt = 1 → s.ruleMarks = [] ∧ s.journal = []) ∧
+  s.validRuleAnswer = true ∧
   (s.revision = 0 → s.receipts = []) ∧ (s.receipts.map (·.id)).Nodup ∧
   ∀ r ∈ s.receipts, r.kind ≤ 6 ∧ (r.id ∈ s.resolving ∨
     ∃ p ∈ s.people, (r.id,r.kind) ∈ p.delays.zip p.delayKinds)

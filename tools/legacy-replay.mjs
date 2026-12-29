@@ -53,6 +53,8 @@ function archivedFrame(frame){
   const copy=Object.fromEntries(Object.entries({...frame,pilot:Object.fromEntries(entries)})
     .map(([k,v])=>k==="phaseWindow"?[archivedPhase,asking(frame)]:[k,v]));
   delete copy.evidenceVersion;
+  // Archived producers recorded choices solely in the interpreter journal.
+  delete copy.ruleAnswer;
   return copy;
 }
 

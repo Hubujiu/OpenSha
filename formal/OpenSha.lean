@@ -1,7 +1,8 @@
 import OpenSha.SourcePrograms
 import OpenSha.MissionOrder
 import OpenSha.Ruleset.MarkExamples
-import OpenSha.EffectPort
+import OpenSha.Quantities
+import OpenSha.EffectTrace
 import OpenSha.EffectRefinement
 import OpenSha.UnifiedHost
 import OpenSha.AtomicCommands

@@ -1,4 +1,4 @@
-import OpenSha.EffectPort
+import OpenSha.EffectTrace
 import OpenSha.EffectSettlement
 
 /- Line-delimited requests. No expected answers, exit codes or TypeScript
@@ -9,6 +9,7 @@ def evaluateEffect (json : Json) : Except String Json := do
   let domain ← json.getObjValAs? String "domain"
   let input ← json.getObjVal? "input"
   match domain with
+  | "trace" => return toJson (EffectTrace.report (← fromJson? input))
   | "stack" => return toJson (EffectPort.check (← fromJson? input))
   | "physical" => return toJson (EffectSettlement.check (← fromJson? input))
   | _ => throw "Unknown Effect domain"

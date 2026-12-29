@@ -1,5 +1,7 @@
+import {committedUse} from "./atomic/use-history.ts";
 import {pointStep,pointWindow,pointView} from "./atomic/point-check.ts";
 import {matchMarkTrace,registeredMark} from "./ruleset/marks.ts";
+import {answerMatches,answerPrompt,pendingRuleAnswer} from "./ruleset/answers.ts";
 import {sameData} from "./same-data.ts";
 import {counterMatches,counterView} from "./atomic/counter-check.ts";
 import {replayHeader,completeEvidence} from "./replay-schema.ts";
@@ -75,6 +77,8 @@ import type { Vitals } from "./health.ts";
 // never be passed to a bot, display widget or public match log.
 export function project(g: Game) {
   const q = g.prompt;
+  const ruleAnswer=pendingRuleAnswer(g);
+  requireRule(ruleAnswer!==null,"rule answer options");
   const demand = !q ? 0 : q.kind === "assist" ? q.request.kind === "evade" ? 1 : 2 :
     q.kind === "evade" ? 1 : q.kind === "duel" || q.kind === "borrow" ? 2 :
     q.kind === "counter" ? 3 : q.kind === "rescue" ? 4 : 0;
@@ -214,6 +218,7 @@ export function project(g: Game) {
     ...decisionResult(g),
     atlasRank:g.atlasRank??0,atlasWine:g.turn.atlasWine??0,borrowUse:q?.kind==="borrow",
     book:g.rules.rules, ruleMarks:g.ruleMarks, journal:g.journal,
+    ...(ruleAnswer?{ruleAnswer}:{}),
     revision:g.revision, turn:g.turn.number, phase:phases.indexOf(g.turn.phase), owner:g.turn.seat,
     first:g.first, result, prompt:q ? promptCode[q.kind] : 0, actor:q?.actor ?? 0, count,
     aidedTarget:q?.kind==="assist" && q.request.kind==="lordAttack"?q.request.target:
@@ -309,6 +314,7 @@ function paymentSet(s:Frame,limit:number){
 }
 export function checkFrame(s: Frame) {
   requireRule(completeEvidence(s),"missing or unsupported replay evidence");
+  if(s.ruleAnswer)requireRule(answerPrompt(s,s.ruleAnswer),"rule answer prompt");
   // Includes the opening frame and every subsequent unfinished draft.
   if(s.prompt===1)requireRule(Array.isArray(s.ruleMarks)&&s.ruleMarks.length===0&&
     Array.isArray(s.journal)&&s.journal.length===0,"initial rule evidence during draft");
@@ -588,8 +594,7 @@ function closePhase(s: Frame,t: Frame,c: Command) {
 // meaning. Array order (including keys and skill names) does.
 function useLedger(before:Frame,next:Frame,c:Command){
   const counters=historyPrograms.filter(a=>a.listen==="use");
-  const used=c.actor===before.owner && (c.kind===2 || c.kind===6 && (before.demand===4||before.demand===3||before.borrowUse) ||
-    c.kind===0 && before.followUps.includes(c.choice));
+  const used=c.actor===before.owner&&committedUse(before,c);
   return counters.every(a=>{
     const flag=a.key+"/use";
     const old=before.flags.filter(f=>f===flag).length,now=next.flags.filter(f=>f===flag).length;
@@ -623,6 +628,7 @@ function journalLoadouts(s:Frame,t:Frame){
 }
 export function certify(before: Frame, next: Frame, c: Command) {
   requireRule(completeEvidence(before),"missing or unsupported replay evidence");
+  requireRule(answerMatches(before,next,c),"rule answer");
   requireRule(before.ruleEdition===next.ruleEdition,"rule edition");
   requireRule(pointStep(before,next,c),"per-point continuation");
   const tag=before.pilot.tag,target=before.pilot.silenceTarget;

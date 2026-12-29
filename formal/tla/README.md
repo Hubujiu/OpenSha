@@ -235,3 +235,24 @@ and the names of mutated observations. Run the driver before invoking TLC on
 visited trace positions. The exhaustive state counts apply to the bounded
 models alone. Other seeds, arbitrary effect stacks, all legal card choices
 and all possible interleavings of hero programs remain outside this check.
+
+## Replaying real stack edits
+
+[RuntimeEffects](RuntimeEffects.tla) reuses the admission and edit relation
+from [EffectStack](EffectStack.tla). Its input is a selection of production
+stack segments from sixteen completed games over all 79 versions. The
+[recorder](../../tools/effect-runtime/record.mjs) observes the inputs and
+the actual stack after each operation. Lean checks all segments with stable
+authorization data. TLC checks at least one segment from every game, every
+observed edit and kind combination, batched pushes, in-place interruption
+and ordered filtering. Occurrence IDs distinguish equal payloads.
+
+There are 95 segments with 1,767 steps, hence 1,862 distinct replay positions
+including the initial checkpoints. Progress does not depend on matching an
+observation. At every step TLC checks the exact pending stack and delivery,
+rejects a malformed edit and rejects a mutated output. Removing admission,
+insertion depth, survivor order or removal after a pop must yield the
+designated counterexample. CI checks the SHA-256 of the same
+`.nsh/ci/reports/unified/tlc/runtime-effects.json` that the Lean differential
+exported. This is a replay of selected paths. The independent bounded
+searches above provide separate scheduling coverage.

@@ -361,11 +361,36 @@ def advances (s t : Frame) (c : Command) : Bool :=
   (s.people.zip t.people).zipIdx.all (fun (pair,i) => statusWithCredit (inUse s c) (activeCards s t) pair.1 pair.2 (closingFlip s c pair.1) (phaseFlip s c pair.1) (phaseRestore s c pair.1) (Offer.replyFlip s c pair.1) (Suit.flip s c pair.1) (Judgment.flip s t pair.1) (RecordReplay.credit s t c i)) &&
   (s.people.zip t.people).all (fun pair => balanced (dealing s t) s.people.length pair.1 pair.2)
 
+def directUse (s : Frame) (c : Command) :=
+  c.kind == 2 || (c.kind == 6 && (s.demand == 4 || s.demand == 3 || s.borrowUse))
+
+def committedUse (s : Frame) (c : Command) :=
+  directUse s c || (c.kind == 0 && s.followUps.contains c.choice)
+
+/-- A forced launch is chosen by menu index. Reconstruct its physical
+materials from hand-to-processing transfers, never from a chooser payload. -/
+def committedCosts (s t : Frame) (c : Command) : Option (List Nat) :=
+  if directUse s c then some c.costs
+  else if committedUse s c then
+    some ((t.transfers.filter fun m => m.src == 3 + 4*s.actor && m.dst == 2).map (·.id))
+  else none
+
+theorem costs_iff (s t : Frame) (c : Command) :
+    (committedCosts s t c).isSome = committedUse s c := by
+  unfold committedCosts
+  cases h : directUse s c <;> cases ch : committedUse s c <;> try rfl
+  simp [committedUse, h] at ch
+
+theorem selected_costs {s t : Frame} {c : Command} (choice : c.kind = 0)
+    (selected : c.choice ∈ s.followUps) :
+    committedCosts s t c = some ((t.transfers.filter fun m =>
+      m.src == 3 + 4*s.actor && m.dst == 2).map (·.id)) := by
+  simp [committedCosts, directUse, committedUse, choice, List.contains_iff_mem, selected]
+
 /-- The command stream, including forced plays and counterspells, determines
 the owner's turn count. A handler cannot mint an extra use or erase one. -/
 def useLedger (s t : Frame) (c : Command) : Bool :=
-  let used := c.actor == s.owner && (c.kind == 2 || (c.kind == 6 && (s.demand == 4 || s.demand == 3 || s.borrowUse)) ||
-    (c.kind == 0 && s.followUps.contains c.choice))
+  let used := c.actor == s.owner && committedUse s c
   UseHistory.book.all fun a =>
     if a.listen != "use" then true else
     let active := (t.people[t.owner]?.map Person.general) == some a.versionKey

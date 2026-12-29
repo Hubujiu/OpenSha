@@ -1,0 +1,21 @@
+import type {Command,Frame} from "../kernel.ts";
+
+// Plays, actual uses in response windows and accepted follow-up launches
+// feed the use, rank and suit ledgers. A response to a duel or an ordinary
+// dodge does not run commit/recordSuit. The usage contract separately
+// validates the list of indices that consume forced-attack credit.
+function direct(s:Frame,c:Command){
+  return c.kind===2||c.kind===6&&(s.borrowUse||s.demand===3||s.demand===4);
+}
+
+export function committedUse(s:Frame,c:Command){
+  return direct(s,c)||c.kind===0&&s.followUps.includes(c.choice);
+}
+
+// A choice command has no card IDs. Only actual hand → processing moves
+// in the audited routing ledger can supply materials for that launch.
+export function committedCosts(s:Frame,t:Frame,c:Command){
+  if(!committedUse(s,c))return undefined;
+  if(direct(s,c))return c.costs;
+  return t.transfers.filter(x=>x.dst===2&&x.src===3+4*s.actor).map(x=>x.id);
+}

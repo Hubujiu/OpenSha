@@ -85,11 +85,16 @@ def removed (s t : Frame) (i code : Nat) : Bool := Id.run do
 -- its chain before the interrupted card. Ordinary replies add no use.
 def useStep (s : Frame) (c : Command) :=
   s.actor == s.owner && s.phase == 3 && !s.pilot.silenced.contains s.actor &&
-    (c.kind == 2 || c.kind == 6 && (s.borrowUse || s.demand == 3 || s.demand == 4))
+    Kernel.committedUse s c
 theorem no_duel_use {s : Frame} {c : Command} (reply : c.kind = 6) (duel : s.demand = 2) (out : s.borrowUse = false) :
-    useStep s c = false := by simp [useStep,reply,duel,out]
+    useStep s c = false := by simp [useStep,Kernel.committedUse,Kernel.directUse,reply,duel,out]
 
-def recorded (s : Frame) (c : Command) : Option SuitTrack := Id.run do
+theorem selected_use {s : Frame} {c : Command} (choice : c.kind = 0) (selected : c.choice ∈ s.followUps)
+    (own : s.actor = s.owner) (play : s.phase = 3) (live : s.actor ∉ s.pilot.silenced) :
+    useStep s c = true := by
+  simp [useStep, Kernel.committedUse, own, play, choice, List.contains_iff_mem, selected, own ▸ live]
+
+def recorded (s t : Frame) (c : Command) : Option SuitTrack := Id.run do
   let old := s.pilot.suitTrack?
   if !useStep s c then return old
   let some p := s.people[s.actor]? | return old
@@ -98,14 +103,30 @@ def recorded (s : Frame) (c : Command) : Option SuitTrack := Id.run do
   let last := (prev.map (·.last+1)).getD 0
   let suits := (prev.map SuitTrack.suits).getD []
   let pending := (prev.map SuitTrack.pending).getD []
-  let size := c.costs.length
-  let ink := (Intent.suit s (c.costs.headD 162)).toNat
+  let some costs := Kernel.committedCosts s t c | return old
+  let size := costs.length
+  let ink := (Intent.suit s (costs.headD 162)).toNat
   let new := size == 1 && !suits.contains ink
   return some ⟨s.actor,a.id,s.turn,last,if new then suits ++ [ink] else suits,
     if new then pending ++ [last] else pending⟩
 
-def history (s t : Frame) (c : Command) : Bool := Id.run do
-  let some k := recorded s c | return t.pilot.suitTrack?.isNone
+/-- Each material settles above its post-use offer. A still-processing
+    cost that never left the zone rules out early release of its parent. -/
+def settling (s t : Frame) (c : Command) : Bool :=
+  useStep s c && (s.people[s.actor]?.bind fun p => atPoint p.general "freshSuit").isSome &&
+    (Kernel.committedCosts s t c).any fun costs => costs.any fun id =>
+      t.resolving.contains id && !t.transfers.any fun m => m.id == id && m.src == 2
+
+def holdsOffers (s t : Frame) (c : Command) : Bool :=
+  if settling s t c then
+    match recorded s t c, t.pilot.suitTrack? with
+    | some k, some v => k.pending == v.pending &&
+       !(t.pilot.reaction?.any fun w => w.stage == "resolve" && w.id == v.program)
+    | _, _ => false
+  else true
+
+def progress (s t : Frame) (c : Command) : Bool := Id.run do
+  let some k := recorded s t c | return t.pilot.suitTrack?.isNone
   let some v := t.pilot.suitTrack? | return false
   if {k with pending := v.pending} != v then return false
   let mut rest := k.pending
@@ -117,6 +138,16 @@ def history (s t : Frame) (c : Command) : Bool := Id.run do
   if let some w := t.pilot.reaction? then
     if w.stage == "resolve" && w.id == k.program then return v.pending == rest && rest.getLast? == some w.ref
   return v.pending.isEmpty || t.result != 0 || t.turn == v.turn && t.phase == 3 && t.prompt != 3
+
+def history (s t : Frame) (c : Command) := holdsOffers s t c && progress s t c
+
+theorem settling_preserves {s t : Frame} {c : Command} {k v : SuitTrack}
+    (ok : history s t c) (busy : settling s t c)
+    (before : recorded s t c = some k) (after : t.pilot.suitTrack? = some v) :
+    k.pending = v.pending ∧ ¬(t.pilot.reaction?.any fun w =>
+      w.stage == "resolve" && w.id == v.program) := by
+  have kept := (Bool.and_eq_true_iff.mp ok).1
+  simpa [holdsOffers, busy, before, after] using kept
 
 def settle (s t : Frame) (w : ReactionWindow) (a : Plan) (choice : List Nat) : Bool := Id.run do
   if w.stage == "judge" then

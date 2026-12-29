@@ -111,22 +111,52 @@ theorem active_once {s u : Frame} {f g : Entry} {es : List Entry}
 
 /-- Does the publicly visible suspension match the kernel's real prompt? -/
 def aligned (p : State) (s : Frame) : Bool :=
+  (s.ruleAnswer?.all fun k => p.awaiting.map Prod.fst == some k) &&
   if s.result != 0 then p.closed else
   p.paused && match p.awaiting with
   | none => true
   | some (k,v) => s.prompt == 2 && s.count == 2 && s.actor == k.owner && s.rulesView == v
 
+theorem aligned_answer {p : State} {s : Frame} {k : Key} (ok : aligned p s)
+    (key : s.ruleAnswer? = some k) : ∃ v, p.awaiting = some (k,v) := by
+  have same := (Bool.and_eq_true _ _).mp ok |>.1
+  cases h : p.awaiting with
+  | none => simp [key,h] at same
+  | some pair =>
+    obtain ⟨j,v⟩ := pair
+    have eq : j = k := by simpa [key,h] using same
+    exact ⟨v,by rw [eq]⟩
+
+def notAnswer : Observation → Bool
+  | .step (.answer ..) => false
+  | _ => true
+
+/-- The caller supplies at most one decision. No nested choice may be
+    consumed in this segment, even if both arms are legitimate programs. -/
 def nextChoice (p : State) (e : Entry) : Bool :=
   match p.awaiting with
-  | none => true
-  | some (k,_) => e.action.kind == 0 && e.action.actor == k.owner && e.action.choice < 2 &&
-    e.next.journal.head? == some (.step (.answer k (e.action.choice == 0)))
+  | none => e.next.journal.all notAnswer
+  | some (k,_) => e.next.journal.tail.all notAnswer &&
+    (e.action.kind == 0 && e.action.actor == k.owner && e.action.choice < 2 &&
+     e.next.journal.head? == some (.step (.answer k (e.action.choice == 0))))
 
 theorem reply_matches {p : State} {k : Key} {v : View} {e : Entry}
     (ask : p.awaiting = some (k,v)) (ok : nextChoice p e) :
     e.action.kind = 0 ∧ e.action.actor = k.owner ∧ e.action.choice < 2 ∧
       e.next.journal.head? = some (.step (.answer k (e.action.choice == 0))) := by
-  simpa only [nextChoice,ask,Bool.and_eq_true,beq_iff_eq,decide_eq_true_eq,and_assoc] using ok
+  rw [nextChoice,ask] at ok
+  simpa only [Bool.and_eq_true,beq_iff_eq,decide_eq_true_eq,and_assoc] using
+    ((Bool.and_eq_true _ _).mp ok).2
+
+theorem answer_once {p : State} {s : Frame} {k : Key} {e : Entry}
+    (alignedAt : aligned p s) (key : s.ruleAnswer? = some k) (ok : nextChoice p e) :
+    e.action.kind = 0 ∧ e.action.actor = k.owner ∧ e.action.choice < 2 ∧
+      e.next.journal.head? = some (.step (.answer k (e.action.choice == 0))) ∧
+      e.next.journal.tail.all notAnswer = true := by
+  obtain ⟨v,ask⟩ := aligned_answer alignedAt key
+  obtain ⟨kind,actor,bound,answer⟩ := reply_matches ask ok
+  rw [nextChoice,ask] at ok
+  exact ⟨kind,actor,bound,answer,((Bool.and_eq_true _ _).mp ok).1⟩
 
 def observations (es : List Entry) := es.flatMap (fun e => e.next.journal)
 
@@ -253,7 +283,7 @@ theorem complete_contract {s t : Frame} {es : List Entry}
   have replayed := ((validate_iff _ _ _).mp valid).2.1
   have empty : p.stack = [] := by
     simp [aligned,ended,State.closed] at alignedEnd
-    exact alignedEnd.2
+    exact alignedEnd.2.2
   exact ⟨safe,ended,rev,library_persistent replayed,approved_unique safe.registry.1,cards,
     by rwa [empty] at balanced⟩
 

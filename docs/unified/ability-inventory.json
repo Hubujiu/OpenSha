@@ -25,7 +25,7 @@
     ]
   },
   "summary": {
-    "sourceFiles": 311,
+    "sourceFiles": 313,
     "effectKinds": 149,
     "effectShapes": 312,
     "directShapes": 240,
@@ -48,7 +48,7 @@
     "skillsWithQueryReturns": 43,
     "skillsWithResolvedCallbacks": 4,
     "runtimeDispatchCases": 149,
-    "analyzedFunctions": 4955,
+    "analyzedFunctions": 4971,
     "analyzedRegions": 847,
     "unresolvedEffectDispatch": 0,
     "skillsWithoutStaticEffects": 32,
@@ -14361,6 +14361,34 @@
           "form": "switch-case"
         },
         {
+          "file": "engine/ruleset/answers.ts",
+          "line": 28,
+          "function": "<callback>",
+          "precision": "typed-kind-dispatch-reference",
+          "form": "kind-comparison"
+        },
+        {
+          "file": "engine/ruleset/answers.ts",
+          "line": 31,
+          "function": "pendingRuleAnswer",
+          "precision": "typed-kind-dispatch-reference",
+          "form": "kind-comparison"
+        },
+        {
+          "file": "engine/ruleset/answers.ts",
+          "line": 32,
+          "function": "pendingRuleAnswer",
+          "precision": "typed-kind-dispatch-reference",
+          "form": "kind-comparison"
+        },
+        {
+          "file": "engine/ruleset/answers.ts",
+          "line": 40,
+          "function": "pendingRuleAnswer",
+          "precision": "typed-kind-dispatch-reference",
+          "form": "kind-comparison"
+        },
+        {
           "file": "engine/triggers.ts",
           "line": 137,
           "function": "unwind",
@@ -15238,7 +15266,7 @@
         },
         {
           "file": "engine/kernel.ts",
-          "line": 200,
+          "line": 204,
           "function": "project",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -16318,7 +16346,7 @@
         },
         {
           "file": "engine/kernel.ts",
-          "line": 89,
+          "line": 93,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -28632,7 +28660,7 @@
         },
         {
           "file": "engine/kernel.ts",
-          "line": 89,
+          "line": 93,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -32469,7 +32497,7 @@
         },
         {
           "file": "engine/kernel.ts",
-          "line": 90,
+          "line": 94,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -33052,7 +33080,7 @@
         },
         {
           "file": "engine/kernel.ts",
-          "line": 172,
+          "line": 176,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -33262,7 +33290,7 @@
         },
         {
           "file": "engine/kernel.ts",
-          "line": 89,
+          "line": 93,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -34491,7 +34519,7 @@
         },
         {
           "file": "engine/atomic/reaction-check.ts",
-          "line": 64,
+          "line": 65,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -35402,7 +35430,7 @@
         },
         {
           "file": "engine/kernel.ts",
-          "line": 96,
+          "line": 100,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -36887,14 +36915,14 @@
         },
         {
           "file": "engine/kernel.ts",
-          "line": 131,
+          "line": 135,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
         },
         {
           "file": "engine/kernel.ts",
-          "line": 91,
+          "line": 95,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -47295,13 +47323,13 @@
         },
         {
           "file": "engine/kernel.ts",
-          "line": 237,
+          "line": 242,
           "function": "command",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/kernel.ts",
-          "line": 238,
+          "line": 243,
           "function": "command",
           "form": "resolved-data-binding"
         },
@@ -47446,7 +47474,7 @@
         },
         {
           "file": "engine/kernel.ts",
-          "line": 234,
+          "line": 239,
           "function": "command"
         },
         {
@@ -47563,7 +47591,7 @@
         },
         {
           "file": "engine/kernel.ts",
-          "line": 238,
+          "line": 243,
           "target": "engine/skill-dsl/progress-book.ts",
           "function": "conversionKey",
           "precision": "resolved-native-host-call"
@@ -91825,7 +91853,7 @@
     "engine/atomic/progress.ts": "e8e33c3f5c163ed1b3e13bf5c3520565235faa7d7470a2b8b86b81f85f3049f0",
     "engine/atomic/projection.ts": "b71627a93f4764e306988cafad0942e999fc20f3829747a3155527090a31cabf",
     "engine/atomic/queries.ts": "421ee31c05f74b7d774f3cefaf00cd8b742de5d17c80bad6faefb5ea29212129",
-    "engine/atomic/reaction-check.ts": "1116d59ba744297b2cf53b9455556139fb75a8845a37ba6060a51959a8b0c350",
+    "engine/atomic/reaction-check.ts": "890ea8c1b9d2cf789d97d9e10bb54686ab8281ec61636fb8a0671d099ee45c06",
     "engine/atomic/reactions.ts": "6c2d41fbb02bec1dbe1a2445bd342cb45de487f82dfb7fdda46e78d4be645b08",
     "engine/atomic/record-check.ts": "535bae1677cad97b746df9853f2e29a4ad1b5845e94833d75beb7c98dc214dd2",
     "engine/atomic/record-wire.ts": "f574b3d43c16f26b7ca0f6bded2d583248c9a933c30f895c87da9abd83d107ce",
@@ -91838,7 +91866,7 @@
     "engine/atomic/sampling.ts": "b1aec2cf9f74eaee36a464d538517d8ec375cccd409c3252789ea73dd8be2a0c",
     "engine/atomic/sequence-check.ts": "6101aca587956d22bbaf387adf871c527902060eda226c403ccc804bbfcec1f8",
     "engine/atomic/sequences.ts": "7a14874f89a93a403721e1c3e5428da6e2226fe7bdc735e243aa9752da163862",
-    "engine/atomic/set-check.ts": "22557a9797ddf49618b8f91bf1568a35a3ec3a42bfad5d8980b99fe057638064",
+    "engine/atomic/set-check.ts": "c937864422a3f49dcd6e0cbbf8dc55ffffd37228d0dc702af749bebc9b929570",
     "engine/atomic/sets.ts": "457094d91b475e18bfad4081d92d70f4febe026b2f0b4e8ed3f3f60d312c2dc2",
     "engine/atomic/stack.ts": "1d67e9c0cec47b87d94dfbee719e0f006562c888dddce017fac5923bd528bffa",
     "engine/atomic/staged-check.ts": "2349c683a910dfa19f5f844ece50a475f42321d92e6164b1e892fea8f2f86ef9",
@@ -91853,6 +91881,7 @@
     "engine/atomic/suits.ts": "d789158c53940efc224d275a15a270d440734e5d4cbfab5d500d4c174ee7ea1e",
     "engine/atomic/transfer-check.ts": "2759af0bef5880e246d548a9fffdd5d1f5a380e7ab2d669bdfd0647249c38f88",
     "engine/atomic/transfers.ts": "7ee61406a360a4da6763c0efb6ababc323f0971d32670240c420c037275962e2",
+    "engine/atomic/use-history.ts": "ceadef8dcaad0d41833a28bb77b0f0f9dc0e3446f2009d14edded15fc03a7b77",
     "engine/bot.ts": "dcd2afaa37de2927ea32f54f08e837f123b14eb73d6d1d4b2f902bfdac2fbca6",
     "engine/cards.ts": "f8fda5c40bc31e824908adc0f4c1f5247ad81aee8361981e281a162dc12cae88",
     "engine/codes.ts": "b7e9d0f1f6fc4ab6a920c52ef6cfbb31a61fbf65930887540adfa6b1fd6ff2ee",
@@ -91878,18 +91907,19 @@
     "engine/intent.ts": "f79d13839bd1ce12c94bedde0595402c2ab7d9b249bbb6e9415b88bdfde684d6",
     "engine/invariants.ts": "fb41fe99d97c2359506f467d2d7afa85f35a37cffcae97c3fa452320837149a5",
     "engine/judge.ts": "c64b669f18ca48f66460ed38213c55d96cf3db9874c374261ac73f1102776c18",
-    "engine/kernel.ts": "851aa3adec8fbf656569eb23e47e059da8603e49d61ec659be8347e10c833f65",
+    "engine/kernel.ts": "49a92f96e2fbff5d1b6a456e9040f8be05582b4e59ef72d71212a6696556da01",
     "engine/ledger.ts": "3a067797f666a1ccc11c186b7421275b29dec1a6d1030d4ec6625170f05e7438",
     "engine/legacy-stock-save.ts": "291f5edcf7300fa15a6c94f9d5f5c52b8b28591dea446249792ad6debe8bdfea",
     "engine/match.ts": "afdc55893b1c80c049cf7510117ff89bb2dd72628674debe717598735f0f1648",
     "engine/model.ts": "d12fff15e4f0fba98da2f61f090123a1405b7a7bf0b6eb75e57d2418c59a4ca5",
     "engine/movement.ts": "9f2dc83548f53f9885ba67bfe1a404d4e26d442d133578f6e86b8d1a0a88eb04",
     "engine/phase-hooks.ts": "d490c78b155c86b8cc101751fc33a444e30daf4ef6e205832dd879927a67fc35",
-    "engine/replay-schema.ts": "fd235e6926d535e48449f8d8e4a5128268829d2b7c5483bf7b5329945620a1ec",
+    "engine/replay-schema.ts": "9f3d1f267c7f575e1eae0ded2ac2da0c8a950506691254ef1d7f8dd446afd9d3",
     "engine/reply-use.ts": "9fa30387197a526963be72958a4e88574832ab12c34bcbd86faec164bdc47f42",
     "engine/responses.ts": "e35974dabd8baef37a7c919f6e45cc3f1c8b52bdd8117021b86ae1943cbcc845",
     "engine/rules.ts": "aecb138564752252c6d5b11ce34072b80cc988152f32eb21438f6feb21b6fbed",
     "engine/ruleset/advice.ts": "f1859504d7b8dbcd550a8335e1f5f0c1eccabcbca822f632ddd5f1fde6b9712c",
+    "engine/ruleset/answers.ts": "1e11c5d888320c8eea2a1a028cf65e0739839501d6faf12566a8e86266455bfb",
     "engine/ruleset/copy.ts": "686ae78ec309da593919c379b72f16eedde33ae8663a6fc0575cd36a2273fcbf",
     "engine/ruleset/core.ts": "8af874b64378c06c267b8fac23fe330fdc432e1156469b5f90b5c29f3f78683f",
     "engine/ruleset/language.ts": "2169dd2eba632e94d219d11448a71d4e8f19c4b7caf8f9a9b125f64ac924a2d0",

@@ -16,7 +16,7 @@ node --test tools/ability-inventory/index.test.mjs
 
 | 项目 | 数量 |
 | --- | ---: |
-| 运行时/内容源文件 | 311 |
+| 运行时/内容源文件 | 313 |
 | Effect kind | 149 |
 | Effect 结构形态（按 kind 分组后） | 312 |
 | 统一原子目录 | 298 |
@@ -524,7 +524,7 @@ node --test tools/ability-inventory/index.test.mjs
 | blackPair | engine/model.ts | 2 | 1 | engine/effects.ts#L107 |
 | bluff | engine/abilities/bluff.ts | 5 | 4 | engine/effects.ts#L110 |
 | borrow | engine/model.ts | 6 | 1 | engine/effects.ts#L244 |
-| bus | engine/model.ts | 1 | 4 | engine/effects.ts#L148 |
+| bus | engine/model.ts | 1 | 8 | engine/effects.ts#L148 |
 | camp | engine/abilities/camp.ts | 3 | 1 | engine/effects.ts#L92 |
 | cancel | engine/model.ts | 2 | 1 | engine/effects.ts#L164 |
 | chain | engine/abilities/chain.ts | 6 | 2 | engine/effects.ts#L90 |

@@ -13,6 +13,10 @@ admitted as an authored operation.
 | `EffectStack.nested_lifo`, `no_mint`, `late_rollback` | Indexed insertion preserves suspended reactions. Delivered plus pending multiplicity is bounded by initial and issued work, for every predicate. A rejected suffix restores the initial candidate. |
 | `EffectSettlement.check_refines`, `check_rollback` | Up to ten seats. Late eligibility decisions for direct card actions yield a legal routing ledger or an unchanged snapshot with no receipts. Life updates are external inputs. |
 | `EffectRefinement.report`, `resume` | Erasing life updates and reversing the pending representation maps each accepted physical run to the same abstract deliveries. Rechecking a suspended candidate preserves the original transaction boundary. |
+| `EffectTrace.checkpoint_equivalence`, `replay_equivalence`, `all_steps` | Erasing the intermediate stack observations yields exactly the P2 port result. Every successful report has one checkpoint per submitted edit. |
+| `Quantities.Expr.affine`, `fixed_independent`, `lower_sound` | For scoped expressions accepted by the lowering pass, the operand evaluates to the source amount. Constant bases are independent of the measured value. |
+| `Kernel.aligned_answer`, `answer_once` | Each suspended rule window consumes the answer for its current owner and program. No second answer can occur in the same submission. |
+| `Kernel.selected_costs`, `Reaction.selected_use`, `settling_preserves` | A selected follow-up uses the actor's hand-to-processing movements. A still settling parent survives the audited interruption. |
 | `SourcePrograms.first_match`, `first_living`, `omit_living` | After lexical substitution, source cases select the first matching body. Removing a redundant life test preserves the entire process for life-entailing guards. |
 | `SourcePrograms.invoke_semantics`, `scale_semantics` | Declining an invocation produces no command. A successful scaled lookup yields one action at the clamped amount or skips at zero. |
 | `Mission.one_step`, `earned`, `terminal_once` | Given predicate results and a valid sequence prefix, each owner advances at most one sequential milestone per opening. A terminal mark blocks later rewards. |
@@ -76,10 +80,17 @@ Run:
 
 ```sh
 node tools/verify-unified-dsl.mjs --check
+node tools/verify-effect-port.mjs
+node tools/verify-effect-settlement.mjs
+node tools/verify-quantities.mjs
+node tools/verify-mission-runtime.mjs
+node tools/verify-effect-runtime.mjs
 node tools/verify-unified-tla.mjs
 ```
 
-After comparing every response, the driver checks each domain's ordered
+The [additional runtime checks](../docs/unified/runtime-conformance.md) require a current rules binary from `node tools/verify.mjs --kernel-only`. They compare production port edits, physical transfers, quantity programs, mission receipts and parked answers against separate Lean interpreters. The proof job binds the TLC stack sample to the bytes observed by the port checker. Standalone TLC regenerates the sample.
+
+After comparing every response, the DSL driver checks each domain's ordered
 input and result digest and the number of accepted and rejected inputs
 against [the reviewed corpus](../docs/unified/observations.json). For an
 intentional update use `--write` and inspect the per-domain changes. The

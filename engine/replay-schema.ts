@@ -1,5 +1,6 @@
 import {archivedFields,archivedPrompts,archivedPayments,archivedPhase} from "../content/legacy-evidence.ts";
 import type {Frame} from "./kernel.ts";
+import {ruleAnswerKey} from "./ruleset/answers.ts";
 
 // These fields are mandatory even in matches with no installed subscribers.
 // paidEquipment is sparse and only appears while a payment is suspended.
@@ -22,6 +23,7 @@ export const requiredEvidence=Object.freeze([
 ] as const);
 const obsoleteFields=[...archivedFields.values(),...archivedPayments],obsoleteTags=new Set(archivedPrompts.values());
 export function completeEvidence(s:Frame){
+  if(Object.hasOwn(s,"ruleAnswer")&&(!s.ruleAnswer||!ruleAnswerKey(s.ruleAnswer,s.people.length)))return false;
   const valid=s.evidenceVersion===1?!Object.hasOwn(s,"ruleEdition")&&!Object.hasOwn(s,"pointOffer"):
     s.evidenceVersion===2&&Object.hasOwn(s,"ruleEdition")&&s.ruleEdition===1&&s.people.length===5&&
     Object.hasOwn(s,"pointOffer")&&Array.isArray(s.pointOffer)&&s.pointOffer.every(Number.isSafeInteger);

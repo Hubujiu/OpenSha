@@ -17,7 +17,7 @@ function lake(args,input){
 
 export function checkEffectInputs(cases){
   assert.ok(cases.length>0,"No Effect examples");
-  lake(["build","OpenSha.EffectPort","OpenSha.EffectSettlement"]);
+  lake(["build","OpenSha.EffectTrace","OpenSha.EffectSettlement"]);
   const lines=cases.map(({domain,input})=>JSON.stringify({domain,input}));
   const output=lake(["env","lean","-DautoImplicit=false","-DwarningAsError=true","--run","EffectChecks.lean"],
     lines.join("\n")+"\n");

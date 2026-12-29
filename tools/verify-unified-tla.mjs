@@ -6,6 +6,7 @@ import {resolve} from "node:path";
 import {fileURLToPath} from "node:url";
 import {runtimeWindows} from "./runtime-windows.mjs";
 import {summarizeTlc} from "./tlc-results.mjs";
+import {runtimeFile} from "./effect-runtime/samples.mjs";
 import {runtimeBus} from "./runtime-bus.mjs";
 
 const root=fileURLToPath(new URL("../",import.meta.url));
@@ -30,6 +31,7 @@ const input=(name)=>({
   name,config:readFileSync(resolve(directory,name+".cfg"),"utf8"),
   source:readFileSync(resolve(directory,name+".tla"),"utf8"),
 });
+const actual=input("RuntimeEffects");
 const effect=input("EffectScheduler"),settlement=input("EffectSettlement");
 const stack=resolve(directory,"EffectStack.tla"),stackSource=readFileSync(stack,"utf8");
 const scheduler=input("UnifiedScheduler"),resource=input("ResourceWindows");
@@ -66,6 +68,33 @@ assert.equal(replay.restores,replay.paths);
 for(const name of ["active-reentry","foreign-client","foreign-seat","nonboolean-answer"])
   assert.ok(replay.corruptions.includes(name),"Missing bus control "+name);
 
+// In a full proof run Lean has just checked the entire corpus. Bind this
+// sample to that exact process output. Standalone TLC runs recapture the
+// games in a clean Node module graph, without requiring a Lean installation.
+const digestOf=text=>createHash("sha256").update(text).digest("hex");
+assert.ok(process.argv.length<=3);
+let expected=process.argv[2];
+if(expected===undefined){
+  const result=spawnSync(process.execPath,["tools/effect-runtime/samples.mjs"],
+    {cwd:root,encoding:"utf8",windowsHide:true,timeout:180_000});
+  if(result.error)throw result.error;
+  assert.equal(result.status,0,result.stderr);
+  expected=JSON.parse(result.stdout.match(/^STACK_SAMPLES (.+)$/m)[1]).sha256;
+}
+assert.match(expected,/^[a-f0-9]{64}$/);
+const collected=readFileSync(runtimeFile,"utf8");
+assert.equal(digestOf(collected),expected,"Wrong stack sample");
+const sampled=JSON.parse(collected);
+const stackReplay={versions:sampled.versions,byGame:sampled.byGame,paths:sampled.paths.length,
+  edits:sampled.paths.reduce((n,p)=>n+p.steps.length,0),features:sampled.features};
+assert.equal(stackReplay.versions,79);
+assert.equal(stackReplay.byGame.length,16);
+assert.equal(stackReplay.paths,stackReplay.byGame.reduce((n,g)=>n+g.segments,0));
+assert(sampled.paths.every(p=>p.steps.length>0&&p.steps.length<=48));
+assert(stackReplay.edits>=1000);
+for(const key of ["push","insert","erase","retain","pop","replace","interrupt","batch","order"])
+  assert(stackReplay.features.includes(key),"Missing edit "+key);
+
 function weaken(model,key){
   const checked=new RegExp("^\\s*"+key+" = TRUE\\s*$","gm");
   assert.equal([...model.config.matchAll(checked)].length,1,"Expected exactly one enabled "+key);
@@ -88,6 +117,11 @@ function temporal(model,name,config,property){
   return {model,name,config:config.slice(0,start)+"PROPERTY "+property+"\n",temporal:property};
 }
 const cases=[
+  {model:actual,name:"runtime-effects",config:actual.config},
+  negative(actual,"trace-allow-zero","CheckAdmission","RejectBadEdit"),
+  negative(actual,"trace-append-at-depth","CheckDepth","ExactEdit"),
+  negative(actual,"trace-reverse-kept","CheckOrder","ExactEdit"),
+  negative(actual,"trace-duplicate-delivery","CheckRemoval","ExactEdit"),
   {model:effect,name:"effect-scheduler",config:effect.config},
   negative(effect,"partial-batch","CheckAdmit","Admitted"),
   negative(effect,"wrong-depth","CheckDepth","DispatchOrder"),
@@ -135,7 +169,6 @@ const cases=[
   negative(bus,"bus-active-reentry","CheckActive","RejectActiveReentry"),
 ];
 const results=[];
-const digestOf=text=>createHash("sha256").update(text).digest("hex");
 assert.equal(new Set(cases.map(t=>t.name)).size,cases.length,"Duplicate TLC report name");
 for(const test of cases){
   const cfg=resolve(work,test.name+".cfg");
@@ -150,6 +183,8 @@ for(const test of cases){
   assert.equal(readFileSync(cfg,"utf8"),test.config,"TLC configuration changed");
   results.push({...summarizeTlc(test,child.status,text),configSha256:digestOf(test.config)});
   if(!test.failure&&!test.temporal&&!test.action){
+    if(test.model===actual)assert.equal(results.at(-1).distinct,
+      stackReplay.paths+stackReplay.edits,"Incomplete effect traversal");
     if(test.model===scheduler)assert.equal(results.at(-1).distinct,319275,"Scheduler exploration changed");
     if(test.model===turn)assert.equal(results.at(-1).distinct,278,"Window exploration changed");
     if(test.model===resource)assert.equal(results.at(-1).distinct,389,"Resource exploration changed");
@@ -167,6 +202,7 @@ for(const test of cases){
   console.log("TLC "+test.name+": "+results.at(-1).outcome);
 }
 const bounds=new Map([
+  [actual,{versions:stackReplay.versions,games:stackReplay.byGame.length,paths:stackReplay.paths,maxEdits:48}],
   [effect,{parents:2,reactions:2,inserted:2,edits:1,maxPending:6,maxCrashes:1}],
   [settlement,{seats:2,physicalCards:2,parentJobs:2,initialBoards:8,interruptBatches:8,
     maxInterrupts:1,maxChildJobs:2,maxPending:4,maxLifeChanges:1}],
@@ -176,28 +212,30 @@ const bounds=new Map([
   [runtime,{games:traces.games.length,windows:traces.windows.length}],
   [bus,{paths:paths.length,keys:2,choicesPerKey:2,maxCrashes:1}],
 ]);
-const report={schemaVersion:4,tool:{url,sha256:digest},
+const report={schemaVersion:5,tool:{url,sha256:digest},
   models:[...bounds].map(([model,limits])=>({
     name:model.name,modelSha256:digestOf(model.source),configSha256:digestOf(model.config),
     ...([turn,runtime].includes(model)?{decisionWindowsSha256:digestOf(sharedSource)}:{}),
-    ...(model===effect?{effectStackSha256:digestOf(stackSource)}:{}),
+    ...([effect,actual].includes(model)?{effectStackSha256:digestOf(stackSource)}:{}),
     ...(model===bus?{unifiedSchedulerSha256:digestOf(scheduler.source)}:{}),
     bounds:limits,
   })),
   observations:{sha256:digestOf(evidence),...samples},
+  effects:{sha256:expected,...stackReplay},
   bus:{sha256:digestOf(busEvidence),...replay},
   assumption:"Weak fairness of valid progress, a valid owner response, and atomic durable commit.",
-  claim:"Finite scheduling and payment models. RuntimeWindows and RuntimeBus check finite reducer traces only.",
+  claim:"Finite scheduling and payment models. RuntimeEffects, RuntimeWindows and RuntimeBus check finite reducer traces only.",
   results};
 for(const model of bounds.keys()){
   assert.deepEqual(input(model.name),model,"TLC input changed during checking");
 }
 assert.equal(readFileSync(stack,"utf8"),stackSource,"Effect relation changed");
 assert.equal(readFileSync(shared,"utf8"),sharedSource,"Shared transition relation changed");
+assert.equal(readFileSync(runtimeFile,"utf8"),collected,"Stack observations changed");
 assert.equal(readFileSync(dataPath,"utf8"),evidence,"Runtime observations changed");
 assert.equal(readFileSync(busFile,"utf8"),busEvidence,"Bus observations changed");
 writeFileSync(resolve(work,"summary.json"),JSON.stringify(report,null,2)+"\n");
-const searches=results.filter(t=>!t.invariant&&!t.temporal&&!t.action&&![runtime.name,bus.name].includes(t.module));
+const searches=results.filter(t=>!t.invariant&&!t.temporal&&!t.action&&![runtime.name,bus.name,actual.name].includes(t.module));
 console.log("TLC explored "+searches.map(t=>t.module+"="+t.distinct).join(", ")+
   " distinct states, rejected "+cases.filter(t=>(t.failure||t.temporal||t.action)&&!t.witness).length+" weakened models and reached "+
   cases.filter(t=>t.witness).length+" witness states.");
@@ -205,3 +243,5 @@ console.log("TLC checked "+samples.decisions+" full-game decisions and "+command
   " focused attempts, rejecting "+corruptions.length+" corrupted observations.");
 console.log("TLC checked "+replay.labels+" bus labels across "+replay.paths+
   " paths, rejecting "+replay.corruptions.length+" corrupted labels.");
+console.log("TLC checked "+stackReplay.edits+" edits across "+stackReplay.paths+
+  " segments, checking one malformed edit and one false result per step.");

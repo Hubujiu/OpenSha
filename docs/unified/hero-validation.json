@@ -1,8 +1,8 @@
 {
   "schema": 2,
   "node": "v24.22.3",
-  "sourceSha256": "f1acb781aec4499408983548e3289fb638c387e29e680b318d6ce3f149294edd",
-  "sourceFiles": 313,
+  "sourceSha256": "20674884b97932f98ddfcaf6025dd12aa246750a311504d4ee5ac5465ddef65b",
+  "sourceFiles": 315,
   "scope": "79 legacy five-seat selections; six original 4–8 seat factory/opening layouts; one exact registered 27-candidate historical composition with both qualified owners selected",
   "doesNotEstablish": [
     "all host paths formalized",

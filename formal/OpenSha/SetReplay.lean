@@ -168,12 +168,7 @@ def checkStep (s t : Frame) (c : Command) : Bool := Id.run do
 def used (s : Frame) (e : Entry) : Option Nat := do
   let p ← s.people[s.actor]?
   let _ ← rankFor p.general
-  let a := e.action
-  if a.kind == 2 || (a.kind == 6 && (s.borrowUse || s.demand == 3 || s.demand == 4)) then
-    some (atlasRank a.costs)
-  else if a.kind == 0 && s.followUps.contains a.choice then
-    some (atlasRank ((e.next.transfers.filter fun x => x.dst == 2 && x.src == hand s.actor).map (·.id)))
-  else none
+  return atlasRank (← Kernel.committedCosts s e.next e.action)
 
 def history (s : Frame) (e : Entry) :=
   let t := e.next

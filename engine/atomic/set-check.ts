@@ -1,3 +1,4 @@
+import {committedCosts} from "./use-history.ts";
 import {catalog} from "../generated.ts";
 import type {Command,Frame} from "../kernel.ts";
 import type {Effect} from "../model.ts";
@@ -134,9 +135,7 @@ export function setMatches(s:Frame,t:Frame,c:Command){
 }
 export function rankMatches(s:Frame,t:Frame,c:Command){
   const p=s.people[s.actor],a=rankFor(p?.general);
-  const committed=c.kind===2||c.kind===6&&(s.borrowUse||s.demand===3||s.demand===4);
-  const costs=committed?c.costs:c.kind===0&&s.followUps.includes(c.choice)?
-    t.transfers.filter(x=>x.dst===2&&x.src===hand(s.actor)).map(x=>x.id):undefined;
+  const costs=committedCosts(s,t,c);
   const next=a&&costs?(costs.length===1?catalog[costs[0]][3]:0):undefined;
   const drink=c.kind===2&&cardTag(c)===3&&s.usage.drank&&rankMultiple(s,p,c.costs);
   const reset=t.turn!==s.turn||t.modes.some(n=>n>=1&&n<=4);

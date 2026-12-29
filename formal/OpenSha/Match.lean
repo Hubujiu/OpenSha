@@ -59,7 +59,7 @@ def waiting (r : Nat) : Person :=
   ⟨r,4,4,0,[],[],[],[],[],false,Status.cleared,false,false,0,[],"",[],[],[],none,false,false,[],false,none,none⟩
 def fresh (roles : List Nat) : Frame :=
   ⟨0,0,0,0,0,0,1,0,3,0,roles.map waiting,List.range 162,[],[],[],Usage.fresh,[],0,
-    (List.range roles.length).map (fun i => (Roster.names.drop (i*3)).take 3),0,0,[],false,0,0,[],[],[],[],0,0,false,[],[],[],{},[],[],[],[],0,0,false,"",0,{},none,.empty,{},none,none⟩
+    (List.range roles.length).map (fun i => (Roster.names.drop (i*3)).take 3),0,0,[],false,0,0,[],[],[],[],0,0,false,[],[],[],{},[],[],[],[],0,0,false,"",0,{},none,.empty,{},none,none,none⟩
 def modes := [[0,1,3,2],[0,1,3,2,2],[0,1,3,2,2,2],[0,1,3,1,2,2,2],
   [0,1,3,1,2,2,2,2],[0,1,3,1,3,2,2,2]]
 
@@ -85,7 +85,7 @@ theorem openings_exist : ∀ rs ∈ modes, opening (fresh rs) = true := by
     have edition : (fresh rs).EditionOK := .inl ⟨rfl,rfl⟩
     have demand : (fresh rs).validDemand = true := rfl
     simp only [edition,context,decide_true,demand,draft, Bool.and_true, deck, h.1.1.1.1, h.1.1.1.2, h.1.1.2, h.1.2, h.2, Bool.true_and]
-    simp [fresh,Frame.Registered,Ruleset.approved]
+    simp [fresh,Frame.Registered,Frame.validRuleAnswer,Ruleset.approved]
   exact (opening_iff _).mpr ⟨(Frame.check_iff _).mp check,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩
 
 end OpenSha.Kernel

@@ -26,10 +26,10 @@ const cliTests=["identity-intake","replay-summary","voice-sheet","device-report"
   "tools/branch-consolidation/index.test.mjs",
   "tools/hero-production-handoff/index.test.mjs",
   "tools/hero-production-handoff/discover.test.mjs",
-  "tools/tlc-results.test.mjs",
+  "tools/tlc-results.test.mjs","tools/effect-runtime.test.mjs",
   "tools/effect-schema.test.mjs","tools/effect-contracts.test.mjs","tools/effect-stack.test.mjs",
   "tools/skill-dsl.test.mjs","tools/skill-templates.test.mjs","tools/skill-quantities.test.mjs",
-  "tools/skill-missions.test.mjs","tools/skill-opening.test.mjs",
+  "tools/skill-missions.test.mjs","tools/skill-opening.test.mjs","tools/mission-answers.test.mjs",
   "tools/skill-catalog.test.mjs",
   "tools/skill-actions.test.mjs",
   "tools/skill-events.test.mjs",
@@ -46,7 +46,7 @@ const artTests=["tools/art/margins/index.test.mjs","tools/art/atlas/index.test.m
 for(const file of cliTests)assert.deepEqual(plan([file]),["code"]);
 for(const file of artTests)assert.deepEqual(plan([file]),["art"]);
 assert.ok(plan(["engine/game.ts"]).includes("proof"));
-for(const file of ["compile-roster","compile-skills","skill-materials/programs","identity-intake/index",
+for(const file of ["effect-runtime/record","effect-settlement-runtime","quantity-runtime","mission-answers","compile-roster","compile-skills","skill-materials/programs","identity-intake/index",
   "identity-intake/compile","identity-intake/stage","identity-intake/play"])
   assert.deepEqual(plan(["tools/"+file+".mjs"]),["proof","code"]);
 assert.deepEqual(plan(["ui/board.tsx"]),["code"]);
@@ -135,7 +135,10 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
   if(suite==="proof"){
     const result=run(node,["tools/verify.mjs","--kernel-only"],"lean");
     assert.match(result,/Audited [1-9][0-9]* theorem declarations/);
-    for(const t of ["Kernel.safe_run","Kernel.game_safety","Kernel.complete_contract","Ruleset.Replay.check_sound","Ruleset.Replay.check_marks",
+    for(const t of ["EffectTrace.checkpoint_equivalence","EffectTrace.replay_equivalence","EffectTrace.all_steps",
+      "Kernel.aligned_answer","Kernel.answer_once","Kernel.selected_costs","Kernel.costs_iff","Reaction.selected_use","Reaction.settling_preserves",
+      "Quantities.Expr.affine","Quantities.Expr.fixed_independent","Quantities.Expr.draw_clamp","Quantities.Expr.lower_sound",
+      "Kernel.safe_run","Kernel.game_safety","Kernel.complete_contract","Ruleset.Replay.check_sound","Ruleset.Replay.check_marks",
       "SourcePrograms.condition_semantics","SourcePrograms.first_match","SourcePrograms.first_living",
       "SourcePrograms.invoke_semantics","SourcePrograms.omit_living","SourcePrograms.scale_semantics",
       "Ruleset.MarkExamples.legacy_encoding","Ruleset.MarkExamples.invalid_scope","Ruleset.MarkExamples.no_forged_evidence",
@@ -215,7 +218,22 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     assert.ok(pairs.games>=395 && pairs.games===pairs.leanGames && pairs.negativeChecks>=11);
     assert.equal(pairs.heroPairs,79*78/2);
     run(node,["tools/verify-unified-dsl.mjs"],"unified-contracts");
-    run(node,["tools/verify-unified-tla.mjs"],"unified-scheduler");
+    const differential=(file,tag)=>{
+      const log=run(node,["tools/verify-"+file+".mjs"],file);
+      const row=log.split(/\r?\n/).filter(line=>line.startsWith(tag+" "));
+      assert.equal(row.length,1,"Missing or duplicate "+tag+" report");
+      return JSON.parse(row[0].slice(tag.length+1));
+    };
+    const physical=differential("effect-settlement","EFFECT_SETTLEMENT");
+    assert(physical.cases>=790&&physical.prefixes>0);
+    const amounts=differential("quantities","QUANTITY_CHECKS");
+    assert(amounts.counterexamples===0&&amounts.quantity>10000&&amounts.prompts>0&&amounts.commands>0);
+    const missions=differential("mission-runtime","MISSION_RUNTIME");
+    assert(missions.mismatches===0&&missions.games>=100&&missions.restores>0&&missions.rejected>0);
+    const effects=differential("effect-runtime","EFFECT_RUNTIME");
+    assert(effects.mismatches===0&&effects.versions===79&&effects.games===effects.restores&&effects.runtime.edits>=80000);
+    assert.match(effects.sample.sha256,/^[a-f0-9]{64}$/);
+    run(node,["tools/verify-unified-tla.mjs",effects.sample.sha256],"unified-scheduler");
     const trial=run(node,["tools/identity-intake/index.mjs","--trial"],"identity-intake");
     const intake=JSON.parse(trial.match(/^IDENTITY_INTAKE (.+)$/m)[1]);
     assert.equal(intake.scope,"isolated-identity-build");

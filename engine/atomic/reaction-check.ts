@@ -1,3 +1,4 @@
+import {committedCosts} from "./use-history.ts";
 import type {Command,Frame} from "../kernel.ts";
 import type {Effect,Game} from "../model.ts";
 import type {Branch} from "../skill-dsl/reactions.ts";
@@ -171,7 +172,8 @@ function removed(s:Frame,t:Frame,i:number,code:number){
 function suitHistory(s:Frame,t:Frame,c:Command){
   const before=s.pilot.suitTrack,next=t.pilot.suitTrack;
   const a=reactionFor("freshSuit",s.people[s.actor]?.general);
-  const started=a&&(c.kind===2||c.kind===6&&(s.demand===3||s.demand===4||s.borrowUse))&&s.owner===s.actor&&s.phase===3&&!s.pilot.silenced?.includes(c.actor);
+  const costs=committedCosts(s,t,c);
+  const started=a&&costs&&s.owner===s.actor&&s.phase===3&&!s.pilot.silenced?.includes(c.actor);
   if(!before&&!next&&!started)return true;
   if(!next)return false;
   const prior=before?.turn===s.turn?before:undefined;
@@ -179,8 +181,8 @@ function suitHistory(s:Frame,t:Frame,c:Command){
   const pending=started?[...prior?.pending??[]]:[...before?.pending??[]];
   if(started){
     if(next.actor!==s.actor||next.program!==a.id||next.turn!==s.turn||next.last!==(prior?.last??-1)+1)return false;
-    if(c.costs.length===1){
-      const color=suit(s,c.costs[0]);
+    if(costs.length===1){
+      const color=suit(s,costs[0]);
       if(!suits.includes(color)){suits.push(color);pending.push(next.last);}
     }
   }else if(!before||before.actor!==next.actor||before.program!==next.program||before.turn!==next.turn||
@@ -188,6 +190,11 @@ function suitHistory(s:Frame,t:Frame,c:Command){
   const w=s.pilot.reaction,v=t.pilot.reaction;
   if(w?.stage==="resolve"&&w.id===next.program&&pending.pop()!==w.ref)return false;
   if(!eq(suits,next.suits)||!eq(pending.slice(0,next.pending.length),next.pending))return false;
+  // Both ordinary and nested launches schedule their material settlements
+  // above any post-use offer. A card still in processing, with no recorded
+  // exit, rules out a silent completion of this or an older pending offer.
+  if(started&&costs.some(id=>t.resolving.includes(id)&&!t.transfers.some(m=>m.id===id&&m.src===2))&&
+     (!eq(pending,next.pending)||v?.stage==="resolve"&&v.id===next.program))return false;
   if(v?.stage==="resolve"&&v.id===next.program)return eq(pending,next.pending)&&pending.at(-1)===v.ref;
   return !next.pending.length||!!t.result||t.turn===next.turn&&t.phase===3&&t.prompt!==3;
 }
