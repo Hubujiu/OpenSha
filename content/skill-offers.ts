@@ -1,4 +1,4 @@
-import type {Offer} from "../engine/skill-dsl/offers.ts";
+import type {OfferSource} from "../engine/skill-dsl/offers.ts";
 
 // Ordered branches run on the state after any physical payment reactions.
 export const skillOffers=[
@@ -11,7 +11,7 @@ export const skillOffers=[
     cases:[["noReply",["announce","damage"],["damage",1]],["always",["announce","equip"],["draw","source",1]]]},
   {id:900003,versionKey:"msgs-3300-classic",key:"msgs-3300-classic/sk-3301",title:"峻刑",
     when:"action",limit:"phase",spend:"handSet",target:"other",response:"otherFamily",caption:"选牌或指定目标",alternative:"翻面并摸{n}张牌",
-    cases:[["noReply",["turnOver"],["draw","target","priceCount"],["announce","flip"]],["always",["announce","discard"]]]},
+    cases:[["noReply",["turnOver"],["draw","target",{count:"paidCards"}],["announce","flip"]],["always",["announce","discard"]]]},
   {id:900004,versionKey:"msgs-3300-classic",key:"msgs-3300-classic/sk-3302",title:"御策",
     when:"afterDamage",limit:"window",spend:"show",target:"source",response:"otherFamily",caption:"展示手牌",alternative:"令满宠回复体力",
     cases:[["noReply",["heal",1],["announce","heal"]],["always",["announce","discard"]]]},
@@ -21,6 +21,6 @@ export const skillOffers=[
   {id:900006,versionKey:"msgs-3833-classic",key:"msgs-3833-classic/sk-3848",title:"励战",
     when:"ownerEnd",limit:"window",spend:"none",target:"woundedSet",response:"none",caption:"选择伤者",alternative:"",
     cases:[["always",["announce","base"],["draw","each",1]]]},
-] as const satisfies readonly Offer[];
+] as const satisfies readonly OfferSource[];
 export const riding={id:22201,title:"马术",bindTo:{skill:{name:"msgs-2200-classic/sk-2201"}},
   point:"@distance",requireAll:[{isActor:{who:"owner"}}],replace:{add:{n:-1}}} as const;

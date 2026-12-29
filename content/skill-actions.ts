@@ -1,5 +1,5 @@
 import {importActions} from "./compiled/identity-imports.ts";
-import type {ActionProgram} from "../engine/skill-dsl/actions.ts";
+import type {ActionSource} from "../engine/skill-dsl/actions.ts";
 
 const none={from:"hand",min:0,max:0,pay:"none"} as const;
 const noTargets={count:0,other:false,injured:false,gender:"any",pair:"any",freeTreasure:false} as const;
@@ -12,7 +12,7 @@ export const skillActions=[
     ai:{score:8,need:"surplusHp",preference:0}},
   {id:200002,versionKey:"msgs-2122-classic",key:"制衡",timing:"play",order:"normal",once:true,
     minHand:0,cards:{from:"owned",min:1,max:"all",pay:"discard"},targets:noTargets,
-    body:[["draw","owner","selected"]],ai:defaultAI},
+    body:[["draw","owner",{count:"paidCards"}]],ai:defaultAI},
   {id:200003,versionKey:"msgs-141-classic",key:"仁德",timing:"play",order:"normal",once:false,
     minHand:0,cards:{from:"hand",min:1,max:"all",pay:"give"},targets:one,
     body:[["progress",["仁德·一","仁德·二"],[["heal","owner",1]]]],ai:{...defaultAI,score:-1}},
@@ -33,4 +33,4 @@ export const skillActions=[
     minHand:0,cards:{from:"hand",min:1,max:1,pay:"store"},targets:{...one,other:false,freeTreasure:true},
     body:[],ai:{...defaultAI,need:"storage"}},
   ...importActions,
-] as const satisfies readonly ActionProgram[];
+] as const satisfies readonly ActionSource[];

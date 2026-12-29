@@ -1,4 +1,5 @@
 import {pointStep,pointWindow,pointView} from "./atomic/point-check.ts";
+import {matchMarkTrace,registeredMark} from "./ruleset/marks.ts";
 import {sameData} from "./same-data.ts";
 import {counterMatches,counterView} from "./atomic/counter-check.ts";
 import {replayHeader,completeEvidence} from "./replay-schema.ts";
@@ -308,11 +309,14 @@ function paymentSet(s:Frame,limit:number){
 }
 export function checkFrame(s: Frame) {
   requireRule(completeEvidence(s),"missing or unsupported replay evidence");
+  // Includes the opening frame and every subsequent unfinished draft.
+  if(s.prompt===1)requireRule(Array.isArray(s.ruleMarks)&&s.ruleMarks.length===0&&
+    Array.isArray(s.journal)&&s.journal.length===0,"initial rule evidence during draft");
   requireRule(pointWindow(s),"per-point offer");
   if(s.receipts.length)requireRule(s.revision>0 && unique(s.receipts.map(r=>r.id)) &&
     s.receipts.every(r=>natural(r.id) && natural(r.kind) && r.kind<=6 && (s.resolving.includes(r.id) ||
       s.people.some(p=>p.delays.some((id,i)=>id===r.id && p.delayKinds[i]===r.kind)))),"inactive conversion");
-  requireRule(s.ruleMarks.every(k=>natural(k.owner) && k.owner < s.people.length && natural(k.id)) &&
+  requireRule(s.ruleMarks.every(k=>natural(k.owner) && k.owner < s.people.length && natural(k.id) && registeredMark(s.book,k.id)) &&
     new Set(s.ruleMarks.map(k=>k.owner+"#"+k.id)).size === s.ruleMarks.length,"rule markers");
   requireRule([s.revision,s.turn,s.phase,s.owner,s.first,s.result,s.prompt,s.actor,s.count,s.depth,s.usage.attacks,s.bonuses].every(natural) &&
     s.modes.every(natural),"header");
@@ -638,6 +642,7 @@ export function certify(before: Frame, next: Frame, c: Command) {
   requireRule(strikeMatches(before,next,c),"targeted strike receipt");
   requireRule(useLedger(before,next,c),"turn use ledger");
   requireRule(sameData(before.book,next.book),"changed rule pack");
+  requireRule(matchMarkTrace(before.book,before.people.length,before.ruleMarks,next.journal,next.ruleMarks),"match mark trace");
   requireRule(journalLoadouts(before,next),"public skill journal loadout");
   requireRule(paymentMatches(before,next,c),"Tagged payment progression");
   if (c.kind === 1 && c.name.startsWith("rule#")) {

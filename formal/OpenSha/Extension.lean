@@ -130,6 +130,23 @@ theorem reply_matches {p : State} {k : Key} {v : View} {e : Entry}
 
 def observations (es : List Entry) := es.flatMap (fun e => e.next.journal)
 
+/-- Match-long keys survive every accepted suffix, including extra turns.
+    A previously absent key can only come from an execution by that owner. -/
+theorem persistent_mark_iff {s t : Frame} {es : List Entry} {k : Key}
+    (ok : replay s es = some t) (keep : MarkLedger.persistent s.book k = true) :
+    k ∈ t.ruleMarks ↔ k ∈ s.ruleMarks ∨ MarkLedger.issued k ∈ observations es := by
+  induction es generalizing s with
+  | nil => cases ok; simp [observations]
+  | cons e es ih =>
+    rw [replay] at ok
+    split at ok
+    · rename_i accepted
+      have step := ((accepts_iff _ _).mp accepted).extensions
+      have next : MarkLedger.persistent e.next.book k = true := by rw [step.1]; exact keep
+      rw [ih ok next, MarkLedger.exact step.2.2.2 keep]
+      simp only [observations, List.flatMap_cons, List.mem_append, or_assoc]
+    · contradiction
+
 def inspectSegments (b : Library) (n : Nat) (p : State) : List Entry → List Observation → Option State
   | [],_ => some p
   | e :: es,rest =>
@@ -212,6 +229,19 @@ theorem audited_sound {s t : Frame} {es : List Entry} {complete : Bool}
   split at ok <;> try contradiction
   cases ok
   exact ⟨game,p,trace,by assumption,moves_scan trace⟩
+
+/-- Complete games and paused prefixes share the same mark provenance.
+    The journal is replayed by the interpreter on the checked rule book. -/
+theorem audited_mark_iff {s t : Frame} {es : List Entry} {complete : Bool} {k : Key}
+    (ok : audited s es complete = some t) (keep : MarkLedger.persistent s.book k = true) :
+    k ∈ t.ruleMarks ↔ MarkLedger.issued k ∈ observations es := by
+  have checked := (audited_sound ok).1
+  have pre : verifyPrefix s es = some t := by
+    split at checked
+    · exact validated_prefix checked
+    · exact checked
+  obtain ⟨start, path⟩ := verifyPrefix_iff.mp pre
+  simpa [opening_unmarked start] using persistent_mark_iff path keep
 
 theorem complete_contract {s t : Frame} {es : List Entry}
     (ok : audited s es true = some t) :

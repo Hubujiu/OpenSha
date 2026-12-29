@@ -4,8 +4,7 @@ import OpenSha.ReactionBook
 import OpenSha.GiftBook
 import OpenSha.FieldBook
 import OpenSha.QueryBook
-import OpenSha.Ruleset.Contract
-import OpenSha.Ruleset.Observation
+import OpenSha.Ruleset.MarkLedger
 import Lean.Data.Json
 import OpenSha.Checks
 import OpenSha.Cards
@@ -1285,7 +1284,8 @@ def windowsOK (s : Frame) := Windows.validate s.receipts s.windows s.owner s.dem
 
 def Registered (s : Frame) :=
   Ruleset.approved s.book = true ∧ s.ruleMarks.Nodup ∧
-  (∀ m ∈ s.ruleMarks, m.owner < s.people.length) ∧
+  (∀ m ∈ s.ruleMarks, m.owner < s.people.length ∧ Ruleset.MarkLedger.writer s.book m = true) ∧
+  (s.prompt = 1 → s.ruleMarks = [] ∧ s.journal = []) ∧
   (s.revision = 0 → s.receipts = []) ∧ (s.receipts.map (·.id)).Nodup ∧
   ∀ r ∈ s.receipts, r.kind ≤ 6 ∧ (r.id ∈ s.resolving ∨
     ∃ p ∈ s.people, (r.id,r.kind) ∈ p.delays.zip p.delayKinds)
@@ -1327,6 +1327,12 @@ structure Safe (s : Frame) : Prop where
   windows : Windows.Safe s.receipts s.windows s.owner s.demand s.actor s.patient s.result s.resolving
     (s.people.map Person.pending)
   registry : s.Registered
+
+/-- Selecting a general cannot start any rule window while the draft is
+    still open. Dealing and its first triggers use a post-draft frame. -/
+theorem draft_unmarked {s : Frame} (ok : s.Safe) (draft : s.prompt = 1) :
+    s.ruleMarks = [] ∧ s.journal = [] :=
+  ok.registry.2.2.2.1 draft
 
 theorem check_iff (s : Frame) : s.check = true ↔ s.Safe := by
   simp only [check, Bool.and_eq_true, Cards.check_iff, validRoles, validResult,

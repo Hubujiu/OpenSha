@@ -24,7 +24,7 @@ function detect(text){
       break;
     }
   }
-  // mark.write is an owner Boolean cleared at the turn boundary. A
+  // The default mark.write is a turn-local owner Boolean. A
   // resource, another player's counter, or a quoted skill name is not one.
   if(/(?:你获得|你得到|你拥有|你添加).{0,12}标记/u.test(text)&&/本回合|回合结束/u.test(text)&&
     !/(?:数量|标记数|至多|累计|上限|[二三四五六七八九十2-9Xx](?:个|枚)|[0-9]{2,}(?:个|枚)|移去|消耗)/u.test(text))

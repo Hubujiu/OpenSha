@@ -28,7 +28,8 @@ const cliTests=["identity-intake","replay-summary","voice-sheet","device-report"
   "tools/hero-production-handoff/discover.test.mjs",
   "tools/tlc-results.test.mjs",
   "tools/effect-schema.test.mjs","tools/effect-contracts.test.mjs","tools/effect-stack.test.mjs",
-  "tools/skill-dsl.test.mjs",
+  "tools/skill-dsl.test.mjs","tools/skill-templates.test.mjs","tools/skill-quantities.test.mjs",
+  "tools/skill-missions.test.mjs","tools/skill-opening.test.mjs",
   "tools/skill-catalog.test.mjs",
   "tools/skill-actions.test.mjs",
   "tools/skill-events.test.mjs",
@@ -134,7 +135,14 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
   if(suite==="proof"){
     const result=run(node,["tools/verify.mjs","--kernel-only"],"lean");
     assert.match(result,/Audited [1-9][0-9]* theorem declarations/);
-    for(const t of ["Kernel.safe_run","Kernel.game_safety","Kernel.complete_contract","Ruleset.Replay.check_sound",
+    for(const t of ["Kernel.safe_run","Kernel.game_safety","Kernel.complete_contract","Ruleset.Replay.check_sound","Ruleset.Replay.check_marks",
+      "SourcePrograms.condition_semantics","SourcePrograms.first_match","SourcePrograms.first_living",
+      "SourcePrograms.invoke_semantics","SourcePrograms.omit_living","SourcePrograms.scale_semantics",
+      "Ruleset.MarkExamples.legacy_encoding","Ruleset.MarkExamples.invalid_scope","Ruleset.MarkExamples.no_forged_evidence",
+      "Ruleset.MarkLedger.exact","Ruleset.MarkLedger.persistent_writer","Kernel.opening_unmarked","Frame.draft_unmarked",
+      "Kernel.persistent_mark_iff","Kernel.audited_mark_iff","Mission.closed","Mission.one_step",
+      "Mission.earned","Mission.owner_only","Mission.terminal_once",
+      "Mission.initial_prefix","Mission.credit_from_guards","Mission.next_prefix",
       "EffectAuthority.unique_kinds","EffectAuthority.admit_iff","EffectAuthority.admitted_program",
       "EffectStack.nested_lifo","EffectStack.no_mint","EffectStack.late_rollback","EffectStack.transaction_safe",
       "EffectPort.all_authorized","EffectPort.reject_transient","EffectPort.rollback","EffectPort.resume","EffectPort.once",

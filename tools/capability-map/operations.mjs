@@ -107,7 +107,7 @@ export const operationGroups=[
   ['deal','dealByCap'],
   ['quota','subtractAttack extraAttackPer'],
   ['armor permit','ignoreArmor'],
-  ['mark','mark'],
+  ['mark','mark retainMark'],
   ['replace','modifier'],
   ['repeat sequence','nextPoint again'],
 ];

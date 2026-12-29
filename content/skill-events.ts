@@ -1,5 +1,5 @@
 import {importEvents} from "./compiled/identity-imports.ts";
-import type {EventProgram} from "../engine/skill-dsl/events.ts";
+import type {EventSource} from "../engine/skill-dsl/events.ts";
 
 // The order of listeners at one timing is their push order on the effect
 // stack. A resumed program is identified by its id and a path in this tree.
@@ -21,7 +21,7 @@ export const skillEvents=[
   ]},
   {id:300004,versionKey:"msgs-679-classic",key:"裸衣",point:"replaceDraw",when:[],body:[
     ["choose","owner","",["button","发动{skill}",-1],"正常摸牌",[
-      ["announce"],["turnBonus",["slash","duel"],1],["draw","owner","normal",-1],
+      ["announce"],["turnBonus",["slash","duel"],1],["draw","owner",{base:"normal",offset:-1}],
     ],[["draw","owner","normal",0]]],
   ]},
   {id:300005,versionKey:"msgs-2017-classic",key:"刚烈",point:"injured",when:["livingSource"],body:[
@@ -84,7 +84,7 @@ export const skillEvents=[
     repeat:"point",body:[
       ["choose","owner","令一名角色摸两张",["living","all",2,0],"放弃",[
         ["announce","draw"],["draw","recipient",2,0],
-        ["ifHandBelow","recipient","maxHp",[["announce","bonus"],["draw","owner",1,0]]],
+        ["ifHandBelow","recipient",{stat:"maxHp",who:"recipient"},[["announce","bonus"],["draw","owner",1,0]]],
       ],[]],
     ]},
   {id:300016,versionKey:"msgs-3664-classic",key:"msgs-3664-classic/sk-3667",title:"借兵",point:"recorded",when:[],
@@ -107,4 +107,4 @@ export const skillEvents=[
       ],[]],
     ]},
   ...importEvents,
-] as const satisfies readonly EventProgram[];
+] as const satisfies readonly EventSource[];

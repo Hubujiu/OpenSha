@@ -1,6 +1,7 @@
 import type { Card, Scenario, Suit } from "../cards.ts";
 import { aliases, roster, ruleGates, ruleQueries, ruleTimings } from "../generated.ts";
 import { builtinSkillPack } from "../../content/compiled/base-pack.ts";
+import { writesMark } from "./marks.ts";
 import { planFor } from "../contest/types.ts";
 import type { Binding, Caption, Edit, Guard, Operation, Pack, Program, Rule } from "./language.ts";
 
@@ -89,7 +90,8 @@ function body(x:unknown, point:string, id:number, depth=1): number {
   return fail("program " + op);
 }
 function checkRule(x:unknown): number {
-  const r = fields(x,"bindTo body id order point replace requireAll");
+  const scoped=!!x&&typeof x==="object"&&Object.hasOwn(x,"markScope");
+  const r = fields(x,scoped?"bindTo body id markScope order point replace requireAll":"bindTo body id order point replace requireAll");
   const p = fields(r.order,"later layer priority");
   who(r.bindTo,integer(p.layer,0,3));
   integer(p.priority,-65535,65535);
@@ -112,6 +114,8 @@ function checkRule(x:unknown): number {
     else if (!ruleTimings.some(t=>t === point)) fail("timing " + point);
     if (body(r.body,point,integer(r.id,1)) > 256) fail("program size");
   }
+  if(scoped&&(r.markScope!=="match"||r.replace!==null||
+      !writesMark(r.body as Program,integer(r.id,1))))fail("mark scope");
   return integer(r.id,1);
 }
 function lock(x:unknown) {
@@ -200,7 +204,7 @@ export function asFace(name:typeof aliases[number]){
 export type Definition = {
   id:number; title:string; description?:string; point:Rule["point"]; bindTo:Binding;
   layer?:typeof layers[number]; priority?:number; later?:boolean; requireAll?:Guard[];
-  body?:Program; replace?:Edit;
+  body?:Program; replace?:Edit; markScope?:"match";
 };
 /** Convenience for project authors. Its output is a normal JSON pack. */
 export function definePack(defs:readonly Definition[]): string {
@@ -209,7 +213,7 @@ export function definePack(defs:readonly Definition[]): string {
     const id = d.id, w = d.bindTo;
     const layer = d.layer ? layers.indexOf(d.layer) : typeof w === "object" && "card" in w ? 2 :
       typeof w === "object" && "equipment" in w ? 1 : 0;
-    rules.push({id, point:d.point, bindTo:w, order:{layer,priority:d.priority ?? 0,later:d.later ?? false},
+    rules.push({id, point:d.point, bindTo:w, ...(d.markScope===undefined?{}:{markScope:d.markScope}), order:{layer,priority:d.priority ?? 0,later:d.later ?? false},
       requireAll:d.requireAll ?? [], replace:d.replace ?? null, body:d.body ?? "skip"});
     labels.push({id,title:d.title,description:d.description ?? ""});
   }

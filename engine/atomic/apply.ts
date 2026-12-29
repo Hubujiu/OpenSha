@@ -164,7 +164,7 @@ export function announceSkill(g:Game,e:Step<"logSkill">){
 }
 
 // Some installed counters rely on repeated entries. Rule marks instead
-// belong to an owner and rule id and must be idempotent within the turn.
+// belong to an owner and rule id and are idempotent over their declared lifetime.
 export function applyFlag(g:Game,e:Step<"flag">,...more:Step<"flag">[]){
   requireImmediate(g,"flag",e);
   for(const flag of more)requireImmediate(g,"flag",flag);

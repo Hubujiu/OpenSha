@@ -16,10 +16,10 @@ node --test tools/ability-inventory/index.test.mjs
 
 | 项目 | 数量 |
 | --- | ---: |
-| 运行时/内容源文件 | 307 |
+| 运行时/内容源文件 | 311 |
 | Effect kind | 149 |
 | Effect 结构形态（按 kind 分组后） | 312 |
-| 统一原子目录 | 297 |
+| 统一原子目录 | 298 |
 | 产品武将版本 | 79 |
 | 产品初始技能槽位 | 133 |
 | 已声明 DSL / 混合 / 原生技能 | 133 / 0 / 0 |
@@ -316,6 +316,7 @@ node --test tools/ability-inventory/index.test.mjs
 | turn.extra | extraTurn | extraTurn | The existing host suppresses extra turns requested during an extra turn. |
 | card.takeJudgement | takeJudgement | gain | Only the current resolved judgement card, while still in processing. |
 | mark.write | mark | 由解释器控制或纯查询实现 | Owner-scoped Boolean mark with the current rule ID, reset by the host turn boundary. |
+| mark.persist | retainMark | 由解释器控制或纯查询实现 | An explicit match-scoped rule retains its own Boolean mark per owner across turn boundaries, with ordered journal validation. |
 | event.announce | announce | logSkill | Caption-only skill event; it does not grant a skill. |
 | event.signal | signal | 由解释器控制或纯查询实现 | Closed signal namespace; active owner/rule keys cannot re-enter. |
 | choice.request | ask | 由解释器控制或纯查询实现 | Binary owner choice; card selection and simultaneous hidden choices are not included. |
@@ -560,7 +561,7 @@ node --test tools/ability-inventory/index.test.mjs
 | eventStart | engine/atomic/events.ts | 5 | 2 | engine/effects.ts#L227 |
 | eventTurnOver | engine/atomic/events.ts | 3 | 1 | engine/effects.ts#L224 |
 | execution | engine/abilities/sentence.ts | 1 | 1 | engine/effects.ts#L103 |
-| extraTurn | engine/model.ts | 4 | 2 | engine/game.ts#L321 |
+| extraTurn | engine/model.ts | 4 | 2 | engine/game.ts#L322 |
 | field | engine/atomic/fields.ts | 6 | 3 | engine/effects.ts#L205 |
 | finishCapture | engine/atomic/transfers.ts | 1 | 2 | engine/effects.ts#L215 |
 | flag | engine/model.ts | 98 | 1 | engine/effects.ts#L230 |
@@ -599,14 +600,14 @@ node --test tools/ability-inventory/index.test.mjs
 | matching | engine/abilities/deposits.ts | 4 | 2 | engine/effects.ts#L97 |
 | miss | engine/model.ts | 2 | 2 | engine/effects.ts#L237 |
 | mission | engine/contest/types.ts | 2 | 2 | engine/effects.ts#L140 |
-| next | engine/model.ts | 1 | 3 | engine/game.ts#L305 |
+| next | engine/model.ts | 1 | 3 | engine/game.ts#L306 |
 | offer | engine/atomic/offers.ts | 26 | 13 | engine/effects.ts#L219 |
 | payment | engine/abilities/payment.ts | 8 | 3 | engine/effects.ts#L136 |
 | perform | engine/model.ts | 2 | 1 | engine/effects.ts#L182 |
-| phase | engine/model.ts | 7 | 3 | engine/game.ts#L298 |
-| phaseBody | engine/model.ts | 3 | 4 | engine/game.ts#L302 |
+| phase | engine/model.ts | 7 | 3 | engine/game.ts#L299 |
+| phaseBody | engine/model.ts | 3 | 4 | engine/game.ts#L303 |
 | phaseCost | engine/atomic/phase-costs.ts | 1 | 3 | engine/effects.ts#L134 |
-| phaseHooks | engine/phase-hooks.ts | 1 | 2 | engine/game.ts#L303 |
+| phaseHooks | engine/phase-hooks.ts | 1 | 2 | engine/game.ts#L304 |
 | programStep | engine/atomic/actions.ts | 1 | 2 | engine/effects.ts#L231 |
 | progress | engine/atomic/progress.ts | 1 | 2 | engine/effects.ts#L153 |
 | provision | engine/abilities/provisions.ts | 11 | 2 | engine/effects.ts#L124 |
@@ -622,7 +623,7 @@ node --test tools/ability-inventory/index.test.mjs
 | rescue | engine/model.ts | 6 | 10 | engine/effects.ts#L250 |
 | reserve | engine/atomic/reserves.ts | 1 | 4 | engine/effects.ts#L206 |
 | resolveReply | engine/model.ts | 1 | 2 | engine/effects.ts#L142 |
-| resume | engine/model.ts | 8 | 2 | engine/game.ts#L304 |
+| resume | engine/model.ts | 8 | 2 | engine/game.ts#L305 |
 | seizure | engine/abilities/seizure.ts | 5 | 5 | engine/effects.ts#L88 |
 | selectSkill | engine/model.ts | 3 | 1 | engine/effects.ts#L221 |
 | sentence | engine/abilities/sentence.ts | 1 | 2 | engine/effects.ts#L98 |
@@ -632,12 +633,12 @@ node --test tools/ability-inventory/index.test.mjs
 | show | engine/model.ts | 2 | 2 | engine/effects.ts#L264 |
 | silver | engine/model.ts | 2 | 1 | engine/effects.ts#L146 |
 | skill | engine/model.ts | 4 | 1 | engine/effects.ts#L201 |
-| skip | engine/model.ts | 6 | 1 | engine/game.ts#L299 |
+| skip | engine/model.ts | 6 | 1 | engine/game.ts#L300 |
 | slots | engine/abilities/slots.ts | 8 | 1 | engine/effects.ts#L114 |
 | staged | engine/atomic/staged.ts | 2 | 3 | engine/effects.ts#L214 |
 | stance | engine/abilities/vows.ts | 1 | 1 | engine/effects.ts#L121 |
 | stars | engine/model.ts | 5 | 2 | engine/effects.ts#L222 |
-| start | engine/model.ts | 5 | 2 | engine/game.ts#L297 |
+| start | engine/model.ts | 5 | 2 | engine/game.ts#L298 |
 | stockSearch | engine/atomic/stocks.ts | 1 | 2 | engine/effects.ts#L135 |
 | store | engine/model.ts | 3 | 1 | engine/effects.ts#L233 |
 | strategy | engine/abilities/strategy.ts | 10 | 3 | engine/effects.ts#L94 |

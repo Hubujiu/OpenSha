@@ -390,7 +390,7 @@
 
 | 程序 | 技能 | 范围 | 旧版 | 新版 | 关联 Effect | 执行依据 |
 | --- | --- | --- | --- | --- | --- | --- |
-| 100016 | 吕蒙·克己 | 阶段入口 | 未使用或打出杀且手牌超限时才询问。 | 本回合出牌阶段未使用或打出杀即可询问。即使手牌未超限也能选择跳过，为他人打出杀计入记录。 | phase、skip | [game.ts#L156](../../../engine/game.ts#L156)、[responses.ts#L79](../../../engine/responses.ts#L79)、[phase-offer.ts#L27](../../../engine/atomic/phase-offer.ts#L27) |
+| 100016 | 吕蒙·克己 | 阶段入口 | 未使用或打出杀且手牌超限时才询问。 | 本回合出牌阶段未使用或打出杀即可询问。即使手牌未超限也能选择跳过，为他人打出杀计入记录。 | phase、skip | [game.ts#L157](../../../engine/game.ts#L157)、[responses.ts#L79](../../../engine/responses.ts#L79)、[phase-offer.ts#L27](../../../engine/atomic/phase-offer.ts#L27) |
 | 300007 | 郭嘉·遗计 | 事件程序 | 按次序分牌，接受分配后显式推进到下一点。放弃首点可能失去后续机会。 | 同时私看待分配的两张牌，自选交付次序。按点记录询问，放弃首点后仍会询问下一点。 | eventChoice、distribute | [event-editions.ts#L17](../../../engine/skill-dsl/event-editions.ts#L17)、[events.ts#L227](../../../engine/atomic/events.ts#L227)、[events.ts#L368](../../../engine/atomic/events.ts#L368)、[point-check.ts#L35](../../../engine/atomic/point-check.ts#L35) |
 | 300014 | 界郭嘉·遗计 | 回放凭据 | 逐点询问的回放帧没有 pointOffer 字段。 | 逐点询问时记下程序编号和剩余伤害点数，核对询问者及有效分支。此处只比较回放格式。 | eventChoice | [events.ts#L227](../../../engine/atomic/events.ts#L227)、[point-check.ts#L35](../../../engine/atomic/point-check.ts#L35) |
 | 300015 | 界荀彧·节命 | 回放凭据 | 逐点询问的回放帧没有 pointOffer 字段。 | 逐点询问时记下程序编号和剩余伤害点数，核对询问者及有效分支。此处只比较回放格式。 | eventChoice | [events.ts#L227](../../../engine/atomic/events.ts#L227)、[point-check.ts#L35](../../../engine/atomic/point-check.ts#L35) |

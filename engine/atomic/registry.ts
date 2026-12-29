@@ -62,7 +62,7 @@ export type HistoryCapability = "countUse"|"onCount"|"atClose"|"denyResponse"|"a
 
 export type Capability = Readonly<{
   id:string;
-  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability|ChallengeCapability|InterceptCapability|TransferCapability|SetCapability|OfferCapability|FieldCapability|GiftCapability|ReactionCapability|ReserveCapability|ProgressCapability|StagedCapability|StrikeCapability|DecisionCapability|SequenceCapability|CollectionCapability|PhaseCapability|ClaimCapability|SuitCapability|JudgmentCapability|DelayCapability|StockCapability|CounterCapability|RefundCapability;
+  operation:OperationName|"retainMark"|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability|ChallengeCapability|InterceptCapability|TransferCapability|SetCapability|OfferCapability|FieldCapability|GiftCapability|ReactionCapability|ReserveCapability|ProgressCapability|StagedCapability|StrikeCapability|DecisionCapability|SequenceCapability|CollectionCapability|PhaseCapability|ClaimCapability|SuitCapability|JudgmentCapability|DelayCapability|StockCapability|CounterCapability|RefundCapability;
   reads:readonly string[];
   writes:readonly string[];
   suspends:boolean;
@@ -605,6 +605,8 @@ const definitions:Capability[]=[
     contracts:["OpenSha.Ruleset.Transfer.judgement_once","OpenSha.UnifiedHost.processing_lookup","OpenSha.UnifiedTransfer.exact","OpenSha.Unified.routing_conserves_card_count"],boundary:"Only the current resolved judgement card, while still in processing."},
   {id:"mark.write",operation:"mark",reads:["ruleMarks"],writes:["ruleMarks"],suspends:false,
     contracts:["OpenSha.UnifiedLowering.owner_scoped_mark","OpenSha.UnifiedTransfer.exact","OpenSha.Ruleset.once_in_turn"],boundary:"Owner-scoped Boolean mark with the current rule ID, reset by the host turn boundary."},
+  {id:"mark.persist",operation:"retainMark",reads:["book","ruleMarks","journal"],writes:["ruleMarks"],suspends:false,
+    contracts:["OpenSha.Ruleset.MarkLedger.persistent_writer","OpenSha.Ruleset.MarkLedger.exact","OpenSha.Kernel.audited_mark_iff"],boundary:"An explicit match-scoped rule retains its own Boolean mark per owner across turn boundaries, with ordered journal validation."},
   {id:"event.announce",operation:"announce",reads:["caption"],writes:["events"],suspends:false,
     contracts:["OpenSha.Ruleset.Replay.expected_exact","OpenSha.Ruleset.Replay.check_sound"],boundary:"Caption-only skill event; it does not grant a skill."},
   {id:"event.signal",operation:"signal",reads:["event","activeKeys"],writes:["continuations","journal"],suspends:true,
@@ -715,5 +717,7 @@ export function programCapabilities(body:Program):string[] {
 }
 
 export function ruleCapabilities(rule:Rule):string[] {
-  return rule.replace===null ? programCapabilities(rule.body) : ["rule.modify"];
+  if(rule.replace!==null)return ["rule.modify"];
+  const ids=programCapabilities(rule.body);
+  return rule.markScope==="match" ? ids.map(id=>id==="mark.write"?"mark.persist":id).sort() : ids;
 }

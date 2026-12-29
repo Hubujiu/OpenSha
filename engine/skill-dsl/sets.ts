@@ -1,4 +1,6 @@
 import {freezeData,integer,invalid,list,object,plainData,text} from "./data.ts";
+import {fixedAmount,seatCeiling,selectionPrice} from "./quantities.ts";
+import type {LostHP,PaidCards,Quantity} from "./quantities.ts";
 
 // A selector binds physical cards first. Its seat quota can then depend on
 // the immutable price. Effects always visit chosen seats clockwise.
@@ -26,6 +28,11 @@ export type Exchange=Base&Readonly<{
   cues:readonly [string,string];
 }>;
 export type SetProgram=SetAction|RankUse|Exchange;
+type PriceSource=readonly ["selectCards","loss"|Quantity<LostHP>,Price[2],Price[3],string];
+type SeatsSource=readonly ["selectTargets",Seats[1],Quantity,Seats[3]|Exclude<Quantity<PaidCards>,number>,Seats[4],string];
+export type SetSource=RankUse|Exchange|(Omit<SetAction,"price"|"seats">&Readonly<{
+  price:PriceSource|null;seats:SeatsSource|null;
+}>);
 function ok(value:unknown):asserts value{if(!value)invalid("selection program");}
 function cue(value:unknown){ok(/^[a-z][a-zA-Z0-9_-]*$/.test(text(value,32)));}
 function validateAction(raw:unknown){
@@ -34,7 +41,9 @@ function validateAction(raw:unknown){
   let min=0;
   if(price!==null){
     const a=list(price,5);ok(a.length===5&&a[0]==="selectCards");
-    min=a[1]==="loss"?1:integer(a[1],1,162);
+    const size=selectionPrice(a[1]);
+    a[1]=size;
+    min=size==="loss"?1:size;
     ok(a[1]==="loss"?a[2]==="exact":a[2]==="all");
     ok(a[3]==="discard"||a[3]==="payable");text(a[4],32);
   }
@@ -42,7 +51,8 @@ function validateAction(raw:unknown){
   if(seats!==null){
     const t=list(seats,6);ok(t.length===6&&t[0]==="selectTargets");
     where=text(t[1]);ok(["equipped","linked","wounded"].includes(where));
-    const n=integer(t[2],1,8);
+    const n=fixedAmount(t[2],8);
+    t[2]=n;t[3]=seatCeiling(t[3],price!==null);
     ok(t[3]==="all"||t[3]==="cards"&&min>=n);
     ok(t[4]==="index"||t[4]==="turn");text(t[5],32);
   }
@@ -85,8 +95,9 @@ function cues(value:unknown,width:number){
 }
 export function compileSets(input:unknown):readonly SetProgram[]{
   plainData(input);
+  const plans:unknown[]=JSON.parse(JSON.stringify(list(input,256)));
   const ids=new Set<number>(),keys=new Set<string>(),routes=new Set<string>();
-  for(const row of list(input,256)){
+  for(const row of plans){
     const r=object(row),v=text(r.versionKey),k=text(r.key),id=integer(r.id,800001,899999);
     ok(/^msgs-[1-9]\d*-[a-z0-9-]+$/.test(v)&&k.startsWith(v+"/")&&/^sk-[1-9]\d*$/.test(k.slice(v.length+1)));
     ok(!ids.has(id)&&!keys.has(k));ids.add(id);keys.add(k);text(r.title,32);
@@ -111,7 +122,7 @@ export function compileSets(input:unknown):readonly SetProgram[]{
       ok(back?.length===2&&back[0]==="returnEqual"&&(back[1]==="owned"||back[1]==="hand"));
     }else invalid("selection subscription");
   }
-  return freezeData(JSON.parse(JSON.stringify(input)));
+  return freezeData(plans as SetProgram[]);
 }
 
 export function setOperations(a:SetProgram){

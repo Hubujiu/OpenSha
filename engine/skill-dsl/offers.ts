@@ -1,4 +1,6 @@
 import {freezeData,integer,invalid,list,object,plainData,text} from "./data.ts";
+import {fixedAmount,paidAmount} from "./quantities.ts";
+import type {PaidCards,Quantity} from "./quantities.ts";
 
 export type OfferGuard="replyAttack"|"higherHp"|"canDuel"|"noReply"|"hasDodge"|"always";
 export type OfferOp=
@@ -16,6 +18,10 @@ export type Offer=Readonly<{
   response:"otherFamily"|"forceOwned"|"equipment"|"inspect"|"none";
   caption:string;alternative:string;cases:readonly OfferCase[];
 }>;
+type OfferSourceOp=Exclude<OfferOp,readonly ["draw"|"damage"|"heal",...unknown[]]>
+  | readonly ["draw","source"|"target"|"each","priceCount"|Quantity<PaidCards>]
+  | readonly ["damage"|"heal",Quantity];
+export type OfferSource=Omit<Offer,"cases">&Readonly<{cases:readonly (readonly [OfferGuard,...OfferSourceOp[]])[]}>;
 
 function ok(value:unknown):asserts value {if(!value)invalid("offer program");}
 function checkCases(p:Record<string,unknown>){
@@ -42,10 +48,9 @@ function checkCases(p:Record<string,unknown>){
         case "draw":
           ok(op.length===3&&["source","target","each"].includes(text(op[1]))&&
             (op[1]==="each")===(p.target==="woundedSet"));
-          if(op[2]==="priceCount")ok(p.spend==="handSet");
-          else integer(op[2],1,8);
+          op[2]=paidAmount(op[2],p.spend==="handSet"?"variable":undefined,"priceCount",8);
           break;
-        case "heal":case "damage":ok(op.length===2&&p.target!=="woundedSet");integer(op[1],1,8);break;
+        case "heal":case "damage":ok(op.length===2&&p.target!=="woundedSet");op[1]=fixedAmount(op[1],8);break;
         case "distanceOne":ok(op.length===1&&guard==="hasDodge");break;
         case "discardViewed":ok(op.length===1&&p.response==="inspect"&&guard==="always");break;
         case "turnOver":ok(op.length===1&&p.target==="other"&&guard==="noReply");break;
@@ -74,8 +79,10 @@ function checkCases(p:Record<string,unknown>){
 }
 export function compileOffers(input:unknown):readonly Offer[]{
   plainData(input);
+  // Lower only a private copy. Source tuples retain their original references.
+  const plans:unknown[]=JSON.parse(JSON.stringify(list(input,256)));
   const ids=new Set<number>(),keys=new Set<string>(),routes=new Set<string>();
-  for(const row of list(input,256)){
+  for(const row of plans){
     const p=object(row,"alternative caption cases id key limit response spend target title versionKey when");
     const id=integer(p.id,900001,999999),k=text(p.key),v=text(p.versionKey);
     ok(/^msgs-[1-9]\d*-[a-z0-9-]+$/.test(v)&&k.startsWith(v+"/")&&/^sk-[1-9]\d*$/.test(k.slice(v.length+1)));
@@ -95,7 +102,7 @@ export function compileOffers(input:unknown):readonly Offer[]{
     ok(!!p.alternative===(p.response==="equipment"||p.response==="otherFamily"));
     checkCases(p);
   }
-  return freezeData(JSON.parse(JSON.stringify(input)));
+  return freezeData(plans as Offer[]);
 }
 
 export function offerOperations(a:Offer){

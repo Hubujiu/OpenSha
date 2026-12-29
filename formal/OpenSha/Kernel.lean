@@ -377,7 +377,8 @@ def Extends (s : Frame) (e : Entry) :=
   e.next.book = s.book ∧ (s.turn = e.next.turn →
     (∀ f ∈ s.flags, f.startsWith "rule#" = true → f ∈ e.next.flags) ∧
     (e.action.kind = 1 → e.action.name.startsWith "rule#" = true → e.action.name ∈ e.next.flags) ∧
-    ∀ m ∈ s.ruleMarks, m ∈ e.next.ruleMarks) ∧ useLedger s e.next e.action = true
+    ∀ m ∈ s.ruleMarks, m ∈ e.next.ruleMarks) ∧ useLedger s e.next e.action = true ∧
+  Ruleset.MarkLedger.check s.book s.people.length s.ruleMarks e.next.ruleMarks e.next.journal = true
 
 instance (s : Frame) (e : Entry) : Decidable (Extends s e) := by
   unfold Extends; infer_instance

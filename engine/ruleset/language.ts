@@ -39,6 +39,8 @@ export type Rule = {
   requireAll:readonly Guard[];
   replace:Edit | null;
   body:Program;
+  /** Omitted for turn-local marks, including all older packs. */
+  markScope?:"match";
 };
 export type Library = readonly Rule[];
 export type Caption = { id:number; title:string; description:string };

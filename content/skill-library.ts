@@ -32,29 +32,17 @@ export const builtinSkillLibrary = {
               },
               "id": 1,
               "body": {
-                "ask": {
-                  "yes": {
-                    "batch": {
-                      "items": [
-                        {
-                          "act": {
-                            "effect": "announce"
-                          }
-                        },
-                        {
-                          "act": {
-                            "effect": {
-                              "draw": {
-                                "who": "owner",
-                                "n": 1
-                              }
-                            }
-                          }
+                "invoke": {
+                  "body": {
+                    "act": {
+                      "effect": {
+                        "draw": {
+                          "who": "owner",
+                          "n": 1
                         }
-                      ]
+                      }
                     }
-                  },
-                  "no": "skip"
+                  }
                 }
               },
               "bindTo": {
@@ -101,29 +89,17 @@ export const builtinSkillLibrary = {
               },
               "id": 2,
               "body": {
-                "ask": {
-                  "yes": {
-                    "batch": {
-                      "items": [
-                        {
-                          "act": {
-                            "effect": "announce"
-                          }
-                        },
-                        {
-                          "act": {
-                            "effect": {
-                              "draw": {
-                                "who": "owner",
-                                "n": 1
-                              }
-                            }
-                          }
+                "invoke": {
+                  "body": {
+                    "act": {
+                      "effect": {
+                        "draw": {
+                          "who": "owner",
+                          "n": 1
                         }
-                      ]
+                      }
                     }
-                  },
-                  "no": "skip"
+                  }
                 }
               },
               "bindTo": {
@@ -165,29 +141,17 @@ export const builtinSkillLibrary = {
               },
               "id": 3,
               "body": {
-                "ask": {
-                  "yes": {
-                    "batch": {
-                      "items": [
-                        {
-                          "act": {
-                            "effect": "announce"
-                          }
-                        },
-                        {
-                          "act": {
-                            "effect": {
-                              "draw": {
-                                "who": "owner",
-                                "n": 1
-                              }
-                            }
-                          }
+                "invoke": {
+                  "body": {
+                    "act": {
+                      "effect": {
+                        "draw": {
+                          "who": "owner",
+                          "n": 1
                         }
-                      ]
+                      }
                     }
-                  },
-                  "no": "skip"
+                  }
                 }
               },
               "bindTo": {
@@ -229,29 +193,17 @@ export const builtinSkillLibrary = {
               },
               "id": 4,
               "body": {
-                "ask": {
-                  "yes": {
-                    "batch": {
-                      "items": [
-                        {
-                          "act": {
-                            "effect": "announce"
-                          }
-                        },
-                        {
-                          "act": {
-                            "effect": {
-                              "draw": {
-                                "who": "owner",
-                                "n": 2
-                              }
-                            }
-                          }
+                "invoke": {
+                  "body": {
+                    "act": {
+                      "effect": {
+                        "draw": {
+                          "who": "owner",
+                          "n": 2
                         }
-                      ]
+                      }
                     }
-                  },
-                  "no": "skip"
+                  }
                 }
               },
               "bindTo": {
@@ -293,28 +245,16 @@ export const builtinSkillLibrary = {
               },
               "id": 6,
               "body": {
-                "ask": {
-                  "yes": {
-                    "batch": {
-                      "items": [
-                        {
-                          "act": {
-                            "effect": "announce"
-                          }
-                        },
-                        {
-                          "act": {
-                            "effect": {
-                              "mark": {
-                                "n": 6
-                              }
-                            }
-                          }
+                "invoke": {
+                  "body": {
+                    "act": {
+                      "effect": {
+                        "mark": {
+                          "n": 6
                         }
-                      ]
+                      }
                     }
-                  },
-                  "no": "skip"
+                  }
                 }
               },
               "bindTo": {

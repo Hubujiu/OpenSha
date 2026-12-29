@@ -1,6 +1,8 @@
 import {compileRecord} from "./records.ts";
 import type {RecordChoice} from "./records.ts";
 import {freezeData,integer,invalid,list,object,plainData,text} from "./data.ts";
+import {eventDraw,fixedAmount,handGoal} from "./quantities.ts";
+import type {EventBase,HandStat,PaidCards,Quantity} from "./quantities.ts";
 import type {Suit} from "../cards.ts";
 
 const timing=["prepare","replaceDraw","injured","judged","beforeEvasion","targeted","end","recorded"] as const;
@@ -43,6 +45,15 @@ export type EventProgram=Readonly<{
   preference?:number;body:EventBody;
   title?:string;witness?:string;repeat?:"point";
 }>;
+type EventSourceBody=readonly EventSourceOp[];
+type Recipient=Subject|"recipient";
+type EventSourceOp=Exclude<EventInstruction,readonly ["choose"|"judge"|"drawTo"|"ifHandBelow",...unknown[]]>
+  | readonly ["choose",Subject,string,Selection,string,EventSourceBody,EventSourceBody]
+  | readonly ["judge",readonly Suit[],EventSourceBody,EventSourceBody]
+  | readonly ["draw",Recipient,Exclude<Quantity<EventBase|PaidCards>,number>]
+  | readonly ["drawTo",Recipient,"maxHp"|"hp"|HandStat,Quantity]
+  | readonly ["ifHandBelow",Recipient,"hp"|"maxHp"|Quantity<HandStat>,EventSourceBody];
+export type EventSource=Omit<EventProgram,"body">&Readonly<{body:EventSourceBody}>;
 export type CompiledEvent=EventProgram & Readonly<{
   blocks:readonly EventBody[];
   record?:RecordChoice;
@@ -114,7 +125,9 @@ function read(input:unknown,s:Scope,budget:Limit,depth=0):EventBody{
   if(depth>8)invalid("event depth");
   const ops=list(input,64);
   const body:EventInstruction[]=[];
-  let paid=false,claimed=false;
+  // Payment belongs only to this branch. Choices and judgement children
+  // enter read() with a fresh price scope, even when a parent already paid.
+  let paid:number|undefined,claimed=false;
   for(const [index,item] of ops.entries()){
     if(--budget.left<0)invalid("event node budget");
     const a=list(item,7),op=text(a[0]);
@@ -186,6 +199,10 @@ function read(input:unknown,s:Scope,budget:Limit,depth=0):EventBody{
         budget.bonus=edit;body.push(edit);break;
       }
       case "draw":{
+        if(a.length===3&&typeof a[2]==="object"){
+          body.push([op,bound(a[1]),...eventDraw(a[2],s.point,paid)]);
+          break;
+        }
         width(4);
         const n=a[2]==="normal"&&s.point==="replaceDraw"?"normal":
           a[2]==="amount"&&s.point==="injured"?"amount":integer(a[2],0,32);
@@ -194,15 +211,17 @@ function read(input:unknown,s:Scope,budget:Limit,depth=0):EventBody{
       case "drawTo":{
         width(4);
         if(s.point!=="injured"||s.judging||!last)invalid("draw-to continuation");
-        body.push([op,bound(a[1]),member(a[2],["maxHp","hp"]),integer(a[3],1,32)]);break;
+        const subject=bound(a[1]),goal=handGoal(a[2],subject);
+        if(typeof goal==="number")invalid("draw-to stat");
+        body.push([op,subject,goal,fixedAmount(a[3],32)]);break;
       }
       case "ifHandBelow":{
         width(4);
         if(!last||s.point!=="injured"||s.judging)invalid("conditional continuation");
-        const goal=a[2]==="hp"||a[2]==="maxHp"?a[2]:integer(a[2],1,255);
+        const subject=bound(a[1]),goal=handGoal(a[2],subject);
         const yes=read(a[3],s,budget,depth+1);
         if(!yes.length)invalid("empty condition");
-        body.push([op,bound(a[1]),goal,yes]);break;
+        body.push([op,subject,goal,yes]);break;
       }
       case "damage":
         width(5);body.push([op,who(a[1]),who(a[2]),integer(a[3],1,32),member(a[4],["normal","fire","thunder"])]);break;
@@ -233,7 +252,8 @@ function read(input:unknown,s:Scope,budget:Limit,depth=0):EventBody{
         const target=who(a[1]),mode=member(a[2],["single","batch"]);
         if(paid || target!==s.chooser || !s.select || !(s.select[0]==="cardSeat" ||
             s.select[0]==="price" && (mode==="batch" || s.select[2]===1)))invalid("payment binding");
-        paid=true;body.push([op,target,mode]);break;
+        paid=s.select[0]==="price"?s.select[2]:1;
+        body.push([op,target,mode]);break;
       }
       case "resolveStrike":
         width(2);if(s.point!=="beforeEvasion" || !last)invalid("attack continuation");

@@ -71,10 +71,14 @@ test("library modifiers alone cannot claim the production use-counter version",(
   const checked=productionCatalog.heroes.find(h=>h.versionKey===key).skills[0];
   assert.deepEqual(checked.programs.map(p=>p.executable.id),[134081,134082,134083,134084,400001]);
   assert.throws(()=>admitSkillLibrary(JSON.stringify(wuSkillLibrary)));
+  const rules=rows=>rows.find(p=>p.kind==="library").data.skills[0].rules;
+  const range=rows=>rules(rows).find(r=>r.forCards).forCards;
   for(const edit of [rows=>rows.shift(),rows=>rows.pop(),rows=>rows.reverse(),
-    rows=>rows.at(-1).data.body[0][1]=3,rows=>rows[0].data.skills[0].rules[3].replace.add.n=3]){
+    rows=>rows.at(-1).data.body[0][1]=3,rows=>rules(rows).find(r=>r.id===134084).replace.add.n=3,
+    rows=>range(rows).cases.reverse(),rows=>range(rows).cases.pop(),
+    rows=>range(rows).cases[1].name="闪",rows=>range(rows).rule.replace.fix.n=0]){
     const data=JSON.parse(catalogSource);
     edit(data.heroes.find(h=>h.versionKey===key).skills[0].programs);
-    assert.throws(()=>admitCatalog(JSON.stringify(data)),/altered/);
+    assert.throws(()=>admitCatalog(JSON.stringify(data)),/altered/,String(edit));
   }
 });

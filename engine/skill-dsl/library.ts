@@ -1,7 +1,9 @@
 import type { Caption, Pack, Rule } from "../ruleset/language.ts";
 import { readPack, programId } from "../ruleset/pack.ts";
 import { ruleCapabilities } from "../atomic/registry.ts";
-import { compileProgram } from "./compiler.ts";
+import {expandMission} from "./missions.ts";
+import {expandTemplates} from "./templates.ts";
+import { libraryCompiler } from "./compiler.ts";
 import { compilerLimits as limits } from "./language.ts";
 import { freezeData, integer, invalid, list, object, text } from "./data.ts";
 
@@ -33,6 +35,7 @@ function matchesOwner(binding:unknown,versionKey:string,runtimeName:string,skill
 
 export function compileSkillLibrary(source:string):CompiledLibrary {
   if (typeof source!=="string" || source.length>limits.sourceBytes) invalid("source size");
+  const compileProgram=libraryCompiler();
   const input=object(JSON.parse(source),"heroes version");
   if (input.version!==2) invalid("schema version");
   const heroes:CompiledHero[]=[],rules:Rule[]=[],labels:Caption[]=[];
@@ -44,14 +47,19 @@ export function compileSkillLibrary(source:string):CompiledLibrary {
     versions.add(versionKey);
     const compiledSkills:CompiledSkill[]=[];
     for (const item of list(hero.skills,128)) {
-      const s=object(item,"key rules source title"),key=text(s.key,80),title=text(s.title,80);
+      const mission=Object.hasOwn(object(item),"mission");
+      const s=object(item,mission?"key mission rules source title":"key rules source title"),key=text(s.key,80),title=text(s.title,80);
       if (skills.has(key)) invalid("duplicate skill key");
       skills.add(key);
-      const reference=sourceReference(s.source),rows=list(s.rules,limits.rules);
+      const reference=sourceReference(s.source);
+      const rows=expandTemplates(list(s.rules,limits.rules));
+      if(mission)rows.push(...expandMission(key,s.mission));
       if (!rows.length) invalid("skill has no executable rules");
       const ruleIds:number[]=[],capabilities=new Set<string>();
       for (const row of rows) {
-        const r=object(row,"bindTo body id order point replace requireAll");
+        const scoped=Object.hasOwn(object(row),"markScope");
+        const r=object(row,scoped?"bindTo body id markScope order point replace requireAll":
+          "bindTo body id order point replace requireAll");
         const id=integer(r.id,1,2147483647),point=text(r.point,87);
         if (!matchesOwner(r.bindTo,versionKey,runtimeName,key)) invalid("foreign skill binding");
         const body=compileProgram(r.body,{id,point,replace:r.replace as Rule["replace"]});

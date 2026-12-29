@@ -6,7 +6,8 @@ namespace OpenSha.Kernel
 def freshChoices (s : Frame) : Bool :=
   s.phaseWindow == ({} : PhaseWindow) && s.refund == ({} : RefundWindow) && s.counterWindow == CounterWindow.empty &&
   s.pilot.stockWindow == ({} : Pilot).stockWindow && s.pilot.delayWindow == ({} : Pilot).delayWindow &&
-  s.pilot.judgment == ({} : Pilot).judgment && s.pilot.suitWindow == ({} : Pilot).suitWindow
+  s.pilot.judgment == ({} : Pilot).judgment && s.pilot.suitWindow == ({} : Pilot).suitWindow &&
+  s.ruleMarks.isEmpty
 
 def opening (s : Frame) : Bool :=
   s.check && (s.revision == 0) && (s.prompt == 1) && (s.actor == s.first) &&
@@ -26,6 +27,10 @@ theorem opening_iff (s : Frame) : opening s = true ↔
     s.draw = List.range 162 ∧ s.phase = 0 ∧ s.turn = 0 ∧ s.result = 0 ∧
     s.usage = Usage.fresh ∧ s.modes = [] ∧ s.bonuses = 0 ∧ s.transfers = [] ∧ freshChoices s = true := by
   simp only [opening, Frame.check_iff, Deck.pack_size, List.isEmpty_iff, Bool.and_eq_true, beq_iff_eq, and_assoc]
+
+theorem opening_unmarked {s : Frame} (ok : opening s = true) : s.ruleMarks = [] := by
+  simp only [opening, freshChoices, Bool.and_eq_true, List.isEmpty_iff] at ok
+  exact ok.2.2
 
 theorem validate_iff (s : Frame) (es : List Entry) (t : Frame) :
     validate s es = some t ↔ opening s = true ∧ replay s es = some t ∧ t.result ≠ 0 := by

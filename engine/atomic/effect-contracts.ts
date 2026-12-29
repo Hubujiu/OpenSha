@@ -87,7 +87,7 @@ const table:Table={
   duel:command("duel","response"),
   eventTurnOver:command("turnOver","status",regularEvents.filter(a=>a.closing?.flip)),
 
-  start:scheduler("Start an ordinary or queued extra turn for the bound seat."),
+  start:scheduler("Start an ordinary or queued extra turn for the bound seat and retain only match-scoped rule marks.","retainMark"),
   next:scheduler("Drain extra turns before advancing the normal anchor."),
   phase:scheduler("Consume one phase tick even for a dead or skipped actor.","skipPhase"),
   skip:scheduler("Record a pending phase skip before resuming the phase clock.","skipPhase"),
@@ -95,7 +95,7 @@ const table:Table={
   phaseHooks:scheduler("Resume the next subscription at the original turn, phase and actor."),
   resume:scheduler("Recompute the live play prompt or outstanding discard obligation."),
 
-  bus:host("event","Use a registered key and preserve event, nested returns and exactly one output.","ask","signal","mark"),
+  bus:host("event","Use a registered key and preserve event, nested returns and exactly one output.","ask","signal","mark","retainMark"),
   time:host("event","Publish the bound use timing, preserving target identity and subscriptions."),
   closeDrink:host("status","Fizzle only a still pending drink."),
   targetCheck:host("card","A failed target query cancels only the matching use."),

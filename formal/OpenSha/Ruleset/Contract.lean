@@ -67,6 +67,13 @@ def Program.ownsMarks (id : Nat) : Program → Bool
   | .seq x y | .branch _ x y | .ask x y => x.ownsMarks id && y.ownsMarks id
   | _ => true
 
+/-- A persistent marker must have an actual writing arm in its own
+    program. Structural admission does not require that arm to be taken. -/
+def Program.writesMark (id : Nat) : Program → Bool
+  | .act (.mark n) => n == id
+  | .seq x y | .branch _ x y | .ask x y => x.writesMark id || y.writesMark id
+  | _ => false
+
 def Program.depth : Program → Nat
   | .skip | .act _ => 1
   | .seq x y | .branch _ x y | .ask x y => 1 + max x.depth y.depth
@@ -91,6 +98,7 @@ def Rule.ok (r : Rule) : Bool :=
   -65535 ≤ r.order.priority && r.order.priority ≤ 65535 &&
   r.bindTo.ok r.order.layer && r.requireAll.length ≤ 32 && r.requireAll.all Guard.ok &&
   (!["@handLimit","@ignoredHand","@discardable"].contains r.point || r.requireAll.all stableLimit) &&
+  (r.markScope?.isNone || (r.replace.isNone && r.body.writesMark r.id)) &&
   match r.replace with
   | some edit => queries.contains r.point && !r.order.later && edit.ok r.point && decide (r.body = .skip)
   | none =>
@@ -140,16 +148,16 @@ def drawOptional (n : Nat) : Program :=
 
 /-- Standard rules use exactly the same public language as added content. -/
 def standard : Pack := ⟨1,[
-  ⟨1,"end",.general "貂蝉",⟨0,0,false⟩,[.isActor .owner],none,drawOptional 1⟩,
-  ⟨2,"使用时",.general "黄月英",⟨0,0,false⟩,[.isActor .owner,.family "锦囊"],none,drawOptional 1⟩,
-  ⟨3,"失去最后手牌后",.general "陆逊",⟨0,0,false⟩,[.isActor .owner],none,drawOptional 1⟩,
-  ⟨4,"离开装备区后",.general "孙尚香",⟨0,0,false⟩,[.isActor .owner],none,drawOptional 2⟩,
-  ⟨5,"卡牌效果",.card "无中生有",⟨2,0,false⟩,[],none,.act (.draw .owner 2)⟩,
+  ⟨1,"end",.general "貂蝉",⟨0,0,false⟩,[.isActor .owner],none,drawOptional 1,none⟩,
+  ⟨2,"使用时",.general "黄月英",⟨0,0,false⟩,[.isActor .owner,.family "锦囊"],none,drawOptional 1,none⟩,
+  ⟨3,"失去最后手牌后",.general "陆逊",⟨0,0,false⟩,[.isActor .owner],none,drawOptional 1,none⟩,
+  ⟨4,"离开装备区后",.general "孙尚香",⟨0,0,false⟩,[.isActor .owner],none,drawOptional 2,none⟩,
+  ⟨5,"卡牌效果",.card "无中生有",⟨2,0,false⟩,[],none,.act (.draw .owner 2),none⟩,
   ⟨6,"draw",.general "周瑜",⟨0,0,false⟩,[.isActor .owner],none,
-    .ask (.seq (.act .announce) (.act (.mark 6))) .skip⟩,
-  ⟨7,"@drawCount",.general "周瑜",⟨0,0,false⟩,[.isActor .owner,.marked 6],some (.add 1),.skip⟩,
-  ⟨8,"@distance",.general "马超",⟨0,0,false⟩,[.isActor .owner],some (.add (-1)),.skip⟩,
-  ⟨9,"@unlimitedUse",.skill "咆哮",⟨0,0,false⟩,[.isActor .owner,.isCard "杀"],some (.set 1),.skip⟩],
+    .ask (.seq (.act .announce) (.act (.mark 6))) .skip,none⟩,
+  ⟨7,"@drawCount",.general "周瑜",⟨0,0,false⟩,[.isActor .owner,.marked 6],some (.add 1),.skip,none⟩,
+  ⟨8,"@distance",.general "马超",⟨0,0,false⟩,[.isActor .owner],some (.add (-1)),.skip,none⟩,
+  ⟨9,"@unlimitedUse",.skill "咆哮",⟨0,0,false⟩,[.isActor .owner,.isCard "杀"],some (.set 1),.skip,none⟩],
   [⟨1,"闭月","结束阶段可以摸一张牌。"⟩,⟨2,"集智","使用普通锦囊时可以摸一张牌。"⟩,
    ⟨3,"连营","失去最后的手牌后可以摸一张牌。"⟩,⟨4,"枭姬","失去装备区的牌后可以摸两张牌。"⟩,
    ⟨5,"无中生有","摸两张牌。"⟩,⟨6,"英姿","摸牌阶段可以多摸一张牌。"⟩,

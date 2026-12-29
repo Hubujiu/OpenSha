@@ -295,6 +295,7 @@
 | `turn.extra` | `extraTurn` | 额外回合 | 是 | extraTurn | 0 | — | turn.extra |
 | `card.takeJudgement` | `takeJudgement` | 获得本次判定牌 | 是 | gain | 0 | — | — |
 | `mark.write` | `mark` | 本回合标记 | 否 | — | 5 | — | mark.write |
+| `mark.persist` | `retainMark` | 本回合标记 | 否 | — | 0 | — | — |
 | `event.announce` | `announce` | 发布技能事件 | 否 | logSkill | 103 | — | — |
 | `event.signal` | `signal` | 自定义信号 | 是 | — | 0 | — | — |
 | `choice.request` | `ask` | 持有者确认 | 是 | — | 71 | — | choice.request |

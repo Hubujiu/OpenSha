@@ -1,3 +1,4 @@
+import {matchMarks} from "./ruleset/marks.ts";
 import { enqueueEffects, peekEffect, popEffect } from "./atomic/stack.ts";
 import {hostStatus} from "./atomic/status-boundaries.ts";
 import {requireResult} from "./atomic/projection.ts";
@@ -100,7 +101,7 @@ function begin(g: Game, seat: Seat, extra = false) {
   g.turn = turn(seat, g.turn.number + 1, g.turn.round || 1);
   delete g.discardBatch;
   g.turn.extra = extra;
-  g.ruleMarks = [];
+  g.ruleMarks = matchMarks(g.rules.rules,g.ruleMarks);
   if (extra) g.turn.anchor = anchor;
   emit(g, { type: "turn", actor: seat });
   if(p.general?.versionKey)stagedPhase(g,p,"start");

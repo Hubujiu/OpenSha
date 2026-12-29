@@ -1,4 +1,6 @@
 import {freezeData,integer,invalid,list,object,plainData,text} from "./data.ts";
+import {fixedAmount,paidAmount} from "./quantities.ts";
+import type {PaidCards,PriceCount,Quantity} from "./quantities.ts";
 
 export type Participant="owner"|"target"|"second";
 export type Amount=number|"selected";
@@ -23,7 +25,14 @@ export type ActionProgram=Readonly<{
   ai:Readonly<{score:number;need:"always"|"hostile"|"ally"|"surplusHp"|"storage";preference:number}>;
 }>;
 
-type ProgramScope={targets:number;hasCost:boolean;suit:boolean;card?:Participant;revealed?:boolean;budget:number};
+type ActionSourceOp=Exclude<Instruction,readonly ["draw"|"heal"|"loseHp"|"damage"|"progress"|"differentSuit",...unknown[]]>
+  | readonly ["draw"|"heal"|"loseHp",Participant,"selected"|Quantity<PaidCards>]
+  | readonly ["damage",Participant,Participant,Quantity<PaidCards>,"normal"|"fire"|"thunder"]
+  | readonly ["progress",readonly string[],readonly ActionSourceOp[]]
+  | readonly ["differentSuit",Participant,readonly ActionSourceOp[]];
+export type ActionSource=Omit<ActionProgram,"body">&Readonly<{body:readonly ActionSourceOp[]}>;
+
+type ProgramScope={targets:number;paid?:PriceCount;suit:boolean;card?:Participant;revealed?:boolean;budget:number};
 
 function oneOf<T extends string>(input:unknown,options:readonly T[]):T{
   if(typeof input!=="string" || !(options as readonly string[]).includes(input))invalid("expected "+options.join("|"));
@@ -61,7 +70,7 @@ function readBody(value:unknown,s:ProgramScope,nesting=0):readonly Instruction[]
     switch(op){
       case "draw":case "heal":case "loseHp":{
         width(3);
-        const n=args[2]==="selected"&&s.hasCost?"selected":integer(args[2],1,32);
+        const n=paidAmount(args[2],s.paid,"selected",32);
         result.push([op,who(args[1],s),n]);break;
       }
       case "duel":{
@@ -71,17 +80,17 @@ function readBody(value:unknown,s:ProgramScope,nesting=0):readonly Instruction[]
         result.push([op,from,to]);break;
       }
       case "damage":
-        width(5);result.push([op,who(args[1],s),who(args[2],s),integer(args[3],1,32),
+        width(5);result.push([op,who(args[1],s),who(args[2],s),fixedAmount(args[3],32,s.paid),
           oneOf(args[4],["normal","fire","thunder"] as const)]);break;
       case "progress":{
         width(3);
         const marks=list(args[1],16).map(v=>text(v,48));
-        if(!s.hasCost || !marks.length || new Set(marks).size!==marks.length || i!==rows.length-1)invalid("progress scope");
+        if(!s.paid || !marks.length || new Set(marks).size!==marks.length || i!==rows.length-1)invalid("progress scope");
         result.push([op,marks,nested(args[2])]);break;
       }
       case "chooseSuit":
         width(3);
-        if(nesting || s.suit || i!==0 || i+1===rows.length || s.hasCost || args[1]!=="target")invalid("suit choice");
+        if(nesting || s.suit || i!==0 || i+1===rows.length || s.paid || args[1]!=="target")invalid("suit choice");
         s.suit=true;result.push([op,who(args[1],s),text(args[2],48)]);break;
       case "sampleHand":
         width(2);
@@ -137,7 +146,8 @@ export function compileActions(input:unknown):readonly ActionProgram[]{
         (cards.pay==="store" && (min!==1 || cards.max!==1 || cards.from!=="hand" || targets.count!==1 || !targets.freeTreasure)))
       invalid("selection and payment contract");
     const ai=object(x.ai,"need preference score");
-    const body=readBody(x.body,{targets:targets.count,hasCost:min>0,suit:false,budget:128});
+    const paid=min===0?undefined:cards.max===min?min:"variable";
+    const body=readBody(x.body,{targets:targets.count,paid,suit:false,budget:128});
     if(!body.length && cards.pay==="none")invalid("empty action");
     if(body[0]?.[0]==="chooseSuit" && (!targets.other || targets.count!==1 || !x.minHand ||
       body[1]?.[0]!=="sampleHand" || body[1][1]!=="owner" ||
