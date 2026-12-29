@@ -353,11 +353,86 @@ test('whole-rule components close the review ledger without manufacturing bindin
   const files=documents(m);
   const rows=files['versions.jsonl'].trim().split('\n').map(line=>JSON.parse(line));
   const reviewed=rows.filter(r=>r.wholeRule);
-  assert.equal(reviewed.length,215);
+  assert.equal(reviewed.length,263);
   assert(rows.every(v=>v.rules.length||v.expression||v.review?.parts.some(p=>p.suggested.length)||
     v.wholeRule?.boundary||v.status==='source-unavailable'));
   assert(reviewed.every(v=>v.status==='unbound'&&!v.rules.length));
   const judgement=lookup(m,'route','天妒').find(v=>v.wholeRule);
   assert(judgement.atomRoutes.some(a=>a.id==='card.takeJudgement'));
   assert(reviewed.some(v=>v.name==='八阵'&&!v.wholeRule.components.length));
+});
+
+test('expanded routes include program atoms even when absent from material suggestions',async()=>{
+  const {versionRoutes,routeAtoms}=await import('./routes.mjs');
+  const {versions,atoms}=versionRoutes(m);
+  const registered=new Set(atoms.map(a=>a.id));
+  const sources=new Map(materials.rows.map(r=>[r.id,r]));
+  for(const v of versions){
+    const selected=routeAtoms(v);
+    for(const id of selected)assert(registered.has(id),id);
+    for(const rule of v.rules){
+      for(const a of rule.atoms)assert(selected.has(a.atom),a.atom);
+      if(v.status==='offline'){
+        const original=sources.get(v.id).reviewedProgram.rules.find(r=>r.id===rule.id);
+        assert.equal(rule.programKind,original.kind);
+      }
+    }
+  }
+  const feedback=lookup(m,'route','反馈').find(v=>v.binding?.key==='反馈');
+  assert(feedback.atomRoutes.some(a=>a.id==='choice.offer'));
+  const challenge=lookup(m,'route','强袭').find(v=>v.rules.some(r=>r.id===501059));
+  assert(challenge.atomRoutes.some(a=>a.id==='filter.afterCostRange'));
+  assert(challenge.handlers.some(h=>h.kind==='damage'));
+});
+
+test('factory callbacks and offline references survive the version export',async()=>{
+  const {versionRoutes}=await import('./routes.mjs');
+  const {versions,atoms,handlers}=versionRoutes(m);
+  for(const e of handlers){
+    for(const [index,s] of e.shapes.entries()){
+      for(const [producer,payload] of s.sites.factory){
+        assert.equal(e.payloads[producer][payload].shapeIndex,index);
+      }
+    }
+  }
+  const claim=handlers.find(e=>e.kind==='claim');
+  assert.equal(claim.payloads[0][2].stage,'reclaim');
+  for(const v of versions.filter(v=>v.status==='offline')){
+    for(const r of v.rules)for(const {atom} of r.atoms){
+      assert(atoms.find(a=>a.id===atom).offlineReferences.some(ref=>
+        ref.version===v.id&&ref.id===r.id&&ref.key===r.key));
+    }
+  }
+  const draw=atoms.find(a=>a.id==='hand.drawDeficit');
+  assert(!draw.references.length&&draw.offlineReferences.some(r=>r.id===302152));
+});
+
+test('shared program references stay on the actual source or granted stage',async()=>{
+  const {versionRoutes}=await import('./routes.mjs');
+  const {programs,atoms}=versionRoutes(m);
+  const scoped=programs.filter(r=>r.scope);
+  assert.equal(scoped.length,6);
+  for(const r of scoped){
+    assert.deepEqual(r.atoms.map(a=>a.atom),r.scope.ownAtoms);
+    if(r.scope.role==='grant')assert.equal(r.requiresSpent,r.scope.sourceKey);
+    else for(const a of r.scope.grantOnly){
+      assert(!atoms.find(o=>o.id===a).references.some(([key,id])=>key===r.key&&id===r.id));
+    }
+  }
+  const qingce=lookup(m,'route','清侧').find(v=>v.binding?.scope==='derived');
+  assert(qingce.rules[0].scope.hostEffects.includes('take'));
+  assert(qingce.handlers.some(h=>h.kind==='take'));
+});
+
+test('training references and clause evidence remain separate from product admission',async()=>{
+  const {versionRoutes}=await import('./routes.mjs');
+  const {versions}=versionRoutes(m);
+  assert.equal(versions.filter(v=>v.training).length,15);
+  const armor=versions.find(v=>v.name==='八阵'&&v.training);
+  assert.equal(armor.training[0].handler,'item');
+  assert.equal(armor.status,'unbound');
+  const proposed=(v,id)=>v.review.parts.some(p=>p.suggested.includes(id));
+  assert(versions.some(v=>v.name==='强袭'&&proposed(v,'health.damage')));
+  assert(!versions.some(v=>v.name==='武库'&&proposed(v,'mark.write')));
+  assert(versions.filter(v=>v.review).every(v=>v.review.basis==='revision'));
 });

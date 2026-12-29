@@ -1,3 +1,4 @@
+import {reviseSuggestions} from './clause-facts.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {digest} from './build.mjs';
@@ -85,6 +86,7 @@ export function clauseReviews(materials,operations,data=snapshot()){
           if(item!==-14)review.push(concerns[-1-item]);
         }
       }
+      reviseSuggestions(r,position,suggested,withheld);
       const unmapped=tags.filter(t=>!contracts.get(t).contracts.some(([id])=>suggested.includes(id)));
       if(!suggested.length&&!review.length)review.push('证据不足');
       return {position,suggested,unmapped,review,...(withheld.length?{withheld}:{})};
@@ -135,8 +137,7 @@ export function expressionPlan(e,programs){
 export function componentReviews(versions,operations){
   const rows=readFileSync(new URL('./manual-components.jsonl',import.meta.url),'utf8')
     .trimEnd().split('\n').map(line=>JSON.parse(line));
-  const pending=index(versions.filter(v=>v.review&&!v.rules.length&&!v.expression&&
-    !v.review.parts.some(p=>p.suggested.length)),v=>v.id,'whole-rule review');
+  const pending=index(versions.filter(v=>v.review&&!v.rules.length&&!v.expression),v=>v.id,'whole-rule review');
   const byText=index(rows,r=>r.fingerprint,'reviewed fingerprint');
   for(const r of byText.values()){
     assert(r.boundary.trim()&&r.versions.length&&r.components.length===new Set(r.components).size,r.fingerprint);
@@ -148,6 +149,6 @@ export function componentReviews(versions,operations){
       pending.delete(id);
     }
   }
-  assert.equal(pending.size,0,'Missing whole-rule reviews');
+  for(const v of pending.values())assert(v.review.parts.some(p=>p.suggested.length),'Missing whole-rule review '+v.id);
   return rows;
 }

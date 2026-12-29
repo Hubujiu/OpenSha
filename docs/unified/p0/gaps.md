@@ -12,6 +12,12 @@
 2. rules 按技能键与规则编号定位。dispatcher 是执行入口，continuations 是后续入口。atoms.effects 仅列本规则后端与原子后端的交集。context 单列宿主上下文。离线程序没有已安装入口。
 3. 按 kind 查 [结构与分发位置](handlers.jsonl)。unique 为唯一结构，branches 记录规则限定的结构、字段和值。skillSites 首项是结构 ID，后续为技能级构造位置下标。unresolvedShape 表示无法按规则确定结构，不能把同类结构全部视作命中。
 
+4. handlers 中的 sites.direct 引用 producers 下标。sites.factory 的两个下标依次定位生产者与该生产者的 payloads 实参，保留实际回调位置。branches 与 parameters 保留结构分支、参数及技能归属。原子路径另用 offlineReferences 反查离线程序，不纳入已安装引用。
+
+5. 共享编号按技能键拆分来源与衍生阶段。scope.hostEffects 是宿主直接调用，requiresSpent 指向须已发动的授予来源。inline 为没有直接入队效果时的同步结果。
+
+6. training 按正文指纹标出 15 个版本的训练模式参考。只供对照原生处理函数与边界，不作为正式规则。
+
 ## 已审核来源表达式
 
 有 119 个版本按正文指纹保留结构化表达式。expression.operands 记录时机、区域、数量和方向等参数，links 给出主要动作对应的原子和本版本规则编号。其中 40 个有对应程序。空编号表示只有需求，不能沿用同名技能的入口。表达式优先于模型候选。
@@ -22,11 +28,11 @@
 
 按 review.parts 的 position 查分句。suggested 是本句标签范围内的契约候选。对费用、触发方向、次数等另核对分句标签，证据不足的建议记入 withheld，不作为候选。按候选 ID 查 [原子路径](atom-routes.jsonl)，native 仅列直接后端，references 以技能键与规则编号指向 [已安装规则](rule-routes.jsonl)。规则的上下文和后续入口可能由多个操作共享。只有版本自身的 rules 可作为该版本程序证据。
 
-共有 3731 句有候选。另列 [待核分句](pending.jsonl) 4339 句，包含未选中对应操作的需求 unmapped 和模型提出的待核维度 review，也保留被拦下的建议，各类可重叠。无待核提示也不代表语义等价。共有 33 个版本正文相同、类型或分句证据不同且候选集不一致，标为 conflictingText。
+共有 3612 句有候选。另列 [待核分句](pending.jsonl) 4383 句，包含未选中对应操作的需求 unmapped 和模型提出的待核维度 review，也保留被拦下的建议，各类可重叠。无待核提示也不代表语义等价。共有 33 个版本正文相同、类型或分句证据不同且候选集不一致，标为 conflictingText。
 
 ## 整条规则补充核对
 
-[逐版说明](components.md)覆盖剩余 215 个无程序、无来源表达式且分句未选中候选的版本。其中 140 个识别出可复用的局部动作，75 个未识别到合适组件。wholeRule 记录局部候选与限制，不更改分句证据、能力登记或运行时。
+[逐版说明](components.md)覆盖 263 个无程序且无来源表达式的版本，含后来通过分句复核的条目。其中 181 个识别出可复用的局部动作，82 个未识别到合适组件。wholeRule 记录局部候选与限制，不更改分句证据、能力登记或运行时。
 
 ## 来源缺失
 

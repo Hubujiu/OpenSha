@@ -62,3 +62,9 @@ node tools/capability-map/index.mjs --tag turn.extra
 ## 镜像独立核验
 
 本轮使用[移动版武将图鉴镜像](https://msgs-atlas-768.xiaoyuliu599.chatgpt.site/)的静态 HTML 做交叉核验。用 `node tools/capability-map/mirror.mjs <本地页面路径>` 重新统计。工具仅读取内嵌 JSON，不执行页面代码，不请求图片和声音。页面 SHA-256 为 `5667916dab7725747df96f642b0707c1e4e41f4fcb8c25111cea3ff2d541007e`。768 个条目提供 2,015 个描述字段。按正文指纹与分句索引匹配 1,898 个版本，其中 1,871 个同时匹配署名及技能名。包含一个内容为「未知」的占位项。镜像无修订证明，不用于更改版本身份、历史归属或安装规则。
+
+## 执行边界
+
+`clause-facts.jsonl` 只保存按正文指纹汇总的受控分句事实。持有原始采集断点时，可将规范化正文按版本 ID 组成私有 JSON 对象，运行 `node tools/capability-map/clause-facts.mjs <私有文件> --check` 独立验证全部指纹、分句位置和事实快照。原始描述不进入仓库。主动致伤与受伤触发、布尔标志与资源计数、按点数检索与普通获得、检查花色与仅看牌分别核对。未满足筛选条件只表示缺少该候选的依据。
+
+`program-scope.mjs` 将三个共享编号分成六个运行入口。原子与规则互查时只计当前阶段，衍生条件由 requiresSpent 保留。按 `handlers.jsonl` 中 sites.factory 的两个下标寻找 payloads，可定位产生具体结构的回调。训练入口另见 training，整条技能的局部动作与限制见 [补充核对](../../docs/unified/p0/components.md)。
