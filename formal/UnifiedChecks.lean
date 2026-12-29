@@ -1,3 +1,4 @@
+import OpenSha.UnifiedTransfer
 import OpenSha.RefundBook
 import OpenSha.CounterReplay
 import OpenSha.StockReplay
@@ -908,13 +909,15 @@ def process (json : Json) : Except String Json := do
     let program ← compile 33 none (← json.getObjVal? "source")
     if program.nodes > 256 then throw "Expanded program too large"
     return accepted (toJson program)
-  | "lower" =>
+  | "lower" | "projection" =>
     let view ← json.getObjValAs? View "view"
     let event ← json.getObjValAs? Signal "event"
     let key ← json.getObjValAs? Key "key"
     let title ← json.getObjValAs? String "title"
     let operation ← json.getObjValAs? Operation "operation"
-    return accepted (UnifiedLowering.lower view event key title operation).json
+    let plan := UnifiedLowering.lower view event key title operation
+    if domain == "projection" then return accepted (toJson (UnifiedTransfer.project view plan))
+    return accepted plan.json
   | "quota" =>
     let book ← json.getObjValAs? Library "book"
     let view ← json.getObjValAs? View "view"

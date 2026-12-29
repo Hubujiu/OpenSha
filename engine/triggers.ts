@@ -1,3 +1,4 @@
+import {expectedResult,requireResult} from "./atomic/projection.ts";
 import { writeRuleMark } from "./atomic/apply.ts";
 import { lowerOperation } from "./atomic/lower.ts";
 import type { Effect, Game, Trace, Use } from "./model.ts";
@@ -12,7 +13,7 @@ export type BusFrame =
   | { op:"return"; key:Key }
   | { op:"eval"; event:Signal; key:Key; body:Program }
   | { op:"answer"; event:Signal; key:Key; yes:boolean; body:Program }
-  | { op:"output" };
+  | { op:"output"; expected?:View };
 
 const job = (frame:BusFrame):Effect => ({kind:"bus",frame});
 const push = (g:Game,frame:BusFrame) => g.stack.push(job(frame));
@@ -40,10 +41,25 @@ function primitive(g:Game,v:View,e:Signal,k:Key,o:Operation) {
     push(g,{op:"open",root:false,event:plan.event});
     return;
   }
+  const expected=expectedResult(v,e,k,o);
+  if(plan.kind==="effects"&&plan.steps.length){
+    if(plan.steps.length!==1)throw Error("Ambiguous primitive settlement");
+    push(g,expected?{op:"output",expected}:{op:"output"});
+    g.stack.push(plan.steps[0]);
+    return;
+  }
   push(g,{op:"output"});
-  if (plan.kind==="mark") {
-    writeRuleMark(g,plan.key);
-  } else for (let i=plan.steps.length-1;i>=0;i--) g.stack.push(plan.steps[i]);
+  if(plan.kind==="mark")writeRuleMark(g,plan.key);
+  if(expected)requireResult(expected,snapshot(g));
+}
+
+// Consume the postcondition on the local branch. A fork can share stack
+// entries with an older save, so never edit a suspended frame in place.
+export function takeExpectation(g:Game):View|undefined{
+  const parent=g.stack.at(-1);
+  if(parent?.kind!=="bus"||parent.frame.op!=="output"||!parent.frame.expected)return;
+  g.stack[g.stack.length-1]=job({op:"output"});
+  return parent.frame.expected;
 }
 
 function interpret(g:Game,event:Signal,key:Key,body:Program) {
@@ -100,7 +116,10 @@ export function runFrame(g:Game,f:BusFrame) {
       g.journal.push({step:{label:{answer:{key:f.key,yes:f.yes}}}});
       interpret(g,f.event,f.key,f.body);
       break;
-    case "output": g.journal.push({output:{view:snapshot(g)}}); break;
+    case "output":
+      if(f.expected)throw Error("Missing primitive settlement");
+      g.journal.push({output:{view:snapshot(g)}});
+      break;
     case "return": log(g,{returned:{key:f.key}}); break;
     case "close":
       log(g,{closed:{event:f.event}});

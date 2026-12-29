@@ -1,3 +1,4 @@
+import {sameData} from "./same-data.ts";
 import {counterMatches,counterView} from "./atomic/counter-check.ts";
 import {evidenceVersion,completeEvidence} from "./replay-schema.ts";
 import {delayMatches,delayTag,delayView,reuseUse,conversionKind} from "./atomic/delay-check.ts";
@@ -624,16 +625,6 @@ function closePhase(s: Frame,t: Frame,c: Command) {
 
 // The wire format is JSON data. Object insertion order carries no rule
 // meaning. Array order (including keys and skill names) does.
-function sameData(a:unknown,b:unknown):boolean {
-  if(a===b)return true;
-  if(!a || !b || typeof a!=="object" || typeof b!=="object")return false;
-  if(Array.isArray(a))return Array.isArray(b) && a.length===b.length && a.every((v,i)=>sameData(v,b[i]));
-  if(Array.isArray(b))return false;
-  const keys=Object.keys(a);
-  return keys.length===Object.keys(b).length && keys.every(k=>Object.hasOwn(b,k) &&
-    sameData((a as Record<string,unknown>)[k],(b as Record<string,unknown>)[k]));
-}
-
 function useLedger(before:Frame,next:Frame,c:Command){
   const counters=historyPrograms.filter(a=>a.listen==="use");
   const used=c.actor===before.owner && (c.kind===2 || c.kind===6 && (before.demand===4||before.demand===3||before.borrowUse) ||

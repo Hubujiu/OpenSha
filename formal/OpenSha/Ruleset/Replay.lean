@@ -1,3 +1,4 @@
+import OpenSha.UnifiedTransfer
 import OpenSha.Ruleset.Prefix
 import OpenSha.Ruleset.Observation
 import OpenSha.Ruleset.Transfer
@@ -164,8 +165,15 @@ def endCall (s : State) : Option State :=
 
 def expected (v : View) (st : Stack) (l : Label) : Option View :=
   match st,l with
-  | .active _ :: .pending e _ :: _, .automatic (.execute k op) => Transfer.exactResult v e k op
+  | .active _ :: .pending e _ :: _, .automatic (.execute k op) =>
+    UnifiedTransfer.project v (UnifiedLowering.lower v e k "" op)
   | _, _ => none
+
+theorem expected_exact (v : View) (st : Stack) (e : Signal) (k holder : Key)
+    (pending : List Key) (op : Operation) :
+    expected v (.active holder :: .pending e pending :: st) (.automatic (.execute k op)) =
+      Transfer.exactResult v e k op :=
+  UnifiedTransfer.exact v e k "" op
 
 def notice (b : Library) (v : View) (st : Stack) (l : Label) (result : Option View) :
     Option Signal := do

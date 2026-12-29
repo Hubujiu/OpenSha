@@ -1,3 +1,4 @@
+import {expectedResult} from "../engine/atomic/projection.ts";
 import {refundPrograms} from "../engine/skill-dsl/installed.ts";
 import {recipientAllowed,refundAvailable,returnDebt,rewardsDraw,singleBatch} from "../engine/skill-dsl/refunds.ts";
 import {counterPrograms} from "../engine/skill-dsl/installed.ts";
@@ -194,7 +195,7 @@ for(const alive of [false,true])for(const extra of [false,true])
   for(const target of [null,2,99])for(const judgement of [false,true])
     for(const processing of [[],[1]]){
       const people=Array.from({length:3},()=>({alive,hp:alive?3:0,cap:4,hand:2,
-        general:"",equipment:[],linked:false,faceDown:false}));
+        general:"",equipment:[],linked:false,faceDown:false,partner:"",skills:[],silenced:false}));
       const view={people,anchor:2,turn:1,extra,marks:[],stopped:false,stock:5,processing,extras:[]};
       const event={point:judgement?"判定牌生效后":"prepare",actor:0,target,name:"",family:"",amount:1,card:1};
       const operations=["announce",{mark:{n:key.id}},{signal:{name:"嵌套"}}];
@@ -203,10 +204,28 @@ for(const alive of [false,true])for(const extra of [false,true])
           {loseMaxHp:{who,n:1}},{extraTurn:{who}},{takeJudgement:{who}});
         for(const element of ["normal","fire","thunder"])operations.push({damage:{who,n:2,element}});
       }
-      for(const operation of operations)add({domain:"lower",view,event,key,title,operation},
-        ()=>lowerOperation(view,event,key,operation,title));
+      for(const operation of operations){
+        add({domain:"lower",view,event,key,title,operation},()=>lowerOperation(view,event,key,operation,title));
+        add({domain:"projection",view,event,key,title,operation},()=>expectedResult(view,event,key,operation));
+      }
     }
 
+// Exact transfer and delegation meet at zero HP, zero cap, an empty draw
+// source, and a claim for a card that no longer occupies processing.
+for(const hp of [-2,0,1,3,4])for(const stock of [0,1,3])for(const n of [1,3,4,5]){
+  const person={alive:true,hp,cap:4,hand:2,general:"",equipment:[],linked:false,
+    faceDown:false,partner:"",skills:[],silenced:false};
+  const view={people:[person,person],stock,processing:[8,4,0],anchor:0,turn:3,
+    extra:false,extras:[1,0],marks:[key],stopped:false};
+  for(const card of [null,0,4,7]){
+    const event={point:"判定牌生效后",actor:1,target:0,card,name:"",family:"",amount:n};
+    const who="owner";
+    for(const operation of [{mark:{n:key.id}},{takeJudgement:{who}},{draw:{n,who}},
+      {loseHp:{n,who}},{heal:{n,who}},{loseMaxHp:{n,who}},{damage:{n,who,element:"normal"}}]){
+      add({domain:"projection",view,event,key,title,operation},()=>expectedResult(view,event,key,operation));
+    }
+  }
+}
 let routingMoves=0;
 for(const seed of [0,17,93]){
   let state=createGame(identity(5),seed);
@@ -1012,7 +1031,7 @@ writeFileSync(auditPath,["import OpenSha","import OpenSha.Unified","import OpenS
   "    | some info => unless info.isTheorem do throwError \"Contract is not a theorem: {name}\"",
   "    | none => throwError \"Missing contract: {name}\"",
   "  for (name, info) in env.constants do",
-  "    if ((`OpenSha.AtomicCommands).isPrefixOf name || (`OpenSha.Unified).isPrefixOf name || (`OpenSha.UnifiedLowering).isPrefixOf name || (`OpenSha.UseHistory).isPrefixOf name || (`OpenSha.EventProgram).isPrefixOf name || (`OpenSha.Challenge).isPrefixOf name || (`OpenSha.Intercept).isPrefixOf name || (`OpenSha.Transfer).isPrefixOf name || (`OpenSha.SelectionSet).isPrefixOf name || (`OpenSha.RecordReplay).isPrefixOf name || (`OpenSha.ComparisonReplay).isPrefixOf name || (`OpenSha.PhysicalCost).isPrefixOf name || (`OpenSha.Refund).isPrefixOf name || (`OpenSha.Counter).isPrefixOf name || (`OpenSha.Stock).isPrefixOf name || (`OpenSha.Delay).isPrefixOf name || (`OpenSha.Judgment).isPrefixOf name || (`OpenSha.Suit).isPrefixOf name || (`OpenSha.Claim).isPrefixOf name || (`OpenSha.DamageLedger).isPrefixOf name || (`OpenSha.PhaseCost).isPrefixOf name || (`OpenSha.Collection).isPrefixOf name || (`OpenSha.Sequence).isPrefixOf name || (`OpenSha.Decision).isPrefixOf name || (`OpenSha.Kernel.JournalLoadout).isPrefixOf name || (`OpenSha.Roster).isPrefixOf name || (`OpenSha.Strike).isPrefixOf name || (`OpenSha.Staged).isPrefixOf name || (`OpenSha.Progress).isPrefixOf name || (`OpenSha.Reserve).isPrefixOf name || (`OpenSha.Reaction).isPrefixOf name || (`OpenSha.Gift).isPrefixOf name || (`OpenSha.Field).isPrefixOf name || (`OpenSha.Offer).isPrefixOf name || (`OpenSha.Distribution).isPrefixOf name || required.contains name) && info.isTheorem then",
+  "    if ((`OpenSha.UnifiedHost).isPrefixOf name || (`OpenSha.UnifiedTransfer).isPrefixOf name || (`OpenSha.PreparationReplay).isPrefixOf name || (`OpenSha.AtomicCommands).isPrefixOf name || (`OpenSha.Unified).isPrefixOf name || (`OpenSha.UnifiedLowering).isPrefixOf name || (`OpenSha.UseHistory).isPrefixOf name || (`OpenSha.EventProgram).isPrefixOf name || (`OpenSha.Challenge).isPrefixOf name || (`OpenSha.Intercept).isPrefixOf name || (`OpenSha.Transfer).isPrefixOf name || (`OpenSha.SelectionSet).isPrefixOf name || (`OpenSha.RecordReplay).isPrefixOf name || (`OpenSha.ComparisonReplay).isPrefixOf name || (`OpenSha.PhysicalCost).isPrefixOf name || (`OpenSha.Refund).isPrefixOf name || (`OpenSha.Counter).isPrefixOf name || (`OpenSha.Stock).isPrefixOf name || (`OpenSha.Delay).isPrefixOf name || (`OpenSha.Judgment).isPrefixOf name || (`OpenSha.Suit).isPrefixOf name || (`OpenSha.Claim).isPrefixOf name || (`OpenSha.DamageLedger).isPrefixOf name || (`OpenSha.PhaseCost).isPrefixOf name || (`OpenSha.Collection).isPrefixOf name || (`OpenSha.Sequence).isPrefixOf name || (`OpenSha.Decision).isPrefixOf name || (`OpenSha.Kernel.JournalLoadout).isPrefixOf name || (`OpenSha.Roster).isPrefixOf name || (`OpenSha.Strike).isPrefixOf name || (`OpenSha.Staged).isPrefixOf name || (`OpenSha.Progress).isPrefixOf name || (`OpenSha.Reserve).isPrefixOf name || (`OpenSha.Reaction).isPrefixOf name || (`OpenSha.Gift).isPrefixOf name || (`OpenSha.Field).isPrefixOf name || (`OpenSha.Offer).isPrefixOf name || (`OpenSha.Distribution).isPrefixOf name || required.contains name) && info.isTheorem then",
   "      let axioms ← collectAxioms name","      for ax in axioms do",
   "        unless #[`propext, `Classical.choice, `Quot.sound].contains ax do",
   "          throwError \"Untrusted axiom {ax} in {name}\"",
@@ -1044,7 +1063,7 @@ for(let i=0;i<rows.length;i++){
 const report={schemaVersion:1,counts,total:rows.length,routingMoves,contracts,
   claim:"Finite differential observations; not a proof of all TypeScript executions.",
   paths:["engine/health.ts","engine/usage.ts","engine/ledger.ts","engine/match.ts","engine/skill-dsl/compiler.ts","engine/atomic/lower.ts","engine/atomic/actions.ts","engine/atomic/queries.ts","engine/atomic/events.ts",
-    "engine/atomic/commands.ts","engine/atomic/access.ts","engine/atomic/apply.ts",
+    "engine/atomic/projection.ts","engine/atomic/preparation-view.ts","engine/atomic/commands.ts","engine/atomic/access.ts","engine/atomic/apply.ts",
     "engine/atomic/physical-cost.ts","engine/atomic/record-check.ts","engine/atomic/record-wire.ts",
     "engine/atomic/comparison-check.ts","engine/atomic/comparison-wire.ts","engine/skill-dsl/challenge-book.ts",
     "engine/atomic/refunds.ts","engine/atomic/refund-check.ts","engine/skill-dsl/refund-book.ts",

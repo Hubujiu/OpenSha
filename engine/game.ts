@@ -1,3 +1,4 @@
+import {requireResult} from "./atomic/projection.ts";
 import {atom} from "./atomic/commands.ts";
 import {enqueueTurn,applyDraw,announceSkill,applyFlag,debitOwned,discardOwned} from "./atomic/apply.ts";
 import {requestGift,startingGifts,followGifts,expireGifts} from "./atomic/gifts.ts";
@@ -39,8 +40,8 @@ import { beforePhase } from "./abilities/maneuvers.ts";
 import { frameUse } from "./conversions.ts";
 import { skipPlay } from "./abilities/awakening.ts";
 import { afterDiscard as reclaim } from "./abilities/control.ts";
-import { activeName, activeRules, drawCount } from "./ruleset/core.ts";
-import { dispatch } from "./triggers.ts";
+import { activeName, activeRules, drawCount, snapshot } from "./ruleset/core.ts";
+import { dispatch,takeExpectation } from "./triggers.ts";
 import { statusChange } from "./status.ts";
 import { branchContest } from "./contest/types.ts";
 import { certifyContest,checkContest } from "./contest/check.ts";
@@ -284,6 +285,7 @@ function advance(g: Game) {
       checkOutcome(g);
       if (g.result !== null) return;
     }
+    const expected=takeExpectation(g);
     switch (e.kind) {
       case "start": begin(g, e.seat, e.extra); break;
       case "phase": enter(g, e.phase, e.checked); break;
@@ -312,6 +314,8 @@ function advance(g: Game) {
       case "extraTurn": enqueueTurn(g,e); break;
       default: resolveEffect(g, e);
     }
+    // Observe the direct command before any queued post-effect callback.
+    if(expected)requireResult(expected,snapshot(g));
   }
 }
 
