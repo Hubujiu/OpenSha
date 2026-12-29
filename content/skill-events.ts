@@ -1,3 +1,4 @@
+import {importEvents} from "./compiled/identity-imports.ts";
 import type {EventProgram} from "../engine/skill-dsl/events.ts";
 
 // The order of listeners at one timing is their push order on the effect
@@ -105,4 +106,5 @@ export const skillEvents=[
         ["announce","base"],["claim","judgement"],
       ],[]],
     ]},
+  ...importEvents,
 ] as const satisfies readonly EventProgram[];

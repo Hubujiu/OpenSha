@@ -70,7 +70,7 @@ export function compileQueries(input:unknown):readonly CompiledQuery[] {
     if(point==="recruit" && !conditions.some(c=>c.fact==="need"))invalid("response demand");
     if(point==="skipPhase" && !conditions.some(c=>c.fact==="phase"))invalid("phase scope");
     const announce=Object.hasOwn(raw,"announce")?text(raw.announce,24):undefined;
-    if(announce&&(point!=="viewAs"||!/^msgs-[0-9]+-[a-z0-9-]+\/sk-[0-9]+$/.test(key)))invalid("origin");
+    if(announce&&(point!=="viewAs"&&point!=="retrial"||!/^msgs-[0-9]+-[a-z0-9-]+\/sk-[0-9]+$/.test(key)))invalid("origin");
     return {id,versionKey,key,point,conditions,value,...(announce?{announce}:{})};
   });
   return freezeData(rows);

@@ -32,7 +32,7 @@ export function buildStage(dir,plan){
   assert.equal(readFileSync(resolve(root,'content/compiled/identity-imports.ts'),'utf8').replaceAll('\r\n','\n'),noImports,
     'Nested identity staging is forbidden');
   for(const name of ['engine','standard','content','tools/skill-materials'])copy(name);
-  for(const tool of ['roster','actions','challenges','kinds','skills'])copy('tools/compile-'+tool+'.mjs');
+  for(const tool of ['roster','actions','challenges','events','queries','kinds','skills'])copy('tools/compile-'+tool+'.mjs');
   copy('formal',path=>!['.lake','states','.nsh'].includes(basename(path)));
   // Lake checks normal content hashes and invalidates all dependent modules.
   // A cold tree is also supported. Never copy the production executable.
@@ -47,7 +47,7 @@ export function buildStage(dir,plan){
   copy('tools/identity-intake/play.mjs');
   const tool=(name,...args)=>invoke(dir,process.execPath,['tools/compile-'+name+'.mjs',...args]);
   tool('roster','--check');
-  for(const name of ['kinds','challenges','actions']){
+  for(const name of ['kinds','challenges','actions','events','queries']){
     tool(name,'--write');
     tool(name,'--check');
   }

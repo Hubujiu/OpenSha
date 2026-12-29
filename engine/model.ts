@@ -292,7 +292,7 @@ export type Effect =
   | { kind: "judgeStart"; judge: Judge }
   | { kind: "replaceJudge"; judge: Judge; revealed: CardId; seats: Seat[] }
   | { kind: "judgeResult"; judge: Judge; revealed: CardId }
-  | { kind: "swapJudge"; actor: Seat; card: CardId; old: CardId; name: string; obtain?:boolean }
+  | { kind: "swapJudge"; actor: Seat; card: CardId; old: CardId; name: string; obtain?:boolean; queryId?:number }
   | { kind: "gain"; actor: Seat; card: CardId }
   | { kind: "judgeReward"; actor: Seat; card: CardId }
   | { kind: "evade"; attack: Attack }

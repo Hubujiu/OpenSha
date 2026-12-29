@@ -35,7 +35,8 @@ if(mode==='--trial'){
       }
       for(const key of ['plan.json','compiled','accepted.ndjson','rejected.ndjson',
         'formal/OpenSha/ChallengeBook.lean','formal/OpenSha/ActionBook.lean',
-        'formal/OpenSha/SkillKinds.lean','engine/generated.ts']){
+        'formal/OpenSha/SkillKinds.lean','formal/OpenSha/QueryBook.lean','formal/OpenSha/EventBook.lean',
+        'engine/generated.ts']){
         const file=resolve(output,key);
         mkdirSync(dirname(file),{recursive:true});
         cpSync(resolve(dir,key),file,{recursive:true});

@@ -1,3 +1,4 @@
+import {importQueries} from "./compiled/identity-imports.ts";
 import type {QueryRow} from "../engine/skill-dsl/queries.ts";
 
 // The order of successful alternatives is part of the replay menu.
@@ -36,4 +37,5 @@ export const skillQueries=[
     when:{phase:["discard"],attacked:["no"]},value:"yes"},
   {id:100017,versionKey:"msgs-1166-classic",key:"鬼才",point:"retrial",
     when:{zone:["hand"]},value:"discard"},
+  ...importQueries,
 ] as const satisfies readonly QueryRow[];

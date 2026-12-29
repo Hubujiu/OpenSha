@@ -4,12 +4,14 @@ import {buildRoster,standardLibraries,standardPrograms} from '../compile-roster.
 import {heroCatalog} from '../../content/hero-catalog.ts';
 import {retainedSkills} from '../../content/skill-kinds.ts';
 import {productionCatalog} from '../../engine/skill-dsl/catalog.ts';
+import {compileEvents} from '../../engine/skill-dsl/events.ts';
+import {compileQueries} from '../../engine/skill-dsl/queries.ts';
 import {compileActions} from '../../engine/skill-dsl/actions.ts';
 import {compileChallenges} from '../../engine/skill-dsl/challenges.ts';
 import {compileSkillLibrary} from '../../engine/skill-dsl/library.ts';
 
 function empty(){
-  return {importProfiles:[],importActions:[],importChallenges:[],importLibrary:[],importKinds:[]};
+  return {importProfiles:[],importActions:[],importChallenges:[],importQueries:[],importEvents:[],importLibrary:[],importKinds:[]};
 }
 
 function source(data){
@@ -19,6 +21,11 @@ function source(data){
 }
 
 export const noImports=source(empty());
+
+const compilers=new Map([
+  ['action',['importActions',compileActions]],['challenge',['importChallenges',compileChallenges]],
+  ['query',['importQueries',compileQueries]],['event',['importEvents',compileEvents]],
+]);
 
 function collect(record,add){
   const {hero,evidence,mode}=record.input,{versionKey,profile,skills}=hero;
@@ -57,11 +64,17 @@ function collect(record,add){
           library.push(data.skills[0]);
         }
         executables.push(...out.pack.rules);
-      }else if(kind==='action'||kind==='challenge'){
+      }else if(compilers.has(kind)){
+        const [field,compile]=compilers.get(kind);
         assert.equal(data.key,s.key);
-        const [out]=(kind==='action'?compileActions:compileChallenges)([data]);
+        const [out]=compile([data]);
         assert(out.order!=='equipment','Foreign activation');
-        if(!existing)(kind==='action'?add.importActions:add.importChallenges).push(data);
+        if(!existing){
+          if(kind==='query'&&['retrial','viewAs'].includes(data.point))
+            assert.equal(data.announce,r.name,'Missing printed query attribution');
+          if(kind==='event'||kind==='challenge')assert.equal(data.title,r.name,'Changed printed title');
+          add[field].push(data);
+        }
         executables.push(out);
       }else throw Error('Unsupported material program '+kind);
     }
@@ -101,8 +114,8 @@ export async function compileIntake(inputs){
   });
   const additions=add.importProfiles.map(h=>h.versionKey);
   const heroes=[...heroCatalog,...add.importProfiles];
-  const extraPrograms=[...add.importActions.length?compileActions(add.importActions):[],
-    ...add.importChallenges.length?compileChallenges(add.importChallenges):[]];
+  const extraPrograms=Array.from(compilers.values()).flatMap(([field,compile])=>
+    add[field].length?compile(add[field]):[]);
   const programs=[...standardPrograms,...extraPrograms];
   const libraries=[...standardLibraries,...add.importLibrary.map(h=>({version:2,heroes:[h]}))];
   const result=buildRoster({heroes,libraries,programs,kinds:[...retainedSkills,...add.importKinds]});

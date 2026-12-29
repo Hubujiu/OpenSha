@@ -72,7 +72,7 @@ export function replaceJudge(g: Game, judge: Judge, revealed: CardId, seats: Sea
   const pool=[...p.hand,...Object.values(p.equipment)];
   const clauses=pool.map(id=>retrial(p,p.hand.includes(id)?"hand":"equipment",isBlack(printed(g,p,id))));
   const first=clauses.find(r=>r!==undefined);
-  const name=first?.key??(has(p,"鬼道")?"鬼道":"");
+  const name=first?.announce??first?.key??(has(p,"鬼道")?"鬼道":"");
   const candidates=first?pool.filter((_,i)=>clauses[i]?.id===first.id):
     name?pool.filter(id=>isBlack(printed(g,p,id))):[];
   const obtain=first?first.value==="obtain":!!name;
@@ -81,17 +81,28 @@ export function replaceJudge(g: Game, judge: Judge, revealed: CardId, seats: Sea
   if (!ids.length) { g.stack.push(next); return; }
   const choices: Option[] = ids.map(card => ({
     card, label: g.scenario.cards[card].name,
-    steps: [{ kind: "swapJudge", actor, card, old: revealed, name, obtain }, { ...next, revealed: card }],
+    steps: [{ kind: "swapJudge", actor, card, old: revealed, name, obtain,
+      ...(first?.announce?{queryId:first.id}:{}) }, { ...next, revealed: card }],
   }));
   choices.push({ label: "不改判", priority: 1, steps: [next] });
   pick(g, actor, name + " · " + pip(g.scenario.cards[revealed]), choices);
 }
 
 export function swapJudge(g: Game, e: Extract<Effect, { kind: "swapJudge" }>) {
+  let origin;
+  if(e.queryId!==undefined){
+    const p=g.players[e.actor],zone=p.hand.includes(e.card)?"hand":"equipment";
+    const query=retrial(p,zone,isBlack(printed(g,p,e.card)));
+    if(!query||query.id!==e.queryId||query.announce!==e.name||(query.value==="obtain")!==e.obtain||
+        zone==="equipment"&&!Object.values(p.equipment).includes(e.card)||
+        !retrialCards(g,p,[e.card]).includes(e.card))throw Error("Expired retrial source");
+    origin={versionKey:query.versionKey,skillId:query.key.slice(query.versionKey.length+1),
+      sourceId:"printed" as const,branchId:"retrial"};
+  }
   replaceProcessing(g,e.actor,e.old,e.card,e.obtain??false);
   replaceJudgment(g,e.old,e.card,e.actor);
   if(g.fate?.stage==="chosen" && g.fate.card===e.old)g.fate={...g.fate,card:e.card};
-  announceSkill(g,atom.announce(e.actor,e.name));
+  announceSkill(g,atom.announce(e.actor,e.name,origin));
 }
 
 export function judgeResult(g: Game, judge: Judge, revealed: CardId) {
