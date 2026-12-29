@@ -14,11 +14,11 @@ export const requiredEvidence=Object.freeze([
   "materialBan","gateMenu","offerCosts","offerOutcomes",
   "paymentChoices","handOrders","handSettlements","handCost",
   "handPicked","compareTargets","compareCards","comparePending",
-  "compareResults","lockedAttack",
+  "compareResults","lockedAttack","tag",
 ] as const);
 const obsoleteFields=[...archivedFields.values()],obsoleteTags=new Set(archivedPrompts.values());
 export function completeEvidence(s:Frame){
-  return s.evidenceVersion===evidenceVersion&&!!s.pilot&&!obsoleteTags.has(s.pilot.tag)&&
+  return s.evidenceVersion===evidenceVersion&&!!s.pilot&&typeof s.pilot.tag==="string"&&!obsoleteTags.has(s.pilot.tag)&&
     !obsoleteFields.some(key=>Object.hasOwn(s.pilot,key))&&
     requiredEvidence.every(key=>Object.hasOwn(s.pilot,key)&&s.pilot[key]!==undefined);
 }

@@ -1,4 +1,5 @@
-import {checkGiftChoices,checkGiftRecord} from "./choice-controls.mjs";
+import {legacyTranscript} from "./legacy-replay.mjs";
+import {checkGiftBallots,checkGiftChoices,checkGiftRecord} from "./choice-controls.mjs";
 import {trackPilot,reportPilot} from "./hero-evidence.mjs";
 import {spawnSync} from "node:child_process";
 import {mkdirSync,writeFileSync} from "node:fs";
@@ -39,13 +40,14 @@ function match(key,seed){
   assert.deepEqual(seen,[[7,"sk-2834"],[38,"sk-2833"],[79,"sk-2833"],[118,"sk-2833"]]);
   return trace;
 }
-function verify(key,traces,negative=false){
+function verify(key,traces,negative=false,revision){
   const path=".nsh/verify/"+key+(negative?".negative":"")+".ndjson";
   writeFileSync(path,traces.map(t=>JSON.stringify(t)+"\n").join(""));
   const r=spawnSync("formal/.lake/build/bin/rules"+(process.platform==="win32"?".exe":""),["verify",path],{encoding:"utf8"});
   if(r.error)throw r.error;
   assert.equal(r.status,negative?1:0,r.stderr);
   if(negative)assert.match(r.stderr,/rejected after revision|invalid pilot continuation/);
+  if(revision!==undefined)assert(r.stderr.includes("rejected after revision "+revision+","),r.stderr);
   console.log(negative?r.stderr.trim():r.stdout.trim());
 }
 const trace=match(deng,1);
@@ -62,12 +64,18 @@ for(const [label,revision,mutate] of [
 }
 const wrong=structuredClone(trace);
 assert.deepEqual(trace.moves.slice(8,11).map(m=>m.next.count),[3,2,1]);
-assert.equal(wrong.moves[6].next.pilot.tag,"dengOffer");
+assert.equal(wrong.moves[6].next.pilot.tag,"discardRequest");
 wrong.moves[6].next.pilot.tag="";
-verify(deng,[wrong],true);
+verify(deng,[wrong],true,6);
 const fake=structuredClone(trace);
-assert.equal(fake.moves[7].next.pilot.tag,"dengGive");
+assert.equal(fake.moves[7].next.pilot.tag,"discardPayment");
 fake.moves[7].action.choice=1;
-verify(deng,[fake],true);
+verify(deng,[fake],true,7);
+checkGiftBallots([trace],".nsh/verify",["obtain","reveal","exact"]);
+const old=legacyTranscript(trace);
+assert.deepEqual(old.moves.slice(6,8).map(e=>e.next.pilot.tag),["dengOffer","dengGive"]);
+verify(deng+".legacy",[old]);
+old.moves[7].next.pilot.tag="";
+verify(deng+".legacy",[old],true,7);
 verify(deng,[trace]);
 reportPilot(pilotIdentity(5,deng),[trace]);

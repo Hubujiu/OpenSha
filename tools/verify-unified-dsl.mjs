@@ -49,7 +49,7 @@ import {balance,ranked,suitExempt,departed,canAlternate,privateView,credit,escro
 import {reactionPrograms} from "../engine/skill-dsl/installed.ts";
 import {canResolve,distinctStep,drawBranch,familyFlag,mirrorEvent,originalSet,pointBranch,restricted,suitBranch} from "../engine/skill-dsl/reaction-book.ts";
 import {giftPrograms} from "../engine/skill-dsl/installed.ts";
-import {absentNames,discardRequest,exactGift,giftLimit,giftPhase,hasSum,payRanks,refillCount,useCredit} from "../engine/skill-dsl/gift-book.ts";
+import {absentNames,discardRequest,entryBound,paymentBound,exactGift,giftLimit,giftPhase,hasSum,payRanks,refillCount,useCredit} from "../engine/skill-dsl/gift-book.ts";
 import {fieldPrograms} from "../engine/skill-dsl/installed.ts";
 import {allowedGrant,canSwap,fieldBonus,fieldLimit,fieldQuota,privateStore,readyThreshold} from "../engine/skill-dsl/field-book.ts";
 import {offerPrograms} from "../engine/skill-dsl/installed.ts";
@@ -817,6 +817,9 @@ for(let mask=0;mask<32;mask++){
   const facts=Array.from({length:5},(_,i)=>!!(mask&(1<<i)));
   add({domain:"giftCredit",facts},()=>useCredit(...facts));
 }
+for(let n=0;n<=162;n++)for(const paid of new Set([0,1,Math.max(0,n-1),n,n+1])){
+  add({domain:"giftBound",n,paid},()=>[entryBound(n),paymentBound(n,paid)]);
+}
 for(const version of new Set([...giftPrograms.map(a=>a.versionKey),"unbound"]))
   for(const phase of ["play","discard","prepare"])for(const hp of [0,1,2,4,8])
     for(const n of [0,1,2,3,4,7,162])for(const fixed of [0,1,3]){
@@ -1100,8 +1103,9 @@ const report={schemaVersion:1,counts,total:rows.length,routingMoves,contracts,co
     "engine/atomic/progress.ts","engine/atomic/progress-check.ts","engine/skill-dsl/progress-book.ts",
     "engine/atomic/reserves.ts","engine/atomic/reserve-check.ts","engine/skill-dsl/reserve-book.ts",
     "engine/atomic/reactions.ts","engine/atomic/reaction-check.ts","engine/skill-dsl/reaction-book.ts",
-    "engine/atomic/gifts.ts","engine/atomic/gift-check.ts","engine/skill-dsl/gift-book.ts",
+    "engine/atomic/gifts.ts","engine/atomic/gift-check.ts","engine/atomic/gift-phase.ts","engine/skill-dsl/gift-book.ts",
     "engine/atomic/fields.ts","engine/atomic/field-check.ts","engine/skill-dsl/field-book.ts",
+    "engine/atomic/offer-contract.ts","engine/atomic/offer-view.ts",
     "engine/atomic/offers.ts","engine/atomic/offer-check.ts","engine/atomic/distribution.ts","engine/skill-dsl/offer-book.ts","engine/atomic/sets.ts","engine/atomic/set-check.ts","engine/skill-dsl/set-book.ts","engine/atomic/history.ts","engine/atomic/transfers.ts","engine/atomic/transfer-check.ts","engine/skill-dsl/transfer-book.ts","engine/atomic/intercepts.ts","engine/skill-dsl/intercept-book.ts","engine/atomic/challenges.ts","engine/atomic/records.ts","engine/ruleset/core.ts","engine/ruleset/permissions.ts","engine/intent.ts"]};
 writeFileSync(resolve(work,"differential.json"),JSON.stringify(report,null,2)+"\n");
 console.log("Matched "+rows.length+" independent Lean/host observations: "+JSON.stringify(counts));

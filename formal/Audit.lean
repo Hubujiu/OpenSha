@@ -519,6 +519,11 @@ run_cmd do
 #print axioms OpenSha.Offer.no_unbound_charge
 #print axioms OpenSha.Offer.attack_charge
 #print axioms OpenSha.Offer.flip_from_choice
+#print axioms OpenSha.Gift.discard_programs
+#print axioms OpenSha.Gift.entry_decreases
+#print axioms OpenSha.Gift.prefix_decreases
+#print axioms OpenSha.Gift.received_bounded
+#print axioms OpenSha.Gift.extra_positive
 #print axioms OpenSha.Refund.unique_id
 #print axioms OpenSha.Refund.unique_key
 #print axioms OpenSha.Refund.unique_point

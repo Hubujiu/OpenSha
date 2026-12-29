@@ -16,6 +16,7 @@ import OpenSha.ProgressBook
 import OpenSha.ReserveBook
 import OpenSha.ReactionBook
 import OpenSha.GiftBook
+import OpenSha.GiftPhase
 import OpenSha.FieldBook
 import OpenSha.OfferBook
 import OpenSha.OfferPayment
@@ -618,6 +619,10 @@ def process (json : Json) : Except String Json := do
   | "giftCredit" =>
     let [d,t,p,r,h] ← json.getObjValAs? (List Bool) "facts" | return rejected
     return accepted (toJson (Gift.credit d t p r h))
+  | "giftBound" =>
+    let n ← json.getObjValAs? Nat "n"
+    let paid ← json.getObjValAs? Nat "paid"
+    return accepted (toJson [Gift.entryBound n,Gift.paymentBound n paid])
   | "giftRequest" =>
     let version ← json.getObjValAs? String "version"
     let phase ← json.getObjValAs? String "phase"

@@ -1,5 +1,5 @@
 import OpenSha.RefundBook
-import OpenSha.Intent
+import OpenSha.GiftPhase
 
 namespace OpenSha.Closing
 open Expr
@@ -31,25 +31,21 @@ def Ask (s t : Frame) := t.turn = s.turn ∧ t.keji = true ∧ t.activeHand = s.
 def Force (s t : Frame) (n : Nat) (hand : List Nat) := t.turn = s.turn ∧ t.prompt = 4 ∧
   t.actor = s.actor ∧ t.activeHP = s.activeHP ∧ t.allowance = s.allowance ∧ t.activeHand = hand ∧ t.count = n
 
--- 率言 precedes, and never replaces, compulsory discard. Only
--- these two finite choices can interpose. No other actions reopen play.
-def donors (s : Frame) := (List.range s.people.length).filter fun i =>
-  i != s.owner && (s.people[i]?.map (fun p => p.life == 0 && !(p.hand ++ p.equipment).isEmpty)).getD false
-
-def ready (s : Frame) :=
-  (s.people[s.owner]?.map fun p => Gift.discardRequest p.general p.hand.length && p.hp > 0).getD false && !(donors s).isEmpty
+-- Before the compulsory countdown, the program may ask for a recipient
+-- and an exact, ordered payment. No other action can reopen the play phase.
+def donors (s : Frame) := (Gift.offersAtDiscard s).map Prod.fst
+def ready (s : Frame) := !(donors s).isEmpty
 
 def stage (s : Frame) := s.prompt == 2 && !s.keji && s.phase == 4 &&
-  (s.pilot.tag == "dengOffer" || s.pilot.tag == "dengGive")
+  (Gift.requesting s || Gift.paying s)
 
 def left (s : Frame) :=
-  ({s with actor := s.owner} : Frame).owed +
-   (if s.pilot.tag == "dengOffer" then 3 else 2)
+  ({s with actor := s.owner} : Frame).owed + Gift.extra s
 
 def fixed (s t : Frame) := s.turn == t.turn && s.owner == t.owner && stage t &&
   t.transfers.isEmpty && t.people == s.people.map (fun p => {p with changes := [], edits := []})
 
-def opens (s t : Frame) := fixed s t && t.pilot.tag == "dengOffer" &&
+def opens (s t : Frame) := fixed s t && Gift.requesting t &&
   t.actor == s.owner && t.count == (donors s).length + 1
 
 def finish (s t : Frame) (cards : List Nat) :=
@@ -62,28 +58,28 @@ def finish (s t : Frame) (cards : List Nat) :=
     else t.turn == s.turn && t.phase == 4 && t.actor == s.owner && t.prompt == 4 &&
       t.count == n && t.activeHand == cards && t.activeHP == p.hp
 
-def respond (s t : Frame) (c : Command) :=
-  ready s && c.kind == 0 &&
-  if s.pilot.tag == "dengOffer" then
-    s.actor == s.owner && s.count == (donors s).length + 1 &&
-    match (donors s)[c.choice]? with
-    | none => finish s t s.activeHand
-    | some i => fixed s t && t.pilot.tag == "dengGive" && t.actor == i &&
-      (s.people[i]?.map fun p => t.count == p.hand.length + p.equipment.length).getD false
-  else
-    (donors s).contains s.actor &&
-    match s.people[s.actor]?, s.people[s.owner]? with
-    | some p, some q =>
-      let ids := p.hand ++ p.equipment
-      s.count == ids.length &&
-      match ids[c.choice]? with
-      | some id =>
-        t.transfers.any (fun m => m.id == id && m.src == 3 + 4*s.actor + (!p.hand.contains id).toNat &&
-          m.dst == 3 + 4*s.owner) && finish s t (q.hand ++ [id])
-      | none => false
-    | _, _ => false
+def respond (s t : Frame) (c : Command) : Bool := Id.run do
+  let some w := s.pilot.giftChoice? | return false
+  let some p := s.people[s.owner]? | return false
+  let offers := Gift.offersAtDiscard s
+  if c.kind != 0 || offers.isEmpty || !Gift.valid s w then return false
+  if Gift.requesting s then
+    if s.actor != s.owner || s.count != offers.length + 1 then return false
+    let some (i,_) := offers[c.choice]? | return c.choice == offers.length && finish s t s.activeHand
+    return fixed s t && Gift.paying t && t.actor == i && Gift.start s t w i [] &&
+      t.count == (Gift.materials s i).length
+  let some n := offers.lookup s.actor | return false
+  let some payer := s.people[s.actor]? | return false
+  let some [id] := w.menu[c.choice]? | return false
+  let cards := w.paid ++ [id]
+  if !Gift.paying s || s.actor != w.other || cards.length > n then return false
+  if cards.length < n then
+    return fixed s t && Gift.paying t && t.actor == s.actor && Gift.start s t w s.actor cards &&
+      t.count + cards.length == (Gift.materials s s.actor).length
+  let moves := cards.flatMap (Gift.payment payer s.actor s.owner)
+  return t.transfers.take moves.length == moves && finish s t (p.hand ++ cards)
 
-def Offered (s t : Frame) := opens s t = true ∧ stage t = true ∧ t.turn = s.turn ∧ left t = s.owed + 3
+def Offered (s t : Frame) := opens s t = true ∧ stage t = true ∧ t.turn = s.turn ∧ left t = s.owed + Gift.reserved s
 def Answered (s t : Frame) (c : Command) := respond s t c = true ∧
   (Past s.turn t ∨ (t.turn = s.turn ∧
     ((stage t = true ∧ left t < left s) ∨ (t.prompt = 4 ∧ t.count < left s))))
@@ -100,7 +96,7 @@ def LegacyRequired (s t : Frame) (c : Command) : Prop :=
     if s.count = 1 then Past s.turn t
     else Force s t (s.count-1) (s.activeHand.erase (c.costs.headD 162))
   else if stage s then Answered s t c
-  else (t.pilot.tag != "dengGive" && (t.pilot.tag != "dengOffer" ||
+  else (Gift.phaseEvidence t && !Gift.paying t && (!Gift.requesting t ||
     ((s.turn < t.turn || s.phase < 3) && stage t && ready t && t.actor == t.owner &&
       t.count == (donors t).length + 1))) = true
 

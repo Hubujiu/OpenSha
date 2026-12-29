@@ -52,5 +52,7 @@ export const archivedPrompts:ReadonlyMap<string,string>=new Map([
   ["attackPrice","pangPay"],
   ["attackTarget","pangAim"],
   ["compulsoryReply","pangReply"],
-  ["familyReply","manJunReply"]
+  ["familyReply","manJunReply"],
+  ["discardRequest","dengOffer"],
+  ["discardPayment","dengGive"]
 ]);

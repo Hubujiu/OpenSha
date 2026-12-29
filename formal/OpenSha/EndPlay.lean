@@ -43,7 +43,8 @@ theorem legacyRemaining_positive {s : Frame} {turn : Nat} (h : s.Safe) (pending 
     exact (discard_count h d).2.1
   · rw [stage_left w]
     unfold left
-    split <;> omega
+    have pos := Gift.extra_positive s
+    omega
 
 theorem forced {s t : Frame} {n : Nat} {hand : List Nat}
     (ok : t.Safe) (req : Force s t n hand) :
@@ -52,9 +53,10 @@ theorem forced {s t : Frame} {n : Nat} {hand : List Nat}
   exact ⟨⟨same,.inr (.inl d)⟩,by rw [discard_left ok d,amount]⟩
 
 /-- Upper bound on accepted decisions *after* end-play, before the turn
-advances or the end phase is reached. 率言 reserves two choices and at most one additional discard. -/
+advances or the end phase is reached. A request reserves the largest
+selectable payment and the resulting compulsory discards. -/
 def legacyBudget (s : Frame) :=
-  if ready s then s.owed + 3 else s.owed + (if s.canSkip = true ∧ 0 < s.owed then 1 else 0)
+  if ready s then s.owed + Gift.reserved s else s.owed + (if s.canSkip = true ∧ 0 < s.owed then 1 else 0)
 
 theorem legacyEndStarts {s : Frame} {e : Entry} (accepted : accepts s e)
     (ended : e.action.kind = 4) (req : LegacyRequired s e.next e.action) :

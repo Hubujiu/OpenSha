@@ -52,3 +52,7 @@ export function discardRequest(version:string|undefined,count:number){
   const a=giftPhase("discard",version);
   return a?.before[0]==="reveal"&&count>=a.minimum;
 }
+
+// One seat selection, then up to n card selections and n extra discards.
+export const entryBound=(n:number)=>1+n+n;
+export const paymentBound=(n:number,paid:number)=>Math.max(1,n+Math.max(0,n-paid));

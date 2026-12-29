@@ -55,6 +55,7 @@ def validate (t : Transcript) (complete : Bool) : Except String Frame := do
 def ballotAudit (t : Transcript) (mode : String) : Except String Nat := do
   let stages := if mode == "strikes" then Strike.stages else ["show","duel","answer","muster","raidPay","raidAim"]
   let accept := fun s e => if mode == "refunds" then decide (Closing.Required s e.next e.action)
+    else if mode == "gifts" then Gift.step s e.next e.action
     else if mode == "offers" then Offer.step s e.next e.action
     else if mode == "counters" then Counter.accepts s e.next e.action
     else if mode == "stocks" then Stock.accepts s e.next e.action
@@ -72,6 +73,7 @@ def ballotAudit (t : Transcript) (mode : String) : Except String Nat := do
   let mut n := 0
   for e in t.moves do
     if (if mode == "refunds" then decide (Closing.refundStage s)
+        else if mode == "gifts" then s.pilot.giftChoice?.isSome
         else if mode == "offers" then s.pilot.offer?.isSome
         else if mode == "counters" then Counter.inMenu s
         else if mode == "stocks" then Stock.inMenu s
@@ -121,7 +123,7 @@ def validateFile (path : System.FilePath) (complete : Bool) (mode := "") : IO Un
   let unit := if steps = 1 then "move" else "moves"
   IO.println s!"Lean accepted {games} {label}, {steps} submitted {unit}."
   if mode != "" then
-    let family := if mode == "offers" then "offer" else if mode == "strikes" then "strike" else if mode == "decisions" then "decision" else if mode == "sequences" then "sequence" else if mode == "collections" then "collection" else if mode == "phases" then "phase" else if mode == "claims" then "claim" else if mode == "suits" then "suit" else if mode == "judgments" then "judgment" else if mode == "delays" then "delay" else if mode == "stocks" then "stock" else if mode == "counters" then "counter" else if mode == "refunds" then "refund" else mode
+    let family := if mode == "gifts" then "gift" else if mode == "offers" then "offer" else if mode == "strikes" then "strike" else if mode == "decisions" then "decision" else if mode == "sequences" then "sequence" else if mode == "collections" then "collection" else if mode == "phases" then "phase" else if mode == "claims" then "claim" else if mode == "suits" then "suit" else if mode == "judgments" then "judgment" else if mode == "delays" then "delay" else if mode == "stocks" then "stock" else if mode == "counters" then "counter" else if mode == "refunds" then "refund" else mode
     IO.println s!"Lean rejected {rejected} other {family} choices."
 
 def jsonFile (path : System.FilePath) : IO Json := do
@@ -200,6 +202,7 @@ def main (args : List String) : IO UInt32 := do
     | ["prefix",path] => validateFile path false
     | ["staged",path] => validateFile path true "staged"
     | ["refunds",path] => validateFile path true "refunds"
+    | ["gifts",path] => validateFile path true "gifts"
     | ["offers",path] => validateFile path true "offers"
     | ["counters",path] => validateFile path true "counters"
     | ["stocks",path] => validateFile path true "stocks"
@@ -231,7 +234,7 @@ def main (args : List String) : IO UInt32 := do
       let r : Ruleset.Request ← IO.ofExcept (fromJson? (← jsonFile path))
       let result ← IO.ofExcept (Ruleset.inspectRequest r)
       IO.println (toJson result).compress
-    | _ => throw (IO.userError "usage: rules (generate|samples|verify|prefix|staged|strikes|decisions|sequences|collections|phases|claims|suits|judgments|delays|stocks|counters|offers|refunds|frame-fields|contest|contest-prefix|laboratory|selections|subscriptions|check-pack|run-pack|audit-pack) FILE")
+    | _ => throw (IO.userError "usage: rules (generate|samples|verify|prefix|staged|strikes|decisions|sequences|collections|phases|claims|suits|judgments|delays|stocks|counters|offers|gifts|refunds|frame-fields|contest|contest-prefix|laboratory|selections|subscriptions|check-pack|run-pack|audit-pack) FILE")
     return 0
   catch err =>
     IO.eprintln s!"OpenSha: {err}"

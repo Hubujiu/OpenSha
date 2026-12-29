@@ -12,8 +12,9 @@ import {reserveState,reserveView,reserveMatches} from "./atomic/reserve-check.ts
 import {reserveFor,exceptionFlag,suitExempt,postSuit} from "./skill-dsl/reserve-book.ts";
 import {reactionCue,reactionView,reactionMatches,trackView} from "./atomic/reaction-check.ts";
 import {restricted,restrictionFlag} from "./skill-dsl/reaction-book.ts";
-import {giftChoice,giftMatches,requestMatches} from "./atomic/gift-check.ts";
-import {discardRequest,giftLimit,giftClose} from "./skill-dsl/gift-book.ts";
+import {giftMatches} from "./atomic/gift-check.ts";
+import {giftChoice,requestMatches,discardGiftStep,phaseTag} from "./atomic/gift-phase.ts";
+import {giftLimit,giftClose} from "./skill-dsl/gift-book.ts";
 import {collection,fieldLimit,thresholdFor} from "./skill-dsl/field-book.ts";
 import {queuedDraws} from "./atomic/distribution.ts";
 import {offerMatches} from "./atomic/offer-check.ts";
@@ -128,6 +129,7 @@ export function project(g: Game) {
   const reserve=reserveView(g,first),reward=rewardState(g);
   const reaction=reactionView(g,first),suitTrack=trackView(g);
   const request=giftChoice(g,first);
+  const requestTag=phaseTag(g.turn.phase,g.players[g.turn.seat]?.general?.versionKey,request);
   const group=setReceipt(first),offerTicket=charge.ticket,field=fieldView(g,first);
   const transfer=q?.kind==="pick"?transferTicket(first,q.options):undefined;
   const held=suspended(first);
@@ -187,8 +189,7 @@ export function project(g: Game) {
       tag:charge.tag?charge.tag:preparation.tag?preparation.tag:recorded.tag?recorded.tag:comparison.tag?comparison.tag:judgment?judgment:first?.kind==="suit"?suitTag(first):delayPrompt?delayPrompt:
         first?.kind==="phaseCost"?(first.stage==="plan"?"phasePlan":first.stage==="attack"?"phaseAttack":"phaseSettle"):
         first?.kind==="claim"?"claim-"+first.stage:
-        first?.kind==="donate" && first.stage==="reveal"?"dengOffer":
-        first?.kind==="donate" && first.stage==="exact" && first.giver!==first.owner?"dengGive":stage?stage:
+        requestTag?requestTag:stage?stage:
         first?.kind==="donate" && first.stage==="view"?"guoView":
         first?.kind==="donate" && (first.stage==="gift"||first.stage==="send")?"guoGift":
         first?.kind==="donate" && first.stage==="refill"?"guoRefill":
@@ -537,44 +538,6 @@ function checkDeaths(s:Frame,t:Frame) {
   }
 }
 
-// A two-decision discard-entry window. Once it closes the normal
-// countdown is mandatory, including a newly received card.
-function requestClose(s:Frame,t:Frame,c:Command){
-  const p=s.people[s.owner],q=t.people[s.owner];
-  const seats=s.people.flatMap((r,i)=>i!==s.owner && r.life===0 && (r.hand.length || r.equipment.length)?[i]:[]);
-  const eligible=discardRequest(p?.general,p?.hand.length??0) && seats.length>0;
-  const tag=s.pilot.tag,next=t.pilot.tag;
-  const step=t.turn===s.turn && t.owner===s.owner && t.phase===4 && t.prompt===2 && !t.keji &&
-    !t.transfers.length && s.people.every((r,i)=>r.hp===t.people[i].hp && sameList(r.hand,t.people[i].hand) &&
-      sameList(r.equipment,t.people[i].equipment));
-  if(c.kind===4 && eligible && s.prompt===3){
-    requireRule(step && t.actor===s.owner && next==="dengOffer" && t.count===seats.length+1,"Deng offer");
-    return;
-  }
-
-  requireRule(eligible && s.phase===4 && s.prompt===2 && !s.keji && c.kind===0,"Deng phase");
-  const cards=p.hand.slice();
-  if(tag==="dengOffer"){
-    requireRule(s.actor===s.owner && s.count===seats.length+1,"Deng targets");
-    if(c.choice<seats.length){
-      const r=s.people[seats[c.choice]];
-      requireRule(step && next==="dengGive" && t.actor===seats[c.choice] &&
-        t.count===r.hand.length+r.equipment.length,"Deng giver");
-      return;
-    }
-  }else{
-    const r=s.people[s.actor],ids=[...r.hand,...r.equipment],id=ids[c.choice];
-    requireRule(seats.includes(s.actor) && s.count===ids.length && t.transfers.some(m=>m.id===id &&
-      m.src===(r.hand.includes(id)?hand(s.actor):gear(s.actor)) && m.dst===hand(s.owner)),"Deng payment");
-    cards.push(id);
-  }
-  const receiving={...s,actor:s.owner,people:s.people.map((who,i)=>i===s.owner?{...p,hand:cards}:who)};
-  const owed=Math.max(0,cards.length-allowance(receiving));
-  requireRule((next!=="dengOffer" || t.turn>s.turn) && next!=="dengGive" && (owed?
-    t.turn===s.turn && t.actor===s.owner && t.phase===4 && t.prompt===4 && t.count===owed &&
-    q.hp===p.hp && sameList(q.hand,cards):t.turn>s.turn || t.turn===s.turn && t.phase>4),"Deng mandatory discard");
-}
-
 // OpenSha.Closing. No extra play step is allowed once the player ends play.
 // 克己 is a tagged choice so translated menu text never controls this gate.
 function closePhase(s: Frame,t: Frame,c: Command) {
@@ -584,20 +547,9 @@ function closePhase(s: Frame,t: Frame,c: Command) {
   const disposition=refundTransition(s,t,c);
   requireRule(disposition!=="invalid","single discard batch, recipient credit or return");
   if(disposition==="settled")return;
-  const owner=s.people[s.owner];
-  if(s.pilot.tag==="dengOffer" || s.pilot.tag==="dengGive" ||
-     c.kind===4 && discardRequest(owner.general,owner.hand.length) &&
-     s.people.some((p,i)=>i!==s.owner && p.life===0 && (p.hand.length || p.equipment.length))){
-    return requestClose(s,t,c);
-  }
-  // A skipped play phase has no end command. It still enters discard,
-  // without bypassing the preceding seat's own mandatory countdown.
-  if(t.pilot.tag==="dengOffer"){
-    const p=t.people[t.owner];
-    requireRule((s.turn<t.turn || s.phase<3) && t.phase===4 && t.prompt===2 && t.actor===t.owner &&
-      discardRequest(p.general,p.hand.length) && t.count>1,"Deng skipped play");
-  }
-  requireRule(t.pilot.tag!=="dengGive","unsolicited Deng gift");
+  const request=discardGiftStep(s,t,c,allowance);
+  requireRule(request!=="invalid","phase gift and compulsory discard");
+  if(request==="settled")return;
   if (c.kind !== 4 && !s.keji && s.prompt !== 4) return;
   const p = s.people[s.actor], q = t.people[t.actor];
   const past = t.turn > s.turn || (t.turn === s.turn && t.phase > 4);

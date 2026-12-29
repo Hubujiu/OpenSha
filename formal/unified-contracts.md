@@ -333,16 +333,23 @@ remains responsible for scheduling the original evasion and damage notifications
 sublists. Each displayed card must extend the selected prefix to an exact
 payment. Other contracts cover initial draws, allowance, private targets,
 eligible faces, the distinct refill bound, discard ownership and physical
-use. `GiftReplay.lean` reconstructs request menus and partial payments. A
-hidden hand contributes one opaque choice. Equipment is public. A loaded
-treasure releases its cargo first. A tracked card leaves the ledger on its
+use. `GiftPhase.lean` reconstructs request menus and partial payments.
+`Closing.lean` uses the same eligible donors and exact amount to enter
+compulsory discard. Selecting a recipient, paying each card and discarding
+each excess card consume the bound proved in `EndPlay.lean`. For a maximum
+transfer of `n` cards, the extra budget is `1 + 2 * n`. The current
+discard-entry plan gives one card and adds three steps.
+A hidden hand contributes one opaque choice. Equipment is public. A loaded
+treasure releases its cargo first. `GiftReplay.lean` removes a tracked card from the ledger on its
 first departure or at the end of the recipient's next turn, including turns
 crossed without an intervening decision. A draw requires a qualifying use
 and an exact physical receipt to the owner. Replay checks membership of a
 randomly obtained hand card. It does not prove uniform sampling.
 Ten legal in-range substitutions and thirteen corrupted records exercise
 the host and independent replay. Finite comparison includes 310 rank costs,
-343 face comparisons, 32 reward conditions and 1,575 request cases.
+343 face comparisons, 32 reward conditions, 1,575 request cases and 809
+payment bounds. A full game exercises another 62 in-range choices across
+all three request stages, including the discard-phase payment.
 
 ## Scoped reactions and nested uses
 

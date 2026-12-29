@@ -1,4 +1,5 @@
 import OpenSha.Distribution
+import OpenSha.GiftPhase
 
 namespace OpenSha.Gift
 
@@ -59,67 +60,9 @@ def ledger (s t : Frame) (c : Command) : Bool := Id.run do
   let actual := t.pilot.gifts?.getD []
   return rewards.isEmpty && pending.reverse ++ registered s t c == actual && decide (actual.map GiftMark.id).Nodup
 
-def plan (s : Frame) : Option Plan := do
-  let p ← s.people[s.owner]?
-  byPhase p.general (if s.phase == 3 then "play" else if s.phase == 4 then "discard" else "")
-
-def canGain (s : Frame) (i : Nat) (id : Option Nat) :=
-  if s.book.any (·.point == "@canGain") then
-    let name := (id.map Deck.face).getD ""
-    let e := Ruleset.Signal.mk "@canGain" s.owner (some i) name (Intent.family name) 1 none
-    decide (Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length)
-      s.rulesView e ⟨0,1⟩ 1 = 1)
-  else true
-
-def materials (s : Frame) (i : Nat) : List Nat :=
-  match s.people[i]? with
-  | none => []
-  | some p => (p.hand ++ p.equipment).filter fun n => Intent.gateFor s i "@canGift" (Deck.face n)
-
-def choices (s : Frame) (w : GiftChoice) : Option (List (List Nat)) := do
-  let a ← plan s
-  let p ← s.people[s.owner]?
-  guard (a.id == w.id && s.prompt == 2 && p.life == 0 && !s.pilot.silenced.contains s.owner &&
-    p.hand.length >= a.minimum)
-  if w.stage == "exact" then
-    let t ← s.people[w.other]?
-    let giver := if a.fromOwner then s.owner else w.other
-    let pool := materials s giver
-    guard (t.life == 0 && s.owner != w.other && giver == s.actor &&
-      w.shown == (if a.fromOwner then [] else p.hand) &&
-      w.paid.length < count a.count p.hp.toNat pool.length &&
-      decide w.paid.Nodup && w.paid.all pool.contains)
-    return (pool.filter fun id => !w.paid.contains id).map fun n => [n]
-  guard (w.stage == a.first && s.owner == s.actor && w.other == 0 && w.paid.isEmpty && w.shown.isEmpty)
-  let rows := s.people.zipIdx.flatMap fun (t,i) =>
-    if i == s.owner || t.life != 0 || (t.hand ++ t.equipment).isEmpty ||
-        !a.fromOwner && count a.count p.hp.toNat (materials s i).length == 0 then []
-    else if w.stage == "reveal" then [[i]]
-    else ((visible t.hand t.equipment).filter (canGain s i)).map fun id =>
-      [i,(id.map (·+1)).getD 0]
-  guard (!rows.isEmpty)
-  return rows ++ [[]]
-
-def valid (s : Frame) (w : GiftChoice) :=
-  w.menu.length == s.count && choices s w == some w.menu
-
-theorem exact_menu {s w} (h : valid s w) :
-    w.menu.length = s.count ∧ choices s w = some w.menu := by simpa [valid] using h
-
-def start (s t : Frame) (w : GiftChoice) (other : Nat) (paid : List Nat) :=
-  t.turn == s.turn && t.owner == s.owner && t.phase == s.phase &&
-    t.pilot.giftChoice?.any fun v =>
-      v.id == w.id && v.stage == "exact" && v.other == other && v.paid == paid
-
-def payment (p : Person) (giver target id : Nat) : List Routing.Move :=
-  let equipment := p.equipment.contains id
-  let cargo := if equipment && Deck.gear id == "treasure" then
-    p.storage.map fun k => Routing.Move.mk k (6+4*giver) 1 false else []
-  cargo ++ [⟨id,3+4*giver+equipment.toNat,3+4*target,false⟩]
-
 def requested (s t : Frame) (c : Command) : Bool := Id.run do
+  if !(phaseEvidence s && phaseEvidence t) then return false
   if t.pilot.giftChoice?.isNone then
-    if t.pilot.tag == "dengOffer" || t.pilot.tag == "dengGive" then return false
     if t.phase == 3 && (t.prompt == 2 || t.prompt == 3) && t.actor == t.owner &&
         t.ticks.any (fun x => x.kind == 2 && x.value == 3) then
       if let some a := plan t then

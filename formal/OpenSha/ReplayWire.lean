@@ -61,7 +61,9 @@ private def tags : List (String × String) := [
   ("pangPay","attackPrice"),
   ("pangAim","attackTarget"),
   ("pangReply","compulsoryReply"),
-  ("manJunReply","familyReply")]
+  ("manJunReply","familyReply"),
+  ("dengOffer","discardRequest"),
+  ("dengGive","discardPayment")]
 
 private def required : List String :=
   ["compareTargets","compareCards","comparePending","compareResults"] ++

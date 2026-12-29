@@ -1,3 +1,4 @@
+import {discardingGift} from "./gift-phase.ts";
 import {refundById,refundFor} from "../skill-dsl/refund-book.ts";
 import {recipientAllowed,refundAvailable,returnDebt,rewardsDraw,singleBatch} from "../skill-dsl/refunds.ts";
 import {visible} from "../intent.ts";
@@ -69,7 +70,6 @@ export function refundTransition(s:Frame,t:Frame,c:Command):"invalid"|"settled"|
     return ok?"settled":"invalid";
   }
   if(s.prompt===4&&s.count===1&&q.initial===1&&q.eligible)return "invalid";
-  if((c.kind===4||s.keji||s.prompt===4||s.phase===4&&s.prompt===2&&!s.keji&&
-    ["dengOffer","dengGive"].includes(s.pilot.tag))&&!past&&q.eligible!==r.eligible)return "invalid";
+  if((c.kind===4||s.keji||s.prompt===4||discardingGift(s))&&!past&&q.eligible!==r.eligible)return "invalid";
   return "ordinary";
 }

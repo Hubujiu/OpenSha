@@ -1,3 +1,4 @@
+import {requestMatches} from "../engine/atomic/gift-phase.ts";
 import {offerMatches} from "../engine/atomic/offer-check.ts";
 import {refundTransition} from "../engine/atomic/refund-check.ts";
 import {counterMatches} from "../engine/atomic/counter-check.ts";
@@ -91,12 +92,16 @@ function checkRecord(trace,label,revision,mutate,slot,rule,formal){
   assert.match(r.stderr,formal);
 }
 
-// Distinct starting seats may result in the same remaining queue, and
-// several legal targets may have the same downstream life totals.
+export function checkGiftBallots(runs,dir,required){
+  return checkBallots(runs,dir,required,"gift",s=>s.pilot.giftChoice?.stage,
+    requestMatches,/Identity kernel rejected (Gift request or exact payment|phase gift and compulsory discard)$/);
+}
 export function checkOfferBallots(runs,dir,required){
   return checkBallots(runs,dir,required,"offer",s=>s.pilot.offer?.stage,
     offerMatches,/Identity kernel rejected Paid selection, response and settlement authority$/);
 }
+// Distinct starting seats may result in the same remaining queue, and
+// several legal targets may have the same downstream life totals.
 export function checkCollectionChoices(runs,dir,required){
   return checkBallots(runs,dir,required,"collection",s=>{
     const w=s.pilot.collection;
