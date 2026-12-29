@@ -1,23 +1,8 @@
+import {packOperations, eventOperations, challengeOperations} from './instructions.mjs';
 import {ts, sourceFile, staticValue, variable, location} from './ast.mjs';
 
 // Follow only actual installed programs. A label or a claimed rule id by
 // itself is not an execution edge. No game module is evaluated here.
-function operations(body, names) {
-  if (body === 'skip') return;
-  if (body.act) {
-    const effect = body.act.effect;
-    names.add(typeof effect === 'string' ? effect : Object.keys(effect)[0]);
-  } else if (body.seq) {
-    operations(body.seq.first, names);
-    operations(body.seq.rest, names);
-  } else if (body.ask || body.branch) {
-    const branches = body.ask ?? body.branch;
-    if (body.ask) names.add('ask');
-    operations(branches.yes, names);
-    operations(branches.no, names);
-  } else throw new Error('Unknown executable rule node');
-}
-
 export function installedBindings(program, root, skills, atomicNames) {
   const source = path => sourceFile(program, path, root);
   const value = (file, name) => staticValue(variable(source(file), name).initializer, program.getTypeChecker());
@@ -743,13 +728,7 @@ export function installedBindings(program, root, skills, atomicNames) {
         const challenge = challenges.find(a => a.id === id);
         if (challenge) {
           if (challenge.key !== skill.key || challenge.versionKey !== hero.versionKey) throw new Error('Foreign challenge ' + id);
-          const names = new Set(['selectTargets','announce','mark',...challenge.filters]);
-          for (const price of challenge.prices) if (price[0] !== 'free') names.add(price[0] === 'hp' ? 'loseHp' : 'payCards');
-          if (challenge.compare) for (const n of ['selectCards','revealCard','compareRanks','payCards']) names.add(n);
-          for (const [,ops] of challenge.body) for (const op of ops) {
-            names.add(op[0]);
-            if (op[0] === 'chooseInRange') for (const hit of op[3]) names.add(hit[0]);
-          }
+          const names = challengeOperations(challenge);
           if (!challenge.body.length || [...names].some(n => !atomicNames.has(n))) throw new Error('Unknown challenge operation ' + id);
           const module = source('engine/atomic/challenges.ts');
           const functions = ['challengeActions','challengeMenu','runChallenge','resolve'];
@@ -791,26 +770,7 @@ export function installedBindings(program, root, skills, atomicNames) {
         if (trigger) {
           if (trigger.key !== skill.key || trigger.versionKey !== hero.versionKey)
             throw new Error('Missing or foreign event ' + id);
-          const names = new Set();
-          function collect(body) {
-            for (const op of body) {
-              names.add(op[0] === 'pay' ? 'payCards' : op[0]);
-              if (op[0] === 'recordChoice') {
-                names.add('selectTargets');
-                for (const child of op[6]) {
-                  names.add(child[0]);
-                  if (child[0] === 'schedule') for (const k of [child[3][0],'selectCards','draw','payCards']) names.add(k);
-                }
-              }
-              if (op[0] === 'choose') { collect(op[5]); collect(op[6]); }
-              if (op[0] === 'judge') { collect(op[2]); collect(op[3]); }
-              if (op[0] === 'drawTo') names.add('draw');
-              if (op[0] === 'ifHandBelow') collect(op[3]);
-            }
-          }
-          collect(trigger.body);
-          if (trigger.repeat === 'point') names.add('nextPoint');
-          if (names.has('giveUpTo')) { names.add('giftCards'); names.add('announce'); }
+          const names = eventOperations(trigger);
           if (!names.size || [...names].some(name => !atomicNames.has(name))) throw new Error('Unknown event operation ' + id);
           const tracked = names.has('recordChoice');
           const module = source(tracked ? 'engine/atomic/records.ts' : 'engine/atomic/events.ts');
@@ -873,9 +833,7 @@ export function installedBindings(program, root, skills, atomicNames) {
           b?.general?.name === (profile.general.versionKey ?? profile.general.name))) {
         throw new Error('Missing or foreign installed rule ' + id + ' for ' + skill.key);
       }
-      const names = new Set();
-      if (rule.replace) names.add('modifier');
-      else operations(rule.body, names);
+      const names = packOperations(rule);
       installed(skill.key, id, rule.point, names, custom.includes(rule) ? 'content/hero-catalog.ts' : 'engine/generated.ts');
     }
   }
@@ -885,9 +843,7 @@ export function installedBindings(program, root, skills, atomicNames) {
     if (rule.bindTo.general && !skills.training.some(row =>
       row.name === rule.bindTo.general.name && row.skills.includes(key))) throw new Error('Invalid lab rule ' + rule.id);
     if (!skills.keys.has(key)) throw new Error('Unknown laboratory skill ' + key);
-    const names = new Set();
-    if (rule.replace) names.add('modifier');
-    else operations(rule.body, names);
+    const names = packOperations(rule);
     installed(key, rule.id, rule.point, names, 'standard/lab.ts');
   }
   return evidence;

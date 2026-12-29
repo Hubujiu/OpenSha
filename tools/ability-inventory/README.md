@@ -61,3 +61,10 @@ queries retain their lexical context, predicate and finite literal callers
 where available. The original `unresolved` lists describe the limits of
 the static pass. Runtime domains and non-queued effects are classified
 separately in the P0 map.
+
+Both a skill and a dispatch case retain `producerRefs`, keyed by Effect
+kind. Each value contains zero-based indices into that kind's `producers`.
+Positions are one-based lines and columns. The fixed point tracks sites,
+so two calls on one line, or two helpers returning the same kind, remain
+distinguishable. A skill's `effectKinds` also includes installed backends.
+These have separate rule and operation evidence in the [P0 map](../../docs/unified/p0/README.md).

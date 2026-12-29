@@ -201,6 +201,9 @@ test('typed producers, dispatch references, and resolved helper calls remain ins
     const universe = effectUniverse(program, root, 'model.ts');
     const scanned = scanRuntime(program, root, paths, universe, new Set(['测试技能']), new Set());
     assert.deepEqual(scanned.mappings.get('测试技能').effectKinds, ['draw']);
+    const refs = scanned.mappings.get('测试技能').producerRefs;
+    assert.equal(refs.draw.length, 1);
+    assert.equal(universe.byKind.get('draw').producers[refs.draw[0]].function, 'helper');
     assert.ok(universe.byKind.get('draw').producers.some(row => row.precision === 'typed-effect'));
     assert.ok(universe.byKind.get('draw').producers.some(row => row.precision === 'kind-literal-candidate'));
     assert.ok(universe.byKind.get('draw').handlerCandidates.some(row => row.form === 'switch-case'));
@@ -862,6 +865,8 @@ test('scheduled host commands preserve producers and successors without expandin
     scanRuntime(program,root,paths,u,new Set(),names);
     assert.deepEqual(u.byKind.get('settle').atomicOperations,[]);
     assert.deepEqual(u.byKind.get('react').runtimeBehavior.effects,['settle']);
+    const refs=u.byKind.get('react').runtimeBehavior.producerRefs.settle;
+    assert(refs.length && refs.every(i=>u.byKind.get('settle').producers[i].precision==='typed-effect'));
     const rows=u.byKind.get('settle').producers.filter(p=>p.viaHost==='settle');
     assert.equal(rows.length,3);
     assert.ok(rows.every(r=>r.precision==='typed-effect'&&!r.viaAtomic));
@@ -954,5 +959,29 @@ test('skill arguments follow the resolved helper and exclude same-spelling comma
     });
     assert.deepEqual(literalCallers(checker,uses[0],calls,root).flatMap(s=>s.keys),['醒']);
     assert.equal(literalCallers(checker,uses[1],calls,root),undefined);
+  });
+});
+
+test('site evidence separates same-line calls, shared callees and installed-only effects',()=>{
+  fixture({
+    'model.ts':'export type Effect={kind:"draw";n:number}|{kind:"heal";n:number};',
+    'runtime.ts':`import type {Effect} from "./model.ts";
+      function both():Effect[]{return [{kind:"draw",n:1},{kind:"draw",n:2}]}
+      function next():Effect{return {kind:"draw",n:3}}
+      function branch(){return [...both(),next()]}
+      function use(){const skill="抽牌";return branch()}
+      function other(){const skill="额外";return next()}
+      function heal():Effect{return {kind:"heal",n:1}}`,
+  },(root,paths)=>{
+    const program=makeProgram(paths),u=effectUniverse(program,root,'model.ts');
+    u.byKind.get('heal').atomicOperations=['heal'];
+    const installed=new Map([['额外',[{operations:['heal'],dispatcher:{file:'runtime.ts',line:7,function:'heal'}}]]]);
+    const {mappings}=scanRuntime(program,root,paths,u,new Set(['抽牌','额外']),new Set(['heal']),installed);
+    const sites=u.byKind.get('draw').producers,all=mappings.get('抽牌').producerRefs.draw;
+    assert.equal(all.length,3);
+    assert.equal(new Set(all.map(i=>sites[i].line+':'+sites[i].column)).size,3);
+    const one=mappings.get('额外');
+    assert.deepEqual(one.effectKinds,['draw','heal']);
+    assert.deepEqual(one.producerRefs,{draw:[sites.findIndex(p=>p.function==='next')]});
   });
 });

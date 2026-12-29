@@ -513,7 +513,7 @@ node --test tools/ability-inventory/index.test.mjs
 
 | kind | 声明模块 | 生产位置数 | 分派引用数 | 执行分支 |
 | --- | --- | ---: | ---: | --- |
-| ability | engine/abilities/jobs.ts | 23 | 1 | engine/effects.ts#L136 |
+| ability | engine/abilities/jobs.ts | 24 | 1 | engine/effects.ts#L136 |
 | afterDamage | engine/model.ts | 6 | 5 | engine/effects.ts#L201 |
 | apply | engine/model.ts | 1 | 1 | engine/effects.ts#L182 |
 | applyDamage | engine/model.ts | 13 | 2 | engine/effects.ts#L187 |
@@ -548,7 +548,7 @@ node --test tools/ability-inventory/index.test.mjs
 | distress | engine/model.ts | 4 | 3 | engine/effects.ts#L111 |
 | distribute | engine/atomic/events.ts | 2 | 2 | engine/effects.ts#L227 |
 | donate | engine/atomic/gifts.ts | 3 | 1 | engine/effects.ts#L153 |
-| draw | engine/model.ts | 117 | 3 | engine/effects.ts#L260 |
+| draw | engine/model.ts | 120 | 3 | engine/effects.ts#L260 |
 | drawExchange | engine/atomic/sets.ts | 1 | 2 | engine/effects.ts#L216 |
 | duel | engine/model.ts | 10 | 1 | engine/effects.ts#L239 |
 | economy | engine/abilities/economy.ts | 9 | 1 | engine/effects.ts#L129 |
@@ -563,7 +563,7 @@ node --test tools/ability-inventory/index.test.mjs
 | extraTurn | engine/model.ts | 4 | 2 | engine/game.ts#L315 |
 | field | engine/atomic/fields.ts | 6 | 2 | engine/effects.ts#L204 |
 | finishCapture | engine/atomic/transfers.ts | 1 | 2 | engine/effects.ts#L214 |
-| flag | engine/model.ts | 95 | 1 | engine/effects.ts#L229 |
+| flag | engine/model.ts | 98 | 1 | engine/effects.ts#L229 |
 | forecast | engine/abilities/weather.ts | 4 | 1 | engine/effects.ts#L95 |
 | four | engine/abilities/four.ts | 9 | 1 | engine/effects.ts#L94 |
 | gain | engine/model.ts | 10 | 3 | engine/effects.ts#L257 |

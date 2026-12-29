@@ -185,14 +185,18 @@ export function scanRuntime(program, root, files, universe, skillKeys, atomicNam
   }
   const scheduled = queuedMethods(program,root,files,universe);
   function producer(node, kinds, typed, viaAtomic, viaHost, viaSpread = false) {
-    producerNodes.set(node, {kinds, typed});
+    const sites = [];
+    if (typed && kinds.length) producerNodes.set(node, sites);
     for (const kind of kinds) {
       const at = location(root, node);
       const ids = typed ? producerShapes(universe,kind,node) : [];
       const payloads = factoryUses(universe,root,callSites,node,kind,ids);
-      byKind.get(kind).producers.push({...at, function: enclosingFunction(node), precision: typed ? 'typed-effect' : 'kind-literal-candidate',
+      const column = node.getSourceFile().getLineAndCharacterOfPosition(node.getStart()).character + 1;
+      const site = {...at, column, function: enclosingFunction(node), precision: typed ? 'typed-effect' : 'kind-literal-candidate',
         ...(typed ? {shapeIndices:ids} : {}), ...(payloads ? {payloads} : {}), ...(viaSpread ? {viaSpread} : {}),
-        ...(viaAtomic ? {viaAtomic} : {}), ...(viaHost ? {viaHost} : {})});
+        ...(viaAtomic ? {viaAtomic} : {}), ...(viaHost ? {viaHost} : {})};
+      byKind.get(kind).producers.push(site);
+      sites.push({kind,site});
       if (['engine/atomic/actions.ts','engine/atomic/events.ts'].includes(at.file)) {
         for (let parent = node.parent; parent && !fnLike(parent); parent = parent.parent) {
           if (!ts.isCaseClause(parent) || !ts.isStringLiteralLike(parent.expression)) continue;
@@ -279,12 +283,28 @@ export function scanRuntime(program, root, files, universe, skillKeys, atomicNam
       if (target) handler(node, target, literalStrings(checker.getTypeAtLocation(receiver(node.left) ? node.right : node.left)), 'kind-comparison');
     }
   });
+  // Carry producer identities through the fixed point. Recording only the
+  // kind loses a second site reached through a different helper or callback.
+  const siteIds = new Map();
+  for (const row of byKind.values()) {
+    row.producers = unique(row.producers);
+    siteIds.set(row.kind,new Map(row.producers.map((s,i)=>[JSON.stringify(s),i])));
+  }
+  function producerRefs(chosen) {
+    const byEffect = new Map();
+    for (const region of chosen) for (const {kind,site} of region.effects) {
+      const i = siteIds.get(kind).get(JSON.stringify(site));
+      if (i === undefined) throw Error('Unknown producer for '+kind);
+      if (!byEffect.has(kind)) byEffect.set(kind,new Set());
+      byEffect.get(kind).add(i);
+    }
+    return Object.fromEntries([...byEffect.keys()].sort().map(k=>[k,[...byEffect.get(k)].sort((a,b)=>a-b)]));
+  }
   const insert = (map, value) => map.set(JSON.stringify(value), value);
   for (const row of regions.values()) {
     row.analyzed = true;
     visit(row.node, node => {
-      const produced = producerNodes.get(node);
-      if (produced?.typed) for (const kind of produced.kinds) row.effects.add(kind);
+      for (const site of producerNodes.get(node) ?? []) row.effects.add(site);
       let changed;
       if (ts.isBinaryExpression(node) && node.operatorToken.kind >= ts.SyntaxKind.FirstAssignment && node.operatorToken.kind <= ts.SyntaxKind.LastAssignment) changed = node.left;
       if ((ts.isPrefixUnaryExpression(node) || ts.isPostfixUnaryExpression(node)) && [ts.SyntaxKind.PlusPlusToken, ts.SyntaxKind.MinusMinusToken].includes(node.operator)) changed = node.operand;
@@ -332,7 +352,7 @@ export function scanRuntime(program, root, files, universe, skillKeys, atomicNam
     const from = regions.get(id);
     for (const caller of callers.get(id) ?? []) {
       const into = regions.get(caller), before = into.effects.size + into.hosts.size + into.writes.size + into.unresolvedCalls.size + into.callbacks.size;
-      for (const kind of from.effects) into.effects.add(kind);
+      for (const site of from.effects) into.effects.add(site);
       for (const field of ['hosts', 'writes', 'unresolvedCalls', 'callbacks']) for (const [key, value] of from[field]) into[field].set(key, value);
       const after = into.effects.size + into.hosts.size + into.writes.size + into.unresolvedCalls.size + into.callbacks.size;
       if (before !== after && !queued.has(caller)) { queue.push(caller); queued.add(caller); }
@@ -345,7 +365,8 @@ export function scanRuntime(program, root, files, universe, skillKeys, atomicNam
     const executableRules = installed.get(key) ?? [];
     const lowered = executableRules.flatMap(rule => [...byKind.values()]
       .filter(effect => effect.atomicOperations.some(name => rule.operations.includes(name))).map(effect => effect.kind));
-    const effectKinds = [...new Set([...chosen.flatMap(row => [...row.effects]), ...lowered])].sort();
+    const sites = producerRefs(chosen);
+    const effectKinds = [...new Set([...Object.keys(sites), ...lowered])].sort();
     const queryReturns = unique(rows.flatMap(row => row.query ? [row.query] : []));
     const callbacks = unique(chosen.flatMap(row => [...row.callbacks.values()]));
     const entrypoints = unique([...chosen.map(({file, line, function: name}) => ({file, line, function: name})),
@@ -356,7 +377,7 @@ export function scanRuntime(program, root, files, universe, skillKeys, atomicNam
     mappings.set(key, {
       sourceReferences: rows.map(({regionId, query, ...row}) => row),
       entrypoints, executableRules, callbacks, queryReturns,
-      effectKinds, hostCalls, stateWriteCandidates, indirectCalls,
+      effectKinds, producerRefs:sites, hostCalls, stateWriteCandidates, indirectCalls,
       precision: 'branch-region-and-resolved-call-overapproximation-with-host-boundaries',
       unresolved: [
         ...(!rows.length ? ['no-static-skill-reference'] : []),
@@ -367,7 +388,6 @@ export function scanRuntime(program, root, files, universe, skillKeys, atomicNam
     });
   }
   for (const row of byKind.values()) {
-    row.producers = unique(row.producers);
     row.handlerCandidates = unique(row.handlerCandidates);
     row.runtimeDispatch = row.handlerCandidates.filter(item => item.form === 'switch-case' &&
       (item.file === 'engine/game.ts' && item.function === 'advance' ||
@@ -375,8 +395,9 @@ export function scanRuntime(program, root, files, universe, skillKeys, atomicNam
     const body = regions.get(dispatched.get(row.kind));
     if (body) {
       const names = field => [...new Set([...body[field].values()].map(r => r.function))].sort();
+      const sites = producerRefs([body]);
       row.runtimeBehavior = {
-        implementation:{file:body.file, line:body.line}, effects:[...body.effects].sort(), hostCalls:names('hosts'),
+        implementation:{file:body.file, line:body.line}, effects:Object.keys(sites), producerRefs:sites, hostCalls:names('hosts'),
         helpers:unique([...body.calls].map(id => {
           const {file,line,function:name} = regions.get(id);
           return {file,line,function:name};
