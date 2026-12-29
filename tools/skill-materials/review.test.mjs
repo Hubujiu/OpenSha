@@ -404,3 +404,34 @@ test('whole-rule lexical hits remain distinguishable from evidenced and selected
   atoms['card.use'].selected++;
   assert.throws(()=>verifyReport(snapshot,report),/inventory or status/);
 });
+
+test('journal costs, keys and answer slots are validated before any additional request',async t=>{
+  const work=dir(t),rows=[input(1),input(2,'出牌阶段，你可以摸三张牌。')];
+  await review(rows,{work,send:true,transport:mock});
+  const path=join(work,readdirSync(work)[0]),saved=JSON.parse(readFileSync(path));
+  let sent=0;
+  const next=()=>review([...rows,input(3,'弃牌阶段，摸四张牌。')],{work,send:true,transport:b=>{sent++;return mock(b);}});
+  for(const corrupt of [b=>b.charge--,b=>b.input++,b=>b.state='ignored',b=>b.answers.pop(),
+    b=>b.keys[1]=b.keys[0],b=>b.additional='unexpected',b=>b.repair=true]){
+    const bad=structuredClone(saved);
+    corrupt(bad);
+    writeFileSync(path,JSON.stringify(bad));
+    await assert.rejects(next(),/Invalid review journal/);
+  }
+  writeFileSync(path,JSON.stringify(saved));
+  writeFileSync(join(work,'0'.repeat(64)+'.json'),JSON.stringify(saved));
+  await assert.rejects(next(),/Duplicate accepted/);
+  assert.equal(sent,0);
+});
+
+test('a rejected request is free only for the reviewed status codes',async t=>{
+  const work=dir(t),rows=[input(1)];
+  const denied=await review(rows,{work,send:true,transport:async()=>({http:429})});
+  assert.equal(denied.chargedMicros,0);
+  assert.equal(denied.stopped,'http-429');
+  const path=join(work,readdirSync(work)[0]);
+  const stored=JSON.parse(readFileSync(path));
+  await review(rows,{work});
+  writeFileSync(path,JSON.stringify({...stored,http:503}));
+  await assert.rejects(review(rows,{work}),/Invalid review journal/);
+});

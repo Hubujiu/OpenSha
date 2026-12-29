@@ -46,6 +46,39 @@ const validInt=(x,lo,hi)=>Number.isSafeInteger(x)&&x>=lo&&x<=hi;
 // charging cached text as uncached. The reservation uses UTF-8 bytes as a
 // conservative input bound plus an allowance for server-side formatting.
 export const costMicros=(input,output)=>Math.ceil((2*input+8*output)/5);
+const rejectedWithoutUsage=new Set([400,401,403,404,422,429]);
+const validHash=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s);
+
+// The budget includes the whole private directory, not just requests that
+// happen to match the current candidate set. Check the old charges before
+// reserving money or replaying decisions for any new input.
+function checkJournal(batch){
+  const fail=()=>{throw Error('Invalid review journal');};
+  if(!batch||!validHash(batch.policy)||!Array.isArray(batch.keys)||
+    !validInt(batch.keys.length,1,12)||batch.keys.some(k=>!validHash(k))||
+    new Set(batch.keys).size!==batch.keys.length||typeof batch.repair!=='boolean'||
+    batch.repair&&batch.keys.length!==1||!validInt(batch.charge,0,10000000))fail();
+  const fields=['keys','policy','repair','state','charge'];
+  if(batch.state==='rejected'){
+    fields.push('http');
+    if(batch.charge!==0||!rejectedWithoutUsage.has(batch.http))fail();
+  }else{
+    if(!['reserved','valid','invalid'].includes(batch.state))fail();
+    if(Object.hasOwn(batch,'input')||Object.hasOwn(batch,'output')){
+      fields.push('input','output');
+      if(batch.state==='reserved'||!validInt(batch.input,0,1000000)||!validInt(batch.output,0,1000000)||
+         batch.charge!==costMicros(batch.input,batch.output))fail();
+    }else if(batch.charge===0)fail();
+    if(batch.state==='valid'){
+      fields.push('answers');
+      if(!Array.isArray(batch.answers)||batch.answers.length!==batch.keys.length||
+         batch.answers.some(a=>a!==null&&(!a||!Array.isArray(a.flags)||!Array.isArray(a.use)||
+           Object.keys(a).sort().join(' ')!=='flags use')))fail();
+    }
+  }
+  if(Object.keys(batch).sort().join(' ')!==fields.sort().join(' '))fail();
+}
+
 export function payload(rows,repair=false){
   const input=JSON.stringify(rows.map(wire));
   const body={model,store:false,temperature:0,instructions:instructions+(repair?'\n上次输出未通过机器校验。核对各维度，不可重复。缺少实际操作时 flags 必须含 unmapped。':''),
@@ -144,8 +177,7 @@ export async function review(rows,options){
     let charged=0,requests=0,stopped=null;
     const batches=readdirSync(work).filter(s=>/^[a-f0-9]{64}\.json$/.test(s)).sort().map(s=>parse(join(work,s)));
     for(const batch of batches){
-      if(!validInt(batch.charge,0,10000000)||!Array.isArray(batch.keys)||batch.keys.some(k=>!/^[a-f0-9]{64}$/.test(k)))
-        throw Error('Invalid review journal');
+      checkJournal(batch);
       charged+=batch.charge;
       if(batch.policy!==policy&&batch.policy!==pilotPolicy)continue;
       for(const [i,hash] of batch.keys.entries()){
@@ -153,6 +185,7 @@ export async function review(rows,options){
         if(!byKey.has(k))continue;
         if(batch.repair)repaired.add(k);
         if(batch.state==='valid'&&batch.answers[i]){
+          if(approved.has(k))throw Error('Duplicate accepted review input');
           policies.add(batch.policy);approved.set(k,validateDecision(byKey.get(k),batch.answers[i]));
         }else if(batch.state==='valid'||batch.state==='invalid')invalid.add(k);
         else if(batch.state!=='rejected')blocked.add(k);
@@ -202,7 +235,7 @@ export async function review(rows,options){
         return;
       }
       if(response.http){
-        const safe=[400,401,403,404,422,429].includes(response.http);
+        const safe=rejectedWithoutUsage.has(response.http);
         if(safe){charged-=reserve;save(file,{...batch,state:'rejected',charge:0,http:response.http});}
         else for(const k of keys)blocked.add(k);
         stopped='http-'+(validInt(response.http,100,599)?response.http:'unknown');
