@@ -68,7 +68,7 @@ export function clauseReviews(materials,operations,data=snapshot()){
     if(r.missing)continue;
     const row=byId.get(r.id);
     assert(row&&row.input===reviewInput(r,clauseInputs(r,contracts)),'Stale clause review '+r.id);
-    assert(['revision','same-text','labels'].includes(row.basis),r.id);
+    assert.equal(row.basis,'revision','Missing revision evidence '+r.id);
     assert.equal(row.clauses.length,r.clauseCount-1,r.id);
     const positions=index(r.clauses,c=>c.position,'clause position');
     const parts=row.clauses.map((values,i)=>{
@@ -95,7 +95,11 @@ export function clauseReviews(materials,operations,data=snapshot()){
   const groups=Object.groupBy(materials.rows.filter(r=>!r.missing),r=>r.ruleFingerprint);
   for(const group of Object.values(groups)){
     const reviews=group.map(r=>result.get(r.id));
-    if(reviews.some(r=>r.basis==='same-text'))assert(reviews.some(r=>r.basis==='revision'),'Missing text source');
+    const comparable=Object.groupBy(group,r=>digest([r.types,r.clauses]));
+    for(const same of Object.values(comparable)){
+      const signatures=same.map(r=>JSON.stringify(result.get(r.id).parts.map(p=>distinct(p.suggested))));
+      assert.equal(new Set(signatures).size,1,'Inconsistent candidates on identical inputs '+same[0].id);
+    }
     const alternatives=distinct(reviews.map(r=>JSON.stringify(r.parts.map(p=>distinct(p.suggested)))));
     if(alternatives.length>1)for(const r of reviews)r.conflictingText=true;
   }

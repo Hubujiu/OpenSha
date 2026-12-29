@@ -336,3 +336,15 @@ test('source operands keep draw modifiers, transfers and substitutions distinct'
     }
   }
 });
+
+test('atlas comparison requires the exact fingerprint and clause index, never an owner guess',async()=>{
+  const {compareMirror}=await import('./mirror.mjs');
+  const {indexFor}=await import('../skill-materials/evidence.mjs');
+  const text='测试句。',source={id:'fixture',generalName:'甲',name:'技能',types:[],
+    ruleFingerprint:createHash('sha256').update(text).digest('hex'),index:indexFor(text,[])};
+  const html='const data='+JSON.stringify([{名:'乙',技:[{技能名:'技能',经典技能描述:text}]}])+', colors={}';
+  assert.deepEqual(compareMirror(html,[source]).versions,[{id:'fixture',named:false}]);
+  assert.deepEqual(compareMirror(html,[{...source,ruleFingerprint:'other'}]).versions,[]);
+  assert.throws(()=>compareMirror(html,[{...source,index:{}}]));
+  assert.throws(()=>compareMirror('const data=run(), colors={}',[source]));
+});
