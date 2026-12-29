@@ -546,3 +546,62 @@ test('gold and animal rules keep their own primary skills, references and distin
   assert.throws(()=>checkLinkedRules(variants[1],[parents[0]]),/primary/);
   assert.throws(()=>checkLinkedRules(variants[0],[parents[1]]),/primary/);
 });
+
+test('unlinked rules retain their histories and warnings without claiming a general identity', async () => {
+  const {checkUnlinked,unlinkedPage}=await import('./unlinked.mjs');
+  const {verifyReport}=await import('./report.mjs');
+  const load=async name=>JSON.parse(await readFile(new URL('../../content/skill-materials/'+name+'.json',import.meta.url),'utf8'));
+  const [manifest,unlinked,skills,generals,evidence]=await Promise.all(
+    ['manifest','unlinked','skills','generals','evidence'].map(load));
+  assert.deepEqual([...checkUnlinked(manifest,unlinked,skills,generals)].sort(),
+    [13943,13944,13945,13946,15529,15530]);
+  assert.equal(unlinked.length,8);
+  assert(unlinked.every(r=>r.ownerType==='unlinked'&&!('generalId' in r)&&!('generalSource' in r)));
+  assert.equal(unlinked.filter(r=>r.declaredOwner==='极略神司马').length,6);
+  assert.equal(unlinked.filter(r=>r.declaredOwner==='起许劭').length,2);
+  for(const name of ['拜印','极略']){
+    const [current,old]=unlinked.filter(r=>r.name===name);
+    assert.equal(current.historical,undefined);
+    assert.equal(old.historical,'测试服原版');
+    assert.notEqual(current.id,old.id);
+    assert.equal(current.ruleFingerprint===old.ruleFingerprint,name==='拜印');
+  }
+  const snapshot={manifest,skills,unlinked};
+  assert.deepEqual(verifyReport(snapshot,evidence).unlinked,{total:8,analyzed:8,missing:0,unmapped:0});
+  const reduced={...evidence,analyzed:evidence.analyzed.filter(x=>x.id!==unlinked[0].id)};
+  assert.throws(()=>verifyReport(snapshot,reduced),/accounting/);
+  for(const changes of [{generalId:generals[0].id},{ownerType:'linked'},{declaredOwner:'神司马懿'},
+    {ruleFingerprint:'a'.repeat(64)},{source:{...unlinked[0].source,revisionId:1}},{admission:'approved'}]){
+    const rows=[{...unlinked[0],...changes},...unlinked.slice(1)];
+    assert.throws(()=>checkUnlinked(manifest,rows,skills,generals),/Unverified unlinked/);
+  }
+  const dropped={...manifest,counts:{...manifest.counts,unlinkedVariants:7,totalVariants:manifest.counts.totalVariants-1}};
+  assert.throws(()=>checkUnlinked(dropped,unlinked.slice(1),skills,generals),/missing variant/);
+  const muted={...manifest,issues:manifest.issues.filter(x=>x.stage!=='owner-unlinked')};
+  assert.throws(()=>checkUnlinked(muted,unlinked,skills,generals),/count mismatch/);
+  assert.throws(()=>checkUnlinked(manifest,unlinked,skills,[...generals,{...generals[0],name:'起许劭'}]),/owner/);
+  const changed=page(13943,'拜印/极略神司马','{{技能/武将|技能名=甲|经典技能描述=摸一张牌}}');
+  changed.revisions[0].revid=28109;
+  let observed=0;
+  assert.throws(()=>unlinkedPage(changed,new Set(),()=>observed++),/Changed unlinked source/);
+  assert.equal(observed,0);
+  const unknown=page(25001,'异名','{{技能/武将|技能名=异名|所属武将=起许劭|经典技能描述=摸一张牌}}');
+  assert.equal(unlinkedPage(unknown,new Set(),()=>observed++),undefined);
+  assert.throws(()=>parseSkills(unknown,new Map()),/Unknown skill owner/);
+});
+
+test('visitor replenishment and borrowing skills have distinct sources and witnesses',()=>{
+  const source='从剩余武将牌堆中随机获得两张武将牌。再从剩余武将牌堆将“访客”补至三张。'+
+    '于“访客”技能的发动时机可发动该技能。移去该“访客”。';
+  const {terms}=materialTerms(source,['一般技']);
+  const at=code=>terms.find(x=>x.scope+'.'+x.key===code)?.witnesses;
+  assert.deepEqual(at('atom.character.drawReserve'),[1]);
+  assert.deepEqual(at('atom.character.replenishReserve'),[2]);
+  assert.deepEqual(at('atom.skill.invokeBorrowed'),[3]);
+  assert.deepEqual(at('atom.character.removeVisitor'),[4]);
+  assert.deepEqual(at('state.reserve'),[1,2]);
+  assert.deepEqual(at('state.visitors'),[2,3,4]);
+  assert.deepEqual(at('trigger.borrowedSkill'),[3]);
+  const tags=mechanismRequirements('根据势力获得一个技能（你已有的技能除外）。').capabilityTags;
+  assert(tags.includes('skill.acquireByFaction')&&tags.includes('skill.acquireMissing'));
+});

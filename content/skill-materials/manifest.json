@@ -58,13 +58,16 @@
     "referenceVariants": 6,
     "linkedVariants": 9,
     "skillPagesFetched": 1600,
-    "skillPagesParsed": 1594,
+    "skillPagesParsed": 1600,
     "ruleBearingPages": 1420,
     "excludedSkillPages": 157,
     "ancillaryPages": 17,
     "inheritedVariants": 204,
     "skillVariants": 2398,
-    "generalsWithSkills": 681
+    "generalsWithSkills": 681,
+    "unlinkedSkillPages": 6,
+    "unlinkedVariants": 8,
+    "totalVariants": 2406
   },
   "ancillaryPages": [
     {
@@ -2590,7 +2593,107 @@
     "card.attachNamed": 61,
     "card.drawEqual": 21,
     "card.keepAndDiscard": 2,
+    "character.drawReserve": 0,
+    "character.replenishReserve": 0,
+    "character.removeVisitor": 0,
+    "skill.invokeBorrowed": 0,
+    "skill.acquireByFaction": 1,
+    "skill.acquireMissing": 2,
     "faction.change": 10
+  },
+  "unlinkedCapabilityCounts": {
+    "card.draw": 1,
+    "card.move": 1,
+    "card.discard": 0,
+    "card.viewAs": 0,
+    "card.use": 1,
+    "card.respond": 1,
+    "card.reveal": 0,
+    "card.inspect": 0,
+    "card.deckOrder": 0,
+    "card.search": 1,
+    "card.classify": 0,
+    "health.damage": 0,
+    "health.lose": 0,
+    "health.recover": 0,
+    "health.max": 2,
+    "mark.write": 7,
+    "skill.acquire": 5,
+    "skill.disable": 0,
+    "rule.modify": 1,
+    "usage.limit": 2,
+    "phase.control": 0,
+    "turn.interrupt": 0,
+    "turn.extra": 1,
+    "event.cancel": 0,
+    "event.replace": 0,
+    "choice.request": 4,
+    "choice.simultaneous": 0,
+    "response.delegate": 0,
+    "judgement.resolve": 0,
+    "judgement.replace": 0,
+    "contest.pindian": 0,
+    "status.chain": 0,
+    "status.turnOver": 0,
+    "relation.distance": 0,
+    "relation.seat": 0,
+    "character.transform": 0,
+    "mission.state": 2,
+    "history.query": 0,
+    "zone.disableJudgement": 0,
+    "zone.disableEquipment": 0,
+    "card.blockHand": 0,
+    "rule.ignoreArmor": 0,
+    "rule.unlimitedDistance": 0,
+    "usage.increase": 0,
+    "rule.unlimitedTarget": 0,
+    "equipment.slot": 0,
+    "card.remove": 0,
+    "card.relabel": 0,
+    "query.handLimit": 0,
+    "query.wounded": 0,
+    "skill.virtual": 0,
+    "card.introduce": 0,
+    "equipment.virtual": 0,
+    "skill.modify": 0,
+    "relation.ally": 0,
+    "choice.predict": 0,
+    "card.repeatResolution": 0,
+    "card.gainNamed": 0,
+    "damage.adjustChain": 0,
+    "health.set": 0,
+    "character.removeDeputy": 0,
+    "status.restore": 0,
+    "query.forceRange": 0,
+    "choice.requireWhen": 0,
+    "query.factionSize": 0,
+    "query.matchFaction": 0,
+    "query.population": 0,
+    "query.handSum": 0,
+    "query.halfDown": 0,
+    "card.distributeDiscard": 0,
+    "relation.addDistance": 0,
+    "query.rangeCount": 0,
+    "target.excludePrevious": 0,
+    "phase.skipOverlap": 0,
+    "choice.optionSubset": 0,
+    "response.forbid": 0,
+    "card.gainDamage": 0,
+    "card.takeEach": 0,
+    "usage.firstCard": 0,
+    "card.discardSuit": 0,
+    "card.drawTo": 0,
+    "card.discardMinimum": 0,
+    "card.attachNamed": 1,
+    "card.drawEqual": 2,
+    "card.keepAndDiscard": 0,
+    "character.drawReserve": 1,
+    "character.replenishReserve": 1,
+    "character.removeVisitor": 1,
+    "skill.invokeBorrowed": 1,
+    "skill.acquireByFaction": 2,
+    "skill.acquireMissing": 3,
+    "faction.change": 0
   },
   "issues": [
     {
@@ -2598,40 +2701,46 @@
       "message": "Awaiting acquisition checkpoint"
     },
     {
-      "stage": "skill-parse",
+      "stage": "owner-unlinked",
       "pageId": 13943,
       "title": "拜印/极略神司马",
-      "message": "Unknown skill owner 极略神司马: 拜印/极略神司马"
+      "declaredOwner": "极略神司马",
+      "message": "No verified general page or redirect for declared owner"
     },
     {
-      "stage": "skill-parse",
+      "stage": "owner-unlinked",
       "pageId": 13946,
       "title": "极略/极略神司马",
-      "message": "Unknown skill owner 极略神司马: 极略/极略神司马"
+      "declaredOwner": "极略神司马",
+      "message": "No verified general page or redirect for declared owner"
     },
     {
-      "stage": "skill-parse",
+      "stage": "owner-unlinked",
       "pageId": 13945,
       "title": "连破/极略神司马",
-      "message": "Unknown skill owner 极略神司马: 连破/极略神司马"
+      "declaredOwner": "极略神司马",
+      "message": "No verified general page or redirect for declared owner"
     },
     {
-      "stage": "skill-parse",
+      "stage": "owner-unlinked",
       "pageId": 15530,
       "title": "评鉴",
-      "message": "Unknown skill owner 起许劭: 评鉴"
+      "declaredOwner": "起许劭",
+      "message": "No verified general page or redirect for declared owner"
     },
     {
-      "stage": "skill-parse",
+      "stage": "owner-unlinked",
       "pageId": 13944,
       "title": "忍戒/极略神司马",
-      "message": "Unknown skill owner 极略神司马: 忍戒/极略神司马"
+      "declaredOwner": "极略神司马",
+      "message": "No verified general page or redirect for declared owner"
     },
     {
-      "stage": "skill-parse",
+      "stage": "owner-unlinked",
       "pageId": 15529,
       "title": "盈门",
-      "message": "Unknown skill owner 起许劭: 盈门"
+      "declaredOwner": "起许劭",
+      "message": "No verified general page or redirect for declared owner"
     },
     {
       "stage": "general-coverage",
@@ -2727,12 +2836,16 @@
       "bytes": 504038
     },
     "skills.json": {
-      "sha256": "f1a980287f29f9bc8cf2ac3de019556f5cf4254714475a9fdd0a69e3845eabb5",
-      "bytes": 4057122
+      "sha256": "d8450eb16fbf0db6a385b34671babf17cafbb197d06e31f0097b4e4fbce371b5",
+      "bytes": 4057349
+    },
+    "unlinked.json": {
+      "sha256": "05fb553f03339285f1e5b3ccd12ad3baf225d7800086b7674e4d81b93e16b646",
+      "bytes": 11142
     },
     "evidence.json": {
-      "sha256": "4987ab9f3b047245caa085f947e4668e7828bba4138e48a8221e7478a097a12f",
-      "bytes": 1709001
+      "sha256": "614153d6f0be6fb01b10836d85f89a104085b59bbbaa48adc0b27d47018b0771",
+      "bytes": 1714934
     }
   }
 }

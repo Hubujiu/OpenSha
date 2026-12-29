@@ -8,6 +8,7 @@ import {buildSnapshot,collect} from './import.mjs';
 import {sourceCandidate} from './evidence.mjs';
 import {reportFor} from './report.mjs';
 export {reportFor};
+import {allMaterials} from './unlinked.mjs';
 import {review} from './review.mjs';
 
 // Read an in-progress acquisition without issuing network traffic, skipping
@@ -24,7 +25,7 @@ export async function cachedMaterials(checkpoint){
   if(newest)collection.fetchedAt=new Date(newest).toISOString();
   const observed=new Map();
   const snapshot=buildSnapshot(collection,{observe:(skill,text)=>observed.set(skill.id,text)});
-  const inputs=snapshot.skills.map(skill=>sourceCandidate(skill,observed.get(skill.id)));
+  const inputs=allMaterials(snapshot).map(skill=>sourceCandidate(skill,observed.get(skill.id)));
   return {collection,snapshot,inputs};
 }
 

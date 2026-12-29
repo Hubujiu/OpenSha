@@ -1,3 +1,4 @@
+import {unlinkedPage,ownerGap} from './unlinked.mjs';
 import {linkedPage} from './links.mjs';
 import {ancillaryPage} from './ancillary.mjs';
 import {readFile, writeFile, mkdir, rename} from 'node:fs/promises';
@@ -8,12 +9,13 @@ import {withCheckpoint} from './checkpoint.mjs';
 import {WikiClient} from './client.mjs';
 import {indexFor} from './evidence.mjs';
 import {verifyReport} from './report.mjs';
-import {parseGeneral, parseSkills, uniqueRecords, sourceFor, capabilityPatterns, excludedPacks} from './parse.mjs';
+import {parseGeneral, parseSkills, uniqueRecords, sourceFor, countCapabilities, excludedPacks} from './parse.mjs';
 
 export function buildSnapshot({generalPages, skillPages, inventories, failures = [], indexSource = null, fetchedAt}, {observe} = {}) {
   const issues = [...failures];
   const generals = [];
   const skills = [];
+  const unlinked = [];
   for (const page of generalPages) {
     try { generals.push(parseGeneral(page)); }
     catch (error) { issues.push({stage: 'general-parse', pageId: page.pageid, title: page.title, message: error.message}); }
@@ -34,10 +36,22 @@ export function buildSnapshot({generalPages, skillPages, inventories, failures =
   let parsedSkillPages = 0;
   const excludedPages=[];
   const ancillaryPages=[];
+  const record = (skill,text) => {
+    skill.index=indexFor(text,skill.types);
+    observe?.(skill,text);
+  };
+  const knownOwners=new Set([...byName.keys(),...ambiguousNames]);
   // Resolve linked marker rules only after the ordinary skill rows. A
   // missing parent remains an acquisition issue, never an invented owner.
   for (const page of [...skillPages].sort((a,b)=>Number(linkedPage(a.pageid))-Number(linkedPage(b.pageid)))) {
     try {
+      const independent=unlinkedPage(page,knownOwners,record);
+      if(independent){
+        unlinked.push(...independent);
+        issues.push(ownerGap(independent[0]));
+        parsedSkillPages++;
+        continue;
+      }
       const info=ancillaryPage(page,byName);
       if(info){
         ancillaryPages.push(info);
@@ -45,10 +59,7 @@ export function buildSnapshot({generalPages, skillPages, inventories, failures =
         continue;
       }
       const excludedOwners=new Set();
-      const parsed=parseSkills(page,byName,(skill,text)=>{
-        skill.index=indexFor(text,skill.types);
-        observe?.(skill,text);
-      },excludedOwners,skills);
+      const parsed=parseSkills(page,byName,record,excludedOwners,skills);
       if(!parsed.length)excludedPages.push({source:sourceFor(page),generalIds:[...excludedOwners].sort()});
       skills.push(...parsed);
       parsedSkillPages++;
@@ -57,6 +68,7 @@ export function buildSnapshot({generalPages, skillPages, inventories, failures =
   }
   const uniqueGenerals = uniqueRecords(generals);
   const uniqueSkills = uniqueRecords(skills);
+  const uniqueUnlinked = uniqueRecords(unlinked);
   const included = uniqueGenerals.filter(item => item.inclusion === 'included');
   const references = uniqueGenerals.filter(item => item.inclusion === 'reference');
   const excluded = uniqueGenerals.filter(item => item.inclusion === 'excluded');
@@ -69,8 +81,8 @@ export function buildSnapshot({generalPages, skillPages, inventories, failures =
   const countsMatch = inventories.length === 2 && inventories.every(item => item.complete)
     && inventories.find(item => item.category === '分类:武将')?.enumerated === generalPages.length
     && inventories.find(item => item.category === '分类:技能')?.enumerated === skillPages.length;
-  const capabilityCounts = Object.fromEntries(capabilityPatterns.map(([tag]) => [tag, 0]));
-  for (const skill of uniqueSkills) for (const tag of skill.requirements.capabilityTags) capabilityCounts[tag]++;
+  const capabilityCounts = countCapabilities(uniqueSkills);
+  const unlinkedCapabilityCounts = countCapabilities(uniqueUnlinked);
   const manifest = {
     schemaVersion: 1, source: 'biligame-msgs', fetchedAt, indexSource,
     scope: {generalCategory: '分类:武将', skillCategory: '分类:技能', excludedPacks: [...excludedPacks], versions: 'all described current skill-page variants'},
@@ -87,12 +99,14 @@ export function buildSnapshot({generalPages, skillPages, inventories, failures =
       ruleBearingPages: new Set(uniqueSkills.map(s=>s.source.pageId)).size, excludedSkillPages:excludedPages.length,
       ancillaryPages:ancillaryPages.length, inheritedVariants:uniqueSkills.filter(x=>x.modeDefaults).length,
       skillVariants: uniqueSkills.length, generalsWithSkills: represented.size,
+      unlinkedSkillPages: new Set(uniqueUnlinked.map(s=>s.source.pageId)).size,
+      unlinkedVariants: uniqueUnlinked.length, totalVariants: uniqueSkills.length + uniqueUnlinked.length,
     },
-    ancillaryPages, excludedPages, capabilityCounts, issues,
+    ancillaryPages, excludedPages, capabilityCounts, unlinkedCapabilityCounts, issues,
     completenessMeaning: 'Acquisition and parsing coverage only; lexical tags do not establish semantic equivalence or runtime admission.',
     rights: 'Only names, classification, revision references, fingerprints, and independently selected mechanism labels are published. Descriptions, voice lines, artwork, and audio are not redistributed.',
   };
-  return {manifest, generals: uniqueGenerals, skills: uniqueSkills};
+  return {manifest, generals: uniqueGenerals, skills: uniqueSkills, unlinked: uniqueUnlinked};
 }
 
 export async function collect(client, progress = () => {}) {
@@ -134,6 +148,7 @@ export async function saveSnapshot(output, snapshot) {
   const data = {
     generals: `${JSON.stringify(snapshot.generals, null, 2)}\n`,
     skills: `${lines(snapshot.skills)}\n`,
+    unlinked: `${lines(snapshot.unlinked)}\n`,
   };
   if(snapshot.evidence){
     verifyReport(snapshot,snapshot.evidence);

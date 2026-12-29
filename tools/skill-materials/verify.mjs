@@ -1,3 +1,4 @@
+import {checkUnlinked,allMaterials} from './unlinked.mjs';
 import {checkLinkedRules} from './links.mjs';
 import {isDeepStrictEqual} from 'node:util';
 import {validatePages} from './ancillary.mjs';
@@ -8,12 +9,12 @@ import {verifyReport} from './report.mjs';
 import {createHash} from 'node:crypto';
 import {resolve, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {verifyHistorySlots, ownerEvidence, uniqueRecords, skillIdentity, skillRepair, capabilityPatterns, excludedPacks, referenceRevisions} from './parse.mjs';
+import {countCapabilities,verifyHistorySlots, ownerEvidence, uniqueRecords, skillIdentity, skillRepair, capabilityPatterns, excludedPacks, referenceRevisions} from './parse.mjs';
 
 export async function verifySnapshot(directory, {requireComplete = false, requireAnalysis = false} = {}) {
   const manifest = JSON.parse(await readFile(resolve(directory, 'manifest.json'), 'utf8'));
   const data = {};
-  for (const name of ['generals', 'skills']) {
+  for (const name of ['generals', 'skills', 'unlinked']) {
     const body = await readFile(resolve(directory, `${name}.json`));
     const digest = createHash('sha256').update(body).digest('hex');
     const expected = manifest.artifacts?.[`${name}.json`];
@@ -42,8 +43,19 @@ export async function verifySnapshot(directory, {requireComplete = false, requir
     if (!Number.isInteger(general.source?.revisionId) || !Number.isInteger(general.source?.pageId)) throw new Error(`Missing general revision: ${general.id}`);
   }
   const skillsById=new Map(data.skills.map(row=>[row.id,row]));
-  for (const skill of data.skills) {
+  for (const skill of allMaterials(data)) {
     checkIndex(skill.index);
+    if (!skill.version || skill.admission !== 'material-only' || skill.requirements?.reviewStatus !== 'unreviewed' ||
+        skill.requirements.detection !== 'lexical-candidates-v1') throw new Error(`Invalid skill material: ${skill.id}`);
+    const candidates=skill.requirements.capabilityTags;
+    if (!Array.isArray(candidates)||new Set(candidates).size!==candidates.length||candidates.some(tag => !tags.has(tag)))
+      throw new Error(`Unknown requirement tag: ${skill.id}`);
+  }
+  const unlinkedPages=checkUnlinked(manifest,data.unlinked,data.skills,data.generals);
+  if(!isDeepStrictEqual(manifest.capabilityCounts,countCapabilities(data.skills))||
+     !isDeepStrictEqual(manifest.unlinkedCapabilityCounts,countCapabilities(data.unlinked)))
+    throw Error('Capability count mismatch');
+  for (const skill of data.skills) {
     if (skill.ownerType !== undefined && !['reference','linked'].includes(skill.ownerType)) throw new Error(`Unknown owner type: ${skill.id}`);
     if (generals.get(skill.generalId)?.inclusion !== (skill.ownerType === 'reference' ? 'reference' : 'included')) throw new Error(`Unresolved owner: ${skill.id}`);
     if (!Number.isInteger(skill.source?.revisionId) || !Number.isInteger(skill.source?.pageId)) throw new Error(`Missing skill revision: ${skill.id}`);
@@ -67,12 +79,10 @@ export async function verifySnapshot(directory, {requireComplete = false, requir
         skill.historical !== undefined && (typeof skill.historical !== 'string' || !skill.historical.trim()) ||
         !/^[a-f0-9]{64}$/.test(skill.ruleFingerprint)) throw new Error(`Invalid variant identity: ${skill.id}`);
     verifyDefaults(skill,skillsById,skillIdentity(skill.source.pageId,generals.get(skill.generalId).source.pageId,'经典',skill.historical));
-    if (!skill.version || skill.admission !== 'material-only' || skill.requirements?.reviewStatus !== 'unreviewed') throw new Error(`Invalid skill material: ${skill.id}`);
-    if (skill.requirements.capabilityTags.some(tag => !tags.has(tag))) throw new Error(`Unknown requirement tag: ${skill.id}`);
   }
   if(checkLinkedRules(data.skills)!==(manifest.counts.linkedVariants??0))throw Error('Linked rule count mismatch');
   verifyHistorySlots(data.skills);
-  validatePages(manifest,data.skills,generals);
+  validatePages(manifest,data.skills,generals,unlinkedPages);
   if ((manifest.counts.inheritedVariants??0)!==data.skills.filter(x=>x.modeDefaults).length)throw Error('Variant inheritance count mismatch');
   if (manifest.counts.generalsParsed !== data.generals.length || manifest.counts.skillVariants !== data.skills.length) throw new Error('Material count mismatch');
   for (const value of Object.values(manifest.counts)) if (!Number.isInteger(value) || value < 0) throw new Error('Invalid material counter');

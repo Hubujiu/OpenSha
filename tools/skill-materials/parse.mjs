@@ -94,6 +94,12 @@ export const capabilityPatterns = [
   ['card.attachNamed', /置于[^，。；]{1,12}武将牌上[^。；]{0,25}称为/],
   ['card.drawEqual', /摸等量的?牌/],
   ['card.keepAndDiscard', /选择[^。；]{1,23}牌，然后弃置其余的?牌/],
+  ['character.drawReserve', /剩余武将牌堆.{0,10}随机获得.{0,5}武将牌/],
+  ['character.replenishReserve', /剩余武将牌堆.{0,18}补至/],
+  ['character.removeVisitor', /移去(?:该|另[一二两三四五六七八九十0-9]+张)[“「]访客[”」]/],
+  ['skill.invokeBorrowed', /技能的发动时机.{0,6}发动该技能/],
+  ['skill.acquireByFaction', /根据势力获得.{0,6}技能/],
+  ['skill.acquireMissing', /获得[^。；]{0,28}技能（你已有的技能除外）/],
   ['faction.change', /势力.{0,8}(改为|变更)|改变势力|变更势力/],
 ];
 
@@ -237,6 +243,12 @@ export function parseGeneral(page) {
     inclusion: excluded.length || excludedCategories.length ? 'excluded' : issues.length ? 'unresolved' : holder ? 'reference' : 'included',
     exclusionReasons: [...excluded, ...excludedCategories], issues,
   };
+}
+
+export function countCapabilities(rows) {
+  const counts = Object.fromEntries(capabilityPatterns.map(([tag]) => [tag, 0]));
+  for (const skill of rows) for (const tag of skill.requirements.capabilityTags) counts[tag]++;
+  return counts;
 }
 
 export function mechanismRequirements(description, types = []) {

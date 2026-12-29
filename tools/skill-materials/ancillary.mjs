@@ -47,7 +47,7 @@ function assertSource(source){
   if (Object.keys(source).length!==Object.keys(expected).length||Object.keys(expected).some(k=>source[k]!==expected[k]))
     throw Error('Inconsistent source links');
 }
-export function validatePages(manifest,skills,generals){
+export function validatePages(manifest,skills,generals,unlinkedPages=new Set()){
   const revisions=new Map();
   for(const {source} of skills){
     assertSource(source);
@@ -56,6 +56,10 @@ export function validatePages(manifest,skills,generals){
     revisions.set(source.pageId,source);
   }
   const ids=new Set(revisions.keys());
+  for(const id of unlinkedPages){
+    if(ids.has(id))throw Error('Unlinked page has another owner');
+    ids.add(id);
+  }
   const pages=manifest.ancillaryPages??[];
   if(!Array.isArray(pages)||pages.length!==(manifest.counts.ancillaryPages??0))
     throw Error('Invalid ancillary page count');
