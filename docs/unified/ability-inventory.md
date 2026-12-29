@@ -16,7 +16,7 @@ node --test tools/ability-inventory/index.test.mjs
 
 | 项目 | 数量 |
 | --- | ---: |
-| 运行时/内容源文件 | 276 |
+| 运行时/内容源文件 | 277 |
 | Effect kind | 149 |
 | Effect 结构形态（按 kind 分组后） | 312 |
 | 统一原子目录 | 296 |
@@ -554,7 +554,7 @@ node --test tools/ability-inventory/index.test.mjs
 | forecast | engine/abilities/weather.ts | 1 | 1 | engine/effects.ts#L93 |
 | four | engine/abilities/four.ts | 9 | 1 | engine/effects.ts#L92 |
 | gain | engine/model.ts | 10 | 2 | engine/effects.ts#L277 |
-| gateReply | engine/atomic/intercepts.ts | 3 | 2 | engine/effects.ts#L208 |
+| gateReply | engine/atomic/intercepts.ts | 3 | 3 | engine/effects.ts#L208 |
 | gift | engine/model.ts | 16 | 1 | engine/effects.ts#L232 |
 | giftOffer | engine/atomic/transfers.ts | 3 | 2 | engine/effects.ts#L215 |
 | handOrder | engine/atomic/records.ts | 3 | 2 | engine/effects.ts#L130 |

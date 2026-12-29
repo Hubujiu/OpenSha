@@ -25,7 +25,7 @@
     ]
   },
   "summary": {
-    "sourceFiles": 276,
+    "sourceFiles": 277,
     "effectKinds": 149,
     "effectShapes": 312,
     "atomicCapabilities": 296,
@@ -46,7 +46,7 @@
     "skillsWithQueryReturns": 43,
     "skillsWithResolvedCallbacks": 4,
     "runtimeDispatchCases": 149,
-    "analyzedFunctions": 4576,
+    "analyzedFunctions": 4583,
     "analyzedRegions": 835,
     "unresolvedEffectDispatch": 0,
     "skillsWithoutStaticEffects": 35,
@@ -4320,7 +4320,12 @@
       "suspends": false,
       "contracts": [
         "OpenSha.Intercept.nonempty_gate",
-        "OpenSha.Intercept.mixed_allowed"
+        "OpenSha.Intercept.mixed_allowed",
+        "OpenSha.PreparationReplay.menu_authority",
+        "OpenSha.PreparationReplay.ordered_charge",
+        "OpenSha.PreparationReplay.prepayment_colour",
+        "OpenSha.PreparationReplay.selected_target",
+        "OpenSha.PreparationReplay.expiry"
       ],
       "boundary": "Scope a matching-colour use or response ban to one target for the current turn. Compare every actual material.",
       "nativeBackendKinds": []
@@ -13733,7 +13738,7 @@
         },
         {
           "file": "engine/kernel.ts",
-          "line": 82,
+          "line": 83,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -15744,7 +15749,7 @@
         },
         {
           "file": "engine/kernel.ts",
-          "line": 81,
+          "line": 82,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -18638,7 +18643,8 @@
             "actor",
             "id",
             "kind",
-            "stage"
+            "stage",
+            "turn"
           ],
           "optional": [],
           "literalFields": {
@@ -18656,7 +18662,8 @@
             "card",
             "id",
             "kind",
-            "stage"
+            "stage",
+            "turn"
           ],
           "optional": [],
           "literalFields": {
@@ -18674,7 +18681,8 @@
             "id",
             "kind",
             "stage",
-            "target"
+            "target",
+            "turn"
           ],
           "optional": [],
           "literalFields": {
@@ -18709,18 +18717,25 @@
       ],
       "handlerCandidates": [
         {
+          "file": "engine/atomic/preparation-view.ts",
+          "line": 31,
+          "function": "preparationView",
+          "precision": "typed-kind-dispatch-reference",
+          "form": "kind-comparison"
+        },
+        {
+          "file": "engine/atomic/preparation-view.ts",
+          "line": 39,
+          "function": "<callback>",
+          "precision": "typed-kind-dispatch-reference",
+          "form": "kind-comparison"
+        },
+        {
           "file": "engine/effects.ts",
           "line": 208,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
-        },
-        {
-          "file": "engine/kernel.ts",
-          "line": 174,
-          "function": "<callback>",
-          "precision": "typed-kind-dispatch-reference",
-          "form": "kind-comparison"
         }
       ],
       "atomicOperations": [],
@@ -20963,7 +20978,7 @@
         },
         {
           "file": "engine/kernel.ts",
-          "line": 82,
+          "line": 83,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -23077,14 +23092,14 @@
         },
         {
           "file": "engine/kernel.ts",
-          "line": 134,
+          "line": 136,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
         },
         {
           "file": "engine/kernel.ts",
-          "line": 83,
+          "line": 84,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -23461,7 +23476,7 @@
         },
         {
           "file": "engine/kernel.ts",
-          "line": 166,
+          "line": 168,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -23599,7 +23614,7 @@
         },
         {
           "file": "engine/kernel.ts",
-          "line": 82,
+          "line": 83,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -25132,7 +25147,7 @@
         },
         {
           "file": "engine/kernel.ts",
-          "line": 89,
+          "line": 90,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -26088,14 +26103,14 @@
         },
         {
           "file": "engine/kernel.ts",
-          "line": 125,
+          "line": 127,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
         },
         {
           "file": "engine/kernel.ts",
-          "line": 84,
+          "line": 85,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -67919,7 +67934,7 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 280,
+          "line": 283,
           "function": "<callback>",
           "form": "literal"
         },
@@ -67986,7 +68001,7 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 274,
+          "line": 277,
           "function": "challengeSeats"
         },
         {
@@ -68075,28 +68090,28 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 276,
+          "line": 279,
           "target": "engine/intent.ts",
           "function": "has",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/intent.ts",
-          "line": 279,
+          "line": 282,
           "target": "engine/skill-dsl/challenge-book.ts",
           "function": "quota",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/intent.ts",
-          "line": 280,
+          "line": 283,
           "target": "engine/intent.ts",
           "function": "has",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/intent.ts",
-          "line": 281,
+          "line": 284,
           "target": "engine/intent.ts",
           "function": "threatensAfter",
           "precision": "resolved-native-host-call"
@@ -74881,11 +74896,11 @@
     "engine/atomic/events.ts": "ba48ffa2982795647dfa6aeb28da0b4c1f95e34e8a3657ee8ade7a78fafa3aa8",
     "engine/atomic/field-check.ts": "67fd3171804eaed8aea01338ffc4a9c9e9212e983a8285f609fac1b49cb5bab5",
     "engine/atomic/fields.ts": "93c52811daf5313dcec91c94d42264998f8967df103033311f448e0473e89caf",
-    "engine/atomic/gate-check.ts": "f8c12d1be8b4f8a318d5322ff55aa9117c90a59d4d857f7590db0e4a3cdf6e2a",
+    "engine/atomic/gate-check.ts": "55e78fb40181a55bb837bba90784529d30c1283d0bafe8a4f2e631e41ab6b19a",
     "engine/atomic/gift-check.ts": "c25258e6a2605f7662f0c0a956afafa0ffdc987d43bd924d92bb661634894fc6",
     "engine/atomic/gifts.ts": "3590960342d0fcc9c96faae0d726539a52e8f6cd1cbfdeafbf15569e3a866784",
     "engine/atomic/history.ts": "e7e010533ab858fbbacecacee61f6d736675ec5d8047328b4e4dcd1ee7de94a1",
-    "engine/atomic/intercepts.ts": "831cfe39cc76e41529fb525ddf7dfe633da9883cf319342f527b75c23ca2de4a",
+    "engine/atomic/intercepts.ts": "3b63efcb1739a5aae38778d088ba5575a1a1ea5263cba26953afd95267a698d4",
     "engine/atomic/judgment-check.ts": "4a79791042fa5b26dea692dbe18bf45fa838071d59b65c1b2b2be06a57b4fcf9",
     "engine/atomic/judgment-ledger.ts": "f8574df364023dce2413392bd1954a8046770589277c762b21b2f7b6861acf8a",
     "engine/atomic/judgments.ts": "ed73cf2f23eaaf9a6f828639b31e9eceecd05af4a749ad537c4d78f1243377f6",
@@ -74894,7 +74909,8 @@
     "engine/atomic/offers.ts": "b29fa6072c23bbaf58fbeadeae9f4f87d7bd6f1a18d239332d249d5cd40fd137",
     "engine/atomic/phase-check.ts": "dfae17a3912f949c61f0c014fe37d4a7911df918e51c5a8b30e34b22a052331e",
     "engine/atomic/phase-costs.ts": "aaad1eb1d8b3c07393b2127b6373a6c14bd79a17f7815d75544069a3c2183d13",
-    "engine/atomic/physical-cost.ts": "f26fb239ec02f1b8dd572413c18c0d09c83103c4ee64f40ff3933c929b2c4ee9",
+    "engine/atomic/physical-cost.ts": "5bb97a574ebb14526c093fdc32f66869cb4f9c80d8a5e54eb269e8dc9df59aff",
+    "engine/atomic/preparation-view.ts": "3e72171ba091998fe6cf959fe43fa7b98d209e0026601d25deaf52beb436209d",
     "engine/atomic/progress-check.ts": "d1162015e926a32ef9433749c5af17d3f27cefd0d42a3f2f7a30d0d89b1725cd",
     "engine/atomic/progress.ts": "5ee89c60fcb2b9bd3c2d204661d2c0549f5a1bbb14aec3baa89ee30bc20c3265",
     "engine/atomic/queries.ts": "421ee31c05f74b7d774f3cefaf00cd8b742de5d17c80bad6faefb5ea29212129",
@@ -74905,7 +74921,7 @@
     "engine/atomic/records.ts": "daaca7603a7a59f8361b6ce48ff0fdcb31c370cd7cce2510b33dac1445904bf9",
     "engine/atomic/refund-check.ts": "d44820d07d0b90f01e94219951762c169e13dcf91b126df763bc4b195e8e4d09",
     "engine/atomic/refunds.ts": "07023a105e409f4ffb26b27fc988c9af06e98141576ae5e4a7ea6a9e85d834ec",
-    "engine/atomic/registry.ts": "3814c2ef7658891834d1d2c1c71484dae1a68c628f892714152e4a2f08017817",
+    "engine/atomic/registry.ts": "a6b84e7101b2c0ff1b2337d42688835182fecfe93e7c405df10cd8c0b23b7c3c",
     "engine/atomic/reserve-check.ts": "f24ca60adcec9c3b722e3b065cc238f8a5775afe1eacd3b78db786f00f95e092",
     "engine/atomic/reserves.ts": "03e40276dd28a608e92bfe3d6194e3c3f7b567c5db259cf0b6d97a4281490362",
     "engine/atomic/sequence-check.ts": "6101aca587956d22bbaf387adf871c527902060eda226c403ccc804bbfcec1f8",
@@ -74944,10 +74960,10 @@
     "engine/identity.ts": "46ac132277996671428d0d11424c5f21fb0296d4c521dd34b202058133829544",
     "engine/impact.ts": "eec5b0bd27cc4d79f0829826c88ec49f67db439e8bff0c59c92ae3d6654f28b8",
     "engine/index.ts": "05e876d4bfb7b44a2687c042051458e86c1ae1154051a07b3cf6fc5680b1191c",
-    "engine/intent.ts": "d4b961da7a6dc6a6babb446761a3e46f345005b793b38dfdf291fd4db1b203a0",
+    "engine/intent.ts": "ceed49b64900bf0f267c64108b3f0d7c94f9dfb077b772dc1f8c4d30409b2eaa",
     "engine/invariants.ts": "fb41fe99d97c2359506f467d2d7afa85f35a37cffcae97c3fa452320837149a5",
     "engine/judge.ts": "e513024a6c4f8f69a836ea62f7ab061f083193dac1ca962fbb14352fc1fd4de4",
-    "engine/kernel.ts": "d9083a16c2e80bc1376787450054d651ba516f45465fb7cb4748b881528d72e4",
+    "engine/kernel.ts": "b2c39ce1f228b50f25cad19369c9a7aa11da3c7956b5d1ca4db9413aa83a4a35",
     "engine/ledger.ts": "c60aa4ddaf616941f0209ce0895de05e09bc2954fec64ba887522d43c02684ea",
     "engine/legacy-stock-save.ts": "291f5edcf7300fa15a6c94f9d5f5c52b8b28591dea446249792ad6debe8bdfea",
     "engine/match.ts": "afdc55893b1c80c049cf7510117ff89bb2dd72628674debe717598735f0f1648",
