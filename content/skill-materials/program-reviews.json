@@ -313,8 +313,11 @@
       "profileSha256": "d5df53ace89b0de62ed7c87091d4e3a6fae94bf4899dfb9164ce0e561cd2438c",
       "skillSha256": "4ce21ceb7ab970e35118c92f2ed6225d25140d24b7c1647fda45a571ffc0776b",
       "sourceDigest": "c05e5d98ffe9f3e211184e9948ac4810d0e21bcf322e223f09dbc4af04b2517a",
-      "programDigest": "c6305247a2a305cdb2b80b6702f94199062de9e5695600a93fc2fea59bc63fb8",
-      "identity": "versioned"
+      "identity": "legacy",
+      "ruleIds": [
+        1
+      ],
+      "programDigest": "9e86875afd12b0c2e235b9051e76b022d3e0c93130f9c86fcbf85ba455160dde"
     },
     {
       "versionKey": "msgs-3906-classic",
@@ -399,8 +402,12 @@
       "profileSha256": "9b8ea96f2d937de0d9c3981367a61fe8b9fd98a021db9370ce76d062de1b3fdb",
       "skillSha256": "47b64b14a1da98d78b96596be6f47de915263170648c60343e87c431128997cd",
       "sourceDigest": "24e1076d6fbff2d58c4d5cd70f25264c82f9a88765556489880e7e10ac53443f",
-      "programDigest": "d0828e32fd8c2e6ce0671c8ffc0ce379865a0f39c08a7248b50b690ac5826131",
-      "identity": "versioned"
+      "identity": "versioned",
+      "installedFormat": "rule",
+      "ruleIds": [
+        31539
+      ],
+      "programDigest": "962baf8c49a2d7aa70faa1e57063cfa297bcb87094d83d7ac31e9c929abba41d"
     },
     {
       "versionKey": "msgs-17554-classic",
@@ -431,8 +438,12 @@
       "profileSha256": "4da538e3f977357396e5c3cb810758c74d4640e02efa14253dfd6aa517a112b1",
       "skillSha256": "3a247d85bae9fc894b39fd326c06c5e1197f3344e6229ca59f4cc9d18a3e9b32",
       "sourceDigest": "c3b6d4e08879b8ab1fb54c135a65bf0d5973df80a735be3d945734ec60647b14",
-      "programDigest": "721c58bbdfb2394dd698102c37b7527d39441f829c45eb004e0def0c7129183a",
-      "identity": "versioned"
+      "identity": "versioned",
+      "installedFormat": "rule",
+      "ruleIds": [
+        22201
+      ],
+      "programDigest": "4583e05dcfc65a04a6490932498d42aaeed5563ae87a6a385b13d0e6e528e063"
     },
     {
       "versionKey": "msgs-2206-classic",
@@ -495,8 +506,12 @@
       "profileSha256": "242ea30e1121004c7bb2dcfdbd45db50a74bd54e2281ab545089ac35f3c81086",
       "skillSha256": "8d9d00df24d445e99602b21d27142dc2f63c6d567c959abc46940f1688518231",
       "sourceDigest": "8dfc4c0f9db8b8745b821d13d464dae0af138832e2db3f6a9f04389450d9d055",
-      "programDigest": "3aa6bc7966f78bbbd1b709fedc26b20023e60cc1de56557feeaf22cb1385b6ed",
-      "identity": "versioned"
+      "identity": "versioned",
+      "installedFormat": "rule",
+      "ruleIds": [
+        23522
+      ],
+      "programDigest": "eb531e8b4516af5f15c1eb9fce15a889d1547ffd4d0005d8ee3d7f36cd315cd6"
     },
     {
       "versionKey": "msgs-363-classic",
@@ -511,8 +526,11 @@
       "profileSha256": "2e6d3afdc6bb5c374e62214fad8af6414b5957ca0b762809b121216ebaa3be94",
       "skillSha256": "08168cae9ead52c5ad21885db01f274647d4c429969b8fff97f82e7050559196",
       "sourceDigest": "6d0b0efbba41e9c19fa470bf5caa8ec83e9b9c29628ee570e1fe73774b9b87d5",
-      "programDigest": "ef78d4c6033ba66c2a6964c1c966f791441c3d8ac8e50d20962a7d9a1f2afc21",
-      "identity": "versioned"
+      "identity": "legacy",
+      "ruleIds": [
+        8
+      ],
+      "programDigest": "dbc9b52740764a8ea8df109c44a3a97473b46f6a16c69cdce9e52102a852854a"
     },
     {
       "versionKey": "msgs-2212-classic",
@@ -543,8 +561,12 @@
       "profileSha256": "9344f61df8cbf437a64ca0c22936967f7dc367c7b0d84e6e550d6a9fd9d022c8",
       "skillSha256": "d47349791ed3e0f6022018565014c946b8d643f36ca55849ac5e373ee991f7a6",
       "sourceDigest": "8dcbe8ecfb410de570316684e6da8099c0b74fc4acf0759fee3d8bd1063cc8db",
-      "programDigest": "9d1fcd3d99f5410a60e78306aba2c8080078d010eac36a258108cad19a8015f7",
-      "identity": "versioned"
+      "identity": "versioned",
+      "installedFormat": "intercept",
+      "ruleIds": [
+        600002
+      ],
+      "programDigest": "3c6093fafd6ce99518a59ada20f823171f86b64fd2a47f55e21f4524491999c5"
     },
     {
       "versionKey": "msgs-628-classic",

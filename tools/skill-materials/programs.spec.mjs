@@ -808,3 +808,37 @@ test('the discard waiver binds its own source and distinguishes a duel reply fro
     assert.deepEqual(skipPhase(state.players[2],state.turn.flags,'discard'),expected);
   }
 });
+
+test('partial installed entries match the precise registered source, format, executable and order constraints',async()=>{
+  const {checkInstalledSlot}=await import('./programs.mjs');
+  const {productionCatalog}=await import('../../engine/skill-dsl/catalog.ts');
+  const inputs={generals:json('generals'),skills:json('skills')};
+  const compiled=candidatePrograms(inputs,json('evidence'));
+  for(const [pageId,kind,id] of [[3606,'library',1],[365,'library',8],[1539,'rule',31539],
+    [2201,'rule',22201],[3522,'rule',23522],[4778,'intercept',600002]]){
+    const record=compiled.get(page(pageId).materialId);
+    const {versionKey,key,kinds,executable}=record;
+    const hero=productionCatalog.heroes.find(h=>h.versionKey===versionKey);
+    const current=hero.skills.find(s=>s.key===key);
+    assert.deepEqual(kinds,[kind]);
+    assert.deepEqual(executable.map(a=>a.id),[id]);
+    checkInstalledSlot(record,current);
+    for(const edit of [
+      s=>s.key+='-',s=>s.reference.skillRevision++,s=>s.reference.generalPageId++,
+      s=>s.programs[0].kind=kind==='rule'?'library':'rule',s=>s.programs[0].executable.id++,
+      s=>s.programs.push(s.programs[0]),
+    ]){
+      const modified=structuredClone(current);
+      edit(modified);
+      assert.throws(()=>checkInstalledSlot(record,modified),/Installed/);
+    }
+  }
+  const exact=selectCandidate(plan,'--skill',page(2040).materialId);
+  const owner=productionCatalog.heroes.find(h=>h.versionKey===exact.evidence.material.versionKey);
+  const source=plan.groups.find(g=>g.versionKey===owner.versionKey);
+  const installed=owner.skills.map(s=>s.reference.material);
+  if(JSON.stringify(source.current)!==JSON.stringify(installed)){
+    assert(source.reasons.includes('installed-order-mismatch'));
+    assert.throws(()=>emit(owner.versionKey),/No complete/);
+  }else assert(!source.reasons.includes('installed-order-mismatch'));
+});

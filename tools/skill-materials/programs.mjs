@@ -11,6 +11,8 @@ import {responseForm} from './response-forms.mjs';
 import {installedForm} from './installed-forms.mjs';
 import {compareInstalled,installedInputs,readOriginals} from './installed.mjs';
 import {auditAssignments,auditModes} from './versions.mjs';
+import {readPack} from '../../engine/ruleset/pack.ts';
+import {compileIntercepts} from '../../engine/skill-dsl/intercepts.ts';
 import {compileSkillLibrary} from '../../engine/skill-dsl/library.ts';
 import {compileChallenges} from '../../engine/skill-dsl/challenges.ts';
 import {compileActions} from '../../engine/skill-dsl/actions.ts';
@@ -104,10 +106,26 @@ function drawBonus(ids,bindTo){
   ];
 }
 
-function generate(form,r,{versionKey,identity,ruleIds}){
+function generate(form,r,{versionKey,identity,ruleIds,installedFormat}){
   const {name:title,generalName:runtimeName,source}=r;
   assert(['legacy','versioned'].includes(identity),'Missing candidate identity convention');
   const key=identity==='legacy'?title:versionKey+'/sk-'+source.pageId;
+  if(installedFormat){
+    assert(identity==='versioned'&&form==='distanceOut'&&ruleIds?.length===1&&
+      productionCatalog.heroes.some(h=>h.versionKey===versionKey&&h.skills.some(p=>p.key===key)),
+      'A reviewed distance format requires its existing qualified slot');
+    const [id]=ruleIds;
+    if(installedFormat==='rule'){
+      const rule=makeRule(form,id,key);
+      const data={versionKey,key,title,rule};
+      const compiled=readPack(JSON.stringify({version:1,rules:[rule],labels:[]})).rules;
+      return {key,program:{kind:installedFormat,data},compiled};
+    }
+    assert.equal(installedFormat,'intercept');
+    const data={id,versionKey,key,title,scope:'pool',timing:'distance',locked:true,
+      body:[['distanceCredit',1],['announce','opening','ride']]};
+    return {key,program:{kind:installedFormat,data},compiled:compileIntercepts([data])};
+  }
   const reviewed=installedForm(form,ruleIds,versionKey,key,title,source);
   if(reviewed){
     assert(identity==='versioned'&&productionCatalog.heroes.some(h=>h.versionKey===versionKey&&
@@ -158,7 +176,7 @@ function generate(form,r,{versionKey,identity,ruleIds}){
   const id=ruleIds?.[0]??(form==='unlimitedAttack'?9:1000000000+64*source.pageId);
   const byOwner={general:{name:runtimeName}};
   const rules=form==='optionalDrawBonus'?drawBonus(ruleIds,byOwner):[makeRule(form,id,key)];
-  if(identity==='legacy'&&['gearDraw','trickDraw','lastHandDraw'].includes(form))rules[0].bindTo=byOwner;
+  if(identity==='legacy'&&['gearDraw','trickDraw','lastHandDraw','distanceOut','endDraw'].includes(form))rules[0].bindTo=byOwner;
   const data={versionKey,runtimeName,skills:[{key,title,source:{url:source.revisionUrl,revision:source.revisionId},rules}]};
   return {key,program:{kind:'library',data},compiled:compileSkillLibrary(JSON.stringify({version:2,heroes:[data]}))};
 }
@@ -207,8 +225,15 @@ export function candidatePrograms({generals,skills},report){
       ids.add(r.id);
     }
     used.add(form);
-    records.set(s.id,{source:s,versionKey:pin.versionKey,hp,gender,faction,identity,
-      evidence,key,chain,kinds,executable,compiled});
+    const record={source:s,versionKey:pin.versionKey,hp,gender,faction,identity,
+      evidence,key,chain,kinds,executable,compiled};
+    const installed=productionCatalog.heroes.find(h=>h.versionKey===pin.versionKey);
+    if(installed){
+      const slots=installed.skills.filter(slot=>slot.reference.skillPageId===s.source.pageId);
+      assert.equal(slots.length,1,'No unique installed slot for a reviewed source');
+      checkInstalledSlot(record,slots[0]);
+    }
+    records.set(s.id,record);
   }
   assert.equal(used.size,forms.size,'Unused review form');
   assert.equal(review.modeSections.length,[...records.values()].filter(r=>r.evidence.material.sections).length,
@@ -236,6 +261,19 @@ export function checkInstalledProfile(profile,versionKey,revision,installed){
   assert.deepEqual(installed,expected,'Installed identity does not match the reviewed source');
 }
 
+// A partial export cannot be installed, but it must still reproduce the
+// individual registered slot. The group check below additionally requires
+// every position to agree with the original material order.
+export function checkInstalledSlot({key,kinds,executable,evidence},prior){
+  assert(prior,'Missing installed slot');
+  const {materialId,mode,generalPageId,generalRevision,skillPageId,skillRevision,types,ruleFingerprint}=evidence.material;
+  assert.deepEqual(prior.reference,{material:materialId,mode,generalPageId,generalRevision,
+    skillPageId,skillRevision,types,ruleFingerprint},'Installed reference differs from the reviewed rule');
+  assert.equal(prior.key,key,'Installed skill order mismatch');
+  assert.deepEqual(executable,prior.programs.map(p=>p.executable),'Installed program differs from the reviewed rule');
+  assert.deepEqual(kinds,prior.programs.map(p=>p.kind),'Installed program kind mismatch');
+}
+
 // Only whole sets reach this step. An exact installed match is additional
 // evidence, never a source from which the program could be copied.
 function groupCandidate(versionKey,owner,programs){
@@ -255,16 +293,7 @@ function groupCandidate(versionKey,owner,programs){
   if(installed){
     checkInstalledProfile(profile,versionKey,owner.source.revisionId,installed.profile);
     assert.equal(programs.length,installed.skills.length,'Incomplete installed skill set');
-    programs.forEach(({key,kinds,executable},i)=>{
-      const prior=installed.skills[i];
-      const {materialId,mode,generalPageId,generalRevision,skillPageId,skillRevision,types,ruleFingerprint}=
-        programs[i].evidence.material;
-      assert.deepEqual(prior.reference,{material:materialId,mode,generalPageId,generalRevision,
-        skillPageId,skillRevision,types,ruleFingerprint},'Installed reference differs from the reviewed rule');
-      assert.equal(prior.key,key,'Installed skill order mismatch');
-      assert.deepEqual(executable,prior.programs.map(p=>p.executable),'Installed program differs from the reviewed rule');
-      assert.deepEqual(kinds,prior.programs.map(p=>p.kind),'Installed program kind mismatch');
-    });
+    programs.forEach((item,i)=>checkInstalledSlot(item,installed.skills[i]));
   }
   const input={schema:1,admission:'material-only',mode:review.mode,evidence,hero,
     sourceDigest:digest(evidence),heroDigest:digest(hero)};
@@ -361,6 +390,18 @@ function groupPlans(snapshot,details,versions,programs){
       s.ordinal!==String(i+1)||s.source.pageId!==slots[i][0]||s.name!==slots[i][1]||slots[i][2]!=='技能'||
       s.generalId!==owner.id||s.version!==r.mode||s.derived||s.historical||s.ownerType))
       reasons.push('assignment-mismatch');
+    const installed=productionCatalog.heroes.find(h=>h.versionKey===r.key);
+    // The installed initial-order check cannot stand in for the full
+    // assignment check above, which also retains derived skill materials.
+    const initial=current.filter(s=>!s.derived);
+    if(installed&&(installed.skills.length!==initial.length||
+      installed.skills.some((slot,i)=>slot.reference.skillPageId!==initial[i].source.pageId))){
+      // Only the observed legacy ordering is quarantined. Any other drift
+      // is a validation failure even if the profile is only partially known.
+      assert.deepEqual([r.key,r.revision,current.map(s=>s.source.pageId),installed.skills.map(s=>s.reference.skillPageId)],
+        ['msgs-2027-classic',30726,[2040,2041],[2041,2040]],'Unexpected installed skill order');
+      reasons.push('installed-order-mismatch');
+    }
     const missing=current.filter(s=>!programs.has(s.id)).map(s=>s.id);
     if(missing.length)reasons.push('missing-programs');
     groups.push({...group,current:current.map(s=>s.id),historical:r.historical,missing,reasons});
