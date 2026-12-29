@@ -802,3 +802,83 @@ test('each installed initial skill resolves once to its owner, current mode and 
     {...h,general:{...h.general,skills:['msgs-2938-classic/sk-2971']}});
   assert.throws(()=>check(skills,swapped),/Foreign installed/);
 });
+
+test('mechanism candidates require current installed operations or an explicit lowering path',async()=>{
+  const {auditCapabilityLinks,readCapabilityInputs}=await import('./capabilities.mjs');
+  const {vocabulary}=await import('./evidence.mjs');
+  const input=readCapabilityInputs(),result=auditCapabilityLinks(input);
+  const {labels,mechanisms,versions}=result;
+  assert.equal(result.admission,'material-only');
+  assert.equal(result.reviewStatus,'unreviewed');
+  assert.equal(labels.total,vocabulary.atom.length);
+  assert.equal(labels.installedCandidate+labels.loweringOnly+labels.withoutWitness,labels.total);
+  assert.equal(versions.total,versions.analyzed+versions.missing);
+  const byTag=tag=>mechanisms.find(m=>m.tag===tag);
+  assert.equal(byTag('card.draw').witnesses[0].atoms[0].operation,'draw');
+  assert.equal(byTag('card.draw').counts.selected,input.evidence.coverage.atoms['card.draw'].selected);
+  assert.equal(byTag('turn.extra').witnesses[0].kind,'extraTurn');
+  assert.equal(byTag('turn.extra').witnesses[0].rule,undefined);
+  assert.equal(byTag('resource.overflow').status,'gap');
+  assert.equal(byTag('character.removeDeputy').witnesses,undefined);
+  const reject=(change,problem)=>{
+    const rows=structuredClone(input.rows);
+    change(rows,rows[0],rows[0].witnesses[0]);
+    assert.throws(()=>auditCapabilityLinks({...input,rows}),problem);
+  };
+  reject(rows=>rows.pop(),/Missing or additional/);
+  reject(rows=>rows[1]=rows[0],/duplicate mechanism/);
+  reject((_,row)=>row.status='admitted',/bounded candidate/);
+  reject((_,row)=>row.remaining='',/review boundary/);
+  reject((_,row)=>row.admission='runtime',/candidate fields/);
+  reject((_,row)=>row.witnesses=[],/bounded candidate/);
+  reject((_,row,w)=>row.witnesses.push(w),/Repeated runtime witness/);
+  reject((_,row,w)=>w.skill='unrelated',/installed rule/);
+  reject((_,row,w)=>w.point='play',/installed rule/);
+  reject((_,row,w)=>w.capabilities=['health.recover'],/installed rule/);
+  reject((_,row,w)=>w.capabilities=['card.draw','card.draw'],/duplicate rule operation/);
+  reject((_,row,w)=>w.capabilities=['made.up'],/Unknown runtime/);
+  reject((_,row)=>row.witnesses=[{backend:'card.draw'}],/lowering-only/);
+  reject((rows,row)=>rows.find(r=>r.status==='gap').witnesses=row.witnesses,/candidate fields/);
+});
+
+test('material candidates reject missing dispatcher, registry, source and selection evidence',async()=>{
+  const {auditCapabilityLinks,readCapabilityInputs}=await import('./capabilities.mjs');
+  const input=readCapabilityInputs();
+  const {inventory,evidence}=input;
+  const changed=(object,key,value,problem)=>{
+    const old=object[key];
+    try{
+      object[key]=value;
+      assert.throws(()=>auditCapabilityLinks(input),problem);
+    }finally{object[key]=old;}
+  };
+  const draw=inventory.atomicCapabilities.find(c=>c.id==='card.draw');
+  changed(draw,'operation','otherOperation',/Registry and inventory/);
+  changed(draw,'contracts',[],/Registry and inventory/);
+  const w=input.rows.find(r=>r.tag==='card.draw').witnesses[0];
+  const mapping=inventory.skillMappings.find(s=>s.key===w.skill);
+  const rule=mapping.executableRules.find(r=>r.id===w.rule);
+  const skill=inventory.products.flatMap(p=>p.skills).find(s=>s.mappingKey===w.skill);
+  changed(skill,'implementation','native',/installed rule/);
+  changed(skill,'dslRuleIds',[],/installed rule/);
+  changed(rule,'operations',[],/installed rule/);
+  changed(rule.dispatcher,'function','unrelatedDispatcher',/runtime dispatcher/);
+  changed(rule.dispatcher,'line',0,/source location/);
+  changed(inventory.sourceHashes,rule.origin,'0'.repeat(64),/Stale capability source/);
+  const effect=inventory.effects.find(e=>e.kind==='extraTurn');
+  changed(effect,'producers',[],/lowering or dispatch/);
+  changed(effect,'runtimeDispatch',[],/lowering or dispatch/);
+  changed(evidence,'admission','runtime',/material analysis scope/);
+  changed(evidence.coverage.atoms['card.draw'],'selected',0,/mechanism totals/);
+});
+
+test('the lowering-only extra turn candidate respects the existing host limit',async()=>{
+  const {lowerOperation}=await import('../../engine/atomic/lower.ts');
+  const seat={alive:true,hp:4,cap:4,hand:0,general:'',equipment:[],linked:false,faceDown:false};
+  const view={people:[seat],anchor:0,turn:1,extra:false,marks:[],stopped:false,stock:0,processing:[],extras:[]};
+  const event={point:'end',actor:0,target:null,name:'',family:'',amount:0,card:null};
+  const lower=v=>lowerOperation(v,event,{owner:0,id:1},{extraTurn:{who:'owner'}},'');
+  assert.deepEqual(lower(view),{kind:'effects',steps:[{kind:'extraTurn',target:0}]});
+  assert.deepEqual(lower({...view,extra:true}),{kind:'effects',steps:[]});
+  assert.deepEqual(lower({...view,people:[{...seat,alive:false}]}),{kind:'effects',steps:[]});
+});
