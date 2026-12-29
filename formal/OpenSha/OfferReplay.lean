@@ -1,5 +1,6 @@
 import OpenSha.Distribution
 import OpenSha.SetReplay
+import OpenSha.OfferPayment
 
 namespace OpenSha.Offer
 open Intent Targeting
@@ -25,9 +26,7 @@ def expected (s : Frame) (a : Plan) (w : OfferWindow) : Option (List Nat) := do
   let i := w.target - 1
   guard (p.general == a.version && p.life == 0 && s.prompt == 2 && s.count > 0 &&
     s.actor == (if stage == "reply" then i else w.owner) && decide paid.Nodup)
-  if stage == "price" && a.spend == "basic" then
-    guard (paid.isEmpty && w.target == s.owner + 1 && w.owner != s.owner && s.phase == 5)
-    return (EquipmentReply.basic p).map card ++ [0]
+  if a.timing == "otherEnd" then return ← paymentMenu s a w
   if stage == "price" || stage == "target" then
     guard (w.target == 0 && offerReady s p a)
     let seats := (offerSeats s w.owner p a).map seat
@@ -65,9 +64,6 @@ def expected (s : Frame) (a : Plan) (w : OfferWindow) : Option (List Nat) := do
     guard (paid.length == 1 && s.pilot.pangCost == paid.head!+1 && s.owner == w.owner &&
       w.owner != s.actor && s.phase == 3 && tag (Deck.face paid.head!) == 1)
     return (forcedPool t.hand t.equipment).map card
-  if a.response == "equipment" then
-    guard (paid == s.pilot.offerCosts.map OfferCost.cost && paid.length == 1)
-    return (EquipmentReply.gears t).map card ++ [0]
   guard (a.response == "otherFamily")
   if a.spend == "show" then guard (paid.length == 1 && paid.all p.hand.contains)
   else guard (s.phase == 3 && s.owner == w.owner && s.actor != w.owner && s.flags.contains a.key)
@@ -93,10 +89,6 @@ theorem follow_bound {t a stage i j ids} (h : follow t a stage i j ids) :
   cases e : t.pilot.offer? <;> simp [follow,e] at h ⊢
   exact ⟨h.1.1.1.1,h.1.1.2,h.1.2,h.2⟩
 
-def draws (t : Frame) (ids : List Nat) :=
-  let moves := (t.transfers.filter (fun m => m.src != 1 || m.dst != 0)).take ids.length
-  moves.map (fun m => (m.src,m.dst)) == ids.map (fun i => (0,hand i))
-
 def seated (s t : Frame) (w : OfferWindow) (a : Plan) (x : Nat) :=
   if x == 0 || x == confirm then
     (t.turn != s.turn || t.flags.contains a.key) &&
@@ -113,12 +105,11 @@ def reply (s t : Frame) (a : Plan) (w : OfferWindow) (x : Nat) : Bool := Id.run 
     if a.spend == "show" then
       return decide (p.hp >= (p.cap : Int)) || q.changes.contains ⟨2,1⟩
     let n := min w.paid.length (s.draw.length+s.discard.length)
-    return v.edits.contains ⟨7,w.owner⟩ && draws t (List.replicate n i)
+    return v.edits.contains ⟨7,w.owner⟩ && PhysicalCost.draws t (List.replicate n i)
   if a.response == "forceOwned" then
     let some r := s.people[i]? | return false
-    let charged := EquipmentReply.gearPrefix r i (x-1)
-    return t.transfers.take charged.length == charged
-  return a.response == "equipment"
+    return chargedPrefix t (PhysicalCost.route r i (x-1))
+  return false
 
 def actionStep (s t : Frame) (w : OfferWindow) (a : Plan) (x : Nat) : Bool := Id.run do
   if ! (x > 0) then return t.pilot.offer?.isNone && t.prompt == 3 && SelectionSet.neutral s t
@@ -170,8 +161,10 @@ def step (s t : Frame) (c : Command) : Bool := Id.run do
   let some a := program w | return false
   let some x := w.menu[c.choice]? | return false
   if c.kind != 0 then return false
-  if w.stage == "price" && a.spend == "basic" then
-    return next.all (fun v => v.id != w.id || x > 0 && follow t a "reply" w.owner w.target [x-1])
+  if a.timing == "otherEnd" then
+    return paymentStep s t c && next.all (fun v =>
+      v.id != w.id || w.stage == "reply" && v.stage == "price" && s.turn != t.turn ||
+      w.stage == "price" && x > 0 && follow t a "reply" w.owner w.target [x-1])
   if w.stage == "seats" then return seated s t w a x
   if w.stage == "price" || w.stage == "target" then return actionStep s t w a x
   if w.stage == "show" then

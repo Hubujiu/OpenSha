@@ -218,12 +218,16 @@ compares the old projection, offered options and encoded commands.
 `OfferSpec.lean` proves priority of the first matching clause, membership
 of a forced payment, exclusion of all paid card families, privacy of the
 inspection function, phase limits and the directed distance scope.
-`EquipmentReply.lean` retains the earlier charged-card, equipment-loss,
-damage and draw-span checks. The wire names remain readable in prior
-replay formats. `OfferReplay.lean` reconstructs each prompt, binds its
-index to the selected seat or card and checks the following ledger.
+`OfferPayment.lean` derives both charged-card menus from the active
+program and discard permissions. It binds a selected answer to the
+physical payment, including an installed treasure's stored cards.
+Suspension preserves the receipt. The first matching clause determines
+the damage proposal or the beneficiary and amount of a checked draw
+interval. `OfferReplay.lean` reconstructs each prompt, binds its index
+to the selected seat or card and checks the following ledger.
 The comparison covers 192 clause selections, all 1,364 combinations of
-zero to four card families and one reply, and 384 inspection inputs.
+zero to four card families and one reply, 384 inspection inputs, 1,944
+card eligibility checks and both end-phase settlement clauses.
 
 `Distribution.lean` checks ordinary deck moves and reshuffles in each
 recorded interval. Its suffix theorem covers the unvisited seats after

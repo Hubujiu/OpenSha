@@ -52,7 +52,7 @@ import {absentNames,discardRequest,exactGift,giftLimit,giftPhase,hasSum,payRanks
 import {fieldPrograms} from "../engine/skill-dsl/installed.ts";
 import {allowedGrant,canSwap,fieldBonus,fieldLimit,fieldQuota,privateStore,readyThreshold} from "../engine/skill-dsl/field-book.ts";
 import {offerPrograms} from "../engine/skill-dsl/installed.ts";
-import {branchOf,distinctFamily,inspected} from "../engine/skill-dsl/offer-book.ts";
+import {branchOf,distinctFamily,inspected,offerCharge,offerSettlement} from "../engine/skill-dsl/offer-book.ts";
 import {setPrograms} from "../engine/skill-dsl/installed.ts";
 import {rankFor,rankRelation,searchNumber,selectedOrder,setMenu} from "../engine/skill-dsl/set-book.ts";
 import {transferPrograms} from "../engine/skill-dsl/installed.ts";
@@ -846,6 +846,20 @@ for(const fields of [[0,1],[2,3],[3,2,4],[161],[]])for(const hand of [[2,3],[1,0
   for(const given of permutations)for(const taken of permutations)
     add({domain:"fieldSwap",fields,hand,given,taken},()=>canSwap(fields,hand,given,taken));
 
+for(const a of offerPrograms){
+  for(const reply of [false,true])for(const [card,[name,family]] of catalog.entries()){
+    add({domain:"offerCharge",id:a.id,reply,card},()=>offerCharge(a,reply?"reply":"price",{
+      name,family:["基本","锦囊","延时","装备"][family],
+    }));
+  }
+  if(a.when==="otherEnd")for(const declined of [true,false]){
+    add({domain:"offerSettlement",id:a.id,declined},()=>{
+      const op=offerSettlement(a,declined);
+      assert(op);
+      return op[0]==="damage"?[op[0],["",op[1]]]:[op[0],[op[1],op[2]]];
+    });
+  }
+}
 for(const a of offerPrograms)for(let mask=0;mask<32;mask++){
   const bits=Array.from({length:5},(_,i)=>!!(mask&(1<<i)));
   const [replyAttack,higherHp,canDuel,noReply,hasDodge]=bits;

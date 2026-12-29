@@ -506,6 +506,16 @@ run_cmd do
 #print axioms OpenSha.PhysicalCost.from_hand
 #print axioms OpenSha.PhysicalCost.absent
 #print axioms OpenSha.PhysicalCost.installed_last
+#print axioms OpenSha.PreparationReplay.menu_authority
+#print axioms OpenSha.PreparationReplay.ordered_charge
+#print axioms OpenSha.PreparationReplay.prepayment_colour
+#print axioms OpenSha.PreparationReplay.selected_target
+#print axioms OpenSha.PreparationReplay.expiry
+#print axioms OpenSha.Offer.unique_end_payment
+#print axioms OpenSha.Offer.bound_price
+#print axioms OpenSha.Offer.effect_from_plan
+#print axioms OpenSha.Offer.installed_payment_effects
+#print axioms OpenSha.Offer.physical_charge
 #print axioms OpenSha.Refund.unique_id
 #print axioms OpenSha.Refund.unique_key
 #print axioms OpenSha.Refund.unique_point

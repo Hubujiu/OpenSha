@@ -25,7 +25,7 @@ import {comparisonWire} from "./atomic/comparison-wire.ts";
 import {skipPhase} from "./atomic/queries.ts";
 import {visible} from "./intent.ts";
 import {ruleIdentity} from "../content/identity-pool.ts";
-import {equipmentMatches} from "./atomic/equipment-reply.ts";
+import {chargeView} from "./atomic/offer-view.ts";
 import {offerById} from "./skill-dsl/offer-book.ts";
 import {attachedGate,fieldMatches,fieldView} from "./atomic/field-check.ts";
 import {preparationView} from "./atomic/preparation-view.ts";
@@ -116,7 +116,7 @@ export function project(g: Game) {
     q?.kind === "pick" ? q.options.length : q?.kind === "discard" ? q.count : 0;
   const first=q?.kind==="pick"?q.options[0]?.steps[0]:undefined;
   const offer=first?.kind==="offer"?offerById(first.id):undefined;
-  const endOffer=offer?.response==="equipment"&&first?.kind==="offer"?first:undefined;
+  const charge=chargeView(g,first);
   const forced=offer?.response==="forceOwned"&&first?.kind==="offer"?first:undefined;
   const preparation=preparationView(g,first);
   const recorded=recordWire(g,first);
@@ -134,7 +134,6 @@ export function project(g: Game) {
   const group=setReceipt(first),offerTicket=offerView(g,first),field=fieldView(g,first);
   const transfer=q?.kind==="pick"?transferTicket(first,q.options):undefined;
   const held=suspended(first);
-  const paidOffer=g.stack.find(e=>e.kind==="offer"&&e.stage==="paid"&&offerById(e.id).response==="equipment");
   const interruptions=held?[...g.absorbed??[],held]:g.absorbed;
   const judgment=judgmentTag(g,first);
   const delayPrompt=delayTag(first);
@@ -167,11 +166,10 @@ export function project(g: Game) {
       ...(silenceTarget!=null?{silenceTarget}:{}),
       ...(g.players.some(p=>p.mountedSilence)?{silenced:g.players.flatMap(p=>p.mountedSilence?[p.seat]:[])}:{}),
       ...(g.stack.some(e=>e.kind==="phaseBody"&&e.phase==="prepare")?{awaitingPrepare:true}:{}),
-      ...(paidOffer?.kind==="offer"&&paidOffer.stage==="paid"?{paidEquipment:paidOffer.card!+1}:{}),
+      ...charge.pending,
       ...(g.awakeningProof?{awakeningProof:g.awakeningProof}:{}),
       ...(interruptions?.length?{interruptions}:{}),
-      offerCosts:g.offerCost?[g.offerCost]:[],offerOutcomes:g.offerProof?[g.offerProof]:[],
-      paymentChoices:endOffer&&q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.card!):[],
+      ...charge.ledger,
       ...preparation.ledger,
       ...claimView(g,first),...appliedView(g),
       ...recorded.closing,
@@ -189,7 +187,7 @@ export function project(g: Game) {
       ...comparison.random,
       ...recorded.damage,
       ...comparison.first,
-      tag:endOffer?(endOffer.stage==="pay"?"costOffer":"costOffer-reply"):preparation.tag?preparation.tag:recorded.tag?recorded.tag:comparison.tag?comparison.tag:judgment?judgment:first?.kind==="suit"?suitTag(first):delayPrompt?delayPrompt:first?.kind==="offer" && first.stage==="reply" && offer?.spend==="handSet"?"manJunReply":
+      tag:charge.tag?charge.tag:preparation.tag?preparation.tag:recorded.tag?recorded.tag:comparison.tag?comparison.tag:judgment?judgment:first?.kind==="suit"?suitTag(first):delayPrompt?delayPrompt:first?.kind==="offer" && first.stage==="reply" && offer?.spend==="handSet"?"manJunReply":
         first?.kind==="phaseCost"?(first.stage==="plan"?"phasePlan":first.stage==="attack"?"phaseAttack":"phaseSettle"):
         first?.kind==="claim"?"claim-"+first.stage:
         first?.kind==="donate" && first.stage==="reveal"?"dengOffer":
@@ -797,7 +795,6 @@ export function certify(before: Frame, next: Frame, c: Command) {
   }
   checkFrame(next);
   requireRule(delayMatches(before,next,c),"delayed payment, target or virtual attack ledger");
-  requireRule(equipmentMatches(before,next,c),"end window, physical cost and exclusive source outcome");
   requireRule(offerMatches(before,next,c),"Paid selection, response and settlement authority");
   requireRule(rewardMatches(before,next,c),"Recovery and equipment rewards");
   requireRule(reserveMatches(before,next,c),"Reserve choice or history");

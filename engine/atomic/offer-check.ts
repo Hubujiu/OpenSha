@@ -1,3 +1,5 @@
+import {paymentMenu,paymentStep} from "./offer-payment.ts";
+import {discardRoute,paidPrefix,orderedDraws} from "./physical-cost.ts";
 import {distribution} from "./distribution.ts";
 import type {Game,Effect} from "../model.ts";
 import type {Frame,Command} from "../kernel.ts";
@@ -53,10 +55,7 @@ function expected(s:Frame,a:Offer,w:Ticket):number[]|undefined{
   const {stage,owner,target,paid}=w,p=s.people[owner],t=s.people[target-1];
   if(!p||p.general!==a.versionKey||p.life!==0||s.prompt!==2||!s.count||
     s.actor!==(stage==="reply"?target-1:owner)||new Set(paid).size!==paid.length)return;
-  if(stage==="price"&&a.spend==="basic"){
-    if(paid.length||!t||target!==s.owner+1||owner===s.owner||s.phase!==5)return;
-    return [...p.hand.filter(i=>catalog[i][1]===0).map(face),0];
-  }
+  if(a.when==="otherEnd")return paymentMenu(s,a,w);
   if(stage==="price"||stage==="target"){
     if(target||!offerAllowed(s,a))return;
     const seats=offerTargets(s,a,owner).map(seat);
@@ -86,8 +85,6 @@ function expected(s:Frame,a:Offer,w:Ticket):number[]|undefined{
   if(stage!=="reply"||!paid.length)return;
   if(a.response==="forceOwned"&&paid.length===1&&s.pilot.pangCost===paid[0]+1&&s.owner===owner&&
     owner!==s.actor&&s.phase===3&&catalog[paid[0]][6]===1)return [...t.hand,...t.equipment].map(face);
-  if(a.response==="equipment"&&paid.length===1&&paid[0]===s.pilot.offerCosts[0]?.cost)
-    return [...t.hand.filter(id=>catalog[id][1]===3),...t.equipment].map(face).concat(0);
   if(a.response==="otherFamily"){
     if(a.spend==="show"?(paid.length!==1||!p.hand.includes(paid[0])):(
       s.phase!==3||s.owner!==owner||s.actor===owner||!s.flags.includes(a.key)))return;
@@ -118,17 +115,16 @@ function resumed(s:Frame,t:Frame,c:Command){
 }
 export function offerMatches(s:Frame,t:Frame,c:Command){
   const w=s.pilot.offer,v=t.pilot.offer;
-  if(w&&!valid(s,w)||v&&!valid(t,v)||!resumed(s,t,c)||!distribution(s,t,c))return false;
+  if(!paymentStep(s,t,c)||w&&!valid(s,w)||v&&!valid(t,v)||!resumed(s,t,c)||!distribution(s,t,c))return false;
   const act=c.kind===1?offerFor(c.name):undefined;
   if(act)return !w&&offerAllowed(s,act)&&unchanged(s,t)&&follow(t,act,act.spend==="hp"?"target":"price",s.actor,-1,[]);
   if(!w)return !v||v.stage==="seats"&&!v.paid.length||v.stage==="show"||
     v.stage==="price"&&offerById(v.id).when==="otherEnd"||v.stage==="inspect"&&!!s.pilot.inspection;
   const a=offerById(w.id),x=w.menu[c.choice],actor=w.owner,target=w.target-1;
   if(c.kind!==0||x===undefined)return false;
-  if(w.stage==="price"&&a.spend==="basic"){
-    // The equipment receipt also certifies the draw span or damage proposal.
-    return !x?!v||v.id!==w.id:!v||v.id!==w.id||follow(t,a,"reply",actor,target,[x-1]);
-  }
+  if(a.when==="otherEnd")return !v||v.id!==w.id||
+    w.stage==="reply"&&v.stage==="price"&&s.turn!==t.turn||
+    w.stage==="price"&&x!==0&&follow(t,a,"reply",actor,target,[x-1]);
   if(w.stage==="seats"){
     if(x===0||x===confirm){
       return (t.turn!==s.turn||t.flags.includes(a.key))&&(!v||v.id!==w.id||t.turn!==s.turn);
@@ -159,14 +155,8 @@ export function offerMatches(s:Frame,t:Frame,c:Command){
     if(a.spend==="show")return s.people[actor].hp>=s.people[actor].cap||
       t.people[actor].changes.some(h=>h.kind===2&&h.amount===1);
     const n=Math.min(w.paid.length,s.draw.length+s.discard.length);
-    const moves=t.transfers.filter(m=>m.src!==1||m.dst!==0).slice(0,n);
-    return t.people[target].edits.some(edit=>edit.kind===7&&edit.value===actor)&&moves.length===n&&
-      moves.every(m=>m.src===0&&m.dst===hand(target));
+    return t.people[target].edits.some(edit=>edit.kind===7&&edit.value===actor)&&
+      orderedDraws(t,Array<number>(n).fill(target));
   }
-  if(a.response==="forceOwned"){
-    const id=x-1,p=s.people[target],held=p.hand.includes(id);
-    const offset=!held&&catalog[id][4]==="treasure"?p.storage.length:0,m=t.transfers[offset];
-    return m?.id===id&&m.src===hand(target)+Number(!held)&&m.dst===1;
-  }
-  return a.response==="equipment";
+  return a.response==="forceOwned"&&paidPrefix(t,discardRoute(s.people[target],target,x-1));
 }

@@ -18,6 +18,7 @@ import OpenSha.ReactionBook
 import OpenSha.GiftBook
 import OpenSha.FieldBook
 import OpenSha.OfferBook
+import OpenSha.OfferPayment
 import OpenSha.SetBook
 import OpenSha.TransferBook
 import OpenSha.InterceptBook
@@ -652,6 +653,18 @@ def process (json : Json) : Except String Json := do
     let given ← json.getObjValAs? (List Nat) "given"
     let taken ← json.getObjValAs? (List Nat) "taken"
     return accepted (toJson (Field.exchange fs hand given taken))
+  | "offerCharge" =>
+    let id ← json.getObjValAs? Nat "id"
+    let some a := Offer.book.find? (·.id == id) | return rejected
+    let reply ← json.getObjValAs? Bool "reply"
+    let card ← json.getObjValAs? Nat "card"
+    return accepted (toJson (Offer.matchesCharge a reply card))
+  | "offerSettlement" =>
+    let id ← json.getObjValAs? Nat "id"
+    let some a := Offer.book.find? (·.id == id) | return rejected
+    let declined ← json.getObjValAs? Bool "declined"
+    let some op := Offer.paymentEffect a declined | return rejected
+    return accepted (toJson (op.name,op.arg,op.amount))
   | "offerBranch" =>
     let id ← json.getObjValAs? Nat "id"
     let bits ← json.getObjValAs? (List Bool) "bits"

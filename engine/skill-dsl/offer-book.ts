@@ -26,3 +26,22 @@ export function branchOf(a:Offer,facts:Facts){
   if(index<0)throw Error("Missing total offer branch");
   return index;
 }
+
+export function offerCharge(a:Offer,stage:"price"|"reply",card:{name:string;family?:string}){
+  if(stage==="price")return a.spend==="attack"?attackName(card.name):a.spend==="basic"&&card.family==="基本";
+  return a.response==="forceOwned"||a.response==="equipment"&&card.family==="装备";
+}
+
+type Settlement=readonly ["damage",number] | readonly ["draw","source"|"target",number];
+// A single physical payment has one exclusive settlement. Read the typed
+// instruction selected by the same total guard ordering as the interpreter.
+export function offerSettlement(a:Offer,noReply:boolean):Settlement|undefined{
+  if(a.when!=="otherEnd")return;
+  const index=branchOf(a,{replyAttack:false,higherHp:false,canDuel:false,noReply,hasDodge:false});
+  const [_,...ops]=a.cases[index];
+  const effect=ops.filter(op=>op[0]!=="announce");
+  if(effect.length!==1)return;
+  const op=effect[0];
+  if(op[0]==="damage"&&noReply)return ["damage",op[1]];
+  if(op[0]==="draw"&&!noReply&&op[1]!=="each"&&typeof op[2]==="number")return ["draw",op[1],op[2]];
+}
