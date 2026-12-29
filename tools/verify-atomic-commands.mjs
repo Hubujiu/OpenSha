@@ -17,6 +17,7 @@ import {perspective} from "../engine/view.ts";
 import {chooseBotAction} from "../engine/bot.ts";
 import {cost,payment} from "../engine/abilities/payment.ts";
 import {authorizeAtom,permitted} from "../engine/atomic/access.ts";
+import {gainMatching,placePile,reservePile} from "../engine/atomic/pile.ts";
 import {enterProcessing,payReservedUse,reserveUse} from "../engine/atomic/materials.ts";
 import {reservePrograms} from "../engine/skill-dsl/installed.ts";
 import {thirdAt} from "../tests/h3-third.ts";
@@ -24,6 +25,7 @@ import {claimProcessing,discardOwned,recoverDiscard} from "../engine/atomic/appl
 
 const checks=[],cases=new Map();
 const stats={commit:0,expired:0,invalid:0,transfers:0,decisions:0,gift:0,take:0,blind:0,blocked:0,
+  pileSearches:0,pilePlacements:0,pileCommitted:0,pileNoops:0,pileRejected:0,pileMoves:0,pileMatches:0,
   materialOrders:0,materialPaid:0,materialRejected:0,materialMoves:0,materialMatches:0,
   statusTraces:0,statusApplied:0,statusRejected:0,counterexamples:0};
 const zones=g=>Array.from(locations(g));
@@ -328,6 +330,85 @@ for(const size of [1,2,4]){
   checkState(g);
 }
 
+// Supply only the pre-action stock and the bound query. Lean derives
+// candidate membership, random index, skipped cards and restoration order.
+const searchQuery=(actor,kind,value)=>({domain:"search",query:{
+  actor,kind,number:kind==="slot"?0:value,slot:kind==="slot"?value:"",
+}});
+const placement=(top,low=[],returnUse=false)=>({domain:"placement",placement:{top,low,returnUse}});
+function observePile(g,spec,label){
+  const supply={board:board(g),stock:g.drawPile.slice(),waste:g.discardPile.slice(),rng:g.rng,
+    processing:g.resolving.slice(),market:g.market.slice()};
+  const input={...spec,supply},start=g.transfers.length,before=JSON.stringify(g);
+  let completed=true,committed=false,selected=null;
+  try{
+    if(spec.domain==="search"){
+      const {actor,kind,number,slot}=spec.query;
+      selected=gainMatching(g,actor,kind,kind==="slot"?slot:number)??null;
+      committed=selected!==null;
+      if(committed)assert.equal(g.players[actor].hand.at(-1),selected,label);
+    }else{
+      const {returnUse,top,low}=spec.placement;
+      committed=returnUse?placePile(g,"returnUse",top):placePile(g,"arrangeTop",top,low);
+    }
+  }catch(error){
+    assert.match(error.message,/^(Invalid (atomic authority|stock query)|(Repeated|Expired) pile selection)/,label);
+    completed=false;
+  }
+  if(!committed)assert.equal(JSON.stringify(g),before,label+" mutated on a miss or refusal");
+  assert.deepEqual(g.discardPile,supply.waste,label);
+  assert.deepEqual(g.market,supply.market,label);
+  const observed={completed,committed,selected,stock:g.drawPile.slice(),processing:g.resolving.slice(),
+    moves:g.transfers.slice(start),rng:g.rng,zones:zones(g)};
+  stats[spec.domain==="search"?"pileSearches":"pilePlacements"]++;
+  stats[committed?"pileCommitted":completed?"pileNoops":"pileRejected"]++;
+  stats.pileMoves+=observed.moves.length;
+  if(label.includes("/match/"))stats.pileMatches++;
+  const row={label,input,observed};
+  checks.push(row);
+  cases.set(label,row);
+}
+for(const seed of [0,1,42,324,4294967295]){
+  const g=createGame(stock,324);
+  g.rng=seed;
+  if(seed%2)g.drawPile.reverse();
+  seatStatus(g,4,"dead");
+  checkState(g);
+  for(const [kind,values] of Object.entries({
+    group:[0,1,2,3],rank:[0,1,7,13,14],slot:["weapon","armor","offensive","defensive","treasure","cloak"],
+  }))for(const value of values){
+    const trial=clone(g);
+    observePile(trial,searchQuery(2,kind,value),"search/"+kind+"/"+value+"/"+seed);
+    checkState(trial);
+  }
+  observePile(clone(g),searchQuery(4,"rank",7),"search/dead/"+seed);
+  observePile(clone(g),searchQuery(5,"group",1),"search/missing/"+seed);
+  g.discardPile=g.drawPile;
+  g.drawPile=[];
+  observePile(g,searchQuery(2,"rank",7),"search/empty/"+seed);
+  checkState(g);
+}
+for(const n of [1,2,5,7]){
+  const g=createGame(stock,324);
+  const cards=reservePile(g,"top",n),[market]=reservePile(g,"market");
+  const stale=g.drawPile.at(-1);
+  checkState(g);
+  const probe=(tag,p)=>{
+    const trial=clone(g);
+    observePile(trial,p,"placement/"+tag+"/"+n);
+    checkState(trial);
+  };
+  for(let k=0;k<=n;k++){
+    const ids=k%2?cards.slice().reverse():cards;
+    probe("split/"+k,placement(ids.slice(0,k),ids.slice(k)));
+  }
+  probe("use",placement(cards,[],true));
+  probe("duplicate",placement(cards,[cards[0]]));
+  probe("market",placement([...cards,market]));
+  probe("stale",placement([...cards,stale]));
+  probe("lateUse",placement([...cards,stale],[],true));
+}
+
 const flags=p=>({linked:p.linked,faceDown:p.faceDown,shield:p.shield});
 
 function observeStatus(g,seat,commands,label){
@@ -419,6 +500,10 @@ for(const seed of [14,324,475]){
         observeTransfer(clone(state),["take",other,who,null,true],"take/match/"+seed+"/"+i);
       }
       if(i%3===0){
+        observePile(clone(state),searchQuery(who,"rank",state.scenario.cards[card].rank),
+          "search/match/"+seed+"/"+i);
+        if(material!==undefined)observePile(clone(state),placement([material],[],true),
+          "placement/match/"+seed+"/"+i);
         observeMaterial(clone(state),"play",who,[card],"material/match/"+seed+"/play/"+i);
         if(state.players[other].hand.length)observeMaterial(clone(state),"compareRanks",who,
           [card,state.players[other].hand[0]],"material/match/"+seed+"/compare/"+i,other);
@@ -435,7 +520,7 @@ for(const seed of [14,324,475]){
 assert.ok(stats.decisions>0);
 for(const seed of [14,324,475])assert.ok([...cases.values()].some(({label,observed})=>
   label.startsWith("status/match/"+seed+"/")&&observed.edits.length>0));
-for(const family of ["take","gift","material"])for(const seed of [14,324,475])
+for(const family of ["take","gift","material","search","placement"])for(const seed of [14,324,475])
   assert.ok([...cases.values()].some(({label,observed})=>
     label.startsWith(family+"/match/"+seed+"/")&&observed.moves.length>0));
 assert.ok([...cases.values()].some(row=>row.label.startsWith("match/")&&row.observed.moves.some(m=>m.src===table)));
@@ -490,6 +575,18 @@ corruptProjection("material/compareRanks/valid/1","paid",({order})=>order.target
 corruptProjection("material/field","paid",({wallet})=>wallet.fields[2]=[]);
 corruptProjection("material/escrow","paid",({wallet,order})=>wallet.fields[order.owner]=order.cards);
 
+corruptProjection("search/group/1/324","selected",({query})=>query.number=3);
+corruptProjection("search/rank/7/324","rng",({supply})=>supply.rng++);
+corruptProjection("search/slot/treasure/324","moves",({supply})=>supply.stock.reverse());
+corruptProjection("search/slot/weapon/324","moves",({query})=>query.actor=3);
+corruptProjection("search/dead/324","committed",({supply})=>supply.board.life[4]="alive");
+corruptProjection("search/rank/0/324","completed",({query})=>query.number=1);
+corruptProjection("placement/split/2/5","stock",({placement})=>placement.top.reverse());
+corruptProjection("placement/split/2/5","moves",({placement})=>placement.low.reverse());
+corruptProjection("placement/use/5","committed",({placement})=>placement.top.push(placement.top[0]));
+corruptProjection("placement/market/5","committed",({supply})=>supply.market=[]);
+corruptProjection("placement/lateUse/5","completed",({placement})=>placement.returnUse=false);
+
 const activeStatus="status/alive/1-1-1";
 corruptProjection(activeStatus,"events",({initial})=>initial.linked=false);
 corruptProjection(activeStatus,"edits",({steps})=>steps.find(r=>r.action==="overlapCost").action="turnOver");
@@ -510,7 +607,7 @@ function lake(args,input){
   assert.equal(result.status,0,(result.stderr??"")+(result.stdout??"").slice(0,4000));
   return result.stdout;
 }
-lake(["build","OpenSha.AtomicTransfers","OpenSha.AtomicStatus","OpenSha.AtomicMaterials"]);
+lake(["build","OpenSha.AtomicTransfers","OpenSha.AtomicStatus","OpenSha.AtomicMaterials","OpenSha.AtomicPiles"]);
 const output=lake(["env","lean","-DautoImplicit=false","-DwarningAsError=true","--run","AtomicCommandChecks.lean"],
   checks.map(row=>JSON.stringify(row.input)).join("\n")+"\n");
 const answers=output.trim().split(/\r?\n/).map(line=>JSON.parse(line));

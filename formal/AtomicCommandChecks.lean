@@ -1,5 +1,6 @@
 import OpenSha.AtomicTransfers
 import OpenSha.AtomicMaterials
+import OpenSha.AtomicPiles
 import OpenSha.AtomicStatus
 import Lean
 
@@ -22,6 +23,13 @@ run_cmd do
       `OpenSha.AtomicMaterials.cargo_exact, `OpenSha.AtomicMaterials.cargo_followed_rejected,
       `OpenSha.AtomicMaterials.hand_keeps_cargo, `OpenSha.AtomicMaterials.escrow_excluded,
       `OpenSha.AtomicMaterials.exact_processing, `OpenSha.AtomicMaterials.routing,
+      `OpenSha.AtomicPiles.split_first, `OpenSha.AtomicPiles.extracted,
+      `OpenSha.AtomicPiles.sampled, `OpenSha.AtomicPiles.sample_rng,
+      `OpenSha.AtomicPiles.search_piles, `OpenSha.AtomicPiles.search_miss,
+      `OpenSha.AtomicPiles.search_owner, `OpenSha.AtomicPiles.expired,
+      `OpenSha.AtomicPiles.placed_iff, `OpenSha.AtomicPiles.no_market,
+      `OpenSha.AtomicPiles.stale_use, `OpenSha.AtomicPiles.no_repeat,
+      `OpenSha.AtomicPiles.placed_piles, `OpenSha.AtomicPiles.placed_route,
       `OpenSha.AtomicStatus.distinct_codes, `OpenSha.AtomicStatus.submit_iff,
       `OpenSha.AtomicStatus.step_refines, `OpenSha.AtomicStatus.release_once,
       `OpenSha.AtomicStatus.expired, `OpenSha.AtomicStatus.paid_source,
@@ -32,7 +40,7 @@ run_cmd do
       throwError "Missing atomic theorem {required}"
   for (name, info) in env.constants do
     if info.isTheorem && ((`OpenSha.AtomicCommands).isPrefixOf name ||
-        (`OpenSha.AtomicMaterials).isPrefixOf name ||
+        (`OpenSha.AtomicPiles).isPrefixOf name || (`OpenSha.AtomicMaterials).isPrefixOf name ||
         (`OpenSha.AtomicTransfers).isPrefixOf name || (`OpenSha.AtomicStatus).isPrefixOf name) then
       for ax in ← collectAxioms name do
         unless #[`propext, `Classical.choice, `Quot.sound].contains ax do
@@ -57,8 +65,26 @@ def settle (b : Board) (r : OpenSha.AtomicTransfers.Receipt) : Except String Jso
   return Json.mkObj [("verdict", toJson r.verdict), ("moves", toJson r.moves), ("rng", toJson r.rng),
     ("published", toJson r.published), ("zones", toJson after)]
 
+def inventory (s : OpenSha.AtomicPiles.Supply) (r : OpenSha.AtomicPiles.Receipt) : Except String Json := do
+  let some after := OpenSha.Routing.run s.board.life.size s.board.zones r.moves
+    | throw "Invalid pile routing"
+  unless OpenSha.Piles.run ⟨s.stock.reverse,s.waste.reverse,false⟩ r.moves =
+      some ⟨r.stock.reverse,s.waste.reverse,false⟩ do
+    throw "Invalid pile order"
+  return Json.mkObj [("completed", toJson r.completed), ("committed", toJson r.committed),
+    ("selected", toJson r.selected), ("stock", toJson r.stock), ("processing", toJson r.processing),
+    ("moves", toJson r.moves), ("rng", toJson r.rng), ("zones", toJson after)]
+
 def check (json : Json) : Except String Json := do
   let domain := (json.getObjValAs? String "domain").toOption
+  if domain = some "search" || domain = some "placement" then
+    let s ← json.getObjValAs? OpenSha.AtomicPiles.Supply "supply"
+    if s.board.life.size > 10 then throw "Too many seats"
+    if domain = some "search" then
+      let q ← json.getObjValAs? OpenSha.AtomicPiles.Query "query"
+      return ← inventory s (OpenSha.AtomicPiles.search s q)
+    let p ← json.getObjValAs? OpenSha.AtomicPiles.Placement "placement"
+    return ← inventory s (OpenSha.AtomicPiles.place s p)
   if domain = some "material" then
     let w ← json.getObjValAs? OpenSha.AtomicMaterials.Wallet "wallet"
     let r ← json.getObjValAs? OpenSha.AtomicMaterials.Order "order"
