@@ -1,0 +1,76 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,rmSync,writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {resolve} from 'node:path';
+import {heroCatalog} from '../../content/hero-catalog.ts';
+import {candidatePlan,selectCandidate} from '../skill-materials/programs.mjs';
+import {productionCatalog} from '../../engine/skill-dsl/catalog.ts';
+import {compilePlan} from './compile.mjs';
+import {verifyAdmission} from './admission.mjs';
+
+// Unit fixtures exercise the boundary for installed-only audits, including
+// legacy general bindings, legacy skill bindings and a mixed library/history
+// slot. The staged integration separately obtains real totals from Main.lean.
+const source=await candidatePlan();
+const files=[13406,1416,351].map(page=>JSON.stringify(
+  selectCandidate(source,'--emit','msgs-'+page+'-classic'))+'\n');
+const {artifacts,...manifest}=compilePlan(source,files);
+const programs=JSON.parse(JSON.stringify(productionCatalog.heroes));
+const slots=programs.flatMap(h=>h.skills);
+const keys=[...new Set([...manifest.checks.map(h=>h.versionKey),...manifest.baseline])].slice(0,5);
+const observation={source:manifest.source,versions:programs.length,initial:slots.length,
+  witnesses:[],games:[{seed:7,keys,seats:[...keys].reverse(),steps:72,sha256:'a'.repeat(64),traceSha256:'b'.repeat(64)}],
+  steps:72,negative:0,cold:3,
+  commands:180,forged:19,lean:{games:1,steps:72,rejected:0}};
+
+test('installed-only review preserves every entry and requires a complete group witness',()=>{
+  assert(artifacts);
+  assert.equal(manifest.additions.length,0);
+  assert.deepEqual(manifest.checks.map(c=>c.versionKey),[351,1416,13406].map(p=>'msgs-'+p+'-classic'));
+  const {negativeControls,...actual}=verifyAdmission(manifest,programs,observation);
+  assert.deepEqual(actual,{schema:1,baseline:programs.length,requested:3,additions:0,installed:programs.length,
+    initial:slots.length,rules:slots.flatMap(s=>s.programs).length,games:1,steps:72,rejected:0,witnesses:0});
+  assert(negativeControls>=24);
+});
+
+test('fail closed before projection on ambiguous or malformed catalog rows',()=>{
+  for(const edit of [
+    a=>a[0].skills[0].reference.derived=false,
+    a=>a[0].skills[0].programs[0].eligible=true,
+    a=>a[0].profile.revision=null,
+  ]){
+    const changed=structuredClone(programs);
+    edit(changed);
+    assert.throws(()=>verifyAdmission(manifest,changed,observation),/catalog fields|explicit revision/);
+  }
+  const partial=structuredClone(manifest);
+  partial.checks[0].evidence.pop();
+  assert.throws(()=>verifyAdmission(partial,programs,observation),/submitted slots/);
+});
+
+test('trace projection rejects relabeled seats, premature picks and inflated per-game totals',t=>{
+  const directory=mkdtempSync(resolve(tmpdir(),'opensha-admission-'));
+  t.after(()=>rmSync(directory,{recursive:true,force:true}));
+  const path=resolve(directory,'accepted.ndjson');
+  const names=observation.games[0].seats.map(key=>{
+    const {general}=heroCatalog.find(h=>h.versionKey===key);
+    return general.versionKey??general.name;
+  });
+  const people=n=>names.map((name,i)=>({general:i<n?name:''}));
+  const record={initial:{pool:names.map(n=>[n]),people:people(0)},
+    moves:Array.from({length:72},(_,i)=>({action:{actor:i%5,choice:0},next:{revision:i+1,people:people(i+1)}}))};
+  for(const [alter,message] of [
+    [r=>r.moves.pop(),/per-game move count/],
+    [r=>r.initial.pool[0][0]=observation.games[0].seats[0],/opening candidates/],
+    [r=>r.initial.people[1].general=names[1],/Preselected/],
+    [r=>r.moves[1].action.actor=0,/Repeated draft/],
+    [r=>r.moves[2].next.people[4].general=names[4],/replay seats/],
+    [r=>r.moves.at(-1).next.people.reverse(),/replay seats/],
+  ]){
+    const changed=structuredClone(record);
+    alter(changed);
+    writeFileSync(path,JSON.stringify(changed)+'\n');
+    assert.throws(()=>verifyAdmission(manifest,programs,observation,path),message);
+  }
+});

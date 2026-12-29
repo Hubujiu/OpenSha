@@ -36,7 +36,7 @@ const base = {
   heroVersions: productHeroCounts,
   portraitGallery: { studio: studioRecords.length, b01: b01Records.length,
     total: studioRecords.length + b01Records.length },
-  extensionMatchPolicy: "one-human-extension-four-base-bots",
+  extensionMatchPolicy: "shared-approved-identity-pool",
   cards: 162, runtime, commit, tree, sourceUrl,
   runUrl: process.env.GITHUB_RUN_ID
     ? "https://github.com/Hubujiu/OpenSha/actions/runs/" + process.env.GITHUB_RUN_ID : null,

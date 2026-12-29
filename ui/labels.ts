@@ -1,3 +1,4 @@
+import {importLabels} from "../content/compiled/identity-imports.ts";
 import {productionCatalog} from "../engine/skill-dsl/catalog.ts";
 import {fieldPrograms,progressPrograms} from "../engine/skill-dsl/installed.ts";
 import {catalogHero} from "../content/hero-catalog.ts";
@@ -25,9 +26,12 @@ for(const h of productionCatalog.heroes)for(const s of h.skills){
   }
 }
 for(const a of [...fieldPrograms,...progressPrograms])if("grant" in a)printedTitles.set(a.grant.key,a.grant.title);
+const admittedLabels: readonly (readonly [string,string,string])[] = importLabels;
+for(const [key,title] of admittedLabels)printedTitles.set(key,title);
 export const skillTitle=(key:string)=>printedTitles.get(key)??key;
 export const skills: Record<string,string> = {
   ...heroSkillText,
+  ...Object.fromEntries(admittedLabels.map(([key,,text])=>[key,text])),
   奸雄: "受到伤害后，可获得造成伤害的牌。", 护驾: "身为主公时，可请魏将代为出闪。",
   反馈: "受伤后可获得来源的一张牌。", 鬼才: "判定生效前可用手牌替换判定牌。",
   刚烈: "受伤后可判定，非红桃令来源弃两张手牌或受伤。", 突袭: "放弃摸牌，改拿至多两人的各一张手牌。",

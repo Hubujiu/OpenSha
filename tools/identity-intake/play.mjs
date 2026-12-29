@@ -13,6 +13,8 @@ import {perspective} from '../../engine/view.ts';
 import {chooseBotAction} from '../../engine/bot.ts';
 import {swapJudge} from '../../engine/judge.ts';
 import {challengePrograms} from '../../engine/skill-dsl/installed.ts';
+import {drawDeficit} from '../../engine/atomic/events.ts';
+import {trialWitnesses} from './witnesses.mjs';
 
 const plan=JSON.parse(readFileSync('plan.json','utf8'));
 const {baseline,checks,additions}=plan;
@@ -28,8 +30,8 @@ const result={games:[],source:plan.source,versions:poolKeys.length,initial:verif
   forged:0,cold:0,commands:0,negative:0,steps:0,activations:[],prices:[],duels:[]};
 const logs=[],negative=[];
 const programs=checks.flatMap(c=>c.compiled.flatMap(s=>s.executables));
-const witnessed=new Set();
-const published=programs.filter(a=>additions.includes(a.versionKey)&&(a.title||a.announce));
+const witnessed=trialWitnesses(plan);
+const published=programs.filter(a=>additions.includes(a.versionKey));
 result.responses=[];
 function passiveChoice(g,p,q){
   if(q.kind!=='pick')return;
@@ -53,8 +55,14 @@ function passiveChoice(g,p,q){
       return {index,zone,a};
     }
     if(a.point==='injured'){
-      const index=q.options.findIndex(o=>o.steps.some(x=>x.kind==='logSkill'&&x.origin?.versionKey===a.versionKey&&
-        x.origin.skillId===a.key.slice(a.versionKey.length+1)));
+      const options=q.options.flatMap((o,index)=>o.steps.some(x=>x.kind==='logSkill'&&x.origin?.versionKey===a.versionKey&&
+        x.origin.sourceId==='printed'&&x.origin.skillId===a.key.slice(a.versionKey.length+1))?[index]:[]);
+      // Prefer an actual hand deficit over an announcement that draws zero.
+      const index=options.find(i=>q.options[i].steps.some(s=>{
+        if(s.kind!=='eventCondition'||s.id!==a.id)return false;
+        const op=a.blocks[s.block][s.index],target=g.players[s.recipient];
+        return op[0]==='drawTo'&&target&&drawDeficit(target.hand.length,op[2]==='hp'?target.hp:target.maxHp,op[3])>0;
+      }))??options[0];
       if(index>=0)return {index,zone:'event',a};
     }
   }
@@ -94,7 +102,7 @@ function cold(match){
   result.cold++;
   return copy;
 }
-function play(keys,seed,preferCard){
+function play(keys,seed,preferCard,recruit){
   assert(!result.games.some(g=>g.seed===seed));
   const table=admittedIdentity(verified,keys);
   let match=cold(newMatch(table,seed));
@@ -111,7 +119,7 @@ function play(keys,seed,preferCard){
     const reviewed=name=>names.has(key)||peerKeys.has(name);
     const activate=view.actions.find(x=>x.type==='activate'&&reviewed(x.name)&&p.general.skills.includes(x.name)&&
       (peerKeys.has(x.name)||!seen.has([q.actor,turn,x.name].join('/'))));
-    const response=passiveChoice(g,p,q);
+    const response=!pending&&!duel&&passiveChoice(g,p,q);
     const take=pending;
     pending=undefined;
     let charge,chargedBy=q.actor;
@@ -169,6 +177,8 @@ function play(keys,seed,preferCard){
       a=view.actions.find(x=>x.type==='choose'&&x.index===response.index);
       assert(a);
       if(!witnessed.has(response.a.key))match=cold(match);
+    }else if(recruit&&q.kind==='assist'&&g.players[q.request.actor].general.versionKey===recruit.versionKey){
+      a=view.actions.find(x=>x.type==='respond')??a;
     }else if(activate){
       a=activate;
       seen.add([q.actor,turn,a.name].join('/'));
@@ -185,9 +195,8 @@ function play(keys,seed,preferCard){
         e.origin?.versionKey===key&&e.origin.sourceId==='printed'&&e.origin.skillId===plan.key.slice(key.length+1));
       assert(notices.length&&notices.every(e=>e.name===(plan.announce??plan.title)),'Wrong printed source '+plan.key);
       const hit=zone==='event'?g.events.findLast(e=>e.type==='damage'&&e.actor===q.actor):undefined;
-      if(hit)assert(hit.amount>0);
+      if(zone==='event')assert(hit?.amount>0);
       result.responses.push({seed,revision:g.revision,key:plan.key,zone,...hit?{hit:hit.seq,amount:hit.amount}:{}});
-      witnessed.add(plan.key);
     }
     if(repeat){
       negative.push({record:{initial:trace.initial,moves:[...trace.moves,{action:repeat,next}]},
@@ -227,6 +236,7 @@ function play(keys,seed,preferCard){
       }
     }
     trace.moves.push({action:input,next});
+    witnessed.record(g,a,match.state,trace);
     if(g.draft&&!match.state.draft){
       assert.deepEqual(match.state.players.map(x=>x.general.versionKey).sort(),[...keys].sort());
       match=cold(match);
@@ -238,7 +248,11 @@ function play(keys,seed,preferCard){
   match=cold(match);
   logs.push(JSON.stringify(trace));
   result.steps+=trace.moves.length;
-  result.games.push({seed,keys,steps:trace.moves.length,sha256:createHash('sha256').update(encode(match)).digest('hex')});
+  const seats=match.state.players.map(p=>p.general.versionKey);
+  assert.deepEqual([...seats].sort(),[...keys].sort());
+  const traceSha256=createHash('sha256').update(logs.at(-1)).digest('hex');
+  result.games.push({seed,keys,seats,steps:trace.moves.length,traceSha256,
+    sha256:createHash('sha256').update(encode(match)).digest('hex')});
 }
 
 // Keep these interaction witnesses independent of additions to the input list.
@@ -264,7 +278,7 @@ for(const c of checks){
   const missing=()=>peers.some(p=>!result.games.some(g=>g.keys.includes(c.versionKey)&&
     g.keys.includes(p.versionKey)&&result.prices.some(x=>x.seed===g.seed&&x.key===p.key)))||
     (peers.some(p=>p.frequency==='target')&&(!result.limits.separateTargets||!result.limits.playDenied))||active.some(p=>!result.activations.some(x=>x.key===p.key)||
-    p.compare?.settle==='payment'&&!result.duels.some(x=>x.key===p.key)||
+    !c.installed&&!witnessed.has(p.key)||p.compare?.settle==='payment'&&!result.duels.some(x=>x.key===p.key)||
     p.prices?.some((_,i)=>!result.prices.some(x=>x.key===p.key&&x.price===i)));
   if(!result.games.some(g=>g.keys.includes(c.versionKey)))play(keys,1101+result.games.length,true);
   for(let i=0;i<24&&missing();i++)play(keys,2301+result.games.length,true);
@@ -281,7 +295,15 @@ for(const c of checks.filter(c=>!c.installed)){
   for(let i=0;i<12&&!covered();i++)play(keys,4901+result.games.length,true);
   assert(covered(),'Missing actual printed response from '+c.versionKey);
 }
+// Exercise unannounced recruitment queries with legal helpers. The seed
+// range is separate so a one-group trial uses the same first opportunity.
+for(const [index,a] of published.filter(p=>p.point==='recruit').entries()){
+  const helpers=verified.heroes.filter(h=>h.profile.faction===a.value).map(h=>h.versionKey);
+  const keys=[...new Set([a.versionKey,...helpers,...poolKeys])].slice(0,5);
+  for(let i=0;i<12&&!witnessed.has(a.key);i++)play(keys,6103+12*index+i,true,a);
+}
 assert(result.games.length>0);
+result.witnesses=witnessed.finish(result.games);
 result.negative=negative.length;
 writeFileSync('accepted.ndjson',logs.join('\n')+'\n');
 writeFileSync('rejected.ndjson',negative.map(n=>JSON.stringify(n)+'\n').join(''));

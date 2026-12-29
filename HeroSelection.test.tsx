@@ -20,7 +20,9 @@ for(const [width,height] of [[1280,720],[390,844]])test("all cumulative heroes h
   await app.press("id:menu");
   const chosen=load(app.storage()[SAVE_KEY]);
   expect(chosen.state.scenario.identity!.generals).toHaveLength(productHeroes.length);
-  expect(chosen.state.players[0].general?.name).toBe("毌丘俭");
+  const last=productHeroes[productHeroes.length-1];
+  expect(chosen.state.players[0].general?.versionKey).toBe(last.versionKey);
+  expect(chosen.state.players[0].general?.name).toBe(last.general.name);
   expect(chosen.state.players.every(p=>!!p.general?.versionKey)).toBe(true);
   await app.press("id:exit");
   await app.press("id:resume");

@@ -23,6 +23,7 @@ assert.deepEqual(plan(["docs/consolidation/branches.json"]),["code"]);
 assert.deepEqual(plan(["docs/consolidation/remote-refs-at-start.json"]),["code"]);
 assert.deepEqual(plan(["docs/consolidation/branches.csv"]),["code"]);
 const cliTests=["identity-intake","replay-summary","voice-sheet","device-report"].map(name=>"tools/"+name+"/index.test.mjs").concat(
+  "tools/identity-intake/screen.test.mjs","tools/identity-intake/bundle.test.mjs","tools/identity-intake/witnesses.test.mjs",
   "tools/branch-consolidation/index.test.mjs",
   "tools/hero-production-handoff/index.test.mjs",
   "tools/hero-production-handoff/discover.test.mjs",
@@ -49,8 +50,10 @@ for(const file of cliTests)assert.deepEqual(plan([file]),["code"]);
 for(const file of artTests)assert.deepEqual(plan([file]),["art"]);
 assert.ok(plan(["engine/game.ts"]).includes("proof"));
 for(const file of ["effect-runtime/record","effect-settlement-runtime","quantity-runtime","mission-answers","compile-training","compile-roster","compile-skills","skill-materials/programs","identity-intake/index",
-  "identity-intake/compile","identity-intake/stage","identity-intake/play"])
+  "identity-intake/compile","identity-intake/stage","identity-intake/play","identity-intake/product",
+  "identity-intake/screen","identity-intake/options","identity-intake/bundle","identity-intake/admission","identity-intake/witnesses"])
   assert.deepEqual(plan(["tools/"+file+".mjs"]),["proof","code"]);
+assert.deepEqual(plan(["tools/identity-intake/admission.test.mjs"]),["proof","code"]);
 assert.deepEqual(plan(["ui/board.tsx"]),["code"]);
 assert.deepEqual(plan(["art/voice/voice1.wav"]),["code"]);
 
@@ -261,13 +264,22 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     assert(effects.mismatches===0&&effects.versions===79&&effects.games===effects.restores&&effects.runtime.edits>=80000);
     assert.match(effects.sample.sha256,/^[a-f0-9]{64}$/);
     run(node,["tools/verify-unified-tla.mjs",effects.sample.sha256],"unified-scheduler");
-    const trial=run(node,["tools/identity-intake/index.mjs","--trial"],"identity-intake");
+    run(node,["--test","tools/identity-intake/admission.test.mjs"],"identity-admission");
+    const admissionMode=suites.includes("code")?"--admit":"--trial";
+    const trial=run(node,["tools/identity-intake/index.mjs",admissionMode],"identity-intake");
     const intake=JSON.parse(trial.match(/^IDENTITY_INTAKE (.+)$/m)[1]);
     assert.equal(intake.scope,"isolated-identity-build");
     assert.equal(intake.baseline,79);
     assert.ok(intake.additions.includes("msgs-1058-classic")&&intake.reviewed.length>=3);
     assert.ok(intake.additions.includes("msgs-1178-classic")&&intake.reviewed.length>=8);
-    assert.ok(intake.reviewed.length>=27&&["msgs-467-classic","msgs-2150-classic"].every(k=>intake.additions.includes(k)));
+    assert.equal(intake.screen.installed,intake.baseline);
+    assert.equal(intake.screen.reviewed,intake.reviewed.length);
+    assert.equal(intake.screen.eligible,intake.additions.length);
+    assert.equal(intake.screen.compilerRejected,0);
+    assert.equal(intake.screen.installedPrograms,139);
+    assert.equal(intake.screen.installedSkills,133);
+    assert.ok(intake.screen.materials>=2648&&intake.screen.groups>=1042);
+    assert.ok(intake.reviewed.length>=42&&["msgs-467-classic","msgs-2150-classic"].every(k=>intake.additions.includes(k)));
     for(const key of ["msgs-2153-classic/sk-4658","msgs-2150-classic/sk-2151"])
       assert.ok(intake.duels.some(x=>x.key===key&&x.actor!==x.target&&new Set(x.cards).size===2));
     for(const key of ["msgs-467-classic/sk-3503","msgs-2150-classic/sk-2152"])
@@ -276,6 +288,26 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     assert.ok(intake.lean.games>0&&intake.lean.steps===intake.steps&&intake.lean.rejected>=4);
     assert.ok(intake.cold>=3*intake.lean.games&&intake.commands>=intake.steps&&intake.forged>=19);
     for(const k of ["spent","playDenied","separateTargets","foreignTitles"])assert.ok(intake.limits[k]>0,k);
+    const {admission,product,drafts,bundle,witnesses}=intake;
+    assert.equal(admission.requested,intake.reviewed.length);
+    assert.equal(admission.installed,intake.baseline+intake.additions.length);
+    assert.equal(admission.initial,intake.screen.installedSkills+intake.screen.eligibleSkills);
+    assert.ok(admission.rules>=146&&admission.negativeControls>=43);
+    assert.equal(admission.witnesses,witnesses.length);
+    assert.equal(admission.games,intake.lean.games);
+    assert.equal(admission.steps,intake.steps);
+    assert.equal(admission.rejected,intake.lean.rejected);
+    assert.equal(drafts.promoted,admission.installed);
+    assert.equal(product.labels,admission.initial);
+    assert.deepEqual(product.selected,intake.additions);
+    assert.ok(product.archive.scenarios>=87&&product.archive.moves>=473);
+    assert.equal(witnesses.length,intake.screen.eligibleSkills);
+    assert.equal(new Set(witnesses.map(w=>w.key)).size,witnesses.length);
+    for(const w of witnesses)assert(intake.additions.includes(w.versionKey)&&w.trace>0&&w.command.stamp===w.revision);
+    assert.ok(witnesses.some(w=>w.point==="recruit"&&w.need==="evade"&&w.helper===w.command.actor&&
+      w.helper!==w.actor&&w.cards.length>0));
+    assert.equal(bundle.kind,admissionMode==="--admit"?"playable-source":"evidence");
+    assert.match(bundle.sha256,/^[a-f0-9]{64}$/);
   }
   if(suite==="art"){
     run(node,["--test",...artTests],"art-tests");

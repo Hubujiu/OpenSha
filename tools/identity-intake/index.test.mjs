@@ -6,11 +6,12 @@ import {heroCatalog} from '../../content/hero-catalog.ts';
 import {productionCatalog} from '../../engine/skill-dsl/catalog.ts';
 import {unifiedIdentity} from '../../standard/unified-identity.ts';
 import {poolKeys} from '../../content/identity-pool.ts';
-import {compileIntake,noImports} from './compile.mjs';
+import {compileIntake,compilePlan,requireCompiled,noImports} from './compile.mjs';
 
 const root=new URL('../../',import.meta.url);
 const read=file=>readFileSync(new URL(file,root),'utf8').replaceAll('\r\n','\n');
 const plan=await candidatePlan();
+const compile=async inputs=>compilePlan(plan,inputs);
 const emit=key=>selectCandidate(plan,'--emit',key);
 const bytes=record=>JSON.stringify(record)+'\n';
 const classic='msgs-1058-classic',base='msgs-351-classic',installed='msgs-1536-classic';
@@ -58,17 +59,17 @@ test('reviewed groups produce complete isolated builds without modifying the liv
 });
 
 test('reinstalling existing v2 and v3 groups reproduces every production artifact',async()=>{
-  const stage=await compileIntake([base,installed].map(key=>bytes(emit(key))));
+  const stage=await compile([base,installed].map(key=>bytes(emit(key))));
   assert.deepEqual(stage.additions,[]);
   for(const [name,data] of Object.entries(stage.artifacts))assert.equal(data,read(name),name);
 });
 
 test('the staged compiler refuses partial, duplicated and self-certified inputs',async()=>{
   const one=selectCandidate(plan,'--skill',fresh.input.evidence[0].material.materialId);
-  await assert.rejects(compileIntake([]),/complete hero candidates/);
-  await assert.rejects(compileIntake([active,active]),/Duplicate candidate/);
-  await assert.rejects(compileIntake([bytes(one)]),/complete reviewed hero/);
-  await assert.rejects(compileIntake([active+' ']),/canonical file/);
+  await assert.rejects(compile([]),/complete hero candidates/);
+  await assert.rejects(compile([active,active]),/Duplicate candidate/);
+  await assert.rejects(compile([bytes(one)]),/complete reviewed hero/);
+  await assert.rejects(compile([active+' ']),/canonical file/);
   for(const patch of [
     x=>x.hero.skills.pop(), x=>x.evidence.pop(),x=>x.hero.profile.hp++,
     x=>x.hero.skills[0].programs[0].data.frequency='target',
@@ -82,18 +83,20 @@ test('the staged compiler refuses partial, duplicated and self-certified inputs'
     forged.input.sourceDigest=digest(forged.input.evidence);
     forged.input.heroDigest=digest(forged.input.hero);
     assert.notEqual(bytes(forged),active);
-    await assert.rejects(compileIntake([bytes(forged)]),/canonical file|No complete reviewed program/);
+    await assert.rejects(compile([bytes(forged)]),/canonical file|No complete reviewed program/);
   }
 });
 
 test('registered history, gift, transfer, rule and offer programs are recompiled in slot order without an import path',async()=>{
   const mixed=emit('msgs-13406-classic'),counter=emit('msgs-2846-classic');
   const additional=[2762,3986,2797,17464,3439,2224,3300,2200].map(id=>emit('msgs-'+id+'-classic'));
-  const stage=await compileIntake([mixed,counter,...additional].map(bytes));
+  const stage=await compile([mixed,counter,...additional].map(bytes));
   assert.deepEqual(stage.additions,[]);
-  assert.deepEqual(stage.checks.slice(0,2).map(h=>h.compiled[0].executables),[mixed.compiled,counter.compiled]);
-  for(const [i,group] of additional.entries()){
-    const slots=stage.checks[i+2].compiled.map(s=>s.executables);
+  const index=new Map(stage.checks.map(h=>[h.versionKey,h]));
+  assert.deepEqual(stage,await compile([...additional,counter,mixed].reverse().map(bytes)));
+  for(const group of [mixed,counter])assert.deepEqual(index.get(group.input.hero.versionKey).compiled[0].executables,group.compiled);
+  for(const group of additional){
+    const slots=index.get(group.input.hero.versionKey).compiled.map(s=>s.executables);
     assert.deepEqual(slots.length===1?slots[0]:slots,group.compiled);
   }
   for(const [name,data] of Object.entries(stage.artifacts))assert.equal(data,read(name),name);
@@ -104,8 +107,24 @@ test('registered history, gift, transfer, rule and offer programs are recompiled
     const copy=structuredClone(mixed);
     change(copy.input.hero.skills[0].programs);
     copy.input.heroDigest=digest(copy.input.hero);
-    await assert.rejects(compileIntake([bytes(copy)]),/canonical file/);
+    await assert.rejects(compile([bytes(copy)]),/canonical file/);
   }
+});
+
+test('only immutable compiler results can request a stage, independent of selection order',async t=>{
+  const {newStage,buildStage,runStage}=await import('./stage.mjs');
+  const {rmSync,readdirSync}=await import('node:fs');
+  const staged=await compile([active,bytes(emit(base))]);
+  assert.deepEqual(staged,await compile([bytes(emit(base)),active]));
+  requireCompiled(staged);
+  assert.throws(()=>staged.checks[0].compiled[0].executables[0].id++);
+  assert.throws(()=>staged.artifacts['../other.ts']='');
+  const dir=newStage();
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  assert.throws(()=>buildStage(dir,structuredClone(staged)),/freshly compiled/);
+  assert.throws(()=>runStage(dir,staged),/matching staged/);
+  assert.throws(()=>buildStage(dir+'/..',staged),/fresh staging/);
+  assert.deepEqual(readdirSync(dir),[]);
 });
 
 test('stage cache excludes concurrent native objects and their transient files',async t=>{

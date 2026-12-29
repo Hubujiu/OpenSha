@@ -403,6 +403,14 @@ skill correctness, arbitrary composition, or a complete runtime refinement proof
 
 ## Trial admission from reviewed materials
 
+The [admission guide](identity-admission.md) covers the five CLI modes, the
+per-skill receipt format and exact reconstruction of the exported project.
+Use `--screen` for eligibility and evidence gaps. Use `--admit --output PATH`
+for a standalone NSH app and `--verify PATH` to rebuild the same selection
+independently. Pass `--installed` to keep all 79 installed versions without
+adding the four reviewed editions. The original 79 remain the default roster
+in this checkout.
+
 Run `node tools/identity-intake/index.mjs --check` to rebuild the eligible
 groups. The default includes every reviewed complete group. To test an explicit
 selection, export one canonical file per group and pass repeated `--input`

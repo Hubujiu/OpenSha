@@ -94112,7 +94112,7 @@
   "sourceHashes": {
     "content/bot-policies.ts": "090ce10abbae27ff34d44fcb31994c8dcdfa4d6c613d85c5cfc1177e2a766398",
     "content/compiled/base-pack.ts": "50b4a6adf8ce48ef3a8655db2c38673c0ecc750969d8d9779d0d005b4ab36001",
-    "content/compiled/identity-imports.ts": "901806e3493eefcda070c5000d8952c6dfbc6d6da9768a94f55131972b69877a",
+    "content/compiled/identity-imports.ts": "0ff5029c9d40076e1306e85e754425cb567ea9ae11d297b862c1e4128adcc2dd",
     "content/compiled/skill-bindings.ts": "aa87d91d2bb333046b9158b918714cc7d6e312e5bcbbf90d3247105ead34529f",
     "content/compiled/skill-references.ts": "5e3c208fc2422bfe7ebfba7b7d3a8ceffbbd5c9f689b3c35f3eb203ee20f41de",
     "content/hero-catalog.ts": "980b739d82a6e03c3a4669afd4bf2be34a52fc139e76457e67ce98790072ca41",
@@ -94424,7 +94424,7 @@
     "engine/windows.ts": "77292f7fda6de3e9f5378713cb8e06d83988dc9fc03a66083efedb824f853b5b",
     "engine/zones.ts": "f54527a443c32053c9d25b4f38a6a4654e64d9a370fbff0b65c7f8a8bb76218f",
     "standard/contest.ts": "d766ea9c382cfde0b4e49005774aa8c26d5fc3926ecbd96b8775f5981a90cd7c",
-    "standard/hero-pilot.ts": "237ceb5fb9f54689b76779748ab3c12c199aaa5af96924605e67385ef2a414f2",
+    "standard/hero-pilot.ts": "81102939ba83420ac1b78304270c620a711020d14ac024c90a587521a77951ef",
     "standard/hero-registry.ts": "b47c453fecfc234d1ee7e309bad045a78768ad17728bd9acd7e1e7060108132d",
     "standard/identity.ts": "bc65e199e8585f9866479ce00c5994e48a87d6b13a56071ecda807a9027aef75",
     "standard/lab.ts": "3d15e799d4de3406edb30074fb517a18eb5e6ab986c990d1e83d651ea3cf2d2a",

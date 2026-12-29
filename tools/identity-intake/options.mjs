@@ -1,0 +1,39 @@
+import assert from 'node:assert/strict';
+import {lstatSync,readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {newOutput,readKeys} from './bundle.mjs';
+
+export function options([mode='--check',...args]){
+  assert(['--screen','--check','--trial','--admit','--verify'].includes(mode),
+    'Choose --screen, --check, --trial, --admit or --verify');
+  const records=[],versions=[];
+  let installed=false;
+  if(mode==='--verify'){
+    assert(args.length===1&&!args[0].startsWith('--'),'Expected one admitted bundle');
+    return {mode,verify:resolve(args[0]),versions:readKeys(resolve(args[0]))};
+  }
+  if(mode==='--screen')assert(!args.length,'Screening always covers the complete snapshot');
+  let output;
+  for(let i=0;i<args.length;i++){
+    const option=args[i];
+    if(option==='--installed'){
+      assert(!installed,'Duplicate --installed');
+      installed=true;
+      continue;
+    }
+    const value=args[++i];
+    assert(value&&!value.startsWith('--'),'Expected a version, file or directory');
+    if(option==='--version')versions.push(value);
+    else if(option==='--input'){
+      const file=lstatSync(value);
+      assert(file.isFile()&&file.size<=2000000,'Expected a regular candidate file');
+      records.push(readFileSync(value,'utf8'));
+    }else if(option==='--output'){
+      assert(['--trial','--admit'].includes(mode)&&!output,'Select one new output directory');
+      output=newOutput(value);
+    }else throw Error('Unknown option '+option);
+  }
+  assert(Number(installed)+Number(versions.length>0)+Number(records.length>0)<=1,
+    'Choose --installed, --version or --input');
+  return {mode,output,installed,versions:versions.length?versions:undefined,records:records.length?records:undefined};
+}

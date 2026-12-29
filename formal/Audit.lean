@@ -825,6 +825,21 @@ run_cmd do
 #print axioms OpenSha.Training.unique_names
 #print axioms OpenSha.Training.limited_owners
 
+#print axioms OpenSha.IdentityAdmission.check_iff
+#print axioms OpenSha.IdentityAdmission.old_catalog
+#print axioms OpenSha.IdentityAdmission.exact_append
+#print axioms OpenSha.IdentityAdmission.append_iff
+#print axioms OpenSha.IdentityAdmission.qualification
+#print axioms OpenSha.IdentityAdmission.reviewed_claim
+#print axioms OpenSha.IdentityAdmission.new_authorized
+#print axioms OpenSha.IdentityAdmission.disjoint_ids
+#print axioms OpenSha.IdentityAdmission.printed_order
+#print axioms OpenSha.IdentityAdmission.capability_iff
+#print axioms OpenSha.IdentityAdmission.program_bound
+#print axioms OpenSha.IdentityAdmission.witness_iff
+#print axioms OpenSha.IdentityAdmission.witness_unique
+#print axioms OpenSha.IdentityAdmission.witness_linked
+#print axioms OpenSha.IdentityAdmission.witnessed
 #print axioms OpenSha.IdentityPool.shuffle_perm
 #print axioms OpenSha.IdentityPool.shuffle_map
 #print axioms OpenSha.IdentityPool.first_lord

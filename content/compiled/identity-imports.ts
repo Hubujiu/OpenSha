@@ -6,3 +6,4 @@ export const importQueries=[] as const;
 export const importEvents=[] as const;
 export const importLibrary=[] as const;
 export const importKinds=[] as const;
+export const importLabels=[] as const;

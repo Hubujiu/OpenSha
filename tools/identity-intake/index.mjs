@@ -1,51 +1,73 @@
 import assert from 'node:assert/strict';
-import {cpSync,existsSync,mkdirSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
-import {dirname,resolve} from 'node:path';
-import {compileIntake} from './compile.mjs';
-import {buildStage,newStage,runStage} from './stage.mjs';
+import {readFileSync,rmSync,writeFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {candidatePlan} from '../skill-materials/programs.mjs';
+import {compilePlan} from './compile.mjs';
+import {screen,selectBatch} from './screen.mjs';
+import {buildStage,invoke,newStage,project,runStage} from './stage.mjs';
+import {verifyAdmission} from './admission.mjs';
+import {options} from './options.mjs';
+import {inventory,publish,verifyFiles} from './bundle.mjs';
 
-const [mode='--check',...args]=process.argv.slice(2);
-assert(mode==='--check'||mode==='--trial','Choose --check or --trial');
-const records=[];
-let output;
-for(let i=0;i<args.length;i+=2){
-  const option=args[i],value=args[i+1];
-  assert(value&&!value.startsWith('--'),'Expected a file or directory');
-  if(option==='--input')records.push(readFileSync(value,'utf8'));
-  else if(option==='--output'){
-    assert(mode==='--trial'&&!output&&!existsSync(value),'Select one new output directory for a trial');
-    output=resolve(value);
-  }else throw Error('Unknown option '+option);
+function bundle(dir,plan,report,verification,trial){
+  const write=(name,value)=>writeFileSync(resolve(dir,name),JSON.stringify(value,null,2)+'\n');
+  write('screen.json',report);
+  write('verification.json',verification);
+  const evidence=['plan.json','screen.json','compiled','accepted.ndjson','rejected.ndjson','verification.json'];
+  const entries=trial?
+    [...Object.keys(plan.artifacts),'engine/generated.ts',...['FieldBook','ProgressBook','ChallengeBook',
+      'ActionBook','SkillKinds','QueryBook','EventBook'].map(s=>'formal/OpenSha/'+s+'.lean')]:
+    [...project,'formal'];
+  return inventory(dir,[...evidence,...entries],plan.checks.map(c=>c.versionKey));
 }
-const plan=await compileIntake(records.length?records:undefined);
-const summary={scope:plan.scope,source:plan.source,baseline:plan.baseline.length,additions:plan.additions,
-  reviewed:plan.checks.map(c=>c.versionKey)};
-if(mode==='--trial'){
+
+function exercise(options,report,plan){
+  const {mode,verify,output}=options,trial=mode==='--trial';
   const dir=newStage();
   try{
     buildStage(dir,plan);
-    const result=runStage(dir,plan);
-    if(output){
-      mkdirSync(dirname(output),{recursive:true});
-      mkdirSync(output);
-      for(const key of Object.keys(plan.artifacts)){
-        const file=resolve(output,key);
-        mkdirSync(dirname(file),{recursive:true});
-        cpSync(resolve(dir,key),file);
-      }
-      for(const key of ['plan.json','compiled','accepted.ndjson','rejected.ndjson',
-        'formal/OpenSha/FieldBook.lean','formal/OpenSha/ProgressBook.lean',
-        'formal/OpenSha/ChallengeBook.lean','formal/OpenSha/ActionBook.lean',
-        'formal/OpenSha/SkillKinds.lean','formal/OpenSha/QueryBook.lean','formal/OpenSha/EventBook.lean',
-        'engine/generated.ts']){
-        const file=resolve(output,key);
-        mkdirSync(dirname(file),{recursive:true});
-        cpSync(resolve(dir,key),file,{recursive:true});
-      }
-      writeFileSync(resolve(output,'verification.json'),JSON.stringify(result,null,2)+'\n');
+    const verification=runStage(dir,plan);
+    const programs=JSON.parse(readFileSync(resolve(dir,'compiled/programs.json'),'utf8'));
+    const admission=verifyAdmission(plan,programs,verification,resolve(dir,'accepted.ndjson'));
+    if(!trial){
+      const nsh=process.platform==='win32'?'nsh.exe':'nsh';
+      assert.match(invoke(dir,nsh,['--version']),/^nsh 0\.9\.0 \(24aaed6\)/);
+      invoke(dir,nsh,['check']);
+      invoke(dir,nsh,['build','App.tsx']);
+      invoke(dir,nsh,['test','HeroSelection.test.tsx','--jobs','1','--filter','all cumulative heroes']);
     }
-    Object.assign(summary,{steps:result.steps,cold:result.cold,forged:result.forged,commands:result.commands,
-      limits:result.limits,duels:result.duels,responses:result.responses,lean:result.lean});
-  }finally{rmSync(dir,{recursive:true,force:true});}
+    const expected=bundle(dir,plan,report,{...verification,admission},trial);
+    if(verify)verifyFiles(verify,expected);
+    else if(output)publish(output,expected);
+    else if(!trial){
+      const copy=resolve(dir,'closed');
+      publish(copy,expected);
+      verifyFiles(copy,expected);
+    }
+    const {steps,cold,forged,commands,limits,duels,responses,lean,product,drafts,witnesses}=verification;
+    return {steps,cold,forged,commands,limits,duels,responses,lean,product,drafts,witnesses,admission,
+      bundle:{kind:trial?'evidence':'playable-source',files:expected.files,sha256:expected.sha256,
+        verified:!!verify,written:!!output}};
+  }finally{
+    rmSync(dir,{recursive:true,force:true});
+  }
 }
-console.log('IDENTITY_INTAKE '+JSON.stringify(summary));
+
+const request=options(process.argv.slice(2));
+const snapshot=await candidatePlan(),report=screen(snapshot);
+if(request.mode==='--screen'){
+  console.log(JSON.stringify(report));
+}else{
+  const versions=request.installed?
+    report.installed.filter(h=>h.canRecompile).map(h=>h.versionKey):request.versions;
+  const inputs=request.records??selectBatch(snapshot,versions);
+  const plan=compilePlan(snapshot,inputs);
+  if(request.installed)assert.deepEqual(plan.additions,[]);
+  for(const key of plan.additions)assert(report.eligible.includes(key),'Version not eligible for admission');
+  const reviewed=plan.checks.map(c=>c.versionKey);
+  if(request.verify)assert.deepEqual(reviewed,request.versions,'Noncanonical bundle selection');
+  const summary={scope:plan.scope,source:plan.source,baseline:plan.baseline.length,additions:plan.additions,
+    reviewed,screen:report.summary};
+  if(request.mode!=='--check')Object.assign(summary,exercise(request,report,plan));
+  console.log('IDENTITY_INTAKE '+JSON.stringify(summary));
+}

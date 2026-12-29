@@ -1,8 +1,13 @@
 import assert from 'node:assert/strict';
-import {candidatePlan,digest,replayCandidate} from '../skill-materials/programs.mjs';
+import {readFileSync} from 'node:fs';
+import {candidatePlan,digest,replayCandidate,selectCandidate} from '../skill-materials/programs.mjs';
 import {buildRoster,standardLibraries,standardPrograms} from '../compile-roster.mjs';
 import {heroCatalog} from '../../content/hero-catalog.ts';
 import {retainedSkills} from '../../content/skill-kinds.ts';
+import {skillActions} from '../../content/skill-actions.ts';
+import {skillChallenges} from '../../content/skill-challenges.ts';
+import {skillEvents} from '../../content/skill-events.ts';
+import {skillQueries} from '../../content/skill-queries.ts';
 import {productionCatalog} from '../../engine/skill-dsl/catalog.ts';
 import {compileEvents} from '../../engine/skill-dsl/events.ts';
 import {compileQueries} from '../../engine/skill-dsl/queries.ts';
@@ -15,8 +20,22 @@ import {compileActions} from '../../engine/skill-dsl/actions.ts';
 import {compileChallenges} from '../../engine/skill-dsl/challenges.ts';
 import {compileSkillLibrary} from '../../engine/skill-dsl/library.ts';
 
+// Captions describe reviewed forms, never a general's display name. The
+// exact rule fingerprint selects the same edition as the DSL compiler.
+const descriptions=new Map([
+  ['damagePrice','出牌阶段限一次，可失去一点体力或弃一张武器牌，对支付后攻击范围内的另一名角色造成一点伤害。'],
+  ['compareHigher','出牌阶段限一次，可与体力值大于你的角色拼点。若你赢，令其对其攻击范围内你指定的一名角色造成一点伤害，否则其对你造成一点伤害。'],
+  ['refillByCap','每受到一点伤害，可令一名角色将手牌补至其体力上限，最多补至五张。'],
+  ['claimAvailableThenDraw','受到伤害后，可获得仍可取得的伤害牌并摸一张牌。'],
+  ['requestDodge','主公技，需要打出闪时，可请求其他魏势力角色代为打出闪。'],
+  ['takePerPoint','每受到一点伤害，可获得仍存活的伤害来源的一张手牌或装备牌。'],
+  ['replaceWithOwned','判定牌生效前，可用一张手牌或装备区里的牌替换判定牌。'],
+]);
+const reviews=JSON.parse(readFileSync(new URL('../../content/skill-materials/program-reviews.json',import.meta.url)));
+const forms=new Map(reviews.patterns.map(p=>[p.ruleFingerprint,p.form]));
+
 function empty(){
-  return {importProfiles:[],importActions:[],importChallenges:[],importQueries:[],importEvents:[],importLibrary:[],importKinds:[]};
+  return {importProfiles:[],importActions:[],importChallenges:[],importQueries:[],importEvents:[],importLibrary:[],importKinds:[],importLabels:[]};
 }
 
 function source(data){
@@ -28,8 +47,8 @@ function source(data){
 export const noImports=source(empty());
 
 const compilers=new Map([
-  ['action',['importActions',compileActions]],['challenge',['importChallenges',compileChallenges]],
-  ['query',['importQueries',compileQueries]],['event',['importEvents',compileEvents]],
+  ['action',['importActions',compileActions,skillActions]],['challenge',['importChallenges',compileChallenges,skillChallenges]],
+  ['query',['importQueries',compileQueries,skillQueries]],['event',['importEvents',compileEvents,skillEvents]],
 ]);
 
 // Existing profiles can be audited without adding a production import
@@ -61,6 +80,9 @@ function collect(record,add){
     }else{
       assert.equal(profile.versionKey,versionKey,'New versions require qualified identities');
       assert.equal(s.key,versionKey+'/'+r.skillId,'Unqualified imported slot');
+      const caption=descriptions.get(forms.get(r.ruleFingerprint));
+      assert(caption&&r.name,'Missing reviewed skill caption');
+      add.importLabels.push([s.key,r.name,caption]);
       const kind=r.types.find(k=>k==='锁定技'||k==='觉醒技');
       if(kind)add.importKinds.push([s.key,r.skillPageId,r.skillRevision,kind]);
     }
@@ -136,23 +158,57 @@ function collect(record,add){
 // Read canonical records only after independently reconstructing the reviewed
 // groups. Neither an external plan nor any checksum supplied by a caller
 // constitutes authority to install code or to select the declared owners.
+export function inspectCandidate(plan,record){
+  assert(selectCandidate(plan,'--plan').heroes.includes(record),'Expected a regenerated complete candidate');
+  return collect(record,empty());
+}
+
 export async function compileIntake(inputs){
-  const plan=await candidatePlan();
-  const files=inputs??plan.heroes.map(group=>JSON.stringify(group)+'\n');
-  assert(Array.isArray(files)&&files.length>0&&files.length<=plan.heroes.length,'Expected complete hero candidates');
+  return compilePlan(await candidatePlan(),inputs);
+}
+
+const issued=new WeakSet();
+function seal(value){
+  if(value&&typeof value==='object'&&!Object.isFrozen(value)){
+    for(const item of Object.values(value))seal(item);
+    Object.freeze(value);
+  }
+  return value;
+}
+
+export function requireCompiled(plan){
+  assert(issued.has(plan),'A freshly compiled admission plan is required');
+}
+
+// Reuse one immutable, verified snapshot across a batch. Input files only
+// select records. Never compile deserialized fields from a caller.
+export function compilePlan(plan,inputs){
+  const groups=selectCandidate(plan,'--plan').heroes;
+  const files=inputs===undefined?groups.map(group=>JSON.stringify(group)+'\n'):inputs;
+  assert(Array.isArray(files)&&files.length>0&&files.length<=groups.length,'Expected complete hero candidates');
   const add=empty(),selected=new Set();
-  const checks=files.map(bytes=>{
+  for(const bytes of files){
     assert(typeof bytes==='string'&&bytes.length<=2000000,'Invalid candidate');
     assert.equal(replayCandidate(plan,bytes).verified,'--emit','A complete reviewed hero is required');
-    const record=JSON.parse(bytes),key=record.input.hero.versionKey;
+    const key=JSON.parse(bytes).input.hero.versionKey;
     assert(!selected.has(key),'Duplicate candidate '+key);
     selected.add(key);
-    return collect(record,add);
-  });
+  }
+  // Catalog order, and therefore shuffle semantics, cannot depend on the
+  // order of CLI arguments or a file system directory traversal.
+  const checks=groups.filter(g=>selected.has(g.input.hero.versionKey)).map(record=>collect(record,add));
+  assert.equal(checks.length,selected.size,'Missing canonical candidate');
   const additions=add.importProfiles.map(h=>h.versionKey);
   const heroes=[...heroCatalog,...add.importProfiles];
-  const extraPrograms=Array.from(compilers.values()).flatMap(([field,compile])=>
-    add[field].length?compile(add[field]):[]);
+  // Timing tags and comparison channels are shared by a whole program
+  // family. Check the joined source before assigning any new binding.
+  const extraPrograms=Array.from(compilers.values()).flatMap(([field,compile,current])=>{
+    if(!add[field].length)return [];
+    const joined=compile([...current,...add[field]]);
+    const prefix=compile(current);
+    assert.deepEqual(joined.slice(0,prefix.length),prefix,'Changed installed program order');
+    return joined.slice(prefix.length);
+  });
   const programs=[...standardPrograms,...extraPrograms];
   const libraries=[...standardLibraries,...add.importLibrary.map(h=>({version:2,heroes:[h]}))];
   const result=buildRoster({heroes,libraries,programs,kinds:[...retainedSkills,...add.importKinds]});
@@ -162,6 +218,8 @@ export async function compileIntake(inputs){
     assert.deepEqual(keys.get(name).rules,s.executables.map(x=>x.id));
   }
   const artifacts={...result.artifacts,'content/compiled/identity-imports.ts':source(add)};
-  return {schema:1,scope:'isolated-identity-build',source:digest(checks),
-    baseline:heroCatalog.map(h=>h.versionKey),checks,additions,artifacts};
+  const staged=seal(structuredClone({schema:1,scope:'isolated-identity-build',source:digest(checks),
+    baseline:heroCatalog.map(h=>h.versionKey),checks,additions,artifacts}));
+  issued.add(staged);
+  return staged;
 }

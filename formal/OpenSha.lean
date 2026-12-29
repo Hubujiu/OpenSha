@@ -1,4 +1,5 @@
 import OpenSha.IdentityPool
+import OpenSha.IdentityAdmission
 import OpenSha.SourcePrograms
 import OpenSha.MissionOrder
 import OpenSha.Ruleset.MarkExamples

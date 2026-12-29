@@ -14,7 +14,7 @@
 | [P5 对应关系](runtime-conformance.md) | 独立 Lean 参考程序与 TS 编译器、宿主逐项比较。实战覆盖 79 版、91 类 Effect、87,506 次编辑，合成准入覆盖全部 312 个结构。另验实体移动、数量、使命、应答、回滚和冷恢复 | 有限差分是证据，尚不是所有 TS 执行路径相对于 Lean 的完整精化证明 |
 | [P6 79 将迁移](hero-core.md) | 79 个版本的 133 个初始技能绑定全部由 DSL 执行，混合 0 个、原生 0 个。核心按能力分发，训练账本、取得技能、机器人和历史回放均已去除按武将身份的判断。逐版本实战及更换标识的 16 局对照通过 | [逐组说明](heroes.md)区分产品程序和训练专用能力。静态审计、完整目录与逐步对照各自有界，自然语言语义另行复核 |
 | [P7 统一池与场景](identity-layouts.md) | 五人产品入口共同使用准入的 79 版目录。恢复器和规则权限共用冻结场景。Lean 独立重算 232 局选将与洗牌。87 种场景逐步匹配历史开局和冷恢复 | 395 局混搭覆盖全部 3,081 对版本。两两覆盖无法穷尽所有五人组合。开局证明与后续规则分别检验 |
-| P8 自动编译准入 | v3 从已安装的完整技能重编译生产目录，核对来源、顺序、效果与属主，五人池直接使用准入档案。已测试每个合规版本整局对战与冷恢复。隔离构建能从复核后的材料生成新的武将及 Lean 名册 | 完整目录门槛已接入 CI。文字材料仍要经过语义审查、内容编译与准入 |
+| [P8 自动编译准入](identity-admission.md) | 复编全部 79 版。筛选 2,648 份材料，42 个完整复核组中有 4 个新增版本。隔离应用 83 版，7 个新增技能均需实战证据。Lean 验证程序权限、目录扩展和见证绑定 | [逐条复核](identity-screen.md)保留待释义与差异。新程序须通过来源、编译、实效与重放验收，正式产品仍为 79 版 |
 
 机器可复算的规模、位置与缺口见 [ability-inventory.json](ability-inventory.json)，阅读版见 [ability-inventory.md](ability-inventory.md)。完整武将验收结果见 [hero-validation.json](hero-validation.json)。这些统计仅描述当前代码，不表示额外武将已经接入。
 
@@ -322,6 +322,8 @@ DSL v2 使用以下组合方式：
 
 ## 从材料到可回放的试编目录
 
+[筛选报告](identity-screen.md)核对所有版本及其阻断原因。[自动准入](identity-admission.md)说明如何从完整复核组生成可独立启动的应用及其证据，如何用原仓重新生成并逐文件核对。
+
 `node tools/identity-intake/index.mjs --trial` 重新核对来源、完整技能组和审核过的规则，再在隔离目录中重建 Lean 与 TS。已安装身份与现有程序逐条核对，经典典韦、界司马懿、界曹操与经典荀彧作为新版本加入试编。两版驱虎分别验证发起拼点、双方出牌、展示来源和限次扣账。界司马懿在实战中分别使用手牌和装备改判，同次两点伤害逐点触发反馈。两版强袭同桌测试按目标和按阶段的限次，替换来源与重复发动须在对应步被拒绝。试编不改变产品 79 将，也不把材料审核数算作已准入数量。单组输入、输出内容和边界见[试编说明](heroes.md#trial-admission-from-reviewed-materials)。
 
 ## 材料库
@@ -372,7 +374,10 @@ node tools/compile-challenges.mjs --check
 node --test tools/skill-counters.test.mjs tools/skill-stocks.test.mjs tools/skill-delays.test.mjs tools/skill-judgments.test.mjs tools/skill-suits.test.mjs tools/skill-claims.test.mjs tools/skill-phase-costs.test.mjs tools/skill-collections.test.mjs tools/skill-sequences.test.mjs tools/skill-decisions.test.mjs tools/skill-dsl.test.mjs tools/skill-catalog.test.mjs tools/skill-queries.test.mjs tools/skill-actions.test.mjs tools/skill-events.test.mjs tools/skill-history.test.mjs tools/skill-dsl-review.test.mjs tools/skill-dsl-portable-isolation.test.mjs tools/skill-materials/index.test.mjs tools/ability-inventory/index.test.mjs
 node tools/skill-materials/verify.mjs
 node tools/skill-materials/installed.mjs --witnesses
+node tools/identity-intake/index.mjs --screen > .nsh/ci/reports/screen.json
+node tools/identity-intake/index.mjs --check --installed
 node tools/identity-intake/index.mjs --trial
+node tools/identity-intake/index.mjs --admit
 node tools/verify-unified-heroes.mjs
 node tools/verify.mjs
 node tools/verify-pool.mjs --proof
