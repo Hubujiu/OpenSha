@@ -7,6 +7,7 @@
 | 新增或替换人物原画、导出图 | `art` 只初筛变更的立绘，自动生成对照图 |
 | 只改人物记录 | `art` 核对档案，不重新分析全套立绘 |
 | 一般代码与 NSH 界面 | `code` 检查类型、无界面测试、音频和命令行工具 |
+| 能力清单与 `docs/unified/` 下的 JSON、Markdown | `code` 重建静态清单并核验 [P0 映射](unified/p0/README.md)。`opensha-review` 包含可离线检索的 `p0-map.html` 和完整 `p0-map.json` |
 | 回放摘要、配音清单、实机报告 | `code` 包含三套离线工具测试 |
 | 透明留白与[立绘对照册](../tools/art/atlas/README.md) | `art` 包含留白、双图输入和版本记录测试 |
 | 引擎、规则、牌表、扩展包、形式化源码 | `code` 与 `proof` |

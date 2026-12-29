@@ -1,0 +1,222 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {createHash} from 'node:crypto';
+import {readCapabilityInputs} from '../skill-materials/capabilities.mjs';
+import {compareInstalled,installedInputs} from '../skill-materials/installed.mjs';
+import {buildMap,checkSources,digest} from './build.mjs';
+import {resolveDomains} from './domains.mjs';
+import {effectMap,signature} from './effects.mjs';
+import {grantBindings} from './grants.mjs';
+import {snapshots} from './index.mjs';
+import {documents} from './markdown.mjs';
+import {candidates,reviewNotes,sourceBindings} from './materials.mjs';
+import {laboratoryRules} from './programs.mjs';
+import {lookup} from './query.mjs';
+import {html} from './report.mjs';
+import {runtimeMap} from './runtime.mjs';
+import {profilesFor} from './skills.mjs';
+import {bindStages} from './stage-bindings.mjs';
+
+const {inventory:inv}=readCapabilityInputs(),installed=compareInstalled(installedInputs());
+const m=await buildMap(),{summary:s,materials}=m;
+const one=(selector,value)=>{
+  const rows=lookup(m,selector,value);
+  assert.equal(rows.length,1,selector+' '+value);
+  return rows[0];
+};
+
+test('all static keys, concrete owners, program IDs and backend operations join in both directions',()=>{
+  assert.equal(m.inventoryDigest,digest(inv));
+  assert.equal(m.products.length,79);
+  assert.equal(m.profiles.filter(p=>p.product).length,133);
+  assert.equal(m.profiles.filter(p=>p.training).length,s.trainingInitialSkillSlots);
+  assert.equal(m.profiles.filter(p=>!p.initial).length,inv.derivedGrants.length);
+  assert.equal(m.skills.length,inv.summary.knownSkillKeys);
+  assert.equal(s.inline,inv.unresolved.skillsWithoutStaticEffects.length);
+  assert.equal(s.ruleBindings,s.ruleIds+3);
+  assert.equal(m.operations.length,inv.atomicCapabilities.length);
+  for(const skill of m.skills){
+    assert(skill.entrypoints.length&&skill.profiles.length&&skill.concepts.length);
+    assert.deepEqual(skill.staticLinks.map(l=>l.kind),skill.effectKinds);
+    for(const link of skill.staticLinks){
+      assert(link.backend.length||link.producers.length);
+      const effect=m.effects.find(e=>e.kind===link.kind);
+      assert(effect.candidates.includes(skill.key));
+      for(const i of link.producers)assert.equal(effect.producers[i].precision,'typed-effect');
+    }
+    for(const id of skill.capabilities)assert(m.operations.find(o=>o.id===id).skills.includes(skill.key));
+  }
+});
+
+test('effect shapes and all secondary selectors keep distinct type and site evidence',()=>{
+  assert.equal(s.effectKinds,s.runtimeDispatchCases);
+  assert.equal(s.directShapes+s.factoryOnlyShapes,s.effectShapes);
+  assert(s.factoryOnlyShapes>0&&s.spreadSites>0&&s.parameters>0);
+  const shapes=m.effects.flatMap(e=>e.shapes);
+  assert.equal(new Set(shapes.map(x=>x.id)).size,inv.summary.effectShapes);
+  for(const e of m.effects){
+    assert(e.contextSkills.length+e.cards.length+e.contests.length+e.flows.length);
+    for(const shape of e.shapes){
+      assert(shape.sites.direct.length||shape.sites.factory.length);
+      assert.equal(signature(e.kind,shape),shape.id);
+      for(const b of shape.branches)assert(b.skills.length&&b.concepts.length);
+    }
+    for(const k of e.runtimeBehavior.effects)assert(m.effects.find(x=>x.kind===k).predecessors.includes(e.kind));
+  }
+  assert.notEqual(signature('attack',{...one('effect','attack').shapes[0],optional:['kind']}),one('effect','attack').shapes[0].id);
+  assert.deepEqual(one('effect','challenge.choose').rules.map(r=>r.id),[500002]);
+  assert.deepEqual(one('effect','endurance.skill.鬼才').skills,['极略']);
+  assert.deepEqual(one('effect','seizure.grant').skills,['夺锐']);
+});
+
+test('shared IDs keep the printed and granted stages separate',()=>{
+  const id='msgs-263-classic/sk-273',r=one('rule','1000004');
+  assert.deepEqual(new Set(r.skillKeys),new Set([id,'msgs-263-classic/sk-265']));
+  assert.deepEqual(one('skill',id).variants.map(v=>v.value),['grant']);
+  assert(!one('skill','自立').variants.some(v=>v.value==='grant'));
+  assert.equal(one('rule','300016').editions.length,1);
+  assert.equal(one('rule','300007').editions[0].key,'遗计');
+  assert.equal(one('rule','5').name,'无中生有');
+  assert.equal(one('rule','200008').name,'木牛流马');
+  assert.deepEqual(one('operation','cost.store').cards,['木牛流马']);
+  assert.equal(one('rule','303506').candidateOnly,true);
+});
+
+test('multiple bearers and conditional grants do not inherit unrelated printed programs',()=>{
+  assert.deepEqual(one('hero','蛊惑质疑者').grantedBy,'于吉/蛊惑');
+  const [a,b]=one('skill','英姿').holders;
+  assert.deepEqual(a.ruleIds,[6,7]);
+  assert.deepEqual(b.ruleIds,[]);
+  assert.equal(b.grantedBy,'孙策/魂姿');
+  assert.equal(one('skill','吕布·神/无双').holders[0].queryRule,100012);
+  assert.equal(one('skill','刘禅/激将').holders[0].queryRule,100015);
+  assert.equal(one('skill','怀柔').grants[0].revoked,'决堰');
+  assert(lookup(m,'skill','马术').length>1);
+  assert.deepEqual(one('skill','奇袭').contextCommands,[]);
+  assert(one('skill','奇袭').staticLinks.every(l=>l.relation==='homonym'));
+  assert(one('skill','帷幕').inline.result.includes('过滤'));
+});
+
+test('laboratory copies are not new initial programs and every changing key has a bounded source',()=>{
+  assert.equal(m.programs.clones.length,20);
+  assert.equal(one('rule','303').key,'急援');
+  assert.equal(one('rule','503').owner,'张辽·神');
+  assert.equal(one('rule','103').copies.length,2);
+  assert.equal(m.domains.presence.length,inv.unresolved.dynamicSkillPresenceQueries.length);
+  assert.equal(m.domains.assignments.length,inv.unresolved.dynamicSkillAcquisition.length);
+  for(const d of m.domains.presence)assert(d.keys.length&&d.keys.every(k=>m.skills.some(s=>s.key===k)));
+  for(const d of m.domains.assignments)assert(one('domain',d.domain).sites.some(site=>site.file===d.file&&site.line===d.line));
+});
+
+test('each version stays separate and lexical hints never create evidence or admission',()=>{
+  const t=materials.summary;
+  assert.equal(materials.admission,'material-only');
+  assert.equal(materials.rows.length,t.versions);
+  assert.equal(t.versions,t.analyzed+t.missing);
+  assert.equal(t.notes,t.flagged+t.noTrigger);
+  assert.equal(t.candidates.compiledSkills,t.candidates.installed+t.candidates.candidateOnly);
+  assert.equal(t.initial+t.derivedBindings,materials.rows.filter(r=>r.binding).length);
+  assert.equal(t.gapTags+t.loweringTags+t.candidateTags,materials.demands.length);
+  const absent=one('material','16786@37845');
+  assert.equal(absent.name,'窥目');
+  assert.equal(absent.missing,'source-unavailable');
+  assert.deepEqual(absent.needs,[]);
+  assert.deepEqual(absent.candidateCapabilities,[]);
+  assert.equal(one('tag','turn.extra').evidence,'lowering');
+  assert.deepEqual(one('tag','card.shuffle').capabilities,[]);
+  assert(lookup(m,'material','离间').some(r=>r.binding?.assessment==='different'));
+  for(const r of materials.rows){
+    if(!r.missing)assert(r.concepts.length&&r.needs.length);
+    for(const n of r.needs)assert(!r.lexicalOnly.includes(n.tag));
+    for(const id of r.differentAnnotations){
+      const peer=materials.rows.find(x=>x.id===id);
+      assert(peer.id!==r.id&&peer.ruleFingerprint===r.ruleFingerprint);
+    }
+  }
+  for(const t of materials.demands){
+    assert.equal(t.counts.selected,t.versions.length);
+    assert.equal(t.counts.witnessed,t.versions.length+t.clauseOnly.length);
+    assert.equal(t.counts.lexical,t.counts.witnessed+t.lexicalOnly.length);
+  }
+});
+
+test('reject stale sources, missing profiles and a substituted grant recipient',()=>{
+  const hashes={...inv.sourceHashes,'engine/game.ts':'old'};
+  assert.throws(()=>checkSources({...inv,sourceHashes:hashes}),/Stale source/);
+  assert.throws(()=>profilesFor({...inv,training:inv.training.slice(0,-1)},installed),/Skill owners|Probe bindings/);
+  assert.throws(()=>grantBindings(inv,m.profiles.filter(p=>p.id!=='孙策/英魂')),/Granted profiles/);
+  const changed=m.profiles.map(p=>p.id==='钟会/msgs-263-classic/sk-273'?{...p,owner:'孙策'}:{...p});
+  assert.throws(()=>grantBindings(inv,changed),/grant source/i);
+});
+
+test('reject a discriminator with no role, a broken backend and an out-of-range producer',()=>{
+  const change=kind=>{const x=structuredClone(inv);return [x,x.effects.find(e=>e.kind===kind)];};
+  const [u,e]=change('challenge');
+  e.shapes[0].literalFields.stage.push('unknown');
+  assert.throws(()=>effectMap(u,u.atomicCapabilities),/New Effect stage/);
+  const [v,broken]=change('damage');
+  broken.atomicOperations=[];
+  assert.throws(()=>effectMap(v,v.atomicCapabilities),/Backend operation/);
+  const [w]=change('draw');
+  w.skillMappings.find(r=>r.key==='奇袭').producerRefs.damage=[-1];
+  assert.throws(()=>runtimeMap(w,installed),/Invalid constructor/);
+  const [z,extra]=change('skip');
+  extra.kind='unmapped';
+  assert.throws(()=>effectMap(z,z.atomicCapabilities),/Effect roles/);
+});
+
+test('reject a removed rule-stage context, duplicate dynamic call and changed laboratory body',()=>{
+  const skills=structuredClone(m.skills);
+  skills.find(s=>s.key==='msgs-263-classic/sk-273').executableRules[0].context=[];
+  assert.throws(()=>bindStages(structuredClone(m.effects),skills),/Stage owners/);
+  const bad=structuredClone(inv);
+  bad.unresolved.dynamicSkillPresenceQueries.push(bad.unresolved.dynamicSkillPresenceQueries[0]);
+  assert.throws(()=>resolveDomains(bad),/duplicate dynamic/);
+  const missing=structuredClone(inv);
+  missing.unresolved.dynamicSkillAcquisition.pop();
+  assert.throws(()=>resolveDomains(missing),/Acquisition sites/);
+  const byRule=new Map(m.skills.flatMap(s=>s.executableRules.filter(r=>!r.requiresSpent).map(r=>[r.id,{key:s.key}])));
+  const altered=structuredClone(inv);
+  altered.labRules.find(r=>r.id===103).body='skip';
+  assert.throws(()=>laboratoryRules(altered,byRule),/Training 103 body/);
+});
+
+test('reject unreviewed flags, changed fingerprints and unsupported clause positions',()=>{
+  const rows=materials.rows.map(r=>r.review?{...r,revision:r.revision+1}:r);
+  assert.throws(()=>reviewNotes(rows),/Stale note/);
+  const sources=materials.rows.map(r=>r.binding?{...r,ruleFingerprint:'wrong'}:r);
+  assert.throws(()=>sourceBindings(installed,m.profiles.map(p=>({...p})),sources),/Changed source/);
+  const row={id:'fixture',needs:[{tag:'card.draw',positions:[1]}]};
+  const source={requirements:{capabilityTags:['card.draw']},index:{labels:{'atom.card.draw':[0]}}};
+  assert.throws(()=>candidates(row,source),/No clause/);
+  assert.throws(()=>candidates(row,{...source,index:{labels:{}}}),/Unsupported selection/);
+});
+
+test('snapshot check is read only and rejects missing or edited documents',()=>{
+  const files=documents(m);
+  for(const file of Object.values(files))assert.doesNotMatch(file,/\bundefined\b|\[object Object\]/);
+  const dir=mkdtempSync(join(tmpdir(),'opensha-p0-'));
+  try{
+    assert.throws(()=>snapshots(dir,files,false),/Stale P0/);
+    snapshots(dir,files,true);
+    snapshots(dir,files,false);
+    const file=join(dir,'materials.md');
+    writeFileSync(file,'edited');
+    assert.throws(()=>snapshots(dir,files,false),/materials.md/);
+    assert.equal(readFileSync(file,'utf8'),'edited');
+  }finally{rmSync(dir,{recursive:true,force:true});}
+});
+
+test('inert JSON cannot close its script block and only the local viewer is executable',()=>{
+  const example={title:'</script><script>alert(1)</script>',source:'<b>中文 & 示例</b>'};
+  const page=html(example);
+  assert.doesNotMatch(page,/<script\s+src=|<script>alert|innerHTML|\bfetch\(/);
+  assert.equal(page.match(/<\/script>/g).length,2);
+  const chunk=page.match(/<script type="application\/json" id="data">([\s\S]*?)<\/script>/)[1];
+  assert.deepEqual(JSON.parse(chunk),example);
+  const source=page.match(/<script>([\s\S]*?)<\/script>/)[1];
+  assert(page.includes("script-src 'sha256-"+createHash('sha256').update(source).digest('base64')+"'"));
+});

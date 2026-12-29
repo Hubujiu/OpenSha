@@ -36,7 +36,8 @@ const cliTests=["identity-intake","replay-summary","voice-sheet","device-report"
   "tools/skill-materials/index.test.mjs",
   "tools/skill-materials/review.test.mjs",
   "tools/skill-materials/demand.test.mjs",
-  "tools/ability-inventory/index.test.mjs");
+  "tools/ability-inventory/index.test.mjs",
+  "tools/capability-map/index.test.mjs");
 const artTests=["tools/art/margins/index.test.mjs","tools/art/atlas/index.test.mjs"];
 for(const file of cliTests)assert.deepEqual(plan([file]),["code"]);
 for(const file of artTests)assert.deepEqual(plan([file]),["art"]);
@@ -121,6 +122,7 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     run(node,["tools/skill-materials/installed.mjs","--witnesses"],"installed-sources");
     run(node,["tools/skill-materials/capabilities.mjs","--check"],"material-capabilities");
     run(node,["tools/skill-materials/demand.mjs","--check"],"material-demand");
+    run(node,["tools/capability-map/index.mjs","--check"],"p0-map");
     run(node,["tools/verify-unified-heroes.mjs"],"unified-heroes");
     run(node,["tools/verify-pool.mjs"],"mixed-pairs");
   }
