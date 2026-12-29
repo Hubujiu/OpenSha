@@ -1804,6 +1804,25 @@
         700001
       ],
       "programDigest": "b89f56b631caf805ccb5c0743b9747a4ca598bc2a506d542a9b52b015598dde5"
+    },
+    {
+      "versionKey": "msgs-1955-classic",
+      "name": "界吕蒙",
+      "owner": 1955,
+      "revision": 34296,
+      "hp": 4,
+      "gender": "男",
+      "faction": "吴",
+      "skill": 3721,
+      "skillRevision": 38756,
+      "profileSha256": "7889de8bb1c4f297ea1911a77e16f337eaea42b68df527bccfa800cd77939294",
+      "skillSha256": "352cf3e1f27036f712891fe95f0eede781668ca3ca46dab14982d8b78fcc3458",
+      "sourceDigest": "b78818c8c2c87746cf7c5403ce841fd21c5646c7af156b10aa22f7cbc7a5898f",
+      "identity": "versioned",
+      "ruleIds": [
+        103721
+      ],
+      "programDigest": "d250f30430f3bf04631cb5c1f6e95080d67822ab91dd2b91534313d38ba5b5a5"
     }
   ],
   "limitations": [

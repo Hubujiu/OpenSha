@@ -772,3 +772,39 @@ test('targeted assistance uses the printed distance, owner exception and recipie
     assert.throws(()=>replayCandidate(plan,bytes(copy)),/canonical/);
   }
 });
+
+test('the discard waiver binds its own source and distinguishes a duel reply from the attack target',async()=>{
+  const {phaseSample}=await import('../phase-skip-samples.mjs');
+  const {phaseWindow}=await import('../../engine/atomic/phase-offer.ts');
+  const {skipPhase}=await import('../../engine/atomic/queries.ts');
+  const group=emit('msgs-1932-classic'),[query]=group.compiled;
+  const [{material}]=group.input.evidence;
+  assert.deepEqual([material.generalRevision,material.skillPageId,material.skillRevision],[41584,3499,38755]);
+  const other=selectCandidate(plan,'--skill',page(3721).materialId);
+  assert.equal(other.evidence.material.ruleFingerprint,material.ruleFingerprint);
+  assert.deepEqual([other.evidence.material.generalRevision,other.evidence.material.skillRevision],[34296,38756]);
+  assert.notEqual(other.compiled[0].id,query.id);
+  assert.notEqual(other.key,query.key);
+  assert(other.groupReasons.includes('missing-programs'));
+  assert.throws(()=>emit('msgs-1955-classic'),/No complete/);
+  assert.throws(()=>replayCandidate(plan,bytes({...other,compiled:[query]})),/canonical/);
+  for(const edition of [0,1]){
+    const {states,end}=phaseSample(edition);
+    for(const [n,cards] of [[29,5],[30,4],[31,3],[33,3],[35,2],[37,1]]){
+      const game=states[n].state,p=game.players[2];
+      assert.equal(p.hand.length,cards);
+      assert.equal(p.general.name,group.input.hero.profile.name);
+      assert.deepEqual(skipPhase(p,game.turn.flags,'discard'),n===37?undefined:query);
+      const ask=n!==37&&(edition===1||cards>4);
+      const offered=phaseWindow(end(n).match.state);
+      assert.deepEqual(offered.request,ask?[query.id,4]:[]);
+      if(ask)for(const index of [0,1])
+        assert.deepEqual(phaseWindow(end(n,index).match.state).answer,[query.id,4,2,index]);
+    }
+  }
+  const {states}=phaseSample(1,16);
+  for(const [n,expected] of [[18,query],[19,undefined]]){
+    const state=states[n].state;
+    assert.deepEqual(skipPhase(state.players[2],state.turn.flags,'discard'),expected);
+  }
+});
