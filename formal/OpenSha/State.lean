@@ -941,7 +941,10 @@ def Pilot.collectionNotes (p : Pilot) := p.collectionNotes?.getD []
 def Pilot.yueGear (p : Pilot) := p.yueGear?.getD 0
 def Pilot.silenced (p : Pilot) := p.silenced?.getD []
 
-structure Qing where
+structure RefundWindow where
+  program : Nat := 0
+  owner : Nat := 0
+  anchor : Nat := 0
   used : List Nat := []
   initial : Nat := 0
   card : Nat := 0
@@ -1038,7 +1041,7 @@ structure Frame where
   -- the small-object allocator boundary on the pinned native toolchain.
   series? : Option SeriesProof := none
   counterWindow : CounterWindow := .empty
-  qing : Qing := {}
+  refund : RefundWindow := {}
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
 namespace Frame

@@ -1,3 +1,4 @@
+import {refundTransition} from "../engine/atomic/refund-check.ts";
 import {counterMatches} from "../engine/atomic/counter-check.ts";
 import {stockMatches} from "../engine/atomic/stock-check.ts";
 import {delayMatches} from "../engine/atomic/delay-check.ts";
@@ -112,6 +113,11 @@ export function checkSuitChoices(runs,dir,required){
 export function checkJudgmentChoices(runs,dir,required){
   return checkBallots(runs,dir,required,"judgment",s=>s.pilot.judgment.program?s.pilot.tag:null,
     judgmentMatches,/Identity kernel rejected paid judgment, retrial, result, orientation and reward ledger$/);
+}
+export function checkRefundChoices(runs,dir){
+  return checkBallots(runs,dir,["offer"],"refund",s=>s.refund.card?"offer":null,
+    (s,t,c)=>refundTransition(s,t,c)!=="invalid",
+    /Identity kernel rejected single discard (batch, recipient credit or return|return)$/);
 }
 export function checkCounterChoices(runs,dir){
   return checkBallots(runs,dir,["choose","pay","extra"],"counter",

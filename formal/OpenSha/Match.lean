@@ -4,7 +4,7 @@ import OpenSha.Deck
 namespace OpenSha.Kernel
 
 def freshChoices (s : Frame) : Bool :=
-  s.counterWindow == CounterWindow.empty &&
+  s.refund == ({} : RefundWindow) && s.counterWindow == CounterWindow.empty &&
   s.pilot.stockWindow == ({} : Pilot).stockWindow && s.pilot.delayWindow == ({} : Pilot).delayWindow &&
   s.pilot.judgment == ({} : Pilot).judgment && s.pilot.suitWindow == ({} : Pilot).suitWindow
 

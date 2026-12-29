@@ -209,6 +209,7 @@ export type Reply = Extract<Action, { type: "respond" }>;
 import type {DamageTicket,TicketUse,ClaimReceipt,ClaimStep} from "./atomic/claims.ts";
 export type Effect =
   | import("./atomic/transfers.ts").TransferStep
+  | import("./atomic/refunds.ts").RefundStep
   | import("./atomic/counters.ts").CounterStep
   | import("./atomic/phase-costs.ts").PhaseStep
   | StockStep
@@ -364,8 +365,8 @@ export interface Game {
   awakeningProof?:{patient:number;prefix:number};
   applied?:import("./impact.ts").Applied[];
   absorbed?:import("./impact.ts").Interruption[];
-  qingBatch?:import("./abilities/discard-budget.ts").ClosingBatch;
-  qingLedger?:import("./abilities/discard-budget.ts").RoundLedger;
+  discardBatch?:import("./abilities/discard-budget.ts").ClosingBatch;
+  refundLedger?:import("./abilities/discard-budget.ts").RoundLedger;
   phasePlan?:import("./atomic/phase-costs.ts").PhasePlan;
   suitReceipt?:import("./atomic/suits.ts").SuitResult & {seq:number};
   phaseReceipt?:import("./atomic/phase-costs.ts").PhaseReceipt & {seq:number};

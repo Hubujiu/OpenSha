@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
 import {spawnSync} from "node:child_process";
-import {mkdtempSync,readFileSync,rmSync} from "node:fs";
+import {mkdtempSync,readFileSync,rmSync,writeFileSync,existsSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {fileURLToPath} from "node:url";
@@ -33,15 +33,24 @@ test("only complete, installed, ordered skills can enter the identity catalog",(
       assert.throws(()=>{p.executable.id=0;});
     }
   }
-  if(complete.length===heroSkillBindings.length)assert.deepEqual(admitCatalog(catalogSource,true),productionCatalog);
-  else assert.throws(()=>admitCatalog(catalogSource,true),/incomplete catalog/);
+  assert.equal(complete.length,79);
+  assert.equal(complete.length,heroSkillBindings.length);
+  assert.equal(complete.flatMap(h=>h.skills).length,133);
+  assert.deepEqual(admitCatalog(catalogSource,true),productionCatalog);
   assert.throws(()=>admitCatalog(subset(keys.length-1),true),/incomplete catalog/);
-  for(const hero of heroSkillBindings.filter(h=>!h.executableDslComplete)){
-    const source=parse();
-    source.heroes[0]={versionKey:hero.versionKey,profile:hero.general,skills:hero.skills};
-    assert.throws(()=>admitCatalog(JSON.stringify(source)),/incomplete or altered/);
-    assert.throws(()=>admittedProfile(productionCatalog,hero.versionKey),/unadmitted/);
+  // A portable subset receipt cannot grant an omitted profile. Every
+  // missing skill must fail even when the version metadata is authentic.
+  for(const original of parse().heroes){
+    const other=admitCatalog(JSON.stringify({version:3,heroes:[original]}));
+    const foreign=keys.find(k=>k!==original.versionKey);
+    assert.throws(()=>admittedProfile(other,foreign),/unadmitted/);
+    for(const [i] of original.skills.entries()){
+      const hero=structuredClone(original);
+      hero.skills.splice(i,1);
+      assert.throws(()=>admitCatalog(JSON.stringify({version:3,heroes:[hero]})),/incomplete or altered/);
+    }
   }
+
 });
 
 test("reject altered version, profile, origin, order, authority, and executable terms",()=>{
@@ -118,7 +127,16 @@ test("CLI exports re-compilable content separately from its report",t=>{
   assert.equal(a.status,0,a.stderr);assert.equal(b.status,0,b.stderr);
   for(const file of ["admission.json","catalog.json","programs.json"])assert.deepEqual(data("a",file),data("b",file));
   assert.deepEqual(data("a","programs.json"),productionCatalog.heroes);
-  assert.equal(data("b","admission.json").omitted.length,heroSkillBindings.length-keys.length);
+  assert.deepEqual(data("b","admission.json").omitted,[]);
+  const full=run("all","--catalog","--require-all");
+  assert.equal(full.status,0,full.stderr);
+  assert.deepEqual(data("all","admission.json"),data("b","admission.json"));
+  const partial=join(temp,"partial.json");
+  writeFileSync(partial,subset(keys.length-1));
+  const missing=run("partial-check","--input",partial,"--require-all");
+  assert.notEqual(missing.status,0);
+  assert.match(missing.stderr,/incomplete catalog/);
+  assert.equal(existsSync(join(temp,"partial-check","admission.json")),false);
   assert.notEqual(run("c","--input",join(temp,"a","admission.json")).status,0);
   assert.notEqual(run("d","--catalog","--input",join(temp,"a","catalog.json")).status,0);
 });

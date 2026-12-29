@@ -330,7 +330,7 @@ run_cmd do
 #print axioms OpenSha.Ruleset.Portable.clamp_wire
 
 #print axioms OpenSha.Kernel.no_budget_end_play
-#print axioms OpenSha.Kernel.qingjian_ledger
+#print axioms OpenSha.Kernel.refund_ledger
 #print axioms OpenSha.DiscardBudget.strictly_decreases
 #print axioms OpenSha.Kernel.old_exact
 #print axioms OpenSha.DiscardBudget.countdown
@@ -506,3 +506,19 @@ run_cmd do
 #print axioms OpenSha.PhysicalCost.from_hand
 #print axioms OpenSha.PhysicalCost.absent
 #print axioms OpenSha.PhysicalCost.installed_last
+#print axioms OpenSha.Refund.unique_id
+#print axioms OpenSha.Refund.unique_key
+#print axioms OpenSha.Refund.unique_point
+#print axioms OpenSha.Refund.bounded
+#print axioms OpenSha.Refund.multi_excluded
+#print axioms OpenSha.Refund.single_only
+#print axioms OpenSha.Refund.used_once
+#print axioms OpenSha.Refund.other_unchanged
+#print axioms OpenSha.Refund.exact_return
+#print axioms OpenSha.Refund.debt_bounded
+#print axioms OpenSha.Refund.receiver_only
+#print axioms OpenSha.Refund.no_card_no_bonus
+#print axioms OpenSha.Refund.batch_identity
+#print axioms OpenSha.Refund.live_grant
+#print axioms OpenSha.Refund.accepted_return
+#print axioms OpenSha.Refund.decline_free

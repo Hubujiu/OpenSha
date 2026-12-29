@@ -24,10 +24,10 @@ DSL-complete only when every initial skill has a complete DSL implementation.
 | --- | ---: |
 | Existing versions in the unified content catalog | 79 |
 | Initial hero-to-skill bindings | 133 |
-| Skills executed fully through the DSL | 132 |
+| Skills executed fully through the DSL | 133 |
 | Skills requiring both DSL and native code | 0 |
-| Remaining native skills | 1 |
-| Heroes with all initial skills completely in DSL | 78 |
+| Remaining native skills | 0 |
+| Heroes with all initial skills completely in DSL | 79 |
 
 The first ten DSL bindings are the seven classic base skills 咆哮、闭月、集智、连营、枭姬、英姿、马术
 and the individual 马术 bindings of 谋马超、马岱、SP庞德. The base seven have v2 content
@@ -233,12 +233,15 @@ turn-wide uses. The four range and quota modifiers in
 source fails catalog admission. Benxi counts include judgment-phase counters.
 The two command validators independently check the complete turn tally.
 
-Native module lists are complete only where stated by
-`nativeModuleCoverage`. An empty list with `unresolved` does not assert that a
-skill has no native dependencies. The independent inventory must resolve those
-closures before a skill is admitted as fully migrated. Source revisions in this
-manifest refer to the general page unless another source explicitly says
-otherwise; they are not invented skill-page revisions.
+The final two bindings use damage-response programs and a compulsory-discard
+subscription. The return offer identifies its owner, the initial debt and
+the batch revision. A grant spends one recipient credit per round and restores
+the same physical card before drawing. Declines leave the credit available.
+Other discard causes in later reference text lie beyond this archived rule.
+
+The AST inventory tracks host calls and state writes separately from the
+compiled bindings. Each reported general-page revision applies to the
+profile. Skill references have their own evidence in the material catalog.
 
 ## Composition and saves
 
@@ -288,12 +291,11 @@ does not satisfy that existing kernel contract. The verification selects both
 qualified participants through their real shuffled draft choices from the
 27-candidate pool.
 
-Other native skills still contain single-owner state and specialized replay
-checks. Admission continues to reject unregistered mixed pools. A tested
-composition contract is evidence for that exact pool, not a general composition
-proof or permission to combine its subsets with other native versions. P6 and
-P7 remain partial until complete lowering and the remaining interactions are
-handled.
+Every installed initial skill now has a compiled binding. The complete pool
+requires all 79 versions and uses only admitted profiles. A different custom
+composition still needs its own registration. Pair coverage exercises the
+actual single-owner windows in these games and leaves higher-order interactions
+as a separate verification question.
 
 ## Base-rule revision and old saves
 

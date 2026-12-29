@@ -204,6 +204,10 @@ for(const frame of [previousTrace.initial,...previousTrace.moves.map(x=>x.next)]
   assert(!frame.people.some(p=>p.general==="msgs-13676-classic"));
   assert.deepEqual(frame.counterWindow,{clock:0,rng:0,menu:[],pending:[],steps:[]});
   delete frame.counterWindow;
+  assert.deepEqual(frame.refund,{program:0,owner:0,anchor:0,used:[],initial:0,card:0,eligible:false});
+  assert(!Object.hasOwn(frame,"qing"));
+  frame.qing={used:[],initial:0,card:0,eligible:false};
+  delete frame.refund;
   assert(!frame.people.some(p=>p.general==="msgs-14393-classic"));
   assert.deepEqual(frame.pilot.stockWindow,{program:0,menu:[],spent:[],pending:[],response:false,rng:0,clock:0,note:null});
   delete frame.pilot.stockWindow;

@@ -1,3 +1,4 @@
+import {discardRefund} from "./atomic/refunds.ts";
 import {runGift} from "./atomic/gifts.ts";
 import {runOffer} from "./atomic/offers.ts";
 import {runSet} from "./atomic/sets.ts";
@@ -204,6 +205,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "loseMaxHp": lose(g, e); break;
     case "skill": skill(g, e.actor, e.name); break;
     case "afterDamage": afterDamage(g, e); break;
+    case "refund":discardRefund(g,e);break;
     case "damageResponse":resumeReaction(g,e);break;
     case "field": runField(g,e); break;
     case "reserve": runReserve(g,e); break;

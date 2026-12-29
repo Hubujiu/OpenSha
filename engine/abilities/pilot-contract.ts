@@ -1,27 +1,8 @@
-import {counterPrograms,stockPrograms,delayPrograms,judgmentPrograms,suitPrograms,strikePrograms,stagedPrograms,progressPrograms,reservePrograms,reactionPrograms,giftPrograms,fieldPrograms,offerPrograms,setPrograms,transferPrograms,interceptPrograms,challengePrograms,eventPrograms,historyPrograms} from "../skill-dsl/installed.ts";
 import type {Game,Player,Option} from "../model.ts";
-import {skillKey} from "./skill-bundles.ts";
 import {has} from "./loadout.ts";
 import {emit,pick} from "../zones.ts";
 
-function printed(versionKey:string,id:string,title:string){
-  return {versionKey,id,key:skillKey(versionKey,id),title};
-}
-export const nativeSkills=[...counterPrograms.map(({key,title})=>({key,title})),printed("msgs-13676-classic","sk-13704","清俭"),
-  ...eventPrograms.flatMap(a=>a.title?[{key:a.key,title:a.title}]:[]),
-  printed("msgs-1541-classic","sk-1539","马术"),
-  ...interceptPrograms.map(({key,title})=>({key,title})),
-  ...challengePrograms.map(({key,title})=>({key,title})),
-  ...historyPrograms.map(({key,title})=>({key,title})),
-  ...giftPrograms.map(({key,title})=>({key,title})),
-  ...fieldPrograms.flatMap(a=>[{key:a.key,title:a.title},...(a.form==="threshold"?[{key:a.grant.key,title:a.grant.title}]:[])]),
-  ...offerPrograms.map(({key,title})=>({key,title})),
-  ...setPrograms.map(({key,title})=>({key,title})),
-  ...transferPrograms.map(({key,title})=>({key,title})),
-  ...reservePrograms.map(({key,title})=>({key,title})),...reactionPrograms.map(({key,title})=>({key,title})),
-  ...progressPrograms.flatMap(a=>[{key:a.key,title:a.title},...("grant" in a?[{key:a.grant.key,title:a.grant.title}]:[])]),
-  ...stagedPrograms.map(({key,title})=>({key,title})),...strikePrograms.map(({key,title})=>({key,title})),...stockPrograms.map(({key,title})=>({key,title})),...delayPrograms.map(({key,title})=>({key,title})),...suitPrograms.map(({key,title})=>({key,title})),...judgmentPrograms.map(({key,title})=>({key,title}))];
-type Skill=ReturnType<typeof printed>;
+type Skill=Readonly<{versionKey:string;key:string;id:string;title:string}>;
 
 export function owner(g:Game,p:Player,skill:Skill){
   return !!g.scenario.identity && !g.draft && p.general?.versionKey===skill.versionKey &&

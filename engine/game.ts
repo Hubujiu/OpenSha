@@ -14,7 +14,7 @@ import {reuseUse} from "./atomic/delay-check.ts";
 import {historyReady,closeHistory,turnFlag} from "./atomic/history.ts";
 import {exchangeFor} from "./skill-dsl/stock-book.ts";
 import {askGather,finishExchange} from "./atomic/stocks.ts";
-import {qingStart,qingDiscarded,qingAnswer} from "./abilities/qing-closing.ts";
+import {completeBatch,oneDiscard} from "./atomic/refunds.ts";
 import {atTurnClose,offerBalance,offerRecord,postAtPlay} from "./atomic/reserves.ts";
 import {startProgress,prepareProgress,rewardWindow,countPayment} from "./atomic/progress.ts";
 import {startStrikes} from "./atomic/strikes.ts";
@@ -91,7 +91,7 @@ function begin(g: Game, seat: Seat, extra = false) {
   for(const t of g.players)if(t.heldExempt)delete t.heldExempt;
   delete g.discardOffers;
   g.turn = turn(seat, g.turn.number + 1, g.turn.round || 1);
-  delete g.qingBatch;
+  delete g.discardBatch;
   g.turn.extra = extra;
   g.ruleMarks = [];
   if (extra) g.turn.anchor = anchor;
@@ -143,7 +143,7 @@ function resume(g: Game) {
   }
   if (phase === "discard") {
     const count = rule("overflow",p.hand.length,discardOptions(g,p).allowance);
-    if (count > 0) { qingStart(g,discardOptions(g,p).allowance);g.prompt = { kind: "discard", actor: seat, count }; }
+    if (count > 0) { completeBatch(g,discardOptions(g,p).allowance);g.prompt = { kind: "discard", actor: seat, count }; }
   }
 }
 
@@ -170,7 +170,7 @@ function enter(g: Game, phase: Phase, checked = false) {
   // only after the clock exited that boundary, before end-phase skills.
   const afterDiscard=()=>{
     if(phase!=="end" || g.turn.skipped.includes("discard"))return;
-    delete g.qingBatch;
+    delete g.discardBatch;
     const amount=g.turn.compulsory??0;
     if(g.scenario.training){reclaim(g,p);afterPaymentPhase(g,p)}
     dispatch(g,{point:"弃牌阶段结束时",actor,amount});
@@ -492,7 +492,7 @@ export function transition(previous: Game, input: Action) {
       break;
     case "choose":
       if (q.kind === "draft") chooseGeneral(g, actor, action.index);
-      else if (q.kind === "pick" && !qingAnswer(g,actor,action.index)) g.stack.push(...[...q.options[action.index].steps].reverse());
+      else if (q.kind === "pick") g.stack.push(...[...q.options[action.index].steps].reverse());
       break;
     case "play": {
       const use={actor,card:action.card,target:action.target,extra:action.extra,as:action.as,materials:action.materials};
@@ -516,7 +516,7 @@ export function transition(previous: Game, input: Action) {
       g.stack.push({ kind: "resume" });
       discard(g,action.card,detach(g,g.players[actor],action.card,true,"discard"));
       emit(g, { type: "discard", actor, card: action.card });
-      qingDiscarded(g,action.card);
+      oneDiscard(g,action.card);
       if(g.scenario.training)creditDiscard(g,g.players[actor]);
       break;
     case "respond":

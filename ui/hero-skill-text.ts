@@ -64,7 +64,7 @@ export const heroSkillText: Readonly<Record<string,string>> = {
   "msgs-4367-classic/sk-4368":"出牌阶段弃至少两张牌，随机获得牌堆中点数等于总和除以十三的余数的牌；余数为零按 K。",
   "msgs-4743-classic/sk-4744":"出牌阶段限一次，选择至少两名装备区有牌的角色，各摸一张牌。",
   "msgs-4743-classic/sk-4745":"出牌阶段限一次，选择至少一名横置角色，全部解除横置并翻回正面，再依次受到一点火焰伤害。",
-  // skill-intercepts.ts, skill-transfers.ts, skill-counters.ts, qing-closing.ts
+  // skill-intercepts.ts, skill-transfers.ts, skill-counters.ts, skill-refunds.ts
   "msgs-1541-classic/sk-1539":"计算你到其他角色的距离时减一，最小为一。",
   "msgs-1541-classic/sk-1540":"对距离一的角色以杀造成伤害前，可判定。若不是红桃，将本次伤害改为令其减一点体力上限。",
   "msgs-3345-classic/sk-3346":"自己的回合内，每使用一张牌，本回合到其他人的距离减一。若到所有其他存活角色的距离均为一，无视其他角色的防具，杀可增加一个目标。",

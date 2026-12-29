@@ -156,6 +156,7 @@ assert.ok(totals.recasts>0);
 for(const k of ["sk-3339/judge","sk-3339/black","sk-3339/red","sk-3340/flip","sk-3340/link","journal/0","journal/1","journal/2","journal/3","red-status8"])assert.ok(reached.has(k),k);
 const frameNames=["ordinary","pay","target","retrial","kind0","kind1","kind2","kind3"];
 const keys=["judgment","suitWindow","delayWindow","stockWindow"];
+const refundFields=["program","owner","anchor","used","initial","card","eligible"];
 const counterFields=["clock","rng","menu","pending","steps"];
 const stockFields=["program","menu","spent","pending","response","rng","clock","note"];
 const delayFields=["program","card","current","clock","menu","issued","waiting","expired","aims","pending","result","declared","skipped"];
@@ -163,6 +164,13 @@ const elements=["program","cards","targets","paid","retrials","pending","rewards
 const missing=[];
 for(const name of frameNames){
  assert.ok(wire[name],name);
+ for(const k of refundFields){
+   const frame=structuredClone(wire[name]),s=frame.refund;
+   assert(Object.hasOwn(s,k));delete s[k];
+   missing.push({label:name+"/refund/"+k,frame});
+ }
+ const refund=structuredClone(wire[name]);assert(Object.hasOwn(refund,"refund"));delete refund.refund;
+ missing.push({label:name+"/refund",frame:refund});
  for(const k of counterFields){
    const frame=structuredClone(wire[name]),s=frame.counterWindow;
    assert(Object.hasOwn(s,k));delete s[k];
@@ -194,7 +202,7 @@ for(const name of frameNames){
 }
 for(const k of ["omit-original-pending-zero","swap-wrong-owner","swap-wrong-old-route","swap-omitted","final-owner","reward-amount"])assert.ok(verified.has(k),k);
 const complete=frameNames.map(name=>wire[name]);
-assert.equal(missing.length,complete.length*(keys.length+4+elements.length+delayFields.length+stockFields.length+counterFields.length+1));
+assert.equal(missing.length,complete.length*(keys.length+4+elements.length+delayFields.length+stockFields.length+counterFields.length+1+refundFields.length+1));
 writeFileSync(dir+"/wire.json",JSON.stringify({...wire,complete,missing}));
 for(const k of ["foreign-judgmentPay","foreign-judgmentTarget","foreign-judgmentRetrial","foreign-judgmentStatus",
   "foreign-ledger","status-edit","status-missing","status-owner","status-direction","status-clock","status-repeat",

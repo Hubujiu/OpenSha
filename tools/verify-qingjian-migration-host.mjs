@@ -18,7 +18,7 @@ const frozen="yizan longyuan returns pangCost tag shown spent blocked range cost
 const extension=p=>Object.fromEntries(Object.entries(p).filter(([k])=>!frozen.includes(k)&&k!=="applied"));
 const fresh=project(newMatch(mode,0).state);
 function previousFrame(frame){
-  const {counterWindow,qing,pilot,decisionBranch,decisionTarget,...other}=frame;
+  const {counterWindow,refund,pilot,decisionBranch,decisionTarget,...other}=frame;
   assert.deepEqual(extension(pilot),extension(fresh.pilot));
   assert.deepEqual(other.book,[...legacyStockMigration.source.rules,...legacyStockMigration.addedRules]);
   other.book=legacyStockMigration.source.rules; // original seq object order (rest, first)
@@ -31,6 +31,10 @@ function previousFrame(frame){
     assert.equal(pilot.applied,undefined);
     assert.deepEqual(counterWindow,{clock:0,rng:0,menu:[],pending:[],steps:[]});
   }
+  const {program,owner,anchor,...qing}=refund;
+  assert.equal(program,owner?2700001:0);
+  if(owner)assert.equal(frame.people[owner-1].general,"msgs-13676-classic");
+  assert.equal(!!anchor,!!qing.initial);
   return {qing,pilot:Object.fromEntries(frozen.map(key=>{
     assert(Object.hasOwn(pilot,key));return [key,pilot[key]];
   })),rongBranch:decisionBranch,rongTarget:decisionTarget,...other};
@@ -57,7 +61,7 @@ for(const [seed,decline] of [[0,false],[8,false],[1,true],[11,false]]){
  let m=newMatch(mode,seed),trace={initial:project(m.state),moves:[]},seen=[],stats={accepted:0,declined:0,self:0,other:0,multi:0,repeated:0,crossRound:0,restore:0,stale:0};
  const voice=pilotSpeech(),routes={ganglie:0,qingjian:0,intro:0,death:0,result:0,allStale:0,allForeign:0};voice.reset("xia-"+seed,0);
  while(m.state.prompt&&trace.moves.length<1500){
-  const g=m.state,q=g.prompt,b=g.qingBatch,v=perspective(g,q.actor),actions=legalActions(g);
+  const g=m.state,q=g.prompt,b=g.discardBatch,v=perspective(g,q.actor),actions=legalActions(g);
   const i=q.kind==="draft"?v.candidates.findIndex(c=>c.versionKey==="msgs-13676-classic"):-1;
   const a=i>=0?actions[i]:b?.pending?actions[decline?1:0]:chooseBotAction(v);
   if(b?.pending){
@@ -82,29 +86,29 @@ for(const [seed,decline] of [[0,false],[8,false],[1,true],[11,false]]){
     const self=b.actor===q.actor;stats.accepted++;stats[self?"self":"other"]++;
     assert.deepEqual(m.state.transfers[0],{id,src:1,dst:3+4*b.actor,bottom:false});
     assert.equal(m.state.prompt.kind,"discard");assert.equal(m.state.prompt.count,self?2:1);
-    assert.ok(project(m.state).qing.used.includes(b.actor));assert.ok(!project(m.state).qing.eligible);
+    assert.ok(project(m.state).refund.used.includes(b.actor));assert.ok(!project(m.state).refund.eligible);
     if(seen.some(x=>x.actor===b.actor&&x.round!==g.turn.round))stats.crossRound++;
     seen.push({actor:b.actor,round:g.turn.round});
    }
    const restored=restore(mode,encode(m));assert.deepEqual(restored.state,m.state);m=restored;stats.restore++;
   }
-  if(q.kind==="discard"&&q.count===1&&b&&b.initialOwed>1&&b.eligible.length){stats.multi++;assert.ok(!m.state.qingBatch?.pending);}
-  if(q.kind==="discard"&&q.count===1&&b&&project(g).qing.used.includes(q.actor)){stats.repeated++;assert.ok(!m.state.qingBatch?.pending);}
+  if(q.kind==="discard"&&q.count===1&&b&&b.initialOwed>1&&b.eligible.length){stats.multi++;assert.ok(!m.state.discardBatch?.pending);}
+  if(q.kind==="discard"&&q.count===1&&b&&project(g).refund.used.includes(q.actor)){stats.repeated++;assert.ok(!m.state.discardBatch?.pending);}
   trace.moves.push({action:command(a),next:project(m.state)});
  }
  assert.ok(m.state.result);assert.equal(encode(restore(mode,encode(m))),encode(m));
  const positive=run(trace,seed);results.push({seed,steps:trace.moves.length,winner:m.state.result,saveSHA:previousSave(m),currentSaveSHA:hash(encode(m)),...stats,...positive,routes});
  if(seed===0){
-  const j=trace.moves.findIndex(x=>x.next.qing.card>0),k=j+1;
+  const j=trace.moves.findIndex(x=>x.next.refund.card>0),k=j+1;
   assert.ok(j>=0&&trace.moves[k].action.choice===0);
   const mutate=(kind,fn)=>{const t=structuredClone(trace);fn(t);negatives.push({kind,...run(t,seed,kind)});};
-  mutate("forged-return-card",t=>t.moves[j].next.qing.card=t.moves[j].next.qing.card%162+1);
-  mutate("fake-initial-batch",t=>t.moves[j-1].next.qing.initial=2);
-  mutate("forgotten-recipient",t=>t.moves[k].next.qing.used=[]);
-  mutate("duplicate-usage",t=>t.moves[k].next.qing.used.push(t.moves[k].next.owner));
+  mutate("forged-return-card",t=>t.moves[j].next.refund.card=t.moves[j].next.refund.card%162+1);
+  mutate("fake-initial-batch",t=>t.moves[j-1].next.refund.initial=2);
+  mutate("forgotten-recipient",t=>t.moves[k].next.refund.used=[]);
+  mutate("duplicate-usage",t=>t.moves[k].next.refund.used.push(t.moves[k].next.owner));
   mutate("forged-recipient",t=>t.moves[k].next.transfers[0].dst=3+4*((t.moves[k].next.owner+1)%5));
   mutate("decline-with-return",t=>t.moves[k].action.choice=1);
-  mutate("false-last-click",t=>{const i=t.moves.findIndex((x,i)=>i>0&&t.moves[i-1].next.qing.initial>1&&t.moves[i-1].next.prompt===4&&t.moves[i-1].next.count===1);assert.ok(i>=0);t.moves[i-1].next.qing.initial=1;});
+  mutate("false-last-click",t=>{const i=t.moves.findIndex((x,i)=>i>0&&t.moves[i-1].next.refund.initial>1&&t.moves[i-1].next.prompt===4&&t.moves[i-1].next.count===1);assert.ok(i>=0);t.moves[i-1].next.refund.initial=1;});
  }
 }
 assert.ok(results.find(x=>x.seed===0).other>0&&results.find(x=>x.seed===0).multi>0&&results.find(x=>x.seed===0).repeated>0);

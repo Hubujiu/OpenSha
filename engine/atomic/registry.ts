@@ -11,6 +11,8 @@ export type EventCapability = "recordChoice"|"sampleOwned"|"useEquipment"|"shiel
   "ifHandBelow"|"turnOver"|"giveUpTo"|"choose"|"claim"|"take"|"arrangeTop"|"judge"|"turnBonus"|
   "distribute"|"nextPoint"|"again"|"resolveStrike"|"resumeUse";
 
+export type RefundCapability="completeBatch"|"oneDiscard"|"recipientCredit"|"discardRefund"|"reopenDebt"|"rewardAfterReturn";
+
 export type CounterCapability="bindDamage"|"resumeReaction"|"chooseReaction"|"blindHand"|"discardReaction"|"sourceDamage"|"paidColour"|"guardHands"|"followOnce";
 
 export type StockCapability="finishPlay"|"exchangePrice"|"stockSupply"|"spendLimit"|"sampleStock"|"extractStock"|"restoreSkipped"|"turnLimit"|"otherGroups"|"trackMaterials"|"repeatOnUse";
@@ -60,7 +62,7 @@ export type HistoryCapability = "countUse"|"onCount"|"atClose"|"denyResponse"|"a
 
 export type Capability = Readonly<{
   id:string;
-  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability|ChallengeCapability|InterceptCapability|TransferCapability|SetCapability|OfferCapability|FieldCapability|GiftCapability|ReactionCapability|ReserveCapability|ProgressCapability|StagedCapability|StrikeCapability|DecisionCapability|SequenceCapability|CollectionCapability|PhaseCapability|ClaimCapability|SuitCapability|JudgmentCapability|DelayCapability|StockCapability|CounterCapability;
+  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability|ChallengeCapability|InterceptCapability|TransferCapability|SetCapability|OfferCapability|FieldCapability|GiftCapability|ReactionCapability|ReserveCapability|ProgressCapability|StagedCapability|StrikeCapability|DecisionCapability|SequenceCapability|CollectionCapability|PhaseCapability|ClaimCapability|SuitCapability|JudgmentCapability|DelayCapability|StockCapability|CounterCapability|RefundCapability;
   reads:readonly string[];
   writes:readonly string[];
   suspends:boolean;
@@ -69,6 +71,18 @@ export type Capability = Readonly<{
 }>;
 
 const definitions:Capability[]=[
+  {id:"event.completeBatch",operation:"completeBatch",reads:["debt","hand","turn","revision"],writes:["batch"],suspends:false,
+    contracts:["OpenSha.Refund.multi_excluded"],boundary:"Bind the complete compulsory obligation at entry without treating the last payment as a new batch."},
+  {id:"filter.oneDiscard",operation:"oneDiscard",reads:["initial","payment","remaining","transfers"],writes:["prompt"],suspends:true,
+    contracts:["OpenSha.Refund.single_only","OpenSha.Refund.live_grant","OpenSha.Refund.batch_identity"],boundary:"Offer a return only for a complete single physical discard from the obligated seat."},
+  {id:"limit.recipientCredit",operation:"recipientCredit",reads:["round","recipient","owner","confirmation"],writes:["used"],suspends:false,
+    contracts:["OpenSha.Refund.used_once","OpenSha.Refund.other_unchanged","OpenSha.Refund.decline_free"],boundary:"Consume the exact recipient credit on acceptance. A refusal and unrelated recipients retain their credit."},
+  {id:"card.discardRefund",operation:"discardRefund",reads:["discard","payment","recipient"],writes:["hand","discard","transfers"],suspends:false,
+    contracts:["OpenSha.Refund.exact_return","OpenSha.Refund.accepted_return"],boundary:"Return the very same paid card to its original seat before resolving any reward."},
+  {id:"limit.reopenDebt",operation:"reopenDebt",reads:["hand","limit","recipient","reward","used"],writes:["debt"],suspends:true,
+    contracts:["OpenSha.Refund.debt_bounded","OpenSha.Refund.receiver_only"],boundary:"Recompute the compulsory debt from the restored hand. A consumed credit cannot reopen another offer."},
+  {id:"draw.rewardAfterReturn",operation:"rewardAfterReturn",reads:["owner","stock","discard"],writes:["hand","deck","transfers"],suspends:true,
+    contracts:["OpenSha.Refund.no_card_no_bonus"],boundary:"Grant the declared owner reward after returning the paid card, excluding that card from the refill."},
   {id:"event.bindDamage",operation:"bindDamage",reads:["applied","owner","turn","sequence"],writes:["pending"],suspends:false,
     contracts:["OpenSha.Counter.bound_debit"],boundary:"Issue one ordered ticket per real health debit, including nested self damage."},
   {id:"response.resumeReaction",operation:"resumeReaction",reads:["pending","turn","actor","skill"],writes:["pending","continuations"],suspends:true,

@@ -29,6 +29,11 @@ test("damage program closes over bounded instructions and rechecks official iden
   }
   assert.throws(()=>compileCounters([a,{...a,key:a.key+"1",id:a.id+1}]));
   const payload=JSON.parse(catalogSource);
+  const own=JSON.parse(catalogSource),program=own.heroes.find(h=>h.versionKey===a.versionKey)
+    .skills.find(s=>s.key===a.key).programs[0];
+  program.data.damage[1]=2;
+  assert.doesNotThrow(()=>compileCounters([program.data]));
+  assert.throws(()=>admitCatalog(JSON.stringify(own)),/altered version/);
   const foreign=payload.heroes.find(h=>h.versionKey==="msgs-14393-classic");
   const forged={...a,versionKey:foreign.versionKey,key:foreign.skills[0].key};
   assert.doesNotThrow(()=>compileCounters([forged]));

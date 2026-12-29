@@ -25,6 +25,7 @@ export function installedBindings(program, root, skills, atomicNames) {
   const catalog = value('content/hero-catalog.ts', 'heroCatalog');
   const queries = value('content/skill-queries.ts', 'skillQueries');
   const actions = value('content/skill-actions.ts', 'skillActions');
+  const refundPrograms = value('content/skill-refunds.ts', 'skillRefunds');
   const counterPrograms = value('content/skill-counters.ts', 'skillCounters');
   const stockPrograms = value('content/skill-stocks.ts', 'skillStocks');
   const delayPrograms = value('content/skill-delays.ts', 'skillDelays');
@@ -66,6 +67,26 @@ export function installedBindings(program, root, skills, atomicNames) {
     const custom = profile.identity.rulePack ? JSON.parse(profile.identity.rulePack).rules : [];
     for (const skill of hero.skills) for (const [index, id] of skill.dslRuleIds.entries()) {
       if ((skill.dslRuleSchemas?.[index] ?? skill.dslSchema) === 3) {
+        const refund = refundPrograms.find(a => a.id === id);
+        if (refund) {
+          const {key,versionKey,refundRule:at} = refund;
+          if (key !== skill.key || versionKey !== hero.versionKey) throw new Error('Foreign discard grant ' + id);
+          const names = ['announce','ask','completeBatch','oneDiscard','recipientCredit','discardRefund','reopenDebt'];
+          if (at !== 'afterDiscard') throw new Error('Unsupported discard grant ' + id);
+          if (refund.settle[1]?.[0] === 'draw') names.push('rewardAfterReturn','draw');
+          const handlers = ['completeBatch','oneDiscard','reply','discardRefund','refundView'];
+          if (names.some(n => !atomicNames.has(n))) throw new Error('Unknown discard grant ' + id);
+          const module = source('engine/atomic/refunds.ts');
+          const dispatchers = handlers.map(name => {
+            const fn = module.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === name && n.body?.statements.length);
+            if (!fn) throw new Error('Missing discard grant handler ' + name);
+            return {...location(root,fn),function:name};
+          });
+          if (!evidence.has(key)) evidence.set(key, []);
+          evidence.get(key).push({id,point:at,operations:names.sort(),origin:'content/skill-refunds.ts',
+            dispatcher:dispatchers[0],continuations:dispatchers.slice(1)});
+          continue;
+        }
         const counter = counterPrograms.find(a => a.id === id);
         if (counter) {
           const {key,versionKey,counterRule:at} = counter;

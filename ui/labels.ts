@@ -1,6 +1,7 @@
-import {nativeSkills} from "../engine/abilities/pilot-contract.ts";
-import {riding} from "../content/skill-offers.ts";
-import {claimPrograms,phasePrograms,collectionPrograms,sequencePrograms,decisionPrograms} from "../engine/skill-dsl/installed.ts";
+import {productionCatalog} from "../engine/skill-dsl/catalog.ts";
+import {fieldPrograms,progressPrograms} from "../engine/skill-dsl/installed.ts";
+import {catalogHero} from "../content/hero-catalog.ts";
+import {loadPack} from "../engine/ruleset/pack.ts";
 import { pip } from "../engine/cards.ts";
 import type { Card, Role, Seat } from "../engine/cards.ts";
 import { phaseName } from "../engine/model.ts";
@@ -13,8 +14,18 @@ export const objective: Record<Role, string> = {
   主公: "消灭所有反贼和内奸", 忠臣: "保护主公，清除反贼和内奸",
   反贼: "击败主公", 内奸: "活到最后，与主公单挑获胜",
 };
-const pilotSkills=[...claimPrograms,...phasePrograms,...collectionPrograms,{key:"msgs-12405-classic/sk-12407",title:"倾国"},...sequencePrograms,...decisionPrograms,...nativeSkills,{key:"msgs-3521-classic/sk-3522",title:"马术"},{key:riding.bindTo.skill.name,title:riding.title}];
-export const skillTitle=(key:string)=>pilotSkills.find(s=>s.key===key)?.title??key;
+// Qualified names belong to the admitted content. Rules authored in the
+// original schema keep their titles in the exact version's caption table.
+const printedTitles=new Map<string,string>();
+for(const h of productionCatalog.heroes)for(const s of h.skills){
+  for(const {kind,executable:a} of s.programs){
+    const title="title" in a?a.title:"announce" in a?a.announce:kind==="rule"?
+      loadPack(true,catalogHero(h.versionKey).identity.rulePack).labels.find(l=>l.id===a.id)?.title:undefined;
+    if(typeof title==="string"&&title&&s.key.includes("/"))printedTitles.set(s.key,title);
+  }
+}
+for(const a of [...fieldPrograms,...progressPrograms])if("grant" in a)printedTitles.set(a.grant.key,a.grant.title);
+export const skillTitle=(key:string)=>printedTitles.get(key)??key;
 export const skills: Record<string,string> = {
   ...heroSkillText,
   奸雄: "受到伤害后，可获得造成伤害的牌。", 护驾: "身为主公时，可请魏将代为出闪。",

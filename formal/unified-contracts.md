@@ -594,3 +594,21 @@ The model trusts the host event journal for cue identities and checks its
 correspondence at projection time. The scoped replay does not establish
 the correctness of every source of damage or every random draw outside
 this window.
+
+## Completion of a single compulsory discard
+
+`RefundSpec.lean` defines per-recipient availability, initial batch width and
+the resulting debt. `Closing.refundFields` binds an active offer to the
+effective loadout and the original obligation. `Refund.live_grant` derives
+the exact active owner, program, unused credit and presence of the card in
+the discard pile. `Refund.batch_identity` fixes the original obligation and
+batch anchor across the debit. The transfer checker separately authenticates
+the paid card against the ordered hand.
+
+`Refund.accepted_return` derives the first transfer, consumption of the
+recipient's credit, expiry of the private ballot and resumption of compulsory
+discard for the original actor from an accepted same-round closing step.
+`Refund.decline_free` proves that refusal advances past the window and keeps
+the current round's credits unchanged, clearing them at rollover. The existing
+weighted end-of-play measure covers the additional discard debt. These
+results concern mandatory hand discards in the archived five-seat rules.

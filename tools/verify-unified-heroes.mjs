@@ -1,3 +1,6 @@
+import {admitCatalog,catalogSource,productionCatalog} from "../engine/skill-dsl/catalog.ts";
+import {skillRefunds} from "../content/skill-refunds.ts";
+import {compileRefunds} from "../engine/skill-dsl/refunds.ts";
 import {skillCounters} from "../content/skill-counters.ts";
 import {compileCounters} from "../engine/skill-dsl/counters.ts";
 import {skillStocks} from "../content/skill-stocks.ts";
@@ -40,7 +43,7 @@ import {skillTransfers} from "../content/skill-transfers.ts";
 import {compileTransfers} from "../engine/skill-dsl/transfers.ts";
 import {skillIntercepts} from "../content/skill-intercepts.ts";
 import {compileIntercepts} from "../engine/skill-dsl/intercepts.ts";
-import {counterPrograms,stockPrograms,delayPrograms,judgmentPrograms,suitPrograms,claimPrograms,phasePrograms,collectionPrograms,sequencePrograms,decisionPrograms,strikePrograms,stagedPrograms,progressPrograms,reservePrograms,reactionPrograms,giftPrograms,fieldPrograms,offerPrograms,setPrograms,transferPrograms,interceptPrograms,challengePrograms} from "../engine/skill-dsl/installed.ts";
+import {refundPrograms,counterPrograms,stockPrograms,delayPrograms,judgmentPrograms,suitPrograms,claimPrograms,phasePrograms,collectionPrograms,sequencePrograms,decisionPrograms,strikePrograms,stagedPrograms,progressPrograms,reservePrograms,reactionPrograms,giftPrograms,fieldPrograms,offerPrograms,setPrograms,transferPrograms,interceptPrograms,challengePrograms} from "../engine/skill-dsl/installed.ts";
 import {skillChallenges} from "../content/skill-challenges.ts";
 import {compileChallenges} from "../engine/skill-dsl/challenges.ts";
 import {historyPrograms} from "../engine/skill-dsl/installed.ts";
@@ -80,6 +83,17 @@ assert.equal(heroCatalog.length,79);
 assert.equal(heroCatalog.reduce((sum,row)=>sum+row.general.skills.length,0),133);
 assert.equal(new Set(heroCatalog.map(row=>row.versionKey)).size,79);
 assert.equal(heroSkillBindingCounts.versions,heroCatalog.length);
+assert.equal(heroSkillBindingCounts.completeDslHeroes,heroCatalog.length);
+assert.equal(heroSkillBindingCounts.dsl,133);
+assert.equal(heroSkillBindingCounts.native,0);
+assert.equal(heroSkillBindingCounts.hybrid,0);
+const all=admitCatalog(catalogSource,true);
+assert.deepEqual(all,productionCatalog);
+assert.deepEqual(all.heroes.map(h=>h.versionKey),heroCatalog.map(h=>h.versionKey));
+for(const [i,h] of all.heroes.entries()){
+  assert.deepEqual(h.skills.map(s=>s.key),heroCatalog[i].general.skills);
+  assert(h.skills.every(s=>s.programs.length&&s.programs.every(p=>p.capabilities.length)));
+}
 assert.equal(heroSkillBindingCounts.initialSkills,heroCatalog.reduce((sum,row)=>sum+row.general.skills.length,0));
 assert.equal(heroSkillBindingCounts.dsl+heroSkillBindingCounts.hybrid+heroSkillBindingCounts.native,
   heroSkillBindingCounts.initialSkills);
@@ -111,7 +125,8 @@ assert.deepEqual(compileJudgments(structuredClone(skillJudgments)),judgmentProgr
 assert.deepEqual(compileDelays(structuredClone(skillDelays)),delayPrograms);
 assert.deepEqual(compileStocks(structuredClone(skillStocks)),stockPrograms);
 assert.deepEqual(compileCounters(structuredClone(skillCounters)),counterPrograms);
-const installed=[...counterPrograms,...stockPrograms,...delayPrograms,...judgmentPrograms,...suitPrograms,...claimPrograms,...phasePrograms,...collectionPrograms,...sequencePrograms,...decisionPrograms,...strikePrograms,...stagedPrograms,...progressPrograms,...reservePrograms,...reactionPrograms,...giftPrograms,...fieldPrograms,...offerPrograms,...setPrograms,...transferPrograms,...interceptPrograms,...challengePrograms,...historyPrograms,...compiledQueries,...eventPrograms,...actionPrograms.filter(a=>a.order!=="equipment")];
+assert.deepEqual(compileRefunds(structuredClone(skillRefunds)),refundPrograms);
+const installed=[...refundPrograms,...counterPrograms,...stockPrograms,...delayPrograms,...judgmentPrograms,...suitPrograms,...claimPrograms,...phasePrograms,...collectionPrograms,...sequencePrograms,...decisionPrograms,...strikePrograms,...stagedPrograms,...progressPrograms,...reservePrograms,...reactionPrograms,...giftPrograms,...fieldPrograms,...offerPrograms,...setPrograms,...transferPrograms,...interceptPrograms,...challengePrograms,...historyPrograms,...compiledQueries,...eventPrograms,...actionPrograms.filter(a=>a.order!=="equipment")];
 assert.equal(new Set(installed.map(r=>r.id)).size,installed.length);
 const checkedPrograms=new Set();
 for(const row of heroSkillBindings){
@@ -263,7 +278,7 @@ for(const contract of heroCompositions){
         assert.equal(match.state.players[event.actor].general.versionKey,versionKey);
         assert.equal(action.actor,event.actor);
         const draw=fresh.find(next=>next.seq>event.seq&&next.type==="draw");
-        assert.ok(draw,"Missing native skill draw");
+        assert.ok(draw,"Missing compiled skill draw");
         assert.equal(draw.actor,event.actor);
         assert.equal(draw.amount,Math.min(skill.draw,before.state.drawPile.length+before.state.discardPile.length));
         if(skill.flip){
@@ -299,7 +314,7 @@ for(const contract of heroCompositions){
   }
   assert.equal(games.length,12);
   for(const key of required){
-    assert.ok(uses.get(key)>0,"The native skill did not execute: "+key);
+    assert.ok(uses.get(key)>0,"Missing compiled execution for "+key);
     assert.deepEqual([...ownerSeats.get(key)].sort(),[0,1,2,3,4],"Skill must execute from every seat");
   }
   compositionRows.push({key:contract.key,scenarioId:scenario.id,candidateVersions:contract.versions,
@@ -318,8 +333,8 @@ const files=[...inputs("engine"),...inputs("content"),...inputs("standard"),"ui/
 const digest=createHash("sha256");
 for(const file of files)digest.update(file+"\0").update(readFileSync(file)).update("\0");
 const report={schema:2,node:process.version,sourceSha256:digest.digest("hex"),sourceFiles:files.length,
-  scope:"79 legacy five-seat selections; six original 4–8 seat factory/opening layouts; one exact registered 27-candidate native composition with both qualified owners selected",
-  doesNotEstablish:["all native skills migrated to DSL","arbitrary multi-native composition","full formal refinement"],
+  scope:"79 legacy five-seat selections; six original 4–8 seat factory/opening layouts; one exact registered 27-candidate historical composition with both qualified owners selected",
+  doesNotEstablish:["all host paths formalized","arbitrary lineup behavior","full formal refinement","textual equivalence to source materials"],
   summary:{versions:rows.length,initialSkillBindings:133,completeGames:rows.length,
     submittedMoves:rows.reduce((sum,row)=>sum+row.moves,0),coldRestores:rows.length*2,negativeControls,
     executableDslSkills:heroSkillBindingCounts.dsl,completeDslHeroes:heroSkillBindingCounts.completeDslHeroes,

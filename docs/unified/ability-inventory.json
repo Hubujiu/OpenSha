@@ -25,15 +25,15 @@
     ]
   },
   "summary": {
-    "sourceFiles": 271,
-    "effectKinds": 148,
-    "effectShapes": 311,
-    "atomicCapabilities": 290,
+    "sourceFiles": 275,
+    "effectKinds": 149,
+    "effectShapes": 312,
+    "atomicCapabilities": 296,
     "productHeroes": 79,
     "productInitialSkills": 133,
-    "productDslSkills": 132,
+    "productDslSkills": 133,
     "productHybridSkills": 0,
-    "productNativeSkills": 1,
+    "productNativeSkills": 0,
     "trainingActors": 93,
     "probeActors": 60,
     "probeBindingKeys": 126,
@@ -42,20 +42,143 @@
     "derivedKeys": 15,
     "unclassifiedRuntimeQueryKeys": 21,
     "knownSkillKeys": 278,
-    "skillsWithInstalledRules": 137,
+    "skillsWithInstalledRules": 138,
     "skillsWithQueryReturns": 43,
     "skillsWithResolvedCallbacks": 4,
-    "runtimeDispatchCases": 148,
-    "analyzedFunctions": 4538,
-    "analyzedRegions": 833,
+    "runtimeDispatchCases": 149,
+    "analyzedFunctions": 4544,
+    "analyzedRegions": 832,
     "unresolvedEffectDispatch": 0,
-    "skillsWithoutStaticEffects": 42,
+    "skillsWithoutStaticEffects": 41,
     "unresolvedSkillMappings": 0,
     "skillsWithoutExecutableEntrypoint": 0,
-    "skillsWithNativeHostCalls": 138,
+    "skillsWithNativeHostCalls": 137,
     "skillsWithStateWriteCandidates": 139
   },
   "atomicCapabilities": [
+    {
+      "id": "event.completeBatch",
+      "operation": "completeBatch",
+      "reads": [
+        "debt",
+        "hand",
+        "turn",
+        "revision"
+      ],
+      "writes": [
+        "batch"
+      ],
+      "suspends": false,
+      "contracts": [
+        "OpenSha.Refund.multi_excluded"
+      ],
+      "boundary": "Bind the complete compulsory obligation at entry without treating the last payment as a new batch.",
+      "nativeBackendKinds": []
+    },
+    {
+      "id": "filter.oneDiscard",
+      "operation": "oneDiscard",
+      "reads": [
+        "initial",
+        "payment",
+        "remaining",
+        "transfers"
+      ],
+      "writes": [
+        "prompt"
+      ],
+      "suspends": true,
+      "contracts": [
+        "OpenSha.Refund.single_only",
+        "OpenSha.Refund.live_grant",
+        "OpenSha.Refund.batch_identity"
+      ],
+      "boundary": "Offer a return only for a complete single physical discard from the obligated seat.",
+      "nativeBackendKinds": []
+    },
+    {
+      "id": "limit.recipientCredit",
+      "operation": "recipientCredit",
+      "reads": [
+        "round",
+        "recipient",
+        "owner",
+        "confirmation"
+      ],
+      "writes": [
+        "used"
+      ],
+      "suspends": false,
+      "contracts": [
+        "OpenSha.Refund.used_once",
+        "OpenSha.Refund.other_unchanged",
+        "OpenSha.Refund.decline_free"
+      ],
+      "boundary": "Consume the exact recipient credit on acceptance. A refusal and unrelated recipients retain their credit.",
+      "nativeBackendKinds": []
+    },
+    {
+      "id": "card.discardRefund",
+      "operation": "discardRefund",
+      "reads": [
+        "discard",
+        "payment",
+        "recipient"
+      ],
+      "writes": [
+        "hand",
+        "discard",
+        "transfers"
+      ],
+      "suspends": false,
+      "contracts": [
+        "OpenSha.Refund.exact_return",
+        "OpenSha.Refund.accepted_return"
+      ],
+      "boundary": "Return the very same paid card to its original seat before resolving any reward.",
+      "nativeBackendKinds": []
+    },
+    {
+      "id": "limit.reopenDebt",
+      "operation": "reopenDebt",
+      "reads": [
+        "hand",
+        "limit",
+        "recipient",
+        "reward",
+        "used"
+      ],
+      "writes": [
+        "debt"
+      ],
+      "suspends": true,
+      "contracts": [
+        "OpenSha.Refund.debt_bounded",
+        "OpenSha.Refund.receiver_only"
+      ],
+      "boundary": "Recompute the compulsory debt from the restored hand. A consumed credit cannot reopen another offer.",
+      "nativeBackendKinds": []
+    },
+    {
+      "id": "draw.rewardAfterReturn",
+      "operation": "rewardAfterReturn",
+      "reads": [
+        "owner",
+        "stock",
+        "discard"
+      ],
+      "writes": [
+        "hand",
+        "deck",
+        "transfers"
+      ],
+      "suspends": true,
+      "contracts": [
+        "OpenSha.Refund.no_card_no_bonus"
+      ],
+      "boundary": "Grant the declared owner reward after returning the paid card, excluding that card from the refill.",
+      "nativeBackendKinds": []
+    },
     {
       "id": "event.bindDamage",
       "operation": "bindDamage",
@@ -7860,16 +7983,19 @@
         {
           "key": "msgs-13676-classic/sk-13704",
           "qualifiedKey": "msgs-13676-classic/sk-13704",
-          "implementation": "legacy/native",
-          "dslSchema": null,
-          "dslRuleIds": [],
-          "declaredNativeModules": [],
-          "requirements": [
-            "native skill lowering"
+          "implementation": "dsl",
+          "dslSchema": 3,
+          "dslRuleIds": [
+            2700001
           ],
+          "declaredNativeModules": [],
+          "requirements": [],
           "mappingKey": "msgs-13676-classic/sk-13704",
-          "effectKinds": [],
-          "nativeHostCalls": 4,
+          "effectKinds": [
+            "draw",
+            "logSkill"
+          ],
+          "nativeHostCalls": 0,
           "stateWriteCandidates": 0,
           "mappingPrecision": "branch-region-and-resolved-call-overapproximation-with-host-boundaries"
         }
@@ -11065,7 +11191,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 133,
+          "line": 134,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -11075,7 +11201,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 133,
+          "line": 134,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -11084,7 +11210,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 133
+          "line": 134
         },
         "effects": [
           "ability",
@@ -11155,7 +11281,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 272
+          "line": 273
         }
       ],
       "shapes": [
@@ -11222,7 +11348,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 206,
+          "line": 207,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -11232,7 +11358,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 206,
+          "line": 207,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -11241,7 +11367,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 206
+          "line": 207
         },
         "effects": [],
         "hostCalls": [
@@ -11259,7 +11385,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 251
+          "line": 252
         }
       ],
       "shapes": [
@@ -11287,7 +11413,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 179,
+          "line": 180,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -11297,7 +11423,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 179,
+          "line": 180,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -11306,7 +11432,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 179
+          "line": 180
         },
         "effects": [],
         "hostCalls": [
@@ -11324,7 +11450,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 306
+          "line": 307
         }
       ],
       "shapes": [
@@ -11401,7 +11527,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 186,
+          "line": 187,
           "function": "resolveEffect",
           "precision": "typed-effect"
         }
@@ -11416,7 +11542,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 190,
+          "line": 191,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -11426,7 +11552,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 190,
+          "line": 191,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -11435,7 +11561,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 190
+          "line": 191
         },
         "effects": [
           "ability",
@@ -11508,7 +11634,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 139,
+          "line": 140,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -11518,7 +11644,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 139,
+          "line": 140,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -11527,7 +11653,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 139
+          "line": 140
         },
         "effects": [],
         "hostCalls": [
@@ -11607,7 +11733,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 255,
+          "line": 257,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -11617,7 +11743,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 255,
+          "line": 257,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -11626,7 +11752,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 255
+          "line": 257
         },
         "effects": [],
         "hostCalls": [
@@ -11789,7 +11915,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 116,
+          "line": 117,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -11799,7 +11925,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 116,
+          "line": 117,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -11808,7 +11934,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 116
+          "line": 117
         },
         "effects": [
           "authority",
@@ -11848,7 +11974,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 228
+          "line": 229
         }
       ],
       "shapes": [
@@ -11882,7 +12008,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 103,
+          "line": 104,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -11892,7 +12018,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 103,
+          "line": 104,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -11901,7 +12027,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 103
+          "line": 104
         },
         "effects": [],
         "hostCalls": [
@@ -12018,7 +12144,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 106,
+          "line": 107,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -12042,7 +12168,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 106,
+          "line": 107,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -12051,7 +12177,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 106
+          "line": 107
         },
         "effects": [
           "bluff",
@@ -12095,7 +12221,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 262
+          "line": 263
         }
       ],
       "shapes": [
@@ -12155,7 +12281,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 265,
+          "line": 267,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -12165,7 +12291,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 265,
+          "line": 267,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -12174,7 +12300,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 265
+          "line": 267
         },
         "effects": [],
         "hostCalls": [
@@ -12195,7 +12321,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 237
+          "line": 238
         }
       ],
       "shapes": [
@@ -12223,7 +12349,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 144,
+          "line": 145,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -12247,7 +12373,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 144,
+          "line": 145,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -12256,7 +12382,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 144
+          "line": 145
         },
         "effects": [],
         "hostCalls": [
@@ -12311,7 +12437,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 88,
+          "line": 89,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -12321,7 +12447,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 88,
+          "line": 89,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -12330,7 +12456,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 88
+          "line": 89
         },
         "effects": [],
         "hostCalls": [
@@ -12361,7 +12487,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 252
+          "line": 253
         }
       ],
       "shapes": [
@@ -12395,7 +12521,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 160,
+          "line": 161,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -12405,7 +12531,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 160,
+          "line": 161,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -12414,7 +12540,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 160
+          "line": 161
         },
         "effects": [
           "transfer"
@@ -12544,7 +12670,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 86,
+          "line": 87,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -12554,7 +12680,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 86,
+          "line": 87,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -12563,7 +12689,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 86
+          "line": 87
         },
         "effects": [
           "chain",
@@ -12716,7 +12842,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 216,
+          "line": 218,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -12726,7 +12852,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 216,
+          "line": 218,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -12735,7 +12861,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 216
+          "line": 218
         },
         "effects": [],
         "hostCalls": [
@@ -12788,7 +12914,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 136,
+          "line": 137,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -12798,7 +12924,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 136,
+          "line": 137,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -12807,7 +12933,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 136
+          "line": 137
         },
         "effects": [],
         "hostCalls": [
@@ -12861,14 +12987,14 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 218,
+          "line": 220,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
         },
         {
           "file": "engine/kernel.ts",
-          "line": 198,
+          "line": 199,
           "function": "project",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -12878,7 +13004,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 218,
+          "line": 220,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -12887,7 +13013,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 218
+          "line": 220
         },
         "effects": [],
         "hostCalls": [
@@ -13164,7 +13290,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 127,
+          "line": 128,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -13181,7 +13307,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 127,
+          "line": 128,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -13190,7 +13316,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 127
+          "line": 128
         },
         "effects": [],
         "hostCalls": [
@@ -13244,7 +13370,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 135,
+          "line": 136,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -13254,7 +13380,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 135,
+          "line": 136,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -13263,7 +13389,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 136
+          "line": 137
         },
         "effects": [],
         "hostCalls": [
@@ -13281,7 +13407,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 239
+          "line": 240
         }
       ],
       "shapes": [
@@ -13308,7 +13434,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 145,
+          "line": 146,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -13318,7 +13444,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 145,
+          "line": 146,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -13327,7 +13453,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 145
+          "line": 146
         },
         "effects": [],
         "hostCalls": [
@@ -13345,7 +13471,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 231
+          "line": 232
         }
       ],
       "shapes": [
@@ -13380,7 +13506,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 121,
+          "line": 122,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -13390,7 +13516,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 121,
+          "line": 122,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -13399,7 +13525,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 121
+          "line": 122
         },
         "effects": [
           "provision"
@@ -13564,14 +13690,14 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 128,
+          "line": 129,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
         },
         {
           "file": "engine/kernel.ts",
-          "line": 80,
+          "line": 81,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -13581,7 +13707,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 128,
+          "line": 129,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -13590,7 +13716,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 128
+          "line": 129
         },
         "effects": [],
         "hostCalls": [
@@ -13608,7 +13734,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 256
+          "line": 257
         }
       ],
       "shapes": [
@@ -13642,7 +13768,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 177,
+          "line": 178,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -13652,7 +13778,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 177,
+          "line": 178,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -13661,7 +13787,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 177
+          "line": 178
         },
         "effects": [],
         "hostCalls": [
@@ -13884,7 +14010,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 124,
+          "line": 125,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -13894,7 +14020,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 124,
+          "line": 125,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -13903,7 +14029,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 124
+          "line": 125
         },
         "effects": [
           "borrow",
@@ -14053,7 +14179,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 112,
+          "line": 113,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -14063,7 +14189,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 112,
+          "line": 113,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -14072,7 +14198,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 112
+          "line": 113
         },
         "effects": [
           "counsel",
@@ -14111,7 +14237,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 302
+          "line": 303
         }
       ],
       "shapes": [
@@ -14167,7 +14293,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 260,
+          "line": 262,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -14184,7 +14310,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 260,
+          "line": 262,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -14193,7 +14319,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 260
+          "line": 262
         },
         "effects": [],
         "hostCalls": [
@@ -14211,7 +14337,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 312
+          "line": 313
         }
       ],
       "shapes": [
@@ -14315,7 +14441,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 321,
+          "line": 323,
           "function": "<callback>",
           "precision": "typed-effect"
         },
@@ -14366,7 +14492,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 184,
+          "line": 185,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -14378,7 +14504,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 184,
+          "line": 185,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -14387,7 +14513,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 184
+          "line": 185
         },
         "effects": [
           "applyDamage"
@@ -14470,7 +14596,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 207,
+          "line": 209,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -14480,7 +14606,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 207,
+          "line": 209,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -14489,7 +14615,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 207
+          "line": 209
         },
         "effects": [],
         "hostCalls": [
@@ -14548,7 +14674,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 223,
+          "line": 225,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -14558,7 +14684,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 223,
+          "line": 225,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -14567,7 +14693,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 223
+          "line": 225
         },
         "effects": [],
         "hostCalls": [
@@ -14641,7 +14767,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 107,
+          "line": 108,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -14651,7 +14777,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 107,
+          "line": 108,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -14660,7 +14786,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 107
+          "line": 108
         },
         "effects": [],
         "hostCalls": [
@@ -14817,7 +14943,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 212,
+          "line": 214,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -14827,7 +14953,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 212,
+          "line": 214,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -14836,7 +14962,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 212
+          "line": 214
         },
         "effects": [],
         "hostCalls": [
@@ -14854,7 +14980,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 265
+          "line": 266
         }
       ],
       "shapes": [
@@ -14911,7 +15037,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 320,
+          "line": 322,
           "function": "<callback>",
           "precision": "typed-effect"
         },
@@ -14943,7 +15069,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 278,
+          "line": 280,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -14955,7 +15081,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 278,
+          "line": 280,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -14964,7 +15090,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 278
+          "line": 280
         },
         "effects": [],
         "hostCalls": [
@@ -14984,7 +15110,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 230
+          "line": 231
         }
       ],
       "shapes": [
@@ -15032,7 +15158,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 108,
+          "line": 109,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -15049,7 +15175,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 108,
+          "line": 109,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -15058,7 +15184,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 108
+          "line": 109
         },
         "effects": [],
         "hostCalls": [
@@ -15111,7 +15237,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 231,
+          "line": 233,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -15123,7 +15249,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 231,
+          "line": 233,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -15132,7 +15258,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 231
+          "line": 233
         },
         "effects": [],
         "hostCalls": [
@@ -15372,14 +15498,14 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 150,
+          "line": 151,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
         },
         {
           "file": "engine/kernel.ts",
-          "line": 79,
+          "line": 80,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -15389,7 +15515,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 150,
+          "line": 151,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -15398,7 +15524,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 150
+          "line": 151
         },
         "effects": [],
         "hostCalls": [
@@ -15416,7 +15542,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 266
+          "line": 267
         }
       ],
       "shapes": [
@@ -15590,7 +15716,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 293,
+          "line": 295,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -15602,7 +15728,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 293,
+          "line": 295,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -15611,7 +15737,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 293
+          "line": 295
         },
         "effects": [],
         "hostCalls": [
@@ -15672,7 +15798,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 220,
+          "line": 222,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -15682,7 +15808,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 220,
+          "line": 222,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -15691,7 +15817,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 220
+          "line": 222
         },
         "effects": [],
         "hostCalls": [
@@ -15709,7 +15835,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 304
+          "line": 305
         }
       ],
       "shapes": [
@@ -15740,7 +15866,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 262,
+          "line": 264,
           "function": "resolveEffect",
           "precision": "kind-literal-candidate"
         },
@@ -15772,7 +15898,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 261,
+          "line": 263,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -15784,7 +15910,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 261,
+          "line": 263,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -15793,7 +15919,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 261
+          "line": 263
         },
         "effects": [],
         "hostCalls": [
@@ -15958,7 +16084,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 126,
+          "line": 127,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -15968,7 +16094,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 126,
+          "line": 127,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -15977,7 +16103,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 126
+          "line": 127
         },
         "effects": [
           "ability",
@@ -16154,7 +16280,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 85,
+          "line": 86,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -16164,7 +16290,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 85,
+          "line": 86,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -16173,7 +16299,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 85
+          "line": 86
         },
         "effects": [
           "ability",
@@ -16216,7 +16342,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 297
+          "line": 298
         }
       ],
       "shapes": [
@@ -16268,7 +16394,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 256,
+          "line": 258,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -16278,7 +16404,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 256,
+          "line": 258,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -16287,7 +16413,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 256
+          "line": 258
         },
         "effects": [],
         "hostCalls": [
@@ -16344,7 +16470,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 229,
+          "line": 231,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -16356,7 +16482,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 229,
+          "line": 231,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -16365,7 +16491,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 229
+          "line": 231
         },
         "effects": [],
         "hostCalls": [
@@ -16423,7 +16549,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 226,
+          "line": 228,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -16435,7 +16561,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 226,
+          "line": 228,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -16444,7 +16570,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 226
+          "line": 228
         },
         "effects": [],
         "hostCalls": [
@@ -16503,7 +16629,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 228,
+          "line": 230,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -16515,7 +16641,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 228,
+          "line": 230,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -16524,7 +16650,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 228
+          "line": 230
         },
         "effects": [],
         "hostCalls": [
@@ -16603,7 +16729,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 230,
+          "line": 232,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -16616,7 +16742,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 230,
+          "line": 232,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -16625,7 +16751,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 230
+          "line": 232
         },
         "effects": [],
         "hostCalls": [
@@ -16672,7 +16798,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 227,
+          "line": 229,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -16684,7 +16810,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 227,
+          "line": 229,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -16693,7 +16819,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 227
+          "line": 229
         },
         "effects": [],
         "hostCalls": [
@@ -16739,7 +16865,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 99,
+          "line": 100,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -16749,7 +16875,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 99,
+          "line": 100,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -16758,7 +16884,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 99
+          "line": 100
         },
         "effects": [],
         "hostCalls": [
@@ -16776,7 +16902,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 308
+          "line": 309
         }
       ],
       "shapes": [
@@ -17086,7 +17212,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 208,
+          "line": 210,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -17096,7 +17222,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 208,
+          "line": 210,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -17105,7 +17231,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 208
+          "line": 210
         },
         "effects": [],
         "hostCalls": [
@@ -17159,7 +17285,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 218,
+          "line": 220,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -17169,7 +17295,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 218,
+          "line": 220,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -17178,7 +17304,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 218
+          "line": 220
         },
         "effects": [],
         "hostCalls": [
@@ -17196,7 +17322,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 271
+          "line": 272
         }
       ],
       "shapes": [
@@ -17248,7 +17374,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 233,
+          "line": 235,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -17261,7 +17387,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 233,
+          "line": 235,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -17270,7 +17396,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 233
+          "line": 235
         },
         "effects": [],
         "hostCalls": [],
@@ -17325,7 +17451,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 92,
+          "line": 93,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -17335,7 +17461,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 92,
+          "line": 93,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -17344,7 +17470,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 92
+          "line": 93
         },
         "effects": [],
         "hostCalls": [
@@ -17495,7 +17621,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 91,
+          "line": 92,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -17505,7 +17631,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 91,
+          "line": 92,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -17514,7 +17640,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 91
+          "line": 92
         },
         "effects": [
           "damage",
@@ -17561,7 +17687,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 295
+          "line": 296
         }
       ],
       "shapes": [
@@ -17645,7 +17771,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 283,
+          "line": 285,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -17658,7 +17784,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 283,
+          "line": 285,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -17667,7 +17793,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 283
+          "line": 285
         },
         "effects": [],
         "hostCalls": [
@@ -17769,14 +17895,14 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 211,
+          "line": 213,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
         },
         {
           "file": "engine/kernel.ts",
-          "line": 172,
+          "line": 173,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -17786,7 +17912,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 211,
+          "line": 213,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -17795,7 +17921,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 211
+          "line": 213
         },
         "effects": [],
         "hostCalls": [
@@ -17813,7 +17939,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 288
+          "line": 289
         }
       ],
       "shapes": [
@@ -17933,7 +18059,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 235,
+          "line": 237,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -17945,7 +18071,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 235,
+          "line": 237,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -17954,7 +18080,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 235
+          "line": 237
         },
         "effects": [],
         "hostCalls": [
@@ -18066,7 +18192,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 218,
+          "line": 220,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -18076,7 +18202,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 218,
+          "line": 220,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -18085,7 +18211,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 218
+          "line": 220
         },
         "effects": [],
         "hostCalls": [
@@ -18193,7 +18319,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 129,
+          "line": 130,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -18203,7 +18329,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 129,
+          "line": 130,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -18212,7 +18338,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 129
+          "line": 130
         },
         "effects": [],
         "hostCalls": [
@@ -18230,7 +18356,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 267
+          "line": 268
         }
       ],
       "shapes": [
@@ -18319,7 +18445,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 303,
+          "line": 305,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -18331,7 +18457,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 303,
+          "line": 305,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -18340,7 +18466,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 303
+          "line": 305
         },
         "effects": [],
         "hostCalls": [
@@ -18358,7 +18484,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 258
+          "line": 259
         }
       ],
       "shapes": [
@@ -18392,7 +18518,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 140,
+          "line": 141,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -18402,7 +18528,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 140,
+          "line": 141,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -18411,7 +18537,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 140
+          "line": 141
         },
         "effects": [],
         "hostCalls": [
@@ -18429,7 +18555,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 298
+          "line": 299
         }
       ],
       "shapes": [
@@ -18475,7 +18601,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 257,
+          "line": 259,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -18487,7 +18613,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 257,
+          "line": 259,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -18496,7 +18622,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 257
+          "line": 259
         },
         "effects": [],
         "hostCalls": [
@@ -18586,7 +18712,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 210,
+          "line": 212,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -18603,7 +18729,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 210,
+          "line": 212,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -18612,7 +18738,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 210
+          "line": 212
         },
         "effects": [],
         "hostCalls": [
@@ -18746,7 +18872,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 114,
+          "line": 115,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -18756,7 +18882,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 114,
+          "line": 115,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -18765,7 +18891,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 114
+          "line": 115
         },
         "effects": [
           "honor",
@@ -18812,7 +18938,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 300
+          "line": 301
         }
       ],
       "shapes": [
@@ -18842,7 +18968,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 259,
+          "line": 261,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -18852,7 +18978,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 259,
+          "line": 261,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -18861,7 +18987,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 259
+          "line": 261
         },
         "effects": [],
         "hostCalls": [
@@ -18945,7 +19071,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 119,
+          "line": 120,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -18955,7 +19081,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 119,
+          "line": 120,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -18964,7 +19090,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 119
+          "line": 120
         },
         "effects": [
           "gain",
@@ -19001,7 +19127,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 231
+          "line": 232
         }
       ],
       "shapes": [
@@ -19035,7 +19161,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 111,
+          "line": 112,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -19045,7 +19171,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 111,
+          "line": 112,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -19054,7 +19180,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 111
+          "line": 112
         },
         "effects": [
           "discard",
@@ -19113,7 +19239,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 118,
+          "line": 119,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -19123,7 +19249,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 118,
+          "line": 119,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -19132,7 +19258,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 118
+          "line": 119
         },
         "effects": [],
         "hostCalls": [
@@ -19256,7 +19382,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 104,
+          "line": 105,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -19266,7 +19392,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 104,
+          "line": 105,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -19275,7 +19401,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 104
+          "line": 105
         },
         "effects": [
           "flag",
@@ -19367,7 +19493,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 125,
+          "line": 126,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -19377,7 +19503,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 125,
+          "line": 126,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -19386,7 +19512,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 125
+          "line": 126
         },
         "effects": [
           "draw",
@@ -19416,7 +19542,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 247
+          "line": 248
         }
       ],
       "shapes": [
@@ -19444,7 +19570,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 164,
+          "line": 165,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -19461,7 +19587,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 164,
+          "line": 165,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -19470,7 +19596,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 164
+          "line": 165
         },
         "effects": [],
         "hostCalls": [
@@ -19488,7 +19614,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 293
+          "line": 294
         }
       ],
       "shapes": [
@@ -19511,6 +19637,74 @@
           "file": "engine/judge.ts",
           "line": 70,
           "function": "replaceJudge",
+          "precision": "typed-effect"
+        }
+      ],
+      "handlerCandidates": [
+        {
+          "file": "engine/effects.ts",
+          "line": 170,
+          "function": "resolveEffect",
+          "precision": "typed-kind-dispatch-reference",
+          "form": "switch-case"
+        }
+      ],
+      "atomicOperations": [],
+      "runtimeDispatch": [
+        {
+          "file": "engine/effects.ts",
+          "line": 170,
+          "function": "resolveEffect",
+          "precision": "typed-kind-dispatch-reference",
+          "form": "switch-case"
+        }
+      ],
+      "runtimeBehavior": {
+        "implementation": {
+          "file": "engine/effects.ts",
+          "line": 170
+        },
+        "effects": [],
+        "hostCalls": [
+          "finishTest",
+          "judgeResult",
+          "resolveTrial"
+        ],
+        "helpers": [],
+        "writes": [],
+        "indirectCalls": []
+      },
+      "handlerStatus": "dispatch-reference-found"
+    },
+    {
+      "kind": "judgeReward",
+      "classification": "legacy/native",
+      "declarations": [
+        {
+          "file": "engine/model.ts",
+          "line": 297
+        }
+      ],
+      "shapes": [
+        {
+          "required": [
+            "actor",
+            "card",
+            "kind"
+          ],
+          "optional": [],
+          "literalFields": {
+            "kind": [
+              "judgeReward"
+            ]
+          }
+        }
+      ],
+      "producers": [
+        {
+          "file": "engine/judge.ts",
+          "line": 161,
+          "function": "judgeResult",
           "precision": "typed-effect"
         }
       ],
@@ -19540,74 +19734,6 @@
         },
         "effects": [],
         "hostCalls": [
-          "finishTest",
-          "judgeResult",
-          "resolveTrial"
-        ],
-        "helpers": [],
-        "writes": [],
-        "indirectCalls": []
-      },
-      "handlerStatus": "dispatch-reference-found"
-    },
-    {
-      "kind": "judgeReward",
-      "classification": "legacy/native",
-      "declarations": [
-        {
-          "file": "engine/model.ts",
-          "line": 296
-        }
-      ],
-      "shapes": [
-        {
-          "required": [
-            "actor",
-            "card",
-            "kind"
-          ],
-          "optional": [],
-          "literalFields": {
-            "kind": [
-              "judgeReward"
-            ]
-          }
-        }
-      ],
-      "producers": [
-        {
-          "file": "engine/judge.ts",
-          "line": 161,
-          "function": "judgeResult",
-          "precision": "typed-effect"
-        }
-      ],
-      "handlerCandidates": [
-        {
-          "file": "engine/effects.ts",
-          "line": 168,
-          "function": "resolveEffect",
-          "precision": "typed-kind-dispatch-reference",
-          "form": "switch-case"
-        }
-      ],
-      "atomicOperations": [],
-      "runtimeDispatch": [
-        {
-          "file": "engine/effects.ts",
-          "line": 168,
-          "function": "resolveEffect",
-          "precision": "typed-kind-dispatch-reference",
-          "form": "switch-case"
-        }
-      ],
-      "runtimeBehavior": {
-        "implementation": {
-          "file": "engine/effects.ts",
-          "line": 168
-        },
-        "effects": [],
-        "hostCalls": [
           "judgeReward"
         ],
         "helpers": [],
@@ -19622,7 +19748,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 291
+          "line": 292
         }
       ],
       "shapes": [
@@ -19696,7 +19822,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 96,
+          "line": 97,
           "function": "resolveEffect",
           "precision": "typed-effect"
         },
@@ -19722,7 +19848,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 165,
+          "line": 166,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -19734,7 +19860,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 165,
+          "line": 166,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -19743,7 +19869,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 165
+          "line": 166
         },
         "effects": [],
         "hostCalls": [
@@ -19865,7 +19991,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 214,
+          "line": 216,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -19875,7 +20001,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 214,
+          "line": 216,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -19884,7 +20010,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 214
+          "line": 216
         },
         "effects": [],
         "hostCalls": [
@@ -19902,7 +20028,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 255
+          "line": 256
         }
       ],
       "shapes": [
@@ -19980,14 +20106,14 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 176,
+          "line": 177,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
         },
         {
           "file": "engine/kernel.ts",
-          "line": 80,
+          "line": 81,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -19997,7 +20123,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 176,
+          "line": 177,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -20006,7 +20132,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 176
+          "line": 177
         },
         "effects": [],
         "hostCalls": [
@@ -20164,7 +20290,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 123,
+          "line": 124,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -20174,7 +20300,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 123,
+          "line": 124,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -20183,7 +20309,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 123
+          "line": 124
         },
         "effects": [
           "ability",
@@ -20230,7 +20356,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 270
+          "line": 271
         }
       ],
       "shapes": [
@@ -20339,7 +20465,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 232,
+          "line": 234,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -20351,7 +20477,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 232,
+          "line": 234,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -20360,7 +20486,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 232
+          "line": 234
         },
         "effects": [],
         "hostCalls": [
@@ -20378,7 +20504,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 307
+          "line": 308
         }
       ],
       "shapes": [
@@ -20474,7 +20600,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 203,
+          "line": 204,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -20486,7 +20612,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 203,
+          "line": 204,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -20495,7 +20621,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 204
+          "line": 205
         },
         "effects": [],
         "hostCalls": [
@@ -20513,7 +20639,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 307
+          "line": 308
         }
       ],
       "shapes": [
@@ -20604,7 +20730,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 204,
+          "line": 205,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -20616,7 +20742,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 204,
+          "line": 205,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -20625,7 +20751,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 204
+          "line": 205
         },
         "effects": [],
         "hostCalls": [
@@ -20748,7 +20874,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 122,
+          "line": 123,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -20758,7 +20884,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 122,
+          "line": 123,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -20767,7 +20893,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 122
+          "line": 123
         },
         "effects": [
           "discard",
@@ -20859,7 +20985,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 136,
+          "line": 137,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -20869,7 +20995,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 136,
+          "line": 137,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -20878,7 +21004,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 136
+          "line": 137
         },
         "effects": [],
         "hostCalls": [
@@ -20896,7 +21022,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 268
+          "line": 269
         }
       ],
       "shapes": [
@@ -20925,14 +21051,14 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 282,
+          "line": 284,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
         },
         {
           "file": "engine/effects.ts",
-          "line": 287,
+          "line": 289,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -20942,7 +21068,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 282,
+          "line": 284,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -20951,7 +21077,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 283
+          "line": 285
         },
         "effects": [],
         "hostCalls": [
@@ -21094,7 +21220,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 105,
+          "line": 106,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -21104,7 +21230,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 105,
+          "line": 106,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -21113,7 +21239,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 105
+          "line": 106
         },
         "effects": [
           "mask"
@@ -21184,7 +21310,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 93,
+          "line": 94,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -21194,7 +21320,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 93,
+          "line": 94,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -21203,7 +21329,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 93
+          "line": 94
         },
         "effects": [
           "loseMaxHp"
@@ -21246,7 +21372,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 299
+          "line": 300
         }
       ],
       "shapes": [
@@ -21287,7 +21413,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 258,
+          "line": 260,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -21297,7 +21423,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 258,
+          "line": 260,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -21306,7 +21432,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 258
+          "line": 260
         },
         "effects": [],
         "hostCalls": [
@@ -21362,7 +21488,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 135,
+          "line": 136,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -21372,7 +21498,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 135,
+          "line": 136,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -21381,7 +21507,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 136
+          "line": 137
         },
         "effects": [],
         "hostCalls": [
@@ -21399,7 +21525,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 246
+          "line": 247
         }
       ],
       "shapes": [
@@ -21559,21 +21685,21 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 222,
+          "line": 224,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
         },
         {
           "file": "engine/kernel.ts",
-          "line": 132,
+          "line": 133,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
         },
         {
           "file": "engine/kernel.ts",
-          "line": 81,
+          "line": 82,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -21583,7 +21709,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 222,
+          "line": 224,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -21592,7 +21718,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 222
+          "line": 224
         },
         "effects": [],
         "hostCalls": [
@@ -21654,7 +21780,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 132,
+          "line": 133,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -21666,7 +21792,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 132,
+          "line": 133,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -21675,7 +21801,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 132
+          "line": 133
         },
         "effects": [
           "gift"
@@ -21707,7 +21833,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 301
+          "line": 302
         }
       ],
       "shapes": [
@@ -21741,7 +21867,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 178,
+          "line": 179,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -21751,7 +21877,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 178,
+          "line": 179,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -21760,7 +21886,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 178
+          "line": 179
         },
         "effects": [],
         "hostCalls": [
@@ -21778,7 +21904,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 243
+          "line": 244
         }
       ],
       "shapes": [
@@ -21896,7 +22022,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 240
+          "line": 241
         }
       ],
       "shapes": [
@@ -21949,7 +22075,7 @@
         },
         {
           "file": "engine/kernel.ts",
-          "line": 164,
+          "line": 165,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -22080,14 +22206,14 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 130,
+          "line": 131,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
         },
         {
           "file": "engine/kernel.ts",
-          "line": 80,
+          "line": 81,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -22097,7 +22223,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 130,
+          "line": 131,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -22106,7 +22232,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 130
+          "line": 131
         },
         "effects": [],
         "hostCalls": [
@@ -22236,7 +22362,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 234,
+          "line": 236,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -22246,7 +22372,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 234,
+          "line": 236,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -22255,7 +22381,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 234
+          "line": 236
         },
         "effects": [],
         "hostCalls": [
@@ -22316,7 +22442,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 149,
+          "line": 150,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -22326,7 +22452,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 149,
+          "line": 150,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -22335,7 +22461,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 149
+          "line": 150
         },
         "effects": [],
         "hostCalls": [
@@ -22510,7 +22636,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 120,
+          "line": 121,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -22520,7 +22646,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 120,
+          "line": 121,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -22529,7 +22655,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 120
+          "line": 121
         },
         "effects": [
           "discard",
@@ -22669,7 +22795,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 87,
+          "line": 88,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -22679,7 +22805,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 87,
+          "line": 88,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -22688,7 +22814,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 87
+          "line": 88
         },
         "effects": [
           "ability",
@@ -22913,7 +23039,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 148,
+          "line": 149,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -22923,7 +23049,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 148,
+          "line": 149,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -22932,7 +23058,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 148
+          "line": 149
         },
         "effects": [],
         "hostCalls": [
@@ -22988,7 +23114,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 136,
+          "line": 137,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -22998,7 +23124,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 136,
+          "line": 137,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -23007,7 +23133,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 136
+          "line": 137
         },
         "effects": [],
         "hostCalls": [
@@ -23065,7 +23191,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 215,
+          "line": 217,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -23075,7 +23201,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 215,
+          "line": 217,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -23084,7 +23210,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 215
+          "line": 217
         },
         "effects": [],
         "hostCalls": [
@@ -23139,7 +23265,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 135,
+          "line": 136,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -23149,7 +23275,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 135,
+          "line": 136,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -23158,11 +23284,97 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 136
+          "line": 137
         },
         "effects": [],
         "hostCalls": [
           "contestEffect"
+        ],
+        "helpers": [],
+        "writes": [],
+        "indirectCalls": []
+      },
+      "handlerStatus": "dispatch-reference-found"
+    },
+    {
+      "kind": "refund",
+      "classification": "legacy/native",
+      "declarations": [
+        {
+          "file": "engine/atomic/refunds.ts",
+          "line": 11
+        }
+      ],
+      "shapes": [
+        {
+          "required": [
+            "accept",
+            "anchor",
+            "card",
+            "kind",
+            "owner",
+            "program",
+            "recipient",
+            "round",
+            "turn"
+          ],
+          "optional": [],
+          "literalFields": {
+            "kind": [
+              "refund"
+            ]
+          }
+        }
+      ],
+      "producers": [
+        {
+          "file": "engine/atomic/refunds.ts",
+          "line": 27,
+          "function": "reply",
+          "precision": "typed-effect"
+        }
+      ],
+      "handlerCandidates": [
+        {
+          "file": "engine/atomic/refunds.ts",
+          "line": 39,
+          "function": "<callback>",
+          "precision": "typed-kind-dispatch-reference",
+          "form": "kind-comparison"
+        },
+        {
+          "file": "engine/atomic/refunds.ts",
+          "line": 43,
+          "function": "<callback>",
+          "precision": "typed-kind-dispatch-reference",
+          "form": "kind-comparison"
+        },
+        {
+          "file": "engine/effects.ts",
+          "line": 208,
+          "function": "resolveEffect",
+          "precision": "typed-kind-dispatch-reference",
+          "form": "switch-case"
+        }
+      ],
+      "atomicOperations": [],
+      "runtimeDispatch": [
+        {
+          "file": "engine/effects.ts",
+          "line": 208,
+          "function": "resolveEffect",
+          "precision": "typed-kind-dispatch-reference",
+          "form": "switch-case"
+        }
+      ],
+      "runtimeBehavior": {
+        "implementation": {
+          "file": "engine/effects.ts",
+          "line": 208
+        },
+        "effects": [],
+        "hostCalls": [
+          "discardRefund"
         ],
         "helpers": [],
         "writes": [],
@@ -23176,7 +23388,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 292
+          "line": 293
         }
       ],
       "shapes": [
@@ -23225,7 +23437,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 166,
+          "line": 167,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -23235,7 +23447,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 166,
+          "line": 167,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -23244,7 +23456,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 166
+          "line": 167
         },
         "effects": [],
         "hostCalls": [
@@ -23299,7 +23511,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 218,
+          "line": 220,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -23309,7 +23521,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 218,
+          "line": 220,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -23318,7 +23530,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 218
+          "line": 220
         },
         "effects": [],
         "hostCalls": [
@@ -23336,7 +23548,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 257
+          "line": 258
         }
       ],
       "shapes": [
@@ -23383,7 +23595,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 141,
+          "line": 142,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -23393,7 +23605,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 141,
+          "line": 142,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -23402,7 +23614,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 141
+          "line": 142
         },
         "effects": [],
         "hostCalls": [
@@ -23420,7 +23632,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 309
+          "line": 310
         }
       ],
       "shapes": [
@@ -23454,7 +23666,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 275,
+          "line": 277,
           "function": "resolveEffect",
           "precision": "kind-literal-candidate"
         },
@@ -23502,7 +23714,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 271,
+          "line": 273,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -23523,7 +23735,7 @@
         },
         {
           "file": "engine/kernel.ts",
-          "line": 87,
+          "line": 88,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -23540,7 +23752,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 271,
+          "line": 273,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -23549,7 +23761,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 271
+          "line": 273
         },
         "effects": [],
         "hostCalls": [
@@ -23849,7 +24061,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 209,
+          "line": 211,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -23866,7 +24078,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 209,
+          "line": 211,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -23875,7 +24087,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 209
+          "line": 211
         },
         "effects": [],
         "hostCalls": [
@@ -23893,7 +24105,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 236
+          "line": 237
         }
       ],
       "shapes": [
@@ -23922,7 +24134,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 138,
+          "line": 139,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -23932,7 +24144,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 138,
+          "line": 139,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -23941,7 +24153,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 138
+          "line": 139
         },
         "effects": [],
         "hostCalls": [
@@ -23959,7 +24171,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 245
+          "line": 246
         }
       ],
       "shapes": [
@@ -24163,7 +24375,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 84,
+          "line": 85,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -24173,7 +24385,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 84,
+          "line": 85,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -24182,7 +24394,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 84
+          "line": 85
         },
         "effects": [
           "seizure"
@@ -24219,7 +24431,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 287
+          "line": 288
         }
       ],
       "shapes": [
@@ -24250,7 +24462,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 224,
+          "line": 226,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -24260,7 +24472,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 224,
+          "line": 226,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -24269,7 +24481,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 224
+          "line": 226
         },
         "effects": [],
         "hostCalls": [
@@ -24317,7 +24529,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 94,
+          "line": 95,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -24334,7 +24546,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 94,
+          "line": 95,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -24343,7 +24555,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 94
+          "line": 95
         },
         "effects": [
           "judgeStart"
@@ -24469,21 +24681,21 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 221,
+          "line": 223,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
         },
         {
           "file": "engine/kernel.ts",
-          "line": 123,
+          "line": 124,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
         },
         {
           "file": "engine/kernel.ts",
-          "line": 82,
+          "line": 83,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -24493,7 +24705,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 221,
+          "line": 223,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -24502,7 +24714,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 221
+          "line": 223
         },
         "effects": [],
         "hostCalls": [
@@ -24554,7 +24766,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 220,
+          "line": 222,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -24564,7 +24776,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 220,
+          "line": 222,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -24573,7 +24785,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 220
+          "line": 222
         },
         "effects": [],
         "hostCalls": [
@@ -24591,7 +24803,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 248
+          "line": 249
         }
       ],
       "shapes": [
@@ -24655,7 +24867,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 180,
+          "line": 181,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -24665,7 +24877,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 180,
+          "line": 181,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -24674,7 +24886,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 180
+          "line": 181
         },
         "effects": [],
         "hostCalls": [
@@ -24693,7 +24905,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 263
+          "line": 264
         }
       ],
       "shapes": [
@@ -24724,7 +24936,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 315,
+          "line": 317,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -24734,7 +24946,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 315,
+          "line": 317,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -24743,7 +24955,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 315
+          "line": 317
         },
         "effects": [
           "damage",
@@ -24774,7 +24986,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 261
+          "line": 262
         }
       ],
       "shapes": [
@@ -24808,7 +25020,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 142,
+          "line": 143,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -24818,7 +25030,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 142,
+          "line": 143,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -24827,7 +25039,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 142
+          "line": 143
         },
         "effects": [],
         "hostCalls": [
@@ -24845,7 +25057,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 269
+          "line": 270
         }
       ],
       "shapes": [
@@ -24892,7 +25104,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 205,
+          "line": 206,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -24902,7 +25114,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 205,
+          "line": 206,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -24911,7 +25123,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 205
+          "line": 206
         },
         "effects": [],
         "hostCalls": [
@@ -24929,7 +25141,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 244
+          "line": 245
         }
       ],
       "shapes": [
@@ -25195,7 +25407,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 110,
+          "line": 111,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -25205,7 +25417,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 110,
+          "line": 111,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -25214,7 +25426,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 110
+          "line": 111
         },
         "effects": [
           "draw",
@@ -25473,7 +25685,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 217,
+          "line": 219,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -25483,7 +25695,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 217,
+          "line": 219,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -25492,7 +25704,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 217
+          "line": 219
         },
         "effects": [],
         "hostCalls": [
@@ -25540,7 +25752,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 117,
+          "line": 118,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -25550,7 +25762,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 117,
+          "line": 118,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -25559,7 +25771,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 117
+          "line": 118
         },
         "effects": [],
         "hostCalls": [],
@@ -25584,7 +25796,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 274
+          "line": 275
         }
       ],
       "shapes": [
@@ -25632,7 +25844,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 225,
+          "line": 227,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -25644,7 +25856,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 225,
+          "line": 227,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -25653,7 +25865,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 225
+          "line": 227
         },
         "effects": [],
         "hostCalls": [
@@ -25671,7 +25883,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 242
+          "line": 243
         }
       ],
       "shapes": [
@@ -25800,7 +26012,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 131,
+          "line": 132,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -25810,7 +26022,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 131,
+          "line": 132,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -25819,7 +26031,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 131
+          "line": 132
         },
         "effects": [],
         "hostCalls": [
@@ -25837,7 +26049,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 290
+          "line": 291
         }
       ],
       "shapes": [
@@ -25867,7 +26079,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 241,
+          "line": 243,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -25879,7 +26091,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 241,
+          "line": 243,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -25888,7 +26100,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 241
+          "line": 243
         },
         "effects": [],
         "hostCalls": [
@@ -26047,7 +26259,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 90,
+          "line": 91,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -26057,7 +26269,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 90,
+          "line": 91,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -26066,7 +26278,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 90
+          "line": 91
         },
         "effects": [
           "damage",
@@ -26207,7 +26419,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 147,
+          "line": 148,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -26217,7 +26429,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 147,
+          "line": 148,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -26226,7 +26438,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 147
+          "line": 148
         },
         "effects": [],
         "hostCalls": [
@@ -26419,7 +26631,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 109,
+          "line": 110,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -26429,7 +26641,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 109,
+          "line": 110,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -26438,7 +26650,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 109
+          "line": 110
         },
         "effects": [
           "draw",
@@ -26589,7 +26801,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 115,
+          "line": 116,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -26599,7 +26811,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 115,
+          "line": 116,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -26608,7 +26820,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 115
+          "line": 116
         },
         "effects": [
           "draw",
@@ -26718,7 +26930,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 213,
+          "line": 215,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -26728,7 +26940,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 213,
+          "line": 215,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -26737,7 +26949,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 213
+          "line": 215
         },
         "effects": [],
         "hostCalls": [
@@ -26793,7 +27005,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 136,
+          "line": 137,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -26803,7 +27015,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 136,
+          "line": 137,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -26812,7 +27024,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 136
+          "line": 137
         },
         "effects": [],
         "hostCalls": [
@@ -26873,7 +27085,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 135,
+          "line": 136,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -26883,7 +27095,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 135,
+          "line": 136,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -26892,7 +27104,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 136
+          "line": 137
         },
         "effects": [],
         "hostCalls": [
@@ -26910,7 +27122,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 294
+          "line": 295
         }
       ],
       "shapes": [
@@ -26956,7 +27168,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 167,
+          "line": 168,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -26966,7 +27178,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 167,
+          "line": 168,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -26975,7 +27187,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 167
+          "line": 168
         },
         "effects": [],
         "hostCalls": [
@@ -26993,7 +27205,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 264
+          "line": 265
         }
       ],
       "shapes": [
@@ -27085,7 +27297,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 304,
+          "line": 306,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -27097,7 +27309,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 304,
+          "line": 306,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -27106,7 +27318,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 304
+          "line": 306
         },
         "effects": [],
         "hostCalls": [
@@ -27164,7 +27376,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 135,
+          "line": 136,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -27174,7 +27386,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 135,
+          "line": 136,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -27183,7 +27395,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 136
+          "line": 137
         },
         "effects": [],
         "hostCalls": [
@@ -27201,7 +27413,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 249
+          "line": 250
         }
       ],
       "shapes": [
@@ -27340,14 +27552,14 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 154,
+          "line": 155,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
         },
         {
           "file": "engine/effects.ts",
-          "line": 174,
+          "line": 175,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -27366,7 +27578,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 174,
+          "line": 175,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -27375,7 +27587,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 174
+          "line": 175
         },
         "effects": [],
         "hostCalls": [
@@ -27393,7 +27605,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 238
+          "line": 239
         }
       ],
       "shapes": [
@@ -27413,7 +27625,7 @@
       "producers": [
         {
           "file": "engine/effects.ts",
-          "line": 155,
+          "line": 156,
           "function": "resolveEffect",
           "precision": "typed-effect"
         }
@@ -27421,7 +27633,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 146,
+          "line": 147,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -27431,7 +27643,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 146,
+          "line": 147,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -27440,7 +27652,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 146
+          "line": 147
         },
         "effects": [],
         "hostCalls": [
@@ -27458,7 +27670,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 254
+          "line": 255
         }
       ],
       "shapes": [
@@ -27637,7 +27849,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 151,
+          "line": 152,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -27654,7 +27866,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 151,
+          "line": 152,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -27663,7 +27875,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 151
+          "line": 152
         },
         "effects": [
           "ability",
@@ -27751,7 +27963,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 136,
+          "line": 137,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -27761,7 +27973,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 136,
+          "line": 137,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -27770,7 +27982,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 136
+          "line": 137
         },
         "effects": [],
         "hostCalls": [
@@ -27893,7 +28105,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 134,
+          "line": 135,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -27903,7 +28115,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 134,
+          "line": 135,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -27912,7 +28124,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 134
+          "line": 135
         },
         "effects": [],
         "hostCalls": [
@@ -27930,7 +28142,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 253
+          "line": 254
         }
       ],
       "shapes": [
@@ -27950,7 +28162,7 @@
       "producers": [
         {
           "file": "engine/effects.ts",
-          "line": 162,
+          "line": 163,
           "function": "resolveEffect",
           "precision": "typed-effect"
         }
@@ -27958,7 +28170,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 173,
+          "line": 174,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -27968,7 +28180,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 173,
+          "line": 174,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -27977,7 +28189,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 173
+          "line": 174
         },
         "effects": [],
         "hostCalls": [
@@ -28049,7 +28261,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 89,
+          "line": 90,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -28059,7 +28271,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 89,
+          "line": 90,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -28068,7 +28280,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 89
+          "line": 90
         },
         "effects": [
           "ability",
@@ -28102,7 +28314,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 260
+          "line": 261
         }
       ],
       "shapes": [
@@ -28131,7 +28343,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 143,
+          "line": 144,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -28141,7 +28353,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 143,
+          "line": 144,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -28150,7 +28362,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 143
+          "line": 144
         },
         "effects": [],
         "hostCalls": [
@@ -28215,7 +28427,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 136,
+          "line": 137,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -28225,7 +28437,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 136,
+          "line": 137,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -28234,7 +28446,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 136
+          "line": 137
         },
         "effects": [],
         "hostCalls": [
@@ -28252,7 +28464,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 250
+          "line": 251
         }
       ],
       "shapes": [
@@ -28280,7 +28492,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 175,
+          "line": 176,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -28290,7 +28502,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 175,
+          "line": 176,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -28299,7 +28511,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 175
+          "line": 176
         },
         "effects": [],
         "hostCalls": [
@@ -28352,7 +28564,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 136,
+          "line": 137,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -28362,7 +28574,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 136,
+          "line": 137,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -28371,7 +28583,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 136
+          "line": 137
         },
         "effects": [],
         "hostCalls": [
@@ -28494,7 +28706,7 @@
       "handlerCandidates": [
         {
           "file": "engine/effects.ts",
-          "line": 113,
+          "line": 114,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -28504,7 +28716,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/effects.ts",
-          "line": 113,
+          "line": 114,
           "function": "resolveEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -28513,7 +28725,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/effects.ts",
-          "line": 113
+          "line": 114
         },
         "effects": [
           "damage",
@@ -28681,7 +28893,7 @@
         },
         {
           "file": "content/hero-skill-bindings.ts",
-          "line": 144,
+          "line": 145,
           "function": "<module>",
           "form": "literal"
         },
@@ -28711,13 +28923,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 115,
+          "line": 119,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 22,
+          "line": 25,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -28912,13 +29124,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 119,
+          "line": 123,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 34,
+          "line": 37,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -29305,7 +29517,7 @@
         },
         {
           "file": "content/hero-skill-bindings.ts",
-          "line": 149,
+          "line": 150,
           "function": "<module>",
           "form": "literal"
         },
@@ -29329,7 +29541,7 @@
         },
         {
           "file": "content/skill-kinds.ts",
-          "line": 27,
+          "line": 26,
           "function": "<module>",
           "form": "literal"
         },
@@ -29347,13 +29559,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 117,
+          "line": 121,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 28,
+          "line": 31,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -29438,7 +29650,7 @@
         },
         {
           "file": "content/hero-skill-bindings.ts",
-          "line": 148,
+          "line": 149,
           "function": "<module>",
           "form": "literal"
         },
@@ -29468,13 +29680,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 117,
+          "line": 121,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 28,
+          "line": 31,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -29607,7 +29819,7 @@
         },
         {
           "file": "content/skill-kinds.ts",
-          "line": 19,
+          "line": 18,
           "function": "<module>",
           "form": "literal"
         },
@@ -29685,13 +29897,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 130,
+          "line": 134,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 75,
+          "line": 78,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -29860,13 +30072,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 1,
+          "line": 112,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 108,
+          "line": 4,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -30018,33 +30230,27 @@
           "form": "literal"
         },
         {
-          "file": "engine/abilities/pilot-contract.ts",
-          "line": 10,
-          "function": "<module>",
-          "form": "module-qualified-skill-id"
-        },
-        {
-          "file": "engine/abilities/qing-closing.ts",
-          "line": 35,
-          "function": "qingAnswer",
-          "form": "module-qualified-skill-id"
-        },
-        {
-          "file": "engine/abilities/qing-closing.ts",
-          "line": 6,
+          "file": "content/hero-skill-bindings.ts",
+          "line": 142,
           "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "engine/abilities/qing-closing.ts",
-          "line": 6,
+          "file": "content/skill-refunds.ts",
+          "line": 3,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
-          "file": "engine/abilities/qing-closing.ts",
-          "line": 7,
-          "function": "<callback>",
+          "file": "content/skill-refunds.ts",
+          "line": 4,
+          "function": "<module>",
+          "form": "literal"
+        },
+        {
+          "file": "content/skill-refunds.ts",
+          "line": 4,
+          "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
@@ -30052,54 +30258,111 @@
           "line": 54,
           "function": "<module>",
           "form": "literal"
+        },
+        {
+          "file": "engine/skill-dsl/catalog.ts",
+          "line": 1,
+          "function": "<module>",
+          "form": "resolved-data-binding"
+        },
+        {
+          "file": "engine/skill-dsl/catalog.ts",
+          "line": 111,
+          "function": "<module>",
+          "form": "resolved-data-binding"
+        },
+        {
+          "file": "engine/skill-dsl/installed.ts",
+          "line": 104,
+          "function": "<module>",
+          "form": "resolved-data-binding"
+        },
+        {
+          "file": "engine/skill-dsl/installed.ts",
+          "line": 106,
+          "function": "<module>",
+          "form": "resolved-data-binding"
         }
       ],
       "entrypoints": [
         {
-          "file": "engine/abilities/qing-closing.ts",
-          "line": 34,
-          "function": "qingAnswer"
+          "file": "engine/atomic/refunds.ts",
+          "line": 25,
+          "function": "reply"
         },
         {
-          "file": "engine/abilities/qing-closing.ts",
-          "line": 7,
-          "function": "qingOwner"
+          "file": "engine/atomic/refunds.ts",
+          "line": 30,
+          "function": "refundView"
+        },
+        {
+          "file": "engine/atomic/refunds.ts",
+          "line": 49,
+          "function": "completeBatch"
+        },
+        {
+          "file": "engine/atomic/refunds.ts",
+          "line": 56,
+          "function": "oneDiscard"
+        },
+        {
+          "file": "engine/atomic/refunds.ts",
+          "line": 72,
+          "function": "discardRefund"
         }
       ],
-      "executableRules": [],
+      "executableRules": [
+        {
+          "id": 2700001,
+          "point": "afterDiscard",
+          "operations": [
+            "announce",
+            "ask",
+            "completeBatch",
+            "discardRefund",
+            "draw",
+            "oneDiscard",
+            "recipientCredit",
+            "reopenDebt",
+            "rewardAfterReturn"
+          ],
+          "origin": "content/skill-refunds.ts",
+          "dispatcher": {
+            "file": "engine/atomic/refunds.ts",
+            "line": 49,
+            "function": "completeBatch"
+          },
+          "continuations": [
+            {
+              "file": "engine/atomic/refunds.ts",
+              "line": 56,
+              "function": "oneDiscard"
+            },
+            {
+              "file": "engine/atomic/refunds.ts",
+              "line": 25,
+              "function": "reply"
+            },
+            {
+              "file": "engine/atomic/refunds.ts",
+              "line": 72,
+              "function": "discardRefund"
+            },
+            {
+              "file": "engine/atomic/refunds.ts",
+              "line": 30,
+              "function": "refundView"
+            }
+          ]
+        }
+      ],
       "callbacks": [],
       "queryReturns": [],
-      "effectKinds": [],
-      "hostCalls": [
-        {
-          "file": "engine/abilities/qing-closing.ts",
-          "line": 35,
-          "target": "engine/zones.ts",
-          "function": "emit",
-          "precision": "resolved-native-host-call"
-        },
-        {
-          "file": "engine/abilities/qing-closing.ts",
-          "line": 36,
-          "target": "engine/movement.ts",
-          "function": "receive",
-          "precision": "resolved-native-host-call"
-        },
-        {
-          "file": "engine/abilities/qing-closing.ts",
-          "line": 36,
-          "target": "engine/zones.ts",
-          "function": "draw",
-          "precision": "resolved-native-host-call"
-        },
-        {
-          "file": "engine/abilities/qing-closing.ts",
-          "line": 36,
-          "target": "engine/zones.ts",
-          "function": "remove",
-          "precision": "resolved-native-host-call"
-        }
+      "effectKinds": [
+        "draw",
+        "logSkill"
       ],
+      "hostCalls": [],
       "stateWriteCandidates": [],
       "indirectCalls": [],
       "precision": "branch-region-and-resolved-call-overapproximation-with-host-boundaries",
@@ -30146,13 +30409,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 109,
+          "line": 113,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 4,
+          "line": 7,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -30323,13 +30586,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 109,
+          "line": 113,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 4,
+          "line": 7,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -30503,7 +30766,7 @@
         },
         {
           "file": "content/hero-skill-bindings.ts",
-          "line": 143,
+          "line": 144,
           "function": "<module>",
           "form": "literal"
         },
@@ -30533,13 +30796,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 114,
+          "line": 118,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 19,
+          "line": 22,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -30638,7 +30901,7 @@
         },
         {
           "file": "content/hero-skill-bindings.ts",
-          "line": 142,
+          "line": 143,
           "function": "<module>",
           "form": "literal"
         },
@@ -30668,13 +30931,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 114,
+          "line": 118,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 19,
+          "line": 22,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -30814,13 +31077,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 112,
+          "line": 116,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 13,
+          "line": 16,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -30960,13 +31223,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 112,
+          "line": 116,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 13,
+          "line": 16,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -31098,21 +31361,15 @@
         },
         {
           "file": "content/hero-skill-bindings.ts",
-          "line": 153,
+          "line": 154,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "content/skill-kinds.ts",
-          "line": 22,
+          "line": 21,
           "function": "<module>",
           "form": "literal"
-        },
-        {
-          "file": "engine/abilities/pilot-contract.ts",
-          "line": 12,
-          "function": "<module>",
-          "form": "module-qualified-skill-id"
         },
         {
           "file": "engine/generated.ts",
@@ -31199,13 +31456,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 128,
+          "line": 132,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 61,
+          "line": 64,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -31328,7 +31585,7 @@
         },
         {
           "file": "content/skill-kinds.ts",
-          "line": 26,
+          "line": 25,
           "function": "<module>",
           "form": "literal"
         },
@@ -31346,13 +31603,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 128,
+          "line": 132,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 61,
+          "line": 64,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -31456,13 +31713,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 128,
+          "line": 132,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 61,
+          "line": 64,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -31619,13 +31876,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 124,
+          "line": 128,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 49,
+          "line": 52,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -31794,13 +32051,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 123,
+          "line": 127,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 46,
+          "line": 49,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -31972,13 +32229,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 123,
+          "line": 127,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 46,
+          "line": 49,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -32514,13 +32771,13 @@
         },
         {
           "file": "content/hero-skill-bindings.ts",
-          "line": 154,
+          "line": 155,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "content/skill-kinds.ts",
-          "line": 21,
+          "line": 20,
           "function": "<module>",
           "form": "literal"
         },
@@ -32621,13 +32878,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 125,
+          "line": 129,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 52,
+          "line": 55,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -32802,13 +33059,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 125,
+          "line": 129,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 52,
+          "line": 55,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -33004,13 +33261,13 @@
         },
         {
           "file": "engine/kernel.ts",
-          "line": 232,
+          "line": 233,
           "function": "command",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/kernel.ts",
-          "line": 233,
+          "line": 234,
           "function": "command",
           "form": "resolved-data-binding"
         },
@@ -33058,13 +33315,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 120,
+          "line": 124,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 37,
+          "line": 40,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -33145,7 +33402,7 @@
         },
         {
           "file": "engine/kernel.ts",
-          "line": 229,
+          "line": 230,
           "function": "command"
         },
         {
@@ -33240,7 +33497,7 @@
         },
         {
           "file": "engine/kernel.ts",
-          "line": 233,
+          "line": 234,
           "target": "engine/skill-dsl/progress-book.ts",
           "function": "conversionKey",
           "precision": "resolved-native-host-call"
@@ -33296,7 +33553,7 @@
         },
         {
           "file": "content/skill-kinds.ts",
-          "line": 18,
+          "line": 17,
           "function": "<module>",
           "form": "literal"
         },
@@ -33332,13 +33589,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 120,
+          "line": 124,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 37,
+          "line": 40,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -33451,7 +33708,7 @@
         },
         {
           "file": "content/hero-skill-bindings.ts",
-          "line": 145,
+          "line": 146,
           "function": "<module>",
           "form": "literal"
         },
@@ -33481,13 +33738,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 115,
+          "line": 119,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 22,
+          "line": 25,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -33730,13 +33987,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 124,
+          "line": 128,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 49,
+          "line": 52,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -33883,13 +34140,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 124,
+          "line": 128,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 49,
+          "line": 52,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -34187,13 +34444,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 110,
+          "line": 10,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 7,
+          "line": 114,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -34385,13 +34642,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 110,
+          "line": 10,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 7,
+          "line": 114,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -34564,13 +34821,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 123,
+          "line": 127,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 46,
+          "line": 49,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -34736,7 +34993,7 @@
         },
         {
           "file": "content/skill-kinds.ts",
-          "line": 16,
+          "line": 15,
           "function": "<module>",
           "form": "literal"
         },
@@ -34754,13 +35011,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 123,
+          "line": 127,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 46,
+          "line": 49,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -34865,13 +35122,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 123,
+          "line": 127,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 46,
+          "line": 49,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -35021,13 +35278,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 123,
+          "line": 127,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 46,
+          "line": 49,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -35177,13 +35434,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 122,
+          "line": 126,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 43,
+          "line": 46,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -35371,13 +35628,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 130,
+          "line": 134,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 75,
+          "line": 78,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -35484,13 +35741,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 127,
+          "line": 131,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 58,
+          "line": 61,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -35618,13 +35875,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 127,
+          "line": 131,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 58,
+          "line": 61,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -35755,7 +36012,7 @@
         },
         {
           "file": "engine/model.ts",
-          "line": 323,
+          "line": 324,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -35935,13 +36192,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 120,
+          "line": 124,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 37,
+          "line": 40,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -36091,7 +36348,7 @@
         },
         {
           "file": "content/skill-kinds.ts",
-          "line": 17,
+          "line": 16,
           "function": "<module>",
           "form": "literal"
         },
@@ -36145,13 +36402,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 120,
+          "line": 124,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 37,
+          "line": 40,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -36361,13 +36618,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 121,
+          "line": 125,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 40,
+          "line": 43,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -36495,13 +36752,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 121,
+          "line": 125,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 40,
+          "line": 43,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -36692,7 +36949,7 @@
         },
         {
           "file": "content/skill-kinds.ts",
-          "line": 5,
+          "line": 4,
           "function": "<module>",
           "form": "literal"
         },
@@ -36710,13 +36967,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 124,
+          "line": 128,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 49,
+          "line": 52,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -36858,7 +37115,7 @@
         },
         {
           "file": "content/skill-kinds.ts",
-          "line": 6,
+          "line": 5,
           "function": "<module>",
           "form": "literal"
         },
@@ -36882,13 +37139,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 124,
+          "line": 128,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 49,
+          "line": 52,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -37170,7 +37427,7 @@
         },
         {
           "file": "content/skill-kinds.ts",
-          "line": 24,
+          "line": 23,
           "function": "<module>",
           "form": "literal"
         },
@@ -37188,13 +37445,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 128,
+          "line": 132,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 61,
+          "line": 64,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -37298,13 +37555,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 128,
+          "line": 132,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 61,
+          "line": 64,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -37482,13 +37739,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 125,
+          "line": 129,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 52,
+          "line": 55,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -37710,13 +37967,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 125,
+          "line": 129,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 52,
+          "line": 55,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -37878,13 +38135,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 10,
+          "line": 115,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 111,
+          "line": 13,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -38114,13 +38371,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 10,
+          "line": 115,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 111,
+          "line": 13,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -38274,7 +38531,7 @@
         },
         {
           "file": "content/skill-kinds.ts",
-          "line": 23,
+          "line": 22,
           "function": "<module>",
           "form": "literal"
         },
@@ -38292,13 +38549,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 130,
+          "line": 134,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 75,
+          "line": 78,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -38416,13 +38673,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 127,
+          "line": 131,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 58,
+          "line": 61,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -38525,13 +38782,13 @@
         },
         {
           "file": "content/hero-skill-bindings.ts",
-          "line": 152,
+          "line": 153,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "content/skill-kinds.ts",
-          "line": 20,
+          "line": 19,
           "function": "<module>",
           "form": "literal"
         },
@@ -38590,7 +38847,7 @@
         },
         {
           "file": "content/hero-skill-bindings.ts",
-          "line": 150,
+          "line": 151,
           "function": "<module>",
           "form": "literal"
         },
@@ -38620,13 +38877,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 118,
+          "line": 122,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 31,
+          "line": 34,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -38760,7 +39017,7 @@
         },
         {
           "file": "content/hero-skill-bindings.ts",
-          "line": 151,
+          "line": 152,
           "function": "<module>",
           "form": "literal"
         },
@@ -38790,13 +39047,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 118,
+          "line": 122,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 31,
+          "line": 34,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -38967,13 +39224,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 126,
+          "line": 130,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 55,
+          "line": 58,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -39085,13 +39342,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 126,
+          "line": 130,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 55,
+          "line": 58,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -39215,7 +39472,7 @@
         },
         {
           "file": "content/skill-kinds.ts",
-          "line": 25,
+          "line": 24,
           "function": "<module>",
           "form": "literal"
         },
@@ -39444,13 +39701,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 119,
+          "line": 123,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 34,
+          "line": 37,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -39648,13 +39905,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 119,
+          "line": 123,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 34,
+          "line": 37,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -39811,13 +40068,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 121,
+          "line": 125,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 40,
+          "line": 43,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -39946,13 +40203,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 121,
+          "line": 125,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 40,
+          "line": 43,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -40101,7 +40358,7 @@
         },
         {
           "file": "content/hero-skill-bindings.ts",
-          "line": 146,
+          "line": 147,
           "function": "<module>",
           "form": "literal"
         },
@@ -40131,13 +40388,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 116,
+          "line": 120,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 25,
+          "line": 28,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -40252,7 +40509,7 @@
         },
         {
           "file": "content/hero-skill-bindings.ts",
-          "line": 147,
+          "line": 148,
           "function": "<module>",
           "form": "literal"
         },
@@ -40282,13 +40539,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 116,
+          "line": 120,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 25,
+          "line": 28,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -40436,13 +40693,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 125,
+          "line": 129,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 52,
+          "line": 55,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -40606,13 +40863,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 125,
+          "line": 129,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 52,
+          "line": 55,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -40788,7 +41045,7 @@
         },
         {
           "file": "content/skill-kinds.ts",
-          "line": 15,
+          "line": 14,
           "function": "<module>",
           "form": "literal"
         },
@@ -40824,13 +41081,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 122,
+          "line": 126,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 43,
+          "line": 46,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -40967,13 +41224,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 122,
+          "line": 126,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 43,
+          "line": 46,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -41147,13 +41404,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 123,
+          "line": 127,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 46,
+          "line": 49,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -41344,13 +41601,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 124,
+          "line": 128,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 49,
+          "line": 52,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -41500,13 +41757,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 121,
+          "line": 125,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 40,
+          "line": 43,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -41666,13 +41923,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 121,
+          "line": 125,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 40,
+          "line": 43,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -41815,13 +42072,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 122,
+          "line": 126,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 43,
+          "line": 46,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -41949,13 +42206,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 122,
+          "line": 126,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 43,
+          "line": 46,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -42091,13 +42348,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 126,
+          "line": 130,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 55,
+          "line": 58,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -42203,7 +42460,7 @@
         },
         {
           "file": "content/skill-kinds.ts",
-          "line": 14,
+          "line": 13,
           "function": "<module>",
           "form": "literal"
         },
@@ -42239,13 +42496,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 126,
+          "line": 130,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 55,
+          "line": 58,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -42363,13 +42620,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 113,
+          "line": 117,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 16,
+          "line": 19,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -42521,13 +42778,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 113,
+          "line": 117,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 16,
+          "line": 19,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -42661,13 +42918,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 113,
+          "line": 117,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 16,
+          "line": 19,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -42785,13 +43042,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 126,
+          "line": 130,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 55,
+          "line": 58,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -42920,13 +43177,13 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 126,
+          "line": 130,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 55,
+          "line": 58,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -47072,7 +47329,7 @@
         },
         {
           "file": "content/skill-kinds.ts",
-          "line": 7,
+          "line": 6,
           "function": "<module>",
           "form": "literal"
         },
@@ -48623,7 +48880,7 @@
         },
         {
           "file": "content/skill-kinds.ts",
-          "line": 10,
+          "line": 9,
           "function": "<module>",
           "form": "literal"
         },
@@ -54560,7 +54817,7 @@
         },
         {
           "file": "content/skill-kinds.ts",
-          "line": 11,
+          "line": 10,
           "function": "<module>",
           "form": "literal"
         },
@@ -55413,7 +55670,7 @@
         },
         {
           "file": "content/skill-kinds.ts",
-          "line": 13,
+          "line": 12,
           "function": "<module>",
           "form": "literal"
         },
@@ -57195,13 +57452,13 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 96,
+          "line": 97,
           "function": "resolveEffect",
           "form": "literal"
         },
         {
           "file": "engine/effects.ts",
-          "line": 96,
+          "line": 97,
           "function": "resolveEffect",
           "form": "resolved-data-binding"
         },
@@ -57260,7 +57517,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 94,
+          "line": 95,
           "function": "resolveEffect"
         },
         {
@@ -57319,7 +57576,7 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 97,
+          "line": 98,
           "target": "engine/identity.ts",
           "function": "fall",
           "precision": "resolved-native-host-call"
@@ -57349,14 +57606,14 @@
         },
         {
           "file": "engine/effects.ts",
-          "line": 95,
+          "line": 96,
           "target": "g.fate",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/effects.ts",
-          "line": 96,
+          "line": 97,
           "target": "g.stack",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -60711,7 +60968,7 @@
         },
         {
           "file": "content/skill-kinds.ts",
-          "line": 8,
+          "line": 7,
           "function": "<module>",
           "form": "literal"
         },
@@ -64876,7 +65133,7 @@
         },
         {
           "file": "content/skill-kinds.ts",
-          "line": 12,
+          "line": 11,
           "function": "<module>",
           "form": "literal"
         },
@@ -67730,7 +67987,7 @@
         },
         {
           "file": "content/skill-kinds.ts",
-          "line": 9,
+          "line": 8,
           "function": "<module>",
           "form": "literal"
         },
@@ -67763,12 +68020,6 @@
           "line": 25,
           "function": "<module>",
           "form": "resolved-data-binding"
-        },
-        {
-          "file": "engine/abilities/pilot-contract.ts",
-          "line": 12,
-          "function": "<module>",
-          "form": "literal"
         },
         {
           "file": "engine/generated.ts",
@@ -70700,11 +70951,6 @@
         "stateWriteCandidates": 0
       },
       {
-        "key": "msgs-13676-classic/sk-13704",
-        "hostCalls": 4,
-        "stateWriteCandidates": 0
-      },
-      {
         "key": "msgs-1541-classic/sk-1539",
         "hostCalls": 0,
         "stateWriteCandidates": 0
@@ -70962,7 +71208,7 @@
       },
       {
         "file": "engine/abilities/pilot-contract.ts",
-        "line": 28,
+        "line": 9,
         "expression": "skill.key"
       },
       {
@@ -71106,6 +71352,11 @@
         "expression": "a.key"
       },
       {
+        "file": "engine/atomic/refunds.ts",
+        "line": 18,
+        "expression": "a.key"
+      },
+      {
         "file": "engine/atomic/reserves.ts",
         "line": 32,
         "expression": "a.key"
@@ -71162,8 +71413,8 @@
     "content/hero-catalog.ts": "476665fde899f9af11a24e1664fbdf4e1ab6d49133980e0183557557ffce055d",
     "content/hero-compositions.ts": "09584508e3f11c0a9a5924b83ff241943bfda4335342d0d00a577bf62a9ced3f",
     "content/hero-pilot.ts": "9fd5d6cfcf26a739da154d0447de1d7c03758b9e738c246e01094a3bc53c50c9",
-    "content/hero-skill-bindings.ts": "7fc21bf38d25eb312ee3df61c26c1a06c007c9d9971266f5ddeb54bbdea48381",
-    "content/identity-pool.ts": "5a7251e3a25ee64ceb758df61c30b50ec5f56afb9f8b0926c1c2cad05b33955e",
+    "content/hero-skill-bindings.ts": "60b4958497814331e1255cfa0e800a1f81eb56c4cd01b452ef77110bb13ec521",
+    "content/identity-pool.ts": "f9d7c416be77a36c090df8c2e0f0c2b8500b051be1e15bf0293599b1e6524426",
     "content/legacy-stock-pack.ts": "ca549cba19f1f6e93344c0a5ef84a98a4548cda20a12e540cf2eabf930ff9cc5",
     "content/phase-hooks.ts": "2e45486e29bf8a7c0554467e988d6ded2d089570a3f8c69f00fd531bf3dad16d",
     "content/selected.ts": "0c67c522b27670f9d1614674750b060e92e997fa23e95c329a47de6acf195860",
@@ -71180,13 +71431,14 @@
     "content/skill-history.ts": "0febd454dd282738466bd07424f5fb6d9428f06759604e82b6852f6a391c39c5",
     "content/skill-intercepts.ts": "87585e146045ace5e5ed5fd70f5b3a750e781ccd7f2d0f7ff91bc0fae6690ed0",
     "content/skill-judgments.ts": "c2073bc6f525ebab9450533ebda37b422dc0bff917b6fa96db0beb0431e1d6d8",
-    "content/skill-kinds.ts": "f15f94d7949fa28dd2425f8a2af72639ce4cf04a58283000d3c8a2b4b1372b41",
+    "content/skill-kinds.ts": "d24e0587b225b14e7219cb434178ed2683d4d1c243dd7f4db50623a3784a7f83",
     "content/skill-library.ts": "7e6062825eb827471818bce8a3aa85864c9a505460f53eae91a5b13b11f1b534",
     "content/skill-offers.ts": "651d7111a62b8dceab37b822479a238cd789c7003bbef1c7a8994d11e0266c95",
     "content/skill-phase-costs.ts": "3aa7ae5900302f4b0e8a88020ef5a2266a628ad85a5897361191c7112db88f34",
     "content/skill-progress.ts": "04455054e9eb38d55b1183a7e5813e3bccedef1e6971e90fbd86d912ff9cee05",
     "content/skill-queries.ts": "2cb29d27db070ad7bdf8ef4055c3b2b3769572db200976e38c37fbd669f5ce98",
     "content/skill-reactions.ts": "ddf972772241b8bbbb78a3da1f8c9c1490e6b11652f9d042d162d632bacdf8bd",
+    "content/skill-refunds.ts": "62583af414dc60ca1d5b4842f8b35ff3da36887858ec1fdb7c023869629af1b7",
     "content/skill-reserves.ts": "7552204465a8cbdafcf047b0abad40611df51ec50ba55f7b93e89b58e695d84e",
     "content/skill-sequences.ts": "3075ffd3c9b24609c9fddd1d8a2e4abd3ee136992f641f5b1b005a8d0a66528c",
     "content/skill-sets.ts": "51c2988a3ab46642da9284ad74a56a8c59bb4a0932ff056b1a6a42c102916a66",
@@ -71207,7 +71459,7 @@
     "engine/abilities/counsel.ts": "461ca4f78d3fd17214328f8db0edd3374617cace2293a3d20d5860d779cace3a",
     "engine/abilities/defiance.ts": "c660c87c9b5fdadfaa34cebf2a0c8a1aca1dcd1baf6f21a1a8298b22e290c7d4",
     "engine/abilities/deposits.ts": "8f1030d3104f9318d3a6ea1173ab8d3400aad424316df41a34effd9c0d45230c",
-    "engine/abilities/discard-budget.ts": "4d517daf3c21b1527a51382e92d1e7fd0a00f9bfba920467c27b3a654982d953",
+    "engine/abilities/discard-budget.ts": "be69769b0e737f11f8144b8bd54c941499b8b01bb369ee499f5d0520d0b552a1",
     "engine/abilities/economy.ts": "2b4e24421f6db4771a1245633860ddaec1e489e1f09b75a1d52cae88c4ae8636",
     "engine/abilities/endurance-check.ts": "83560ace3c59af7424197b573dce3c8c64e5a00a675e69a83bb4ff3027125d9a",
     "engine/abilities/endurance.ts": "94d75a7e450c341a62b07de4144667c343a5911f9534365bd256edcbdd810d25",
@@ -71229,10 +71481,9 @@
     "engine/abilities/patterns.ts": "2ce852524beb0fbb66469033036c8bbadf17be2b2d6c6480390750a956ff28b7",
     "engine/abilities/payment.ts": "a1fd704ef99fc258563376045f9a5c4ddf736662677122701ba3a0030404fed0",
     "engine/abilities/pile-search.ts": "731981d6bcf1f4a552e91fce0b40b18966d28a3523bfd458f256b7e12765127d",
-    "engine/abilities/pilot-contract.ts": "ee80306dffaa236a4aa667748886d7771e3a16aacf77b6dcc997813be4529339",
+    "engine/abilities/pilot-contract.ts": "4ad217bcff607e2fe45cfa86ee3720d9db1dfef3a3af3ad8f3bd7420fb8d0152",
     "engine/abilities/private-compare.ts": "c52405ee480b0f62c4f18eaba56eaf0cdfc0c191f329a7359a783d05040c7ec9",
     "engine/abilities/provisions.ts": "7152e69911df6a711d89952aa8aa5664e73b6d8e4c9c2e9f9362bafcd1c8141c",
-    "engine/abilities/qing-closing.ts": "87805fa276785ffe3680d8af016a775ecfc625f71af4f95feeb17cefefaccaa8",
     "engine/abilities/rage-check.ts": "fbf44f9d00da74ff315b921bb77caed1e621042dad842db56a5533e75eb9c128",
     "engine/abilities/rage.ts": "db6d85021549fc31e30871997321fe3834ae07e96c12f6254c3b91eeba488c76",
     "engine/abilities/reactions.ts": "96f0832ea715cf7854123457efd9d5e1710471bfa3ad42739dd74b39080a88cd",
@@ -71292,7 +71543,9 @@
     "engine/atomic/record-check.ts": "8776218dcd8e0e5077b1dd79c1f468e22f33de9b16a000513389adeea0db80a0",
     "engine/atomic/record-wire.ts": "0b27cfe890434fb32cb73a1f123fa56d77dcfd0724c373bcf0e0389672f94f4b",
     "engine/atomic/records.ts": "daaca7603a7a59f8361b6ce48ff0fdcb31c370cd7cce2510b33dac1445904bf9",
-    "engine/atomic/registry.ts": "6e3d487ecbbe5a76b3696358d346014ce886242ea4b7226a2b90bff1e8689471",
+    "engine/atomic/refund-check.ts": "d44820d07d0b90f01e94219951762c169e13dcf91b126df763bc4b195e8e4d09",
+    "engine/atomic/refunds.ts": "07023a105e409f4ffb26b27fc988c9af06e98141576ae5e4a7ea6a9e85d834ec",
+    "engine/atomic/registry.ts": "3814c2ef7658891834d1d2c1c71484dae1a68c628f892714152e4a2f08017817",
     "engine/atomic/reserve-check.ts": "f24ca60adcec9c3b722e3b065cc238f8a5775afe1eacd3b78db786f00f95e092",
     "engine/atomic/reserves.ts": "03e40276dd28a608e92bfe3d6194e3c3f7b567c5db259cf0b6d97a4281490362",
     "engine/atomic/sequence-check.ts": "6101aca587956d22bbaf387adf871c527902060eda226c403ccc804bbfcec1f8",
@@ -71322,8 +71575,8 @@
     "engine/contest/verdict.ts": "7a5bd63d3418d47f8017524443fc641ebf4264837064a18902dff9501ab8e2fc",
     "engine/conversions.ts": "b4e405695c195ab0a1b2722d062d7b1dafdc8f134fc9cb37a93698265b4c99af",
     "engine/damage.ts": "028bc5cf8842a31dc7979d12c3b8175d970e67fb290490d0d5d413a8a9b7c483",
-    "engine/effects.ts": "9a23282ee76167b42f345b170e43eec9881118606d074be55b1c8a5c31646d5c",
-    "engine/game.ts": "ca124dbd6c97a4fcd39e4c7433123bd1c7a625ea718c7e92101c81f4e276a682",
+    "engine/effects.ts": "6f4302f79fe6f57a01faf8d76127e4618c2c8130b269e4da7d6302cea26f21a2",
+    "engine/game.ts": "e80568cc6aa8471880ed27003e763d41f8bc016f733adbb6edf543e8ef272bb7",
     "engine/generated.ts": "92f45ebce4e6eb657cbc8f9a58aaea777969089c187a7e74ef7ce133431a254e",
     "engine/health.ts": "20660a6454a68d338d2a2e82364a131387eb67b518abee603c69ba46cfb53fc6",
     "engine/hero-admission.ts": "196b0111fbd1f3522914474b5ed51be5b3a5bbf7dd2fa12bc793aaa34d73f867",
@@ -71334,11 +71587,11 @@
     "engine/intent.ts": "a0308107bf0d7b4c864a10e4b875cda3648a13d18580af27dfa9313412c9b269",
     "engine/invariants.ts": "fb41fe99d97c2359506f467d2d7afa85f35a37cffcae97c3fa452320837149a5",
     "engine/judge.ts": "771c7c6f78151520aaa34d8eaf0bc5af7ddd089cc420e6a22790078a32828c1b",
-    "engine/kernel.ts": "c775e332cf013a9cd4a9ef51b0c643bb4d19875005b1a294c878231abef53bcf",
+    "engine/kernel.ts": "a66b0b8d5014746e9a47f8ac79f3d9ec0ef07cba775514fcfcf397f2bcad99e6",
     "engine/ledger.ts": "c60aa4ddaf616941f0209ce0895de05e09bc2954fec64ba887522d43c02684ea",
     "engine/legacy-stock-save.ts": "291f5edcf7300fa15a6c94f9d5f5c52b8b28591dea446249792ad6debe8bdfea",
     "engine/match.ts": "afdc55893b1c80c049cf7510117ff89bb2dd72628674debe717598735f0f1648",
-    "engine/model.ts": "084a7a6568d7f190ac9c340e8cfe9b5b714ff25d4fa72e23d299f9a23d9fe9f4",
+    "engine/model.ts": "d0a024301a316c84211e090410320724c136b459640043736e2c17d91a620c6b",
     "engine/movement.ts": "016fb9bfb34e4108df236ab6a77fd562b05f4975e0ccee7b697bff68dafe9b75",
     "engine/phase-hooks.ts": "4cceaf602ea1055adf8dc5bd0ba2155da88894003988714a44ac70bc45cfb47e",
     "engine/responses.ts": "df8023373f288da40d44bcb6c95af3335944c93d5b01b8019c68aa1010972ff3",
@@ -71352,7 +71605,7 @@
     "engine/schedule.ts": "aa6b6351af86cf9579af5b3e6783ab8b85de6b1daaa45c5520d2baf71939efd6",
     "engine/skill-dsl/actions.ts": "82dc376dc3d576d507b2258bdc09653696b8a94dc4293e2f7286c00cfdec177f",
     "engine/skill-dsl/admission.ts": "a6f7a5ea5b61188d1ca55b80e1457bc71fac3f1662cbf565122599a5d76bd3eb",
-    "engine/skill-dsl/catalog.ts": "5b2e25be8f2acb5f6027cad8e6132ebce059daafaca793480c21ef5303954de3",
+    "engine/skill-dsl/catalog.ts": "a22ba0465f77ddbd53336ec974c3809a9eefc666906c59af6ac812558cde74fb",
     "engine/skill-dsl/challenge-book.ts": "fc7cdb62a6bce4e1db531609b2567bcbd58275818257d030b787c069843d4f50",
     "engine/skill-dsl/challenges.ts": "433d128dd097e6a7fb76fa745c7dda0b7b6cd98580ff9812c9e3fc7279d58a4e",
     "engine/skill-dsl/claim-book.ts": "c4ec29ece11d637d03f72d925af8dacde975716f1fee27248863e8a335151e29",
@@ -71374,7 +71627,7 @@
     "engine/skill-dsl/gift-book.ts": "4ad5cfb5b91046cba602ed6592f36d4ac3feb7433a19c95a099eed0aa6a6ee59",
     "engine/skill-dsl/gifts.ts": "055b46d3e21898aead05be0f24166796216b77a6f1c368a3b9eed2a5658d0bd7",
     "engine/skill-dsl/history.ts": "553d923908f809d1a24faec1c5133d8767d816097f53447d8e262d27ccdf3d85",
-    "engine/skill-dsl/installed.ts": "a7fbfba3a2029adb91fef8b60daa82bcdd035eff4d3f584e8bab39d61130cea4",
+    "engine/skill-dsl/installed.ts": "f8129fba690861a9018b7dd8ece9cdb9d10cbb0850d17e187d53f66934ffd773",
     "engine/skill-dsl/intercept-book.ts": "ac06b8f2dcf66f258711a94df5a86b2ab530b21bdca4acc4810c1cadb9da521c",
     "engine/skill-dsl/intercepts.ts": "6a5a66cf44efc0b2104761f8b61c6e6052337cd9bd67570a8c759f40ff88f631",
     "engine/skill-dsl/judgment-book.ts": "c44c1f6eca5952142e113e098babfe04431b83367d3cead85dbe5d95cadf5522",
@@ -71392,6 +71645,8 @@
     "engine/skill-dsl/reactions.ts": "3bd8f000d20b3fb979653aaed278fa05defad5e18b7e7a37f47d62d6449b540d",
     "engine/skill-dsl/record-book.ts": "cde56d0d4ef537f1a951bd77f7321f1b528364a7ff047c70e1278d24989179b2",
     "engine/skill-dsl/records.ts": "8e02160f21382941881493099233e2e4f0be6be4f3d0739c316c63dc8258616d",
+    "engine/skill-dsl/refund-book.ts": "6554d62e687378595ef9f83157f1844c3fa3b8913e8cbf4843f6fc39dd8058e9",
+    "engine/skill-dsl/refunds.ts": "36860072a57e8192053667fe0b9ed90c498da5ff1a98b6ae67c114a20be1bee6",
     "engine/skill-dsl/reserve-book.ts": "873fd8a88f71b72048cb2ffd17d5237e7af84312d87c1c5dc8b66c8810d4bf82",
     "engine/skill-dsl/reserves.ts": "c83489626c890a9de29397e04cd4d8f2f90e16dc308d7c21cf19b94d1ffe54a0",
     "engine/skill-dsl/sequence-book.ts": "e93fb081001331535099965d0f1664f3187310c34c89e7d418cade45c37084d9",

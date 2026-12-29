@@ -1,13 +1,14 @@
 {
   "schema": 2,
   "node": "v24.22.3",
-  "sourceSha256": "9905c90554b4861451d8d6bce9ff9c4f9ab225d0ebc5419615793d51b90f1413",
-  "sourceFiles": 273,
-  "scope": "79 legacy five-seat selections; six original 4–8 seat factory/opening layouts; one exact registered 27-candidate native composition with both qualified owners selected",
+  "sourceSha256": "bd35c2da92b142933c63ef63bcc0ff889b9c42f2abd91ba9be56585ef2847cd5",
+  "sourceFiles": 277,
+  "scope": "79 legacy five-seat selections; six original 4–8 seat factory/opening layouts; one exact registered 27-candidate historical composition with both qualified owners selected",
   "doesNotEstablish": [
-    "all native skills migrated to DSL",
-    "arbitrary multi-native composition",
-    "full formal refinement"
+    "all host paths formalized",
+    "arbitrary lineup behavior",
+    "full formal refinement",
+    "textual equivalence to source materials"
   ],
   "summary": {
     "versions": 79,
@@ -16,8 +17,8 @@
     "submittedMoves": 17571,
     "coldRestores": 158,
     "negativeControls": 719,
-    "executableDslSkills": 132,
-    "completeDslHeroes": 78,
+    "executableDslSkills": 133,
+    "completeDslHeroes": 79,
     "legacyLayoutOpenings": 30,
     "legacyLayoutColdRestores": 30,
     "compositionGames": 12,

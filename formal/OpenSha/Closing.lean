@@ -1,3 +1,4 @@
+import OpenSha.RefundBook
 import OpenSha.Intent
 
 namespace OpenSha.Closing
@@ -103,61 +104,82 @@ def LegacyRequired (s t : Frame) (c : Command) : Prop :=
     ((s.turn < t.turn || s.phase < 3) && stage t && ready t && t.actor == t.owner &&
       t.count == (donors t).length + 1))) = true
 
--- A single printed Qingjian pilot is the only authorized return owner.
-def qOwner (s : Frame) : Option Nat := (List.range s.people.length).find? fun i =>
-  (s.people[i]?).any fun p => p.general == "msgs-13676-classic" && p.life == 0 && !s.pilot.silenced.contains i
+-- A subscription is identified by the installed program, the live
+-- holder and the effective skills at this decision boundary.
+def grantFor (s : Frame) : Option (Nat × Refund.Program) :=
+  s.people.zipIdx.findSome? fun (p,i) => do
+    let a ← Refund.forOwner p.general
+    guard (p.life == 0 && Intent.has s i p a.key)
+    return (i,a)
 
-def qStage (s : Frame) : Prop := 0 < s.qing.card
-instance (s : Frame) : Decidable (qStage s) := by unfold qStage; infer_instance
+def bonusDraw (s : Frame) :=
+  (Refund.lookup s.refund.program).any Refund.draws
 
-def qFields (s : Frame) : Bool :=
-  s.qing.eligible == (s.turn != 0 && (qOwner s).isSome && !s.qing.used.contains s.owner) &&
-  (s.round != 0 || s.qing.used.isEmpty) &&
-  (s.people.filter (fun p => p.general == "msgs-13676-classic")).length <= 1 &&
-  s.qing.used.all (· < s.people.length) && s.qing.used.length == s.qing.used.eraseDups.length &&
-  (s.qing.card == 0 || (s.prompt == 2 && s.phase == 4 && !s.keji && s.count == 2 && s.qing.initial == 1 &&
-    s.qing.eligible && qOwner s == some s.actor && s.discard.contains (s.qing.card-1)))
+def refundStage (s : Frame) : Prop := 0 < s.refund.card
+instance (s : Frame) : Decidable (refundStage s) := by unfold refundStage; infer_instance
 
-def qMoves (s t : Frame) : Bool :=
-  let card := s.qing.card - 1
+def refundFields (s : Frame) : Bool :=
+  let w := s.refund
+  let owners := s.people.filter fun p => (Refund.forOwner p.general).isSome
+  let sub := grantFor s
+  let needs := sub.any fun (i,a) => Refund.eligible a i s.owner
+  let available := sub.any fun (i,a) => s.turn != 0 && Refund.available a i s.owner w.used
+  w.program == (sub.map (·.2.id)).getD 0 && w.owner == (sub.map (·.1+1)).getD 0 &&
+  owners.length ≤ 1 && w.eligible == available && w.anchor ≤ s.revision+1 &&
+  ((s.round != 0 && !owners.isEmpty) || w.used.isEmpty) &&
+  w.used.all (· < s.people.length) && decide w.used.Nodup &&
+  if w.card > 0 then
+    w.anchor > 0 && s.prompt == 2 && s.phase == 4 && !s.keji && s.count == 2 &&
+    w.initial == 1 && w.eligible && w.owner == s.actor+1 && s.discard.contains (w.card-1)
+  else if s.prompt == 4 && needs then
+    w.initial ≥ s.count && w.anchor > 0 && w.initial - s.count == s.revision+1 - w.anchor
+  else w.initial == 0 && w.anchor == 0
+
+def refundMoves (s t : Frame) : Bool :=
+  let card := s.refund.card - 1
   let draws := t.transfers.filter fun m => m.src == 0 && m.dst == 3+4*s.actor
-  let available := !s.draw.isEmpty || !(s.discard.erase card).isEmpty
+  let available := bonusDraw s && (!s.draw.isEmpty || !(s.discard.erase card).isEmpty)
   t.transfers.head? == some ⟨card,1,3+4*s.owner,false⟩ &&
   draws.length == (if available then 1 else 0) &&
-  t.transfers.tail.all (fun m => !m.bottom && ((m.src == 1 && m.dst == 0) || (m.src == 0 && m.dst == 3+4*s.actor))) &&
+  t.transfers.tail.all (fun m => !m.bottom && bonusDraw s && ((m.src == 1 && m.dst == 0) || (m.src == 0 && m.dst == 3+4*s.actor))) &&
   (s.people[s.owner]?).any (fun p =>
      t.activeHand == p.hand ++ [card] ++ (if s.owner == s.actor then draws.map Routing.Move.id else []))
 
-def qOpen (s t : Frame) (c : Command) : Prop :=
-  s.prompt = 4 ∧ c.kind = 5 ∧ s.count = 1 ∧ s.qing.initial = 1 ∧ s.qing.eligible = true ∧
-  t.turn = s.turn ∧ t.owner = s.owner ∧ t.qing.eligible = true ∧ t.qing.initial = 1 ∧
-  t.qing.card = c.costs.headD 162 + 1 ∧ t.prompt = 2 ∧ t.phase = 4 ∧
+def refundOpen (s t : Frame) (c : Command) : Prop :=
+  s.prompt = 4 ∧ c.kind = 5 ∧ s.count = 1 ∧ s.refund.initial = 1 ∧ s.refund.eligible = true ∧
+  t.turn = s.turn ∧ t.owner = s.owner ∧ t.refund.eligible = true ∧ t.refund.initial = 1 ∧
+  t.refund.card = c.costs.headD 162 + 1 ∧ t.prompt = 2 ∧ t.phase = 4 ∧
   t.transfers = [⟨c.costs.headD 162,3+4*s.owner,1,false⟩] ∧
-  ((t.people[s.owner]?).map Person.hand).getD [] = s.activeHand.erase (c.costs.headD 162)
+  ((t.people[s.owner]?).map Person.hand).getD [] = s.activeHand.erase (c.costs.headD 162) ∧
+  t.refund.program = s.refund.program ∧ t.refund.owner = s.refund.owner ∧ t.refund.anchor = s.refund.anchor
 
-def qAnswer (s t : Frame) (c : Command) : Prop :=
-  s.qing.eligible = true ∧ s.prompt = 2 ∧ s.phase = 4 ∧ c.kind = 0 ∧ t.qing.card = 0 ∧
+def refundAnswer (s t : Frame) (c : Command) : Prop :=
+  s.refund.eligible = true ∧ s.prompt = 2 ∧ s.phase = 4 ∧ c.kind = 0 ∧ t.refund.card = 0 ∧
   (if c.choice = 0 then t.turn = s.turn ∧ t.owner = s.owner ∧ t.actor = s.owner ∧ t.phase = 4 ∧ t.prompt = 4 ∧
-    t.qing.eligible = false ∧ t.count = 1 + (if s.owner = s.actor ∧ (!s.draw.isEmpty || !(s.discard.erase (s.qing.card-1)).isEmpty) = true then 1 else 0) ∧
-    qMoves s t = true
+    t.refund.eligible = false ∧ t.count = 1 + (if s.owner = s.actor ∧ (bonusDraw s && (!s.draw.isEmpty || !(s.discard.erase (s.refund.card-1)).isEmpty)) = true then 1 else 0) ∧
+    refundMoves s t = true
    else c.choice = 1 ∧ Past s.turn t)
 
-def qLedger (s t : Frame) (c : Command) : Prop :=
-  if s.round = t.round then t.qing.used = (if qStage s ∧ c.choice = 0 then s.qing.used ++ [s.owner] else s.qing.used)
-  else t.qing.used = []
+def refundLedger (s t : Frame) (c : Command) : Prop :=
+  if s.round = t.round then t.refund.used = (if refundStage s ∧ c.choice = 0 then s.refund.used ++ [s.owner] else s.refund.used)
+  else t.refund.used = []
 
-def qInitial (s t : Frame) : Prop :=
-  t.qing.eligible = true → t.prompt = 4 →
-  t.qing.initial = (if s.prompt = 4 ∧ s.turn = t.turn then s.qing.initial else t.count)
+def refundInitial (s t : Frame) : Prop :=
+  (t.refund.eligible = true → t.prompt = 4 →
+    t.refund.initial = (if s.prompt = 4 ∧ s.turn = t.turn then s.refund.initial else t.count)) ∧
+  (t.prompt = 4 → t.refund.anchor ≠ 0 →
+    if s.prompt = 4 ∧ s.turn = t.turn then
+      t.refund.initial = s.refund.initial ∧ t.refund.anchor = s.refund.anchor
+    else t.refund.initial = t.count ∧ t.refund.anchor = t.revision+1)
 
-def qStable (s t : Frame) (c : Command) : Prop :=
-  (c.kind = 4 ∨ s.keji = true ∨ s.prompt = 4 ∨ stage s = true) → ¬ Past s.turn t → t.qing.eligible = s.qing.eligible
+def refundStable (s t : Frame) (c : Command) : Prop :=
+  (c.kind = 4 ∨ s.keji = true ∨ s.prompt = 4 ∨ stage s = true) → ¬ Past s.turn t → t.refund.eligible = s.refund.eligible
 
 def Required (s t : Frame) (c : Command) : Prop :=
-  qFields s = true ∧ qFields t = true ∧ qLedger s t c ∧ qInitial s t ∧
-  if qStage s then qAnswer s t c
-  else if qStage t then qOpen s t c
-  else LegacyRequired s t c ∧ qStable s t c ∧ ¬ (s.prompt = 4 ∧ s.count = 1 ∧ s.qing.initial = 1 ∧ s.qing.eligible = true)
+  refundFields s = true ∧ refundFields t = true ∧ refundLedger s t c ∧ refundInitial s t ∧
+  if refundStage s then refundAnswer s t c
+  else if refundStage t then refundOpen s t c
+  else LegacyRequired s t c ∧ refundStable s t c ∧ ¬ (s.prompt = 4 ∧ s.count = 1 ∧ s.refund.initial = 1 ∧ s.refund.eligible = true)
 
 /-- An active attack, including a converted slash, prevents using 克己
 for the rest of this play phase. -/
@@ -168,13 +190,73 @@ def Remembers (s t : Frame) (c : Command) :=
 
 instance (s t : Frame) (c : Command) : Decidable (LegacyRequired s t c) := by
   unfold LegacyRequired Offered Answered Past Ask Force; infer_instance
-instance (s t : Frame) (c : Command) : Decidable (qOpen s t c) := by unfold qOpen; infer_instance
-instance (s t : Frame) (c : Command) : Decidable (qAnswer s t c) := by unfold qAnswer Past; infer_instance
-instance (s t : Frame) (c : Command) : Decidable (qLedger s t c) := by unfold qLedger; infer_instance
-instance (s t : Frame) : Decidable (qInitial s t) := by unfold qInitial; infer_instance
-instance (s t : Frame) (c : Command) : Decidable (qStable s t c) := by unfold qStable Past; infer_instance
+instance (s t : Frame) (c : Command) : Decidable (refundOpen s t c) := by unfold refundOpen; infer_instance
+instance (s t : Frame) (c : Command) : Decidable (refundAnswer s t c) := by unfold refundAnswer Past; infer_instance
+instance (s t : Frame) (c : Command) : Decidable (refundLedger s t c) := by unfold refundLedger; infer_instance
+instance (s t : Frame) : Decidable (refundInitial s t) := by unfold refundInitial; infer_instance
+instance (s t : Frame) (c : Command) : Decidable (refundStable s t c) := by unfold refundStable Past; infer_instance
 instance (s t : Frame) (c : Command) : Decidable (Required s t c) := by unfold Required; infer_instance
 instance (s t : Frame) (c : Command) : Decidable (Remembers s t c) := by
   unfold Remembers; infer_instance
 
 end OpenSha.Closing
+
+namespace OpenSha.Refund
+theorem exact_return {s t : Frame} (h : Closing.refundMoves s t) :
+    t.transfers.head? = some ⟨s.refund.card-1,1,3+4*s.owner,false⟩ := by
+  simp only [Closing.refundMoves,Bool.and_eq_true,beq_iff_eq] at h
+  exact h.1.1.1
+
+theorem batch_identity {s t : Frame} {c : Command} (h : Closing.refundOpen s t c) :
+    s.count = 1 ∧ s.refund.initial = 1 ∧ t.refund.program = s.refund.program ∧
+      t.refund.owner = s.refund.owner ∧ t.refund.anchor = s.refund.anchor := by
+  obtain ⟨_,_,one,initial,_,_,_,_,_,_,_,_,_,_,same⟩ := h
+  exact ⟨one,initial,same⟩
+
+theorem live_grant {s : Frame} (valid : Closing.refundFields s) (asked : Closing.refundStage s) :
+    ∃ a : Program, Closing.grantFor s = some (s.actor,a) ∧ s.refund.program = a.id ∧
+      s.refund.owner = s.actor+1 ∧ available a s.actor s.owner s.refund.used = true ∧
+      s.refund.initial = 1 ∧ s.refund.card-1 ∈ s.discard := by
+  unfold Closing.refundStage at asked
+  cases sub : Closing.grantFor s with
+  | none =>
+    simp [Closing.refundFields,sub,asked] at valid
+    have zero := valid.1.1.1.1.1.1.1.2
+    have positive := valid.2.1.2
+    omega
+  | some pair =>
+    rcases pair with ⟨i,a⟩
+    simp only [Closing.refundFields,sub,asked,if_true,Option.map_some,Option.getD_some,
+      Option.any_some,Bool.and_eq_true,beq_iff_eq,List.contains_eq_mem] at valid
+    obtain ⟨⟨⟨⟨⟨⟨⟨⟨id,owner⟩,_⟩,allowed⟩,_⟩,_⟩,_⟩,_⟩,⟨⟨⟨⟨_,initial⟩,eligible⟩,actor⟩,card⟩⟩ := valid
+    have hi : i = s.actor := Nat.add_right_cancel (owner.symm.trans actor)
+    subst i
+    rw [eligible] at allowed
+    have paid := allowed.symm
+    simp only [Bool.and_eq_true] at paid
+    exact ⟨a,rfl,id,actor,paid.2,initial,of_decide_eq_true card⟩
+
+theorem accepted_return {s t : Frame} {c : Command} (step : Closing.Required s t c)
+    (asked : Closing.refundStage s) (yes : c.choice = 0) (same : s.round = t.round) :
+    t.transfers.head? = some ⟨s.refund.card-1,1,3+4*s.owner,false⟩ ∧
+    t.refund.used = s.refund.used ++ [s.owner] ∧ t.refund.eligible = false ∧
+    t.refund.card = 0 ∧ t.owner = s.owner ∧ t.prompt = 4 := by
+  obtain ⟨_,_,credit,_,answer⟩ := step
+  rw [if_pos asked] at answer
+  unfold Closing.refundAnswer at answer
+  rw [if_pos yes] at answer
+  obtain ⟨_,_,_,_,cleared,_,actor,_,_,prompt,disabled,_,moves⟩ := answer
+  simp [Closing.refundLedger,same,asked,yes] at credit
+  exact ⟨exact_return moves,credit,disabled,cleared,actor,prompt⟩
+
+theorem decline_free {s t : Frame} {c : Command} (step : Closing.Required s t c)
+    (asked : Closing.refundStage s) (no : c.choice ≠ 0) :
+    t.refund.used = (if s.round = t.round then s.refund.used else []) ∧ Closing.Past s.turn t := by
+  obtain ⟨_,_,credit,_,answer⟩ := step
+  rw [if_pos asked] at answer
+  unfold Closing.refundAnswer at answer
+  rw [if_neg no] at answer
+  refine ⟨?_,answer.2.2.2.2.2.2⟩
+  unfold Closing.refundLedger at credit
+  split <;> simp_all only [if_true,if_false,and_false,not_false_eq_true]
+end OpenSha.Refund

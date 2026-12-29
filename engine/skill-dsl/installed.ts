@@ -100,3 +100,7 @@ export const stockPrograms=compileStocks(skillStocks);
 import {skillCounters} from "../../content/skill-counters.ts";
 import {compileCounters} from "./counters.ts";
 export const counterPrograms=compileCounters(skillCounters);
+
+import {skillRefunds} from "../../content/skill-refunds.ts";
+import {compileRefunds} from "./refunds.ts";
+export const refundPrograms=compileRefunds(skillRefunds);

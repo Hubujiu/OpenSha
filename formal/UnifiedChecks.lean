@@ -1,3 +1,4 @@
+import OpenSha.RefundBook
 import OpenSha.CounterReplay
 import OpenSha.StockReplay
 import OpenSha.DelayReplay
@@ -119,6 +120,20 @@ def rejected : Json := Json.mkObj [("accepted", toJson false)]
 def process (json : Json) : Except String Json := do
   let domain ← json.getObjValAs? String "domain"
   match domain with
+  | "refund" =>
+    let some a := Refund.lookup (← json.getObjValAs? Nat "id") | return rejected
+    let i ← json.getObjValAs? Nat "owner"
+    let j ← json.getObjValAs? Nat "recipient"
+    let used ← json.getObjValAs? (List Nat) "used"
+    let stock ← json.getObjValAs? Bool "stock"
+    return accepted (Json.arr #[toJson (Refund.eligible a i j),toJson (Refund.available a i j used),
+      toJson (Refund.owed a (i == j) stock),toJson (Refund.draws a)])
+  | "refundBatch" =>
+    let some a := Refund.lookup (← json.getObjValAs? Nat "id") | return rejected
+    let initial ← json.getObjValAs? Nat "initial"
+    let paid ← json.getObjValAs? Nat "paid"
+    let debt ← json.getObjValAs? Nat "debt"
+    return accepted (toJson (Refund.complete a initial paid debt))
   | "counterMenu" =>
     let some a := Counter.lookup (← json.getObjValAs? Nat "id") | return rejected
     let owner ← json.getObjValAs? Nat "owner"

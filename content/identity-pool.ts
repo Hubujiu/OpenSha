@@ -1,7 +1,6 @@
 import type { General, Scenario } from "../engine/cards.ts";
 import type { Pack } from "../engine/ruleset/language.ts";
 import { admittedProfile, productionCatalog } from "../engine/skill-dsl/catalog.ts";
-import { heroSkillBindings } from "./hero-skill-bindings.ts";
 import { heroCatalog } from "./hero-catalog.ts";
 import { localRulePack } from "./selected.ts";
 import { readPack } from "../engine/ruleset/pack.ts";
@@ -10,11 +9,10 @@ import { readPack } from "../engine/ruleset/pack.ts";
  * draw from the same list. Old replay spellings exist only at the boundary
  * to the independently generated rule book and the old identity codecs. */
 const prefix = "identity-pool-2-5-";
-// Full DSL profiles enter the same factory as historical versions. Failure
-// to compile any claimed complete version is fatal, never a native fallback.
-const profiles = new Map(heroSkillBindings.map(({versionKey, general, executableDslComplete}) =>
-  [versionKey, executableDslComplete ? admittedProfile(productionCatalog,versionKey) :
-    Object.freeze({...general,versionKey})]));
+// The production receipt requires a successful compilation for each
+// installed version. Only its immutable profiles can enter this draft.
+const profiles = new Map(productionCatalog.heroes.map(({versionKey}) =>
+  [versionKey,admittedProfile(productionCatalog,versionKey)]));
 const ruleKeys = new Map(heroCatalog.map(({versionKey,general}) =>
   [versionKey, general.versionKey ?? general.name]));
 const bundles = new Map(heroCatalog.map(row => [row.versionKey, row.identity.rulePack]));

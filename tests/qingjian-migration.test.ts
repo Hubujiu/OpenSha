@@ -12,7 +12,7 @@ test("Qingjian migration retains exact original34 roster order, registry, isolat
   expect(pilotRoster.slice(35).map(x=>x.name)).toEqual(["msgs-4647-classic","msgs-1990-classic","msgs-12405-classic","msgs-2475-classic","msgs-2611-classic","msgs-14396-classic","msgs-2846-classic","msgs-1642-classic","msgs-3300-classic","msgs-3170-classic","msgs-14393-classic","msgs-2731-classic","msgs-1532-classic","msgs-3338-classic","msgs-3664-classic","msgs-12848-classic","msgs-1556-classic","msgs-2224-classic","msgs-3120-classic"]);
   for(const [i,key] of previous.entries()){
     const table=pilotIdentity(5,key),m=newMatch(table,1);expect(table.identity!.generals.at(-1)?.versionKey).toBe(key);
-    expect(project(m.state).qing).toEqual({used:[],initial:0,card:0,eligible:false});
+    expect(project(m.state).refund).toEqual({program:0,owner:0,anchor:0,used:[],initial:0,card:0,eligible:false});
     expect(encode(restore(table,encode(m)))).toBe(encode(m));if(i%8===7)await new Promise<void>(r=>setTimeout(r,0));
   }
 });
