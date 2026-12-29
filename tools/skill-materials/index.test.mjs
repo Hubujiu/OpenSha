@@ -820,6 +820,7 @@ test('mechanism candidates require current installed operations or an explicit l
   assert.equal(byTag('turn.extra').witnesses[0].kind,'extraTurn');
   assert.equal(byTag('turn.extra').witnesses[0].rule,undefined);
   assert.equal(byTag('resource.overflow').status,'gap');
+  assert.equal(byTag('query.population').witnesses[0].atoms[0].operation,'arrangeTop');
   assert.equal(byTag('character.removeDeputy').witnesses,undefined);
   const reject=(change,problem)=>{
     const rows=structuredClone(input.rows);
@@ -827,6 +828,8 @@ test('mechanism candidates require current installed operations or an explicit l
     assert.throws(()=>auditCapabilityLinks({...input,rows}),problem);
   };
   reject(rows=>rows.pop(),/Missing or additional/);
+  reject(rows=>rows.find(r=>r.tag==='query.population').witnesses=
+    rows.find(r=>r.tag==='card.deckOrder').witnesses,/population observation/);
   reject(rows=>rows[1]=rows[0],/duplicate mechanism/);
   reject((_,row)=>row.status='admitted',/bounded candidate/);
   reject((_,row)=>row.remaining='',/review boundary/);

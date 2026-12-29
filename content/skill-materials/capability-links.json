@@ -91,7 +91,7 @@
   {"tag":"query.factionCount","status":"gap","remaining":"固定势力筛选和单角色势力判断没有给出全场、存活、已明置或入选角色的不同势力数。"},
   {"tag":"query.factionSize","status":"gap","remaining":"现有固定势力筛选未见证大小势力比较、并列和特殊阵营。"},
   {"tag":"query.matchFaction","status":"gap","remaining":"选择固定势力的角色不能替代实时比较两人的势力，尚缺隐藏、变更和同势力判定的见证。"},
-  {"tag":"query.population","status":"gap","remaining":"遍历存活座位未给出将人数作为数值参数的规则见证。"},
+  {"tag":"query.population","status":"candidate","witnesses":[{"rule":300002,"skill":"观星","point":"prepare","capabilities":["card.arrangeTop"]}],"scope":"准备阶段未通过其他技能获得的观星按存活座位数取牌，上限五张，濒死座位仍计入。","remaining":"这里只见证牌堆查看数量，其他计算时机、特殊角色计入规则与人数公式需要独立核对。"},
   {"tag":"query.handSum","status":"gap","remaining":"比较双方手牌数与计算两人的手牌数之和不同，尚无后者的查询见证。"},
   {"tag":"query.halfDown","status":"gap","remaining":"没有找到按半数向下取整并将结果传给后续步骤的已安装规则。"},
   {"tag":"card.distributeDiscard","status":"gap","remaining":"缺少将弃牌集合按阵营逐人分配或随机分配，并记录随机状态和分配顺序的见证。"},

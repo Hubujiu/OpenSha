@@ -5,6 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {resolve} from 'node:path';
 import {atomicContract} from '../../engine/atomic/commands.ts';
 import {atomicCapabilities} from '../../engine/atomic/registry.ts';
+import {eventChoice,startEvent} from '../../engine/atomic/events.ts';
 import {vocabulary} from './evidence.mjs';
 import {verifySnapshot} from './verify.mjs';
 
@@ -117,6 +118,30 @@ function backendWitness(w,inventory,capabilities,rules,check){
   return {kind:effect.kind,producer,lowering,dispatch,atoms:[c]};
 }
 
+// A deck operation may use either a constant or the current population.
+// Probe the installed operation, including deaths and the dying state. These
+// local inputs exercise the numeric observation only, not a full legal game.
+function checkPopulation(witnesses){
+  for(const {atoms,point,rule,key} of witnesses){
+    if(point!=='prepare'||!atoms.some(a=>a.operation==='arrangeTop'&&a.reads.includes('livingSeats')))
+      throw Error('Missing population observation');
+    for(let living=1;living<=8;living++){
+      const players=Array.from({length:8},(_,seat)=>({
+        seat,life:seat>=living?'dead':seat===1?'dying':'alive',general:{skills:seat?[]:[key]},
+      }));
+      const g={players,stack:[]};
+      startEvent(g,{actor:0,id:rule});
+      const choice=g.stack.pop();
+      if(choice?.kind!=='eventChoice')throw Error('Missing population choice');
+      eventChoice(g,choice);
+      const alternatives=g.prompt?.options.map(o=>o.steps.filter(s=>s.kind==='stars'));
+      if(alternatives?.length!==2||alternatives[0].length!==1||alternatives[1].length||
+          alternatives[0][0].look!==Math.min(living,5))
+        throw Error('Incorrect population-dependent count');
+    }
+  }
+}
+
 function selections(evidence){
   if(evidence.admission!=='material-only'||evidence.reviewStatus!=='unreviewed'||
       evidence.analyzed.length+evidence.missing.length!==evidence.total)
@@ -175,6 +200,7 @@ export function auditCapabilityLinks({rows,evidence,inventory}){
       if(!backend)ruleIds.add(w.rule);
       return witness;
     });
+    if(tag==='query.population')checkPopulation(witnesses);
     if(witnesses.every(w=>!w.rule))lowering.add(tag);
     return {tag,status,scope,remaining,counts:counts[tag],witnesses};
   });
