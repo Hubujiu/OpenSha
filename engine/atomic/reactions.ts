@@ -197,7 +197,7 @@ function resolve(g:Game,p:Player,a:ReactionProgram,b:Branch,choice:Choice){
     if(card===undefined)throw Error("Missing discard choice");
     announce(g,actor,a,b[0]);
     g.stack.push(target===actor&&card!==null&&p.hand.includes(card)?atom.discard(actor,card):
-      {kind:"take",actor,target,card,obtain:false});
+      atom.take(actor,target,card,false));
   }
 }
 function offer(g:Game,p:Player,a:ReactionProgram,session:Session,choice?:Choice|null){

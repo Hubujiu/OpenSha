@@ -1,6 +1,6 @@
 import {discardRefund} from "./atomic/refunds.ts";
 import {atom} from "./atomic/commands.ts";
-import {applyDraw,applyHeal,applyLoss,applyFlag,openDamage,claimProcessing,discardOwned,announceSkill} from "./atomic/apply.ts";
+import {applyDraw,applyHeal,applyLoss,applyFlag,applyGift,applyTake,openDamage,claimProcessing,discardOwned,announceSkill} from "./atomic/apply.ts";
 import {runGift} from "./atomic/gifts.ts";
 import {runOffer} from "./atomic/offers.ts";
 import {runSet} from "./atomic/sets.ts";
@@ -64,8 +64,8 @@ import { closeRaid } from "./abilities/invasion.ts";
 import { payment } from "./abilities/payment.ts";
 import { economy } from "./abilities/economy.ts";
 import { printed } from "./abilities/filters.ts";
-import { giftTraits,resolveTrait } from "./traits.ts";
-import { stored, gear, receive, move, discard } from "./movement.ts";
+import { resolveTrait } from "./traits.ts";
+import { stored, gear, move } from "./movement.ts";
 import { damage, distress } from "./damage.ts";
 import { fall } from "./identity.ts";
 import { delayed, judgeReward, judgeResult, replaceJudge, startJudge, swapJudge, transfer } from "./judge.ts";
@@ -77,7 +77,7 @@ import { afterDamage, selectSkill, skill, stars } from "./skills.ts";
 import { applyCard, beginTarget, commit, perform, validateTarget } from "./use.ts";
 import { runFrame, recordTarget } from "./triggers.ts";
 import { defend, hit, ice, miss, silver, twin } from "./weapons.ts";
-import { detach, emit, pick, randomIndex, remove, settle, trace } from "./zones.ts";
+import { detach, emit, pick, remove, settle, trace } from "./zones.ts";
 
 type CardEffect = Exclude<Effect, { kind: "start" | "phase" | "skip" | "phaseBody" | "phaseHooks" | "resume" | "next" | "extraTurn" }>;
 export function resolveEffect(g: Game, e: CardEffect) {
@@ -229,12 +229,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "logSkill": announceSkill(g,e); break;
     case "flag": applyFlag(g,e); break;
     case "programStep": runProgram(g,e); break;
-    case "gift":
-      for (const card of e.cards) {
-        receive(g,g.players[e.target],card,detach(g,g.players[e.actor],card,card===e.cards[0]));
-      }
-      if(g.scenario.training)giftTraits(g,e.actor,e.target);
-      break;
+    case "gift": applyGift(g,e); break;
     case "store": {
       const p = g.players[e.actor], t = g.players[e.target];
       move(g,e.card,detach(g,p,e.card),stored(p.seat));
@@ -282,17 +277,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
       break;
     case "draw": applyDraw(g,e); break;
     case "heal": applyHeal(g,e); break;
-    case "take": {
-      const t = g.players[e.target];
-      if (t.life === "dead" || (e.card === null ? !t.hand.length :
-        !Object.values(t.equipment).includes(e.card) && !t.delays.some(d => d.card === e.card))) break;
-      const id = e.card ?? t.hand[randomIndex(g, t.hand.length)];
-      const src = detach(g,t,id);
-      if (e.obtain && g.players[e.actor].life !== "dead") receive(g,g.players[e.actor],id,src);
-      else discard(g,id,src);
-      emit(g, { type: "take", actor: e.actor, target: e.target, card: e.obtain ? e.card : id, obtain: e.obtain });
-      break;
-    }
+    case "take": applyTake(g,e); break;
     case "show": {
       emit(g, { type: "reveal", actor: e.actor, card: e.card });
       const suit = printed(g,g.players[e.actor],e.card).suit;

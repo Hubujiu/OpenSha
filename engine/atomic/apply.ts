@@ -6,12 +6,14 @@ import {permitted} from "./access.ts";
 import {settleJudgmentDraw,grantStatusDraw} from "./judgment-ledger.ts";
 import {settleMiss} from "./delay-ledger.ts";
 import {preventedByRange} from "../abilities/authority.ts";
-import {beforeDamageTraits} from "../traits.ts";
+import {beforeDamageTraits,giftTraits} from "../traits.ts";
 import {discard,receive,table,trash} from "../movement.ts";
 import {heal,lose} from "../damage.ts";
 import {sameKey} from "../ruleset/core.ts";
+import {canTake} from "../ruleset/permissions.ts";
+import {dispatch} from "../triggers.ts";
 import {tick} from "../schedule.ts";
-import {detach,draw,emit,remove,trace} from "../zones.ts";
+import {detach,draw,emit,randomIndex,remove,trace} from "../zones.ts";
 
 type Step<K extends AtomicStep["kind"]>=Extract<AtomicStep,{kind:K}>;
 
@@ -53,6 +55,29 @@ export function claimProcessing(g:Game,actor:Seat,card:CardId,mode:ClaimMode="ra
 // conversion the card passes through the hand without a gain window.
 export function recoverDiscard(g:Game,actor:Seat,card:CardId,mode:ClaimMode|"conversion"="race"){
   return acquire(g,actor,card,"recover",mode==="race"?"race":"required",mode!=="conversion");
+}
+
+// Voluntary selection and forced payments bind different permissions at
+// their origin. Both recheck the entire ordered debit before the first loss.
+export function applyGift(g:Game,e:Step<"gift">,window:"each"|"batch"="each"){
+  const {actor,target,cards}=e;
+  if(!permitted(g,"gift",actor,target,cards))return;
+  for(const [i,card] of cards.entries())
+    receive(g,g.players[target],card,detach(g,g.players[actor],card,i===0),window==="each");
+  if(window==="batch")dispatch(g,{point:"获得牌后",actor:target,amount:cards.length});
+  if(g.scenario.training)giftTraits(g,actor,target);
+}
+
+export function applyTake(g:Game,e:Step<"take">){
+  const {actor,target,card,obtain}=e;
+  if(!permitted(g,"take",actor,target,card,obtain)||!canTake(g,actor,target,obtain,card))return;
+  const source=g.players[target];
+  // Draw a private index only after eligibility and visibility have passed.
+  const id=card??source.hand[randomIndex(g,source.hand.length)];
+  const src=detach(g,source,id);
+  if(obtain&&g.players[actor].life!=="dead")receive(g,g.players[actor],id,src);
+  else discard(g,id,src);
+  emit(g,{type:"take",actor,target,card:obtain?card:id,obtain});
 }
 
 export function applyDraw(g:Game,e:Step<"draw">){

@@ -196,7 +196,7 @@ export function runTalent(g:Game,e:TalentJob) {
       const t=recipient(g,p);
       if(!t)break;
       const opts=offerings(g,p).map((card):Option=>({card,label:label(g,card),target:t.seat,priority:1,
-        steps:[show(actor,name),flag(name),{kind:"gift",actor,target:t.seat,cards:[card]}]}));
+        steps:[show(actor,name),flag(name),atom.gift(actor,t.seat,[card])]}));
       if(opts.length)pick(g,actor,name,[...opts,omit]);break;
     }
     default:reaction(g,e);

@@ -143,7 +143,7 @@ export function resolveReply(g: Game, q: Response, reply: Reply | null) {
       break;
     case "borrow": {
       const card = p.equipment.weapon;
-      if (card != null) g.stack.push({ kind: "take", actor: q.source, target: actor, card, obtain: true });
+      if (card != null) g.stack.push(atom.take(q.source,actor,card,true));
       break;
     }
     case "duel":

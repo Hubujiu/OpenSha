@@ -152,7 +152,7 @@ export function runSet(g:Game,e:SetStep){
       const cards=t.hand.slice();
       // Draw reactions take priority over both sides of the exchange.
       g.stack.splice(depth,0,{...pay(p.seat,a.title,cards.length,[],a.body[2][1]==="owned"),to:actor,returnId:a.id},
-        {kind:"gift",actor,target:p.seat,cards});
+        atom.gift(actor,p.seat,cards));
     }
     return;
   }

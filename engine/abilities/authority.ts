@@ -125,7 +125,7 @@ export function authority(g:Game,e:Authority){
         if(t.general?.faction!=="群" || e.used.includes(t.seat))continue;
         for(const card of p.hand)opts.push({
           label:label(g,card)+" → "+publicName(t),target:t.seat,card,priority:t.team===p.team?1:-1,
-          steps:[show(actor,name),{kind:"gift",actor,target:t.seat,cards:[card]},
+          steps:[show(actor,name),atom.gift(actor,t.seat,[card]),
             {...e,left:e.left-1,used:[...e.used,t.seat]}],
         });
       }

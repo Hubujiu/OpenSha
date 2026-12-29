@@ -1,3 +1,4 @@
+import {atom} from "../atomic/commands.ts";
 import type { Game,Option,Player,Use } from "../model.ts";
 import type { Seat } from "../cards.ts";
 import { has,publicName,seatOrder } from "../rules.ts";
@@ -52,7 +53,7 @@ export function counsel(g:Game,e:Counsel){
     case "阳":
       p.yin=true;
       g.stack.push({...wounds(actor,e.target),counsel:true},
-        {kind:"gift",actor,target:e.target,cards:[e.card]});
+        atom.gift(actor,e.target,[e.card]));
       break;
     case "赏功":{
       if(g.players[e.target].life!=="dead")break;
@@ -80,7 +81,7 @@ export function counsel(g:Game,e:Counsel){
       const end=g.stack.findLastIndex(job=>job.kind==="closeOrders");
       if(end<0)throw Error("Missing turn boundary for counsel");
       g.stack.splice(end+1,0,{...e,name:"核验"});
-      g.stack.push({kind:"gift",actor,target:e.target,cards:[e.card]});
+      g.stack.push(atom.gift(actor,e.target,[e.card]));
       break;
     }
     case "核验":{

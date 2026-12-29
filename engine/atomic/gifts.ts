@@ -1,4 +1,4 @@
-import {announceSkill,applyDraw,applyFlag,applyHeal,recoverDiscard} from "./apply.ts";
+import {announceSkill,applyDraw,applyFlag,applyHeal,applyGift,recoverDiscard} from "./apply.ts";
 import {atom} from "./commands.ts";
 import type {Action,Game,Option,Phase,Player} from "../model.ts";
 import type {GiftAction,GiftClose,GiftProgram,GiftRequest} from "../skill-dsl/gifts.ts";
@@ -9,7 +9,6 @@ import {canGift,canTake} from "../ruleset/permissions.ts";
 import {hand,receive,table} from "../movement.ts";
 import {detach,emit,pick,randomIndex} from "../zones.ts";
 import {publicName,legalActions,sameAction} from "../rules.ts";
-import {dispatch} from "../triggers.ts";
 import {commit} from "../use.ts";
 
 export type GiftMark={program:number;owner:number;id:number;target:number;turn:number;seq:number};
@@ -43,8 +42,7 @@ function deliver(g:Game,p:Player,t:Player,cards:number[],batch=false){
   const pool=giftable(g,p);
   if(p===t||p.life!=="alive"||t.life!=="alive"||!cards.length||!unique(cards)||!cards.every(i=>pool.includes(i)))
     throw Error("Expired gift material");
-  for(const [j,id] of cards.entries())receive(g,t,id,detach(g,p,id,j===0),!batch);
-  if(batch)dispatch(g,{point:"获得牌后",actor:t.seat,amount:cards.length});
+  applyGift(g,atom.gift(p.seat,t.seat,cards),batch?"batch":"each");
 }
 export function startingGifts(g:Game){
   for(const p of g.players){

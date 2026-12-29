@@ -1,3 +1,4 @@
+import {atom} from "../atomic/commands.ts";
 import type { Seat } from "../cards.ts";
 import type { Game,Option,Player,Use } from "../model.ts";
 import { has,publicName } from "../rules.ts";
@@ -77,7 +78,7 @@ export function honor(g:Game,e:Honor){
         const target=t.seat;
         const bad=t.delays.some(d=>d.card===card);
         opts.push({label:publicName(t)+" · "+label(g,card),card,target,priority:(p.team===t.team)===bad?1:-1,
-          steps:[{kind:"take",actor,target,card,obtain:false}]});
+          steps:[atom.take(actor,target,card,false)]});
       }
       if(opts.length)pick(g,actor,"清侧 · 弃置场上的牌",opts);
       break;

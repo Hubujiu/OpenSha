@@ -1,3 +1,4 @@
+import {atom} from "../atomic/commands.ts";
 import {prohibits} from "../atomic/queries.ts";
 /** Optional replacements offered before the phase clock advances.
  * Both answers resume exactly one phase. Only the paid branch skips it. */
@@ -118,7 +119,7 @@ export function maneuver(g:Game,e:Maneuver){
     case "取牌":{
       const opts:Option[]=[];
       for(const t of others(g,p))if(t.seat!==e.first && t.hand.length && canTake(g,actor,t.seat,true,null)){
-        const steps:Effect[]=[{kind:"take",actor,target:t.seat,card:null,obtain:true}];
+        const steps:Effect[]=[atom.take(actor,t.seat,null,true)];
         if(e.first==null)steps.push({...e,first:t.seat});
         opts.push(targetOption(t,steps,t.team===p.team?-1:1));
       }

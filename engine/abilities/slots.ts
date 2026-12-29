@@ -117,7 +117,7 @@ export function handleSlot(g:Game,e:SlotEffect){
         if(t===p || t.life!=="alive")continue;
         const n=g.scenario.cards[card].family==="装备"?2:1;
         opts.push({card,target,label:label(g,card)+" → "+publicName(t),priority:t.team===p.team?n:n-1,
-          steps:[show(actor,name),{kind:"gift",actor,target,cards:[card]},drawN(actor,n)]});
+          steps:[show(actor,name),atom.gift(actor,target,[card]),drawN(actor,n)]});
       }
       if(opts.length)pick(g,actor,name,[...opts,omit]);
       break;
@@ -138,7 +138,7 @@ export function handleSlot(g:Game,e:SlotEffect){
       const t=g.players[e.target];
       if(t.disabled?.includes(e.slot)){
         t.disabled=t.disabled.filter(s=>s!==e.slot);
-        g.stack.push({kind:"gift",actor,target:e.target,cards:[e.card]});
+        g.stack.push(atom.gift(actor,e.target,[e.card]));
       }else relocate(g,p,t,e.card);
       break;
     }

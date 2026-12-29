@@ -164,7 +164,7 @@ function commit(a:ActionProgram,g:Game,e:Cursor):Effect[]{
   if(a.once)steps.push(atom.flag(name));
   switch(a.cards.pay){
     case "discard":steps.push(cost(actor,name,cards));break;
-    case "give":steps.push({kind:"gift",actor,target,cards:cards.slice()});break;
+    case "give":steps.push(atom.gift(actor,target,cards));break;
     case "store":steps.push({kind:"store",actor,card:cards[0],target});break;
   }
   return [...steps,...lower(g,a,e,a.body)];

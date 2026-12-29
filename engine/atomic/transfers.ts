@@ -93,7 +93,7 @@ function runGift(g:Game,s:GiftStep){
   if(s.stage==="transfer"){
     if(!gifts(g,b,owner,target).includes(card))throw Error("Invalid gift payment");
     if(find(b,"revealCard"))g.stack.push({...s,stage:"reveal"});
-    g.stack.push({kind:"gift",actor:owner,target,cards:[card]});return;
+    g.stack.push(atom.gift(owner,target,[card]));return;
   }
   const equip=find(b,"useEquipment");
   const canUse=()=>!!equip&&g.result===null&&g.players[target]?.life==="alive"&&canEquip(g,target,card,true);

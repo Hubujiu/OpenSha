@@ -14,7 +14,7 @@ const backend = new Map(Object.entries({
 const activation = new Set(['play','action','activate','alternate','grantedAction','finishPlay']);
 const query = new Set(['querySkills','quota','modify','conversionForms','distanceCredit','rankFree']);
 const operation = new Map(Object.entries({
-  applyDraw:'draw', applyHeal:'heal', applyLoss:'loseHp|loseMaxHp', openDamage:'damage',
+  applyGift:'gift', applyTake:'take', applyDraw:'draw', applyHeal:'heal', applyLoss:'loseHp|loseMaxHp', openDamage:'damage',
   applyFlag:'flag', announceSkill:'announce', enqueueTurn:'extraTurn', writeRuleMark:'mark',
   discardOwned:'discard', debitOwned:'debit', claimProcessing:'claim', recoverDiscard:'recover',
 }));

@@ -1,3 +1,4 @@
+import {atom} from "../atomic/commands.ts";
 import { discardOwned } from "../atomic/apply.ts";
 import type { Game, Effect, Player } from "../model.ts";
 import type { Seat } from "../cards.ts";
@@ -37,7 +38,7 @@ export function payment(g:Game,e:Payment) {
     return;
   }
   g.stack.push(...e.after.slice().reverse());
-  if(t)g.stack.push({kind:"gift",actor:p.seat,target:t.seat,cards:e.cards});
+  if(t)g.stack.push(atom.gift(p.seat,t.seat,e.cards));
   else for(const card of e.cards){
     discardOwned(g,p.seat,card,card===e.cards[0]);
   }

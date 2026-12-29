@@ -1,3 +1,4 @@
+import {atom} from "../atomic/commands.ts";
 import { noteFruit } from "./tokens.ts";
 import type { Seat } from "../cards.ts";
 import type { Effect,Game,Option,Phase,Player } from "../model.ts";
@@ -95,7 +96,7 @@ export function provision(g:Game,e:Provision){
       const pool=equipment?equipped(t):owned(t);
       if(!pool.length)break;
       for(const card of pool)opts.push({label:label(g,card),card,steps:[
-        equipment?discardOne(target,card):{kind:"gift",actor:target,target:actor,cards:[card]}]});
+        equipment?discardOne(target,card):atom.gift(target,actor,[card])]});
       pick(g,target,equipment?"飞军 · 弃置装备":"飞军 · 交给"+publicName(p),opts);
       break;
     }

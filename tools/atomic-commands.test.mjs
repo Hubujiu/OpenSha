@@ -5,12 +5,12 @@ import {createGame} from "../engine/game.ts";
 import {checkState} from "../engine/invariants.ts";
 import {resolveEffect} from "../engine/effects.ts";
 import {cost,payment} from "../engine/abilities/payment.ts";
-import {deck,table,hand,trash,processCard} from "../engine/movement.ts";
+import {deck,table,hand,gear,trash,processCard} from "../engine/movement.ts";
 import {readPack} from "../engine/ruleset/pack.ts";
 import {snapshot} from "../engine/ruleset/core.ts";
 import {atom,atomicContract} from "../engine/atomic/commands.ts";
 import {authorizeAtom} from "../engine/atomic/access.ts";
-import {claimProcessing,discardOwned,debitOwned,recoverDiscard,enqueueTurn,writeRuleMark} from "../engine/atomic/apply.ts";
+import {applyGift,claimProcessing,discardOwned,debitOwned,recoverDiscard,enqueueTurn,writeRuleMark} from "../engine/atomic/apply.ts";
 import {bindOperation,lowerIntent,lowerOperation} from "../engine/atomic/lower.ts";
 
 const scenario=identity(5);
@@ -34,6 +34,8 @@ test("every common command has a typed result and a registered contract",()=>{
     [["extraTurn",2],"extraTurn",{kind:"extraTurn",target:2}],
     [["discard",2,3],"payCards",{kind:"discard",actor:2,card:3}],
     [["claim",2,3],"claim",{kind:"gain",actor:2,card:3}],
+    [["gift",2,3,[4,5]],"giftCards",{kind:"gift",actor:2,target:3,cards:[4,5]}],
+    [["take",2,3,null,true],"take",{kind:"take",actor:2,target:3,card:null,obtain:true}],
     [["flag","已使用"],"usageFlag",{kind:"flag",name:"已使用"}],
     [["announce",1,"标题"],"announce",{kind:"logSkill",actor:1,name:"标题"}],
     [["mark",key,91],"mark",{kind:"mark",key}],
@@ -76,6 +78,8 @@ test("host evidence is closed, mutually exclusive and copied",()=>{
     ["damage",1,2,1,"fire",true,["strike",1,[1,1],true,true]],
     ["damage",1,2,1,"fire",true,["strike",1,[1,-1],true,true]],
     ["announce",0,"标题",{...origin,run:()=>{}}],["signal",key,event,""],
+    ["gift",0,1,[]],["gift",0,1,[3,3]],["gift",1,1,[1]],["gift",0,2,[1,-1]],
+    ["take",0,0,null,true],["take",0,1,1,"yes"],["take",0,1,-1,false],
   ])assert.throws(()=>lowerIntent(invalid));
 });
 
@@ -204,4 +208,57 @@ test("phase debits, ordinary payments, silent moves and discard recovery preserv
   unchanged(g,()=>claimProcessing(g,1,phase,"required"),/Expired reserved/);
   unchanged(g,()=>discardOwned(g,1,phase,true,"discard"),/authority/);
   assert.equal(g.turn.compulsory,1);
+});
+
+test("gift preflight protects the full price and preserves individual and bundled notices",()=>{
+  for(const window of ["each","batch"]){
+    const g=initial(),p=g.players[1],t=g.players[2];
+    resolveEffect(g,atom.draw(1,2));
+    resolveEffect(g,atom.draw(2,1));
+    g.turn.number=1;
+    g.rules=readPack(JSON.stringify({version:1,rules:[{id:501,point:"获得牌后",bindTo:"actor",
+      order:{layer:0,priority:0,later:false},requireAll:[],replace:null,body:"skip"}],
+      labels:[{id:501,title:"获得",description:""}]}));
+    const [one,two]=p.hand,other=t.hand[0];
+    unchanged(g,()=>applyGift(g,atom.gift(1,2,[one,other]),window),/authority/);
+    unchanged(g,()=>applyGift(g,{kind:"gift",actor:1,target:2,cards:[one,one]},window),/authority/);
+    const order=[two,one],gift=atom.gift(1,2,order);
+    order.reverse();
+    const start=g.transfers.length;
+    applyGift(g,gift,window);
+    assert.deepEqual(t.hand,[other,two,one]);
+    assert.deepEqual(g.transfers.slice(start),[two,one].map(id=>({id,src:hand(1),dst:hand(2),bottom:false})));
+    assert.deepEqual(g.stack.filter(e=>e.kind==="bus"&&e.frame.op==="open").map(e=>e.frame.event.amount),
+      window==="each"?[1,1]:[2]);
+    unchanged(g,()=>applyGift(g,gift,window),/authority/);
+  }
+});
+
+test("takes distinguish blind hands from public ids and reject stale or forbidden picks before sampling",()=>{
+  const g=initial(),p=g.players[1],t=g.players[2];
+  const id=g.drawPile.find(i=>scenario.cards[i].effect.slot==="weapon");
+  g.drawPile.splice(g.drawPile.indexOf(id),1);t.equipment.weapon=id;
+  resolveEffect(g,atom.draw(2,3));
+  const privateId=t.hand[0],original=g.rng;
+  unchanged(g,()=>resolveEffect(g,atom.take(1,2,privateId,true)));
+  unchanged(g,()=>resolveEffect(g,atom.take(1,2,scenario.cards.length,true)),/authority/);
+  const pack=g.rules;
+  g.rules=readPack(JSON.stringify({version:1,rules:[{id:502,point:"@canGain",bindTo:"target",
+    order:{layer:0,priority:0,later:false},requireAll:[],replace:{fix:{n:0}},body:"skip"}],
+    labels:[{id:502,title:"禁止获得",description:""}]}));
+  unchanged(g,()=>resolveEffect(g,atom.take(1,2,null,true)));
+  unchanged(g,()=>resolveEffect(g,atom.take(1,2,id,true)));
+  g.rules=pack;
+  resolveEffect(g,atom.take(1,2,id,true));
+  assert.equal(g.rng,original);
+  assert.deepEqual(g.transfers.at(-1),{id,src:gear(2),dst:hand(1),bottom:false});
+  assert.equal(g.events.at(-1).card,id);
+  unchanged(g,()=>resolveEffect(g,atom.take(1,2,id,true)));
+  resolveEffect(g,atom.take(1,2,null,true));
+  assert.notEqual(g.rng,original);
+  assert.equal(g.events.at(-1).card,null);
+  assert.equal(p.hand.length,2);
+  resolveEffect(g,atom.take(1,2,null,false));
+  assert.equal(g.events.at(-1).card,g.discardPile.at(-1));
+  checkState(g);
 });

@@ -306,7 +306,7 @@ function useGrant(g:Game,p:Player,a:Threshold,e:Extract<FieldStep,{stage:"grant"
     const strike=t.hand.length>p.hand.length;
     cue(g,actor,a,strike?op[3][3]:op[2],true);
     if(strike)g.stack.push(atom.damage(actor,target,op[3][2],"normal",false));
-  }else g.stack.push({kind:"take",actor,target,card:e.discard!,obtain:false});
+  }else g.stack.push(atom.take(actor,target,e.discard!,false));
 }
 
 export function runField(g:Game,e:FieldStep){

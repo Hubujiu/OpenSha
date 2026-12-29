@@ -196,7 +196,7 @@ function lower(g:Game,a:CompiledEvent,ctx:EventContext,body:EventBody,b:Binding=
         const seats=op[1]==="seats"?b.seats!:[seat(op[1])];
         const card=op[2]==="randomHand"?null:b.selected;
         if(card===undefined)throw Error("Unbound zone");
-        for(const target of seats)result.push({kind:"take",actor,target,card,obtain:op[3]==="obtain"});
+        for(const target of seats)result.push(atom.take(actor,target,card,op[3]==="obtain"));
         break;
       }
       case "pay":
@@ -336,7 +336,7 @@ export function eventGifts(g:Game,e:Extract<EventEffect,{kind:"eventGifts"}>){
     const {card,target}=e.offer;
     if(!pairs.some(x=>x.card===card&&x.target===target))throw Error("Expired distribution");
     const next={...e,given:given+1,offer:undefined};
-    g.stack.push(next,{kind:"gift",actor,target,cards:[card]},announcement(a,actor,op[4]));
+    g.stack.push(next,atom.gift(actor,target,[card]),announcement(a,actor,op[4]));
     return;
   }
   if(!pairs.length)return;

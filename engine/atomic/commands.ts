@@ -85,6 +85,16 @@ export const atom=Object.freeze({
   claim(actor:Seat,card:CardId):Step<"gain">{
     return {kind:"gain",actor:nat(actor),card:nat(card)};
   },
+  gift(actor:Seat,target:Seat,cards:readonly CardId[]):Step<"gift">{
+    if(!Array.isArray(cards)||!cards.length||new Set(cards).size!==cards.length||actor===target)
+      throw Error("Invalid gift selection");
+    return {kind:"gift",actor:nat(actor),target:nat(target),cards:Array.from(cards,nat)};
+  },
+  take(actor:Seat,target:Seat,card:CardId|null,obtain:boolean):Step<"take">{
+    if(typeof obtain!=="boolean"||(actor===target&&card===null&&obtain))
+      throw Error("Invalid take selection");
+    return {kind:"take",actor:nat(actor),target:nat(target),card:card===null?null:nat(card),obtain};
+  },
   flag(value:string):Step<"flag">{
     return {kind:"flag",name:name(value)};
   },
@@ -122,7 +132,7 @@ export type AtomicStep=Exclude<AtomicResult,{kind:"mark"|"signal"}>;
 // needs the current judgement event, checked in lowerOperation.
 const operations={
   draw:"draw",heal:"heal",damage:"damage",loseHp:"loseHp",loseMaxHp:"loseMaxHp",
-  extraTurn:"extraTurn",discard:"payCards",claim:"claim",flag:"usageFlag",
+  extraTurn:"extraTurn",discard:"payCards",claim:"claim",gift:"giftCards",take:"take",flag:"usageFlag",
   announce:"announce",mark:"mark",signal:"signal",
 } as const satisfies Record<AtomicName,Capability["operation"]>;
 const registry=new Map(atomicCapabilities.map(c=>[c.operation,c]));

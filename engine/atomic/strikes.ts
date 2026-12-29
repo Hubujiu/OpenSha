@@ -1,4 +1,4 @@
-import {announceSkill,applyDraw} from "./apply.ts";
+import {announceSkill,applyDraw,applyTake} from "./apply.ts";
 import {atom} from "./commands.ts";
 import type {Suit} from "../cards.ts";
 import type {Game,Use} from "../model.ts";
@@ -9,7 +9,6 @@ import {label} from "../abilities/jobs.ts";
 import {deck,processCard} from "../movement.ts";
 import {def,emit,pick,settle,takeTop} from "../zones.ts";
 import {zoneSelections} from "../use.ts";
-import {resolveEffect} from "../effects.ts";
 import {strikeById,strikeFor,permittedTarget,resolvePlan,revealCount,matchBonus,refused} from "../skill-dsl/strike-book.ts";
 import type {Contest,Marks,StrikeProgram} from "../skill-dsl/strikes.ts";
 
@@ -172,7 +171,7 @@ export function resolveStrikeChoice(g:Game,e:StrikeChoice){
   if(e.stage==="obtain"){
     if(!w.reward||e.actor!==s.owner||!opaqueMenu(g,s).includes(e.card))throw Error("Expired obtain choice");
     delete s.pending;
-    return resolveEffect(g,{kind:"take",actor:s.owner,target:w.target,card:e.card,obtain:true});
+    return applyTake(g,atom.take(s.owner,w.target,e.card,true));
   }
   if(w.reward||!a.plans[e.plan]||e.actor!==(w.plan==null?s.owner:w.target))throw Error("Expired sealed plan");
   if(w.plan!=null)return counterPlan(g,a,s,e.plan);

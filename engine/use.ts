@@ -246,7 +246,7 @@ export function validateTarget(g: Game, use: Use) {
 
 export function zoneOptions(g: Game, actor: Seat, target: Seat, obtain: boolean, includeDelays = true): Option[] {
   return zoneSelections(g,actor,target,obtain,includeDelays).map(({card,label,priority})=>({
-    label,priority,steps:[{kind:"take",actor,target,card,obtain}],
+    label,priority,steps:[atom.take(actor,target,card,obtain)],
   }));
 }
 

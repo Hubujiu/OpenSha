@@ -239,7 +239,7 @@ function trade(g:Game,e:Extract<ContestEffect,{kind:"trade"}>) {
     const cards=[...returns,card];
     const priority=["闪","桃","无懈可击"].includes(g.scenario.cards[card].name)?-1:1;
     options.push({label:g.scenario.cards[card].name,card,priority,
-      steps:cards.length<Math.min(taken,owner.hand.length)?[{...e,returns:cards}]:[{kind:"gift",actor,target,cards}]});
+      steps:cards.length<Math.min(taken,owner.hand.length)?[{...e,returns:cards}]:[atom.gift(actor,target,cards)]});
   }
   if(options.length)pick(g,actor,"强易 · 交还 "+(returns.length+1)+"/"+taken,options);
 }
@@ -353,7 +353,7 @@ export function contestEffect(g:Game,e:ContestEffect) {
     }
     case "supply":{
       const options:Option[]=p.hand.filter(id=>canGift(g,actor,id)).map(card=>({label:g.scenario.cards[card].name,card,priority:1,
-        steps:[atom.flag("协力"),atom.announce(actor,"协力"),{kind:"gift",actor,target:e.target,cards:[card]}]}));
+        steps:[atom.flag("协力"),atom.announce(actor,"协力"),atom.gift(actor,e.target,[card])]}));
       pick(g,actor,"协力 · 交给"+nameOf(g,e.target),[...options,skip]);
       break;
     }

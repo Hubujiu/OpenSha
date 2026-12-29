@@ -1,3 +1,4 @@
+import {atom} from "../atomic/commands.ts";
 import type { Game,Player } from "../model.ts";
 import type { Seat } from "../cards.ts";
 import { seatOrder } from "../rules.ts";
@@ -34,8 +35,7 @@ export function tribute(g:Game,e:Tribute){
     const t=g.players[e.target];
     if(t.life!=="alive")return;
     const ids=available(g,actor,t,e.first);
-    if(ids.length)g.stack.push({kind:"take",actor,target:t.seat,obtain:true,
-      card:ids.length===1?ids[0]:ids[randomIndex(g,ids.length)]});
+    if(ids.length)g.stack.push(atom.take(actor,t.seat,ids.length===1?ids[0]:ids[randomIndex(g,ids.length)],true));
     return;
   }
   const targets=seatOrder(g,g.turn.seat).filter(i=>i!==actor && g.players[i].life==="alive");

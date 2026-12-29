@@ -361,7 +361,7 @@ export function runReserve(g:Game,e:ReserveStep){
       p.yin=true;
       applyFlag(g,atom.flag(a.key));
       announce(g,actor,a,0);
-      g.stack.push({...atom.damage(actor,e.target,a.give[3],"normal",false),reserveCredit:a.id},{kind:"gift",actor,target:e.target,cards:[e.card]});
+      g.stack.push({...atom.damage(actor,e.target,a.give[3],"normal",false),reserveCredit:a.id},atom.gift(actor,e.target,[e.card]));
       break;
     case "death":{
       if(!credit(a.id,e.credit,g.players[e.target].life==="dead"))break;
@@ -392,7 +392,7 @@ export function runReserve(g:Game,e:ReserveStep){
       p.yin=false;
       announce(g,actor,a,2);
       p.pledges=[...p.pledges??[],{card:e.card,receiver:e.target,turn:g.turn.number,lost:false}];
-      g.stack.push({kind:"gift",actor,target:e.target,cards:[e.card]});
+      g.stack.push(atom.gift(actor,e.target,[e.card]));
       break;
     case "retain":
       if(!e.lost&&e.turn===g.turn.number&&g.players[e.receiver].life==="alive"&&
