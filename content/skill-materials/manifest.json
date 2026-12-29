@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "source": "biligame-msgs",
-  "fetchedAt": "2026-12-28T23:40:05.948Z",
+  "fetchedAt": "2026-12-29T00:00:06.476Z",
   "indexSource": {
     "site": "biligame-msgs",
     "pageId": 93,
@@ -55,16 +55,16 @@
     "unresolvedGenerals": 0,
     "referencePages": 5,
     "referencesWithSkills": 1,
-    "referenceVariants": 5,
-    "linkedVariants": 2,
-    "skillPagesFetched": 1350,
-    "skillPagesParsed": 1343,
-    "ruleBearingPages": 1190,
-    "excludedSkillPages": 136,
+    "referenceVariants": 6,
+    "linkedVariants": 5,
+    "skillPagesFetched": 1400,
+    "skillPagesParsed": 1394,
+    "ruleBearingPages": 1238,
+    "excludedSkillPages": 139,
     "ancillaryPages": 17,
-    "inheritedVariants": 175,
-    "skillVariants": 1999,
-    "generalsWithSkills": 647
+    "inheritedVariants": 184,
+    "skillVariants": 2085,
+    "generalsWithSkills": 654
   },
   "ancillaryPages": [
     {
@@ -2208,53 +2208,95 @@
       "generalIds": [
         "biligame-msgs:general:16701"
       ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16341,
+        "title": "吸星",
+        "revisionId": 36424,
+        "revisionTimestamp": "2026-02-06T12:44:30Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%90%B8%E6%98%9F",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36424"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16332"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16370,
+        "title": "先庇",
+        "revisionId": 43242,
+        "revisionTimestamp": "2026-12-25T08:06:25Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%85%88%E5%BA%87",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43242"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16393"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16557,
+        "title": "武圣/缘关羽",
+        "revisionId": 38944,
+        "revisionTimestamp": "2026-06-11T03:50:33Z",
+        "url": "https://wiki.biligame.com/msgs/%E6%AD%A6%E5%9C%A3/%E7%BC%98%E5%85%B3%E7%BE%BD",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=38944"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16556"
+      ]
     }
   ],
   "capabilityCounts": {
-    "card.draw": 671,
-    "card.move": 682,
-    "card.discard": 642,
-    "card.viewAs": 180,
-    "card.use": 783,
-    "card.respond": 211,
-    "card.reveal": 144,
+    "card.draw": 683,
+    "card.move": 707,
+    "card.discard": 664,
+    "card.viewAs": 192,
+    "card.use": 841,
+    "card.respond": 247,
+    "card.reveal": 149,
     "card.inspect": 72,
-    "card.deckOrder": 94,
-    "card.search": 137,
-    "card.classify": 22,
-    "health.damage": 625,
-    "health.lose": 167,
-    "health.recover": 175,
+    "card.deckOrder": 96,
+    "card.search": 139,
+    "card.classify": 25,
+    "health.damage": 645,
+    "health.lose": 171,
+    "health.recover": 185,
     "health.max": 136,
-    "mark.write": 329,
-    "skill.acquire": 167,
+    "mark.write": 344,
+    "skill.acquire": 171,
     "skill.disable": 73,
-    "rule.modify": 271,
-    "usage.limit": 678,
-    "phase.control": 126,
+    "rule.modify": 300,
+    "usage.limit": 708,
+    "phase.control": 134,
     "turn.interrupt": 1,
     "turn.extra": 40,
-    "event.cancel": 118,
-    "event.replace": 105,
-    "choice.request": 1592,
-    "choice.simultaneous": 20,
-    "response.delegate": 28,
-    "judgement.resolve": 125,
+    "event.cancel": 123,
+    "event.replace": 107,
+    "choice.request": 1663,
+    "choice.simultaneous": 24,
+    "response.delegate": 37,
+    "judgement.resolve": 128,
     "judgement.replace": 4,
-    "contest.pindian": 51,
-    "status.chain": 49,
+    "contest.pindian": 57,
+    "status.chain": 50,
     "status.turnOver": 51,
-    "relation.distance": 290,
+    "relation.distance": 307,
     "relation.seat": 10,
     "character.transform": 2,
     "mission.state": 82,
-    "history.query": 130,
-    "equipment.slot": 19,
+    "history.query": 134,
+    "equipment.slot": 20,
     "card.remove": 8,
-    "card.relabel": 19,
-    "query.handLimit": 84,
+    "card.relabel": 21,
+    "query.handLimit": 93,
     "query.wounded": 1,
-    "skill.virtual": 25,
+    "skill.virtual": 27,
     "card.introduce": 23,
     "equipment.virtual": 7,
     "skill.modify": 6,
@@ -2279,19 +2321,13 @@
     "target.excludePrevious": 1,
     "phase.skipOverlap": 1,
     "choice.optionSubset": 1,
-    "response.forbid": 42,
+    "response.forbid": 43,
     "faction.change": 9
   },
   "issues": [
     {
       "stage": "fetch:分类:技能",
       "message": "Awaiting acquisition checkpoint"
-    },
-    {
-      "stage": "skill-parse",
-      "pageId": 13464,
-      "title": "“五灵”标记",
-      "message": "Unknown skill owner “五灵”标记: “五灵”标记"
     },
     {
       "stage": "skill-parse",
@@ -2366,16 +2402,6 @@
     },
     {
       "stage": "general-coverage",
-      "generalId": "biligame-msgs:general:13459",
-      "message": "No skill material found"
-    },
-    {
-      "stage": "general-coverage",
-      "generalId": "biligame-msgs:general:13510",
-      "message": "No skill material found"
-    },
-    {
-      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:13511",
       "message": "No skill material found"
     },
@@ -2386,22 +2412,12 @@
     },
     {
       "stage": "general-coverage",
-      "generalId": "biligame-msgs:general:14859",
-      "message": "No skill material found"
-    },
-    {
-      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:1490",
       "message": "No skill material found"
     },
     {
       "stage": "general-coverage",
       "generalId": "biligame-msgs:general:1492",
-      "message": "No skill material found"
-    },
-    {
-      "stage": "general-coverage",
-      "generalId": "biligame-msgs:general:15202",
       "message": "No skill material found"
     },
     {
@@ -2451,11 +2467,6 @@
     },
     {
       "stage": "general-coverage",
-      "generalId": "biligame-msgs:general:2078",
-      "message": "No skill material found"
-    },
-    {
-      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:2224",
       "message": "No skill material found"
     },
@@ -2466,17 +2477,7 @@
     },
     {
       "stage": "general-coverage",
-      "generalId": "biligame-msgs:general:244",
-      "message": "No skill material found"
-    },
-    {
-      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:2463",
-      "message": "No skill material found"
-    },
-    {
-      "stage": "general-coverage",
-      "generalId": "biligame-msgs:general:2590",
       "message": "No skill material found"
     },
     {
@@ -2593,12 +2594,12 @@
       "bytes": 504038
     },
     "skills.json": {
-      "sha256": "33d370334721959a260adbaea21cdf546dce9f69820a0a92ed4ac013aad2cc68",
-      "bytes": 3385548
+      "sha256": "ae8daab13dad398b2dbb233263427c1675fe7a03cad13a51ab81fdfed0eee78c",
+      "bytes": 3531391
     },
     "evidence.json": {
-      "sha256": "ceb7086541be04377d45c3d7c98baa0b41e5e912744dfe02f4addcb625a24f7d",
-      "bytes": 1430380
+      "sha256": "23f51670f3b870fed7a41900cec064bc94c9ceca3fc080c5ce075137960c29a7",
+      "bytes": 1491880
     }
   }
 }

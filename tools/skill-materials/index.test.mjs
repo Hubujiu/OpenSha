@@ -453,3 +453,18 @@ test('linked marker material requires its declared label, primary skill and inde
   assert.throws(()=>checkLinkedRules([clone,parent]),/evidence/);
   assert.throws(()=>checkLinkedRules([row,row,parent]),/evidence/);
 });
+
+test('a directly cited marker keeps every historical slot and cannot duplicate the current slot',async()=>{
+  const skills=JSON.parse(await readFile(new URL('../../content/skill-materials/skills.json',import.meta.url),'utf8'));
+  const rows=skills.filter(s=>s.source.pageId===13464),primary=skills.find(s=>s.source.pageId===13463&&s.version==='经典'&&!s.historical);
+  assert.equal(rows.length,3);
+  assert.equal(checkLinkedRules(rows,[primary]),3);
+  assert.deepEqual(rows.map(r=>r.historical??'').sort(),['','测试服2版','测试服原版']);
+  assert.equal(rows.every(r=>r.ownerLink.reference.pageId===r.source.pageId&&r.ownerLink.reference.revisionId===25661),true);
+  for(const row of rows){
+    const others=rows.filter(s=>s!==row);
+    assert.throws(()=>checkLinkedRules(others,[primary]),/Incomplete linked histories/);
+    assert.throws(()=>checkLinkedRules([...others,others[0]],[primary]),/Incorrect linked rule/);
+    assert.throws(()=>checkLinkedRules([...others,{...row,ruleFingerprint:others[0].ruleFingerprint}],[primary]),/Incorrect linked rule/);
+  }
+});

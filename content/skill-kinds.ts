@@ -1,6 +1,6 @@
 // Independently reviewed printed kinds for the installed identity pool.
-// The two existing catalog classifications without a pinned skill revision
-// remain explicit until their rule pages are reconciled.
+// The remaining classification without a pinned skill revision
+// remains explicit until the source page is reconciled.
 export const retainedSkills=[
   ["msgs-3120-classic/sk-3121",3121,null,"锁定技"],
   ["msgs-3120-classic/sk-3122",3122,43499,"觉醒技"],
@@ -10,7 +10,8 @@ export const retainedSkills=[
   ["奇才",372,6704,"锁定技"],
   ["救援",3495,26602,"锁定技"],
   ["谦逊",563,43433,"锁定技"],
-  ["无双",null,null,"锁定技"],
+  ["无双",2079,39350,"锁定技"],
+  ["msgs-3956-classic/sk-3963",3963,26231,"锁定技"],
   ["msgs-2762-classic/sk-2773",2773,19287,"锁定技"],
   ["msgs-3004-classic/sk-3642",3642,35882,"觉醒技"],
   ["msgs-2468-classic/sk-2470",2470,29236,"觉醒技"],

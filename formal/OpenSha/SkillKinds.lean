@@ -13,6 +13,7 @@ def compulsory : List String := [
   "救援",
   "谦逊",
   "无双",
+  "msgs-3956-classic/sk-3963",
   "msgs-2762-classic/sk-2773",
   "msgs-3004-classic/sk-3642",
   "msgs-2468-classic/sk-2470",

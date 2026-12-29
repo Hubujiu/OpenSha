@@ -1,3 +1,5 @@
+import {heroCatalog} from "../content/hero-catalog.ts";
+import {publicSkills} from "../engine/abilities/loadout.ts";
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {bindReactions,compileReactions,reactionOperations} from "../engine/skill-dsl/reactions.ts";
@@ -109,5 +111,32 @@ test("final judgement keeps other hands opaque, and a consumed damage point cann
   assert.deepEqual(perspective(t,(t.prompt.actor+1)%5).prompt.options,[]);
   for(const [seat,code] of w.menu){
     if(seat!==t.prompt.actor+1&&code)assert(!t.players[seat-1].hand.includes(code-1));
+  }
+});
+
+test("先辅 keeps the bound damage and healing reactions while 筹策 is suppressed",()=>{
+  const general=heroCatalog.find(h=>h.versionKey==="msgs-3956-classic").general;
+  const [,,judge]=general.skills;
+  for(const cause of [{pressure:true},{mountedSilence:true}])for(const type of ["damage","heal"]){
+    const owner={seat:0,general,hp:2,maxHp:3,life:"alive",...cause};
+    assert.deepEqual(publicSkills(owner),["msgs-3956-classic/sk-3963"]);
+    assert(!publicSkills(owner).includes(judge));
+    const target={type,actor:1,amount:2,turn:4,seq:9,source:null};
+    const self={...target,type:"damage",actor:0,seq:10};
+    const g={scenario:{identity:{}},result:null,turn:{number:4,flags:[]},players:[owner],
+      sequence:10,events:[target,self],stack:[],relations:[{id:1200002,actor:0,target:1}],prompt:null};
+    const copy={kind:"reaction",id:1200002,actor:0,stage:"mirror",event:target};
+    runReaction(g,copy);runReaction(g,copy);
+    assert.equal(g.stack.length,1);
+    const e=g.stack[0];
+    assert.deepEqual([e.kind,e.actor??e.target,e.amount??e.damage],[type,0,2]);
+    assert.equal(g.events.at(-1).origin.skillId,"sk-3963");
+    runReaction(g,{kind:"reaction",id:1200003,actor:0,stage:"point",event:self});
+    assert.equal(g.prompt,null);
+    assert.equal(g.stack.length,1);
+    owner.silenced=true;
+    g.turn.flags=[];
+    runReaction(g,copy);
+    assert.equal(g.stack.length,1);
   }
 });

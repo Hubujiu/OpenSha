@@ -13,6 +13,10 @@ const reviewed=[
     owner:'周群',general:[3899,41762],parent:[3902,43304,'天算',
       '8f8a41d80d6c3fc22eff84e24d2b238020188bf22bb7e866add4b9d0dc1509c2'],
     variants:[['','bc33932aef539586f6d3954db03d53d76a788132ab0a0f27424d775d8d03fc09']]},
+  {page:13464,revision:25661,title:'“五灵”标记',label:'“五灵”标记',reference:[13464,25661],
+    owner:'神华佗',general:[13459,37636],parent:[13463,40282,'五灵',
+      '0562b63e6ecd9069bdef799dfe347f87c685c6868fb190d067721343e5dd8422'],
+    variants:[['','cc87877b5f7eef40873fba9dea9ae219a40ce782bd134e6451518459f4d6ea15'],['测试服原版','2c458a002ba8860a567fc5155d6c3035da73a57478e138cc0fa98e580aacde44'],['测试服2版','2026bcf83e118df4a5c4016f175439e85f28b6dbbdc7869f08bd987b5469d484']]},
 ];
 
 export const linkedPage=id=>reviewed.some(row=>row.page===id);
