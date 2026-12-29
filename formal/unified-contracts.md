@@ -260,6 +260,14 @@ The comparison covers 192 clause selections, all 1,364 combinations of
 zero to four card families and one reply, 384 inspection inputs, 1,944
 card eligibility checks and both end-phase settlement clauses.
 
+A compulsory answer carries the selected attack through the target
+choice. Both sides recompute every discardable card, including equipment.
+The locked attack must agree with the program window and clear on exit.
+A family mismatch allows only a card from an unspent family. A decline
+selects the program's operations for healing, flipping and drawing.
+`rules offers` checks every alternative index against the original
+transition. The six programs retain their full-match and prefix tests.
+
 `Distribution.lean` checks ordinary deck moves and reshuffles in each
 recorded interval. Its suffix theorem covers the unvisited seats after
 interruption. Later turn draws cannot certify an earlier declined offer.

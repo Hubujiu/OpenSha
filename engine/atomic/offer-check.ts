@@ -1,50 +1,20 @@
-import {paymentMenu,paymentStep} from "./offer-payment.ts";
+import {paymentMenu,paymentPool,paymentStep} from "./offer-payment.ts";
 import {discardRoute,paidPrefix,orderedDraws} from "./physical-cost.ts";
 import {distribution} from "./distribution.ts";
-import type {Game,Effect} from "../model.ts";
+import {actionEvidence,confirm,face,launch,same,seat} from "./offer-contract.ts";
+import type {Ticket} from "./offer-contract.ts";
+import {neutral} from "./set-check.ts";
 import type {Frame,Command} from "../kernel.ts";
 import type {Offer} from "../skill-dsl/offers.ts";
-import {offerFor,offerById,distinctFamily,rangeFlag} from "../skill-dsl/offer-book.ts";
+import {answerOps,offerFor,offerById,distinctFamily,rangeFlag} from "../skill-dsl/offer-book.ts";
 import {catalog} from "../generated.ts";
 import {offerAllowed,offerTargets,discardableHand} from "../intent.ts";
 
-type Ticket={id:number;stage:string;owner:number;target:number;paid:number[];menu:number[]};
-const seat=(i:number)=>i+201;
-const face=(i:number)=>i+1;
 const hand=(i:number)=>3+4*i;
-const confirm=301,launch=302;
-const same=(xs:readonly number[],ys:readonly number[])=>xs.length===ys.length&&xs.every((x,i)=>x===ys[i]);
-
-// Only the certificate sees this receipt. The client still receives just
-// the current seat's local options, and saves contain only stamped choices.
-export function offerView(g:Game,e:Effect|undefined):Ticket|undefined{
-  if(e?.kind!=="offer"||g.prompt?.kind!=="pick")return;
-  const a=offerById(e.id);
-  let stage:string=e.stage,paid=e.cards,target=e.target;
-  if(e.stage==="select"||e.stage==="confirm"){
-    stage="seats";if(e.stage==="select")paid=e.cards.slice(0,-1);
-  }else if(e.stage==="choose"||e.stage==="pay"){
-    stage=e.stage==="choose"||a.spend==="handSet"||a.spend==="basic"?"price":"target";
-    if(e.stage==="choose"||a.spend==="basic")paid=e.cards.slice(0,-1);
-    if(a.when==="action")target=-1;
-  }else if(e.stage==="reply"&&g.offerDecision?.skill===a.key)paid=g.offerDecision.shown;
-  const menu=g.prompt.options.map(o=>{
-    if(o.card!=null)return face(o.card);
-    if(o.target!=null)return seat(o.target);
-    const step=o.steps[0];
-    if(step?.kind==="offer"&&step.stage==="confirm"&&step.cards.length)return confirm;
-    if(step?.kind==="offer"&&step.stage==="inspect")return launch;
-    return 0;
-  });
-  return {id:e.id,stage,owner:e.actor,target:target+1,paid,menu};
-}
 
 function unchanged(s:Frame,t:Frame){
-  return s.turn===t.turn&&s.phase===t.phase&&s.actor===t.actor&&t.owner===s.owner&&!t.transfers.length&&
-    s.flags.length===t.flags.length&&s.flags.every((f,i)=>f===t.flags[i])&&s.people.every((p,i)=>{
-      const q=t.people[i];return !q.changes.length&&!q.edits.length&&p.hp===q.hp&&p.cap===q.cap&&p.life===q.life&&
-        same(p.hand,q.hand)&&same(p.equipment,q.equipment)&&same(p.delays,q.delays)&&same(p.storage,q.storage);
-    });
+  return s.owner===t.owner&&neutral(s,t)&&same(s.draw,t.draw)&&same(s.discard,t.discard)&&
+    same(s.resolving,t.resolving);
 }
 function spent(t:Frame,owner:number,cards:number[]){
   return cards.every((id,i)=>{
@@ -54,13 +24,14 @@ function spent(t:Frame,owner:number,cards:number[]){
 function expected(s:Frame,a:Offer,w:Ticket):number[]|undefined{
   const {stage,owner,target,paid}=w,p=s.people[owner],t=s.people[target-1];
   if(!p||p.general!==a.versionKey||p.life!==0||s.prompt!==2||!s.count||
-    s.actor!==(stage==="reply"?target-1:owner)||new Set(paid).size!==paid.length)return;
+    s.actor!==(stage==="reply"?target-1:owner)||new Set(paid).size!==paid.length||
+    stage!=="seats"&&paid.some(i=>!catalog[i]))return;
   if(a.when==="otherEnd")return paymentMenu(s,a,w);
   if(stage==="price"||stage==="target"){
     if(target||!offerAllowed(s,a))return;
     const seats=offerTargets(s,a,owner).map(seat);
     if(a.spend==="attack"){
-      const ids=p.hand.filter(i=>catalog[i][6]===1);
+      const ids=paymentPool(s,a,owner,"price");
       if(stage==="price"&&!paid.length)return [...ids.map(face),0];
       if(stage==="target"&&paid.length===1&&ids.includes(paid[0]))return [...seats,0];
     }else if(a.spend==="hp"&&stage==="target"&&!paid.length)return [...seats,0];
@@ -83,8 +54,9 @@ function expected(s:Frame,a:Offer,w:Ticket):number[]|undefined{
     return t.hand.some(id=>catalog[id][0]==="闪")?[launch]:discardableHand(s,owner,target-1).map(face);
   }
   if(stage!=="reply"||!paid.length)return;
-  if(a.response==="forceOwned"&&paid.length===1&&s.pilot.pangCost===paid[0]+1&&s.owner===owner&&
-    owner!==s.actor&&s.phase===3&&catalog[paid[0]][6]===1)return [...t.hand,...t.equipment].map(face);
+  if(a.response==="forceOwned"&&paid.length===1&&s.pilot.lockedAttack===paid[0]+1&&s.owner===owner&&
+    owner!==s.actor&&s.phase===3&&s.discard.includes(paid[0])&&catalog[paid[0]]?.[6]===1)
+    return paymentPool(s,a,s.actor,"reply").map(face);
   if(a.response==="otherFamily"){
     if(a.spend==="show"?(paid.length!==1||!p.hand.includes(paid[0])):(
       s.phase!==3||s.owner!==owner||s.actor===owner||!s.flags.includes(a.key)))return;
@@ -113,9 +85,29 @@ function resumed(s:Frame,t:Frame,c:Command){
     prior.turn===next.turn&&prior.depth===next.depth;
   return w?.stage==="target"&&w.id===next.id&&w.owner===next.actor&&w.menu[c.choice]===seat(next.target);
 }
+function familySettlement(s:Frame,t:Frame,a:Offer,w:Ticket,x:number){
+  const actor=w.owner,target=w.target-1,p=s.people[actor];
+  if(x&&!spent(t,target,[x-1]))return false;
+  return answerOps(a,x===0).every(op=>{
+    switch(op[0]){
+      case "announce":return true;
+      case "turnOver":return !x&&t.people[target].edits.some(edit=>edit.kind===7&&edit.value===actor);
+      case "heal":{
+        const amount=Math.min(op[1],Math.max(0,p.cap-p.hp));
+        return !x&&(amount===0||t.people[actor].changes.some(h=>h.kind===2&&h.amount===amount));
+      }
+      case "draw":{
+        const n=Math.min(op[2]==="priceCount"?w.paid.length:op[2],s.draw.length+s.discard.length);
+        return !x&&op[1]!=="each"&&orderedDraws(t,Array<number>(n).fill(op[1]==="source"?actor:target));
+      }
+      default:return false;
+    }
+  });
+}
 export function offerMatches(s:Frame,t:Frame,c:Command){
   const w=s.pilot.offer,v=t.pilot.offer;
-  if(!paymentStep(s,t,c)||w&&!valid(s,w)||v&&!valid(t,v)||!resumed(s,t,c)||!distribution(s,t,c))return false;
+  if(!s.people[s.actor]||!actionEvidence(s)||!actionEvidence(t)||!paymentStep(s,t,c)||
+    w&&!valid(s,w)||v&&!valid(t,v)||!resumed(s,t,c)||!distribution(s,t,c))return false;
   const act=c.kind===1?offerFor(c.name):undefined;
   if(act)return !w&&offerAllowed(s,act)&&unchanged(s,t)&&follow(t,act,act.spend==="hp"?"target":"price",s.actor,-1,[]);
   if(!w)return !v||v.stage==="seats"&&!v.paid.length||v.stage==="show"||
@@ -150,13 +142,6 @@ export function offerMatches(s:Frame,t:Frame,c:Command){
     return spent(t,target,[x-1]);
   }
   if(w.stage!=="reply")return false;
-  if(a.response==="otherFamily"){
-    if(x)return spent(t,target,[x-1]);
-    if(a.spend==="show")return s.people[actor].hp>=s.people[actor].cap||
-      t.people[actor].changes.some(h=>h.kind===2&&h.amount===1);
-    const n=Math.min(w.paid.length,s.draw.length+s.discard.length);
-    return t.people[target].edits.some(edit=>edit.kind===7&&edit.value===actor)&&
-      orderedDraws(t,Array<number>(n).fill(target));
-  }
-  return a.response==="forceOwned"&&paidPrefix(t,discardRoute(s.people[target],target,x-1));
+  if(a.response==="otherFamily")return familySettlement(s,t,a,w,x);
+  return a.response==="forceOwned"&&t.pilot.lockedAttack===0&&paidPrefix(t,discardRoute(s.people[target],target,x-1));
 }

@@ -17,7 +17,7 @@ import {emit,pick} from "../zones.ts";
 export type OfferTicket={source:number;target:number;turn:number;cost:number};
 export type OfferReceipt=OfferTicket&{branch:number;gear:number;drawStart:number;drawEnd:number;drawAvailable:number;drawn:number;hitIndex:number};
 export type OfferDecision={actor:number;target:number;skill:string;shown:number[];turn:number};
-export type OfferStep={kind:"offer";id:number;actor:number;target:number;cards:number[];turn?:number}&(
+export type OfferStep={kind:"offer";id:number;actor:number;target:number;cards:number[];turn:number}&(
   {stage:"choose"|"pay"|"open"|"ask"|"select"|"confirm"}|
   {stage:"show"|"reply"|"paid"|"inspect";card:number|null});
 
@@ -29,11 +29,11 @@ function pool(g:Game,p:Player,a:Offer){
   if(a.spend==="hp"||a.spend==="none")return [];
   return p.hand.filter(i=>a.spend==="show"||
     (a.spend==="handSet"||offerCharge(a,"price",g.scenario.cards[i]))&&
-    (a.spend==="attack"||canTake(g,p.seat,p.seat,false,i)));
+    canTake(g,p.seat,p.seat,false,i));
 }
 function targets(g:Game,p:Player,a:Offer){
   return g.players.filter(t=>t.life==="alive"&&(a.target==="woundedSet"?t.hp<t.maxHp:t!==p&&
-    (a.target==="other"||a.target==="rangeOwned"&&owned(t).length&&threatens(g,p,t.seat)||
+    (a.target==="other"||a.target==="rangeOwned"&&owned(t).some(i=>canTake(g,t.seat,t.seat,false,i))&&threatens(g,p,t.seat)||
       a.target==="otherHand"&&t.hand.length)));
 }
 function readyAction(g:Game,p:Player,a:Offer){
@@ -44,8 +44,8 @@ function readyAction(g:Game,p:Player,a:Offer){
 export function activeOffers(g:Game,p:Player){
   return offersFor(p.general?.versionKey).filter(a=>readyAction(g,p,a)).map(a=>a.key);
 }
-function start(a:Offer,actor:number,target=-1):OfferStep{
-  return {kind:"offer",id:a.id,actor,target,cards:[],stage:"choose"};
+function start(g:Game,a:Offer,actor:number,target=-1):OfferStep{
+  return {kind:"offer",id:a.id,actor,target,cards:[],stage:"choose",turn:g.turn.number};
 }
 function choose(g:Game,a:Offer,e:OfferStep){
   const {actor,cards}=e,p=g.players[actor],seats=targets(g,p,a),ids=pool(g,p,a);
@@ -74,7 +74,7 @@ function choose(g:Game,a:Offer,e:OfferStep){
 }
 export function activateOffer(g:Game,actor:number,key:string){
   const a=offerFor(key);if(!a||a.when!=="action")return false;
-  choose(g,a,start(a,actor));return true;
+  choose(g,a,start(g,a,actor));return true;
 }
 
 function endReady(g:Game,p:Player,target:number,a:Offer){
@@ -85,7 +85,7 @@ export function queueEndOffers(g:Game){
   const target=g.turn.seat;
   for(let i=g.players.length-1;i>=0;i--){
     const p=g.players[i],a=offerAt("otherEnd",p.general?.versionKey);
-    if(a&&endReady(g,p,target,a))g.stack.push({...start(a,p.seat,target),stage:"open",turn:g.turn.number});
+    if(a&&endReady(g,p,target,a))g.stack.push({...start(g,a,p.seat,target),stage:"open"});
   }
 }
 function openEnd(g:Game,a:Offer,e:OfferStep){
@@ -109,7 +109,7 @@ export function damageOffer(g:Game){
   if(!a)return;
   const target=hitSource(g,actor,a);
   if(target==null||!p.hand.length)return;
-  const e=start(a,actor,target);
+  const e=start(g,a,actor,target);
   const options:Option[]=p.hand.map(card=>({label:label(g,card),priority:1,card,steps:[{...e,stage:"show",card}]}));
   pick(g,actor,a.title+" · "+a.caption,[...options,{label:"放弃",priority:0,steps:[{...e,stage:"show",card:null}]}]);
 }
@@ -147,14 +147,14 @@ export function resumeOffer(g:Game){
     const a=offerById(w.id),{actor,target}=w,t=g.players[target];
     const cards=inspected(actor,g.turn.seat,g.players[actor].life==="alive"&&t.life==="alive",t.hand);
     if(!cards.length){delete g.inspection;return;}
-    const e=start(a,actor,target),slash=cards.some(id=>g.scenario.cards[id].name==="闪");
+    const e=start(g,a,actor,target),slash=cards.some(id=>g.scenario.cards[id].name==="闪");
     const options:Option[]=slash?[{label:"使用杀",steps:[{...e,stage:"inspect",card:null}]}]:
       cards.filter(id=>canTake(g,actor,target,false,id)).map(card=>({label:label(g,card),card,steps:[{...e,stage:"inspect",card}]}));
     if(!options.length){delete g.inspection;return;}
     pick(g,actor,a.title+" · "+(slash?cards.map(id=>label(g,id)).join("、"):"弃置一张手牌"),options);
   }else{
     const actor=g.turn.seat,a=offerAt("ownerEnd",g.players[actor].general?.versionKey);
-    if(a&&validGroup(g,a,actor,[]))group(g,a,{...start(a,actor),stage:"select"});
+    if(a&&validGroup(g,a,actor,[]))group(g,a,{...start(g,a,actor),stage:"select"});
   }
 }
 
@@ -179,7 +179,7 @@ export function chargeFamily(g:Game,a:Offer,actor:number,revision:number,target:
   const ids=pool(g,g.players[actor],a);
   if(cards.some(id=>!ids.includes(id)))return false;
   if(a.limit==="phase")applyFlag(g,atom.flag(a.key));
-  requestFamily(g,a,{...start(a,actor,target),cards});
+  requestFamily(g,a,{...start(g,a,actor,target),cards});
   return true;
 }
 export function showPrice(g:Game,a:Offer,actor:number,revision:number,card:number|null){
@@ -188,7 +188,7 @@ export function showPrice(g:Game,a:Offer,actor:number,revision:number,card:numbe
     card!==null&&!p.hand.includes(card))return false;
   g.stack[g.stack.length-1]={...frame,...{offerDone:true}};
   if(card===null)return false;
-  requestFamily(g,a,{...start(a,actor,target),cards:[card]});
+  requestFamily(g,a,{...start(g,a,actor,target),cards:[card]});
   return true;
 }
 export function answerFamily(g:Game,viewer:number,revision:number,card:number|null){
@@ -198,7 +198,7 @@ export function answerFamily(g:Game,viewer:number,revision:number,card:number|nu
   if(!a||a.response!=="otherFamily")return false;
   delete g.offerDecision;
   if(card!==null)payment(g,cost(viewer,a.title,[card]));
-  settle(g,a,{...start(a,e.actor,viewer),cards:e.shown},card);
+  settle(g,a,{...start(g,a,e.actor,viewer),cards:e.shown},card);
   return true;
 }
 function familyMenu(g:Game,a:Offer,e:OfferStep){
@@ -238,7 +238,7 @@ function replyCards(g:Game,a:Offer,e:OfferStep){
   const t=g.players[e.target];
   if(a.when==="otherEnd")ticket(g,a,e);
   return owned(t).filter(id=>offerCharge(a,"reply",g.scenario.cards[id])&&
-    (a.response==="forceOwned"||canTake(g,t.seat,t.seat,false,id)));
+    canTake(g,t.seat,t.seat,false,id));
 }
 function ask(g:Game,a:Offer,e:OfferStep){
   const forced=a.response==="forceOwned",ids=replyCards(g,a,e);
@@ -313,7 +313,7 @@ function settle(g:Game,a:Offer,e:OfferStep,card:number|null){
 }
 export function runOffer(g:Game,e:OfferStep){
   const a=offerById(e.id);
-  if(g.players[e.actor]?.general?.versionKey!==a.versionKey||a.when==="otherEnd"&&e.turn!==g.turn.number)
+  if(g.players[e.actor]?.general?.versionKey!==a.versionKey||e.turn!==g.turn.number)
     throw Error("Foreign offer");
   switch(e.stage){
     case "open":return openEnd(g,a,e);

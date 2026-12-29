@@ -9,7 +9,8 @@ for(const a of offerPrograms)if(a.when==="action")actions.set(a.versionKey,[...(
 export const offerFor=(key:string)=>keys.get(key);
 export const offersFor=(version?:string)=>actions.get(version??"")??[];
 export const offerAt=(when:Exclude<Offer["when"],"action">,version?:string)=>routes.get(when+"/"+version);
-export function offerById(id:number){const a=ids.get(id);if(!a)throw Error("Unknown offer");return a;}
+export const offerProgram=(id:number)=>ids.get(id);
+export function offerById(id:number){const a=offerProgram(id);if(!a)throw Error("Unknown offer");return a;}
 export const temporaryRange=(version?:string)=>offersFor(version).some(a=>a.cases.some(([, ...ops])=>ops.some(op=>op[0]==="distanceOne")));
 export const rangeFlag=(from:number,to:number,turn:number)=>"feint/"+from+"/"+to+"/"+turn;
 export function inspected(actor:number,viewer:number,live:boolean,hand:readonly number[]){
@@ -32,14 +33,18 @@ export function offerCharge(a:Offer,stage:"price"|"reply",card:{name:string;fami
   return a.response==="forceOwned"||a.response==="equipment"&&card.family==="装备";
 }
 
+export function answerOps(a:Offer,noReply:boolean){
+  const index=branchOf(a,{replyAttack:false,higherHp:false,canDuel:false,noReply,hasDodge:false});
+  const [_,...ops]=a.cases[index];
+  return ops;
+}
+
 type Settlement=readonly ["damage",number] | readonly ["draw","source"|"target",number];
 // A single physical payment has one exclusive settlement. Read the typed
 // instruction selected by the same total guard ordering as the interpreter.
 export function offerSettlement(a:Offer,noReply:boolean):Settlement|undefined{
   if(a.when!=="otherEnd")return;
-  const index=branchOf(a,{replyAttack:false,higherHp:false,canDuel:false,noReply,hasDodge:false});
-  const [_,...ops]=a.cases[index];
-  const effect=ops.filter(op=>op[0]!=="announce");
+  const effect=answerOps(a,noReply).filter(op=>op[0]!=="announce");
   if(effect.length!==1)return;
   const op=effect[0];
   if(op[0]==="damage"&&noReply)return ["damage",op[1]];

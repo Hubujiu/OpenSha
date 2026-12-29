@@ -248,7 +248,7 @@ export function offerTargets(s:Frame,a:Offer,owner:number){
     if(t===owner)return [];
     if(a.target==="otherHand")return q.hand.length?[t]:[];
     if(a.target==="other")return [t];
-    if(a.target!=="rangeOwned"||!(q.hand.length+q.equipment.length))return [];
+    if(a.target!=="rangeOwned"||!discardableCards(s,t,t,[...q.hand,...q.equipment]).length)return [];
     const gap=Math.abs(seats.indexOf(t)-seats.indexOf(owner));
     const base=rule("distance",gap,seats.length-gap,+q.slots.includes("defensive"),+p.slots.includes("offensive"));
     return distanceQuery(s.book,rulesView(s),owner,t,base)<=(catalog[weapon(p)??-1]?.[5]??1)?[t]:[];
@@ -258,7 +258,7 @@ export function offerAllowed(s:Frame,a:Offer){
   const p=s.people[s.owner];
   return a.when==="action"&&p.general===a.versionKey&&p.life===0&&has(s,p,a.key)&&s.actor===s.owner&&s.phase===3&&
     (a.limit!=="phase"||!s.flags.includes(a.key))&&
-    (a.spend==="hp"||(a.spend==="attack"?p.hand.some(i=>catalog[i][6]===1):discardableHand(s,s.owner,s.owner).length>0))&&offerTargets(s,a,s.owner).length>0;
+    (a.spend==="hp"||discardableHand(s,s.owner,s.owner).some(i=>a.spend!=="attack"||catalog[i][6]===1))&&offerTargets(s,a,s.owner).length>0;
 }
 
 export function suitTargets(s:Frame,a:Payment){

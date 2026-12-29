@@ -39,6 +39,7 @@ private def names : List (String × String) := [
   ("yueReceipt","offerOutcomes"),
   ("yueMenu","paymentChoices"),
   ("yueGear","paidEquipment"),
+  ("pangCost","lockedAttack"),
   ("haoOrders","handOrders"),
   ("haoReceipts","handSettlements"),
   ("haoCost","handCost"),
@@ -56,7 +57,11 @@ private def tags : List (String × String) := [
   ("daiPay","gatePay"),
   ("daiTarget","gateTarget"),
   ("xiaoguo-reply","costOffer-reply"),
-  ("xiaoguo","costOffer")]
+  ("xiaoguo","costOffer"),
+  ("pangPay","attackPrice"),
+  ("pangAim","attackTarget"),
+  ("pangReply","compulsoryReply"),
+  ("manJunReply","familyReply")]
 
 private def required : List String :=
   ["compareTargets","compareCards","comparePending","compareResults"] ++

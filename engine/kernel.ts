@@ -16,7 +16,7 @@ import {giftChoice,giftMatches,requestMatches} from "./atomic/gift-check.ts";
 import {discardRequest,giftLimit,giftClose} from "./skill-dsl/gift-book.ts";
 import {collection,fieldLimit,thresholdFor} from "./skill-dsl/field-book.ts";
 import {queuedDraws} from "./atomic/distribution.ts";
-import {offerMatches,offerView} from "./atomic/offer-check.ts";
+import {offerMatches} from "./atomic/offer-check.ts";
 import {setReceipt,setMatches,rankMatches} from "./atomic/set-check.ts";
 import {transferTicket,transferMatches} from "./atomic/transfer-check.ts";
 import {transferAt,allocations,allocationMoves} from "./skill-dsl/transfer-book.ts";
@@ -25,8 +25,7 @@ import {comparisonWire} from "./atomic/comparison-wire.ts";
 import {skipPhase} from "./atomic/queries.ts";
 import {visible} from "./intent.ts";
 import {ruleIdentity} from "../content/identity-pool.ts";
-import {chargeView} from "./atomic/offer-view.ts";
-import {offerById} from "./skill-dsl/offer-book.ts";
+import {offerView} from "./atomic/offer-view.ts";
 import {attachedGate,fieldMatches,fieldView} from "./atomic/field-check.ts";
 import {preparationView} from "./atomic/preparation-view.ts";
 import {gateMatches} from "./atomic/gate-check.ts";
@@ -115,9 +114,7 @@ export function project(g: Game) {
   const count = q?.kind === "draft" ? g.draft!.pool[q.actor].length :
     q?.kind === "pick" ? q.options.length : q?.kind === "discard" ? q.count : 0;
   const first=q?.kind==="pick"?q.options[0]?.steps[0]:undefined;
-  const offer=first?.kind==="offer"?offerById(first.id):undefined;
-  const charge=chargeView(g,first);
-  const forced=offer?.response==="forceOwned"&&first?.kind==="offer"?first:undefined;
+  const charge=offerView(g,first);
   const preparation=preparationView(g,first);
   const recorded=recordWire(g,first);
   const comparison=comparisonWire(g,first);
@@ -131,7 +128,7 @@ export function project(g: Game) {
   const reserve=reserveView(g,first),reward=rewardState(g);
   const reaction=reactionView(g,first),suitTrack=trackView(g);
   const request=giftChoice(g,first);
-  const group=setReceipt(first),offerTicket=offerView(g,first),field=fieldView(g,first);
+  const group=setReceipt(first),offerTicket=charge.ticket,field=fieldView(g,first);
   const transfer=q?.kind==="pick"?transferTicket(first,q.options):undefined;
   const held=suspended(first);
   const interruptions=held?[...g.absorbed??[],held]:g.absorbed;
@@ -177,7 +174,7 @@ export function project(g: Game) {
       ...phaseView(g,first),
       yizan:g.conversion?.uses??0,longyuan:g.conversion?.awake??false,
       returns:first?.kind==="donate"&&first.stage==="use"?[first.card]:returns,
-      pangCost:forced&&forced.stage!=="choose"?forced.cards[0]+1:0,
+      lockedAttack:charge.lockedAttack,
       delayWindow:delayView(g,first),
       suitWindow:suitView(g,first),
       judgment:judgmentView(g,first),
@@ -187,11 +184,11 @@ export function project(g: Game) {
       ...comparison.random,
       ...recorded.damage,
       ...comparison.first,
-      tag:charge.tag?charge.tag:preparation.tag?preparation.tag:recorded.tag?recorded.tag:comparison.tag?comparison.tag:judgment?judgment:first?.kind==="suit"?suitTag(first):delayPrompt?delayPrompt:first?.kind==="offer" && first.stage==="reply" && offer?.spend==="handSet"?"manJunReply":
+      tag:charge.tag?charge.tag:preparation.tag?preparation.tag:recorded.tag?recorded.tag:comparison.tag?comparison.tag:judgment?judgment:first?.kind==="suit"?suitTag(first):delayPrompt?delayPrompt:
         first?.kind==="phaseCost"?(first.stage==="plan"?"phasePlan":first.stage==="attack"?"phaseAttack":"phaseSettle"):
         first?.kind==="claim"?"claim-"+first.stage:
         first?.kind==="donate" && first.stage==="reveal"?"dengOffer":
-        first?.kind==="donate" && first.stage==="exact" && first.giver!==first.owner?"dengGive":stage?stage:forced?(forced.stage==="reply"?"pangReply":forced.stage==="choose"?"pangPay":"pangAim"):
+        first?.kind==="donate" && first.stage==="exact" && first.giver!==first.owner?"dengGive":stage?stage:
         first?.kind==="donate" && first.stage==="view"?"guoView":
         first?.kind==="donate" && (first.stage==="gift"||first.stage==="send")?"guoGift":
         first?.kind==="donate" && first.stage==="refill"?"guoRefill":

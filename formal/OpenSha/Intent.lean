@@ -583,7 +583,7 @@ def offerSeats (s : Frame) (actor : Nat) (p : Person) (a : Offer.Plan) :=
     s.people[i]?.any fun q => q.life == 0 &&
       if a.target == "woundedSet" then decide (q.hp < (q.cap : Int))
       else i != actor && (a.target == "other" || a.target == "otherHand" && !q.hand.isEmpty ||
-        a.target == "rangeOwned" && (!q.hand.isEmpty || !q.equipment.isEmpty) &&
+        a.target == "rangeOwned" && !(discardableCards s i i (q.hand ++ q.equipment)).isEmpty &&
           distance s actor i p q [] <= reach s actor p [])
 
 def discardableHand (s : Frame) (actor target : Nat) : List Nat :=
@@ -592,7 +592,7 @@ def discardableHand (s : Frame) (actor target : Nat) : List Nat :=
 def offerReady (s : Frame) (p : Person) (a : Offer.Plan) :=
   a.timing == "action" && p.general == a.version && s.actor == s.owner && has s s.owner p a.key &&
     s.phase == 3 && p.life == 0 && Offer.unused a s.flags &&
-    (a.spend == "hp" || (if a.spend == "attack" then p.hand.any (fun id => tag (Deck.face id) == 1)
+    (a.spend == "hp" || (if a.spend == "attack" then (discardableHand s s.owner s.owner).any (fun id => tag (Deck.face id) == 1)
       else !(discardableHand s s.owner s.owner).isEmpty)) &&
     !(offerSeats s s.owner p a).isEmpty
 

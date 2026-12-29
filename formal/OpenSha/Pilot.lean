@@ -214,17 +214,11 @@ def allocationStep (s : Frame) (e : Entry) (tickets : Tickets) :=
 
 def raider (s : Frame) := (extraPlan s).isSome
 
--- Detaching a loaded treasure discards its cargo before the paid item.
-def discardCost (p : Person) (seat id : Nat) :=
-  let cargo := if Deck.gear id == "treasure" && p.equipment.contains id then
-    routes p.storage (hand seat + 3) 1 else []
-  cargo ++ routes [id] (hand seat + (!p.hand.contains id).toNat) 1
-
 def payRaid (s t : Frame) (n : Nat) (p : Person) :=
   let cost := s.pilot.cost
   let pool := p.hand ++ p.equipment
   let left := pool.filter (!cost.contains ·)
-  let moves := cost.flatMap (discardCost p s.owner)
+  let moves := cost.flatMap (PhysicalCost.route p s.owner)
   cost.all pool.contains && cost.Nodup && s.pilot.range == 0 &&
   s.count == left.length + 1 + (!cost.isEmpty).toNat &&
   match left[n]? with
@@ -298,44 +292,6 @@ def raidStep (s : Frame) (e : Entry) :=
       first && u.candidates.all (allowedAim s a) && u.candidates.Nodup && !u.settled
       else u.candidates.isEmpty)
 
-def forcedReplyStep (s : Frame) (e : Entry) :=
-  let t := e.next
-  let tag := s.pilot.tag
-  let a := e.action
-  let n := a.choice
-  let id := s.pilot.pangCost
-  let next := t.pilot.pangCost
-  let current := s.generals[s.owner]?.bind (fun v => Offer.responseFor v "forceOwned")
-  let own := current.isSome && s.owner == s.actor
-  let cancel := privateStep s t && t.prompt == 3 && next == 0
-  match s.people[s.actor]? with
-  | none => false
-  | some p =>
-    if a.kind == 1 && (Offer.byKey a.name).any (fun (plan : Offer.Plan) => plan.response == "forceOwned") then
-      own && privateStep s t && t.pilot.tag == "pangPay" && next == 0
-    else if tag == "pangPay" then
-      let costs := p.hand.filter fun i => Targeting.tag (Deck.face i) == 1
-      own && a.kind == 0 && s.count == costs.length+1 &&
-        match costs[n]? with
-        | none => cancel
-        | some i => privateStep s t && t.pilot.tag == "pangAim" && next == i+1
-    else if tag == "pangAim" then
-      let seats := (current.map (Intent.offerSeats s s.owner p)).getD []
-      own && id > 0 && a.kind == 0 && s.count == seats.length+1 &&
-        match seats[n]? with
-        | none => cancel
-        | some i => t.pilot.tag == "pangReply" && t.actor == i && next == id &&
-            t.transfers.take 1 == routes [id-1] (hand s.owner) 1
-    else if tag == "pangReply" then
-      let cards := Offer.forcedPool p.hand p.equipment
-      a.kind == 0 && s.actor != s.owner && s.count == cards.length && next == 0 &&
-        match cards[n]? with
-        | none => false
-        | some i =>
-          let paid := discardCost p s.actor i
-          t.transfers.take paid.length == paid
-    else next == 0 && !["pangPay","pangAim","pangReply"].contains t.pilot.tag
-
 def silenceLedger (s : Frame) (e : Entry) :=
   let t := e.next
   let target := s.pilot.silenceTarget?
@@ -385,7 +341,7 @@ def closingStep (s : Frame) (e : Entry) :=
 
 def walk (s : Frame) (tickets : Tickets) : List Entry → Bool
   | [] => true
-  | e :: es => closingStep s e && conversionStep s e && strikeStep s e && commandStep s e && forcedReplyStep s e && raidStep s e && allocationStep s e tickets && Transfer.accepts s e.next e.action && walk e.next (issue s e tickets) es
+  | e :: es => closingStep s e && conversionStep s e && strikeStep s e && commandStep s e && raidStep s e && allocationStep s e tickets && Transfer.accepts s e.next e.action && walk e.next (issue s e tickets) es
 
 def giftName (i : Nat) := Gift.normalized (Deck.face i)
 

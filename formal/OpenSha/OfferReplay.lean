@@ -25,13 +25,14 @@ def expected (s : Frame) (a : Plan) (w : OfferWindow) : Option (List Nat) := do
   let paid := w.paid
   let i := w.target - 1
   guard (p.general == a.version && p.life == 0 && s.prompt == 2 && s.count > 0 &&
-    s.actor == (if stage == "reply" then i else w.owner) && decide paid.Nodup)
+    s.actor == (if stage == "reply" then i else w.owner) && decide paid.Nodup &&
+    (stage == "seats" || paid.all (· < Deck.size)))
   if a.timing == "otherEnd" then return ← paymentMenu s a w
   if stage == "price" || stage == "target" then
     guard (w.target == 0 && offerReady s p a)
     let seats := (offerSeats s w.owner p a).map seat
     if a.spend == "attack" then
-      let ids := p.hand.filter fun id => tag (Deck.face id) == 1
+      let ids := paymentPool s a w.owner false
       if stage == "price" && paid.isEmpty then return ids.map card ++ [0]
       guard (stage == "target" && paid.length == 1 && paid.all ids.contains)
       return seats ++ [0]
@@ -61,9 +62,10 @@ def expected (s : Frame) (a : Plan) (w : OfferWindow) : Option (List Nat) := do
       (discardableHand s w.owner i).map card
   guard (stage == "reply" && !paid.isEmpty)
   if a.response == "forceOwned" then
-    guard (paid.length == 1 && s.pilot.pangCost == paid.head!+1 && s.owner == w.owner &&
-      w.owner != s.actor && s.phase == 3 && tag (Deck.face paid.head!) == 1)
-    return (forcedPool t.hand t.equipment).map card
+    let [id] := paid | none
+    guard (s.owner == w.owner && w.owner != s.actor && s.phase == 3 && s.discard.contains id &&
+      matchesCharge a false id && s.pilot.lockedAttack == id+1)
+    return (paymentPool s a i true).map card
   guard (a.response == "otherFamily")
   if a.spend == "show" then guard (paid.length == 1 && paid.all p.hand.contains)
   else guard (s.phase == 3 && s.owner == w.owner && s.actor != w.owner && s.flags.contains a.key)
@@ -71,7 +73,6 @@ def expected (s : Frame) (a : Plan) (w : OfferWindow) : Option (List Nat) := do
   let ids := (discardableHand s i i).filter (fun id => otherFamily groups (Deck.card id).family)
   return ids.map card ++ [0]
 
-def program (w : OfferWindow) := book.find? (·.id == w.id)
 def valid (s : Frame) (w : OfferWindow) :=
   w.menu.length == s.count && (program w).any fun a => expected s a w == some w.menu
 
@@ -89,33 +90,68 @@ theorem follow_bound {t a stage i j ids} (h : follow t a stage i j ids) :
   cases e : t.pilot.offer? <;> simp [follow,e] at h ⊢
   exact ⟨h.1.1.1.1,h.1.1.2,h.1.2,h.2⟩
 
-def seated (s t : Frame) (w : OfferWindow) (a : Plan) (x : Nat) :=
-  if x == 0 || x == confirm then
-    (t.turn != s.turn || t.flags.contains a.key) &&
-      (t.turn != s.turn || t.pilot.offer?.all (fun v => v.id != w.id))
-  else SelectionSet.neutral s t && follow t a "seats" w.owner 0 (w.paid ++ [x-201])
+theorem flip_from_choice {s c p i} (ok : replyFlip s c p = some i) :
+    ∃ w a, s.pilot.offer? = some w ∧ program w = some a ∧ w.owner = i ∧
+      w.menu[c.choice]? = some 0 ∧ runs a (priceFacts true) "turnOver" := by
+  cases e : s.pilot.offer? with
+  | none => simp [replyFlip,e] at ok
+  | some w =>
+    cases plan : program w with
+    | none => simp [replyFlip,e,plan] at ok
+    | some a =>
+      refine ⟨w,a,rfl,plan,?_⟩
+      cases source : s.people[w.owner]? with
+      | none => simp [replyFlip,e,plan,source] at ok
+      | some q =>
+        simp [replyFlip,e,plan,source,guard] at ok
+        split at ok
+        · rename_i h
+          exact ⟨by simpa using ok,h.1.2,h.2⟩
+        · contradiction
 
-def reply (s t : Frame) (a : Plan) (w : OfferWindow) (x : Nat) : Bool := Id.run do
+def unchanged (s t : Frame) := t.owner == s.owner && SelectionSet.neutral s t
+
+/-- Only the declared decline branch can authorize a flip, gain or heal.
+    A responder who paid the alternative must discharge the selected card. -/
+def familySettlement (s t : Frame) (a : Plan) (w : OfferWindow) (x : Nat) : Bool := Id.run do
   let i := w.target-1
   let some p := s.people[w.owner]? | return false
   let some q := t.people[w.owner]? | return false
   let some v := t.people[i]? | return false
-  if a.response == "otherFamily" then
-    if x > 0 then return bill t i [x-1]
-    if a.spend == "show" then
-      return decide (p.hp >= (p.cap : Int)) || q.changes.contains ⟨2,1⟩
-    let n := min w.paid.length (s.draw.length+s.discard.length)
-    return v.edits.contains ⟨7,w.owner⟩ && PhysicalCost.draws t (List.replicate n i)
+  let some clause := selected a (priceFacts (x == 0)) | return false
+  if x > 0 && !(bill t i [x-1]) then return false
+  return clause.ops.all fun op =>
+    match op.name with
+    | "announce" => true
+    | "turnOver" => x == 0 && v.edits.contains ⟨7,w.owner⟩
+    | "heal" =>
+      let n := min op.amount ((p.cap : Int)-p.hp).toNat
+      x == 0 && (n == 0 || q.changes.contains ⟨2,n⟩)
+    | "draw" =>
+      let n := min (if op.amount == 0 then w.paid.length else op.amount) (s.draw.length+s.discard.length)
+      let seat := if op.arg == "source" then w.owner else i
+      x == 0 && ["source","target"].contains op.arg && PhysicalCost.draws t (List.replicate n seat)
+    | _ => false
+
+def seated (s t : Frame) (w : OfferWindow) (a : Plan) (x : Nat) :=
+  if x == 0 || x == confirm then
+    (t.turn != s.turn || t.flags.contains a.key) &&
+      (t.turn != s.turn || t.pilot.offer?.all (fun v => v.id != w.id))
+  else unchanged s t && follow t a "seats" w.owner 0 (w.paid ++ [x-201])
+
+def reply (s t : Frame) (a : Plan) (w : OfferWindow) (x : Nat) : Bool := Id.run do
+  let i := w.target-1
+  if a.response == "otherFamily" then return familySettlement s t a w x
   if a.response == "forceOwned" then
     let some r := s.people[i]? | return false
-    return chargedPrefix t (PhysicalCost.route r i (x-1))
+    return t.pilot.lockedAttack == 0 && chargedPrefix t (PhysicalCost.route r i (x-1))
   return false
 
 def actionStep (s t : Frame) (w : OfferWindow) (a : Plan) (x : Nat) : Bool := Id.run do
-  if ! (x > 0) then return t.pilot.offer?.isNone && t.prompt == 3 && SelectionSet.neutral s t
+  if ! (x > 0) then return t.pilot.offer?.isNone && t.prompt == 3 && unchanged s t
   if x < 201 then
     let stage := if a.spend == "attack" then "target" else "price"
-    return SelectionSet.neutral s t && follow t a stage w.owner 0 (w.paid ++ [x-1])
+    return unchanged s t && follow t a stage w.owner 0 (w.paid ++ [x-1])
   let i := x-201
   if a.spend == "hp" then
     let some p := t.people[w.owner]? | return false
@@ -148,11 +184,12 @@ def resumed (s t : Frame) (c : Command) : Bool := Id.run do
 def step (s t : Frame) (c : Command) : Bool := Id.run do
   let old := s.pilot.offer?
   let next := t.pilot.offer?
-  if !(old.all (valid s) && next.all (valid t) && resumed s t c && Distribution.check s t c) then return false
+  if !(s.actor < s.people.length && actionEvidence s.pilot && actionEvidence t.pilot &&
+      old.all (valid s) && next.all (valid t) && resumed s t c && Distribution.check s t c) then return false
   if c.kind == 1 then
     if let some a := byKey c.name then
       let some p := s.people[s.actor]? | return false
-      return old.isNone && offerReady s p a && SelectionSet.neutral s t &&
+      return old.isNone && offerReady s p a && unchanged s t &&
         follow t a (if a.spend == "hp" then "target" else "price") s.actor 0 []
   let some w := old | return next.all (fun v =>
     v.stage == "seats" && v.paid.isEmpty || v.stage == "show" ||

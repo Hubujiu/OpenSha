@@ -1,4 +1,4 @@
-import {checkOfferChoices} from "./choice-controls.mjs";
+import {checkOfferChoices,checkOfferBallots} from "./choice-controls.mjs";
 import {trackPilot,reportPilot} from "./hero-evidence.mjs";
 // #37 identity-only cases, using #24's original engine and Lean runner.
 import {spawnSync} from "node:child_process";
@@ -68,6 +68,11 @@ for(const [version,mode,decide,seeds,branches] of [
   }
   assert.deepEqual(seen,new Set(branches));
   if(mode===caiMode)checkSequences(traces);
+  if(mode===caoMode){
+    const dir=".nsh/verify/inspection";
+    mkdirSync(dir,{recursive:true});
+    checkOfferBallots(traces,dir,["target","inspect","seats"]);
+  }
   reportPilot(mode,traces);
 }
 

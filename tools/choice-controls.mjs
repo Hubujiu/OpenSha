@@ -1,3 +1,4 @@
+import {offerMatches} from "../engine/atomic/offer-check.ts";
 import {refundTransition} from "../engine/atomic/refund-check.ts";
 import {counterMatches} from "../engine/atomic/counter-check.ts";
 import {stockMatches} from "../engine/atomic/stock-check.ts";
@@ -92,6 +93,10 @@ function checkRecord(trace,label,revision,mutate,slot,rule,formal){
 
 // Distinct starting seats may result in the same remaining queue, and
 // several legal targets may have the same downstream life totals.
+export function checkOfferBallots(runs,dir,required){
+  return checkBallots(runs,dir,required,"offer",s=>s.pilot.offer?.stage,
+    offerMatches,/Identity kernel rejected Paid selection, response and settlement authority$/);
+}
 export function checkCollectionChoices(runs,dir,required){
   return checkBallots(runs,dir,required,"collection",s=>{
     const w=s.pilot.collection;

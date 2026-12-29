@@ -203,23 +203,13 @@ def phaseRestore (s : Frame) (c : Command) (p : Person) :=
     c.kind == 0 && c.choice == 0 && (PhaseCost.settle p.general).any fun a =>
       s.pilot.phaseAccount?.any fun x => x.program == a.id && PhaseCost.qualifies a x.harm p.hp
 
-def offerFlip (s : Frame) (c : Command) (p : Person) : Option Nat :=
-  let plan := s.generals[s.owner]?.bind fun v =>
-    Offer.book.find? fun a => a.version == v && a.clauses.any (fun row =>
-      row.guard == "noReply" && row.ops.any (·.name == "turnOver"))
-  if s.pilot.tag == "manJunReply" && s.prompt == 2 && s.phase == 3 && s.count > 0 &&
-    s.owner != s.actor &&
-    (s.people[s.owner]?.map Person.life).getD 2 == 0 && decide (s.people[s.actor]? = some p) &&
-    p.life == 0 && plan.any (fun a => s.flags.contains a.key) && c.kind == 0 && c.choice+1 == s.count
-  then some s.owner else none
-
 def statusMatches (rs : List Conversions.Receipt) (cards : List Nat) (p q : Person)
-    (ren : Bool := false) (flip : Bool := false) (restore : Bool := false) (man : Option Nat := none) (paidFlip : Option Nat := none) (trial : Option Nat := none) :=
+    (ren : Bool := false) (flip : Bool := false) (restore : Bool := false) (offer : Option Nat := none) (paidFlip : Option Nat := none) (trial : Option Nat := none) :=
   (q.edits.filter (·.kind == 4)).length == ren.toNat &&
     (q.edits.filter (·.kind == 5)).length == flip.toNat &&
     (q.edits.filter (·.kind == 6)).length == restore.toNat &&
-    (q.edits.filter (·.kind == 7)).length == man.isSome.toNat &&
-    (q.edits.filter (·.kind == 7)).all (fun e => man == some e.value) &&
+    (q.edits.filter (·.kind == 7)).length == offer.isSome.toNat &&
+    (q.edits.filter (·.kind == 7)).all (fun e => offer == some e.value) &&
     (q.edits.filter (·.kind == 8)).length == trial.isSome.toNat &&
     (q.edits.filter (·.kind == 8)).all (fun e => trial == some e.value) &&
     (q.edits.filter (·.kind == 9)).length == paidFlip.isSome.toNat &&
@@ -229,13 +219,13 @@ def statusMatches (rs : List Conversions.Receipt) (cards : List Nat) (p q : Pers
 /-- The baseline status predicate applies without an independently authorized
 shield credit. The chosen recipient must receive precisely the issued amount. -/
 def statusWithCredit (rs : List Conversions.Receipt) (cards : List Nat) (p q : Person)
-    (ren flip restore : Bool) (man paidFlip trial : Option Nat) (grant : Nat) : Bool :=
-  if grant == 0 then statusMatches rs cards p q ren flip restore man paidFlip trial else
+    (ren flip restore : Bool) (offer paidFlip trial : Option Nat) (grant : Nat) : Bool :=
+  if grant == 0 then statusMatches rs cards p q ren flip restore offer paidFlip trial else
   (q.edits.filter (·.kind == 4)).length == ren.toNat &&
     (q.edits.filter (·.kind == 5)).length == flip.toNat &&
     (q.edits.filter (·.kind == 6)).length == restore.toNat &&
-    (q.edits.filter (·.kind == 7)).length == man.isSome.toNat &&
-    (q.edits.filter (·.kind == 7)).all (fun e => man == some e.value) &&
+    (q.edits.filter (·.kind == 7)).length == offer.isSome.toNat &&
+    (q.edits.filter (·.kind == 7)).all (fun e => offer == some e.value) &&
     (q.edits.filter (·.kind == 8)).length == trial.isSome.toNat &&
     (q.edits.filter (·.kind == 8)).all (fun e => trial == some e.value) &&
     (q.edits.filter (·.kind == 9)).length == paidFlip.isSome.toNat &&
@@ -245,9 +235,9 @@ def statusWithCredit (rs : List Conversions.Receipt) (cards : List Nat) (p q : P
     (Status.runGranted rs cards p.status q.edits).map (Status.final q.life) == some q.status
 
 theorem status_without_credit (rs : List Conversions.Receipt) (cards : List Nat) (p q : Person)
-    (ren flip restore : Bool) (man paidFlip trial : Option Nat) :
-    statusWithCredit rs cards p q ren flip restore man paidFlip trial 0 =
-      statusMatches rs cards p q ren flip restore man paidFlip trial := by simp [statusWithCredit]
+    (ren flip restore : Bool) (offer paidFlip trial : Option Nat) :
+    statusWithCredit rs cards p q ren flip restore offer paidFlip trial 0 =
+      statusMatches rs cards p q ren flip restore offer paidFlip trial := by simp [statusWithCredit]
 
 theorem status_stable {rs : List Conversions.Receipt} {cards : List Nat} {p q : Person} (ok : statusMatches rs cards p q)
     (quiet : q.edits = []) (alive : q.life ≠ 2) : q.status = p.status := by
@@ -369,7 +359,7 @@ def attachedGate (s t : Frame) : Bool :=
 def advances (s t : Frame) (c : Command) : Bool :=
   decide (advance.code.eval [s.revision,t.revision,s.turn,t.turn,s.phase,t.phase,s.owner,t.owner] = 1) &&
   attachedGate s t && sunWitness s t c && (s.roles == t.roles) && (s.first == t.first) && usageMatches s t && scheduled s t && deckOrder s t &&
-  (s.people.zip t.people).zipIdx.all (fun (pair,i) => statusWithCredit (inUse s c) (activeCards s t) pair.1 pair.2 (closingFlip s c pair.1) (phaseFlip s c pair.1) (phaseRestore s c pair.1) (offerFlip s c pair.1) (Suit.flip s c pair.1) (Judgment.flip s t pair.1) (RecordReplay.credit s t c i)) &&
+  (s.people.zip t.people).zipIdx.all (fun (pair,i) => statusWithCredit (inUse s c) (activeCards s t) pair.1 pair.2 (closingFlip s c pair.1) (phaseFlip s c pair.1) (phaseRestore s c pair.1) (Offer.replyFlip s c pair.1) (Suit.flip s c pair.1) (Judgment.flip s t pair.1) (RecordReplay.credit s t c i)) &&
   (s.people.zip t.people).all (fun pair => balanced (dealing s t) s.people.length pair.1 pair.2)
 
 /-- The command stream, including forced plays and counterspells, determines
@@ -425,7 +415,7 @@ structure Transition (s : Frame) (e : Entry) : Prop where
     e.next.draw e.next.discard e.next.transfers ∨ reclaim s e.next = true
   status : ∀ entry ∈ (s.people.zip e.next.people).zipIdx,
     let pair := entry.1
-    statusWithCredit (inUse s e.action) (activeCards s e.next) pair.1 pair.2 (closingFlip s e.action pair.1) (phaseFlip s e.action pair.1) (phaseRestore s e.action pair.1) (offerFlip s e.action pair.1) (Suit.flip s e.action pair.1) (Judgment.flip s e.next pair.1) (RecordReplay.credit s e.next e.action entry.2) = true
+    statusWithCredit (inUse s e.action) (activeCards s e.next) pair.1 pair.2 (closingFlip s e.action pair.1) (phaseFlip s e.action pair.1) (phaseRestore s e.action pair.1) (Offer.replyFlip s e.action pair.1) (Suit.flip s e.action pair.1) (Judgment.flip s e.next pair.1) (RecordReplay.credit s e.next e.action entry.2) = true
   ledger : ∀ pair ∈ s.people.zip e.next.people,
     balanced (dealing s e.next) s.people.length pair.1 pair.2 = true
   closing : Closing.Required s e.next e.action

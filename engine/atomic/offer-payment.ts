@@ -25,8 +25,8 @@ function available(s:Frame,a:Offer,source:number){
     visible(s,p,source).includes(a.key)&&!s.pilot.silenced?.includes(source)&&
     s.phase===5&&source!==s.owner&&p.life===0&&t.life===0&&!t.edits.some(e=>e.kind===2);
 }
-function choices(s:Frame,a:Offer,source:number,stage:"price"|"reply"){
-  const i=stage==="price"?source:s.owner,p=s.people[i];
+export function paymentPool(s:Frame,a:Offer,i:number,stage:"price"|"reply"){
+  const p=s.people[i];
   const ids=stage==="price"?p.hand:[...p.hand,...p.equipment];
   return discardableCards(s,i,i,ids.filter(id=>matches(a,stage,id)));
 }
@@ -43,7 +43,7 @@ export function paymentMenu(s:Frame,a:Offer,w:Window){
     if(s.actor!==s.owner||p.offerCosts.length!==1||paid.length!==1||!matches(a,"price",paid[0])||
       !sameTicket(p.offerCosts[0],ticket(s,owner,paid[0]))||!s.discard.includes(paid[0]))return;
   }
-  const ids=choices(s,a,owner,stage);
+  const ids=paymentPool(s,a,stage==="price"?owner:s.owner,stage);
   if(ids.length&&equal(ids,p.paymentChoices))return [...ids.map(id=>id+1),0];
 }
 
@@ -90,7 +90,7 @@ function settlement(s:Frame,t:Frame,q:OfferTicket,answer?:number){
 function due(s:Frame){
   return s.people.findIndex((_,i)=>{
     const a=plan(s,i);
-    return !!a&&available(s,a,i)&&choices(s,a,i,"price").length>0;
+    return !!a&&available(s,a,i)&&paymentPool(s,a,i,"price").length>0;
   });
 }
 export function paymentStep(s:Frame,t:Frame,c:Command){
@@ -112,7 +112,7 @@ export function paymentStep(s:Frame,t:Frame,c:Command){
     const bill=discardRoute(s.people[s.actor],s.actor,selected);
     if(!paidPrefix(t,bill))return false;
     const receipt=ticket(s,s.actor,selected),a=plan(s,s.actor)!;
-    if(!choices(s,a,s.actor,"reply").length)return settlement(s,t,receipt);
+    if(!paymentPool(s,a,s.owner,"reply").length)return settlement(s,t,receipt);
     return q.tag===tags.reply&&t.actor===s.owner&&t.owner===s.owner&&s.turn===t.turn&&
       t.transfers.length===bill.length&&sameTicket(receipt,q.offerCosts[0])&&!q.offerOutcomes.length;
   }

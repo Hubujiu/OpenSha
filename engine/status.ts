@@ -1,5 +1,5 @@
 import {exchangeFor,settlementFor} from "./skill-dsl/phase-book.ts";
-import {offersFor} from "./skill-dsl/offer-book.ts";
+import {replyFlip} from "./atomic/offer-contract.ts";
 import {closingWindow} from "./skill-dsl/closing.ts";
 import {shieldCredit} from "./atomic/record-check.ts";
 import {judgmentFlip} from "./atomic/judgment-check.ts";
@@ -34,11 +34,7 @@ export function statusMatches(s: Frame, t: Frame, inUse:readonly Receipt[],c:Com
     const q = t.people[i];
     const allowed=i===s.actor&&c.kind===0&&c.choice===0&&closingWindow(s)?.flip===true;
     if(q.edits.filter(e=>e.kind===4).length!==Number(allowed))return false;
-    const plan=offersFor(s.people[s.owner]?.general).find(a=>a.cases.some(([guard,...ops])=>
-      guard==="noReply"&&ops.some(op=>op[0]==="turnOver")));
-    const flip=!!plan&&s.pilot.tag==="manJunReply" && s.prompt===2 && s.phase===3 && s.count>0 &&
-      s.owner!==s.actor && i===s.actor && p.life===0 &&
-      s.people[s.owner]?.life===0 && s.flags.includes(plan.key) && c.kind===0 && c.choice+1===s.count;
+    const flip=replyFlip(s,c,i);
     if(q.edits.filter(e=>e.kind===7).length!==Number(flip))return false;
     const trial=judgmentFlip(s,t,i);
     if(q.edits.filter(e=>e.kind===8).length!==Number(trial!==undefined))return false;

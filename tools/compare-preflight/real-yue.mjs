@@ -6,6 +6,7 @@ import {newMatch,submit,trySubmit,restore,encode,perspective,chooseBotAction,che
 import {pilotIdentity} from "../../standard/hero-pilot.ts";
 import {project,command,certify} from "../../engine/kernel.ts";
 import {offerPrograms} from "../../engine/skill-dsl/installed.ts";
+import {checkOfferBallots} from "../choice-controls.mjs";
 import {offerMatches} from "../../engine/atomic/offer-check.ts";
 import {publicVoiceEvents,heroVoiceQueue} from "../../ui/hero-voice.ts";
 const version="msgs-2224-classic",mode=pilotIdentity(5,version),dir=".nsh/verify/yue";
@@ -117,4 +118,10 @@ function proof(r){
 const cases=[[1,0],[0,0],[1,91],[1,92],[1,93],[17,95],[40,95]];
 if(process.argv.includes("--search-treasure")){let matches=0,failed=0,tested=0;for(let seed=0;seed<80&&matches<2;seed++){tested++;try{const r=run(seed,95);if(r.summary.treasure){matches++;console.log("YUE_TREASURE "+JSON.stringify(r.summary));}}catch(e){failed++;console.log("YUE_SEARCH_FAILED "+JSON.stringify({seed,variant:95,message:String(e.message).slice(0,200)}));}}console.log("YUE_TREASURE_SEARCH "+JSON.stringify({tested,failed,matches}));}
 else if(process.argv.includes("--search")){for(let seed=0;seed<60;seed++)for(const variant of [0,92,93])try{const r=run(seed,variant);console.log("YUE_SEARCH "+JSON.stringify(r.summary));}catch(e){console.log("YUE_SEARCH_FAILED "+JSON.stringify({seed,variant,message:String(e.message)}));}}
-else for(const [seed,variant] of cases){const r=run(seed,variant);proof(r);console.log("YUE_REAL "+JSON.stringify(r.summary));}
+else {
+ const runs=[];
+ for(const [seed,variant] of cases){
+  const r=run(seed,variant);proof(r);runs.push(r.trace);console.log("YUE_REAL "+JSON.stringify(r.summary));
+ }
+ if(!hostOnly)checkOfferBallots(runs,dir,["price","reply"]);
+}

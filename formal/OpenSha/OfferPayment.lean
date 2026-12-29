@@ -25,10 +25,42 @@ def matchesCharge (a : Plan) (reply : Bool) (id : Nat) :=
   else if a.spend == "attack" then Targeting.tag (Deck.face id) == 1
   else a.spend == "basic" && (Deck.card id).family == 0
 
-def paymentCards (s : Frame) (a : Plan) (source : Nat) (reply : Bool) :=
-  let seat := if reply then s.owner else source
-  let ids := (s.people[seat]?.map (fun p => if reply then p.hand ++ p.equipment else p.hand)).getD []
+def paymentPool (s : Frame) (a : Plan) (seat : Nat) (reply : Bool) :=
+  let ids := (s.people[seat]?.map (fun p => if reply then forcedPool p.hand p.equipment else p.hand)).getD []
   Intent.discardableCards s seat seat (ids.filter (matchesCharge a reply))
+
+def paymentCards (s : Frame) (a : Plan) (source : Nat) (reply : Bool) :=
+  paymentPool s a (if reply then s.owner else source) reply
+
+def program (w : OfferWindow) := book.find? (·.id == w.id)
+
+def actionTag (a : Plan) (stage : String) : String :=
+  if a.response == "forceOwned" then
+    if stage == "price" then "attackPrice" else if stage == "target" then "attackTarget" else "compulsoryReply"
+  else if a.spend == "handSet" && stage == "reply" then "familyReply" else ""
+
+def locked (a : Plan) (w : OfferWindow) :=
+  if a.spend == "attack" && w.stage != "price" then (w.paid.head?.map (·+1)).getD 0 else 0
+
+/-- The compact prompt and locked card are additional evidence, never a
+    substitute for the installed program or the ordered choice window. -/
+def actionEvidence (p : Pilot) : Bool :=
+  let signature := p.offer?.bind fun w => (program w).map fun a => (actionTag a w.stage, locked a w)
+  let (tag,id) := signature.getD ("",0)
+  p.lockedAttack == id && if tag != "" then p.tag == tag else
+    !["attackPrice","attackTarget","compulsoryReply","familyReply"].contains p.tag
+
+theorem no_unbound_charge {p : Pilot} (ok : actionEvidence p) (closed : p.offer? = none) :
+    p.lockedAttack = 0 := by
+  simp [actionEvidence,closed] at ok
+  exact ok.1
+
+theorem attack_charge {p : Pilot} {w : OfferWindow} {a : Plan} {id : Nat}
+    (ok : actionEvidence p) (window : p.offer? = some w) (plan : program w = some a)
+    (spend : a.spend = "attack") (charged : w.stage ≠ "price") (paid : w.paid = [id]) :
+    p.lockedAttack = id+1 := by
+  simp [actionEvidence,window,plan,locked,spend,charged,paid] at ok
+  exact ok.1
 
 def ticket (s : Frame) (source cost : Nat) : OfferCost := ⟨source,s.owner,s.turn,cost⟩
 
@@ -61,7 +93,7 @@ theorem bound_price {s a w menu} (h : paymentMenu s a w = some menu) :
 
 def paymentFrame (s : Frame) : Bool := Id.run do
   let p := s.pilot
-  if p.offerCosts.length > 1 || p.offerOutcomes.length > 1 ||
+  if !(actionEvidence p) || p.offerCosts.length > 1 || p.offerOutcomes.length > 1 ||
       p.offerOutcomes.any (fun r => (paymentPlan s r.source).isNone || r.target == r.source ||
         r.target >= s.people.length || ![1,2].contains r.branch) then return false
   if p.tag == paymentTag false || p.tag == paymentTag true then
@@ -84,6 +116,18 @@ def available (s t : Frame) (start : Nat) : Int :=
     (t.transfers.take start).foldl (fun n m => n + inPile m.dst - inPile m.src) 0
 
 def priceFacts (declined : Bool) : Facts := ⟨false,false,false,declined,false⟩
+
+def replyFlip (s : Frame) (c : Command) (p : Person) : Option Nat := do
+  let w ← s.pilot.offer?
+  let a ← program w
+  let source ← s.people[w.owner]?
+  guard (actionEvidence s.pilot && a.timing == "action" && a.response == "otherFamily" &&
+    s.prompt == 2 && s.phase == 3 && w.stage == "reply" && w.owner == s.owner &&
+    w.target == s.actor+1 && w.owner != s.actor && s.people[s.actor]? == some p && p.life == 0 &&
+    source.life == 0 && source.general == a.version && s.flags.contains a.key &&
+    !w.paid.isEmpty && w.menu.length == s.count && c.kind == 0 && c.choice+1 == s.count &&
+    w.menu[c.choice]? == some 0 && runs a (priceFacts true) "turnOver")
+  return w.owner
 
 def paymentEffect (a : Plan) (declined : Bool) : Option Op := do
   if a.timing != "otherEnd" then none

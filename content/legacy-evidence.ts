@@ -30,6 +30,7 @@ export const archivedFields:ReadonlyMap<string,string>=new Map([
   ["offerOutcomes","yueReceipt"],
   ["paymentChoices","yueMenu"],
   ["paidEquipment","yueGear"],
+  ["lockedAttack","pangCost"],
   ["handOrders","haoOrders"],
   ["handSettlements","haoReceipts"],
   ["handCost","haoCost"],
@@ -47,5 +48,9 @@ export const archivedPrompts:ReadonlyMap<string,string>=new Map([
   ["gatePay","daiPay"],
   ["gateTarget","daiTarget"],
   ["costOffer-reply","xiaoguo-reply"],
-  ["costOffer","xiaoguo"]
+  ["costOffer","xiaoguo"],
+  ["attackPrice","pangPay"],
+  ["attackTarget","pangAim"],
+  ["compulsoryReply","pangReply"],
+  ["familyReply","manJunReply"]
 ]);

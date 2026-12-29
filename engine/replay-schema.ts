@@ -14,7 +14,7 @@ export const requiredEvidence=Object.freeze([
   "materialBan","gateMenu","offerCosts","offerOutcomes",
   "paymentChoices","handOrders","handSettlements","handCost",
   "handPicked","compareTargets","compareCards","comparePending",
-  "compareResults",
+  "compareResults","lockedAttack",
 ] as const);
 const obsoleteFields=[...archivedFields.values()],obsoleteTags=new Set(archivedPrompts.values());
 export function completeEvidence(s:Frame){
