@@ -19,6 +19,7 @@ import {html} from './report.mjs';
 import {runtimeMap} from './runtime.mjs';
 import {profilesFor} from './skills.mjs';
 import {bindStages} from './stage-bindings.mjs';
+import {versionCases} from './versions.mjs';
 
 const {inventory:inv}=readCapabilityInputs(),installed=compareInstalled(installedInputs());
 const m=await buildMap(),{summary:s,materials}=m;
@@ -49,6 +50,39 @@ test('all static keys, concrete owners, program IDs and backend operations join 
     }
     for(const id of skill.capabilities)assert(m.operations.find(o=>o.id===id).skills.includes(skill.key));
   }
+});
+
+test('old event bodies, host choices and replay-only fields stay separate in both directions',()=>{
+  const versions=m.programs.versionCases;
+  assert.equal(versions.length,8);
+  assert.deepEqual(m.programs.editions.map(e=>e.id),[300007,300016]);
+  assert.deepEqual(versions.filter(v=>v.scope==='回放凭据').map(v=>v.id),[300014,300015]);
+  for(const v of versions){
+    const r=one('rule',String(v.id));
+    assert.deepEqual(r.versionCases,[v]);
+    assert.deepEqual(lookup(m,'skill',v.key).find(s=>s.key===v.key).versionCases,[v]);
+    assert(v.earlier&&v.current&&v.sites.every(s=>s.symbol&&s.line>0));
+    for(const k of v.effects)assert(one('effect',k).versionCases.includes(v));
+  }
+  for(const [name,ids] of [['遗计',[300007,300014]],['忠勇',[700002,700003]]]){
+    const rows=lookup(m,'skill',name);
+    assert.equal(rows.length,ids.length);
+    assert.deepEqual(rows.map(r=>r.versionCases[0].id).sort(),ids);
+    for(const r of rows)assert.equal(r.versionCases.length,1);
+  }
+  assert.match(one('skill','克己').versionCases[0].current,/未超限/);
+  const refill=one('rule','1300002');
+  assert.deepEqual(refill.editions,[]);
+  assert.match(refill.versionCases[0].earlier,/补一张/);
+  assert.match(refill.versionCases[0].current,/补四张/);
+  const check=(programs,skills=m.skills)=>versionCases(programs,skills,x=>x);
+  const changed=structuredClone(m.programs);
+  changed.rules.find(p=>p.rule.id===1300002).rule.less[3]='hand';
+  assert.throws(()=>check(changed),assert.AssertionError);
+  assert.throws(()=>check({...m.programs,editions:m.programs.editions.slice(1)}),/Replaced programs/);
+  const wrong=structuredClone(m.skills);
+  wrong.find(s=>s.key==='克己').executableRules[0].context=[];
+  assert.throws(()=>check(m.programs,wrong),/Version context/);
 });
 
 test('effect shapes and all secondary selectors keep distinct type and site evidence',()=>{

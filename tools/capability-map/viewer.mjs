@@ -4,6 +4,7 @@ export function browse(){
   const $=s=>document.querySelector(s),m=JSON.parse($('#data').textContent);
   const nav=$('nav'),list=$('#list'),panel=$('article'),search=$('input'),filter=$('select');
   const skills=new Map(m.skills.map(s=>[s.key,s]));
+  const versions=new Map(m.programs.versionCases.map(v=>[v.id,v]));
   const statuses={different:'存在差异',unresolved:'待核实',bounded:'有界核对',narrower:'范围较窄',wider:'范围较宽'};
   const grades={candidate:'局部示例',lowering:'仅转换路径',gap:'缺见证'};
   const route={command:'共用命令','host-queue':'宿主队列',native:'原生路径'};
@@ -25,18 +26,22 @@ export function browse(){
     const s=skills.get(p.key);
     const label=p.product?'产品初始':p.initial?'实验台初始':p.derivedMaterial?'产品衍生':'实验台追加';
     const names=p.ruleIds.map(n=>s.executableRules.find(r=>r.id===n));
+    const cases=p.ruleIds.map(id=>versions.get(id)).filter(v=>v?.key===p.key);
     add('skill',p.id,name(p),label+' · '+p.timing,p,
       [p.key,p.version,p.meaning,p.product?.qualifiedKey,...p.context,...p.ruleIds,
+        ...cases.flatMap(v=>[v.scope,v.earlier,v.current]),
         ...names.flatMap(r=>[...r.operations,...r.capabilities,...r.context,...r.backend]),...s.variants?.map(v=>v.kind+'.'+v.value)??[]],
       [p.product&&'产品初始',p.training&&'实验台初始',!p.initial&&'追加技能',s.inline&&'无直接构造',
-        p.product&&p.product.assessment!=='bounded'&&'差异或待核',s.staticLinks.some(l=>l.reason)&&'归属例外']);
+        p.product&&p.product.assessment!=='bounded'&&'差异或待核',s.staticLinks.some(l=>l.reason)&&'归属例外',
+        cases.length&&'新旧版本对照']);
   }
   for(const e of m.effects){
     const keys=e.shapes.flatMap(s=>[s.id,...Object.keys(s.fieldTypes),...[...s.branches,...s.parameters??[]]
       .flatMap(b=>[b.value,e.kind+'.'+b.value,e.kind+'.'+b.field+'.'+b.value])]);
     add('effect',e.kind,e.kind,route[e.binding]+' · '+e.shapes.length+' 个结构',e,
       [e.meaning,...keys,...e.contextSkills,...e.backend,...e.rules.map(r=>r.id),...e.cards],
-      [route[e.binding],e.shapes.length>1&&'多结构',e.shapes.some(s=>s.evidence==='typed-factory')&&'依赖工厂实参']);
+      [route[e.binding],e.shapes.length>1&&'多结构',e.shapes.some(s=>s.evidence==='typed-factory')&&'依赖工厂实参',
+        e.versionRules.length&&'新旧版本对照']);
   }
   for(const o of m.operations)add('operation',o.id,o.id,o.operation+' · '+(o.suspends?'可暂停':'同步'),o,
     [o.operation,...o.reads,...o.writes,...o.skills,...o.nativeBackendKinds,...o.demands,...o.contracts],
@@ -103,6 +108,12 @@ export function browse(){
     more();
   }
   function line(text,body){return el('div',text,body,'row');}
+  function versionNote(v,parent){
+    el('strong','新旧版本对照 · '+v.scope,parent);
+    el('p','旧五人池 · '+v.earlier,parent);
+    el('p','新五人池 · '+v.current,parent);
+    for(const ref of v.sites)el('small',site(ref),parent);
+  }
   function skill(p){
     const s=skills.get(p.key);
     el('code',p.key+(p.version?' · '+p.version:''));
@@ -125,6 +136,13 @@ export function browse(){
       el('small',site(r.dispatcher),box);
       chips('operation',r.capabilities,box,'登记操作');
       chips('effect',r.backend,box,'操作可能使用的后端');
+      const v=versions.get(id);
+      if(v?.key===p.key){
+        versionNote(v,box);
+        chips('effect',v.effects,box,'涉及的结算步骤');
+        const old=m.programs.editions.find(x=>x.id===id);
+        if(old)raw(old,'新旧事件程序体',box);
+      }
       raw(m.programs.rules.find(x=>x.id===id),'程序内容',box);
     }
     if(s.inline)note('同步结果 · '+s.inline.result+'（'+s.inline.basis.join('、')+'）');
@@ -154,6 +172,11 @@ export function browse(){
     el('small','分发 · '+site(e.runtimeDispatch[0]));
     el('small','执行 · '+site(e.runtimeBehavior.implementation));
     chips('operation',e.backend,panel,'登记的后端操作');
+    for(const id of e.versionRules){
+      const v=versions.get(id),box=detail('新旧版本对照 · '+id+' · '+v.scope);
+      chips('skill',skills.get(v.key).profiles.filter(k=>byId.skill.get(k).item.ruleIds.includes(id)),box);
+      versionNote(v,box);
+    }
     const typed=e.producers.filter(p=>p.precision==='typed-effect');
     title('结构与子步骤 · '+e.shapes.length);
     el('small',typed.length+' 个有类型的构造位置。字段取值表示类型边界，实际路径还受规则限制。');

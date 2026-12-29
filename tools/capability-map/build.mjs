@@ -59,7 +59,7 @@ function statistics(inv,rt,installed,materials,concepts){
     hostKinds:effects.filter(e=>e.binding==='host-queue').length,nativeKinds:effects.filter(e=>e.binding==='native').length,
     referencedOperations:operations.filter(o=>o.skills.length).length,
     ruleIds:programs.rules.length,ruleBindings:count(skills,'executableRules'),copies:programs.clones.length,
-    cardRules:programs.cards.length,legacyEditions:programs.editions.length,
+    cardRules:programs.cards.length,legacyEditions:programs.editions.length,versionCases:programs.versionCases.length,
     cardNames:cards.length,cards:cards.reduce((n,c)=>n+c.count,0),contests:contests.length,system:system.length,
     assignments:domains.assignments.length,presence:domains.presence.length,
     installed:installed.counts,materials:materials.summary};

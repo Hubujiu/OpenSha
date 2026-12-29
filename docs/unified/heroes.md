@@ -263,16 +263,19 @@ profile. Skill references have their own evidence in the material catalog.
 ## Composition and saves
 
 Run `node tools/verify-pool.mjs` for 395 complete games covering 3,081 pairs,
-79,211 submitted moves, 358,512 legal-command checks and 44 cold restores.
-This matrix covers pairs, not all five-seat combinations. The independent
-`--proof` regression suite checks 34 complete games and 8,860 moves.
+78,526 submitted moves, 355,591 legal-command checks and 44 cold restores.
+Pairwise coverage leaves other five-seat combinations untested.
+The independent `--proof` regression suite checks 34 complete games and 8,831 moves.
 At revision 80 of seed 324, the closing phase suspended for 忠纯 after
 明伐 lost a comparison. The restriction now lasts through the return,
 immediate-use and new declaration windows, then expires at the actual
 turn boundary. TS and Lean reject flipped restriction bits at each
-revision from 79 through 83. The additional `--matrix-proof` suite sends all
-395 games to Lean and includes 44 negative controls for changed skill
-loadouts, equipment payments, selection order, authority, nested uses and payments under suppression.
+revision from 79 through 83. At revision 213 of seed 4413, 去疾 heals another
+seat before the payer loses the last point of health. Both checkers reject a
+missing heal and a change from health loss to damage across the turn boundary.
+The additional `--matrix-proof` suite sends all 395 games to Lean and includes
+48 negative controls for changed skill loadouts, equipment payments, selection
+order, authority, nested uses and payments under suppression.
 Seed 10025 now resolves a fourth suit inside a counter chain. Seed 10183
 records a third suit during a rescue before releasing the earlier use. CI runs
 all three suites. Each game compares the reconstructed public rule view to
@@ -386,7 +389,7 @@ against that committed report. Only the recorded Node patch version is ignored.
 `--write` refreshes the report and runs the same comparison. Rerun it after
 relevant code changes and review the resulting diff.
 
-The recorded runtime fixtures contain 79 unified-pool complete games, 17,571 submitted
+The recorded runtime fixtures contain 79 unified-pool complete games, 17,577 submitted
 moves, 158 cold restores, 30 additional layout opening restores, and
 719 negative controls. The separate composition fixtures contain 12 complete
 games, 2,430 moves, 70 cold restores, 23 精策 executions and 46 据守 executions.

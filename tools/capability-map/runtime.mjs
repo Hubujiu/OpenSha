@@ -14,8 +14,9 @@ import {programMap} from './programs.mjs';
 import {distinct,exact,expand,index,tags,words} from './shared.mjs';
 import {profilesFor,skillMap} from './skills.mjs';
 import {bindStages} from './stage-bindings.mjs';
+import {versionCases} from './versions.mjs';
 
-function contestSites(){
+function engineSites(){
   const modules=new Map();
   return ref=>{
     const [path,name]=ref.split('#'),file='engine/'+path+'.ts';
@@ -26,12 +27,12 @@ function contestSites(){
     const source=modules.get(path);
     const matches=source.statements.flatMap(s=>ts.isVariableStatement(s)?[...s.declarationList.declarations]:[s])
       .filter(s=>s.name?.text===name&&((ts.isFunctionDeclaration(s)&&s.body)||(ts.isVariableDeclaration(s)&&s.initializer)));
-    assert.equal(matches.length,1,'Missing or ambiguous mode site '+ref);
+    assert.equal(matches.length,1,'Missing or ambiguous engine site '+ref);
     return {file,line:source.getLineAndCharacterOfPosition(matches[0].getStart(source)).line+1,symbol:name};
   };
 }
 
-function contexts(programs,operations,effects){
+function contexts(programs,operations,effects,site){
   const byName=index(cardContexts,x=>x[0],'card');
   exact(byName.keys(),pack.map(c=>c.name),'Card names');
   const cards=cardContexts.map(([name,kind,meaning,verbs,related])=>{
@@ -45,7 +46,6 @@ function contexts(programs,operations,effects){
       ruleIds:rules.map(r=>r.id),capabilities};
   });
   exact(cards.flatMap(c=>c.ruleIds),programs.cards.map(r=>r.id),'Card rules');
-  const site=contestSites();
   const contests=modes.map(([id,title,timing,meaning,verbs,context,refs])=>({
     id,title,timing,meaning,concepts:tags(verbs,id),context,sites:refs.map(site),
   }));
@@ -61,7 +61,7 @@ function contexts(programs,operations,effects){
 
 // The source scan is intentionally conservative. Keep candidate effects,
 // lowered backend kinds, control flow and the reviewed context separate.
-function reverseRuntime({skills,effects,operations,commands,cards,contests,system}){
+function reverseRuntime({skills,effects,operations,commands,cards,contests,system,programs}){
   const byKind=index(effects,e=>e.kind,'Effect');
   const byCommand=index(commands,c=>c.name,'command');
   function checkSites(row,kinds,name,backend=[]){
@@ -94,6 +94,7 @@ function reverseRuntime({skills,effects,operations,commands,cards,contests,syste
     e.cards=cards.filter(c=>c.context.includes(e.kind)).map(c=>c.name);
     e.contests=contests.filter(c=>c.context.includes(e.kind)).map(c=>c.id);
     e.flows=system.filter(c=>c.context.includes(e.kind)).map(c=>c.id);
+    e.versionRules=programs.versionCases.filter(v=>v.effects.includes(e.kind)).map(v=>v.id);
     assert(e.contextSkills.length+e.cards.length+e.contests.length+e.flows.length,
       'No context for '+e.kind);
   }
@@ -121,9 +122,10 @@ export function runtimeMap(inv,installed){
   const grants=grantBindings(inv,profiles);
   const skills=skillMap(inv,profiles,operations,effects,domains,grants);
   bindStages(effects,skills);
-  const programs=programMap(inv,skills);
+  const programs=programMap(inv,skills),site=engineSites();
+  programs.versionCases=versionCases(programs,skills,site);
   const runtime={skills,profiles,programs,effects,operations,commands,domains,grants,
-    ...contexts(programs,operations,effects)};
+    ...contexts(programs,operations,effects,site)};
   reverseRuntime(runtime);
   attribution(skills,effects);
   bindParameters(effects,skills);

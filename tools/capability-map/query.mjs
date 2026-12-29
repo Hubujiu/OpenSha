@@ -10,6 +10,7 @@ export function lookup(m,selector,value){
       const matches=m.profiles.filter(p=>is(p.id,p.title,p.key,p.product?.qualifiedKey));
       return m.skills.filter(s=>matches.some(p=>p.key===s.key)).map(s=>({
         ...s,holders:matches.filter(p=>p.key===s.key),
+        versionCases:m.programs.versionCases.filter(v=>v.key===s.key&&matches.some(p=>p.key===s.key&&p.ruleIds.includes(v.id))),
       }));
     }
     case 'hero':return m.profiles.filter(p=>is(p.owner,p.version));
@@ -19,13 +20,14 @@ export function lookup(m,selector,value){
           ...s.executableRules.find(b=>b.id===r.id)})),
         copies:m.programs.clones.filter(c=>c.originalId===r.id),
         editions:m.programs.editions.filter(e=>e.id===r.id),
+        versionCases:m.programs.versionCases.filter(v=>v.id===r.id),
       })),
       ...m.programs.clones.filter(r=>is(r.id)),...m.programs.cards.filter(r=>is(r.id)),
       ...m.materials.rows.filter(r=>r.reviewedProgram&&!r.reviewedProgram.installed&&r.reviewedProgram.rules.some(p=>is(p.id)))
         .map(r=>({candidateOnly:true,material:r.id,...r.reviewedProgram})),
     ];
     case 'effect':return m.effects.flatMap(e=>{
-      if(is(e.kind))return [e];
+      if(is(e.kind))return [{...e,versionCases:m.programs.versionCases.filter(v=>e.versionRules.includes(v.id))}];
       return e.shapes.flatMap(shape=>{
         if(is(shape.id))return [{kind:e.kind,shape,producers:e.producers,runtimeDispatch:e.runtimeDispatch}];
         return [...shape.branches,...shape.parameters??[]].filter(b=>
