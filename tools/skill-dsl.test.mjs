@@ -154,10 +154,17 @@ test("atomic lowering keeps suspension boundaries and host-specific no-ops expli
     "targetRadius","giveOther","captureUse","moveSet","banGains","extraUse","boostNext","followAttack",
     "distanceCredit","payOr","adjustHit","discardSlot","hitGuard","banMaterials",
     "recordChoice","sampleOwned","useEquipment","shield","schedule","matchHand",
-    "ifHandBelow","giveUpTo","turnOver","choose","claim","take","arrangeTop","judge","turnBonus",
+    "drawTo","ifHandBelow","giveUpTo","turnOver","choose","claim","take","arrangeTop","judge","turnBonus",
     "distribute","nextPoint","again","resolveStrike","resumeUse",
     "viewAs","prohibit","unlimitedRange","responseCount","recoveryBonus","recruit","skipPhase","retrial",
   ].sort());
+  const gap=atomicCapabilities.find(c=>c.operation==="drawTo");
+  assert.equal(gap.id,"hand.drawDeficit");
+  assert.deepEqual(gap.reads,["hand","life","hp","maxHp"]);
+  assert.deepEqual(gap.writes,["continuations"]);
+  assert.equal(gap.suspends,false);
+  assert.deepEqual(gap.contracts,["OpenSha.EventProgram.deficit_exact","OpenSha.EventProgram.deficit_bounded",
+    "OpenSha.EventProgram.no_surplus_loss"]);
   const view={people:[{alive:true},{alive:false}],anchor:0,turn:1,extra:false,
     marks:[],stopped:false,stock:20,processing:[12],extras:[]};
   const event={point:"判定牌生效后",actor:0,target:1,name:"",family:"",amount:1,card:12},key={owner:0,id:9};

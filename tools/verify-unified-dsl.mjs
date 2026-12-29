@@ -1,3 +1,4 @@
+import {eventAt} from "../engine/skill-dsl/event-editions.ts";
 import {observations,pinObservations} from "./unified-observations.mjs";
 import {expectedResult} from "../engine/atomic/projection.ts";
 import {refundPrograms} from "../engine/skill-dsl/installed.ts";
@@ -1150,11 +1151,19 @@ for(let n=0;n<10;n++)for(let lo=0;lo<=3;lo++)for(let hi=0;hi<=3;hi++){
 for(const key of triggerKeys)for(const flags of [[],[key],[key,key],triggerKeys])
   for(const face of ["duel","slash"])add({domain:"turnBonus",flags,face},()=>turnBonus(flags,face));
 for(let count=0;count<=255;count++)add({domain:"nextPoint",count},()=>nextPoint(count));
-for(const a of eventPrograms)for(const [block,ops] of a.blocks.entries())
-  for(let index=0;index<=ops.length;index++)for(const suit of cardsuits){
-    const input={domain:"judgementBranch",id:a.id,block,index,suit};
-    add(input,()=>branchPlan({...input,actor:0},suit));
+// An instruction removed from an archived block still has a cursor that
+// an old transcript may carry. Probe every offset and the end sentinel
+// of both grammars, including positions no longer valid in the new one.
+for(const a of eventPrograms){
+  const archived=eventAt(a.id,0);
+  for(let block=0;block<Math.max(archived.blocks.length,a.blocks.length);block++){
+    const end=Math.max(archived.blocks[block]?.length??0,a.blocks[block]?.length??0);
+    for(let index=0;index<=end;index++)for(const suit of cardsuits){
+      const input={domain:"judgementBranch",id:a.id,block,index,suit};
+      add(input,()=>branchPlan({...input,actor:0},suit));
+    }
   }
+}
 
 const build=spawnSync(lake,["build","OpenSha.Unified","OpenSha.UnifiedLowering","OpenSha.Intent","OpenSha"],{
   cwd:formal,encoding:"utf8",windowsHide:true,timeout:120_000,
