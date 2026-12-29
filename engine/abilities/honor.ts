@@ -36,7 +36,7 @@ export function honor(g:Game,e:Honor){
   const opts:Option[]=[];
   switch(e.name){
     case "征荣":{
-      if(!has(p,name))return;
+      if(!has(p,e.name))return;
       for(const target of e.seats){
         const t=g.players[target];
         if(t.life!=="alive" || t.hand.length<p.hand.length || !owned(t).length)continue;
@@ -58,7 +58,7 @@ export function honor(g:Game,e:Honor){
       break;
     }
     case "鸿举":
-      if(has(p,name) && rule("unlock",2,+spent(p,name),p.fields?.length??0,0)){
+      if(has(p,e.name) && rule("unlock",2,+spent(p,name),p.fields?.length??0,0)){
         g.stack.push(matchCards(actor,"鸿举"));
         announce(g,actor,name);
       }

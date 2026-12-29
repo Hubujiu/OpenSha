@@ -102,7 +102,7 @@ export function provision(g:Game,e:Provision){
     case "兵略":
       if(!p.raided?.includes(e.target)){
         p.raided=[...p.raided??[],e.target];
-        if(has(p,name)){announce(g,actor,name);g.stack.push(drawN(actor,2))}
+        if(has(p,e.name)){announce(g,actor,name);g.stack.push(drawN(actor,2))}
       }
       break;
     case "遗礼":

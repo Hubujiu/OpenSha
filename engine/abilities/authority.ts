@@ -120,7 +120,7 @@ export function authority(g:Game,e:Authority){
   switch(e.name){
     case "伪帝":{
       const opts:Option[]=[];
-      if(!e.left || !has(p,name))return;
+      if(!e.left || !has(p,e.name))return;
       for(const t of others(g,p)){
         if(t.general?.faction!=="群" || e.used.includes(t.seat))continue;
         for(const card of p.hand)opts.push({
@@ -144,7 +144,7 @@ export function authority(g:Game,e:Authority){
     case "点选":group(g,p,e.mode,e.left,e.chosen);break;
     case "立军":{
       const t=g.players[e.lord],cards=e.cards.filter(id=>g.resolving.includes(id));
-      if(!cards.length || t.life!=="alive" || !has(t,name) || g.turn.flags.includes(name))return;
+      if(!cards.length || t.life!=="alive" || !has(t,e.name) || g.turn.flags.includes(name))return;
       offer(g,actor,name,[flag(name),...cards.map((card):Effect=>atom.claim(e.lord,card)),
         {kind:"authority",actor:t.seat,name:"增援",target:actor}],p.team===t.team?1:-1);
       break;

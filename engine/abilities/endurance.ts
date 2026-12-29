@@ -127,7 +127,7 @@ export function endurance(g:Game,e:Endurance){
   if(e.name==="发动"){decide(g,p,e.skill);return}
   if(p.life!=="alive")return;
   if(e.name==="拜印"){
-    if(!has(p,name) || spent(p,name) || (p.endurance??0)<4)return;
+    if(!has(p,e.name) || spent(p,name) || (p.endurance??0)<4)return;
     spendOnce(p,name);
     announce(g,actor,name);
     g.stack.push(atom.loseMaxHp(actor,1));

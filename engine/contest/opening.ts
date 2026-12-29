@@ -3,7 +3,7 @@ import {atom} from "../atomic/commands.ts";
 import {openingVoices} from "../voice-origin.ts";
 import type { General,Seat } from "../cards.ts";
 import type { Game,Player } from "../model.ts";
-import { roster } from "../generated.ts";
+import {partners as roster,fromDraft} from "../abilities/acquisition.ts";
 import {emit,randomIndex,shuffle} from "../zones.ts";
 import { planFor } from "./types.ts";
 import type { Contest } from "./types.ts";
@@ -109,6 +109,7 @@ export function chooseContest(g:Game,actor:Seat,index:number) {
   const draft=g.draft!, c=g.contest!, key=g.scenario.contest!, plan=planFor(key);
   const p=g.players[actor], pool=draft.pool[actor];
   const offers=draftOptions(g,actor);
+  if(!fromDraft(offers[index]))throw Error("Unbound contest choice");
   const [h]=offers.splice(index,1);
   if(offers!==pool) pool.push(h);
   else if(key==="court" && draft.shared) {

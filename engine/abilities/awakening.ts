@@ -112,7 +112,7 @@ export function legacy(g:Game,e:Legacy) {
       }
       break;
     case "观星":
-      if(learned(p,name))g.stack.push({kind:"skill",actor,name});
+      if(learned(p,e.name))g.stack.push({kind:"skill",actor,name});
       break;
     case "激昂":offer(g,actor,name,[drawN(actor,1)]);break;
     case "放权":{

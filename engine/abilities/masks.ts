@@ -1,4 +1,4 @@
-import { roster,trials } from "../generated.ts";
+import {maskPool as pool,maskOptions as options} from "./acquisition.ts";
 import type { General,Seat } from "../cards.ts";
 import type { Game,Option,Player } from "../model.ts";
 import { pick,randomIndex } from "../zones.ts";
@@ -7,10 +7,6 @@ import { announce } from "./jobs.ts";
 
 /** Use only the compiled roster. No user labels, callback strings or
  * special entitlements are transferable. Indices never leave owner view. */
-const pool:readonly General[]=[...roster,...trials];
-const forbidden=new Set(["激将","护驾","救援"]);
-const options=(id:number)=>pool[id].skills.filter(s=>!forbidden.has(s));
-
 export type MaskBook={
   owner:Seat;cards:readonly number[];owed:number;
   window:"开局"|"回合开始"|"回合结束"|null;
@@ -80,7 +76,7 @@ export function masksLegal(g:Game,t:Game){
 }
 
 export function revealable(id:number,skill:string) {
-  return pool[id] && !forbidden.has(skill) && pool[id].skills.includes(skill)?pool[id]:undefined;
+  return options(id).includes(skill)?pool[id]:undefined;
 }
 
 export function privateMasks(m:MaskBook) {

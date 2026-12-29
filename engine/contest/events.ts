@@ -1,3 +1,4 @@
+import {talents} from "../abilities/acquisition.ts";
 import {announceSkill,applyDraw,applyFlag,applyHeal} from "../atomic/apply.ts";
 import {atom} from "../atomic/commands.ts";
 import {fieldQuota} from "../skill-dsl/field-book.ts";
@@ -243,7 +244,6 @@ function trade(g:Game,e:Extract<ContestEffect,{kind:"trade"}>) {
   if(options.length)pick(g,actor,"强易 · 交还 "+(returns.length+1)+"/"+taken,options);
 }
 
-const talents=["武圣","咆哮","龙胆","倾国","无双","奇才","空城","谦逊","刚烈","天妒","奸雄","制衡","反间","急救"];
 export function contestEffect(g:Game,e:ContestEffect) {
   const c=g.contest!, {actor}=e,p=g.players[actor];
   if(p.life==="dead") return;
@@ -303,6 +303,8 @@ export function contestEffect(g:Game,e:ContestEffect) {
       break;
     }
     case "talent":
+      if(!p.general||!talents.includes(e.name)||p.general.skills.includes(e.name))
+        throw Error("Unbound contest talent");
       p.general={...p.general!,skills:[...p.general!.skills,e.name]};
       log(g,actor,"领悟 · "+e.name);
       applyDraw(g,atom.draw(p.seat,2));

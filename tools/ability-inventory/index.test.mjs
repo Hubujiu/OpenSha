@@ -1,3 +1,4 @@
+import {acquisitionDomains} from "./acquisitions.mjs";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtempSync, writeFileSync, rmSync, mkdirSync} from 'node:fs';
@@ -433,4 +434,72 @@ test('host audit separates activation, trigger, primitive backend and unresolved
     installed.get('read')[0].dispatcher.line = 200;
     assert.throws(() => scanHosts(program,root,paths,universe,new Set(['draw']),installed), /Unknown dispatcher/);
   });
+});
+
+test('a known skill needs a witness on the exact lender, roster and transfer path', () => {
+  const a={name:'first',skills:['active','lord']}, b={name:'other',skills:['passive']};
+  const training=[{...a,group:'generated-roster'},{...b,group:'probes'}];
+  const sources={lenders:[['other',['passive']]],maskPool:[a],excluded:['lord'],talents:['active'],partners:[a]};
+  const rows=acquisitionDomains(sources,training);
+  assert.deepEqual(rows.map(({kind,keys})=>[kind,keys]),
+    [['mask',['active']],['loan',['passive']],['partner',['active','lord']],['talent',['active']]]);
+  for (const patch of [
+    {maskPool:[b]}, {partners:[b]}, {lenders:[['other',['active']]]}, {talents:['outside']},
+    {lenders:[['other',['passive']],['other',['passive']]]}, {talents:['active','active']},
+    {partners:[{...a,skills:['passive']}]}, {excluded:['unknown']},
+  ]) assert.throws(()=>acquisitionDomains({...sources,...patch},training),/domain|Unknown/);
+});
+
+test('mask, lender, partner and contest acquisitions use the enumerated domains at runtime',async()=>{
+  const {maskPool,maskOptions,loanOptions,partners,fromDraft,talents}=await import('../../engine/abilities/acquisition.ts');
+  const {seizure}=await import('../../engine/abilities/seizure.ts');
+  const {contestEffect}=await import('../../engine/contest/events.ts');
+  const {chooseContest}=await import('../../engine/contest/opening.ts');
+  const {revealable}=await import('../../engine/abilities/masks.ts');
+  const {readFileSync}=await import('node:fs');
+  const {acquisitions,training}=JSON.parse(readFileSync(new URL('../../docs/unified/ability-inventory.json',import.meta.url)));
+  const find=kind=>acquisitions.domains.find(row=>row.kind===kind);
+  assert.deepEqual(find('talent').keys,[...talents].sort());
+  assert.deepEqual(find('partner').sources,partners.map(({name,skills})=>({name,skills})));
+  for (const h of partners) {
+    assert(fromDraft(structuredClone(h)));
+    for(const patch of [{hp:h.hp+1},{versionKey:'alien'},{skills:[...h.skills,'borrowed']}]){
+      const other={...h,...patch};
+      assert(!fromDraft(other));
+      const g={players:[{}],scenario:{contest:'duel'},draft:{pool:[[other]]}};
+      const before=structuredClone(g);
+      assert.throws(()=>chooseContest(g,0,0),/Unbound contest choice/);
+      assert.deepEqual(g,before);
+    }
+  }
+  assert.deepEqual(maskPool.map(({name},id)=>({name,skills:maskOptions(id)})),find('mask').sources);
+  for(const [i,h] of maskPool.entries()) for(const key of h.skills) {
+    const allowed=!['激将','护驾','救援'].includes(key);
+    assert.equal(revealable(i,key),allowed?h:undefined);
+  }
+  for(const id of [-1,maskPool.length]) assert.deepEqual(maskOptions(id),[]);
+  for (const row of find('loan').sources) {
+    const h=training.find(t=>t.name===row.name&&row.skills.every(k=>t.skills.includes(k)));
+    assert.deepEqual(loanOptions(h),row.skills);
+    assert.deepEqual(loanOptions({...h,versionKey:'alien'}),[]);
+    assert.deepEqual(loanOptions({...h,skills:[]}),[]);
+    const g={players:[{},{}],scenario:{seats:[{},{general:h}]}};
+    const step={kind:'seizure',grant:{owner:0,target:1,skill:row.skills[0]}};
+    for(const patch of [{owner:1},{skill:'foreign'}]){
+      const before=structuredClone(g);
+      assert.throws(()=>seizure(g,{...step,grant:{...step.grant,...patch}}),/Unbound skill loan/);
+      assert.deepEqual(g,before);
+    }
+    seizure(g,step);
+    assert.equal(g.players[1].withheld,row.skills[0]);
+    const paid=structuredClone(g);
+    assert.throws(()=>seizure(g,step),/Unbound skill loan/);
+    assert.deepEqual(g,paid);
+  }
+  const g={players:[{life:'alive',general:{skills:[talents[0]]}}]};
+  for (const name of [talents[0],'foreign']){
+    const before=structuredClone(g);
+    assert.throws(()=>contestEffect(g,{kind:'talent',actor:0,name}),/Unbound contest talent/);
+    assert.deepEqual(g,before);
+  }
 });

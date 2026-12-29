@@ -25,7 +25,7 @@
     ]
   },
   "summary": {
-    "sourceFiles": 280,
+    "sourceFiles": 281,
     "effectKinds": 149,
     "effectShapes": 312,
     "atomicCapabilities": 296,
@@ -40,14 +40,14 @@
     "trainingInitialSkillSlots": 178,
     "derivedGrantEdges": 15,
     "derivedKeys": 15,
-    "unclassifiedRuntimeQueryKeys": 21,
+    "unclassifiedRuntimeQueryKeys": 0,
     "knownSkillKeys": 278,
     "skillsWithInstalledRules": 138,
     "skillsWithQueryReturns": 43,
     "skillsWithResolvedCallbacks": 4,
     "runtimeDispatchCases": 149,
-    "analyzedFunctions": 4596,
-    "analyzedRegions": 839,
+    "analyzedFunctions": 4601,
+    "analyzedRegions": 843,
     "unresolvedEffectDispatch": 0,
     "skillsWithoutStaticEffects": 32,
     "unresolvedSkillMappings": 0,
@@ -10656,254 +10656,1245 @@
       }
     }
   ],
-  "unclassifiedRuntimeQueries": [
-    {
-      "key": "发动",
-      "scope": "unclassified-native-query-candidate",
-      "sources": [
-        {
-          "file": "engine/abilities/endurance.ts",
-          "line": 130
-        }
-      ]
-    },
-    {
-      "key": "取牌",
-      "scope": "unclassified-native-query-candidate",
-      "sources": [
-        {
-          "file": "engine/abilities/maneuvers.ts",
-          "line": 144
-        }
-      ]
-    },
-    {
-      "key": "取荣",
-      "scope": "unclassified-native-query-candidate",
-      "sources": [
-        {
-          "file": "engine/abilities/honor.ts",
-          "line": 39
-        },
-        {
-          "file": "engine/abilities/honor.ts",
-          "line": 61
-        }
-      ]
-    },
-    {
-      "key": "均手",
-      "scope": "unclassified-native-query-candidate",
-      "sources": [
-        {
-          "file": "engine/abilities/provisions.ts",
-          "line": 105
-        }
-      ]
-    },
-    {
-      "key": "增援",
-      "scope": "unclassified-native-query-candidate",
-      "sources": [
-        {
-          "file": "engine/abilities/authority.ts",
-          "line": 123
-        },
-        {
-          "file": "engine/abilities/authority.ts",
-          "line": 147
-        }
-      ]
-    },
-    {
-      "key": "封锁",
-      "scope": "unclassified-native-query-candidate",
-      "sources": [
-        {
-          "file": "engine/abilities/slots.ts",
-          "line": 90
-        },
-        {
-          "file": "engine/abilities/slots.ts",
-          "line": 114
-        }
-      ]
-    },
-    {
-      "key": "废除",
-      "scope": "unclassified-native-query-candidate",
-      "sources": [
-        {
-          "file": "engine/abilities/slots.ts",
-          "line": 90
-        },
-        {
-          "file": "engine/abilities/slots.ts",
-          "line": 114
-        }
-      ]
-    },
-    {
-      "key": "捐橘",
-      "scope": "unclassified-native-query-candidate",
-      "sources": [
-        {
-          "file": "engine/abilities/provisions.ts",
-          "line": 105
-        }
-      ]
-    },
-    {
-      "key": "授橘",
-      "scope": "unclassified-native-query-candidate",
-      "sources": [
-        {
-          "file": "engine/abilities/provisions.ts",
-          "line": 105
-        }
-      ]
-    },
-    {
-      "key": "收荣",
-      "scope": "unclassified-native-query-candidate",
-      "sources": [
-        {
-          "file": "engine/abilities/honor.ts",
-          "line": 39
-        },
-        {
-          "file": "engine/abilities/honor.ts",
-          "line": 61
-        }
-      ]
-    },
-    {
-      "key": "点选",
-      "scope": "unclassified-native-query-candidate",
-      "sources": [
-        {
-          "file": "engine/abilities/authority.ts",
-          "line": 123
-        },
-        {
-          "file": "engine/abilities/authority.ts",
-          "line": 147
-        }
-      ]
-    },
-    {
-      "key": "献装",
-      "scope": "unclassified-native-query-candidate",
-      "sources": [
-        {
-          "file": "engine/abilities/slots.ts",
-          "line": 90
-        },
-        {
-          "file": "engine/abilities/slots.ts",
-          "line": 114
-        }
-      ]
-    },
-    {
-      "key": "移橘",
-      "scope": "unclassified-native-query-candidate",
-      "sources": [
-        {
-          "file": "engine/abilities/provisions.ts",
-          "line": 105
-        }
-      ]
-    },
-    {
-      "key": "索取",
-      "scope": "unclassified-native-query-candidate",
-      "sources": [
-        {
-          "file": "engine/abilities/provisions.ts",
-          "line": 105
-        }
-      ]
-    },
-    {
-      "key": "纳牌",
-      "scope": "unclassified-native-query-candidate",
-      "sources": [
-        {
-          "file": "engine/abilities/awakening.ts",
-          "line": 115
-        }
-      ]
-    },
-    {
-      "key": "结约",
-      "scope": "unclassified-native-query-candidate",
-      "sources": [
-        {
-          "file": "engine/abilities/provisions.ts",
-          "line": 105
-        }
-      ]
-    },
-    {
-      "key": "补牌",
-      "scope": "unclassified-native-query-candidate",
-      "sources": [
-        {
-          "file": "engine/abilities/slots.ts",
-          "line": 90
-        },
-        {
-          "file": "engine/abilities/slots.ts",
-          "line": 114
-        }
-      ]
-    },
-    {
-      "key": "解禁",
-      "scope": "unclassified-native-query-candidate",
-      "sources": [
-        {
-          "file": "engine/abilities/endurance.ts",
-          "line": 130
-        }
-      ]
-    },
-    {
-      "key": "调动",
-      "scope": "unclassified-native-query-candidate",
-      "sources": [
-        {
-          "file": "engine/abilities/maneuvers.ts",
-          "line": 144
-        }
-      ]
-    },
-    {
-      "key": "迁移",
-      "scope": "unclassified-native-query-candidate",
-      "sources": [
-        {
-          "file": "engine/abilities/maneuvers.ts",
-          "line": 144
-        }
-      ]
-    },
-    {
-      "key": "除牌",
-      "scope": "unclassified-native-query-candidate",
-      "sources": [
-        {
-          "file": "engine/abilities/honor.ts",
-          "line": 39
-        },
-        {
-          "file": "engine/abilities/honor.ts",
-          "line": 61
-        }
-      ]
-    }
-  ],
+  "acquisitions": {
+    "sources": [
+      {
+        "file": "engine/abilities/acquisition.ts",
+        "line": 7,
+        "name": "maskPool"
+      },
+      {
+        "file": "engine/abilities/acquisition.ts",
+        "line": 8,
+        "name": "excluded"
+      },
+      {
+        "file": "engine/abilities/acquisition.ts",
+        "line": 13,
+        "name": "lenders"
+      },
+      {
+        "file": "engine/abilities/acquisition.ts",
+        "line": 19,
+        "name": "partners"
+      },
+      {
+        "file": "engine/abilities/acquisition.ts",
+        "line": 26,
+        "name": "talents"
+      }
+    ],
+    "domains": [
+      {
+        "kind": "mask",
+        "sources": [
+          {
+            "name": "曹操",
+            "skills": [
+              "奸雄"
+            ]
+          },
+          {
+            "name": "司马懿",
+            "skills": [
+              "反馈",
+              "鬼才"
+            ]
+          },
+          {
+            "name": "夏侯惇",
+            "skills": [
+              "刚烈"
+            ]
+          },
+          {
+            "name": "张辽",
+            "skills": [
+              "突袭"
+            ]
+          },
+          {
+            "name": "许褚",
+            "skills": [
+              "裸衣"
+            ]
+          },
+          {
+            "name": "郭嘉",
+            "skills": [
+              "天妒",
+              "遗计"
+            ]
+          },
+          {
+            "name": "甄姬",
+            "skills": [
+              "倾国",
+              "洛神"
+            ]
+          },
+          {
+            "name": "刘备",
+            "skills": [
+              "仁德"
+            ]
+          },
+          {
+            "name": "关羽",
+            "skills": [
+              "武圣"
+            ]
+          },
+          {
+            "name": "张飞",
+            "skills": [
+              "咆哮"
+            ]
+          },
+          {
+            "name": "诸葛亮",
+            "skills": [
+              "观星",
+              "空城"
+            ]
+          },
+          {
+            "name": "赵云",
+            "skills": [
+              "龙胆"
+            ]
+          },
+          {
+            "name": "马超",
+            "skills": [
+              "马术",
+              "铁骑"
+            ]
+          },
+          {
+            "name": "黄月英",
+            "skills": [
+              "集智",
+              "奇才"
+            ]
+          },
+          {
+            "name": "孙权",
+            "skills": [
+              "制衡"
+            ]
+          },
+          {
+            "name": "甘宁",
+            "skills": [
+              "奇袭"
+            ]
+          },
+          {
+            "name": "吕蒙",
+            "skills": [
+              "克己"
+            ]
+          },
+          {
+            "name": "黄盖",
+            "skills": [
+              "苦肉"
+            ]
+          },
+          {
+            "name": "周瑜",
+            "skills": [
+              "英姿",
+              "反间"
+            ]
+          },
+          {
+            "name": "大乔",
+            "skills": [
+              "国色",
+              "流离"
+            ]
+          },
+          {
+            "name": "陆逊",
+            "skills": [
+              "谦逊",
+              "连营"
+            ]
+          },
+          {
+            "name": "孙尚香",
+            "skills": [
+              "结姻",
+              "枭姬"
+            ]
+          },
+          {
+            "name": "华佗",
+            "skills": [
+              "急救",
+              "青囊"
+            ]
+          },
+          {
+            "name": "吕布",
+            "skills": [
+              "无双"
+            ]
+          },
+          {
+            "name": "貂蝉",
+            "skills": [
+              "离间",
+              "闭月"
+            ]
+          },
+          {
+            "name": "乐进",
+            "skills": [
+              "骁果"
+            ]
+          },
+          {
+            "name": "李典",
+            "skills": [
+              "恂恂",
+              "忘隙"
+            ]
+          },
+          {
+            "name": "甘夫人",
+            "skills": [
+              "淑慎",
+              "神智"
+            ]
+          },
+          {
+            "name": "潘凤",
+            "skills": [
+              "狂斧"
+            ]
+          },
+          {
+            "name": "华雄",
+            "skills": [
+              "耀武"
+            ]
+          },
+          {
+            "name": "公孙瓒",
+            "skills": [
+              "义从"
+            ]
+          },
+          {
+            "name": "伊籍",
+            "skills": [
+              "机捷",
+              "急援"
+            ]
+          },
+          {
+            "name": "袁术",
+            "skills": [
+              "妄尊",
+              "同疾"
+            ]
+          }
+        ],
+        "keys": [
+          "义从",
+          "仁德",
+          "倾国",
+          "克己",
+          "刚烈",
+          "制衡",
+          "反间",
+          "反馈",
+          "同疾",
+          "咆哮",
+          "国色",
+          "天妒",
+          "奇才",
+          "奇袭",
+          "奸雄",
+          "妄尊",
+          "忘隙",
+          "急援",
+          "急救",
+          "恂恂",
+          "无双",
+          "机捷",
+          "枭姬",
+          "武圣",
+          "洛神",
+          "流离",
+          "淑慎",
+          "狂斧",
+          "神智",
+          "离间",
+          "空城",
+          "突袭",
+          "结姻",
+          "耀武",
+          "苦肉",
+          "英姿",
+          "裸衣",
+          "观星",
+          "谦逊",
+          "连营",
+          "遗计",
+          "铁骑",
+          "闭月",
+          "集智",
+          "青囊",
+          "马术",
+          "骁果",
+          "鬼才",
+          "龙胆"
+        ],
+        "checks": [
+          {
+            "file": "engine/abilities/masks.ts",
+            "line": 24
+          },
+          {
+            "file": "engine/abilities/masks.ts",
+            "line": 79
+          },
+          {
+            "file": "engine/abilities/masks.ts",
+            "line": 83
+          },
+          {
+            "file": "engine/abilities/masks.ts",
+            "line": 140
+          }
+        ],
+        "sites": [
+          {
+            "file": "engine/abilities/masks.ts",
+            "line": 83,
+            "expression": "options(id)"
+          },
+          {
+            "file": "engine/abilities/masks.ts",
+            "line": 135,
+            "expression": "Object.freeze([...base.skills,e.skill])"
+          }
+        ]
+      },
+      {
+        "kind": "loan",
+        "sources": [
+          {
+            "name": "曹操",
+            "skills": [
+              "奸雄"
+            ]
+          },
+          {
+            "name": "司马懿",
+            "skills": [
+              "反馈",
+              "鬼才"
+            ]
+          },
+          {
+            "name": "夏侯惇",
+            "skills": [
+              "刚烈"
+            ]
+          },
+          {
+            "name": "张辽",
+            "skills": [
+              "突袭"
+            ]
+          },
+          {
+            "name": "许褚",
+            "skills": [
+              "裸衣"
+            ]
+          },
+          {
+            "name": "郭嘉",
+            "skills": [
+              "天妒",
+              "遗计"
+            ]
+          },
+          {
+            "name": "甄姬",
+            "skills": [
+              "倾国",
+              "洛神"
+            ]
+          },
+          {
+            "name": "刘备",
+            "skills": [
+              "仁德"
+            ]
+          },
+          {
+            "name": "关羽",
+            "skills": [
+              "武圣"
+            ]
+          },
+          {
+            "name": "张飞",
+            "skills": [
+              "咆哮"
+            ]
+          },
+          {
+            "name": "诸葛亮",
+            "skills": [
+              "观星",
+              "空城"
+            ]
+          },
+          {
+            "name": "赵云",
+            "skills": [
+              "龙胆"
+            ]
+          },
+          {
+            "name": "马超",
+            "skills": [
+              "马术",
+              "铁骑"
+            ]
+          },
+          {
+            "name": "黄月英",
+            "skills": [
+              "集智",
+              "奇才"
+            ]
+          },
+          {
+            "name": "孙权",
+            "skills": [
+              "制衡"
+            ]
+          },
+          {
+            "name": "甘宁",
+            "skills": [
+              "奇袭"
+            ]
+          },
+          {
+            "name": "吕蒙",
+            "skills": [
+              "克己"
+            ]
+          },
+          {
+            "name": "黄盖",
+            "skills": [
+              "苦肉"
+            ]
+          },
+          {
+            "name": "周瑜",
+            "skills": [
+              "英姿",
+              "反间"
+            ]
+          },
+          {
+            "name": "大乔",
+            "skills": [
+              "国色",
+              "流离"
+            ]
+          },
+          {
+            "name": "陆逊",
+            "skills": [
+              "谦逊",
+              "连营"
+            ]
+          },
+          {
+            "name": "孙尚香",
+            "skills": [
+              "结姻",
+              "枭姬"
+            ]
+          },
+          {
+            "name": "华佗",
+            "skills": [
+              "急救",
+              "青囊"
+            ]
+          },
+          {
+            "name": "吕布",
+            "skills": [
+              "无双"
+            ]
+          },
+          {
+            "name": "貂蝉",
+            "skills": [
+              "离间",
+              "闭月"
+            ]
+          },
+          {
+            "name": "乐进",
+            "skills": [
+              "骁果"
+            ]
+          },
+          {
+            "name": "李典",
+            "skills": [
+              "恂恂",
+              "忘隙"
+            ]
+          },
+          {
+            "name": "甘夫人",
+            "skills": [
+              "淑慎",
+              "神智"
+            ]
+          },
+          {
+            "name": "潘凤",
+            "skills": [
+              "狂斧"
+            ]
+          },
+          {
+            "name": "华雄",
+            "skills": [
+              "耀武"
+            ]
+          },
+          {
+            "name": "公孙瓒",
+            "skills": [
+              "义从"
+            ]
+          },
+          {
+            "name": "伊籍",
+            "skills": [
+              "机捷",
+              "急援"
+            ]
+          },
+          {
+            "name": "袁术",
+            "skills": [
+              "妄尊",
+              "同疾"
+            ]
+          },
+          {
+            "name": "卧龙诸葛亮",
+            "skills": [
+              "八阵",
+              "火计",
+              "看破"
+            ]
+          },
+          {
+            "name": "庞统",
+            "skills": [
+              "连环"
+            ]
+          },
+          {
+            "name": "徐晃",
+            "skills": [
+              "断粮",
+              "截辎"
+            ]
+          },
+          {
+            "name": "袁绍",
+            "skills": [
+              "乱击"
+            ]
+          },
+          {
+            "name": "贾诩",
+            "skills": [
+              "完杀",
+              "帷幕"
+            ]
+          },
+          {
+            "name": "曹仁",
+            "skills": [
+              "据守"
+            ]
+          },
+          {
+            "name": "董卓",
+            "skills": [
+              "酒池",
+              "肉林",
+              "崩坏"
+            ]
+          },
+          {
+            "name": "孙坚",
+            "skills": [
+              "英魂"
+            ]
+          },
+          {
+            "name": "荀彧",
+            "skills": [
+              "驱虎",
+              "节命"
+            ]
+          },
+          {
+            "name": "魏延",
+            "skills": [
+              "狂骨"
+            ]
+          },
+          {
+            "name": "小乔",
+            "skills": [
+              "红颜",
+              "天香"
+            ]
+          },
+          {
+            "name": "张角",
+            "skills": [
+              "雷击",
+              "鬼道"
+            ]
+          },
+          {
+            "name": "太史慈",
+            "skills": [
+              "天义"
+            ]
+          },
+          {
+            "name": "典韦",
+            "skills": [
+              "强袭"
+            ]
+          },
+          {
+            "name": "黄忠",
+            "skills": [
+              "烈弓"
+            ]
+          },
+          {
+            "name": "孟获",
+            "skills": [
+              "祸首",
+              "再起"
+            ]
+          },
+          {
+            "name": "祝融",
+            "skills": [
+              "巨象",
+              "烈刃"
+            ]
+          },
+          {
+            "name": "曹丕",
+            "skills": [
+              "行殇",
+              "放逐"
+            ]
+          },
+          {
+            "name": "鲁肃",
+            "skills": [
+              "好施",
+              "缔盟"
+            ]
+          },
+          {
+            "name": "张昭张纮",
+            "skills": [
+              "直谏",
+              "固政"
+            ]
+          },
+          {
+            "name": "王基",
+            "skills": [
+              "奇制",
+              "进趋"
+            ]
+          },
+          {
+            "name": "庞德",
+            "skills": [
+              "马术",
+              "鞬出"
+            ]
+          },
+          {
+            "name": "姜维",
+            "skills": [
+              "挑衅"
+            ]
+          },
+          {
+            "name": "孙策",
+            "skills": [
+              "激昂"
+            ]
+          },
+          {
+            "name": "刘禅",
+            "skills": [
+              "享乐",
+              "放权"
+            ]
+          },
+          {
+            "name": "夏侯渊",
+            "skills": [
+              "神速"
+            ]
+          },
+          {
+            "name": "颜良文丑",
+            "skills": [
+              "双雄"
+            ]
+          },
+          {
+            "name": "张郃",
+            "skills": [
+              "巧变"
+            ]
+          },
+          {
+            "name": "蔡文姬",
+            "skills": [
+              "悲歌"
+            ]
+          },
+          {
+            "name": "郝昭",
+            "skills": [
+              "镇骨"
+            ]
+          },
+          {
+            "name": "诸葛瞻",
+            "skills": [
+              "罪论",
+              "父荫"
+            ]
+          },
+          {
+            "name": "陈到",
+            "skills": [
+              "往烈"
+            ]
+          },
+          {
+            "name": "袁术·雷",
+            "skills": [
+              "庸肆"
+            ]
+          },
+          {
+            "name": "孙亮",
+            "skills": [
+              "溃诛",
+              "掣政"
+            ]
+          },
+          {
+            "name": "许攸",
+            "skills": [
+              "恃才",
+              "存目"
+            ]
+          },
+          {
+            "name": "蒯良蒯越",
+            "skills": [
+              "荐降"
+            ]
+          },
+          {
+            "name": "陆抗",
+            "skills": [
+              "谦节"
+            ]
+          },
+          {
+            "name": "张绣",
+            "skills": [
+              "从谏"
+            ]
+          },
+          {
+            "name": "周妃",
+            "skills": [
+              "良姻"
+            ]
+          },
+          {
+            "name": "关羽·神",
+            "skills": [
+              "武神"
+            ]
+          },
+          {
+            "name": "赵云·神",
+            "skills": [
+              "绝境"
+            ]
+          },
+          {
+            "name": "曹操·神",
+            "skills": [
+              "归心",
+              "飞影"
+            ]
+          },
+          {
+            "name": "周瑜·神",
+            "skills": [
+              "琴音"
+            ]
+          }
+        ],
+        "keys": [
+          "义从",
+          "乱击",
+          "享乐",
+          "仁德",
+          "从谏",
+          "倾国",
+          "克己",
+          "八阵",
+          "再起",
+          "刚烈",
+          "制衡",
+          "双雄",
+          "反间",
+          "反馈",
+          "同疾",
+          "咆哮",
+          "固政",
+          "国色",
+          "天义",
+          "天妒",
+          "天香",
+          "奇制",
+          "奇才",
+          "奇袭",
+          "奸雄",
+          "好施",
+          "妄尊",
+          "存目",
+          "完杀",
+          "崩坏",
+          "巧变",
+          "巨象",
+          "帷幕",
+          "庸肆",
+          "强袭",
+          "归心",
+          "往烈",
+          "忘隙",
+          "急援",
+          "急救",
+          "恂恂",
+          "恃才",
+          "悲歌",
+          "截辎",
+          "挑衅",
+          "据守",
+          "掣政",
+          "放权",
+          "放逐",
+          "断粮",
+          "无双",
+          "机捷",
+          "枭姬",
+          "武圣",
+          "武神",
+          "洛神",
+          "流离",
+          "淑慎",
+          "溃诛",
+          "激昂",
+          "火计",
+          "烈刃",
+          "烈弓",
+          "父荫",
+          "狂斧",
+          "狂骨",
+          "琴音",
+          "直谏",
+          "看破",
+          "神智",
+          "神速",
+          "祸首",
+          "离间",
+          "空城",
+          "突袭",
+          "红颜",
+          "结姻",
+          "绝境",
+          "缔盟",
+          "罪论",
+          "耀武",
+          "肉林",
+          "良姻",
+          "节命",
+          "苦肉",
+          "英姿",
+          "英魂",
+          "荐降",
+          "行殇",
+          "裸衣",
+          "观星",
+          "谦节",
+          "谦逊",
+          "进趋",
+          "连环",
+          "连营",
+          "遗计",
+          "酒池",
+          "铁骑",
+          "镇骨",
+          "闭月",
+          "集智",
+          "雷击",
+          "青囊",
+          "鞬出",
+          "飞影",
+          "马术",
+          "驱虎",
+          "骁果",
+          "鬼才",
+          "鬼道",
+          "龙胆"
+        ],
+        "checks": [
+          {
+            "file": "engine/abilities/seizure.ts",
+            "line": 34
+          },
+          {
+            "file": "engine/abilities/seizure.ts",
+            "line": 89
+          }
+        ],
+        "sites": [
+          {
+            "file": "engine/abilities/loadout.ts",
+            "line": 63,
+            "expression": "p.seized.skill"
+          }
+        ]
+      },
+      {
+        "kind": "partner",
+        "sources": [
+          {
+            "name": "曹操",
+            "skills": [
+              "奸雄",
+              "护驾"
+            ]
+          },
+          {
+            "name": "司马懿",
+            "skills": [
+              "反馈",
+              "鬼才"
+            ]
+          },
+          {
+            "name": "夏侯惇",
+            "skills": [
+              "刚烈"
+            ]
+          },
+          {
+            "name": "张辽",
+            "skills": [
+              "突袭"
+            ]
+          },
+          {
+            "name": "许褚",
+            "skills": [
+              "裸衣"
+            ]
+          },
+          {
+            "name": "郭嘉",
+            "skills": [
+              "天妒",
+              "遗计"
+            ]
+          },
+          {
+            "name": "甄姬",
+            "skills": [
+              "倾国",
+              "洛神"
+            ]
+          },
+          {
+            "name": "刘备",
+            "skills": [
+              "仁德",
+              "激将"
+            ]
+          },
+          {
+            "name": "关羽",
+            "skills": [
+              "武圣"
+            ]
+          },
+          {
+            "name": "张飞",
+            "skills": [
+              "咆哮"
+            ]
+          },
+          {
+            "name": "诸葛亮",
+            "skills": [
+              "观星",
+              "空城"
+            ]
+          },
+          {
+            "name": "赵云",
+            "skills": [
+              "龙胆"
+            ]
+          },
+          {
+            "name": "马超",
+            "skills": [
+              "马术",
+              "铁骑"
+            ]
+          },
+          {
+            "name": "黄月英",
+            "skills": [
+              "集智",
+              "奇才"
+            ]
+          },
+          {
+            "name": "孙权",
+            "skills": [
+              "制衡",
+              "救援"
+            ]
+          },
+          {
+            "name": "甘宁",
+            "skills": [
+              "奇袭"
+            ]
+          },
+          {
+            "name": "吕蒙",
+            "skills": [
+              "克己"
+            ]
+          },
+          {
+            "name": "黄盖",
+            "skills": [
+              "苦肉"
+            ]
+          },
+          {
+            "name": "周瑜",
+            "skills": [
+              "英姿",
+              "反间"
+            ]
+          },
+          {
+            "name": "大乔",
+            "skills": [
+              "国色",
+              "流离"
+            ]
+          },
+          {
+            "name": "陆逊",
+            "skills": [
+              "谦逊",
+              "连营"
+            ]
+          },
+          {
+            "name": "孙尚香",
+            "skills": [
+              "结姻",
+              "枭姬"
+            ]
+          },
+          {
+            "name": "华佗",
+            "skills": [
+              "急救",
+              "青囊"
+            ]
+          },
+          {
+            "name": "吕布",
+            "skills": [
+              "无双"
+            ]
+          },
+          {
+            "name": "貂蝉",
+            "skills": [
+              "离间",
+              "闭月"
+            ]
+          }
+        ],
+        "keys": [
+          "仁德",
+          "倾国",
+          "克己",
+          "刚烈",
+          "制衡",
+          "反间",
+          "反馈",
+          "咆哮",
+          "国色",
+          "天妒",
+          "奇才",
+          "奇袭",
+          "奸雄",
+          "急救",
+          "护驾",
+          "救援",
+          "无双",
+          "枭姬",
+          "武圣",
+          "洛神",
+          "流离",
+          "激将",
+          "离间",
+          "空城",
+          "突袭",
+          "结姻",
+          "苦肉",
+          "英姿",
+          "裸衣",
+          "观星",
+          "谦逊",
+          "连营",
+          "遗计",
+          "铁骑",
+          "闭月",
+          "集智",
+          "青囊",
+          "马术",
+          "鬼才",
+          "龙胆"
+        ],
+        "checks": [
+          {
+            "file": "engine/contest/opening.ts",
+            "line": 112
+          }
+        ],
+        "sites": [
+          {
+            "file": "engine/contest/opening.ts",
+            "line": 125,
+            "expression": "[...new Set([...p.general.skills,...h.skills])]"
+          }
+        ]
+      },
+      {
+        "kind": "talent",
+        "sources": [
+          {
+            "name": "talents",
+            "skills": [
+              "武圣",
+              "咆哮",
+              "龙胆",
+              "倾国",
+              "无双",
+              "奇才",
+              "空城",
+              "谦逊",
+              "刚烈",
+              "天妒",
+              "奸雄",
+              "制衡",
+              "反间",
+              "急救"
+            ]
+          }
+        ],
+        "keys": [
+          "倾国",
+          "刚烈",
+          "制衡",
+          "反间",
+          "咆哮",
+          "天妒",
+          "奇才",
+          "奸雄",
+          "急救",
+          "无双",
+          "武圣",
+          "空城",
+          "谦逊",
+          "龙胆"
+        ],
+        "checks": [
+          {
+            "file": "engine/contest/events.ts",
+            "line": 306
+          }
+        ],
+        "sites": [
+          {
+            "file": "engine/contest/events.ts",
+            "line": 308,
+            "expression": "[...p.general!.skills,e.name]"
+          }
+        ]
+      }
+    ]
+  },
+  "unclassifiedRuntimeQueries": [],
   "effects": [
     {
       "kind": "ability",
@@ -11580,7 +12571,7 @@
         },
         {
           "file": "engine/contest/events.ts",
-          "line": 123,
+          "line": 124,
           "function": "blockHit",
           "precision": "typed-effect"
         }
@@ -12975,7 +13966,7 @@
       "producers": [
         {
           "file": "engine/contest/events.ts",
-          "line": 203,
+          "line": 204,
           "function": "contestActivation",
           "precision": "typed-effect"
         }
@@ -12983,7 +13974,7 @@
       "handlerCandidates": [
         {
           "file": "engine/contest/events.ts",
-          "line": 331,
+          "line": 333,
           "function": "contestEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -13431,7 +14422,7 @@
       "producers": [
         {
           "file": "engine/contest/events.ts",
-          "line": 95,
+          "line": 96,
           "function": "contestPhase",
           "precision": "typed-effect"
         }
@@ -13830,13 +14821,13 @@
       "producers": [
         {
           "file": "engine/contest/events.ts",
-          "line": 141,
+          "line": 142,
           "function": "<callback>",
           "precision": "typed-effect"
         },
         {
           "file": "engine/contest/events.ts",
-          "line": 144,
+          "line": 145,
           "function": "askSupport",
           "precision": "typed-effect"
         }
@@ -15322,7 +16313,7 @@
         },
         {
           "file": "engine/contest/events.ts",
-          "line": 140,
+          "line": 141,
           "function": "<callback>",
           "precision": "typed-effect",
           "viaAtomic": "discard"
@@ -16500,21 +17491,21 @@
         },
         {
           "file": "engine/contest/events.ts",
-          "line": 104,
+          "line": 105,
           "function": "contestPhase",
           "precision": "typed-effect",
           "viaAtomic": "draw"
         },
         {
           "file": "engine/contest/events.ts",
-          "line": 141,
+          "line": 142,
           "function": "<callback>",
           "precision": "typed-effect",
           "viaAtomic": "draw"
         },
         {
           "file": "engine/contest/events.ts",
-          "line": 181,
+          "line": 182,
           "function": "revealDying",
           "precision": "typed-effect",
           "viaAtomic": "draw"
@@ -16535,42 +17526,42 @@
         },
         {
           "file": "engine/contest/events.ts",
-          "line": 308,
+          "line": 310,
           "function": "contestEffect",
           "precision": "typed-effect",
           "viaAtomic": "draw"
         },
         {
           "file": "engine/contest/events.ts",
-          "line": 315,
+          "line": 317,
           "function": "contestEffect",
           "precision": "typed-effect",
           "viaAtomic": "draw"
         },
         {
           "file": "engine/contest/events.ts",
-          "line": 42,
+          "line": 43,
           "function": "adapt",
           "precision": "typed-effect",
           "viaAtomic": "draw"
         },
         {
           "file": "engine/contest/events.ts",
-          "line": 77,
+          "line": 78,
           "function": "contestPhase",
           "precision": "typed-effect",
           "viaAtomic": "draw"
         },
         {
           "file": "engine/contest/events.ts",
-          "line": 79,
+          "line": 80,
           "function": "contestPhase",
           "precision": "typed-effect",
           "viaAtomic": "draw"
         },
         {
           "file": "engine/contest/opening.ts",
-          "line": 153,
+          "line": 154,
           "function": "chooseContest",
           "precision": "typed-effect",
           "viaAtomic": "draw"
@@ -18926,28 +19917,28 @@
         },
         {
           "file": "engine/contest/events.ts",
-          "line": 333,
+          "line": 335,
           "function": "contestEffect",
           "precision": "typed-effect",
           "viaAtomic": "flag"
         },
         {
           "file": "engine/contest/events.ts",
-          "line": 339,
+          "line": 341,
           "function": "contestEffect",
           "precision": "typed-effect",
           "viaAtomic": "flag"
         },
         {
           "file": "engine/contest/events.ts",
-          "line": 354,
+          "line": 356,
           "function": "<callback>",
           "precision": "typed-effect",
           "viaAtomic": "flag"
         },
         {
           "file": "engine/contest/events.ts",
-          "line": 41,
+          "line": 42,
           "function": "adapt",
           "precision": "typed-effect",
           "viaAtomic": "flag"
@@ -19762,13 +20753,13 @@
         },
         {
           "file": "engine/contest/events.ts",
-          "line": 241,
+          "line": 242,
           "function": "trade",
           "precision": "typed-effect"
         },
         {
           "file": "engine/contest/events.ts",
-          "line": 354,
+          "line": 356,
           "function": "<callback>",
           "precision": "typed-effect"
         }
@@ -20191,7 +21182,7 @@
         },
         {
           "file": "engine/contest/events.ts",
-          "line": 180,
+          "line": 181,
           "function": "revealDying",
           "precision": "typed-effect",
           "viaAtomic": "heal"
@@ -20205,7 +21196,7 @@
         },
         {
           "file": "engine/contest/events.ts",
-          "line": 314,
+          "line": 316,
           "function": "contestEffect",
           "precision": "typed-effect",
           "viaAtomic": "heal"
@@ -22896,14 +23887,14 @@
         },
         {
           "file": "engine/contest/events.ts",
-          "line": 140,
+          "line": 141,
           "function": "<callback>",
           "precision": "typed-effect",
           "viaAtomic": "announce"
         },
         {
           "file": "engine/contest/events.ts",
-          "line": 24,
+          "line": 25,
           "function": "log",
           "precision": "typed-effect",
           "viaAtomic": "announce"
@@ -22917,14 +23908,14 @@
         },
         {
           "file": "engine/contest/events.ts",
-          "line": 354,
+          "line": 356,
           "function": "<callback>",
           "precision": "typed-effect",
           "viaAtomic": "announce"
         },
         {
           "file": "engine/contest/events.ts",
-          "line": 42,
+          "line": 43,
           "function": "adapt",
           "precision": "typed-effect",
           "viaAtomic": "announce"
@@ -23203,14 +24194,14 @@
         },
         {
           "file": "engine/contest/events.ts",
-          "line": 101,
+          "line": 102,
           "function": "contestPhase",
           "precision": "typed-effect",
           "viaAtomic": "loseHp"
         },
         {
           "file": "engine/contest/events.ts",
-          "line": 106,
+          "line": 107,
           "function": "contestPhase",
           "precision": "typed-effect",
           "viaAtomic": "loseHp"
@@ -23628,7 +24619,7 @@
       "producers": [
         {
           "file": "engine/contest/events.ts",
-          "line": 201,
+          "line": 202,
           "function": "contestActivation",
           "precision": "typed-effect"
         }
@@ -23636,7 +24627,7 @@
       "handlerCandidates": [
         {
           "file": "engine/contest/events.ts",
-          "line": 336,
+          "line": 338,
           "function": "contestEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -23762,7 +24753,7 @@
       "declarations": [
         {
           "file": "engine/abilities/masks.ts",
-          "line": 18
+          "line": 14
         }
       ],
       "shapes": [
@@ -23841,31 +24832,31 @@
       "producers": [
         {
           "file": "engine/abilities/masks.ts",
-          "line": 127,
+          "line": 123,
           "function": "mask",
           "precision": "typed-effect"
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 148,
+          "line": 144,
           "function": "mask",
           "precision": "typed-effect"
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 150,
+          "line": 146,
           "function": "mask",
           "precision": "typed-effect"
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 41,
+          "line": 37,
           "function": "openingMasks",
           "precision": "typed-effect"
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 48,
+          "line": 44,
           "function": "invite",
           "precision": "typed-effect"
         },
@@ -23920,7 +24911,7 @@
         "helpers": [
           {
             "file": "engine/abilities/masks.ts",
-            "line": 104,
+            "line": 100,
             "function": "mask"
           }
         ],
@@ -24145,7 +25136,7 @@
       "producers": [
         {
           "file": "engine/contest/events.ts",
-          "line": 158,
+          "line": 159,
           "function": "contestDamage",
           "precision": "typed-effect"
         }
@@ -25810,7 +26801,7 @@
       "producers": [
         {
           "file": "engine/contest/events.ts",
-          "line": 165,
+          "line": 166,
           "function": "contestDamage",
           "precision": "typed-effect"
         }
@@ -25818,7 +26809,7 @@
       "handlerCandidates": [
         {
           "file": "engine/contest/events.ts",
-          "line": 318,
+          "line": 320,
           "function": "contestEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -25961,7 +26952,7 @@
       "producers": [
         {
           "file": "engine/contest/opening.ts",
-          "line": 159,
+          "line": 160,
           "function": "chooseContest",
           "precision": "typed-effect"
         }
@@ -27033,31 +28024,31 @@
       "producers": [
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 109,
+          "line": 110,
           "function": "seizure",
           "precision": "typed-effect"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 56,
+          "line": 55,
           "function": "afterInjury",
           "precision": "typed-effect"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 58,
+          "line": 57,
           "function": "afterInjury",
           "precision": "typed-effect"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 66,
+          "line": 65,
           "function": "wonClash",
           "precision": "typed-effect"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 73,
+          "line": 72,
           "function": "make",
           "precision": "typed-effect"
         }
@@ -27065,14 +28056,14 @@
       "handlerCandidates": [
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 124,
+          "line": 125,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 135,
+          "line": 136,
           "function": "raidFrame",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -27123,7 +28114,7 @@
         "helpers": [
           {
             "file": "engine/abilities/seizure.ts",
-            "line": 87,
+            "line": 86,
             "function": "seizure"
           }
         ],
@@ -28626,7 +29617,7 @@
       "producers": [
         {
           "file": "engine/contest/opening.ts",
-          "line": 155,
+          "line": 156,
           "function": "chooseContest",
           "precision": "typed-effect"
         },
@@ -29725,7 +30716,7 @@
       "producers": [
         {
           "file": "engine/contest/events.ts",
-          "line": 207,
+          "line": 208,
           "function": "contestActivation",
           "precision": "typed-effect"
         }
@@ -29733,7 +30724,7 @@
       "handlerCandidates": [
         {
           "file": "engine/contest/events.ts",
-          "line": 352,
+          "line": 354,
           "function": "contestEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -30690,7 +31681,7 @@
       "producers": [
         {
           "file": "engine/contest/events.ts",
-          "line": 202,
+          "line": 203,
           "function": "contestActivation",
           "precision": "typed-effect"
         }
@@ -31143,13 +32134,13 @@
       "producers": [
         {
           "file": "engine/contest/events.ts",
-          "line": 174,
+          "line": 175,
           "function": "revealDying",
           "precision": "typed-effect"
         },
         {
           "file": "engine/contest/events.ts",
-          "line": 92,
+          "line": 93,
           "function": "contestPhase",
           "precision": "typed-effect"
         },
@@ -31163,7 +32154,7 @@
       "handlerCandidates": [
         {
           "file": "engine/contest/events.ts",
-          "line": 310,
+          "line": 312,
           "function": "contestEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -31292,7 +32283,7 @@
       "producers": [
         {
           "file": "engine/contest/events.ts",
-          "line": 122,
+          "line": 123,
           "function": "blockHit",
           "precision": "typed-effect"
         }
@@ -47183,6 +48174,12 @@
         },
         {
           "file": "engine/abilities/slots.ts",
+          "line": 114,
+          "function": "handleSlot",
+          "form": "resolved-data-binding"
+        },
+        {
+          "file": "engine/abilities/slots.ts",
           "line": 20,
           "function": "<module>",
           "form": "literal"
@@ -47316,6 +48313,12 @@
           "line": 121,
           "function": "authority",
           "form": "literal"
+        },
+        {
+          "file": "engine/abilities/authority.ts",
+          "line": 123,
+          "function": "authority",
+          "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/authority.ts",
@@ -47476,15 +48479,15 @@
           "form": "resolved-data-binding"
         },
         {
-          "file": "engine/abilities/masks.ts",
-          "line": 97,
-          "function": "value",
+          "file": "engine/abilities/acquisition.ts",
+          "line": 26,
+          "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "engine/contest/events.ts",
-          "line": 246,
-          "function": "<module>",
+          "file": "engine/abilities/masks.ts",
+          "line": 93,
+          "function": "value",
           "form": "literal"
         },
         {
@@ -47503,7 +48506,7 @@
       "entrypoints": [
         {
           "file": "engine/abilities/masks.ts",
-          "line": 96,
+          "line": 92,
           "function": "value"
         },
         {
@@ -47677,6 +48680,12 @@
         },
         {
           "file": "engine/abilities/provisions.ts",
+          "line": 105,
+          "function": "provision",
+          "form": "resolved-data-binding"
+        },
+        {
+          "file": "engine/abilities/provisions.ts",
           "line": 13,
           "function": "<module>",
           "form": "literal"
@@ -47710,6 +48719,11 @@
         {
           "file": "engine/abilities/provisions.ts",
           "line": 102,
+          "function": "provision"
+        },
+        {
+          "file": "engine/abilities/provisions.ts",
+          "line": 105,
           "function": "provision"
         },
         {
@@ -48569,21 +49583,21 @@
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 151,
+          "line": 152,
           "target": "engine/movement.ts",
           "function": "hand",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 184,
+          "line": 185,
           "target": "engine/movement.ts",
           "function": "gear",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 40,
+          "line": 39,
           "target": "engine/rules.ts",
           "function": "threatens",
           "precision": "resolved-native-host-call"
@@ -48704,28 +49718,28 @@
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 135,
+          "line": 136,
           "target": "waiting",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 147,
+          "line": 148,
           "target": "events",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 152,
+          "line": 153,
           "target": "events",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 157,
+          "line": 158,
           "target": "events",
           "operation": "splice",
           "precision": "syntactic-mutation-candidate"
@@ -48804,15 +49818,15 @@
           "form": "resolved-data-binding"
         },
         {
-          "file": "engine/abilities/masks.ts",
-          "line": 97,
-          "function": "value",
+          "file": "engine/abilities/acquisition.ts",
+          "line": 26,
+          "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "engine/contest/events.ts",
-          "line": 246,
-          "function": "<module>",
+          "file": "engine/abilities/masks.ts",
+          "line": 93,
+          "function": "value",
           "form": "literal"
         },
         {
@@ -48831,7 +49845,7 @@
       "entrypoints": [
         {
           "file": "engine/abilities/masks.ts",
-          "line": 96,
+          "line": 92,
           "function": "value"
         },
         {
@@ -48895,6 +49909,12 @@
           "line": 12,
           "function": "<module>",
           "form": "resolved-data-binding"
+        },
+        {
+          "file": "engine/abilities/acquisition.ts",
+          "line": 26,
+          "function": "<module>",
+          "form": "literal"
         },
         {
           "file": "engine/abilities/actions.ts",
@@ -48994,14 +50014,8 @@
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 99,
+          "line": 95,
           "function": "value",
-          "form": "literal"
-        },
-        {
-          "file": "engine/contest/events.ts",
-          "line": 246,
-          "function": "<module>",
           "form": "literal"
         },
         {
@@ -49070,7 +50084,7 @@
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 99,
+          "line": 95,
           "function": "value"
         },
         {
@@ -49628,19 +50642,19 @@
       "sourceReferences": [
         {
           "file": "engine/abilities/masks.ts",
-          "line": 130,
+          "line": 126,
           "function": "mask",
           "form": "literal"
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 140,
+          "line": 136,
           "function": "mask",
           "form": "literal"
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 36,
+          "line": 32,
           "function": "<callback>",
           "form": "literal"
         },
@@ -49660,17 +50674,17 @@
       "entrypoints": [
         {
           "file": "engine/abilities/masks.ts",
-          "line": 104,
+          "line": 100,
           "function": "mask"
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 131,
+          "line": 127,
           "function": "mask"
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 35,
+          "line": 31,
           "function": "openingMasks"
         }
       ],
@@ -49691,21 +50705,21 @@
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 116,
+          "line": 112,
           "target": "engine/zones.ts",
           "function": "pick",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 152,
+          "line": 148,
           "target": "engine/zones.ts",
           "function": "pick",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 32,
+          "line": 28,
           "target": "engine/zones.ts",
           "function": "randomIndex",
           "precision": "resolved-native-host-call"
@@ -49728,6 +50742,13 @@
       "stateWriteCandidates": [
         {
           "file": "engine/abilities/masks.ts",
+          "line": 106,
+          "target": "g.masks",
+          "operation": "member-write",
+          "precision": "syntactic-mutation-candidate"
+        },
+        {
+          "file": "engine/abilities/masks.ts",
           "line": 110,
           "target": "g.masks",
           "operation": "member-write",
@@ -49735,84 +50756,77 @@
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 114,
+          "line": 118,
           "target": "g.masks",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 122,
-          "target": "g.masks",
-          "operation": "member-write",
-          "precision": "syntactic-mutation-candidate"
-        },
-        {
-          "file": "engine/abilities/masks.ts",
-          "line": 127,
+          "line": 123,
           "target": "g.stack",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 133,
+          "line": 129,
           "target": "g.masks",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 137,
+          "line": 133,
           "target": "p.mask",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 138,
+          "line": 134,
           "target": "p.general",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/masks.ts",
+          "line": 143,
+          "target": "choices",
+          "operation": "push",
+          "precision": "syntactic-mutation-candidate"
+        },
+        {
+          "file": "engine/abilities/masks.ts",
+          "line": 146,
+          "target": "choices",
+          "operation": "push",
+          "precision": "syntactic-mutation-candidate"
+        },
+        {
+          "file": "engine/abilities/masks.ts",
           "line": 147,
-          "target": "choices",
-          "operation": "push",
-          "precision": "syntactic-mutation-candidate"
-        },
-        {
-          "file": "engine/abilities/masks.ts",
-          "line": 150,
-          "target": "choices",
-          "operation": "push",
-          "precision": "syntactic-mutation-candidate"
-        },
-        {
-          "file": "engine/abilities/masks.ts",
-          "line": 151,
           "target": "g.masks",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 32,
+          "line": 28,
           "target": "g.masks",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 38,
+          "line": 34,
           "target": "g.masks",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 41,
+          "line": 37,
           "target": "g.stack",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -50017,8 +51031,8 @@
           "form": "resolved-data-binding"
         },
         {
-          "file": "engine/contest/events.ts",
-          "line": 246,
+          "file": "engine/abilities/acquisition.ts",
+          "line": 26,
           "function": "<module>",
           "form": "literal"
         },
@@ -50098,7 +51112,7 @@
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 97,
+          "line": 93,
           "function": "value",
           "form": "literal"
         },
@@ -50118,7 +51132,7 @@
       "entrypoints": [
         {
           "file": "engine/abilities/masks.ts",
-          "line": 96,
+          "line": 92,
           "function": "value"
         },
         {
@@ -50160,7 +51174,7 @@
       "sourceReferences": [
         {
           "file": "engine/abilities/masks.ts",
-          "line": 97,
+          "line": 93,
           "function": "value",
           "form": "literal"
         },
@@ -50192,7 +51206,7 @@
       "entrypoints": [
         {
           "file": "engine/abilities/masks.ts",
-          "line": 96,
+          "line": 92,
           "function": "value"
         },
         {
@@ -50344,15 +51358,15 @@
           "form": "literal"
         },
         {
-          "file": "engine/abilities/masks.ts",
-          "line": 99,
-          "function": "value",
+          "file": "engine/abilities/acquisition.ts",
+          "line": 26,
+          "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "engine/contest/events.ts",
-          "line": 246,
-          "function": "<module>",
+          "file": "engine/abilities/masks.ts",
+          "line": 95,
+          "function": "value",
           "form": "literal"
         },
         {
@@ -50383,7 +51397,7 @@
       "entrypoints": [
         {
           "file": "engine/abilities/masks.ts",
-          "line": 99,
+          "line": 95,
           "function": "value"
         },
         {
@@ -51170,8 +52184,8 @@
           "form": "resolved-data-binding"
         },
         {
-          "file": "engine/contest/events.ts",
-          "line": 246,
+          "file": "engine/abilities/acquisition.ts",
+          "line": 26,
           "function": "<module>",
           "form": "literal"
         },
@@ -51375,7 +52389,7 @@
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 103,
+          "line": 104,
           "function": "seizure",
           "form": "literal"
         },
@@ -51387,38 +52401,44 @@
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 147,
+          "line": 148,
           "function": "justified",
           "form": "literal"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 147,
+          "line": 148,
           "function": "justified",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 176,
+          "line": 177,
           "function": "validSeizure",
           "form": "literal"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 191,
+          "line": 192,
           "function": "validSeizure",
           "form": "literal"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 46,
+          "line": 45,
           "function": "eligible",
           "form": "literal"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 48,
+          "line": 47,
           "function": "eligible",
+          "form": "literal"
+        },
+        {
+          "file": "engine/abilities/seizure.ts",
+          "line": 54,
+          "function": "afterInjury",
           "form": "literal"
         },
         {
@@ -51429,31 +52449,25 @@
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 56,
-          "function": "afterInjury",
-          "form": "literal"
-        },
-        {
-          "file": "engine/abilities/seizure.ts",
-          "line": 56,
+          "line": 55,
           "function": "afterInjury",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 75,
+          "line": 74,
           "function": "choices",
           "form": "literal"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 95,
+          "line": 96,
           "function": "seizure",
           "form": "literal"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 97,
+          "line": 98,
           "function": "seizure",
           "form": "literal"
         },
@@ -51478,42 +52492,42 @@
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 141,
+          "line": 142,
           "function": "justified"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 176,
+          "line": 177,
           "function": "validSeizure"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 191,
+          "line": 192,
           "function": "validSeizure"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 43,
+          "line": 42,
           "function": "eligible"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 56,
+          "line": 55,
           "function": "afterInjury"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 69,
+          "line": 68,
           "function": "choices"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 87,
+          "line": 86,
           "function": "seizure"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 96,
+          "line": 97,
           "function": "seizure"
         }
       ],
@@ -51522,7 +52536,7 @@
       "queryReturns": [
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 47,
+          "line": 46,
           "function": "eligible",
           "expression": "!p.seized && !deferred(g).length && g.turn.seat===p.seat && g.turn.phase===\"play\" &&\n    has(p,\"夺锐\") && !!skills(g,t).length",
           "predicate": "has"
@@ -51542,28 +52556,28 @@
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 151,
+          "line": 152,
           "target": "engine/movement.ts",
           "function": "hand",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 184,
+          "line": 185,
           "target": "engine/movement.ts",
           "function": "gear",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 40,
+          "line": 39,
           "target": "engine/rules.ts",
           "function": "threatens",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 97,
+          "line": 98,
           "target": "engine/zones.ts",
           "function": "pick",
           "precision": "resolved-native-host-call"
@@ -51614,78 +52628,85 @@
       "stateWriteCandidates": [
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 102,
+          "line": 103,
           "target": "g.exchange",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 109,
+          "line": 110,
           "target": "g.stack",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 113,
+          "line": 114,
           "target": "p.disabled",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 124,
-          "target": "g.stack",
-          "operation": "member-write",
-          "precision": "syntactic-mutation-candidate"
-        },
-        {
-          "file": "engine/abilities/seizure.ts",
           "line": 125,
-          "target": "g.players[target].withheld",
+          "target": "g.stack",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/seizure.ts",
           "line": 126,
+          "target": "g.players[target].withheld",
+          "operation": "member-write",
+          "precision": "syntactic-mutation-candidate"
+        },
+        {
+          "file": "engine/abilities/seizure.ts",
+          "line": 127,
           "target": "p.seized",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 135,
+          "line": 136,
           "target": "waiting",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 147,
+          "line": 148,
           "target": "events",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 152,
+          "line": 153,
           "target": "events",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 157,
+          "line": 158,
           "target": "events",
           "operation": "splice",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 56,
+          "line": 55,
           "target": "g.stack",
+          "operation": "push",
+          "precision": "syntactic-mutation-candidate"
+        },
+        {
+          "file": "engine/abilities/seizure.ts",
+          "line": 79,
+          "target": "out",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
@@ -51698,21 +52719,14 @@
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 81,
-          "target": "out",
-          "operation": "push",
-          "precision": "syntactic-mutation-candidate"
-        },
-        {
-          "file": "engine/abilities/seizure.ts",
-          "line": 90,
+          "line": 91,
           "target": "g.players[owner].seized",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 91,
+          "line": 92,
           "target": "g.players[target].withheld",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
@@ -51976,8 +52990,8 @@
           "form": "resolved-data-binding"
         },
         {
-          "file": "engine/contest/events.ts",
-          "line": 246,
+          "file": "engine/abilities/acquisition.ts",
+          "line": 26,
           "function": "<module>",
           "form": "literal"
         },
@@ -52054,7 +53068,7 @@
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 99,
+          "line": 95,
           "function": "value",
           "form": "literal"
         },
@@ -52092,7 +53106,7 @@
       "entrypoints": [
         {
           "file": "engine/abilities/masks.ts",
-          "line": 99,
+          "line": 95,
           "function": "value"
         },
         {
@@ -52408,15 +53422,15 @@
           "form": "resolved-data-binding"
         },
         {
-          "file": "engine/abilities/masks.ts",
-          "line": 97,
-          "function": "value",
+          "file": "engine/abilities/acquisition.ts",
+          "line": 26,
+          "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "engine/contest/events.ts",
-          "line": 246,
-          "function": "<module>",
+          "file": "engine/abilities/masks.ts",
+          "line": 93,
+          "function": "value",
           "form": "literal"
         },
         {
@@ -52435,7 +53449,7 @@
       "entrypoints": [
         {
           "file": "engine/abilities/masks.ts",
-          "line": 96,
+          "line": 92,
           "function": "value"
         },
         {
@@ -52712,7 +53726,7 @@
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 40,
+          "line": 39,
           "target": "engine/rules.ts",
           "function": "threatens",
           "precision": "resolved-native-host-call"
@@ -55044,6 +56058,12 @@
           "form": "literal"
         },
         {
+          "file": "engine/abilities/honor.ts",
+          "line": 39,
+          "function": "honor",
+          "form": "resolved-data-binding"
+        },
+        {
           "file": "standard/probes.ts",
           "line": 22,
           "function": "<module>",
@@ -55409,7 +56429,7 @@
       "sourceReferences": [
         {
           "file": "engine/abilities/masks.ts",
-          "line": 97,
+          "line": 93,
           "function": "value",
           "form": "literal"
         },
@@ -55465,7 +56485,7 @@
       "entrypoints": [
         {
           "file": "engine/abilities/masks.ts",
-          "line": 96,
+          "line": 92,
           "function": "value"
         },
         {
@@ -55891,15 +56911,15 @@
           "form": "resolved-data-binding"
         },
         {
-          "file": "engine/abilities/masks.ts",
-          "line": 97,
-          "function": "value",
+          "file": "engine/abilities/acquisition.ts",
+          "line": 26,
+          "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "engine/contest/events.ts",
-          "line": 246,
-          "function": "<module>",
+          "file": "engine/abilities/masks.ts",
+          "line": 93,
+          "function": "value",
           "form": "literal"
         },
         {
@@ -55918,7 +56938,7 @@
       "entrypoints": [
         {
           "file": "engine/abilities/masks.ts",
-          "line": 96,
+          "line": 92,
           "function": "value"
         },
         {
@@ -56317,6 +57337,12 @@
           "line": 143,
           "function": "maneuver",
           "form": "literal"
+        },
+        {
+          "file": "engine/abilities/maneuvers.ts",
+          "line": 144,
+          "function": "maneuver",
+          "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/maneuvers.ts",
@@ -56984,8 +58010,8 @@
           "form": "resolved-data-binding"
         },
         {
-          "file": "engine/abilities/masks.ts",
-          "line": 11,
+          "file": "engine/abilities/acquisition.ts",
+          "line": 8,
           "function": "<module>",
           "form": "literal"
         },
@@ -57155,6 +58181,12 @@
           "line": 129,
           "function": "endurance",
           "form": "literal"
+        },
+        {
+          "file": "engine/abilities/endurance.ts",
+          "line": 130,
+          "function": "endurance",
+          "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/endurance.ts",
@@ -58657,8 +59689,8 @@
           "form": "resolved-data-binding"
         },
         {
-          "file": "engine/abilities/masks.ts",
-          "line": 11,
+          "file": "engine/abilities/acquisition.ts",
+          "line": 8,
           "function": "<module>",
           "form": "literal"
         },
@@ -59100,35 +60132,35 @@
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 92,
+          "line": 88,
           "target": "p.general",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 93,
+          "line": 89,
           "target": "p.mask",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 124,
+          "line": 125,
           "target": "g.stack",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 125,
+          "line": 126,
           "target": "g.players[target].withheld",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 126,
+          "line": 127,
           "target": "p.seized",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
@@ -59150,55 +60182,55 @@
       "sourceReferences": [
         {
           "file": "engine/abilities/masks.ts",
-          "line": 107,
+          "line": 103,
           "function": "mask",
           "form": "literal"
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 109,
+          "line": 105,
           "function": "mask",
           "form": "literal"
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 125,
+          "line": 121,
           "function": "mask",
           "form": "literal"
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 127,
+          "line": 123,
           "function": "mask",
           "form": "literal"
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 127,
+          "line": 123,
           "function": "mask",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 20,
+          "line": 16,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 20,
+          "line": 16,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 48,
+          "line": 44,
           "function": "invite",
           "form": "literal"
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 48,
+          "line": 44,
           "function": "invite",
           "form": "resolved-data-binding"
         },
@@ -59218,7 +60250,12 @@
       "entrypoints": [
         {
           "file": "engine/abilities/masks.ts",
-          "line": 107,
+          "line": 103,
+          "function": "mask"
+        },
+        {
+          "file": "engine/abilities/masks.ts",
+          "line": 119,
           "function": "mask"
         },
         {
@@ -59228,12 +60265,7 @@
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 127,
-          "function": "mask"
-        },
-        {
-          "file": "engine/abilities/masks.ts",
-          "line": 44,
+          "line": 40,
           "function": "invite"
         }
       ],
@@ -59254,14 +60286,14 @@
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 116,
+          "line": 112,
           "target": "engine/zones.ts",
           "function": "pick",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 32,
+          "line": 28,
           "target": "engine/zones.ts",
           "function": "randomIndex",
           "precision": "resolved-native-host-call"
@@ -59284,6 +60316,13 @@
       "stateWriteCandidates": [
         {
           "file": "engine/abilities/masks.ts",
+          "line": 106,
+          "target": "g.masks",
+          "operation": "member-write",
+          "precision": "syntactic-mutation-candidate"
+        },
+        {
+          "file": "engine/abilities/masks.ts",
           "line": 110,
           "target": "g.masks",
           "operation": "member-write",
@@ -59291,42 +60330,35 @@
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 114,
+          "line": 118,
           "target": "g.masks",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 122,
-          "target": "g.masks",
-          "operation": "member-write",
-          "precision": "syntactic-mutation-candidate"
-        },
-        {
-          "file": "engine/abilities/masks.ts",
-          "line": 127,
+          "line": 123,
           "target": "g.stack",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 32,
+          "line": 28,
           "target": "g.masks",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 47,
+          "line": 43,
           "target": "g.masks",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 48,
+          "line": 44,
           "target": "g.stack",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -59569,6 +60601,12 @@
           "form": "resolved-data-binding"
         },
         {
+          "file": "engine/abilities/acquisition.ts",
+          "line": 26,
+          "function": "<module>",
+          "form": "literal"
+        },
+        {
           "file": "engine/abilities/loadout.ts",
           "line": 35,
           "function": "learned",
@@ -59582,14 +60620,8 @@
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 99,
+          "line": 95,
           "function": "value",
-          "form": "literal"
-        },
-        {
-          "file": "engine/contest/events.ts",
-          "line": 246,
-          "function": "<module>",
           "form": "literal"
         },
         {
@@ -59624,7 +60656,7 @@
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 99,
+          "line": 95,
           "function": "value"
         },
         {
@@ -60789,25 +61821,25 @@
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 103,
+          "line": 104,
           "function": "seizure",
           "form": "literal"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 40,
+          "line": 39,
           "function": "intimidates",
           "form": "literal"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 57,
+          "line": 56,
           "function": "afterInjury",
           "form": "literal"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 64,
+          "line": 63,
           "function": "wonClash",
           "form": "literal"
         },
@@ -60827,22 +61859,22 @@
       "entrypoints": [
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 38,
+          "line": 37,
           "function": "intimidates"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 58,
+          "line": 57,
           "function": "afterInjury"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 63,
+          "line": 62,
           "function": "wonClash"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 87,
+          "line": 86,
           "function": "seizure"
         }
       ],
@@ -60851,7 +61883,7 @@
       "queryReturns": [
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 39,
+          "line": 38,
           "function": "intimidates",
           "expression": "p!==t && p.life===\"alive\" && t.life===\"alive\" && t.hp<t.maxHp &&\n    has(p,\"止啼\") && threatens(g,p,t.seat)",
           "predicate": "has"
@@ -60871,14 +61903,14 @@
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 40,
+          "line": 39,
           "target": "engine/rules.ts",
           "function": "threatens",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 97,
+          "line": 98,
           "target": "engine/zones.ts",
           "function": "pick",
           "precision": "resolved-native-host-call"
@@ -60929,50 +61961,57 @@
       "stateWriteCandidates": [
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 102,
+          "line": 103,
           "target": "g.exchange",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 109,
+          "line": 110,
           "target": "g.stack",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 113,
+          "line": 114,
           "target": "p.disabled",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 58,
+          "line": 57,
           "target": "g.stack",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 65,
+          "line": 64,
           "target": "(g.clashes??=[])",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 65,
+          "line": 64,
           "target": "g.clashes",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 66,
+          "line": 65,
           "target": "g.stack",
+          "operation": "push",
+          "precision": "syntactic-mutation-candidate"
+        },
+        {
+          "file": "engine/abilities/seizure.ts",
+          "line": 79,
+          "target": "out",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
@@ -60985,21 +62024,14 @@
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 81,
-          "target": "out",
-          "operation": "push",
-          "precision": "syntactic-mutation-candidate"
-        },
-        {
-          "file": "engine/abilities/seizure.ts",
-          "line": 90,
+          "line": 91,
           "target": "g.players[owner].seized",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 91,
+          "line": 92,
           "target": "g.players[target].withheld",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
@@ -61038,15 +62070,15 @@
           "form": "resolved-data-binding"
         },
         {
-          "file": "engine/abilities/masks.ts",
-          "line": 99,
-          "function": "value",
+          "file": "engine/abilities/acquisition.ts",
+          "line": 26,
+          "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "engine/contest/events.ts",
-          "line": 246,
-          "function": "<module>",
+          "file": "engine/abilities/masks.ts",
+          "line": 95,
+          "function": "value",
           "form": "literal"
         },
         {
@@ -61065,7 +62097,7 @@
       "entrypoints": [
         {
           "file": "engine/abilities/masks.ts",
-          "line": 99,
+          "line": 95,
           "function": "value"
         },
         {
@@ -61784,7 +62816,7 @@
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 97,
+          "line": 93,
           "function": "value",
           "form": "literal"
         },
@@ -61804,7 +62836,7 @@
       "entrypoints": [
         {
           "file": "engine/abilities/masks.ts",
-          "line": 96,
+          "line": 92,
           "function": "value"
         },
         {
@@ -62806,6 +63838,12 @@
           "form": "resolved-data-binding"
         },
         {
+          "file": "engine/abilities/acquisition.ts",
+          "line": 8,
+          "function": "<module>",
+          "form": "literal"
+        },
+        {
           "file": "engine/abilities/awakening.ts",
           "line": 127,
           "function": "legacy",
@@ -62852,12 +63890,6 @@
           "line": 14,
           "function": "<module>",
           "form": "resolved-data-binding"
-        },
-        {
-          "file": "engine/abilities/masks.ts",
-          "line": 11,
-          "function": "<module>",
-          "form": "literal"
         },
         {
           "file": "engine/bot.ts",
@@ -64541,6 +65573,12 @@
           "form": "literal"
         },
         {
+          "file": "engine/abilities/slots.ts",
+          "line": 90,
+          "function": "handleSlot",
+          "form": "resolved-data-binding"
+        },
+        {
           "file": "standard/probes.ts",
           "line": 19,
           "function": "<module>",
@@ -64572,6 +65610,11 @@
         {
           "file": "engine/abilities/slots.ts",
           "line": 89,
+          "function": "handleSlot"
+        },
+        {
+          "file": "engine/abilities/slots.ts",
+          "line": 90,
           "function": "handleSlot"
         }
       ],
@@ -65427,15 +66470,15 @@
           "form": "resolved-data-binding"
         },
         {
-          "file": "engine/abilities/masks.ts",
-          "line": 97,
-          "function": "value",
+          "file": "engine/abilities/acquisition.ts",
+          "line": 26,
+          "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "engine/contest/events.ts",
-          "line": 246,
-          "function": "<module>",
+          "file": "engine/abilities/masks.ts",
+          "line": 93,
+          "function": "value",
           "form": "literal"
         },
         {
@@ -65460,7 +66503,7 @@
       "entrypoints": [
         {
           "file": "engine/abilities/masks.ts",
-          "line": 96,
+          "line": 92,
           "function": "value"
         },
         {
@@ -65516,7 +66559,7 @@
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 99,
+          "line": 95,
           "function": "value",
           "form": "literal"
         },
@@ -65536,7 +66579,7 @@
       "entrypoints": [
         {
           "file": "engine/abilities/masks.ts",
-          "line": 99,
+          "line": 95,
           "function": "value"
         },
         {
@@ -65585,6 +66628,12 @@
           "line": 145,
           "function": "authority",
           "form": "literal"
+        },
+        {
+          "file": "engine/abilities/authority.ts",
+          "line": 147,
+          "function": "authority",
+          "form": "resolved-data-binding"
         },
         {
           "file": "engine/abilities/authority.ts",
@@ -66266,7 +67315,7 @@
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 40,
+          "line": 39,
           "target": "engine/rules.ts",
           "function": "threatens",
           "precision": "resolved-native-host-call"
@@ -66417,7 +67466,7 @@
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 40,
+          "line": 39,
           "target": "engine/rules.ts",
           "function": "threatens",
           "precision": "resolved-native-host-call"
@@ -68203,21 +69252,21 @@
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 151,
+          "line": 152,
           "target": "engine/movement.ts",
           "function": "hand",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 184,
+          "line": 185,
           "target": "engine/movement.ts",
           "function": "gear",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 40,
+          "line": 39,
           "target": "engine/rules.ts",
           "function": "threatens",
           "precision": "resolved-native-host-call"
@@ -68331,28 +69380,28 @@
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 135,
+          "line": 136,
           "target": "waiting",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 147,
+          "line": 148,
           "target": "events",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 152,
+          "line": 153,
           "target": "events",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 157,
+          "line": 158,
           "target": "events",
           "operation": "splice",
           "precision": "syntactic-mutation-candidate"
@@ -68540,7 +69589,7 @@
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 99,
+          "line": 95,
           "function": "value",
           "form": "literal"
         },
@@ -68577,7 +69626,7 @@
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 99,
+          "line": 95,
           "function": "value"
         },
         {
@@ -69267,7 +70316,7 @@
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 40,
+          "line": 39,
           "target": "engine/rules.ts",
           "function": "threatens",
           "precision": "resolved-native-host-call"
@@ -69401,7 +70450,7 @@
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 99,
+          "line": 95,
           "function": "value",
           "form": "literal"
         },
@@ -69421,7 +70470,7 @@
       "entrypoints": [
         {
           "file": "engine/abilities/masks.ts",
-          "line": 99,
+          "line": 95,
           "function": "value"
         },
         {
@@ -69491,6 +70540,12 @@
         },
         {
           "file": "engine/abilities/awakening.ts",
+          "line": 115,
+          "function": "legacy",
+          "form": "resolved-data-binding"
+        },
+        {
+          "file": "engine/abilities/awakening.ts",
           "line": 17,
           "function": "<module>",
           "form": "literal"
@@ -69527,7 +70582,7 @@
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 99,
+          "line": 95,
           "function": "value",
           "form": "literal"
         },
@@ -69552,12 +70607,17 @@
         },
         {
           "file": "engine/abilities/awakening.ts",
+          "line": 115,
+          "function": "legacy"
+        },
+        {
+          "file": "engine/abilities/awakening.ts",
           "line": 36,
           "function": "legacyPhase"
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 99,
+          "line": 95,
           "function": "value"
         },
         {
@@ -69895,8 +70955,8 @@
           "form": "resolved-data-binding"
         },
         {
-          "file": "engine/contest/events.ts",
-          "line": 246,
+          "file": "engine/abilities/acquisition.ts",
+          "line": 26,
           "function": "<module>",
           "form": "literal"
         },
@@ -70890,7 +71950,7 @@
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 97,
+          "line": 93,
           "function": "value",
           "form": "literal"
         },
@@ -70928,7 +71988,7 @@
       "entrypoints": [
         {
           "file": "engine/abilities/masks.ts",
-          "line": 96,
+          "line": 92,
           "function": "value"
         },
         {
@@ -71129,7 +72189,7 @@
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 97,
+          "line": 93,
           "function": "value",
           "form": "literal"
         },
@@ -71149,7 +72209,7 @@
       "entrypoints": [
         {
           "file": "engine/abilities/masks.ts",
-          "line": 96,
+          "line": 92,
           "function": "value"
         },
         {
@@ -72329,7 +73389,7 @@
         },
         {
           "file": "engine/abilities/masks.ts",
-          "line": 98,
+          "line": 94,
           "function": "value",
           "form": "literal"
         },
@@ -72349,7 +73409,7 @@
       "entrypoints": [
         {
           "file": "engine/abilities/masks.ts",
-          "line": 98,
+          "line": 94,
           "function": "value"
         },
         {
@@ -74085,7 +75145,7 @@
         },
         {
           "file": "engine/contest/events.ts",
-          "line": 53,
+          "line": 54,
           "function": "openingDraw",
           "form": "literal"
         },
@@ -74130,7 +75190,7 @@
         },
         {
           "file": "engine/contest/events.ts",
-          "line": 51,
+          "line": 52,
           "function": "openingDraw"
         }
       ],
@@ -74181,7 +75241,7 @@
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 40,
+          "line": 39,
           "target": "engine/rules.ts",
           "function": "threatens",
           "precision": "resolved-native-host-call"
@@ -74544,6 +75604,12 @@
         },
         {
           "file": "engine/abilities/honor.ts",
+          "line": 61,
+          "function": "honor",
+          "form": "resolved-data-binding"
+        },
+        {
+          "file": "engine/abilities/honor.ts",
           "line": 62,
           "function": "honor",
           "form": "literal"
@@ -74791,21 +75857,21 @@
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 151,
+          "line": 152,
           "target": "engine/movement.ts",
           "function": "hand",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 184,
+          "line": 185,
           "target": "engine/movement.ts",
           "function": "gear",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 40,
+          "line": 39,
           "target": "engine/rules.ts",
           "function": "threatens",
           "precision": "resolved-native-host-call"
@@ -74933,28 +75999,28 @@
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 135,
+          "line": 136,
           "target": "waiting",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 147,
+          "line": 148,
           "target": "events",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 152,
+          "line": 153,
           "target": "events",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/abilities/seizure.ts",
-          "line": 157,
+          "line": 158,
           "target": "events",
           "operation": "splice",
           "precision": "syntactic-mutation-candidate"
@@ -75812,15 +76878,15 @@
           "form": "resolved-data-binding"
         },
         {
-          "file": "engine/abilities/masks.ts",
-          "line": 97,
-          "function": "value",
+          "file": "engine/abilities/acquisition.ts",
+          "line": 26,
+          "function": "<module>",
           "form": "literal"
         },
         {
-          "file": "engine/contest/events.ts",
-          "line": 246,
-          "function": "<module>",
+          "file": "engine/abilities/masks.ts",
+          "line": 93,
+          "function": "value",
           "form": "literal"
         },
         {
@@ -75839,7 +76905,7 @@
       "entrypoints": [
         {
           "file": "engine/abilities/masks.ts",
-          "line": 96,
+          "line": 92,
           "function": "value"
         },
         {
@@ -76275,25 +77341,25 @@
       },
       {
         "file": "engine/abilities/masks.ts",
-        "line": 87,
+        "line": 83,
         "expression": "options(id)",
         "status": "dynamic-loadout-domain-unresolved"
       },
       {
         "file": "engine/abilities/masks.ts",
-        "line": 139,
+        "line": 135,
         "expression": "Object.freeze([...base.skills,e.skill])",
         "status": "dynamic-loadout-domain-unresolved"
       },
       {
         "file": "engine/contest/events.ts",
-        "line": 306,
+        "line": 308,
         "expression": "[...p.general!.skills,e.name]",
         "status": "dynamic-loadout-domain-unresolved"
       },
       {
         "file": "engine/contest/opening.ts",
-        "line": 124,
+        "line": 125,
         "expression": "[...new Set([...p.general.skills,...h.skills])]",
         "status": "dynamic-loadout-domain-unresolved"
       }
@@ -76321,7 +77387,7 @@
       },
       {
         "file": "engine/abilities/seizure.ts",
-        "line": 35,
+        "line": 34,
         "expression": "s"
       },
       {
@@ -76562,9 +77628,10 @@
     "content/skill-suits.ts": "46bd190fe903e515bfbae7b1c9facc730a1e2468482b968cd19fbb9d6c5e3993",
     "content/skill-transfers.ts": "370baf252bbb0f780ec5d17d1114114b5fbfb240d97d4d592de139df9c8c208f",
     "content/wu-skill-library.ts": "626b1215ec43dbaf25ac664e2d2ec7bf43a296e037bfeb3ccc7a526d89813801",
+    "engine/abilities/acquisition.ts": "c91796d51f06b806cf51a8c9f7e29c9a7f2c3cbe2372a069472fa4b69e420edc",
     "engine/abilities/actions.ts": "0f7632138544d621ec91ce03e723f162634caaed018498452c02072ac619075d",
-    "engine/abilities/authority.ts": "82e281512c266c26b9a591d2e4cdb145d852c24829f4cf39ec4aa44a3c238f8c",
-    "engine/abilities/awakening.ts": "6cf43347333022e98a29811fbac4860125255bdb5c8c95ed76c65c27c38f5939",
+    "engine/abilities/authority.ts": "9b82d0599aaeb9d2a0180603e4720a74bf15580e88a68b538ce3a44e0f868bfe",
+    "engine/abilities/awakening.ts": "67ae092489975a36bd64e304efc383e7d093a9d9ae97126a4e2ef38a8abd1548",
     "engine/abilities/bluff.ts": "4d7701801c02b92da713e6bd91c78be977a8a4c2c338384398edee54df2a9eab",
     "engine/abilities/camp.ts": "3e0a0dedb2785a6dbf6ecac2eb61cf0523b28afa008a7489c0e7f377a6f2bf69",
     "engine/abilities/certify.ts": "c14b4b247998be248f8a84b93b52f69cb34d51f75961fbffbab2b927f7154b95",
@@ -76576,30 +77643,30 @@
     "engine/abilities/discard-budget.ts": "be69769b0e737f11f8144b8bd54c941499b8b01bb369ee499f5d0520d0b552a1",
     "engine/abilities/economy.ts": "16bc87ea016db07a8cd1777f1cb2c16cda0809b52cb51bb5fbbd3eb149ee470c",
     "engine/abilities/endurance-check.ts": "83560ace3c59af7424197b573dce3c8c64e5a00a675e69a83bb4ff3027125d9a",
-    "engine/abilities/endurance.ts": "653f0494b25fd13782bfb5f1c74cc494f60507bc6309f5f4bc6008051fe1bb9c",
+    "engine/abilities/endurance.ts": "aae5ab30925637c7a36ba078a83479cf6845f632c678ce6838f2fd79f992ed6e",
     "engine/abilities/filters.ts": "1531da3efc7360da82476dee33318b642acd33a7bdbae24f616358411d188a56",
     "engine/abilities/four.ts": "6272471654d66335879df9d3b89254a9d0880904c2374d6ba6dddf7edebb8c2e",
-    "engine/abilities/honor.ts": "7908ff252561b264ea997a0c890509292ffdcd5ec4abc847b5a05f5d76c48ba7",
+    "engine/abilities/honor.ts": "23faf3dbfbc16cf812e6424fd41b264e68816974a8828d647b19c4f8b27453a4",
     "engine/abilities/injury.ts": "4e2d9c47cf287510ac2e6b9bb60775d4565423a9707c20a2de10d0aea4342ebd",
     "engine/abilities/inquiry.ts": "e39f373634bbc044970426d0e033a5b6de4dbc298b5554fc90a1789aa084c7a9",
     "engine/abilities/inspection.ts": "b7385e3984b32c7fe827603e4ce03f2de2e00167a5014fc21796726f5e2a80f7",
     "engine/abilities/invasion.ts": "457238cde240053a0b5aebda0aa9112d94ed42015bfcbcbcf2730ce6cad34f1e",
     "engine/abilities/jobs.ts": "f7b26a329d608bc799b98408466e8d920ee66fe319481b2d1cf9b4acef57aaf3",
     "engine/abilities/loadout.ts": "3be3dd17af3f77dac815bc1514752dfb6db8b21d14086031075ae8b32dbc88b7",
-    "engine/abilities/maneuvers.ts": "420c32ab8a4d475bfc9c7967395428187b66cc8e7de7d6f3d646f07de0eb7839",
-    "engine/abilities/masks.ts": "5182b8118fabf04282934febcc83b5db282c32aabc49548f1b17a6788cfb889d",
+    "engine/abilities/maneuvers.ts": "0a1d0339113f02346b2572e0bab823f51ce19202347bf9e44b2437dcb2889403",
+    "engine/abilities/masks.ts": "0c1b0ecec789e59f32e7e1dc04b1bdffcf46dfd5087467f895703764fd614abb",
     "engine/abilities/patterns.ts": "2ce852524beb0fbb66469033036c8bbadf17be2b2d6c6480390750a956ff28b7",
     "engine/abilities/payment.ts": "f55a4e3fb10c6dbd1911837c20536665a0480d2cf0be87fed7a6b6bdec2a0a6c",
     "engine/abilities/pile-search.ts": "731981d6bcf1f4a552e91fce0b40b18966d28a3523bfd458f256b7e12765127d",
     "engine/abilities/private-compare.ts": "c52405ee480b0f62c4f18eaba56eaf0cdfc0c191f329a7359a783d05040c7ec9",
-    "engine/abilities/provisions.ts": "7152e69911df6a711d89952aa8aa5664e73b6d8e4c9c2e9f9362bafcd1c8141c",
+    "engine/abilities/provisions.ts": "f223d1afae1f2092e6b74f25f4aa6471a7d6c1e827dd245d6c767ef7e58bdaf7",
     "engine/abilities/rage-check.ts": "fbf44f9d00da74ff315b921bb77caed1e621042dad842db56a5533e75eb9c128",
     "engine/abilities/rage.ts": "a84be998d4c3d5d996f84f3fd8f61d07f16adff0eb89be315c55249493073226",
     "engine/abilities/reactions.ts": "b9810157ae8218561cdb42731be6f23fca7c01c640bca596af420b223803e553",
-    "engine/abilities/seizure.ts": "8af8306b0e51a27e43fee1197e988b13e24236c8e2673472e65d06c7477df1fa",
+    "engine/abilities/seizure.ts": "e4b126e6a65b47b0e568c839db83a1496035614a9f89613e8e093f04514fbdb3",
     "engine/abilities/sentence.ts": "ea53c8a1ba090d97949b7a706d3d0e94ebec45e56c8bb9001dab581ad5a58010",
     "engine/abilities/skill-bundles.ts": "af88f5715413b558e6dfde55a127b16077ac3e0738fe3390dc75fe757f2cadf6",
-    "engine/abilities/slots.ts": "c5f97f2ec8e726fc33ed39c4a0bda31399e66b3d4b1f03ba4ab6ef6e5e3602cb",
+    "engine/abilities/slots.ts": "040972646aa8df77e2d5a66cf51e52a037dc1b1042f8f8a69576cac87b1978ff",
     "engine/abilities/soul.ts": "9ca3ca7ffe8877791dc211c6b291a613b13cceb3d9a1788c04f8c87da46c1971",
     "engine/abilities/strategy-check.ts": "d8ccbb1e05ecd8eac0388b1500427c0ad97130e31baa1405c92929d1e1d66358",
     "engine/abilities/strategy.ts": "9237ed91723c948ae776d26626ee215acbd22751b6d1b25808cc165507407d05",
@@ -76683,9 +77750,9 @@
     "engine/codes.ts": "b7e9d0f1f6fc4ab6a920c52ef6cfbb31a61fbf65930887540adfa6b1fd6ff2ee",
     "engine/contest/auction.ts": "be8724b2e2887cab1360b2caa2282eb4bb1be3bcc2edc6c9b3a7ee6d90e15871",
     "engine/contest/check.ts": "a6cbda1609d146480129c128e935eb1a926fb674afba87574e05e51d21f5da33",
-    "engine/contest/events.ts": "5cccb93bece7b4400861625e6686688d7f4b7533b3020fa2ea68d75ab04754c9",
+    "engine/contest/events.ts": "571095d4806396dc33723de4af3297de01d1125f430a21be23bede9597148531",
     "engine/contest/grid.ts": "79abeb5edac2e9f45166f13bcefa53ee8440a183fb27f52d7433f306f43c2396",
-    "engine/contest/opening.ts": "1d11f789800bc0da9edb24b3c4638e62000d6ba014c789a3d93235890b762cca",
+    "engine/contest/opening.ts": "e8cddff387f7eea364aa6b7409c317f13b1396e4e68ccf16a090bc86475c6793",
     "engine/contest/public.ts": "5a8498f7414d37929435d8e74518ef227f0b3d5f1a61ab1e11e9719cec9b8a2a",
     "engine/contest/types.ts": "b8bdfcc66279cce306fba691e29eb9f314b92ee8832a38676aab1e94fae6e618",
     "engine/contest/verdict.ts": "0ae8c216d11921424c9aac16ada9b0724ee6be7f1100781c13d12394349552bb",

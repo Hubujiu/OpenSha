@@ -87,7 +87,7 @@ export function handleSlot(g:Game,e:SlotEffect){
       break;
     case "废除":breakSlot(g,p,e.slot);break;
     case "破势":
-      if(has(p,name) && !spent(p,name) && (p.hp===1 || p.disabled?.length===slots.length)){
+      if(has(p,e.name) && !spent(p,name) && (p.hp===1 || p.disabled?.length===slots.length)){
         announce(g,actor,name);
         spendOnce(p,name);
         g.stack.push({kind:"slots",actor,name:"补牌"},atom.loseMaxHp(actor,1));
@@ -111,7 +111,7 @@ export function handleSlot(g:Game,e:SlotEffect){
       g.turn.lockedHand=e.target;
       break;
     case "从谏":{
-      if(!has(p,name))return;
+      if(!has(p,e.name))return;
       for(const card of owned(p))for(const target of e.seats){
         const t=g.players[target];
         if(t===p || t.life!=="alive")continue;

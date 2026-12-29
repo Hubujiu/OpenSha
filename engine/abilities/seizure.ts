@@ -1,6 +1,6 @@
 import type { Seat,Slot } from "../cards.ts";
 import type { Action,Game,Option,Player } from "../model.ts";
-import { seizable } from "../generated.ts";
+import {loanOptions} from "./acquisition.ts";
 import { has,threatens } from "../rules.ts";
 import { pick } from "../zones.ts";
 import { gear,hand,trash } from "../movement.ts";
@@ -24,7 +24,6 @@ function deferred(g:Game) {
   return g.stack.flatMap(e=>e.kind==="seizure" && "grant" in e?[e.grant]:[]);
 }
 
-const portable=new Map<string,readonly string[]>(seizable);
 const captions:Record<Slot,string>={weapon:"武器",armor:"防具",offensive:"进攻坐骑",defensive:"防御坐骑",treasure:"宝物"};
 const commander="张辽·神";
 
@@ -32,7 +31,7 @@ function skills(g:Game,t:Player) {
   // A mask, a learned ability and a caption supplied by a rule pack
   // are never a source of new authority.
   const hero=g.scenario.seats[t.seat].general;
-  return hero && !t.concealed ? (portable.get(hero.name)??[]).filter(s=>hero.skills.includes(s) && has(t,s)) : [];
+  return !t.concealed ? loanOptions(hero).filter(s=>has(t,s)) : [];
 }
 
 export function intimidates(g:Game,p:Player,t:Player){
@@ -87,6 +86,8 @@ function choices(g:Game,w:Window):Option[] {
 export function seizure(g:Game,e:Seizure) {
   if("grant" in e){
     const {owner,target,skill}=e.grant;
+    if(owner===target||g.players[owner].seized||!loanOptions(g.scenario.seats[target].general).includes(skill))
+      throw Error("Unbound skill loan");
     g.players[owner].seized=e.grant;
     g.players[target].withheld=skill;
     return;

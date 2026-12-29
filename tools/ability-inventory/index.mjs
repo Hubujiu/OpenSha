@@ -1,3 +1,4 @@
+import {auditAcquisitions} from './acquisitions.mjs';
 import {readFileSync, writeFileSync, mkdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {resolve, dirname} from 'node:path';
@@ -12,6 +13,8 @@ export function inventory(root) {
   const program = makeProgram(files);
   const universe = effectUniverse(program, root);
   const skills = collectSkills(program, root, files);
+  if (skills.runtimeOnly.length) throw new Error('Unclassified literal skill queries: '+JSON.stringify(skills.runtimeOnly));
+  const acquisitions = auditAcquisitions(program, root, skills);
   const atomicFile = sourceFile(program, 'engine/atomic/registry.ts', root);
   const capabilities = staticValue(variable(atomicFile, 'definitions').initializer, universe.checker);
   if (new Set(capabilities.map(row => row.id)).size !== capabilities.length) throw new Error('Duplicate atomic capability ID');
@@ -89,7 +92,7 @@ export function inventory(root) {
     },
     atomicCapabilities: capabilities.map(row => ({...row, nativeBackendKinds: effects.filter(effect => effect.atomicOperations.includes(row.operation)).map(effect => effect.kind)})),
     products, training: skills.training, probeBindings: skills.probeBindings, labRules: skills.labRules,
-    derivedGrants: skills.grants, unclassifiedRuntimeQueries: skills.runtimeOnly,
+    derivedGrants: skills.grants, acquisitions, unclassifiedRuntimeQueries: skills.runtimeOnly,
     effects, skillMappings: mappings, unresolved,
     sourceHashes: Object.fromEntries(files.map(file => [relativeSourcePath(root, file), createHash('sha256').update(sourceFile(program, file, root).text).digest('hex')])),
   };
@@ -133,6 +136,10 @@ export function markdown(report) {
     `| 含状态/容器修改候选的技能键 | ${s.skillsWithStateWriteCandidates} |`,
     `| 有未解析映射事项 / 未定位可执行入口 | ${s.unresolvedSkillMappings} / ${s.skillsWithoutExecutableEntrypoint} |`, '',
     '技能槽位、精确绑定键、同名技能和武将版本是不同计数单位，不能相加。训练内容不是产品选将池。原生 has(p, e.name) 一类查询参数的联合类型可能同时含“发动”“补牌”等内部步骤名；这些值列为未分类候选，不冒充新增技能。', '',
+    '## 动态授予的来源域', '',
+    '| 路径 | 来源条目 | 不同技能键 | 赋值或公开位置 |', '| --- | ---: | ---: | ---: |',
+    ...report.acquisitions.domains.map(row => `| ${row.kind} | ${row.sources.length} | ${row.keys.length} | ${row.sites.map(s=>s.file+'#L'+s.line).join(', ')} |`), '',
+    '每个来源的可授予键、调用来源检查的位置、实际赋值或公开位置逐项保存在 JSON。保留所有动态位置，来源域的并集不授予跨武将借用权。', '',
     '## 原子目录到原生后端', '',
     '| 能力 | DSL 操作 | 直接降级到 Effect | 边界 |', '| --- | --- | --- | --- |',
     ...report.atomicCapabilities.map(row => `| ${row.id} | ${row.operation} | ${row.nativeBackendKinds.join(', ') || '由解释器控制或纯查询实现'} | ${row.boundary} |`), '',
@@ -159,7 +166,7 @@ export function markdown(report) {
     `未定位分派引用：${report.unresolved.effectDispatch.join(', ') || '无'}。`, '',
     `没有静态可达 Effect 构造的技能共 ${s.skillsWithoutStaticEffects} 个，逐项列于 JSON。它们可能只有宿主调用、状态修改或查询规则，0 个 Effect 不自动判成缺失技能。`, '',
     `有未解析映射事项的技能：${report.unresolved.skillMappings.map(item => `${item.key}（${item.reasons.join(', ')}）`).join('、') || '无'}。无未解析事项也只说明找到了本工具支持的静态证据，不代表技能语义已被完整识别。`, '',
-    `动态技能获得位置 ${report.unresolved.dynamicSkillAcquisition.length} 处，动态能力查询 ${report.unresolved.dynamicSkillPresenceQueries.length} 处，动态 Effect 判别值 ${report.unresolved.dynamicEffectDiscriminators.length} 处，全部保留于 JSON。化身、夺取、组合将等动态技能域尚未作为语义等价证明展开。`, '',
+    `动态技能获得或展示位置 ${report.unresolved.dynamicSkillAcquisition.length} 处，动态能力查询 ${report.unresolved.dynamicSkillPresenceQueries.length} 处，动态 Effect 判别值 ${report.unresolved.dynamicEffectDiscriminators.length} 处，全部保留于 JSON。静态来源集合无法证明某个时点的角色具备该技能。`, '',
     '类型求解完整列举 Effect 的有限判别值；技能映射不承担事件顺序、选择窗口、宿主行为或技能文字等价的证明。P0 库存完成也不等于 P1–P8 的所有迁移完成。', '',
   ];
   return lines.join('\n');

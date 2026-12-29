@@ -141,7 +141,7 @@ export function maneuver(g:Game,e:Maneuver){
     }
     case "迁移":relocate(g,g.players[e.from],g.players[e.target],e.card);break;
     case "悲歌":{
-      if(!has(p,name) || g.players[e.target].life!=="alive")break;
+      if(!has(p,e.name) || g.players[e.target].life!=="alive")break;
       const opts:Option[]=owned(p).map(card=>({card,label:label(g,card),
         priority:p.team===g.players[e.target].team?1:-1,steps:[show(actor,name),discardOne(actor,card),
           {kind:"judgeStart",judge:{reason:"悲歌",actor:e.target,source:e.source??undefined}}]}));
