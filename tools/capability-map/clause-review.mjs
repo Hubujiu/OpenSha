@@ -129,3 +129,25 @@ export function expressionPlan(e,programs){
   assert(!programs.length||links.every(l=>l.ruleIds.length),'Expression and program disagree '+JSON.stringify(e));
   return {operands:e,links};
 }
+
+// A whole-rule reading can identify a component missed by the clause
+// vocabulary. It never creates an installed binding or a new instruction.
+export function componentReviews(versions,operations){
+  const rows=readFileSync(new URL('./manual-components.jsonl',import.meta.url),'utf8')
+    .trimEnd().split('\n').map(line=>JSON.parse(line));
+  const pending=index(versions.filter(v=>v.review&&!v.rules.length&&!v.expression&&
+    !v.review.parts.some(p=>p.suggested.length)),v=>v.id,'whole-rule review');
+  const byText=index(rows,r=>r.fingerprint,'reviewed fingerprint');
+  for(const r of byText.values()){
+    assert(r.boundary.trim()&&r.versions.length&&r.components.length===new Set(r.components).size,r.fingerprint);
+    for(const a of r.components)assert(operations.has(a),'Unknown component '+a);
+    for(const id of r.versions){
+      const v=pending.get(id);
+      assert(v&&v.ruleFingerprint===r.fingerprint,'Stale whole-rule review '+id);
+      v.wholeRule={components:r.components,boundary:r.boundary};
+      pending.delete(id);
+    }
+  }
+  assert.equal(pending.size,0,'Missing whole-rule reviews');
+  return rows;
+}

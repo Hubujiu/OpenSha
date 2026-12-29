@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {clauseReviews,expressionPlan} from './clause-review.mjs';
+import {clauseReviews,componentReviews,expressionPlan} from './clause-review.mjs';
 import {index,exact} from './shared.mjs';
 
 const roster=JSON.parse(readFileSync(new URL('../../content/skill-materials/generals.json',import.meta.url)));
@@ -96,6 +96,7 @@ export function versionRoutes({materials,skills,effects,operations}){
     return {expression,review,typeTags,parallels,id,owner,ownerName,inclusion,name,version,historical,revision,ruleFingerprint,status,binding,
       needs,rules,unannotated:r.clauses.filter(c=>!c.atom?.length).map(c=>c.position)};
   });
+  componentReviews(versions,ops);
   for(const g of gaps)assert.equal(g.versions.length,demands.get(g.tag).counts.selected,g.tag);
   const handlers=effects.map(({kind,shapes,runtimeDispatch,runtimeBehavior,producers})=>({
     kind,dispatch:runtimeDispatch,implementation:runtimeBehavior.implementation,
@@ -113,8 +114,17 @@ export function routeFiles(map){
   const distribution=Object.groupBy(versions.filter(v=>v.review),v=>v.review.basis);
   const pending=versions.flatMap(v=>v.review?.parts.filter(p=>p.unmapped.length||p.review.length||p.withheld)
     .map(({position,unmapped,review,withheld})=>({id:v.id,position,unmapped,review,withheld}))??[]);
+  const supplemental=versions.filter(v=>v.wholeRule);
+  const noComponent=supplemental.filter(v=>!v.wholeRule.components.length);
+  const table=['# 整条规则补充核对','',
+    '仅列无版本程序、无来源表达式且分句未选中候选的版本。按来源修订与正文指纹逐版核对。列出的原子只承担局部动作，空项表示未识别出可直接复用的组件。最后一列是仍需绑定、补充或验证的语义。','',
+    '|武将|技能|版本|修订|局部原子|待补或待核|','|---|---|---|---|---|---|',
+    ...[...noComponent,...supplemental.filter(v=>v.wholeRule.components.length)].map(v=>
+      '|'+[v.ownerName,v.name,[v.version,v.historical].filter(Boolean).join(' / '),
+        '['+v.revision+'](https://wiki.biligame.com/msgs/index.php?oldid='+v.revision+')',
+        v.wholeRule.components.join('、')||'—',v.wholeRule.boundary].join('|')+'|'),''];
   const all=versions.flatMap(v=>v.review?.parts??[]);
-  return {'atom-routes.jsonl':lines(atoms),'rule-routes.jsonl':lines(programs),'pending.jsonl':lines(pending),
+  return {'components.md':table.join('\n'),'atom-routes.jsonl':lines(atoms),'rule-routes.jsonl':lines(programs),'pending.jsonl':lines(pending),
     'versions.jsonl':lines(versions),'generals.jsonl':lines(generals),'examples.jsonl':lines(examples),
     'handlers.jsonl':lines(handlers),'gaps.jsonl':lines(gaps),
     'gaps.md':[
@@ -132,6 +142,8 @@ export function routeFiles(map){
       '本轮使用 gpt-4.1-2025-04-14 对 '+(versions.length-missing.length)+' 个版本的 '+all.length+' 个正文分句逐句筛选。核对本版修订原文 '+(distribution.revision?.length??0)+' 个。相同正文、类型和分句证据必须产生一致的候选集合。类型栏的标签单列为 typeTags，位置 0 不计入正文。','',
       '按 review.parts 的 position 查分句。suggested 是本句标签范围内的契约候选。对费用、触发方向、次数等另核对分句标签，证据不足的建议记入 withheld，不作为候选。按候选 ID 查 [原子路径](atom-routes.jsonl)，native 仅列直接后端，references 以技能键与规则编号指向 [已安装规则](rule-routes.jsonl)。规则的上下文和后续入口可能由多个操作共享。只有版本自身的 rules 可作为该版本程序证据。','',
       '共有 '+all.filter(p=>p.suggested.length).length+' 句有候选。另列 [待核分句](pending.jsonl) '+pending.length+' 句，包含未选中对应操作的需求 unmapped 和模型提出的待核维度 review，也保留被拦下的建议，各类可重叠。无待核提示也不代表语义等价。共有 '+versions.filter(v=>v.review?.conflictingText).length+' 个版本正文相同、类型或分句证据不同且候选集不一致，标为 conflictingText。','',
+      '## 整条规则补充核对','',
+      '[逐版说明](components.md)覆盖剩余 '+supplemental.length+' 个无程序、无来源表达式且分句未选中候选的版本。其中 '+(supplemental.length-noComponent.length)+' 个识别出可复用的局部动作，'+noComponent.length+' 个未识别到合适组件。wholeRule 记录局部候选与限制，不更改分句证据、能力登记或运行时。','',
       '## 来源缺失','',...missing.map(v=>'- '+v.ownerName+' / '+v.name+' / '+v.version+'，修订 '+v.revision),'',
       '## 缺少规则见证或只有转换路径','',
       '[逐项版本与分句](gaps.jsonl)按需求汇总，同一版本可命中多项。未绑定程序与引擎缺少能力分开统计。','',
@@ -149,6 +161,7 @@ export function expandRoutes(map,value){
     const candidates=examples.filter(e=>v.needs.some(n=>n.tag===e.tag));
     const selected=new Set(v.review?.parts.flatMap(p=>p.suggested));
     for(const link of v.expression?.links??[])selected.add(link.atom);
+    for(const atom of v.wholeRule?.components??[])selected.add(atom);
     const atomRoutes=atoms.filter(a=>selected.has(a.id));
     const ruleExamples=programs.filter(r=>r.atoms.some(a=>selected.has(a.atom)));
     const routes=[...ruleExamples,...atomRoutes.flatMap(a=>a.native),...v.rules,...comparisons.flatMap(c=>c.rules),...candidates.flatMap(e=>e.witnesses)];

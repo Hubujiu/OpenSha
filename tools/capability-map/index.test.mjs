@@ -348,3 +348,16 @@ test('atlas comparison requires the exact fingerprint and clause index, never an
   assert.throws(()=>compareMirror(html,[{...source,index:{}}]));
   assert.throws(()=>compareMirror('const data=run(), colors={}',[source]));
 });
+
+test('whole-rule components close the review ledger without manufacturing bindings',()=>{
+  const files=documents(m);
+  const rows=files['versions.jsonl'].trim().split('\n').map(line=>JSON.parse(line));
+  const reviewed=rows.filter(r=>r.wholeRule);
+  assert.equal(reviewed.length,215);
+  assert(rows.every(v=>v.rules.length||v.expression||v.review?.parts.some(p=>p.suggested.length)||
+    v.wholeRule?.boundary||v.status==='source-unavailable'));
+  assert(reviewed.every(v=>v.status==='unbound'&&!v.rules.length));
+  const judgement=lookup(m,'route','天妒').find(v=>v.wholeRule);
+  assert(judgement.atomRoutes.some(a=>a.id==='card.takeJudgement'));
+  assert(reviewed.some(v=>v.name==='八阵'&&!v.wholeRule.components.length));
+});
