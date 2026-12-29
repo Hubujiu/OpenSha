@@ -1,3 +1,5 @@
+import {archivedGift,legacyTranscript} from "./legacy-replay.mjs";
+import {checkGiftBallots} from "./choice-controls.mjs";
 import {trackPilot,reportPilot} from "./hero-evidence.mjs";
 // Check real five-seat games and reject unqualified activation.
 import {spawnSync} from "node:child_process";
@@ -5,7 +7,7 @@ import {mkdirSync,writeFileSync} from "node:fs";
 import {fileURLToPath} from "node:url";
 import assert from "node:assert/strict";
 import {newMatch,encode,submit,restore,checkState} from "../engine/index.ts";
-import {command,project} from "../engine/kernel.ts";
+import {command,project,certify} from "../engine/kernel.ts";
 import {guoMode,guoDecision} from "../tests/guo-pilot.ts";
 import {guo} from "../tests/gift-fixtures.ts";
 process.chdir(fileURLToPath(new URL("../",import.meta.url)));
@@ -53,7 +55,39 @@ assert.ok(offer.pilot.returns.length>1);
 offer.pilot.returns.reverse();
 run([forged],/invalid pilot continuation/);
 const wrongGift=structuredClone(traces[0]);
-wrongGift.moves.find(m=>m.next.pilot.tag==="guoGift").next.flags=[];
+wrongGift.moves.find(m=>m.next.pilot.tag==="batchGift").next.flags=[];
 run([wrongGift],/invalid pilot continuation/);
+checkGiftBallots(traces,".nsh/verify",["view","gift","refill"]);
+const old=archivedGift(traces[0],"fff5c2a0cd39f1c6711266e5d1f86ff37543879512c6f40a592b1c5b2ccb905e");
+assert.deepEqual([5,6,11].map(i=>old.moves[i].next.pilot.tag),["guoView","guoGift","guoRefill"]);
+assert(!old.moves.some(e=>e.next.pilot.giftChoice||"giftRefill" in e.next.pilot));
+run([old]);
+for(const [index,change,expected] of [
+  [6,p=>p.tag="",/invalid pilot continuation, rejected after revision 6,/],
+  [6,p=>p.giftChoice=traces[0].moves[6].next.pilot.giftChoice,/unexpected active menu/],
+  [65,p=>p.giftRefill=true,/ambiguous replay evidence/],
+]){
+  const mixed=structuredClone(old);
+  change(mixed.moves[index].next.pilot);
+  run([mixed],expected);
+}
+for(const [index,change] of [
+  [5,p=>delete p.giftChoice],
+  [6,p=>p.giftChoice.shown.pop()],
+  [7,p=>p.giftChoice.other++],
+  [8,p=>p.giftChoice.paid.reverse()],
+  [8,p=>p.giftChoice.menu[1][0]++],
+  [11,p=>p.giftChoice.paid.pop()],
+  [12,p=>delete p.giftRefill],
+  [65,p=>p.giftRefill=false],
+]){
+  const changed=structuredClone(traces[0]),{action,next}=changed.moves[index];
+  const s=changed.moves[index-1].next;
+  certify(s,next,action);
+  change(next.pilot);
+  assert.throws(()=>certify(s,next,action),/Gift action, price, recipient or refill/);
+  assert.throws(()=>legacyTranscript(changed),/cannot restore an unbound active gift/);
+  run([changed],new RegExp("invalid pilot continuation, rejected after revision "+index+","));
+}
 run(traces);
 reportPilot(guoMode,traces);

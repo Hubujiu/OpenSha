@@ -24,6 +24,8 @@ export function giftById(id:number){
   return a;
 }
 export const giftFlag=(a:GiftAction,target:number)=>a.limit[0]==="phase"?a.key:a.limit[1]+target;
+export const trackedGift=(flag:string)=>giftPrograms.some(a=>a.trigger==="activate"&&
+  (a.limit[0]==="phase"?a.key===flag:flag.startsWith(a.limit[1])));
 export const normalized=(name:string)=>name==="火杀"||name==="雷杀"?"杀":name;
 export function absentNames(names:readonly string[],held:readonly string[]){
   const blocked=new Set(held.map(normalized));

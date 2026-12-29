@@ -1,5 +1,6 @@
 import type {Command,Frame} from "../kernel.ts";
 import {giftFlag,giftFor} from "../skill-dsl/gift-book.ts";
+import {routed} from "./gift-phase.ts";
 import {hand,table} from "../movement.ts";
 
 type Mark=NonNullable<Frame["pilot"]["gifts"]>[number];
@@ -25,13 +26,14 @@ function expired(s:Frame,t:Frame,g:Mark){
 export function giftMatches(s:Frame,t:Frame,c:Command){
   const old=s.pilot.gifts??[],actual=t.pilot.gifts??[],rewards=t.pilot.giftRewards??[];
   const fresh:Mark[]=[],expected:Mark[]=[];
-  const a=giftFor(s.people[s.owner]?.general);
-  if(a?.reward[0]==="trackUse"&&s.turn===t.turn&&s.phase===3&&s.prompt===2&&c.kind===0&&c.actor===s.owner){
-    for(const [i] of s.people.entries()){
+  const a=giftFor(s.people[s.owner]?.general),w=s.pilot.giftChoice;
+  if(a?.reward[0]==="trackUse"&&w?.stage==="target"&&w.id===a.id&&
+    s.turn===t.turn&&s.phase===3&&s.prompt===2&&c.kind===0&&c.actor===s.owner){
+    const i=w.menu[c.choice]?.[0];
+    if(i!==undefined&&i!==s.owner){
       const flag=giftFlag(a,i);
-      if(i===s.owner||s.flags.includes(flag)||!t.flags.includes(flag))continue;
-      for(const m of t.transfers)if(m.src===hand(s.owner)&&m.dst===hand(i)&&!m.bottom)
-        fresh.push({program:a.id,owner:s.owner,target:i,id:m.id,turn:s.turn});
+      if(s.flags.includes(flag)||!t.flags.includes(flag)||routed(s,t,s.owner,i,w.paid)<=0)return false;
+      for(const id of w.paid)fresh.push({program:a.id,owner:s.owner,target:i,id,turn:s.turn});
     }
   }
   let cursor=0;

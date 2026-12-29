@@ -17,7 +17,7 @@ type Stage=
   {stage:"target";cards:number[];target:number}|
   {stage:"view";target:number}|
   {stage:"gift"|"send";target:number;cards:number[]}|
-  {stage:"refill";target:number;names:string[];yes:boolean}|
+  {stage:"refill";target:number;cards:number[];yes:boolean}|
   {stage:"obtain";target:number;card:number|null}|
   {stage:"reveal";target:number}|
   {stage:"exact";giver:number;target:number;cards:number[];count:number;seq:number;depth:number}|
@@ -180,13 +180,17 @@ function action(g:Game,p:Player,a:GiftAction,e:GiftStep){
       const given=names(g,e.cards),count=refillCount(given,p.hand.length);
       pick(g,p.seat,a.title+" · 补牌",[true,false].map(yes=>({
         label:yes?"摸 "+count+" 张":"放弃",
-        steps:[step(a,p.seat,{stage:"refill",target:t.seat,names:given,yes})]})));
+        steps:[step(a,p.seat,{stage:"refill",target:t.seat,cards:e.cards,yes})]})));
       return;
     }
     case "refill":{
       if(a.reward[0]!=="refill"||!g.turn.flags.includes(a.key)||g.turn.seat!==p.seat||g.turn.phase!=="play")
         throw Error("Expired refill");
-      const count=refillCount(e.names,p.hand.length);
+      const t=g.players[e.target];
+      if(!t||p===t||t.life!=="alive"||!e.cards.length||!unique(e.cards)||!e.cards.every(i=>t.hand.includes(i)))
+        throw Error("Invalid refill source");
+      g.giftRefill=e.yes;
+      const count=refillCount(names(g,e.cards),p.hand.length);
       if(e.yes&&count)applyDraw(g,atom.draw(p.seat,count));
       return;
     }

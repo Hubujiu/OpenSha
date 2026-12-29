@@ -11,6 +11,7 @@ structure Plan where
   flag : String
   payment : String
   goal : Nat
+  batch : Bool
   reward : String
   amount : Nat
   drawCap : Bool

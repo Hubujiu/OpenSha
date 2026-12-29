@@ -1,3 +1,5 @@
+import {createHash} from "node:crypto";
+import {actionTicket,giftActionMatches} from "../engine/atomic/gift-action.ts";
 import {archivedFields as fields,archivedPrompts as prompts} from "../content/legacy-evidence.ts";
 import assert from "node:assert/strict";
 import {catalog} from "../engine/generated.ts";
@@ -7,6 +9,7 @@ import {completeEvidence} from "../engine/replay-schema.ts";
 // Never insert a missing ledger, discard a paid card or change a command.
 export function legacyFrame(frame){
   assert(completeEvidence(frame),"expected current replay evidence");
+  assert(!actionTicket(frame)&&frame.pilot.giftRefill===undefined,"an active gift requires its authenticated prefix");
   const {pilot}=frame;
   const entries=Object.entries(pilot).map(([name,value])=>{
     if(name==="gatePaid"){
@@ -26,6 +29,26 @@ export function legacyFrame(frame){
 export function legacyTranscript(trace){
   const copy=structuredClone(trace);
   copy.initial=legacyFrame(copy.initial);
-  for(const entry of copy.moves)entry.next=legacyFrame(entry.next);
+  let before=trace.initial;
+  for(const [i,entry] of copy.moves.entries()){
+    const {next,action}=trace.moves[i];
+    assert(giftActionMatches(before,next,action),"cannot restore an unbound active gift");
+    if(actionTicket(next))delete entry.next.pilot.giftChoice;
+    delete entry.next.pilot.giftRefill;
+    entry.next=legacyFrame(entry.next);
+    before=next;
+  }
   return copy;
+}
+
+
+// Frozen by replaying the four original policies at db818818, before
+// active menus were projected. Cover every command and its full physical
+// effect without depending on unrelated future evidence channels.
+export function archivedGift(trace,digest){
+  const legacy=legacyTranscript(trace);
+  const rows=legacy.moves.map(({action,next})=>[action,next.pilot.tag,next.flags,next.transfers,
+    next.people.map(p=>[p.hp,p.hand,p.equipment])]);
+  assert.equal(createHash("sha256").update(JSON.stringify(rows)+"\n").digest("hex"),digest);
+  return legacy;
 }

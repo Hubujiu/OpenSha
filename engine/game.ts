@@ -366,6 +366,7 @@ function fork(g: Game): Game {
     ...(g.rewardExits?{rewardExits:undefined}:{}),
     ...(g.reserveNotice?{reserveNotice:undefined}:{}),
     ...(g.reactionNotice?{reactionNotice:undefined}:{}),
+    ...(g.giftRefill!==undefined?{giftRefill:undefined}:{}),
     ...(g.giftRewards?{giftRewards:undefined}:{}),
     ...(g.visits?{visits:undefined}:{}),
     ...(g.offerProof?{offerProof:undefined}:{}),

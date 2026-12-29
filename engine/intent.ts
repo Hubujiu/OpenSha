@@ -23,6 +23,7 @@ import {quota as challengeQuota} from "./skill-dsl/challenge-book.ts";
 import {challengePrograms,historyPrograms} from "./skill-dsl/installed.ts";
 import {meetsThreshold} from "./atomic/history.ts";
 import {normalizeStrike,weaponlessKey} from "./skill-dsl/strike-book.ts";
+import type {GiftAction} from "./skill-dsl/gifts.ts";
 import {giftFlag,giftKey,hasSum} from "./skill-dsl/gift-book.ts";
 import {equipFor,vacancies} from "./skill-dsl/staged-book.ts";
 import {matrixAction,faceFor,faceAt} from "./skill-dsl/decision-book.ts";
@@ -284,6 +285,22 @@ export function challengeSeats(s:Frame,p:Person,challenge:ChallengeProgram){
         k==="higherHp"?t.hp>p.hp:threatensAfter(s,s.owner,i,paid))?[i]:[]));
   });
 }
+export function giftMaterials(s:Frame,p:Person,a:GiftAction){
+  const owned=a.payment[0]==="rankSum"?[...p.hand,...p.equipment]:p.hand;
+  const v=s.book.some(r=>r.point==="@canGift")?rulesView(s):null;
+  return owned.filter(i=>(a.payment[0]!=="single"||catalog[i][6]===1)&&
+    (!v||!!decide(s.book,v,"@canGift",s.actor,null,{name:catalog[i][0],family:families[catalog[i][1]]},1,0,1)));
+}
+export function giftTargets(s:Frame,a:GiftAction){
+  return s.people.flatMap((t,i)=>i!==s.actor&&t.life===0&&!s.flags.includes(giftFlag(a,i))?[i]:[]);
+}
+export function giftReady(s:Frame,p:Person,a:GiftAction){
+  if(p.general!==a.versionKey||s.actor!==s.owner||s.phase!==3||p.life!==0||!has(s,p,a.key)||
+     !giftTargets(s,a).length)return false;
+  const pool=giftMaterials(s,p,a);
+  if(a.payment[0]==="rankSum")return hasSum(pool.map(id=>catalog[id][3]),a.payment[2]);
+  return a.payment[0]!=="single"||pool.length>0;
+}
 function activate(s: Frame, p: Person, name: string) {
   const need=s.prompt===3?"playSlash":s.demand===1?"evade":s.demand===2?"slash":null;
   const ask=need && s.callAllowed && recruitment(visible(s,p,s.actor),p.role===0,need);
@@ -306,13 +323,7 @@ function activate(s: Frame, p: Person, name: string) {
   const discount=discountKey(name);
   if(discount)return p.general===discount.versionKey&&s.actor===s.owner&&s.phase===3&&has(s,p,name)&&!s.flags.includes(name);
   const gift=giftKey(name);
-  if(gift){
-    if(p.general!==gift.versionKey||s.actor!==s.owner||s.phase!==3||!has(s,p,name)||
-       !s.people.some((t,i)=>i!==s.actor&&t.life===0&&!s.flags.includes(giftFlag(gift,i))))return false;
-    if(gift.payment[0]==="rankSum")return hasSum([...p.hand,...p.equipment].map(id=>catalog[id][3]),gift.payment[2]);
-    if(gift.payment[0]==="single")return p.hand.some(i=>catalog[i][6]===1);
-    return true;
-  }
+  if(gift)return giftReady(s,p,gift);
   const alternate=reserveFor("alternate",p.general);
   if(alternate?.key===name)return has(s,p,name)&&!!alternateRows(s,alternate).length;
   const equip=equipFor(p.general);

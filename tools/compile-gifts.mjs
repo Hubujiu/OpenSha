@@ -13,7 +13,7 @@ const rows=compileGifts(skillGifts);
 function emit(a){
   assert(heroCatalog.find(h=>h.versionKey===a.versionKey)?.general.skills.includes(a.key),"Unbound "+a.key);
   const params=[a.id,a.versionKey,a.key,a.trigger,a.limit?.[0]??"",a.limit?.[1]??"",
-    a.payment?.[0]??"",a.payment?.[0]==="rankSum"?a.payment[2]:0,
+    a.payment?.[0]??"",a.payment?.[0]==="rankSum"?a.payment[2]:0,a.delivery==="batch",
     a.reward?.[0]??"",a.reward?.[0]==="heal"?a.reward[2]:a.reward?.[0]==="trackUse"?a.reward[3][2]:0,
     !!a.body?.some(op=>op[0]==="draw"),!!a.body?.some(op=>op[0]==="handLimit"),
     a.phase??"",a.minimum??0,a.before?.[0]??"",a.transfer?.[1]==="owner",
@@ -36,7 +36,6 @@ theorem unique_trigger : (book.map (fun a => (a.version,a.trigger,a.phase))).Nod
 
 def byKey (key : String) := book.find? (·.key == key)
 def action (key : String) := (byKey key).filter (·.trigger == "activate")
-def simple (key : String) := (action key).filter (·.payment != "absentNames")
 def byTrigger (v name : String) := book.find? (fun a => a.version == v && a.trigger == name)
 def byPhase (v phase : String) :=
   book.find? (fun a => a.version == v && a.trigger == "phase" && a.phase == phase)
@@ -46,7 +45,7 @@ def discardRequest (v : String) (n : Nat) :=
 def bonus (v : String) (cap : Nat) := ((byTrigger v "deal").map (fun a => allowance a cap)).getD 0
 def paymentFlag (a : Plan) (i : Nat) := if a.limit == "phase" then a.key else a.flag ++ toString i
 def tracked (f : String) := book.any fun a =>
-  a.trigger == "activate" && a.payment != "absentNames" &&
+  a.trigger == "activate" &&
     (if a.limit == "phase" then a.key == f else f.startsWith a.flag)
 
 end OpenSha.Gift

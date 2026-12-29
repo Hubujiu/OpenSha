@@ -521,13 +521,21 @@ theorem group_owner {s : Frame} {p : Person} {a : SelectionSet.Plan} (h : groupR
   simp only [groupReady, Bool.and_eq_true, beq_iff_eq] at h
   exact ⟨h.1.1.1.1.1.1, h.1.1.1.1.1.2, h.1.1.1.1.2⟩
 
+def giftCards (s : Frame) (p : Person) (a : Gift.Plan) :=
+  let owned := if a.payment == "rankSum" then p.hand ++ p.equipment else p.hand
+  let pool := owned.filter (fun i => gate s "@canGift" (Deck.face i))
+  if a.payment == "single" then Gift.attacks pool (fun i => tag (Deck.face i)) else pool
+
+def giftTargets (s : Frame) (a : Gift.Plan) :=
+  s.people.zipIdx.filterMap fun (q,i) =>
+    if i != s.actor && q.life == 0 && !s.flags.contains (Gift.paymentFlag a i) then some i else none
+
 def giftReady (s : Frame) (p : Person) (a : Gift.Plan) :=
-  p.general == a.version && s.owner == s.actor && s.phase == 3 && has s s.actor p a.key &&
-  (s.people.zipIdx.any fun (q,i) =>
-    i != s.actor && q.life == 0 && !s.flags.contains (Gift.paymentFlag a i)) &&
+  p.general == a.version && s.owner == s.actor && s.phase == 3 && p.life == 0 &&
+  has s s.actor p a.key && !(giftTargets s a).isEmpty &&
   if a.payment == "rankSum" then
-    Gift.possible a.goal ((p.hand ++ p.equipment).map (fun i => (Deck.card i).rank))
-  else if a.payment == "single" then !(Gift.attacks p.hand (fun i => tag (Deck.face i))).isEmpty
+    Gift.possible a.goal ((giftCards s p a).map (fun i => (Deck.card i).rank))
+  else if a.payment == "single" then !(giftCards s p a).isEmpty
   else a.payment == "absentNames"
 
 def actionCards (s : Frame) (p : Person) (a : ActionProgram.Plan) :=

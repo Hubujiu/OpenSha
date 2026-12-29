@@ -12,6 +12,7 @@ import {reserveState,reserveView,reserveMatches} from "./atomic/reserve-check.ts
 import {reserveFor,exceptionFlag,suitExempt,postSuit} from "./skill-dsl/reserve-book.ts";
 import {reactionCue,reactionView,reactionMatches,trackView} from "./atomic/reaction-check.ts";
 import {restricted,restrictionFlag} from "./skill-dsl/reaction-book.ts";
+import {giftActionChoice,giftActionMatches,giftActionTag} from "./atomic/gift-action.ts";
 import {giftMatches} from "./atomic/gift-check.ts";
 import {giftChoice,requestMatches,discardGiftStep,phaseTag} from "./atomic/gift-phase.ts";
 import {giftLimit,giftClose} from "./skill-dsl/gift-book.ts";
@@ -128,8 +129,8 @@ export function project(g: Game) {
   const waiting=queuedDraws(g);
   const reserve=reserveView(g,first),reward=rewardState(g);
   const reaction=reactionView(g,first),suitTrack=trackView(g);
-  const request=giftChoice(g,first);
-  const requestTag=phaseTag(g.turn.phase,g.players[g.turn.seat]?.general?.versionKey,request);
+  const phaseRequest=giftChoice(g,first),activeRequest=giftActionChoice(g,first),request=phaseRequest??activeRequest;
+  const requestTag=phaseTag(g.turn.phase,g.players[g.turn.seat]?.general?.versionKey,phaseRequest)||giftActionTag(activeRequest);
   const group=setReceipt(first),offerTicket=charge.ticket,field=fieldView(g,first);
   const transfer=q?.kind==="pick"?transferTicket(first,q.options):undefined;
   const held=suspended(first);
@@ -157,6 +158,7 @@ export function project(g: Game) {
       ...(suitTrack?{suitTrack}:{}),
       ...(g.relations?{relations:g.relations}:{}),
       ...(request?{giftChoice:request}:{}),
+      ...(g.giftRefill!==undefined?{giftRefill:g.giftRefill}:{}),
       ...(g.giftMarks?.length?{gifts:g.giftMarks.map(({program,owner,target,id,turn})=>({program,owner,target,id,turn}))}:{}),
       ...(g.giftRewards?.length?{giftRewards:g.giftRewards}:{}),
       ...(field?{field}:{}),
@@ -190,9 +192,6 @@ export function project(g: Game) {
         first?.kind==="phaseCost"?(first.stage==="plan"?"phasePlan":first.stage==="attack"?"phaseAttack":"phaseSettle"):
         first?.kind==="claim"?"claim-"+first.stage:
         requestTag?requestTag:stage?stage:
-        first?.kind==="donate" && first.stage==="view"?"guoView":
-        first?.kind==="donate" && (first.stage==="gift"||first.stage==="send")?"guoGift":
-        first?.kind==="donate" && first.stage==="refill"?"guoRefill":
         first?.kind==="donate"&&first.stage==="use"?"guoUse":returns.length?"guoReturn":
         q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="chooseAllocation"?"loyalty":
         first?.kind==="staged"?(first.stage==="price"?"raidPay":first.stage==="aim"?"raidAim":first.stage):
@@ -258,7 +257,7 @@ export function checkOpening(s: Frame) {
   requireRule(!s.pilot.reward,"initial reward ledger");
   requireRule(!s.pilot.reserve&&!s.pilot.reserveCue&&!s.pilot.namedCards&&!s.pilot.pledges&&!s.pilot.polarity,"initial reserve ledger");
   requireRule(!s.pilot.reactionCue&&!s.pilot.reaction&&!s.pilot.relations&&!s.pilot.suitTrack,"initial reaction ledger");
-  requireRule(!s.pilot.giftChoice&&!s.pilot.gifts&&!s.pilot.giftRewards,"initial gift ledger");
+  requireRule(!s.pilot.giftChoice&&s.pilot.giftRefill===undefined&&!s.pilot.gifts&&!s.pilot.giftRewards,"initial gift ledger");
   requireRule(!s.pilot.blocked,"initial turn restriction");
   requireRule(!s.pilot.claimLedger&&!s.pilot.applied,"initial damage ledger");
   requireRule(sameData(s.refund,{program:0,owner:0,anchor:0,used:[],initial:0,card:0,eligible:false}),"initial discard credit");
@@ -749,6 +748,7 @@ export function certify(before: Frame, next: Frame, c: Command) {
   requireRule(reserveMatches(before,next,c),"Reserve choice or history");
   requireRule(reactionMatches(before,next,c),"Reaction choice or history");
   requireRule(requestMatches(before,next,c),"Gift request or exact payment");
+  requireRule(giftActionMatches(before,next,c),"Gift action, price, recipient or refill");
   requireRule(giftMatches(before,next,c),"Gift history or draw recipient");
   requireRule(fieldMatches(before,next,c),"Attached card choice and settlement authority");
   requireRule(setMatches(before,next,c),"Ordered selection, price or equal return");

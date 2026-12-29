@@ -48,6 +48,10 @@ import {reservePrograms} from "../engine/skill-dsl/installed.ts";
 import {balance,ranked,suitExempt,departed,canAlternate,privateView,credit,escrowWindow} from "../engine/skill-dsl/reserve-book.ts";
 import {reactionPrograms} from "../engine/skill-dsl/installed.ts";
 import {canResolve,distinctStep,drawBranch,familyFlag,mirrorEvent,originalSet,pointBranch,restricted,suitBranch} from "../engine/skill-dsl/reaction-book.ts";
+import {giftActionMatches} from "../engine/atomic/gift-action.ts";
+import {guoAt,guoDecision} from "../tests/guo-pilot.ts";
+import {giftDecision} from "../tests/gifts.ts";
+import {at07} from "../tests/h207.ts";
 import {giftPrograms} from "../engine/skill-dsl/installed.ts";
 import {absentNames,discardRequest,entryBound,paymentBound,exactGift,giftLimit,giftPhase,hasSum,payRanks,refillCount,useCredit} from "../engine/skill-dsl/gift-book.ts";
 import {fieldPrograms} from "../engine/skill-dsl/installed.ts";
@@ -806,6 +810,50 @@ for(let owner=0;owner<5;owner++)for(let target=0;target<5;target++){
     add({domain:"escrowWindow",owner,target,amount,slash,live},()=>escrowWindow(owner,target,slash,amount,live));
 }
 
+// Check actual payment boundaries, including an accepted zero-card
+// refill whose physical moves are indistinguishable from declining it.
+for(const a of giftPrograms.filter(a=>a.trigger==="activate")){
+  const inspecting=a.target==="inspectOther";
+  for(const start of inspecting?[5,61]:[5]){
+    let match=inspecting?guoAt(1,start):at07(a.versionKey,start);
+    for(let index=0;index<20;index++){
+      const state=project(match.state);
+      const input=inspecting?guoDecision(match.state):giftDecision(match.state,a.versionKey);
+      const action=command(input);
+      match=submit(match,input);
+      const next=project(match.state);
+      function compare(current,entry,ok){
+        const verdict=giftActionMatches(current,entry.next,entry.action);
+        assert.equal(verdict,ok,a.key+" at "+state.revision);
+        record({domain:"giftAction",state:current,entry},verdict?{accepted:true,value:true}:{accepted:false});
+      }
+      compare(state,{action,next},true);
+      const suppressed=structuredClone(state);
+      suppressed.pilot.silenced=[state.actor];
+      compare(suppressed,{action,next},false);
+      if(state.pilot.giftChoice){
+        for(let choice=0;choice<state.count;choice++)if(choice!==action.choice)
+          compare(state,{action:{...action,choice},next},false);
+        const wrong=structuredClone(state);
+        wrong.pilot.giftChoice.menu[0].push(777);
+        compare(wrong,{action,next},false);
+      }
+      if(next.pilot.giftChoice){
+        const bad=structuredClone(next);
+        delete bad.pilot.giftChoice;
+        compare(state,{action,next:bad},false);
+      }else{
+        if(next.pilot.giftRefill!==undefined){
+          const bad=structuredClone(next);
+          delete bad.pilot.giftRefill;
+          compare(state,{action,next:bad},false);
+        }
+        break;
+      }
+    }
+    assert(!project(match.state).pilot.giftChoice);
+  }
+}
 const rankSets=[[],[1],[13],[13,13],[2,11],[2,3,7],[5,5,3],[2,2,2,2],[1,2,4,8,13],[13,1,9,12,1,13]];
 for(const ranks of rankSets)for(let n=0;n<=30;n++)
   add({domain:"giftCost",ranks,n},()=>({any:hasSum(ranks,n),prefixes:payRanks(ranks,n)}));
@@ -1103,7 +1151,7 @@ const report={schemaVersion:1,counts,total:rows.length,routingMoves,contracts,co
     "engine/atomic/progress.ts","engine/atomic/progress-check.ts","engine/skill-dsl/progress-book.ts",
     "engine/atomic/reserves.ts","engine/atomic/reserve-check.ts","engine/skill-dsl/reserve-book.ts",
     "engine/atomic/reactions.ts","engine/atomic/reaction-check.ts","engine/skill-dsl/reaction-book.ts",
-    "engine/atomic/gifts.ts","engine/atomic/gift-check.ts","engine/atomic/gift-phase.ts","engine/skill-dsl/gift-book.ts",
+    "engine/atomic/gifts.ts","engine/atomic/gift-check.ts","engine/atomic/gift-phase.ts","engine/atomic/gift-action.ts","engine/skill-dsl/gift-book.ts",
     "engine/atomic/fields.ts","engine/atomic/field-check.ts","engine/skill-dsl/field-book.ts",
     "engine/atomic/offer-contract.ts","engine/atomic/offer-view.ts",
     "engine/atomic/offers.ts","engine/atomic/offer-check.ts","engine/atomic/distribution.ts","engine/skill-dsl/offer-book.ts","engine/atomic/sets.ts","engine/atomic/set-check.ts","engine/skill-dsl/set-book.ts","engine/atomic/history.ts","engine/atomic/transfers.ts","engine/atomic/transfer-check.ts","engine/skill-dsl/transfer-book.ts","engine/atomic/intercepts.ts","engine/skill-dsl/intercept-book.ts","engine/atomic/challenges.ts","engine/atomic/records.ts","engine/ruleset/core.ts","engine/ruleset/permissions.ts","engine/intent.ts"]};

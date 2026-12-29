@@ -375,6 +375,7 @@ export interface Game {
   counterPending?:readonly import("./atomic/counters.ts").CounterTicket[];
   counterSteps?:import("./atomic/counters.ts").CounterTrace[];
   suitTrack?:import("./atomic/reactions.ts").SuitTrack;
+  giftRefill?:boolean;
   giftRewards?:{id:number;owner:number;start:number;stop:number}[];
   giftMarks?:import("./atomic/gifts.ts").GiftMark[];
   conversion?:import("./atomic/progress.ts").PaymentState;

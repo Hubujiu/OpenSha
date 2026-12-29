@@ -20,14 +20,15 @@ def expired (s t : Frame) (g : GiftMark) : Bool := Id.run do
 def registered (s t : Frame) (c : Command) : List GiftMark := Id.run do
   let some p := s.people[s.owner]? | return []
   let some a := byTrigger p.general "activate" | return []
-  if a.reward != "trackUse" || s.turn != t.turn || s.phase != 3 || s.prompt != 2 ||
-      c.kind != 0 || c.actor != s.owner then return []
-  return (List.range s.people.length).flatMap fun i =>
-    let flag := paymentFlag a i
-    if i == s.owner || s.flags.contains flag || !t.flags.contains flag then []
-    else t.transfers.filterMap fun m =>
-      if m.src == 3+4*s.owner && m.dst == 3+4*i && !m.bottom then
-        some ⟨a.id,s.owner,i,m.id,s.turn⟩ else none
+  let some w := s.pilot.giftChoice? | return []
+  if a.reward != "trackUse" || w.stage != "target" || a.id != w.id ||
+      s.turn != t.turn || s.phase != 3 || s.prompt != 2 || c.kind != 0 || c.actor != s.owner then return []
+  let some [i] := w.menu[c.choice]? | return []
+  let flag := paymentFlag a i
+  if s.owner == i || s.flags.contains flag || !t.flags.contains flag then return []
+  let moves := w.paid.flatMap (payment p s.owner i)
+  if moves.isEmpty || t.transfers.take moves.length != moves then return []
+  return w.paid.map fun id => ⟨a.id,s.owner,i,id,s.turn⟩
 
 def physUse (c : Command) (g : GiftMark) (borrow : Bool) :=
   c.actor == g.target && c.name == "" && c.costs == [g.id] &&
@@ -62,16 +63,16 @@ def ledger (s t : Frame) (c : Command) : Bool := Id.run do
 
 def requested (s t : Frame) (c : Command) : Bool := Id.run do
   if !(phaseEvidence s && phaseEvidence t) then return false
-  if t.pilot.giftChoice?.isNone then
+  if (phaseChoice t).isNone then
     if t.phase == 3 && (t.prompt == 2 || t.prompt == 3) && t.actor == t.owner &&
         t.ticks.any (fun x => x.kind == 2 && x.value == 3) then
       if let some a := plan t then
         if (choices {t with prompt := 2} ⟨a.id,a.first,0,[],[],[]⟩).isSome then return false
-  if let some v := t.pilot.giftChoice? then
+  if let some v := phaseChoice t then
     if !valid t v || (v.stage != "exact" && !t.ticks.any fun x => x.kind == 2 && x.value == t.phase)
       then return false
   let closed := !t.pilot.giftChoice?.any (·.stage == "exact")
-  let some w := s.pilot.giftChoice? | return closed
+  let some w := phaseChoice s | return closed
   let some a := plan s | return false
   let some p := s.people[s.owner]? | return false
   let some choice := w.menu[c.choice]? | return false

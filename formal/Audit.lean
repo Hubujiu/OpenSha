@@ -524,6 +524,11 @@ run_cmd do
 #print axioms OpenSha.Gift.prefix_decreases
 #print axioms OpenSha.Gift.received_bounded
 #print axioms OpenSha.Gift.extra_positive
+#print axioms OpenSha.Gift.Active.recipient_paid
+#print axioms OpenSha.Gift.Active.original_hand
+#print axioms OpenSha.Gift.Active.authenticated
+#print axioms OpenSha.Gift.Active.draw_supply
+#print axioms OpenSha.Gift.Active.unique_receipt
 #print axioms OpenSha.Refund.unique_id
 #print axioms OpenSha.Refund.unique_key
 #print axioms OpenSha.Refund.unique_point

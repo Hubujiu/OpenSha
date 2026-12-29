@@ -94,7 +94,7 @@ function start(s:Frame,t:Frame,w:Ticket,other:number,paid:number[]){
     v.other===other&&eq(v.paid,paid);
 }
 // The cargo of a detached treasure is discarded before that item moves.
-function routed(s:Frame,t:Frame,giver:number,target:number,ids:number[]){
+export function routed(s:Frame,t:Frame,giver:number,target:number,ids:number[]){
   const p=s.people[giver];
   let cursor=0;
   function expect(id:number,src:number,dst:number){
@@ -109,8 +109,15 @@ function routed(s:Frame,t:Frame,giver:number,target:number,ids:number[]){
   }
   return cursor;
 }
+export function isPhase(w:NonNullable<Frame["pilot"]["giftChoice"]>):w is Ticket{
+  return w.stage==="reveal"||w.stage==="obtain"||w.stage==="exact";
+}
+export function phaseChoice(s:Frame){
+  const w=s.pilot.giftChoice;
+  return w&&isPhase(w)?w:undefined;
+}
 export function requestMatches(s:Frame,t:Frame,c:Command){
-  const w=s.pilot.giftChoice,v=t.pilot.giftChoice;
+  const w=phaseChoice(s),v=phaseChoice(t);
   if(!v&&t.phase===3&&(t.prompt===2||t.prompt===3)&&t.actor===t.owner&&
     t.ticks.some(x=>x.kind===2&&x.value===3)){
     const a=plan(t);
@@ -147,7 +154,7 @@ export function phaseTag(phase:string,version:string|undefined,w:Ticket|undefine
   if(!a||a.id!==w.id)return "";
   return w.stage===a.before[0]?"discardRequest":w.stage==="exact"?"discardPayment":"";
 }
-const label=(s:Frame)=>phaseTag(s.phase===4?"discard":"",s.people[s.owner]?.general,s.pilot.giftChoice);
+const label=(s:Frame)=>phaseTag(s.phase===4?"discard":"",s.people[s.owner]?.general,phaseChoice(s));
 function phaseEvidence(s:Frame){
   const tag=label(s);
   return tag?s.pilot.tag===tag:s.pilot.tag!=="discardRequest"&&s.pilot.tag!=="discardPayment";
@@ -181,7 +188,7 @@ function finish(s:Frame,t:Frame,cards:number[],remaining:number,limit:(f:Frame)=
     q.hp===s.people[s.owner].hp&&eq(q.hand,cards):t.turn>s.turn||t.turn===s.turn&&t.phase>4;
 }
 function response(s:Frame,t:Frame,c:Command,limit:(f:Frame)=>number){
-  const w=s.pilot.giftChoice,p=s.people[s.owner];
+  const w=phaseChoice(s),p=s.people[s.owner];
   if(!w||!valid(s,w)||c.kind!==0)return false;
   const seats=discardOffers(s),prior=debt(s,p.hand,limit);
   if(!seats.length)return false;

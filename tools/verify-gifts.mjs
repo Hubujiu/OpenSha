@@ -1,5 +1,6 @@
 import {checkReactionChoices} from "./choice-controls.mjs";
-import {checkGiftRecord} from "./choice-controls.mjs";
+import {archivedGift} from "./legacy-replay.mjs";
+import {checkGiftRecord,checkGiftBallots} from "./choice-controls.mjs";
 import {trackPilot,reportPilot} from "./hero-evidence.mjs";
 import {spawnSync} from "node:child_process";
 import {mkdirSync,writeFileSync} from "node:fs";
@@ -138,6 +139,15 @@ function play(id,seed,policy=0){
       mutate(bad.moves);
       verify(key,[bad],true);
     };
+    checkGiftBallots([trace],".nsh/verify",["cards","target"]);
+    const old=archivedGift(trace,id===3986?"939dcb28e6c658bbacafa4319ab2eff7d07a6a9400189ec1828f552b8291e893":
+      policy?"4b0b1e9854c2b53c81383fb7177f67c4a3d96415cd6a9e0b557bd92608ac5c85":
+        "f5678e8d9dffcd6fd3be96157b517f7eda1033a0da989724ac88dba15b40b722");
+    assert(!old.moves.some(e=>e.next.pilot.giftChoice));
+    verify(key+".legacy",[old]);
+    reject(ms=>delete ms[anchor].next.pilot.giftChoice);
+    reject(ms=>ms[at-1].next.pilot.giftChoice.paid.pop());
+    reject(ms=>ms[at-1].next.pilot.giftChoice.menu.reverse());
     // Still in range, but the selected target does not own the receipt.
     assert.ok(trace.moves[at-1].next.count>2);
     reject(ms=>ms[at].action.choice=1);

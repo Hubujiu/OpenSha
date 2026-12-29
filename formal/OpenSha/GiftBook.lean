@@ -4,13 +4,13 @@ import OpenSha.GiftSpec
 namespace OpenSha.Gift
 
 def book : List Plan := [
-  ⟨1100001,"msgs-2762-classic","msgs-2762-classic/sk-2772","activate","phase","","rankSum",13,"heal",1,false,false,"",0,"",false,0⟩,
-  ⟨1100002,"msgs-2762-classic","msgs-2762-classic/sk-2773","deal","","","",0,"",0,true,true,"",0,"",false,0⟩,
-  ⟨1100003,"msgs-3986-classic","msgs-3986-classic/sk-3987","activate","recipient","抚蛮/","single",0,"trackUse",1,false,false,"",0,"",false,0⟩,
-  ⟨1100004,"msgs-2797-classic","msgs-2797-classic/sk-2833","phase","","","",0,"",0,false,false,"play",0,"obtain",true,0⟩,
-  ⟨1100005,"msgs-2797-classic","msgs-2797-classic/sk-2834","phase","","","",0,"",0,false,false,"discard",2,"reveal",false,1⟩,
-  ⟨1100006,"msgs-17464-classic","msgs-17464-classic/sk-17496","activate","phase","","absentNames",0,"refill",0,false,false,"",0,"",false,0⟩,
-  ⟨1100007,"msgs-17464-classic","msgs-17464-classic/sk-17498","close","","","select",0,"return",0,false,false,"",0,"",false,0⟩
+  ⟨1100001,"msgs-2762-classic","msgs-2762-classic/sk-2772","activate","phase","","rankSum",13,false,"heal",1,false,false,"",0,"",false,0⟩,
+  ⟨1100002,"msgs-2762-classic","msgs-2762-classic/sk-2773","deal","","","",0,false,"",0,true,true,"",0,"",false,0⟩,
+  ⟨1100003,"msgs-3986-classic","msgs-3986-classic/sk-3987","activate","recipient","抚蛮/","single",0,false,"trackUse",1,false,false,"",0,"",false,0⟩,
+  ⟨1100004,"msgs-2797-classic","msgs-2797-classic/sk-2833","phase","","","",0,false,"",0,false,false,"play",0,"obtain",true,0⟩,
+  ⟨1100005,"msgs-2797-classic","msgs-2797-classic/sk-2834","phase","","","",0,false,"",0,false,false,"discard",2,"reveal",false,1⟩,
+  ⟨1100006,"msgs-17464-classic","msgs-17464-classic/sk-17496","activate","phase","","absentNames",0,true,"refill",0,false,false,"",0,"",false,0⟩,
+  ⟨1100007,"msgs-17464-classic","msgs-17464-classic/sk-17498","close","","","select",0,false,"return",0,false,false,"",0,"",false,0⟩
 ]
 
 theorem unique_id : (book.map Plan.id).Nodup := by decide
@@ -19,7 +19,6 @@ theorem unique_trigger : (book.map (fun a => (a.version,a.trigger,a.phase))).Nod
 
 def byKey (key : String) := book.find? (·.key == key)
 def action (key : String) := (byKey key).filter (·.trigger == "activate")
-def simple (key : String) := (action key).filter (·.payment != "absentNames")
 def byTrigger (v name : String) := book.find? (fun a => a.version == v && a.trigger == name)
 def byPhase (v phase : String) :=
   book.find? (fun a => a.version == v && a.trigger == "phase" && a.phase == phase)
@@ -29,7 +28,7 @@ def discardRequest (v : String) (n : Nat) :=
 def bonus (v : String) (cap : Nat) := ((byTrigger v "deal").map (fun a => allowance a cap)).getD 0
 def paymentFlag (a : Plan) (i : Nat) := if a.limit == "phase" then a.key else a.flag ++ toString i
 def tracked (f : String) := book.any fun a =>
-  a.trigger == "activate" && a.payment != "absentNames" &&
+  a.trigger == "activate" &&
     (if a.limit == "phase" then a.key == f else f.startsWith a.flag)
 
 end OpenSha.Gift

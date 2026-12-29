@@ -19,6 +19,8 @@ export const requiredEvidence=Object.freeze([
 const obsoleteFields=[...archivedFields.values()],obsoleteTags=new Set(archivedPrompts.values());
 export function completeEvidence(s:Frame){
   return s.evidenceVersion===evidenceVersion&&!!s.pilot&&typeof s.pilot.tag==="string"&&!obsoleteTags.has(s.pilot.tag)&&
+    (!Object.hasOwn(s.pilot,"giftRefill")||typeof s.pilot.giftRefill==="boolean")&&
+    (!Object.hasOwn(s.pilot,"giftChoice")||!!s.pilot.giftChoice)&&
     !obsoleteFields.some(key=>Object.hasOwn(s.pilot,key))&&
     requiredEvidence.every(key=>Object.hasOwn(s.pilot,key)&&s.pilot[key]!==undefined);
 }

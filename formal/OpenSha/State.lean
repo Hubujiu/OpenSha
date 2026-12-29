@@ -847,6 +847,7 @@ structure Pilot where
   relations? : Option (List Relation) := none
   suitTrack? : Option SuitTrack := none
   giftChoice? : Option GiftChoice := none
+  giftRefill? : Option Bool := none
   gifts? : Option (List GiftMark) := none
   giftRewards? : Option (List GiftReward) := none
   field? : Option FieldWindow := none

@@ -1,3 +1,4 @@
+import {giftActionMatches} from "../engine/atomic/gift-action.ts";
 import {requestMatches} from "../engine/atomic/gift-phase.ts";
 import {offerMatches} from "../engine/atomic/offer-check.ts";
 import {refundTransition} from "../engine/atomic/refund-check.ts";
@@ -94,7 +95,8 @@ function checkRecord(trace,label,revision,mutate,slot,rule,formal){
 
 export function checkGiftBallots(runs,dir,required){
   return checkBallots(runs,dir,required,"gift",s=>s.pilot.giftChoice?.stage,
-    requestMatches,/Identity kernel rejected (Gift request or exact payment|phase gift and compulsory discard)$/);
+    (s,t,c)=>requestMatches(s,t,c)&&giftActionMatches(s,t,c),
+    /Identity kernel rejected (Gift request or exact payment|phase gift and compulsory discard|Gift action, price, recipient or refill)$/);
 }
 export function checkOfferBallots(runs,dir,required){
   return checkBallots(runs,dir,required,"offer",s=>s.pilot.offer?.stage,

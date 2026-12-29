@@ -1,3 +1,4 @@
+import OpenSha.GiftAction
 import OpenSha.OfferBook
 import OpenSha.State
 import Lean.Data.Json
@@ -63,7 +64,10 @@ private def tags : List (String × String) := [
   ("pangReply","compulsoryReply"),
   ("manJunReply","familyReply"),
   ("dengOffer","discardRequest"),
-  ("dengGive","discardPayment")]
+  ("dengGive","discardPayment"),
+  ("guoView","inspectTarget"),
+  ("guoGift","batchGift"),
+  ("guoRefill","optionalRefill")]
 
 private def required : List String :=
   ["compareTargets","compareCards","comparePending","compareResults"] ++
@@ -76,6 +80,11 @@ def current (frame : Json) : Except String Unit := do
     throw "unknown or mixed replay evidence version"
   let pilot ← frame.getObjVal? "pilot"
   let tag ← (← pilot.getObjVal? "tag").getStr?
+  if hasField pilot "giftRefill" then
+    let _ ← pilot.getObjValAs? Bool "giftRefill"
+  if hasField pilot "giftChoice" then
+    let w ← pilot.getObjValAs? GiftChoice "giftChoice"
+    unless toJson w == (← pilot.getObjVal? "giftChoice") do throw "noncanonical gift choice"
   if names.any (fun row => hasField pilot row.1) || tags.any (·.1 == tag) then
     throw "legacy fields or prompt in a versioned frame"
   for key in required do
@@ -87,7 +96,10 @@ def current (frame : Json) : Except String Unit := do
 private def legacy (frame : Json) : Except String Unit := do
   let pilot ← frame.getObjVal? "pilot"
   let tag ← (← pilot.getObjVal? "tag").getStr?
-  if hasField frame "evidenceVersion" || names.any (fun row => hasField pilot row.2) ||
+  if hasField pilot "giftChoice" then
+    unless Gift.isPhase (← pilot.getObjValAs? GiftChoice "giftChoice") do
+      throw "unexpected active menu in historical producer"
+  if hasField pilot "giftRefill" || hasField frame "evidenceVersion" || names.any (fun row => hasField pilot row.2) ||
       tags.any (·.2 == tag) then throw "missing version or ambiguous replay evidence"
   unless ["haoOrders","haoReceipts","haoCost","haoPicked"].all (hasField pilot) do
     throw "unrecognized historical replay evidence"
@@ -182,9 +194,26 @@ def normalize (json : Json) : Except String Json := do
     let missing := absent.map (·.label)
     unless [[],["Yue"],["Qian","Jie Dai","Yue"]].contains missing do
       throw "invalid Guan wire scope"
-  let next ← moves.mapM fun entry => do
-    let frame ← complete absent (← entry.getObjVal? "next")
-    return entry.setObjVal! "next" frame
+  -- Older producers recorded active choices as command indices alone.
+  -- Recover only a continuation proven by the preceding authenticated
+  -- menu or an exact printed activation. Never infer it from a label.
+  let mut before := initial
+  let mut next := #[]
+  for entry in moves do
+    let mut frame ← complete absent (← entry.getObjVal? "next")
+    let c ← entry.getObjValAs? Command "action"
+    let t : Frame ← fromJson? frame
+    if (Gift.Active.ticket before).isSome || c.kind == 1 && (Gift.action c.name).isSome then
+      let some outcome := Gift.Active.expected before t c |
+        throw s!"invalid historical gift after revision {before.revision}"
+      unless t.pilot.giftChoice?.isNone do throw "ambiguous historical payment"
+      let mut pilot ← frame.getObjVal? "pilot"
+      if let some w := outcome.menu then pilot := pilot.setObjVal! "giftChoice" (toJson w)
+      if let some yes := outcome.refill then pilot := pilot.setObjVal! "giftRefill" (toJson yes)
+      frame := frame.setObjVal! "pilot" pilot
+      before ← fromJson? frame
+    else before := t
+    next := next.push (entry.setObjVal! "next" frame)
   return (json.setObjVal! "initial" first).setObjVal! "moves" (Json.arr next)
 
 end OpenSha.ReplayWire

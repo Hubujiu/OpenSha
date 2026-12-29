@@ -2,6 +2,9 @@ import OpenSha.Intent
 
 namespace OpenSha.Gift
 
+def isPhase (w : GiftChoice) := ["reveal","obtain","exact"].contains w.stage
+def phaseChoice (s : Frame) := s.pilot.giftChoice?.filter isPhase
+
 def plan (s : Frame) : Option Plan := do
   let p ← s.people[s.owner]?
   byPhase p.general (if s.phase == 3 then "play" else if s.phase == 4 then "discard" else "")

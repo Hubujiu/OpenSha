@@ -333,7 +333,15 @@ remains responsible for scheduling the original evasion and damage notifications
 sublists. Each displayed card must extend the selected prefix to an exact
 payment. Other contracts cover initial draws, allowance, private targets,
 eligible faces, the distinct refill bound, discard ownership and physical
-use. `GiftPhase.lean` reconstructs request menus and partial payments.
+use. `GiftAction.lean` checks printed activation, recipient limits,
+permission-filtered prices, the original inspected hand, and the complete
+ordered menu at each step. The transfer consumes exactly the chosen ids.
+The next decision records whether a refill was accepted, including a
+zero-card draw. The older producer recorded only the action index.
+`ReplayWire.lean` reconstructs its receipt from the preceding authenticated
+menu. A versioned trace must supply the receipt directly.
+
+`GiftPhase.lean` reconstructs request menus and partial payments.
 `Closing.lean` uses the same eligible donors and exact amount to enter
 compulsory discard. Selecting a recipient, paying each card and discarding
 each excess card consume the bound proved in `EndPlay.lean`. For a maximum
@@ -350,6 +358,9 @@ the host and independent replay. Finite comparison includes 310 rank costs,
 343 face comparisons, 32 reward conditions, 1,575 request cases and 809
 payment bounds. A full game exercises another 62 in-range choices across
 all three request stages, including the discard-phase payment.
+Four archived policies cover 585 commands, 98 alternative action choices
+and the same physical transitions through the historical decoder. The
+differential also checks 21 accepted and 110 rejected action transitions.
 
 ## Scoped reactions and nested uses
 

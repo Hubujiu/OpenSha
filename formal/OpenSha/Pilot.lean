@@ -1,3 +1,4 @@
+import OpenSha.GiftAction
 import OpenSha.StrikeReplay
 import OpenSha.StagedBook
 import OpenSha.TransferReplay
@@ -343,48 +344,6 @@ def walk (s : Frame) (tickets : Tickets) : List Entry → Bool
   | [] => true
   | e :: es => closingStep s e && conversionStep s e && strikeStep s e && commandStep s e && raidStep s e && allocationStep s e tickets && Transfer.accepts s e.next e.action && walk e.next (issue s e tickets) es
 
-def giftName (i : Nat) := Gift.normalized (Deck.face i)
-
--- Carry the target and ordered private selections through the trace. The
--- receiver's hand is sampled before the batch, never between its cards.
-def inspectedGiftWalk (s : Frame) (target : Nat) (ids : List Nat) : List Entry → Bool
-  | [] => true
-  | e :: es =>
-    let t := e.next
-    let plan := (s.generals[s.actor]?.bind fun v => Gift.byTrigger v "activate").filter (·.payment == "absentNames")
-    let key := (plan.map Gift.Plan.key).getD ""
-    let tag := s.pilot.tag
-    let n := e.action.choice
-    let own := s.actor == s.owner && plan.isSome
-    let keep := privateStep s t
-    let handAt := fun i : Nat => (s.people[i]?.map (·.hand)).getD []
-    let held := (handAt target).map giftName
-    let opts := (handAt s.owner).filter fun i => !ids.contains i && !held.contains (giftName i)
-    let seats := (available s (fun _ => true)).filter (· != s.owner)
-    let selected := tag == "guoGift" && n < opts.length
-    let valid :=
-      if e.action.kind == 1 && (Gift.action e.action.name).any (·.payment == "absentNames") then
-        own && e.action.name == key && keep && t.pilot.tag == "guoView"
-      else if tag == "guoView" then
-        own && keep && s.count == seats.length + 1 &&
-          if n == seats.length then !t.flags.contains key && t.pilot.tag == ""
-          else t.flags.contains key && t.pilot.tag == "guoGift"
-      else if tag == "guoGift" then
-        own && s.flags.contains key && s.count == opts.length + (if ids.isEmpty then 1 else 2) &&
-          if selected then keep && t.pilot.tag == "guoGift"
-          else if n == opts.length && !ids.isEmpty then
-            t.pilot.tag == "guoRefill" && t.transfers.map (·.id) == ids &&
-              t.transfers.all (fun m => m.src == hand s.owner && m.dst == hand target)
-          else keep && t.pilot.tag == ""
-      else if tag == "guoRefill" then
-        let count := Gift.refill (ids.map Deck.face) (handAt s.owner).length
-        own && s.count == 2 && t.pilot.tag == "" &&
-          (t.transfers.filter (fun m => m.src == 0 && m.dst == hand s.owner)).length ==
-            (if n == 0 then min count (s.draw.length + s.discard.length) else 0)
-      else !["guoView","guoGift","guoRefill"].contains t.pilot.tag
-    valid && inspectedGiftWalk t (if tag == "guoView" then seats[n]?.getD 0 else target)
-      (if tag == "guoView" then [] else if selected then ids ++ [opts[n]?.getD 0] else ids) es
-
 def returnGiftWalk (s : Frame) (cards : List Nat) : List Entry → Bool
   | [] => true
   | e :: es =>
@@ -407,58 +366,6 @@ def returnGiftWalk (s : Frame) (cards : List Nat) : List Entry → Bool
     else t.pilot.tag != "guoUse"
     valid && returnGiftWalk t (if t.turn == s.turn then cards ++ fresh.map (·.id) else []) es
 
--- Reconstruct both private menus from the authenticated frame. Commands
--- carry only indices, so no extra private material enters the save format.
-def giftFlags (s : Frame) := s.flags.filter Gift.tracked
-
-def giftCards (p : Person) (a : Gift.Plan) (ids : List Nat) :=
-  if a.payment == "single" then Gift.attacks p.hand (fun i => Targeting.tag (Deck.face i))
-  else
-    let pool := (p.hand ++ p.equipment).filter fun i => !ids.contains i
-    let paid := (ids.map fun i => (Deck.card i).rank).sum
-    pool.filter fun i => paid ≤ a.goal &&
-      Gift.usable (a.goal-paid) (Deck.card i).rank ((pool.erase i).map fun j => (Deck.card j).rank)
-
-def giftPaid (s t : Frame) (a : Gift.Plan) (ids : List Nat) (target : Nat) :=
-  let flag := Gift.paymentFlag a target
-  let moves := t.transfers.filter (fun m => m.dst == hand target &&
-    (m.src == hand s.owner || m.src == hand s.owner + 1))
-  !s.flags.contains flag && t.flags == s.flags ++ [flag] &&
-    moves.map (·.id) == ids &&
-    match s.people[target]?, t.people[target]? with
-    | some p, some q => q.hp == (if a.reward == "heal" then min (p.hp+a.amount) p.cap else p.hp)
-    | _, _ => false
-
-def giftWalk (s : Frame) (key : String) (ids : List Nat) : List Entry → Bool
-  | [] => key == ""
-  | e :: es =>
-    let t := e.next
-    let a := e.action
-    let stay := t.owner == s.owner && t.actor == s.owner && t.turn == s.turn && t.phase == 3
-    let keep := stay && privateStep s t && t.flags == s.flags
-    if key == "" then
-      if a.kind == 1 && (Gift.simple a.name).isSome then
-        keep && t.prompt == 2 && giftWalk t a.name [] es
-      else (if s.turn == t.turn then giftFlags s == giftFlags t else (giftFlags t).isEmpty) &&
-        giftWalk t "" [] es
-    else
-      match s.people[s.owner]?, Gift.simple key with
-      | some p, some plan =>
-        let ready := if plan.payment == "rankSum" then
-          (ids.map fun i => (Deck.card i).rank).sum == plan.goal else ids.length == 1
-        let options := if ready then (available s (fun _ => true)).filter fun i =>
-          i != s.owner && !s.flags.contains (Gift.paymentFlag plan i)
-          else giftCards p plan ids
-        p.general == plan.version && a.kind == 0 && s.actor == s.owner && s.prompt == 2 && !options.isEmpty &&
-          s.count == options.length + 1 &&
-          if a.choice == options.length then keep && t.prompt == 3 && giftWalk t "" [] es
-          else match options[a.choice]? with
-          | none => false
-          | some i =>
-            if ready then stay && giftPaid s t plan ids i && giftWalk t "" [] es
-            else keep && t.prompt == 2 && giftWalk t key (ids ++ [i]) es
-      | _,_ => false
-
 def check (s : Frame) (es : List Entry) := s.pilot.strike?.isNone && s.pilot.silenced.isEmpty && s.pilot.silenceTarget?.isNone &&
-  Intercept.walk s none es && Challenge.walk s none es && ActionProgram.walk s none es && gearWalk s none es && giftWalk s "" [] es && walk s [] es && returnGiftWalk s [] es && inspectedGiftWalk s 0 [] es
+  Intercept.walk s none es && Challenge.walk s none es && ActionProgram.walk s none es && gearWalk s none es && Gift.Active.check s es && walk s [] es && returnGiftWalk s [] es
 end OpenSha.PilotReplay

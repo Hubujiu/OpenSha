@@ -25,7 +25,13 @@ def validate (t : Transcript) (complete : Bool) : Except String Frame := do
     unless Collection.check t.initial t.moves do throw "invalid collection or discount ledger"
     unless Sequence.check t.initial t.moves do throw "invalid sequence ledger or declaration"
     unless Decision.check t.initial t.moves do throw "invalid sealed order or reply"
-    unless t.initial.pilot == {} && PilotReplay.check t.initial t.moves do throw "invalid pilot continuation"
+    unless t.initial.pilot == {} && PilotReplay.check t.initial t.moves do
+      let mut before := t.initial
+      for move in t.moves do
+        unless Gift.Active.accepts before move.next move.action do
+          throw s!"invalid pilot continuation, rejected after revision {before.revision}, actor {before.actor}, action {move.action.kind}"
+        before := move.next
+      throw "invalid pilot continuation"
     unless Offer.check t.initial t.moves do
       let mut before := t.initial
       for move in t.moves do
@@ -55,7 +61,7 @@ def validate (t : Transcript) (complete : Bool) : Except String Frame := do
 def ballotAudit (t : Transcript) (mode : String) : Except String Nat := do
   let stages := if mode == "strikes" then Strike.stages else ["show","duel","answer","muster","raidPay","raidAim"]
   let accept := fun s e => if mode == "refunds" then decide (Closing.Required s e.next e.action)
-    else if mode == "gifts" then Gift.step s e.next e.action
+    else if mode == "gifts" then Gift.Active.accepts s e.next e.action && Gift.step s e.next e.action
     else if mode == "offers" then Offer.step s e.next e.action
     else if mode == "counters" then Counter.accepts s e.next e.action
     else if mode == "stocks" then Stock.accepts s e.next e.action
