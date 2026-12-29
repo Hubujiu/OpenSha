@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {compileHistory} from '../../engine/skill-dsl/history.ts';
+import {compileTransfers} from '../../engine/skill-dsl/transfers.ts';
 import {compileGifts} from '../../engine/skill-dsl/gifts.ts';
 import {compileSkillLibrary} from '../../engine/skill-dsl/library.ts';
 
@@ -31,7 +32,8 @@ function history(form,ids,versionKey,key,title,source){
   }
 }
 
-function gift(form,base){
+function gift(form,input){
+  const base={...input,cue:'base'};
   const active={...base,trigger:'activate',limit:['phase'],target:'other',delivery:'each'};
   if(form==='giveThirteen')return {...active,payment:['rankSum','owned',13],reward:['heal','recipient',1]};
   if(form==='initialHandBonus')return {...base,trigger:'deal',body:[['draw','maxHp'],['handLimit','maxHp']]};
@@ -50,11 +52,27 @@ function gift(form,base){
     payment:['select','stillDiscarded',1],reward:['return','turnSeat',['mayUse','samePhysical','ignoreAttackCount']]};
 }
 
+function transfer(form,base){
+  const attack={...base,on:'attack',decline:'放弃'};
+  if(form==='nearbyTargetGift')return {...attack,trigger:'targeted',limit:1,prompt:'',branches:[
+    {when:'always',recipient:'target',label:'发动'+base.title,priority:2,
+      body:[['announce','assist'],['draw',1],['giveOther','owned','交牌'],
+        ['revealCard','gift'],['useEquipment','gift','使用装备',2]]},
+  ]};
+}
+
+const families=[['gift',gift,compileGifts],['transfer',transfer,compileTransfers]];
+
 export function installedForm(form,ids,versionKey,key,title,source){
   if(!ids)return;
-  const data=gift(form,{id:ids[0],versionKey,key,title,cue:'base'});
-  const result=data?{key,program:{kind:'gift',data},compiled:compileGifts([data])}:
-    history(form,ids,versionKey,key,title,source);
+  const base={id:ids[0],versionKey,key,title};
+  let result=history(form,ids,versionKey,key,title,source);
+  for(const [kind,build,compile] of families){
+    const data=build(form,base);
+    if(!data)continue;
+    assert(!result,'Ambiguous installed form');
+    result={key,program:{kind,data},compiled:compile([data])};
+  }
   if(!result)return;
   assert.deepEqual(result.compiled.map(p=>p.id),ids,'Wrong installed review program order');
   return result;

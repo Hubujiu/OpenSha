@@ -726,3 +726,49 @@ test('a legal two-point hit permits passing first, then privately assigning the 
   assert.deepEqual(m.state.players[actor].hand.slice(-2),[84,111]);
   assert.equal(m.state.prompt.kind,'play');
 });
+
+test('targeted assistance uses the printed distance, owner exception and recipient equipment choice',async()=>{
+  const {targetRadius}=await import('../../engine/atomic/transfers.ts');
+  const {unifiedIdentity}=await import('../../standard/unified-identity.ts');
+  const {newMatch,perspective,submit}=await import('../../engine/index.ts');
+  const group=emit('msgs-3439-classic'),[offer]=group.compiled;
+  const [{material}]=group.input.evidence;
+  assert.deepEqual([material.generalRevision,material.skillPageId,material.skillRevision],[38931,3440,38859]);
+  assert.equal(offer.trigger,'targeted');
+  assert.equal(offer.on,'attack');
+  assert.equal(offer.limit,1);
+  assert(targetRadius(4,0,4,0,offer.limit));
+  assert(targetRadius(4,1,0,1,offer.limit));
+  assert(!targetRadius(4,1,2,2,offer.limit));
+  assert.deepEqual(offer.branches[0].body.map(op=>op[0]),['announce','draw','giveOther','revealCard','useEquipment']);
+  const mode=unifiedIdentity([offer.versionKey,...[351,355,2047,228].map(n=>'msgs-'+n+'-classic')]);
+  let m=newMatch(mode,1);
+  for(let seat=0;seat<5;seat++)m=submit(m,{type:'choose',actor:seat,at:seat,index:0});
+  const select=(match,actor,index=0)=>submit(match,{type:'choose',actor,index,at:match.state.revision});
+  // 3439@38931, questions 1 and 2. The owner can draw but cannot give
+  // their own card to themselves, reveal it, or launch it as equipment.
+  const direct=submit(m,{type:'play',actor:0,target:4,card:2,at:5});
+  assert.equal(direct.state.prompt.title,offer.title);
+  const self=select(direct,4);
+  assert.deepEqual(self.state.players[4].hand,[...m.state.players[4].hand,130]);
+  assert.equal(self.state.prompt.kind,'evade');
+  assert(!self.state.events.slice(direct.state.events.length).some(e=>e.type==='reveal'));
+  m=submit(m,{type:'end',actor:0,at:5});
+  m=submit(m,{type:'discard',actor:0,card:2,at:6});
+  m=submit(m,{type:'play',actor:1,target:0,card:36,at:7});
+  m=select(m,4);
+  assert.deepEqual(m.state.prompt.options.map(o=>o.card),[18,160,83,54,146]);
+  assert.deepEqual(perspective(m.state,0).prompt.options,[]);
+  m=select(m,4,1);
+  const {prompt,events}=m.state;
+  assert.deepEqual([prompt.actor,prompt.options[0].card],[0,160]);
+  assert.deepEqual([events.at(-1).type,events.at(-1).actor,events.at(-1).card],['reveal',0,160]);
+  assert.equal(select(m,0).state.players[0].equipment.offensive,160);
+  assert(select(m,0,1).state.players[0].hand.includes(160));
+  for(const modify of [p=>p.limit++,p=>p.branches[0].body.splice(3,1),p=>p.branches[0].body[2][1]='hand']){
+    const copy=structuredClone(group);
+    modify(copy.input.hero.skills[0].programs[0].data);
+    copy.input.heroDigest=digest(copy.input.hero);
+    assert.throws(()=>replayCandidate(plan,bytes(copy)),/canonical/);
+  }
+});

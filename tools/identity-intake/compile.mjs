@@ -7,6 +7,7 @@ import {productionCatalog} from '../../engine/skill-dsl/catalog.ts';
 import {compileEvents} from '../../engine/skill-dsl/events.ts';
 import {compileQueries} from '../../engine/skill-dsl/queries.ts';
 import {compileHistory} from '../../engine/skill-dsl/history.ts';
+import {compileTransfers} from '../../engine/skill-dsl/transfers.ts';
 import {compileGifts} from '../../engine/skill-dsl/gifts.ts';
 import {compileActions} from '../../engine/skill-dsl/actions.ts';
 import {compileChallenges} from '../../engine/skill-dsl/challenges.ts';
@@ -31,7 +32,7 @@ const compilers=new Map([
 
 // Existing profiles can be audited without adding a production import
 // route for each program family. Never stage a new slot in this branch.
-const installedOnly=new Map([['history',compileHistory],['gift',compileGifts]]);
+const installedOnly=new Map([['history',compileHistory],['gift',compileGifts],['transfer',compileTransfers]]);
 
 function collect(record,add){
   const {hero,evidence,mode}=record.input,{versionKey,profile,skills}=hero;

@@ -245,6 +245,10 @@
     {
       "ruleFingerprint": "320787b214e109fc654ccdaa44bc3a1f619d96dc8842a0a7ee7b6cc0899dad54",
       "form": "distributeDeckPair"
+    },
+    {
+      "ruleFingerprint": "37cd008f932ef1344ba263f5b4ccb935eb9aa16cfd37bd8e0aa3e830c360801e",
+      "form": "nearbyTargetGift"
     }
   ],
   "reviewed": [
@@ -1781,6 +1785,25 @@
         300007
       ],
       "programDigest": "6af4cc061d874b43582237f8d6cd04cb3c433b0fdb21c8dce6db5e200724f317"
+    },
+    {
+      "versionKey": "msgs-3439-classic",
+      "name": "曹昂",
+      "owner": 3439,
+      "revision": 38931,
+      "hp": 4,
+      "gender": "男",
+      "faction": "魏",
+      "skill": 3440,
+      "skillRevision": 38859,
+      "profileSha256": "5180c2a7b17be1de39f863f1b49e8ef3b89f6978fa4a2b29bf19266b691122a4",
+      "skillSha256": "ca540a8805b00fa05e42221d4ced63207178b1274de4d53095f42743abae8399",
+      "sourceDigest": "111ea4c752d126cb712b259dba5d6f30f00ca09636832c84c7d18e8e9ceea38f",
+      "identity": "versioned",
+      "ruleIds": [
+        700001
+      ],
+      "programDigest": "b89f56b631caf805ccb5c0743b9747a4ca598bc2a506d542a9b52b015598dde5"
     }
   ],
   "limitations": [
