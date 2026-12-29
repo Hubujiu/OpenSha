@@ -619,3 +619,56 @@ test('a locked injury selection requires an obtainable nonparticipant, with no d
   old.input.heroDigest=digest(old.input.hero);
   assert.throws(()=>replayCandidate(plan,bytes(old)),/canonical/);
 });
+
+test('gift programs retain phase, recipient, physical card and maximum-health boundaries',async()=>{
+  const {hasSum,giftFlag,useCredit,exactGift,discardRequest}=await import('../../engine/skill-dsl/gift-book.ts');
+  const [[gift],[initial]]=emit('msgs-2762-classic').compiled;
+  assert.deepEqual(gift.payment,['rankSum','owned',13]);
+  assert.deepEqual(gift.reward,['heal','recipient',1]);
+  assert(hasSum([3,4,6],gift.payment[2]));
+  assert(!hasSum([6,6],gift.payment[2]));
+  assert.equal(giftFlag(gift,1),giftFlag(gift,2));
+  assert.deepEqual(initial.body,[['draw','maxHp'],['handLimit','maxHp']]);
+  const [tracked]=emit('msgs-3986-classic').compiled;
+  assert.deepEqual(tracked.payment,['single','hand','attack']);
+  assert.notEqual(giftFlag(tracked,1),giftFlag(tracked,2));
+  assert.deepEqual(tracked.reward,['trackUse','printed','throughRecipientEnd',['draw','owner',1]]);
+  assert.equal(useCredit(true,true,true,true,false),'reward');
+  for(const v of [[true,false,false,true,false],[true,true,false,true,false],[true,true,true,false,false]])
+    assert.equal(useCredit(...v),'forget');
+  const [[swap],[reveal]]=emit('msgs-2797-classic').compiled;
+  assert.equal(swap.phase,'play');
+  assert.deepEqual(swap.before,['obtain','hiddenHandOrEquipment']);
+  assert.deepEqual(swap.transfer.slice(0,3),['giveExact','owner','target']);
+  assert.equal(exactGift(swap.transfer[3],3,5),3);
+  assert.equal(exactGift(swap.transfer[3],3,2),2);
+  assert.equal(reveal.phase,'discard');
+  assert.deepEqual(reveal.before,['reveal','hand']);
+  assert.deepEqual(reveal.transfer,['giveExact','target','owner',1,'owned']);
+  assert(!discardRequest(reveal.versionKey,1)&&discardRequest(reveal.versionKey,2));
+});
+
+test('inspection and discard recovery cannot borrow another gift stage or broaden the watched turn',async()=>{
+  const {absentNames,refillCount}=await import('../../engine/skill-dsl/gift-book.ts');
+  const group=emit('msgs-17464-classic'),[[give],[recover]]=group.compiled;
+  assert.deepEqual(give.payment,['absentNames','hand','attackFamily']);
+  assert.equal(give.delivery,'batch');
+  assert.deepEqual(give.reward,['refill','distinctNames','optional']);
+  assert.deepEqual(absentNames(['火杀','无懈可击','杀'],['雷杀']),[false,true,false]);
+  assert.equal(refillCount(['火杀','雷杀','无懈可击'],1),1);
+  assert.deepEqual(recover.watch,['discard','turnSeat','thisTurn']);
+  assert.deepEqual(recover.payment,['select','stillDiscarded',1]);
+  assert.deepEqual(recover.reward,['return','turnSeat',['mayUse','samePhysical','ignoreAttackCount']]);
+  for(const change of [
+    a=>a[0].programs[0].data.delivery='each',
+    a=>a[0].programs[0].data.reward[2]='required',
+    a=>a[1].programs[0].data.watch[1]='any',
+    a=>a[1].programs[0].data.reward[2][1]='sameName',
+    a=>a[1].programs=a[0].programs,
+  ]){
+    const copy=structuredClone(group);
+    change(copy.input.hero.skills);
+    copy.input.heroDigest=digest(copy.input.hero);
+    assert.throws(()=>replayCandidate(plan,bytes(copy)),/canonical/);
+  }
+});

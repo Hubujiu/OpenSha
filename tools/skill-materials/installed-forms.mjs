@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {compileHistory} from '../../engine/skill-dsl/history.ts';
+import {compileGifts} from '../../engine/skill-dsl/gifts.ts';
 import {compileSkillLibrary} from '../../engine/skill-dsl/library.ts';
 
 // These forms have only been reviewed for already installed profiles. Each
@@ -30,9 +31,30 @@ function history(form,ids,versionKey,key,title,source){
   }
 }
 
+function gift(form,base){
+  const active={...base,trigger:'activate',limit:['phase'],target:'other',delivery:'each'};
+  if(form==='giveThirteen')return {...active,payment:['rankSum','owned',13],reward:['heal','recipient',1]};
+  if(form==='initialHandBonus')return {...base,trigger:'deal',body:[['draw','maxHp'],['handLimit','maxHp']]};
+  if(form==='trackGiftedAttack')return {...active,limit:['recipient',base.title+'/'],
+    payment:['single','hand','attack'],reward:['trackUse','printed','throughRecipientEnd',['draw','owner',1]]};
+  if(form==='obtainAndReturn'||form==='revealForGift'){
+    const obtain=form==='obtainAndReturn';
+    return {...base,trigger:'phase',phase:obtain?'play':'discard',minimum:obtain?0:2,select:'otherOwned',
+      before:obtain?['obtain','hiddenHandOrEquipment']:['reveal','hand'],
+      transfer:obtain?['giveExact','owner','target','hpOrAvailable','owned']:
+        ['giveExact','target','owner',1,'owned']};
+  }
+  if(form==='giveAbsentNames')return {...active,cue:'view',payment:['absentNames','hand','attackFamily'],
+    target:'inspectOther',delivery:'batch',reward:['refill','distinctNames','optional']};
+  if(form==='returnDiscarded')return {...base,cue:'return',trigger:'close',watch:['discard','turnSeat','thisTurn'],
+    payment:['select','stillDiscarded',1],reward:['return','turnSeat',['mayUse','samePhysical','ignoreAttackCount']]};
+}
+
 export function installedForm(form,ids,versionKey,key,title,source){
   if(!ids)return;
-  const result=history(form,ids,versionKey,key,title,source);
+  const data=gift(form,{id:ids[0],versionKey,key,title,cue:'base'});
+  const result=data?{key,program:{kind:'gift',data},compiled:compileGifts([data])}:
+    history(form,ids,versionKey,key,title,source);
   if(!result)return;
   assert.deepEqual(result.compiled.map(p=>p.id),ids,'Wrong installed review program order');
   return result;

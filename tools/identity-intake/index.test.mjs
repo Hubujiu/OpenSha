@@ -86,11 +86,16 @@ test('the staged compiler refuses partial, duplicated and self-certified inputs'
   }
 });
 
-test('existing history programs are recompiled in slot order and cannot add an import path',async()=>{
+test('existing history and gift programs are recompiled in slot order without an import path',async()=>{
   const mixed=emit('msgs-13406-classic'),counter=emit('msgs-2846-classic');
-  const stage=await compileIntake([mixed,counter].map(bytes));
+  const gifts=[2762,3986,2797,17464].map(id=>emit('msgs-'+id+'-classic'));
+  const stage=await compileIntake([mixed,counter,...gifts].map(bytes));
   assert.deepEqual(stage.additions,[]);
-  assert.deepEqual(stage.checks.map(h=>h.compiled[0].executables),[mixed.compiled,counter.compiled]);
+  assert.deepEqual(stage.checks.slice(0,2).map(h=>h.compiled[0].executables),[mixed.compiled,counter.compiled]);
+  for(const [i,group] of gifts.entries()){
+    const slots=stage.checks[i+2].compiled.map(s=>s.executables);
+    assert.deepEqual(slots.length===1?slots[0]:slots,group.compiled);
+  }
   for(const [name,data] of Object.entries(stage.artifacts))assert.equal(data,read(name),name);
   for(const change of [
     a=>a.reverse(),a=>a.pop(),a=>a[0].data.skills[0].rules.splice(1,1),

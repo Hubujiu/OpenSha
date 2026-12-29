@@ -7,6 +7,7 @@ import {productionCatalog} from '../../engine/skill-dsl/catalog.ts';
 import {compileEvents} from '../../engine/skill-dsl/events.ts';
 import {compileQueries} from '../../engine/skill-dsl/queries.ts';
 import {compileHistory} from '../../engine/skill-dsl/history.ts';
+import {compileGifts} from '../../engine/skill-dsl/gifts.ts';
 import {compileActions} from '../../engine/skill-dsl/actions.ts';
 import {compileChallenges} from '../../engine/skill-dsl/challenges.ts';
 import {compileSkillLibrary} from '../../engine/skill-dsl/library.ts';
@@ -30,7 +31,7 @@ const compilers=new Map([
 
 // Existing profiles can be audited without adding a production import
 // route for each program family. Never stage a new slot in this branch.
-const installedOnly=new Map([['history',compileHistory]]);
+const installedOnly=new Map([['history',compileHistory],['gift',compileGifts]]);
 
 function collect(record,add){
   const {hero,evidence,mode}=record.input,{versionKey,profile,skills}=hero;
@@ -77,7 +78,8 @@ function collect(record,add){
         assert.equal(data.title,r.name);
         const rebuilt=installedOnly.get(kind)([data]);
         assert.equal(rebuilt.length,1);
-        assert.equal(rebuilt[0].skillId,r.skillId,'Foreign skill receipt');
+        assert.equal(rebuilt[0].key,versionKey+'/'+r.skillId,'Foreign qualified skill');
+        if(kind==='history')assert.equal(rebuilt[0].skillId,r.skillId,'Foreign skill receipt');
         kinds.push(kind);
         executables.push(rebuilt[0]);
       }else if(compilers.has(kind)){

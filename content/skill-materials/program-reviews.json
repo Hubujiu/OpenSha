@@ -213,6 +213,34 @@
     {
       "ruleFingerprint": "b87b542b36d4f8f4b541082f91bbefb5e873d484b9c1f26f262986b9b8c4d063",
       "form": "requiredDamageSample"
+    },
+    {
+      "ruleFingerprint": "41871b5c9500c833f771fc0a2509c372fb64430e4e63d81b645d0759ebd031ed",
+      "form": "giveThirteen"
+    },
+    {
+      "ruleFingerprint": "aef7c794fb064dc1829ca2ee1dc607bf2dab4aff38ea98d0b9d725dcc59c0d31",
+      "form": "initialHandBonus"
+    },
+    {
+      "ruleFingerprint": "89305361a9586506e339f416a85f3e3e18c8a3b976ffc9104f32340bd7d1f184",
+      "form": "trackGiftedAttack"
+    },
+    {
+      "ruleFingerprint": "4ed968c3c44bea38d138f3766a84d47dfd7e760f931383c4d29ce7caecb882a8",
+      "form": "obtainAndReturn"
+    },
+    {
+      "ruleFingerprint": "b5cddbf275bf56e1e0188ab4b308cc4d5a92baf12bb2a6d6b1320d0e309b7b7c",
+      "form": "revealForGift"
+    },
+    {
+      "ruleFingerprint": "09318ee5d41572ebbe6bb64b74ad6f65d6258d42460db21c05b108fa2a0cc62a",
+      "form": "giveAbsentNames"
+    },
+    {
+      "ruleFingerprint": "4759bf116957e7354bb2029a8e53c1daa73bc47e197d7c4f18a99c0f7af5ebd0",
+      "form": "returnDiscarded"
     }
   ],
   "reviewed": [
@@ -1597,6 +1625,139 @@
         300016
       ],
       "programDigest": "07f5249f310dc3d36c43d3153749d2d1e0a3b1ae1fd5f39aa8f52fc65084d99c"
+    },
+    {
+      "versionKey": "msgs-2762-classic",
+      "name": "糜竺",
+      "owner": 2762,
+      "revision": 26947,
+      "hp": 3,
+      "gender": "男",
+      "faction": "蜀",
+      "skill": 2772,
+      "skillRevision": 21577,
+      "profileSha256": "f8d26ec83fa4624d1b1c1f8bdddd3f971559f7aebf0ee2a4d7c16889b9c62d2a",
+      "skillSha256": "9860f6f5f1366a56c0cf7af300c7982707f1b6ce189f915e70ed0f78da96d259",
+      "sourceDigest": "b414c6cb2885163f26555cc2f746574beabbbc6b25d2232d31019639725717bf",
+      "identity": "versioned",
+      "ruleIds": [
+        1100001
+      ],
+      "programDigest": "7bbd74f44be745a7baa9f601e0093547d888402780aa4903de5bee93568359ce"
+    },
+    {
+      "versionKey": "msgs-2762-classic",
+      "name": "糜竺",
+      "owner": 2762,
+      "revision": 26947,
+      "hp": 3,
+      "gender": "男",
+      "faction": "蜀",
+      "skill": 2773,
+      "skillRevision": 19287,
+      "profileSha256": "f8d26ec83fa4624d1b1c1f8bdddd3f971559f7aebf0ee2a4d7c16889b9c62d2a",
+      "skillSha256": "b72f9ec85505352d36152d3a4d2455d91ffe12b933b2a8ba0fafdd779c70f81d",
+      "sourceDigest": "fb323eff438cfb7f763cb34397bc3fd86d5829dca74e50a003db2b24b55f62c6",
+      "identity": "versioned",
+      "ruleIds": [
+        1100002
+      ],
+      "programDigest": "916e9f895e3f9df2a44d1b1843c32f334c7f608d10f6283b2bb1204ae6ebd097"
+    },
+    {
+      "versionKey": "msgs-3986-classic",
+      "name": "马忠",
+      "owner": 3986,
+      "revision": 8133,
+      "hp": 4,
+      "gender": "男",
+      "faction": "蜀",
+      "skill": 3987,
+      "skillRevision": 38865,
+      "profileSha256": "02c55885bc4f4e23c23b6d7ae2fb244af0e84113c0b563373bc78074e7d7969c",
+      "skillSha256": "68da3856fe6735514a5f58f2332c9cfe30bd7c419a60d1436d0f49a0c9ed9143",
+      "sourceDigest": "05b6901f8983bcbefd2b6bd8ad8b7b4efcdedd0805519652374b42540bf45d73",
+      "identity": "versioned",
+      "ruleIds": [
+        1100003
+      ],
+      "programDigest": "0751b5fe9d12f060301b23c75e9437bb7581897c9dc01f27dfa07574eb2d5ced"
+    },
+    {
+      "versionKey": "msgs-2797-classic",
+      "name": "邓芝",
+      "owner": 2797,
+      "revision": 37907,
+      "hp": 3,
+      "gender": "男",
+      "faction": "蜀",
+      "skill": 2833,
+      "skillRevision": 29215,
+      "profileSha256": "fb7285eb6765f178c4d6cedc0698ba2cf3ec4dc046e3ef6b601ec53128b92d63",
+      "skillSha256": "ba6245d5cfd1fc18e5d2f763985d78f940198bf72cca424964927bcf62c65ef4",
+      "sourceDigest": "1bf181b3fd1448465924dc5e01a9415256b10282e070ab10e99c3308ed704ddc",
+      "identity": "versioned",
+      "ruleIds": [
+        1100004
+      ],
+      "programDigest": "17b7f0465b1304168b15e17e53123cee7ed27fe7ed1e3407c961290ee99938cb"
+    },
+    {
+      "versionKey": "msgs-2797-classic",
+      "name": "邓芝",
+      "owner": 2797,
+      "revision": 37907,
+      "hp": 3,
+      "gender": "男",
+      "faction": "蜀",
+      "skill": 2834,
+      "skillRevision": 21026,
+      "profileSha256": "fb7285eb6765f178c4d6cedc0698ba2cf3ec4dc046e3ef6b601ec53128b92d63",
+      "skillSha256": "de9fd4b906f82c03104e646f835b3f689d61169416e6cc0b8aab989a79b95b8a",
+      "sourceDigest": "d9ba576d8fbcb942dd7288cebaaa4cc0fa2cc769c01fc26fe1e4d9a593e738e0",
+      "identity": "versioned",
+      "ruleIds": [
+        1100005
+      ],
+      "programDigest": "37b92ffa2c1bd1899c6c2a1f52c78886385c96e5cd21154d119279a8b2f4800a"
+    },
+    {
+      "versionKey": "msgs-17464-classic",
+      "name": "谋郭攸之",
+      "owner": 17464,
+      "revision": 40681,
+      "hp": 3,
+      "gender": "男",
+      "faction": "蜀",
+      "skill": 17496,
+      "skillRevision": 40676,
+      "profileSha256": "9748521ddbeb4135fb5c7a71553cc7b7252f7ff5e224889ec2231d5dbbc55611",
+      "skillSha256": "adb2083711d5fe253675edef5bd557dcf477d810655fb031e8d4fc8ba554a064",
+      "sourceDigest": "b97c89622ce573b14f6cc37c03ed408dfa616dd307a7283e0b2ead182ba6bc42",
+      "identity": "versioned",
+      "ruleIds": [
+        1100006
+      ],
+      "programDigest": "8fb3fa26ac738a213f7550dc857e87d196c69a142da2bdd490c204bf7745a973"
+    },
+    {
+      "versionKey": "msgs-17464-classic",
+      "name": "谋郭攸之",
+      "owner": 17464,
+      "revision": 40681,
+      "hp": 3,
+      "gender": "男",
+      "faction": "蜀",
+      "skill": 17498,
+      "skillRevision": 40677,
+      "profileSha256": "9748521ddbeb4135fb5c7a71553cc7b7252f7ff5e224889ec2231d5dbbc55611",
+      "skillSha256": "7c47864849464141c23b9bf8c7795b5cb41df12f3004700b3114200cdae20416",
+      "sourceDigest": "8ae8e76f120b8b85f7ae4b28b971cd4ab6aa1855a43297d142317a67e9a65b34",
+      "identity": "versioned",
+      "ruleIds": [
+        1100007
+      ],
+      "programDigest": "c128e1a57814c02a86e18b7abcdb3b606557f32676dd5abaec105ed1f2537977"
     }
   ],
   "limitations": [
