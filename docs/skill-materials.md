@@ -12,9 +12,9 @@
 
 [尽瘁修订 43324](https://wiki.biligame.com/msgs/index.php?oldid=43324)把第一种巅峰形式命名为「巅峰1」。只有该修订与规则指纹匹配时才能与旧表「巅峰」核对。[毛玠迎奉修订 10946](https://wiki.biligame.com/msgs/index.php?oldid=10946)只含测试服版本，原工单列为技能待核，不补造现行规则。旧表另有 7 项模式未给出任何技能名，包括马良国战、士燮和陶谦巅峰，以及四个势力资料页。这些缺口单列，不计作技能。
 
-本次断点包含 1,650 个技能页，1,650 页已完成分类与解析。其中 1,467 页对应已知武将或资料页，6 页有规则但属主未关联，160 页仅对应排除范围内的武将，另有 1 页索引和 16 页只有击杀或亮将台词。分类元数据中的 1,771 页与主名字空间的 1,769 页尚待对账。当前采集间隔为 20 分钟。
+本次断点包含 1,700 个技能页，1,700 页已完成分类与解析。其中 1,515 页对应已知武将或资料页，6 页有规则但属主未关联，162 页仅对应排除范围内的武将，另有 1 页索引和 16 页只有击杀或亮将台词。分类元数据中的 1,771 页与主名字空间的 1,769 页尚待对账。当前采集间隔为 20 分钟。
 
-683 位纳入范围内的武将已有直接技能。`skills.json` 保留 2,471 个版本，其中 9 个为有主技能引用证据的附属规则，26 个来自资料页。另有 `unlinked.json` 中的 8 个独立版本。合计 2,479 个版本，其中现行 1,866 个、历史 613 个。2,478 个已有逐项校验过的候选选择，另 1 个版本[窥目](https://wiki.biligame.com/msgs/index.php?oldid=37845)的描述为「未知」。213 个版本按[技能模板修订 40441](https://wiki.biligame.com/msgs/index.php?oldid=40441)继承缺省字段。只有模板声明的短标记 `国` 和 `1V1` 可分别继承同一模板内的经典描述和类型。显式内容优先，校验器核对武将、技能、序号、衍生标志、版本历史、页面修订和字段内容。可用 `node tools/skill-materials/modes.mjs <模板原文文件>` 核对模板摘要与字段逻辑。
+688 位纳入范围内的武将已有直接技能。`skills.json` 保留 2,542 个版本，其中 9 个为有主技能引用证据的附属规则，26 个来自资料页。另有 `unlinked.json` 中的 8 个独立版本。合计 2,550 个版本，其中现行 1,927 个、历史 623 个。2,549 个已有逐项校验过的候选选择，另 1 个版本[窥目](https://wiki.biligame.com/msgs/index.php?oldid=37845)的描述为「未知」。221 个版本按[技能模板修订 40441](https://wiki.biligame.com/msgs/index.php?oldid=40441)继承缺省字段。只有模板声明的短标记 `国` 和 `1V1` 可分别继承同一模板内的经典描述和类型。显式内容优先，校验器核对武将、技能、序号、衍生标志、版本历史、页面修订和字段内容。可用 `node tools/skill-materials/modes.mjs <模板原文文件>` 核对模板摘要与字段逻辑。
 
 [拜印](https://wiki.biligame.com/msgs/index.php?oldid=28109)、[忍戒](https://wiki.biligame.com/msgs/index.php?oldid=27768)、[连破](https://wiki.biligame.com/msgs/index.php?oldid=27772)、[极略](https://wiki.biligame.com/msgs/index.php?oldid=28107)的署名为「极略神司马」，[盈门](https://wiki.biligame.com/msgs/index.php?oldid=33066)和[评鉴](https://wiki.biligame.com/msgs/index.php?oldid=33067)的署名为「起许劭」。查询两处署名均未找到武将页或重定向。按原署名保留规则及历史，固定来源修订、整页摘要和逐版本规则指纹。「拜印」两个版本的规则相同，分析复用同一份凭证。「极略」两个版本的规则不同，现行文中的次数公式有疑义，未擅自订正。独立材料不构造武将 ID，不计入已有技能武将数，不提供游戏准入。清单按页保留 `owner-unlinked` 警示，单列 `unlinkedCapabilityCounts`，分析校验器复核所有版本和未关联子集。
 
@@ -63,6 +63,14 @@
 保留其他分类，包括标准/神话、界限、将成名、界将成名、SP、袖里乾坤、将星独具、兵势、龙血玄黄、谋攻、始计、限时、国战和 1V1。`限时武将-缘包` 是保留项，不能因为包含“缘包”二字就被排除。缺少包归属的页面标记 `unresolved`，不能静默归入可用武将。新增 NPC 包需要重新核对图鉴并更新精确排除表。
 
 ### 已核对的页面例外
+
+[清俭修订 43168](https://wiki.biligame.com/msgs/index.php?oldid=43168)中三个历史版本有相同的规则指纹，均需保留非使用导致的移动、数量下界和分配附属牌。[方遒](https://wiki.biligame.com/msgs/index.php?oldid=29729)的预测验证、效果加值、再次发动各有证据。[正朔](https://wiki.biligame.com/msgs/index.php?oldid=36312)的洗牌与全手牌弃置分开。[挟志](https://wiki.biligame.com/msgs/index.php?oldid=38873)区分蓄力溢出、手牌上限和使用次数。
+
+[征荣修订 43338](https://wiki.biligame.com/msgs/index.php?oldid=43338)明确列为锁定技。现役武将中原先待核的最后一项保留类型已关联来源修订，`content/skill-kinds.ts` 的 23 项现均要求技能页和修订号。
+
+[势邓艾的凿险](https://wiki.biligame.com/msgs/index.php?oldid=43271)在消耗蓄力点时检查本次用量，并按阈值从弃牌堆取牌。[谋姜维的挑衅](https://wiki.biligame.com/msgs/index.php?oldid=43105)包含消耗和获得蓄力点两种操作。分别核对触发、支付、变更和查询。护甲、蓄力等有数值的资源各自保留依据。弃牌堆是独立区域，仅引用该区域不会推导出弃牌动作或从牌堆检索。
+
+[伤逝](https://wiki.biligame.com/msgs/index.php?oldid=35282)的手牌阈值、[姻礼](https://wiki.biligame.com/msgs/index.php?oldid=20059)的装备牌进入弃牌堆、[法恩](https://wiki.biligame.com/msgs/index.php?oldid=10890)的翻面或横置后、[方遒](https://wiki.biligame.com/msgs/index.php?oldid=29729)的指定技能执行后，分别需要独立触发证据。[迫威](https://wiki.biligame.com/msgs/index.php?oldid=40631)的暗置与禁止明置也分别抽取。同一队列关系与距离查询分开记录。
 
 [昭凶修订 43532](https://wiki.biligame.com/msgs/index.php?oldid=43532)的经典和巅峰版本都涉及变更势力、获得技能、修改另一技能。三类操作各自需要分句证据。巅峰版本的「已发动」表示使用状态，不能据此推断牌名。技能名有引号时，获得该技能不会自动产生写入标记的候选。
 

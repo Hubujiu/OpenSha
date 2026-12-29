@@ -1,8 +1,7 @@
 // Independently reviewed printed kinds for the installed identity pool.
-// The remaining classification without a pinned skill revision
-// remains explicit until the source page is reconciled.
+// Each entry cites the skill page and the revision declaring its kind.
 export const retainedSkills=[
-  ["msgs-3120-classic/sk-3121",3121,null,"锁定技"],
+  ["msgs-3120-classic/sk-3121",3121,43338,"锁定技"],
   ["msgs-3120-classic/sk-3122",3122,43499,"觉醒技"],
   ["咆哮",353,40742,"锁定技"],
   ["空城",3474,19841,"锁定技"],
@@ -25,4 +24,4 @@ export const retainedSkills=[
   ["msgs-3664-classic/sk-3667",3667,31298,"锁定技"],
   ["msgs-1556-classic/sk-4778",4778,22031,"锁定技"],
   ["msgs-13237-classic/sk-13241",13241,40718,"锁定技"],
-] as const satisfies readonly (readonly [string,number|null,number|null,"锁定技"|"觉醒技"])[];
+] as const satisfies readonly (readonly [string,number,number,"锁定技"|"觉醒技"])[];

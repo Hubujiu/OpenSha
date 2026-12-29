@@ -320,3 +320,68 @@ test('a removed marker candidate can be replayed only if the model rejected it',
   assert.equal(stale.reusedMarks,0);
   assert.equal(stale.missing[0].reason,'pending');
 });
+
+test('literal timing witnesses distinguish threshold, posture, execution and entry into the discard pile',()=>{
+  const row=input(7,'当你的手牌数小于X时，摸一张牌。角色的装备牌置入弃牌堆时，你获得之。'+
+    '当一名角色翻面或横置后，你摸一张牌。当你执行“演算”后，你选择一项。'+
+    '与你处于同一队列的角色无法响应。暗置其主将，且本回合不可明置。');
+  const at=code=>row.terms.find(t=>t.scope+'.'+t.key===code)?.witnesses;
+  assert.deepEqual(at('trigger.handThreshold'),[1]);
+  assert.deepEqual(at('trigger.cardsMoved'),[2]);
+  assert.deepEqual(at('atom.card.claimDiscard'),[2]);
+  assert.deepEqual(at('trigger.stanceChanged'),[3]);
+  assert.deepEqual(at('trigger.skillExecuted'),[4]);
+  for(const k of ['state.relation','condition.formation','atom.query.formation'])assert.deepEqual(at(k),[5]);
+  for(const k of ['atom.character.conceal','atom.rule.blockReveal'])assert.deepEqual(at(k),[6]);
+  const neutral=input(8,'你可以令一名角色横置，然后其摸一张牌。');
+  assert(!neutral.terms.some(t=>t.key==='stanceChanged'));
+});
+
+test('discard-pile retrieval does not imply a new discard or a draw-pile search',()=>{
+  const keys=text=>input(1,text).terms.map(t=>t.scope+'.'+t.key);
+  const equipment=keys('当牌置入弃牌堆时，你可以获得之。');
+  for(const key of ['trigger.cardsMoved','atom.card.enterDiscard','atom.card.claimDiscard','state.discard'])
+    assert(equipment.includes(key),key);
+  for(const key of ['atom.card.discard','atom.card.search','state.deck','atom.card.searchDiscard'])
+    assert(!equipment.includes(key),key);
+  const discard=keys('从弃牌堆中随机获得一张牌。');
+  assert(discard.includes('atom.card.searchDiscard')&&!discard.includes('atom.card.search'));
+  const both=keys('弃置手牌，然后从牌堆或弃牌堆中获得一张牌。');
+  for(const key of ['atom.card.discard','atom.card.search','atom.card.searchDiscard','state.deck','state.discard'])
+    assert(both.includes(key),key);
+  const roster=keys('从剩余武将牌堆中随机获得两张武将牌。');
+  assert(roster.includes('state.reserve')&&!roster.includes('state.deck')&&!roster.includes('atom.card.search'));
+});
+
+test('armor, named resources, payments and resource-change triggers have different witnesses',()=>{
+  const row=input(2,'你获得1点“护甲”。你失去1点“护甲”。获得2点“蓄力”点。'+
+    '消耗1点“蓄力”点。你的蓄力点上限减半。当你消耗蓄力点时，你摸一张牌。');
+  const at=code=>row.terms.find(t=>t.scope+'.'+t.key===code)?.witnesses;
+  assert.deepEqual(at('atom.armor.gain'),[1]);
+  assert.deepEqual(at('atom.armor.lose'),[2]);
+  assert.deepEqual(at('state.armor'),[1,2]);
+  assert.deepEqual(at('atom.resource.gain'),[3]);
+  assert.deepEqual(at('atom.resource.spend'),[4]);
+  assert.deepEqual(at('cost.resource'),[4]);
+  assert.deepEqual(at('atom.resource.limit'),[5]);
+  assert.deepEqual(at('trigger.resourceChanged'),[6]);
+  assert.deepEqual(at('state.resource'),[3,4,5,6]);
+  assert.equal(at('atom.mark.write'),undefined);
+  assert.equal(at('cost.mark'),undefined);
+});
+
+test('source-specific missing operations need independent, positive witnesses',()=>{
+  const labels=text=>input(7,text).terms.map(t=>t.scope+'.'+t.key);
+  const attached=labels('当一张牌不因使用而置入弃牌堆时，若数量不大于X（X为体力值-1且至少为1），将“样本”牌分配给任意角色。');
+  for(const code of ['condition.notUsed','atom.query.healthFloor','atom.card.distributeAttached'])
+    assert(attached.includes(code),code);
+  assert(!attached.includes('trigger.use')&&!attached.includes('atom.card.use'));
+  const repeat=labels('预测全部验证后，执行效果的值均+1。若预测全部正确，该技能可以再次发动。');
+  for(const code of ['condition.predictionsCorrect','atom.choice.predict','atom.skill.repeat','atom.skill.amplify'])
+    assert(repeat.includes(code),code);
+  const shuffle=labels('所有角色各弃置所有手牌并洗牌。');
+  for(const code of ['atom.card.discardHand','atom.card.shuffle','state.deck'])assert(shuffle.includes(code),code);
+  const overflow=labels('体力值变化后，获得X点蓄力点（X为本次变化的值）。若获得超额蓄力点，手牌上限与使用【杀】的次数永久+1。');
+  for(const code of ['condition.overflow','atom.resource.overflow','atom.query.healthDelta',
+    'atom.usage.increase','atom.rule.increaseHandLimit'])assert(overflow.includes(code),code);
+});

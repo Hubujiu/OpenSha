@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "source": "biligame-msgs",
-  "fetchedAt": "2026-12-29T01:40:06.380Z",
+  "fetchedAt": "2026-12-29T02:00:06.856Z",
   "indexSource": {
     "site": "biligame-msgs",
     "pageId": 93,
@@ -74,10 +74,6 @@
           "title": "宗室/刘表"
         },
         {
-          "pageId": 659,
-          "title": "制衡/神司马懿"
-        },
-        {
           "pageId": 670,
           "title": "止啼"
         },
@@ -90,24 +86,12 @@
           "title": "佐幸"
         },
         {
-          "pageId": 1196,
-          "title": "整经"
-        },
-        {
           "pageId": 1265,
           "title": "诛害/徐庶"
         },
         {
           "pageId": 1273,
           "title": "诛害/SP徐庶"
-        },
-        {
-          "pageId": 1354,
-          "title": "真仪"
-        },
-        {
-          "pageId": 1372,
-          "title": "制霸/孙策"
         },
         {
           "pageId": 1481,
@@ -126,32 +110,12 @@
           "title": "直言/虞翻"
         },
         {
-          "pageId": 1574,
-          "title": "诤荐"
-        },
-        {
           "pageId": 1618,
           "title": "罪辞/孙邵"
         },
         {
           "pageId": 1697,
           "title": "治严"
-        },
-        {
-          "pageId": 1699,
-          "title": "知略"
-        },
-        {
-          "pageId": 1760,
-          "title": "志继/姜维"
-        },
-        {
-          "pageId": 1891,
-          "title": "雉盗"
-        },
-        {
-          "pageId": 2123,
-          "title": "制衡/孙权"
         },
         {
           "pageId": 2163,
@@ -162,52 +126,20 @@
           "title": "资粮"
         },
         {
-          "pageId": 2327,
-          "title": "直谏/张昭张纮"
-        },
-        {
-          "pageId": 2393,
-          "title": "制蛮/马谡"
-        },
-        {
-          "pageId": 2419,
-          "title": "镇庭"
-        },
-        {
           "pageId": 2464,
           "title": "执义"
-        },
-        {
-          "pageId": 2551,
-          "title": "整军"
-        },
-        {
-          "pageId": 2622,
-          "title": "整论"
         },
         {
           "pageId": 2659,
           "title": "佐定"
         },
         {
-          "pageId": 2664,
-          "title": "止戈"
-        },
-        {
           "pageId": 2665,
           "title": "宗祚"
         },
         {
-          "pageId": 2716,
-          "title": "制衡/谋孙权（统业）"
-        },
-        {
           "pageId": 2761,
           "title": "忠鉴"
-        },
-        {
-          "pageId": 2771,
-          "title": "镇卫/文聘"
         },
         {
           "pageId": 2772,
@@ -238,18 +170,6 @@
           "title": "罪论/诸葛瞻"
         },
         {
-          "pageId": 3121,
-          "title": "征荣"
-        },
-        {
-          "pageId": 3145,
-          "title": "智迟/陈宫"
-        },
-        {
-          "pageId": 3168,
-          "title": "镇行"
-        },
-        {
           "pageId": 3194,
           "title": "咒缚"
         },
@@ -266,28 +186,8 @@
           "title": "专对"
         },
         {
-          "pageId": 3563,
-          "title": "知命"
-        },
-        {
-          "pageId": 3687,
-          "title": "直辩"
-        },
-        {
-          "pageId": 3718,
-          "title": "制衡/界孙权"
-        },
-        {
           "pageId": 3948,
           "title": "追忆/界步练师"
-        },
-        {
-          "pageId": 3976,
-          "title": "制蛮/关索"
-        },
-        {
-          "pageId": 3977,
-          "title": "征南"
         },
         {
           "pageId": 4135,
@@ -296,18 +196,6 @@
         {
           "pageId": 4337,
           "title": "自立/界钟会"
-        },
-        {
-          "pageId": 4683,
-          "title": "志继/界姜维"
-        },
-        {
-          "pageId": 4696,
-          "title": "制霸/界孙策"
-        },
-        {
-          "pageId": 4698,
-          "title": "直谏/界张昭张纮"
         },
         {
           "pageId": 4744,
@@ -342,24 +230,8 @@
           "title": "忠勇/界周仓"
         },
         {
-          "pageId": 12531,
-          "title": "志继/谋姜维"
-        },
-        {
-          "pageId": 12581,
-          "title": "征建"
-        },
-        {
           "pageId": 12582,
           "title": "众斥"
-        },
-        {
-          "pageId": 12606,
-          "title": "智迟/谋陈宫"
-        },
-        {
-          "pageId": 12788,
-          "title": "制霸/谋孙策"
         },
         {
           "pageId": 12802,
@@ -382,10 +254,6 @@
           "title": "咒鳞"
         },
         {
-          "pageId": 13607,
-          "title": "智盟"
-        },
-        {
           "pageId": 13744,
           "title": "佐佑"
         },
@@ -394,28 +262,12 @@
           "title": "阻进"
         },
         {
-          "pageId": 13939,
-          "title": "振鞘"
-        },
-        {
-          "pageId": 13960,
-          "title": "政略"
-        },
-        {
           "pageId": 14032,
           "title": "诛宦"
         },
         {
           "pageId": 14177,
           "title": "坐瞻"
-        },
-        {
-          "pageId": 14265,
-          "title": "智诫"
-        },
-        {
-          "pageId": 14401,
-          "title": "整辎"
         },
         {
           "pageId": 14449,
@@ -450,56 +302,12 @@
           "title": "罪辞/孙邵（罪辞）"
         },
         {
-          "pageId": 15393,
-          "title": "治暗"
-        },
-        {
-          "pageId": 15421,
-          "title": "制衡/谋孙权"
-        },
-        {
-          "pageId": 15554,
-          "title": "正朔"
-        },
-        {
           "pageId": 16000,
           "title": "重差"
         },
         {
-          "pageId": 16138,
-          "title": "镇围"
-        },
-        {
-          "pageId": 16152,
-          "title": "震袭"
-        },
-        {
-          "pageId": 16206,
-          "title": "智囊/工神月英"
-        },
-        {
-          "pageId": 16265,
-          "title": "制蛮/鲍三娘"
-        },
-        {
-          "pageId": 16279,
-          "title": "镇卫/机雷白虎"
-        },
-        {
           "pageId": 16331,
           "title": "醉酒"
-        },
-        {
-          "pageId": 16442,
-          "title": "征蓬"
-        },
-        {
-          "pageId": 16922,
-          "title": "征辟"
-        },
-        {
-          "pageId": 17333,
-          "title": "征戎"
         },
         {
           "pageId": 17412,
@@ -520,14 +328,6 @@
         {
           "pageId": 17626,
           "title": "罪论/界诸葛瞻"
-        },
-        {
-          "pageId": 17647,
-          "title": "振锐"
-        },
-        {
-          "pageId": 17670,
-          "title": "正一/谋张鲁"
         }
       ]
     }
@@ -542,26 +342,26 @@
     "referencesWithSkills": 2,
     "referenceVariants": 26,
     "linkedVariants": 9,
-    "skillPagesFetched": 1650,
-    "skillPagesParsed": 1650,
-    "ruleBearingPages": 1467,
-    "excludedSkillPages": 160,
+    "skillPagesFetched": 1700,
+    "skillPagesParsed": 1700,
+    "ruleBearingPages": 1515,
+    "excludedSkillPages": 162,
     "ancillaryPages": 17,
-    "inheritedVariants": 213,
-    "skillVariants": 2471,
-    "generalsWithSkills": 683,
+    "inheritedVariants": 221,
+    "skillVariants": 2542,
+    "generalsWithSkills": 688,
     "unlinkedSkillPages": 6,
     "unlinkedVariants": 8,
-    "totalVariants": 2479
+    "totalVariants": 2550
   },
   "versionCoverage": {
-    "current": 1866,
-    "historical": 613,
+    "current": 1927,
+    "historical": 623,
     "repeatedEntries": 1,
-    "sourceEntries": 2480,
+    "sourceEntries": 2551,
     "byMode": {
       "1V1": {
-        "current": 131,
+        "current": 132,
         "historical": 2
       },
       "使命失败": {
@@ -581,11 +381,11 @@
         "historical": 0
       },
       "国战": {
-        "current": 280,
-        "historical": 105
+        "current": 289,
+        "historical": 106
       },
       "巅峰": {
-        "current": 41,
+        "current": 43,
         "historical": 6
       },
       "巅峰1": {
@@ -593,7 +393,7 @@
         "historical": 0
       },
       "巅峰2": {
-        "current": 18,
+        "current": 20,
         "historical": 0
       },
       "巅峰3": {
@@ -601,8 +401,8 @@
         "historical": 0
       },
       "经典": {
-        "current": 1340,
-        "historical": 475
+        "current": 1387,
+        "historical": 484
       }
     }
   },
@@ -3084,74 +2884,123 @@
       "generalIds": [
         "biligame-msgs:general:16419"
       ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16206,
+        "title": "智囊/工神月英",
+        "revisionId": 36152,
+        "revisionTimestamp": "2026-01-23T05:03:38Z",
+        "url": "https://wiki.biligame.com/msgs/%E6%99%BA%E5%9B%8A/%E5%B7%A5%E7%A5%9E%E6%9C%88%E8%8B%B1",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36152"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16203"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16279,
+        "title": "镇卫/机雷白虎",
+        "revisionId": 36328,
+        "revisionTimestamp": "2026-01-31T07:16:12Z",
+        "url": "https://wiki.biligame.com/msgs/%E9%95%87%E5%8D%AB/%E6%9C%BA%E9%9B%B7%E7%99%BD%E8%99%8E",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36328"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16277"
+      ]
     }
   ],
   "capabilityCounts": {
-    "card.draw": 869,
-    "card.move": 853,
-    "card.discard": 811,
-    "card.viewAs": 226,
-    "card.use": 978,
-    "card.respond": 288,
-    "card.reveal": 178,
-    "card.inspect": 85,
-    "card.deckOrder": 127,
-    "card.search": 168,
+    "card.draw": 904,
+    "card.move": 883,
+    "card.discard": 726,
+    "card.viewAs": 229,
+    "card.use": 993,
+    "card.respond": 289,
+    "card.reveal": 181,
+    "card.inspect": 86,
+    "card.deckOrder": 129,
+    "card.search": 128,
+    "card.shuffle": 3,
+    "card.discardHand": 12,
+    "card.distributeAttached": 3,
+    "card.enterDiscard": 83,
+    "card.searchDiscard": 32,
     "card.classify": 27,
-    "health.damage": 771,
-    "health.lose": 204,
-    "health.recover": 238,
-    "health.max": 169,
-    "mark.write": 344,
-    "skill.acquire": 178,
-    "skill.disable": 88,
-    "rule.modify": 338,
-    "usage.spent": 19,
-    "usage.limit": 842,
-    "phase.control": 167,
+    "health.damage": 793,
+    "health.lose": 208,
+    "health.recover": 245,
+    "health.max": 175,
+    "armor.gain": 21,
+    "armor.lose": 4,
+    "resource.gain": 24,
+    "resource.spend": 23,
+    "resource.limit": 5,
+    "resource.overflow": 1,
+    "query.healthFloor": 3,
+    "query.healthDelta": 1,
+    "resource.query": 19,
+    "mark.write": 321,
+    "skill.acquire": 185,
+    "skill.disable": 89,
+    "rule.modify": 342,
+    "usage.spent": 20,
+    "usage.limit": 878,
+    "phase.control": 177,
     "turn.interrupt": 1,
     "turn.extra": 41,
-    "event.cancel": 136,
-    "event.replace": 127,
-    "choice.request": 1971,
-    "choice.simultaneous": 26,
+    "event.cancel": 145,
+    "event.replace": 129,
+    "choice.request": 2037,
+    "choice.simultaneous": 27,
     "response.delegate": 40,
-    "judgement.resolve": 108,
-    "judgement.replace": 4,
-    "contest.pindian": 67,
-    "status.chain": 51,
+    "judgement.resolve": 110,
+    "judgement.replace": 5,
+    "contest.pindian": 70,
+    "status.chain": 52,
     "status.turnOver": 51,
-    "relation.distance": 356,
+    "relation.distance": 368,
     "relation.seat": 10,
     "character.transform": 2,
-    "mission.state": 92,
-    "history.query": 164,
+    "mission.state": 96,
+    "history.query": 166,
     "zone.disableJudgement": 3,
     "zone.disableEquipment": 4,
     "card.blockHand": 3,
     "rule.ignoreArmor": 9,
-    "rule.unlimitedDistance": 84,
-    "usage.increase": 24,
+    "rule.unlimitedDistance": 86,
+    "usage.increase": 25,
     "rule.unlimitedTarget": 5,
     "equipment.slot": 22,
     "card.remove": 8,
     "card.relabel": 21,
-    "query.handLimit": 129,
+    "query.handLimit": 131,
     "query.wounded": 1,
     "skill.virtual": 31,
     "card.introduce": 23,
     "equipment.virtual": 8,
     "skill.modify": 18,
-    "relation.ally": 10,
-    "choice.predict": 2,
+    "relation.ally": 12,
+    "choice.predict": 3,
+    "skill.repeat": 4,
+    "skill.amplify": 1,
+    "rule.increaseHandLimit": 1,
     "card.repeatResolution": 6,
     "card.gainNamed": 16,
     "damage.adjustChain": 3,
     "health.set": 23,
     "character.removeDeputy": 4,
-    "status.restore": 10,
+    "status.restore": 11,
     "query.forceRange": 7,
     "choice.requireWhen": 1,
+    "query.formation": 6,
+    "character.conceal": 1,
+    "rule.blockReveal": 3,
+    "card.claimDiscard": 21,
     "query.factionSize": 4,
     "query.matchFaction": 38,
     "query.population": 23,
@@ -3164,14 +3013,14 @@
     "phase.skipOverlap": 1,
     "choice.optionSubset": 1,
     "response.forbid": 49,
-    "card.gainDamage": 1,
+    "card.gainDamage": 2,
     "card.takeEach": 2,
     "usage.firstCard": 2,
     "card.discardSuit": 3,
     "card.drawTo": 38,
     "card.discardMinimum": 7,
-    "card.attachNamed": 62,
-    "card.drawEqual": 22,
+    "card.attachNamed": 65,
+    "card.drawEqual": 31,
     "card.keepAndDiscard": 2,
     "character.drawReserve": 0,
     "character.replenishReserve": 0,
@@ -3191,12 +3040,26 @@
     "card.reveal": 0,
     "card.inspect": 0,
     "card.deckOrder": 0,
-    "card.search": 1,
+    "card.search": 0,
+    "card.shuffle": 0,
+    "card.discardHand": 0,
+    "card.distributeAttached": 0,
+    "card.enterDiscard": 0,
+    "card.searchDiscard": 0,
     "card.classify": 0,
     "health.damage": 0,
     "health.lose": 0,
     "health.recover": 0,
     "health.max": 2,
+    "armor.gain": 0,
+    "armor.lose": 0,
+    "resource.gain": 0,
+    "resource.spend": 0,
+    "resource.limit": 0,
+    "resource.overflow": 0,
+    "query.healthFloor": 0,
+    "query.healthDelta": 0,
+    "resource.query": 0,
     "mark.write": 3,
     "skill.acquire": 5,
     "skill.disable": 0,
@@ -3239,6 +3102,9 @@
     "skill.modify": 0,
     "relation.ally": 0,
     "choice.predict": 0,
+    "skill.repeat": 0,
+    "skill.amplify": 0,
+    "rule.increaseHandLimit": 0,
     "card.repeatResolution": 0,
     "card.gainNamed": 0,
     "damage.adjustChain": 0,
@@ -3247,6 +3113,10 @@
     "status.restore": 0,
     "query.forceRange": 0,
     "choice.requireWhen": 0,
+    "query.formation": 0,
+    "character.conceal": 0,
+    "rule.blockReveal": 0,
+    "card.claimDiscard": 0,
     "query.factionSize": 0,
     "query.matchFaction": 0,
     "query.population": 0,
@@ -3325,16 +3195,6 @@
     },
     {
       "stage": "general-coverage",
-      "generalId": "biligame-msgs:general:1164",
-      "message": "No skill material found"
-    },
-    {
-      "stage": "general-coverage",
-      "generalId": "biligame-msgs:general:12580",
-      "message": "No skill material found"
-    },
-    {
-      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:13039",
       "message": "No skill material found"
     },
@@ -3355,22 +3215,7 @@
     },
     {
       "stage": "general-coverage",
-      "generalId": "biligame-msgs:general:1670",
-      "message": "No skill material found"
-    },
-    {
-      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:2463",
-      "message": "No skill material found"
-    },
-    {
-      "stage": "general-coverage",
-      "generalId": "biligame-msgs:general:2596",
-      "message": "No skill material found"
-    },
-    {
-      "stage": "general-coverage",
-      "generalId": "biligame-msgs:general:2768",
       "message": "No skill material found"
     },
     {
@@ -3402,16 +3247,16 @@
       "bytes": 504087
     },
     "skills.json": {
-      "sha256": "7f9c77bbfe584c5ca7b02b90f451afb5ecbaf70f55f76e16821c58536f7d7fd7",
-      "bytes": 4186794
+      "sha256": "ff48e78b5414e35d7522fc4f89b9b23f3d566bbe54d2987d4fcfd53e0a6eb1aa",
+      "bytes": 4314980
     },
     "unlinked.json": {
-      "sha256": "f5165d2a41a092254eeaaf57dbd2074bce687112aa6d1077bab8f5ec8c1a0aba",
-      "bytes": 10982
+      "sha256": "5c353d4a205f1a5bc8cfbdb7aa3c1e16a67ab9f6b725d59c1b5a3e0d543c8a3a",
+      "bytes": 10926
     },
     "evidence.json": {
-      "sha256": "3751e6319044e2a79ddc15c56359797ab2fdca91eaba7202815ce0555acc32ff",
-      "bytes": 1770929
+      "sha256": "3a8cb0290d082e2e092b34e00cc3ff6371d2c1050dbe4ccd1b3bb609ee7119ba",
+      "bytes": 1826737
     }
   }
 }
