@@ -4,6 +4,7 @@ import OpenSha.Deck
 namespace OpenSha.Kernel
 
 def freshChoices (s : Frame) : Bool :=
+  s.counterWindow == CounterWindow.empty &&
   s.pilot.stockWindow == ({} : Pilot).stockWindow && s.pilot.delayWindow == ({} : Pilot).delayWindow &&
   s.pilot.judgment == ({} : Pilot).judgment && s.pilot.suitWindow == ({} : Pilot).suitWindow
 
@@ -53,7 +54,7 @@ def waiting (r : Nat) : Person :=
   ⟨r,4,4,0,[],[],[],[],[],false,Status.cleared,false,false,0,[],"",[],[],[],none,false,false,[],false,none,none⟩
 def fresh (roles : List Nat) : Frame :=
   ⟨0,0,0,0,0,0,1,0,3,0,roles.map waiting,List.range 162,[],[],[],Usage.fresh,[],0,
-    (List.range roles.length).map (fun i => (Roster.names.drop (i*3)).take 3),0,0,[],false,0,0,[],[],[],[],0,0,false,[],[],[],false,[],[],[],[],0,0,false,"",0,{},none,{}⟩
+    (List.range roles.length).map (fun i => (Roster.names.drop (i*3)).take 3),0,0,[],false,0,0,[],[],[],[],0,0,false,[],[],[],false,[],[],[],[],0,0,false,"",0,{},none,.empty,{}⟩
 def modes := [[0,1,3,2],[0,1,3,2,2],[0,1,3,2,2,2],[0,1,3,1,2,2,2],
   [0,1,3,1,2,2,2,2],[0,1,3,1,3,2,2,2]]
 

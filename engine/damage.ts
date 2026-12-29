@@ -1,3 +1,4 @@
+import {bindDamage} from "./atomic/counters.ts";
 import {issueTicket} from "./atomic/claims.ts";
 import {countDealt} from "./atomic/phase-costs.ts";
 import {queuePoints} from "./atomic/fields.ts";
@@ -137,6 +138,7 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
   if(g.scenario.training && e.source===g.turn.seat)g.turn.harm=(g.turn.harm??0)+amount;
   const hitSeq=recordDamage(g,p,e.source,amount);
   emit(g, { type: "damage", actor: p.seat, source: e.source, amount, nature: e.nature });
+  const counterSeq=bindDamage(g);
   healthReactions(g,g.events.at(-1)!);
   // The first seat resets immediately. Each remaining seat resets when its
   // own hit resolves, not while somebody else's dying window is open.
@@ -152,7 +154,7 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
     g.stack.push({kind:"counsel",actor:e.source,name:"赏功",target:p.seat});
   queuePoints(g,p,amount);
   onSlashDamage(g,e,amount);
-  g.stack.push({ kind: "afterDamage", actor: p.seat, source: e.source, amount, card: e.card, materials: e.materials,...(hitSeq===undefined?{}:{hitSeq}),...(injuryTicket===undefined?{}:{injuryTicket}) });
+  g.stack.push({ kind: "afterDamage", actor: p.seat, source: e.source, amount, card: e.card, materials: e.materials,...(hitSeq===undefined?{}:{hitSeq}),...(counterSeq===undefined?{}:{counterSeq}),...(injuryTicket===undefined?{}:{injuryTicket}) });
   if(g.contest) contestDamage(g,p,e.source,amount);
   if(g.scenario.training){damageTraits(g,e,amount);wounded(g,e,amount)}
   trace(g, { point: "扣减体力后", actor: p.seat, target: e.source, card: e.card, amount, nature: e.nature });

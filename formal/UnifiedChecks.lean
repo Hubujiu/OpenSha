@@ -1,3 +1,4 @@
+import OpenSha.CounterReplay
 import OpenSha.StockReplay
 import OpenSha.DelayReplay
 import OpenSha.JudgmentReplay
@@ -118,6 +119,24 @@ def rejected : Json := Json.mkObj [("accepted", toJson false)]
 def process (json : Json) : Except String Json := do
   let domain ← json.getObjValAs? String "domain"
   match domain with
+  | "counterMenu" =>
+    let some a := Counter.lookup (← json.getObjValAs? Nat "id") | return rejected
+    let owner ← json.getObjValAs? Nat "owner"
+    let source ← json.getObjValAs? Nat "source"
+    let target ← json.getObjValAs? Nat "target"
+    let cards ← json.getObjValAs? (List Nat) "cards"
+    let live ← json.getObjValAs? Bool "live"
+    let hand := Counter.handMenu (owner == target) target cards
+    return accepted (Json.arr #[toJson (Counter.permitted a owner source target),
+      toJson (Counter.menu a (!cards.isEmpty) live),toJson hand])
+  | "counterGuard" =>
+    let some a := Counter.lookup (← json.getObjValAs? Nat "id") | return rejected
+    let n ← json.getObjValAs? Nat "n"
+    let m ← json.getObjValAs? Nat "m"
+    let black ← json.getObjValAs? Bool "black"
+    let code ← json.getObjValAs? Nat "code"
+    return accepted (Json.arr #[toJson (Counter.byHands a n m),toJson (Counter.byColour a black),
+      toJson (code/163),toJson (code%163)])
   | "pileSearch" =>
     let owner ← json.getObjValAs? Nat "owner"
     let pile ← json.getObjValAs? (List Nat) "pile"

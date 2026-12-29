@@ -24,9 +24,9 @@ DSL-complete only when every initial skill has a complete DSL implementation.
 | --- | ---: |
 | Existing versions in the unified content catalog | 79 |
 | Initial hero-to-skill bindings | 133 |
-| Skills executed fully through the DSL | 131 |
+| Skills executed fully through the DSL | 132 |
 | Skills requiring both DSL and native code | 0 |
-| Remaining native skills | 2 |
+| Remaining native skills | 1 |
 | Heroes with all initial skills completely in DSL | 78 |
 
 The first ten DSL bindings are the seven classic base skills 咆哮、闭月、集智、连营、枭姬、英姿、马术
@@ -84,6 +84,13 @@ and lost-HP distance credits, private weapon-range prices, judgement
 replacement and turn-scoped restrictions based on the final payment.
 马岱 retains the existing v1 riding rule. The other version uses its own
 distance clause and does not receive that old modifier.
+
+The damage response book supplies the ordered actions and conditional
+follow-up for 谋夏侯惇’s 刚烈. The resolver assigns a unique ticket to
+each actual debit. Nested reactions settle before their parents. Private
+menus distinguish the owner's physical cards from the opaque choice of
+another hand. The replay checks the sampled card and the price transfer
+before following its colour guard.
 
 The pile search book implements 势娄圭’s 灌沙 and 急御. Every successful
 search removes one material without changing the order of the remainder.

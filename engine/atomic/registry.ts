@@ -11,6 +11,8 @@ export type EventCapability = "recordChoice"|"sampleOwned"|"useEquipment"|"shiel
   "ifHandBelow"|"turnOver"|"giveUpTo"|"choose"|"claim"|"take"|"arrangeTop"|"judge"|"turnBonus"|
   "distribute"|"nextPoint"|"again"|"resolveStrike"|"resumeUse";
 
+export type CounterCapability="bindDamage"|"resumeReaction"|"chooseReaction"|"blindHand"|"discardReaction"|"sourceDamage"|"paidColour"|"guardHands"|"followOnce";
+
 export type StockCapability="finishPlay"|"exchangePrice"|"stockSupply"|"spendLimit"|"sampleStock"|"extractStock"|"restoreSkipped"|"turnLimit"|"otherGroups"|"trackMaterials"|"repeatOnUse";
 
 export type DelayCapability="discardOrigin"|"reserveDiscard"|"deferDiscards"|"availableDelay"|"reclaimMaterial"|"delayConversion"|"trackPlacement"|"judgeOpening"|"reachableDelays"|"clearDelay"|"trackDamage"|"rewardMiss";
@@ -58,7 +60,7 @@ export type HistoryCapability = "countUse"|"onCount"|"atClose"|"denyResponse"|"a
 
 export type Capability = Readonly<{
   id:string;
-  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability|ChallengeCapability|InterceptCapability|TransferCapability|SetCapability|OfferCapability|FieldCapability|GiftCapability|ReactionCapability|ReserveCapability|ProgressCapability|StagedCapability|StrikeCapability|DecisionCapability|SequenceCapability|CollectionCapability|PhaseCapability|ClaimCapability|SuitCapability|JudgmentCapability|DelayCapability|StockCapability;
+  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability|ChallengeCapability|InterceptCapability|TransferCapability|SetCapability|OfferCapability|FieldCapability|GiftCapability|ReactionCapability|ReserveCapability|ProgressCapability|StagedCapability|StrikeCapability|DecisionCapability|SequenceCapability|CollectionCapability|PhaseCapability|ClaimCapability|SuitCapability|JudgmentCapability|DelayCapability|StockCapability|CounterCapability;
   reads:readonly string[];
   writes:readonly string[];
   suspends:boolean;
@@ -67,6 +69,24 @@ export type Capability = Readonly<{
 }>;
 
 const definitions:Capability[]=[
+  {id:"event.bindDamage",operation:"bindDamage",reads:["applied","owner","turn","sequence"],writes:["pending"],suspends:false,
+    contracts:["OpenSha.Counter.bound_debit"],boundary:"Issue one ordered ticket per real health debit, including nested self damage."},
+  {id:"response.resumeReaction",operation:"resumeReaction",reads:["pending","turn","actor","skill"],writes:["pending","continuations"],suspends:true,
+    contracts:["OpenSha.Counter.only_top","OpenSha.Counter.carried"],boundary:"Only resume the newest ticket and preserve every suspended outer response."},
+  {id:"choice.chooseReaction",operation:"chooseReaction",reads:["source","owner","life","hand","equipment"],writes:["prompt"],suspends:true,
+    contracts:["OpenSha.Counter.no_source","OpenSha.Counter.no_cards","OpenSha.Counter.declined_last"],boundary:"Offer the declared order, filtering unavailable branches before the explicit decline."},
+  {id:"choice.blindHand",operation:"blindHand",reads:["owner","hand","rng"],writes:["rng","card"],suspends:false,
+    contracts:["OpenSha.Counter.blind_menu","OpenSha.Counter.sampled"],boundary:"Hide hand identities in the other participant\u2019s options and sample one live card on payment."},
+  {id:"card.discardReaction",operation:"discardReaction",reads:["participants","choice","ownership","storage"],writes:["discard","transfers"],suspends:true,
+    contracts:["OpenSha.Counter.decode","OpenSha.Counter.only_participants","OpenSha.Counter.exact_payment"],boundary:"Move one selected hand or equipment card, separating treasure cargo."},
+  {id:"health.sourceDamage",operation:"sourceDamage",reads:["ticket","source","owner","amount"],writes:["health","interruptions"],suspends:true,
+    contracts:["OpenSha.Counter.source_obligation"],boundary:"Charge the cited source or retain evidence for the same interrupted hit."},
+  {id:"filter.paidColour",operation:"paidColour",reads:["suit","target","card"],writes:["guard"],suspends:false,
+    contracts:["OpenSha.Counter.one_colour"],boundary:"Use the effective suit of the actual discarded card at its origin."},
+  {id:"filter.guardHands",operation:"guardHands",reads:["source","owner","transfers"],writes:["guard"],suspends:false,
+    contracts:["OpenSha.Counter.matching_hands"],boundary:"Compare both hand counts at the resumed effect, including all intervening transfers."},
+  {id:"limit.followOnce",operation:"followOnce",reads:["guard","pending"],writes:["continuations","pending"],suspends:true,
+    contracts:["OpenSha.Counter.follow_once"],boundary:"A follow-up never opens the first guard again on the same ticket."},
   {id:"phase.finishPlay",operation:"finishPlay",reads:["owner","phase","declaration"],writes:["continuations"],suspends:true,
     contracts:["OpenSha.Stock.not_empty"],boundary:"Commit a legal closing activation before running the ordinary end-of-play continuation."},
   {id:"cost.exchangePrice",operation:"exchangePrice",reads:["owner","hand","equipment","storage"],writes:["discard","transfers"],suspends:true,

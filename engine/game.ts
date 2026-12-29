@@ -414,6 +414,7 @@ function fork(g: Game): Game {
   };
   // Receipts describe this transition only. Do not retain an empty ledger
   // in ordinary saves after the first damage of the game.
+  delete next.counterSteps;
   delete next.stockReceipt;
   delete next.applied;
   delete next.absorbed;
@@ -529,6 +530,7 @@ export function transition(previous: Game, input: Action) {
       break;
   }
   advance(g);
+  if(g.result!==null)delete g.counterPending;
   trackPlacement(g);
   if(previous.attempts || action.type==="activate")rememberDecline(previous,g,action);
   if (before) {

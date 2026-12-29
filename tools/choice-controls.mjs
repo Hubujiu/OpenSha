@@ -1,3 +1,4 @@
+import {counterMatches} from "../engine/atomic/counter-check.ts";
 import {stockMatches} from "../engine/atomic/stock-check.ts";
 import {delayMatches} from "../engine/atomic/delay-check.ts";
 import {judgmentMatches} from "../engine/atomic/judgment-check.ts";
@@ -111,6 +112,11 @@ export function checkSuitChoices(runs,dir,required){
 export function checkJudgmentChoices(runs,dir,required){
   return checkBallots(runs,dir,required,"judgment",s=>s.pilot.judgment.program?s.pilot.tag:null,
     judgmentMatches,/Identity kernel rejected paid judgment, retrial, result, orientation and reward ledger$/);
+}
+export function checkCounterChoices(runs,dir){
+  return checkBallots(runs,dir,["choose","pay","extra"],"counter",
+    s=>s.counterWindow.menu.length?s.counterWindow.pending[0].stage:null,
+    counterMatches,/Identity kernel rejected damage response, guarded follow-up or payment$/);
 }
 export function checkStockChoices(runs,dir){
   return checkBallots(runs,dir,["pay"],"stock",s=>s.pilot.stockWindow.program?"pay":null,

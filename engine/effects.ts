@@ -15,7 +15,7 @@ import {runDelay} from "./atomic/delays.ts";
 import {settleMiss} from "./atomic/delay-ledger.ts";
 import {runStock} from "./atomic/stocks.ts";
 import {runTransfer,targetedGifts} from "./atomic/transfers.ts";
-import {xiaStep} from "./abilities/xia-closing-pilot.ts";
+import {resumeReaction} from "./atomic/counters.ts";
 import {runReserve,offerPrevention} from "./atomic/reserves.ts";
 import {offerDelegate,runClaim} from "./atomic/claims.ts";
 import {runCollection} from "./atomic/collections.ts";
@@ -204,7 +204,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "loseMaxHp": lose(g, e); break;
     case "skill": skill(g, e.actor, e.name); break;
     case "afterDamage": afterDamage(g, e); break;
-    case "xiaClosing": xiaStep(g,e);break;
+    case "damageResponse":resumeReaction(g,e);break;
     case "field": runField(g,e); break;
     case "reserve": runReserve(g,e); break;
     case "hitReply": runImpact(g,e); break;

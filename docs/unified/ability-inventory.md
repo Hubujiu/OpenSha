@@ -16,13 +16,13 @@ node --test tools/ability-inventory/index.test.mjs
 
 | 项目 | 数量 |
 | --- | ---: |
-| 运行时/内容源文件 | 265 |
+| 运行时/内容源文件 | 269 |
 | Effect kind | 148 |
-| Effect 结构形态（按 kind 分组后） | 314 |
-| 统一原子目录 | 281 |
+| Effect 结构形态（按 kind 分组后） | 311 |
+| 统一原子目录 | 290 |
 | 产品武将版本 | 79 |
 | 产品初始技能槽位 | 133 |
-| 已声明 DSL / 混合 / 原生技能 | 131 / 0 / 2 |
+| 已声明 DSL / 混合 / 原生技能 | 132 / 0 / 1 |
 | 训练武将 / 其中 probes | 93 / 60 |
 | probes 精确绑定键 | 126 |
 | 训练初始技能槽位 | 178 |
@@ -30,10 +30,10 @@ node --test tools/ability-inventory/index.test.mjs
 | 原生查询中的未分类候选值（不计为技能） | 21 |
 | 已知运行时技能键合计 | 278 |
 | 具备实际调度分支和类型化生产位置的 Effect | 148 |
-| 含已安装规则 / 返回值查询 / 已定位回调的技能键 | 136 / 43 / 4 |
+| 含已安装规则 / 返回值查询 / 已定位回调的技能键 | 137 / 43 / 4 |
 | 未定位类型化分派引用的 Effect | 0 |
-| 没有静态可达 Effect 构造的技能键 | 43 |
-| 含原生宿主调用证据的技能键 | 140 |
+| 没有静态可达 Effect 构造的技能键 | 42 |
+| 含原生宿主调用证据的技能键 | 138 |
 | 含状态/容器修改候选的技能键 | 139 |
 | 有未解析映射事项 / 未定位可执行入口 | 0 / 0 |
 
@@ -43,6 +43,15 @@ node --test tools/ability-inventory/index.test.mjs
 
 | 能力 | DSL 操作 | 直接降级到 Effect | 边界 |
 | --- | --- | --- | --- |
+| event.bindDamage | bindDamage | 由解释器控制或纯查询实现 | Issue one ordered ticket per real health debit, including nested self damage. |
+| response.resumeReaction | resumeReaction | 由解释器控制或纯查询实现 | Only resume the newest ticket and preserve every suspended outer response. |
+| choice.chooseReaction | chooseReaction | 由解释器控制或纯查询实现 | Offer the declared order, filtering unavailable branches before the explicit decline. |
+| choice.blindHand | blindHand | 由解释器控制或纯查询实现 | Hide hand identities in the other participant’s options and sample one live card on payment. |
+| card.discardReaction | discardReaction | 由解释器控制或纯查询实现 | Move one selected hand or equipment card, separating treasure cargo. |
+| health.sourceDamage | sourceDamage | 由解释器控制或纯查询实现 | Charge the cited source or retain evidence for the same interrupted hit. |
+| filter.paidColour | paidColour | 由解释器控制或纯查询实现 | Use the effective suit of the actual discarded card at its origin. |
+| filter.guardHands | guardHands | 由解释器控制或纯查询实现 | Compare both hand counts at the resumed effect, including all intervening transfers. |
+| limit.followOnce | followOnce | 由解释器控制或纯查询实现 | A follow-up never opens the first guard again on the same ticket. |
 | phase.finishPlay | finishPlay | 由解释器控制或纯查询实现 | Commit a legal closing activation before running the ordinary end-of-play continuation. |
 | cost.exchangePrice | exchangePrice | 由解释器控制或纯查询实现 | Pay the whole scoped inventory in order. Stored cargo travels separately and buys no extra draw. |
 | filter.stockSupply | stockSupply | 由解释器控制或纯查询实现 | An equal exchange requires enough cards in the selected group without refilling the pile. |
@@ -335,7 +344,7 @@ node --test tools/ability-inventory/index.test.mjs
 | 曹操 (msgs-458-classic) | 护驾 | dsl | 0 / 0 / 0 |
 | 司马懿 (msgs-1166-classic) | 反馈 | dsl | 2 / 0 / 0 |
 | 司马懿 (msgs-1166-classic) | 鬼才 | dsl | 3 / 5 / 3 |
-| 夏侯惇 (msgs-2017-classic) | 刚烈 | dsl | 7 / 2 / 0 |
+| 夏侯惇 (msgs-2017-classic) | 刚烈 | dsl | 6 / 0 / 0 |
 | 张辽 (msgs-1931-classic) | 突袭 | dsl | 4 / 0 / 0 |
 | 许褚 (msgs-679-classic) | 裸衣 | dsl | 4 / 0 / 0 |
 | 郭嘉 (msgs-2047-classic) | 天妒 | dsl | 2 / 0 / 0 |
@@ -429,7 +438,7 @@ node --test tools/ability-inventory/index.test.mjs
 | 吴懿 (msgs-3345-classic) | msgs-3345-classic/sk-3346 | dsl | 1 / 0 / 0 |
 | 曹昂 (msgs-3439-classic) | msgs-3439-classic/sk-3440 | dsl | 3 / 0 / 0 |
 | 周仓 (msgs-2938-classic) | msgs-2938-classic/sk-2971 | dsl | 1 / 0 / 0 |
-| 谋夏侯惇 (msgs-13676-classic) | msgs-13676-classic/sk-13702 | legacy/native | 0 / 1 / 0 |
+| 谋夏侯惇 (msgs-13676-classic) | msgs-13676-classic/sk-13702 | dsl | 1 / 0 / 0 |
 | 谋夏侯惇 (msgs-13676-classic) | msgs-13676-classic/sk-13704 | legacy/native | 0 / 4 / 0 |
 | 谋曹操 (msgs-4647-classic) | msgs-4647-classic/sk-4644 | dsl | 2 / 0 / 0 |
 | 谋曹操 (msgs-4647-classic) | msgs-4647-classic/sk-4645 | dsl | 4 / 0 / 0 |
@@ -486,7 +495,7 @@ node --test tools/ability-inventory/index.test.mjs
 | kind | 声明模块 | 生产位置数 | 分派引用数 | 执行分支 |
 | --- | --- | ---: | ---: | --- |
 | ability | engine/abilities/jobs.ts | 19 | 1 | engine/effects.ts#L133 |
-| afterDamage | engine/model.ts | 1 | 4 | engine/effects.ts#L206 |
+| afterDamage | engine/model.ts | 1 | 5 | engine/effects.ts#L206 |
 | apply | engine/model.ts | 1 | 1 | engine/effects.ts#L179 |
 | applyDamage | engine/model.ts | 9 | 2 | engine/effects.ts#L190 |
 | assist | engine/model.ts | 1 | 1 | engine/effects.ts#L139 |
@@ -512,6 +521,7 @@ node --test tools/ability-inventory/index.test.mjs
 | counsel | engine/abilities/counsel.ts | 5 | 1 | engine/effects.ts#L112 |
 | counter | engine/model.ts | 5 | 2 | engine/effects.ts#L260 |
 | damage | engine/model.ts | 18 | 2 | engine/effects.ts#L184 |
+| damageResponse | engine/atomic/counters.ts | 1 | 3 | engine/effects.ts#L207 |
 | decisionChoice | engine/atomic/decisions.ts | 1 | 2 | engine/effects.ts#L223 |
 | defiance | engine/abilities/defiance.ts | 2 | 1 | engine/effects.ts#L107 |
 | delayAction | engine/atomic/delays.ts | 3 | 3 | engine/effects.ts#L212 |
@@ -632,13 +642,12 @@ node --test tools/ability-inventory/index.test.mjs
 | validate | engine/model.ts | 1 | 1 | engine/effects.ts#L175 |
 | ward | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L136 |
 | writ | engine/abilities/writ.ts | 7 | 1 | engine/effects.ts#L113 |
-| xiaClosing | engine/abilities/xia-closing-pilot.ts | 1 | 1 | engine/effects.ts#L207 |
 
 ## 尚未静态闭合的部分
 
 未定位分派引用：无。
 
-没有静态可达 Effect 构造的技能共 43 个，逐项列于 JSON。它们可能只有宿主调用、状态修改或查询规则，0 个 Effect 不自动判成缺失技能。
+没有静态可达 Effect 构造的技能共 42 个，逐项列于 JSON。它们可能只有宿主调用、状态修改或查询规则，0 个 Effect 不自动判成缺失技能。
 
 有未解析映射事项的技能：无。无未解析事项也只说明找到了本工具支持的静态证据，不代表技能语义已被完整识别。
 

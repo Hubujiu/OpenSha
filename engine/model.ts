@@ -210,7 +210,7 @@ export type Reply = Extract<Action, { type: "respond" }>;
 import type {DamageTicket,TicketUse,ClaimReceipt,ClaimStep} from "./atomic/claims.ts";
 export type Effect =
   | import("./atomic/transfers.ts").TransferStep
-  | import("./abilities/xia-closing-pilot.ts").XiaStep
+  | import("./atomic/counters.ts").CounterStep
   | import("./atomic/phase-costs.ts").PhaseStep
   | StockStep
   | ClaimStep
@@ -271,7 +271,7 @@ export type Effect =
   | { kind: "logSkill"; actor: Seat; name: string; origin?:Extract<EventData,{type:"skill"}>["origin"] }
   | { kind: "flag"; name: string }
   | { kind: "afterDamage"; actor: Seat; source: Seat | null; amount: number; card?: CardId; materials?: CardId[];
-      reserveDone?:boolean; fieldDone?:boolean; injuryTicket?:number; hitSeq?:number; reaction?: number }
+      reserveDone?:boolean; fieldDone?:boolean; counterSeq?:number; injuryTicket?:number; hitSeq?:number; reaction?: number }
   | { kind: "stars"; actor: Seat; remaining: CardId[]; top: CardId[]; bottom: CardId[];
       look?: number; keep?: number; title?: string; repeat?:boolean }
   | import("./atomic/events.ts").EventEffect
@@ -386,6 +386,8 @@ export interface Game {
   phaseReceipt?:import("./atomic/phase-costs.ts").PhaseReceipt & {seq:number};
   stockObligation?:readonly number[];
   stockReceipt?:StockReceipt;
+  counterPending?:readonly import("./atomic/counters.ts").CounterTicket[];
+  counterSteps?:import("./atomic/counters.ts").CounterTrace[];
   suitTrack?:import("./atomic/reactions.ts").SuitTrack;
   giftRewards?:{id:number;owner:number;start:number;stop:number}[];
   giftMarks?:import("./atomic/gifts.ts").GiftMark[];

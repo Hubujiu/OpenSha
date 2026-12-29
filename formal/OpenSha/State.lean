@@ -945,6 +945,45 @@ structure Qing where
   eligible : Bool := false
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
+structure CounterTicket where
+  program : Nat
+  owner : Nat
+  source : Nat
+  amount : Nat
+  turn : Nat
+  index : Nat
+  seq : Nat
+  stage : String
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure CounterTrace where
+  seq : Nat
+  op : String
+  value : Nat
+  card : Nat
+  stamp : Nat
+  pos : Nat
+  roll : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure CounterWindow where
+  clock : Nat
+  rng : Nat
+  menu : List Nat
+  pending : List CounterTicket
+  steps : List CounterTrace
+  deriving Lean.ToJson, Repr, DecidableEq
+
+instance : Lean.FromJson CounterWindow where
+  fromJson? j := do
+    let w : CounterWindow := ⟨← j.getObjValAs? Nat "clock", ← j.getObjValAs? Nat "rng",
+      ← j.getObjValAs? (List Nat) "menu", ← j.getObjValAs? (List CounterTicket) "pending",
+      ← j.getObjValAs? (List CounterTrace) "steps"⟩
+    unless Lean.toJson w == j do throw "noncanonical response window"
+    return w
+
+def CounterWindow.empty : CounterWindow := ⟨0,0,[],[],[]⟩
+
 structure Frame where
   revision : Nat
   turn : Nat
@@ -995,6 +1034,7 @@ structure Frame where
   -- Keep new optional ledgers on the outer frame. Pilot already reaches
   -- the small-object allocator boundary on the pinned native toolchain.
   series? : Option SeriesProof := none
+  counterWindow : CounterWindow := .empty
   qing : Qing := {}
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 

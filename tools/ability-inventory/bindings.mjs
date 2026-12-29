@@ -25,6 +25,7 @@ export function installedBindings(program, root, skills, atomicNames) {
   const catalog = value('content/hero-catalog.ts', 'heroCatalog');
   const queries = value('content/skill-queries.ts', 'skillQueries');
   const actions = value('content/skill-actions.ts', 'skillActions');
+  const counterPrograms = value('content/skill-counters.ts', 'skillCounters');
   const stockPrograms = value('content/skill-stocks.ts', 'skillStocks');
   const delayPrograms = value('content/skill-delays.ts', 'skillDelays');
   const judgmentPrograms = value('content/skill-judgments.ts', 'skillJudgments');
@@ -65,6 +66,28 @@ export function installedBindings(program, root, skills, atomicNames) {
     const custom = profile.identity.rulePack ? JSON.parse(profile.identity.rulePack).rules : [];
     for (const skill of hero.skills) for (const [index, id] of skill.dslRuleIds.entries()) {
       if ((skill.dslRuleSchemas?.[index] ?? skill.dslSchema) === 3) {
+        const counter = counterPrograms.find(a => a.id === id);
+        if (counter) {
+          const {key,versionKey,counterRule:at} = counter;
+          if (key !== skill.key || versionKey !== hero.versionKey) throw new Error('Foreign damage response ' + id);
+          const names = ['announce','ask','bindDamage','resumeReaction','chooseReaction','blindHand','discardReaction','sourceDamage'];
+          if (at !== 'afterDamage') throw new Error('Unsupported counter ' + id);
+          if (counter.follow.length) names.push('followOnce');
+          for (const [first] of counter.follow) names.push(first === 'damage' ? 'guardHands' : 'paidColour');
+          const handlers = ['bindDamage','queueReaction','resumeReaction','chooseReaction','discardOptions',
+            'blindHand','discardReaction','sourceDamage','afterHit'];
+          if (names.some(n => !atomicNames.has(n))) throw new Error('Unknown damage operation ' + id);
+          const module = source('engine/atomic/counters.ts');
+          const dispatchers = handlers.map(name => {
+            const fn = module.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === name && n.body?.statements.length);
+            if (!fn) throw new Error('Missing damage response handler ' + name);
+            return {...location(root,fn),function:name};
+          });
+          if (!evidence.has(key)) evidence.set(key, []);
+          evidence.get(key).push({id,point:at,operations:names.sort(),origin:'content/skill-counters.ts',
+            dispatcher:dispatchers[0],continuations:dispatchers.slice(1)});
+          continue;
+        }
         const stock = stockPrograms.find(a => a.id === id);
         if (stock) {
           const {key,versionKey,at} = stock;

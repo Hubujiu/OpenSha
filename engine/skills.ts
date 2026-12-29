@@ -8,7 +8,7 @@ import {selectAction} from "./atomic/actions.ts";
 import {damageChoice} from "./atomic/records.ts";
 import {activateTrial} from "./atomic/judgments.ts";
 import {startPayment} from "./atomic/suits.ts";
-import {xiaDamage} from "./abilities/xia-closing-pilot.ts";
+import {queueReaction} from "./atomic/counters.ts";
 import {alternateMenu,alternateDamage} from "./atomic/reserves.ts";
 import {queueReclaim} from "./atomic/claims.ts";
 import {startDiscount} from "./atomic/collections.ts";
@@ -94,7 +94,7 @@ export function afterDamage(g: Game, e: Extract<Effect, { kind: "afterDamage" }>
     }
     trace(g, { point: "伤害后", actor, target: source, amount, card });
     alternateDamage(g,p,source,amount);
-    xiaDamage(g,p,source,amount);
+    queueReaction(g,e.counterSeq);
     queueReclaim(g,p,e.injuryTicket);
     // Each prompt suspends the resolver. Re-evaluate the next reaction
     // only after the previous choice (and all its consequences) settles.

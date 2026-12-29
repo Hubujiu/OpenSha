@@ -96,3 +96,7 @@ export const delayPrograms=compileDelays(skillDelays);
 import {skillStocks} from "../../content/skill-stocks.ts";
 import {compileStocks} from "./stocks.ts";
 export const stockPrograms=compileStocks(skillStocks);
+
+import {skillCounters} from "../../content/skill-counters.ts";
+import {compileCounters} from "./counters.ts";
+export const counterPrograms=compileCounters(skillCounters);

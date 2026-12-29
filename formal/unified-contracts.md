@@ -575,3 +575,22 @@ the deterministic selection from it, without a distributional claim.
 the outstanding grant, the phase repeat limit and release of the
 obligation on turn change. Tests substitute alternate legal prices and
 change transfer order, RNG, payment, ownership, menu and repeat records.
+
+## Nested responses to applied damage
+
+`CounterSpec.lean` proves that the menu excludes missing sources and empty
+payments, that an opaque hand does not identify its cards, and that the
+second discard cannot repeat the first guard. `CounterReplay.lean` folds
+the recorded steps over the pending stack and the applied health debits.
+It authenticates the active owner, the selected branch, the payment and
+the random draw. `Counter.only_top` requires the sequence at the top of
+the stack. `Counter.ledger_bounded` proves that the number of pending
+tickets plus unused new debits cannot increase. `Counter.pending_bounded`
+derives the bound for an actual accepted command, including termination.
+The damage ledger independently checks coverage of all health debits.
+
+A follow-up compares hands at the indicated prefix of the transfer log.
+The model trusts the host event journal for cue identities and checks its
+correspondence at projection time. The scoped replay does not establish
+the correctness of every source of damage or every random draw outside
+this window.

@@ -1,4 +1,4 @@
-import {stockPrograms,delayPrograms,judgmentPrograms,suitPrograms,strikePrograms,stagedPrograms,progressPrograms,reservePrograms,reactionPrograms,giftPrograms,fieldPrograms,offerPrograms,setPrograms,transferPrograms,interceptPrograms,challengePrograms,eventPrograms,historyPrograms} from "../skill-dsl/installed.ts";
+import {counterPrograms,stockPrograms,delayPrograms,judgmentPrograms,suitPrograms,strikePrograms,stagedPrograms,progressPrograms,reservePrograms,reactionPrograms,giftPrograms,fieldPrograms,offerPrograms,setPrograms,transferPrograms,interceptPrograms,challengePrograms,eventPrograms,historyPrograms} from "../skill-dsl/installed.ts";
 import type {Game,Player,Option} from "../model.ts";
 import {skillKey} from "./skill-bundles.ts";
 import {has} from "./loadout.ts";
@@ -7,7 +7,7 @@ import {emit,pick} from "../zones.ts";
 function printed(versionKey:string,id:string,title:string){
   return {versionKey,id,key:skillKey(versionKey,id),title};
 }
-export const nativeSkills=[printed("msgs-13676-classic","sk-13702","刚烈"),printed("msgs-13676-classic","sk-13704","清俭"),
+export const nativeSkills=[...counterPrograms.map(({key,title})=>({key,title})),printed("msgs-13676-classic","sk-13704","清俭"),
   ...eventPrograms.flatMap(a=>a.title?[{key:a.key,title:a.title}]:[]),
   printed("msgs-1541-classic","sk-1539","马术"),
   ...interceptPrograms.map(({key,title})=>({key,title})),

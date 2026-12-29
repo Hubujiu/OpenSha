@@ -8,11 +8,49 @@ import {project,command,certify} from "../engine/kernel.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
 import {pilotSpeech} from "../ui/hero-voice.ts";
 const mode=pilotIdentity(5,"msgs-13676-classic"),hash=x=>createHash("sha256").update(x).digest("hex");
+import {legacyStockIdentity} from "../engine/legacy-stock-save.ts";
+import {legacyStockMigration} from "../content/legacy-stock-pack.ts";
+
+// The original #68 transcript predates the extra stock rule and receipt
+// windows. Verify the current transition first, then reproduce the precise
+// historical byte order. Never regenerate the expected hashes in this test.
+const frozen="yizan longyuan returns pangCost tag shown spent blocked range cost raidCard hit settled added candidates extra boost banned slash dodges aims".split(" ");
+const extension=p=>Object.fromEntries(Object.entries(p).filter(([k])=>!frozen.includes(k)&&k!=="applied"));
+const fresh=project(newMatch(mode,0).state);
+function previousFrame(frame){
+  const {counterWindow,qing,pilot,decisionBranch,decisionTarget,...other}=frame;
+  assert.deepEqual(extension(pilot),extension(fresh.pilot));
+  assert.deepEqual(other.book,[...legacyStockMigration.source.rules,...legacyStockMigration.addedRules]);
+  other.book=legacyStockMigration.source.rules; // original seq object order (rest, first)
+  assert.equal(decisionBranch,"");assert.equal(decisionTarget,0);
+  if(frame.people.some(p=>p.general==="msgs-13676-classic")){
+    assert(Array.isArray(pilot.applied));
+    assert.equal(pilot.applied.length,frame.people.flatMap(p=>p.changes.filter(d=>d.kind===0)).length);
+    assert(Number.isSafeInteger(counterWindow.clock));
+  }else{
+    assert.equal(pilot.applied,undefined);
+    assert.deepEqual(counterWindow,{clock:0,rng:0,menu:[],pending:[],steps:[]});
+  }
+  return {qing,pilot:Object.fromEntries(frozen.map(key=>{
+    assert(Object.hasOwn(pilot,key));return [key,pilot[key]];
+  })),rongBranch:decisionBranch,rongTarget:decisionTarget,...other};
+}
+function previousSave(m){
+  const now=JSON.parse(encode(m)),rules=legacyStockIdentity(mode,m.state.rules,now.version);
+  assert.ok(rules&&rules!==now.rules);
+  const text=JSON.stringify({...now,rules});
+  const restored=restore(mode,text);
+  assert.equal(encode(restored),encode(m));
+  assert.deepEqual(restored.state,m.state);
+  return hash(text);
+}
 const run=(trace,seed,kind="real")=>{
  const raw=JSON.stringify(trace)+"\n";let prior=trace.initial,rejection="";
  try{for(const m of trace.moves){certify(prior,m.next,m.action);prior=m.next;}}catch(e){rejection=String(e);}
  assert.equal(!rejection,kind==="real",kind+" "+rejection);
- return {sha:hash(raw),host:rejection||"Host accepted complete real match"};
+ const previous={initial:previousFrame(trace.initial),
+   moves:trace.moves.map(({action,next})=>({action,next:previousFrame(next)}))};
+ return {sha:hash(JSON.stringify(previous)+"\n"),currentSha:hash(raw),host:rejection||"Host accepted complete real match"};
 };
 const results=[],negatives=[];
 for(const [seed,decline] of [[0,false],[8,false],[1,true],[11,false]]){
@@ -55,7 +93,7 @@ for(const [seed,decline] of [[0,false],[8,false],[1,true],[11,false]]){
   trace.moves.push({action:command(a),next:project(m.state)});
  }
  assert.ok(m.state.result);assert.equal(encode(restore(mode,encode(m))),encode(m));
- const positive=run(trace,seed);results.push({seed,steps:trace.moves.length,winner:m.state.result,saveSHA:hash(encode(m)),...stats,...positive,routes});
+ const positive=run(trace,seed);results.push({seed,steps:trace.moves.length,winner:m.state.result,saveSHA:previousSave(m),currentSaveSHA:hash(encode(m)),...stats,...positive,routes});
  if(seed===0){
   const j=trace.moves.findIndex(x=>x.next.qing.card>0),k=j+1;
   assert.ok(j>=0&&trace.moves[k].action.choice===0);

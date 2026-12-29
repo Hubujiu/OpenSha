@@ -1,3 +1,4 @@
+import {counterMatches,counterView} from "./atomic/counter-check.ts";
 import {delayMatches,delayTag,delayView,reuseUse,conversionKind} from "./atomic/delay-check.ts";
 import {seriesView,sequenceMatches} from "./atomic/sequence-check.ts";
 import {loadout} from "./intent.ts";
@@ -141,6 +142,7 @@ export function project(g: Game) {
   const delayPrompt=delayTag(first);
   const returns=first?.kind==="donate" && first.stage==="return" && q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.card!):[];
   return {
+    counterWindow:counterView(g,first),
     qing:qingView(g),
     pilot:{
       ...collectionView(g,first),
@@ -282,6 +284,7 @@ export function checkOpening(s: Frame) {
   requireRule(!s.pilot.giftChoice&&!s.pilot.gifts&&!s.pilot.giftRewards,"initial gift ledger");
   requireRule(!s.pilot.blocked,"initial turn restriction");
   requireRule(!s.pilot.claimLedger&&!s.pilot.applied,"initial damage ledger");
+  requireRule(sameData(s.counterWindow,{clock:0,rng:0,menu:[],pending:[],steps:[]}),"initial damage responses");
   requireRule(sameData(s.pilot.stockWindow,{program:0,menu:[],spent:[],pending:[],response:false,
     rng:0,clock:0,note:null}),"initial pile search ledger");
   requireRule(sameData(s.pilot.delayWindow,{program:0,card:0,current:0,clock:0,menu:[],issued:[],waiting:[],
@@ -888,6 +891,7 @@ export function certify(before: Frame, next: Frame, c: Command) {
   requireRule(collectionMatches(before,next,c),"ordered collection or discount ledger");
   requireRule(haoMatches(before,next,c),"classic Hao Zhao order ledger");
   requireRule(phaseMatches(before,next,c),"phase costs and damage settlement");
+  requireRule(counterMatches(before,next,c),"damage response, guarded follow-up or payment");
   requireRule(stockMatches(before,next,c),"pile search payment, order, random selection and reuse");
   requireRule(scheduled(before,next),"phase or turn ledger");
   checkTransfers(before,next,c);
