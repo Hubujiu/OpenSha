@@ -180,7 +180,7 @@ function checkRetained(history,seed){
     assert.equal(p.tag,"yangBorrow");
     assert.deepEqual(p.yangOpen,[32]);
     rejectPrefix(history,i,"mandatory-wound",row=>row.next.pilot.yangOpen=[],
-      /rejected after revision 13/,/Yang borrow wound ticket/);
+      /rejected after revision 13/,/recorded choices, physical receipts and scheduled orders/);
   }
 }
 
