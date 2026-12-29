@@ -16,7 +16,7 @@ node --test tools/ability-inventory/index.test.mjs
 
 | 项目 | 数量 |
 | --- | ---: |
-| 运行时/内容源文件 | 294 |
+| 运行时/内容源文件 | 298 |
 | Effect kind | 149 |
 | Effect 结构形态（按 kind 分组后） | 312 |
 | 统一原子目录 | 297 |
@@ -45,8 +45,8 @@ node --test tools/ability-inventory/index.test.mjs
 | --- | ---: | ---: | ---: |
 | mask | 33 | 49 | engine/abilities/masks.ts#L83, engine/abilities/masks.ts#L135 |
 | loan | 76 | 112 | engine/abilities/loadout.ts#L63 |
-| partner | 25 | 40 | engine/contest/opening.ts#L126 |
-| talent | 1 | 14 | engine/contest/events.ts#L309 |
+| partner | 25 | 40 | engine/contest/opening.ts#L127 |
+| talent | 1 | 14 | engine/contest/events.ts#L292 |
 
 每个来源的可授予键、调用来源检查的位置、实际赋值或公开位置逐项保存在 JSON。保留所有动态位置，来源域的并集不授予跨武将借用权。
 
@@ -413,7 +413,7 @@ node --test tools/ability-inventory/index.test.mjs
 | SP孙尚香 (msgs-3004-classic) | msgs-3004-classic/sk-3642 | dsl | 3 / 0 / 1 |
 | 邓芝 (msgs-2797-classic) | msgs-2797-classic/sk-2833 | dsl | 2 / 0 / 0 |
 | 邓芝 (msgs-2797-classic) | msgs-2797-classic/sk-2834 | dsl | 2 / 0 / 0 |
-| 赵统赵广 (msgs-2468-classic) | msgs-2468-classic/sk-2469 | dsl | 1 / 9 / 2 |
+| 赵统赵广 (msgs-2468-classic) | msgs-2468-classic/sk-2469 | dsl | 1 / 11 / 2 |
 | 赵统赵广 (msgs-2468-classic) | msgs-2468-classic/sk-2470 | dsl | 1 / 0 / 0 |
 | 吴班 (msgs-13406-classic) | msgs-13406-classic/sk-13408 | dsl | 1 / 0 / 0 |
 | 界吴懿 (msgs-12409-classic) | msgs-12409-classic/sk-12410 | dsl | 4 / 0 / 0 |
@@ -547,7 +547,7 @@ node --test tools/ability-inventory/index.test.mjs
 | distress | engine/model.ts | 3 | 3 | engine/effects.ts#L110 |
 | distribute | engine/atomic/events.ts | 1 | 1 | engine/effects.ts#L228 |
 | donate | engine/atomic/gifts.ts | 2 | 1 | engine/effects.ts#L152 |
-| draw | engine/model.ts | 117 | 3 | engine/effects.ts#L265 |
+| draw | engine/model.ts | 117 | 3 | engine/effects.ts#L262 |
 | drawExchange | engine/atomic/sets.ts | 1 | 2 | engine/effects.ts#L217 |
 | duel | engine/model.ts | 6 | 1 | engine/effects.ts#L240 |
 | economy | engine/abilities/economy.ts | 8 | 1 | engine/effects.ts#L128 |
@@ -570,7 +570,7 @@ node --test tools/ability-inventory/index.test.mjs
 | gift | engine/model.ts | 19 | 1 | engine/effects.ts#L232 |
 | giftOffer | engine/atomic/transfers.ts | 3 | 2 | engine/effects.ts#L215 |
 | handOrder | engine/atomic/records.ts | 3 | 2 | engine/effects.ts#L131 |
-| heal | engine/model.ts | 22 | 1 | engine/effects.ts#L266 |
+| heal | engine/model.ts | 22 | 1 | engine/effects.ts#L263 |
 | helped | engine/model.ts | 2 | 1 | engine/effects.ts#L142 |
 | hit | engine/model.ts | 4 | 1 | engine/effects.ts#L236 |
 | hitReply | engine/atomic/intercepts.ts | 1 | 2 | engine/effects.ts#L207 |
@@ -628,7 +628,7 @@ node --test tools/ability-inventory/index.test.mjs
 | sequence | engine/atomic/sequences.ts | 1 | 5 | engine/effects.ts#L218 |
 | setStep | engine/atomic/sets.ts | 1 | 1 | engine/effects.ts#L217 |
 | settle | engine/model.ts | 7 | 1 | engine/effects.ts#L182 |
-| show | engine/model.ts | 1 | 1 | engine/effects.ts#L268 |
+| show | engine/model.ts | 1 | 1 | engine/effects.ts#L265 |
 | silver | engine/model.ts | 2 | 1 | engine/effects.ts#L144 |
 | skill | engine/model.ts | 4 | 1 | engine/effects.ts#L201 |
 | skip | engine/model.ts | 6 | 1 | engine/game.ts#L293 |
@@ -647,7 +647,7 @@ node --test tools/ability-inventory/index.test.mjs
 | supply | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L138 |
 | support | engine/contest/types.ts | 2 | 2 | engine/effects.ts#L138 |
 | swapJudge | engine/model.ts | 2 | 2 | engine/effects.ts#L169 |
-| take | engine/model.ts | 13 | 2 | engine/effects.ts#L267 |
+| take | engine/model.ts | 13 | 2 | engine/effects.ts#L264 |
 | talent | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L138 |
 | target | engine/model.ts | 16 | 6 | engine/effects.ts#L176 |
 | targetCheck | engine/model.ts | 1 | 1 | engine/effects.ts#L148 |
