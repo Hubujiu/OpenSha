@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "source": "biligame-msgs",
-  "fetchedAt": "2026-12-29T01:00:07.840Z",
+  "fetchedAt": "2026-12-29T01:20:06.148Z",
   "indexSource": {
     "site": "biligame-msgs",
     "pageId": 93,
@@ -57,14 +57,14 @@
     "referencesWithSkills": 1,
     "referenceVariants": 6,
     "linkedVariants": 9,
-    "skillPagesFetched": 1550,
-    "skillPagesParsed": 1545,
-    "ruleBearingPages": 1379,
-    "excludedSkillPages": 149,
+    "skillPagesFetched": 1600,
+    "skillPagesParsed": 1594,
+    "ruleBearingPages": 1420,
+    "excludedSkillPages": 157,
     "ancillaryPages": 17,
-    "inheritedVariants": 199,
-    "skillVariants": 2318,
-    "generalsWithSkills": 678
+    "inheritedVariants": 204,
+    "skillVariants": 2398,
+    "generalsWithSkills": 681
   },
   "ancillaryPages": [
     {
@@ -2390,67 +2390,179 @@
       "generalIds": [
         "biligame-msgs:general:16556"
       ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 1984,
+        "title": "援护/曹洪（援护）",
+        "revisionId": 43111,
+        "revisionTimestamp": "2026-12-25T07:31:09Z",
+        "url": "https://wiki.biligame.com/msgs/%E6%8F%B4%E6%8A%A4/%E6%9B%B9%E6%B4%AA%EF%BC%88%E6%8F%B4%E6%8A%A4%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43111"
+      },
+      "generalIds": [
+        "biligame-msgs:general:15404"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 13950,
+        "title": "英猷",
+        "revisionId": 37451,
+        "revisionTimestamp": "2026-03-14T13:01:05Z",
+        "url": "https://wiki.biligame.com/msgs/%E8%8B%B1%E7%8C%B7",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=37451"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16701"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16237,
+        "title": "浴火/浴火士元",
+        "revisionId": 36265,
+        "revisionTimestamp": "2026-01-27T05:02:58Z",
+        "url": "https://wiki.biligame.com/msgs/%E6%B5%B4%E7%81%AB/%E6%B5%B4%E7%81%AB%E5%A3%AB%E5%85%83",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36265"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16236"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16253,
+        "title": "浴火/炽羽朱雀",
+        "revisionId": 36267,
+        "revisionTimestamp": "2026-01-27T05:03:59Z",
+        "url": "https://wiki.biligame.com/msgs/%E6%B5%B4%E7%81%AB/%E7%82%BD%E7%BE%BD%E6%9C%B1%E9%9B%80",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36267"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16254"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16353,
+        "title": "驭兽/罗刹",
+        "revisionId": 36441,
+        "revisionTimestamp": "2026-02-07T06:01:12Z",
+        "url": "https://wiki.biligame.com/msgs/%E9%A9%AD%E5%85%BD/%E7%BD%97%E5%88%B9",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36441"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16351"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16527,
+        "title": "游掠",
+        "revisionId": 43176,
+        "revisionTimestamp": "2026-12-25T07:44:24Z",
+        "url": "https://wiki.biligame.com/msgs/%E6%B8%B8%E6%8E%A0",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43176"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16525"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16698,
+        "title": "浴火/天煞星",
+        "revisionId": 37424,
+        "revisionTimestamp": "2026-03-10T08:33:01Z",
+        "url": "https://wiki.biligame.com/msgs/%E6%B5%B4%E7%81%AB/%E5%A4%A9%E7%85%9E%E6%98%9F",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=37424"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16694"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16705,
+        "title": "应天",
+        "revisionId": 37452,
+        "revisionTimestamp": "2026-03-14T13:07:54Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%BA%94%E5%A4%A9",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=37452"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16701"
+      ]
     }
   ],
   "capabilityCounts": {
-    "card.draw": 783,
-    "card.move": 805,
-    "card.discard": 739,
-    "card.viewAs": 204,
-    "card.use": 919,
-    "card.respond": 265,
-    "card.reveal": 166,
-    "card.inspect": 83,
-    "card.deckOrder": 120,
-    "card.search": 156,
+    "card.draw": 832,
+    "card.move": 824,
+    "card.discard": 775,
+    "card.viewAs": 213,
+    "card.use": 941,
+    "card.respond": 269,
+    "card.reveal": 172,
+    "card.inspect": 84,
+    "card.deckOrder": 123,
+    "card.search": 164,
     "card.classify": 27,
-    "health.damage": 733,
-    "health.lose": 190,
-    "health.recover": 219,
-    "health.max": 153,
-    "mark.write": 386,
-    "skill.acquire": 168,
+    "health.damage": 748,
+    "health.lose": 193,
+    "health.recover": 228,
+    "health.max": 163,
+    "mark.write": 399,
+    "skill.acquire": 170,
     "skill.disable": 83,
-    "rule.modify": 321,
-    "usage.limit": 796,
-    "phase.control": 154,
+    "rule.modify": 328,
+    "usage.limit": 811,
+    "phase.control": 160,
     "turn.interrupt": 1,
-    "turn.extra": 40,
-    "event.cancel": 132,
-    "event.replace": 119,
-    "choice.request": 1859,
+    "turn.extra": 41,
+    "event.cancel": 134,
+    "event.replace": 124,
+    "choice.request": 1914,
     "choice.simultaneous": 26,
-    "response.delegate": 39,
-    "judgement.resolve": 106,
+    "response.delegate": 40,
+    "judgement.resolve": 107,
     "judgement.replace": 4,
-    "contest.pindian": 64,
+    "contest.pindian": 65,
     "status.chain": 50,
     "status.turnOver": 51,
-    "relation.distance": 332,
+    "relation.distance": 339,
     "relation.seat": 10,
     "character.transform": 2,
-    "mission.state": 89,
-    "history.query": 152,
+    "mission.state": 90,
+    "history.query": 156,
     "zone.disableJudgement": 3,
     "zone.disableEquipment": 4,
     "card.blockHand": 3,
     "rule.ignoreArmor": 9,
-    "rule.unlimitedDistance": 80,
+    "rule.unlimitedDistance": 81,
     "usage.increase": 22,
     "rule.unlimitedTarget": 5,
     "equipment.slot": 22,
     "card.remove": 8,
     "card.relabel": 21,
-    "query.handLimit": 107,
+    "query.handLimit": 126,
     "query.wounded": 1,
-    "skill.virtual": 30,
+    "skill.virtual": 31,
     "card.introduce": 23,
-    "equipment.virtual": 7,
+    "equipment.virtual": 8,
     "skill.modify": 6,
     "relation.ally": 10,
     "choice.predict": 2,
     "card.repeatResolution": 6,
-    "card.gainNamed": 14,
+    "card.gainNamed": 15,
     "damage.adjustChain": 3,
     "health.set": 23,
     "character.removeDeputy": 4,
@@ -2458,27 +2570,27 @@
     "query.forceRange": 5,
     "choice.requireWhen": 1,
     "query.factionSize": 4,
-    "query.matchFaction": 33,
+    "query.matchFaction": 37,
     "query.population": 22,
     "query.handSum": 1,
     "query.halfDown": 7,
     "card.distributeDiscard": 1,
-    "relation.addDistance": 55,
+    "relation.addDistance": 56,
     "query.rangeCount": 4,
     "target.excludePrevious": 1,
     "phase.skipOverlap": 1,
     "choice.optionSubset": 1,
-    "response.forbid": 45,
+    "response.forbid": 47,
     "card.gainDamage": 1,
     "card.takeEach": 2,
     "usage.firstCard": 1,
     "card.discardSuit": 3,
-    "card.drawTo": 35,
+    "card.drawTo": 36,
     "card.discardMinimum": 7,
-    "card.attachNamed": 58,
+    "card.attachNamed": 61,
     "card.drawEqual": 21,
     "card.keepAndDiscard": 2,
-    "faction.change": 9
+    "faction.change": 10
   },
   "issues": [
     {
@@ -2514,6 +2626,12 @@
       "pageId": 13944,
       "title": "忍戒/极略神司马",
       "message": "Unknown skill owner 极略神司马: 忍戒/极略神司马"
+    },
+    {
+      "stage": "skill-parse",
+      "pageId": 15529,
+      "title": "盈门",
+      "message": "Unknown skill owner 起许劭: 盈门"
     },
     {
       "stage": "general-coverage",
@@ -2557,11 +2675,6 @@
     },
     {
       "stage": "general-coverage",
-      "generalId": "biligame-msgs:general:2280",
-      "message": "No skill material found"
-    },
-    {
-      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:2463",
       "message": "No skill material found"
     },
@@ -2597,16 +2710,6 @@
     },
     {
       "stage": "general-coverage",
-      "generalId": "biligame-msgs:general:3198",
-      "message": "No skill material found"
-    },
-    {
-      "stage": "general-coverage",
-      "generalId": "biligame-msgs:general:3683",
-      "message": "No skill material found"
-    },
-    {
-      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:536",
       "message": "No skill material found"
     },
@@ -2624,12 +2727,12 @@
       "bytes": 504038
     },
     "skills.json": {
-      "sha256": "5e5a94da5dda01cfd787c1013846ad153dd6eaafd5ffc456d5c0eef1e4683850",
-      "bytes": 3924422
+      "sha256": "f1a980287f29f9bc8cf2ac3de019556f5cf4254714475a9fdd0a69e3845eabb5",
+      "bytes": 4057122
     },
     "evidence.json": {
-      "sha256": "fd766fdbe48fd151ac96cf69ab611d69f4dc7b0811f2e5ba4960bbd50af2f048",
-      "bytes": 1652949
+      "sha256": "4987ab9f3b047245caa085f947e4668e7828bba4138e48a8221e7478a097a12f",
+      "bytes": 1709001
     }
   }
 }
