@@ -1,10 +1,10 @@
-import {applyHeal,claimProcessing} from "../atomic/apply.ts";
+import {applyHeal,claimProcessing,recoverDiscard} from "../atomic/apply.ts";
 import {atom} from "../atomic/commands.ts";
 import { gather } from "./inspection.ts";
 import type { Seat } from "../cards.ts";
 import type { Game,Player,Effect,Option } from "../model.ts";
 import { emit,pick,takeTop,remove } from "../zones.ts";
-import { deck,processCard,discard,receive,table,trash } from "../movement.ts";
+import { deck,processCard,discard,table } from "../movement.ts";
 import { has,publicName } from "../rules.ts";
 import { drawCount } from "../ruleset/core.ts";
 import { isCaptain } from "./filters.ts";
@@ -107,11 +107,7 @@ export function inherit(g:Game,victim:Player) {
 }
 
 export function recoverCards(g:Game,p:Player,cards:readonly number[]) {
-  for(const id of cards){
-    if(!g.discardPile.includes(id))continue;
-    remove(g.discardPile,id);
-    receive(g,p,id,trash);
-  }
+  for(const id of cards)recoverDiscard(g,p.seat,id);
 }
 
 export function economy(g:Game,e:Economy) {

@@ -1,4 +1,4 @@
-import {announceSkill,applyDraw} from "./apply.ts";
+import {announceSkill,applyDraw,recoverDiscard} from "./apply.ts";
 import {atom} from "./commands.ts";
 import type {Game} from "../model.ts";
 import type {RefundProgram} from "../skill-dsl/refunds.ts";
@@ -7,8 +7,8 @@ import {recipientAllowed,singleBatch} from "../skill-dsl/refunds.ts";
 import {has} from "../abilities/loadout.ts";
 import {closingWithLedger,discardStep,answerWithLedger,startLedger,rollLedger} from "../abilities/discard-budget.ts";
 import type {ClosingBatch} from "../abilities/discard-budget.ts";
-import {remove,pick} from "../zones.ts";
-import {receive,trash,hand,deck} from "../movement.ts";
+import {pick} from "../zones.ts";
+import {trash,hand,deck} from "../movement.ts";
 
 export type RefundStep=Readonly<{kind:"refund";program:number;owner:number;recipient:number;round:number;
   turn:number;anchor:number;card:number;accept:boolean}>;
@@ -83,8 +83,7 @@ export function discardRefund(g:Game,e:RefundStep){
       skillId:a.key.slice(a.versionKey.length+1),sourceId:"printed",branchId:a.offer[3]}));
     for(const op of a.settle){
       if(op[0]==="return"){
-        remove(g.discardPile,card);
-        receive(g,p,card,trash);
+        recoverDiscard(g,p.seat,card,"required");
       }else applyDraw(g,atom.draw(owner,op[2]));
     }
   }

@@ -11,8 +11,7 @@ import {label,owned,targetOption} from "../abilities/jobs.ts";
 import {printed} from "../abilities/filters.ts";
 import {canTake} from "../ruleset/permissions.ts";
 import {distance} from "../rules.ts";
-import {discard} from "../movement.ts";
-import {detach,emit,pick} from "../zones.ts";
+import {emit,pick} from "../zones.ts";
 
 type Source=InterceptAt<"enhance"|"replace">;
 type Prepare=InterceptAt<"prepare">;
@@ -191,8 +190,7 @@ export function runGate(g:Game,e:GateStep){
   if(e.stage==="pay"){
     if(gate.paid!==undefined||!prices(g,p,a).includes(e.card))throw Error("Invalid phase price");
     const black=isBlack(printed(g,p,e.card));
-    discard(g,e.card,detach(g,p,e.card,true,"discard"));
-    emit(g,{type:"discard",actor,card:e.card});
+    discardOwned(g,actor,e.card,true,"discard");
     // The payment itself can remove a distance modifier. Only use the
     // board after detaching that physical item.
     const seats=targets(g,actor,a);

@@ -12,7 +12,7 @@ import {perspective} from "../engine/view.ts";
 import {chooseBotAction} from "../engine/bot.ts";
 import {cost,payment} from "../engine/abilities/payment.ts";
 import {authorizeAtom,permitted} from "../engine/atomic/access.ts";
-import {claimProcessing,discardOwned} from "../engine/atomic/apply.ts";
+import {claimProcessing,discardOwned,recoverDiscard} from "../engine/atomic/apply.ts";
 
 const checks=[],cases=new Map();
 const stats={commit:0,expired:0,invalid:0,transfers:0,decisions:0,counterexamples:0};
@@ -36,6 +36,7 @@ function observe(g,steps,label,execute){
     const run=()=>{
       if(op==="discard"){discardOwned(g,seat,card);return true;}
       if(op==="claim")return claimProcessing(g,seat,card);
+      if(op==="recover")return recoverDiscard(g,seat,card);
       return permitted(g,...args);
     };
     if(verdict==="commit")assert.equal(run(),true,label);
@@ -93,19 +94,22 @@ for(const source of ["deck","waste","processing","hand","equipment","delays","st
     const n=g.players.length,other=(owner+1)%n;
     observe(g,[request("claim",owner,card),request("claim",other,card),
       request("discard",other,card),request("discard",owner,card),request("discard",owner,card),
-      request("claim",owner,card),request("claim",n,card),request("discard",owner,g.scenario.cards.length)],
+      request("claim",owner,card),request("claim",n,card),request("discard",owner,g.scenario.cards.length),
+      request("recover",owner,card),request("recover",other,card)],
       source+"/"+owner);
     checkState(g);
   }
 
 for(const life of ["alive","dying","dead"]){
   const g=createGame(stock,324);
-  const card=fromDeck(g);
+  const card=fromDeck(g),discarded=fromDeck(g);
   g.resolving.push(card);
+  g.discardPile.push(discarded);
   seatStatus(g,1,life);
   checkState(g);
   observe(g,[request("address",1),request("recipient",1),request("claim",1,card),
-    request("claim",2,card),request("claim",3,card),request("address",5),request("recipient",5)],
+    request("claim",2,card),request("claim",3,card),request("address",5),request("recipient",5),
+    request("recover",1,discarded),request("recover",2,discarded)],
     "life/"+life);
   checkState(g);
 }
@@ -142,6 +146,8 @@ for(const seed of [14,324,475]){
       const g=clone(state),who=owner.seat,other=(who+1)%g.players.length;
       const card=owner.hand[0];
       const steps=[request("discard",other,card),request("discard",who,card),request("discard",who,card)];
+      const discarded=state.discardPile.at(-1);
+      if(discarded!==undefined)steps.push(request("recover",who,discarded),request("recover",other,discarded));
       if(material!==undefined)steps.unshift(request("claim",who,material),request("claim",other,material));
       observe(g,steps,"match/"+seed+"/"+i);
       stats.decisions++;
@@ -167,6 +173,8 @@ mismatch("life/dying",({board})=>board.life[1]="dead",2);
 mismatch("hand/2",({board,steps})=>board.zones[steps[0].card]=hand(3),2);
 mismatch("equipment/3",({steps})=>steps[3].seat=4,3);
 mismatch("fields/1",({steps})=>steps[3].seat=2,3);
+mismatch("waste/1",({board,steps})=>board.zones[steps[0].card]=0,8);
+mismatch("life/dead",({board})=>board.life[1]="alive",7);
 mismatch("payment/4",({steps})=>steps[3].card=steps[0].card,3);
 mismatch("treasure/2",({board,steps})=>board.zones[steps[0].card]=table,0);
 

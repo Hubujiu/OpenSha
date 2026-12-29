@@ -1,4 +1,4 @@
-import {announceSkill,applyDraw,applyFlag,applyHeal} from "./apply.ts";
+import {announceSkill,applyDraw,applyFlag,applyHeal,recoverDiscard} from "./apply.ts";
 import {atom} from "./commands.ts";
 import type {Action,Game,Option,Phase,Player} from "../model.ts";
 import type {GiftAction,GiftClose,GiftProgram,GiftRequest} from "../skill-dsl/gifts.ts";
@@ -6,8 +6,8 @@ import {absentNames,exactGift,giftById,giftClose,giftFlag,giftFor,giftKey,giftPh
 import {has} from "../abilities/loadout.ts";
 import {label,omit,owned,targetOption} from "../abilities/jobs.ts";
 import {canGift,canTake} from "../ruleset/permissions.ts";
-import {hand,receive,table,trash} from "../movement.ts";
-import {detach,emit,pick,randomIndex,remove} from "../zones.ts";
+import {hand,receive,table} from "../movement.ts";
+import {detach,emit,pick,randomIndex} from "../zones.ts";
 import {publicName,legalActions,sameAction} from "../rules.ts";
 import {dispatch} from "../triggers.ts";
 import {commit} from "../use.ts";
@@ -294,8 +294,7 @@ function resume(g:Game,p:Player,a:GiftClose,e:GiftStep){
     const card=e.card;
     if(card===null)return;
     if(!returning(g).includes(card))throw Error("Invalid discard source");
-    remove(g.discardPile,card);
-    receive(g,g.players[actor],card,trash);
+    recoverDiscard(g,actor,card,"required");
     announce(g,p,a);
     const use=(action:Action|null)=>step(a,p.seat,{stage:"use",actor,card,action});
     const opts:Option[]=uses(g,actor,card).map(action=>({

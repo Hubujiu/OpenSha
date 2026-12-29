@@ -1,5 +1,5 @@
 import {atom} from "./atomic/commands.ts";
-import {enqueueTurn,applyDraw,announceSkill,applyFlag,debitOwned} from "./atomic/apply.ts";
+import {enqueueTurn,applyDraw,announceSkill,applyFlag,debitOwned,discardOwned} from "./atomic/apply.ts";
 import {requestGift,startingGifts,followGifts,expireGifts} from "./atomic/gifts.ts";
 import {orderBoundary} from "./atomic/records.ts";
 import {eventRules} from "./atomic/events.ts";
@@ -56,9 +56,8 @@ import type {Action,Game,Phase,Player,Turn} from "./model.ts";
 import { assistants, seatOrder, has, legalActions, sameAction, discardOptions } from "./rules.ts";
 import { specialDraw } from "./abilities/economy.ts";
 import { phaseTraits } from "./traits.ts";
-import {detach,emit,trace} from "./zones.ts";
+import {emit,trace} from "./zones.ts";
 import { chooseGeneral, finish, prepareDraft } from "./identity.ts";
-import { discard } from "./movement.ts";
 import { tick } from "./schedule.ts";
 import { spend } from "./usage.ts";
 import { specialPhase,skippedPhase } from "./abilities/reactions.ts";
@@ -516,8 +515,7 @@ export function transition(previous: Game, input: Action) {
     case "discard":
       if(g.scenario.training || distinctFor(g.players[actor].general?.versionKey))g.turn.scraps=[...g.turn.scraps??[],action.card];
       g.stack.push({ kind: "resume" });
-      discard(g,action.card,detach(g,g.players[actor],action.card,true,"discard"));
-      emit(g, { type: "discard", actor, card: action.card });
+      discardOwned(g,actor,action.card,true,"discard");
       oneDiscard(g,action.card);
       if(g.scenario.training)creditDiscard(g,g.players[actor]);
       break;

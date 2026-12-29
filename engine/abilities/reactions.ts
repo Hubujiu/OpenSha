@@ -1,4 +1,4 @@
-import {applyDraw,applyHeal} from "../atomic/apply.ts";
+import {applyDraw,applyHeal,recoverDiscard} from "../atomic/apply.ts";
 import {atom} from "../atomic/commands.ts";
 import { endWeather } from "./weather.ts";
 import { invite } from "./masks.ts";
@@ -9,8 +9,7 @@ import { controlPhase } from "./control.ts";
 import type { DamageEffect,Game,Option,Effect,Player,Use,Phase } from "../model.ts";
 import { credit } from "./invasion.ts";
 import { distance,has,publicName } from "../rules.ts";
-import {clearZones,emit,pick,remove} from "../zones.ts";
-import { receive,trash } from "../movement.ts";
+import {clearZones,emit,pick} from "../zones.ts";
 import { rule } from "../vm.ts";
 import { isCaptain,printed,spent,spendOnce } from "./filters.ts";
 import { announce,discardOne,drawN,each,healOne,job,label,loseOne,offer,omit,others,owned,show,targetOption,wounds } from "./jobs.ts";
@@ -140,7 +139,7 @@ export function reaction(g:Game,e:TalentJob) {
       break;
     }
     case "拾取":
-      if(g.discardPile.includes(e.card)){remove(g.discardPile,e.card);receive(g,p,e.card,trash)}
+      recoverDiscard(g,p.seat,e.card);
       break;
     case "息伤":applyDraw(g,atom.draw(p.seat,Math.min(5,p.maxHp-p.hp)));break;
     case "据守":offer(g,actor,name,[drawN(actor,3),job(actor,"翻面")]);break;

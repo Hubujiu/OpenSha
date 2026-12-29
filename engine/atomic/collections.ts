@@ -1,4 +1,4 @@
-import {applyFlag} from "./apply.ts";
+import {applyFlag,discardOwned} from "./apply.ts";
 import {atom} from "./commands.ts";
 import type {Game,Player} from "../model.ts";
 import type {CollectionProgram,Discount,Visit} from "../skill-dsl/collections.ts";
@@ -10,7 +10,7 @@ import {owned,label,targetOption} from "../abilities/jobs.ts";
 import {canDuel,threatens} from "../rules.ts";
 import {cost,payment} from "../abilities/payment.ts";
 import {detach,emit} from "../zones.ts";
-import {discard,receive} from "../movement.ts";
+import {receive} from "../movement.ts";
 
 type Cursor={id:number;actor:number};
 type Point={stage:"start";first:number}|{stage:"visit";remaining:readonly number[]}|
@@ -49,13 +49,11 @@ function revealCard(g:Game,a:Visit,p:Player,remaining:readonly number[],card:num
   emit(g,{type:"reveal",actor:t.seat,card});
   // Preserve the unvisited suffix below any reaction to this transfer.
   g.stack.push(step(a,p.seat,{stage:"visit",remaining:remaining.slice(1)}));
-  const from=detach(g,t,card);
   if(receiveSuit(a,suitIndex(g.scenario.cards[card].suit))){
-    receive(g,p,card,from);
+    receive(g,p,card,detach(g,t,card));
     p.heldExempt=[...p.heldExempt??[],card];
   }else{
-    discard(g,card,from);
-    emit(g,{type:"discard",actor:t.seat,card});
+    discardOwned(g,t.seat,card);
   }
 }
 

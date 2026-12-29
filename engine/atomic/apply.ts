@@ -7,7 +7,7 @@ import {settleJudgmentDraw,grantStatusDraw} from "./judgment-ledger.ts";
 import {settleMiss} from "./delay-ledger.ts";
 import {preventedByRange} from "../abilities/authority.ts";
 import {beforeDamageTraits} from "../traits.ts";
-import {discard,receive,table} from "../movement.ts";
+import {discard,receive,table,trash} from "../movement.ts";
 import {heal,lose} from "../damage.ts";
 import {sameKey} from "../ruleset/core.ts";
 import {tick} from "../schedule.ts";
@@ -19,23 +19,40 @@ type Step<K extends AtomicStep["kind"]>=Extract<AtomicStep,{kind:K}>;
 // card without publishing a discard action. Their distinct event follows
 // the physical transfer at the calling site.
 export function debitOwned(g:Game,actor:Seat,card:CardId,first=true):void{
-  permitted(g,"discard",actor,card);
-  discard(g,card,detach(g,g.players[actor],card,first));
+  transferToDiscard(g,actor,card,first);
 }
 
-export function discardOwned(g:Game,actor:Seat,card:CardId,first=true):void{
-  debitOwned(g,actor,card,first);
+function transferToDiscard(g:Game,actor:Seat,card:CardId,first:boolean,reason?:"discard"){
+  permitted(g,"discard",actor,card);
+  discard(g,card,detach(g,g.players[actor],card,first,reason));
+}
+
+// first groups the loss window of a simultaneous payment. The separate
+// reason identifies the compulsory phase debit counted by detach.
+export function discardOwned(g:Game,actor:Seat,card:CardId,first=true,reason?:"discard"):void{
+  transferToDiscard(g,actor,card,first,reason);
   emit(g,{type:"discard",actor,card});
 }
 
-export function claimProcessing(g:Game,actor:Seat,card:CardId,mode:"race"|"required"="race"){
-  if(!permitted(g,"claim",actor,card)){
+type ClaimMode="race"|"required";
+function acquire(g:Game,actor:Seat,card:CardId,source:"claim"|"recover",mode:ClaimMode,notify:boolean){
+  if(!permitted(g,source,actor,card)){
     if(mode==="required")throw Error("Expired reserved material");
     return false;
   }
-  remove(g.resolving,card);
-  receive(g,g.players[actor],card,table);
+  remove(source==="claim"?g.resolving:g.discardPile,card);
+  receive(g,g.players[actor],card,source==="claim"?table:trash,notify);
   return true;
+}
+
+export function claimProcessing(g:Game,actor:Seat,card:CardId,mode:ClaimMode="race"){
+  return acquire(g,actor,card,"claim",mode,true);
+}
+
+// A listener must already hold its own recovery ticket. During immediate
+// conversion the card passes through the hand without a gain window.
+export function recoverDiscard(g:Game,actor:Seat,card:CardId,mode:ClaimMode|"conversion"="race"){
+  return acquire(g,actor,card,"recover",mode==="race"?"race":"required",mode!=="conversion");
 }
 
 export function applyDraw(g:Game,e:Step<"draw">){

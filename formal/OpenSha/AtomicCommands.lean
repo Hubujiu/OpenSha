@@ -10,7 +10,7 @@ inductive Life where
   deriving Repr, DecidableEq, Lean.FromJson
 
 inductive Demand where
-  | address | recipient | discard | claim
+  | address | recipient | discard | claim | recover
   deriving Repr, DecidableEq, Lean.FromJson
 
 structure Board where
@@ -55,6 +55,12 @@ def authorize (b : Board) (op : Demand) (seat card : Nat) : Verdict :=
       | some src =>
         if life ≠ .dead ∧ src = 2
         then .commit (some ⟨card, 2, hand seat, false⟩) else .expired
+    | .recover =>
+      match b.zones[card]? with
+      | none => .invalid
+      | some src =>
+        if life ≠ .dead ∧ src = 1
+        then .commit (some ⟨card, 1, hand seat, false⟩) else .expired
 
 def apply (b : Board) : Verdict → Board
   | .commit (some move) => { b with zones := b.zones.setIfInBounds move.id move.dst }
@@ -107,6 +113,19 @@ theorem claim_iff (b : Board) (seat card : Nat) (move : Routing.Move) :
       by_cases live : life = .dead <;> by_cases table : src = 2 <;>
         simp [live, table, eq_comm]
 
+theorem recover_iff (b : Board) (seat card : Nat) (move : Routing.Move) :
+    authorize b .recover seat card = .commit (some move) ↔
+    Present b seat ∧ b.zones[card]? = some 1 ∧ move = ⟨card, 1, hand seat, false⟩ := by
+  unfold authorize Present
+  cases b.life[seat]? with
+  | none => simp
+  | some life =>
+    cases b.zones[card]? with
+    | none => simp
+    | some src =>
+      by_cases live : life = .dead <;> by_cases waste : src = 1 <;>
+        simp [live, waste, eq_comm]
+
 theorem unique_owner {seat other src : Nat} (first : seat < 10) (second : other < 10)
     (paid : Owns seat src) (also : Owns other src) : seat = other := by
   unfold Owns hand at *
@@ -149,6 +168,19 @@ private theorem claim_path {n seat card : Nat} {zones : Array Nat}
   unfold hand
   omega
 
+private theorem recover_path {n seat card : Nat} {zones : Array Nat}
+    (bound : n ≤ 10) (here : seat < n) (found : zones[card]? = some 1) :
+    Routing.Legal n zones ⟨card, 1, hand seat, false⟩ := by
+  refine ⟨found, ?_, Or.inl ⟨?_, ?_, Or.inr ?_⟩⟩
+  · simp [hand]; omega
+  · simp; omega
+  · simp [hand]; omega
+  have high : hand seat < 43 := by unfold hand; omega
+  have low : 3 ≤ hand seat := by unfold hand; omega
+  simp [Routing.recovery, Routing.kind, Nat.not_lt.mpr low, Nat.not_le.mpr high]
+  unfold hand
+  omega
+
 /-- The authorization algorithm entails the existing ledger contract.
     It never consults the ledger validator to decide whether to allow a move. -/
 theorem legal {b : Board} {op : Demand} {seat card : Nat} {move : Routing.Move}
@@ -166,6 +198,9 @@ theorem legal {b : Board} {op : Demand} {seat card : Nat} {move : Routing.Move}
   | claim =>
     obtain ⟨live, found, rfl⟩ := (claim_iff ..).mp ok
     exact claim_path bound (present_bound live) found
+  | recover =>
+    obtain ⟨live, found, rfl⟩ := (recover_iff ..).mp ok
+    exact recover_path bound (present_bound live) found
   | discard =>
     obtain ⟨live, src, found, owner, rfl⟩ := (discard_iff ..).mp ok
     exact debit_path bound (present_bound live) found owner
@@ -197,6 +232,16 @@ theorem claim_race {b : Board} {seat card : Nat} {move : Routing.Move}
   simp only [apply] at placed
   have offTable : hand seat ≠ 2 := by unfold hand; omega
   simp [authorize, apply, present, placed, offTable]
+
+theorem recover_race {b : Board} {seat card : Nat} {move : Routing.Move}
+    (bound : b.life.size ≤ 10) (ok : authorize b .recover seat card = .commit (some move))
+    (other : Nat) (present : other < b.life.size) :
+    authorize (apply b (.commit (some move))) .recover other card = .expired := by
+  have placed := (frame bound ok).1
+  obtain ⟨_, _, rfl⟩ := (recover_iff ..).mp ok
+  simp only [apply] at placed
+  have offPile : hand seat ≠ 1 := by unfold hand; omega
+  simp [authorize, apply, present, placed, offPile]
 
 theorem discard_spent {b : Board} {seat card : Nat} {move : Routing.Move}
     (bound : b.life.size ≤ 10) (ok : authorize b .discard seat card = .commit (some move))

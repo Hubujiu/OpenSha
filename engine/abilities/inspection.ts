@@ -1,8 +1,8 @@
-import {claimProcessing} from "../atomic/apply.ts";
+import {claimProcessing,discardOwned} from "../atomic/apply.ts";
 import type { Seat } from "../cards.ts";
 import type { Game,Option,Player } from "../model.ts";
 import { has } from "./loadout.ts";
-import {deck,discard,move,processCard,table} from "../movement.ts";
+import {deck,move,processCard,table} from "../movement.ts";
 import { drawCount } from "../ruleset/core.ts";
 import {detach,emit,pick,settle,takeTop} from "../zones.ts";
 import { drawN,flag,label,omit,others,show,targetOption } from "./jobs.ts";
@@ -88,12 +88,10 @@ export function inspection(g:Game,e:Inspection) {
     case "弃置":case "置顶":{
       const t=g.players[e.target],id=e.card;
       witness(g,{skill:"攻心",actor,target:e.target,cards:[id],picked:[],face:e.name,bonus:0});
-      const source=detach(g,t,id);
       if(e.name==="弃置"){
-        discard(g,id,source);
-        emit(g,{type:"discard",actor:t.seat,card:id});
+        discardOwned(g,t.seat,id);
       }else{
-        move(g,id,source,table);
+        move(g,id,detach(g,t,id),table);
         move(g,id,table,deck);
         g.drawPile.push(id);
       }

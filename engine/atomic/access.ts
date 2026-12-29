@@ -1,9 +1,9 @@
 import type {CardId,Seat} from "../cards.ts";
 import type {Game,Player} from "../model.ts";
 
-type Board=Pick<Game,"players"|"resolving"|"scenario">;
+type Board=Pick<Game,"players"|"resolving"|"discardPile"|"scenario">;
 export type Access=readonly ["address"|"recipient",Seat]
-  |readonly ["discard"|"claim",Seat,CardId];
+  |readonly ["discard"|"claim"|"recover",Seat,CardId];
 export type Verdict="commit"|"expired"|"invalid";
 
 // Same physical sources accepted by detach. A failed debit must be detected
@@ -18,17 +18,18 @@ function owns(p:Player,id:CardId){
 // ordinary expiry, whereas paying a foreign or already spent card is invalid.
 export function authorizeAtom(g:Board,...access:Access):Verdict{
   const [kind,seat]=access;
-  if((kind!=="address"&&kind!=="recipient"&&kind!=="discard"&&kind!=="claim")||
+  if((kind!=="address"&&kind!=="recipient"&&kind!=="discard"&&kind!=="claim"&&kind!=="recover")||
       access.length!==(kind==="address"||kind==="recipient"?2:3)||
       !Number.isSafeInteger(seat)||seat<0)return "invalid";
   const p=g.players[seat];
   if(!p||p.seat!==seat)return "invalid";
   if(kind==="address")return "commit";
-  if(kind==="discard"||kind==="claim"){
+  if(kind==="discard"||kind==="claim"||kind==="recover"){
     const card=access[2];
     if(!Number.isSafeInteger(card)||card<0||card>=g.scenario.cards.length)return "invalid";
     if(kind==="discard")return p.life!=="dead"&&owns(p,card)?"commit":"invalid";
-    if(!g.resolving.includes(card))return "expired";
+    const available=kind==="claim"?g.resolving:g.discardPile;
+    if(!available.includes(card))return "expired";
   }
   return p.life==="dead"?"expired":"commit";
 }

@@ -6,6 +6,7 @@ open Lean OpenSha.AtomicCommands
 run_cmd do
   let env ← getEnv
   for required in #[`OpenSha.AtomicCommands.discard_iff, `OpenSha.AtomicCommands.claim_iff,
+      `OpenSha.AtomicCommands.recover_iff, `OpenSha.AtomicCommands.recover_race,
       `OpenSha.AtomicCommands.unique_owner, `OpenSha.AtomicCommands.claim_race,
       `OpenSha.AtomicCommands.discard_spent, `OpenSha.AtomicCommands.dying_can_recover,
       `OpenSha.AtomicCommands.preserves_count, `OpenSha.AtomicCommands.replay_refinement,

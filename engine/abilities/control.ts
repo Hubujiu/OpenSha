@@ -5,8 +5,9 @@ import {atom} from "../atomic/commands.ts";
 import type { Seat } from "../cards.ts";
 import type { Effect, Game, Option, Phase, Player, Use } from "../model.ts";
 import { threatens, canDuel, has, publicName, responses } from "../rules.ts";
-import { receive, table, trash, move } from "../movement.ts";
-import { def, detach, emit, equip, pick, randomIndex, remove } from "../zones.ts";
+import {recoverDiscard} from "../atomic/apply.ts";
+import { table, move } from "../movement.ts";
+import { def, detach, emit, equip, pick, randomIndex } from "../zones.ts";
 import { zoneOptions } from "../use.ts";
 import { drawN, each, flag, label, offer, omit, others, owned, show, targetOption } from "./jobs.ts";
 import { pay } from "./payment.ts";
@@ -109,10 +110,8 @@ export function control(g:Game,e:Control) {
       const t=g.players[e.target], scraps=g.turn.scraps??[];
       if(t.life!=="alive" || !scraps.includes(e.card) || !g.discardPile.includes(e.card))break;
       g.turn.scraps=[];
-      for(const id of [e.card,...scraps.filter(c=>c!==e.card)])if(g.discardPile.includes(id)){
-        remove(g.discardPile,id);
-        receive(g,id===e.card?t:p,id,trash);
-      }
+      for(const id of [e.card,...scraps.filter(c=>c!==e.card)])
+        recoverDiscard(g,id===e.card?t.seat:p.seat,id);
       break;
     }
     case "挑衅":{

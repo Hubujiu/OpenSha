@@ -6,10 +6,11 @@ import {checkState} from "../engine/invariants.ts";
 import {resolveEffect} from "../engine/effects.ts";
 import {cost,payment} from "../engine/abilities/payment.ts";
 import {deck,table,hand,trash,processCard} from "../engine/movement.ts";
+import {readPack} from "../engine/ruleset/pack.ts";
 import {snapshot} from "../engine/ruleset/core.ts";
 import {atom,atomicContract} from "../engine/atomic/commands.ts";
 import {authorizeAtom} from "../engine/atomic/access.ts";
-import {claimProcessing,discardOwned,enqueueTurn,writeRuleMark} from "../engine/atomic/apply.ts";
+import {claimProcessing,discardOwned,debitOwned,recoverDiscard,enqueueTurn,writeRuleMark} from "../engine/atomic/apply.ts";
 import {bindOperation,lowerIntent,lowerOperation} from "../engine/atomic/lower.ts";
 
 const scenario=identity(5);
@@ -167,4 +168,40 @@ test("execution retains life boundaries, damage windows, turn ticks, marks and d
   unchanged(g,()=>resolveEffect(g,atom.damage(1,50,1,"normal",false)),/authority/);
   unchanged(g,()=>enqueueTurn(g,atom.extraTurn(99)),/authority/);
   checkState(g);
+});
+
+test("phase debits, ordinary payments, silent moves and discard recovery preserve their windows",()=>{
+  const g=initial();
+  const rules=["失去牌后","获得牌后"].map((point,i)=>({id:201+i,point,bindTo:"actor",
+    order:{layer:0,priority:0,later:false},requireAll:[],replace:null,body:"skip"}));
+  g.rules=readPack(JSON.stringify({version:1,rules,labels:rules.map(r=>({id:r.id,title:r.point,description:""}))}));
+  Object.assign(g.turn,{phase:"discard",number:1,seat:1});
+  resolveEffect(g,atom.draw(1,4));
+  const [silent,ordinary,phase]=g.players[1].hand;
+  const windows=point=>g.stack.filter(e=>e.kind==="bus"&&e.frame.op==="open"&&e.frame.event.point===point).length;
+  const drops=()=>g.events.filter(e=>e.type==="discard").map(e=>e.card);
+  assert.equal(windows("获得牌后"),1);
+  debitOwned(g,1,silent);
+  assert.equal(windows("失去牌后"),1);
+  assert.deepEqual(drops(),[]);
+  discardOwned(g,1,ordinary,false);
+  assert.equal(windows("失去牌后"),2);
+  assert.equal(g.turn.compulsory??0,0);
+  discardOwned(g,1,phase,true,"discard");
+  assert.equal(g.turn.compulsory,1);
+  assert.equal(windows("失去牌后"),2);
+  assert.deepEqual(drops(),[ordinary,phase]);
+  assert.equal(recoverDiscard(g,1,ordinary,"conversion"),true);
+  assert.equal(windows("获得牌后"),1);
+  assert.equal(recoverDiscard(g,2,phase,"required"),true);
+  assert.equal(windows("获得牌后"),2);
+  assert.deepEqual(g.transfers.slice(-2),[
+    {id:ordinary,src:trash,dst:hand(1),bottom:false},
+    {id:phase,src:trash,dst:hand(2),bottom:false},
+  ]);
+  unchanged(g,()=>assert.equal(recoverDiscard(g,1,phase),false));
+  unchanged(g,()=>recoverDiscard(g,1,phase,"required"),/Expired reserved/);
+  unchanged(g,()=>claimProcessing(g,1,phase,"required"),/Expired reserved/);
+  unchanged(g,()=>discardOwned(g,1,phase,true,"discard"),/authority/);
+  assert.equal(g.turn.compulsory,1);
 });

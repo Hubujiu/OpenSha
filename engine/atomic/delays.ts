@@ -1,4 +1,4 @@
-import {announceSkill,applyFlag,debitOwned} from "./apply.ts";
+import {announceSkill,applyFlag,debitOwned,recoverDiscard} from "./apply.ts";
 import {atom} from "./commands.ts";
 import type {Effect,Game,GameEvent,Option,Player} from "../model.ts";
 import type {DelayProgram,Reuse,Clear} from "../skill-dsl/delays.ts";
@@ -8,8 +8,8 @@ import {availableDelay,clearFor,delayById,delayKind,discardOrigin,finishMark,iss
   judgeOpening,reuseFor,rewardMiss,startMark,ticketMark} from "../skill-dsl/delay-book.ts";
 import {catalog} from "../generated.ts";
 import {commit} from "../use.ts";
-import {def,emit,pick,remove} from "../zones.ts";
-import {hand,move,trash} from "../movement.ts";
+import {def,emit,pick} from "../zones.ts";
+import {hand,trash} from "../movement.ts";
 import {attackRange,canDuel,distance} from "../rules.ts";
 import {allowed,canTake} from "../ruleset/permissions.ts";
 import {forbidden} from "../abilities/filters.ts";
@@ -68,10 +68,13 @@ export function deferDiscards(g:Game){
   for(const r of [...g.discardOffers??[]].reverse())if(r.owner===g.turn.seat&&
     !g.stack.some(e=>e.kind==="delayAction"&&e.stage==="offer"&&e.event===r.seq))g.stack.push(offer(r));
 }
-function reclaimMaterial(g:Game,actor:number,card:number){
-  remove(g.discardPile,card);
-  move(g,card,trash,hand(actor));
-  g.players[actor].hand.push(card);
+function reclaimMaterial(g:Game,a:Reuse,actor:number,card:number,event:number){
+  if(!reserved(g,a,actor,card,event))throw Error("Expired discard reservation");
+  const start=g.transfers.length;
+  recoverDiscard(g,actor,card,"conversion");
+  const move=g.transfers[start];
+  if(!move||move.id!==card||move.src!==trash||move.dst!==hand(actor)||move.bottom||
+    g.discardOffers?.some(r=>r.card===card))throw Error("Incomplete conversion recovery");
 }
 export function delayConversion(g:Game,actor:number,event:number,target:number,seq:number){
   const a=reuseFor(g.players[actor]?.general?.versionKey);
@@ -80,7 +83,7 @@ export function delayConversion(g:Game,actor:number,event:number,target:number,s
   const card=ticket.card;
   announce(g,a,actor,a.play[2]);
   g.delayAims=[...g.delayAims??[],{program:a.id,owner:actor,card,target}];
-  reclaimMaterial(g,actor,card);
+  reclaimMaterial(g,a,actor,card,event);
   const prior=g.sequence;
   commit(g,{actor,target,card,as:a.play[1]},false);
   const e=g.events.find(x=>x.seq>prior&&x.type==="play"&&x.actor===actor&&x.card===card&&x.as===a.play[1]);
