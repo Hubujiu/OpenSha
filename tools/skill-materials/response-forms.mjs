@@ -16,6 +16,8 @@ function event(form,base,title){
     return {...base,...printed,point:'judged',when:title?['unclaimed']:[],
       body:choose(['button','获得判定牌',2],accept,{prompt:title?'{card}':'{pip}'})};
   }
+  if(form==='distributeDeckPair')return {...base,point:'injured',when:[],repeat:'point',
+    body:choose(['button','分配两张牌',1],[announce,['distribute',2,'all',2,'freeOrder']])};
   if(form==='requiredDamageSample')return {...base,...printed,point:'recorded',when:[],
     body:[['recordChoice','actualDamage','nonParticipants','obtainable','选择其他角色',null,[
       ['sampleOwned','recipient'],['moveCard','recipient','owner'],['revealCard','owner'],

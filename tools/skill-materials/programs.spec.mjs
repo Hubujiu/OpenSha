@@ -672,3 +672,57 @@ test('inspection and discard recovery cannot borrow another gift stage or broade
     assert.throws(()=>replayCandidate(plan,bytes(copy)),/canonical/);
   }
 });
+
+test('original injury distribution binds both visible deck cards to each independent point',async()=>{
+  const {eventAt}=await import('../../engine/skill-dsl/event-editions.ts');
+  const group=emit('msgs-2047-classic'),[[claim],[pair]]=group.compiled;
+  assert.deepEqual(group.input.evidence.map(e=>[e.material.skillPageId,e.material.skillRevision]),
+    [[2050,20141],[2051,28314]]);
+  assert.equal(claim.point,'judged');
+  assert.deepEqual(pair,eventAt(pair.id,1));
+  assert.equal(pair.repeat,'point');
+  assert.deepEqual(pair.body[0][5],[['announce'],['distribute',2,'all',2,'freeOrder']]);
+  const previous=eventAt(pair.id,0);
+  assert.equal(previous.repeat,undefined);
+  assert.deepEqual(previous.body[0][5],[['announce'],['distribute',2,'all',2],['nextPoint']]);
+  for(const change of [
+    d=>delete d.repeat,d=>d.body=previous.body,d=>d.body[0][5][1].pop(),
+    d=>d.body[0][5][1][2]='others',d=>d.body[0][5][1][1]=1,
+  ]){
+    const copy=structuredClone(group);
+    change(copy.input.hero.skills[1].programs[0].data);
+    copy.input.heroDigest=digest(copy.input.hero);
+    assert.throws(()=>replayCandidate(plan,bytes(copy)),/canonical/);
+  }
+});
+
+test('a legal two-point hit permits passing first, then privately assigning the second card first',async()=>{
+  const {newMatch,chooseBotAction,perspective,submit}=await import('../../engine/index.ts');
+  const {unifiedIdentity}=await import('../../standard/unified-identity.ts');
+  const key=emit('msgs-2047-classic').input.hero.versionKey;
+  const mode=unifiedIdentity([key,...[2086,3670,3998,3664].map(n=>'msgs-'+n+'-classic')]);
+  let m=newMatch(mode,21);
+  for(let i=0;i<25;i++){
+    const q=m.state.prompt,v=perspective(m.state,q.actor);
+    m=submit(m,q.kind==='pick'&&q.title.startsWith('借兵')?v.actions[0]:chooseBotAction(v));
+  }
+  const actor=m.state.prompt.actor;
+  const choose=index=>{m=submit(m,{type:'choose',at:m.state.revision,actor,index});};
+  for(const index of [1,0]){
+    assert.equal(m.state.prompt.title,'遗计');
+    assert.deepEqual(m.state.drawPile.slice(-2),[84,111]);
+    choose(index);
+  }
+  for(const cards of [[111,84],[111]]){
+    const {options}=perspective(m.state,actor).prompt;
+    assert.deepEqual(options.map(o=>[o.card,o.target]),cards.flatMap(c=>[0,1,2,3,4].map(t=>[c,t])));
+    for(const seat of [1,2,3,4]){
+      const hidden=perspective(m.state,seat).prompt;
+      assert.equal(hidden.title,'选择中');
+      assert.deepEqual(hidden.options,[]);
+    }
+    choose(options.findIndex(o=>o.card===cards.at(-1)&&o.target===actor));
+  }
+  assert.deepEqual(m.state.players[actor].hand.slice(-2),[84,111]);
+  assert.equal(m.state.prompt.kind,'play');
+});
