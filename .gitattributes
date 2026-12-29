@@ -11,3 +11,4 @@
 /docs/unified/p0/*.md linguist-generated=true
 /docs/unified/hero-validation.json linguist-generated=true
 /engine/atomic/effect-schema.ts linguist-generated=true
+/formal/OpenSha/EffectPolicy.lean linguist-generated=true

@@ -1,3 +1,5 @@
+import OpenSha.EffectPort
+import OpenSha.EffectRefinement
 import OpenSha.UnifiedHost
 import OpenSha.AtomicCommands
 import OpenSha.AtomicTransfers

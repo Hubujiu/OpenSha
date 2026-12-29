@@ -9,6 +9,10 @@ admitted as an authored operation.
 
 | Module | Contract |
 | --- | --- |
+| [EffectAuthority and EffectPort](../docs/unified/effect-contracts.md) | Exact scope, installation and signed address bounds for the stable projection of every registered kind. Authorization holds throughout a successful transaction, even for jobs cancelled before execution. |
+| `EffectStack.nested_lifo`, `no_mint`, `late_rollback` | Indexed insertion preserves suspended reactions. Delivered plus pending multiplicity is bounded by initial and issued work, for every predicate. A rejected suffix restores the initial candidate. |
+| `EffectSettlement.check_refines`, `check_rollback` | Up to ten seats. Late eligibility decisions for direct card actions yield a legal routing ledger or an unchanged snapshot with no receipts. Life updates are external inputs. |
+| `EffectRefinement.report`, `resume` | Erasing life updates and reversing the pending representation maps each accepted physical run to the same abstract deliveries. Rechecking a suspended candidate preserves the original transaction boundary. |
 | `OpenSha.Unified.join_semantics` | Removing a leading or trailing `skip` from a sequence preserves the full interactive `Process`, including its notes and both response branches. |
 | `sequence_semantics`, `repeat_semantics` | Sequence and finite repetition have the same semantics as serial evaluation of the corresponding program list, for arbitrary hosts, child dispatchers and initial states. |
 | `health_preserves`, `no_revival` | A permitted health ledger preserves `Health.Valid`; an already dead patient cannot accept further ordinary health deltas. These reuse the concrete health model, not a new health implementation. |

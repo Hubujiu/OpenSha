@@ -118,6 +118,7 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     run(node,["tools/compile-history.mjs","--check"],"history-compiler");
     run(node,["tools/compile-events.mjs","--check"],"event-compiler");
     run(node,["tools/compile-effect-schema.mjs","--check"],"effect-schema");
+    run(node,["tools/compile-effect-authority.mjs","--check"],"effect-authority");
     run(node,["tools/ability-inventory/index.mjs","--check"],"ability-inventory");
     run(node,["tools/ability-inventory/atomic-hosts.mjs"],"atomic-hosts");
     run(node,["tools/skill-materials/verify.mjs"],"skill-materials");
@@ -133,6 +134,12 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     const result=run(node,["tools/verify.mjs","--kernel-only"],"lean");
     assert.match(result,/Audited [1-9][0-9]* theorem declarations/);
     for(const t of ["Kernel.safe_run","Kernel.game_safety","Kernel.complete_contract","Ruleset.Replay.check_sound",
+      "EffectAuthority.unique_kinds","EffectAuthority.admit_iff","EffectAuthority.admitted_program",
+      "EffectStack.nested_lifo","EffectStack.no_mint","EffectStack.late_rollback","EffectStack.transaction_safe",
+      "EffectPort.all_authorized","EffectPort.reject_transient","EffectPort.rollback","EffectPort.resume","EffectPort.once",
+      "EffectRefinement.report","EffectRefinement.snapshot","EffectRefinement.resume","EffectRefinement.once",
+      "EffectSettlement.submit_refines","EffectSettlement.late_claim","EffectSettlement.late_debit",
+      "EffectSettlement.late_recover","EffectSettlement.check_refines","EffectSettlement.check_rollback",
       "AtomicMaterials.direct_order","AtomicMaterials.exact_processing","AtomicMaterials.routing",
       "AtomicMaterials.cargo_followed_rejected","AtomicMaterials.escrow_excluded",
       "AtomicStatus.replay_refines","AtomicStatus.shield_balance",
@@ -188,6 +195,7 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     const {verifyReplays}=await import("./verify-replays.mjs");
     await verifyReplays(out);
     run(node,["tools/verify-atomic-commands.mjs"],"atomic-commands");
+    run(node,["tools/verify-effect-port.mjs"],"effect-port");
     run(node,["tools/verify-rule-editions.mjs","--proof"],"rule-editions");
     run(node,["tools/verify-phase-skip.mjs","--proof"],"phase-skip");
     const mixed=run(node,["tools/verify-pool.mjs","--proof"],"mixed-proof");
