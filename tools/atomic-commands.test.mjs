@@ -4,6 +4,10 @@ import {identity} from "../standard/identity.ts";
 import {createGame} from "../engine/game.ts";
 import {checkState} from "../engine/invariants.ts";
 import {resolveEffect} from "../engine/effects.ts";
+import {statusChange} from "../engine/status.ts";
+import {hostStatus} from "../engine/atomic/status-boundaries.ts";
+import {statusCommands,statusContract} from "../engine/atomic/status.ts";
+import {laboratory} from "../standard/lab.ts";
 import {cost,payment} from "../engine/abilities/payment.ts";
 import {deck,table,hand,gear,trash,processCard} from "../engine/movement.ts";
 import {readPack} from "../engine/ruleset/pack.ts";
@@ -261,4 +265,95 @@ test("takes distinguish blind hands from public ids and reject stale or forbidde
   resolveEffect(g,atom.take(1,2,null,false));
   assert.equal(g.events.at(-1).card,g.discardPile.at(-1));
   checkState(g);
+});
+
+test("status intents have distinct replay codes and preserve immediate orientation windows",()=>{
+  const g=initial(),p=g.players[1],id=g.drawPile.find(i=>g.scenario.cards[i].effect.kind==="status");
+  g.drawPile.splice(g.drawPile.indexOf(id),1);
+  g.resolving.push(id);
+  const paid=g.drawPile.pop();
+  g.discardPile.push(paid);
+  const entries=Object.entries(statusCommands);
+  assert.deepEqual(entries.map(([,x])=>x.kind),Array.from({length:11},(_,i)=>i));
+  for(const [key,desc] of entries){
+    const contract=statusContract(key);
+    if(desc.host)assert.deepEqual(contract.host,desc.host);
+    else assert.equal(contract.operation,key);
+  }
+  const commit=(...c)=>statusChange(g,1,...c);
+  const start=g.sequence;
+  for(const instruction of [
+    ["chain",id,null],["release","fire"],["turnOver"],["faceUp"],["overlapCost"],
+    ["chain",id,null],["restoreStatus"],["turnTarget",2],["turnOnFailure",id],["penalizeSuit",paid],
+    ["chain",id,null],["release","selection"],["chain",id,null],["release","thunder"],
+  ])assert.equal(commit(...instruction),undefined);
+  assert.deepEqual(g.edits[1].map(e=>[e.kind,e.value]),[
+    [0,id],[1,1],[4,0],[2,0],[5,0],[0,id],[6,0],[7,2],[8,id],[9,paid],[0,id],[1,1],[0,id],[1,2],
+  ]);
+  assert.deepEqual(g.events.filter(e=>e.seq>start).map(e=>[e.type,e.actor,e.active]),[
+    ["link",1,true],["link",1,false],["flip",1,true],["flip",1,false],["flip",1,true],
+    ["link",1,true],["flip",1,false],["link",1,false],["flip",1,true],["flip",1,false],
+    ["flip",1,true],["link",1,true],["link",1,false],["link",1,true],["link",1,false],
+  ]);
+  assert.equal(p.linked,false);
+  assert.equal(p.faceDown,true);
+  assert.equal(p.shield,0);
+  checkState(g);
+});
+
+test("status changes reject stale physical evidence and invalid scopes before writing or notifying",()=>{
+  const g=initial(),id=g.drawPile.at(-1);
+  for(const c of [
+    ["chain",id,null],["chain",-1,null],["release","fire"],["faceUp"],["turnOver",0],["shield",2],
+    ["absorb",1],["absorb",-1],["turnOnFailure",id],["penalizeSuit",id],["turnTarget",1],
+    ["turnTarget",g.players.length],["__proto__"],["apply",1],
+  ])unchanged(g,()=>statusChange(g,1,...c),/Invalid|Unknown/);
+  const other=g.drawPile.find(i=>g.scenario.cards[i].effect.kind!=="status");
+  g.drawPile.splice(g.drawPile.indexOf(other),1);
+  g.resolving.push(other);
+  unchanged(g,()=>statusChange(g,1,"chain",other,null),/Invalid/);
+  g.receipts=[{id:other,kind:4}];
+  unchanged(g,()=>statusChange(g,1,"chain",other,"铁索连环"),/Invalid/);
+  g.receipts=[{id:other,kind:5}];
+  statusChange(g,1,"chain",other,"铁索连环");
+  assert.equal(g.players[1].linked,true);
+  unchanged(g,()=>statusChange(g,1,"release","normal"),/Invalid/);
+  g.players[1].life="dead";
+  unchanged(g,()=>statusChange(g,1,"turnOver"),/Invalid/);
+  for(const boundary of ["trainingOpen","trainingLink","trainingFlip","trainingRescue","death",
+    "contestOpen","contestRescue","cardFlip","unknown"])
+    unchanged(g,()=>hostStatus(g,2,boundary),/Invalid|Unknown/);
+});
+
+test("shield notices remain deferred until the surrounding receipt closes",()=>{
+  const g=initial(),p=g.players[1],seq=g.sequence;
+  const change=(...command)=>statusChange(g,1,...command);
+  for(let i=0;i<2;i++)assert.deepEqual(change("shield",1),{type:"shield",actor:1,amount:1});
+  unchanged(g,()=>change("absorb",3),/Invalid/);
+  unchanged(g,()=>change("absorb",0.5),/Invalid/);
+  assert.deepEqual(change("absorb",2),{type:"shield",actor:1,amount:-2});
+  assert.deepEqual(g.edits[1],[{kind:10,value:1},{kind:10,value:1},{kind:3,value:2}]);
+  assert.equal(p.shield,0);
+  assert.equal(g.sequence,seq);
+  checkState(g);
+});
+
+test("training recovery preserves pre-reset link-before-flip notifications and creates no identity edits",()=>{
+  const g=createGame(laboratory(["张飞","关羽","吕布","马超"]),324),p=g.players[2];
+  hostStatus(g,2,"trainingLink");
+  hostStatus(g,2,"trainingFlip");
+  assert.ok(p.faceDown&&p.linked);
+  p.life="dying";
+  p.hp=0;
+  const seq=g.sequence,edits=structuredClone(g.edits);
+  hostStatus(g,2,"trainingRescue");
+  assert.deepEqual(g.events.filter(e=>e.seq>seq).map(e=>[e.type,e.actor,e.active]),
+    [["link",2,false],["flip",2,false]]);
+  assert.deepEqual(g.edits,edits);
+  assert.ok(!p.linked&&!p.faceDown);
+  p.life="dead";
+  p.shield=2;
+  hostStatus(g,2,"death");
+  assert.equal(p.shield,0);
+  assert.deepEqual(g.edits,edits);
 });

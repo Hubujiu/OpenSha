@@ -6,25 +6,31 @@ import {judgmentFlip} from "./atomic/judgment-check.ts";
 import {suitFlip} from "./atomic/suit-check.ts";
 import { recognized } from "./conversions.ts";
 import type { Receipt } from "./conversions.ts";
-import type { Game, Player } from "./model.ts";
+import type { Game } from "./model.ts";
+import type { Seat } from "./cards.ts";
+import {prepareStatus} from "./atomic/status.ts";
+import type {Orientation,Shield,StatusIntent} from "./atomic/status.ts";
+import {emit} from "./zones.ts";
 import type { Frame,Command } from "./kernel.ts";
 import { catalog } from "./generated.ts";
 
 export type Edit = {kind:number; value:number};
-const code = {chain:0, release:1, faceUp:2, absorb:3, eventTurnOver:4, overlapFlip:5, restoreStatus:6, offerFlip:7, judgmentFlip:8, suitFlip:9, eventShield:10} as const;
 
-export function statusChange(g: Game, p: Player, op: keyof typeof code, value: number) {
-  switch (op) {
-    case "chain": p.linked = !p.linked; break;
-    case "release": p.linked = false; break;
-    case "faceUp": p.faceDown = false; break;
-    case "overlapFlip":case "offerFlip":case "judgmentFlip":case "suitFlip":p.faceDown=!p.faceDown;break;
-    case "restoreStatus":p.faceDown=false;p.linked=false;break;
-    case "absorb": p.shield -= value; break;
-    case "eventShield": if(value!==1)throw Error("Invalid shield credit");p.shield += value;break;
-    case "eventTurnOver": p.faceDown = !p.faceDown; break;
-  }
-  g.edits[p.seat].push({kind:code[op],value});
+export type ShieldNotice={type:"shield";actor:Seat;amount:number};
+// Record the accepted edit before any dependent windows open. Shield notices
+// wait for damage receipts or scheduled orders at the original call site.
+export function statusChange(g:Game,seat:Seat,...intent:Shield):ShieldNotice;
+export function statusChange(g:Game,seat:Seat,...intent:Orientation):void;
+export function statusChange(g:Game,seat:Seat,...intent:StatusIntent):ShieldNotice|void{
+  const next=prepareStatus(g,seat,intent);
+  const p=g.players[seat],{linked,faceDown,shield}=p;
+  g.edits[seat].push(next.edit);
+  p.linked=next.linked;
+  p.faceDown=next.faceDown;
+  p.shield=next.shield;
+  if(p.faceDown!==faceDown)emit(g,{type:"flip",actor:seat,active:p.faceDown});
+  if(p.linked!==linked)emit(g,{type:"link",actor:seat,active:p.linked});
+  if(p.shield!==shield)return {type:"shield",actor:seat,amount:p.shield-shield};
 }
 
 export function statusMatches(s: Frame, t: Frame, inUse:readonly Receipt[],c:Command) {

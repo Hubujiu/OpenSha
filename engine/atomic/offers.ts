@@ -275,8 +275,7 @@ function settle(g:Game,a:Offer,e:OfferStep,card:number|null){
         announceSkill(g,atom.announce(actor,a.title,{versionKey:a.versionKey,skillId:a.key.slice(a.versionKey.length+1),sourceId:"printed",branchId:op[1]}));
         break;
       case "turnOver":
-        statusChange(g,t,"offerFlip",actor);
-        emit(g,{type:"flip",actor:target,active:t.faceDown});break;
+        statusChange(g,target,"turnTarget",actor);break;
       case "draw":{
         const n=op[2]==="priceCount"?cards.length:op[2];
         if(op[1]==="each"){

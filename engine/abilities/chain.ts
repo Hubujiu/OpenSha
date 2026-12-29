@@ -1,3 +1,4 @@
+import {hostStatus} from "../atomic/status-boundaries.ts";
 import {applyDraw} from "../atomic/apply.ts";
 import {atom} from "../atomic/commands.ts";
 import type { Seat,Nature } from "../cards.ts";
@@ -5,7 +6,7 @@ import type { Game,Player,Option } from "../model.ts";
 import { has } from "./loadout.ts";
 import { seatOrder } from "../rules.ts";
 import { statusChange } from "../status.ts";
-import {emit,pick} from "../zones.ts";
+import {pick} from "../zones.ts";
 import { announce,drawN,loseOne,others,targetOption } from "./jobs.ts";
 
 export type LinkedEffect={kind:"chain";actor:Seat} & (
@@ -18,14 +19,13 @@ export type LinkedEffect={kind:"chain";actor:Seat} & (
 export function linkUp(g:Game,t:Player){
   if(t.life!=="alive" || t.linked)return;
   if(has(t,"谦节")){announce(g,t.seat,"谦节");return}
-  t.linked=true;
-  emit(g,{type:"link",actor:t.seat,active:true});
+  hostStatus(g,t.seat,"trainingLink");
 }
 
 export function releaseChain(g:Game,p:Player,nature:Nature) {
   if(g.scenario.training && has(p,"结营"))return;
-  statusChange(g,p,"release",nature==="fire"?1:nature==="thunder"?2:0);
-  emit(g,{type:"link",actor:p.seat,active:false});
+  if(nature==="normal")throw Error("Cannot propagate normal damage");
+  statusChange(g,p.seat,"release",nature);
 }
 
 export function chain(g:Game,e:LinkedEffect){

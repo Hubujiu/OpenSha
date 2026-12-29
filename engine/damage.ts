@@ -106,10 +106,10 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
   if(preventFrom(g,e,amount))return;
   const absorbed = Math.min(amount, p.shield);
   if (absorbed > 0) {
-    statusChange(g,p,"absorb",absorbed);
+    const notice=statusChange(g,p.seat,"absorb",absorbed);
     amount -= absorbed;
     if(!amount&&g.scenario.identity)shieldReceipt(g,e,absorbed);
-    emit(g, { type: "shield", actor: p.seat, amount: -absorbed });
+    emit(g,notice);
   }
   const armor = p.equipment.armor;
   if (amount && armor != null && !e.ignoreArmor && !suppressedArmor(g,p) &&

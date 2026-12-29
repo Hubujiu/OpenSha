@@ -44,12 +44,49 @@ function types(checker, expression, field) {
   return property ? literalStrings(checker.getTypeOfSymbolAtLocation(property, expression)) : [];
 }
 
+const statusLedger = 'engine/status.ts', statusBoundary = 'engine/atomic/status-boundaries.ts';
+const protectedStatus = new Set(['linked','faceDown','shield']);
+
+function statusMetadata(program,root,files,checker,names) {
+  const model = sourceFile(program,'engine/model.ts',root);
+  const player = model.statements.find(s => ts.isInterfaceDeclaration(s) && s.name.text === 'Player');
+  const playerType = player && checker.getTypeAtLocation(player);
+  function isPlayer(expression) {
+    if (!playerType || !expression) return false;
+    const t = checker.getTypeAtLocation(expression);
+    return !(t.flags & (ts.TypeFlags.Any | ts.TypeFlags.Unknown)) && checker.isTypeAssignableTo(t,playerType);
+  }
+  function writes(expression) {
+    if (ts.isPropertyAccessExpression(expression))
+      return protectedStatus.has(expression.name.text) && isPlayer(expression.expression) ? [expression.name.text] : [];
+    if (ts.isElementAccessExpression(expression) && isPlayer(expression.expression))
+      return literalStrings(checker.getTypeAtLocation(expression.argumentExpression)).filter(k => protectedStatus.has(k));
+    return [];
+  }
+  const file = 'engine/atomic/status.ts';
+  if (!files.some(path => sourceKey(path,root) === sourceKey(file,root))) return {isPlayer,writes,actions:{}};
+  const table = variable(sourceFile(program,file,root),'statusCommands');
+  const actions = staticValue(table.initializer,checker);
+  const codes = new Set();
+  for (const [name,entry] of Object.entries(actions)) {
+    if (!Number.isSafeInteger(entry.kind) || entry.kind < 0 || codes.has(entry.kind))
+      throw Error('Invalid status replay code '+name);
+    codes.add(entry.kind);
+    const registered = entry.operation === name && names.has(entry.operation);
+    const host = Array.isArray(entry.host) && entry.host.length && entry.host.every(c => /^OpenSha[.]/.test(c));
+    if (!(registered && entry.host === undefined || host && entry.operation === undefined))
+      throw Error('Unregistered status command '+name);
+  }
+  return {isPlayer,writes,actions};
+}
+
 // An independent site audit. Command construction and execution are separate
 // observations. The same synchronous operation can have one row in each list.
 // A declared entry is a conservative origin, never a semantic proof for a key.
 export function scanHosts(program, root, files, universe, atomicNames, installed = new Map()) {
   const {checker, type, byKind} = universe;
   const methods = atomicMethods(sourceFile(program, commands, root), universe, atomicNames);
+  const status = statusMetadata(program,root,files,checker,atomicNames);
   const covered = new Set([...methods.values()].filter(x => x.effect).map(x => x.kind));
   const producers = [], commits = [], hosts = [], bypasses = [];
   const graph = new Map(), index = new Map(), entries = [];
@@ -70,7 +107,10 @@ export function scanHosts(program, root, files, universe, atomicNames, installed
     if (!file.startsWith('engine/')) continue;
     visit(source, node => {
       if (ts.isFunctionDeclaration(node) && node.body) region(node,file);
-      if (!(ts.isCallExpression(node) || ts.isObjectLiteralExpression(node) || ts.isBinaryExpression(node))) return;
+      const update = (ts.isPrefixUnaryExpression(node) || ts.isPostfixUnaryExpression(node)) &&
+        [ts.SyntaxKind.PlusPlusToken,ts.SyntaxKind.MinusMinusToken].includes(node.operator);
+      if (!(ts.isCallExpression(node) || ts.isObjectLiteralExpression(node) || ts.isBinaryExpression(node) ||
+          ts.isDeleteExpression(node) || update)) return;
       const fn = owner(node);
       function record(dest, attributes) {
         const row = {...location(root,node), column:source.getLineAndCharacterOfPosition(node.getStart()).character + 1,
@@ -81,6 +121,15 @@ export function scanHosts(program, root, files, universe, atomicNames, installed
       function direct(name) {
         const authorized = file === apply && nameOf(fn) === backend.get(name);
         record(authorized ? hosts : bypasses, {category:'backend',operation:name});
+      }
+      function statusWrite(operation) {
+        const authorized = (file === statusLedger && nameOf(fn) === 'statusChange') ||
+          (file === statusBoundary && nameOf(fn) === 'hostStatus');
+        record(authorized ? hosts : bypasses, {category:'status-write',operation});
+      }
+      if (update || ts.isDeleteExpression(node)) {
+        for (const key of status.writes(update ? node.operand : node.expression)) statusWrite(key);
+        return;
       }
       if (ts.isObjectLiteralExpression(node)) {
         if (file === commands) return;
@@ -96,6 +145,8 @@ export function scanHosts(program, root, files, universe, atomicNames, installed
         return;
       }
       if (ts.isBinaryExpression(node)) {
+        if (node.operatorToken.kind >= ts.SyntaxKind.FirstAssignment && node.operatorToken.kind <= ts.SyntaxKind.LastAssignment)
+          for (const key of status.writes(node.left)) statusWrite(key);
         if (node.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
             /[.](turn[.]flags|ruleMarks|extraTurns)$/.test(node.left.getText()))
           record(hosts,{category:'reset-or-replace',operation:node.left.getText()});
@@ -103,6 +154,12 @@ export function scanHosts(program, root, files, universe, atomicNames, installed
       }
       if (ts.isPropertyAccessExpression(node.expression)) {
         const path = node.expression.expression.getText(), name = node.expression.name.text;
+        if (path === 'Object' && name === 'assign' && status.isPlayer(node.arguments[0]))
+          for (const source of node.arguments.slice(1))
+            for (const property of checker.getTypeAtLocation(source).getProperties())
+              if (protectedStatus.has(property.name)) statusWrite(property.name);
+        if (/[.]edits\[.*\]$/.test(path) && ['push','unshift','splice'].includes(name))
+          statusWrite('edits.'+name);
         if (/[.](turn[.]flags|ruleMarks|extraTurns)$/.test(path)) {
           if (name === 'push' || name === 'unshift') direct(path+'.'+name);
           if (['pop','shift','splice'].includes(name)) record(hosts,{category:'consume-or-reset',operation:path+'.'+name});
@@ -131,6 +188,8 @@ export function scanHosts(program, root, files, universe, atomicNames, installed
         if (name === 'emit') {
           const tags = types(checker,node.arguments[1],'type');
           if (tags.includes('skill') || tags.includes('discard')) direct('emit.'+tags.join('|'));
+          else if (tags.includes('link') || tags.includes('flip')) statusWrite('emit.'+tags.join('|'));
+          else if (tags.includes('shield') && ts.isObjectLiteralExpression(node.arguments[1])) statusWrite('emit.shield');
           else if (!tags.length) record(hosts,{category:'event-unresolved',operation:name});
         }
         if (['detach','settle','takeTop','takeBottom','equip','clearZones','shuffle'].includes(name))
@@ -149,8 +208,15 @@ export function scanHosts(program, root, files, universe, atomicNames, installed
       }
       if (callee.file === 'engine/health.ts' && ['updateVitals','grow'].includes(name))
         record(hosts,{category:'health-ledger',operation:name});
-      if (callee.file === 'engine/status.ts' && name === 'statusChange')
-        record(hosts,{category:'status-ledger',operation:name});
+      if (callee.file === statusLedger && name === 'statusChange' ||
+          callee.file === statusBoundary && name === 'hostStatus') {
+        const tags = node.arguments[2] ? literalStrings(checker.getTypeAtLocation(node.arguments[2])) : [];
+        const tracked = name === 'statusChange';
+        const known = tags.length > 0 && (!tracked || tags.every(tag => Object.hasOwn(status.actions,tag)));
+        record(known ? hosts : bypasses,{category:tracked?'status-ledger':'status-boundary',
+          operation:name, commands:tags, ...(known && tracked ? {contracts:tags.map(tag => status.actions[tag])} : {})});
+        return;
+      }
       // Follow local helpers and shared implementations, stopping at the
       // generic dispatch and engine services. Do not join all branches by
       // following the outer match loop back into all possible effects.
@@ -176,7 +242,9 @@ export function scanHosts(program, root, files, universe, atomicNames, installed
   }
   const otherEffects = [...byKind.keys()].filter(kind => !covered.has(kind)).sort();
   const uncoupled = entries.filter(row => !row.sites.length).map(({key,id,point}) => ({key,id,point}));
-  const summary = {commands:methods.size, commonEffects:covered.size, otherEffects:otherEffects.length,
+  const statusSites = Object.fromEntries(Object.keys(status.actions).map(name =>
+    [name,hosts.filter(row => row.category === 'status-ledger' && row.commands.includes(name)).length]));
+  const summary = {statusSites,commands:methods.size, commonEffects:covered.size, otherEffects:otherEffects.length,
     producerSites:producers.length, producers:count(producers,'delivery'), commits:count(commits,'delivery'),
     hostBoundaries:count(hosts,'category'), entries:count(entries,'mode'),
     entriesWithoutSite:count(entries.filter(row=>!row.sites.length),'mode'),

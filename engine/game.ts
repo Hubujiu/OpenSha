@@ -1,3 +1,4 @@
+import {hostStatus} from "./atomic/status-boundaries.ts";
 import {requireResult} from "./atomic/projection.ts";
 import {atom} from "./atomic/commands.ts";
 import {enqueueTurn,applyDraw,announceSkill,applyFlag,debitOwned,discardOwned} from "./atomic/apply.ts";
@@ -111,8 +112,7 @@ function begin(g: Game, seat: Seat, extra = false) {
   if(g.scenario.training && has(p,"放权"))g.stack.push({kind:"legacy",actor:seat,name:"放权"});
   dispatch(g,{point:"回合结束时",actor:seat});
   if (p.faceDown) {
-    statusChange(g,p,"faceUp",0);
-    emit(g, { type: "flip", actor: seat, active: false });
+    statusChange(g,seat,"faceUp");
     for (const phase of phases) {
       tick(g,"phase",phases.indexOf(phase));
       g.turn.phase = phase;
@@ -336,7 +336,7 @@ export function createGame(scenario: Scenario, seed: number): Game {
   if(scenario.training)for(const p of players){
     if(has(p,"怀橘"))p.oranges=3;
     if(has(p,"狂暴"))p.rage=2;
-    if(has(p,"结营"))p.linked=true;
+    if(has(p,"结营"))hostStatus(g,p.seat,"trainingOpen");
   }
   prepareDraft(g);
   advance(g);

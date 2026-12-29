@@ -15,7 +15,7 @@ import {publicName} from "../rules.ts";
 import {listens,snapshot} from "../ruleset/core.ts";
 import {canTake,decide} from "../ruleset/permissions.ts";
 import {statusChange} from "../status.ts";
-import {def,emit,pick} from "../zones.ts";
+import {def,pick} from "../zones.ts";
 
 export type SetStep={kind:"setStep";id:number;actor:number;seq:number;cards:number[];targets:number[];next?:number}|
   {kind:"drawExchange";id:number;actor:number;owner:number;seq:number};
@@ -97,13 +97,8 @@ export function commitSet(g:Game,e:Cursor){
       case "resetEach":
         for(const target of order)for(const edit of op[1]){
           const t=g.players[target];
-          if(edit==="release"){
-            statusChange(g,t,edit,1);
-            emit(g,{type:"link",actor:target,active:false});
-          }else if(t.faceDown){
-            statusChange(g,t,edit,0);
-            emit(g,{type:"flip",actor:target,active:false});
-          }
+          if(edit==="release")statusChange(g,target,edit,"selection");
+          else if(t.faceDown)statusChange(g,target,edit);
         }
         break;
       case "each":

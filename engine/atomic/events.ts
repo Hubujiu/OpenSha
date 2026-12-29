@@ -15,7 +15,7 @@ import {attackRange,canDuel,distance,publicName,seatOrder} from "../rules.ts";
 import {drawCount} from "../ruleset/core.ts";
 import {canGift} from "../ruleset/permissions.ts";
 import {statusChange} from "../status.ts";
-import {emit,pick,takeTop} from "../zones.ts";
+import {pick,takeTop} from "../zones.ts";
 import {zoneSelections} from "../use.ts";
 import {deck,processCard} from "../movement.ts";
 import {rule} from "../vm.ts";
@@ -309,8 +309,7 @@ export function eventTurnOver(g:Game,e:Extract<EventEffect,{kind:"eventTurnOver"
   const a=byId.get(e.id),p=g.players[e.actor];
   if(!a?.closing?.flip||g.turn.phase!=="end"||g.turn.seat!==e.actor||!g.scenario.identity||
      p.life!=="alive"||p.general?.versionKey!==a.versionKey||!has(p,a.key))throw Error("Expired orientation change");
-  statusChange(g,p,"eventTurnOver",0);
-  emit(g,{type:"flip",actor:e.actor,active:p.faceDown});
+  statusChange(g,e.actor,"turnOver");
 }
 
 export function giftPairs(hand:readonly number[],living:readonly number[],owner:number,given:number,limit:number){

@@ -503,3 +503,52 @@ test('mask, lender, partner and contest acquisitions use the enumerated domains 
     assert.deepEqual(g,before);
   }
 });
+
+test('status audit keeps replay entry points apart from untracked direct changes', () => {
+  fixture({
+    'engine/model.ts': `
+      export interface Player {linked:boolean;faceDown:boolean;shield:number}
+      export type Effect={kind:"draw";actor:number};`,
+    'engine/atomic/commands.ts': `
+      import type {Effect} from "../model.ts";
+      const operations={draw:"draw"};
+      export const atom={draw(actor:number):Effect{return {kind:"draw",actor}}};`,
+    'engine/atomic/status.ts': `
+      export const statusCommands=Object.freeze({
+        chain:{kind:0,size:2,host:["OpenSha.Status.chain_iff"]},
+        release:{kind:1,size:2,operation:"release"},
+      });`,
+    'engine/status.ts': `
+      import type {Player} from "./model.ts";
+      export function statusChange(p:Player,seat:number,op:string){p.linked=op==="chain";}`,
+    'engine/atomic/status-boundaries.ts': `
+      import type {Player} from "../model.ts";
+      export function hostStatus(p:Player,seat:number,op:string){if(op==="death")p.shield=0;}`,
+    'engine/other.ts': `
+      import type {Player} from "./model.ts";
+      import {statusChange as change} from "./status.ts";
+      import {hostStatus} from "./atomic/status-boundaries.ts";
+      export function close(p:Player,op:string){
+        change(p,1,"release");
+        change(p,1,"chain");
+        hostStatus(p,1,"death");
+        change(p,1,op);
+        const q=p;
+        q.linked=true;
+        q["faceDown"]=false;
+        q.shield++;
+        p.shield-=1;
+        Object.assign(q,{linked:true});
+        const view={shield:0};
+        view.shield++;
+      }`,
+  }, (root, paths) => {
+    const program=makeProgram(paths), universe=effectUniverse(program,root);
+    const audit=names=>scanHosts(program,root,paths,universe,new Set(names));
+    assert.throws(()=>audit(['draw']),/Unregistered status command release/);
+    const report=audit(['draw','release']);
+    assert.deepEqual(report.summary.statusSites,{chain:1,release:1});
+    assert.deepEqual(report.hosts.filter(row=>row.category==='status-boundary').map(row=>row.commands),[['death']]);
+    assert.deepEqual(report.bypasses.map(row=>row.operation),['statusChange','linked','faceDown','shield','shield','linked']);
+  });
+});

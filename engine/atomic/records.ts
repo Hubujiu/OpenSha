@@ -12,6 +12,7 @@ import {def,detach,emit,pick,randomIndex} from "../zones.ts";
 import {commit} from "../use.ts";
 import {receive} from "../movement.ts";
 import {statusChange} from "../status.ts";
+import type {ShieldNotice} from "../status.ts";
 
 export type Hit={seq:number;actor:number;source:number|null;amount:number};
 export type DamageRecord={seq:number;actor:number;source:number;amount:number;revision:number;index:number};
@@ -124,7 +125,7 @@ export function recordedReply(g:Game,e:RecordReply){
     return;
   }
   const t=g.players[target];
-  let card:number|undefined,rngBefore=0,rngAfter=0,equip=false,credit=0,revealed=false;
+  let card:number|undefined,rngBefore=0,rngAfter=0,equip=false,credit:ShieldNotice|undefined,revealed=false;
   for(const op of a.record[6]){
     switch(op[0]){
       case "announce":
@@ -145,12 +146,12 @@ export function recordedReply(g:Game,e:RecordReply){
         if(card===undefined||!p.hand.includes(card))throw Error("Unheld equipment");
         equip=canEquip(g,actor,card,revealed);break;
       case "shield":
-        credit=op[2];statusChange(g,t,"eventShield",credit);break;
+        credit=statusChange(g,target,"shield",op[2]);break;
       case "schedule":
         journal(g).orders=[...g.recordJournal?.orders??[],{target,turn:e.turn,ownDone:false}];break;
     }
   }
-  if(credit)emit(g,{type:"shield",actor:target,amount:credit});
+  if(credit)emit(g,credit);
   if(hit&&card!==undefined){
     journal(g).acquisition={seq:hit.seq,actor,target:target+1,card:card+1,rngBefore,rngAfter,equip};
     if(equip){

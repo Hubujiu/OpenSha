@@ -1,3 +1,4 @@
+import {hostStatus} from "../atomic/status-boundaries.ts";
 import {applyDraw} from "../atomic/apply.ts";
 import {atom} from "../atomic/commands.ts";
 import {openingVoices} from "../voice-origin.ts";
@@ -147,8 +148,7 @@ export function chooseContest(g:Game,actor:Seat,index:number) {
     const q=g.players[s];
     q.maxHp=q.hp=startingHp(g,q);
     if(plan.hidden) q.concealed=true;
-    if(i===0)q.shield=plan.hostGuard;
-    if(key==="fort" && (i===0 || i===4)) q.shield=2;
+    hostStatus(g,s,"contestOpen");
     const first=key==="pact"?4+Number(q.general!.hp>=4)+Number(q.partner!.hp>=4):
       key==="auction"?auction(c.offers).firstCards:plan.firstCards;
     applyDraw(g,atom.draw(q.seat,i===0 ? first : i===seats.length-1 ? plan.lastCards : g.scenario.initialHand));

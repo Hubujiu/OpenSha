@@ -9,7 +9,7 @@ import {label,omit,targetOption} from "../abilities/jobs.ts";
 import {canTake} from "../ruleset/permissions.ts";
 import {statusChange} from "../status.ts";
 import {legalActions} from "../rules.ts";
-import {emit,pick} from "../zones.ts";
+import {pick} from "../zones.ts";
 
 export type SuitStep={kind:"suit";actor:number;program:number}&(
   {stage:"reward";option?:number}|{stage:"pay";target:number;card?:number});
@@ -88,8 +88,7 @@ export function paySuit(g:Game,actor:number,target:number,seq:number,card:number
   discardFromHand(g,target,card);
   announce(g,a,actor,loss?a.when[5]:a.prohibit[4],target,card);
   if(loss){
-    statusChange(g,p,"suitFlip",card);
-    emit(g,{type:"flip",actor,active:p.faceDown});
+    statusChange(g,actor,"penalizeSuit",card);
     g.stack.push(atom.loseHp(target,loss));
   }
   const plays=legalActions({...g,prompt:{kind:"play",actor}});

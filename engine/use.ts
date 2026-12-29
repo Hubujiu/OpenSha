@@ -1,3 +1,4 @@
+import {hostStatus} from "./atomic/status-boundaries.ts";
 import {announceSkill,applyDraw,applyFlag,applyHeal} from "./atomic/apply.ts";
 import {atom} from "./atomic/commands.ts";
 import {eventRules,startEvent,turnBonus} from "./atomic/events.ts";
@@ -341,9 +342,8 @@ export function applyCard(g: Game, u: Use) {
       if(g.scenario.training && e.flag==="linked" && !t.linked && has(t,"谦节")){
         announceSkill(g,atom.announce(t.seat,"谦节"));break;
       }
-      if (e.flag === "linked") statusChange(g,t,"chain",card);
-      else t.faceDown = !t.faceDown;
-      emit(g, { type: e.flag === "linked" ? "link" : "flip", actor: t.seat, active: t[e.flag] });
+      if (e.flag === "linked") statusChange(g,t.seat,"chain",card,u.as??null);
+      else hostStatus(g,t.seat,"cardFlip",card);
       break;
     case "delay":
       remove(g.resolving, card);

@@ -1,3 +1,4 @@
+import {hostStatus} from "./atomic/status-boundaries.ts";
 import {applyDraw,debitOwned} from "./atomic/apply.ts";
 import {atom} from "./atomic/commands.ts";
 import {distanceCue} from "./atomic/intercepts.ts";
@@ -121,8 +122,7 @@ export function fall(g: Game, p: Player, source: Seat | null) {
   if(g.sky)clearSky(g,p);
   tick(g,"death",p.seat);
   trace(g, { point: "死亡", actor: p.seat, target:source });
-  p.faceDown = p.linked = false;
-  p.shield = 0;
+  hostStatus(g,p.seat,"death");
   const voiceOrigins=deathVoices(g,p);
   emit(g, { type: "death", actor: p.seat,...(voiceOrigins.length?{voiceOrigins}:{}) });
   returnOnDeath(g,p);

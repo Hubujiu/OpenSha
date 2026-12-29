@@ -8,7 +8,6 @@ import {owner,publish,ballot} from "./active-skill.ts";
 import {targetOption} from "../abilities/jobs.ts";
 import {prohibits} from "./queries.ts";
 import {publicName} from "../rules.ts";
-import {emit} from "../zones.ts";
 import {statusChange} from "../status.ts";
 
 type Point={stage:"plan";mask:number}|{stage:"next"}|{stage:"attack";target:number;face:number}|{stage:"settle"};
@@ -43,7 +42,7 @@ function buyPhases(g:Game,a:PhaseExchange,p:Player,mask:number){
   const {skipped,flip}=costs(a,mask);
   g.phasePlan={id:a.id,mask,cursor:0,prior:null};
   for(const phase of skipped)if(!g.turn.skipped.includes(phase))g.turn.skipped.push(phase);
-  if(flip){statusChange(g,p,"overlapFlip",0);emit(g,{type:"flip",actor,active:p.faceDown});}
+  if(flip)statusChange(g,actor,"overlapCost");
   announce(g,a,{actor,stage:"plan",choice:mask,branch:a.cue,target:null,face:null,blocked:false});
   g.stack.push(step(a,actor,{stage:"next"}));
 }
@@ -80,11 +79,10 @@ export function offerSettlement(g:Game,p:Player){
 }
 function settleTurn(g:Game,a:Settlement,p:Player){
   if(!healthThreshold(a,g.turn.dealt??0,p.hp))throw Error("Insufficient damage");
-  const actor=p.seat,down=p.faceDown,linked=p.linked;
+  const actor=p.seat;
   announce(g,a,{actor,stage:"settle",choice:0,branch:a.cue,target:null,face:null,blocked:false});
-  applyHeal(g,atom.heal(p.seat,a.then[1]));statusChange(g,p,"restoreStatus",0);
-  if(down)emit(g,{type:"flip",actor,active:false});
-  if(linked)emit(g,{type:"link",actor,active:false});
+  applyHeal(g,atom.heal(p.seat,a.then[1]));
+  statusChange(g,actor,"restoreStatus");
 }
 export function runPhaseCost(g:Game,e:PhaseStep){
   const a=phaseById(e.id),p=g.players[e.actor];

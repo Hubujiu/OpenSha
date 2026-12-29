@@ -136,8 +136,11 @@ const operations={
   announce:"announce",mark:"mark",signal:"signal",
 } as const satisfies Record<AtomicName,Capability["operation"]>;
 const registry=new Map(atomicCapabilities.map(c=>[c.operation,c]));
-export function atomicContract(command:AtomicName):Capability{
-  const contract=registry.get(operations[command]);
+export function registeredContract(operation:Capability["operation"]):Capability{
+  const contract=registry.get(operation);
   if(!contract)throw Error("Missing atomic contract");
   return contract;
+}
+export function atomicContract(command:AtomicName):Capability{
+  return registeredContract(operations[command]);
 }

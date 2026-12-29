@@ -1,3 +1,4 @@
+import {hostStatus} from "../atomic/status-boundaries.ts";
 import {talents} from "../abilities/acquisition.ts";
 import {announceSkill,applyDraw,applyFlag,applyHeal} from "../atomic/apply.ts";
 import {atom} from "../atomic/commands.ts";
@@ -177,7 +178,7 @@ export function revealDying(g:Game,p:Player) {
     c.spared=true;
     if(c.rage[actor]>=2 && g.players.every(q=>q.life!=="dead")) {
       clearZones(g,p);
-      p.linked=p.faceDown=false;
+      hostStatus(g,actor,"contestRescue");
       applyHeal(g,atom.heal(p.seat,2-p.hp));
       applyDraw(g,atom.draw(p.seat,3));
       log(g,actor,"脱身");

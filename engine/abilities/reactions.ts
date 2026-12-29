@@ -1,3 +1,4 @@
+import {hostStatus} from "../atomic/status-boundaries.ts";
 import {applyDraw,applyHeal,recoverDiscard} from "../atomic/apply.ts";
 import {atom} from "../atomic/commands.ts";
 import { endWeather } from "./weather.ts";
@@ -9,7 +10,7 @@ import { controlPhase } from "./control.ts";
 import type { DamageEffect,Game,Option,Effect,Player,Use,Phase } from "../model.ts";
 import { credit } from "./invasion.ts";
 import { distance,has,publicName } from "../rules.ts";
-import {clearZones,emit,pick} from "../zones.ts";
+import {clearZones,pick} from "../zones.ts";
 import { rule } from "../vm.ts";
 import { isCaptain,printed,spent,spendOnce } from "./filters.ts";
 import { announce,discardOne,drawN,each,healOne,job,label,loseOne,offer,omit,others,owned,show,targetOption,wounds } from "./jobs.ts";
@@ -104,8 +105,7 @@ export function reaction(g:Game,e:TalentJob) {
   switch(e.name) {
     case "消耗":spendOnce(p,e.skill);break;
     case "翻面":
-      p.faceDown=!p.faceDown;
-      emit(g,{type:"flip",actor,active:p.faceDown});
+      hostStatus(g,actor,"trainingFlip");
       break;
     case "涅槃":
       if(p.life==="dying" && !spent(p,name))offer(g,actor,name,[job(actor,"复原")]);
@@ -114,9 +114,7 @@ export function reaction(g:Game,e:TalentJob) {
       if(p.life!=="dying")break;
       spendOnce(p,"涅槃");
       clearZones(g,p);
-      if(p.linked)emit(g,{type:"link",actor,active:false});
-      if(p.faceDown)emit(g,{type:"flip",actor,active:false});
-      p.linked=p.faceDown=false;
+      hostStatus(g,actor,"trainingRescue");
       applyDraw(g,atom.draw(p.seat,3));
       applyHeal(g,atom.heal(p.seat,rule("refill",3,p.maxHp,p.hp)));
       break;

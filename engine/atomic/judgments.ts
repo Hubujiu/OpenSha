@@ -10,7 +10,7 @@ import {has} from "../abilities/loadout.ts";
 import {printed} from "../abilities/filters.ts";
 import {isBlack} from "../cards.ts";
 import {statusChange} from "../status.ts";
-import {def,emit,pick} from "../zones.ts";
+import {def,pick} from "../zones.ts";
 
 export type JudgmentStep={kind:"judgment";actor:number;program:number}&(
   {stage:"price";card:number}|{stage:"target";card:number;target:number;seq:number}|
@@ -65,9 +65,9 @@ export function payForTrial(g:Game,actor:number,seq:number,card:number,target:nu
   discardOwned(g,p.seat,card);
   return true;
 }
-function turnOnFailure(g:Game,p:Player,card:number){
-  statusChange(g,p,"judgmentFlip",card);
-  emit(g,{type:"flip",actor:p.seat,active:p.faceDown});
+function turnOnFailure(g:Game,a:PaidJudgment,actor:number,card:number){
+  announce(g,a,actor,a.fallback[1]);
+  statusChange(g,actor,"turnOnFailure",card);
 }
 export function resolveTrial(g:Game,target:number,card:number,program=g.pendingJudgment?.program){
   const actor=g.turn.seat,p=g.players[actor],a=trialFor(p.general?.versionKey),t=g.players[target];
@@ -77,11 +77,11 @@ export function resolveTrial(g:Game,target:number,card:number,program=g.pendingJ
   const win=finalColor(a,isBlack(printed(g,t,card))),draw=win?drawJudgment(a,t.hp,t.maxHp):0;
   finishJudgment(g,a,actor,target,card,draw);
   g.turn.flags.splice(i,1);
-  announce(g,a,actor,win?a.reward[4]:a.fallback[1]);
   if(win){
+    announce(g,a,actor,a.reward[4]);
     applyFlag(g,atom.flag(excludeSeat(a,target)));
     if(draw>0)g.stack.push(atom.draw(target,draw,["judgment",a.id]));
-  }else turnOnFailure(g,p,card);
+  }else turnOnFailure(g,a,actor,card);
   return true;
 }
 
