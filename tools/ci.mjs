@@ -2,6 +2,7 @@ import {execFileSync,spawnSync} from "node:child_process";
 import {mkdirSync,readFileSync,writeFileSync} from "node:fs";
 import {fileURLToPath} from "node:url";
 import {join} from "node:path";
+import {availableParallelism} from "node:os";
 import assert from "node:assert/strict";
 import {plan} from "./ci/plan.mjs";
 
@@ -77,7 +78,7 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     const report=join(out,"headless.xml");
     // NSH has a wall-clock limit per synchronous JS call. Avoid starving
     // a single full-length replay on machines reporting many logical CPUs.
-    run(nsh,["test","--jobs","4","--junit",report],"headless");
+    run(nsh,["test","--jobs",String(Math.min(4,availableParallelism())),"--junit",report],"headless");
     const xml=readFileSync(report,"utf8");
     assert.ok(xml.includes("<testcase")&&!/<(failure|error|skipped)\b/.test(xml),"Empty or incomplete tests");
     const {cases}=await import("./skill-audit.mjs");

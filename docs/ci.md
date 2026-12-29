@@ -51,6 +51,8 @@ node tools/ci.mjs
 
 最后一行执行全部检查。规则任务运行 [verify.mjs](../tools/verify.mjs)，构建 Lean、审计定理依赖、重新导出并比对生成文件、检验宿主执行和故意篡改的回放。证明的结论和假设见 [formal/README.md](../formal/README.md)。自动检查不会证明所有未来内容都无缺陷。
 
+无界面测试按进程可用的处理器并发运行，最多同时执行 4 个文件。资源紧张的 Linux 环境可用 `taskset` 选择空闲核心，例如 `taskset --cpu-list 0,2 node tools/ci.mjs code`。此设置只影响并发数，保留全部测试和 NSH 的调用时限。
+
 命令行工具的测试日志在 `.nsh/ci/reports/cli-tests.log`，图像工具的测试日志在 `.nsh/ci/reports/art-tests.log`。也可单独运行以下命令。
 
 ```sh
