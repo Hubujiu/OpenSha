@@ -8,6 +8,7 @@ import {join} from "node:path";
 import {pathToFileURL} from "node:url";
 import {capabilities} from "./data/capabilities.mjs";
 import {demands} from "./data/demands.mjs";
+import {atlasAliases} from "./data/atlas-aliases.mjs";
 
 const inputs=[
   ["content/skill-materials/evidence.json","fa8b3c1be84b53ad51cbd7d891b0c8d7af1c686eaff58cc970c561e3ca53da46"],
@@ -50,11 +51,13 @@ const verified=new Set(["revision","sameText","atlas","canonical"]);
 const capIds=new Set(capabilities.map(([id])=>id));
 
 export async function extractMaterials(dir,sourceFile) {
-  const sizes=new Map();
+  const sizes=new Map(),linkedFiles=new Map();
   const checked=([file,hash])=>{
     const body=read(join(dir,file));
     assert.equal(sha(body),hash,"#229 input changed "+file);
-    sizes.set(file,body.trimEnd().split("\n").length);
+    const lines=body.trimEnd().split("\n");
+    sizes.set(file,lines.length);
+    if(/^content\/skill-materials\/(skills|evidence)\.json$/.test(file))linkedFiles.set(file,lines);
     return body;
   };
   const [evidence,clausesByRule,versions,skills,unlinked]=inputs.map(entry=>{
@@ -66,6 +69,11 @@ export async function extractMaterials(dir,sourceFile) {
     for(const path of source.evidence??[]){
       const [file,line]=evidenceLocation(path);
       assert(line<=sizes.get(file),"Evidence out of range "+path);
+      // The two JSON files and versions.jsonl have independent sort orders.
+      if(linkedFiles.has(file)){
+        const record=JSON.parse(linkedFiles.get(file)[line-1].trim().replace(/,$/,""));
+        assert.equal(record.id,versions[source.line-1].id,"Wrong material evidence "+path);
+      }
     }
   }
   const facts=new Map(evidence.analyzed.map(row=>[row.id,row]));
@@ -160,7 +168,10 @@ export function checkPath(path,version,allowed=capIds) {
   }
   const absent=Array.from({length:version.clauses},(_,i)=>i+1).filter(n=>!covered.has(n));
   assert.deepEqual(absent,version.unresolved??[],"Incomplete clause coverage "+id);
-  assert(steps.length,"No clause evidence "+id);
+  // A draft may preserve every clause position but no defensible operation.
+  // The equality above still requires every missing clause to be explicit.
+  assert(steps.length||(version.provenance==="draft"&&version.clauses>0&&
+    version.evidence?.length&&version.note),"No clause evidence "+id);
 }
 
 function currentSkills(map) {
@@ -258,6 +269,15 @@ export function materials(map,rows=readVersions(),paths=readPaths(),sources=read
     }
   }
   for(const key of Object.keys(byDemand))assert(byDemand[key].uses.length,"Unused material demand "+key);
+  // Aliases only affect discovery. Never overwrite the revision, mode or
+  // program used for the exact-ID join, even for two byte-identical texts.
+  const names=new Set(versions.filter(v=>!v.historical).map(v=>JSON.stringify([v.ownerName,v.name,v.version])));
+  for(const [owner,name,version,line] of atlasAliases){
+    const v=versions[line-1],key=JSON.stringify([owner,name,version]);
+    assert(v&&v.ownerName===owner&&!v.historical&&!v.atlasAlias&&!names.has(key),"Invalid atlas alias "+key);
+    names.add(key);
+    v.atlasAlias={name,version};
+  }
   const count=f=>versions.filter(f).length;
   const totals={versions:versions.length,available:count(v=>v.path),paths:identities.size,clauses,steps,untagged,
     verified:count(v=>verified.has(v.provenance)),demands:demands.length,
@@ -270,7 +290,7 @@ export function materials(map,rows=readVersions(),paths=readPaths(),sources=read
     product:count(v=>v.skill&&v.status==="installed"),isolated:count(v=>v.skill&&v.status==="unbound"),
     offline:count(v=>v.offline),unbound:count(v=>v.status==="unbound"),unknown:count(v=>v.path===null)};
   return {totals,versions,paths,byCapability,byDemand,
-    snapshot:sha(JSON.stringify([rows,sources,paths,demands]))};
+    snapshot:sha(JSON.stringify([rows,sources,paths,demands,atlasAliases]))};
 }
 
 if(import.meta.main) {

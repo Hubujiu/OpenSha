@@ -1451,19 +1451,19 @@
 [同武将版本](materials.md#owner-1071) · 草稿未绑定程序<br>
 [草稿 L1074](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/docs/unified/p0/versions.jsonl#L1074) · 技能页 17541 · 修订 43299 · 指纹 `89d315449eca` · 锁定技 · 收录 · 2 个分句<br>
 [草稿证据，待核](materials.md#basis-draft) · 依据 #229 分句、程序及仓库中的相关证据整理。尚未复验规则原文。 [逐版证据](pending.md#pending-1074)<br>
-仅列有依据的分句需求和未确定的条件，不能据此执行。尚无充分证据确定第1句的具体动作<br>
+第1句缺动作依据。第2句的 character.transform 标签也会命中替换武将牌上所附的牌，见现行版第1073行。无法确认爆料版替换的对象，两句均不建立动作或能力边<br>
 [evidence.json L1733](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/content/skill-materials/evidence.json#L1733) · [parse.mjs L70](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/tools/skill-materials/parse.mjs#L70)
 
 <a id="m-1074-p0"></a>[类型栏](pending.md#pending-1074-p0)　无需求标签
 
-**时机与条件**　本局使用牌相关的分支<br>
-**代价与次数**　锁定技，存在次数限制<br>
-**目标**　武将及按类别区分的牌
+**时机与条件**　第1句出现用牌和移牌的时机线索，尚不能确定触发条件<br>
+**代价与次数**　类型栏为锁定技，第1句有次数限制线索<br>
+**目标**　第2句涉及角色和牌，替换对象未确定
 
 | 步 | 分句 | 条件 | 操作 | 能力或未对应原因 | #229 需求 |
 | --- | --- | --- | --- | --- | --- |
 | — | <a id="m-1074-p1"></a>[1](pending.md#pending-1074-p1) | — | [动作未确定，查看线索](pending.md#pending-1074-p1) | — | [`card.move`](demands.md#d-card.move) [`card.use`](demands.md#d-card.use) [`health.damage`](demands.md#d-health.damage) [`rule.modify`](demands.md#d-rule.modify) [`usage.limit`](demands.md#d-usage.limit) [`choice.request`](demands.md#d-choice.request) |
-| 1 | <a id="m-1074-p2"></a>[2](pending.md#pending-1074-p2) | 变更分支 | 存在更换武将或变身的动作，具体身份和条件未保留 | [`mode`](capabilities.md#c-mode) | [`card.classify`](demands.md#d-card.classify) [`character.transform`](demands.md#d-character.transform) |
+| — | <a id="m-1074-p2"></a>[2](pending.md#pending-1074-p2) | — | [动作未确定，查看线索](pending.md#pending-1074-p2) | — | [`card.classify`](demands.md#d-card.classify) [`character.transform`](demands.md#d-character.transform) |
 
 <a id="m-1075"></a>
 
@@ -1940,8 +1940,8 @@
 [同武将版本](materials.md#owner-960) · 草稿未绑定程序<br>
 [草稿 L1098](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/docs/unified/p0/versions.jsonl#L1098) · 技能页 17589 · 修订 43353 · 指纹 `0d4741632599` · 一般技 · 收录 · 5 个分句<br>
 [草稿证据，待核](materials.md#basis-draft) · 依据 #229 分句、程序及仓库中的相关证据整理。尚未复验规则原文。 [逐版证据](pending.md#pending-1098)<br>
-仅列有依据的分句需求和未确定的条件，不能据此执行。尚无充分证据确定第2、3、4、5句的具体动作<br>
-[evidence.json L1759](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/content/skill-materials/evidence.json#L1759) · [parse.mjs L21](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/tools/skill-materials/parse.mjs#L21) · [parse.mjs L29](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/tools/skill-materials/parse.mjs#L29)
+第2至4句只有牌面线索。第5句出现授予技能、弃牌数量与回合结束期限，技能名和对应关系不明。不能把现行版牌名移入爆料版<br>
+[evidence.json L1759](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/content/skill-materials/evidence.json#L1759) · [skills.json L1103](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/content/skill-materials/skills.json#L1103) · [parse.mjs L21](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/tools/skill-materials/parse.mjs#L21) · [parse.mjs L29](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/tools/skill-materials/parse.mjs#L29)
 
 <a id="m-1098-p0"></a>[类型栏](pending.md#pending-1098-p0)　无需求标签
 

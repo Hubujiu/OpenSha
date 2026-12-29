@@ -1320,17 +1320,17 @@
 [规则解读 · 技能页修订 29424](materials-24.md#m-2321) · [草稿 #229 的绑定](reference.md#ref-msgs-4367-classic-sk-4369)
 
 - **时机**　杀、酒次数查询，及成功使用牌或打出无懈可击后
-- **条件**　身份局裴秀有效，前次点数 P 与本次单材料点数 N 都在 1 到 13 才可比较。场景不允许 @rank。
-- **费用与次数**　强制，无支付。
+- **条件**　身份局裴秀技能有效，前次点数 P 与本次单张实体材料点数 N 都在 1 到 13 才可比较。场景不允许 @rank。
+- **费用与次数**　强制，无支付。图鉴对照列出每回合最多摸 2 张，固定修订待核。主线未设此上限。
 - **目标**　自己的使用次数、摸牌与额外酒加成。
-- **读取**　`g.atlasRank` `g.events` `t.drank` `u.materials` `g.scenario`
-- **写入**　`g.atlasRank` `t.atlasWine` `u.atlasDrink` `u.bonus` `p.hand`
+- **读取**　`g.atlasRank` `g.events` `t.seat` `t.attacks` `t.drank` `t.atlasWine` `u.materials` `u.rescuing` `g.scenario` `g.rules`
+- **写入**　`g.atlasRank` `t.attacks` `t.atlasWine` `u.atlasDrink` `u.bonus` `p.hand`
 
 | 步骤 | 执行与分支 | 相关 Effect | 能力 | 源码 |
 | --- | --- | --- | --- | --- |
-| 1 | N 是 P 的倍数时，杀可突破次数，已饮酒也可再用酒。只读预检不推进记录。 | — | [quota](capabilities.md#c-quota) · [check](capabilities.md#c-check) | [`msgs-4367.scale`](../../engine/abilities/msgs-4367.ts#L23-L27) [`msgs-4367.atlasFree`](../../engine/abilities/msgs-4367.ts#L64-L69) [`rules.slashBudget`](../../engine/rules.ts#L176-L185) [`rules.targets`](../../engine/rules.ts#L234-L292) |
-| 2 | 重复饮酒时置 atlasDrink，生效后累加 atlasWine。下次当前回合座使用 limited 攻击时并入 bonus 后清零。 | [`apply`](effects.md#e-apply) | [record](capabilities.md#c-record) · [damageValue](capabilities.md#c-damageValue) · [expire](capabilities.md#c-expire) | [`use.commit`](../../engine/use.ts#L59-L171) [`use.applyCard`](../../engine/use.ts#L282-L370) |
-| 3 | 按最新 play 或无懈 respond 校验。P 是 N 的倍数则摸 1，相等时两项皆得。单材料更新前值，无点数重置为 0。一般打出、预览与重铸不推进。 | [`draw`](effects.md#e-draw) | [record](capabilities.md#c-record) · [draw](capabilities.md#c-draw) | [`use.commit`](../../engine/use.ts#L59-L171) [`responses.answer`](../../engine/responses.ts#L72-L122) [`msgs-4367.recordAtlas`](../../engine/abilities/msgs-4367.ts#L73-L78) [`msgs-4367.atlasUse`](../../engine/abilities/msgs-4367.ts#L31-L42) |
+| 1 | N 是 P 的倍数时，杀可突破次数，已饮酒也可再用酒。若监听 @cardUsable，杀的额度以 65535 为初值交查询裁定。只读预检不推进记录。 | — | [quota](capabilities.md#c-quota) · [check](capabilities.md#c-check) | [`cards.checkScenario`](../../engine/cards.ts#L117-L208) [`msgs-4367.scale`](../../engine/abilities/msgs-4367.ts#L23-L27) [`msgs-4367.atlasFree`](../../engine/abilities/msgs-4367.ts#L64-L69) [`rules.slashBudget`](../../engine/rules.ts#L176-L185) [`rules.targets`](../../engine/rules.ts#L234-L292) [`intent.atlasMultiple`](../../engine/intent.ts#L71-L74) [`intent.quota`](../../engine/intent.ts#L75-L79) |
+| 2 | 回合座提交计次的倍数杀走 unlimited，attacks 仍加 1。强制不计次的杀走 forced。非救援的倍数酒仅在已饮酒时置 atlasDrink，生效后累加 atlasWine。回合座下次提交 limited 攻击时将其并入 bonus 后清零，含不计次攻击。 | [`apply`](effects.md#e-apply) | [quota](capabilities.md#c-quota) · [record](capabilities.md#c-record) · [damageValue](capabilities.md#c-damageValue) · [expire](capabilities.md#c-expire) | [`use.commit`](../../engine/use.ts#L59-L171) [`usage.spend`](../../engine/usage.ts#L19-L34) [`usage.nextUsage`](../../engine/usage.ts#L9-L17) [`use.applyCard`](../../engine/use.ts#L282-L370) |
+| 3 | 核验本人最新 play（含回合外使用及救援）或无懈 respond。按倍数、约数或相等公布分支，无需实际突破次数。P 是 N 的倍数时每次安排摸 1，相等时两项皆得。单材料更新前值，跨回合保留，无点数重置为 0。一般打出、预览与重铸不推进。 | [`draw`](effects.md#e-draw) | [record](capabilities.md#c-record) · [draw](capabilities.md#c-draw) | [`use.commit`](../../engine/use.ts#L59-L171) [`responses.answer`](../../engine/responses.ts#L72-L122) [`msgs-4367.recordAtlas`](../../engine/abilities/msgs-4367.ts#L73-L78) [`msgs-4367.atlasUse`](../../engine/abilities/msgs-4367.ts#L31-L42) |
 
 | 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
 | --- | --- | --- | --- | --- | --- |
@@ -2447,16 +2447,16 @@
 **授予**　[毌丘俭·清侧](extension.md#s-msgs-3120-classic-sk-3123)
 
 - **时机**　自己准备阶段入口
-- **条件**　有效毌丘俭，至少一人已死，至少三张不同的荣，尚未觉醒。
-- **费用与次数**　强制觉醒，完成等量替换后减 1 点体力上限。
+- **条件**　身份局毌丘俭存活且已明置，技能有效，尚未觉醒。场上至少一人已死，荣至少三张且实体互异。
+- **费用与次数**　强制觉醒，换牌可选。即使不换也要减 1 点体力上限。
 - **目标**　自己。
-- **读取**　`p.life` `p.fields` `p.hand` `p.spent` `t.phase`
+- **读取**　`g.scenario` `p.general` `p.concealed` `p.life` `p.fields` `p.hand` `p.spent` `t.seat` `t.phase`
 - **写入**　`p.hand` `p.fields` `p.spent` `p.maxHp` `p.hp`
 
 | 步骤 | 执行与分支 | 相关 Effect | 能力 | 源码 |
 | --- | --- | --- | --- | --- |
-| 1 | 入栈与执行时都核验，按当时荣的总数摸牌。 | [`guan.awake`](effects.md#e-guan-awake) [`draw`](effects.md#e-draw) | [awaken](capabilities.md#c-awaken) · [count](capabilities.md#c-count) · [draw](capabilities.md#c-draw) | [`game.enter`](../../engine/game.ts#L155-L226) [`guan.guanPhase`](../../engine/abilities/guan.ts#L45-L48) [`guan-binding.awaken`](../../engine/abilities/guan-binding.ts#L21-L23) [`guan.guanStep`](../../engine/abilities/guan.ts#L53-L93) |
-| 2 | 交替选择手牌和荣，等量时可完成，允许零交换。整组检验后先存再取，写鸿举消耗键取得本版清侧，再处理减上限。 | [`guan.exchange`](effects.md#e-guan-exchange) [`loseMaxHp`](effects.md#e-loseMaxHp) | [exchange](capabilities.md#c-exchange) · [chooseCard](capabilities.md#c-chooseCard) · [grant](capabilities.md#c-grant) · [loseMaxHp](capabilities.md#c-loseMaxHp) | [`guan-binding.exchangeHonor`](../../engine/abilities/guan-binding.ts#L24-L27) [`deposits.swapDeposits`](../../engine/abilities/deposits.ts#L40-L47) [`guan.guanStep`](../../engine/abilities/guan.ts#L53-L93) [`filters.spendOnce`](../../engine/abilities/filters.ts#L59-L62) [`loadout.learned`](../../engine/abilities/loadout.ts#L27-L34) |
+| 1 | 入栈与执行时都核验觉醒条件。重验成功才公布鸿举，按此时荣的总数摸牌，摸完再开等量交换。 | [`guan.awake`](effects.md#e-guan-awake) [`draw`](effects.md#e-draw) | [awaken](capabilities.md#c-awaken) · [count](capabilities.md#c-count) · [draw](capabilities.md#c-draw) | [`game.enter`](../../engine/game.ts#L155-L226) [`guan.guanPhase`](../../engine/abilities/guan.ts#L45-L48) [`guan.win`](../../engine/abilities/guan.ts#L23-L26) [`kuai-binding.owns`](../../engine/abilities/kuai-binding.ts#L11) [`guan-binding.awaken`](../../engine/abilities/guan-binding.ts#L21-L23) [`guan.guanStep`](../../engine/abilities/guan.ts#L53-L93) [`guan.pub`](../../engine/abilities/guan.ts#L27-L30) |
+| 2 | 从摸牌后的手牌开始，交替选择一张手牌和一张荣。等量时可完成，允许零交换。确认时重验整组等量、实体互异及当前位置，通过后先存入所有选定的手牌，再取回所选荣。写入鸿举消耗键授予本版清侧 sk-3123，随后结算减上限。 | [`guan.exchange`](effects.md#e-guan-exchange) [`loseMaxHp`](effects.md#e-loseMaxHp) | [exchange](capabilities.md#c-exchange) · [chooseCard](capabilities.md#c-chooseCard) · [grant](capabilities.md#c-grant) · [loseMaxHp](capabilities.md#c-loseMaxHp) | [`guan-binding.exchangeHonor`](../../engine/abilities/guan-binding.ts#L24-L27) [`deposits.swapDeposits`](../../engine/abilities/deposits.ts#L40-L47) [`guan.guanStep`](../../engine/abilities/guan.ts#L53-L93) [`filters.spendOnce`](../../engine/abilities/filters.ts#L59-L62) [`loadout.learned`](../../engine/abilities/loadout.ts#L27-L34) [`damage.lose`](../../engine/damage.ts#L68-L80) |
 
 | 步骤 | 公开来源 | 分支 | 生效条件与结果 | 源码 | 观察用例 |
 | --- | --- | --- | --- | --- | --- |

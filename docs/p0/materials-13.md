@@ -135,7 +135,8 @@
 
 [同武将版本](materials.md#owner-1207) · 草稿未绑定程序<br>
 [草稿 L1207](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/docs/unified/p0/versions.jsonl#L1207) · 技能页 1830 · 修订 43179 · 指纹 `44a24e1eff3b` · 锁定技 · 收录 · 2 个分句<br>
-[原修订](materials.md#basis-revision) · 指纹和分句索引已核对
+[原修订](materials.md#basis-revision) · 指纹和分句索引已核对<br>
+镜像显示为 役鬼 · 国战
 
 <a id="m-1207-p0"></a>类型栏　无需求标签
 
@@ -221,7 +222,8 @@
 
 [同武将版本](materials.md#owner-1207) · 草稿未绑定程序<br>
 [草稿 L1211](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/docs/unified/p0/versions.jsonl#L1211) · 技能页 1831 · 修订 43284 · 指纹 `9e74bbfc4f32` · 一般技 · 收录 · 1 个分句<br>
-[原修订](materials.md#basis-revision) · 指纹和分句索引已核对
+[原修订](materials.md#basis-revision) · 指纹和分句索引已核对<br>
+镜像显示为 汲魂 · 国战
 
 <a id="m-1211-p0"></a>类型栏　无需求标签
 

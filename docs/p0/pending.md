@@ -16,13 +16,14 @@
 
 ## 缺少具体动作的分句
 
-以下 15 个位置在材料中保留分句编号，不计入动作步骤。来源未提供正文的版本没有分句号，单独列在末尾。
+以下 16 个位置在材料中保留分句编号，不计入动作步骤。来源未提供正文的版本没有分句号，单独列在末尾。
 
 | 材料版本 | 未确定的分句 | #229 线索 |
 | --- | --- | --- |
 | [496 · 谋贾诩 · 帷幕 · 经典](materials-05.md#m-496) | [第3句](materials-05.md#m-496-p3) | [查看位置与候选](#pending-496-p3) |
 | [710 · 张既 · 攸业 · 经典 · 测试服原版/精英测试I版](materials-08.md#m-710) | [第2句](materials-08.md#m-710-p2) | [查看位置与候选](#pending-710-p2) |
 | [1074 · 势黄权 · 固势 · 经典 · 2026年10月爆料版](materials-11.md#m-1074) | [第1句](materials-11.md#m-1074-p1) | [查看位置与候选](#pending-1074-p1) |
+| [1074 · 势黄权 · 固势 · 经典 · 2026年10月爆料版](materials-11.md#m-1074) | [第2句](materials-11.md#m-1074-p2) | [查看位置与候选](#pending-1074-p2) |
 | [1098 · 丁姝 · 照抚 · 经典 · 2026年6月爆料版](materials-11.md#m-1098) | [第2句](materials-11.md#m-1098-p2) | [查看位置与候选](#pending-1098-p2) |
 | [1098 · 丁姝 · 照抚 · 经典 · 2026年6月爆料版](materials-11.md#m-1098) | [第3句](materials-11.md#m-1098-p3) | [查看位置与候选](#pending-1098-p3) |
 | [1098 · 丁姝 · 照抚 · 经典 · 2026年6月爆料版](materials-11.md#m-1098) | [第4句](materials-11.md#m-1098-p4) | [查看位置与候选](#pending-1098-p4) |
@@ -402,7 +403,7 @@
 
 ### [496 · 谋贾诩 · 帷幕 · 经典](materials-05.md#m-496) · `14059@41849` · 草稿未绑定程序 · [返回分类](#pending)
 
-图鉴仅2句，目标取消对应固定第1句，轮次检查和检索均对应第2句。固定第3句没有动作证据，不把检索移到此句，也不推断先选类别
+按图鉴第1句取消目标，第2句检查轮次并检索。保留图鉴的排版符号时，按原索引器分出的第3段只有撇号，各维度均无动作标签。固定修订第3句仍待核
 
 **#229 依据**　[版本 L496](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/docs/unified/p0/versions.jsonl#L496) · [clause-facts.jsonl L401](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/tools/capability-map/clause-facts.jsonl#L401)
 
@@ -1424,9 +1425,9 @@ p1仓库证据还显示有标记写入、未持有校验与使用限制，但图
 
 ### [710 · 张既 · 攸业 · 经典 · 测试服原版/精英测试I版](materials-08.md#m-710) · `15433@43115` · 草稿未绑定程序 · [返回分类](#pending)
 
-仅列有依据的分句需求和未确定的条件，不能据此执行。尚无充分证据确定第2句的具体动作
+第2句有受到伤害后的时机线索，涉及移牌和体力，具体顺序、收付者与数量不明
 
-**#229 依据**　[版本 L710](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/docs/unified/p0/versions.jsonl#L710) · [clause-facts.jsonl L586](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/tools/capability-map/clause-facts.jsonl#L586) · [evidence.json L1368](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/content/skill-materials/evidence.json#L1368) · [parse.mjs L128](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/tools/skill-materials/parse.mjs#L128)
+**#229 依据**　[版本 L710](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/docs/unified/p0/versions.jsonl#L710) · [clause-facts.jsonl L586](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/tools/capability-map/clause-facts.jsonl#L586) · [evidence.json L1368](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/content/skill-materials/evidence.json#L1368) · [skills.json L711](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/content/skill-materials/skills.json#L711) · [parse.mjs L128](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/tools/skill-materials/parse.mjs#L128)
 
 | 位置 | 需求标签 | #229 分句依据与候选 |
 | --- | --- | --- |
@@ -1678,7 +1679,7 @@ p1仓库证据还显示有标记写入、未持有校验与使用限制，但图
 
 ### [1074 · 势黄权 · 固势 · 经典 · 2026年10月爆料版](materials-11.md#m-1074) · `17541@43299` · 草稿未绑定程序 · [返回分类](#pending)
 
-仅列有依据的分句需求和未确定的条件，不能据此执行。尚无充分证据确定第1句的具体动作
+第1句缺动作依据。第2句的 character.transform 标签也会命中替换武将牌上所附的牌，见现行版第1073行。无法确认爆料版替换的对象，两句均不建立动作或能力边
 
 **#229 依据**　[版本 L1074](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/docs/unified/p0/versions.jsonl#L1074) · [clause-facts.jsonl L915](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/tools/capability-map/clause-facts.jsonl#L915) · [evidence.json L1733](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/content/skill-materials/evidence.json#L1733) · [parse.mjs L70](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/tools/skill-materials/parse.mjs#L70)
 
@@ -1686,7 +1687,7 @@ p1仓库证据还显示有标记写入、未持有校验与使用限制，但图
 | --- | --- | --- |
 | <a id="pending-1074-p0"></a>[类型栏](materials-11.md#m-1074-p0) | — | `trigger.continuous` `condition.locked` |
 | <a id="pending-1074-p1"></a>[第1句](materials-11.md#m-1074-p1)<br>**动作未确定** | [`card.move`](demands.md#d-card.move) [`card.use`](demands.md#d-card.use) [`health.damage`](demands.md#d-health.damage) [`rule.modify`](demands.md#d-rule.modify) [`usage.limit`](demands.md#d-usage.limit) [`choice.request`](demands.md#d-choice.request) | `trigger.use` `trigger.cardsMoved` `condition.once` `condition.quota` `condition.face` `target.self` `target.card` `state.health` `state.history` `choice.select` `choice.branch` `timing.after` `timing.game` `atom.card.move` `atom.card.use` `atom.health.damage` `atom.rule.modify` `atom.usage.limit` `atom.choice.request`<br>契约候选　`choice.offer`<br>缺对应操作　[`card.move`](demands.md#d-card.move) [`card.use`](demands.md#d-card.use) [`health.damage`](demands.md#d-health.damage) [`rule.modify`](demands.md#d-rule.modify) [`usage.limit`](demands.md#d-usage.limit)<br>未采纳　`card.sample` |
-| <a id="pending-1074-p2"></a>[第2句](materials-11.md#m-1074-p2) | [`card.classify`](demands.md#d-card.classify) [`character.transform`](demands.md#d-character.transform) | `condition.face` `target.player` `target.card` `state.attached` `state.health` `state.identity` `choice.select` `atom.card.classify` `atom.character.transform`<br>缺对应操作　[`card.classify`](demands.md#d-card.classify) [`character.transform`](demands.md#d-character.transform)<br>复核项　缺对应动作 |
+| <a id="pending-1074-p2"></a>[第2句](materials-11.md#m-1074-p2)<br>**动作未确定** | [`card.classify`](demands.md#d-card.classify) [`character.transform`](demands.md#d-character.transform) | `condition.face` `target.player` `target.card` `state.attached` `state.health` `state.identity` `choice.select` `atom.card.classify` `atom.character.transform`<br>缺对应操作　[`card.classify`](demands.md#d-card.classify) [`character.transform`](demands.md#d-character.transform)<br>复核项　缺对应动作 |
 
 <a id="pending-1076"></a>
 
@@ -1707,9 +1708,9 @@ p1仓库证据还显示有标记写入、未持有校验与使用限制，但图
 
 ### [1098 · 丁姝 · 照抚 · 经典 · 2026年6月爆料版](materials-11.md#m-1098) · `17589@43353` · 草稿未绑定程序 · [返回分类](#pending)
 
-仅列有依据的分句需求和未确定的条件，不能据此执行。尚无充分证据确定第2、3、4、5句的具体动作
+第2至4句只有牌面线索。第5句出现授予技能、弃牌数量与回合结束期限，技能名和对应关系不明。不能把现行版牌名移入爆料版
 
-**#229 依据**　[版本 L1098](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/docs/unified/p0/versions.jsonl#L1098) · [clause-facts.jsonl L934](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/tools/capability-map/clause-facts.jsonl#L934) · [evidence.json L1759](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/content/skill-materials/evidence.json#L1759) · [parse.mjs L21](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/tools/skill-materials/parse.mjs#L21) · [parse.mjs L29](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/tools/skill-materials/parse.mjs#L29)
+**#229 依据**　[版本 L1098](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/docs/unified/p0/versions.jsonl#L1098) · [clause-facts.jsonl L934](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/tools/capability-map/clause-facts.jsonl#L934) · [evidence.json L1759](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/content/skill-materials/evidence.json#L1759) · [skills.json L1103](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/content/skill-materials/skills.json#L1103) · [parse.mjs L21](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/tools/skill-materials/parse.mjs#L21) · [parse.mjs L29](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/tools/skill-materials/parse.mjs#L29)
 
 | 位置 | 需求标签 | #229 分句依据与候选 |
 | --- | --- | --- |
@@ -1724,9 +1725,9 @@ p1仓库证据还显示有标记写入、未持有校验与使用限制，但图
 
 ### [1119 · 苏越 · 筑殿 · 经典 · 爆料版](materials-12.md#m-1119) · `17611@43387` · 草稿未绑定程序 · [返回分类](#pending)
 
-仅列有依据的分句需求和未确定的条件，不能据此执行。尚无充分证据确定第5、6句的具体动作
+第5句有受到伤害后、每轮及历史检查线索。第6句涉及本局与身份相关状态，依据不足以确定胜负或其他操作
 
-**#229 依据**　[版本 L1119](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/docs/unified/p0/versions.jsonl#L1119) · [clause-facts.jsonl L947](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/tools/capability-map/clause-facts.jsonl#L947) · [evidence.json L1778](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/content/skill-materials/evidence.json#L1778) · [parse.mjs L128](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/tools/skill-materials/parse.mjs#L128) · [parse.mjs L85](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/tools/skill-materials/parse.mjs#L85) · [parse.mjs L87](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/tools/skill-materials/parse.mjs#L87)
+**#229 依据**　[版本 L1119](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/docs/unified/p0/versions.jsonl#L1119) · [clause-facts.jsonl L947](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/tools/capability-map/clause-facts.jsonl#L947) · [evidence.json L1778](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/content/skill-materials/evidence.json#L1778) · [skills.json L1122](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/content/skill-materials/skills.json#L1122) · [parse.mjs L128](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/tools/skill-materials/parse.mjs#L128) · [parse.mjs L85](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/tools/skill-materials/parse.mjs#L85) · [parse.mjs L87](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/tools/skill-materials/parse.mjs#L87)
 
 | 位置 | 需求标签 | #229 分句依据与候选 |
 | --- | --- | --- |

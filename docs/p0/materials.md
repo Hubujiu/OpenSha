@@ -26,6 +26,27 @@
 | <a id="basis-draft"></a>草稿证据，待核 | 68 | 依据 #229 分句、程序及仓库中的相关证据整理。尚未复验规则原文。 |
 | <a id="basis-unavailable"></a>无正文 | 1 | 来源没有提供可解析的规则，只保留身份与来源。 |
 
+## 镜像异名对照
+
+按持有者、模式和规则正文区分同名历史版本。镜像显示名只用于检索。按编号复核请参阅[离线核对说明](../../tools/p0/README.md)。
+
+| 武将 | 镜像技能 · 模式 | 固定资料技能 · 模式 |
+| --- | --- | --- |
+| 杜预 | 灭吴 · 国战 | [破竹 · 国战 №11](materials-01.md#m-11) |
+| 神姜维 | 孤悬 · 巅峰 | [天涛 · 巅峰 №727](materials-08.md#m-727) |
+| 神姜维 | 孤悬 · 经典 | [天涛 · 经典 №728](materials-08.md#m-728) |
+| 神姜维 | 星阵 · 巅峰 | [星魂 · 巅峰 №766](materials-08.md#m-766) |
+| 神姜维 | 星阵 · 经典 | [星魂 · 经典 №767](materials-08.md#m-767) |
+| 势曹爽 | 擅政 · 巅峰2 | [奢权 · 巅峰2 №850](materials-09.md#m-850) |
+| 势曹爽 | 擅政 · 经典 | [奢权 · 经典 №851](materials-09.md#m-851) |
+| 势曹爽 | 骄奢 · 巅峰 | [典易 · 巅峰 №854](materials-09.md#m-854) |
+| 势曹爽 | 骄奢 · 经典 | [典易 · 经典 №855](materials-09.md#m-855) |
+| 势曹爽 | 授柄 · 巅峰 | [溺尊 · 巅峰 №863](materials-09.md#m-863) |
+| 势曹爽 | 授柄 · 巅峰2 | [溺尊 · 巅峰2 №864](materials-09.md#m-864) |
+| 界左慈 | 役鬼 · 国战 | [游方 · 国战 №1207](materials-13.md#m-1207) |
+| 界左慈 | 汲魂 · 国战 | [化势 · 国战 №1211](materials-13.md#m-1211) |
+| 蒋琬 | 尽瘁 · 巅峰 | [尽瘁 · 巅峰1 №1460](materials-15.md#m-1460) |
+
 ## 按来源行号
 
 [1–100](materials-01.md) · [101–200](materials-02.md) · [201–300](materials-03.md) · [301–400](materials-04.md) · [401–500](materials-05.md) · [501–600](materials-06.md) · [601–700](materials-07.md) · [701–800](materials-08.md) · [801–900](materials-09.md) · [901–1000](materials-10.md) · [1001–1100](materials-11.md) · [1101–1200](materials-12.md) · [1201–1300](materials-13.md) · [1301–1400](materials-14.md) · [1401–1500](materials-15.md) · [1501–1600](materials-16.md) · [1601–1700](materials-17.md) · [1701–1800](materials-18.md) · [1801–1900](materials-19.md) · [1901–2000](materials-20.md) · [2001–2100](materials-21.md) · [2101–2200](materials-22.md) · [2201–2300](materials-23.md) · [2301–2400](materials-24.md) · [2401–2500](materials-25.md) · [2501–2600](materials-26.md) · [2601–2648](materials-27.md)

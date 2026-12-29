@@ -177,6 +177,11 @@ export function materialPages(map) {
     "已复核规则指纹和分句索引的版本有 "+checked+" 个。另有 "+(records.length-checked-unknown.length)+" 个版本仍待核对原文，"+unknown.length+" 个版本没有规则正文。材料依据与程序安装状态分别统计。",
     "用[需求反查](demands.md)从 "+Object.keys(map.materials.byDemand).length+" 个草稿标签定位版本与分句，并查阅关联能力。用[待核清单](pending.md)核对各版本的材料依据和缺少动作的分句。",
     evidenceTable,
+    "## 镜像异名对照",
+    "按持有者、模式和规则正文区分同名历史版本。镜像显示名只用于检索。按编号复核请参阅[离线核对说明](../../tools/p0/README.md)。",
+    ["| 武将 | 镜像技能 · 模式 | 固定资料技能 · 模式 |","| --- | --- | --- |",...records.filter(v=>v.atlasAlias).map(v=>
+      row([text(v.ownerName),text(v.atlasAlias.name)+" · "+text(v.atlasAlias.version),
+        link(text(v.name)+" · "+version(v)+" №"+v.line,materialLink(v.line))]))].join("\n"),
     "## 按来源行号",
     byPage.map(([n,items])=>link(range(items),file(n))).join(" · "),
     "## 按武将查找",
@@ -211,7 +216,8 @@ export function materialPages(map) {
     const scope=verified(v)?"指纹和分句索引已核对":origins[basis][1]+" "+link("逐版证据",pendingLink(v.line));
     const refs=(v.evidence??[]).map(path=>evidenceLink(blob,path));
     const parts=[anchor("m-"+v.line),"## "+v.line+" · "+text(v.ownerName)+" · "+text(v.name)+" · "+version(v),
-      [back+" · "+routes(v),evidence,label+" · "+scope,v.note?text(v.note):"",refs.join(" · ")].filter(Boolean).join("<br>\n")];
+      [back+" · "+routes(v),evidence,label+" · "+scope,
+        v.atlasAlias?"镜像显示为 "+text(v.atlasAlias.name)+" · "+text(v.atlasAlias.version):"",v.note?text(v.note):"",refs.join(" · ")].filter(Boolean).join("<br>\n")];
     if(path) {
       const position=p=>anchor(positionId(v.line,p))+(verified(v)?(p||"类型栏"):link(p||"类型栏",pendingLink(v.line,p)));
       parts.push(position(0)+"　"+(tagsAt(v,0)||"无需求标签"));

@@ -88,12 +88,12 @@ export const compare = [
   },
   {
     id:"msgs-3120-classic/sk-3122", name:"鸿举", trigger:"自己准备阶段入口",
-    guard:"有效毌丘俭，至少一人已死，至少三张不同的荣，尚未觉醒。",
-    cost:"强制觉醒，完成等量替换后减 1 点体力上限。", target:"自己。",
-    read:"p.life p.fields p.hand p.spent t.phase", write:"p.hand p.fields p.spent p.maxHp p.hp",
+    guard:"身份局毌丘俭存活且已明置，技能有效，尚未觉醒。场上至少一人已死，荣至少三张且实体互异。",
+    cost:"强制觉醒，换牌可选。即使不换也要减 1 点体力上限。", target:"自己。",
+    read:"g.scenario p.general p.concealed p.life p.fields p.hand p.spent t.seat t.phase", write:"p.hand p.fields p.spent p.maxHp p.hp",
     steps:[
-      ["game.enter guan.guanPhase guan-binding.awaken guan.guanStep","guan.awake draw","awaken count draw","入栈与执行时都核验，按当时荣的总数摸牌。"],
-      ["guan-binding.exchangeHonor deposits.swapDeposits guan.guanStep filters.spendOnce loadout.learned","guan.exchange loseMaxHp","exchange chooseCard grant loseMaxHp","交替选择手牌和荣，等量时可完成，允许零交换。整组检验后先存再取，写鸿举消耗键取得本版清侧，再处理减上限。"],
+      ["game.enter guan.guanPhase guan.win kuai-binding.owns guan-binding.awaken guan.guanStep guan.pub","guan.awake draw","awaken count draw","入栈与执行时都核验觉醒条件。重验成功才公布鸿举，按此时荣的总数摸牌，摸完再开等量交换。"],
+      ["guan-binding.exchangeHonor deposits.swapDeposits guan.guanStep filters.spendOnce loadout.learned damage.lose","guan.exchange loseMaxHp","exchange chooseCard grant loseMaxHp","从摸牌后的手牌开始，交替选择一张手牌和一张荣。等量时可完成，允许零交换。确认时重验整组等量、实体互异及当前位置，通过后先存入所有选定的手牌，再取回所选荣。写入鸿举消耗键授予本版清侧 sk-3123，随后结算减上限。"],
     ],
   },
   {

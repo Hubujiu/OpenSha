@@ -493,7 +493,7 @@
 {"line":493,"path":"c4152e2fe659630f","provenance":"atlas"}
 {"line":494,"path":"7215cc20bde16ffd","note":"第2句选牌范围图鉴作“中/区域内”两写法并存，适用模式待核，第3句仅可证为弃置未选牌，具体是否限于手牌或其他区域仓库未核明","provenance":"parallel"}
 {"line":495,"path":"637b5c7baa62f547","provenance":"canonical"}
-{"line":496,"path":"629739dfc9404536","unresolved":[3],"note":"图鉴仅2句，目标取消对应固定第1句，轮次检查和检索均对应第2句。固定第3句没有动作证据，不把检索移到此句，也不推断先选类别","provenance":"parallel"}
+{"line":496,"path":"629739dfc9404536","unresolved":[3],"note":"按图鉴第1句取消目标，第2句检查轮次并检索。保留图鉴的排版符号时，按原索引器分出的第3段只有撇号，各维度均无动作标签。固定修订第3句仍待核","provenance":"parallel"}
 {"line":497,"path":"e0e4c1f2f3cd7b82","provenance":"atlas"}
 {"line":498,"path":"b8f25c1ae9aff098","provenance":"atlas"}
 {"line":499,"path":"e3797fc31189fe5a","provenance":"sameText"}
@@ -707,7 +707,7 @@
 {"line":707,"path":"db2979451c540c25","provenance":"revision"}
 {"line":708,"path":"e1bc992aaee9a011","provenance":"revision"}
 {"line":709,"path":"b5eb96aa35900ab8","provenance":"atlas"}
-{"line":710,"path":"15dc4cf37f95a099","evidence":["content/skill-materials/evidence.json#L1368","tools/skill-materials/parse.mjs#L128"],"unresolved":[2],"note":"仅列有依据的分句需求和未确定的条件，不能据此执行。尚无充分证据确定第2句的具体动作","provenance":"draft"}
+{"line":710,"path":"15dc4cf37f95a099","evidence":["content/skill-materials/evidence.json#L1368","content/skill-materials/skills.json#L711","tools/skill-materials/parse.mjs#L128"],"unresolved":[2],"note":"第2句有受到伤害后的时机线索，涉及移牌和体力，具体顺序、收付者与数量不明","provenance":"draft"}
 {"line":711,"path":"dd5af53be7fa4e43","provenance":"atlas"}
 {"line":712,"path":"373cc13635b9d608","provenance":"atlas"}
 {"line":713,"path":"ff3f0b7565b9ac81","provenance":"revision"}
@@ -1071,7 +1071,7 @@
 {"line":1071,"path":"419f8548509085d1","provenance":"atlas"}
 {"line":1072,"path":"419f8548509085d1","provenance":"atlas"}
 {"line":1073,"path":"212117720acc25f9","provenance":"atlas"}
-{"line":1074,"path":"57cb94fb35f7435a","evidence":["content/skill-materials/evidence.json#L1733","tools/skill-materials/parse.mjs#L70"],"unresolved":[1],"note":"仅列有依据的分句需求和未确定的条件，不能据此执行。尚无充分证据确定第1句的具体动作","provenance":"draft"}
+{"line":1074,"path":"57cb94fb35f7435a","evidence":["content/skill-materials/evidence.json#L1733","tools/skill-materials/parse.mjs#L70"],"unresolved":[1,2],"note":"第1句缺动作依据。第2句的 character.transform 标签也会命中替换武将牌上所附的牌，见现行版第1073行。无法确认爆料版替换的对象，两句均不建立动作或能力边","provenance":"draft"}
 {"line":1075,"path":"d7293f1c81965a4d","provenance":"atlas"}
 {"line":1076,"path":"8777a0bed0202874","evidence":["content/skill-materials/skills.json#L1079","content/skill-materials/evidence.json#L1735"],"note":"仅列有依据的分句需求和未确定的条件，不能据此执行","provenance":"draft"}
 {"line":1077,"path":"18453c15834b7e35","provenance":"atlas"}
@@ -1095,7 +1095,7 @@
 {"line":1095,"path":"1242c77bf0579c21","provenance":"revision"}
 {"line":1096,"path":"dc5a6537a22bd3a4","provenance":"atlas"}
 {"line":1097,"path":"af2e96cf4393d9de","note":"第2至4句是牌名分支，共用第1句开销。固定第5句可定位获得技能，适用牌名、期限和序号比较据图鉴。未据此扩展为任意响应或打出","provenance":"parallel"}
-{"line":1098,"path":"f0d6656ec5a139f1","evidence":["content/skill-materials/evidence.json#L1759","tools/skill-materials/parse.mjs#L21","tools/skill-materials/parse.mjs#L29"],"unresolved":[2,3,4,5],"note":"仅列有依据的分句需求和未确定的条件，不能据此执行。尚无充分证据确定第2、3、4、5句的具体动作","provenance":"draft"}
+{"line":1098,"path":"f0d6656ec5a139f1","evidence":["content/skill-materials/evidence.json#L1759","content/skill-materials/skills.json#L1103","tools/skill-materials/parse.mjs#L21","tools/skill-materials/parse.mjs#L29"],"unresolved":[2,3,4,5],"note":"第2至4句只有牌面线索。第5句出现授予技能、弃牌数量与回合结束期限，技能名和对应关系不明。不能把现行版牌名移入爆料版","provenance":"draft"}
 {"line":1099,"path":"7d816cffe79b945c","provenance":"revision"}
 {"line":1100,"path":"7d816cffe79b945c","provenance":"revision"}
 {"line":1101,"path":"7d816cffe79b945c","provenance":"revision"}
@@ -1116,7 +1116,7 @@
 {"line":1116,"path":"07d63292f3924eb7","note":"在场武将的名字在图鉴中缺失，不能据此替代为任意武将。图鉴第2句另有次数条件标签，增量待核。未见另需明置或受选者确认的依据","provenance":"parallel"}
 {"line":1117,"path":"3c14be947e35cb01","provenance":"canonical"}
 {"line":1118,"path":"aa59410cd8c38c0c","note":"固定第2至5句另有其他角色标签，图鉴未明确各处是否排除本人。第1句重铸后摸牌的参照对象不明。四档按图鉴列示，叠加规则和胜利条件待核","provenance":"parallel"}
-{"line":1119,"path":"39507825d393dbc8","evidence":["content/skill-materials/evidence.json#L1778","tools/skill-materials/parse.mjs#L128","tools/skill-materials/parse.mjs#L85","tools/skill-materials/parse.mjs#L87"],"unresolved":[5,6],"note":"仅列有依据的分句需求和未确定的条件，不能据此执行。尚无充分证据确定第5、6句的具体动作","provenance":"draft"}
+{"line":1119,"path":"39507825d393dbc8","evidence":["content/skill-materials/evidence.json#L1778","content/skill-materials/skills.json#L1122","tools/skill-materials/parse.mjs#L128","tools/skill-materials/parse.mjs#L85","tools/skill-materials/parse.mjs#L87"],"unresolved":[5,6],"note":"第5句有受到伤害后、每轮及历史检查线索。第6句涉及本局与身份相关状态，依据不足以确定胜负或其他操作","provenance":"draft"}
 {"line":1120,"path":"c8c2249def5eaedd","provenance":"atlas"}
 {"line":1121,"path":"499a283c8a923208","evidence":["content/skill-materials/skills.json#L1124","content/skill-materials/evidence.json#L1780"],"note":"仅列有依据的分句需求和未确定的条件，不能据此执行","provenance":"draft"}
 {"line":1122,"path":"be34cfa4f7d571c5","provenance":"atlas"}

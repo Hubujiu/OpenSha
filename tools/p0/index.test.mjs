@@ -9,6 +9,7 @@ import {evidence} from "./evidence.mjs";
 import {render} from "./render.mjs";
 import {createHash} from "node:crypto";
 import {html} from "./html.mjs";
+import {atlas} from "./atlas.mjs";
 import {labels,readObservations,summarize} from "./observations.mjs";
 import {collect} from "./observe.mjs";
 import {materials,readVersions,readSources,checkPath} from "./materials.mjs";
@@ -335,7 +336,7 @@ test("the material ledger preserves every fixed identity, type and numbered clau
   assert.deepEqual(["included","reference","unlinked"].map(k=>versions.filter(v=>v.inclusion===k).length),
     [2614,26,8]);
   assert.deepEqual([t.product,t.isolated,t.offline,t.unbound,t.unknown],[136,12,23,2488,1]);
-  assert.deepEqual([t.verified,t.verifiedProduct,t.parallel,t.draft,t.unresolved],[2494,134,85,68,15]);
+  assert.deepEqual([t.verified,t.verifiedProduct,t.parallel,t.draft,t.unresolved],[2494,134,85,68,16]);
   assert.equal(new Set(versions.map(v=>v.id)).size,t.versions);
   assert.equal(new Set(versions.filter(v=>v.skill).map(v=>v.skill)).size,t.product+t.isolated);
   assert.equal(versions.filter(v=>v.unresolved).length,10);
@@ -354,6 +355,56 @@ test("the material ledger preserves every fixed identity, type and numbered clau
     if(v.offline)assert(!v.skill,v.id);
   }
   assert.equal(count,t.steps);
+});
+
+test("the offline atlas reader rejects other input before evaluating any page or loading a worktree",async()=>{
+  await assert.rejects(atlas("not-a-checkout",import.meta.filename),/Unexpected atlas bytes/);
+});
+
+test("Pei Xiu's live public trace allows a third divisor draw in one turn",async()=>{
+  const {atlasAt}=await import("../../tests/atlas-pilot.ts");
+  const {perspective}=await import("../../engine/index.ts");
+  const {state}=atlasAt(13,41);
+  const events=perspective(state,4).events;
+  const draws=[];
+  for(const [i,e] of events.entries()){
+    if(e.turn!==3||e.actor!==3||e.type!=="skill"||e.origin?.skillId!=="sk-4369")continue;
+    assert.equal(e.origin.versionKey,"msgs-4367-classic");
+    const next=events[i+1];
+    assert.equal(next.type,"draw");
+    assert.equal(next.actor,e.actor);
+    assert.equal(next.turn,e.turn);
+    draws.push([e.origin.branchId,next.amount]);
+  }
+  assert.deepEqual(draws,[["divisor",1],["both",1],["divisor",1]]);
+  assert.match(skill("msgs-4367-classic/sk-4369").cost,/主线未设此上限/);
+});
+
+test("a broad identity tag cannot turn a card replacement into a hero change",()=>{
+  const {versions,paths,byCapability,byDemand}=map.materials;
+  const v=versions[1073];
+  assert.equal(v.name,"固势");
+  assert.deepEqual(v.unresolved,[1,2]);
+  assert.deepEqual(paths[v.path].steps,[]);
+  assert(byDemand["character.transform"].uses.some(u=>u.line===v.line));
+  assert(!Object.values(byCapability).flat().some(u=>u.line===v.line));
+  assert.throws(()=>checkPath(paths[v.path],{...v,unresolved:[1]}),/Incomplete clause/);
+  assert.throws(()=>checkPath(paths[v.path],{...v,provenance:"atlas"}),/No clause evidence/);
+  assert(paths[versions[1072].path].steps.some(s=>s.op.includes("替换")));
+});
+
+test("atlas display aliases keep mode, release and owner distinct",()=>{
+  const {versions}=map.materials;
+  const names=versions.filter(v=>v.atlasAlias);
+  assert.equal(names.length,14);
+  assert(names.every(v=>!v.historical));
+  assert.deepEqual(lookup(map,"material","擅政").filter(v=>v.atlasAlias).map(v=>[v.line,v.name,v.version]),
+    [[850,"奢权","巅峰2"],[851,"奢权","经典"]]);
+  assert.equal(versions[1459].ruleFingerprint,versions[1460].ruleFingerprint);
+  assert.deepEqual(versions[1459].atlasAlias,{name:"尽瘁",version:"巅峰"});
+  assert.equal(versions[1460].atlasAlias,undefined);
+  assert(!versions[11].atlasAlias);
+  assert.equal(versions[10].atlasAlias.name,"灭吴");
 });
 
 test("material, runtime and draft queries preserve multiple meanings and unbound versions",()=>{

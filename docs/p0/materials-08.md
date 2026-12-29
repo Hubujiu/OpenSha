@@ -193,8 +193,8 @@
 [同武将版本](materials.md#owner-707) · 草稿未绑定程序<br>
 [草稿 L710](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/docs/unified/p0/versions.jsonl#L710) · 技能页 15433 · 修订 43115 · 指纹 `0c0fe868bed9` · 锁定技 · 收录 · 2 个分句<br>
 [草稿证据，待核](materials.md#basis-draft) · 依据 #229 分句、程序及仓库中的相关证据整理。尚未复验规则原文。 [逐版证据](pending.md#pending-710)<br>
-仅列有依据的分句需求和未确定的条件，不能据此执行。尚无充分证据确定第2句的具体动作<br>
-[evidence.json L1368](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/content/skill-materials/evidence.json#L1368) · [parse.mjs L128](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/tools/skill-materials/parse.mjs#L128)
+第2句有受到伤害后的时机线索，涉及移牌和体力，具体顺序、收付者与数量不明<br>
+[evidence.json L1368](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/content/skill-materials/evidence.json#L1368) · [skills.json L711](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/content/skill-materials/skills.json#L711) · [parse.mjs L128](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/tools/skill-materials/parse.mjs#L128)
 
 <a id="m-710-p0"></a>[类型栏](pending.md#pending-710-p0)　无需求标签
 
@@ -536,7 +536,8 @@
 
 [同武将版本](materials.md#owner-727) · 草稿未绑定程序<br>
 [草稿 L727](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/docs/unified/p0/versions.jsonl#L727) · 技能页 15844 · 修订 40019 · 指纹 `145dcb75b6de` · 锁定技 · 收录 · 2 个分句<br>
-[原修订](materials.md#basis-revision) · 指纹和分句索引已核对
+[原修订](materials.md#basis-revision) · 指纹和分句索引已核对<br>
+镜像显示为 孤悬 · 巅峰
 
 <a id="m-727-p0"></a>类型栏　无需求标签
 
@@ -556,7 +557,8 @@
 
 [同武将版本](materials.md#owner-727) · 草稿未绑定程序<br>
 [草稿 L728](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/docs/unified/p0/versions.jsonl#L728) · 技能页 15844 · 修订 40019 · 指纹 `145dcb75b6de` · 锁定技 · 收录 · 2 个分句<br>
-[原修订](materials.md#basis-revision) · 指纹和分句索引已核对
+[原修订](materials.md#basis-revision) · 指纹和分句索引已核对<br>
+镜像显示为 孤悬 · 经典
 
 <a id="m-728-p0"></a>类型栏　无需求标签
 
@@ -1329,7 +1331,8 @@
 
 [同武将版本](materials.md#owner-727) · 草稿未绑定程序<br>
 [草稿 L766](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/docs/unified/p0/versions.jsonl#L766) · 技能页 16014 · 修订 43130 · 指纹 `b1c638470bc7` · 一般技 · 收录 · 2 个分句<br>
-[原修订](materials.md#basis-revision) · 指纹和分句索引已核对
+[原修订](materials.md#basis-revision) · 指纹和分句索引已核对<br>
+镜像显示为 星阵 · 巅峰
 
 <a id="m-766-p0"></a>类型栏　无需求标签
 
@@ -1351,7 +1354,8 @@
 
 [同武将版本](materials.md#owner-727) · 草稿未绑定程序<br>
 [草稿 L767](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/docs/unified/p0/versions.jsonl#L767) · 技能页 16014 · 修订 43130 · 指纹 `b1c638470bc7` · 一般技 · 收录 · 2 个分句<br>
-[原修订](materials.md#basis-revision) · 指纹和分句索引已核对
+[原修订](materials.md#basis-revision) · 指纹和分句索引已核对<br>
+镜像显示为 星阵 · 经典
 
 <a id="m-767-p0"></a>类型栏　无需求标签
 

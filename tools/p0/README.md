@@ -52,7 +52,7 @@ node tools/ci.mjs code
 | `reference` | [草稿 #229 对照](../../docs/p0/reference.md) 的程序绑定、调用和后端分派。草稿 Effect 与当前代码分开编号并核对。 |
 | `materials.versions`、`paths` | [技能资料](../../docs/p0/materials.md)按来源顺序排。通过 path 读取门槛、费用、目标和动作。p 是原分句号，cond 为当前步条件，op 为作用，caps 为需求导航。无独立能力时 reason 说明缘由。缺句单列在 unresolved，缺文则 path 为空。 |
 | `materials.byDemand`、`materials.byCapability` | [需求标签](../../docs/p0/demands.md)逆查草稿行号与位置，能力逆查行号与该材料的步骤序号。二者均不自动生成运行时边。 |
-| `materials.snapshot` | 对有序资料、来源、解读和需求词表的 JSON 做 SHA-256。与引擎源码摘要分开更新。 |
+| `materials.snapshot` | 对有序资料、来源、解读、需求词表与镜像异名表的 JSON 做 SHA-256。与引擎源码摘要分开更新。 |
 
 ## 实际调度与事件
 
@@ -86,6 +86,22 @@ node tools/p0/materials.mjs check ../OpenSha-P0-reference .nsh/normalized-rules.
 - `data/sources.jsonl` 区分原修订、同文复验、图鉴原文和图鉴技能引用规范化。四类都经过原指纹及分句索引复验。没有复验的图鉴对照、仅草稿证据和无正文条目列在[待核清单](../../docs/p0/pending.md)。解读不等于程序准入。
 - 初次整理时用 GPT-5.4 mini 和 GPT-5.4 批量拆句、对照和复核，再针对计数、目标、可选分支与版本差异修订。指纹只能核实材料版本。运行时映射以当前源码为准，历史解读有独立的证据等级。后续复核直接编辑结构化记录，生成器无网络请求。
 - 更新来源时先核对新修订、摘要、所有者与程序。用 `reference.mjs write` 和 `materials.mjs write` 加工作树路径重建各自的固定投影，重新复核对应的语义和测试。禁止用相近版本补齐缺文。
+
+## 图鉴复核
+
+[图鉴异名表](../../docs/p0/materials.md#镜像异名对照)列出 14 处名称或模式差异。用 `material 擅政` 能找到历史的擅政与镜像同名的现行奢权。结果中 `atlasAlias` 只表示镜像的显示方式，精确身份仍看 `id`。蒋琬的巅峰1、巅峰2同文，仍按固定来源的模式修正分别定位。
+
+如有本地的 768 条目图鉴 HTML，可用以下命令输出逐条对照的 JSON。最后一个参数可省略，格式与上节相同。工具只读取内嵌数据，先检查固定文件摘要，全程离线。图鉴有更新时，应重新核查版本与姓名，不能沿用旧坐标。
+
+```sh
+node tools/p0/atlas.mjs ../OpenSha-P0-reference .nsh/atlas.html .nsh/atlas-report.json .nsh/normalized-rules.json
+```
+
+图鉴文件的 SHA-256 是 `5667916dab7725747df96f642b0707c1e4e41f4fcb8c25111cea3ff2d541007e`。图鉴共 768 个条目、1,746 个技能栏、2,015 条分模式描述。按武将、技能和模式定位到 1,845 条现行资料，另有 170 条属于草稿明确排除的角色。输出另列 16 个没有描述的技能栏和 5 个没有技能的条目。无正文的“窥目”占一个描述字段。
+
+- `general`、`slot`、`skill`、`number` 分别是镜像中的武将顺序、武将内技能顺序、全局技能顺序和全局非空描述顺序。都从 1 开始。`line` 和 `id` 指向固定版本资料。`generalLine` 指向 #229 的 generals.json。排除依据在 `exclusionReasons`。
+- `exact` 表示镜像去除显示格式后与固定指纹和索引一致。`display` 表示已核原文中的技能引用省去标题后缀后与镜像一致。`different` 仅表示文字仍有差异。`identity` 只对照身份。`unavailable` 表示原文为未知。`excluded` 表示草稿排除。未提供本地正文时，无法区分的 `display` 和 `different` 归入 `identity`。
+- 这一比较只涵盖镜像展示的模式。历史版本另按 #229 的独立身份保存。镜像差异不会覆盖产品执行。行图在镜像中有摸牌上限，仓库中用种子 13 的公开回放可见第 3 回合三次约数条件成立并各摸 1 张，见 [P0 复测](index.test.mjs)。
 
 ## 维护
 

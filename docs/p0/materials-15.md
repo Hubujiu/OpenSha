@@ -1162,7 +1162,8 @@
 
 [同武将版本](materials.md#owner-1456) · 草稿未绑定程序<br>
 [草稿 L1460](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/docs/unified/p0/versions.jsonl#L1460) · 技能页 2420 · 修订 43324 · 指纹 `f56a3cb280f9` · 限定技 · 收录 · 1 个分句<br>
-[原修订](materials.md#basis-revision) · 指纹和分句索引已核对
+[原修订](materials.md#basis-revision) · 指纹和分句索引已核对<br>
+镜像显示为 尽瘁 · 巅峰
 
 <a id="m-1460-p0"></a>类型栏　[`usage.limit`](demands.md#d-usage.limit)
 

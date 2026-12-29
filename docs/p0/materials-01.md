@@ -203,7 +203,8 @@
 
 [同武将版本](materials.md#owner-6) · 草稿未绑定程序<br>
 [草稿 L11](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/docs/unified/p0/versions.jsonl#L11) · 技能页 1055 · 修订 43369 · 指纹 `047013954248` · 锁定技 · 收录 · 2 个分句<br>
-[图鉴](materials.md#basis-atlas) · 指纹和分句索引已核对
+[图鉴](materials.md#basis-atlas) · 指纹和分句索引已核对<br>
+镜像显示为 灭吴 · 国战
 
 <a id="m-11-p0"></a>类型栏　无需求标签
 

@@ -1,13 +1,13 @@
 export const cohort = [
   {
     id:"msgs-4367-classic/sk-4369", name:"行图", trigger:"杀、酒次数查询，及成功使用牌或打出无懈可击后",
-    guard:"身份局裴秀有效，前次点数 P 与本次单材料点数 N 都在 1 到 13 才可比较。场景不允许 @rank。",
-    cost:"强制，无支付。", target:"自己的使用次数、摸牌与额外酒加成。",
-    read:"g.atlasRank g.events t.drank u.materials g.scenario", write:"g.atlasRank t.atlasWine u.atlasDrink u.bonus p.hand",
+    guard:"身份局裴秀技能有效，前次点数 P 与本次单张实体材料点数 N 都在 1 到 13 才可比较。场景不允许 @rank。",
+    cost:"强制，无支付。图鉴对照列出每回合最多摸 2 张，固定修订待核。主线未设此上限。", target:"自己的使用次数、摸牌与额外酒加成。",
+    read:"g.atlasRank g.events t.seat t.attacks t.drank t.atlasWine u.materials u.rescuing g.scenario g.rules", write:"g.atlasRank t.attacks t.atlasWine u.atlasDrink u.bonus p.hand",
     steps:[
-      ["msgs-4367.scale msgs-4367.atlasFree rules.slashBudget rules.targets","-","quota check","N 是 P 的倍数时，杀可突破次数，已饮酒也可再用酒。只读预检不推进记录。"],
-      ["use.commit use.applyCard","apply","record damageValue expire","重复饮酒时置 atlasDrink，生效后累加 atlasWine。下次当前回合座使用 limited 攻击时并入 bonus 后清零。"],
-      ["use.commit responses.answer msgs-4367.recordAtlas msgs-4367.atlasUse","draw","record draw","按最新 play 或无懈 respond 校验。P 是 N 的倍数则摸 1，相等时两项皆得。单材料更新前值，无点数重置为 0。一般打出、预览与重铸不推进。"],
+      ["cards.checkScenario msgs-4367.scale msgs-4367.atlasFree rules.slashBudget rules.targets intent.atlasMultiple intent.quota","-","quota check","N 是 P 的倍数时，杀可突破次数，已饮酒也可再用酒。若监听 @cardUsable，杀的额度以 65535 为初值交查询裁定。只读预检不推进记录。"],
+      ["use.commit usage.spend usage.nextUsage use.applyCard","apply","quota record damageValue expire","回合座提交计次的倍数杀走 unlimited，attacks 仍加 1。强制不计次的杀走 forced。非救援的倍数酒仅在已饮酒时置 atlasDrink，生效后累加 atlasWine。回合座下次提交 limited 攻击时将其并入 bonus 后清零，含不计次攻击。"],
+      ["use.commit responses.answer msgs-4367.recordAtlas msgs-4367.atlasUse","draw","record draw","核验本人最新 play（含回合外使用及救援）或无懈 respond。按倍数、约数或相等公布分支，无需实际突破次数。P 是 N 的倍数时每次安排摸 1，相等时两项皆得。单材料更新前值，跨回合保留，无点数重置为 0。一般打出、预览与重铸不推进。"],
     ],
   },
   {

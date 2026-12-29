@@ -47,7 +47,7 @@ export function lookup(map,kind,key) {
     return {skill,name:s.name,owners:s.owners,step,detail:s.steps[step-1].detail,...(dormant?{dormant}:{} )};
   });
   if(kind==="material"){
-    const versions=map.materials.versions.filter(v=>v.name===key||v.id===key||v.owner===key||v.ownerName===key||
+    const versions=map.materials.versions.filter(v=>v.name===key||v.atlasAlias?.name===key||v.id===key||v.owner===key||v.ownerName===key||
       v.page+"@"+v.revision===key||"#"+v.line===key||v.skill===key||(draftId&&v.skill===draftId)||v.offline===key);
     return requireMatch(versions,key).map(version);
   }

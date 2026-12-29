@@ -986,7 +986,8 @@
 
 [同武将版本](materials.md#owner-850) · 草稿未绑定程序<br>
 [草稿 L850](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/docs/unified/p0/versions.jsonl#L850) · 技能页 16561 · 修订 43312 · 指纹 `9e2d43a1e5a8` · 锁定技 · 收录 · 1 个分句<br>
-[原修订](materials.md#basis-revision) · 指纹和分句索引已核对
+[原修订](materials.md#basis-revision) · 指纹和分句索引已核对<br>
+镜像显示为 擅政 · 巅峰2
 
 <a id="m-850-p0"></a>类型栏　无需求标签
 
@@ -1004,7 +1005,8 @@
 
 [同武将版本](materials.md#owner-850) · 草稿未绑定程序<br>
 [草稿 L851](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/docs/unified/p0/versions.jsonl#L851) · 技能页 16561 · 修订 43312 · 指纹 `9e2d43a1e5a8` · 锁定技 · 收录 · 1 个分句<br>
-[原修订](materials.md#basis-revision) · 指纹和分句索引已核对
+[原修订](materials.md#basis-revision) · 指纹和分句索引已核对<br>
+镜像显示为 擅政 · 经典
 
 <a id="m-851-p0"></a>类型栏　无需求标签
 
@@ -1058,7 +1060,8 @@
 
 [同武将版本](materials.md#owner-850) · 草稿未绑定程序<br>
 [草稿 L854](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/docs/unified/p0/versions.jsonl#L854) · 技能页 16563 · 修订 43248 · 指纹 `7310e49371e3` · 锁定技 · 收录 · 2 个分句<br>
-[原修订](materials.md#basis-revision) · 指纹和分句索引已核对
+[原修订](materials.md#basis-revision) · 指纹和分句索引已核对<br>
+镜像显示为 骄奢 · 巅峰
 
 <a id="m-854-p0"></a>类型栏　无需求标签
 
@@ -1079,7 +1082,8 @@
 
 [同武将版本](materials.md#owner-850) · 草稿未绑定程序<br>
 [草稿 L855](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/docs/unified/p0/versions.jsonl#L855) · 技能页 16563 · 修订 43248 · 指纹 `5ba2d2dec0dd` · 锁定技 · 收录 · 2 个分句<br>
-[原修订](materials.md#basis-revision) · 指纹和分句索引已核对
+[原修订](materials.md#basis-revision) · 指纹和分句索引已核对<br>
+镜像显示为 骄奢 · 经典
 
 <a id="m-855-p0"></a>类型栏　无需求标签
 
@@ -1254,7 +1258,8 @@
 
 [同武将版本](materials.md#owner-850) · 草稿未绑定程序<br>
 [草稿 L863](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/docs/unified/p0/versions.jsonl#L863) · 技能页 16569 · 修订 39228 · 指纹 `0f9a4cf9b5c1` · 一般技 · 衍生 · 收录 · 4 个分句<br>
-[原修订](materials.md#basis-revision) · 指纹和分句索引已核对
+[原修订](materials.md#basis-revision) · 指纹和分句索引已核对<br>
+镜像显示为 授柄 · 巅峰
 
 <a id="m-863-p0"></a>类型栏　无需求标签
 
@@ -1276,7 +1281,8 @@
 
 [同武将版本](materials.md#owner-850) · 草稿未绑定程序<br>
 [草稿 L864](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/docs/unified/p0/versions.jsonl#L864) · 技能页 16569 · 修订 39228 · 指纹 `0f9a4cf9b5c1` · 一般技 · 衍生 · 收录 · 4 个分句<br>
-[原修订](materials.md#basis-revision) · 指纹和分句索引已核对
+[原修订](materials.md#basis-revision) · 指纹和分句索引已核对<br>
+镜像显示为 授柄 · 巅峰2
 
 <a id="m-864-p0"></a>类型栏　无需求标签
 

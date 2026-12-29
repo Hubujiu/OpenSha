@@ -1380,7 +1380,7 @@
 
 ## `character.transform` · 2 个版本 · 2 个位置
 
-切换武将身份。草稿缺同步迁移技能、体力和其他状态的示例，须注明哪些状态延续。
+草稿用该标签检索武将变更，也会命中替换武将牌上的附牌。须先核实替换对象，仅在武将身份确实改变时考虑技能及状态迁移。
 
 **关联能力**　[`mode`](capabilities.md#c-mode) [`grant`](capabilities.md#c-grant) [`expire`](capabilities.md#c-expire) · [返回标签表](#tags)
 

@@ -374,8 +374,8 @@
 [同武将版本](materials.md#owner-1118) · 草稿未绑定程序<br>
 [草稿 L1119](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/docs/unified/p0/versions.jsonl#L1119) · 技能页 17611 · 修订 43387 · 指纹 `3200f2eac45e` · 一般技 · 收录 · 6 个分句<br>
 [草稿证据，待核](materials.md#basis-draft) · 依据 #229 分句、程序及仓库中的相关证据整理。尚未复验规则原文。 [逐版证据](pending.md#pending-1119)<br>
-仅列有依据的分句需求和未确定的条件，不能据此执行。尚无充分证据确定第5、6句的具体动作<br>
-[evidence.json L1778](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/content/skill-materials/evidence.json#L1778) · [parse.mjs L128](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/tools/skill-materials/parse.mjs#L128) · [parse.mjs L85](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/tools/skill-materials/parse.mjs#L85) · [parse.mjs L87](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/tools/skill-materials/parse.mjs#L87)
+第5句有受到伤害后、每轮及历史检查线索。第6句涉及本局与身份相关状态，依据不足以确定胜负或其他操作<br>
+[evidence.json L1778](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/content/skill-materials/evidence.json#L1778) · [skills.json L1122](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/content/skill-materials/skills.json#L1122) · [parse.mjs L128](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/tools/skill-materials/parse.mjs#L128) · [parse.mjs L85](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/tools/skill-materials/parse.mjs#L85) · [parse.mjs L87](https://github.com/Hubujiu/OpenSha/blob/c860daa73556290ff75696102af03528f2596817/tools/skill-materials/parse.mjs#L87)
 
 <a id="m-1119-p0"></a>[类型栏](pending.md#pending-1119-p0)　无需求标签
 

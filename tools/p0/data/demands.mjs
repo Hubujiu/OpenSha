@@ -44,7 +44,7 @@ export const demands = [
   ["character.removeDeputy","移除副将。草稿缺同步清理其技能、体力影响和明暗置状态的示例。","mode suppress expire"],
   ["character.removeVisitor","撤去访客身份及由其授予的技能。草稿缺相应撤权与补偿顺序的规则示例。","mode grant expire"],
   ["character.replenishReserve","从剩余武将池按上限补足空位。草稿缺按可用数量补充并处理池空的示例。","mode count"],
-  ["character.transform","切换武将身份。草稿缺同步迁移技能、体力和其他状态的示例，须注明哪些状态延续。","mode grant expire"],
+  ["character.transform","草稿用该标签检索武将变更，也会命中替换武将牌上的附牌。须先核实替换对象，仅在武将身份确实改变时考虑技能及状态迁移。","mode grant expire"],
   ["choice.optionSubset","在多个可兑现选项中选取子集。草稿示例按序选择非空阶段代价，空集和依赖关系另核。","option check"],
   ["choice.predict","预先声明结果，记录后按实际事件验证。草稿缺预测和兑现的示例，双方密选只覆盖选择过程。","option record check"],
   ["choice.request","请求角色确认、选项、选牌或选人。逐项说明决定者、能否取消以及提交时重验的条件。","decide option chooseCard chooseSeat"],

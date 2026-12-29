@@ -280,7 +280,7 @@ function searchTerms(k,r){
  if(k==="v"){
   const p=pathOf(r);
   return [r.ruleFingerprint,r.page,r.owner,r.inclusion,r.status,status[r.status],r.skill,r.offline,"L"+r.line,r.path,r.derived?"衍生":"",
-    r.provenance,sources[r.provenance]?.[0],r.note,...(r.evidence||[]),
+    r.atlasAlias?.name,r.atlasAlias?.version,r.provenance,sources[r.provenance]?.[0],r.note,...(r.evidence||[]),
     ...r.types,...(r.draft?.needs.map(t=>t.tag)??[]),...(r.draft?.hints.flatMap(t=>Object.values(t).flat())??[]),
     ...Object.entries(r.draft?.facts??{}).flatMap(([axis,rows])=>rows.map(([tag])=>axis+"."+tag)),...(r.draft?.flags??[]),
     r.draft?.wholeRule?.boundary,...(r.draft?.wholeRule?.components??[]),
@@ -517,6 +517,7 @@ function showVersion(v,demand){
  let html=head('资料版本 / '+trail([v.version,v.historical]),v.name,v.ownerName,
    code("L"+v.line)+(item?label(item.pool==="isolated"?"隔离试验":"产品技能"):"")+label(status[v.status]||v.status)+label("修订 "+v.revision)+(v.derived?label("衍生"):""));
  html+=jump([item&&pill('s',v.skill,'当前执行 · '+item.name),program&&pill('r',program.id,program.group==='offline'?'查看 #229 离线程序':'#229 程序对照')]);
+ if(v.atlasAlias)html+=box([field("镜像显示",esc(trail([v.atlasAlias.name,v.atlasAlias.version])))]);
  html+=materialStatus(v);
  if(path){
   html+=h("资料解读")+dim("核验状态只针对版本资料，能力标签表示需求。"+(item?"实际执行请查当前技能。":"此版本没有关联当前运行时技能。"));
