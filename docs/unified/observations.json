@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "total": 169869,
+  "total": 170501,
   "domains": {
     "health": {
       "accepted": 1698,
@@ -106,6 +106,11 @@
       "accepted": 316,
       "rejected": 0,
       "sha256": "f9a9ffb9952d7885c444ebdd1d5ea603cd96434031b9802385ae70f09ecab8ad"
+    },
+    "learnedSkills": {
+      "accepted": 632,
+      "rejected": 0,
+      "sha256": "feee97dced9e0c0010b90235dea1324e65db61215c7bacedcd1bb6a35fa5b6fc"
     },
     "pileSearch": {
       "accepted": 1440,

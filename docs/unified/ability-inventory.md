@@ -16,7 +16,7 @@ node --test tools/ability-inventory/index.test.mjs
 
 | 项目 | 数量 |
 | --- | ---: |
-| 运行时/内容源文件 | 302 |
+| 运行时/内容源文件 | 304 |
 | Effect kind | 149 |
 | Effect 结构形态（按 kind 分组后） | 312 |
 | 统一原子目录 | 297 |
@@ -34,7 +34,7 @@ node --test tools/ability-inventory/index.test.mjs
 | 未定位类型化分派引用的 Effect | 0 |
 | 没有静态可达 Effect 构造的技能键 | 32 |
 | 含原生宿主调用证据的技能键 | 138 |
-| 含状态/容器修改候选的技能键 | 139 |
+| 含状态/容器修改候选的技能键 | 138 |
 | 有未解析映射事项 / 未定位可执行入口 | 0 / 0 |
 
 技能槽位、精确绑定键、同名技能和武将版本是不同计数单位，不能相加。训练内容不是产品选将池。原生 has(p, e.name) 一类查询参数的联合类型可能同时含“发动”“补牌”等内部步骤名；这些值列为未分类候选，不冒充新增技能。
@@ -44,7 +44,7 @@ node --test tools/ability-inventory/index.test.mjs
 | 路径 | 来源条目 | 不同技能键 | 赋值或公开位置 |
 | --- | ---: | ---: | ---: |
 | mask | 33 | 49 | engine/abilities/masks.ts#L83, engine/abilities/masks.ts#L135 |
-| loan | 76 | 112 | engine/abilities/loadout.ts#L63 |
+| loan | 76 | 112 | engine/abilities/loadout.ts#L71 |
 | partner | 25 | 40 | engine/contest/opening.ts#L127 |
 | talent | 1 | 14 | engine/contest/events.ts#L293 |
 
@@ -410,7 +410,7 @@ node --test tools/ability-inventory/index.test.mjs
 | 蒯越蒯良 (msgs-3101-classic) | msgs-3101-classic/sk-3102 | dsl | 2 / 0 / 0 |
 | 蒯越蒯良 (msgs-3101-classic) | msgs-3101-classic/sk-3103 | dsl | 4 / 0 / 0 |
 | SP孙尚香 (msgs-3004-classic) | msgs-3004-classic/sk-3641 | dsl | 2 / 0 / 1 |
-| SP孙尚香 (msgs-3004-classic) | msgs-3004-classic/sk-3642 | dsl | 3 / 0 / 1 |
+| SP孙尚香 (msgs-3004-classic) | msgs-3004-classic/sk-3642 | dsl | 3 / 0 / 0 |
 | 邓芝 (msgs-2797-classic) | msgs-2797-classic/sk-2833 | dsl | 2 / 0 / 0 |
 | 邓芝 (msgs-2797-classic) | msgs-2797-classic/sk-2834 | dsl | 2 / 0 / 0 |
 | 赵统赵广 (msgs-2468-classic) | msgs-2468-classic/sk-2469 | dsl | 1 / 11 / 2 |
