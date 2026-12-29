@@ -95,6 +95,25 @@ function rejectPrefix(history,index,key,edit,leanFailure,localFailure){
   stats.negativeChecks++;
 }
 
+// A fatal colour price can end the turn even when the payer only healed
+// another seat. Keep the vitals consistent when forging the missing heal.
+function checkLethalPrice(history){
+  const index=213,s=history.moves[index-1].next,t=history.moves[index].next;
+  const {owner,cards,targets}=s.pilot.group;
+  assert.deepEqual([owner,cards,targets],[0,[154,135],[4]]);
+  assert.equal(t.turn,s.turn+1);
+  assert.deepEqual(t.people[owner].changes,[{kind:1,amount:1},{kind:4,amount:0}]);
+  assert.deepEqual(t.people[targets[0]].changes,[{kind:2,amount:1}]);
+  const reject=(name,edit)=>rejectPrefix(history,index,"4413-"+name,edit,
+    /invalid ordered selection/,/Ordered selection/);
+  reject("wrong-loss",({next})=>next.people[owner].changes[0].kind=0);
+  reject("missing-heal",({next})=>{
+    const target=next.people[targets[0]];
+    target.changes.pop();
+    target.hp--;
+  });
+}
+
 // Counter and rescue uses can introduce a new suit while another use
 // awaits settlement. In both cases the inner effect must resolve first.
 function checkNestedSuits(history,seed){
@@ -328,6 +347,7 @@ function play(scenario,seed,varied=false,trace=false,cold=false){
       assert.match(result.stdout,/Lean accepted 1 complete match/);
       stats.leanGames++;
       if(seed===324 && scenario===full)checkClosingRestriction(history);
+      if(seed===4413 && scenario===full)checkLethalPrice(history);
       if(matrixProof)checkActionSelection(history,seed);
       if(matrixProof)checkRetained(history,seed);
       if(matrixProof && (seed===10025 || seed===10183))checkNestedSuits(history,seed);

@@ -187,7 +187,7 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     run(node,["tools/verify-phase-skip.mjs","--proof"],"phase-skip");
     const mixed=run(node,["tools/verify-pool.mjs","--proof"],"mixed-proof");
     const stats=JSON.parse(mixed.match(/^MIXED_IDENTITY (.+)$/m)[1]);
-    assert.ok(stats.games>=34 && stats.games===stats.leanGames && stats.negativeChecks>=5);
+    assert.ok(stats.games>=34 && stats.games===stats.leanGames && stats.negativeChecks>=7);
     const matrix=run(node,["tools/verify-pool.mjs","--matrix-proof"],"mixed-matrix-proof");
     const pairs=JSON.parse(matrix.match(/^MIXED_IDENTITY (.+)$/m)[1]);
     assert.ok(pairs.games>=395 && pairs.games===pairs.leanGames && pairs.negativeChecks>=11);

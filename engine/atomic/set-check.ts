@@ -36,8 +36,19 @@ function paid(s:Frame,t:Frame,ids:readonly number[],actor:number,dst:number){
 }
 function settles(s:Frame,t:Frame,w:Receipt,a:SetAction){
   const {owner,cards,targets}=w,order=selectedOrder(s.people.length,owner,targets);
-  if(a.once&&(s.turn===t.turn?!t.flags.includes(a.key):
-      !targets.includes(owner)||t.people[owner].life!==2||!a.body.some(op=>op[0]==="each"&&op[1]==="damage")))return false;
+  const charged=(color:string)=>cards.some(id=>(catalog[id][2]%2===0)===(color==="black"));
+  const advanced=t.turn!==s.turn;
+  if(a.once){
+    if(!advanced&&!t.flags.includes(a.key))return false;
+    if(advanced){
+      // A lethal colour price follows the selected heals. The payer need not be a target.
+      const q=t.people[owner],loss=q.changes[q.changes.length-2];
+      const selfDamage=targets.includes(owner)&&a.body.some(op=>op[0]==="each"&&op[1]==="damage");
+      const lethalPrice=a.body.some(op=>op[0]==="priceColor"&&charged(op[1])&&
+        loss?.kind===1&&loss.amount===op[3]&&q.changes[q.changes.length-1]?.kind===4);
+      if(t.turn<s.turn||q.life!==2||!(selfDamage||lethalPrice))return false;
+    }
+  }
   if(!paid(s,t,cards,owner,1))return false;
   for(const op of a.body){
     if(op[0]==="searchRank"){
@@ -55,12 +66,11 @@ function settles(s:Frame,t:Frame,w:Receipt,a:SetAction){
       const draws=order.flatMap(i=>Array(op[2]).fill(hand(i))).slice(0,Math.min(extent,s.draw.length+s.discard.length));
       if(!eq(draws,t.transfers.filter(m=>m.src===0).slice(0,draws.length).map(m=>m.dst)))return false;
     }
-    if(op[0]==="each"&&op[1]==="heal"&&t.prompt===3&&s.turn===t.turn){
+    if(op[0]==="each"&&op[1]==="heal"&&(advanced||t.prompt===3)){
       if(!order.every(i=>t.people[i].changes.some(d=>d.kind===2&&d.amount===Math.min(op[2],s.people[i].cap-s.people[i].hp))))return false;
     }
-    if(op[0]==="priceColor"&&t.prompt===3&&s.turn===t.turn){
-      const price=cards.some(id=>(catalog[id][2]%2===0)===(op[1]==="black"));
-      if(price!==t.people[owner].changes.some(d=>d.kind===1&&d.amount===op[3]))return false;
+    if(op[0]==="priceColor"&&(advanced||t.prompt===3)){
+      if(charged(op[1])!==t.people[owner].changes.some(d=>d.kind===1&&d.amount===op[3]))return false;
     }
   }
   return true;

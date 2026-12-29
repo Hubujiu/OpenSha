@@ -59,12 +59,21 @@ def healing (s t : Frame) (a : Plan) (i : Nat) :=
   s.people[i]?.any fun p => t.people[i]?.any fun q =>
     q.changes.any (fun d => d.kind == 2 && d.amount == min a.amount ((p.cap : Int)-p.hp).toNat)
 
+-- A colour-dependent price can kill the payer after healing other seats.
+def lethalPrice (t : Frame) (a : Plan) (w : SetTicket) :=
+  let n := penalty a (w.cards.map Deck.red)
+  n > 0 && t.people[w.owner]?.any fun q =>
+    match q.changes.reverse with
+    | death :: loss :: _ => death.kind == 4 && loss.kind == 1 && loss.amount == n
+    | _ => false
+
 def settlement (s t : Frame) (a : Plan) (w : SetTicket) : Bool := Id.run do
   if a.once then
     if s.turn == t.turn then
       if !t.flags.contains a.key then return false
     else
-      if !(a.effect == "damage" && w.targets.contains w.owner && t.turn > s.turn &&
+      let selfDamage := a.effect == "damage" && w.targets.contains w.owner
+      if !((selfDamage || lethalPrice t a w) && t.turn > s.turn &&
         t.people[w.owner]?.any (·.life == 2)) then return false
   if !bill s t w.owner 1 w.cards then return false
   if a.modulus > 0 then return search s t a w
@@ -76,7 +85,7 @@ def settlement (s t : Frame) (a : Plan) (w : SetTicket) : Bool := Id.run do
     let expected := if s.book.any (·.point == "获得牌后") then required.take 1 else required
     let moves := (t.transfers.filter fun x => x.src == 0).map (·.dst)
     return moves.take expected.length == expected
-  if a.effect == "heal" && t.prompt == 3 && t.turn == s.turn then
+  if a.effect == "heal" && (t.turn != s.turn || t.prompt == 3) then
     let n := penalty a (w.cards.map Deck.red)
     let some q := t.people[w.owner]? | return false
     return seats.all (healing s t a) &&
