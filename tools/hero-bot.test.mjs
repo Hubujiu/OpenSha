@@ -10,10 +10,56 @@ import {silver} from "../engine/weapons.ts";
 import {selectAction} from "../engine/atomic/actions.ts";
 import {startEvent,eventChoice} from "../engine/atomic/events.ts";
 import {recruitment} from "../engine/atomic/queries.ts";
-import {unifiedIdentity} from "../standard/unified-identity.ts";
+import {heroIdentity,unifiedIdentity} from "../standard/unified-identity.ts";
+import {contest} from "../standard/contest.ts";
+import {snapshot} from "../engine/ruleset/core.ts";
 import {skillChallenges} from "../content/skill-challenges.ts";
 const view=g=>perspective(g,g.prompt.actor);
 const bot=g=>chooseBotAction(view(g));
+
+const lowPriority=name=>definePack(["@aiOrder","@aiUseful","@aiValue"].map((point,i)=>({
+  id:901+i,title:"优先级",point,bindTo:{general:{name}},
+  requireAll:[{isActor:{who:"owner"}}],replace:{fix:{n:0}},
+})));
+
+test("play and discard advice bind the pilot's rule key, never its display name",()=>{
+  const key="msgs-4743-classic";
+  function draft(name){
+    let g=createGame(heroIdentity(key,lowPriority(name)),1);
+    for(const index of [2,0,0,0,0])g=act(g,legalActions(g)[index]);
+    assert.equal(snapshot(g).people[0].general,key);
+    return g;
+  }
+  const keyed=draft(key),caption=draft(keyed.players[0].general.name);
+  assert.deepEqual(view(keyed).actions,view(caption).actions);
+  assert.equal(bot(keyed).type,"end");
+  assert.equal(bot(caption).type,"play");
+  for(const [g,weight] of [[keyed,-128],[caption,0]]){
+    const v=view(g);
+    assert.deepEqual(v.advice,v.actions.map(a=>a.type==="play"?weight:0));
+    const discard=view(act(g,v.actions.find(a=>a.type==="end")));
+    assert.equal(discard.prompt.kind,"discard");
+    assert.deepEqual(discard.advice,discard.actions.map(()=>-weight));
+  }
+});
+
+test("a private main or deputy pick cannot bind response advice before reveal",()=>{
+  for(const name of ["许褚","郭嘉","甘宁","吕蒙"]){
+    let g=createGame(contest("factions",lowPriority(name)),42);
+    while(g.draft)g=act(g,legalActions(g)[0]);
+    g=act(g,legalActions(g).find(a=>a.type==="play"&&g.scenario.cards[a.card].name==="无中生有"));
+    const open=view(g),owner=snapshot(g).people[open.viewer];
+    const active=[owner.general,owner.partner].includes(name);
+    assert.deepEqual(open.advice,open.actions.map(a=>a.type==="respond"&&active?-128:0));
+    g=act(g,open.actions.find(a=>a.type==="pass"));
+    const hidden=view(g),p=hidden.players[hidden.viewer];
+    assert.equal(p.concealed,true);
+    assert.deepEqual([p.general.name,p.partner.name],["许褚","郭嘉"]);
+    assert.deepEqual(hidden.advice,hidden.actions.map(()=>0));
+    assert.equal(chooseBotAction(hidden).type,"respond");
+  }
+});
+
 const take=(g,name)=>{
   const at=g.drawPile.findIndex(i=>g.scenario.cards[i].name===name);
   assert(at>=0,name);

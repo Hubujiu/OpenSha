@@ -113,13 +113,14 @@ function valid(s:Frame){
     const eligible=factionDelegate(a,h,live(s),s.people.map(t=>faction.get(t.general)??""));
     return w.stage==="redirect"&&p.role===0&&roundOpen(seat.round,s.round)&&w.hit?.target===h&&
       natural(w.hit.amount)&&w.hit.amount>0&&(w.hit.source===null||natural(w.hit.source)&&w.hit.source<s.people.length)&&
+      !!s.pilot.interruptions?.some(r=>r.route==="redirect"&&r.index===0&&sameHit(r,w.hit!))&&
       eligible.length>0&&menu([...eligible.map(i=>i+1),0]);
   }
   if(s.owner!==h||s.phase!==3||n===null)return false;
   if(w.stage==="credit")return creditMeter(a,n)!==undefined&&visible(s,p,h).includes(reclaimFor(p.general)!.key)&&menu([0],true);
   const targets=others(s,h);
   if(w.stage==="pay")return !!targets.length&&menu(priceSuits(a,n,suits(s,h)),true);
-  if(!w.paid.length||!unique(w.paid))return false;
+  if(!w.paid.length||!unique(w.paid)||!w.paid.every(id=>natural(id)&&id<catalog.length))return false;
   if(w.stage==="inspect")return menu(targets);
   return w.stage==="suit"&&w.target!==null&&targets.includes(w.target)&&menu(presentSuits(suits(s,w.target)));
 }
@@ -146,6 +147,12 @@ function tickets(s:Frame,t:Frame,c:Command){
   const possible=new Set([...s.resolving,...t.transfers.filter(m=>m.dst===table).map(m=>m.id)]);
   if(taken.length!==y.created.length||y.created.some((r,i)=>{
     const d=taken[i];
+    // A direct paid attack with the material still in processing has
+    // unambiguous provenance. Later damage can be cardless (e.g. a
+    // comparison), even when other processing cards are still present.
+    if(i===0&&c.kind===2&&s.prompt===3&&!s.resolving.length&&d.source===c.actor&&
+      c.targets[0]===d.target&&c.costs.length&&c.costs.every(k=>t.resolving.includes(k))&&
+      ["杀","雷杀","火杀","决斗"].includes(c.name||catalog[c.costs[0]]?.[0]||"")&&!same(c.costs,r.cards))return true;
     return r.owner!==d.target||r.index!==d.index||r.index>=1024||r.amount!==d.amount||r.source!==d.source||
       r.id!==t.revision*1024+r.index||!unique(r.cards)||!r.cards.every(k=>possible.has(k));
   }))return false;
@@ -172,8 +179,19 @@ function tickets(s:Frame,t:Frame,c:Command){
 }
 const prefix=(t:Frame,ids:readonly number[],src:number,dst:number)=>ids.every((id,i)=>{
   const m=t.transfers[i];
-  return m?.id===id&&m.src===src&&m.dst===dst;
+  return m?.id===id&&m.src===src&&m.dst===dst&&!m.bottom;
 });
+
+// A redirect can be suspended by another ability. A direct debit can
+// differ only where the ruleset, shields or the receiving armor allow it.
+function debitAmount(s:Frame,target:number,proposed:number,actual:number){
+  const p=s.people[target];
+  if(!p)return false;
+  if(s.book.some(r=>r.point==="@damage"))return true;
+  const n=Math.max(0,Math.min(255,proposed)-p.status.shield);
+  return n>0&&(actual===n||p.equipment.some(id=>
+    catalog[id][0]==="藤甲"&&actual===n+1||catalog[id][0]==="白银狮子"&&actual===1));
+}
 function resolved(s:Frame,t:Frame,c:Command){
   const w=ledger(s).window,{note,window:next}=ledger(t),hits=t.pilot.applied??[];
   if(!w)return !note;
@@ -183,14 +201,17 @@ function resolved(s:Frame,t:Frame,c:Command){
   if(a.claimKind==="reclaim"){
     if(stage==="initial")return note.branch===(choice?a.initial[2]:"");
     if(stage==="debit")return note.branch===a.debit[2];
+    const following=t.transfers[w.cards.length];
     return note.branch===a.draw[3]&&prefix(t,w.cards,table,hand(h))&&
+      !(following?.src===table&&following.dst===hand(h))&&
       (!choice||t.transfers.filter(m=>m.src===deck&&m.dst===hand(h)).length===
         Math.min(choice,s.draw.length+s.discard.length));
   }
   if(a.claimKind==="redirect"){
     const i=choice===0?h:choice-1,hit=w.hit!;
     return note.branch===(choice?a.resume[2]:"")&&
-      (hits[0]?.target===i&&hits[0].source===hit.source||intervened(t,hit.source,i,hit.amount));
+      (hits[0]?.target===i&&hits[0].source===hit.source&&debitAmount(s,i,hit.amount,hits[0].amount)||
+        intervened(t,hit.source,i,hit.amount));
   }
   if(stage==="pay"){
     const ids=paymentCards(s.people[h].hand,suits(s,h),choice);
@@ -207,9 +228,61 @@ function resolved(s:Frame,t:Frame,c:Command){
   }
   return stage==="credit"&&note.branch===a.credit[2];
 }
+
+function nextWindow(s:Frame,t:Frame,c:Command){
+  const w=ledger(s).window,next=ledger(t).window;
+  const selected=w&&w.choices[c.choice]!==undefined;
+  const linked=w&&next&&w.owner===next.owner&&w.id===next.id&&s.turn===t.turn;
+  if(next?.stage==="inspect")return linked&&selected&&w?.stage==="pay";
+  if(next?.stage==="suit")return linked&&selected&&w?.stage==="inspect";
+  if(next?.stage==="debit")return linked&&selected&&w?.stage==="reclaim";
+  if(selected&&w.stage==="reclaim"){
+    const a=claimById(w.id),meter=ledger(s).seats.find(b=>b.owner===w.owner)?.meter;
+    if(a?.claimKind==="reclaim"&&meter!=null&&debitMeter(a,meter)!==undefined)return false;
+  }
+  if(next?.stage==="credit")return s.owner===t.owner&&s.turn===t.turn&&s.phase===3&&
+    (s.prompt===2||s.prompt===5)&&(!w||["suit","redirect","reclaim","debit"].includes(w.stage));
+  if(next?.stage==="pay")return t.turn>s.turn||s.phase<3||
+    s.phase===3&&s.prompt===2&&!w&&s.owner===t.owner;
+  return true;
+}
+
+// A suit comparison schedules exactly one credit offer. It can wait
+// under a rescue, another injury or a nested response. Never infer a
+// fresh credit from an arbitrary two-button choice or a displayed title.
+// Zero means no debt. Negative means the history is inconsistent.
+export function creditProgress(s:Frame,t:Frame,pending:number){
+  const w=ledger(s).window,next=ledger(t).window;
+  if(w?.stage==="suit"&&pending)return -1;
+  const id=w?.stage==="suit"?w.id:pending;
+  const current=t.turn===s.turn&&t.owner===s.owner&&t.phase===3&&t.result===0;
+  if(next?.stage==="credit")return current&&id!==0&&id===next.id?0:-1;
+  if(!id||!current)return 0;
+  if(t.prompt===2||t.prompt===5)return id;
+  const p=t.people[t.owner],a=claimById(id),meter=ledger(t).seats.find(b=>b.owner===t.owner)?.meter;
+  const m=reclaimFor(p.general),skills=visible(t,p,t.owner);
+  return a?.claimKind==="contrast"&&m&&meter!=null&&p.life===0&&skills.includes(m.key)&&skills.includes(a.key)&&
+    creditMeter(a,meter)!==undefined?-1:0;
+}
+
+function queuedCredit(g:Game){
+  let id=0;
+  for(const e of g.stack)if(e.kind==="claim"&&e.stage==="creditOffer"){
+    if(id||e.actor!==g.turn.seat)return -1;
+    id=e.id;
+  }
+  return id;
+}
+export function checkCredits(previous:Game,g:Game,s:Frame,t:Frame){
+  if(!s.pilot.claimLedger&&!t.pilot.claimLedger)return;
+  const pending=queuedCredit(previous),after=queuedCredit(g);
+  if(pending<0||after<0||creditProgress(s,t,pending)!==after)
+    throw Error("Identity kernel rejected pending suit credit");
+}
+
 export function claimMatches(s:Frame,t:Frame,c:Command){
   if(!valid(s)||!valid(t))return false;
   if(!s.pilot.claimLedger&&!t.pilot.claimLedger)return true;
   if(ledger(s).window&&(c.kind!==0||c.actor!==s.actor||!natural(c.choice)||c.choice>=s.count))return false;
-  return balances(s,t,c)&&tickets(s,t,c)&&resolved(s,t,c);
+  return !!nextWindow(s,t,c)&&balances(s,t,c)&&tickets(s,t,c)&&resolved(s,t,c);
 }

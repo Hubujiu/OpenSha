@@ -3,17 +3,26 @@ import { publicSkills,muted } from "../abilities/loadout.ts";
 import { isInstalled } from "./pack.ts";
 import { openingDraw } from "../contest/events.ts";
 import { rule } from "../vm.ts";
-import type { Game, Trace } from "../model.ts";
+import type { Card } from "../cards.ts";
+import type { Game, Player, Trace } from "../model.ts";
 import type { Binding, Guard, Key, Library, PublicSeat, Query, Rule, Signal, View, Who } from "./language.ts";
 
 export const sameKey = (a:Key,b:Key) => a.id === b.id && a.owner === b.owner;
-export function snapshot(g:Game): View {
-  const people = g.players.map((p):PublicSeat => ({
-    alive:p.life !== "dead", hp:p.hp, cap:p.maxHp, hand:p.hand.length, general:p.concealed?"":ruleIdentity(p.general),
-    equipment:Object.values(p.equipment).map(id=>g.scenario.cards[id].name),
+type SeatFacts = Parameters<typeof publicSkills>[0] & Pick<Player,"life"|"maxHp"|"equipment"|"linked"|"faceDown"|"partner">;
+
+/** The owner can see both concealed picks. Neither binds a rule until reveal.
+ * Project the same public identities from a game seat or a bot's visible seat. */
+export function ruleSeat(p:SeatFacts,hand:number,cards:readonly Card[]):PublicSeat {
+  return {
+    alive:p.life !== "dead", hp:p.hp, cap:p.maxHp, hand, general:p.concealed?"":ruleIdentity(p.general),
+    equipment:Object.values(p.equipment).map(id=>cards[id].name),
     skills:publicSkills(p),silenced:muted(p),
-    linked:p.linked, faceDown:p.faceDown, partner:p.concealed?"":p.partner?.name??"",
-  }));
+    linked:p.linked, faceDown:p.faceDown, partner:p.concealed?"":ruleIdentity(p.partner),
+  };
+}
+
+export function snapshot(g:Game): View {
+  const people = g.players.map(p=>ruleSeat(p,p.hand.length,g.scenario.cards));
   return {people,anchor:g.turn.seat,turn:g.turn.number,extra:g.turn.extra,marks:[...g.ruleMarks],stopped:g.result !== null,
     stock:g.drawPile.length+g.discardPile.length,processing:[...g.resolving],extras:[...g.extraTurns].reverse()};
 }

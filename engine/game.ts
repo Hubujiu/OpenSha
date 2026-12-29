@@ -31,6 +31,7 @@ import {linkAtOpening} from "./atomic/reactions.ts";
 import {offerIntervention} from "./atomic/sequences.ts";
 import {visitPhase} from "./phase-hooks.ts";
 import {offerComparison} from "./atomic/claims.ts";
+import {checkCredits} from "./atomic/claim-check.ts";
 import {isTrialFlag} from "./skill-dsl/judgment-book.ts";
 import {openVisit} from "./atomic/collections.ts";
 import {stagedPhase} from "./atomic/staged.ts";
@@ -560,7 +561,9 @@ export function transition(previous: Game, input: Action) {
     const active=frameUse(before,c);
     if(active.length || reuseUse(before,c,g.transfers))g.receipts=receiptsAfter(before,c,g.transfers);
     saveReturnSources(before,g,c);
-    certify(before,project(g),c);
+    const committed=project(g);
+    certify(before,committed,c);
+    checkCredits(previous,g,before,committed);
   }
   if (g.contest) certifyContest(previous,g,action);
   if (g.scenario.training)certifyTrial(previous,g,action);

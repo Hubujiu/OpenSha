@@ -235,6 +235,9 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     run(node,["tools/verify-effect-port.mjs"],"effect-port");
     run(node,["tools/verify-rule-editions.mjs","--proof"],"rule-editions");
     run(node,["tools/verify-phase-skip.mjs","--proof"],"phase-skip");
+    const credits=run(node,["tools/verify-claim-credits.mjs"],"claim-credits");
+    const ledger=JSON.parse(credits.match(/^CLAIM_CREDITS (.+)$/m)[1]);
+    assert.ok(ledger.games>=2&&ledger.steps>=381&&ledger.cold>=13&&ledger.rejected>=10);
     const mixed=run(node,["tools/verify-pool.mjs","--proof"],"mixed-proof");
     const stats=JSON.parse(mixed.match(/^MIXED_IDENTITY (.+)$/m)[1]);
     assert.ok(stats.games>=49 && stats.games===stats.leanGames && stats.coldRestores>=89 && stats.negativeChecks>=38);

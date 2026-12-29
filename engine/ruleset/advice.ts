@@ -1,10 +1,9 @@
 /** Optional card priorities use only the selected player's public view.
  * No raw game, live marks, unannounced choices or stack frames enter here.
  * A neutral weight of 128 leaves the deterministic baseline untouched. */
-import { publicSkills,muted } from "../abilities/loadout.ts";
 import type { Perspective } from "../view.ts";
 import type { Library, View } from "./language.ts";
-import { listens } from "./core.ts";
+import { listens,ruleSeat } from "./core.ts";
 import { decide } from "./permissions.ts";
 
 export function cardAdvice(v:Perspective,book:Library) {
@@ -13,11 +12,7 @@ export function cardAdvice(v:Perspective,book:Library) {
   const publicView:View={
     anchor:v.turn.seat,turn:v.turn.number,extra:v.turn.extra,stopped:v.result!==null,
     stock:v.remaining+v.discarded,marks:[],extras:[],processing:[],
-    people:v.players.map(p=>({
-      alive:p.life!=="dead",hp:p.hp,cap:p.maxHp,hand:p.handSize,general:p.general?.name??"",
-      partner:p.partner?.name??"",equipment:Object.values(p.equipment).map(id=>cards[id].name),
-      linked:p.linked,faceDown:p.faceDown,skills:publicSkills(p),silenced:muted(p),
-    })),
+    people:v.players.map(p=>ruleSeat(p,p.handSize,cards)),
   };
   return v.actions.map(a=>{
     if(!("card" in a))return 0;

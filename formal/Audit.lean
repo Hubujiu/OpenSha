@@ -19,6 +19,14 @@ run_cmd do
   logInfo m!"Audited {checked} theorem declarations (including generated lemmas)."
 
 #print axioms OpenSha.Kernel.prefix_safe
+#print axioms OpenSha.Claim.step_window
+#print axioms OpenSha.Claim.direct_materials
+#print axioms OpenSha.Claim.complete_recovery
+#print axioms OpenSha.Claim.plain_debit
+#print axioms OpenSha.Claim.credit_origin
+#print axioms OpenSha.Claim.credit_budget
+#print axioms OpenSha.Claim.credit_balance
+#print axioms OpenSha.Claim.no_unearned_credit
 #print axioms OpenSha.Kernel.reject_changed_edition
 #print axioms OpenSha.Kernel.proposals_preserve_edition
 #print axioms OpenSha.Kernel.replay_safe
