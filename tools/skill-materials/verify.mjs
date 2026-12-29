@@ -5,7 +5,7 @@ import {isDeepStrictEqual} from 'node:util';
 import {validatePages,assertSource} from './ancillary.mjs';
 import {verifyDefaults} from './modes.mjs';
 import {readFile,readdir} from 'node:fs/promises';
-import {checkIndex} from './evidence.mjs';
+import {checkIndex,unavailable} from './evidence.mjs';
 import {verifyReport} from './report.mjs';
 import {createHash} from 'node:crypto';
 import {resolve, dirname} from 'node:path';
@@ -67,6 +67,7 @@ export async function verifySnapshot(directory, {requireComplete = false, requir
   const skillsById=new Map(data.skills.map(row=>[row.id,row]));
   for (const skill of allMaterials(data)) {
     checkIndex(skill.index);
+    unavailable(skill);
     if (!skill.version || skill.admission !== 'material-only' || skill.requirements?.reviewStatus !== 'unreviewed' ||
         skill.requirements.detection !== 'lexical-candidates-v1') throw new Error(`Invalid skill material: ${skill.id}`);
     const candidates=skill.requirements.capabilityTags;

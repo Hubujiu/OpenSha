@@ -720,3 +720,32 @@ test('a self-consistently rehashed artifact cannot change owner, package, scope 
     }
   }finally{await rm(dir,{recursive:true,force:true});}
 });
+
+test('historical assignments reconcile by owner, mode and exact page without promoting placeholders',async()=>{
+  const {auditAssignments}=await import('./versions.mjs');
+  const load=async name=>JSON.parse(await readFile(new URL('../../content/skill-materials/'+name+'.json',import.meta.url),'utf8'));
+  const [generals,skills,manifest,versions,scope]=await Promise.all(
+    ['generals','skills','manifest','legacy-versions','source-scope'].map(load));
+  const audit=rows=>auditAssignments({generals,skills:rows,manifest},versions,scope);
+  const report=audit(skills);
+  assert.equal(report.versions,942);
+  assert.equal(report.assignments,1967);
+  assert.equal(report.matched+report.pending,1950);
+  assert.equal(report.recordings,16);
+  assert.equal(report.historyOnly,1);
+  assert.equal(report.unresolvedVersions.length,7);
+  assert.equal(report.unavailable.length,1);
+  assert(report.unavailable[0].includes(':16786:16782:'));
+  assert.equal(report.sourceOnly.length+report.matched,
+    skills.filter(s=>!s.historical&&s.ownerType!=='linked').length);
+  const change=(page,fields)=>skills.map(s=>s.source.pageId===page?{...s,...fields}:s);
+  assert.throws(()=>audit(change(2830,{historical:undefined})),/historical-only/);
+  assert.throws(()=>audit(change(2420,{ruleFingerprint:'0'.repeat(64)})),/numbered peak/);
+  assert.throws(()=>audit(change(16786,{ruleFingerprint:'1'.repeat(64)})),/unavailable rule/);
+  assert.throws(()=>audit(change(16786,{index:{count:2,labels:{'atom.card.draw':[1]}}})),/unavailable rule/);
+  assert.throws(()=>audit(change(459,{name:'同名替代'})),/changed assignment/);
+  assert.throws(()=>audit(skills.filter(s=>s.source.pageId!==459)),/Missing or changed/);
+  const edited=structuredClone(versions);
+  edited[0][3][0][0]++;
+  assert.throws(()=>auditAssignments({generals,skills,manifest},edited,scope),/version index mismatch/);
+});

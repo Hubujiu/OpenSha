@@ -1,3 +1,4 @@
+import {legacyAssignments,auditAssignments} from './versions.mjs';
 import {checkCategoryScope} from './category.mjs';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
@@ -14,15 +15,28 @@ const path='docs/tasks/hero-voices/roster.csv';
 
 // The preserved table is independent evidence of page identity. It contains
 // neither a complete rule book nor an authorization to execute a skill.
-export function historyReceipt(){
+function rosterSource(){
   const bytes=execFileSync('git',['show',revision+':'+path],{cwd:root});
   const rows=bytes.toString('utf8').replace(/^\uFEFF/,'').trimEnd().split(/\r?\n/);
   assert.equal(rows.shift(),'批次,武将,版本,势力,武将包,版本键,图鉴页,修订号,技能及衍生,工单数,提醒');
-  const versions=new Set(),pages=new Set(),supplement=[];
-  for(const row of rows){
+  return {bytes,rows:rows.map(row=>{
     assert(!row.includes('"'),'Unexpected quoted field in pinned table');
     const fields=row.split(',');
     assert.equal(fields.length,11);
+    return fields;
+  })};
+}
+
+export function assignmentsFromHistory(generals){
+  const {rows}=rosterSource();
+  return legacyAssignments(generals,rows,batch=>execFileSync('git',
+    ['show',revision+':docs/tasks/hero-voices/batches/'+batch+'.csv'],{cwd:root,encoding:'utf8'}));
+}
+
+export function historyReceipt(){
+  const {bytes,rows}=rosterSource();
+  const versions=new Set(),pages=new Set(),supplement=[];
+  for(const fields of rows){
     const key=fields[5],page=Number(/^msgs-(\d+)-/.exec(key)?.[1]);
     assert(Number.isSafeInteger(page)&&page>0&&!versions.has(key));
     versions.add(key);
@@ -45,12 +59,18 @@ export function checkRoster(generals,scope){
 }
 
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
-  const scope=json('source-scope');
-  if(process.argv.includes('--history'))assert.deepEqual(historyReceipt(),scope.legacyRoster);
-  checkRoster(json('generals'),scope);
+  const scope=json('source-scope'),generals=json('generals'),versions=json('legacy-versions');
+  if(process.argv.includes('--history')){
+    assert.deepEqual(historyReceipt(),scope.legacyRoster);
+    assert.deepEqual(assignmentsFromHistory(generals),{versions,receipt:scope.legacyAssignments});
+  }
+  checkRoster(generals,scope);
   const manifest=json('manifest');
   checkCategoryScope(manifest.inventories,scope);
   for(const [key,value] of Object.entries(scope.source))
     assert.equal(manifest.indexSource[key],key==='url'?new URL(value).href:value,'Unexpected index '+key);
+  const result=auditAssignments({generals,skills:json('skills'),manifest},versions,scope);
+  if(process.argv.includes('--details'))console.log(JSON.stringify(result,null,2));
+  else console.log(JSON.stringify({...result,sourceOnly:result.sourceOnly.length}));
   console.log('Matched the complete set of '+scope.legacyRoster.pages+' general page IDs in the preserved roster.');
 }

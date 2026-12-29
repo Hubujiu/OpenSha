@@ -100,7 +100,18 @@ export const fingerprint=value=>createHash('sha256').update(value).digest('hex')
 // Preserve placeholders as source gaps. They have a page identity, but
 // there is no rule text on which to ground a paid inference.
 const unavailableFingerprints=new Set(['未知','暂无','暂无描述','待补充','未公布','未公开','待定','？','？？？','?','???'].map(fingerprint));
-export const unavailable=skill=>unavailableFingerprints.has(skill.ruleFingerprint);
+export function unavailable(skill){
+  if(skill.source?.pageId===16786&&skill.source.revisionId===37845){
+    // This revision supplies a literal placeholder. Even a self-consistent
+    // replacement fingerprint and candidate index must not enable inference.
+    if(skill.source.title!=='窥目'||skill.generalSource?.pageId!==16782||skill.name!=='窥目'||
+       skill.version!=='经典'||skill.historical!==undefined||skill.ruleFingerprint!==fingerprint('未知')||
+       skill.index?.count!==2||Object.keys(skill.index.labels).length||
+       skill.requirements?.capabilityTags?.length!==0||skill.requirements?.eventHints?.length!==0)
+      throw Error('Changed unavailable rule evidence');
+  }
+  return unavailableFingerprints.has(skill.ruleFingerprint);
+}
 
 export function candidates(description,types){
   if(typeof description!=='string'||!description.trim()||!Array.isArray(types)||types.some(s=>typeof s!=='string'))
