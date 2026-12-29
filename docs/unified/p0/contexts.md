@@ -52,7 +52,7 @@
 | [progress.ts#L22](../../../engine/atomic/progress.ts#L22) | `ready` | `has(a.key)` | compiled-programs | 4 |
 | [progress.ts#L109](../../../engine/atomic/progress.ts#L109) | `ownsGrant` | `has(a.grant.key)` | compiled-programs | 1 |
 | [queries.ts#L17](../../../engine/atomic/queries.ts#L17) | `active` | `has(key)` | compiled-programs | 16 |
-| [reactions.ts#L31](../../../engine/atomic/reactions.ts#L31) | `ready` | `has(a.key)` | compiled-programs | 5 |
+| [reactions.ts#L32](../../../engine/atomic/reactions.ts#L32) | `ready` | `has(a.key)` | compiled-programs | 5 |
 | [records.ts#L43](../../../engine/atomic/records.ts#L43) | `authorized` | `has(a.key)` | compiled-programs | 3 |
 | [refunds.ts#L20](../../../engine/atomic/refunds.ts#L20) | `listener` | `has(a.key)` | compiled-programs | 1 |
 | [reserves.ts#L38](../../../engine/atomic/reserves.ts#L38) | `ready` | `has(a.key)` | compiled-programs | 6 |

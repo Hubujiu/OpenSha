@@ -1,10 +1,12 @@
 import {committedCosts} from "./use-history.ts";
+import {grantedRank} from "./staged-check.ts";
+import {lossRule} from "./gift-phase.ts";
 import {catalog} from "../generated.ts";
 import type {Command,Frame} from "../kernel.ts";
 import type {Effect} from "../model.ts";
 import type {SetAction} from "../skill-dsl/sets.ts";
 import {cardTag,rankMultiple,setAllowed,setPools,visible} from "../intent.ts";
-import {rankFor,rankRelation,searchNumber,selectedOrder,setAction,setById,setMenu} from "../skill-dsl/set-book.ts";
+import {exchangeFor,rankFor,rankRelation,searchNumber,selectedOrder,setAction,setById,setMenu} from "../skill-dsl/set-book.ts";
 
 type Receipt={id:number;stage:"select"|"offer"|"return";owner:number;count:number;cards:number[];targets:number[]};
 export function setReceipt(first:Effect|undefined):Receipt|undefined{
@@ -91,8 +93,36 @@ function offer(s:Frame,w:Receipt){
     !s.flags.includes(a.key)&&w.stage==="offer"&&!w.count&&!w.cards.length&&!w.targets.length&&
     s.prompt===2&&s.count===2&&s.actor===s.owner&&s.phase===5&&p.life===0&&q.life===0&&q.hand.length<a.threshold;
 }
+// Giving the entire hand can open a last-card decision before the
+// receiver returns an equal number. Rebuild the debt from the payment,
+// never from the donor's hand size after the intervening answer.
+function deferred(s:Frame):Receipt|undefined{
+  if(s.phase!==5||s.actor!==s.owner||s.prompt!==2||s.count!==2||s.pilot.group||
+      s.people[s.owner]?.hand.length||!lossRule(s,null))return;
+  const gifts=s.transfers.filter(m=>m.src===hand(s.owner));
+  if(!gifts.length)return;
+  const owner=(gifts[0].dst-3)/4,p=s.people[owner],a=exchangeFor(p?.general);
+  if(!p||!a||owner===s.owner||!s.flags.includes(a.key)||p.life!==0||
+     gifts.some(m=>m.dst!==hand(owner)||m.bottom)||!eq(p.hand.slice(-gifts.length),gifts.map(m=>m.id)))return;
+  return {id:a.id,owner,stage:"return",count:gifts.length,cards:[],targets:[]};
+}
+
+// An earlier hand-size order may be due at this very closing, even
+// after declining the optional exchange. Its independently checked
+// settlement must cover the first draw and identify the old order.
+function closingDraw(s:Frame,t:Frame){
+  return t.pilot.handSettlements.some(r=>!r.expired&&r.start===0&&r.stop>0&&r.delta>0&&
+    r.target===s.owner&&r.closing===s.owner&&r.turn===s.turn&&r.orderTurn<s.turn&&
+    s.pilot.handOrders.some(o=>o.ownDone&&o.target===s.owner&&o.turn===r.orderTurn));
+}
+
 export function setMatches(s:Frame,t:Frame,c:Command){
   const w=s.pilot.group,v=t.pilot.group,activation=c.kind===1?setAction(c.name):undefined;
+  const due=deferred(s),waiting=deferred(t);
+  if(due)return c.kind===0&&c.actor===s.actor&&c.choice>=0&&c.choice<s.count&&t.turn===s.turn&&t.owner===s.owner&&
+    !!v&&!!remaining(t,v)&&v.id===due.id&&v.owner===due.owner&&v.count===due.count&&!v.cards.length;
+  if(waiting&&(w?.stage!=="offer"||c.choice!==0||waiting.id!==w.id||waiting.owner!==w.owner||
+    s.turn!==t.turn||s.owner!==t.owner))return false;
   if(v){
     const a=setById(v.id);
     if(!a)return false;
@@ -125,13 +155,14 @@ export function setMatches(s:Frame,t:Frame,c:Command){
   if(!offer(s,w))return false;
   const n=Math.min(a.body[0][1],s.draw.length+s.discard.length);
   const moves=t.transfers.filter(x=>x.src!==1||x.dst!==0),draws=moves.slice(0,n).filter(x=>x.src===0&&x.dst===hand(s.owner));
-  if(c.choice!==0)return v?.stage!=="return"&&!draws.length;
+  if(c.choice!==0)return v?.stage!=="return"&&(!draws.length||closingDraw(s,t));
   if(draws.length!==n)return false;
   if(w.owner===s.owner)return v?.stage!=="return";
   const gifts=s.people[s.owner].hand.concat(draws.map(x=>x.id));
   if(!gifts.length)return v?.stage!=="return";
-  return v?.stage==="return"&&v.count===gifts.length&&!v.cards.length&&
-    gifts.every((id,i)=>moves[n+i]?.id===id&&moves[n+i].src===hand(s.owner)&&moves[n+i].dst===hand(w.owner));
+  const bill=v??waiting;
+  return bill?.stage==="return"&&bill.count===gifts.length&&!bill.cards.length&&
+    gifts.every((id,i)=>moves[n+i]?.id===id&&moves[n+i].src===hand(s.owner)&&moves[n+i].dst===hand(w.owner)&&!moves[n+i].bottom);
 }
 export function rankMatches(s:Frame,t:Frame,c:Command){
   const p=s.people[s.actor],a=rankFor(p?.general);
@@ -139,7 +170,7 @@ export function rankMatches(s:Frame,t:Frame,c:Command){
   const next=a&&costs?(costs.length===1?catalog[costs[0]][3]:0):undefined;
   const drink=c.kind===2&&cardTag(c)===3&&s.usage.drank&&rankMultiple(s,p,c.costs);
   const reset=t.turn!==s.turn||t.modes.some(n=>n>=1&&n<=4);
-  return t.atlasRank===(next??s.atlasRank)&&t.atlasWine===(reset?0:s.atlasWine+Number(drink))&&
+  return t.atlasRank===(grantedRank(s,t,c)??next??s.atlasRank)&&t.atlasWine===(reset?0:s.atlasWine+Number(drink))&&
     (!rankRelation(a,s.atlasRank,next).draw||!(s.draw.length+s.discard.length)||
      t.transfers.some(m=>m.src===0&&m.dst===hand(s.actor)));
 }

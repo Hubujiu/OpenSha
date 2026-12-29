@@ -27,8 +27,9 @@ type Stage=
 export type Release={kind:"reaction";id:number;actor:number;stage:"offer";session:{serial:number}};
 export type ReactionStep={kind:"reaction";id:number;actor:number}&Stage;
 const step=(a:ReactionProgram,actor:number,x:Stage):ReactionStep=>({kind:"reaction",actor,id:a.id,...x});
-function ready(g:Game,p:Player,a:ReactionProgram){
-  return !!g.scenario.identity&&!g.draft&&g.result===null&&p.life==="alive"&&p.general?.versionKey===a.versionKey&&has(p,a.key);
+function ready(g:Game,p:Player,a:ReactionProgram,selfRescue=false){
+  return !!g.scenario.identity&&!g.draft&&g.result===null&&(p.life==="alive"||selfRescue&&p.life==="dying")&&
+    p.general?.versionKey===a.versionKey&&has(p,a.key);
 }
 function announce(g:Game,actor:number,a:ReactionProgram,branchId:string,manual=true){
   const {versionKey,key,title}=a;
@@ -147,7 +148,9 @@ export function watchTarget(g:Game,use:Use){
 export function recordSuit(g:Game,u:Use):Release|undefined{
   if(!g.scenario.identity||g.turn.seat!==u.actor||g.turn.phase!=="play"||g.turn.skipped.includes("play"))return;
   const p=g.players[u.actor],a=reactionFor("freshSuit",p.general?.versionKey);
-  if(!a||!ready(g,p,a))return;
+  // Committing a self-rescue precedes the actual recovery. Its use belongs
+  // to the same phase as its parent. The later offer still requires life.
+  if(!a||!ready(g,p,a,!!u.rescuing&&u.target===u.actor))return;
   const track=g.suitTrack?.turn===g.turn.number?g.suitTrack:
     (g.suitTrack={actor:u.actor,program:a.id,turn:g.turn.number,last:-1,suits:[],pending:[]} as SuitTrack);
   if(track.actor!==p.seat||track.program!==a.id)throw Error("Wrong use scope");

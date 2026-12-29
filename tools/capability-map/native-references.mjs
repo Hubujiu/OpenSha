@@ -29,7 +29,7 @@ const raid=[
 ];
 const gender=[
   site(filters,'doubleDodge',80,'has(p,"肉林")','分别检查杀的使用者和目标持技时对侧的性别。'),
-  site('engine/use.ts','applyCard',296,'g.scenario.training&&doubleDodge(p,t)',
+  site('engine/use.ts','applyCard',298,'g.scenario.training&&doubleDodge(p,t)',
     '仅在杀的响应计数中取较大值，仍可能叠加其他修正。','attack'),
 ];
 const clan=[

@@ -39,6 +39,15 @@ theorem physUse_only {c g b} (h : physUse c g b) :
   simp only [physUse,Bool.and_eq_true,beq_iff_eq] at h
   exact ⟨h.1.1.1,h.1.1.2,h.1.2⟩
 
+def launched (s t : Frame) (c : Command) (g : GiftMark) :=
+  c.kind == 0 && c.actor == g.target && c.name == "" && c.costs.isEmpty &&
+  t.modes.contains 3 && Kernel.committedCosts s t c == some [g.id]
+
+theorem launched_material {s t c g} (h : launched s t c g) :
+    c.actor = g.target ∧ 3 ∈ t.modes ∧ Kernel.committedCosts s t c = some [g.id] := by
+  simp only [launched,Bool.and_eq_true,beq_iff_eq,List.contains_iff_mem] at h
+  exact ⟨h.1.1.1.1.2,h.1.2,h.2⟩
+
 def ledger (s t : Frame) (c : Command) : Bool := Id.run do
   let mut pending : List GiftMark := []
   let mut rewards := t.pilot.giftRewards?.getD []
@@ -53,7 +62,8 @@ def ledger (s t : Frame) (c : Command) : Bool := Id.run do
     | none =>
       if !expired s t g then pending := g :: pending
     | some (m,pos) =>
-      if m.dst == 2 && physUse c g s.borrowUse && p.life == 0 && !s.pilot.silenced.contains g.owner then
+      if m.dst == 2 && (physUse c g s.borrowUse || launched s t c g) &&
+          p.life == 0 && !s.pilot.silenced.contains g.owner then
         let r :: rs := rewards | return false
         if r.start <= pos || !Distribution.movesOK t 0 (s.draw.length+s.discard.length)
             ⟨g.id,g.owner,a.amount⟩ ⟨r.id,r.owner,r.start,r.stop⟩ then return false

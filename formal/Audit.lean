@@ -570,6 +570,8 @@ run_cmd do
 #print axioms OpenSha.Gift.Active.authenticated
 #print axioms OpenSha.Gift.Active.draw_supply
 #print axioms OpenSha.Gift.Active.unique_receipt
+#print axioms OpenSha.Gift.physUse_only
+#print axioms OpenSha.Gift.launched_material
 #print axioms OpenSha.Gift.Recovery.no_recast
 #print axioms OpenSha.Gift.Recovery.expires
 #print axioms OpenSha.Gift.Recovery.authorized
@@ -709,6 +711,8 @@ run_cmd do
 #print axioms OpenSha.Frame.duel_response
 #print axioms OpenSha.Intent.banned_direct_evasion
 #print axioms OpenSha.Transfer.paid_response_origin
+#print axioms OpenSha.Transfer.surplus_requires_draw
+#print axioms OpenSha.SelectionSet.resume_exact
 #print axioms OpenSha.Transfer.defence_excludes_unanswered
 #print axioms OpenSha.AtomicWindows.resume_suffix
 #print axioms OpenSha.AtomicWindows.resume_progress

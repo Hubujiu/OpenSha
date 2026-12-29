@@ -2,6 +2,7 @@ import OpenSha.GiftAction
 import OpenSha.PaymentReplay
 import OpenSha.StrikeReplay
 import OpenSha.StagedBook
+import OpenSha.SetReplay
 import OpenSha.TransferReplay
 import OpenSha.InterceptReplay
 import OpenSha.ChallengeReplay
@@ -35,30 +36,62 @@ structure EquipmentQueue where
 def gearStart (s : Frame) (i : Nat) : EquipmentQueue :=
   let slots := ((installPlan s).map Staged.Plan.slots).getD []
   let used := (s.people[i]?.map Person.slots).getD []
-  ⟨i, (Staged.vacancies slots used []).filter (fun k => s.draw.any (fun id => Deck.gear id == k)), none⟩
+  ⟨i, Staged.vacancies slots used [], none⟩
 
-def paidGear (hand id : Nat) : List Routing.Move → Bool
-  | [] => false
-  | x :: xs =>
-    if x.id == id && x.src == 2 && x.dst == hand then
-      xs.head? == some ⟨id, hand, 2, false⟩
-    else paidGear hand id xs
+def availableSlots (slots : List String) (stock : List Nat) :=
+  slots.dropWhile (fun slot => !stock.any (fun id => Deck.gear id == slot))
+
+-- Search does not reorder skipped cards. A physical payment may immediately
+-- draw the top card as a rank reward, changing the next available slot.
+def gearSearch (s t : Frame) (queue : EquipmentQueue) : Option (List Nat × List String) := do
+  let hand := 3+4*queue.seat
+  let plan := SelectionSet.equipmentRankPlan s queue.seat
+  let mut previous := s.atlasRank
+  let mut stock := s.draw.reverse
+  let mut slots := queue.remaining.drop queue.held.toList.length
+  let mut found : List Nat := []
+  let mut order := queue.remaining.take queue.held.toList.length
+  for (m,n) in t.transfers.zipIdx do
+    if m.src == 2 && m.dst == hand then
+      slots := availableSlots slots stock
+      guard (slots.head? == some (Deck.gear m.id) && stock.contains m.id &&
+        t.transfers[n+1]? == some ⟨m.id,hand,2,false⟩)
+      order := order ++ slots.take 1
+      slots := slots.tail
+      found := found ++ [m.id]
+      stock := stock.erase m.id
+      let rank := (Deck.card m.id).rank
+      if let some a := plan then
+        if (SelectionSet.relation a previous rank).2 then
+          let mut next := t.transfers.drop (n+2)
+          for _ in [:a.draws] do
+            if stock.isEmpty then
+              let refill := next.takeWhile (fun x => x.src == 1 && x.dst == 0)
+              stock := (refill.map Routing.Move.id).reverse
+              next := next.drop refill.length
+            if stock.isEmpty then guard s.discard.isEmpty
+            else
+              let id ← stock.head?
+              guard (next.head? == some ⟨id,0,hand,false⟩)
+              stock := stock.tail
+              next := next.tail
+      previous := rank
+  guard (t.draw.reverse == stock)
+  return (found, order ++ availableSlots slots stock)
 
 def gearStep (s t : Frame) (queue : EquipmentQueue) : Option (Option EquipmentQueue) := do
   let i := queue.seat
   let p ← s.people[i]?
   let q ← t.people[i]?
   let hand := 3+4*i
-  let found := (t.transfers.filter fun x => x.src == 2 && x.dst == hand &&
-    s.draw.contains x.id).map Routing.Move.id
+  let (found,order) ← gearSearch s t queue
   let paid := queue.held.toList ++ found
   let installed := (t.transfers.filter (fun x => x.dst == hand+1)).map Routing.Move.id
-  let todo := queue.remaining.drop installed.length
+  let todo := order.drop installed.length
   guard (t.pilot.spent && s.turn == t.turn && s.owner == t.owner)
-  guard (queue.held.all s.resolving.contains && found.all (fun id => paidGear hand id t.transfers))
-  guard (paid.map Deck.gear == queue.remaining.take paid.length &&
+  guard (queue.held.all s.resolving.contains)
+  guard (paid.map Deck.gear == order.take paid.length &&
     installed == paid.take installed.length && q.equipment == p.equipment ++ installed)
-  guard (t.draw == s.draw.filter (fun id => !found.contains id))
   match paid.drop installed.length with
   | [] => guard todo.isEmpty; return none
   | [id] =>
@@ -166,19 +199,33 @@ def routes (ids : List Nat) (src dst : Nat) : List Routing.Move :=
 -- One ticket per physical evade. Its processing materials identify the
 -- particular slash even when a follow-up slash is nested above it.
 abbrev Tickets := List (Nat × List Nat)
-def retain (t : Frame) (r : Nat × List Nat) :=
-  r.2.all t.resolving.contains && t.discard.contains r.1 &&
-    !t.transfers.any (fun x => x.src == 1 && x.id == r.1)
+def liveUse (s t : Frame) (slash : List Nat) :=
+  s.turn == t.turn && s.owner == t.owner && !slash.isEmpty &&
+    slash.all fun i => s.resolving.contains i && t.resolving.contains i &&
+      !t.transfers.any (·.id == i)
+
+-- Processing can be interrupted between paying an evade and settling it.
+-- The authenticated board records which stage the ticket is in. Its only
+-- permitted movement after payment is the original settlement to discard.
+def settlement (t : Frame) (id : Nat) (moves : List Routing.Move) :=
+  (moves.isEmpty && t.resolving.contains id) ||
+    (moves == [⟨id,2,1,false⟩] && t.discard.contains id)
+
+def retain (s t : Frame) (r : Nat × List Nat) :=
+  let moves := t.transfers.filter (·.id == r.1)
+  liveUse s t r.2 &&
+    if s.resolving.contains r.1 then settlement t r.1 moves
+    else s.discard.contains r.1 && t.discard.contains r.1 && moves.isEmpty
 
 def issue (s : Frame) (e : Entry) (old : Tickets) : Tickets :=
   let t := e.next
-  let keep := old.filter (retain t)
+  let keep := old.filter (retain s t)
   if captures s && e.action.kind == 6 && s.demand == 1 && (s.ruleEdition != 1 || s.actor == s.aidedTarget) &&
-     s.pilot.aims.contains s.actor && !s.pilot.slash.isEmpty &&
-     s.pilot.slash.all s.resolving.contains then
-    keep ++ (e.action.costs.filter (fun i => t.discard.contains i &&
-      t.transfers.any (fun x => x.id == i && x.src == 2 && x.dst == 1))).map
-        (fun i => (i,s.pilot.slash))
+     s.pilot.aims.contains s.actor && liveUse s t s.pilot.slash then
+    keep ++ (e.action.costs.filter fun i =>
+      match t.transfers.filter (·.id == i) with
+      | debit :: rest => debit.dst == 2 && !debit.bottom && settlement t i rest
+      | [] => false).map (fun i => (i,s.pilot.slash))
   else keep
 
 def selection (s : Frame) (e : Entry) (tickets : Tickets) : Bool := Id.run do
@@ -187,12 +234,13 @@ def selection (s : Frame) (e : Entry) (tickets : Tickets) : Bool := Id.run do
   let t := e.next
   let a := s.pilot.slash
   let d := s.pilot.dodges
+  let replies := (tickets.filter (·.2 == a)).map Prod.fst
   let f : Transfer.Facts := ⟨s.owner,s.pilot.aims,available s (fun _ => true),a,d,!d.isEmpty⟩
   let options := Transfer.choices plan f
   let c := e.action.choice
   if !(s.actor == s.owner && s.phase == 3 && s.prompt == 2 && e.action.kind == 0 &&
       s.count == options.length+1 && c <= options.length && !options.isEmpty &&
-      !a.isEmpty && a.all s.resolving.contains && d.all (fun i => tickets.contains (i,a))) then return false
+      !a.isEmpty && a.all s.resolving.contains && d == replies && d.all s.discard.contains) then return false
   let picked := options[c]?.bind fun x => plan.branches[x.index]?.map fun b => (b,x)
   let gains := (picked.map fun (b,x) => Transfer.banned f b x).getD []
   let quota := (picked.map fun (b,_) => b.quota).getD 0

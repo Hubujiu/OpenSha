@@ -90,11 +90,38 @@ theorem gift_authority {s t c v} (stage : v.stage = "give") (ok : opening s t c 
   cases h : s.pilot.transfer? <;> simp [opening,stage,h,Option.any] at ok ⊢
   exact ok.2.1.1.1.2
 
-/-- An accepted self gift can carry on into other phases in this entry.
-    Only the contiguous draw prefix precedes the resumption. -/
+/-- Physical draws at the head of this entry, skipping recycling. -/
 def drawPrefix (t : Frame) (i : Nat) :=
   let payments := t.transfers.filter fun m => !(m.src == 1 && m.dst == 0)
   (payments.takeWhile fun m => m.src == 0 && m.dst == hand i && !m.bottom).length
+
+/-- A material-free use can run through another turn without another
+    transfer. An additional draw requires an actual draw phase. If a
+    modifier is installed, its pre-draw view still sees the charge. -/
+def ordinary (s t : Frame) (i due : Nat) : Bool :=
+  let stock := s.draw.length + s.discard.length - due
+  let expected := fun n => drawPrefix t i == due + min n stock
+  if !s.book.any (·.point == "@drawCount") then expected 2 else
+  t.journal.any fun
+    | .query v e lo hi value =>
+      e.point == "@drawCount" && e.actor == i && e.amount == 2 && e.target.isNone &&
+      v.anchor == i && v.turn == t.turn && v.stock == stock &&
+      (s.people[i]?.any fun p => v.people[i]?.any (·.hand == p.hand.length + due)) &&
+      lo == 0 && hi == 162 && expected value.toNat
+    | _ => false
+
+def advanced (s t : Frame) (i : Nat) : Bool :=
+  s.turn < t.turn || s.turn == t.turn && s.owner == i && s.phase < 2
+
+def charged (s t : Frame) (i due : Nat) : Bool :=
+  drawPrefix t i == due || (due < drawPrefix t i && advanced s t i && t.owner == i &&
+    3 ≤ t.phase && t.ticks.any (fun e => e.kind == 2 && e.value == 2) && ordinary s t i due)
+
+theorem surplus_requires_draw {s t i due} (ok : charged s t i due)
+    (different : drawPrefix t i ≠ due) :
+    advanced s t i ∧ t.owner = i ∧ 3 ≤ t.phase ∧ ordinary s t i due := by
+  simp [charged, different] at ok
+  exact ⟨ok.1.1.1.1.2,ok.1.1.1.2,ok.1.1.2,ok.2⟩
 
 def closing (s t : Frame) (c : Command) (w : TransferTicket) : Bool := Id.run do
   if !(valid s w && c.kind == 0 && c.choice < s.count) then return false
@@ -103,10 +130,10 @@ def closing (s t : Frame) (c : Command) (w : TransferTicket) : Bool := Id.run do
   match w.stage with
   | "offer" =>
     let giving := t.pilot.transfer?.any (·.stage == "give")
-    if n == 1 then return !giving && drawPrefix t w.owner == 0
+    if n == 1 then return !giving && charged s t w.owner 0
     let some a := lookup p.general "targeted" | return false
     let some b := a.branches.head? | return false
-    return drawPrefix t w.owner == min b.draws (s.draw.length+s.discard.length) &&
+    return charged s t w.owner (min b.draws (s.draw.length+s.discard.length)) &&
       (giving || w.owner == w.target || (giftPool t w.owner).isEmpty)
   | "give" =>
     let some id := w.menu[n]? | return false

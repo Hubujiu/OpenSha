@@ -2,6 +2,7 @@ import type {Command,Frame} from "../kernel.ts";
 import {giftFlag,giftFor} from "../skill-dsl/gift-book.ts";
 import {routed} from "./physical-cost.ts";
 import {hand,table} from "../movement.ts";
+import {committedCosts} from "./use-history.ts";
 
 type Mark=NonNullable<Frame["pilot"]["gifts"]>[number];
 const same=(x:Mark,y:Mark)=>x.id===y.id&&x.owner===y.owner&&x.target===y.target&&x.turn===y.turn&&x.program===y.program;
@@ -47,7 +48,12 @@ export function giftMatches(s:Frame,t:Frame,c:Command){
       continue;
     }
     const physical=c.actor===g.target&&!c.name&&c.costs.length===1&&c.costs[0]===g.id;
-    const used=physical&&(c.kind===2||c.kind===6&&s.borrowUse);
+    // A weapon can consume the gifted attack by menu index. The choice
+    // itself has no card IDs. Require the attack debit and exactly this
+    // material from the original recipient, excluding virtual launches.
+    const launch=c.kind===0&&c.actor===g.target&&!c.name&&!c.costs.length&&
+      t.modes.includes(3)?committedCosts(s,t,c):undefined;
+    const used=physical&&(c.kind===2||c.kind===6&&s.borrowUse)||launch?.length===1&&launch[0]===g.id;
     if(!used||t.transfers[pos].dst!==table||s.people[g.owner].life!==0||s.pilot.silenced?.includes(g.owner))continue;
     const r=rewards[cursor++];
     if(!r||r.id!==g.id||r.owner!==g.owner||r.start<=pos||r.start>r.stop||r.stop>t.transfers.length||

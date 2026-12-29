@@ -70,6 +70,17 @@ def Force (s t : Frame) (n : Nat) (hand : List Nat) := t.turn = s.turn ∧ t.pro
 def donors (s : Frame) := (Gift.offersAtDiscard s).map Prod.fst
 def ready (s : Frame) := !(donors s).isEmpty
 
+/-- Require the currently entered, enabled rule for the physical loss.
+    Callers establish which hand or equipment was actually lost. -/
+def lossRule (s : Frame) (card : Option Nat) : Bool := Id.run do
+  let some k := s.ruleAnswer? | return false
+  if k.owner != s.actor then return false
+  let .step (.automatic (.entered key)) :: .step (.automatic (.opened e anchor keys)) :: _ :=
+      s.journal.reverse | return false
+  return key == k && anchor == s.owner && e.actor == s.actor && keys.contains k &&
+    e.point == (if card.isSome then "离开装备区后" else "失去最后手牌后") &&
+    e.card == card && Ruleset.enabled s.book s.rulesView e false k
+
 /-- A payment can consume the giver's last hand card or an equipped card.
     Its interrupt has to carry the exact transfer and the live rule cursor
     or a single earned equipment-loss receipt for the same seat. -/
@@ -81,16 +92,12 @@ def lossDecision (s : Frame) : Bool := Id.run do
   let some m := s.transfers.getLast? | return false
   if p.life != 0 || m.bottom || m.dst != 3+4*s.owner then return false
   let equipped := m.src == 4+4*s.actor
-  let some k := s.ruleAnswer? | return equipped && p.returned && s.pilot.reward?.any fun w =>
+  if s.ruleAnswer?.isNone then return equipped && p.returned && s.pilot.reward?.any fun w =>
     w.owner == s.actor && w.stage == "loss" && w.pending == 1 &&
       w.exits == [s.transfers.length-1] && w.menu == [3,0]
-  if k.owner != s.actor || s.pilot.reward?.any (fun w => !w.stage.isEmpty) ||
+  if s.pilot.reward?.any (fun w => !w.stage.isEmpty) ||
       (!equipped && (m.src != 3+4*s.actor || !p.hand.isEmpty)) then return false
-  let .step (.automatic (.entered key)) :: .step (.automatic (.opened e anchor keys)) :: _ :=
-      s.journal.reverse | return false
-  return key == k && anchor == s.owner && e.actor == s.actor && keys.contains k &&
-    e.point == (if equipped then "离开装备区后" else "失去最后手牌后") &&
-    e.card == (if equipped then some m.id else none) && Ruleset.enabled s.book s.rulesView e false k
+  return lossRule s (if equipped then some m.id else none)
 
 def stage (s : Frame) := s.prompt == 2 && !s.asking && s.phase == 4 &&
   (Gift.requesting s || Gift.paying s || lossDecision s)

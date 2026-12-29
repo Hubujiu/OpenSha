@@ -36,6 +36,32 @@ function giftCards(s:Frame,owner:number){
   return pool.filter(id=>!!decide(s.book,rulesView(s),"@canGift",owner,null,
     {name:catalog[id][0],family:["基本","锦囊","延时","装备"][catalog[id][1]]},1,0,1));
 }
+// A virtual attack has no physical settlement between the decision and
+// the next draw phase. The offer and that owner's regular draw can be
+// adjacent, even after a decline. Account for the exact draw phase and
+// compare the issued query's hand/stock *before* the ordinary cards arrive.
+function charged(s:Frame,t:Frame,owner:number,due:number){
+  let prefix=0;
+  for(const m of t.transfers){
+    if(m.src===1&&m.dst===0)continue;
+    if(m.src!==0||m.dst!==hand(owner)||m.bottom)break;
+    prefix++;
+  }
+  if(prefix===due)return true;
+  const advanced=s.turn<t.turn||s.turn===t.turn&&s.owner===owner&&s.phase<2;
+  if(prefix<due||!advanced||t.owner!==owner||t.phase<3||
+     !t.ticks.some(e=>e.kind===2&&e.value===2))return false;
+  const stock=s.draw.length+s.discard.length-due;
+  const expected=(draw:number)=>prefix===due+Math.min(draw,stock);
+  if(!s.book.some(r=>r.point==="@drawCount"))return expected(2);
+  return t.journal.some(obs=>{
+    if(obs==="finish"||!("query" in obs))return false;
+    const {event,view,lo,hi,result}=obs.query;
+    return event.point==="@drawCount"&&event.actor===owner&&event.amount===2&&event.target===null&&
+      view.anchor===owner&&view.turn===t.turn&&view.stock===stock&&
+      view.people[owner]?.hand===s.people[owner].hand.length+due&&lo===0&&hi===catalog.length&&expected(result);
+  });
+}
 function valid(s:Frame,w:Ticket){
   const {stage,menu,owner,target,card}=w,p=s.people[owner],q=s.people[target];
   if((stage==="offer")!==(w.source!==null)||s.prompt!==2||s.actor!==(stage==="equip"?target:owner)||!p||!q||q.life!==0)return false;
@@ -93,17 +119,8 @@ export function transferMatches(s:Frame,t:Frame,c:Command){
     case "offer":{
       const plan=transferAt("targeted",s.people[owner].general)!;
       const draw=plan.branches[0].body.find(op=>op[0]==="draw")?.[1]??0;
-      // A self-targeted window can continue through damage and even the
-      // next normal draw phase in this same command. Check the ordered
-      // charge before the first subsequent move. Ignore only deck refills.
-      let received=0;
-      for(const m of t.transfers){
-        if(m.src===1&&m.dst===0)continue;
-        if(m.src!==0||m.dst!==hand(owner)||m.bottom)break;
-        received++;
-      }
-      if(n===1)return v?.stage!=="give"&&received===0;
-      if(received!==Math.min(draw,s.draw.length+s.discard.length))return false;
+      if(n===1)return v?.stage!=="give"&&charged(s,t,owner,0);
+      if(!charged(s,t,owner,Math.min(draw,s.draw.length+s.discard.length)))return false;
       return v?.stage==="give"||owner===target||!giftCards(t,owner).length;
     }
     case "give":

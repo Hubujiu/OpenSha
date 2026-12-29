@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {spawnSync} from "node:child_process";
-import {mkdirSync,writeFileSync} from "node:fs";
+import {mkdirSync,writeFileSync,unlinkSync} from "node:fs";
 import {fileURLToPath} from "node:url";
 import {resolve} from "node:path";
 import {poolKeys} from "../content/identity-pool.ts";
@@ -13,6 +13,7 @@ import {rulesView} from "../engine/intent.ts";
 import {snapshot} from "../engine/ruleset/core.ts";
 import {perspective} from "../engine/view.ts";
 import {interactionCases} from "./pool-interactions.mjs";
+import {successorCases,checkSuccessor} from "./pool-successors.mjs";
 
 const root=fileURLToPath(new URL("../",import.meta.url));
 const work=resolve(root,".nsh/verify/mixed");
@@ -21,9 +22,12 @@ const proof=process.argv.includes("--proof");
 const matrixProof=process.argv.includes("--matrix-proof");
 const regressions=process.argv.includes("--regressions");
 const interactions=process.argv.includes("--interactions");
+const successors=process.argv.includes("--successors"),sweep=process.argv.includes("--sweep");
 const full=unifiedIdentity();
 const stats={games:0,moves:0,coldRestores:0,heroPairs:0,legalCommands:0,leanGames:0,negativeChecks:0};
 const pairs=new Set(),seen=new Set();
+if(successors||sweep)stats.submitted=0;
+if(successors)stats.siblingPrefixes=0;
 const rng=x=>(Math.imul(1664525,x)+1013904223)>>>0;
 
 function eachPair(xs,accept){
@@ -33,7 +37,7 @@ function eachPair(xs,accept){
 // Rotating a block around the catalog covers every pair at each distance
 // within the block. Choose blocks by uncovered distances, not hero identity.
 // Every rotation also puts each version at the same frequency in the matrix.
-function* coveringBlocks(n){
+function* coveringBlocks(n,dice){
   const missing=new Set(Array.from({length:Math.floor(n/2)},(_,i)=>i+1));
   let r=307;
   while(missing.size){
@@ -41,7 +45,7 @@ function* coveringBlocks(n){
     for(let trial=0;trial<12000 && covered.size<Math.min(10,missing.size);trial++){
       const x=new Set([0]);
       if(trial===0)x.add(missing.values().next().value);
-      while(x.size<5)x.add((r=rng(r))%n);
+      while(x.size<5)x.add(dice?dice(n):(r=rng(r))%n);
       const next=new Set();
       eachPair([...x],(a,b)=>{
         const d=Math.abs(a-b),k=Math.min(d,n-d);
@@ -434,6 +438,43 @@ const focused=new Map([
     choices:{8:4,9:6,10:4,20:4,21:5,23:10,44:6,46:3}}],
 ]);
 
+// A visible action must both authorize and execute. All siblings start
+// from the same match. Only the selected child continues the game.
+function explore(match,frame,view,selected,prefix){
+  const old=encode(match);
+  const siblings=[];
+  let chosen;
+  for(const [i,action] of view.actions.entries()){
+    try{
+      const child=submit(match,action);
+      assert.equal(child.state.revision,frame.revision+1);
+      checkState(child.state);
+      if(action===selected)chosen=child;
+      else if(prefix)siblings.push({action:command(action),next:project(child.state)});
+      stats.submitted++;
+    }catch(error){
+      throw new Error("Action "+i+" "+JSON.stringify(action)+" failed",{cause:error});
+    }
+  }
+  assert.equal(encode(match),old);
+  assert.deepEqual(project(match.state),frame);
+  assert(chosen,"Policy chose an unlisted command");
+  if(siblings.length){
+    const file=resolve(work,"branches-"+prefix.seed+"-"+frame.revision+".ndjson");
+    mkdirSync(work,{recursive:true});
+    writeFileSync(file,siblings.map(row=>JSON.stringify({
+      initial:prefix.initial,moves:[...prefix.moves,row],
+    })).join("\n")+"\n");
+    const r=spawnSync(lean,["prefix",file],{encoding:"utf8",timeout:90_000});
+    if(r.error)throw r.error;
+    assert.equal(r.status,0,r.stderr+" "+r.stdout);
+    assert(r.stdout.includes("Lean accepted "+siblings.length+" game prefix"),r.stdout);
+    stats.siblingPrefixes+=siblings.length;
+    unlinkSync(file);
+  }
+  return chosen;
+}
+
 function play(scenario,seed,varied=false,trace=false,cold=false,schedule){
   let match=newMatch(scenario,seed),r=seed+888;
   const history=trace?{initial:project(match.state),moves:[]}:null;
@@ -470,11 +511,13 @@ function play(scenario,seed,varied=false,trace=false,cold=false,schedule){
         assert.equal(yes.state.pendingField,undefined);
         assert.deepEqual(restore(scenario,encode(yes)).state,yes.state);
       }
-      match=submit(match,a);
+      const prefix=successors&&history&&schedule.cold.includes(frame.revision)?{...history,seed}:undefined;
+      match=schedule?.successors?explore(match,frame,view,a,prefix):submit(match,a);
       if(history)history.moves.push({action:command(a),next:project(match.state)});
-      if(cold&&(match.state.revision===12||schedule?.cold?.includes(match.state.revision))){
+      if(cold&&(!schedule?.successors&&match.state.revision===12||schedule?.cold?.includes(match.state.revision))){
         const text=encode(match),copy=restore(heroScenarioById(scenario.id),text);
         assert.deepEqual(project(copy.state),project(match.state));
+        if(schedule?.successors)assert.deepEqual(copy.state,match.state);
         assert.equal(encode(copy),text);
         match=copy;
         stats.coldRestores++;
@@ -485,18 +528,25 @@ function play(scenario,seed,varied=false,trace=false,cold=false,schedule){
     assert(match.state.result);
     const ids=match.state.players.map(p=>p.general.versionKey);
     assert.equal(new Set(ids).size,5);
+    if(schedule?.successors){
+      assert.deepEqual(ids.slice().sort(),schedule.pool.slice().sort());
+      if(schedule.last)assert(match.state.revision>=schedule.last);
+    }
     for(const key of ids)seen.add(key);
     eachPair(ids,(a,b)=>pairs.add([a,b].sort().join("/")));
     stats.games++;stats.moves+=match.state.revision;
     if(trace){
       mkdirSync(work,{recursive:true});
-      const file=resolve(work,(schedule?.select?"interaction-"+schedule.id:seed+(schedule?.declined?"-decline":""))+".ndjson");
+      const file=resolve(work,(schedule?.successors?"successor-"+schedule.id:
+        schedule?.select?"interaction-"+schedule.id:seed+(schedule?.declined?"-decline":""))+".ndjson");
       writeFileSync(file,JSON.stringify(history)+"\n");
       const result=spawnSync(lean,["verify",file],{encoding:"utf8"});
       if(result.error)throw result.error;
       assert.equal(result.status,0,result.stderr+" "+result.stdout);
       assert.match(result.stdout,/Lean accepted 1 complete match/);
       stats.leanGames++;
+      if(sweep)unlinkSync(file);
+      if(successors)checkSuccessor(schedule.id,history,rejectPrefix);
       schedule?.check?.(history,!!schedule.declined);
       if(seed===324 && scenario===full)checkClosingRestriction(history);
       if(seed===4413 && scenario===full)checkLethalPrice(history);
@@ -516,8 +566,35 @@ function play(scenario,seed,varied=false,trace=false,cold=false,schedule){
   }
 }
 
-if(matrixProof&&(proof||regressions||interactions)||regressions&&interactions)throw Error("Choose one replay suite");
-if(interactions){
+if([matrixProof,regressions,interactions,successors,sweep].filter(Boolean).length>1||matrixProof&&proof)
+  throw Error("Choose one replay suite");
+if(successors||sweep){
+  const rows=successorCases(poolKeys,coveringBlocks,sweep);
+  const ids=process.argv.slice(2).filter(x=>!["--sweep","--successors","--proof"].includes(x)).map(x=>{
+    assert(/^(0|[1-9]\d*)$/.test(x)&&rows.some(row=>row.id===Number(x)),"Unknown successor "+x);
+    return Number(x);
+  });
+  assert.equal(ids.length,new Set(ids).size,"Duplicate successor");
+  const errors=[];
+  for(const row of rows){
+    if(ids.length&&!ids.includes(row.id))continue;
+    try{
+      play(unifiedIdentity(row.pool),row.seed,false,proof,true,row);
+    }catch(error){
+      console.error("Successor "+row.id,error);
+      errors.push(error);
+    }
+    if(sweep&&stats.games%50===0)console.log("Successors through "+row.id,JSON.stringify(stats));
+  }
+  if(errors.length)throw new AggregateError(errors,errors.length+" successor failures");
+  assert.equal(stats.games,ids.length||rows.length);
+  assert.equal(stats.legalCommands,stats.submitted);
+  if(proof)assert.equal(stats.leanGames,stats.games);
+  if(sweep&&!ids.length){
+    assert.equal(seen.size,poolKeys.length);
+    assert.equal(pairs.size,poolKeys.length*(poolKeys.length-1)/2);
+  }
+}else if(interactions){
   const all=interactionCases(poolKeys);
   const ids=process.argv.slice(2).filter(v=>!["--interactions","--proof"].includes(v)).map(v=>{
     assert(/^(0|[1-9]\d*)$/.test(v)&&all[Number(v)],"Unknown interaction "+v);

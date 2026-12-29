@@ -1,0 +1,181 @@
+// Reproduce five-seat tables and public menu choices without copying
+// internal game states. Each epoch covers every unordered version pair.
+import assert from "node:assert/strict";
+
+function dice(seed){
+  return n=>{
+    seed=(Math.imul(1664525,seed)+1013904223)>>>0;
+    return Math.floor(seed/2**32*n);
+  };
+}
+
+function shuffle(keys,roll){
+  const out=keys.slice();
+  for(let i=out.length-1;i>0;i--){
+    const j=roll(i+1);
+    [out[i],out[j]]=[out[j],out[i]];
+  }
+  return out;
+}
+
+// Explore choices the bot would rarely make. Only the public action
+// list, actor's prompt and ordinary bot decision are available here.
+function decide(v,normal,mode,roll){
+  if(mode===0||v.turn.number===0)return normal;
+  const options=v.actions,q=v.prompt;
+  if(q.kind==="pick"&&roll(100)<[0,33,64,90][mode]){
+    let choices=options.filter(a=>a.type==="choose"&&!/^(取消|不|放弃|拒|跳过|结束)/.test(q.options[a.index]?.label??""));
+    if(!choices.length||!roll(9))choices=options;
+    return choices[roll(choices.length)];
+  }
+  if(q.kind==="play"&&roll(100)<[0,20,52,74][mode]){
+    const skills=options.filter(x=>x.type==="activate"&&!v.declined?.includes(x.name));
+    const cards=options.filter(x=>x.type==="play"||x.type==="recast");
+    const choices=skills.length&&roll(4)>0?skills:cards;
+    if(choices.length)return choices[roll(choices.length)];
+  }
+  return mode>=2&&roll(100)<22&&q.kind!=="play"?options[roll(options.length)]:normal;
+}
+
+// Follow the varied policy until the specified command, select the
+// witness branch (including a decision another policy would decline),
+// then continue to the actual result with the ordinary bot.
+const focus=new Map([
+  [46,[53,0,57]], [165,[8,3,9]], [193,[23,2,24]], [207,[259,1,260]],
+  [228,[73,1,77]], [261,[56,0,60]], [445,[115,0,116]], [448,[53,4,56]],
+  [469,[153,1,154]], [476,[125,0,127]], [493,[109,0,110]], [511,[175,0,176]],
+]);
+
+export function successorCases(keys,coveringBlocks,sweep){
+  const rows=[];
+  let id=0;
+  for(let epoch=0;epoch<4;epoch++){
+    const order=shuffle(keys,dice(99187+epoch*2029));
+    const blocks=coveringBlocks(keys.length,dice(9889+epoch*1543));
+    for(const block of blocks){
+      const index=id++,mode=(index%keys.length+epoch)%4,seed=38001+index;
+      const item=focus.get(index);
+      if(!sweep&&!item)continue;
+      const roll=dice(seed*313+211);
+      const [at,choice,last]=sweep?[]:item;
+      const cold=sweep?[12+index%40]:Array.from({length:last-at+1},(_,i)=>at+i);
+      const choose=(v,normal)=>{
+        const revision=v.actions[0].at;
+        if(revision===at){
+          assert(v.actions[choice],"Missing witness at "+index+"/"+at);
+          return v.actions[choice];
+        }
+        if(!sweep&&revision>at)return normal;
+        return decide(v,normal,mode,roll);
+      };
+      rows.push({id:index,seed,pool:block.map(k=>order[k]),select:choose,cold,successors:true,last});
+    }
+  }
+  if(!sweep)assert.equal(rows.length,focus.size);
+  return rows;
+}
+
+// Negative checks replace an authenticated field or an in-range choice.
+// A parse failure or another ledger's unrelated refusal does not count.
+export function checkSuccessor(id,history,rejectPrefix){
+  const state=i=>history.moves[i].next;
+  const cards=i=>state(i).transfers.map(x=>x.id);
+  const reject=(i,key,edit,lean,host)=>rejectPrefix(history,i,"menu-"+id+"-"+key,edit,lean,host);
+  const ordered=/invalid ordered selection/,pilot=/invalid pilot continuation/;
+  const reaction=/invalid reaction choice or history/;
+  switch(id){
+    case 46:{
+      const w=state(53).pilot.suitTrack;
+      assert.deepEqual([w.last,w.suits,w.pending,state(53).resolving],[1,[1,3],[0,1],[119,84]]);
+      assert.deepEqual([54,55].map(i=>state(i).pilot.reaction.ref),[1,0]);
+      assert.deepEqual([55,56].map(i=>state(i).pilot.suitTrack.pending),[[0],[]]);
+      for(const [k,field] of [["rescued",{last:0}],["parent",{pending:[1]}],["child",{pending:[0]}]]){
+        reject(53,k,({next})=>Object.assign(next.pilot.suitTrack,field),reaction,/Reaction choice or history/);
+      }
+      break;
+    }
+    case 165:{
+      assert.deepEqual([state(6).resolving,state(7).resolving,state(7).pilot.dodges],[[43,50],[43],[50]]);
+      assert(state(7).discard.includes(50));
+      assert.equal(history.moves[8].action.choice,3);
+      // The interrupted payment can only be redeemed for its original attack.
+      for(const [k,field] of [["aims",{aims:[1]}],["slash",{slash:[19]}]]){
+        const moves=history.moves.slice();
+        moves[5]=structuredClone(moves[5]);
+        Object.assign(moves[5].next.pilot,field);
+        rejectPrefix({...history,moves},8,"menu-165-"+k,()=>{},pilot);
+      }
+      break;
+    }
+    case 193:{
+      const t=state(23);
+      assert.deepEqual(t.people[2].equipment,[137,151,160,156,161]);
+      assert.deepEqual(t.people[2].hand.slice(-2),[141,13]);
+      assert.deepEqual([state(22).draw.length,t.draw.length,t.atlasRank],[136,129,5]);
+      for(const i of [209,624])reject(23,"late-"+i,({next:{transfers:x}})=>{
+        [x[i],x[i+1]]=[x[i+1],x[i]];
+      },pilot,/equipment grant lifetime/);
+      reject(23,"rank",({next})=>next.atlasRank=13,ordered,/Single-use rank history/);
+      break;
+    }
+    case 207:
+    case 493:{
+      const i=id===207?259:109,t=state(i),s=state(i-1);
+      assert.deepEqual(s.pilot.transfer.materials,[]);
+      assert.deepEqual([t.turn-s.turn,t.owner,t.phase,cards(i)],id===207?[1,0,3,[25,61]]:[0,0,3,[93,3,26]]);
+      assert(t.ticks.some(e=>e.kind===2&&e.value===2));
+      const q=t.journal.find(row=>row.query?.event.point==="@drawCount")?.query;
+      assert.equal(q.result,2);
+      reject(i,"flip",({action})=>action.choice=1-action.choice,pilot,/Physical response allocation/);
+      break;
+    }
+    case 228:{
+      assert.deepEqual(cards(74),[27,74]);
+      assert.deepEqual(state(74).ruleAnswer,{owner:4,id:3});
+      assert.deepEqual([cards(75),state(75).count],[[121],4]);
+      reject(74,"missing-answer",({next})=>delete next.ruleAnswer,pilot);
+      reject(75,"short-menu",({next})=>next.count=3,pilot);
+      reject(76,"wrong-target",({action})=>action.choice=1,pilot);
+      break;
+    }
+    case 261:
+    case 476:{
+      const i=id===261?56:125;
+      assert.deepEqual(cards(i),id===261?[141,63,141]:[98,60,98]);
+      assert.deepEqual(state(i).ruleAnswer,{owner:state(i).owner,id:3});
+      const debt={...state(i-1).pilot.group,stage:"return",count:2};
+      assert.deepEqual(state(i+1).pilot.group,debt);
+      assert.deepEqual(cards(i+1),id===261?[137]:[130]);
+      reject(i+1,"forgiven",({next})=>delete next.pilot.group,ordered,/Ordered selection/);
+      reject(i+1,"overpaid",({next})=>next.pilot.group.count++,ordered,/Ordered selection/);
+      break;
+    }
+    case 445:
+      assert.deepEqual([state(114).atlasRank,state(115).atlasRank,cards(115)],[9,5,[36,130]]);
+      assert.equal(state(115).pilot.giftRewards[0].id,36);
+      reject(115,"stale-rank",({next})=>next.atlasRank=9,ordered,/Single-use rank history/);
+      break;
+    case 448:
+      assert.deepEqual([state(53).atlasRank,state(53).resolving,state(53).people[4].equipment],[2,[148],[147]]);
+      assert.deepEqual([state(55).atlasRank,state(55).resolving,state(55).people[4].equipment],[13,[],[147,148,160,155]]);
+      reject(53,"held",({next})=>next.atlasRank=6,ordered,/Single-use rank history/);
+      reject(55,"resumed",({next})=>next.atlasRank=2,ordered,/Single-use rank history/);
+      break;
+    case 469:{
+      assert.equal(history.moves[153].action.choice,1);
+      assert.deepEqual(cards(153),[86,135,117,62]);
+      const [settled]=state(153).pilot.handSettlements;
+      assert.deepEqual([settled.target,settled.start,settled.stop,settled.delta],[2,0,2,2]);
+      reject(153,"unattributed",({next})=>next.pilot.handSettlements=[],/rejected after revision 153,/,/Ordered selection/);
+      reject(153,"wrong-draw",({action})=>action.choice=0,ordered,/Ordered selection/);
+      break;
+    }
+    case 511:
+      assert.deepEqual([state(174).followUps,state(175).modes,cards(175)],[[0],[3],[27,60]]);
+      assert.deepEqual(state(175).pilot.giftRewards,[{id:27,owner:3,start:1,stop:2}]);
+      reject(175,"lost-gift",({next})=>delete next.pilot.giftRewards,/invalid gift history/,/Gift history/);
+      reject(175,"reassigned",({next})=>next.pilot.giftRewards[0].owner=1,/invalid gift history/,/Gift history/);
+      break;
+    default:assert.fail("Missing successor check "+id);
+  }
+}

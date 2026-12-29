@@ -3,12 +3,38 @@ import {catalog} from "../generated.ts";
 import {cardTag,rangeProfile,visible,allows} from "../intent.ts";
 import {deferredFor,equipFor,extendFor,adjusted,keepBlock,firstUse,nextAim,vacancies} from "../skill-dsl/staged-book.ts";
 import {hand,gear,stored,deck,trash,table} from "../movement.ts";
+import {rankFor,rankRelation} from "../skill-dsl/set-book.ts";
 
 const same=(xs:number[],ys:number[])=>xs.length===ys.length&&xs.every((x,i)=>x===ys[i]);
 const owned=(s:Frame)=>[...s.people[s.owner].hand,...s.people[s.owner].equipment];
 const privateStep=(s:Frame,t:Frame)=>!t.transfers.length&&s.owner===t.owner&&s.turn===t.turn;
 const living=(s:Frame,ok:(p:Frame["people"][number],i:number)=>boolean)=>
   s.people.flatMap((p,i)=>p.life===0&&ok(p,i)?[i]:[]);
+const recipientRank=(s:Frame,i:number)=>{
+  const p=s.people[i],a=rankFor(p?.general);
+  return a&&visible(s,p,i).includes(a.key)?a:undefined;
+};
+
+// Each equipment use belongs to its recipient. The command itself belongs
+// to the grantor, or to the player resolving an interrupted weapon attack.
+// A held card has already been paid for and must not advance the rank twice.
+export function grantedRank(s:Frame,t:Frame,c:Command){
+  const grant=equipFor(s.people[s.owner]?.general);
+  if(!t.pilot.spent||s.turn!==t.turn||s.owner!==t.owner||!grant)return;
+  for(const [i,p] of s.people.entries()){
+    if(!recipientRank(s,i))continue;
+    if(s.pilot.tag==="muster"){
+      if(living(s,p=>vacancies(grant,p.slots).length>0)[c.choice]!==i)continue;
+    }else if(!s.pilot.spent||!p.equipment.some(id=>catalog[id][0]==="银月枪")||
+      !t.transfers.some(m=>m.src===table&&m.dst===gear(i)&&s.resolving.includes(m.id)))continue;
+    const paid=t.transfers.findLast((m,n)=>{
+      const use=t.transfers[n+1];
+      return m.src===table&&m.dst===hand(i)&&catalog[m.id][4]!==""&&use?.id===m.id&&
+        use.src===hand(i)&&use.dst===table;
+    });
+    if(paid)return catalog[paid.id][3];
+  }
+}
 export function installMatches(s:Frame,t:Frame,c:Command){
   const i=s.owner,p=s.people[i],a=equipFor(p?.general);
   const opening=c.kind===1&&c.name===a?.key;
@@ -22,20 +48,40 @@ export function installMatches(s:Frame,t:Frame,c:Command){
   if(!t.pilot.spent||s.owner!==t.owner||s.turn!==t.turn)return false;
   // Deck search moves skipped cards through processing. Only the selected
   // card enters the recipient's hand and is then committed as equipment.
-  const slots=vacancies(a,s.people[j].slots).filter(k=>s.draw.some(id=>catalog[id][4]===k));
+  const slots=vacancies(a,s.people[j].slots),stock=s.draw.slice();
+  const nextSlot=()=>slots.findIndex(k=>stock.some(id=>catalog[id][4]===k));
+  const rule=recipientRank(s,j);
+  let previous=s.atlasRank;
   const paid:number[]=[],installed:number[]=[];
   for(const [n,m] of t.transfers.entries()){
-    if(m.src===table&&m.dst===hand(j)&&s.draw.includes(m.id)){
-      const use=t.transfers[n+1];
-      if(use?.id!==m.id||use.src!==hand(j)||use.dst!==table||slots[paid.length]!==catalog[m.id][4])return false;
+    if(m.src===table&&m.dst===hand(j)){
+      const use=t.transfers[n+1],slot=nextSlot(),index=stock.indexOf(m.id);
+      if(index<0||use?.id!==m.id||use.src!==hand(j)||use.dst!==table||slots[slot]!==catalog[m.id][4])return false;
+      slots.splice(0,slot+1);
+      stock.splice(index,1);
       paid.push(m.id);
+      // A divisor reward is due immediately after the physical payment,
+      // before installing the piece or searching the remaining vacancies.
+      const rank=catalog[m.id][3];
+      if(rule&&rankRelation(rule,previous,rank).draw){
+        let at=n+2;
+        for(const op of rule.body)if(op[0]==="divisor")for(let left=op[2];left>0;left--){
+          if(!stock.length){
+            while(t.transfers[at]?.src===trash&&t.transfers[at].dst===deck)stock.push(t.transfers[at++].id);
+            if(!stock.length&&!s.discard.length)break;
+          }
+          const draw=t.transfers[at++];
+          if(!draw||draw.src!==deck||draw.dst!==hand(j)||draw.bottom||draw.id!==stock.pop())return false;
+        }
+      }
+      previous=rank;
     }
     if(m.dst===gear(j))installed.push(m.id);
   }
-  if(!same(t.draw,s.draw.filter(id=>!paid.includes(id)))||
+  if(!same(t.draw,stock)||
     !same(t.people[j].equipment,[...s.people[j].equipment,...installed])||
     !same(installed,paid.slice(0,installed.length)))return false;
-  if(paid.length===installed.length)return slots.length===installed.length;
+  if(paid.length===installed.length)return nextSlot()===-1;
   return paid.length===installed.length+1&&t.prompt!==3&&t.depth>0&&t.resolving.includes(paid.at(-1)!);
 }
 export function restrictionMatches(s:Frame,t:Frame,c:Command){

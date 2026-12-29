@@ -10,6 +10,7 @@ inductive Pending where
   | offer (a : Plan)
   | first (a : Plan) (peer : Nat)
   | second (a : Plan) (peer card : Nat)
+  | resume (a : Plan) (peer : Nat) (outcome : String)
   | choose (a : Plan) (peer : Nat) (range : List Nat) (amount : Nat)
   deriving Repr
 
@@ -54,6 +55,30 @@ def debit (s t : Frame) (p : Person) (price : Price) (paid : List Nat) :=
   | [card], some m => m.id == card && m.dst == 1 && m.src == (if p.hand.contains card then 3 else 4) + 4*s.owner
   | _, _ => false
 
+-- After both sealed cards have been paid, the last-hand rule can interrupt
+-- before the comparison result is applied. Retain the original rank result.
+def lossWindow (s t : Frame) (peer first second : Nat) :=
+  t.turn == s.turn && t.owner == s.owner && t.phase == 3 && t.prompt == 2 && t.count == 2 &&
+    t.transfers.length == 2 && (t.actor == s.owner || t.actor == peer) &&
+    (s.people[t.actor]?).any (fun p => p.hand == [if t.actor == peer then second else first]) &&
+    (t.people[t.actor]?).any (fun p => p.life == 0 && p.hand.isEmpty) &&
+    t.people.all (fun p => p.changes.isEmpty) && Closing.lossRule t none
+
+def settlePair (s t : Frame) (a : Plan) (peer : Nat) (outcome : String) : Option (Option Pending) := do
+  match program a outcome with
+  | [op] =>
+    guard (op.name == "damage" && op.actor == "target" && op.target == "owner" && hit t peer s.owner op.amount)
+    return none
+  | [ask,op] =>
+    guard (ask.name == "chooseInRange" && ask.actor == "target" && op.name == "damage" &&
+      op.actor == "target" && op.target == "chosen")
+    let seats := chosenSeats t peer
+    if seats.isEmpty then return none
+    guard (s.owner == t.owner && t.actor == s.owner && t.prompt == 2 && t.count == seats.length &&
+      t.ruleAnswer?.isNone)
+    return some (.choose a peer seats op.amount)
+  | _ => failure
+
 def step (s : Frame) (e : Entry) (pending : Option Pending) : Option (Option Pending) := do
   let c := e.action
   let t := e.next
@@ -97,18 +122,14 @@ def step (s : Frame) (e : Entry) (pending : Option Pending) : Option (Option Pen
       sealedCards p.hand q.hand card second && hasQuota a s t peer &&
       pairPayment t s.owner peer card second)
     let outcome := rank (Intent.comparisonRank s s.owner card) (Intent.comparisonRank s peer second)
-    match program a outcome with
-    | [op] =>
-      guard (op.name == "damage" && op.actor == "target" && op.target == "owner" && hit t peer s.owner op.amount)
-      return none
-    | [ask,op] =>
-      guard (ask.name == "chooseInRange" && ask.actor == "target" && op.name == "damage" &&
-        op.actor == "target" && op.target == "chosen")
-      let seats := chosenSeats t peer
-      if seats.isEmpty then return none
-      guard (s.owner == t.owner && t.actor == s.owner && t.prompt == 2 && t.count == seats.length)
-      return some (.choose a peer seats op.amount)
-    | _ => failure
+    if lossWindow s t peer card second then return some (.resume a peer outcome)
+    settlePair s t a peer outcome
+  | some (.resume a peer outcome) =>
+    let key ← s.ruleAnswer?
+    guard (c.kind == 0 && c.actor == key.owner && c.choice < 2 &&
+      t.journal.head? == some (.step (.answer key (c.choice == 0))) &&
+      s.flags.contains (mark a peer) && hasQuota a s t peer)
+    settlePair s t a peer outcome
   | some (.choose a peer seats amount) =>
     let target ← seats[c.choice]?
     guard (s.owner == s.actor && s.prompt == 2 && s.count == seats.length && c.kind == 0 &&

@@ -167,7 +167,15 @@ function lossDecision(s:Frame){
   const equipped=m.src===gear(s.actor),w=s.pilot.reward,k=s.ruleAnswer;
   if(!k)return equipped&&p.returned&&w?.owner===s.actor&&w.stage==="loss"&&w.pending===1&&
     eq(w.exits,[s.transfers.length-1])&&eq(w.menu,[3,0]);
-  if(k.owner!==s.actor||w?.stage||!equipped&&(m.src!==hand(s.actor)||p.hand.length))return false;
+  if(w?.stage||!equipped&&(m.src!==hand(s.actor)||p.hand.length))return false;
+  return lossRule(s,equipped?m.id:null);
+}
+
+// Match a physical payment to the active journal cursor. Each caller
+// checks its own transfer, phase, hand and outstanding obligation.
+export function lossRule(s:Frame,card:number|null){
+  const k=s.ruleAnswer;
+  if(!k||k.owner!==s.actor)return false;
   const opened=s.journal.at(-2),entered=s.journal.at(-1);
   if(!opened||opened==="finish"||!("step" in opened)||!("automatic" in opened.step.label)||
      !sameData(entered,{step:{label:{automatic:{note:{entered:{key:k}}}}}}))return false;
@@ -175,7 +183,7 @@ function lossDecision(s:Frame){
   if(!r||!("opened" in note))return false;
   const {event,keys,anchor}=note.opened;
   return anchor===s.owner&&event.actor===s.actor&&keys.some(key=>sameData(key,k))&&
-    event.point===(equipped?"离开装备区后":"失去最后手牌后")&&event.card===(equipped?m.id:null)&&
+    event.point===(card===null?"失去最后手牌后":"离开装备区后")&&event.card===card&&
     enabled(r,rulesView(s),event,k);
 }
 

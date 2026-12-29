@@ -50,7 +50,7 @@ for(const file of cliTests)assert.deepEqual(plan([file]),["code"]);
 for(const file of artTests)assert.deepEqual(plan([file]),["art"]);
 assert.ok(plan(["engine/game.ts"]).includes("proof"));
 for(const file of ["effect-runtime/record","effect-runtime/coverage","strain","effect-settlement-runtime","quantity-runtime","mission-answers","compile-training","compile-roster","compile-skills","skill-materials/programs","identity-intake/index",
-  "identity-intake/compile","identity-intake/stage","identity-intake/play","identity-intake/product",
+  "identity-intake/compile","identity-intake/stage","identity-intake/play","identity-intake/product","pool-successors",
   "identity-intake/screen","identity-intake/options","identity-intake/bundle","identity-intake/admission","identity-intake/witnesses"])
   assert.deepEqual(plan(["tools/"+file+".mjs"]),["proof","code"]);
 assert.deepEqual(plan(["tools/identity-intake/admission.test.mjs"]),["proof","code"]);
@@ -238,6 +238,11 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     const credits=run(node,["tools/verify-claim-credits.mjs"],"claim-credits");
     const ledger=JSON.parse(credits.match(/^CLAIM_CREDITS (.+)$/m)[1]);
     assert.ok(ledger.games>=2&&ledger.steps>=381&&ledger.cold>=13&&ledger.rejected>=10);
+    const menus=run(node,["tools/verify-pool.mjs","--successors","--proof"],"menu-successors");
+    const branches=JSON.parse(menus.match(/^MIXED_IDENTITY (.+)$/m)[1]);
+    assert.ok(branches.games>=12&&branches.games===branches.leanGames&&branches.coldRestores>=36);
+    assert.ok(branches.submitted>=12000&&branches.submitted===branches.legalCommands&&
+      branches.siblingPrefixes>=120&&branches.negativeChecks>=24);
     const mixed=run(node,["tools/verify-pool.mjs","--proof"],"mixed-proof");
     const stats=JSON.parse(mixed.match(/^MIXED_IDENTITY (.+)$/m)[1]);
     assert.ok(stats.games>=49 && stats.games===stats.leanGames && stats.coldRestores>=89 && stats.negativeChecks>=38);

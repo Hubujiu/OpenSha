@@ -1,4 +1,5 @@
 import OpenSha.Kernel
+import OpenSha.StagedBook
 
 namespace OpenSha.SelectionSet
 open Intent
@@ -108,6 +109,32 @@ def remaining (s : Frame) (a : Exchange) (w : SetTicket) : Option (List Nat) := 
     subset w.cards pool && s.count == pool.length - w.cards.length)
   return pool.filter (!w.cards.contains ·)
 
+/-- An enabled last-hand rule can suspend the bill. Only transfers already
+    paid from the active hand to the receiver count towards the debt. -/
+def deferred (s : Frame) : Option SetTicket := do
+  guard (s.phase == 5 && s.actor == s.owner && s.prompt == 2 && s.count == 2 && s.pilot.group?.isNone)
+  let donor ← s.people[s.owner]?
+  guard (donor.hand.isEmpty && Closing.lossRule s none)
+  let gifts := s.transfers.filter (·.src == hand s.owner)
+  let first ← gifts.head?
+  let i := (first.dst - 3) / 4
+  let p ← s.people[i]?
+  let a ← exchanges.find? (·.version == p.general)
+  guard (i != s.owner && s.flags.contains a.key && p.life == 0 &&
+    gifts.all (fun m => m.dst == hand i && !m.bottom) &&
+    p.hand.drop (p.hand.length - gifts.length) == gifts.map Routing.Move.id)
+  return ⟨a.id,"return",i,gifts.length,[],[]⟩
+
+def resume (s t : Frame) (c : Command) (bill : SetTicket) :=
+  c.kind == 0 && c.actor == s.actor && c.choice < s.count && t.turn == s.turn && t.owner == s.owner &&
+    t.pilot.group? == some bill &&
+    exchanges.any (fun a => a.id == bill.id && (remaining t a bill).isSome)
+
+theorem resume_exact {s t c bill} (ok : resume s t c bill) :
+    t.pilot.group? = some bill ∧ t.turn = s.turn ∧ t.owner = s.owner := by
+  simp only [resume,Bool.and_eq_true,beq_iff_eq] at ok
+  exact ⟨ok.1.2,ok.1.1.1.2,ok.1.1.2⟩
+
 def opening (s t : Frame) (c : Command) (v : SetTicket) : Bool := Id.run do
   if v.stage == "select" then
     let some a := actions.find? (·.id == v.id) | return false
@@ -136,6 +163,13 @@ def repay (s t : Frame) (c : Command) (a : Exchange) (w : SetTicket) : Bool := I
     return neutral s t && t.pilot.group? == some {w with cards := cards}
   return !(t.pilot.group?.any (·.stage == "return")) && cards.length == w.count && bill s t w.owner (hand s.owner) cards
 
+-- RecordReplay verifies the actual interval and hand-size arithmetic.
+def closingDraw (s t : Frame) :=
+  t.pilot.handSettlements.any fun r =>
+    !r.expired && r.start == 0 && r.stop > 0 && r.delta > 0 &&
+    r.target == s.owner && r.closing == s.owner && r.turn == s.turn && r.orderTurn < s.turn &&
+    s.pilot.handOrders.any (fun o => o.ownDone && o.target == s.owner && o.turn == r.orderTurn)
+
 def exchange (s t : Frame) (c : Command) (a : Exchange) (w : SetTicket) : Bool := Id.run do
   if !validOffer s a w then return false
   let some p := s.people[s.owner]? | return false
@@ -143,14 +177,20 @@ def exchange (s t : Frame) (c : Command) (a : Exchange) (w : SetTicket) : Bool :
   let moves := t.transfers.filter fun m => !(m.src == 1 && m.dst == 0)
   let draws := (moves.take n).filter fun m => m.src == 0 && m.dst == hand s.owner
   let returning := t.pilot.group?.any (·.stage == "return")
-  if c.choice != 0 then return !returning && draws.isEmpty
+  if c.choice != 0 then return !returning && (draws.isEmpty || closingDraw s t)
   if draws.length != n then return false
   let xs := p.hand ++ draws.map (·.id)
   if w.owner == s.owner || xs.isEmpty then return !returning
-  return t.pilot.group? == some ⟨w.id,"return",w.owner,handBill a p.hand.length (s.draw.length+s.discard.length),[],[]⟩ &&
+  let bill := t.pilot.group?.orElse fun _ => deferred t
+  return bill == some ⟨w.id,"return",w.owner,handBill a p.hand.length (s.draw.length+s.discard.length),[],[]⟩ &&
     (moves.drop n).take xs.length == xs.map fun id => ⟨id,hand s.owner,hand w.owner,false⟩
 
 def checkStep (s t : Frame) (c : Command) : Bool := Id.run do
+  if let some bill := deferred s then return resume s t c bill
+  if let some bill := deferred t then
+    let some w := s.pilot.group? | return false
+    if !(w.stage == "offer" && c.choice == 0 && w.id == bill.id && w.owner == bill.owner &&
+        s.turn == t.turn && s.owner == t.owner) then return false
   if !(t.pilot.group?.all (opening s t c)) then return false
   if c.kind == 1 then
     if let some a := action c.name then
@@ -170,6 +210,31 @@ def used (s : Frame) (e : Entry) : Option Nat := do
   let _ ← rankFor p.general
   return atlasRank (← Kernel.committedCosts s e.next e.action)
 
+def equipmentRankPlan (s : Frame) (i : Nat) : Option RankPlan := do
+  let p ← s.people[i]?
+  let a ← rankFor p.general
+  guard (has s i p a.key)
+  return a
+
+-- A grant can commit several cards for a recipient other than the actor.
+-- Only fresh gain/payment pairs count. An installation resumed after a
+-- weapon response has already paid the card held in processing.
+def grantedRank (s t : Frame) (c : Command) : Option Nat := do
+  guard (t.pilot.spent && s.turn == t.turn && s.owner == t.owner)
+  let a ← s.generals[s.owner]?.bind Staged.equip
+  let seats := List.range s.people.length
+  let i ← if s.pilot.tag == "muster" then
+      (seats.filter fun i => s.people[i]?.any fun p =>
+        p.life == 0 && !(Staged.vacancies a.slots p.slots []).isEmpty)[c.choice]?
+    else seats.find? fun i => s.pilot.spent && s.people[i]?.any fun p =>
+      p.equipment.any (fun id => Deck.face id == "银月枪") &&
+      t.transfers.any (fun x => x.src == 2 && x.dst == hand i + 1 && s.resolving.contains x.id)
+  let _ ← equipmentRankPlan s i
+  let paid ← ((t.transfers.zip t.transfers.tail).filterMap fun (m,use) =>
+    if m.src == 2 && m.dst == hand i && Deck.gear m.id != "" &&
+      use == ⟨m.id, hand i, 2, false⟩ then some m.id else none).getLast?
+  return (Deck.card paid).rank
+
 def history (s : Frame) (e : Entry) :=
   let t := e.next
   let n := (used s e).getD 0
@@ -177,7 +242,7 @@ def history (s : Frame) (e : Entry) :=
     (relation a s.atlasRank n).2
   let drink := e.action.kind == 2 && Targeting.tag (effective e.action) == 3 && repeatDrink s e.action
   let spent := t.modes.any fun m => m == 1 || m == 2 || m == 3 || m == 4
-  t.atlasRank == (used s e).getD s.atlasRank &&
+  t.atlasRank == (grantedRank s t e.action).getD ((used s e).getD s.atlasRank) &&
     (!draws || (s.draw.isEmpty && s.discard.isEmpty) ||
       t.transfers.any (fun x => x.src == 0 && x.dst == hand s.actor)) &&
     t.atlasWine == (if spent || t.turn != s.turn then 0 else s.atlasWine + drink.toNat)
