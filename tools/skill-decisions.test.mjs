@@ -148,3 +148,16 @@ test("a compulsory face change needs one physical dodge at exactly one HP",()=>{
     }
   }
 });
+
+test("the awakening survives mounted suppression while the acquired action stays hidden",()=>{
+  const {versionKey,general}=heroCatalog.find(r=>r.versionKey==="msgs-263-classic");
+  const awake=versionKey+"/sk-265",action=versionKey+"/sk-273";
+  for(const silence of [false,true]){
+    const owner={general,hp:3,spent:[awake],mountedSilence:silence};
+    const expected=silence?[awake]:[...general.skills,action];
+    assert.deepEqual(visible({pilot:{silenced:silence?[0]:[]}},{general:versionKey,awakened:true},0),expected);
+    assert.deepEqual(publicSkills(owner),expected);
+    assert(has(owner,awake));assert.equal(has(owner,action),!silence);
+    assert(!has({...owner,spent:[]},action));
+  }
+});

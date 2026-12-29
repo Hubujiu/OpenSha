@@ -4,6 +4,7 @@ import Std
 namespace OpenSha.Roster
 
 def compulsory : List String := [
+  "msgs-263-classic/sk-265",
   "msgs-3120-classic/sk-3121",
   "msgs-3120-classic/sk-3122",
   "咆哮",
