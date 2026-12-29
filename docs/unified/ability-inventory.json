@@ -48,7 +48,7 @@
     "skillsWithQueryReturns": 43,
     "skillsWithResolvedCallbacks": 4,
     "runtimeDispatchCases": 149,
-    "analyzedFunctions": 5046,
+    "analyzedFunctions": 5045,
     "analyzedRegions": 851,
     "unresolvedEffectDispatch": 0,
     "skillsWithoutStaticEffects": 33,
@@ -94316,7 +94316,7 @@
     "engine/game.ts": "d315b05c6031d9c4b953f8cb0886fec9a5e7a65b3a793ac56844aa1fbae8ec79",
     "engine/generated.ts": "49665cdbe6856c3b58283b01d5d29983bff35c05d9f627cd7fe93332851c5fdf",
     "engine/health.ts": "20660a6454a68d338d2a2e82364a131387eb67b518abee603c69ba46cfb53fc6",
-    "engine/hero-admission.ts": "a0c438983a38b058f314df7f2d5204f2e6fa71952a48ecb18624d401e501d596",
+    "engine/hero-admission.ts": "317e2edfe9f9c460a4728dca1b098b825fdb6f3e9c1085d04076b97cbed04e74",
     "engine/hero-registry.ts": "d027a85b832b039001b8f28c77b885626899c23345e7495d3d60628725f910c8",
     "engine/identity.ts": "87822f260da775a11bad418daae59f65b33cbcdf2d13715eec28cc1ba5bcdcd5",
     "engine/impact.ts": "eec5b0bd27cc4d79f0829826c88ec49f67db439e8bff0c59c92ae3d6654f28b8",
@@ -94432,6 +94432,6 @@
     "standard/probes.ts": "8a11bbefa31d5b7364fdc41b17d7df814d14f8cd5d1e40920e6969bc5a4b2c91",
     "standard/product-heroes.ts": "25c1ba7079889c11549e4de88e78434e508682fb630f1352342ab37763e64218",
     "standard/product-table.ts": "53e4e479c84973b9f7c74d403f856b4b20b7fdbe8b21205c1a36009158d44992",
-    "standard/unified-identity.ts": "b08a7290f8a97bf102421af976a12fb2cae82739f5312e31fc05c024b1039de0"
+    "standard/unified-identity.ts": "2823c39c8f87aedda9f6ac0b75c0d84769dd772985526605bf4948044f436fa8"
   }
 }

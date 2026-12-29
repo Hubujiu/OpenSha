@@ -35,7 +35,12 @@ test("13408 remote Slash only, no response despite Dodge, stale and self payment
   expect(ev?.type==="skill" && ev.origin).toEqual({versionKey:wuBan,sourceId:"printed",skillId:"sk-13408",branchId:"base"});
 });
 test("13408 next phase first thunder Slash, second Slash remains dodgeable and deals two after restore",async()=>{
-  const m=at07(wuBan,131),g=m.state;
+  let m=at07(wuBan,5);
+  while(m.state.revision<131){
+    if(m.state.revision%12===0)await yieldBetweenActions();
+    m=submit(m,decide07(m.state,wuBan));
+  }
+  const g=m.state;
   const first=submit(m,decide07(g,wuBan));
   expect(first.state.players[1].hp).toBe(g.players[1].hp-1);
   const second=submit(first,decide07(first.state,wuBan));

@@ -113,7 +113,11 @@ export function admittedIdentity(admission:CatalogAdmission,keys?:readonly strin
 }
 
 export function heroIdentity(versionKey:string,rulePack?:string,count=5):Scenario{
-  return build(archive(heroLegacyId(catalogHero(versionKey),count)),rulePack);
+  const layout=archive(heroLegacyId(catalogHero(versionKey),count));
+  // Opening a fixed layout never grants a custom-pack input. Its decoder
+  // can still compare the exact bytes already stored in a saved table.
+  if(!layout.custom&&rulePack!==undefined)throw Error("Unsupported identity content configuration");
+  return build(layout,rulePack);
 }
 
 export function heroPoolIdentity(contractKey:string):Scenario{

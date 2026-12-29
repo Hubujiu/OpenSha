@@ -241,10 +241,40 @@ test("the reserved identity namespace cannot label unrelated custom games",()=>{
   }
 });
 
+test("a local identity table can reorder stock profiles but cannot alter the printed loadout",()=>{
+  const local=structuredClone(identity(5));
+  local.id="local-table";
+  local.identity.generals=local.identity.generals.slice(0,6).reverse();
+  const valid=structuredClone(local),m=newMatch(local,73);
+  assert.deepEqual(m.state.scenario,valid);
+  const before=encode(m);
+  for(const change of [
+    h=>h.skills.pop(),h=>h.skills.reverse(),h=>h.hp++,h=>h.faction="群",h=>h.name="unknown",
+    h=>h.revision=1,h=>h.skills.push("extra"),
+  ])reject(changed(valid,s=>change(s.identity.generals.at(-1))),"altered stock profile");
+  let reads=0;
+  const withGetter=structuredClone(valid);
+  Object.defineProperty(withGetter.identity.generals[0],"skills",{get(){reads++;return []}});
+  reject(withGetter,"getter in local roster");
+  assert.equal(reads,0);
+  local.identity.roles.reverse();
+  local.identity.generals[0].skills.pop();
+  local.identity.generals.reverse();
+  assert.deepEqual(m.state.scenario,valid);
+  assert.equal(encode(m),before);
+  assert.equal(encode(restore(valid,before)),before);
+  assert.throws(()=>m.state.scenario.identity.generals[0].skills.pop());
+});
+
 test("fixed decoders reject foreign rule packs while policy-approved local modifiers survive",()=>{
   const one=unifiedIdentity([fixed[0].versionKey,...poolKeys.slice(0,4)]);
   const other=unifiedIdentity([fixed[1].versionKey,...poolKeys.slice(0,4)]);
   assert.notEqual(one.rulePack,other.rulePack);
+  for(const row of fixed){
+    const pinnedPack=heroIdentity(row.versionKey).rulePack;
+    assert.equal(typeof pinnedPack,"string");
+    assert.throws(()=>heroIdentity(row.versionKey,pinnedPack),/Unsupported identity content/);
+  }
   const crossed={...one,id:other.id,identity:other.identity};
   reject(crossed,"pack from a different pool");
   assert.equal(inIdentityPool(crossed,fixed[1].versionKey),false);

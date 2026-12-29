@@ -1255,18 +1255,25 @@ if(audited.error)throw audited.error;
 writeFileSync(resolve(work,"axioms.log"),(audited.stdout??"")+(audited.stderr??""));
 assert.equal(audited.status,0,(audited.stdout??"")+(audited.stderr??""));
 assert.match(audited.stdout,/Audited [1-9][0-9]* theorem declarations\./);
-const input=rows.map(row=>JSON.stringify(row)).join("\n")+"\n";
-const result=spawnSync(lake,[...strictLean,"--run","UnifiedChecks.lean"],{
-  cwd:formal,input,encoding:"utf8",windowsHide:true,maxBuffer:64*1024*1024,timeout:120_000,
-});
-if(result.error)throw Error(result.error.message+"\n"+(result.stdout??"")+(result.stderr??""));
-assert.equal(result.status,0,(result.stdout??"")+(result.stderr??""));
-const replies=result.stdout.trim().split(/\r?\n/).map(line=>JSON.parse(line));
-assert.equal(replies.length,rows.length,"Reference produced an incomplete response stream");
-for(let i=0;i<rows.length;i++){
-  const actual=replies[i];
-  assert.ok(!("error" in actual),"Lean decoder failed at "+i+": "+JSON.stringify({input:rows[i],actual}));
-  assert.deepEqual(actual,expected[i],"Lean/host disagreement at "+i+": "+JSON.stringify(rows[i]));
+// Compare the same corpus in order. Each Lean invocation has its own
+// bounded stream so the cost and diagnostics of a failed check stay local.
+const batchSize=40_000;
+for(let start=0;start<rows.length;start+=batchSize){
+  const batch=rows.slice(start,start+batchSize);
+  const input=batch.map(row=>JSON.stringify(row)).join("\n")+"\n";
+  const result=spawnSync(lake,[...strictLean,"--run","UnifiedChecks.lean"],{
+    cwd:formal,input,encoding:"utf8",windowsHide:true,maxBuffer:64*1024*1024,timeout:120_000,
+  });
+  const failure=()=>["UnifiedChecks from row "+start,result.error?.message??result.signal,
+    result.stderr?.slice(-2048),result.stdout?.slice(-768)].filter(Boolean).join("\n");
+  if(result.error||result.status!==0)throw Error(failure(),{cause:result.error});
+  const replies=result.stdout.trim().split(/\r?\n/).map(line=>JSON.parse(line));
+  assert.equal(replies.length,batch.length,"Reference produced an incomplete response stream at "+start);
+  for(const [offset,actual] of replies.entries()){
+    const i=start+offset;
+    assert.ok(!("error" in actual),"Lean decoder failed at "+i+": "+JSON.stringify({input:rows[i],actual}));
+    assert.deepEqual(actual,expected[i],"Lean/host disagreement at "+i+": "+JSON.stringify(rows[i]));
+  }
 }
 // Use host key order after deep equality to avoid depending on the Lean JSON encoder's member order.
 const corpus=observations(rows,expected);
