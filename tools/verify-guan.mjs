@@ -201,6 +201,14 @@ const previousTrace=structuredClone(trace),stock=legacyStockMigration.source;
 for(const frame of [previousTrace.initial,...previousTrace.moves.map(x=>x.next)]){
   assert.deepEqual(frame.book,[...stock.rules,...legacyStockMigration.addedRules],"#60 unexpected stock-rule delta");
   frame.book=frame.book.slice(0,stock.rules.length);
+  // The old lineup cannot install either suit program or have a suit result.
+  assert(!frame.people.some(p=>p.general==="msgs-1532-classic"));
+  assert.deepEqual(frame.pilot.suitWindow,{program:0,scraps:[],menu:[],note:null});
+  delete frame.pilot.suitWindow;
+  for(const key of ["sunLiuScraps","sunLiuTargets","sunLiuCards"]){
+    assert(!(key in frame.pilot));
+    frame.pilot[key]=[];
+  }
   // The settlement and ticket ledgers share one list of actual damage.
   assert.equal(frame.pilot.claimLedger,undefined);
   assert.equal(frame.pilot.applied,undefined);

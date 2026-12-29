@@ -3,7 +3,7 @@ import {offersFor} from "./skill-dsl/offer-book.ts";
 import {closingWindow} from "./skill-dsl/closing.ts";
 import {qianGrant} from "./abilities/qian-shixia-check.ts";
 import {chenFlip} from "./abilities/chen-judge-check.ts";
-import {sunLiuFlip} from "./abilities/h4c-sun-liu-check.ts";
+import {suitFlip} from "./atomic/suit-check.ts";
 import { recognized } from "./conversions.ts";
 import type { Receipt } from "./conversions.ts";
 import type { Game, Player } from "./model.ts";
@@ -11,14 +11,14 @@ import type { Frame,Command } from "./kernel.ts";
 import { catalog } from "./generated.ts";
 
 export type Edit = {kind:number; value:number};
-const code = {chain:0, release:1, faceUp:2, absorb:3, eventTurnOver:4, overlapFlip:5, restoreStatus:6, offerFlip:7, chenFlip:8, sunLiuFlip:9, eventShield:10} as const;
+const code = {chain:0, release:1, faceUp:2, absorb:3, eventTurnOver:4, overlapFlip:5, restoreStatus:6, offerFlip:7, chenFlip:8, suitFlip:9, eventShield:10} as const;
 
 export function statusChange(g: Game, p: Player, op: keyof typeof code, value: number) {
   switch (op) {
     case "chain": p.linked = !p.linked; break;
     case "release": p.linked = false; break;
     case "faceUp": p.faceDown = false; break;
-    case "overlapFlip":case "offerFlip":case "chenFlip":case "sunLiuFlip":p.faceDown=!p.faceDown;break;
+    case "overlapFlip":case "offerFlip":case "chenFlip":case "suitFlip":p.faceDown=!p.faceDown;break;
     case "restoreStatus":p.faceDown=false;p.linked=false;break;
     case "absorb": p.shield -= value; break;
     case "eventShield": if(value!==1)throw Error("Invalid shield credit");p.shield += value;break;
@@ -42,8 +42,8 @@ export function statusMatches(s: Frame, t: Frame, inUse:readonly Receipt[],c:Com
     if(q.edits.filter(e=>e.kind===7).length!==Number(flip))return false;
     const chen=chenFlip(t,i);
     if(q.edits.filter(e=>e.kind===8).length!==Number(chen!==undefined))return false;
-    const sun=sunLiuFlip(s,c,i);
-    if(q.edits.filter(e=>e.kind===9).length!==Number(sun!==undefined))return false;
+    const paidFlip=suitFlip(s,c,i);
+    if(q.edits.filter(e=>e.kind===9).length!==Number(paidFlip!==undefined))return false;
     const grant=qianGrant(s,t,c,i);
     if(q.edits.filter(e=>e.kind===10).length!==Number(grant))return false;
     let {linked,faceDown,shield} = p.status;
@@ -58,7 +58,7 @@ export function statusMatches(s: Frame, t: Frame, inUse:readonly Receipt[],c:Com
       else if (kind === 4 && allowed && v === 0) faceDown = !faceDown;
       else if (kind === 7 && flip && v === s.owner) faceDown = !faceDown;
       else if (kind === 8 && chen!==undefined && v===chen) faceDown = !faceDown;
-      else if (kind === 9 && sun!==undefined && v===sun) faceDown = !faceDown;
+      else if (kind === 9 && paidFlip!==undefined && v===paidFlip) faceDown = !faceDown;
       else if (kind === 10 && grant && v===1) shield+=1;
       else return false;
     }

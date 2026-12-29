@@ -11,7 +11,7 @@ import {runField} from "./atomic/fields.ts";
 import {finishChenReward} from "./abilities/chen-judge-ledger.ts";
 import {chenStep} from "./abilities/h4b-chen.ts";
 import {resultB} from "./abilities/msgs-3338.ts";
-import {sunLiuStep} from "./abilities/h4c-sun-liu.ts";
+import {runSuit} from "./atomic/suits.ts";
 import {hanStep} from "./abilities/h4b-han.ts";
 import {stepLou} from "./abilities/lou-runtime.ts";
 import {runTransfer,targetedGifts} from "./atomic/transfers.ts";
@@ -210,7 +210,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "hitReply": runImpact(g,e); break;
     case "gateReply": runGate(g,e); break;
     case "han": hanStep(g,e); break;
-    case "sunLiu": sunLiuStep(g,e); break;
+    case "suit": runSuit(g,e); break;
     case "chen": chenStep(g,e); break;
     case "recordReply": recordedReply(g,e); break;
     case "challenge": runChallenge(g,e); break;

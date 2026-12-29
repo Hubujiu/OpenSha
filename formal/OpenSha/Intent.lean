@@ -1,3 +1,4 @@
+import OpenSha.SuitBook
 import OpenSha.CollectionBook
 import OpenSha.DecisionBook
 import OpenSha.StrikeBook
@@ -600,12 +601,19 @@ theorem offer_authority {s : Frame} {p : Person} {a : Offer.Plan} (ok : offerRea
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨_,hv⟩,ho⟩,hk⟩,_⟩,_⟩,hu⟩,_⟩,_⟩ := ok
   exact ⟨ho,hv,hk,hu⟩
 
+def suitTargets (s : Frame) (a : Suit.Program) : List Nat :=
+  match s.people[s.owner]? with
+  | none => []
+  | some p =>
+    if p.general != a.version || p.life != 0 || s.phase != 3 || !has s s.owner p a.key ||
+        s.flags.contains (Suit.stopped a) then [] else
+      s.people.zipIdx.filterMap fun (t,i) =>
+        if t.life == 0 && Suit.unused a s.flags s.owner i && !(discardableHand s i i).isEmpty then some i else none
+
 def activate (s : Frame) (p : Person) (name : String) :=
   if s.prompt = 5 then canAsk s p name
   else if canAsk s p name then true
-  else if !name.startsWith "rule#" && name == "msgs-1532-classic/sk-1550" then
-    p.general == "msgs-1532-classic" && s.actor == s.owner && s.phase == 3 && !s.flags.contains "jiyu/stop" &&
-    s.people.zipIdx.any (fun (t,i) => t.life == 0 && !t.hand.isEmpty && !s.flags.contains ("jiyu/target/" ++ toString i))
+  else if let some a := (if name.startsWith "rule#" then none else Suit.payment name) then s.actor == s.owner && !(suitTargets s a).isEmpty
   else !s.flags.contains name &&
     (if let some a := Challenge.book.find? (·.key == name) then !(challengeOffers s p a).isEmpty
      else if (ActionProgram.lookup name).isSome then (ActionProgram.lookup name).any (canStart s p)
@@ -643,9 +651,10 @@ def permitted (s : Frame) (p : Person) (c : Command) :=
 def unblockedHand (s : Frame) (p : Person) (c : Command) :=
   !c.costs.any fun i => Reaction.blocks (s.handRestriction i) p.hand i
 
-def sunLiuUnblocked (s : Frame) (c : Command) : Bool :=
+def suitsAllowed (s : Frame) (p : Person) (c : Command) : Bool :=
   !(c.kind == 2 || (c.kind == 6 && (s.borrowUse || [1,3,4].contains s.demand))) ||
-    !c.costs.any (fun i => s.flags.contains ("jiyu/" ++ toString s.actor ++ "/" ++ toString (Deck.card i).suit))
+    !(Suit.forOwner p.general "payment").any (fun a =>
+      c.costs.any (fun i => s.flags.contains (Suit.mark a s.actor (Deck.card i).suit)))
 
 def materialsAllowed (s : Frame) (c : Command) : Bool :=
   match s.pilot.daiBan with
@@ -664,11 +673,11 @@ def allowedSuit (s : Frame) (c : Command) :=
 def cardOrSkill (s : Frame) (p : Person) (c : Command) : Bool :=
   match c.kind with
   | 1 => activate s p c.name
-  | 2 => materialsAllowed s c && sunLiuUnblocked s c && unblockedHand s p c && (permitted s p c && (!s.pilot.blocked || (c.targets.all (· == s.actor) &&
+  | 2 => materialsAllowed s c && suitsAllowed s p c && unblockedHand s p c && (permitted s p c && (!s.pilot.blocked || (c.targets.all (· == s.actor) &&
       !["万箭齐发","南蛮入侵","桃园结义","五谷丰登"].contains (effective c)))) &&
       (policy s c && bounds s p c) && material s p c && decide (shape.code.eval (shapeArgs s p c) = 1) && targets s c
   | 3 => policy s c && recast s p c
-  | 6 => allowedSuit s c && materialsAllowed s c && sunLiuUnblocked s c && unblockedHand s p c && (policy s c && (bounds s p c && (!(s.borrowUse || s.demand == 3 || s.demand == 4) || permitted s p c))) && material s p c &&
+  | 6 => allowedSuit s c && materialsAllowed s c && suitsAllowed s p c && unblockedHand s p c && (policy s c && (bounds s p c && (!(s.borrowUse || s.demand == 3 || s.demand == 4) || permitted s p c))) && material s p c &&
     decide (reply.code.eval [s.demand,tag (effective c),s.actor,s.patient] = 1)
   | _ => false
 

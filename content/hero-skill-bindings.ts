@@ -130,6 +130,8 @@ const declarative = new Map<string,{schema:1|2|3;rules:readonly number[];formats
   ["msgs-4647-classic/sk-4644",{schema:3,rules:[2100001]}],
   ["msgs-4647-classic/sk-4645",{schema:3,rules:[2100002]}],
   ["msgs-4647-classic/sk-4646",{schema:3,rules:[2100003]}],
+  ["msgs-1532-classic/sk-1549",{schema:3,rules:[2200001]}],
+  ["msgs-1532-classic/sk-1550",{schema:3,rules:[2200002]}],
   ["msgs-14396-classic/sk-14402",{schema:3,rules:[2000001]}],
   ["msgs-14396-classic/sk-14401",{schema:3,rules:[2000002]}],
   ["msgs-12405-classic/sk-12406",{schema:3,rules:[1900001]}],

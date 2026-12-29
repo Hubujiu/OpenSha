@@ -16,13 +16,13 @@ node --test tools/ability-inventory/index.test.mjs
 
 | 项目 | 数量 |
 | --- | ---: |
-| 运行时/内容源文件 | 259 |
+| 运行时/内容源文件 | 260 |
 | Effect kind | 148 |
 | Effect 结构形态（按 kind 分组后） | 315 |
-| 统一原子目录 | 238 |
+| 统一原子目录 | 245 |
 | 产品武将版本 | 79 |
 | 产品初始技能槽位 | 133 |
-| 已声明 DSL / 混合 / 原生技能 | 123 / 0 / 10 |
+| 已声明 DSL / 混合 / 原生技能 | 125 / 0 / 8 |
 | 训练武将 / 其中 probes | 93 / 60 |
 | probes 精确绑定键 | 126 |
 | 训练初始技能槽位 | 178 |
@@ -30,11 +30,11 @@ node --test tools/ability-inventory/index.test.mjs
 | 原生查询中的未分类候选值（不计为技能） | 21 |
 | 已知运行时技能键合计 | 278 |
 | 具备实际调度分支和类型化生产位置的 Effect | 148 |
-| 含已安装规则 / 返回值查询 / 已定位回调的技能键 | 128 / 43 / 4 |
+| 含已安装规则 / 返回值查询 / 已定位回调的技能键 | 130 / 43 / 4 |
 | 未定位类型化分派引用的 Effect | 0 |
 | 没有静态可达 Effect 构造的技能键 | 45 |
-| 含原生宿主调用证据的技能键 | 148 |
-| 含状态/容器修改候选的技能键 | 147 |
+| 含原生宿主调用证据的技能键 | 146 |
+| 含状态/容器修改候选的技能键 | 145 |
 | 有未解析映射事项 / 未定位可执行入口 | 0 / 0 |
 
 技能槽位、精确绑定键、同名技能和武将版本是不同计数单位，不能相加。训练内容不是产品选将池。原生 has(p, e.name) 一类查询参数的联合类型可能同时含“发动”“补牌”等内部步骤名；这些值列为未分类候选，不冒充新增技能。
@@ -43,6 +43,13 @@ node --test tools/ability-inventory/index.test.mjs
 
 | 能力 | DSL 操作 | 直接降级到 Effect | 边界 |
 | --- | --- | --- | --- |
+| history.phaseScraps | phaseScraps | 由解释器控制或纯查询实现 | Record only ordered payments in the current discard phase. |
+| filter.distinctSuits | distinctSuits | 由解释器控制或纯查询实现 | Require the declared minimum and distinct printed suits across all scraps. |
+| target.unusedTarget | unusedTarget | 由解释器控制或纯查询实现 | After the first use in a play phase exclude every seat selected in this turn. |
+| cost.discardFromHand | discardFromHand | 由解释器控制或纯查询实现 | Only the target may discard one permitted physical hand card. |
+| limit.blockSuit | blockSuit | 由解释器控制或纯查询实现 | Prohibit uses containing a material with the paid suit until the end of this turn. |
+| status.penalizeSuit | penalizeSuit | 由解释器控制或纯查询实现 | Turn over the owner and deduct target HP exactly on the printed suit trigger. |
+| query.playableHand | playableHand | 由解释器控制或纯查询实现 | Extend the use limit only for a remaining hand card with a permitted play. |
 | history.openMeter | openMeter | 由解释器控制或纯查询实现 | The initial value is chosen once from the entire closed interval. |
 | history.issueTicket | issueTicket | 由解释器控制或纯查询实现 | Reserve only materials still resolving at the indexed health debit. |
 | history.consumeTicket | consumeTicket | 由解释器控制或纯查询实现 | Close the exact victim and ticket pair once, preserving other entries. |
@@ -404,12 +411,12 @@ node --test tools/ability-inventory/index.test.mjs
 | 满宠 (msgs-3300-classic) | msgs-3300-classic/sk-3302 | dsl | 2 / 0 / 0 |
 | 曹休 (msgs-3170-classic) | msgs-3170-classic/sk-3173 | dsl | 1 / 0 / 0 |
 | 曹休 (msgs-3170-classic) | msgs-3170-classic/sk-3174 | dsl | 3 / 0 / 0 |
-| 势娄圭 (msgs-14393-classic) | msgs-14393-classic/sk-14394 | legacy/native | 0 / 52 / 5 |
+| 势娄圭 (msgs-14393-classic) | msgs-14393-classic/sk-14394 | legacy/native | 0 / 54 / 5 |
 | 势娄圭 (msgs-14393-classic) | msgs-14393-classic/sk-14395 | legacy/native | 1 / 15 / 10 |
 | 韩浩史涣 (msgs-2731-classic) | msgs-2731-classic/sk-2746 | legacy/native | 0 / 14 / 2 |
 | 韩浩史涣 (msgs-2731-classic) | msgs-2731-classic/sk-2747 | legacy/native | 2 / 14 / 4 |
-| 孙资刘放 (msgs-1532-classic) | msgs-1532-classic/sk-1549 | legacy/native | 2 / 1 / 2 |
-| 孙资刘放 (msgs-1532-classic) | msgs-1532-classic/sk-1550 | legacy/native | 2 / 12 / 4 |
+| 孙资刘放 (msgs-1532-classic) | msgs-1532-classic/sk-1549 | dsl | 3 / 0 / 0 |
+| 孙资刘放 (msgs-1532-classic) | msgs-1532-classic/sk-1550 | dsl | 2 / 0 / 0 |
 | 陈群 (msgs-3338-classic) | msgs-3338-classic/sk-3339 | legacy/native | 3 / 28 / 14 |
 | 陈群 (msgs-3338-classic) | msgs-3338-classic/sk-3340 | legacy/native | 2 / 2 / 3 |
 | 杨阜 (msgs-3664-classic) | msgs-3664-classic/sk-3667 | dsl | 1 / 0 / 0 |
@@ -476,7 +483,7 @@ node --test tools/ability-inventory/index.test.mjs
 | distress | engine/model.ts | 3 | 3 | engine/effects.ts#L108 |
 | distribute | engine/atomic/events.ts | 1 | 1 | engine/effects.ts#L231 |
 | donate | engine/atomic/gifts.ts | 2 | 3 | engine/effects.ts#L150 |
-| draw | engine/model.ts | 19 | 3 | engine/effects.ts#L293 |
+| draw | engine/model.ts | 20 | 3 | engine/effects.ts#L293 |
 | drawExchange | engine/atomic/sets.ts | 1 | 2 | engine/effects.ts#L220 |
 | duel | engine/model.ts | 6 | 1 | engine/effects.ts#L261 |
 | economy | engine/abilities/economy.ts | 8 | 1 | engine/effects.ts#L126 |
@@ -500,7 +507,7 @@ node --test tools/ability-inventory/index.test.mjs
 | giftOffer | engine/atomic/transfers.ts | 3 | 2 | engine/effects.ts#L218 |
 | han | engine/abilities/h4b-han.ts | 6 | 1 | engine/effects.ts#L212 |
 | handOrder | engine/atomic/records.ts | 3 | 1 | engine/effects.ts#L129 |
-| heal | engine/model.ts | 10 | 1 | engine/effects.ts#L301 |
+| heal | engine/model.ts | 11 | 1 | engine/effects.ts#L301 |
 | helped | engine/model.ts | 2 | 1 | engine/effects.ts#L140 |
 | hit | engine/model.ts | 4 | 1 | engine/effects.ts#L257 |
 | hitReply | engine/atomic/intercepts.ts | 1 | 2 | engine/effects.ts#L210 |
@@ -518,7 +525,7 @@ node --test tools/ability-inventory/index.test.mjs
 | launch | engine/model.ts | 9 | 2 | engine/effects.ts#L176 |
 | legacy | engine/abilities/awakening.ts | 12 | 1 | engine/effects.ts#L123 |
 | logSkill | engine/model.ts | 14 | 1 | engine/effects.ts#L232 |
-| loseHp | engine/model.ts | 11 | 1 | engine/effects.ts#L204 |
+| loseHp | engine/model.ts | 12 | 1 | engine/effects.ts#L204 |
 | loseMaxHp | engine/model.ts | 10 | 2 | engine/effects.ts#L204 |
 | lou | engine/abilities/lou-runtime.ts | 1 | 2 | engine/effects.ts#L131 |
 | maneuver | engine/abilities/maneuvers.ts | 4 | 1 | engine/effects.ts#L122 |
@@ -571,7 +578,7 @@ node --test tools/ability-inventory/index.test.mjs
 | strikeChoice | engine/atomic/strikes.ts | 3 | 2 | engine/effects.ts#L147 |
 | strings | engine/abilities/strings.ts | 10 | 1 | engine/effects.ts#L109 |
 | study | engine/abilities/study.ts | 4 | 1 | engine/effects.ts#L115 |
-| sunLiu | engine/abilities/h4c-sun-liu.ts | 2 | 1 | engine/effects.ts#L213 |
+| suit | engine/atomic/suits.ts | 2 | 2 | engine/effects.ts#L213 |
 | supply | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L136 |
 | support | engine/contest/types.ts | 2 | 2 | engine/effects.ts#L136 |
 | swapJudge | engine/model.ts | 2 | 2 | engine/effects.ts#L167 |

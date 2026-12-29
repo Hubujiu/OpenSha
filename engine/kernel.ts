@@ -30,7 +30,7 @@ import {yangBorrowMatches} from "./abilities/yang-borrow-check.ts";
 import {compareMatches} from "./abilities/private-compare-check.ts";
 import {suspended} from "./impact.ts";
 import {chenMatches} from "./abilities/chen-judge-check.ts";
-import {sunLiuMatches} from "./abilities/h4c-sun-liu-check.ts";
+import {suitMatches,suitView,suitTag} from "./atomic/suit-check.ts";
 import {closingReceipt,closingTag,closingWindow,closingSettlement} from "./skill-dsl/closing.ts";
 import {historyPrograms} from "./skill-dsl/installed.ts";
 import {qingView} from "./abilities/qing-closing.ts";
@@ -139,9 +139,6 @@ export function project(g: Game) {
   const chenTarget=first?.kind==="chen"&&first.stage==="ding";
   const chenRetrial=first?.kind==="swapJudge"&&g.chenDing?.card===first.old+1;
   const supply=first?.kind==="han"&&first.stage==="supply"?first.card:undefined;
-  const sunLiuTarget=first?.kind==="sunLiu"&&first.stage==="discard"&&first.id===undefined;
-  const sunLiuPay=first?.kind==="sunLiu"&&first.stage==="discard"&&first.id!==undefined;
-  const sunLiuGui=first?.kind==="sunLiu"&&first.stage==="gui";
   const returns=first?.kind==="donate" && first.stage==="return" && q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.card!):[];
   return {
     qing:qingView(g),
@@ -193,9 +190,7 @@ export function project(g: Game) {
       supplyCard:supply===undefined?0:supply+1,
       supplyTargets:supply!==undefined&&q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.target!):[],
       hanSupplies:g.hanSupplies??[],
-      sunLiuScraps:g.players[g.turn.seat]?.general?.versionKey==="msgs-1532-classic"?g.turn.scraps??[]:[],
-      sunLiuTargets:sunLiuTarget&&q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.target!):[],
-      sunLiuCards:sunLiuPay&&q?.kind==="pick"?q.options.map(o=>o.card!):[],
+      suitWindow:suitView(g,first),
       chenCards:chenPay&&q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.card!):[],
       chenTargets:chenTarget&&q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.target!):[],
       chenPaid:chenTarget?first.card+1:0,
@@ -219,7 +214,7 @@ export function project(g: Game) {
       compareCards:(comparison==="owner"||comparison==="peer")&&q?.kind==="pick"?q.options.map(o=>o.card!):[],
       comparePending:g.privateCompare?[{owner:g.privateCompare.owner,target:g.privateCompare.target,first:(g.privateCompare.first??-1)+1}]:[],
       compareResults:g.compareOutcome?[{owner:g.compareOutcome.owner,target:g.compareOutcome.target,cards:g.compareOutcome.cards,ranks:g.compareOutcome.ranks,winner:(g.compareOutcome.winner??-1)+1,loser:(g.compareOutcome.loser??-1)+1}]:[],
-      tag:endOffer?(endOffer.stage==="pay"?"xiaoguo":"xiaoguo-reply"):first?.kind==="gateReply"?(first.stage==="offer"?"daiOffer":first.stage==="pay"?"daiPay":"daiTarget"):evidence==="discardLoss"?"qianShield":qianComparison==="target"?"qianTarget":qianComparison==="owner"?"qianOwner":qianComparison==="peer"?"qianPeer":evidence==="actualDamage"?"yangBorrow":comparison==="target"?"compareTarget":comparison==="owner"?"compareOwner":comparison==="peer"?"comparePeer":chenPay?"chenPay":chenTarget?"chenTarget":chenRetrial?"chenRetrial":sunLiuTarget?"sunLiuTarget":sunLiuPay?"sunLiuPay":sunLiuGui?"sunLiuGui":supply!==undefined?"shenduan":first?.kind==="offer" && first.stage==="reply" && offer?.spend==="handSet"?"manJunReply":
+      tag:endOffer?(endOffer.stage==="pay"?"xiaoguo":"xiaoguo-reply"):first?.kind==="gateReply"?(first.stage==="offer"?"daiOffer":first.stage==="pay"?"daiPay":"daiTarget"):evidence==="discardLoss"?"qianShield":qianComparison==="target"?"qianTarget":qianComparison==="owner"?"qianOwner":qianComparison==="peer"?"qianPeer":evidence==="actualDamage"?"yangBorrow":comparison==="target"?"compareTarget":comparison==="owner"?"compareOwner":comparison==="peer"?"comparePeer":chenPay?"chenPay":chenTarget?"chenTarget":chenRetrial?"chenRetrial":first?.kind==="suit"?suitTag(first):supply!==undefined?"shenduan":first?.kind==="offer" && first.stage==="reply" && offer?.spend==="handSet"?"manJunReply":
         first?.kind==="phaseCost"?(first.stage==="plan"?"phasePlan":first.stage==="attack"?"phaseAttack":"phaseSettle"):
         first?.kind==="claim"?"claim-"+first.stage:
         evidence==="closing"?"haoChoose":first?.kind==="handOrder"?"haoPay":
@@ -897,7 +892,7 @@ export function certify(before: Frame, next: Frame, c: Command) {
   requireRule(rankMatches(before,next,c),"Single-use rank history");
   requireRule(transferMatches(before,next,c),"Physical response allocation, charged gift and follow-up");
   requireRule(gateMatches(before,next,c),"Phase draw, physical payment, post-payment distance and colour restriction");
-  requireRule(sunLiuMatches(before,next,c),"Sun Liu exact menu, discard, loss and Gui ledger");
+  requireRule(suitMatches(before,next,c),"printed suit payment, lock or reward");
   requireRule(chenMatches(before,next,c),"Chen exact paid judgment, retrial, result and reward ledger");
   requireRule(compareMatches(before,next,c),"Private comparison exact choice, physical cards and ranks");
   requireRule(qianMatches(before,next,c),"Qian private compare, ward source/window and real discard journal");

@@ -1,3 +1,4 @@
+import {suitMatches} from "../engine/atomic/suit-check.ts";
 import {claimMatches} from "../engine/atomic/claim-check.ts";
 import {phaseMatches} from "../engine/atomic/phase-check.ts";
 import {spawnSync} from "node:child_process";
@@ -99,6 +100,10 @@ export function checkPhaseChoices(runs,dir,required){
 export function checkClaimChoices(runs,dir,required){
   return checkBallots(runs,dir,required,"claim",s=>s.pilot.claimLedger?.window?.stage,
     claimMatches,/Identity kernel rejected damage claims, suit comparison or redirect$/);
+}
+export function checkSuitChoices(runs,dir,required){
+  return checkBallots(runs,dir,required,"suit",s=>s.pilot.suitWindow.program?s.pilot.tag:null,
+    suitMatches,/Identity kernel rejected printed suit payment, lock or reward$/);
 }
 function checkBallots(runs,dir,required,family,point,matches,error){
   const windows={},runner="formal/.lake/build/bin/rules"+(process.platform==="win32"?".exe":"");

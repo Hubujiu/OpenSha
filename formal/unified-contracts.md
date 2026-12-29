@@ -495,3 +495,21 @@ meter owner. `ClaimReplay.lean` verifies issued and consumed entries,
 the menu, payment transfers, meter changes and the precise receipt.
 The TS and Lean audits exercise all 162 alternative indices over 93
 choices and reject another 19 mutations, including ticket reuse.
+
+## Printed suits, discard payments and action limits
+
+`SuitSpec.lean` proves distinctness, phase history, payment membership,
+first and extra use eligibility, prohibition and the conditional orientation
+and health debit. `SuitReplay.lean` checks the menu owner, exact candidate
+order and answer, the physical transfer and the resulting announcement.
+The kernel includes this check in its accepted transition. Status edit 9
+requires the actual selected card and the declared trigger.
+
+The replay removes the paid card from its holder, locks the printed suit
+and checks prospective uses through the ordinary intent interpreter before
+the HP debit runs. This includes target pairs for borrowing and ordered
+spear materials. A refusal cannot add a reward. The suit window always
+carries a nullable receipt, so deleting the field is a wire error. Tests
+decode each positive control before rejecting each missing field. Three
+games reject every one of 102 in-range menu substitutions and 30 typed
+mutations at the precise revision.

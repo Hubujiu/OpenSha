@@ -25,6 +25,7 @@ export function installedBindings(program, root, skills, atomicNames) {
   const catalog = value('content/hero-catalog.ts', 'heroCatalog');
   const queries = value('content/skill-queries.ts', 'skillQueries');
   const actions = value('content/skill-actions.ts', 'skillActions');
+  const suitPrograms = value('content/skill-suits.ts', 'skillSuits');
   const claimPrograms = value('content/skill-claims.ts', 'skillClaims');
   const phasePrograms = value('content/skill-phase-costs.ts', 'skillPhaseCosts');
   const collections = value('content/skill-collections.ts', 'skillCollections');
@@ -61,6 +62,31 @@ export function installedBindings(program, root, skills, atomicNames) {
     const custom = profile.identity.rulePack ? JSON.parse(profile.identity.rulePack).rules : [];
     for (const skill of hero.skills) for (const [index, id] of skill.dslRuleIds.entries()) {
       if ((skill.dslRuleSchemas?.[index] ?? skill.dslSchema) === 3) {
+        const suit = suitPrograms.find(a => a.id === id);
+        if (suit) {
+          const {key,versionKey,at} = suit;
+          if (key !== skill.key || versionKey !== hero.versionKey) throw new Error('Foreign suit program ' + id);
+          const names = ['ask','announce'];
+          const handlers = ['runSuit'];
+          if (suit.suitRule === 'distinct') {
+            names.push('phaseScraps','distinctSuits',...suit.options.map(o=>o[0]));
+            handlers.unshift('phaseScraps','rewardReady','finishScraps','chooseBenefit');
+          } else if (suit.suitRule === 'payment') {
+            names.push('selectTargets','unusedTarget','discardFromHand','blockSuit','penalizeSuit','loseHp','playableHand');
+            handlers.unshift('startPayment','paymentTargets','paySuit','discardFromHand','blockSuit','suitForbidden');
+          } else throw new Error('Unsupported suit program ' + id);
+          if (names.some(n => !atomicNames.has(n))) throw new Error('Unknown suit operation ' + id);
+          const module = source('engine/atomic/suits.ts');
+          const dispatchers = handlers.map(name => {
+            const fn = module.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === name && n.body?.statements.length);
+            if (!fn) throw new Error('Missing suit handler ' + name);
+            return {...location(root,fn),function:name};
+          });
+          if (!evidence.has(key)) evidence.set(key, []);
+          evidence.get(key).push({id,point:at,operations:[...new Set(names)].sort(),origin:'content/skill-suits.ts',
+            dispatcher:dispatchers[0],continuations:dispatchers.slice(1)});
+          continue;
+        }
         const claim = claimPrograms.find(a => a.id === id);
         if (claim) {
           const {key,versionKey,at} = claim;

@@ -11,6 +11,8 @@ export type EventCapability = "recordChoice"|"sampleOwned"|"useEquipment"|"shiel
   "ifHandBelow"|"turnOver"|"giveUpTo"|"choose"|"claim"|"take"|"arrangeTop"|"judge"|"turnBonus"|
   "distribute"|"nextPoint"|"again"|"resolveStrike"|"resumeUse";
 
+export type SuitCapability="phaseScraps"|"distinctSuits"|"unusedTarget"|"discardFromHand"|"blockSuit"|"penalizeSuit"|"playableHand";
+
 export type ClaimCapability="openMeter"|"issueTicket"|"consumeTicket"|"recoverMaterial"|"drawInterval"|"debitMeter"|"priceSuits"|"inspectSuit"|"comparePaid"|"creditMeter"|"factionDelegate"|"redirectHit"|"roundLock";
 
 export type PhaseCapability="phaseSubset"|"skipUnion"|"overlapCost"|"nextOpponent"|"orderedAttack"|"turnDamage"|"healthThreshold"|"restoreStatus";
@@ -50,7 +52,7 @@ export type HistoryCapability = "countUse"|"onCount"|"atClose"|"denyResponse"|"a
 
 export type Capability = Readonly<{
   id:string;
-  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability|ChallengeCapability|InterceptCapability|TransferCapability|SetCapability|OfferCapability|FieldCapability|GiftCapability|ReactionCapability|ReserveCapability|ProgressCapability|StagedCapability|StrikeCapability|DecisionCapability|SequenceCapability|CollectionCapability|PhaseCapability|ClaimCapability;
+  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability|ChallengeCapability|InterceptCapability|TransferCapability|SetCapability|OfferCapability|FieldCapability|GiftCapability|ReactionCapability|ReserveCapability|ProgressCapability|StagedCapability|StrikeCapability|DecisionCapability|SequenceCapability|CollectionCapability|PhaseCapability|ClaimCapability|SuitCapability;
   reads:readonly string[];
   writes:readonly string[];
   suspends:boolean;
@@ -59,6 +61,20 @@ export type Capability = Readonly<{
 }>;
 
 const definitions:Capability[]=[
+  {id:"history.phaseScraps",operation:"phaseScraps",reads:["turn","owner","discard"],writes:["scraps"],suspends:false,
+    contracts:["OpenSha.Suit.clear_scraps","OpenSha.Suit.record_scrap"],boundary:"Record only ordered payments in the current discard phase."},
+  {id:"filter.distinctSuits",operation:"distinctSuits",reads:["scraps","minimum"],writes:["eligible"],suspends:false,
+    contracts:["OpenSha.Suit.distinct_iff","OpenSha.Suit.single","OpenSha.Suit.repeated","OpenSha.Suit.two"],boundary:"Require the declared minimum and distinct printed suits across all scraps."},
+  {id:"target.unusedTarget",operation:"unusedTarget",reads:["owner","flags","target"],writes:["targets"],suspends:false,
+    contracts:["OpenSha.Suit.first_use","OpenSha.Suit.already_used","OpenSha.Suit.lock_target"],boundary:"After the first use in a play phase exclude every seat selected in this turn."},
+  {id:"cost.discardFromHand",operation:"discardFromHand",reads:["target","hand","choice"],writes:["discard","transfers"],suspends:true,
+    contracts:["OpenSha.Suit.paid_member","OpenSha.Suit.unpaid"],boundary:"Only the target may discard one permitted physical hand card."},
+  {id:"limit.blockSuit",operation:"blockSuit",reads:["owner","card","turn"],writes:["flags"],suspends:false,
+    contracts:["OpenSha.Suit.lock_suit"],boundary:"Prohibit uses containing a material with the paid suit until the end of this turn."},
+  {id:"status.penalizeSuit",operation:"penalizeSuit",reads:["paidSuit","trigger","loss","orientation"],writes:["edits","health"],suspends:false,
+    contracts:["OpenSha.Suit.trigger_loss","OpenSha.Suit.no_loss","OpenSha.Suit.spade","OpenSha.Suit.nonspade"],boundary:"Turn over the owner and deduct target HP exactly on the printed suit trigger."},
+  {id:"query.playableHand",operation:"playableHand",reads:["owner","hand","uses","flags"],writes:["repeat"],suspends:false,
+    contracts:["OpenSha.Suit.playable_iff","OpenSha.Suit.no_hand","OpenSha.Suit.no_repeat"],boundary:"Extend the use limit only for a remaining hand card with a permitted play."},
   {id:"history.openMeter",operation:"openMeter",reads:["owner","initial","cap"],writes:["balance"],suspends:true,
     contracts:["OpenSha.Claim.opening_bound","OpenSha.Claim.opening_complete"],boundary:"The initial value is chosen once from the entire closed interval."},
   {id:"history.issueTicket",operation:"issueTicket",reads:["owner","index","revision","damage","materials"],writes:["pending"],suspends:false,

@@ -1,3 +1,4 @@
+import OpenSha.SuitReplay
 import OpenSha.ClaimReplay
 import OpenSha.PhaseCostReplay
 import OpenSha.CollectionReplay
@@ -114,6 +115,22 @@ def rejected : Json := Json.mkObj [("accepted", toJson false)]
 def process (json : Json) : Except String Json := do
   let domain ← json.getObjValAs? String "domain"
   match domain with
+  | "distinctSuits" =>
+    let some a := Suit.lookup (← json.getObjValAs? Nat "id") | return rejected
+    let scraps ← json.getObjValAs? (List Nat) "scraps"
+    let hp ← json.getObjValAs? Int "hp"
+    let cap ← json.getObjValAs? Nat "cap"
+    return accepted (Json.arr #[toJson (decide (Suit.eligible a.minimum scraps)),toJson (Suit.benefits a hp cap)])
+  | "suitPayment" =>
+    let some a := Suit.lookup (← json.getObjValAs? Nat "id") | return rejected
+    let owner ← json.getObjValAs? Nat "owner"
+    let target ← json.getObjValAs? Nat "target"
+    let flags ← json.getObjValAs? (List String) "flags"
+    let suit ← json.getObjValAs? Nat "suit"
+    let hand ← json.getObjValAs? (List Nat) "hand"
+    let plays ← json.getObjValAs? (List Nat) "plays"
+    return accepted (Json.arr #[toJson (Suit.unused a flags owner target),toJson (Suit.locks a owner target suit),
+      toJson (Suit.amount a suit),toJson (Suit.playable hand plays),toJson (Suit.stopped a)])
   | "claimMeter" =>
     let some a := Claim.lookup (← json.getObjValAs? Nat "id") | return rejected
     let n ← json.getObjValAs? Nat "n"

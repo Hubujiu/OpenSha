@@ -6,7 +6,8 @@ import {damageOffer,queueEndOffers,resumeOffer} from "./atomic/offers.ts";
 import {scheduleThreshold,damageField,releaseAll,fieldWindow} from "./atomic/fields.ts";
 import {closeWards} from "./atomic/challenges.ts";
 import {offerGate} from "./atomic/intercepts.ts";
-import {phaseSunLiu,endDiscardSunLiu} from "./abilities/h4c-sun-liu.ts";
+import {finishScraps} from "./atomic/suits.ts";
+import {distinctFor} from "./skill-dsl/suit-book.ts";
 import {endHan,phaseHan} from "./abilities/h4b-han.ts";
 import {historyReady,closeHistory,turnFlag} from "./atomic/history.ts";
 import {guansha} from "./abilities/msgs-14393.ts";
@@ -162,7 +163,6 @@ function enter(g: Game, phase: Phase, checked = false) {
   }
   tick(g,"phase",phases.indexOf(phase));
   g.turn.phase = phase;
-  phaseSunLiu(g,phase);
   // Discard is one mandatory countdown. Observers see its aggregate
   // only after the clock exited that boundary, before end-phase skills.
   const afterDiscard=()=>{
@@ -208,7 +208,7 @@ function enter(g: Game, phase: Phase, checked = false) {
     if(phase==="discard")beforeDiscard(g,p);
   }
   afterDiscard();
-  if(phase==="end"){endHan(g);endDiscardSunLiu(g);}
+  if(phase==="end"){endHan(g);finishScraps(g);}
   if(phase==="end")queueEndOffers(g);
 }
 
@@ -376,6 +376,7 @@ function fork(g: Game): Game {
       pending:g.useRecord.pending.map(r=>({...r,targets:r.targets.slice(),responses:r.responses.slice(),invalid:r.invalid.slice()}))}}:{}),
     ...(g.relations?{relations:g.relations}:{}),
     ...(g.series?{series:g.series.map(s=>({...s,...s.memory?{memory:{...s.memory}}:{}}))}:{}),
+    ...(g.suitReceipt?{suitReceipt:undefined}:{}),
     ...(g.phaseReceipt?{phaseReceipt:undefined}:{}),
     ...(g.collectionNotes?{collectionNotes:undefined}:{}),
     ...(g.seriesEmpty?{seriesEmpty:undefined}:{}),
@@ -504,7 +505,7 @@ export function transition(previous: Game, input: Action) {
       if(g.scenario.training)afterPlay(g,g.players[actor]);
       break;
     case "discard":
-      if(g.scenario.training || g.players[actor].general?.versionKey==="msgs-1532-classic")g.turn.scraps=[...g.turn.scraps??[],action.card];
+      if(g.scenario.training || distinctFor(g.players[actor].general?.versionKey))g.turn.scraps=[...g.turn.scraps??[],action.card];
       g.stack.push({ kind: "resume" });
       discard(g,action.card,detach(g,g.players[actor],action.card,true,"discard"));
       emit(g, { type: "discard", actor, card: action.card });

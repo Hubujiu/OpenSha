@@ -80,3 +80,7 @@ export const phasePrograms=compilePhaseCosts(skillPhaseCosts);
 import {skillClaims} from "../../content/skill-claims.ts";
 import {compileClaims,linkClaims} from "./claims.ts";
 export const claimPrograms=linkClaims(compileClaims(skillClaims));
+
+import {skillSuits} from "../../content/skill-suits.ts";
+import {compileSuits} from "./suits.ts";
+export const suitPrograms=compileSuits(skillSuits);

@@ -10,8 +10,7 @@ import {challengeActions} from "./atomic/challenges.ts";
 import {availableActions} from "./atomic/actions.ts";
 import {materialsAllowed,distanceCredit} from "./atomic/intercepts.ts";
 import {canChen} from "./abilities/h4b-chen.ts";
-import {activeSunLiu} from "./abilities/h4c-sun-liu.ts";
-import {blocked1532} from "./abilities/msgs-1532.ts";
+import {suitForbidden,activePayment} from "./atomic/suits.ts";
 import {louActive} from "./abilities/lou-runtime.ts";
 import {alternateActive} from "./atomic/reserves.ts";
 import {distanceReduction,nearbyTargets,closingActions} from "./atomic/history.ts";
@@ -373,7 +372,7 @@ export function responses(g: Game, q: Prompt,inputs?:readonly Material[]): Actio
   return (inputs??materials(g, g.players[q.actor], q)).filter(m => {
     if(q.kind==="evade"&&g.strikes&&denySuit(g,q.attack.strikeId,q.actor,m))return false;
     if((m.materials??[m.card]).some(id=>blockedMaterial(g,q.actor,id)))return false;
-    if(["evade","rescue","borrow","counter"].includes(q.kind) && (m.materials??[m.card]).some(id=>blocked1532(g,g.players[q.actor],id)))return false;
+    if(["evade","rescue","borrow","counter"].includes(q.kind) && (m.materials??[m.card]).some(id=>suitForbidden(g,g.players[q.actor],id)))return false;
     if(g.useRecord?.ban.actor===q.actor && (q.kind==="borrow" || q.kind==="counter" || q.kind==="rescue") &&
       (m.materials??[m.card]).some(id=>g.useRecord!.ban.cards.includes(id)))return false;
     if(g.scenario.training && q.actor===g.turn.lockedHand &&
@@ -397,7 +396,7 @@ function activeSkills(g: Game, p: Player) {
   const ready = (name: string) => has(p, name) && !g.turn.flags.includes(name);
   out.push(...closingActions(g,p),...activeSets(g,p));
   out.push(...activeOffers(g,p));
-  if(activeSunLiu(g,p))out.push("msgs-1532-classic/sk-1550");
+  const payment=activePayment(g,p);if(payment)out.push(payment.key);
   if(canChen(g,p))out.push("msgs-3338-classic/sk-3339");
   const field=activeField(g,p);if(field)out.push(field);
   if(p.general?.versionKey)out.push(...alternateActive(g,p));
@@ -443,7 +442,7 @@ export function playChoices(g:Game,p:Player,inputs:readonly Material[],list:Acti
     if (recast && e.kind === "status" && e.recast && (!permit || permit("recast",definition,material)))
       list.push({ ...stamp, type: "recast", card });
     if((material.materials??[card]).some(id=>blockedMaterial(g,p.seat,id)))continue;
-    if((material.materials??[card]).some(id=>blocked1532(g,p,id)))continue;
+    if((material.materials??[card]).some(id=>suitForbidden(g,p,id)))continue;
     if(g.useRecord?.ban.actor===p.seat && (material.materials??[card]).some(id=>g.useRecord!.ban.cards.includes(id)))continue;
     if(permit && !permit("use",definition,material))continue;
     const price=material.materials??card;

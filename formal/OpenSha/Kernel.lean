@@ -1,3 +1,4 @@
+import OpenSha.SuitReplay
 import OpenSha.PhaseCostBook
 import OpenSha.SequenceBook
 import OpenSha.EventBook
@@ -210,84 +211,8 @@ def offerFlip (s : Frame) (c : Command) (p : Person) : Option Nat :=
     p.life == 0 && plan.any (fun a => s.flags.contains a.key) && c.kind == 0 && c.choice+1 == s.count
   then some s.owner else none
 
-def sunLiuOwner (s : Frame) : Bool :=
-  (s.people[s.owner]?).any (fun p => p.general == "msgs-1532-classic" && p.life == 0)
-
-def sunLiuTargets (s : Frame) : List Nat :=
-  s.people.zipIdx.filterMap fun (p,i) =>
-    if p.life == 0 && !p.hand.isEmpty && !s.flags.contains ("jiyu/target/" ++ toString i) then some i else none
-
-def guiReady (s : Frame) : Bool :=
-  sunLiuOwner s && s.phase == 5 && s.actor == s.owner && s.pilot.sunLiuScraps.length >= 2 &&
-    decide (s.pilot.sunLiuScraps.map (fun i => (Deck.card i).suit)).Nodup &&
-    !s.flags.contains "msgs-1532-classic/sk-1549"
-
-def sunLiuCard (s : Frame) (c : Command) : Option Nat :=
-  match s.people[s.actor]? with
-  | none => none
-  | some p =>
-    if s.pilot.tag == "sunLiuPay" && s.prompt == 2 && s.phase == 3 && sunLiuOwner s &&
-      c.kind == 0 && !s.flags.contains "jiyu/stop" && (sunLiuTargets s).contains s.actor &&
-      s.pilot.sunLiuCards == p.hand && s.pilot.sunLiuCards.length == s.count
-    then s.pilot.sunLiuCards[c.choice]? else none
-
-def sunLiuFlip (s : Frame) (c : Command) (p : Person) : Option Nat :=
-  match sunLiuCard s c with
-  | none => none
-  | some card => if decide (s.people[s.owner]? = some p) && (Deck.card card).suit == 0 then some card else none
-
-def sunLiuMatches (s t : Frame) (c : Command) : Bool :=
-  let scraps := if s.turn == t.turn && (s.people[s.owner]?.map Person.general) == some "msgs-1532-classic"
-    then s.pilot.sunLiuScraps else []
-  let scrapOK := if s.turn == t.turn && sunLiuOwner s && s.phase == 4 && s.actor == s.owner && s.prompt == 4 && c.kind == 5 then
-    match c.costs with
-    | [id] => t.transfers.contains ⟨id,3+4*s.owner,1,false⟩ && t.pilot.sunLiuScraps == scraps ++ [id]
-    | _ => false
-    else t.pilot.sunLiuScraps == scraps
-  let ask := c.kind == 1 && c.name == "msgs-1532-classic/sk-1550"
-  let askOK := if ask then
-    sunLiuOwner s && s.phase == 3 && s.actor == s.owner && t.pilot.tag == "sunLiuTarget" && t.prompt == 2 &&
-    t.actor == s.owner && t.pilot.sunLiuTargets == sunLiuTargets s && t.count == t.pilot.sunLiuTargets.length+1
-    else t.pilot.tag != "sunLiuTarget"
-  let select := s.pilot.tag == "sunLiuTarget" && c.kind == 0 && c.choice+1 < s.count
-  let selectOK := if select then
-    match s.pilot.sunLiuTargets[c.choice]? with
-    | none => false
-    | some target =>
-      sunLiuOwner s && s.actor == s.owner && s.phase == 3 && s.pilot.sunLiuTargets == sunLiuTargets s &&
-      s.count == s.pilot.sunLiuTargets.length+1 && t.pilot.tag == "sunLiuPay" && t.prompt == 2 &&
-      t.actor == target && t.owner == s.owner &&
-      (s.people[target]?).any (fun p => t.pilot.sunLiuCards == p.hand) && t.count == t.pilot.sunLiuCards.length
-    else t.pilot.tag != "sunLiuPay"
-  let costOK := if s.pilot.tag == "sunLiuPay" then
-    match sunLiuCard s c with
-    | none => false
-    | some card =>
-      (t.transfers.filter (fun m => m == ⟨card,3+4*s.actor,1,false⟩)).length == 1 &&
-      (t.people[s.actor]?).any (fun p =>
-        let losses := (p.changes.filter (fun d => d.kind == 1)).map (·.amount)
-        if (Deck.card card).suit == 0 then losses == [1] else losses.isEmpty) &&
-      (s.turn != t.turn || (t.flags.contains "msgs-1532-classic/sk-1550" &&
-        t.flags.contains ("jiyu/target/" ++ toString s.actor) &&
-        t.flags.contains ("jiyu/" ++ toString s.owner ++ "/" ++ toString (Deck.card card).suit)))
-    else true
-  let guiOffer := t.pilot.tag != "sunLiuGui" || (guiReady t && t.prompt == 2 &&
-    (t.people[t.owner]?).any (fun p => t.count == 2+ (decide (p.hp < (p.cap : Int))).toNat))
-  let guiUse := if s.pilot.tag == "sunLiuGui" then
-    guiReady s && c.kind == 0 &&
-    (s.people[s.owner]?).any (fun p => s.count == 2+(decide (p.hp < (p.cap : Int))).toNat) &&
-    (t.people[s.owner]?).any (fun p =>
-      let draws := (t.transfers.filter (fun m => m.src == 0 && m.dst == 3+4*s.owner)).length
-      let heals := (p.changes.filter (fun d => d.kind == 2)).map (·.amount)
-      if c.choice == 0 then draws == min 1 (s.draw.length+s.discard.length) && heals.isEmpty
-      else if c.choice == 1 && s.count == 3 then draws == 0 && heals == [1]
-      else c.choice+1 == s.count && draws == 0 && heals.isEmpty)
-    else true
-  scrapOK && askOK && (t.pilot.tag == "sunLiuTarget" || t.pilot.sunLiuTargets.isEmpty) &&
-    selectOK && (t.pilot.tag == "sunLiuPay" || t.pilot.sunLiuCards.isEmpty) && costOK && guiOffer && guiUse
-
 def statusMatches (rs : List Conversions.Receipt) (cards : List Nat) (p q : Person)
-    (ren : Bool := false) (flip : Bool := false) (restore : Bool := false) (man : Option Nat := none) (sun : Option Nat := none) (chen : Option Nat := none) :=
+    (ren : Bool := false) (flip : Bool := false) (restore : Bool := false) (man : Option Nat := none) (paidFlip : Option Nat := none) (chen : Option Nat := none) :=
   (q.edits.filter (·.kind == 4)).length == ren.toNat &&
     (q.edits.filter (·.kind == 5)).length == flip.toNat &&
     (q.edits.filter (·.kind == 6)).length == restore.toNat &&
@@ -295,15 +220,15 @@ def statusMatches (rs : List Conversions.Receipt) (cards : List Nat) (p q : Pers
     (q.edits.filter (·.kind == 7)).all (fun e => man == some e.value) &&
     (q.edits.filter (·.kind == 8)).length == chen.isSome.toNat &&
     (q.edits.filter (·.kind == 8)).all (fun e => chen == some e.value) &&
-    (q.edits.filter (·.kind == 9)).length == sun.isSome.toNat &&
-    (q.edits.filter (·.kind == 9)).all (fun e => sun == some e.value) &&
+    (q.edits.filter (·.kind == 9)).length == paidFlip.isSome.toNat &&
+    (q.edits.filter (·.kind == 9)).all (fun e => paidFlip == some e.value) &&
     (Status.run rs cards p.status q.edits).map (Status.final q.life) == some q.status
 
 /-- The old status predicate remains the default; only an exact Qian
 end-menu receipt enters this separately authorized positive-shield path. -/
 def statusMatchesQian (rs : List Conversions.Receipt) (cards : List Nat) (p q : Person)
-    (ren flip restore : Bool) (man sun chen : Option Nat) (grant : Bool) : Bool :=
-  if !grant then statusMatches rs cards p q ren flip restore man sun chen else
+    (ren flip restore : Bool) (man paidFlip chen : Option Nat) (grant : Bool) : Bool :=
+  if !grant then statusMatches rs cards p q ren flip restore man paidFlip chen else
   (q.edits.filter (·.kind == 4)).length == ren.toNat &&
     (q.edits.filter (·.kind == 5)).length == flip.toNat &&
     (q.edits.filter (·.kind == 6)).length == restore.toNat &&
@@ -311,16 +236,16 @@ def statusMatchesQian (rs : List Conversions.Receipt) (cards : List Nat) (p q : 
     (q.edits.filter (·.kind == 7)).all (fun e => man == some e.value) &&
     (q.edits.filter (·.kind == 8)).length == chen.isSome.toNat &&
     (q.edits.filter (·.kind == 8)).all (fun e => chen == some e.value) &&
-    (q.edits.filter (·.kind == 9)).length == sun.isSome.toNat &&
-    (q.edits.filter (·.kind == 9)).all (fun e => sun == some e.value) &&
+    (q.edits.filter (·.kind == 9)).length == paidFlip.isSome.toNat &&
+    (q.edits.filter (·.kind == 9)).all (fun e => paidFlip == some e.value) &&
     (q.edits.filter (·.kind == 10)).length == 1 &&
     (q.edits.filter (·.kind == 10)).all (fun e => e.value == 1) &&
     (Status.runQian rs cards p.status q.edits).map (Status.final q.life) == some q.status
 
 theorem status_no_qian_credit (rs : List Conversions.Receipt) (cards : List Nat) (p q : Person)
-    (ren flip restore : Bool) (man sun chen : Option Nat) :
-    statusMatchesQian rs cards p q ren flip restore man sun chen false =
-      statusMatches rs cards p q ren flip restore man sun chen := by simp [statusMatchesQian]
+    (ren flip restore : Bool) (man paidFlip chen : Option Nat) :
+    statusMatchesQian rs cards p q ren flip restore man paidFlip chen false =
+      statusMatches rs cards p q ren flip restore man paidFlip chen := by simp [statusMatchesQian]
 
 theorem status_stable {rs : List Conversions.Receipt} {cards : List Nat} {p q : Person} (ok : statusMatches rs cards p q)
     (quiet : q.edits = []) (alive : q.life ≠ 2) : q.status = p.status := by
@@ -485,7 +410,7 @@ def attachedGate (s t : Frame) : Bool :=
 def advances (s t : Frame) (c : Command) : Bool :=
   decide (advance.code.eval [s.revision,t.revision,s.turn,t.turn,s.phase,t.phase,s.owner,t.owner] = 1) &&
   attachedGate s t && sunWitness s t c && (s.roles == t.roles) && (s.first == t.first) && usageMatches s t && scheduled s t && deckOrder s t &&
-  (s.people.zip t.people).zipIdx.all (fun (pair,i) => statusMatchesQian (inUse s c) (activeCards s t) pair.1 pair.2 (closingFlip s c pair.1) (phaseFlip s c pair.1) (phaseRestore s c pair.1) (offerFlip s c pair.1) (sunLiuFlip s c pair.1) (Chen.flip s t pair.1) (QianShixia.grant s t c i)) &&
+  (s.people.zip t.people).zipIdx.all (fun (pair,i) => statusMatchesQian (inUse s c) (activeCards s t) pair.1 pair.2 (closingFlip s c pair.1) (phaseFlip s c pair.1) (phaseRestore s c pair.1) (offerFlip s c pair.1) (Suit.flip s c pair.1) (Chen.flip s t pair.1) (QianShixia.grant s t c i)) &&
   (s.people.zip t.people).all (fun pair => balanced (dealing s t) s.people.length pair.1 pair.2)
 
 /-- The command stream, including forced plays and counterspells, determines
@@ -521,7 +446,7 @@ def accepts (s : Frame) (e : Entry) : Bool :=
   Intent.debitOK s e.next e.action && Inventory.paid s e.next e.action && advances s e.next e.action &&
   decide (Closing.Required s e.next e.action) && decide (Closing.Remembers s e.next e.action) &&
   Verdict.check s e.next && e.next.check && decide (Extends s e) && decide (Issued s e) &&
-  decide (declarationOK s e.next e.action = true ∧ e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true) ∧ supplyTargetsMatch s e = true ∧ sunLiuMatches s e.next e.action = true ∧ Chen.ledgerMatches s e.next e.action = true ∧ PrivateCompare.accepts s e.next e.action = true ∧ YangBorrow.accepts s e.next e.action = true ∧ QianShixia.accepts s e.next e.action = true ∧ MaterialGate.accepts s e.next e.action = true ∧ EquipmentReply.accepts s e.next e.action = true)
+  decide (declarationOK s e.next e.action = true ∧ e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true) ∧ supplyTargetsMatch s e = true ∧ Suit.accepts s e.next e.action = true ∧ Chen.ledgerMatches s e.next e.action = true ∧ PrivateCompare.accepts s e.next e.action = true ∧ YangBorrow.accepts s e.next e.action = true ∧ QianShixia.accepts s e.next e.action = true ∧ MaterialGate.accepts s e.next e.action = true ∧ EquipmentReply.accepts s e.next e.action = true)
 
 def commit (s : Frame) (e : Entry) : Frame := if accepts s e then e.next else s
 
@@ -541,7 +466,7 @@ structure Transition (s : Frame) (e : Entry) : Prop where
     e.next.draw e.next.discard e.next.transfers ∨ reclaim s e.next = true
   status : ∀ entry ∈ (s.people.zip e.next.people).zipIdx,
     let pair := entry.1
-    statusMatchesQian (inUse s e.action) (activeCards s e.next) pair.1 pair.2 (closingFlip s e.action pair.1) (phaseFlip s e.action pair.1) (phaseRestore s e.action pair.1) (offerFlip s e.action pair.1) (sunLiuFlip s e.action pair.1) (Chen.flip s e.next pair.1) (QianShixia.grant s e.next e.action entry.2) = true
+    statusMatchesQian (inUse s e.action) (activeCards s e.next) pair.1 pair.2 (closingFlip s e.action pair.1) (phaseFlip s e.action pair.1) (phaseRestore s e.action pair.1) (offerFlip s e.action pair.1) (Suit.flip s e.action pair.1) (Chen.flip s e.next pair.1) (QianShixia.grant s e.next e.action entry.2) = true
   ledger : ∀ pair ∈ s.people.zip e.next.people,
     balanced (dealing s e.next) s.people.length pair.1 pair.2 = true
   closing : Closing.Required s e.next e.action
@@ -551,7 +476,7 @@ structure Transition (s : Frame) (e : Entry) : Prop where
   valid : e.next.Safe
   extensions : Extends s e
   issued : Issued s e
-  converts : declarationOK s e.next e.action = true ∧ e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true) ∧ supplyTargetsMatch s e = true ∧ sunLiuMatches s e.next e.action = true ∧ Chen.ledgerMatches s e.next e.action = true ∧ PrivateCompare.accepts s e.next e.action = true ∧ YangBorrow.accepts s e.next e.action = true ∧ QianShixia.accepts s e.next e.action = true ∧ MaterialGate.accepts s e.next e.action = true ∧ EquipmentReply.accepts s e.next e.action = true
+  converts : declarationOK s e.next e.action = true ∧ e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true) ∧ supplyTargetsMatch s e = true ∧ Suit.accepts s e.next e.action = true ∧ Chen.ledgerMatches s e.next e.action = true ∧ PrivateCompare.accepts s e.next e.action = true ∧ YangBorrow.accepts s e.next e.action = true ∧ QianShixia.accepts s e.next e.action = true ∧ MaterialGate.accepts s e.next e.action = true ∧ EquipmentReply.accepts s e.next e.action = true
 
 theorem accepts_iff (s : Frame) (e : Entry) : accepts s e = true ↔ Transition s e := by
   simp only [accepts, advances, Bool.and_eq_true, authorizes_iff, Selection.check_iff, Inventory.paid_iff,deckOrder_iff, decide_eq_true_eq, advance_iff,

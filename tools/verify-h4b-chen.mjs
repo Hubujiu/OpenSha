@@ -117,12 +117,26 @@ for(const {seed,ordinary} of [{seed:1},{seed:2},{seed:6},{seed:1,ordinary:true}]
 assert.ok(totals.recasts>0);
 for(const k of ["sk-3339/judge","sk-3339/black","sk-3339/red","sk-3340/flip","sk-3340/link","journal/0","journal/1","journal/2","journal/3","red-status8"])assert.ok(reached.has(k),k);
 const frameNames=["ordinary","pay","target","retrial","kind0","kind1","kind2","kind3"];
-const keys=["chenCards","chenTargets","chenPaid","chenRetrials","chenPending","chenRewards","chenJournal","sunLiuScraps","sunLiuTargets","sunLiuCards"];
+const keys=["chenCards","chenTargets","chenPaid","chenRetrials","chenPending","chenRewards","chenJournal","suitWindow"];
 const missing=[];
 for(const name of frameNames){
  assert.ok(wire[name],name);
+ for(const k of ["program","scraps","menu","note"]){
+   const frame=structuredClone(wire[name]),s=frame.pilot.suitWindow;
+   assert(Object.hasOwn(s,k));delete s[k];
+   missing.push({label:name+"/suitWindow/"+k,frame});
+ }
  for(const key of keys){const frame=structuredClone(wire[name]);assert.ok(Object.hasOwn(frame.pilot,key));delete frame.pilot[key];missing.push({label:name+"/"+key,frame});}
 }
 for(const k of ["omit-original-pending-zero","swap-wrong-owner","swap-wrong-old-route","swap-omitted","final-owner","reward-amount"])assert.ok(verified.has(k),k);
-writeFileSync(dir+"/wire.json",JSON.stringify({...wire,missing}));
+const complete=frameNames.map(name=>wire[name]);
+assert.equal(missing.length,complete.length*(keys.length+4));
+writeFileSync(dir+"/wire.json",JSON.stringify({...wire,complete,missing}));
+if(!hostOnly){
+ const out=spawnSync(runner,["frame-fields",dir+"/wire.json"],{encoding:"utf8"});
+ if(out.error)throw out.error;
+ assert.equal(out.status,0,out.stderr);
+ assert.equal(out.stdout.trim(),"checked "+complete.length+" frames and rejected "+missing.length+" missing fields");
+ console.log(out.stdout.trim());
+}
 console.log("CHEN_EXACT "+JSON.stringify({...totals,reached:[...reached],categories,lean:hostOnly?"not-run":"verified",swapEvidence,rewardEvidence}));

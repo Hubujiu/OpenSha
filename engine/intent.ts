@@ -1,3 +1,5 @@
+import type {Payment} from "./skill-dsl/suits.ts";
+import {blockedSuit,paymentByKey,paymentFor,stopped,unusedTarget} from "./skill-dsl/suit-book.ts";
 import {discountKey,discountFor,distanceScope} from "./skill-dsl/collection-book.ts";
 import {paidForm,tagged} from "./skill-dsl/progress-book.ts";
 import {alternateRows} from "./atomic/reserve-check.ts";
@@ -250,13 +252,18 @@ export function offerAllowed(s:Frame,a:Offer){
     (a.spend==="hp"||(a.spend==="attack"?p.hand.some(i=>catalog[i][6]===1):discardableHand(s,s.owner,s.owner).length>0))&&offerTargets(s,a,s.owner).length>0;
 }
 
+export function suitTargets(s:Frame,a:Payment){
+  const p=s.people[s.owner];
+  if(!p||p.general!==a.versionKey||p.life!==0||s.phase!==3||!has(s,p,a.key)||s.flags.includes(stopped(a)))return [];
+  return s.people.flatMap((t,i)=>t.life===0&&unusedTarget(a,s.flags,s.owner,i)&&discardableHand(s,i,i).length?[i]:[]);
+}
 function activate(s: Frame, p: Person, name: string) {
   const need=s.prompt===3?"playSlash":s.demand===1?"evade":s.demand===2?"slash":null;
   const ask=need && s.callAllowed && recruitment(visible(s,p,s.actor),p.role===0,need);
   if(ask && ask.key===name)return s.people.some(t=>t!==p && t.life!==2 && factions.get(t.general)===ask.value);
   if(s.prompt===5)return false;
-  if(name==="msgs-1532-classic/sk-1550")return p.general==="msgs-1532-classic" && s.actor===s.owner && s.phase===3 &&
-    !s.flags.includes("jiyu/stop") && s.people.some((t,i)=>t.life===0 && t.hand.length && !s.flags.includes("jiyu/target/"+i));
+  const payable=!name.startsWith("rule#")&&paymentByKey(name);
+  if(payable)return s.actor===s.owner&&suitTargets(s,payable).length>0;
   if (s.flags.includes(name)) return false;
   const challenge=challengePrograms.find(a=>a.key===name);
   if(challenge){
@@ -332,7 +339,9 @@ export function validIntent(s: Frame, c: Command) {
     const gate=interceptAt("prepare",s.people[s.owner]?.general);
     if(!gate||!gateAllows(gate.body[4][3],c.kind===2?"play":"respond",ban[1]===0,c.costs.map(id=>catalog[id][2]%2===0)))return false;
   }
-  if((c.kind===2 || c.kind===6 && (s.borrowUse || [1,3,4].includes(s.demand))) && c.costs.some(i=>s.flags.includes("jiyu/"+s.actor+"/"+catalog[i][2])))return false;
+  const payment=paymentFor(p.general);
+  if(payment&&(c.kind===2||c.kind===6&&(s.borrowUse||[1,3,4].includes(s.demand)))&&
+    c.costs.some(i=>s.flags.includes(blockedSuit(payment,s.actor,catalog[i][2]))))return false;
   if(c.kind!==3 && c.costs.some(i=>p.hand.includes(i)&&restricted(s.flags,s.turn,s.actor,catalog[i][1])))return false;
   if(s.actor===s.owner && transferAt("useEnd",p.general) && (c.kind===2 || c.kind===6 &&
     (s.borrowUse || s.demand===3 || s.demand===4)) && c.costs.some(id=>s.pilot.banned.includes(id)))return false;

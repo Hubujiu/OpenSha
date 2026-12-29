@@ -221,7 +221,7 @@ export type Effect =
   | import("./atomic/challenges.ts").ChallengeStep
   | import("./atomic/intercepts.ts").ImpactStep
   | import("./abilities/h4b-han.ts").HanStep
-  | import("./abilities/h4c-sun-liu.ts").SunLiuStep
+  | import("./atomic/suits.ts").SuitStep
   | import("./abilities/h4b-chen.ts").ChenStep
   | Endurance
   | Rage
@@ -373,6 +373,7 @@ export interface Game {
   qingBatch?:import("./abilities/discard-budget.ts").ClosingBatch;
   qingLedger?:import("./abilities/discard-budget.ts").RoundLedger;
   phasePlan?:import("./atomic/phase-costs.ts").PhasePlan;
+  suitReceipt?:import("./atomic/suits.ts").SuitResult & {seq:number};
   phaseReceipt?:import("./atomic/phase-costs.ts").PhaseReceipt & {seq:number};
   lou14393?:readonly number[];
   suitTrack?:import("./atomic/reactions.ts").SuitTrack;

@@ -671,6 +671,31 @@ structure Inspection where
 
 -- Increase elaboration depth only for deriving the private frame codecs.
 set_option maxRecDepth 2048 in
+structure SuitResult where
+  program : Nat
+  actor : Nat
+  branch : String
+  target : Option Nat
+  card : Option Nat
+  playable : List Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure SuitWindow where
+  program : Nat
+  scraps : List Nat
+  menu : List Nat
+  note : Option SuitResult
+  deriving Lean.ToJson, Repr, DecidableEq
+
+/-- A nullable receipt is a required field. A missing field must not stand
+for an explicit decline, even on a frame without a suit choice. -/
+instance : Lean.FromJson SuitWindow where
+  fromJson? j := do
+    let x : SuitWindow := ⟨← j.getObjValAs? Nat "program", ← j.getObjValAs? (List Nat) "scraps",
+      ← j.getObjValAs? (List Nat) "menu", ← Lean.fromJson? (← j.getObjVal? "note")⟩
+    unless Lean.toJson x == j do throw "noncanonical suit window"
+    return x
+
 structure Pilot where
   queuedDraws? : Option (List DrawTask) := none
   visits? : Option (List DistributionVisit) := none
@@ -746,9 +771,7 @@ structure Pilot where
   chenPending : List ChenDingState := []
   chenRewards : List ChenReward := []
   chenJournal : List ChenDingEntry := []
-  sunLiuScraps : List Nat := []
-  sunLiuTargets : List Nat := []
-  sunLiuCards : List Nat := []
+  suitWindow : SuitWindow := ⟨0,[],[],none⟩
   supplyCard : Nat := 0
   supplyTargets : List Nat := []
   hanSupplies : List HanSupply := []
