@@ -7,6 +7,7 @@ import {auditCapabilityLinks,readCapabilityInputs} from './capabilities.mjs';
 import {checkCategoryScope} from './category.mjs';
 import {checkRoster} from './roster.mjs';
 import {responseForm} from './response-forms.mjs';
+import {installedForm} from './installed-forms.mjs';
 import {compareInstalled,installedInputs,readOriginals} from './installed.mjs';
 import {auditAssignments,auditModes} from './versions.mjs';
 import {compileSkillLibrary} from '../../engine/skill-dsl/library.ts';
@@ -106,6 +107,12 @@ function generate(form,r,{versionKey,identity,ruleIds}){
   const {name:title,generalName:runtimeName,source}=r;
   assert(['legacy','versioned'].includes(identity),'Missing candidate identity convention');
   const key=identity==='legacy'?title:versionKey+'/sk-'+source.pageId;
+  const reviewed=installedForm(form,ruleIds,versionKey,key,title,source);
+  if(reviewed){
+    assert(identity==='versioned'&&productionCatalog.heroes.some(h=>h.versionKey===versionKey&&
+      h.skills.some(p=>p.key===key)),'Existing profile required by this reviewed program');
+    return reviewed;
+  }
   const response=responseForm(form,ruleIds,versionKey,key,identity==='versioned'?title:undefined);
   if(response)return response;
   const action=activeRule(form,ruleIds?.[0],key,versionKey);
@@ -188,8 +195,11 @@ export function candidatePrograms({generals,skills},report){
     const {name,hp,gender,faction,identity}=pin;
     assert.equal(digest({name,hp,gender,faction,identity,key,program}),pin.programDigest,'Program changed after review');
     const chain=Array.isArray(program)?program:[program];
-    assert(chain.length>0&&chain.every(p=>p.kind===chain[0].kind),'Mixed program chain');
-    const executable=chain[0].kind==='library'?compiled.pack.rules:compiled;
+    const kinds=chain.flatMap(p=>p.kind==='library'?p.data.skills[0].rules.map(()=>'library'):[p.kind]);
+    const ordered=chain.length===2&&chain[0].kind==='library'&&chain[1].kind==='history';
+    assert(chain.length===1||chain.length>1&&chain.every(p=>p.kind==='query')||ordered,'Mixed program chain');
+    const executable=chain.length===1&&chain[0].kind==='library'?compiled.pack.rules:compiled;
+    assert.equal(kinds.length,executable.length,'Missing executable from the reviewed slot');
     if(pin.ruleIds)assert.deepEqual(executable.map(r=>r.id),pin.ruleIds,'Wrong external rule IDs');
     for(const r of executable){
       assert(!ids.has(r.id),'Candidate rule ID collision');
@@ -197,7 +207,7 @@ export function candidatePrograms({generals,skills},report){
     }
     used.add(form);
     records.set(s.id,{source:s,versionKey:pin.versionKey,hp,gender,faction,identity,
-      evidence,key,chain,compiled});
+      evidence,key,chain,kinds,executable,compiled});
   }
   assert.equal(used.size,forms.size,'Unused review form');
   assert.equal(review.modeSections.length,[...records.values()].filter(r=>r.evidence.material.sections).length,
@@ -244,16 +254,15 @@ function groupCandidate(versionKey,owner,programs){
   if(installed){
     checkInstalledProfile(profile,versionKey,owner.source.revisionId,installed.profile);
     assert.equal(programs.length,installed.skills.length,'Incomplete installed skill set');
-    programs.forEach(({key,chain,compiled},i)=>{
+    programs.forEach(({key,kinds,executable},i)=>{
       const prior=installed.skills[i];
       const {materialId,mode,generalPageId,generalRevision,skillPageId,skillRevision,types,ruleFingerprint}=
         programs[i].evidence.material;
       assert.deepEqual(prior.reference,{material:materialId,mode,generalPageId,generalRevision,
         skillPageId,skillRevision,types,ruleFingerprint},'Installed reference differs from the reviewed rule');
       assert.equal(prior.key,key,'Installed skill order mismatch');
-      const rules=chain[0].kind==='library'?compiled.pack.rules:compiled;
-      assert.deepEqual(rules,prior.programs.map(p=>p.executable),'Installed program differs from the reviewed rule');
-      assert(prior.programs.every(p=>p.kind===chain[0].kind),'Installed program kind mismatch');
+      assert.deepEqual(executable,prior.programs.map(p=>p.executable),'Installed program differs from the reviewed rule');
+      assert.deepEqual(kinds,prior.programs.map(p=>p.kind),'Installed program kind mismatch');
     });
   }
   const input={schema:1,admission:'material-only',mode:review.mode,evidence,hero,

@@ -6,6 +6,7 @@ import {retainedSkills} from '../../content/skill-kinds.ts';
 import {productionCatalog} from '../../engine/skill-dsl/catalog.ts';
 import {compileEvents} from '../../engine/skill-dsl/events.ts';
 import {compileQueries} from '../../engine/skill-dsl/queries.ts';
+import {compileHistory} from '../../engine/skill-dsl/history.ts';
 import {compileActions} from '../../engine/skill-dsl/actions.ts';
 import {compileChallenges} from '../../engine/skill-dsl/challenges.ts';
 import {compileSkillLibrary} from '../../engine/skill-dsl/library.ts';
@@ -27,6 +28,10 @@ const compilers=new Map([
   ['query',['importQueries',compileQueries]],['event',['importEvents',compileEvents]],
 ]);
 
+// Existing profiles can be audited without adding a production import
+// route for each program family. Never stage a new slot in this branch.
+const installedOnly=new Map([['history',compileHistory]]);
+
 function collect(record,add){
   const {hero,evidence,mode}=record.input,{versionKey,profile,skills}=hero;
   assert.equal(mode,'经典');
@@ -43,6 +48,7 @@ function collect(record,add){
     assert.equal(s.source.revision,revision);
     assert(!r.derived&&r.ruleFingerprint&&r.materialId);
     if(existing){
+      assert.equal(existing.skills[i].key,s.key,'Changed installed slot');
       const ref=existing.skills[i].reference;
       assert.deepEqual([ref.material,ref.mode,ref.generalRevision,ref.skillRevision,ref.ruleFingerprint,ref.types],
         [r.materialId,r.mode,r.generalRevision,r.skillRevision,r.ruleFingerprint,r.types],'Reference drift');
@@ -52,7 +58,7 @@ function collect(record,add){
       const kind=r.types.find(k=>k==='锁定技'||k==='觉醒技');
       if(kind)add.importKinds.push([s.key,r.skillPageId,r.skillRevision,kind]);
     }
-    const executables=[];
+    const executables=[],kinds=[];
     for(const {kind,data} of s.programs){
       assert.equal(data.versionKey,versionKey);
       if(kind==='library'){
@@ -63,7 +69,17 @@ function collect(record,add){
           for(const rule of out.pack.rules)assert.equal(rule.bindTo?.skill?.name,s.key,'Imported library must bind the slot');
           library.push(data.skills[0]);
         }
+        kinds.push(...out.pack.rules.map(()=>kind));
         executables.push(...out.pack.rules);
+      }else if(installedOnly.has(kind)){
+        assert(existing,'No import path for this audited program family');
+        assert.equal(data.key,s.key);
+        assert.equal(data.title,r.name);
+        const rebuilt=installedOnly.get(kind)([data]);
+        assert.equal(rebuilt.length,1);
+        assert.equal(rebuilt[0].skillId,r.skillId,'Foreign skill receipt');
+        kinds.push(kind);
+        executables.push(rebuilt[0]);
       }else if(compilers.has(kind)){
         const [field,compile]=compilers.get(kind);
         assert.equal(data.key,s.key);
@@ -75,11 +91,15 @@ function collect(record,add){
           if(kind==='event'||kind==='challenge')assert.equal(data.title,r.name,'Changed printed title');
           add[field].push(data);
         }
+        kinds.push(kind);
         executables.push(out);
       }else throw Error('Unsupported material program '+kind);
     }
     assert(executables.length>0);
-    if(existing)assert.deepEqual(existing.skills[i].programs.map(p=>p.executable),executables);
+    if(existing){
+      assert.deepEqual(existing.skills[i].programs.map(p=>p.kind),kinds);
+      assert.deepEqual(existing.skills[i].programs.map(p=>p.executable),executables);
+    }
     compiled.push({key:s.key,executables});
   }
   if(!existing){

@@ -85,3 +85,20 @@ test('the staged compiler refuses partial, duplicated and self-certified inputs'
     await assert.rejects(compileIntake([bytes(forged)]),/canonical file|No complete reviewed program/);
   }
 });
+
+test('existing history programs are recompiled in slot order and cannot add an import path',async()=>{
+  const mixed=emit('msgs-13406-classic'),counter=emit('msgs-2846-classic');
+  const stage=await compileIntake([mixed,counter].map(bytes));
+  assert.deepEqual(stage.additions,[]);
+  assert.deepEqual(stage.checks.map(h=>h.compiled[0].executables),[mixed.compiled,counter.compiled]);
+  for(const [name,data] of Object.entries(stage.artifacts))assert.equal(data,read(name),name);
+  for(const change of [
+    a=>a.reverse(),a=>a.pop(),a=>a[0].data.skills[0].rules.splice(1,1),
+    a=>a[1].data.body[0][1]=3,a=>a[1].data.key=counter.input.hero.skills[0].key,
+  ]){
+    const copy=structuredClone(mixed);
+    change(copy.input.hero.skills[0].programs);
+    copy.input.heroDigest=digest(copy.input.hero);
+    await assert.rejects(compileIntake([bytes(copy)]),/canonical file/);
+  }
+});

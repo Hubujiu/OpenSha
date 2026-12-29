@@ -201,6 +201,14 @@
     {
       "ruleFingerprint": "2be8154cf6c6f88b99f183c93d98ef3bc407148ee873d89188549cf9251f74ca",
       "form": "compareWinnerDamage"
+    },
+    {
+      "ruleFingerprint": "cdf83a1dca2ff05eebebaeda3b75c6a74d19a54563cde5b8cb435c09dddae0c9",
+      "form": "drawAtUseThreshold"
+    },
+    {
+      "ruleFingerprint": "81d8f6154b061fdc443974c04f9ad60bee780608538065ea78111fa4514aa1a8",
+      "form": "orderedAttackUses"
     }
   ],
   "reviewed": [
@@ -1524,6 +1532,48 @@
         500003
       ],
       "programDigest": "9f79ba52a8809ed8f06d612f383262ca73456f89197001d0179935723327a1cc"
+    },
+    {
+      "versionKey": "msgs-2846-classic",
+      "name": "郭淮",
+      "owner": 2846,
+      "revision": 33756,
+      "hp": 4,
+      "gender": "男",
+      "faction": "魏",
+      "skill": 2847,
+      "skillRevision": 21358,
+      "profileSha256": "a37f57aeb5e52b4839c9d64a89505aa3a141ba3b4d17e81de5a96905504cc275",
+      "skillSha256": "1b1767bb57467475bf7c96050cdcc48273734ac0c4c858adcdbe0834439873dd",
+      "sourceDigest": "c5f123c84059c72b5935175909e262dd4188b1053babffa723c79a67fcb16df9",
+      "identity": "versioned",
+      "ruleIds": [
+        400002
+      ],
+      "programDigest": "08c27e69798e651c009faac2bb27b4101b4722936a972c344c21e0d57e6a4b84"
+    },
+    {
+      "versionKey": "msgs-13406-classic",
+      "name": "吴班",
+      "owner": 13406,
+      "revision": 41760,
+      "hp": 4,
+      "gender": "男",
+      "faction": "蜀",
+      "skill": 13408,
+      "skillRevision": 36700,
+      "profileSha256": "13c348774cab5b22eefa2013dfbdcfbc1e98da51f6cbc135c4707acd1370a640",
+      "skillSha256": "48afcde2ff8d489b477f808165ccbca21140bc0dde5ee948f29dc7982a2bf3a7",
+      "sourceDigest": "2b210eaa1052ab5817ed94d304c7541b870a6847e91df1ea1e3bcfb9a54e1d2a",
+      "identity": "versioned",
+      "ruleIds": [
+        134081,
+        134082,
+        134083,
+        134084,
+        400001
+      ],
+      "programDigest": "5af3519b409459a053fb0cd1f8d080ce9149775e7a2bbb97bb345988dbb38ea7"
     }
   ],
   "limitations": [

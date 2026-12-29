@@ -567,3 +567,34 @@ test('the identity ward and winner-only comparison preserve distinct channels an
   assert.deepEqual(shield.record.slice(0,4),['recordChoice','discardLoss','others','any']);
   assert.deepEqual(shield.record[6][0],['shield','recipient',1]);
 });
+
+test('an attack-use history shares one slot with every range and allowance query',async()=>{
+  const {committedEdit,meetsThreshold}=await import('../../engine/atomic/history.ts');
+  const group=emit('msgs-13406-classic'),[slot]=group.input.hero.skills;
+  assert.equal(group.input.hero.skills.length,1);
+  assert.deepEqual(slot.programs.map(p=>p.kind),['library','history']);
+  assert.deepEqual(group.compiled.map(p=>p.id),[134081,134082,134083,134084,400001]);
+  const [normal,fire,thunder,allowance,record]=group.compiled;
+  assert.deepEqual([normal,fire,thunder].map(r=>r.requireAll[1].isCard.name),['杀','火杀','雷杀']);
+  for(const rule of [normal,fire,thunder]){
+    assert.equal(rule.point,'@targetInRange');
+    assert.equal(rule.bindTo.skill.name,slot.key);
+    assert.deepEqual(rule.replace,{fix:{n:1}});
+  }
+  assert.equal(allowance.point,'@cardUsable');
+  assert.deepEqual(allowance.replace,{add:{n:1}});
+  assert.equal(record.scope,'play');
+  assert.equal(record.listen,'commit');
+  assert.equal(record.shape,'slash');
+  assert.deepEqual(committedEdit(record,0),{advance:true,deny:true,bonus:0});
+  assert.deepEqual(committedEdit(record,1),{advance:true,deny:false,bonus:1});
+  assert.deepEqual(committedEdit(record,2),{advance:false,deny:false,bonus:0});
+  const [close]=emit('msgs-2846-classic').compiled;
+  assert.equal(close.listen,'published');
+  assert.deepEqual(close.close,['atClose','hp',['draw',2]]);
+  const flags=[close.key+'/1',close.key+'/2'];
+  assert(meetsThreshold(close,flags,2,4));
+  assert(!meetsThreshold(close,flags,3,4));
+  assert(!meetsThreshold(close,[...flags,close.key],2,4));
+  assert(!meetsThreshold(close,[flags[0],record.key+'/2'],2,4));
+});
