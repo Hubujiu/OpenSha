@@ -1,4 +1,6 @@
-import {legacyAssignments,auditAssignments} from './versions.mjs';
+import {heroCatalog} from '../../content/hero-catalog.ts';
+import {retainedSkills} from '../../content/skill-kinds.ts';
+import {legacyAssignments,auditAssignments,installedSources} from './versions.mjs';
 import {checkCategoryScope} from './category.mjs';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
@@ -69,7 +71,10 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   checkCategoryScope(manifest.inventories,scope);
   for(const [key,value] of Object.entries(scope.source))
     assert.equal(manifest.indexSource[key],key==='url'?new URL(value).href:value,'Unexpected index '+key);
-  const result=auditAssignments({generals,skills:json('skills'),manifest},versions,scope);
+  const snapshot={generals,skills:json('skills'),manifest};
+  const result=auditAssignments(snapshot,versions,scope);
+  const {bindings,...installed}=installedSources(snapshot,heroCatalog,retainedSkills);
+  result.installed=process.argv.includes('--details')?{...installed,bindings}:installed;
   if(process.argv.includes('--details'))console.log(JSON.stringify(result,null,2));
   else console.log(JSON.stringify({...result,sourceOnly:result.sourceOnly.length}));
   console.log('Matched the complete set of '+scope.legacyRoster.pages+' general page IDs in the preserved roster.');

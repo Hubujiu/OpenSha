@@ -132,3 +132,44 @@ export function auditAssignments({generals,skills,manifest},versions,scope){
   result.sourceOnly=[...current.values()].map(s=>s.id);
   return result;
 }
+
+// An installed key may be an old printed name or a page-qualified ID. Both
+// forms must resolve inside the exact owner's current classic rules. This is
+// a source audit only. It cannot justify the semantics of the installed DSL.
+export function installedSources({generals,skills},catalog,retained){
+  const owners=new Map(generals.map(g=>[g.source.pageId,g]));
+  const pins=new Map(retained.map(([key,...meta])=>[key,meta]));
+  assert.equal(owners.size,generals.length,'Ambiguous owner page');
+  assert.equal(pins.size,retained.length,'Ambiguous retained skill');
+  const used=new Set(),versions=new Set(),kinds={},bindings=[];
+  for(const {versionKey,general} of catalog){
+    const match=/^msgs-([1-9]\d*)-classic$/.exec(versionKey);
+    assert(match&&!versions.has(versionKey),'Unknown or duplicate installed version '+versionKey);
+    versions.add(versionKey);
+    const owner=owners.get(Number(match[1]));
+    assert(owner&&owner.name===general.name&&owner.inclusion==='included','Incorrect installed owner '+versionKey);
+    for(const key of general.skills){
+      const prefix=versionKey+'/sk-';
+      const page=key.startsWith(prefix)?Number(key.slice(prefix.length)):null;
+      if(key.includes('/'))assert(Number.isSafeInteger(page)&&page>0&&key===prefix+page,'Foreign installed key '+key);
+      const found=skills.filter(row=>row.generalId===owner.id&&!row.historical&&row.version==='经典'&&
+        (page===null?row.name===key:row.source.pageId===page));
+      assert.equal(found.length,1,'Expected one current source for '+key);
+      const row=found[0];
+      assert(!used.has(row.id)&&!row.derived&&!row.ownerType&&!unavailable(row)&&row.generalName===owner.name&&
+        row.types.length>0&&row.admission==='material-only','Unusable initial source '+key);
+      assert.deepEqual(row.generalSource,owner.source,'Wrong owner revision for '+key);
+      used.add(row.id);
+      const fixed=row.types.filter(t=>t==='锁定技'||t==='觉醒技');
+      assert(fixed.length<=1,'Conflicting retained kinds '+key);
+      const {pageId,revisionId}=row.source;
+      assert.deepEqual(pins.get(key),fixed.length?[pageId,revisionId,fixed[0]]:undefined,'Stale retained kind '+key);
+      pins.delete(key);
+      const kind=row.types.join('+');
+      kinds[kind]=(kinds[kind]??0)+1;
+      bindings.push({versionKey,key,material:row.id,pageId,revisionId,types:row.types,ruleFingerprint:row.ruleFingerprint});
+    }
+  }
+  assert.equal(pins.size,0,'Unknown retained skill');
+  return {versions:versions.size,skills:bindings.length,retained:retained.length,kinds,bindings};
+}

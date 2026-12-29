@@ -773,3 +773,32 @@ test('identical source occurrences retain positions while distinct history label
     ()=>observed++),/duplicate skill template/);
   assert.equal(observed,0);
 });
+
+test('each installed initial skill resolves once to its owner, current mode and printed kind',async()=>{
+  const {installedSources}=await import('./versions.mjs');
+  const {heroCatalog}=await import('../../content/hero-catalog.ts');
+  const {retainedSkills}=await import('../../content/skill-kinds.ts');
+  const load=async name=>JSON.parse(await readFile(new URL('../../content/skill-materials/'+name+'.json',import.meta.url),'utf8'));
+  const [generals,skills]=await Promise.all(['generals','skills'].map(load));
+  const check=(rows=skills,catalog=heroCatalog,pins=retainedSkills)=>
+    installedSources({generals,skills:rows},catalog,pins);
+  const report=check();
+  assert.equal(report.skills,heroCatalog.flatMap(h=>h.general.skills).length);
+  assert.equal(report.retained,retainedSkills.length);
+  assert.deepEqual(report.bindings.filter(b=>[265,2772,17498,4835,4744,2971].includes(b.pageId))
+    .map(b=>[b.pageId,b.revisionId,...b.types]).sort((a,b)=>a[0]-b[0]),[
+    [265,23274,'觉醒技'],[2772,21577,'一般技'],[2971,38852,'一般技'],
+    [4744,10569,'一般技'],[4835,38853,'一般技'],[17498,40677,'一般技']]);
+  const sample=skills.find(r=>r.source.pageId===265);
+  const patch=change=>skills.map(r=>r===sample?{...r,...change}:r);
+  for(const edited of [{historical:'正式服旧版'},{version:'国战'},{generalId:'biligame-msgs:general:999'}])
+    assert.throws(()=>check(patch(edited)),/one current source/);
+  assert.throws(()=>check([...skills,sample]),/one current source/);
+  assert.throws(()=>check(patch({derived:true})),/Unusable/);
+  assert.throws(()=>check(patch({types:['一般技']})),/Stale retained/);
+  assert.throws(()=>check(patch({source:{...sample.source,revisionId:1}})),/Stale retained/);
+  assert.throws(()=>check(skills,heroCatalog,retainedSkills.filter(r=>r[1]!==265)),/Stale retained/);
+  const swapped=heroCatalog.map(h=>h.versionKey!=='msgs-2973-classic'?h:
+    {...h,general:{...h.general,skills:['msgs-2938-classic/sk-2971']}});
+  assert.throws(()=>check(skills,swapped),/Foreign installed/);
+});
