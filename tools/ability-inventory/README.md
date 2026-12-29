@@ -43,3 +43,21 @@ A new unresolved skill, a missing runtime case, or an indirect call at a
 runtime case fails the inventory gate. Dynamic acquisition and name lookups
 remain separate explicit lists. Static closure does not establish semantic
 equivalence, branch coverage, or the safety of arbitrary future content.
+
+## Shape and lookup evidence (schema 4)
+
+Each `shapes[]` item retains field types alongside required and optional
+keys and sorted literal sets. A typed producer has zero-based
+`shapeIndices` into the same kind. `viaSpread` identifies an object which
+inherits its discriminator. When a producer constructs a union, `payloads`
+records its stage arguments, shape index and any direct forwarding calls.
+Every shape needs its own producing expression or typed stage argument.
+A declaration, an unrelated literal, or a bare factory return union cannot
+satisfy that check. This establishes a source site, not runtime reachability.
+
+Laboratory modifiers and the small `actOn` / `sequence` / `askOwner`
+builder grammar are checked against their declarations. Dynamic skill
+queries retain their lexical context, predicate and finite literal callers
+where available. The original `unresolved` lists describe the limits of
+the static pass. Runtime domains and non-queued effects are classified
+separately in the P0 map.

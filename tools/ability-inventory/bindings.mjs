@@ -880,12 +880,15 @@ export function installedBindings(program, root, skills, atomicNames) {
     }
   }
   for (const rule of skills.labRules) {
-    if (!rule.replace) continue;
+    if (!!rule.replace === !!rule.body) throw new Error('Expected one laboratory program or modifier '+rule.id);
     const key = rule.bindTo.skill?.name ?? rule.title;
     if (rule.bindTo.general && !skills.training.some(row =>
       row.name === rule.bindTo.general.name && row.skills.includes(key))) throw new Error('Invalid lab rule ' + rule.id);
     if (!skills.keys.has(key)) throw new Error('Unknown laboratory skill ' + key);
-    installed(key, rule.id, rule.point, new Set(['modifier']), 'standard/lab.ts');
+    const names = new Set();
+    if (rule.replace) names.add('modifier');
+    else operations(rule.body, names);
+    installed(key, rule.id, rule.point, names, 'standard/lab.ts');
   }
   return evidence;
 }

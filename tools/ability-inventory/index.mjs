@@ -7,6 +7,7 @@ import {ts, sourceFiles, sourceFile, sourceKey, relativeSourcePath, makeProgram,
 import {effectUniverse, scanRuntime} from './effects.mjs';
 import {installedBindings} from './bindings.mjs';
 import {collectSkills} from './skills.mjs';
+import {shapeLinks} from './shape-evidence.mjs';
 
 export function inventory(root) {
   const files = sourceFiles(root);
@@ -21,6 +22,7 @@ export function inventory(root) {
   const atomicNames = new Set(capabilities.map(row => row.operation));
   const analysis = scanRuntime(program, root, files, universe, skills.keys, atomicNames, installedBindings(program, root, skills, atomicNames));
   const effects = [...universe.byKind.values()].sort((a, b) => a.kind.localeCompare(b.kind, 'en'));
+  const shapes = effects.flatMap(shapeLinks);
   for (const effect of effects) {
     if (effect.runtimeDispatch.length !== 1 || !effect.runtimeBehavior || !effect.producers.some(row => row.precision === 'typed-effect'))
       throw new Error('Expected a typed producer and one runtime dispatch case for ' + effect.kind);
@@ -48,7 +50,7 @@ export function inventory(root) {
     dynamicSkillPresenceQueries: skills.dynamicQueries,
   };
   return {
-    schemaVersion: 3, generator: 'tools/ability-inventory/index.mjs', typescriptVersion: ts.version,
+    schemaVersion: 4, generator: 'tools/ability-inventory/index.mjs', typescriptVersion: ts.version,
     scope: {
       sourceDirectories: ['engine', 'standard', 'content'],
       effectEnumeration: 'TypeScript checker resolves the complete Effect alias including imported aliases, unions, and intersections; unresolved or nonliteral discriminators fail generation.',
@@ -69,7 +71,9 @@ export function inventory(root) {
     },
     summary: {
       sourceFiles: files.length, effectKinds: effects.length,
-      effectShapes: effects.reduce((sum, row) => sum + row.shapes.length, 0),
+      effectShapes: shapes.length,
+      directShapes: shapes.filter(s => s.direct.length).length,
+      factoryOnlyShapes: shapes.filter(s => !s.direct.length).length,
       atomicCapabilities: capabilities.length, productHeroes: products.length, productInitialSkills: productSkills.length,
       productDslSkills: productSkills.filter(row => row.implementation === 'dsl').length,
       productHybridSkills: productSkills.filter(row => row.implementation === 'hybrid').length,
@@ -129,6 +133,7 @@ export function markdown(report) {
     `| 衍生授予边 / 唯一衍生键 | ${s.derivedGrantEdges} / ${s.derivedKeys} |`,
     `| 原生查询中的未分类候选值（不计为技能） | ${s.unclassifiedRuntimeQueryKeys} |`, `| 已知运行时技能键合计 | ${s.knownSkillKeys} |`,
     `| 具备实际调度分支和类型化生产位置的 Effect | ${s.runtimeDispatchCases} |`,
+    `| 由单一结构的生产点定位 / 由工厂调用参数定位的结构 | ${s.directShapes} / ${s.factoryOnlyShapes} |`,
     `| 含已安装规则 / 返回值查询 / 已定位回调的技能键 | ${s.skillsWithInstalledRules} / ${s.skillsWithQueryReturns} / ${s.skillsWithResolvedCallbacks} |`,
     `| 未定位类型化分派引用的 Effect | ${s.unresolvedEffectDispatch} |`,
     `| 没有静态可达 Effect 构造的技能键 | ${s.skillsWithoutStaticEffects} |`,

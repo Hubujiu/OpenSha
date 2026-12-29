@@ -1,3 +1,4 @@
+import {producerShapes, factoryUses} from './shape-evidence.mjs';
 import {atomicMethods} from './atomic-methods.mjs';
 import {queuedMethods} from './queued-methods.mjs';
 import {ts, visit, location, sourceFile, sourceKey, literalStrings, enclosingFunction} from './ast.mjs';
@@ -183,11 +184,15 @@ export function scanRuntime(program, root, files, universe, skillKeys, atomicNam
     }
   }
   const scheduled = queuedMethods(program,root,files,universe);
-  function producer(node, kinds, typed, viaAtomic, viaHost) {
+  function producer(node, kinds, typed, viaAtomic, viaHost, viaSpread = false) {
     producerNodes.set(node, {kinds, typed});
     for (const kind of kinds) {
       const at = location(root, node);
-      byKind.get(kind).producers.push({...at, function: enclosingFunction(node), precision: typed ? 'typed-effect' : 'kind-literal-candidate', ...(viaAtomic ? {viaAtomic} : {}), ...(viaHost ? {viaHost} : {})});
+      const ids = typed ? producerShapes(universe,kind,node) : [];
+      const payloads = factoryUses(universe,root,callSites,node,kind,ids);
+      byKind.get(kind).producers.push({...at, function: enclosingFunction(node), precision: typed ? 'typed-effect' : 'kind-literal-candidate',
+        ...(typed ? {shapeIndices:ids} : {}), ...(payloads ? {payloads} : {}), ...(viaSpread ? {viaSpread} : {}),
+        ...(viaAtomic ? {viaAtomic} : {}), ...(viaHost ? {viaHost} : {})});
       if (['engine/atomic/actions.ts','engine/atomic/events.ts'].includes(at.file)) {
         for (let parent = node.parent; parent && !fnLike(parent); parent = parent.parent) {
           if (!ts.isCaseClause(parent) || !ts.isStringLiteralLike(parent.expression)) continue;
@@ -229,6 +234,16 @@ export function scanRuntime(program, root, files, universe, skillKeys, atomicNam
         const typed = assignable(checker.getTypeAtLocation(node)) || Boolean(context && assignable(context));
         if (typed && !kinds.length) unresolved.push({...location(root, key), kind: 'dynamic-effect-discriminator', function: enclosingFunction(node)});
         producer(node, kinds, typed);
+      } else if (node.properties.some(ts.isSpreadAssignment)) {
+        // A resumed step frequently retains kind via {...step, stage:...}.
+        // Inspect the resulting object, not the spread operand or its
+        // contextual union, to avoid promoting unrelated partial payloads.
+        const value = checker.getTypeAtLocation(node), tag = value.getProperty('kind');
+        if (tag && assignable(value)) {
+          const kinds = literalStrings(checker.getTypeOfSymbolAtLocation(tag,node)).filter(k => byKind.has(k));
+          if (!kinds.length) unresolved.push({...location(root,node), kind:'dynamic-effect-discriminator', function:enclosingFunction(node)});
+          else producer(node,kinds,true,undefined,undefined,true);
+        }
       }
     }
     if (ts.isCallExpression(node)) {

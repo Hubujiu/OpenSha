@@ -4,7 +4,9 @@ import assert from 'node:assert/strict';
 import {mkdtempSync, writeFileSync, rmSync, mkdirSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join, dirname, win32} from 'node:path';
-import {ts, makeProgram, sourceFile, sourceKey, relativeSourcePath, staticValue, variable} from './ast.mjs';
+import {ts, makeProgram, sourceFile, sourceKey, relativeSourcePath, staticValue, variable, visit} from './ast.mjs';
+import {labProgram, literalCallers} from './skills.mjs';
+import {shapeLinks} from './shape-evidence.mjs';
 import {effectUniverse, scanRuntime} from './effects.mjs';
 import {scanHosts} from './atomic-hosts.mjs';
 import {assertSnapshot} from './index.mjs';
@@ -882,5 +884,75 @@ test('an internal host factory cannot alias a distinct kind, an arbitrary Effect
   },(root,paths)=>{
     const program=makeProgram(paths);
     assert.throws(()=>scanHosts(program,root,paths,effectUniverse(program,root),new Set(['draw'])),expected);
+  });
+});
+
+test('stage payloads survive direct wrappers and spread steps but cannot cover an absent sibling', () => {
+  fixture({
+    'model.ts': `type Part = {stage:"ask";cue:string} | {stage:"pay";price:number} | {stage:"done"};
+      export type Effect = {kind:"step";seat:number} & Part;
+      const wrap = (part:Part):Effect => ({kind:"step",seat:0,...part});
+      const option = (arg:Part) => [wrap(arg)];
+      const begin = option({stage:"ask",cue:"ok"});
+      function resumed(x:Effect):Effect {return {...x,stage:"pay",price:1}}
+      const finish = wrap({stage:"done"});
+      function other(x:{kind:"step";seat:string}) {return {...x,stage:"pay",price:1}} `,
+  }, (root, paths) => {
+    const program=makeProgram(paths), universe=effectUniverse(program,root,'model.ts');
+    scanRuntime(program,root,paths,universe,new Set(),new Set());
+    const row=universe.byKind.get('step'), links=shapeLinks(row);
+    const id=stage=>row.shapes.findIndex(s=>s.literalFields.stage.includes(stage));
+    assert.equal(row.shapes[id('pay')].fieldTypes.price,'number');
+    assert.equal(links[id('pay')].direct.length,1);
+    assert(row.producers[links[id('pay')].direct[0]].viaSpread);
+    const [site,payload]=links[id('ask')].factory[0];
+    assert.equal(row.producers[site].payloads[payload].forwarded[0].function,'option');
+    const wrong=structuredClone(row);
+    wrong.producers[site].payloads[payload].stage='done';
+    assert.throws(()=>shapeLinks(wrong),/Unbound factory payload/);
+    row.producers[site].payloads.splice(payload,1);
+    assert.throws(()=>shapeLinks(row),/Missing shape-specific producer/);
+  });
+});
+
+test('lab builders are checked by declaration and include the complete branch body', () => {
+  fixture({
+    'engine/ruleset/pack.ts': `export const actOn=(x:unknown)=>x,askOwner=(x:unknown)=>x;
+      export function sequence(...steps:unknown[]){return steps}`,
+    'lab.ts': `import {actOn as step,askOwner,sequence} from "./engine/ruleset/pack.ts";
+      const body=askOwner(sequence(step("announce"),step({draw:{who:"actor",n:1}})));
+      const actOn=(x:string)=>x, fake=actOn("announce");`,
+  }, (root,paths)=>{
+    const program=makeProgram(paths),checker=program.getTypeChecker(),file=sourceFile(program,'lab.ts',root);
+    const read=name=>labProgram(checker,root,variable(file,name).initializer);
+    assert.deepEqual(read('body'),{ask:{yes:{seq:{first:{act:{effect:'announce'}},
+      rest:{act:{effect:{draw:{who:'actor',n:1}}}}}},no:'skip'}});
+    assert.throws(()=>read('fake'),/Unresolved lab builder/);
+  });
+});
+
+test('skill arguments follow the resolved helper and exclude same-spelling commands', () => {
+  fixture({'helper.ts':`
+    function has(x:string){return !!x}
+    function eligible(name:string){return has(name)}
+    function resolve(e:{name:"醒"|"内部分支"}){
+      const {name}=e;
+      switch(e.name){case "内部分支":return false;case "醒":return eligible(name)}
+    }
+    function unrelated(){const eligible=(n:string)=>!!n;return eligible("同名函数")}
+    function open(x:string){return has(x)}
+    function external(x:string){return open(x)}
+  `},(root,paths)=>{
+    const program=makeProgram(paths), checker=program.getTypeChecker();
+    const file=sourceFile(program,'helper.ts',root),calls=new Map(),uses=[];
+    visit(file,node=>{
+      if(!ts.isCallExpression(node))return;
+      const fn=checker.getResolvedSignature(node)?.declaration;
+      if(!calls.has(fn))calls.set(fn,[]);
+      calls.get(fn).push(node);
+      if(node.expression.getText()==='has')uses.push(node.arguments[0]);
+    });
+    assert.deepEqual(literalCallers(checker,uses[0],calls,root).flatMap(s=>s.keys),['醒']);
+    assert.equal(literalCallers(checker,uses[1],calls,root),undefined);
   });
 });
