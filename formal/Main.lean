@@ -182,6 +182,15 @@ def failsAt (r : Transcript) (i : Option Nat) : Bool :=
   | .error msg, some k => msg.startsWith s!"rejected after revision {k},"
   | _, _ => false
 
+/-- A reserve refusal must follow a fully verified prefix. A decode error, an
+    incomplete game or a failure in another ledger is not a reserve refusal. -/
+def reserveFailsAt (r : Transcript) (i : Option Nat) : Bool := Id.run do
+  let some e := r.moves.getLast? | return false
+  let .ok s := validate { r with moves := r.moves.dropLast } false | return false
+  let .error msg := validate r false | return false
+  return msg == "invalid reserve choice or history" && i == some s.revision &&
+    !Reserve.step s e.next e.action
+
 /-- Check positive frames before testing omission of each required field.
 A whole-frame decode failure cannot count as a successful negative control. -/
 def checkFrameFields (path : System.FilePath) : IO Unit := do
@@ -203,6 +212,7 @@ def main (args : List String) : IO UInt32 := do
   try
     match args with
     | ["negative","identity"] => negative failsAt
+    | ["negative","reserve"] => negative reserveFailsAt
     | ["negative","contest"] => negative (fun r i => i.isNone && !Contest.Replay.verify r true)
     | ["negative","laboratory"] => negative (fun r i => i.isNone && !Laboratory.verify r)
     | ["generate",path] => IO.FS.writeFile path exported

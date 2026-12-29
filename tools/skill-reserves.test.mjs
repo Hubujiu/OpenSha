@@ -34,7 +34,7 @@ test("typed private and public deposits must recompile to their exact installed 
   }
   for(const mutate of [
     a=>a[0].key=a[2].key,a=>a[1].id=a[0].id,a=>a[0].put[2]="public",a=>a[0].select.push("equipment"),
-    a=>a[0].when[0]="any",a=>a[0].consume[1]="keep",a=>a[0].cues[1]=a[0].cues[0],a=>a[1].less[2]=0,
+    a=>a[0].when[0]="any",a=>a[0].consume[1]="keep",a=>a[0].cues[1]=a[0].cues[0],a=>a[1].less[2]=0,a=>a[1].less[3]="turn",a=>a[1].less.pop(),
     a=>a[1].more[3]=-1,a=>a[1].more[1]="owned",a=>a[1].more[5]="other",a=>a[2].inspect[0]="public",
     a=>a[2].choice[2]="forced",a=>a[2].prevent[3]="forever",a=>a[2].prevent[4]="",a=>a[3].put[2]="private",
     a=>a[3].put[4]="red",a=>a[3].when[0]="damage",a=>a[3].close[2]="holder",a=>a[3].claim[0]="takeAll",
@@ -59,8 +59,18 @@ test("ranks include the owner in comparisons, preserve all ties and skip dead se
 
 test("a staged hand price is silent until paid and never includes equipment",()=>{
   const a=reservePrograms.find(x=>x.trigger==="afterDamage");
-  assert.deepEqual(balance(a,1,10,0),{draw:4,min:0});
-  assert.equal(balance(a,5,10,5),undefined);
+  assert.equal(a.less[3],"batch");
+  const total=compileReserves([{...a,less:["drawTo","sourceHand",5,"total"]}])[0];
+  assert.deepEqual(balance(a,1,10,0,0),{draw:4,min:0});
+  assert.equal(balance(a,5,10,5,0),undefined);
+  for(let n=0;n<=16;n++)for(let source=0;source<=16;source++){
+    assert.deepEqual(balance(a,n,source,n,0),balance(total,n,source,n,1));
+    assert.equal(balance(a,n,source,n,1)?.draw??0,Math.max(0,Math.min(5,source-n)));
+    assert.equal(balance(a,n,source,n,1)?.min??0,balance(a,n,source,n,0)?.min??0);
+  }
+  assert.deepEqual(balance(a,1,10,0),{draw:5,min:0});
+  assert.deepEqual(balance(a,5,10,5),{draw:5,min:0});
+  assert.deepEqual(balance(a,4,8,0),{draw:4,min:0});
   assert.equal(balance(a,4,3,3),undefined);
   assert.deepEqual(balance(a,4,3,4),{draw:0,min:4});
   const m=thirdAt(a.versionKey,1,110);

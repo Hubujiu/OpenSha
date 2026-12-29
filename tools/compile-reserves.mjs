@@ -17,7 +17,7 @@ function emit(a){
   const fields=[a.id,a.versionKey,a.key,a.trigger,
     a.consume?.[3]??a.more?.[6]??a.give?.at(-1)??0,a.less?.[2]??a.onDeath?.[2]??0,a.more?.[3]??a.delayed?.[4]??0,
     suit(a.inspect?.[2]??a.put?.[4]),suit(a.prevent?.[2]),a.prevent?.[4]??"",
-    a.select?.[1]==="max",a.select?.[2]==="other",a.cues];
+    a.select?.[1]==="max",a.select?.[2]==="other",a.cues,a.less?.[3]==="batch"];
   return "⟨"+fields.map(encode).join(",")+"⟩";
 }
 const path="formal/OpenSha/ReserveBook.lean";

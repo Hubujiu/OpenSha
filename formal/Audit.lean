@@ -514,6 +514,10 @@ run_cmd do
 #print axioms OpenSha.RecordReplay.no_lost_point
 #print axioms OpenSha.EventProgram.installed_allocations
 #print axioms OpenSha.RecordReplay.option_count
+#print axioms OpenSha.Reserve.bounded_refill
+#print axioms OpenSha.Reserve.gain_limit
+#print axioms OpenSha.Reserve.gain_no_overdraw
+#print axioms OpenSha.Reserve.price_independent
 #print axioms OpenSha.RecordReplay.option_membership
 #print axioms OpenSha.RecordReplay.given_once
 #print axioms OpenSha.RecordReplay.menu_authority

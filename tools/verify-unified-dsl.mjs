@@ -875,7 +875,9 @@ for(const [seed,n] of [[1,5],[1,6],[1,37],[1,69],[1,70],[9,10],[9,27]]){
 for(const a of reservePrograms){
   if(a.trigger==="afterDamage")for(const held of [0,1,2,3,4,5,6,7,12,162])
     for(const source of [0,1,2,3,4,5,6,7,12,162])for(const payable of [...new Set([0,1,2,3,4,5,6,7,12,162,held])])
-      add({domain:"balanceHands",id:a.id,held,source,payable},()=>balance(a,held,source,payable)??null);
+      for(const edition of [0,1])
+        add({domain:edition?"balanceBatch":"balanceHands",id:a.id,held,source,payable},
+          ()=>balance(a,held,source,payable,edition)??null);
   if(a.trigger==="beforeHit")for(const flags of [[],["other"],[a.prevent[4]+"0"],[a.prevent[4]+"4",a.prevent[4]+"2"]])
     for(let seat=0;seat<5;seat++)for(let suit=0;suit<4;suit++)
       add({domain:"suitException",flags,seat,suit},()=>suitExempt(flags,seat,suit));

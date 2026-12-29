@@ -4,12 +4,12 @@ import OpenSha.ReserveSpec
 namespace OpenSha.Reserve
 
 def book : List Plan := [
-  ⟨1300001,"msgs-3998-classic","msgs-3998-classic/sk-3999","closing",1,0,0,4,4,"",false,false,["set","cancel"]⟩,
-  ⟨1300002,"msgs-3998-classic","msgs-3998-classic/sk-4000","afterDamage",1,5,1,4,4,"",false,false,["draw","retaliate"]⟩,
-  ⟨1300003,"msgs-3776-classic","msgs-3776-classic/sk-3777","beforeHit",0,0,0,1,1,"andong/",false,false,["inspect","prevent"]⟩,
-  ⟨1300004,"msgs-3776-classic","msgs-3776-classic/sk-3778","playStart",0,0,0,1,4,"",false,false,["post","claim","recover"]⟩,
-  ⟨1300005,"msgs-3101-classic","msgs-3101-classic/sk-3102","targeted",1,0,0,4,4,"",false,false,["base"]⟩,
-  ⟨1300006,"msgs-3101-classic","msgs-3101-classic/sk-3103","alternate",1,4,4,4,4,"",true,true,["yang","reward","yin","retain"]⟩
+  ⟨1300001,"msgs-3998-classic","msgs-3998-classic/sk-3999","closing",1,0,0,4,4,"",false,false,["set","cancel"],false⟩,
+  ⟨1300002,"msgs-3998-classic","msgs-3998-classic/sk-4000","afterDamage",1,5,1,4,4,"",false,false,["draw","retaliate"],true⟩,
+  ⟨1300003,"msgs-3776-classic","msgs-3776-classic/sk-3777","beforeHit",0,0,0,1,1,"andong/",false,false,["inspect","prevent"],false⟩,
+  ⟨1300004,"msgs-3776-classic","msgs-3776-classic/sk-3778","playStart",0,0,0,1,4,"",false,false,["post","claim","recover"],false⟩,
+  ⟨1300005,"msgs-3101-classic","msgs-3101-classic/sk-3102","targeted",1,0,0,4,4,"",false,false,["base"],false⟩,
+  ⟨1300006,"msgs-3101-classic","msgs-3101-classic/sk-3103","alternate",1,4,4,4,4,"",true,true,["yang","reward","yin","retain"],false⟩
 ]
 
 theorem unique_id : (book.map Plan.id).Nodup := by decide

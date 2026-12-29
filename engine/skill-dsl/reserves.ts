@@ -8,7 +8,7 @@ export type Named=Base&Readonly<{
   when:readonly ["otherTurn","committed","recordedName"];consume:readonly ["discard","cancelTargets","draw",number];
   priority:string;cues:readonly [string,string]}>;
 export type Balance=Base&Readonly<{
-  trigger:"afterDamage";compare:readonly ["hand","livingSource"];less:readonly ["drawTo","sourceHand",number];
+  trigger:"afterDamage";compare:readonly ["hand","livingSource"];less:readonly ["drawTo","sourceHand",number,"total"|"batch"];
   more:readonly ["discardAtLeast","hand","sourceHand",number,"damage","source",number];cues:readonly [string,string]}>;
 export type Prevention=Base&Readonly<{
   trigger:"beforeHit";choice:readonly ["source","other","optIn"];inspect:readonly ["privateHand","takeAll",Suit,"resume"];
@@ -58,7 +58,9 @@ export function compileReserves(input:unknown):readonly ReserveProgram[]{
         text(p.priority,32);cues(p.cues,2);break;
       case "afterDamage":{
         object(row,"compare cues id key less more title trigger versionKey");
-        tuple(p.compare,"hand","livingSource");integer(tuple(p.less,"drawTo","sourceHand",null)[2],1,16);
+        tuple(p.compare,"hand","livingSource");
+        const less=tuple(p.less,"drawTo","sourceHand",null,null);
+        integer(less[2],1,16);ok(less[3]==="batch"||less[3]==="total");
         const more=tuple(p.more,"discardAtLeast","hand","sourceHand",null,"damage","source",null);
         integer(more[3],1,8);integer(more[6],1,8);cues(p.cues,2);break;
       }

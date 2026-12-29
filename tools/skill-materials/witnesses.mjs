@@ -104,6 +104,7 @@ export function installedWitnesses(report,catalog){
     return programs[0].executable;
   };
   const cost=byPage(2476),refund=byPage(13704);
+  assert.equal(balance(byPage(4000),4,8,4,0)?.draw,1);
   assert.equal(injury(prefix(null,'郭嘉',1,166)).actual,false);
   assert.equal(mandatory(prefix('msgs-3664-classic','杨阜',0,47)).actual,true);
   const legal=[injury(currentPrefix(25)),participants(),mandatory(currentPrefix(18))];

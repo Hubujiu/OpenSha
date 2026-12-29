@@ -6,7 +6,7 @@ export const skillReserves=[
     when:["otherTurn","committed","recordedName"],consume:["discard","cancelTargets","draw",1],
     priority:"杀",cues:["set","cancel"]},
   {id:1300002,key:"msgs-3998-classic/sk-4000",versionKey:"msgs-3998-classic",title:"贲育",
-    trigger:"afterDamage",compare:["hand","livingSource"],less:["drawTo","sourceHand",5],
+    trigger:"afterDamage",compare:["hand","livingSource"],less:["drawTo","sourceHand",5,"batch"],
     more:["discardAtLeast","hand","sourceHand",1,"damage","source",1],cues:["draw","retaliate"]},
   {id:1300003,key:"msgs-3776-classic/sk-3777",versionKey:"msgs-3776-classic",title:"安东",
     trigger:"beforeHit",choice:["source","other","optIn"],inspect:["privateHand","takeAll","♥","resume"],

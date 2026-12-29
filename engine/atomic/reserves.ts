@@ -1,3 +1,4 @@
+import {ruleEdition} from "../../content/identity-pool.ts";
 import {deliverOwned} from "./materials.ts";
 import {announceSkill,applyDraw,applyFlag,debitOwned} from "./apply.ts";
 import {atom} from "./commands.ts";
@@ -125,7 +126,7 @@ function paymentPlan(g:Game,p:Player,a:Balance){
   if(!ready(g,p,a)||e?.kind!=="afterDamage"||e.reaction||e.reserveDone||e.actor!==p.seat||
     e.amount<=0||e.source==null||g.players[e.source]?.life!=="alive")return;
   const cards=p.hand.filter(id=>canTake(g,p.seat,p.seat,false,id));
-  const b=balance(a,p.hand.length,g.players[e.source].hand.length,cards.length);
+  const b=balance(a,p.hand.length,g.players[e.source].hand.length,cards.length,ruleEdition(g.scenario));
   if(b)return {...b,cards:b.draw?[]:cards,source:e.source};
 }
 export function offerBalance(g:Game){

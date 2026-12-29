@@ -181,6 +181,67 @@ function play(table,inputs,exercise=false){
   }
   return trace;
 }
+// Complete both editions with the same human decisions through the
+// changed window. The two random continuations can then diverge.
+function pair(pages){
+  const spec=unifiedIdentity(pages.map(n=>'msgs-'+n+'-classic'));
+  return [heroScenarioById(spec.id.replace('pool-3-','pool-2-')),spec];
+}
+function trial(table,seed,choose,check){
+  let m=newMatch(table,seed);
+  const trace={initial:project(m.state),moves:[]};
+  while(m.state.prompt){
+    const g=m.state,view=perspective(g,g.prompt.actor);
+    assert(g.revision<3000);
+    const a=choose(g,view)??chooseBotAction(view);
+    const before=project(g);
+    m=submit(m,a);
+    const move={action:command(a),next:project(m.state)};
+    certify(before,move.next,move.action);
+    if(check(g,view,a,before,move,trace)){
+      const text=encode(m);
+      m=restore(table,text);
+      assert.equal(encode(m),text);
+      assert.deepEqual(project(m.state),move.next);
+    }
+    trace.moves.push(move);
+  }
+  assert(m.state.result);
+  return trace;
+}
+function modified(trace,before,move,label,revision=before.revision){
+  assert.throws(()=>certify(before,move.next,move.action),/rejected/);
+  reserveControls.push({label,revision,record:{initial:trace.initial,moves:[...trace.moves,move]}});
+}
+const reserveControls=[];
+function refillTrials(){
+  const checked=[];
+  const logs=pair([3998,351,228,2047,1536]).map((table,edition)=>trial(table,18,
+    (g,v)=>g.revision===51?v.actions[0]:null,(g,v,a,s,move,trace)=>{
+      if(g.revision!==51)return;
+      const q=g.prompt,h=g.stack.at(-1);
+      assert.equal(q.title,'贲育 · 补牌');
+      assert.equal(h.kind,'afterDamage');
+      assert.deepEqual([g.players[q.actor].hand.length,g.players[h.source].hand.length],[1,9]);
+      const cards=g.drawPile.slice(-4-edition).reverse();
+      const draws=move.next.transfers.filter(m=>m.src===0&&m.dst===3+4*q.actor);
+      assert.deepEqual(draws.map(m=>m.id),cards);
+      assert.equal(cards.length,4+edition);
+      modified(trace,s,{...move,action:command(v.actions.at(-1))},'refill-pass-'+edition);
+      if(edition===1){
+        const old=checked[0];
+        assert.deepEqual(old.before.people,s.people);
+        const next={...old.next,ruleEdition:1,evidenceVersion:2,pointOffer:[]};
+        checkFrame(next);
+        modified(trace,s,{...move,next},'old-hand-cap');
+      }
+      checked.push({before:s,next:move.next});
+      return true;
+    }));
+  assert.equal(checked.length,2);
+  return logs;
+}
+
 const historical=play(old,archived.moves),latest=play(current),multi=play(current,null,true);
 assert.equal(previous.digest('hex'),'9f9e09f0a5108693118704da40f041bfc71725eaf55d377313a53cb8d766a657');
 assert.throws(()=>legacyFrame(latest.initial),/archived codec/);
@@ -198,27 +259,33 @@ for(const [initial,patch] of [
   bad.push({frame,label:'edition-'+bad.length});
 }
 assert.equal(controls.length,6);
-const stats={archived:historical.moves.length,current:latest.moves.length,multi:multi.moves.length,
-  changes:controls.length,wire:bad.length,mutations:mutations.length};
+const refills=refillTrials();
+assert.equal(reserveControls.length,3);
+const matches=[historical,latest,multi,...refills];
+const stats={refills:refills.map(t=>t.moves.length),archived:historical.moves.length,current:latest.moves.length,multi:multi.moves.length,
+  reserveControls:reserveControls.length,changes:controls.length,wire:bad.length,mutations:mutations.length};
 if(process.argv.includes('--proof')){
   const dir=resolve('.nsh/verify/rule-editions');
   mkdirSync(dir,{recursive:true});
   const run=(args,input)=>{
     const exe=resolve('formal/.lake/build/bin/rules'+(process.platform==='win32'?'.exe':''));
     const p=spawnSync(exe,args,{input,encoding:'utf8',windowsHide:true});
-    if(p.error)throw p.error;
+    if(p.error)throw Error(p.stderr||p.error.message);
     assert.equal(p.status,0,p.stderr);
     return p.stdout.trim();
   };
   const lines=xs=>xs.map(x=>JSON.stringify(x)+'\n').join('');
   const path=resolve(dir,'complete.ndjson');
-  writeFileSync(path,lines([historical,latest,multi]));
-  assert.equal(run(['verify',path]),'Lean accepted 3 complete matches, '+(stats.archived+stats.current+stats.multi)+' submitted moves.');
+  writeFileSync(path,lines(matches));
+  assert.equal(run(['verify',path]),'Lean accepted '+matches.length+' complete matches, '+matches.reduce((n,t)=>n+t.moves.length,0)+' submitted moves.');
   assert.equal(run(['negative','identity'],lines(controls)),'rejected '+controls.length);
   const frames=resolve(dir,'wire.json');
   writeFileSync(frames,JSON.stringify({complete:[historical.initial,latest.initial],missing:bad}));
   assert.equal(run(['frame-fields',frames]),'checked 2 frames and rejected '+bad.length+' missing fields');
+  writeFileSync(resolve(dir,'mutations.ndjson'),lines(mutations));
   assert.equal(run(['negative','identity'],lines(mutations)),'rejected '+mutations.length);
-  stats.lean=3;
+  writeFileSync(resolve(dir,'reserve.ndjson'),lines(reserveControls));
+  assert.equal(run(['negative','reserve'],lines(reserveControls)),'rejected '+reserveControls.length);
+  stats.lean=matches.length;
 }
 console.log('RULE_EDITIONS '+JSON.stringify(stats));

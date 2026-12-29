@@ -21,8 +21,11 @@ export const postSuit=(version:string|undefined,suit:number)=>{
   return !!a&&suitIndex(a.put[4])===suit;
 };
 
-export function balance(a:Balance,held:number,source:number,payable:number){
-  const deficit=Math.max(0,Math.min(a.less[2],source)-held),price=source+a.more[3];
+export function balance(a:Balance,held:number,source:number,payable:number,edition:0|1=1){
+  // A batch cap limits only this gain. Older tables cap the final hand.
+  const limit=a.less[2],price=source+a.more[3];
+  const deficit=edition===1&&a.less[3]==="batch"?
+    Math.min(limit,Math.max(0,source-held)):Math.max(0,Math.min(limit,source)-held);
   return deficit?{draw:deficit,min:0}:held>=price&&payable>=price?{draw:0,min:price}:undefined;
 }
 // An excluded owner still participates in the comparison. Eligibility is

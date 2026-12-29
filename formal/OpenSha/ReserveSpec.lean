@@ -16,6 +16,7 @@ structure Plan where
   greatest : Bool
   other : Bool
   cues : List String
+  batch : Bool
   deriving Repr, DecidableEq
 
 def remember (recorded : List Nat) (name : Nat) :=
@@ -52,6 +53,31 @@ theorem bounded_refill {cap gap held source payable : Nat}
   split
   · simp; omega
   · split <;> simp_all
+
+/-- Reduce either scope of the limit to a bound on the resulting hand. -/
+def boundedQuote (batch : Bool) (cap gap held source payable : Nat) :=
+  quote (if batch then held+cap else cap) gap held source payable
+
+theorem gain_limit (cap gap held source payable : Nat) :
+    (boundedQuote true cap gap held source payable).1 = min cap (source - held) := by
+  unfold boundedQuote quote
+  simp only [if_true]
+  split
+  · simp only
+    omega
+  · split <;> simp only <;> omega
+
+theorem gain_no_overdraw (cap gap held source payable : Nat) :
+    (boundedQuote true cap gap held source payable).1 ≤ cap ∧
+    (boundedQuote true cap gap held source payable).1 ≤ source - held := by
+  rw [gain_limit]
+  omega
+
+theorem price_independent (cap gap held source payable : Nat) :
+    (boundedQuote true cap gap held source payable).2 =
+      (boundedQuote false cap gap held source payable).2 := by
+  simp only [boundedQuote,quote,if_true,Bool.false_eq_true,if_false]
+  (repeat' split) <;> simp_all <;> omega
 
 def preview (owner viewer : Nat) (agreed : Bool) := agreed && owner == viewer
 theorem private_iff (owner viewer agreed) :
