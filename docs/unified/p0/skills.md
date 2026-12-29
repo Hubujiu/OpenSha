@@ -285,7 +285,7 @@
 | 钟会 · 排异 | `msgs-263-classic/sk-273` | 自立后出牌阶段限一次。移一权令目标摸二，结算后其手牌更多则伤害一点 | 次数与期限、选择实体牌、专属牌堆、支付与复验、选择角色、摸牌、造成伤害 | 1000004 | field、damage、draw、flag、logSkill | 产品衍生 |
 | 毌丘俭 · 清侧 | `msgs-3120-classic/sk-3123` | 鸿举后出牌阶段。选一荣与场上一件装备或判定区牌，支付并弃置 | 选择实体牌、选择角色、专属牌堆、支付与复验、弃置实体牌 | 1000006 | field、logSkill | 产品衍生 |
 | 陆抗 · 集智 | `集智` | 决堰宝物收益下使用锦囊。可摸一，若为基本牌可弃置并增加本回合手牌上限 | 持有者确认、摸牌、弃置实体牌、手牌上限与豁免 | — | discard、flag、insight、slots.集智 | 追加能力 |
-| 姜维 · 观星 | `观星` | 志继后准备及结束阶段。按存活人数私看重排，准备阶段全置底可在结束阶段再发动 | 持有者确认、私看、牌堆顶底操作、本回合标记 | — | legacy.观星、skill、stars | 追加能力 |
+| 姜维 · 观星 | `观星` | 志继后准备及结束阶段。按存活人数私看重排，准备阶段全置底可在结束阶段再发动 | 持有者确认、私看、牌堆顶底操作、本回合标记 | — | flag、legacy.观星、skill、stars | 追加能力 |
 | 孙策 · 英姿 | `英姿` | 魂姿后摸牌和弃牌。固定多摸一，手牌上限以体力上限为基数 | 摸牌数修正、手牌上限与豁免 | — | discard、phase | 追加能力 |
 | 孙策 · 英魂 | `英魂` | 魂姿觉醒当次及后续准备阶段。受伤时可选另一角色，按已损体力决定多摸弃一或摸一多弃 | 选择角色、多选项或代答、摸牌、弃置实体牌 | — | ability.强制弃牌、ability.英魂、discard、draw | 追加能力 |
 | 刘禅 · 激将 | `激将` | 若愚后需杀或其他蜀角色回合外出杀。继承求杀流程，蜀角色还可令主公摸一，援军标记限次 | 征求代打、发起用牌、响应窗口、次数与期限、摸牌 | 100015 | assist、draw、flag、helped、legacy.激将、request、resolveReply、selectSkill | 追加能力 |
@@ -305,11 +305,10 @@
 | --- | --- | --- |
 | `兵略` | discard、flag | 飞军先弃牌并计次，随后才检查兵略。 |
 | `再起` | draw | 拒绝替换时进入正常摸牌分支。 |
-| `制衡` | draw、endurance、flag、payment | 这里的构造点来自极略调用制衡。孙权的同类支付和摸牌另由主动程序处理。 |
+| `制衡` | draw、endurance、payment | 这里的构造点来自极略调用制衡。孙权的同类支付和摸牌另由主动程序处理。 |
 | `双雄` | draw | 拒绝替换时进入正常摸牌分支。 |
 | `奇制` | payment | 进趋根据奇制次数补足差额或要求支付。 |
-| `奇袭` | damage、logSkill、strategy | 摧克的内部状态也叫奇袭。甘宁只用查询转换牌面。 |
-| `完杀` | endurance、flag | 神司马懿的极略支付和解除流程。贾诩的完杀只参与救援许可检查。 |
+| `完杀` | endurance | 神司马懿的极略支付和解除流程。贾诩的完杀只参与救援许可检查。 |
 | `巧变` | ability、launch、provision | 阶段入口还处理神速和橘。巧变不执行其中的虚拟杀或橘结算。 |
 | `巨象` | draw | 南蛮收尾中摸牌属于酋首。 |
 | `放逐` | endurance | 极略选用同名子能力时还需支付忍。 |
@@ -322,7 +321,7 @@
 | `酋首` | gain | 南蛮收尾中获得剩余材料属于巨象。 |
 | `集智` | endurance | 极略选用同名子能力时还需支付忍。 |
 | `鞬出` | flag | 共用移牌选项只在奇制分支记录次数。 |
-| `鬼才` | endurance、flag、logSkill | 极略的改判与其他子能力共用决定函数。鬼才程序独立处理牌区和改判。 |
+| `鬼才` | endurance | 极略的改判与其他子能力共用决定函数。鬼才程序独立处理牌区和改判。 |
 | `鬼道` | endurance | 同一改判窗口还可以进入极略。 |
 
 ## 没有直接构造 Effect 的技能
@@ -337,23 +336,24 @@
 | 谋马超·马术 | modifier | 有向距离 | [core.ts#L158](../../../engine/ruleset/core.ts#L158) |
 | 公孙瓒·义从 | modifier | 有向距离 | [core.ts#L158](../../../engine/ruleset/core.ts#L158) |
 | 袁绍·乱击 | #materials | 两张同花色手牌组合 | [rules.ts#L363](../../../engine/rules.ts#L363) |
-| 甄姬·倾国 | viewAs | 牌面与响应材料 | [masks.ts#L93](../../../engine/abilities/masks.ts#L93)、[queries.ts#L22](../../../engine/atomic/queries.ts#L22) |
+| 甄姬·倾国 | viewAs | 牌面与响应材料 | [queries.ts#L22](../../../engine/atomic/queries.ts#L22) |
 | 吕蒙·克己 | skipPhase | 弃牌阶段跳过判据 | [queries.ts#L22](../../../engine/atomic/queries.ts#L22) |
 | 卧龙诸葛亮·八阵 | #item | 虚拟防具查询 | [rules.ts#L85](../../../engine/rules.ts#L85) |
-| 张飞·咆哮 | modifier | 出杀次数 | [masks.ts#L96](../../../engine/abilities/masks.ts#L96)、[core.ts#L158](../../../engine/ruleset/core.ts#L158) |
+| 张飞·咆哮 | modifier | 出杀次数 | [core.ts#L158](../../../engine/ruleset/core.ts#L158) |
 | 大乔·国色 | viewAs | 牌面与响应材料 | [queries.ts#L22](../../../engine/atomic/queries.ts#L22) |
 | 黄月英·奇才 | unlimitedRange | 锦囊距离豁免 | [queries.ts#L22](../../../engine/atomic/queries.ts#L22) |
+| 甘宁·奇袭 | viewAs | 牌面与响应材料 | [queries.ts#L22](../../../engine/atomic/queries.ts#L22) |
 | 许攸·存目 | #draw | 从牌堆底部取牌 | [zones.ts#L86](../../../engine/zones.ts#L86) |
 | 贾诩·帷幕 | #forbidden、#placementSeats | 黑色锦囊目标过滤 | [filters.ts#L50](../../../engine/abilities/filters.ts#L50)、[delay-check.ts#L73](../../../engine/atomic/delay-check.ts#L73) |
-| 华佗·急救 | viewAs | 牌面与响应材料 | [masks.ts#L93](../../../engine/abilities/masks.ts#L93)、[queries.ts#L22](../../../engine/atomic/queries.ts#L22) |
+| 华佗·急救 | viewAs | 牌面与响应材料 | [queries.ts#L22](../../../engine/atomic/queries.ts#L22) |
 | 曹操·护驾 | recruit | 求闪代理请求 | [queries.ts#L22](../../../engine/atomic/queries.ts#L22) |
 | 孙权·救援 | recoveryBonus | 回复增量 | [queries.ts#L22](../../../engine/atomic/queries.ts#L22) |
 | 徐晃·断粮 | #longShot、#variation | 转化与距离豁免 | [filters.ts#L126](../../../engine/abilities/filters.ts#L126)、[filters.ts#L37](../../../engine/abilities/filters.ts#L37) |
-| 吕布·无双 / 吕布·神·无双 | responseCount | 连续响应次数 | [loadout.ts#L40](../../../engine/abilities/loadout.ts#L40)、[loadout.ts#L62](../../../engine/abilities/loadout.ts#L62)、[masks.ts#L96](../../../engine/abilities/masks.ts#L96)、[queries.ts#L22](../../../engine/atomic/queries.ts#L22) |
-| 关羽·武圣 | viewAs | 牌面与响应材料 | [masks.ts#L96](../../../engine/abilities/masks.ts#L96)、[queries.ts#L22](../../../engine/atomic/queries.ts#L22) |
+| 吕布·无双 / 吕布·神·无双 | responseCount | 连续响应次数 | [queries.ts#L22](../../../engine/atomic/queries.ts#L22) |
+| 关羽·武圣 | viewAs | 牌面与响应材料 | [queries.ts#L22](../../../engine/atomic/queries.ts#L22) |
 | 卧龙诸葛亮·火计 | #variation | 增补可选牌名 | [filters.ts#L41](../../../engine/abilities/filters.ts#L41) |
 | 卧龙诸葛亮·看破 | #variation | 增补可选牌名 | [filters.ts#L42](../../../engine/abilities/filters.ts#L42) |
-| 诸葛亮·空城 | prohibit | 目标许可 | [masks.ts#L93](../../../engine/abilities/masks.ts#L93)、[queries.ts#L22](../../../engine/atomic/queries.ts#L22) |
+| 诸葛亮·空城 | prohibit | 目标许可 | [queries.ts#L22](../../../engine/atomic/queries.ts#L22) |
 | 小乔·红颜 | #printed | 生效花色改写 | [filters.ts#L15](../../../engine/abilities/filters.ts#L15) |
 | 董卓·肉林 | #doubleDodge | 额外闪请求 | [filters.ts#L79](../../../engine/abilities/filters.ts#L79) |
 | 袁绍·血裔 | #extendedLimit | 按势力计算手牌上限 | [filters.ts#L66](../../../engine/abilities/filters.ts#L66) |
@@ -362,27 +362,27 @@
 | 董卓·酒池 | #variation | 增补可选牌名 | [filters.ts#L44](../../../engine/abilities/filters.ts#L44) |
 | 曹操·神·飞影 | modifier | 有向距离 | [core.ts#L158](../../../engine/ruleset/core.ts#L158) |
 | 马超·马术 / 庞德·马术 | modifier | 有向距离 | [core.ts#L158](../../../engine/ruleset/core.ts#L158) |
-| 赵云·龙胆 | viewAs | 牌面与响应材料 | [masks.ts#L93](../../../engine/abilities/masks.ts#L93)、[queries.ts#L22](../../../engine/atomic/queries.ts#L22) |
+| 赵云·龙胆 | viewAs | 牌面与响应材料 | [queries.ts#L22](../../../engine/atomic/queries.ts#L22) |
 
 ## 追加技能的来源
 
 | 接收者与键 | 来源 | 条件 | 撤销的键 | 位置 |
 | --- | --- | --- | --- | --- |
-| `钟会/msgs-263-classic/sk-273` | 钟会/msgs-263-classic/sk-265 | 来源技能已发动并记录 | — | [loadout.ts#L9](../../../engine/abilities/loadout.ts#L9) |
-| `毌丘俭/msgs-3120-classic/sk-3123` | 毌丘俭/msgs-3120-classic/sk-3122 | 来源技能已发动并记录 | — | [loadout.ts#L9](../../../engine/abilities/loadout.ts#L9) |
-| `SP孙尚香/msgs-3004-classic/sk-3007` | SP孙尚香/msgs-3004-classic/sk-3642 | 来源技能已发动并记录 | msgs-3004-classic/sk-3641 | [loadout.ts#L9](../../../engine/abilities/loadout.ts#L9) |
-| `司马懿·神/极略` | 司马懿·神/拜印 | 来源技能已发动并记录 | — | [loadout.ts#L9](../../../engine/abilities/loadout.ts#L9) |
-| `姜维/观星` | 姜维/志继 | 来源技能已发动并记录 | — | [loadout.ts#L9](../../../engine/abilities/loadout.ts#L9) |
-| `孙策/英姿` | 孙策/魂姿 | 来源技能已发动并记录 | — | [loadout.ts#L9](../../../engine/abilities/loadout.ts#L9) |
-| `孙策/英魂` | 孙策/魂姿 | 来源技能已发动并记录 | — | [loadout.ts#L9](../../../engine/abilities/loadout.ts#L9) |
-| `刘禅/激将` | 刘禅/若愚 | 来源技能已发动并记录 | — | [loadout.ts#L9](../../../engine/abilities/loadout.ts#L9) |
-| `邓艾/急袭` | 邓艾/凿险 | 来源技能已发动并记录 | — | [loadout.ts#L9](../../../engine/abilities/loadout.ts#L9) |
-| `毌丘俭/清侧` | 毌丘俭/鸿举 | 来源技能已发动并记录 | — | [loadout.ts#L9](../../../engine/abilities/loadout.ts#L9) |
-| `陆抗/怀柔` | 陆抗/破势 | 来源技能已发动并记录 | 决堰 | [loadout.ts#L9](../../../engine/abilities/loadout.ts#L9) |
-| `吕布·神/无双` | 吕布·神/无前 | 无前的破防目标表非空 | — | [loadout.ts#L62](../../../engine/abilities/loadout.ts#L62) |
-| `司马懿·神/完杀` | 司马懿·神/极略 | 极略已支付完杀 | — | [loadout.ts#L63](../../../engine/abilities/loadout.ts#L63) |
-| `蛊惑质疑者/缠怨` | 于吉/蛊惑 | 质疑者核实声明为真 | — | [loadout.ts#L64](../../../engine/abilities/loadout.ts#L64) |
-| `陆抗/集智` | 陆抗/决堰 | 决堰获得宝物栏收益 | — | [loadout.ts#L66](../../../engine/abilities/loadout.ts#L66) |
+| `钟会/msgs-263-classic/sk-273` | 钟会/msgs-263-classic/sk-265 | 来源技能已发动并记录 | — | [loadout.ts#L13](../../../engine/abilities/loadout.ts#L13) |
+| `毌丘俭/msgs-3120-classic/sk-3123` | 毌丘俭/msgs-3120-classic/sk-3122 | 来源技能已发动并记录 | — | [loadout.ts#L13](../../../engine/abilities/loadout.ts#L13) |
+| `SP孙尚香/msgs-3004-classic/sk-3007` | SP孙尚香/msgs-3004-classic/sk-3642 | 来源技能已发动并记录 | msgs-3004-classic/sk-3641 | [loadout.ts#L13](../../../engine/abilities/loadout.ts#L13) |
+| `司马懿·神/极略` | 司马懿·神/拜印 | 来源技能已发动并记录 | — | [loadout.ts#L13](../../../engine/abilities/loadout.ts#L13) |
+| `姜维/观星` | 姜维/志继 | 来源技能已发动并记录 | — | [loadout.ts#L13](../../../engine/abilities/loadout.ts#L13) |
+| `孙策/英姿` | 孙策/魂姿 | 来源技能已发动并记录 | — | [loadout.ts#L13](../../../engine/abilities/loadout.ts#L13) |
+| `孙策/英魂` | 孙策/魂姿 | 来源技能已发动并记录 | — | [loadout.ts#L13](../../../engine/abilities/loadout.ts#L13) |
+| `刘禅/激将` | 刘禅/若愚 | 来源技能已发动并记录 | — | [loadout.ts#L13](../../../engine/abilities/loadout.ts#L13) |
+| `邓艾/急袭` | 邓艾/凿险 | 来源技能已发动并记录 | — | [loadout.ts#L13](../../../engine/abilities/loadout.ts#L13) |
+| `毌丘俭/清侧` | 毌丘俭/鸿举 | 来源技能已发动并记录 | — | [loadout.ts#L13](../../../engine/abilities/loadout.ts#L13) |
+| `陆抗/怀柔` | 陆抗/破势 | 来源技能已发动并记录 | 决堰 | [loadout.ts#L13](../../../engine/abilities/loadout.ts#L13) |
+| `吕布·神/无双` | 吕布·神/无前 | 无前的破防目标表非空 | — | [loadout.ts#L14](../../../engine/abilities/loadout.ts#L14) |
+| `司马懿·神/完杀` | 司马懿·神/极略 | 极略已支付完杀 | — | [loadout.ts#L14](../../../engine/abilities/loadout.ts#L14) |
+| `蛊惑质疑者/缠怨` | 于吉/蛊惑 | 质疑者核实声明为真 | — | [loadout.ts#L14](../../../engine/abilities/loadout.ts#L14) |
+| `陆抗/集智` | 陆抗/决堰 | 决堰获得宝物栏收益 | — | [loadout.ts#L14](../../../engine/abilities/loadout.ts#L14) |
 
 ## 兼容规则
 

@@ -10,8 +10,8 @@
 
 | 来源域 | 来源条目 | 不同键 | 赋值或公开位置 |
 | --- | --- | --- | --- |
-| mask | 33 | 49 | [masks.ts#L84](../../../engine/abilities/masks.ts#L84)、[masks.ts#L136](../../../engine/abilities/masks.ts#L136) |
-| loan | 76 | 112 | [loadout.ts#L71](../../../engine/abilities/loadout.ts#L71) |
+| mask | 33 | 49 | [masks.ts#L90](../../../engine/abilities/masks.ts#L90)、[masks.ts#L143](../../../engine/abilities/masks.ts#L143) |
+| loan | 76 | 112 | [loadout.ts#L77](../../../engine/abilities/loadout.ts#L77) |
 | partner | 25 | 40 | [opening.ts#L128](../../../engine/contest/opening.ts#L128) |
 | talent | 1 | 14 | [events.ts#L294](../../../engine/contest/events.ts#L294) |
 
@@ -22,9 +22,9 @@
 | 位置 | 调用上下文 | 谓词与实参 | 来源 | 可能键数 |
 | --- | --- | --- | --- | --- |
 | [actions.ts#L48](../../../engine/abilities/actions.ts#L48) | `activeTalents.ready` | `has(name)` | literal-callers | 9 |
-| [awakening.ts#L25](../../../engine/abilities/awakening.ts#L25) | `eligible` | `has(name)` | literal-callers | 4 |
+| [awakening.ts#L31](../../../engine/abilities/awakening.ts#L31) | `eligible` | `has(name)` | literal-callers | 4 |
 | [jobs.ts#L48](../../../engine/abilities/jobs.ts#L48) | `each` | `has(skill)` | literal-callers | 4 |
-| [loadout.ts#L51](../../../engine/abilities/loadout.ts#L51) | `has` | `learned(skill)` | registry-forwarding | 278 |
+| [loadout.ts#L58](../../../engine/abilities/loadout.ts#L58) | `has` | `learned(skill)` | registry-forwarding | 278 |
 | [seizure.ts#L35](../../../engine/abilities/seizure.ts#L35) | `skills` | `has(s)` | loan-options | 112 |
 | [actions.ts#L47](../../../engine/atomic/actions.ts#L47) | `allowed` | `has(a.key)` | compiled-programs | 7 |
 | [active-skill.ts#L11](../../../engine/atomic/active-skill.ts#L11) | `owner` | `has(skill.key)` | compiled-programs | 4 |
@@ -163,7 +163,7 @@
 | 同袍 | 友军将造成伤害 | 扣减共享保护次数防止伤害 | 资源计数、防止伤害 | applyDamage | [events.ts#L107](../../../engine/contest/events.ts#L107) |
 | 夺宝 | 竞速造成伤害或死亡 | 按规则转移宝物计数 | 资源计数、模式专属状态 | applyDamage | [verdict.ts#L81](../../../engine/contest/verdict.ts#L81)、[verdict.ts#L85](../../../engine/contest/verdict.ts#L85) |
 | 烽火 | 准备、行动及累计伤害达三或八 | 多摸一、增加杀次数，按全局加成摸牌、强化杀、补牌或检索。达标随机择技，可重选 | 资源计数、可回放随机、多选项或代答、次数与期限、摸牌、用牌次数、伤害量修正、按条件检索牌堆 | mission、talent、draw、applyDamage | [events.ts#L143](../../../engine/contest/events.ts#L143)、[events.ts#L241](../../../engine/contest/events.ts#L241)、[events.ts#L78](../../../engine/contest/events.ts#L78)、[zones.ts#L123](../../../engine/zones.ts#L123)、[damage.ts#L92](../../../engine/damage.ts#L92) |
-| 领悟 | 烽火选定后 | 追加已选基础技能并摸两张 | 授予或借用技能、摸牌 | talent | [acquisition.ts#L26](../../../engine/abilities/acquisition.ts#L26)、[events.ts#L241](../../../engine/contest/events.ts#L241) |
+| 领悟 | 烽火选定后 | 追加已选基础技能并摸两张 | 授予或借用技能、摸牌 | talent | [acquisition.ts#L40](../../../engine/abilities/acquisition.ts#L40)、[events.ts#L241](../../../engine/contest/events.ts#L241) |
 | 查探 | 伤害未明置目标后 | 消耗一点怒气获得有权限的私有阵营或身份情报 | 资源计数、私看、模式专属状态 | recon | [events.ts#L143](../../../engine/contest/events.ts#L143)、[events.ts#L241](../../../engine/contest/events.ts#L241) |
 | 蓄锐 | 第二轮起出牌阶段 | 消耗一点怒气，本回合下一次杀增加所需闪数 | 资源计数、次数与期限、响应窗口 | charge、attack | [events.ts#L182](../../../engine/contest/events.ts#L182)、[events.ts#L241](../../../engine/contest/events.ts#L241)、[use.ts#L64](../../../engine/use.ts#L64) |
 | 亮将 | 回合开始 | 按模式解除暗置 | 模式专属状态、授予或借用技能 | start | [events.ts#L69](../../../engine/contest/events.ts#L69) |

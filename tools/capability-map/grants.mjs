@@ -7,7 +7,7 @@ import {exact,index} from './shared.mjs';
 // bluff has the opposite result: only a truthful card marks the challenger.
 const conditionals={
   无双:{source:'无前',state:{breaches:[1]},condition:'无前的破防目标表非空'},
-  完杀:{source:'极略',state:{finalBlow:true},condition:'极略已支付完杀'},
+  完杀:{source:'极略',state:{finalBlow:true,spent:["拜印"]},condition:'极略已支付完杀'},
   集智:{source:'决堰',state:{benefit:'treasure'},condition:'决堰获得宝物栏收益'},
   缠怨:{source:'蛊惑',sourceOwner:'于吉',state:{resent:true},condition:'质疑者核实声明为真'},
 };
@@ -21,11 +21,15 @@ export function grantBindings(inv,profiles){
     const {key}=g,profile=acquired.get(key);
     const details=g.requiresSpent?{source:g.requiresSpent,state:{spent:[g.requiresSpent]},condition:'来源技能已发动并记录'}:
       conditionals[key];
+    if(!g.requiresSpent){
+      assert.equal(g.trigger?.source,details.source,"Temporary grant source "+key);
+      assert.ok(Object.hasOwn(details.state,g.trigger.when),"Temporary grant condition "+key);
+    }
     const source=byId.get((details.sourceOwner??profile.owner)+'/'+details.source);
     assert(source,'Missing grant source for '+profile.id);
     const revoked=g.revoke??(key==='怀柔'?'决堰':null);
     const printed=profiles.filter(p=>p.owner===profile.owner&&p.initial).map(p=>p.key);
-    const base={seat:0,hp:3,general:{name:profile.owner,versionKey:profile.version,skills:printed}};
+    const base={seat:0,hp:3,general:{name:profile.owner,versionKey:profile.version??undefined,skills:printed}};
     const active={...base,...details.state};
     assert(!has(base,key)&&!publicSkills(base).includes(key),'Premature grant '+key);
     assert(has(active,key)&&publicSkills(active).includes(key),'Inactive grant '+key);

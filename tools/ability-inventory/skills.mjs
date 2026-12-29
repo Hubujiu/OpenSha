@@ -117,6 +117,12 @@ export function collectSkills(program, root, files) {
   const grants = data('engine/abilities/loadout.ts', 'grants').map(({source:requiresSpent, grant:key, revoke}) => ({
     key, requiresSpent, ...(revoke ? {revoke} : {}), acquisition: 'awakening-grant-table', source: location(root, variable(source('engine/abilities/loadout.ts'), 'grants')),
   }));
+  const temporary = variable(source('engine/abilities/loadout.ts'), 'temporaryGrants');
+  for (const row of staticValue(temporary.initializer,checker)) {
+    if (!row.grant || !row.source || !row.when || grants.some(g=>g.key===row.grant))
+      throw new Error('Unresolved or repeated temporary grant '+row.grant);
+    grants.push({key:row.grant,requiresSpent:null,trigger:{source:row.source,when:row.when},acquisition:'conditional-public-skill',source:location(root,temporary)});
+  }
   const dynamicAcquisition = [];
   visit(source('engine/abilities/loadout.ts'), node => {
     if (!ts.isCallExpression(node) || node.expression.getText() !== 'names.add') return;

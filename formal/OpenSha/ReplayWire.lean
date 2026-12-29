@@ -1,3 +1,6 @@
+import OpenSha.EventBook
+import OpenSha.FieldBook
+import OpenSha.InterceptBook
 import OpenSha.Closing
 import OpenSha.GiftAction
 import OpenSha.OfferBook
@@ -201,18 +204,26 @@ private structure Channel where
   counts : List String := []
   optional : List String := []
 
+-- Channel labels are historical encodings. Their membership comes from
+-- the installed programs that require the evidence, including future rows.
+private def records (kind version : String) :=
+  EventProgram.records.any fun row => row.evidence == kind && row.versionKey == version
+
+private def usesPlayPile (version : String) :=
+  (Field.store version).any (·.listen == "playUse")
+
 private def channels : List Channel := [
-  { label := "Yang", member := (· == "msgs-3664-classic"),
+  { label := "Yang", member := records "actualDamage",
     prompts := ["compareTarget","compareOwner","comparePeer","yangBorrow"],
     lists := ["compareTargets","compareCards","comparePending","compareResults","yangDamage",
       "yangClosed","yangReceipt","yangOpen","yangEquipment","yangTargets"],
     counts := ["yangMenuHit","yangRng"] },
-  { label := "Qian", member := (· == "msgs-12848-classic"),
+  { label := "Qian", member := records "discardLoss",
     prompts := ["qianTarget","qianOwner","qianPeer","qianShield"],
     lists := ["qianShieldTargets","qianShieldReceipt","qianTargets","qianCards","qianPending","qianResults",
       "qianWards","qianPrevented","qianExpired","qianLoss","qianDiscard"],
     counts := ["qianAskedTurn","qianDoneTurn","qianRng"] },
-  { label := "Jie Dai", member := (· == "msgs-1556-classic"),
+  { label := "Jie Dai", member := (fun v => (Intercept.preparation v).isSome),
     prompts := ["daiOffer","daiPay","daiTarget"], lists := ["daiBan","daiMenu"],
     counts := ["daiTurn","daiPaid"] },
   { label := "Yue", member := Offer.hasGear, prompts := ["xiaoguo","xiaoguo-reply"],
@@ -276,8 +287,8 @@ def normalize (json : Json) : Except String Json := do
   let initial : Frame ← fromJson? first
   -- The isolated Guan producer used the full Yang wire before Qian and
   -- Jie Dai were installed. There was no intermediate Guan wire.
-  if initial.pool.any (fun pool => pool.contains "msgs-3120-classic") ||
-     initial.people.any (fun p => p.general == "msgs-3120-classic") then
+  if initial.pool.any (fun pool => pool.any usesPlayPile) ||
+     initial.people.any (fun p => usesPlayPile p.general) then
     let missing := absent.map (·.label)
     unless [[],["Yue"],["Qian","Jie Dai","Yue"]].contains missing do
       throw "invalid Guan wire scope"

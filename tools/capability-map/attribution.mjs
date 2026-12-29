@@ -7,10 +7,9 @@ import {distinct,exact,index,words} from './shared.mjs';
 const exceptions=[
   ['兵略','discard flag','neighbor','飞军先弃牌并计次，随后才检查兵略。'],
   ['再起 双雄 涉猎','draw','alternative','拒绝替换时进入正常摸牌分支。'],
-  ['制衡','endurance flag draw payment','homonym','这里的构造点来自极略调用制衡。孙权的同类支付和摸牌另由主动程序处理。'],
+  ['制衡','endurance draw payment','homonym','这里的构造点来自极略调用制衡。孙权的同类支付和摸牌另由主动程序处理。'],
   ['奇制','payment','neighbor','进趋根据奇制次数补足差额或要求支付。'],
-  ['奇袭','damage logSkill strategy','homonym','摧克的内部状态也叫奇袭。甘宁只用查询转换牌面。'],
-  ['完杀','endurance flag','homonym','神司马懿的极略支付和解除流程。贾诩的完杀只参与救援许可检查。'],
+  ['完杀','endurance','homonym','神司马懿的极略支付和解除流程。贾诩的完杀只参与救援许可检查。'],
   ['巧变','ability launch provision','neighbor','阶段入口还处理神速和橘。巧变不执行其中的虚拟杀或橘结算。'],
   ['巨象','draw','neighbor','南蛮收尾中摸牌属于酋首。'],
   ['放逐 集智','endurance','homonym','极略选用同名子能力时还需支付忍。'],
@@ -20,7 +19,7 @@ const exceptions=[
   ['英魂','loseMaxHp','neighbor','孙策觉醒的减上限属于魂姿，随后才检查英魂。'],
   ['酋首','gain','neighbor','南蛮收尾中获得剩余材料属于巨象。'],
   ['鞬出','flag','neighbor','共用移牌选项只在奇制分支记录次数。'],
-  ['鬼才','endurance flag logSkill','homonym','极略的改判与其他子能力共用决定函数。鬼才程序独立处理牌区和改判。'],
+  ['鬼才','endurance','homonym','极略的改判与其他子能力共用决定函数。鬼才程序独立处理牌区和改判。'],
   ['鬼道','endurance','neighbor','同一改判窗口还可以进入极略。'],
 ];
 

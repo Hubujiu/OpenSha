@@ -1,3 +1,4 @@
+import {openingDebit} from "./abilities/training.ts";
 import { enqueueEffects, retainEffects } from "./atomic/stack.ts";
 import {hostStatus} from "./atomic/status-boundaries.ts";
 import {applyDraw,debitOwned} from "./atomic/apply.ts";
@@ -66,7 +67,8 @@ function deal(g: Game) {
   for (const seat of seatOrder(g, g.first)) {
     const p = g.players[seat];
     if (p.general && g.scenario.identity) p.maxHp = p.hp = initialHp(p.general.hp,p.role!,g.players.length);
-    if(g.scenario.training && p.general?.name==="甘宁·神")updateVitals(g,p,"loseHp",3);
+    const debit=openingDebit(g,p);
+    if(debit)updateVitals(g,p,"loseHp",debit);
     applyDraw(g,atom.draw(p.seat,g.scenario.initialHand));
   }
   for(const p of g.players)distanceCue(g,p.seat,"opening");

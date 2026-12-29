@@ -16,7 +16,7 @@ node --test tools/ability-inventory/index.test.mjs
 
 | 项目 | 数量 |
 | --- | ---: |
-| 运行时/内容源文件 | 313 |
+| 运行时/内容源文件 | 321 |
 | Effect kind | 149 |
 | Effect 结构形态（按 kind 分组后） | 312 |
 | 统一原子目录 | 298 |
@@ -33,9 +33,9 @@ node --test tools/ability-inventory/index.test.mjs
 | 由单一结构的生产点定位 / 由工厂调用参数定位的结构 | 240 / 72 |
 | 含已安装规则 / 返回值查询 / 已定位回调的技能键 | 139 / 43 / 4 |
 | 未定位类型化分派引用的 Effect | 0 |
-| 没有静态可达 Effect 构造的技能键 | 32 |
-| 含原生宿主调用证据的技能键 | 140 |
-| 含状态/容器修改候选的技能键 | 108 |
+| 没有静态可达 Effect 构造的技能键 | 33 |
+| 含原生宿主调用证据的技能键 | 139 |
+| 含状态/容器修改候选的技能键 | 107 |
 | 有未解析映射事项 / 未定位可执行入口 | 0 / 0 |
 
 技能槽位、精确绑定键、同名技能和武将版本是不同计数单位，不能相加。训练内容不是产品选将池。原生 has(p, e.name) 一类查询参数的联合类型可能同时含“发动”“补牌”等内部步骤名；这些值列为未分类候选，不冒充新增技能。
@@ -44,8 +44,8 @@ node --test tools/ability-inventory/index.test.mjs
 
 | 路径 | 来源条目 | 不同技能键 | 赋值或公开位置 |
 | --- | ---: | ---: | ---: |
-| mask | 33 | 49 | engine/abilities/masks.ts#L84, engine/abilities/masks.ts#L136 |
-| loan | 76 | 112 | engine/abilities/loadout.ts#L71 |
+| mask | 33 | 49 | engine/abilities/masks.ts#L90, engine/abilities/masks.ts#L143 |
+| loan | 76 | 112 | engine/abilities/loadout.ts#L77 |
 | partner | 25 | 40 | engine/contest/opening.ts#L128 |
 | talent | 1 | 14 | engine/contest/events.ts#L294 |
 
@@ -363,7 +363,7 @@ node --test tools/ability-inventory/index.test.mjs
 | 曹操 (msgs-458-classic) | 奸雄 | dsl | 3 / 0 / 0 |
 | 曹操 (msgs-458-classic) | 护驾 | dsl | 0 / 0 / 0 |
 | 司马懿 (msgs-1166-classic) | 反馈 | dsl | 2 / 0 / 0 |
-| 司马懿 (msgs-1166-classic) | 鬼才 | dsl | 5 / 11 / 3 |
+| 司马懿 (msgs-1166-classic) | 鬼才 | dsl | 3 / 34 / 2 |
 | 夏侯惇 (msgs-2017-classic) | 刚烈 | dsl | 6 / 0 / 0 |
 | 张辽 (msgs-1931-classic) | 突袭 | dsl | 4 / 0 / 0 |
 | 许褚 (msgs-679-classic) | 裸衣 | dsl | 4 / 0 / 0 |
@@ -372,19 +372,19 @@ node --test tools/ability-inventory/index.test.mjs
 | 甄姬 (msgs-2027-classic) | 倾国 | dsl | 0 / 0 / 0 |
 | 甄姬 (msgs-2027-classic) | 洛神 | dsl | 5 / 0 / 0 |
 | 刘备 (msgs-141-classic) | 仁德 | dsl | 3 / 0 / 0 |
-| 刘备 (msgs-141-classic) | 激将 | dsl | 4 / 5 / 0 |
+| 刘备 (msgs-141-classic) | 激将 | dsl | 4 / 6 / 0 |
 | 关羽 (msgs-228-classic) | 武圣 | dsl | 0 / 0 / 0 |
 | 张飞 (msgs-351-classic) | 咆哮 | dsl | 0 / 0 / 0 |
-| 诸葛亮 (msgs-359-classic) | 观星 | dsl | 5 / 2 / 0 |
+| 诸葛亮 (msgs-359-classic) | 观星 | dsl | 6 / 5 / 1 |
 | 诸葛亮 (msgs-359-classic) | 空城 | dsl | 0 / 0 / 0 |
 | 赵云 (msgs-355-classic) | 龙胆 | dsl | 0 / 0 / 0 |
 | 马超 (msgs-363-classic) | 马术 | dsl | 0 / 0 / 0 |
 | 马超 (msgs-363-classic) | 铁骑 | dsl | 3 / 0 / 0 |
-| 黄月英 (msgs-367-classic) | 集智 | dsl | 5 / 5 / 1 |
+| 黄月英 (msgs-367-classic) | 集智 | dsl | 7 / 39 / 2 |
 | 黄月英 (msgs-367-classic) | 奇才 | dsl | 0 / 0 / 0 |
-| 孙权 (msgs-2122-classic) | 制衡 | dsl | 5 / 14 / 6 |
+| 孙权 (msgs-2122-classic) | 制衡 | dsl | 4 / 32 / 3 |
 | 孙权 (msgs-2122-classic) | 救援 | dsl | 0 / 0 / 0 |
-| 甘宁 (msgs-1016-classic) | 奇袭 | dsl | 3 / 9 / 1 |
+| 甘宁 (msgs-1016-classic) | 奇袭 | dsl | 0 / 0 / 0 |
 | 吕蒙 (msgs-1932-classic) | 克己 | dsl | 0 / 0 / 0 |
 | 黄盖 (msgs-1536-classic) | 苦肉 | dsl | 2 / 0 / 0 |
 | 周瑜 (msgs-1416-classic) | 英姿 | dsl | 1 / 0 / 0 |
@@ -397,7 +397,7 @@ node --test tools/ability-inventory/index.test.mjs
 | 孙尚香 (msgs-1602-classic) | 枭姬 | dsl | 2 / 0 / 0 |
 | 华佗 (msgs-2136-classic) | 急救 | dsl | 0 / 0 / 0 |
 | 华佗 (msgs-2136-classic) | 青囊 | dsl | 3 / 0 / 0 |
-| 吕布 (msgs-2078-classic) | 无双 | dsl | 0 / 0 / 1 |
+| 吕布 (msgs-2078-classic) | 无双 | dsl | 0 / 0 / 0 |
 | 貂蝉 (msgs-2086-classic) | 离间 | dsl | 3 / 0 / 0 |
 | 貂蝉 (msgs-2086-classic) | 闭月 | dsl | 2 / 0 / 0 |
 | 毛玠 (msgs-2828-classic) | msgs-2828-classic/sk-2829 | dsl | 3 / 0 / 0 |
@@ -411,7 +411,7 @@ node --test tools/ability-inventory/index.test.mjs
 | 界荀彧 (msgs-2153-classic) | msgs-2153-classic/sk-4660 | dsl | 5 / 0 / 0 |
 | 蒯越蒯良 (msgs-3101-classic) | msgs-3101-classic/sk-3102 | dsl | 2 / 0 / 0 |
 | 蒯越蒯良 (msgs-3101-classic) | msgs-3101-classic/sk-3103 | dsl | 4 / 0 / 0 |
-| SP孙尚香 (msgs-3004-classic) | msgs-3004-classic/sk-3641 | dsl | 2 / 0 / 1 |
+| SP孙尚香 (msgs-3004-classic) | msgs-3004-classic/sk-3641 | dsl | 2 / 0 / 0 |
 | SP孙尚香 (msgs-3004-classic) | msgs-3004-classic/sk-3642 | dsl | 3 / 0 / 0 |
 | 邓芝 (msgs-2797-classic) | msgs-2797-classic/sk-2833 | dsl | 2 / 0 / 0 |
 | 邓芝 (msgs-2797-classic) | msgs-2797-classic/sk-2834 | dsl | 2 / 0 / 0 |
@@ -524,7 +524,7 @@ node --test tools/ability-inventory/index.test.mjs
 | blackPair | engine/model.ts | 2 | 1 | engine/effects.ts#L107 |
 | bluff | engine/abilities/bluff.ts | 5 | 4 | engine/effects.ts#L110 |
 | borrow | engine/model.ts | 6 | 1 | engine/effects.ts#L244 |
-| bus | engine/model.ts | 1 | 8 | engine/effects.ts#L148 |
+| bus | engine/model.ts | 1 | 9 | engine/effects.ts#L148 |
 | camp | engine/abilities/camp.ts | 3 | 1 | engine/effects.ts#L92 |
 | cancel | engine/model.ts | 2 | 1 | engine/effects.ts#L164 |
 | chain | engine/abilities/chain.ts | 6 | 2 | engine/effects.ts#L90 |
@@ -545,7 +545,7 @@ node --test tools/ability-inventory/index.test.mjs
 | decisionChoice | engine/atomic/decisions.ts | 4 | 3 | engine/effects.ts#L220 |
 | defiance | engine/abilities/defiance.ts | 3 | 1 | engine/effects.ts#L111 |
 | delayAction | engine/atomic/delays.ts | 5 | 3 | engine/effects.ts#L209 |
-| discard | engine/model.ts | 33 | 1 | engine/effects.ts#L256 |
+| discard | engine/model.ts | 33 | 2 | engine/effects.ts#L256 |
 | distress | engine/model.ts | 4 | 3 | engine/effects.ts#L112 |
 | distribute | engine/atomic/events.ts | 2 | 3 | engine/effects.ts#L228 |
 | donate | engine/atomic/gifts.ts | 3 | 2 | engine/effects.ts#L154 |
@@ -553,7 +553,7 @@ node --test tools/ability-inventory/index.test.mjs
 | drawExchange | engine/atomic/sets.ts | 1 | 2 | engine/effects.ts#L217 |
 | duel | engine/model.ts | 10 | 2 | engine/effects.ts#L240 |
 | economy | engine/abilities/economy.ts | 9 | 2 | engine/effects.ts#L130 |
-| endurance | engine/abilities/endurance.ts | 9 | 2 | engine/effects.ts#L89 |
+| endurance | engine/abilities/endurance.ts | 7 | 2 | engine/effects.ts#L89 |
 | evade | engine/model.ts | 6 | 1 | engine/effects.ts#L235 |
 | eventChoice | engine/atomic/events.ts | 1 | 3 | engine/effects.ts#L226 |
 | eventCondition | engine/atomic/events.ts | 1 | 3 | engine/effects.ts#L223 |
@@ -590,7 +590,7 @@ node --test tools/ability-inventory/index.test.mjs
 | judgment | engine/atomic/judgments.ts | 5 | 2 | engine/effects.ts#L211 |
 | launch | engine/model.ts | 9 | 3 | engine/effects.ts#L180 |
 | legacy | engine/abilities/awakening.ts | 12 | 1 | engine/effects.ts#L127 |
-| logSkill | engine/model.ts | 121 | 1 | engine/effects.ts#L229 |
+| logSkill | engine/model.ts | 121 | 2 | engine/effects.ts#L229 |
 | loseHp | engine/model.ts | 13 | 3 | engine/effects.ts#L200 |
 | loseMaxHp | engine/model.ts | 11 | 3 | engine/effects.ts#L200 |
 | maneuver | engine/abilities/maneuvers.ts | 5 | 2 | engine/effects.ts#L126 |
@@ -625,7 +625,7 @@ node --test tools/ability-inventory/index.test.mjs
 | resolveReply | engine/model.ts | 1 | 2 | engine/effects.ts#L142 |
 | resume | engine/model.ts | 8 | 2 | engine/game.ts#L305 |
 | seizure | engine/abilities/seizure.ts | 5 | 5 | engine/effects.ts#L88 |
-| selectSkill | engine/model.ts | 3 | 1 | engine/effects.ts#L221 |
+| selectSkill | engine/model.ts | 3 | 2 | engine/effects.ts#L221 |
 | sentence | engine/abilities/sentence.ts | 1 | 2 | engine/effects.ts#L98 |
 | sequence | engine/atomic/sequences.ts | 1 | 6 | engine/effects.ts#L218 |
 | setStep | engine/atomic/sets.ts | 3 | 1 | engine/effects.ts#L217 |
@@ -649,7 +649,7 @@ node --test tools/ability-inventory/index.test.mjs
 | supply | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L140 |
 | support | engine/contest/types.ts | 2 | 3 | engine/effects.ts#L140 |
 | swapJudge | engine/model.ts | 2 | 3 | engine/effects.ts#L171 |
-| take | engine/model.ts | 13 | 2 | engine/effects.ts#L263 |
+| take | engine/model.ts | 13 | 3 | engine/effects.ts#L263 |
 | talent | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L140 |
 | target | engine/model.ts | 16 | 6 | engine/effects.ts#L178 |
 | targetCheck | engine/model.ts | 1 | 1 | engine/effects.ts#L150 |
@@ -668,7 +668,7 @@ node --test tools/ability-inventory/index.test.mjs
 
 未定位分派引用：无。
 
-没有静态可达 Effect 构造的技能共 32 个，逐项列于 JSON。它们可能只有宿主调用、状态修改或查询规则，0 个 Effect 不自动判成缺失技能。
+没有静态可达 Effect 构造的技能共 33 个，逐项列于 JSON。它们可能只有宿主调用、状态修改或查询规则，0 个 Effect 不自动判成缺失技能。
 
 有未解析映射事项的技能：无。无未解析事项也只说明找到了本工具支持的静态证据，不代表技能语义已被完整识别。
 

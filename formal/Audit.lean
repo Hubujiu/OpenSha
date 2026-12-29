@@ -819,3 +819,8 @@ run_cmd do
 #print axioms OpenSha.Quantities.Expr.fixed_independent
 #print axioms OpenSha.Quantities.Expr.draw_clamp
 #print axioms OpenSha.Quantities.Expr.lower_sound
+#print axioms OpenSha.Training.printed_iff
+#print axioms OpenSha.Training.authority
+#print axioms OpenSha.Training.original
+#print axioms OpenSha.Training.unique_names
+#print axioms OpenSha.Training.limited_owners

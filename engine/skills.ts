@@ -1,3 +1,4 @@
+import {learnedWindows} from "../content/training-ledgers.ts";
 import { enqueueEffects } from "./atomic/stack.ts";
 import {applyFlag} from "./atomic/apply.ts";
 import {atom} from "./atomic/commands.ts";
@@ -50,7 +51,7 @@ export function stars(g: Game, e: Extract<Effect, { kind: "stars" }>) {
     remaining.push(...reservePile(g,"top",n));
   }
   if (!remaining.length) {
-    if(e.repeat && !top.length && bottom.length)applyFlag(g,atom.flag("尽置底"));
+    if(e.repeat && !top.length && bottom.length)applyFlag(g,atom.flag(learnedWindows.repeat.flag));
     placePile(g,"arrangeTop",top,bottom);
     return;
   }

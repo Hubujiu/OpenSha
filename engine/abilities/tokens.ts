@@ -1,3 +1,4 @@
+import {accountOwner} from "./training.ts";
 import type { Game,Player } from "../model.ts";
 import type { Seat } from "../cards.ts";
 
@@ -15,7 +16,7 @@ export function pendingFruit(g:Game) {
 }
 
 export function validTokens(g:Game,t:Game) {
-  const issuer=g.players.find(p=>p.general?.name==="陆绩" && !p.silenced && p.life!=="dead");
+  const issuer=g.players.find(p=>accountOwner(g,p,"tokenSupply") && !p.silenced && p.life!=="dead");
   let pending=pendingFruit(g);
   const counts=g.players.map(p=>p.oranges??0);
   let credits=issuer?t.changes[issuer.seat].filter(d=>d.kind===1 && d.amount===1).length:0;
@@ -27,7 +28,7 @@ export function validTokens(g:Game,t:Game) {
       continue;
     }
     if(kind===3 || kind===5){
-      if(actor===target || pending!==target || g.players[actor].general?.name!=="陆绩")return false;
+      if(actor===target || pending!==target || !accountOwner(g,g.players[actor],"tokenSupply"))return false;
       pending=null;
       if(kind===3)counts[target]++;
       else if(t.players[actor].life!=="dead" && t.players[target].life!=="dead")return false;

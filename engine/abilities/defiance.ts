@@ -1,3 +1,4 @@
+import {accountOwner} from "./training.ts";
 import { enqueueEffects, retainEffects } from "../atomic/stack.ts";
 import {suspend} from "../atomic/continuations.ts";
 import {discardOwned} from "../atomic/apply.ts";
@@ -18,7 +19,7 @@ export function distinctScars(g:Game,ids:readonly number[],hp:number) {
 
 // A previously earned scar waiver still justifies life while 完杀 blocks new triggers.
 export function supported(g:Game,p:Player) {
-  return !!g.scenario.training && p.general?.name==="周泰" && has(p.pressure?{...p,pressure:0}:p,"不屈") && p.maxHp>0 &&
+  return accountOwner(g,p,"lastStand") && has(p.pressure?{...p,pressure:0}:p,"不屈") && p.maxHp>0 &&
     distinctScars(g,p.fields??[],p.hp);
 }
 

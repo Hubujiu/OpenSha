@@ -48,7 +48,7 @@ function pressure(duel){
       '受伤时要求存在异于本人的来源且已有废除栏，处理选择时再检查资格。','seizure'),
     site(seizure,'wonClash',66,'cause:cards.length?"拼点":"决斗"',duel,'seizure'),
     site(seizure,'seizure',115,'p.disabled=p.disabled.filter',
-      '只恢复仍被废除的选中栏，资格检查另有张辽·神身份限制。','seizure'),
+      '只恢复仍被废除的选中栏，资格检查还要求初始牌面具有夺锐。','seizure'),
   ];
 }
 

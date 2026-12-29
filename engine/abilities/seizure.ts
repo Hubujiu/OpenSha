@@ -1,3 +1,4 @@
+import {accountOwner} from "./training.ts";
 import { enqueueEffects, retainEffects } from "../atomic/stack.ts";
 import type { Seat,Slot } from "../cards.ts";
 import type { Action,Game,Option,Player } from "../model.ts";
@@ -26,7 +27,6 @@ function deferred(g:Game) {
 }
 
 const captions:Record<Slot,string>={weapon:"武器",armor:"防具",offensive:"进攻坐骑",defensive:"防御坐骑",treasure:"宝物"};
-const commander="张辽·神";
 
 function skills(g:Game,t:Player) {
   // A mask, a learned ability and a caption supplied by a rule pack
@@ -42,7 +42,7 @@ export function intimidates(g:Game,p:Player,t:Player){
 
 function eligible(g:Game,w:Window) {
   const p=g.players[w.owner],t=g.players[w.target];
-  if(!p || !t || p===t || p.general?.name!==commander || p.life!=="alive" || t.life!=="alive")return false;
+  if(!p || !t || p===t || !accountOwner(g,p,"loan") || p.life!=="alive" || t.life!=="alive")return false;
   if(w.cause!=="夺锐")return !!p.disabled?.length && intimidates(g,p,t);
   return !p.seized && !deferred(g).length && g.turn.seat===p.seat && g.turn.phase==="play" &&
     has(p,"夺锐") && !!skills(g,t).length;
@@ -162,7 +162,7 @@ function justified(g:Game,t:Game) {
 }
 
 export function validSeizure(g:Game,t:Game,a:Action) {
-  const p=g.players.find(x=>x.general?.name===commander);
+  const p=g.players.find(x=>accountOwner(g,x,"loan"));
   const waiting=deferred(t);
   if(!p)return !waiting.length && !t.players.some(x=>x.seized || x.withheld) && !t.exchange && !t.clashes?.length;
   const q=t.players[p.seat],w=offer(g);

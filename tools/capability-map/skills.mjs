@@ -7,7 +7,7 @@ import {distinct,exact,index,tags,words} from './shared.mjs';
 // Absence of a statically constructed queue item is not an absence of
 // behaviour. Pin both the implementation and its observed result.
 const synchronous=[
-  ['viewAs','牌面与响应材料','msgs-12405-classic/sk-12407 倾国 国色 急救 武圣 龙胆'],
+  ['viewAs','牌面与响应材料','msgs-12405-classic/sk-12407 倾国 国色 奇袭 急救 武圣 龙胆'],
   ['modifier','有向距离','msgs-1541-classic/sk-1539 msgs-2200-classic/sk-2201 msgs-3521-classic/sk-3522 义从 飞影 马术'],
   ['modifier','出杀次数','咆哮'],
   ['skipPhase','弃牌阶段跳过判据','克己'],

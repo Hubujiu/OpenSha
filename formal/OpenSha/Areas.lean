@@ -1,3 +1,4 @@
+import OpenSha.Training
 import OpenSha.Physical
 import OpenSha.Routing
 import OpenSha.Attachments
@@ -84,8 +85,8 @@ theorem first_benefit {a b : State} {k : String} (ok : breach a b) (taken : a.be
   · simp [more]
 
 def transition (name : String) (a b : State) (spent : List String) (ms : List Routing.Move) (i : Nat) :=
-  if name = "张绣" then arsenal a b spent ms i
-  else if name = "陆抗" then breach a b
-  else if name = "张辽·神" then !b.noJudge && b.benefit.isNone else initial b
+  if Training.printed name "雄乱" then arsenal a b spent ms i
+  else if Training.printed name "决堰" then breach a b
+  else if Training.printed name "夺锐" then !b.noJudge && b.benefit.isNone else initial b
 
 end OpenSha.Areas

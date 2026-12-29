@@ -2,7 +2,7 @@ import { enqueueEffects } from "../atomic/stack.ts";
 import {applyFlag} from "../atomic/apply.ts";
 import {atom} from "../atomic/commands.ts";
 import { wonClash } from "./seizure.ts";
-import { tactics } from "./endurance.ts";
+import { startTactic,tactics } from "./endurance.ts";
 import { cost,payment } from "./payment.ts";
 import { rageOptions,chooseRage } from "./rage.ts";
 import { slotOptions } from "./slots.ts";
@@ -58,10 +58,9 @@ export function activeTalents(g:Game,p:Player,out:string[]) {
   if(!g.turn.flags.includes("黄天") && recipient(g,p) && offerings(g,p).length)out.push("黄天");
 }
 export function startTalent(g:Game,actor:number,name:string) {
+  if(startTactic(g,actor,name))return true;
   switch(name){
     case "无前":case "神愤":chooseRage(g,g.players[actor],name);return true;
-    case "极略 · 制衡":enqueueEffects(g,{kind:"endurance",name:"制衡",actor,cards:[]});return true;
-    case "极略 · 完杀":enqueueEffects(g,{kind:"endurance",name:"完杀",actor});return true;
     case "雄乱":case "决堰":case "踞襄":enqueueEffects(g,{kind:"slots",name,actor});return true;
     case "业炎":case "魄袭":enqueueEffects(g,{kind:"four",actor,name});return true;
     case "审时":enqueueEffects(g,{kind:"counsel",actor,name});return true;

@@ -1,3 +1,4 @@
+import {accountOwner} from "./training.ts";
 import { enqueueEffects } from "../atomic/stack.ts";
 import {announceSkill,discardOwned} from "../atomic/apply.ts";
 import {atom} from "../atomic/commands.ts";
@@ -90,7 +91,7 @@ export function weatherDamage(g:Game,t:Seat,amount:number,nature:Nature){
 
 export function validWeather(g:Game,t:Game){
   const a=g.sky,b=t.sky,i=a?.owner??b?.owner;
-  if(i==null || g.players[i]?.general?.name!=="诸葛亮·神")return false;
+  if(i==null || !accountOwner(g,g.players[i],"weather"))return false;
   const p=g.players[i],q=t.players[i];
   const paid=t.transfers.filter(m=>m.src===attached(i) && m.dst===1).length;
   if((p.fields?.length??0)!==(q.fields?.length??0)+paid)return false;

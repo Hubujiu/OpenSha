@@ -34,6 +34,7 @@ const cliTests=["identity-intake","replay-summary","voice-sheet","device-report"
   "tools/skill-actions.test.mjs",
   "tools/skill-events.test.mjs",
   "tools/skill-history.test.mjs","tools/skill-challenges.test.mjs","tools/skill-intercepts.test.mjs",
+  "tools/hero-core/index.test.mjs","tools/hero-loadout.test.mjs","tools/hero-bot.test.mjs","tools/hero-ledgers.test.mjs",
   "tools/compile-roster.test.mjs","tools/unified-observations.test.mjs","tools/atomic-projection.test.mjs","tools/atomic-commands.test.mjs","tools/skill-refunds.test.mjs","tools/skill-counters.test.mjs","tools/skill-stocks.test.mjs","tools/skill-delays.test.mjs","tools/skill-judgments.test.mjs","tools/skill-suits.test.mjs","tools/skill-claims.test.mjs","tools/skill-phase-costs.test.mjs","tools/skill-collections.test.mjs","tools/skill-sequences.test.mjs","tools/skill-decisions.test.mjs","tools/skill-strikes.test.mjs","tools/skill-staged.test.mjs","tools/skill-progress.test.mjs","tools/skill-reserves.test.mjs","tools/skill-reactions.test.mjs","tools/skill-gifts.test.mjs","tools/skill-fields.test.mjs","tools/skill-offers.test.mjs","tools/skill-sets.test.mjs","tools/skill-queries.test.mjs","tools/skill-transfers.test.mjs",
   "tools/skill-dsl-review.test.mjs",
   "tools/skill-dsl-portable-isolation.test.mjs",
@@ -46,7 +47,7 @@ const artTests=["tools/art/margins/index.test.mjs","tools/art/atlas/index.test.m
 for(const file of cliTests)assert.deepEqual(plan([file]),["code"]);
 for(const file of artTests)assert.deepEqual(plan([file]),["art"]);
 assert.ok(plan(["engine/game.ts"]).includes("proof"));
-for(const file of ["effect-runtime/record","effect-settlement-runtime","quantity-runtime","mission-answers","compile-roster","compile-skills","skill-materials/programs","identity-intake/index",
+for(const file of ["effect-runtime/record","effect-settlement-runtime","quantity-runtime","mission-answers","compile-training","compile-roster","compile-skills","skill-materials/programs","identity-intake/index",
   "identity-intake/compile","identity-intake/stage","identity-intake/play"])
   assert.deepEqual(plan(["tools/"+file+".mjs"]),["proof","code"]);
 assert.deepEqual(plan(["ui/board.tsx"]),["code"]);
@@ -91,6 +92,17 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     run(node,["tools/compile-skills.mjs","--check"],"skill-compiler");
     run(node,["tools/compile-skills.mjs","--catalog","--require-all","--output",".nsh/ci/installed"],"installed-catalog");
     run(node,["tools/compile-roster.mjs","--check"],"roster-compiler");
+    run(node,["tools/compile-training.mjs","--check"],"training-compiler");
+    const audit=run(node,["tools/hero-core/index.mjs"],"hero-core");
+    const core=JSON.parse(audit.match(/^HERO_CORE (.+)$/m)[1]);
+    assert.equal(core.violations,0);
+    assert(core.versions>=79&&core.initial>=133&&core.programs>=139);
+    const check=run(node,["tools/verify-hero-renaming.mjs"],"hero-renaming");
+    const alternate=JSON.parse(check.match(/^RENAMED_HEROES (.+)$/m)[1]);
+    assert.equal(alternate.versions,core.versions);
+    assert.equal(alternate.bindings,core.initial);
+    assert.equal(alternate.programs,core.programs);
+    assert(alternate.mismatches===0 && alternate.v3>=124 && alternate.games===alternate.restores);
     run(node,["tools/compile-queries.mjs","--check"],"query-compiler");
     run(node,["tools/compile-actions.mjs","--check"],"action-compiler");
     run(node,["tools/compile-kinds.mjs","--check"],"skill-kinds");
@@ -135,7 +147,8 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
   if(suite==="proof"){
     const result=run(node,["tools/verify.mjs","--kernel-only"],"lean");
     assert.match(result,/Audited [1-9][0-9]* theorem declarations/);
-    for(const t of ["EffectTrace.checkpoint_equivalence","EffectTrace.replay_equivalence","EffectTrace.all_steps",
+    for(const t of ["Training.printed_iff","Training.authority","Training.original","Training.unique_names","Training.limited_owners",
+      "EffectTrace.checkpoint_equivalence","EffectTrace.replay_equivalence","EffectTrace.all_steps",
       "Kernel.aligned_answer","Kernel.answer_once","Kernel.selected_costs","Kernel.costs_iff","Reaction.selected_use","Reaction.settling_preserves",
       "Quantities.Expr.affine","Quantities.Expr.fixed_independent","Quantities.Expr.draw_clamp","Quantities.Expr.lower_sound",
       "Kernel.safe_run","Kernel.game_safety","Kernel.complete_contract","Ruleset.Replay.check_sound","Ruleset.Replay.check_marks",

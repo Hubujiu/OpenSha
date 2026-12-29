@@ -194,7 +194,7 @@ export const trainingContexts=[
   ["张辽·神","夺锐","seizure"],
   ["张辽·神","止啼","seizure"],
   ["陆抗","集智","slots.集智 insight discard flag"],
-  ["姜维","观星","skill stars legacy.观星"],
+  ["姜维","观星","skill stars legacy.观星 flag"],
   ["刘禅","激将","request assist helped legacy.激将 flag draw"],
   ["司马懿·神","极略","endurance.发动 replaceJudge swapJudge endurance.放逐 ability.翻面 endurance.集智 insight endurance.制衡 endurance.完杀 endurance.解禁 draw payment"],
   ["孙策","英魂","ability.英魂 draw ability.强制弃牌 discard"],

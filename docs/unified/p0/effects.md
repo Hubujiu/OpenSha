@@ -49,7 +49,7 @@
 | `drawExchange` | 程序 · 原生 | `installed` / `identity` | 1 | 回合末询问摸牌，按实际交付张数等量还牌 | 持有者确认、摸牌、交换牌、交给他人 | — | [effects.ts#L217](../../../engine/effects.ts#L217) | 1 |
 | `duel` | 共用 · 共用命令 | `command` / `any` | 1 | 请求出杀，保留所需张数和南蛮标记 | 响应窗口 | response.duel | [effects.ts#L240](../../../engine/effects.ts#L240) | 8 |
 | `economy` | 实验台 · 原生 | `training` / `training` | 5 | 行殇、放逐、颂威、好施、缔盟与再起 | 持有者确认、阵亡与结局、摸牌、交换牌、翻面、获得实体牌、交给他人、回复体力、支付与复验、公开亮牌、选择角色 | — | [effects.ts#L130](../../../engine/effects.ts#L130) | 9 |
-| `endurance` | 实验台 · 原生 | `training` / `training` | 3 | 忍标记、拜印、极略分支和连破 | 持有者确认、资源计数、弃置实体牌、摸牌、额外回合、翻面、授予或借用技能、历史与凭据、降低体力上限、次数与期限、支付与复验、动作许可、濒死与救援、改判、选择实体牌、失技与压制、选择角色 | — | [effects.ts#L89](../../../engine/effects.ts#L89) | 9 |
+| `endurance` | 实验台 · 原生 | `training` / `training` | 3 | 忍标记、拜印、极略分支和连破 | 持有者确认、资源计数、弃置实体牌、摸牌、额外回合、翻面、授予或借用技能、历史与凭据、降低体力上限、次数与期限、支付与复验、动作许可、濒死与救援、改判、选择实体牌、失技与压制、选择角色 | — | [effects.ts#L89](../../../engine/effects.ts#L89) | 7 |
 | `evade` | 共用 · 原生 | `host` / `any` | 1 | 跳过或完成八卦阵后继续询问闪，不再检查防具 | 响应窗口、顺序与续体 | — | [effects.ts#L235](../../../engine/effects.ts#L235) | 4 |
 | `eventChoice` | 程序 · 原生 | `installed` / `any` | 1 | 恢复当前事件程序中指定座位的应答 | 持有者确认、多选项或代答、顺序与续体 | choice.offer | [effects.ts#L226](../../../engine/effects.ts#L226) | 1 |
 | `eventCondition` | 程序 · 原生 | `installed` / `any` | 1 | 到达续体时复读手牌数，决定补足或继续执行分支 | 摸牌、条件与数值查询、顺序与续体 | guard.handBelow | [effects.ts#L223](../../../engine/effects.ts#L223) | 1 |
@@ -166,21 +166,21 @@
 
 | 子步骤 | 字段 | 能力 | 关联技能 | 程序 | 结构依据 |
 | --- | --- | --- | --- | --- | --- |
-| `ability.转移` | name | 多选项或代答、改变伤害来源或承受者、造成伤害、失去体力 | 小乔·天香 | — | [reactions.ts#L82](../../../engine/abilities/reactions.ts#L82) |
-| `ability.拾取` | name | 获得实体牌 | 小乔·天香、孙策·制霸 | — | [awakening.ts#L144](../../../engine/abilities/awakening.ts#L144) |
-| `ability.强制弃牌` | name | 选择实体牌、弃置实体牌、顺序与续体 | 孙坚·英魂 / 孙策·英魂、蔡文姬·悲歌 | — | [reactions.ts#L155](../../../engine/abilities/reactions.ts#L155) |
-| `ability.狂骨` | name | 顺序与续体、多选项或代答、摸牌、回复体力 | 魏延·狂骨 | — | [reactions.ts#L155](../../../engine/abilities/reactions.ts#L155) |
-| `ability.节命` | name | 顺序与续体、选择角色、摸牌 | 荀彧·节命 | — | [reactions.ts#L155](../../../engine/abilities/reactions.ts#L155) |
-| `ability.负伤` | name | 资源计数、本回合标记 | 魏延·奇谋 | — | [actions.ts#L173](../../../engine/abilities/actions.ts#L173) |
-| `ability.比点` | name | 密选与拼点、公开亮牌、支付与复验 | 荀彧·驱虎、太史慈·天义、祝融·烈刃、孙策·制霸 | — | [actions.ts#L145](../../../engine/abilities/actions.ts#L145) |
+| `ability.转移` | name | 多选项或代答、改变伤害来源或承受者、造成伤害、失去体力 | 小乔·天香 | — | [reactions.ts#L83](../../../engine/abilities/reactions.ts#L83) |
+| `ability.拾取` | name | 获得实体牌 | 小乔·天香、孙策·制霸 | — | [awakening.ts#L151](../../../engine/abilities/awakening.ts#L151) |
+| `ability.强制弃牌` | name | 选择实体牌、弃置实体牌、顺序与续体 | 孙坚·英魂 / 孙策·英魂、蔡文姬·悲歌 | — | [reactions.ts#L156](../../../engine/abilities/reactions.ts#L156) |
+| `ability.狂骨` | name | 顺序与续体、多选项或代答、摸牌、回复体力 | 魏延·狂骨 | — | [reactions.ts#L156](../../../engine/abilities/reactions.ts#L156) |
+| `ability.节命` | name | 顺序与续体、选择角色、摸牌 | 荀彧·节命 | — | [reactions.ts#L156](../../../engine/abilities/reactions.ts#L156) |
+| `ability.负伤` | name | 资源计数、本回合标记 | 魏延·奇谋 | — | [actions.ts#L172](../../../engine/abilities/actions.ts#L172) |
+| `ability.比点` | name | 密选与拼点、公开亮牌、支付与复验 | 荀彧·驱虎、太史慈·天义、祝融·烈刃、孙策·制霸 | — | [actions.ts#L144](../../../engine/abilities/actions.ts#L144) |
 | `ability.消耗` | name | 次数与期限 | 贾诩·乱武、魏延·奇谋 | — | [jobs.ts#L31](../../../engine/abilities/jobs.ts#L31) |
-| `ability.夺牌` | name | 获取他人牌、可回放随机 | 祝融·烈刃 | — | [actions.ts#L112](../../../engine/abilities/actions.ts#L112) |
-| `ability.暴虐` | name | 持有者确认、发起与结算判定 | 董卓·暴虐 | — | [actions.ts#L112](../../../engine/abilities/actions.ts#L112) |
-| `ability.近攻` | name | 有向距离、发起用牌、失去体力 | 贾诩·乱武 | — | [actions.ts#L112](../../../engine/abilities/actions.ts#L112) |
-| `ability.引虎` | name | 攻击与用牌范围、选择角色、造成伤害 | 荀彧·驱虎 | — | [actions.ts#L110](../../../engine/abilities/actions.ts#L110) |
-| `ability.天义` | name | 选择角色、密选与拼点 | 太史慈·天义 | — | [actions.ts#L83](../../../engine/abilities/actions.ts#L83) |
-| `ability.烈刃` | name | 选择角色、密选与拼点 | 祝融·烈刃 | — | [actions.ts#L83](../../../engine/abilities/actions.ts#L83) |
-| `ability.驱虎` | name | 选择角色、密选与拼点 | 荀彧·驱虎 | — | [actions.ts#L83](../../../engine/abilities/actions.ts#L83) |
+| `ability.夺牌` | name | 获取他人牌、可回放随机 | 祝融·烈刃 | — | [actions.ts#L111](../../../engine/abilities/actions.ts#L111) |
+| `ability.暴虐` | name | 持有者确认、发起与结算判定 | 董卓·暴虐 | — | [actions.ts#L111](../../../engine/abilities/actions.ts#L111) |
+| `ability.近攻` | name | 有向距离、发起用牌、失去体力 | 贾诩·乱武 | — | [actions.ts#L111](../../../engine/abilities/actions.ts#L111) |
+| `ability.引虎` | name | 攻击与用牌范围、选择角色、造成伤害 | 荀彧·驱虎 | — | [actions.ts#L109](../../../engine/abilities/actions.ts#L109) |
+| `ability.天义` | name | 选择角色、密选与拼点 | 太史慈·天义 | — | [actions.ts#L82](../../../engine/abilities/actions.ts#L82) |
+| `ability.烈刃` | name | 选择角色、密选与拼点 | 祝融·烈刃 | — | [actions.ts#L82](../../../engine/abilities/actions.ts#L82) |
+| `ability.驱虎` | name | 选择角色、密选与拼点 | 荀彧·驱虎 | — | [actions.ts#L82](../../../engine/abilities/actions.ts#L82) |
 | `ability.乱武` | name | 次数与期限、顺序与续体 | 贾诩·乱武 | — | [jobs.ts#L33](../../../engine/abilities/jobs.ts#L33) |
 | `ability.复原` | name | 次数与期限、弃置实体牌、横置与连环、翻面、摸牌、回复体力 | 庞统·涅槃 | — | [jobs.ts#L33](../../../engine/abilities/jobs.ts#L33) |
 | `ability.奇谋` | name | 多选项或代答、失去体力 | 魏延·奇谋 | — | [jobs.ts#L33](../../../engine/abilities/jobs.ts#L33) |
@@ -206,8 +206,8 @@
 | `chain.同袍` | name | 选择角色、摸牌 | 刘备·神·结营 | — | [chain.ts#L62](../../../engine/abilities/chain.ts#L62) |
 | `chain.横置` | name | 横置与连环 | 刘备·神·结营 | — | [chain.ts#L55](../../../engine/abilities/chain.ts#L55) |
 | `chain.变色` | name | 摸牌、强制牌面修正 | 刘备·神·龙怒 | — | [chain.ts#L42](../../../engine/abilities/chain.ts#L42) |
-| `chain.结营` | name | 选择角色 | 刘备·神·结营 | — | [reactions.ts#L26](../../../engine/abilities/reactions.ts#L26) |
-| `chain.龙怒` | name | 失去体力、降低体力上限 | 刘备·神·龙怒 | — | [reactions.ts#L26](../../../engine/abilities/reactions.ts#L26) |
+| `chain.结营` | name | 选择角色 | 刘备·神·结营 | — | [reactions.ts#L27](../../../engine/abilities/reactions.ts#L27) |
+| `chain.龙怒` | name | 失去体力、降低体力上限 | 刘备·神·龙怒 | — | [reactions.ts#L27](../../../engine/abilities/reactions.ts#L27) |
 | `challenge.owner` | stage | 密选与拼点、选择实体牌 | 牵招·势吓、界荀彧·驱虎、杨阜·扞难 | 500004、500002、500003 | [challenges.ts#L130](../../../engine/atomic/challenges.ts#L130) |
 | `challenge.peer` | stage | 密选与拼点、选择实体牌 | 牵招·势吓、界荀彧·驱虎、杨阜·扞难 | 500004、500002、500003 | [challenges.ts#L130](../../../engine/atomic/challenges.ts#L130) |
 | `challenge.target` | stage | 选择角色 | 界典韦·强袭、牵招·势吓、界荀彧·驱虎、杨阜·扞难 | 500001、500004、500002、500003 | [challenges.ts#L91](../../../engine/atomic/challenges.ts#L91) |
@@ -239,25 +239,25 @@
 | `control.固政` | name | 历史与凭据、选择实体牌 | 张昭张纮·固政 | — | [control.ts#L121](../../../engine/abilities/control.ts#L121) |
 | `control.应战` | name | 响应窗口、发起用牌 | 姜维·挑衅 | — | [control.ts#L121](../../../engine/abilities/control.ts#L121) |
 | `control.撤牌` | name | 弃置实体牌 | 姜维·挑衅 | — | [control.ts#L121](../../../engine/abilities/control.ts#L121) |
-| `control.挑衅` | name | 攻击与用牌范围、选择角色 | 姜维·挑衅 | — | [actions.ts#L80](../../../engine/abilities/actions.ts#L80) |
-| `control.收束` | name | 资源计数、支付与复验 | 王基·进趋 | — | [actions.ts#L80](../../../engine/abilities/actions.ts#L80) |
-| `control.直谏` | name | 选择实体牌、选择角色 | 张昭张纮·直谏 | — | [actions.ts#L80](../../../engine/abilities/actions.ts#L80) |
-| `control.进趋` | name | 持有者确认、摸牌 | 王基·进趋 | — | [actions.ts#L80](../../../engine/abilities/actions.ts#L80) |
+| `control.挑衅` | name | 攻击与用牌范围、选择角色 | 姜维·挑衅 | — | [actions.ts#L79](../../../engine/abilities/actions.ts#L79) |
+| `control.收束` | name | 资源计数、支付与复验 | 王基·进趋 | — | [actions.ts#L79](../../../engine/abilities/actions.ts#L79) |
+| `control.直谏` | name | 选择实体牌、选择角色 | 张昭张纮·直谏 | — | [actions.ts#L79](../../../engine/abilities/actions.ts#L79) |
+| `control.进趋` | name | 持有者确认、摸牌 | 王基·进趋 | — | [actions.ts#L79](../../../engine/abilities/actions.ts#L79) |
 | `counsel.核验` | name | 历史与凭据、摸牌 | 蒯良蒯越·审时 | — | [counsel.ts#L38](../../../engine/abilities/counsel.ts#L38) |
 | `counsel.阳` | name | 交给他人、造成伤害 | 蒯良蒯越·审时 | — | [counsel.ts#L38](../../../engine/abilities/counsel.ts#L38) |
 | `counsel.阴` | name | 历史与凭据、交给他人 | 蒯良蒯越·审时 | — | [counsel.ts#L38](../../../engine/abilities/counsel.ts#L38) |
 | `counsel.察看` | name | 持有者确认 | 蒯良蒯越·审时 | — | [counsel.ts#L68](../../../engine/abilities/counsel.ts#L68) |
 | `counsel.赏功` | name | 阵亡与结局、选择角色、摸牌 | 蒯良蒯越·审时 | — | [counsel.ts#L68](../../../engine/abilities/counsel.ts#L68) |
 | `counsel.赠牌` | name | 私看、选择实体牌 | 蒯良蒯越·审时 | — | [counsel.ts#L68](../../../engine/abilities/counsel.ts#L68) |
-| `counsel.审时` | name | 选择角色、选择实体牌 | 蒯良蒯越·审时 | — | [actions.ts#L67](../../../engine/abilities/actions.ts#L67) |
+| `counsel.审时` | name | 选择角色、选择实体牌 | 蒯良蒯越·审时 | — | [actions.ts#L66](../../../engine/abilities/actions.ts#L66) |
 | `damageResponse.afterHit` | stage | 历史与凭据、弃置实体牌 | 谋夏侯惇·刚烈 | 2600001 | [counters.ts#L20](../../../engine/atomic/counters.ts#L20) |
 | `damageResponse.afterPay` | stage | 历史与凭据、顺序与续体 | 谋夏侯惇·刚烈 | 2600001 | [counters.ts#L20](../../../engine/atomic/counters.ts#L20) |
 | `damageResponse.choose` | stage | 多选项或代答、造成伤害 | 谋夏侯惇·刚烈 | 2600001 | [counters.ts#L20](../../../engine/atomic/counters.ts#L20) |
 | `damageResponse.extra` | stage | 造成伤害 | 谋夏侯惇·刚烈 | 2600001 | [counters.ts#L20](../../../engine/atomic/counters.ts#L20) |
 | `damageResponse.pay` | stage | 选择实体牌、支付与复验 | 谋夏侯惇·刚烈 | 2600001 | [counters.ts#L20](../../../engine/atomic/counters.ts#L20) |
 | `damageResponse.wait` | stage | 锁定与消费凭据、造成伤害 | 谋夏侯惇·刚烈 | 2600001 | [counters.ts#L20](../../../engine/atomic/counters.ts#L20) |
-| `defiance.移创` | name | 选择实体牌、弃置实体牌 | 周泰·不屈 | — | [defiance.ts#L61](../../../engine/abilities/defiance.ts#L61) |
-| `defiance.不屈` | name | 濒死与救援、专属牌堆、公开亮牌 | 周泰·不屈 | — | [defiance.ts#L37](../../../engine/abilities/defiance.ts#L37) |
+| `defiance.移创` | name | 选择实体牌、弃置实体牌 | 周泰·不屈 | — | [defiance.ts#L62](../../../engine/abilities/defiance.ts#L62) |
+| `defiance.不屈` | name | 濒死与救援、专属牌堆、公开亮牌 | 周泰·不屈 | — | [defiance.ts#L38](../../../engine/abilities/defiance.ts#L38) |
 | `delayAction.place` | stage | 延时牌放置与传递、选择角色、发起用牌 | 韩浩史涣·慎断 | 2400001 | [delays.ts#L158](../../../engine/atomic/delays.ts#L158) |
 | `delayAction.dismiss` | stage | 延时牌放置与传递、历史与凭据 | 韩浩史涣·慎断 | 2400001 | [delays.ts#L159](../../../engine/atomic/delays.ts#L159) |
 | `delayAction.offer` | stage | 持有者确认、延时牌放置与传递 | 韩浩史涣·慎断 | 2400001 | [delays.ts#L159](../../../engine/atomic/delays.ts#L159) |
@@ -278,18 +278,18 @@
 | `economy.行殇` | name | 阵亡与结局、持有者确认 | 曹丕·行殇 | — | [economy.ts#L101](../../../engine/abilities/economy.ts#L101) |
 | `economy.交换` | name | 交换牌 | 鲁肃·缔盟 | — | [economy.ts#L139](../../../engine/abilities/economy.ts#L139) |
 | `economy.颂威` | name | 持有者确认、摸牌 | 曹丕·颂威 | — | [economy.ts#L94](../../../engine/abilities/economy.ts#L94) |
-| `economy.缔盟` | name | 选择角色、支付与复验 | 鲁肃·缔盟 | — | [actions.ts#L81](../../../engine/abilities/actions.ts#L81) |
+| `economy.缔盟` | name | 选择角色、支付与复验 | 鲁肃·缔盟 | — | [actions.ts#L80](../../../engine/abilities/actions.ts#L80) |
 | `economy.再起` | name | 公开亮牌、获得实体牌、回复体力 | 孟获·再起 | — | [economy.ts#L52](../../../engine/abilities/economy.ts#L52) |
 | `economy.好施` | name | 选择角色、交给他人 | 鲁肃·好施 | — | [economy.ts#L52](../../../engine/abilities/economy.ts#L52) |
 | `economy.放逐` | name | 选择角色、摸牌、翻面 | 曹丕·放逐 | — | [economy.ts#L52](../../../engine/abilities/economy.ts#L52) |
-| `endurance.制衡` | name | 选择实体牌、支付与复验、摸牌 | 司马懿·神·极略 | — | [actions.ts#L63](../../../engine/abilities/actions.ts#L63) |
-| `endurance.发动` | name | 支付与复验、资源计数、额外回合、授予或借用技能 | 司马懿·神·连破、司马懿·神·极略 | — | [endurance.ts#L22](../../../engine/abilities/endurance.ts#L22) |
-| `endurance.完杀` | name | 持有者确认、授予或借用技能 | 司马懿·神·极略 | — | [actions.ts#L64](../../../engine/abilities/actions.ts#L64) |
-| `endurance.拜印` | name | 资源计数、次数与期限、降低体力上限、授予或借用技能 | 司马懿·神·拜印 | — | [actions.ts#L64](../../../engine/abilities/actions.ts#L64) |
-| `endurance.放逐` | name | 选择角色、摸牌、翻面 | 司马懿·神·极略 | — | [actions.ts#L64](../../../engine/abilities/actions.ts#L64) |
-| `endurance.解禁` | name | 失技与压制 | 司马懿·神·极略 | — | [actions.ts#L64](../../../engine/abilities/actions.ts#L64) |
-| `endurance.连破` | name | 历史与凭据、持有者确认 | 司马懿·神·连破 | — | [actions.ts#L64](../../../engine/abilities/actions.ts#L64) |
-| `endurance.集智` | name | 持有者确认、摸牌 | 司马懿·神·极略 | — | [actions.ts#L64](../../../engine/abilities/actions.ts#L64) |
+| `endurance.制衡` | name | 选择实体牌、支付与复验、摸牌 | 司马懿·神·极略 | — | [endurance.ts#L172](../../../engine/abilities/endurance.ts#L172) |
+| `endurance.发动` | name | 支付与复验、资源计数、额外回合、授予或借用技能 | 司马懿·神·连破、司马懿·神·极略 | — | [endurance.ts#L24](../../../engine/abilities/endurance.ts#L24) |
+| `endurance.完杀` | name | 持有者确认、授予或借用技能 | 司马懿·神·极略 | — | [endurance.ts#L28](../../../engine/abilities/endurance.ts#L28) |
+| `endurance.拜印` | name | 资源计数、次数与期限、降低体力上限、授予或借用技能 | 司马懿·神·拜印 | — | [endurance.ts#L28](../../../engine/abilities/endurance.ts#L28) |
+| `endurance.放逐` | name | 选择角色、摸牌、翻面 | 司马懿·神·极略 | — | [endurance.ts#L28](../../../engine/abilities/endurance.ts#L28) |
+| `endurance.解禁` | name | 失技与压制 | 司马懿·神·极略 | — | [endurance.ts#L28](../../../engine/abilities/endurance.ts#L28) |
+| `endurance.连破` | name | 历史与凭据、持有者确认 | 司马懿·神·连破 | — | [endurance.ts#L28](../../../engine/abilities/endurance.ts#L28) |
+| `endurance.集智` | name | 持有者确认、摸牌 | 司马懿·神·极略 | — | [endurance.ts#L28](../../../engine/abilities/endurance.ts#L28) |
 | `field.store` | stage | 专属牌堆、持有者确认 | 曹真·司敌 | 1000001 | [fields.ts#L74](../../../engine/atomic/fields.ts#L74) |
 | `field.grant` | stage | 授予或借用技能、专属牌堆 | 钟会·排异、毌丘俭·清侧 | 1000004、1000006 | [fields.ts#L275](../../../engine/atomic/fields.ts#L275) |
 | `field.reduce` | stage | 专属牌堆、动作许可 | 曹真·司敌 | 1000001 | [fields.ts#L96](../../../engine/atomic/fields.ts#L96) |
@@ -302,14 +302,14 @@
 | `field.sample` | stage | 可回放随机、获取他人牌 | 毌丘俭·征荣 | 1000005 | [fields.ts#L197](../../../engine/atomic/fields.ts#L197) |
 | `field.use` | stage | 专属牌堆、选择角色 | 毌丘俭·征荣 | 1000005 | [fields.ts#L186](../../../engine/atomic/fields.ts#L186) |
 | `field.prepare` | stage | 条件与数值查询、历史与凭据 | 钟会·自立、毌丘俭·鸿举 | 1000004、1000006 | [fields.ts#L215](../../../engine/atomic/fields.ts#L215) |
-| `forecast.大雾` | name | 支付与复验、专属牌堆、选择角色、防止伤害 | 诸葛亮·神·大雾 | — | [weather.ts#L34](../../../engine/abilities/weather.ts#L34) |
-| `forecast.狂风` | name | 支付与复验、专属牌堆、选择角色、伤害量修正 | 诸葛亮·神·狂风 | — | [weather.ts#L34](../../../engine/abilities/weather.ts#L34) |
+| `forecast.大雾` | name | 支付与复验、专属牌堆、选择角色、防止伤害 | 诸葛亮·神·大雾 | — | [weather.ts#L35](../../../engine/abilities/weather.ts#L35) |
+| `forecast.狂风` | name | 支付与复验、专属牌堆、选择角色、伤害量修正 | 诸葛亮·神·狂风 | — | [weather.ts#L35](../../../engine/abilities/weather.ts#L35) |
 | `four.分配` | name | 选择角色、资源计数 | 周瑜·神·业炎 | — | [four.ts#L105](../../../engine/abilities/four.ts#L105) |
 | `four.点火` | name | 支付与复验、失去体力、造成伤害 | 周瑜·神·业炎 | — | [four.ts#L105](../../../engine/abilities/four.ts#L105) |
 | `four.花色` | name | 选择实体牌、支付与复验、弃置实体牌、降低体力上限、动作许可、回复体力、摸牌 | 周瑜·神·业炎、甘宁·神·魄袭 | — | [four.ts#L107](../../../engine/abilities/four.ts#L107) |
-| `four.业炎` | name | 多选项或代答、次数与期限 | 周瑜·神·业炎 | — | [actions.ts#L66](../../../engine/abilities/actions.ts#L66) |
-| `four.琴音` | name | 多选项或代答、顺序与续体、回复体力、失去体力 | 周瑜·神·琴音 | — | [actions.ts#L66](../../../engine/abilities/actions.ts#L66) |
-| `four.魄袭` | name | 选择角色、私看、次数与期限 | 甘宁·神·魄袭 | — | [actions.ts#L66](../../../engine/abilities/actions.ts#L66) |
+| `four.业炎` | name | 多选项或代答、次数与期限 | 周瑜·神·业炎 | — | [actions.ts#L65](../../../engine/abilities/actions.ts#L65) |
+| `four.琴音` | name | 多选项或代答、顺序与续体、回复体力、失去体力 | 周瑜·神·琴音 | — | [actions.ts#L65](../../../engine/abilities/actions.ts#L65) |
+| `four.魄袭` | name | 选择角色、私看、次数与期限 | 甘宁·神·魄袭 | — | [actions.ts#L65](../../../engine/abilities/actions.ts#L65) |
 | `gateReply.offer` | stage | 持有者确认、回合与阶段推进 | 界马岱·潜袭 | 600005 | [intercepts.ts#L170](../../../engine/atomic/intercepts.ts#L170) |
 | `gateReply.pay` | stage | 选择实体牌、支付与复验 | 界马岱·潜袭 | 600005 | [intercepts.ts#L188](../../../engine/atomic/intercepts.ts#L188) |
 | `gateReply.target` | stage | 选择角色、动作许可 | 界马岱·潜袭 | 600005 | [intercepts.ts#L202](../../../engine/atomic/intercepts.ts#L202) |
@@ -327,9 +327,9 @@
 | `honor.取荣` | name | 可回放随机、获取他人牌、专属牌堆 | 毌丘俭·征荣 | — | [honor.ts#L48](../../../engine/abilities/honor.ts#L48) |
 | `honor.收荣` | name | 获得实体牌、支付与复验 | 毌丘俭·清侧 | — | [honor.ts#L71](../../../engine/abilities/honor.ts#L71) |
 | `honor.征荣` | name | 选择角色、选择实体牌 | 毌丘俭·征荣 | — | [honor.ts#L34](../../../engine/abilities/honor.ts#L34) |
-| `honor.清侧` | name | 选择实体牌、专属牌堆 | 毌丘俭·清侧 | — | [actions.ts#L69](../../../engine/abilities/actions.ts#L69) |
-| `honor.除牌` | name | 选择角色、弃置实体牌 | 毌丘俭·清侧 | — | [actions.ts#L69](../../../engine/abilities/actions.ts#L69) |
-| `honor.鸿举` | name | 次数与期限、交换牌 | 毌丘俭·鸿举 | — | [actions.ts#L69](../../../engine/abilities/actions.ts#L69) |
+| `honor.清侧` | name | 选择实体牌、专属牌堆 | 毌丘俭·清侧 | — | [actions.ts#L68](../../../engine/abilities/actions.ts#L68) |
+| `honor.除牌` | name | 选择角色、弃置实体牌 | 毌丘俭·清侧 | — | [actions.ts#L68](../../../engine/abilities/actions.ts#L68) |
+| `honor.鸿举` | name | 次数与期限、交换牌 | 毌丘俭·鸿举 | — | [actions.ts#L68](../../../engine/abilities/actions.ts#L68) |
 | `inquiry.选牌` | name | 选择实体牌、获得实体牌、牌堆顶底操作 | 诸葛瞻·罪论 | — | [inquiry.ts#L42](../../../engine/abilities/inquiry.ts#L42) |
 | `inquiry.察看` | name | 私看、历史与凭据、资源计数 | 诸葛瞻·罪论 | — | [inquiry.ts#L35](../../../engine/abilities/inquiry.ts#L35) |
 | `inquiry.罪论` | name | 持有者确认 | 诸葛瞻·罪论 | — | [inquiry.ts#L35](../../../engine/abilities/inquiry.ts#L35) |
@@ -339,33 +339,33 @@
 | `inspection.置顶` | name | 牌堆顶底操作 | 吕蒙·神·攻心 | — | [inspection.ts#L71](../../../engine/abilities/inspection.ts#L71) |
 | `inspection.分色` | name | 选择实体牌、获得实体牌、弃置实体牌 | 吕蒙·神·涉猎 | — | [inspection.ts#L40](../../../engine/abilities/inspection.ts#L40) |
 | `inspection.观看` | name | 私看、选择实体牌 | 吕蒙·神·攻心 | — | [inspection.ts#L62](../../../engine/abilities/inspection.ts#L62) |
-| `inspection.攻心` | name | 次数与期限、选择角色 | 吕蒙·神·攻心 | — | [actions.ts#L70](../../../engine/abilities/actions.ts#L70) |
-| `inspection.涉猎` | name | 公开亮牌 | 吕蒙·神·涉猎 | — | [actions.ts#L70](../../../engine/abilities/actions.ts#L70) |
+| `inspection.攻心` | name | 次数与期限、选择角色 | 吕蒙·神·攻心 | — | [actions.ts#L69](../../../engine/abilities/actions.ts#L69) |
+| `inspection.涉猎` | name | 公开亮牌 | 吕蒙·神·涉猎 | — | [actions.ts#L69](../../../engine/abilities/actions.ts#L69) |
 | `judgment.answer` | stage | 多选项或代答、摸牌 | 陈群·法恩 | 2300002 | [judgments.ts#L136](../../../engine/atomic/judgments.ts#L136) |
 | `judgment.target` | stage | 选择角色、发起与结算判定 | 陈群·定品 | 2300001 | [judgments.ts#L126](../../../engine/atomic/judgments.ts#L126) |
 | `judgment.price` | stage | 选择实体牌、支付与复验 | 陈群·定品 | 2300001 | [judgments.ts#L54](../../../engine/atomic/judgments.ts#L54) |
 | `judgment.status` | stage | 时机订阅、持有者确认 | 陈群·法恩 | 2300002 | [judgments.ts#L97](../../../engine/atomic/judgments.ts#L97) |
-| `legacy.纳牌` | name | 获得实体牌 | 孙策·制霸 | — | [actions.ts#L111](../../../engine/abilities/actions.ts#L111) |
-| `legacy.制霸` | name | 持有者确认、密选与拼点 | 孙策·制霸 | — | [actions.ts#L77](../../../engine/abilities/actions.ts#L77) |
-| `legacy.激将` | name | 次数与期限、持有者确认、摸牌 | 刘备·激将 / 刘禅·激将 | — | [actions.ts#L77](../../../engine/abilities/actions.ts#L77) |
-| `legacy.凿险` | name | 次数与期限、专属牌堆、降低体力上限、授予或借用技能 | 邓艾·凿险 | — | [awakening.ts#L30](../../../engine/abilities/awakening.ts#L30) |
-| `legacy.屯田` | name | 持有者确认、发起与结算判定 | 邓艾·屯田 | — | [awakening.ts#L30](../../../engine/abilities/awakening.ts#L30) |
-| `legacy.志继` | name | 次数与期限、多选项或代答、摸牌、回复体力、降低体力上限、授予或借用技能 | 姜维·志继 | — | [awakening.ts#L30](../../../engine/abilities/awakening.ts#L30) |
-| `legacy.放权` | name | 选择角色、弃置实体牌、额外回合 | 刘禅·放权 | — | [awakening.ts#L30](../../../engine/abilities/awakening.ts#L30) |
-| `legacy.激昂` | name | 持有者确认、摸牌 | 孙策·激昂 | — | [awakening.ts#L30](../../../engine/abilities/awakening.ts#L30) |
-| `legacy.若愚` | name | 次数与期限、增加体力上限、回复体力、授予或借用技能 | 刘禅·若愚 | — | [awakening.ts#L30](../../../engine/abilities/awakening.ts#L30) |
-| `legacy.观星` | name | 私看、牌堆顶底操作 | 诸葛亮·观星 / 姜维·观星 | — | [awakening.ts#L30](../../../engine/abilities/awakening.ts#L30) |
-| `legacy.魂姿` | name | 次数与期限、降低体力上限、授予或借用技能 | 孙策·魂姿 | — | [awakening.ts#L30](../../../engine/abilities/awakening.ts#L30) |
+| `legacy.纳牌` | name | 获得实体牌 | 孙策·制霸 | — | [actions.ts#L110](../../../engine/abilities/actions.ts#L110) |
+| `legacy.制霸` | name | 持有者确认、密选与拼点 | 孙策·制霸 | — | [actions.ts#L76](../../../engine/abilities/actions.ts#L76) |
+| `legacy.激将` | name | 次数与期限、持有者确认、摸牌 | 刘备·激将 / 刘禅·激将 | — | [actions.ts#L76](../../../engine/abilities/actions.ts#L76) |
+| `legacy.凿险` | name | 次数与期限、专属牌堆、降低体力上限、授予或借用技能 | 邓艾·凿险 | — | [awakening.ts#L36](../../../engine/abilities/awakening.ts#L36) |
+| `legacy.屯田` | name | 持有者确认、发起与结算判定 | 邓艾·屯田 | — | [awakening.ts#L36](../../../engine/abilities/awakening.ts#L36) |
+| `legacy.志继` | name | 次数与期限、多选项或代答、摸牌、回复体力、降低体力上限、授予或借用技能 | 姜维·志继 | — | [awakening.ts#L36](../../../engine/abilities/awakening.ts#L36) |
+| `legacy.放权` | name | 选择角色、弃置实体牌、额外回合 | 刘禅·放权 | — | [awakening.ts#L36](../../../engine/abilities/awakening.ts#L36) |
+| `legacy.激昂` | name | 持有者确认、摸牌 | 孙策·激昂 | — | [awakening.ts#L36](../../../engine/abilities/awakening.ts#L36) |
+| `legacy.若愚` | name | 次数与期限、增加体力上限、回复体力、授予或借用技能 | 刘禅·若愚 | — | [awakening.ts#L36](../../../engine/abilities/awakening.ts#L36) |
+| `legacy.观星` | name | 私看、牌堆顶底操作 | 诸葛亮·观星 / 姜维·观星 | — | [awakening.ts#L36](../../../engine/abilities/awakening.ts#L36) |
+| `legacy.魂姿` | name | 次数与期限、降低体力上限、授予或借用技能 | 孙策·魂姿 | — | [awakening.ts#L36](../../../engine/abilities/awakening.ts#L36) |
 | `maneuver.迁移` | name | 跨区移动、延时牌放置与传递、装卸装备 | 张郃·巧变 | — | [maneuvers.ts#L118](../../../engine/abilities/maneuvers.ts#L118) |
-| `maneuver.悲歌` | name | 支付与复验、发起与结算判定 | 蔡文姬·悲歌 | — | [reactions.ts#L51](../../../engine/abilities/reactions.ts#L51) |
+| `maneuver.悲歌` | name | 支付与复验、发起与结算判定 | 蔡文姬·悲歌 | — | [reactions.ts#L52](../../../engine/abilities/reactions.ts#L52) |
 | `maneuver.取牌` | name | 选择角色、获取他人牌、可回放随机 | 张郃·巧变 | — | [maneuvers.ts#L104](../../../engine/abilities/maneuvers.ts#L104) |
 | `maneuver.调动` | name | 选择实体牌、选择角色 | 张郃·巧变 | — | [maneuvers.ts#L68](../../../engine/abilities/maneuvers.ts#L68) |
-| `mask.亮出` | name | 授予或借用技能、失技与压制 | 左慈·化身 | — | [masks.ts#L145](../../../engine/abilities/masks.ts#L145) |
-| `mask.新生` | name | 持有者确认、可回放随机、顺序与续体 | 左慈·新生 | — | [masks.ts#L114](../../../engine/abilities/masks.ts#L114) |
-| `mask.保留` | name | 多选项或代答 | 左慈·化身 | — | [masks.ts#L147](../../../engine/abilities/masks.ts#L147) |
-| `mask.回合开始` | name | 私看、多选项或代答 | 左慈·化身 | — | [masks.ts#L38](../../../engine/abilities/masks.ts#L38) |
-| `mask.回合结束` | name | 私看、多选项或代答 | 左慈·化身 | — | [masks.ts#L38](../../../engine/abilities/masks.ts#L38) |
-| `mask.开局` | name | 私看、多选项或代答 | 左慈·化身 | — | [masks.ts#L38](../../../engine/abilities/masks.ts#L38) |
+| `mask.亮出` | name | 授予或借用技能、失技与压制 | 左慈·化身 | — | [masks.ts#L152](../../../engine/abilities/masks.ts#L152) |
+| `mask.新生` | name | 持有者确认、可回放随机、顺序与续体 | 左慈·新生 | — | [masks.ts#L121](../../../engine/abilities/masks.ts#L121) |
+| `mask.保留` | name | 多选项或代答 | 左慈·化身 | — | [masks.ts#L154](../../../engine/abilities/masks.ts#L154) |
+| `mask.回合开始` | name | 私看、多选项或代答 | 左慈·化身 | — | [masks.ts#L42](../../../engine/abilities/masks.ts#L42) |
+| `mask.回合结束` | name | 私看、多选项或代答 | 左慈·化身 | — | [masks.ts#L42](../../../engine/abilities/masks.ts#L42) |
+| `mask.开局` | name | 私看、多选项或代答 | 左慈·化身 | — | [masks.ts#L42](../../../engine/abilities/masks.ts#L42) |
 | `matching.七星` | skill | 专属牌堆、选择实体牌、交换牌 | 诸葛亮·神·七星 | — | [deposits.ts#L50](../../../engine/abilities/deposits.ts#L50) |
 | `matching.鸿举` | skill | 专属牌堆、选择实体牌、交换牌、降低体力上限、授予或借用技能 | 毌丘俭·鸿举 | — | [deposits.ts#L50](../../../engine/abilities/deposits.ts#L50) |
 | `offer.inspect` | stage | 私看 | SP曹仁·伪溃 | 900005 | [offers.ts#L114](../../../engine/atomic/offers.ts#L114) |
@@ -390,9 +390,9 @@
 | `provision.移橘` | name | 资源计数 | 陆绩·遗礼 | — | [provisions.ts#L113](../../../engine/abilities/provisions.ts#L113) |
 | `provision.结约` | name | 历史与凭据、次数与期限 | 郝昭·镇骨 | — | [provisions.ts#L113](../../../engine/abilities/provisions.ts#L113) |
 | `provision.整论` | name | 资源计数 | 陆绩·整论 | — | [provisions.ts#L50](../../../engine/abilities/provisions.ts#L50) |
-| `provision.遗礼` | name | 选择角色、多选项或代答 | 陆绩·遗礼 | — | [actions.ts#L73](../../../engine/abilities/actions.ts#L73) |
-| `provision.镇骨` | name | 选择角色 | 郝昭·镇骨 | — | [actions.ts#L73](../../../engine/abilities/actions.ts#L73) |
-| `provision.飞军` | name | 支付与复验、选择角色、弃置实体牌 | 王平·飞军 | — | [actions.ts#L73](../../../engine/abilities/actions.ts#L73) |
+| `provision.遗礼` | name | 选择角色、多选项或代答 | 陆绩·遗礼 | — | [actions.ts#L72](../../../engine/abilities/actions.ts#L72) |
+| `provision.镇骨` | name | 选择角色 | 郝昭·镇骨 | — | [actions.ts#L72](../../../engine/abilities/actions.ts#L72) |
+| `provision.飞军` | name | 支付与复验、选择角色、弃置实体牌 | 王平·飞军 | — | [actions.ts#L72](../../../engine/abilities/actions.ts#L72) |
 | `rage.无谋` | name | 支付与复验、失去体力 | 吕布·神·无谋 | — | [rage.ts#L40](../../../engine/abilities/rage.ts#L40) |
 | `rage.无前` | name | 支付与复验、授予或借用技能、防具结算 | 吕布·神·无前 | — | [rage.ts#L62](../../../engine/abilities/rage.ts#L62) |
 | `rage.弃四张` | name | 支付与复验、弃置实体牌 | 吕布·神·神愤 | — | [rage.ts#L60](../../../engine/abilities/rage.ts#L60) |
@@ -435,16 +435,16 @@
 | `sequence.pay` | stage | 选择实体牌、支付与复验 | SP蔡文姬·陈情 | 1800001 | [sequences.ts#L73](../../../engine/atomic/sequences.ts#L73) |
 | `sequence.choose` | stage | 多选项或代答 | SP蔡文姬·陈情 | 1800001 | [sequences.ts#L57](../../../engine/atomic/sequences.ts#L57) |
 | `sequence.recall` | stage | 历史与凭据 | SP蔡文姬·默识 | 1800002 | [sequences.ts#L148](../../../engine/atomic/sequences.ts#L148) |
-| `slots.献装` | name | 装备栏状态、交给他人、装卸装备 | 张绣·踞襄 | — | [slots.ts#L133](../../../engine/abilities/slots.ts#L133) |
-| `slots.从谏` | name | 选择角色、交给他人、摸牌 | 张绣·从谏 | — | [slots.ts#L57](../../../engine/abilities/slots.ts#L57) |
-| `slots.废除` | name | 装备栏状态、装卸装备、授予或借用技能、摸牌 | 陆抗·决堰 | — | [slots.ts#L86](../../../engine/abilities/slots.ts#L86) |
-| `slots.封锁` | name | 次数与期限、装备栏状态、弃置实体牌、动作许可 | 张绣·雄乱 | — | [slots.ts#L104](../../../engine/abilities/slots.ts#L104) |
-| `slots.决堰` | name | 多选项或代答、装备栏状态 | 陆抗·决堰 | — | [actions.ts#L65](../../../engine/abilities/actions.ts#L65) |
-| `slots.破势` | name | 次数与期限、降低体力上限、失技与压制、授予或借用技能 | 陆抗·破势 | — | [actions.ts#L65](../../../engine/abilities/actions.ts#L65) |
-| `slots.补牌` | name | 摸牌 | 陆抗·破势 | — | [actions.ts#L65](../../../engine/abilities/actions.ts#L65) |
-| `slots.踞襄` | name | 选择实体牌、装卸装备 | 张绣·踞襄 | — | [actions.ts#L65](../../../engine/abilities/actions.ts#L65) |
-| `slots.雄乱` | name | 选择角色 | 张绣·雄乱 | — | [actions.ts#L65](../../../engine/abilities/actions.ts#L65) |
-| `slots.集智` | name | 持有者确认、摸牌 | 黄月英·集智 / 陆抗·集智 | — | [actions.ts#L65](../../../engine/abilities/actions.ts#L65) |
+| `slots.献装` | name | 装备栏状态、交给他人、装卸装备 | 张绣·踞襄 | — | [slots.ts#L153](../../../engine/abilities/slots.ts#L153) |
+| `slots.从谏` | name | 选择角色、交给他人、摸牌 | 张绣·从谏 | — | [slots.ts#L62](../../../engine/abilities/slots.ts#L62) |
+| `slots.废除` | name | 装备栏状态、装卸装备、授予或借用技能、摸牌 | 陆抗·决堰 | — | [slots.ts#L106](../../../engine/abilities/slots.ts#L106) |
+| `slots.封锁` | name | 次数与期限、装备栏状态、弃置实体牌、动作许可 | 张绣·雄乱 | — | [slots.ts#L124](../../../engine/abilities/slots.ts#L124) |
+| `slots.决堰` | name | 多选项或代答、装备栏状态 | 陆抗·决堰 | — | [actions.ts#L64](../../../engine/abilities/actions.ts#L64) |
+| `slots.破势` | name | 次数与期限、降低体力上限、失技与压制、授予或借用技能 | 陆抗·破势 | — | [actions.ts#L64](../../../engine/abilities/actions.ts#L64) |
+| `slots.补牌` | name | 摸牌 | 陆抗·破势 | — | [actions.ts#L64](../../../engine/abilities/actions.ts#L64) |
+| `slots.踞襄` | name | 选择实体牌、装卸装备 | 张绣·踞襄 | — | [actions.ts#L64](../../../engine/abilities/actions.ts#L64) |
+| `slots.雄乱` | name | 选择角色 | 张绣·雄乱 | — | [actions.ts#L64](../../../engine/abilities/actions.ts#L64) |
+| `slots.集智` | name | 持有者确认、摸牌 | 黄月英·集智 / 陆抗·集智 | — | [actions.ts#L64](../../../engine/abilities/actions.ts#L64) |
 | `staged.answer` | stage | 密选与拼点、选择实体牌 | 羊祜·明伐 | 1500001 | [staged.ts#L283](../../../engine/atomic/staged.ts#L283) |
 | `staged.show` | stage | 公开亮牌、历史与凭据 | 羊祜·明伐 | 1500001 | [staged.ts#L260](../../../engine/atomic/staged.ts#L260) |
 | `staged.arm` | stage | 装卸装备 | 羊祜·戎备 | 1500002 | [staged.ts#L298](../../../engine/atomic/staged.ts#L298) |
@@ -455,15 +455,15 @@
 | `staged.aim` | stage | 选择角色、转移或追加目标 | 界吴懿·奔袭 | 1500003 | [staged.ts#L232](../../../engine/atomic/staged.ts#L232) |
 | `staged.price` | stage | 支付与复验、有向距离 | 界吴懿·奔袭 | 1500003 | [staged.ts#L174](../../../engine/atomic/staged.ts#L174) |
 | `staged.decline` | stage | 历史与凭据 | 羊祜·明伐 | 1500001 | [staged.ts#L129](../../../engine/atomic/staged.ts#L129) |
-| `strategy.列阵` | name | 支付与复验、资源计数、顺序与续体 | 陆逊·神·绽火 | — | [actions.ts#L72](../../../engine/abilities/actions.ts#L72) |
-| `strategy.绽火` | name | 选择角色、资源计数 | 陆逊·神·绽火 | — | [actions.ts#L72](../../../engine/abilities/actions.ts#L72) |
-| `strategy.弃牌` | name | 可回放随机、弃置实体牌 | 陆逊·神·摧克 | — | [strategy.ts#L101](../../../engine/abilities/strategy.ts#L101) |
-| `strategy.点火` | name | 造成伤害 | 陆逊·神·绽火 | — | [strategy.ts#L101](../../../engine/abilities/strategy.ts#L101) |
-| `strategy.首击` | name | 资源计数、造成伤害、横置与连环 | 陆逊·神·摧克 | — | [strategy.ts#L101](../../../engine/abilities/strategy.ts#L101) |
-| `strategy.卸甲` | name | 装卸装备、弃置实体牌 | 陆逊·神·绽火 | — | [reactions.ts#L24](../../../engine/abilities/reactions.ts#L24) |
-| `strategy.摧克` | name | 选择角色、资源计数 | 陆逊·神·摧克 | — | [reactions.ts#L24](../../../engine/abilities/reactions.ts#L24) |
-| `strategy.追击` | name | 资源计数、持有者确认 | 陆逊·神·摧克 | — | [reactions.ts#L24](../../../engine/abilities/reactions.ts#L24) |
-| `strategy.齐攻` | name | 资源计数、造成伤害、顺序与续体 | 陆逊·神·摧克 | — | [reactions.ts#L24](../../../engine/abilities/reactions.ts#L24) |
+| `strategy.列阵` | name | 支付与复验、资源计数、顺序与续体 | 陆逊·神·绽火 | — | [actions.ts#L71](../../../engine/abilities/actions.ts#L71) |
+| `strategy.绽火` | name | 选择角色、资源计数 | 陆逊·神·绽火 | — | [actions.ts#L71](../../../engine/abilities/actions.ts#L71) |
+| `strategy.弃牌` | name | 可回放随机、弃置实体牌 | 陆逊·神·摧克 | — | [strategy.ts#L103](../../../engine/abilities/strategy.ts#L103) |
+| `strategy.点火` | name | 造成伤害 | 陆逊·神·绽火 | — | [strategy.ts#L103](../../../engine/abilities/strategy.ts#L103) |
+| `strategy.首击` | name | 资源计数、造成伤害、横置与连环 | 陆逊·神·摧克 | — | [strategy.ts#L103](../../../engine/abilities/strategy.ts#L103) |
+| `strategy.卸甲` | name | 装卸装备、弃置实体牌 | 陆逊·神·绽火 | — | [reactions.ts#L25](../../../engine/abilities/reactions.ts#L25) |
+| `strategy.摧克` | name | 选择角色、资源计数 | 陆逊·神·摧克 | — | [reactions.ts#L25](../../../engine/abilities/reactions.ts#L25) |
+| `strategy.追击` | name | 资源计数、持有者确认 | 陆逊·神·摧克 | — | [reactions.ts#L25](../../../engine/abilities/reactions.ts#L25) |
+| `strategy.齐攻` | name | 资源计数、造成伤害、顺序与续体 | 陆逊·神·摧克 | — | [reactions.ts#L25](../../../engine/abilities/reactions.ts#L25) |
 | `strikeChoice.offer` | stage | 持有者确认 | 谋马超·铁骑、谋黄忠·烈弓 | 1600001、1600002 | [strikes.ts#L89](../../../engine/atomic/strikes.ts#L89) |
 | `strikeChoice.obtain` | stage | 获取他人牌 | 谋马超·铁骑 | 1600001 | [strikes.ts#L147](../../../engine/atomic/strikes.ts#L147) |
 | `strikeChoice.plan` | stage | 同时选择与密封提交、多选项或代答 | 谋马超·铁骑 | 1600001 | [strikes.ts#L133](../../../engine/atomic/strikes.ts#L133) |
@@ -479,7 +479,7 @@
 | `study.定色` | name | 选择实体牌、支付与复验、攻击与用牌范围、用牌次数 | 许攸·成略 | — | [study.ts#L58](../../../engine/abilities/study.ts#L58) |
 | `study.恃才` | name | 历史与凭据、持有者确认 | 许攸·恃才 | — | [study.ts#L31](../../../engine/abilities/study.ts#L31) |
 | `study.置顶` | name | 牌堆顶底操作、摸牌 | 许攸·恃才 | — | [study.ts#L38](../../../engine/abilities/study.ts#L38) |
-| `study.成略` | name | 次数与期限、摸牌 | 许攸·成略 | — | [actions.ts#L71](../../../engine/abilities/actions.ts#L71) |
+| `study.成略` | name | 次数与期限、摸牌 | 许攸·成略 | — | [actions.ts#L70](../../../engine/abilities/actions.ts#L70) |
 | `suit.pay` | stage | 支付与复验、强制牌面修正 | 孙资刘放·讥谀 | 2200002 | [suits.ts#L118](../../../engine/atomic/suits.ts#L118) |
 | `suit.reward` | stage | 历史与凭据、多选项或代答 | 孙资刘放·瑰藻 | 2200001 | [suits.ts#L110](../../../engine/atomic/suits.ts#L110) |
 | `trait.忘隙` | name | 顺序与续体、摸牌 | 李典·忘隙 | — | [traits.ts#L131](../../../engine/traits.ts#L131) |
@@ -494,10 +494,10 @@
 | `trait.机捷` | name | 私看、选择角色、获得实体牌 | 伊籍·机捷 | — | [game.ts#L500](../../../engine/game.ts#L500) |
 | `trait.神智` | name | 支付与复验、回复体力 | 甘夫人·神智 | — | [game.ts#L500](../../../engine/game.ts#L500) |
 | `tribute.target` | required | 获取他人牌、可回放随机 | 曹操·神·归心 | — | [tribute.ts#L34](../../../engine/abilities/tribute.ts#L34) |
-| `tribute.left` | required | 顺序与续体、翻面 | 曹操·神·归心 | — | [reactions.ts#L52](../../../engine/abilities/reactions.ts#L52) |
+| `tribute.left` | required | 顺序与续体、翻面 | 曹操·神·归心 | — | [reactions.ts#L53](../../../engine/abilities/reactions.ts#L53) |
 | `writ.托付` | name | 专属牌堆、交换牌 | 卢植·明任 | — | [writ.ts#L46](../../../engine/abilities/writ.ts#L46) |
 | `writ.转换` | name | 次数与期限 | 卢植·贞良 | — | [writ.ts#L58](../../../engine/abilities/writ.ts#L58) |
-| `writ.明任` | name | 选择实体牌、专属牌堆 | 卢植·明任 | — | [actions.ts#L68](../../../engine/abilities/actions.ts#L68) |
-| `writ.易任` | name | 选择实体牌、交换牌 | 卢植·明任 | — | [actions.ts#L68](../../../engine/abilities/actions.ts#L68) |
-| `writ.答礼` | name | 选择角色、摸牌 | 卢植·贞良 | — | [actions.ts#L68](../../../engine/abilities/actions.ts#L68) |
-| `writ.贞良` | name | 支付与复验、攻击与用牌范围、选择角色、造成伤害 | 卢植·贞良 | — | [actions.ts#L68](../../../engine/abilities/actions.ts#L68) |
+| `writ.明任` | name | 选择实体牌、专属牌堆 | 卢植·明任 | — | [actions.ts#L67](../../../engine/abilities/actions.ts#L67) |
+| `writ.易任` | name | 选择实体牌、交换牌 | 卢植·明任 | — | [actions.ts#L67](../../../engine/abilities/actions.ts#L67) |
+| `writ.答礼` | name | 选择角色、摸牌 | 卢植·贞良 | — | [actions.ts#L67](../../../engine/abilities/actions.ts#L67) |
+| `writ.贞良` | name | 支付与复验、攻击与用牌范围、选择角色、造成伤害 | 卢植·贞良 | — | [actions.ts#L67](../../../engine/abilities/actions.ts#L67) |

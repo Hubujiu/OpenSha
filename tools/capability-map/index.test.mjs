@@ -130,7 +130,8 @@ test('multiple bearers and conditional grants do not inherit unrelated printed p
   assert.equal(one('skill','怀柔').grants[0].revoked,'决堰');
   assert(lookup(m,'skill','马术').length>1);
   assert.deepEqual(one('skill','奇袭').contextCommands,[]);
-  assert(one('skill','奇袭').staticLinks.every(l=>l.relation==='homonym'));
+  assert.deepEqual(one('skill','奇袭').staticLinks,[]);
+  assert.deepEqual(one('skill','奇袭').inline.basis,['viewAs']);
   assert(one('skill','帷幕').inline.result.includes('过滤'));
 });
 
@@ -195,7 +196,9 @@ test('reject a discriminator with no role, a broken backend and an out-of-range 
   broken.atomicOperations=[];
   assert.throws(()=>effectMap(v,v.atomicCapabilities),/Backend operation/);
   const [w]=change('draw');
-  w.skillMappings.find(r=>r.key==='奇袭').producerRefs.damage=[-1];
+  const strike=w.skillMappings.find(r=>r.key==='摧克');
+  assert(strike.producerRefs.damage.length);
+  strike.producerRefs.damage=[-1];
   assert.throws(()=>runtimeMap(w,installed),/Invalid constructor/);
   const [z,extra]=change('skip');
   extra.kind='unmapped';

@@ -1,3 +1,4 @@
+import {parityAction} from "./training.ts";
 import { enqueueEffects } from "../atomic/stack.ts";
 import {atom} from "../atomic/commands.ts";
 import type { Seat } from "../cards.ts";
@@ -88,15 +89,16 @@ export function strategy(g:Game,e:Strategy){
       if(!has(p,e.name))return;
       const opts=g.players.filter(t=>t.life==="alive").map(t=>targetOption(t,[
         {kind:"strategy",actor,name:"首击",target:t.seat}],t.team===p.team?-1:1));
-      pick(g,actor,marks%2?"摧克 · 造成伤害":"摧克 · 横置并弃牌",[...opts,omit]);
+      pick(g,actor,e.name+" · "+parityAction(marks).caption,[...opts,omit]);
       break;
     }
     case "首击":{
       const {target}=e;
-      g.stratagem={actor,kind:marks%2?"奇袭":"横置",targets:[target]};
+      const action=parityAction(marks);
+      g.stratagem={actor,kind:action.wire,targets:[target]};
       announce(g,actor,"摧克");
       enqueueEffects(g,{kind:"strategy",actor,name:"追击"});
-      if(marks%2)enqueueEffects(g,wounds(actor,target));
+      if(action.mode==="damage")enqueueEffects(g,wounds(actor,target));
       else{
         enqueueEffects(g,{kind:"strategy",actor,name:"弃牌",target});
         linkUp(g,g.players[target]);

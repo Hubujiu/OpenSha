@@ -2,6 +2,7 @@ import {reserveFor} from "./skill-dsl/reserve-book.ts";
 import { privateFields } from "./abilities/deposits.ts";
 import { privateMasks } from "./abilities/masks.ts";
 import { cardAdvice } from "./ruleset/advice.ts";
+import {choiceAdvice} from "./ruleset/choice-advice.ts";
 import { activeName } from "./ruleset/core.ts";
 import type { CardId, General, Seat } from "./cards.ts";
 import type { Action, Game, GameEvent, Option, Player, Prompt, Use, Attack, Request } from "./model.ts";
@@ -88,7 +89,8 @@ export function perspective(g: Game, viewer: Seat): Perspective {
   };
   if(g.masks?.owner===viewer && !g.players[viewer].silenced)view.masks=privateMasks(g.masks);
   if(g.attempts?.actor===viewer && g.attempts.declined.length)view.declined=g.attempts.declined.slice();
-  const advice=cardAdvice(view,g.rules.rules);
+  const choice=q?.kind==="pick"&&q.actor===viewer?choiceAdvice(view,q,g.stack.at(-1)):undefined;
+  const advice=choice??cardAdvice(view,g.rules.rules);
   if(advice)view.advice=advice;
   return view;
 }

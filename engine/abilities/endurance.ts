@@ -1,3 +1,7 @@
+import {accountOwner} from "./training.ts";
+import {trainingDecisions as book,decisionFor,exchangeFlag,playName,rescueKey,tactic} from "./decisions.ts";
+import type {EnduranceDecision,Tactic} from "./decisions.ts";
+export type {EnduranceDecision} from "./decisions.ts";
 import { enqueueEffects } from "../atomic/stack.ts";
 import {applyFlag} from "../atomic/apply.ts";
 import {atom} from "../atomic/commands.ts";
@@ -9,22 +13,29 @@ import { retrialCards,spent,spendOnce } from "./filters.ts";
 import { announce,drawN,job,label,omit,others,owned,targetOption } from "./jobs.ts";
 import { cost } from "./payment.ts";
 
-export const strategist="司马懿·神";
-export type EnduranceDecision="鬼才"|"放逐"|"集智"|"制衡"|"完杀"|"连破";
+type Triggered=Exclude<EnduranceDecision,Tactic<"exchange"|"retrial">["key"]>;
 export type Endurance={kind:"endurance";actor:Seat} & (
-  {name:"拜印"|"连破"|"放逐"|"集智"|"完杀"|"解禁"} |
-  {name:"制衡";cards:CardId[]} |
+  {name:typeof book.unlock.key|Triggered|"解禁"} |
+  {name:Tactic<"exchange">["key"];cards:CardId[]} |
   {name:"发动";skill:EnduranceDecision}
 );
 
-const ready=(p:Player)=>p.life==="alive" && has(p,"极略") && (p.endurance??0)>0;
-const playName=(skill:string)=>"极略 · "+skill;
+const ready=(p:Player)=>p.life==="alive" && has(p,book.grant) && (p.endurance??0)>0;
 const commit=(actor:Seat,skill:EnduranceDecision):Endurance=>({kind:"endurance",actor,name:"发动",skill});
 
+function react(g:Game,actor:Seat,when:"afterTrick"|"afterWound"|"endAfterKill"){
+  for(const action of book.actions)if(action.when===when)
+    enqueueEffects(g,{kind:"endurance",actor,name:action.key});
+}
+
+export function offerInsight(g:Game,actor:Seat){
+  react(g,actor,"afterTrick");
+}
+
 function gain(g:Game,p:Player,n:number){
-  if(p.life!=="alive" || !has(p,"忍戒"))return;
+  if(p.life!=="alive" || !has(p,book.mark))return;
   p.endurance=(p.endurance??0)+n;
-  announce(g,p.seat,"忍戒");
+  announce(g,p.seat,book.mark);
 }
 
 // A hand-limit command represents one actual discard. Never credit a
@@ -37,13 +48,23 @@ export function creditDiscard(g:Game,p:Player){
 // for rescue and all replacement effects before either of them is offered.
 export function creditWound(g:Game,p:Player,n:number){
   gain(g,p,n);
-  if(ready(p))enqueueEffects(g,{kind:"endurance",actor:p.seat,name:"放逐"});
+  if(ready(p))react(g,p.seat,"afterWound");
 }
 
 export function tactics(g:Game,p:Player,out:string[]){
   if(!ready(p))return;
-  if(owned(p).length && !g.turn.flags.includes(playName("制衡")))out.push(playName("制衡"));
-  if(!p.finalBlow)out.push(playName("完杀"));
+  for(const row of book.actions)if(row.when==="play" && (p.endurance??0)>=row.price){
+    const legal=row.op==="exchange"?owned(p).length>0&&!g.turn.flags.includes(exchangeFlag):!p.finalBlow;
+    if(legal)out.push(playName(row.key));
+  }
+}
+
+export function startTactic(g:Game,actor:Seat,name:string){
+  const row=book.actions.find(a=>a.when==="play"&&playName(a.key)===name);
+  if(row?.when!=="play")return false;
+  if(row.op==="exchange")enqueueEffects(g,{kind:"endurance",name:row.key,actor,cards:[]});
+  else enqueueEffects(g,{kind:"endurance",name:row.key,actor});
+  return true;
 }
 
 export function offerRetrial(g:Game,p:Player,judge:Judge,revealed:CardId,seats:Seat[]){
@@ -51,9 +72,9 @@ export function offerRetrial(g:Game,p:Player,judge:Judge,revealed:CardId,seats:S
   const actor=p.seat,ids=retrialCards(g,p,[...owned(p),...p.storage]);
   if(!ids.length)return false;
   const next:Effect={kind:"replaceJudge",judge,revealed,seats};
-  const name=playName("鬼才");
+  const {key}=tactic("retrial"),name=playName(key);
   const opts=ids.map((card):Option=>({
-    card,label:label(g,card),steps:[commit(actor,"鬼才"),{kind:"swapJudge",actor,card,old:revealed,name},{...next,revealed:card}],
+    card,label:label(g,card),steps:[commit(actor,key),{kind:"swapJudge",actor,card,old:revealed,name},{...next,revealed:card}],
   }));
   pick(g,actor,name+" · "+label(g,revealed),[...opts,{label:"不改判",priority:1,steps:[next]}]);
   return true;
@@ -63,18 +84,18 @@ export function offerRetrial(g:Game,p:Player,judge:Judge,revealed:CardId,seats:S
 // death effects. A nested dying window may temporarily add another lock.
 export function sealRescue(g:Game,patient:Player){
   const owner=g.players[g.turn.seat];
-  if(!owner.finalBlow || !has(owner,"完杀") || owner.life==="dead")return;
+  if(!owner.finalBlow || !has(owner,rescueKey) || owner.life==="dead")return;
   for(const p of g.players)if(p!==owner && p!==patient)p.pressure=(p.pressure??0)+1;
   enqueueEffects(g,{kind:"endurance",actor:patient.seat,name:"解禁"});
 }
 
 export function creditDeath(g:Game,victim:Player,source:Seat|null){
   const killer=source==null?undefined:g.players[source];
-  if(victim.general?.name===strategist){
+  if(accountOwner(g,victim,"endurance")){
     delete victim.endurance;
     delete victim.finalBlow;
     delete g.turn.slain;
-  }else if(killer?.general?.name===strategist && killer.life==="alive"){
+  }else if(killer && accountOwner(g,killer,"endurance") && killer.life==="alive"){
     if(killer.silenced){
       delete killer.endurance;
       delete killer.finalBlow;
@@ -86,34 +107,35 @@ export function creditDeath(g:Game,victim:Player,source:Seat|null){
 // Below all end-of-turn effects, above the next normal or queued turn.
 // Looking up the holder now does not require it to be their turn.
 export function planPursuit(g:Game){
-  const p=g.players.find(p=>p.general?.name===strategist && p.life!=="dead" && !p.silenced);
-  if(p)enqueueEffects(g,{kind:"endurance",actor:p.seat,name:"连破"});
+  const p=g.players.find(p=>accountOwner(g,p,"endurance") && p.life!=="dead" && !p.silenced);
+  if(p)react(g,p.seat,"endAfterKill");
 }
 
 function pursue(g:Game,p:Player){
-  return p.life==="alive" && has(p,"连破") && g.turn.slain!=null &&
+  return p.life==="alive" && has(p,tactic("extraTurn").key) && g.turn.slain!=null &&
     g.players[g.turn.slain].life==="dead" && g.players.some(t=>t.team!==p.team && t.life!=="dead");
 }
 
 function decide(g:Game,p:Player,skill:EnduranceDecision){
   if(g.enduranceUse)throw Error("Duplicate strategic decision");
-  if(skill==="连破"){
+  const choice=decisionFor(skill);
+  if(choice.op==="extraTurn"){
     if(!pursue(g,p))throw Error("Uncredited extra turn");
     enqueueEffects(g,atom.extraTurn(p.seat));
-    announce(g,p.seat,skill);
   }else{
-    if(!ready(p))throw Error("Unpaid endurance");
-    if(skill==="制衡" || skill==="完杀"){
+    if(!ready(p)||p.endurance!<choice.price)throw Error("Unpaid endurance");
+    if(choice.when==="play"){
       if(g.turn.seat!==p.seat || g.turn.phase!=="play" ||
-          (skill==="制衡"?g.turn.flags.includes(playName(skill)):p.finalBlow))throw Error("Unavailable endurance");
-      if(skill==="制衡")applyFlag(g,atom.flag(playName(skill)));
+          (choice.op==="exchange"?g.turn.flags.includes(exchangeFlag):p.finalBlow))throw Error("Unavailable endurance");
+      if(choice.op==="exchange")applyFlag(g,atom.flag(exchangeFlag));
       else p.finalBlow=true;
     }
-    p.endurance=p.endurance!-1;
-    // The physical rejudgement already announces its own skill.
-    if(skill!=="鬼才")announce(g,p.seat,playName(skill));
+    p.endurance=p.endurance!-choice.price;
   }
-  g.enduranceUse=skill;
+  // The transfer itself announces a physical rejudgement.
+  if(choice.announce!=="transfer")
+    announce(g,p.seat,choice.announce==="printed"?choice.key:playName(choice.key));
+  g.enduranceUse=choice.key;
 }
 
 export function endurance(g:Game,e:Endurance){
@@ -127,21 +149,23 @@ export function endurance(g:Game,e:Endurance){
   }
   if(e.name==="发动"){decide(g,p,e.skill);return}
   if(p.life!=="alive")return;
-  if(e.name==="拜印"){
-    if(!has(p,e.name) || spent(p,name) || (p.endurance??0)<4)return;
+  if(e.name===book.unlock.key){
+    if(!has(p,e.name) || spent(p,name) || (p.endurance??0)<book.unlock.threshold)return;
     spendOnce(p,name);
     announce(g,actor,name);
-    enqueueEffects(g,atom.loseMaxHp(actor,1));
+    enqueueEffects(g,atom.loseMaxHp(actor,book.unlock.loss));
     return;
   }
-  if(e.name==="连破"){
-    if(pursue(g,p))pick(g,actor,name,[{label:"进行额外回合",priority:2,steps:[commit(actor,"连破")]},omit]);
+  const action=decisionFor(e.name);
+  if(action.op==="extraTurn"){
+    if(pursue(g,p))pick(g,actor,name,[{label:"进行额外回合",priority:2,steps:[commit(actor,action.key)]},omit]);
     return;
   }
   if(!ready(p))return;
-  const title=playName(name);
-  switch(e.name){
-    case "制衡":{
+  const title=playName(action.key);
+  switch(action.op){
+    case "exchange":{
+      if(!("cards" in e))throw Error("Missing exchange selection");
       const cards=e.cards;
       const opts=owned(p).filter(c=>!cards.includes(c)).map((card):Option=>({
         card,label:label(g,card),priority:g.scenario.cards[card].name==="桃"?0:1,
@@ -149,25 +173,26 @@ export function endurance(g:Game,e:Endurance){
       }));
       if(cards.length){
         const all=p.hand.length>0 && p.hand.every(c=>cards.includes(c));
-        const n=cards.length+Number(all);
+        const n=cards.length+(all?action.allHandBonus:0);
         opts.push({label:"弃"+cards.length+"张，摸"+n+"张",priority:2,
-          steps:[commit(actor,"制衡"),cost(actor,title,cards),drawN(actor,n)]});
+          steps:[commit(actor,action.key),cost(actor,title,cards),drawN(actor,n)]});
       }
       pick(g,actor,title,[...opts,omit]);
       break;
     }
-    case "完杀":
-      pick(g,actor,title,[{label:"本回合获得完杀",priority:1,steps:[commit(actor,"完杀")]},omit]);
+    case "suppressRescue":
+      pick(g,actor,title,[{label:"本回合获得"+action.key,priority:1,steps:[commit(actor,action.key)]},omit]);
       break;
-    case "放逐":{
+    case "drawAndTurn":{
       const opts=others(g,p).map(t=>targetOption(t,[
-        commit(actor,"放逐"),drawN(t.seat,p.maxHp-p.hp),job(t.seat,"翻面"),
+        commit(actor,action.key),drawN(t.seat,p.maxHp-p.hp),job(t.seat,"翻面"),
       ],(p.team===t.team)===t.faceDown?2:-1));
       if(opts.length)pick(g,actor,title,[...opts,omit]);
       break;
     }
-    case "集智":
-      pick(g,actor,title,[{label:"摸一张",priority:1,steps:[commit(actor,"集智"),{kind:"insight",actor}]},omit]);
+    case "retrial":throw Error("Retrial needs a judgement");
+    case "insight":
+      pick(g,actor,title,[{label:"摸一张",priority:1,steps:[commit(actor,action.key),{kind:"insight",actor}]},omit]);
       break;
   }
 }

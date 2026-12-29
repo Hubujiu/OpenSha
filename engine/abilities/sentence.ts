@@ -1,3 +1,4 @@
+import {accountOwner} from "./training.ts";
 import {announceSkill} from "../atomic/apply.ts";
 import {atom} from "../atomic/commands.ts";
 import type { Game,Player } from "../model.ts";
@@ -55,7 +56,7 @@ export function resolveFate(g:Game,target:number,card:number|null) {
 export function pendingMarks(g:Game) {
   let count=0;
   for(const e of g.stack)if(e.kind==="afterDamage" && !e.reaction && e.source!=null &&
-      g.players[e.actor].general?.name==="关羽·神")count+=e.amount;
+      accountOwner(g,g.players[e.actor],"nightmare"))count+=e.amount;
   return count;
 }
 
@@ -70,7 +71,7 @@ export function legalFate(g:Game,t:Game) {
   for(const p of t.players){
     const old=g.players[p.seat];
     if((p.nightmares??0)<(old.nightmares??0))return false;
-    if(p.general?.name==="关羽·神")
+    if(accountOwner(g,p,"nightmare"))
       for(const d of t.changes[p.seat])if(d.kind===0)damage+=d.amount;
   }
   if(debt(t)>debt(g)+damage)return false;

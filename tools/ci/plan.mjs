@@ -20,7 +20,7 @@ export function plan(paths){
     if(/^docs\/unified\/.*\.(json|md)$/.test(p)){todo.add("code");continue;}
     if(/^(README\.md|ASSETS\.md|LICENSE$|LICENSES\/|docs\/|\.github\/|\.agents\/)/.test(p)||p.endsWith(".md"))continue;
     if(/^tools\/(effect-settlement-runtime|quantity-runtime|mission-answers)\.mjs$/.test(p))todo.add("proof");
-    if(/^tools\/(identity-intake\/(index|compile|stage|play)|compile-(roster|skills)|skill-materials\/programs)\.mjs$/.test(p))todo.add("proof");
+    if(/^tools\/(identity-intake\/(index|compile|stage|play)|compile-(roster|skills|training)|skill-materials\/programs)\.mjs$/.test(p))todo.add("proof");
     if(/^(formal\/|engine\/|standard\/|content\/|tools\/effect-runtime\/|tools\/tlc-results\.mjs$|tools\/runtime-(windows|bus)\.mjs$|tools\/verify)/.test(p))todo.add("proof");
     if(/\.(?:png|webp|jpg|jpeg|svg)$/i.test(p))continue;
     todo.add("code");

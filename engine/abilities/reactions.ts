@@ -1,3 +1,4 @@
+import {trainingDecisions as account} from "./decisions.ts";
 import { enqueueEffects } from "../atomic/stack.ts";
 import {suspend} from "../atomic/continuations.ts";
 import {hostStatus} from "../atomic/status-boundaries.ts";
@@ -22,7 +23,7 @@ import type { TalentJob } from "./jobs.ts";
 export function specialPhase(g:Game,p:Player,phase:Phase){
   legacyPhase(g,p,phase);
   if(phase==="play" && has(p,"摧克"))enqueueEffects(g,{kind:"strategy",actor:p.seat,name:"摧克"});
-  if(phase==="prepare" && has(p,"拜印"))enqueueEffects(g,{kind:"endurance",actor:p.seat,name:"拜印"});
+  if(phase==="prepare" && has(p,account.unlock.key))enqueueEffects(g,{kind:"endurance",actor:p.seat,name:account.unlock.key});
   if(phase==="play" && has(p,"龙怒"))enqueueEffects(g,{kind:"chain",actor:p.seat,name:"龙怒"});
   if(phase==="prepare" && has(p,"破势"))enqueueEffects(g,{kind:"slots",actor:p.seat,name:"破势"});
   if(phase==="prepare" && has(p,"鸿举"))enqueueEffects(g,{kind:"honor",actor:p.seat,name:"鸿举"});

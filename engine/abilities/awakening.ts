@@ -6,6 +6,10 @@ import type { Seat } from "../cards.ts";
 import { isBlack } from "../cards.ts";
 import type { Game, Player, Effect, Use, Option, Phase } from "../model.ts";
 import { learned } from "./loadout.ts";
+import { learnedWindows } from "../../content/training-ledgers.ts";
+import { freezeData } from "../skill-dsl/data.ts";
+import { recruitment } from "../atomic/queries.ts";
+
 import { has, publicName } from "../rules.ts";
 import { emit, pick, def } from "../zones.ts";
 import { rule } from "../vm.ts";
@@ -14,9 +18,11 @@ import { grow } from "../health.ts";
 import { printed, isCaptain, spent, spendOnce } from "./filters.ts";
 import { announce, discardOne, drawN, flag, healOne, job, label, offer, omit, others, show } from "./jobs.ts";
 
+const {repeat,support}=freezeData(learnedWindows);
+
 export type Legacy = {kind:"legacy";actor:Seat} & (
-  {name:"屯田"|"志继"|"魂姿"|"若愚"|"观星"|"激昂"|"放权"|"凿险"} |
-  {name:"制霸"|"激将";target:Seat} |
+  {name:"屯田"|"志继"|"魂姿"|"若愚"|typeof repeat.key|"激昂"|"放权"|"凿险"} |
+  {name:"制霸"|typeof support.key;target:Seat} |
   {name:"纳牌";cards:readonly number[]}
 );
 
@@ -33,8 +39,8 @@ export function legacyPhase(g:Game,p:Player,phase:Phase){
     if(isCaptain(g,p) && eligible(p,"若愚",3,p.hp,Math.min(...others(g,p).map(t=>t.hp))))
       enqueueEffects(g,{kind:"legacy",actor,name:"若愚"});
   }
-  if(phase==="end" && g.turn.flags.includes("尽置底") && learned(p,"观星"))
-    enqueueEffects(g,{kind:"legacy",actor,name:"观星"});
+  if(phase===repeat.point && g.turn.flags.includes(repeat.flag) && learned(p,repeat.key))
+    enqueueEffects(g,{kind:"legacy",actor,name:repeat.key});
 }
 
 export function challengeLord(g:Game,p:Player){
@@ -62,9 +68,10 @@ export function fervor(g:Game,p:Player,u:Use,targets:readonly Seat[]) {
 }
 
 export function seekAid(g:Game,p:Player) {
-  if(p.seat===g.turn.seat || p.general?.faction!=="蜀" || g.turn.flags.includes("援军"))return;
-  const t=others(g,p).find(q=>isCaptain(g,q) && learned(q,"激将"));
-  if(t)enqueueEffects(g,{kind:"legacy",actor:p.seat,name:"激将",target:t.seat});
+  if(p.seat===g.turn.seat || g.turn.flags.includes(support.flag))return;
+  const t=others(g,p).find(q=>isCaptain(g,q) && learned(q,support.key) &&
+    recruitment(q,true,"slash")?.value===p.general?.faction);
+  if(t)enqueueEffects(g,{kind:"legacy",actor:p.seat,name:support.key,target:t.seat});
 }
 export function indulge(g:Game,u:Use,t:Player){
   const p=g.players[u.actor];
@@ -112,7 +119,7 @@ export function legacy(g:Game,e:Legacy) {
         enqueueEffects(g,healOne(actor));
       }
       break;
-    case "观星":
+    case repeat.key:
       if(learned(p,e.name))enqueueEffects(g,{kind:"skill",actor,name});
       break;
     case "激昂":offer(g,actor,name,[drawN(actor,1)]);break;
@@ -125,9 +132,9 @@ export function legacy(g:Game,e:Legacy) {
       if(opts.length)pick(g,actor,"放权 · 指定额外回合",[...opts,omit]);
       break;
     }
-    case "激将":
-      if(!g.turn.flags.includes("援军") && g.players[e.target].life==="alive")
-        offer(g,actor,"激将",[flag("援军"),drawN(e.target,1)],p.team===g.players[e.target].team?1:-1);
+    case support.key:
+      if(!g.turn.flags.includes(support.flag) && g.players[e.target].life==="alive")
+        offer(g,actor,support.key,[flag(support.flag),drawN(e.target,support.draw)],p.team===g.players[e.target].team?1:-1);
       break;
     case "制霸":{
       const t=g.players[e.target];
