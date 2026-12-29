@@ -88,3 +88,7 @@ export const suitPrograms=compileSuits(skillSuits);
 import {skillJudgments} from "../../content/skill-judgments.ts";
 import {compileJudgments} from "./judgments.ts";
 export const judgmentPrograms=compileJudgments(skillJudgments);
+
+import {skillDelays} from "../../content/skill-delays.ts";
+import {compileDelays} from "./delays.ts";
+export const delayPrograms=compileDelays(skillDelays);

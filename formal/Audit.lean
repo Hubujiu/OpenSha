@@ -357,10 +357,10 @@ run_cmd do
 #print axioms OpenSha.Msgs3170.exact_price
 #print axioms OpenSha.Msgs3170.no_duplicate
 
-#print axioms OpenSha.Msgs2731.same_owner
-#print axioms OpenSha.Msgs2731.not_red
-#print axioms OpenSha.Msgs2731.not_used
-#print axioms OpenSha.Msgs2731.miss_only
+#print axioms OpenSha.Delay.same_owner
+#print axioms OpenSha.Delay.not_red
+#print axioms OpenSha.Delay.not_used
+#print axioms OpenSha.Delay.miss_only
 
 #print axioms OpenSha.Suit.unique_id
 #print axioms OpenSha.Suit.unique_key
@@ -416,3 +416,28 @@ run_cmd do
 #print axioms OpenSha.Judgment.keeps_neighbor
 #print axioms OpenSha.Judgment.decline_quiet
 #print axioms OpenSha.Judgment.accept_bound
+#print axioms OpenSha.Delay.unique_id
+#print axioms OpenSha.Delay.unique_key
+#print axioms OpenSha.Delay.unique_point
+#print axioms OpenSha.Delay.bounded
+#print axioms OpenSha.Delay.installed_reuse
+#print axioms OpenSha.Delay.appended
+#print axioms OpenSha.Delay.expires
+#print axioms OpenSha.Delay.preserves
+#print axioms OpenSha.Delay.no_duplicate
+#print axioms OpenSha.Delay.no_self
+#print axioms OpenSha.Delay.no_gain
+#print axioms OpenSha.Delay.reuse_code
+#print axioms OpenSha.Delay.exact_target
+#print axioms OpenSha.Delay.skipped
+#print axioms OpenSha.Delay.once
+#print axioms OpenSha.Delay.too_far
+#print axioms OpenSha.Delay.from_delay
+#print axioms OpenSha.Delay.credit_split
+#print axioms OpenSha.Delay.no_reward
+#print axioms OpenSha.Delay.receipt_code
+#print axioms OpenSha.Delay.expired_no_draw
+#print axioms OpenSha.Delay.hit_no_draw
+#print axioms OpenSha.Delay.forced_choice
+#print axioms OpenSha.Delay.authorized_reclaim
+#print axioms OpenSha.Delay.binds_declaration

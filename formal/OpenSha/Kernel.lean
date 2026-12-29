@@ -1,3 +1,4 @@
+import OpenSha.DelayReplay
 import OpenSha.SuitReplay
 import OpenSha.PhaseCostBook
 import OpenSha.SequenceBook
@@ -254,57 +255,14 @@ theorem status_stable {rs : List Conversions.Receipt} {cards : List Nat} {p q : 
 
 -- A private menu holds the exact discarded physical card and legal seats.
 -- The hand hop is only the same seat's payment for the subsequent delay.
-def supplyRoute (s t : Frame) : Bool :=
-  let id := s.pilot.supplyCard - 1
-  let h := 3 + 4*s.actor
-  s.pilot.tag == "shenduan" && s.pilot.supplyCard > 0 && s.prompt == 2 &&
-    s.generals[s.actor]? == some "msgs-2731-classic" &&
-    (s.people[s.actor]?.map Person.life) == some 0 &&
-    s.pilot.supplyTargets.length+1 == s.count && decide s.pilot.supplyTargets.Nodup &&
-    s.pilot.supplyTargets.all (fun i => i != s.actor &&
-      (s.people[i]?).any (fun p => p.life == 0 && !p.delayKinds.contains 1)) &&
-    s.discard.contains id && (Deck.card id).family == 0 && (Deck.card id).suit % 2 == 0 &&
-    s.flags.contains ("supplyB/" ++ toString s.actor ++ "/" ++ toString id) &&
-    t.transfers.take 2 == [⟨id,1,h,false⟩,⟨id,h,2,false⟩] &&
-    (t.transfers.drop 2).all (fun m => m.src != 1 || m.dst == 0) &&
-    t.transfers.all (fun m => !m.bottom || (m.src == 2 && m.dst == 0)) &&
-    TrialDeck.run ⟨s.draw.reverse,s.discard.reverse,false⟩ t.transfers ==
-      some ⟨t.draw.reverse,t.discard.reverse,false⟩
-
-def supplySources (s t : Frame) :=
-  t.flags.all fun f => !f.startsWith "supplyB/" ||
-    t.discard.any fun id => (Deck.card id).family == 0 && (Deck.card id).suit % 2 == 0 &&
-      (List.range s.people.length).any fun actor =>
-      s.generals[actor]? == some "msgs-2731-classic" &&
-      f == ("supplyB/" ++ toString actor ++ "/" ++ toString id) &&
-      ((s.turn == t.turn && s.flags.contains f && !t.transfers.any (·.id == id)) ||
-       t.transfers.contains ⟨id,3+4*actor,1,false⟩)
-
-def supplyUse (s : Frame) (e : Entry) : Bool :=
-  supplyRoute s e.next && e.action.kind == 0 && e.action.choice + 1 < s.count &&
-    (s.pilot.supplyTargets[e.action.choice]?).any (fun target =>
-      (e.next.transfers.drop 2).all (fun m => m.id != s.pilot.supplyCard-1 ||
-         m.src != 2 || Routing.kind m.dst != 5 || m.dst == 5+4*target))
-
-def supplyTargetsMatch (s : Frame) (e : Entry) : Bool :=
-  let added : List HanSupply := if supplyUse s e then
-    [⟨s.pilot.supplyCard-1,s.pilot.supplyTargets[e.action.choice]?.getD 0⟩] else []
-  let active := s.pilot.hanSupplies ++ added
-  let next := active.filter (fun r => e.next.resolving.contains r.card &&
-    !e.next.transfers.any (fun m => m.id == r.card && m.src == 2 && m.dst != 2))
-  decide (active.map HanSupply.card).Nodup &&
-    active.all (fun r => e.next.transfers.all (fun m =>
-      m.id != r.card || m.src != 2 || Routing.kind m.dst != 5 || m.dst == 5+4*r.target)) &&
-    next == e.next.pilot.hanSupplies
-
 def receiptsB (s : Frame) (e : Entry) :=
-  if supplyUse s e then
-    Conversions.advance s.receipts 2 "兵粮寸断" [s.pilot.supplyCard-1] (e.next.transfers.drop 1)
+  if Delay.reused s e.next e.action then
+    Conversions.advance s.receipts 2 (Delay.face s.pilot.delayWindow.program) [s.pilot.delayWindow.card-1] (e.next.transfers.drop 1)
   else Conversions.advance (s.receipts ++ extraReceipts e.action ++ menuReceipts s e.action)
     e.action.kind e.action.name e.action.costs e.next.transfers
 
 def reclaim (s t : Frame) : Bool :=
-  if supplyRoute s t then true else
+  if Delay.route s t then true else
   let xs := t.transfers.filter (fun m => m.src == 1)
   let returned := s.pilot.tag == "guoReturn" && s.generals[s.actor]?.any Gift.mayReturn &&
     s.prompt == 2 && s.phase == 5 && t.transfers.length == 1 && xs.length == 1 &&
@@ -446,7 +404,7 @@ def accepts (s : Frame) (e : Entry) : Bool :=
   Intent.debitOK s e.next e.action && Inventory.paid s e.next e.action && advances s e.next e.action &&
   decide (Closing.Required s e.next e.action) && decide (Closing.Remembers s e.next e.action) &&
   Verdict.check s e.next && e.next.check && decide (Extends s e) && decide (Issued s e) &&
-  decide (declarationOK s e.next e.action = true ∧ e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true) ∧ supplyTargetsMatch s e = true ∧ Suit.accepts s e.next e.action = true ∧ Judgment.accepts s e.next e.action = true ∧ PrivateCompare.accepts s e.next e.action = true ∧ YangBorrow.accepts s e.next e.action = true ∧ QianShixia.accepts s e.next e.action = true ∧ MaterialGate.accepts s e.next e.action = true ∧ EquipmentReply.accepts s e.next e.action = true)
+  decide (declarationOK s e.next e.action = true ∧ e.next.receipts = receiptsB s e ∧ Delay.accepts s e.next e.action = true ∧ Suit.accepts s e.next e.action = true ∧ Judgment.accepts s e.next e.action = true ∧ PrivateCompare.accepts s e.next e.action = true ∧ YangBorrow.accepts s e.next e.action = true ∧ QianShixia.accepts s e.next e.action = true ∧ MaterialGate.accepts s e.next e.action = true ∧ EquipmentReply.accepts s e.next e.action = true)
 
 def commit (s : Frame) (e : Entry) : Frame := if accepts s e then e.next else s
 
@@ -476,7 +434,7 @@ structure Transition (s : Frame) (e : Entry) : Prop where
   valid : e.next.Safe
   extensions : Extends s e
   issued : Issued s e
-  converts : declarationOK s e.next e.action = true ∧ e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true) ∧ supplyTargetsMatch s e = true ∧ Suit.accepts s e.next e.action = true ∧ Judgment.accepts s e.next e.action = true ∧ PrivateCompare.accepts s e.next e.action = true ∧ YangBorrow.accepts s e.next e.action = true ∧ QianShixia.accepts s e.next e.action = true ∧ MaterialGate.accepts s e.next e.action = true ∧ EquipmentReply.accepts s e.next e.action = true
+  converts : declarationOK s e.next e.action = true ∧ e.next.receipts = receiptsB s e ∧ Delay.accepts s e.next e.action = true ∧ Suit.accepts s e.next e.action = true ∧ Judgment.accepts s e.next e.action = true ∧ PrivateCompare.accepts s e.next e.action = true ∧ YangBorrow.accepts s e.next e.action = true ∧ QianShixia.accepts s e.next e.action = true ∧ MaterialGate.accepts s e.next e.action = true ∧ EquipmentReply.accepts s e.next e.action = true
 
 theorem accepts_iff (s : Frame) (e : Entry) : accepts s e = true ↔ Transition s e := by
   simp only [accepts, advances, Bool.and_eq_true, authorizes_iff, Selection.check_iff, Inventory.paid_iff,deckOrder_iff, decide_eq_true_eq, advance_iff,

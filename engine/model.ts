@@ -220,7 +220,7 @@ export type Effect =
   | OrderStep | RecordReply
   | import("./atomic/challenges.ts").ChallengeStep
   | import("./atomic/intercepts.ts").ImpactStep
-  | import("./abilities/h4b-han.ts").HanStep
+  | import("./atomic/delays.ts").DelayStep
   | import("./atomic/suits.ts").SuitStep
   | import("./atomic/judgments.ts").JudgmentStep
   | Endurance
@@ -264,7 +264,7 @@ export type Effect =
   | { kind: "show"; actor: Seat; card: CardId; source: Seat; cause: CardId }
   | { kind: "take"; actor: Seat; target: Seat; card: CardId | null; obtain: boolean }
   | { kind: "discard"; actor: Seat; card: CardId }
-  | { kind: "draw"; actor: Seat; count: number; judgmentDraw?:number; statusDraw?:{owner:number;seq:number}; distribution?:number }
+  | { kind: "draw"; actor: Seat; count: number; delayDraw?:number; judgmentDraw?:number; statusDraw?:{owner:number;seq:number}; distribution?:number }
   | { kind: "heal"; actor: Seat; amount: number }
   | { kind: "market"; actor: Seat; card: CardId }
   | { kind: "skill"; actor: Seat; name: string }
@@ -365,7 +365,13 @@ export interface Game {
   statusTickets?:import("./atomic/judgment-ledger.ts").OrientationTicket[];
   issuedStatus?:import("./atomic/judgment-ledger.ts").OrientationTicket[];
   statusResults?:import("./atomic/judgment-ledger.ts").OrientationResult[];
-  hanSupplies?:{card:number;target:number}[];
+  discardOffers?:import("./atomic/delay-ledger.ts").ReuseTicket[];
+  delayDeclaration?:import("./atomic/delay-ledger.ts").DelayAim&{seq:number};
+  delayAims?:import("./atomic/delay-ledger.ts").DelayAim[];
+  delayAttack?:import("./atomic/delay-ledger.ts").DelayAttack;
+  delayResult?:import("./atomic/delay-ledger.ts").DelayResult;
+  newDiscards?:import("./atomic/delay-ledger.ts").ReuseTicket[];
+  expiredDiscards?:number[];
   pendingTickets?:readonly DamageTicket[];
   issuedTickets?:DamageTicket[];
   usedTickets?:TicketUse[];

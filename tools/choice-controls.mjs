@@ -1,3 +1,4 @@
+import {delayMatches} from "../engine/atomic/delay-check.ts";
 import {judgmentMatches} from "../engine/atomic/judgment-check.ts";
 import {suitMatches} from "../engine/atomic/suit-check.ts";
 import {claimMatches} from "../engine/atomic/claim-check.ts";
@@ -109,6 +110,10 @@ export function checkSuitChoices(runs,dir,required){
 export function checkJudgmentChoices(runs,dir,required){
   return checkBallots(runs,dir,required,"judgment",s=>s.pilot.judgment.program?s.pilot.tag:null,
     judgmentMatches,/Identity kernel rejected paid judgment, retrial, result, orientation and reward ledger$/);
+}
+export function checkDelayChoices(runs,dir,required){
+  return checkBallots(runs,dir,required,"delay",s=>s.pilot.delayWindow.program?s.pilot.tag:null,
+    delayMatches,/Identity kernel rejected (delayed payment, target or virtual attack ledger|move [0-9]+ from 1 to [0-9]+ .*|conversion receipt)$/);
 }
 function checkBallots(runs,dir,required,family,point,matches,error){
   const windows={},runner="formal/.lake/build/bin/rules"+(process.platform==="win32"?".exe":"");

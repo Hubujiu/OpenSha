@@ -24,10 +24,10 @@ DSL-complete only when every initial skill has a complete DSL implementation.
 | --- | ---: |
 | Existing versions in the unified content catalog | 79 |
 | Initial hero-to-skill bindings | 133 |
-| Skills executed fully through the DSL | 127 |
+| Skills executed fully through the DSL | 129 |
 | Skills requiring both DSL and native code | 0 |
-| Remaining native skills | 6 |
-| Heroes with all initial skills completely in DSL | 76 |
+| Remaining native skills | 4 |
+| Heroes with all initial skills completely in DSL | 77 |
 
 The first ten DSL bindings are the seven classic base skills 咆哮、闭月、集智、连营、枭姬、英姿、马术
 and the individual 马术 bindings of 谋马超、马岱、SP庞德. The base seven have v2 content
@@ -84,6 +84,13 @@ and lost-HP distance credits, private weapon-range prices, judgement
 replacement and turn-scoped restrictions based on the final payment.
 马岱 retains the existing v1 riding rule. The other version uses its own
 distance clause and does not receive that old modifier.
+
+The delay book implements 韩浩史涣’s 慎断 and 勇略. Tickets identify the
+discard event, physical hand card and owner. An exit from the discard pile
+invalidates that event. The target declaration survives cancellation. A
+separate program clears an in-range delayed trick and opens a virtual
+attack. The return checks damage and exact delivery, including lethal
+rescue interruptions. Seed 10283 reaches such an ending at revision 166.
 
 The judgment book implements 陈群’s 定品 and 法恩. A paid judgment retains
 the actual payment, eligible wounded seat, original reveal and any retrial

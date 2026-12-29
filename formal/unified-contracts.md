@@ -534,3 +534,25 @@ decline consumes its ticket without a transfer. Five complete runs include
 an all-decline policy. The negative controls cover forged programs, event
 identity, repeated responses, changes of direction, altered transfer
 slices and omission of each field on eight independently decodable frames.
+
+## Discard reuse and virtual attacks
+
+`DelaySpec.lean` defines the owner, origin, family, color, placement,
+phase and damage predicates. Its proofs cover invalidation on removal,
+unrelated-ticket preservation, the two hops of the same card, eligibility
+and exact destination. `DelayReplay.lean` checks the selected index against
+the reconstructed menu and folds choices over consecutive frames. The
+discard pile route must satisfy `TrialDeck.run` and match a real selection.
+The installed book proves the conversion code for the receipt-origin
+theorem. The declaration is tied to the selected seat, including when the
+trick leaves the table without entering a judgment zone.
+
+A pending virtual attack carries the actor, seat, turn, card and stack
+depth. The ledger filters applied damage by actor and turn within the
+suspended continuation. It relies on the host to attribute damage to its
+source. The result must agree with the running total, and the draw segment
+must respect the available supply, recipient and exact movement count.
+Both damage and expiry preclude a draw. Seed 10283 adds four terminal
+counterexamples after a lethal rescue. All three nullable receipt fields
+on the delayed-trick window are mandatory JSON keys. The kernel opening
+predicate now requires empty delay, suit and judgment windows.

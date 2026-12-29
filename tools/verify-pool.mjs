@@ -126,6 +126,23 @@ function checkNestedSuits(history,seed){
 // A tagged basic cannot bypass suppression in a dying window. The only
 // physical card is an ordinary Slash. This used to produce an illegal
 // tenth payment, followed by a rescue.
+function checkTerminalAttack(history){
+  assert.equal(history.moves.length,167);
+  const s=history.moves[165].next,t=history.moves[166].next;
+  const p=s.pilot.delayWindow.pending,q=t.pilot.delayWindow;
+  assert.equal(s.people[0].general,"msgs-2731-classic");
+  assert.deepEqual([s.depth,s.turn,p.program,p.owner,p.target,p.card,p.hits],[11,27,2400002,0,1,130,1]);
+  assert.deepEqual([t.result,t.depth,t.prompt,q.pending,q.result.expired,q.result.draw],[2,0,0,null,true,0]);
+  assert.deepEqual(q.result.attack,p);
+  assert.equal(q.result.start,q.result.stop);
+  assert.equal(q.result.stop,t.transfers.length);
+  for(const [name,edit] of [
+    ["orphan",w=>{w.pending=p;w.result=null;}],["ghost-reward",w=>{w.result.draw=1;}],
+    ["removed-hit",w=>{w.result.attack.hits=0;}],["no-expiry",w=>{w.result.expired=false;}],
+  ])rejectPrefix(history,166,"terminal-"+name,row=>edit(row.next.pilot.delayWindow),
+    /rejected after revision 166/,/delayed payment, target or virtual attack ledger/);
+}
+
 function checkSuppression(history){
   assert.equal(history.moves.length,254);
   const s=history.moves[252].next,t=history.moves[253].next;
@@ -316,6 +333,7 @@ function play(scenario,seed,varied=false,trace=false,cold=false){
       if(matrixProof && seed===10026)checkProgression(history);
       if(matrixProof && seed===10141)checkSelfGift(history);
       if(matrixProof && seed===10251)checkEquipment(history);
+      if(matrixProof && seed===10283)checkTerminalAttack(history);
       if(matrixProof && seed===10328)checkSuppression(history);
     }
   }catch(e){

@@ -11,7 +11,8 @@ import {runField} from "./atomic/fields.ts";
 import {settleJudgmentDraw,grantStatusDraw} from "./atomic/judgment-ledger.ts";
 import {runJudgment,resolveTrial} from "./atomic/judgments.ts";
 import {runSuit} from "./atomic/suits.ts";
-import {hanStep} from "./abilities/h4b-han.ts";
+import {runDelay} from "./atomic/delays.ts";
+import {settleMiss} from "./atomic/delay-ledger.ts";
 import {stepLou} from "./abilities/lou-runtime.ts";
 import {runTransfer,targetedGifts} from "./atomic/transfers.ts";
 import {xiaStep} from "./abilities/xia-closing-pilot.ts";
@@ -208,7 +209,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "reserve": runReserve(g,e); break;
     case "hitReply": runImpact(g,e); break;
     case "gateReply": runGate(g,e); break;
-    case "han": hanStep(g,e); break;
+    case "delayAction": runDelay(g,e); break;
     case "suit": runSuit(g,e); break;
     case "judgment": runJudgment(g,e); break;
     case "recordReply": recordedReply(g,e); break;
@@ -294,6 +295,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
       if(g.players[e.actor].life!=="dead")draw(g,g.players[e.actor],e.count);
       if(e.distribution!==undefined)
         g.visits=[...(g.visits??[]),{id:e.distribution,seat:e.actor,start,stop:g.transfers.length}];
+      if(e.delayDraw)settleMiss(g,e.delayDraw,e.actor,e.count,start);
       if(e.judgmentDraw)settleJudgmentDraw(g,e.judgmentDraw,e.actor,e.count,start);
       if(e.statusDraw)grantStatusDraw(g,e.statusDraw.owner,e.statusDraw.seq,e.actor,start);
       break;

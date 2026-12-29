@@ -253,10 +253,71 @@ structure HaoReceipt where
   delta : Int
   expired : Bool
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
-structure HanSupply where
+structure ReuseTicket where
+  program : Nat
+  owner : Nat
+  card : Nat
+  seq : Nat
+  turn : Nat
+  move : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure DelayAim where
+  program : Nat
+  owner : Nat
   card : Nat
   target : Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure DelayAttack where
+  program : Nat
+  owner : Nat
+  target : Nat
+  card : Nat
+  seq : Nat
+  turn : Nat
+  depth : Nat
+  hits : Nat
+  launched : Bool
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure DelayResult where
+  attack : DelayAttack
+  limit : Nat
+  start : Nat
+  stop : Nat
+  draw : Nat
+  expired : Bool
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure DelayWindow where
+  program : Nat
+  card : Nat
+  current : Nat
+  clock : Nat
+  menu : List Nat
+  issued : List ReuseTicket
+  waiting : List ReuseTicket
+  expired : List Nat
+  aims : List DelayAim
+  pending : Option DelayAttack
+  result : Option DelayResult
+  declared : Option DelayAim
+  skipped : Bool
+  deriving Lean.ToJson, Repr, DecidableEq
+
+/-- Even a declined choice carries explicit empty fields. A missing receipt
+    must never decode as a refusal or a completed continuation. -/
+instance : Lean.FromJson DelayWindow where
+  fromJson? j := do
+    let x : DelayWindow := ⟨← j.getObjValAs? Nat "program", ← j.getObjValAs? Nat "card",
+      ← j.getObjValAs? Nat "current", ← j.getObjValAs? Nat "clock", ← j.getObjValAs? (List Nat) "menu",
+      ← j.getObjValAs? (List ReuseTicket) "issued", ← j.getObjValAs? (List ReuseTicket) "waiting",
+      ← j.getObjValAs? (List Nat) "expired", ← j.getObjValAs? (List DelayAim) "aims",
+      ← Lean.fromJson? (← j.getObjVal? "pending"), ← Lean.fromJson? (← j.getObjVal? "result"),
+      ← Lean.fromJson? (← j.getObjVal? "declared"), ← j.getObjValAs? Bool "skipped"⟩
+    unless Lean.toJson x == j do throw "noncanonical delayed-trick window"
+    return x
 
 structure PendingJudgment where
   program : Nat
@@ -804,9 +865,7 @@ structure Pilot where
   compareResults : List CompareResult := []
   judgment : JudgmentLedger := ⟨0,[],[],0,[],[],[],[],[],[],[],0,0⟩
   suitWindow : SuitWindow := ⟨0,[],[],none⟩
-  supplyCard : Nat := 0
-  supplyTargets : List Nat := []
-  hanSupplies : List HanSupply := []
+  delayWindow : DelayWindow := ⟨0,0,0,0,[],[],[],[],[],none,none,none,false⟩
   claimLedger? : Option ClaimLedger := none
   applied? : Option (List TurnHit) := none
   haoOrders : List HaoOrder := []

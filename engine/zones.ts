@@ -1,6 +1,6 @@
 import {recordLoss} from "./atomic/records.ts";
 import {observeJudgment} from "./atomic/judgments.ts";
-import {eventHan} from "./abilities/h4b-han.ts";
+import {observeDelay} from "./atomic/delays.ts";
 import {distanceCue} from "./atomic/intercepts.ts";
 import {recordDiscard} from "./atomic/gifts.ts";
 import { has,suppressedArmor } from "./abilities/loadout.ts";
@@ -46,7 +46,7 @@ export function emit(g: Game, data: EventData) {
   if (g.events.length > 160) g.events.shift();
   recordLoss(g,g.events.at(-1)!);
   observeJudgment(g,g.events.at(-1)!);
-  eventHan(g,g.events.at(-1)!);
+  observeDelay(g,g.events.at(-1)!);
   if(data.type==="damage" || data.type==="loseHp")distanceCue(g,data.actor,"wound");
   if(data.type==="flip"||data.type==="link"){
     dispatch(g,{point:data.type==="flip"?"翻面后":"横置变化后",actor:data.actor,amount:+data.active});

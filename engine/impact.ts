@@ -1,3 +1,4 @@
+import {clearFor} from "./skill-dsl/delay-book.ts";
 import {settlementFor} from "./skill-dsl/phase-book.ts";
 import {claimFor} from "./skill-dsl/claim-book.ts";
 import {reserveFor} from "./skill-dsl/reserve-book.ts";
@@ -50,7 +51,7 @@ export function intervened(t:Frame,source:number|null,target:number,amount:numbe
 
 // Each tracking program reads the same debits after replacement, prevention
 // and armor. Resolve the public event separately from the private change id.
-const watches=(v?:string)=>!!(settlementFor(v)||claimFor(v));
+const watches=(v?:string)=>!!(settlementFor(v)||claimFor(v)||clearFor(v));
 const natural=(n:number)=>Number.isSafeInteger(n)&&n>=0;
 export function appliedView(g:Game):{applied?:Applied[]}{
   if(!g.players.some(p=>watches(p.general?.versionKey)))return {};

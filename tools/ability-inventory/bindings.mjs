@@ -25,6 +25,7 @@ export function installedBindings(program, root, skills, atomicNames) {
   const catalog = value('content/hero-catalog.ts', 'heroCatalog');
   const queries = value('content/skill-queries.ts', 'skillQueries');
   const actions = value('content/skill-actions.ts', 'skillActions');
+  const delayPrograms = value('content/skill-delays.ts', 'skillDelays');
   const judgmentPrograms = value('content/skill-judgments.ts', 'skillJudgments');
   const suitPrograms = value('content/skill-suits.ts', 'skillSuits');
   const claimPrograms = value('content/skill-claims.ts', 'skillClaims');
@@ -63,6 +64,34 @@ export function installedBindings(program, root, skills, atomicNames) {
     const custom = profile.identity.rulePack ? JSON.parse(profile.identity.rulePack).rules : [];
     for (const skill of hero.skills) for (const [index, id] of skill.dslRuleIds.entries()) {
       if ((skill.dslRuleSchemas?.[index] ?? skill.dslSchema) === 3) {
+        const delay = delayPrograms.find(a => a.id === id);
+        if (delay) {
+          const {key,versionKey,at} = delay;
+          if (key !== skill.key || versionKey !== hero.versionKey) throw new Error('Foreign delayed trick program ' + id);
+          const names = ['ask','announce'];
+          let handlers,ledger;
+          if (delay.delayRule === 'reuse') {
+            names.push('discardOrigin','reserveDiscard','deferDiscards','availableDelay','selectTargets',
+              'reclaimMaterial','delayConversion','trackPlacement');
+            handlers = ['observeDelay','reuseTargets','eligibleTargets','deferDiscards','reclaimMaterial','delayConversion'];
+            ledger = ['reserveDiscard','removeOffer','trackPlacement'];
+          } else if (delay.delayRule === 'clear') {
+            names.push('judgeOpening','reachableDelays','clearDelay','selectCards','virtualUse','trackDamage','rewardMiss','draw');
+            handlers = ['openClearing','reachableDelays','clearDelay','launchAfterClear','finishClear'];
+            ledger = ['trackDamage','settleMiss'];
+          } else throw new Error('Unsupported delayed trick program ' + id);
+          if (names.some(n => !atomicNames.has(n))) throw new Error('Unknown delayed trick operation ' + id);
+          const dispatchers = [...handlers,'runDelay',...ledger].map(name => {
+            const module = source(ledger.includes(name)?'engine/atomic/delay-ledger.ts':'engine/atomic/delays.ts');
+            const fn = module.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === name && n.body?.statements.length);
+            if (!fn) throw new Error('Missing delayed trick handler ' + name);
+            return {...location(root,fn),function:name};
+          });
+          if (!evidence.has(key)) evidence.set(key, []);
+          evidence.get(key).push({id,point:at,operations:[...new Set(names)].sort(),origin:'content/skill-delays.ts',
+            dispatcher:dispatchers[0],continuations:dispatchers.slice(1)});
+          continue;
+        }
         const judgment = judgmentPrograms.find(a => a.id === id);
         if (judgment) {
           const {key,versionKey,at} = judgment;

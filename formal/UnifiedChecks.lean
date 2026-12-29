@@ -1,3 +1,4 @@
+import OpenSha.DelayReplay
 import OpenSha.JudgmentReplay
 import OpenSha.SuitReplay
 import OpenSha.ClaimReplay
@@ -116,6 +117,30 @@ def rejected : Json := Json.mkObj [("accepted", toJson false)]
 def process (json : Json) : Except String Json := do
   let domain ← json.getObjValAs? String "domain"
   match domain with
+  | "delayOrigin" =>
+    let some a := Delay.lookup (← json.getObjValAs? Nat "id") | return rejected
+    let owner ← json.getObjValAs? Nat "owner"
+    let source ← json.getObjValAs? Nat "source"
+    let group ← json.getObjValAs? Nat "group"
+    let suit ← json.getObjValAs? Nat "suit"
+    let discarded ← json.getObjValAs? Bool "discarded"
+    let placed ← json.getObjValAs? (List Nat) "placed"
+    let target ← json.getObjValAs? Nat "target"
+    let card ← json.getObjValAs? Nat "card"
+    let seq ← json.getObjValAs? Nat "seq"
+    return accepted (Json.arr #[toJson (Delay.origin a owner source group suit discarded),
+      toJson (Delay.available a owner target placed),toJson (Delay.kind a),
+      toJson (Delay.ticketMark a owner card),toJson (Delay.issuedMark a seq)])
+  | "delayOpening" =>
+    let some a := Delay.lookup (← json.getObjValAs? Nat "id") | return rejected
+    let owner ← json.getObjValAs? Nat "owner"
+    let target ← json.getObjValAs? Nat "target"
+    let flags ← json.getObjValAs? (List String) "flags"
+    let phase ← json.getObjValAs? Nat "phase"
+    let skipped ← json.getObjValAs? Bool "skipped"
+    let hits ← json.getObjValAs? Nat "hits"
+    return accepted (Json.arr #[toJson (Delay.opening a owner target flags phase skipped),
+      toJson (Delay.startMark a owner),toJson (Delay.finishMark a owner),toJson (Delay.reward a hits)])
   | "trialRules" =>
     let some a := Judgment.lookup (← json.getObjValAs? Nat "id") | return rejected
     let owner ← json.getObjValAs? Nat "owner"

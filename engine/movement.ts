@@ -1,3 +1,4 @@
+import {removeOffer} from "./atomic/delay-ledger.ts";
 import {watchBookmark} from "./atomic/staged.ts";
 import {countExits} from "./atomic/progress.ts";
 import {watchPossession} from "./atomic/reserves.ts";
@@ -22,8 +23,7 @@ export type Transfer = {id: number; src: number; dst: number; bottom:boolean};
 const outside=(zone:number)=>zone>=43 || (zone>=6 && (zone-6)%4===0);
 export function move(g: Game, id: number, src: number, dst: number, bottom = false) {
   // A claim on a discarded card expires as soon as it leaves the pile.
-  if(src===trash && dst!==trash && g.turn.flags.some(f=>f.startsWith("supplyB/")&&f.endsWith("/"+id)))
-    g.turn.flags=g.turn.flags.filter(f=>!f.startsWith("supplyB/")||!f.endsWith("/"+id));
+  if(src===trash&&dst!==trash&&g.discardOffers?.length)removeOffer(g,id);
   if(src===trash && g.useRecord)for(const r of g.useRecord.pending){
     if(r.responses.some(d=>(d.dodge.materials??[d.dodge.card]).includes(id)))r.invalid.push(id);
   }

@@ -11,6 +11,8 @@ export type EventCapability = "recordChoice"|"sampleOwned"|"useEquipment"|"shiel
   "ifHandBelow"|"turnOver"|"giveUpTo"|"choose"|"claim"|"take"|"arrangeTop"|"judge"|"turnBonus"|
   "distribute"|"nextPoint"|"again"|"resolveStrike"|"resumeUse";
 
+export type DelayCapability="discardOrigin"|"reserveDiscard"|"deferDiscards"|"availableDelay"|"reclaimMaterial"|"delayConversion"|"trackPlacement"|"judgeOpening"|"reachableDelays"|"clearDelay"|"trackDamage"|"rewardMiss";
+
 export type JudgmentCapability="recordFamily"|"unusedFamily"|"woundedSeat"|"openJudgment"|"replaceJudgment"|"finalColor"|"drawJudgment"|"excludeSeat"|"turnOnFailure"|"orientationEvent"|"reserveStatus"|"consumeStatus"|"grantStatusDraw";
 
 export type SuitCapability="phaseScraps"|"distinctSuits"|"unusedTarget"|"discardFromHand"|"blockSuit"|"penalizeSuit"|"playableHand";
@@ -54,7 +56,7 @@ export type HistoryCapability = "countUse"|"onCount"|"atClose"|"denyResponse"|"a
 
 export type Capability = Readonly<{
   id:string;
-  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability|ChallengeCapability|InterceptCapability|TransferCapability|SetCapability|OfferCapability|FieldCapability|GiftCapability|ReactionCapability|ReserveCapability|ProgressCapability|StagedCapability|StrikeCapability|DecisionCapability|SequenceCapability|CollectionCapability|PhaseCapability|ClaimCapability|SuitCapability|JudgmentCapability;
+  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability|ChallengeCapability|InterceptCapability|TransferCapability|SetCapability|OfferCapability|FieldCapability|GiftCapability|ReactionCapability|ReserveCapability|ProgressCapability|StagedCapability|StrikeCapability|DecisionCapability|SequenceCapability|CollectionCapability|PhaseCapability|ClaimCapability|SuitCapability|JudgmentCapability|DelayCapability;
   reads:readonly string[];
   writes:readonly string[];
   suspends:boolean;
@@ -63,6 +65,30 @@ export type Capability = Readonly<{
 }>;
 
 const definitions:Capability[]=[
+  {id:"history.discardOrigin",operation:"discardOrigin",reads:["owner","hand","transfers","discard"],writes:[],suspends:false,
+    contracts:["OpenSha.Delay.same_owner","OpenSha.Delay.not_red","OpenSha.Delay.not_used"],boundary:"Require the physical hand loss by the declared owner, family and color."},
+  {id:"window.reserveDiscard",operation:"reserveDiscard",reads:["discard","event","turn"],writes:["waiting","flags"],suspends:true,
+    contracts:["OpenSha.Delay.appended","OpenSha.Delay.expires","OpenSha.Delay.preserves"],boundary:"Reserve the discarded card by event sequence. Any later departure ends the opportunity."},
+  {id:"schedule.deferDiscards",operation:"deferDiscards",reads:["waiting","phase","owner"],writes:["continuations"],suspends:true,
+    contracts:["OpenSha.Delay.appended"],boundary:"Complete an obligatory discard batch before exposing the reserved cards in chronological order."},
+  {id:"filter.availableDelay",operation:"availableDelay",reads:["owner","target","delays"],writes:["targets"],suspends:false,
+    contracts:["OpenSha.Delay.no_duplicate","OpenSha.Delay.no_self"],boundary:"Exclude the owner and a target already holding an equivalent delayed trick."},
+  {id:"card.reclaimMaterial",operation:"reclaimMaterial",reads:["discard","waiting","choice"],writes:["hand","transfers"],suspends:false,
+    contracts:["OpenSha.Delay.no_gain"],boundary:"Move the exact discarded card through its owner\u2019s hand as a synchronous payment."},
+  {id:"use.delayConversion",operation:"delayConversion",reads:["discard","payment","target"],writes:["receipts","continuations"],suspends:true,
+    contracts:["OpenSha.Delay.no_gain","OpenSha.Delay.reuse_code"],boundary:"Issue a conversion only for the selected physical cost and registered face."},
+  {id:"target.trackPlacement",operation:"trackPlacement",reads:["receipts","transfers","target"],writes:["aims"],suspends:false,
+    contracts:["OpenSha.Delay.exact_target"],boundary:"Keep the selected seat through suspended resolution until the card leaves processing."},
+  {id:"phase.judgeOpening",operation:"judgeOpening",reads:["owner","turn","phase","skipped"],writes:["flags"],suspends:false,
+    contracts:["OpenSha.Delay.skipped","OpenSha.Delay.once"],boundary:"Offer a delayed card payment before another seat resolves its judgments, at most once per turn."},
+  {id:"filter.reachableDelays",operation:"reachableDelays",reads:["owner","distance","reach","delays"],writes:["menu"],suspends:false,
+    contracts:["OpenSha.Delay.too_far"],boundary:"Require the target to be in attack range and expose only discardable delayed tricks."},
+  {id:"cost.clearDelay",operation:"clearDelay",reads:["owner","menu","target"],writes:["discard","transfers"],suspends:true,
+    contracts:["OpenSha.Delay.from_delay"],boundary:"Pay the selected delayed card from the target\u2019s judgment zone before a virtual attack."},
+  {id:"history.trackDamage",operation:"trackDamage",reads:["applied","pending"],writes:["hits"],suspends:false,
+    contracts:["OpenSha.Delay.credit_split"],boundary:"Accumulate actual damage by the active source across nested decisions until the attack returns."},
+  {id:"reward.rewardMiss",operation:"rewardMiss",reads:["hits","source","supply"],writes:["draw","transfers"],suspends:true,
+    contracts:["OpenSha.Delay.miss_only","OpenSha.Delay.no_reward"],boundary:"Grant the owner a bounded draw only when the concluded attack window credited no damage."},
   {id:"history.recordFamily",operation:"recordFamily",reads:["owner","turn","use","discard"],writes:["flags"],suspends:false,
     contracts:["OpenSha.Judgment.delay_as_trick","OpenSha.Judgment.spend_family"],boundary:"Record uses and discards by printed family. Recasts and death settlements do not count."},
   {id:"filter.unusedFamily",operation:"unusedFamily",reads:["owner","turn","flags","hand"],writes:[],suspends:false,

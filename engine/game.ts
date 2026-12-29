@@ -8,7 +8,9 @@ import {closeWards} from "./atomic/challenges.ts";
 import {offerGate} from "./atomic/intercepts.ts";
 import {finishScraps} from "./atomic/suits.ts";
 import {distinctFor} from "./skill-dsl/suit-book.ts";
-import {endHan,phaseHan} from "./abilities/h4b-han.ts";
+import {deferDiscards,openClearing} from "./atomic/delays.ts";
+import {trackPlacement} from "./atomic/delay-ledger.ts";
+import {reuseUse} from "./atomic/delay-check.ts";
 import {historyReady,closeHistory,turnFlag} from "./atomic/history.ts";
 import {guansha} from "./abilities/msgs-14393.ts";
 import {activateLou} from "./abilities/lou-runtime.ts";
@@ -61,7 +63,7 @@ import { specialPhase,skippedPhase } from "./abilities/reactions.ts";
 import { startTalent } from "./abilities/actions.ts";
 import { certifyTrial } from "./abilities/certify.ts";
 import { rule } from "./vm.ts";
-import { authorize, certify, checkFrame, checkOpening, command, project, supplyUse, receiptsAfter } from "./kernel.ts";
+import { authorize, certify, checkFrame, checkOpening, command, project, receiptsAfter } from "./kernel.ts";
 
 function turn(seat: Seat, number: number, round: number): Turn {
   return { seat, anchor:seat, number, round, phase: "prepare", skipped: [], attacks: 0, wine: false, drank: false, pending: false, extra: false, flags: [] };
@@ -87,6 +89,7 @@ function begin(g: Game, seat: Seat, extra = false) {
   delete g.lou14393;
   delete g.materialGate;
   for(const t of g.players)if(t.heldExempt)delete t.heldExempt;
+  delete g.discardOffers;
   g.turn = turn(seat, g.turn.number + 1, g.turn.round || 1);
   delete g.qingBatch;
   g.turn.extra = extra;
@@ -208,7 +211,7 @@ function enter(g: Game, phase: Phase, checked = false) {
     if(phase==="discard")beforeDiscard(g,p);
   }
   afterDiscard();
-  if(phase==="end"){endHan(g);finishScraps(g);}
+  if(phase==="end"){deferDiscards(g);finishScraps(g);}
   if(phase==="end")queueEndOffers(g);
 }
 
@@ -225,7 +228,7 @@ function phaseBody(g: Game, phase: Phase) {
     case "judge":
       // The most recently attached delayed card resolves first.
       for (const { card } of p.delays) g.stack.push({ kind: "judge", card });
-      phaseHan(g);
+      openClearing(g);
       break;
     case "draw": {
       if(g.scenario.training && specialDraw(g,p))break;
@@ -345,6 +348,10 @@ function fork(g: Game): Game {
     ...(g.issuedTickets?{issuedTickets:[]}:{}),...(g.usedTickets?{usedTickets:[]}:{}),
     ...(g.claimReceipt?{claimReceipt:undefined}:{}),
     ...(g.haoReceipts?{haoReceipts:[]}:{}),
+    ...(g.newDiscards?{newDiscards:[]}:{}),
+    ...(g.expiredDiscards?{expiredDiscards:[]}:{}),
+    ...(g.delayDeclaration?{delayDeclaration:undefined}:{}),
+    ...(g.delayResult?{delayResult:undefined}:{}),
     ...(g.judgmentJournal?{judgmentJournal:[]}:{}),
     ...(g.issuedStatus?{issuedStatus:[]}:{}),
     ...(g.statusResults?{statusResults:[]}:{}),
@@ -521,16 +528,12 @@ export function transition(previous: Game, input: Action) {
       break;
   }
   advance(g);
-  if(g.hanSupplies){
-    const remaining=g.hanSupplies.filter(r=>g.resolving.includes(r.card) &&
-      !g.transfers.some(m=>m.id===r.card && m.src===2 && m.dst!==2));
-    if(remaining.length)g.hanSupplies=remaining;else delete g.hanSupplies;
-  }
+  trackPlacement(g);
   if(previous.attempts || action.type==="activate")rememberDecline(previous,g,action);
   if (before) {
     const c=command(action);
     const active=frameUse(before,c);
-    if(active.length || supplyUse(before,c,g.transfers))g.receipts=receiptsAfter(before,c,g.transfers);
+    if(active.length || reuseUse(before,c,g.transfers))g.receipts=receiptsAfter(before,c,g.transfers);
     certify(before,project(g),c);
   }
   if (g.contest) certifyContest(previous,g,action);

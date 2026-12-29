@@ -1,3 +1,4 @@
+import OpenSha.DelayBook
 import OpenSha.Kernel
 import OpenSha.ClaimBook
 import OpenSha.PhaseCostBook
@@ -5,7 +6,7 @@ import OpenSha.PhaseCostBook
 namespace OpenSha.DamageLedger
 
 def watched (s : Frame) :=
-  s.people.any fun p => Claim.registered p.general || (PhaseCost.settle p.general).isSome
+  s.people.any fun p => (Delay.forOwner p.general "clear").isSome || Claim.registered p.general || (PhaseCost.settle p.general).isSome
 
 def debits (s : Frame) := s.pilot.applied?.getD []
 def earlier (a b : TurnHit) : Prop :=

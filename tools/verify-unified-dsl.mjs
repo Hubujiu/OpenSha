@@ -1,3 +1,5 @@
+import {delayPrograms} from "../engine/skill-dsl/installed.ts";
+import {discardOrigin,availableDelay,delayKind,ticketMark,issuedMark,judgeOpening,startMark,finishMark,rewardMiss} from "../engine/skill-dsl/delay-book.ts";
 import {judgmentPrograms} from "../engine/skill-dsl/installed.ts";
 import {familyMark,familyOf,unusedFamily,woundedSeat,finalColor,drawJudgment,excludeSeat,orientationEvent,
   statusMark,statusGrant,remainingTickets} from "../engine/skill-dsl/judgment-book.ts";
@@ -344,6 +346,27 @@ for(const {general} of heroCatalog)for(const suppressed of [false,true])for(cons
   const version=general.versionKey??general.name;
   add({domain:"retained",version,suppressed,changed},()=>
     visible({pilot:{silenced:suppressed?[0]:[]}},{general:version,awakened:changed},0));
+}
+for(const a of delayPrograms){
+  const id=a.id;
+  for(let owner=0;owner<5;owner++)for(let target=0;target<5;target++){
+    if(a.delayRule==="reuse"){
+      for(const source of [owner,(owner+1)%5])for(let suit=0;suit<4;suit++)for(let group=0;group<4;group++)
+        for(const discarded of [false,true])for(const placed of [[],[0],[1],[2,1]]){
+          const card=owner*4+suit,seq=1+card+target;
+          add({domain:"delayOrigin",id,owner,source,group,suit,discarded,placed,target,card,seq},()=>[
+            discardOrigin(a,owner,source,group,suit,discarded),availableDelay(a,owner,target,placed),delayKind(a),
+            ticketMark(a,owner,card),issuedMark(a,seq)]);
+        }
+    }else{
+      const start=startMark(a,owner),finish=finishMark(a,owner);
+      for(let phase=0;phase<6;phase++)for(const skipped of [false,true])for(const hits of [0,1,3,9])
+        for(const flags of [[],[start],[finish],[startMark(a,(owner+1)%5)]]){
+          add({domain:"delayOpening",id,owner,target,flags,phase,skipped,hits},()=>[
+            judgeOpening(a,owner,target,flags,phase,skipped),start,finish,rewardMiss(a,hits)]);
+        }
+    }
+  }
 }
 for(const a of judgmentPrograms){
   const id=a.id;
@@ -928,7 +951,7 @@ writeFileSync(auditPath,["import OpenSha","import OpenSha.Unified","import OpenS
   "    | some info => unless info.isTheorem do throwError \"Contract is not a theorem: {name}\"",
   "    | none => throwError \"Missing contract: {name}\"",
   "  for (name, info) in env.constants do",
-  "    if ((`OpenSha.Unified).isPrefixOf name || (`OpenSha.UnifiedLowering).isPrefixOf name || (`OpenSha.UseHistory).isPrefixOf name || (`OpenSha.EventProgram).isPrefixOf name || (`OpenSha.Challenge).isPrefixOf name || (`OpenSha.Intercept).isPrefixOf name || (`OpenSha.Transfer).isPrefixOf name || (`OpenSha.SelectionSet).isPrefixOf name || (`OpenSha.Judgment).isPrefixOf name || (`OpenSha.Suit).isPrefixOf name || (`OpenSha.Claim).isPrefixOf name || (`OpenSha.DamageLedger).isPrefixOf name || (`OpenSha.PhaseCost).isPrefixOf name || (`OpenSha.Collection).isPrefixOf name || (`OpenSha.Sequence).isPrefixOf name || (`OpenSha.Decision).isPrefixOf name || (`OpenSha.Kernel.JournalLoadout).isPrefixOf name || (`OpenSha.Roster).isPrefixOf name || (`OpenSha.Strike).isPrefixOf name || (`OpenSha.Staged).isPrefixOf name || (`OpenSha.Progress).isPrefixOf name || (`OpenSha.Reserve).isPrefixOf name || (`OpenSha.Reaction).isPrefixOf name || (`OpenSha.Gift).isPrefixOf name || (`OpenSha.Field).isPrefixOf name || (`OpenSha.Offer).isPrefixOf name || (`OpenSha.Distribution).isPrefixOf name || required.contains name) && info.isTheorem then",
+  "    if ((`OpenSha.Unified).isPrefixOf name || (`OpenSha.UnifiedLowering).isPrefixOf name || (`OpenSha.UseHistory).isPrefixOf name || (`OpenSha.EventProgram).isPrefixOf name || (`OpenSha.Challenge).isPrefixOf name || (`OpenSha.Intercept).isPrefixOf name || (`OpenSha.Transfer).isPrefixOf name || (`OpenSha.SelectionSet).isPrefixOf name || (`OpenSha.Delay).isPrefixOf name || (`OpenSha.Judgment).isPrefixOf name || (`OpenSha.Suit).isPrefixOf name || (`OpenSha.Claim).isPrefixOf name || (`OpenSha.DamageLedger).isPrefixOf name || (`OpenSha.PhaseCost).isPrefixOf name || (`OpenSha.Collection).isPrefixOf name || (`OpenSha.Sequence).isPrefixOf name || (`OpenSha.Decision).isPrefixOf name || (`OpenSha.Kernel.JournalLoadout).isPrefixOf name || (`OpenSha.Roster).isPrefixOf name || (`OpenSha.Strike).isPrefixOf name || (`OpenSha.Staged).isPrefixOf name || (`OpenSha.Progress).isPrefixOf name || (`OpenSha.Reserve).isPrefixOf name || (`OpenSha.Reaction).isPrefixOf name || (`OpenSha.Gift).isPrefixOf name || (`OpenSha.Field).isPrefixOf name || (`OpenSha.Offer).isPrefixOf name || (`OpenSha.Distribution).isPrefixOf name || required.contains name) && info.isTheorem then",
   "      let axioms ← collectAxioms name","      for ax in axioms do",
   "        unless #[`propext, `Classical.choice, `Quot.sound].contains ax do",
   "          throwError \"Untrusted axiom {ax} in {name}\"",
@@ -960,6 +983,7 @@ for(let i=0;i<rows.length;i++){
 const report={schemaVersion:1,counts,total:rows.length,routingMoves,contracts,
   claim:"Finite differential observations; not a proof of all TypeScript executions.",
   paths:["engine/health.ts","engine/usage.ts","engine/ledger.ts","engine/match.ts","engine/skill-dsl/compiler.ts","engine/atomic/lower.ts","engine/atomic/actions.ts","engine/atomic/queries.ts","engine/atomic/events.ts",
+    "engine/atomic/delays.ts","engine/atomic/delay-check.ts","engine/atomic/delay-ledger.ts","engine/skill-dsl/delay-book.ts",
     "engine/atomic/judgments.ts","engine/atomic/judgment-check.ts","engine/atomic/judgment-ledger.ts","engine/skill-dsl/judgment-book.ts",
     "engine/atomic/suits.ts","engine/atomic/suit-check.ts","engine/skill-dsl/suit-book.ts",
     "engine/atomic/claims.ts","engine/atomic/claim-check.ts","engine/skill-dsl/claim-book.ts","engine/impact.ts",

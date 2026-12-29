@@ -1,3 +1,4 @@
+import {delayMatches,delayTag,delayView,reuseUse,conversionKind} from "./atomic/delay-check.ts";
 import {seriesView,sequenceMatches} from "./atomic/sequence-check.ts";
 import {loadout} from "./intent.ts";
 import {decisionView,decisionResult,decisionMatches} from "./atomic/decision-check.ts";
@@ -136,7 +137,7 @@ export function project(g: Game) {
   const yueDraw=g.stack.find(e=>e.kind==="offer"&&e.stage==="paid"&&offerById(e.id).response==="equipment");
   const interruptions=held?[...g.absorbed??[],held]:g.absorbed;
   const judgment=judgmentTag(g,first);
-  const supply=first?.kind==="han"&&first.stage==="supply"?first.card:undefined;
+  const delayPrompt=delayTag(first);
   const returns=first?.kind==="donate" && first.stage==="return" && q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.card!):[];
   return {
     qing:qingView(g),
@@ -185,9 +186,7 @@ export function project(g: Game) {
       yizan:g.conversion?.uses??0,longyuan:g.conversion?.awake??false,
       returns:first?.kind==="donate"&&first.stage==="use"?[first.card]:returns,
       pangCost:forced&&forced.stage!=="choose"?forced.cards[0]+1:0,
-      supplyCard:supply===undefined?0:supply+1,
-      supplyTargets:supply!==undefined&&q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.target!):[],
-      hanSupplies:g.hanSupplies??[],
+      delayWindow:delayView(g,first),
       suitWindow:suitView(g,first),
       judgment:judgmentView(g,first),
       qianShieldTargets:evidence==="discardLoss"?recordTargets:[],
@@ -208,7 +207,7 @@ export function project(g: Game) {
       compareCards:(comparison==="owner"||comparison==="peer")&&q?.kind==="pick"?q.options.map(o=>o.card!):[],
       comparePending:g.privateCompare?[{owner:g.privateCompare.owner,target:g.privateCompare.target,first:(g.privateCompare.first??-1)+1}]:[],
       compareResults:g.compareOutcome?[{owner:g.compareOutcome.owner,target:g.compareOutcome.target,cards:g.compareOutcome.cards,ranks:g.compareOutcome.ranks,winner:(g.compareOutcome.winner??-1)+1,loser:(g.compareOutcome.loser??-1)+1}]:[],
-      tag:endOffer?(endOffer.stage==="pay"?"xiaoguo":"xiaoguo-reply"):first?.kind==="gateReply"?(first.stage==="offer"?"daiOffer":first.stage==="pay"?"daiPay":"daiTarget"):evidence==="discardLoss"?"qianShield":qianComparison==="target"?"qianTarget":qianComparison==="owner"?"qianOwner":qianComparison==="peer"?"qianPeer":evidence==="actualDamage"?"yangBorrow":comparison==="target"?"compareTarget":comparison==="owner"?"compareOwner":comparison==="peer"?"comparePeer":judgment?judgment:first?.kind==="suit"?suitTag(first):supply!==undefined?"shenduan":first?.kind==="offer" && first.stage==="reply" && offer?.spend==="handSet"?"manJunReply":
+      tag:endOffer?(endOffer.stage==="pay"?"xiaoguo":"xiaoguo-reply"):first?.kind==="gateReply"?(first.stage==="offer"?"daiOffer":first.stage==="pay"?"daiPay":"daiTarget"):evidence==="discardLoss"?"qianShield":qianComparison==="target"?"qianTarget":qianComparison==="owner"?"qianOwner":qianComparison==="peer"?"qianPeer":evidence==="actualDamage"?"yangBorrow":comparison==="target"?"compareTarget":comparison==="owner"?"compareOwner":comparison==="peer"?"comparePeer":judgment?judgment:first?.kind==="suit"?suitTag(first):delayPrompt?delayPrompt:first?.kind==="offer" && first.stage==="reply" && offer?.spend==="handSet"?"manJunReply":
         first?.kind==="phaseCost"?(first.stage==="plan"?"phasePlan":first.stage==="attack"?"phaseAttack":"phaseSettle"):
         first?.kind==="claim"?"claim-"+first.stage:
         evidence==="closing"?"haoChoose":first?.kind==="handOrder"?"haoPay":
@@ -282,6 +281,11 @@ export function checkOpening(s: Frame) {
   requireRule(!s.pilot.giftChoice&&!s.pilot.gifts&&!s.pilot.giftRewards,"initial gift ledger");
   requireRule(!s.pilot.blocked,"initial turn restriction");
   requireRule(!s.pilot.claimLedger&&!s.pilot.applied,"initial damage ledger");
+  requireRule(sameData(s.pilot.delayWindow,{program:0,card:0,current:0,clock:0,menu:[],issued:[],waiting:[],
+    expired:[],aims:[],pending:null,result:null,declared:null,skipped:false}),"initial delayed-trick ledger");
+  requireRule(sameData(s.pilot.suitWindow,{program:0,scraps:[],menu:[],note:null}),"initial suit ledger");
+  requireRule(sameData(s.pilot.judgment,{program:0,cards:[],targets:[],paid:0,retrials:[],pending:[],
+    rewards:[],journal:[],issued:[],waiting:[],answered:[],current:0,clock:0}),"initial judgment ledger");
   requireRule(!s.pilot.phaseAccount,"initial phase ledger");
   requireRule(!s.pilot.collection&&!s.pilot.collectionNotes&&
     s.people.every(p=>p.heldExempt===undefined&&p.equipmentExits===undefined),"initial collection ledger");
@@ -422,33 +426,9 @@ function permitsPile(s:Frame,z:number,id:number) {
   return p && (!!collection(p.general) || !!reserveFor("closing",p.general) ||
     s.people.some(t=>t!==p&&postSuit(t.general,catalog[id][2])));
 }
-// A single physical black basic discarded from this seat's hand is returned
-// only through the synchronous payment hop for the exact chosen delay target.
-export function supplyUse(s:Frame,c:Command,moves:Frame["transfers"]){
-  const id=(s.pilot.supplyCard??0)-1,a=moves[0],b=moves[1],targets=s.pilot.supplyTargets??[],target=targets[c.choice];
-  return s.pilot.tag==="shenduan" && s.prompt===2 && c.kind===0 && c.choice+1<s.count &&
-    targets.length+1===s.count && unique(targets) && targets.every(t=>natural(t) && t!==s.actor && s.people[t]?.life===0 && !s.people[t].delayKinds.includes(1)) && target!==undefined && target!==s.actor &&
-    s.people[target]?.life===0 && !s.people[target].delayKinds.includes(1) &&
-    s.people[s.actor]?.general==="msgs-2731-classic" && s.people[s.actor].life===0 &&
-    s.discard.includes(id) && catalog[id]?.[1]===0 && catalog[id][2]%2===0 &&
-    s.flags.includes("supplyB/"+s.actor+"/"+id) &&
-    a?.id===id && a.src===trash && a.dst===hand(s.actor) && !a.bottom &&
-    b?.id===id && b.src===a.dst && b.dst===table && !b.bottom &&
-    moves.slice(2).every(m=>(m.src!==trash || m.dst===deck) &&
-      (m.id!==id || m.src!==table || category(m.dst)!==5 || m.dst===delay(target)));
-}
-export function supplyTargetsMatch(s:Frame,t:Frame,c:Command){
-  const old=s.pilot.hanSupplies??[];
-  const added=supplyUse(s,c,t.transfers)?[{card:(s.pilot.supplyCard??0)-1,target:s.pilot.supplyTargets![c.choice]}]:[];
-  const active=[...old,...added];
-  const next=active.filter(r=>t.resolving.includes(r.card) &&
-    !t.transfers.some(m=>m.id===r.card && m.src===table && m.dst!==table));
-  return unique(active.map(r=>r.card)) && active.every(r=>t.transfers.every(m=>
-    m.id!==r.card || m.src!==table || category(m.dst)!==5 || m.dst===delay(r.target))) &&
-    sameData(next,t.pilot.hanSupplies??[]);
-}
 export function receiptsAfter(s:Frame,c:Command,moves:Frame["transfers"]){
-  if(supplyUse(s,c,moves))return carried([...s.receipts,{id:(s.pilot.supplyCard??0)-1,kind:1}],moves.slice(1));
+  if(reuseUse(s,c,moves))
+    return carried([...s.receipts,{id:s.pilot.delayWindow.card-1,kind:conversionKind(s)}],moves.slice(1));
   return carried(frameUse(s,c),moves);
 }
 function checkTransfers(before: Frame, next: Frame, c: Command) {
@@ -460,17 +440,10 @@ function checkTransfers(before: Frame, next: Frame, c: Command) {
   const stock = [...(deal ? initial : before.draw)], waste = [...before.discard];
   let sweeping = false;
   const board = locations(before);
-  for(const f of next.flags)if(f.startsWith("supplyB/")){
-    const [,a,i]=f.split("/"),id=Number(i),actor=Number(a);
-    requireRule(natural(actor) && natural(id) && f==="supplyB/"+actor+"/"+id && before.people[actor]?.general==="msgs-2731-classic" && next.discard.includes(id) &&
-      catalog[id]?.[1]===0 && catalog[id][2]%2===0 &&
-      (before.turn===next.turn && before.flags.includes(f) && !next.transfers.some(m=>m.id===id) ||
-        next.transfers.some(m=>m.src===hand(actor) && m.dst===trash && m.id===id)),"unverified supply source");
-  }
   const claims=next.transfers.filter(m=>m.src===trash && category(m.dst)===3);
-  const supply=supplyUse(before,c,next.transfers);
-  if(claims.length && supply){
-    requireRule(claims.length===1,"extra supply payment hop");
+  const reuse=reuseUse(before,c,next.transfers);
+  if(claims.length && reuse){
+    requireRule(claims.length===1,"extra discard payment hop");
   }else if(claims.length && before.qing.card){
     requireRule(claims.length===1 && before.qing.eligible && before.people[before.actor]?.general==="msgs-13676-classic" &&
       before.prompt===2 && before.phase===4 && c.kind===0 && c.choice===0 && claims[0].id===before.qing.card-1 &&
@@ -873,7 +846,7 @@ export function certify(before: Frame, next: Frame, c: Command) {
     requireRule(current.hp === q.hp && current.cap === q.cap && current.life === q.life,"health ledger");
   }
   checkFrame(next);
-  requireRule(supplyTargetsMatch(before,next,c),"Han supply exact pending target");
+  requireRule(delayMatches(before,next,c),"delayed payment, target or virtual attack ledger");
   requireRule(equipmentMatches(before,next,c),"exact Yue end window, physical cost and exclusive source outcome");
   requireRule(offerMatches(before,next,c),"Paid selection, response and settlement authority");
   requireRule(rewardMatches(before,next,c),"Recovery and equipment rewards");
@@ -893,7 +866,7 @@ export function certify(before: Frame, next: Frame, c: Command) {
   requireRule(yangBorrowMatches(before,next,c),"Yang borrow wound ticket, menu, random acquisition and physical route");
   requireRule(declarationOK(before,c,next),"menu declaration material");
   const inUse=frameUse(before,c);
-  if(inUse.length || next.receipts.length || supplyUse(before,c,next.transfers))requireRule(sameData(receiptsAfter(before,c,next.transfers),next.receipts),"conversion receipt");
+  if(inUse.length || next.receipts.length || reuseUse(before,c,next.transfers))requireRule(sameData(receiptsAfter(before,c,next.transfers),next.receipts),"conversion receipt");
   requireRule(statusMatches(before,next,inUse,c),"status ledger");
   const receipt=closingReceipt(before.pilot.tag);
   if(receipt){

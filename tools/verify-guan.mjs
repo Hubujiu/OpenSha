@@ -201,6 +201,14 @@ const previousTrace=structuredClone(trace),stock=legacyStockMigration.source;
 for(const frame of [previousTrace.initial,...previousTrace.moves.map(x=>x.next)]){
   assert.deepEqual(frame.book,[...stock.rules,...legacyStockMigration.addedRules],"#60 unexpected stock-rule delta");
   frame.book=frame.book.slice(0,stock.rules.length);
+  assert(!frame.people.some(p=>p.general==="msgs-2731-classic"));
+  assert.deepEqual(frame.pilot.delayWindow,{program:0,card:0,current:0,clock:0,menu:[],issued:[],waiting:[],
+    expired:[],aims:[],pending:null,result:null,declared:null,skipped:false});
+  delete frame.pilot.delayWindow;
+  for(const [key,value] of Object.entries({supplyCard:0,supplyTargets:[],hanSupplies:[]})){
+    assert(!(key in frame.pilot));
+    frame.pilot[key]=value;
+  }
   // The frozen roster has no judgment listener or paid program.
   assert(!frame.people.some(p=>p.general==="msgs-3338-classic"));
   assert.deepEqual(frame.pilot.judgment,{program:0,cards:[],targets:[],paid:0,retrials:[],pending:[],rewards:[],

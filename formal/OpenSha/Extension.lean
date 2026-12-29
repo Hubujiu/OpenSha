@@ -24,7 +24,7 @@ theorem receipt_origin {s t : Frame} {es : List Entry} {r : Conversions.Receipt}
       ((e.action.costs = [r.id] ∧ (e.action.kind = 2 ∨ e.action.kind = 6) ∧
         e.action.name ≠ "" ∧ r.kind = Conversions.code e.action.name) ∨
        (Progress.registered e.action.choice = true ∧ e.action.costs.length = 2 ∧ r ∈ Progress.receipts e.action) ∨
-       (supplyUse atFrame e = true ∧ r.id = atFrame.pilot.supplyCard-1 ∧ r.kind = 1) ∨
+       (Delay.reused atFrame e.next e.action = true ∧ r.id = atFrame.pilot.delayWindow.card-1 ∧ r.kind = 1) ∨
        (declarationOK atFrame e.next e.action = true ∧ e.action.kind = 0 ∧
          ∃ m, atFrame.pilot.declaration = some m ∧ m.cards[e.action.choice]? = some r.id ∧
            m.name ≠ "" ∧ r.kind = Conversions.code m.name)) := by
@@ -42,7 +42,8 @@ theorem receipt_origin {s t : Frame} {es : List Entry} {r : Conversions.Receipt}
           rcases Conversions.origin first with prev|issued
           · exact .inl prev
           · have id := List.cons.inj issued.2
-            exact .inr ⟨e,List.mem_cons_self,s,step,.inr (.inr (.inl ⟨yes,id.1.symm,(Conversions.single_cost issued.1).2.2.2⟩))⟩
+            have code := Delay.receipt_code yes
+            exact .inr ⟨e,List.mem_cons_self,s,step,.inr (.inr (.inl ⟨yes,id.1.symm,(Conversions.single_cost issued.1).2.2.2.trans code⟩))⟩
         · rcases Conversions.origin first with prev|issued
           · rcases List.mem_append.mp prev with prev|menu
             case inr =>

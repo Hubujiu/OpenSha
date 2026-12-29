@@ -3,10 +3,14 @@ import OpenSha.Deck
 
 namespace OpenSha.Kernel
 
+def freshChoices (s : Frame) : Bool :=
+  s.pilot.delayWindow == ({} : Pilot).delayWindow &&
+  s.pilot.judgment == ({} : Pilot).judgment && s.pilot.suitWindow == ({} : Pilot).suitWindow
+
 def opening (s : Frame) : Bool :=
   s.check && (s.revision == 0) && (s.prompt == 1) && (s.actor == s.first) &&
   (s.depth == 0) && (s.draw == List.range Deck.size) && (s.phase == 0) &&
-  (s.turn == 0) && (s.result == 0) && (s.usage == Usage.fresh) && s.modes.isEmpty && (s.bonuses == 0) && s.transfers.isEmpty
+  (s.turn == 0) && (s.result == 0) && (s.usage == Usage.fresh) && s.modes.isEmpty && (s.bonuses == 0) && s.transfers.isEmpty && freshChoices s
 
 /-- This is the function invoked by the independent native transcript reader. -/
 def validate (s : Frame) (es : List Entry) : Option Frame :=
@@ -19,7 +23,7 @@ def validate (s : Frame) (es : List Entry) : Option Frame :=
 theorem opening_iff (s : Frame) : opening s = true ↔
     s.Safe ∧ s.revision = 0 ∧ s.prompt = 1 ∧ s.actor = s.first ∧ s.depth = 0 ∧
     s.draw = List.range 162 ∧ s.phase = 0 ∧ s.turn = 0 ∧ s.result = 0 ∧
-    s.usage = Usage.fresh ∧ s.modes = [] ∧ s.bonuses = 0 ∧ s.transfers = [] := by
+    s.usage = Usage.fresh ∧ s.modes = [] ∧ s.bonuses = 0 ∧ s.transfers = [] ∧ freshChoices s = true := by
   simp only [opening, Frame.check_iff, Deck.pack_size, List.isEmpty_iff, Bool.and_eq_true, beq_iff_eq, and_assoc]
 
 theorem validate_iff (s : Frame) (es : List Entry) (t : Frame) :
@@ -75,6 +79,6 @@ theorem openings_exist : ∀ rs ∈ modes, opening (fresh rs) = true := by
     have demand : (fresh rs).validDemand = true := rfl
     simp only [context,decide_true,demand,draft, Bool.and_true, deck, h.1.1.1.1, h.1.1.1.2, h.1.1.2, h.1.2, h.2, Bool.true_and]
     simp [fresh,Frame.Registered,Ruleset.approved]
-  exact (opening_iff _).mpr ⟨(Frame.check_iff _).mp check,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩
+  exact (opening_iff _).mpr ⟨(Frame.check_iff _).mp check,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩
 
 end OpenSha.Kernel
