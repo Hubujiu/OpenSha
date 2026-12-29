@@ -1,4 +1,5 @@
 import OpenSha.AtomicTransfers
+import OpenSha.AtomicStatus
 import Lean
 
 open Lean OpenSha.AtomicCommands
@@ -15,12 +16,18 @@ run_cmd do
       `OpenSha.AtomicTransfers.gift_refines, `OpenSha.AtomicTransfers.denied_stable,
       `OpenSha.AtomicTransfers.private_opaque, `OpenSha.AtomicTransfers.private_owned,
       `OpenSha.AtomicTransfers.public_deterministic, `OpenSha.AtomicTransfers.take_authority,
-      `OpenSha.AtomicTransfers.take_refines] do
+      `OpenSha.AtomicTransfers.take_refines,
+      `OpenSha.AtomicStatus.distinct_codes, `OpenSha.AtomicStatus.submit_iff,
+      `OpenSha.AtomicStatus.step_refines, `OpenSha.AtomicStatus.release_once,
+      `OpenSha.AtomicStatus.expired, `OpenSha.AtomicStatus.paid_source,
+      `OpenSha.AtomicStatus.judgment_source, `OpenSha.AtomicStatus.restore_order,
+      `OpenSha.AtomicStatus.rejected_no_effect, `OpenSha.AtomicStatus.replay_refines,
+      `OpenSha.AtomicStatus.shield_balance] do
     unless ((env.find? required).map (·.isTheorem)).getD false do
       throwError "Missing atomic theorem {required}"
   for (name, info) in env.constants do
     if info.isTheorem && ((`OpenSha.AtomicCommands).isPrefixOf name ||
-        (`OpenSha.AtomicTransfers).isPrefixOf name) then
+        (`OpenSha.AtomicTransfers).isPrefixOf name || (`OpenSha.AtomicStatus).isPrefixOf name) then
       for ax in ← collectAxioms name do
         unless #[`propext, `Classical.choice, `Quot.sound].contains ax do
           throwError "Untrusted axiom {ax} in {name}"
@@ -45,9 +52,18 @@ def settle (b : Board) (r : OpenSha.AtomicTransfers.Receipt) : Except String Jso
     ("published", toJson r.published), ("zones", toJson after)]
 
 def check (json : Json) : Except String Json := do
+  let domain := (json.getObjValAs? String "domain").toOption
+  if domain = some "status" then
+    let scope ← json.getObjValAs? OpenSha.AtomicStatus.Scope "scope"
+    let initial ← json.getObjValAs? OpenSha.Status.Flags "initial"
+    let steps ← json.getObjValAs? (List OpenSha.AtomicStatus.Request) "steps"
+    let trace := OpenSha.AtomicStatus.replay scope initial steps
+    unless OpenSha.Status.runGranted scope.receipts scope.active initial trace.edits = some trace.status do
+      throw "Invalid status replay"
+    return toJson trace
   let b ← json.getObjValAs? Board "board"
   if b.life.size > 10 then throw "Too many seats"
-  match (json.getObjValAs? String "domain").toOption with
+  match domain with
   | some "gift" => return ← settle b (OpenSha.AtomicTransfers.gift b (← json.getObjValAs? Nat "actor")
       (← json.getObjValAs? Nat "target") (← json.getObjValAs? Nat "rng")
       (← json.getObjValAs? (List Nat) "cards"))

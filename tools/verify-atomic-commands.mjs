@@ -5,6 +5,7 @@ import {identity} from "../standard/identity.ts";
 import {laboratory} from "../standard/lab.ts";
 import {unifiedIdentity} from "../standard/unified-identity.ts";
 import {act,createGame} from "../engine/game.ts";
+import {statusChange} from "../engine/status.ts";
 import {resolveEffect} from "../engine/effects.ts";
 import {readPack} from "../engine/ruleset/pack.ts";
 import {atom} from "../engine/atomic/commands.ts";
@@ -18,7 +19,8 @@ import {authorizeAtom,permitted} from "../engine/atomic/access.ts";
 import {claimProcessing,discardOwned,recoverDiscard} from "../engine/atomic/apply.ts";
 
 const checks=[],cases=new Map();
-const stats={commit:0,expired:0,invalid:0,transfers:0,decisions:0,gift:0,take:0,blind:0,blocked:0,counterexamples:0};
+const stats={commit:0,expired:0,invalid:0,transfers:0,decisions:0,gift:0,take:0,blind:0,blocked:0,
+  statusTraces:0,statusApplied:0,statusRejected:0,counterexamples:0};
 const zones=g=>Array.from(locations(g));
 const request=(op,seat,card=0)=>({op,seat,card});
 const clone=g=>({...structuredClone(g),scenario:g.scenario,rules:g.rules});
@@ -228,6 +230,75 @@ for(const seed of [0,1,42,324,4294967295]){
   }
 }
 
+const flags=p=>({linked:p.linked,faceDown:p.faceDown,shield:p.shield});
+
+function observeStatus(g,seat,commands,label){
+  const p=g.players[seat],start=g.edits[seat].length;
+  const scope={life:g.players.map(q=>q.life),seat,cards:g.scenario.cards.length,
+    active:g.resolving.slice(),discarded:g.discardPile.slice(),receipts:g.receipts?.slice()??[]};
+  const steps=commands.map(([action,value=0])=>({action,value:
+    action!=="release"?value:value==="thunder"?2:1}));
+  const input={domain:"status",scope,initial:flags(p),steps};
+  const events=[],accepted=[];
+  for(const c of commands){
+    const sequence=g.sequence;
+    const before={...flags(p),count:g.edits[seat].length,sequence};
+    let notice;
+    try{
+      notice=statusChange(g,seat,...c);
+    }catch(error){
+      assert.match(error.message,/^Invalid (status|atomic) authority/,label);
+      assert.deepEqual({...flags(p),count:g.edits[seat].length,sequence:g.sequence},before,label);
+      accepted.push(false);
+      stats.statusRejected++;
+      continue;
+    }
+    assert.equal(g.edits[seat].length,before.count+1,label);
+    accepted.push(true);
+    stats.statusApplied++;
+    for(const e of g.events)if(e.seq>sequence&&(e.type==="flip"||e.type==="link")){
+      assert.equal(e.actor,seat,label);
+      events.push([e.type,Number(e.active)]);
+    }
+    // Damage receipts and scheduled orders must precede the public shield
+    // notice. The status command returns it to the caller at this point.
+    if(notice){
+      assert.equal(notice.type,"shield");
+      assert.equal(notice.actor,seat);
+      events.push([notice.type,notice.amount]);
+    }
+  }
+  const observed={status:flags(p),edits:g.edits[seat].slice(start),accepted,events};
+  const row={label,input,observed};
+  checks.push(row);
+  cases.set(label,row);
+  stats.statusTraces++;
+}
+
+for(const life of ["alive","dying","dead"])for(const linked of [false,true])
+  for(const faceDown of [false,true])for(const shield of [0,1,3]){
+    if(life==="dead"&&(linked||faceDown||shield))continue;
+    const g=createGame(stock,324),seat=1,p=g.players[seat];
+    const chain=fromDeck(g,e=>e.kind==="status"&&e.flag==="linked");
+    const mask=fromDeck(g,e=>e.kind!=="status"),other=fromDeck(g,e=>e.kind!=="status");
+    const paid=fromDeck(g);
+    g.resolving.push(chain,mask,other);
+    g.receipts=[{id:mask,kind:5},{id:other,kind:4}];
+    g.discardPile.push(paid);
+    seatStatus(g,seat,life);
+    Object.assign(p,{linked,faceDown,shield});
+    checkState(g);
+    observeStatus(g,seat,[
+      ["restoreStatus"],["release","selection"],["faceUp"],["turnOver"],["faceUp"],
+      ["overlapCost"],["turnTarget",0],["turnTarget",1],["turnTarget",g.players.length],
+      ["turnOnFailure",other],["turnOnFailure",paid],["penalizeSuit",paid],["penalizeSuit",other],
+      ["chain",chain,null],["release","fire"],["release","thunder"],["chain",mask,"铁索连环"],
+      ["release","selection"],["chain",other,"铁索连环"],["chain",paid,null],["chain",999,null],
+      ["shield",1],["shield",2],["absorb",0],["absorb",2],["absorb",5],["absorb",1],
+    ],"status/"+life+"/"+[+linked,+faceDown,shield].join("-"));
+    checkState(g);
+  }
+
 // Fork real, legally reached decisions. The private branch compares delivery
 // against Lean without feeding synthetic decisions back into the match.
 const full=unifiedIdentity();
@@ -249,12 +320,18 @@ for(const seed of [14,324,475]){
         observeTransfer(clone(state),["gift",who,other,[card]],"gift/match/"+seed+"/"+i);
         observeTransfer(clone(state),["take",other,who,null,true],"take/match/"+seed+"/"+i);
       }
+      if(i%3===0)observeStatus(clone(state),who,[
+        ["release","thunder"],["faceUp"],["turnTarget",other],
+        ["shield",1],["absorb",1],["absorb",2],["restoreStatus"],
+      ],"status/match/"+seed+"/"+i);
       stats.decisions++;
     }
     state=act(state,chooseBotAction(perspective(state,state.prompt.actor)));
   }
 }
 assert.ok(stats.decisions>0);
+for(const seed of [14,324,475])assert.ok([...cases.values()].some(({label,observed})=>
+  label.startsWith("status/match/"+seed+"/")&&observed.edits.length>0));
 for(const family of ["take","gift"])for(const seed of [14,324,475])
   assert.ok([...cases.values()].some(({label,observed})=>
     label.startsWith(family+"/match/"+seed+"/")&&observed.moves.length>0));
@@ -282,23 +359,35 @@ mismatch("treasure/2",({board,steps})=>board.zones[steps[0].card]=table,0);
 
 // Require the specific outcome, disclosure, RNG or movement to disagree.
 // A stale request cannot pass simply by differing in an untouched zone.
-function corruptTransfer(label,field,edit){
+function corruptProjection(label,field,edit){
   const row=cases.get(label),input=structuredClone(row.input);
   edit(input);
   checks.push({...row,input,field});
   stats.counterexamples++;
 }
-corruptTransfer("gift/mixed/324","moves",({cards})=>cards.reverse());
-corruptTransfer("gift/mixed/324","verdict",({cards})=>cards[2]=cards[0]);
-corruptTransfer("gift/single/324","verdict",({board,cards})=>board.zones[cards[0]]=hand(1));
-corruptTransfer("gift/dead/324","verdict",({board})=>board.life[1]="alive");
-corruptTransfer("obtain/blind/324","rng",({pick})=>pick.rng++);
-corruptTransfer("obtain/blind/324","moves",({pick})=>pick.pool.push(pick.pool.shift()));
-corruptTransfer("obtain/blind/324","published",({pick})=>pick.obtain=false);
-corruptTransfer("obtain/blocked/324","verdict",({pick})=>pick.allowed=true);
-corruptTransfer("discard/gear/324","verdict",({board,pick})=>board.zones[pick.card]=hand(2));
-corruptTransfer("obtain/dead/324","moves",({board})=>board.life[1]="alive");
-corruptTransfer("obtain/hidden/324","verdict",({pick})=>pick.card=null);
+corruptProjection("gift/mixed/324","moves",({cards})=>cards.reverse());
+corruptProjection("gift/mixed/324","verdict",({cards})=>cards[2]=cards[0]);
+corruptProjection("gift/single/324","verdict",({board,cards})=>board.zones[cards[0]]=hand(1));
+corruptProjection("gift/dead/324","verdict",({board})=>board.life[1]="alive");
+corruptProjection("obtain/blind/324","rng",({pick})=>pick.rng++);
+corruptProjection("obtain/blind/324","moves",({pick})=>pick.pool.push(pick.pool.shift()));
+corruptProjection("obtain/blind/324","published",({pick})=>pick.obtain=false);
+corruptProjection("obtain/blocked/324","verdict",({pick})=>pick.allowed=true);
+corruptProjection("discard/gear/324","verdict",({board,pick})=>board.zones[pick.card]=hand(2));
+corruptProjection("obtain/dead/324","moves",({board})=>board.life[1]="alive");
+corruptProjection("obtain/hidden/324","verdict",({pick})=>pick.card=null);
+
+
+const activeStatus="status/alive/1-1-1";
+corruptProjection(activeStatus,"events",({initial})=>initial.linked=false);
+corruptProjection(activeStatus,"edits",({steps})=>steps.find(r=>r.action==="overlapCost").action="turnOver");
+corruptProjection(activeStatus,"accepted",({scope})=>scope.receipts[0].kind=4);
+corruptProjection(activeStatus,"accepted",({scope})=>scope.discarded=[]);
+corruptProjection(activeStatus,"accepted",({scope})=>scope.active=[]);
+corruptProjection(activeStatus,"accepted",({scope})=>scope.life[scope.seat]="dead");
+corruptProjection(activeStatus,"accepted",({steps})=>steps.find(r=>r.action==="turnTarget").value=1);
+corruptProjection(activeStatus,"accepted",({steps})=>steps.find(r=>r.action==="shield").value=2);
+corruptProjection(activeStatus,"status",({initial})=>initial.shield=8);
 
 function lake(args,input){
   const result=spawnSync(process.platform==="win32"?"lake.exe":"lake",args,{
@@ -309,7 +398,7 @@ function lake(args,input){
   assert.equal(result.status,0,(result.stderr??"")+(result.stdout??"").slice(0,4000));
   return result.stdout;
 }
-lake(["build","OpenSha.AtomicTransfers"]);
+lake(["build","OpenSha.AtomicTransfers","OpenSha.AtomicStatus"]);
 const output=lake(["env","lean","-DautoImplicit=false","-DwarningAsError=true","--run","AtomicCommandChecks.lean"],
   checks.map(row=>JSON.stringify(row.input)).join("\n")+"\n");
 const answers=output.trim().split(/\r?\n/).map(line=>JSON.parse(line));

@@ -21,7 +21,7 @@
 ## 独立验证
 
 - `node --test tools/atomic-commands.test.mjs` 检查全部指令、非法参数、来源隔离、原子付款、竞争、过期、救援与优先窗口。
-- `node tools/verify-atomic-commands.mjs` 构建 `OpenSha.AtomicCommands` 与 `OpenSha.AtomicTransfers`，审计定理依赖，再用独立 Lean 程序核对 TypeScript 的实际授权结论、完整转移序列和每张牌的最终位置。输入包括五类实体来源、三类公共牌区、存活与濒死及死亡、批次付款、移除宝物连带弃置、从真实混搭对局分叉的竞争与重复请求。负控要求指定请求的授权结果变化，单纯记录不同牌位不足以通过。
+- `node tools/verify-atomic-commands.mjs` 构建 `OpenSha.AtomicCommands`、`OpenSha.AtomicTransfers` 与 `OpenSha.AtomicStatus`，审计定理依赖，再用独立 Lean 程序核对 TypeScript 的实际授权结论、完整转移序列和每张牌的最终位置。输入包括五类实体来源、三类公共牌区、存活与濒死及死亡、批次付款、移除宝物连带弃置、从真实混搭对局分叉的竞争与重复请求。负控要求指定请求的授权结果变化，单纯记录不同牌位不足以通过。
 - `node tools/verify-unified-dsl.mjs` 覆盖便携指令到宿主步骤的降低、体力变化和其他已登记差分域。调用点与构造器的对应关系可通过 `tools/ability-inventory` 的 `viaAtomic` 证据复核。扫描依赖 TypeScript 解析到的真实方法声明，同名无关对象不会被纳入。
 
 `formal/OpenSha/AtomicCommands.lean` 证明最多十个席位时的所有权唯一性、授权与前提等价、濒死可回复、先到先得、重复弃置拒绝、牌数与未动牌位保持，并证明任意授权请求序列都能通过已有的 `Routing` 契约。无效与过期不会改变该牌位模型。模型只处理物理牌位和席位生命状态。批量与宝物例子把已绑定的有序扣牌列表交给模型，列表选择、附带弃牌的触发条件和后续事件由宿主负责。真实对局分叉用于探测当前局面的授权，分叉指令不属于原对局的合法玩家输入。
@@ -81,3 +81,7 @@
 九项技能操作复用既有能力目录。横置牌和护甲抵扣只在宿主内登记具名契约。便携规则包没有任意编辑权限。`engine/atomic/status-boundaries.ts` 将阵亡、竞技模式开局与救援、训练开局与救援、训练翻面与横置、通用翻面牌作为八个单独的宿主入口检查，不伪造身份局账本。训练救援保留复原前先横置后翻面的通知时序。
 
 `atomic-hosts.mjs --json` 的 `statusSites` 逐项列出 11 种指令的调用数。具体地点仍在 `hosts` 的 `status-ledger` 中。另列 `status-boundary` 和 `status-write`，分别用于复核无账本入口与实际写入。扫描器会检查已解析为 `Player` 的属性写入、有限索引、增减、删除、`Object.assign`、直接追加账本和直接发布方向事件。动态载入或无类型别名不在该静态检查的保证范围。
+
+`formal/OpenSha/AtomicStatus.lean` 对已绑定席位和牌面证据的任意长请求序列证明，拒绝的请求不影响后续状态，提交的编辑按原顺序交给 `Status.runGranted` 必得到同一终态。终态护甲加累计抵扣等于初始护甲加有效的单点授权次数。模块另证编辑号互异、重复解除失败、阵亡后拒绝、扣牌来源和同时复原的通知顺序。
+
+`node tools/verify-atomic-commands.mjs` 以同一份初始牌区、转换收据和命令序列分别运行 Lean 与 TS，逐条比较是否接收、实际编辑号与值、翻面和横置通知、待发护甲通知与最终状态。覆盖存活与濒死及阵亡、实体与转换连环牌、付款与判定证据、无效和过期条件。真实对局分叉只检验当时的局部权限。模型假定操作已由技能或用牌程序绑定，未单独证明该操作一定会被选中、后续监听器的调度或八个无账本入口。
