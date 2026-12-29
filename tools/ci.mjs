@@ -34,6 +34,7 @@ const cliTests=["identity-intake","replay-summary","voice-sheet","device-report"
   "tools/skill-actions.test.mjs",
   "tools/skill-events.test.mjs",
   "tools/skill-history.test.mjs","tools/skill-challenges.test.mjs","tools/skill-intercepts.test.mjs",
+  "tools/identity-boundary.test.mjs","tools/product-table.test.mjs",
   "tools/hero-core/index.test.mjs","tools/hero-loadout.test.mjs","tools/hero-bot.test.mjs","tools/hero-ledgers.test.mjs",
   "tools/compile-roster.test.mjs","tools/unified-observations.test.mjs","tools/atomic-projection.test.mjs","tools/atomic-commands.test.mjs","tools/skill-refunds.test.mjs","tools/skill-counters.test.mjs","tools/skill-stocks.test.mjs","tools/skill-delays.test.mjs","tools/skill-judgments.test.mjs","tools/skill-suits.test.mjs","tools/skill-claims.test.mjs","tools/skill-phase-costs.test.mjs","tools/skill-collections.test.mjs","tools/skill-sequences.test.mjs","tools/skill-decisions.test.mjs","tools/skill-strikes.test.mjs","tools/skill-staged.test.mjs","tools/skill-progress.test.mjs","tools/skill-reserves.test.mjs","tools/skill-reactions.test.mjs","tools/skill-gifts.test.mjs","tools/skill-fields.test.mjs","tools/skill-offers.test.mjs","tools/skill-sets.test.mjs","tools/skill-queries.test.mjs","tools/skill-transfers.test.mjs",
   "tools/skill-dsl-review.test.mjs",
@@ -147,7 +148,15 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
   if(suite==="proof"){
     const result=run(node,["tools/verify.mjs","--kernel-only"],"lean");
     assert.match(result,/Audited [1-9][0-9]* theorem declarations/);
-    for(const t of ["Training.printed_iff","Training.authority","Training.original","Training.unique_names","Training.limited_owners",
+    for(const t of [
+      "IdentityPool.shuffle_perm","IdentityPool.shuffle_map","IdentityPool.first_lord",
+      "IdentityPool.seat_order_at","IdentityPool.pool_sizes","IdentityPool.pool_unique",
+      "IdentityPool.pool_at","IdentityPool.select_iff","IdentityPool.select_slot",
+      "IdentityPool.catalog_bound","IdentityPool.rule_projection","IdentityPool.admitted_pool",
+      "IdentityPool.admitted_selection","IdentityPool.promoted_opening","IdentityPool.promoted_selection",
+      "IdentityPool.authorized_order","IdentityPool.wire_unique","IdentityPool.run_iff",
+      "IdentityPool.run_sound","IdentityPool.check_iff",
+      "Training.printed_iff","Training.authority","Training.original","Training.unique_names","Training.limited_owners",
       "EffectTrace.checkpoint_equivalence","EffectTrace.replay_equivalence","EffectTrace.all_steps",
       "Kernel.aligned_answer","Kernel.answer_once","Kernel.selected_costs","Kernel.costs_iff","Reaction.selected_use","Reaction.settling_preserves",
       "Quantities.Expr.affine","Quantities.Expr.fixed_independent","Quantities.Expr.draw_clamp","Quantities.Expr.lower_sound",
@@ -237,6 +246,11 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
       assert.equal(row.length,1,"Missing or duplicate "+tag+" report");
       return JSON.parse(row[0].slice(tag.length+1));
     };
+    const pool=differential("identity-pool","IDENTITY_POOL");
+    assert(pool.products>=79&&pool.promoted===pool.products&&pool.legacy===pool.products-4);
+    assert(pool.drafts===2*pool.legacy+pool.products+3&&pool.commands===5*pool.drafts);
+    assert(pool.restricted>=2&&pool.refusals>=20&&pool.tampered>=15);
+    assert.equal(pool.checks,pool.drafts+pool.refusals+pool.tampered+1);
     const physical=differential("effect-settlement","EFFECT_SETTLEMENT");
     assert(physical.cases>=790&&physical.prefixes>0);
     const amounts=differential("quantities","QUANTITY_CHECKS");

@@ -113,7 +113,11 @@ export function linkPrograms(heroes,libraries,programs){
   });
 }
 
-export function renderRoster(rows){
+// The ordered product catalog can have a different order from both
+// historical tables. Preserve the exact wire key of each rule profile.
+export function renderRoster(rows,heroes=heroCatalog){
+  const codes=heroes.map(({versionKey,general})=>
+    '  ('+quote(versionKey)+','+quote(general.versionKey??general.name)+')');
   const list=xs=>'['+xs.join(',')+']';
   const table=(name,xs)=>'def '+name+' : List Hero := [\n'+xs.map(h=>
     '  ⟨'+[quote(h.name),quote(h.faction),quote(h.gender),h.hp,list(h.skills.map(quote))].join(',')+'⟩').join(',\n')+']';
@@ -121,6 +125,7 @@ export function renderRoster(rows){
     'import Lean.Data.Json','import Std','','namespace OpenSha.Roster','','structure Hero where',
     '  name : String','  faction : String','  gender : String','  hp : Nat','  skills : List String',
     '  deriving Lean.ToJson','',table('roster',rows.roster),'',table('pilot',rows.pilot),
+    '','def identityBindings : List (String × String) := [\n'+codes.join(',\n')+']',
     '','end OpenSha.Roster',''].join('\n');
 }
 
@@ -170,7 +175,7 @@ export function buildRoster({heroes=heroCatalog,order=historicalPilotOrder,libra
   return {profiles,links,references,grants,artifacts:{
     'content/compiled/skill-references.ts':renderSources(references),
     'content/compiled/skill-bindings.ts':renderBindings(links),
-    'formal/OpenSha/RosterData.lean':renderRoster(profiles),
+    'formal/OpenSha/RosterData.lean':renderRoster(profiles,heroes),
   }};
 }
 

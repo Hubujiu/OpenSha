@@ -160,10 +160,13 @@ test("stock upgrade cannot authenticate a changed rule, signature, scenario or s
     {...scenario,identity:{...scenario.identity,generals:scenario.identity.generals.map(general=>
       general.name==="张飞"?{...general,skills:[]}:general)}},
   ];
-  for(const changed of changedScenarios){
+  // An unsupported layout fails before comparing any rule dictionary.
+  // The custom pack on a valid layout reaches the exact old signature check.
+  const failures=[/Unregistered identity layout/,/Invalid identity layout/,/Different rule pack/,/Invalid identity layout/];
+  for(const [index,changed] of changedScenarios.entries()){
     const source=JSON.stringify({...saved,scenario:changed.id,rules:saveIdentity(changed,legacyStockPack)});
-    assert.throws(()=>restore(changed,source),/Different rule pack/);
-    await assert.rejects(restoreAsync(changed,source),/Different rule pack/);
+    assert.throws(()=>restore(changed,source),failures[index]);
+    await assert.rejects(restoreAsync(changed,source),failures[index]);
   }
   const current=loadPack(true);
   assert.equal(legacyStockIdentity(scenario,{...current,rules:current.rules.filter(rule=>rule.id!==9)},3),undefined);

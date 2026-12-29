@@ -10,6 +10,7 @@ admitted as an authored operation.
 | Module | Contract |
 | --- | --- |
 | [EffectAuthority and EffectPort](../docs/unified/effect-contracts.md) | Exact scope, installation and signed address bounds for the stable projection of every registered kind. Authorization holds throughout a successful transaction, even for jobs cancelled before execution. |
+| [IdentityPool](../docs/unified/identity-layouts.md) `admitted_selection`, `promoted_opening`, `run_sound`, `wire_unique` | A valid draft selects five distinct authorized versions. Promoting a version preserves the roster as a permutation and preserves roles, opening deck and rule precedence. Accepted scene IDs determine the edition and complete ordered roster. |
 | [Training](../docs/unified/hero-core.md) `authority`, `original`, `unique_names`, `limited_owners` | Each licensed limited receipt requires the original printed ability and any captain authority. Both the bench labels and each initial limited owner are unique. |
 | `EffectStack.nested_lifo`, `no_mint`, `late_rollback` | Indexed insertion preserves suspended reactions. Delivered plus pending multiplicity is bounded by initial and issued work, for every predicate. A rejected suffix restores the initial candidate. |
 | `EffectSettlement.check_refines`, `check_rollback` | Up to ten seats. Late eligibility decisions for direct card actions yield a legal routing ledger or an unchanged snapshot with no receipts. Life updates are external inputs. |

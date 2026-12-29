@@ -490,9 +490,9 @@
 | `trait.狂斧` | name | 摸牌、失去体力 | 潘凤·狂斧 | — | [traits.ts#L31](../../../engine/traits.ts#L31) |
 | `trait.耀武` | name | 多选项或代答、摸牌、回复体力 | 华雄·耀武 | — | [traits.ts#L31](../../../engine/traits.ts#L31) |
 | `trait.骁果` | name | 选择实体牌、弃置实体牌、顺序与续体 | 乐进·骁果 | — | [traits.ts#L31](../../../engine/traits.ts#L31) |
-| `trait.恂恂` | name | 私看、牌堆顶底操作 | 李典·恂恂 | — | [game.ts#L500](../../../engine/game.ts#L500) |
-| `trait.机捷` | name | 私看、选择角色、获得实体牌 | 伊籍·机捷 | — | [game.ts#L500](../../../engine/game.ts#L500) |
-| `trait.神智` | name | 支付与复验、回复体力 | 甘夫人·神智 | — | [game.ts#L500](../../../engine/game.ts#L500) |
+| `trait.恂恂` | name | 私看、牌堆顶底操作 | 李典·恂恂 | — | [game.ts#L501](../../../engine/game.ts#L501) |
+| `trait.机捷` | name | 私看、选择角色、获得实体牌 | 伊籍·机捷 | — | [game.ts#L501](../../../engine/game.ts#L501) |
+| `trait.神智` | name | 支付与复验、回复体力 | 甘夫人·神智 | — | [game.ts#L501](../../../engine/game.ts#L501) |
 | `tribute.target` | required | 获取他人牌、可回放随机 | 曹操·神·归心 | — | [tribute.ts#L34](../../../engine/abilities/tribute.ts#L34) |
 | `tribute.left` | required | 顺序与续体、翻面 | 曹操·神·归心 | — | [reactions.ts#L53](../../../engine/abilities/reactions.ts#L53) |
 | `writ.托付` | name | 专属牌堆、交换牌 | 卢植·明任 | — | [writ.ts#L46](../../../engine/abilities/writ.ts#L46) |

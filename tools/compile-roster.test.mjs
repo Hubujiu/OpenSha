@@ -9,7 +9,7 @@ import {linkGrants} from '../engine/skill-dsl/grants.ts';
 import {fieldPrograms,progressPrograms} from '../engine/skill-dsl/installed.ts';
 import {has,learned,publicSkills} from '../engine/abilities/loadout.ts';
 import {loadout} from '../engine/intent.ts';
-import {buildRoster,standardPrograms,profileRows,linkPrograms,standardLibraries} from './compile-roster.mjs';
+import {buildRoster,standardPrograms,profileRows,renderRoster,linkPrograms,standardLibraries} from './compile-roster.mjs';
 
 test('the historical export order and every installed rule binding follow the source roster',()=>{
   const {profiles,links,grants}=buildRoster();
@@ -37,6 +37,18 @@ test('the historical export order and every installed rule binding follow the so
   assert.deepEqual(links.find(([,s])=>s.formats)[1].formats,[2,2,2,2,3]);
   const reversed=profileRows([...heroCatalog].reverse(),historicalPilotOrder);
   assert.deepEqual(reversed.pilot,pilotRoster);
+});
+
+test('the five-seat projection preserves product order and historical rule names independently',()=>{
+  const lists=[heroCatalog,[...heroCatalog].reverse()];
+  for(const heroes of lists){
+    const profiles=profileRows(heroes,historicalPilotOrder);
+    assert.deepEqual(profiles.pilot,pilotRoster);
+    const source=renderRoster(profiles,heroes).split('def identityBindings')[1];
+    const projection=Array.from(source.matchAll(/\("([^"]+)","([^"]+)"\)/gu),m=>m.slice(1));
+    assert.deepEqual(projection,heroes.map(({versionKey,general})=>[versionKey,general.versionKey??general.name]));
+    assert.deepEqual(new Set(projection.map(pair=>pair[1])),new Set([...roster,...pilotRoster].map(h=>h.name)));
+  }
 });
 
 test('unknown, duplicate or cross-owner programs cannot cover a missing skill',()=>{

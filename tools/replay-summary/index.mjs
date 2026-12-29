@@ -4,7 +4,7 @@ const limit = 12_000_000;
 const usage = `用法  node tools/replay-summary/index.mjs [--json] [--] 存档路径
       node tools/replay-summary/index.mjs --help
 
-在本机只读验算标准身份局存档（4 至 8 人、8 人双内）。
+在本机只读验算内置身份局存档（五人统一池、历史 4 至 8 人及 8 人双内）。
 输入为 UTF-8 JSON 普通文件，最多 12,000,000 字节。
 只输出配置、轮次、已提交步数和是否终局。--json 输出 JSON。
 请选择本地文件。仅分享摘要，勿上传原始存档。`;
@@ -45,17 +45,15 @@ export async function summarize(text) {
 
     // Defer engine startup until we have a file. Always reconstruct a built-in
     // layout, independent of the local UI's custom rule pack selection.
-    const { identity } = await import("../../standard/identity.ts");
+    const { installedReplayLayout, identityLayoutIndex } = await import("../../standard/unified-identity.ts");
     const { restore } = await import("../../engine/index.ts");
-    const doubleSpyLayout = identity(8, true);
-    const layouts = [4, 5, 6, 7, 8].map(n => identity(n)).concat(doubleSpyLayout);
-    const layout = layouts.find(s => s.id === data.scenario);
+    const layout = installedReplayLayout(data.scenario);
     if (!layout) throw new Error();
     const { state } = restore(layout, text);
     // Do not serialize a player perspective. Even that contains a private hand.
     return {
       players: layout.seats.length,
-      doubleSpy: layout === doubleSpyLayout,
+      doubleSpy: identityLayoutIndex(layout) === 5,
       round: state.turn.round,
       steps: state.revision,
       finished: state.result !== null,

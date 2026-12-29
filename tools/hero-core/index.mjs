@@ -244,6 +244,13 @@ function tree(){
       if(/\.(?:[cm]?[jt]sx?|json)$/.test(file))files.set(dir+"/"+file,readFileSync(new URL(file,root),"utf8"));
     }
   }
+  // The lobby and historical adapters are part of the dispatch boundary.
+  // A special case moved out of the reducer must still fail the audit.
+  for(const file of ["content/identity-pool.ts","content/identity-profiles.ts","standard/identity.ts",
+      "standard/unified-identity.ts","standard/hero-pilot.ts","standard/product-heroes.ts",
+      "standard/product-table.ts","standard/hero-registry.ts","ui/session.ts"]){
+    files.set(file,readFileSync(new URL("../../"+file,import.meta.url),"utf8"));
+  }
   return files;
 }
 

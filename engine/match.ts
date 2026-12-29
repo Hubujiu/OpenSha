@@ -1,5 +1,6 @@
 import {wireCode,decodeTag} from "./skill-dsl/progress-book.ts";
 import { legacyCourtIdentity, saveIdentity, scenarioId } from "./ruleset/pack.ts";
+import { checkIdentityRoster } from "./hero-admission.ts";
 import { legacyStockIdentity } from "./legacy-stock-save.ts";
 import type { Scenario } from "./cards.ts";
 import { transition, createGame } from "./game.ts";
@@ -125,6 +126,7 @@ export function encode(match: Match): string {
 export function* restoreChunks(scenario: Scenario, text: string): Generator<void,Match,void> {
   if (text.length > 12_000_000) throw new Error("Save too large");
   const data = JSON.parse(text);
+  scenario=checkIdentityRoster(scenario);
   const legacy = data?.version === 1 && !scenario.identity?.generals.some(h=>h.versionKey) && !scenario.contest && scenario.rulePack === undefined;
   if ((!legacy && (data?.version !== 2 || scenario.contest) && data?.version !== VERSION) || !Number.isInteger(data.seed) ||
       data.scenario !== scenario.id || !Array.isArray(data.moves) || data.moves.length > 50000) {

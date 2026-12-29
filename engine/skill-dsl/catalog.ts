@@ -299,6 +299,10 @@ export function admitCatalog(source:string,requireAll=false):CatalogAdmission{
 }
 
 export const productionCatalog=admitCatalog(catalogSource,true);
+export function admittedKeys(admission:CatalogAdmission):readonly string[]{
+  if(!receipts.has(admission))invalid("catalog admission");
+  return Object.freeze(admission.heroes.map(row=>row.versionKey));
+}
 export function admittedProfile(admission:CatalogAdmission,key:string):General{
   if(!receipts.has(admission))invalid("catalog admission");
   return admission.heroes.find(row=>row.versionKey===key)?.profile??invalid("unadmitted version "+key);

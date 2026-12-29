@@ -51,3 +51,19 @@ successfully restored and re-encoded its 109 commands byte for byte.
 `tools/verify-rule-editions.mjs` pins the original bytes and an independent
 digest of every pre-move decision, physical zone, transfer, seat, clock and
 random state. Keep this input even after changing the current rules.
+
+## Identity draft checkpoints
+
+`layouts-v3.json` records independent opening digests from commit
+`9a8eb38dd6512fb9652b7eb113f92c7766598055`. It covers the six stock layouts,
+78 historical single-version layouts, the named composition and both full
+pool editions. Each digest includes the initial save and each successive
+draft save, each terminated by LF, then a compact JSON array containing
+the first seat, the per-seat role and profile tuples, and the first shuffled
+deck. Choice index is revision modulo offer length.
+
+The fixture has no build-time writer. To verify a value, use the indicated
+commit and seed with its original factories. The double-spy layout was
+constructed with `identity(8,true)` before its ID decoder existed. The
+current decoder must reproduce all 87 digests and restore each game after
+the draft. See `tools/identity-boundary.test.mjs`.

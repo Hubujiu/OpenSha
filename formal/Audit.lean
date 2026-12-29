@@ -824,3 +824,24 @@ run_cmd do
 #print axioms OpenSha.Training.original
 #print axioms OpenSha.Training.unique_names
 #print axioms OpenSha.Training.limited_owners
+
+#print axioms OpenSha.IdentityPool.shuffle_perm
+#print axioms OpenSha.IdentityPool.shuffle_map
+#print axioms OpenSha.IdentityPool.first_lord
+#print axioms OpenSha.IdentityPool.seat_order_at
+#print axioms OpenSha.IdentityPool.pool_sizes
+#print axioms OpenSha.IdentityPool.pool_unique
+#print axioms OpenSha.IdentityPool.catalog_bound
+#print axioms OpenSha.IdentityPool.rule_projection
+#print axioms OpenSha.IdentityPool.admitted_pool
+#print axioms OpenSha.IdentityPool.admitted_selection
+#print axioms OpenSha.IdentityPool.promoted_opening
+#print axioms OpenSha.IdentityPool.promoted_selection
+#print axioms OpenSha.IdentityPool.authorized_order
+#print axioms OpenSha.IdentityPool.wire_unique
+#print axioms OpenSha.IdentityPool.run_iff
+#print axioms OpenSha.IdentityPool.run_sound
+#print axioms OpenSha.IdentityPool.check_iff
+#print axioms OpenSha.IdentityPool.pool_at
+#print axioms OpenSha.IdentityPool.select_iff
+#print axioms OpenSha.IdentityPool.select_slot

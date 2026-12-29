@@ -13,6 +13,10 @@ runtime skill key and profile field.
 product game from the same 79-version pool. An ordered subset of at least five
 versions can be saved and restored by its canonical ID. The prior `heroIdentity`
 and `heroPoolIdentity` factories remain available for historical layouts.
+All constructors, including the original stock and pilot adapters, delegate
+to the [shared builder and exact decoder](identity-layouts.md). The host
+reconstructs a private immutable layout for an equivalent external copy.
+The Lean opening model replays the draft and the initial shuffle from the seed.
 
 ## Compiling the roster
 

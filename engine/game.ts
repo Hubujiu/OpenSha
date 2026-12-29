@@ -53,7 +53,7 @@ import { branchContest } from "./contest/types.ts";
 import { certifyContest,checkContest } from "./contest/check.ts";
 import { advanceContest } from "./contest/verdict.ts";
 import { askSupport,beginContestTurn, contestPhase, contestActivation } from "./contest/events.ts";
-import { checkScenario } from "./cards.ts";
+import { prepareScenario } from "./cards.ts";
 import type { Scenario, Seat } from "./cards.ts";
 import { resolveEffect } from "./effects.ts";
 import { answer } from "./responses.ts";
@@ -330,7 +330,8 @@ function advance(g: Game) {
 /** Starts at the first decision, with all dealing and phase events recorded. */
 export function createGame(scenario: Scenario, seed: number): Game {
   if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) throw new Error("Invalid seed");
-  const rules = checkScenario(scenario);
+  const {scenario:table,book:rules} = prepareScenario(scenario);
+  scenario=table;
   const players = scenario.seats.map(({ team, maxHp, general }, seat): Player => ({
     seat, team, general:scenario.identity ? undefined : general, hp: maxHp, maxHp,
     life: "alive", linked: false, faceDown: false, shield: 0, hand: [], storage: [], equipment: {}, delays: [],

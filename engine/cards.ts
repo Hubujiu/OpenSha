@@ -82,6 +82,11 @@ export function matches(card: Card, rule: Condition): boolean {
 }
 
 export function checkScenario(s: Scenario) {
+  return prepareScenario(s).book;
+}
+
+export function prepareScenario(input: Scenario) {
+  const s=checkIdentityRoster(input);
   const count = (n: number, min = 0) => Number.isSafeInteger(n) && n >= min;
   if ("triggers" in s) throw new Error("Executable triggers are unsupported. Supply a local JSON rulePack.");
   const book = loadPack(!!s.identity || !!s.contest,s.rulePack);
@@ -96,7 +101,6 @@ export function checkScenario(s: Scenario) {
         s.cards.length < 4*s.seats.length+plan.firstCards+plan.lastCards-8)
       throw new Error("Invalid contest setup");
   }
-  checkIdentityRoster(s,book);
   if (s.identity && (s.identity.roles.length !== s.seats.length ||
       s.identity.roles.filter(r => r === "主公").length !== 1 ||
       s.identity.generals.length < s.seats.length ||
@@ -121,5 +125,5 @@ export function checkScenario(s: Scenario) {
       throw new Error("Invalid physical card: " + c.name);
     }
   }
-  return book;
+  return {scenario:s,book};
 }

@@ -5,7 +5,7 @@ import { chooseBotAction } from "./engine/bot.ts";
 import { encode, submit } from "./engine/match.ts";
 import { legalActions } from "./engine/rules.ts";
 import { perspective } from "./engine/view.ts";
-import { automatic, draftBots, load, SAVE_KEY, saveQueue, startTable } from "./ui/session.ts";
+import { automatic, draftBots, load, SAVE_KEY, saveQueue, startChosenProductTable, startTable } from "./ui/session.ts";
 
 async function start(app: App) {
   await app.press("启动游戏");
@@ -244,8 +244,7 @@ test("asynchronous storage writes cannot resurrect an older turn after game over
 
 
 test("active skill cost and draw survive a phone-sized save and resume", async () => {
-  const first = startTable(1,0);
-  const m = draftBots(submit(first,legalActions(first.state)[0]));
+  const m = startChosenProductTable("msgs-1536-classic",0);
   const me = m.state.players[0];
   const app = await open("./App.tsx",{width:390,height:844,clock:{time:1},storage:{[SAVE_KEY]:encode(m)}});
   await app.press("启动游戏");
@@ -267,8 +266,7 @@ test("active skill cost and draw survive a phone-sized save and resume", async (
 });
 
 test("an interrupted 观星 arrangement restores the same remaining choices and order", async () => {
-  const first=startTable(1,160);
-  let m=draftBots(submit(first,legalActions(first.state)[0]));
+  let m=startChosenProductTable("msgs-359-classic",160);
   m=submit(m,legalActions(m.state)[0]);
   m=submit(m,legalActions(m.state)[1]);
   const top=m.state.resolving.slice(1,3);
