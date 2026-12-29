@@ -1,3 +1,4 @@
+import './programs.spec.mjs';
 import {candidates as materialTerms} from "./evidence.mjs";
 import {ownerLink,checkLinkedRules} from "./links.mjs";
 import test from 'node:test';

@@ -146,6 +146,27 @@
 
 [校验器](../tools/skill-materials/capabilities.mjs)将 [原子注册表](../engine/atomic/registry.ts) 与 [能力清单](unified/ability-inventory.json) 核对，并通过技能键、规则 ID、触发点和操作名验证关联。声明和调度位置应与当前源码摘要一致。CI 还会独立重建清单。对照不复制源码位置或整份清单的摘要。词表缺行、重复、遗漏规则、引错操作、孤立的宿主构造、证据过期以及伪造准入均会失败。程序能验证引用和计数，语义等价和形式契约的证明范围需分别复核。
 
+## 从材料生成候选规则
+
+`tools/skill-materials/programs.mjs` 逐项列出 2,648 条材料、1,010 个保全模式和另外 32 个实收模式。每条材料都带有页号、修订、模式、历史标识、技能 ID、规则指纹和阻断原因。未关联规则保留空武将页号。排除范围、未采页、派生或附属规则、仅有历史版、模式不匹配、来源缺失、机制缺口和需复核项均不能自动补成可运行技能。完整武将只允许归属明确、支持身份模式的现行经典版，必须同时对齐保全清单和实收技能，逐项核对名称、顺序和页号。
+
+`program-reviews.json` 固定 8 种已逐条核对的规则形式和 19 个独立的来源记录，包括武将与技能的原始修订摘要、身份信息、输入证据和生成程序摘要。工具按已核对的整条规则和对应页面生成 DSL，调用现有编译器检查结果。即使两条技能描述完全相同，另一武将或另一模式也需要独立证据。已登记的完整武将额外核对身份与每个已编译程序。未收齐的武将只能导出单条候选，例如貂蝉的闭月不能补齐离间。[缮甲 2476@43400](https://wiki.biligame.com/msgs/index.php?oldid=43400)的距离范围和已装载实现有差异，保留明确阻断项。
+
+当前可生成张飞、黄盖和典韦的完整经典身份候选。[典韦 1058@41720](https://wiki.biligame.com/msgs/index.php?oldid=41720)的[强袭 1059@39432](https://wiki.biligame.com/msgs/index.php?oldid=39432)按出牌阶段限一次，同阶段更换目标不重置。依据费用在前、攻击范围内的目标在后的顺序，弃置已装备的武器时扣除该牌再计算距离和攻击范围。这是对条文次序的解释，未找到独立的官方问答佐证。国战和 1V1 规则、界典韦的不同次数限制均不转用。
+
+```sh
+node tools/skill-materials/programs.mjs --check
+node tools/skill-materials/programs.mjs --plan > /tmp/opensha-material-plan.json
+node tools/skill-materials/programs.mjs --emit msgs-1058-classic > /tmp/opensha-1058.json
+node tools/skill-materials/programs.mjs --emit msgs-351-classic
+node tools/skill-materials/programs.mjs --skill 'biligame-msgs:skill:3606:2086:%E7%BB%8F%E5%85%B8'
+node tools/skill-materials/programs.mjs --replay /tmp/opensha-1058.json
+node tools/skill-materials/programs.mjs --replay /tmp/opensha-material-plan.json
+node tools/skill-materials/programs.mjs --checkpoint /path/to/private-checkpoint
+```
+
+`--replay` 从当前仓库重新生成整份计划、单条候选或完整武将并逐字节核对，拒绝篡改正文后重算摘要、重复字段和额外数据。保留命令行原始输出进行重放。`--checkpoint` 只读离线断点，重算两类整页摘要并核验身份字段。缺失断点会中止。所有输出保持 `material-only`，不会写入正式武将池，不改变采集完整性、规则复核或运行时准入状态。
+
 ## 执行与验证
 
 需要支持标准 `fetch` 的 Node 运行时，无额外 npm 依赖。
