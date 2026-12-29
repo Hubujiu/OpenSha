@@ -598,3 +598,24 @@ test('an attack-use history shares one slot with every range and allowance query
   assert(!meetsThreshold(close,[...flags,close.key],2,4));
   assert(!meetsThreshold(close,[flags[0],record.key+'/2'],2,4));
 });
+
+test('a locked injury selection requires an obtainable nonparticipant, with no decline route',async()=>{
+  const {eventAt,recordPass}=await import('../../engine/skill-dsl/event-editions.ts');
+  const {eligibleSeat}=await import('../../engine/atomic/records.ts');
+  const group=emit('msgs-3664-classic'),[[sample],[comparison]]=group.compiled;
+  assert.deepEqual(group.input.evidence.map(e=>[e.material.skillPageId,e.material.skillRevision]),
+    [[3667,31298],[3668,31302]]);
+  assert.deepEqual(group.input.evidence[0].material.types,['锁定技']);
+  assert.deepEqual(sample,eventAt(sample.id,1));
+  assert.equal(recordPass(sample.id,1),null);
+  assert.equal(recordPass(sample.id,0),'放弃');
+  assert.equal(comparison.compare.channel,1);
+  assert.deepEqual(sample.record.slice(1,4),['actualDamage','nonParticipants','obtainable']);
+  assert.deepEqual(sample.record[6].map(op=>op[0]),['sampleOwned','moveCard','revealCard','announce','useEquipment']);
+  for(const alive of [true,false])for(const target of [0,1,2])
+    assert.equal(eligibleSeat(sample.record[2],alive,0,1,target),alive&&target===2);
+  const old=structuredClone(group);
+  old.input.hero.skills[0].programs[0].data.body[0][5]=recordPass(sample.id,0);
+  old.input.heroDigest=digest(old.input.hero);
+  assert.throws(()=>replayCandidate(plan,bytes(old)),/canonical/);
+});

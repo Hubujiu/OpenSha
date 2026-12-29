@@ -209,6 +209,10 @@
     {
       "ruleFingerprint": "81d8f6154b061fdc443974c04f9ad60bee780608538065ea78111fa4514aa1a8",
       "form": "orderedAttackUses"
+    },
+    {
+      "ruleFingerprint": "b87b542b36d4f8f4b541082f91bbefb5e873d484b9c1f26f262986b9b8c4d063",
+      "form": "requiredDamageSample"
     }
   ],
   "reviewed": [
@@ -1574,6 +1578,25 @@
         400001
       ],
       "programDigest": "5af3519b409459a053fb0cd1f8d080ce9149775e7a2bbb97bb345988dbb38ea7"
+    },
+    {
+      "versionKey": "msgs-3664-classic",
+      "name": "杨阜",
+      "owner": 3664,
+      "revision": 38216,
+      "hp": 3,
+      "gender": "男",
+      "faction": "魏",
+      "skill": 3667,
+      "skillRevision": 31298,
+      "profileSha256": "cd43dc753958acd54e084fa0db437cdf29bdb60c11aa81cfb8bb4632d25dc97d",
+      "skillSha256": "db75054d9bd1b393994db00df9aacf57aec06bbac2173300074aec92af67cb01",
+      "sourceDigest": "8049889b5f5c2ed99ea9f375c2e0eba9f5f5c3cbbad0f53606b131be78262164",
+      "identity": "versioned",
+      "ruleIds": [
+        300016
+      ],
+      "programDigest": "07f5249f310dc3d36c43d3153749d2d1e0a3b1ae1fd5f39aa8f52fc65084d99c"
     }
   ],
   "limitations": [
