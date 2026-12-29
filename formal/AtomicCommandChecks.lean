@@ -2,6 +2,7 @@ import OpenSha.AtomicTransfers
 import OpenSha.AtomicMaterials
 import OpenSha.AtomicPiles
 import OpenSha.AtomicSamples
+import OpenSha.AtomicWindows
 import OpenSha.AtomicStatus
 import Lean
 
@@ -39,7 +40,15 @@ run_cmd do
       `OpenSha.AtomicSamples.gain_permitted, `OpenSha.AtomicSamples.discard_payable,
       `OpenSha.AtomicSamples.public_singleton, `OpenSha.AtomicSamples.priority_private,
       `OpenSha.AtomicSamples.no_hidden_id, `OpenSha.AtomicSamples.deferred_exact,
-      `OpenSha.AtomicStatus.distinct_codes, `OpenSha.AtomicStatus.submit_iff,
+      `OpenSha.AtomicWindows.resume_suffix, `OpenSha.AtomicWindows.resume_progress,
+      `OpenSha.AtomicWindows.no_repeat, `OpenSha.AtomicWindows.paid_once,
+      `OpenSha.AtomicWindows.accepted_final, `OpenSha.AtomicWindows.ordered,
+      `OpenSha.AtomicWindows.open_iff,
+      `OpenSha.AtomicWindows.source_death, `OpenSha.AtomicWindows.one_payment,
+      `OpenSha.AtomicWindows.final_switch, `OpenSha.AtomicWindows.invasion_ends,
+      `OpenSha.AtomicWindows.debt_bounded, `OpenSha.AtomicWindows.query_bounded,
+      `OpenSha.AtomicWindows.priority, `OpenSha.AtomicWindows.exhausted,
+      `OpenSha.AtomicWindows.recovered, `OpenSha.AtomicStatus.distinct_codes, `OpenSha.AtomicStatus.submit_iff,
       `OpenSha.AtomicStatus.step_refines, `OpenSha.AtomicStatus.release_once,
       `OpenSha.AtomicStatus.expired, `OpenSha.AtomicStatus.paid_source,
       `OpenSha.AtomicStatus.judgment_source, `OpenSha.AtomicStatus.restore_order,
@@ -49,6 +58,7 @@ run_cmd do
       throwError "Missing atomic theorem {required}"
   for (name, info) in env.constants do
     if info.isTheorem && ((`OpenSha.AtomicCommands).isPrefixOf name ||
+        (`OpenSha.AtomicWindows).isPrefixOf name ||
         (`OpenSha.AtomicSamples).isPrefixOf name || (`OpenSha.AtomicPiles).isPrefixOf name || (`OpenSha.AtomicMaterials).isPrefixOf name ||
         (`OpenSha.AtomicTransfers).isPrefixOf name || (`OpenSha.AtomicStatus).isPrefixOf name) then
       for ax in ← collectAxioms name do
@@ -89,6 +99,9 @@ def inventory (s : OpenSha.AtomicPiles.Supply) (r : OpenSha.AtomicPiles.Receipt)
 
 def check (json : Json) : Except String Json := do
   let domain := (json.getObjValAs? String "domain").toOption
+  if domain = some "checkpoint" then
+    let c ← json.getObjValAs? OpenSha.AtomicWindows.Checkpoint "checkpoint"
+    return Json.mkObj [("host",toJson (OpenSha.AtomicWindows.host c)),("gates",toJson (OpenSha.AtomicWindows.gates c))]
   if domain = some "sample" || domain = some "sampleArea" then
     let s ← json.getObjValAs? OpenSha.AtomicSamples.Scope "scope"
     unless s.board.life.size ≤ 10 ∧ OpenSha.AtomicSamples.Valid s do
@@ -129,6 +142,16 @@ def check (json : Json) : Except String Json := do
   let b ← json.getObjValAs? Board "board"
   if b.life.size > 10 then throw "Too many seats"
   match domain with
+  | some "rescue" =>
+    let q ← json.getObjValAs? OpenSha.AtomicWindows.Rescue "rescue"
+    return toJson (OpenSha.AtomicWindows.ticket b q)
+  | some "duel" =>
+    let d ← json.getObjValAs? OpenSha.AtomicWindows.Duel "duel"
+    let count ← json.getObjValAs? Nat "count"
+    unless 1 ≤ count ∧ count ≤ 4 do throw "Invalid response count"
+    let verdict := OpenSha.AtomicWindows.openDuel b d
+    let next := if verdict = .active then OpenSha.AtomicWindows.paidDuel d count else none
+    return Json.mkObj [("verdict",toJson verdict),("next",toJson next)]
   | some "gift" => return ← settle b (OpenSha.AtomicTransfers.gift b (← json.getObjValAs? Nat "actor")
       (← json.getObjValAs? Nat "target") (← json.getObjValAs? Nat "rng")
       (← json.getObjValAs? (List Nat) "cards"))

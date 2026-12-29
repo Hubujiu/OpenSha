@@ -7,6 +7,7 @@ import {unifiedIdentity} from "../standard/unified-identity.ts";
 import {act,createGame} from "../engine/game.ts";
 import {statusChange} from "../engine/status.ts";
 import {resolveEffect} from "../engine/effects.ts";
+import {windowCases} from "./atomic-window-probes.mjs";
 import {sampleCard,hasArea,sampleArea} from "../engine/atomic/sampling.ts";
 import {listens} from "../engine/ruleset/core.ts";
 import {definePack,readPack} from "../engine/ruleset/pack.ts";
@@ -564,11 +565,17 @@ for(const life of ["alive","dying","dead"])for(const linked of [false,true])
 
 // Fork real, legally reached decisions. The private branch compares delivery
 // against Lean without feeding synthetic decisions back into the match.
+const windows=windowCases(board,row=>{
+  assert.ok(!cases.has(row.label),"duplicate window "+row.label);
+  cases.set(row.label,row);
+  checks.push(row);
+});
 const full=unifiedIdentity();
 for(const seed of [14,324,475]){
   let state=createGame(full,seed);
   for(let i=0;state.prompt&&i<130;i++){
     checkState(state);
+    windows.live(state,seed);
     const owner=state.players.find(p=>p.life!=="dead"&&p.hand.length);
     const material=state.resolving.find(card=>!state.market.includes(card));
     if(owner&&(material!==undefined||i%9===0)){
@@ -603,6 +610,8 @@ for(const seed of [14,324,475]){
     state=act(state,chooseBotAction(perspective(state,state.prompt.actor)));
   }
 }
+Object.assign(stats,windows.stats);
+assert.ok(stats.liveRescues>0&&stats.liveDuels>2&&stats.liveRedirects>=2);
 assert.ok(stats.decisions>0);
 for(const seed of [14,324,475])assert.ok([...cases.values()].some(({label,observed})=>
   label.startsWith("status/match/"+seed+"/")&&observed.edits.length>0));
@@ -688,6 +697,19 @@ corruptProjection("sample/dying/obtainable/324","rng",({scope})=>scope.board.lif
 corruptProjection("sample/single/blindHand/324","rng",({scope})=>scope.rng++);
 corruptProjection("sample/single/handFirst/324","deferred",({scope})=>scope.board.life[scope.actor]="dead");
 
+corruptProjection("checkpoint/0/accepted","host",input=>input.checkpoint="prevent");
+corruptProjection("checkpoint/0/paid","gates",input=>input.checkpoint="redirect");
+corruptProjection("checkpoint/redirect/0","gates",input=>input.checkpoint="start");
+corruptProjection("duel/lab/2","next",({duel})=>duel.needed--);
+corruptProjection("duel/lab/1","next",input=>input.count=2);
+corruptProjection("duel/alive/1/1/invasion","next",({duel})=>duel.invasion=false);
+corruptProjection("duel/alive/4/1/card","verdict",({duel})=>duel.needed++);
+corruptProjection("duel/sourceDeath","verdict",({board})=>board.life[1]="dead");
+corruptProjection("rescue/dying/3/null","actor",({rescue})=>rescue.seats.reverse());
+corruptProjection("rescue/dying/3/0","rest",({rescue})=>rescue.seats.pop());
+corruptProjection("rescue/dying/4/0","action",({rescue})=>rescue.seats.pop());
+corruptProjection("rescue/alive/0/0","action",({board})=>board.life[1]="dying");
+
 const activeStatus="status/alive/1-1-1";
 corruptProjection(activeStatus,"events",({initial})=>initial.linked=false);
 corruptProjection(activeStatus,"edits",({steps})=>steps.find(r=>r.action==="overlapCost").action="turnOver");
@@ -708,7 +730,7 @@ function lake(args,input){
   assert.equal(result.status,0,(result.stderr??"")+(result.stdout??"").slice(0,4000));
   return result.stdout;
 }
-lake(["build","OpenSha.AtomicTransfers","OpenSha.AtomicStatus","OpenSha.AtomicMaterials","OpenSha.AtomicPiles","OpenSha.AtomicSamples"]);
+lake(["build","OpenSha.AtomicTransfers","OpenSha.AtomicStatus","OpenSha.AtomicMaterials","OpenSha.AtomicPiles","OpenSha.AtomicSamples","OpenSha.AtomicWindows"]);
 const output=lake(["env","lean","-DautoImplicit=false","-DwarningAsError=true","--run","AtomicCommandChecks.lean"],
   checks.map(row=>JSON.stringify(row.input)).join("\n")+"\n");
 const answers=output.trim().split(/\r?\n/).map(line=>JSON.parse(line));
