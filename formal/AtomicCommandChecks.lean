@@ -1,0 +1,53 @@
+import OpenSha.AtomicCommands
+import Lean
+
+open Lean OpenSha.AtomicCommands
+
+run_cmd do
+  let env ← getEnv
+  for required in #[`OpenSha.AtomicCommands.discard_iff, `OpenSha.AtomicCommands.claim_iff,
+      `OpenSha.AtomicCommands.unique_owner, `OpenSha.AtomicCommands.claim_race,
+      `OpenSha.AtomicCommands.discard_spent, `OpenSha.AtomicCommands.dying_can_recover,
+      `OpenSha.AtomicCommands.preserves_count, `OpenSha.AtomicCommands.replay_refinement,
+      `OpenSha.AtomicCommands.replay_frame] do
+    unless ((env.find? required).map (·.isTheorem)).getD false do
+      throwError "Missing atomic theorem {required}"
+  for (name, info) in env.constants do
+    if (`OpenSha.AtomicCommands).isPrefixOf name && info.isTheorem then
+      for ax in ← collectAxioms name do
+        unless #[`propext, `Classical.choice, `Quot.sound].contains ax do
+          throwError "Untrusted axiom {ax} in {name}"
+
+namespace AtomicChecks
+
+def inspect (b : Board) (r : Request) : String :=
+  match authorize b r.op r.seat r.card with
+  | .invalid => "invalid"
+  | .expired => "expired"
+  | .commit _ => "commit"
+
+def verdicts (b : Board) : List Request → List String
+  | [] => []
+  | r :: rest =>
+    inspect b r :: verdicts (OpenSha.AtomicCommands.apply b (authorize b r.op r.seat r.card)) rest
+
+def check (json : Json) : Except String Json := do
+  let b ← json.getObjValAs? Board "board"
+  let steps ← json.getObjValAs? (List Request) "steps"
+  if b.life.size > 10 then throw "Too many seats"
+  let (after, moves) := replay b steps
+  return Json.mkObj [("verdicts", toJson (verdicts b steps)), ("moves", toJson moves),
+    ("zones", toJson after.zones)]
+
+end AtomicChecks
+
+def main : IO UInt32 := do
+  let input ← IO.getStdin
+  let output ← IO.getStdout
+  repeat
+    let line ← input.getLine
+    if line.isEmpty then break
+    match Json.parse line >>= AtomicChecks.check with
+    | .error msg => throw (IO.userError msg)
+    | .ok result => output.putStrLn result.compress
+  return 0
