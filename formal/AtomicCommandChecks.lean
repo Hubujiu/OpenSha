@@ -1,4 +1,4 @@
-import OpenSha.AtomicCommands
+import OpenSha.AtomicTransfers
 import Lean
 
 open Lean OpenSha.AtomicCommands
@@ -10,11 +10,17 @@ run_cmd do
       `OpenSha.AtomicCommands.unique_owner, `OpenSha.AtomicCommands.claim_race,
       `OpenSha.AtomicCommands.discard_spent, `OpenSha.AtomicCommands.dying_can_recover,
       `OpenSha.AtomicCommands.preserves_count, `OpenSha.AtomicCommands.replay_refinement,
-      `OpenSha.AtomicCommands.replay_frame] do
+      `OpenSha.AtomicCommands.replay_frame, `OpenSha.AtomicTransfers.gift_preflight,
+      `OpenSha.AtomicTransfers.gift_all_or_none, `OpenSha.AtomicTransfers.gift_order,
+      `OpenSha.AtomicTransfers.gift_refines, `OpenSha.AtomicTransfers.denied_stable,
+      `OpenSha.AtomicTransfers.private_opaque, `OpenSha.AtomicTransfers.private_owned,
+      `OpenSha.AtomicTransfers.public_deterministic, `OpenSha.AtomicTransfers.take_authority,
+      `OpenSha.AtomicTransfers.take_refines] do
     unless ((env.find? required).map (·.isTheorem)).getD false do
       throwError "Missing atomic theorem {required}"
   for (name, info) in env.constants do
-    if (`OpenSha.AtomicCommands).isPrefixOf name && info.isTheorem then
+    if info.isTheorem && ((`OpenSha.AtomicCommands).isPrefixOf name ||
+        (`OpenSha.AtomicTransfers).isPrefixOf name) then
       for ax in ← collectAxioms name do
         unless #[`propext, `Classical.choice, `Quot.sound].contains ax do
           throwError "Untrusted axiom {ax} in {name}"
@@ -32,10 +38,24 @@ def verdicts (b : Board) : List Request → List String
   | r :: rest =>
     inspect b r :: verdicts (OpenSha.AtomicCommands.apply b (authorize b r.op r.seat r.card)) rest
 
+def settle (b : Board) (r : OpenSha.AtomicTransfers.Receipt) : Except String Json := do
+  let some after := OpenSha.Routing.run b.life.size b.zones r.moves
+    | throw "Invalid transfer routing"
+  return Json.mkObj [("verdict", toJson r.verdict), ("moves", toJson r.moves), ("rng", toJson r.rng),
+    ("published", toJson r.published), ("zones", toJson after)]
+
 def check (json : Json) : Except String Json := do
   let b ← json.getObjValAs? Board "board"
-  let steps ← json.getObjValAs? (List Request) "steps"
   if b.life.size > 10 then throw "Too many seats"
+  match (json.getObjValAs? String "domain").toOption with
+  | some "gift" => return ← settle b (OpenSha.AtomicTransfers.gift b (← json.getObjValAs? Nat "actor")
+      (← json.getObjValAs? Nat "target") (← json.getObjValAs? Nat "rng")
+      (← json.getObjValAs? (List Nat) "cards"))
+  | some "take" => return ← settle b (OpenSha.AtomicTransfers.take b
+      (← json.getObjValAs? OpenSha.AtomicTransfers.Pick "pick"))
+  | some _ => throw "Unknown transfer family"
+  | none => pure ()
+  let steps ← json.getObjValAs? (List Request) "steps"
   let (after, moves) := replay b steps
   return Json.mkObj [("verdicts", toJson (verdicts b steps)), ("moves", toJson moves),
     ("zones", toJson after.zones)]
