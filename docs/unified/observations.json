@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "total": 167038,
+  "total": 167237,
   "domains": {
     "health": {
       "accepted": 1698,
@@ -375,7 +375,7 @@
     "taggedAuthority": {
       "accepted": 18,
       "rejected": 0,
-      "sha256": "d4960b2530350af2ef8c7611fcca4dd099295002e877bedbc90c1882ca84d2b9"
+      "sha256": "f8f85e101a88f4660132a1744a0ecb2286ec6be912cc66ba31034282a07fb916"
     },
     "balanceHands": {
       "accepted": 1000,
@@ -417,10 +417,20 @@
       "rejected": 0,
       "sha256": "5cc0f4f7cad4e51f8d808f78ee9b4be574c7142b2cea1f930f98236d259c81e3"
     },
+    "giftTargets": {
+      "accepted": 162,
+      "rejected": 0,
+      "sha256": "5a7357dd7c88d4a78ec27a15e02481dcf7f17fa66dd61f2753a166dcc8f4e65e"
+    },
+    "giftReturn": {
+      "accepted": 7,
+      "rejected": 30,
+      "sha256": "ea21bb2f4e7505f14d416ef0f2f28c2d2be637e54c14321c4eba980cc25fbbd4"
+    },
     "giftAction": {
       "accepted": 21,
       "rejected": 110,
-      "sha256": "2919cd05b2dac01fd0473eae309235afa764dd1a0af141a5108491679914446c"
+      "sha256": "a668a52cfd55f338c1de53ccb78a1e78102d73da5af3c63a597bce690e8e1e24"
     },
     "giftCost": {
       "accepted": 310,
