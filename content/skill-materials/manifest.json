@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "source": "biligame-msgs",
-  "fetchedAt": "2026-12-29T02:20:06.796Z",
+  "fetchedAt": "2026-12-29T02:40:06.840Z",
   "indexSource": {
     "site": "biligame-msgs",
     "pageId": 93,
@@ -52,84 +52,7 @@
       "issue": "category-count-mismatch-or-missing",
       "namespace": 0,
       "memberSetSha256": "b13fd7aca566828cac229514a9bc42245366a02407d14ec15f34180047087e87",
-      "pending": [
-        {
-          "pageId": 567,
-          "title": "宗室/刘表"
-        },
-        {
-          "pageId": 1159,
-          "title": "佐幸"
-        },
-        {
-          "pageId": 1491,
-          "title": "纵玄/虞翻"
-        },
-        {
-          "pageId": 1495,
-          "title": "纵适/简雍"
-        },
-        {
-          "pageId": 1618,
-          "title": "罪辞/孙邵"
-        },
-        {
-          "pageId": 2659,
-          "title": "佐定"
-        },
-        {
-          "pageId": 2665,
-          "title": "宗祚"
-        },
-        {
-          "pageId": 2824,
-          "title": "尊嫡"
-        },
-        {
-          "pageId": 3117,
-          "title": "罪论/诸葛瞻"
-        },
-        {
-          "pageId": 4800,
-          "title": "宗室/界刘表"
-        },
-        {
-          "pageId": 4805,
-          "title": "纵适/界简雍"
-        },
-        {
-          "pageId": 4821,
-          "title": "纵玄/界虞翻"
-        },
-        {
-          "pageId": 12803,
-          "title": "宗室/谋刘表"
-        },
-        {
-          "pageId": 13744,
-          "title": "佐佑"
-        },
-        {
-          "pageId": 13880,
-          "title": "阻进"
-        },
-        {
-          "pageId": 14177,
-          "title": "坐瞻"
-        },
-        {
-          "pageId": 15345,
-          "title": "罪辞/孙邵（罪辞）"
-        },
-        {
-          "pageId": 16331,
-          "title": "醉酒"
-        },
-        {
-          "pageId": 17626,
-          "title": "罪论/界诸葛瞻"
-        }
-      ]
+      "pending": []
     }
   ],
   "counts": {
@@ -142,23 +65,23 @@
     "referencesWithSkills": 2,
     "referenceVariants": 26,
     "linkedVariants": 9,
-    "skillPagesFetched": 1750,
-    "skillPagesParsed": 1750,
-    "ruleBearingPages": 1561,
-    "excludedSkillPages": 166,
+    "skillPagesFetched": 1769,
+    "skillPagesParsed": 1769,
+    "ruleBearingPages": 1577,
+    "excludedSkillPages": 169,
     "ancillaryPages": 17,
-    "inheritedVariants": 229,
-    "skillVariants": 2617,
+    "inheritedVariants": 231,
+    "skillVariants": 2640,
     "generalsWithSkills": 697,
     "unlinkedSkillPages": 6,
     "unlinkedVariants": 8,
-    "totalVariants": 2625
+    "totalVariants": 2648
   },
   "versionCoverage": {
-    "current": 1987,
-    "historical": 638,
+    "current": 2005,
+    "historical": 643,
     "repeatedEntries": 1,
-    "sourceEntries": 2626,
+    "sourceEntries": 2649,
     "byMode": {
       "1V1": {
         "current": 134,
@@ -181,7 +104,7 @@
         "historical": 0
       },
       "国战": {
-        "current": 299,
+        "current": 301,
         "historical": 107
       },
       "巅峰": {
@@ -201,8 +124,8 @@
         "historical": 0
       },
       "经典": {
-        "current": 1429,
-        "historical": 496
+        "current": 1445,
+        "historical": 501
       }
     }
   },
@@ -2768,6 +2691,48 @@
       "generalIds": [
         "biligame-msgs:general:15311"
       ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 12803,
+        "title": "宗室/谋刘表",
+        "revisionId": 22989,
+        "revisionTimestamp": "2023-05-17T04:40:54Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%AE%97%E5%AE%A4/%E8%B0%8B%E5%88%98%E8%A1%A8",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=22989"
+      },
+      "generalIds": [
+        "biligame-msgs:general:12798"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 15345,
+        "title": "罪辞/孙邵（罪辞）",
+        "revisionId": 41830,
+        "revisionTimestamp": "2026-12-23T11:25:10Z",
+        "url": "https://wiki.biligame.com/msgs/%E7%BD%AA%E8%BE%9E/%E5%AD%99%E9%82%B5%EF%BC%88%E7%BD%AA%E8%BE%9E%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41830"
+      },
+      "generalIds": [
+        "biligame-msgs:general:15342"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16331,
+        "title": "醉酒",
+        "revisionId": 36406,
+        "revisionTimestamp": "2026-02-04T04:52:14Z",
+        "url": "https://wiki.biligame.com/msgs/%E9%86%89%E9%85%92",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36406"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16328"
+      ]
     }
   ],
   "mixedExclusions": [
@@ -2781,28 +2746,28 @@
     }
   ],
   "capabilityCounts": {
-    "card.draw": 935,
-    "card.move": 903,
-    "card.discard": 748,
-    "card.viewAs": 236,
-    "card.use": 1038,
-    "card.respond": 299,
+    "card.draw": 944,
+    "card.move": 916,
+    "card.discard": 757,
+    "card.viewAs": 336,
+    "card.use": 1046,
+    "card.respond": 301,
     "card.reveal": 192,
-    "card.inspect": 89,
-    "card.deckOrder": 136,
-    "card.search": 129,
+    "card.inspect": 94,
+    "card.deckOrder": 143,
+    "card.search": 134,
     "card.shuffle": 3,
     "card.discardHand": 12,
     "card.distribute": 19,
     "card.distributeAttached": 3,
-    "card.enterDiscard": 85,
-    "card.searchDiscard": 33,
+    "card.enterDiscard": 87,
+    "card.searchDiscard": 34,
     "card.classify": 30,
-    "health.damage": 808,
-    "health.lose": 214,
+    "health.damage": 817,
+    "health.lose": 218,
     "health.recover": 263,
-    "health.max": 182,
-    "armor.gain": 23,
+    "health.max": 185,
+    "armor.gain": 24,
     "armor.lose": 4,
     "resource.gain": 24,
     "resource.spend": 23,
@@ -2811,31 +2776,32 @@
     "query.healthFloor": 3,
     "query.healthDelta": 1,
     "resource.query": 19,
-    "mark.write": 325,
+    "mark.write": 326,
     "skill.acquire": 194,
     "skill.disable": 89,
-    "rule.modify": 358,
+    "rule.modify": 360,
     "usage.spent": 20,
-    "usage.limit": 911,
+    "usage.limit": 920,
     "phase.control": 187,
     "turn.interrupt": 1,
     "turn.extra": 41,
     "event.cancel": 149,
-    "event.replace": 139,
-    "choice.request": 2089,
+    "event.replace": 140,
+    "choice.request": 2109,
     "choice.simultaneous": 27,
     "response.delegate": 40,
-    "judgement.resolve": 112,
+    "judgement.resolve": 114,
     "judgement.replace": 5,
-    "contest.pindian": 77,
+    "contest.pindian": 79,
     "status.chain": 52,
     "status.turnOver": 51,
-    "relation.distance": 378,
+    "relation.distance": 380,
     "relation.seat": 10,
     "character.transform": 2,
     "mission.state": 101,
+    "history.phaseInjury": 3,
     "history.recordFace": 15,
-    "history.query": 174,
+    "history.query": 178,
     "zone.disableJudgement": 3,
     "zone.disableEquipment": 4,
     "card.blockHand": 3,
@@ -2846,7 +2812,7 @@
     "equipment.slot": 24,
     "card.remove": 8,
     "card.relabel": 22,
-    "query.handLimit": 141,
+    "query.handLimit": 143,
     "query.wounded": 1,
     "skill.virtual": 33,
     "card.introduce": 23,
@@ -2869,6 +2835,7 @@
     "character.conceal": 1,
     "rule.blockReveal": 3,
     "card.claimDiscard": 22,
+    "query.factionCount": 22,
     "query.factionSize": 4,
     "query.matchFaction": 40,
     "query.population": 23,
@@ -2881,7 +2848,7 @@
     "target.excludePrevious": 1,
     "phase.skipOverlap": 1,
     "choice.optionSubset": 1,
-    "response.forbid": 52,
+    "response.forbid": 53,
     "card.gainDamage": 2,
     "card.takeEach": 2,
     "usage.firstCard": 2,
@@ -2953,6 +2920,7 @@
     "relation.seat": 0,
     "character.transform": 0,
     "mission.state": 2,
+    "history.phaseInjury": 0,
     "history.recordFace": 0,
     "history.query": 0,
     "zone.disableJudgement": 0,
@@ -2988,6 +2956,7 @@
     "character.conceal": 0,
     "rule.blockReveal": 0,
     "card.claimDiscard": 0,
+    "query.factionCount": 0,
     "query.factionSize": 0,
     "query.matchFaction": 0,
     "query.population": 0,
@@ -3019,10 +2988,6 @@
     "faction.change": 0
   },
   "issues": [
-    {
-      "stage": "fetch:分类:技能",
-      "message": "Awaiting acquisition checkpoint"
-    },
     {
       "stage": "owner-unlinked",
       "pageId": 13943,
@@ -3074,16 +3039,16 @@
       "bytes": 504087
     },
     "skills.json": {
-      "sha256": "2af4ae3220e259c292cd1ce004aad065a6977a6f429a81a50755ec7aa5d80829",
-      "bytes": 4446826
+      "sha256": "70d9eec5e8a5f148fc43df2d81ca9b8d590eddcb0cebc31a6506a77c517d2b09",
+      "bytes": 4491636
     },
     "unlinked.json": {
       "sha256": "5c353d4a205f1a5bc8cfbdb7aa3c1e16a67ab9f6b725d59c1b5a3e0d543c8a3a",
       "bytes": 10926
     },
     "evidence.json": {
-      "sha256": "bd79eee44c8367e36589a524ddf444ef7e4f1fae00725a1fc7958c1bb9182a6a",
-      "bytes": 1896036
+      "sha256": "fa8b3c1be84b53ad51cbd7d891b0c8d7af1c686eaff58cc970c561e3ca53da46",
+      "bytes": 1916291
     }
   }
 }

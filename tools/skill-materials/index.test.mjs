@@ -916,3 +916,18 @@ test('the full historical mode list retains mixed ownership, empty modes and unl
   assert.throws(()=>validatePages({...manifest,mixedExclusions:[{...mixed,sourceSha256:'0'.repeat(64)}]},
     skills,owners),/mixed exclusion/);
 });
+
+test('complete main-page coverage preserves independent acquisition and analysis failures',async()=>{
+  const directory=new URL('../../content/skill-materials/',import.meta.url);
+  const manifest=JSON.parse(await readFile(new URL('manifest.json',directory),'utf8'));
+  const skills=manifest.inventories.find(i=>i.category==='分类:技能');
+  assert.equal(skills.enumerated,1769);
+  assert.equal(skills.expected,1771);
+  assert.deepEqual(skills.pending,[]);
+  const {fileURLToPath}=await import('node:url');
+  const path=fileURLToPath(directory);
+  await assert.rejects(verifySnapshot(path,{requireComplete:true}),
+    /分类:技能 ns=0 enumerated=1769 expected=1771.*13943.*极略神司马.*15530.*起许劭/);
+  await assert.rejects(verifySnapshot(path,{requireAnalysis:true}),
+    /missing=1.*source-unavailable biligame-msgs:skill:16786:16782/);
+});

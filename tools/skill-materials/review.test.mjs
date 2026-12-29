@@ -460,3 +460,23 @@ test('recorded faces and distribution sources have distinct operation evidence',
     '当一张牌置入弃牌堆时，你将手牌置于你的武将牌上。'])
     assert(!codes(text).includes('card.attachDiscard'));
 });
+
+test('explicit conversion and distinct faction counts do not depend on use or role wording alone',()=>{
+  const tags=text=>input(7,text).terms.filter(t=>t.scope==='atom').map(t=>t.key);
+  for(const text of ['将一张基本牌当【闪】或【无懈可击】使用或打出。','你的【闪】只能当【杀】使用或打出。',
+    '将一张“田”当【顺手牵羊】使用。','将红色牌当【杀】使用。'])
+    assert(tags(text).includes('card.viewAs'),text);
+  assert(!tags('当【杀】使用者造成伤害后，你摸一张牌。').includes('card.viewAs'));
+  for(const text of ['你的手牌上限+X（X为全场势力数）。','X为场上已明置势力的数量。'])
+    assert(tags(text).includes('query.factionCount'),text);
+  for(const text of ['与你势力相同的角色。','魏势力角色数。','你为大势力。'])
+    assert(!tags(text).includes('query.factionCount'),text);
+});
+
+test('negative phase history does not widen to a turn total or an outgoing attack',()=>{
+  const tagged=text=>input(7,text).terms.some(t=>t.scope==='atom'&&t.key==='history.phaseInjury');
+  assert(tagged('若本阶段没有角色受到过伤害，你可以摸一张牌。'));
+  assert(tagged('若目标角色于此阶段内没有受到过伤害，你可弃置一张牌。'));
+  assert(!tagged('若本回合没有角色受到过伤害，你可摸一张牌。'));
+  assert(!tagged('若你本阶段没有造成过伤害，你失去一点体力。'));
+});

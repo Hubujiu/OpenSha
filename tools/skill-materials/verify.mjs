@@ -12,6 +12,18 @@ import {resolve, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {versionCoverage,excludedCategoryNames,materialScope,countCapabilities,verifyHistorySlots, ownerEvidence, uniqueRecords, skillIdentity, skillRepair, capabilityPatterns, excludedPacks, referenceRevisions} from './parse.mjs';
 
+function acquisitionGaps(manifest){
+  const counts=manifest.inventories.flatMap(i=>{
+    const gaps=[];
+    if(!i.complete)gaps.push(i.category+' ns='+i.namespace+' enumerated='+i.enumerated+' expected='+i.expected);
+    if(i.pending?.length)gaps.push(i.category+' pending='+i.pending.length);
+    return gaps;
+  });
+  const issues=manifest.issues.map(i=>i.stage==='owner-unlinked'?
+    i.stage+' '+i.pageId+' ('+i.declaredOwner+')':i.stage+' '+i.message);
+  return [...counts,...issues];
+}
+
 export async function verifySnapshot(directory, {requireComplete = false, requireAnalysis = false} = {}) {
   const manifest = JSON.parse(await readFile(resolve(directory, 'manifest.json'), 'utf8'));
   const data = {};
@@ -138,7 +150,7 @@ export async function verifySnapshot(directory, {requireComplete = false, requir
   }
   if((await readdir(directory)).includes('evidence.json')!==!!manifest.artifacts?.['evidence.json'])
     throw Error('Missing or untracked analysis artifact');
-  let analysis;
+  let analysis,analysisMissing=[];
   if(manifest.artifacts?.['evidence.json']){
     const body=await readFile(resolve(directory,'evidence.json'));
     const hash=manifest.artifacts['evidence.json'];
@@ -146,14 +158,19 @@ export async function verifySnapshot(directory, {requireComplete = false, requir
       throw Error('Analysis artifact mismatch');
     const report=JSON.parse(body);
     const verified=verifyReport({...data,manifest},report);
+    analysisMissing=report.missing;
     const {flaggedVersions,flags,lexicalOnlyVersions,dimensions,atoms}=report.coverage;
     analysis={...verified,flaggedVersions,flags,lexicalOnlyVersions,
       withoutSelectedTrigger:verified.analyzed-dimensions.trigger.selected,
       distinctSelectedAtoms:Object.values(atoms).filter(row=>row.selected).length};
   }
-  if(requireAnalysis&&(!analysis||analysis.missing||analysis.unmapped||!analysis.total||manifest.status!=='complete'))
-    throw Error('Incomplete analysis or acquisition');
-  if (requireComplete && manifest.status !== 'complete') throw new Error(`Source acquisition incomplete: ${manifest.issues.map(item => item.message).join('; ')}`);
+  const sourceGaps=acquisitionGaps(manifest);
+  if(requireAnalysis&&(!analysis||analysis.missing||analysis.unmapped||!analysis.total||manifest.status!=='complete')){
+    const causes=analysis?['missing='+analysis.missing,'unmapped='+analysis.unmapped,
+      ...analysisMissing.filter(r=>r.reason==='source-unavailable').map(r=>r.reason+' '+r.id)]:['No analysis artifact'];
+    throw Error('Incomplete analysis or acquisition: '+[...causes,...sourceGaps].join(', '));
+  }
+  if(requireComplete&&manifest.status!=='complete')throw Error('Source acquisition incomplete: '+sourceGaps.join(', '));
   return {status: manifest.status, counts: manifest.counts, versionCoverage:manifest.versionCoverage, semanticStatus: manifest.semanticStatus,...(analysis?{analysis}:{})};
 }
 
