@@ -1,3 +1,4 @@
+import {atom} from "./commands.ts";
 import type {Game,GameEvent,Option,Player,Use} from "../model.ts";
 import type {Suit} from "../cards.ts";
 import {isBlack} from "../cards.ts";
@@ -67,7 +68,7 @@ function reflect(g:Game,p:Player,a:ReactionProgram,event:GameEvent){
   g.turn.flags.push(stamp);
   const harmful=event.type==="damage";
   announce(g,p.seat,a,a.cues[harmful?1:2],false);
-  g.stack.push(harmful?wounds(null,p.seat,event.amount):{kind:"heal",actor:p.seat,amount:event.amount});
+  g.stack.push(harmful?wounds(null,p.seat,event.amount):atom.heal(p.seat,event.amount));
 }
 
 function checkPoint(g:Game,p:Player,a:Test,event:GameEvent,accept?:boolean){
@@ -190,7 +191,7 @@ function resolve(g:Game,p:Player,a:ReactionProgram,b:Branch,choice:Choice){
     g.stack.push(drawN(target,reward.count));
   }else if(op[0]==="damage"){
     announce(g,actor,a,b[0]);
-    g.stack.push({kind:"damage",source:actor,target,damage:op[2],nature:"normal",spread:false});
+    g.stack.push(atom.damage(actor,target,op[2],"normal",false));
   }else{
     if(card===undefined)throw Error("Missing discard choice");
     announce(g,actor,a,b[0]);

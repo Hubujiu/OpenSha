@@ -1,3 +1,4 @@
+import {atom} from "./atomic/commands.ts";
 import {retrial} from "./atomic/queries.ts";
 import {eventRules,judgementBranch,judgementName,startEvent} from "./atomic/events.ts";
 import {revealJudgment,replaceJudgment} from "./atomic/judgment-ledger.ts";
@@ -117,8 +118,7 @@ export function judgeResult(g: Game, judge: Judge, revealed: CardId) {
     emit(g, { type: "judgement", actor, card: use.card, revealed, hit });
     if (!hit) transfer(g, use);
     else if (e.then.kind === "skip") g.turn.skipped.push(e.then.phase);
-    else after.push({ kind: "damage", source: e.lightning ? null : use.actor,
-      target: actor, damage: e.then.amount, nature: e.then.nature, spread: true, card: use.card });
+    else after.push(atom.damage(e.lightning?null:use.actor,actor,e.then.amount,e.then.nature,true,["card",use.card]));
   } else {
     emit(g, { type: "judge", actor, card: revealed, name: judgementName(judge) });
     if(reason==="八卦阵" && red)virtualEvade(g,actor);
@@ -135,7 +135,7 @@ export function judgeResult(g: Game, judge: Judge, revealed: CardId) {
     if(reason==="双雄")g.turn.flags.push(red?"双雄红":"双雄黑");
     if(reason==="悲歌"){
       if(card.suit==="♥")after.push(healOne(actor));
-      if(card.suit==="♦")after.push({kind:"draw",actor,count:2});
+      if(card.suit==="♦")after.push(atom.draw(actor,2));
       if(judge.source!=null && g.players[judge.source].life!=="dead"){
         if(card.suit==="♣")after.push({kind:"ability",actor:judge.source,name:"强制弃牌",left:2});
         if(card.suit==="♠")after.push({kind:"ability",actor:judge.source,name:"翻面"});
@@ -144,7 +144,7 @@ export function judgeResult(g: Game, judge: Judge, revealed: CardId) {
     if(reason==="暴虐" && judge.source!=null && card.suit==="♠")after.push(healOne(judge.source));
     if(reason==="雷击" && judge.source!=null && !red){
       if(card.suit==="♣")after.push(healOne(judge.source));
-      after.push({kind:"damage",source:judge.source,target:actor,damage:card.suit==="♠"?2:1,nature:"thunder",spread:true});
+      after.push(atom.damage(judge.source,actor,card.suit==="♠"?2:1,"thunder",true));
     }
   }
   g.stack.push(...after.reverse(), { kind: "settle", card: revealed });
@@ -156,7 +156,7 @@ export function judgeResult(g: Game, judge: Judge, revealed: CardId) {
     move(g,revealed,table,attached(actor));
     p.fields=[...p.fields??[],revealed];
   }
-  if (reason==="双雄" || branch?.before) g.stack.push({ kind: "gain", actor, card: revealed });
+  if (reason==="双雄" || branch?.before) g.stack.push(atom.claim(actor,revealed));
   trace(g, { point: "判定牌生效后", actor, card: revealed });
   if(g.prompt){g.stack.push({kind:"judgeReward",actor,card:revealed});return}
   judgeReward(g,actor,revealed);

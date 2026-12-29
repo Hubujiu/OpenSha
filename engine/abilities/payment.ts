@@ -1,7 +1,8 @@
+import { discardOwned } from "../atomic/apply.ts";
 import type { Game, Effect, Player } from "../model.ts";
 import type { Seat } from "../cards.ts";
-import { detach, offTurnLoss, emit, pick } from "../zones.ts";
-import { discard, hand, move } from "../movement.ts";
+import { offTurnLoss, pick } from "../zones.ts";
+import { hand, move } from "../movement.ts";
 import { dispatch } from "../triggers.ts";
 import { label, owned } from "./jobs.ts";
 
@@ -38,8 +39,7 @@ export function payment(g:Game,e:Payment) {
   g.stack.push(...e.after.slice().reverse());
   if(t)g.stack.push({kind:"gift",actor:p.seat,target:t.seat,cards:e.cards});
   else for(const card of e.cards){
-    discard(g,card,detach(g,p,card,card===e.cards[0]));
-    emit(g,{type:"discard",actor:p.seat,card});
+    discardOwned(g,p.seat,card,card===e.cards[0]);
   }
 }
 

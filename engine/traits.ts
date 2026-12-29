@@ -1,3 +1,4 @@
+import {atom} from "./atomic/commands.ts";
 // Jobs outside the public rule language deal with hidden cards or costs.
 // The public interface is still a stamped choice, never an executable hook.
 import { cost } from "./abilities/payment.ts";
@@ -19,10 +20,10 @@ export type TraitJob = {kind:"trait";actor:Seat} & (
 );
 
 const quit:Option={label:"放弃",steps:[]};
-const draw=(actor:Seat,count=1):Effect=>({kind:"draw",actor,count});
-const announce=(actor:Seat,name:string):Effect=>({kind:"logSkill",actor,name});
-const drop=(actor:Seat,card:number):Effect=>({kind:"discard",actor,card});
-const heal=(actor:Seat):Effect=>({kind:"heal",actor,amount:1});
+const draw=(actor:Seat,count=1):Effect=>atom.draw(actor,count);
+const announce=atom.announce;
+const drop=atom.discard;
+const heal=(actor:Seat):Effect=>atom.heal(actor,1);
 const tag=(g:Game,id:number)=>pip(g.scenario.cards[id])+" "+g.scenario.cards[id].name;
 const self=(actor:Seat,name:Personal):TraitJob=>({kind:"trait",actor,name});
 const pair=(actor:Seat,target:Seat,name:Interaction):TraitJob=>({kind:"trait",actor,target,name});
@@ -110,7 +111,7 @@ export function resolveTrait(g:Game,e:TraitJob){
       if(card===null)return;
       processCard(g,card,deck,true);
       const options=seatOrder(g,actor).map(target=>{
-        const steps:Effect[]=[{kind:"gain",actor:target,card}];
+        const steps:Effect[]=[atom.claim(target,card)];
         if(target!==actor && has(owner,"急援"))steps.push(pair(actor,target,"急援"));
         return {label:publicName(g.players[target]),target,steps,priority:target===actor?1:0};
       });
@@ -137,7 +138,7 @@ export function resolveTrait(g:Game,e:TraitJob){
       return;
     case "狂斧":
       emit(g,{type:"skill",actor,name});
-      g.stack.push(g.players[e.target].hp<owner.hp ? draw(actor,2):{kind:"loseHp",target:actor,amount:1});
+      g.stack.push(g.players[e.target].hp<owner.hp ? draw(actor,2):atom.loseHp(actor,1));
       return;
     case "耀武":{
       const p=g.players[e.target];
@@ -165,7 +166,7 @@ export function resolveTrait(g:Game,e:TraitJob){
       return;
     }
     case "应战":{
-      const hit:Effect={kind:"damage",source:e.target,target:actor,damage:1,nature:"normal",spread:false};
+      const hit:Effect=atom.damage(e.target,actor,1,"normal",false);
       const costs=[...owner.hand.filter(id=>g.scenario.cards[id].family==="装备"),...Object.values(owner.equipment)];
       if(!costs.length){g.stack.push(hit);return}
       const options:Option[]=costs.map(card=>({label:tag(g,card),card,priority:1,steps:[drop(actor,card)]}));

@@ -1,3 +1,4 @@
+import {atom} from "../atomic/commands.ts";
 import { endWeather } from "./weather.ts";
 import { invite } from "./masks.ts";
 import { stringsPhase } from "./strings.ts";
@@ -148,7 +149,7 @@ export function reaction(g:Game,e:TalentJob) {
       announce(g,actor,name);
       pick(g,actor,name,[
         {label:"失去一点体力",steps:[loseOne(actor)]},
-        {label:"减一点体力上限",priority:p.hp<p.maxHp?1:-1,steps:[{kind:"loseMaxHp",target:actor,amount:1}]}]);
+        {label:"减一点体力上限",priority:p.hp<p.maxHp?1:-1,steps:[atom.loseMaxHp(actor,1)]}]);
       break;
     case "节命":{
       if(e.left>1)g.stack.push({...e,left:e.left-1});

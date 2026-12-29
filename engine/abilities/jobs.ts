@@ -1,8 +1,10 @@
+import {atom} from "../atomic/commands.ts";
+import {announceSkill} from "../atomic/apply.ts";
 import type { Seat } from "../cards.ts";
 import type { DamageEffect,Game,Option,Effect,Player } from "../model.ts";
 import { pip } from "../cards.ts";
 import { has,publicName } from "../rules.ts";
-import { emit,pick } from "../zones.ts";
+import { pick } from "../zones.ts";
 
 export type RankSkill="驱虎"|"天义"|"烈刃"|"制霸";
 type SimpleName="涅槃"|"据守"|"崩坏"|"英魂"|"雷击"|"复原"|"翻面"|"乱武"|"强袭"|"奇谋"|"黄天"|"息伤";
@@ -19,13 +21,13 @@ export type TalentJob={kind:"ability";actor:Seat} & (
   {name:"消耗";skill:string}
 );
 export const omit:Option={label:"放弃",steps:[]};
-export const show=(actor:Seat,name:string):Effect=>({kind:"logSkill",actor,name});
-export const drawN=(actor:Seat,count:number):Effect=>({kind:"draw",actor,count});
-export const discardOne=(actor:Seat,card:number):Effect=>({kind:"discard",actor,card});
-export const wounds=(source:Seat|null,target:Seat,damage=1):DamageEffect=>({kind:"damage",source,target,damage,nature:"normal",spread:false});
-export const loseOne=(target:Seat):Effect=>({kind:"loseHp",target,amount:1});
-export const healOne=(actor:Seat):Effect=>({kind:"heal",actor,amount:1});
-export const flag=(name:string):Effect=>({kind:"flag",name});
+export const show=atom.announce;
+export const drawN=atom.draw;
+export const discardOne=atom.discard;
+export const wounds=(source:Seat|null,target:Seat,damage=1):DamageEffect=>atom.damage(source,target,damage,"normal",false);
+export const loseOne=(target:Seat):Effect=>atom.loseHp(target,1);
+export const healOne=(actor:Seat):Effect=>atom.heal(actor,1);
+export const flag=atom.flag;
 export const mark=(actor:Seat,skill:string):Effect=>({kind:"ability",actor,name:"消耗",skill});
 export const job=(actor:Seat,name:SimpleName):TalentJob=>
   ({kind:"ability",actor,name});
@@ -35,7 +37,7 @@ export const label=(g:Game,id:number)=>pip(g.scenario.cards[id])+" "+g.scenario.
 export const offer=(g:Game,actor:Seat,name:string,steps:Effect[],priority=1)=>
   pick(g,actor,name,[{label:"发动",priority,steps:[show(actor,name),...steps]},omit]);
 export function announce(g:Game,actor:Seat,name:string) {
-  emit(g,{type:"skill",actor,name});
+  announceSkill(g,atom.announce(actor,name));
 }
 export function targetOption(p:Player,steps:Effect[],priority=1,label=publicName(p)):Option {
   return {label,target:p.seat,priority,steps};

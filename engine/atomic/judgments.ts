@@ -1,3 +1,4 @@
+import {atom} from "./commands.ts";
 import type {Game,GameEvent,Player,Option} from "../model.ts";
 import type {JudgmentProgram,PaidJudgment,Orientation} from "../skill-dsl/judgments.ts";
 import {drawJudgment,excludeSeat,familyMark,finalColor,judgmentById,orientationEvent,orientationFor,
@@ -80,7 +81,7 @@ export function resolveTrial(g:Game,target:number,card:number,program=g.pendingJ
   announce(g,a,actor,win?a.reward[4]:a.fallback[1]);
   if(win){
     g.turn.flags.push(excludeSeat(a,target));
-    if(draw>0)g.stack.push({kind:"draw",actor:target,count:draw,judgmentDraw:a.id});
+    if(draw>0)g.stack.push(atom.draw(target,draw,["judgment",a.id]));
   }else turnOnFailure(g,p,card);
   return true;
 }
@@ -111,7 +112,7 @@ export function answerStatus(g:Game,owner:number,seq:number,accept:boolean){
   g.turn.flags.push(statusMark(a,seq));
   if(accept){
     announce(g,a,owner,orientationEvent(a,t.kind,t.active)!);
-    g.stack.push({kind:"draw",actor:t.actor,count:statusGrant(a,accept),statusDraw:{owner,seq}});
+    g.stack.push(atom.draw(t.actor,statusGrant(a,accept),["status",owner,seq]));
   }else consumeStatus(g,owner,seq,"decline");
   return true;
 }

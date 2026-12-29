@@ -1,3 +1,4 @@
+import {atom} from "../atomic/commands.ts";
 import type { DamageEffect,Game,Player,Use } from "../model.ts";
 import { has } from "../rules.ts";
 import { isCaptain } from "./filters.ts";
@@ -46,6 +47,6 @@ export function closeRaid(g:Game,e:Invasion) {
   if(!p)return;
   const cards=e.ids.filter(id=>g.resolving.includes(id));
   if(!cards.length)return;
-  for(const card of cards.reverse())g.stack.push({kind:"gain",actor:p.seat,card});
+  for(const card of cards.reverse())g.stack.push(atom.claim(p.seat,card));
   g.stack.push(show(p.seat,"巨象"));
 }

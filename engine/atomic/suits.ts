@@ -1,3 +1,4 @@
+import {atom} from "./commands.ts";
 import type {Game,Player,Option} from "../model.ts";
 import type {SuitProgram,Payment} from "../skill-dsl/suits.ts";
 import {benefits,blockedSuit,distinctFor,distinctSuits,paymentFor,penalizeSuit,
@@ -44,7 +45,7 @@ export function chooseBenefit(g:Game,actor:number,seq:number,option:number|null)
   const [op,n,,branch]=a.options[option];
   g.turn.flags.push(a.key);
   announce(g,a,actor,branch);
-  g.stack.push(op==="draw"?{kind:"draw",actor,count:n}:{kind:"heal",actor,amount:n});
+  g.stack.push(op==="draw"?atom.draw(actor,n):atom.heal(actor,n));
   return true;
 }
 export function suitForbidden(g:Game,p:Player,id:number){
@@ -90,7 +91,7 @@ export function paySuit(g:Game,actor:number,target:number,seq:number,card:number
   if(loss){
     statusChange(g,p,"suitFlip",card);
     emit(g,{type:"flip",actor,active:p.faceDown});
-    g.stack.push({kind:"loseHp",target,amount:loss});
+    g.stack.push(atom.loseHp(target,loss));
   }
   const plays=legalActions({...g,prompt:{kind:"play",actor}});
   const available=playableHand(p.hand,plays.flatMap(x=>x.type==="play"&&!suitForbidden(g,p,x.card)?[x.card]:[]));

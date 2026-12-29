@@ -1,3 +1,4 @@
+import {atom} from "./commands.ts";
 import type {Game,Option,Phase,Player} from "../model.ts";
 import type {Collection,FieldProgram,Threshold} from "../skill-dsl/fields.ts";
 import {allowedGrant,canSwap,collection,fieldById,grantFor,readyThreshold,thresholdFor,uniqueCards} from "../skill-dsl/field-book.ts";
@@ -235,7 +236,7 @@ function prepare(g:Game,p:Player,a:Threshold){
 }
 function complete(g:Game,p:Player,a:Threshold){
   spendOnce(p,a.key);
-  g.stack.push({kind:"loseMaxHp",target:p.seat,amount:a.cost[1]});
+  g.stack.push(atom.loseMaxHp(p.seat,a.cost[1]));
 }
 function reward(g:Game,p:Player,a:Threshold,choice:"draw"|"heal"){
   const r=a.reward;
@@ -243,7 +244,7 @@ function reward(g:Game,p:Player,a:Threshold,choice:"draw"|"heal"){
   const op=choice==="heal"?r[2]:r[1];
   complete(g,p,a);
   cue(g,p.seat,a,op[3]);
-  if(op[0]==="heal")g.stack.push({kind:"heal",actor:p.seat,amount:op[1]});
+  if(op[0]==="heal")g.stack.push(atom.heal(p.seat,op[1]));
   else draw(g,p,op[1]);
 }
 function exchange(g:Game,p:Player,a:Threshold,e:Extract<FieldStep,{stage:"exchange"}>){

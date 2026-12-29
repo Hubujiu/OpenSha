@@ -1,6 +1,7 @@
+import {atom} from "./commands.ts";
 import {actionPrograms} from "../skill-dsl/installed.ts";
 export {actionPrograms};
-import type {ActionProgram,Instruction,Participant} from "../skill-dsl/actions.ts";
+import type {ActionProgram,Amount,Instruction,Participant} from "../skill-dsl/actions.ts";
 import {cost} from "../abilities/payment.ts";
 import {has} from "../abilities/loadout.ts";
 import {printed} from "../abilities/filters.ts";
@@ -88,24 +89,22 @@ export function progressIndex(flags:readonly string[],marks:readonly string[],in
 function lower(g:Game,a:ActionProgram,s:Selection,body:readonly Instruction[],pc=0):Effect[]{
   const out:Effect[]=[];
   const seat=(k:Participant)=>subject(s,k);
+  const amount=(n:Amount)=>n==="selected"?s.cards.length:n;
   for(let i=pc;i<body.length;i++){
     const op=body[i];
     switch(op[0]){
-      case "draw":
-        out.push({kind:"draw",actor:seat(op[1]),count:op[2]==="selected"?s.cards.length:op[2]});break;
-      case "heal":
-        out.push({kind:"heal",actor:seat(op[1]),amount:op[2]==="selected"?s.cards.length:op[2]});break;
-      case "loseHp":
-        out.push({kind:"loseHp",target:seat(op[1]),amount:op[2]==="selected"?s.cards.length:op[2]});break;
+      case "draw":out.push(atom.draw(seat(op[1]),amount(op[2])));break;
+      case "heal":out.push(atom.heal(seat(op[1]),amount(op[2])));break;
+      case "loseHp":out.push(atom.loseHp(seat(op[1]),amount(op[2])));break;
       case "damage":
-        out.push({kind:"damage",source:seat(op[1]),target:seat(op[2]),damage:op[3],nature:op[4],spread:false});break;
+        out.push(atom.damage(seat(op[1]),seat(op[2]),op[3],op[4],false));break;
       case "duel":{
         const source=seat(op[1]);
         out.push({kind:"duel",source,target:seat(op[2]),needed:responseCount(g.players[source],"duel")});break;
       }
       case "progress":{
         const next=progressIndex(g.turn.flags,op[1],s.cards.length);
-        if(next.flag)out.push({kind:"flag",name:next.flag});
+        if(next.flag)out.push(atom.flag(next.flag));
         if(next.crossed)out.push(...lower(g,a,s,op[2]));
         break;
       }
@@ -161,8 +160,8 @@ export function runProgram(g:Game,s:ProgramStep){
 
 function commit(a:ActionProgram,g:Game,e:Cursor):Effect[]{
   const {actor,name,cards,targets:[target]}=e;
-  const steps:Effect[]=[{kind:"logSkill",actor,name}];
-  if(a.once)steps.push({kind:"flag",name});
+  const steps:Effect[]=[atom.announce(actor,name)];
+  if(a.once)steps.push(atom.flag(name));
   switch(a.cards.pay){
     case "discard":steps.push(cost(actor,name,cards));break;
     case "give":steps.push({kind:"gift",actor,target,cards:cards.slice()});break;

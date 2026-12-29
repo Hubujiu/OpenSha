@@ -307,3 +307,68 @@ test('runtime dispatch follows grouped cases and keeps comparison-only reference
     assert.equal(gain.handlerCandidates.length,1);
   });
 });
+
+test('registered atomic producers follow exact typed methods, aliases, and guarded bindings', () => {
+  fixture({
+    'model.ts': 'export type Effect = {kind:"gain";actor:number}|{kind:"flag";name:string}|{kind:"draw";actor:number};',
+    'engine/atomic/commands.ts': `
+      const operations={claim:"claim",flag:"usageFlag",draw:"draw",mark:"mark"} as const;
+      export const atom=Object.freeze({
+        claim(actor:number):{kind:"gain";actor:number}{return {kind:"gain",actor}},
+        flag(name:string):{kind:"flag";name:string}{return {kind:"flag",name}},
+        draw(actor:number):{kind:"draw";actor:number}{return {kind:"draw",actor}},
+        mark():{kind:"mark"}{return {kind:"mark"}},
+      });`,
+    'engine/atomic/lower.ts': `
+      export function bindOperation(op:object){
+        if("takeJudgement" in op)return Math.random()?["claim",1]:null;
+        return null;
+      }`,
+    'engine/atomic/events.ts': `
+      import {atom} from "./commands.ts";
+      export function lower(tag:string){
+        switch(tag){case "turnBonus":return atom.flag("used");}
+      }`,
+    'engine/abilities/alias.ts': `
+      import {atom as local} from "../atomic/commands.ts";
+      const gain=local.claim;
+      export function skill(){ const name="获得技能"; return gain(2); }
+      export function draw(){ const name="摸牌技能"; return local.draw(0); }
+      export function mark(){ const name="标记技能"; return local.mark(); }
+      const other={draw(){return 3;}};
+      export function unrelated(){ const name="同名方法"; return other.draw(); }`,
+  }, (root, paths) => {
+    const program = makeProgram(paths);
+    const universe = effectUniverse(program, root, 'model.ts');
+    const skills = new Set(['获得技能','摸牌技能','标记技能','同名方法']);
+    const names = new Set(['draw','mark','claim','takeJudgement','usageFlag','turnBonus']);
+    const scanned = scanRuntime(program, root, paths, universe, skills, names);
+    assert.deepEqual(scanned.mappings.get('获得技能').effectKinds, ['gain']);
+    assert.deepEqual(scanned.mappings.get('摸牌技能').effectKinds, ['draw']);
+    assert.deepEqual(scanned.mappings.get('标记技能').effectKinds, []);
+    assert.deepEqual(scanned.mappings.get('同名方法').effectKinds, []);
+    assert.deepEqual(universe.byKind.get('gain').atomicOperations, ['claim','takeJudgement']);
+    assert.deepEqual(universe.byKind.get('flag').atomicOperations, ['turnBonus','usageFlag']);
+    const claims = universe.byKind.get('gain').producers.filter(row => row.viaAtomic);
+    assert.equal(claims.length, 1);
+    assert.equal(claims[0].viaAtomic, 'claim');
+    assert.equal(claims[0].file, 'engine/abilities/alias.ts');
+    assert.equal(claims[0].function, 'skill');
+    assert.equal(claims[0].precision, 'typed-effect');
+  });
+});
+
+test('unregistered or ambiguous atomic factories fail closed', () => {
+  fixture({
+    'model.ts': 'export type Effect = {kind:"draw"}|{kind:"heal"};',
+    'engine/atomic/commands.ts': `
+      import type {Effect} from "../../model.ts";
+      const operations={draw:"draw"} as const;
+      export const atom={ draw():Effect{return {kind:"draw"}} };`,
+  }, (root, paths) => {
+    const program = makeProgram(paths);
+    const analyze = names => scanRuntime(program, root, paths, effectUniverse(program, root, 'model.ts'), new Set(), new Set(names));
+    assert.throws(() => analyze([]), /Unregistered atomic method/);
+    assert.throws(() => analyze(['draw']), /Ambiguous atomic result/);
+  });
+});

@@ -1,3 +1,5 @@
+import {atom} from "./atomic/commands.ts";
+import {enqueueTurn} from "./atomic/apply.ts";
 import {requestGift,startingGifts,followGifts,expireGifts} from "./atomic/gifts.ts";
 import {orderBoundary} from "./atomic/records.ts";
 import {eventRules} from "./atomic/events.ts";
@@ -159,7 +161,7 @@ function enter(g: Game, phase: Phase, checked = false) {
   const skip=phase==="discard" && !checked && !g.turn.skipped.includes(phase) && skipPhase(p,g.turn.flags,phase);
   if(skip && rule("closePlay",p.hand.length,discardOptions(g,p).allowance,1)===2){
     g.prompt = { kind:"pick", actor, title:skip.key, keji:true, options:[
-      { label: "跳过弃牌", priority: 2, steps: [{ kind: "logSkill", actor, name: skip.key }, { kind: "skip", phase }, { kind: "phase", phase, checked:true }] },
+      { label: "跳过弃牌", priority: 2, steps: [atom.announce(actor,skip.key), { kind: "skip", phase }, { kind: "phase", phase, checked:true }] },
       { label: "弃牌", steps: [{ kind: "phase", phase, checked: true }] },
     ] };
     return;
@@ -235,7 +237,7 @@ function phaseBody(g: Game, phase: Phase) {
       const choices=eventRules(p,"replaceDraw").map(row=>row.key);
       if (choices.length>1) g.prompt={kind:"pick",actor,title:"摸牌阶段 · 选择替代技能",options:[
         ...choices.map(name=>({label:name,steps:[{kind:"skill" as const,actor,name}]})),
-        {label:"正常摸牌",steps:[{kind:"draw",actor,count:drawCount(g)}]}]};
+        {label:"正常摸牌",steps:[atom.draw(actor,drawCount(g))]}]};
       else if (choices.length) g.stack.push({ kind: "skill", actor, name:choices[0] });
       else draw(g, p, drawCount(g));
       break;
@@ -308,7 +310,7 @@ function advance(g: Game) {
         g.stack.push({ kind: "start", seat });
         break;
       }
-      case "extraTurn": tick(g,"enqueue",e.target); g.extraTurns.push(e.target); break;
+      case "extraTurn": enqueueTurn(g,e); break;
       default: resolveEffect(g, e);
     }
   }
@@ -502,7 +504,7 @@ export function transition(previous: Game, input: Action) {
     case "recast":
       if(g.scenario.training && g.scenario.cards[action.card].family==="装备")
         emit(g,{type:"skill",actor,name:"怀柔"});
-      g.stack.push({ kind: "resume" }, { kind: "draw", actor, count: 1 });
+      g.stack.push({ kind: "resume" }, atom.draw(actor,1));
       discard(g,action.card,detach(g,g.players[actor],action.card));
       emit(g, { type: "recast", actor, card: action.card });
       break;

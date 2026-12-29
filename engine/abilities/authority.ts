@@ -1,3 +1,4 @@
+import {atom} from "../atomic/commands.ts";
 import type { Seat } from "../cards.ts";
 import type { DamageEffect,Game,Player,Use,Option,Effect } from "../model.ts";
 import { isCaptain } from "./filters.ts";
@@ -143,7 +144,7 @@ export function authority(g:Game,e:Authority){
     case "立军":{
       const t=g.players[e.lord],cards=e.cards.filter(id=>g.resolving.includes(id));
       if(!cards.length || t.life!=="alive" || !has(t,name) || g.turn.flags.includes(name))return;
-      offer(g,actor,name,[flag(name),...cards.map((card):Effect=>({kind:"gain",actor:e.lord,card})),
+      offer(g,actor,name,[flag(name),...cards.map((card):Effect=>atom.claim(e.lord,card)),
         {kind:"authority",actor:t.seat,name:"增援",target:actor}],p.team===t.team?1:-1);
       break;
     }

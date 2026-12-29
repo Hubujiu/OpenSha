@@ -1,3 +1,4 @@
+import {atom} from "../atomic/commands.ts";
 /** Abilities which move existing cards between players. Only legal menu
  * choices cross the decision boundary. Random hand losses are sampled
  * after commitment, so a preview cannot reveal even the card family. */
@@ -165,9 +166,9 @@ export function control(g:Game,e:Control) {
       if(e.use){
         const weapon=g.scenario.cards[id].family==="装备";
         g.stack.push({kind:"target",use:weapon?{...e.use,unanswerable:true}:e.use});
-        if(!weapon)for(const card of e.use.materials??[e.use.card])g.stack.push({kind:"gain",actor:t.seat,card});
+        if(!weapon)for(const card of e.use.materials??[e.use.card])g.stack.push(atom.claim(t.seat,card));
       }else g.stack.push(drawN(t.seat,1));
-      g.stack.push({kind:"discard",actor:t.seat,card:id});
+      g.stack.push(atom.discard(t.seat,id));
       break;
     }
     default:e satisfies never;

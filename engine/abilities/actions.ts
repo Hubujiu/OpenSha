@@ -1,3 +1,4 @@
+import {atom} from "../atomic/commands.ts";
 import { wonClash } from "./seizure.ts";
 import { tactics } from "./endurance.ts";
 import { cost,payment } from "./payment.ts";
@@ -167,7 +168,7 @@ export function runTalent(g:Game,e:TalentJob) {
       const options:Option[]=[];
       for(let points=1;points<=p.hp;points++)if(rule("maySpend",p.hp,points,Number(spent(p,name)))) {
         options.push({label:"失去"+points+"点体力",priority:points<p.hp?1:-1,steps:[show(actor,name),mark(actor,name),
-          {kind:"loseHp",target:actor,amount:points},{kind:"ability",name:"负伤",actor,points}]});
+          atom.loseHp(actor,points),{kind:"ability",name:"负伤",actor,points}]});
       }
       pick(g,actor,name,[...options,omit]);
       break;

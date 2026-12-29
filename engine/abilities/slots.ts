@@ -1,3 +1,4 @@
+import {atom} from "../atomic/commands.ts";
 import { muted } from "./loadout.ts";
 import type { Seat,Slot } from "../cards.ts";
 import type { Game,Option,Player,Use } from "../model.ts";
@@ -89,7 +90,7 @@ export function handleSlot(g:Game,e:SlotEffect){
       if(has(p,name) && !spent(p,name) && (p.hp===1 || p.disabled?.length===slots.length)){
         announce(g,actor,name);
         spendOnce(p,name);
-        g.stack.push({kind:"slots",actor,name:"补牌"},{kind:"loseMaxHp",target:actor,amount:1});
+        g.stack.push({kind:"slots",actor,name:"补牌"},atom.loseMaxHp(actor,1));
       }
       break;
     case "补牌":{

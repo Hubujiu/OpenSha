@@ -1,3 +1,4 @@
+import {atom} from "./commands.ts";
 import type {Game,Option,Player} from "../model.ts";
 import type {Offer} from "../skill-dsl/offers.ts";
 import {attackName,branchOf,distinctFamily,inspected,offerAt,offerById,offerFor,offersFor,rangeFlag} from "../skill-dsl/offer-book.ts";
@@ -8,11 +9,10 @@ import {cost,payment} from "../abilities/payment.ts";
 import {canDuel,publicName,seatOrder,threatens} from "../rules.ts";
 import {allowed,canTake} from "../ruleset/permissions.ts";
 import {forbidden} from "../abilities/filters.ts";
-import {lose} from "../damage.ts";
+import {applyLoss,discardOwned} from "./apply.ts";
 import {commit} from "../use.ts";
 import {statusChange} from "../status.ts";
-import {detach,draw,emit,pick} from "../zones.ts";
-import {discard} from "../movement.ts";
+import {draw,emit,pick} from "../zones.ts";
 
 export type OfferTicket={source:number;target:number;turn:number;cost:number};
 export type OfferReceipt=OfferTicket&{branch:number;gear:number;drawStart:number;drawEnd:number;drawAvailable:number;drawn:number;hitIndex:number};
@@ -224,7 +224,7 @@ function pay(g:Game,a:Offer,e:OfferStep){
     g.inspection={actor,target,id:a.id,turn:g.turn.number,depth:g.stack.length};
   }else if(cards.length!==1||!pool(g,p,a).includes(cards[0]))throw Error("Invalid offer price");
   if(a.limit==="phase")g.turn.flags.push(a.key);
-  if(a.spend==="hp")return lose(g,{kind:"loseHp",target:actor,amount:1});
+  if(a.spend==="hp")return applyLoss(g,atom.loseHp(actor,1));
   if(a.response==="equipment")g.offerCost={source:actor,target,turn:g.turn.number,cost:cards[0]};
   g.stack.push({...e,stage:"ask"},discardOne(actor,cards[0]));
 }
@@ -281,7 +281,7 @@ function settle(g:Game,a:Offer,e:OfferStep,card:number|null){
         const n=op[2]==="priceCount"?cards.length:op[2];
         if(op[1]==="each"){
           for(const seat of seatOrder(g,actor).reverse())if(cards.includes(seat))
-            g.stack.push({kind:"draw",actor:seat,count:n,distribution:a.id});
+            g.stack.push(atom.draw(seat,n,["distribution",a.id]));
         }else{
           const drawStart=g.transfers.length,drawAvailable=g.drawPile.length+g.discardPile.length;
           draw(g,op[1]==="source"?p:t,n);
@@ -292,10 +292,10 @@ function settle(g:Game,a:Offer,e:OfferStep,card:number|null){
         }
         break;
       }
-      case "heal":g.stack.push({kind:"heal",actor,amount:op[1]});break;
+      case "heal":g.stack.push(atom.heal(actor,op[1]));break;
       case "damage":
         if(receipt)g.offerProof={...receipt,branch:2,gear:0,drawStart:0,drawEnd:0,drawAvailable:0,drawn:0,hitIndex:g.changes[target].length};
-        g.stack.push({kind:"damage",source:actor,target,damage:op[1],nature:"normal",spread:false});break;
+        g.stack.push(atom.damage(actor,target,op[1],"normal",false));break;
       case "distanceOne":{
         g.turn.flags.push(rangeFlag(actor,target,g.turn.number));
         anchor=g.scenario.cards.findIndex(c=>c.name==="杀");
@@ -305,7 +305,7 @@ function settle(g:Game,a:Offer,e:OfferStep,card:number|null){
       }
       case "virtual":commit(g,{actor,target,card:anchor,as:op[1],materials:[]},false);break;
       case "discardViewed":
-        discard(g,card!,detach(g,t,card!));emit(g,{type:"discard",actor:target,card:card!});break;
+        discardOwned(g,target,card!);break;
     }
   }
   if(receipt)delete g.offerCost;

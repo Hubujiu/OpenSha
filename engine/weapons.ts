@@ -1,3 +1,4 @@
+import {atom} from "./atomic/commands.ts";
 import {prohibits} from "./atomic/queries.ts";
 import type { Attack, Effect, Game, Option } from "./model.ts";
 import { cost } from "./abilities/payment.ts";
@@ -13,7 +14,7 @@ export function silver(g: Game, actor: number) {
   for (const t of g.players) {
     if (t === p || t.life !== "alive" || distance(g,actor,t.seat) > attackRange(g,p)) continue;
     options.push({ label: publicName(t), target: t.seat, priority: 1, steps: [
-      { kind: "logSkill", actor, name: "银月枪" },
+      atom.announce(actor,"银月枪"),
       { kind: "attack", source: actor, target: t.seat, card, damage: 1, nature: "normal" },
     ] });
   }
@@ -22,10 +23,10 @@ export function silver(g: Game, actor: number) {
 
 export function twin(g: Game, source: number, target: number) {
   const t = g.players[target];
-  const draw: Effect = { kind: "draw", actor: source, count: 1 };
+  const draw: Effect = atom.draw(source,1);
   if (!t.hand.length) { g.stack.push(draw); return; }
   const options: Option[] = t.hand.map(card => ({ label: "弃置" + g.scenario.cards[card].name, card,
-    steps: [{ kind: "discard", actor: target, card }] }));
+    steps: [atom.discard(target,card)] }));
   pick(g, target, "雌雄双股剑", [...options, { label: "令对方摸牌", priority: 1, steps: [draw] }]);
 }
 
@@ -40,7 +41,7 @@ export function defend(g: Game, a: Attack, allowArmor: boolean) {
       const attack: Attack = { ...a, helpOffered:true };
       const {key,value}=recruitRule(g,request)!;
       pick(g, p.seat, key, [
-        { label:"请求"+value+"将出闪", priority:1, steps:[{ kind:"logSkill",actor:p.seat,name:key },
+        { label:"请求"+value+"将出闪", priority:1, steps:[atom.announce(p.seat,key),
           { kind:"request", request:{ ...request,attack },seats }] },
         { label:"自己响应", steps:[attack] },
       ]);
@@ -58,9 +59,8 @@ export function hit(g: Game, a: Attack) {
   const p = g.players[source], t = g.players[target];
   const e = def(g, a).effect;
   const weapon = e.kind === "attack" && e.aim === "other" ? item(g, p, "weapon") : "";
-  const harm: Effect = { kind: "damage", source, target, nature: a.nature, damage: a.damage,
-    spread: true, ignoreArmor: a.ignoreArmor, card: a.card, materials: a.materials,
-    slash:e.kind==="attack" && e.aim==="other" };
+  const harm: Effect = atom.damage(source,target,a.damage,a.nature,true,
+    ["strike",a.card,a.materials,a.ignoreArmor,e.kind==="attack"&&e.aim==="other"]);
   if (weapon === "寒冰剑" && (t.hand.length || Object.keys(t.equipment).length)) {
     pick(g, source, "寒冰剑", [
       { label: "防止伤害，弃对方两张牌", steps: [{ kind: "ice", source, target, left: 2 }] },
@@ -72,7 +72,7 @@ export function hit(g: Game, a: Attack) {
     const options: Option[] = [];
     for (const card of [t.equipment.offensive, t.equipment.defensive]) {
       if (card != null) options.push({ label: "弃置" + g.scenario.cards[card].name, priority: 2,
-        steps: [{ kind: "discard", actor: target, card }, harm] });
+        steps: [atom.discard(target,card), harm] });
     }
     if (options.length) {
       options.push({ label: "放弃", steps: [harm] });

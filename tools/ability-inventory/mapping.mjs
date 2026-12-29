@@ -1,4 +1,4 @@
-import {ts, visit, location, sourceFile, sourceKey, literalStrings, enclosingFunction} from './ast.mjs';
+import {ts, visit, location, sourceFile, sourceKey, literalStrings, enclosingFunction, variable, staticValue, unwrap} from './ast.mjs';
 import {splitKeys} from './bindings.mjs';
 import {dataResolver} from './constants.mjs';
 
@@ -170,6 +170,59 @@ export function scanRuntime(program, root, files, universe, skillKeys, atomicNam
       dispatched.set(kind, region(body));
     }
   }
+  // Resolve the actual factory declaration. A name match would attribute
+  // unrelated methods and miss calls through renamed imports. Each command
+  // has one registered contract and at most one exact Effect discriminator.
+  const factories = new Map(), boundKinds = new Map();
+  if (fileSet.has(sourceKey('engine/atomic/commands.ts', root))) {
+    const file = sourceFile(program, 'engine/atomic/commands.ts', root);
+    const initializer = unwrap(variable(file, 'atom').initializer);
+    const methods = ts.isCallExpression(initializer) && initializer.expression.getText() === 'Object.freeze'
+      ? unwrap(initializer.arguments[0]) : initializer;
+    if (!ts.isObjectLiteralExpression(methods)) throw new Error('Unknown atomic method table');
+    const operations = staticValue(variable(file, 'operations').initializer, checker);
+    for (const declaration of methods.properties) {
+      const name = declaration.name?.getText();
+      if (!ts.isMethodDeclaration(declaration) || !atomicNames.has(operations[name]))
+        throw new Error('Unregistered atomic method ' + name);
+      const result = checker.getReturnTypeOfSignature(checker.getSignatureFromDeclaration(declaration));
+      const tag = result.getProperty('kind');
+      const kinds = tag && literalStrings(checker.getTypeOfSymbolAtLocation(tag, declaration));
+      if (kinds?.length !== 1) throw new Error('Ambiguous atomic result ' + name);
+      if (!byKind.has(kinds[0])) {
+        if (['mark', 'signal'].includes(kinds[0]) && !assignable(result)) continue;
+        throw new Error('Unknown atomic result ' + name);
+      }
+      if (!assignable(result)) throw new Error('Non-Effect atomic result ' + name);
+      factories.set(declaration, {name, kind:kinds[0]});
+      boundKinds.set(name, kinds[0]);
+      byKind.get(kinds[0]).atomicOperations.push(operations[name]);
+    }
+  }
+  function producer(node, kinds, typed, viaAtomic) {
+    producerNodes.set(node, {kinds, typed});
+    for (const kind of kinds) {
+      const at = location(root, node);
+      byKind.get(kind).producers.push({...at, function: enclosingFunction(node), precision: typed ? 'typed-effect' : 'kind-literal-candidate', ...(viaAtomic ? {viaAtomic} : {})});
+      if (['engine/atomic/actions.ts','engine/atomic/events.ts'].includes(at.file)) {
+        for (let parent = node.parent; parent && !fnLike(parent); parent = parent.parent) {
+          if (!ts.isCaseClause(parent) || !ts.isStringLiteralLike(parent.expression)) continue;
+          const instruction = parent.expression.text;
+          const operation = instruction === 'give' ? 'giftCards' : instruction === 'pay' ? 'payCards' : instruction;
+          if (atomicNames.has(operation)) byKind.get(kind).atomicOperations.push(operation);
+          break;
+        }
+      }
+      if (at.file === 'engine/atomic/lower.ts') {
+        for (let parent = node.parent; parent && !fnLike(parent); parent = parent.parent) {
+          if (!ts.isIfStatement(parent) || node.pos < parent.thenStatement.pos || node.end > parent.thenStatement.end) continue;
+          const operations = [];
+          visit(parent.expression, child => { if (ts.isStringLiteralLike(child) && atomicNames.has(child.text)) operations.push(child.text); });
+          if (operations.length) { byKind.get(kind).atomicOperations.push(...operations); break; }
+        }
+      }
+    }
+  }
   for (const file of files) visit(sourceFile(program, file, root), node => {
     if (fnLike(node)) functionNodes.add(node);
     if (ts.isStringLiteralLike(node) || ts.isIdentifier(node) || ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node) ||
@@ -190,29 +243,26 @@ export function scanRuntime(program, root, files, universe, skillKeys, atomicNam
         const kinds = literalStrings(checker.getTypeAtLocation(key.initializer)).filter(kind => byKind.has(kind));
         const context = checker.getContextualType(node);
         const typed = assignable(checker.getTypeAtLocation(node)) || Boolean(context && assignable(context));
-        producerNodes.set(node, {kinds, typed});
         if (typed && !kinds.length) unresolved.push({...location(root, key), kind: 'dynamic-effect-discriminator', function: enclosingFunction(node)});
-        for (const kind of kinds) {
-          const at = location(root, node);
-          byKind.get(kind).producers.push({...at, function: enclosingFunction(node), precision: typed ? 'typed-effect' : 'kind-literal-candidate'});
-          if (['engine/atomic/actions.ts','engine/atomic/events.ts'].includes(at.file)) {
-            for (let parent = node.parent; parent && !fnLike(parent); parent = parent.parent) {
-              if (!ts.isCaseClause(parent) || !ts.isStringLiteralLike(parent.expression)) continue;
-              const instruction = parent.expression.text;
-              const operation = instruction === 'give' ? 'giftCards' : instruction === 'pay' ? 'payCards' : instruction;
-              if (atomicNames.has(operation)) byKind.get(kind).atomicOperations.push(operation);
-              break;
-            }
-          }
-          if (at.file === 'engine/atomic/lower.ts') {
-            for (let parent = node.parent; parent && !fnLike(parent); parent = parent.parent) {
-              if (!ts.isIfStatement(parent) || node.pos < parent.thenStatement.pos || node.end > parent.thenStatement.end) continue;
-              const operations = [];
-              visit(parent.expression, child => { if (ts.isStringLiteralLike(child) && atomicNames.has(child.text)) operations.push(child.text); });
-              if (operations.length) { byKind.get(kind).atomicOperations.push(...operations); break; }
-            }
-          }
-        }
+        producer(node, kinds, typed);
+      }
+    }
+    if (ts.isCallExpression(node)) {
+      const method = factories.get(checker.getResolvedSignature(node)?.declaration);
+      if (method) producer(node, [method.kind], true, method.name);
+    }
+    // A portable operation can bind a different command, e.g. a judgement
+    // guarded by the event and processing checks binds the claim command.
+    if (ts.isArrayLiteralExpression(node) && node.elements.length && ts.isStringLiteralLike(node.elements[0]) &&
+        location(root, node).file === 'engine/atomic/lower.ts' && enclosingFunction(node) === 'bindOperation') {
+      const kind = boundKinds.get(node.elements[0].text);
+      if (kind) for (let parent = node.parent; parent && !fnLike(parent); parent = parent.parent) {
+        if (!ts.isIfStatement(parent) || node.pos < parent.thenStatement.pos || node.end > parent.thenStatement.end) continue;
+        const test = parent.expression;
+        if (ts.isBinaryExpression(test) && test.operatorToken.kind === ts.SyntaxKind.InKeyword &&
+            ts.isStringLiteralLike(test.left) && atomicNames.has(test.left.text))
+          byKind.get(kind).atomicOperations.push(test.left.text);
+        break;
       }
     }
     if (ts.isCallExpression(node) && node.expression.getText() === 'cost' &&
@@ -265,7 +315,7 @@ export function scanRuntime(program, root, files, universe, skillKeys, atomicNam
         insert(row.unresolvedCalls, {...location(root, node), expression: node.expression.getText(), reason: 'indirect-call-target'});
         return;
       }
-      const boundary = coreBoundaries.has(at.file) || (at.file.startsWith('engine/') && !at.file.startsWith('engine/abilities/') && at.file !== row.file);
+      const boundary = coreBoundaries.has(at.file) || (at.file.startsWith('engine/') && !at.file.startsWith('engine/abilities/') && at.file !== row.file && at.file !== 'engine/atomic/apply.ts');
       if (boundary) insert(row.hosts, {...location(root, node), target: at.file, function: enclosingFunction(target), precision: 'resolved-native-host-call'});
       else row.calls.add(region(target.body));
     });

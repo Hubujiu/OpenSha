@@ -1,3 +1,4 @@
+import {atom} from "../atomic/commands.ts";
 /** Four-suit commitment shared by a personal sacrifice and a private
  * two-hand inspection. All material is selected before the first loss. */
 import type { Seat } from "../cards.ts";
@@ -37,7 +38,7 @@ function chooseSuits(g:Game,p:Player,target:Seat,cards:readonly number[]){
     if(attack){g.stack.push({kind:"four",actor,name:"分配",cards,hits:[]});return}
     const own=cards.filter(id=>p.hand.includes(id));
     witness(g,{skill:"魄袭",actor,target,cards,picked:own,face:"",bonus:own.length});
-    if(!own.length)g.stack.push({kind:"loseMaxHp",target:actor,amount:1});
+    if(!own.length)g.stack.push(atom.loseMaxHp(actor,1));
     if(own.length===1)g.turn.flags.push("魄袭停牌");
     if(own.length===3)g.stack.push(healOne(actor));
     if(own.length===4)g.stack.push(drawN(actor,4));
@@ -79,10 +80,10 @@ function ignite(g:Game,p:Player,cards:readonly number[],hits:readonly number[]){
   const order=seatOrder(g,g.turn.seat);
   witness(g,{skill:"业炎",actor,target:hits[0],cards,picked:hits,face:"火",bonus:heavy?3:0});
   for(const target of order.reverse())if(hits.includes(target))
-    g.stack.push({kind:"damage",source:actor,target,damage:hits.filter(s=>s===target).length,nature:"fire",spread:true});
+    g.stack.push(atom.damage(actor,target,hits.filter(s=>s===target).length,"fire",true));
   // Effects are committed, so a fatal sacrifice cannot cancel them.
   if(heavy){
-    g.stack.push({kind:"loseHp",target:actor,amount:3});
+    g.stack.push(atom.loseHp(actor,3));
     debit(g,p,p,cards);
   }
 }

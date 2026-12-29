@@ -1,3 +1,4 @@
+import {atom} from "../atomic/commands.ts";
 import {reserveFor} from "../skill-dsl/reserve-book.ts";
 import {privateStore} from "../skill-dsl/field-book.ts";
 import type { Game,Player,Option } from "../model.ts";
@@ -13,7 +14,7 @@ export function threshold(g:Game,p:Player,skill:"凿险"|"鸿举") {
   if((p.fields?.length??0)<3 || g.thresholds?.[p.seat]!=null)throw Error("Missing attachment threshold");
   (g.thresholds??={})[p.seat]=g.transfers.length;
   spendOnce(p,skill);
-  g.stack.push({kind:"loseMaxHp",target:p.seat,amount:1});
+  g.stack.push(atom.loseMaxHp(p.seat,1));
 }
 
 /** An attached card is in one expansion slot, never in the hand or

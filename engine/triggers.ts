@@ -1,7 +1,8 @@
+import { writeRuleMark } from "./atomic/apply.ts";
 import { lowerOperation } from "./atomic/lower.ts";
 import type { Effect, Game, Trace, Use } from "./model.ts";
 import type { Key, Note, Operation, Program, Signal, View } from "./ruleset/language.ts";
-import { ruleById, listens, agenda, eligible, enabled, resolveQuery, sameKey, signal, snapshot, testGuard } from "./ruleset/core.ts";
+import { ruleById, listens, agenda, eligible, enabled, resolveQuery, signal, snapshot, testGuard } from "./ruleset/core.ts";
 
 /** Explicit continuations of OpenSha.Ruleset.dispatch. No procedure, live
  * state reference, or externally injectable Effect appears in a pack. */
@@ -41,7 +42,7 @@ function primitive(g:Game,v:View,e:Signal,k:Key,o:Operation) {
   }
   push(g,{op:"output"});
   if (plan.kind==="mark") {
-    if (!g.ruleMarks.some(x=>sameKey(x,plan.key))) g.ruleMarks.unshift(plan.key);
+    writeRuleMark(g,plan.key);
   } else for (let i=plan.steps.length-1;i>=0;i--) g.stack.push(plan.steps[i]);
 }
 

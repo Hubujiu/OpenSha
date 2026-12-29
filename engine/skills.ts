@@ -1,3 +1,4 @@
+import {atom} from "./atomic/commands.ts";
 import {activateGift} from "./atomic/gifts.ts";
 import {activateField} from "./atomic/fields.ts";
 import {activateOffer} from "./atomic/offers.ts";
@@ -29,7 +30,7 @@ import { assistants, recruitRule, seatOrder, lordTargets, publicName } from "./r
 import { pick, remove, takeTop, trace } from "./zones.ts";
 
 const decline: Option = { label: "放弃", steps: [] };
-const log = (actor: Seat, name: string): Effect => ({ kind: "logSkill", actor, name });
+const log = atom.announce;
 const face = (g: Game, id: number) => pip(g.scenario.cards[id]) + " " + g.scenario.cards[id].name;
 const who = (g: Game, seat: Seat) => publicName(g.players[seat]);
 

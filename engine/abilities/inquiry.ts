@@ -1,3 +1,4 @@
+import {atom} from "../atomic/commands.ts";
 import type { Game,Option,Player,Use } from "../model.ts";
 import { deck,processCard } from "../movement.ts";
 import { rule } from "../vm.ts";
@@ -56,7 +57,7 @@ export function inquiry(g:Game,e:Inquiry) {
       const all=e.kept.length<e.count;
       const kept=all?[...e.kept,...e.cards]:e.kept;
       if(e.penalty)g.stack.push({kind:"inquiry",actor,name:"自责"});
-      for(const card of kept.slice().reverse())g.stack.push({kind:"gain",actor,card});
+      for(const card of kept.slice().reverse())g.stack.push(atom.claim(actor,card));
       if(!all && e.cards.length)g.stack.push({kind:"stars",actor,title:"罪论",remaining:e.cards,
         top:[],bottom:[],keep:e.cards.length});
       break;

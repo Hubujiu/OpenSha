@@ -1,3 +1,4 @@
+import {atom} from "../atomic/commands.ts";
 import type { Seat } from "../cards.ts";
 import type { Game,Option,Player } from "../model.ts";
 import { has,seatOrder } from "../rules.ts";
@@ -136,7 +137,7 @@ export function strategy(g:Game,e:Strategy){
           g.players[e.target].life!=="alive")throw Error("Invalid fire target");
       delete g.fireline;
       g.stratagem={actor,kind:"点火",targets:[e.target]};
-      g.stack.push({kind:"damage",source:actor,target:e.target,damage:1,nature:"fire",spread:true});
+      g.stack.push(atom.damage(actor,e.target,1,"fire",true));
       break;
     }
   }

@@ -1,3 +1,4 @@
+import {atom} from "../atomic/commands.ts";
 /** The spent log is append-only. Derived skills can be reconstructed from
  * it and the initial loadout, without a second mutable set of powers. */
 import type { Seat } from "../cards.ts";
@@ -18,7 +19,7 @@ export type Legacy = {kind:"legacy";actor:Seat} & (
   {name:"纳牌";cards:readonly number[]}
 );
 
-const lower=(target:Seat):Effect=>({kind:"loseMaxHp",target,amount:1});
+const lower=(target:Seat):Effect=>atom.loseMaxHp(target,1);
 function eligible(p:Player,name:string,kind:number,n:number,bound=0) {
   return has(p,name) && rule("unlock",kind,Number(spent(p,name)),n,bound);
 }
@@ -119,7 +120,7 @@ export function legacy(g:Game,e:Legacy) {
       const opts:Option[]=[];
       for(const card of p.hand)for(const t of others(g,p))opts.push({card,target:t.seat,
         label:label(g,card)+" → "+publicName(t),priority:t.team===p.team?2:-1,
-        steps:[discardOne(actor,card),{kind:"extraTurn",target:t.seat}]});
+        steps:[discardOne(actor,card),atom.extraTurn(t.seat)]});
       if(opts.length)pick(g,actor,"放权 · 指定额外回合",[...opts,omit]);
       break;
     }

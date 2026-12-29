@@ -1,3 +1,4 @@
+import {atom} from "./commands.ts";
 import {judgmentById} from "../skill-dsl/judgment-book.ts";
 import {reactionById} from "../skill-dsl/reaction-book.ts";
 import {interceptById} from "../skill-dsl/intercept-book.ts";
@@ -118,11 +119,11 @@ function alternatives(g:Game,a:CompiledEvent,ctx:EventContext,actor:number,s:Sel
 }
 
 function announcement(a:CompiledEvent,actor:number,branchId?:string):Extract<Effect,{kind:"logSkill"}>{
-  if(!a.title)return {kind:"logSkill",actor,name:a.key};
+  if(!a.title)return atom.announce(actor,a.key);
   if(!branchId)throw Error("Missing printed skill branch");
-  return {kind:"logSkill",actor,name:a.title,origin:{
+  return atom.announce(actor,a.title,{
     versionKey:a.versionKey,skillId:a.key.slice(a.versionKey.length+1),sourceId:"printed",branchId,
-  }};
+  });
 }
 function lower(g:Game,a:CompiledEvent,ctx:EventContext,body:EventBody,b:Binding={},start=0):Effect[]{
   const result:Effect[]=[];
@@ -145,7 +146,7 @@ function lower(g:Game,a:CompiledEvent,ctx:EventContext,body:EventBody,b:Binding=
         result.push({...ctx,kind:"eventGifts",block:index,index:pc,given:0});break;
       case "choose":
         result.push({...ctx,kind:"eventChoice",block:index,index:pc});break;
-      case "turnBonus":result.push({kind:"flag",name:a.key});break;
+      case "turnBonus":result.push(atom.flag(a.key));break;
       case "nextPoint":{
         const amount=nextPoint(ctx.amount!);
         if(amount===null)break;
@@ -174,7 +175,7 @@ function lower(g:Game,a:CompiledEvent,ctx:EventContext,body:EventBody,b:Binding=
       }
       case "claim":{
         const cards=op[1]==="costs"?ctx.costs!:[ctx.revealed!];
-        for(const card of cards)if(g.resolving.includes(card))result.push({kind:"gain",actor,card});
+        for(const card of cards)if(g.resolving.includes(card))result.push(atom.claim(actor,card));
         break;
       }
       case "arrangeTop":{
@@ -187,10 +188,10 @@ function lower(g:Game,a:CompiledEvent,ctx:EventContext,body:EventBody,b:Binding=
       }
       case "draw":{
         const n=op[2]==="normal"?ctx.normal!:op[2]==="amount"?ctx.amount!:op[2];
-        result.push({kind:"draw",actor:seat(op[1]),count:Math.max(0,n+op[3])});break;
+        result.push(atom.draw(seat(op[1]),Math.max(0,n+op[3])));break;
       }
       case "damage":
-        result.push({kind:"damage",source:seat(op[1]),target:seat(op[2]),damage:op[3],nature:op[4],spread:false});break;
+        result.push(atom.damage(seat(op[1]),seat(op[2]),op[3],op[4],false));break;
       case "take":{
         const seats=op[1]==="seats"?b.seats!:[seat(op[1])];
         const card=op[2]==="randomHand"?null:b.selected;
@@ -200,7 +201,7 @@ function lower(g:Game,a:CompiledEvent,ctx:EventContext,body:EventBody,b:Binding=
       }
       case "pay":
         if(!b.cards?.length)throw Error("Unbound event price");
-        result.push(op[2]==="single"?{kind:"discard",actor:seat(op[1]),card:b.cards[0]}:cost(seat(op[1]),a.key,b.cards));
+        result.push(op[2]==="single"?atom.discard(seat(op[1]),b.cards[0]):cost(seat(op[1]),a.key,b.cards));
         break;
       case "distribute":
         result.push({kind:"distribute",title:a.key,actor,count:op[1],others:op[2]==="others",priority:op[3]});break;
@@ -364,7 +365,7 @@ export function distribute(g:Game,e:Extract<EventEffect,{kind:"distribute"}>){
   const [card,...rest]=ids;
   if(card==null)return;
   pick(g,actor,e.title+" · "+face(g,card),seats.map(target=>{
-    const steps:Effect[]=[{kind:"gain",actor:target,card}];
+    const steps:Effect[]=[atom.claim(target,card)];
     if(rest.length)steps.push({...e,ids:rest});
     else if(e.then)steps.push({kind:"eventStart",...e.then});
     return {label:publicName(g.players[target]),target,priority:target===actor?e.priority:0,steps};

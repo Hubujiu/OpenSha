@@ -1,3 +1,4 @@
+import {atom} from "./commands.ts";
 import type {Effect,Game,GameEvent,Option,Player} from "../model.ts";
 import type {DelayProgram,Reuse,Clear} from "../skill-dsl/delays.ts";
 import type {ReuseTicket} from "./delay-ledger.ts";
@@ -136,7 +137,7 @@ export function finishClear(g:Game,actor:number,seq:number){
   const count=rewardMiss(a,r.hits);
   if(count){
     announce(g,a,actor,a.after[3]);
-    g.stack.push({kind:"draw",actor,count,delayDraw:a.id});
+    g.stack.push(atom.draw(actor,count,["delay",a.id]));
   }
   return true;
 }

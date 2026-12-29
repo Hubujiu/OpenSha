@@ -1,3 +1,4 @@
+import {atom} from "../atomic/commands.ts";
 import type { CardId,Seat } from "../cards.ts";
 import type { Effect,Game,Judge,Option,Player } from "../model.ts";
 import { pick } from "../zones.ts";
@@ -96,7 +97,7 @@ function decide(g:Game,p:Player,skill:EnduranceDecision){
   if(g.enduranceUse)throw Error("Duplicate strategic decision");
   if(skill==="连破"){
     if(!pursue(g,p))throw Error("Uncredited extra turn");
-    g.stack.push({kind:"extraTurn",target:p.seat});
+    g.stack.push(atom.extraTurn(p.seat));
     announce(g,p.seat,skill);
   }else{
     if(!ready(p))throw Error("Unpaid endurance");
@@ -128,7 +129,7 @@ export function endurance(g:Game,e:Endurance){
     if(!has(p,name) || spent(p,name) || (p.endurance??0)<4)return;
     spendOnce(p,name);
     announce(g,actor,name);
-    g.stack.push({kind:"loseMaxHp",target:actor,amount:1});
+    g.stack.push(atom.loseMaxHp(actor,1));
     return;
   }
   if(e.name==="连破"){

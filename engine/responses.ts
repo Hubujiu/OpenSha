@@ -1,3 +1,4 @@
+import {atom} from "./atomic/commands.ts";
 import {recordSuit} from "./atomic/reactions.ts";
 import {turnBonus} from "./atomic/events.ts";
 import {observeCard} from "./atomic/fields.ts";
@@ -150,8 +151,7 @@ export function resolveReply(g: Game, q: Response, reply: Reply | null) {
         const bonus = !q.invasion && q.source===g.turn.seat?turnBonus(g.turn.flags,"duel"):0;
         const source=q.invasion && g.scenario.training ? dealer(g,q.source,q.card) : q.source;
         if(g.scenario.training && !q.invasion)wonClash(g,q.source,actor);
-        g.stack.push({ kind: "damage", source, target: actor, invasion:q.invasion, damage: 1 + bonus,
-          nature: "normal", spread: false, card: q.card });
+        g.stack.push(atom.damage(source,actor,1+bonus,"normal",false,["duel",q.card,q.invasion]));
       } else defended(g,q);
       break;
     case "counter": {

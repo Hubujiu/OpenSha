@@ -1,3 +1,4 @@
+import {atom} from "./commands.ts";
 import type {Game,Response,Reply,Attack,Option,Use,Player} from "../model.ts";
 import type {TransferPlan,TransferOp,TransferBranch} from "../skill-dsl/transfers.ts";
 import type {Flow,CaptureFacts,Allocation} from "../skill-dsl/transfer-book.ts";
@@ -77,7 +78,7 @@ function runGift(g:Game,s:GiftStep){
     cue(g,owner,a,b);
     if(owner!==target)g.stack.push({kind:"giftOffer",id,stage:"give",owner,target});
     const draw=find(b,"draw");
-    if(draw)g.stack.push({kind:"draw",actor:owner,count:draw[1]});
+    if(draw)g.stack.push(atom.draw(owner,draw[1]));
     return;
   }
   const {target}=s;

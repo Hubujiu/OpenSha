@@ -1,3 +1,4 @@
+import {atom} from "./commands.ts";
 import {inIdentityPool} from "../../content/identity-pool.ts";
 import {challengePrograms} from "../skill-dsl/installed.ts";
 import {challengeById,quota,instruction,prevention} from "../skill-dsl/challenge-book.ts";
@@ -161,7 +162,7 @@ export function runChallenge(g:Game,e:ChallengeStep){
       if(price[0]==="free")throw Error("Missing price");
       announce(g,a,actor,price[2]);g.turn.flags.push(mark);
       resolve(g,a,{actor,target,result:"paid"});
-      g.stack.push(price[0]==="hp"?{kind:"loseHp",target:actor,amount:price[1]}:discardOne(actor,e.card!));
+      g.stack.push(price[0]==="hp"?atom.loseHp(actor,price[1]):discardOne(actor,e.card!));
       return;
     }
     if(c.settle==="processing"){

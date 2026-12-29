@@ -1,3 +1,4 @@
+import {atom} from "../atomic/commands.ts";
 import {fieldQuota} from "../skill-dsl/field-book.ts";
 import { muted } from "../abilities/loadout.ts";
 import { cost } from "../abilities/payment.ts";
@@ -38,7 +39,7 @@ export function adapt(g:Game,p:Player,materials:readonly number[]) {
   if(g.scenario.contest!=="adaptive" || !p.hand.length || !p.hand.every(id=>materials.includes(id)) ||
     g.turn.flags.includes(flag))return;
   g.turn.flags.push(flag);
-  g.stack.push({kind:"draw",actor:p.seat,count:1},{kind:"logSkill",actor:p.seat,name:"应变"});
+  g.stack.push(atom.draw(p.seat,1),atom.announce(p.seat,"应变"));
 }
 export function attackBudget(g:Game) {
   const extra=g.contest && g.first===g.turn.seat?planFor(g.scenario.contest!).hostAttack:0;
@@ -97,12 +98,12 @@ export function contestPhase(g:Game,p:Player) {
       const amount=rule("fatigue",g.turn.round,c.lastDeployment,plan.quietRounds);
       if(amount) {
         log(g,actor,"久战 · "+amount);
-        g.stack.push({kind:"loseHp",target:actor,amount});
+        g.stack.push(atom.loseHp(actor,amount));
       }
     }
     if(c.bonus===1)for(const q of g.players) if(q.life==="alive")draw(g,q,1);
     if(g.scenario.contest==="siege" && g.turn.round>=15)
-      g.stack.push({kind:"loseHp",target:actor,amount:1});
+      g.stack.push(atom.loseHp(actor,1));
   }
 }
 
@@ -136,8 +137,8 @@ export function askSupport(g:Game,u:Use) {
   const actor=other.seat;
   const options:Option[]=other.hand.filter(id=>g.scenario.cards[id].name===face.name).map(card=>({
     label:face.name,card,priority:attack && u.target!==actor ? 2 : -1,
-    steps:[{kind:"logSkill",actor,name:"同契"},{kind:"discard",actor,card},
-      {kind:"commitPlay",use:attack?{...u,bonus:1}:u},...(!attack?[{kind:"draw" as const,actor:u.actor,count:2}]:[])]}));
+    steps:[atom.announce(actor,"同契"),atom.discard(actor,card),
+      {kind:"commitPlay",use:attack?{...u,bonus:1}:u},...(!attack?[atom.draw(u.actor,2)]:[])]}));
   if(!options.length)return false;
   pick(g,actor,"同契 · 弃"+face.name+(attack?"助攻增伤":"令同伴摸两张"),[
     ...options,{label:"放弃",steps:[{kind:"commitPlay",use:u}]}]);
@@ -272,8 +273,8 @@ export function contestEffect(g:Game,e:ContestEffect) {
       break;
     }
     case "support":{
-      const options:Option[]=[{label:"摸"+e.amount+"张牌",priority:1,steps:[{kind:"draw",actor,count:e.amount}]}];
-      if(e.recover && p.hp<p.maxHp) options.push({label:"回复一点体力",priority:p.hp<=1?3:0,steps:[{kind:"heal",actor,amount:1}]});
+      const options:Option[]=[{label:"摸"+e.amount+"张牌",priority:1,steps:[atom.draw(actor,e.amount)]}];
+      if(e.recover && p.hp<p.maxHp) options.push({label:"回复一点体力",priority:p.hp<=1?3:0,steps:[atom.heal(actor,1)]});
       pick(g,actor,"同伴阵亡",[...options,skip]);
       break;
     }
@@ -286,7 +287,7 @@ export function contestEffect(g:Game,e:ContestEffect) {
       } else {
         const options:Option[]=p.delays.map(({card,as})=>({
           label:as??g.scenario.cards[card].name,card,priority:1,
-          steps:[{kind:"logSkill",actor,name:"飞扬"},cost(actor,"飞扬",costs),{kind:"discard",actor,card}]}));
+          steps:[atom.announce(actor,"飞扬"),cost(actor,"飞扬",costs),atom.discard(actor,card)]}));
         pick(g,actor,"飞扬 · 弃置判定牌",[...options,skip]);
       }
       break;
@@ -350,7 +351,7 @@ export function contestEffect(g:Game,e:ContestEffect) {
     }
     case "supply":{
       const options:Option[]=p.hand.filter(id=>canGift(g,actor,id)).map(card=>({label:g.scenario.cards[card].name,card,priority:1,
-        steps:[{kind:"flag",name:"协力"},{kind:"logSkill",actor,name:"协力"},{kind:"gift",actor,target:e.target,cards:[card]}]}));
+        steps:[atom.flag("协力"),atom.announce(actor,"协力"),{kind:"gift",actor,target:e.target,cards:[card]}]}));
       pick(g,actor,"协力 · 交给"+nameOf(g,e.target),[...options,skip]);
       break;
     }

@@ -1,3 +1,4 @@
+import {atom} from "./commands.ts";
 import type {Effect,Game,Option,Player} from "../model.ts";
 import type {SetAction,SetProgram,RankUse} from "../skill-dsl/sets.ts";
 import {exchangeFor,physicalRank,priceSize,rankFor,rankRelation,searchNumber,seatFits,
@@ -178,7 +179,7 @@ export function accountRank(g:Game,s:RankState,seq:number,n:number|undefined){
   const result=rankRelation(a,s.previous,n);
   s.lastUseSeq=seq;s.previous=physicalRank(n)?n:undefined;
   if(result.draw||result.unlimited)announce(g,p.seat,a,a.cues[result.draw?(result.unlimited?2:1):0]);
-  if(result.draw)for(const op of a.body)if(op[0]==="divisor")g.stack.push({kind:"draw",actor:p.seat,count:op[2]});
+  if(result.draw)for(const op of a.body)if(op[0]==="divisor")g.stack.push(atom.draw(p.seat,op[2]));
   return result;
 }
 export function recordRank(g:Game,p:Player,costs:readonly number[]){

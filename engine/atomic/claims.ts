@@ -1,3 +1,4 @@
+import {atom} from "./commands.ts";
 import type {Game,Player,DamageEffect,Option} from "../model.ts";
 import type {ClaimProgram,Reclaim,Contrast,Redirect} from "../skill-dsl/claims.ts";
 import {reclaimFor,contrastFor,redirectFor,claimById,openingCounts,drawInterval,debitMeter,creditMeter,
@@ -164,7 +165,7 @@ function compareSuits(g:Game,a:Contrast,p:Player,e:ClaimStep){
     const ids=paymentCards(t.hand,suits,1<<e.suit),amount=comparePaid(a,e.paid.length,ids.length);
     g.stack.push(step(a,actor,{stage:"creditOffer"}));
     discardGroup(g,t,ids);announce(g,a,actor,e.stage,e.suit,amount?a.when[3]:"");
-    if(amount)g.stack.push({kind:"damage",source:actor,target:t.seat,damage:amount,nature:"normal",spread:false});
+    if(amount)g.stack.push(atom.damage(actor,t.seat,amount,"normal",false));
     return;
   }
   const meter=reclaimFor(p.general?.versionKey),value=creditMeter(a,n);

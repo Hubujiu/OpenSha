@@ -1,3 +1,4 @@
+import {atom} from "../atomic/commands.ts";
 import type { Seat,Nature } from "../cards.ts";
 import type { Game,Player,Option } from "../model.ts";
 import { has } from "./loadout.ts";
@@ -37,7 +38,7 @@ export function chain(g:Game,e:LinkedEffect){
       g.rotated=actor;
       announce(g,actor,e.name);
       g.stack.push({kind:"chain",actor,name:"变色",yin},
-        yin?{kind:"loseMaxHp",target:actor,amount:1}:loseOne(actor));
+        yin?atom.loseMaxHp(actor,1):loseOne(actor));
       break;
     }
     case "变色":{

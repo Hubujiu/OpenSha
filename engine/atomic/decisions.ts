@@ -1,3 +1,4 @@
+import {atom} from "./commands.ts";
 import type {Effect,Game,Option,Player} from "../model.ts";
 import {has} from "../abilities/loadout.ts";
 import {label,omit,owned} from "../abilities/jobs.ts";
@@ -62,8 +63,8 @@ export function settleCell(g:Game,w:PhaseWindow&{spent?:boolean},claims:number[]
   if(!cell||cell[0]!=="obtain"&&code!==undefined)return;
   const after:Effect[]=[],cue=branch(cell,owned(q).length);
   if(cell[0]==="damage"){
-    after.push({kind:"damage",source:cell[2]==="owner"?p.seat:null,target:cell[1]==="other"?target:p.seat,
-      nature:"normal",damage:cell[3],spread:false},{kind:"draw",actor:p.seat,count:cell[5]});
+    after.push(atom.damage(cell[2]==="owner"?p.seat:null,cell[1]==="other"?target:p.seat,
+      cell[3],"normal",false),atom.draw(p.seat,cell[5]));
   }else if(cell[0]==="obtain"){
     const options=sourceChoices(q);
     if(options.length){
