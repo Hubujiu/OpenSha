@@ -4,6 +4,8 @@
 
 名单由 [productHeroes](../standard/product-heroes.ts)、[基础注册表](../standard/hero-registry.ts)和[扩展注册表](../standard/hero-pilot.ts)共同定义。界、谋、SP、势等前缀属于精确版本名称；不能去掉前缀后将不同版本合并。`msgs-*` 是图鉴精确版别标识，现有武将采用仓库内规则实现。
 
+[P0 执行映射](p0/README.md)按版本列出每个初始与派生技能的实际执行顺序、读写、Effect 分支、源码和测试索引。实验桌与隔离试验另列。
+
 ## 玩家现在能做什么
 
 | 项目 | 当前行为 | 实现与检查 |

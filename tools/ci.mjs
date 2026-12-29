@@ -18,10 +18,12 @@ assert.deepEqual(plan(["style-review/masters/portraits/new.png",".agents/skills/
 assert.deepEqual(plan(["style-review/assets/paper/portrait.webp"]),["art"]);
 assert.deepEqual(plan(["style-review/assets/paper/life.webp"]),[]);
 assert.deepEqual(plan(["README.md"]),[]);
+assert.deepEqual(plan(["docs/p0/README.md"]),["code"]);
 assert.deepEqual(plan(["docs/consolidation/branches.json"]),["code"]);
 assert.deepEqual(plan(["docs/consolidation/remote-refs-at-start.json"]),["code"]);
 assert.deepEqual(plan(["docs/consolidation/branches.csv"]),["code"]);
 const cliTests=["replay-summary","voice-sheet","device-report"].map(name=>"tools/"+name+"/index.test.mjs").concat(
+  "tools/p0/index.test.mjs",
   "tools/branch-consolidation/index.test.mjs",
   "tools/hero-production-handoff/index.test.mjs",
   "tools/hero-production-handoff/discover.test.mjs");
@@ -60,8 +62,8 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     run(nsh,["test","--jobs","4","--junit",report],"headless");
     const xml=readFileSync(report,"utf8");
     assert.ok(xml.includes("<testcase")&&!/<(failure|error|skipped)\b/.test(xml),"Empty or incomplete tests");
-    const {cases}=await import("./skill-audit.mjs");
-    cases(xml);
+    // Includes the original exact-ID audit plus versioned and acquired keys.
+    run(node,["tools/p0/index.mjs","check","--junit",report,"--report",join(out,"p0.json")],"p0");
     run(node,["tools/ci/audio.mjs"],"audio");
     run(node,["--test",...cliTests],"cli-tests");
   }

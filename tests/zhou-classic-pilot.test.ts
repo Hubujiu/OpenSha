@@ -21,7 +21,7 @@ test("Classic Zhou Cang has exact separate binding and 33 previous versions reta
   expect(()=>pilotIdentity(5,"周仓")).toThrow();expect(()=>pilotIdentity(4,zhouClassic)).toThrow();expect(()=>pilotIdentity(5,zhouClassic,"{}")).toThrow();
   const wrong={...h,revision:0};expect(()=>newMatch({...cfg,identity:{...cfg.identity!,generals:[...cfg.identity!.generals.slice(0,-1),wrong]}},2)).toThrow();
 });
-test("Classic ZhongYong actual game transfers three dodges, pays follow-up Slash to recipient",async()=>{
+test("[sk-2971] Classic ZhongYong actual game transfers three dodges, pays follow-up Slash to recipient",async()=>{
   const r=(await runZhouHeadless(0,"gift")).summary;
   expect(r.moves).toBe(319);expect(r.offers).toBe(3);expect(r.gift).toBe(3);expect(r.follow).toBe(1);expect(r.self).toBe(0);expect(r.voice).toBe(3);
   expect(r.restoreOffer+r.restoreFollow).toBe(2);expect(r.stale).toBe(r.moves);expect(r.foreign).toBe(r.moves);

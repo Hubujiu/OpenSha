@@ -27,7 +27,7 @@ test("征荣 · 多目标仅计一次，不计自己或回合外，锁定选择�
   expect(honorTargets(own,[t,{...t,seat:4},{...t,alive:false},{...t,hand:[],equipment:[]}])).toEqual([1]);
   expect([0,1,2].map(i=>honorCard(own,t,i))).toEqual([1,2,null]);
 });
-test("鸿举 · 有阵亡且三荣才觉醒，等量不重复；清侧须已授权和合法场上牌",()=>{
+test("[sk-3122] [sk-3123] 鸿举 · 有阵亡且三荣才觉醒，等量不重复；清侧须已授权和合法场上牌",()=>{
   const ready={...own,phase:"prepare"},fields=[1,2,3],target={seat:2,alive:true,hand:[7],equipment:[8],delays:[9]};
   expect(awaken(ready,fields,1,false)).toBe(3);
   expect(awaken(ready,fields,0,false)).toBe(0);

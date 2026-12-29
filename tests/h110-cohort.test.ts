@@ -28,7 +28,7 @@ test("H110 cohort is opt-in, exact revision, not old names or other modes",()=>{
     expect(()=>newMatch({...table,identity:{...cfg,generals:[...cfg.generals.slice(0,-1),{...g,skills:[]}]}},2)).toThrow();
   }
 });
-test("Ma Dai true accepted five-seat replay, both judgments, passive riding and restore",async()=>{
+test("[sk-1539] [sk-1540] Ma Dai true accepted five-seat replay, both judgments, passive riding and restore",async()=>{
   const r=(await runCohortHeadless(maDai,2)).summary;
   expect(r.moves).toBe(117);expect(r.selected).toBe(1);expect(r.ambush).toBe(3);
   expect(r.heart).toBe(2);expect(r.nonHeart).toBe(1);expect(r.maxHpReplacement).toBe(1);
@@ -42,7 +42,7 @@ test("Ma Dai decline all real private offers, no judgment or false speech",async
   expect(r.skills).toBe(0);expect(r.voice).toBe(0);expect(r.heart+r.nonHeart).toBe(0);
   expect(r.intro).toBe(1);expect(r.resultVoice).toBe(1);
 });
-test("Wu Yi exact real replay, cumulative distance, extra targets, armor, receipt and save",async()=>{
+test("[sk-3346] Wu Yi exact real replay, cumulative distance, extra targets, armor, receipt and save",async()=>{
   const r=(await runCohortHeadless(wuYi,0)).summary;
   expect(r.moves).toBe(90);expect(r.selected).toBe(1);expect(r.skills).toBe(5);
   expect(r.extraTargets).toBe(2);expect(r.armorWindows).toBe(1);expect(r.duplicateTargets).toBe(2);

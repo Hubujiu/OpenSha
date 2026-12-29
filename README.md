@@ -6,7 +6,7 @@
 
 当前开发围绕这个可玩闭环。Noname 迁移方向已取消，相关工具、实验和工作流已从当前源码树移除。已有独立武将规则、微内核、AI 和 Lean 校验继续保留。
 
-[项目完整现状](docs/mvp-status.md) · [79 个武将版本与接入边界](docs/mvp-heroes.md) · [当前决策](docs/consolidation/decisions.md) · [项目交接](HANDOFF.md) · [历史恢复](docs/consolidation/README.md)
+[项目完整现状](docs/mvp-status.md) · [79 个武将版本与接入边界](docs/mvp-heroes.md) · [P0 全技能与 Effect 执行映射](docs/p0/README.md) · [当前决策](docs/consolidation/decisions.md) · [项目交接](HANDOFF.md) · [历史恢复](docs/consolidation/README.md)
 
 ## 先玩起来
 

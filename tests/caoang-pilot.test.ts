@@ -18,7 +18,7 @@ test("Cao Ang exact version and all prior 32 registrations stay available",async
   expect(h).toMatchObject({versionKey:caoAng,revision:38931,name:"曹昂",hp:4,skills:[caoAng+"/sk-3440"]});
   const wrong={...h,revision:0};expect(()=>newMatch({...cfg,identity:{...cfg.identity!,generals:[...cfg.identity!.generals.slice(0,-1),wrong]}},2)).toThrow();
 });
-test("Cao Ang: true identity draw, physical gifts, recipient uses equipment, private restores and voice",async()=>{
+test("[sk-3440] Cao Ang: true identity draw, physical gifts, recipient uses equipment, private restores and voice",async()=>{
   const r=(await runAngHeadless(0,"accept")).summary;
   expect(r.moves).toBe(304);expect(r.accept).toBe(14);expect(r.selfDraw).toBe(6);expect(r.otherDraw).toBe(8);
   expect(r.gift).toBe(8);expect(r.gearGift).toBe(2);expect(r.plainGift).toBe(6);expect(r.equipUse).toBe(2);

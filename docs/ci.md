@@ -10,7 +10,8 @@
 | 回放摘要、配音清单、实机报告 | `code` 包含三套离线工具测试 |
 | 透明留白与[立绘对照册](../tools/art/atlas/README.md) | `art` 包含留白、双图输入和版本记录测试 |
 | 引擎、规则、牌表、扩展包、形式化源码 | `code` 与 `proof` |
-| 仅说明文档 | 只分析改动范围 |
+| [P0 执行映射](p0/README.md)、生成文档或检查器 | `code` 展开实际类型和注册表，核对双向索引、源码位置和已通过用例 |
+| 仅普通说明文档 | 只分析改动范围 |
 | 画风检查器 | `art` 检查全部已登记立绘 |
 | CI 调度、手动全量运行 | 全部三项 |
 
@@ -43,12 +44,15 @@ Windows 打包显式将 `NSH_RUNTIME` 指向已安装 NSH 0.9.0 的 `runtime/`�
 ```powershell
 pnpm --dir tools/art install --frozen-lockfile --ignore-scripts
 node tools/ci.mjs art
+npm ci --prefix tools/p0 --ignore-scripts --no-audit --no-fund
 node tools/ci.mjs code
 node tools/ci.mjs proof
 node tools/ci.mjs
 ```
 
 最后一行执行全部检查。规则任务运行 [verify.mjs](../tools/verify.mjs)，构建 Lean、审计定理依赖、重新导出并比对生成文件、检验宿主执行和故意篡改的回放。证明的结论和假设见 [formal/README.md](../formal/README.md)。自动检查不会证明所有未来内容都无缺陷。
+
+映射检查仅依赖本地仓库和锁定的 TypeScript 开发依赖。完整可查询数据与本轮通过的测试名保存在 `.nsh/ci/reports/p0.json`，随 `opensha-review` 上传。变更规则后应先核对执行描述，再运行 `node tools/p0/index.mjs write` 更新索引。
 
 命令行工具的测试日志在 `.nsh/ci/reports/cli-tests.log`，图像工具的测试日志在 `.nsh/ci/reports/art-tests.log`。也可单独运行以下命令。
 

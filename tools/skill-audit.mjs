@@ -15,10 +15,10 @@ const ids = {
 };
 // Learned abilities can share a title with an initial ability but use
 // different local rules. Acquired-only abilities are checked separately.
-const learned={rejizhi:"集智",reguanxing:"观星",reyingzi:"英姿",rejijiang:"激将"};
-const derived={jilue:"极略",chanyuan:"缠怨",drlt_huairou:"怀柔",jixi:"急袭",qingce:"清侧"};
+export const learned={rejizhi:"集智",reguanxing:"观星",reyingzi:"英姿",rejijiang:"激将"};
+export const derived={jilue:"极略",chanyuan:"缠怨",drlt_huairou:"怀柔",jixi:"急袭",qingce:"清侧"};
 export const mapped=new Map(Object.entries({...ids,...bindings,...learned}));
-export function cases(xml) {
+export function cases(xml,verbose=true) {
   assert.ok(xml.includes("<testcase")&&!/<(failure|error|skipped)\b/.test(xml),"Expected a passing suite");
   const tests=Array.from(xml.matchAll(/<testcase classname="([^"]+)" name="([^"]+)"/g),m=>[m[1],m[2]]);
   const skills=new Set([...actors.flatMap(h=>h.skills),...Object.values(derived)]);
@@ -30,6 +30,6 @@ export function cases(xml) {
     assert.ok(hits.length,"No directed passing test for "+id+" ("+skill+")");
     evidence.set(id,hits);
   }
-  console.log("Checked exact test IDs for "+mapped.size+" initial skill keys and "+Object.keys(derived).length+" acquired-only keys.");
+  if(verbose)console.log("Checked exact test IDs for "+mapped.size+" initial skill keys and "+Object.keys(derived).length+" acquired-only keys.");
   return evidence;
 }

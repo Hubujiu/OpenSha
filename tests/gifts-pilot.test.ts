@@ -32,7 +32,7 @@ test("3986 抚蛮 · private Slash then distinct recipient, silent cancellation"
   expect(u.state.h109c).toBe(undefined);
 });
 
-test("2762 巨贾 · lord cap 4, 资援 private sum 13 and heal only injured recipient",()=>{
+test("[sk-2773] 2762 巨贾 · lord cap 4, 资援 private sum 13 and heal only injured recipient",()=>{
   const key="msgs-2762-classic";
   let m=offer(key,5);
   expect(m.state.players[0].hand.length).toBe(10);
