@@ -32,9 +32,41 @@ separate configurations. TLC must produce the specific `CurrentRevision` and
 This abstraction assumes atomic persistence. It leaves disk failures, transport
 and the effects of individual weapons or skills outside its scope.
 `tools/verify-unified-dsl.mjs` also checks response rejection, rollback,
-physical transfers and cold recovery against the host. The runtime trace
-checks below use their own bounded decision relation. The finite searches,
+physical transfers and cold recovery against the host. The finite searches,
 runtime observations and Lean theorems provide separate evidence.
+
+## Running real rule bus labels through UnifiedScheduler
+
+`tools/runtime-bus.mjs` compiles v2 programs and activates them in a five-seat
+identity match. A rule asks twice. Its first yes commits a mark and one
+draw. Between questions it emits a signal. The nested variant adds a child
+listener on a different seat that asks twice and emits the same signal.
+The active child cannot enter again. The capture runs all four binary
+answer sequences without a child and all sixteen with a child.
+
+`RuntimeBus.tla` extends `UnifiedScheduler` and executes its original
+`Issue`, `Reply`, `Reject`, `Pay`, `Nest`, `NoChild`, `Return`, `Crash`
+and `Recover` actions. It reads the issued commands and the reducer's
+answer, execution, opening, entry and return labels. At decision boundaries
+it compares the actual parked stack, top owner and ordered payment keys.
+A queued alternative remains outside the save while the host reconstructs
+the entire match from the committed prefix. The old command meets another
+prompt with the same owner and menu, and the revision must invalidate it.
+
+Host revisions count external actions. The abstract revision also advances
+during automatic work. Each issue binds the recorded stamp, relative to the
+root prompt, to the count of accepted model answers. The abstract request
+retains the corresponding internal revision. The capture checks concrete draw
+transfers and collapses a mark and its draw into one payment. The model's
+two abstract card positions stay internal. The replay does not compare them
+to the identity deck. Crash and recovery exercise a save round trip without
+simulating a torn disk write.
+
+The runner checks every label and rejects mutations to the observed stack,
+payment, eligibility and replies. Removing the revision check must make the
+real stale rejection impossible. Removing active-key exclusion must admit
+the deliberately injected self-entry. The projected label stream is saved
+to `.nsh/ci/reports/unified/tlc/runtime-bus.json`.
 
 ## Private material selection and interrupted payments
 
@@ -69,8 +101,8 @@ to a set of allowed next decisions. It contains no seed or recorded trace.
 `TurnWindows.tla` explores it independently and `RuntimeWindows.tla` checks
 observed `trySubmit` attempts against the same relation with all guards on.
 
-The search covers five seats, one competing packet, one turn transition, one optional debit at
-judgement, two outstanding offer serials and up to two market recipients.
+The search covers five seats, one competing packet, one turn transition,
+one optional debit at judgement, two outstanding offer serials and up to two market recipients.
 It begins at an optional debit, a restricted play phase, or a pending offer
 interrupted by a counter or rescue. A miss can settle immediately. Damage
 can suspend the parent across a new trigger, a replacement judgement and a
@@ -86,8 +118,8 @@ settles or expires, and every nested offer returns under weak fairness of
 valid progress. A second client may queue an alternative response at any
 decision. It may win, arrive during an interruption or compete with a
 resumed offer. Every packet must be delivered. Finishing a scope can
-transfer control back to play or
-ordinary judgement. It need not terminate the match. Separate runs disable
+transfer control back to play or ordinary judgement. It need not terminate
+the match. Separate runs disable
 the seat, revision, quota, stack-top, restriction and expiry guards in turn.
 Each must violate its specified invariant. Two more runs with all guards
 enabled require a late response after terminal expiry and a stale proposal
@@ -122,8 +154,8 @@ competing proposals. The latter retain the revision of the original menu.
 Rejections must retain the entire state, match identity and save bytes.
 Two collisions at the closing and rescue windows preserve the actor and
 every choice field. Submitting the old command fails. Changing only its
-revision on a separate branch succeeds. TLC checks both branches, the projected
-no-op, the accepted successor and the link to the full match. Deliberately
+revision on a separate branch succeeds. TLC checks both branches, the
+projected no-op, accepted successor and link to the full match. Deliberately
 corrupted observations must fail the same relation. The replay cursor never
 uses acceptance as a guard, and the runner checks that TLC visited every
 recorded index.
