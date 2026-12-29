@@ -26,7 +26,7 @@ const dimensions = {
     ['dying', /濒死/], ['death', /死亡|阵亡|杀死/],
     ['judgement', /判定(?!区|阶段)/], ['pindian', /拼点/],
     ['cardsMoved', /失去.{0,20}牌|获得.{0,20}牌|进入弃牌堆|移出游戏|弃置/],
-    ['skillChange', /获得.{0,20}技能|失去.{0,20}技能|觉醒技|使命技/],
+    ['skillChange', /获得(?![“「][^”」]{1,16}[”」]标记).{0,20}技能|失去.{0,20}技能|觉醒技|使命技/],
     ['continuous', /(?<!非)锁定技|距离|上限|始终|恒为|视为拥有|不计入/],
   ],
   condition: [
@@ -61,7 +61,7 @@ const dimensions = {
     ['reveal', /展示|亮出|明置/], ['move', /置于|置入|放置|扣置|移至|移动/],
     ['loseHp', /失去.{0,8}体力(?!上限)/], ['loseCap', /减.{0,8}体力上限|失去.{0,8}体力上限/],
     ['mark', /移去|消耗|减少.{0,6}标记/], ['phase', /跳过|放弃.{0,8}摸牌|少摸|结束此阶段/],
-    ['card', /将.{0,18}当|以.{0,20}牌|使用一张|打出一张/],
+    ['card', /将.{0,18}当|(?<!可)以.{0,20}牌|使用一张|打出一张/],
     ['turnOver', /翻面|横置/], ['slot', /废除|封印/],
   ],
   state: [
@@ -109,6 +109,23 @@ export function candidates(description,types){
     if(witnesses.length)terms.push({scope,key,witnesses});
   }
   return {clauses,terms};
+}
+
+// Before the payment detector distinguished 可以 from 以…为代价, it offered
+// a broader card-cost term. Recreate only that exact prior request for lookup.
+// Other terms, including any newly added operations, remain part of the hash.
+export function priorPayment(row){
+  const witnesses=row.clauses.flatMap((text,i)=>/将.{0,18}当|以.{0,20}牌|使用一张|打出一张/.test(text)?[i]:[]);
+  if(!witnesses.length)return;
+  const card=t=>t.scope==='cost'&&t.key==='card';
+  const prev=row.terms.find(card);
+  if(prev&&JSON.stringify(prev.witnesses)===JSON.stringify(witnesses))return;
+  const terms=row.terms.filter(t=>!card(t));
+  const order=Object.keys(vocabulary);
+  const i=terms.findIndex(t=>order.indexOf(t.scope)>order.indexOf('cost')||
+    t.scope==='cost'&&vocabulary.cost.indexOf(t.key)>vocabulary.cost.indexOf('card'));
+  terms.splice(i===-1?terms.length:i,0,{scope:'cost',key:'card',witnesses});
+  return {...row,terms};
 }
 
 // Only positions and vocabulary IDs cross the public boundary. The index

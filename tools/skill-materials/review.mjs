@@ -1,6 +1,6 @@
 import {closeSync,existsSync,mkdirSync,openSync,readFileSync,readdirSync,renameSync,unlinkSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
-import {auditFlags,fingerprint,projected,validateDecision,unavailable} from './evidence.mjs';
+import {priorPayment,auditFlags,fingerprint,projected,validateDecision,unavailable} from './evidence.mjs';
 
 export const model='gpt-4.1-mini-2025-04-14';
 const instructions=[
@@ -158,6 +158,28 @@ export async function review(rows,options){
         else if(batch.state!=='rejected')blocked.add(k);
       }
     }
+    // Reuse a validated answer only if every selected term still has its
+    // original clause witnesses. Never drop or reinterpret a provider choice.
+    const previous=new Map();
+    for(const [k,row] of byKey){
+      if(approved.has(k)||blocked.has(k)||invalid.has(k))continue;
+      const old=priorPayment(row);
+      if(old)for(const v of [policy,pilotPolicy])previous.set(cacheKey(old,v),{k,old,row});
+    }
+    let reusedPayments=0;
+    for(const batch of batches){
+      if(batch.state!=='valid'||![policy,pilotPolicy].includes(batch.policy))continue;
+      for(const [i,hash] of batch.keys.entries()){
+        const hit=previous.get(hash);
+        if(!hit||approved.has(hit.k)||!batch.answers[i]||cacheKey(hit.old,batch.policy)!==hash)continue;
+        const {k,old,row}=hit,answer=validateDecision(old,batch.answers[i]);
+        const use=answer.use.map(n=>row.terms.findIndex(term=>JSON.stringify(term)===JSON.stringify(old.terms[n])));
+        if(use.includes(-1))continue;
+        approved.set(k,validateDecision(row,{use,flags:answer.flags}));
+        policies.add(batch.policy);
+        reusedPayments++;
+      }
+    }
     const pending=()=>[...byKey.keys()].filter(k=>!approved.has(k)&&!blocked.has(k)&&!invalid.has(k));
     const run=async(keys,repair=false)=>{
       const source=keys.map(k=>byKey.get(k));
@@ -225,7 +247,7 @@ export async function review(rows,options){
       if(approved.has(k))analyzed.push(projected(row,approved.get(k)));
       else missing.push({id:row.skill.id,reason:blocked.has(k)?'uncertain':invalid.has(k)?'invalid':'pending'});
     }
-    return {policy,policies:[...policies].sort(),model,requests,chargedMicros:charged,stopped,uniqueInputs:byKey.size,
+    return {policy,policies:[...policies].sort(),model,requests,reusedPayments,chargedMicros:charged,stopped,uniqueInputs:byKey.size,
       analyzed,missing,admission:'material-only',reviewStatus:'unreviewed'};
   }finally{unlinkSync(latch);}
 }

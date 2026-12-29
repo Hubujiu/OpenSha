@@ -258,3 +258,29 @@ test('non-locked skill suspension and missing physical materials stay distinct f
     assert(mixed.includes(k),k);
   assert(!labels('有对应实体牌时生效。').includes('condition.noMaterial'));
 });
+
+test('the payment correction reuses only exact clauses whose selected terms all survive',async t=>{
+  const {priorPayment}=await import('./evidence.mjs');
+  const row=input(1,'你可以摸两张牌。'),old=priorPayment(row);
+  assert(old.terms.some(t=>t.scope==='cost'&&t.key==='card'));
+  assert(!row.terms.some(t=>t.scope==='cost'&&t.key==='card'));
+  const work=dir(t);
+  const result=await review([old],{work,send:true,transport:async body=>{
+    const response=mock(body);
+    const key=old.terms.findIndex(t=>t.scope==='cost'&&t.key==='card');
+    response.result.rows[0].use=response.result.rows[0].use.filter(n=>n!==key);
+    return response;
+  }});
+  const reused=await review([row],{work,send:true,transport:()=>{throw Error('Unexpected duplicate request');}});
+  assert.equal(reused.reusedPayments,1);
+  assert.equal(reused.requests,0);
+  assert.deepEqual(reused.analyzed,result.analyzed);
+  assert.equal(reused.chargedMicros,result.chargedMicros);
+  const changed=input(2,'你可以摸三张牌。');
+  assert.equal((await review([changed],{work})).missing[0].reason,'pending');
+  const different=dir(t);
+  await review([old],{work:different,send:true,transport:mock});
+  const stale=await review([row],{work:different});
+  assert.equal(stale.reusedPayments,0);
+  assert.equal(stale.missing[0].reason,'pending');
+});

@@ -25,7 +25,7 @@ export const capabilityPatterns = [
   ['health.recover', /回复.{0,12}体力|恢复.{0,12}体力/],
   ['health.max', /体力上限/],
   ['mark.write', /标记|移去.{0,10}[“「]|获得.{0,10}[“「]/],
-  ['skill.acquire', /获得.{0,40}(技能|技)|获得[“「]/],
+  ['skill.acquire', /获得(?![“「][^”」]{1,16}[”」]标记)(?:.{0,40}(技能|技)|[“「])/],
   ['skill.disable', /失去.{0,40}技能|技能失效|非锁定技.{0,10}(?:无效|失效)/],
   ['rule.modify', /不能|不计入|无距离限制|无次数限制|无视/],
   ['usage.limit', /限.{0,5}次|限定技|次数/],
@@ -50,6 +50,9 @@ export const capabilityPatterns = [
   ['zone.disableJudgement', /(?:废除|封印)[^。，；]{0,14}判定区/],
   ['zone.disableEquipment', /(?:废除|封印)[^。，；]{0,14}装备区/],
   ['card.blockHand', /(?:不能|无法|不可)(?:使用或打出|使用和打出|使用、打出|使用|打出)(?:其|的)?手牌/],
+  ['rule.ignoreArmor', /无视(?:其|目标角色的?|对方的?|其他角色的?)?防具/],
+  ['rule.unlimitedDistance', /(?:使用|打出)[^。，；]{0,24}(?:无|没有|不受)距离限制/],
+  ['usage.increase', /次数上限(?:增加|[+＋])(?:[0-9一二三四五六七八九十Xx]+|等于)/],
   ['rule.unlimitedTarget', /(?:对其|对该角色|对这些角色)[^。，；]{0,12}(?:无|没有)(?:距离[与和、或]次数|次数[与和、或]距离)限制/],
   ['equipment.slot', /装备栏|装备区.{0,8}废除|废除.{0,8}装备区/],
   ['card.remove', /移出游戏|移出本局游戏/],
@@ -82,6 +85,15 @@ export const capabilityPatterns = [
   ['phase.skipOverlap', /跳过的阶段.{0,8}(?:重叠|重复)/],
   ['choice.optionSubset', /选择任意(?:个|项|数量的)选项/],
   ['response.forbid', /(?:不能|不可|无法|不得)(?:被)?(?:其他角色)?响应/],
+  ['card.gainDamage', /获得(?:造成|对[^，。；]{0,8}造成)(?:此|本次|该)伤害的牌/],
+  ['card.takeEach', /获得每名其他角色区域[内里中]的一张牌/],
+  ['usage.firstCard', /每回合(?:你)?使用的第一张牌/],
+  ['card.discardSuit', /弃置与[^。；，]{1,10}花色相同的所有牌/],
+  ['card.drawTo', /(?:手牌|手牌数)摸至|将手牌补至/],
+  ['card.discardMinimum', /弃置至少[^，。；]{1,8}张(?:手)?牌/],
+  ['card.attachNamed', /置于[^，。；]{1,12}武将牌上[^。；]{0,25}称为/],
+  ['card.drawEqual', /摸等量的?牌/],
+  ['card.keepAndDiscard', /选择[^。；]{1,23}牌，然后弃置其余的?牌/],
   ['faction.change', /势力.{0,8}(改为|变更)|改变势力|变更势力/],
 ];
 
@@ -272,6 +284,8 @@ export function verifyHistorySlots(records) {
 // Reviewed edits only repair structural delimiters and field names.
 // Never infer missing rules or carry an exception to a new revision.
 export function skillRepair(source) {
+  if (source.pageId === 14804 && source.revisionId === 38528 && source.title === '雄争')
+    return 'identity-label';
   if (source.pageId === 1895 && source.revisionId === 38820 && source.title === '奇谋')
     return 'lowercase-solo';
   if (source.pageId === 13012 && source.revisionId === 38827 && source.title === '妙语')
@@ -290,6 +304,15 @@ export function skillRepair(source) {
 
 function reviewedSkill(page, source) {
   const raw = wikiText(page), repair = skillRepair(source);
+  if (repair === 'identity-label') {
+    const rows=templates(raw).filter(x=>x.name==='技能/武将');
+    const a=rows[0]?.args;
+    if(rows.length!==1||a['所属武将']!=='马腾'||a['技能名']!=='雄争'||a['技能序号']!=='2'||
+      a['历史版本']||a['技能版本']!=='身份'||!a['经典技能描述']?.trim()||
+      Object.keys(a).filter(k=>k.endsWith('技能描述')).length!==1||
+      !raw.includes('|技能版本=身份\n'))throw Error('Unreviewed identity mode label');
+    return {text:raw.replace('|技能版本=身份\n','|技能版本=经典\n'),repair,declaredVersion:'身份'};
+  }
   if (repair === 'lowercase-solo') {
     const rows=templates(raw).filter(t=>t.name==='技能/武将').map(t=>t.args);
     if(rows.length!==1||rows[0]['所属武将']!=='界魏延'||rows[0]['技能名']!=='奇谋'||

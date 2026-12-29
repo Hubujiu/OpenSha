@@ -57,8 +57,11 @@ export async function verifySnapshot(directory, {requireComplete = false, requir
         !['爆料版','I版'].includes(skill.historical)||skill.name!=='安弱':skill.name!=='妙语')))throw Error('Invalid paired history');
     if(skill.repair==='lowercase-solo'&&(skill.name!=='奇谋'||skill.generalName!=='界魏延'||
       !['经典','1V1'].includes(skill.version)||skill.historical))throw Error('Invalid solo mode');
+    if(skill.repair==='identity-label'&&(skill.name!=='雄争'||skill.generalName!=='马腾'||
+      owner.source.pageId!==1292||skill.ordinal!=='2'||skill.historical||skill.version!=='经典'))
+      throw Error('Invalid identity mode label');
     const solo=skill.repair==='lowercase-solo'&&skill.version==='1V1';
-    const declared=solo?'1v1':skill.repair==='paired-history-in-mode'?skill.historical:skill.historical ? undefined : {'owner-in-mode':'嵇康','history-in-mode':'测试服原版'}[skill.repair];
+    const declared=solo?'1v1':skill.repair==='paired-history-in-mode'?skill.historical:skill.historical ? undefined : {'identity-label':'身份','owner-in-mode':'嵇康','history-in-mode':'测试服原版'}[skill.repair];
     if (skill.declaredVersion !== declared || declared && !solo && skill.version !== '经典') throw Error('Invalid source mode correction');
     if (skill.id !== skillIdentity(skill.source.pageId, generals.get(skill.generalId).source.pageId, skill.version, skill.historical, skill.templateIndex) ||
         skill.historical !== undefined && (typeof skill.historical !== 'string' || !skill.historical.trim()) ||

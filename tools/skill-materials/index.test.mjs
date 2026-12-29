@@ -1,3 +1,4 @@
+import {candidates as materialTerms} from "./evidence.mjs";
 import {ownerLink,checkLinkedRules} from "./links.mjs";
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -482,4 +483,48 @@ test('discarding a zone, blocking hand cards and lifting both limits require dif
   assert(!tags('判定阶段开始时，移动判定区内的牌').includes('judgement.resolve'));
   assert(tags('若判定区为空，你进行一次判定。').includes('judgement.resolve'));
   assert(!tags('封印装备栏，若你的判定区为空则摸一张牌').includes('zone.disableJudgement'));
+});
+
+test('identity label retains a single explicit classic field on the reviewed revision only',()=>{
+  const generals=new Map([['马腾',{...parseGeneral(general),name:'马腾'}]]);
+  const make=(revision,add='')=>{
+    const s=page(14804,'雄争','{{技能/武将\n|技能序号=2\n|技能名=雄争\n|所属武将=马腾\n|技能版本=身份\n|经典技能描述=摸一张牌。\n'+add+'}}');
+    s.revisions[0].revid=revision;
+    return s;
+  };
+  const rows=parseSkills(make(38528),generals);
+  assert.equal(rows.length,1);
+  assert.equal(rows[0].version,'经典');
+  assert.equal(rows[0].declaredVersion,'身份');
+  assert.throws(()=>parseSkills(make(38529),generals),/Missing 身份/);
+  assert.throws(()=>parseSkills(make(38528,'|身份技能描述=摸两张牌。\n'),generals),/Unreviewed/);
+});
+
+test('an attack bonus distinguishes extra uses, distance relief and armor bypass from payments',()=>{
+  const tags=text=>mechanismRequirements(text).capabilityTags;
+  const bonuses=tags('使用【杀】的次数上限+1、使用【杀】无距离限制且无视防具牌。');
+  assert(bonuses.includes('rule.ignoreArmor')&&bonuses.includes('rule.unlimitedDistance')&&bonuses.includes('usage.increase'));
+  assert(!tags('使用一张防具牌').includes('rule.ignoreArmor'));
+  assert(!tags('无视其防具，距离减一').includes('rule.unlimitedDistance'));
+  assert(!tags('次数上限-1').includes('usage.increase'));
+  const mark='你可以摸两张牌且本阶段获得“威”标记，然后此技能失效。';
+  assert(!tags(mark).includes('skill.acquire'));
+  assert(tags(mark).includes('skill.disable')&&tags(mark).includes('mark.write'));
+  assert(tags('获得“甲”技能').includes('skill.acquire'));
+  assert(!materialTerms(mark,[]).terms.some(x=>x.scope==='cost'&&x.key==='card'));
+  assert(materialTerms('以一张手牌为代价。',[]).terms.some(x=>x.scope==='cost'&&x.key==='card'));
+});
+
+test('payment, retained cards and post-damage recovery retain distinct source references',()=>{
+  const cases=[
+    ['获得造成此伤害的牌','card.gainDamage'],['获得每名其他角色区域里的一张牌','card.takeEach'],
+    ['你每回合使用的第一张牌不可被响应','usage.firstCard'],['弃置与此牌花色相同的所有牌','card.discardSuit'],
+    ['手牌摸至X张','card.drawTo'],['弃置至少X+1张手牌','card.discardMinimum'],
+    ['置于其他角色的武将牌上，称为“甲”','card.attachNamed'],['摸等量的牌','card.drawEqual'],
+    ['选择一张手牌和一张装备区里的牌，然后弃置其余的牌','card.keepAndDiscard'],
+  ];
+  for(const [text,tag] of cases){
+    assert(mechanismRequirements(text).capabilityTags.includes(tag),tag);
+    assert(!mechanismRequirements('获得一张手牌后，可以使用一张牌。').capabilityTags.includes(tag),tag);
+  }
 });
