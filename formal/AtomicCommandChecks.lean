@@ -1,6 +1,7 @@
 import OpenSha.AtomicTransfers
 import OpenSha.AtomicMaterials
 import OpenSha.AtomicPiles
+import OpenSha.AtomicSamples
 import OpenSha.AtomicStatus
 import Lean
 
@@ -32,6 +33,12 @@ run_cmd do
       `OpenSha.AtomicPiles.placed_iff, `OpenSha.AtomicPiles.no_market,
       `OpenSha.AtomicPiles.stale_use, `OpenSha.AtomicPiles.no_repeat,
       `OpenSha.AtomicPiles.placed_piles, `OpenSha.AtomicPiles.placed_route,
+      `OpenSha.AtomicSamples.no_candidate, `OpenSha.AtomicSamples.draw_index,
+      `OpenSha.AtomicSamples.blind_singleton, `OpenSha.AtomicSamples.expired,
+      `OpenSha.AtomicSamples.hand_only, `OpenSha.AtomicSamples.owned_source,
+      `OpenSha.AtomicSamples.gain_permitted, `OpenSha.AtomicSamples.discard_payable,
+      `OpenSha.AtomicSamples.public_singleton, `OpenSha.AtomicSamples.priority_private,
+      `OpenSha.AtomicSamples.no_hidden_id, `OpenSha.AtomicSamples.deferred_exact,
       `OpenSha.AtomicStatus.distinct_codes, `OpenSha.AtomicStatus.submit_iff,
       `OpenSha.AtomicStatus.step_refines, `OpenSha.AtomicStatus.release_once,
       `OpenSha.AtomicStatus.expired, `OpenSha.AtomicStatus.paid_source,
@@ -42,7 +49,7 @@ run_cmd do
       throwError "Missing atomic theorem {required}"
   for (name, info) in env.constants do
     if info.isTheorem && ((`OpenSha.AtomicCommands).isPrefixOf name ||
-        (`OpenSha.AtomicPiles).isPrefixOf name || (`OpenSha.AtomicMaterials).isPrefixOf name ||
+        (`OpenSha.AtomicSamples).isPrefixOf name || (`OpenSha.AtomicPiles).isPrefixOf name || (`OpenSha.AtomicMaterials).isPrefixOf name ||
         (`OpenSha.AtomicTransfers).isPrefixOf name || (`OpenSha.AtomicStatus).isPrefixOf name) then
       for ax in ← collectAxioms name do
         unless #[`propext, `Classical.choice, `Quot.sound].contains ax do
@@ -82,6 +89,15 @@ def inventory (s : OpenSha.AtomicPiles.Supply) (r : OpenSha.AtomicPiles.Receipt)
 
 def check (json : Json) : Except String Json := do
   let domain := (json.getObjValAs? String "domain").toOption
+  if domain = some "sample" || domain = some "sampleArea" then
+    let s ← json.getObjValAs? OpenSha.AtomicSamples.Scope "scope"
+    unless s.board.life.size ≤ 10 ∧ OpenSha.AtomicSamples.Valid s do
+      throw "Unbacked sample scope"
+    if domain = some "sample" then
+      let q ← json.getObjValAs? OpenSha.AtomicSamples.Sample "query"
+      return toJson (OpenSha.AtomicSamples.sample s q)
+    let area ← json.getObjValAs? OpenSha.AtomicSamples.Area "query"
+    return toJson (OpenSha.AtomicSamples.priority s area)
   if domain = some "search" || domain = some "placement" then
     let s ← json.getObjValAs? OpenSha.AtomicPiles.Supply "supply"
     if s.board.life.size > 10 then throw "Too many seats"

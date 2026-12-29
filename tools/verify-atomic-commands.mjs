@@ -7,7 +7,9 @@ import {unifiedIdentity} from "../standard/unified-identity.ts";
 import {act,createGame} from "../engine/game.ts";
 import {statusChange} from "../engine/status.ts";
 import {resolveEffect} from "../engine/effects.ts";
-import {readPack} from "../engine/ruleset/pack.ts";
+import {sampleCard,hasArea,sampleArea} from "../engine/atomic/sampling.ts";
+import {listens} from "../engine/ruleset/core.ts";
+import {definePack,readPack} from "../engine/ruleset/pack.ts";
 import {atom} from "../engine/atomic/commands.ts";
 import {checkState} from "../engine/invariants.ts";
 import {locations} from "../engine/ledger.ts";
@@ -25,6 +27,7 @@ import {claimProcessing,discardOwned,recoverDiscard} from "../engine/atomic/appl
 
 const checks=[],cases=new Map();
 const stats={commit:0,expired:0,invalid:0,transfers:0,decisions:0,gift:0,take:0,blind:0,blocked:0,
+  samples:0,sampleAreas:0,sampleRolls:0,sampleDeferred:0,sampleMatches:0,
   pileSearches:0,pilePlacements:0,pileCommitted:0,pileNoops:0,pileRejected:0,pileMoves:0,pileMatches:0,
   materialOrders:0,materialPaid:0,materialRejected:0,materialMoves:0,materialMatches:0,
   statusTraces:0,statusApplied:0,statusRejected:0,counterexamples:0};
@@ -409,6 +412,87 @@ for(const n of [1,2,5,7]){
   probe("lateUse",placement([...cards,stale],[],true));
 }
 
+// Give the independent sampler the pre-state, the ordered zones, and the
+// policy specified by the fixture. Derive masks from the rules' literals,
+// never from the host candidates or the selected record.
+const sampleAreas={handFirst:"手牌区",gearFirst:"装备区",delayFirst:"判定区"};
+const sampleKinds=["sampleHand","blindHand","sampleOwned","obtainable","discardRandom",...Object.keys(sampleAreas)];
+function observeSample(g,owner,actor,query,label,policy="open"){
+  const p=g.players[owner],held=p.hand.slice(),gear=Object.values(p.equipment),delays=p.delays.map(d=>d.card);
+  let allowHand=true,barred=[],protectedCards=[];
+  if(policy==="open"){
+    assert.equal(listens(g.rules.rules,"@canGain"),false);
+    assert.equal(listens(g.rules.rules,"@discardable"),false);
+  }else{
+    const closed=policy==="closed";
+    assert.ok(closed||policy==="filter");
+    const face=id=>g.scenario.cards[id].name;
+    const ban=(id,point,name)=>({id,point,title:"限制",bindTo:"actor",
+      requireAll:name?[{isCard:{name}}]:[],replace:{fix:{n:0}}});
+    const gains=closed?[null]:[face(held[0]),face(gear[0])];
+    const costs=closed?[null]:[face(held[1]),face(gear[1])];
+    g.rules=readPack(definePack([
+      ...gains.map((name,i)=>ban(510+i,"@canGain",name)),
+      ...costs.map((name,i)=>ban(520+i,"@discardable",name)),
+    ]));
+    allowHand=!closed;
+    barred=[...gear,...delays].filter(id=>closed||gains.includes(face(id)));
+    protectedCards=[...held,...gear].filter(id=>closed||costs.includes(face(id)));
+  }
+  const area=Object.hasOwn(sampleAreas,query),rng=g.rng;
+  const scope={board:board(g),owner,actor,rng,held,gear,delays,allowHand,barred,protectedCards};
+  const input={domain:area?"sampleArea":"sample",scope,query};
+  const before=JSON.stringify(g);
+  let result;
+  if(area){
+    const offers=hasArea(g,actor,owner,sampleAreas[query]);
+    assert.equal(JSON.stringify(g),before,"preview wrote state "+label);
+    result=sampleArea(g,actor,owner,sampleAreas[query]);
+    assert.equal(result!==undefined,offers,label);
+    stats.sampleAreas++;
+  }else{
+    result=query==="obtainable"?sampleCard(g,owner,query,actor):sampleCard(g,owner,query);
+    stats.samples++;
+  }
+  assert.equal(JSON.stringify({...g,rng}),before,"sampling changed more than RNG "+label);
+  const observed={selected:result??null,deferred:result===null,rng:g.rng};
+  if(result===null)stats.sampleDeferred++;
+  if(g.rng!==rng)stats.sampleRolls++;
+  if(label.startsWith("sample/match/"))stats.sampleMatches++;
+  const row={input,label,observed};
+  checks.push(row);
+  cases.set(label,row);
+}
+
+for(const seed of [0,1,324,4294967295]){
+  const g=createGame(stock,324),p=g.players[2];
+  g.rng=seed;
+  function probe(tag,policy="open"){
+    checkState(g);
+    for(const q of sampleKinds)observeSample(clone(g),2,1,q,"sample/"+tag+"/"+q+"/"+seed,policy);
+  }
+  probe("empty");
+  p.hand.push(fromDeck(g));
+  probe("single");
+  p.hand.push(fromDeck(g),fromDeck(g),fromDeck(g));
+  p.equipment.weapon=fromDeck(g,e=>e.kind==="equipment"&&e.slot==="weapon");
+  p.equipment.armor=fromDeck(g,e=>e.kind==="equipment"&&e.slot==="armor");
+  p.delays.push({card:fromDeck(g,e=>e.kind==="delay"),actor:2});
+  probe("mixed");
+  probe("filter","filter");
+  probe("closed","closed");
+  p.hand.reverse();
+  probe("reordered");
+  g.drawPile.push(...p.hand);
+  p.hand=[];
+  probe("visible");
+  seatStatus(g,2,"dying");
+  probe("dying");
+  g.stack=g.stack.filter(e=>e.kind!=="rescue");
+  seatStatus(g,2,"dead");
+  for(const q of sampleKinds)observeSample(clone(g),2,1,q,"sample/dead/"+q+"/"+seed);
+}
+
 const flags=p=>({linked:p.linked,faceDown:p.faceDown,shield:p.shield});
 
 function observeStatus(g,seat,commands,label){
@@ -500,6 +584,8 @@ for(const seed of [14,324,475]){
         observeTransfer(clone(state),["take",other,who,null,true],"take/match/"+seed+"/"+i);
       }
       if(i%3===0){
+        for(const query of ["sampleOwned","discardRandom","obtainable","gearFirst"])
+          observeSample(clone(state),who,other,query,"sample/match/"+seed+"/"+query+"/"+i);
         observePile(clone(state),searchQuery(who,"rank",state.scenario.cards[card].rank),
           "search/match/"+seed+"/"+i);
         if(material!==undefined)observePile(clone(state),placement([material],[],true),
@@ -520,6 +606,9 @@ for(const seed of [14,324,475]){
 assert.ok(stats.decisions>0);
 for(const seed of [14,324,475])assert.ok([...cases.values()].some(({label,observed})=>
   label.startsWith("status/match/"+seed+"/")&&observed.edits.length>0));
+for(const seed of [14,324,475])for(const query of ["sampleOwned","discardRandom","obtainable","gearFirst"])
+  assert.ok([...cases.values()].some(({label,observed})=>
+    label.startsWith("sample/match/"+seed+"/"+query+"/")&&(observed.deferred||observed.selected!==null)));
 for(const family of ["take","gift","material","search","placement"])for(const seed of [14,324,475])
   assert.ok([...cases.values()].some(({label,observed})=>
     label.startsWith(family+"/match/"+seed+"/")&&observed.moves.length>0));
@@ -587,6 +676,18 @@ corruptProjection("placement/use/5","committed",({placement})=>placement.top.pus
 corruptProjection("placement/market/5","committed",({supply})=>supply.market=[]);
 corruptProjection("placement/lateUse/5","completed",({placement})=>placement.returnUse=false);
 
+corruptProjection("sample/mixed/sampleHand/324","selected",({scope})=>scope.held.reverse());
+corruptProjection("sample/mixed/obtainable/324","selected",({scope})=>scope.allowHand=false);
+corruptProjection("sample/mixed/discardRandom/324","selected",({scope})=>scope.protectedCards=[...scope.held,...scope.gear]);
+corruptProjection("sample/mixed/handFirst/324","deferred",({scope})=>scope.allowHand=false);
+corruptProjection("sample/mixed/gearFirst/324","rng",({scope})=>scope.barred=scope.gear.slice(1));
+corruptProjection("sample/mixed/delayFirst/324","selected",input=>input.query="gearFirst");
+corruptProjection("sample/closed/obtainable/324","rng",({scope})=>scope.allowHand=true);
+corruptProjection("sample/dead/sampleOwned/324","rng",({scope})=>scope.board.life[scope.owner]="alive");
+corruptProjection("sample/dying/obtainable/324","rng",({scope})=>scope.board.life[scope.owner]="alive");
+corruptProjection("sample/single/blindHand/324","rng",({scope})=>scope.rng++);
+corruptProjection("sample/single/handFirst/324","deferred",({scope})=>scope.board.life[scope.actor]="dead");
+
 const activeStatus="status/alive/1-1-1";
 corruptProjection(activeStatus,"events",({initial})=>initial.linked=false);
 corruptProjection(activeStatus,"edits",({steps})=>steps.find(r=>r.action==="overlapCost").action="turnOver");
@@ -607,7 +708,7 @@ function lake(args,input){
   assert.equal(result.status,0,(result.stderr??"")+(result.stdout??"").slice(0,4000));
   return result.stdout;
 }
-lake(["build","OpenSha.AtomicTransfers","OpenSha.AtomicStatus","OpenSha.AtomicMaterials","OpenSha.AtomicPiles"]);
+lake(["build","OpenSha.AtomicTransfers","OpenSha.AtomicStatus","OpenSha.AtomicMaterials","OpenSha.AtomicPiles","OpenSha.AtomicSamples"]);
 const output=lake(["env","lean","-DautoImplicit=false","-DwarningAsError=true","--run","AtomicCommandChecks.lean"],
   checks.map(row=>JSON.stringify(row.input)).join("\n")+"\n");
 const answers=output.trim().split(/\r?\n/).map(line=>JSON.parse(line));
