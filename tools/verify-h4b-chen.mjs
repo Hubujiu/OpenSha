@@ -155,12 +155,18 @@ for(const {seed,ordinary,decline} of [{seed:1},{seed:2},{seed:6},{seed:1,ordinar
 assert.ok(totals.recasts>0);
 for(const k of ["sk-3339/judge","sk-3339/black","sk-3339/red","sk-3340/flip","sk-3340/link","journal/0","journal/1","journal/2","journal/3","red-status8"])assert.ok(reached.has(k),k);
 const frameNames=["ordinary","pay","target","retrial","kind0","kind1","kind2","kind3"];
-const keys=["judgment","suitWindow","delayWindow"];
+const keys=["judgment","suitWindow","delayWindow","stockWindow"];
+const stockFields=["program","menu","spent","pending","response","rng","clock","note"];
 const delayFields=["program","card","current","clock","menu","issued","waiting","expired","aims","pending","result","declared","skipped"];
 const elements=["program","cards","targets","paid","retrials","pending","rewards","journal","issued","waiting","answered","current","clock"];
 const missing=[];
 for(const name of frameNames){
  assert.ok(wire[name],name);
+ for(const k of stockFields){
+   const frame=structuredClone(wire[name]),s=frame.pilot.stockWindow;
+   assert(Object.hasOwn(s,k));delete s[k];
+   missing.push({label:name+"/stockWindow/"+k,frame});
+ }
  for(const k of delayFields){
    const frame=structuredClone(wire[name]),s=frame.pilot.delayWindow;
    assert(Object.hasOwn(s,k));delete s[k];
@@ -180,7 +186,7 @@ for(const name of frameNames){
 }
 for(const k of ["omit-original-pending-zero","swap-wrong-owner","swap-wrong-old-route","swap-omitted","final-owner","reward-amount"])assert.ok(verified.has(k),k);
 const complete=frameNames.map(name=>wire[name]);
-assert.equal(missing.length,complete.length*(keys.length+4+elements.length+delayFields.length));
+assert.equal(missing.length,complete.length*(keys.length+4+elements.length+delayFields.length+stockFields.length));
 writeFileSync(dir+"/wire.json",JSON.stringify({...wire,complete,missing}));
 for(const k of ["foreign-judgmentPay","foreign-judgmentTarget","foreign-judgmentRetrial","foreign-judgmentStatus",
   "foreign-ledger","status-edit","status-missing","status-owner","status-direction","status-clock","status-repeat",

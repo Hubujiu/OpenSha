@@ -83,7 +83,7 @@ export const heroSkillText: Readonly<Record<string,string>> = {
   "msgs-2611-classic/sk-2649":"结束阶段可指定另一人，在你本回合结束及其下个回合结束时，令其手牌向你的手牌数调整；不足时最多补到五张，多于你时弃至相同。",
   "msgs-14396-classic/sk-14402":"准备阶段可选择跳过判定与摸牌、摸牌与出牌、出牌与弃牌中的若干组，每组视为使用一张无距离限制的普通、火或雷杀，相邻两张不能指定同一人。选择组有重叠则翻面，后两组的杀不能响应。",
   "msgs-14396-classic/sk-14401":"结束阶段，若本回合造成的伤害不少于当前体力，可回复一点体力、解除横置并翻回正面。",
-  // msgs-2846.ts, skill-fields.ts, skill-offers.ts, skill-intercepts.ts, msgs-14393.ts
+  // msgs-2846.ts, skill-fields.ts, skill-offers.ts, skill-intercepts.ts, skill-stocks.ts
   "msgs-2846-classic/sk-2847":"出牌阶段结束时，若本阶段用牌及打出闪、无懈可击的累计次数不少于当前体力，可摸两张牌。",
   "msgs-1642-classic/sk-1664":"你使用或打出闪，或其他人在你的回合内使用或打出闪后，可将牌堆顶一张牌置于武将牌上。其他人出牌阶段开始时，可移去一张，使其本阶段杀次数减一。",
   "msgs-3300-classic/sk-3301":"出牌阶段限一次，弃置任意张手牌，令另一人弃一张与这些牌类别都不同的手牌，否则其翻面并摸等量牌。",

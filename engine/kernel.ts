@@ -40,7 +40,8 @@ import {appliedView,appliedMatches} from "./impact.ts";
 import {collectionView,collectionMatches} from "./atomic/collection-check.ts";
 import {haoMatches} from "./abilities/h4b-hao-check.ts";
 import {phaseView,phaseMatches} from "./atomic/phase-check.ts";
-import {louMatches} from "./abilities/lou-check.ts";
+import {stockMatches,stockView} from "./atomic/stock-check.ts";
+import {stockLimit,stockSpent} from "./skill-dsl/stock-book.ts";
 import {encodeAim,equipFor} from "./skill-dsl/staged-book.ts";
 import {restrictionMatches,installMatches,expansionMatches} from "./atomic/staged-check.ts";
 import {receiptCards} from "./atomic/transfers.ts";
@@ -179,9 +180,7 @@ export function project(g: Game) {
       haoReceipts:g.haoReceipts??[],
       haoCost:first?.kind==="handOrder"&&first.stage==="pay"?first.count:0,
       haoPicked:first?.kind==="handOrder"&&first.stage==="pay"?first.selected.slice(0,-1):[],
-      louSpent:g.players.some(p=>p.general?.versionKey==="msgs-14393-classic"&&p.spent?.includes("msgs-14393-classic/sk-14394")),
-      louPending:g.lou14393??[],louMenu:first?.kind==="lou"&&q?.kind==="pick"?q.options.flatMap(o=>{const e=o.steps[0];return e?.kind==="lou"?[e.id]:[]}):[],
-      louResponse:g.players.some(p=>p.general?.versionKey==="msgs-14393-classic")&&(q?.kind==="evade"||q?.kind==="counter"||q?.kind==="borrow"||q?.kind==="rescue"),
+      stockWindow:stockView(g,first),
       ...phaseView(g,first),
       yizan:g.conversion?.uses??0,longyuan:g.conversion?.awake??false,
       returns:first?.kind==="donate"&&first.stage==="use"?[first.card]:returns,
@@ -236,7 +235,9 @@ export function project(g: Game) {
     revision:g.revision, turn:g.turn.number, phase:phases.indexOf(g.turn.phase), owner:g.turn.seat,
     first:g.first, result, prompt:q ? promptCode[q.kind] : 0, actor:q?.actor ?? 0, count,
     aidedTarget:q?.kind==="assist" && q.request.kind==="lordAttack"?q.request.target:0,
-    demand, patient:q?.kind === "rescue" ? q.target : 0, flags:[...g.turn.flags,...(g.players[g.turn.seat].general?.versionKey==="msgs-14393-classic"?(g.players[g.turn.seat].spent??[]).filter(f=>f==="msgs-14393-classic/sk-14394"):[])], callAllowed, slashReply, followUps,
+    demand, patient:q?.kind === "rescue" ? q.target : 0,
+    flags:[...g.turn.flags,...stockSpent(g.players[g.turn.seat].general?.versionKey,g.players[g.turn.seat].spent)],
+    callAllowed, slashReply, followUps,
     pool:g.draft?.pool.map(row=>row.map(h=>ruleIdentity(h))) ?? [],
     keji:q?.kind === "pick" && q.keji === true,
     receipts:g.receipts??[],windows:windows(g), transfers:g.transfers, deaths:g.deaths, initialOrder:g.initialOrder, ticks:g.ticks, round:g.turn.round, anchor:g.turn.anchor,
@@ -281,6 +282,8 @@ export function checkOpening(s: Frame) {
   requireRule(!s.pilot.giftChoice&&!s.pilot.gifts&&!s.pilot.giftRewards,"initial gift ledger");
   requireRule(!s.pilot.blocked,"initial turn restriction");
   requireRule(!s.pilot.claimLedger&&!s.pilot.applied,"initial damage ledger");
+  requireRule(sameData(s.pilot.stockWindow,{program:0,menu:[],spent:[],pending:[],response:false,
+    rng:0,clock:0,note:null}),"initial pile search ledger");
   requireRule(sameData(s.pilot.delayWindow,{program:0,card:0,current:0,clock:0,menu:[],issued:[],waiting:[],
     expired:[],aims:[],pending:null,result:null,declared:null,skipped:false}),"initial delayed-trick ledger");
   requireRule(sameData(s.pilot.suitWindow,{program:0,scraps:[],menu:[],note:null}),"initial suit ledger");
@@ -302,7 +305,8 @@ const unique = (ids: number[] | string[]) => new Set<string | number>(ids).size 
 // The public harvest row aliases resolving cards; it never owns them.
 function allowance(s:Frame) {
   const p=s.people[s.actor];
-  const hp=Math.max(0,p?.hp??0)+(p && giftLimit(p.general)?p.cap:fieldLimit(p?.general,p?.fields.length??0))+(p?.general==="msgs-14393-classic"&&s.actor===s.owner?s.flags.filter(f=>f==="guansha/14393").length:0);
+  const hp=Math.max(0,p?.hp??0)+(p && giftLimit(p.general)?p.cap:fieldLimit(p?.general,p?.fields.length??0))+
+    (s.actor===s.owner?stockLimit(p?.general,s.flags):0);
   const limit=listens(s.book,"@handLimit") ? statQuery(s.book,rulesView(s),"@handLimit",s.actor,hp) : hp;
   return (p?.heldExempt?.length&&s.actor===s.owner) || hasHandRules(s.book) || s.flags.some(f=>exceptionFlag(f) || restrictionFlag(f))?paymentSet(s,limit).allowance:limit;
 }
@@ -884,7 +888,7 @@ export function certify(before: Frame, next: Frame, c: Command) {
   requireRule(collectionMatches(before,next,c),"ordered collection or discount ledger");
   requireRule(haoMatches(before,next,c),"classic Hao Zhao order ledger");
   requireRule(phaseMatches(before,next,c),"phase costs and damage settlement");
-  requireRule(louMatches(before,next,c),"Lou Gui replacement, physical costs and one repeat ledger");
+  requireRule(stockMatches(before,next,c),"pile search payment, order, random selection and reuse");
   requireRule(scheduled(before,next),"phase or turn ledger");
   checkTransfers(before,next,c);
 }

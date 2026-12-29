@@ -1,3 +1,4 @@
+import {stockMatches} from "../engine/atomic/stock-check.ts";
 import {delayMatches} from "../engine/atomic/delay-check.ts";
 import {judgmentMatches} from "../engine/atomic/judgment-check.ts";
 import {suitMatches} from "../engine/atomic/suit-check.ts";
@@ -110,6 +111,10 @@ export function checkSuitChoices(runs,dir,required){
 export function checkJudgmentChoices(runs,dir,required){
   return checkBallots(runs,dir,required,"judgment",s=>s.pilot.judgment.program?s.pilot.tag:null,
     judgmentMatches,/Identity kernel rejected paid judgment, retrial, result, orientation and reward ledger$/);
+}
+export function checkStockChoices(runs,dir){
+  return checkBallots(runs,dir,["pay"],"stock",s=>s.pilot.stockWindow.program?"pay":null,
+    stockMatches,/Identity kernel rejected pile search payment, order, random selection and reuse$/);
 }
 export function checkDelayChoices(runs,dir,required){
   return checkBallots(runs,dir,required,"delay",s=>s.pilot.delayWindow.program?s.pilot.tag:null,

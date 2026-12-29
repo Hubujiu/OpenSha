@@ -1,5 +1,5 @@
 import type {Order,HandReceipt,OrderStep,RecordReply,Acquisition,UseTicket,TurnChoice,LossRecord,DamageRecord} from "./atomic/records.ts";
-import type {LouStep} from "./abilities/lou-runtime.ts";
+import type {StockReceipt,StockStep} from "./atomic/stocks.ts";
 import type { Loan,Exchange,Clash,Seizure } from "./abilities/seizure.ts";
 import type { Endurance,EnduranceDecision } from "./abilities/endurance.ts";
 import type { Hit } from "./abilities/injury.ts";
@@ -212,7 +212,7 @@ export type Effect =
   | import("./atomic/transfers.ts").TransferStep
   | import("./abilities/xia-closing-pilot.ts").XiaStep
   | import("./atomic/phase-costs.ts").PhaseStep
-  | LouStep
+  | StockStep
   | ClaimStep
   | import("./atomic/collections.ts").CollectionStep
   | import("./atomic/fields.ts").FieldStep
@@ -384,7 +384,8 @@ export interface Game {
   phasePlan?:import("./atomic/phase-costs.ts").PhasePlan;
   suitReceipt?:import("./atomic/suits.ts").SuitResult & {seq:number};
   phaseReceipt?:import("./atomic/phase-costs.ts").PhaseReceipt & {seq:number};
-  lou14393?:readonly number[];
+  stockObligation?:readonly number[];
+  stockReceipt?:StockReceipt;
   suitTrack?:import("./atomic/reactions.ts").SuitTrack;
   giftRewards?:{id:number;owner:number;start:number;stop:number}[];
   giftMarks?:import("./atomic/gifts.ts").GiftMark[];

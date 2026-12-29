@@ -1,7 +1,7 @@
 import {eventRules,startEvent,turnBonus} from "./atomic/events.ts";
 import {recoveryBonus,responseCount} from "./atomic/queries.ts";
 import {fieldAfterUse,observeCard} from "./atomic/fields.ts";
-import {used14393} from "./abilities/msgs-14393.ts";
+import {trackMaterials} from "./atomic/stocks.ts";
 import {onTargeted,onCommit} from "./atomic/reserves.ts";
 import {recordSuit} from "./atomic/reactions.ts";
 import {reactionFor} from "./skill-dsl/reaction-book.ts";
@@ -162,7 +162,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   emit(g, { type: "play", actor, card, target: u.target, as: u.as, extra: u.extra });
   recordName(g,actor);
   observeCard(g);
-  used14393(g,u);
+  trackMaterials(g,u);
   observeUse(g,actor);
   if(g.giftMarks?.length)followGifts(g);
   onCommit(g,u,useStart);

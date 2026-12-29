@@ -11,6 +11,8 @@ export type EventCapability = "recordChoice"|"sampleOwned"|"useEquipment"|"shiel
   "ifHandBelow"|"turnOver"|"giveUpTo"|"choose"|"claim"|"take"|"arrangeTop"|"judge"|"turnBonus"|
   "distribute"|"nextPoint"|"again"|"resolveStrike"|"resumeUse";
 
+export type StockCapability="finishPlay"|"exchangePrice"|"stockSupply"|"spendLimit"|"sampleStock"|"extractStock"|"restoreSkipped"|"turnLimit"|"otherGroups"|"trackMaterials"|"repeatOnUse";
+
 export type DelayCapability="discardOrigin"|"reserveDiscard"|"deferDiscards"|"availableDelay"|"reclaimMaterial"|"delayConversion"|"trackPlacement"|"judgeOpening"|"reachableDelays"|"clearDelay"|"trackDamage"|"rewardMiss";
 
 export type JudgmentCapability="recordFamily"|"unusedFamily"|"woundedSeat"|"openJudgment"|"replaceJudgment"|"finalColor"|"drawJudgment"|"excludeSeat"|"turnOnFailure"|"orientationEvent"|"reserveStatus"|"consumeStatus"|"grantStatusDraw";
@@ -56,7 +58,7 @@ export type HistoryCapability = "countUse"|"onCount"|"atClose"|"denyResponse"|"a
 
 export type Capability = Readonly<{
   id:string;
-  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability|ChallengeCapability|InterceptCapability|TransferCapability|SetCapability|OfferCapability|FieldCapability|GiftCapability|ReactionCapability|ReserveCapability|ProgressCapability|StagedCapability|StrikeCapability|DecisionCapability|SequenceCapability|CollectionCapability|PhaseCapability|ClaimCapability|SuitCapability|JudgmentCapability|DelayCapability;
+  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability|ChallengeCapability|InterceptCapability|TransferCapability|SetCapability|OfferCapability|FieldCapability|GiftCapability|ReactionCapability|ReserveCapability|ProgressCapability|StagedCapability|StrikeCapability|DecisionCapability|SequenceCapability|CollectionCapability|PhaseCapability|ClaimCapability|SuitCapability|JudgmentCapability|DelayCapability|StockCapability;
   reads:readonly string[];
   writes:readonly string[];
   suspends:boolean;
@@ -65,6 +67,28 @@ export type Capability = Readonly<{
 }>;
 
 const definitions:Capability[]=[
+  {id:"phase.finishPlay",operation:"finishPlay",reads:["owner","phase","declaration"],writes:["continuations"],suspends:true,
+    contracts:["OpenSha.Stock.not_empty"],boundary:"Commit a legal closing activation before running the ordinary end-of-play continuation."},
+  {id:"cost.exchangePrice",operation:"exchangePrice",reads:["owner","hand","equipment","storage"],writes:["discard","transfers"],suspends:true,
+    contracts:["OpenSha.Stock.not_empty"],boundary:"Pay the whole scoped inventory in order. Stored cargo travels separately and buys no extra draw."},
+  {id:"filter.stockSupply",operation:"stockSupply",reads:["owned","deck"],writes:["eligibility"],suspends:false,
+    contracts:["OpenSha.Stock.exact_supply"],boundary:"An equal exchange requires enough cards in the selected group without refilling the pile."},
+  {id:"limit.spendLimit",operation:"spendLimit",reads:["owner","spent"],writes:["spent"],suspends:false,
+    contracts:["OpenSha.Stock.limited"],boundary:"A spent once-per-game activation cannot be used again."},
+  {id:"choice.sampleStock",operation:"sampleStock",reads:["deck","rng","family"],writes:["selection","rng"],suspends:false,
+    contracts:["OpenSha.Stock.from_pile","OpenSha.Stock.unchanged_on_miss"],boundary:"Advance the generator once per successful random choice in stable deck order."},
+  {id:"card.extractStock",operation:"extractStock",reads:["deck","selection"],writes:["hand","transfers","deck"],suspends:true,
+    contracts:["OpenSha.Stock.removed_once","OpenSha.Stock.delivered"],boundary:"Move exactly one selected card through processing to the intended seat."},
+  {id:"card.restoreSkipped",operation:"restoreSkipped",reads:["deck","transfers"],writes:["transfers","deck"],suspends:false,
+    contracts:["OpenSha.Stock.reversed_skips","OpenSha.Stock.order_preserved"],boundary:"Put skipped cards back before the next search, preserving their initial relative order."},
+  {id:"limit.turnLimit",operation:"turnLimit",reads:["printed","names","grants"],writes:["flags"],suspends:false,
+    contracts:["OpenSha.Stock.shared_name"],boundary:"Increase the turn hand limit once per distinct acquired name, at the configured rate."},
+  {id:"filter.otherGroups",operation:"otherGroups",reads:["families","payment"],writes:["search"],suspends:false,
+    contracts:["OpenSha.Stock.no_paid_group","OpenSha.Stock.single_group","OpenSha.Stock.delayed_trick"],boundary:"Visit the configured groups in order, excluding the payment group and counting delayed tricks as tricks."},
+  {id:"history.trackMaterials",operation:"trackMaterials",reads:["owner","use","materials","pending"],writes:["pending"],suspends:false,
+    contracts:["OpenSha.Stock.all_required","OpenSha.Stock.complete","OpenSha.Stock.consumed"],boundary:"Discharge only actual use materials belonging to the owner of the original grant."},
+  {id:"limit.repeatOnUse",operation:"repeatOnUse",reads:["pending","used","phase"],writes:["flags"],suspends:false,
+    contracts:["OpenSha.Stock.extra_once"],boundary:"Reopen at most once after a nonempty grant has been completely used."},
   {id:"history.discardOrigin",operation:"discardOrigin",reads:["owner","hand","transfers","discard"],writes:[],suspends:false,
     contracts:["OpenSha.Delay.same_owner","OpenSha.Delay.not_red","OpenSha.Delay.not_used"],boundary:"Require the physical hand loss by the declared owner, family and color."},
   {id:"window.reserveDiscard",operation:"reserveDiscard",reads:["discard","event","turn"],writes:["waiting","flags"],suspends:true,

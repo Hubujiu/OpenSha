@@ -201,6 +201,13 @@ const previousTrace=structuredClone(trace),stock=legacyStockMigration.source;
 for(const frame of [previousTrace.initial,...previousTrace.moves.map(x=>x.next)]){
   assert.deepEqual(frame.book,[...stock.rules,...legacyStockMigration.addedRules],"#60 unexpected stock-rule delta");
   frame.book=frame.book.slice(0,stock.rules.length);
+  assert(!frame.people.some(p=>p.general==="msgs-14393-classic"));
+  assert.deepEqual(frame.pilot.stockWindow,{program:0,menu:[],spent:[],pending:[],response:false,rng:0,clock:0,note:null});
+  delete frame.pilot.stockWindow;
+  for(const [key,value] of Object.entries({louSpent:false,louPending:[],louMenu:[],louResponse:false})){
+    assert(!(key in frame.pilot));
+    frame.pilot[key]=value;
+  }
   assert(!frame.people.some(p=>p.general==="msgs-2731-classic"));
   assert.deepEqual(frame.pilot.delayWindow,{program:0,card:0,current:0,clock:0,menu:[],issued:[],waiting:[],
     expired:[],aims:[],pending:null,result:null,declared:null,skipped:false});

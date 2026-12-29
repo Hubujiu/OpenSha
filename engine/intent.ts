@@ -1,3 +1,6 @@
+import {searchByKey} from "./skill-dsl/stock-book.ts";
+import {enough} from "./skill-dsl/stocks.ts";
+import type {StockProgram} from "./skill-dsl/stocks.ts";
 import {trialAction,familyOf,unusedFamily,woundedSeat} from "./skill-dsl/judgment-book.ts";
 import type {Payment} from "./skill-dsl/suits.ts";
 import {blockedSuit,paymentByKey,paymentFor,stopped,unusedTarget} from "./skill-dsl/suit-book.ts";
@@ -258,6 +261,12 @@ export function suitTargets(s:Frame,a:Payment){
   if(!p||p.general!==a.versionKey||p.life!==0||s.phase!==3||!has(s,p,a.key)||s.flags.includes(stopped(a)))return [];
   return s.people.flatMap((t,i)=>t.life===0&&unusedTarget(a,s.flags,s.owner,i)&&discardableHand(s,i,i).length?[i]:[]);
 }
+export function stockReady(s:Frame,p:Person,a:StockProgram){
+  if(!p||a.versionKey!==p.general||p.life!==0||s.actor!==s.owner||s.phase!==3||
+    !has(s,p,a.key)||s.flags.includes(a.key))return false;
+  return a.stockRule==="exchange"?enough(a,s.pilot.stockWindow.spent.includes(a.id),
+    p.hand.length+p.equipment.length,s.draw.map(id=>catalog[id][1])):discardableHand(s,s.actor,s.actor).length>0;
+}
 function activate(s: Frame, p: Person, name: string) {
   const need=s.prompt===3?"playSlash":s.demand===1?"evade":s.demand===2?"slash":null;
   const ask=need && s.callAllowed && recruitment(visible(s,p,s.actor),p.role===0,need);
@@ -284,8 +293,8 @@ function activate(s: Frame, p: Person, name: string) {
   const closing=historyPrograms.find(a=>a.close&&a.key===name);
   if(closing)return p.general===closing.versionKey&&has(s,p,name)&&s.actor===s.owner&&s.phase===3&&
     meetsThreshold(closing,s.flags,p.hp,p.cap);
-  if(name==="msgs-14393-classic/sk-14394")return p.general==="msgs-14393-classic" && s.actor===s.owner && s.phase===3 && p.hand.length+p.equipment.length>0 && s.draw.filter(i=>catalog[i][1]===0).length>=p.hand.length+p.equipment.length;
-  if(name==="msgs-14393-classic/sk-14395")return p.general==="msgs-14393-classic" && s.actor===s.owner && s.phase===3 && p.hand.length>0;
+  const stock=searchByKey(name);
+  if(stock)return stockReady(s,p,stock);
   const discount=discountKey(name);
   if(discount)return p.general===discount.versionKey&&s.actor===s.owner&&s.phase===3&&has(s,p,name)&&!s.flags.includes(name);
   const gift=giftKey(name);

@@ -12,8 +12,8 @@ import {deferDiscards,openClearing} from "./atomic/delays.ts";
 import {trackPlacement} from "./atomic/delay-ledger.ts";
 import {reuseUse} from "./atomic/delay-check.ts";
 import {historyReady,closeHistory,turnFlag} from "./atomic/history.ts";
-import {guansha} from "./abilities/msgs-14393.ts";
-import {activateLou} from "./abilities/lou-runtime.ts";
+import {exchangeFor} from "./skill-dsl/stock-book.ts";
+import {askGather,finishExchange} from "./atomic/stocks.ts";
 import {qingStart,qingDiscarded,qingAnswer} from "./abilities/qing-closing.ts";
 import {atTurnClose,offerBalance,offerRecord,postAtPlay} from "./atomic/reserves.ts";
 import {startProgress,prepareProgress,rewardWindow,countPayment} from "./atomic/progress.ts";
@@ -86,7 +86,7 @@ function begin(g: Game, seat: Seat, extra = false) {
   delete g.useRecord;
   delete g.expansion;
   delete g.phasePlan;
-  delete g.lou14393;
+  delete g.stockObligation;
   delete g.materialGate;
   for(const t of g.players)if(t.heldExempt)delete t.heldExempt;
   delete g.discardOffers;
@@ -414,6 +414,7 @@ function fork(g: Game): Game {
   };
   // Receipts describe this transition only. Do not retain an empty ledger
   // in ordinary saves after the first damage of the game.
+  delete next.stockReceipt;
   delete next.applied;
   delete next.absorbed;
   return next;
@@ -470,14 +471,14 @@ export function transition(previous: Game, input: Action) {
           dispatch(g,{point:"出牌阶段结束时",actor});
           break;
         }
-        if(action.name==="msgs-14393-classic/sk-14394"){
+        if(action.name===exchangeFor(g.players[actor].general?.versionKey)?.key){
           dispatch(g,{point:"出牌阶段结束时",actor});
-          if(!guansha(g,actor,g.sequence,true))throw Error("Invalid Guansha");
+          if(!finishExchange(g,actor,g.sequence,true))throw Error("Invalid closing exchange");
           break;
         }
         const r = activeRules(g,actor).find(r=>activeName(r.id) === action.name);
         g.stack.push({kind:"resume"});
-        if(activateLou(g,g.players[actor],action.name))break;
+        if(askGather(g,g.players[actor],action.name))break;
         if(g.contest && contestActivation(g,actor,action.name)) break;
         if(g.scenario.training && startTalent(g,actor,action.name))break;
         if(g.scenario.training && action.name==="机捷"){

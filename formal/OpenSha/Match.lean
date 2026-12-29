@@ -4,7 +4,7 @@ import OpenSha.Deck
 namespace OpenSha.Kernel
 
 def freshChoices (s : Frame) : Bool :=
-  s.pilot.delayWindow == ({} : Pilot).delayWindow &&
+  s.pilot.stockWindow == ({} : Pilot).stockWindow && s.pilot.delayWindow == ({} : Pilot).delayWindow &&
   s.pilot.judgment == ({} : Pilot).judgment && s.pilot.suitWindow == ({} : Pilot).suitWindow
 
 def opening (s : Frame) : Bool :=

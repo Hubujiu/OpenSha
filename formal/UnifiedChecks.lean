@@ -1,3 +1,4 @@
+import OpenSha.StockReplay
 import OpenSha.DelayReplay
 import OpenSha.JudgmentReplay
 import OpenSha.SuitReplay
@@ -117,6 +118,30 @@ def rejected : Json := Json.mkObj [("accepted", toJson false)]
 def process (json : Json) : Except String Json := do
   let domain ← json.getObjValAs? String "domain"
   match domain with
+  | "pileSearch" =>
+    let owner ← json.getObjValAs? Nat "owner"
+    let pile ← json.getObjValAs? (List Nat) "pile"
+    let rng ← json.getObjValAs? Nat "rng"
+    let groups ← json.getObjValAs? (List Nat) "groups"
+    let x := Stock.run owner {pile,rng} groups
+    return accepted (Json.arr #[toJson x.pile,toJson x.rng,toJson x.got,toJson x.moves])
+  | "pilePayment" =>
+    let some a := Stock.lookup (← json.getObjValAs? Nat "id") | return rejected
+    let groups ← json.getObjValAs? (List Nat) "groups"
+    let names ← json.getObjValAs? (List String) "names"
+    let spent ← json.getObjValAs? Bool "spent"
+    let n ← json.getObjValAs? Nat "n"
+    let supply := (groups.filter (fun f => Stock.group f == a.groups.headD 0)).length
+    return accepted (Json.arr #[toJson (Stock.enough spent n supply),toJson (Stock.extra a.rate names),
+      toJson (Stock.limitMark a)])
+  | "pileUse" =>
+    let some a := Stock.lookup (← json.getObjValAs? Nat "id") | return rejected
+    let f ← json.getObjValAs? Nat "family"
+    let paid ← json.getObjValAs? (List Nat) "paid"
+    let got ← json.getObjValAs? (List Nat) "got"
+    let again ← json.getObjValAs? Bool "again"
+    let left := Stock.owed a again got
+    return accepted (Json.arr #[toJson (Stock.other a f),toJson left,toJson (Stock.keep left paid),toJson (Stock.mark a)])
   | "delayOrigin" =>
     let some a := Delay.lookup (← json.getObjValAs? Nat "id") | return rejected
     let owner ← json.getObjValAs? Nat "owner"

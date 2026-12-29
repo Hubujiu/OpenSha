@@ -25,6 +25,7 @@ export function installedBindings(program, root, skills, atomicNames) {
   const catalog = value('content/hero-catalog.ts', 'heroCatalog');
   const queries = value('content/skill-queries.ts', 'skillQueries');
   const actions = value('content/skill-actions.ts', 'skillActions');
+  const stockPrograms = value('content/skill-stocks.ts', 'skillStocks');
   const delayPrograms = value('content/skill-delays.ts', 'skillDelays');
   const judgmentPrograms = value('content/skill-judgments.ts', 'skillJudgments');
   const suitPrograms = value('content/skill-suits.ts', 'skillSuits');
@@ -64,6 +65,31 @@ export function installedBindings(program, root, skills, atomicNames) {
     const custom = profile.identity.rulePack ? JSON.parse(profile.identity.rulePack).rules : [];
     for (const skill of hero.skills) for (const [index, id] of skill.dslRuleIds.entries()) {
       if ((skill.dslRuleSchemas?.[index] ?? skill.dslSchema) === 3) {
+        const stock = stockPrograms.find(a => a.id === id);
+        if (stock) {
+          const {key,versionKey,at} = stock;
+          if (key !== skill.key || versionKey !== hero.versionKey) throw new Error('Foreign pile search ' + id);
+          const names = ['announce','sampleStock','extractStock','restoreSkipped'];
+          const handlers = ['stockActions','search','sampleStock','extractStock','restoreSkipped'];
+          if (stock.stockRule === 'exchange') {
+            names.push('finishPlay','exchangePrice','stockSupply','spendLimit','turnLimit');
+            handlers.push('exchangePrice','finishExchange','applyLimit');
+          } else if (stock.stockRule === 'gather') {
+            names.push('selectCards','payCards','otherGroups','trackMaterials','repeatOnUse','ask');
+            handlers.push('gatherCosts','askGather','runStock','payGather','trackMaterials','reopen');
+          } else throw new Error('Unsupported pile search ' + id);
+          if (names.some(n => !atomicNames.has(n))) throw new Error('Unknown pile operation ' + id);
+          const module = source('engine/atomic/stocks.ts');
+          const dispatchers = handlers.map(name => {
+            const fn = module.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === name && n.body?.statements.length);
+            if (!fn) throw new Error('Missing pile search handler ' + name);
+            return {...location(root,fn),function:name};
+          });
+          if (!evidence.has(key)) evidence.set(key, []);
+          evidence.get(key).push({id,point:at,operations:names.sort(),origin:'content/skill-stocks.ts',
+            dispatcher:dispatchers[0],continuations:dispatchers.slice(1)});
+          continue;
+        }
         const delay = delayPrograms.find(a => a.id === id);
         if (delay) {
           const {key,versionKey,at} = delay;

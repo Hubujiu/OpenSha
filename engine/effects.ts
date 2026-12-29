@@ -13,7 +13,7 @@ import {runJudgment,resolveTrial} from "./atomic/judgments.ts";
 import {runSuit} from "./atomic/suits.ts";
 import {runDelay} from "./atomic/delays.ts";
 import {settleMiss} from "./atomic/delay-ledger.ts";
-import {stepLou} from "./abilities/lou-runtime.ts";
+import {runStock} from "./atomic/stocks.ts";
 import {runTransfer,targetedGifts} from "./atomic/transfers.ts";
 import {xiaStep} from "./abilities/xia-closing-pilot.ts";
 import {runReserve,offerPrevention} from "./atomic/reserves.ts";
@@ -128,7 +128,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "collection":runCollection(g,e);break;
     case "handOrder":settleOrder(g,e);break;
     case "phaseCost":runPhaseCost(g,e);break;
-    case "lou":stepLou(g,e);break;
+    case "stockSearch":runStock(g,e);break;
     case "payment": payment(g,e);break;
     case "ability": runTalent(g,e);break;
     case "trait":resolveTrait(g,e);break;

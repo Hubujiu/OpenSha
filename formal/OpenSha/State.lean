@@ -1,3 +1,4 @@
+import OpenSha.StockBook
 import OpenSha.ReserveBook
 import OpenSha.ReactionBook
 import OpenSha.GiftBook
@@ -253,6 +254,38 @@ structure HaoReceipt where
   delta : Int
   expired : Bool
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+structure StockReceipt where
+  program : Nat
+  owner : Nat
+  turn : Nat
+  seq : Nat
+  paid : List Nat
+  got : List Nat
+  before : Nat
+  after : Nat
+  stop : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure StockWindow where
+  program : Nat
+  menu : List Nat
+  spent : List Nat
+  pending : List Nat
+  response : Bool
+  rng : Nat
+  clock : Nat
+  note : Option StockReceipt
+  deriving Lean.ToJson, Repr, DecidableEq
+
+instance : Lean.FromJson StockWindow where
+  fromJson? j := do
+    let x : StockWindow := ⟨← j.getObjValAs? Nat "program", ← j.getObjValAs? (List Nat) "menu",
+      ← j.getObjValAs? (List Nat) "spent", ← j.getObjValAs? (List Nat) "pending",
+      ← j.getObjValAs? Bool "response", ← j.getObjValAs? Nat "rng", ← j.getObjValAs? Nat "clock",
+      ← Lean.fromJson? (← j.getObjVal? "note")⟩
+    unless Lean.toJson x == j do throw "noncanonical pile search window"
+    return x
+
 structure ReuseTicket where
   program : Nat
   owner : Nat
@@ -872,10 +905,7 @@ structure Pilot where
   haoReceipts : List HaoReceipt := []
   haoCost : Nat := 0
   haoPicked : List Nat := []
-  louSpent : Bool := false
-  louPending : List Nat := []
-  louMenu : List Nat := []
-  louResponse : Bool := false
+  stockWindow : StockWindow := ⟨0,[],[],[],false,0,0,none⟩
   phaseAccount? : Option PhaseAccount := none
   yizan : Nat := 0
   longyuan : Bool := false
@@ -997,7 +1027,8 @@ def rulesView (s : Frame) : Ruleset.View :=
 the last-hand reaction out of the countdown. No cap is applied to damage. -/
 def pileBonus (s : Frame) : Nat :=
   match s.people[s.actor]? with
-    | some p => if p.general == "msgs-14393-classic" && s.actor == s.owner then (s.flags.filter (· == "guansha/14393")).length else Gift.bonus p.general p.cap + Field.allowance p.general p.fields.length
+    | some p => Gift.bonus p.general p.cap + Field.allowance p.general p.fields.length +
+        (if s.actor == s.owner then Stock.bonus p.general s.flags else 0)
     | none => 0
 
 def baseAllowance (s : Frame) : Int :=

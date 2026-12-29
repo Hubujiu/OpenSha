@@ -1,7 +1,7 @@
 import {recordSuit} from "./atomic/reactions.ts";
 import {turnBonus} from "./atomic/events.ts";
 import {observeCard} from "./atomic/fields.ts";
-import {used14393} from "./abilities/msgs-14393.ts";
+import {trackMaterials} from "./atomic/stocks.ts";
 import {observeUse} from "./atomic/history.ts";
 import {viewAs,responseCount} from "./atomic/queries.ts";
 import {lastPhysicalReply,recordDefense} from "./atomic/transfers.ts";
@@ -80,7 +80,7 @@ export function answer(g: Game, q: Response, reply: Reply | null,prepaid=false) 
     if(row?.announce)emit(g,{type:"skill",actor:p.seat,name:row.announce,
       origin:{versionKey:row.versionKey,skillId:row.key.split("/")[1],sourceId:"printed",branchId:"base"}});
   }
-  if(q.kind==="evade" || q.kind==="counter")used14393(g,reply);
+  if(q.kind==="evade" || q.kind==="counter")trackMaterials(g,reply);
   if (q.kind === "rescue") {
     // A rescue is a card use, with the same trigger windows as a proactive
     // use. An outstanding rescue continues only if the patient is still dying.

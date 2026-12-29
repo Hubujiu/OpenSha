@@ -34,7 +34,7 @@ import OpenSha.Msgs3300
 
 import OpenSha.Msgs3170
 
-import OpenSha.Msgs14393
+import OpenSha.StockReplay
 
 import OpenSha.DelayReplay
 

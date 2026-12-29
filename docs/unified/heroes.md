@@ -24,10 +24,10 @@ DSL-complete only when every initial skill has a complete DSL implementation.
 | --- | ---: |
 | Existing versions in the unified content catalog | 79 |
 | Initial hero-to-skill bindings | 133 |
-| Skills executed fully through the DSL | 129 |
+| Skills executed fully through the DSL | 131 |
 | Skills requiring both DSL and native code | 0 |
-| Remaining native skills | 4 |
-| Heroes with all initial skills completely in DSL | 77 |
+| Remaining native skills | 2 |
+| Heroes with all initial skills completely in DSL | 78 |
 
 The first ten DSL bindings are the seven classic base skills 咆哮、闭月、集智、连营、枭姬、英姿、马术
 and the individual 马术 bindings of 谋马超、马岱、SP庞德. The base seven have v2 content
@@ -84,6 +84,12 @@ and lost-HP distance credits, private weapon-range prices, judgement
 replacement and turn-scoped restrictions based on the final payment.
 马岱 retains the existing v1 riding rule. The other version uses its own
 distance clause and does not receive that old modifier.
+
+The pile search book implements 势娄圭’s 灌沙 and 急御. Every successful
+search removes one material without changing the order of the remainder.
+The first use records an obligation for the gained cards. Only actual use
+of all of those materials enables a second payment. The three transcripts
+include a refusal, a same-turn limit increase and an actual repeat.
 
 The delay book implements 韩浩史涣’s 慎断 and 勇略. Tickets identify the
 discard event, physical hand card and owner. An exit from the discard pile

@@ -92,3 +92,7 @@ export const judgmentPrograms=compileJudgments(skillJudgments);
 import {skillDelays} from "../../content/skill-delays.ts";
 import {compileDelays} from "./delays.ts";
 export const delayPrograms=compileDelays(skillDelays);
+
+import {skillStocks} from "../../content/skill-stocks.ts";
+import {compileStocks} from "./stocks.ts";
+export const stockPrograms=compileStocks(skillStocks);

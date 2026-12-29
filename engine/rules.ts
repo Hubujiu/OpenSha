@@ -11,7 +11,8 @@ import {availableActions} from "./atomic/actions.ts";
 import {materialsAllowed,distanceCredit} from "./atomic/intercepts.ts";
 import {activeTrial} from "./atomic/judgments.ts";
 import {suitForbidden,activePayment} from "./atomic/suits.ts";
-import {louActive} from "./abilities/lou-runtime.ts";
+import {stockActions} from "./atomic/stocks.ts";
+import {stockLimit} from "./skill-dsl/stock-book.ts";
 import {alternateActive} from "./atomic/reserves.ts";
 import {distanceReduction,nearbyTargets,closingActions} from "./atomic/history.ts";
 import {availableDiscount,distanceRelief} from "./atomic/collections.ts";
@@ -46,7 +47,7 @@ export const handLimit = (p: Pick<Player, "hp">) => rule("handLimit", p.hp);
 export function turnLimit(g:Game,p:Player) {
   const base=g.scenario.training ? extendedLimit(g,p) : handLimit(p) +
     (giftLimit(p.general?.versionKey)?p.maxHp:fieldLimit(p.general?.versionKey,p.fields?.length??0)) +
-    (p.general?.versionKey==="msgs-14393-classic"&&p.seat===g.turn.seat?g.turn.flags.filter(f=>f==="guansha/14393").length:0);
+    (p.seat===g.turn.seat?stockLimit(p.general?.versionKey,g.turn.flags):0);
   const book=g.rules.rules;
   return listens(book,"@handLimit") ? statQuery(book,snapshot(g),"@handLimit",p.seat,base) : base;
 }
@@ -403,7 +404,7 @@ function activeSkills(g: Game, p: Player) {
   const gift=activeGift(g,p);if(gift)out.push(gift);
   if(p.general?.versionKey)out.push(...challengeActions(g,p));
   const discounted=availableDiscount(g,p);if(discounted)out.push(discounted.key);
-  out.push(...louActive(g,p));
+  out.push(...stockActions(g,p));
   const install=activeInstall(g,p);if(install)out.push(install.key);
   const matrix=matrixReady(g,p);if(matrix)out.push(matrix.key);
   out.push(...availableActions(g,p,"early"));

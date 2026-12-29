@@ -556,3 +556,22 @@ Both damage and expiry preclude a draw. Seed 10283 adds four terminal
 counterexamples after a lethal rescue. All three nullable receipt fields
 on the delayed-trick window are mandatory JSON keys. The kernel opening
 predicate now requires empty delay, suit and judgment windows.
+
+## Ordered searches of a physical pile
+
+`StockSpec.lean` proves that a miss leaves the search state unchanged.
+A hit chooses a member of the prescribed group, restores lifted cards
+in reverse removal order and removes exactly one card. Induction over the
+requests proves that the remaining pile is a subsequence of the original.
+Payment for an equal exchange excludes treasure cargo from the count.
+The replay independently reconstructs payment, search and delivery from
+the pre-action pile and generator value. An accepted receipt has the
+computed gains, RNG transition and exact movement prefix. When no further
+movements follow, the resulting deck and RNG state must match as well.
+The initial RNG input remains a host observation. These checks establish
+the deterministic selection from it, without a distributional claim.
+
+`StockReplay.lean` also checks lifetime spending, physical use of
+the outstanding grant, the phase repeat limit and release of the
+obligation on turn change. Tests substitute alternate legal prices and
+change transfer order, RNG, payment, ownership, menu and repeat records.

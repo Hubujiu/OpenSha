@@ -1,3 +1,6 @@
+import {stockPrograms} from "../engine/skill-dsl/installed.ts";
+import {enough,extraLimit,limitMark,keepStock,needsUse,otherGroups,repeatMark} from "../engine/skill-dsl/stocks.ts";
+import {searchTrace} from "../engine/atomic/stock-check.ts";
 import {delayPrograms} from "../engine/skill-dsl/installed.ts";
 import {discardOrigin,availableDelay,delayKind,ticketMark,issuedMark,judgeOpening,startMark,finishMark,rewardMiss} from "../engine/skill-dsl/delay-book.ts";
 import {judgmentPrograms} from "../engine/skill-dsl/installed.ts";
@@ -346,6 +349,33 @@ for(const {general} of heroCatalog)for(const suppressed of [false,true])for(cons
   const version=general.versionKey??general.name;
   add({domain:"retained",version,suppressed,changed},()=>
     visible({pilot:{silenced:suppressed?[0]:[]}},{general:version,awakened:changed},0));
+}
+for(let owner=0;owner<5;owner++)for(const rng of [0,1,12345,0x7fffffff,0x80000000,0xffffffff])
+  for(const pile of [[],[0],[20,90],[111,5,154,6,129],[3,47,110,16,114,138,71,5,130,159],
+    Array.from({length:17},(_,i)=>(i*19+owner)%162)])
+    for(const groups of [[],[0],[1],[3],[0,1,3],[3,1,0],[0,0,0,0],[1,0,1]]){
+      add({domain:"pileSearch",pile,owner,rng,groups},()=>{
+        const x=searchTrace(owner,pile,rng,groups);
+        return [x.pile,x.rng,x.got,x.moves];
+      });
+    }
+for(const a of stockPrograms){
+  const id=a.id;
+  if(a.stockRule==="exchange"){
+    for(const spent of [false,true])for(let n=0;n<=6;n++)
+      for(const groups of [[],[0],[1,2,3],[0,0,0],[0,1,2,3,0],[0,0,0,0,0,0]])
+        for(const names of [[],["杀"],["杀","杀"],["杀","火杀","杀"],["闪","酒","桃","杀"]]){
+          add({domain:"pilePayment",id,spent,n,groups,names},()=>[
+            enough(a,spent,n,groups),extraLimit(a,names),limitMark(a)]);
+        }
+  }else{
+    for(const again of [false,true])for(let family=0;family<4;family++)
+      for(const got of [[],[0],[0,8],[8,0]])for(const paid of [[],[0],[8],[0,8],[8,0],[13],[0,13],[13,8,0]]){
+        const left=needsUse(a,again,got);
+        add({domain:"pileUse",id,family,got,paid,again},()=>[
+          otherGroups(a,family),left,keepStock(left,paid),repeatMark(a)]);
+      }
+  }
 }
 for(const a of delayPrograms){
   const id=a.id;
@@ -951,7 +981,7 @@ writeFileSync(auditPath,["import OpenSha","import OpenSha.Unified","import OpenS
   "    | some info => unless info.isTheorem do throwError \"Contract is not a theorem: {name}\"",
   "    | none => throwError \"Missing contract: {name}\"",
   "  for (name, info) in env.constants do",
-  "    if ((`OpenSha.Unified).isPrefixOf name || (`OpenSha.UnifiedLowering).isPrefixOf name || (`OpenSha.UseHistory).isPrefixOf name || (`OpenSha.EventProgram).isPrefixOf name || (`OpenSha.Challenge).isPrefixOf name || (`OpenSha.Intercept).isPrefixOf name || (`OpenSha.Transfer).isPrefixOf name || (`OpenSha.SelectionSet).isPrefixOf name || (`OpenSha.Delay).isPrefixOf name || (`OpenSha.Judgment).isPrefixOf name || (`OpenSha.Suit).isPrefixOf name || (`OpenSha.Claim).isPrefixOf name || (`OpenSha.DamageLedger).isPrefixOf name || (`OpenSha.PhaseCost).isPrefixOf name || (`OpenSha.Collection).isPrefixOf name || (`OpenSha.Sequence).isPrefixOf name || (`OpenSha.Decision).isPrefixOf name || (`OpenSha.Kernel.JournalLoadout).isPrefixOf name || (`OpenSha.Roster).isPrefixOf name || (`OpenSha.Strike).isPrefixOf name || (`OpenSha.Staged).isPrefixOf name || (`OpenSha.Progress).isPrefixOf name || (`OpenSha.Reserve).isPrefixOf name || (`OpenSha.Reaction).isPrefixOf name || (`OpenSha.Gift).isPrefixOf name || (`OpenSha.Field).isPrefixOf name || (`OpenSha.Offer).isPrefixOf name || (`OpenSha.Distribution).isPrefixOf name || required.contains name) && info.isTheorem then",
+  "    if ((`OpenSha.Unified).isPrefixOf name || (`OpenSha.UnifiedLowering).isPrefixOf name || (`OpenSha.UseHistory).isPrefixOf name || (`OpenSha.EventProgram).isPrefixOf name || (`OpenSha.Challenge).isPrefixOf name || (`OpenSha.Intercept).isPrefixOf name || (`OpenSha.Transfer).isPrefixOf name || (`OpenSha.SelectionSet).isPrefixOf name || (`OpenSha.Stock).isPrefixOf name || (`OpenSha.Delay).isPrefixOf name || (`OpenSha.Judgment).isPrefixOf name || (`OpenSha.Suit).isPrefixOf name || (`OpenSha.Claim).isPrefixOf name || (`OpenSha.DamageLedger).isPrefixOf name || (`OpenSha.PhaseCost).isPrefixOf name || (`OpenSha.Collection).isPrefixOf name || (`OpenSha.Sequence).isPrefixOf name || (`OpenSha.Decision).isPrefixOf name || (`OpenSha.Kernel.JournalLoadout).isPrefixOf name || (`OpenSha.Roster).isPrefixOf name || (`OpenSha.Strike).isPrefixOf name || (`OpenSha.Staged).isPrefixOf name || (`OpenSha.Progress).isPrefixOf name || (`OpenSha.Reserve).isPrefixOf name || (`OpenSha.Reaction).isPrefixOf name || (`OpenSha.Gift).isPrefixOf name || (`OpenSha.Field).isPrefixOf name || (`OpenSha.Offer).isPrefixOf name || (`OpenSha.Distribution).isPrefixOf name || required.contains name) && info.isTheorem then",
   "      let axioms ← collectAxioms name","      for ax in axioms do",
   "        unless #[`propext, `Classical.choice, `Quot.sound].contains ax do",
   "          throwError \"Untrusted axiom {ax} in {name}\"",
@@ -983,6 +1013,7 @@ for(let i=0;i<rows.length;i++){
 const report={schemaVersion:1,counts,total:rows.length,routingMoves,contracts,
   claim:"Finite differential observations; not a proof of all TypeScript executions.",
   paths:["engine/health.ts","engine/usage.ts","engine/ledger.ts","engine/match.ts","engine/skill-dsl/compiler.ts","engine/atomic/lower.ts","engine/atomic/actions.ts","engine/atomic/queries.ts","engine/atomic/events.ts",
+    "engine/atomic/stocks.ts","engine/atomic/stock-check.ts","engine/skill-dsl/stock-book.ts",
     "engine/atomic/delays.ts","engine/atomic/delay-check.ts","engine/atomic/delay-ledger.ts","engine/skill-dsl/delay-book.ts",
     "engine/atomic/judgments.ts","engine/atomic/judgment-check.ts","engine/atomic/judgment-ledger.ts","engine/skill-dsl/judgment-book.ts",
     "engine/atomic/suits.ts","engine/atomic/suit-check.ts","engine/skill-dsl/suit-book.ts",

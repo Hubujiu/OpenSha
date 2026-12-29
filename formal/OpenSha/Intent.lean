@@ -611,6 +611,14 @@ def suitTargets (s : Frame) (a : Suit.Program) : List Nat :=
       s.people.zipIdx.filterMap fun (t,i) =>
         if t.life == 0 && Suit.unused a s.flags s.owner i && !(discardableHand s i i).isEmpty then some i else none
 
+def stockReady (s : Frame) (p : Person) (a : Stock.Program) :=
+  a.version == p.general && p.life == 0 && s.actor == s.owner && s.phase == 3 &&
+  has s s.actor p a.key && !s.flags.contains a.key &&
+  if a.kind == "exchange" then
+    Stock.enough (s.pilot.stockWindow.spent.contains a.id) (p.hand.length + p.equipment.length)
+      (Stock.candidates s.draw (a.groups.headD 0)).length
+  else a.kind == "gather" && !(discardableHand s s.actor s.actor).isEmpty
+
 def activate (s : Frame) (p : Person) (name : String) :=
   if s.prompt = 5 then canAsk s p name
   else if canAsk s p name then true
@@ -629,8 +637,7 @@ def activate (s : Frame) (p : Person) (name : String) :=
          (p.hand ++ p.equipment).any (fun id => gate s "@canGift" (Deck.face id)) &&
          (Reserve.extreme (s.people.map fun t => if t.life == 0 then some t.hand.length else none)
             a.greatest a.other s.actor).any (· != s.actor)) ||
-       (name == "msgs-14393-classic/sk-14394" && p.general == "msgs-14393-classic" && s.actor == s.owner && s.phase == 3 && decide (0 < p.hand.length + p.equipment.length) && decide (p.hand.length + p.equipment.length ≤ (s.draw.filter (fun id => (Deck.card id).family == 0)).length)) ||
-       (name == "msgs-14393-classic/sk-14395" && p.general == "msgs-14393-classic" && s.actor == s.owner && s.phase == 3 && !p.hand.isEmpty) ||
+       ((Stock.key name).any (stockReady s p)) ||
        ((Collection.discount p.general).any fun rule => rule.key == name && has s s.actor p name &&
          s.actor == s.owner && s.phase == 3 && !s.flags.contains name) ||
        (Gift.action name).any (giftReady s p) ||
