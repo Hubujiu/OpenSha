@@ -53,9 +53,10 @@ function makeRule(form,id,key){
     replace:null,body:{ask:{yes:{batch:{items:[step('announce'),step({draw:{who:'owner',n:quantity}})]}},no:'skip'}}};
 }
 
-function generate(form,r,versionKey){
+function generate(form,r,{versionKey,identity}){
   const {name:title,generalName:runtimeName,source}=r;
-  const key=form==='unlimitedAttack'||form==='healthPrice'?title:versionKey+'/sk-'+source.pageId;
+  assert(['legacy','versioned'].includes(identity),'Missing candidate identity convention');
+  const key=identity==='legacy'?title:versionKey+'/sk-'+source.pageId;
   if(form==='damagePrice'){
     // The price precedes the range test. Frequency is per play phase,
     // independent of the number of different targets selected.
@@ -108,16 +109,16 @@ export function candidatePrograms({generals,skills},report){
     const evidence=verifySource(pin,s,owner,report.analyzed.find(a=>a.id===s.id));
     const form=forms.get(s.ruleFingerprint);
     assert(form,'No exact program review');
-    const {key,program,compiled}=generate(form,s,pin.versionKey);
-    const {name,hp,gender,faction}=pin;
-    assert.equal(digest({name,hp,gender,faction,key,program}),pin.programDigest,'Program changed after review');
+    const {key,program,compiled}=generate(form,s,pin);
+    const {name,hp,gender,faction,identity}=pin;
+    assert.equal(digest({name,hp,gender,faction,identity,key,program}),pin.programDigest,'Program changed after review');
     const executable=program.kind==='library'?compiled.pack.rules:compiled;
     for(const r of executable){
       assert(!ids.has(r.id),'Candidate rule ID collision');
       ids.add(r.id);
     }
     used.add(form);
-    records.set(s.id,{source:s,versionKey:pin.versionKey,hp:pin.hp,gender:pin.gender,faction:pin.faction,
+    records.set(s.id,{source:s,versionKey:pin.versionKey,hp,gender,faction,identity,
       evidence,key,program,compiled});
   }
   assert.equal(used.size,forms.size,'Unused review form');
@@ -134,24 +135,34 @@ function scopeLimitations(skills){
   return result;
 }
 
+// The catalog normalizes versionKey even on legacy rows. New profiles keep
+// their explicit key before and after installation. A published revision
+// is additional evidence and cannot be elided, coerced or inherited.
+export function checkInstalledProfile(profile,versionKey,revision,installed){
+  if(Object.hasOwn(profile,'versionKey'))assert.equal(profile.versionKey,versionKey,'Wrong candidate version');
+  const expected={...profile,versionKey};
+  if(Object.hasOwn(installed,'revision'))expected.revision=revision;
+  assert.deepEqual(installed,expected,'Installed identity does not match the reviewed source');
+}
+
 // Only whole sets reach this step. An exact installed match is additional
 // evidence, never a source from which the program could be copied.
 function groupCandidate(versionKey,owner,programs){
   const first=programs[0];
   const installed=productionCatalog.heroes.find(h=>h.versionKey===versionKey);
-  const {hp,gender,faction}=first;
-  const profile={skills:programs.map(r=>r.key),name:owner.name,hp,gender,faction,...installed?{}:{versionKey}};
+  const {hp,gender,faction,identity}=first;
+  const profile={skills:programs.map(r=>r.key),name:owner.name,hp,gender,faction,...identity==='legacy'?{}:{versionKey}};
   const evidence=[],skills=[];
   for(const item of programs){
     assert(item.versionKey===versionKey&&item.hp===hp&&item.gender===gender&&item.faction===faction&&
-      item.source.generalId===owner.id,'Cross-version program group');
+      item.identity===identity&&item.source.generalId===owner.id,'Cross-version program group');
     const source={url:owner.source.revisionUrl,revision:owner.source.revisionId,scope:'general-page'};
     skills.push({key:item.key,source,programs:[item.program]});
     evidence.push(item.evidence);
   }
   const hero={versionKey,profile,skills};
   if(installed){
-    assert.deepEqual({...profile,versionKey},installed.profile,'Installed identity does not match the reviewed source');
+    checkInstalledProfile(profile,versionKey,owner.source.revisionId,installed.profile);
     assert.equal(programs.length,installed.skills.length,'Incomplete installed skill set');
     programs.forEach(({key,program,compiled},i)=>{
       const prior=installed.skills[i];
@@ -258,6 +269,15 @@ function groupPlans(snapshot,details,versions,programs){
   return {groups,heroes};
 }
 
+const trustedPlans=new WeakSet();
+function lock(value){
+  if(value&&typeof value==='object'&&!Object.isFrozen(value)){
+    Object.freeze(value);
+    for(const child of Object.values(value))lock(child);
+  }
+  return value;
+}
+
 export async function candidatePlan(){
   const {status}=await verifySnapshot(directory);
   const inputs=readCapabilityInputs();
@@ -280,10 +300,13 @@ export async function candidatePlan(){
     patterns:forms.size,compiledSkills:skills.length,completeGroups:heroes.length};
   const plan={schema:1,admission:'material-only',acquisition:status,counts,materials,groups,skills,heroes};
   // No shared mutable references to rule templates escape the builder.
-  return structuredClone({...plan,planDigest:digest(plan)});
+  const canonical=lock(structuredClone({...plan,planDigest:digest(plan)}));
+  trustedPlans.add(canonical);
+  return canonical;
 }
 
 export function selectCandidate(plan,option,key){
+  assert(trustedPlans.has(plan),'Only an independently regenerated plan can select candidates');
   if(option==='--plan')return plan;
   if(option==='--check'){
     const {admission,acquisition,counts,planDigest}=plan;

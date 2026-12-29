@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {candidatePlan,candidatePrograms,checkRawReviews,digest,replayCandidate,selectCandidate} from './programs.mjs';
+import {candidatePlan,candidatePrograms,checkInstalledProfile,checkRawReviews,digest,replayCandidate,selectCandidate} from './programs.mjs';
 import {quota} from '../../engine/skill-dsl/challenge-book.ts';
 import {targetAllows} from '../../engine/atomic/challenges.ts';
 
@@ -99,4 +99,25 @@ test('exact reviews require present, unique and verified current pages and sourc
     assert.throws(()=>generate([...others,...changed]));
   assert.throws(()=>generate(skills,{...report,analyzed:report.analyzed.filter(a=>a.id!==s.id)}),/unresolved/);
   assert.throws(()=>checkRawReviews({generalPages:[],skillPages:[]}),/original/);
+});
+
+test('installation cannot drop a version key or accept a stale source revision',()=>{
+  for(const key of ['msgs-351-classic','msgs-1058-classic']){
+    const {hero,evidence}=emit(key).input;
+    const revision=evidence[0].material.generalRevision;
+    const normalized={...hero.profile,versionKey:key};
+    assert.equal(Object.hasOwn(hero.profile,'versionKey'),key==='msgs-1058-classic');
+    checkInstalledProfile(hero.profile,key,revision,normalized);
+    checkInstalledProfile(hero.profile,key,revision,{...normalized,revision});
+    for(const mismatch of [{revision:revision+1},{revision:null},{revision:String(revision)},{versionKey:undefined}])
+      assert.throws(()=>checkInstalledProfile(hero.profile,key,revision,{...normalized,...mismatch}),/identity/);
+    assert.throws(()=>checkInstalledProfile({...hero.profile,versionKey:'other'},key,revision,normalized),/version/);
+  }
+});
+
+test('a fabricated in-memory plan is not a trusted verifier for itself',()=>{
+  const fake=structuredClone(plan);
+  fake.heroes[0].input.admission='approved';
+  assert.throws(()=>replayCandidate(fake,bytes(fake.heroes[0])),/regenerated/);
+  assert.throws(()=>{plan.heroes[0].input.admission='approved';},TypeError);
 });
