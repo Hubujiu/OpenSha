@@ -1,3 +1,4 @@
+import {observations,pinObservations} from "./unified-observations.mjs";
 import {expectedResult} from "../engine/atomic/projection.ts";
 import {refundPrograms} from "../engine/skill-dsl/installed.ts";
 import {recipientAllowed,refundAvailable,returnDebt,rewardsDraw,singleBatch} from "../engine/skill-dsl/refunds.ts";
@@ -1045,7 +1046,7 @@ writeFileSync(auditPath,["import OpenSha","import OpenSha.Unified","import OpenS
   "    | some info => unless info.isTheorem do throwError \"Contract is not a theorem: {name}\"",
   "    | none => throwError \"Missing contract: {name}\"",
   "  for (name, info) in env.constants do",
-  "    if ((`OpenSha.UnifiedHost).isPrefixOf name || (`OpenSha.UnifiedTransfer).isPrefixOf name || (`OpenSha.PreparationReplay).isPrefixOf name || (`OpenSha.AtomicCommands).isPrefixOf name || (`OpenSha.Unified).isPrefixOf name || (`OpenSha.UnifiedLowering).isPrefixOf name || (`OpenSha.UseHistory).isPrefixOf name || (`OpenSha.EventProgram).isPrefixOf name || (`OpenSha.Challenge).isPrefixOf name || (`OpenSha.Intercept).isPrefixOf name || (`OpenSha.Transfer).isPrefixOf name || (`OpenSha.SelectionSet).isPrefixOf name || (`OpenSha.RecordReplay).isPrefixOf name || (`OpenSha.ComparisonReplay).isPrefixOf name || (`OpenSha.PhysicalCost).isPrefixOf name || (`OpenSha.Refund).isPrefixOf name || (`OpenSha.Counter).isPrefixOf name || (`OpenSha.Stock).isPrefixOf name || (`OpenSha.Delay).isPrefixOf name || (`OpenSha.Judgment).isPrefixOf name || (`OpenSha.Suit).isPrefixOf name || (`OpenSha.Claim).isPrefixOf name || (`OpenSha.DamageLedger).isPrefixOf name || (`OpenSha.PhaseCost).isPrefixOf name || (`OpenSha.Collection).isPrefixOf name || (`OpenSha.Sequence).isPrefixOf name || (`OpenSha.Decision).isPrefixOf name || (`OpenSha.Kernel.JournalLoadout).isPrefixOf name || (`OpenSha.Roster).isPrefixOf name || (`OpenSha.Strike).isPrefixOf name || (`OpenSha.Staged).isPrefixOf name || (`OpenSha.Progress).isPrefixOf name || (`OpenSha.Reserve).isPrefixOf name || (`OpenSha.Reaction).isPrefixOf name || (`OpenSha.Gift).isPrefixOf name || (`OpenSha.Field).isPrefixOf name || (`OpenSha.Offer).isPrefixOf name || (`OpenSha.Distribution).isPrefixOf name || required.contains name) && info.isTheorem then",
+  "    if ((`OpenSha.UnifiedHost).isPrefixOf name || (`OpenSha.UnifiedTransfer).isPrefixOf name || (`OpenSha.PreparationReplay).isPrefixOf name || (`OpenSha.AtomicCommands).isPrefixOf name || (`OpenSha.AtomicTransfers).isPrefixOf name || (`OpenSha.Unified).isPrefixOf name || (`OpenSha.UnifiedLowering).isPrefixOf name || (`OpenSha.UseHistory).isPrefixOf name || (`OpenSha.EventProgram).isPrefixOf name || (`OpenSha.Challenge).isPrefixOf name || (`OpenSha.Intercept).isPrefixOf name || (`OpenSha.Transfer).isPrefixOf name || (`OpenSha.SelectionSet).isPrefixOf name || (`OpenSha.RecordReplay).isPrefixOf name || (`OpenSha.ComparisonReplay).isPrefixOf name || (`OpenSha.PhysicalCost).isPrefixOf name || (`OpenSha.Refund).isPrefixOf name || (`OpenSha.Counter).isPrefixOf name || (`OpenSha.Stock).isPrefixOf name || (`OpenSha.Delay).isPrefixOf name || (`OpenSha.Judgment).isPrefixOf name || (`OpenSha.Suit).isPrefixOf name || (`OpenSha.Claim).isPrefixOf name || (`OpenSha.DamageLedger).isPrefixOf name || (`OpenSha.PhaseCost).isPrefixOf name || (`OpenSha.Collection).isPrefixOf name || (`OpenSha.Sequence).isPrefixOf name || (`OpenSha.Decision).isPrefixOf name || (`OpenSha.Kernel.JournalLoadout).isPrefixOf name || (`OpenSha.Roster).isPrefixOf name || (`OpenSha.Strike).isPrefixOf name || (`OpenSha.Staged).isPrefixOf name || (`OpenSha.Progress).isPrefixOf name || (`OpenSha.Reserve).isPrefixOf name || (`OpenSha.Reaction).isPrefixOf name || (`OpenSha.Gift).isPrefixOf name || (`OpenSha.Field).isPrefixOf name || (`OpenSha.Offer).isPrefixOf name || (`OpenSha.Distribution).isPrefixOf name || required.contains name) && info.isTheorem then",
   "      let axioms ← collectAxioms name","      for ax in axioms do",
   "        unless #[`propext, `Classical.choice, `Quot.sound].contains ax do",
   "          throwError \"Untrusted axiom {ax} in {name}\"",
@@ -1074,10 +1075,13 @@ for(let i=0;i<rows.length;i++){
   assert.ok(!("error" in actual),"Lean decoder failed at "+i+": "+JSON.stringify({input:rows[i],actual}));
   assert.deepEqual(actual,expected[i],"Lean/host disagreement at "+i+": "+JSON.stringify(rows[i]));
 }
-const report={schemaVersion:1,counts,total:rows.length,routingMoves,contracts,
+// Use host key order after deep equality to avoid depending on the Lean JSON encoder's member order.
+const corpus=observations(rows,expected);
+pinObservations(process.argv[2]??"--check",resolve(root,"docs/unified/observations.json"),corpus);
+const report={schemaVersion:1,counts,total:rows.length,routingMoves,contracts,corpus,
   claim:"Finite differential observations; not a proof of all TypeScript executions.",
   paths:["engine/health.ts","engine/usage.ts","engine/ledger.ts","engine/match.ts","engine/skill-dsl/compiler.ts","engine/atomic/lower.ts","engine/atomic/actions.ts","engine/atomic/queries.ts","engine/atomic/events.ts",
-    "engine/atomic/projection.ts","engine/atomic/preparation-view.ts","engine/atomic/commands.ts","engine/atomic/access.ts","engine/atomic/apply.ts",
+    "engine/atomic/projection.ts","engine/atomic/offer-payment.ts","engine/same-data.ts","engine/atomic/preparation-view.ts","engine/atomic/commands.ts","engine/atomic/access.ts","engine/atomic/apply.ts",
     "engine/atomic/physical-cost.ts","engine/atomic/record-check.ts","engine/atomic/record-wire.ts",
     "engine/atomic/comparison-check.ts","engine/atomic/comparison-wire.ts","engine/skill-dsl/challenge-book.ts",
     "engine/atomic/refunds.ts","engine/atomic/refund-check.ts","engine/skill-dsl/refund-book.ts",
