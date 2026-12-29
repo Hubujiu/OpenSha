@@ -61,41 +61,77 @@ def ledger (s t : Frame) (c : Command) : Bool := Id.run do
   let actual := t.pilot.gifts?.getD []
   return rewards.isEmpty && pending.reverse ++ registered s t c == actual && decide (actual.map GiftMark.id).Nodup
 
-def requested (s t : Frame) (c : Command) : Bool := Id.run do
-  if !(phaseEvidence s && phaseEvidence t) then return false
-  if (phaseChoice t).isNone then
-    if t.phase == 3 && (t.prompt == 2 || t.prompt == 3) && t.actor == t.owner &&
-        t.ticks.any (fun x => x.kind == 2 && x.value == 3) then
-      if let some a := plan t then
-        if (choices {t with prompt := 2} ⟨a.id,a.first,0,[],[],[]⟩).isSome then return false
-  if let some v := phaseChoice t then
-    if !valid t v || (v.stage != "exact" && !t.ticks.any fun x => x.kind == 2 && x.value == t.phase)
-      then return false
-  let closed := !t.pilot.giftChoice?.any (·.stage == "exact")
-  let some w := phaseChoice s | return closed
-  let some a := plan s | return false
-  let some p := s.people[s.owner]? | return false
-  let some choice := w.menu[c.choice]? | return false
-  if !valid s w || c.kind != 0 || c.actor != s.actor then return false
-  let n :: rest := choice | return closed
+private def ordinary (t : Frame) : Bool := Id.run do
+  if t.phase == 3 && (t.prompt == 2 || t.prompt == 3) && t.actor == t.owner &&
+      t.ticks.any (fun x => x.kind == 2 && x.value == 3) then
+    if let some a := plan t then
+      if (choices {t with prompt := 2} ⟨a.id,a.first,0,[],[],[]⟩).isSome then return false
+  return true
+
+def offered (t : Frame) : Bool :=
+  match phaseChoice t with
+  | none => ordinary t
+  | some v => valid t v && (v.stage == "exact" || t.ticks.any fun x => x.kind == 2 && x.value == t.phase)
+
+def closed (t : Frame) := !t.pilot.giftChoice?.any (·.stage == "exact")
+
+def payer (s : Frame) (w : GiftChoice) (a : Plan) := if a.fromOwner then s.owner else w.other
+def recipient (s : Frame) (w : GiftChoice) (a : Plan) := if a.fromOwner then w.other else s.owner
+
+def due (s : Frame) (w : GiftChoice) (a : Plan) (p : Person) :=
+  count a.count p.hp.toNat (materials s (payer s w a)).length
+
+def remaining (w : GiftChoice) (card : Nat) :=
+  w.menu.filter fun row => row.head? != some card
+
+/-- The selected card is reserved, not moved. The other options keep
+    their relative order and a health-based charge cannot be repriced. -/
+def resume (s t : Frame) (w : GiftChoice) (a : Plan) (p : Person) (n : Nat) :=
+  t.transfers.isEmpty && start s t w w.other (w.paid ++ [n]) && t.actor == s.actor &&
+  (t.pilot.giftChoice?.any fun v => v.shown == w.shown && v.menu == remaining w n) &&
+  (t.people[t.owner]?.any fun q => count a.count q.hp.toNat (materials t (payer s w a)).length == due s w a p)
+
+def routes (s : Frame) (w : GiftChoice) (a : Plan) (actor : Person) (n : Nat) :=
+  (w.paid ++ [n]).flatMap (payment actor (payer s w a) (recipient s w a))
+
+def funded (actor : Person) (w : GiftChoice) (n : Nat) :=
+  decide (w.paid ++ [n]).Nodup &&
+    (w.paid ++ [n]).all fun id => actor.hand.contains id || actor.equipment.contains id
+
+def settle (s t : Frame) (w : GiftChoice) (a : Plan) (p : Person) (n : Nat) :=
+  if w.paid.length + 1 < due s w a p then resume s t w a p n
+  else w.paid.length + 1 == due s w a p && closed t &&
+    s.people[payer s w a]?.any fun actor =>
+      let moves := routes s w a actor n
+      funded actor w n && t.transfers.take moves.length == moves
+
+private def beginRequest (s t : Frame) (w : GiftChoice) (a : Plan) (p : Person)
+    (choice : List Nat) : Bool := Id.run do
+  let n :: rest := choice | return closed t
   if w.stage == "reveal" then return t.transfers.isEmpty && start s t w n []
-  if w.stage == "obtain" then
-    let some q := s.people[n]? | return false
-    let some m := t.transfers.head? | return false
-    let some code := rest.head? | return false
-    if code == 0 && !q.hand.contains m.id then return false
-    let moves := payment q n s.owner (if code == 0 then m.id else code-1)
-    if t.transfers.take moves.length != moves then return false
-    if count a.count p.hp.toNat (materials t s.owner).length == 0 then return closed
-    return t.transfers == moves && start s t w n []
-  let giver := if a.fromOwner then s.owner else w.other
-  let target := if a.fromOwner then w.other else s.owner
-  let ids := w.paid ++ [n]
-  if ids.length < count a.count p.hp.toNat (materials s giver).length then
-    return t.transfers.isEmpty && start s t w w.other ids
-  let some actor := s.people[giver]? | return false
-  let moves := ids.flatMap (payment actor giver target)
-  return closed && t.transfers.take moves.length == moves
+  let some q := s.people[n]? | return false
+  let some m := t.transfers.head? | return false
+  let some code := rest.head? | return false
+  if code == 0 && !q.hand.contains m.id then return false
+  let moves := payment q n s.owner (if code == 0 then m.id else code-1)
+  if moves.isEmpty || t.transfers.take moves.length != moves then return false
+  if count a.count p.hp.toNat (materials t s.owner).length == 0 then return closed t
+  return t.transfers == moves && start s t w n []
+
+def requested (s t : Frame) (c : Command) : Bool :=
+  phaseEvidence s && phaseEvidence t && offered t &&
+  match phaseChoice s with
+  | none => closed t
+  | some w =>
+    match plan s, s.people[s.owner]?, w.menu[c.choice]? with
+    | some a, some p, some row =>
+      valid s w && c.kind == 0 && c.actor == s.actor &&
+        if w.stage == "exact" then
+          match row with
+          | [n] => settle s t w a p n
+          | _ => false
+        else beginRequest s t w a p row
+    | _, _, _ => false
 
 def step (s t : Frame) (c : Command) := requested s t c && ledger s t c
 
@@ -105,5 +141,115 @@ def check (s : Frame) : List Entry → Bool
 
 theorem accepted_first {s e es} (h : check s (e :: es)) :
     step s e.next e.action ∧ check e.next es := by simpa [check] using h
+
+def Exact (s : Frame) (w : GiftChoice) := s.pilot.giftChoice? = some w ∧ w.stage = "exact"
+
+def Selected (s : Frame) (c : Command) (w : GiftChoice) (a : Plan) (p : Person) (n : Nat) :=
+  valid s w = true ∧ plan s = some a ∧ s.people[s.owner]? = some p ∧
+  c.kind = 0 ∧ c.actor = s.actor ∧ w.menu[c.choice]? = some [n]
+
+def Continues (s t : Frame) (w : GiftChoice) (a : Plan) (p : Person) (n : Nat) :=
+  t.turn = s.turn ∧ t.owner = s.owner ∧ t.phase = s.phase ∧ t.actor = s.actor ∧
+  t.transfers = [] ∧ t.count < s.count ∧
+  ∃ v q, Exact t v ∧ valid t v = true ∧ t.people[t.owner]? = some q ∧
+    v.id = w.id ∧ v.other = w.other ∧ v.paid = w.paid ++ [n] ∧
+    v.shown = w.shown ∧ v.menu = remaining w n ∧ due t v a q = due s w a p
+
+def Delivered (s t : Frame) (w : GiftChoice) (a : Plan) (n : Nat) :=
+  closed t = true ∧ ∃ actor, s.people[payer s w a]? = some actor ∧
+    let moves := routes s w a actor n
+    funded actor w n = true ∧ t.transfers.take moves.length = moves
+
+private theorem phase_exact {s w} (h : Exact s w) : phaseChoice s = some w := by
+  simp [phaseChoice,h.1,isPhase,h.2]
+
+theorem menu_decreases {w : GiftChoice} {i n : Nat} (chosen : w.menu[i]? = some [n]) :
+    (remaining w n).length < w.menu.length := by
+  have sub : (remaining w n).Sublist w.menu := List.filter_sublist
+  apply Nat.lt_of_not_ge
+  intro le
+  have m := List.mem_of_getElem? chosen
+  rw [← sub.eq_of_length_le le] at m
+  simp [remaining] at m
+
+private theorem resume_facts {s t w a p n c}
+    (ok : resume s t w a p n = true) (offer : offered t = true)
+    (selected : Selected s c w a p n) : Continues s t w a p n := by
+  cases ht : t.pilot.giftChoice? with
+  | none => simp [resume,ht] at ok
+  | some v =>
+    cases hq : t.people[t.owner]? with
+    | none => simp [resume,hq] at ok
+    | some q =>
+      simp [resume,start,ht,hq,and_assoc] at ok
+      obtain ⟨empty,turn,owner,phase,id,stage,other,paid,actor,shown,menu,amount⟩ := ok
+      have exactT : Exact t v := ⟨ht,stage⟩
+      have tv : valid t v = true := by
+        rw [offered,phase_exact exactT] at offer
+        exact ((Bool.and_eq_true _ _).mp offer).1
+      have smaller : t.count < s.count := by
+        rw [← (exact_menu tv).1,menu,← (exact_menu selected.1).1]
+        exact menu_decreases selected.2.2.2.2.2
+      refine ⟨turn,owner,phase,actor,empty,smaller,v,q,exactT,tv,hq,id,other,paid,shown,menu,?_⟩
+      simpa [due,payer,owner,other] using amount
+
+private theorem selection {s t c w} (ok : step s t c = true) (active : Exact s w) :
+    ∃ a p n, Selected s c w a p n ∧ settle s t w a p n = true := by
+  have h := ((Bool.and_eq_true _ _).mp ok).1
+  rw [requested,phase_exact active] at h
+  cases ha : plan s with
+  | none => simp [ha] at h
+  | some a =>
+    cases hp : s.people[s.owner]? with
+    | none => simp [ha,hp] at h
+    | some p =>
+      cases hc : w.menu[c.choice]? with
+      | none => simp [ha,hp,hc] at h
+      | some row =>
+        cases row with
+        | nil => simp [ha,hp,hc,active.2] at h
+        | cons n rest =>
+          cases rest with
+          | cons => simp [ha,hp,hc,active.2] at h
+          | nil =>
+            simp [ha,hp,hc,active.2,and_assoc] at h
+            obtain ⟨_,_,_,validS,kind,actor,paid⟩ := h
+            exact ⟨a,p,n,⟨validS,ha,hp,kind,actor,hc⟩,paid⟩
+
+/-- Every accepted exact choice extends the same ticket or commits all
+    reserved cards in order. No successful transition abandons the debt. -/
+theorem exact_step {s t c w} (ok : step s t c = true) (active : Exact s w) :
+    ∃ a p n, Selected s c w a p n ∧
+      ((w.paid.length + 1 < due s w a p ∧ Continues s t w a p n) ∨
+       (w.paid.length + 1 = due s w a p ∧ Delivered s t w a n)) := by
+  obtain ⟨a,p,n,selected,done⟩ := selection ok active
+  refine ⟨a,p,n,selected,?_⟩
+  unfold settle at done
+  split at done
+  next lt =>
+    have h := ((Bool.and_eq_true _ _).mp ok).1
+    simp only [requested,Bool.and_eq_true] at h
+    exact .inl ⟨lt,resume_facts done h.1.2 selected⟩
+  next =>
+    cases hg : s.people[payer s w a]? with
+    | none => simp [hg] at done
+    | some g =>
+      simp [hg,and_assoc] at done
+      exact .inr ⟨done.1,done.2.1,g,hg,done.2.2⟩
+
+theorem every_card_routed {s t w a n} (done : Delivered s t w a n) {id : Nat}
+    (charged : id ∈ w.paid ++ [n]) :
+    ∃ actor, s.people[payer s w a]? = some actor ∧
+      (⟨id,(if actor.hand.contains id then 3 else 4)+4*payer s w a,3+4*recipient s w a,false⟩ :
+        Routing.Move) ∈ t.transfers := by
+  obtain ⟨_,actor,ha,funds,moved⟩ := done
+  refine ⟨actor,ha,List.mem_of_mem_take (i := (routes s w a actor n).length) ?_⟩
+  rw [moved]
+  refine List.mem_flatMap.mpr ⟨id,charged,?_⟩
+  have held := List.all_eq_true.mp ((Bool.and_eq_true _ _).mp funds).2 id charged
+  simp only [Bool.or_eq_true,List.contains_iff_mem] at held
+  rcases held with hand | gear
+  · simp [payment,PhysicalCost.deliver,PhysicalCost.detach,hand]
+  · simp [payment,PhysicalCost.deliver,PhysicalCost.detach,gear]
 
 end OpenSha.Gift

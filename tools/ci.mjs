@@ -35,7 +35,7 @@ const cliTests=["identity-intake","replay-summary","voice-sheet","device-report"
   "tools/skill-actions.test.mjs",
   "tools/skill-events.test.mjs",
   "tools/skill-history.test.mjs","tools/skill-challenges.test.mjs","tools/skill-intercepts.test.mjs",
-  "tools/identity-boundary.test.mjs","tools/product-table.test.mjs",
+  "tools/identity-boundary.test.mjs","tools/product-table.test.mjs","tools/pool-interactions.test.mjs",
   "tools/hero-core/index.test.mjs","tools/hero-loadout.test.mjs","tools/hero-bot.test.mjs","tools/hero-ledgers.test.mjs",
   "tools/compile-roster.test.mjs","tools/unified-observations.test.mjs","tools/atomic-projection.test.mjs","tools/atomic-commands.test.mjs","tools/skill-refunds.test.mjs","tools/skill-counters.test.mjs","tools/skill-stocks.test.mjs","tools/skill-delays.test.mjs","tools/skill-judgments.test.mjs","tools/skill-suits.test.mjs","tools/skill-claims.test.mjs","tools/skill-phase-costs.test.mjs","tools/skill-collections.test.mjs","tools/skill-sequences.test.mjs","tools/skill-decisions.test.mjs","tools/skill-strikes.test.mjs","tools/skill-staged.test.mjs","tools/skill-progress.test.mjs","tools/skill-reserves.test.mjs","tools/skill-reactions.test.mjs","tools/skill-gifts.test.mjs","tools/skill-fields.test.mjs","tools/skill-offers.test.mjs","tools/skill-sets.test.mjs","tools/skill-queries.test.mjs","tools/skill-transfers.test.mjs",
   "tools/skill-dsl-review.test.mjs",
@@ -237,7 +237,7 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     run(node,["tools/verify-phase-skip.mjs","--proof"],"phase-skip");
     const mixed=run(node,["tools/verify-pool.mjs","--proof"],"mixed-proof");
     const stats=JSON.parse(mixed.match(/^MIXED_IDENTITY (.+)$/m)[1]);
-    assert.ok(stats.games>=34 && stats.games===stats.leanGames && stats.negativeChecks>=7);
+    assert.ok(stats.games>=49 && stats.games===stats.leanGames && stats.coldRestores>=89 && stats.negativeChecks>=38);
     const matrix=run(node,["tools/verify-pool.mjs","--matrix-proof"],"mixed-matrix-proof");
     const pairs=JSON.parse(matrix.match(/^MIXED_IDENTITY (.+)$/m)[1]);
     assert.ok(pairs.games>=395 && pairs.games===pairs.leanGames && pairs.negativeChecks>=11);
@@ -292,7 +292,7 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     assert.equal(admission.requested,intake.reviewed.length);
     assert.equal(admission.installed,intake.baseline+intake.additions.length);
     assert.equal(admission.initial,intake.screen.installedSkills+intake.screen.eligibleSkills);
-    assert.ok(admission.rules>=146&&admission.negativeControls>=43);
+    assert.ok(admission.rules>=146&&admission.negativeControls>=47);
     assert.equal(admission.witnesses,witnesses.length);
     assert.equal(admission.games,intake.lean.games);
     assert.equal(admission.steps,intake.steps);

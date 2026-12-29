@@ -4,14 +4,14 @@ import OpenSha.ActionProgram
 namespace OpenSha.ActionProgram
 
 def book : List Plan := [
-  ⟨200001,"苦肉",false,false,0,false,0,0,"none",0,false,false,"any",false,false,false,[]⟩,
-  ⟨200002,"制衡",false,true,0,true,1,162,"discard",0,false,false,"any",false,false,false,[]⟩,
-  ⟨200003,"仁德",false,false,0,false,1,162,"give",1,true,false,"any",false,false,false,["仁德·一","仁德·二"]⟩,
-  ⟨200004,"反间",false,true,1,false,0,0,"none",1,true,false,"any",false,false,true,[]⟩,
-  ⟨200005,"青囊",false,true,0,false,1,1,"discard",1,false,true,"any",false,false,false,[]⟩,
-  ⟨200006,"结姻",false,true,0,false,2,2,"discard",1,true,true,"男",false,false,false,[]⟩,
-  ⟨200007,"离间",false,true,0,true,1,1,"discard",2,true,false,"男",true,false,false,[]⟩,
-  ⟨200008,"木牛流马",true,true,0,false,1,1,"store",1,false,false,"any",false,true,false,[]⟩]
+  ⟨200001,"苦肉",false,false,0,false,0,0,"none",0,false,false,"any",none,false,false,[]⟩,
+  ⟨200002,"制衡",false,true,0,true,1,162,"discard",0,false,false,"any",none,false,false,[]⟩,
+  ⟨200003,"仁德",false,false,0,false,1,162,"give",1,true,false,"any",none,false,false,["仁德·一","仁德·二"]⟩,
+  ⟨200004,"反间",false,true,1,false,0,0,"none",1,true,false,"any",none,false,true,[]⟩,
+  ⟨200005,"青囊",false,true,0,false,1,1,"discard",1,false,true,"any",none,false,false,[]⟩,
+  ⟨200006,"结姻",false,true,0,false,2,2,"discard",1,true,true,"男",none,false,false,[]⟩,
+  ⟨200007,"离间",false,true,0,true,1,1,"discard",2,true,false,"男",some .firstAttacks,false,false,[]⟩,
+  ⟨200008,"木牛流马",true,true,0,false,1,1,"store",1,false,false,"any",none,true,false,[]⟩]
 
 theorem unique_id : (book.map Plan.id).Nodup := by decide
 theorem unique_key : (book.map Plan.key).Nodup := by decide

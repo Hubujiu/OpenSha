@@ -571,15 +571,16 @@ def actionCards (s : Frame) (p : Person) (a : ActionProgram.Plan) :=
 def actionSeats (s : Frame) (a : ActionProgram.Plan) (chosen : List Nat) :=
   if chosen.length >= a.count then [] else
     let seats := s.people.zipIdx.filterMap fun (q,i) =>
-      if q.life == 0 && !chosen.contains i && (!a.other || i != s.actor) &&
+      if q.life == 0 && (!a.other || i != s.actor) &&
         (!a.injured || q.hp < q.cap) &&
         (a.gender == "any" || (Roster.lookup q.general).any (fun h => h.gender == a.gender)) &&
         (!a.freeTreasure || i == s.actor || !q.treasure)
       then some i else none
     let exposed := fun i => (s.people[i]?).any (fun q =>
       !blockedBySkill s i q 7 "决斗" q.hand.length)
-    if !a.duel then seats else
-    seats.filter (fun i => if chosen.isEmpty then seats.any (fun j => i != j && exposed j) else exposed i)
+    match a.duel with
+    | none => seats.filter (fun i => !chosen.contains i)
+    | some d => ActionProgram.duelCandidates d seats chosen exposed
 
 def canStart (s : Frame) (p : Person) (a : ActionProgram.Plan) :=
   s.actor == s.owner && s.phase == 3 &&

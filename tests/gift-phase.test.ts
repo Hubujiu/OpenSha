@@ -44,14 +44,14 @@ test("discard entry and exact payment share permissions and the complete live me
   }
 });
 
-test("a paid prefix spends one decision and leaves room for every incoming discard",()=>{
+test("a paid prefix leaves room for one authenticated loss decision and every incoming discard",()=>{
   for(let due=1;due<=162;due++){
     let remaining=entryBound(due);
     for(let paid=0;paid<due;paid++){
       const n=paymentBound(due,paid);
-      if(n>=remaining||n<=due)throw Error("Nondecreasing payment countdown");
+      if(n>=remaining||n<=due+1)throw Error("Nondecreasing payment countdown");
       remaining=n;
     }
-    expect(remaining).toBe(due+1);
+    expect(remaining).toBe(due+2);
   }
 });

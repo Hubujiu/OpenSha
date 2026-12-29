@@ -18,6 +18,8 @@
 
 机器可复算的规模、位置与缺口见 [ability-inventory.json](ability-inventory.json)，阅读版见 [ability-inventory.md](ability-inventory.md)。完整武将验收结果见 [hero-validation.json](hero-validation.json)。这些统计仅描述当前代码，不表示额外武将已经接入。
 
+跨技能实战见[混搭结算与共享记录准入](interaction-contracts.md)。其中列出 49 局专项回归、395 局同桌矩阵和另行执行的 400 局混搭测试，以及从日志定位支付中断、实体移牌和成长时点的方法。
+
 ## 执行链
 
 ```mermaid

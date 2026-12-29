@@ -47,9 +47,11 @@ function passiveChoice(g,p,q){
       assert.equal(step.obtain,a.value==='obtain');
       assert(a.conditions.find(c=>c.fact==='zone').allowed.includes(zone));
       assert(!p.storage.includes(step.card));
-      for(const patch of [{queryId:0},{obtain:!step.obtain},{name:a.key}]){
+      const unbound={...step};
+      delete unbound.queryId;
+      for(const forged of [unbound,{...step,queryId:0},{...step,obtain:!step.obtain},{...step,name:a.key}]){
         const copy=structuredClone(g);
-        assert.throws(()=>swapJudge(copy,{...step,...patch}),/Expired retrial source/);
+        assert.throws(()=>swapJudge(copy,forged),/Expired retrial source/);
         assert.deepEqual(project(copy),project(g));
       }
       return {index,zone,a};

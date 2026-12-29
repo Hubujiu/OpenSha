@@ -11,6 +11,7 @@ import {builtinSkillLibrary} from '../content/skill-library.ts';
 import {wuSkillLibrary} from '../content/wu-skill-library.ts';
 import * as installed from '../engine/skill-dsl/installed.ts';
 import {linkGrants} from '../engine/skill-dsl/grants.ts';
+import {checkProgramLayout} from '../engine/skill-dsl/channels.ts';
 import {compileSkillLibrary} from '../engine/skill-dsl/library.ts';
 import {readPack} from '../engine/ruleset/pack.ts';
 
@@ -99,7 +100,7 @@ export function linkPrograms(heroes,libraries,programs){
       attach(h.versionKey,key,1,r.id);
     }
   }
-  for(const p of programs){
+  for(const p of checkProgramLayout(programs)){
     if(p.order==='equipment'){
       assert(p.versionKey==='equipment'&&!ids.has(p.id),'Invalid equipment program');
       ids.set(p.id,p);continue;

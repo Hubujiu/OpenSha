@@ -2,7 +2,8 @@ import type {Frame,Command} from "../kernel.ts";
 import type {Game,Effect} from "../model.ts";
 import type {Suit} from "../cards.ts";
 import {catalog} from "../generated.ts";
-import {hand,gear,deck,trash,table} from "../movement.ts";
+import {hand,deck,trash,table} from "../movement.ts";
+import {routed} from "./physical-cost.ts";
 import {strikeFor,strikeById} from "../skill-dsl/strike-book.ts";
 import {visible,frameSuit} from "../intent.ts";
 
@@ -170,9 +171,9 @@ export function strikeMatches(s:Frame,t:Frame,c:Command){
   if(stage==="planOffer")return !pub.length&&(c.choice===0?sealed&&next?.stage==="sealPlan":after);
   if(stage==="sealPlan")return sealed&&!notes.length&&next?.stage==="counterPlan"&&next.plan===c.choice+1;
   if(stage==="planObtain"){
-    const code=choices[c.choice],r=t.transfers[0];
-    return !pub.length&&after&&r?.dst===hand(owner)&&!r.bottom&&(code===0?
-      r.src===hand(target)&&s.people[target].hand.includes(r.id):r.src===gear(target)&&r.id===code-1);
+    const code=choices[c.choice],p=s.people[target],id=code===0?t.transfers[0]?.id:code-1;
+    return !pub.length&&after&&id!==undefined&&(code===0?p.hand:p.equipment).includes(id)&&
+      routed(s,t,target,owner,[id])>0;
   }
   if(stage==="suitOffer"&&c.choice!==0)return after&&!pub.length&&quiet;
   const n=pub[0],a=strikeFor(s.people[owner].general)!;

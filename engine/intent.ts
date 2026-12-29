@@ -18,6 +18,7 @@ import type {SetAction} from "./skill-dsl/sets.ts";
 import {transferAt} from "./skill-dsl/transfer-book.ts";
 import {discounted,gateAllows,interceptAt} from "./skill-dsl/intercept-book.ts";
 import {actionProgram} from "./atomic/actions.ts";
+import {duelCandidates,pairedDuel} from "./skill-dsl/actions.ts";
 import {recruitment,materialFacts,prohibits,querySkills,unboundedRange} from "./atomic/queries.ts";
 import type {ChallengeProgram} from "./skill-dsl/challenges.ts";
 import {quota as challengeQuota} from "./skill-dsl/challenge-book.ts";
@@ -356,8 +357,9 @@ function activate(s: Frame, p: Person, name: string) {
   const seats=s.people.filter(t=>t.life===0 && (!targets.other || p!==t) &&
     (!targets.injured || t.hp<t.cap) && (targets.gender==="any" || genders.get(t.general)===targets.gender) &&
     (!targets.freeTreasure || t===p || !t.treasure));
-  return seats.length>=targets.count && (targets.pair!=="duel" || seats.some(t=>
-    !prohibits(visible(s,t,s.people.indexOf(t)),"决斗","challenge",t.hand.length)));
+  const duel=pairedDuel(program);
+  return seats.length>=targets.count && (!duel || duelCandidates(duel,seats,[],(_,t)=>
+    !prohibits(visible(s,t,s.people.indexOf(t)),"决斗","challenge",t.hand.length)).length>0);
 }
 
 // A direct use cannot be relabelled as help for an arbitrary player.

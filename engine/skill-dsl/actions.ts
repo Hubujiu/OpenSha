@@ -4,10 +4,11 @@ import type {PaidCards,PriceCount,Quantity} from "./quantities.ts";
 
 export type Participant="owner"|"target"|"second";
 export type Amount=number|"selected";
+type Duel=readonly ["duel","target","second"]|readonly ["duel","second","target"];
 export type Instruction=
   | readonly ["draw"|"heal"|"loseHp",Participant,Amount]
   | readonly ["damage",Participant,Participant,number,"normal"|"fire"|"thunder"]
-  | readonly ["duel",Participant,Participant]
+  | Duel
   | readonly ["progress",readonly string[],readonly Instruction[]]
   | readonly ["chooseSuit",Participant,string]
   | readonly ["sampleHand",Participant]
@@ -31,6 +32,24 @@ type ActionSourceOp=Exclude<Instruction,readonly ["draw"|"heal"|"loseHp"|"damage
   | readonly ["progress",readonly string[],readonly ActionSourceOp[]]
   | readonly ["differentSuit",Participant,readonly ActionSourceOp[]];
 export type ActionSource=Omit<ActionProgram,"body">&Readonly<{body:readonly ActionSourceOp[]}>;
+
+// A paired action has one unconditional duel. Keep its operands as the
+// sole source of direction for both private choices and the emitted effect.
+export function pairedDuel(a:Pick<ActionProgram,"body">){
+  const op=a.body[0];
+  return op?.[0]==="duel"?op:undefined;
+}
+export function duelPair<T>(op:Duel,first:T,second:T):readonly [T,T]{
+  const seats={target:first,second};
+  return [seats[op[1]],seats[op[2]]];
+}
+export function duelCandidates<T>(op:Duel,seats:readonly T[],chosen:readonly T[],
+  allowed:(source:T,target:T)=>boolean){
+  const valid=(first:T,second:T)=>first!==second&&allowed(...duelPair(op,first,second));
+  if(!chosen.length)return seats.filter(first=>seats.some(second=>valid(first,second)));
+  if(chosen.length!==1||!seats.includes(chosen[0]))return [];
+  return seats.filter(second=>valid(chosen[0],second));
+}
 
 type ProgramScope={targets:number;paid?:PriceCount;suit:boolean;card?:Participant;revealed?:boolean;budget:number};
 
@@ -76,8 +95,11 @@ function readBody(value:unknown,s:ProgramScope,nesting=0):readonly Instruction[]
       case "duel":{
         width(3);
         const from=who(args[1],s),to=who(args[2],s);
-        if(from===to)invalid("duel endpoints");
-        result.push([op,from,to]);break;
+        if(nesting||rows.length!==1)invalid("duel must be the sole instruction");
+        if(from==="target"&&to==="second")result.push([op,from,to]);
+        else if(from==="second"&&to==="target")result.push([op,from,to]);
+        else invalid("duel endpoints");
+        break;
       }
       case "damage":
         width(5);result.push([op,who(args[1],s),who(args[2],s),fixedAmount(args[3],32,s.paid),
@@ -140,7 +162,7 @@ export function compileActions(input:unknown):readonly ActionProgram[]{
     const timing=oneOf(x.timing,["play"] as const),order=oneOf(x.order,["early","normal","equipment"] as const);
     if((cards.pay==="none")!==(cards.max===0) || (cards.pay!=="none"&&!min) ||
         cards.pay==="give" && (!targets.other || targets.count!==1 || cards.from!=="hand") ||
-        targets.pair==="duel" && (targets.count!==2 || !targets.other || targets.gender!=="男") ||
+        targets.pair==="duel" && (targets.count!==2 || !targets.other) ||
         (order==="equipment")!==(versionKey==="equipment") ||
         (cards.pay==="store")!==(order==="equipment") ||
         (cards.pay==="store" && (min!==1 || cards.max!==1 || cards.from!=="hand" || targets.count!==1 || !targets.freeTreasure)))
@@ -148,6 +170,7 @@ export function compileActions(input:unknown):readonly ActionProgram[]{
     const ai=object(x.ai,"need preference score");
     const paid=min===0?undefined:cards.max===min?min:"variable";
     const body=readBody(x.body,{targets:targets.count,paid,suit:false,budget:128});
+    if((targets.pair==="duel")!==!!pairedDuel({body}))invalid("duel pair contract");
     if(!body.length && cards.pay==="none")invalid("empty action");
     if(body[0]?.[0]==="chooseSuit" && (!targets.other || targets.count!==1 || !x.minHand ||
       body[1]?.[0]!=="sampleHand" || body[1][1]!=="owner" ||

@@ -28,8 +28,7 @@ export type Release={kind:"reaction";id:number;actor:number;stage:"offer";sessio
 export type ReactionStep={kind:"reaction";id:number;actor:number}&Stage;
 const step=(a:ReactionProgram,actor:number,x:Stage):ReactionStep=>({kind:"reaction",actor,id:a.id,...x});
 function ready(g:Game,p:Player,a:ReactionProgram){
-  return !!g.scenario.identity&&!g.draft&&g.result===null&&p.life==="alive"&&p.general?.versionKey===a.versionKey&&
-    p.withheld!==a.title&&has(p,a.key);
+  return !!g.scenario.identity&&!g.draft&&g.result===null&&p.life==="alive"&&p.general?.versionKey===a.versionKey&&has(p,a.key);
 }
 function announce(g:Game,actor:number,a:ReactionProgram,branchId:string,manual=true){
   const {versionKey,key,title}=a;

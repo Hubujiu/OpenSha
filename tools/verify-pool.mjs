@@ -12,6 +12,7 @@ import {chooseBotAction} from "../engine/bot.ts";
 import {rulesView} from "../engine/intent.ts";
 import {snapshot} from "../engine/ruleset/core.ts";
 import {perspective} from "../engine/view.ts";
+import {interactionCases} from "./pool-interactions.mjs";
 
 const root=fileURLToPath(new URL("../",import.meta.url));
 const work=resolve(root,".nsh/verify/mixed");
@@ -19,6 +20,7 @@ const lean=resolve(root,"formal/.lake/build/bin/rules"+(process.platform==="win3
 const proof=process.argv.includes("--proof");
 const matrixProof=process.argv.includes("--matrix-proof");
 const regressions=process.argv.includes("--regressions");
+const interactions=process.argv.includes("--interactions");
 const full=unifiedIdentity();
 const stats={games:0,moves:0,coldRestores:0,heroPairs:0,legalCommands:0,leanGames:0,negativeChecks:0};
 const pairs=new Set(),seen=new Set();
@@ -289,7 +291,150 @@ function checkActionSelection(history,seed){
   }
 }
 
-function play(scenario,seed,varied=false,trace=false,cold=false){
+// Taking equipment can open a two-card return while its old holder has
+// a draw credit. Preserve the partially paid choice and issue the credit
+// only after both cards land. Every boundary also survives a cold restore.
+function checkNestedPayment(history){
+  const [taken,first,paid,drawn]=history.moves.slice(132,136).map(r=>r.next);
+  assert.equal(taken.pilot.giftChoice.stage,"exact");
+  assert.deepEqual(taken.pilot.reward.exits,[0]);
+  assert.deepEqual(taken.transfers.map(m=>[m.id,m.src,m.dst]),[[144,4,15]]);
+  assert.deepEqual(first.pilot.giftChoice.paid,[61]);
+  assert.deepEqual(first.transfers,[]);
+  assert.equal(paid.pilot.giftChoice,undefined);
+  assert.deepEqual(paid.transfers.map(m=>[m.id,m.src,m.dst]),[[61,15,3],[145,15,3]]);
+  assert.deepEqual([taken,first,paid,drawn].map(s=>[s.actor,s.pilot.reward.stage,s.pilot.reward.pending]),
+    [[3,"",1],[3,"",1],[0,"loss",1],[3,"",0]]);
+  assert.deepEqual(drawn.transfers.map(m=>[m.src,m.dst]),[[0,3],[0,3]]);
+  for(const [i,label,edit,reason] of [
+    [132,"missing-exit",p=>p.reward.exits.pop(),/Recovery and equipment rewards/],
+    [133,"lost-credit",p=>p.reward.pending=0,/Recovery and equipment rewards/],
+    [133,"interrupted",p=>delete p.giftChoice,/Gift request or exact payment/],
+    [133,"different-card",p=>p.giftChoice.paid[0]=145,/Gift request or exact payment/],
+    [134,"double-credit",p=>p.reward.pending=2,/Recovery and equipment rewards/],
+    [135,"reused-credit",p=>p.reward.pending=1,/Recovery and equipment rewards/],
+  ])rejectPrefix(history,i,"payment-"+label,row=>edit(row.next.pilot),
+    label==="interrupted"||label==="different-card"?/invalid gift history or reward/:/invalid recovery or equipment reward/,reason);
+}
+
+function checkDepartures(history,seed,index,id,kept,result){
+  const before=history.moves[index-1].next.pilot.gifts,after=history.moves[index].next;
+  assert.deepEqual(before.map(mark=>mark.id),[id,...kept]);
+  assert.equal(after.result,result);
+  assert.deepEqual(after.pilot.gifts??[],before.slice(1));
+  assert.equal(after.pilot.giftRewards,undefined);
+  assert(after.transfers.some(m=>m.id===id&&m.src===3+4*before[0].target));
+  const reject=(label,edit)=>rejectPrefix(history,index,"departure-"+seed+"-"+label,row=>edit(row.next.pilot),
+    /invalid gift history or reward/,/Gift history or draw recipient/);
+  reject("stale",p=>p.gifts=before);
+  reject("bonus",p=>p.giftRewards=[{id,owner:before[0].owner,start:0,stop:1}]);
+  if(kept.length)reject("removed",p=>delete p.gifts);
+}
+
+function checkTurnBoundary(history){
+  const old=history.moves[238].next,after=history.moves[239].next;
+  assert.deepEqual(old.pilot.delayWindow.waiting.map(d=>d.seq),[527,528]);
+  assert.deepEqual([old.turn,old.pilot.tag,after.turn,after.pilot.tag],[35,"delayReuse",36,"delayClear"]);
+  assert.deepEqual(after.pilot.delayWindow.expired,[]);
+  assert.deepEqual(after.transfers.map(m=>[m.id,m.src,m.dst]),[[2,1,15],[2,15,2],[2,2,13]]);
+  rejectPrefix(history,239,"expired-after-turn",row=>row.next.pilot.delayWindow.expired=[528],
+    /rejected after revision 239,/,/delayed payment, target or virtual attack ledger/);
+}
+
+function checkPreparation(history){
+  const views=t=>t.journal.flatMap(o=>o.begin?[o.begin.initial]:o.query?[o.query.view]:[]);
+  const row=history.moves[75].next,[start,skipped,prepare,draw]=views(row);
+  assert.deepEqual(views(row).map(v=>[v.turn,v.anchor,v.people[1].cap]),
+    [[10,3,3],[11,0,3],[12,1,4],[12,1,4]]);
+  assert.deepEqual(skipped.people[1].skills,start.people[1].skills);
+  assert.deepEqual(prepare.people[1].skills,draw.people[1].skills);
+  assert.notDeepEqual(start.people[1].skills,draw.people[1].skills);
+  for(const [i,source] of [[1,prepare],[2,skipped]]){
+    rejectPrefix(history,75,"growth-turn-"+i,entry=>{
+      const p=views(entry.next)[i].people[1];
+      p.skills=source.people[1].skills;
+      p.cap=source.people[1].cap;
+    },/extension journal does not match/,/public skill journal loadout/);
+  }
+}
+
+function checkLoadedTreasure(history){
+  const before=history.moves[153].next,after=history.moves[154].next;
+  assert.equal(before.pilot.strike.menu.stage,"planObtain");
+  assert.deepEqual(before.people[4].storage,[2]);
+  assert.deepEqual(after.transfers.map(m=>[m.id,m.src,m.dst]),[[2,22,1],[161,20,7],[32,2,1]]);
+  // Both movements are paid and the same cards would reach the same
+  // zones. Detaching the treasure first still violates the physical route.
+  rejectPrefix(history,154,"loaded-treasure-order",row=>{
+    const moves=row.next.transfers;
+    [moves[0],moves[1]]=[moves[1],moves[0]];
+  },/invalid pilot continuation/,/targeted strike receipt/);
+}
+
+function lossAfterPayment(index,card,due,draw,derived=false){
+  return (history,declined)=>{
+    const old=history.moves[index-1].next,ask=history.moves[index].next,reply=history.moves[index+1];
+    const {actor,owner}=old,next=reply.next;
+    assert.equal(old.pilot.tag,"discardPayment");
+    assert.equal(ask.transfers.length,1);
+    assert.deepEqual([ask.transfers[0].id,ask.transfers[0].dst],[card,3+4*owner]);
+    const receipt=derived?ask.pilot.reward:ask.ruleAnswer;
+    assert.deepEqual([ask.prompt,ask.owner,ask.actor,ask.count,receipt.owner],[2,owner,actor,2,actor]);
+    if(derived){
+      assert.equal(ask.ruleAnswer,undefined);
+      assert.deepEqual([receipt.pending,receipt.exits,receipt.stage],[1,[0],"loss"]);
+    }
+    assert.equal(reply.action.choice,Number(declined));
+    assert.equal(next.transfers.filter(m=>m.src===0&&m.dst===3+4*actor).length,declined?0:draw);
+    if(due){
+      assert.deepEqual([next.turn,next.phase,next.actor,next.prompt,next.count],[old.turn,4,owner,4,due]);
+      assert.deepEqual(next.people[owner].hand,[...old.people[owner].hand,card]);
+      rejectPrefix(history,index+1,"loss-debt-"+index+"-"+reply.action.choice,row=>row.next.count++,
+        new RegExp("rejected after revision "+(index+1)+","),/phase gift and compulsory discard/);
+    }else assert(next.turn>old.turn);
+    if(!declined){
+      rejectPrefix(history,index,"loss-cursor-"+index,row=>{
+        if(derived)row.next.pilot.reward.exits=[];
+        else delete row.next.ruleAnswer;
+      },
+        new RegExp("rejected after revision "+index+","),/rule answer|phase gift and compulsory discard/);
+      rejectPrefix(history,index,"loss-owner-"+index,row=>row.next.actor=owner,
+        new RegExp("rejected after revision "+index+","),/rule answer|phase gift and compulsory discard/);
+    }
+  };
+}
+
+// Reproducible five-seat schedules from the interaction suite. A pick
+// only indexes the live legal actions at this revision. All unlisted
+// commands use the ordinary bot. No state or rule overrides are used.
+const transfers=[2762,3986,17464,2797,141];
+const ending=[561,1602,2797,3004,1536];
+const focused=new Map([
+  [8347,{pool:[2153,3101,3004,2797,2468],cold:[133,134,135,136],check:checkNestedPayment}],
+  [9171,{pool:transfers,cold:[109,110],check:h=>checkDepartures(h,9171,109,7,[],0)}],
+  [9191,{pool:transfers,cold:[29,30],check:h=>checkDepartures(h,9191,29,24,[34],0)}],
+  [9308,{pool:transfers,cold:[77,78],check:h=>checkDepartures(h,9308,77,24,[],2),
+    choices:{5:3,6:2,7:5,8:4,11:0,19:1,26:3,35:15,44:1,45:2,48:2,49:2,60:3,67:2}}],
+  [9431,{pool:[13676,2731,1602,3776,3439],cold:[239,240],check:checkTurnBoundary,
+    choices:{5:1,10:2,39:1,42:2,43:1,51:4,53:0,55:3,61:7,70:0,73:0,78:1,97:1,115:3,118:1,
+      125:3,127:3,128:1,131:0,135:2,137:0,143:2,144:1,147:3,155:2,158:1,159:2,163:5,164:2,
+      171:0,173:0,177:1,179:5,182:10,186:2,191:0,192:0,194:9,195:2,196:0,198:2,201:1,
+      215:1,225:2,233:1}}],
+  [10156,{pool:[3807,1536,3956,1541,3521],cold:[154,155],check:checkLoadedTreasure,
+    choices:{9:1,12:2,39:0,44:0,46:3,52:6,62:1,96:3,132:3,147:0,153:1}}],
+  [9596,{pool:[1602,3004,2797,3776,3101],cold:[66,67,68],reply:67,check:lossAfterPayment(66,160,0,2),
+    choices:{7:1,9:3,13:1,14:14,19:4,21:5,25:4,27:1,30:3,32:2,33:2,35:3,38:0,44:1,48:1,51:1,53:1,57:5,58:1}}],
+  [16502,{pool:ending,cold:[21,22,23],reply:22,check:lossAfterPayment(21,157,3,2),
+    choices:{5:8,9:6,18:6,19:7,20:3,21:1}}],
+  [16509,{pool:ending,cold:[101,102,103],reply:102,check:lossAfterPayment(101,160,4,2,true),
+    choices:{18:6,19:8,20:4,43:5,44:6,45:3,59:6,60:7,61:3,85:6,86:5,87:3,98:6,99:5,101:1}}],
+  [16511,{pool:ending,cold:[84,85,86],reply:85,check:lossAfterPayment(84,48,3,1),
+    choices:{5:0,16:6,17:8,18:4,45:8,46:4,47:3,48:1,52:2,81:6,82:8,83:2}}],
+  [16535,{pool:ending,cold:[75,76],check:checkPreparation,
+    choices:{8:4,9:6,10:4,20:4,21:5,23:10,44:6,46:3}}],
+]);
+
+function play(scenario,seed,varied=false,trace=false,cold=false,schedule){
   let match=newMatch(scenario,seed),r=seed+888;
   const history=trace?{initial:project(match.state),moves:[]}:null;
   try {
@@ -301,11 +446,17 @@ function play(scenario,seed,varied=false,trace=false,cold=false){
       assert.deepEqual(rulesView(frame),snapshot(g),"projected rule view at "+frame.revision);
       for(const a of view.actions){authorize(frame,command(a));stats.legalCommands++}
       let a=chooseBotAction(view);
+      if(schedule?.select)a=schedule.select(view,a);
       if(varied&&(r=rng(r))%5===0)a=view.actions[(r>>>8)%view.actions.length];
+      const choice=schedule?.choices?.[g.revision];
+      if(choice!==undefined){
+        a=view.actions[choice];
+        assert(a,"Missing legal action "+choice+" at "+g.revision);
+      }
       // Seed 10114 has two already queued damage points under temporary
       // suppression. Both original choose commands stay replayable, and
       // accepting either ballot cannot draw or reserve a hand card.
-      if(seed===10114&&(g.revision===143||g.revision===144)){
+      if(!schedule&&seed===10114&&(g.revision===143||g.revision===144)){
         assert.equal(frame.pilot.field.stage,"accept");
         assert.equal(frame.actor,1);assert.deepEqual(frame.pilot.silenced,[1]);
         assert.deepEqual(frame.people[1].hand,[104,62,121,55]);
@@ -321,7 +472,7 @@ function play(scenario,seed,varied=false,trace=false,cold=false){
       }
       match=submit(match,a);
       if(history)history.moves.push({action:command(a),next:project(match.state)});
-      if(cold&&match.state.revision===12){
+      if(cold&&(match.state.revision===12||schedule?.cold?.includes(match.state.revision))){
         const text=encode(match),copy=restore(heroScenarioById(scenario.id),text);
         assert.deepEqual(project(copy.state),project(match.state));
         assert.equal(encode(copy),text);
@@ -339,13 +490,14 @@ function play(scenario,seed,varied=false,trace=false,cold=false){
     stats.games++;stats.moves+=match.state.revision;
     if(trace){
       mkdirSync(work,{recursive:true});
-      const file=resolve(work,seed+".ndjson");
+      const file=resolve(work,(schedule?.select?"interaction-"+schedule.id:seed+(schedule?.declined?"-decline":""))+".ndjson");
       writeFileSync(file,JSON.stringify(history)+"\n");
       const result=spawnSync(lean,["verify",file],{encoding:"utf8"});
       if(result.error)throw result.error;
       assert.equal(result.status,0,result.stderr+" "+result.stdout);
       assert.match(result.stdout,/Lean accepted 1 complete match/);
       stats.leanGames++;
+      schedule?.check?.(history,!!schedule.declined);
       if(seed===324 && scenario===full)checkClosingRestriction(history);
       if(seed===4413 && scenario===full)checkLethalPrice(history);
       if(matrixProof)checkActionSelection(history,seed);
@@ -364,15 +516,40 @@ function play(scenario,seed,varied=false,trace=false,cold=false){
   }
 }
 
-if(matrixProof&&(proof||regressions))throw Error("Choose one replay suite");
-if(proof||regressions){
+if(matrixProof&&(proof||regressions||interactions)||regressions&&interactions)throw Error("Choose one replay suite");
+if(interactions){
+  const all=interactionCases(poolKeys);
+  const ids=process.argv.slice(2).filter(v=>!["--interactions","--proof"].includes(v)).map(v=>{
+    assert(/^(0|[1-9]\d*)$/.test(v)&&all[Number(v)],"Unknown interaction "+v);
+    return Number(v);
+  });
+  assert.equal(ids.length,new Set(ids).size,"Duplicate interaction");
+  const rows=ids.length?ids.map(i=>all[i]):all;
+  for(const sample of rows){
+    try{
+      play(unifiedIdentity(sample.pool),sample.seed,false,proof,true,sample);
+    }catch(error){
+      throw new Error("Interaction "+sample.id+" failed",{cause:error});
+    }
+  }
+  assert.equal(stats.games,rows.length);
+  if(proof)assert.equal(stats.leanGames,stats.games);
+  if(!ids.length){
+    assert.equal(seen.size,79);
+    assert.equal(pairs.size,1933);
+  }
+}else if(proof||regressions){
   // Real regressions involving cross-turn transitions, nested offers, payment,
   // donation, face-down turns, damage redirection and card provenance.
   const ordinary=[14,124,218,269,324,371,402,441,475,518,555,640,720,808,817,834,957,1138,1151,1215,1269,2173,2266,2396,2934,3339];
   const varied=[4413,4546,5279,5470,6356];
   const seeds=process.argv.filter(n=>/^\d+$/.test(n)).map(Number);
-  for(const seed of seeds.length?seeds:[...ordinary,...varied]){
-    play(full,seed,varied.includes(seed),proof,true);
+  for(const seed of seeds.length?seeds:[...ordinary,...varied,...focused.keys()]){
+    const schedule=focused.get(seed);
+    const table=schedule?unifiedIdentity(schedule.pool.map(id=>"msgs-"+id+"-classic")):full;
+    play(table,seed,varied.includes(seed),proof,true,schedule);
+    if(schedule?.reply)play(table,seed,false,proof,true,
+      {...schedule,declined:true,choices:{...schedule.choices,[schedule.reply]:1}});
   }
   if(!seeds.length)for(const n of [5,10,15])play(unifiedIdentity(poolKeys.slice(0,n)),n+20000,false,proof,true);
 }else{

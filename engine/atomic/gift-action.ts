@@ -6,8 +6,8 @@ import {giftMaterials,giftReady,giftTargets,visible} from "../intent.ts";
 import {catalog} from "../generated.ts";
 import {gear,hand} from "../movement.ts";
 import {sameData} from "../same-data.ts";
-import {isPhase,routed} from "./gift-phase.ts";
-import {orderedDraws} from "./physical-cost.ts";
+import {isPhase} from "./gift-phase.ts";
+import {orderedDraws,routed} from "./physical-cost.ts";
 
 type Stage="cards"|"target"|"view"|"gift"|"refill";
 type Ticket={id:number;stage:Stage;other:number;paid:number[];shown:number[];menu:number[][]};

@@ -1,4 +1,5 @@
 import OpenSha.Intent
+import OpenSha.PhysicalCost
 
 namespace OpenSha.Gift
 
@@ -58,10 +59,7 @@ def start (s t : Frame) (w : GiftChoice) (other : Nat) (paid : List Nat) :=
       v.id == w.id && v.stage == "exact" && v.other == other && v.paid == paid
 
 def payment (p : Person) (giver target id : Nat) : List Routing.Move :=
-  let equipment := p.equipment.contains id
-  let cargo := if equipment && Deck.gear id == "treasure" then
-    p.storage.map fun k => Routing.Move.mk k (6+4*giver) 1 false else []
-  cargo ++ [⟨id,3+4*giver+equipment.toNat,3+4*target,false⟩]
+  PhysicalCost.deliver p giver target id
 
 /-- Reserve the historical two labels for the request and its payer.
     The registered program and authenticated choice determine the stage. -/
@@ -95,10 +93,10 @@ def offersAtDiscard (s : Frame) : List (Nat × Nat) := Id.run do
 
 def maxCharge (xs : List (Nat × Nat)) := xs.foldl (fun n p => max p.2 n) 0
 
-/-- One seat choice precedes the ordered payment. Reserve one further
-    compulsory discard for each card the owner may actually receive. -/
-def entryBound (n : Nat) := 1 + n + n
-def paymentBound (n paid : Nat) := max 1 (n + (n-paid))
+/-- Reserve the seat choice, the ordered payment, one authenticated
+    loss decision and at most one extra discard per received card. -/
+def entryBound (n : Nat) := 2 + n + n
+def paymentBound (n paid : Nat) := 1 + n + (n-paid)
 
 theorem entry_decreases {n m : Nat} (le : n ≤ m) :
     paymentBound n 0 < entryBound m ∨ n = 0 := by
@@ -108,18 +106,21 @@ theorem prefix_decreases {n paid : Nat} (more : paid+1 < n) :
     paymentBound n (paid+1) < paymentBound n paid := by
   unfold paymentBound; omega
 
+theorem interrupted_bounded {n : Nat} (pos : 0 < n) :
+    n+1 < paymentBound n (n-1) := by unfold paymentBound; omega
+
 theorem received_bounded {n : Nat} (pos : 0 < n) :
-    n < paymentBound n (n-1) := by unfold paymentBound; omega
+    n < paymentBound n (n-1) := Nat.lt_trans (Nat.lt_succ_self n) (interrupted_bounded pos)
 
 def reserved (s : Frame) := entryBound (maxCharge (offersAtDiscard s))
 
 def extra (s : Frame) :=
   let w := s.pilot.giftChoice?
   let n := ((offersAtDiscard s).lookup s.actor).getD 0
-  if requesting s then reserved s else paymentBound n ((w.map (·.paid.length)).getD 0)
+  if requesting s then reserved s else if paying s then paymentBound n ((w.map (·.paid.length)).getD 0) else 1
 
 theorem extra_positive (s : Frame) : 0 < extra s := by
   simp only [extra,reserved,entryBound,paymentBound]
-  split <;> omega
+  repeat' first | split | omega
 
 end OpenSha.Gift

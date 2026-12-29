@@ -1,5 +1,6 @@
 import OpenSha.Kernel
 import OpenSha.StrikeBook
+import OpenSha.PhysicalCost
 
 namespace OpenSha.Strike
 
@@ -85,12 +86,21 @@ def reveal (s t : Frame) (a : Program) (n : StrikeNote) :=
     n.bonus == bonus a xs (seen.map fun id => (Deck.card id).suit) &&
     (payments t).take moves.length == moves
 
-def obtains (s t : Frame) (w : StrikeMenu) (code : Nat) : Bool := Id.run do
-  let some p := s.people[w.target]? | return false
-  let some m := t.transfers.head? | return false
-  return m.dst == hand w.owner && !m.bottom &&
-    if code == 0 then m.src == hand w.target && p.hand.contains m.id
-    else m.src == hand w.target + 1 && m.id + 1 == code
+def obtains (s t : Frame) (w : StrikeMenu) (code : Nat) : Bool :=
+  s.people[w.target]?.any fun p =>
+    let id := if code == 0 then (t.transfers.head?.map Routing.Move.id).getD 162 else code - 1
+    let moves := PhysicalCost.deliver p w.target w.owner id
+    (if code == 0 then p.hand else p.equipment).contains id &&
+      !moves.isEmpty && t.transfers.take moves.length == moves
+
+theorem receives_loaded (s t : Frame) (w : StrikeMenu) (id : Nat) {p : Person}
+    (src : s.people[w.target]? = some p) (offHand : id ∉ p.hand)
+    (gear : id ∈ p.equipment) (treasure : Deck.gear id = "treasure") :
+    obtains s t w (id + 1) = true ↔
+      t.transfers.take (p.storage.length + 1) =
+        (p.storage.map fun card => Routing.Move.mk card (6+4*w.target) 1 false) ++
+        [⟨id,4+4*w.target,hand w.owner,false⟩] := by
+  simp [obtains,src,PhysicalCost.deliver_loaded offHand gear treasure,gear,hand]
 
 def drawReward (s t : Frame) (i amount : Nat) : Bool :=
   let count := min amount (s.draw.length + s.discard.length)

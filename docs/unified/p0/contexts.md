@@ -26,7 +26,7 @@
 | [jobs.ts#L48](../../../engine/abilities/jobs.ts#L48) | `each` | `has(skill)` | literal-callers | 4 |
 | [loadout.ts#L58](../../../engine/abilities/loadout.ts#L58) | `has` | `learned(skill)` | registry-forwarding | 278 |
 | [seizure.ts#L35](../../../engine/abilities/seizure.ts#L35) | `skills` | `has(s)` | loan-options | 112 |
-| [actions.ts#L47](../../../engine/atomic/actions.ts#L47) | `allowed` | `has(a.key)` | compiled-programs | 7 |
+| [actions.ts#L49](../../../engine/atomic/actions.ts#L49) | `allowed` | `has(a.key)` | compiled-programs | 7 |
 | [active-skill.ts#L11](../../../engine/atomic/active-skill.ts#L11) | `owner` | `has(skill.key)` | compiled-programs | 4 |
 | [challenges.ts#L63](../../../engine/atomic/challenges.ts#L63) | `authorized` | `has(a.key)` | compiled-programs | 4 |
 | [claims.ts#L26](../../../engine/atomic/claims.ts#L26) | `entitled` | `has(a.key)` | compiled-programs | 3 |
@@ -35,12 +35,12 @@
 | [decisions.ts#L28](../../../engine/atomic/decisions.ts#L28) | `recordFace` | `has(a.key)` | compiled-programs | 1 |
 | [decisions.ts#L34](../../../engine/atomic/decisions.ts#L34) | `matrixReady` | `has(a.key)` | compiled-programs | 1 |
 | [delays.ts#L27](../../../engine/atomic/delays.ts#L27) | `ready` | `has(a.key)` | compiled-programs | 2 |
-| [events.ts#L50](../../../engine/atomic/events.ts#L50) | `eventRules` | `has(row.key)` | compiled-programs | 19 |
-| [events.ts#L190](../../../engine/atomic/events.ts#L190) | `lower` | `learned(a.key)` | compiled-programs | 1 |
-| [events.ts#L271](../../../engine/atomic/events.ts#L271) | `startEvent` | `has(a.key)` | compiled-programs | 16 |
-| [events.ts#L309](../../../engine/atomic/events.ts#L309) | `eventCondition` | `has(a.key)` | compiled-programs | 1 |
-| [events.ts#L331](../../../engine/atomic/events.ts#L331) | `eventTurnOver` | `has(a.key)` | compiled-programs | 1 |
-| [events.ts#L347](../../../engine/atomic/events.ts#L347) | `eventGifts` | `has(a.key)` | compiled-programs | 1 |
+| [events.ts#L51](../../../engine/atomic/events.ts#L51) | `eventRules` | `has(row.key)` | compiled-programs | 19 |
+| [events.ts#L191](../../../engine/atomic/events.ts#L191) | `lower` | `learned(a.key)` | compiled-programs | 1 |
+| [events.ts#L272](../../../engine/atomic/events.ts#L272) | `startEvent` | `has(a.key)` | compiled-programs | 16 |
+| [events.ts#L310](../../../engine/atomic/events.ts#L310) | `eventCondition` | `has(a.key)` | compiled-programs | 1 |
+| [events.ts#L332](../../../engine/atomic/events.ts#L332) | `eventTurnOver` | `has(a.key)` | compiled-programs | 1 |
+| [events.ts#L348](../../../engine/atomic/events.ts#L348) | `eventGifts` | `has(a.key)` | compiled-programs | 1 |
 | [fields.ts#L36](../../../engine/atomic/fields.ts#L36) | `ready` | `has(a.key)` | compiled-programs | 6 |
 | [fields.ts#L263](../../../engine/atomic/fields.ts#L263) | `activeField` | `has(a.grant.key)` | compiled-programs | 2 |
 | [gifts.ts#L30](../../../engine/atomic/gifts.ts#L30) | `available` | `has(a.key)` | compiled-programs | 7 |
@@ -52,10 +52,10 @@
 | [progress.ts#L22](../../../engine/atomic/progress.ts#L22) | `ready` | `has(a.key)` | compiled-programs | 4 |
 | [progress.ts#L109](../../../engine/atomic/progress.ts#L109) | `ownsGrant` | `has(a.grant.key)` | compiled-programs | 1 |
 | [queries.ts#L17](../../../engine/atomic/queries.ts#L17) | `active` | `has(key)` | compiled-programs | 16 |
-| [reactions.ts#L32](../../../engine/atomic/reactions.ts#L32) | `ready` | `has(a.key)` | compiled-programs | 5 |
+| [reactions.ts#L31](../../../engine/atomic/reactions.ts#L31) | `ready` | `has(a.key)` | compiled-programs | 5 |
 | [records.ts#L43](../../../engine/atomic/records.ts#L43) | `authorized` | `has(a.key)` | compiled-programs | 3 |
 | [refunds.ts#L20](../../../engine/atomic/refunds.ts#L20) | `listener` | `has(a.key)` | compiled-programs | 1 |
-| [reserves.ts#L39](../../../engine/atomic/reserves.ts#L39) | `ready` | `has(a.key)` | compiled-programs | 6 |
+| [reserves.ts#L38](../../../engine/atomic/reserves.ts#L38) | `ready` | `has(a.key)` | compiled-programs | 6 |
 | [sequences.ts#L28](../../../engine/atomic/sequences.ts#L28) | `enabled` | `has(a.key)` | compiled-programs | 2 |
 | [sets.ts#L26](../../../engine/atomic/sets.ts#L26) | `bearer` | `has(a.key)` | compiled-programs | 6 |
 | [staged.ts#L41](../../../engine/atomic/staged.ts#L41) | `owner` | `has(a.key)` | compiled-programs | 3 |
@@ -63,8 +63,8 @@
 | [strikes.ts#L48](../../../engine/atomic/strikes.ts#L48) | `enabled` | `has(a.key)` | compiled-programs | 2 |
 | [suits.ts#L21](../../../engine/atomic/suits.ts#L21) | `ready` | `has(a.key)` | compiled-programs | 2 |
 | [transfers.ts#L36](../../../engine/atomic/transfers.ts#L36) | `program` | `has(h.key)` | compiled-programs | 3 |
-| [rules.ts#L332](../../../engine/rules.ts#L332) | `materials` | `has(key)` | compiled-programs | 1 |
-| [rules.ts#L399](../../../engine/rules.ts#L399) | `activeSkills.ready` | `has(name)` | literal-callers | 1 |
+| [rules.ts#L335](../../../engine/rules.ts#L335) | `materials` | `has(key)` | compiled-programs | 1 |
+| [rules.ts#L402](../../../engine/rules.ts#L402) | `activeSkills.ready` | `has(name)` | literal-callers | 1 |
 
 ## 实验台订阅副本
 

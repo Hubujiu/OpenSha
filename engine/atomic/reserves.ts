@@ -35,8 +35,7 @@ type Stage=
 export type ReserveStep={kind:"reserve";actor:number;id:number}&Stage;
 const step=(a:ReserveProgram,actor:number,x:Stage):ReserveStep=>({kind:"reserve",actor,id:a.id,...x});
 function ready(g:Game,p:Player,a:ReserveProgram){
-  return !!g.scenario.identity&&!g.draft&&g.result===null&&p.life==="alive"&&p.general?.versionKey===a.versionKey&&
-    p.withheld!==a.title&&has(p,a.key);
+  return !!g.scenario.identity&&!g.draft&&g.result===null&&p.life==="alive"&&p.general?.versionKey===a.versionKey&&has(p,a.key);
 }
 function announce(g:Game,actor:number,a:ReserveProgram,index:number,manual=true){
   if(!ready(g,g.players[actor],a)||!a.cues[index]||manual&&g.reserveNotice!==undefined)

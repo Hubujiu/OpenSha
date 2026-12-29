@@ -25,7 +25,7 @@
     ]
   },
   "summary": {
-    "sourceFiles": 323,
+    "sourceFiles": 324,
     "effectKinds": 149,
     "effectShapes": 312,
     "directShapes": 240,
@@ -48,8 +48,8 @@
     "skillsWithQueryReturns": 43,
     "skillsWithResolvedCallbacks": 4,
     "runtimeDispatchCases": 149,
-    "analyzedFunctions": 5045,
-    "analyzedRegions": 851,
+    "analyzedFunctions": 5067,
+    "analyzedRegions": 853,
     "unresolvedEffectDispatch": 0,
     "skillsWithoutStaticEffects": 33,
     "unresolvedSkillMappings": 0,
@@ -12532,7 +12532,7 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 143,
+          "line": 155,
           "column": 39,
           "function": "judgeResult",
           "precision": "typed-effect",
@@ -12542,7 +12542,7 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 144,
+          "line": 156,
           "column": 39,
           "function": "judgeResult",
           "precision": "typed-effect",
@@ -12831,7 +12831,7 @@
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 146,
+          "line": 145,
           "column": 38,
           "function": "selectPrice",
           "precision": "typed-effect",
@@ -13154,7 +13154,7 @@
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 177,
+          "line": 176,
           "column": 24,
           "function": "offerPrevention",
           "precision": "typed-effect",
@@ -13165,7 +13165,7 @@
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 314,
+          "line": 313,
           "column": 24,
           "function": "runReserve",
           "precision": "typed-effect",
@@ -13441,7 +13441,7 @@
       "producers": [
         {
           "file": "engine/judge.ts",
-          "line": 132,
+          "line": 144,
           "column": 53,
           "function": "judgeResult",
           "precision": "typed-effect",
@@ -14110,7 +14110,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 451,
+          "line": 458,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -14505,7 +14505,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 114,
+          "line": 117,
           "column": 68,
           "function": "begin",
           "precision": "typed-effect",
@@ -16034,7 +16034,7 @@
       "producers": [
         {
           "file": "engine/game.ts",
-          "line": 115,
+          "line": 118,
           "column": 43,
           "function": "begin",
           "precision": "typed-effect",
@@ -17386,7 +17386,7 @@
         },
         {
           "file": "engine/atomic/actions.ts",
-          "line": 102,
+          "line": 104,
           "column": 18,
           "function": "lower",
           "precision": "typed-effect",
@@ -17495,7 +17495,7 @@
         },
         {
           "file": "engine/atomic/events.ts",
-          "line": 201,
+          "line": 202,
           "column": 21,
           "function": "lower",
           "precision": "typed-effect",
@@ -17550,7 +17550,7 @@
         },
         {
           "file": "engine/atomic/reactions.ts",
-          "line": 196,
+          "line": 195,
           "column": 22,
           "function": "resolve",
           "precision": "typed-effect",
@@ -17561,7 +17561,7 @@
         },
         {
           "file": "engine/atomic/reactions.ts",
-          "line": 73,
+          "line": 72,
           "column": 28,
           "function": "reflect",
           "precision": "typed-effect",
@@ -17572,7 +17572,7 @@
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 152,
+          "line": 151,
           "column": 24,
           "function": "selectPrice",
           "precision": "typed-effect",
@@ -17583,7 +17583,7 @@
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 358,
+          "line": 357,
           "column": 24,
           "function": "runReserve",
           "precision": "typed-effect",
@@ -17594,7 +17594,7 @@
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 358,
+          "line": 357,
           "column": 28,
           "function": "runReserve",
           "precision": "typed-effect",
@@ -17638,7 +17638,7 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 124,
+          "line": 136,
           "column": 21,
           "function": "judgeResult",
           "precision": "typed-effect",
@@ -17649,7 +17649,7 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 150,
+          "line": 162,
           "column": 18,
           "function": "judgeResult",
           "precision": "typed-effect",
@@ -18627,7 +18627,7 @@
         },
         {
           "file": "engine/atomic/events.ts",
-          "line": 211,
+          "line": 212,
           "column": 38,
           "function": "lower",
           "precision": "typed-effect",
@@ -18671,7 +18671,7 @@
         },
         {
           "file": "engine/atomic/reactions.ts",
-          "line": 200,
+          "line": 199,
           "column": 73,
           "function": "resolve",
           "precision": "typed-effect",
@@ -18722,7 +18722,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 153,
+          "line": 156,
           "column": 80,
           "function": "resume",
           "precision": "kind-literal-candidate"
@@ -18965,7 +18965,7 @@
       "declarations": [
         {
           "file": "engine/atomic/events.ts",
-          "line": 44
+          "line": 45
         }
       ],
       "shapes": [
@@ -19004,7 +19004,7 @@
       "producers": [
         {
           "file": "engine/atomic/events.ts",
-          "line": 214,
+          "line": 215,
           "column": 21,
           "function": "lower",
           "precision": "typed-effect",
@@ -19014,7 +19014,7 @@
         },
         {
           "file": "engine/atomic/events.ts",
-          "line": 383,
+          "line": 384,
           "column": 33,
           "function": "<callback>",
           "precision": "typed-effect",
@@ -19364,7 +19364,7 @@
       "producers": [
         {
           "file": "engine/atomic/gifts.ts",
-          "line": 234,
+          "line": 236,
           "column": 39,
           "function": "<callback>",
           "precision": "typed-effect",
@@ -19375,7 +19375,7 @@
         },
         {
           "file": "engine/atomic/gifts.ts",
-          "line": 255,
+          "line": 257,
           "column": 27,
           "function": "respond",
           "precision": "typed-effect",
@@ -19425,56 +19425,56 @@
             },
             {
               "file": "engine/atomic/gifts.ts",
-              "line": 157,
+              "line": 159,
               "function": "<callback>",
               "stage": "gift",
               "shapeIndex": 5
             },
             {
               "file": "engine/atomic/gifts.ts",
-              "line": 158,
+              "line": 160,
               "function": "send",
               "stage": "send",
               "shapeIndex": 5
             },
             {
               "file": "engine/atomic/gifts.ts",
-              "line": 183,
+              "line": 185,
               "function": "<callback>",
               "stage": "refill",
               "shapeIndex": 4
             },
             {
               "file": "engine/atomic/gifts.ts",
-              "line": 216,
+              "line": 218,
               "function": "requestGift",
               "stage": "reveal",
               "shapeIndex": 8
             },
             {
               "file": "engine/atomic/gifts.ts",
-              "line": 218,
+              "line": 220,
               "function": "requestGift",
               "stage": "obtain",
               "shapeIndex": 1
             },
             {
               "file": "engine/atomic/gifts.ts",
-              "line": 280,
+              "line": 282,
               "function": "<callback>",
               "stage": "return",
               "shapeIndex": 2
             },
             {
               "file": "engine/atomic/gifts.ts",
-              "line": 281,
+              "line": 283,
               "function": "returnGifts",
               "stage": "return",
               "shapeIndex": 2
             },
             {
               "file": "engine/atomic/gifts.ts",
-              "line": 300,
+              "line": 302,
               "function": "use",
               "stage": "use",
               "shapeIndex": 0
@@ -20093,7 +20093,7 @@
         },
         {
           "file": "engine/atomic/actions.ts",
-          "line": 98,
+          "line": 100,
           "column": 28,
           "function": "lower",
           "precision": "typed-effect",
@@ -20179,7 +20179,7 @@
         },
         {
           "file": "engine/atomic/events.ts",
-          "line": 198,
+          "line": 199,
           "column": 21,
           "function": "lower",
           "precision": "typed-effect",
@@ -20190,7 +20190,7 @@
         },
         {
           "file": "engine/atomic/events.ts",
-          "line": 313,
+          "line": 314,
           "column": 31,
           "function": "eventCondition",
           "precision": "typed-effect",
@@ -20256,7 +20256,7 @@
         },
         {
           "file": "engine/atomic/gifts.ts",
-          "line": 137,
+          "line": 139,
           "column": 17,
           "function": "followGifts",
           "precision": "typed-effect",
@@ -20267,7 +20267,7 @@
         },
         {
           "file": "engine/atomic/gifts.ts",
-          "line": 194,
+          "line": 196,
           "column": 35,
           "function": "action",
           "precision": "typed-effect",
@@ -20388,7 +20388,7 @@
         },
         {
           "file": "engine/atomic/reactions.ts",
-          "line": 193,
+          "line": 192,
           "column": 22,
           "function": "resolve",
           "precision": "typed-effect",
@@ -20399,7 +20399,7 @@
         },
         {
           "file": "engine/atomic/reactions.ts",
-          "line": 275,
+          "line": 274,
           "column": 33,
           "function": "runReaction",
           "precision": "typed-effect",
@@ -20432,7 +20432,7 @@
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 104,
+          "line": 103,
           "column": 17,
           "function": "recordChoice",
           "precision": "typed-effect",
@@ -20443,7 +20443,7 @@
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 150,
+          "line": 149,
           "column": 27,
           "function": "selectPrice",
           "precision": "typed-effect",
@@ -20454,7 +20454,7 @@
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 341,
+          "line": 340,
           "column": 22,
           "function": "runReserve",
           "precision": "typed-effect",
@@ -20465,7 +20465,7 @@
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 370,
+          "line": 369,
           "column": 46,
           "function": "runReserve",
           "precision": "typed-effect",
@@ -20476,7 +20476,7 @@
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 395,
+          "line": 394,
           "column": 26,
           "function": "runReserve",
           "precision": "typed-effect",
@@ -20773,7 +20773,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 243,
+          "line": 246,
           "column": 30,
           "function": "phaseBody",
           "precision": "typed-effect",
@@ -20784,7 +20784,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 245,
+          "line": 248,
           "column": 24,
           "function": "phaseBody",
           "precision": "typed-effect",
@@ -20795,7 +20795,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 522,
+          "line": 529,
           "column": 44,
           "function": "transition",
           "precision": "typed-effect",
@@ -20828,7 +20828,7 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 141,
+          "line": 153,
           "column": 37,
           "function": "judgeResult",
           "precision": "typed-effect",
@@ -21079,7 +21079,7 @@
       "producers": [
         {
           "file": "engine/atomic/actions.ts",
-          "line": 105,
+          "line": 107,
           "column": 18,
           "function": "lower",
           "precision": "typed-effect",
@@ -21852,7 +21852,7 @@
       "producers": [
         {
           "file": "engine/judge.ts",
-          "line": 131,
+          "line": 143,
           "column": 28,
           "function": "judgeResult",
           "precision": "typed-effect",
@@ -21947,7 +21947,7 @@
       "declarations": [
         {
           "file": "engine/atomic/events.ts",
-          "line": 39
+          "line": 40
         }
       ],
       "shapes": [
@@ -21992,7 +21992,7 @@
       "producers": [
         {
           "file": "engine/atomic/events.ts",
-          "line": 152,
+          "line": 153,
           "column": 21,
           "function": "lower",
           "precision": "typed-effect",
@@ -22058,7 +22058,7 @@
       "declarations": [
         {
           "file": "engine/atomic/events.ts",
-          "line": 40
+          "line": 41
         }
       ],
       "shapes": [
@@ -22105,7 +22105,7 @@
       "producers": [
         {
           "file": "engine/atomic/events.ts",
-          "line": 147,
+          "line": 148,
           "column": 21,
           "function": "lower",
           "precision": "typed-effect",
@@ -22171,7 +22171,7 @@
       "declarations": [
         {
           "file": "engine/atomic/events.ts",
-          "line": 41
+          "line": 42
         }
       ],
       "shapes": [
@@ -22220,7 +22220,7 @@
       "producers": [
         {
           "file": "engine/atomic/events.ts",
-          "line": 150,
+          "line": 151,
           "column": 21,
           "function": "lower",
           "precision": "typed-effect",
@@ -22230,7 +22230,7 @@
         },
         {
           "file": "engine/atomic/events.ts",
-          "line": 357,
+          "line": 358,
           "column": 16,
           "function": "eventGifts",
           "precision": "typed-effect",
@@ -22241,7 +22241,7 @@
         },
         {
           "file": "engine/atomic/events.ts",
-          "line": 363,
+          "line": 364,
           "column": 12,
           "function": "<callback>",
           "precision": "typed-effect",
@@ -22308,7 +22308,7 @@
       "declarations": [
         {
           "file": "engine/atomic/events.ts",
-          "line": 43
+          "line": 44
         }
       ],
       "shapes": [
@@ -22349,7 +22349,7 @@
       "producers": [
         {
           "file": "engine/atomic/events.ts",
-          "line": 162,
+          "line": 163,
           "column": 26,
           "function": "lower",
           "precision": "typed-effect",
@@ -22359,7 +22359,7 @@
         },
         {
           "file": "engine/atomic/events.ts",
-          "line": 165,
+          "line": 166,
           "column": 32,
           "function": "lower",
           "precision": "typed-effect",
@@ -22369,7 +22369,7 @@
         },
         {
           "file": "engine/atomic/events.ts",
-          "line": 287,
+          "line": 288,
           "column": 39,
           "function": "startEvent",
           "precision": "typed-effect",
@@ -22379,7 +22379,7 @@
         },
         {
           "file": "engine/atomic/events.ts",
-          "line": 325,
+          "line": 326,
           "column": 40,
           "function": "closingEvent",
           "precision": "typed-effect",
@@ -22389,7 +22389,7 @@
         },
         {
           "file": "engine/atomic/events.ts",
-          "line": 384,
+          "line": 385,
           "column": 33,
           "function": "<callback>",
           "precision": "typed-effect",
@@ -22449,7 +22449,7 @@
       "declarations": [
         {
           "file": "engine/atomic/events.ts",
-          "line": 42
+          "line": 43
         }
       ],
       "shapes": [
@@ -22485,7 +22485,7 @@
         },
         {
           "file": "engine/atomic/events.ts",
-          "line": 148,
+          "line": 149,
           "column": 35,
           "function": "lower",
           "precision": "typed-effect",
@@ -22699,7 +22699,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 322,
+          "line": 329,
           "function": "advance",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -22711,7 +22711,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/game.ts",
-          "line": 322,
+          "line": 329,
           "function": "advance",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -22720,7 +22720,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/game.ts",
-          "line": 322
+          "line": 329
         },
         "effects": [],
         "producerRefs": {},
@@ -23769,7 +23769,7 @@
         },
         {
           "file": "engine/atomic/actions.ts",
-          "line": 109,
+          "line": 111,
           "column": 31,
           "function": "lower",
           "precision": "typed-effect",
@@ -23780,7 +23780,7 @@
         },
         {
           "file": "engine/atomic/actions.ts",
-          "line": 166,
+          "line": 168,
           "column": 24,
           "function": "commit",
           "precision": "typed-effect",
@@ -23911,7 +23911,7 @@
         },
         {
           "file": "engine/atomic/events.ts",
-          "line": 153,
+          "line": 154,
           "column": 36,
           "function": "lower",
           "precision": "typed-effect",
@@ -23988,7 +23988,7 @@
         },
         {
           "file": "engine/atomic/gifts.ts",
-          "line": 171,
+          "line": 173,
           "column": 19,
           "function": "action",
           "precision": "typed-effect",
@@ -24142,7 +24142,7 @@
         },
         {
           "file": "engine/atomic/reactions.ts",
-          "line": 127,
+          "line": 126,
           "column": 15,
           "function": "restrictSource",
           "precision": "typed-effect",
@@ -24153,7 +24153,7 @@
         },
         {
           "file": "engine/atomic/reactions.ts",
-          "line": 130,
+          "line": 129,
           "column": 49,
           "function": "restrictSource",
           "precision": "typed-effect",
@@ -24164,7 +24164,7 @@
         },
         {
           "file": "engine/atomic/reactions.ts",
-          "line": 70,
+          "line": 69,
           "column": 15,
           "function": "reflect",
           "precision": "typed-effect",
@@ -24175,7 +24175,7 @@
         },
         {
           "file": "engine/atomic/reactions.ts",
-          "line": 89,
+          "line": 88,
           "column": 15,
           "function": "checkPoint",
           "precision": "typed-effect",
@@ -24186,7 +24186,7 @@
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 193,
+          "line": 192,
           "column": 15,
           "function": "postAll",
           "precision": "typed-effect",
@@ -24197,7 +24197,7 @@
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 312,
+          "line": 311,
           "column": 51,
           "function": "runReserve",
           "precision": "typed-effect",
@@ -24208,7 +24208,7 @@
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 356,
+          "line": 355,
           "column": 19,
           "function": "runReserve",
           "precision": "typed-effect",
@@ -24384,7 +24384,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 499,
+          "line": 506,
           "column": 23,
           "function": "transition",
           "precision": "typed-effect",
@@ -24395,7 +24395,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 505,
+          "line": 512,
           "column": 23,
           "function": "transition",
           "precision": "typed-effect",
@@ -24406,7 +24406,7 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 138,
+          "line": 150,
           "column": 34,
           "function": "judgeResult",
           "precision": "typed-effect",
@@ -25088,7 +25088,7 @@
         },
         {
           "file": "engine/atomic/events.ts",
-          "line": 185,
+          "line": 186,
           "column": 75,
           "function": "lower",
           "precision": "typed-effect",
@@ -25099,7 +25099,7 @@
         },
         {
           "file": "engine/atomic/events.ts",
-          "line": 382,
+          "line": 383,
           "column": 29,
           "function": "<callback>",
           "precision": "typed-effect",
@@ -25121,7 +25121,7 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 159,
+          "line": 171,
           "column": 57,
           "function": "judgeResult",
           "precision": "typed-effect",
@@ -25145,7 +25145,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/events.ts",
-          "line": 282,
+          "line": 283,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -25498,7 +25498,7 @@
         },
         {
           "file": "engine/atomic/actions.ts",
-          "line": 169,
+          "line": 171,
           "column": 28,
           "function": "commit",
           "precision": "typed-effect",
@@ -25519,7 +25519,7 @@
         },
         {
           "file": "engine/atomic/events.ts",
-          "line": 358,
+          "line": 359,
           "column": 27,
           "function": "eventGifts",
           "precision": "typed-effect",
@@ -25552,7 +25552,7 @@
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 358,
+          "line": 357,
           "column": 101,
           "function": "runReserve",
           "precision": "typed-effect",
@@ -25563,7 +25563,7 @@
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 389,
+          "line": 388,
           "column": 24,
           "function": "runReserve",
           "precision": "typed-effect",
@@ -26100,7 +26100,7 @@
         },
         {
           "file": "engine/atomic/actions.ts",
-          "line": 99,
+          "line": 101,
           "column": 28,
           "function": "lower",
           "precision": "typed-effect",
@@ -26187,7 +26187,7 @@
         },
         {
           "file": "engine/atomic/reactions.ts",
-          "line": 73,
+          "line": 72,
           "column": 81,
           "function": "reflect",
           "precision": "typed-effect",
@@ -26389,7 +26389,7 @@
       "producers": [
         {
           "file": "engine/judge.ts",
-          "line": 135,
+          "line": 147,
           "column": 40,
           "function": "judgeResult",
           "precision": "typed-effect",
@@ -26473,7 +26473,7 @@
       "producers": [
         {
           "file": "engine/atomic/events.ts",
-          "line": 176,
+          "line": 177,
           "column": 49,
           "function": "lower",
           "precision": "typed-effect",
@@ -27913,7 +27913,7 @@
       "producers": [
         {
           "file": "engine/game.ts",
-          "line": 235,
+          "line": 238,
           "column": 57,
           "function": "phaseBody",
           "precision": "typed-effect",
@@ -27932,7 +27932,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 292,
+          "line": 299,
           "function": "advance",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -27996,7 +27996,7 @@
       "producers": [
         {
           "file": "engine/judge.ts",
-          "line": 68,
+          "line": 85,
           "column": 22,
           "function": "replaceJudge",
           "precision": "typed-effect",
@@ -28074,7 +28074,7 @@
       "producers": [
         {
           "file": "engine/judge.ts",
-          "line": 161,
+          "line": 173,
           "column": 33,
           "function": "judgeResult",
           "precision": "typed-effect",
@@ -28198,7 +28198,7 @@
         },
         {
           "file": "engine/atomic/events.ts",
-          "line": 171,
+          "line": 172,
           "column": 21,
           "function": "lower",
           "precision": "typed-effect",
@@ -28228,7 +28228,7 @@
         },
         {
           "file": "engine/atomic/reactions.ts",
-          "line": 93,
+          "line": 92,
           "column": 24,
           "function": "checkPoint",
           "precision": "typed-effect",
@@ -28888,7 +28888,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 117,
+          "line": 120,
           "column": 58,
           "function": "begin",
           "precision": "typed-effect",
@@ -29800,7 +29800,7 @@
         },
         {
           "file": "engine/atomic/actions.ts",
-          "line": 165,
+          "line": 167,
           "column": 25,
           "function": "commit",
           "precision": "typed-effect",
@@ -29887,7 +29887,7 @@
         },
         {
           "file": "engine/atomic/events.ts",
-          "line": 126,
+          "line": 127,
           "column": 22,
           "function": "announcement",
           "precision": "typed-effect",
@@ -29898,7 +29898,7 @@
         },
         {
           "file": "engine/atomic/events.ts",
-          "line": 128,
+          "line": 129,
           "column": 10,
           "function": "announcement",
           "precision": "typed-effect",
@@ -30008,7 +30008,7 @@
         },
         {
           "file": "engine/atomic/reactions.ts",
-          "line": 37,
+          "line": 36,
           "column": 19,
           "function": "announce",
           "precision": "typed-effect",
@@ -30041,7 +30041,7 @@
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 45,
+          "line": 44,
           "column": 19,
           "function": "announce",
           "precision": "typed-effect",
@@ -30217,7 +30217,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 480,
+          "line": 487,
           "column": 25,
           "function": "transition",
           "precision": "typed-effect",
@@ -30228,7 +30228,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 500,
+          "line": 507,
           "column": 27,
           "function": "transition",
           "precision": "typed-effect",
@@ -30239,7 +30239,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 521,
+          "line": 528,
           "column": 25,
           "function": "transition",
           "precision": "typed-effect",
@@ -30250,7 +30250,7 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 106,
+          "line": 118,
           "column": 19,
           "function": "swapJudge",
           "precision": "typed-effect",
@@ -30499,7 +30499,7 @@
         },
         {
           "file": "engine/atomic/actions.ts",
-          "line": 100,
+          "line": 102,
           "column": 30,
           "function": "lower",
           "precision": "typed-effect",
@@ -31512,7 +31512,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 113,
+          "line": 116,
           "column": 45,
           "function": "begin",
           "precision": "typed-effect",
@@ -31522,7 +31522,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 138,
+          "line": 141,
           "column": 45,
           "function": "begin",
           "precision": "typed-effect",
@@ -31793,7 +31793,7 @@
       "producers": [
         {
           "file": "engine/judge.ts",
-          "line": 133,
+          "line": 145,
           "column": 23,
           "function": "judgeResult",
           "precision": "typed-effect",
@@ -31981,7 +31981,7 @@
       "producers": [
         {
           "file": "engine/game.ts",
-          "line": 110,
+          "line": 113,
           "column": 32,
           "function": "begin",
           "precision": "typed-effect",
@@ -32000,14 +32000,14 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 292,
+          "line": 299,
           "function": "advance",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
         },
         {
           "file": "engine/game.ts",
-          "line": 306,
+          "line": 313,
           "function": "advance",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -32017,7 +32017,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/game.ts",
-          "line": 306,
+          "line": 313,
           "function": "advance",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -32026,7 +32026,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/game.ts",
-          "line": 306
+          "line": 313
         },
         "effects": [
           "start"
@@ -32938,7 +32938,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 131,
+          "line": 134,
           "column": 63,
           "function": "begin",
           "precision": "typed-effect",
@@ -32957,14 +32957,14 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 292,
+          "line": 299,
           "function": "advance",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
         },
         {
           "file": "engine/game.ts",
-          "line": 299,
+          "line": 306,
           "function": "advance",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -32974,7 +32974,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/game.ts",
-          "line": 299,
+          "line": 306,
           "function": "advance",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -32983,7 +32983,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/game.ts",
-          "line": 299
+          "line": 306
         },
         "effects": [],
         "producerRefs": {},
@@ -33050,7 +33050,7 @@
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 117,
+          "line": 116,
           "column": 36,
           "function": "recordChoice",
           "precision": "typed-effect",
@@ -33061,7 +33061,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 205,
+          "line": 208,
           "column": 20,
           "function": "enter",
           "precision": "typed-effect",
@@ -33080,14 +33080,14 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 292,
+          "line": 299,
           "function": "advance",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
         },
         {
           "file": "engine/game.ts",
-          "line": 303,
+          "line": 310,
           "function": "advance",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -33104,7 +33104,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/game.ts",
-          "line": 303,
+          "line": 310,
           "function": "advance",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -33113,7 +33113,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/game.ts",
-          "line": 303
+          "line": 310
         },
         "effects": [],
         "producerRefs": {},
@@ -33395,7 +33395,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 304,
+          "line": 311,
           "function": "advance",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -33405,7 +33405,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/game.ts",
-          "line": 304,
+          "line": 311,
           "function": "advance",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -33414,7 +33414,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/game.ts",
-          "line": 304
+          "line": 311
         },
         "effects": [],
         "producerRefs": {},
@@ -33433,7 +33433,7 @@
       "declarations": [
         {
           "file": "engine/atomic/actions.ts",
-          "line": 25
+          "line": 26
         }
       ],
       "shapes": [
@@ -33474,7 +33474,7 @@
       "producers": [
         {
           "file": "engine/atomic/actions.ts",
-          "line": 81,
+          "line": 83,
           "column": 10,
           "function": "continuation",
           "precision": "typed-effect",
@@ -34418,7 +34418,7 @@
       "producers": [
         {
           "file": "engine/atomic/reactions.ts",
-          "line": 160,
+          "line": 159,
           "column": 10,
           "function": "recordSuit",
           "precision": "typed-effect",
@@ -34445,77 +34445,77 @@
           "payloads": [
             {
               "file": "engine/atomic/reactions.ts",
-              "line": 46,
+              "line": 45,
               "function": "linkAtOpening",
               "stage": "open",
               "shapeIndex": 7
             },
             {
               "file": "engine/atomic/reactions.ts",
-              "line": 58,
+              "line": 57,
               "function": "healthReactions",
               "stage": "mirror",
               "shapeIndex": 3
             },
             {
               "file": "engine/atomic/reactions.ts",
-              "line": 63,
+              "line": 62,
               "function": "healthReactions",
               "stage": "point",
               "shapeIndex": 3
             },
             {
               "file": "engine/atomic/reactions.ts",
-              "line": 64,
+              "line": 63,
               "function": "healthReactions",
               "stage": "category",
               "shapeIndex": 3
             },
             {
               "file": "engine/atomic/reactions.ts",
-              "line": 84,
+              "line": 83,
               "function": "issue",
               "stage": "judge",
               "shapeIndex": 0
             },
             {
               "file": "engine/atomic/reactions.ts",
-              "line": 102,
+              "line": 101,
               "function": "finishTest",
               "stage": "offer",
               "shapeIndex": 4
             },
             {
               "file": "engine/atomic/reactions.ts",
-              "line": 120,
+              "line": 119,
               "function": "answer",
               "stage": "impose",
               "shapeIndex": 2
             },
             {
               "file": "engine/atomic/reactions.ts",
-              "line": 146,
+              "line": 145,
               "function": "watchTarget",
               "stage": "target",
               "shapeIndex": 6
             },
             {
               "file": "engine/atomic/reactions.ts",
-              "line": 218,
+              "line": 217,
               "function": "issue",
               "stage": "resolve",
               "shapeIndex": 1
             },
             {
               "file": "engine/atomic/reactions.ts",
-              "line": 244,
+              "line": 243,
               "function": "<callback>",
               "stage": "bind",
               "shapeIndex": 5
             },
             {
               "file": "engine/atomic/reactions.ts",
-              "line": 268,
+              "line": 267,
               "function": "runReaction",
               "stage": "cancel",
               "shapeIndex": 6
@@ -35035,7 +35035,7 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 81,
+          "line": 90,
           "column": 24,
           "function": "replaceJudge",
           "precision": "typed-effect",
@@ -35045,8 +35045,8 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 86,
-          "column": 53,
+          "line": 97,
+          "column": 43,
           "function": "<callback>",
           "precision": "typed-effect",
           "shapeIndices": [
@@ -35221,7 +35221,7 @@
       "producers": [
         {
           "file": "engine/game.ts",
-          "line": 481,
+          "line": 488,
           "column": 26,
           "function": "transition",
           "precision": "typed-effect",
@@ -35884,43 +35884,50 @@
           "payloads": [
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 63,
+              "line": 62,
               "function": "<callback>",
               "stage": "name",
               "shapeIndex": 11
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 64,
+              "line": 63,
               "function": "offerRecord",
               "stage": "name",
               "shapeIndex": 11
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 80,
+              "line": 79,
               "function": "go",
               "stage": "cut",
               "shapeIndex": 0
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 113,
+              "line": 112,
               "function": "<callback>",
               "stage": "seal",
               "shapeIndex": 7
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 114,
+              "line": 113,
               "function": "recordChoice",
               "stage": "seal",
               "shapeIndex": 7
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 159,
+              "line": 158,
               "function": "<callback>",
+              "stage": "price",
+              "shapeIndex": 8
+            },
+            {
+              "file": "engine/atomic/reserves.ts",
+              "line": 159,
+              "function": "selectPrice",
               "stage": "price",
               "shapeIndex": 8
             },
@@ -35933,119 +35940,112 @@
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 161,
-              "function": "selectPrice",
-              "stage": "price",
-              "shapeIndex": 8
-            },
-            {
-              "file": "engine/atomic/reserves.ts",
-              "line": 176,
+              "line": 175,
               "function": "offerPrevention",
               "stage": "consent",
               "shapeIndex": 6
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 188,
+              "line": 187,
               "function": "postAtPlay",
               "stage": "plan",
               "shapeIndex": 12
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 202,
+              "line": 201,
               "function": "onSlashDamage",
               "stage": "collect",
               "shapeIndex": 6
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 244,
+              "line": 243,
               "function": "<callback>",
               "stage": "rank",
               "shapeIndex": 10
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 260,
+              "line": 259,
               "function": "<callback>",
               "stage": "send",
               "shapeIndex": 3
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 268,
+              "line": 267,
               "function": "creditHit",
               "stage": "death",
               "shapeIndex": 4
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 275,
+              "line": 274,
               "function": "alternateDamage",
               "stage": "offer",
               "shapeIndex": 10
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 290,
+              "line": 289,
               "function": "atTurnClose",
               "stage": "close",
               "shapeIndex": 12
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 305,
+              "line": 304,
               "function": "<callback>",
               "stage": "reply",
               "shapeIndex": 5
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 308,
+              "line": 307,
               "function": "runReserve",
               "stage": "inspect",
               "shapeIndex": 6
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 325,
+              "line": 324,
               "function": "<callback>",
               "stage": "post",
               "shapeIndex": 10
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 332,
+              "line": 331,
               "function": "<callback>",
               "stage": "claim",
               "shapeIndex": 1
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 348,
+              "line": 347,
               "function": "runReserve",
               "stage": "retain",
               "shapeIndex": 2
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 363,
+              "line": 362,
               "function": "<callback>",
               "stage": "fill",
               "shapeIndex": 9
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 375,
+              "line": 374,
               "function": "runReserve",
               "stage": "show",
               "shapeIndex": 10
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 380,
+              "line": 379,
               "function": "<callback>",
               "stage": "return",
               "shapeIndex": 3
@@ -36260,7 +36260,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 494,
+          "line": 501,
           "column": 26,
           "function": "transition",
           "precision": "typed-effect",
@@ -36270,7 +36270,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 522,
+          "line": 529,
           "column": 24,
           "function": "transition",
           "precision": "typed-effect",
@@ -36280,7 +36280,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 533,
+          "line": 540,
           "column": 24,
           "function": "transition",
           "precision": "typed-effect",
@@ -36302,14 +36302,14 @@
       "handlerCandidates": [
         {
           "file": "engine/game.ts",
-          "line": 292,
+          "line": 299,
           "function": "advance",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
         },
         {
           "file": "engine/game.ts",
-          "line": 305,
+          "line": 312,
           "function": "advance",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -36319,7 +36319,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/game.ts",
-          "line": 305,
+          "line": 312,
           "function": "advance",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -36328,7 +36328,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/game.ts",
-          "line": 305
+          "line": 312
         },
         "effects": [],
         "producerRefs": {},
@@ -36573,7 +36573,7 @@
       "producers": [
         {
           "file": "engine/atomic/actions.ts",
-          "line": 189,
+          "line": 191,
           "column": 14,
           "function": "selectAction",
           "precision": "typed-effect",
@@ -36584,7 +36584,7 @@
         },
         {
           "file": "engine/atomic/actions.ts",
-          "line": 193,
+          "line": 195,
           "column": 14,
           "function": "selectAction",
           "precision": "typed-effect",
@@ -36595,7 +36595,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 507,
+          "line": 514,
           "column": 33,
           "function": "transition",
           "precision": "typed-effect",
@@ -37122,7 +37122,7 @@
         },
         {
           "file": "engine/atomic/events.ts",
-          "line": 373,
+          "line": 374,
           "column": 44,
           "function": "distribute",
           "precision": "typed-effect",
@@ -37144,7 +37144,7 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 153,
+          "line": 165,
           "column": 40,
           "function": "judgeResult",
           "precision": "typed-effect",
@@ -37480,7 +37480,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 231,
+          "line": 234,
           "column": 65,
           "function": "phaseBody",
           "precision": "typed-effect",
@@ -37490,7 +37490,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 242,
+          "line": 245,
           "column": 50,
           "function": "<callback>",
           "precision": "typed-effect",
@@ -37500,7 +37500,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 244,
+          "line": 247,
           "column": 49,
           "function": "phaseBody",
           "precision": "typed-effect",
@@ -37644,7 +37644,7 @@
       "handlerCandidates": [
         {
           "file": "engine/game.ts",
-          "line": 300,
+          "line": 307,
           "function": "advance",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -37654,7 +37654,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/game.ts",
-          "line": 300,
+          "line": 307,
           "function": "advance",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -37663,7 +37663,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/game.ts",
-          "line": 300
+          "line": 307
         },
         "effects": [],
         "producerRefs": {},
@@ -38418,7 +38418,7 @@
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 89,
+          "line": 88,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -38597,7 +38597,7 @@
         },
         {
           "file": "engine/atomic/events.ts",
-          "line": 192,
+          "line": 193,
           "column": 21,
           "function": "lower",
           "precision": "typed-effect",
@@ -38735,7 +38735,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 312,
+          "line": 319,
           "column": 31,
           "function": "advance",
           "precision": "typed-effect",
@@ -38745,7 +38745,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 319,
+          "line": 326,
           "column": 26,
           "function": "advance",
           "precision": "typed-effect",
@@ -38774,7 +38774,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 298,
+          "line": 305,
           "function": "advance",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -38784,7 +38784,7 @@
       "runtimeDispatch": [
         {
           "file": "engine/game.ts",
-          "line": 298,
+          "line": 305,
           "function": "advance",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -38793,7 +38793,7 @@
       "runtimeBehavior": {
         "implementation": {
           "file": "engine/game.ts",
-          "line": 298
+          "line": 305
         },
         "effects": [],
         "producerRefs": {},
@@ -38927,7 +38927,7 @@
       "producers": [
         {
           "file": "engine/atomic/actions.ts",
-          "line": 170,
+          "line": 172,
           "column": 29,
           "function": "commit",
           "precision": "typed-effect",
@@ -39424,7 +39424,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/strike-check.ts",
-          "line": 48,
+          "line": 49,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -40463,7 +40463,7 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 85,
+          "line": 96,
           "column": 13,
           "function": "<callback>",
           "precision": "typed-effect",
@@ -40600,7 +40600,7 @@
         },
         {
           "file": "engine/atomic/events.ts",
-          "line": 206,
+          "line": 207,
           "column": 47,
           "function": "lower",
           "precision": "typed-effect",
@@ -40622,7 +40622,7 @@
         },
         {
           "file": "engine/atomic/gifts.ts",
-          "line": 247,
+          "line": 249,
           "column": 21,
           "function": "respond",
           "precision": "typed-effect",
@@ -40644,7 +40644,7 @@
         },
         {
           "file": "engine/atomic/reactions.ts",
-          "line": 201,
+          "line": 200,
           "column": 7,
           "function": "resolve",
           "precision": "typed-effect",
@@ -40951,7 +40951,7 @@
         },
         {
           "file": "engine/atomic/events.ts",
-          "line": 181,
+          "line": 182,
           "column": 21,
           "function": "lower",
           "precision": "typed-effect",
@@ -40961,7 +40961,7 @@
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 242,
+          "line": 241,
           "column": 20,
           "function": "onTargeted",
           "precision": "typed-effect",
@@ -41033,14 +41033,14 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/reactions.ts",
-          "line": 140,
+          "line": 139,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 89,
+          "line": 88,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -41397,21 +41397,21 @@
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 68,
+          "line": 67,
           "function": "matchRecord",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 89,
+          "line": 88,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 91,
+          "line": 90,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -41750,7 +41750,7 @@
       "producers": [
         {
           "file": "engine/game.ts",
-          "line": 501,
+          "line": 508,
           "column": 28,
           "function": "transition",
           "precision": "typed-effect",
@@ -42836,7 +42836,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 123,
+          "line": 124,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -43051,7 +43051,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 127,
+          "line": 128,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -43507,7 +43507,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 125,
+          "line": 126,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -43635,7 +43635,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 125,
+          "line": 126,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -43836,7 +43836,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 138,
+          "line": 139,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -44018,7 +44018,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 116,
+          "line": 117,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -44214,7 +44214,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 115,
+          "line": 116,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -44369,7 +44369,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 117,
+          "line": 118,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -44553,7 +44553,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 117,
+          "line": 118,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -44770,7 +44770,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 122,
+          "line": 123,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -44912,7 +44912,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 122,
+          "line": 123,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -45065,7 +45065,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 120,
+          "line": 121,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -45218,7 +45218,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 120,
+          "line": 121,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -45465,7 +45465,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 136,
+          "line": 137,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -45619,7 +45619,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 136,
+          "line": 137,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -45736,7 +45736,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 136,
+          "line": 137,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -45870,7 +45870,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 132,
+          "line": 133,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -46052,7 +46052,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 131,
+          "line": 132,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -46078,22 +46078,22 @@
       "entrypoints": [
         {
           "file": "engine/atomic/gifts.ts",
-          "line": 145,
+          "line": 147,
           "function": "inspection"
         },
         {
           "file": "engine/atomic/gifts.ts",
-          "line": 154,
+          "line": 156,
           "function": "offered"
         },
         {
           "file": "engine/atomic/gifts.ts",
-          "line": 163,
+          "line": 165,
           "function": "action"
         },
         {
           "file": "engine/atomic/gifts.ts",
-          "line": 314,
+          "line": 316,
           "function": "runGift"
         },
         {
@@ -46146,17 +46146,17 @@
             },
             {
               "file": "engine/atomic/gifts.ts",
-              "line": 163,
+              "line": 165,
               "function": "action"
             },
             {
               "file": "engine/atomic/gifts.ts",
-              "line": 145,
+              "line": 147,
               "function": "inspection"
             },
             {
               "file": "engine/atomic/gifts.ts",
-              "line": 154,
+              "line": 156,
               "function": "offered"
             },
             {
@@ -46166,7 +46166,7 @@
             },
             {
               "file": "engine/atomic/gifts.ts",
-              "line": 314,
+              "line": 316,
               "function": "runGift"
             },
             {
@@ -46238,7 +46238,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 131,
+          "line": 132,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -46264,32 +46264,32 @@
       "entrypoints": [
         {
           "file": "engine/atomic/gifts.ts",
-          "line": 261,
+          "line": 263,
           "function": "recordDiscard"
         },
         {
           "file": "engine/atomic/gifts.ts",
-          "line": 269,
+          "line": 271,
           "function": "returning"
         },
         {
           "file": "engine/atomic/gifts.ts",
-          "line": 274,
+          "line": 276,
           "function": "returnGifts"
         },
         {
           "file": "engine/atomic/gifts.ts",
-          "line": 286,
+          "line": 288,
           "function": "uses"
         },
         {
           "file": "engine/atomic/gifts.ts",
-          "line": 291,
+          "line": 293,
           "function": "resume"
         },
         {
           "file": "engine/atomic/gifts.ts",
-          "line": 314,
+          "line": 316,
           "function": "runGift"
         },
         {
@@ -46313,33 +46313,33 @@
           "origin": "content/skill-gifts.ts",
           "dispatcher": {
             "file": "engine/atomic/gifts.ts",
-            "line": 261,
+            "line": 263,
             "function": "recordDiscard"
           },
           "continuations": [
             {
               "file": "engine/atomic/gifts.ts",
-              "line": 274,
+              "line": 276,
               "function": "returnGifts"
             },
             {
               "file": "engine/atomic/gifts.ts",
-              "line": 269,
+              "line": 271,
               "function": "returning"
             },
             {
               "file": "engine/atomic/gifts.ts",
-              "line": 291,
+              "line": 293,
               "function": "resume"
             },
             {
               "file": "engine/atomic/gifts.ts",
-              "line": 286,
+              "line": 288,
               "function": "uses"
             },
             {
               "file": "engine/atomic/gifts.ts",
-              "line": 314,
+              "line": 316,
               "function": "runGift"
             },
             {
@@ -46405,7 +46405,7 @@
       "entrypoints": [
         {
           "file": "engine/atomic/events.ts",
-          "line": 267,
+          "line": 268,
           "function": "startEvent"
         }
       ],
@@ -46422,7 +46422,7 @@
           "origin": "content/skill-events.ts",
           "dispatcher": {
             "file": "engine/atomic/events.ts",
-            "line": 267,
+            "line": 268,
             "function": "startEvent"
           }
         }
@@ -46485,7 +46485,7 @@
       "entrypoints": [
         {
           "file": "engine/atomic/events.ts",
-          "line": 267,
+          "line": 268,
           "function": "startEvent"
         }
       ],
@@ -46501,7 +46501,7 @@
           "origin": "content/skill-events.ts",
           "dispatcher": {
             "file": "engine/atomic/events.ts",
-            "line": 267,
+            "line": 268,
             "function": "startEvent"
           }
         }
@@ -46563,7 +46563,7 @@
       "entrypoints": [
         {
           "file": "engine/atomic/events.ts",
-          "line": 267,
+          "line": 268,
           "function": "startEvent"
         }
       ],
@@ -46582,7 +46582,7 @@
           "origin": "content/skill-events.ts",
           "dispatcher": {
             "file": "engine/atomic/events.ts",
-            "line": 267,
+            "line": 268,
             "function": "startEvent"
           }
         }
@@ -46766,7 +46766,7 @@
       "entrypoints": [
         {
           "file": "engine/atomic/events.ts",
-          "line": 267,
+          "line": 268,
           "function": "startEvent"
         }
       ],
@@ -46784,7 +46784,7 @@
           "origin": "content/skill-events.ts",
           "dispatcher": {
             "file": "engine/atomic/events.ts",
-            "line": 267,
+            "line": 268,
             "function": "startEvent"
           }
         }
@@ -46936,7 +46936,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 133,
+          "line": 134,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -47124,7 +47124,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 133,
+          "line": 134,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -47315,7 +47315,7 @@
         },
         {
           "file": "engine/atomic/gifts.ts",
-          "line": 289,
+          "line": 291,
           "function": "<callback>",
           "form": "resolved-data-binding"
         },
@@ -47339,7 +47339,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 475,
+          "line": 482,
           "function": "transition",
           "form": "resolved-data-binding"
         },
@@ -47399,13 +47399,13 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 554,
+          "line": 557,
           "function": "sameAction",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 128,
+          "line": 129,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -47472,7 +47472,7 @@
         },
         {
           "file": "engine/atomic/gifts.ts",
-          "line": 286,
+          "line": 288,
           "function": "uses"
         },
         {
@@ -47497,7 +47497,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 475,
+          "line": 482,
           "function": "transition"
         },
         {
@@ -47527,7 +47527,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 549,
+          "line": 552,
           "function": "sameAction"
         }
       ],
@@ -47577,7 +47577,7 @@
       "hostCalls": [
         {
           "file": "engine/atomic/gifts.ts",
-          "line": 288,
+          "line": 290,
           "target": "engine/rules.ts",
           "function": "legalActions",
           "precision": "resolved-native-host-call"
@@ -47612,7 +47612,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 475,
+          "line": 482,
           "target": "engine/atomic/progress.ts",
           "function": "countPayment",
           "precision": "resolved-native-host-call"
@@ -47640,14 +47640,14 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 554,
+          "line": 557,
           "target": "engine/rules.ts",
           "function": "sameIds",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 555,
+          "line": 558,
           "target": "engine/rules.ts",
           "function": "sameIds",
           "precision": "resolved-native-host-call"
@@ -47732,7 +47732,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 128,
+          "line": 129,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -47888,7 +47888,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 123,
+          "line": 124,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -48151,7 +48151,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 132,
+          "line": 133,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -48323,7 +48323,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 132,
+          "line": 133,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -48637,7 +48637,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 118,
+          "line": 119,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -48842,7 +48842,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 118,
+          "line": 119,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -49028,7 +49028,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 131,
+          "line": 132,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -49059,12 +49059,12 @@
         },
         {
           "file": "engine/atomic/gifts.ts",
-          "line": 163,
+          "line": 165,
           "function": "action"
         },
         {
           "file": "engine/atomic/gifts.ts",
-          "line": 314,
+          "line": 316,
           "function": "runGift"
         },
         {
@@ -49121,7 +49121,7 @@
             },
             {
               "file": "engine/atomic/gifts.ts",
-              "line": 163,
+              "line": 165,
               "function": "action"
             },
             {
@@ -49141,7 +49141,7 @@
             },
             {
               "file": "engine/atomic/gifts.ts",
-              "line": 314,
+              "line": 316,
               "function": "runGift"
             },
             {
@@ -49226,7 +49226,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 131,
+          "line": 132,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -49344,7 +49344,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 131,
+          "line": 132,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -49370,22 +49370,22 @@
       "entrypoints": [
         {
           "file": "engine/atomic/gifts.ts",
-          "line": 209,
+          "line": 211,
           "function": "requestGift"
         },
         {
           "file": "engine/atomic/gifts.ts",
-          "line": 224,
+          "line": 226,
           "function": "exchange"
         },
         {
           "file": "engine/atomic/gifts.ts",
-          "line": 236,
+          "line": 238,
           "function": "respond"
         },
         {
           "file": "engine/atomic/gifts.ts",
-          "line": 314,
+          "line": 316,
           "function": "runGift"
         },
         {
@@ -49415,18 +49415,18 @@
           "origin": "content/skill-gifts.ts",
           "dispatcher": {
             "file": "engine/atomic/gifts.ts",
-            "line": 209,
+            "line": 211,
             "function": "requestGift"
           },
           "continuations": [
             {
               "file": "engine/atomic/gifts.ts",
-              "line": 236,
+              "line": 238,
               "function": "respond"
             },
             {
               "file": "engine/atomic/gifts.ts",
-              "line": 224,
+              "line": 226,
               "function": "exchange"
             },
             {
@@ -49436,7 +49436,7 @@
             },
             {
               "file": "engine/atomic/gifts.ts",
-              "line": 314,
+              "line": 316,
               "function": "runGift"
             },
             {
@@ -49507,7 +49507,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 131,
+          "line": 132,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -49533,22 +49533,22 @@
       "entrypoints": [
         {
           "file": "engine/atomic/gifts.ts",
-          "line": 209,
+          "line": 211,
           "function": "requestGift"
         },
         {
           "file": "engine/atomic/gifts.ts",
-          "line": 224,
+          "line": 226,
           "function": "exchange"
         },
         {
           "file": "engine/atomic/gifts.ts",
-          "line": 236,
+          "line": 238,
           "function": "respond"
         },
         {
           "file": "engine/atomic/gifts.ts",
-          "line": 314,
+          "line": 316,
           "function": "runGift"
         },
         {
@@ -49578,18 +49578,18 @@
           "origin": "content/skill-gifts.ts",
           "dispatcher": {
             "file": "engine/atomic/gifts.ts",
-            "line": 209,
+            "line": 211,
             "function": "requestGift"
           },
           "continuations": [
             {
               "file": "engine/atomic/gifts.ts",
-              "line": 236,
+              "line": 238,
               "function": "respond"
             },
             {
               "file": "engine/atomic/gifts.ts",
-              "line": 224,
+              "line": 226,
               "function": "exchange"
             },
             {
@@ -49599,7 +49599,7 @@
             },
             {
               "file": "engine/atomic/gifts.ts",
-              "line": 314,
+              "line": 316,
               "function": "runGift"
             },
             {
@@ -49670,7 +49670,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 130,
+          "line": 131,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -49696,32 +49696,32 @@
       "entrypoints": [
         {
           "file": "engine/atomic/reactions.ts",
-          "line": 148,
+          "line": 147,
           "function": "recordSuit"
         },
         {
           "file": "engine/atomic/reactions.ts",
-          "line": 164,
+          "line": 163,
           "function": "rows"
         },
         {
           "file": "engine/atomic/reactions.ts",
-          "line": 188,
+          "line": 187,
           "function": "resolve"
         },
         {
           "file": "engine/atomic/reactions.ts",
-          "line": 204,
+          "line": 203,
           "function": "offer"
         },
         {
           "file": "engine/atomic/reactions.ts",
-          "line": 237,
+          "line": 236,
           "function": "runReaction"
         },
         {
           "file": "engine/atomic/reactions.ts",
-          "line": 34,
+          "line": 33,
           "function": "announce"
         }
       ],
@@ -49742,33 +49742,33 @@
           "origin": "content/skill-reactions.ts",
           "dispatcher": {
             "file": "engine/atomic/reactions.ts",
-            "line": 148,
+            "line": 147,
             "function": "recordSuit"
           },
           "continuations": [
             {
               "file": "engine/atomic/reactions.ts",
-              "line": 204,
+              "line": 203,
               "function": "offer"
             },
             {
               "file": "engine/atomic/reactions.ts",
-              "line": 164,
+              "line": 163,
               "function": "rows"
             },
             {
               "file": "engine/atomic/reactions.ts",
-              "line": 188,
+              "line": 187,
               "function": "resolve"
             },
             {
               "file": "engine/atomic/reactions.ts",
-              "line": 237,
+              "line": 236,
               "function": "runReaction"
             },
             {
               "file": "engine/atomic/reactions.ts",
-              "line": 34,
+              "line": 33,
               "function": "announce"
             }
           ]
@@ -49835,7 +49835,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 138,
+          "line": 139,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -49955,7 +49955,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 135,
+          "line": 136,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -50096,7 +50096,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 135,
+          "line": 136,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -50415,7 +50415,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 128,
+          "line": 129,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -50602,7 +50602,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 128,
+          "line": 129,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -50807,7 +50807,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 129,
+          "line": 130,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -50833,22 +50833,22 @@
       "entrypoints": [
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 234,
+          "line": 233,
           "function": "ranking"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 237,
+          "line": 236,
           "function": "onTargeted"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 294,
+          "line": 293,
           "function": "runReserve"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 41,
+          "line": 40,
           "function": "announce"
         }
       ],
@@ -50866,23 +50866,23 @@
           "origin": "content/skill-reserves.ts",
           "dispatcher": {
             "file": "engine/atomic/reserves.ts",
-            "line": 237,
+            "line": 236,
             "function": "onTargeted"
           },
           "continuations": [
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 234,
+              "line": 233,
               "function": "ranking"
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 294,
+              "line": 293,
               "function": "runReserve"
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 41,
+              "line": 40,
               "function": "announce"
             }
           ]
@@ -50948,7 +50948,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 129,
+          "line": 130,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -50974,52 +50974,52 @@
       "entrypoints": [
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 168,
+          "line": 167,
           "function": "preview"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 234,
+          "line": 233,
           "function": "ranking"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 252,
+          "line": 251,
           "function": "alternateActive"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 256,
+          "line": 255,
           "function": "alternateMenu"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 265,
+          "line": 264,
           "function": "creditHit"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 273,
+          "line": 272,
           "function": "alternateDamage"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 277,
+          "line": 276,
           "function": "watchPossession"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 287,
+          "line": 286,
           "function": "atTurnClose"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 294,
+          "line": 293,
           "function": "runReserve"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 41,
+          "line": 40,
           "function": "announce"
         }
       ],
@@ -51044,53 +51044,53 @@
           "origin": "content/skill-reserves.ts",
           "dispatcher": {
             "file": "engine/atomic/reserves.ts",
-            "line": 252,
+            "line": 251,
             "function": "alternateActive"
           },
           "continuations": [
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 256,
+              "line": 255,
               "function": "alternateMenu"
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 265,
+              "line": 264,
               "function": "creditHit"
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 273,
+              "line": 272,
               "function": "alternateDamage"
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 168,
+              "line": 167,
               "function": "preview"
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 277,
+              "line": 276,
               "function": "watchPossession"
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 287,
+              "line": 286,
               "function": "atTurnClose"
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 234,
+              "line": 233,
               "function": "ranking"
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 294,
+              "line": 293,
               "function": "runReserve"
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 41,
+              "line": 40,
               "function": "announce"
             }
           ]
@@ -51170,7 +51170,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 132,
+          "line": 133,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -51359,7 +51359,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 132,
+          "line": 133,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -51673,7 +51673,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 136,
+          "line": 137,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -51790,7 +51790,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 136,
+          "line": 137,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -51945,7 +51945,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 133,
+          "line": 134,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -52145,7 +52145,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 133,
+          "line": 134,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -52320,7 +52320,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 119,
+          "line": 120,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -52563,7 +52563,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 119,
+          "line": 120,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -52748,7 +52748,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 138,
+          "line": 139,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -52879,7 +52879,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 135,
+          "line": 136,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -53097,7 +53097,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 126,
+          "line": 127,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -53274,7 +53274,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 126,
+          "line": 127,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -53458,7 +53458,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 134,
+          "line": 135,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -53583,7 +53583,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 134,
+          "line": 135,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -53993,7 +53993,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 127,
+          "line": 128,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -54204,7 +54204,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 127,
+          "line": 128,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -54374,7 +54374,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 129,
+          "line": 130,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -54400,22 +54400,22 @@
       "entrypoints": [
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 168,
+          "line": 167,
           "function": "preview"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 172,
+          "line": 171,
           "function": "offerPrevention"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 294,
+          "line": 293,
           "function": "runReserve"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 41,
+          "line": 40,
           "function": "announce"
         }
       ],
@@ -54434,23 +54434,23 @@
           "origin": "content/skill-reserves.ts",
           "dispatcher": {
             "file": "engine/atomic/reserves.ts",
-            "line": 172,
+            "line": 171,
             "function": "offerPrevention"
           },
           "continuations": [
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 168,
+              "line": 167,
               "function": "preview"
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 294,
+              "line": 293,
               "function": "runReserve"
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 41,
+              "line": 40,
               "function": "announce"
             }
           ]
@@ -54516,7 +54516,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 129,
+          "line": 130,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -54547,42 +54547,42 @@
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 185,
+          "line": 184,
           "function": "postAtPlay"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 190,
+          "line": 189,
           "function": "postAll"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 198,
+          "line": 197,
           "function": "onSlashDamage"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 205,
+          "line": 204,
           "function": "claimable"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 211,
+          "line": 210,
           "function": "returnOnDeath"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 224,
+          "line": 223,
           "function": "claimOne"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 294,
+          "line": 293,
           "function": "runReserve"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 41,
+          "line": 40,
           "function": "announce"
         }
       ],
@@ -54602,33 +54602,33 @@
           "origin": "content/skill-reserves.ts",
           "dispatcher": {
             "file": "engine/atomic/reserves.ts",
-            "line": 185,
+            "line": 184,
             "function": "postAtPlay"
           },
           "continuations": [
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 190,
+              "line": 189,
               "function": "postAll"
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 198,
+              "line": 197,
               "function": "onSlashDamage"
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 205,
+              "line": 204,
               "function": "claimable"
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 224,
+              "line": 223,
               "function": "claimOne"
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 211,
+              "line": 210,
               "function": "returnOnDeath"
             },
             {
@@ -54638,12 +54638,12 @@
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 294,
+              "line": 293,
               "function": "runReserve"
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 41,
+              "line": 40,
               "function": "announce"
             }
           ]
@@ -54708,7 +54708,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 124,
+          "line": 125,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -54866,7 +54866,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 124,
+          "line": 125,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -55027,7 +55027,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 133,
+          "line": 134,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -55205,7 +55205,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 133,
+          "line": 134,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -55343,7 +55343,7 @@
       "entrypoints": [
         {
           "file": "engine/atomic/events.ts",
-          "line": 267,
+          "line": 268,
           "function": "startEvent"
         }
       ],
@@ -55359,7 +55359,7 @@
           "origin": "content/skill-events.ts",
           "dispatcher": {
             "file": "engine/atomic/events.ts",
-            "line": 267,
+            "line": 268,
             "function": "startEvent"
           }
         }
@@ -55437,7 +55437,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 130,
+          "line": 131,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -55463,27 +55463,27 @@
       "entrypoints": [
         {
           "file": "engine/atomic/reactions.ts",
-          "line": 237,
+          "line": 236,
           "function": "runReaction"
         },
         {
           "file": "engine/atomic/reactions.ts",
-          "line": 34,
+          "line": 33,
           "function": "announce"
         },
         {
           "file": "engine/atomic/reactions.ts",
-          "line": 43,
+          "line": 42,
           "function": "linkAtOpening"
         },
         {
           "file": "engine/atomic/reactions.ts",
-          "line": 54,
+          "line": 53,
           "function": "healthReactions"
         },
         {
           "file": "engine/atomic/reactions.ts",
-          "line": 66,
+          "line": 65,
           "function": "reflect"
         }
       ],
@@ -55501,28 +55501,28 @@
           "origin": "content/skill-reactions.ts",
           "dispatcher": {
             "file": "engine/atomic/reactions.ts",
-            "line": 43,
+            "line": 42,
             "function": "linkAtOpening"
           },
           "continuations": [
             {
               "file": "engine/atomic/reactions.ts",
-              "line": 54,
+              "line": 53,
               "function": "healthReactions"
             },
             {
               "file": "engine/atomic/reactions.ts",
-              "line": 66,
+              "line": 65,
               "function": "reflect"
             },
             {
               "file": "engine/atomic/reactions.ts",
-              "line": 237,
+              "line": 236,
               "function": "runReaction"
             },
             {
               "file": "engine/atomic/reactions.ts",
-              "line": 34,
+              "line": 33,
               "function": "announce"
             }
           ]
@@ -55587,7 +55587,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 130,
+          "line": 131,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -55613,42 +55613,42 @@
       "entrypoints": [
         {
           "file": "engine/atomic/reactions.ts",
-          "line": 164,
+          "line": 163,
           "function": "rows"
         },
         {
           "file": "engine/atomic/reactions.ts",
-          "line": 188,
+          "line": 187,
           "function": "resolve"
         },
         {
           "file": "engine/atomic/reactions.ts",
-          "line": 204,
+          "line": 203,
           "function": "offer"
         },
         {
           "file": "engine/atomic/reactions.ts",
-          "line": 237,
+          "line": 236,
           "function": "runReaction"
         },
         {
           "file": "engine/atomic/reactions.ts",
-          "line": 34,
+          "line": 33,
           "function": "announce"
         },
         {
           "file": "engine/atomic/reactions.ts",
-          "line": 54,
+          "line": 53,
           "function": "healthReactions"
         },
         {
           "file": "engine/atomic/reactions.ts",
-          "line": 76,
+          "line": 75,
           "function": "checkPoint"
         },
         {
           "file": "engine/atomic/reactions.ts",
-          "line": 96,
+          "line": 95,
           "function": "finishTest"
         }
       ],
@@ -55670,43 +55670,43 @@
           "origin": "content/skill-reactions.ts",
           "dispatcher": {
             "file": "engine/atomic/reactions.ts",
-            "line": 54,
+            "line": 53,
             "function": "healthReactions"
           },
           "continuations": [
             {
               "file": "engine/atomic/reactions.ts",
-              "line": 76,
+              "line": 75,
               "function": "checkPoint"
             },
             {
               "file": "engine/atomic/reactions.ts",
-              "line": 96,
+              "line": 95,
               "function": "finishTest"
             },
             {
               "file": "engine/atomic/reactions.ts",
-              "line": 204,
+              "line": 203,
               "function": "offer"
             },
             {
               "file": "engine/atomic/reactions.ts",
-              "line": 164,
+              "line": 163,
               "function": "rows"
             },
             {
               "file": "engine/atomic/reactions.ts",
-              "line": 188,
+              "line": 187,
               "function": "resolve"
             },
             {
               "file": "engine/atomic/reactions.ts",
-              "line": 237,
+              "line": 236,
               "function": "runReaction"
             },
             {
               "file": "engine/atomic/reactions.ts",
-              "line": 34,
+              "line": 33,
               "function": "announce"
             }
           ]
@@ -55774,7 +55774,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 131,
+          "line": 132,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -55810,17 +55810,17 @@
         },
         {
           "file": "engine/atomic/gifts.ts",
-          "line": 141,
+          "line": 143,
           "function": "expireGifts"
         },
         {
           "file": "engine/atomic/gifts.ts",
-          "line": 163,
+          "line": 165,
           "function": "action"
         },
         {
           "file": "engine/atomic/gifts.ts",
-          "line": 314,
+          "line": 316,
           "function": "runGift"
         },
         {
@@ -55877,7 +55877,7 @@
             },
             {
               "file": "engine/atomic/gifts.ts",
-              "line": 163,
+              "line": 165,
               "function": "action"
             },
             {
@@ -55897,7 +55897,7 @@
             },
             {
               "file": "engine/atomic/gifts.ts",
-              "line": 141,
+              "line": 143,
               "function": "expireGifts"
             },
             {
@@ -55907,7 +55907,7 @@
             },
             {
               "file": "engine/atomic/gifts.ts",
-              "line": 314,
+              "line": 316,
               "function": "runGift"
             },
             {
@@ -55979,7 +55979,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 132,
+          "line": 133,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -56142,7 +56142,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 129,
+          "line": 130,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -56168,37 +56168,37 @@
       "entrypoints": [
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 294,
+          "line": 293,
           "function": "runReserve"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 41,
+          "line": 40,
           "function": "announce"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 58,
+          "line": 57,
           "function": "offerRecord"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 66,
+          "line": 65,
           "function": "matchRecord"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 73,
+          "line": 72,
           "function": "onCommit"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 87,
+          "line": 86,
           "function": "cancelTargets"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 94,
+          "line": 93,
           "function": "recordChoice"
         }
       ],
@@ -56218,38 +56218,38 @@
           "origin": "content/skill-reserves.ts",
           "dispatcher": {
             "file": "engine/atomic/reserves.ts",
-            "line": 58,
+            "line": 57,
             "function": "offerRecord"
           },
           "continuations": [
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 73,
+              "line": 72,
               "function": "onCommit"
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 66,
+              "line": 65,
               "function": "matchRecord"
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 94,
+              "line": 93,
               "function": "recordChoice"
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 87,
+              "line": 86,
               "function": "cancelTargets"
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 294,
+              "line": 293,
               "function": "runReserve"
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 41,
+              "line": 40,
               "function": "announce"
             }
           ]
@@ -56315,7 +56315,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 129,
+          "line": 130,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -56341,27 +56341,27 @@
       "entrypoints": [
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 126,
+          "line": 125,
           "function": "paymentPlan"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 134,
+          "line": 133,
           "function": "offerBalance"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 140,
+          "line": 139,
           "function": "selectPrice"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 294,
+          "line": 293,
           "function": "runReserve"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 41,
+          "line": 40,
           "function": "announce"
         }
       ],
@@ -56381,28 +56381,28 @@
           "origin": "content/skill-reserves.ts",
           "dispatcher": {
             "file": "engine/atomic/reserves.ts",
-            "line": 134,
+            "line": 133,
             "function": "offerBalance"
           },
           "continuations": [
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 126,
+              "line": 125,
               "function": "paymentPlan"
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 140,
+              "line": 139,
               "function": "selectPrice"
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 294,
+              "line": 293,
               "function": "runReserve"
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 41,
+              "line": 40,
               "function": "announce"
             }
           ]
@@ -56471,7 +56471,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 130,
+          "line": 131,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -56497,22 +56497,22 @@
       "entrypoints": [
         {
           "file": "engine/atomic/reactions.ts",
-          "line": 137,
+          "line": 136,
           "function": "pending"
         },
         {
           "file": "engine/atomic/reactions.ts",
-          "line": 143,
+          "line": 142,
           "function": "watchTarget"
         },
         {
           "file": "engine/atomic/reactions.ts",
-          "line": 237,
+          "line": 236,
           "function": "runReaction"
         },
         {
           "file": "engine/atomic/reactions.ts",
-          "line": 34,
+          "line": 33,
           "function": "announce"
         }
       ],
@@ -56530,23 +56530,23 @@
           "origin": "content/skill-reactions.ts",
           "dispatcher": {
             "file": "engine/atomic/reactions.ts",
-            "line": 143,
+            "line": 142,
             "function": "watchTarget"
           },
           "continuations": [
             {
               "file": "engine/atomic/reactions.ts",
-              "line": 137,
+              "line": 136,
               "function": "pending"
             },
             {
               "file": "engine/atomic/reactions.ts",
-              "line": 237,
+              "line": 236,
               "function": "runReaction"
             },
             {
               "file": "engine/atomic/reactions.ts",
-              "line": 34,
+              "line": 33,
               "function": "announce"
             }
           ]
@@ -56612,7 +56612,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 130,
+          "line": 131,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -56638,27 +56638,27 @@
       "entrypoints": [
         {
           "file": "engine/atomic/reactions.ts",
-          "line": 107,
+          "line": 106,
           "function": "blockedMaterial"
         },
         {
           "file": "engine/atomic/reactions.ts",
-          "line": 111,
+          "line": 110,
           "function": "restrictSource"
         },
         {
           "file": "engine/atomic/reactions.ts",
-          "line": 237,
+          "line": 236,
           "function": "runReaction"
         },
         {
           "file": "engine/atomic/reactions.ts",
-          "line": 34,
+          "line": 33,
           "function": "announce"
         },
         {
           "file": "engine/atomic/reactions.ts",
-          "line": 54,
+          "line": 53,
           "function": "healthReactions"
         }
       ],
@@ -56675,28 +56675,28 @@
           "origin": "content/skill-reactions.ts",
           "dispatcher": {
             "file": "engine/atomic/reactions.ts",
-            "line": 54,
+            "line": 53,
             "function": "healthReactions"
           },
           "continuations": [
             {
               "file": "engine/atomic/reactions.ts",
-              "line": 111,
+              "line": 110,
               "function": "restrictSource"
             },
             {
               "file": "engine/atomic/reactions.ts",
-              "line": 107,
+              "line": 106,
               "function": "blockedMaterial"
             },
             {
               "file": "engine/atomic/reactions.ts",
-              "line": 237,
+              "line": 236,
               "function": "runReaction"
             },
             {
               "file": "engine/atomic/reactions.ts",
-              "line": 34,
+              "line": 33,
               "function": "announce"
             }
           ]
@@ -56761,7 +56761,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 134,
+          "line": 135,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -56916,7 +56916,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 134,
+          "line": 135,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -57047,7 +57047,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 121,
+          "line": 122,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -57212,7 +57212,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 121,
+          "line": 122,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -57359,7 +57359,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 121,
+          "line": 122,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -57490,7 +57490,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 134,
+          "line": 135,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -57632,7 +57632,7 @@
         },
         {
           "file": "engine/skill-dsl/catalog.ts",
-          "line": 134,
+          "line": 135,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -57800,7 +57800,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 204,
+          "line": 207,
           "function": "enter",
           "form": "literal"
         },
@@ -57845,7 +57845,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 204,
+          "line": 207,
           "function": "enter"
         }
       ],
@@ -57950,7 +57950,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 204,
+          "line": 207,
           "target": "engine/atomic/stack.ts",
           "function": "enqueueEffects",
           "precision": "resolved-native-host-call"
@@ -58666,7 +58666,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 363,
+          "line": 366,
           "function": "materials",
           "form": "literal"
         },
@@ -58686,7 +58686,7 @@
       "entrypoints": [
         {
           "file": "engine/rules.ts",
-          "line": 363,
+          "line": 366,
           "function": "materials"
         }
       ],
@@ -58735,7 +58735,7 @@
       "stateWriteCandidates": [
         {
           "file": "engine/rules.ts",
-          "line": 365,
+          "line": 368,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -59052,7 +59052,7 @@
       "entrypoints": [
         {
           "file": "engine/atomic/actions.ts",
-          "line": 175,
+          "line": 177,
           "function": "selectAction"
         }
       ],
@@ -59071,7 +59071,7 @@
           "origin": "content/skill-actions.ts",
           "dispatcher": {
             "file": "engine/atomic/actions.ts",
-            "line": 175,
+            "line": 177,
             "function": "selectAction"
           }
         }
@@ -59632,7 +59632,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 85,
+          "line": 88,
           "function": "item",
           "form": "literal"
         },
@@ -59652,7 +59652,7 @@
       "entrypoints": [
         {
           "file": "engine/rules.ts",
-          "line": 85,
+          "line": 88,
           "function": "item"
         }
       ],
@@ -59661,7 +59661,7 @@
       "queryReturns": [
         {
           "file": "engine/rules.ts",
-          "line": 85,
+          "line": 88,
           "function": "item",
           "expression": "\"八卦阵\"",
           "predicate": "has"
@@ -61137,7 +61137,7 @@
       "entrypoints": [
         {
           "file": "engine/atomic/events.ts",
-          "line": 267,
+          "line": 268,
           "function": "startEvent"
         }
       ],
@@ -61155,7 +61155,7 @@
           "origin": "content/skill-events.ts",
           "dispatcher": {
             "file": "engine/atomic/events.ts",
-            "line": 267,
+            "line": 268,
             "function": "startEvent"
           }
         }
@@ -61324,7 +61324,7 @@
         },
         {
           "file": "engine/atomic/actions.ts",
-          "line": 175,
+          "line": 177,
           "function": "selectAction"
         }
       ],
@@ -61341,7 +61341,7 @@
           "origin": "content/skill-actions.ts",
           "dispatcher": {
             "file": "engine/atomic/actions.ts",
-            "line": 175,
+            "line": 177,
             "function": "selectAction"
           }
         }
@@ -62376,13 +62376,13 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 138,
+          "line": 150,
           "function": "judgeResult",
           "form": "literal"
         },
         {
           "file": "engine/judge.ts",
-          "line": 159,
+          "line": 171,
           "function": "judgeResult",
           "form": "literal"
         },
@@ -62418,12 +62418,12 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 138,
+          "line": 150,
           "function": "judgeResult"
         },
         {
           "file": "engine/judge.ts",
-          "line": 159,
+          "line": 171,
           "function": "judgeResult"
         }
       ],
@@ -62499,21 +62499,21 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 138,
+          "line": 150,
           "target": "engine/atomic/commands.ts",
           "function": "flag",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/judge.ts",
-          "line": 159,
+          "line": 171,
           "target": "engine/atomic/commands.ts",
           "function": "claim",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/judge.ts",
-          "line": 159,
+          "line": 171,
           "target": "engine/atomic/stack.ts",
           "function": "enqueueEffects",
           "precision": "resolved-native-host-call"
@@ -62582,7 +62582,7 @@
       "entrypoints": [
         {
           "file": "engine/atomic/actions.ts",
-          "line": 175,
+          "line": 177,
           "function": "selectAction"
         }
       ],
@@ -62603,7 +62603,7 @@
           "origin": "content/skill-actions.ts",
           "dispatcher": {
             "file": "engine/atomic/actions.ts",
-            "line": 175,
+            "line": 177,
             "function": "selectAction"
           }
         }
@@ -62663,7 +62663,7 @@
       "entrypoints": [
         {
           "file": "engine/atomic/events.ts",
-          "line": 267,
+          "line": 268,
           "function": "startEvent"
         }
       ],
@@ -62678,7 +62678,7 @@
           "origin": "content/skill-events.ts",
           "dispatcher": {
             "file": "engine/atomic/events.ts",
-            "line": 267,
+            "line": 268,
             "function": "startEvent"
           }
         }
@@ -63782,7 +63782,7 @@
       "entrypoints": [
         {
           "file": "engine/atomic/events.ts",
-          "line": 267,
+          "line": 268,
           "function": "startEvent"
         }
       ],
@@ -63797,7 +63797,7 @@
           "origin": "content/skill-events.ts",
           "dispatcher": {
             "file": "engine/atomic/events.ts",
-            "line": 267,
+            "line": 268,
             "function": "startEvent"
           }
         }
@@ -65067,7 +65067,7 @@
       "entrypoints": [
         {
           "file": "engine/atomic/events.ts",
-          "line": 267,
+          "line": 268,
           "function": "startEvent"
         }
       ],
@@ -65083,7 +65083,7 @@
           "origin": "content/skill-events.ts",
           "dispatcher": {
             "file": "engine/atomic/events.ts",
-            "line": 267,
+            "line": 268,
             "function": "startEvent"
           }
         }
@@ -66439,7 +66439,7 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 156,
+          "line": 168,
           "function": "judgeResult",
           "form": "literal"
         },
@@ -66451,7 +66451,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 146,
+          "line": 149,
           "function": "<callback>",
           "form": "literal"
         },
@@ -66494,12 +66494,12 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 156,
+          "line": 168,
           "function": "judgeResult"
         },
         {
           "file": "engine/rules.ts",
-          "line": 145,
+          "line": 148,
           "function": "<callback>"
         },
         {
@@ -66544,7 +66544,7 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 157,
+          "line": 169,
           "target": "engine/atomic/attachments.ts",
           "function": "put",
           "precision": "resolved-native-host-call"
@@ -68713,13 +68713,13 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 521,
+          "line": 528,
           "function": "transition",
           "form": "literal"
         },
         {
           "file": "engine/rules.ts",
-          "line": 515,
+          "line": 518,
           "function": "legalActions",
           "form": "literal"
         }
@@ -68727,12 +68727,12 @@
       "entrypoints": [
         {
           "file": "engine/game.ts",
-          "line": 521,
+          "line": 528,
           "function": "transition"
         },
         {
           "file": "engine/rules.ts",
-          "line": 515,
+          "line": 518,
           "function": "legalActions"
         }
       ],
@@ -68771,14 +68771,14 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 521,
+          "line": 528,
           "target": "engine/atomic/commands.ts",
           "function": "announce",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 518,
+          "line": 521,
           "target": "engine/ruleset/permissions.ts",
           "function": "<callback>",
           "precision": "resolved-native-host-call"
@@ -68787,7 +68787,7 @@
       "stateWriteCandidates": [
         {
           "file": "engine/rules.ts",
-          "line": 519,
+          "line": 522,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -68832,7 +68832,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 346,
+          "line": 353,
           "function": "createGame",
           "form": "literal"
         },
@@ -68862,7 +68862,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 346,
+          "line": 353,
           "function": "createGame"
         }
       ],
@@ -68931,7 +68931,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 346,
+          "line": 353,
           "target": "p.oranges",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
@@ -69197,7 +69197,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 361,
+          "line": 364,
           "function": "materials",
           "form": "literal"
         },
@@ -69217,7 +69217,7 @@
       "entrypoints": [
         {
           "file": "engine/rules.ts",
-          "line": 362,
+          "line": 365,
           "function": "materials"
         },
         {
@@ -69270,7 +69270,7 @@
       "stateWriteCandidates": [
         {
           "file": "engine/rules.ts",
-          "line": 362,
+          "line": 365,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -69675,7 +69675,7 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 139,
+          "line": 151,
           "function": "judgeResult",
           "form": "literal"
         },
@@ -69711,7 +69711,7 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 139,
+          "line": 151,
           "function": "judgeResult"
         }
       ],
@@ -69860,7 +69860,7 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 141,
+          "line": 153,
           "target": "engine/atomic/commands.ts",
           "function": "draw",
           "precision": "resolved-native-host-call"
@@ -69869,28 +69869,28 @@
       "stateWriteCandidates": [
         {
           "file": "engine/judge.ts",
-          "line": 140,
+          "line": 152,
           "target": "after",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/judge.ts",
-          "line": 141,
+          "line": 153,
           "target": "after",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/judge.ts",
-          "line": 143,
+          "line": 155,
           "target": "after",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/judge.ts",
-          "line": 144,
+          "line": 156,
           "target": "after",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -72203,13 +72203,13 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 117,
+          "line": 120,
           "function": "begin",
           "form": "literal"
         },
         {
           "file": "engine/game.ts",
-          "line": 117,
+          "line": 120,
           "function": "begin",
           "form": "resolved-data-binding"
         },
@@ -72250,7 +72250,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 117,
+          "line": 120,
           "function": "begin"
         }
       ],
@@ -72406,7 +72406,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 117,
+          "line": 120,
           "target": "engine/atomic/stack.ts",
           "function": "enqueueEffects",
           "precision": "resolved-native-host-call"
@@ -74632,7 +74632,7 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 147,
+          "line": 159,
           "function": "judgeResult",
           "form": "literal"
         },
@@ -74678,7 +74678,7 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 147,
+          "line": 159,
           "function": "judgeResult"
         }
       ],
@@ -74795,7 +74795,7 @@
       "stateWriteCandidates": [
         {
           "file": "engine/judge.ts",
-          "line": 147,
+          "line": 159,
           "target": "after",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -74816,25 +74816,25 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 498,
+          "line": 505,
           "function": "transition",
           "form": "literal"
         },
         {
           "file": "engine/game.ts",
-          "line": 499,
+          "line": 506,
           "function": "transition",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/game.ts",
-          "line": 500,
+          "line": 507,
           "function": "transition",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/game.ts",
-          "line": 501,
+          "line": 508,
           "function": "transition",
           "form": "resolved-data-binding"
         },
@@ -74852,7 +74852,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 413,
+          "line": 416,
           "function": "activeSkills",
           "form": "literal"
         },
@@ -74872,12 +74872,12 @@
       "entrypoints": [
         {
           "file": "engine/game.ts",
-          "line": 498,
+          "line": 505,
           "function": "transition"
         },
         {
           "file": "engine/rules.ts",
-          "line": 413,
+          "line": 416,
           "function": "activeSkills"
         },
         {
@@ -74948,21 +74948,21 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 499,
+          "line": 506,
           "target": "engine/atomic/commands.ts",
           "function": "flag",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/game.ts",
-          "line": 500,
+          "line": 507,
           "target": "engine/atomic/commands.ts",
           "function": "announce",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/game.ts",
-          "line": 501,
+          "line": 508,
           "target": "engine/atomic/stack.ts",
           "function": "enqueueEffects",
           "precision": "resolved-native-host-call"
@@ -75020,7 +75020,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 413,
+          "line": 416,
           "target": "out",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -76142,7 +76142,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 329,
+          "line": 332,
           "function": "materials",
           "form": "literal"
         },
@@ -76178,7 +76178,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 326,
+          "line": 329,
           "function": "materials"
         },
         {
@@ -76279,77 +76279,77 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 330,
+          "line": 333,
           "target": "engine/skill-dsl/decision-book.ts",
           "function": "faceFor",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 331,
+          "line": 334,
           "target": "engine/skill-dsl/strike-book.ts",
           "function": "weaponlessKey",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 333,
+          "line": 336,
           "target": "engine/ruleset/core.ts",
           "function": "listens",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 334,
+          "line": 337,
           "target": "engine/ruleset/core.ts",
           "function": "snapshot",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 343,
+          "line": 346,
           "target": "engine/skill-dsl/strike-book.ts",
           "function": "normalizeStrike",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 345,
+          "line": 348,
           "target": "engine/atomic/decisions.ts",
           "function": "convertFace",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 345,
+          "line": 348,
           "target": "engine/ruleset/permissions.ts",
           "function": "aliasOf",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 348,
+          "line": 351,
           "target": "engine/contest/events.ts",
           "function": "exhausted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 354,
+          "line": 357,
           "target": "engine/rules.ts",
           "function": "conversions",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 356,
+          "line": 359,
           "target": "engine/rules.ts",
           "function": "item",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 367,
+          "line": 370,
           "target": "engine/atomic/progress.ts",
           "function": "conversionForms",
           "precision": "resolved-native-host-call"
@@ -76393,49 +76393,42 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 339,
+          "line": 342,
           "target": "forced!",
           "operation": "add",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 340,
+          "line": 343,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 347,
+          "line": 350,
           "target": "alternate!",
           "operation": "set",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 348,
+          "line": 351,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 354,
+          "line": 357,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 358,
-          "target": "list",
-          "operation": "push",
-          "precision": "syntactic-mutation-candidate"
-        },
-        {
-          "file": "engine/rules.ts",
-          "line": 362,
+          "line": 361,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -76449,7 +76442,14 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 367,
+          "line": 368,
+          "target": "list",
+          "operation": "push",
+          "precision": "syntactic-mutation-candidate"
+        },
+        {
+          "file": "engine/rules.ts",
+          "line": 370,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -76531,7 +76531,7 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 137,
+          "line": 149,
           "function": "judgeResult",
           "form": "literal"
         },
@@ -76589,7 +76589,7 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 137,
+          "line": 149,
           "function": "judgeResult"
         },
         {
@@ -76723,7 +76723,7 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 137,
+          "line": 149,
           "target": "after",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -76789,7 +76789,7 @@
       "entrypoints": [
         {
           "file": "engine/atomic/events.ts",
-          "line": 267,
+          "line": 268,
           "function": "startEvent"
         }
       ],
@@ -76807,7 +76807,7 @@
           "origin": "content/skill-events.ts",
           "dispatcher": {
             "file": "engine/atomic/events.ts",
-            "line": 267,
+            "line": 268,
             "function": "startEvent"
           }
         }
@@ -76871,7 +76871,7 @@
       "entrypoints": [
         {
           "file": "engine/atomic/events.ts",
-          "line": 267,
+          "line": 268,
           "function": "startEvent"
         }
       ],
@@ -76888,7 +76888,7 @@
           "origin": "content/skill-events.ts",
           "dispatcher": {
             "file": "engine/atomic/events.ts",
-            "line": 267,
+            "line": 268,
             "function": "startEvent"
           }
         }
@@ -79123,7 +79123,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 347,
+          "line": 354,
           "function": "createGame",
           "form": "literal"
         },
@@ -79153,7 +79153,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 347,
+          "line": 354,
           "function": "createGame"
         }
       ],
@@ -79215,7 +79215,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 347,
+          "line": 354,
           "target": "p.rage",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
@@ -80949,7 +80949,7 @@
       "entrypoints": [
         {
           "file": "engine/atomic/actions.ts",
-          "line": 175,
+          "line": 177,
           "function": "selectAction"
         }
       ],
@@ -80967,7 +80967,7 @@
           "origin": "content/skill-actions.ts",
           "dispatcher": {
             "file": "engine/atomic/actions.ts",
-            "line": 175,
+            "line": 177,
             "function": "selectAction"
           }
         }
@@ -81119,7 +81119,7 @@
       "entrypoints": [
         {
           "file": "engine/atomic/events.ts",
-          "line": 267,
+          "line": 268,
           "function": "startEvent"
         }
       ],
@@ -81136,7 +81136,7 @@
           "origin": "content/skill-events.ts",
           "dispatcher": {
             "file": "engine/atomic/events.ts",
-            "line": 267,
+            "line": 268,
             "function": "startEvent"
           }
         }
@@ -81684,7 +81684,7 @@
       "entrypoints": [
         {
           "file": "engine/atomic/actions.ts",
-          "line": 175,
+          "line": 177,
           "function": "selectAction"
         }
       ],
@@ -81702,7 +81702,7 @@
           "origin": "content/skill-actions.ts",
           "dispatcher": {
             "file": "engine/atomic/actions.ts",
-            "line": 175,
+            "line": 177,
             "function": "selectAction"
           }
         }
@@ -81798,7 +81798,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 348,
+          "line": 355,
           "function": "createGame",
           "form": "literal"
         },
@@ -81865,7 +81865,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 348,
+          "line": 355,
           "function": "createGame"
         },
         {
@@ -81965,7 +81965,7 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 348,
+          "line": 355,
           "target": "engine/atomic/status-boundaries.ts",
           "function": "hostStatus",
           "precision": "resolved-native-host-call"
@@ -84327,7 +84327,7 @@
       "entrypoints": [
         {
           "file": "engine/atomic/actions.ts",
-          "line": 175,
+          "line": 177,
           "function": "selectAction"
         }
       ],
@@ -84343,7 +84343,7 @@
           "origin": "content/skill-actions.ts",
           "dispatcher": {
             "file": "engine/atomic/actions.ts",
-            "line": 175,
+            "line": 177,
             "function": "selectAction"
           }
         }
@@ -84876,31 +84876,31 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 444,
+          "line": 451,
           "function": "rememberDecline",
           "form": "literal"
         },
         {
           "file": "engine/game.ts",
-          "line": 478,
+          "line": 485,
           "function": "transition",
           "form": "literal"
         },
         {
           "file": "engine/rules.ts",
-          "line": 498,
+          "line": 501,
           "function": "canDeclare",
           "form": "literal"
         },
         {
           "file": "engine/rules.ts",
-          "line": 528,
+          "line": 531,
           "function": "legalActions",
           "form": "literal"
         },
         {
           "file": "engine/rules.ts",
-          "line": 537,
+          "line": 540,
           "function": "legalActions",
           "form": "literal"
         },
@@ -84930,27 +84930,27 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 444,
+          "line": 451,
           "function": "rememberDecline"
         },
         {
           "file": "engine/game.ts",
-          "line": 478,
+          "line": 485,
           "function": "transition"
         },
         {
           "file": "engine/rules.ts",
-          "line": 496,
+          "line": 499,
           "function": "canDeclare"
         },
         {
           "file": "engine/rules.ts",
-          "line": 528,
+          "line": 531,
           "function": "legalActions"
         },
         {
           "file": "engine/rules.ts",
-          "line": 537,
+          "line": 540,
           "function": "legalActions"
         }
       ],
@@ -84959,7 +84959,7 @@
       "queryReturns": [
         {
           "file": "engine/rules.ts",
-          "line": 498,
+          "line": 501,
           "function": "canDeclare",
           "expression": "!!g.scenario.training && has(p,\"蛊惑\") && g.oath?.turn!==g.turn.number &&\n    p.life!==\"dead\" && p.seat!==g.turn.lockedHand && p.hand.some(id=>declarations(g,q,id).length>0)",
           "predicate": "has"
@@ -85095,7 +85095,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 499,
+          "line": 502,
           "target": "engine/rules.ts",
           "function": "declarations",
           "precision": "resolved-native-host-call"
@@ -85132,21 +85132,21 @@
         },
         {
           "file": "engine/game.ts",
-          "line": 445,
+          "line": 452,
           "target": "t.attempts",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 528,
+          "line": 531,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 537,
+          "line": 540,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -85374,7 +85374,7 @@
       "entrypoints": [
         {
           "file": "engine/atomic/events.ts",
-          "line": 267,
+          "line": 268,
           "function": "startEvent"
         }
       ],
@@ -85391,7 +85391,7 @@
           "origin": "content/skill-events.ts",
           "dispatcher": {
             "file": "engine/atomic/events.ts",
-            "line": 267,
+            "line": 268,
             "function": "startEvent"
           }
         }
@@ -85541,7 +85541,7 @@
         },
         {
           "file": "engine/atomic/events.ts",
-          "line": 267,
+          "line": 268,
           "function": "startEvent"
         },
         {
@@ -85562,7 +85562,7 @@
           "origin": "content/skill-events.ts",
           "dispatcher": {
             "file": "engine/atomic/events.ts",
-            "line": 267,
+            "line": 268,
             "function": "startEvent"
           }
         }
@@ -85697,7 +85697,7 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 286,
+          "line": 287,
           "function": "<callback>",
           "form": "literal"
         },
@@ -85764,7 +85764,7 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 280,
+          "line": 281,
           "function": "challengeSeats"
         },
         {
@@ -85866,28 +85866,28 @@
         },
         {
           "file": "engine/intent.ts",
-          "line": 282,
+          "line": 283,
           "target": "engine/intent.ts",
           "function": "has",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/intent.ts",
-          "line": 285,
+          "line": 286,
           "target": "engine/skill-dsl/challenge-book.ts",
           "function": "quota",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/intent.ts",
-          "line": 286,
+          "line": 287,
           "target": "engine/intent.ts",
           "function": "has",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/intent.ts",
-          "line": 287,
+          "line": 288,
           "target": "engine/intent.ts",
           "function": "threatensAfter",
           "precision": "resolved-native-host-call"
@@ -87531,7 +87531,7 @@
       "entrypoints": [
         {
           "file": "engine/atomic/events.ts",
-          "line": 267,
+          "line": 268,
           "function": "startEvent"
         }
       ],
@@ -87548,7 +87548,7 @@
           "origin": "content/skill-events.ts",
           "dispatcher": {
             "file": "engine/atomic/events.ts",
-            "line": 267,
+            "line": 268,
             "function": "startEvent"
           }
         }
@@ -87801,7 +87801,7 @@
       "entrypoints": [
         {
           "file": "engine/atomic/events.ts",
-          "line": 267,
+          "line": 268,
           "function": "startEvent"
         }
       ],
@@ -87817,7 +87817,7 @@
           "origin": "content/skill-events.ts",
           "dispatcher": {
             "file": "engine/atomic/events.ts",
-            "line": 267,
+            "line": 268,
             "function": "startEvent"
           }
         }
@@ -89018,7 +89018,7 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 148,
+          "line": 160,
           "function": "judgeResult",
           "form": "literal"
         },
@@ -89054,7 +89054,7 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 148,
+          "line": 160,
           "function": "judgeResult"
         }
       ],
@@ -89116,7 +89116,7 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 150,
+          "line": 162,
           "target": "engine/atomic/commands.ts",
           "function": "damage",
           "precision": "resolved-native-host-call"
@@ -89125,14 +89125,14 @@
       "stateWriteCandidates": [
         {
           "file": "engine/judge.ts",
-          "line": 149,
+          "line": 161,
           "target": "after",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/judge.ts",
-          "line": 150,
+          "line": 162,
           "target": "after",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -89185,7 +89185,7 @@
       "entrypoints": [
         {
           "file": "engine/atomic/actions.ts",
-          "line": 175,
+          "line": 177,
           "function": "selectAction"
         }
       ],
@@ -89203,7 +89203,7 @@
           "origin": "content/skill-actions.ts",
           "dispatcher": {
             "file": "engine/atomic/actions.ts",
-            "line": 175,
+            "line": 177,
             "function": "selectAction"
           }
         }
@@ -90964,7 +90964,19 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 76,
+          "line": 108,
+          "function": "swapJudge",
+          "form": "literal"
+        },
+        {
+          "file": "engine/judge.ts",
+          "line": 75,
+          "function": "retrialOffer",
+          "form": "literal"
+        },
+        {
+          "file": "engine/judge.ts",
+          "line": 91,
           "function": "replaceJudge",
           "form": "literal"
         },
@@ -90989,7 +91001,17 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 65,
+          "line": 107,
+          "function": "swapJudge"
+        },
+        {
+          "file": "engine/judge.ts",
+          "line": 67,
+          "function": "retrialOffer"
+        },
+        {
+          "file": "engine/judge.ts",
+          "line": 82,
           "function": "replaceJudge"
         }
       ],
@@ -91107,58 +91129,58 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 68,
-          "target": "engine/atomic/stack.ts",
-          "function": "enqueueEffects",
-          "precision": "resolved-native-host-call"
-        },
-        {
-          "file": "engine/judge.ts",
-          "line": 74,
-          "target": "engine/atomic/queries.ts",
-          "function": "retrial",
-          "precision": "resolved-native-host-call"
-        },
-        {
-          "file": "engine/judge.ts",
-          "line": 74,
-          "target": "engine/cards.ts",
-          "function": "isBlack",
-          "precision": "resolved-native-host-call"
-        },
-        {
-          "file": "engine/judge.ts",
-          "line": 78,
-          "target": "engine/cards.ts",
-          "function": "isBlack",
-          "precision": "resolved-native-host-call"
-        },
-        {
-          "file": "engine/judge.ts",
-          "line": 82,
-          "target": "engine/atomic/stack.ts",
-          "function": "enqueueEffects",
-          "precision": "resolved-native-host-call"
-        },
-        {
-          "file": "engine/judge.ts",
-          "line": 89,
+          "line": 100,
           "target": "engine/cards.ts",
           "function": "pip",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/judge.ts",
-          "line": 89,
+          "line": 100,
           "target": "engine/zones.ts",
           "function": "pick",
+          "precision": "resolved-native-host-call"
+        },
+        {
+          "file": "engine/judge.ts",
+          "line": 70,
+          "target": "engine/atomic/queries.ts",
+          "function": "retrial",
+          "precision": "resolved-native-host-call"
+        },
+        {
+          "file": "engine/judge.ts",
+          "line": 70,
+          "target": "engine/cards.ts",
+          "function": "isBlack",
+          "precision": "resolved-native-host-call"
+        },
+        {
+          "file": "engine/judge.ts",
+          "line": 77,
+          "target": "engine/cards.ts",
+          "function": "isBlack",
+          "precision": "resolved-native-host-call"
+        },
+        {
+          "file": "engine/judge.ts",
+          "line": 85,
+          "target": "engine/atomic/stack.ts",
+          "function": "enqueueEffects",
+          "precision": "resolved-native-host-call"
+        },
+        {
+          "file": "engine/judge.ts",
+          "line": 92,
+          "target": "engine/atomic/stack.ts",
+          "function": "enqueueEffects",
           "precision": "resolved-native-host-call"
         }
       ],
       "stateWriteCandidates": [
         {
           "file": "engine/judge.ts",
-          "line": 88,
+          "line": 99,
           "target": "choices",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -92739,7 +92761,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 329,
+          "line": 332,
           "function": "materials",
           "form": "literal"
         },
@@ -92774,7 +92796,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 326,
+          "line": 329,
           "function": "materials"
         }
       ],
@@ -92918,77 +92940,77 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 330,
+          "line": 333,
           "target": "engine/skill-dsl/decision-book.ts",
           "function": "faceFor",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 331,
+          "line": 334,
           "target": "engine/skill-dsl/strike-book.ts",
           "function": "weaponlessKey",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 333,
+          "line": 336,
           "target": "engine/ruleset/core.ts",
           "function": "listens",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 334,
+          "line": 337,
           "target": "engine/ruleset/core.ts",
           "function": "snapshot",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 343,
+          "line": 346,
           "target": "engine/skill-dsl/strike-book.ts",
           "function": "normalizeStrike",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 345,
+          "line": 348,
           "target": "engine/atomic/decisions.ts",
           "function": "convertFace",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 345,
+          "line": 348,
           "target": "engine/ruleset/permissions.ts",
           "function": "aliasOf",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 348,
+          "line": 351,
           "target": "engine/contest/events.ts",
           "function": "exhausted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 354,
+          "line": 357,
           "target": "engine/rules.ts",
           "function": "conversions",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 356,
+          "line": 359,
           "target": "engine/rules.ts",
           "function": "item",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 367,
+          "line": 370,
           "target": "engine/atomic/progress.ts",
           "function": "conversionForms",
           "precision": "resolved-native-host-call"
@@ -93039,49 +93061,42 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 339,
+          "line": 342,
           "target": "forced!",
           "operation": "add",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 340,
+          "line": 343,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 347,
+          "line": 350,
           "target": "alternate!",
           "operation": "set",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 348,
+          "line": 351,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 354,
+          "line": 357,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 358,
-          "target": "list",
-          "operation": "push",
-          "precision": "syntactic-mutation-candidate"
-        },
-        {
-          "file": "engine/rules.ts",
-          "line": 362,
+          "line": 361,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -93095,7 +93110,14 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 367,
+          "line": 368,
+          "target": "list",
+          "operation": "push",
+          "precision": "syntactic-mutation-candidate"
+        },
+        {
+          "file": "engine/rules.ts",
+          "line": 370,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -93255,7 +93277,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 351,
+          "line": 354,
           "function": "materials",
           "form": "literal"
         },
@@ -93290,7 +93312,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 351,
+          "line": 354,
           "function": "materials"
         }
       ],
@@ -93827,7 +93849,7 @@
       },
       {
         "file": "engine/atomic/actions.ts",
-        "line": 47,
+        "line": 49,
         "context": "allowed",
         "predicate": "has",
         "expression": "a.key"
@@ -93890,42 +93912,42 @@
       },
       {
         "file": "engine/atomic/events.ts",
-        "line": 50,
+        "line": 51,
         "context": "eventRules",
         "predicate": "has",
         "expression": "row.key"
       },
       {
         "file": "engine/atomic/events.ts",
-        "line": 190,
+        "line": 191,
         "context": "lower",
         "predicate": "learned",
         "expression": "a.key"
       },
       {
         "file": "engine/atomic/events.ts",
-        "line": 271,
+        "line": 272,
         "context": "startEvent",
         "predicate": "has",
         "expression": "a.key"
       },
       {
         "file": "engine/atomic/events.ts",
-        "line": 309,
+        "line": 310,
         "context": "eventCondition",
         "predicate": "has",
         "expression": "a.key"
       },
       {
         "file": "engine/atomic/events.ts",
-        "line": 331,
+        "line": 332,
         "context": "eventTurnOver",
         "predicate": "has",
         "expression": "a.key"
       },
       {
         "file": "engine/atomic/events.ts",
-        "line": 347,
+        "line": 348,
         "context": "eventGifts",
         "predicate": "has",
         "expression": "a.key"
@@ -94009,7 +94031,7 @@
       },
       {
         "file": "engine/atomic/reactions.ts",
-        "line": 32,
+        "line": 31,
         "context": "ready",
         "predicate": "has",
         "expression": "a.key"
@@ -94030,7 +94052,7 @@
       },
       {
         "file": "engine/atomic/reserves.ts",
-        "line": 39,
+        "line": 38,
         "context": "ready",
         "predicate": "has",
         "expression": "a.key"
@@ -94086,21 +94108,21 @@
       },
       {
         "file": "engine/rules.ts",
-        "line": 332,
+        "line": 335,
         "context": "materials",
         "predicate": "has",
         "expression": "key"
       },
       {
         "file": "engine/rules.ts",
-        "line": 399,
+        "line": 402,
         "context": "activeSkills.ready",
         "predicate": "has",
         "expression": "name",
         "callers": [
           {
             "file": "engine/rules.ts",
-            "line": 413,
+            "line": 416,
             "keys": [
               "机捷"
             ]
@@ -94211,13 +94233,13 @@
     "engine/abilities/weather.ts": "941e557fe162ed15ecbe59c8ea00ee6b59391453972083397d1604c30d800769",
     "engine/abilities/writ.ts": "39007f739472fbf8da1cb7d9ca6171fa9b09b2f32d1a0f4447a31b2bec55254e",
     "engine/atomic/access.ts": "fb8c58d1c5a69837d01934aa881e6b65539211c37b7c2c72df121cf585ddfa61",
-    "engine/atomic/actions.ts": "b35e8c9aec695565dc8823d51cb47b667516a1cd0c4bb0744e6885cdf3e73b23",
+    "engine/atomic/actions.ts": "fd5f6f652a63322bbb70604b6696a549f65c56a3f2a458decadbaf70c9cda281",
     "engine/atomic/active-skill.ts": "8d57f0623e829206d2113c98e9391d35c877957ca9121a158bed79741c4f1e19",
     "engine/atomic/apply.ts": "2ddfd2d272e9e4251c15168089b64487af1d74cda7bb4f06d00ebcb3a0a010ab",
     "engine/atomic/attachments.ts": "6bffb1489e00c1360d8684386bd188f317f73d79fcba7c795f65f045ef99d77d",
     "engine/atomic/board.ts": "28fa4cb5df266c9edb3ca24349cd47c59162e922450d6951668feedcb23f77af",
     "engine/atomic/card-boundaries.ts": "b8838723f0f530fba77a1acb02165858c69ed7a29bd0451bb073f14e71e411dd",
-    "engine/atomic/challenges.ts": "4e81c2a38c61a2bf0045dd3aa50698831e355cff7ea60468943822687275f506",
+    "engine/atomic/challenges.ts": "232ac0e8c7efa5d8231947d86326281dae95721777447478520c3c5cea06a44c",
     "engine/atomic/claim-check.ts": "ce6228aa5c251347cd481cbaa87d1fa1c8b0a1fb76801f0a3c00f00d8c533d2c",
     "engine/atomic/claims.ts": "be789fbaaf65d9e21f288b8698e514ed7670d76decb301bb1ca4685baec5844f",
     "engine/atomic/collection-check.ts": "ed480b3ae953a5d72cc7ba216ced0e42d296179362c75c6cdd2895c473058e61",
@@ -94236,17 +94258,17 @@
     "engine/atomic/distribution.ts": "21fd79ddf1bd5dcc23f98f86bd341028d9df02aef7228dd123ab7c8dc1348deb",
     "engine/atomic/effect-contracts.ts": "e3aabd2b0607c78afcb08131461e571a3c8fa524a92c4a029bc51722852ff3bb",
     "engine/atomic/effect-schema.ts": "04f2d5391f671069b6b18c615d614b8473fb3b78fea9f7c53856201345ca682e",
-    "engine/atomic/events.ts": "4e33a218a6e200bc71a7aed9c48f45aa60dc2bff5df2fe3b2b38b74ef2f7f91f",
+    "engine/atomic/events.ts": "8c7ee62467c6c2309af47600e2bc1b6996e11552f2a34939585de04c8cf8774a",
     "engine/atomic/field-check.ts": "67fd3171804eaed8aea01338ffc4a9c9e9212e983a8285f609fac1b49cb5bab5",
     "engine/atomic/fields.ts": "89afad82a6e363c02febf4ecf4dcc41e3b8b588251226026ff36d8584068c561",
     "engine/atomic/gate-check.ts": "55e78fb40181a55bb837bba90784529d30c1283d0bafe8a4f2e631e41ab6b19a",
-    "engine/atomic/gift-action.ts": "68522c3b40e507fd88061b2f46b212e459dc8973b8d2361cf6135f9da3ce5fdb",
-    "engine/atomic/gift-check.ts": "0360fec787efab41d1bb71fd97dac1a69ac84bf139277629227c0e14ee3f5a9a",
-    "engine/atomic/gift-phase.ts": "0575dc13e8ed95336c43e46033f3fa13dcd749ac5839cdac8a4570f8f9ae2e70",
+    "engine/atomic/gift-action.ts": "4c1421212bb3b01f393e6f11229fd166d021e045da115ba627ef6f0c38259f77",
+    "engine/atomic/gift-check.ts": "5b3535e3d8eb8ae721b935391f62903442dc2c47c24712d27d65d33b400c1d1a",
+    "engine/atomic/gift-phase.ts": "efef01f040a591e91df4ec1f16f86164069fc348ac0d8e36072501928c61ab23",
     "engine/atomic/gift-return.ts": "da61b1834de0bf2fab623f285b7ad6892f6e6e0198cfde563ed0ef9f8e905852",
-    "engine/atomic/gifts.ts": "c94010fe337322b9fdff8b8850b17c28edc8706728abd121f92f3f55165b7f7c",
+    "engine/atomic/gifts.ts": "748aac058f9de2b0a67f5c0c4c184a97de94c1e4f0c6411d6bd42a6a3d1610af",
     "engine/atomic/history.ts": "3739db81684afd0bfa4afe6a2bd875bf1428430be4b2b3edeecbc0a4cc783d6e",
-    "engine/atomic/intercepts.ts": "d4cba3a818d6886999be552d4b1cfa64b8bf25a69b2ce3b8ce7c44e6c686cffe",
+    "engine/atomic/intercepts.ts": "d8d5d8d3f059e6fc0e9681ae7ba8e9c6d52bb64bc55d6bb2365b2ae834fa9aad",
     "engine/atomic/judgment-check.ts": "4a79791042fa5b26dea692dbe18bf45fa838071d59b65c1b2b2be06a57b4fcf9",
     "engine/atomic/judgment-ledger.ts": "02c483a2a880a78a6f35ab6974726ef6ce8f3f3d05dc146ac4b83d14e53f54be",
     "engine/atomic/judgments.ts": "b995d02f2a4b8a489f88d97adec4c348810a189a850a97f0f819809fa4e62761",
@@ -94261,24 +94283,24 @@
     "engine/atomic/phase-check.ts": "dfae17a3912f949c61f0c014fe37d4a7911df918e51c5a8b30e34b22a052331e",
     "engine/atomic/phase-costs.ts": "be740259e1acae95dc6dc2528a38f0d914b35ed32795e316fb4de3733e19eec7",
     "engine/atomic/phase-offer.ts": "0f45274c01d9c9517e1caa59ee3ced65a12fc2d72dc52669def071af0ccebc16",
-    "engine/atomic/physical-cost.ts": "5bb97a574ebb14526c093fdc32f66869cb4f9c80d8a5e54eb269e8dc9df59aff",
+    "engine/atomic/physical-cost.ts": "903cfd3b1e5154c5908b5f4905b7c9a9a6e17c92a33f859a8d430182d5061e61",
     "engine/atomic/pile.ts": "248b33022c09be800b0bcd819d6789658f10afaf0d91f513daceaada92b39187",
     "engine/atomic/point-check.ts": "7c3e59467938f52ffb51bce59ea7321f72b6f02d827f1fb289c2cab5d3b244a4",
     "engine/atomic/preparation-view.ts": "3e72171ba091998fe6cf959fe43fa7b98d209e0026601d25deaf52beb436209d",
-    "engine/atomic/progress-check.ts": "d1162015e926a32ef9433749c5af17d3f27cefd0d42a3f2f7a30d0d89b1725cd",
-    "engine/atomic/progress.ts": "e8e33c3f5c163ed1b3e13bf5c3520565235faa7d7470a2b8b86b81f85f3049f0",
+    "engine/atomic/progress-check.ts": "a5edc17c2ea856bc109ff3c30247d626d239357ca5874ce4a44d89b934fc3d3d",
+    "engine/atomic/progress.ts": "a64f8e33cd8385c84c80e68f8ccef6fa57b2cd2f8ce5913ec72e18c4e66ffc47",
     "engine/atomic/projection.ts": "b71627a93f4764e306988cafad0942e999fc20f3829747a3155527090a31cabf",
     "engine/atomic/queries.ts": "421ee31c05f74b7d774f3cefaf00cd8b742de5d17c80bad6faefb5ea29212129",
     "engine/atomic/reaction-check.ts": "890ea8c1b9d2cf789d97d9e10bb54686ab8281ec61636fb8a0671d099ee45c06",
-    "engine/atomic/reactions.ts": "6c2d41fbb02bec1dbe1a2445bd342cb45de487f82dfb7fdda46e78d4be645b08",
+    "engine/atomic/reactions.ts": "7da4e522122f1fc092a06beb0ee4159382774b54b60c9d103e80e1951e2b731d",
     "engine/atomic/record-check.ts": "535bae1677cad97b746df9853f2e29a4ad1b5845e94833d75beb7c98dc214dd2",
     "engine/atomic/record-wire.ts": "f574b3d43c16f26b7ca0f6bded2d583248c9a933c30f895c87da9abd83d107ce",
-    "engine/atomic/records.ts": "8cc1e7a994b2228e7765c984fba7b2e19aa3686cbb2c4dfc60bc35da95ee8065",
+    "engine/atomic/records.ts": "d7a9282fbf57b6ca9bff2a92abc4416e22a6ee3ed5d8749a430289e074a4da7a",
     "engine/atomic/refund-check.ts": "34afa60d3986d4c0c3e3228a8a54eeb638082da51eae6b15a000c4626bc32229",
     "engine/atomic/refunds.ts": "d42b519d6da3c3291da89c0bd12a21521b296c3ba638eab60fdbcf666e660903",
     "engine/atomic/registry.ts": "fdf0c34eb621f621a6984706ae40bc73919bc66c0878d2a7d40a7d77b6c9cbd2",
     "engine/atomic/reserve-check.ts": "69c72cea98699bfb47c38703323b664af5ecad59a8b47764bfb5b77156d84eaf",
-    "engine/atomic/reserves.ts": "89f37d595083b9b8c8becf1412cc16fa32812c0ad4a21cf312a27fd4882808c1",
+    "engine/atomic/reserves.ts": "7a4f5cc6540a88261a50f3c6c2cc27a5cfa5f9d6f26f35455d34fcbded049561",
     "engine/atomic/sampling.ts": "b1aec2cf9f74eaee36a464d538517d8ec375cccd409c3252789ea73dd8be2a0c",
     "engine/atomic/sequence-check.ts": "6101aca587956d22bbaf387adf871c527902060eda226c403ccc804bbfcec1f8",
     "engine/atomic/sequences.ts": "7a14874f89a93a403721e1c3e5428da6e2226fe7bdc735e243aa9752da163862",
@@ -94291,7 +94313,7 @@
     "engine/atomic/status.ts": "7997ae75121c03cf181fffc27678e0bd2374edf87665397749573ec2235ce002",
     "engine/atomic/stock-check.ts": "95045286f3e627c845ed215d6daeed27a15f7b72174b9b9cbd64af547bb0fe1b",
     "engine/atomic/stocks.ts": "e85e4d0321a97a4fa3f575821d3bdcd4d6a9d383428229bc3e0c0cf75ee56ad2",
-    "engine/atomic/strike-check.ts": "630c7c5fda6a93d064e72f640fb1f02f722111a0ec9dd03e18871dc0d1b9ae87",
+    "engine/atomic/strike-check.ts": "36efe8e6069a041d202888c91384704bfe9b82b776f88d3d4f847dba8cd5f633",
     "engine/atomic/strikes.ts": "1edb4b4007d37d7b1bec5be7095f9d9b5d3bdedbfddd4affda00b2d943cb6f90",
     "engine/atomic/suit-check.ts": "f3f0aa41d72fe409a6c57b18eebc6755277d3deee30b3ff02f2e3b6eb2c7e309",
     "engine/atomic/suits.ts": "d789158c53940efc224d275a15a270d440734e5d4cbfab5d500d4c174ee7ea1e",
@@ -94313,7 +94335,7 @@
     "engine/conversions.ts": "b4e405695c195ab0a1b2722d062d7b1dafdc8f134fc9cb37a93698265b4c99af",
     "engine/damage.ts": "ec91931242db6662ce187782ea7fbefb3c185efca745eb3c47a154700d839a70",
     "engine/effects.ts": "b15f58a46d938cbf3acf1c1d3b0496fd11bf0436f6b01f7c3c1bf41d01f5869f",
-    "engine/game.ts": "d315b05c6031d9c4b953f8cb0886fec9a5e7a65b3a793ac56844aa1fbae8ec79",
+    "engine/game.ts": "3592138d5a470b156cdc06ab0abde2d7f9384e87808930da79c649839d278a88",
     "engine/generated.ts": "49665cdbe6856c3b58283b01d5d29983bff35c05d9f627cd7fe93332851c5fdf",
     "engine/health.ts": "20660a6454a68d338d2a2e82364a131387eb67b518abee603c69ba46cfb53fc6",
     "engine/hero-admission.ts": "317e2edfe9f9c460a4728dca1b098b825fdb6f3e9c1085d04076b97cbed04e74",
@@ -94321,10 +94343,10 @@
     "engine/identity.ts": "87822f260da775a11bad418daae59f65b33cbcdf2d13715eec28cc1ba5bcdcd5",
     "engine/impact.ts": "eec5b0bd27cc4d79f0829826c88ec49f67db439e8bff0c59c92ae3d6654f28b8",
     "engine/index.ts": "05e876d4bfb7b44a2687c042051458e86c1ae1154051a07b3cf6fc5680b1191c",
-    "engine/intent.ts": "f79d13839bd1ce12c94bedde0595402c2ab7d9b249bbb6e9415b88bdfde684d6",
+    "engine/intent.ts": "43425c37a22bf570b222663df4c349db6aa91eac8a6851085865c2c9fda8438a",
     "engine/invariants.ts": "fb41fe99d97c2359506f467d2d7afa85f35a37cffcae97c3fa452320837149a5",
-    "engine/judge.ts": "c64b669f18ca48f66460ed38213c55d96cf3db9874c374261ac73f1102776c18",
-    "engine/kernel.ts": "49a92f96e2fbff5d1b6a456e9040f8be05582b4e59ef72d71212a6696556da01",
+    "engine/judge.ts": "2c1fd46f6f9fe043b0d645ddc2366595e9eb6a2d960b208560e711e5d3322227",
+    "engine/kernel.ts": "f9b954dd90481e22ab6eb8c4a9a2aafb2c91fb39549f18bf1dd12bc6f36ff408",
     "engine/ledger.ts": "3a067797f666a1ccc11c186b7421275b29dec1a6d1030d4ec6625170f05e7438",
     "engine/legacy-stock-save.ts": "d750a9895f2db72ad268b0030674f9e6d2690bbe38b968d00a7b2a71ca67905e",
     "engine/match.ts": "5a4a365c533918ef900f3ec730a06680407f0f0a787df317a0870a07c540e035",
@@ -94334,7 +94356,7 @@
     "engine/replay-schema.ts": "9f3d1f267c7f575e1eae0ded2ac2da0c8a950506691254ef1d7f8dd446afd9d3",
     "engine/reply-use.ts": "9fa30387197a526963be72958a4e88574832ab12c34bcbd86faec164bdc47f42",
     "engine/responses.ts": "e35974dabd8baef37a7c919f6e45cc3f1c8b52bdd8117021b86ae1943cbcc845",
-    "engine/rules.ts": "aecb138564752252c6d5b11ce34072b80cc988152f32eb21438f6feb21b6fbed",
+    "engine/rules.ts": "1dccdebe7143afda4ba701ae2390f3c39fc86dc600ce5d63417c75552cad079d",
     "engine/ruleset/advice.ts": "f1859504d7b8dbcd550a8335e1f5f0c1eccabcbca822f632ddd5f1fde6b9712c",
     "engine/ruleset/answers.ts": "1e11c5d888320c8eea2a1a028cf65e0739839501d6faf12566a8e86266455bfb",
     "engine/ruleset/choice-advice.ts": "6db19309207d223030b7cec1b32fbbd1c5262fdeae96a58397d435a0e7be626e",
@@ -94346,11 +94368,12 @@
     "engine/ruleset/permissions.ts": "28eed429e194d172c18a811b5461028c0a8a8123203a4930144480a067635f9b",
     "engine/same-data.ts": "5f100413b86a085cd83ad3f8ea5200da6a6d8c17a516a173c297e955199da453",
     "engine/schedule.ts": "aa6b6351af86cf9579af5b3e6783ab8b85de6b1daaa45c5520d2baf71939efd6",
-    "engine/skill-dsl/actions.ts": "312f5dad06f7eb46a80060ba6b81c47d9055b04dfb78fedc46d86459a0f62eae",
+    "engine/skill-dsl/actions.ts": "6add8de111f8b75e2b971dfc8a76fb1f6c8454ba880cdcb7ad21c1aa811bda42",
     "engine/skill-dsl/admission.ts": "a6f7a5ea5b61188d1ca55b80e1457bc71fac3f1662cbf565122599a5d76bd3eb",
-    "engine/skill-dsl/catalog.ts": "3c363aefbfd2137ffe32a1aae92798a9d9753324aad71a5ba77c7c33221caeb2",
+    "engine/skill-dsl/catalog.ts": "7173454016df8e9f712883141e6aa5294ac1ef958bdde91086877a525a5a3488",
     "engine/skill-dsl/challenge-book.ts": "fc7cdb62a6bce4e1db531609b2567bcbd58275818257d030b787c069843d4f50",
     "engine/skill-dsl/challenges.ts": "433d128dd097e6a7fb76fa745c7dda0b7b6cd98580ff9812c9e3fc7279d58a4e",
+    "engine/skill-dsl/channels.ts": "e6ee5649af46e2b8985d1d82a3b4d26289201690ba383fd261b6beddd1231020",
     "engine/skill-dsl/claim-book.ts": "c4ec29ece11d637d03f72d925af8dacde975716f1fee27248863e8a335151e29",
     "engine/skill-dsl/claims.ts": "0b1c20b31de38611fd2a372ae581d939dba7b9dcc55ce01a2d5da42e2bf1d8a7",
     "engine/skill-dsl/closing.ts": "7c18777812d9a9f877fc159da952787e03cad89a82d3957793c9f4b3881b4876",
@@ -94368,7 +94391,7 @@
     "engine/skill-dsl/events.ts": "e843b9a11844836713f985b1fb330b425870dc10b879110fabca7b8822ceda89",
     "engine/skill-dsl/field-book.ts": "c0c2ad9afd378cae3e075b9c346bb3bea195136dd229275c57fce71db6f631c3",
     "engine/skill-dsl/fields.ts": "443bc9e239163d56c1fe353b2bad17f25dbe66142b7d09bcaffb8fa2e161e35b",
-    "engine/skill-dsl/gift-book.ts": "edaedd454b09eb578fe82b1ebd384a76dc5fa4df675cd3aefd88a321050e1c0a",
+    "engine/skill-dsl/gift-book.ts": "b7fc06095951dabac08bbdf2749feb3c16a9d31a28f5419999efd4df69656aee",
     "engine/skill-dsl/gifts.ts": "055b46d3e21898aead05be0f24166796216b77a6f1c368a3b9eed2a5658d0bd7",
     "engine/skill-dsl/grants.ts": "8adb1856870fbdbc6d2cc6a9bbc6962963be9b071844bd28704de2bf52c8cf5f",
     "engine/skill-dsl/history.ts": "553d923908f809d1a24faec1c5133d8767d816097f53447d8e262d27ccdf3d85",
@@ -94385,7 +94408,7 @@
     "engine/skill-dsl/phase-book.ts": "4de93bae6d5f927a811e3829922772e380d95a9fa3141b51e7afcf139479cc18",
     "engine/skill-dsl/phase-costs.ts": "57aed17aea721d203b861796e71ee58202b7185a298ba6544bf5b42619f98302",
     "engine/skill-dsl/progress-book.ts": "aad05cffb5f0936a02073f3ccb169b4ee680ec3a99fc938b8011bd007b48e5b7",
-    "engine/skill-dsl/progress.ts": "db5826eaba5df5a978cec2ba579b396116696cce54b543a158eac54f1117ffc9",
+    "engine/skill-dsl/progress.ts": "dd0bdc5d7cf98999569b61b055aed6b217cb954563340b9baa51eaab73e700ce",
     "engine/skill-dsl/quantities.ts": "9eee909965dfa10a75aa68ab992669ca0cac7bca25207a110b8b977ffe216c4d",
     "engine/skill-dsl/queries.ts": "3ea1ee66bafa1e08a894dd2349ba2b092d72f5a7af86130538180d50320e8d80",
     "engine/skill-dsl/reaction-book.ts": "8ed0f9efd201e0cf6c66061a7509ddc204b542c6bbe399586a4916a8862b7319",
@@ -94393,15 +94416,15 @@
     "engine/skill-dsl/record-book.ts": "cde56d0d4ef537f1a951bd77f7321f1b528364a7ff047c70e1278d24989179b2",
     "engine/skill-dsl/records.ts": "45014b42f5bccd771c477bc586fb240287f4c8520d46756fc47386e6dbdddded",
     "engine/skill-dsl/refund-book.ts": "6554d62e687378595ef9f83157f1844c3fa3b8913e8cbf4843f6fc39dd8058e9",
-    "engine/skill-dsl/refunds.ts": "36860072a57e8192053667fe0b9ed90c498da5ff1a98b6ae67c114a20be1bee6",
+    "engine/skill-dsl/refunds.ts": "aa4cfd98509c6f41ce1f829cd397d0b480a25e2e6d6ff992b621f45346058b79",
     "engine/skill-dsl/reserve-book.ts": "cd975f6d99da90c0cae9889118cc851a2bdd0f67e8232ab0d9b207b4159f9cd5",
-    "engine/skill-dsl/reserves.ts": "9e3e5090a09bcf9751bebd90a4f0fa5eacde499e4e8a7a0788e67a98856c5766",
+    "engine/skill-dsl/reserves.ts": "1c905d27b56cf58cc7a890ee7bfa16cd1c1734aedd7a7655228cccd076eba038",
     "engine/skill-dsl/sequence-book.ts": "e93fb081001331535099965d0f1664f3187310c34c89e7d418cade45c37084d9",
     "engine/skill-dsl/sequences.ts": "f0e55a1ad7f82208597de056dcd0419b04f7171cdce0b6653125bcc844ecf5ec",
     "engine/skill-dsl/set-book.ts": "3f2b9244d8a0c52a5d87139a275f1883fa1ec527c831232b92a707055ea938ec",
     "engine/skill-dsl/sets.ts": "372f2c056ca0a49e49dba315f2c1449cd09b98ad428964abbf8b38c33de6ba10",
     "engine/skill-dsl/staged-book.ts": "cccab451732325865ac5bd30e451a53010c2dd2260f0c83dff60c835728ac919",
-    "engine/skill-dsl/staged.ts": "f75dc5189a3f59b7823057292aac71746cc5c8f0bba409839efed93ca3a4f5d2",
+    "engine/skill-dsl/staged.ts": "d0b6d1443c701f30fb980985b0e8463ff93461134e8a283855f42d831dad48fd",
     "engine/skill-dsl/stock-book.ts": "f09d00a6beeca674ba1fcd5b633acdfab628ab25789b026166ac9d42606ceecd",
     "engine/skill-dsl/stocks.ts": "306001990038076eb08946757d7c069a3e8c8e22181190375fff535efea6a681",
     "engine/skill-dsl/strike-book.ts": "bd7d0ab6a07fdc421745800e9932af4fbfca97136c35616f564bcc4991353ca3",

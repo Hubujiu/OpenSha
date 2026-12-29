@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {readFileSync,writeFileSync} from "node:fs";
 import {heroCatalog} from "../content/hero-catalog.ts";
 import {skillActions} from "../content/skill-actions.ts";
-import {compileActions} from "../engine/skill-dsl/actions.ts";
+import {compileActions,duelPair,pairedDuel} from "../engine/skill-dsl/actions.ts";
 
 const quote=s=>{
   assert.match(s,/^[a-zA-Z0-9_./·\p{Script=Han}-]+$/u);
@@ -14,8 +14,10 @@ const program=row=>{
   const hero=heroCatalog.find(h=>h.versionKey===versionKey);
   if(versionKey!=="equipment")assert.ok(hero?.general.skills.includes(key),"Foreign action "+key);
   const marks=body.find(op=>op[0]==="progress")?.[1]??[];
+  const duel=pairedDuel(row);
+  const direction=duel?"some ."+duelPair(duel,"firstAttacks","secondAttacks")[0]:"none";
   const data=[id,quote(key),versionKey==="equipment",once,minHand,c.from==="owned",c.min,c.max==="all"?162:c.max,
-    quote(c.pay),t.count,t.other,t.injured,quote(t.gender),t.pair==="duel",t.freeTreasure,
+    quote(c.pay),t.count,t.other,t.injured,quote(t.gender),direction,t.freeTreasure,
     body.some(op=>op[0]==="chooseSuit"),"["+marks.map(quote)+"]"];
   return "  ⟨"+data.join(",")+"⟩";
 };

@@ -1,14 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {registerHooks} from "node:module";
 import {skillActions} from "../content/skill-actions.ts";
 import {compileActions} from "../engine/skill-dsl/actions.ts";
-import {actionPrograms,actionProgram,progressIndex,runProgram,selectAction,selectionState} from "../engine/atomic/actions.ts";
+import {actionPrograms,actionProgram,availableActions,progressIndex,runProgram,selectAction,selectionState} from "../engine/atomic/actions.ts";
 import {unifiedIdentity} from "../standard/unified-identity.ts";
 import {encode,newMatch,restore,submit,trySubmit} from "../engine/match.ts";
 import {project} from "../engine/kernel.ts";
 import {chooseBotAction} from "../engine/bot.ts";
 import {perspective} from "../engine/view.ts";
 import {validIntent} from "../engine/intent.ts";
+import {canInstigate} from "../engine/rules.ts";
 
 test("selection programs reject unbound operands, stale locals, host data and illegal payment shapes",()=>{
   assert.deepEqual(compileActions(structuredClone(skillActions)),actionPrograms);
@@ -55,6 +57,114 @@ test("distinct bound cards, fresh seats, exact counts and threshold crossing",()
   assert.deepEqual(progressIndex([],marks,2),{flag:"f2",crossed:true});
   assert.deepEqual(progressIndex(["f1"],marks,4),{flag:"f2",crossed:true});
   assert.deepEqual(progressIndex(["f2","f1"],marks,4),{flag:null,crossed:false});
+});
+
+test("paired selections require one unconditional duel between the two selected seats",()=>{
+  const paired=skillActions.find(a=>a.key==="离间");
+  const [forward]=paired.body,reverse=["duel","second","target"],draw=["draw","owner",1];
+  assert.deepEqual(forward,["duel","target","second"]);
+  const compile=(body,pair="duel")=>compileActions([{...paired,targets:{...paired.targets,pair},body}]);
+  assert.deepEqual(compile([reverse])[0].body,[reverse]);
+  for(const body of [[],[draw],[forward,draw],[draw,reverse],[forward,reverse],
+    [["duel","owner","second"]],[["duel","target","owner"]],[["duel","target","target"]],
+    [["duel","second","second"]],[["progress",["one"],[forward]]]])
+    assert.throws(()=>compile(body),/Invalid skill DSL: duel/);
+  for(const body of [[forward],[reverse],[["progress",["one"],[reverse]]]])
+    assert.throws(()=>compile(body,"any"),/Invalid skill DSL: duel/);
+  assert.deepEqual(compile([draw],"any")[0].body,[draw]);
+});
+
+// Load a second copy of the action book and its consumers. Only the
+// declaration changes. The production registry and saved games stay intact.
+async function reversedDuel(gender="男"){
+  const path=s=>new URL("../"+s+".ts",import.meta.url).href;
+  const source=path("content/skill-actions"),actions=path("engine/atomic/actions");
+  const trial="?reverse-duel="+encodeURIComponent(gender),modules=[source,actions,path("engine/skill-dsl/installed")];
+  const rows=structuredClone(skillActions);
+  const row=rows.find(a=>a.key==="离间");
+  row.body=[["duel","second","target"]];
+  row.targets.gender=gender;
+  const hooks=registerHooks({
+    resolve(id,context,next){
+      const result=next(id,context);
+      return context.parentURL?.endsWith(trial)&&modules.includes(result.url)
+        ?{...result,url:result.url+trial}:result;
+    },
+    load(url,context,next){
+      if(url!==source+trial)return next(url,context);
+      return {shortCircuit:true,format:"module",source:"export const skillActions="+JSON.stringify(rows)};
+    },
+  });
+  try{
+    const book=await import(actions+trial);
+    return {...book,validIntent:(await import(path("engine/intent")+trial)).validIntent};
+  }finally{hooks.deregister();}
+}
+
+test("both duel directions check the actual defender and use the attacker's response count",async()=>{
+  const reversed=await reversedDuel();
+  for(const api of [{availableActions,selectAction,validIntent},reversed]){
+    const g=structuredClone(fixture([2086,359,2078,2027,1602],356,5).state);
+    const [actor,protectedSeat,other]=g.players;
+    assert.equal(g.prompt.kind,"play");
+    assert.equal(g.prompt.actor,0);
+    const name="离间",cursor={kind:"selectSkill",name,actor:0,cards:[actor.hand[0]]};
+    const menu=targets=>{
+      g.prompt=null;
+      assert(api.selectAction(g,{...cursor,targets}));
+      return g.prompt.options;
+    };
+    const choices=targets=>menu(targets).flatMap(o=>o.target===undefined?[]:[o.target]);
+    const effect=targets=>menu(targets)[0].steps.find(e=>e.kind==="duel");
+    const [first,second]=api===reversed?[2,1]:[1,2];
+    const hand=protectedSeat.hand.splice(0);
+    g.drawPile.push(...hand);
+    const frame=project(g);
+    assert(api.validIntent(frame,{kind:1,name}));
+    assert(api.availableActions(g,actor,"normal").includes(name));
+    assert.deepEqual(choices([]),[first]);
+    assert.deepEqual(choices([first]),[second]);
+    assert.throws(()=>menu([second]),/Expired target/);
+    assert.deepEqual(effect([first,second]),{kind:"duel",source:1,target:2,needed:1});
+    protectedSeat.hand=g.drawPile.splice(-hand.length);
+    assert.deepEqual(choices([]),[1,2]);
+    assert.deepEqual(effect([second,first]),{kind:"duel",source:2,target:1,needed:2});
+    g.drawPile.push(...protectedSeat.hand.splice(0));
+    assert.throws(()=>menu([second,first]),/Expired target/);
+    other.life="dead";
+    assert.throws(()=>menu([first]),/Expired target/);
+    assert(!api.availableActions(g,actor,"normal").includes(name));
+    frame.people[2].life=2;
+    assert(!api.validIntent(frame,{kind:1,name}));
+  }
+  assert.deepEqual(actionProgram("离间").body,[["duel","target","second"]]);
+});
+
+test("the declared gender filters both seats without relaxing owner or activation checks",async()=>{
+  for(const gender of ["女","any"]){
+    const api=await reversedDuel(gender);
+    const g=structuredClone(fixture([2086,359,2078,2027,1602],356,5).state);
+    const name="离间",cursor={kind:"selectSkill",name,actor:0,cards:[g.players[0].hand[0]]};
+    const choices=targets=>{
+      g.prompt=null;
+      assert(api.selectAction(g,{...cursor,targets}));
+      return g.prompt.options.flatMap(o=>o.target===undefined?[]:[o.target]);
+    };
+    assert(!canInstigate(g,0,3,4));
+    assert(canInstigate(g,0,3,4,gender));
+    const frame=project(g);
+    assert(api.validIntent(frame,{kind:1,name}));
+    assert.deepEqual(choices([]),gender==="女"?[3,4]:[1,2,3,4]);
+    assert.deepEqual(choices([3]),gender==="女"?[4]:[1,2,4]);
+    assert.throws(()=>choices([0]),/Expired target/);
+    assert.throws(()=>choices([3,0]),/Expired target/);
+    frame.people[4].life=2;
+    g.players[4].life="dead";
+    assert.equal(api.validIntent(frame,{kind:1,name}),gender==="any");
+    assert.equal(api.availableActions(g,g.players[0],"normal").includes(name),gender==="any");
+    g.turn.flags.push(name);
+    assert.throws(()=>choices([]),/Expired action authority/);
+  }
 });
 
 function fixture(keys,seed,steps){

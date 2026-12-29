@@ -35,6 +35,7 @@ function valid(s:Frame){
   if(!p||!a||!b||!Number.isSafeInteger(w.pending)||w.pending<0||
     p.aiding!==(w.stage==="aid")||s.people.some((q,i)=>q.aiding&&i!==w.owner))return false;
   if(!w.stage)return !w.menu.length;
+  if(s.pilot.giftChoice?.stage==="exact")return false;
   if(s.prompt!==2||s.actor!==w.owner||w.menu.length!==s.count||p.life!==0)return false;
   const skills=visible(s,p,w.owner);
   return w.stage==="aid"?!p.returned&&s.phase===3&&same(w.menu,[1,2,0])&&skills.includes(a.key):

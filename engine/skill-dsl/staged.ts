@@ -1,5 +1,6 @@
 import type {Slot} from "../cards.ts";
 import {freezeData,integer,invalid,list,object,plainData,text} from "./data.ts";
+import {checkProgramLayout} from "./channels.ts";
 
 type Base=Readonly<{id:number;versionKey:string;key:string;title:string}>;
 export type Deferred=Base&Readonly<{
@@ -78,7 +79,7 @@ export function compileStaged(input:unknown):readonly StagedProgram[]{
       default:invalid("unknown staged operation");
     }
   }
-  return freezeData(JSON.parse(JSON.stringify(input)));
+  return checkProgramLayout<StagedProgram>(freezeData(JSON.parse(JSON.stringify(input))));
 }
 
 export function stagedOperations(a:StagedProgram){

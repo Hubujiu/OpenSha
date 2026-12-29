@@ -3,6 +3,36 @@ import Std
 
 namespace OpenSha.ActionProgram
 
+inductive DuelDirection where
+  | firstAttacks
+  | secondAttacks
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+def DuelDirection.target (d : DuelDirection) (first second : Nat) :=
+  match d with
+  | .firstAttacks => second
+  | .secondAttacks => first
+
+/-- Seats already satisfy the common constraints. Protection is asymmetric:
+    only the actual recipient of the duel must be exposed. -/
+def duelCandidates (d : DuelDirection) (seats chosen : List Nat) (exposed : Nat → Bool) :=
+  let valid := fun first second => first != second && exposed (d.target first second)
+  match chosen with
+  | [] => seats.filter (fun first => seats.any (valid first))
+  | [first] => if seats.contains first then seats.filter (valid first) else []
+  | _ => []
+
+theorem duel_first_iff (d : DuelDirection) (seats : List Nat) (exposed : Nat → Bool) (first : Nat) :
+    first ∈ duelCandidates d seats [] exposed ↔ first ∈ seats ∧
+      ∃ second ∈ seats, first ≠ second ∧ exposed (d.target first second) = true := by
+  simp [duelCandidates,List.any_eq_true]
+
+theorem duel_second_iff (d : DuelDirection) (seats : List Nat) (exposed : Nat → Bool)
+    (first second : Nat) :
+    second ∈ duelCandidates d seats [first] exposed ↔ first ∈ seats ∧ second ∈ seats ∧
+      first ≠ second ∧ exposed (if d = .firstAttacks then second else first) = true := by
+  by_cases h : first ∈ seats <;> cases d <;> simp [duelCandidates,DuelDirection.target,h]
+
 /-- Contract exported for a private activation. Neither the owner prompts
     nor the offered card IDs are trusted fields of the wire frame. -/
 structure Plan where
@@ -19,7 +49,7 @@ structure Plan where
   other : Bool
   injured : Bool
   gender : String
-  duel : Bool
+  duel : Option DuelDirection
   freeTreasure : Bool
   askSuit : Bool
   marks : List String

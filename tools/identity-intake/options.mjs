@@ -3,14 +3,23 @@ import {lstatSync,readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {newOutput,readKeys} from './bundle.mjs';
 
+// The command fixes the build and verification scope. An input directory
+// cannot choose a cheaper set of checks by omitting files or editing JSON.
+export function bundleKind(mode){
+  if(mode==='--trial'||mode==='--verify-trial')return 'evidence';
+  if(mode==='--admit'||mode==='--verify')return 'playable-source';
+  throw Error('Expected a bundle command');
+}
+
 export function options([mode='--check',...args]){
-  assert(['--screen','--check','--trial','--admit','--verify'].includes(mode),
-    'Choose --screen, --check, --trial, --admit or --verify');
+  assert(['--screen','--check','--trial','--admit','--verify','--verify-trial'].includes(mode),
+    'Choose --screen, --check, --trial, --admit, --verify or --verify-trial');
   const records=[],versions=[];
   let installed=false;
-  if(mode==='--verify'){
-    assert(args.length===1&&!args[0].startsWith('--'),'Expected one admitted bundle');
-    return {mode,verify:resolve(args[0]),versions:readKeys(resolve(args[0]))};
+  if(mode==='--verify'||mode==='--verify-trial'){
+    assert(args.length===1&&args[0]&&!args[0].startsWith('--'),'Expected one bundle directory');
+    const verify=resolve(args[0]);
+    return {mode,verify,versions:readKeys(verify,bundleKind(mode))};
   }
   if(mode==='--screen')assert(!args.length,'Screening always covers the complete snapshot');
   let output;

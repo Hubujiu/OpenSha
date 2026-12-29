@@ -6,6 +6,11 @@ import {historicalPilotOrder} from '../content/identity-order.ts';
 import {productionCatalog} from '../engine/skill-dsl/catalog.ts';
 import {roster,pilotRoster,progressions} from '../engine/generated.ts';
 import {linkGrants} from '../engine/skill-dsl/grants.ts';
+import {singleLedgers,requireCapacity} from '../engine/skill-dsl/channels.ts';
+import {compileRefunds} from '../engine/skill-dsl/refunds.ts';
+import {compileReserves} from '../engine/skill-dsl/reserves.ts';
+import {compileProgress} from '../engine/skill-dsl/progress.ts';
+import {compileStaged} from '../engine/skill-dsl/staged.ts';
 import {fieldPrograms,progressPrograms} from '../engine/skill-dsl/installed.ts';
 import {has,learned,publicSkills} from '../engine/abilities/loadout.ts';
 import {loadout} from '../engine/intent.ts';
@@ -37,6 +42,35 @@ test('the historical export order and every installed rule binding follow the so
   assert.deepEqual(links.find(([,s])=>s.formats)[1].formats,[2,2,2,2,3]);
   const reversed=profileRows([...heroCatalog].reverse(),historicalPilotOrder);
   assert.deepEqual(reversed.pilot,pilotRoster);
+});
+
+test('single shared histories cannot be claimed twice, even across separate compilations',()=>{
+  const programs=productionCatalog.heroes.flatMap(h=>h.skills.flatMap(s=>s.programs));
+  const compilers={progress:compileProgress,refund:compileRefunds,reserve:compileReserves,staged:compileStaged};
+  for(const port of singleLedgers){
+    const claims=programs.filter(p=>p.capabilities.includes(port));
+    assert.equal(claims.length,1,port);
+    const [{executable:p,kind,capabilities}]=claims;
+    const compile=compilers[kind];
+    const versionKey='msgs-987654-classic';
+    const second={...p,versionKey,key:versionKey+'/sk-123456',id:p.id+8000};
+    const copy=()=>structuredClone([p,second]);
+    const separate=copy().map(a=>compile([a])[0]);
+    const check=error=>error.message==='Invalid skill DSL: overlapping shared ledger '+port;
+    assert.throws(()=>compile(copy()),check);
+    assert.throws(()=>requireCapacity([capabilities,capabilities]),check);
+    const holders=separate.map(({versionKey,key})=>({versionKey,general:{skills:[key]},identity:{}}));
+    assert.throws(()=>linkPrograms(holders,[],separate),check);
+    assert.throws(()=>linkPrograms(holders,[],separate.reverse()),check);
+  }
+  // Independent owners can still subscribe to the same event when their
+  // state is local. Neither a family nor a generic draw is exclusive.
+  const source=standardPrograms.find(p=>p.flow==='equip');
+  const other={...source,versionKey:'msgs-123456-classic',key:'msgs-123456-classic/sk-456789',id:source.id+90};
+  const pair=compileStaged([structuredClone(source),structuredClone(other)]);
+  const holders=pair.map(({versionKey,key})=>({versionKey,general:{skills:[key]},identity:{}}));
+  assert.equal(linkPrograms(holders,[],pair).length,2);
+  assert.doesNotThrow(()=>requireCapacity([['card.draw'],['card.draw']]));
 });
 
 test('the five-seat projection preserves product order and historical rule names independently',()=>{
@@ -177,7 +211,7 @@ test('grant plans bootstrap without a previous export and reject stale generated
   const dir=mkdtempSync(resolve(tmpdir(),'opensha-grants-'));
   t.after(()=>rmSync(dir,{recursive:true,force:true}));
   for(const file of ['content/hero-catalog.ts','content/skill-fields.ts','content/skill-progress.ts',
-      'content/compiled/identity-imports.ts','engine/skill-dsl/data.ts','engine/skill-dsl/fields.ts',
+      'content/compiled/identity-imports.ts','engine/skill-dsl/data.ts','engine/skill-dsl/channels.ts','engine/skill-dsl/fields.ts',
       'engine/skill-dsl/progress.ts','engine/skill-dsl/grants.ts','tools/compile-fields.mjs',
       'tools/compile-progress.mjs','tools/compile-grants.mjs']){
     const dest=resolve(dir,file);

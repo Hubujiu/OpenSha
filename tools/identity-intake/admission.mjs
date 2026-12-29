@@ -8,6 +8,7 @@ import {delimiter,isAbsolute} from 'node:path';
 import {isDeepStrictEqual} from 'node:util';
 import {fileURLToPath} from 'node:url';
 import {productionCatalog} from '../../engine/skill-dsl/catalog.ts';
+import {singleLedgers} from '../../engine/skill-dsl/channels.ts';
 import {ruleIdentity} from '../../content/identity-profiles.ts';
 import {atomicCapabilities} from '../../engine/atomic/registry.ts';
 import {candidatePrograms,digest} from '../skill-materials/programs.mjs';
@@ -244,6 +245,11 @@ function controls(request){
   reject('duplicated rule ID','catalog','staged',q=>rule(q).id=q.staged[1].hero.skills[0].rules[0].id);
   reject('wrong program owner','catalog','staged',q=>rule(q).owner='foreign');
   reject('unregistered capability','catalog','staged',q=>q.staged[0].capabilities[0]=['unregistered']);
+  for(const id of singleLedgers)reject('overlapping ledger '+id,'catalog','staged',q=>{
+    const programs=q.staged.flatMap(e=>e.capabilities);
+    assert.equal(programs.filter(ids=>ids.includes(id)).length,1);
+    programs.find(ids=>!ids.includes(id)).push(id);
+  });
   reject('changed old body','build','staged',q=>rule(q).body+='x');
   reject('missing edition','build','staged',q=>q.staged.pop());
   reject('reordered catalog','build','staged',q=>[q.staged[0],q.staged[1]]=[q.staged[1],q.staged[0]]);
@@ -252,7 +258,7 @@ function controls(request){
     reject('lost new revision','build','staged',q=>q.staged.at(-1).revision=null);
     reject('unearned registered capability','build','staged',q=>{
       const row=q.staged.at(-1).capabilities;
-      row[0]=[request.atoms.find(a=>!row[0].includes(a.id)).id];
+      row[0]=[request.atoms.find(a=>!row[0].includes(a.id)&&!singleLedgers.includes(a.id)).id];
     });
     reject('foreign new format','build','staged',q=>q.staged.at(-1).formats[0][0]='history');
   }

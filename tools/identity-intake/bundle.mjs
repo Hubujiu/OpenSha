@@ -29,8 +29,15 @@ export function newOutput(path){
   return dest;
 }
 
-export function readKeys(path){
+export function readKeys(path,kind){
   directory(path);
+  // Reject an obvious mode mismatch before the isolated build. The exact
+  // file set and contents are always checked again by verifyFiles.
+  if(kind!==undefined){
+    const app=lstatSync(resolve(path,'App.tsx'),{throwIfNoEntry:false});
+    const matches=kind==='evidence' ? app===undefined : kind==='playable-source'&&app?.isFile();
+    assert(matches,'Expected '+kind+' bundle');
+  }
   const file=resolve(path,'selection.json');
   regular(file);
   assert(lstatSync(file).size<=maxSelection,'Oversized selection');

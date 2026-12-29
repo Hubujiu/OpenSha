@@ -1,4 +1,5 @@
 import {freezeData,integer,invalid,list,object,plainData,text} from "./data.ts";
+import {checkProgramLayout} from "./channels.ts";
 
 type Base=Readonly<{id:number;key:string;versionKey:string;title:string}>;
 type DrawRow<Who extends string>=readonly [Who,number,string,number];
@@ -81,7 +82,7 @@ export function compileProgress(input:unknown):readonly ProgressProgram[]{
       default:invalid("progression event");
     }
   }
-  return freezeData(JSON.parse(JSON.stringify(input)));
+  return checkProgramLayout<ProgressProgram>(freezeData(JSON.parse(JSON.stringify(input))));
 }
 
 export function bindProgress(input:unknown){

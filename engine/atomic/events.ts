@@ -28,6 +28,7 @@ const byKey=new Map(eventPrograms.map(row=>[row.key,row]));
 const byId=new Map(eventPrograms.map(row=>[row.id,row]));
 export const eventProgram=(name:string)=>byKey.get(name);
 const bonusRules=eventPrograms.filter(a=>a.bonus);
+const qualified=(a:CompiledEvent)=>a.key.startsWith(a.versionKey+"/");
 
 export type EventContext={
   id:number;actor:number;source?:number;amount?:number;costs?:number[];
@@ -269,7 +270,7 @@ export function startEvent(g:Game,ctx:EventContext){
   if(!a || !g.players[ctx.actor])throw Error("Unknown event");
   if(a.record)throw Error("Missing physical evidence");
   if(!has(g.players[ctx.actor],a.key))throw Error("Unowned event");
-  if(a.title&&(!g.scenario.identity||g.draft||g.result!==null||g.players[ctx.actor].general?.versionKey!==a.versionKey))
+  if(qualified(a)&&(!g.scenario.identity||g.draft||g.result!==null||g.players[ctx.actor].general?.versionKey!==a.versionKey))
     throw Error("Invalid printed event owner");
   if(a.point==="end"&&(g.turn.seat!==ctx.actor||g.turn.phase!=="end"))throw Error("Expired closing event");
   if(a.point==="injured" && (!Number.isSafeInteger(ctx.amount) || ctx.amount!<=0 ||
@@ -307,7 +308,7 @@ export function eventCondition(g:Game,e:Extract<EventEffect,{kind:"eventConditio
   const p=g.players[e.actor],q=g.players[op[1]==="recipient"?e.recipient!:subject(e,op[1])];
   if(!p||!q)throw Error("Unbound hand condition");
   if(p.life!=="alive"||q.life!=="alive"||!has(p,a.key))return;
-  if(a.title&&(!g.scenario.identity||p.general?.versionKey!==a.versionKey))throw Error("Unowned condition");
+  if(qualified(a)&&(!g.scenario.identity||p.general?.versionKey!==a.versionKey))throw Error("Unowned condition");
   if(op[0]==="drawTo"){
     const count=drawDeficit(q.hand.length,op[2]==="hp"?q.hp:q.maxHp,op[3]);
     if(count)enqueueEffects(g,atom.draw(q.seat,count));

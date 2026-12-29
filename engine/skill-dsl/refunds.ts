@@ -1,4 +1,5 @@
 import {freezeData,integer,invalid,list,object,plainData,text} from "./data.ts";
+import {checkProgramLayout} from "./channels.ts";
 
 type Return=readonly ["return","recipient","sameCard"];
 type Draw=readonly ["draw","owner",1];
@@ -36,7 +37,7 @@ export function compileRefunds(input:unknown):readonly RefundProgram[]{
     tuple(ops[0],"return","recipient","sameCard");
     if(ops.length===2)tuple(ops[1],"draw","owner",1);
   }
-  return freezeData(JSON.parse(JSON.stringify(input)));
+  return checkProgramLayout<RefundProgram>(freezeData(JSON.parse(JSON.stringify(input))));
 }
 export const rewardsDraw=(a:RefundProgram)=>a.settle[1]?.[0]==="draw";
 export const recipientAllowed=(a:RefundProgram,owner:number,recipient:number)=>

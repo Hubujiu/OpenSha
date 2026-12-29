@@ -60,7 +60,7 @@ export function challengeRole(k:Role,e:Context,chosen?:number){
 }
 const authorized=(g:Game,p:Player,a:ChallengeProgram)=>!!p&&g.result===null&&!g.draft&&g.turn.seat===p.seat&&
   g.turn.phase===a.timing&&!g.turn.skipped.includes(a.timing)&&p.life==="alive"&&!p.concealed&&
-  p.general?.versionKey===a.versionKey&&has(p,a.key)&&p.withheld!==a.title&&inIdentityPool(g.scenario,a.versionKey);
+  p.general?.versionKey===a.versionKey&&has(p,a.key)&&inIdentityPool(g.scenario,a.versionKey);
 const pending=(g:Game,a:ChallengeProgram)=>g.comparison?.pending?.id===a.id?g.comparison.pending:undefined;
 function offers(g:Game,p:Player,a:ChallengeProgram):Paid[]{
   if(!authorized(g,p,a)||g.comparison?.pending)return [];

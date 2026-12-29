@@ -8,7 +8,7 @@ import type {Intercept,InterceptAt,HitGuard} from "../skill-dsl/intercepts.ts";
 import {credit,gateAllows,interceptAt,interceptById} from "../skill-dsl/intercept-book.ts";
 import type {Action,DamageEffect,Effect,Game,Judge,Option,Player} from "../model.ts";
 import {isBlack} from "../cards.ts";
-import {has,muted} from "../abilities/loadout.ts";
+import {has} from "../abilities/loadout.ts";
 import {label,owned,targetOption} from "../abilities/jobs.ts";
 import {printed} from "../abilities/filters.ts";
 import {canTake} from "../ruleset/permissions.ts";
@@ -36,8 +36,8 @@ function owns(g:Game,p:Player,a:Intercept){
 }
 function active(g:Game,p:Player,a:Intercept){
   if(p?.life!=="alive"||g.result!==null||!owns(g,p,a))return false;
-  if(a.timing==="distance"&&a.locked)return !p.concealed&&!muted(p)&&p.withheld!==a.title&&p.withheld!==a.key;
-  return has(p,a.key)&&p.withheld!==a.title;
+  // compile-kinds checks the distance lock against the same key table used by has.
+  return has(p,a.key);
 }
 function announce(g:Game,actor:number,a:Intercept,branchId:string){
   announceSkill(g,atom.announce(actor,a.title,{versionKey:a.versionKey,skillId:a.key.slice(a.versionKey.length+1),
@@ -49,7 +49,7 @@ export function distanceCredit(g:Game,actor:number){
 }
 export function distanceCue(g:Game,actor:number,event:"opening"|"wound"){
   const p=g.players[actor],a=interceptAt("distance",p.general?.versionKey);
-  if(!a||a.body[1][1]!==event||!(event==="opening"?owns(g,p,a):distanceCredit(g,actor)>0))return false;
+  if(!a||a.body[1][1]!==event||!(event==="opening"?active(g,p,a):distanceCredit(g,actor)>0))return false;
   announce(g,actor,a,a.body[1][2]);return true;
 }
 

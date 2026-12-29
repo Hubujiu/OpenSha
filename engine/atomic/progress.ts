@@ -19,7 +19,7 @@ export type RewardState={
 export type ProgressStep={kind:"progress";id:number;actor:number;choice:"self"|"healed"|"draw"|"pass"};
 function ready(g:Game,p:Player,a:ProgressProgram,dying=false){
   return !!g.scenario.identity&&!g.draft&&g.result===null&&(p.life==="alive"||dying&&p.life==="dying")&&
-    p.general?.versionKey===a.versionKey&&p.withheld!==a.title&&has(p,a.key);
+    p.general?.versionKey===a.versionKey&&has(p,a.key);
 }
 function bound(g:Game,p:Player,a:ProgressProgram){
   const x=admittedProfile(productionCatalog,a.versionKey),y=p.general;
@@ -106,7 +106,7 @@ export function prepareProgress(g:Game,p:Player){
 }
 function ownsGrant(g:Game,p:Player,a:Growth){
   return !!g.scenario.identity&&!g.draft&&g.result===null&&p.life==="alive"&&p.general?.versionKey===a.versionKey&&
-    !!p.spent?.includes(a.key)&&p.withheld!==a.grant.title&&has(p,a.grant.key);
+    !!p.spent?.includes(a.key)&&has(p,a.grant.key);
 }
 // Register the physical movement before a nested prompt can suspend the
 // transaction. Scanning only the last revision would lose earlier credits.

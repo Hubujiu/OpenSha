@@ -1,6 +1,6 @@
 import type {Command,Frame} from "../kernel.ts";
 import {giftFlag,giftFor} from "../skill-dsl/gift-book.ts";
-import {routed} from "./gift-phase.ts";
+import {routed} from "./physical-cost.ts";
 import {hand,table} from "../movement.ts";
 
 type Mark=NonNullable<Frame["pilot"]["gifts"]>[number];

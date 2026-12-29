@@ -1,5 +1,6 @@
 import type {Suit} from "../cards.ts";
 import {freezeData,integer,invalid,list,object,plainData,text} from "./data.ts";
+import {checkProgramLayout} from "./channels.ts";
 
 type Base=Readonly<{id:number;key:string;title:string;versionKey:string}>;
 export type Ranking=readonly ["hand","min"|"max","all"|"other"];
@@ -92,7 +93,7 @@ export function compileReserves(input:unknown):readonly ReserveProgram[]{
       default:invalid("reserve event");
     }
   }
-  return freezeData(JSON.parse(JSON.stringify(input)));
+  return checkProgramLayout<ReserveProgram>(freezeData(JSON.parse(JSON.stringify(input))));
 }
 
 export function reserveOperations(a:ReserveProgram){

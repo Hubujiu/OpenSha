@@ -73,11 +73,14 @@ export function canDuel(p: Player) {
   return p.life === "alive" && !prohibits(p,"决斗","challenge",p.hand.length);
 }
 
-export function canInstigate(g: Game, owner: Seat, attacker: Seat, target: Seat) {
+// Four-argument callers retain the historical male-only selection. A DSL
+// action supplies the same gender constraint it used for the seat menu.
+export function canInstigate(g: Game, owner: Seat, attacker: Seat, target: Seat, gender:"男"|"女"|"any"="男") {
   return owner !== attacker && target !== owner && attacker !== target &&
-    g.players[attacker].life === "alive" && shownGeneral(g.players[attacker])?.gender === "男" &&
-    shownGeneral(g.players[target])?.gender === "男" && canDuel(g.players[target]) &&
-    (!g.scenario.training || !barred(g,attacker,target));
+    g.players[attacker].life === "alive" &&
+    (gender==="any" || shownGeneral(g.players[attacker])?.gender===gender &&
+      shownGeneral(g.players[target])?.gender===gender) &&
+    canDuel(g.players[target]) && (!g.scenario.training || !barred(g,attacker,target));
 }
 export function item(g: Game, p: Player, slot: Slot) {
   const id = p.equipment[slot];

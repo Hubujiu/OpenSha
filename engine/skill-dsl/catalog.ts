@@ -92,6 +92,7 @@ import type {ActionProgram,Instruction} from "./actions.ts";
 import {compileEvents} from "./events.ts";
 import type {CompiledEvent} from "./events.ts";
 import {compileSkillLibrary} from "./library.ts";
+import {requireCapacity} from "./channels.ts";
 import {freezeData,invalid,list,object,plainData,text} from "./data.ts";
 
 type SourceProgram=Readonly<{kind:"rule"|"library"|"query"|"action"|"event"|"history"|"challenge"|"intercept"|"transfer"|"set"|"offer"|"field"|"gift"|"reaction"|"reserve"|"progress"|"staged"|"strike"|"decision"|"sequence"|"collection"|"phaseCost"|"claim"|"suit"|"judgment"|"delay"|"stock"|"counter"|"refund";data:unknown}>;
@@ -292,7 +293,9 @@ export function admitCatalog(source:string,requireAll=false):CatalogAdmission{
     return {versionKey,profile:known.profile,skills};
   });
   if(!heroes.length||requireAll&&keys.size!==heroSkillBindings.length)invalid("incomplete catalog");
-  const capabilities=[...new Set(heroes.flatMap(h=>h.skills.flatMap(s=>s.programs.flatMap(p=>p.capabilities))))].sort();
+  const batches=heroes.flatMap(h=>h.skills.flatMap(s=>s.programs.map(p=>p.capabilities)));
+  requireCapacity(batches);
+  const capabilities=[...new Set(batches.flat())].sort();
   const receipt:CatalogAdmission=freezeData({scope:"installed-identity-pool",heroes,capabilities});
   receipts.add(receipt);
   return receipt;

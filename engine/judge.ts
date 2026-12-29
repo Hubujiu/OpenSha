@@ -14,7 +14,7 @@ import {reservePile} from "./atomic/pile.ts";
 import {put} from "./atomic/attachments.ts";
 import { isBlack, matches, pip } from "./cards.ts";
 import type { CardId, Seat } from "./cards.ts";
-import type { Effect, Game, Judge, Option, Use } from "./model.ts";
+import type { Effect, Game, Judge, Option, Player, Use } from "./model.ts";
 import { seatOrder, has } from "./rules.ts";
 import { salute } from "./abilities/economy.ts";
 import {openDelay,placeDelay} from "./atomic/board.ts";
@@ -62,6 +62,23 @@ export function startJudge(g: Game, judge: Judge) {
   trace(g, { point: "判定牌生效前", actor: judge.actor, card: revealed });
 }
 
+// Use the same printed query for the ballot and settlement. Older stock
+// skills use their unqualified key and keep their original untagged wire.
+function retrialOffer(g:Game,p:Player,blackReplacement:boolean){
+  if(p.life==="dead")return;
+  const pool=[...p.hand,...Object.values(p.equipment)];
+  const clauses=pool.map(id=>retrial(p,p.hand.includes(id)?"hand":"equipment",isBlack(printed(g,p,id))));
+  const first=clauses.find(r=>r!==undefined);
+  const query=first?.key.startsWith(first.versionKey+"/")?first:undefined;
+  const owner=p.general?.versionKey;
+  if(first&&g.scenario.identity&&(query||owner!==undefined)&&owner!==first.versionKey)return;
+  const name=first?.announce??first?.key??(blackReplacement?"鬼道":"");
+  const candidates=first?pool.filter((_,i)=>clauses[i]?.id===first.id):
+    name?pool.filter(id=>isBlack(printed(g,p,id))):[];
+  const obtain=first?first.value==="obtain":!!name;
+  return {query,name,obtain,ids:retrialCards(g,p,candidates)};
+}
+
 export function replaceJudge(g: Game, judge: Judge, revealed: CardId, seats: Seat[]) {
   const [actor, ...rest] = seats;
   if (actor === undefined) {
@@ -70,20 +87,14 @@ export function replaceJudge(g: Game, judge: Judge, revealed: CardId, seats: Sea
   }
   const p = g.players[actor];
   if(g.scenario.training && offerRetrial(g,p,judge,revealed,rest))return;
-  const pool=[...p.hand,...Object.values(p.equipment)];
-  const clauses=pool.map(id=>retrial(p,p.hand.includes(id)?"hand":"equipment",isBlack(printed(g,p,id))));
-  const first=clauses.find(r=>r!==undefined);
-  const name=first?.announce??first?.key??(has(p,"鬼道")?"鬼道":"");
-  const candidates=first?pool.filter((_,i)=>clauses[i]?.id===first.id):
-    name?pool.filter(id=>isBlack(printed(g,p,id))):[];
-  const obtain=first?first.value==="obtain":!!name;
-  const ids=retrialCards(g,p,candidates);
   const next: Effect = { kind: "replaceJudge", judge, revealed, seats: rest };
-  if (!ids.length) { enqueueEffects(g,next); return; }
+  const offer=retrialOffer(g,p,has(p,"鬼道"));
+  if (!offer?.ids.length) { enqueueEffects(g,next); return; }
+  const {ids,name,obtain,query}=offer;
   const choices: Option[] = ids.map(card => ({
     card, label: g.scenario.cards[card].name,
     steps: [{ kind: "swapJudge", actor, card, old: revealed, name, obtain,
-      ...(first?.announce?{queryId:first.id}:{}) }, { ...next, revealed: card }],
+      ...(query?{queryId:query.id}:{}) }, { ...next, revealed: card }],
   }));
   choices.push({ label: "不改判", priority: 1, steps: [next] });
   pick(g, actor, name + " · " + pip(g.scenario.cards[revealed]), choices);
@@ -91,13 +102,14 @@ export function replaceJudge(g: Game, judge: Judge, revealed: CardId, seats: Sea
 
 export function swapJudge(g: Game, e: Extract<Effect, { kind: "swapJudge" }>) {
   let origin;
-  if(e.queryId!==undefined){
-    const p=g.players[e.actor],zone=p.hand.includes(e.card)?"hand":"equipment";
-    const query=retrial(p,zone,isBlack(printed(g,p,e.card)));
-    if(!query||query.id!==e.queryId||query.announce!==e.name||(query.value==="obtain")!==e.obtain||
-        zone==="equipment"&&!Object.values(p.equipment).includes(e.card)||
-        !retrialCards(g,p,[e.card]).includes(e.card))throw Error("Expired retrial source");
-    origin={versionKey:query.versionKey,skillId:query.key.slice(query.versionKey.length+1),
+  // A training tactic pays through its own continuation. Identity claims
+  // must revalidate even if the incoming step has lost its source tag.
+  if(g.scenario.identity||e.queryId!==undefined||e.obtain!==undefined){
+    const p=g.players[e.actor],offer=p&&retrialOffer(g,p,has(p,"鬼道"));
+    if(!offer||offer.query?.id!==e.queryId||offer.name!==e.name||offer.obtain!==e.obtain||
+      !offer.ids.includes(e.card)||g.prompt&&g.prompt.actor!==e.actor)throw Error("Expired retrial source");
+    const {query}=offer;
+    if(query)origin={versionKey:query.versionKey,skillId:query.key.slice(query.versionKey.length+1),
       sourceId:"printed" as const,branchId:"retrial"};
   }
   replaceProcessing(g,e.actor,e.old,e.card,e.obtain??false);

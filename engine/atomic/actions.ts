@@ -5,6 +5,7 @@ import {atom} from "./commands.ts";
 import {actionPrograms} from "../skill-dsl/installed.ts";
 export {actionPrograms};
 import type {ActionProgram,Amount,Instruction,Participant} from "../skill-dsl/actions.ts";
+import {duelCandidates,duelPair,pairedDuel} from "../skill-dsl/actions.ts";
 import {cost} from "../abilities/payment.ts";
 import {has} from "../abilities/loadout.ts";
 import {printed} from "../abilities/filters.ts";
@@ -33,13 +34,14 @@ function materials(g:Game,p:Player,a:ActionProgram){
 function targets(g:Game,p:Player,a:ActionProgram,previous:readonly number[]){
   const b=a.targets;
   if(previous.length>=b.count)return [];
-  const legal=(t:Player)=>t.life==="alive"&&!previous.includes(t.seat) &&
+  const seats=g.players.filter(t=>t.life==="alive" &&
     (!b.other||t!==p) && (!b.injured || t.hp<t.maxHp) &&
     (b.gender==="any" || shownGeneral(t)?.gender===b.gender) &&
-    (!b.freeTreasure || t===p || t.equipment.treasure==null&&!t.disabled?.includes("treasure"));
-  return g.players.filter(t=>legal(t) && (b.pair!=="duel" ||
-    (previous.length?canInstigate(g,p.seat,previous[0],t.seat):
-      g.players.some(u=>legal(u)&&canInstigate(g,p.seat,t.seat,u.seat)))));
+    (!b.freeTreasure || t===p || t.equipment.treasure==null&&!t.disabled?.includes("treasure")));
+  const duel=pairedDuel(a);
+  if(!duel)return seats.filter(t=>!previous.includes(t.seat));
+  return duelCandidates(duel,seats,previous.map(i=>g.players[i]),
+    (source,target)=>canInstigate(g,p.seat,source.seat,target.seat,b.gender));
 }
 
 function allowed(g:Game,p:Player,a:ActionProgram){
@@ -101,8 +103,8 @@ function lower(g:Game,a:ActionProgram,s:Selection,body:readonly Instruction[],pc
       case "damage":
         out.push(atom.damage(seat(op[1]),seat(op[2]),op[3],op[4],false));break;
       case "duel":{
-        const source=seat(op[1]);
-        out.push(atom.duel(source,seat(op[2]),responseCount(g.players[source],"duel")));break;
+        const [source,target]=duelPair(op,seat("target"),seat("second"));
+        out.push(atom.duel(source,target,responseCount(g.players[source],"duel")));break;
       }
       case "progress":{
         const next=progressIndex(g.turn.flags,op[1],s.cards.length);

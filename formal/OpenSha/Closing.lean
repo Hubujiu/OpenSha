@@ -70,8 +70,30 @@ def Force (s t : Frame) (n : Nat) (hand : List Nat) := t.turn = s.turn ∧ t.pro
 def donors (s : Frame) := (Gift.offersAtDiscard s).map Prod.fst
 def ready (s : Frame) := !(donors s).isEmpty
 
+/-- A payment can consume the giver's last hand card or an equipped card.
+    Its interrupt has to carry the exact transfer and the live rule cursor
+    or a single earned equipment-loss receipt for the same seat. -/
+def lossDecision (s : Frame) : Bool := Id.run do
+  if s.phase != 4 || s.prompt != 2 || s.count != 2 || s.owner == s.actor || s.asking ||
+      !s.pilot.tag.isEmpty || s.pilot.giftChoice?.isSome ||
+      !(Gift.plan s).any (·.first == "reveal") then return false
+  let some p := s.people[s.actor]? | return false
+  let some m := s.transfers.getLast? | return false
+  if p.life != 0 || m.bottom || m.dst != 3+4*s.owner then return false
+  let equipped := m.src == 4+4*s.actor
+  let some k := s.ruleAnswer? | return equipped && p.returned && s.pilot.reward?.any fun w =>
+    w.owner == s.actor && w.stage == "loss" && w.pending == 1 &&
+      w.exits == [s.transfers.length-1] && w.menu == [3,0]
+  if k.owner != s.actor || s.pilot.reward?.any (fun w => !w.stage.isEmpty) ||
+      (!equipped && (m.src != 3+4*s.actor || !p.hand.isEmpty)) then return false
+  let .step (.automatic (.entered key)) :: .step (.automatic (.opened e anchor keys)) :: _ :=
+      s.journal.reverse | return false
+  return key == k && anchor == s.owner && e.actor == s.actor && keys.contains k &&
+    e.point == (if equipped then "离开装备区后" else "失去最后手牌后") &&
+    e.card == (if equipped then some m.id else none) && Ruleset.enabled s.book s.rulesView e false k
+
 def stage (s : Frame) := s.prompt == 2 && !s.asking && s.phase == 4 &&
-  (Gift.requesting s || Gift.paying s)
+  (Gift.requesting s || Gift.paying s || lossDecision s)
 
 def left (s : Frame) :=
   ({s with actor := s.owner} : Frame).owed + Gift.extra s
@@ -93,8 +115,10 @@ def finish (s t : Frame) (cards : List Nat) :=
       t.count == n && t.activeHand == cards && t.activeHP == p.hp
 
 def respond (s t : Frame) (c : Command) : Bool := Id.run do
-  let some w := s.pilot.giftChoice? | return false
   let some p := s.people[s.owner]? | return false
+  if lossDecision s then
+    return c.kind == 0 && c.actor == s.actor && c.choice < 2 && !lossDecision t && finish s t p.hand
+  let some w := s.pilot.giftChoice? | return false
   let offers := Gift.offersAtDiscard s
   if c.kind != 0 || offers.isEmpty || !Gift.valid s w then return false
   if Gift.requesting s then
@@ -111,6 +135,9 @@ def respond (s t : Frame) (c : Command) : Bool := Id.run do
     return fixed s t && Gift.paying t && t.actor == s.actor && Gift.start s t w s.actor cards &&
       t.count + cards.length == (Gift.materials s s.actor).length
   let moves := cards.flatMap (Gift.payment payer s.actor s.owner)
+  if lossDecision t then
+    return t.turn == s.turn && t.owner == s.owner && t.actor == s.actor && t.transfers == moves &&
+      t.people[s.owner]?.any fun q => q.hp == p.hp && q.hand == p.hand ++ cards
   return t.transfers.take moves.length == moves && finish s t (p.hand ++ cards)
 
 def Offered (s t : Frame) := opens s t = true ∧ stage t = true ∧ t.turn = s.turn ∧ left t = s.owed + Gift.reserved s
@@ -130,7 +157,7 @@ def LegacyRequired (s t : Frame) (c : Command) : Prop :=
     if s.count = 1 then Past s.turn t
     else Force s t (s.count-1) (s.activeHand.erase (c.costs.headD 162))
   else if stage s then Answered s t c
-  else (Gift.phaseEvidence t && !Gift.paying t && (!Gift.requesting t ||
+  else (Gift.phaseEvidence t && !Gift.paying t && !lossDecision t && (!Gift.requesting t ||
     ((s.turn < t.turn || s.phase < 3) && stage t && ready t && t.actor == t.owner &&
       t.count == (donors t).length + 1))) = true
 

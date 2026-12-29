@@ -2,9 +2,11 @@ import {asking} from "./phase-offer.ts";
 import type {Command,Frame} from "../kernel.ts";
 import type {Effect,Game} from "../model.ts";
 import {rulesView,visible} from "../intent.ts";
+import {enabled} from "../ruleset/core.ts";
 import {canGift,decide} from "../ruleset/permissions.ts";
 import {catalog} from "../generated.ts";
-import {gear,hand,stored,trash} from "../movement.ts";
+import {routed} from "./physical-cost.ts";
+import {gear,hand} from "../movement.ts";
 import {sameData} from "../same-data.ts";
 import {entryBound,exactGift,giftPhase,paymentBound} from "../skill-dsl/gift-book.ts";
 
@@ -94,22 +96,6 @@ function start(s:Frame,t:Frame,w:Ticket,other:number,paid:number[]){
   return t.turn===s.turn&&t.owner===s.owner&&t.phase===s.phase&&v?.id===w.id&&v.stage==="exact"&&
     v.other===other&&eq(v.paid,paid);
 }
-// The cargo of a detached treasure is discarded before that item moves.
-export function routed(s:Frame,t:Frame,giver:number,target:number,ids:number[]){
-  const p=s.people[giver];
-  let cursor=0;
-  function expect(id:number,src:number,dst:number){
-    const m=t.transfers[cursor++];
-    return m?.id===id&&m.src===src&&m.dst===dst&&!m.bottom;
-  }
-  for(const id of ids){
-    const equipped=p.equipment.includes(id);
-    if(equipped&&catalog[id][4]==="treasure"&&
-       !p.storage.every(i=>expect(i,stored(giver),trash)))return -1;
-    if(!expect(id,equipped?gear(giver):hand(giver),hand(target)))return -1;
-  }
-  return cursor;
-}
 export function isPhase(w:NonNullable<Frame["pilot"]["giftChoice"]>):w is Ticket{
   return w.stage==="reveal"||w.stage==="obtain"||w.stage==="exact";
 }
@@ -142,10 +128,16 @@ export function requestMatches(s:Frame,t:Frame,c:Command){
     return t.transfers.length===used&&start(s,t,w,other,[]);
   }
   const from=a.transfer[1]==="owner",giver=from?s.owner:w.other,target=from?w.other:s.owner;
+  if(choice.length!==1)return false;
   const ids=[...w.paid,choice[0]];
-  if(ids.length<exactGift(a.transfer[3],p.hp,cardsOf(s,giver).length))
-    return !t.transfers.length&&start(s,t,w,w.other,ids);
-  return closed&&routed(s,t,giver,target,ids)>0;
+  const due=exactGift(a.transfer[3],p.hp,cardsOf(s,giver).length);
+  if(ids.length<due){
+    const rest=w.menu.filter(row=>row[0]!==choice[0]);
+    return !t.transfers.length&&start(s,t,w,w.other,ids)&&v?.stage==="exact"&&t.actor===s.actor&&
+      eq(v.shown,w.shown)&&v.menu.length===rest.length&&rest.every((row,i)=>eq(row,v.menu[i]))&&
+      exactGift(a.transfer[3],t.people[t.owner].hp,cardsOf(t,giver).length)===due;
+  }
+  return ids.length===due&&closed&&routed(s,t,giver,target,ids)>0;
 }
 
 
@@ -161,7 +153,30 @@ function phaseEvidence(s:Frame){
   return tag?s.pilot.tag===tag:s.pilot.tag!=="discardRequest"&&s.pilot.tag!=="discardPayment";
 }
 export function discardingGift(s:Frame){
-  return s.phase===4&&s.prompt===2&&!asking(s)&&!!label(s)&&phaseEvidence(s);
+  return s.phase===4&&s.prompt===2&&!asking(s)&&phaseEvidence(s)&&(!!label(s)||lossDecision(s));
+}
+
+// The final payment may remove equipment or the last hand card. An
+// interrupted countdown must still identify the same giver and physical
+// exit. Only a live rule answer or the recorded loss reward can pause it.
+function lossDecision(s:Frame){
+  if(s.phase!==4||s.prompt!==2||s.count!==2||s.owner===s.actor||asking(s)||
+      s.pilot.tag||s.pilot.giftChoice||plan(s)?.before[0]!=="reveal")return false;
+  const p=s.people[s.actor],m=s.transfers.at(-1);
+  if(!p||p.life!==0||!m||m.bottom||m.dst!==hand(s.owner))return false;
+  const equipped=m.src===gear(s.actor),w=s.pilot.reward,k=s.ruleAnswer;
+  if(!k)return equipped&&p.returned&&w?.owner===s.actor&&w.stage==="loss"&&w.pending===1&&
+    eq(w.exits,[s.transfers.length-1])&&eq(w.menu,[3,0]);
+  if(k.owner!==s.actor||w?.stage||!equipped&&(m.src!==hand(s.actor)||p.hand.length))return false;
+  const opened=s.journal.at(-2),entered=s.journal.at(-1);
+  if(!opened||opened==="finish"||!("step" in opened)||!("automatic" in opened.step.label)||
+     !sameData(entered,{step:{label:{automatic:{note:{entered:{key:k}}}}}}))return false;
+  const note=opened.step.label.automatic.note,r=s.book.find(row=>row.id===k.id);
+  if(!r||!("opened" in note))return false;
+  const {event,keys,anchor}=note.opened;
+  return anchor===s.owner&&event.actor===s.actor&&keys.some(key=>sameData(key,k))&&
+    event.point===(equipped?"离开装备区后":"失去最后手牌后")&&event.card===(equipped?m.id:null)&&
+    enabled(r,rulesView(s),event,k);
 }
 
 // Ask the same plan and permission rules as normal phase entry. The owner
@@ -190,7 +205,9 @@ function finish(s:Frame,t:Frame,cards:number[],remaining:number,limit:(f:Frame)=
 }
 function response(s:Frame,t:Frame,c:Command,limit:(f:Frame)=>number){
   const w=phaseChoice(s),p=s.people[s.owner];
-  if(!w||!valid(s,w)||c.kind!==0)return false;
+  if(c.kind!==0||c.actor!==s.actor)return false;
+  if(!w)return c.choice<2&&!lossDecision(t)&&finish(s,t,p.hand,debt(s,p.hand,limit)+1,limit);
+  if(!valid(s,w))return false;
   const seats=discardOffers(s),prior=debt(s,p.hand,limit);
   if(!seats.length)return false;
   if(label(s)==="discardRequest"){
@@ -206,12 +223,18 @@ function response(s:Frame,t:Frame,c:Command,limit:(f:Frame)=>number){
   if(cards.length<offer.amount)return fixed(s,t)&&label(t)==="discardPayment"&&s.actor===t.actor&&
     start(s,t,w,s.actor,cards)&&t.count+cards.length===cardsOf(s,s.actor).length&&
     paymentBound(offer.amount,cards.length)<bound;
-  return cards.length===offer.amount&&routed(s,t,s.actor,s.owner,cards)>0&&
-    finish(s,t,[...p.hand,...cards],prior+bound,limit);
+  if(cards.length!==offer.amount)return false;
+  const used=routed(s,t,s.actor,s.owner,cards),received=[...p.hand,...cards];
+  if(used<=0)return false;
+  if(lossDecision(t))return t.turn===s.turn&&t.owner===s.owner&&t.actor===s.actor&&
+    used===t.transfers.length&&t.people[s.owner].hp===p.hp&&eq(t.people[s.owner].hand,received)&&
+    debt(t,received,limit)+1<prior+bound;
+  return finish(s,t,received,prior+bound,limit);
 }
 export function discardGiftStep(s:Frame,t:Frame,c:Command,limit:(f:Frame)=>number){
   if(!phaseEvidence(s)||!phaseEvidence(t))return "invalid";
   if(discardingGift(s))return response(s,t,c,limit)?"settled":"invalid";
+  if(lossDecision(t))return "invalid";
   if(c.kind===4){
     const seats=discardOffers(s);
     if(seats.length)return s.prompt===3&&fixed(s,t)&&label(t)==="discardRequest"&&

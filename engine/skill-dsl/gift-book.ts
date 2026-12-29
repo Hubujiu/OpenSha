@@ -55,6 +55,7 @@ export function discardRequest(version:string|undefined,count:number){
   return a?.before[0]==="reveal"&&count>=a.minimum;
 }
 
-// One seat selection, then up to n card selections and n extra discards.
-export const entryBound=(n:number)=>1+n+n;
-export const paymentBound=(n:number,paid:number)=>Math.max(1,n+Math.max(0,n-paid));
+// Seat selection, up to n payments and n extra discards, plus one
+// authenticated loss decision before the discard countdown resumes.
+export const entryBound=(n:number)=>2+n+n;
+export const paymentBound=(n:number,paid:number)=>1+n+Math.max(0,n-paid);

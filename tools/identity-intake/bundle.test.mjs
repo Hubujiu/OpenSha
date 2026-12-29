@@ -1,4 +1,4 @@
-import {options} from './options.mjs';
+import {bundleKind,options} from './options.mjs';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {fileURLToPath} from "node:url";
@@ -111,7 +111,39 @@ test('command line selects one source of authority and a distinct output',t=>{
     ['--admit','--installed','--version',keys[0]],['--admit','--version',keys[0],'--input',join(source,'code.ts')],
     ['--trial','--input',source],['--trial','--output'],['--screen','--installed'],
     ['--verify'],['--verify',source,'--version',keys[0]],['--admit','--unknown',output],
+    ['--verify-trial'],['--verify-trial',''],['--verify-trial','--installed'],
+    ['--verify-trial',output,'--output',output],['--verify-trial',output,'--version',keys[0]],
   ])assert.throws(()=>options(args));
   publish(output,receipt);
-  assert.deepEqual(options(['--verify',output]),{mode:'--verify',versions:keys,verify:output});
+  assert.deepEqual(options(['--verify-trial',output]),{mode:'--verify-trial',versions:keys,verify:output});
+});
+
+test('verification stays in the requested scope with identical version selections',t=>{
+  const {dir,source,output,receipt}=setup(t);
+  const game=join(dir,'game');
+  writeFileSync(join(source,'App.tsx'),'throw Error("never execute")');
+  writeFileSync(join(source,'nsh.json'),'{}');
+  const full=inventory(source,['code.ts','formal','App.tsx','nsh.json'],keys);
+  publish(game,full);
+  publish(output,receipt);
+  assert.deepEqual(readFileSync(join(output,'selection.json')),readFileSync(join(game,'selection.json')));
+  assert.deepEqual(options(['--verify',game]),{mode:'--verify',versions:keys,verify:game});
+  for(const [mode,kind,path,expected,wrong] of [
+    ['--verify','playable-source',game,full,output],
+    ['--verify-trial','evidence',output,receipt,game],
+  ]){
+    const request=options([mode,path]);
+    assert.equal(bundleKind(request.mode),kind);
+    assert.equal(bundleKind(kind==='evidence'?'--trial':'--admit'),kind);
+    verifyFiles(request.verify,expected);
+    assert.throws(()=>options([mode,wrong]),/Expected .* bundle/);
+    assert.throws(()=>verifyFiles(wrong,expected),/unexpected entry/);
+  }
+  // A removed entry point never turns a broken app into a valid trial.
+  rmSync(join(game,'App.tsx'));
+  assert.throws(()=>options(['--verify',game]),/playable-source/);
+  assert.throws(()=>verifyFiles(game,receipt),/unexpected entry/);
+  symlinkSync(source,join(game,'App.tsx'),'junction');
+  for(const mode of ['--verify','--verify-trial'])
+    assert.throws(()=>options([mode,game]),/Expected .* bundle/);
 });

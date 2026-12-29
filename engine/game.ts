@@ -97,7 +97,10 @@ function begin(g: Game, seat: Seat, extra = false) {
   delete g.stockObligation;
   delete g.materialGate;
   for(const t of g.players)if(t.heldExempt)delete t.heldExempt;
+  // Expirations explain missing offers only within their turn. A single
+  // choice can exhaust the last target and advance straight to the next turn.
   delete g.discardOffers;
+  delete g.expiredDiscards;
   g.turn = turn(seat, g.turn.number + 1, g.turn.round || 1);
   delete g.discardBatch;
   g.turn.extra = extra;
@@ -276,7 +279,11 @@ function advance(g: Game) {
     const top=g.stack.at(-1),kind=top&&Object.getOwnPropertyDescriptor(top,"kind")?.value;
     if(g.rewards||g.inspection||!kind||kind==="rescue"||kind==="phaseBody"||kind==="afterDamage")
       peekEffect(g);
-    if(g.rewards && g.stack.at(-1)?.kind!=="progress")rewardWindow(g);
+    // An equipment exit can open an exact transfer before the reward
+    // window. Keep the credit pending until its last card is committed.
+    // Otherwise the reward would replace the next payment prompt and
+    // invalidate the continuation's sequence number and stack depth.
+    if(g.rewards&&top?.kind!=="progress"&&!(top?.kind==="donate"&&top.stage==="exact"))rewardWindow(g);
     if(g.prompt)break;
     if(!g.prompt)damageOffer(g);
     if(!g.prompt)fieldWindow(g);
@@ -542,6 +549,9 @@ export function transition(previous: Game, input: Action) {
       break;
   }
   advance(g);
+  // A direct pick or a decisive death can end advance before its next
+  // iteration. Close departed gift marks before publishing either boundary.
+  if(g.giftMarks?.length&&g.transfers.length)followGifts(g);
   if(g.result!==null)delete g.counterPending;
   trackPlacement(g);
   if(previous.attempts || action.type==="activate")rememberDecline(previous,g,action);

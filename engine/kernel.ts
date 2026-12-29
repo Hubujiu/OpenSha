@@ -611,19 +611,62 @@ function patientAtGrowth(s:Frame,t:Frame,patients:readonly number[]){
   for(const d of changes.slice(0,prefix))v=trialVitals(v,d,false);
   return v.life===0 && v.hp<v.cap;
 }
-// Public rule observations can precede the end of a turn within the
-// same submission. Check the complete ordered loadout even if this pack
-// never queries a particular skill and never suspends at that point.
+// The scheduler also consumes a queued extra turn for a dead seat, but
+// only actual turns enter phase zero. Even a face-down turn has that tick.
+// View.anchor is the active seat, not the previous ordinary turn's anchor.
+function journalTurns(s:Frame,t:Frame){
+  let current={owner:s.owner,extra:s.extra};
+  const turns=[current];
+  for(const {kind,value} of t.ticks){
+    if(kind<=1)current={owner:value,extra:kind===1};
+    if(kind===2&&value===0)turns.push(current);
+  }
+  return turns;
+}
+
+// A choice may finish several turns. Threshold skills are earned by the
+// submitted choice itself. Automatic growth only takes effect on entering
+// its owner's preparation and must explain *all* observations at once.
 function journalLoadouts(s:Frame,t:Frame){
-  return t.journal.every(obs=>{
-    if(obs==="finish"||"step" in obs)return true;
+  if(!t.journal.length)return true;
+  const turns=journalTurns(s,t);
+  const views:ReturnType<typeof rulesView>[]=[];
+  let previous=s.turn;
+  for(const obs of t.journal){
+    if(obs==="finish"||"step" in obs)continue;
     const v="begin" in obs?obs.begin.initial:"query" in obs?obs.query.view:obs.output.view;
-    const phase=v.turn===s.turn&&s.turn!==t.turn?s:t;
-    return v.turn>=s.turn&&v.turn<=t.turn&&v.people.length===t.people.length&&v.people.every((p,i)=>{
-      const state=phase.people[i];
-      return !!state&&!p.silenced&&!p.partner&&p.general===t.people[i].general&&
-        sameData(p.skills??[],loadout(p.general,state,!!phase.pilot.silenced?.includes(i)));
+    const entry=turns[v.turn-s.turn];
+    if(!natural(v.turn)||!entry||v.turn<previous||v.turn>t.turn||v.anchor!==entry.owner||
+        v.extra!==entry.extra||v.people.length!==t.people.length)return false;
+    // A phase event cannot move to a different owner's turn, or past
+    // the final phase reached by this submission, to borrow its grants.
+    const event="begin" in obs?obs.begin.event:"query" in obs?obs.query.event:null;
+    if(event){
+      const point=event.point==="@drawCount"?"draw":event.point;
+      const phase=phases.findIndex(name=>name===point);
+      if(phase>=0&&(event.actor!==v.anchor||v.turn===s.turn&&phase<s.phase||
+          v.turn===t.turn&&phase>t.phase))return false;
+    }
+    previous=v.turn;
+    views.push(v);
+  }
+  return t.people.every((q,i)=>{
+    const p=s.people[i];
+    if(!p)return false;
+    const growth=!p.returned&&q.returned;
+    const matches=(since:number)=>views.every(v=>{
+      const seat=v.people[i],active=v.turn>=since;
+      const phase=v.turn===s.turn&&s.turn!==t.turn?s:t;
+      const receipts={awakened:q.awakened,returned:q.returned&&active};
+      return !seat.silenced&&!seat.partner&&seat.general===q.general&&
+        (!growth||seat.cap===(active?q.cap:p.cap))&&
+        sameData(seat.skills??[],loadout(q.general,receipts,!!phase.pilot.silenced?.includes(i)));
     });
+    if(!growth)return matches(s.turn);
+    const visits=turns.flatMap(({owner},j)=>j>0&&owner===i?[s.turn+j]:[]);
+    // An injured beneficiary with no intervening health changes was
+    // already eligible at the very first preparation.
+    return visits.some((turn,j)=>(j===0||!!t.pilot.awakeningProof?.prefix)&&matches(turn));
   });
 }
 export function certify(before: Frame, next: Frame, c: Command) {

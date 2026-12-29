@@ -40,7 +40,7 @@ export type OrderStep={kind:"handOrder";id:number;actor:number}&(
   {stage:"pay";count:number;selected:readonly number[]});
 
 const printed=(g:Game,p:Player,a:Program)=>p?.general?.versionKey===a.versionKey&&inIdentityPool(g.scenario,a.versionKey);
-const authorized=(g:Game,p:Player,a:Program)=>printed(g,p,a)&&p.life==="alive"&&has(p,a.key)&&p.withheld!==a.title&&
+const authorized=(g:Game,p:Player,a:Program)=>printed(g,p,a)&&p.life==="alive"&&has(p,a.key)&&
   g.result===null&&!g.draft;
 
 // A trigger must be backed by an actual health delta or a physical transfer.

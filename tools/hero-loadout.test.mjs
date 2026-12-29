@@ -11,6 +11,17 @@ import {newMatch,submit,encode,restore} from "../engine/match.ts";
 import {legalActions} from "../engine/rules.ts";
 import {perspective} from "../engine/view.ts";
 import {actors,laboratory} from "../standard/lab.ts";
+import {unifiedIdentity,heroScenarioById} from "../standard/unified-identity.ts";
+import {challengePrograms,eventPrograms,interceptPrograms,progressPrograms,reactionPrograms,reservePrograms} from "../engine/skill-dsl/installed.ts";
+import {challengeActions} from "../engine/atomic/challenges.ts";
+import {eventCondition,startEvent} from "../engine/atomic/events.ts";
+import {distanceCredit,distanceCue,offerGate,runGate} from "../engine/atomic/intercepts.ts";
+import {conversionForms,countExits} from "../engine/atomic/progress.ts";
+import {recordSuit} from "../engine/atomic/reactions.ts";
+import {endChoices} from "../engine/atomic/records.ts";
+import {alternateActive} from "../engine/atomic/reserves.ts";
+import {gear,trash} from "../engine/movement.ts";
+import {swapJudge} from "../engine/judge.ts";
 
 function seat(name,patch={}){
   const general=actors.find(h=>h.name===name);
@@ -180,4 +191,182 @@ test("slot decisions keep their wire order, first reward and per-seat hand limit
   const foreign={...receipt,scenario:{...t.scenario,training:undefined}};
   assert.equal(insightLimit(foreign,0),0);
   assert.equal(slotBonus(foreign,t.players[0],"skill"),0);
+});
+
+function draft(...pages){
+  const table=unifiedIdentity(pages.map(id=>"msgs-"+id+"-classic"));
+  let m=newMatch(table,6103);
+  while(m.state.draft)m=submit(m,legalActions(m.state)[0]);
+  return m;
+}
+
+// Bind these real match fixtures to a print, independent of installation order.
+function printed(programs,key){
+  const row=programs.find(a=>a.key===key);
+  assert(row,key);
+  return row;
+}
+
+// None of the injected suppressions is persisted in a command save. Probe
+// each boundary on its own copy of a real, fully drafted game.
+function authority(state,skill,phase,available,setup=()=>{}){
+  for(const [patch,enabled] of [[{},true],[{withheld:skill.title},true],
+      [{withheld:skill.key},false],[{silenced:true},false],[{concealed:true},false]]){
+    const g=structuredClone(state);
+    const p=g.players.find(x=>x.general.versionKey===skill.versionKey);
+    setup(g,p);
+    Object.assign(p,patch);
+    g.prompt=null;
+    Object.assign(g.turn,{seat:p.seat,phase});
+    const label=skill.key+" "+JSON.stringify(patch);
+    assert.equal(has(p,skill.key),enabled,label);
+    assert.equal(publicSkills(p).includes(skill.key),enabled,label);
+    assert.equal(available(g,p),enabled,label);
+  }
+}
+
+test("two printed 潜袭 keep separate keys across a real offer, decision and cold restore",()=>{
+  const m=draft(1556,1541,1065,3101,2611),g=m.state,q=g.prompt;
+  const gate=printed(interceptPrograms,"msgs-1556-classic/sk-4780");
+  const other=printed(interceptPrograms,"msgs-1541-classic/sk-1540");
+  const peer=g.players.find(p=>p.general.versionKey===other.versionKey);
+  const offer=q.options.flatMap(o=>o.steps).find(e=>e.kind==="gateReply"&&e.accept);
+  assert.equal(offer.id,gate.id);
+  assert.equal(gate.title,other.title);
+  assert.notEqual(gate.key,other.key);
+  assert.notEqual(q.actor,peer.seat);
+  for(const withheld of [gate.title,other.key,gate.key]){
+    const t=structuredClone(g);
+    t.prompt=null;
+    t.players[q.actor].withheld=withheld;
+    assert(has(t.players[peer.seat],other.key));
+    offerGate(t,t.players[q.actor]);
+    assert.equal(t.prompt?.kind==="pick",withheld!==gate.key);
+    if(withheld===gate.key)assert.throws(()=>runGate(t,offer));
+  }
+  const wrong=structuredClone(g);
+  wrong.prompt=null;
+  wrong.turn.seat=peer.seat;
+  assert.throws(()=>runGate(wrong,{...offer,actor:peer.seat}));
+  const cold=restore(heroScenarioById(g.scenario.id),encode(m));
+  assert.deepEqual(cold.state,g);
+  const paid=play(cold,a=>a.type==="choose"&&cold.state.prompt.options[a.index].steps.some(s=>s.id===gate.id&&s.accept));
+  const log=paid.state.events.findLast(e=>e.type==="skill");
+  assert.equal(log.name,gate.title);
+  assert.equal(log.actor,q.actor);
+  assert.equal(log.origin.versionKey,gate.versionKey);
+  assert.equal(log.origin.versionKey+"/"+log.origin.skillId,gate.key);
+  assert.equal(paid.state.materialGate.program,gate.id);
+});
+
+test("distance, challenge, reserve and recorded choices share exact-key suppression",()=>{
+  const {state:g}=draft(1556,1541,1065,3101,2611);
+  const distance=printed(interceptPrograms,"msgs-1556-classic/sk-4778");
+  authority(g,distance,"prepare",(t,p)=>{
+    const active=distanceCredit(t,p.seat)>0;
+    assert.equal(distanceCue(t,p.seat,"opening"),active);
+    return active;
+  },(_,p)=>{p.pressure=1;p.mountedSilence=true;});
+  const challenge=printed(challengePrograms,"msgs-1065-classic/sk-4656");
+  authority(g,challenge,"play",(t,p)=>challengeActions(t,p).includes(challenge.key));
+  const reserve=printed(reservePrograms,"msgs-3101-classic/sk-3103");
+  authority(g,reserve,"play",(t,p)=>alternateActive(t,p).includes(reserve.key));
+  const record=printed(eventPrograms,"msgs-2611-classic/sk-2649");
+  authority(g,record,"end",(t,p)=>{
+    endChoices(t,p);
+    return t.prompt?.options.some(o=>o.steps.some(s=>s.id===record.id))??false;
+  });
+});
+
+test("progress, derived 枭姬, event and suit receipts follow their own printed source",()=>{
+  const {state:g}=draft(3004,1602,2468,2828,2153);
+  const conversion=printed(progressPrograms,"msgs-2468-classic/sk-2469");
+  authority(g,conversion,"play",(t,p)=>conversionForms(t,p).some(form=>form.via===conversion.key));
+  const growth=printed(progressPrograms,"msgs-3004-classic/sk-3642");
+  const grant={...growth.grant,versionKey:growth.versionKey};
+  authority(g,grant,"play",(t,p)=>{
+    const base=t.players.find(x=>x.general.skills.includes(grant.title));
+    assert(has(base,grant.title));
+    assert(!has({...base,withheld:grant.title},grant.title));
+    assert(has({...base,withheld:grant.key},grant.title));
+    countExits(t,gear(p.seat),trash);
+    return t.rewards.losses===1;
+  },(_,p)=>{p.spent=[growth.key]});
+  const suit=printed(reactionPrograms,"msgs-2828-classic/sk-2829");
+  authority(g,suit,"play",(t,p)=>recordSuit(t,{actor:p.seat,card:p.hand[0],target:null})?.id===suit.id);
+  const event=printed(eventPrograms,"msgs-2153-classic/sk-4660");
+  const owner=g.players.find(p=>p.general.versionKey===event.versionKey);
+  const ctx={actor:owner.seat,id:event.id,amount:1};
+  const foreign=structuredClone(g);
+  foreign.players[owner.seat].general.versionKey=g.players.find(p=>p!==owner).general.versionKey;
+  assert.throws(()=>startEvent(foreign,ctx),/owner/);
+  assert.doesNotThrow(()=>startEvent(structuredClone(g),ctx));
+  const block=event.blocks.findIndex(body=>body.some(op=>op[0]==="ifHandBelow"));
+  const index=event.blocks[block].findIndex(op=>op[0]==="ifHandBelow");
+  const continuation={kind:"eventCondition",...ctx,block,index,recipient:owner.seat};
+  assert.throws(()=>eventCondition(foreign,continuation),/Unowned condition/);
+  assert.doesNotThrow(()=>eventCondition(structuredClone(g),continuation));
+});
+
+test("training loans still suppress the literal print and restore it on release",()=>{
+  const scenario=laboratory(["张辽·神","孙尚香","张飞"]);
+  let m=newMatch(scenario,8);
+  m=play(m,a=>a.type==="play"&&a.target===1&&scenario.cards[a.card].name==="杀");
+  if(m.state.prompt.kind==="evade")m=play(m,a=>a.type==="pass");
+  const q=m.state.prompt;
+  m=play(m,a=>a.type==="choose"&&q.options[a.index].steps.some(s=>s.choice?.skill==="枭姬"));
+  assert.equal(m.state.players[1].withheld,"枭姬");
+  assert(!has(m.state.players[1],"枭姬")&&has(m.state.players[0],"枭姬"));
+  for(let i=0;i<20&&m.state.players[1].withheld;i++){
+    const action=legalActions(m.state).find(a=>a.type==="end")??legalActions(m.state)[0];
+    m=submit(m,action);
+  }
+  const restored=restore(scenario,encode(m)).state;
+  assert.equal(restored.players[1].withheld,undefined);
+  assert(has(restored.players[1],"枭姬")&&!has(restored.players[0],"枭姬"));
+});
+
+test("stock retrial keeps the untagged save format and rechecks the owner, price and card",()=>{
+  const current=draft(2027,1166,458,679,1931);
+  const previous=heroScenarioById(current.state.scenario.id.replace("pool-3-","pool-2-"));
+  let old=newMatch(previous,6103);
+  while(old.state.draft)old=submit(old,legalActions(old.state)[0]);
+  const first=a=>a.type==="choose"&&a.index===0;
+  for(const m of [current,old]){
+    const offered=play(m,first),g=offered.state;
+    const step=g.prompt.options[0].steps[0];
+    assert.equal(step.kind,"swapJudge");
+    assert.equal(step.name,"鬼才");
+    assert(!Object.hasOwn(step,"queryId"));
+    for(const change of [
+      (_,e)=>e.name="伪造",(_,e)=>e.obtain=true,(_,e)=>e.queryId=123456,
+      (t,e)=>{e.actor=t.turn.seat;e.card=t.players[e.actor].hand[0]},
+      (t,e)=>t.players[e.actor].withheld=e.name,
+      (t,e)=>t.players[e.actor].general.versionKey="foreign",
+      (t,e)=>t.players[e.actor].hand=[],
+    ]){
+      const t=structuredClone(g),e={...step};
+      change(t,e);
+      const before=structuredClone(t);
+      assert.throws(()=>swapJudge(t,e),/Expired retrial source/);
+      assert.deepEqual(t,before);
+    }
+    const settled=play(offered,first).state;
+    assert(!settled.players[step.actor].hand.includes(step.card));
+    const log=settled.events.findLast(e=>e.type==="skill"&&e.actor===step.actor);
+    assert.equal(log.name,step.name);
+    assert.equal(log.origin,undefined);
+  }
+  // The training-only second retrial takes the replaced card.
+  let lab=newMatch(laboratory(["甄姬","司马懿","张角"]),6103);
+  lab=play(play(lab,first),first);
+  const reply=lab.state.prompt.options[0].steps[0];
+  assert.equal(reply.name,"鬼道");
+  assert(reply.obtain);
+  for(const patch of [{obtain:false},{name:"鬼才"},{queryId:0}]){
+    const copy=structuredClone(lab.state);
+    assert.throws(()=>swapJudge(copy,{...reply,...patch}),/Expired retrial source/);
+    assert.deepEqual(copy,lab.state);
+  }
+  assert(play(lab,first).state.players[reply.actor].hand.includes(reply.old));
 });

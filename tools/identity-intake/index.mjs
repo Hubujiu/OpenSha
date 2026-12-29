@@ -6,7 +6,7 @@ import {compilePlan} from './compile.mjs';
 import {screen,selectBatch} from './screen.mjs';
 import {buildStage,invoke,newStage,project,runStage} from './stage.mjs';
 import {verifyAdmission} from './admission.mjs';
-import {options} from './options.mjs';
+import {bundleKind,options} from './options.mjs';
 import {inventory,publish,verifyFiles} from './bundle.mjs';
 
 function bundle(dir,plan,report,verification,trial){
@@ -22,7 +22,7 @@ function bundle(dir,plan,report,verification,trial){
 }
 
 function exercise(options,report,plan){
-  const {mode,verify,output}=options,trial=mode==='--trial';
+  const {mode,verify,output}=options,kind=bundleKind(mode),trial=kind==='evidence';
   const dir=newStage();
   try{
     buildStage(dir,plan);
@@ -46,7 +46,7 @@ function exercise(options,report,plan){
     }
     const {steps,cold,forged,commands,limits,duels,responses,lean,product,drafts,witnesses}=verification;
     return {steps,cold,forged,commands,limits,duels,responses,lean,product,drafts,witnesses,admission,
-      bundle:{kind:trial?'evidence':'playable-source',files:expected.files,sha256:expected.sha256,
+      bundle:{kind,files:expected.files,sha256:expected.sha256,
         verified:!!verify,written:!!output}};
   }finally{
     rmSync(dir,{recursive:true,force:true});

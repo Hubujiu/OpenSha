@@ -119,7 +119,9 @@ function commitGift(g:Game,p:Player,a:GiftAction,t:Player,cards:number[]){
 // A liability ends at the first departure from the recipient's hand,
 // including a discard, reply or later transfer. Only physical play earns it.
 export function followGifts(g:Game){
-  if(!g.giftMarks?.length||g.result)return;
+  // Terminal cleanup can still remove a marked card. available() prevents
+  // new rewards after the result has been declared.
+  if(!g.giftMarks?.length)return;
   const pending:GiftMark[]=[],rewards:{p:Player;n:number;id:number}[]=[];
   for(const m of g.giftMarks){
     const a=giftById(m.program),p=g.players[m.owner],t=g.players[m.target];

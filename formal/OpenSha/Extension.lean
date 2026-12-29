@@ -206,27 +206,152 @@ theorem moves_scan {b : Library} {n : Nat} {p q : State} {es : List Entry} {rest
 
 namespace JournalLoadout
 
-/-- Intermediate observations refer to the turn in which the event
-    occurred. Only the final draft step can install a new general. -/
-def matchesView (s t : Frame) (v : View) :=
-  let phase := if v.turn == s.turn && s.turn != t.turn then s else t
-  s.turn ≤ v.turn && v.turn ≤ t.turn && v.people.length == t.people.length &&
-    v.people.zipIdx.all fun (p,i) =>
-      (phase.people[i]?).any fun q => !p.silenced && p.partner.isEmpty &&
-        t.generals[i]? == some p.general &&
-        p.skills == Roster.publicSkills p.general q.awakened q.returned (phase.pilot.silenced.contains i)
+def view : Observation → Option View
+  | .begin v _ | .output v | .query v .. => some v
+  | _ => none
 
-def check (s t : Frame) : Observation → Bool
-  | .begin v _ | .output v | .query v .. => matchesView s t v
+def views (t : Frame) := t.journal.filterMap view
+
+/-- A dead extra-turn recipient consumes a queue entry but starts no
+    phase. Each real turn has exactly one phase-zero tick, even when
+    face down. The checked scheduler supplies the ordinary/extra flag. -/
+def starts (owner : Nat × Bool) : List Schedule.Tick → List (Nat × Bool)
+  | [] => []
+  | e :: es =>
+    let next := if e.kind ≤ 1 then (e.value,e.kind == 1) else owner
+    if e.kind == 2 && e.value == 0 then next :: starts next es else starts next es
+
+def turns (s t : Frame) := (s.owner,s.extra) :: starts (s.owner,s.extra) t.ticks
+
+def dated (s t : Frame) (v : View) :=
+  v.turn ≤ t.turn && v.people.length == t.people.length &&
+    (turns s t)[v.turn - s.turn]? == some (v.anchor,v.extra)
+
+def ordered (prior : Nat) : List View → Bool
+  | [] => true
+  | v :: vs => prior ≤ v.turn && ordered v.turn vs
+
+/-- Phase signals and the draw-count query are issued by the turn
+    owner during that phase, including when resumed after a choice. -/
+def phaseBound (s t : Frame) : Observation → Bool
+  | .begin v e | .query v e .. =>
+    let point := if e.point == "@drawCount" then "draw" else e.point
+    let phase := Flow.phases.idxOf point
+    phase ≥ Flow.phases.length || (e.actor == v.anchor &&
+      (v.turn != s.turn || s.phase ≤ phase) && (v.turn != t.turn || phase ≤ t.phase))
   | _ => true
+
+def visits (s t : Frame) (i : Nat) :=
+  (List.range (turns s t).length).filter fun j =>
+    j > 0 && ((turns s t)[j]?).any (·.1 == i)
+
+/-- With an unchanged injured patient, growth is compulsory on the first
+    preparation. Otherwise a single visit must explain every snapshot. -/
+def candidates (s t : Frame) (i : Nat) :=
+  if t.pilot.awakeningProof.any (·.prefix > 0) then visits s t i else (visits s t i).take 1
+
+def suppressed (s t : Frame) (i turn : Nat) :=
+  (if turn == s.turn && s.turn != t.turn then s else t).pilot.silenced.contains i
+
+/-- Answering a threshold choice earns its grant immediately. Growth
+    instead waits for the owner's preparation. Skills are reconstructed
+    from receipts and the roster, never from a submitted skill name. -/
+def matchesSeat (s t : Frame) (i : Nat) (p q : Person) (since : Nat) (v : View) :=
+  v.people[i]?.any fun r =>
+    !r.silenced && r.partner.isEmpty && r.general == q.general &&
+    (p.returned || !q.returned || r.cap == if since ≤ v.turn then q.cap else p.cap) &&
+    r.skills == Roster.publicSkills q.general q.awakened (q.returned && since ≤ v.turn)
+      (suppressed s t i v.turn)
+
+def bearer (s t : Frame) (i : Nat) (p q : Person) :=
+  let agrees := fun n => (views t).all (matchesSeat s t i p q n)
+  if !p.returned && q.returned then
+    (candidates s t i).any fun j => agrees (s.turn+j)
+  else agrees s.turn
+
+def check (s t : Frame) :=
+  t.journal.isEmpty || (ordered s.turn (views t) && (views t).all (dated s t) &&
+    t.journal.all (phaseBound s t) && (List.range t.people.length).all fun i =>
+      match s.people[i]?, t.people[i]? with
+      | some p, some q => bearer s t i p q
+      | _, _ => false)
 
 def walk (s : Frame) : List Entry → Bool
   | [] => true
-  | e :: es => e.next.journal.all (check s e.next) && walk e.next es
+  | e :: es => check s e.next && walk e.next es
 
 theorem first_checked {s : Frame} {e : Entry} {es : List Entry} (ok : walk s (e::es)) :
-    (∀ o ∈ e.next.journal, check s e.next o) ∧ walk e.next es := by
-  simpa [walk,List.all_eq_true] using ok
+    check s e.next ∧ walk e.next es := by
+  simpa [walk] using ok
+
+private theorem forward {prior : Nat} {vs : List View} (ok : ordered prior vs) :
+    (∀ v ∈ vs, prior ≤ v.turn) ∧ vs.Pairwise (fun a b => a.turn ≤ b.turn) := by
+  induction vs generalizing prior with
+  | nil => simp
+  | cons v vs ih =>
+    simp only [ordered,Bool.and_eq_true,decide_eq_true_eq] at ok
+    obtain ⟨later,sorted⟩ := ih ok.2
+    refine ⟨?_,List.pairwise_cons.mpr ⟨later,sorted⟩⟩
+    intro w mem
+    rcases List.mem_cons.mp mem with same|rest
+    · exact same ▸ ok.1
+    · exact Nat.le_trans ok.1 (later w rest)
+
+/-- Every observed active seat and extra-turn flag comes from the
+    timeline. In particular, the query after a grant cannot be dated
+    back to a previously valid skill list. -/
+theorem chronology {s t : Frame} (ok : check s t) :
+    (views t).Pairwise (fun a b => a.turn ≤ b.turn) ∧
+    ∀ v ∈ views t, s.turn ≤ v.turn ∧ v.turn ≤ t.turn ∧
+      (turns s t)[v.turn-s.turn]? = some (v.anchor,v.extra) := by
+  simp only [check,Bool.or_eq_true,Bool.and_eq_true,List.isEmpty_iff] at ok
+  rcases ok with empty | ⟨⟨⟨sorted,valid⟩,_⟩,_⟩
+  · simp [views,empty]
+  obtain ⟨start,pairs⟩ := forward sorted
+  refine ⟨pairs,?_⟩
+  intro v mem
+  have found := List.all_eq_true.mp valid v mem
+  simp only [dated,Bool.and_eq_true,beq_iff_eq,decide_eq_true_eq] at found
+  exact ⟨start v mem,found.1.1,found.2⟩
+
+/-- There is ONE owner preparation, strictly after the submitting
+    turn, which separates the old and new ordered skills and caps for
+    all public observations of an acquired growth receipt. -/
+theorem growth_window {s t : Frame} {i : Nat} {p q : Person} (ok : check s t)
+    (seen : views t ≠ []) (old : s.people[i]? = some p) (now : t.people[i]? = some q)
+    (before : p.returned = false) (after : q.returned = true) :
+    ∃ j, 0 < j ∧ ((turns s t)[j]?).map Prod.fst = some i ∧
+      ∀ v ∈ views t, ∃ r, v.people[i]? = some r ∧ r.general = q.general ∧
+        r.cap = (if s.turn+j ≤ v.turn then q.cap else p.cap) ∧
+        r.skills = Roster.publicSkills q.general q.awakened (decide (s.turn+j ≤ v.turn))
+          (suppressed s t i v.turn) := by
+  simp only [check,Bool.or_eq_true,Bool.and_eq_true,List.isEmpty_iff] at ok
+  rcases ok with empty | ⟨_,all⟩
+  · exact (seen (by simp [views,empty])).elim
+  have h := List.all_eq_true.mp all i (List.mem_range.mpr (List.getElem?_eq_some_iff.mp now).choose)
+  simp only [old,now,bearer,before,after,Bool.not_false,Bool.true_and,if_true,List.any_eq_true] at h
+  obtain ⟨j,atGrant,allViews⟩ := h
+  have mem : j ∈ visits s t i := by
+    unfold candidates at atGrant
+    split at atGrant
+    · exact atGrant
+    · exact List.mem_of_mem_take atGrant
+  have visit := (List.mem_filter.mp mem).2
+  simp only [Bool.and_eq_true,decide_eq_true_eq] at visit
+  refine ⟨j,visit.1,?_,?_⟩
+  · have owner := visit.2
+    cases hd : (turns s t)[j]? with
+    | none => simp [hd] at owner
+    | some y => simpa [hd] using owner
+  intro v hv
+  have entry := List.all_eq_true.mp allViews v hv
+  unfold matchesSeat at entry
+  cases hr : v.people[i]? with
+  | none => simp [hr] at entry
+  | some r =>
+    simp only [hr,Option.any_some,before,after,Bool.not_true,Bool.false_or,Bool.true_and,
+      Bool.and_eq_true,beq_iff_eq] at entry
+    exact ⟨r,rfl,entry.1.1.2,entry.1.2,entry.2⟩
 
 end JournalLoadout
 

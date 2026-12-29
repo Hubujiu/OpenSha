@@ -12,7 +12,8 @@ import {material} from "../engine/intent.ts";
 import {paymentMatches,paymentView} from "../engine/atomic/payment-check.ts";
 import {project,command,certify} from "../engine/kernel.ts";
 import {beginUse} from "../engine/conversions.ts";
-import {encode,newMatch,perspective,restore,submit,trySubmit} from "../engine/index.ts";
+import {unifiedIdentity} from "../standard/unified-identity.ts";
+import {chooseBotAction,encode,newMatch,perspective,restore,submit,trySubmit} from "../engine/index.ts";
 import {sun,sunMode,sunDecision} from "../tests/sun-pilot.ts";
 import {brothers,brothersAt,brothersDecision,brothersMode} from "../tests/yizan-pilot.ts";
 
@@ -176,4 +177,40 @@ test("one seat cannot borrow another seat's price, history or material route",()
   t.pilot.paymentTracks[1].uses--;
   t.pilot.paymentTracks.reverse();
   assert(!paymentMatches(s,t,c));
+});
+
+test("a single end choice preserves printed skills until the actual preparation that replaces them",()=>{
+  const scenario=unifiedIdentity([561,1602,2797,3004,1536].map(n=>"msgs-"+n+"-classic"));
+  const picks={8:4,9:6,10:4,20:4,21:5,23:10,44:6,46:3};
+  let m=newMatch(scenario,16535);
+  while(m.state.revision<75){
+    const g=m.state,v=perspective(g,g.prompt.actor);
+    m=submit(m,v.actions[picks[g.revision]]??chooseBotAction(v));
+  }
+  const s=project(m.state),action={type:"end",actor:3,at:75};
+  m=submit(m,action);
+  const t=project(m.state),c=command(action);
+  assert.deepEqual(project(restore(scenario,encode(m)).state),t);
+  const observations=f=>f.journal.flatMap(o=>o.begin?[o.begin.initial]:o.query?[o.query.view]:[]);
+  const {key,revoke,grant}=growthFor(sun),before=[revoke,key],after=[key,grant.key];
+  assert.deepEqual(observations(t).map(v=>[v.turn,v.anchor,v.people[1].cap,v.people[1].skills]),[
+    [10,3,3,before],[11,0,3,before],[12,1,4,after],[12,1,4,after],
+  ]);
+  for(const forge of [
+    v=>{v[1].people[1].skills=after},
+    v=>{v[1].people[1].skills=after;v[1].people[1].cap=4},
+    v=>{v[2].people[1].skills=before;v[2].people[1].cap=3},
+    v=>{v[3].people[1].skills=before},
+    v=>{v[3].people[1].skills.reverse()},
+    v=>{v[2].people[1].skills.push(revoke)},
+    v=>{v[1].anchor=1},
+    v=>{v[1].extra=true},
+    v=>Object.assign(v[3],v[1]),
+    v=>Object.assign(v[1],v[2]),
+    (v,f)=>{Object.assign(v[1],v[2]);f.journal[4].begin.event.actor=1},
+  ]){
+    const bad=structuredClone(t);
+    forge(observations(bad),bad);
+    assert.throws(()=>certify(s,bad,c),/public skill journal loadout/);
+  }
 });

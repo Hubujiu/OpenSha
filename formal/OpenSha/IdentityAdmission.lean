@@ -225,11 +225,20 @@ def editionOK (atoms : List String) (e : Edition) : Bool :=
     e.capabilities.all fun ids =>
       !ids.isEmpty && decide ids.Nodup && ids.all atoms.contains
 
+-- These histories survive suspension or a turn boundary, and currently
+-- have just one slot each in the wire state. Count the grants *before*
+-- taking a union of capabilities. Owner-indexed records are independent.
+def reservations (es : List Edition) : List String :=
+  es.flatMap fun e => e.capabilities.flatMap fun cs =>
+    cs.filter (["events.actualRecovery", "card.discardRefund", "history.bookmarkCard",
+      "zones.postAll"].contains ·)
+
 def catalogOK (q : Request) : Bool :=
   decide (keys q.staged).Nodup &&
     decide ((slots q.staged).map Slot.key).Nodup &&
     decide ((slots q.staged).map fun s => s.reference.skillPageId).Nodup &&
-    decide (ruleIds q.staged).Nodup && q.staged.all (editionOK (q.atoms.map Atom.id))
+    decide (ruleIds q.staged).Nodup && decide (reservations q.staged).Nodup &&
+    q.staged.all (editionOK (q.atoms.map Atom.id))
 
 def reviewed (r : Review) : Bool :=
   let h := r.hero
@@ -345,7 +354,8 @@ def Plan (q : Request) : Prop :=
 def Catalog (q : Request) : Prop :=
   (keys q.staged).Nodup ∧ ((slots q.staged).map Slot.key).Nodup ∧
   ((slots q.staged).map fun s => s.reference.skillPageId).Nodup ∧
-  (ruleIds q.staged).Nodup ∧ ∀ e ∈ q.staged, editionOK (q.atoms.map Atom.id) e = true
+  (ruleIds q.staged).Nodup ∧ (reservations q.staged).Nodup ∧
+  ∀ e ∈ q.staged, editionOK (q.atoms.map Atom.id) e = true
 
 def Build (q : Request) : Prop :=
   q.staged.take q.production.length = q.production ∧
@@ -453,16 +463,27 @@ theorem disjoint_ids (ok : check q = true) (id : Nat) (old : id ∈ ruleIds q.pr
   simp only [ruleIds,slots,List.flatMap_append,List.Nodup,List.pairwise_append] at unique
   exact fun mem => unique.2.2 id old id mem rfl
 
+theorem unique_reservations (ok : check q = true) : (reservations q.staged).Nodup :=
+  ((check_iff q).mp ok).2.1.2.2.2.2.1
+
+theorem disjoint_reservations (ok : check q = true) (id : String)
+    (old : id ∈ reservations q.production) :
+    id ∉ reservations (q.staged.drop q.production.length) := by
+  have unique := unique_reservations ok
+  rw [← List.take_append_drop q.production.length q.staged,old_catalog ok] at unique
+  simp only [reservations,List.flatMap_append,List.Nodup,List.pairwise_append] at unique
+  exact fun mem => unique.2.2 id old id mem rfl
+
 theorem printed_order (ok : check q = true) {e : Edition} (mem : e ∈ q.staged) :
     e.hero.printed = e.hero.skills.map Slot.key := by
-  have valid := ((check_iff q).mp ok).2.1.2.2.2.2 e mem
+  have valid := ((check_iff q).mp ok).2.1.2.2.2.2.2 e mem
   simp only [editionOK,Bool.and_eq_true,decide_eq_true_eq,and_assoc] at valid
   exact valid.2.2.2.2.1
 
 theorem program_bound (ok : check q = true) {e : Edition} (mem : e ∈ q.staged)
     {s : Slot} (printed : s ∈ e.hero.skills) {p : Program} (attached : p ∈ s.rules) :
     Bound e.hero s p := by
-  have valid := ((check_iff q).mp ok).2.1.2.2.2.2 e mem
+  have valid := ((check_iff q).mp ok).2.1.2.2.2.2.2 e mem
   simp only [editionOK,Bool.and_eq_true,and_assoc,List.all_eq_true] at valid
   have slot := valid.2.2.2.2.2.1 s printed
   simp only [slotOK,Bool.and_eq_true,List.all_eq_true,decide_eq_true_eq] at slot
