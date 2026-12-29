@@ -716,3 +716,23 @@ runtime also checks the specific reason for each disallowed activation.
 The roster proof and the replay checks do not justify accepting new natural
 language or arbitrary caller-supplied programs. See
 [trial admission](../docs/unified/heroes.md#trial-admission-from-reviewed-materials).
+
+### Rule editions in identity games
+
+A v1 evidence frame uses the archived rules and cannot carry an edition.
+A v2 evidence frame requires the explicit edition 1 and a five-seat table.
+These evidence versions are independent of the compact save format.
+`ReplayWire.current` checks every versioned frame before the Lean decoder
+runs. The unversioned decoder rejects an edition marker. `Frame.Safe`
+includes the valid edition and layout. `Kernel.Transition` preserves the
+edition, `Kernel.reject_changed_edition` rejects a changed edition and
+`Kernel.proposals_preserve_edition` extends preservation to any sequence
+of accepted or rejected proposals. The history theorem proves the same
+property over successful replays.
+
+`node tools/verify-rule-editions.mjs --proof` restores the original
+combined-roster save and opens the same five versions in the current
+factory. It verifies the two complete games, injects valid but incompatible
+editions mid-game, and checks malformed frame headers separately. Save
+restoration still checks the original scenario ID and pack. Historical
+layouts keep the same rules when new commands are appended.

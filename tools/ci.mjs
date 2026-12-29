@@ -129,6 +129,7 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
       "AtomicMaterials.direct_order","AtomicMaterials.exact_processing","AtomicMaterials.routing",
       "AtomicMaterials.cargo_followed_rejected","AtomicMaterials.escrow_excluded",
       "AtomicStatus.replay_refines","AtomicStatus.shield_balance",
+      "Kernel.reject_changed_edition","Kernel.proposals_preserve_edition","Kernel.replay_safe",
       "Ruleset.Replay.callback_exact","Ruleset.Replay.one_delivery",
       "Ruleset.Subscription.recipients","Ruleset.Subscription.alive_and_open",
       "Conversions.recognized","Conversions.single_cost","Conversions.delay_source",
@@ -180,6 +181,7 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     const {verifyReplays}=await import("./verify-replays.mjs");
     await verifyReplays(out);
     run(node,["tools/verify-atomic-commands.mjs"],"atomic-commands");
+    run(node,["tools/verify-rule-editions.mjs","--proof"],"rule-editions");
     const mixed=run(node,["tools/verify-pool.mjs","--proof"],"mixed-proof");
     const stats=JSON.parse(mixed.match(/^MIXED_IDENTITY (.+)$/m)[1]);
     assert.ok(stats.games>=34 && stats.games===stats.leanGames && stats.negativeChecks>=5);

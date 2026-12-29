@@ -357,7 +357,7 @@ def attachedGate (s t : Frame) : Bool :=
 
 def advances (s t : Frame) (c : Command) : Bool :=
   decide (advance.code.eval [s.revision,t.revision,s.turn,t.turn,s.phase,t.phase,s.owner,t.owner] = 1) &&
-  attachedGate s t && sunWitness s t c && (s.roles == t.roles) && (s.first == t.first) && usageMatches s t && scheduled s t && deckOrder s t &&
+  attachedGate s t && sunWitness s t c && (s.ruleEdition == t.ruleEdition) && (s.roles == t.roles) && (s.first == t.first) && usageMatches s t && scheduled s t && deckOrder s t &&
   (s.people.zip t.people).zipIdx.all (fun (pair,i) => statusWithCredit (inUse s c) (activeCards s t) pair.1 pair.2 (closingFlip s c pair.1) (phaseFlip s c pair.1) (phaseRestore s c pair.1) (Offer.replyFlip s c pair.1) (Suit.flip s c pair.1) (Judgment.flip s t pair.1) (RecordReplay.credit s t c i)) &&
   (s.people.zip t.people).all (fun pair => balanced (dealing s t) s.people.length pair.1 pair.2)
 
@@ -406,6 +406,7 @@ structure Transition (s : Frame) (e : Entry) : Prop where
   clock : AdvanceOK s.revision e.next.revision s.turn e.next.turn s.phase e.next.phase s.owner e.next.owner
   honor : attachedGate s e.next = true
   sun : sunWitness s e.next e.action = true
+  edition : s.ruleEdition = e.next.ruleEdition
   roles : s.roles = e.next.roles
   lord : s.first = e.next.first
   usage : usageMatches s e.next = true
@@ -430,8 +431,8 @@ theorem accepts_iff (s : Frame) (e : Entry) : accepts s e = true ↔ Transition 
   simp only [accepts, advances, Bool.and_eq_true, authorizes_iff, Selection.check_iff, Inventory.paid_iff,deckOrder_iff, decide_eq_true_eq, advance_iff,
     beq_iff_eq, Verdict.check_iff, Frame.check_iff, List.all_eq_true, and_assoc]
   constructor
-  · rintro ⟨a,p,q,f,b,hg,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩; exact ⟨a,p,q,f,b,hg,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩
-  · rintro ⟨a,p,q,f,b,hg,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩; exact ⟨a,p,q,f,b,hg,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩
+  · rintro ⟨a,p,q,f,b,hg,sun,v,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩; exact ⟨a,p,q,f,b,hg,sun,v,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩
+  · rintro ⟨a,p,q,f,b,hg,sun,v,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩; exact ⟨a,p,q,f,b,hg,sun,v,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩
 
 theorem no_phase_holes {s : Frame} {e : Entry} (ok : accepts s e)
     (same : s.turn = e.next.turn) :
@@ -474,6 +475,21 @@ theorem charged_cards_move {s : Frame} {e : Entry} {i : Nat}
 
 theorem reject_preserves (s : Frame) (e : Entry) (invalid : ¬Transition s e) :
     commit s e = s := by simp [commit, accepts_iff, invalid]
+
+theorem reject_changed_edition (s : Frame) (e : Entry) (wrong : s.ruleEdition ≠ e.next.ruleEdition) :
+    commit s e = s :=
+  reject_preserves s e (fun h => wrong h.edition)
+
+theorem proposals_preserve_edition (s : Frame) (es : List Entry) :
+    (es.foldl commit s).ruleEdition = s.ruleEdition := by
+  induction es generalizing s with
+  | nil => rfl
+  | cons e rest ih =>
+    rw [List.foldl_cons, ih]
+    unfold commit
+    split
+    · exact ((accepts_iff ..).mp (by assumption)).edition.symm
+    · rfl
 
 theorem reject_wrong_seat (s : Frame) (e : Entry) (wrong : e.action.actor ≠ s.actor) :
     commit s e = s := by
@@ -518,6 +534,7 @@ def replay (s : Frame) : List Entry → Option Frame
 structure History (s t : Frame) (steps : Nat) : Prop where
   safe : t.Safe
   revision : t.revision = s.revision + steps
+  edition : s.ruleEdition = t.ruleEdition
   roles : s.roles = t.roles
   lord : s.first = t.first
   forward : s.turn < t.turn ∨ (s.turn = t.turn ∧ s.phase ≤ t.phase ∧ s.owner = t.owner)
@@ -529,16 +546,16 @@ theorem replay_safe {s t : Frame} {es : List Entry}
   | nil =>
     simp [replay] at accepted
     subst t
-    exact ⟨h,rfl,rfl,rfl,.inr ⟨rfl,Nat.le_refl _,rfl⟩⟩
+    exact ⟨h,rfl,rfl,rfl,rfl,.inr ⟨rfl,Nat.le_refl _,rfl⟩⟩
   | cons e es ih =>
     rw [replay] at accepted
     split at accepted
     · rename_i yes
       have step := (accepts_iff _ _).mp yes
-      obtain ⟨valid,rev,roles,first,forward⟩ := ih step.valid accepted
+      obtain ⟨valid,rev,edition,roles,first,forward⟩ := ih step.valid accepted
       have clock := step.clock
       unfold AdvanceOK at clock
-      exact ⟨valid,by rw [List.length_cons]; omega,step.roles.trans roles,
+      exact ⟨valid,by rw [List.length_cons]; omega,step.edition.trans edition,step.roles.trans roles,
          step.lord.trans first,by omega⟩
     · contradiction
 

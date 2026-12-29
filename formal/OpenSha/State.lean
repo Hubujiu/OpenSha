@@ -1049,9 +1049,14 @@ structure Frame where
   series? : Option SeriesProof := none
   counterWindow : CounterWindow := .empty
   refund : RefundWindow := {}
+  -- v1 and archived transcripts are frozen at zero. ReplayWire requires
+  -- an explicit edition in every v2 frame, including opening and terminal.
+  ruleEdition? : Option Nat := none
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
 namespace Frame
+
+def ruleEdition (s : Frame) := s.ruleEdition?.getD 0
 
 def clock (s : Frame) : Schedule.Clock :=
   ⟨s.turn, s.owner, if s.turn = 0 then 0 else s.phase+1, s.round, s.anchor,
@@ -1229,8 +1234,13 @@ def Registered (s : Frame) :=
 
 instance (s : Frame) : Decidable s.Registered := by unfold Registered; infer_instance
 
+def EditionOK (s : Frame) : Prop :=
+  s.ruleEdition? = none ∨ (s.ruleEdition? = some 1 ∧ s.people.length = 5)
+
+instance (s : Frame) : Decidable s.EditionOK := by unfold EditionOK; infer_instance
+
 def check (s : Frame) : Bool :=
-  Cards.check 162 s.cards && s.validRoles && s.validResult && s.validBoundary &&
+  decide s.EditionOK && Cards.check 162 s.cards && s.validRoles && s.validResult && s.validBoundary &&
   s.people.all (·.check s.result s.receipts) && decide s.market.Nodup &&
   s.market.all (fun i => s.resolving.contains i) && s.validDraft && s.validDemand && decide s.contextOK && s.windowsOK && decide s.Registered
 
@@ -1244,6 +1254,7 @@ def PromptOK (s : Frame) := BoundaryOK s.phase s.owner s.turn s.people.length s.
 /-- This specification uses lists/permutations and propositions. It does
 not define safety by reference to the return value of the checker. -/
 structure Safe (s : Frame) : Prop where
+  edition : s.EditionOK
   deck : Cards.Conserved 162 s.cards
   roles : s.RolesOK
   outcome : s.ResultOK
@@ -1263,8 +1274,8 @@ theorem check_iff (s : Frame) : s.check = true ↔ s.Safe := by
     validBoundary, decide_eq_true_eq, layout_iff, outcome_correct, boundary_iff,
     List.all_eq_true, Person.check_iff, List.contains_iff, validDraft_iff, validDemand_iff, windowsOK, Windows.validate_iff, and_assoc]
   constructor
-  · rintro ⟨a,b,c,d,e,f,g,h,i,j,k,l⟩; exact ⟨a,b,c,d,e,f,g,h,i,j,k,l⟩
-  · rintro ⟨a,b,c,d,e,f,g,h,i,j,k,l⟩; exact ⟨a,b,c,d,e,f,g,h,i,j,k,l⟩
+  · rintro ⟨v,a,b,c,d,e,f,g,h,i,j,k,l⟩; exact ⟨v,a,b,c,d,e,f,g,h,i,j,k,l⟩
+  · rintro ⟨v,a,b,c,d,e,f,g,h,i,j,k,l⟩; exact ⟨v,a,b,c,d,e,f,g,h,i,j,k,l⟩
 
 theorem responding_to_inner {s : Frame} (ok : s.Safe) (h : s.demand = 3 ∨ s.demand = 4) :
     ∃ w, s.windows.head? = some w ∧ w.seats.head? = some s.actor ∧ w.seats.Nodup ∧

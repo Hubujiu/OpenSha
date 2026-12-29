@@ -1,6 +1,6 @@
 import {sameData} from "./same-data.ts";
 import {counterMatches,counterView} from "./atomic/counter-check.ts";
-import {evidenceVersion,completeEvidence} from "./replay-schema.ts";
+import {replayHeader,completeEvidence} from "./replay-schema.ts";
 import {delayMatches,delayTag,delayView,reuseUse,conversionKind} from "./atomic/delay-check.ts";
 import {seriesView,sequenceMatches} from "./atomic/sequence-check.ts";
 import {loadout} from "./intent.ts";
@@ -27,7 +27,7 @@ import {recordWire} from "./atomic/record-wire.ts";
 import {comparisonWire} from "./atomic/comparison-wire.ts";
 import {skipPhase} from "./atomic/queries.ts";
 import {visible} from "./intent.ts";
-import {ruleIdentity} from "../content/identity-pool.ts";
+import {ruleIdentity,ruleEdition} from "../content/identity-pool.ts";
 import {offerView} from "./atomic/offer-view.ts";
 import {attachedGate,fieldMatches,fieldView} from "./atomic/field-check.ts";
 import {preparationView} from "./atomic/preparation-view.ts";
@@ -206,7 +206,7 @@ export function project(g: Game) {
       extra:g.useRecord?.window.quota??0,boost:g.useRecord?.window.boost??false,
       banned:g.useRecord?.ban.cards??[],...receiptCards(g),
     },
-    evidenceVersion,
+    ...replayHeader(ruleEdition(g.scenario)),
     ...seriesView(g,first),
     ...decisionResult(g),
     atlasRank:g.atlasRank??0,atlasWine:g.turn.atlasWine??0,borrowUse:q?.kind==="borrow",
@@ -615,6 +615,7 @@ function journalLoadouts(s:Frame,t:Frame){
 }
 export function certify(before: Frame, next: Frame, c: Command) {
   requireRule(completeEvidence(before),"missing or unsupported replay evidence");
+  requireRule(before.ruleEdition===next.ruleEdition,"rule edition");
   const tag=before.pilot.tag,target=before.pilot.silenceTarget;
   requireRule(installMatches(before,next,c),"equipment grant lifetime");
   requireRule(restrictionMatches(before,next,c),"deferred comparison and turn restriction");

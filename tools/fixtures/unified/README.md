@@ -39,3 +39,15 @@ rule and label, including `abilityTitles["rule#9"]` in public views. The verifie
 pins this exact rule delta before comparing the original behavior hashes, then
 requires both synchronous and asynchronous old-save replay to equal the live
 current match. The new full-save hash remains pinned separately.
+
+## Combined roster before the edition change
+
+`identity-pool-2-5-save.json` is the complete seed 5 game produced with
+`b86249b5a22306d8c290c60decbc8f43aaabe769`. Its ordered roster was
+郭嘉, 貂蝉, 羊祜, 程昱 and 杨阜. Bots played from their own perspectives.
+The first 借兵 was declined, later 借兵 chose the first target, and the
+first 遗计 offer on a multi-point injury was declined. The old engine
+successfully restored and re-encoded its 109 commands byte for byte.
+`tools/verify-rule-editions.mjs` pins the original bytes and an independent
+digest of every pre-move decision, physical zone, transfer, seat, clock and
+random state. Keep this input even after changing the current rules.

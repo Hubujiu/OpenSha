@@ -3,7 +3,11 @@ import type {Frame} from "./kernel.ts";
 
 // These fields are mandatory even in matches with no installed subscribers.
 // paidEquipment is sparse and only appears while a payment is suspended.
-export const evidenceVersion=1;
+// A v1 transcript has the original semantics and no edition field.
+// A v2 transcript always carries the edition selected by its scenario.
+export function replayHeader(edition:0|1):{evidenceVersion:1|2;ruleEdition?:1}{
+  return edition===1?{evidenceVersion:2,ruleEdition:edition}:{evidenceVersion:1};
+}
 export const requiredEvidence=Object.freeze([
   "damageEvidence","closedDamage","acquisitions","pendingDamage",
   "equipmentTickets","damageChoices","damageRequest","damageSeed",
@@ -18,7 +22,9 @@ export const requiredEvidence=Object.freeze([
 ] as const);
 const obsoleteFields=[...archivedFields.values()],obsoleteTags=new Set(archivedPrompts.values());
 export function completeEvidence(s:Frame){
-  return s.evidenceVersion===evidenceVersion&&!!s.pilot&&typeof s.pilot.tag==="string"&&!obsoleteTags.has(s.pilot.tag)&&
+  const valid=s.evidenceVersion===1?!Object.hasOwn(s,"ruleEdition"):
+    s.evidenceVersion===2&&Object.hasOwn(s,"ruleEdition")&&s.ruleEdition===1&&s.people.length===5;
+  return valid&&!!s.pilot&&typeof s.pilot.tag==="string"&&!obsoleteTags.has(s.pilot.tag)&&
     Array.isArray(s.pilot.returns)&&(!Object.hasOwn(s.pilot,"recovery")||!!s.pilot.recovery&&
       Object.keys(s.pilot.recovery).length===4&&Array.isArray(s.pilot.recovery.possible)&&
       Array.isArray(s.pilot.recovery.required)&&Array.isArray(s.pilot.recovery.played)&&

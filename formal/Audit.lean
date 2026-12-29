@@ -19,6 +19,9 @@ run_cmd do
   logInfo m!"Audited {checked} theorem declarations (including generated lemmas)."
 
 #print axioms OpenSha.Kernel.prefix_safe
+#print axioms OpenSha.Kernel.reject_changed_edition
+#print axioms OpenSha.Kernel.proposals_preserve_edition
+#print axioms OpenSha.Kernel.replay_safe
 #print axioms OpenSha.Contest.templates_checked
 #print axioms OpenSha.Ruleset.Replay.callback_exact
 #print axioms OpenSha.Ruleset.Replay.one_delivery

@@ -15,6 +15,7 @@ export function legacyFrame(frame){
 function archivedFrame(frame){
   assert(completeEvidence(frame),"expected current replay evidence");
   assert(!frame.pilot.recovery&&!actionTicket(frame)&&frame.pilot.giftRefill===undefined,"an active gift requires its authenticated prefix");
+  assert.equal(frame.evidenceVersion,1,"A reviewed game cannot use the archived codec");
   const {pilot}=frame;
   const entries=Object.entries(pilot).map(([name,value])=>{
     if(name==="gatePaid"){

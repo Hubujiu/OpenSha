@@ -15,7 +15,11 @@ export function heroVersion(general:General):string | undefined {
 
 /** The production five-seat layout and reproducible subsets use one factory. */
 export function unifiedIdentity(keys?:readonly string[]):Scenario {
-  const {id,generals,rulePack}=poolDefinition(keys), base=identity(5);
+  return fromPool(poolDefinition(keys));
+}
+
+function fromPool({id,generals,rulePack}:ReturnType<typeof poolDefinition>):Scenario {
+  const base=identity(5);
   return sealScenario({...base,id,identity:{...base.identity!,generals},
     ...(rulePack===undefined?{}:{rulePack})});
 }
@@ -52,7 +56,7 @@ const legacyScenes=new Map(heroCatalog.flatMap(row=>row.identity.counts.map(coun
 
 export function heroScenarioById(id:string, rulePack?:string):Scenario | undefined {
   const pool=poolFromId(id);
-  if(pool)return unifiedIdentity(pool.generals.map(h=>h.versionKey!));
+  if(pool)return fromPool(pool);
   const contract=heroCompositions.find(entry=>entry.scenarioId===id);
   if(contract)return heroPoolIdentity(contract.key);
   const row = legacyScenes.get(id);
