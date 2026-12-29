@@ -25,7 +25,7 @@ const verified=admitCatalog(readFileSync('compiled/catalog.json','utf8'),true);
 assert.deepEqual(verified,productionCatalog);
 const names=new Set(checks.map(c=>c.versionKey));
 const result={games:[],source:plan.source,versions:poolKeys.length,initial:verified.heroes.flatMap(r=>r.skills).length,
-  forged:0,cold:0,commands:0,negative:0,steps:0,activations:[],prices:[]};
+  forged:0,cold:0,commands:0,negative:0,steps:0,activations:[],prices:[],duels:[]};
 const logs=[],negative=[];
 const programs=checks.flatMap(c=>c.compiled.flatMap(s=>s.executables));
 const witnessed=new Set();
@@ -100,7 +100,7 @@ function play(keys,seed,preferCard){
   let match=cold(newMatch(table,seed));
   const trace={initial:project(match.state),moves:[]};
   const seen=new Set(),paid=new Map();
-  let restored=false,pending,repeat;
+  let restored=false,pending,repeat,duel;
   while(match.state.prompt&&trace.moves.length<3000){
     const g=match.state,q=g.prompt,p=g.players[q.actor],turn=g.turn.number;
     checkState(g);
@@ -114,7 +114,9 @@ function play(keys,seed,preferCard){
     const response=passiveChoice(g,p,q);
     const take=pending;
     pending=undefined;
+    let charge,chargedBy=q.actor;
     if(take){
+      assert(!duel);
       assert.equal(q.kind,'pick');
       const options=q.options.flatMap((option,index)=>{
         const step=option.steps.find(x=>x.kind==='challenge'&&x.stage==='target'&&x.id===take.id);
@@ -131,8 +133,38 @@ function play(keys,seed,preferCard){
       const selected=options.find(o=>preferCard===(o.step.card!==undefined))??options[0];
       a=view.actions.find(x=>x.type==='choose'&&x.index===selected.index);
       assert(a);
-      spent.add(selected.step.target);paid.set(id,spent);
-      result.prices.push({seed,turn,revision:g.revision,key:take.key,price:selected.step.price,target:selected.step.target});
+      const {price,target}=selected.step;
+      spent.add(target);paid.set(id,spent);
+      result.prices.push({seed,turn,revision:g.revision,key:take.key,price,target});
+      if(take.compare?.settle==='payment'){
+        duel={plan:take,actor:q.actor,target,turn};
+        assert(!g.turn.flags.includes(take.key));
+      }else charge=take;
+    }else if(duel){
+      // These programs debit their quota after both cards are committed.
+      // No command can withdraw or read the opponent's unsubmitted card.
+      const {plan,actor,target,first}=duel;
+      assert.equal(turn,duel.turn);
+      assert(!g.turn.flags.includes(plan.key));
+      assert.equal(q.actor,first===undefined?actor:target);
+      assert.equal(q.kind,'pick');
+      assert.equal(a.type,'choose');
+      const step=q.options[a.index].steps[0];
+      assert(step.kind==='challenge'&&step.id===plan.id&&step.actor===actor&&step.target===target);
+      assert(p.hand.includes(step.card));
+      if(first===undefined){
+        assert.equal(step.stage,'owner');
+        duel.first=step.card;
+      }else{
+        assert.equal(step.stage,'peer');
+        assert.equal(step.first,first);
+        assert(g.players[actor].hand.includes(first));
+        assert.notEqual(first,step.card);
+        if(!result.duels.some(x=>x.key===plan.key))match=cold(match);
+        charge=plan;chargedBy=actor;
+        result.duels.push({seed,turn,revision:g.revision,key:plan.key,actor,target,cards:[first,step.card]});
+        duel=undefined;
+      }
     }else if(response){
       a=view.actions.find(x=>x.type==='choose'&&x.index===response.index);
       assert(a);
@@ -173,17 +205,24 @@ function play(keys,seed,preferCard){
       }
       if(!restored||pending){match=cold(match);restored=true;}
     }
-    if(take&&g.turn.number===match.state.turn.number&&match.state.turn.phase==='play'&&match.state.result===null){
+    if(charge?.compare?.settle==='payment'){
+      const {actor,target,cards}=result.duels.at(-1);
+      const reveals=match.state.events.filter(e=>e.seq>g.sequence&&e.type==='reveal').slice(0,2);
+      assert.deepEqual(reveals.map(e=>[e.actor,e.card]),[[actor,cards[0]],[target,cards[1]]]);
+      assert(match.state.events.some(e=>e.seq>g.sequence&&e.type==='skill'&&e.actor===actor&&
+        e.origin?.versionKey===charge.versionKey&&e.origin?.skillId===charge.skillId));
+    }
+    if(charge&&g.turn.number===match.state.turn.number&&match.state.turn.phase==='play'&&match.state.result===null){
       const last=result.prices.at(-1);
-      const flag=take.frequency==='play'?take.key:take.key+'-'+last.target;
+      const flag=charge.frequency==='play'?charge.key:charge.key+'-'+last.target;
       assert(match.state.turn.flags.includes(flag));
       result.limits.spent++;
-      if(take.frequency==='play'&&match.state.prompt?.kind==='play'&&match.state.prompt.actor===q.actor){
-        const actions=perspective(match.state,q.actor).actions;
-        assert(!actions.some(x=>x.type==='activate'&&x.name===take.key));
-        const forbidden=command({at:next.revision,actor:next.actor,type:'activate',name:take.key});
+      if(charge.frequency==='play'&&match.state.prompt?.kind==='play'&&match.state.prompt.actor===chargedBy){
+        const actions=perspective(match.state,chargedBy).actions;
+        assert(!actions.some(x=>x.type==='activate'&&x.name===charge.key));
+        const forbidden=command({at:next.revision,actor:next.actor,type:'activate',name:charge.key});
         assert.throws(()=>authorize(next,forbidden),/rejected card or skill/);
-        if(!negative.some(t=>t.label===take.key+'/quota'))repeat=forbidden;
+        if(!negative.some(t=>t.label===charge.key+'/quota'))repeat=forbidden;
         result.limits.playDenied++;
       }
     }
@@ -194,6 +233,7 @@ function play(keys,seed,preferCard){
     }
   }
   checkState(match.state);
+  assert(!duel&&!pending);
   assert(match.state.result,'Unfinished trial');
   match=cold(match);
   logs.push(JSON.stringify(trace));
@@ -224,6 +264,7 @@ for(const c of checks){
   const missing=()=>peers.some(p=>!result.games.some(g=>g.keys.includes(c.versionKey)&&
     g.keys.includes(p.versionKey)&&result.prices.some(x=>x.seed===g.seed&&x.key===p.key)))||
     (peers.some(p=>p.frequency==='target')&&(!result.limits.separateTargets||!result.limits.playDenied))||active.some(p=>!result.activations.some(x=>x.key===p.key)||
+    p.compare?.settle==='payment'&&!result.duels.some(x=>x.key===p.key)||
     p.prices?.some((_,i)=>!result.prices.some(x=>x.key===p.key&&x.price===i)));
   if(!result.games.some(g=>g.keys.includes(c.versionKey)))play(keys,1101+result.games.length,true);
   for(let i=0;i<24&&missing();i++)play(keys,2301+result.games.length,true);
