@@ -528,3 +528,21 @@ test('payment, retained cards and post-damage recovery retain distinct source re
     assert(!mechanismRequirements('获得一张手牌后，可以使用一张牌。').capabilityTags.includes(tag),tag);
   }
 });
+
+test('gold and animal rules keep their own primary skills, references and distinct historical effects',async()=>{
+  const skills=JSON.parse(await readFile(new URL('../../content/skill-materials/skills.json',import.meta.url),'utf8'));
+  const parents=[],variants=[];
+  for(const [page,owner,parent,ref] of [[5368,'曹嵩',5369,5367],[13600,'木鹿大王',13602,13600]]){
+    const rows=skills.filter(s=>s.source.pageId===page);
+    const primary=skills.find(s=>s.source.pageId===parent&&s.version==='经典'&&!s.historical);
+    assert.equal(primary.generalName,owner);
+    assert.deepEqual(rows.map(r=>r.historical??'').sort(),['','测试服原版']);
+    assert(rows.every(r=>r.generalName===owner&&r.ownerLink.reference.pageId===ref));
+    assert.equal(checkLinkedRules(rows,[primary]),2);
+    assert.throws(()=>checkLinkedRules(rows.slice(1),[primary]),/Incomplete/);
+    parents.push(primary);
+    variants.push(rows);
+  }
+  assert.throws(()=>checkLinkedRules(variants[1],[parents[0]]),/primary/);
+  assert.throws(()=>checkLinkedRules(variants[0],[parents[1]]),/primary/);
+});
