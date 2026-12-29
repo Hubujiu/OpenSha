@@ -34,6 +34,7 @@ if(mode==='--trial'){
         cpSync(resolve(dir,key),file);
       }
       for(const key of ['plan.json','compiled','accepted.ndjson','rejected.ndjson',
+        'formal/OpenSha/FieldBook.lean','formal/OpenSha/ProgressBook.lean',
         'formal/OpenSha/ChallengeBook.lean','formal/OpenSha/ActionBook.lean',
         'formal/OpenSha/SkillKinds.lean','formal/OpenSha/QueryBook.lean','formal/OpenSha/EventBook.lean',
         'engine/generated.ts']){

@@ -107,3 +107,21 @@ test('registered history, gift, transfer, rule and offer programs are recompiled
     await assert.rejects(compileIntake([bytes(copy)]),/canonical file/);
   }
 });
+
+test('stage cache excludes concurrent native objects and their transient files',async t=>{
+  const {copyBuildInputs}=await import('./stage.mjs');
+  const {mkdtempSync,mkdirSync,readdirSync,rmSync,writeFileSync}=await import('node:fs');
+  const {tmpdir}=await import('node:os');
+  const {resolve}=await import('node:path');
+  const dir=mkdtempSync(resolve(tmpdir(),'opensha-stage-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const source=resolve(dir,'source'),dest=resolve(dir,'dest');
+  mkdirSync(resolve(source,'OpenSha'),{recursive:true});
+  const keep=['c','c.hash','ilean','ilean.hash','olean','olean.hash','trace'];
+  for(const ext of [...keep,'c.o.export','c.o.export.hash','c.o.export.trace','c.o-203fb09f.export.tmp','olean.tmp']){
+    writeFileSync(resolve(source,'OpenSha','Extension.'+ext),ext);
+  }
+  copyBuildInputs(source,dest);
+  assert.deepEqual(readdirSync(resolve(dest,'OpenSha')).sort(),keep.map(ext=>'Extension.'+ext));
+  for(const ext of keep)assert.equal(readFileSync(resolve(dest,'OpenSha','Extension.'+ext),'utf8'),ext);
+});
