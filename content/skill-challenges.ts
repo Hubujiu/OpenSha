@@ -1,3 +1,4 @@
+import {importChallenges} from "./compiled/identity-imports.ts";
 import type {ChallengeSource} from "../engine/skill-dsl/challenges.ts";
 
 const hand={channel:1,settle:"processing",title:"选择拼点手牌",rankPriority:false} as const;
@@ -22,4 +23,5 @@ export const skillChallenges=[
     ...base,compare:{...hand,channel:2},announce:"compare",
     body:[["win",[["preventFrom","target","throughNextTurn","prevent"]]],
       ["notWin",[["discardRandom","owner","owned"]]]]},
+  ...importChallenges,
 ] as const satisfies readonly ChallengeSource[];

@@ -1,3 +1,4 @@
+import {importProfiles} from "./compiled/identity-imports.ts";
 import type { General } from "../engine/cards.ts";
 
 export type HeroAdmission = Readonly<{
@@ -92,7 +93,8 @@ export const heroCatalog: readonly HeroAdmission[] = [
   {"versionKey":"msgs-12848-classic","general":{"skills":["msgs-12848-classic/sk-12853","msgs-12848-classic/sk-12854"],"name":"牵招","hp":4,"gender":"男","faction":"魏","versionKey":"msgs-12848-classic","revision":31846},"identity":{"counts":[5],"legacyIdTemplate":"identity-pilot-1-{count}-msgs-12848-classic","customRules":false,"forbiddenQueries":[],"maxQualified":1}},
   {"versionKey":"msgs-1556-classic","general":{"skills":["msgs-1556-classic/sk-4778","msgs-1556-classic/sk-4780"],"name":"界马岱","hp":4,"gender":"男","faction":"蜀","versionKey":"msgs-1556-classic","revision":35820},"identity":{"counts":[5],"legacyIdTemplate":"identity-pilot-1-{count}-msgs-1556-classic","customRules":false,"forbiddenQueries":[],"maxQualified":1}},
   {"versionKey":"msgs-2224-classic","general":{"skills":["msgs-2224-classic/sk-2227"],"name":"乐进","hp":4,"gender":"男","faction":"魏","versionKey":"msgs-2224-classic","revision":41444},"identity":{"counts":[5],"legacyIdTemplate":"identity-pilot-1-{count}-msgs-2224-classic","customRules":false,"forbiddenQueries":[],"maxQualified":1}},
-  {"versionKey":"msgs-3120-classic","general":{"skills":["msgs-3120-classic/sk-3121","msgs-3120-classic/sk-3122"],"name":"毌丘俭","hp":4,"gender":"男","faction":"魏","versionKey":"msgs-3120-classic","revision":26745},"identity":{"counts":[5],"legacyIdTemplate":"identity-pilot-1-{count}-msgs-3120-classic","customRules":false,"forbiddenQueries":[],"maxQualified":1}}
+  {"versionKey":"msgs-3120-classic","general":{"skills":["msgs-3120-classic/sk-3121","msgs-3120-classic/sk-3122"],"name":"毌丘俭","hp":4,"gender":"男","faction":"魏","versionKey":"msgs-3120-classic","revision":26745},"identity":{"counts":[5],"legacyIdTemplate":"identity-pilot-1-{count}-msgs-3120-classic","customRules":false,"forbiddenQueries":[],"maxQualified":1}},
+  ...importProfiles,
 ];
 for (const row of heroCatalog) {
   Object.freeze(row.general.skills);

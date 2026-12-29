@@ -1,3 +1,4 @@
+import {importLibrary} from '../content/compiled/identity-imports.ts';
 import {installedSources} from './skill-materials/versions.mjs';
 import {retainedSkills} from '../content/skill-kinds.ts';
 import assert from 'node:assert/strict';
@@ -152,7 +153,7 @@ export function renderSources(rows){
     'export const skillReferences=[\n'+rows.map(r=>'  '+JSON.stringify(r)+',').join('\n')+'\n] as const;\n';
 }
 
-export const standardLibraries=[builtinSkillLibrary,wuSkillLibrary];
+export const standardLibraries=[builtinSkillLibrary,wuSkillLibrary,...importLibrary.map(h=>({version:2,heroes:[h]}))];
 export const standardPrograms=Object.values(installed).flat();
 export function buildRoster({heroes=heroCatalog,order=historicalPilotOrder,libraries=standardLibraries,
   programs=standardPrograms,snapshot=sourceSnapshot(),kinds=retainedSkills}={}){

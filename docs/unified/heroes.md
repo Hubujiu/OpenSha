@@ -393,3 +393,40 @@ games, 2,430 moves, 70 cold restores, 23 精策 executions and 46 据守 executi
 The source and coverage digest is refreshed after the base-rule migration.
 These are finite runtime regression results. They do not establish universal
 skill correctness, arbitrary composition, or a complete runtime refinement proof.
+
+## Trial admission from reviewed materials
+
+Run `node tools/identity-intake/index.mjs --check` to rebuild the eligible
+groups. The default includes every reviewed complete group. To test an explicit
+selection, export one canonical file per group and pass repeated `--input`
+options. For example, from the checkout root run
+
+```sh
+node tools/skill-materials/programs.mjs --emit msgs-1058-classic > candidate.json
+node tools/identity-intake/index.mjs --trial --input candidate.json --output trial-results
+```
+
+Use a new output directory. Omit `--output` for an ephemeral verification.
+The compiler reconstructs each reviewed record independently, including its
+exact owner, mode, revisions, skill order, evidence, prices and program data.
+It rejects single skills, duplicate groups, partial owners and changed records
+even if their supplied digests agree. Existing groups must reproduce their
+installed executables. A missing or ambiguous rule stops admission.
+
+The trial builds an isolated copy of the same content, engine and Lean sources
+with just the generated additions. It builds the Lean books and TypeScript
+export, recompiles the complete catalog and requires a byte-for-byte second
+compilation. A fresh process admits the catalog, checks the actual draft,
+plays five-seat games, checks every offered command and restores cold saves.
+Lean replays each completed game and checks altered commands at named
+revisions. The trial directory contains the generated sources, compiled
+catalog, receipts, traces and verification report. It cannot authorize
+a profile in the running game.
+
+The checked examples include a v2 rule, a v3 action and the uninstalled
+classic 典韦. The combined trial seats both editions of 典韦 together,
+pays both prices, tests the per-phase quota against the per-target quota,
+and swaps the two skill keys in negative controls. The base game continues
+to use its original 79 profiles. Admission here is evidence for the exact
+reviewed build and the exercised traces only. It does not establish that
+the rules on unreviewed pages have been interpreted correctly.

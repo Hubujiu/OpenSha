@@ -1,3 +1,4 @@
+import {importActions} from "./compiled/identity-imports.ts";
 import type {ActionProgram} from "../engine/skill-dsl/actions.ts";
 
 const none={from:"hand",min:0,max:0,pay:"none"} as const;
@@ -31,4 +32,5 @@ export const skillActions=[
   {id:200008,versionKey:"equipment",key:"木牛流马",timing:"play",order:"equipment",once:true,
     minHand:0,cards:{from:"hand",min:1,max:1,pay:"store"},targets:{...one,other:false,freeTreasure:true},
     body:[],ai:{...defaultAI,need:"storage"}},
+  ...importActions,
 ] as const satisfies readonly ActionProgram[];

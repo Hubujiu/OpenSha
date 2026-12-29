@@ -21,7 +21,7 @@ assert.deepEqual(plan(["README.md"]),[]);
 assert.deepEqual(plan(["docs/consolidation/branches.json"]),["code"]);
 assert.deepEqual(plan(["docs/consolidation/remote-refs-at-start.json"]),["code"]);
 assert.deepEqual(plan(["docs/consolidation/branches.csv"]),["code"]);
-const cliTests=["replay-summary","voice-sheet","device-report"].map(name=>"tools/"+name+"/index.test.mjs").concat(
+const cliTests=["identity-intake","replay-summary","voice-sheet","device-report"].map(name=>"tools/"+name+"/index.test.mjs").concat(
   "tools/branch-consolidation/index.test.mjs",
   "tools/hero-production-handoff/index.test.mjs",
   "tools/hero-production-handoff/discover.test.mjs",
@@ -40,6 +40,9 @@ const artTests=["tools/art/margins/index.test.mjs","tools/art/atlas/index.test.m
 for(const file of cliTests)assert.deepEqual(plan([file]),["code"]);
 for(const file of artTests)assert.deepEqual(plan([file]),["art"]);
 assert.ok(plan(["engine/game.ts"]).includes("proof"));
+for(const file of ["compile-roster","compile-skills","skill-materials/programs","identity-intake/index",
+  "identity-intake/compile","identity-intake/stage","identity-intake/play"])
+  assert.deepEqual(plan(["tools/"+file+".mjs"]),["proof","code"]);
 assert.deepEqual(plan(["ui/board.tsx"]),["code"]);
 assert.deepEqual(plan(["art/voice/voice1.wav"]),["code"]);
 
@@ -182,6 +185,14 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     assert.equal(pairs.heroPairs,79*78/2);
     run(node,["tools/verify-unified-dsl.mjs"],"unified-contracts");
     run(node,["tools/verify-unified-tla.mjs"],"unified-scheduler");
+    const trial=run(node,["tools/identity-intake/index.mjs","--trial"],"identity-intake");
+    const intake=JSON.parse(trial.match(/^IDENTITY_INTAKE (.+)$/m)[1]);
+    assert.equal(intake.scope,"isolated-identity-build");
+    assert.equal(intake.baseline,79);
+    assert.ok(intake.additions.includes("msgs-1058-classic")&&intake.reviewed.length>=3);
+    assert.ok(intake.lean.games>0&&intake.lean.steps===intake.steps&&intake.lean.rejected>=4);
+    assert.ok(intake.cold>=3*intake.lean.games&&intake.commands>=intake.steps&&intake.forged>=19);
+    for(const k of ["spent","playDenied","separateTargets","foreignTitles"])assert.ok(intake.limits[k]>0,k);
   }
   if(suite==="art"){
     run(node,["--test",...artTests],"art-tests");

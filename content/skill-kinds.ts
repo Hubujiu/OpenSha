@@ -1,3 +1,4 @@
+import {importKinds} from "./compiled/identity-imports.ts";
 // Independently reviewed printed kinds for the installed identity pool.
 // Each entry cites the skill page and the revision declaring its kind.
 export const retainedSkills=[
@@ -25,4 +26,5 @@ export const retainedSkills=[
   ["msgs-3664-classic/sk-3667",3667,31298,"锁定技"],
   ["msgs-1556-classic/sk-4778",4778,22031,"锁定技"],
   ["msgs-13237-classic/sk-13241",13241,40718,"锁定技"],
+  ...importKinds,
 ] as const satisfies readonly (readonly [string,number,number,"锁定技"|"觉醒技"])[];

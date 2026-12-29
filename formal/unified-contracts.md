@@ -676,3 +676,16 @@ refinement is for the recorded status projection. It assumes the caller
 supplies a faithful window and does not certify arbitrary host state.
 `node tools/verify-atomic-commands.mjs` exercises both the runtime and Lean
 with valid, expired and altered traces.
+
+### Checking a changed roster
+
+`node tools/identity-intake/index.mjs --trial` regenerates `RosterData.lean`
+and the referenced action, challenge and skill-kind books in a temporary
+build. It imports these through `OpenSha` and regenerates the runtime export
+before opening any games. Positive checks count complete traces and
+submitted commands. For negative controls the full wire format must decode.
+The normal identity validator must fail at the expected revision. The
+runtime also checks the specific reason for each disallowed activation.
+The roster proof and the replay checks do not justify accepting new natural
+language or arbitrary caller-supplied programs. See
+[trial admission](../docs/unified/heroes.md#trial-admission-from-reviewed-materials).

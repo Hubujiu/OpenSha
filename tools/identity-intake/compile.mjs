@@ -1,0 +1,117 @@
+import assert from 'node:assert/strict';
+import {candidatePlan,digest,replayCandidate} from '../skill-materials/programs.mjs';
+import {buildRoster,standardLibraries,standardPrograms} from '../compile-roster.mjs';
+import {heroCatalog} from '../../content/hero-catalog.ts';
+import {retainedSkills} from '../../content/skill-kinds.ts';
+import {productionCatalog} from '../../engine/skill-dsl/catalog.ts';
+import {compileActions} from '../../engine/skill-dsl/actions.ts';
+import {compileChallenges} from '../../engine/skill-dsl/challenges.ts';
+import {compileSkillLibrary} from '../../engine/skill-dsl/library.ts';
+
+function empty(){
+  return {importProfiles:[],importActions:[],importChallenges:[],importLibrary:[],importKinds:[]};
+}
+
+function source(data){
+  const lines=['// Generated for a reviewed identity build by tools/identity-intake/index.mjs.'];
+  for(const [k,v] of Object.entries(data))lines.push('export const '+k+'='+JSON.stringify(v)+' as const;');
+  return lines.join('\n')+'\n';
+}
+
+export const noImports=source(empty());
+
+function collect(record,add){
+  const {hero,evidence,mode}=record.input,{versionKey,profile,skills}=hero;
+  assert.equal(mode,'经典');
+  assert.equal(evidence.length,skills.length);
+  assert.deepEqual(profile.skills,skills.map(s=>s.key));
+  const revision=evidence[0].material.generalRevision;
+  const existing=productionCatalog.heroes.find(h=>h.versionKey===versionKey);
+  const compiled=[],library=[];
+  for(const [i,s] of skills.entries()){
+    const {material:r}=evidence[i];
+    assert.equal(r.mode,mode);
+    assert.equal(r.versionKey,versionKey);
+    assert.equal(r.generalRevision,revision);
+    assert.equal(s.source.revision,revision);
+    assert(!r.derived&&r.ruleFingerprint&&r.materialId);
+    if(existing){
+      const ref=existing.skills[i].reference;
+      assert.deepEqual([ref.material,ref.mode,ref.generalRevision,ref.skillRevision,ref.ruleFingerprint,ref.types],
+        [r.materialId,r.mode,r.generalRevision,r.skillRevision,r.ruleFingerprint,r.types],'Reference drift');
+    }else{
+      assert.equal(profile.versionKey,versionKey,'New versions require qualified identities');
+      assert.equal(s.key,versionKey+'/'+r.skillId,'Unqualified imported slot');
+      const kind=r.types.find(k=>k==='锁定技'||k==='觉醒技');
+      if(kind)add.importKinds.push([s.key,r.skillPageId,r.skillRevision,kind]);
+    }
+    const executables=[];
+    for(const {kind,data} of s.programs){
+      assert.equal(data.versionKey,versionKey);
+      if(kind==='library'){
+        assert.equal(data.skills.length,1);
+        assert.equal(data.skills[0].key,s.key);
+        const out=compileSkillLibrary(JSON.stringify({version:2,heroes:[data]}));
+        if(!existing){
+          for(const rule of out.pack.rules)assert.equal(rule.bindTo?.skill?.name,s.key,'Imported library must bind the slot');
+          library.push(data.skills[0]);
+        }
+        executables.push(...out.pack.rules);
+      }else if(kind==='action'||kind==='challenge'){
+        assert.equal(data.key,s.key);
+        const [out]=(kind==='action'?compileActions:compileChallenges)([data]);
+        assert(out.order!=='equipment','Foreign activation');
+        if(!existing)(kind==='action'?add.importActions:add.importChallenges).push(data);
+        executables.push(out);
+      }else throw Error('Unsupported material program '+kind);
+    }
+    assert(executables.length>0);
+    if(existing)assert.deepEqual(existing.skills[i].programs.map(p=>p.executable),executables);
+    compiled.push({key:s.key,executables});
+  }
+  if(!existing){
+    const identity={counts:[],legacyIdTemplate:'',customRules:false,forbiddenQueries:[],maxQualified:0};
+    if(library.length){
+      const body={versionKey,runtimeName:profile.name,skills:library};
+      const {pack}=compileSkillLibrary(JSON.stringify({version:2,heroes:[body]}));
+      identity.rulePack=JSON.stringify(pack);
+      add.importLibrary.push(body);
+    }
+    add.importProfiles.push({versionKey,general:{...profile,revision},identity});
+  }
+  return {versionKey,installed:!!existing,revision,profile,mode,evidence,compiled,
+    sourceDigest:record.input.sourceDigest,heroDigest:record.input.heroDigest};
+}
+
+// Read canonical records only after independently reconstructing the reviewed
+// groups. Neither an external plan nor any checksum supplied by a caller
+// constitutes authority to install code or to select the declared owners.
+export async function compileIntake(inputs){
+  const plan=await candidatePlan();
+  const files=inputs??plan.heroes.map(group=>JSON.stringify(group)+'\n');
+  assert(Array.isArray(files)&&files.length>0&&files.length<=plan.heroes.length,'Expected complete hero candidates');
+  const add=empty(),selected=new Set();
+  const checks=files.map(bytes=>{
+    assert(typeof bytes==='string'&&bytes.length<=2000000,'Invalid candidate');
+    assert.equal(replayCandidate(plan,bytes).verified,'--emit','A complete reviewed hero is required');
+    const record=JSON.parse(bytes),key=record.input.hero.versionKey;
+    assert(!selected.has(key),'Duplicate candidate '+key);
+    selected.add(key);
+    return collect(record,add);
+  });
+  const additions=add.importProfiles.map(h=>h.versionKey);
+  const heroes=[...heroCatalog,...add.importProfiles];
+  const extraPrograms=[...add.importActions.length?compileActions(add.importActions):[],
+    ...add.importChallenges.length?compileChallenges(add.importChallenges):[]];
+  const programs=[...standardPrograms,...extraPrograms];
+  const libraries=[...standardLibraries,...add.importLibrary.map(h=>({version:2,heroes:[h]}))];
+  const result=buildRoster({heroes,libraries,programs,kinds:[...retainedSkills,...add.importKinds]});
+  const keys=new Map(result.links);
+  for(const h of checks)for(const s of h.compiled){
+    const name=s.key.includes('/sk-')?s.key:h.versionKey+'/'+s.key;
+    assert.deepEqual(keys.get(name).rules,s.executables.map(x=>x.id));
+  }
+  const artifacts={...result.artifacts,'content/compiled/identity-imports.ts':source(add)};
+  return {schema:1,scope:'isolated-identity-build',source:digest(checks),
+    baseline:heroCatalog.map(h=>h.versionKey),checks,additions,artifacts};
+}

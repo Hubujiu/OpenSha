@@ -16,7 +16,7 @@ node --test tools/ability-inventory/index.test.mjs
 
 | 项目 | 数量 |
 | --- | ---: |
-| 运行时/内容源文件 | 284 |
+| 运行时/内容源文件 | 289 |
 | Effect kind | 149 |
 | Effect 结构形态（按 kind 分组后） | 312 |
 | 统一原子目录 | 296 |
@@ -45,8 +45,8 @@ node --test tools/ability-inventory/index.test.mjs
 | --- | ---: | ---: | ---: |
 | mask | 33 | 49 | engine/abilities/masks.ts#L83, engine/abilities/masks.ts#L135 |
 | loan | 76 | 112 | engine/abilities/loadout.ts#L63 |
-| partner | 25 | 40 | engine/contest/opening.ts#L125 |
-| talent | 1 | 14 | engine/contest/events.ts#L308 |
+| partner | 25 | 40 | engine/contest/opening.ts#L126 |
+| talent | 1 | 14 | engine/contest/events.ts#L309 |
 
 每个来源的可授予键、调用来源检查的位置、实际赋值或公开位置逐项保存在 JSON。保留所有动态位置，来源域的并集不授予跨武将借用权。
 
@@ -381,7 +381,7 @@ node --test tools/ability-inventory/index.test.mjs
 | 黄月英 (msgs-367-classic) | 奇才 | dsl | 0 / 0 / 0 |
 | 孙权 (msgs-2122-classic) | 制衡 | dsl | 5 / 11 / 7 |
 | 孙权 (msgs-2122-classic) | 救援 | dsl | 0 / 0 / 0 |
-| 甘宁 (msgs-1016-classic) | 奇袭 | dsl | 3 / 5 / 5 |
+| 甘宁 (msgs-1016-classic) | 奇袭 | dsl | 3 / 5 / 4 |
 | 吕蒙 (msgs-1932-classic) | 克己 | dsl | 0 / 0 / 0 |
 | 黄盖 (msgs-1536-classic) | 苦肉 | dsl | 2 / 0 / 0 |
 | 周瑜 (msgs-1416-classic) | 英姿 | dsl | 1 / 0 / 0 |
@@ -545,7 +545,7 @@ node --test tools/ability-inventory/index.test.mjs
 | discard | engine/model.ts | 33 | 1 | engine/effects.ts#L270 |
 | distress | engine/model.ts | 3 | 3 | engine/effects.ts#L109 |
 | distribute | engine/atomic/events.ts | 1 | 1 | engine/effects.ts#L228 |
-| donate | engine/atomic/gifts.ts | 2 | 3 | engine/effects.ts#L151 |
+| donate | engine/atomic/gifts.ts | 2 | 2 | engine/effects.ts#L151 |
 | draw | engine/model.ts | 116 | 3 | engine/effects.ts#L278 |
 | drawExchange | engine/atomic/sets.ts | 1 | 2 | engine/effects.ts#L217 |
 | duel | engine/model.ts | 6 | 1 | engine/effects.ts#L253 |

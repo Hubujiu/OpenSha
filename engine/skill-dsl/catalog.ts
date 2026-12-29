@@ -1,3 +1,4 @@
+import {importLibrary} from "../../content/compiled/identity-imports.ts";
 import {skillReferences} from "../../content/compiled/skill-references.ts";
 import {skillRefunds} from "../../content/skill-refunds.ts";
 import {compileRefunds,refundOperations} from "./refunds.ts";
@@ -167,7 +168,7 @@ function sourceFor(row:HeroSkillBinding,skill:SkillBinding):SourceSkill {
   const programs:SourceProgram[]=[];
   const formats=skill.dslRuleSchemas;
   if(formats.includes(2)){
-    const hero=[...builtinSkillLibrary.heroes,...wuSkillLibrary.heroes].find(h=>h.versionKey===versionKey);
+    const hero=[...builtinSkillLibrary.heroes,...wuSkillLibrary.heroes,...importLibrary].find(h=>h.versionKey===versionKey);
     const data=hero?.skills.find(s=>s.key===key);
     if(!hero||!data)invalid("missing library skill");
     programs.push({kind:"library",data:{...hero,skills:[data]}});
