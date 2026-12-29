@@ -393,3 +393,34 @@ test('target exclusions and payment-dependent redirection are local to their rev
     assert.throws(()=>emit(skill.evidence.material.versionKey),/No complete/);
   }
 });
+
+test('the second injury receiver offers one draw even without claimable cards',async()=>{
+  const {enabled}=await import('../../engine/atomic/events.ts');
+  const original=emit('msgs-458-classic'),changed=emit('msgs-467-classic');
+  const [[claim],[recruit]]=changed.compiled;
+  assert.deepEqual(changed.input.evidence.map(e=>[e.material.generalRevision,e.material.skillPageId,
+    e.material.skillRevision]),[[35234,3503,30707],[35234,3504,30694]]);
+  assert.equal(claim.id,303503);
+  assert.equal(claim.point,'injured');
+  assert.equal(claim.repeat,undefined);
+  assert.deepEqual(claim.body[0][5],[['announce','base'],['claim','availableCosts'],['draw','owner',1,0]]);
+  assert.deepEqual(claim.body[0][6],[]);
+  for(const sourceAlive of [true,false])for(const count of [0,1,2]){
+    assert(enabled(claim,sourceAlive,count));
+    assert.equal(enabled(original.compiled[0][0],sourceAlive,count),count>0);
+  }
+  assert.notEqual(recruit.key,original.compiled[1][0].key);
+  assert.deepEqual(recruit.conditions,original.compiled[1][0].conditions);
+  assert.equal(recruit.value,'魏');
+  for(const change of [
+    s=>s[0].programs[0].data.when.push('processingCosts'),
+    s=>s[0].programs[0].data.repeat='point',
+    s=>s[0].programs[0].data.body[0][5].pop(),
+    s=>s[1]=original.input.hero.skills[1],
+  ]){
+    const copy=structuredClone(changed);
+    change(copy.input.hero.skills);
+    copy.input.heroDigest=digest(copy.input.hero);
+    assert.throws(()=>replayCandidate(plan,bytes(copy)),/canonical/);
+  }
+});

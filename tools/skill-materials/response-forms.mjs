@@ -15,6 +15,8 @@ function event(form,base,title){
   if(form==='tradeDrawForDamage')return {...base,point:'replaceDraw',when:[],
     body:choose(['button','发动{skill}',-1],[announce,['turnBonus',['slash','duel'],1],
       ['draw','owner','normal',-1]],normal)};
+  if(form==='claimAvailableThenDraw')return {...base,...printed,point:'injured',when:[],
+    body:choose(['button','获得伤害牌并摸牌',1],[announce,['claim','availableCosts'],['draw','owner',1,0]])};
   if(form==='claimDamageCard')return {...base,point:'injured',when:['processingCosts'],
     body:choose(['button','获得{costs}',1],[announce,['claim','costs']])};
   if(form==='livingDeckOrder')return {...base,point:'prepare',when:[],

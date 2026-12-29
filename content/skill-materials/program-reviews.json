@@ -157,6 +157,10 @@
     {
       "ruleFingerprint": "c7ad22b249609c6023a6002c1efe6c940cd8c070193646773c912b343ce68558",
       "form": "drawThenFlip"
+    },
+    {
+      "ruleFingerprint": "fb41f605034622a922e9dd571ecc2cbf06b44b4156b74542f76fbcf278ce353a",
+      "form": "claimAvailableThenDraw"
     }
   ],
   "reviewed": [
@@ -1175,6 +1179,25 @@
         304278
       ],
       "programDigest": "a6c7925dd8e640a0223cf86a5e254048b0e16e5b00c7d260dfaa09f653fcbb04"
+    },
+    {
+      "versionKey": "msgs-467-classic",
+      "name": "界曹操",
+      "owner": 467,
+      "revision": 35234,
+      "hp": 4,
+      "gender": "男",
+      "faction": "魏",
+      "skill": 3503,
+      "skillRevision": 30707,
+      "profileSha256": "2e34ae540e88ea5b12f0ce0e63dc985cadc9545adf2f23f1a6393f16b8624ac2",
+      "skillSha256": "e56310fafd82620f3f804e02299993fb180300f9b46518fc2cd477ceefa86014",
+      "sourceDigest": "6c1e45da99de2706354aa667026930661ff5cffa35eb3141ad4fc024a0b9fea0",
+      "identity": "versioned",
+      "ruleIds": [
+        303503
+      ],
+      "programDigest": "d5bf6d1cd7fd44ec9251b1541ee3796b32fdc7065babc7f96fbe755fbd8136db"
     }
   ],
   "limitations": [
