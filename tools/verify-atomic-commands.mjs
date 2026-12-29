@@ -11,15 +11,20 @@ import {readPack} from "../engine/ruleset/pack.ts";
 import {atom} from "../engine/atomic/commands.ts";
 import {checkState} from "../engine/invariants.ts";
 import {locations} from "../engine/ledger.ts";
+import {settle} from "../engine/zones.ts";
 import {hand,table,trash} from "../engine/movement.ts";
 import {perspective} from "../engine/view.ts";
 import {chooseBotAction} from "../engine/bot.ts";
 import {cost,payment} from "../engine/abilities/payment.ts";
 import {authorizeAtom,permitted} from "../engine/atomic/access.ts";
+import {enterProcessing,payReservedUse,reserveUse} from "../engine/atomic/materials.ts";
+import {reservePrograms} from "../engine/skill-dsl/installed.ts";
+import {thirdAt} from "../tests/h3-third.ts";
 import {claimProcessing,discardOwned,recoverDiscard} from "../engine/atomic/apply.ts";
 
 const checks=[],cases=new Map();
 const stats={commit:0,expired:0,invalid:0,transfers:0,decisions:0,gift:0,take:0,blind:0,blocked:0,
+  materialOrders:0,materialPaid:0,materialRejected:0,materialMoves:0,materialMatches:0,
   statusTraces:0,statusApplied:0,statusRejected:0,counterexamples:0};
 const zones=g=>Array.from(locations(g));
 const request=(op,seat,card=0)=>({op,seat,card});
@@ -230,6 +235,99 @@ for(const seed of [0,1,42,324,4294967295]){
   }
 }
 
+// The oracle sees only the original ownership ledger and the ordered
+// request. Collateral cards, their order and notices come from execution.
+function observeMaterial(g,mode,owner,cards,label,target=owner){
+  const wallet={board:board(g),cargo:g.players.map(p=>p.storage.slice()),fields:g.players.map(p=>p.fields?.slice()??[])};
+  const order={mode,owner,target,cards:cards.slice()},input={domain:"material",wallet,order};
+  const start=g.transfers.length,mark=g.resolving.length,before=JSON.stringify(g);
+  let paid=true;
+  try{
+    switch(mode){
+      case "play":payReservedUse(g,reserveUse(g,owner,cards));break;
+      case "response":enterProcessing(g,owner,"response",cards);break;
+      case "commitHand":enterProcessing(g,owner,"commitHand",cards[0]);break;
+      case "compareRanks":enterProcessing(g,owner,"compareRanks",cards[0],target,cards[1]);break;
+      default:throw Error("Unknown material mode");
+    }
+  }catch(error){
+    assert.match(error.message,/^(Invalid (atomic authority|material (source|set)|comparison price)|Stale material set)/,label);
+    assert.equal(JSON.stringify(g),before,label+" mutated after rejection");
+    paid=false;
+  }
+  const observed={paid,moves:g.transfers.slice(start),processing:g.resolving.slice(mark),zones:zones(g)};
+  assert.deepEqual(observed.processing,paid?cards:[],label);
+  stats.materialOrders++;
+  stats[paid?"materialPaid":"materialRejected"]++;
+  stats.materialMoves+=observed.moves.length;
+  if(label.startsWith("material/match/"))stats.materialMatches++;
+  const row={label,input,observed};
+  checks.push(row);
+  cases.set(label,row);
+}
+
+for(const size of [1,2,4]){
+  const g=createGame(stock,324),p=g.players[2];
+  const treasure=fromDeck(g,e=>e.kind==="equipment"&&e.slot==="treasure");
+  const weapon=fromDeck(g,e=>e.kind==="equipment"&&e.slot==="weapon");
+  const delay=fromDeck(g,e=>e.kind==="delay");
+  Object.assign(p.equipment,{treasure,weapon});
+  p.storage=Array.from({length:size},()=>fromDeck(g));
+  p.delays=[{source:2,card:delay}];
+  const one=fromDeck(g),two=fromDeck(g),foreign=fromDeck(g),spent=fromDeck(g),pending=fromDeck(g);
+  p.hand.push(one,two);
+  g.players[1].hand.push(foreign);
+  g.discardPile.push(spent);
+  g.resolving.push(pending);
+  seatStatus(g,3,"dead");
+  checkState(g);
+  function probe(mode,tag,cards,target=2,owner=2){
+    const trial=clone(g);
+    observeMaterial(trial,mode,owner,cards,"material/"+mode+"/"+tag+"/"+size,target);
+    checkState(trial);
+  }
+  for(const mode of ["play","response"]){
+    for(const [tag,cards] of Object.entries({
+      virtual:[],hand:[two,one],gear:[one,weapon],stored:[p.storage[0]],treasure:[treasure],
+      prior:[one,p.storage[0],treasure],late:[one,treasure,p.storage[0]],duplicate:[one,two,one],
+      foreign:[one,foreign],delay:[delay],discard:[one,spent],resolving:[pending],
+      missing:[g.scenario.cards.length],
+    }))probe(mode,tag,cards);
+    probe(mode,"dead",[one],3,3);
+    probe(mode,"badSeat",[],5,5);
+  }
+  for(const [tag,id] of Object.entries({one,weapon,treasure,cargo:p.storage[0],foreign,spent}))
+    probe("commitHand",tag,[id]);
+  probe("compareRanks","valid",[one,foreign],1);
+  probe("compareRanks","self",[one,two]);
+  probe("compareRanks","missing",[one,spent],1);
+  probe("compareRanks","sameCard",[one,one],1);
+  probe("compareRanks","wrongOwner",[one,foreign],0);
+  probe("compareRanks","gear",[weapon,foreign],1);
+  seatStatus(g,2,"dying");
+  probe("response","dying",[one]);
+}
+{
+  const g=createGame(lab,324),id=fromDeck(g);
+  g.players[2].fields=[id];
+  checkState(g);
+  observeMaterial(g,"response",2,[id],"material/field");
+  settle(g,id);
+  checkState(g);
+}
+{
+  // Use an actual accepted public escrow. Its physical zone number is
+  // identical to a field, but the holder has no authority to spend it.
+  const version=reservePrograms.find(a=>a.trigger==="playStart").versionKey;
+  const g=clone(thirdAt(version,1,10).state);
+  const {holder,cards}=g.reserveStock;
+  checkState(g);
+  assert.ok(cards.length);
+  observeMaterial(g,"response",holder,[cards[0]],"material/escrow");
+  assert.equal(cases.get("material/escrow").observed.paid,false);
+  checkState(g);
+}
+
 const flags=p=>({linked:p.linked,faceDown:p.faceDown,shield:p.shield});
 
 function observeStatus(g,seat,commands,label){
@@ -320,6 +418,11 @@ for(const seed of [14,324,475]){
         observeTransfer(clone(state),["gift",who,other,[card]],"gift/match/"+seed+"/"+i);
         observeTransfer(clone(state),["take",other,who,null,true],"take/match/"+seed+"/"+i);
       }
+      if(i%3===0){
+        observeMaterial(clone(state),"play",who,[card],"material/match/"+seed+"/play/"+i);
+        if(state.players[other].hand.length)observeMaterial(clone(state),"compareRanks",who,
+          [card,state.players[other].hand[0]],"material/match/"+seed+"/compare/"+i,other);
+      }
       if(i%3===0)observeStatus(clone(state),who,[
         ["release","thunder"],["faceUp"],["turnTarget",other],
         ["shield",1],["absorb",1],["absorb",2],["restoreStatus"],
@@ -332,7 +435,7 @@ for(const seed of [14,324,475]){
 assert.ok(stats.decisions>0);
 for(const seed of [14,324,475])assert.ok([...cases.values()].some(({label,observed})=>
   label.startsWith("status/match/"+seed+"/")&&observed.edits.length>0));
-for(const family of ["take","gift"])for(const seed of [14,324,475])
+for(const family of ["take","gift","material"])for(const seed of [14,324,475])
   assert.ok([...cases.values()].some(({label,observed})=>
     label.startsWith(family+"/match/"+seed+"/")&&observed.moves.length>0));
 assert.ok([...cases.values()].some(row=>row.label.startsWith("match/")&&row.observed.moves.some(m=>m.src===table)));
@@ -378,6 +481,15 @@ corruptProjection("obtain/dead/324","moves",({board})=>board.life[1]="alive");
 corruptProjection("obtain/hidden/324","verdict",({pick})=>pick.card=null);
 
 
+corruptProjection("material/play/treasure/4","moves",({wallet})=>wallet.cargo[2].reverse());
+corruptProjection("material/play/prior/2","paid",({order})=>order.cards.reverse());
+corruptProjection("material/response/hand/2","processing",({order})=>order.cards.reverse());
+corruptProjection("material/play/gear/1","paid",({order})=>order.cards[1]=order.cards[0]);
+corruptProjection("material/response/dying/1","paid",({wallet})=>wallet.board.life[2]="dead");
+corruptProjection("material/compareRanks/valid/1","paid",({order})=>order.target=0);
+corruptProjection("material/field","paid",({wallet})=>wallet.fields[2]=[]);
+corruptProjection("material/escrow","paid",({wallet,order})=>wallet.fields[order.owner]=order.cards);
+
 const activeStatus="status/alive/1-1-1";
 corruptProjection(activeStatus,"events",({initial})=>initial.linked=false);
 corruptProjection(activeStatus,"edits",({steps})=>steps.find(r=>r.action==="overlapCost").action="turnOver");
@@ -398,7 +510,7 @@ function lake(args,input){
   assert.equal(result.status,0,(result.stderr??"")+(result.stdout??"").slice(0,4000));
   return result.stdout;
 }
-lake(["build","OpenSha.AtomicTransfers","OpenSha.AtomicStatus"]);
+lake(["build","OpenSha.AtomicTransfers","OpenSha.AtomicStatus","OpenSha.AtomicMaterials"]);
 const output=lake(["env","lean","-DautoImplicit=false","-DwarningAsError=true","--run","AtomicCommandChecks.lean"],
   checks.map(row=>JSON.stringify(row.input)).join("\n")+"\n");
 const answers=output.trim().split(/\r?\n/).map(line=>JSON.parse(line));

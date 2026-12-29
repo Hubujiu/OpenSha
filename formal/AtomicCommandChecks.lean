@@ -1,4 +1,5 @@
 import OpenSha.AtomicTransfers
+import OpenSha.AtomicMaterials
 import OpenSha.AtomicStatus
 import Lean
 
@@ -17,6 +18,10 @@ run_cmd do
       `OpenSha.AtomicTransfers.private_opaque, `OpenSha.AtomicTransfers.private_owned,
       `OpenSha.AtomicTransfers.public_deterministic, `OpenSha.AtomicTransfers.take_authority,
       `OpenSha.AtomicTransfers.take_refines,
+      `OpenSha.AtomicMaterials.rejected, `OpenSha.AtomicMaterials.unique_charges,
+      `OpenSha.AtomicMaterials.cargo_exact, `OpenSha.AtomicMaterials.cargo_followed_rejected,
+      `OpenSha.AtomicMaterials.hand_keeps_cargo, `OpenSha.AtomicMaterials.escrow_excluded,
+      `OpenSha.AtomicMaterials.exact_processing, `OpenSha.AtomicMaterials.routing,
       `OpenSha.AtomicStatus.distinct_codes, `OpenSha.AtomicStatus.submit_iff,
       `OpenSha.AtomicStatus.step_refines, `OpenSha.AtomicStatus.release_once,
       `OpenSha.AtomicStatus.expired, `OpenSha.AtomicStatus.paid_source,
@@ -27,6 +32,7 @@ run_cmd do
       throwError "Missing atomic theorem {required}"
   for (name, info) in env.constants do
     if info.isTheorem && ((`OpenSha.AtomicCommands).isPrefixOf name ||
+        (`OpenSha.AtomicMaterials).isPrefixOf name ||
         (`OpenSha.AtomicTransfers).isPrefixOf name || (`OpenSha.AtomicStatus).isPrefixOf name) then
       for ax in ← collectAxioms name do
         unless #[`propext, `Classical.choice, `Quot.sound].contains ax do
@@ -53,6 +59,16 @@ def settle (b : Board) (r : OpenSha.AtomicTransfers.Receipt) : Except String Jso
 
 def check (json : Json) : Except String Json := do
   let domain := (json.getObjValAs? String "domain").toOption
+  if domain = some "material" then
+    let w ← json.getObjValAs? OpenSha.AtomicMaterials.Wallet "wallet"
+    let r ← json.getObjValAs? OpenSha.AtomicMaterials.Order "order"
+    if w.board.life.size > 10 then throw "Too many seats"
+    let paid := decide (OpenSha.AtomicMaterials.Payable w r)
+    let moves := OpenSha.AtomicMaterials.moves w r
+    let some after := OpenSha.Routing.run w.board.life.size w.board.zones moves
+      | throw "Invalid payment route"
+    return Json.mkObj [("paid", toJson paid), ("moves", toJson moves),
+      ("processing", toJson (moves.filterMap OpenSha.AtomicMaterials.announced)), ("zones", toJson after)]
   if domain = some "status" then
     let scope ← json.getObjValAs? OpenSha.AtomicStatus.Scope "scope"
     let initial ← json.getObjValAs? OpenSha.Status.Flags "initial"
