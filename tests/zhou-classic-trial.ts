@@ -1,5 +1,6 @@
 import type {Action,Game} from "../engine/model.ts";
-import {newMatch,submit,trySubmit,perspective,chooseBotAction,encode,restore} from "../engine/index.ts";
+import {newMatch,submit,trySubmit,perspective,chooseBotAction,encode} from "../engine/index.ts";
+import {restoreChunks} from "../engine/match.ts";
 import {command,project} from "../engine/kernel.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
 import {zhouClassic} from "./zhou-classic-reference.ts";
@@ -35,7 +36,12 @@ function* steps(seed:number,policy:Policy,capture=false){
       check(v.prompt?.kind==="pick" && !v.prompt.options.length && !v.actions.length,"private choice leaked");
       const wrong=trySubmit(m,{...a,index:q.options.length});check(!wrong.accepted&&wrong.match===m,"invalid index accepted");c.badIndex++;
       const restoreKey=q.title==="忠勇 · 交闪"?"restoreOffer":"restoreFollow";
-      if(!c[restoreKey]){yield;check(JSON.stringify(restore(scenario,encode(m)).state)===JSON.stringify(g),"pending restore differs");c[restoreKey]++;yield;}
+      if(!c[restoreKey]){
+        yield;
+        const restored=yield* restoreChunks(scenario,encode(m));
+        check(JSON.stringify(restored.state)===JSON.stringify(g),"pending restore differs");
+        c[restoreKey]++;yield;
+      }
       if(capture){const o=q.options[a.index],s=q.options[0].steps[0];windows.push({index:trace.moves.length,title:q.title,actor:q.actor,dodge:s.kind==="replyAllocation"?s.receipt.dodge:undefined,target:o.target,card:o.card});}
     }
     const stale=trySubmit(m,{...a,at:a.at-1}),foreign=trySubmit(m,{...a,actor:(a.actor+1)%g.players.length});
@@ -70,7 +76,8 @@ function* steps(seed:number,policy:Policy,capture=false){
     m=next;if(m.state.revision%32===0)yield;
   }
   check(m.state.result!==null&&c.selected===1,"game did not finish");yield;
-  const restored=restore(scenario,encode(m));check(JSON.stringify(restored.state)===JSON.stringify(m.state),"terminal restore differs");
+  const restored=yield* restoreChunks(scenario,encode(m));
+  check(JSON.stringify(restored.state)===JSON.stringify(m.state),"terminal restore differs");
   voice.reset(zhouClassic,m.state.sequence);check(!voice.observe(perspective(restored.state,owner),m.state.sequence).length,"restored speech replay");
   return {summary:{key:zhouClassic,seed,policy,moves:m.state.revision,owner,result:m.state.result,...c},trace,windows};
 }

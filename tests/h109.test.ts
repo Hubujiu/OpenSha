@@ -1,5 +1,5 @@
 import {expect,test} from "nsh/test";
-import {encode,legalActions,newMatch,perspective,restore,submit,trySubmit} from "../engine/index.ts";
+import {encode,legalActions,newMatch,perspective,restoreAsync,submit,trySubmit} from "../engine/index.ts";
 import {wuBan} from "../content/wu-skill-library.ts";
 import {threatens,slashBudget} from "../engine/rules.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
@@ -33,12 +33,12 @@ test("13408 remote Slash only, no response despite Dodge, stale and self payment
   const ev=perspective(t,2).events.find(e=>e.type==="skill" && e.origin);
   expect(ev?.type==="skill" && ev.origin).toEqual({versionKey:wuBan,sourceId:"printed",skillId:"sk-13408",branchId:"base"});
 });
-test("13408 next phase first thunder Slash, second Slash remains dodgeable and deals two after restore",()=>{
+test("13408 next phase first thunder Slash, second Slash remains dodgeable and deals two after restore",async()=>{
   const m=at07(wuBan,131),g=m.state;
   const first=submit(m,decide07(g,wuBan));
   expect(first.state.players[1].hp).toBe(g.players[1].hp-1);
   const second=submit(first,decide07(first.state,wuBan));
-  const resumed=restore(pilotIdentity(5,wuBan),encode(second));
+  const resumed=await restoreAsync(pilotIdentity(5,wuBan),encode(second));
   expect(resumed.state).toEqual(second.state);
   const dodge=legalActions(resumed.state).find(a=>a.type==="respond")!;
   expect(submit(resumed,dodge).state.players[1].hp).toBe(first.state.players[1].hp);

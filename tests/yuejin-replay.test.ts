@@ -1,6 +1,6 @@
 import {test,expect} from "nsh/test";
 import {encode,perspective,submit,trySubmit} from "../engine/index.ts";
-import {load} from "../ui/session.ts";
+import {loadAsync} from "../ui/session.ts";
 import {publicVoiceEvents,heroVoiceQueue} from "../ui/hero-voice.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
 import {contestById} from "../standard/contest.ts";
@@ -19,7 +19,7 @@ for(const [seed,variant,rev,branch,source,target] of [
   [1,0,26,"pay",0,1],[1,93,26,"cancel",0,1],[1,0,27,"equip",0,1],
   [1,92,121,"equip",0,3],[17,95,111,"equip",4,1],[40,95,89,"equip",3,1],
   [1,91,27,"damage",0,1],[0,0,8,"damage",4,0]
-] as const)test("[sk-2227] "+branch+" "+seed+"/"+variant+" @"+rev,()=>{
+] as const)test("[sk-2227] "+branch+" "+seed+"/"+variant+" @"+rev,async()=>{
   const m=fourthAt(key,false,seed,rev,variant),g=m.state,q=g.prompt;
   if(q?.kind!=="pick")throw Error("Missing choice");
   expect(g.turn).toMatchObject({phase:"end",seat:target});
@@ -37,7 +37,7 @@ for(const [seed,variant,rev,branch,source,target] of [
     expect(encode(rejected.match)).toBe(before);
     expect(encode(m)).toBe(before);
   }
-  const n=submit(m,a),t=n.state,again=submit(load(before),a);
+  const n=submit(m,a),t=n.state,again=submit(await loadAsync(before),a);
   expect(again.state).toEqual(t);
   expect(encode(again)).toBe(encode(n));
   expect(trySubmit(n,a).accepted).toBe(false);
@@ -62,7 +62,7 @@ for(const [seed,variant,rev,branch,source,target] of [
   expect(events[i]).toMatchObject({type:"skill",actor:source,name:"骁果"});
   const queue=heroVoiceQueue([]);
   queue.reset(key,t.sequence);
-  queue.observe(publicVoiceEvents(key,perspective(load(encode(n)).state,viewer).events));
+  queue.observe(publicVoiceEvents(key,perspective((await loadAsync(encode(n))).state,viewer).events));
   expect(queue.take()).toBe(undefined);
   if(branch==="damage"){
     expect(events[i+1]).toMatchObject({type:"damage",actor:target,source,amount:1,nature:"normal"});

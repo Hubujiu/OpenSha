@@ -37,10 +37,12 @@ test("Seed 2467 clears the shield versus stockpiling stalemate without disabling
   expect(stored<=4).toBe(true);
 });
 
-test("Seed 500 can finish a defensive endgame with two repeatable healing abilities",()=>{
+test("Seed 500 can finish a defensive endgame with two repeatable healing abilities",async()=>{
   let g=createGame(laboratory(["刘备","周瑜","孟获","甘夫人","华佗"],{captain:0}),500);
-  while(g.result===null && g.revision<1800)
+  while(g.result===null && g.revision<1800){
     g=act(g,chooseBotAction(perspective(g,g.prompt!.actor)));
+    if(g.revision%128===0)await new Promise<void>(resume=>setTimeout(resume,0));
+  }
   expect(g.result===null).toBe(false);
 });
 

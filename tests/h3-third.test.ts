@@ -1,6 +1,6 @@
 import {expect,test} from "nsh/test";
 import {encode,legalActions,submit,trySubmit,perspective} from "../engine/index.ts";
-import {load} from "../ui/session.ts";
+import {loadAsync} from "../ui/session.ts";
 import {cases,thirdAt,decideThird} from "./h3-third.ts";
 import {discardOptions} from "../engine/rules.ts";
 import {expel} from "./third-fixtures.ts";
@@ -28,7 +28,7 @@ for(const [id,seed,rev,variant] of [
   [3956,1,12,1],[4084,1,64,1],[3776,1,50,0],[263,139,148,1]
 ] as const){
   const key="msgs-"+id+"-classic";
-  test(key+" identity"+" · hidden prompt, wrong seat, cold restore",()=>{
+  test(key+" identity"+" · hidden prompt, wrong seat, cold restore",async()=>{
     const m=thirdAt(key,seed,rev,variant),before=encode(m),other=perspective(m.state,1);
     expect(other.prompt).toMatchObject({kind:"pick",title:"选择中",options:[]});
     expect(other.actions).toEqual([]);
@@ -40,7 +40,7 @@ for(const [id,seed,rev,variant] of [
     const a=decideThird(m.state,key,variant);
     expect(trySubmit(m,{...a,actor:1}).accepted).toBe(false);
     expect(encode(m)).toBe(before);
-    const restored=load(before);
+    const restored=await loadAsync(before);
     expect(restored.state).toEqual(m.state);
     expect(encode(submit(restored,a))).toBe(encode(submit(m,a)));
   });

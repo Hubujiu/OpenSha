@@ -1,5 +1,6 @@
 import type {Action,Game} from "../engine/model.ts";
-import {newMatch,submit,trySubmit,perspective,chooseBotAction,encode,restore} from "../engine/index.ts";
+import {newMatch,submit,trySubmit,perspective,chooseBotAction,encode} from "../engine/index.ts";
+import {restoreChunks} from "../engine/match.ts";
 import {command,project} from "../engine/kernel.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
 import {caoAng} from "./caoang-reference.ts";
@@ -39,7 +40,12 @@ function* steps(seed:number,policy:Policy,capture=false){
       check(v.prompt?.kind==="pick" && v.prompt.options.length===0 && v.actions.length===0,"KangKai private choice leaked");
       const wrong=trySubmit(m,{...a,index:q.options.length});check(!wrong.accepted && wrong.match===m,"invalid choice accepted");c.badIndex++;
       const restoreKey=q.title==="慷忾"?"restoreOffer":q.title==="慷忾 · 交牌"?"restoreGift":"restoreEquip";
-      if(!c[restoreKey]){yield;check(encode(restore(scenario,encode(m)))===encode(m),"private checkpoint restore differs");c[restoreKey]++;yield;}
+      if(!c[restoreKey]){
+        yield;
+        const restored=yield* restoreChunks(scenario,encode(m));
+        check(encode(restored)===encode(m),"private checkpoint restore differs");
+        c[restoreKey]++;yield;
+      }
     }
     const stale=trySubmit(m,{...a,at:a.at-1}),foreign=trySubmit(m,{...a,actor:(a.actor+1)%g.players.length});
     check(!stale.accepted && stale.match===m && !foreign.accepted && foreign.match===m && JSON.stringify(g)===before,"invalid action changed state");c.stale++;c.foreign++;
@@ -81,7 +87,9 @@ function* steps(seed:number,policy:Policy,capture=false){
     m=next;if(m.state.revision%32===0)yield;
   }
   check(m.state.result!==null&&c.selected===1,"game did not finish");yield;
-  const restored=restore(scenario,encode(m));check(encode(restored)===encode(m)&&JSON.stringify(restored.state)===JSON.stringify(m.state),"terminal replay differs");
+  // Forward every validated save page to the headless runner's scheduler.
+  const restored=yield* restoreChunks(scenario,encode(m));
+  check(encode(restored)===encode(m)&&JSON.stringify(restored.state)===JSON.stringify(m.state),"terminal replay differs");
   voice.reset(caoAng,m.state.sequence);check(!voice.observe(perspective(restored.state,owner),m.state.sequence).length,"restored voice replayed");
   return {summary:{key:caoAng,seed,policy,moves:m.state.revision,owner,result:m.state.result,...c},trace,windows};
 }
