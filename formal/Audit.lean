@@ -590,3 +590,15 @@ run_cmd do
 #print axioms OpenSha.AtomicStatus.replay_refines
 #print axioms OpenSha.AtomicStatus.balance_step
 #print axioms OpenSha.AtomicStatus.shield_balance
+#print axioms OpenSha.AtomicMaterials.rejected
+#print axioms OpenSha.AtomicMaterials.unique_charges
+#print axioms OpenSha.AtomicMaterials.cargo_exact
+#print axioms OpenSha.AtomicMaterials.billed_later
+#print axioms OpenSha.AtomicMaterials.cargo_followed_rejected
+#print axioms OpenSha.AtomicMaterials.hand_keeps_cargo
+#print axioms OpenSha.AtomicMaterials.escrow_excluded
+#print axioms OpenSha.AtomicMaterials.expand_order
+#print axioms OpenSha.AtomicMaterials.direct_order
+#print axioms OpenSha.AtomicMaterials.exact_processing
+#print axioms OpenSha.AtomicMaterials.funded_route
+#print axioms OpenSha.AtomicMaterials.routing

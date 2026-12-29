@@ -111,3 +111,15 @@ test("only the named ruler and the current demand can recruit another live provi
   for(const fields of [{value:"hidden"},{when:{lord:["yes"]}},{when:{need:["counter"]}}])
     assert.throws(()=>compileQueries([{...recruit,...fields}]),/Invalid skill DSL/);
 });
+
+test("a printed retrial carries its own versioned source and only its listed equipment and hand zones",()=>{
+  const row={id:103507,key:"msgs-1178-classic/sk-3507",versionKey:"msgs-1178-classic",point:"retrial",
+    when:{zone:["hand","equipment"]},value:"discard",announce:"鬼才"};
+  const [clause]=compileQueries([row]);
+  assert.equal(clause.announce,"鬼才");
+  assert.deepEqual(clause.conditions,[{fact:"zone",allowed:["hand","equipment"]}]);
+  for(const patch of [{key:"鬼才"},{key:"msgs-1166-classic/sk-3507"},{when:{zone:["storage"]}},
+    {when:{}},{announce:""},{point:"prohibit",value:"yes",when:{hand:["empty"]}}]){
+    assert.throws(()=>compileQueries([{...row,...patch}]),/Invalid skill DSL/);
+  }
+});

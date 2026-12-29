@@ -2,6 +2,7 @@ import OpenSha.UnifiedHost
 import OpenSha.AtomicCommands
 import OpenSha.AtomicTransfers
 import OpenSha.AtomicStatus
+import OpenSha.AtomicMaterials
 import OpenSha.CounterReplay
 import OpenSha.ClaimReplay
 import OpenSha.PhaseCostReplay

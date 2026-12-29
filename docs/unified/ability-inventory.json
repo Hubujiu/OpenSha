@@ -12226,13 +12226,13 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 131,
+          "line": 142,
           "function": "judgeResult",
           "precision": "typed-effect"
         },
         {
           "file": "engine/judge.ts",
-          "line": 132,
+          "line": 143,
           "function": "judgeResult",
           "precision": "typed-effect"
         }
@@ -15597,14 +15597,14 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 112,
+          "line": 123,
           "function": "judgeResult",
           "precision": "typed-effect",
           "viaAtomic": "damage"
         },
         {
           "file": "engine/judge.ts",
-          "line": 138,
+          "line": 149,
           "function": "judgeResult",
           "precision": "typed-effect",
           "viaAtomic": "damage"
@@ -17665,7 +17665,7 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 129,
+          "line": 140,
           "function": "judgeResult",
           "precision": "typed-effect",
           "viaAtomic": "draw"
@@ -18382,7 +18382,7 @@
       "producers": [
         {
           "file": "engine/judge.ts",
-          "line": 119,
+          "line": 130,
           "function": "judgeResult",
           "precision": "typed-effect"
         },
@@ -19972,7 +19972,7 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 126,
+          "line": 137,
           "function": "judgeResult",
           "precision": "typed-effect",
           "viaAtomic": "flag"
@@ -20445,7 +20445,7 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 150,
+          "line": 161,
           "function": "judgeResult",
           "precision": "typed-effect",
           "viaAtomic": "claim"
@@ -21353,7 +21353,7 @@
       "producers": [
         {
           "file": "engine/judge.ts",
-          "line": 123,
+          "line": 134,
           "function": "judgeResult",
           "precision": "typed-effect"
         },
@@ -22573,7 +22573,7 @@
       "producers": [
         {
           "file": "engine/judge.ts",
-          "line": 152,
+          "line": 163,
           "function": "judgeResult",
           "precision": "typed-effect"
         }
@@ -24019,7 +24019,7 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 94,
+          "line": 105,
           "function": "swapJudge",
           "precision": "typed-effect",
           "viaAtomic": "announce"
@@ -25093,7 +25093,7 @@
       "producers": [
         {
           "file": "engine/judge.ts",
-          "line": 121,
+          "line": 132,
           "function": "judgeResult",
           "precision": "typed-effect"
         },
@@ -28593,7 +28593,7 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 141,
+          "line": 152,
           "function": "judgeResult",
           "precision": "typed-effect"
         },
@@ -30912,7 +30912,8 @@
             "old"
           ],
           "optional": [
-            "obtain"
+            "obtain",
+            "queryId"
           ],
           "literalFields": {
             "kind": [
@@ -32883,13 +32884,13 @@
         },
         {
           "file": "content/skill-queries.ts",
-          "line": 11,
+          "line": 12,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "content/skill-queries.ts",
-          "line": 11,
+          "line": 12,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -33297,13 +33298,13 @@
         },
         {
           "file": "content/skill-events.ts",
-          "line": 94,
+          "line": 95,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "content/skill-events.ts",
-          "line": 94,
+          "line": 95,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -36315,13 +36316,13 @@
         },
         {
           "file": "content/skill-events.ts",
-          "line": 64,
+          "line": 65,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "content/skill-events.ts",
-          "line": 64,
+          "line": 65,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -36394,13 +36395,13 @@
         },
         {
           "file": "content/skill-events.ts",
-          "line": 70,
+          "line": 71,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "content/skill-events.ts",
-          "line": 70,
+          "line": 71,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -36471,13 +36472,13 @@
         },
         {
           "file": "content/skill-events.ts",
-          "line": 76,
+          "line": 77,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "content/skill-events.ts",
-          "line": 76,
+          "line": 77,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -36672,13 +36673,13 @@
         },
         {
           "file": "content/skill-events.ts",
-          "line": 82,
+          "line": 83,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "content/skill-events.ts",
-          "line": 82,
+          "line": 83,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -37866,13 +37867,13 @@
         },
         {
           "file": "content/skill-events.ts",
-          "line": 98,
+          "line": 99,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "content/skill-events.ts",
-          "line": 98,
+          "line": 99,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -43572,13 +43573,13 @@
         },
         {
           "file": "content/skill-events.ts",
-          "line": 89,
+          "line": 90,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "content/skill-events.ts",
-          "line": 89,
+          "line": 90,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -45147,13 +45148,13 @@
         },
         {
           "file": "content/skill-events.ts",
-          "line": 102,
+          "line": 103,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "content/skill-events.ts",
-          "line": 102,
+          "line": 103,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -49118,25 +49119,25 @@
         },
         {
           "file": "content/skill-queries.ts",
-          "line": 12,
+          "line": 13,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "content/skill-queries.ts",
-          "line": 12,
+          "line": 13,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "content/skill-queries.ts",
-          "line": 13,
+          "line": 14,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "content/skill-queries.ts",
-          "line": 13,
+          "line": 14,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -49212,13 +49213,13 @@
         },
         {
           "file": "content/skill-queries.ts",
-          "line": 35,
+          "line": 36,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "content/skill-queries.ts",
-          "line": 35,
+          "line": 36,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -50469,13 +50470,13 @@
         },
         {
           "file": "content/skill-events.ts",
-          "line": 26,
+          "line": 27,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "content/skill-events.ts",
-          "line": 26,
+          "line": 27,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -51532,13 +51533,13 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 126,
+          "line": 137,
           "function": "judgeResult",
           "form": "literal"
         },
         {
           "file": "engine/judge.ts",
-          "line": 150,
+          "line": 161,
           "function": "judgeResult",
           "form": "literal"
         },
@@ -51574,12 +51575,12 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 126,
+          "line": 137,
           "function": "judgeResult"
         },
         {
           "file": "engine/judge.ts",
-          "line": 150,
+          "line": 161,
           "function": "judgeResult"
         }
       ],
@@ -51624,14 +51625,14 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 126,
+          "line": 137,
           "target": "engine/atomic/commands.ts",
           "function": "flag",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/judge.ts",
-          "line": 150,
+          "line": 161,
           "target": "engine/atomic/commands.ts",
           "function": "claim",
           "precision": "resolved-native-host-call"
@@ -51654,7 +51655,7 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 150,
+          "line": 161,
           "target": "g.stack",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -51755,13 +51756,13 @@
         },
         {
           "file": "content/skill-events.ts",
-          "line": 34,
+          "line": 35,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "content/skill-events.ts",
-          "line": 34,
+          "line": 35,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -52265,13 +52266,13 @@
         },
         {
           "file": "content/skill-queries.ts",
-          "line": 17,
+          "line": 18,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "content/skill-queries.ts",
-          "line": 17,
+          "line": 18,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -52804,37 +52805,37 @@
         },
         {
           "file": "content/skill-events.ts",
-          "line": 102,
+          "line": 103,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "content/skill-events.ts",
-          "line": 102,
+          "line": 103,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "content/skill-events.ts",
-          "line": 49,
+          "line": 50,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "content/skill-events.ts",
-          "line": 49,
+          "line": 50,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "content/skill-events.ts",
-          "line": 70,
+          "line": 71,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "content/skill-events.ts",
-          "line": 70,
+          "line": 71,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -53634,13 +53635,13 @@
         },
         {
           "file": "content/skill-queries.ts",
-          "line": 25,
+          "line": 26,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "content/skill-queries.ts",
-          "line": 25,
+          "line": 26,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -53711,13 +53712,13 @@
         },
         {
           "file": "content/skill-queries.ts",
-          "line": 15,
+          "line": 16,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "content/skill-queries.ts",
-          "line": 15,
+          "line": 16,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -54059,13 +54060,13 @@
         },
         {
           "file": "content/skill-events.ts",
-          "line": 44,
+          "line": 45,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "content/skill-events.ts",
-          "line": 44,
+          "line": 45,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -55234,7 +55235,7 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 144,
+          "line": 155,
           "function": "judgeResult",
           "form": "literal"
         },
@@ -55289,7 +55290,7 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 144,
+          "line": 155,
           "function": "judgeResult"
         },
         {
@@ -55328,21 +55329,21 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 146,
+          "line": 157,
           "target": "engine/zones.ts",
           "function": "remove",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/judge.ts",
-          "line": 147,
+          "line": 158,
           "target": "engine/movement.ts",
           "function": "attached",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/judge.ts",
-          "line": 147,
+          "line": 158,
           "target": "engine/movement.ts",
           "function": "move",
           "precision": "resolved-native-host-call"
@@ -55351,7 +55352,7 @@
       "stateWriteCandidates": [
         {
           "file": "engine/judge.ts",
-          "line": 148,
+          "line": 159,
           "target": "p.fields",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
@@ -57569,13 +57570,13 @@
         },
         {
           "file": "content/skill-queries.ts",
-          "line": 19,
+          "line": 20,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "content/skill-queries.ts",
-          "line": 19,
+          "line": 20,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -58063,7 +58064,7 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 127,
+          "line": 138,
           "function": "judgeResult",
           "form": "literal"
         },
@@ -58099,7 +58100,7 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 127,
+          "line": 138,
           "function": "judgeResult"
         }
       ],
@@ -58217,7 +58218,7 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 129,
+          "line": 140,
           "target": "engine/atomic/commands.ts",
           "function": "draw",
           "precision": "resolved-native-host-call"
@@ -58233,28 +58234,28 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 128,
+          "line": 139,
           "target": "after",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/judge.ts",
-          "line": 129,
+          "line": 140,
           "target": "after",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/judge.ts",
-          "line": 131,
+          "line": 142,
           "target": "after",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/judge.ts",
-          "line": 132,
+          "line": 143,
           "target": "after",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -58668,13 +58669,13 @@
         },
         {
           "file": "content/skill-queries.ts",
-          "line": 31,
+          "line": 32,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "content/skill-queries.ts",
-          "line": 31,
+          "line": 32,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -59188,13 +59189,13 @@
       "sourceReferences": [
         {
           "file": "content/skill-events.ts",
-          "line": 64,
+          "line": 65,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "content/skill-events.ts",
-          "line": 64,
+          "line": 65,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -60340,13 +60341,13 @@
         },
         {
           "file": "content/skill-queries.ts",
-          "line": 29,
+          "line": 30,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "content/skill-queries.ts",
-          "line": 29,
+          "line": 30,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -61252,13 +61253,13 @@
         },
         {
           "file": "content/skill-queries.ts",
-          "line": 27,
+          "line": 28,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "content/skill-queries.ts",
-          "line": 27,
+          "line": 28,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -61875,7 +61876,7 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 135,
+          "line": 146,
           "function": "judgeResult",
           "form": "literal"
         },
@@ -61921,7 +61922,7 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 135,
+          "line": 146,
           "function": "judgeResult"
         }
       ],
@@ -62024,7 +62025,7 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 135,
+          "line": 146,
           "target": "after",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -62728,13 +62729,13 @@
         },
         {
           "file": "content/skill-queries.ts",
-          "line": 5,
+          "line": 6,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "content/skill-queries.ts",
-          "line": 5,
+          "line": 6,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -63187,7 +63188,7 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 125,
+          "line": 136,
           "function": "judgeResult",
           "form": "literal"
         },
@@ -63245,7 +63246,7 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 125,
+          "line": 136,
           "function": "judgeResult"
         },
         {
@@ -63358,7 +63359,7 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 125,
+          "line": 136,
           "target": "after",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -63398,13 +63399,13 @@
         },
         {
           "file": "content/skill-events.ts",
-          "line": 6,
+          "line": 7,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "content/skill-events.ts",
-          "line": 6,
+          "line": 7,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -63473,13 +63474,13 @@
         },
         {
           "file": "content/skill-events.ts",
-          "line": 59,
+          "line": 60,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "content/skill-events.ts",
-          "line": 59,
+          "line": 60,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -64475,13 +64476,13 @@
         },
         {
           "file": "content/skill-queries.ts",
-          "line": 33,
+          "line": 34,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "content/skill-queries.ts",
-          "line": 33,
+          "line": 34,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -67114,13 +67115,13 @@
         },
         {
           "file": "content/skill-queries.ts",
-          "line": 21,
+          "line": 22,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "content/skill-queries.ts",
-          "line": 21,
+          "line": 22,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -67202,13 +67203,13 @@
         },
         {
           "file": "content/skill-events.ts",
-          "line": 16,
+          "line": 17,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "content/skill-events.ts",
-          "line": 16,
+          "line": 17,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -69487,13 +69488,13 @@
       "sourceReferences": [
         {
           "file": "content/skill-events.ts",
-          "line": 82,
+          "line": 83,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "content/skill-events.ts",
-          "line": 82,
+          "line": 83,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -71079,13 +71080,13 @@
         },
         {
           "file": "content/skill-events.ts",
-          "line": 21,
+          "line": 22,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "content/skill-events.ts",
-          "line": 21,
+          "line": 22,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -71163,13 +71164,13 @@
         },
         {
           "file": "content/skill-events.ts",
-          "line": 11,
+          "line": 12,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "content/skill-events.ts",
-          "line": 11,
+          "line": 12,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -71585,13 +71586,13 @@
         },
         {
           "file": "content/skill-queries.ts",
-          "line": 23,
+          "line": 24,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "content/skill-queries.ts",
-          "line": 23,
+          "line": 24,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -72806,25 +72807,25 @@
         },
         {
           "file": "content/skill-events.ts",
-          "line": 39,
+          "line": 40,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "content/skill-events.ts",
-          "line": 39,
+          "line": 40,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "content/skill-events.ts",
-          "line": 76,
+          "line": 77,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "content/skill-events.ts",
-          "line": 76,
+          "line": 77,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -73074,13 +73075,13 @@
         },
         {
           "file": "content/skill-events.ts",
-          "line": 54,
+          "line": 55,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "content/skill-events.ts",
-          "line": 54,
+          "line": 55,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -73151,13 +73152,13 @@
       "sourceReferences": [
         {
           "file": "content/skill-events.ts",
-          "line": 98,
+          "line": 99,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "content/skill-events.ts",
-          "line": 98,
+          "line": 99,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -73900,7 +73901,7 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 136,
+          "line": 147,
           "function": "judgeResult",
           "form": "literal"
         },
@@ -73936,7 +73937,7 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 136,
+          "line": 147,
           "function": "judgeResult"
         }
       ],
@@ -73974,7 +73975,7 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 138,
+          "line": 149,
           "target": "engine/atomic/commands.ts",
           "function": "damage",
           "precision": "resolved-native-host-call"
@@ -73990,14 +73991,14 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 137,
+          "line": 148,
           "target": "after",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/judge.ts",
-          "line": 138,
+          "line": 149,
           "target": "after",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -75322,13 +75323,13 @@
         },
         {
           "file": "content/skill-queries.ts",
-          "line": 37,
+          "line": 38,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "content/skill-queries.ts",
-          "line": 37,
+          "line": 38,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -75669,14 +75670,14 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 87,
+          "line": 88,
           "target": "engine/cards.ts",
           "function": "pip",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/judge.ts",
-          "line": 87,
+          "line": 88,
           "target": "engine/zones.ts",
           "function": "pick",
           "precision": "resolved-native-host-call"
@@ -75699,7 +75700,7 @@
         },
         {
           "file": "engine/judge.ts",
-          "line": 86,
+          "line": 87,
           "target": "choices",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -77503,25 +77504,25 @@
         },
         {
           "file": "content/skill-queries.ts",
-          "line": 7,
+          "line": 10,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "content/skill-queries.ts",
-          "line": 7,
+          "line": 10,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "content/skill-queries.ts",
-          "line": 9,
+          "line": 8,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "content/skill-queries.ts",
-          "line": 9,
+          "line": 8,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -78237,7 +78238,7 @@
   },
   "sourceHashes": {
     "content/compiled/base-pack.ts": "50b4a6adf8ce48ef3a8655db2c38673c0ecc750969d8d9779d0d005b4ab36001",
-    "content/compiled/identity-imports.ts": "0fe2f880a9d8577ec43571e2a159ac64f50a61c9240280855df13e7e682b4e65",
+    "content/compiled/identity-imports.ts": "901806e3493eefcda070c5000d8952c6dfbc6d6da9768a94f55131972b69877a",
     "content/compiled/skill-bindings.ts": "aa87d91d2bb333046b9158b918714cc7d6e312e5bcbbf90d3247105ead34529f",
     "content/compiled/skill-references.ts": "5e3c208fc2422bfe7ebfba7b7d3a8ceffbbd5c9f689b3c35f3eb203ee20f41de",
     "content/hero-catalog.ts": "980b739d82a6e03c3a4669afd4bf2be34a52fc139e76457e67ce98790072ca41",
@@ -78257,7 +78258,7 @@
     "content/skill-counters.ts": "f060eb73d1dd4f4c3035594764da1213e9207a526eae9367a150b99df976b86b",
     "content/skill-decisions.ts": "8b90d37798626a4d5b8e5cf3f34809caa4002c338d15a95d486034460f3fdd44",
     "content/skill-delays.ts": "16e3705f67d8558e94235618981d39dcddd77fb05ac0ffd2b48f374daf094cdb",
-    "content/skill-events.ts": "0f74ec113a804f71f937ea16e57981c57ffc14d72360f1d0c5eeb98e46830c7a",
+    "content/skill-events.ts": "4edb41a7f076316c351c3c7d9d0e9b44d6652a652d72fc5b90808edfe8f3c589",
     "content/skill-fields.ts": "f7c2d4a000b537589b1f153c61733f1c2b6910a51d6c846dcac1886a09c020e1",
     "content/skill-gifts.ts": "664e16d102c1549af13c49d7c5198729492b0a3beb239da5c11a31597893797f",
     "content/skill-history.ts": "0febd454dd282738466bd07424f5fb6d9428f06759604e82b6852f6a391c39c5",
@@ -78268,7 +78269,7 @@
     "content/skill-offers.ts": "651d7111a62b8dceab37b822479a238cd789c7003bbef1c7a8994d11e0266c95",
     "content/skill-phase-costs.ts": "3aa7ae5900302f4b0e8a88020ef5a2266a628ad85a5897361191c7112db88f34",
     "content/skill-progress.ts": "04455054e9eb38d55b1183a7e5813e3bccedef1e6971e90fbd86d912ff9cee05",
-    "content/skill-queries.ts": "2cb29d27db070ad7bdf8ef4055c3b2b3769572db200976e38c37fbd669f5ce98",
+    "content/skill-queries.ts": "966e787d63967db7a03c09089e94d1289361b0fb2ff42e6bf1ca9f34a422cafc",
     "content/skill-reactions.ts": "ddf972772241b8bbbb78a3da1f8c9c1490e6b11652f9d042d162d632bacdf8bd",
     "content/skill-refunds.ts": "62583af414dc60ca1d5b4842f8b35ff3da36887858ec1fdb7c023869629af1b7",
     "content/skill-reserves.ts": "7552204465a8cbdafcf047b0abad40611df51ec50ba55f7b93e89b58e695d84e",
@@ -78428,12 +78429,12 @@
     "engine/index.ts": "05e876d4bfb7b44a2687c042051458e86c1ae1154051a07b3cf6fc5680b1191c",
     "engine/intent.ts": "16f1083e8ca2b40f780eaf1856ac49de6545eb18196c8f0ad9afe386a8aa20f6",
     "engine/invariants.ts": "fb41fe99d97c2359506f467d2d7afa85f35a37cffcae97c3fa452320837149a5",
-    "engine/judge.ts": "dcc1f2262110cb997ca4019840357ebec11f1b1c5c4c138ef564fdc939b92011",
+    "engine/judge.ts": "ab82f0656e967714dfe152fb2a24f6bbe096c0e0888dac9fa60689bdbcd1f9eb",
     "engine/kernel.ts": "084f9949cec70d7fb918b992bca0f12f1f61bdf01daadac5082cdd51b03909a0",
-    "engine/ledger.ts": "c60aa4ddaf616941f0209ce0895de05e09bc2954fec64ba887522d43c02684ea",
+    "engine/ledger.ts": "3a067797f666a1ccc11c186b7421275b29dec1a6d1030d4ec6625170f05e7438",
     "engine/legacy-stock-save.ts": "291f5edcf7300fa15a6c94f9d5f5c52b8b28591dea446249792ad6debe8bdfea",
     "engine/match.ts": "afdc55893b1c80c049cf7510117ff89bb2dd72628674debe717598735f0f1648",
-    "engine/model.ts": "7f0d37f46c7eeb020031d147f032fc6eba4be95e6785f667b2a38fc0407742ea",
+    "engine/model.ts": "59ef1e57a1db5cbd62fe4d6b011262f989e88a0ef2f0ceca46f75db74ce4f1da",
     "engine/movement.ts": "bfce81a6fe624ac35e5bfaafe9177bf9bb1d1fb7732e0da28160ea0dd277f471",
     "engine/phase-hooks.ts": "4cceaf602ea1055adf8dc5bd0ba2155da88894003988714a44ac70bc45cfb47e",
     "engine/replay-schema.ts": "d3735833e3337ec87110607fc17bb10c761a1a6ead373a25ceba754d6a73b2d9",
@@ -78484,7 +78485,7 @@
     "engine/skill-dsl/phase-costs.ts": "57aed17aea721d203b861796e71ee58202b7185a298ba6544bf5b42619f98302",
     "engine/skill-dsl/progress-book.ts": "c753c6dd2d6bed7123e45db743d098dd5fefbb17aa768eda7abc2bafb4ae953d",
     "engine/skill-dsl/progress.ts": "db5826eaba5df5a978cec2ba579b396116696cce54b543a158eac54f1117ffc9",
-    "engine/skill-dsl/queries.ts": "80d6a00b1dc19c74a5f9105547a3b201a081c99a020c5ac57a8100e4c8660ad5",
+    "engine/skill-dsl/queries.ts": "3ea1ee66bafa1e08a894dd2349ba2b092d72f5a7af86130538180d50320e8d80",
     "engine/skill-dsl/reaction-book.ts": "8ed0f9efd201e0cf6c66061a7509ddc204b542c6bbe399586a4916a8862b7319",
     "engine/skill-dsl/reactions.ts": "3bd8f000d20b3fb979653aaed278fa05defad5e18b7e7a37f47d62d6449b540d",
     "engine/skill-dsl/record-book.ts": "cde56d0d4ef537f1a951bd77f7321f1b528364a7ff047c70e1278d24989179b2",

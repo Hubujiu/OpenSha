@@ -126,6 +126,9 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     const result=run(node,["tools/verify.mjs","--kernel-only"],"lean");
     assert.match(result,/Audited [1-9][0-9]* theorem declarations/);
     for(const t of ["Kernel.safe_run","Kernel.game_safety","Kernel.complete_contract","Ruleset.Replay.check_sound",
+      "AtomicMaterials.direct_order","AtomicMaterials.exact_processing","AtomicMaterials.routing",
+      "AtomicMaterials.cargo_followed_rejected","AtomicMaterials.escrow_excluded",
+      "AtomicStatus.replay_refines","AtomicStatus.shield_balance",
       "Ruleset.Replay.callback_exact","Ruleset.Replay.one_delivery",
       "Ruleset.Subscription.recipients","Ruleset.Subscription.alive_and_open",
       "Conversions.recognized","Conversions.single_cost","Conversions.delay_source",
