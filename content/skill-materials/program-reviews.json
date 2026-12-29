@@ -249,6 +249,26 @@
     {
       "ruleFingerprint": "37cd008f932ef1344ba263f5b4ccb935eb9aa16cfd37bd8e0aa3e830c360801e",
       "form": "nearbyTargetGift"
+    },
+    {
+      "ruleFingerprint": "dbfb9e9d3a6d4a6835004e898fc171039b9fdf4e6f79fba6254ea0e70601889b",
+      "form": "basicForEquipment"
+    },
+    {
+      "ruleFingerprint": "27e50822cc37cdd4d2a3446f3548bddd01bc5a54e398db0d6439f8e8d4303c8a",
+      "form": "familyPayment"
+    },
+    {
+      "ruleFingerprint": "f3ca2d71c143b7917aa9aecdcba9fce08525f4e6b850aa6229b46103430f7835",
+      "form": "familyReveal"
+    },
+    {
+      "ruleFingerprint": "5ff7c10e619dcc0aac2f805151affb84ac766a4fa6decbc411e9a1be8f36d250",
+      "form": "discardForDuel"
+    },
+    {
+      "ruleFingerprint": "02d8fb2586b2459aea4800259d1c88a34649912cc332878b6472dafb0bad231f",
+      "form": "inspectAfterLoss"
     }
   ],
   "reviewed": [
@@ -1845,6 +1865,101 @@
         103721
       ],
       "programDigest": "d250f30430f3bf04631cb5c1f6e95080d67822ab91dd2b91534313d38ba5b5a5"
+    },
+    {
+      "versionKey": "msgs-2224-classic",
+      "name": "乐进",
+      "owner": 2224,
+      "revision": 41444,
+      "hp": 4,
+      "gender": "男",
+      "faction": "魏",
+      "skill": 2227,
+      "skillRevision": 33209,
+      "profileSha256": "ff3ee73ccb915bfec416c155da33eb6657c7a71698ce60b5832cb2653df6cb47",
+      "skillSha256": "438abb426eace718ba395e8e8c10fd3d2c580b330ff46cca10f20d2e057d8481",
+      "sourceDigest": "e3c9a19524724a35356d4894987407d5084e41bac97a1f6e3c04bc2015bfb678",
+      "identity": "versioned",
+      "ruleIds": [
+        900002
+      ],
+      "programDigest": "a5a86e5c4405ee5d6da858a655ccca36e0e919757aec3054c46f493df3b70c07"
+    },
+    {
+      "versionKey": "msgs-3300-classic",
+      "name": "满宠",
+      "owner": 3300,
+      "revision": 21351,
+      "hp": 3,
+      "gender": "男",
+      "faction": "魏",
+      "skill": 3301,
+      "skillRevision": 21353,
+      "profileSha256": "362ea8302613f1b97b39842753637164f1cdcaac3d38680e20e4a4743020cdeb",
+      "skillSha256": "2c85e473f5933f6e3ab1e792bd7235fe280bedb15c0fa137ef3e131a3b240123",
+      "sourceDigest": "b695bcc390a1b9b77d3fe9a6e8b5b33d358deb8afe46e6046231e903c4aa446b",
+      "identity": "versioned",
+      "ruleIds": [
+        900003
+      ],
+      "programDigest": "a52ab147ae829fd1050226754cffd88d8d83a10260ea1799dabb2bf4daaf01ce"
+    },
+    {
+      "versionKey": "msgs-3300-classic",
+      "name": "满宠",
+      "owner": 3300,
+      "revision": 21351,
+      "hp": 3,
+      "gender": "男",
+      "faction": "魏",
+      "skill": 3302,
+      "skillRevision": 21354,
+      "profileSha256": "362ea8302613f1b97b39842753637164f1cdcaac3d38680e20e4a4743020cdeb",
+      "skillSha256": "f72e027016f4686030cfc7aaaef8b3f63f17bd45a01716fc0f7ff1e921503cd4",
+      "sourceDigest": "a44c3ee342fa884c7da8de34995458f3ecf4b7bb4b5c4d504a897204b0bf0c98",
+      "identity": "versioned",
+      "ruleIds": [
+        900004
+      ],
+      "programDigest": "62eaf33b913ab834a2e565accd4977431ad9a5d9b00c1ab2fb2454c5eb52f591"
+    },
+    {
+      "versionKey": "msgs-2200-classic",
+      "name": "SP庞德",
+      "owner": 2200,
+      "revision": 41424,
+      "hp": 4,
+      "gender": "男",
+      "faction": "魏",
+      "skill": 2202,
+      "skillRevision": 38767,
+      "profileSha256": "4da538e3f977357396e5c3cb810758c74d4640e02efa14253dfd6aa517a112b1",
+      "skillSha256": "f57b8450ba72302cc9dc5b8b7624cc11cb73aa91770d916acf7bccaeadfd2639",
+      "sourceDigest": "1792c5d0bf2f8374285e2495b1be1214d432343d1216513132d14b282af0cfc9",
+      "identity": "versioned",
+      "ruleIds": [
+        900001
+      ],
+      "programDigest": "5a43f6b6cbd033c99c586e5646a021919435c10984cfdef009dfcf1909e726c0"
+    },
+    {
+      "versionKey": "msgs-3833-classic",
+      "name": "SP曹仁",
+      "owner": 3833,
+      "revision": 41427,
+      "hp": 4,
+      "gender": "男",
+      "faction": "魏",
+      "skill": 3845,
+      "skillRevision": 38749,
+      "profileSha256": "507d810a8742fa11d7dcff124cef32731335b8e27d1bf51d15d63700171af847",
+      "skillSha256": "4587ff1fb0c3aa353db2768d50d4889bfe982e03c72d354a50f85dbb7996e9bc",
+      "sourceDigest": "28f99f16bdaf513f12c9303699a38a636a719f79cf1465a2d11c4833cb14c82f",
+      "identity": "versioned",
+      "ruleIds": [
+        900005
+      ],
+      "programDigest": "5ade651bcec3e14c011bf03937e32e5890f4ac635f8ae6b1fd880d28ee2ec87f"
     }
   ],
   "limitations": [

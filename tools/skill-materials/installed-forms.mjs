@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {compileHistory} from '../../engine/skill-dsl/history.ts';
+import {compileOffers} from '../../engine/skill-dsl/offers.ts';
 import {compileTransfers} from '../../engine/skill-dsl/transfers.ts';
 import {compileGifts} from '../../engine/skill-dsl/gifts.ts';
 import {compileSkillLibrary} from '../../engine/skill-dsl/library.ts';
@@ -61,14 +62,35 @@ function transfer(form,base){
   ]};
 }
 
-const families=[['gift',gift,compileGifts],['transfer',transfer,compileTransfers]];
+function offer(form,base,owner){
+  const common={...base,limit:'window',alternative:''};
+  if(form==='basicForEquipment')return {...common,when:'otherEnd',spend:'basic',target:'active',response:'equipment',
+    caption:'弃置一张装备牌',alternative:'承受一点伤害',cases:[
+      ['noReply',['announce','damage'],['damage',1]],['always',['announce','equip'],['draw','source',1]]]};
+  if(form==='familyPayment')return {...common,when:'action',limit:'phase',spend:'handSet',target:'other',
+    response:'otherFamily',caption:'选牌或指定目标',alternative:'翻面并摸{n}张牌',cases:[
+      ['noReply',['turnOver'],['draw','target','priceCount'],['announce','flip']],['always',['announce','discard']]]};
+  if(form==='familyReveal')return {...common,when:'afterDamage',spend:'show',target:'source',response:'otherFamily',
+    caption:'展示手牌',alternative:'令'+owner+'回复体力',cases:[
+      ['noReply',['heal',1],['announce','heal']],['always',['announce','discard']]]};
+  if(form==='discardForDuel')return {...common,when:'action',limit:'free',spend:'attack',target:'rangeOwned',
+    response:'forceOwned',caption:'弃置杀',cases:[
+      ['replyAttack',['announce','slash']],['higherHp',['announce','higher']],
+      ['canDuel',['announce','duel'],['virtual','决斗']],['always',['announce','blocked']]]};
+  if(form==='inspectAfterLoss')return {...common,when:'action',limit:'phase',spend:'hp',target:'otherHand',
+    response:'inspect',caption:'失去一点体力',cases:[
+      ['hasDodge',['distanceOne'],['announce','slash'],['virtual','杀']],
+      ['always',['announce','discard'],['discardViewed']]]};
+}
 
-export function installedForm(form,ids,versionKey,key,title,source){
+const families=[['offer',offer,compileOffers],['gift',gift,compileGifts],['transfer',transfer,compileTransfers]];
+
+export function installedForm(form,ids,versionKey,key,title,source,owner){
   if(!ids)return;
   const base={id:ids[0],versionKey,key,title};
   let result=history(form,ids,versionKey,key,title,source);
   for(const [kind,build,compile] of families){
-    const data=build(form,base);
+    const data=build(form,base,owner);
     if(!data)continue;
     assert(!result,'Ambiguous installed form');
     result={key,program:{kind,data},compiled:compile([data])};

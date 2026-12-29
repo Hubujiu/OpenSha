@@ -126,7 +126,7 @@ function generate(form,r,{versionKey,identity,ruleIds,installedFormat}){
       body:[['distanceCredit',1],['announce','opening','ride']]};
     return {key,program:{kind:installedFormat,data},compiled:compileIntercepts([data])};
   }
-  const reviewed=installedForm(form,ruleIds,versionKey,key,title,source);
+  const reviewed=installedForm(form,ruleIds,versionKey,key,title,source,runtimeName);
   if(reviewed){
     assert(identity==='versioned'&&productionCatalog.heroes.some(h=>h.versionKey===versionKey&&
       h.skills.some(p=>p.key===key)),'Existing profile required by this reviewed program');

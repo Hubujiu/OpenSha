@@ -842,3 +842,59 @@ test('partial installed entries match the precise registered source, format, exe
     assert.throws(()=>emit(owner.versionKey),/No complete/);
   }else assert(!source.reasons.includes('installed-order-mismatch'));
 });
+
+test('ordinary attack costs and equipment demands settle only the selected physical offer',async()=>{
+  const {offerCharge,offerSettlement,branchOf,attackName}=await import('../../engine/skill-dsl/offer-book.ts');
+  const [[riding],[duel]]=emit('msgs-2200-classic').compiled;
+  assert.equal(riding.bindTo.skill.name,'msgs-2200-classic/sk-2201');
+  assert.deepEqual(riding.replace,{add:{n:-1}});
+  assert.equal(duel.limit,'free');
+  assert.equal(duel.target,'rangeOwned');
+  for(const name of ['杀','火杀','雷杀','闪','桃','八卦阵']){
+    assert.equal(offerCharge(duel,'price',{name}),['杀','火杀','雷杀'].includes(name));
+    for(const higherHp of [true,false])for(const canDuel of [true,false]){
+      const replyAttack=attackName(name);
+      assert.equal(branchOf(duel,{replyAttack,higherHp,canDuel,noReply:false,hasDodge:false}),
+        replyAttack?0:higherHp?1:canDuel?2:3);
+    }
+  }
+  assert.deepEqual(duel.cases[2].at(-1),['virtual','决斗']);
+  const [demand]=emit('msgs-2224-classic').compiled;
+  assert.deepEqual([demand.when,demand.target],['otherEnd','active']);
+  for(const family of ['基本','装备','锦囊','延时锦囊']){
+    assert.equal(offerCharge(demand,'price',{name:'',family}),family==='基本');
+    assert.equal(offerCharge(demand,'reply',{name:'',family}),family==='装备');
+  }
+  assert.deepEqual(offerSettlement(demand,false),['draw','source',1]);
+  assert.deepEqual(offerSettlement(demand,true),['damage',1]);
+});
+
+test('the family comparison checks every paid card and never conflates reveal with discard',async()=>{
+  const {distinctFamily,answerOps,inspected}=await import('../../engine/skill-dsl/offer-book.ts');
+  const group=emit('msgs-3300-classic'),[[payment],[reveal]]=group.compiled;
+  assert.deepEqual([payment.when,payment.limit,payment.spend,payment.target],['action','phase','handSet','other']);
+  assert.deepEqual([reveal.when,reveal.limit,reveal.spend,reveal.target],['afterDamage','window','show','source']);
+  assert.deepEqual(answerOps(payment,true),[['turnOver'],['draw','target','priceCount'],['announce','flip']]);
+  assert.deepEqual(answerOps(reveal,true),[['heal',1],['announce','heal']]);
+  for(const entry of [payment,reveal]){
+    assert.equal(entry.response,'otherFamily');
+    assert.deepEqual(answerOps(entry,false),[['announce','discard']]);
+  }
+  assert(!distinctFamily([0,2],1)&&!distinctFamily([1,3],2));
+  assert(distinctFamily([0,2],3)&&!distinctFamily([3,1],3));
+  const [inspect]=selectCandidate(plan,'--skill',page(3845).materialId).compiled;
+  assert.equal(inspect.spend,'hp');
+  assert.equal(inspect.target,'otherHand');
+  assert.deepEqual(inspect.cases[0].slice(1),[['distanceOne'],['announce','slash'],['virtual','杀']]);
+  assert.deepEqual(inspect.cases[1].at(-1),['discardViewed']);
+  for(const viewer of [0,1,2,3,4])assert.deepEqual(inspected(3,viewer,true,[6,7]),viewer===3?[6,7]:[]);
+  for(const change of [
+    p=>p[0].programs[0].data.limit='free',p=>p[1].programs[0].data.target='other',
+    p=>p[1].programs[0].data.spend='handSet',p=>p[0].programs[0].data.cases.reverse(),
+  ]){
+    const copy=structuredClone(group);
+    change(copy.input.hero.skills);
+    copy.input.heroDigest=digest(copy.input.hero);
+    assert.throws(()=>replayCandidate(plan,bytes(copy)),/canonical/);
+  }
+});

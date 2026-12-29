@@ -86,9 +86,9 @@ test('the staged compiler refuses partial, duplicated and self-certified inputs'
   }
 });
 
-test('existing history, gift and transfer programs are recompiled in slot order without an import path',async()=>{
+test('registered history, gift, transfer, rule and offer programs are recompiled in slot order without an import path',async()=>{
   const mixed=emit('msgs-13406-classic'),counter=emit('msgs-2846-classic');
-  const additional=[2762,3986,2797,17464,3439].map(id=>emit('msgs-'+id+'-classic'));
+  const additional=[2762,3986,2797,17464,3439,2224,3300,2200].map(id=>emit('msgs-'+id+'-classic'));
   const stage=await compileIntake([mixed,counter,...additional].map(bytes));
   assert.deepEqual(stage.additions,[]);
   assert.deepEqual(stage.checks.slice(0,2).map(h=>h.compiled[0].executables),[mixed.compiled,counter.compiled]);

@@ -7,6 +7,8 @@ import {productionCatalog} from '../../engine/skill-dsl/catalog.ts';
 import {compileEvents} from '../../engine/skill-dsl/events.ts';
 import {compileQueries} from '../../engine/skill-dsl/queries.ts';
 import {compileHistory} from '../../engine/skill-dsl/history.ts';
+import {readPack} from '../../engine/ruleset/pack.ts';
+import {compileOffers} from '../../engine/skill-dsl/offers.ts';
 import {compileTransfers} from '../../engine/skill-dsl/transfers.ts';
 import {compileGifts} from '../../engine/skill-dsl/gifts.ts';
 import {compileActions} from '../../engine/skill-dsl/actions.ts';
@@ -32,7 +34,9 @@ const compilers=new Map([
 
 // Existing profiles can be audited without adding a production import
 // route for each program family. Never stage a new slot in this branch.
-const installedOnly=new Map([['history',compileHistory],['gift',compileGifts],['transfer',compileTransfers]]);
+const installedOnly=new Map([
+  ['history',compileHistory],['gift',compileGifts],['transfer',compileTransfers],['offer',compileOffers],
+]);
 
 function collect(record,add){
   const {hero,evidence,mode}=record.input,{versionKey,profile,skills}=hero;
@@ -73,6 +77,16 @@ function collect(record,add){
         }
         kinds.push(...out.pack.rules.map(()=>kind));
         executables.push(...out.pack.rules);
+      }else if(kind==='rule'){
+        assert(existing,'No import path for original rule packs');
+        assert.equal(data.key,s.key);
+        assert.equal(data.title,r.name);
+        assert.equal(data.key,versionKey+'/'+r.skillId);
+        const {rules}=readPack(JSON.stringify({version:1,rules:[data.rule],labels:[]}));
+        assert.equal(rules.length,1);
+        assert.deepEqual(rules[0].bindTo,{skill:{name:s.key}});
+        kinds.push(kind);
+        executables.push(rules[0]);
       }else if(installedOnly.has(kind)){
         assert(existing,'No import path for this audited program family');
         assert.equal(data.key,s.key);
