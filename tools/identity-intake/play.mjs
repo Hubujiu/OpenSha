@@ -11,6 +11,7 @@ import {project,command,authorize} from '../../engine/kernel.ts';
 import {checkState} from '../../engine/invariants.ts';
 import {perspective} from '../../engine/view.ts';
 import {chooseBotAction} from '../../engine/bot.ts';
+import {swapJudge} from '../../engine/judge.ts';
 import {challengePrograms} from '../../engine/skill-dsl/installed.ts';
 
 const plan=JSON.parse(readFileSync('plan.json','utf8'));
@@ -26,6 +27,38 @@ const names=new Set(checks.map(c=>c.versionKey));
 const result={games:[],source:plan.source,versions:poolKeys.length,initial:verified.heroes.flatMap(r=>r.skills).length,
   forged:0,cold:0,commands:0,negative:0,steps:0,activations:[],prices:[]};
 const logs=[],negative=[];
+const programs=checks.flatMap(c=>c.compiled.flatMap(s=>s.executables));
+const witnessed=new Set();
+const published=programs.filter(a=>additions.includes(a.versionKey)&&(a.title||a.announce));
+result.responses=[];
+function passiveChoice(g,p,q){
+  if(q.kind!=='pick')return;
+  for(const a of published.filter(x=>x.versionKey===p.general.versionKey)){
+    if(a.point==='retrial'){
+      const offered=q.options.flatMap((option,index)=>option.steps.filter(x=>x.kind==='swapJudge'&&x.queryId===a.id)
+        .map(step=>({index,step,zone:p.hand.includes(step.card)?'hand':'equipment'})));
+      if(!offered.length)continue;
+      assert(q.title.startsWith(a.announce+' · ')&&!q.title.includes('/sk-'));
+      const selected=offered.find(o=>!result.responses.some(x=>x.key===a.key&&x.zone===o.zone))??offered[0];
+      const {step,index,zone}=selected;
+      assert.equal(step.name,a.announce);
+      assert.equal(step.obtain,a.value==='obtain');
+      assert(a.conditions.find(c=>c.fact==='zone').allowed.includes(zone));
+      assert(!p.storage.includes(step.card));
+      for(const patch of [{queryId:0},{obtain:!step.obtain},{name:a.key}]){
+        const copy=structuredClone(g);
+        assert.throws(()=>swapJudge(copy,{...step,...patch}),/Expired retrial source/);
+        assert.deepEqual(project(copy),project(g));
+      }
+      return {index,zone,a};
+    }
+    if(a.point==='injured'){
+      const index=q.options.findIndex(o=>o.steps.some(x=>x.kind==='logSkill'&&x.origin?.versionKey===a.versionKey&&
+        x.origin.skillId===a.key.slice(a.versionKey.length+1)));
+      if(index>=0)return {index,zone:'event',a};
+    }
+  }
+}
 const peersOf=active=>challengePrograms.filter(a=>active.some(p=>p.title===a.title&&p.key!==a.key));
 const peerKeys=new Set(peersOf(checks.flatMap(c=>c.compiled.flatMap(s=>s.executables))).map(p=>p.key));
 result.limits={spent:0,playDenied:0,separateTargets:0,foreignTitles:0};
@@ -62,6 +95,7 @@ function cold(match){
   return copy;
 }
 function play(keys,seed,preferCard){
+  assert(!result.games.some(g=>g.seed===seed));
   const table=admittedIdentity(verified,keys);
   let match=cold(newMatch(table,seed));
   const trace={initial:project(match.state),moves:[]};
@@ -77,6 +111,7 @@ function play(keys,seed,preferCard){
     const reviewed=name=>names.has(key)||peerKeys.has(name);
     const activate=view.actions.find(x=>x.type==='activate'&&reviewed(x.name)&&p.general.skills.includes(x.name)&&
       (peerKeys.has(x.name)||!seen.has([q.actor,turn,x.name].join('/'))));
+    const response=passiveChoice(g,p,q);
     const take=pending;
     pending=undefined;
     if(take){
@@ -98,6 +133,10 @@ function play(keys,seed,preferCard){
       assert(a);
       spent.add(selected.step.target);paid.set(id,spent);
       result.prices.push({seed,turn,revision:g.revision,key:take.key,price:selected.step.price,target:selected.step.target});
+    }else if(response){
+      a=view.actions.find(x=>x.type==='choose'&&x.index===response.index);
+      assert(a);
+      if(!witnessed.has(response.a.key))match=cold(match);
     }else if(activate){
       a=activate;
       seen.add([q.actor,turn,a.name].join('/'));
@@ -108,6 +147,16 @@ function play(keys,seed,preferCard){
     const input=command(a);
     match=submit(match,a);
     const next=project(match.state);
+    if(response){
+      const {a:plan,zone}=response;
+      const notices=match.state.events.filter(e=>e.seq>g.sequence&&e.type==='skill'&&e.actor===q.actor&&
+        e.origin?.versionKey===key&&e.origin.sourceId==='printed'&&e.origin.skillId===plan.key.slice(key.length+1));
+      assert(notices.length&&notices.every(e=>e.name===(plan.announce??plan.title)),'Wrong printed source '+plan.key);
+      const hit=zone==='event'?g.events.findLast(e=>e.type==='damage'&&e.actor===q.actor):undefined;
+      if(hit)assert(hit.amount>0);
+      result.responses.push({seed,revision:g.revision,key:plan.key,zone,...hit?{hit:hit.seq,amount:hit.amount}:{}});
+      witnessed.add(plan.key);
+    }
     if(repeat){
       negative.push({record:{initial:trace.initial,moves:[...trace.moves,{action:repeat,next}]},
         revision:g.revision,label:repeat.name+'/quota'});
@@ -152,6 +201,21 @@ function play(keys,seed,preferCard){
   result.games.push({seed,keys,steps:trace.moves.length,sha256:createHash('sha256').update(encode(match)).digest('hex')});
 }
 
+// Keep these interaction witnesses independent of additions to the input list.
+// These are ordinary, fully played scenarios with choices from the public API.
+const versions=pages=>pages.map(n=>'msgs-'+n+'-classic');
+const swaps=versions([1178,1166,351,1536,1416]);
+if(swaps.every(key=>names.has(key))){
+  play(swaps,102,true);
+  const own=result.responses.filter(r=>r.seed===102&&r.key.startsWith(swaps[0]+'/'));
+  assert(own.some(r=>r.zone==='hand')&&own.some(r=>r.zone==='equipment'));
+  assert(own.some(r=>r.amount>1&&own.filter(t=>t.hit===r.hit).length===r.amount));
+}
+const limits=versions([1058,1065,351,1536,458]);
+if(limits.slice(0,4).every(key=>names.has(key))){
+  play(limits,302,true);
+  assert(result.limits.playDenied>0&&result.limits.separateTargets>0);
+}
 // Put rules with identical captions but different budgets at the same table.
 for(const c of checks){
   const active=c.compiled.flatMap(x=>x.executables).filter(p=>p.timing==='play');
@@ -159,11 +223,22 @@ for(const c of checks){
   const keys=[...new Set([c.versionKey,...peers.map(a=>a.versionKey),...names,...poolKeys])].slice(0,5);
   const missing=()=>peers.some(p=>!result.games.some(g=>g.keys.includes(c.versionKey)&&
     g.keys.includes(p.versionKey)&&result.prices.some(x=>x.seed===g.seed&&x.key===p.key)))||
-    (peers.some(p=>p.frequency==='target')&&!result.limits.separateTargets)||active.some(p=>!result.activations.some(x=>x.key===p.key)||
+    (peers.some(p=>p.frequency==='target')&&(!result.limits.separateTargets||!result.limits.playDenied))||active.some(p=>!result.activations.some(x=>x.key===p.key)||
     p.prices?.some((_,i)=>!result.prices.some(x=>x.key===p.key&&x.price===i)));
-  if(!result.games.some(g=>g.keys.includes(c.versionKey)))play(keys,101+result.games.length,true);
-  for(let i=0;i<24&&missing();i++)play(keys,301+result.games.length,true);
+  if(!result.games.some(g=>g.keys.includes(c.versionKey)))play(keys,1101+result.games.length,true);
+  for(let i=0;i<24&&missing();i++)play(keys,2301+result.games.length,true);
   assert(!missing(),'Missing real activation or price '+c.versionKey);
+}
+// Supply an actual source of judgments and damage for newly admitted
+// respondents. Check the prompt, the printed attribution and the commitment.
+for(const c of checks.filter(c=>!c.installed)){
+  const passives=published.filter(a=>a.versionKey===c.versionKey&&['injured','retrial'].includes(a.point));
+  if(!passives.length)continue;
+  const keys=[...new Set([c.versionKey,'msgs-2027-classic','msgs-1166-classic','msgs-2047-classic',
+    ...additions,...poolKeys])].slice(0,5);
+  const covered=()=>passives.every(a=>witnessed.has(a.key));
+  for(let i=0;i<12&&!covered();i++)play(keys,4901+result.games.length,true);
+  assert(covered(),'Missing actual printed response from '+c.versionKey);
 }
 assert(result.games.length>0);
 result.negative=negative.length;

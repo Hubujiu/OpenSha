@@ -194,6 +194,8 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     assert.equal(intake.scope,"isolated-identity-build");
     assert.equal(intake.baseline,79);
     assert.ok(intake.additions.includes("msgs-1058-classic")&&intake.reviewed.length>=3);
+    assert.ok(intake.additions.includes("msgs-1178-classic")&&intake.reviewed.length>=8);
+    for(const zone of ["hand","equipment","event"])assert.ok(intake.responses.some(r=>r.zone===zone));
     assert.ok(intake.lean.games>0&&intake.lean.steps===intake.steps&&intake.lean.rejected>=4);
     assert.ok(intake.cold>=3*intake.lean.games&&intake.commands>=intake.steps&&intake.forged>=19);
     for(const k of ["spent","playDenied","separateTargets","foreignTitles"])assert.ok(intake.limits[k]>0,k);

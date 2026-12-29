@@ -424,7 +424,12 @@ catalog, receipts, traces and verification report. It cannot authorize
 a profile in the running game.
 
 The checked examples include a v2 rule, a v3 action and the uninstalled
-classic 典韦. The combined trial seats both editions of 典韦 together,
+classic 典韦, plus the reviewed 界司马懿 event and query. The latter
+uses the same engine to replace a judgment with a hand card and an
+equipped card. It has separate replies for both points of one damage
+packet. The trial checks the actual printed version and source on each
+notice, then rejects altered retrial identifiers, costs and captions.
+The combined trial seats both editions of 典韦 together,
 pays both prices, tests the per-phase quota against the per-target quota,
 and swaps the two skill keys in negative controls. The base game continues
 to use its original 79 profiles. Admission here is evidence for the exact

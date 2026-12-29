@@ -28,6 +28,18 @@ test('reviewed groups produce complete isolated builds without modifying the liv
   assert.deepEqual([...entries.keys()],plan.heroes.map(h=>h.input.hero.versionKey));
   assert.deepEqual(staged.additions,staged.checks.filter(c=>!c.installed).map(c=>c.versionKey));
   assert(staged.additions.includes(classic));
+  const counterpart='msgs-1178-classic';
+  assert(staged.additions.includes(counterpart));
+  const [injured,retrial]=entries.get(counterpart).compiled.flatMap(s=>s.executables);
+  assert.equal(injured.point,'injured');
+  assert.equal(injured.repeat,'point');
+  assert.equal(retrial.point,'retrial');
+  assert.equal(retrial.announce,'鬼才');
+  assert.deepEqual(retrial.conditions,[{fact:'zone',allowed:['hand','equipment']}]);
+  for(const [name,data] of Object.entries(staged.artifacts)){
+    assert(data.includes(counterpart),name);
+    assert(!read(name).includes(counterpart),name);
+  }
   assert.equal(entries.get(classic).revision,41720);
   assert.equal(entries.get(classic).evidence[0].material.skillRevision,39432);
   assert.equal(entries.get(classic).compiled[0].executables[0].frequency,'play');
