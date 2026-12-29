@@ -43,9 +43,9 @@ import { useTimings } from "./model.ts";
 import type { Effect, Game, Option, Use } from "./model.ts";
 import { extraSlash, slashBudget, seatOrder, has, item } from "./rules.ts";
 import { blocksRaid,openRaid } from "./abilities/invasion.ts";
-import {placeDelay} from "./atomic/board.ts";
+import {installEquipment,placeDelay} from "./atomic/board.ts";
 import { listens,resolveQuery } from "./ruleset/core.ts";
-import {def,emit,equip,pick,trace} from "./zones.ts";
+import {def,emit,pick,trace} from "./zones.ts";
 
 function targets(g: Game, u: Use) {
   const e = def(g, u).effect;
@@ -345,7 +345,7 @@ export function applyCard(g: Game, u: Use) {
     case "delay":
       placeDelay(g,t.seat,{card,source:actor,as:u.as});
       break;
-    case "equipment": equip(g, p, e.slot, card); break;
+    case "equipment": installEquipment(g,p.seat,card,e.slot,"use"); break;
     case "counter":
     case "evade": throw new Error("Cannot play a response");
     default: e satisfies never;

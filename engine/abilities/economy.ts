@@ -5,13 +5,13 @@ import type { Seat } from "../cards.ts";
 import type { Game,Player,Effect,Option } from "../model.ts";
 import { pick } from "../zones.ts";
 import {reservePile} from "../atomic/pile.ts";
-import {finishProcessing} from "../atomic/materials.ts";
+import {deliverOwned,finishProcessing} from "../atomic/materials.ts";
 import { has,publicName } from "../rules.ts";
 import { drawCount } from "../ruleset/core.ts";
 import { isCaptain } from "./filters.ts";
 import { rule } from "../vm.ts";
 import { drawN,flag,job,offer,omit,others,owned,show,targetOption } from "./jobs.ts";
-import { exchange,pay } from "./payment.ts";
+import { pay } from "./payment.ts";
 
 export type Economy={kind:"economy";actor:Seat} & (
   {name:"好施"|"再起"|"放逐"} |
@@ -141,7 +141,7 @@ export function economy(g:Game,e:Economy) {
       }
       if(options.length)pick(g,actor,name,[...options,omit]);break;
     }
-    case "交换":exchange(g,g.players[e.left],g.players[e.right]);break;
+    case "交换":deliverOwned(g,e.left,e.right,"swapHands");break;
     default:e satisfies never;
   }
 }

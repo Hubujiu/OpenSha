@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {identity} from "../standard/identity.ts";
-import {createGame} from "../engine/game.ts";
+import {act,createGame} from "../engine/game.ts";
+import {chooseBotAction} from "../engine/bot.ts";
+import {perspective} from "../engine/view.ts";
+import {contest} from "../standard/contest.ts";
 import {checkState} from "../engine/invariants.ts";
 import {resolveEffect} from "../engine/effects.ts";
 import {statusChange} from "../engine/status.ts";
@@ -14,7 +17,8 @@ import {readPack} from "../engine/ruleset/pack.ts";
 import {snapshot} from "../engine/ruleset/core.ts";
 import {atom,atomicContract} from "../engine/atomic/commands.ts";
 import {authorizeAtom} from "../engine/atomic/access.ts";
-import {placeDelay,openDelay,moveBoardCard} from "../engine/atomic/board.ts";
+import {hostCards,redrawEligible} from "../engine/atomic/card-boundaries.ts";
+import {installEquipment,placeDelay,openDelay,moveBoardCard} from "../engine/atomic/board.ts";
 import {checkPiles} from "../engine/ledger.ts";
 import {reservePile,placePile,gainMatching} from "../engine/atomic/pile.ts";
 import {put,release,selectField} from "../engine/atomic/attachments.ts";
@@ -751,4 +755,144 @@ test("blind field selection rejects explicit opponent hand ids and samples only 
     assert.equal(g.rng,rng);
   }
   checkState(g);
+});
+
+test("a failed installation cannot discard the old equipment and a grant cannot replace it",()=>{
+  const g=initial(),p=g.players[2];
+  const [old,next]=g.drawPile.filter(id=>g.scenario.cards[id].effect.slot==="weapon");
+  g.drawPile.splice(g.drawPile.indexOf(old),1);
+  p.equipment.weapon=old;
+  unchanged(g,()=>installEquipment(g,2,next,"weapon","use"),/installation/);
+  g.drawPile.splice(g.drawPile.indexOf(next),1);
+  processCard(g,next,deck);
+  unchanged(g,()=>installEquipment(g,2,next,"armor","use"),/installation/);
+  unchanged(g,()=>installEquipment(g,2,next,"weapon","grant"),/Occupied/);
+  installEquipment(g,2,next,"weapon","use");
+  assert.deepEqual(g.transfers.slice(-2),[
+    {id:old,src:gear(2),dst:trash,bottom:false},{id:next,src:table,dst:gear(2),bottom:false},
+  ]);
+  assert.equal(p.equipment.weapon,next);
+  checkState(g);
+});
+
+test("whole hands swap simultaneously, with no intermediate discard or exposure",()=>{
+  const g=initial(),p=g.players[1],q=g.players[3];
+  p.hand.push(...g.drawPile.splice(0,3));
+  q.hand.push(...g.drawPile.splice(0,2));
+  const left=p.hand.slice(),right=q.hand.slice(),seq=g.sequence;
+  unchanged(g,()=>assert.equal(deliverOwned(g,1,1,"swapHands"),false));
+  q.hand.push(left[0]);
+  unchanged(g,()=>deliverOwned(g,1,3,"swapHands"),/Overlapping/);
+  q.hand.pop();
+  assert.equal(deliverOwned(g,1,3,"swapHands"),true);
+  assert.deepEqual(p.hand,right);
+  assert.deepEqual(q.hand,left);
+  assert.equal(g.sequence,seq);
+  assert.deepEqual(g.transfers.slice(-5).map(m=>[m.id,m.src,m.dst]),[
+    ...left.map(id=>[id,hand(1),hand(3)]),...right.map(id=>[id,hand(3),hand(1)]),
+  ]);
+  assert.equal(deliverOwned(g,1,4,"swapHands"),true);
+  assert.deepEqual(p.hand,[]);
+  assert.deepEqual(g.players[4].hand,right);
+  checkState(g);
+});
+
+test("market claims recheck the public alias and disclose a successful acquisition exactly once",()=>{
+  const g=initial(),[normal]=reservePile(g,"top",1),[card]=reservePile(g,"market");
+  unchanged(g,()=>claimProcessing(g,2,normal,"market"),/Missing market/);
+  resolveEffect(g,{kind:"market",actor:2,card});
+  assert.deepEqual(g.market,[]);
+  assert.deepEqual(g.resolving,[normal]);
+  assert.equal(g.players[2].hand.at(-1),card);
+  assert.deepEqual(g.events.filter(e=>e.type==="reveal").map(e=>[e.actor,e.card]),[[2,card]]);
+  unchanged(g,()=>resolveEffect(g,{kind:"market",actor:3,card}));
+  checkState(g);
+});
+
+test("opening shuffle and bulk clearance are restricted to their actual lifecycle boundary",()=>{
+  const g=initial(),p=g.players[1];
+  unchanged(g,()=>hostCards(g,"deal"),/opening deck/);
+  unchanged(g,()=>hostCards(g,"death",1),/clearance/);
+  unchanged(g,()=>hostCards(g,"trainingRescue",1),/clearance/);
+  unchanged(g,()=>hostCards(g,"contestRescue",1),/clearance/);
+  unchanged(g,()=>hostCards(g,"openingRedraw",1),/redraw/);
+  g.draft=null;
+  const original=g.drawPile[0];
+  g.drawPile[0]=g.drawPile[1];
+  unchanged(g,()=>hostCards(g,"deal"),/physical group/);
+  g.drawPile[0]=original;
+  hostCards(g,"deal");
+  assert.deepEqual(g.initialOrder,g.drawPile);
+  unchanged(g,()=>hostCards(g,"deal"),/opening deck/);
+  const old=g.drawPile.pop();
+  p.hand.push(old);
+  p.life="dead";p.hp=0;
+  g.resolving.push(old);
+  unchanged(g,()=>hostCards(g,"death",1),/Unpaid reservation/);
+  g.resolving.pop();
+  hostCards(g,"death",1);
+  assert.deepEqual(g.discardPile,[old]);
+  assert.deepEqual(p.hand,[]);
+  assert.equal(g.initialOrder.length,g.scenario.cards.length);
+});
+
+function dealContest(key){
+  let g=createGame(contest(key),1);
+  while(g.draft)g=act(g,chooseBotAction(perspective(g,g.prompt.actor)));
+  checkState(g);
+  return g;
+}
+
+test("a contest redraw removes the old hand before drawing and returns it only after receipt",()=>{
+  const g=dealContest("banner"),seat=g.prompt.actor;
+  assert.equal(g.turn.number,0);
+  assert.equal(redrawEligible(g,seat),true);
+  unchanged(g,()=>hostCards(g,"openingRedraw",g.first),/redraw/);
+  const start=g.transfers.length,prior=g.players[seat].hand.slice();
+  hostCards(g,"openingRedraw",seat);
+  const next=g.players[seat].hand;
+  assert.equal(next.length,prior.length);
+  assert.equal(next.some(id=>prior.includes(id)),false);
+  assert.deepEqual(g.transfers.slice(start).map(m=>[m.id,m.src,m.dst]),[
+    ...prior.map(id=>[id,hand(seat),table]),...next.map(id=>[id,deck,hand(seat)]),
+    ...prior.map(id=>[id,table,deck]),
+  ]);
+  g.turn.number++;
+  unchanged(g,()=>hostCards(g,"openingRedraw",seat),/redraw/);
+});
+
+test("contest family draw takes topmost matches with a one-card waste fallback and no shuffle",()=>{
+  const g=dealContest("surge"),seat=g.turn.seat,p=g.players[seat];
+  g.turn.phase="prepare";
+  g.contest.bonus=3;
+  unchanged(g,()=>hostCards(g,"familyDraw",seat),/family draw/);
+  g.contest.bonus=4;
+  const trick=g.drawPile.find(id=>g.scenario.cards[id].family==="锦囊");
+  const [one,two]=g.drawPile.filter(id=>g.scenario.cards[id].family==="基本");
+  assert.ok(trick!==undefined&&two!==undefined);
+  const rest=g.drawPile.filter(id=>![one,two,trick].includes(id));
+  g.drawPile=[one,two];
+  g.discardPile.push(...rest,trick);
+  const rng=g.rng;
+  hostCards(g,"familyDraw",seat);
+  assert.deepEqual(p.hand.slice(-2),[two,trick]);
+  assert.deepEqual(g.drawPile,[one]);
+  assert.equal(g.rng,rng);
+  assert.deepEqual(g.transfers.slice(-3).map(m=>[m.id,m.src,m.dst]),[
+    [two,deck,hand(seat)],[trick,trash,deck],[trick,deck,hand(seat)],
+  ]);
+});
+
+test("only a surviving enemy can receive the crossing reward and clearance cannot move the hand twice",()=>{
+  const g=dealContest("crossing"),p=g.players[g.first],enemy=g.players.find(q=>q.team!==p.team);
+  const ids=p.hand.slice(),start=g.transfers.length;
+  unchanged(g,()=>hostCards(g,"deathReward",p.seat,enemy.seat),/death reward/);
+  p.life="dead";p.hp=0;
+  unchanged(g,()=>hostCards(g,"deathReward",p.seat,p.seat),/death reward/);
+  hostCards(g,"deathReward",p.seat,enemy.seat);
+  hostCards(g,"death",p.seat);
+  assert.deepEqual(enemy.hand.slice(-ids.length),ids);
+  assert.deepEqual(p.hand,[]);
+  assert.deepEqual(g.transfers.slice(start).filter(m=>ids.includes(m.id)).map(m=>[m.id,m.src,m.dst]),
+    ids.map(id=>[id,hand(p.seat),hand(enemy.seat)]));
 });

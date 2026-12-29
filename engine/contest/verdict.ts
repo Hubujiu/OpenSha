@@ -2,7 +2,7 @@ import {announceSkill,applyDraw,debitOwned} from "../atomic/apply.ts";
 import {atom} from "../atomic/commands.ts";
 import type { Game, Player } from "../model.ts";
 import type { Seat } from "../cards.ts";
-import {hand,receive} from "../movement.ts";
+import {hostCards} from "../atomic/card-boundaries.ts";
 import {emit,randomIndex} from "../zones.ts";
 import { rule } from "../vm.ts";
 import { finish } from "../identity.ts";
@@ -136,8 +136,7 @@ export function contestDeath(g:Game,p:Player,source:Seat|null) {
       break;
     case "crossing":
       if(enemy) {
-        for(const id of p.hand) receive(g,killer,id,hand(p.seat));
-        p.hand=[];
+        hostCards(g,"deathReward",p.seat,killer.seat);
       } else discardAll(g,killer);
       break;
     case "banner":

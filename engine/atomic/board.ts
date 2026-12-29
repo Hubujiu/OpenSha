@@ -1,8 +1,8 @@
-import type {CardId,Seat} from "../cards.ts";
+import type {CardId,Seat,Slot} from "../cards.ts";
 import type {Game,Player} from "../model.ts";
 import type {AtomicStep} from "./commands.ts";
 import {delay,discard,gear,move,processCard,stored,table} from "../movement.ts";
-import {detach,remove} from "../zones.ts";
+import {detach,equip,remove} from "../zones.ts";
 import {dispatch} from "../triggers.ts";
 import {permitted} from "./access.ts";
 import {checkPrice} from "./materials.ts";
@@ -93,4 +93,19 @@ export function consumeArmor(g:Game,seat:Seat,card:CardId){
     throw Error("Invalid armor consumption");
   delete p.equipment.armor;
   discard(g,card,gear(seat));
+}
+
+// A granted installation needs an empty slot. A normal use may replace an
+// existing item, but only after validating the incoming processing card.
+export function installEquipment(g:Game,seat:Seat,card:CardId,slot:Slot,mode:"use"|"grant"){
+  const p=live(g,seat),effect=g.scenario.cards[card]?.effect;
+  if((mode!=="use"&&mode!=="grant")||effect?.kind!=="equipment"||effect.slot!==slot||
+     p.disabled?.includes(slot)||!permitted(g,"claim",seat,card)||g.market.includes(card))
+    throw Error("Invalid equipment installation");
+  const old=p.equipment[slot];
+  if(old!==undefined){
+    if(mode==="grant")throw Error("Occupied equipment slot");
+    permitted(g,"discard",seat,old);
+  }
+  equip(g,p,slot,card);
 }

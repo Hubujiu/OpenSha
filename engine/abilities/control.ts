@@ -7,7 +7,8 @@ import type { Seat } from "../cards.ts";
 import type { Effect, Game, Option, Phase, Player, Use } from "../model.ts";
 import { threatens, canDuel, has, publicName, responses } from "../rules.ts";
 import {recoverDiscard} from "../atomic/apply.ts";
-import { def, emit, equip, pick, randomIndex } from "../zones.ts";
+import {installEquipment} from "../atomic/board.ts";
+import { def, emit, pick, randomIndex } from "../zones.ts";
 import { zoneOptions } from "../use.ts";
 import { drawN, each, flag, label, offer, omit, others, owned, show, targetOption } from "./jobs.ts";
 import { pay } from "./payment.ts";
@@ -91,7 +92,7 @@ export function control(g:Game,e:Control) {
       if(t===p || !p.hand.includes(e.card) || c.effect.kind!=="equipment" || t.life!=="alive" || !canPlace(g,e.card,t))break;
       g.stack.push(drawN(actor,1));
       enterProcessing(g,actor,"commitHand",e.card);
-      equip(g,t,c.effect.slot,e.card);
+      installEquipment(g,t.seat,e.card,c.effect.slot,"grant");
       emit(g,{type:"reveal",actor:t.seat,card:e.card});
       break;
     }

@@ -5,17 +5,19 @@ import {literalStrings,location,sourceFile,sourceKey,staticValue,ts,unwrap,varia
 // A new caller in an existing module is still reported as outstanding.
 const materials = 'engine/atomic/materials.ts', apply = 'engine/atomic/apply.ts', board = 'engine/atomic/board.ts';
 const pile = 'engine/atomic/pile.ts', attachments = 'engine/atomic/attachments.ts';
+const boundaries = 'engine/atomic/card-boundaries.ts';
 const movement = 'engine/movement.ts', zones = 'engine/zones.ts';
 const primitive = new Map([
   [movement,new Set(['move','receive','discard','processCard'])],
   [zones,new Set(['draw','refill','takeTop','takeBottom','equip','detach','settle','clearZones'])],
 ]);
 const command = new Map([
-  [board,new Set(['openDelay','placeDelay','cargo','moveBoardCard','applyStore','consumeArmor'])],
+  [board,new Set(['openDelay','placeDelay','cargo','moveBoardCard','applyStore','consumeArmor','installEquipment'])],
   [materials,new Set(['reserveUse','payReservedUse','enterProcessing','deliverOwned','finishProcessing'])],
   [pile,new Set(['reservePile','placePile','extractStock','restoreSkipped'])],
   [attachments,new Set(['put','release'])],
-  [apply,new Set(['transferToDiscard','acquire','applyTake','replaceProcessing','applyDraw'])],
+  [apply,new Set(['transferToDiscard','acquire','applyTake','replaceProcessing','applyDraw','claimProcessing'])],
+  [boundaries,new Set(['hostCards'])],
 ]);
 const physical = new Map([
   [movement,new Set(['move','receive','discard','processCard'])],
@@ -23,9 +25,10 @@ const physical = new Map([
 ]);
 const appends = new Set(['push','pop','shift','unshift','splice','sort','reverse','fill','copyWithin']);
 const fields = new Map([
-  ['Game',new Set(['resolving','drawPile','discardPile'])],
+  ['Game',new Set(['resolving','drawPile','discardPile','market','initialOrder'])],
   ['Player',new Set(['hand','equipment','delays','storage','fields','escrow'])],
 ]);
+const aliases = new Set(['Game.market','Game.initialOrder']);
 const where = (file,name) => primitive.get(file)?.has(name) ? 'primitive'
   : command.get(file)?.has(name) ? 'implementation' : 'remaining';
 
@@ -39,10 +42,25 @@ export function physicalInventory(program,root,files,checker) {
       tags.set(name,{index,names:new Set(Object.keys(sizes))});
     }
   }
+  tags.set('installEquipment',{index:4,names:new Set(['use','grant'])});
+  readCommands(boundaries,[['hostCards','boundarySizes',1]]);
   readCommands(materials,[['enterProcessing','processingSizes',2],['deliverOwned','deliverySizes',3],
     ['finishProcessing','settlementSizes',1]]);
   readCommands(attachments,[['put','depositSizes',2],['release','releaseSizes',2],['selectField','sampleSizes',3]]);
   readCommands(pile,[['reservePile','reservationSizes',1],['placePile','placementSizes',1],['gainMatching','searchSizes',2]]);
+  function zoneKeys(expression,field) {
+    const keys = [];
+    for (const name of field) {
+      if (![...fields.values()].some(group=>group.has(name))) continue;
+      const property = checker.getTypeAtLocation(expression).getProperty(name);
+      for (const d of property?.declarations??[]) {
+        const scope=d.parent.name?.getText();
+        if (fields.get(scope)?.has(name) && location(root,d).file==='engine/model.ts') keys.push(scope+'.'+name);
+      }
+    }
+    return [...new Set(keys)];
+  }
+
   // A local alias can still point at the backing pile. A copy produced by
   // map, slice, filter or a spread is a new array and is deliberately not
   // treated as an in-place edit to the original cards.
@@ -56,21 +74,18 @@ export function physicalInventory(program,root,files,checker) {
       const declaration = checker.getSymbolAtLocation(node)?.valueDeclaration;
       if (declaration && ts.isVariableDeclaration(declaration) && declaration.initializer)
         return container(declaration.initializer,new Set([...seen,expression]));
+      if (declaration && ts.isBindingElement(declaration) && ts.isObjectBindingPattern(declaration.parent)) {
+        const binding=declaration.parent.parent, key=declaration.propertyName??declaration.name;
+        if (ts.isVariableDeclaration(binding) && binding.initializer && ts.isIdentifier(key))
+          return zoneKeys(binding.initializer,[key.text]);
+      }
       return [];
     }
     const field = ts.isPropertyAccessExpression(node) ? [node.name.text] : ts.isElementAccessExpression(node)
       ? literalStrings(checker.getTypeAtLocation(node.argumentExpression)) : [];
     if (!field.length && !ts.isElementAccessExpression(node)) return [];
-    const keys = [];
-    for (const name of field) {
-      if (![...fields.values()].some(group=>group.has(name))) continue;
-      const property = checker.getTypeAtLocation(node.expression).getProperty(name);
-      for (const d of property?.declarations??[]) {
-        const scope=d.parent.name?.getText();
-        if (fields.get(scope)?.has(name) && location(root,d).file==='engine/model.ts') keys.push(scope+'.'+name);
-      }
-    }
-    if (keys.length) return [...new Set(keys)];
+    const keys=zoneKeys(node.expression,field);
+    if (keys.length) return keys;
     return ts.isElementAccessExpression(node) || ts.isPropertyAccessExpression(node)
       ? container(node.expression,seen) : [];
   }
@@ -79,35 +94,49 @@ export function physicalInventory(program,root,files,checker) {
     if (ts.isBinaryExpression(node) && node.operatorToken.kind>=ts.SyntaxKind.FirstAssignment &&
         node.operatorToken.kind<=ts.SyntaxKind.LastAssignment && !ts.isIdentifier(node.left))
       return {op:'assign',zones:container(node.left)};
+    if ((ts.isPrefixUnaryExpression(node)||ts.isPostfixUnaryExpression(node)) &&
+        [ts.SyntaxKind.PlusPlusToken,ts.SyntaxKind.MinusMinusToken].includes(node.operator))
+      return {op:'update',zones:ts.isIdentifier(node.operand)?[]:container(node.operand)};
     if (ts.isDeleteExpression(node)) return {op:'delete',zones:container(node.expression)};
     if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)) {
       const op = node.expression.name.text;
+      if (op==='assign' && node.expression.expression.getText()==='Object' && node.arguments.length>=2) {
+        const [target,...sources]=node.arguments;
+        const keys=sources.flatMap(src=>checker.getTypeAtLocation(src).getProperties().map(p=>p.name));
+        return {op:'assign',zones:zoneKeys(target,keys)};
+      }
       if (appends.has(op)) return {op,zones:container(node.expression.expression)};
     }
   }
 
-  return function inspect(node,file,fn,callee,nested,record) {
+  return function inspect(node,file,fn,callee,record) {
     const layer=where(file,fn);
+    function write(operation,keys) {
+      // References alias visible cards or record a historical deck. Keep
+      // them in their own ledger so physical ownership counts remain exact.
+      const zones=keys.filter(key=>!aliases.has(key)),references=keys.filter(key=>aliases.has(key));
+      if (zones.length) record({layer,kind:'mutation',operation,zones},layer==='remaining');
+      if (references.length) record({layer,kind:'reference',operation,zones:references},layer==='remaining');
+    }
     const change=mutation(node);
-    if (change?.zones.length) record({layer,kind:'mutation',operation:change.op,zones:change.zones});
+    if (change?.zones.length) write(change.op,change.zones);
     if (!callee) return;
     const {file:path,function:name}=callee;
     if (((path===materials||path===board) && command.get(path).has(name) && name!=='cargo') ||
-        ((path===pile || path===attachments) && tags.has(name))) {
+        ((path===pile || path===attachments || path===boundaries) && tags.has(name))) {
       const binding=tags.get(name);
       const argument=binding && node.arguments[binding.index];
       const selected=argument ? literalStrings(checker.getTypeAtLocation(argument)) : [];
       const unknown=binding && (!selected.length || selected.some(tag=>!binding.names.has(tag)));
-      record({layer:'entry',kind:'call',operation:name,commands:selected},unknown);
+      record({layer:'entry',kind:'call',operation:name,commands:selected,...(path===boundaries?{hostOnly:true}:{})},unknown);
     } else if (path===apply && name==='replaceProcessing') {
       record({layer:'entry',kind:'call',operation:name});
     } else if (physical.get(path)?.has(name)) {
-      const raw=layer==='remaining' && (['processCard','settle','takeTop','takeBottom','discard'].includes(name) ||
-        name==='receive' && nested?.file===zones && nested.function==='detach');
+      const raw=layer==='remaining';
       record({layer,kind:'call',operation:name,arguments:node.arguments.slice(1).map(arg=>arg.getText())},raw);
     } else if (path===zones && (name==='remove'||name==='shuffle')) {
       const zones=container(node.arguments[name==='remove'?0:1]);
-      if (zones.length) record({layer,kind:'mutation',operation:name,zones});
+      if (zones.length) write(name,zones);
     }
   };
 }

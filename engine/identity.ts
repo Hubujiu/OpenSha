@@ -26,7 +26,8 @@ import { rule } from "./vm.ts";
 import { updateVitals } from "./health.ts";
 import type { Game, Player, Result } from "./model.ts";
 import { seatOrder } from "./rules.ts";
-import {clearZones,emit,shuffle,trace} from "./zones.ts";
+import {hostCards} from "./atomic/card-boundaries.ts";
+import {emit,shuffle,trace} from "./zones.ts";
 
 export function prepareDraft(g: Game) {
   if(g.scenario.contest) return openContest(g);
@@ -60,8 +61,7 @@ export function chooseGeneral(g: Game, actor: Seat, index: number) {
 }
 
 function deal(g: Game) {
-  shuffle(g, g.drawPile);
-  g.initialOrder = [...g.drawPile];
+  hostCards(g,"deal");
   for (const seat of seatOrder(g, g.first)) {
     const p = g.players[seat];
     if (p.general && g.scenario.identity) p.maxHp = p.hp = initialHp(p.general.hp,p.role!,g.players.length);
@@ -143,5 +143,5 @@ export function fall(g: Game, p: Player, source: Seat | null) {
     g.deaths.push({victim:p.seat,credit,start,stop:g.result === null ? g.transfers.length : start});
   }
   if(g.scenario.training){silence(g,p,source);creditDeath(g,p,source);inherit(g,p)}
-  clearZones(g, p);
+  hostCards(g,"death",p.seat);
 }

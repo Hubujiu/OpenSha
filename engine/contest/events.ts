@@ -12,9 +12,9 @@ import type {DamageEffect,Game,Option,Player,Use} from "../model.ts";
 import type { Seat } from "../cards.ts";
 import type { ContestEffect } from "./types.ts";
 import { planFor } from "./types.ts";
-import {emit,pick,shuffle,clearZones,def} from "../zones.ts";
+import {hostCards} from "../atomic/card-boundaries.ts";
+import {emit,pick,shuffle,def} from "../zones.ts";
 import { zoneOptions } from "../use.ts";
-import { deck, hand, move, receive, table, trash } from "../movement.ts";
 import { coordinate, gridDistance, reachable } from "./grid.ts";
 export { coordinate, gridDistance, reachable } from "./grid.ts";
 import { raid } from "./verdict.ts";
@@ -79,16 +79,7 @@ export function contestPhase(g:Game,p:Player) {
     if(g.first===actor && plan.hostDraw) {log(g,actor,isHost(g,actor)?"跋扈":"备战");applyDraw(g,atom.draw(p.seat,plan.hostDraw));}
     if(g.scenario.contest==="surge") {
       applyDraw(g,atom.draw(p.seat,1));
-      if(c.bonus===4) for(const kind of ["基本","锦囊"]) {
-        const match=(id:number)=>g.scenario.cards[id].family===kind;
-        const stock=g.drawPile.some(match)?g.drawPile:g.discardPile;
-        const i=stock.findLastIndex(match);
-        if(i===-1)continue;
-        const [id]=stock.splice(i,1);
-        if(stock===g.discardPile)move(g,id,trash,deck);
-        receive(g,p,id,deck);
-        emit(g,{type:"draw",actor,amount:1});
-      }
+      if(c.bonus===4)hostCards(g,"familyDraw",actor);
     }
     if(g.scenario.contest==="stratagem" && g.turn.round>=3 && p.role==="主公" && !c.visible[actor])
       g.stack.push({kind:"unveil",actor});
@@ -177,7 +168,7 @@ export function revealDying(g:Game,p:Player) {
   else if(c.disguise===actor && !c.spared) {
     c.spared=true;
     if(c.rage[actor]>=2 && g.players.every(q=>q.life!=="dead")) {
-      clearZones(g,p);
+      hostCards(g,"contestRescue",actor);
       hostStatus(g,actor,"contestRescue");
       applyHeal(g,atom.heal(p.seat,2-p.hp));
       applyDraw(g,atom.draw(p.seat,3));
@@ -261,15 +252,7 @@ export function contestEffect(g:Game,e:ContestEffect) {
           {label:"全部换一次",priority:weak?1:-1,steps:[{...e,agreed:true}]}]);
         break;
       }
-      const old=p.hand;
-      p.hand=[];
-      for(const id of old) move(g,id,hand(actor),table);
-      applyDraw(g,atom.draw(p.seat,old.length));
-      for(const id of old) {
-        move(g,id,table,deck);
-        g.drawPile.push(id);
-      }
-      shuffle(g,g.drawPile);
+      hostCards(g,"openingRedraw",actor);
       log(g,actor,"换牌");
       break;
     }

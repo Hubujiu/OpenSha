@@ -89,7 +89,7 @@ export function scanHosts(program, root, files, universe, atomicNames, installed
   const methods = atomicMethods(sourceFile(program, commands, root), universe, atomicNames);
   const status = statusMetadata(program,root,files,checker,atomicNames);
   const covered = new Set([...methods.values()].filter(x => x.effect).map(x => x.kind));
-  const producers = [], commits = [], hosts = [], bypasses = [], physicalSites = [];
+  const producers = [], commits = [], hosts = [], bypasses = [], physicalSites = [], cardReferences = [];
   const inspectPhysical = physicalInventory(program,root,files,checker);
   const graph = new Map(), index = new Map(), entries = [];
   function point(fn, file) {
@@ -121,11 +121,8 @@ export function scanHosts(program, root, files, universe, atomicNames, installed
         region(fn,file).rows.push(row);
       }
       function inspect(callee) {
-        const source = callee?.file==='engine/movement.ts' ?
-          node.arguments[callee.function==='receive'?3:2] : undefined;
-        const nested = source && target(source);
-        inspectPhysical(node,file,nameOf(fn),callee,nested && point(nested),(attributes,raw)=>{
-          record(physicalSites,attributes);
+        inspectPhysical(node,file,nameOf(fn),callee,(attributes,raw)=>{
+          record(attributes.kind==='reference'?cardReferences:physicalSites,attributes);
           if (raw) record(bypasses,{category:'unrouted-physical',operation:attributes.operation});
         });
       }
@@ -138,7 +135,7 @@ export function scanHosts(program, root, files, universe, atomicNames, installed
           (file === statusBoundary && nameOf(fn) === 'hostStatus');
         record(authorized ? hosts : bypasses, {category:'status-write',operation});
       }
-      if (ts.isBinaryExpression(node) || ts.isDeleteExpression(node))
+      if (update || ts.isBinaryExpression(node) || ts.isDeleteExpression(node))
         inspect();
       if (update || ts.isDeleteExpression(node)) {
         for (const key of status.writes(update ? node.operand : node.expression)) statusWrite(key);
@@ -259,7 +256,9 @@ export function scanHosts(program, root, files, universe, atomicNames, installed
   const statusSites = Object.fromEntries(Object.keys(status.actions).map(name =>
     [name,hosts.filter(row => row.category === 'status-ledger' && row.commands.includes(name)).length]));
   const remaining = physicalSites.filter(row => row.layer === 'remaining');
-  const physical = {sites:count(physicalSites,'layer'),remaining:count(remaining,'kind'),
+  const hostCards = physicalSites.filter(row=>row.hostOnly).flatMap(row=>row.commands.map(name=>({name})));
+  const physical = {sites:count(physicalSites,'layer'),remaining:count(remaining,'kind'),remainingCount:remaining.length,
+    references:count(cardReferences,'layer'),hostContracts:count(hostCards,'name'),
     remainingByFile:count(remaining,'file')};
   const summary = {physical,statusSites,commands:methods.size, commonEffects:covered.size, otherEffects:otherEffects.length,
     producerSites:producers.length, producers:count(producers,'delivery'), commits:count(commits,'delivery'),
@@ -268,7 +267,7 @@ export function scanHosts(program, root, files, universe, atomicNames, installed
     producersWithoutOrigin:producers.filter(row=>!row.origins.length).length,
     commitsWithoutOrigin:commits.filter(row=>!row.origins.length).length,
     bypasses:bypasses.length};
-  return {summary, producers, commits, hosts, bypasses, physicalSites, otherEffects, entries, uncoupled};
+  return {summary, producers, commits, hosts, bypasses, physicalSites, cardReferences, otherEffects, entries, uncoupled};
 }
 
 export function auditHosts(root) {

@@ -1,7 +1,7 @@
 import type {CardId,Seat} from "../cards.ts";
 import type {Game} from "../model.ts";
-import {discard,move,processCard,receive,table} from "../movement.ts";
-import {detach,randomIndex,remove,settle} from "../zones.ts";
+import {discard,hand,move,processCard,receive,table} from "../movement.ts";
+import {detach,offTurnLoss,randomIndex,remove,settle} from "../zones.ts";
 import {dispatch} from "../triggers.ts";
 import {permitted} from "./access.ts";
 import {registeredContract} from "./commands.ts";
@@ -11,19 +11,42 @@ import {registeredContract} from "./commands.ts";
 export type Delivery=
   |readonly ["handCards",cards:readonly CardId[]]
   |readonly ["allHand"]
+  |readonly ["swapHands"]
   |readonly ["moveCard",card:CardId]
   |readonly ["giftCards",cards:readonly CardId[],notice:"each"|"batch"]
   |readonly ["boardChoice",card:CardId|null];
-const deliverySizes={handCards:2,allHand:1,moveCard:2,giftCards:3,boardChoice:2} as const satisfies
+const deliverySizes={handCards:2,allHand:1,swapHands:1,moveCard:2,giftCards:3,boardChoice:2} as const satisfies
   {[K in Delivery[0]]:Extract<Delivery,readonly [K,...unknown[]]>["length"]};
 
 export function deliverOwned(g:Game,from:Seat,to:Seat,...order:Delivery){
   const [kind]=order;
-  if(!Object.hasOwn(deliverySizes,kind)||order.length!==deliverySizes[kind]||from===to)
+  if(!Object.hasOwn(deliverySizes,kind)||order.length!==deliverySizes[kind]||kind!=="swapHands"&&from===to)
     throw Error("Invalid transfer authority");
   permitted(g,"address",from);
   permitted(g,"address",to);
   const p=g.players[from],q=g.players[to];
+  if(kind==="swapHands"){
+    if(p===q||p.life!=="alive"||q.life!=="alive")return false;
+    const left=p.hand,right=q.hand;
+    checkPrice(g,from,left,"hand");
+    checkPrice(g,to,right,"hand");
+    if(left.some(id=>right.includes(id)))throw Error("Overlapping exchange");
+    // No transient empty hand. Publish only after both new hands exist.
+    for(const id of left)move(g,id,hand(from),hand(to));
+    for(const id of right)move(g,id,hand(to),hand(from));
+    p.hand=right;
+    q.hand=left;
+    for(const [owner,given] of [[q,right],[p,left]] as const){
+      const actor=owner.seat;
+      if(owner.hand.length)dispatch(g,{point:"获得牌后",actor,amount:owner.hand.length});
+      if(given.length){
+        offTurnLoss(g,owner);
+        dispatch(g,{point:"失去牌后",actor,amount:given.length});
+        if(!owner.hand.length)dispatch(g,{point:"失去最后手牌后",actor});
+      }
+    }
+    return true;
+  }
   let cards:readonly CardId[];
   if(kind==="boardChoice"){
     const card=order[1];

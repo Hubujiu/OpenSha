@@ -78,7 +78,7 @@ import { applyCard, beginTarget, commit, perform, validateTarget } from "./use.t
 import { runFrame, recordTarget } from "./triggers.ts";
 import { defend, hit, ice, miss, silver, twin } from "./weapons.ts";
 import {finishProcessing} from "./atomic/materials.ts";
-import { emit, pick, remove, trace } from "./zones.ts";
+import { emit, pick, trace } from "./zones.ts";
 
 type CardEffect = Exclude<Effect, { kind: "start" | "phase" | "skip" | "phaseBody" | "phaseHooks" | "resume" | "next" | "extraTurn" }>;
 export function resolveEffect(g: Game, e: CardEffect) {
@@ -257,10 +257,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "discard": discardOwned(g,e.actor,e.card); break;
     case "market":
     case "gain":
-      if(claimProcessing(g,e.actor,e.card)&&e.kind==="market"){
-        remove(g.market,e.card);
-        emit(g,{type:"reveal",actor:e.actor,card:e.card});
-      }
+      claimProcessing(g,e.actor,e.card,e.kind==="market"?"market":"race");
       break;
     case "draw": applyDraw(g,e); break;
     case "heal": applyHeal(g,e); break;

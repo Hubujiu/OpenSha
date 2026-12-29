@@ -1,5 +1,6 @@
 import {hostStatus} from "../atomic/status-boundaries.ts";
 import {applyDraw} from "../atomic/apply.ts";
+import {hostCards,redrawEligible} from "../atomic/card-boundaries.ts";
 import {atom} from "../atomic/commands.ts";
 import {openingVoices} from "../voice-origin.ts";
 import type { General,Seat } from "../cards.ts";
@@ -141,8 +142,7 @@ export function chooseContest(g:Game,actor:Seat,index:number) {
     return;
   }
   g.draft=null;
-  shuffle(g,g.drawPile);
-  g.initialOrder=[...g.drawPile];
+  hostCards(g,"deal");
   const seats=ring(g.players.length,g.first);
   for(const [i,s] of seats.entries()) {
     const q=g.players[s];
@@ -156,7 +156,7 @@ export function chooseContest(g:Game,actor:Seat,index:number) {
   g.stack.push({kind:"start",seat:g.first});
   for(let i=seats.length-1;i>=0;i--) {
     const s=seats[i];
-    if(i>=seats.length-plan.swap || (key==="tandem" && g.players[s].maxHp===3))
+    if(redrawEligible(g,s))
       g.stack.push({kind:"redraw",actor:s});
   }
 }

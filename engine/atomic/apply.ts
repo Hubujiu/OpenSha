@@ -47,7 +47,16 @@ function acquire(g:Game,actor:Seat,card:CardId,source:"claim"|"recover",mode:Cla
   return true;
 }
 
-export function claimProcessing(g:Game,actor:Seat,card:CardId,mode:ClaimMode="race"){
+export function claimProcessing(g:Game,actor:Seat,card:CardId,mode:ClaimMode|"market"="race"){
+  if(mode!=="race"&&mode!=="required"&&mode!=="market")throw Error("Invalid claim mode");
+  if(mode==="market"){
+    if(!permitted(g,"claim",actor,card))return false;
+    if(!g.market.includes(card))throw Error("Missing market alias");
+    acquire(g,actor,card,"claim","required",true);
+    remove(g.market,card);
+    emit(g,{type:"reveal",actor,card});
+    return true;
+  }
   return acquire(g,actor,card,"claim",mode,true);
 }
 

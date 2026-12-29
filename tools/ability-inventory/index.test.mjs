@@ -426,7 +426,10 @@ test('host audit separates activation, trigger, primitive backend and unresolved
       [['immediate',['active']],['constructed',['trigger']]]);
     assert.deepEqual(report.commits.map(c => c.origins), [['active']]);
     assert.equal(report.hosts.filter(h => h.operation === 'draw').length,1);
-    assert.deepEqual(report.bypasses.map(row => row.operation), ['draw','draw','draw','g.turn.flags.push','recoverDiscard','draw']);
+    assert.deepEqual(report.bypasses.map(row => row.operation), ['draw','draw','draw','draw','g.turn.flags.push','recoverDiscard','draw']);
+    assert.deepEqual(report.bypasses.filter(r=>r.category==='unrouted-physical').map(r=>r.operation),['draw']);
+    assert.deepEqual(report.bypasses.filter(r=>r.category==='backend').map(r=>r.operation),
+      ['draw','g.turn.flags.push','recoverDiscard']);
     assert.deepEqual(report.bypasses.filter(row => row.category === 'raw-effect').map(row => row.function),
       ['tuple','shorthand','unsafe']);
     assert.equal(report.bypasses.at(-1).category, 'raw-effect');
@@ -599,7 +602,7 @@ test('physical audit preserves aliased mutations and separates primitive calls f
     const report=scanHosts(program,root,paths,effectUniverse(program,root),new Set(['draw']));
     assert.deepEqual(report.summary.physical.sites,{primitive:2,implementation:2,entry:2,remaining:5});
     assert.deepEqual(report.summary.physical.remaining,{call:2,mutation:3});
-    assert.deepEqual(report.bypasses.map(row=>row.operation),['enterProcessing','processCard']);
+    assert.deepEqual(report.bypasses.map(row=>row.operation),['enterProcessing','processCard','detach','pop','assign','assign']);
     assert.deepEqual(report.physicalSites.filter(row=>row.layer==='remaining'&&row.kind==='mutation')
       .map(row=>row.zones),[['Player.hand'],['Player.storage'],['Game.drawPile']]);
   });
@@ -698,8 +701,60 @@ test('attachment audit retains pending field writes and rejects unresolved grant
     const report=scanHosts(program,root,paths,effectUniverse(program,root),new Set(['draw']));
     assert.deepEqual(report.summary.physical.sites,{primitive:2,implementation:4,entry:3,remaining:3});
     assert.deepEqual(report.physicalSites.filter(r=>r.layer==='entry').map(r=>r.commands),[['stock'],['all'],[]]);
-    assert.deepEqual(report.bypasses.map(row=>row.operation),['release','discard','takeTop']);
+    assert.deepEqual(report.bypasses.map(row=>row.operation),['release','splice','discard','takeTop']);
     assert.deepEqual(report.physicalSites.filter(r=>r.layer==='remaining'&&r.kind==='mutation').map(r=>r.zones),
       [['Player.escrow']]);
+  });
+});
+
+test('host card boundaries retain exact contracts and reject direct clearance, hidden array writes and reference changes', () => {
+  fixture({
+    'engine/model.ts': `
+      export interface Player {hand:number[];storage:number[]}
+      export interface Game {drawPile:number[];market:number[];initialOrder:number[]}
+      export type Effect={kind:"draw";actor:number};`,
+    'engine/atomic/commands.ts': `
+      import type {Effect} from "../model.ts";
+      const operations={draw:"draw"};
+      export const atom={draw(actor:number):Effect{return {kind:"draw",actor}}};`,
+    'engine/zones.ts': `
+      import type {Game,Player} from "./model.ts";
+      export function clearZones(g:Game,p:Player){p.hand=[]}
+      export function shuffle(g:Game,pile:number[]){pile.reverse()}`,
+    'engine/atomic/card-boundaries.ts': `
+      import type {Game,Player} from "../model.ts";
+      import {shuffle,clearZones} from "../zones.ts";
+      const boundarySizes={deal:1,death:2};
+      export function hostCards(g:Game,boundary:string,p:Player){
+        shuffle(g,g.drawPile);
+        g.initialOrder=g.drawPile.slice();
+        clearZones(g,p);
+      }`,
+    'engine/other.ts': `
+      import type {Game,Player} from "./model.ts";
+      import {hostCards as host} from "./atomic/card-boundaries.ts";
+      import {clearZones,shuffle} from "./zones.ts";
+      export function effect(g:Game,p:Player,mode:string){
+        host(g,"deal",p);
+        host(g,mode,p);
+        clearZones(g,p);
+        const {hand:ids}=p,{drawPile:stock}=g;
+        ids.push(1);
+        shuffle(g,stock);
+        stock.length--;
+        Object.assign(p,{storage:[]});
+        g.market.splice(0,1);
+        g.initialOrder=[];
+      }`,
+  }, (root, paths) => {
+    const program=makeProgram(paths);
+    const report=scanHosts(program,root,paths,effectUniverse(program,root),new Set(['draw']));
+    assert.deepEqual(report.summary.physical.sites,{primitive:1,implementation:2,entry:2,remaining:5});
+    assert.equal(report.summary.physical.remainingCount,5);
+    assert.deepEqual(report.summary.physical.references,{implementation:1,remaining:2});
+    assert.deepEqual(report.summary.physical.hostContracts,{deal:1});
+    assert.deepEqual(report.cardReferences.map(r=>r.zones),[['Game.initialOrder'],['Game.market'],['Game.initialOrder']]);
+    assert.deepEqual(report.bypasses.map(row=>row.operation),
+      ['hostCards','clearZones','push','shuffle','update','assign','splice','assign']);
   });
 });
