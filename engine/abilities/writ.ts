@@ -48,7 +48,7 @@ export function writ(g:Game,e:Writ){
       break;
     case "托付":
       if(p.fields?.length)swapDeposits(g,p,[e.card],[p.fields[0]]);
-      else deposit(g,p,p,e.card);
+      else deposit(g,p,p,[e.card]);
       break;
     case "贞良":
       for(const card of owned(p))if(like(g,p,card)){

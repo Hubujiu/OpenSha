@@ -42,7 +42,7 @@ export function strings(g:Game,e:Strings){
     case "箜声":chooseCards(g,p,[]);break;
     case "储存":chooseCards(g,p,e.cards);break;
     case "确认":
-      for(const id of e.cards)deposit(g,p,p,id,id===e.cards[0]);
+      deposit(g,p,p,e.cards);
       break;
     case "取回":{
       const restore=p.fields?.filter(id=>!equipment(g,id));

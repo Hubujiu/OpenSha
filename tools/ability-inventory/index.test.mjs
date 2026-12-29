@@ -654,3 +654,52 @@ test('physical pile commands resolve tags through aliases and reject unbound sea
     assert.deepEqual(report.bypasses.map(row=>row.operation),['gainMatching','reservePile','processCard','takeBottom','settle']);
   });
 });
+
+test('attachment audit retains pending field writes and rejects unresolved grants and direct stock debits', () => {
+  fixture({
+    'engine/model.ts': `
+      export interface Player {fields:number[];escrow:number[]}
+      export interface Game {drawPile:number[];discardPile:number[]}
+      export type Effect={kind:"draw";actor:number};`,
+    'engine/atomic/commands.ts': `
+      import type {Effect} from "../model.ts";
+      const operations={draw:"draw"};
+      export const atom={draw(actor:number):Effect{return {kind:"draw",actor}}};`,
+    'engine/zones.ts': `
+      import type {Game} from "./model.ts";
+      export function takeTop(g:Game){return g.drawPile.pop();}`,
+    'engine/movement.ts': `
+      import type {Game} from "./model.ts";
+      export function discard(g:Game,id:number){g.discardPile.push(id);}`,
+    'engine/atomic/attachments.ts': `
+      import type {Game,Player} from "../model.ts";
+      import {takeTop} from "../zones.ts";
+      import {discard} from "../movement.ts";
+      const depositSizes={stock:4},releaseSizes={all:1},sampleSizes={boardChoice:2};
+      export function put(g:Game,p:Player,kind:string,n:number,amount:string,notice:string){
+        p.fields.push(takeTop(g)!);
+      }
+      export function release(g:Game,p:Player,kind:string){discard(g,p.fields.pop()!);}`,
+    'engine/other.ts': `
+      import type {Game,Player} from "./model.ts";
+      import {put as attach,release} from "./atomic/attachments.ts";
+      import {takeTop} from "./zones.ts";
+      import {discard} from "./movement.ts";
+      export function effect(g:Game,p:Player,mode:string){
+        attach(g,p,"stock",3,"exact","silent");
+        release(g,p,"all");
+        release(g,p,mode);
+        const held=p.escrow;
+        held.splice(0,1);
+        discard(g,takeTop(g)!);
+      }`,
+  }, (root, paths) => {
+    const program=makeProgram(paths);
+    const report=scanHosts(program,root,paths,effectUniverse(program,root),new Set(['draw']));
+    assert.deepEqual(report.summary.physical.sites,{primitive:2,implementation:4,entry:3,remaining:3});
+    assert.deepEqual(report.physicalSites.filter(r=>r.layer==='entry').map(r=>r.commands),[['stock'],['all'],[]]);
+    assert.deepEqual(report.bypasses.map(row=>row.operation),['release','discard','takeTop']);
+    assert.deepEqual(report.physicalSites.filter(r=>r.layer==='remaining'&&r.kind==='mutation').map(r=>r.zones),
+      [['Player.escrow']]);
+  });
+});

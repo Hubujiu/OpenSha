@@ -54,7 +54,7 @@ export function deliverOwned(g:Game,from:Seat,to:Seat,...order:Delivery){
   return true;
 }
 
-type Source="hand"|"retrial"|"material";
+type Source="hand"|"owned"|"retrial"|"material";
 
 // Preflight the entire ordered set before any loss notification can run.
 // Detaching a treasure spends its remaining cargo immediately. A later
@@ -62,16 +62,18 @@ type Source="hand"|"retrial"|"material";
 export function checkPrice(g:Game,owner:Seat,cards:readonly CardId[],scope:Source,reserved=false){
   permitted(g,"address",owner);
   const p=g.players[owner];
-  if(!["hand","retrial","material"].includes(scope)||!Array.isArray(cards)||new Set(cards).size!==cards.length)
+  if(!["hand","owned","retrial","material"].includes(scope)||!Array.isArray(cards)||new Set(cards).size!==cards.length)
     throw Error("Invalid material set");
   let released=false;
   for(const id of cards){
     permitted(g,"material",owner,id);
     if(g.resolving.includes(id)!==reserved||released&&p.storage.includes(id))throw Error("Stale material set");
     // The training retrial ballot may explicitly bind a stored card.
-    if(scope==="hand"&&!p.hand.includes(id)||scope==="retrial"&&!p.hand.includes(id)&&
-       !Object.values(p.equipment).includes(id)&&!(g.scenario.training&&p.storage.includes(id)))
-      throw Error("Invalid material source");
+    if(scope!=="material"&&!p.hand.includes(id)){
+      const equipped=Object.values(p.equipment).includes(id);
+      const trial=scope==="retrial"&&g.scenario.training&&p.storage.includes(id);
+      if(scope==="hand"||!equipped&&!trial)throw Error("Invalid material source");
+    }
     if(p.equipment.treasure===id)released=true;
   }
 }

@@ -4,7 +4,7 @@ import {literalStrings,location,sourceFile,sourceKey,staticValue,ts,unwrap,varia
 // named implementations below count as command internals or zone primitives.
 // A new caller in an existing module is still reported as outstanding.
 const materials = 'engine/atomic/materials.ts', apply = 'engine/atomic/apply.ts', board = 'engine/atomic/board.ts';
-const pile = 'engine/atomic/pile.ts';
+const pile = 'engine/atomic/pile.ts', attachments = 'engine/atomic/attachments.ts';
 const movement = 'engine/movement.ts', zones = 'engine/zones.ts';
 const primitive = new Map([
   [movement,new Set(['move','receive','discard','processCard'])],
@@ -14,6 +14,7 @@ const command = new Map([
   [board,new Set(['openDelay','placeDelay','cargo','moveBoardCard','applyStore','consumeArmor'])],
   [materials,new Set(['reserveUse','payReservedUse','enterProcessing','deliverOwned','finishProcessing'])],
   [pile,new Set(['reservePile','placePile','extractStock','restoreSkipped'])],
+  [attachments,new Set(['put','release'])],
   [apply,new Set(['transferToDiscard','acquire','applyTake','replaceProcessing','applyDraw'])],
 ]);
 const physical = new Map([
@@ -40,6 +41,7 @@ export function physicalInventory(program,root,files,checker) {
   }
   readCommands(materials,[['enterProcessing','processingSizes',2],['deliverOwned','deliverySizes',3],
     ['finishProcessing','settlementSizes',1]]);
+  readCommands(attachments,[['put','depositSizes',2],['release','releaseSizes',2],['selectField','sampleSizes',3]]);
   readCommands(pile,[['reservePile','reservationSizes',1],['placePile','placementSizes',1],['gainMatching','searchSizes',2]]);
   // A local alias can still point at the backing pile. A copy produced by
   // map, slice, filter or a spread is a new array and is deliberately not
@@ -91,7 +93,7 @@ export function physicalInventory(program,root,files,checker) {
     if (!callee) return;
     const {file:path,function:name}=callee;
     if (((path===materials||path===board) && command.get(path).has(name) && name!=='cargo') ||
-        (path===pile && tags.has(name))) {
+        ((path===pile || path===attachments) && tags.has(name))) {
       const binding=tags.get(name);
       const argument=binding && node.arguments[binding.index];
       const selected=argument ? literalStrings(checker.getTypeAtLocation(argument)) : [];
@@ -100,7 +102,7 @@ export function physicalInventory(program,root,files,checker) {
     } else if (path===apply && name==='replaceProcessing') {
       record({layer:'entry',kind:'call',operation:name});
     } else if (physical.get(path)?.has(name)) {
-      const raw=layer==='remaining' && (['processCard','settle','takeBottom'].includes(name) ||
+      const raw=layer==='remaining' && (['processCard','settle','takeTop','takeBottom','discard'].includes(name) ||
         name==='receive' && nested?.file===zones && nested.function==='detach');
       record({layer,kind:'call',operation:name,arguments:node.arguments.slice(1).map(arg=>arg.getText())},raw);
     } else if (path===zones && (name==='remove'||name==='shuffle')) {

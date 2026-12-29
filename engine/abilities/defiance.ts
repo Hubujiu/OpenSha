@@ -1,8 +1,8 @@
 import {discardOwned} from "../atomic/apply.ts";
 import type { Seat } from "../cards.ts";
 import type { Game,Player } from "../model.ts";
-import {attached,deck,move,table} from "../movement.ts";
-import {emit,pick,takeTop} from "../zones.ts";
+import {put} from "../atomic/attachments.ts";
+import {pick} from "../zones.ts";
 import { has } from "./loadout.ts";
 import { label,offer } from "./jobs.ts";
 
@@ -45,16 +45,8 @@ export function defiance(g:Game,e:Defiance) {
   if(p.life==="dead" || !has(p,"不屈"))return;
   if(e.name==="不屈"){
     if(p.life!=="dying")return;
-    const cards=[...p.fields??[]];
-    while(cards.length+p.hp<1){
-      const card=takeTop(g);
-      if(card==null)break;
-      move(g,card,deck,table);
-      move(g,card,table,attached(actor));
-      cards.push(card);
-      emit(g,{type:"reveal",actor,card});
-    }
-    p.fields=cards;
+    const count=Math.max(0,1-p.hp-(p.fields?.length??0));
+    put(g,actor,"stock",count,"upTo","reveal");
   }else{
     if(e.card!=null)drop(g,p,e.card);
     const remaining=p.fields??[];

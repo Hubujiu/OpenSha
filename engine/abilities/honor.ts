@@ -2,7 +2,8 @@ import {atom} from "../atomic/commands.ts";
 import type { Seat } from "../cards.ts";
 import type { Game,Option,Player,Use } from "../model.ts";
 import { has,publicName } from "../rules.ts";
-import { def,pick,randomIndex } from "../zones.ts";
+import {selectField} from "../atomic/attachments.ts";
+import { def,pick } from "../zones.ts";
 import { learned } from "./loadout.ts";
 import { spent } from "./filters.ts";
 import { announce,label,omit,owned,show } from "./jobs.ts";
@@ -54,8 +55,8 @@ export function honor(g:Game,e:Honor){
     }
     case "取荣":{
       const t=g.players[e.target];
-      const card=e.card??t.hand[randomIndex(g,t.hand.length)];
-      deposit(g,t,p,card);
+      const card=selectField(g,actor,t.seat,"boardChoice",e.card);
+      deposit(g,t,p,[card]);
       break;
     }
     case "鸿举":

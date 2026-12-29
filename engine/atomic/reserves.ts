@@ -6,12 +6,13 @@ import {useTimings} from "../model.ts";
 import {reserveFor,reserveById,balance,ranked,privateView,escrowWindow,credit,departed,canAlternate} from "../skill-dsl/reserve-book.ts";
 import type {Alternation,Balance,Escrow,Named,Ranking,ReserveProgram} from "../skill-dsl/reserves.ts";
 import {canGift,canTake} from "../ruleset/permissions.ts";
-import {attached,delay,gear,hand,move,receive,stored,table} from "../movement.ts";
+import {put,release} from "./attachments.ts";
+import {attached,delay,gear,hand,stored,table} from "../movement.ts";
 import {has} from "../abilities/loadout.ts";
 import {cost,payment} from "../abilities/payment.ts";
 import {deposit} from "../abilities/deposits.ts";
 import {label,omit,owned,targetOption} from "../abilities/jobs.ts";
-import {def,detach,emit,pick} from "../zones.ts";
+import {def,emit,pick} from "../zones.ts";
 import {publicName} from "../rules.ts";
 
 export type RecordName={actor:number;name:string;card:number};
@@ -113,7 +114,7 @@ function recordChoice(g:Game,p:Player,a:Named,e:ReserveStep){
   g.stack[g.stack.length-1]={...frame,reserveDone:true};
   if(e.stage==="seal"&&e.card!==undefined){
     if(!owned(p).includes(e.card))throw Error("Invalid record material");
-    deposit(g,p,p,e.card);
+    deposit(g,p,p,[e.card]);
     g.hiddenNames=[...g.hiddenNames??[],{actor,name:e.name,card:e.card}];
     announce(g,actor,a,0);
   }
@@ -189,12 +190,7 @@ function postAll(g:Game,p:Player,a:Escrow,t:Player){
   applyFlag(g,atom.flag(a.key));
   g.reserveStock={id:a.id,owner:p.seat,holder:t.seat,cards};
   announce(g,p.seat,a,0);
-  for(const id of cards){
-    move(g,id,detach(g,p,id,id===cards[0]),table);
-    move(g,id,table,attached(t.seat));
-    t.escrow=[...t.escrow??[],id];
-    emit(g,{type:"reveal",actor:t.seat,card:id});
-  }
+  put(g,t.seat,"postAll",p.seat,cards);
 }
 export function onSlashDamage(g:Game,hit:DamageEffect,amount:number){
   if(!hit.slash||hit.source==null||amount<=0)return;
@@ -209,12 +205,6 @@ function claimable(g:Game,a:Escrow,hit:DamageEffect){
      !escrowWindow(b.holder,hit.target,!!hit.slash,hit.damage,g.players[b.holder].life==="alive"&&g.players[hit.source].life==="alive"))return [];
   return b.cards.filter(i=>g.players[b.holder].escrow?.includes(i));
 }
-function release(g:Game,t:Player,p:Player,id:number){
-  if(!t.escrow?.includes(id))throw Error("Missing public deposit");
-  t.escrow=t.escrow.filter(c=>c!==id);
-  move(g,id,attached(t.seat),table);
-  receive(g,p,id,table);
-}
 export function returnOnDeath(g:Game,t:Player){
   if(t.life!=="dead")return;
   if(g.hiddenNames?.some(r=>r.actor===t.seat))g.hiddenNames=g.hiddenNames.filter(r=>r.actor!==t.seat);
@@ -226,7 +216,7 @@ export function returnOnDeath(g:Game,t:Player){
   const cards=b.cards.filter(i=>t.escrow?.includes(i));
   if(!cards.length)return;
   announce(g,b.owner,a,2,false);
-  for(const id of cards)release(g,t,g.players[b.owner],id);
+  release(g,t.seat,"returnOnDeath",b);
 }
 function claimOne(g:Game,p:Player,a:Escrow,hit:DamageEffect,card:number){
   const b=g.reserveStock;
@@ -235,7 +225,7 @@ function claimOne(g:Game,p:Player,a:Escrow,hit:DamageEffect,card:number){
   if(cards.length)g.reserveStock={...b,cards};
   else delete g.reserveStock;
   announce(g,b.owner,a,1);
-  release(g,g.players[b.holder],g.players[hit.source],card);
+  release(g,b.holder,"claimOne",hit.source,card,b);
 }
 
 function ranking(g:Game,actor:number,select:Ranking){

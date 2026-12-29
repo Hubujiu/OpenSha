@@ -2,8 +2,9 @@ import {announceSkill,discardOwned} from "../atomic/apply.ts";
 import {atom} from "../atomic/commands.ts";
 import type { Game,Option,Player } from "../model.ts";
 import type { Nature,Seat } from "../cards.ts";
-import {attached,deck,move,table} from "../movement.ts";
-import {pick,takeTop} from "../zones.ts";
+import {put} from "../atomic/attachments.ts";
+import {attached} from "../movement.ts";
+import {pick} from "../zones.ts";
 import { has } from "./loadout.ts";
 import { matchCards } from "./deposits.ts";
 import { label,omit,targetOption } from "./jobs.ts";
@@ -16,15 +17,7 @@ export type Forecast={
 
 export function openingStars(g:Game) {
   for(const p of g.players)if(has(p,"七星")){
-    const ids:number[]=[];
-    for(let i=0;i<7;i++){
-      const card=takeTop(g);
-      if(card==null)throw Error("Insufficient opening stock");
-      move(g,card,deck,table);
-      move(g,card,table,attached(p.seat));
-      ids.push(card);
-    }
-    p.fields=ids;
+    put(g,p.seat,"stock",7,"exact","silent");
     announceSkill(g,atom.announce(p.seat,"七星"));
     g.stack.push(matchCards(p.seat,"七星"));
   }

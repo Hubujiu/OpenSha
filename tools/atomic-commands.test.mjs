@@ -9,7 +9,7 @@ import {hostStatus} from "../engine/atomic/status-boundaries.ts";
 import {statusCommands,statusContract} from "../engine/atomic/status.ts";
 import {laboratory} from "../standard/lab.ts";
 import {cost,payment} from "../engine/abilities/payment.ts";
-import {deck,table,hand,gear,stored,delay,trash,processCard} from "../engine/movement.ts";
+import {attached,deck,table,hand,gear,stored,delay,trash,processCard} from "../engine/movement.ts";
 import {readPack} from "../engine/ruleset/pack.ts";
 import {snapshot} from "../engine/ruleset/core.ts";
 import {atom,atomicContract} from "../engine/atomic/commands.ts";
@@ -17,6 +17,9 @@ import {authorizeAtom} from "../engine/atomic/access.ts";
 import {placeDelay,openDelay,moveBoardCard} from "../engine/atomic/board.ts";
 import {checkPiles} from "../engine/ledger.ts";
 import {reservePile,placePile,gainMatching} from "../engine/atomic/pile.ts";
+import {put,release,selectField} from "../engine/atomic/attachments.ts";
+import {reservePrograms} from "../engine/skill-dsl/installed.ts";
+import {thirdAt} from "../tests/h3-third.ts";
 import {reserveUse,payReservedUse,enterProcessing,deliverOwned,finishProcessing} from "../engine/atomic/materials.ts";
 import {applyGift,applyTake,replaceProcessing,claimProcessing,discardOwned,debitOwned,recoverDiscard,enqueueTurn,writeRuleMark} from "../engine/atomic/apply.ts";
 import {bindOperation,lowerIntent,lowerOperation} from "../engine/atomic/lower.ts";
@@ -647,5 +650,105 @@ test("a failed or unauthorized stock search cannot consume RNG, run a predicate 
   g.discardPile=g.drawPile;
   g.drawPile=[];
   unchanged(g,()=>assert.equal(gainMatching(g,1,"rank",9),undefined));
+  checkState(g);
+});
+
+test("attachment batches preflight every source before loss, keep notice order and release only selected fields",()=>{
+  const g=createGame(laboratory(["张飞","关羽","吕布","马超"]),324),p=g.players[2],q=g.players[1];
+  const [a,b]=p.hand,foreign=q.hand[0],seq=g.sequence,start=g.transfers.length;
+  assert.ok(a!==undefined&&b!==undefined&&foreign!==undefined);
+  unchanged(g,()=>put(g,1,"owned",2,[a,foreign],"batch","reveal"),/authority/);
+  unchanged(g,()=>put(g,1,"owned",2,[a,a],"each","silent"),/material set/);
+  unchanged(g,()=>put(g,1,"owned",2,[a,b],"all","silent"),/attachment loss/);
+  put(g,1,"owned",2,[b,a],"batch","reveal");
+  assert.deepEqual(q.fields,[b,a]);
+  assert.deepEqual(g.events.filter(e=>e.seq>seq&&e.type==="reveal").map(e=>[e.actor,e.card]),[[1,b],[1,a]]);
+  assert.deepEqual(g.transfers.slice(start).map(m=>[m.id,m.src,m.dst]),[
+    [b,hand(2),table],[b,table,attached(1)],[a,hand(2),table],[a,table,attached(1)],
+  ]);
+  unchanged(g,()=>put(g,2,"owned",1,[a],"batch","silent"),/material source/);
+  unchanged(g,()=>release(g,2,"field",a),/Missing attached/);
+  release(g,1,"field",a);
+  assert.deepEqual(q.fields,[b]);
+  assert.deepEqual(g.resolving,[a]);
+  unchanged(g,()=>release(g,1,"field",a),/Missing attached/);
+  put(g,1,"judgment",a);
+  unchanged(g,()=>put(g,1,"judgment",a),/Expired judgment/);
+  release(g,1,"all");
+  assert.deepEqual(q.fields,[]);
+  assert.deepEqual(g.discardPile.slice(-2),[b,a]);
+  checkState(g);
+});
+
+test("simultaneous stock attachments distinguish shortage from a partial reveal and preserve the refill order",()=>{
+  const g=initial(),p=g.players[1];
+  g.players[2].hand.push(...g.drawPile.splice(0,g.drawPile.length-3));
+  g.discardPile.push(...g.drawPile.splice(0,2));
+  const before=structuredClone(g),seq=g.sequence;
+  unchanged(g,()=>put(g,1,"stock",4,"exact","silent"),/Insufficient/);
+  unchanged(g,()=>put(g,1,"stock",1,"upTo","open"),/attachment notice/);
+  const [one]=put(g,1,"stock",1,"exact","silent");
+  assert.equal(seq,g.sequence);
+  const rest=put(g,1,"stock",5,"upTo","reveal");
+  assert.equal(rest.length,2);
+  assert.deepEqual(p.fields,[one,...rest]);
+  assert.deepEqual(g.events.filter(e=>e.seq>seq&&e.type==="reveal").map(e=>e.card),rest);
+  assert.equal(g.resolving.length,0);
+  release(g,1,"all");
+  checkPiles(before,g);
+  checkState(g);
+});
+
+test("private seal cannot publish a new field, market aliases cannot pay a judgment",()=>{
+  const key=reservePrograms.find(a=>a.trigger==="closing").versionKey;
+  const g=structuredClone(thirdAt(key,1,25).state),{actor}=g.hiddenNames[0];
+  unchanged(g,()=>put(g,actor,"stock",1,"upTo","reveal"),/attachment notice/);
+  const [card]=reservePile(g,"market");
+  unchanged(g,()=>put(g,actor,"judgment",card),/Expired judgment/);
+});
+
+test("a live escrow cannot be spent as a field, claimed twice or returned before the holder dies",()=>{
+  const key=reservePrograms.find(a=>a.trigger==="playStart").versionKey;
+  const g=structuredClone(thirdAt(key,1,10).state),b=g.reserveStock;
+  const p=g.players[b.holder],owner=g.players[b.owner],other=g.players.find(q=>q!==owner&&q!==p);
+  const [id,...rest]=b.cards;
+  assert.ok(rest.length&&other);
+  unchanged(g,()=>release(g,p.seat,"field",id),/Missing attached/);
+  unchanged(g,()=>release(g,p.seat,"claimOne",other.seat,id,b),/Invalid deposit claim/);
+  unchanged(g,()=>release(g,p.seat,"returnOnDeath",b),/Invalid deposit return/);
+  const next={...b,cards:rest};
+  g.reserveStock=next;
+  release(g,p.seat,"claimOne",other.seat,id,b);
+  assert.equal(other.hand.at(-1),id);
+  assert.deepEqual(p.escrow,rest);
+  assert.deepEqual(g.transfers.slice(-2),[
+    {id,src:attached(p.seat),dst:table,bottom:false},{id,src:table,dst:hand(other.seat),bottom:false},
+  ]);
+  unchanged(g,()=>release(g,p.seat,"claimOne",other.seat,id,b),/Invalid deposit claim/);
+  delete g.reserveStock;
+  unchanged(g,()=>release(g,p.seat,"returnOnDeath",next),/Invalid deposit return/);
+  p.life="dead";
+  p.hp=0;
+  release(g,p.seat,"returnOnDeath",next);
+  assert.deepEqual(owner.hand.slice(-rest.length),rest);
+  assert.deepEqual(p.escrow,[]);
+  unchanged(g,()=>release(g,p.seat,"returnOnDeath",next));
+});
+
+test("blind field selection rejects explicit opponent hand ids and samples only the authorized ordered pool",()=>{
+  const g=initial(),p=g.players[2];
+  const gear=g.drawPile.find(id=>g.scenario.cards[id].effect.slot==="weapon");
+  g.drawPile.splice(g.drawPile.indexOf(gear),1);
+  p.equipment.weapon=gear;
+  unchanged(g,()=>selectField(g,1,2,"boardChoice",null),/sample/);
+  unchanged(g,()=>assert.equal(selectField(g,1,2,"boardChoice",gear),gear));
+  p.hand.push(g.drawPile.pop(),g.drawPile.pop());
+  unchanged(g,()=>selectField(g,1,2,"boardChoice",p.hand[0]),/Private attachment/);
+  unchanged(g,()=>assert.equal(selectField(g,2,2,"boardChoice",p.hand[0]),p.hand[0]));
+  for(const [order,ids] of [[["sampleOwned"],[...p.hand,gear]],[["boardChoice",null],p.hand]]){
+    const rng=(Math.imul(g.rng,1664525)+1013904223)>>>0;
+    assert.equal(selectField(g,1,2,...order),ids[Math.floor(rng*ids.length/4294967296)]);
+    assert.equal(g.rng,rng);
+  }
   checkState(g);
 });

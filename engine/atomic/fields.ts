@@ -5,11 +5,12 @@ import type {Collection,FieldProgram,Threshold} from "../skill-dsl/fields.ts";
 import {allowedGrant,canSwap,collection,fieldById,grantFor,readyThreshold,thresholdFor,uniqueCards} from "../skill-dsl/field-book.ts";
 import {has} from "../abilities/loadout.ts";
 import {label,omit,owned,targetOption} from "../abilities/jobs.ts";
-import {releaseCard,swapDeposits} from "../abilities/deposits.ts";
+import {swapDeposits} from "../abilities/deposits.ts";
 import {spendOnce} from "../abilities/filters.ts";
 import {publicName} from "../rules.ts";
-import {attached,deck,discard,move,table} from "../movement.ts";
-import {def,detach,emit,pick,randomIndex,remove,takeTop} from "../zones.ts";
+import {put,release,selectField} from "./attachments.ts";
+import {finishProcessing} from "./materials.ts";
+import {def,pick} from "../zones.ts";
 import {observePublished} from "./history.ts";
 
 type Stage=
@@ -40,12 +41,6 @@ function cue(g:Game,actor:number,a:FieldProgram,branchId:string,derived=false){
   const sourceId=derived?a.key.slice(versionKey.length+1) as `sk-${number}`:"printed";
   announceSkill(g,atom.announce(actor,skill.title,{versionKey,skillId,sourceId,branchId}));
 }
-function put(g:Game,p:Player,card:number,from:number,reveal=false){
-  move(g,card,from,table);
-  move(g,card,table,attached(p.seat));
-  p.fields=[...p.fields??[],card];
-  if(reveal)emit(g,{type:"reveal",actor:p.seat,card});
-}
 
 export function evadingSeat(g:Game){
   const e=g.events.at(-1);
@@ -65,9 +60,7 @@ export function collectAfterEvade(g:Game,actor:number,seq:number,dodger:number,a
   if(a?.listen[0]!=="evade")return false;
   applyFlag(g,atom.flag(a.listen[2]+seq));
   if(!accept)return false;
-  const card=takeTop(g);
-  if(card===null)return false;
-  put(g,p,card,deck);
+  if(!put(g,p.seat,"stock",1,"upTo","silent").length)return false;
   cue(g,actor,a,a.cue);
   return true;
 }
@@ -118,8 +111,7 @@ export function releaseAll(g:Game){
   if(g.prompt||e?.kind!=="phaseBody"||e.phase!=="prepare"||g.turn.phase!=="prepare"||
     !p.fields?.length||a?.release?.[0]!=="prepare"||!ready(g,p,a))return;
   const cards=p.fields,r=a.release;
-  p.fields=[];
-  for(const id of cards)discard(g,id,attached(p.seat));
+  release(g,p.seat,"all");
   cue(g,p.seat,a,r[2]);
   applyDraw(g,atom.draw(p.seat,r[3][1]*cards.length));
   for(const _ of cards)applyFlag(g,atom.flag(r[4][1]));
@@ -144,7 +136,7 @@ function select(g:Game,p:Player,a:Collection,e:Extract<FieldStep,{stage:"select"
   if(done||cards.length===max){
     g.stack[g.stack.length-1]={...frame,fieldDone:true};
     if(pass)return;
-    for(const id of cards)put(g,p,id,detach(g,p,id));
+    put(g,p.seat,"owned",actor,cards,"each","silent");
     cue(g,actor,a,a.cue);
     return;
   }
@@ -169,7 +161,7 @@ function point(g:Game,p:Player,a:Collection,e:Extract<FieldStep,{stage:"point"|"
     if(!q||q.actor!==actor||seq!==q.seq||q.id!==a.id||seq!==g.sequence||card===undefined||
        !p.hand.includes(card))throw Error("Expired field selection");
     delete g.pendingField;
-    put(g,p,card,detach(g,p,card));
+    put(g,p.seat,"owned",actor,[card],"each","silent");
     return;
   }
   const hit=g.events.find(t=>t.seq===seq),key=a.key+"/"+seq+"/"+point;
@@ -206,11 +198,9 @@ function tally(g:Game,p:Player,a:Collection,targets:readonly number[]){
 function sample(g:Game,p:Player,a:Collection,target:number){
   const t=g.players[target];
   if(a.listen[0]!=="playUse"||!targetPool(g,p).includes(t))throw Error("Invalid collection target");
-  const cards=owned(t);
-  if(!uniqueCards(cards))throw Error("Ambiguous sample");
-  const id=cards[randomIndex(g,cards.length)];
+  const id=selectField(g,p.seat,t.seat,"sampleOwned");
   cue(g,p.seat,a,a.cue);
-  put(g,p,id,detach(g,t,id),a.deposit[1]==="public");
+  put(g,p.seat,"owned",t.seat,[id],"each",a.deposit[1]==="public"?"reveal":"silent");
 }
 
 function threshold(g:Game,p:Player,a:Threshold){
@@ -300,7 +290,7 @@ function useGrant(g:Game,p:Player,a:Threshold,e:Extract<FieldStep,{stage:"grant"
   if(b.limit==="phase")applyFlag(g,atom.flag(b.key));
   if(op[0]==="discardBoard")cue(g,actor,a,op[1],true);
   if(b.pay[1]==="direct")debitOwned(g,p.seat,card);
-  else{releaseCard(g,p,card);remove(g.resolving,card);discard(g,card,table);}
+  else{release(g,actor,"field",card);finishProcessing(g,"spend",[card]);}
   if(op[0]==="draw"){
     applyDraw(g,atom.draw(t.seat,op[1]));
     const strike=t.hand.length>p.hand.length;

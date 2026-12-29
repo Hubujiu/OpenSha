@@ -449,8 +449,9 @@ export function installedBindings(program, root, skills, atomicNames) {
           const [ops,fns] = clauses[trigger];
           const names = ['ask','announce',...ops.split(' ')];
           if (names.some(n => !atomicNames.has(n))) throw new Error('Unknown reserve operation ' + id);
-          const module = source('engine/atomic/reserves.ts');
+          const reserveModule = source('engine/atomic/reserves.ts');
           const dispatchers = [...fns.split(' '),'runReserve','announce'].map(name => {
+            const module = name === 'release' ? source('engine/atomic/attachments.ts') : reserveModule;
             const fn = module.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === name && n.body?.statements.length);
             if (!fn) throw new Error('Missing reserve dispatcher ' + name);
             return {...location(root,fn),function:name};
@@ -568,7 +569,7 @@ export function installedBindings(program, root, skills, atomicNames) {
               names.add('upToPoints'); names.add('selectCards'); functions.push('damageField','select');
             } else if (listen[0] === 'playUse') {
               for (const op of ['targetsOther','selectTargets','sampleOwned']) names.add(op);
-              functions.push('fieldAfterUse','tally','sample');
+              functions.push('fieldAfterUse','tally','sample','selectField');
             } else throw new Error('Unknown field listener ' + id);
             functions.push('put');
             if (release) {
@@ -605,7 +606,8 @@ export function installedBindings(program, root, skills, atomicNames) {
               origin:'content/skill-fields.ts',dispatcher:paths[0],continuations:paths.slice(1)}]);
           }
           const dispatchers = [...functions,'runField','cue'].map(name => {
-            const fn = module.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === name && n.body?.statements.length);
+            const file = ['put','selectField'].includes(name) ? source('engine/atomic/attachments.ts') : module;
+            const fn = file.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === name && n.body?.statements.length);
             if (!fn) throw new Error('Missing field dispatcher ' + name);
             return {...location(root,fn),function:name};
           });
