@@ -76,11 +76,29 @@ def targets (s : Frame) (a : RecordPlan) (owner source : Nat) :=
 
 def menu (s : Frame) (a : RecordPlan) (owner source : Nat) (wire : Option (List Nat)) :=
   let seats := targets s a owner source
+  let choices := replyTargets seats (a.optional s.ruleEdition)
   s.result == 0 && s.actor == owner && s.prompt == 2 &&
   (s.people[owner]?).any (fun p => p.general == a.versionKey && p.life == 0 && Intent.has s owner p a.key) &&
   (a.evidence == "actualDamage" || (s.owner == owner && s.phase == 5)) &&
   (!a.needsPool || !s.book.any (·.point == "@canGain")) &&
-  !seats.isEmpty && s.count == seats.length + 1 && wire.all (· == seats ++ [0])
+  !seats.isEmpty && s.count == choices.length && wire.all (· == choices)
+
+theorem positive_targets (s : Frame) (a : RecordPlan) (owner source : Nat) :
+    ∀ x ∈ targets s a owner source, 0 < x := by
+  intro x hx
+  obtain ⟨⟨p,i⟩,_,ok⟩ := List.mem_filterMap.mp hx
+  dsimp at ok
+  split at ok <;> simp at ok
+  omega
+
+theorem required_target {s : Frame} {a : RecordPlan} {owner source : Nat} {xs : List Nat}
+    (h : menu s a owner source (some xs) = true) (req : a.optional s.ruleEdition = false) :
+    0 ∉ xs := by
+  simp only [menu, Bool.and_eq_true, Option.all_some, beq_iff_eq] at h
+  have choices := h.2
+  rw [choices, req]
+  intro hz
+  exact (mandatory_selection (positive_targets s a owner source) hz).2 rfl
 
 theorem menu_authority {s : Frame} {a : RecordPlan} {owner source : Nat} {wire : Option (List Nat)}
     (h : menu s a owner source wire = true) :
@@ -300,7 +318,37 @@ def ordersMatch (s t : Frame) (a : Command) (plan : RecordPlan) (p q : Ledger) :
         (t.result != 0 || !remaining.any fun o => bounds.any fun (n,i) =>
           n < t.turn && (if !o.ownDone then n == o.turn && i == h else n > o.turn && i == o.target))
 
+def pointWindow (s : Frame) : Bool :=
+  match s.pointOffer?.getD [] with
+  | [] => true
+  | [program,n] => s.ruleEdition == 1 && n > 0 && n ≤ 255 &&
+      s.result == 0 && s.prompt == 2 && s.count > 1 &&
+      (s.people[s.actor]?).any fun p => p.life == 0 &&
+        byPoint.any fun (id,key) => id == program && Intent.has s s.actor p key
+  | _ => false
+
+/-- A decline is a silent continuation, even when the initial damage was
+    accompanied by card movement or HP edits. These deltas are single-step. -/
+def continues (s t : Frame) (program n : Nat) : Prop :=
+  t.pointOffer? = some [program,n-1] ∧ t.actor = s.actor ∧ t.count = s.count ∧
+  t.turn = s.turn ∧ t.owner = s.owner ∧ t.phase = s.phase ∧ t.transfers = [] ∧
+  t.people = s.people.map (fun p => {p with changes := [], edits := []}) ∧
+  t.draw = s.draw ∧ t.discard = s.discard ∧ t.resolving = s.resolving
+
+instance (s t : Frame) (program n : Nat) : Decidable (continues s t program n) := by
+  unfold continues
+  infer_instance
+
+def pointStep (s t : Frame) (c : Command) :=
+  pointWindow s && pointWindow t &&
+    match s.pointOffer? with
+    | some [program,n] =>
+      if c.kind = 0 ∧ c.choice+1 = s.count ∧ 1 < n then decide (continues s t program n)
+      else true
+    | _ => true
+
 def accepts (s t : Frame) (c : Command) :=
+  pointStep s t c &&
   let p := view s.pilot
   let q := view t.pilot
   (match subscription "actualDamage" with
@@ -312,5 +360,21 @@ def accepts (s t : Frame) (c : Command) :=
   (match subscription "closing" with
    | some a => covered a && ordersMatch s t c a p q
    | none => emptyOrder p && emptyOrder q)
+
+theorem declined_point {s t : Frame} {c : Command} {program n : Nat}
+    (h : accepts s t c = true) (offer : s.pointOffer? = some [program,n])
+    (choose : c.kind = 0) (pass : c.choice+1 = s.count) (more : 1 < n) :
+    continues s t program n := by
+  simp only [accepts, Bool.and_eq_true] at h
+  have step := h.1
+  simp [pointStep, offer, choose, pass, more] at step
+  exact step.2
+
+theorem no_lost_point {s t : Frame} {c : Command} {program n : Nat}
+    (h : accepts s t c = true) (offer : s.pointOffer? = some [program,n+2])
+    (choose : c.kind = 0) (pass : c.choice+1 = s.count) :
+    t.pointOffer? = some [program,n+1] ∧ t.actor = s.actor ∧ t.transfers = [] := by
+  have again := declined_point h offer choose pass (by omega)
+  exact ⟨again.1,again.2.1,again.2.2.2.2.2.2.1⟩
 
 end OpenSha.RecordReplay

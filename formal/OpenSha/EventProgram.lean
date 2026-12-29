@@ -188,7 +188,24 @@ structure RecordPlan where
   operations : List String
   cap : Nat
   credit : Nat
+  priorDecline : Bool
+  decline : Bool
   deriving Repr, DecidableEq
+
+def RecordPlan.optional (a : RecordPlan) (edition : Nat) :=
+  if edition = 0 then a.priorDecline else a.decline
+
+def replyTargets (seats : List Nat) (optional : Bool) :=
+  if optional then seats ++ [0] else seats
+
+theorem mandatory_selection {seats : List Nat} {target : Nat}
+    (positive : ∀ n ∈ seats, n > 0) (chosen : target ∈ replyTargets seats false) :
+    target ∈ seats ∧ target ≠ 0 := by
+  simp [replyTargets] at chosen
+  exact ⟨chosen, Nat.ne_of_gt (positive target chosen)⟩
+
+theorem optional_skip (seats : List Nat) : (replyTargets seats true).getLast? = some 0 := by
+  simp [replyTargets]
 
 def eligible (exclude alive : Bool) (owner source target : Nat) :=
   alive && owner != target && (!exclude || target+1 != source)

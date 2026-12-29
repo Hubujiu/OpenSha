@@ -54,7 +54,7 @@ def waiting (r : Nat) : Person :=
   ⟨r,4,4,0,[],[],[],[],[],false,Status.cleared,false,false,0,[],"",[],[],[],none,false,false,[],false,none,none⟩
 def fresh (roles : List Nat) : Frame :=
   ⟨0,0,0,0,0,0,1,0,3,0,roles.map waiting,List.range 162,[],[],[],Usage.fresh,[],0,
-    (List.range roles.length).map (fun i => (Roster.names.drop (i*3)).take 3),0,0,[],false,0,0,[],[],[],[],0,0,false,[],[],[],false,[],[],[],[],0,0,false,"",0,{},none,.empty,{},none⟩
+    (List.range roles.length).map (fun i => (Roster.names.drop (i*3)).take 3),0,0,[],false,0,0,[],[],[],[],0,0,false,[],[],[],false,[],[],[],[],0,0,false,"",0,{},none,.empty,{},none,none⟩
 def modes := [[0,1,3,2],[0,1,3,2,2],[0,1,3,2,2,2],[0,1,3,1,2,2,2],
   [0,1,3,1,2,2,2,2],[0,1,3,1,3,2,2,2]]
 
@@ -77,7 +77,7 @@ theorem openings_exist : ∀ rs ∈ modes, opening (fresh rs) = true := by
       (Cards.check_iff _ _).mpr (.refl _)
     have draft := List.all_eq_true.mp drafts rs hr
     have context : (fresh rs).contextOK := by simp [Frame.contextOK,fresh,Usage.fresh]
-    have edition : (fresh rs).EditionOK := .inl rfl
+    have edition : (fresh rs).EditionOK := .inl ⟨rfl,rfl⟩
     have demand : (fresh rs).validDemand = true := rfl
     simp only [edition,context,decide_true,demand,draft, Bool.and_true, deck, h.1.1.1.1, h.1.1.1.2, h.1.1.2, h.1.2, h.2, Bool.true_and]
     simp [fresh,Frame.Registered,Ruleset.approved]

@@ -1,3 +1,4 @@
+import {recordPass} from "../engine/skill-dsl/event-editions.ts";
 import assert from "node:assert/strict";
 import {readFileSync,writeFileSync} from "node:fs";
 import {heroCatalog} from "../content/hero-catalog.ts";
@@ -38,7 +39,8 @@ const subscriptions=skillEvents.filter(a=>a.point==="recorded").map(a=>{
   const operations=ops.flatMap(op=>op[0]==="schedule"?[op[0],op[3][0]]:[op[0]]);
   const cap=ops.find(op=>op[0]==="schedule")?.[3]?.[3]??0;
   const credit=ops.find(op=>op[0]==="shield")?.[2]??0;
-  const row=[a.id,q(a.versionKey),q(a.key),q(event),filter==="nonParticipants",pool==="obtainable",list(operations),cap,credit];
+  const row=[a.id,q(a.versionKey),q(a.key),q(event),filter==="nonParticipants",pool==="obtainable",list(operations),cap,credit,
+    recordPass(a.id,0)!==null,recordPass(a.id,1)!==null];
   return "  ⟨"+row.join(",")+"⟩";
 });
 const path=new URL("../formal/OpenSha/EventBook.lean",import.meta.url);
@@ -49,6 +51,10 @@ namespace OpenSha.EventProgram
 
 def book : List Plan := [
 ${entries.join(",\n")}]
+
+def byPoint : List (Nat × String) := [${compiled.filter(a=>a.repeat==="point").map(a=>"("+a.id+","+q(a.key)+")").join(",")}]
+
+theorem unique_point : (byPoint.map Prod.fst).Nodup := by decide
 
 def records : List RecordPlan := [
 ${subscriptions.join(",\n")}]

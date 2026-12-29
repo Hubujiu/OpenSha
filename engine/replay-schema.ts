@@ -5,8 +5,8 @@ import type {Frame} from "./kernel.ts";
 // paidEquipment is sparse and only appears while a payment is suspended.
 // A v1 transcript has the original semantics and no edition field.
 // A v2 transcript always carries the edition selected by its scenario.
-export function replayHeader(edition:0|1):{evidenceVersion:1|2;ruleEdition?:1}{
-  return edition===1?{evidenceVersion:2,ruleEdition:edition}:{evidenceVersion:1};
+export function replayHeader(edition:0|1,pointOffer:number[]=[]):{evidenceVersion:1|2;ruleEdition?:1;pointOffer?:number[]}{
+  return edition===1?{evidenceVersion:2,ruleEdition:edition,pointOffer:[...pointOffer]}:{evidenceVersion:1};
 }
 export const requiredEvidence=Object.freeze([
   "damageEvidence","closedDamage","acquisitions","pendingDamage",
@@ -22,8 +22,9 @@ export const requiredEvidence=Object.freeze([
 ] as const);
 const obsoleteFields=[...archivedFields.values(),...archivedPayments],obsoleteTags=new Set(archivedPrompts.values());
 export function completeEvidence(s:Frame){
-  const valid=s.evidenceVersion===1?!Object.hasOwn(s,"ruleEdition"):
-    s.evidenceVersion===2&&Object.hasOwn(s,"ruleEdition")&&s.ruleEdition===1&&s.people.length===5;
+  const valid=s.evidenceVersion===1?!Object.hasOwn(s,"ruleEdition")&&!Object.hasOwn(s,"pointOffer"):
+    s.evidenceVersion===2&&Object.hasOwn(s,"ruleEdition")&&s.ruleEdition===1&&s.people.length===5&&
+    Object.hasOwn(s,"pointOffer")&&Array.isArray(s.pointOffer)&&s.pointOffer.every(Number.isSafeInteger);
   return valid&&!!s.pilot&&typeof s.pilot.tag==="string"&&!obsoleteTags.has(s.pilot.tag)&&
     Array.isArray(s.pilot.paymentTracks)&&s.pilot.paymentTracks.every(w=>!!w&&Object.keys(w).length===4&&
       [w.owner,w.program,w.uses,w.discount].every(n=>Number.isSafeInteger(n)&&n>=0))&&

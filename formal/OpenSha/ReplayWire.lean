@@ -107,10 +107,11 @@ private def upgradePayment (frame : Json) : Except String Json := do
 def current (frame : Json) : Except String Unit := do
   let version := (frame.getObjVal? "evidenceVersion").toOption
   if version == some (toJson (1 : Nat)) then
-    if hasField frame "ruleEdition" then throw "edition in a v1 transcript"
+    if hasField frame "ruleEdition" || hasField frame "pointOffer" then throw "edition in a v1 transcript"
   else if version == some (toJson (2 : Nat)) then
     unless (frame.getObjVal? "ruleEdition").toOption == some (toJson (1 : Nat)) do
       throw "missing or unsupported rule edition"
+    let _ ← frame.getObjValAs? (List Nat) "pointOffer"
   else throw "unknown or mixed replay evidence version"
   let pilot ← frame.getObjVal? "pilot"
   let tag ← (← pilot.getObjVal? "tag").getStr?
@@ -140,7 +141,7 @@ private def legacy (frame : Json) : Except String Unit := do
   if hasField pilot "giftChoice" then
     unless Gift.isPhase (← pilot.getObjValAs? GiftChoice "giftChoice") do
       throw "unexpected active menu in historical producer"
-  if hasField pilot "paymentTracks" || hasField pilot "recovery" || hasField pilot "giftRefill" || hasField frame "ruleEdition" || hasField frame "evidenceVersion" || names.any (fun row => hasField pilot row.2) ||
+  if hasField pilot "paymentTracks" || hasField pilot "recovery" || hasField pilot "giftRefill" || hasField frame "ruleEdition" || hasField frame "pointOffer" || hasField frame "evidenceVersion" || names.any (fun row => hasField pilot row.2) ||
       tags.any (·.2 == tag) then throw "missing version or ambiguous replay evidence"
   unless ["haoOrders","haoReceipts","haoCost","haoPicked"].all (hasField pilot) do
     throw "unrecognized historical replay evidence"

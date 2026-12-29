@@ -32,6 +32,8 @@ test("closed trigger trees bind exact program identity, source, price and contin
   reject("观星",o=>o[5][1][1]=17);
   reject("观星",o=>o[5].push(["again"]));
   reject("观星",o=>o[5].push(["nextPoint"]));
+  reject("遗计",o=>o[6].push(["announce"]));
+  reject("遗计",(o,s)=>s.body.push(["draw","owner",1,0]));
   reject("遗计",o=>o[5][1][1]=0);
   reject("遗计",o=>o[5].push(["announce"]));
   reject("反馈",o=>o[5][0][3]="discard");
@@ -86,7 +88,7 @@ test("guarded listeners, exact price combinations and bounded repetition",()=>{
     assert.equal(turnBonus([],face),0);
     assert.equal(turnBonus(["裸衣/foreign"],face),0);
   }
-  const g={players:[{seat:0,life:"alive",general:{skills:["遗计"]}}],stack:[]};
+  const g={scenario:{id:"test"},players:[{seat:0,life:"alive",general:{skills:["遗计"]}}],stack:[]};
   assert.throws(()=>startEvent(g,{actor:0,id:300005,amount:1}),/Unowned/);
   assert.throws(()=>startEvent(g,{actor:0,id:300007,amount:0}),/subject/);
   assert.throws(()=>startEvent(g,{actor:0,id:300007,amount:1,costs:[1,1]}),/subject/);
@@ -146,7 +148,7 @@ test("qualified branches cannot borrow a profile, claim twice, or lose their set
   reject(300014,(_,b)=>b[2]=["nextPoint"]);
   const key="msgs-2048-classic/sk-3570";
   const g={players:[{seat:0,life:"alive",general:{skills:[key],versionKey:"msgs-2047-classic"}}],
-    scenario:{identity:{}},result:null,stack:[],resolving:[8]};
+    scenario:{id:"test",identity:{}},result:null,stack:[],resolving:[8]};
   assert.throws(()=>startEvent(g,{id:300013,actor:0,revealed:8}),/owner/);
   g.players[0].general.versionKey="msgs-2048-classic";
   g.stack.push({kind:"gain",actor:0,card:8});
@@ -228,7 +230,7 @@ test("recipient checks run after a nested draw and use the live maximum, includi
   }
   const p={seat:0,life:"alive",general:{name:"界荀彧",versionKey:a.versionKey,skills:[a.key]}};
   const q={seat:1,life:"alive",hp:1,maxHp:4,hand:[1],general:{name:"target",skills:[]}};
-  const g={players:[p,q],scenario:{identity:{}},stack:[],result:null};
+  const g={players:[p,q],scenario:{id:"test",identity:{}},stack:[],result:null};
   startEvent(g,{id:a.id,actor:0,amount:1});
   eventChoice(g,g.stack.pop());
   const steps=g.prompt.options.find(o=>o.target===1).steps;
@@ -255,7 +257,7 @@ test("observed choices reject unscoped sources, out-of-order card use and forged
   for(const plan of plans){
     assert(Object.isFrozen(plan.record[6]));
     for(const op of recordOperations(plan.record))assert(atomicCapabilities.some(row=>row.operation===op));
-    assert.throws(()=>startEvent({players:[{}]},{id:plan.id,actor:0}),/evidence/);
+    assert.throws(()=>startEvent({scenario:{id:"test"},players:[{}]},{id:plan.id,actor:0}),/evidence/);
   }
   assert.equal(scheduleOp(closing)[3][3],5);
   const source=plan=>structuredClone(skillEvents.find(a=>a.id===plan.id));

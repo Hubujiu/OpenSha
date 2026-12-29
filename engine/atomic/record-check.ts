@@ -1,3 +1,4 @@
+import {recordPass} from "../skill-dsl/event-editions.ts";
 import {recordFor,scheduleOp,shieldAmount} from "../skill-dsl/record-book.ts";
 import type {Program} from "../skill-dsl/record-book.ts";
 import type {Frame,Command} from "../kernel.ts";
@@ -34,7 +35,8 @@ function menu(s:Frame,a:Program,owner:number,source:number,wire?:number[]){
      !visible(s,p,owner).includes(a.key)||a.record[1]!=="actualDamage"&&(s.owner!==owner||s.phase!==5)||
      a.record[3]==="obtainable"&&s.book.some(r=>r.point==="@canGain"))return false;
   const seats=recordTargets(s,a,owner,source);
-  return seats.length>0&&s.count===seats.length+1&&(!wire||same(wire,[...seats,0]));
+  const entries=recordPass(a.id,s.ruleEdition??0)===null?seats:[...seats,0];
+  return seats.length>0&&s.count===entries.length&&(!wire||same(wire,entries));
 }
 function damageMenu(s:Frame,a:Program,x:Ledger){
   if(!present(s,a))return emptyDamage(x);

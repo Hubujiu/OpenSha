@@ -214,6 +214,8 @@ function read(input:unknown,s:Scope,budget:Limit,depth=0):EventBody{
         body.push([op,from,mode,operation]);break;
       }
       case "distribute":
+        if(!last&&(index+2!==ops.length||list(ops[index+1],1)[0]!=="nextPoint"))
+          invalid("distribution must finish before continuing");
         width(4);body.push([op,integer(a[1],1,16),member(a[2],["all","others"]),integer(a[3],-16,16)]);break;
       case "pay":{
         width(3);
@@ -283,6 +285,10 @@ export function compileEvents(input:unknown):readonly CompiledEvent[]{
     const body=read(x.body,{point,source:when.includes("livingSource"),costs:when.includes("processingCosts"),
       judged:point==="judged",judging:false,canRepeat:point==="injured"&&!x.repeat,qualified},budget);
     if(!body.length)invalid("empty event");
+    // A pass consumes exactly one damage point. Restrict the repeating
+    // continuation to one owner menu with no effect on the pass branch.
+    if(x.repeat&&(body.length!==1||body[0][0]!=="choose"||body[0][1]!=="owner"||body[0][6].length))
+      invalid("per-point continuation");
     const receipt=body[0][0]==="recordChoice"?body[0]:undefined;
     if(receipt){
       if(tags.has(receipt[1]))invalid("duplicate evidence channel");

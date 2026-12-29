@@ -1,3 +1,5 @@
+import {ruleEdition} from "../../content/identity-pool.ts";
+import {recordPass} from "../skill-dsl/event-editions.ts";
 import {deliverOwned} from "./materials.ts";
 import {announceSkill,applyDraw,discardOwned} from "./apply.ts";
 import {atom} from "./commands.ts";
@@ -90,7 +92,9 @@ function offer(g:Game,a:Program,p:Player,hit?:Hit){
   const reply=(target:number|null):RecordReply=>({kind:"recordReply",id:a.id,actor:p.seat,turn:g.turn.number,...hit?{hit}:{},target});
   if(a.record[1]==="discardLoss")journal(g).asked=g.turn.number;
   const pass=a.record[1]==="closing"?[]:[reply(null)];
-  pick(g,p.seat,a.title+" · "+a.record[4],[...seats.map(t=>targetOption(g.players[t],[reply(t)])),{label:a.record[5],steps:pass}]);
+  const decline=recordPass(a.id,ruleEdition(g.scenario));
+  const menu=seats.map(t=>targetOption(g.players[t],[reply(t)]));
+  pick(g,p.seat,a.title+" · "+a.record[4],decline===null?menu:[...menu,{label:decline,steps:pass}]);
 }
 export function damageChoice(g:Game,e:Extract<Effect,{kind:"afterDamage"}>){
   const a=recordFor("actualDamage");
@@ -115,7 +119,8 @@ export function recordedReply(g:Game,e:RecordReply){
   const {actor,target,hit}=e,p=g.players[actor],a=byId(e.id);
   if(!a||e.turn!==g.turn.number||a.record[1]==="discardLoss"&&g.recordJournal?.asked!==e.turn)throw Error("Expired recorded turn");
   const seats=choices(g,a,p,hit);
-  if(!seats.length||target!==null&&!seats.includes(target))throw Error("Expired recorded choice");
+  if(!seats.length||(target===null?recordPass(a.id,ruleEdition(g.scenario))===null:!seats.includes(target)))
+    throw Error("Expired recorded choice");
   if(hit)journal(g).closed=[...g.recordJournal?.closed??[],hit.seq];
   if(a.record[1]==="discardLoss"){
     journal(g).done=e.turn;journal(g).grant={owner:actor,turn:e.turn,target:(target??-1)+1};

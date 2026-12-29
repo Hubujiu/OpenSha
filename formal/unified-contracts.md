@@ -751,3 +751,21 @@ factory. It verifies the two complete games, injects valid but incompatible
 editions mid-game, and checks malformed frame headers separately. Save
 restoration still checks the original scenario ID and pack. Historical
 layouts keep the same rules when new commands are appended.
+
+#### Passing one damage point
+
+A v2 transcript has an explicit `pointOffer` field. Its value is empty
+outside a per-point prompt and holds the program and remaining amount
+inside the prompt. V1 transcripts omit it. A repeating block has a single
+owner choice with an empty decline branch. A positive continuation
+requires an owned entry from the generated table. When a decline leaves
+another point, `RecordReplay.declined_point` preserves the actor, menu
+size, people and piles, clears the step deltas and decreases the amount
+by one. The proof assumes the initial prompt was recorded. It does not
+derive every initial trigger from a damage event.
+
+The same edition selects the legal targets of each recorded menu.
+`RecordReplay.required_target` proves that a required selection never
+offers the sentinel zero. The seed 21 replay checks this in a complete
+game, declines the first of two points, restores the second prompt and
+runs malformed successors through both validators.

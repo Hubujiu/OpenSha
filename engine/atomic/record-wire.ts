@@ -1,3 +1,5 @@
+import {ruleEdition} from "../../content/identity-pool.ts";
+import {recordPass} from "../skill-dsl/event-editions.ts";
 import {byId,scheduleOp} from "../skill-dsl/record-book.ts";
 import type {Game,Effect} from "../model.ts";
 import type {Frame} from "../kernel.ts";
@@ -25,8 +27,9 @@ export function recordWire(g:Game,first:Effect|undefined){
   const ticket=hit&&j?.damage?.find(r=>r.seq===hit.seq);
   if(hit&&(!ticket||hit.actor!==reply?.actor||ticket.actor!==hit.actor||ticket.amount!==hit.amount||
     ticket.source!==(hit.source??-1)+1))throw Error("Invalid damage evidence");
+  const optional=reply&&recordPass(reply.id,ruleEdition(g.scenario))!==null;
   const targets=reply&&q?.kind==="pick"?q.options.map((o,i)=>{
-    const e=o.steps[0],pass=i===q.options.length-1;
+    const e=o.steps[0],pass=optional&&i===q.options.length-1;
     if(pass&&closing){
       if(o.steps.length||i!==closing.length)throw Error("Invalid scheduled pass");
       return 0;

@@ -184,7 +184,7 @@ export type Assist = { kind: "assist"; actor: Seat; request: Request; rest: Seat
 
 export type Prompt =
   | { kind: "draft"; actor: Seat }
-  | { kind: "pick"; actor: Seat; title: string; options: Option[]; keji?: true }
+  | { kind: "pick"; actor: Seat; title: string; options: Option[]; keji?: true; pointOffer?:[number,number] }
   | { kind: "play"; actor: Seat }
   | { kind: "discard"; actor: Seat; count: number }
   | Defense | Assist

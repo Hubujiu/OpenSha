@@ -37,9 +37,9 @@ export const skillEvents=[
       ["take","source","selected","obtain"],
     ],[]],
   ]},
-  {id:300007,versionKey:"msgs-2047-classic",key:"遗计",point:"injured",when:[],body:[
+  {id:300007,versionKey:"msgs-2047-classic",key:"遗计",point:"injured",when:[],repeat:"point",body:[
     ["choose","owner","",["button","分配两张牌",1],"放弃",[
-      ["announce"],["distribute",2,"all",2],["nextPoint"],
+      ["announce"],["distribute",2,"all",2],
     ],[]],
   ]},
   {id:300008,versionKey:"msgs-458-classic",key:"奸雄",point:"injured",when:["processingCosts"],body:[
@@ -88,7 +88,7 @@ export const skillEvents=[
       ],[]],
     ]},
   {id:300016,versionKey:"msgs-3664-classic",key:"msgs-3664-classic/sk-3667",title:"借兵",point:"recorded",when:[],
-    body:[["recordChoice","actualDamage","nonParticipants","obtainable","选择其他角色","放弃",[
+    body:[["recordChoice","actualDamage","nonParticipants","obtainable","选择其他角色",null,[
       ["sampleOwned","recipient"],["moveCard","recipient","owner"],["revealCard","owner"],
       ["announce","take"],["useEquipment","owner"],
     ]]]},

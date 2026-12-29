@@ -1,3 +1,4 @@
+import {unifiedIdentity} from '../../standard/unified-identity.ts';
 import assert from 'node:assert/strict';
 import {isDeepStrictEqual} from 'node:util';
 import {newMatch,submit,chooseBotAction,perspective} from '../../engine/index.ts';
@@ -32,8 +33,21 @@ function prefix(key,name,seed,revision){
   return {match,state,prompt:state.prompt,selections,context:{scenario:scenario.id,seed,revision}};
 }
 
-function injury(){
-  const {match,state,prompt:q,context}=prefix(null,'郭嘉',1,166);
+// Production examples use the explicitly versioned five-seat pool. Keep
+// the old submitted examples as controls for the save decoder.
+function currentPrefix(revision){
+  const scenario=unifiedIdentity([2047,2086,3670,3998,3664].map(n=>'msgs-'+n+'-classic'));
+  const seed=21;
+  let match=newMatch(scenario,seed);
+  while(match.state.revision<revision){
+    const g=match.state,q=g.prompt,view=perspective(g,q.actor);
+    const a=q.kind==='pick'&&q.title.startsWith('借兵')?view.actions[0]:chooseBotAction(view);
+    match=submit(match,a);
+  }
+  return {match,state:match.state,prompt:match.state.prompt,context:{scenario:scenario.id,seed,revision}};
+}
+
+function injury({match,state,prompt:q,context}){
   assert(q?.kind==='pick'&&q.title==='遗计'&&state.players[q.actor].general.name==='郭嘉');
   const event=state.events.findLast(e=>e.type==='damage'&&e.actor===q.actor);
   assert.equal(event?.amount,2);
@@ -54,8 +68,7 @@ function participants(){
     expected:{source:second.target,target:first.target},actual:{source:duels[0].source,target:duels[0].target}};
 }
 
-function mandatory(){
-  const {match,state,prompt:q,context}=prefix('msgs-3664-classic','杨阜',0,47);
+function mandatory({match,state,prompt:q,context}){
   assert(q?.kind==='pick'&&q.title.startsWith('借兵'));
   const choices=q.options.map(o=>o.steps[0]);
   assert(choices.every(op=>op.kind==='recordReply'&&op.hit?.amount>0));
@@ -91,7 +104,9 @@ export function installedWitnesses(report,catalog){
     return programs[0].executable;
   };
   const cost=byPage(2476),refund=byPage(13704);
-  const legal=[injury(),participants(),mandatory()];
+  assert.equal(injury(prefix(null,'郭嘉',1,166)).actual,false);
+  assert.equal(mandatory(prefix('msgs-3664-classic','杨阜',0,47)).actual,true);
+  const legal=[injury(currentPrefix(25)),participants(),mandatory(currentPrefix(18))];
   const operations=[
     opponent(byPage(3674)),
     {page:4000,field:'drawWhenBehind',context:{held:4,source:8},

@@ -10,7 +10,7 @@ export type RecordOp=
   | readonly ["shield","recipient",1]
   | readonly ["schedule","ownClose","nextRecipientClose",readonly ["matchHand","owner","recipient",number,string]];
 export type RecordChoice=readonly ["recordChoice",Evidence,"others"|"nonParticipants","any"|"obtainable",
-  string,string,readonly RecordOp[]];
+  string,string|null,readonly RecordOp[]];
 
 function member<const T extends string>(x:unknown,values:readonly T[]):T{
   if(typeof x!=="string"||!values.includes(x as T))invalid("record selector");
@@ -58,7 +58,9 @@ export function compileRecord(raw:unknown):RecordChoice{
     evidence!=="actualDamage"&&(pool!=="any"||card!=="absent"||
       seen.has("schedule")!==(evidence==="closing")||seen.has("shield")!==(evidence==="discardLoss")))
     invalid("record evidence coverage");
-  return ["recordChoice",evidence,filter,pool,text(args[4],48),text(args[5],48),body];
+  const pass=args[5]===null?null:text(args[5],48);
+  if(pass===null&&evidence!=="actualDamage")invalid("unverified required selection");
+  return ["recordChoice",evidence,filter,pool,text(args[4],48),pass,body];
 }
 
 export function recordOperations(r:RecordChoice):string[]{

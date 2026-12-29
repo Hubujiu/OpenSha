@@ -498,6 +498,12 @@ run_cmd do
 #print axioms OpenSha.Counter.ledger_bounded
 #print axioms OpenSha.Counter.pending_bounded
 #print axioms OpenSha.RecordReplay.installed_coverage
+#print axioms OpenSha.EventProgram.unique_point
+#print axioms OpenSha.EventProgram.mandatory_selection
+#print axioms OpenSha.EventProgram.optional_skip
+#print axioms OpenSha.RecordReplay.required_target
+#print axioms OpenSha.RecordReplay.declined_point
+#print axioms OpenSha.RecordReplay.no_lost_point
 #print axioms OpenSha.RecordReplay.menu_authority
 #print axioms OpenSha.RecordReplay.credit_authority
 #print axioms OpenSha.RecordReplay.single_recipient

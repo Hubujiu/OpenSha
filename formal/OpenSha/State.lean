@@ -1058,6 +1058,8 @@ structure Frame where
   -- v1 and archived transcripts are frozen at zero. ReplayWire requires
   -- an explicit edition in every v2 frame, including opening and terminal.
   ruleEdition? : Option Nat := none
+  -- In v2 an empty list means no open damage-point prompt.
+  pointOffer? : Option (List Nat) := none
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
 namespace Frame
@@ -1241,7 +1243,8 @@ def Registered (s : Frame) :=
 instance (s : Frame) : Decidable s.Registered := by unfold Registered; infer_instance
 
 def EditionOK (s : Frame) : Prop :=
-  s.ruleEdition? = none ∨ (s.ruleEdition? = some 1 ∧ s.people.length = 5)
+  (s.ruleEdition? = none ∧ s.pointOffer? = none) ∨
+    (s.ruleEdition? = some 1 ∧ s.people.length = 5 ∧ s.pointOffer?.isSome)
 
 instance (s : Frame) : Decidable s.EditionOK := by unfold EditionOK; infer_instance
 

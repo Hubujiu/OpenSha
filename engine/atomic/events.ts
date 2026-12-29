@@ -1,3 +1,5 @@
+import {ruleEdition} from "../../content/identity-pool.ts";
+import {eventAt} from "../skill-dsl/event-editions.ts";
 import {atom} from "./commands.ts";
 import {judgmentById} from "../skill-dsl/judgment-book.ts";
 import {reactionById} from "../skill-dsl/reaction-book.ts";
@@ -210,14 +212,14 @@ function lower(g:Game,a:CompiledEvent,ctx:EventContext,body:EventBody,b:Binding=
   return result;
 }
 
-function operation<T extends "choose"|"judge">(e:EventCursor,kind:T){
-  const a=byId.get(e.id);
+function operation<T extends "choose"|"judge">(e:EventCursor,kind:T,edition:0|1=1){
+  const a=eventAt(e.id,edition);
   const op=a?.blocks[e.block]?.[e.index];
   if(!a || op?.[0]!==kind)throw Error("Unknown event continuation");
   return {a,op:op as T extends "choose"?Offer:Judgment};
 }
 export function eventChoice(g:Game,e:Extract<EventEffect,{kind:"eventChoice"}>){
-  const {a,op}=operation(e,"choose");
+  const {a,op}=operation(e,"choose",ruleEdition(g.scenario));
   const actor=subject(e,op[1]),p=g.players[actor];
   if(p.life==="dead")return;
   const options:Option[]=alternatives(g,a,e,actor,op[3]).map(({binding,...o})=>({
@@ -228,6 +230,8 @@ export function eventChoice(g:Game,e:Extract<EventEffect,{kind:"eventChoice"}>){
   options.push({label:label(g,a,e,op[4]),steps:fallback});
   const suffix=label(g,a,e,op[2]);
   pick(g,actor,(a.title??a.key)+(suffix?" · "+suffix:""),options);
+  if(a.repeat==="point"&&e.block===0&&e.index===0&&ruleEdition(g.scenario)===1&&g.prompt?.kind==="pick")
+    g.prompt.pointOffer=[a.id,e.amount!];
 }
 
 export function branchPlan(cursor:EventCursor,suit:Suit){
@@ -255,7 +259,7 @@ export function judgementName(judge:Judge){
 }
 
 export function startEvent(g:Game,ctx:EventContext){
-  const a=byId.get(ctx.id);
+  const a=eventAt(ctx.id,ruleEdition(g.scenario));
   if(!a || !g.players[ctx.actor])throw Error("Unknown event");
   if(a.record)throw Error("Missing physical evidence");
   if(!has(g.players[ctx.actor],a.key))throw Error("Unowned event");
