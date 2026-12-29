@@ -36,6 +36,8 @@ import {decisionPrograms} from "../engine/skill-dsl/installed.ts";
 import {decideCell,branch,paymentCount,sources,deferDraw,consumeDraw,faceAt,announced} from "../engine/skill-dsl/decision-book.ts";
 import {settleCell} from "../engine/atomic/decisions.ts";
 import {visible} from "../engine/intent.ts";
+import {publicSkills} from "../engine/abilities/loadout.ts";
+import {linkGrants} from "../engine/skill-dsl/grants.ts";
 import {heroCatalog} from "../content/hero-catalog.ts";
 import {strikePrograms} from "../engine/skill-dsl/installed.ts";
 import {permittedTarget,resolvePlan,revealCount,matchBonus,refused,normalizeStrike} from "../engine/skill-dsl/strike-book.ts";
@@ -383,8 +385,20 @@ for(const shown of [1,2,3,20])for(const turn of [1,2,3,5,20])for(const due of [n
 for(const {general} of heroCatalog)for(const suppressed of [false,true])for(const changed of [false,true]){
   const version=general.versionKey??general.name;
   add({domain:"retained",version,suppressed,changed},()=>
-    visible({pilot:{silenced:suppressed?[0]:[]}},{general:version,awakened:changed},0));
+    visible({pilot:{silenced:suppressed?[0]:[]}},{general:version,awakened:changed,returned:changed},0));
 }
+// Include both asymmetric receipt combinations. Neither a field threshold
+// nor an unrelated growth receipt can confer the other's derived ability.
+const linked=linkGrants(heroCatalog,fieldPrograms,progressPrograms);
+for(const {general} of heroCatalog)for(const suppressed of [false,true])
+  for(const awakened of [false,true])for(const returned of [false,true]){
+    const version=general.versionKey??general.name;
+    const grants=linked.filter(r=>r.version===version&&(r.receipt==="threshold"?awakened:returned));
+    const spent=grants.map(r=>r.source);
+    const keys=publicSkills({general,mountedSilence:suppressed,spent});
+    assert.deepEqual(visible({pilot:{silenced:suppressed?[0]:[]}},{general:version,awakened,returned},0),keys);
+    record({domain:"learnedSkills",version,awakened,returned,suppressed},{accepted:true,value:[grants,keys]});
+  }
 for(let owner=0;owner<5;owner++)for(const rng of [0,1,12345,0x7fffffff,0x80000000,0xffffffff])
   for(const pile of [[],[0],[20,90],[111,5,154,6,129],[3,47,110,16,114,138,71,5,130,159],
     Array.from({length:17},(_,i)=>(i*19+owner)%162)])
@@ -1276,7 +1290,7 @@ const report={schemaVersion:1,counts,total:rows.length,routingMoves,contracts,co
     "engine/atomic/decisions.ts","engine/atomic/decision-check.ts","engine/skill-dsl/decision-book.ts",
     "engine/atomic/strikes.ts","engine/atomic/strike-check.ts","engine/skill-dsl/strike-book.ts",
     "engine/atomic/staged.ts","engine/atomic/staged-check.ts","engine/skill-dsl/staged-book.ts",
-    "engine/atomic/progress.ts","engine/atomic/progress-check.ts","engine/atomic/payment-check.ts","engine/skill-dsl/progress-book.ts",
+    "engine/skill-dsl/grants.ts","engine/abilities/loadout.ts","engine/atomic/progress.ts","engine/atomic/progress-check.ts","engine/atomic/payment-check.ts","engine/skill-dsl/progress-book.ts",
     "engine/atomic/reserves.ts","engine/atomic/reserve-check.ts","engine/skill-dsl/reserve-book.ts",
     "engine/atomic/reactions.ts","engine/atomic/reaction-check.ts","engine/skill-dsl/reaction-book.ts",
     "engine/atomic/gifts.ts","engine/atomic/gift-check.ts","engine/atomic/gift-phase.ts","engine/atomic/gift-action.ts","engine/atomic/gift-return.ts","engine/skill-dsl/gift-book.ts",

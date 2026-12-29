@@ -610,7 +610,7 @@ function journalLoadouts(s:Frame,t:Frame){
     return v.turn>=s.turn&&v.turn<=t.turn&&v.people.length===t.people.length&&v.people.every((p,i)=>{
       const state=phase.people[i];
       return !!state&&!p.silenced&&!p.partner&&p.general===t.people[i].general&&
-        sameData(p.skills??[],loadout(p.general,state.awakened||state.returned,!!phase.pilot.silenced?.includes(i)));
+        sameData(p.skills??[],loadout(p.general,state,!!phase.pilot.silenced?.includes(i)));
     });
   });
 }

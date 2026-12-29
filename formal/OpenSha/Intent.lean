@@ -82,7 +82,7 @@ open Targeting
 
 def held (p : Person) (id : Nat) := p.hand.contains id || p.storage.contains id
 def ownedKeys (s : Frame) (i : Nat) (p : Person) :=
-  Roster.publicSkills p.general (p.awakened || p.returned) (s.pilot.silenced.contains i)
+  Roster.publicSkills p.general p.awakened p.returned (s.pilot.silenced.contains i)
 
 def has (s : Frame) (i : Nat) (p : Person) (skill : String) := (ownedKeys s i p).contains skill
 

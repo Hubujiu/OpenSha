@@ -5,6 +5,7 @@ import type { Game,Player } from "../model.ts";
 
 type Bearer = Pick<Player,"general"|"concealed"|"spent"|"silenced"|"benefit"|"resent"|"hp"|"seized"|"withheld"|"breaches"|
   "pressure"|"mountedSilence"|"finalBlow">;
+// Laboratory tables also use printed (unqualified) abilities.
 const grants = [
   ...progressions,
   {source:"拜印",grant:"极略"},
@@ -16,6 +17,10 @@ const grants = [
   {source:"鸿举",grant:"清侧"},
   {source:"破势",grant:"怀柔"},
 ] as const;
+function entitled(p:Bearer,r:typeof grants[number]){
+  return !!p.spent?.includes(r.source)&&(!("version" in r)||
+    p.general?.versionKey===r.version&&p.general.skills.includes(r.source));
+}
 const none:readonly string[]=Object.freeze([]);
 
 // During the empowered rescue window, bystanders keep compulsory abilities.
@@ -35,10 +40,10 @@ export function learned(p:Bearer,name:string) {
   if(p.breaches?.length && name==="无双")return true;
   if(p.benefit==="treasure" && name==="集智")return true;
   if(!p.spent?.length)return false;
-  return grants.some(({source,grant})=>name===grant && p.spent!.includes(source));
+  return grants.some(r=>name===r.grant&&entitled(p,r));
 }
 export function has(p:Bearer,skill:string) {
-  if(p.spent?.length && progressions.some(r=>r.revoke && r.revoke===skill && p.spent!.includes(r.source)))return false;
+  if(p.spent?.length && progressions.some(r=>r.revoke && r.revoke===skill && entitled(p,r)))return false;
   if(skill==="缠怨")return !!p.resent;
   if(suppressed(p,skill))return false;
   if(skill==="决堰" && p.spent?.includes("破势"))return false;
@@ -53,13 +58,16 @@ export function publicSkills(p:Bearer):readonly string[] {
   if(!p.pressure && !p.mountedSilence && !p.finalBlow && !p.seized && !p.withheld && !p.resent && !p.spent?.length &&
       p.benefit!=="treasure" && !p.breaches?.length)return Object.isFrozen(base)?base:[...base];
   const names=new Set(base);
-  for(const r of progressions)if(r.revoke && p.spent?.includes(r.source))names.delete(r.revoke);
+  for(const r of progressions)if(r.revoke&&entitled(p,r))names.delete(r.revoke);
   if(p.breaches?.length)names.add("无双");
   if(p.finalBlow)names.add("完杀");
   if(p.resent)names.add("缠怨");
   if(p.spent?.includes("破势"))names.delete("决堰");
   if(p.benefit==="treasure")names.add("集智");
-  for(const {source,grant:key} of grants)if(p.spent?.includes(source))names.add(key);
+  for(const r of grants)if(entitled(p,r)){
+    const {grant:key}=r;
+    names.add(key);
+  }
   if(p.seized)names.add(p.seized.skill);
   if(p.withheld)names.delete(p.withheld);
   return [...names].filter(name=>!suppressed(p,name));

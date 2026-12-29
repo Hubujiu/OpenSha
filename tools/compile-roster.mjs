@@ -10,6 +10,7 @@ import {heroCatalog} from '../content/hero-catalog.ts';
 import {builtinSkillLibrary} from '../content/skill-library.ts';
 import {wuSkillLibrary} from '../content/wu-skill-library.ts';
 import * as installed from '../engine/skill-dsl/installed.ts';
+import {linkGrants} from '../engine/skill-dsl/grants.ts';
 import {compileSkillLibrary} from '../engine/skill-dsl/library.ts';
 import {readPack} from '../engine/ruleset/pack.ts';
 
@@ -158,9 +159,15 @@ export const standardPrograms=Object.values(installed).flat();
 export function buildRoster({heroes=heroCatalog,order=historicalPilotOrder,libraries=standardLibraries,
   programs=standardPrograms,snapshot=sourceSnapshot(),kinds=retainedSkills}={}){
   const profiles=profileRows(heroes,order),links=linkPrograms(heroes,libraries,programs);
+  const grants=linkGrants(heroes,installed.fieldPrograms,installed.progressPrograms);
+  for(const r of grants){
+    const source=programs.find(p=>p.id===r.program);
+    assert(source?.versionKey===r.version&&source.key===r.source&&source.grant?.key===r.grant&&
+      (source.revoke??'')===r.revoke,'Mismatched derived skill '+r.grant);
+  }
   const references=sourceReferences(heroes,snapshot,kinds);
   assert.deepEqual(references.map(([q])=>q),links.map(([q])=>q),'Source order differs from the skill slots');
-  return {profiles,links,references,artifacts:{
+  return {profiles,links,references,grants,artifacts:{
     'content/compiled/skill-references.ts':renderSources(references),
     'content/compiled/skill-bindings.ts':renderBindings(links),
     'formal/OpenSha/RosterData.lean':renderRoster(profiles),

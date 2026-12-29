@@ -280,6 +280,14 @@ run_cmd do
 #print axioms OpenSha.Kernel.stream_safety
 #print axioms OpenSha.Kernel.end_play_bound
 #print axioms OpenSha.Kernel.closing_decreases
+#print axioms OpenSha.Roster.grant_authority
+#print axioms OpenSha.Roster.threshold_requires_receipt
+#print axioms OpenSha.Roster.growth_requires_receipt
+#print axioms OpenSha.Roster.unique_grants
+#print axioms OpenSha.Roster.grants_inactive
+#print axioms OpenSha.Roster.original_skills
+#print axioms OpenSha.Roster.proper_bearer
+#print axioms OpenSha.Roster.progression_valid
 #print axioms OpenSha.Frame.skip_authority
 #print axioms OpenSha.Closing.offer_without_debt
 #print axioms OpenSha.Closing.archived_route

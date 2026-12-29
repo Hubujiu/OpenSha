@@ -1092,7 +1092,7 @@ def rulesView (s : Frame) : Ruleset.View :=
   let players := s.people.zipIdx.map fun (p,i) =>
     Ruleset.PublicSeat.mk p.alive p.hp p.cap p.hand.length p.general
       (p.equipment.map Deck.face) p.status.linked p.status.faceDown ""
-      (Roster.publicSkills p.general (p.awakened || p.returned) (s.pilot.silenced.contains i)) false
+      (Roster.publicSkills p.general p.awakened p.returned (s.pilot.silenced.contains i)) false
   ⟨players,s.owner,s.turn,s.extra,s.ruleMarks,s.result != 0,
     s.draw.length + s.discard.length,s.resolving,s.extras⟩
 
@@ -1202,7 +1202,7 @@ def skipFacts (s : Frame) : Query.Facts :=
 
 def skipSource (s : Frame) : Option Nat := do
   let p ← s.people[s.actor]?
-  let keys := Roster.publicSkills p.general (p.awakened || p.returned) (s.pilot.silenced.contains s.actor)
+  let keys := Roster.publicSkills p.general p.awakened p.returned (s.pilot.silenced.contains s.actor)
   let a ← (Query.run Query.book keys "skipPhase" s.skipFacts).head?
   return a.id
 
@@ -1212,11 +1212,11 @@ def skipRequest (s : Frame) := (s.skipSource.map (fun id => [id,4])).getD []
 
 theorem skip_authority {s : Frame} {id : Nat} (h : s.skipSource = some id) :
     ∃ p, s.people[s.actor]? = some p ∧ ∃ a ∈ Query.book, a.id = id ∧ a.point = "skipPhase" ∧
-      a.key ∈ Roster.publicSkills p.general (p.awakened || p.returned) (s.pilot.silenced.contains s.actor) := by
+      a.key ∈ Roster.publicSkills p.general p.awakened p.returned (s.pilot.silenced.contains s.actor) := by
   cases seat : s.people[s.actor]? with
   | none => simp [skipSource,seat] at h
   | some p =>
-    let keys := Roster.publicSkills p.general (p.awakened || p.returned) (s.pilot.silenced.contains s.actor)
+    let keys := Roster.publicSkills p.general p.awakened p.returned (s.pilot.silenced.contains s.actor)
     unfold skipSource at h
     rw [seat] at h
     change ((Query.run Query.book keys "skipPhase" s.skipFacts).head?.bind fun a => some a.id) = some id at h

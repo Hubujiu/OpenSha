@@ -167,7 +167,7 @@ def matchesView (s t : Frame) (v : View) :=
     v.people.zipIdx.all fun (p,i) =>
       (phase.people[i]?).any fun q => !p.silenced && p.partner.isEmpty &&
         t.generals[i]? == some p.general &&
-        p.skills == Roster.publicSkills p.general (q.awakened || q.returned) (phase.pilot.silenced.contains i)
+        p.skills == Roster.publicSkills p.general q.awakened q.returned (phase.pilot.silenced.contains i)
 
 def check (s t : Frame) : Observation → Bool
   | .begin v _ | .output v | .query v .. => matchesView s t v

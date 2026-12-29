@@ -45,15 +45,16 @@ const familyByName=new Map<string,typeof families[number]>(catalog.map(row=>[row
 // Reconstruct from the validated public frame. Never trust the skill names
 // inside the extension journal as evidence of a grant.
 const locked=new Set<string>(compulsory);
-export function loadout(general:string,changed:boolean,suppressed:boolean){
+export function loadout(general:string,receipts:Pick<Person,"awakened"|"returned">,suppressed:boolean){
   let names=skills.get(general)??[];
-  if(changed)for(const r of progressions)if(names.includes(r.source)){
+  for(const r of progressions)if(r.version===general&&names.includes(r.source)&&
+      (r.receipt==="threshold"?receipts.awakened:receipts.returned)){
     names=[...names.filter(k=>k!==r.revoke),r.grant];
   }
   return suppressed?names.filter(k=>locked.has(k)):names;
 }
 export function visible(s:Frame,p:Person,i:number) {
-  return loadout(p.general,p.awakened||p.returned,!!s.pilot.silenced?.includes(i));
+  return loadout(p.general,p,!!s.pilot.silenced?.includes(i));
 }
 const has = (s: Frame, p: Person, skill: string) =>
   visible(s,p,s.people.indexOf(p)).includes(skill);

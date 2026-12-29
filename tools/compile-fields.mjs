@@ -3,7 +3,7 @@ import {readFileSync,writeFileSync} from "node:fs";
 import {heroCatalog} from "../content/hero-catalog.ts";
 import {skillFields} from "../content/skill-fields.ts";
 import {compileFields} from "../engine/skill-dsl/fields.ts";
-import {progressions} from "../engine/generated.ts";
+import {grants,checkPublishedGrants} from "./compile-grants.mjs";
 
 const literal=x=>{
   if(typeof x==="string")assert.match(x,/^[a-zA-Z0-9_./-]*$/);
@@ -16,7 +16,8 @@ for(const a of rows){
   assert(heroCatalog.find(h=>h.versionKey===a.versionKey)?.general.skills.includes(a.key),"Unbound "+a.key);
   if(a.form==="threshold"){
     assert(rows.some(s=>s.versionKey===a.versionKey&&s.form==="collect"),"Missing pile");
-    assert(progressions.some(r=>r.source===a.key&&r.grant===a.grant.key&&!r.revoke),"Invalid grant");
+    assert.deepEqual(grants.find(r=>r.source===a.key),
+      {program:a.id,version:a.versionKey,source:a.key,grant:a.grant.key,revoke:"",receipt:"threshold"},"Invalid grant");
   }
 }
 function store(a){
@@ -62,5 +63,6 @@ def penalty (flags : List String) :=
 end OpenSha.Field
 `;
 if(process.argv.includes("--write"))writeFileSync(path,data);
+else await checkPublishedGrants();
 assert.equal(readFileSync(path,"utf8").replaceAll("\r\n","\n"),data,"Stale field book");
 console.log("Verified "+rows.length+" attached-card programs.");

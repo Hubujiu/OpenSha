@@ -409,7 +409,14 @@ def process (json : Json) : Except String Json := do
     let version ← json.getObjValAs? String "version"
     let changed ← json.getObjValAs? Bool "changed"
     let suppressed ← json.getObjValAs? Bool "suppressed"
-    return accepted (toJson (Roster.publicSkills version changed suppressed))
+    return accepted (toJson (Roster.publicSkills version changed changed suppressed))
+  | "learnedSkills" =>
+    let version ← json.getObjValAs? String "version"
+    let awakened ← json.getObjValAs? Bool "awakened"
+    let returned ← json.getObjValAs? Bool "returned"
+    let suppressed ← json.getObjValAs? Bool "suppressed"
+    return accepted (Json.arr #[toJson (Roster.grants version awakened returned),
+      toJson (Roster.publicSkills version awakened returned suppressed)])
   | "strikeTarget" =>
     let version ← json.getObjValAs? String "version"
     let some a := Strike.lookup version | return rejected

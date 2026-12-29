@@ -504,6 +504,17 @@ roster and proves membership after suppression. `SkillKinds.lean` is
 generated from the reviewed list and proves uniqueness. This list is
 cross-checked against available current classic rules as material arrives.
 
+`Roster.grant_authority` characterizes every derived skill by its installed
+`Field.unlocks` or `Progress.book` program, version and specific receipt.
+A threshold receipt cannot authorize a growth grant or revoke its old key.
+The converse holds for a growth receipt and a threshold grant.
+`Roster.original_skills` keeps the printed loadout when neither was issued.
+`Roster.proper_bearer` checks that the issuing version owns the source and
+any revoked skill. The host links both program families before generating
+the books. After the build, the verifier compares the entire Lean export
+with those linked rows, including the program IDs. The isolated admission
+build repeats both checks in its own copy of the catalog.
+
 `Kernel.JournalLoadout.accepted` additionally requires the loadout check
 for every observation in an accepted prefix or match. The ordered skills,
 general, partner and suppression state are checked at event begin, query

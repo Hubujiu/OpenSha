@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {readFileSync,writeFileSync} from "node:fs";
 import {heroCatalog} from "../content/hero-catalog.ts";
 import {skillProgress} from "../content/skill-progress.ts";
-import {progressions} from "../engine/generated.ts";
+import {grants,checkPublishedGrants} from "./compile-grants.mjs";
 import {bindProgress} from "../engine/skill-dsl/progress.ts";
 
 const rows=bindProgress(skillProgress);
@@ -14,8 +14,8 @@ const encode=x=>{
 function emit(a){
   const h=heroCatalog.find(h=>h.versionKey===a.versionKey)?.general;
   assert(h?.skills.includes(a.key),"Unbound "+a.key);
-  if(a.grant)assert.deepEqual(progressions.find(r=>r.source===a.key),
-    {source:a.key,grant:a.grant.key,revoke:a.revoke},"Unregistered grant");
+  if(a.grant)assert.deepEqual(grants.find(r=>r.source===a.key),
+    {program:a.id,version:a.versionKey,source:a.key,grant:a.grant.key,revoke:a.revoke,receipt:"growth"},"Unregistered grant");
   const upgrade=rows.find(b=>b.require?.[2]===a.key);
   const fields=[a.id,a.versionKey,a.key,a.watch==="prepare"?a.grant?"growth":"discount":a.watch,
     a.require?.[2]??"",a.grant?.key??"",a.menu?.[0][1]??a.cost?.[1]??a.grant?.select[1]??0,
@@ -50,5 +50,6 @@ def basic (name : String) := Deck.rows.any fun r => r.family == 0 && r.name == n
 end OpenSha.Progress
 `;
 if(process.argv.includes("--write"))writeFileSync(path,data);
+else await checkPublishedGrants();
 assert.equal(readFileSync(path,"utf8").replaceAll("\r\n","\n"),data,"Stale progression book");
 console.log("Verified "+rows.length+" progression programs.");

@@ -4,11 +4,16 @@ import {heroCatalog} from '../content/hero-catalog.ts';
 import {heroSkillBindings} from '../content/hero-skill-bindings.ts';
 import {historicalPilotOrder} from '../content/identity-order.ts';
 import {productionCatalog} from '../engine/skill-dsl/catalog.ts';
-import {roster,pilotRoster} from '../engine/generated.ts';
+import {roster,pilotRoster,progressions} from '../engine/generated.ts';
+import {linkGrants} from '../engine/skill-dsl/grants.ts';
+import {fieldPrograms,progressPrograms} from '../engine/skill-dsl/installed.ts';
+import {has,learned,publicSkills} from '../engine/abilities/loadout.ts';
+import {loadout} from '../engine/intent.ts';
 import {buildRoster,standardPrograms,profileRows,linkPrograms,standardLibraries} from './compile-roster.mjs';
 
 test('the historical export order and every installed rule binding follow the source roster',()=>{
-  const {profiles,links}=buildRoster();
+  const {profiles,links,grants}=buildRoster();
+  assert.deepEqual(grants,progressions);
   assert.deepEqual(profiles,{roster,pilot:pilotRoster});
   const slots=new Map(links);
   assert.equal(slots.size,links.length);
@@ -102,4 +107,91 @@ test('every catalog credential is bound to a current owner, skill, mode, revisio
   const old=structuredClone(heroCatalog),p=old.find(r=>r.general.revision);
   p.general.revision--;
   assert.throws(()=>sourceReferences(old,snapshot),/Stale general source/);
+});
+
+test('each learned ability requires its own printed source and exact receipt',()=>{
+  const grants=linkGrants(heroCatalog,fieldPrograms,progressPrograms);
+  assert.deepEqual(grants,progressions);
+  assert(Object.isFrozen(grants)&&grants.every(Object.isFrozen));
+  assert(grants.some(r=>r.receipt==='threshold')&&grants.some(r=>r.receipt==='growth'));
+  for(const r of grants){
+    const {general}=heroCatalog.find(h=>h.versionKey===r.version);
+    const p={general,spent:[r.source]};
+    const threshold=r.receipt==='threshold';
+    const earned={awakened:threshold,returned:!threshold};
+    const wrong={awakened:!threshold,returned:threshold};
+    const skills=general.skills.filter(k=>k!==r.revoke).concat(r.grant);
+    assert.deepEqual(loadout(r.version,earned,false),skills);
+    assert.deepEqual(loadout(r.version,wrong,false),general.skills);
+    assert.deepEqual(publicSkills(p),skills);
+    assert(has(p,r.grant)&&learned(p,r.grant));
+    if(r.revoke)assert(!has(p,r.revoke));
+    const other=heroCatalog.find(h=>h.general.versionKey&&h.versionKey!==r.version).general;
+    for(const holder of [other,{...general,versionKey:other.versionKey},
+      {...general,skills:general.skills.filter(k=>k!==r.source)}]){
+      const forged={general:holder,spent:[r.source]};
+      assert(!has(forged,r.grant)&&!learned(forged,r.grant));
+      assert.deepEqual(publicSkills(forged),holder.skills);
+    }
+  }
+});
+
+test('grant linking rejects missing piles, conflicting issuers and printed or orphaned grants',()=>{
+  const activate=fieldPrograms.find(a=>a.form==='threshold');
+  const evolve=progressPrograms.find(a=>a.grant);
+  const reject=(heroes,fields,plans,error)=>assert.throws(()=>linkGrants(heroes,fields,plans),error);
+  reject(heroCatalog,[...fieldPrograms,activate],progressPrograms,/duplicate grant/);
+  reject(heroCatalog,fieldPrograms.filter(a=>a.form!=='collect'),progressPrograms,/missing grant pile/);
+  reject(heroCatalog,fieldPrograms,[evolve],/missing grant source/);
+  reject(heroCatalog,fieldPrograms,progressPrograms.map(a=>a===evolve?{...a,id:activate.id}:a),/duplicate grant/);
+  for(const key of [evolve.grant.key,activate.grant.key]){
+    const heroes=structuredClone(heroCatalog);
+    heroes[0].general.skills.push(key);
+    reject(heroes,fieldPrograms,progressPrograms,/unbound grant/);
+  }
+  for(const key of [activate.key,evolve.key,evolve.revoke]){
+    const heroes=structuredClone(heroCatalog);
+    const h=heroes.find(h=>h.general.skills.includes(key));
+    h.general.skills=h.general.skills.filter(k=>k!==key);
+    reject(heroes,fieldPrograms,progressPrograms,/unbound grant/);
+  }
+});
+
+test('grant plans bootstrap without a previous export and reject stale generated data',async t=>{
+  const {mkdirSync,mkdtempSync,cpSync,writeFileSync,readFileSync,rmSync}=await import('node:fs');
+  const {tmpdir}=await import('node:os');
+  const {resolve,dirname}=await import('node:path');
+  const {spawnSync}=await import('node:child_process');
+  const dir=mkdtempSync(resolve(tmpdir(),'opensha-grants-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  for(const file of ['content/hero-catalog.ts','content/skill-fields.ts','content/skill-progress.ts',
+      'content/compiled/identity-imports.ts','engine/skill-dsl/data.ts','engine/skill-dsl/fields.ts',
+      'engine/skill-dsl/progress.ts','engine/skill-dsl/grants.ts','tools/compile-fields.mjs',
+      'tools/compile-progress.mjs','tools/compile-grants.mjs']){
+    const dest=resolve(dir,file);
+    mkdirSync(dirname(dest),{recursive:true});
+    cpSync(new URL('../'+file,import.meta.url),dest);
+  }
+  mkdirSync(resolve(dir,'formal/OpenSha'),{recursive:true});
+  const run=(name,mode,stale=false)=>{
+    const p=spawnSync(process.execPath,['tools/compile-'+name+'.mjs',mode],{cwd:dir,encoding:'utf8'});
+    if(p.error)throw p.error;
+    assert.equal(p.status,stale?1:0,p.stderr);
+    if(stale)assert.match(p.stderr,/Generated skill grants differ/);
+  };
+  const emit=grants=>writeFileSync(resolve(dir,'engine/generated.ts'),'export const progressions='+JSON.stringify(grants)+' as const;\n');
+  for(const [name,book] of [['fields','FieldBook'],['progress','ProgressBook']]){
+    run(name,'--write');
+    const path='formal/OpenSha/'+book+'.lean';
+    const bytes=file=>readFileSync(file,'utf8').replaceAll('\r\n','\n');
+    assert.equal(bytes(resolve(dir,path)),bytes(new URL('../'+path,import.meta.url)));
+  }
+  for(const name of ['fields','progress']){
+    const stale=structuredClone(progressions);
+    stale.find(r=>r.receipt===(name==='fields'?'threshold':'growth')).program++;
+    emit(stale);
+    run(name,'--check',true);
+    emit(progressions);
+    run(name,'--check');
+  }
 });
