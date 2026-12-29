@@ -230,7 +230,7 @@ export function wikiText(page) {
 
 // Limit source repairs to the observed revision and exact malformed
 // boundary. A future edit is parsed strictly and can require fresh review.
-function reviewedGeneral(page, source) {
+export function reviewedGeneral(page, source) {
   const raw = wikiText(page);
   if (source.pageId === 3086 && source.revisionId === 41491 && source.title === '刘谌' &&
       raw.endsWith('}}\n}}') && raw.startsWith('{{武将\n'))

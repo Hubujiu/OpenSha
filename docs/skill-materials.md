@@ -196,6 +196,12 @@ node tools/skill-materials/installed.mjs --require-aligned
 
 同批搜索「起许劭」仅命中盈门、评鉴和台词查询工具。未取得武将页，不能改动归属。[战功](https://wiki.biligame.com/msgs/index.php?oldid=27763)和[修订汇编](https://wiki.biligame.com/msgs/index.php?oldid=43543)提到极略神司马。保留两处线索，禁止据此替换[连破](https://wiki.biligame.com/msgs/index.php?oldid=41249)和[极略](https://wiki.biligame.com/msgs/index.php?oldid=43137)各自标明的神司马懿。19 页中均未找到「窥目」的字面提及。以上核查不会补写缺失的技能正文。
 
+### 武将主页的规则问答
+
+[问答核查](../content/skill-materials/clarifications.json)覆盖 771 个主页修订，独立保留非空字段的页号、修订、原始页及字段摘要、按原文顺序排列的问答对指纹。54 个主页有非空字段，其中 52 页共 231 条模板问答，[界魏延](https://wiki.biligame.com/msgs/index.php?oldid=40567)另有一条纯文字问答。[夏侯氏](https://wiki.biligame.com/msgs/index.php?oldid=41592)留的是空参数占位，不计作问答。[势辛宪英](https://wiki.biligame.com/msgs/index.php?oldid=41729)的编者注明三条由其自行撰写，单列为 `editor`。
+
+问答仅供解释具体交互，不作为独立技能版本，也不自动赋予任何技能执行资格。现行 79 个身份中有 11 个主页共 44 条问答。例如[大乔](https://wiki.biligame.com/msgs/index.php?oldid=41790)第 5 条要求转移杀时排除已弃装备带来的范围，[司马懿](https://wiki.biligame.com/msgs/index.php?oldid=41785)第 2 条排除伤害来源判定区内的牌。按页和序号引用，不能将同名技能的答案直接套给其他修订。使用 `node tools/skill-materials/clarifications.mjs --checkpoint ../bwiki-checkpoint` 从私有断点离线核验，`programs.mjs --checkpoint` 同时检查全部主页问答。
+
 ## 从材料生成候选规则
 
 `tools/skill-materials/programs.mjs` 逐项列出 2,648 条材料、1,010 个保全模式和另外 32 个实收模式。每条材料都带有页号、修订、模式、历史标识、技能 ID、规则指纹和阻断原因。未关联规则保留空武将页号。排除范围、未采页、派生或附属规则、仅有历史版、模式不匹配、来源缺失、机制缺口和需复核项均不能自动补成可运行技能。完整武将只允许归属明确、支持身份模式的现行经典版，必须同时对齐保全清单和实收技能，逐项核对名称、顺序和页号。

@@ -987,3 +987,32 @@ test('independent response references preserve printed verbs, owners and exact c
     [{...original,version:'国战'}],[{...original,historical:'历史'}],[{...original,ruleFingerprint:'0'.repeat(64)}],
   ])assert.throws(()=>checkRuleContexts([...rest,...changes],scope),/Supplemental rule/);
 });
+
+test('general questions retain every revision, slot and provenance without creating skill rows',async()=>{
+  const {checkClarifications,clarificationReceipt,questions}=await import('./clarifications.mjs');
+  const load=async name=>JSON.parse(await readFile(new URL('../../content/skill-materials/'+name+'.json',import.meta.url)));
+  const [generals,{reviewed},receipt]=await Promise.all(['generals','program-reviews','clarifications'].map(load));
+  const check=(r=receipt,profiles=reviewed,g=generals)=>checkClarifications(g,profiles,r);
+  assert.deepEqual(check(),{profiles:771,observed:54,template:228,editor:3,plain:1,placeholders:1});
+  for(const change of [
+    r=>r.rows.find(row=>row.id===3439).pairs.reverse(),
+    r=>r.rows.find(row=>row.id===15398).kind='template',
+    r=>r.rows.find(row=>row.id===1103).pairs.push(r.rows[0].pairs[0]),
+    r=>r.rows.pop(),r=>r.inputs='0'.repeat(64),r=>r.rows[0].revision++,
+  ]){
+    const other=structuredClone(receipt);
+    change(other);
+    assert.throws(()=>check(other));
+  }
+  const pin=reviewed.find(r=>r.owner===1932);
+  assert.throws(()=>check(receipt,[{...pin,revision:pin.revision-1}]),/question revision/);
+  assert.throws(()=>check(receipt,[{...pin,profileSha256:'a'.repeat(64)}]),/question page/);
+  assert.throws(()=>check(receipt,reviewed,generals.slice(1)),/question scope/);
+  assert.throws(()=>clarificationReceipt([general,general]),/Duplicate general/);
+  const example='{{faq|甲|[[乙|丙]]}}{{faq|丁|下行\n{{技能/引用|示例}}}}';
+  const two=questions({pageId:1},example);
+  assert.equal(two.pairs.length,2);
+  assert.notEqual(two.pairs[0],two.pairs[1]);
+  for(const bad of ['{{faq|甲|}}','{{faq|甲|乙|丙}}','{{faq|甲|乙}}丙','{{{规则集问答|}}}','Q：甲\nA：乙'])
+    assert.throws(()=>questions({pageId:1},bad));
+});

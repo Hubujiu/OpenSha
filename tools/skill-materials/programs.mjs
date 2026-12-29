@@ -4,6 +4,7 @@ import {fileURLToPath} from 'node:url';
 import {resolve} from 'node:path';
 import {verifySnapshot} from './verify.mjs';
 import {auditCapabilityLinks,readCapabilityInputs} from './capabilities.mjs';
+import {checkClarifications,clarificationReceipt} from './clarifications.mjs';
 import {checkCategoryScope,checkRuleContexts} from './category.mjs';
 import {checkRoster} from './roster.mjs';
 import {responseForm} from './response-forms.mjs';
@@ -390,6 +391,7 @@ export async function candidatePlan(){
   checkRoster(snapshot.generals,scope);
   checkCategoryScope(snapshot.manifest.inventories,scope);
   checkRuleContexts(snapshot.skills,scope);
+  checkClarifications(snapshot.generals,review.reviewed);
   const assignments=auditAssignments(snapshot,versions,scope);
   const modes=auditModes(snapshot,versions,exclusions,scope,assignments);
   const programs=candidatePrograms(snapshot,inputs.evidence);
@@ -449,7 +451,10 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   let result;
   if(option==='--checkpoint'){
     const source=await readOriginals(value);
-    result={...selectCandidate(plan,'--check'),verifiedSources:checkRawReviews(source)};
+    const questions=clarificationReceipt(source.generalPages);
+    assert.deepEqual(questions,json('clarifications'),'Changed original questions or profile data');
+    result={...selectCandidate(plan,'--check'),verifiedSources:checkRawReviews(source),
+      verifiedQuestionPages:questions.rows.length};
   }else if(option==='--replay')result=replayCandidate(plan,readFileSync(value,'utf8'));
   else result=selectCandidate(plan,option,value);
   console.log(JSON.stringify(result));

@@ -1,6 +1,7 @@
 import {heroCatalog} from '../../content/hero-catalog.ts';
 import {retainedSkills} from '../../content/skill-kinds.ts';
 import {legacyAssignments,auditAssignments,auditModes,installedSources} from './versions.mjs';
+import {checkClarifications} from './clarifications.mjs';
 import {checkCategoryScope,checkRuleContexts} from './category.mjs';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
@@ -75,6 +76,7 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const snapshot={generals,skills:json('skills'),unlinked:json('unlinked'),manifest};
   checkRuleContexts(snapshot.skills,scope);
   const result=auditAssignments(snapshot,versions,scope);
+  result.clarifications=checkClarifications(generals,json('program-reviews').reviewed);
   const {details,...modes}=auditModes(snapshot,versions,exclusions,scope,result);
   result.modes=process.argv.includes('--details')?{...modes,details}:modes;
   const {bindings,...installed}=installedSources(snapshot,heroCatalog,retainedSkills);
