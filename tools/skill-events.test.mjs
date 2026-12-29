@@ -151,7 +151,7 @@ test("qualified branches cannot borrow a profile, claim twice, or lose their set
   reject(300014,(_,b)=>b[2]=["nextPoint"]);
   const key="msgs-2048-classic/sk-3570";
   const g={players:[{seat:0,life:"alive",general:{skills:[key],versionKey:"msgs-2047-classic"}}],
-    scenario:{id:"test",identity:{}},result:null,stack:[],resolving:[8]};
+    scenario:{id:"test",identity:{},cards:Array.from({length:10},(_,id)=>({id}))},result:null,stack:[],resolving:[8]};
   assert.throws(()=>startEvent(g,{id:300013,actor:0,revealed:8}),/owner/);
   g.players[0].general.versionKey="msgs-2048-classic";
   g.stack.push({kind:"gain",actor:0,card:8});

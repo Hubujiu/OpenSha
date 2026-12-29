@@ -170,7 +170,13 @@ function observeTransfer(g,access,label,allowed=true){
   const run=()=>resolveEffect(g,domain==="gift"?atom.gift(actor,target,value):atom.take(actor,target,value,obtain));
   if(verdict==="invalid"){
     const before=JSON.stringify(g);
-    assert.throws(run,/Invalid (atomic authority|gift selection|take selection)/,label);
+    // The port rejects invalid addresses before the live ownership check.
+    // Require the corresponding specific failure, not just any exception.
+    const cards=domain==="gift"?value:value===null?[]:[value];
+    const failure=actor>=g.players.length||target>=g.players.length?/^Invalid effect seat authority$/:
+      cards.some(id=>id>=g.scenario.cards.length)?/^Invalid effect card authority$/:
+      /^Invalid (atomic authority|gift selection|take selection)/;
+    assert.throws(run,error=>failure.test(error.message),label);
     assert.equal(JSON.stringify(g),before,label);
   }else if(verdict==="expired"||!allowed){
     const before=JSON.stringify(g);

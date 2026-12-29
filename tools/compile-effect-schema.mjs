@@ -9,6 +9,8 @@ const root=fileURLToPath(new URL("../",import.meta.url));
 const output=sourcePath("engine/atomic/effect-schema.ts",root);
 
 export function compileEffectSchema(base=root,model="engine/model.ts"){
+  // Resolve the root first so Windows keeps the drive in relative fixtures.
+  base=sourcePath(base);
   const program=makeProgram([sourcePath(model,base)]);
   const {checker,type,members}=effectUniverse(program,base,model);
   const refs=new Map(),nodes=[],routes=Object.create(null);
