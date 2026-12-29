@@ -1,4 +1,5 @@
 import {ruleEdition} from "../../content/identity-pool.ts";
+import {suspend} from "./continuations.ts";
 import {deliverOwned} from "./materials.ts";
 import {announceSkill,applyDraw,applyFlag,debitOwned} from "./apply.ts";
 import {atom} from "./commands.ts";
@@ -172,7 +173,7 @@ export function offerPrevention(g:Game,hit:DamageEffect){
   if(!a||!ready(g,p,a)||!sourceWindow(g,actor,hit.source,hit.damage))return false;
   pick(g,actor,a.title,[
     option(step(a,actor,{stage:"consent",hit}),"令伤害来源选择",2),
-    {label:"放弃",steps:[{kind:"applyDamage",hit,after:"prevent"}]}]);
+    {label:"放弃",steps:[suspend.applyDamage(hit,"prevent")]}]);
   return true;
 }
 
@@ -309,7 +310,7 @@ export function runReserve(g:Game,e:ReserveStep){
       const flag=a.prevent[4]+source;
       if(!g.turn.flags.includes(flag))applyFlag(g,atom.flag(flag));
     }else{
-      g.stack.push({kind:"applyDamage",hit,after:"prevent"});
+      g.stack.push(suspend.applyDamage(hit,"prevent"));
       announce(g,actor,a,0);
       const t=g.players[source];
       deliverOwned(g,source,actor,"handCards",t.hand.filter(i=>g.scenario.cards[i].suit===a.inspect[2]));

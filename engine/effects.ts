@@ -1,3 +1,4 @@
+import {damageWindow,nextRescuer,verifyReveal} from "./atomic/continuations.ts";
 import {discardRefund} from "./atomic/refunds.ts";
 import {atom} from "./atomic/commands.ts";
 import {applyDraw,applyHeal,applyLoss,applyFlag,applyGift,applyTake,canOpenDuel,openDamage,claimProcessing,discardOwned,announceSkill} from "./atomic/apply.ts";
@@ -183,19 +184,17 @@ export function resolveEffect(g: Game, e: CardEffect) {
       finishProcessing(g,"scheduled",e.card);
       break;
     case "damage": openDamage(g,e); break;
-    case "applyDamage":
-      if(!e.accepted && ((g.contest && blockHit(g,e.hit)) ||
-        (g.scenario.training && transferWound(g,e.hit))))break;
-      // Each decision resumes at the next interceptor, including after a
-      // redirection. Other owners retain their own right to respond.
-      if(!e.accepted && e.after!=="replace"){
-        if(!e.after && offerDelegate(g,e.hit))break;
-        if((!e.after||e.after==="redirect") && offerImpact(g,e.hit,"enhance"))break;
-        if(e.after!=="prevent" && offerPrevention(g,e.hit))break;
-      }
-      if(e.after!=="replace" && offerImpact(g,e.hit,"replace"))break;
+    case "applyDamage":{
+      const next=damageWindow(g,e);
+      if(next.host&&((g.contest&&blockHit(g,e.hit))||
+        (g.scenario.training&&transferWound(g,e.hit))))break;
+      if(next.redirect&&offerDelegate(g,e.hit))break;
+      if(next.enhance&&offerImpact(g,e.hit,"enhance"))break;
+      if(next.prevent&&offerPrevention(g,e.hit))break;
+      if(next.replace&&offerImpact(g,e.hit,"replace"))break;
       damage(g,e.hit);
       break;
+    }
     case "loseHp":
     case "loseMaxHp": applyLoss(g,e); break;
     case "skill": skill(g, e.actor, e.name); break;
@@ -248,10 +247,9 @@ export function resolveEffect(g: Game, e: CardEffect) {
       break;
     }
     case "rescue": {
-      const [actor, ...rest] = e.seats;
-      if (g.players[e.target].life !== "dying") break;
-      if (actor === undefined) fall(g, g.players[e.target], e.source);
-      else ask(g, { kind: "rescue", actor, target: e.target, source: e.source, rest });
+      const next=nextRescuer(g,e);
+      if(next.action==="fall")fall(g,g.players[e.target],e.source);
+      if(next.action==="offer")ask(g,{kind:"rescue",actor:next.actor,target:e.target,source:e.source,rest:next.rest});
       break;
     }
     case "discard": discardOwned(g,e.actor,e.card); break;
@@ -263,6 +261,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "heal": applyHeal(g,e); break;
     case "take": applyTake(g,e); break;
     case "show": {
+      verifyReveal(g,e);
       emit(g, { type: "reveal", actor: e.actor, card: e.card });
       const suit = printed(g,g.players[e.actor],e.card).suit;
       const options: Option[] = g.players[e.source].hand.filter(id => printed(g,g.players[e.source],id).suit === suit)

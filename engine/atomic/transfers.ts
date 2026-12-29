@@ -1,3 +1,4 @@
+import {suspend} from "./continuations.ts";
 import {announceSkill,claimProcessing,recoverDiscard} from "./apply.ts";
 import {atom} from "./commands.ts";
 import type {Game,Response,Reply,Attack,Option,Use,Player} from "../model.ts";
@@ -135,7 +136,7 @@ export function lastPhysicalReply(g:Game,q:Response,r:Reply|null){
       steps:[{kind:"replyAllocation",id:a.id,receipt,recipient}]};
   });
   if(!options.length)return false;
-  g.stack.push({kind:"settle",card:r.card});
+  g.stack.push(suspend.settle(r.card));
   pick(g,q.source,title(a),[...options,decline(a)]);return true;
 }
 function followups(g:Game,a:number,t:number,rank:number,transferId:number){

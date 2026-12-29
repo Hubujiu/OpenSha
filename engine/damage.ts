@@ -1,3 +1,4 @@
+import {suspend} from "./atomic/continuations.ts";
 import {applyFlag} from "./atomic/apply.ts";
 import {atom} from "./atomic/commands.ts";
 import {bindDamage} from "./atomic/counters.ts";
@@ -49,7 +50,7 @@ export function heal(g: Game, p: Player, value: number) {
   }
   dispatch(g,{point:"回复体力后",actor:p.seat,amount});
   if(g.scenario.training && has(p,"不屈") && p.fields?.length){
-    if(!rescue && p.hp<=0)g.stack.push({kind:"distress",target:p.seat,source:null});
+    if(!rescue && p.hp<=0)g.stack.push(suspend.distress(p.seat,null));
     g.stack.push({kind:"defiance",actor:p.seat,name:"移创"});
   }
 }
@@ -68,7 +69,7 @@ export function distress(g:Game,p:Player,source:number|null) {
     if(p.hp>0) return;
   }
   if(g.scenario.training)sealRescue(g,p);
-  g.stack.push({ kind: "rescue", source, target: p.seat, seats: seatOrder(g, g.turn.seat) });
+  g.stack.push(suspend.rescue(source,p.seat,seatOrder(g,g.turn.seat)));
   trace(g, { point: "濒死", actor: p.seat, target:source });
   if(g.scenario.training){allowRevival(g,p);brink(g,p)}
 }
@@ -155,7 +156,7 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
     g.stack.push({kind:"counsel",actor:e.source,name:"赏功",target:p.seat});
   queuePoints(g,p,amount);
   onSlashDamage(g,e,amount);
-  g.stack.push({ kind: "afterDamage", actor: p.seat, source: e.source, amount, card: e.card, materials: e.materials,...(hitSeq===undefined?{}:{hitSeq}),...(counterSeq===undefined?{}:{counterSeq}),...(injuryTicket===undefined?{}:{injuryTicket}) });
+  g.stack.push(suspend.afterDamage(e,amount,hitSeq,counterSeq,injuryTicket));
   if(g.contest) contestDamage(g,p,e.source,amount);
   if(g.scenario.training){damageTraits(g,e,amount);wounded(g,e,amount)}
   trace(g, { point: "扣减体力后", actor: p.seat, target: e.source, card: e.card, amount, nature: e.nature });

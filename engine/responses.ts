@@ -1,4 +1,5 @@
 import {ruleEdition} from "../content/identity-pool.ts";
+import {suspend} from "./atomic/continuations.ts";
 import {enterProcessing,finishProcessing} from "./atomic/materials.ts";
 import {announceSkill,applyFlag} from "./atomic/apply.ts";
 import {atom} from "./atomic/commands.ts";
@@ -85,7 +86,7 @@ export function answer(g: Game, q: Response, reply: Reply | null,prepaid=false) 
   if (q.kind === "rescue") {
     // A rescue is a card use, with the same trigger windows as a proactive
     // use. An outstanding rescue continues only if the patient is still dying.
-    g.stack.push({kind:"rescue",source:q.source,target:q.target,seats:[actor,...q.rest]});
+    g.stack.push(suspend.rescue(q.source,q.target,q.rest,actor));
     commit(g,{actor,card:reply.card,as:reply.as,materials:reply.materials,target:q.target,rescuing:true},false,actor,false,prepaid);
     return;
   }
@@ -174,7 +175,7 @@ export function resolveReply(g: Game, q: Response, reply: Reply | null) {
       return;
     }
     case "rescue": {
-      g.stack.push({ kind: "rescue", source: q.source, target: q.target, seats: q.rest });
+      g.stack.push(suspend.rescue(q.source,q.target,q.rest));
       break;
     }
   }
@@ -197,7 +198,7 @@ export function followCounter(g: Game, e: Extract<Effect, { kind: "counter" }>) 
   for (let i = 0; i < chain.length; i++) {
     const use = chain[i];
     if(use.afterUse)g.stack.push(use.afterUse);
-    for (const card of use.materials ?? [use.card]) g.stack.push({ kind: "settle", card });
+    for (const card of use.materials ?? [use.card]) g.stack.push(suspend.settle(card));
     if(g.scenario.training && use.as==="无懈可击" && use.materials?.length===2 && has(g.players[use.actor],"龙魂"))
       g.stack.push({kind:"blackPair",actor:use.actor});
     if(g.scenario.training)afterUse(g,use);

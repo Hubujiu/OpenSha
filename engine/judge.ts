@@ -1,3 +1,4 @@
+import {suspend} from "./atomic/continuations.ts";
 import {announceSkill,applyFlag,replaceProcessing} from "./atomic/apply.ts";
 import {atom} from "./atomic/commands.ts";
 import {retrial} from "./atomic/queries.ts";
@@ -29,7 +30,7 @@ export function delayed(g: Game, card: CardId) {
   const entry=openDelay(g,p.seat,card);
   if(!entry)return;
   const use = { actor: entry.source, card, target: p.seat, judging: true, as: entry.as };
-  g.stack.push({ kind: "settle", card }, { kind: "target", use });
+  g.stack.push(suspend.settle(card), { kind: "target", use });
 }
 
 export function transfer(g: Game, use: Use) {
@@ -148,7 +149,7 @@ export function judgeResult(g: Game, judge: Judge, revealed: CardId) {
       after.push(atom.damage(judge.source,actor,card.suit==="♠"?2:1,"thunder",true));
     }
   }
-  g.stack.push(...after.reverse(), { kind: "settle", card: revealed });
+  g.stack.push(...after.reverse(), suspend.settle(revealed));
   if(g.scenario.training && reason==="八卦阵" && red)lightning(g,g.players[actor]);
   if(g.scenario.training && !red)salute(g,actor);
   if(reason==="屯田" && card.suit!=="♥" && g.resolving.includes(revealed)){

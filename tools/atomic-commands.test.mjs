@@ -6,6 +6,7 @@ import {chooseBotAction} from "../engine/bot.ts";
 import {perspective} from "../engine/view.ts";
 import {contest} from "../standard/contest.ts";
 import {checkState} from "../engine/invariants.ts";
+import {suspend,damageWindow,nextRescuer} from "../engine/atomic/continuations.ts";
 import {helped} from "../engine/responses.ts";
 import {resolveEffect} from "../engine/effects.ts";
 import {statusChange} from "../engine/status.ts";
@@ -1027,4 +1028,78 @@ test("duel debt binds its pair, retains the paid card and changes roles only aft
   g.players[2].life="dead";
   unchanged(g,()=>resolveEffect(g,q));
   unchanged(g,()=>resolveEffect(g,atom.turnOver(2,310)),/Expired orientation/);
+});
+
+test("host continuations carry the original hit, preserve provenance and offer exactly the remaining windows",()=>{
+  const g=initial(),hit=atom.damage(1,2,1,"fire",true,["strike",5,[5,6],true,true]);
+  const rows=[
+    ["open",["host","redirect","enhance","prevent","replace"]],
+    ["redirect",["host","enhance","prevent","replace"]],
+    ["enhance",["host","prevent","replace"]],
+    ["paid",["host","prevent","replace"]],
+    ["prevent",["host","replace"]],
+    ["accepted",["replace"]],
+    ["replace",["host"]],
+  ];
+  for(const [stage,expected] of rows){
+    const e=suspend.applyDamage(hit,stage);
+    assert.equal(e.hit,hit);
+    const active=damageWindow(g,e);
+    assert.deepEqual(Object.keys(active).filter(key=>active[key]),expected);
+    assert.deepEqual(damageWindow(g,structuredClone(e)),active);
+  }
+  const pending=suspend.applyDamage(hit,"paid");
+  hit.damage++;
+  assert.equal(pending.hit.damage,2);
+  assert.equal(pending.after,"enhance");
+  assert.deepEqual(suspend.afterDamage(hit,2,7,8,9),
+    {kind:"afterDamage",actor:2,source:1,card:5,materials:[5,6],amount:2,hitSeq:7,counterSeq:8,injuryTicket:9});
+  assert.throws(()=>suspend.afterDamage(hit,0));
+  assert.throws(()=>suspend.applyDamage(hit,"unknown"));
+  assert.throws(()=>suspend.applyDamage({...hit,materials:[1,1]},"open"));
+  for(const bad of [{after:"error"},{after:"enhance",accepted:true},{accepted:2},
+    {hit:{...hit,card:g.scenario.cards.length}},{hit:{...hit,target:g.players.length}}])
+    unchanged(g,()=>resolveEffect(g,{...pending,...bad}),/checkpoint|card|authority/);
+});
+
+test("a rescue retry preserves the queue, a decline consumes its head, and a healed patient closes the window",()=>{
+  const g=initial(),p=g.players[2],seats=[3,4,0,1,2];
+  const e=suspend.rescue(1,2,seats);
+  seats.reverse();
+  unchanged(g,()=>assert.deepEqual(nextRescuer(g,e),{action:"closed"}));
+  p.life="dying";p.hp=0;
+  const q=nextRescuer(g,e);
+  assert.deepEqual(q,{action:"offer",actor:3,rest:[4,0,1,2]});
+  const retry=suspend.rescue(1,2,q.rest,q.actor);
+  assert.deepEqual(retry,e);
+  assert.deepEqual(nextRescuer(g,suspend.rescue(1,2,q.rest)),{action:"offer",actor:4,rest:[0,1,2]});
+  assert.deepEqual(nextRescuer(g,suspend.rescue(1,2,[])),{action:"fall"});
+  assert.deepEqual(suspend.distress(2,null),{kind:"distress",target:2,source:null});
+  assert.throws(()=>suspend.rescue(1,2,[3,4],4),/list/);
+  unchanged(g,()=>resolveEffect(g,{...e,seats:[2,3,2]}),/list/);
+  unchanged(g,()=>resolveEffect(g,{...e,seats:[2,9]}),/authority/);
+  p.life="alive";p.hp=1;
+  unchanged(g,()=>resolveEffect(g,retry));
+});
+
+test("scheduled reveals, market claims and settlement recheck the actual zone before any public notice",()=>{
+  const g=initial(),actor=2,card=g.drawPile.pop(),cause=g.drawPile[0];
+  const show=suspend.show(actor,1,card,cause);
+  g.players[1].hand.push(card);
+  unchanged(g,()=>resolveEffect(g,show),/Expired revealed hand/);
+  g.players[actor].hand.push(g.players[1].hand.pop());
+  resolveEffect(g,show);
+  assert.equal(g.events.at(-1).type,"reveal");
+  assert.equal(g.events.at(-1).card,card);
+  const id=g.drawPile.pop();
+  processCard(g,id,deck);
+  unchanged(g,()=>resolveEffect(g,suspend.market(actor,id)),/market alias/);
+  g.market.push(id);
+  resolveEffect(g,suspend.market(actor,id));
+  unchanged(g,()=>resolveEffect(g,suspend.settle(id)));
+  for(const name of ["settle","market","show","applyDamage","afterDamage","rescue","distress"]){
+    assert.ok(!Object.hasOwn(atom,name));
+    assert.throws(()=>lowerIntent([name,0,1,2]));
+  }
+  checkState(g);
 });

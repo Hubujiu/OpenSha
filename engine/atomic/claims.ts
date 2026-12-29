@@ -1,3 +1,4 @@
+import {suspend} from "./continuations.ts";
 import {announceSkill,applyDraw,claimProcessing,discardOwned} from "./apply.ts";
 import {atom} from "./commands.ts";
 import type {Game,Player,DamageEffect,Option} from "../model.ts";
@@ -198,7 +199,7 @@ function delegateHit(g:Game,a:Redirect,p:Player,e:ClaimStep){
   if(!eligible.length||e.target!==null&&!eligible.includes(e.target))throw Error("Expired delegation");
   if(e.target!==null)p.delegatedRound=g.turn.round;
   announce(g,a,p.seat,e.stage,e.target===null?0:e.target+1,e.target===null?"":a.resume[2]);
-  g.stack.push({kind:"applyDamage",hit:{...e.hit,target:e.target??p.seat},after:"redirect"});
+  g.stack.push(suspend.applyDamage({...e.hit,target:e.target??p.seat},"redirect"));
 }
 
 const stageOwner:Record<Point["stage"],ClaimProgram["claimKind"]>={

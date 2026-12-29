@@ -1,3 +1,4 @@
+import {suspend} from "./continuations.ts";
 import {ruleEdition} from "../../content/identity-pool.ts";
 import {eventAt} from "../skill-dsl/event-editions.ts";
 import {atom} from "./commands.ts";
@@ -365,7 +366,7 @@ export function distribute(g:Game,e:Extract<EventEffect,{kind:"distribute"}>){
   const seats=seatOrder(g,actor).filter(i=>!e.others||i!==actor);
   const ids=e.ids?.slice()??[];
   if(!seats.length || g.players[actor].life==="dead"){
-    for(const card of ids)g.stack.push({kind:"settle",card});
+    for(const card of ids)g.stack.push(suspend.settle(card));
     return;
   }
   if(!e.ids)ids.push(...reservePile(g,"top",e.count));

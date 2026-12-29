@@ -1,3 +1,4 @@
+import {suspend} from "../atomic/continuations.ts";
 import {hostStatus} from "../atomic/status-boundaries.ts";
 import {applyDraw,applyHeal,recoverDiscard} from "../atomic/apply.ts";
 import {atom} from "../atomic/commands.ts";
@@ -80,7 +81,7 @@ export function transferWound(g:Game,hit:DamageEffect){
       steps:[show(actor,"天香"),discardOne(actor,card),{kind:"ability",name:"转移",actor,card,target,source:hit.source}]});
   }
   if(!options.length)return false;
-  pick(g,actor,"天香 · 转移伤害",[...options,{label:"承受",steps:[{kind:"applyDamage",hit,accepted:true}]}]);
+  pick(g,actor,"天香 · 转移伤害",[...options,{label:"承受",steps:[suspend.applyDamage(hit,"accepted")]}]);
   return true;
 }
 

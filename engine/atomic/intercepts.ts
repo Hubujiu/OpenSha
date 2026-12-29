@@ -1,3 +1,4 @@
+import {suspend} from "./continuations.ts";
 import {announceSkill,applyDraw,discardOwned} from "./apply.ts";
 import {atom} from "./commands.ts";
 import {catalogHero} from "../../content/hero-catalog.ts";
@@ -79,7 +80,7 @@ export function offerImpact(g:Game,h:DamageEffect,stage:"enhance"|"replace"){
   const a=interceptAt(stage,g.players[h.source]?.general?.versionKey);
   if(!a||!eligible(g,h,a))return false;
   pick(g,h.source,title(a,a.prompt[0]),options(a,{kind:"hitReply",stage:"start",id:a.id,hit:h,seq:g.sequence},
-    {kind:"applyDamage",hit:h,after:stage}));
+    suspend.applyDamage(h,stage)));
   return true;
 }
 export function quoteHit(g:Game,h:DamageEffect){
@@ -104,7 +105,7 @@ export function settleBill(g:Game,h:DamageEffect,seq:number,payment:readonly num
   const ops=b.program.body[payment?6:7];
   const hit={...h};
   // Park the continuation below all events emitted by either price.
-  g.stack.push({kind:"applyDamage",after:"enhance",hit});
+  g.stack.push(suspend.applyDamage(hit,"paid"));
   for(const op of ops)switch(op[0]){
     case "announce":announce(g,b.actor,b.program,op[1]);break;
     case "adjustHit":hit.damage+=op[1];break;
@@ -150,7 +151,7 @@ export function finishImpact(g:Game,j:Judge,revealed:number|null):Effect|undefin
     a.when.includes("useFrame")&&hit.card===undefined)throw Error("Invalid judgement provenance");
   if(replaceVerdict(a.body[2],revealed===null?null:printed(g,g.players[j.actor],revealed).suit))
     return atom[a.body[3][0]](hit.target,a.body[3][2]);
-  return {kind:"applyDamage",hit,after:"replace"};
+  return suspend.applyDamage(hit,"replace");
 }
 
 function ready(g:Game,p:Player,a:Prepare){

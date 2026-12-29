@@ -1,3 +1,4 @@
+import {suspend} from "./continuations.ts";
 import {blindHand} from "./sampling.ts";
 import type {CardId,Seat} from "../cards.ts";
 import type {Game} from "../model.ts";
@@ -138,7 +139,7 @@ export function openDamage(g:Game,e:Step<"damage">){
   permitted(g,"address",e.target);
   if(e.source!==null)permitted(g,"address",e.source);
   if(g.scenario.training&&preventedByRange(g,e))return;
-  g.stack.push({kind:"applyDamage",hit:e});
+  g.stack.push(suspend.applyDamage(e,"open"));
   trace(g,{point:"伤害前",actor:e.target,target:e.source,card:e.card,amount:e.damage,nature:e.nature});
   if(g.scenario.training)beforeDamageTraits(g,e);
 }

@@ -809,3 +809,78 @@ test('sampling audit resolves aliases and rejects unregistered draws, order tags
     assert.equal(report.physicalSites.length,0);
   });
 });
+
+test('scheduled host commands preserve producers and successors without expanding the portable operation registry', () => {
+  fixture({
+    'engine/model.ts': `
+      export type Effect={kind:"draw";actor:number}|{kind:"settle";card:number}|{kind:"react";value:number};`,
+    'engine/atomic/commands.ts': `
+      const operations={draw:"draw"};
+      export const atom={draw(actor:number):{kind:"draw";actor:number}{return {kind:"draw",actor}}};`,
+    'engine/atomic/continuations.ts': `
+      export const suspend=Object.freeze({
+        settle(card:number):{kind:"settle";card:number}{return {kind:"settle",card};}
+      });`,
+    'engine/effects.ts': `
+      import type {Effect} from "./model.ts";
+      import {suspend as queue} from "./atomic/continuations.ts";
+      function consume(e:Effect){return e.kind;}
+      export function resolveEffect(e:Effect){
+        switch(e.kind){
+          case "react":return queue.settle(e.value);
+          case "draw":case "settle":return consume(e);
+        }
+      }`,
+    'engine/other.ts': `
+      import type {Effect} from "./model.ts";
+      import {suspend as queue} from "./atomic/continuations.ts";
+      import {atom} from "./atomic/commands.ts";
+      const defer=queue.settle;
+      export function issue(e:Extract<Effect,{kind:"react"}>):Effect[]{
+        return [defer(1),{kind:"react",value:2},atom.draw(3),{...e,value:3},{kind:"settle",card:2}];
+      }`,
+    'engine/skill-dsl/foreign.ts': `
+      import {suspend as queue} from "../atomic/continuations.ts";
+      const bad=queue.settle(2);`,
+  }, (root,paths)=>{
+    const program=makeProgram(paths),u=effectUniverse(program,root),names=new Set(['draw']);
+    const report=scanHosts(program,root,paths,u,names);
+    assert.deepEqual(report.otherEffects,['react','settle']);
+    assert.deepEqual(report.summary.routes.kinds,{registered:1,remaining:1,host:1});
+    assert.equal(report.summary.routes.dispatchers,3);
+    assert.deepEqual(report.summary.routes.missingProducer,[]);
+    assert.deepEqual(report.summary.routes.missingDispatch,[]);
+    assert.deepEqual(report.bypasses.map(row=>row.category),['raw-effect','portable-host-schedule']);
+    const host=report.effectRoutes.find(r=>r.kind==='settle'),draw=report.effectRoutes.find(r=>r.kind==='draw');
+    assert.equal(host.handler.file,'engine/atomic/continuations.ts');
+    assert.equal(host.sites.host,3);
+    assert.equal(host.dispatcher.implementation,draw.dispatcher.implementation);
+    assert.equal(host.dispatcher.calls[0].function,'consume');
+    assert.equal(report.effectRoutes.find(r=>r.kind==='react').sites.carry,1);
+    scanRuntime(program,root,paths,u,new Set(),names);
+    assert.deepEqual(u.byKind.get('settle').atomicOperations,[]);
+    assert.deepEqual(u.byKind.get('react').runtimeBehavior.effects,['settle']);
+    const rows=u.byKind.get('settle').producers.filter(p=>p.viaHost==='settle');
+    assert.equal(rows.length,3);
+    assert.ok(rows.every(r=>r.precision==='typed-effect'&&!r.viaAtomic));
+  });
+});
+
+test('an internal host factory cannot alias a distinct kind, an arbitrary Effect or a portable constructor',()=>{
+  for (const [factory,expected] of [
+    ['settle():{kind:"draw"}{return {kind:"draw"}}',/Unbound host schedule/],
+    ['settle():Effect{return {kind:"settle"}}',/Unbound host schedule/],
+    ['draw():{kind:"draw"}{return {kind:"draw"}}',/Ambiguous scheduler owner/],
+  ])fixture({
+    'engine/model.ts':'export type Effect={kind:"draw"}|{kind:"settle"};',
+    'engine/atomic/commands.ts':`
+      const operations={draw:"draw"};
+      export const atom={draw():{kind:"draw"}{return {kind:"draw"}}};`,
+    'engine/atomic/continuations.ts':`
+      import type {Effect} from "../model.ts";
+      export const suspend=Object.freeze({${factory}});`,
+  },(root,paths)=>{
+    const program=makeProgram(paths);
+    assert.throws(()=>scanHosts(program,root,paths,effectUniverse(program,root),new Set(['draw'])),expected);
+  });
+});

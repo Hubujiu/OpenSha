@@ -1,3 +1,4 @@
+import {suspend} from "./atomic/continuations.ts";
 import {reserveUse,payReservedUse} from "./atomic/materials.ts";
 import {hostStatus} from "./atomic/status-boundaries.ts";
 import {announceSkill,applyDraw,applyFlag,applyHeal} from "./atomic/apply.ts";
@@ -112,7 +113,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   const release=recordSuit(g,u);
   if(release)g.stack.push(release);
   const reservation=prepaid?null:reserveUse(g,payer,physical);
-  for(const id of physical)g.stack.push({kind:"settle",card:id});
+  for(const id of physical)g.stack.push(suspend.settle(id));
   if(g.scenario.training){
     afterPledge(g,p,physical);
     if(recordFamily(g,p,u)){
@@ -138,7 +139,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
     for (const _ of list) {
       const [id]=reservePile(g,"market");
       if(id===undefined)break;
-      g.stack.push({ kind: "settle", card: id });
+      g.stack.push(suspend.settle(id));
     }
   }
   fieldAfterUse(g,p,list);
@@ -318,13 +319,13 @@ export function applyCard(g: Game, u: Use) {
     case "harvest":
       pick(g, t.seat, "五谷丰登", g.market.map(id => ({
         label: g.scenario.cards[id].name, card: id, priority: g.scenario.cards[id].name === "桃" ? 5 : 1,
-        steps: [{ kind: "market", actor: t.seat, card: id }],
+        steps: [suspend.market(t.seat,id)],
       })));
       break;
     case "remove": pick(g, actor, def(g, u).name, zoneOptions(g, actor, t.seat, e.obtain)); break;
     case "fireAttack":
       pick(g, t.seat, "火攻 · 展示手牌", t.hand.map(id => ({ label: g.scenario.cards[id].name, card: id,
-        steps: [{ kind: "show", actor: t.seat, source: actor, card: id, cause: card }] })));
+        steps: [suspend.show(t.seat,actor,id,card)] })));
       break;
     case "borrow": {
       const request={kind:"borrow" as const,actor:t.seat,source:actor,target:u.extra![0]};

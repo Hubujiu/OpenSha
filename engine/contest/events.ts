@@ -1,3 +1,4 @@
+import {suspend} from "../atomic/continuations.ts";
 import {hostStatus} from "../atomic/status-boundaries.ts";
 import {talents} from "../abilities/acquisition.ts";
 import {announceSkill,applyDraw,applyFlag,applyHeal} from "../atomic/apply.ts";
@@ -113,7 +114,7 @@ export function blockHit(g:Game,e:DamageEffect) {
   if(g.scenario.contest==="pact" && g.first===p.seat) {
     pick(g,p.seat,"守契 · 抵挡本次伤害",[
       {label:"消耗守契",priority:e.damage>1 || p.hp<=2 ? 2 : -1,steps:[{kind:"ward",actor:p.seat}]},
-      {label:"承受",steps:[{kind:"applyDamage",hit:e,accepted:true}]}]);
+      {label:"承受",steps:[suspend.applyDamage(e,"accepted")]}]);
     return true;
   }
   return false;

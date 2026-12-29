@@ -1,4 +1,5 @@
 import {atomicMethods} from './atomic-methods.mjs';
+import {queuedMethods} from './queued-methods.mjs';
 import {ts, visit, location, sourceFile, sourceKey, literalStrings, enclosingFunction} from './ast.mjs';
 import {splitKeys} from './bindings.mjs';
 import {dataResolver} from './constants.mjs';
@@ -181,11 +182,12 @@ export function scanRuntime(program, root, files, universe, skillKeys, atomicNam
       byKind.get(row.kind).atomicOperations.push(row.operation);
     }
   }
-  function producer(node, kinds, typed, viaAtomic) {
+  const scheduled = queuedMethods(program,root,files,universe);
+  function producer(node, kinds, typed, viaAtomic, viaHost) {
     producerNodes.set(node, {kinds, typed});
     for (const kind of kinds) {
       const at = location(root, node);
-      byKind.get(kind).producers.push({...at, function: enclosingFunction(node), precision: typed ? 'typed-effect' : 'kind-literal-candidate', ...(viaAtomic ? {viaAtomic} : {})});
+      byKind.get(kind).producers.push({...at, function: enclosingFunction(node), precision: typed ? 'typed-effect' : 'kind-literal-candidate', ...(viaAtomic ? {viaAtomic} : {}), ...(viaHost ? {viaHost} : {})});
       if (['engine/atomic/actions.ts','engine/atomic/events.ts'].includes(at.file)) {
         for (let parent = node.parent; parent && !fnLike(parent); parent = parent.parent) {
           if (!ts.isCaseClause(parent) || !ts.isStringLiteralLike(parent.expression)) continue;
@@ -230,8 +232,10 @@ export function scanRuntime(program, root, files, universe, skillKeys, atomicNam
       }
     }
     if (ts.isCallExpression(node)) {
-      const method = factories.get(checker.getResolvedSignature(node)?.declaration);
+      const target = checker.getResolvedSignature(node)?.declaration;
+      const method = factories.get(target), host = scheduled.get(target);
       if (method) producer(node, [method.kind], true, method.name);
+      if (host) producer(node, [host.kind], true, undefined, host.name);
     }
     // A portable operation can bind a different command, e.g. a judgement
     // guarded by the event and processing checks binds the claim command.
