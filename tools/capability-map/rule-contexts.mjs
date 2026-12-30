@@ -1,3 +1,13 @@
+import {historyPrograms,setPrograms} from '../../engine/skill-dsl/installed.ts';
+
+// engine/use publishes a committed play once, including a rescue or a
+// borrowed attack. engine/responses can also publish a direct reply.
+// Only the declared reply kinds advance these histories. Closing the
+// play phase is a separate decision, not the point where uses are counted.
+const uses=(id,replies,close=false)=>[String(id),[
+  'commitPlay',...(replies.length?['resolveReply']:[]),...(close?['phase']:[]),
+].join(' ')];
+
 // Event windows and intermediate queue steps for the installed program
 // IDs. Lowered commands are joined separately via nativeBackendKinds.
 // These are contexts a program may participate in, not unconditional
@@ -30,8 +40,7 @@ export const ruleContexts=[
   ['300012','phaseHooks eventStart eventChoice eventTurnOver'],
   ['300016 300017','recordReply'],
   ['300018','phaseHooks recordReply handOrder'],
-  ['400001 400003','commitPlay'],
-  ['400002','phase'],
+  ...historyPrograms.map(a=>uses(a.id,a.responses,a.close)),
   ['500001 500002 500003 500004','selectSkill challenge'],
   ['600001 600002',''],
   ['600003','applyDamage hitReply'],
@@ -41,7 +50,7 @@ export const ruleContexts=[
   ['700002','resolveReply replyAllocation'],
   ['700003','resolveReply finishCapture chooseAllocation'],
   ['800001 800002 800004 800006','selectSkill setStep'],
-  ['800003','commitPlay resolveReply'],
+  ...setPrograms.filter(a=>a.form==='rankUse').map(a=>uses(a.id,[a.reply])),
   ['800005','phaseHooks drawExchange payment'],
   ['900001 900003 900005','selectSkill offer'],
   ['900002 900006','phase offer'],

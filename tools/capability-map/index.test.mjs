@@ -52,6 +52,22 @@ test('all static keys, concrete owners, program IDs and backend operations join 
   }
 });
 
+test('committed plays, selective replies and phase closure are distinct history windows',()=>{
+  for(const [id,replies,windows] of [
+    [400001,[],['commitPlay']],
+    [400002,['counter','evade'],['commitPlay','resolveReply','phase']],
+    [400003,['counter'],['commitPlay','resolveReply']],
+    [800003,['counter'],['commitPlay','resolveReply']],
+  ]){
+    const {rule,bindings}=one('rule',String(id));
+    assert.deepEqual(rule.responses??[rule.reply],replies);
+    assert.deepEqual(bindings.map(b=>b.context),[windows]);
+    for(const kind of ['commitPlay','resolveReply','phase']){
+      assert.equal(one('effect',kind).contextSkills.includes(rule.key),windows.includes(kind),rule.key+' '+kind);
+    }
+  }
+});
+
 test('old event bodies, host choices and replay-only fields stay separate in both directions',()=>{
   const versions=m.programs.versionCases;
   assert.equal(versions.length,8);
