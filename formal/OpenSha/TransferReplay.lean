@@ -95,12 +95,24 @@ def drawPrefix (t : Frame) (i : Nat) :=
   let payments := t.transfers.filter fun m => !(m.src == 1 && m.dst == 0)
   (payments.takeWhile fun m => m.src == 0 && m.dst == hand i && !m.bottom).length
 
+/-- The independently checked award interval can begin immediately after
+    declining the offer when the attack kills a rebel. -/
+def chargePrefix (t : Frame) (i : Nat) :=
+  let payments := match t.deaths.find? (fun d => d.stop > d.start) with
+    | some row => t.transfers.take row.start
+    | none => t.transfers
+  drawPrefix {t with transfers := payments} i
+
+theorem award_not_payment {t i r} (row : t.deaths.find? (fun d => d.stop > d.start) = some r)
+    (first : r.start = 0) : chargePrefix t i = 0 := by
+  simp [chargePrefix,row,first,drawPrefix]
+
 /-- A material-free use can run through another turn without another
     transfer. An additional draw requires an actual draw phase. If a
     modifier is installed, its pre-draw view still sees the charge. -/
 def ordinary (s t : Frame) (i due : Nat) : Bool :=
   let stock := s.draw.length + s.discard.length - due
-  let expected := fun n => drawPrefix t i == due + min n stock
+  let expected := fun n => chargePrefix t i == due + min n stock
   if !s.book.any (·.point == "@drawCount") then expected 2 else
   t.journal.any fun
     | .query v e lo hi value =>
@@ -114,11 +126,11 @@ def advanced (s t : Frame) (i : Nat) : Bool :=
   s.turn < t.turn || s.turn == t.turn && s.owner == i && s.phase < 2
 
 def charged (s t : Frame) (i due : Nat) : Bool :=
-  drawPrefix t i == due || (due < drawPrefix t i && advanced s t i && t.owner == i &&
+  chargePrefix t i == due || (due < chargePrefix t i && advanced s t i && t.owner == i &&
     3 ≤ t.phase && t.ticks.any (fun e => e.kind == 2 && e.value == 2) && ordinary s t i due)
 
 theorem surplus_requires_draw {s t i due} (ok : charged s t i due)
-    (different : drawPrefix t i ≠ due) :
+    (different : chargePrefix t i ≠ due) :
     advanced s t i ∧ t.owner = i ∧ 3 ≤ t.phase ∧ ordinary s t i due := by
   simp [charged, different] at ok
   exact ⟨ok.1.1.1.1.2,ok.1.1.1.2,ok.1.1.2,ok.2⟩

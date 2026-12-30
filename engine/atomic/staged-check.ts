@@ -4,6 +4,7 @@ import {cardTag,rangeProfile,visible,allows} from "../intent.ts";
 import {deferredFor,equipFor,extendFor,adjusted,keepBlock,firstUse,nextAim,vacancies} from "../skill-dsl/staged-book.ts";
 import {hand,gear,stored,deck,trash,table} from "../movement.ts";
 import {rankFor,rankRelation} from "../skill-dsl/set-book.ts";
+import {namedUse} from "./reserve-check.ts";
 
 const same=(xs:number[],ys:number[])=>xs.length===ys.length&&xs.every((x,i)=>x===ys[i]);
 const owned=(s:Frame)=>[...s.people[s.owner].hand,...s.people[s.owner].equipment];
@@ -146,6 +147,17 @@ function selection(s:Frame,t:Frame,c:Command){
     ask===(u.tag==="raidAim")&&(!ask||privateStep(s,t));
 }
 const families=new Map<string,string>(catalog.map(row=>[row[0],["基本","锦囊","延时","装备"][row[1]]]));
+function aimMenu(s:Frame){
+  return s.pilot.tag==="raidAim"&&s.actor===s.owner&&s.prompt===2&&s.pilot.candidates.length>0&&
+    s.count===s.pilot.candidates.length+1&&!s.pilot.settled;
+}
+function cutWindow(s:Frame){
+  const w=s.pilot.reserve;
+  return w?.stage==="cut"&&s.prompt===2&&s.count===2&&s.actor===w.owner&&w.target===s.owner&&
+    w.owner!==w.target&&s.pilot.tag===""&&s.pilot.raidCard>0&&!s.pilot.added.length&&
+    !s.pilot.settled&&s.resolving.includes(s.pilot.raidCard-1);
+}
+
 export function expansionMatches(s:Frame,t:Frame,c:Command){
   const i=s.owner,p=s.people[i],a=extendFor(p?.general),r=s.pilot,u=t.pilot;
   if(!a||t.turn!==s.turn||t.phase!==3)return !u.range&&!u.cost.length&&!u.raidCard&&!u.hit&&!u.settled&&
@@ -162,6 +174,13 @@ export function expansionMatches(s:Frame,t:Frame,c:Command){
     active&&t.prompt===3&&!u.settled)return false;
   if(active&&u.settled&&u.hit&&t.transfers.filter(m=>m.src===deck&&m.dst===hand(i)).length<a.after[3])return false;
   if(r.tag==="raidAim")return selection(s,t,c);
-  return same(u.added,r.added)&&(u.tag==="raidAim"?first&&!u.settled&&new Set(u.candidates).size===u.candidates.length&&
-    u.candidates.every(x=>allowed(s,c,x,a.add[2])):!u.candidates.length);
+  if(!same(u.added,r.added))return false;
+  if(r.candidates.length){
+    if(!cutWindow(s)||c.kind!==0||c.actor!==s.actor)return false;
+    if(c.choice===1)return aimMenu(t)&&same(u.candidates,r.candidates);
+    return c.choice===0&&!u.candidates.length&&u.tag!=="raidAim"&&u.settled&&!u.hit;
+  }
+  if(!u.candidates.length)return u.tag!=="raidAim";
+  return first&&new Set(u.candidates).size===u.candidates.length&&
+    u.candidates.every(x=>allowed(s,c,x,a.add[2]))&&(aimMenu(t)||cutWindow(t)&&namedUse(t,c));
 }

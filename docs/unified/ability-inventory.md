@@ -535,7 +535,7 @@ node --test tools/ability-inventory/index.test.mjs
 | clearDelay | engine/contest/types.ts | 2 | 2 | engine/effects.ts#L140 |
 | closeDrink | engine/model.ts | 1 | 1 | engine/effects.ts#L149 |
 | closeOrders | engine/model.ts | 1 | 2 | engine/effects.ts#L125 |
-| collection | engine/atomic/collections.ts | 1 | 5 | engine/effects.ts#L132 |
+| collection | engine/atomic/collections.ts | 1 | 6 | engine/effects.ts#L132 |
 | commitPlay | engine/model.ts | 2 | 1 | engine/effects.ts#L181 |
 | control | engine/abilities/control.ts | 11 | 2 | engine/effects.ts#L128 |
 | counsel | engine/abilities/counsel.ts | 7 | 1 | engine/effects.ts#L116 |

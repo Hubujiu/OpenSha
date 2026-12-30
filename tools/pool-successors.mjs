@@ -44,6 +44,7 @@ const focus=new Map([
   [46,[53,0,57]], [165,[8,3,9]], [193,[23,2,24]], [207,[259,1,260]],
   [228,[73,1,77]], [261,[56,0,60]], [445,[115,0,116]], [448,[53,4,56]],
   [469,[153,1,154]], [476,[125,0,127]], [493,[109,0,110]], [511,[175,0,176]],
+  [739,[59,0,62]], [772,[16,0,17]], [858,[567,1,568]], [969,[64,4,66]], [1071,[234,1,235]],
 ]);
 
 export function successorCases(keys,coveringBlocks,sweep){
@@ -65,10 +66,14 @@ export function successorCases(keys,coveringBlocks,sweep){
           assert(v.actions[choice],"Missing witness at "+index+"/"+at);
           return v.actions[choice];
         }
+        if(!sweep&&index===739&&revision===60)return v.actions[1];
         if(!sweep&&revision>at)return normal;
         return decide(v,normal,mode,roll);
       };
-      rows.push({id:index,seed,pool:block.map(k=>order[k]),select:choose,cold,successors:true,last});
+      // At 858 the response spans two turns. Restore the ensuing play
+      // phase too, but the sibling decision is the end-phase ballot.
+      const prefixes=index===858?[at]:cold;
+      rows.push({id:index,seed,pool:block.map(k=>order[k]),select:choose,cold,prefixes,successors:true,last});
     }
   }
   if(!sweep)assert.equal(rows.length,focus.size);
@@ -176,6 +181,46 @@ export function checkSuccessor(id,history,rejectPrefix){
       reject(175,"lost-gift",({next})=>delete next.pilot.giftRewards,/invalid gift history/,/Gift history/);
       reject(175,"reassigned",({next})=>next.pilot.giftRewards[0].owner=1,/invalid gift history/,/Gift history/);
       break;
+    case 739:{
+      const a=state(59).pilot,b=state(60).pilot;
+      assert.deepEqual([a.reserve.stage,a.candidates,b.tag,b.candidates],["cut",[1,2,4],"raidAim",[1,2,4]]);
+      assert.deepEqual(cards(60),[]);
+      reject(59,"duplicate",({next})=>next.pilot.candidates[1]=1,pilot,/paid distance/);
+      reject(60,"reordered",({next})=>next.pilot.candidates.reverse(),pilot,/paid distance/);
+      break;
+    }
+    case 772:
+      assert.deepEqual([state(15).atlasRank,cards(16),state(16).atlasRank],[0,[151,151,4],2]);
+      reject(16,"old-rank",({next})=>next.atlasRank=0,ordered,/Single-use rank history/);
+      reject(16,"unpaid",({action})=>action.choice=1,ordered,/Single-use rank history/);
+      break;
+    case 858:{
+      const t=state(567);
+      assert.deepEqual([state(566).turn,t.turn,t.owner,t.phase],[101,103,1,3]);
+      assert.deepEqual(t.transfers.slice(-2).map(m=>[m.id,m.src,m.dst]),[[28,0,7],[100,0,7]]);
+      assert.deepEqual(t.journal.filter(o=>o.query).map(o=>o.query.view.turn),[102,103]);
+      reject(567,"claim",({action})=>action.choice=0,/rejected after revision 567,/,/status ledger/);
+      reject(567,"pre-draw",({next})=>next.journal.find(o=>o.query?.view.turn===103).query.view.stock--,
+        pilot,/end-phase draw or close/);
+      break;
+    }
+    case 969:{
+      const t=state(64),u=state(65);
+      assert.deepEqual([cards(64),t.pilot.reward.stage,t.pilot.collection.stage,t.actor],[[87,153],"aid","pending",2]);
+      assert.deepEqual([cards(65),u.pilot.collection.stage,u.actor,u.pilot.collection.choices],[[16,9],"target",4,[3]]);
+      for(const i of [64,65])reject(i,"lost-"+i,({next})=>delete next.pilot.collection,
+        /invalid collection or discount ledger/,/ordered collection or discount/);
+      break;
+    }
+    case 1071:{
+      const t=state(234);
+      assert.deepEqual([state(233).pilot.transfer.stage,history.moves[234].action.choice],["offer",1]);
+      assert.deepEqual(t.deaths,[{victim:3,credit:2,start:0,stop:3}]);
+      assert.deepEqual(cards(234).slice(0,3),[128,9,44]);
+      reject(234,"accepted",({action})=>action.choice=0,pilot,/Physical response allocation/);
+      reject(234,"uncredited",({next})=>next.deaths=[],/rejected after revision 234,/,/Physical response allocation/);
+      break;
+    }
     default:assert.fail("Missing successor check "+id);
   }
 }

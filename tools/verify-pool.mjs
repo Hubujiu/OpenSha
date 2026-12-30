@@ -511,7 +511,7 @@ function play(scenario,seed,varied=false,trace=false,cold=false,schedule){
         assert.equal(yes.state.pendingField,undefined);
         assert.deepEqual(restore(scenario,encode(yes)).state,yes.state);
       }
-      const prefix=successors&&history&&schedule.cold.includes(frame.revision)?{...history,seed}:undefined;
+      const prefix=successors&&history&&schedule.prefixes.includes(frame.revision)?{...history,seed}:undefined;
       match=schedule?.successors?explore(match,frame,view,a,prefix):submit(match,a);
       if(history)history.moves.push({action:command(a),next:project(match.state)});
       if(cold&&(!schedule?.successors&&match.state.revision===12||schedule?.cold?.includes(match.state.revision))){

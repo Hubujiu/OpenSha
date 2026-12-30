@@ -3,6 +3,7 @@ import OpenSha.PaymentReplay
 import OpenSha.StrikeReplay
 import OpenSha.StagedBook
 import OpenSha.SetReplay
+import OpenSha.ReserveReplay
 import OpenSha.TransferReplay
 import OpenSha.InterceptReplay
 import OpenSha.ChallengeReplay
@@ -310,6 +311,36 @@ def raidAim (s t : Frame) (n : Nat) :=
     t.pilot.candidates == (if ask then rest else []) &&
     (t.pilot.tag == "raidAim") == ask && (!ask || privateStep s t)
 
+def aimMenu (s : Frame) :=
+  s.pilot.tag == "raidAim" && s.actor == s.owner && s.prompt == 2 && !s.pilot.candidates.isEmpty &&
+    s.count == s.pilot.candidates.length+1 && !s.pilot.settled
+
+def cutWindow (s : Frame) :=
+  s.pilot.reserve?.any fun w =>
+    w.stage == "cut" && s.prompt == 2 && s.count == 2 && s.actor == w.owner &&
+    w.target == s.owner && w.owner != w.target && s.pilot.tag == "" && s.pilot.raidCard > 0 &&
+    s.pilot.added.isEmpty && !s.pilot.settled && s.resolving.contains (s.pilot.raidCard-1)
+
+def resumeAims (s t : Frame) (a : Command) :=
+  cutWindow s && a.kind == 0 && a.actor == s.actor &&
+    (if a.choice == 1 then aimMenu t && t.pilot.candidates == s.pilot.candidates
+     else a.choice == 0 && t.pilot.candidates.isEmpty && t.pilot.tag != "raidAim" &&
+       t.pilot.settled && t.pilot.hit == 0)
+
+theorem resumed_same {s t a} (ok : resumeAims s t a) (pass : a.choice = 1) :
+    t.pilot.candidates = s.pilot.candidates ∧ aimMenu t := by
+  simp [resumeAims, pass] at ok
+  exact ⟨ok.2.2,ok.2.1⟩
+
+theorem canceled_empty {s t a} (ok : resumeAims s t a) (cancel : a.choice = 0) :
+    t.pilot.candidates = [] ∧ t.pilot.settled ∧ t.pilot.hit = 0 := by
+  simp [resumeAims, cancel] at ok
+  exact ⟨ok.2.1.1.1,ok.2.1.2,ok.2.2⟩
+
+def namedAim (s : Frame) (a : Command) :=
+  cutWindow s && s.pilot.reserve?.any fun w =>
+    w.ref > 0 && Reserve.names[w.ref-1]? == some (Intent.effective a)
+
 def raidStep (s : Frame) (e : Entry) :=
   let t := e.next
   let a := e.action
@@ -338,9 +369,10 @@ def raidStep (s : Frame) (e : Entry) :=
     (!ready || !u.settled || (extraPlan s).any (fun plan => draw.length >= Staged.reward plan u.hit r.settled)) &&
     (!ready || t.prompt != 3 || u.settled) &&
     if r.tag == "raidAim" then a.kind == 0 && raidAim s t a.choice
-    else u.added == r.added && (if u.tag == "raidAim" then
-      first && u.candidates.all (allowedAim s a) && u.candidates.Nodup && !u.settled
-      else u.candidates.isEmpty)
+    else u.added == r.added && (if !r.candidates.isEmpty then resumeAims s t a
+      else if u.candidates.isEmpty then u.tag != "raidAim"
+      else first && u.candidates.all (allowedAim s a) && u.candidates.Nodup &&
+        (aimMenu t || namedAim t a))
 
 def silenceLedger (s : Frame) (e : Entry) :=
   let t := e.next
@@ -370,13 +402,42 @@ def closingWindow (s : Frame) (a : EventProgram.Closing) :=
   s.owner == s.actor && s.count == 2 && s.generals[s.owner]? == some a.owner &&
   (s.people[s.owner]?.any (fun p => p.life == 0 && p.general == a.owner))
 
+def closingCount (t : Frame) (i : Nat) :=
+  (t.transfers.filter fun m => m.src == 0 && m.dst == hand i).length
+
+def laterDraw (s t : Frame) (extra : Nat) :=
+  let stock := t.draw.length + t.discard.length + extra
+  let expected := fun n => extra == min n stock
+  let moves := t.transfers.filter fun m => !(m.src == 1 && m.dst == 0)
+  (moves.reverse.take extra).all (fun m => m.src == 0 && m.dst == hand s.owner && !m.bottom) &&
+    if !s.book.any (·.point == "@drawCount") then expected 2 else
+    t.journal.any fun
+      | .query v e lo hi value =>
+        e.point == "@drawCount" && e.actor == s.owner && e.amount == 2 && e.target.isNone &&
+        v.anchor == s.owner && v.turn == t.turn && v.stock == stock &&
+        (t.people[s.owner]?.any fun p => v.people[s.owner]?.any (·.hand + extra == p.hand.length)) &&
+        lo == 0 && hi == 162 && expected value.toNat
+      | _ => false
+
+def closingDraws (s t : Frame) (due : Nat) :=
+  let total := closingCount t s.owner
+  due ≤ Transfer.drawPrefix t s.owner && (due == total ||
+    (due < total && s.turn < t.turn && s.owner == t.owner && 3 ≤ t.phase &&
+     t.ticks.any (fun e => e.kind == 2 && e.value == 2) && laterDraw s t (total - due)))
+
+theorem closing_surplus {s t due} (ok : closingDraws s t due)
+    (more : due ≠ closingCount t s.owner) :
+    due ≤ Transfer.drawPrefix t s.owner ∧ s.turn < t.turn ∧ s.owner = t.owner ∧
+      3 ≤ t.phase ∧ laterDraw s t (closingCount t s.owner - due) := by
+  simp [closingDraws,more] at ok
+  exact ⟨ok.1,ok.2.1.1.1.1.2,ok.2.1.1.1.2,ok.2.1.1.2,ok.2.2⟩
+
 def closingStep (s : Frame) (e : Entry) :=
   let t := e.next
   let offered := (EventProgram.receipt t.pilot.tag).all (closingWindow t)
   offered && (EventProgram.receipt s.pilot.tag).all fun a =>
     let effect := EventProgram.settlement a (e.action.choice == 0) (s.draw.length + s.discard.length)
-    let draws := (t.transfers.filter (fun m => m.src == 0 && m.dst == hand s.owner)).length
-    closingWindow s a && e.action.kind == 0 && draws == effect.1 &&
+    closingWindow s a && e.action.kind == 0 && closingDraws s t effect.1 &&
       (t.people[s.owner]?).any (fun p => (p.edits.filter (·.kind == 4)).length == effect.2.toNat) &&
       (t.turn > s.turn || t.result != 0 || t.phase == 5 && t.owner == s.owner &&
         t.prompt == 2 && t.pilot.tag != a.tag)

@@ -365,7 +365,15 @@ def directUse (s : Frame) (c : Command) :=
   c.kind == 2 || (c.kind == 6 && (s.demand == 4 || s.demand == 3 || s.borrowUse))
 
 def committedUse (s : Frame) (c : Command) :=
-  directUse s c || (c.kind == 0 && s.followUps.contains c.choice)
+  directUse s c || (c.kind == 0 && (s.followUps.contains c.choice ||
+    (s.pilot.transfer?.any fun w => w.stage == "equip" && w.target == s.actor &&
+      c.actor == s.actor && c.choice == 0)))
+
+theorem recipient_use {s : Frame} {c : Command} {w : TransferTicket}
+    (offered : s.pilot.transfer? = some w) (equip : w.stage = "equip")
+    (target : w.target = s.actor) (recipient : c.actor = s.actor)
+    (choose : c.kind = 0) (answer : c.choice = 0) : committedUse s c := by
+  simp [committedUse, offered, equip, target, recipient, choose, answer]
 
 /-- A forced launch is chosen by menu index. Reconstruct its physical
 materials from hand-to-processing transfers, never from a chooser payload. -/

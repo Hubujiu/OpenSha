@@ -42,6 +42,11 @@ export function collectionView(g:Game,first?:Effect):Proof{
     const job=g.stack.find(e=>e.kind==="collection"&&e.stage==="visit"&&e.remaining.length);
     if(job?.kind==="collection"&&job.stage==="visit")proof.collection={id:job.id,owner:job.actor,
       stage:"pending",cost:0,selected:[],seats:[...job.remaining],choices:[]};
+    const offer=g.stack.find(e=>e.kind==="collection"&&e.stage==="offer");
+    if(offer?.kind==="collection"){
+      if(job)throw Error("Conflicting collection continuations");
+      proof.collection={id:offer.id,owner:offer.actor,stage:"pending",cost:0,selected:[],seats:[],choices:[]};
+    }
     return proof;
   }
   if(p?.kind!=="pick")throw Error("Missing collection ballot");
@@ -94,7 +99,12 @@ function valid(s:Frame){
     return w.stage==="show"&&w.seats[0]===s.actor&&s.people[s.actor].life===0&&s.count>0&&
       w.choices.length===s.count&&same(w.choices,s.people[s.actor].hand);
   }
-  if(s.phase!==3||w.owner!==s.actor||!s.flags.includes(a.key)||w.seats.length)return false;
+  if(s.phase!==3||!s.flags.includes(a.key)||w.seats.length)return false;
+  if(w.stage==="pending")return !w.cost&&!w.selected.length&&!w.choices.length&&
+    s.pilot.reward?.stage==="aid"&&s.pilot.reward.owner===s.actor&&s.people[s.actor]?.aiding&&
+    p.changes.some(d=>d.kind===2&&d.amount>0)&&
+    s.transfers.some(m=>m.src===gear(w.owner)&&m.dst===trash&&catalog[m.id]?.[0]==="白银狮子");
+  if(w.owner!==s.actor)return false;
   if(w.stage==="target")return !w.cost&&!w.selected.length&&s.count===w.choices.length+1&&w.choices.length>0&&
     same(s.followUps,w.choices.map((_,i)=>i))&&same(w.choices,targets(s));
   const owned=pool(s);
@@ -176,7 +186,13 @@ function trackDiscount(s:Frame,t:Frame,c:Command,a:Discount,expected:Expected[])
   const outcome=paid&&absentFamily(a,paid.map(k=>["基本","锦囊","延时","装备"][catalog[k][1]]));
   if(outcome)expected.push(record(a,i,outcome.branch,[],paid));
   if(t.flags.includes(range)!==(s.turn===t.turn&&(s.flags.includes(range)||!!outcome?.range)))return false;
-  if((n?.stage==="target")!==(!!outcome?.offer&&s.turn===t.turn&&!t.result&&targets(t).length>0))return false;
+  // Paying with healing armour can interrupt an earned attack. Hold the
+  // offer across the recovery ballot, then derive its targets anew.
+  const owed=!!outcome?.offer||w?.stage==="pending";
+  if(owed&&(t.turn!==s.turn||t.owner!==i||t.result))return false;
+  const waiting=!!outcome?.offer&&t.pilot.reward?.stage==="aid";
+  if((n?.stage==="pending")!==waiting||
+    (n?.stage==="target")!==(owed&&!waiting&&targets(t).length>0))return false;
   if(w?.stage==="target"){
     const target=w.choices[c.choice];
     if(t.modes.includes(3)!==(target!==undefined))return false;

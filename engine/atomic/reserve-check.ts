@@ -12,6 +12,8 @@ import {hand,gear,delay,stored,table,trash,attached} from "../movement.ts";
 type Window={id:number;stage:string;owner:number;target:number;ref:number;count:number;selected:number[];menu:number[][]};
 const names=[...new Set(catalog.filter(row=>row[1]!==3).map(row=>row[0] as string))];
 const numberOf=(name:string)=>names.indexOf(name)+1;
+export const namedUse=(s:Frame,c:Command)=>
+  s.pilot.reserve?.ref===numberOf(c.name||catalog[c.costs[0]]?.[0]);
 const eq=<T>(x:readonly T[],y:readonly T[])=>x.length===y.length&&x.every((v,i)=>v===y[i]);
 const same=(xs:number[][],ys:number[][])=>xs.length===ys.length&&xs.every((x,i)=>eq(x,ys[i]));
 

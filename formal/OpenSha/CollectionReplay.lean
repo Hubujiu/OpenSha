@@ -24,6 +24,18 @@ def validSeat (s : Frame) (p : Person) (i : Nat) :=
     decide xs.Nodup && xs.all fun id => p.hand.contains id && receives a (Deck.card id).suit) &&
   (p.equipmentExits?.all fun n => (discount p.general).any fun a => 0 < n && n ≤ a.base)
 
+def deferred (s : Frame) (w : CollectionWindow) (p : Person) :=
+  w.cost == 0 && w.selected.isEmpty && w.choices.isEmpty &&
+    s.pilot.reward?.any (fun r => r.stage == "aid" && r.owner == s.actor) &&
+    s.people[s.actor]?.any Person.aiding && p.changes.any (fun d => d.kind == 2 && 0 < d.amount) &&
+    s.transfers.any (fun m => m.src == gear w.owner && m.dst == 1 && Deck.face m.id == "白银狮子")
+
+theorem deferred_payment {s w p} (ok : deferred s w p) :
+    (∃ d ∈ p.changes, d.kind = 2 ∧ 0 < d.amount) ∧
+    ∃ m ∈ s.transfers, m.src = gear w.owner ∧ m.dst = 1 ∧ Deck.face m.id = "白银狮子" := by
+  simp [deferred,and_assoc] at ok
+  exact ok.2.2.2.2.2
+
 def valid (s : Frame) : Bool := Id.run do
   if !s.people.zipIdx.all (fun (p,i) => validSeat s p i) then return false
   let some w := window s | return true
@@ -41,7 +53,9 @@ def valid (s : Frame) : Bool := Id.run do
     let some q := s.people[s.actor]? | return false
     return w.stage == "show" && w.seats.head? == some s.actor && q.life == 0 &&
       s.count > 0 && w.choices.length == s.count && w.choices == q.hand
-  if s.phase != 3 || s.owner != s.actor || !s.flags.contains a.key || !w.seats.isEmpty then return false
+  if s.phase != 3 || !s.flags.contains a.key || !w.seats.isEmpty then return false
+  if w.stage == "pending" then return deferred s w p
+  if s.owner != s.actor then return false
   if w.stage == "target" then
     return w.cost == 0 && w.selected.isEmpty && s.count == w.choices.length+1 && !w.choices.isEmpty &&
       s.followUps == List.range w.choices.length && w.choices == targets s
@@ -137,8 +151,12 @@ def trackDiscount (s t : Frame) (c : Command) (a : Program) : Option (List Colle
     notes := notes ++ [note a i branch [] (paid.getD [])]
   guard (t.flags.contains (flag a) == (s.turn == t.turn &&
     (s.flags.contains (flag a) || reward.any fun r => r.2.1)))
-  guard ((stage n == some "target") ==
-    ((reward.any fun r => r.1) && s.turn == t.turn && t.result == 0 && !(targets t).isEmpty))
+  let issued := reward.any fun r => r.1
+  let owed := issued || stage w == some "pending"
+  let waiting := issued && t.pilot.reward?.any (·.stage == "aid")
+  guard (!owed || (s.turn == t.turn && i == t.owner && t.result == 0))
+  guard ((stage n == some "pending") == waiting)
+  guard ((stage n == some "target") == (owed && !waiting && !(targets t).isEmpty))
   if stage w == some "target" then
     let some v := w | none
     let target := offered v.choices c.choice

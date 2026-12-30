@@ -41,8 +41,11 @@ function giftCards(s:Frame,owner:number){
 // adjacent, even after a decline. Account for the exact draw phase and
 // compare the issued query's hand/stock *before* the ordinary cards arrive.
 function charged(s:Frame,t:Frame,owner:number,due:number){
+  // A lethal attack can immediately pay its source a rebel bounty. The
+  // independently checked death interval is never an offer payment.
+  const award=t.deaths.find(d=>d.stop>d.start);
   let prefix=0;
-  for(const m of t.transfers){
+  for(const m of t.transfers.slice(0,award?.start)){
     if(m.src===1&&m.dst===0)continue;
     if(m.src!==0||m.dst!==hand(owner)||m.bottom)break;
     prefix++;

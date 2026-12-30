@@ -9,7 +9,11 @@ function direct(s:Frame,c:Command){
 }
 
 export function committedUse(s:Frame,c:Command){
-  return direct(s,c)||c.kind===0&&s.followUps.includes(c.choice);
+  // An equipment recipient can commit a real card by answering the
+  // transfer prompt. The offer and the preceding gift are not uses.
+  const w=s.pilot.transfer;
+  return direct(s,c)||c.kind===0&&(s.followUps.includes(c.choice)||
+    w?.stage==="equip"&&w.target===s.actor&&c.actor===s.actor&&c.choice===0);
 }
 
 // A choice command has no card IDs. Only actual hand → processing moves

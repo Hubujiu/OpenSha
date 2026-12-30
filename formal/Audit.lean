@@ -572,6 +572,11 @@ run_cmd do
 #print axioms OpenSha.Gift.Active.unique_receipt
 #print axioms OpenSha.Gift.physUse_only
 #print axioms OpenSha.Gift.launched_material
+#print axioms OpenSha.PilotReplay.resumed_same
+#print axioms OpenSha.PilotReplay.canceled_empty
+#print axioms OpenSha.PilotReplay.closing_surplus
+#print axioms OpenSha.Collection.deferred_payment
+#print axioms OpenSha.Transfer.award_not_payment
 #print axioms OpenSha.Gift.Recovery.no_recast
 #print axioms OpenSha.Gift.Recovery.expires
 #print axioms OpenSha.Gift.Recovery.authorized
@@ -822,6 +827,7 @@ run_cmd do
 #print axioms OpenSha.Kernel.aligned_answer
 #print axioms OpenSha.Kernel.answer_once
 #print axioms OpenSha.Kernel.selected_costs
+#print axioms OpenSha.Kernel.recipient_use
 #print axioms OpenSha.Kernel.costs_iff
 #print axioms OpenSha.Reaction.selected_use
 #print axioms OpenSha.Reaction.settling_preserves

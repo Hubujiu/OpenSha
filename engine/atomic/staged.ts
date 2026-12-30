@@ -231,10 +231,13 @@ export function expandUse(g:Game,u:Use){
   w.choices=aims(g,a,u);
   if(w.choices.length)return step(a,w.actor,{stage:"aim",use:u,open:true});
 }
-export function settleUse(g:Game,w:PhaseWindow,seq:number,damage:number){
+export function settleUse(g:Game,w:Expansion,seq:number,damage:number){
   const a=extendFor(w.versionKey);
   if(!a||!phaseActive(g,w,a.versionKey)||w.useSeq!==seq||w.settled)return false;
   const amount=damageReward(a,damage,!!w.settled);
+  // A named cancellation can remove a pending aim step before its menu
+  // ever opens. Finishing the use must also retire those candidates.
+  w.choices=[];
   w.settled=true;
   if(amount)applyDraw(g,atom.draw(w.actor,amount));
   return true;

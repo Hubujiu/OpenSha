@@ -669,6 +669,29 @@ function journalLoadouts(s:Frame,t:Frame){
     return visits.some((turn,j)=>(j===0||!!t.pilot.awakeningProof?.prefix)&&matches(turn));
   });
 }
+// A single response can run several turns. The closing reward is a
+// prefix, before any other seat acts. Only a later draw phase of this
+// same owner can explain a second batch at the end of the ledger.
+function closingDraws(s:Frame,t:Frame,due:number){
+  const moves=t.transfers.filter(m=>m.src!==trash||m.dst!==deck);
+  const paid=(m:Frame["transfers"][number])=>m.src===deck&&m.dst===hand(s.owner)&&!m.bottom;
+  const count=moves.filter(m=>m.src===deck&&m.dst===hand(s.owner)).length;
+  if(count<due||!moves.slice(0,due).every(paid))return false;
+  if(count===due)return true;
+  const extra=count-due,stock=t.draw.length+t.discard.length+extra;
+  if(t.turn<=s.turn||t.owner!==s.owner||t.phase<3||
+     !t.ticks.some(e=>e.kind===2&&e.value===2)||!moves.slice(-extra).every(paid))return false;
+  const expected=(n:number)=>extra===Math.min(n,stock);
+  if(!s.book.some(r=>r.point==="@drawCount"))return expected(2);
+  return t.journal.some(obs=>{
+    if(obs==="finish"||!("query" in obs))return false;
+    const {event,view,lo,hi,result}=obs.query;
+    return event.point==="@drawCount"&&event.actor===s.owner&&event.amount===2&&event.target===null&&
+      view.anchor===s.owner&&view.turn===t.turn&&view.stock===stock&&
+      view.people[s.owner]?.hand+extra===t.people[s.owner].hand.length&&lo===0&&hi===catalog.length&&expected(result);
+  });
+}
+
 export function certify(before: Frame, next: Frame, c: Command) {
   requireRule(completeEvidence(before),"missing or unsupported replay evidence");
   requireRule(answerMatches(before,next,c),"rule answer");
@@ -818,10 +841,9 @@ export function certify(before: Frame, next: Frame, c: Command) {
   requireRule(statusMatches(before,next,inUse,c),"status ledger");
   const receipt=closingReceipt(before.pilot.tag);
   if(receipt){
-    const draws=next.transfers.filter(t=>t.src===deck&&t.dst===hand(before.owner));
     const [count,flip]=closingSettlement(receipt.tag,c.choice===0,before.draw.length+before.discard.length);
     requireRule(closingWindow(before)===receipt&&c.kind===0&&
-      draws.length===count&&
+      closingDraws(before,next,count)&&
       next.people[before.owner].edits.filter(d=>d.kind===4).length===Number(flip)&&
       (next.turn>before.turn||next.result!==0||next.phase===5&&next.owner===before.owner&&
         next.prompt===2&&next.pilot.tag!==receipt.tag),"end-phase draw or close");

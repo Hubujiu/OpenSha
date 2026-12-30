@@ -445,10 +445,10 @@
 | `slots.踞襄` | name | 选择实体牌、装卸装备 | 张绣·踞襄 | — | [actions.ts#L64](../../../engine/abilities/actions.ts#L64) |
 | `slots.雄乱` | name | 选择角色 | 张绣·雄乱 | — | [actions.ts#L64](../../../engine/abilities/actions.ts#L64) |
 | `slots.集智` | name | 持有者确认、摸牌 | 黄月英·集智 / 陆抗·集智 | — | [actions.ts#L64](../../../engine/abilities/actions.ts#L64) |
-| `staged.answer` | stage | 密选与拼点、选择实体牌 | 羊祜·明伐 | 1500001 | [staged.ts#L283](../../../engine/atomic/staged.ts#L283) |
-| `staged.show` | stage | 公开亮牌、历史与凭据 | 羊祜·明伐 | 1500001 | [staged.ts#L260](../../../engine/atomic/staged.ts#L260) |
-| `staged.arm` | stage | 装卸装备 | 羊祜·戎备 | 1500002 | [staged.ts#L298](../../../engine/atomic/staged.ts#L298) |
-| `staged.reward` | stage | 密选与拼点、多选项或代答 | 羊祜·明伐 | 1500001 | [staged.ts#L292](../../../engine/atomic/staged.ts#L292) |
+| `staged.answer` | stage | 密选与拼点、选择实体牌 | 羊祜·明伐 | 1500001 | [staged.ts#L286](../../../engine/atomic/staged.ts#L286) |
+| `staged.show` | stage | 公开亮牌、历史与凭据 | 羊祜·明伐 | 1500001 | [staged.ts#L263](../../../engine/atomic/staged.ts#L263) |
+| `staged.arm` | stage | 装卸装备 | 羊祜·戎备 | 1500002 | [staged.ts#L301](../../../engine/atomic/staged.ts#L301) |
+| `staged.reward` | stage | 密选与拼点、多选项或代答 | 羊祜·明伐 | 1500001 | [staged.ts#L295](../../../engine/atomic/staged.ts#L295) |
 | `staged.settle` | stage | 历史与凭据、摸牌 | 界吴懿·奔袭 | 1500003 | [staged.ts#L230](../../../engine/atomic/staged.ts#L230) |
 | `staged.duel` | stage | 密选与拼点 | 羊祜·明伐 | 1500001 | [staged.ts#L126](../../../engine/atomic/staged.ts#L126) |
 | `staged.muster` | stage | 装备栏状态、多选项或代答 | 羊祜·戎备 | 1500002 | [staged.ts#L126](../../../engine/atomic/staged.ts#L126) |
