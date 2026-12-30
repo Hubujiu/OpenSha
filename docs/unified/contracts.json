@@ -1,0 +1,4079 @@
+{
+  "commit": "72aaba5314259c2a2adc0b759d38ad483c98c2d2",
+  "rows": [
+    {
+      "index": 110,
+      "revision": 20436,
+      "id": 100004,
+      "name": "倾国",
+      "fingerprint": "0f084382899f210b22c02a62844a4b5e8692446165e9e893fc50780d126ed43d",
+      "programHash": "1cc249ce99ba86b1fde0f73d63ed943a93a1b964f266f0a9c814ce2d5a2e19fd",
+      "rows": [
+        {
+          "input": {
+            "zone": "hand",
+            "printedSuit": "♠",
+            "effectiveSuit": "♠"
+          },
+          "expected": true,
+          "actual": true,
+          "differs": false
+        },
+        {
+          "input": {
+            "zone": "hand",
+            "printedSuit": "♠",
+            "effectiveSuit": "♥"
+          },
+          "expected": false,
+          "actual": true,
+          "differs": true
+        },
+        {
+          "input": {
+            "zone": "hand",
+            "printedSuit": "♥",
+            "effectiveSuit": "♠"
+          },
+          "expected": true,
+          "actual": false,
+          "differs": true
+        },
+        {
+          "input": {
+            "zone": "hand",
+            "printedSuit": "♥",
+            "effectiveSuit": "♥"
+          },
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "zone": "storage",
+            "printedSuit": "♠",
+            "effectiveSuit": "♠"
+          },
+          "expected": true,
+          "actual": false,
+          "differs": true
+        },
+        {
+          "input": {
+            "zone": "storage",
+            "printedSuit": "♠",
+            "effectiveSuit": "♥"
+          },
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "zone": "storage",
+            "printedSuit": "♥",
+            "effectiveSuit": "♠"
+          },
+          "expected": true,
+          "actual": false,
+          "differs": true
+        },
+        {
+          "input": {
+            "zone": "storage",
+            "printedSuit": "♥",
+            "effectiveSuit": "♥"
+          },
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "zone": "equipment",
+            "printedSuit": "♠",
+            "effectiveSuit": "♠"
+          },
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "zone": "equipment",
+            "printedSuit": "♠",
+            "effectiveSuit": "♥"
+          },
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "zone": "equipment",
+            "printedSuit": "♥",
+            "effectiveSuit": "♠"
+          },
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "zone": "equipment",
+            "printedSuit": "♥",
+            "effectiveSuit": "♥"
+          },
+          "expected": false,
+          "actual": false,
+          "differs": false
+        }
+      ],
+      "path": [
+        {
+          "path": "engine/atomic/queries.ts",
+          "lines": [
+            34,
+            31
+          ],
+          "sha256": "421ee31c05f74b7d774f3cefaf00cd8b742de5d17c80bad6faefb5ea29212129"
+        },
+        {
+          "path": "engine/rules.ts",
+          "lines": [
+            325,
+            334
+          ],
+          "sha256": "a283e2e1567fac77c5eb82ae9423a53cc56b7c5f9889ef5798174ee4a47576a6"
+        }
+      ],
+      "unit": "材料能否在视为查询中转换成闪。只将可使用的存牌映射至 s，花色变化作为局部查询输入。",
+      "reference": "apps/core/character/standard/skill.js#L898 qingguo；standard/character.js#L70 与 sb/character.js#L226 均绑定此键。apps/core/noname/get/index.js#L3436 按持有者修正花色，#L3931 区分 h、s。",
+      "explain": "谋版只读印刷色并排除存牌，同一技能的参考实现接受 hs 区且按生效颜色判断。"
+    },
+    {
+      "index": 392,
+      "revision": 43277,
+      "id": 2600001,
+      "name": "刚烈",
+      "fingerprint": "f75638af099015a5debd5037cbc8d70183f0deee59636c95e0b0191370de63c7",
+      "programHash": "75f29097167aa6044d9ba8fa929c4da881cad68063beec4ee9508585256d33a3",
+      "rows": [
+        {
+          "input": {
+            "axis": "menu",
+            "hasSource": true
+          },
+          "expected": true,
+          "actual": true,
+          "differs": false
+        },
+        {
+          "input": {
+            "axis": "menu",
+            "hasSource": false
+          },
+          "expected": false,
+          "actual": true,
+          "differs": true
+        },
+        {
+          "input": {
+            "axis": "resume-after-discard",
+            "stage": "pay",
+            "black": false
+          },
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "axis": "resume-after-discard",
+            "stage": "pay",
+            "black": true
+          },
+          "expected": true,
+          "actual": true,
+          "differs": false
+        },
+        {
+          "input": {
+            "axis": "resume-after-discard",
+            "stage": "extra",
+            "black": false
+          },
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "axis": "resume-after-discard",
+            "stage": "extra",
+            "black": true
+          },
+          "expected": true,
+          "actual": false,
+          "differs": true
+        },
+        {
+          "input": {
+            "axis": "offer-discard-after-damage",
+            "equal": false
+          },
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "axis": "offer-discard-after-damage",
+            "equal": true
+          },
+          "expected": true,
+          "actual": true,
+          "differs": false
+        },
+        {
+          "input": {
+            "axis": "damage-and-check-hands-afterward",
+            "stage": "choose"
+          },
+          "expected": [
+            4,
+            1,
+            1,
+            true
+          ],
+          "actual": [
+            4,
+            1,
+            1,
+            true
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "axis": "damage-and-check-hands-afterward",
+            "stage": "afterPay"
+          },
+          "expected": [
+            4,
+            1,
+            1,
+            true
+          ],
+          "actual": [
+            4,
+            1,
+            1,
+            false
+          ],
+          "differs": true
+        }
+      ],
+      "path": [
+        {
+          "path": "engine/atomic/counters.ts",
+          "lines": [
+            67,
+            77,
+            86,
+            92
+          ],
+          "sha256": "a4854d0fe96d1501d9f07737b7cecdded500797a9b8de5bd90755fcf5d343c28"
+        },
+        {
+          "path": "engine/skill-dsl/counters.ts",
+          "lines": [
+            62,
+            64
+          ],
+          "sha256": "8cff3667318a42ca853de2f88cb8f9120502c49bcc734a43d64ba5b3c1091298"
+        }
+      ],
+      "unit": "伤害来源有效性、弃牌及伤害后的续接。局部挂起帧，双方有可弃牌且存活，追加弃牌时选择执行。",
+      "reference": "apps/core/character/sb/skill.js#L3299 sbganglie，#L3404 起两个分支交替调用。sb/character.js#L85 绑定。",
+      "explain": "参考实现要求伤害来源在场。黑色弃牌与伤害后等手牌可以继续交替。宿主在追加分支后停止，并允许无来源时弃自己的牌。"
+    },
+    {
+      "index": 396,
+      "revision": 43168,
+      "id": 2700001,
+      "name": "清俭",
+      "fingerprint": "27bae3f76a95f3bb2a053dfd4f611ae5f71cb33cbe419e8adbbb6c5d1b287e06",
+      "programHash": "3024436958dd45ccf8dff60660c616620ba2542358420b93de5834aee1868e1c",
+      "path": [
+        {
+          "path": "engine/atomic/apply.ts",
+          "lines": [
+            37,
+            39
+          ],
+          "sha256": "6061bfd57f290a36645eacd50bed03d84101c93497240b521b69c48a892d6d77"
+        },
+        {
+          "path": "engine/atomic/records.ts",
+          "lines": [
+            196
+          ],
+          "sha256": "d7a9282fbf57b6ca9bff2a92abc4416e22a6ee3ed5d8749a430289e074a4da7a"
+        },
+        {
+          "path": "engine/atomic/refunds.ts",
+          "lines": [
+            62,
+            65
+          ],
+          "sha256": "d42b519d6da3c3291da89c0bd12a21521b296c3ba638eab60fdbcf666e660903"
+        },
+        {
+          "path": "engine/game.ts",
+          "lines": [
+            157,
+            543
+          ],
+          "sha256": "cae5fd6067a28ebeffc50e683d35995591176f34f131f6fb8b3bcdb9dbc23ea9"
+        }
+      ],
+      "unit": "是否可询问返还，假定同一轮且牌仍在弃牌堆",
+      "explain": "按每个角色本轮使用记录与该次弃置数量判断。明确弃置的费用同样触发，宿主只接受强制手牌弃置。未包括使用、默付或替换装备。",
+      "rows": [
+        {
+          "input": {
+            "cause": "compulsory",
+            "zone": "hand",
+            "count": 1,
+            "used": false
+          },
+          "originalExpected": true,
+          "expected": true,
+          "actual": true,
+          "differs": false
+        },
+        {
+          "input": {
+            "cause": "compulsory",
+            "zone": "hand",
+            "count": 1,
+            "used": true
+          },
+          "originalExpected": false,
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "cause": "compulsory",
+            "zone": "hand",
+            "count": 2,
+            "used": false
+          },
+          "originalExpected": false,
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "cause": "compulsory",
+            "zone": "hand",
+            "count": 2,
+            "used": true
+          },
+          "originalExpected": false,
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "cause": "cost",
+            "zone": "hand",
+            "count": 1,
+            "used": false
+          },
+          "originalExpected": true,
+          "expected": true,
+          "actual": false,
+          "differs": true
+        },
+        {
+          "input": {
+            "cause": "cost",
+            "zone": "hand",
+            "count": 1,
+            "used": true
+          },
+          "originalExpected": false,
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "cause": "cost",
+            "zone": "hand",
+            "count": 2,
+            "used": false
+          },
+          "originalExpected": false,
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "cause": "cost",
+            "zone": "hand",
+            "count": 2,
+            "used": true
+          },
+          "originalExpected": false,
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "cause": "cost",
+            "zone": "equipment",
+            "count": 1,
+            "used": false
+          },
+          "originalExpected": true,
+          "expected": true,
+          "actual": false,
+          "differs": true
+        },
+        {
+          "input": {
+            "cause": "cost",
+            "zone": "equipment",
+            "count": 1,
+            "used": true
+          },
+          "originalExpected": false,
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "cause": "cost",
+            "zone": "equipment",
+            "count": 2,
+            "used": false
+          },
+          "originalExpected": false,
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "cause": "cost",
+            "zone": "equipment",
+            "count": 2,
+            "used": true
+          },
+          "originalExpected": false,
+          "expected": false,
+          "actual": false,
+          "differs": false
+        }
+      ],
+      "reference": "libnoname/noname@72aaba5314259c2a2adc0b759d38ad483c98c2d2 apps/core/character/sb/skill.js#L3429 sbqingjian，sb/character.js#L90。apps/core/noname/library/element/content.ts#L6284 明确弃置的失去事件按 discard 分类，#L11925 的 cards2 包括手牌及装备。"
+    },
+    {
+      "index": 560,
+      "revision": 30022,
+      "id": 2000002,
+      "name": "整辎",
+      "fingerprint": "03aa53ba7cee5709e2f5e3ca655cef8ea4449ed4d70a37d6387b668d251bc24e",
+      "programHash": "1df7edd57e0602b81aee82acf427f327d3ef1f47919133b4cdb99edc8368fb51",
+      "rows": [
+        {
+          "input": {
+            "axis": "offer",
+            "hp": 3,
+            "dealt": 2,
+            "skipEnd": false
+          },
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "axis": "offer",
+            "hp": 3,
+            "dealt": 2,
+            "skipEnd": true
+          },
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "axis": "offer",
+            "hp": 3,
+            "dealt": 3,
+            "skipEnd": false
+          },
+          "expected": true,
+          "actual": true,
+          "differs": false
+        },
+        {
+          "input": {
+            "axis": "settle",
+            "hp": 3,
+            "dealt": 3,
+            "skipEnd": false
+          },
+          "expected": [
+            4,
+            false,
+            false
+          ],
+          "actual": [
+            4,
+            false,
+            false
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "axis": "offer",
+            "hp": 3,
+            "dealt": 3,
+            "skipEnd": true
+          },
+          "expected": true,
+          "actual": false,
+          "differs": true
+        },
+        {
+          "input": {
+            "axis": "offer",
+            "hp": 3,
+            "dealt": 4,
+            "skipEnd": false
+          },
+          "expected": true,
+          "actual": true,
+          "differs": false
+        },
+        {
+          "input": {
+            "axis": "settle",
+            "hp": 3,
+            "dealt": 4,
+            "skipEnd": false
+          },
+          "expected": [
+            4,
+            false,
+            false
+          ],
+          "actual": [
+            4,
+            false,
+            false
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "axis": "offer",
+            "hp": 3,
+            "dealt": 4,
+            "skipEnd": true
+          },
+          "expected": true,
+          "actual": false,
+          "differs": true
+        },
+        {
+          "input": {
+            "axis": "offer",
+            "hp": 4,
+            "dealt": 3,
+            "skipEnd": false
+          },
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "axis": "offer",
+            "hp": 4,
+            "dealt": 3,
+            "skipEnd": true
+          },
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "axis": "offer",
+            "hp": 4,
+            "dealt": 4,
+            "skipEnd": false
+          },
+          "expected": false,
+          "actual": true,
+          "differs": true
+        },
+        {
+          "input": {
+            "axis": "offer",
+            "hp": 4,
+            "dealt": 4,
+            "skipEnd": true
+          },
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "axis": "offer",
+            "hp": 4,
+            "dealt": 5,
+            "skipEnd": false
+          },
+          "expected": false,
+          "actual": true,
+          "differs": true
+        },
+        {
+          "input": {
+            "axis": "offer",
+            "hp": 4,
+            "dealt": 5,
+            "skipEnd": true
+          },
+          "expected": false,
+          "actual": false,
+          "differs": false
+        }
+      ],
+      "path": [
+        {
+          "path": "content/phase-hooks.ts",
+          "lines": [
+            12,
+            16
+          ],
+          "sha256": "2e45486e29bf8a7c0554467e988d6ded2d089570a3f8c69f00fd531bf3dad16d"
+        },
+        {
+          "path": "engine/game.ts",
+          "lines": [
+            191,
+            214
+          ],
+          "sha256": "cae5fd6067a28ebeffc50e683d35995591176f34f131f6fb8b3bcdb9dbc23ea9"
+        },
+        {
+          "path": "engine/atomic/phase-costs.ts",
+          "lines": [
+            39,
+            61,
+            76,
+            81
+          ],
+          "sha256": "be740259e1acae95dc6dc2528a38f0d914b35ed32795e316fb4de3733e19eec7"
+        }
+      ],
+      "unit": "本回合的询问与执行后的体力、连环及翻面。注入伤害总量、姿态和跳阶段条件，再由宿主推进。",
+      "reference": "apps/core/character/sb/skill.js#L1286 sbzhengzi，sb/character.js#L27 绑定。apps/core/noname/library/element/content.ts#L4939 在阶段列表完成后触发 phaseEnd。",
+      "explain": "参考实现要求已受伤，回合结束时判断。宿主在结束阶段入口判断，满体力仍可询问，跳过结束阶段时错过回合结束询问。"
+    },
+    {
+      "index": 561,
+      "revision": 29815,
+      "id": 2000001,
+      "name": "神速",
+      "fingerprint": "9947262c385920f484d1011d3c50d78bd9c0fcae79806aea8c173eb6d6656275",
+      "programHash": "313b8f546b474ad618a107b8559383374628c778578d27ea4c8ba8349b22bc7e",
+      "rows": [
+        {
+          "input": {
+            "axis": "already-entered-prepare-when-offered"
+          },
+          "expected": false,
+          "actual": true,
+          "differs": true
+        },
+        {
+          "input": {
+            "axis": "skip-union",
+            "mask": 1
+          },
+          "expected": [
+            "judge",
+            "draw"
+          ],
+          "actual": [
+            "judge",
+            "draw"
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "axis": "face-down-before-first-attack",
+            "mask": 1
+          },
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "axis": "first-attack-unanswerable",
+            "mask": 1
+          },
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "axis": "skip-union",
+            "mask": 2
+          },
+          "expected": [
+            "draw",
+            "play"
+          ],
+          "actual": [
+            "draw",
+            "play"
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "axis": "face-down-before-first-attack",
+            "mask": 2
+          },
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "axis": "first-attack-unanswerable",
+            "mask": 2
+          },
+          "expected": true,
+          "actual": true,
+          "differs": false
+        },
+        {
+          "input": {
+            "axis": "skip-union",
+            "mask": 3
+          },
+          "expected": [
+            "judge",
+            "draw",
+            "play"
+          ],
+          "actual": [
+            "judge",
+            "draw",
+            "play"
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "axis": "face-down-before-first-attack",
+            "mask": 3
+          },
+          "expected": false,
+          "actual": true,
+          "differs": true
+        },
+        {
+          "input": {
+            "axis": "first-attack-unanswerable",
+            "mask": 3
+          },
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "axis": "skip-union",
+            "mask": 4
+          },
+          "expected": [
+            "play",
+            "discard"
+          ],
+          "actual": [
+            "play",
+            "discard"
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "axis": "face-down-before-first-attack",
+            "mask": 4
+          },
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "axis": "first-attack-unanswerable",
+            "mask": 4
+          },
+          "expected": true,
+          "actual": true,
+          "differs": false
+        },
+        {
+          "input": {
+            "axis": "skip-union",
+            "mask": 5
+          },
+          "expected": [
+            "judge",
+            "draw",
+            "play",
+            "discard"
+          ],
+          "actual": [
+            "judge",
+            "draw",
+            "play",
+            "discard"
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "axis": "face-down-before-first-attack",
+            "mask": 5
+          },
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "axis": "first-attack-unanswerable",
+            "mask": 5
+          },
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "axis": "skip-union",
+            "mask": 6
+          },
+          "expected": [
+            "draw",
+            "play",
+            "discard"
+          ],
+          "actual": [
+            "draw",
+            "play",
+            "discard"
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "axis": "face-down-before-first-attack",
+            "mask": 6
+          },
+          "expected": false,
+          "actual": true,
+          "differs": true
+        },
+        {
+          "input": {
+            "axis": "first-attack-unanswerable",
+            "mask": 6
+          },
+          "expected": true,
+          "actual": true,
+          "differs": false
+        },
+        {
+          "input": {
+            "axis": "skip-union",
+            "mask": 7
+          },
+          "expected": [
+            "judge",
+            "draw",
+            "play",
+            "discard"
+          ],
+          "actual": [
+            "judge",
+            "draw",
+            "play",
+            "discard"
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "axis": "face-down-before-first-attack",
+            "mask": 7
+          },
+          "expected": false,
+          "actual": true,
+          "differs": true
+        },
+        {
+          "input": {
+            "axis": "first-attack-unanswerable",
+            "mask": 7
+          },
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "axis": "next-target",
+            "prior": 0
+          },
+          "expected": [
+            1,
+            2,
+            3
+          ],
+          "actual": [
+            1,
+            2,
+            3
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "axis": "next-target",
+            "prior": 1
+          },
+          "expected": [
+            0,
+            2,
+            3
+          ],
+          "actual": [
+            0,
+            2,
+            3
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "axis": "next-target",
+            "prior": null
+          },
+          "expected": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "actual": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "differs": false
+        }
+      ],
+      "path": [
+        {
+          "path": "content/phase-hooks.ts",
+          "lines": [
+            12,
+            16
+          ],
+          "sha256": "2e45486e29bf8a7c0554467e988d6ded2d089570a3f8c69f00fd531bf3dad16d"
+        },
+        {
+          "path": "engine/game.ts",
+          "lines": [
+            191,
+            214
+          ],
+          "sha256": "cae5fd6067a28ebeffc50e683d35995591176f34f131f6fb8b3bcdb9dbc23ea9"
+        },
+        {
+          "path": "engine/atomic/phase-costs.ts",
+          "lines": [
+            39,
+            61,
+            76,
+            81
+          ],
+          "sha256": "be740259e1acae95dc6dc2528a38f0d914b35ed32795e316fb4de3733e19eec7"
+        }
+      ],
+      "unit": "询问与准备阶段的先后、跳阶段并集、首张杀前的姿态与响应限制、相邻目标排除。起始正面且无预先跳过。",
+      "reference": "apps/core/character/sb/skill.js#L1120 sbshensu，sb/character.js#L27 绑定。apps/core/noname/library/element/content.ts#L4867 的 phaseBegin 早于阶段列表。技能在杀循环结束后翻面。",
+      "explain": "宿主进入准备阶段才询问，有重叠费用时首张杀之前已翻面。参考实现在回合开始询问，完成杀的循环后才翻面。"
+    },
+    {
+      "index": 1287,
+      "revision": 20087,
+      "id": 100005,
+      "name": "倾国",
+      "fingerprint": "0f084382899f210b22c02a62844a4b5e8692446165e9e893fc50780d126ed43d",
+      "programHash": "580edbdaed4dd16e41b95064842334f6c12c24fe76de7b36ceae87a5dc78ee6e",
+      "rows": [
+        {
+          "input": {
+            "zone": "hand",
+            "printedSuit": "♠",
+            "effectiveSuit": "♠"
+          },
+          "expected": true,
+          "actual": true,
+          "differs": false
+        },
+        {
+          "input": {
+            "zone": "hand",
+            "printedSuit": "♠",
+            "effectiveSuit": "♥"
+          },
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "zone": "hand",
+            "printedSuit": "♥",
+            "effectiveSuit": "♠"
+          },
+          "expected": true,
+          "actual": true,
+          "differs": false
+        },
+        {
+          "input": {
+            "zone": "hand",
+            "printedSuit": "♥",
+            "effectiveSuit": "♥"
+          },
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "zone": "storage",
+            "printedSuit": "♠",
+            "effectiveSuit": "♠"
+          },
+          "expected": true,
+          "actual": true,
+          "differs": false
+        },
+        {
+          "input": {
+            "zone": "storage",
+            "printedSuit": "♠",
+            "effectiveSuit": "♥"
+          },
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "zone": "storage",
+            "printedSuit": "♥",
+            "effectiveSuit": "♠"
+          },
+          "expected": true,
+          "actual": true,
+          "differs": false
+        },
+        {
+          "input": {
+            "zone": "storage",
+            "printedSuit": "♥",
+            "effectiveSuit": "♥"
+          },
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "zone": "equipment",
+            "printedSuit": "♠",
+            "effectiveSuit": "♠"
+          },
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "zone": "equipment",
+            "printedSuit": "♠",
+            "effectiveSuit": "♥"
+          },
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "zone": "equipment",
+            "printedSuit": "♥",
+            "effectiveSuit": "♠"
+          },
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "zone": "equipment",
+            "printedSuit": "♥",
+            "effectiveSuit": "♥"
+          },
+          "expected": false,
+          "actual": false,
+          "differs": false
+        }
+      ],
+      "path": [
+        {
+          "path": "engine/atomic/queries.ts",
+          "lines": [
+            34,
+            31
+          ],
+          "sha256": "421ee31c05f74b7d774f3cefaf00cd8b742de5d17c80bad6faefb5ea29212129"
+        },
+        {
+          "path": "engine/rules.ts",
+          "lines": [
+            325,
+            334
+          ],
+          "sha256": "a283e2e1567fac77c5eb82ae9423a53cc56b7c5f9889ef5798174ee4a47576a6"
+        }
+      ],
+      "unit": "材料能否在视为查询中转换成闪。只将可使用的存牌映射至 s，花色变化作为局部查询输入。",
+      "reference": "apps/core/character/standard/skill.js#L898 qingguo；standard/character.js#L70 与 sb/character.js#L226 均绑定此键。apps/core/noname/get/index.js#L3436 按持有者修正花色，#L3931 区分 h、s。",
+      "explain": "标准版在手牌、可使用存牌及装备对照中按生效颜色筛选，与参考实现的材料范围一致。"
+    },
+    {
+      "index": 1482,
+      "revision": 43400,
+      "id": 1900002,
+      "name": "缮甲",
+      "fingerprint": "5b62fe7159daa0b13e49721b4ad4435f4a95dcdd79d095cfd9d07784bfbdc0dc",
+      "programHash": "3a4c727a9facc01d45054d0767bf2db232ef18c962ff30c9c8b479d9cfa9b11e",
+      "path": [
+        {
+          "path": "engine/skill-dsl/collection-book.ts",
+          "lines": [
+            27
+          ],
+          "sha256": "bd295a7de73b17b38a86e410b76cbffd1a4db894045a3e9621fac2a22bbaf76b"
+        },
+        {
+          "path": "engine/intent.ts",
+          "lines": [
+            228,
+            233
+          ],
+          "sha256": "68cf9da3891f5e9424c26ee55b059867477c11156ae4686e9d913bd71045b25b"
+        }
+      ],
+      "unit": "本阶段是否获得技能的距离放宽，基本牌取杀",
+      "explain": "采用出牌阶段限一次且按装备区失牌数计算的手机版本。按实际 phaseChange 到期处理。未弃锦囊时本阶段杀也受益，宿主只放宽锦囊类。",
+      "rows": [
+        {
+          "input": {
+            "paid": "装备",
+            "current": true,
+            "family": "基本"
+          },
+          "originalExpected": true,
+          "expected": true,
+          "actual": false,
+          "differs": true
+        },
+        {
+          "input": {
+            "paid": "装备",
+            "current": true,
+            "family": "锦囊"
+          },
+          "originalExpected": true,
+          "expected": true,
+          "actual": true,
+          "differs": false
+        },
+        {
+          "input": {
+            "paid": "装备",
+            "current": true,
+            "family": "延时"
+          },
+          "originalExpected": true,
+          "expected": true,
+          "actual": true,
+          "differs": false
+        },
+        {
+          "input": {
+            "paid": "装备",
+            "current": false,
+            "family": "基本"
+          },
+          "originalExpected": false,
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "paid": "装备",
+            "current": false,
+            "family": "锦囊"
+          },
+          "originalExpected": false,
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "paid": "装备",
+            "current": false,
+            "family": "延时"
+          },
+          "originalExpected": false,
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "paid": "锦囊",
+            "current": true,
+            "family": "基本"
+          },
+          "originalExpected": false,
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "paid": "锦囊",
+            "current": true,
+            "family": "锦囊"
+          },
+          "originalExpected": false,
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "paid": "锦囊",
+            "current": true,
+            "family": "延时"
+          },
+          "originalExpected": false,
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "paid": "锦囊",
+            "current": false,
+            "family": "基本"
+          },
+          "originalExpected": false,
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "paid": "锦囊",
+            "current": false,
+            "family": "锦囊"
+          },
+          "originalExpected": false,
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "paid": "锦囊",
+            "current": false,
+            "family": "延时"
+          },
+          "originalExpected": false,
+          "expected": false,
+          "actual": false,
+          "differs": false
+        }
+      ],
+      "reference": "libnoname/noname@72aaba5314259c2a2adc0b759d38ad483c98c2d2 apps/core/character/mobile/skill.js#L3134 mbshanjia，mobile/character.js#L134。#L3201 的标记在 phaseChange 到期，#L3251 的 targetInRange 不区分牌类。"
+    },
+    {
+      "index": 1841,
+      "revision": 38822,
+      "id": 400003,
+      "name": "奔袭",
+      "fingerprint": "df2f660d11951969c4f96c7f5870c1162961dfe700bb78119457aa5624a156b4",
+      "programHash": "4fc6d359319e5de0438e72ba37313af28288f3415383d7a35cb43db761710b75",
+      "path": [
+        {
+          "path": "engine/atomic/history.ts",
+          "lines": [
+            103,
+            108,
+            123,
+            133
+          ],
+          "sha256": "3739db81684afd0bfa4afe6a2bd875bf1428430be4b2b3edeecbc0a4cc783d6e"
+        },
+        {
+          "path": "engine/responses.ts",
+          "lines": [
+            128,
+            137
+          ],
+          "sha256": "e35974dabd8baef37a7c919f6e45cc3f1c8b52bdd8117021b86ae1943cbcc845"
+        },
+        {
+          "path": "engine/use.ts",
+          "lines": [
+            167
+          ],
+          "sha256": "14724cc41671e93ad136027f69693220cf0bf6c218e5329a434d822a2e55dbf9"
+        }
+      ],
+      "rows": [
+        {
+          "input": {
+            "kind": "play",
+            "ownTurn": true
+          },
+          "expected": [
+            1,
+            1,
+            true
+          ],
+          "actual": [
+            1,
+            1,
+            true
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "kind": "counter",
+            "ownTurn": true
+          },
+          "expected": [
+            1,
+            1,
+            true
+          ],
+          "actual": [
+            1,
+            1,
+            true
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "kind": "counter",
+            "ownTurn": false
+          },
+          "expected": [
+            0,
+            0,
+            false
+          ],
+          "actual": [
+            0,
+            0,
+            false
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "kind": "evade",
+            "ownTurn": true
+          },
+          "expected": [
+            1,
+            1,
+            true
+          ],
+          "actual": [
+            0,
+            0,
+            false
+          ],
+          "differs": true
+        },
+        {
+          "input": {
+            "kind": "evade",
+            "ownTurn": false
+          },
+          "expected": [
+            0,
+            0,
+            false
+          ],
+          "actual": [
+            0,
+            0,
+            false
+          ],
+          "differs": false
+        }
+      ],
+      "unit": "五人无坐骑，首张使用后 [距离减值, 杀额外目标数, 无视防具]",
+      "reference": "apps/core/character/yijiang/skill.js#L7014 benxi 按当前回合 countUsed()。apps/core/card/standard.js#L165 使用闪，apps/core/noname/library/element/content.ts#L10004 计入使用统计。",
+      "explain": "普通闪响应在本回合也构成使用。宿主响应历史只接纳无懈可击。未模拟引出本回合闪的整条事件链。"
+    },
+    {
+      "index": 1935,
+      "revision": 19866,
+      "id": 300010,
+      "name": "铁骑",
+      "fingerprint": "f63f8cf47f86a11c7d1841d532923696adb0a933655bdcc76e1ea0f4934dc725",
+      "programHash": "02d4ed5ba14f0e3159e58eff9b4a54de47303ee0cf49ab5498708dfb6fbf217c",
+      "path": [
+        {
+          "path": "engine/use.ts",
+          "lines": [
+            239,
+            303
+          ],
+          "sha256": "14724cc41671e93ad136027f69693220cf0bf6c218e5329a434d822a2e55dbf9"
+        },
+        {
+          "path": "engine/atomic/events.ts",
+          "lines": [
+            268
+          ],
+          "sha256": "8c7ee62467c6c2309af47600e2bc1b6996e11552f2a34939585de04c8cf8774a"
+        }
+      ],
+      "rows": [
+        {
+          "input": {
+            "armor": false,
+            "dodge": false
+          },
+          "expected": true,
+          "actual": true,
+          "differs": false
+        },
+        {
+          "input": {
+            "armor": false,
+            "dodge": true
+          },
+          "expected": true,
+          "actual": true,
+          "differs": false
+        },
+        {
+          "input": {
+            "armor": true,
+            "dodge": false
+          },
+          "expected": true,
+          "actual": false,
+          "differs": true
+        },
+        {
+          "input": {
+            "armor": true,
+            "dodge": true
+          },
+          "expected": true,
+          "actual": false,
+          "differs": true
+        }
+      ],
+      "unit": "普通杀指定单个目标后，是否询问判定",
+      "reference": "apps/core/character/standard/skill.js#L1504 tieji useCardToPlayered 只要求杀，早于 apps/core/card/extra.js#L1280 tengjia3 的 shaBefore。",
+      "explain": "目标没有闪仍可触发。局部装备藤甲后，宿主先免疫，跳过指定目标后的判定机会。"
+    },
+    {
+      "index": 1976,
+      "revision": 20131,
+      "id": 300005,
+      "name": "刚烈",
+      "fingerprint": "1c3fa1eefc72c1f8795d76cf89c24dcb818ab9176caf763f5f5851896b465b95",
+      "programHash": "9c8bc83a0d68d00c4c006a7ea7cd62dbb2bd8f18c6ab08a46fb0e8d6823493ea",
+      "path": [
+        {
+          "path": "engine/skills.ts",
+          "lines": [
+            91,
+            96
+          ],
+          "sha256": "a75bb35a194178c68806a200c7188034dac3a7e58190c6d1565b1a0da1fdd33c"
+        },
+        {
+          "path": "engine/atomic/events.ts",
+          "lines": [
+            61,
+            281,
+            284
+          ],
+          "sha256": "8c7ee62467c6c2309af47600e2bc1b6996e11552f2a34939585de04c8cf8774a"
+        }
+      ],
+      "rows": [
+        {
+          "input": {
+            "state": "alive",
+            "amount": 1
+          },
+          "expected": 1,
+          "actual": 1,
+          "differs": false
+        },
+        {
+          "input": {
+            "state": "alive",
+            "amount": 2
+          },
+          "expected": 1,
+          "actual": 1,
+          "differs": false
+        },
+        {
+          "input": {
+            "state": "dead",
+            "amount": 1
+          },
+          "expected": 1,
+          "actual": 0,
+          "differs": true
+        },
+        {
+          "input": {
+            "state": "dead",
+            "amount": 2
+          },
+          "expected": 1,
+          "actual": 0,
+          "differs": true
+        },
+        {
+          "input": {
+            "state": "absent",
+            "amount": 1
+          },
+          "expected": 1,
+          "actual": 0,
+          "differs": true
+        },
+        {
+          "input": {
+            "state": "absent",
+            "amount": 2
+          },
+          "expected": 1,
+          "actual": 0,
+          "differs": true
+        }
+      ],
+      "unit": "受伤者存活，一次伤害发起的可选判定数",
+      "reference": "apps/core/character/standard/skill.js#L473 ganglie damageEnd 发起判定，仅判定后追加效果才要求来源在场。",
+      "explain": "宿主在发起判定前即要求来源存活，导致无来源和来源已死时失去判定机会。"
+    },
+    {
+      "index": 2052,
+      "revision": 20517,
+      "id": 200007,
+      "name": "离间",
+      "fingerprint": "7f68619eac17390a1f5433001654c39058fe34354ad6dfbc5ccfc9f3652dd953",
+      "programHash": "89f7724952db12fe52986b0d07688b3e09c6a5aa6e5e25a0d0c43b6be661ae71",
+      "path": [
+        {
+          "path": "engine/atomic/actions.ts",
+          "lines": [
+            75,
+            106,
+            107
+          ],
+          "sha256": "fd5f6f652a63322bbb70604b6696a549f65c56a3f2a458decadbaf70c9cda281"
+        },
+        {
+          "path": "engine/skill-dsl/actions.ts",
+          "lines": [
+            48
+          ],
+          "sha256": "6add8de111f8b75e2b971dfc8a76fb1f6c8454ba880cdcb7ad21c1aa811bda42"
+        },
+        {
+          "path": "engine/effects.ts",
+          "lines": [
+            241
+          ],
+          "sha256": "b15f58a46d938cbf3acf1c1d3b0496fd11bf0436f6b01f7c3c1bf41d01f5869f"
+        }
+      ],
+      "unit": "[决斗来源, 目标] 或第二人能否入选",
+      "explain": "第二名必须能对第一名使用决斗。宿主反向检查和结算。此投影只含候选资格与决斗方向，未验证 nowuxie。",
+      "rows": [
+        {
+          "input": {
+            "first": 1,
+            "second": 2,
+            "axis": "order"
+          },
+          "originalExpected": [
+            2,
+            1
+          ],
+          "expected": [
+            2,
+            1
+          ],
+          "actual": [
+            1,
+            2
+          ],
+          "differs": true
+        },
+        {
+          "input": {
+            "first": 1,
+            "second": 2,
+            "axis": "filter",
+            "pair": "both"
+          },
+          "originalExpected": true,
+          "expected": true,
+          "actual": true,
+          "differs": false
+        },
+        {
+          "input": {
+            "first": 1,
+            "second": 2,
+            "axis": "filter",
+            "pair": "reverse-only"
+          },
+          "originalExpected": true,
+          "expected": true,
+          "actual": false,
+          "differs": true
+        },
+        {
+          "input": {
+            "first": 1,
+            "second": 2,
+            "axis": "filter",
+            "pair": "forward-only"
+          },
+          "originalExpected": false,
+          "expected": false,
+          "actual": true,
+          "differs": true
+        },
+        {
+          "input": {
+            "first": 1,
+            "second": 2,
+            "axis": "filter",
+            "pair": "none"
+          },
+          "originalExpected": false,
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "first": 2,
+            "second": 1,
+            "axis": "order"
+          },
+          "originalExpected": [
+            1,
+            2
+          ],
+          "expected": [
+            1,
+            2
+          ],
+          "actual": [
+            2,
+            1
+          ],
+          "differs": true
+        },
+        {
+          "input": {
+            "first": 2,
+            "second": 1,
+            "axis": "filter",
+            "pair": "both"
+          },
+          "originalExpected": true,
+          "expected": true,
+          "actual": true,
+          "differs": false
+        },
+        {
+          "input": {
+            "first": 2,
+            "second": 1,
+            "axis": "filter",
+            "pair": "reverse-only"
+          },
+          "originalExpected": true,
+          "expected": true,
+          "actual": false,
+          "differs": true
+        },
+        {
+          "input": {
+            "first": 2,
+            "second": 1,
+            "axis": "filter",
+            "pair": "forward-only"
+          },
+          "originalExpected": false,
+          "expected": false,
+          "actual": true,
+          "differs": true
+        },
+        {
+          "input": {
+            "first": 2,
+            "second": 1,
+            "axis": "filter",
+            "pair": "none"
+          },
+          "originalExpected": false,
+          "expected": false,
+          "actual": false,
+          "differs": false
+        }
+      ],
+      "reference": "libnoname/noname@72aaba5314259c2a2adc0b759d38ad483c98c2d2 apps/core/character/standard/skill.js#L2255 lijian，standard/character.js#L188。filterTarget 与 useCard 均由第二名指向第一名。"
+    },
+    {
+      "index": 2098,
+      "revision": 11379,
+      "id": 1500001,
+      "name": "明伐",
+      "fingerprint": "0586a7883ab59eac191bb58cb0b0348670678f251e9664dfa95e23760c4dd5c1",
+      "programHash": "eff24e258dee23e138d1b18bea46f523da90750bfe059295020e50ae3576d470",
+      "path": [
+        {
+          "path": "engine/atomic/staged.ts",
+          "lines": [
+            102
+          ],
+          "sha256": "74638a5bb2fbb4d0deb95e632e6f8ff086b332fb01d81a265103e60438ab512e"
+        },
+        {
+          "path": "engine/abilities/private-compare.ts",
+          "lines": [
+            26
+          ],
+          "sha256": "3197dd91a3e81dc8cf92ae36fe575fe9b893e7376573ae63bf5f4c9eecf31cce"
+        },
+        {
+          "path": "engine/atomic/challenges.ts",
+          "lines": [
+            188
+          ],
+          "sha256": "232ac0e8c7efa5d8231947d86326281dae95721777447478520c3c5cea06a44c"
+        }
+      ],
+      "unit": "无其他点数修正时的拼点点数，按现行上限 13",
+      "explain": "非多目标重复轮次的双人拼点，双方身份均适用加二且上限为 13。被挑战时宿主读取印刷点数。此次不推断其他技能修正或多目标拼点行为。",
+      "rows": [
+        {
+          "input": {
+            "role": "deferred-owner",
+            "base": 1
+          },
+          "originalExpected": 3,
+          "expected": 3,
+          "actual": 3,
+          "differs": false
+        },
+        {
+          "input": {
+            "role": "deferred-owner",
+            "base": 2
+          },
+          "originalExpected": 4,
+          "expected": 4,
+          "actual": 4,
+          "differs": false
+        },
+        {
+          "input": {
+            "role": "deferred-owner",
+            "base": 3
+          },
+          "originalExpected": 5,
+          "expected": 5,
+          "actual": 5,
+          "differs": false
+        },
+        {
+          "input": {
+            "role": "deferred-owner",
+            "base": 4
+          },
+          "originalExpected": 6,
+          "expected": 6,
+          "actual": 6,
+          "differs": false
+        },
+        {
+          "input": {
+            "role": "deferred-owner",
+            "base": 5
+          },
+          "originalExpected": 7,
+          "expected": 7,
+          "actual": 7,
+          "differs": false
+        },
+        {
+          "input": {
+            "role": "deferred-owner",
+            "base": 6
+          },
+          "originalExpected": 8,
+          "expected": 8,
+          "actual": 8,
+          "differs": false
+        },
+        {
+          "input": {
+            "role": "deferred-owner",
+            "base": 7
+          },
+          "originalExpected": 9,
+          "expected": 9,
+          "actual": 9,
+          "differs": false
+        },
+        {
+          "input": {
+            "role": "deferred-owner",
+            "base": 8
+          },
+          "originalExpected": 10,
+          "expected": 10,
+          "actual": 10,
+          "differs": false
+        },
+        {
+          "input": {
+            "role": "deferred-owner",
+            "base": 9
+          },
+          "originalExpected": 11,
+          "expected": 11,
+          "actual": 11,
+          "differs": false
+        },
+        {
+          "input": {
+            "role": "deferred-owner",
+            "base": 10
+          },
+          "originalExpected": 12,
+          "expected": 12,
+          "actual": 12,
+          "differs": false
+        },
+        {
+          "input": {
+            "role": "deferred-owner",
+            "base": 11
+          },
+          "originalExpected": 13,
+          "expected": 13,
+          "actual": 13,
+          "differs": false
+        },
+        {
+          "input": {
+            "role": "deferred-owner",
+            "base": 12
+          },
+          "originalExpected": 13,
+          "expected": 13,
+          "actual": 13,
+          "differs": false
+        },
+        {
+          "input": {
+            "role": "deferred-owner",
+            "base": 13
+          },
+          "originalExpected": 13,
+          "expected": 13,
+          "actual": 13,
+          "differs": false
+        },
+        {
+          "input": {
+            "role": "other-target",
+            "base": 1
+          },
+          "originalExpected": 3,
+          "expected": 3,
+          "actual": 1,
+          "differs": true
+        },
+        {
+          "input": {
+            "role": "other-target",
+            "base": 2
+          },
+          "originalExpected": 4,
+          "expected": 4,
+          "actual": 2,
+          "differs": true
+        },
+        {
+          "input": {
+            "role": "other-target",
+            "base": 3
+          },
+          "originalExpected": 5,
+          "expected": 5,
+          "actual": 3,
+          "differs": true
+        },
+        {
+          "input": {
+            "role": "other-target",
+            "base": 4
+          },
+          "originalExpected": 6,
+          "expected": 6,
+          "actual": 4,
+          "differs": true
+        },
+        {
+          "input": {
+            "role": "other-target",
+            "base": 5
+          },
+          "originalExpected": 7,
+          "expected": 7,
+          "actual": 5,
+          "differs": true
+        },
+        {
+          "input": {
+            "role": "other-target",
+            "base": 6
+          },
+          "originalExpected": 8,
+          "expected": 8,
+          "actual": 6,
+          "differs": true
+        },
+        {
+          "input": {
+            "role": "other-target",
+            "base": 7
+          },
+          "originalExpected": 9,
+          "expected": 9,
+          "actual": 7,
+          "differs": true
+        },
+        {
+          "input": {
+            "role": "other-target",
+            "base": 8
+          },
+          "originalExpected": 10,
+          "expected": 10,
+          "actual": 8,
+          "differs": true
+        },
+        {
+          "input": {
+            "role": "other-target",
+            "base": 9
+          },
+          "originalExpected": 11,
+          "expected": 11,
+          "actual": 9,
+          "differs": true
+        },
+        {
+          "input": {
+            "role": "other-target",
+            "base": 10
+          },
+          "originalExpected": 12,
+          "expected": 12,
+          "actual": 10,
+          "differs": true
+        },
+        {
+          "input": {
+            "role": "other-target",
+            "base": 11
+          },
+          "originalExpected": 13,
+          "expected": 13,
+          "actual": 11,
+          "differs": true
+        },
+        {
+          "input": {
+            "role": "other-target",
+            "base": 12
+          },
+          "originalExpected": 13,
+          "expected": 13,
+          "actual": 12,
+          "differs": true
+        },
+        {
+          "input": {
+            "role": "other-target",
+            "base": 13
+          },
+          "originalExpected": 13,
+          "expected": 13,
+          "actual": 13,
+          "differs": false
+        }
+      ],
+      "reference": "libnoname/noname@72aaba5314259c2a2adc0b759d38ad483c98c2d2 apps/core/character/shiji/skill.js#L7030 mingfa，shiji/character.js#L163。#L7134 的 mingfa_add 监听发起方及目标，#L7145 分别修改 num1 或 num2。"
+    },
+    {
+      "index": 2156,
+      "revision": 36458,
+      "id": 900006,
+      "name": "励战",
+      "fingerprint": "52822ef96b746d4079d1723ccaaa993cd015b50574eff1a302d7d5f46de4d2ba",
+      "programHash": "71bde375a30183bb6de15e40c27a9ec0b6b340a35d0b1c8e5c8fc41066f2d425",
+      "path": [
+        {
+          "path": "engine/game.ts",
+          "lines": [
+            224,
+            292
+          ],
+          "sha256": "cae5fd6067a28ebeffc50e683d35995591176f34f131f6fb8b3bcdb9dbc23ea9"
+        },
+        {
+          "path": "engine/atomic/offers.ts",
+          "lines": [
+            118,
+            145,
+            157
+          ],
+          "sha256": "d03d769b6d3423dd831af28886a2d50c41af877808a529ff2ba5151396cf41e9"
+        }
+      ],
+      "rows": [
+        {
+          "input": {
+            "pay": false
+          },
+          "expected": [
+            1
+          ],
+          "actual": [
+            1
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "pay": true
+          },
+          "expected": [
+            0,
+            1
+          ],
+          "actual": [
+            0,
+            1
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "wounds": [],
+            "skipped": false
+          },
+          "expected": [],
+          "actual": [],
+          "differs": false
+        },
+        {
+          "input": {
+            "wounds": [],
+            "skipped": true
+          },
+          "expected": [],
+          "actual": [],
+          "differs": false
+        },
+        {
+          "input": {
+            "wounds": [
+              0
+            ],
+            "skipped": false
+          },
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "wounds": [
+              0
+            ],
+            "skipped": true
+          },
+          "expected": [],
+          "actual": [],
+          "differs": false
+        },
+        {
+          "input": {
+            "wounds": [
+              1
+            ],
+            "skipped": false
+          },
+          "expected": [
+            1
+          ],
+          "actual": [
+            1
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "wounds": [
+              1
+            ],
+            "skipped": true
+          },
+          "expected": [],
+          "actual": [],
+          "differs": false
+        },
+        {
+          "input": {
+            "wounds": [
+              0,
+              1
+            ],
+            "skipped": false
+          },
+          "expected": [
+            0,
+            1
+          ],
+          "actual": [
+            0,
+            1
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "wounds": [
+              0,
+              1
+            ],
+            "skipped": true
+          },
+          "expected": [],
+          "actual": [],
+          "differs": false
+        }
+      ],
+      "unit": "结束阶段入口，当前可选的伤者座次列表",
+      "reference": "apps/core/character/sp/skill.js#L36348 lizhan phaseJieshuBegin 按当时已受伤者筛选，非结束阶段结束后。",
+      "explain": "对齐结束阶段开始时的候选筛选。前两例由骁果先结算的实际路径生成，未要求不同引擎同一时点的多技能优先级完全相同。"
+    },
+    {
+      "index": 2195,
+      "revision": 43416,
+      "id": 1300001,
+      "name": "设伏",
+      "fingerprint": "dd5955951eb89527d8de51de0b0a25be04655468e03af431e877955adf4ed296",
+      "programHash": "6060d3299cc5b53a5bf545b34a2e0eb7bdec8ac31c966ce11bb10fd2dfc8bf78",
+      "path": [
+        {
+          "path": "engine/atomic/reserves.ts",
+          "lines": [
+            50,
+            57,
+            72
+          ],
+          "sha256": "b6c341699ffb9972ac979c236c1a85559ba4c6fe4733f0fa076a743c62e9108b"
+        },
+        {
+          "path": "engine/use.ts",
+          "lines": [
+            170
+          ],
+          "sha256": "14724cc41671e93ad136027f69693220cf0bf6c218e5329a434d822a2e55dbf9"
+        },
+        {
+          "path": "engine/responses.ts",
+          "lines": [
+            128,
+            137
+          ],
+          "sha256": "e35974dabd8baef37a7c919f6e45cc3f1c8b52bdd8117021b86ae1943cbcc845"
+        }
+      ],
+      "rows": [
+        {
+          "input": {
+            "recorded": false,
+            "name": "杀"
+          },
+          "expected": true,
+          "actual": true,
+          "differs": false
+        },
+        {
+          "input": {
+            "recorded": false,
+            "name": "闪"
+          },
+          "expected": true,
+          "actual": true,
+          "differs": false
+        },
+        {
+          "input": {
+            "recorded": false,
+            "name": "无懈可击"
+          },
+          "expected": true,
+          "actual": true,
+          "differs": false
+        },
+        {
+          "input": {
+            "recorded": false,
+            "name": "乐不思蜀"
+          },
+          "expected": true,
+          "actual": true,
+          "differs": false
+        },
+        {
+          "input": {
+            "recorded": false,
+            "name": "藤甲"
+          },
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "recorded": false,
+            "name": "火杀"
+          },
+          "expected": false,
+          "actual": true,
+          "differs": true
+        },
+        {
+          "input": {
+            "recorded": false,
+            "name": "雷杀"
+          },
+          "expected": false,
+          "actual": true,
+          "differs": true
+        },
+        {
+          "input": {
+            "recorded": true,
+            "name": "杀"
+          },
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "recorded": true,
+            "name": "闪"
+          },
+          "expected": true,
+          "actual": true,
+          "differs": false
+        },
+        {
+          "input": {
+            "recorded": true,
+            "name": "无懈可击"
+          },
+          "expected": true,
+          "actual": true,
+          "differs": false
+        },
+        {
+          "input": {
+            "recorded": true,
+            "name": "乐不思蜀"
+          },
+          "expected": true,
+          "actual": true,
+          "differs": false
+        },
+        {
+          "input": {
+            "recorded": true,
+            "name": "藤甲"
+          },
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "recorded": true,
+            "name": "火杀"
+          },
+          "expected": false,
+          "actual": true,
+          "differs": true
+        },
+        {
+          "input": {
+            "recorded": true,
+            "name": "雷杀"
+          },
+          "expected": false,
+          "actual": true,
+          "differs": true
+        },
+        {
+          "input": {
+            "kind": "play",
+            "matching": false
+          },
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "kind": "play",
+            "matching": true
+          },
+          "expected": true,
+          "actual": true,
+          "differs": false
+        },
+        {
+          "input": {
+            "kind": "counter",
+            "matching": false
+          },
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "kind": "counter",
+            "matching": true
+          },
+          "expected": true,
+          "actual": false,
+          "differs": true
+        },
+        {
+          "input": {
+            "kind": "evade",
+            "matching": false
+          },
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "kind": "evade",
+            "matching": true
+          },
+          "expected": true,
+          "actual": false,
+          "differs": true
+        }
+      ],
+      "unit": "能否记录该名称，或回合外是否可对他人的对应使用发动",
+      "reference": "apps/core/character/mobile/skill.js#L2596 mbshefu / mbshefu_exclude 按移去并摸一张的版本选取。getList 去重并排除属性杀的独立牌名，exclude 检查 global useCard。apps/core/card/standard.js#L165 及 #L4344 分别使用闪及无懈可击。",
+      "explain": "同名伏兵不得重复。宿主把属性杀独立列名，且闪和无懈可击的响应路径没有触发同名伏兵。"
+    },
+    {
+      "index": 2320,
+      "revision": 29424,
+      "id": 800003,
+      "name": "行图",
+      "fingerprint": "9b00c78f4578af0f0af53e1f4d0e2cbc6a0430552457e690f54dd753345e4068",
+      "programHash": "acc29f3e8e480754c0f7a93805982d099a70108a9b1cd26110fa1a9b4fe5c3f2",
+      "rows": [
+        {
+          "input": {
+            "previous": 0,
+            "kind": "play",
+            "rank": 2
+          },
+          "expected": [
+            false,
+            0,
+            2
+          ],
+          "actual": [
+            false,
+            0,
+            2
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "previous": 0,
+            "kind": "play",
+            "rank": 3
+          },
+          "expected": [
+            false,
+            0,
+            3
+          ],
+          "actual": [
+            false,
+            0,
+            3
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "previous": 0,
+            "kind": "play",
+            "rank": 4
+          },
+          "expected": [
+            false,
+            0,
+            4
+          ],
+          "actual": [
+            false,
+            0,
+            4
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "previous": 0,
+            "kind": "play",
+            "rank": 6
+          },
+          "expected": [
+            false,
+            0,
+            6
+          ],
+          "actual": [
+            false,
+            0,
+            6
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "previous": 0,
+            "kind": "play",
+            "rank": 12
+          },
+          "expected": [
+            false,
+            0,
+            12
+          ],
+          "actual": [
+            false,
+            0,
+            12
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "previous": 0,
+            "kind": "counter",
+            "rank": 11
+          },
+          "expected": [
+            null,
+            0,
+            11
+          ],
+          "actual": [
+            null,
+            0,
+            11
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "previous": 0,
+            "kind": "evade",
+            "rank": 2
+          },
+          "expected": [
+            null,
+            0,
+            2
+          ],
+          "actual": [
+            null,
+            0,
+            0
+          ],
+          "differs": true
+        },
+        {
+          "input": {
+            "previous": 0,
+            "kind": "duel",
+            "rank": 7
+          },
+          "expected": [
+            null,
+            0,
+            0
+          ],
+          "actual": [
+            null,
+            0,
+            0
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "previous": 3,
+            "kind": "play",
+            "rank": 2
+          },
+          "expected": [
+            false,
+            0,
+            2
+          ],
+          "actual": [
+            false,
+            0,
+            2
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "previous": 3,
+            "kind": "play",
+            "rank": 3
+          },
+          "expected": [
+            true,
+            1,
+            3
+          ],
+          "actual": [
+            true,
+            1,
+            3
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "previous": 3,
+            "kind": "play",
+            "rank": 4
+          },
+          "expected": [
+            false,
+            0,
+            4
+          ],
+          "actual": [
+            false,
+            0,
+            4
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "previous": 3,
+            "kind": "play",
+            "rank": 6
+          },
+          "expected": [
+            true,
+            0,
+            6
+          ],
+          "actual": [
+            true,
+            0,
+            6
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "previous": 3,
+            "kind": "play",
+            "rank": 12
+          },
+          "expected": [
+            true,
+            0,
+            12
+          ],
+          "actual": [
+            true,
+            0,
+            12
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "previous": 3,
+            "kind": "counter",
+            "rank": 11
+          },
+          "expected": [
+            null,
+            0,
+            11
+          ],
+          "actual": [
+            null,
+            0,
+            11
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "previous": 3,
+            "kind": "evade",
+            "rank": 2
+          },
+          "expected": [
+            null,
+            0,
+            2
+          ],
+          "actual": [
+            null,
+            0,
+            3
+          ],
+          "differs": true
+        },
+        {
+          "input": {
+            "previous": 3,
+            "kind": "duel",
+            "rank": 7
+          },
+          "expected": [
+            null,
+            0,
+            3
+          ],
+          "actual": [
+            null,
+            0,
+            3
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "previous": 6,
+            "kind": "play",
+            "rank": 2
+          },
+          "expected": [
+            false,
+            1,
+            2
+          ],
+          "actual": [
+            false,
+            1,
+            2
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "previous": 6,
+            "kind": "play",
+            "rank": 3
+          },
+          "expected": [
+            false,
+            1,
+            3
+          ],
+          "actual": [
+            false,
+            1,
+            3
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "previous": 6,
+            "kind": "play",
+            "rank": 4
+          },
+          "expected": [
+            false,
+            0,
+            4
+          ],
+          "actual": [
+            false,
+            0,
+            4
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "previous": 6,
+            "kind": "play",
+            "rank": 6
+          },
+          "expected": [
+            true,
+            1,
+            6
+          ],
+          "actual": [
+            true,
+            1,
+            6
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "previous": 6,
+            "kind": "play",
+            "rank": 12
+          },
+          "expected": [
+            true,
+            0,
+            12
+          ],
+          "actual": [
+            true,
+            0,
+            12
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "previous": 6,
+            "kind": "counter",
+            "rank": 11
+          },
+          "expected": [
+            null,
+            0,
+            11
+          ],
+          "actual": [
+            null,
+            0,
+            11
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "previous": 6,
+            "kind": "evade",
+            "rank": 2
+          },
+          "expected": [
+            null,
+            1,
+            2
+          ],
+          "actual": [
+            null,
+            0,
+            6
+          ],
+          "differs": true
+        },
+        {
+          "input": {
+            "previous": 6,
+            "kind": "duel",
+            "rank": 7
+          },
+          "expected": [
+            null,
+            0,
+            6
+          ],
+          "actual": [
+            null,
+            0,
+            6
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "previous": 12,
+            "kind": "play",
+            "rank": 2
+          },
+          "expected": [
+            false,
+            1,
+            2
+          ],
+          "actual": [
+            false,
+            1,
+            2
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "previous": 12,
+            "kind": "play",
+            "rank": 3
+          },
+          "expected": [
+            false,
+            1,
+            3
+          ],
+          "actual": [
+            false,
+            1,
+            3
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "previous": 12,
+            "kind": "play",
+            "rank": 4
+          },
+          "expected": [
+            false,
+            1,
+            4
+          ],
+          "actual": [
+            false,
+            1,
+            4
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "previous": 12,
+            "kind": "play",
+            "rank": 6
+          },
+          "expected": [
+            false,
+            1,
+            6
+          ],
+          "actual": [
+            false,
+            1,
+            6
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "previous": 12,
+            "kind": "play",
+            "rank": 12
+          },
+          "expected": [
+            true,
+            1,
+            12
+          ],
+          "actual": [
+            true,
+            1,
+            12
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "previous": 12,
+            "kind": "counter",
+            "rank": 11
+          },
+          "expected": [
+            null,
+            0,
+            11
+          ],
+          "actual": [
+            null,
+            0,
+            11
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "previous": 12,
+            "kind": "evade",
+            "rank": 2
+          },
+          "expected": [
+            null,
+            1,
+            2
+          ],
+          "actual": [
+            null,
+            0,
+            12
+          ],
+          "differs": true
+        },
+        {
+          "input": {
+            "previous": 12,
+            "kind": "duel",
+            "rank": 7
+          },
+          "expected": [
+            null,
+            0,
+            12
+          ],
+          "actual": [
+            null,
+            0,
+            12
+          ],
+          "differs": false
+        }
+      ],
+      "path": [
+        {
+          "path": "engine/atomic/sets.ts",
+          "lines": [
+            165,
+            171,
+            183
+          ],
+          "sha256": "8f708f17240c420a9bbecc7f581cf6787f8a81a2fba9f9ab4b53356ee7400ece"
+        },
+        {
+          "path": "engine/responses.ts",
+          "lines": [
+            130
+          ],
+          "sha256": "e35974dabd8baef37a7c919f6e45cc3f1c8b52bdd8117021b86ae1943cbcc845"
+        },
+        {
+          "path": "engine/use.ts",
+          "lines": [
+            171
+          ],
+          "sha256": "14724cc41671e93ad136027f69693220cf0bf6c218e5329a434d822a2e55dbf9"
+        }
+      ],
+      "unit": "[使用次数豁免条件或不适用，摸牌数，更新后点数]，0 表示没有前牌",
+      "reference": "apps/core/character/mobile/skill.js#L21941 xingtu，按 useCard 更新。apps/core/card/standard.js#L165 闪、#L4344 无懈均为 chooseToUse，#L2159 决斗打出杀为 chooseToRespond。",
+      "explain": "响应杀使用闪应记为上一张牌，实际仅响应无懈更新。决斗打出的杀不更新。相同点数同时满足两种关系。未覆盖虚拟牌窗口。"
+    },
+    {
+      "index": 2373,
+      "revision": 30531,
+      "id": 2100001,
+      "name": "奸雄",
+      "fingerprint": "4b318bb93779cf7bda21fb52d41820a3f67c14291bfbeaeaa40992a1695c3d08",
+      "programHash": "1c63fd7c890c0d8c925e4e96e7933eb668d0790f07f4f534528a14d2fdb071b3",
+      "rows": [
+        {
+          "input": {
+            "stage": "initial",
+            "turn": 1,
+            "phase": "prepare"
+          },
+          "expected": [
+            0,
+            1,
+            2
+          ],
+          "actual": [
+            0,
+            1,
+            2
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "stage": "initial",
+            "turn": 2,
+            "phase": "prepare"
+          },
+          "expected": [],
+          "actual": [],
+          "differs": false
+        },
+        {
+          "input": {
+            "stage": "initial",
+            "turn": 1,
+            "phase": "play"
+          },
+          "expected": [],
+          "actual": [],
+          "differs": false
+        },
+        {
+          "input": {
+            "stage": "offer",
+            "marks": 0,
+            "material": false
+          },
+          "expected": [
+            [
+              3
+            ],
+            true
+          ],
+          "actual": [
+            [],
+            false
+          ],
+          "differs": true
+        },
+        {
+          "input": {
+            "stage": "debitOffer",
+            "marks": 0,
+            "material": false
+          },
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "stage": "offer",
+            "marks": 0,
+            "material": true
+          },
+          "expected": [
+            [
+              3
+            ],
+            true
+          ],
+          "actual": [
+            [
+              0
+            ],
+            true
+          ],
+          "differs": true
+        },
+        {
+          "input": {
+            "stage": "debitOffer",
+            "marks": 0,
+            "material": true
+          },
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "stage": "offer",
+            "marks": 1,
+            "material": false
+          },
+          "expected": [
+            [
+              2
+            ],
+            true
+          ],
+          "actual": [
+            [
+              1
+            ],
+            true
+          ],
+          "differs": true
+        },
+        {
+          "input": {
+            "stage": "debitOffer",
+            "marks": 1,
+            "material": false
+          },
+          "expected": true,
+          "actual": true,
+          "differs": false
+        },
+        {
+          "input": {
+            "stage": "offer",
+            "marks": 1,
+            "material": true
+          },
+          "expected": [
+            [
+              2
+            ],
+            true
+          ],
+          "actual": [
+            [
+              1
+            ],
+            true
+          ],
+          "differs": true
+        },
+        {
+          "input": {
+            "stage": "debitOffer",
+            "marks": 1,
+            "material": true
+          },
+          "expected": true,
+          "actual": true,
+          "differs": false
+        },
+        {
+          "input": {
+            "stage": "offer",
+            "marks": 2,
+            "material": false
+          },
+          "expected": [
+            [
+              1
+            ],
+            true
+          ],
+          "actual": [
+            [
+              1,
+              2
+            ],
+            true
+          ],
+          "differs": true
+        },
+        {
+          "input": {
+            "stage": "debitOffer",
+            "marks": 2,
+            "material": false
+          },
+          "expected": true,
+          "actual": true,
+          "differs": false
+        },
+        {
+          "input": {
+            "stage": "offer",
+            "marks": 2,
+            "material": true
+          },
+          "expected": [
+            [
+              1
+            ],
+            true
+          ],
+          "actual": [
+            [
+              1,
+              2
+            ],
+            true
+          ],
+          "differs": true
+        },
+        {
+          "input": {
+            "stage": "debitOffer",
+            "marks": 2,
+            "material": true
+          },
+          "expected": true,
+          "actual": true,
+          "differs": false
+        }
+      ],
+      "path": [
+        {
+          "path": "engine/atomic/claims.ts",
+          "lines": [
+            65,
+            93,
+            109
+          ],
+          "sha256": "be789fbaaf65d9e21f288b8698e514ed7670d76decb301bb1ca4685baec5844f"
+        },
+        {
+          "path": "engine/skill-dsl/claim-book.ts",
+          "lines": [
+            16
+          ],
+          "sha256": "c4ec29ece11d637d03f72d925af8dacde975716f1fee27248863e8a335151e29"
+        }
+      ],
+      "unit": "初始选择集、[发动时可摸张数集合，能否放弃]、能否移除标记（独立窗口）",
+      "reference": "apps/core/character/sb/skill.js#L9071 sbjianxiong 与 #L9164 mark。谋曹操采用 3−标记数，与材料中的 1−X 有版本差异。未采用线下版本。",
+      "explain": "按指定参考实现，发动后摸固定 3−X 张。当前实现为 1 到 X 自选，零标记且无结算牌时无询问。初始仅比选择集及不重复，首回合准备与首回合前的时序不等价。"
+    },
+    {
+      "index": 2378,
+      "revision": 20696,
+      "id": 500001,
+      "name": "强袭",
+      "fingerprint": "78d9eae988b1b805324c968a1e571796179e9e6ec3ed2135eee25ce93decc119",
+      "programHash": "97ed9213c486419e342f7be5f52ac03eee8997d971ca1d6599f20cba99dd0bb7",
+      "rows": [
+        {
+          "input": {
+            "zone": "none",
+            "target": 0
+          },
+          "expected": [],
+          "actual": [],
+          "differs": false
+        },
+        {
+          "input": {
+            "zone": "none",
+            "target": 1
+          },
+          "expected": [
+            "hp"
+          ],
+          "actual": [
+            "hp"
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "zone": "none",
+            "target": 2
+          },
+          "expected": [],
+          "actual": [],
+          "differs": false
+        },
+        {
+          "input": {
+            "zone": "none",
+            "payment": "hp",
+            "stage": "commit"
+          },
+          "expected": [
+            [
+              "loseHp",
+              1
+            ],
+            [
+              "damage",
+              0,
+              1,
+              1
+            ]
+          ],
+          "actual": [
+            [
+              "loseHp",
+              1
+            ],
+            [
+              "damage",
+              0,
+              1,
+              1
+            ]
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "zone": "none",
+            "payment": "hp",
+            "stage": "nextOffer"
+          },
+          "expected": [
+            false,
+            true
+          ],
+          "actual": [
+            false,
+            true
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "zone": "hand",
+            "target": 0
+          },
+          "expected": [],
+          "actual": [],
+          "differs": false
+        },
+        {
+          "input": {
+            "zone": "hand",
+            "target": 1
+          },
+          "expected": [
+            "hp",
+            "weapon"
+          ],
+          "actual": [
+            "hp",
+            "weapon"
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "zone": "hand",
+            "target": 2
+          },
+          "expected": [],
+          "actual": [],
+          "differs": false
+        },
+        {
+          "input": {
+            "zone": "hand",
+            "payment": "hp",
+            "stage": "commit"
+          },
+          "expected": [
+            [
+              "loseHp",
+              1
+            ],
+            [
+              "damage",
+              0,
+              1,
+              1
+            ]
+          ],
+          "actual": [
+            [
+              "loseHp",
+              1
+            ],
+            [
+              "damage",
+              0,
+              1,
+              1
+            ]
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "zone": "hand",
+            "payment": "hp",
+            "stage": "nextOffer"
+          },
+          "expected": [
+            false,
+            true
+          ],
+          "actual": [
+            false,
+            true
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "zone": "hand",
+            "payment": "weapon",
+            "stage": "commit"
+          },
+          "expected": [
+            [
+              "discard",
+              true
+            ],
+            [
+              "damage",
+              0,
+              1,
+              1
+            ]
+          ],
+          "actual": [
+            [
+              "discard",
+              true
+            ],
+            [
+              "damage",
+              0,
+              1,
+              1
+            ]
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "zone": "hand",
+            "payment": "weapon",
+            "stage": "nextOffer"
+          },
+          "expected": [
+            false,
+            true
+          ],
+          "actual": [
+            false,
+            true
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "zone": "equipment",
+            "target": 0
+          },
+          "expected": [],
+          "actual": [],
+          "differs": false
+        },
+        {
+          "input": {
+            "zone": "equipment",
+            "target": 1
+          },
+          "expected": [
+            "hp",
+            "weapon"
+          ],
+          "actual": [
+            "hp",
+            "weapon"
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "zone": "equipment",
+            "target": 2
+          },
+          "expected": [
+            "hp"
+          ],
+          "actual": [
+            "hp"
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "zone": "equipment",
+            "payment": "hp",
+            "stage": "commit"
+          },
+          "expected": [
+            [
+              "loseHp",
+              1
+            ],
+            [
+              "damage",
+              0,
+              1,
+              1
+            ]
+          ],
+          "actual": [
+            [
+              "loseHp",
+              1
+            ],
+            [
+              "damage",
+              0,
+              1,
+              1
+            ]
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "zone": "equipment",
+            "payment": "hp",
+            "stage": "nextOffer"
+          },
+          "expected": [
+            false,
+            true
+          ],
+          "actual": [
+            false,
+            true
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "zone": "equipment",
+            "payment": "weapon",
+            "stage": "commit"
+          },
+          "expected": [
+            [
+              "discard",
+              true
+            ],
+            [
+              "damage",
+              0,
+              1,
+              1
+            ]
+          ],
+          "actual": [
+            [
+              "discard",
+              true
+            ],
+            [
+              "damage",
+              0,
+              1,
+              1
+            ]
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "zone": "equipment",
+            "payment": "weapon",
+            "stage": "nextOffer"
+          },
+          "expected": [
+            false,
+            true
+          ],
+          "actual": [
+            false,
+            true
+          ],
+          "differs": false
+        }
+      ],
+      "path": [
+        {
+          "path": "engine/atomic/challenges.ts",
+          "lines": [
+            65,
+            87,
+            160
+          ],
+          "sha256": "232ac0e8c7efa5d8231947d86326281dae95721777447478520c3c5cea06a44c"
+        },
+        {
+          "path": "engine/rules.ts",
+          "lines": [
+            102
+          ],
+          "sha256": "a283e2e1567fac77c5eb82ae9423a53cc56b7c5f9889ef5798174ee4a47576a6"
+        },
+        {
+          "path": "engine/skill-dsl/challenge-book.ts",
+          "lines": [
+            9
+          ],
+          "sha256": "fc7cdb62a6bce4e1db531609b2567bcbd58275818257d030b787c069843d4f50"
+        }
+      ],
+      "unit": "可选费用、提交队列、同阶段[原目标可选，新目标可选]，使用五席、武器范围二",
+      "reference": "apps/core/character/refresh/skill.js#L13733 reqiangxi（mobile/re_dianwei）。apps/core/noname/library/element/player.js#L12728 getEquipRange 排除选作费用的装备。",
+      "explain": "菜单按费用分别生成选项，每次只提交一种费用。选中的武器不提供射程，目标禁用不扩散至邻座。检查提交队列，未执行濒死后的结算。"
+    },
+    {
+      "index": 2551,
+      "revision": 43433,
+      "id": 100010,
+      "name": "谦逊",
+      "fingerprint": "991501fa538bdfcbe4898fba6d993eab637b2edee90323e5d4bf879c91c23fda",
+      "programHash": "ee7aaef54c6f55355f1ed90ccddeed55d0597e753c39555d2b0dd7afd64d8b3f",
+      "rows": [
+        {
+          "input": {
+            "face": "顺手牵羊",
+            "hand": 0,
+            "active": false
+          },
+          "expected": true,
+          "actual": true,
+          "differs": false
+        },
+        {
+          "input": {
+            "face": "顺手牵羊",
+            "hand": 0,
+            "active": true
+          },
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "face": "顺手牵羊",
+            "hand": 1,
+            "active": false
+          },
+          "expected": true,
+          "actual": true,
+          "differs": false
+        },
+        {
+          "input": {
+            "face": "顺手牵羊",
+            "hand": 1,
+            "active": true
+          },
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "face": "乐不思蜀",
+            "hand": 0,
+            "active": false
+          },
+          "expected": true,
+          "actual": true,
+          "differs": false
+        },
+        {
+          "input": {
+            "face": "乐不思蜀",
+            "hand": 0,
+            "active": true
+          },
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "face": "乐不思蜀",
+            "hand": 1,
+            "active": false
+          },
+          "expected": true,
+          "actual": true,
+          "differs": false
+        },
+        {
+          "input": {
+            "face": "乐不思蜀",
+            "hand": 1,
+            "active": true
+          },
+          "expected": false,
+          "actual": false,
+          "differs": false
+        },
+        {
+          "input": {
+            "face": "过河拆桥",
+            "hand": 0,
+            "active": false
+          },
+          "expected": true,
+          "actual": true,
+          "differs": false
+        },
+        {
+          "input": {
+            "face": "过河拆桥",
+            "hand": 0,
+            "active": true
+          },
+          "expected": true,
+          "actual": true,
+          "differs": false
+        },
+        {
+          "input": {
+            "face": "过河拆桥",
+            "hand": 1,
+            "active": false
+          },
+          "expected": true,
+          "actual": true,
+          "differs": false
+        },
+        {
+          "input": {
+            "face": "过河拆桥",
+            "hand": 1,
+            "active": true
+          },
+          "expected": true,
+          "actual": true,
+          "differs": false
+        },
+        {
+          "input": {
+            "face": "决斗",
+            "hand": 0,
+            "active": false
+          },
+          "expected": true,
+          "actual": true,
+          "differs": false
+        },
+        {
+          "input": {
+            "face": "决斗",
+            "hand": 0,
+            "active": true
+          },
+          "expected": true,
+          "actual": true,
+          "differs": false
+        },
+        {
+          "input": {
+            "face": "决斗",
+            "hand": 1,
+            "active": false
+          },
+          "expected": true,
+          "actual": true,
+          "differs": false
+        },
+        {
+          "input": {
+            "face": "决斗",
+            "hand": 1,
+            "active": true
+          },
+          "expected": true,
+          "actual": true,
+          "differs": false
+        }
+      ],
+      "path": [
+        {
+          "path": "engine/atomic/queries.ts",
+          "lines": [
+            41
+          ],
+          "sha256": "421ee31c05f74b7d774f3cefaf00cd8b742de5d17c80bad6faefb5ea29212129"
+        },
+        {
+          "path": "engine/rules.ts",
+          "lines": [
+            271,
+            444
+          ],
+          "sha256": "a283e2e1567fac77c5eb82ae9423a53cc56b7c5f9889ef5798174ee4a47576a6"
+        }
+      ],
+      "unit": "相邻使用者的出牌菜单中能否选中目标，空手时另有可取装备",
+      "reference": "apps/core/character/standard/skill.js#L1917 qianxun 的 targetEnabled 禁止 shunshou 和 lebu。",
+      "explain": "只改变目标技能、手牌和牌名。顺手牵羊的无牌限制不会遮蔽技能禁选。未验证目标转移和二次指定。"
+    },
+    {
+      "index": 2628,
+      "revision": 32681,
+      "id": 300004,
+      "name": "裸衣",
+      "fingerprint": "90f6057c8839e3582f435bdc3b21567a43950e353ffb75ed5ab0554a38a1740e",
+      "programHash": "17fb513615ed7c527c72887ca626fead3809148c6618ca4729f475124b71a5f6",
+      "rows": [
+        {
+          "input": {
+            "normal": 0
+          },
+          "expected": [
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "actual": [
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "differs": true
+        },
+        {
+          "input": {
+            "normal": 1
+          },
+          "expected": [
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              1,
+              0,
+              0
+            ]
+          ],
+          "actual": [
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              1,
+              0,
+              0
+            ]
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "normal": 2
+          },
+          "expected": [
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              2,
+              0,
+              0
+            ]
+          ],
+          "actual": [
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              2,
+              0,
+              0
+            ]
+          ],
+          "differs": false
+        },
+        {
+          "input": {
+            "normal": 3
+          },
+          "expected": [
+            [
+              2,
+              1,
+              1
+            ],
+            [
+              3,
+              0,
+              0
+            ]
+          ],
+          "actual": [
+            [
+              2,
+              1,
+              1
+            ],
+            [
+              3,
+              0,
+              0
+            ]
+          ],
+          "differs": false
+        }
+      ],
+      "path": [
+        {
+          "path": "engine/atomic/events.ts",
+          "lines": [
+            53,
+            199,
+            228,
+            292
+          ],
+          "sha256": "8c7ee62467c6c2309af47600e2bc1b6996e11552f2a34939585de04c8cf8774a"
+        },
+        {
+          "path": "engine/game.ts",
+          "lines": [
+            244
+          ],
+          "sha256": "cae5fd6067a28ebeffc50e683d35995591176f34f131f6fb8b3bcdb9dbc23ea9"
+        },
+        {
+          "path": "engine/use.ts",
+          "lines": [
+            295
+          ],
+          "sha256": "14724cc41671e93ad136027f69693220cf0bf6c218e5329a434d822a2e55dbf9"
+        },
+        {
+          "path": "engine/responses.ts",
+          "lines": [
+            157
+          ],
+          "sha256": "e35974dabd8baef37a7c919f6e45cc3f1c8b52bdd8117021b86ae1943cbcc845"
+        }
+      ],
+      "unit": "非固定摸牌数下各分支的[摸牌张数，杀加伤，决斗加伤]，只观察直接伤害",
+      "reference": "apps/core/character/standard/skill.js#L649 luoyi 与 luoyi2。要求非固定且大于零，发动后少摸一张，非连环的杀与决斗加伤。",
+      "explain": "正常两张时可放弃，摸牌数按查询结果减一。零张时仍可选加伤。零、一、三张为替换查询结果后的局部输入，不声称标准牌局均可达。未比较结束阶段开始时的失效时点。"
+    }
+  ]
+}

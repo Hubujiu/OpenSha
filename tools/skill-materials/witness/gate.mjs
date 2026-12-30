@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
-import {projections,admissible,verdict} from './boundaries.mjs';
+import {contracts} from './contracts.mjs';
+import {verdict} from './boundaries.mjs';
 import {hash} from '../coverage-input.mjs';
 
 export function gate(records,programInputs,bindings){
- const fixtures=new Map(projections().map(p=>[p.index,p]));
+ const fixtures=new Map(contracts().map(p=>[p.index,p]));
  const out=new Map();
  for(const data of programInputs.flat()){
    const index=data.id,model=bindings.get(index);
@@ -19,7 +20,7 @@ export function gate(records,programInputs,bindings){
    assert.equal(data.source,source.text);
    const program=data.programs.find(a=>a.executable.id===p.id);
    assert(program&&hash(program.executable)===p.programHash,'Program mismatch');
-   const rows=admissible(p);
+   const rows=p.rows;
    const status=verdict(rows,true);
    const conflict=status==='difference'&&model.kind!=='different';
    out.set(index,{status,conflict,reason:p.explain,witness:rows.find(r=>r.differs),evidence:{...p,rows}});

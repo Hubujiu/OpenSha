@@ -111,7 +111,7 @@ async function build(dir){
  const cases=[['技能','版本','观测','输入','规则预期','实际','差异','模型预测']];
  for(const [i,p] of checks.entries()){
    const a=d.rows[p.index];
-   assert.equal(hash(a.gate.evidence),hash(p));
+   assert.equal(hash(a.gate.evidence.rows.map(({originalExpected,...r})=>r)),hash(p.rows));
    const kinds=runs.slice(i*2,i*2+2).map(b=>cached(blind,b)['s'+p.index].kind);
    const values=cached(predictor,hidden[i]);
    let correct=0;
