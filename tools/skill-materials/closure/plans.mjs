@@ -64,6 +64,13 @@ export async function send(dir,bodies,jobs){
    for(let n=0;n<6;n++){
     const res=await fetch('https://api.openai.com/v1/responses',{method:'POST',redirect:'error',
      headers:{'content-type':'application/json',Authorization:'Bearer '+process.env.OPENAI_API_KEY},body:JSON.stringify(body)});
+    if(res.status===429){
+      const code=(await res.clone().json().catch(()=>({}))).error?.code;
+      if(['credit_balance_exhausted','insufficient_quota'].includes(code)){
+        pending.length=0;
+        throw Error('OpenAI API requires available credit: '+code);
+      }
+    }
     if([429,500,502,503,504].includes(res.status)&&n<5){
       await wait(Math.max(2000*2**n,Number(res.headers.get('retry-after')||0)*1000));continue;
     }
