@@ -12,8 +12,32 @@ import {reserveStatus,consumeStatus} from "../engine/atomic/judgment-ledger.ts";
 import {project,command,certify} from "../engine/kernel.ts";
 import {newMatch,submit,perspective,encode,restore,chooseBotAction} from "../engine/index.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
+import {unifiedIdentity} from "../standard/unified-identity.ts";
 
 const [p,r]=judgmentPrograms;
+test("a self-rescue records the effective family before healing only for a current, enabled listener",()=>{
+  const mode=unifiedIdentity();
+  let match=newMatch(mode,475);
+  const action=()=>chooseBotAction(perspective(match.state,match.state.prompt.actor));
+  while(match.state.revision<62)match=submit(match,action());
+  const s=project(match.state),reply=action(),c=command(reply);
+  assert.deepEqual([s.demand,s.actor,s.owner,s.patient,s.people[s.owner].life,c.kind,c.costs],[4,2,2,2,1,6,[69]]);
+  const after=submit(match,reply),t=project(after.state),key=familyMark(p,"基本");
+  assert(!s.flags.includes(key)&&t.flags.includes(key));
+  assert.equal(t.people[s.owner].life,0);
+  assert.deepEqual(restore(mode,encode(after)).state,after.state);
+  const bare={...t,flags:t.flags.filter(x=>x!==key)};
+  assert(judgmentMatches(s,t,c));
+  assert(!judgmentMatches(s,bare,c));
+  // Isolate the eligibility predicate. Full byte-level archive replay
+  // and equipment silencing transitions are checked separately.
+  for(const before of [{...s,ruleEdition:undefined},{...s,pilot:{...s.pilot,silenced:[s.owner]}}]){
+    assert(judgmentMatches(before,bare,c));
+    assert(!judgmentMatches(before,t,c));
+    assert(!judgmentMatches(before,{...bare,flags:[]},c));
+  }
+});
+
 test("paid judgments and orientation grants are closed, immutable and recompiled at admission",()=>{
   const rows=structuredClone(skillJudgments),compiled=compileJudgments(rows);
   assert.deepEqual(compiled,judgmentPrograms);

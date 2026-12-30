@@ -47,7 +47,7 @@
 | [history.ts#L28](../../../engine/atomic/history.ts#L28) | `eligible` | `has(a.key)` | compiled-programs | 1 |
 | [history.ts#L88](../../../engine/atomic/history.ts#L88) | `historyReady` | `has(a.key)` | compiled-programs | 1 |
 | [intercepts.ts#L40](../../../engine/atomic/intercepts.ts#L40) | `active` | `has(a.key)` | compiled-programs | 5 |
-| [judgments.ts#L22](../../../engine/atomic/judgments.ts#L22) | `ready` | `has(a.key)` | compiled-programs | 2 |
+| [judgments.ts#L24](../../../engine/atomic/judgments.ts#L24) | `ready` | `has(a.key)` | compiled-programs | 2 |
 | [offers.ts#L27](../../../engine/atomic/offers.ts#L27) | `ready` | `has(a.key)` | compiled-programs | 6 |
 | [progress.ts#L22](../../../engine/atomic/progress.ts#L22) | `ready` | `has(a.key)` | compiled-programs | 4 |
 | [progress.ts#L109](../../../engine/atomic/progress.ts#L109) | `ownsGrant` | `has(a.grant.key)` | compiled-programs | 1 |
