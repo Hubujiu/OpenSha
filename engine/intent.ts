@@ -304,10 +304,22 @@ export function giftReady(s:Frame,p:Person,a:GiftAction){
   if(a.payment[0]==="rankSum")return hasSum(pool.map(id=>catalog[id][3]),a.payment[2]);
   return a.payment[0]!=="single"||pool.length>0;
 }
+// A proactive request uses the ruler's ordinary attack quota and reach.
+// The helper and their physical payment have not yet been chosen.
+function canRecruitAttack(s:Frame){
+  if(s.actor!==s.owner)return false;
+  if(s.book.some(r=>r.point==="@canUse") &&
+     !decide(s.book,rulesView(s),"@canUse",s.actor,null,{name:"杀",family:"基本"},1,0,1))return false;
+  const attack:Command={stamp:s.revision,actor:s.actor,kind:2,choice:0,costs:[],targets:[],name:"杀"};
+  const ready=ordinary(s,attack);
+  return s.people.some((t,i)=>t.life===0 && i!==s.actor &&
+    (ready || extraPermission(s,{...attack,targets:[i]})) && allows(s,attack,1,s.actor,i));
+}
 function activate(s: Frame, p: Person, name: string) {
   const need=s.prompt===3?"playSlash":s.demand===1?"evade":s.demand===2?"slash":null;
   const ask=need && s.callAllowed && recruitment(visible(s,p,s.actor),p.role===0,need);
-  if(ask && ask.key===name)return s.people.some(t=>t!==p && t.life!==2 && factions.get(t.general)===ask.value);
+  if(ask && ask.key===name)return (s.prompt!==3 || canRecruitAttack(s)) &&
+    s.people.some(t=>t!==p && t.life!==2 && factions.get(t.general)===ask.value);
   if(s.prompt===5)return false;
   const payable=!name.startsWith("rule#")&&paymentByKey(name);
   if(payable)return s.actor===s.owner&&suitTargets(s,payable).length>0;

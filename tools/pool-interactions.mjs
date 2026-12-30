@@ -1,5 +1,19 @@
 import assert from "node:assert/strict";
 
+// Keep the original block index even for a single failing seed. Both
+// the public policy and the cold-restore schedule depend on this index.
+export function matrixCases(blocks,seeds){
+  const rows=Array.from(blocks,(block,index)=>({
+    block,seed:index+10000,varied:index%2===1,cold:index%9===0,
+  }));
+  if(!seeds.length)return rows;
+  const selected=new Set(seeds);
+  assert.equal(selected.size,seeds.length,"Duplicate matrix seed");
+  const result=rows.filter(row=>selected.has(String(row.seed)));
+  assert.equal(result.length,seeds.length,"Unknown matrix seed");
+  return result;
+}
+
 // Historical five-seat regression fixtures, in seat order. Page numbers here
 // abbreviate version keys. The selection policy never reads these fixtures.
 const crafted=[

@@ -485,9 +485,31 @@ def assists (s : Frame) (r : Query.Clause) (entry : Person × Nat) :=
   entry.2 != s.actor && entry.1.life != 2 &&
     (Roster.lookup entry.1.general).any (fun h => h.faction == r.value)
 
+/-- Before asking another seat to provide an attack, the requester must
+    have a legal target for an ordinary attack without paying a card.
+    The helper's actual materials are checked later, on their own turn. -/
+def recruitTarget (s : Frame) (p : Person) (i : Nat) :=
+  let c : Command := ⟨s.revision,s.actor,2,0,[],[i],"杀"⟩
+  (s.people[i]?.map Person.life == some 0) && i != s.actor &&
+    (ordinary s p [] || extra s p c) && allows s c 1 s.actor i
+
+def canRecruitAttack (s : Frame) (p : Person) :=
+  s.actor == s.owner && gate s "@canUse" "杀" &&
+    (List.range s.people.length).any (recruitTarget s p)
+
 def canAsk (s : Frame) (p : Person) (name : String) :=
-  !name.startsWith "rule#" && s.callAllowed && ((providers s p).head?).any (fun r =>
+  !name.startsWith "rule#" && s.callAllowed && (s.prompt != 3 || canRecruitAttack s p) &&
+    ((providers s p).head?).any (fun r =>
     r.key == name && s.people.zipIdx.any (assists s r))
+
+theorem recruit_has_target {s : Frame} {p : Person} {name : String}
+    (play : s.prompt = 3) (ok : canAsk s p name = true) :
+    s.actor = s.owner ∧ gate s "@canUse" "杀" = true ∧
+    ∃ i ∈ List.range s.people.length, recruitTarget s p i = true := by
+  have allowed : canRecruitAttack s p = true := by
+    have h := ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp ok).1).2
+    simpa [play] using h
+  simpa [canRecruitAttack,List.any_eq_true,and_assoc] using allowed
 
 theorem recruit_has_helper {s : Frame} {p : Person} {name : String}
     (ok : canAsk s p name = true) : ∃ r ∈ providers s p, r.key = name ∧
@@ -498,7 +520,7 @@ theorem recruit_has_helper {s : Frame} {p : Person} {name : String}
   | nil => simp [h] at ok
   | cons r rest =>
     simp [h,assists,List.any_eq_true,and_assoc] at ok
-    obtain ⟨_,_,key,a,i,mem,other,alive,shown⟩ := ok
+    obtain ⟨_,_,_,key,a,i,mem,other,alive,shown⟩ := ok
     refine ⟨r,by simp,key,(a,i),mem,other,alive,?_⟩
     cases g : Roster.lookup a.general with
     | none => simp [g] at shown

@@ -25,12 +25,28 @@ export function siblingRow(revision,actions,chosen,siblings){
 // Every corruption is submitted with the unmodified complete game.
 // Require the intended refusal, not a later EOF or parse error.
 export function checkSiblingStream(id,rows,reject){
-  if(id!==46)return;
   function change(i,edit,reason){
     const row=JSON.parse(rows[i]);
     edit(row);
     reject([...rows.slice(0,i),JSON.stringify(row)],"menu "+i+": "+reason);
   }
+  if(id===66){
+    // An ordinary attack is still available at revision 6. Leave the
+    // helper in play and try to add the same activation after it is spent.
+    const before=JSON.parse(rows[6]);
+    const call=before.actions.find(a=>a.kind===1&&a.name==="激将");
+    assert(call);
+    change(10,r=>{
+      assert(!r.actions.some(a=>a.name===call.name));
+      const i=r.actions.length-1;
+      assert(r.chosen<i);
+      const action={...call,stamp:r.revision};
+      r.actions.splice(i,0,action);
+      r.siblings.splice(i-1,0,{...r.siblings.at(-1),action});
+    },"public commands differ from legal domain");
+    return;
+  }
+  if(id!==46)return;
   reject(rows.slice(0,1),"truncated menu stream");
   reject([...rows,rows[0]],"trailing menu rows");
   change(0,r=>r.revision++,"wrong menu revision");
@@ -109,7 +125,7 @@ function decide(v,normal,mode,roll){
 // witness branch (including a decision another policy would decline),
 // then continue to the actual result with the ordinary bot.
 const focus=new Map([
-  [46,[53,0,57]], [165,[8,3,9]], [193,[23,2,24]], [207,[259,1,260]],
+  [46,[53,0,57]], [66,[10,2,10]], [165,[8,3,9]], [193,[23,2,24]], [207,[259,1,260]],
   [228,[73,1,77]], [261,[56,0,60]], [445,[115,0,116]], [448,[53,4,56]],
   [469,[153,1,154]], [476,[125,0,127]], [493,[109,0,110]], [511,[175,0,176]],
   [739,[59,0,62]], [772,[16,0,17]], [858,[567,1,568]], [969,[64,4,66]], [1071,[234,1,235]],
@@ -178,6 +194,14 @@ export function checkSuccessor(id,history,rejectPrefix){
       for(const [k,field] of [["rescued",{last:0}],["parent",{pending:[1]}],["child",{pending:[0]}]]){
         reject(53,k,({next})=>Object.assign(next.pilot.suitTrack,field),reaction,/Reaction choice or history/);
       }
+      break;
+    }
+    case 66:{
+      const s=state(9);
+      assert.deepEqual([s.callAllowed,s.usage.attacks,s.prompt,s.actor,s.owner],[true,1,3,3,3]);
+      rejectPrefix(history,10,"menu-66-exhausted",({action})=>{
+        Object.assign(action,{name:"激将",kind:1,costs:[],targets:[]});
+      },/rejected after revision 10, actor 3, action 1/,undefined,/card or skill/);
       break;
     }
     case 165:{
