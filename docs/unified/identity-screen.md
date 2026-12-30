@@ -29,6 +29,35 @@
 
 [已安装字段复核](../../tools/skill-materials/installed.mjs)逐项核对参考修订、实际程序、字段信号和复核说明。117 项在所列字段内未观察到差异，12 项待释义，4 项存在差异。7 个[运行时见证](../../tools/skill-materials/witnesses.mjs)中有 4 个重现了差异，涉及离间方向、作为目标时的拼点点数、缮甲距离范围和弃牌范围。另有 3 个档案的势力映射待复核。上述数量描述当前检查范围，整个规则文本与运行时的语义等价性仍需独立验证。
 
+## 待释义技能的运行时边界
+
+下面按技能页号说明当前目录实际采用的判定。来源修订、原文与复核意见见[逐条记录](../../content/skill-materials/installed-reviews.json)。这些例子帮助确认代码行为，不能代替对指定修订的释义。除特别标注的整局外，[时序对照](../../tools/skill-materials/timing.test.mjs)也使用局部条件来隔离防具、强制命中、翻面与跳阶段的影响。
+
+| 页号与技能 | 当前目录如何结算 | 可复查的证据 |
+| --- | --- | --- |
+| 3509 标准刚烈 | 判定要求存在伤害来源，且来源未死亡。没有额外要求来源处于健康状态。濒死来源是否在该窗口可达，需要另行核对。 | [受伤事件](../../engine/atomic/events.ts)与[事件程序](../../formal/OpenSha/EventProgram.lean) |
+| 2041 与 12407 两版倾国 | 标准版接受手牌或存牌，按生效色判断。谋版只接受手牌，按印刷色判断。 | [同一张牌的区域和颜色对照](../../tools/skill-queries.test.mjs)与[查询表](../../formal/OpenSha/QueryBook.lean) |
+| 3491 标准铁骑 | 普通杀先询问铁骑，再看目标能否出闪。红判直中，黑判或放弃后正常防御。防具完全免疫和强制直中路径会提前返回。 | [四种花色](../../tools/skill-events.test.mjs)与[无闪、免疫和直中](../../tools/skill-materials/timing.test.mjs) |
+| 3999 设伏 | 本人仍保留伏兵时不能再选同名牌。旧记录消耗后，同名限制解除。 | [封存和消耗](../../tools/skill-reserves.test.mjs)与[去重](../../formal/OpenSha/ReserveReplay.lean) |
+| 3848 励战 | 他人结束阶段触发的技能先处理。本人进入结束阶段主体时才按当时的受伤状态列出候选，随后才进入收尾钩子。 | [骁果与励战同场](../../tools/skill-materials/timing.test.mjs)与[阶段处理](../../engine/game.ts) |
+| 4369 行图 | 自救与借刀出杀走用牌提交，无懈直接计入。重铸、决斗出杀和出闪不更新记录。单材料取实体点数，没有有效点数会清零。 | [自救等五种窗口](../../tests/atlas-pilot.test.ts)与[响应分类](../../formal/OpenSha/CommittedUse.lean) |
+| 3346 奔袭 | 仅在本人回合记录真实使用。救援、借刀出杀走用牌提交，直接响应只计无懈。本人回合外的无懈、出闪和决斗出杀不计。 | [身份对局](../../tests/h110-cohort.ts)、[跨阶段检查](../../tools/verify-h110-cohort.mjs)与[使用记录](../../engine/atomic/history.ts) |
+| 13702 谋刚烈 | 同一伤害至多追加另一项一次。追加伤害不再比较手牌，追加弃牌不再衔接伤害。新的伤害可独立触发并嵌套。 | [嵌套顺序](../../tools/skill-counters.test.mjs)与 [`follow_once`](../../formal/OpenSha/CounterSpec.lean) |
+| 4644 谋奸雄 | 全局首回合准备阶段遍历合资格持有人，选择零至两个治世。正标记时可摸一至标记数。零标记且有可回收材料时可取牌并摸零张，否则不询问。 | [数量选项](../../tools/skill-claims.test.mjs)、[首回合](../../tests/h4b-mou-cao.test.ts)与[索取回放](../../formal/OpenSha/ClaimReplay.lean) |
+| 14402 神速 | 准备阶段的开场钩子触发。跳过准备阶段不会触发，回合开始已经翻面时跳过整套阶段。 | [翻面与开场](../../tools/skill-materials/timing.test.mjs)及[组合和目标排除](../../tools/skill-phase-costs.test.mjs) |
+| 14401 整辎 | 本人结束阶段归还赠牌后，若本回合实际伤害量不小于当前体力，可回复一点并复原。跳过该阶段不会询问。 | [跳阶段对照](../../tools/skill-materials/timing.test.mjs)与[阶段回放](../../formal/OpenSha/PhaseCostReplay.lean) |
+
+### 四项已确认的实现差异
+
+运行 `node tools/skill-materials/installed.mjs --witnesses` 可重现以下行为。它们仍使用与既有牌局相同的程序，保留各自的版本键和审核状态。
+
+| 页号与技能 | 已安装行为 |
+| --- | --- |
+| 3608 离间 | 先选择的角色向后选择的角色发起决斗。DSL 可以表达反向顺序，[当前程序](../../content/skill-actions.ts)保留原方向。 |
+| 3674 明伐 | [自己的延后拼点](../../engine/atomic/staged.ts)作为发起方时点数加二，至多十三。其他角色发起拼点时，被挑战方没有同一修正。 |
+| 13704 清俭 | 只接受[整批强制弃牌恰有一张](../../engine/atomic/refunds.ts)的情况，接受后按受益者消耗该轮资格。 |
+| 2476 缮甲 | [放宽距离](../../engine/skill-dsl/collection-book.ts)的范围为锦囊、延时类。另行提供的虚拟杀仍受射程限制。 |
+
 ## 新技能能否验证
 
 [编译预检](../../tools/identity-intake/preflight.mjs)按规则指纹选取复核形态，核对每个新技能的属主、技能键、程序族和全部结算条件。当前支持七种形态，分别覆盖上表的七个技能。每个新技能只允许一条能直接绑定的程序。已安装组可按原样重编多条程序和旧规则库。预检通过后，新技能仍须在隔离应用中实际结算，交给[见证采集器](../../tools/identity-intake/witnesses.mjs)和 [Lean](../../formal/OpenSha/IdentityReceipt.lean) 逐步核验。
