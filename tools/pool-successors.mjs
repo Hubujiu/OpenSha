@@ -30,6 +30,19 @@ export function checkSiblingStream(id,rows,reject){
     edit(row);
     reject([...rows.slice(0,i),JSON.stringify(row)],"menu "+i+": "+reason);
   }
+  // Delete one unselected option *and* its successor. The remaining
+  // commands still match, the elected one is unchanged and the counts
+  // agree. Only an independent reconstruction can detect the omissions.
+  function omit(i,where){
+    change(i,r=>{
+      const j=r.actions.findIndex(where);
+      assert(j>=0&&j!==r.chosen);
+      r.actions.splice(j,1);
+      r.siblings.splice(j<r.chosen?j:j-1,1);
+      if(j<r.chosen)r.chosen--;
+      assert.equal(r.siblings.length+1,r.actions.length);
+    },"public commands differ from legal domain");
+  }
   if(id===66){
     // An ordinary attack is still available at revision 6. Leave the
     // helper in play and try to add the same activation after it is spent.
@@ -44,6 +57,31 @@ export function checkSiblingStream(id,rows,reject){
       r.actions.splice(i,0,action);
       r.siblings.splice(i-1,0,{...r.siblings.at(-1),action});
     },"public commands differ from legal domain");
+    return;
+  }
+  if(id===514){
+    const {actions,chosen}=JSON.parse(rows[150]);
+    // Four possible targets give four singletons, six pairs and four
+    // triples, independently for the printed attack and each conversion.
+    for(const name of ["","杀","火杀","雷杀"]){
+      const attacks=actions.filter(a=>a.kind===2&&a.name===name&&a.choice===(name?2469:0));
+      assert(attacks.every(a=>a.costs.length===1&&a.costs[0]===5));
+      assert.deepEqual([1,2,3].map(n=>attacks.filter(a=>a.targets.length===n).length),[4,6,4]);
+    }
+    assert.equal(actions[chosen].name,"火杀");
+    omit(150,a=>a.name==="雷杀"&&a.targets.length===3);
+    return;
+  }
+  if(id===589){
+    const {actions}=JSON.parse(rows[152]);
+    // This time the last hand card is an evade. Only the conversion
+    // supplies an attack, and only the two other survivors are targets.
+    for(const name of ["杀","火杀","雷杀"]){
+      const attacks=actions.filter(a=>a.kind===2&&a.name===name);
+      assert(attacks.every(a=>a.choice===2469&&a.costs.length===1&&a.costs[0]===44));
+      assert.deepEqual(attacks.map(a=>a.targets),[[2],[2,3],[3]]);
+    }
+    omit(152,a=>a.name==="火杀"&&a.targets.length===2);
     return;
   }
   if(id!==46)return;
@@ -62,19 +100,6 @@ export function checkSiblingStream(id,rows,reject){
   change(5,r=>r.siblings[0].next.atlasRank=1,"sibling 1: menu history rejected transition");
   // Shorten both lists together. The frame fixes the exact ballot width.
   change(13,r=>{r.actions.pop();r.siblings.pop()},"invalid menu shape");
-  // Delete one unselected option *and* its successor. The remaining
-  // commands still match, the elected one is unchanged and the counts
-  // agree. Only an independent reconstruction can detect the omissions.
-  function omit(i,where){
-    change(i,r=>{
-      const j=r.actions.findIndex(where);
-      assert(j>=0&&j!==r.chosen);
-      r.actions.splice(j,1);
-      r.siblings.splice(j<r.chosen?j:j-1,1);
-      if(j<r.chosen)r.chosen--;
-      assert.equal(r.siblings.length+1,r.actions.length);
-    },"public commands differ from legal domain");
-  }
   omit(5,a=>a.kind===2&&a.costs[0]===132&&a.targets[0]===3);
   omit(5,a=>a.kind===1);
   omit(43,a=>a.kind===6&&a.costs[0]===14);
@@ -128,6 +153,7 @@ const focus=new Map([
   [46,[53,0,57]], [66,[10,2,10]], [165,[8,3,9]], [193,[23,2,24]], [207,[259,1,260]],
   [228,[73,1,77]], [261,[56,0,60]], [445,[115,0,116]], [448,[53,4,56]],
   [469,[153,1,154]], [476,[125,0,127]], [493,[109,0,110]], [511,[175,0,176]],
+  [514,[150,30,151]], [589,[152,7,153]],
   [739,[59,0,62]], [772,[16,0,17]], [858,[567,1,568]], [969,[64,4,66]], [1071,[234,1,235]],
   [1214,[331,0,332]], [1240,[30,0,31]], [1296,[53,0,54]], [1313,[99,2,101]],
   [1466,[32,5,33]],
@@ -179,7 +205,7 @@ export function successorCases(keys,coveringBlocks,sweep){
 
 // Negative checks replace an authenticated field or an in-range choice.
 // A parse failure or another ledger's unrelated refusal does not count.
-export function checkSuccessor(id,history,rejectPrefix){
+export function checkSuccessor(id,history,rejectPrefix,authorize){
   const state=i=>history.moves[i].next;
   const cards=i=>state(i).transfers.map(x=>x.id);
   const reject=(i,key,edit,lean,host)=>rejectPrefix(history,i,"menu-"+id+"-"+key,edit,lean,host);
@@ -286,6 +312,40 @@ export function checkSuccessor(id,history,rejectPrefix){
       reject(175,"lost-gift",({next})=>delete next.pilot.giftRewards,/invalid gift history/,/Gift history/);
       reject(175,"reassigned",({next})=>next.pilot.giftRewards[0].owner=1,/invalid gift history/,/Gift history/);
       break;
+    case 514:{
+      const s=state(149),t=state(150);
+      assert.deepEqual([s.actor,s.people[4].hand,s.people[4].equipment],[4,[5],[144,154,161]]);
+      assert.deepEqual(history.moves[150].action,
+        {actor:4,stamp:150,kind:2,choice:2469,costs:[5],targets:[0,1,2],name:"火杀"});
+      assert.deepEqual([t.people[4].hand,t.resolving,t.usage.attacks],[[],[5],1]);
+      assert.deepEqual([s,t].map(x=>x.pilot.paymentTracks[0].uses),[7,8]);
+      rejectPrefix(history,150,"menu-514-four-targets",({action})=>action.targets.push(3),
+        /rejected after revision 150, actor 4, action 2/,undefined,/card or skill/);
+      // A local comparison of payment shapes, separate from the replay.
+      // Restore the two-card price and include either a mount or the weapon
+      // itself. Listing the last hand card first must not add targets.
+      const fullPrice=structuredClone(s);
+      fullPrice.pilot.paymentTracks[0].discount=0;
+      for(const costs of [[5,154],[154,5],[5,144],[144,5]]){
+        const attack={...history.moves[150].action,costs};
+        authorize(fullPrice,{...attack,targets:[0]});
+        for(const targets of [[0,1],[0,1,2]])
+          assert.throws(()=>authorize(fullPrice,{...attack,targets}),/card or skill/);
+      }
+      break;
+    }
+    case 589:{
+      const s=state(151),t=state(152);
+      assert.deepEqual(s.people.map(p=>p.life),[2,2,0,0,0]);
+      assert.deepEqual(s.people[4].hand,[44]);
+      assert.deepEqual(history.moves[152].action,
+        {actor:4,stamp:152,kind:2,choice:2469,costs:[44],targets:[2,3],name:"雷杀"});
+      assert.deepEqual([t.people[4].hand,t.resolving,t.usage.attacks],[[],[44],1]);
+      assert.deepEqual([s,t].map(x=>x.pilot.paymentTracks[0].uses),[4,5]);
+      rejectPrefix(history,152,"menu-589-dead-target",({action})=>action.targets.unshift(0),
+        /rejected after revision 152, actor 4, action 2/,undefined,/rejected targets/);
+      break;
+    }
     case 739:{
       const a=state(59).pilot,b=state(60).pilot;
       assert.deepEqual([a.reserve.stage,a.candidates,b.tag,b.candidates],["cut",[1,2,4],"raidAim",[1,2,4]]);

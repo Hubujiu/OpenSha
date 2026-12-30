@@ -63,8 +63,8 @@
 | [strikes.ts#L48](../../../engine/atomic/strikes.ts#L48) | `enabled` | `has(a.key)` | compiled-programs | 2 |
 | [suits.ts#L21](../../../engine/atomic/suits.ts#L21) | `ready` | `has(a.key)` | compiled-programs | 2 |
 | [transfers.ts#L36](../../../engine/atomic/transfers.ts#L36) | `program` | `has(h.key)` | compiled-programs | 3 |
-| [rules.ts#L335](../../../engine/rules.ts#L335) | `materials` | `has(key)` | compiled-programs | 1 |
-| [rules.ts#L402](../../../engine/rules.ts#L402) | `activeSkills.ready` | `has(name)` | literal-callers | 1 |
+| [rules.ts#L338](../../../engine/rules.ts#L338) | `materials` | `has(key)` | compiled-programs | 1 |
+| [rules.ts#L405](../../../engine/rules.ts#L405) | `activeSkills.ready` | `has(name)` | literal-callers | 1 |
 
 ## 实验台订阅副本
 
@@ -128,7 +128,7 @@
 | 贯石斧 | 1 | `equipment` | 杀被闪后弃两张其他牌强制命中 | 支付与复验、弃置实体牌、造成伤害 | — | miss、payment、hit |
 | 青龙偃月刀 | 1 | `equipment` | 杀被闪后可继续对原目标使用杀 | 选择实体牌、发起用牌 | — | miss、launch |
 | 丈八蛇矛 | 1 | `equipment` | 两张手牌合成杀，支持使用和响应 | 选择实体牌、可选视为、发起用牌、响应窗口 | — | — |
-| 方天画戟 | 1 | `equipment` | 最后一张手牌为杀时目标上限改为三 | 选择角色、资源计数 | — | — |
+| 方天画戟 | 1 | `equipment` | 杀的唯一材料是最后一张手牌时目标上限为三，含单牌转化 | 选择角色、资源计数 | — | — |
 | 朱雀羽扇 | 1 | `equipment` | 普通杀可视为火杀 | 可选视为 | — | — |
 | 麒麟弓 | 1 | `equipment` | 杀命中可先弃目标一件坐骑再结算伤害 | 选择实体牌、弃置实体牌、造成伤害 | — | hit、discard、damage |
 | 银月枪 | 1 | `equipment` | 回合外使用或打出黑色手牌，可对范围内一人追加攻击 | 攻击与用牌范围、选择角色、发起用牌 | — | silver、attack |

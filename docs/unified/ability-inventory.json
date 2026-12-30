@@ -47425,7 +47425,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 557,
+          "line": 560,
           "function": "sameAction",
           "form": "resolved-data-binding"
         },
@@ -47553,7 +47553,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 552,
+          "line": 555,
           "function": "sameAction"
         }
       ],
@@ -47666,14 +47666,14 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 557,
+          "line": 560,
           "target": "engine/rules.ts",
           "function": "sameIds",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 558,
+          "line": 561,
           "target": "engine/rules.ts",
           "function": "sameIds",
           "precision": "resolved-native-host-call"
@@ -58692,7 +58692,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 366,
+          "line": 369,
           "function": "materials",
           "form": "literal"
         },
@@ -58712,7 +58712,7 @@
       "entrypoints": [
         {
           "file": "engine/rules.ts",
-          "line": 366,
+          "line": 369,
           "function": "materials"
         }
       ],
@@ -58761,7 +58761,7 @@
       "stateWriteCandidates": [
         {
           "file": "engine/rules.ts",
-          "line": 368,
+          "line": 371,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -68757,7 +68757,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 518,
+          "line": 521,
           "function": "legalActions",
           "form": "literal"
         }
@@ -68770,7 +68770,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 518,
+          "line": 521,
           "function": "legalActions"
         }
       ],
@@ -68816,7 +68816,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 521,
+          "line": 524,
           "target": "engine/ruleset/permissions.ts",
           "function": "<callback>",
           "precision": "resolved-native-host-call"
@@ -68825,7 +68825,7 @@
       "stateWriteCandidates": [
         {
           "file": "engine/rules.ts",
-          "line": 522,
+          "line": 525,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -69235,7 +69235,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 364,
+          "line": 367,
           "function": "materials",
           "form": "literal"
         },
@@ -69255,7 +69255,7 @@
       "entrypoints": [
         {
           "file": "engine/rules.ts",
-          "line": 365,
+          "line": 368,
           "function": "materials"
         },
         {
@@ -69308,7 +69308,7 @@
       "stateWriteCandidates": [
         {
           "file": "engine/rules.ts",
-          "line": 365,
+          "line": 368,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -74890,7 +74890,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 416,
+          "line": 419,
           "function": "activeSkills",
           "form": "literal"
         },
@@ -74915,7 +74915,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 416,
+          "line": 419,
           "function": "activeSkills"
         },
         {
@@ -75058,7 +75058,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 416,
+          "line": 419,
           "target": "out",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -76198,7 +76198,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 332,
+          "line": 335,
           "function": "materials",
           "form": "literal"
         },
@@ -76234,7 +76234,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 329,
+          "line": 332,
           "function": "materials"
         },
         {
@@ -76335,77 +76335,77 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 333,
+          "line": 336,
           "target": "engine/skill-dsl/decision-book.ts",
           "function": "faceFor",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 334,
+          "line": 337,
           "target": "engine/skill-dsl/strike-book.ts",
           "function": "weaponlessKey",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 336,
+          "line": 339,
           "target": "engine/ruleset/core.ts",
           "function": "listens",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 337,
+          "line": 340,
           "target": "engine/ruleset/core.ts",
           "function": "snapshot",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 346,
+          "line": 349,
           "target": "engine/skill-dsl/strike-book.ts",
           "function": "normalizeStrike",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 348,
+          "line": 351,
           "target": "engine/atomic/decisions.ts",
           "function": "convertFace",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 348,
+          "line": 351,
           "target": "engine/ruleset/permissions.ts",
           "function": "aliasOf",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 351,
+          "line": 354,
           "target": "engine/contest/events.ts",
           "function": "exhausted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 357,
+          "line": 360,
           "target": "engine/rules.ts",
           "function": "conversions",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 359,
+          "line": 362,
           "target": "engine/rules.ts",
           "function": "item",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 370,
+          "line": 373,
           "target": "engine/atomic/progress.ts",
           "function": "conversionForms",
           "precision": "resolved-native-host-call"
@@ -76449,49 +76449,42 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 342,
+          "line": 345,
           "target": "forced!",
           "operation": "add",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 343,
+          "line": 346,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 350,
+          "line": 353,
           "target": "alternate!",
           "operation": "set",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 351,
+          "line": 354,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 357,
+          "line": 360,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 361,
-          "target": "list",
-          "operation": "push",
-          "precision": "syntactic-mutation-candidate"
-        },
-        {
-          "file": "engine/rules.ts",
-          "line": 365,
+          "line": 364,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -76505,7 +76498,14 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 370,
+          "line": 371,
+          "target": "list",
+          "operation": "push",
+          "precision": "syntactic-mutation-candidate"
+        },
+        {
+          "file": "engine/rules.ts",
+          "line": 373,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -84995,19 +84995,19 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 501,
+          "line": 504,
           "function": "canDeclare",
           "form": "literal"
         },
         {
           "file": "engine/rules.ts",
-          "line": 531,
+          "line": 534,
           "function": "legalActions",
           "form": "literal"
         },
         {
           "file": "engine/rules.ts",
-          "line": 540,
+          "line": 543,
           "function": "legalActions",
           "form": "literal"
         },
@@ -85047,17 +85047,17 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 499,
+          "line": 502,
           "function": "canDeclare"
         },
         {
           "file": "engine/rules.ts",
-          "line": 531,
+          "line": 534,
           "function": "legalActions"
         },
         {
           "file": "engine/rules.ts",
-          "line": 540,
+          "line": 543,
           "function": "legalActions"
         }
       ],
@@ -85066,7 +85066,7 @@
       "queryReturns": [
         {
           "file": "engine/rules.ts",
-          "line": 501,
+          "line": 504,
           "function": "canDeclare",
           "expression": "!!g.scenario.training && has(p,\"蛊惑\") && g.oath?.turn!==g.turn.number &&\n    p.life!==\"dead\" && p.seat!==g.turn.lockedHand && p.hand.some(id=>declarations(g,q,id).length>0)",
           "predicate": "has"
@@ -85202,7 +85202,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 502,
+          "line": 505,
           "target": "engine/rules.ts",
           "function": "declarations",
           "precision": "resolved-native-host-call"
@@ -85246,14 +85246,14 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 531,
+          "line": 534,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 540,
+          "line": 543,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -92940,7 +92940,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 332,
+          "line": 335,
           "function": "materials",
           "form": "literal"
         },
@@ -92975,7 +92975,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 329,
+          "line": 332,
           "function": "materials"
         }
       ],
@@ -93119,77 +93119,77 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 333,
+          "line": 336,
           "target": "engine/skill-dsl/decision-book.ts",
           "function": "faceFor",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 334,
+          "line": 337,
           "target": "engine/skill-dsl/strike-book.ts",
           "function": "weaponlessKey",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 336,
+          "line": 339,
           "target": "engine/ruleset/core.ts",
           "function": "listens",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 337,
+          "line": 340,
           "target": "engine/ruleset/core.ts",
           "function": "snapshot",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 346,
+          "line": 349,
           "target": "engine/skill-dsl/strike-book.ts",
           "function": "normalizeStrike",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 348,
+          "line": 351,
           "target": "engine/atomic/decisions.ts",
           "function": "convertFace",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 348,
+          "line": 351,
           "target": "engine/ruleset/permissions.ts",
           "function": "aliasOf",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 351,
+          "line": 354,
           "target": "engine/contest/events.ts",
           "function": "exhausted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 357,
+          "line": 360,
           "target": "engine/rules.ts",
           "function": "conversions",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 359,
+          "line": 362,
           "target": "engine/rules.ts",
           "function": "item",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/rules.ts",
-          "line": 370,
+          "line": 373,
           "target": "engine/atomic/progress.ts",
           "function": "conversionForms",
           "precision": "resolved-native-host-call"
@@ -93240,49 +93240,42 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 342,
+          "line": 345,
           "target": "forced!",
           "operation": "add",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 343,
+          "line": 346,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 350,
+          "line": 353,
           "target": "alternate!",
           "operation": "set",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 351,
+          "line": 354,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 357,
+          "line": 360,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "engine/rules.ts",
-          "line": 361,
-          "target": "list",
-          "operation": "push",
-          "precision": "syntactic-mutation-candidate"
-        },
-        {
-          "file": "engine/rules.ts",
-          "line": 365,
+          "line": 364,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -93296,7 +93289,14 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 370,
+          "line": 371,
+          "target": "list",
+          "operation": "push",
+          "precision": "syntactic-mutation-candidate"
+        },
+        {
+          "file": "engine/rules.ts",
+          "line": 373,
           "target": "list",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -93456,7 +93456,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 354,
+          "line": 357,
           "function": "materials",
           "form": "literal"
         },
@@ -93491,7 +93491,7 @@
         },
         {
           "file": "engine/rules.ts",
-          "line": 354,
+          "line": 357,
           "function": "materials"
         }
       ],
@@ -94287,21 +94287,21 @@
       },
       {
         "file": "engine/rules.ts",
-        "line": 335,
+        "line": 338,
         "context": "materials",
         "predicate": "has",
         "expression": "key"
       },
       {
         "file": "engine/rules.ts",
-        "line": 402,
+        "line": 405,
         "context": "activeSkills.ready",
         "predicate": "has",
         "expression": "name",
         "callers": [
           {
             "file": "engine/rules.ts",
-            "line": 416,
+            "line": 419,
             "keys": [
               "机捷"
             ]
@@ -94522,7 +94522,7 @@
     "engine/identity.ts": "87822f260da775a11bad418daae59f65b33cbcdf2d13715eec28cc1ba5bcdcd5",
     "engine/impact.ts": "eec5b0bd27cc4d79f0829826c88ec49f67db439e8bff0c59c92ae3d6654f28b8",
     "engine/index.ts": "05e876d4bfb7b44a2687c042051458e86c1ae1154051a07b3cf6fc5680b1191c",
-    "engine/intent.ts": "c064f98a653bad023f96da426e3c2e79bb23b6bf7349495a8dfd4f96d098c2fa",
+    "engine/intent.ts": "68cf9da3891f5e9424c26ee55b059867477c11156ae4686e9d913bd71045b25b",
     "engine/invariants.ts": "fb41fe99d97c2359506f467d2d7afa85f35a37cffcae97c3fa452320837149a5",
     "engine/judge.ts": "2c1fd46f6f9fe043b0d645ddc2366595e9eb6a2d960b208560e711e5d3322227",
     "engine/kernel.ts": "0533a59926754fbf7e6b58978bb0aeb436f29c731b4440a9eba8b10ed19664db",
@@ -94535,7 +94535,7 @@
     "engine/replay-schema.ts": "9f3d1f267c7f575e1eae0ded2ac2da0c8a950506691254ef1d7f8dd446afd9d3",
     "engine/reply-use.ts": "9fa30387197a526963be72958a4e88574832ab12c34bcbd86faec164bdc47f42",
     "engine/responses.ts": "e35974dabd8baef37a7c919f6e45cc3f1c8b52bdd8117021b86ae1943cbcc845",
-    "engine/rules.ts": "1dccdebe7143afda4ba701ae2390f3c39fc86dc600ce5d63417c75552cad079d",
+    "engine/rules.ts": "a283e2e1567fac77c5eb82ae9423a53cc56b7c5f9889ef5798174ee4a47576a6",
     "engine/ruleset/advice.ts": "8c2afa5579ebb53bc71b7516f24d9d5a413b1a67b65d7f61a5e1443c0df0b76e",
     "engine/ruleset/answers.ts": "1e11c5d888320c8eea2a1a028cf65e0739839501d6faf12566a8e86266455bfb",
     "engine/ruleset/choice-advice.ts": "6db19309207d223030b7cec1b32fbbd1c5262fdeae96a58397d435a0e7be626e",

@@ -420,7 +420,8 @@ export function validIntent(s: Frame, c: Command) {
   if(c.kind===6&&s.demand===1&&strike?.evading&&c.costs.length===1&&
     strike.locks.some(w=>w.serial===strike.evading&&w.target===s.actor&&w.suits.includes(frameSuit(s,s.actor,c.costs[0]))))return false;
   if (c.kind === 6) return !!rule("reply",s.demand,k,s.actor,s.patient);
-  const halberd = equipped(p) === "方天画戟" && p.hand.length === 1 && p.hand.includes(c.costs[0]);
+  const halberd = equipped(p) === "方天画戟" && p.hand.length === 1 &&
+    c.costs.length === 1 && p.hand[0] === c.costs[0];
   const extra=k===1?extraNearTargets(s,p,c):0;
   const queryMore=k===1 && s.book.some(r=>r.point==="@selectTarget");
   const more=extra>0||queryMore;

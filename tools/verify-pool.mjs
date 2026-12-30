@@ -548,14 +548,21 @@ function explore(match,frame,view,selected,prefix,menus){
   if(prefix&&siblings.length){
     const file=resolve(work,"branches-"+prefix.seed+"-"+frame.revision+".ndjson");
     mkdirSync(work,{recursive:true});
-    writeFileSync(file,siblings.map(row=>JSON.stringify({
-      initial:prefix.initial,moves:[...prefix.moves,row],
-    })).join("\n")+"\n");
-    const r=spawnSync(lean,["prefix",file],{encoding:"utf8",timeout:90_000});
-    if(r.error)throw r.error;
-    assert.equal(r.status,0,r.stderr+" "+r.stdout);
-    assert(r.stdout.includes("Lean accepted "+siblings.length+" game prefix"),r.stdout);
-    stats.siblingPrefixes+=siblings.length;
+    // Bound the amount of duplicated history per process. A single
+    // late menu may have dozens of independent siblings. Every sibling
+    // still carries its own complete prefix, starting from the draft.
+    const width=Math.max(1,Math.floor(1200/(prefix.moves.length+1)));
+    for(let i=0;i<siblings.length;i+=width){
+      const group=siblings.slice(i,i+width);
+      writeFileSync(file,group.map(row=>JSON.stringify({
+        initial:prefix.initial,moves:[...prefix.moves,row],
+      })).join("\n")+"\n");
+      const r=spawnSync(lean,["prefix",file],{encoding:"utf8",timeout:90_000});
+      if(r.error)throw r.error;
+      assert.equal(r.status,0,r.stderr+" "+r.stdout);
+      assert(r.stdout.includes("Lean accepted "+group.length+" game prefix"),r.stdout);
+      stats.siblingPrefixes+=group.length;
+    }
     unlinkSync(file);
   }
   return chosen;
@@ -661,7 +668,7 @@ function play(scenario,seed,varied=false,trace=false,cold=false,schedule){
       stats.leanCommands+=count;
       stats.leanGames++;
       if(sweep)unlinkSync(file);
-      if(successors)checkSuccessor(schedule.id,history,rejectPrefix);
+      if(successors)checkSuccessor(schedule.id,history,rejectPrefix,authorize);
       schedule?.check?.(history,!!schedule.declined);
       if(schedule?.check===checkVirtualRescue||schedule?.check===checkSuppressedRescue)
         checkArchivedRescue(history,scenario,seed,!!schedule.declined);

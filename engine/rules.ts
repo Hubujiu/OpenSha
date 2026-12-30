@@ -206,7 +206,10 @@ export function threatens(g:Game,p:Player,to:Seat,cost?:Price){
 function targetLimit(g:Game,p:Player,c:Card,id:Price) {
   const e=c.effect;
   if(e.kind!=="attack" || e.aim!=="other")return e.kind==="status" && e.recast?2:1;
-  const halberd=p.hand.length===1 && p.hand[0]===id && item(g,p,"weapon")==="方天画戟";
+  // A tagged conversion always carries an array, even when its whole
+  // payment is the same single card as an ordinary last-hand attack.
+  const paid=typeof id==="number"?[id]:id;
+  const halberd=p.hand.length===1 && paid.length===1 && p.hand[0]===paid[0] && item(g,p,"weapon")==="方天画戟";
   const base=halberd?3:(g.scenario.training && g.turn.flags.includes("天义胜")?2:1);
   const n=Math.min(3,base+nearbyTargets(g,p.seat,id));
   if(!listens(g.rules.rules,"@selectTarget"))return n;

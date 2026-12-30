@@ -161,7 +161,7 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
       "IdentityPool.admitted_selection","IdentityPool.promoted_opening","IdentityPool.promoted_selection",
       "IdentityPool.authorized_order","IdentityPool.wire_unique","IdentityPool.run_iff",
       "IdentityPool.run_sound","IdentityPool.check_iff",
-      "Intent.recruit_has_helper","Intent.recruit_has_target",
+      "Intent.recruit_has_helper","Intent.recruit_has_target","Intent.halberd_iff",
       "Kernel.Sibling.fork_eq","Kernel.Sibling.checkpoint","SiblingHistory.shared_prefix",
       "MenuDomain.exact_commands","SiblingMenus.audit_exact","IdentityAdmission.replay_digests",
       "IdentityAdmission.replay_openings","IdentityAdmission.replay_command_totals",
@@ -246,12 +246,12 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     assert.ok(ledger.games>=2&&ledger.steps>=381&&ledger.cold>=13&&ledger.rejected>=10);
     const menus=run(node,["tools/verify-pool.mjs","--successors","--proof","--siblings"],"menu-successors");
     const branches=JSON.parse(menus.match(/^MIXED_IDENTITY (.+)$/m)[1]);
-    assert.ok(branches.games>=23&&branches.games===branches.leanGames&&branches.coldRestores>=61);
-    assert.ok(branches.submitted>=29421&&branches.submitted===branches.legalCommands&&
-      branches.siblingPrefixes>=182&&branches.negativeChecks>=48);
+    assert.ok(branches.games>=25&&branches.games===branches.leanGames&&branches.coldRestores>=65);
+    assert.ok(branches.submitted>=32632&&branches.submitted===branches.legalCommands&&
+      branches.siblingPrefixes>=254&&branches.negativeChecks>=50);
     assert.equal(branches.moves+branches.leanSiblings,branches.submitted);
     assert.equal(branches.leanCommands,branches.submitted);
-    assert.ok(branches.leanSiblings>=22977&&branches.siblingRejections>=20);
+    assert.ok(branches.leanSiblings>=25660&&branches.siblingRejections>=22);
     const mixed=run(node,["tools/verify-pool.mjs","--proof"],"mixed-proof");
     const stats=JSON.parse(mixed.match(/^MIXED_IDENTITY (.+)$/m)[1]);
     assert.ok(stats.games>=52 && stats.games===stats.leanGames && stats.coldRestores>=108 && stats.negativeChecks>=48);

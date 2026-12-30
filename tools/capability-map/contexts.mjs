@@ -31,7 +31,7 @@ export const cardContexts=[
   ["贯石斧","equipment","杀被闪后弃两张其他牌强制命中","pay discard damage","miss payment hit"],
   ["青龙偃月刀","equipment","杀被闪后可继续对原目标使用杀","select use","miss launch"],
   ["丈八蛇矛","equipment","两张手牌合成杀，支持使用和响应","select convert use respond",""],
-  ["方天画戟","equipment","最后一张手牌为杀时目标上限改为三","target count",""],
+  ["方天画戟","equipment","杀的唯一材料是最后一张手牌时目标上限为三，含单牌转化","target count",""],
   ["朱雀羽扇","equipment","普通杀可视为火杀","convert",""],
   ["麒麟弓","equipment","杀命中可先弃目标一件坐骑再结算伤害","select discard damage","hit discard damage"],
   ["银月枪","equipment","回合外使用或打出黑色手牌，可对范围内一人追加攻击","range target use","silver attack"],

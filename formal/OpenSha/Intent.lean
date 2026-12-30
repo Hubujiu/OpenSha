@@ -259,7 +259,17 @@ def repeatDrink (s : Frame) (c : Command) :=
   s.usage.drank && (s.people[s.actor]?.map fun p => multiple s p c.costs).getD false
 
 def halberd (p : Person) (c : Command) :=
-  weapon p == "方天画戟" && p.hand.length == 1 && p.hand.contains (c.costs.headD 162)
+  weapon p == "方天画戟" && p.hand.length == 1 && p.hand == c.costs
+
+theorem halberd_iff (p : Person) (c : Command) :
+    halberd p c = true ↔ weapon p = "方天画戟" ∧ ∃ i, p.hand = [i] ∧ c.costs = [i] := by
+  simp only [halberd,Bool.and_eq_true,beq_iff_eq]
+  constructor
+  · rintro ⟨⟨w,n⟩,e⟩
+    obtain ⟨i,h⟩ := List.length_eq_one_iff.mp n
+    exact ⟨w,i,h,e.symm.trans h⟩
+  · rintro ⟨w,i,h,k⟩
+    exact ⟨⟨w,by simp [h]⟩,h.trans k.symm⟩
 
 def living (s : Frame) : List Nat :=
   (List.range s.people.length).filter (fun i => (s.people[i]?.map Person.alive).getD false)
