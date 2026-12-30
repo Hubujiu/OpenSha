@@ -1,6 +1,7 @@
 import {createHash} from 'node:crypto';
 import {readFileSync,writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
+import {isDeepStrictEqual} from 'node:util';
 
 // The host has already been checked against the independent reference.
 // Retain the exact ordered workload, including rejections, across revisions.
@@ -29,5 +30,13 @@ export function pinObservations(mode,path,receipt) {
   if(mode==='--write')return writeFileSync(path,JSON.stringify(receipt,null,2)+'\n');
   assert.equal(mode,'--check');
   const expected=JSON.parse(readFileSync(path,'utf8'));
-  assert.deepEqual(receipt,expected,'Differential inputs or responses changed. Review each affected domain before regenerating.');
+  // A full assertion dump of both catalogs pushes the actual difference
+  // out of the CI log. Preserve strict comparison and name each change.
+  if(!isDeepStrictEqual(receipt,expected)){
+    const a=expected?.domains??{},b=receipt?.domains??{};
+    const names=new Set([...Object.keys(a),...Object.keys(b)]);
+    const changed=[...names].filter(k=>!isDeepStrictEqual(a[k],b[k])).sort();
+    const detail=changed.length?changed.join(', '):'receipt metadata';
+    assert.fail('Differential inputs or responses changed. Review '+detail+' before regenerating.');
+  }
 }
