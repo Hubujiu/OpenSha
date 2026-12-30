@@ -240,6 +240,8 @@ run_cmd do
 #print axioms OpenSha.Intent.no_alias_equipment
 #print axioms OpenSha.Intent.extra_all_targets
 #print axioms OpenSha.Intent.ordinary_quota
+#print axioms OpenSha.Intent.recruit_has_helper
+#print axioms OpenSha.Intent.recruit_has_target
 #print axioms OpenSha.Kernel.slash_bounds
 #print axioms OpenSha.Intent.standard_reach
 #print axioms OpenSha.Kernel.paid_material_allowed

@@ -88,11 +88,34 @@ test("pure targeting, range, response and lord recovery use only the entitled su
 test("only the named ruler and the current demand can recruit another live provider",async()=>{
   const {recruitment,skipPhase}=await import("../engine/atomic/queries.ts");
   const {validIntent}=await import("../engine/intent.ts");
-  const actor={life:0,general:"刘备",role:0},ally={life:0,general:"赵云",role:1};
-  const state={actor:0,owner:0,prompt:5,demand:2,callAllowed:true,people:[actor,ally],pilot:{},flags:[]};
+  const player={life:0,hand:[],equipment:[],delays:[],slots:[],status:{},hp:4,cap:4};
+  const actor={...player,general:"刘备",role:0},ally={...player,general:"赵云",role:1};
+  const state={actor:0,owner:0,prompt:5,demand:2,callAllowed:true,people:[actor,ally],pilot:{range:0},flags:[],
+    revision:0,phase:3,book:[],usage:{attacks:0},draw:[],discard:[],result:0,
+    turn:1,extra:false,extras:[],ruleMarks:[],resolving:[]};
   const valid=edit=>validIntent({...state,...edit},{kind:1,name:"激将"});
   assert(valid({}));
-  assert(valid({prompt:3,demand:0}));
+  const play={prompt:3,demand:0};
+  assert(valid(play));
+  // The existence of a helper does not guarantee a legal attack.
+  assert(!valid({...play,usage:{attacks:1}}));
+  assert(!valid({...play,people:[actor,{...ally,slots:["defensive"]}]}));
+  assert(!valid({...play,people:[actor,{...ally,life:1}]}));
+  assert(!valid({...play,owner:1}));
+  assert(valid({usage:{attacks:1}}));
+  assert(valid({people:[actor,{...ally,slots:["defensive"]}]}));
+  const {definePack,readPack}=await import("../engine/ruleset/pack.ts");
+  const extra={id:751,title:"额度",point:"@cardUsableTarget",bindTo:{seat:{index:1}},
+    requireAll:[{isTarget:{who:"owner"}}],replace:{fix:{n:1}}};
+  const ban={id:752,title:"禁用",point:"@canUse",bindTo:"actor",
+    requireAll:[{isCard:{name:"杀"}}],replace:{fix:{n:0}}};
+  const book=(...rules)=>readPack(definePack(rules)).rules;
+  const spent={...play,usage:{attacks:1},book:book(extra)};
+  assert(valid(spent));
+  assert(!valid({...spent,people:[actor,{...ally,slots:["defensive"]}]}));
+  assert(!valid({...spent,book:book(extra,ban)}));
+  assert(!valid({...play,book:book(ban)}));
+  assert(valid({book:book(ban)}));
   assert(!valid({demand:1}));
   assert(!valid({callAllowed:false}));
   assert(!valid({people:[{...actor,role:2},ally]}));

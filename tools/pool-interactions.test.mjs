@@ -2,12 +2,24 @@ import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {test} from "node:test";
 import {poolKeys} from "../content/identity-pool.ts";
-import {interactionCases} from "./pool-interactions.mjs";
+import {interactionCases,matrixCases} from "./pool-interactions.mjs";
 import {siblingRow,successorCases} from "./pool-successors.mjs";
 
 const key=page=>"msgs-"+page+"-classic";
 const fingerprint=x=>createHash("sha256").update(JSON.stringify(x)).digest("hex");
 const plan=cases=>cases.map(({id,seed,pool})=>[id,seed,pool]);
+
+test("selecting individual matrix seeds preserves the original policy, pool and cold schedule",()=>{
+  const blocks=Array.from({length:395},(_,i)=>[i]);
+  const all=matrixCases(blocks,[]);
+  const selected=matrixCases(blocks,["10258","10165","10155","10009"]);
+  assert.equal(all.length,blocks.length);
+  assert.deepEqual(selected,[9,155,165,258].map(i=>all[i]));
+  assert.deepEqual(selected[0],{block:[9],seed:10009,varied:true,cold:true});
+  assert.deepEqual(selected.at(-1),{block:[258],seed:10258,varied:false,cold:false});
+  for(const seeds of [["10009","10009"],["10395"],["10000","010009"],["--wrong"]])
+    assert.throws(()=>matrixCases(blocks,seeds),/matrix seed/);
+});
 
 test("a sibling row binds the entire ordered menu to one revision",()=>{
   const actions=[0,1,2].map(choice=>({stamp:7,choice}));

@@ -12,7 +12,7 @@ import {chooseBotAction} from "../engine/bot.ts";
 import {rulesView} from "../engine/intent.ts";
 import {snapshot} from "../engine/ruleset/core.ts";
 import {perspective} from "../engine/view.ts";
-import {interactionCases} from "./pool-interactions.mjs";
+import {interactionCases,matrixCases} from "./pool-interactions.mjs";
 import {successorCases,checkSuccessor,siblingRow,checkSiblingStream} from "./pool-successors.mjs";
 
 const root=fileURLToPath(new URL("../",import.meta.url));
@@ -87,10 +87,15 @@ function checkClosingRestriction(history){
   }
 }
 
-function rejectPrefix(history,index,key,edit,leanFailure,localFailure){
+function rejectPrefix(history,index,key,edit,leanFailure,localFailure,authorityFailure){
   const moves=history.moves.slice(0,index+1);
   const row=moves[index]=structuredClone(moves[index]);
   edit(row);
+  if(authorityFailure){
+    const previous=moves[index-1].next;
+    authorize(previous,history.moves[index].action);
+    assert.throws(()=>authorize(previous,row.action),authorityFailure);
+  }
   if(localFailure){
     const previous=moves[index-1].next;
     certify(previous,history.moves[index].next,history.moves[index].action);
@@ -765,11 +770,13 @@ if(successors||sweep){
   if(!seeds.length)for(const n of [5,10,15])play(unifiedIdentity(poolKeys.slice(0,n)),n+20000,false,proof,true);
 }else{
   const failures=[];
-  for(const [index,block] of [...coveringBlocks(poolKeys.length)].entries()){
+  const seeds=matrixProof?process.argv.slice(2).filter(x=>x!=="--matrix-proof"):[];
+  const rows=matrixCases(coveringBlocks(poolKeys.length),seeds);
+  for(const {block,seed,varied,cold} of rows){
     const scenario=unifiedIdentity(block.map(i=>poolKeys[i]));
     assert.deepEqual(heroScenarioById(scenario.id),scenario);
     try {
-      play(scenario,index+10000,index%2===1,matrixProof,index%9===0);
+      play(scenario,seed,varied,matrixProof,cold);
     }catch(error){
       if(!matrixProof)throw error;
       console.error(error.message);
@@ -778,8 +785,12 @@ if(successors||sweep){
   }
   if(failures.length)throw new AggregateError(failures,failures.length+" mixed replay failures");
   if(matrixProof)assert.equal(stats.games,stats.leanGames);
-  assert.equal(seen.size,poolKeys.length);
-  assert.equal(pairs.size,poolKeys.length*(poolKeys.length-1)/2);
+  assert.equal(stats.games,rows.length);
+  if(seeds.length)stats.matrixSeeds=rows.map(r=>r.seed);
+  else{
+    assert.equal(seen.size,poolKeys.length);
+    assert.equal(pairs.size,poolKeys.length*(poolKeys.length-1)/2);
+  }
 }
 stats.heroPairs=pairs.size;
 if(proof||matrixProof)assert.equal(stats.leanCommands,stats.legalCommands);
