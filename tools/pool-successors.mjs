@@ -46,6 +46,28 @@ export function checkSiblingStream(id,rows,reject){
   change(5,r=>r.siblings[0].next.atlasRank=1,"sibling 1: menu history rejected transition");
   // Shorten both lists together. The frame fixes the exact ballot width.
   change(13,r=>{r.actions.pop();r.siblings.pop()},"invalid menu shape");
+  // Delete one unselected option *and* its successor. The remaining
+  // commands still match, the elected one is unchanged and the counts
+  // agree. Only an independent reconstruction can detect the omissions.
+  function omit(i,where){
+    change(i,r=>{
+      const j=r.actions.findIndex(where);
+      assert(j>=0&&j!==r.chosen);
+      r.actions.splice(j,1);
+      r.siblings.splice(j<r.chosen?j:j-1,1);
+      if(j<r.chosen)r.chosen--;
+      assert.equal(r.siblings.length+1,r.actions.length);
+    },"public commands differ from legal domain");
+  }
+  omit(5,a=>a.kind===2&&a.costs[0]===132&&a.targets[0]===3);
+  omit(5,a=>a.kind===1);
+  omit(43,a=>a.kind===6&&a.costs[0]===14);
+  omit(83,a=>a.kind===1&&a.name==="木牛流马");
+  // A matching pair of extra command fields must also be rejected.
+  change(5,r=>{
+    r.actions.at(-1).choice++;
+    r.siblings.at(-1).action.choice++;
+  },"public commands differ from legal domain");
 }
 
 function dice(seed){

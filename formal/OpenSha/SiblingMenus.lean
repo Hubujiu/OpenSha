@@ -1,6 +1,7 @@
 import OpenSha.ReplayWire
 import OpenSha.Sibling
 import OpenSha.SiblingHistory
+import OpenSha.MenuDomain
 import Lean.Data.Json
 
 open Lean
@@ -19,14 +20,14 @@ def entry (raw : Json) : Except String Entry := do
     throw "invalid menu entry"
   return ⟨action, ← frame (← raw.getObjVal? "next")⟩
 
-/-- The frame determines the complete draft, indexed ballot and discard
-    menu. For play and response we have the public action list, verified
-    one entry at a time, including its required final end or pass. -/
+/-- Indexed ballots and discards have a prescribed order. Play and reply
+    lists have a fixed final entry, but their membership is checked against
+    the independently enumerated command domain below. -/
 def shape (s : Frame) (xs : List Command) : Bool :=
   decide xs.Nodup && match s.prompt with
-    | 1 | 2 => xs.map (·.choice) == List.range s.count
+    | 1 | 2 => xs == (List.range s.count).map (fun i => MenuDomain.body s 0 [] "" i)
     | 3 => (xs.getLast?.map (·.kind)) == some 4
-    | 4 => xs.map (·.costs) == s.choices.map (fun id => [id])
+    | 4 => xs == s.choices.map (fun id => MenuDomain.body s 5 [id])
     | 5 => (xs.getLast?.map (·.kind)) == some 7
     | _ => false
 
@@ -58,6 +59,8 @@ def row (c : Cursor) (e : Entry) (raw : Json) : Except String (Cursor × Nat) :=
   unless xs[chosen]? == some e.action do throw "wrong selected command"
   unless xs.length == branches.size + 1 do throw "incomplete menu"
   unless toJson xs == (← raw.getObjVal? "actions") && shape s xs do throw "invalid menu shape"
+  if s.prompt == 3 || s.prompt == 5 then
+    unless MenuDomain.agrees s xs do throw "public commands differ from legal domain"
   for (a,i) in xs.zipIdx do
     if i != chosen then
       let some data := branches[if i < chosen then i else i-1]? | throw "missing sibling"

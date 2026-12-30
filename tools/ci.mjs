@@ -246,7 +246,7 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     assert.ok(branches.submitted>=28800&&branches.submitted===branches.legalCommands&&
       branches.siblingPrefixes>=178&&branches.negativeChecks>=47);
     assert.equal(branches.moves+branches.leanSiblings,branches.submitted);
-    assert.ok(branches.leanSiblings>=22573&&branches.siblingRejections>=14);
+    assert.ok(branches.leanSiblings>=22573&&branches.siblingRejections>=19);
     const mixed=run(node,["tools/verify-pool.mjs","--proof"],"mixed-proof");
     const stats=JSON.parse(mixed.match(/^MIXED_IDENTITY (.+)$/m)[1]);
     assert.ok(stats.games>=52 && stats.games===stats.leanGames && stats.coldRestores>=108 && stats.negativeChecks>=48);

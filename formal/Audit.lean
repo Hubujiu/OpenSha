@@ -25,6 +25,8 @@ run_cmd do
 #print axioms OpenSha.SiblingHistory.shared_prefix
 #print axioms OpenSha.SiblingHistory.finish_exact
 #print axioms OpenSha.SiblingHistory.rejected_edge
+#print axioms OpenSha.MenuDomain.expected_iff
+#print axioms OpenSha.MenuDomain.exact_commands
 #print axioms OpenSha.Claim.step_window
 #print axioms OpenSha.Claim.direct_materials
 #print axioms OpenSha.Claim.complete_recovery
