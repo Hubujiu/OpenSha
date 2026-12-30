@@ -1,7 +1,9 @@
 import {chooseBotAction,newMatch,perspective,submit} from "../engine/index.ts";
+import type {Match} from "../engine/match.ts";
 import type {Game} from "../engine/model.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
 import {third,expel} from "./third-fixtures.ts";
+import {yieldBetweenActions} from "./yield.ts";
 
 export const cases=third.map(h=>({...h,mode:pilotIdentity(5,h.versionKey)}));
 export function decideThird(g:Game,version:string,variant=0){
@@ -18,9 +20,21 @@ export function decideThird(g:Game,version:string,variant=0){
   }
   return v.actions.find(a=>a.type==="activate" && a.name===expel)??chooseBotAction(v);
 }
+function advanceThird(m:Match,key:string,stop:number,variant:number){
+  while(m.state.revision<stop)m=submit(m,decideThird(m.state,key,variant));
+  return m;
+}
 export function thirdAt(key:string,seed:number,stop:number,variant=0){
   const entry=cases.find(c=>c.versionKey===key)!;
-  let m=newMatch(entry.mode,seed);
-  while(m.state.revision<stop)m=submit(m,decideThird(m.state,key,variant));
+  return advanceThird(newMatch(entry.mode,seed),key,stop,variant);
+}
+// The longer seeded games can exceed NSH's per-call limit. Keep each
+// transition synchronous and use the same decisions as the Node checks.
+export async function thirdAtAsync(key:string,seed:number,stop:number,variant=0){
+  let m=thirdAt(key,seed,0,variant);
+  while(m.state.revision<stop){
+    m=advanceThird(m,key,Math.min(stop,m.state.revision+32),variant);
+    await yieldBetweenActions();
+  }
   return m;
 }

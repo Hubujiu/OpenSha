@@ -8,8 +8,8 @@ import {skillFields} from "../content/skill-fields.ts";
 import {allowedGrant,canSwap,fieldBonus,fieldLimit,fieldQuota,privateStore,readyThreshold} from "../engine/skill-dsl/field-book.ts";
 import {fieldMatches} from "../engine/atomic/field-check.ts";
 import {command,project} from "../engine/kernel.ts";
-import {submit,perspective} from "../engine/index.ts";
-import {thirdAt,decideThird} from "../tests/h3-third.ts";
+import {encode,submit,perspective} from "../engine/index.ts";
+import {thirdAt,thirdAtAsync,decideThird} from "../tests/h3-third.ts";
 import {awaken,exchangeHonor,hongju,guan} from "../tests/guan-reference.ts";
 
 test("pile programs validate every operand, source key, lifetime, amount and nested grant",()=>{
@@ -76,6 +76,17 @@ test("public and private piles, attack flags and phase limits keep independent l
   assert(!privateStore(raise.versionKey));
   assert(allowedGrant(grant,1,true,[],false));
   assert(!allowedGrant(grant,1,true,[grant.grant.key],false));
+});
+
+test("yielding between actions preserves the exact replay before and after awakening",async()=>{
+  for(const revision of [0,31,32,33,146,148]){
+    const args=["msgs-263-classic",139,revision,1];
+    const direct=thirdAt(...args),paced=await thirdAtAsync(...args);
+    assert.equal(paced.state.revision,revision);
+    assert.deepEqual(paced.state,direct.state);
+    assert.deepEqual(paced.moves,direct.moves);
+    assert.equal(encode(paced),encode(direct));
+  }
 });
 
 test("real field ballots hide all cards, reconstruct every option and authenticate the selected physical route",()=>{

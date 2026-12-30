@@ -1,6 +1,6 @@
 import {open,expect,test} from "nsh/test";
 import {enableHeroPilot,pilotVersion} from "./content/hero-pilot.ts";
-import {cases,thirdAt} from "./tests/h3-third.ts";
+import {cases,thirdAtAsync} from "./tests/h3-third.ts";
 import {encode} from "./engine/match.ts";
 import {load,SAVE_KEY} from "./ui/session.ts";
 
@@ -39,7 +39,7 @@ for(const [id,seed,variant,rev,choice,skill,branch] of [
   const key="msgs-"+id+"-classic";
   if(enableHeroPilot && String(pilotVersion)!==key)continue;
   test("[sk-"+skill+"] "+key+" 身份"+" · "+branch,async()=>{
-    const m=thirdAt(key,seed,rev,variant);
+    const m=await thirdAtAsync(key,seed,rev,variant);
     const app=await open("./App.tsx",{width:1280,height:720,clock:{time:1},storage:{[SAVE_KEY]:encode(m)}});
     await app.press("启动游戏");
     await app.waitFor("id:resume");
