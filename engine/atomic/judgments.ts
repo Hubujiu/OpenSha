@@ -1,4 +1,5 @@
 import { enqueueEffects } from "./stack.ts";
+import {ruleEdition} from "../../content/identity-pool.ts";
 import {announceSkill,applyFlag,discardOwned} from "./apply.ts";
 import {atom} from "./commands.ts";
 import type {Game,GameEvent,Player,Option} from "../model.ts";
@@ -17,8 +18,9 @@ export type JudgmentStep={kind:"judgment";actor:number;program:number}&(
   {stage:"price";card:number}|{stage:"target";card:number;target:number;seq:number}|
   {stage:"status";seq:number}|{stage:"answer";seq:number;accept:boolean});
 
-function ready(g:Game,p:Player,a:JudgmentProgram){
-  return !!g.scenario.identity&&!g.draft&&g.result===null&&p?.life==="alive"&&
+function ready(g:Game,p:Player,a:JudgmentProgram,rescuing=false){
+  return !!g.scenario.identity&&!g.draft&&g.result===null&&
+    (p?.life==="alive"||rescuing&&p?.life==="dying"&&ruleEdition(g.scenario)===1)&&
     p.general?.versionKey===a.versionKey&&has(p,a.key);
 }
 function announce(g:Game,a:JudgmentProgram,actor:number,branchId:string){
@@ -29,7 +31,9 @@ export function recordFamily(g:Game,event:GameEvent){
   if(event.type!=="play"&&event.type!=="discard"&&!(event.type==="take"&&!event.obtain&&event.card!=null))return;
   const actor=event.type==="take"?event.target:event.actor;
   const p=g.players[actor],a=trialFor(p?.general?.versionKey);
-  if(!a||actor!==g.turn.seat||!ready(g,p,a))return;
+  // A self-rescue emits play before healing the user. Record that use
+  // without allowing a dying player to activate a judgment or draw.
+  if(!a||actor!==g.turn.seat||!ready(g,p,a,event.type==="play"))return;
   const card=event.type==="play"?def(g,event):g.scenario.cards[event.card!];
   if(!card.family)throw Error("Unclassified played card");
   const mark=familyMark(a,card.family);

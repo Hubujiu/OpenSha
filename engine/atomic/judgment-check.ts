@@ -1,5 +1,6 @@
 import {retrial} from "./queries.ts";
 import {committedCosts} from "./use-history.ts";
+import {sequenceById} from "../skill-dsl/sequence-book.ts";
 import type {Frame,Command} from "../kernel.ts";
 import type {Effect,Game} from "../model.ts";
 import {catalog} from "../generated.ts";
@@ -99,6 +100,18 @@ function familyMarks(s:Frame,a:PaidJudgment){
 // no physical card, while equipment and ordinary returned cards do.
 function playedFamily(s:Frame,t:Frame,c:Command){
   if(c.actor!==s.owner||c.kind===6&&s.demand===3)return;
+  // Earlier editions only recorded plays made while already alive.
+  if(c.kind===6&&s.demand===4&&s.patient===c.actor&&s.ruleEdition!==1)return;
+  // An intervention can commit a virtual rescue with no use material.
+  // Sequence settlement checks the exact cards, suits and target.
+  const m=s.series?.menu,r=t.series?.notice;
+  if(c.kind===0&&m?.stage==="pay"&&m.helper===c.actor&&r?.id===m.id&&r.helper===c.actor){
+    const a=sequenceById(m.id);
+    if(a?.sequence==="intervention"&&r.face===a.rescue[2]&&r.branch===a.rescue[3]){
+      const face=catalog.find(x=>x[0]===r.face);
+      if(face)return familyOf(face[1]);
+    }
+  }
   const costs=committedCosts(s,t,c);
   if(!costs)return;
   if(c.kind===0&&s.followUps.includes(c.choice))return "基本";
@@ -108,6 +121,8 @@ function playedFamily(s:Frame,t:Frame,c:Command){
 function categoryMatches(a:PaidJudgment,s:Frame,t:Frame,c:Command){
   if(t.turn!==s.turn||t.people[t.owner]?.general!==a.versionKey||s.people[s.owner]?.general!==a.versionKey)
     return familyMarks(t,a).length===0;
+  if(!visible(s,s.people[s.owner],s.owner).includes(a.key))
+    return names.every(f=>unusedFamily(a,s.flags,f)===unusedFamily(a,t.flags,f));
   const used=new Set(familyMarks(s,a)),played=playedFamily(s,t,c);
   if(played)used.add(played);
   const recast=c.kind===3&&c.actor===s.owner&&c.costs.length===1?c.costs[0]:undefined;

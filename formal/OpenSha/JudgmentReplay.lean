@@ -1,4 +1,5 @@
 import OpenSha.CommittedUse
+import OpenSha.SequenceBook
 
 namespace OpenSha.Judgment
 
@@ -110,6 +111,17 @@ def marks (a : Program) (s : Frame) : List String :=
     can have no physical material, so use their effective family. -/
 def playedFamily (s t : Frame) (c : Command) : Option String := do
   guard (c.actor == s.owner && !(c.kind == 6 && s.demand == 3))
+  guard (!(c.kind == 6 && s.demand == 4 && s.patient == c.actor && s.ruleEdition != 1))
+  -- A paid intervention can commit a virtual play. The Sequence ledger
+  -- independently authenticates the branch, selection, suits and transfers.
+  if c.kind == 0 then
+    if let some w := s.series?.bind (·.menu?) then
+      if let some r := t.series?.bind (·.notice?) then
+        if let some a := Sequence.lookup w.id then
+          if w.stage == "pay" && w.helper == c.actor && r.id == w.id && r.helper == c.actor &&
+              a.kind == "intervention" && r.face == a.face && some r.branch == a.cues[2]? then
+            if let some row := Deck.rows.find? (fun (x : Deck.Row) => x.name == r.face) then
+              return category row.family
   let costs ← Kernel.committedCosts s t c
   if c.kind == 0 && s.followUps.contains c.choice then return "基本"
   if c.kind != 0 && c.name != "" then
@@ -119,9 +131,15 @@ def playedFamily (s t : Frame) (c : Command) : Option String := do
 
 theorem rescue_family {s t : Frame} {c : Command} {id : Nat} {rest : List Nat}
     (reply : c.kind = 6) (rescue : s.demand = 4) (owner : c.actor = s.owner)
+    (current : s.ruleEdition = 1)
     (printed : c.name = "") (paid : c.costs = id :: rest) :
     playedFamily s t c = some (family id) := by
-  simp [playedFamily, Kernel.committedCosts, Kernel.directUse, reply, rescue, owner, printed, paid, guard]
+  simp [playedFamily, Kernel.committedCosts, Kernel.directUse, reply, rescue, owner, current, printed, paid, guard]
+
+theorem archived_self_rescue {s t : Frame} {c : Command} (reply : c.kind = 6)
+    (rescue : s.demand = 4) (self : s.patient = c.actor) (archived : s.ruleEdition ≠ 1) :
+    playedFamily s t c = none := by
+  by_cases own : c.actor = s.owner <;> simp [playedFamily,reply,rescue,self,archived,own,guard]
 
 theorem response_only {s t : Frame} {c : Command} (reply : c.kind = 6) (counter : s.demand = 3) :
     playedFamily s t c = none := by
@@ -130,6 +148,7 @@ theorem response_only {s t : Frame} {c : Command} (reply : c.kind = 6) (counter 
 def categoryMatches (a : Program) (s t : Frame) (c : Command) : Bool :=
   if s.turn != t.turn || (t.people[t.owner]?.map Person.general) != some a.version ||
     (s.people[s.owner]?.map Person.general) != some a.version then (marks a t).isEmpty else
+  if !(s.people[s.owner]?.any fun p => Intent.has s s.owner p a.key) then marks a s == marks a t else
   let played := (playedFamily s t c).toList
   let recast := if c.kind == 3 && c.actor == s.owner && c.costs.length == 1 then c.costs.head? else none
   let settlement := fun (i : Nat) => t.deaths.any (fun d =>
@@ -140,12 +159,21 @@ def categoryMatches (a : Program) (s t : Frame) (c : Command) : Bool :=
       !(recast == some m.id && [3+4*s.owner,6+4*s.owner].contains m.src) then some (family m.id) else none
   ["基本","锦囊","装备"].all (fun f => ((marks a s ++ played ++ scrapped).contains f) == (marks a t).contains f)
 
+theorem suppressed_keeps_families {a s t c} (checked : categoryMatches a s t c)
+    (turn : s.turn = t.turn) (before : s.people[s.owner]?.map Person.general = some a.version)
+    (after : t.people[t.owner]?.map Person.general = some a.version)
+    (disabled : (s.people[s.owner]?.any fun p => Intent.has s s.owner p a.key) = false) :
+    marks a s = marks a t := by
+  simpa [categoryMatches,turn,before,after,disabled] using checked
+
 theorem played_spends_family {a s t c f} (checked : categoryMatches a s t c)
     (turn : s.turn = t.turn) (before : s.people[s.owner]?.map Person.general = some a.version)
     (after : t.people[t.owner]?.map Person.general = some a.version)
+    (enabled : (s.people[s.owner]?.any fun p => Intent.has s s.owner p a.key) = true)
     (recorded : playedFamily s t c = some f) (known : f ∈ ["基本","锦囊","装备"]) :
     fresh a t.flags f = false := by
-  simp only [categoryMatches,turn,before,after,bne_self_eq_false,Bool.or_self,if_false] at checked
+  simp only [categoryMatches,turn,before,after,bne_self_eq_false,Bool.or_self,if_false,enabled,
+    Bool.not_true, Bool.false_eq_true] at checked
   have h := List.all_eq_true.mp checked f known
   simp [recorded,marks,known] at h
   simpa [fresh] using h

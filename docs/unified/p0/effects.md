@@ -341,10 +341,10 @@
 | `inspection.观看` | name | 私看、选择实体牌 | 吕蒙·神·攻心 | — | [inspection.ts#L62](../../../engine/abilities/inspection.ts#L62) |
 | `inspection.攻心` | name | 次数与期限、选择角色 | 吕蒙·神·攻心 | — | [actions.ts#L69](../../../engine/abilities/actions.ts#L69) |
 | `inspection.涉猎` | name | 公开亮牌 | 吕蒙·神·涉猎 | — | [actions.ts#L69](../../../engine/abilities/actions.ts#L69) |
-| `judgment.answer` | stage | 多选项或代答、摸牌 | 陈群·法恩 | 2300002 | [judgments.ts#L136](../../../engine/atomic/judgments.ts#L136) |
-| `judgment.target` | stage | 选择角色、发起与结算判定 | 陈群·定品 | 2300001 | [judgments.ts#L126](../../../engine/atomic/judgments.ts#L126) |
-| `judgment.price` | stage | 选择实体牌、支付与复验 | 陈群·定品 | 2300001 | [judgments.ts#L54](../../../engine/atomic/judgments.ts#L54) |
-| `judgment.status` | stage | 时机订阅、持有者确认 | 陈群·法恩 | 2300002 | [judgments.ts#L97](../../../engine/atomic/judgments.ts#L97) |
+| `judgment.answer` | stage | 多选项或代答、摸牌 | 陈群·法恩 | 2300002 | [judgments.ts#L140](../../../engine/atomic/judgments.ts#L140) |
+| `judgment.target` | stage | 选择角色、发起与结算判定 | 陈群·定品 | 2300001 | [judgments.ts#L130](../../../engine/atomic/judgments.ts#L130) |
+| `judgment.price` | stage | 选择实体牌、支付与复验 | 陈群·定品 | 2300001 | [judgments.ts#L58](../../../engine/atomic/judgments.ts#L58) |
+| `judgment.status` | stage | 时机订阅、持有者确认 | 陈群·法恩 | 2300002 | [judgments.ts#L101](../../../engine/atomic/judgments.ts#L101) |
 | `legacy.纳牌` | name | 获得实体牌 | 孙策·制霸 | — | [actions.ts#L110](../../../engine/abilities/actions.ts#L110) |
 | `legacy.制霸` | name | 持有者确认、密选与拼点 | 孙策·制霸 | — | [actions.ts#L76](../../../engine/abilities/actions.ts#L76) |
 | `legacy.激将` | name | 次数与期限、持有者确认、摸牌 | 刘备·激将 / 刘禅·激将 | — | [actions.ts#L76](../../../engine/abilities/actions.ts#L76) |

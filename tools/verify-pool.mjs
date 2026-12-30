@@ -101,6 +101,77 @@ function rejectPrefix(history,index,key,edit,leanFailure,localFailure){
   stats.negativeChecks++;
 }
 
+// A play can be committed while the turn owner is still dying. The
+// category is spent before healing and survives into the play phase.
+function checkSelfRescue(history){
+  const i=62,s=history.moves[i-1].next,{action,next:t}=history.moves[i];
+  assert.deepEqual([s.demand,s.owner,s.patient,s.actor,s.people[s.actor].life],[4,2,2,2,1]);
+  assert.deepEqual([action.kind,action.costs,t.people[s.actor].life],[6,[69],0]);
+  const mark="msgs-3338-classic/sk-3339/基本";
+  assert(!s.flags.includes(mark)&&t.flags.includes(mark));
+  for(const [name,value] of [["missing",[]],["wrong",["msgs-3338-classic/sk-3339/装备"]]]){
+    rejectPrefix(history,i,"475-rescue-"+name,({next})=>next.flags=next.flags.flatMap(x=>x===mark?value:[x]),
+      /rejected after revision 62,/,/paid judgment/);
+  }
+}
+
+function checkVirtualRescue(history){
+  const i=33,s=history.moves[i-1].next,t=history.moves[i].next;
+  const m=s.series.menu,r=t.series.notice;
+  assert.deepEqual([s.owner,s.actor,m.stage,m.helper,m.selected],[2,2,"pay",2,[112,131,99]]);
+  assert.deepEqual([r.id,r.helper,r.patient,r.cards,r.face,r.branch],[m.id,2,1,[112,131,99,95],"桃","peach"]);
+  const mark="msgs-3338-classic/sk-3339/基本";
+  assert(!s.flags.includes(mark)&&t.flags.includes(mark));
+  for(const [name,edit] of [
+    ["mark",({next})=>next.flags=next.flags.filter(x=>x!==mark)],
+    ["face",({next})=>next.series.notice.face=""],
+    ["branch",({next})=>next.series.notice.branch="discard"],
+  ])rejectPrefix(history,i,"1339-"+name,edit,/rejected after revision 33,/,
+    name==="mark"?/paid judgment/:/sequence history/);
+}
+
+function checkSuppressedRescue(history,declined){
+  const i=declined?18:19,s=history.moves[i-1].next,{action,next:t}=history.moves[i];
+  assert.deepEqual([s.demand,s.owner,s.actor,s.patient,action.costs],[4,1,1,1,[72]]);
+  assert.deepEqual(s.pilot.silenced??[],declined?[]:[1]);
+  const prefix="msgs-3338-classic/sk-3339/",mark=prefix+"基本";
+  assert.deepEqual(s.flags,[prefix+"锦囊"]);
+  assert.deepEqual(t.flags,declined?[...s.flags,mark]:s.flags);
+  rejectPrefix(history,i,"1513-"+i,({next})=>next.flags=declined?s.flags:[...s.flags,mark],
+    new RegExp("rejected after revision "+i+","),/paid judgment/);
+}
+
+// Reissue the exact same public commands through the archived table.
+// A helper was already alive, but an old self-rescue did not count as
+// a play for the family listener. The remainder of the game can diverge.
+function checkArchivedRescue(history,scenario,seed,declined){
+  const end=seed===1339?33:declined?18:19;
+  const table=heroScenarioById(scenario.id.replace("pool-3-","pool-2-"));
+  let match=newMatch(table,seed);
+  const trace={initial:project(match.state),moves:[]};
+  assert.equal(trace.initial.evidenceVersion,1);
+  for(const {action} of history.moves.slice(0,end+1)){
+    const g=match.state,view=perspective(g,g.prompt.actor);
+    const choice=view.actions.find(a=>JSON.stringify(command(a))===JSON.stringify(action));
+    assert(choice,"Missing archived rescue command at "+g.revision);
+    match=submit(match,choice);
+    trace.moves.push({action,next:project(match.state)});
+  }
+  assert.deepEqual(restore(table,encode(match)).state,match.state);
+  const mark="msgs-3338-classic/sk-3339/基本",next=trace.moves[end].next;
+  assert.equal(next.flags.includes(mark),seed===1339);
+  const name="archive-rescue-"+seed+"-"+end;
+  const file=resolve(work,name+".ndjson");
+  writeFileSync(file,JSON.stringify(trace)+"\n");
+  const result=spawnSync(lean,["prefix",file],{encoding:"utf8"});
+  if(result.error)throw result.error;
+  assert.equal(result.status,0,result.stderr);
+  assert.equal(result.stdout.trim(),"Lean accepted 1 game prefix, "+(end+1)+" submitted moves.");
+  rejectPrefix(trace,end,name,({next})=>next.flags=seed===1339?next.flags.filter(x=>x!==mark):[...next.flags,mark],
+    new RegExp("rejected after revision "+end+","),/paid judgment/);
+  stats.archivedRescues=(stats.archivedRescues??0)+1;
+}
+
 // A fatal colour price can end the turn even when the payer only healed
 // another seat. Keep the vitals consistent when forging the missing heal.
 function checkLethalPrice(history){
@@ -413,7 +484,12 @@ function lossAfterPayment(index,card,due,draw,derived=false){
 // commands use the ordinary bot. No state or rule overrides are used.
 const transfers=[2762,3986,17464,2797,141];
 const ending=[561,1602,2797,3004,1536];
+const borrowed=[0,0,0,0,0,5,4,0,1,4,4,1,1,2,1,0];
 const focused=new Map([
+  [1339,{pool:[1536,3338,3807,351,2078],cold:[29,30,31,32,33,34],check:checkVirtualRescue,
+    choices:[0,0,0,0,0,2,0,5,0,7,0,10,0,12,...Array(13).fill(0),23,1,0,7,4,0,2]}],
+  [1513,{pool:[3521,351,3338,1016,2078],cold:[16,17,18,19,20],check:checkSuppressedRescue,
+    choices:[...borrowed,0,0,0,0],alternate:[...borrowed,1,1,0]}],
   [8347,{pool:[2153,3101,3004,2797,2468],cold:[133,134,135,136],check:checkNestedPayment}],
   [9171,{pool:transfers,cold:[109,110],check:h=>checkDepartures(h,9171,109,7,[],0)}],
   [9191,{pool:transfers,cold:[29,30],check:h=>checkDepartures(h,9191,29,24,[34],0)}],
@@ -548,7 +624,10 @@ function play(scenario,seed,varied=false,trace=false,cold=false,schedule){
       if(sweep)unlinkSync(file);
       if(successors)checkSuccessor(schedule.id,history,rejectPrefix);
       schedule?.check?.(history,!!schedule.declined);
+      if(schedule?.check===checkVirtualRescue||schedule?.check===checkSuppressedRescue)
+        checkArchivedRescue(history,scenario,seed,!!schedule.declined);
       if(seed===324 && scenario===full)checkClosingRestriction(history);
+      if(seed===475 && scenario===full)checkSelfRescue(history);
       if(seed===4413 && scenario===full)checkLethalPrice(history);
       if(matrixProof)checkActionSelection(history,seed);
       if(matrixProof)checkRetained(history,seed);
@@ -625,6 +704,8 @@ if(successors||sweep){
     const schedule=focused.get(seed);
     const table=schedule?unifiedIdentity(schedule.pool.map(id=>"msgs-"+id+"-classic")):full;
     play(table,seed,varied.includes(seed),proof,true,schedule);
+    if(schedule?.alternate)play(table,seed,false,proof,true,
+      {...schedule,declined:true,choices:schedule.alternate});
     if(schedule?.reply)play(table,seed,false,proof,true,
       {...schedule,declined:true,choices:{...schedule.choices,[schedule.reply]:1}});
   }

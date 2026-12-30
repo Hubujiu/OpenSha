@@ -48,7 +48,7 @@
     "skillsWithQueryReturns": 43,
     "skillsWithResolvedCallbacks": 4,
     "runtimeDispatchCases": 149,
-    "analyzedFunctions": 5117,
+    "analyzedFunctions": 5119,
     "analyzedRegions": 853,
     "unresolvedEffectDispatch": 0,
     "skillsWithoutStaticEffects": 33,
@@ -20325,7 +20325,7 @@
         },
         {
           "file": "engine/atomic/judgments.ts",
-          "line": 115,
+          "line": 119,
           "column": 22,
           "function": "answerStatus",
           "precision": "typed-effect",
@@ -20336,7 +20336,7 @@
         },
         {
           "file": "engine/atomic/judgments.ts",
-          "line": 84,
+          "line": 88,
           "column": 32,
           "function": "resolveTrial",
           "precision": "typed-effect",
@@ -24057,7 +24057,7 @@
         },
         {
           "file": "engine/atomic/judgments.ts",
-          "line": 112,
+          "line": 116,
           "column": 15,
           "function": "answerStatus",
           "precision": "typed-effect",
@@ -24068,7 +24068,7 @@
         },
         {
           "file": "engine/atomic/judgments.ts",
-          "line": 36,
+          "line": 40,
           "column": 47,
           "function": "recordFamily",
           "precision": "typed-effect",
@@ -24079,7 +24079,7 @@
         },
         {
           "file": "engine/atomic/judgments.ts",
-          "line": 63,
+          "line": 67,
           "column": 15,
           "function": "payForTrial",
           "precision": "typed-effect",
@@ -24090,7 +24090,7 @@
         },
         {
           "file": "engine/atomic/judgments.ts",
-          "line": 83,
+          "line": 87,
           "column": 17,
           "function": "resolveTrial",
           "precision": "typed-effect",
@@ -28232,7 +28232,7 @@
         },
         {
           "file": "engine/atomic/judgments.ts",
-          "line": 65,
+          "line": 69,
           "column": 20,
           "function": "payForTrial",
           "precision": "typed-effect",
@@ -28334,7 +28334,7 @@
       "declarations": [
         {
           "file": "engine/atomic/judgments.ts",
-          "line": 16
+          "line": 17
         }
       ],
       "shapes": [
@@ -28448,7 +28448,17 @@
       "producers": [
         {
           "file": "engine/atomic/judgments.ts",
-          "line": 126,
+          "line": 101,
+          "column": 22,
+          "function": "observeJudgment",
+          "precision": "typed-effect",
+          "shapeIndices": [
+            3
+          ]
+        },
+        {
+          "file": "engine/atomic/judgments.ts",
+          "line": 130,
           "column": 9,
           "function": "<callback>",
           "precision": "typed-effect",
@@ -28459,7 +28469,7 @@
         },
         {
           "file": "engine/atomic/judgments.ts",
-          "line": 136,
+          "line": 140,
           "column": 37,
           "function": "runJudgment",
           "precision": "typed-effect",
@@ -28470,7 +28480,7 @@
         },
         {
           "file": "engine/atomic/judgments.ts",
-          "line": 137,
+          "line": 141,
           "column": 26,
           "function": "runJudgment",
           "precision": "typed-effect",
@@ -28481,29 +28491,19 @@
         },
         {
           "file": "engine/atomic/judgments.ts",
-          "line": 54,
+          "line": 58,
           "column": 12,
           "function": "<callback>",
           "precision": "typed-effect",
           "shapeIndices": [
             2
           ]
-        },
-        {
-          "file": "engine/atomic/judgments.ts",
-          "line": 97,
-          "column": 22,
-          "function": "observeJudgment",
-          "precision": "typed-effect",
-          "shapeIndices": [
-            3
-          ]
         }
       ],
       "handlerCandidates": [
         {
           "file": "engine/atomic/judgment-check.ts",
-          "line": 62,
+          "line": 63,
           "function": "judgmentView",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -29967,7 +29967,7 @@
         },
         {
           "file": "engine/atomic/judgments.ts",
-          "line": 26,
+          "line": 28,
           "column": 19,
           "function": "announce",
           "precision": "typed-effect",
@@ -35072,7 +35072,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/judgment-check.ts",
-          "line": 43,
+          "line": 44,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -40496,7 +40496,7 @@
         },
         {
           "file": "engine/atomic/judgment-check.ts",
-          "line": 45,
+          "line": 46,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -52385,42 +52385,42 @@
         },
         {
           "file": "engine/atomic/judgments.ts",
-          "line": 119,
+          "line": 123,
           "function": "runJudgment"
         },
         {
           "file": "engine/atomic/judgments.ts",
-          "line": 28,
+          "line": 30,
           "function": "recordFamily"
         },
         {
           "file": "engine/atomic/judgments.ts",
-          "line": 38,
+          "line": 42,
           "function": "trialCosts"
         },
         {
           "file": "engine/atomic/judgments.ts",
-          "line": 43,
+          "line": 47,
           "function": "trialTargets"
         },
         {
           "file": "engine/atomic/judgments.ts",
-          "line": 50,
+          "line": 54,
           "function": "activateTrial"
         },
         {
           "file": "engine/atomic/judgments.ts",
-          "line": 58,
+          "line": 62,
           "function": "payForTrial"
         },
         {
           "file": "engine/atomic/judgments.ts",
-          "line": 69,
+          "line": 73,
           "function": "turnOnFailure"
         },
         {
           "file": "engine/atomic/judgments.ts",
-          "line": 73,
+          "line": 77,
           "function": "resolveTrial"
         }
       ],
@@ -52448,43 +52448,43 @@
           "origin": "content/skill-judgments.ts",
           "dispatcher": {
             "file": "engine/atomic/judgments.ts",
-            "line": 50,
+            "line": 54,
             "function": "activateTrial"
           },
           "continuations": [
             {
               "file": "engine/atomic/judgments.ts",
-              "line": 28,
+              "line": 30,
               "function": "recordFamily"
             },
             {
               "file": "engine/atomic/judgments.ts",
-              "line": 38,
+              "line": 42,
               "function": "trialCosts"
             },
             {
               "file": "engine/atomic/judgments.ts",
-              "line": 43,
+              "line": 47,
               "function": "trialTargets"
             },
             {
               "file": "engine/atomic/judgments.ts",
-              "line": 58,
+              "line": 62,
               "function": "payForTrial"
             },
             {
               "file": "engine/atomic/judgments.ts",
-              "line": 73,
+              "line": 77,
               "function": "resolveTrial"
             },
             {
               "file": "engine/atomic/judgments.ts",
-              "line": 69,
+              "line": 73,
               "function": "turnOnFailure"
             },
             {
               "file": "engine/atomic/judgments.ts",
-              "line": 119,
+              "line": 123,
               "function": "runJudgment"
             },
             {
@@ -52618,22 +52618,22 @@
         },
         {
           "file": "engine/atomic/judgments.ts",
-          "line": 100,
+          "line": 104,
           "function": "validTicket"
         },
         {
           "file": "engine/atomic/judgments.ts",
-          "line": 107,
+          "line": 111,
           "function": "answerStatus"
         },
         {
           "file": "engine/atomic/judgments.ts",
-          "line": 119,
+          "line": 123,
           "function": "runJudgment"
         },
         {
           "file": "engine/atomic/judgments.ts",
-          "line": 89,
+          "line": 93,
           "function": "observeJudgment"
         }
       ],
@@ -52653,23 +52653,23 @@
           "origin": "content/skill-judgments.ts",
           "dispatcher": {
             "file": "engine/atomic/judgments.ts",
-            "line": 89,
+            "line": 93,
             "function": "observeJudgment"
           },
           "continuations": [
             {
               "file": "engine/atomic/judgments.ts",
-              "line": 100,
+              "line": 104,
               "function": "validTicket"
             },
             {
               "file": "engine/atomic/judgments.ts",
-              "line": 107,
+              "line": 111,
               "function": "answerStatus"
             },
             {
               "file": "engine/atomic/judgments.ts",
-              "line": 119,
+              "line": 123,
               "function": "runJudgment"
             },
             {
@@ -91098,7 +91098,7 @@
       "sourceReferences": [
         {
           "file": "engine/atomic/judgment-check.ts",
-          "line": 90,
+          "line": 91,
           "function": "retrials",
           "form": "literal"
         },
@@ -91142,7 +91142,7 @@
       "entrypoints": [
         {
           "file": "engine/atomic/judgment-check.ts",
-          "line": 84,
+          "line": 85,
           "function": "retrials"
         },
         {
@@ -91247,28 +91247,28 @@
         },
         {
           "file": "engine/atomic/judgment-check.ts",
-          "line": 83,
+          "line": 84,
           "target": "engine/intent.ts",
           "function": "visible",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/judgment-check.ts",
-          "line": 88,
+          "line": 89,
           "target": "engine/atomic/queries.ts",
           "function": "retrial",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/judgment-check.ts",
-          "line": 88,
+          "line": 89,
           "target": "engine/intent.ts",
           "function": "frameSuit",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/judgment-check.ts",
-          "line": 91,
+          "line": 92,
           "target": "engine/intent.ts",
           "function": "frameSuit",
           "precision": "resolved-native-host-call"
@@ -94142,7 +94142,7 @@
       },
       {
         "file": "engine/atomic/judgments.ts",
-        "line": 22,
+        "line": 24,
         "context": "ready",
         "predicate": "has",
         "expression": "a.key"
@@ -94415,9 +94415,9 @@
     "engine/atomic/gifts.ts": "748aac058f9de2b0a67f5c0c4c184a97de94c1e4f0c6411d6bd42a6a3d1610af",
     "engine/atomic/history.ts": "3739db81684afd0bfa4afe6a2bd875bf1428430be4b2b3edeecbc0a4cc783d6e",
     "engine/atomic/intercepts.ts": "d8d5d8d3f059e6fc0e9681ae7ba8e9c6d52bb64bc55d6bb2365b2ae834fa9aad",
-    "engine/atomic/judgment-check.ts": "8e850188b3103ce201c49fe68f9040a52811b2b79a6d7d1a2128064035f25485",
+    "engine/atomic/judgment-check.ts": "f7a7d55ed3b65e3aee5632287ebbb03951a247a274be25e0d67a7df625d418fb",
     "engine/atomic/judgment-ledger.ts": "02c483a2a880a78a6f35ab6974726ef6ce8f3f3d05dc146ac4b83d14e53f54be",
-    "engine/atomic/judgments.ts": "b995d02f2a4b8a489f88d97adec4c348810a189a850a97f0f819809fa4e62761",
+    "engine/atomic/judgments.ts": "d8e51213a23bfe54e678264ff11d9de9867a7e2acb54428c5afb051ca757b9a8",
     "engine/atomic/lower.ts": "113b0bcdbf348080d956dc6161800353ce702d4407b9f6e501bcf5f08eb5daca",
     "engine/atomic/materials.ts": "8fee7697713eeb3e7b8b6ab44d89ba0b31c15da62067accda5bba0c10940a296",
     "engine/atomic/offer-check.ts": "b3ecb4f1eb9c303195609b72f5b8969cc02865036adb97d9215711a94c6413cd",

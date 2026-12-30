@@ -830,6 +830,8 @@ run_cmd do
 #print axioms OpenSha.Kernel.recipient_use
 #print axioms OpenSha.Kernel.returned_use
 #print axioms OpenSha.Judgment.rescue_family
+#print axioms OpenSha.Judgment.archived_self_rescue
+#print axioms OpenSha.Judgment.suppressed_keeps_families
 #print axioms OpenSha.Judgment.response_only
 #print axioms OpenSha.Judgment.played_spends_family
 #print axioms OpenSha.Challenge.reuse_second_charge
