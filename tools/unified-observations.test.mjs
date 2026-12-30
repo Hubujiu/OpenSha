@@ -20,6 +20,10 @@ test('evidence retains rejected inputs and catches substitutions at constant cou
       observations([requests[1],requests[0],requests[2]],[b,a,a]),
       observations(requests.slice(0,1),[a]),
     ]) assert.throws(()=>pinObservations('--check',path,r),/Differential inputs/);
+    assert.throws(()=>pinObservations('--check',path,observations(requests,[b,a,a])),/Review turn before/);
+    assert.throws(()=>pinObservations('--check',path,
+      observations(requests.with(2,{domain:'other',k:2}),[a,b,a])),/Review cell, other before/);
+    assert.throws(()=>pinObservations('--check',path,{...receipt,total:4}),/Review receipt metadata/);
     assert.throws(()=>observations([],[]),/Empty/);
     assert.throws(()=>observations(requests,[a,b]),/Incomplete/);
     assert.throws(()=>observations(requests,[a,b,{}]),/Unclassified/);
