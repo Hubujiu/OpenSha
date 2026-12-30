@@ -613,7 +613,7 @@ function play(scenario,seed,varied=false,trace=false,cold=false,schedule){
     stats.games++;stats.moves+=match.state.revision;
     if(trace){
       mkdirSync(work,{recursive:true});
-      const file=resolve(work,(schedule?.successors?"successor-"+schedule.id:
+      const file=resolve(work,(sweep?"sweep-"+process.pid+"-"+schedule.id:schedule?.successors?"successor-"+schedule.id:
         schedule?.select?"interaction-"+schedule.id:seed+(schedule?.declined?"-decline":""))+".ndjson");
       writeFileSync(file,JSON.stringify(history)+"\n");
       const result=spawnSync(lean,["verify",file],{encoding:"utf8"});
@@ -655,10 +655,17 @@ if(successors||sweep){
   });
   assert.equal(ids.length,new Set(ids).size,"Duplicate successor");
   const errors=[];
+  const epochs=new Map();
   for(const row of rows){
     if(ids.length&&!ids.includes(row.id))continue;
     try{
+      const before={...stats};
       play(unifiedIdentity(row.pool),row.seed,false,proof,true,row);
+      if(sweep&&!ids.length){
+        const total=epochs.get(row.epoch)??{games:0,moves:0,coldRestores:0,legalCommands:0,submitted:0,leanGames:0};
+        for(const name of Object.keys(total))total[name]+=stats[name]-before[name];
+        epochs.set(row.epoch,total);
+      }
     }catch(error){
       console.error("Successor "+row.id,error);
       errors.push(error);
@@ -672,6 +679,13 @@ if(successors||sweep){
   if(sweep&&!ids.length){
     assert.equal(seen.size,poolKeys.length);
     assert.equal(pairs.size,poolKeys.length*(poolKeys.length-1)/2);
+    assert.equal(epochs.size,4);
+    for(const [epoch,total] of epochs){
+      assert.equal(total.games,rows.filter(r=>r.epoch===epoch).length);
+      assert.equal(total.legalCommands,total.submitted);
+      if(proof)assert.equal(total.leanGames,total.games);
+      console.log("SWEEP_EPOCH "+JSON.stringify({epoch,...total}));
+    }
   }
 }else if(interactions){
   const all=interactionCases(poolKeys);

@@ -16,15 +16,20 @@ export async function captureGames(verifyGame){
   const {contestFrame}=await import("../../engine/contest/check.ts");
   const {trialFrame}=await import("../../engine/abilities/certify.ts");
   const {checkState}=await import("../../engine/invariants.ts");
+  const proof=verifyGame?await import("../hero-execution/index.mjs"):undefined;
+  const execution=proof?.executionCoverage();
   const map=verifyGame?await (await import("../capability-map/build.mjs")).buildMap():undefined;
   const identify=map&&shapeReader(map.effects);
   const seen=new Set(),capture=recorder(host,effectContract,identify),games=[];
-  function play({scenario,seed,keys,choose=chooseBotAction}){
+  function play({scenario,seed,keys,choose=chooseBotAction},supplement){
     const domain=keys?"identity":scenario.training?"laboratory":"contest";
-    const game=games.length;
+    const game=supplement??games.length;
+    const session=supplement===undefined?capture.session():undefined;
+    const run=session?.run??(fn=>fn());
+    if(keys)execution?.start({scenario,seed,keys});
     const formation=scenario.training&&{captain:scenario.training.captain,seats:scenario.seats.map(s=>s.general.name)};
     const first=capture.report().paths.length;
-    let match=capture.play(()=>newMatch(scenario,seed));
+    let match=run(()=>newMatch(scenario,seed));
     const start=match.state;
     checkState(start);
     // Same wire records as verify-pool, verify-trials and verify-contests.
@@ -38,12 +43,17 @@ export async function captureGames(verifyGame){
       assert(g.revision<3000,"Unterminated game "+game+" seed "+seed);
       const view=perspective(g,g.prompt.actor),action=choose(view);
       assert(view.actions.includes(action),"Decision outside the live menu in game "+game+" at "+g.revision);
-      try{match=capture.play(()=>submit(match,action))}
+      try{match=run(()=>submit(match,action))}
       catch(error){throw Error(JSON.stringify({game,seed,scenario:scenario.id,formation,revision:g.revision,action,tag:g.prompt.kind}),{cause:error})}
       const next=match.state;
       checkState(next);
       if(history){
-        if(keys)history.moves.push({action:command(action),next:project(next)});
+        if(keys){
+          const row={action:command(action),next:project(next)};
+          execution.step({before:g,after:next,view,action,prior:history.moves.at(-1)?.next??history.initial,
+            next:row.next,cmd:row.action});
+          history.moves.push(row);
+        }
         else history.steps.push({actor:action.actor,stamp:action.at,moves:next.transfers,
           next:scenario.training?trialFrame(next):contestFrame(next)});
       }
@@ -52,6 +62,7 @@ export async function captureGames(verifyGame){
         const text=encode(match),copy=restore(keys?heroScenarioById(scenario.id):scenario,text);
         assert.deepEqual(copy.state,next);
         assert.equal(encode(copy),text);
+        session?.restore(copy);
         cold=next.revision;
         match=copy;
       }
@@ -62,9 +73,15 @@ export async function captureGames(verifyGame){
       assert.deepEqual(new Set(versions),new Set(keys),"The chosen versions changed");
       for(const k of versions)seen.add(k);
     }
-    games.push({game,domain,scenario:scenario.id,formation,seed,versions,first,paths:capture.report().paths.length-first,
-      moves:match.state.revision,cold});
+    if(session){
+      const continuity=session.finish();
+      assert.equal(continuity.commands,match.state.revision);
+      assert(continuity.restores===1&&continuity.restoredJobs>0);
+      games.push({game,domain,scenario:scenario.id,formation,seed,versions,first,
+        paths:capture.report().paths.length-first,moves:match.state.revision,cold,continuity});
+    }
     if(verifyGame)verifyGame(seed,history,domain,game);
+    if(keys)execution?.finish(match.state,cold);
   }
   for(let i=0;i<poolKeys.length;i+=5){
     const keys=Array.from({length:5},(_,slot)=>poolKeys[(i+slot)%poolKeys.length]);
@@ -74,5 +91,9 @@ export async function captureGames(verifyGame){
   for(const fixture of otherFixtures())play(fixture);
   const distinct=new Set(games.map(g=>JSON.stringify([g.domain,g.scenario,g.seed,g.formation])));
   assert.equal(distinct.size,games.length,"Duplicate Effect fixture");
-  return {...capture.report(),games,versions:seen.size,host,contractFor:effectContract,map,identify};
+  // Extra holder witnesses do not change the shared Effect/TLC sample.
+  let extra=games.length;
+  if(proof)for(const fixture of proof.supplements())play(fixture,extra++);
+  return {...capture.report(),games,versions:seen.size,host,contractFor:effectContract,map,identify,
+    execution:execution?.report()};
 }

@@ -50,12 +50,20 @@ const focus=new Map([
 ]);
 
 export function successorCases(keys,coveringBlocks,sweep){
+  assert(keys.length>=5&&new Set(keys).size===keys.length,"Duplicate or missing pool version");
   const rows=[];
   let id=0;
   for(let epoch=0;epoch<4;epoch++){
     const order=shuffle(keys,dice(99187+epoch*2029));
     const blocks=coveringBlocks(keys.length,dice(9889+epoch*1543));
+    const pairs=new Set(),frequency=keys.map(()=>0);
     for(const block of blocks){
+      assert(block.length===5&&new Set(block).size===5&&
+        block.every(i=>Number.isInteger(i)&&i>=0&&i<keys.length),"Invalid five-seat block");
+      for(const i of block){
+        frequency[i]++;
+        for(const j of block)if(j>i)pairs.add(i*keys.length+j);
+      }
       const index=id++,mode=(index%keys.length+epoch)%4,seed=38001+index;
       const item=focus.get(index);
       if(!sweep&&!item)continue;
@@ -75,8 +83,11 @@ export function successorCases(keys,coveringBlocks,sweep){
       // These ballots settle before an unrelated new play menu. Cold
       // restore the new phase too, and branch at the original decision.
       const prefixes=index===858||index===1214?[at]:cold;
-      rows.push({id:index,seed,pool:block.map(k=>order[k]),select:choose,cold,prefixes,successors:true,last});
+      rows.push({id:index,epoch,seed,pool:block.map(k=>order[k]),select:choose,cold,prefixes,successors:true,last});
     }
+    // An earlier complete rotation must never mask a later short one.
+    assert.equal(pairs.size,keys.length*(keys.length-1)/2,"Missing pairs in epoch "+epoch);
+    assert.equal(new Set(frequency).size,1,"Unbalanced seats in epoch "+epoch);
   }
   if(!sweep)assert.equal(rows.length,focus.size);
   return rows;

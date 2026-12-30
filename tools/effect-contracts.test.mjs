@@ -64,6 +64,27 @@ test("authority is stable across suspension, even when a recipient has died or a
   check(g,{kind:"stars",actor:0,remaining:[1],top:[2],bottom:[1]},/Repeated/);
 });
 
+test("draw receipts name a compatible instruction and its declared quantity",()=>{
+  const g=table(),lab=table("training");
+  // Per-seat set, divisor, closing offer, no-damage reward.
+  for(const credit of [["distribution",800001],["distribution",800003],["distribution",900006],["delay",2400002]]){
+    const valid=atom.draw(0,1,credit);
+    check(g,valid);
+    check(lab,valid,/draw receipt/);
+    check(g,{...valid,count:2},/draw receipt/);
+    check(g,{...valid,count:0},/draw receipt/);
+  }
+  // Lost health is bound by the paid judgment ledger at execution.
+  check(g,atom.draw(1,2,["judgment",2300001]));
+  check(g,atom.draw(1,0,["judgment",2300001]),/draw receipt/);
+  check(lab,atom.draw(1,1,["judgment",2300001]),/draw receipt/);
+  for(const credit of [["distribution",0],["distribution",9],["distribution",800002],
+    ["distribution",800005],["distribution",900002],["distribution",2400002],
+    ["delay",2400001],["judgment",2300002]]){
+    check(g,atom.draw(1,1,credit),/draw receipt/);
+  }
+});
+
 test("nested effects, hit evidence, counter chains and rule keys cannot smuggle foreign addresses",()=>{
   const g=table();
   const pay={kind:"payment",actor:0,title:"cost",equipment:false,cards:[],count:1,after:[atom.draw(2,1)]};

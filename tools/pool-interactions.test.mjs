@@ -3,10 +3,27 @@ import {createHash} from "node:crypto";
 import {test} from "node:test";
 import {poolKeys} from "../content/identity-pool.ts";
 import {interactionCases} from "./pool-interactions.mjs";
+import {successorCases} from "./pool-successors.mjs";
 
 const key=page=>"msgs-"+page+"-classic";
 const fingerprint=x=>createHash("sha256").update(JSON.stringify(x)).digest("hex");
 const plan=cases=>cases.map(({id,seed,pool})=>[id,seed,pool]);
+
+test("each successor rotation independently covers all pairs at equal frequency",()=>{
+  const six=poolKeys.slice(0,6);
+  const rows=six.map((_,i)=>six.flatMap((_,j)=>i===j?[]:[j]));
+  assert.deepEqual(successorCases(six,()=>rows,true).map(x=>x.epoch),
+    [0,1,2,3].flatMap(i=>rows.map(()=>i)));
+  for(const [wrong,message] of [
+    [[rows[0]],/Missing pairs in epoch 2/],
+    [[...rows,rows[0]],/Unbalanced seats in epoch 2/],
+    [[...rows,[0,1,2,3,3]],/Invalid five-seat/],
+    [[...rows,[0,1,2,3,6]],/Invalid five-seat/],
+  ]){
+    let epoch=0;
+    assert.throws(()=>successorCases(six,()=>epoch++===2?wrong:rows,true),message);
+  }
+});
 
 test("the original 400 tables cover 79 versions and 1,933 distinct pairs",()=>{
   const cases=interactionCases(poolKeys);

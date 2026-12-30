@@ -149,5 +149,100 @@ test("a long command splits into checkpoints and still drains its final two pend
   assert.equal(b.steps.length,2);
   assert.equal(b.pending.length,2);
   assert.deepEqual(a.steps.at(-1).expected.pending,[1,2]);
+  assert.deepEqual(b.initial,[1,2]);
   assert.deepEqual(b.steps.at(-1).expected.pending,[]);
+});
+
+// Mirror game.fork's new array with shared immutable jobs. An empty
+// decision still advances the revision even though it emits no trace row.
+function fork(state){
+  return {...state,stack:[...state.stack],revision:state.revision+1};
+}
+function suspended(...jobs){
+  const capture=recorder(host,effectContract),session=capture.session();
+  const state={...table(),result:null,revision:0};
+  session.run(()=>{
+    host.port.enqueueEffects(state,...jobs);
+    return {state};
+  });
+  return {session,state,paths:capture.report().paths};
+}
+
+test("tickets bridge a silent decision, a restored interruption and a reissued job",()=>{
+  const {session,state,paths}=suspended(draw(),draw());
+  const paused=session.run(()=>({state:fork(state)}));
+  assert.throws(()=>session.finish(),/Undrained match stack/);
+  const copy=structuredClone(paused);
+  session.restore(copy);
+  const next=fork(copy.state);
+  session.run(()=>{
+    const child=host.port.popEffect(next);
+    host.port.enqueueEffects(next,child);
+    return {state:next};
+  });
+  const end=fork(next);
+  session.run(()=>{
+    host.port.popEffect(end);
+    host.port.popEffect(end);
+    return {state:end};
+  });
+  assert.deepEqual(paths.map(p=>[p.revision,p.initial]),[[0,[]],[2,[1,2]],[3,[1,3]]]);
+  assert.deepEqual(paths.flatMap(p=>p.steps.flatMap(s=>s.expected.delivered)),[2,3,1]);
+  assert.deepEqual(session.finish(),{commands:3,noEdits:1,carried:6,restores:1,restoredJobs:2});
+  paths.at(-1).pending.reverse();
+  assert.throws(()=>session.finish(),/Wrong checkpoint labels/);
+  paths.at(-1).initial.reverse();
+  assert.throws(()=>session.finish(),/Gap in the stack trace/);
+});
+
+test("a new segment cannot hide edits before the port, on a quiet command or on another board",()=>{
+  const {session,state}=suspended(draw(),draw());
+  const step=mutate=>session.run(()=>{
+    const next=fork(state);
+    mutate(next);
+    return {state:next};
+  });
+  assert.throws(()=>step(g=>{g.stack.push(draw());host.port.popEffect(g)}),/before first edit/);
+  assert.throws(()=>step(g=>{host.port.peekEffect(g);g.stack.reverse();host.port.popEffect(g)}),/before first edit/);
+  assert.throws(()=>step(g=>g.stack.pop()),/without an edit/);
+  assert.throws(()=>step(g=>{g.stack[0]=draw()}),/without an edit/);
+  assert.throws(()=>step(g=>{host.port.peekEffect(g);g.stack.pop()}),/without an edit/);
+  assert.throws(()=>step(g=>host.port.popEffect({...g,stack:g.stack.slice()})),/different board/);
+  assert.throws(()=>step(g=>{host.port.popEffect(g);g.stack.pop()}),/after last observed edit/);
+  assert.throws(()=>session.run(()=>({state:{...state,revision:1}})),/reused the previous stack/);
+});
+
+test("a previous snapshot must survive both successful and rejected calls",()=>{
+  const changed=suspended(draw());
+  assert.throws(()=>changed.session.run(()=>{
+    const next=fork(changed.state);
+    next.stack[0].count++;
+    try{host.port.popEffect(next)}finally{changed.state.stack[0].count--}
+    return {state:next};
+  }),/Previous stack payload changed/);
+  const {session,state}=suspended({...draw(),statusDraw:{owner:1,seq:3}});
+  assert.throws(()=>session.run(()=>{
+    const next=fork(state);
+    host.port.popEffect(next).statusDraw.seq++;
+    return {state:next};
+  }),/Previous stack payload changed/);
+  const other=suspended(draw(),draw());
+  assert.throws(()=>other.session.run(()=>{
+    other.state.stack.reverse();
+    throw Error("Rejected");
+  }),/Previous stack order changed/);
+  const injected=suspended(draw());
+  injected.state.stack.push(draw());
+  assert.throws(()=>injected.session.run(()=>({state:fork(injected.state)})),/Previous stack order changed/);
+});
+
+test("restoration requires a fresh stack at the same revision with every original occurrence",()=>{
+  const {session,state}=suspended(draw(),draw());
+  assert.throws(()=>session.restore({state}),/cold stack/);
+  assert.throws(()=>session.restore({state:fork(state)}),/Wrong restored revision/);
+  const copy=structuredClone({state});
+  copy.state.stack[1].count++;
+  assert.throws(()=>session.restore(copy),/Wrong restored stack/);
+  copy.state.stack[1]=copy.state.stack[0];
+  assert.throws(()=>session.restore(copy),/Shared pending job identity/);
 });

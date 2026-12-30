@@ -252,7 +252,10 @@ and ordered filtering. Occurrence IDs distinguish equal payloads.
 There are 178 segments with 3,513 steps, hence 3,691 distinct replay positions
 including the initial checkpoints. Progress does not depend on matching an
 observation. At every step TLC checks the exact pending stack and delivery,
-rejects a malformed edit and rejects a mutated output. Removing admission,
+rejects a malformed edit of the same kind and rejects a mutated output.
+The common record encoding must leave unused arguments at their defaults.
+TLC also tries each unused argument separately, including a positive job
+ticket on a pop and a nonzero offset on a push. Removing admission,
 insertion depth, survivor order or removal after a pop must yield the
 designated counterexample. CI checks the SHA-256 of the same
 `.nsh/ci/reports/unified/tlc/runtime-effects.json` that the Lean differential

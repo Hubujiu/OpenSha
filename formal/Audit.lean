@@ -837,6 +837,7 @@ run_cmd do
 #print axioms OpenSha.Challenge.reuse_second_charge
 #print axioms OpenSha.Challenge.held_placement
 #print axioms OpenSha.Distribution.held_rank_exact
+#print axioms OpenSha.Distribution.pending_credit
 #print axioms OpenSha.Kernel.costs_iff
 #print axioms OpenSha.Reaction.selected_use
 #print axioms OpenSha.Reaction.settling_preserves

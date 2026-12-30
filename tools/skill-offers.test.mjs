@@ -101,6 +101,18 @@ test("an interrupted distribution authenticates the remaining order and excludes
   const resume={...t,transfers:t.transfers.slice(first.stop),pilot:{...t.pilot,
     visits:[{...second,start:second.start-first.stop,stop:second.stop-first.stop}]}};
   assert(distribution(pause,resume,c));
+  // At zero supply a forged quantity has exactly the same movement
+  // trace. Validate even a self-consistent incoming ticket and receipt.
+  const dry={...pause,draw:[],discard:[]};
+  const empty={...resume,transfers:[],pilot:{...resume.pilot,visits:[{...second,start:0,stop:0}]}};
+  assert(distribution(dry,empty,c));
+  for(const change of [{id:9},{id:900002},{count:2},{seat:s.people.length},{seat:String(second.seat)}]){
+    const x=structuredClone(dry),y=structuredClone(empty);
+    Object.assign(x.pilot.queuedDraws[0],change);
+    if(change.id!==undefined)y.pilot.visits[0].id=change.id;
+    if(change.seat!==undefined)y.pilot.visits[0].seat=change.seat;
+    assert(!distribution(x,y,c));
+  }
   pending[0].seat=first.seat;
   assert(!distribution(s,pause,c));assert(!distribution(pause,resume,c));
 });

@@ -1,3 +1,4 @@
+import {distributionCredit} from "./effect-contracts.ts";
 import type {Frame,Command} from "../kernel.ts";
 import type {Game} from "../model.ts";
 import {offerById} from "../skill-dsl/offer-book.ts";
@@ -43,6 +44,7 @@ export function distribution(s:Frame,t:Frame,c:Command){
   if(!tasks.length)return !visits.length&&!pending.length;
   if((opened.length&&!visits.length)||visits.length+pending.length!==tasks.length||
     pending.length&&(!t.prompt||t.turn!==s.turn||t.depth<pending.length))return false;
+  if(tasks.some(x=>!Number.isSafeInteger(x.seat)||!s.people[x.seat]||!distributionCredit(x.id,x.count)))return false;
   let cursor=0,left=s.draw.length+s.discard.length;
   const inPile=(n:number)=>Number(n===0||n===1);
   for(const [i,row] of visits.entries()){

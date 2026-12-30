@@ -2,6 +2,16 @@ import OpenSha.SetReplay
 
 namespace OpenSha.Distribution
 
+-- A resumed queue must name the instruction that issued each receipt,
+-- even when no cards remain and its transfer span is empty.
+def credit (s : Frame) (x : DrawTask) :=
+  x.seat < s.people.length && x.count > 0 && (
+    SelectionSet.actions.any (fun a => a.id == x.id && a.effect == "draw" && a.amount == x.count) ||
+    SelectionSet.ranks.any (fun a => a.id == x.id && a.draws == x.count) ||
+    Offer.book.any (fun a => a.id == x.id && a.timing == "ownerEnd" &&
+      a.clauses.any fun row => row.ops.any fun op =>
+        op.name == "draw" && op.arg == "each" && op.amount == x.count))
+
 def issue (s : Frame) (c : Command) : List DrawTask := Id.run do
   if c.kind != 0 then return []
   if let some w := s.pilot.offer? then
@@ -83,8 +93,15 @@ def check (s t : Frame) (c : Command) :=
   (held.isNone || (opened.isEmpty && vs.isEmpty)) &&
     resumeRank s c opened prior held vs &&
   (opened.isEmpty || vs.head?.any (fun v => v.start == 0)) &&
-    (pending.isEmpty || t.prompt != 0 && t.turn == s.turn && pending.length <= t.depth) &&
+    ((pending.isEmpty || t.prompt != 0 && t.turn == s.turn && pending.length <= t.depth) &&
+      tasks.all (credit s)) &&
     walk t (s.draw.length+s.discard.length) 0 tasks pending vs
+
+theorem pending_credit {s t c x} (ok : check s t c)
+    (mem : x ∈ t.pilot.queuedDraws?.getD []) : credit s x := by
+  simp only [check, Bool.and_eq_true] at ok
+  rw [ordered_suffix ok.2] at mem
+  exact List.all_eq_true.mp ok.1.2.2 x (List.mem_of_mem_drop mem)
 
 theorem held_rank_exact {s t c task} (ok : check s t c)
     (held : SelectionSet.heldRankDraw s t c = some task) :

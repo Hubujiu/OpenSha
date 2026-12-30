@@ -28,6 +28,7 @@ const cliTests=["identity-intake","replay-summary","voice-sheet","device-report"
   "tools/hero-production-handoff/index.test.mjs",
   "tools/hero-production-handoff/discover.test.mjs",
   "tools/tlc-results.test.mjs","tools/effect-runtime.test.mjs",
+  "tools/hero-execution/execution.test.mjs","tools/hero-execution/specialist.test.mjs",
   "tools/effect-schema.test.mjs","tools/effect-contracts.test.mjs","tools/effect-stack.test.mjs",
   "tools/skill-dsl.test.mjs","tools/skill-templates.test.mjs","tools/skill-quantities.test.mjs",
   "tools/skill-missions.test.mjs","tools/skill-opening.test.mjs","tools/mission-answers.test.mjs",
@@ -49,7 +50,8 @@ const artTests=["tools/art/margins/index.test.mjs","tools/art/atlas/index.test.m
 for(const file of cliTests)assert.deepEqual(plan([file]),["code"]);
 for(const file of artTests)assert.deepEqual(plan([file]),["art"]);
 assert.ok(plan(["engine/game.ts"]).includes("proof"));
-for(const file of ["effect-runtime/record","effect-runtime/coverage","strain","effect-settlement-runtime","quantity-runtime","mission-answers","compile-training","compile-roster","compile-skills","skill-materials/programs","identity-intake/index",
+for(const file of ["hero-execution/index","hero-execution/permissions","hero-execution/specialist","hero-execution/receipts",
+  "effect-runtime/record","effect-runtime/coverage","strain","effect-settlement-runtime","quantity-runtime","mission-answers","compile-training","compile-roster","compile-skills","skill-materials/programs","identity-intake/index",
   "identity-intake/compile","identity-intake/stage","identity-intake/play","identity-intake/product","pool-successors",
   "identity-intake/screen","identity-intake/options","identity-intake/bundle","identity-intake/admission","identity-intake/witnesses"])
   assert.deepEqual(plan(["tools/"+file+".mjs"]),["proof","code"]);
@@ -273,6 +275,17 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     assert(effects.mismatches===0&&effects.versions===79&&effects.games===effects.restores&&effects.runtime.edits>=120000);
     assert(effects.coverage.kinds===149&&effects.coverage.shapes===312&&effects.coverage.probeShapes===312);
     assert(effects.coverage.live+effects.coverage.terminal===effects.runtime.counts.pop);
+    assert.equal(effects.continuity.commands,effects.moves);
+    assert.equal(effects.continuity.restores,effects.restores);
+    assert(effects.continuity.noEdits>0&&effects.continuity.restoredJobs>=effects.restores);
+    const live=effects.execution;
+    assert.equal(live.versions,79);
+    assert.equal(live.slots,133);
+    assert.equal(live.programs,139);
+    assert.equal(live.families,29);
+    assert.equal(live.specialist,107);
+    assert.equal(live.permissions,32);
+    assert(live.games>=27&&live.games===live.restores&&live.moves>=5000&&live.observations>=600);
     assert.match(effects.sample.sha256,/^[a-f0-9]{64}$/);
     run(node,["tools/verify-unified-tla.mjs",effects.sample.sha256],"unified-scheduler");
     run(node,["--test","tools/identity-intake/admission.test.mjs"],"identity-admission");

@@ -5,6 +5,7 @@ export function browse(){
   const nav=$('nav'),list=$('#list'),panel=$('article'),search=$('input'),filter=$('select');
   const skills=new Map(m.skills.map(s=>[s.key,s]));
   const versions=new Map(m.programs.versionCases.map(v=>[v.id,v]));
+  const witnesses=new Map(m.execution?.programs.map(p=>[p.id,p])??[]);
   const statuses={different:'存在差异',unresolved:'待核实',bounded:'有界核对',narrower:'范围较窄',wider:'范围较宽'};
   const grades={candidate:'局部示例',lowering:'仅转换路径',gap:'缺见证'};
   const route={command:'命令工厂','host-queue':'续体工厂',native:'直接构造'};
@@ -33,14 +34,16 @@ export function browse(){
     const s=skills.get(p.key);
     const label=p.product?'产品初始':p.initial?'实验台初始':p.derivedMaterial?'产品衍生':'实验台追加';
     const names=p.ruleIds.map(n=>s.executableRules.find(r=>r.id===n));
+    const hits=p.product?p.ruleIds.map(id=>witnesses.get(id)).filter(Boolean):[];
     const cases=p.ruleIds.map(id=>versions.get(id)).filter(v=>v?.key===p.key);
     add('skill',p.id,name(p),label+' · '+p.timing,p,
       [p.key,p.version,p.meaning,p.product?.qualifiedKey,...p.context,...p.ruleIds,
+        ...hits.flatMap(w=>[w.first.kind,m.execution.fixtures[w.first.game].seed,m.execution.fixtures[w.first.game].scenario]),
         ...cases.flatMap(v=>[v.scope,v.earlier,v.current]),
         ...names.flatMap(r=>[...r.operations,...r.capabilities,...r.context,...r.backend]),...s.variants?.map(v=>v.kind+'.'+v.value)??[]],
       [p.product&&'产品初始',p.training&&'实验台初始',!p.initial&&'追加技能',s.inline&&'无直接构造',
         p.product&&p.product.assessment!=='bounded'&&'差异或待核',s.staticLinks.some(l=>l.reason)&&'归属例外',
-        cases.length&&'新旧版本对照']);
+        cases.length&&'新旧版本对照',hits.length&&'已有实效记录']);
   }
   for(const e of m.effects){
     const c=e.contract,issuer=authority[c.authority];
@@ -149,6 +152,14 @@ export function browse(){
       const box=line('');
       el('strong',id+' · '+r.point,box);
       el('small',site(r.dispatcher),box);
+      const hit=p.product&&witnesses.get(id);
+      if(hit){
+        const {game,owner,actor,kind,revision}=hit.first,fixture=m.execution.fixtures[game];
+        el('p','实效记录 '+hit.count+' 次 · 首次见于技能核对第 '+(game+1)+' 局 · '+kind,box);
+        el('small',fixture.scenario+' · 种子 '+fixture.seed+' · 提交前修订 '+revision+
+          ' · 持有席 '+(owner+1)+' · 操作席 '+(actor+1),box);
+        raw({program:id,version:hit.versionKey,first:hit.first,fixture},'查看实效和对局记录',box);
+      }
       chips('operation',r.capabilities,box,'登记操作');
       chips('effect',r.backend,box,'操作可能使用的后端');
       const v=versions.get(id);

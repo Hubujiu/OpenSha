@@ -7,8 +7,8 @@ import type {Key} from "../ruleset/language.ts";
 import type {AtomicStep} from "./commands.ts";
 import {checkPrice,deliverOwned} from "./materials.ts";
 import {permitted} from "./access.ts";
-import {settleJudgmentDraw,grantStatusDraw} from "./judgment-ledger.ts";
-import {settleMiss} from "./delay-ledger.ts";
+import {judgmentCredit,settleJudgmentDraw,grantStatusDraw,statusCredit} from "./judgment-ledger.ts";
+import {missCredit,settleMiss} from "./delay-ledger.ts";
 import {preventedByRange} from "../abilities/authority.ts";
 import {beforeDamageTraits,giftTraits} from "../traits.ts";
 import {discard,processCard,receive,table,trash} from "../movement.ts";
@@ -109,6 +109,9 @@ export function replaceProcessing(g:Game,actor:Seat,old:CardId,card:CardId,obtai
 export function applyDraw(g:Game,e:Step<"draw">){
   requireImmediate(g,"draw",e);
   const start=g.transfers.length;
+  if(e.delayDraw!==undefined)missCredit(g,e.delayDraw,e.actor,start);
+  if(e.judgmentDraw!==undefined)judgmentCredit(g,e.judgmentDraw,e.actor,e.count);
+  if(e.statusDraw)statusCredit(g,e.statusDraw.owner,e.statusDraw.seq,e.actor,e.count);
   if(permitted(g,"recipient",e.actor))draw(g,g.players[e.actor],e.count);
   // Receipts must also close on an empty deck or an expired recipient.
   if(e.distribution!==undefined)

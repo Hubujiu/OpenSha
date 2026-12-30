@@ -21,13 +21,25 @@ Members(xs) == {xs[i] : i \in 1..Len(xs)}
 Distinct(xs) == Cardinality(Members(xs)) = Len(xs)
 GuardsOn == [admit |-> TRUE, depth |-> TRUE, order |-> TRUE, remove |-> TRUE]
 
-Fits(p,e) ==
+\* The typed operations share one record in the JSON trace. A spare slot
+\* must have its unique empty representation. Otherwise a job attached to
+\* a pop (or a mask attached to an insert) would be silently discarded.
+Canonical(e) ==
+    /\ DOMAIN e = {"op", "index", "jobs", "keep"}
     /\ e.index \in Nat
+    /\ e.jobs \in Seq(Nat)
+    /\ e.keep \in Seq(BOOLEAN)
+    /\ (e.op \notin {"insert","replace","erase"} => e.index = 0)
+    /\ (e.op \notin {"push","insert","replace"} => e.jobs = <<>>)
+    /\ (e.op # "retain" => e.keep = <<>>)
+
+Fits(p,e) ==
+    /\ Canonical(e)
     /\ CASE e.op = "push" -> TRUE
          [] e.op = "insert" -> e.index <= Len(p)
          [] e.op = "replace" -> Len(e.jobs) = 1 /\ e.index < Len(p)
-         [] e.op = "erase" -> Len(e.jobs) = 0 /\ e.index < Len(p)
-         [] e.op = "retain" -> Len(e.keep) = Len(p) /\ e.keep \in Seq(BOOLEAN)
+         [] e.op = "erase" -> e.index < Len(p)
+         [] e.op = "retain" -> Len(e.keep) = Len(p)
          [] e.op = "pop" -> Len(p) > 0
          [] OTHER -> FALSE
 

@@ -44,10 +44,14 @@ export function trackDamage(g:Game,source:number|null,amount:number){
   const r=g.delayAttack;
   if(r?.launched&&r.owner===source&&r.turn===g.turn.number)g.delayAttack={...r,hits:r.hits+amount};
 }
-export function settleMiss(g:Game,program:number,actor:number,count:number,start:number){
+export function missCredit(g:Game,program:number,actor:number,start:number){
   const r=g.delayResult;
   if(!r||r.attack.program!==program||r.attack.owner!==actor||r.expired||r.attack.hits!==0||r.start!==start)
     throw Error("Detached no-damage reward");
+  return r;
+}
+export function settleMiss(g:Game,program:number,actor:number,count:number,start:number){
+  const r=missCredit(g,program,actor,start);
   const draw=g.transfers.slice(start).filter(m=>m.src===0&&m.dst===3+4*actor).length;
   if(draw>count)throw Error("Excess no-damage reward");
   g.delayResult={...r,stop:g.transfers.length,draw};

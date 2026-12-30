@@ -1,4 +1,4 @@
-import {remainingTickets} from "../skill-dsl/judgment-book.ts";
+import {orientationEvent,orientationFor,remainingTickets,statusGrant,statusMark} from "../skill-dsl/judgment-book.ts";
 import type {Game,Judge} from "../model.ts";
 import {deck,hand} from "../movement.ts";
 import type {Orientation,PaidJudgment} from "../skill-dsl/judgments.ts";
@@ -47,9 +47,13 @@ export function finishJudgment(g:Game,a:PaidJudgment,owner:number,target:number,
   }
   delete g.pendingJudgment;
 }
-export function settleJudgmentDraw(g:Game,program:number,target:number,wanted:number,start:number){
+export function judgmentCredit(g:Game,program:number,target:number,wanted:number){
   const p=g.judgmentReward;
   if(!p||p.program!==program||p.target!==target||p.wanted!==wanted)throw Error("Invalid judgment reward");
+  return p;
+}
+export function settleJudgmentDraw(g:Game,program:number,target:number,wanted:number,start:number){
+  const p=judgmentCredit(g,program,target,wanted);
   const draw=g.transfers.slice(start).filter(m=>m.src===deck&&m.dst===hand(target)).length;
   record(g,{program,owner:p.owner,target,paid:p.paid,card:p.card,kind:3,old:p.card,actor:target,draw,start,end:g.transfers.length});
   delete g.judgmentReward;
@@ -67,6 +71,15 @@ export function consumeStatus(g:Game,owner:number,seq:number,result:OrientationR
   if(!tickets?.some(t=>t.owner===owner&&t.seq===seq))throw Error("Unknown orientation ticket");
   g.statusTickets=remainingTickets(tickets,owner,seq);
   g.statusResults=[...g.statusResults??[],{owner,seq,result,start,stop:g.transfers.length}];
+}
+// The command carries the owner and event number. Resolve the issuing
+// program from that exact ticket before taking the first physical card.
+export function statusCredit(g:Game,owner:number,seq:number,actor:number,count:number){
+  const t=g.statusTickets?.find(t=>t.owner===owner&&t.seq===seq);
+  const a=orientationFor(g.players[owner]?.general?.versionKey);
+  if(!t||!a||!g.scenario.identity||t.program!==a.id||t.actor!==actor||t.turn!==g.turn.number||
+    !orientationEvent(a,t.kind,t.active)||!g.turn.flags.includes(statusMark(a,seq))||
+    count!==statusGrant(a,true))throw Error("Invalid orientation draw receipt");
 }
 export function grantStatusDraw(g:Game,owner:number,seq:number,actor:number,start:number){
   if(!g.statusTickets?.some(t=>t.owner===owner&&t.seq===seq&&t.actor===actor))throw Error("Wrong orientation draw seat");

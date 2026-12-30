@@ -188,11 +188,34 @@ test("execution retains life boundaries, damage windows, turn ticks, marks and d
   for(const step of [atom.heal(1,1),atom.loseHp(1,1),atom.draw(1,2),atom.loseMaxHp(1,1)])
     unchanged(g,()=>resolveEffect(g,step));
   const start=g.transfers.length;
-  resolveEffect(g,atom.draw(1,2,["distribution",9]));
-  assert.deepEqual(g.visits.at(-1),{id:9,seat:1,start,stop:start});
+  resolveEffect(g,atom.draw(1,1,["distribution",800001]));
+  assert.deepEqual(g.visits.at(-1),{id:800001,seat:1,start,stop:start});
   unchanged(g,()=>resolveEffect(g,atom.damage(1,50,1,"normal",false)),/authority/);
   unchanged(g,()=>enqueueTurn(g,atom.extraTurn(99)),/authority/);
   checkState(g);
+});
+
+test("draws authenticate their receipt before the first transfer",()=>{
+  const g=initial();
+  const missed=atom.draw(1,1,["delay",2400002]),paid=atom.draw(2,2,["judgment",2300001]);
+  unchanged(g,()=>resolveEffect(g,atom.draw(1,2,["distribution",800001])),/distribution draw receipt/);
+  unchanged(g,()=>resolveEffect(g,missed),/Detached no-damage/);
+  unchanged(g,()=>resolveEffect(g,paid),/Invalid judgment reward/);
+  const start=g.transfers.length;
+  g.delayResult={attack:{program:missed.delayDraw,owner:1,target:2,card:3,seq:1,turn:1,depth:0,hits:0,launched:true},
+    limit:0,start,stop:start,draw:0,expired:false};
+  unchanged(g,()=>resolveEffect(g,{...missed,actor:2}),/Detached no-damage/);
+  unchanged(g,()=>resolveEffect(g,{...missed,count:2}),/delay draw receipt/);
+  resolveEffect(g,missed);
+  assert.deepEqual([g.delayResult.draw,g.transfers.length],[1,start+1]);
+  unchanged(g,()=>resolveEffect(g,missed),/Detached no-damage/);
+  g.judgmentReward={program:paid.judgmentDraw,owner:1,target:2,paid:3,card:4,wanted:2};
+  unchanged(g,()=>resolveEffect(g,{...paid,actor:1}),/Invalid judgment reward/);
+  unchanged(g,()=>resolveEffect(g,{...paid,count:1}),/Invalid judgment reward/);
+  resolveEffect(g,paid);
+  assert.equal(g.judgmentReward,undefined);
+  assert.deepEqual([g.judgmentJournal.at(-1).draw,g.transfers.length],[2,start+3]);
+  unchanged(g,()=>resolveEffect(g,paid),/Invalid judgment reward/);
 });
 
 test("phase debits, ordinary payments, silent moves and discard recovery preserve their windows",()=>{

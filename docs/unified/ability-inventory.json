@@ -48,7 +48,7 @@
     "skillsWithQueryReturns": 43,
     "skillsWithResolvedCallbacks": 4,
     "runtimeDispatchCases": 149,
-    "analyzedFunctions": 5119,
+    "analyzedFunctions": 5133,
     "analyzedRegions": 853,
     "unresolvedEffectDispatch": 0,
     "skillsWithoutStaticEffects": 33,
@@ -12554,7 +12554,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 555,
+          "line": 571,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -12707,9 +12707,11 @@
           "heal",
           "hostCards",
           "hostStatus",
+          "judgmentCredit",
           "listens",
           "loseHp",
           "loseMaxHp",
+          "missCredit",
           "permitted",
           "pick",
           "pip",
@@ -12723,6 +12725,7 @@
           "settleJudgmentDraw",
           "settleMiss",
           "snapshot",
+          "statusCredit",
           "threatens",
           "zoneOptions"
         ],
@@ -12887,7 +12890,7 @@
         },
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 404,
+          "line": 413,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -13059,7 +13062,7 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 149,
+          "line": 152,
           "column": 20,
           "function": "openDamage",
           "precision": "typed-effect",
@@ -13189,7 +13192,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 411,
+          "line": 420,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -13346,7 +13349,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 444,
+          "line": 460,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -13510,7 +13513,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 384,
+          "line": 393,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -13773,7 +13776,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 556,
+          "line": 572,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -14096,7 +14099,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 561,
+          "line": 577,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -14361,7 +14364,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 386,
+          "line": 395,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -14833,7 +14836,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 566,
+          "line": 582,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -14896,14 +14899,17 @@
           "enqueueEffects",
           "grantStatusDraw",
           "hostStatus",
+          "judgmentCredit",
           "loseHp",
           "loseMaxHp",
+          "missCredit",
           "permitted",
           "pick",
           "requireImmediate",
           "seatOrder",
           "settleJudgmentDraw",
-          "settleMiss"
+          "settleMiss",
+          "statusCredit"
         ],
         "helpers": [
           {
@@ -15097,7 +15103,7 @@
         },
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 503,
+          "line": 519,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -15272,7 +15278,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 543,
+          "line": 559,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -15799,7 +15805,7 @@
         },
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 527,
+          "line": 543,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -16366,7 +16372,7 @@
         },
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 498,
+          "line": 514,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -16797,7 +16803,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 567,
+          "line": 583,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -17250,7 +17256,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 445,
+          "line": 461,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -17737,7 +17743,7 @@
         },
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 384,
+          "line": 393,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -17793,7 +17799,7 @@
         "helpers": [
           {
             "file": "engine/atomic/apply.ts",
-            "line": 143,
+            "line": 146,
             "function": "openDamage"
           }
         ],
@@ -17870,7 +17876,7 @@
         },
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 544,
+          "line": 560,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -18002,7 +18008,7 @@
         },
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 528,
+          "line": 544,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -19041,7 +19047,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 465,
+          "line": 481,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -19499,7 +19505,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 517,
+          "line": 533,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -20906,14 +20912,14 @@
         },
         {
           "file": "engine/atomic/distribution.ts",
-          "line": 8,
+          "line": 9,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
         },
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 414,
+          "line": 423,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -20948,10 +20954,13 @@
         "hostCalls": [
           "draw",
           "grantStatusDraw",
+          "judgmentCredit",
+          "missCredit",
           "permitted",
           "requireImmediate",
           "settleJudgmentDraw",
-          "settleMiss"
+          "settleMiss",
+          "statusCredit"
         ],
         "helpers": [
           {
@@ -21194,7 +21203,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 424,
+          "line": 440,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -21233,7 +21242,7 @@
         "helpers": [
           {
             "file": "engine/atomic/apply.ts",
-            "line": 133,
+            "line": 136,
             "function": "canOpenDuel"
           }
         ],
@@ -21468,7 +21477,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 568,
+          "line": 584,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -22018,14 +22027,14 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 456,
+          "line": 472,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
         },
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 458,
+          "line": 474,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -22131,14 +22140,14 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 456,
+          "line": 472,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
         },
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 459,
+          "line": 475,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -22268,14 +22277,14 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 456,
+          "line": 472,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
         },
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 460,
+          "line": 476,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -22415,7 +22424,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 456,
+          "line": 472,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -22745,7 +22754,7 @@
         "helpers": [
           {
             "file": "engine/atomic/apply.ts",
-            "line": 154,
+            "line": 157,
             "function": "enqueueTurn"
           }
         ],
@@ -23294,7 +23303,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 507,
+          "line": 523,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -24565,7 +24574,7 @@
         "helpers": [
           {
             "file": "engine/atomic/apply.ts",
-            "line": 168,
+            "line": 171,
             "function": "applyFlag"
           }
         ],
@@ -24905,7 +24914,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 572,
+          "line": 588,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -25634,7 +25643,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 430,
+          "line": 446,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -26003,7 +26012,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 497,
+          "line": 513,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -26324,7 +26333,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 423,
+          "line": 439,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -26364,7 +26373,7 @@
         "helpers": [
           {
             "file": "engine/atomic/apply.ts",
-            "line": 121,
+            "line": 124,
             "function": "applyHeal"
           }
         ],
@@ -27200,7 +27209,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 573,
+          "line": 589,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -27371,11 +27380,14 @@
           "draw",
           "flag",
           "grantStatusDraw",
+          "judgmentCredit",
+          "missCredit",
           "permitted",
           "pick",
           "requireImmediate",
           "settleJudgmentDraw",
-          "settleMiss"
+          "settleMiss",
+          "statusCredit"
         ],
         "helpers": [
           {
@@ -27439,7 +27451,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 574,
+          "line": 590,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -27675,7 +27687,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 575,
+          "line": 591,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -27833,7 +27845,7 @@
         },
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 576,
+          "line": 592,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -28667,7 +28679,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 385,
+          "line": 394,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -30438,7 +30450,7 @@
         "helpers": [
           {
             "file": "engine/atomic/apply.ts",
-            "line": 160,
+            "line": 163,
             "function": "announceSkill"
           }
         ],
@@ -30624,14 +30636,14 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/apply.ts",
-          "line": 127,
+          "line": 130,
           "function": "applyLoss",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
         },
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 423,
+          "line": 439,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -30671,7 +30683,7 @@
         "helpers": [
           {
             "file": "engine/atomic/apply.ts",
-            "line": 126,
+            "line": 129,
             "function": "applyLoss"
           }
         ],
@@ -30835,7 +30847,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 423,
+          "line": 439,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -30882,7 +30894,7 @@
         "helpers": [
           {
             "file": "engine/atomic/apply.ts",
-            "line": 126,
+            "line": 129,
             "function": "applyLoss"
           }
         ],
@@ -31055,7 +31067,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 577,
+          "line": 593,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -31196,7 +31208,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 551,
+          "line": 567,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -31699,7 +31711,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 581,
+          "line": 597,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -32007,7 +32019,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 376,
+          "line": 385,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -32441,13 +32453,6 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 356,
-          "function": "authorizeEffect",
-          "precision": "typed-kind-dispatch-reference",
-          "form": "kind-comparison"
-        },
-        {
-          "file": "engine/atomic/effect-contracts.ts",
           "line": 365,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
@@ -32455,7 +32460,14 @@
         },
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 483,
+          "line": 374,
+          "function": "authorizeEffect",
+          "precision": "typed-kind-dispatch-reference",
+          "form": "kind-comparison"
+        },
+        {
+          "file": "engine/atomic/effect-contracts.ts",
+          "line": 499,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -32700,7 +32712,7 @@
         },
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 434,
+          "line": 450,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -33087,7 +33099,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 377,
+          "line": 386,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -33402,7 +33414,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 383,
+          "line": 392,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -33500,7 +33512,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 451,
+          "line": 467,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -34540,7 +34552,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 470,
+          "line": 486,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -34734,14 +34746,14 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 373,
+          "line": 382,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
         },
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 494,
+          "line": 510,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -35157,7 +35169,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 537,
+          "line": 553,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -35409,7 +35421,7 @@
         },
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 446,
+          "line": 462,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -36070,7 +36082,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 512,
+          "line": 528,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -36167,7 +36179,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 443,
+          "line": 459,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -36481,7 +36493,7 @@
         },
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 582,
+          "line": 598,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -36922,7 +36934,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 531,
+          "line": 547,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -37306,7 +37318,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 433,
+          "line": 449,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -38425,7 +38437,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 521,
+          "line": 537,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -38655,7 +38667,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 448,
+          "line": 464,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -38781,7 +38793,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 375,
+          "line": 384,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -39205,7 +39217,7 @@
         },
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 566,
+          "line": 582,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -39998,7 +40010,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 586,
+          "line": 602,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -40380,7 +40392,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 423,
+          "line": 439,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -40489,7 +40501,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 447,
+          "line": 463,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -41627,7 +41639,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/effect-contracts.ts",
-          "line": 554,
+          "line": 570,
           "function": "authorizeEffect",
           "precision": "typed-kind-dispatch-reference",
           "form": "switch-case"
@@ -48887,7 +48899,7 @@
         },
         {
           "file": "engine/atomic/delay-ledger.ts",
-          "line": 47,
+          "line": 53,
           "function": "settleMiss"
         },
         {
@@ -48976,7 +48988,7 @@
             },
             {
               "file": "engine/atomic/delay-ledger.ts",
-              "line": 47,
+              "line": 53,
               "function": "settleMiss"
             }
           ]
@@ -52380,7 +52392,7 @@
         },
         {
           "file": "engine/atomic/judgment-ledger.ts",
-          "line": 50,
+          "line": 55,
           "function": "settleJudgmentDraw"
         },
         {
@@ -52509,7 +52521,7 @@
             },
             {
               "file": "engine/atomic/judgment-ledger.ts",
-              "line": 50,
+              "line": 55,
               "function": "settleJudgmentDraw"
             }
           ]
@@ -52603,17 +52615,17 @@
       "entrypoints": [
         {
           "file": "engine/atomic/judgment-ledger.ts",
-          "line": 57,
+          "line": 61,
           "function": "reserveStatus"
         },
         {
           "file": "engine/atomic/judgment-ledger.ts",
-          "line": 65,
+          "line": 69,
           "function": "consumeStatus"
         },
         {
           "file": "engine/atomic/judgment-ledger.ts",
-          "line": 71,
+          "line": 84,
           "function": "grantStatusDraw"
         },
         {
@@ -52674,17 +52686,17 @@
             },
             {
               "file": "engine/atomic/judgment-ledger.ts",
-              "line": 57,
+              "line": 61,
               "function": "reserveStatus"
             },
             {
               "file": "engine/atomic/judgment-ledger.ts",
-              "line": 65,
+              "line": 69,
               "function": "consumeStatus"
             },
             {
               "file": "engine/atomic/judgment-ledger.ts",
-              "line": 71,
+              "line": 84,
               "function": "grantStatusDraw"
             }
           ]
@@ -57943,21 +57955,21 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -58488,21 +58500,21 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -59004,21 +59016,21 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -59873,21 +59885,21 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -60078,21 +60090,21 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 122,
+          "line": 125,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 123,
+          "line": 126,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 123,
+          "line": 126,
           "target": "engine/damage.ts",
           "function": "heal",
           "precision": "resolved-native-host-call"
@@ -60219,21 +60231,21 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -60500,14 +60512,14 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 169,
+          "line": 172,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 170,
+          "line": 173,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
@@ -60579,7 +60591,7 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 171,
+          "line": 174,
           "target": "g.turn.flags",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -60945,21 +60957,21 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -62017,21 +62029,21 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -62240,21 +62252,21 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -62499,14 +62511,14 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 169,
+          "line": 172,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 170,
+          "line": 173,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
@@ -62543,7 +62555,7 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 171,
+          "line": 174,
           "target": "g.turn.flags",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -63331,21 +63343,21 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -64276,21 +64288,21 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -64992,14 +65004,14 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 169,
+          "line": 172,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 170,
+          "line": 173,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
@@ -65022,7 +65034,7 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 171,
+          "line": 174,
           "target": "g.turn.flags",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -65413,14 +65425,14 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 169,
+          "line": 172,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 170,
+          "line": 173,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
@@ -65485,7 +65497,7 @@
       "stateWriteCandidates": [
         {
           "file": "engine/atomic/apply.ts",
-          "line": 171,
+          "line": 174,
           "target": "g.turn.flags",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -66713,21 +66725,21 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -67455,35 +67467,35 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 169,
+          "line": 172,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 170,
+          "line": 173,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
@@ -67492,7 +67504,7 @@
       "stateWriteCandidates": [
         {
           "file": "engine/atomic/apply.ts",
-          "line": 171,
+          "line": 174,
           "target": "g.turn.flags",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -68011,35 +68023,35 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 169,
+          "line": 172,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 170,
+          "line": 173,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
@@ -68048,7 +68060,7 @@
       "stateWriteCandidates": [
         {
           "file": "engine/atomic/apply.ts",
-          "line": 171,
+          "line": 174,
           "target": "g.turn.flags",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -68335,21 +68347,21 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -68529,21 +68541,21 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -68776,21 +68788,21 @@
       "hostCalls": [
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -68913,21 +68925,21 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -69266,21 +69278,21 @@
       "hostCalls": [
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -69598,14 +69610,14 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 169,
+          "line": 172,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 170,
+          "line": 173,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
@@ -69614,7 +69626,7 @@
       "stateWriteCandidates": [
         {
           "file": "engine/atomic/apply.ts",
-          "line": 171,
+          "line": 174,
           "target": "g.turn.flags",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -70141,35 +70153,35 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 169,
+          "line": 172,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 170,
+          "line": 173,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
@@ -70199,7 +70211,7 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 171,
+          "line": 174,
           "target": "g.turn.flags",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -71153,21 +71165,21 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -71663,21 +71675,21 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -71931,21 +71943,21 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -73299,21 +73311,21 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -73624,21 +73636,21 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -73879,21 +73891,21 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -74337,35 +74349,35 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 169,
+          "line": 172,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 170,
+          "line": 173,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
@@ -74423,7 +74435,7 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 171,
+          "line": 174,
           "target": "g.turn.flags",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -74939,35 +74951,35 @@
       "hostCalls": [
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 169,
+          "line": 172,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 170,
+          "line": 173,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
@@ -75039,7 +75051,7 @@
       "stateWriteCandidates": [
         {
           "file": "engine/atomic/apply.ts",
-          "line": 171,
+          "line": 174,
           "target": "g.turn.flags",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -75969,21 +75981,21 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -76302,21 +76314,21 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -76702,21 +76714,21 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -77123,55 +77135,76 @@
         {
           "file": "engine/atomic/apply.ts",
           "line": 112,
+          "target": "engine/atomic/delay-ledger.ts",
+          "function": "missCredit",
+          "precision": "resolved-native-host-call"
+        },
+        {
+          "file": "engine/atomic/apply.ts",
+          "line": 113,
+          "target": "engine/atomic/judgment-ledger.ts",
+          "function": "judgmentCredit",
+          "precision": "resolved-native-host-call"
+        },
+        {
+          "file": "engine/atomic/apply.ts",
+          "line": 114,
+          "target": "engine/atomic/judgment-ledger.ts",
+          "function": "statusCredit",
+          "precision": "resolved-native-host-call"
+        },
+        {
+          "file": "engine/atomic/apply.ts",
+          "line": 115,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 112,
+          "line": 115,
           "target": "engine/zones.ts",
           "function": "draw",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 116,
+          "line": 119,
           "target": "engine/atomic/delay-ledger.ts",
           "function": "settleMiss",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 117,
+          "line": 120,
           "target": "engine/atomic/judgment-ledger.ts",
           "function": "settleJudgmentDraw",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 118,
+          "line": 121,
           "target": "engine/atomic/judgment-ledger.ts",
           "function": "grantStatusDraw",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 122,
+          "line": 125,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 123,
+          "line": 126,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 123,
+          "line": 126,
           "target": "engine/damage.ts",
           "function": "heal",
           "precision": "resolved-native-host-call"
@@ -77187,7 +77220,7 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 115,
+          "line": 118,
           "target": "g.visits",
           "operation": "member-write",
           "precision": "syntactic-mutation-candidate"
@@ -78863,35 +78896,35 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 169,
+          "line": 172,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 170,
+          "line": 173,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
@@ -78900,7 +78933,7 @@
       "stateWriteCandidates": [
         {
           "file": "engine/atomic/apply.ts",
-          "line": 171,
+          "line": 174,
           "target": "g.turn.flags",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -79023,35 +79056,35 @@
       "hostCalls": [
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 169,
+          "line": 172,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 170,
+          "line": 173,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
@@ -79116,7 +79149,7 @@
       "stateWriteCandidates": [
         {
           "file": "engine/atomic/apply.ts",
-          "line": 171,
+          "line": 174,
           "target": "g.turn.flags",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -79229,21 +79262,21 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -79417,21 +79450,21 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -80145,21 +80178,21 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -80487,35 +80520,35 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 169,
+          "line": 172,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 170,
+          "line": 173,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
@@ -80580,7 +80613,7 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 171,
+          "line": 174,
           "target": "g.turn.flags",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -81535,21 +81568,21 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -81988,21 +82021,21 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -82146,21 +82179,21 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -82546,21 +82579,21 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -83053,21 +83086,21 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -83610,14 +83643,14 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 169,
+          "line": 172,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 170,
+          "line": 173,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
@@ -83640,7 +83673,7 @@
       "stateWriteCandidates": [
         {
           "file": "engine/atomic/apply.ts",
-          "line": 171,
+          "line": 174,
           "target": "g.turn.flags",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -84182,21 +84215,21 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -84747,21 +84780,21 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -85148,21 +85181,21 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -85679,14 +85712,14 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 169,
+          "line": 172,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 170,
+          "line": 173,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
@@ -85702,7 +85735,7 @@
       "stateWriteCandidates": [
         {
           "file": "engine/atomic/apply.ts",
-          "line": 171,
+          "line": 174,
           "target": "g.turn.flags",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -85877,21 +85910,21 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -87226,21 +87259,21 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -91545,21 +91578,21 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -91796,14 +91829,14 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 169,
+          "line": 172,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 170,
+          "line": 173,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
@@ -91868,7 +91901,7 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 171,
+          "line": 174,
           "target": "g.turn.flags",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
@@ -92292,21 +92325,21 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -93065,21 +93098,21 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -93524,21 +93557,21 @@
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 161,
+          "line": 164,
           "target": "engine/atomic/stack.ts",
           "function": "requireImmediate",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 162,
+          "line": 165,
           "target": "engine/atomic/access.ts",
           "function": "permitted",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/apply.ts",
-          "line": 163,
+          "line": 166,
           "target": "engine/zones.ts",
           "function": "emit",
           "precision": "resolved-native-host-call"
@@ -94381,7 +94414,7 @@
     "engine/atomic/access.ts": "fb8c58d1c5a69837d01934aa881e6b65539211c37b7c2c72df121cf585ddfa61",
     "engine/atomic/actions.ts": "fd5f6f652a63322bbb70604b6696a549f65c56a3f2a458decadbaf70c9cda281",
     "engine/atomic/active-skill.ts": "8d57f0623e829206d2113c98e9391d35c877957ca9121a158bed79741c4f1e19",
-    "engine/atomic/apply.ts": "2ddfd2d272e9e4251c15168089b64487af1d74cda7bb4f06d00ebcb3a0a010ab",
+    "engine/atomic/apply.ts": "6061bfd57f290a36645eacd50bed03d84101c93497240b521b69c48a892d6d77",
     "engine/atomic/attachments.ts": "6bffb1489e00c1360d8684386bd188f317f73d79fcba7c795f65f045ef99d77d",
     "engine/atomic/board.ts": "28fa4cb5df266c9edb3ca24349cd47c59162e922450d6951668feedcb23f77af",
     "engine/atomic/card-boundaries.ts": "b8838723f0f530fba77a1acb02165858c69ed7a29bd0451bb073f14e71e411dd",
@@ -94399,10 +94432,10 @@
     "engine/atomic/decision-check.ts": "df2c841d38b4779b22e7ff4ebb1e214d896d6bd65343b5e7532d8f19c96e04c6",
     "engine/atomic/decisions.ts": "5e1103c4c478ea0c35132afe87dc0a05317e75a1de95633c8fb504d75dd96e85",
     "engine/atomic/delay-check.ts": "3551cae18957fd60fdce6fbc3a1c66c3f92b5de26bba637394e1adebc9f6969e",
-    "engine/atomic/delay-ledger.ts": "f74c71e7e5280828984f9fdb396942ac2a6c3844a906ca6f126fc0640a61761a",
+    "engine/atomic/delay-ledger.ts": "a0ed500dc541dd27e0a30c4b68c27d0923ebbfe9263ae2fc2c766d48f156ca23",
     "engine/atomic/delays.ts": "b6b3166bc3bb3ac64d7cdc88d897b4e9e7ce009d7ce59ef427a83b73bd14b602",
-    "engine/atomic/distribution.ts": "a3dbdf4ed70eb916e2928ba35ec93d49e00a4e68d02e50b23093befa59fb5768",
-    "engine/atomic/effect-contracts.ts": "e3aabd2b0607c78afcb08131461e571a3c8fa524a92c4a029bc51722852ff3bb",
+    "engine/atomic/distribution.ts": "f1a48e43e05f4f037d040a8d1de6612b3557f421027b6dce0b74bd6981fc11e4",
+    "engine/atomic/effect-contracts.ts": "2d35fd8c8d401f1dc7ef8b6f56eb534e11ee7f5a6acfa6169e13fa62729e235b",
     "engine/atomic/effect-schema.ts": "04f2d5391f671069b6b18c615d614b8473fb3b78fea9f7c53856201345ca682e",
     "engine/atomic/events.ts": "8c7ee62467c6c2309af47600e2bc1b6996e11552f2a34939585de04c8cf8774a",
     "engine/atomic/field-check.ts": "67fd3171804eaed8aea01338ffc4a9c9e9212e983a8285f609fac1b49cb5bab5",
@@ -94416,7 +94449,7 @@
     "engine/atomic/history.ts": "3739db81684afd0bfa4afe6a2bd875bf1428430be4b2b3edeecbc0a4cc783d6e",
     "engine/atomic/intercepts.ts": "d8d5d8d3f059e6fc0e9681ae7ba8e9c6d52bb64bc55d6bb2365b2ae834fa9aad",
     "engine/atomic/judgment-check.ts": "f7a7d55ed3b65e3aee5632287ebbb03951a247a274be25e0d67a7df625d418fb",
-    "engine/atomic/judgment-ledger.ts": "02c483a2a880a78a6f35ab6974726ef6ce8f3f3d05dc146ac4b83d14e53f54be",
+    "engine/atomic/judgment-ledger.ts": "2359571422e42db19de6578396d1c7ea70c749b054557b4f3afa46fcfbaa0793",
     "engine/atomic/judgments.ts": "d8e51213a23bfe54e678264ff11d9de9867a7e2acb54428c5afb051ca757b9a8",
     "engine/atomic/lower.ts": "113b0bcdbf348080d956dc6161800353ce702d4407b9f6e501bcf5f08eb5daca",
     "engine/atomic/materials.ts": "8fee7697713eeb3e7b8b6ab44d89ba0b31c15da62067accda5bba0c10940a296",

@@ -9,6 +9,9 @@ import {catalogSource,admitCatalog} from "../engine/skill-dsl/catalog.ts";
 import {atomicCapabilities} from "../engine/atomic/registry.ts";
 import {judgmentMatches} from "../engine/atomic/judgment-check.ts";
 import {reserveStatus,consumeStatus} from "../engine/atomic/judgment-ledger.ts";
+import {answerStatus} from "../engine/atomic/judgments.ts";
+import {applyDraw} from "../engine/atomic/apply.ts";
+import {atom} from "../engine/atomic/commands.ts";
 import {project,command,certify} from "../engine/kernel.ts";
 import {newMatch,submit,perspective,encode,restore,chooseBotAction} from "../engine/index.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
@@ -106,6 +109,28 @@ test("a real status prompt binds its observer, original edits, target, decision 
       const {waiting,current}=s.pilot.judgment;
       const ticket=waiting.find(x=>x.seq===current&&x.owner===q.actor);
       assert(ticket&&ticket.program===r.id);
+      // A waiting offer is not payment. Even after acceptance, the
+      // orientation reward cannot be redirected or used twice.
+      const reward=atom.draw(ticket.actor,statusGrant(r,true),["status",q.actor,current]);
+      function reject(state,draw=reward){
+        const before=structuredClone(state);
+        assert.throws(()=>applyDraw(state,draw),/Invalid orientation draw receipt/);
+        assert.deepEqual(state,before);
+      }
+      const paid=structuredClone(g);
+      reject(paid);
+      assert(answerStatus(paid,q.actor,current,true));
+      assert.deepEqual(paid.stack.at(-1),reward);
+      reject(paid,{...reward,count:reward.count+1});
+      reject(paid,{...reward,actor:(ticket.actor+1)%5});
+      reject(paid,{...reward,statusDraw:{owner:q.actor,seq:current+1}});
+      for(const patch of [{turn:ticket.turn+1},{program:p.id},{kind:"link",active:false}]){
+        const bad=structuredClone(paid);
+        Object.assign(bad.statusTickets.find(t=>t.owner===q.actor&&t.seq===current),patch);
+        reject(bad);
+      }
+      applyDraw(paid,reward);
+      reject(paid);
       for(const action of v.actions){
         const c=command(action),next=submit(match,action),t=project(next.state);
         const {answered,waiting:after}=t.pilot.judgment;

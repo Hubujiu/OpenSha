@@ -37,6 +37,18 @@ Tickets == /\ Distinct(Current)
            /\ \A i \in 1..Len(Current) : Current[i] > 0
 ExactEdit == cursor > 0 => Predicts(Before(cursor),Step.edit,Step.after)
 RejectBadEdit == cursor > 0 => ~Allowed(Before(cursor),Step.bad,G)
+\* Keep the opcode unchanged in every malformed-input test. Even a
+\* positive, otherwise authorized ticket may not occupy an unused slot.
+RejectExtraArguments ==
+    cursor > 0 =>
+      LET p == Before(cursor)
+          e == Step.edit
+      IN /\ Step.bad.op = e.op
+         /\ (e.op \notin {"insert","replace","erase"} =>
+               ~Allowed(p,[e EXCEPT !.index = 1],G))
+         /\ (e.op \notin {"push","insert","replace"} =>
+               ~Allowed(p,[e EXCEPT !.jobs = <<1>>],G))
+         /\ (e.op # "retain" => ~Allowed(p,[e EXCEPT !.keep = <<TRUE>>],G))
 RejectFalseOutput == cursor > 0 => ~Predicts(Before(cursor),Step.edit,Step.tamper)
 TraceDrained == <>Done
 =============================================================================

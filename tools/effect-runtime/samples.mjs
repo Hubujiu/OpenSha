@@ -42,7 +42,7 @@ function negative(edit,length){
     case "replace":case "erase":return {...edit,index:length};
     case "insert":return {...edit,index:length+1};
     case "retain":return {...edit,keep:[...edit.keep,true]};
-    case "pop":return {op:"erase",index:length,jobs:[],keep:[]};
+    case "pop":return {...edit,jobs:[1]};
     case "push":return {...edit,jobs:[...edit.jobs,0]};
     default:assert.fail(edit.op);
   }

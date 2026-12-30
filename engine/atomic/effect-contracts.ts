@@ -310,6 +310,15 @@ function action(g:Game,a:Action){
 function program(rows:Programs,id:number|undefined){
   if(!rows.some(p=>p.id===id))throw Error("Invalid effect program authority");
 }
+// Only these instructions emit ordered draw visits. Other instructions in
+// the same books can also draw, but cannot issue a distribution receipt.
+export function distributionCredit(id:number,count:number){
+  return book.setPrograms.some(a=>a.id===id&&(
+    a.form==="activate"&&a.body.some(op=>op[0]==="each"&&op[1]==="draw"&&op[2]===count)||
+    a.form==="rankUse"&&a.body.some(op=>op[0]==="divisor"&&op[2]===count)))||
+    book.offerPrograms.some(a=>a.id===id&&a.when==="ownerEnd"&&a.cases.some(row=>
+      row.some(op=>typeof op!=="string"&&op[0]==="draw"&&op[1]==="each"&&op[2]===count)));
+}
 function eventOp(g:Game,e:EventCursor,...allowed:string[]){
   // Pre-edition saves may still resume an earlier body at this offset.
   const op=eventAt(e.id,ruleEdition(g.scenario))?.blocks[e.block]?.[e.index];
@@ -414,11 +423,18 @@ export function authorizeEffect(g:Game,e:Effect):void{
     case "draw":
       natural(e.count);
       if(e.statusDraw){seat(g,e.statusDraw.owner);natural(e.statusDraw.seq);}
-      if(e.distribution!==undefined)natural(e.distribution);
-      if(e.delayDraw!==undefined)program(book.delayPrograms,e.delayDraw);
-      if(e.judgmentDraw!==undefined)program(book.judgmentPrograms,e.judgmentDraw);
       if([e.delayDraw,e.judgmentDraw,e.distribution,e.statusDraw].filter(x=>x!==undefined).length>1)
         throw Error("Ambiguous draw receipt");
+      if(e.distribution!==undefined&&(!g.scenario.identity||!distributionCredit(e.distribution,e.count)))
+        throw Error("Invalid distribution draw receipt");
+      if(e.delayDraw!==undefined&&(!g.scenario.identity||!book.delayPrograms.some(a=>
+        a.id===e.delayDraw&&a.delayRule==="clear"&&a.after[2]===e.count)))
+        throw Error("Invalid delay draw receipt");
+      // lostHP is fixed by the final judgment. A later change in health
+      // cannot change the pending amount checked at settlement.
+      if(e.judgmentDraw!==undefined&&(!g.scenario.identity||!e.count||!book.judgmentPrograms.some(a=>
+        a.id===e.judgmentDraw&&a.judgmentRule==="paid"&&(a.reward[2]==="lostHP"||a.reward[2]===e.count))))
+        throw Error("Invalid judgment draw receipt");
       break;
     case "heal":case "loseHp":case "loseMaxHp":case "support":natural(e.amount);break;
     case "duel":{
