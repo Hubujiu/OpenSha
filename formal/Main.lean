@@ -1,4 +1,5 @@
 import OpenSha.ReplayWire
+import OpenSha.SiblingMenus
 import OpenSha
 import Lean
 
@@ -138,6 +139,29 @@ def validateFile (path : System.FilePath) (complete : Bool) (mode := "") : IO Un
 def jsonFile (path : System.FilePath) : IO Json := do
   IO.ofExcept (Json.parse (← IO.FS.readFile path))
 
+/-- Authenticate the single complete game first. Read one private menu
+    at a time. A sibling may open a payment which another command would
+    settle, so only terminal children have to discharge every ledger. -/
+def siblingFile (path menus : System.FilePath) : IO Unit := do
+  let raw ← jsonFile path
+  let initial ← IO.ofExcept (raw.getObjVal? "initial" >>= SiblingMenus.frame)
+  let rows ← IO.ofExcept (raw.getObjVal? "moves" >>= Json.getArr?)
+  let moves ← IO.ofExcept (rows.toList.mapM SiblingMenus.entry)
+  let _ ← IO.ofExcept (validate ⟨initial,moves⟩ true)
+  let mut cursor ← IO.ofExcept (SiblingMenus.start initial)
+  let h ← IO.FS.Handle.mk menus .read
+  let mut count := 0
+  for e in moves do
+    let line ← h.getLine
+    if line.isEmpty then throw (IO.userError "truncated menu stream")
+    match Json.parse line >>= SiblingMenus.row cursor e with
+    | .error msg => throw (IO.userError s!"menu {cursor.kernel.frame.revision}: {msg}")
+    | .ok (next,n) =>
+      cursor := next
+      count := count + n
+  unless (← h.getLine).isEmpty do throw (IO.userError "trailing menu rows")
+  IO.println s!"Lean accepted 1 complete match, {moves.length} submitted moves and {count} siblings."
+
 def replayFile {α : Type} [FromJson α] (path : System.FilePath) (label : String)
     (check : α → Bool) (count : α → Nat) : IO Unit := do
   let h ← IO.FS.Handle.mk path .read
@@ -219,6 +243,7 @@ def main (args : List String) : IO UInt32 := do
     | ["generate",path] => IO.FS.writeFile path exported
     | ["samples",path] => IO.FS.writeFile path (toJson samples).compress
     | ["verify",path] => validateFile path true
+    | ["siblings",path,menus] => siblingFile path menus
     | ["prefix",path] => validateFile path false
     | ["staged",path] => validateFile path true "staged"
     | ["refunds",path] => validateFile path true "refunds"
@@ -254,7 +279,7 @@ def main (args : List String) : IO UInt32 := do
       let r : Ruleset.Request ← IO.ofExcept (fromJson? (← jsonFile path))
       let result ← IO.ofExcept (Ruleset.inspectRequest r)
       IO.println (toJson result).compress
-    | _ => throw (IO.userError "usage: rules (generate|samples|verify|prefix|staged|strikes|decisions|sequences|collections|phases|claims|suits|judgments|delays|stocks|counters|offers|gifts|refunds|frame-fields|contest|contest-prefix|laboratory|selections|subscriptions|check-pack|run-pack|audit-pack) FILE")
+    | _ => throw (IO.userError "usage: rules siblings GAME MENUS or rules (generate|samples|verify|prefix|staged|strikes|decisions|sequences|collections|phases|claims|suits|judgments|delays|stocks|counters|offers|gifts|refunds|frame-fields|contest|contest-prefix|laboratory|selections|subscriptions|check-pack|run-pack|audit-pack) FILE")
     return 0
   catch err =>
     IO.eprintln s!"OpenSha: {err}"

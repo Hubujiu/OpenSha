@@ -1,4 +1,5 @@
 import OpenSha
+import OpenSha.SiblingMenus
 import Lean
 
 open Lean
@@ -19,6 +20,11 @@ run_cmd do
   logInfo m!"Audited {checked} theorem declarations (including generated lemmas)."
 
 #print axioms OpenSha.Kernel.prefix_safe
+#print axioms OpenSha.Kernel.Sibling.fork_eq
+#print axioms OpenSha.Kernel.Sibling.checkpoint
+#print axioms OpenSha.SiblingHistory.shared_prefix
+#print axioms OpenSha.SiblingHistory.finish_exact
+#print axioms OpenSha.SiblingHistory.rejected_edge
 #print axioms OpenSha.Claim.step_window
 #print axioms OpenSha.Claim.direct_materials
 #print axioms OpenSha.Claim.complete_recovery

@@ -240,11 +240,13 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     const credits=run(node,["tools/verify-claim-credits.mjs"],"claim-credits");
     const ledger=JSON.parse(credits.match(/^CLAIM_CREDITS (.+)$/m)[1]);
     assert.ok(ledger.games>=2&&ledger.steps>=381&&ledger.cold>=13&&ledger.rejected>=10);
-    const menus=run(node,["tools/verify-pool.mjs","--successors","--proof"],"menu-successors");
+    const menus=run(node,["tools/verify-pool.mjs","--successors","--proof","--siblings"],"menu-successors");
     const branches=JSON.parse(menus.match(/^MIXED_IDENTITY (.+)$/m)[1]);
     assert.ok(branches.games>=22&&branches.games===branches.leanGames&&branches.coldRestores>=60);
     assert.ok(branches.submitted>=28800&&branches.submitted===branches.legalCommands&&
       branches.siblingPrefixes>=178&&branches.negativeChecks>=47);
+    assert.equal(branches.moves+branches.leanSiblings,branches.submitted);
+    assert.ok(branches.leanSiblings>=22573&&branches.siblingRejections>=14);
     const mixed=run(node,["tools/verify-pool.mjs","--proof"],"mixed-proof");
     const stats=JSON.parse(mixed.match(/^MIXED_IDENTITY (.+)$/m)[1]);
     assert.ok(stats.games>=52 && stats.games===stats.leanGames && stats.coldRestores>=108 && stats.negativeChecks>=48);

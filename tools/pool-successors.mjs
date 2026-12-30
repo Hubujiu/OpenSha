@@ -2,6 +2,52 @@
 // internal game states. Each epoch covers every unordered version pair.
 import assert from "node:assert/strict";
 
+// Emit one row per parent, including forced moves. The chosen entry is
+// already in the complete transcript. Keep every other command in the
+// actor's order so omitted, duplicated or swapped siblings are detectable.
+export function siblingRow(revision,actions,chosen,siblings){
+  assert.ok(Number.isInteger(chosen)&&chosen>=0&&chosen<actions.length,"Missing selected command");
+  assert.equal(siblings.length,actions.length-1,"Incomplete sibling set");
+  const unique=new Set();
+  for(const [i,action] of actions.entries()){
+    assert.equal(action.stamp,revision,"Wrong menu revision");
+    const key=JSON.stringify(action);
+    assert.ok(!unique.has(key),"Duplicate public command");
+    unique.add(key);
+    if(i===chosen)continue;
+    const row=siblings[i<chosen?i:i-1];
+    assert.deepEqual(row.action,action,"Reordered sibling");
+    assert.equal(row.next.revision,revision+1,"Wrong sibling revision");
+  }
+  return JSON.stringify({revision,actions,chosen,siblings});
+}
+
+// Every corruption is submitted with the unmodified complete game.
+// Require the intended refusal, not a later EOF or parse error.
+export function checkSiblingStream(id,rows,reject){
+  if(id!==46)return;
+  function change(i,edit,reason){
+    const row=JSON.parse(rows[i]);
+    edit(row);
+    reject([...rows.slice(0,i),JSON.stringify(row)],"menu "+i+": "+reason);
+  }
+  reject(rows.slice(0,1),"truncated menu stream");
+  reject([...rows,rows[0]],"trailing menu rows");
+  change(0,r=>r.revision++,"wrong menu revision");
+  change(5,r=>r.chosen++,"wrong selected command");
+  change(5,r=>r.siblings.pop(),"incomplete menu");
+  change(5,r=>r.siblings.push(r.siblings[0]),"incomplete menu");
+  change(5,r=>r.actions[2]=r.actions[1],"invalid menu shape");
+  change(5,r=>r.siblings.reverse(),"wrong sibling command 1");
+  change(5,r=>r.siblings[0].next.evidenceVersion=1,"expected v2 menu evidence");
+  change(5,r=>delete r.siblings[0].next.pilot.paymentTracks,"missing replay evidence paymentTracks");
+  change(5,r=>r.siblings[0].next.revision++,"sibling 1: menu kernel rejected transition");
+  change(5,r=>r.siblings[0].next.journal.pop(),"sibling 1: menu kernel rejected transition");
+  change(5,r=>r.siblings[0].next.atlasRank=1,"sibling 1: menu history rejected transition");
+  // Shorten both lists together. The frame fixes the exact ballot width.
+  change(13,r=>{r.actions.pop();r.siblings.pop()},"invalid menu shape");
+}
+
 function dice(seed){
   return n=>{
     seed=(Math.imul(1664525,seed)+1013904223)>>>0;

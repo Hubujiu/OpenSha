@@ -3,11 +3,27 @@ import {createHash} from "node:crypto";
 import {test} from "node:test";
 import {poolKeys} from "../content/identity-pool.ts";
 import {interactionCases} from "./pool-interactions.mjs";
-import {successorCases} from "./pool-successors.mjs";
+import {siblingRow,successorCases} from "./pool-successors.mjs";
 
 const key=page=>"msgs-"+page+"-classic";
 const fingerprint=x=>createHash("sha256").update(JSON.stringify(x)).digest("hex");
 const plan=cases=>cases.map(({id,seed,pool})=>[id,seed,pool]);
+
+test("a sibling row binds the entire ordered menu to one revision",()=>{
+  const actions=[0,1,2].map(choice=>({stamp:7,choice}));
+  const entries=actions.map(action=>({action,next:{revision:8}}));
+  for(const chosen of [0,1,2]){
+    const siblings=entries.filter((_,i)=>i!==chosen);
+    assert.deepEqual(JSON.parse(siblingRow(7,actions,chosen,siblings)),{revision:7,actions,chosen,siblings});
+    assert.throws(()=>siblingRow(7,actions,chosen,siblings.slice(1)),/Incomplete sibling/);
+    assert.throws(()=>siblingRow(7,actions,chosen,siblings.slice().reverse()),/Reordered sibling/);
+    assert.throws(()=>siblingRow(6,actions,chosen,siblings),/Wrong menu revision/);
+  }
+  assert.throws(()=>siblingRow(7,actions,-1,entries),/Missing selected/);
+  assert.throws(()=>siblingRow(7,[actions[0],actions[0]],1,[entries[0]]),/Duplicate public/);
+  assert.throws(()=>siblingRow(7,actions.slice(0,2),1,[{...entries[0],next:{revision:9}}]),/Wrong sibling/);
+  assert.equal(JSON.parse(siblingRow(7,actions.slice(0,1),0,[])).chosen,0);
+});
 
 test("each successor rotation independently covers all pairs at equal frequency",()=>{
   const six=poolKeys.slice(0,6);
