@@ -10,6 +10,7 @@ import {inputs,read,hash} from './coverage-input.mjs';
 const root=fileURLToPath(new URL('../../',import.meta.url));
 export const atoms=read(resolve(root,'docs/unified/ability-inventory.json')).atomicCapabilities;
 const model='gpt-4.1-mini-2025-04-14';
+const defaultModel=model;
 const str={type:'string'},arr=items=>({type:'array',items});
 const obj=properties=>({type:'object',properties,required:Object.keys(properties),additionalProperties:false});
 const issues=['atom','composition','timing','state','permission','ambiguity','dependency'];
@@ -61,7 +62,7 @@ export function batches(records){
  }
  return result;
 }
-export function processor({policy,schema,instructions,validate,prepare,splitOnTruncation=false}){
+export function processor({policy,schema,instructions,validate,prepare,splitOnTruncation=false,model=defaultModel}){
   function file(dir,batch){return resolve(dir,'analysis',hash([policy,batch])+'.json')}
   function write(path,x){
    const temp=path+'.'+process.pid+'.tmp';
@@ -87,7 +88,7 @@ export function processor({policy,schema,instructions,validate,prepare,splitOnTr
    if(!args.send)return;
    if(records.some(r=>!r.text))throw Error('Recover pinned source pages first');
    if(!process.env.OPENAI_API_KEY)throw Error('Missing OPENAI_API_KEY');
-   const reserve=meter(resolve(dir,'usage'),Number(args['budget-micros']??5000000));
+   const reserve=meter(resolve(dir,'usage'),Number(args['budget-micros']??5000000),model);
    let stop=false,count=0;
    async function task(batch){
     if(stop||cached(dir,batch))return;
@@ -112,7 +113,7 @@ export function processor({policy,schema,instructions,validate,prepare,splitOnTr
      }
      const result=await res.json();
      if(result.model!==model)throw Error('unexpected model');
-     write(resolve(dir,'usage',hash(result.id)+'.json'),{usage:result.usage,id:result.id});
+     write(resolve(dir,'usage',hash(result.id)+'.json'),{usage:result.usage,id:result.id,model});
      settle(result.usage);
      let answer;
      try{
