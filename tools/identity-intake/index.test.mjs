@@ -8,6 +8,7 @@ import {unifiedIdentity} from '../../standard/unified-identity.ts';
 import {poolKeys} from '../../content/identity-pool.ts';
 import {compileIntake,compilePlan,requireCompiled,noImports} from './compile.mjs';
 import {screen} from './screen.mjs';
+import {combinations,trialPlans} from './trials.mjs';
 
 const root=new URL('../../',import.meta.url);
 const read=file=>readFileSync(new URL(file,root),'utf8').replaceAll('\r\n','\n');
@@ -63,6 +64,29 @@ test('reinstalling existing v2 and v3 groups reproduces every production artifac
   const stage=await compile([base,installed].map(key=>bytes(emit(key))));
   assert.deepEqual(stage.additions,[]);
   for(const [name,data] of Object.entries(stage.artifacts))assert.equal(data,read(name),name);
+});
+
+test('partitions cover every nonempty subset once, independent of request order',()=>{
+  const keys=['a','b','c','d'],all={index:1,total:1};
+  const expected=[...combinations(keys,all)];
+  assert.equal(expected.length,15);
+  assert.equal(new Set(expected.map(row=>JSON.stringify(row.keys))).size,15);
+  for(const key of keys)assert.equal(expected.filter(row=>row.keys.includes(key)).length,8);
+  for(const total of [1,2,3,4,7,15]){
+    const union=Array.from({length:total},(_,i)=>[...combinations(keys,{index:i+1,total})]).flat();
+    assert.deepEqual(union.sort((a,b)=>Number(a.id)-Number(b.id)),expected);
+  }
+  assert.throws(()=>[...combinations([],all)],/distinct new candidates/);
+  assert.throws(()=>[...combinations(['b','b'],all)],/distinct new candidates/);
+  assert.throws(()=>[...combinations(['a'],{index:1,total:2})],/empty trial partition/);
+  const versions=[classic,'msgs-1178-classic'];
+  const a=[...trialPlans(plan,{versions,part:all})];
+  const b=[...trialPlans(plan,{versions:versions.toReversed(),part:all})];
+  assert.deepEqual(a,b);
+  assert.deepEqual(a.map(t=>t.plan.additions),[[versions[1]],[classic],versions.toReversed()]);
+  assert.equal(new Set(a.map(t=>t.plan.source)).size,3);
+  for(const item of a)assert.equal(item.source,a.at(-1).plan.source);
+  assert.throws(()=>[...trialPlans(plan,{versions:[classic,base],part:all})],/new version keys/);
 });
 
 test('every nonempty subset of the four original additions links in canonical order',()=>{

@@ -6,6 +6,7 @@ import {compilePlan} from './compile.mjs';
 import {screen,selectBatch} from './screen.mjs';
 import {buildStage,invoke,newStage,project,runStage} from './stage.mjs';
 import {verifyAdmission} from './admission.mjs';
+import {trialPlans} from './trials.mjs';
 import {bundleKind,options} from './options.mjs';
 import {inventory,publish,verifyFiles} from './bundle.mjs';
 
@@ -57,6 +58,25 @@ const request=options(process.argv.slice(2));
 const snapshot=await candidatePlan(),report=screen(snapshot);
 if(request.mode==='--screen'){
   console.log(JSON.stringify(report));
+}else if(request.subsets){
+  const totals={cases:0,games:0,steps:0,commands:0,cold:0,witnesses:0,negativeControls:0,rejected:0};
+  let source;
+  for(const item of trialPlans(snapshot,request)){
+    const {id,plan}=item;
+    source=item.source;
+    console.error('Checking subset '+id+' '+plan.additions.join(' '));
+    const {lean,cold,admission,bundle}=exercise(request,report,plan);
+    const counts={games:lean.games,steps:lean.steps,commands:lean.commands,cold,
+      witnesses:admission.witnesses,negativeControls:admission.negativeControls,rejected:lean.rejected};
+    for(const [name,n] of Object.entries(counts)){
+      assert(Number.isSafeInteger(n)&&n>=0,name);
+      totals[name]+=n;
+    }
+    totals.cases++;
+    console.log('IDENTITY_SUBSET '+JSON.stringify({source,id,keys:plan.additions,
+      candidate:plan.source,evidence:bundle.sha256,...counts}));
+  }
+  console.log('IDENTITY_SUBSETS '+JSON.stringify({source,part:request.part,...totals}));
 }else{
   const versions=request.installed?
     report.installed.filter(h=>h.canRecompile).map(h=>h.versionKey):request.versions;

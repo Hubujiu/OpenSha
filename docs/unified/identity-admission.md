@@ -25,6 +25,21 @@
 
 证据包使用 `--verify-trial`，完整应用使用 `--verify`。两者都重新执行编译和整局验证。命令决定检查范围，删去应用入口不会触发自动降级。
 
+## 逐组验证版本组合
+
+`node tools/identity-intake/index.mjs --trial --subsets` 读取一次完整快照，按筛选计划的顺序逐个重建每一种非空组合。默认只选择 `eligible` 里的新增版本。当前有 4 个，共 15 组。每个版本单独出现一次，并在合计 8 个组合中接受检查。
+
+- 用多个 `--version` 可缩小范围，例如 `node tools/identity-intake/index.mjs --trial --subsets --version msgs-1058-classic --version msgs-2150-classic` 会依次验证两个单独版本以及同时编入两者的目录。不能用已安装版本代替候选，也不能同时指定 `--input`、`--installed` 或 `--output`。
+- 当选中 n 个新增版本时，试编次数为 2ⁿ − 1。每次都要重新编译 Lean、构建独立的选将和实战目录、核对真实牌局与见证。每组都要检查新旧程序能共同运行，还会核对在不同组合中选中同一候选时，编译记录、程序编号和来源保持一致。
+- 编号从 1 开始，将编号的二进制位从低到高对应计划中的版本。交换命令行顺序不改变编号。分开执行时使用相同的快照和候选集。下面两条命令分别处理奇数和偶数编号。任一分片单独完成时只能说明它覆盖的组合已经通过。
+
+```sh
+node tools/identity-intake/index.mjs --trial --subsets --part 1/2
+node tools/identity-intake/index.mjs --trial --subsets --part 2/2
+```
+
+每组完成后输出一行 `IDENTITY_SUBSET`，含整组选材摘要 `source`、组合编号 `id`、版本列表 `keys`、该组合的编译摘要 `candidate`、试编文件清单摘要 `evidence` 和验证计数。只有整次执行成功才输出 `IDENTITY_SUBSETS` 分片汇总。对照分片时核对相同的 `source`、相同的分片总数、从 1 到 2ⁿ − 1 无重复且无遗漏的编号。汇总日志不含私有帧，也不能作为准入包导入。需要可运行应用时另行执行 `--admit`。
+
 ## 准入链
 
 1. [筛选和来源](identity-screen.md)核对 2,648 条材料和 1,042 个模式组。每个初始技能都要有相同武将版本、模式、页号、修订、序号和规则指纹。未关联、仅有历史记录、缺正文或缺完整程序的版本保留阻断原因。材料只能选择已核对的程序。

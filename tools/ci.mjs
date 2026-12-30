@@ -53,7 +53,7 @@ assert.ok(plan(["engine/game.ts"]).includes("proof"));
 for(const file of ["hero-execution/index","hero-execution/permissions","hero-execution/specialist","hero-execution/receipts",
   "effect-runtime/record","effect-runtime/coverage","strain","effect-settlement-runtime","quantity-runtime","mission-answers","compile-training","compile-roster","compile-skills","skill-materials/programs","identity-intake/index",
   "identity-intake/compile","identity-intake/preflight","identity-intake/stage","identity-intake/play","identity-intake/product","pool-successors",
-  "identity-intake/screen","identity-intake/options","identity-intake/bundle","identity-intake/admission","identity-intake/witnesses"])
+  "identity-intake/trials","identity-intake/screen","identity-intake/options","identity-intake/bundle","identity-intake/admission","identity-intake/witnesses"])
   assert.deepEqual(plan(["tools/"+file+".mjs"]),["proof","code"]);
 assert.deepEqual(plan(["tools/identity-intake/admission.test.mjs"]),["proof","code"]);
 assert.deepEqual(plan(["ui/board.tsx"]),["code"]);

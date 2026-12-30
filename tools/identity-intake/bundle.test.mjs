@@ -104,12 +104,20 @@ test('command line selects one source of authority and a distinct output',t=>{
   assert.equal(options([]).mode,'--check');
   assert.equal(options(['--admit','--installed','--output',output]).installed,true);
   assert.deepEqual(options(['--trial',...keys.flatMap(k=>['--version',k])]).versions,keys);
+  assert.deepEqual(options(['--trial','--subsets']).part,{index:1,total:1});
+  assert.deepEqual(options(['--trial','--version',keys[0],'--part','2/3','--subsets']),
+    {mode:'--trial',versions:[keys[0]],subsets:true,part:{index:2,total:3}});
   assert.deepEqual(options(['--check','--input',join(source,'code.ts')]).records,['throw Error("never execute")']);
   for(const args of [
     ['--unknown'],['--check','--output',output],['--trial','--output',source],
     ['--trial','--output',output,'--output',output],['--admit','--installed','--installed'],
     ['--admit','--installed','--version',keys[0]],['--admit','--version',keys[0],'--input',join(source,'code.ts')],
     ['--trial','--input',source],['--trial','--output'],['--screen','--installed'],
+    ['--check','--subsets'],['--trial','--subsets','--subsets'],['--admit','--subsets'],
+    ['--trial','--subsets','--installed'],['--trial','--subsets','--output',output],
+    ['--trial','--subsets','--input',join(source,'code.ts')],['--trial','--part','1/2'],
+    ['--trial','--subsets','--part','1/2','--part','2/2'],
+    ...['0/1','2/1','1/0','2','1/2/3','1/9007199254740992'].map(p=>['--trial','--subsets','--part',p]),
     ['--verify'],['--verify',source,'--version',keys[0]],['--admit','--unknown',output],
     ['--verify-trial'],['--verify-trial',''],['--verify-trial','--installed'],
     ['--verify-trial',output,'--output',output],['--verify-trial',output,'--version',keys[0]],
