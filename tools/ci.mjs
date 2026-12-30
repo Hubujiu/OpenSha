@@ -246,15 +246,18 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     assert.ok(branches.submitted>=28800&&branches.submitted===branches.legalCommands&&
       branches.siblingPrefixes>=178&&branches.negativeChecks>=47);
     assert.equal(branches.moves+branches.leanSiblings,branches.submitted);
+    assert.equal(branches.leanCommands,branches.submitted);
     assert.ok(branches.leanSiblings>=22573&&branches.siblingRejections>=19);
     const mixed=run(node,["tools/verify-pool.mjs","--proof"],"mixed-proof");
     const stats=JSON.parse(mixed.match(/^MIXED_IDENTITY (.+)$/m)[1]);
     assert.ok(stats.games>=52 && stats.games===stats.leanGames && stats.coldRestores>=108 && stats.negativeChecks>=48);
     assert.equal(stats.archivedRescues,3);
+    assert.equal(stats.leanCommands,stats.legalCommands);
     const matrix=run(node,["tools/verify-pool.mjs","--matrix-proof"],"mixed-matrix-proof");
     const pairs=JSON.parse(matrix.match(/^MIXED_IDENTITY (.+)$/m)[1]);
     assert.ok(pairs.games>=395 && pairs.games===pairs.leanGames && pairs.negativeChecks>=11);
     assert.equal(pairs.heroPairs,79*78/2);
+    assert.equal(pairs.leanCommands,pairs.legalCommands);
     run(node,["tools/verify-unified-dsl.mjs"],"unified-contracts");
     const differential=(file,tag)=>{
       const log=run(node,["tools/verify-"+file+".mjs"],file);
@@ -313,13 +316,14 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
       assert.ok(intake.responses.some(x=>x.key===key&&x.zone==="event"&&x.amount>0));
     for(const zone of ["hand","equipment","event"])assert.ok(intake.responses.some(r=>r.zone===zone));
     assert.ok(intake.lean.games>0&&intake.lean.steps===intake.steps&&intake.lean.rejected>=4);
+    assert.equal(intake.lean.commands,intake.commands);
     assert.ok(intake.cold>=3*intake.lean.games&&intake.commands>=intake.steps&&intake.forged>=19);
     for(const k of ["spent","playDenied","separateTargets","foreignTitles"])assert.ok(intake.limits[k]>0,k);
     const {admission,product,drafts,bundle,witnesses}=intake;
     assert.equal(admission.requested,intake.reviewed.length);
     assert.equal(admission.installed,intake.baseline+intake.additions.length);
     assert.equal(admission.initial,intake.screen.installedSkills+intake.screen.eligibleSkills);
-    assert.ok(admission.rules>=146&&admission.negativeControls>=120);
+    assert.ok(admission.rules>=146&&admission.negativeControls>=123);
     assert.equal(admission.witnesses,witnesses.length);
     assert.equal(admission.games,intake.lean.games);
     assert.equal(admission.steps,intake.steps);

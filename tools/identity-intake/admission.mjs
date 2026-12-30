@@ -167,6 +167,26 @@ function checkSeats(game,{initial,moves}){
 
 // Hash every line, retaining the bytes of at most one trace at a time.
 // No private moves enter the report.
+// Derive widths from the same bytes as the accepted replay. The staged
+// Lean checker independently enumerates the authorized command set.
+function menuCount({initial,moves,menus}){
+  assert(Array.isArray(menus)&&menus.length===moves.length,'Missing replay menus');
+  let count=0;
+  for(const [i,options] of menus.entries()){
+    assert(Array.isArray(options)&&options.length,'Empty replay menu');
+    const before=i?moves[i-1].next:initial;
+    const commands=new Set();
+    for(const action of options){
+      assert(action.stamp===before.revision&&action.actor===before.actor,'Wrong menu issuer or revision');
+      commands.add(canonical(action));
+    }
+    assert.equal(commands.size,options.length,'Repeated menu command');
+    assert(commands.has(canonical(moves[i].action)),'Selected command missing from menu');
+    count+=commands.size;
+  }
+  return count;
+}
+
 function framesFrom(path,witnesses,games){
   const lineDigests=[],frames=[],trials=[];
   assert(typeof path==='string'&&isAbsolute(path),'Expected the absolute accepted.ndjson path');
@@ -185,8 +205,9 @@ function framesFrom(path,witnesses,games){
       const game=games[trace-1];
       const opening=checkSeats(game,entry);
       assert.equal(lineDigests.at(-1),game.traceSha256,'Changed accepted replay');
-      // Always use the replay's opening, even if the report supplies its own.
-      trials.push({...game,opening});
+      const commands=menuCount(entry);
+      assert.equal(commands,game.commands,'Wrong per-game command count');
+      trials.push({...game,opening,commands});
       for(const w of witnesses){
         if(w.trace!==trace)continue;
         const move=entry.moves[w.revision];
@@ -312,6 +333,9 @@ function controls(request){
   });
   reject('stale steps','games','observed',q=>q.observed.games[0].steps++);
   reject('missing accepted replay','games','observed',q=>q.observed.lean.games--);
+  reject('changed menu width','games','observed',q=>q.observed.games[0].commands++);
+  reject('changed public total','games','observed',q=>q.observed.commands++);
+  reject('changed enumerated total','games','observed',q=>q.observed.lean.commands++);
   reject('missing replay digests','games','observed',q=>q.observed.lineDigests=[]);
   reject('different accepted trace','games','observed',q=>{
     const hash=q.observed.lineDigests[0];

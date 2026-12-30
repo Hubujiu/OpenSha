@@ -31,6 +31,45 @@ def shape (s : Frame) (xs : List Command) : Bool :=
     | 5 => (xs.getLast?.map (·.kind)) == some 7
     | _ => false
 
+def complete (s : Frame) (xs : List Command) : Bool :=
+  if s.prompt == 3 || s.prompt == 5 then MenuDomain.agrees s xs else true
+
+/-- Admission checks the list of choices seen on the actual path, even
+    for games that do not contribute a new skill witness. The submitted
+    entry and the next frame come from the full, separately checked game. -/
+def published (s : Frame) (e : Entry) (xs : List Command) : Bool :=
+  xs.contains e.action && shape s xs && complete s xs
+
+def Presented : Frame → List Entry → List (List Command) → Prop
+  | _, [], [] => True
+  | s, e :: es, xs :: rest => published s e xs = true ∧ Presented e.next es rest
+  | _, _, _ => False
+
+def audit : Frame → List Entry → List (List Command) → Except Nat Nat
+  | _, [], [] => .ok 0
+  | s, e :: es, xs :: rest =>
+    if published s e xs then (audit e.next es rest).map (xs.length + ·)
+    else .error s.revision
+  | s, _, _ => .error s.revision
+
+theorem audit_exact {s : Frame} {es : List Entry} {rows : List (List Command)} {n : Nat}
+    (checked : audit s es rows = .ok n) :
+    Presented s es rows ∧ rows.length = es.length ∧ n = (rows.map List.length).sum := by
+  induction es generalizing s rows n with
+  | nil => cases rows <;> simp_all [audit,Presented]
+  | cons e es ih =>
+    cases rows with
+    | nil => simp [audit] at checked
+    | cons xs rest =>
+      by_cases good : published s e xs = true
+      · cases h : audit e.next es rest with
+        | error k => simp [audit,good,h,Except.map] at checked
+        | ok m =>
+          obtain ⟨seen,len,total⟩ := ih h
+          simp [audit,good,h,Except.map] at checked
+          simp [Presented,good,seen,len,← checked,total]
+      · simp [audit,good] at checked
+
 structure Cursor where
   kernel : Kernel.Sibling.Cursor
   history : SiblingHistory.Cursor
@@ -59,8 +98,7 @@ def row (c : Cursor) (e : Entry) (raw : Json) : Except String (Cursor × Nat) :=
   unless xs[chosen]? == some e.action do throw "wrong selected command"
   unless xs.length == branches.size + 1 do throw "incomplete menu"
   unless toJson xs == (← raw.getObjVal? "actions") && shape s xs do throw "invalid menu shape"
-  if s.prompt == 3 || s.prompt == 5 then
-    unless MenuDomain.agrees s xs do throw "public commands differ from legal domain"
+  unless complete s xs do throw "public commands differ from legal domain"
   for (a,i) in xs.zipIdx do
     if i != chosen then
       let some data := branches[if i < chosen then i else i-1]? | throw "missing sibling"

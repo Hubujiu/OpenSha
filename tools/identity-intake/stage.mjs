@@ -108,10 +108,12 @@ export function runStage(dir,plan){
   const report=JSON.parse(readFileSync(resolve(dir,'play.json'),'utf8'));
   assert.equal(report.source,plan.source);
   assert.equal(report.versions,plan.baseline.length+plan.additions.length);
-  const ok=formal(dir,'verify','../accepted.ndjson');
+  const ok=formal(dir,'menus','../accepted.ndjson');
   const [,games,steps]=ok.match(/Lean accepted (\d+) complete match(?:es)?, (\d+) submitted moves?\./)??[];
   assert.equal(Number(games),report.games.length,ok);
   assert.equal(Number(steps),report.steps,ok);
+  const commands=Number(ok.match(/^Lean matched (\d+) legal commands\.$/m)?.[1]);
+  assert.equal(commands,report.commands,ok);
   if(report.negative){
     const result=invoke(resolve(dir,'formal'),lake,
       ['env','lean','-DautoImplicit=false','-DwarningAsError=true','--run','Main.lean','negative','identity'],
@@ -128,5 +130,5 @@ export function runStage(dir,plan){
   const drafts=JSON.parse(pool.match(/^IDENTITY_POOL (.+)$/m)[1]);
   assert.equal(drafts.products,report.versions);
   assert.equal(drafts.promoted,report.versions);
-  return {...report,product:check,drafts,lean:{games:Number(games),steps:Number(steps),rejected:report.negative}};
+  return {...report,product:check,drafts,lean:{games:Number(games),steps:Number(steps),commands,rejected:report.negative}};
 }

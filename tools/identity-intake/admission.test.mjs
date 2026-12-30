@@ -1,9 +1,11 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {mkdtempSync,rmSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {heroCatalog} from '../../content/hero-catalog.ts';
 import {candidatePlan,selectCandidate} from '../skill-materials/programs.mjs';
 import {productionCatalog} from '../../engine/skill-dsl/catalog.ts';
@@ -74,7 +76,7 @@ function installedTrial(t){
   const report=structuredClone(observation);
   report.commands=report.cold=0;
   let match=newMatch(table,seed);
-  const trace={initial:project(match.state),moves:[]};
+  const trace={initial:project(match.state),moves:[],menus:[]};
   function cold(){
     const text=encode(match);
     match=restore(table,text);
@@ -87,6 +89,7 @@ function installedTrial(t){
     const frame=project(match.state);
     for(const action of view.actions)authorize(frame,command(action));
     report.commands+=view.actions.length;
+    trace.menus.push(view.actions.map(command));
     const chosen=chooseBotAction(view);
     match=submit(match,chosen);
     trace.moves.push({action:command(chosen),next:project(match.state)});
@@ -96,17 +99,18 @@ function installedTrial(t){
   cold();
   const line=JSON.stringify(trace);
   report.steps=report.lean.steps=trace.moves.length;
-  report.games=[{seed,keys,steps:report.steps,seats:match.state.players.map(p=>p.general.versionKey),
+  report.lean.commands=report.commands;
+  report.games=[{seed,keys,steps:report.steps,commands:report.commands,seats:match.state.players.map(p=>p.general.versionKey),
     sha256:digest(encode(match)),traceSha256:digest(line)}];
   writeFileSync(path,line+'\n');
-  return {path,report};
+  return {path,report,trace};
 }
 
 test('installed-only review preserves every entry and requires a complete group witness',t=>{
   assert(artifacts);
   assert.equal(manifest.additions.length,0);
   assert.deepEqual(manifest.checks.map(c=>c.versionKey),[351,1416,13406].map(p=>'msgs-'+p+'-classic'));
-  const {path,report}=installedTrial(t);
+  const {path,report,trace}=installedTrial(t);
   assert.throws(()=>verifyAdmission(manifest,programs,report),/absolute accepted/);
   const changed=structuredClone(report);
   changed.games[0].traceSha256='0'.repeat(64);
@@ -114,7 +118,50 @@ test('installed-only review preserves every entry and requires a complete group 
   const {negativeControls,...actual}=verifyAdmission(manifest,programs,report,path);
   assert.deepEqual(actual,{schema:1,baseline:programs.length,requested:3,additions:0,installed:programs.length,
     initial:slots.length,rules:slots.flatMap(s=>s.programs).length,games:1,steps:report.steps,rejected:0,witnesses:0});
-  assert(negativeControls>=36);
+  assert(negativeControls>=39);
+  const executable=fileURLToPath(new URL('../../formal/.lake/build/bin/rules'+
+    (process.platform==='win32'?'.exe':''),import.meta.url));
+  function replay(){
+    const result=spawnSync(executable,['menus',path],{encoding:'utf8',windowsHide:true});
+    if(result.error)throw result.error;
+    return result;
+  }
+  const valid=replay();
+  assert.equal(valid.status,0,valid.stderr);
+  assert.equal(valid.stdout.trim().split(/\r?\n/).at(-1),'Lean matched '+report.commands+' legal commands.');
+
+  // Leave the submitted command untouched and delete an otherwise legal
+  // card. The remaining commands are individually authorized.
+  for(const kind of [2,6]){
+    const changed=structuredClone(trace);
+    const other=(a,i)=>a.kind===kind&&JSON.stringify(a)!==JSON.stringify(trace.moves[i].action);
+    const i=changed.menus.findIndex((xs,i)=>xs.some(a=>other(a,i)));
+    assert(i>4,'Missing card alternative of kind '+kind);
+    const xs=changed.menus[i];
+    xs.splice(xs.findIndex(a=>other(a,i)),1);
+    writeFileSync(path,JSON.stringify(changed)+'\n');
+    const rejected=replay();
+    assert.equal(rejected.status,1);
+    assert.equal(rejected.stderr.trim(),'OpenSha: game 1: invalid public menu at revision '+i);
+  }
+  // Recompute the line digest so the projection checks the menus too.
+  for(const [edit,message] of [
+    [r=>delete r.menus,/Missing replay menus/],
+    [r=>r.menus.pop(),/Missing replay menus/],
+    [r=>r.menus[0]=[],/Empty replay menu/],
+    [r=>r.menus[0][0].actor++,/issuer or revision/],
+    [r=>r.menus[1][0].stamp++,/issuer or revision/],
+    [r=>r.menus[2].push(r.menus[2][0]),/Repeated menu/],
+    [r=>r.menus[3][0].choice++,/Selected command/],
+    [r=>r.menus[4].push({...r.menus[4][0],choice:1}),/per-game command count/],
+  ]){
+    const copy=structuredClone(trace);
+    edit(copy);
+    const line=JSON.stringify(copy),entry=structuredClone(report);
+    entry.games[0].traceSha256=createHash('sha256').update(line).digest('hex');
+    writeFileSync(path,line+'\n');
+    assert.throws(()=>verifyAdmission(manifest,programs,entry,path),message);
+  }
   writeFileSync(path,'');
   assert.throws(()=>verifyAdmission(manifest,programs,report,path),/Missing accepted replay/);
 });

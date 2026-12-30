@@ -108,14 +108,17 @@ function play(keys,seed,preferCard,recruit){
   assert(!result.games.some(g=>g.seed===seed));
   const table=admittedIdentity(verified,keys);
   let match=cold(newMatch(table,seed));
-  const trace={initial:project(match.state),moves:[]};
+  const trace={initial:project(match.state),moves:[],menus:[]};
+  const begin=result.commands;
   const seen=new Set(),paid=new Map();
   let restored=false,pending,repeat,duel;
   while(match.state.prompt&&trace.moves.length<3000){
     const g=match.state,q=g.prompt,p=g.players[q.actor],turn=g.turn.number;
     checkState(g);
     const frame=project(g),view=perspective(g,q.actor);
-    for(const a of view.actions){authorize(frame,command(a));result.commands++;}
+    const menu=view.actions.map(command);
+    for(const input of menu){authorize(frame,input);result.commands++;}
+    trace.menus.push(menu);
     let a=chooseBotAction(view);
     const key=p.general?.versionKey;
     const reviewed=name=>names.has(key)||peerKeys.has(name);
@@ -253,7 +256,7 @@ function play(keys,seed,preferCard,recruit){
   const seats=match.state.players.map(p=>p.general.versionKey);
   assert.deepEqual([...seats].sort(),[...keys].sort());
   const traceSha256=createHash('sha256').update(logs.at(-1)).digest('hex');
-  result.games.push({seed,keys,seats,steps:trace.moves.length,traceSha256,
+  result.games.push({seed,keys,seats,steps:trace.moves.length,commands:result.commands-begin,traceSha256,
     sha256:createHash('sha256').update(encode(match)).digest('hex')});
 }
 

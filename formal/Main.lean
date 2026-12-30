@@ -107,34 +107,52 @@ def ballotAudit (t : Transcript) (mode : String) : Except String Nat := do
     s := e.next
   return n
 
+def currentTranscript (raw : Json) : Except String Transcript := do
+  let initial ← raw.getObjVal? "initial" >>= SiblingMenus.frame
+  let rows ← (← raw.getObjVal? "moves").getArr?
+  return ⟨initial, ← rows.toList.mapM SiblingMenus.entry⟩
+
+/-- In an intake trial the staged program book is authoritative. The
+    ordinary complete replay must pass as well as every proposed menu. -/
+def menuAudit (raw : Json) (t : Transcript) : Except String Nat := do
+  let menus ← raw.getObjVal? "menus"
+  let rows : List (List OpenSha.Command) ← fromJson? menus
+  unless (← raw.getObj?).size == 3 && toJson rows == menus do throw "invalid menu evidence"
+  match SiblingMenus.audit t.initial t.moves rows with
+  | .ok n => return n
+  | .error i => throw s!"invalid public menu at revision {i}"
+
 def validateFile (path : System.FilePath) (complete : Bool) (mode := "") : IO Unit := do
   let h ← IO.FS.Handle.mk path .read
   let mut games := 0
   let mut steps := 0
-  let mut rejected := 0
+  let mut count := 0
   repeat
     let line ← h.getLine
     if line.isEmpty then break
     let checked := do
       let json ← Json.parse line
-      let transcript ← fromJson? json
+      let transcript ← if mode == "menus" then currentTranscript json else fromJson? json
       let last ← validate transcript complete
-      let n ← if mode != "" then ballotAudit transcript mode else pure 0
+      let n ← if mode == "menus" then menuAudit json transcript
+        else if mode != "" then ballotAudit transcript mode else pure 0
       pure (last,n)
     match checked with
     | .error msg => throw (IO.userError s!"game {games+1}: {msg}")
     | .ok (s,n) =>
       games := games + 1
       steps := steps + s.revision
-      rejected := rejected + n
+      count := count + n
   if games = 0 then throw (IO.userError "empty transcript set")
   let label := if complete then (if games = 1 then "complete match" else "complete matches")
     else if games = 1 then "game prefix" else "game prefixes"
   let unit := if steps = 1 then "move" else "moves"
   IO.println s!"Lean accepted {games} {label}, {steps} submitted {unit}."
-  if mode != "" then
+  if mode == "menus" then
+    IO.println s!"Lean matched {count} legal commands."
+  else if mode != "" then
     let family := if mode == "gifts" then "gift" else if mode == "offers" then "offer" else if mode == "strikes" then "strike" else if mode == "decisions" then "decision" else if mode == "sequences" then "sequence" else if mode == "collections" then "collection" else if mode == "phases" then "phase" else if mode == "claims" then "claim" else if mode == "suits" then "suit" else if mode == "judgments" then "judgment" else if mode == "delays" then "delay" else if mode == "stocks" then "stock" else if mode == "counters" then "counter" else if mode == "refunds" then "refund" else mode
-    IO.println s!"Lean rejected {rejected} other {family} choices."
+    IO.println s!"Lean rejected {count} other {family} choices."
 
 def jsonFile (path : System.FilePath) : IO Json := do
   IO.ofExcept (Json.parse (← IO.FS.readFile path))
@@ -144,11 +162,10 @@ def jsonFile (path : System.FilePath) : IO Json := do
     settle, so only terminal children have to discharge every ledger. -/
 def siblingFile (path menus : System.FilePath) : IO Unit := do
   let raw ← jsonFile path
-  let initial ← IO.ofExcept (raw.getObjVal? "initial" >>= SiblingMenus.frame)
-  let rows ← IO.ofExcept (raw.getObjVal? "moves" >>= Json.getArr?)
-  let moves ← IO.ofExcept (rows.toList.mapM SiblingMenus.entry)
-  let _ ← IO.ofExcept (validate ⟨initial,moves⟩ true)
-  let mut cursor ← IO.ofExcept (SiblingMenus.start initial)
+  let t ← IO.ofExcept (currentTranscript raw)
+  let _ ← IO.ofExcept (validate t true)
+  let moves := t.moves
+  let mut cursor ← IO.ofExcept (SiblingMenus.start t.initial)
   let h ← IO.FS.Handle.mk menus .read
   let mut count := 0
   for e in moves do
@@ -243,6 +260,7 @@ def main (args : List String) : IO UInt32 := do
     | ["generate",path] => IO.FS.writeFile path exported
     | ["samples",path] => IO.FS.writeFile path (toJson samples).compress
     | ["verify",path] => validateFile path true
+    | ["menus",path] => validateFile path true "menus"
     | ["siblings",path,menus] => siblingFile path menus
     | ["prefix",path] => validateFile path false
     | ["staged",path] => validateFile path true "staged"
@@ -279,7 +297,7 @@ def main (args : List String) : IO UInt32 := do
       let r : Ruleset.Request ← IO.ofExcept (fromJson? (← jsonFile path))
       let result ← IO.ofExcept (Ruleset.inspectRequest r)
       IO.println (toJson result).compress
-    | _ => throw (IO.userError "usage: rules siblings GAME MENUS or rules (generate|samples|verify|prefix|staged|strikes|decisions|sequences|collections|phases|claims|suits|judgments|delays|stocks|counters|offers|gifts|refunds|frame-fields|contest|contest-prefix|laboratory|selections|subscriptions|check-pack|run-pack|audit-pack) FILE")
+    | _ => throw (IO.userError "usage: rules siblings GAME MENUS or rules (generate|samples|verify|menus|prefix|staged|strikes|decisions|sequences|collections|phases|claims|suits|judgments|delays|stocks|counters|offers|gifts|refunds|frame-fields|contest|contest-prefix|laboratory|selections|subscriptions|check-pack|run-pack|audit-pack) FILE")
     return 0
   catch err =>
     IO.eprintln s!"OpenSha: {err}"

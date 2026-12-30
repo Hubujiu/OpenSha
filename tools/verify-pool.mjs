@@ -31,6 +31,7 @@ const pairs=new Set(),seen=new Set();
 if(successors||sweep)stats.submitted=0;
 if(successors)stats.siblingPrefixes=0;
 if(siblingsProof){stats.leanSiblings=0;stats.siblingRejections=0}
+if(proof||matrixProof)stats.leanCommands=0;
 const rng=x=>(Math.imul(1664525,x)+1013904223)>>>0;
 
 function eachPair(xs,accept){
@@ -559,6 +560,9 @@ function play(scenario,seed,varied=false,trace=false,cold=false,schedule){
   let match=newMatch(scenario,seed),r=seed+888;
   const history=trace?{initial:project(match.state),moves:[]}:null;
   const menus=siblingsProof?[]:undefined,prior=stats.legalCommands;
+  // The sibling stream already contains the ordered actions. Plain
+  // replays carry just the menu, without duplicating alternate frames.
+  if(history&&!menus)history.menus=[];
   try {
     while(match.state.prompt&&match.state.revision<3000){
       const g=match.state;
@@ -566,7 +570,9 @@ function play(scenario,seed,varied=false,trace=false,cold=false,schedule){
       const view=perspective(g,g.prompt.actor);
       const frame=project(g);
       assert.deepEqual(rulesView(frame),snapshot(g),"projected rule view at "+frame.revision);
-      for(const a of view.actions){authorize(frame,command(a));stats.legalCommands++}
+      const commands=view.actions.map(command);
+      for(const input of commands){authorize(frame,input);stats.legalCommands++}
+      history?.menus?.push(commands);
       let a=chooseBotAction(view);
       if(schedule?.select)a=schedule.select(view,a);
       if(varied&&(r=rng(r))%5===0)a=view.actions[(r>>>8)%view.actions.length];
@@ -626,12 +632,13 @@ function play(scenario,seed,varied=false,trace=false,cold=false,schedule){
         assert.equal(menus.length,history.moves.length);
         writeFileSync(branches,menus.join("\n")+"\n");
       }
-      const result=spawnSync(lean,menus?["siblings",file,branches]:["verify",file],{encoding:"utf8"});
+      const result=spawnSync(lean,menus?["siblings",file,branches]:["menus",file],{encoding:"utf8"});
       if(result.error)throw result.error;
       assert.equal(result.status,0,result.stderr+" "+result.stdout);
       assert.match(result.stdout,/Lean accepted 1 complete match/);
+      const count=stats.legalCommands-prior;
       if(menus){
-        const n=stats.legalCommands-prior-history.moves.length;
+        const n=count-history.moves.length;
         assert.equal(result.stdout.trim(),"Lean accepted 1 complete match, "+history.moves.length+" submitted moves and "+n+" siblings.");
         stats.leanSiblings+=n;
         if(successors)checkSiblingStream(schedule.id,menus,(rows,reason)=>{
@@ -643,7 +650,10 @@ function play(scenario,seed,varied=false,trace=false,cold=false,schedule){
           stats.siblingRejections++;
         });
         unlinkSync(branches);
+      }else{
+        assert.equal(result.stdout.trim().split(/\r?\n/).at(-1),"Lean matched "+count+" legal commands.");
       }
+      stats.leanCommands+=count;
       stats.leanGames++;
       if(sweep)unlinkSync(file);
       if(successors)checkSuccessor(schedule.id,history,rejectPrefix);
@@ -688,6 +698,7 @@ if(successors||sweep){
       if(sweep&&!ids.length){
         const total=epochs.get(row.epoch)??{games:0,moves:0,coldRestores:0,legalCommands:0,submitted:0,leanGames:0};
         if(siblingsProof)total.leanSiblings??=0;
+        if(proof)total.leanCommands??=0;
         for(const name of Object.keys(total))total[name]+=stats[name]-before[name];
         epochs.set(row.epoch,total);
       }
@@ -709,6 +720,7 @@ if(successors||sweep){
     for(const [epoch,total] of epochs){
       assert.equal(total.games,rows.filter(r=>r.epoch===epoch).length);
       assert.equal(total.legalCommands,total.submitted);
+      if(proof)assert.equal(total.leanCommands,total.submitted);
       if(siblingsProof)assert.equal(total.moves+total.leanSiblings,total.submitted);
       if(proof)assert.equal(total.leanGames,total.games);
       console.log("SWEEP_EPOCH "+JSON.stringify({epoch,...total}));
@@ -770,4 +782,5 @@ if(successors||sweep){
   assert.equal(pairs.size,poolKeys.length*(poolKeys.length-1)/2);
 }
 stats.heroPairs=pairs.size;
+if(proof||matrixProof)assert.equal(stats.leanCommands,stats.legalCommands);
 console.log("MIXED_IDENTITY "+JSON.stringify(stats));

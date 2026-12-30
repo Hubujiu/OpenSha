@@ -110,6 +110,7 @@ structure Game where
   seats : List String
   opening : Opening
   steps : Nat
+  commands : Nat
   sha256 : String
   traceSha256 : String
   deriving Lean.FromJson, DecidableEq
@@ -149,6 +150,7 @@ structure Frame where
 structure Replay where
   games : Nat
   steps : Nat
+  commands : Nat
   rejected : Nat
   deriving Lean.FromJson
 
@@ -310,7 +312,7 @@ instance (g : Game) : Decidable (OpeningMatches g) := by
 def gameOK (q : Request) (g : Game) : Bool :=
   g.keys.length == 5 && decide g.keys.Nodup && g.keys.all (keys q.staged).contains &&
     g.seats.length == 5 && decide g.seats.Nodup && g.seats.all g.keys.contains &&
-    g.seed < 4294967296 && 5 < g.steps && g.steps ≤ 3000 && digestOK g.sha256 &&
+    g.seed < 4294967296 && 5 < g.steps && g.steps ≤ 3000 && g.steps ≤ g.commands && digestOK g.sha256 &&
     digestOK g.traceSha256 && decide (OpeningMatches g)
 
 def AddedSlot (q : Request) (w : Witness) : Prop :=
@@ -377,12 +379,22 @@ instance (q : Request) : Decidable (Coverage q) := by
   dsimp only
   infer_instance
 
+/-- Host observations, menu widths read from the original lines, and
+    the result of validating every menu against the staged Lean catalog. -/
+def MenuTotals (o : Observation) : Prop :=
+  o.commands ≥ o.steps ∧ o.commands = (o.games.map Game.commands).sum ∧
+    o.lean.commands = o.commands
+
+instance (o : Observation) : Decidable (MenuTotals o) := by
+  unfold MenuTotals
+  infer_instance
+
 def gamesOK (q : Request) : Bool :=
   let o := q.observed
   o.versions == q.staged.length && o.initial == (slots q.staged).length &&
     !o.games.isEmpty && decide (o.games.map Game.seed).Nodup &&
     decide (o.games.map Game.sha256).Nodup &&
-    o.steps == (o.games.map Game.steps).sum && o.commands ≥ o.steps &&
+    o.steps == (o.games.map Game.steps).sum && decide (MenuTotals o) &&
     o.cold ≥ 3 * o.games.length && o.forged > q.claims.length &&
     o.lean.games == o.games.length && o.lean.steps == o.steps && o.lean.rejected == o.negative &&
     (q.claims.all fun c => o.games.any fun g => g.keys.contains c.key) && decide (Coverage q) &&
@@ -417,7 +429,7 @@ def Trials (q : Request) : Prop :=
   let o := q.observed
   o.versions = q.staged.length ∧ o.initial = (slots q.staged).length ∧
   o.games ≠ [] ∧ (o.games.map Game.seed).Nodup ∧ (o.games.map Game.sha256).Nodup ∧
-  o.steps = (o.games.map Game.steps).sum ∧ o.commands ≥ o.steps ∧
+  o.steps = (o.games.map Game.steps).sum ∧ MenuTotals o ∧
   o.cold ≥ 3 * o.games.length ∧ o.forged > q.claims.length ∧
   o.lean.games = o.games.length ∧ o.lean.steps = o.steps ∧ o.lean.rejected = o.negative ∧
   (∀ c ∈ q.claims, ∃ g ∈ o.games, c.key ∈ g.keys) ∧ Coverage q ∧
@@ -557,6 +569,10 @@ theorem replay_digests (ok : check q = true) :
     q.observed.lineDigests = q.observed.games.map Game.traceSha256 ∧
     q.observed.lineDigests.Nodup :=
   ⟨(coverage ok).2.2.2.1,(coverage ok).2.2.2.2.1⟩
+
+theorem replay_command_totals (ok : check q = true) : MenuTotals q.observed := by
+  obtain ⟨_,_,_,_,_,_,totals,_⟩ := ((check_iff q).mp ok).2.2.2
+  exact totals
 
 theorem replay_openings (ok : check q = true) {g : Game} (mem : g ∈ q.observed.games) :
     OpeningMatches g := by
