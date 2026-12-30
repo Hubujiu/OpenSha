@@ -1,5 +1,6 @@
 import Std
 import Lean.Data.Json
+import OpenSha.IdentityPool
 import OpenSha.IdentityReceipt
 
 /-!
@@ -96,10 +97,18 @@ structure Claim where
   installed : Bool
   deriving Lean.FromJson
 
+/-- Projected from the accepted replay, including games with no new skill witness. -/
+structure Opening where
+  roles : List Nat
+  actors : List Nat
+  initialOrder : List Nat
+  deriving Lean.FromJson, DecidableEq
+
 structure Game where
   seed : Nat
   keys : List String
   seats : List String
+  opening : Opening
   steps : Nat
   sha256 : String
   traceSha256 : String
@@ -285,10 +294,24 @@ def buildOK (q : Request) : Bool :=
     decide ((q.staged.drop q.production.length).map Edition.hero = (fresh q).map Permit.hero) &&
     (selected q).all (fun p => reviewed p.review && q.staged.any (matchesPermit q p))
 
+/-- Five candidates give one row per physical seat. Picks start at the lord.
+    Reuse the pool's random stream with the staged keys, which may include
+    versions outside the production roster. -/
+def OpeningMatches (g : Game) : Prop :=
+  g.seats = IdentityPool.sampled g.seed g.keys ∧
+  g.opening.roles = IdentityPool.roles g.seed ∧
+  g.opening.actors = IdentityPool.seatOrder g.seed ∧
+  g.opening.initialOrder = IdentityPool.deck g.seed g.keys.length
+
+instance (g : Game) : Decidable (OpeningMatches g) := by
+  unfold OpeningMatches
+  infer_instance
+
 def gameOK (q : Request) (g : Game) : Bool :=
   g.keys.length == 5 && decide g.keys.Nodup && g.keys.all (keys q.staged).contains &&
     g.seats.length == 5 && decide g.seats.Nodup && g.seats.all g.keys.contains &&
-    g.seed < 4294967296 && 5 < g.steps && g.steps ≤ 3000 && digestOK g.sha256 && digestOK g.traceSha256
+    g.seed < 4294967296 && 5 < g.steps && g.steps ≤ 3000 && digestOK g.sha256 &&
+    digestOK g.traceSha256 && decide (OpeningMatches g)
 
 def AddedSlot (q : Request) (w : Witness) : Prop :=
   ∃ p ∈ fresh q, p.hero.versionKey = w.versionKey ∧
@@ -345,7 +368,8 @@ def Coverage (q : Request) : Prop :=
   o.witnesses.map Witness.key = obligations q ∧
   (o.witnesses.map Witness.key).Nodup ∧
   o.frames.length = o.witnesses.length ∧
-  ((o.witnesses = [] ∧ o.lineDigests = []) ∨ o.lineDigests = o.games.map Game.traceSha256) ∧
+  o.lineDigests = o.games.map Game.traceSha256 ∧
+  o.lineDigests.Nodup ∧
   ∀ w ∈ o.witnesses, AddedSlot q w ∧ Linked q w
 
 instance (q : Request) : Decidable (Coverage q) := by
@@ -361,8 +385,9 @@ def gamesOK (q : Request) : Bool :=
     o.steps == (o.games.map Game.steps).sum && o.commands ≥ o.steps &&
     o.cold ≥ 3 * o.games.length && o.forged > q.claims.length &&
     o.lean.games == o.games.length && o.lean.steps == o.steps && o.lean.rejected == o.negative &&
-    o.games.all (gameOK q) &&
-    (q.claims.all fun c => o.games.any fun g => g.keys.contains c.key) && decide (Coverage q)
+    (q.claims.all fun c => o.games.any fun g => g.keys.contains c.key) && decide (Coverage q) &&
+    -- Avoid reshuffling every deck for an already rejected receipt.
+    o.games.all (gameOK q)
 
 def check (q : Request) : Bool := planOK q && catalogOK q && buildOK q && gamesOK q
 
@@ -395,8 +420,8 @@ def Trials (q : Request) : Prop :=
   o.steps = (o.games.map Game.steps).sum ∧ o.commands ≥ o.steps ∧
   o.cold ≥ 3 * o.games.length ∧ o.forged > q.claims.length ∧
   o.lean.games = o.games.length ∧ o.lean.steps = o.steps ∧ o.lean.rejected = o.negative ∧
-  (∀ g ∈ o.games, gameOK q g = true) ∧
-  (∀ c ∈ q.claims, ∃ g ∈ o.games, c.key ∈ g.keys) ∧ Coverage q
+  (∀ c ∈ q.claims, ∃ g ∈ o.games, c.key ∈ g.keys) ∧ Coverage q ∧
+  ∀ g ∈ o.games, gameOK q g = true
 
 theorem check_iff (q : Request) :
     check q = true ↔ Plan q ∧ Catalog q ∧ Build q ∧ Trials q := by
@@ -516,7 +541,7 @@ theorem program_bound (ok : check q = true) {e : Edition} (mem : e ∈ q.staged)
 theorem witnessed (ok : check q = true) {c : Claim} (mem : c ∈ q.claims) :
     ∃ g ∈ q.observed.games, c.key ∈ g.keys ∧ g.keys.length = 5 ∧
       g.keys.Nodup ∧ ∀ key ∈ g.keys, key ∈ keys q.staged := by
-  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,every,cover,_⟩ := ((check_iff q).mp ok).2.2.2
+  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,cover,_,every⟩ := ((check_iff q).mp ok).2.2.2
   obtain ⟨g,mg,mc⟩ := cover c mem
   have valid := every g mg
   simp only [gameOK,Bool.and_eq_true,beq_iff_eq,decide_eq_true_eq,List.all_eq_true,
@@ -524,8 +549,21 @@ theorem witnessed (ok : check q = true) {c : Claim} (mem : c ∈ q.claims) :
   exact ⟨g,mg,mc,valid.1,valid.2.1,valid.2.2.1⟩
 
 private theorem coverage (ok : check q = true) : Coverage q := by
-  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,covers⟩ := ((check_iff q).mp ok).2.2.2
+  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,covers,_⟩ := ((check_iff q).mp ok).2.2.2
   exact covers
+
+/-- Installed-only batches have no added slots, but still bind every replay in order. -/
+theorem replay_digests (ok : check q = true) :
+    q.observed.lineDigests = q.observed.games.map Game.traceSha256 ∧
+    q.observed.lineDigests.Nodup :=
+  ⟨(coverage ok).2.2.2.1,(coverage ok).2.2.2.2.1⟩
+
+theorem replay_openings (ok : check q = true) {g : Game} (mem : g ∈ q.observed.games) :
+    OpeningMatches g := by
+  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,every⟩ := ((check_iff q).mp ok).2.2.2
+  have valid := every g mem
+  simp only [gameOK,Bool.and_eq_true,decide_eq_true_eq] at valid
+  exact valid.2
 
 theorem witness_iff (ok : check q = true) (key : String) :
     (∃ w ∈ q.observed.witnesses, w.key = key) ↔
@@ -551,7 +589,7 @@ theorem witness_unique (ok : check q = true) {a b : Witness}
 
 theorem witness_linked (ok : check q = true) {w : Witness} (mem : w ∈ q.observed.witnesses) :
     AddedSlot q w ∧ Linked q w :=
-  (coverage ok).2.2.2.2 w mem
+  (coverage ok).2.2.2.2.2 w mem
 
 theorem witness_physical (ok : check q = true) {w : Witness} (mem : w ∈ q.observed.witnesses) :
     ∃ f ∈ q.observed.frames, f.trace = w.trace ∧ f.index = w.revision ∧

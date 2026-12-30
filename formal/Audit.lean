@@ -884,10 +884,13 @@ run_cmd do
 #print axioms OpenSha.IdentityAdmission.capability_iff
 #print axioms OpenSha.IdentityAdmission.program_bound
 #print axioms OpenSha.IdentityAdmission.witness_iff
+#print axioms OpenSha.IdentityAdmission.replay_digests
+#print axioms OpenSha.IdentityAdmission.replay_openings
 #print axioms OpenSha.IdentityAdmission.witness_unique
 #print axioms OpenSha.IdentityAdmission.witness_linked
 #print axioms OpenSha.IdentityAdmission.witness_physical
 #print axioms OpenSha.IdentityReceipt.physical
+#print axioms OpenSha.IdentityReceipt.recovery_order
 #print axioms OpenSha.IdentityReceipt.moved
 #print axioms OpenSha.IdentityReceipt.debit
 #print axioms OpenSha.IdentityAdmission.witnessed

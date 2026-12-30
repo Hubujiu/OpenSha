@@ -7,6 +7,7 @@ import {productionCatalog} from '../../engine/skill-dsl/catalog.ts';
 import {unifiedIdentity} from '../../standard/unified-identity.ts';
 import {poolKeys} from '../../content/identity-pool.ts';
 import {compileIntake,compilePlan,requireCompiled,noImports} from './compile.mjs';
+import {screen} from './screen.mjs';
 
 const root=new URL('../../',import.meta.url);
 const read=file=>readFileSync(new URL(file,root),'utf8').replaceAll('\r\n','\n');
@@ -26,7 +27,7 @@ test('reviewed groups produce complete isolated builds without modifying the liv
   assert.deepEqual(staged.baseline,poolKeys);
   assert.equal(staged.baseline.length,79);
   const entries=new Map(staged.checks.map(c=>[c.versionKey,c]));
-  assert.deepEqual([...entries.keys()],plan.heroes.map(h=>h.input.hero.versionKey));
+  assert.deepEqual([...entries.keys()],screen(plan).batch);
   assert.deepEqual(staged.additions,staged.checks.filter(c=>!c.installed).map(c=>c.versionKey));
   assert(staged.additions.includes(classic));
   const counterpart='msgs-1178-classic';
@@ -64,12 +65,48 @@ test('reinstalling existing v2 and v3 groups reproduces every production artifac
   for(const [name,data] of Object.entries(stage.artifacts))assert.equal(data,read(name),name);
 });
 
+test('every nonempty subset of the four original additions links in canonical order',()=>{
+  const batch=compilePlan(plan);
+  const original=[1178,467,1058,2150].map(page=>'msgs-'+page+'-classic');
+  const keys=batch.additions.filter(key=>original.includes(key));
+  assert.equal(keys.length,original.length);
+  const records=new Map([...keys,base,installed].map(key=>[key,bytes(emit(key))]));
+  const results=new Set();
+  for(let mask=1;mask<2**keys.length;mask++){
+    const selected=keys.filter((_,index)=>mask&(1<<index));
+    const build=members=>compilePlan(plan,members.map(key=>records.get(key)));
+    const subset=build(selected);
+    assert.deepEqual(subset.additions,selected);
+    assert.deepEqual(subset.baseline,poolKeys);
+    assert.deepEqual(subset.checks,batch.checks.filter(c=>selected.includes(c.versionKey)));
+    assert.deepEqual(build(selected.toReversed()),subset);
+    // Rechecking existing v2 and v3 editions must not change the new
+    // programs or either baseline slot. Only the review manifest grows.
+    const mixed=build([installed,...selected.toReversed(),base]);
+    assert.deepEqual(mixed.artifacts,subset.artifacts);
+    assert.deepEqual(mixed.additions,selected);
+    assert.equal(mixed.checks.length,selected.length+2);
+    for(const text of Object.values(subset.artifacts)){
+      for(const key of keys)assert.equal(text.includes(key),selected.includes(key),key);
+    }
+    results.add(subset.source);
+  }
+  assert.equal(results.size,15);
+  assert.deepEqual(productionCatalog.heroes.map(h=>h.versionKey),poolKeys);
+});
+
 test('the staged compiler refuses partial, duplicated and self-certified inputs',async()=>{
   const one=selectCandidate(plan,'--skill',fresh.input.evidence[0].material.materialId);
   await assert.rejects(compile([]),/complete hero candidates/);
   await assert.rejects(compile([active,active]),/Duplicate candidate/);
   await assert.rejects(compile([bytes(one)]),/complete reviewed hero/);
   await assert.rejects(compile([active+' ']),/canonical file/);
+  let reads=0;
+  const getter=Object.defineProperty([],0,{enumerable:true,get(){reads++;return active}});
+  const proxy=new Proxy([active],{get(){reads++;return 1}});
+  const iterable=Object.assign([active],{*[Symbol.iterator](){reads++;yield active}});
+  for(const invalid of [Array(1),getter,proxy,iterable])await assert.rejects(compile(invalid));
+  assert.equal(reads,0);
   for(const patch of [
     x=>x.hero.skills.pop(), x=>x.evidence.pop(),x=>x.hero.profile.hp++,
     x=>x.hero.skills[0].programs[0].data.frequency='target',

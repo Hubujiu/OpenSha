@@ -8,7 +8,7 @@ import {compareInstalled,installedInputs} from '../skill-materials/installed.mjs
 import {digest,selectCandidate} from '../skill-materials/programs.mjs';
 import {auditAssignments,auditModes} from '../skill-materials/versions.mjs';
 import {installedWitnesses} from '../skill-materials/witnesses.mjs';
-import {inspectCandidate} from './compile.mjs';
+import {inspectCandidate,receiptContract,UnsupportedReceipt} from './preflight.mjs';
 
 const reports=new WeakMap();
 const json=name=>JSON.parse(readFileSync(new URL('../../content/skill-materials/'+name+'.json',import.meta.url),'utf8'));
@@ -53,7 +53,9 @@ function inspect(plan,record,installed,reserved){
   try{
     check=inspectCandidate(plan,record);
     if(!installed)profileRows([{versionKey:check.versionKey,general:check.profile}],[]);
-  }catch{
+  }catch(error){
+    if(error instanceof UnsupportedReceipt)
+      return {...evidence,accepted:false,reason:'unsupported-receipt',key:error.key};
     return {...evidence,accepted:false,reason:installed?'recompile-rejected':'import-rejected'};
   }
   assert.equal(check.installed,installed);
@@ -155,6 +157,10 @@ function screenMaterials(plan,snapshot,audit,groups,membership){
       assert(group.current.includes(id));
       review={key:program.key,kinds:(program.programs??[program.program]).map(p=>p.kind),
         sourceDigest:digest([program.evidence]),compiledDigest:digest(program.compiled)};
+      if(!slot){
+        review.receiptContract=receiptContract(program.evidence.material,review.kinds,program.compiled);
+        if(!review.receiptContract)reasons.add('unsupported-receipt');
+      }
     }else reasons.add('no-exact-review');
     return {...m,groupIndex,versionKey:group?.versionKey??null,installed:!!slot,reviewed:!!program,
       eligible:reasons.size===0,reasons:[...reasons],
@@ -165,6 +171,36 @@ function screenMaterials(plan,snapshot,audit,groups,membership){
   assert.equal(programs.size,0);
   assert.equal(count(materials,m=>m.installed),audit.counts.skills);
   return materials;
+}
+
+// Version keys and canonical records are both explicit selections. Never
+// expand an iterable, getter or sparse input into an implicit batch.
+export function batchValues(values,maximum,message){
+  assert(!types.isProxy(values)&&Array.isArray(values)&&values.length>0&&values.length<=maximum,message);
+  assert(Object.getPrototypeOf(values)===Array.prototype&&Reflect.ownKeys(values).length===values.length+1,
+    'Expected a dense array of strings');
+  const items=[];
+  for(let i=0;i<values.length;i++){
+    const d=Object.getOwnPropertyDescriptor(values,String(i));
+    assert(d?.enumerable&&Object.hasOwn(d,'value')&&typeof d.value==='string',message);
+    items.push(d.value);
+  }
+  return items;
+}
+
+// The plan includes every complete source review. A future review can be
+// valid even when its import or physical evidence is not yet supported.
+export function selectableVersions(groups,keys){
+  const batch=groups.filter(g=>g.reviewed&&g.evidence.compiler?.accepted&&(g.installed||g.eligible))
+    .map(g=>g.versionKey);
+  if(keys===undefined)return batch;
+  const selected=new Set(),usable=new Set(batch);
+  for(const key of batchValues(keys,batch.length,'Expected a nonempty reviewed batch')){
+    assert(usable.has(key),'Expected a complete reviewed candidate');
+    assert(!selected.has(key),'Duplicate candidate');
+    selected.add(key);
+  }
+  return batch.filter(key=>selected.has(key));
 }
 
 /** Only an in-process candidatePlan receipt can authorize screening. The
@@ -187,6 +223,7 @@ export function screen(plan){
   });
   const reviewed=plan.heroes.map(version);
   const eligible=groups.filter(g=>g.eligible).map(g=>g.versionKey);
+  const batch=selectableVersions(groups);
   const pending=snapshot.manifest.inventories.flatMap(i=>i.pending.map(p=>({category:i.category,...p})));
   const {classifications}=audit.counts;
   const summary={
@@ -201,10 +238,13 @@ export function screen(plan){
     witnesses:audit.witnesses.length,divergentWitnesses:count(audit.witnesses,w=>!w.aligned),
     factionReviews:count(installed,h=>h.faction!=='exact'),
     reviewed:reviewed.length,reviewedInstalled:count(installed,h=>h.reviewed),
-    compilerRejected:count(groups,g=>g.reviewed&&!g.evidence.compiler.accepted),eligible:eligible.length,
+    compilerRejected:count(groups,g=>g.reviewed&&!g.evidence.compiler.accepted),
+    unsupportedReceipts:count(groups,g=>g.evidence.compiler?.reason==='unsupported-receipt'),
+    unsupportedSkills:count(materials,m=>m.reasons.includes('unsupported-receipt')),
+    batch:batch.length,eligible:eligible.length,
   };
   const report=freezeData({schema:1,admission:plan.admission,acquisition:plan.acquisition,planDigest:plan.planDigest,
-    summary,materials,groups,installed,pending,reviewed,eligible});
+    summary,materials,groups,installed,pending,reviewed,eligible,batch});
   reports.set(plan,report);
   return report;
 }
@@ -212,19 +252,7 @@ export function screen(plan){
 /** An explicit list is a set of version keys. Always preserve plan order. */
 export function selectBatch(plan,keys){
   const report=screen(plan);
-  if(keys===undefined)keys=report.reviewed;
-  assert(!types.isProxy(keys)&&Array.isArray(keys)&&keys.length>0&&keys.length<=report.reviewed.length,
-    'Expected a nonempty reviewed batch');
-  assert(Object.getPrototypeOf(keys)===Array.prototype&&Reflect.ownKeys(keys).length===keys.length+1,
-    'Expected a dense array of version keys');
-  const selected=new Set();
-  const usable=new Set([...report.eligible,...report.installed.filter(h=>h.canRecompile).map(h=>h.versionKey)]);
-  for(let i=0;i<keys.length;i++){
-    const d=Object.getOwnPropertyDescriptor(keys,String(i));
-    assert(d?.enumerable&&Object.hasOwn(d,'value')&&typeof d.value==='string'&&usable.has(d.value),
-      'Expected a complete reviewed candidate');
-    assert(!selected.has(d.value),'Duplicate candidate');
-    selected.add(d.value);
-  }
+  const selected=new Set(keys===undefined?report.batch:selectableVersions(report.groups,keys));
+  assert(selected.size,'No usable reviewed candidates');
   return plan.heroes.filter(record=>selected.has(version(record))).map(record=>JSON.stringify(record)+'\n');
 }

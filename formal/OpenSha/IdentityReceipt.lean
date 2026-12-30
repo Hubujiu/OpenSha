@@ -11,8 +11,14 @@ display label or a general's identity, to interpret a physical payment.
 namespace OpenSha.IdentityReceipt
 open Lean (Json toJson)
 
+structure Strike where
+  source : Nat
+  card : Nat
+  claimed : Bool
+  deriving Lean.FromJson, DecidableEq
+
 inductive Outcome where
-  | injured (hit amount effect target : Nat) (cards : List Nat)
+  | injured (hit amount effect target : Nat) (cards : List Nat) (attack : Option Strike)
   | retrial (old card : Nat) (zone : String)
   | recruit (effect helper : Nat) (need : String) (cards : List Nat)
   | contest (target : Nat) (cards : List Nat)
@@ -34,6 +40,7 @@ structure Person where
   hp : Int
   cap : Nat
   damage : Option Nat
+  priorChanges : List Health.Delta
   changes : List Health.Delta
   deriving Lean.FromJson, DecidableEq
 
@@ -44,6 +51,7 @@ structure Order where
   kind : Nat
   choice : Nat
   costs : List Nat
+  targets : List Nat
   deriving Lean.FromJson, DecidableEq
 
 structure Frame where
@@ -60,6 +68,7 @@ structure Frame where
   action : Order
   recent : List Order
   pile : Nat
+  priorTransfers : List Routing.Move
   transfers : List Routing.Move
   flags : List String
   afterFlags : List String
@@ -68,7 +77,9 @@ structure Frame where
 /-- The type determines which physical IDs were asserted. An HP price has
     no card, a replacement has two distinct physical legs. -/
 def cards : Outcome → List Nat
-  | .injured _ _ _ _ ids | .recruit _ _ _ ids | .contest _ ids => ids
+  | .injured _ _ _ _ ids attack =>
+    if let some a := attack then if a.claimed then a.card :: ids else ids else ids
+  | .recruit _ _ _ ids | .contest _ ids => ids
   | .retrial old card _ => [old,card]
   | .equipment _ _ card => [card]
   | .health .. => []
@@ -113,12 +124,36 @@ private def announced (body : Json) (branch : String) (op : Json → Bool) : Boo
 private def drawn (f : Frame) (target count : Nat) : List Nat :=
   ((f.transfers.filter fun m => m.src == 0 && m.dst == hand target && !m.bottom).take count).map Routing.Move.id
 
+/-- The live observer reads the damage event. Here the accepted play
+    command, original material, movement and direct debit must agree. -/
+def directAttack (f : Frame) (owner amount : Nat) (a : Strike) :=
+  a.source < f.people.length && a.source != owner &&
+  ["杀","雷杀","火杀"].contains (Deck.face a.card) &&
+  issued f 1 a.source 2 "" &&
+  f.recent.head?.any (fun c => c.targets == [owner] && c.costs == [a.card]) &&
+  f.priorTransfers.contains ⟨a.card,hand a.source,2,false⟩ && f.resolving.contains a.card &&
+  f.people[owner]?.any (fun p => p.priorChanges.contains ⟨0,amount⟩)
+
+def recovered (f : Frame) (owner : Nat) (a : Strike) (ids : List Nat) :=
+  a.claimed && f.transfers.take (ids.length + 1) ==
+    ⟨a.card,2,hand owner,false⟩ :: ids.map (fun id => ⟨id,0,hand owner,false⟩)
+
+private def sourceOK (body : Json) (grants : List String) (f : Frame)
+    (owner amount target : Nat) (branch : String) (ids : List Nat) (attack : Option Strike) :=
+  if grants.contains "card.claim" then
+    owner == target && announced body branch (· == .arr #[.str "claim",.str "availableCosts"]) &&
+    attack.any (fun a => directAttack f owner amount a && recovered f owner a ids)
+  else if grants.contains "card.take" then
+    attack.any (fun a => !a.claimed && a.source == target && directAttack f owner amount a)
+  else attack.isNone
+
 private def afterHit (body : Json) (grants : List String) (program owner : Nat)
-    (r : Report) (f : Frame) (hit amount effect target : Nat) (ids : List Nat) : Bool :=
+    (r : Report) (f : Frame) (hit amount effect target : Nat) (ids : List Nat) (attack : Option Strike) : Bool :=
   match f.people[owner]?, f.people[target]? with
   | some p, some t =>
     0 < hit && hit < r.event && r.event < effect && 0 < amount && p.damage == some amount &&
-    f.actor == owner && t.life == 0 &&
+    f.actor == owner && t.life == 0 && !ids.isEmpty &&
+    sourceOK body grants f owner amount target r.branch ids attack &&
     (!grants.contains "flow.perPoint" ||
       match f.pointOffer with
       | [id,left] => id == program && 0 < left && left ≤ amount
@@ -169,6 +204,17 @@ private def activation (body : Json) (key : String) (owner target ago : Nat) (f 
   f.owner == owner && f.phase == 3 && owner != target && f.people[target]?.any (·.life == 0) &&
     issued f ago owner 1 key && !f.flags.contains mark && f.afterFlags.contains mark
 
+-- A comparison may instead open a target menu. For admission select a
+-- completed direct branch, including an actual debit of the reviewed size.
+private def damage (body : Json) (branch src dst : String) (victim : Nat) (f : Frame) :=
+  (items (atKey body "body")).any fun row =>
+    let ops := items (item row 1)
+    let op := item (item row 1) 0
+    let n := (item op 3).getNat?.toOption.getD 0
+    item row 0 == .str branch && ops.length == 1 && n > 0 &&
+      op == .arr #[.str "damage",.str src,.str dst,toJson n] &&
+      f.people[victim]?.any (fun p => p.changes.head? == some ⟨0,n⟩)
+
 private def contested (body : Json) (owner : Nat) (key branch : String) (f : Frame)
     (target : Nat) (ids : List Nat) : Bool :=
   match ids, f.people[owner]?, f.people[target]?, f.recent.head? with
@@ -179,7 +225,8 @@ private def contested (body : Json) (owner : Nat) (key branch : String) (f : Fra
     issued f 2 owner 0 "" && issued f 1 owner 0 "" &&
     p.hand[pick.choice]? == some first && t.hand[f.action.choice]? == some second &&
     (!(items (atKey body "filters")).contains (.str "higherHp") || t.hp > p.hp) &&
-    item (atKey body "announce") (if won then 0 else 1) == .str branch &&
+    !won && item (atKey body "announce") 1 == .str branch &&
+    damage body "notWin" "target" "owner" owner f &&
     f.transfers.take 2 == [⟨first,hand owner,1,false⟩,⟨second,hand target,1,false⟩]
   | _,_,_,_ => false
 
@@ -188,14 +235,14 @@ private def paid (body : Json) (owner : Nat) (key branch : String) (f : Frame)
   let cost := item (atKey body "prices") price
   activation body key owner target 1 f && f.actor == owner &&
     item cost 0 == .str kind && item cost 1 == value && item cost 2 == .str branch &&
-    f.people[target]?.any fun t => t.changes.any (fun d => d.kind == 0 && d.amount > 0)
+    damage body "paid" "owner" "target" target f
 
 private def semantics (point key : String) (program owner : Nat) (body : Json)
     (grants factions : List String) (f : Frame) (r : Report) : Bool :=
   let pick := f.prompt == 2 && f.action.kind == 0 && f.action.choice < f.count && f.action.costs.isEmpty
   match r.outcome with
-  | .injured hit amount effect target ids =>
-    pick && point == "injured" && afterHit body grants program owner r f hit amount effect target ids
+  | .injured hit amount effect target ids attack =>
+    pick && point == "injured" && afterHit body grants program owner r f hit amount effect target ids attack
   | .retrial old card zone =>
     pick && point == "retrial" && r.branch == "retrial" && grants.contains "judgement.replace" &&
       replaced body owner f old card zone
@@ -203,7 +250,7 @@ private def semantics (point key : String) (program owner : Nat) (body : Json)
     point == "recruit" && grants.contains "response.recruit" && r.branch == "" && r.event < effect &&
       recruited body owner key factions f helper need ids
   | .contest target ids =>
-    pick && point == "play" && grants.contains "choice.compareRanks" &&
+    pick && point == "play" && grants.contains "choice.compareRanks" && grants.contains "health.damage" &&
       contested body owner key r.branch f target ids
   | .equipment target price card =>
     pick && point == "play" && grants.contains "cost.discard" && grants.contains "health.damage" &&
@@ -227,6 +274,34 @@ theorem physical (h : check point key raw program owner issuer stamp grants fact
     Charged owner f r.outcome := by
   simp only [check,Bool.and_eq_true,decide_eq_true_eq] at h
   exact h.1.2
+
+/-- A claim and draw receipt must account for the material of the prior
+    attack before any asserted draw. A draw alone cannot pass. -/
+theorem recovery_order (h : check point key raw program owner issuer stamp grants factions f r = true)
+    {hit amount effect target : Nat} {ids : List Nat} {attack : Option Strike}
+    (eq : r.outcome = .injured hit amount effect target ids attack) (grant : "card.claim" ∈ grants) :
+    ∃ a, attack = some a ∧ directAttack f owner amount a = true ∧ a.claimed = true ∧
+      f.transfers.take (ids.length+1) =
+        ⟨a.card,2,hand owner,false⟩ :: ids.map (fun id => ⟨id,0,hand owner,false⟩) := by
+  have g : grants.contains "card.claim" = true := by simpa using grant
+  simp only [check,Bool.and_eq_true] at h
+  have accepted := h.2
+  cases parse : (Json.parse raw).toOption with
+  | none => simp [parse] at accepted
+  | some body =>
+    simp only [parse,Option.any_some,semantics,eq,Bool.and_eq_true] at accepted
+    have hitOK := accepted.2
+    unfold afterHit at hitOK
+    split at hitOK
+    · simp only [Bool.and_eq_true] at hitOK
+      have ok := hitOK.1.1.2
+      simp only [sourceOK,g,if_true,Bool.and_eq_true] at ok
+      cases attack with
+      | none => simp at ok
+      | some a =>
+        simp only [Option.any_some,Bool.and_eq_true,recovered,beq_iff_eq] at ok
+        exact ⟨a,rfl,ok.2.1,ok.2.2⟩
+    · contradiction
 
 theorem moved (h : check point key raw program owner issuer stamp grants factions f r = true)
     {id : Nat} (mem : id ∈ cards r.outcome) :

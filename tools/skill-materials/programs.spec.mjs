@@ -178,8 +178,11 @@ test('current sources and released program scopes are checked independently for 
   assert(report.counts.installedSkillReferences.page>0&&report.counts.installedSkillReferences.revision>0);
   for(const row of report.rows){
     assert.equal(row.reference.mode,'经典');
-    if(row.status!=='bounded')
+    if(row.status!=='bounded'){
       assert(page(row.reference.skillPageId).reasons.some(s=>s.startsWith('installed-')));
+      assert.throws(()=>selectCandidate(plan,'--skill',row.reference.material),/No reviewed program/);
+      assert.throws(()=>emit(row.versionKey),/No complete reviewed program group/);
+    }
   }
 });
 
@@ -204,23 +207,36 @@ test('an edited program, forged scope or copied reference cannot retain an insta
   }
 });
 
-test('replay examples and operation checks report divergences without treating them as approved semantics',async()=>{
+test('seven current and archived legal prefixes keep edition controls separate from the installed assessment',async()=>{
   const {compareInstalled,installedInputs}=await import('./installed.mjs');
   const {installedWitnesses}=await import('./witnesses.mjs');
   const input=installedInputs(),report=compareInstalled(input);
   const examples=installedWitnesses(report,input.catalog);
-  assert(examples.some(w=>w.kind==='legal-prefix')&&examples.some(w=>w.kind==='operation'));
+  assert.deepEqual(examples.map(w=>w.page),[2051,3608,3667,3674,4000,2476,13704]);
+  assert.deepEqual(examples.filter(w=>!w.aligned).map(w=>w.page),[3608,3674,2476,13704]);
   for(const w of examples){
+    assert.equal(w.kind,'legal-prefix');
+    assert.match(w.context.scenario,/^identity-pool-3-5-/);
+    assert.doesNotMatch(w.control.context.scenario,/^identity-pool-3-5-/);
     const review=report.rows.find(r=>r.reference.skillPageId===w.page);
     assert.equal(w.reference.material,review.reference.material);
     if(!w.aligned){
       assert.notDeepEqual(w.actual,w.expected);
+      assert.deepEqual(w.actual,w.control.actual);
       assert(['narrower','wider','different'].includes(review.status),'Unreported installed discrepancy');
     }else{
       assert.deepEqual(w.actual,w.expected);
+      assert.notDeepEqual(w.actual,w.control.actual);
       assert.equal(review.status,'bounded','Revisit the source assessment of the changed example');
     }
   }
+  const evidence=new Map(examples.map(w=>[w.page,w.context]));
+  assert.deepEqual(evidence.get(3608).selections,[{revision:33,target:0},{revision:34,target:1}]);
+  const comparison=evidence.get(3674);
+  assert.deepEqual([comparison.ranks,comparison.winner,comparison.damageTarget],[[11,10],3,1]);
+  assert.deepEqual(evidence.get(2476).targets,[2,4]);
+  const payment=evidence.get(13704);
+  assert.deepEqual([payment.actor,payment.owner,payment.card,payment.compulsory,payment.payment],[3,0,30,7,8]);
 });
 
 test('two independently reviewed challenge editions keep separate quotas and source owners',()=>{

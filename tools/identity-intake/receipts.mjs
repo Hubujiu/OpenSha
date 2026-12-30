@@ -11,7 +11,10 @@ export function reportedReceipt(w){
     return {event,branch,outcome:{[kind]:data}};
   };
   switch(point){
-    case 'injured':return row('injured','hit amount effect target cards');
+    case 'injured':
+      if(data.attack!==null)assert.deepEqual(Object.keys(data.attack??{}).sort(),['card','claimed','source'],
+        'Unexpected attack receipt fields');
+      return row('injured','hit amount effect target cards attack');
     case 'retrial':return row('retrial','old card zone');
     case 'recruit':return row('recruit','effect helper need cards');
     case 'play':
@@ -35,10 +38,10 @@ export function physicalFrame(moves,index){
       const delta=moves[i].next.people[seat].changes.findLast(d=>d.kind===0);
       if(delta){damage=delta.amount;break}
     }
-    return {hand,equipment,role,life,hp,cap,damage,changes:next.people[seat].changes};
+    return {hand,equipment,role,life,hp,cap,damage,priorChanges:prior.people[seat].changes,changes:next.people[seat].changes};
   });
   return {actor,prompt,owner,phase,count,demand,aidedTarget,pointOffer,resolving,people,action,
     recent:moves.slice(Math.max(0,index-3),index).reverse().map(m=>m.action),
-    pile:prior.draw.length+prior.discard.length,transfers:next.transfers,
+    pile:prior.draw.length+prior.discard.length,priorTransfers:prior.transfers,transfers:next.transfers,
     flags:prior.flags,afterFlags:next.flags};
 }

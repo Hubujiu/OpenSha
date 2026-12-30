@@ -10,6 +10,7 @@ import {fileURLToPath} from 'node:url';
 import {productionCatalog} from '../../engine/skill-dsl/catalog.ts';
 import {singleLedgers} from '../../engine/skill-dsl/channels.ts';
 import {ruleIdentity} from '../../content/identity-profiles.ts';
+import {hand} from '../../engine/movement.ts';
 import {atomicCapabilities} from '../../engine/atomic/registry.ts';
 import {candidatePrograms,digest} from '../skill-materials/programs.mjs';
 import {challengeOperations,eventOperations,packOperations} from '../ability-inventory/instructions.mjs';
@@ -128,26 +129,46 @@ function checkSeats(game,{initial,moves}){
   assert(game,'Unreported replay');
   assert.equal(moves.length,game.steps,'Wrong per-game move count');
   const expected=game.seats.map(key=>aliases.get(key)??key);
-  const seated=Array(5).fill('');
+  const seated=Array(5).fill(''),roles=initial.people.map(p=>p.role),actors=[];
   assert.deepEqual(initial.pool,expected.map(key=>[key]),'Mismatched opening candidates');
   assert.deepEqual(initial.people.map(p=>p.general),seated,'Preselected opening seat');
+  assert(initial.revision===0&&initial.result===0&&initial.actor===initial.first,'Invalid opening state');
   for(const [i,{action,next}] of moves.entries()){
+    assert.equal(action.stamp,i,'Wrong accepted command stamp');
     if(i<5){
+      const before=i===0?initial:moves[i-1].next;
       assert.equal(seated[action.actor],'','Repeated draft seat');
       assert.equal(action.choice,0,'Unexpected draft choice');
+      assert(before.turn===0&&before.prompt===1&&before.count===1,'Wrong draft prompt');
+      assert.deepEqual(before.pool,initial.pool,'Changed candidate rows');
+      assert.deepEqual(before.initialOrder,[],'Premature deal');
+      assert.deepEqual(before.draw,initial.draw,'Changed draft pile');
+      assert.deepEqual(action,{stamp:i,actor:before.actor,kind:0,choice:0,name:'',costs:[],targets:[]},
+        'Unexpected draft command');
+      actors.push(action.actor);
       seated[action.actor]=expected[action.actor];
+    }
+    if(i>=4){
+      assert(next.prompt!==1,'Reopened draft');
+      assert.deepEqual(next.pool,[],'Retained candidate rows');
     }
     assert.equal(next.revision,i+1,'Wrong accepted revision');
     assert.deepEqual(next.people.map(p=>p.general),seated,'Mismatched replay seats');
+    assert.equal(next.first,initial.first,'Changed first seat');
+    assert.deepEqual(next.people.map(p=>p.role),roles,'Changed replay roles');
+    assert(i===moves.length-1?Number.isSafeInteger(next.result)&&next.result>0:next.result===0,'Wrong end of replay');
   }
   assert.deepEqual(seated,expected,'Incomplete draft');
+  const {initialOrder,turn,owner}=moves[4].next;
+  assert(turn===1&&owner===initial.first,'Wrong first turn');
+  assert.deepEqual(initial.draw,initialOrder.map((_,i)=>i),'Wrong initial pile');
+  return {roles,actors,initialOrder};
 }
 
 // Hash every line, retaining the bytes of at most one trace at a time.
 // No private moves enter the report.
 function framesFrom(path,witnesses,games){
-  const lineDigests=[],frames=[];
-  if(path===undefined&&!witnesses.length)return {lineDigests,frames};
+  const lineDigests=[],frames=[],trials=[];
   assert(typeof path==='string'&&isAbsolute(path),'Expected the absolute accepted.ndjson path');
   const fd=openSync(path,'r'),buffer=Buffer.alloc(128*1024);
   try{
@@ -161,7 +182,11 @@ function framesFrom(path,witnesses,games){
       assert(bytes,'Empty replay line');
       lineDigests.push(hash.digest('hex'));
       const entry=JSON.parse(Buffer.concat(pieces).toString('utf8'));
-      checkSeats(games[trace-1],entry);
+      const game=games[trace-1];
+      const opening=checkSeats(game,entry);
+      assert.equal(lineDigests.at(-1),game.traceSha256,'Changed accepted replay');
+      // Always use the replay's opening, even if the report supplies its own.
+      trials.push({...game,opening});
       for(const w of witnesses){
         if(w.trace!==trace)continue;
         const move=entry.moves[w.revision];
@@ -186,7 +211,7 @@ function framesFrom(path,witnesses,games){
     if(bytes)consume(Buffer.alloc(0),true);
   }finally{closeSync(fd);}
   assert.equal(lineDigests.length,games.length,'Missing accepted replay');
-  return {lineDigests,frames};
+  return {lineDigests,frames,games:trials};
 }
 
 function request(plan,programs,observed,accepted){
@@ -202,7 +227,7 @@ function request(plan,programs,observed,accepted){
   const atoms=atomicCapabilities.map(({operation,id})=>({operation,id})).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
   return {production:productionCatalog.heroes.map(edition),permits:permits(),atoms,
     schema,scope,source,digest:digest(checks),baseline,claims,additions,staged,
-    observed:{source:observed.source,versions,initial,games,steps,negative,cold,commands,forged,lean,witnesses,...traces}};
+    observed:{source:observed.source,versions,initial,steps,negative,cold,commands,forged,lean,witnesses,...traces}};
 }
 
 function lake(args,input){
@@ -287,6 +312,39 @@ function controls(request){
   });
   reject('stale steps','games','observed',q=>q.observed.games[0].steps++);
   reject('missing accepted replay','games','observed',q=>q.observed.lean.games--);
+  reject('missing replay digests','games','observed',q=>q.observed.lineDigests=[]);
+  reject('different accepted trace','games','observed',q=>{
+    const hash=q.observed.lineDigests[0];
+    q.observed.lineDigests[0]=(hash[0]==='0'?'1':'0')+hash.slice(1);
+  });
+  const free=request.observed.games.findIndex((_,i)=>!request.observed.witnesses.some(w=>w.trace===i+1));
+  // Keep the digests, distinct keys and witness links intact. Only the
+  // independent simulation of this opening should reject these edits.
+  reject('different game seed','games','observed',q=>{
+    const {games,witnesses}=q.observed;
+    const index=free<0?0:free;
+    let seed=games[index].seed;
+    do{seed=(seed+1)>>>0;}while(games.some(g=>g.seed===seed));
+    games[index].seed=seed;
+    for(const w of witnesses)if(w.trace===index+1)w.seed=seed;
+  });
+  const exchange=(xs,i,j)=>{[xs[i],xs[j]]=[xs[j],xs[i]];};
+  reject('reordered game keys','games','observed',q=>exchange(q.observed.games[0].keys,0,1));
+  reject('different roles','games','observed',q=>{
+    const {roles}=q.observed.games[0].opening;
+    exchange(roles,roles.indexOf(1),roles.indexOf(3));
+  });
+  reject('different draft order','games','observed',q=>exchange(q.observed.games[0].opening.actors,1,2));
+  reject('different opening deck','games','observed',q=>{
+    const {initialOrder}=q.observed.games[0].opening;
+    exchange(initialOrder,initialOrder.length-2,initialOrder.length-1);
+  });
+  if(free>=0&&request.observed.games.length>1)reject('reused game trace','games','observed',q=>{
+    // Make the two digests agree, outside any skill witness. Only a
+    // distinct trace for each game can prevent this substitution.
+    const o=q.observed;
+    o.lineDigests[free]=o.games[free].traceSha256=o.lineDigests[free===0?1:0];
+  });
   reject('forged rejection tally','games','observed',q=>q.observed.lean.rejected++);
   if(request.observed.witnesses.length){
     const witness=edit=>q=>edit(q.observed.witnesses[0]);
@@ -302,7 +360,6 @@ function controls(request){
     reject('wrong witness seat','games','observed',witness(w=>w.actor=(w.actor+1)%5));
     reject('altered witness command','games','observed',witness(w=>w.command.body+='x'));
     reject('different save','games','observed',witness(w=>w.sha256+='x'));
-    reject('different accepted trace','games','observed',q=>q.observed.lineDigests[0]+='x');
     reject('out-of-order move','games','observed',q=>q.observed.frames[0].nextRevision++);
     for(const [i,w] of request.observed.witnesses.entries()){
       const [kind]=Object.keys(w.receipt.outcome);
@@ -342,6 +399,27 @@ function controls(request){
       if(w.point==='play'||w.point==='recruit')frame('detached activation',f=>f.recent.at(kind==='contest'?2:0).name+='-other');
       if(kind==='retrial')frame('wrong swap order',f=>[f.transfers[0],f.transfers[1]]=[f.transfers[1],f.transfers[0]]);
       if(kind==='recruit')frame('wrong caller',f=>f.aidedTarget=(w.actor+1)%5);
+      if(w.point==='play'){
+        const victim=kind==='contest'?w.actor:w.receipt.outcome[kind].target;
+        frame('missing damage',f=>f.people[victim].changes=[]);
+        frame('wrong damage amount',f=>f.people[victim].changes[0].amount++);
+      }
+      const attack=w.receipt.outcome.injured?.attack;
+      if(attack){
+        change('missing attack',o=>o.attack=null);
+        change('wrong source',o=>o.attack.source=w.actor);
+        change('wrong material',o=>o.attack.card=(attack.card+1)%162);
+        change('wrong recovery',o=>o.attack.claimed=!attack.claimed);
+        frame('unrelated attack',f=>f.recent[0].targets=[attack.source]);
+        frame('unpaid attack',f=>f.priorTransfers=[]);
+        frame('unresolved injury',f=>f.people[w.actor].priorChanges=[]);
+        frame('spent material',f=>f.resolving=f.resolving.filter(id=>id!==attack.card));
+        if(attack.claimed){
+          frame('draw without recovery',f=>f.transfers.shift());
+          frame('wrong recovery recipient',f=>f.transfers[0].dst=hand(attack.source));
+          frame('draw before recovery',f=>[f.transfers[0],f.transfers[1]]=[f.transfers[1],f.transfers[0]]);
+        }
+      }
     }
   }
   return cases;
