@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
 import {readFileSync} from "node:fs";
+import {createHash} from "node:crypto";
 import {plainData} from "../engine/skill-dsl/data.ts";
 import {compileProgram} from "../engine/skill-dsl/compiler.ts";
 import {compileSkillLibrary} from "../engine/skill-dsl/library.ts";
@@ -8,11 +9,18 @@ import {admitSkillLibrary,instantiateSkillTable,admittedGeneral} from "../engine
 import {newMatch,submit,encode,restore,restoreAsync} from "../engine/match.ts";
 import {legalActions} from "../engine/rules.ts";
 import {identity} from "../standard/identity.ts";
+import {contest} from "../standard/contest.ts";
+import {laboratory} from "../standard/lab.ts";
+import {unifiedIdentity} from "../standard/unified-identity.ts";
+import {heroSkillBindings} from "../content/hero-skill-bindings.ts";
+import {compulsory} from "../engine/generated.ts";
+import {has,publicSkills} from "../engine/abilities/loadout.ts";
+import {enabled,ruleSeat} from "../engine/ruleset/core.ts";
 import {perspective} from "../engine/view.ts";
 import {chooseBotAction} from "../engine/bot.ts";
-import {loadPack,programId,saveIdentity,scenarioId} from "../engine/ruleset/pack.ts";
+import {definePack,loadNamedPack,loadPack,programId,saveIdentity,scenarioId} from "../engine/ruleset/pack.ts";
 import {legacyStockPack} from "../content/legacy-stock-pack.ts";
-import {legacyStockIdentity} from "../engine/legacy-stock-save.ts";
+import {legacyStockIdentity,namedReplay} from "../engine/legacy-stock-save.ts";
 
 function hero(versionKey,runtimeName,id,binding="skill"){
   const key=versionKey+"/ready";
@@ -185,3 +193,125 @@ test("stock upgrade still rejects invalid and noncanonical historical commands",
     await assert.rejects(restoreAsync(scenario,source));
   }
 });
+
+test("each named stock rule now requires its exact active skill, including the second marked query",()=>{
+  const old=loadNamedPack(),current=loadPack(true);
+  let changed=0;
+  for(const previous of old.rules){
+    const r=current.rules.find(r=>r.id===previous.id);
+    if(!previous.bindTo.general){
+      assert.deepEqual(r,previous);
+      continue;
+    }
+    const {general,skills}=heroSkillBindings.find(h=>h.general.name===previous.bindTo.general.name);
+    const {key}=skills.find(s=>s.dslRuleIds.includes(r.id));
+    assert.deepEqual(r,{...previous,bindTo:{skill:{name:key}}});
+    const active=(profile,patch={})=>{
+      const seat=ruleSeat({general:profile,life:"alive",hp:3,maxHp:3,equipment:{},...patch},0,[]);
+      const view={people:[seat],marks:old.rules.map(r=>({id:r.id,owner:0})),stopped:false};
+      return enabled(r,view,{point:r.point,actor:0,family:"锦囊"},{owner:0,id:r.id},r.replace!==null);
+    };
+    assert(active(general));
+    assert(active({...general,name:"changed display"}));
+    assert(!active({...general,skills:["elsewhere/"+key]}));
+    assert(!active(general,{withheld:key}));
+    assert(!active(general,{concealed:true}));
+    assert(active(general,{withheld:"elsewhere/"+key}));
+    assert.equal(active(general,{mountedSilence:true}),compulsory.includes(key));
+    changed++;
+  }
+  assert.equal(changed,7);
+  assert.deepEqual(current.labels,old.labels);
+  assert.equal(current.rules.length,old.rules.length);
+});
+
+test("old identity signatures cover the exact authored modifiers, layout, and stock edition",()=>{
+  const custom=n=>definePack([{id:60019,title:"Local",point:"@handLimit",
+    bindTo:{general:{name:"陆逊"}},replace:{add:{n}}}]);
+  const scenario=identity(5,false,custom(1));
+  const old=loadNamedPack(scenario.rulePack),current=loadPack(true,scenario.rulePack);
+  const start=newMatch(scenario,17),action=legalActions(start.state)[0];
+  assert.deepEqual(start.state.rules,current);
+  assert.deepEqual(current.rules.at(-1),old.rules.at(-1));
+  for(const version of [2,3]){
+    const sign=version===3?saveIdentity:scenarioId;
+    const saved={version,scenario:scenario.id,seed:17,rules:sign(scenario,old),moves:[]};
+    const match=restore(scenario,JSON.stringify(saved));
+    assert.deepEqual(match.state.rules,old);
+    const continued=submit(match,action);
+    assert.deepEqual(restore(scenario,encode(continued)).state,continued.state);
+    assert.equal(JSON.parse(encode(continued)).rules,saveIdentity(scenario,old));
+    const altered=pack=>({...pack,rules:pack.rules.map(r=>r===pack.rules[0]?{...r,body:"skip"}:r)});
+    assert.equal(namedReplay(scenario,altered(current),version,saved.rules),undefined);
+    for(const rules of [saved.rules+"!",sign(scenario,altered(old)),sign(scenario,loadNamedPack()),
+        sign(scenario,loadNamedPack(custom(2))),sign(identity(4),old)]){
+      assert.throws(()=>restore(scenario,JSON.stringify({...saved,rules})),/Different rule pack/);
+    }
+    if(version===2)assert.throws(()=>restore(scenario,
+      JSON.stringify({...saved,moves:[{...action,extraField:false}]})),/Noncanonical/);
+  }
+});
+
+test("contest deputies still require reveal and the lab retains its original subscriptions",()=>{
+  const pair=newMatch(contest("factions"),42).state.rules;
+  const lab=newMatch(laboratory(["陆逊","孙尚香"]),42).state.rules;
+  assert.deepEqual(pair,loadNamedPack());
+  for(const r of pair.rules)assert.deepEqual(lab.rules.find(t=>t.id===r.id),r);
+  const profile=name=>heroSkillBindings.find(h=>h.general.name===name).general;
+  const deputy=(book,concealed)=>{
+    const person=ruleSeat({general:profile("孙尚香"),partner:profile("陆逊"),equipment:{},
+      life:"alive",hp:3,maxHp:3,concealed},0,[]);
+    const e={point:"失去最后手牌后",actor:0},r=book.rules.find(t=>t.point===e.point);
+    return enabled(r,{people:[person],stopped:false},e,{owner:0,id:r.id});
+  };
+  assert(deputy(pair,false));
+  assert(!deputy(pair,true));
+  assert(!deputy(loadPack(true),false));
+});
+
+// Command prefixes and SHA-256 of the saves before and after accepting the
+// historical loss prompt were recorded on 693ac2ad. These drafts reach
+// suppression through a legal attack, sealed reply and physical transfer.
+const removedPrompts=[
+  {skill:"枭姬",seat:0,member:1602,seed:3,revision:22,choices:{20:1,21:2},
+    before:"8341bb90e22b42991db910ecb4945b0ab159d379014cbae30cc6318aa8e0e855",
+    after:"7a28731a39a9f9cd991054bc297ad677cf77e2803fcf6232cd9b684b69cbf3bf"},
+  {skill:"连营",seat:4,member:2086,seed:0,revision:65,choices:{5:24,8:1,60:3,63:1},
+    before:"7c3c890efaac2811ff81c87821f9aab808df6c2e7b2123f73c227e9159446951",
+    after:"8310c5c567d9b5f4c0403f22f103998c1cd644c2592b732013515a5f8b0204dd"},
+];
+const sha=text=>createHash("sha256").update(text).digest("hex");
+for(const {skill,seat,member,seed,revision,choices,before,after} of removedPrompts){
+  test("铁骑 suppresses "+skill+" while the original v3 save keeps its pending reply",async()=>{
+    const scenario=unifiedIdentity([3521,561,member,367,1416].map(n=>"msgs-"+n+"-classic"));
+    let current=newMatch(scenario,seed);
+    while(current.state.revision<revision){
+      const g=current.state,v=perspective(g,g.prompt.actor);
+      current=submit(current,g.revision in choices?v.actions[choices[g.revision]]:chooseBotAction(v));
+    }
+    const p=current.state.players[seat];
+    assert.equal(p.mountedSilence,true);
+    assert(!has(p,skill));
+    assert(!publicSkills(p).includes(skill));
+    assert.equal(current.state.prompt.kind,"play");
+    assert.notEqual(current.state.prompt.actor,seat);
+    const saved=encode(current);
+    assert.deepEqual(restore(scenario,saved).state,current.state);
+
+    const old={...JSON.parse(saved),rules:saveIdentity(scenario,loadNamedPack(scenario.rulePack))};
+    const archived=JSON.stringify(old);
+    assert.equal(sha(archived),before);
+    const match=restore(scenario,archived);
+    assert.equal(encode(match),archived);
+    assert.deepEqual(match.moves,current.moves);
+    assert.equal(match.state.prompt.actor,seat);
+    assert.equal(match.state.prompt.title,skill);
+    const accept=legalActions(match.state)[0];
+    assert.throws(()=>submit(current,accept));
+    const continued=submit(match,accept),updated=encode(continued);
+    assert.equal(sha(updated),after);
+    assert.deepEqual((await restoreAsync(scenario,updated)).state,continued.state);
+    // Changing just the signature cannot import the legacy-only response.
+    assert.throws(()=>restore(scenario,JSON.stringify({...JSON.parse(updated),rules:JSON.parse(saved).rules})));
+  });
+}

@@ -48,7 +48,7 @@
     "skillsWithQueryReturns": 43,
     "skillsWithResolvedCallbacks": 4,
     "runtimeDispatchCases": 149,
-    "analyzedFunctions": 5116,
+    "analyzedFunctions": 5117,
     "analyzedRegions": 853,
     "unresolvedEffectDispatch": 0,
     "skillsWithoutStaticEffects": 33,
@@ -62865,13 +62865,25 @@
         },
         {
           "file": "content/legacy-stock-pack.ts",
-          "line": 371,
+          "line": 375,
           "function": "<module>",
           "form": "literal"
         },
         {
           "file": "content/legacy-stock-pack.ts",
-          "line": 371,
+          "line": 375,
+          "function": "<module>",
+          "form": "resolved-data-binding"
+        },
+        {
+          "file": "content/legacy-stock-pack.ts",
+          "line": 377,
+          "function": "<module>",
+          "form": "literal"
+        },
+        {
+          "file": "content/legacy-stock-pack.ts",
+          "line": 377,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -75685,6 +75697,12 @@
       "sourceReferences": [
         {
           "file": "content/compiled/base-pack.ts",
+          "line": 190,
+          "function": "<module>",
+          "form": "literal"
+        },
+        {
+          "file": "content/compiled/base-pack.ts",
           "line": 374,
           "function": "<module>",
           "form": "literal"
@@ -75702,6 +75720,12 @@
           "form": "literal"
         },
         {
+          "file": "content/legacy-stock-pack.ts",
+          "line": 380,
+          "function": "<module>",
+          "form": "literal"
+        },
+        {
           "file": "content/skill-library.ts",
           "line": 172,
           "function": "<module>",
@@ -75710,6 +75734,12 @@
         {
           "file": "content/skill-library.ts",
           "line": 173,
+          "function": "<module>",
+          "form": "literal"
+        },
+        {
+          "file": "content/skill-library.ts",
+          "line": 211,
           "function": "<module>",
           "form": "literal"
         },
@@ -84380,6 +84410,18 @@
       "sourceReferences": [
         {
           "file": "content/compiled/base-pack.ts",
+          "line": 261,
+          "function": "<module>",
+          "form": "literal"
+        },
+        {
+          "file": "content/compiled/base-pack.ts",
+          "line": 293,
+          "function": "<module>",
+          "form": "literal"
+        },
+        {
+          "file": "content/compiled/base-pack.ts",
           "line": 384,
           "function": "<module>",
           "form": "literal"
@@ -84397,6 +84439,12 @@
           "form": "literal"
         },
         {
+          "file": "content/legacy-stock-pack.ts",
+          "line": 380,
+          "function": "<module>",
+          "form": "literal"
+        },
+        {
           "file": "content/skill-library.ts",
           "line": 224,
           "function": "<module>",
@@ -84405,6 +84453,18 @@
         {
           "file": "content/skill-library.ts",
           "line": 225,
+          "function": "<module>",
+          "form": "literal"
+        },
+        {
+          "file": "content/skill-library.ts",
+          "line": 262,
+          "function": "<module>",
+          "form": "literal"
+        },
+        {
+          "file": "content/skill-library.ts",
+          "line": 294,
           "function": "<module>",
           "form": "literal"
         },
@@ -87218,6 +87278,12 @@
       "sourceReferences": [
         {
           "file": "content/compiled/base-pack.ts",
+          "line": 144,
+          "function": "<module>",
+          "form": "literal"
+        },
+        {
+          "file": "content/compiled/base-pack.ts",
           "line": 369,
           "function": "<module>",
           "form": "literal"
@@ -87235,6 +87301,12 @@
           "form": "literal"
         },
         {
+          "file": "content/legacy-stock-pack.ts",
+          "line": 380,
+          "function": "<module>",
+          "form": "literal"
+        },
+        {
           "file": "content/skill-library.ts",
           "line": 120,
           "function": "<module>",
@@ -87243,6 +87315,12 @@
         {
           "file": "content/skill-library.ts",
           "line": 121,
+          "function": "<module>",
+          "form": "literal"
+        },
+        {
+          "file": "content/skill-library.ts",
+          "line": 159,
           "function": "<module>",
           "form": "literal"
         },
@@ -88053,6 +88131,12 @@
           "form": "literal"
         },
         {
+          "file": "content/compiled/base-pack.ts",
+          "line": 47,
+          "function": "<module>",
+          "form": "literal"
+        },
+        {
           "file": "content/hero-catalog.ts",
           "line": 42,
           "function": "<module>",
@@ -88061,6 +88145,12 @@
         {
           "file": "content/legacy-stock-pack.ts",
           "line": 327,
+          "function": "<module>",
+          "form": "literal"
+        },
+        {
+          "file": "content/legacy-stock-pack.ts",
+          "line": 380,
           "function": "<module>",
           "form": "literal"
         },
@@ -88079,6 +88169,12 @@
         {
           "file": "content/skill-library.ts",
           "line": 397,
+          "function": "<module>",
+          "form": "literal"
+        },
+        {
+          "file": "content/skill-library.ts",
+          "line": 50,
           "function": "<module>",
           "form": "literal"
         },
@@ -88384,6 +88480,12 @@
           "form": "literal"
         },
         {
+          "file": "content/compiled/base-pack.ts",
+          "line": 98,
+          "function": "<module>",
+          "form": "literal"
+        },
+        {
           "file": "content/hero-catalog.ts",
           "line": 31,
           "function": "<module>",
@@ -88392,6 +88494,18 @@
         {
           "file": "content/legacy-stock-pack.ts",
           "line": 332,
+          "function": "<module>",
+          "form": "literal"
+        },
+        {
+          "file": "content/legacy-stock-pack.ts",
+          "line": 380,
+          "function": "<module>",
+          "form": "literal"
+        },
+        {
+          "file": "content/skill-library.ts",
+          "line": 107,
           "function": "<module>",
           "form": "literal"
         },
@@ -89845,6 +89959,12 @@
       "sourceReferences": [
         {
           "file": "content/compiled/base-pack.ts",
+          "line": 320,
+          "function": "<module>",
+          "form": "literal"
+        },
+        {
+          "file": "content/compiled/base-pack.ts",
           "line": 389,
           "function": "<module>",
           "form": "literal"
@@ -89858,6 +89978,12 @@
         {
           "file": "content/legacy-stock-pack.ts",
           "line": 357,
+          "function": "<module>",
+          "form": "literal"
+        },
+        {
+          "file": "content/legacy-stock-pack.ts",
+          "line": 380,
           "function": "<module>",
           "form": "literal"
         },
@@ -89888,6 +90014,12 @@
         {
           "file": "content/skill-library.ts",
           "line": 308,
+          "function": "<module>",
+          "form": "literal"
+        },
+        {
+          "file": "content/skill-library.ts",
+          "line": 337,
           "function": "<module>",
           "form": "literal"
         },
@@ -89947,7 +90079,7 @@
         },
         {
           "file": "standard/lab.ts",
-          "line": 35,
+          "line": 36,
           "function": "<module>",
           "form": "literal"
         },
@@ -94147,7 +94279,7 @@
   },
   "sourceHashes": {
     "content/bot-policies.ts": "090ce10abbae27ff34d44fcb31994c8dcdfa4d6c613d85c5cfc1177e2a766398",
-    "content/compiled/base-pack.ts": "50b4a6adf8ce48ef3a8655db2c38673c0ecc750969d8d9779d0d005b4ab36001",
+    "content/compiled/base-pack.ts": "87bfa752d0ea80a1beac6a2c43d1840ed34e605691f1013c3530ca9c7d1e5f80",
     "content/compiled/identity-imports.ts": "0ff5029c9d40076e1306e85e754425cb567ea9ae11d297b862c1e4128adcc2dd",
     "content/compiled/skill-bindings.ts": "aa87d91d2bb333046b9158b918714cc7d6e312e5bcbbf90d3247105ead34529f",
     "content/compiled/skill-references.ts": "5e3c208fc2422bfe7ebfba7b7d3a8ceffbbd5c9f689b3c35f3eb203ee20f41de",
@@ -94160,7 +94292,7 @@
     "content/identity-profiles.ts": "33a72cc9052a8568b7a6d21606d9a5c2a702a09e6c6c83a6945995e6363a8dc4",
     "content/legacy-events.ts": "8eac6358d7aa03ce9f58a91564d37e64646dc84a52fa02fb3855db2f177967e0",
     "content/legacy-evidence.ts": "d6d2b4ed81fea75d9981b5542ee5a206fd96945a4db035ad720f764ca07860d6",
-    "content/legacy-stock-pack.ts": "ca549cba19f1f6e93344c0a5ef84a98a4548cda20a12e540cf2eabf930ff9cc5",
+    "content/legacy-stock-pack.ts": "ca80269d068ca8591370c98124c12674a9a903ac390487e030e297b6abdae21f",
     "content/phase-hooks.ts": "2e45486e29bf8a7c0554467e988d6ded2d089570a3f8c69f00fd531bf3dad16d",
     "content/selected.ts": "0c67c522b27670f9d1614674750b060e92e997fa23e95c329a47de6acf195860",
     "content/skill-actions.ts": "d48dd9ec942e892c336a035b9065a1a0cb0b0a64b9b29b603477a26d2c1c2f07",
@@ -94177,7 +94309,7 @@
     "content/skill-intercepts.ts": "87585e146045ace5e5ed5fd70f5b3a750e781ccd7f2d0f7ff91bc0fae6690ed0",
     "content/skill-judgments.ts": "c2073bc6f525ebab9450533ebda37b422dc0bff917b6fa96db0beb0431e1d6d8",
     "content/skill-kinds.ts": "0fc1d167742810c02e03af00e2d918a7a1e45f180f0e4cb8dd33e8f94a5b6ff3",
-    "content/skill-library.ts": "292d503624eac926d5a9f9e0fb7ecefc7485b09e42a3831dc21a7d45fded2196",
+    "content/skill-library.ts": "601ae0eca5ba60d7f18ab960d7d577260363ac335db6fc37608c9c9a85cefed2",
     "content/skill-offers.ts": "205e6d045d0ec6d3b0de23529fc7ef063dad1578f05b358cf4aa2705d6d80330",
     "content/skill-phase-costs.ts": "3aa7ae5900302f4b0e8a88020ef5a2266a628ad85a5897361191c7112db88f34",
     "content/skill-progress.ts": "04455054e9eb38d55b1183a7e5813e3bccedef1e6971e90fbd86d912ff9cee05",
@@ -94336,7 +94468,7 @@
     "engine/atomic/use-history.ts": "6ae77a80b467c673b61c9b7f199b5689a9adfd85ce4395298ebc8d9b8393203a",
     "engine/bot-policy.ts": "f64e2472c10d128aa3c207655a2a92b02eb18fa9d9f83f90aea4e4d650f0888a",
     "engine/bot.ts": "9ecb3dd1dd658fdf1c8cc6e9a45a92500726a0be0155ff26e8cda6f44a89c578",
-    "engine/cards.ts": "ed70e3c20e764b783dc765fd678e70703fd43b7c8285a0e45c3794f75483041a",
+    "engine/cards.ts": "4f0abfdf3e158bb3e9fac576b81431306dbca73616e5a676c446531bde8ab606",
     "engine/codes.ts": "b7e9d0f1f6fc4ab6a920c52ef6cfbb31a61fbf65930887540adfa6b1fd6ff2ee",
     "engine/contest/auction.ts": "be8724b2e2887cab1360b2caa2282eb4bb1be3bcc2edc6c9b3a7ee6d90e15871",
     "engine/contest/check.ts": "a6cbda1609d146480129c128e935eb1a926fb674afba87574e05e51d21f5da33",
@@ -94350,7 +94482,7 @@
     "engine/damage.ts": "ec91931242db6662ce187782ea7fbefb3c185efca745eb3c47a154700d839a70",
     "engine/effects.ts": "b15f58a46d938cbf3acf1c1d3b0496fd11bf0436f6b01f7c3c1bf41d01f5869f",
     "engine/game.ts": "cae5fd6067a28ebeffc50e683d35995591176f34f131f6fb8b3bcdb9dbc23ea9",
-    "engine/generated.ts": "49665cdbe6856c3b58283b01d5d29983bff35c05d9f627cd7fe93332851c5fdf",
+    "engine/generated.ts": "165a39ac8e767006aff620b30e12e4418be66d5e016bf23409550f8cfb1583e8",
     "engine/health.ts": "20660a6454a68d338d2a2e82364a131387eb67b518abee603c69ba46cfb53fc6",
     "engine/hero-admission.ts": "317e2edfe9f9c460a4728dca1b098b825fdb6f3e9c1085d04076b97cbed04e74",
     "engine/hero-registry.ts": "d027a85b832b039001b8f28c77b885626899c23345e7495d3d60628725f910c8",
@@ -94362,8 +94494,8 @@
     "engine/judge.ts": "2c1fd46f6f9fe043b0d645ddc2366595e9eb6a2d960b208560e711e5d3322227",
     "engine/kernel.ts": "0533a59926754fbf7e6b58978bb0aeb436f29c731b4440a9eba8b10ed19664db",
     "engine/ledger.ts": "3a067797f666a1ccc11c186b7421275b29dec1a6d1030d4ec6625170f05e7438",
-    "engine/legacy-stock-save.ts": "d750a9895f2db72ad268b0030674f9e6d2690bbe38b968d00a7b2a71ca67905e",
-    "engine/match.ts": "5a4a365c533918ef900f3ec730a06680407f0f0a787df317a0870a07c540e035",
+    "engine/legacy-stock-save.ts": "72ee2410ad5c2aa40e35db25634da0c62b3f49fa0a4aed6a84562e351fe19a7c",
+    "engine/match.ts": "7a52af7d2085a48820aac3699da73d9a6c857ee5b984befc4e077568817248ef",
     "engine/model.ts": "d12fff15e4f0fba98da2f61f090123a1405b7a7bf0b6eb75e57d2418c59a4ca5",
     "engine/movement.ts": "9f2dc83548f53f9885ba67bfe1a404d4e26d442d133578f6e86b8d1a0a88eb04",
     "engine/phase-hooks.ts": "d490c78b155c86b8cc101751fc33a444e30daf4ef6e205832dd879927a67fc35",
@@ -94378,13 +94510,13 @@
     "engine/ruleset/core.ts": "fbfea2259a308f462e1894548882ac2140f2ca75eee458b39e0ac13063cf5720",
     "engine/ruleset/language.ts": "2169dd2eba632e94d219d11448a71d4e8f19c4b7caf8f9a9b125f64ac924a2d0",
     "engine/ruleset/marks.ts": "00ae052e730718e9be796f97475fd504b019592e01da658bffb6a66293bd31cf",
-    "engine/ruleset/pack.ts": "db0cc6b983fec21e48ff045b187d52f092ff2fe2a362a450cb608370ea9521f0",
+    "engine/ruleset/pack.ts": "9ac2736db226377142e8ef758a348ebc73d0245d5035bffdb741f1e7fa7f34bd",
     "engine/ruleset/permissions.ts": "28eed429e194d172c18a811b5461028c0a8a8123203a4930144480a067635f9b",
     "engine/same-data.ts": "5f100413b86a085cd83ad3f8ea5200da6a6d8c17a516a173c297e955199da453",
     "engine/schedule.ts": "aa6b6351af86cf9579af5b3e6783ab8b85de6b1daaa45c5520d2baf71939efd6",
     "engine/skill-dsl/actions.ts": "6add8de111f8b75e2b971dfc8a76fb1f6c8454ba880cdcb7ad21c1aa811bda42",
     "engine/skill-dsl/admission.ts": "a6f7a5ea5b61188d1ca55b80e1457bc71fac3f1662cbf565122599a5d76bd3eb",
-    "engine/skill-dsl/catalog.ts": "7173454016df8e9f712883141e6aa5294ac1ef958bdde91086877a525a5a3488",
+    "engine/skill-dsl/catalog.ts": "b6fad8c92127525f191683f237b98b76c2e89ab0422699907495497c93970cd2",
     "engine/skill-dsl/challenge-book.ts": "fc7cdb62a6bce4e1db531609b2567bcbd58275818257d030b787c069843d4f50",
     "engine/skill-dsl/challenges.ts": "433d128dd097e6a7fb76fa745c7dda0b7b6cd98580ff9812c9e3fc7279d58a4e",
     "engine/skill-dsl/channels.ts": "e6ee5649af46e2b8985d1d82a3b4d26289201690ba383fd261b6beddd1231020",
@@ -94464,7 +94596,7 @@
     "standard/hero-pilot.ts": "81102939ba83420ac1b78304270c620a711020d14ac024c90a587521a77951ef",
     "standard/hero-registry.ts": "b47c453fecfc234d1ee7e309bad045a78768ad17728bd9acd7e1e7060108132d",
     "standard/identity.ts": "bc65e199e8585f9866479ce00c5994e48a87d6b13a56071ecda807a9027aef75",
-    "standard/lab.ts": "3d15e799d4de3406edb30074fb517a18eb5e6ab986c990d1e83d651ea3cf2d2a",
+    "standard/lab.ts": "f197bf85e2620503786e89fbf97096eb77a0cedcab0206aad9dcc8284fbe98fa",
     "standard/pack.ts": "dc5a55ff2c1246836b27fb65cb018206acfe0a71bcae1fd14e20038713d23721",
     "standard/probes.ts": "8a11bbefa31d5b7364fdc41b17d7df814d14f8cd5d1e40920e6969bc5a4b2c91",
     "standard/product-heroes.ts": "25c1ba7079889c11549e4de88e78434e508682fb630f1352342ab37763e64218",

@@ -337,7 +337,7 @@
       "ruleIds": [
         1
       ],
-      "programDigest": "9e86875afd12b0c2e235b9051e76b022d3e0c93130f9c86fcbf85ba455160dde"
+      "programDigest": "a2b43af17ae70a2065db740103dee2fc1126c466172e9610d48ef4485d129238"
     },
     {
       "versionKey": "msgs-3906-classic",
@@ -372,7 +372,7 @@
       "ruleIds": [
         2
       ],
-      "programDigest": "b2af3a8a9c5c15620a5c49aad092db8bfdc335730227ffc90fcebd1499dd9c8c"
+      "programDigest": "1bf49705bd400b230633a66db3699efcfcf15b3da2d1f28d0055586fbecdc300"
     },
     {
       "versionKey": "msgs-1602-classic",
@@ -391,7 +391,7 @@
       "ruleIds": [
         4
       ],
-      "programDigest": "7270338770748f426cf194f32a392e20a85c84202b550fabe569ba31c827493c"
+      "programDigest": "0e0f48009a1f202d99a7151ddb1cbba594f20b37edbba419fd2022740fbce0ee"
     },
     {
       "versionKey": "msgs-1613-classic",
@@ -550,7 +550,7 @@
       "ruleIds": [
         8
       ],
-      "programDigest": "dbc9b52740764a8ea8df109c44a3a97473b46f6a16c69cdce9e52102a852854a"
+      "programDigest": "afaa5a4b4728825ec58e37fa5bd60c47c499088d90786c136c433706068ecdc8"
     },
     {
       "versionKey": "msgs-2212-classic",
@@ -641,7 +641,7 @@
         6,
         7
       ],
-      "programDigest": "549de18b17d4a5f13d5d24f548e5b87d4de2c04c0c1acbca8cd4a16e9a893bc4"
+      "programDigest": "9a04e2182ba0c4a713dd1a33c8422efa1cb33acdea604f93c5fab8b41516af22"
     },
     {
       "versionKey": "msgs-1416-classic",
@@ -1099,7 +1099,7 @@
       "ruleIds": [
         3
       ],
-      "programDigest": "04f793fc8e94929f222295c12577a417685fdf7eadb133ec315f2d1f8fdf04bc"
+      "programDigest": "37570157260520f09747d33438137c7a92b7fc78cb6ff52113b908774a749870"
     },
     {
       "versionKey": "msgs-141-classic",

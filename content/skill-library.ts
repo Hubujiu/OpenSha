@@ -46,8 +46,8 @@ export const builtinSkillLibrary = {
                 }
               },
               "bindTo": {
-                "general": {
-                  "name": "貂蝉"
+                "skill": {
+                  "name": "闭月"
                 }
               }
             }
@@ -103,8 +103,8 @@ export const builtinSkillLibrary = {
                 }
               },
               "bindTo": {
-                "general": {
-                  "name": "黄月英"
+                "skill": {
+                  "name": "集智"
                 }
               }
             }
@@ -155,8 +155,8 @@ export const builtinSkillLibrary = {
                 }
               },
               "bindTo": {
-                "general": {
-                  "name": "陆逊"
+                "skill": {
+                  "name": "连营"
                 }
               }
             }
@@ -207,8 +207,8 @@ export const builtinSkillLibrary = {
                 }
               },
               "bindTo": {
-                "general": {
-                  "name": "孙尚香"
+                "skill": {
+                  "name": "枭姬"
                 }
               }
             }
@@ -258,8 +258,8 @@ export const builtinSkillLibrary = {
                 }
               },
               "bindTo": {
-                "general": {
-                  "name": "周瑜"
+                "skill": {
+                  "name": "英姿"
                 }
               }
             },
@@ -290,8 +290,8 @@ export const builtinSkillLibrary = {
               "id": 7,
               "body": "skip",
               "bindTo": {
-                "general": {
-                  "name": "周瑜"
+                "skill": {
+                  "name": "英姿"
                 }
               }
             }
@@ -333,8 +333,8 @@ export const builtinSkillLibrary = {
               "id": 8,
               "body": "skip",
               "bindTo": {
-                "general": {
-                  "name": "马超"
+                "skill": {
+                  "name": "马术"
                 }
               }
             }

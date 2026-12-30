@@ -10,7 +10,7 @@ import {heroCompositions} from "../content/hero-compositions.ts";
 import {poolKeys,profileFor,poolDefinition,poolFromId,inIdentityPool,ruleIdentity,ruleEdition} from "../content/identity-pool.ts";
 import {admitCatalog,catalogSource} from "../engine/skill-dsl/catalog.ts";
 import {checkScenario} from "../engine/cards.ts";
-import {definePack} from "../engine/ruleset/pack.ts";
+import {definePack,loadNamedPack,saveIdentity} from "../engine/ruleset/pack.ts";
 import {encode,newMatch,restore,submit} from "../engine/match.ts";
 import {legalActions} from "../engine/rules.ts";
 
@@ -349,20 +349,31 @@ test("every historical layout reproduces pre-unification save bytes at all draft
   for(const {id,seed,sha256} of fixture.rows){
     const scenario=heroScenarioById(id);
     assert.equal(scenario.id,id);
-    let m=newMatch(scenario,seed);
+    let current=newMatch(scenario,seed);
+    const old=JSON.parse(encode(current));
+    old.rules=saveIdentity(scenario,loadNamedPack(scenario.rulePack));
+    let m=restore(scenario,JSON.stringify(old));
+    assert.notEqual(old.rules,JSON.parse(encode(current)).rules);
     const digest=createHash("sha256");
     digest.update(encode(m)+"\n");
     while(m.state.draft){
       assert(m.state.revision<scenario.seats.length);
       const choices=legalActions(m.state);
-      m=submit(m,choices[m.state.revision%choices.length]);
+      assert.deepEqual(legalActions(current.state),choices);
+      const action=choices[m.state.revision%choices.length];
+      m=submit(m,action);
+      current=submit(current,action);
+      const modern=JSON.parse(encode(current));
+      assert.equal(JSON.stringify({...modern,rules:old.rules}),encode(m));
       digest.update(encode(m)+"\n");
     }
     assert.equal(m.state.revision,scenario.seats.length);
+    assert.deepEqual({...current.state,rules:m.state.rules},m.state);
     digest.update(JSON.stringify([m.state.first,m.state.players.map(p=>[p.role,p.general]),m.state.initialOrder]));
     assert.equal(digest.digest("hex"),sha256,"Opening drifted for "+id);
     const saved=encode(m),cold=restore(heroScenarioById(id),saved);
     assert.equal(encode(cold),saved);
     assert.deepEqual(cold.state,m.state);
+    assert.deepEqual(restore(heroScenarioById(id),encode(current)).state,current.state);
   }
 });

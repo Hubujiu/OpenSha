@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {basePack} from '../../engine/generated.ts';
 import {heroCatalog} from '../../content/hero-catalog.ts';
+import {legacyStockMigration} from '../../content/legacy-stock-pack.ts';
 import {legacyEvents} from '../../content/legacy-events.ts';
 import {eventAt} from '../../engine/skill-dsl/event-editions.ts';
 import * as installed from '../../engine/skill-dsl/installed.ts';
@@ -15,7 +16,16 @@ const lab=(...names)=>JSON.parse(laboratory(['伊籍','曹操',...names]).rulePa
 export function laboratoryRules(inv,byRule){
   const original=lab(),byId=index(original,r=>r.id,'training rule');
   exact(byId.keys(),[...basePack.rules,...inv.labRules].map(r=>r.id),'Training pack');
-  for(const r of basePack.rules)assert.deepEqual(byId.get(r.id),r,'Base subscription '+r.id);
+  // The lab retains the original owner plus explicit mask and loan copies.
+  // Product identities subscribe to the live skill directly. Confirm that
+  // the reviewed owner selectors are the only difference in these rules.
+  const owners=new Map(legacyStockMigration.ownership);
+  const prior=[...legacyStockMigration.source.rules,...legacyStockMigration.addedRules];
+  for(const old of prior){
+    assert.deepEqual(byId.get(old.id),old,'Training subscription '+old.id);
+    const expected=owners.has(old.id)?{...old,bindTo:{skill:{name:owners.get(old.id)}}}:old;
+    assert.deepEqual(basePack.rules.find(r=>r.id===old.id),expected,'Base subscription '+old.id);
+  }
   for(const {id,title,source,...expected} of inv.labRules){
     const actual=byId.get(id);
     assert.equal(byRule.get(id).key,title,'Training skill '+id);
@@ -72,7 +82,9 @@ export function programMap(inv,skills){
   const compiled=Object.entries(installed).flatMap(([family,rows])=>rows.map(rule=>({family,rule})));
   const custom=heroCatalog.flatMap(h=>h.identity.rulePack?
     JSON.parse(h.identity.rulePack).rules.map(rule=>({family:'catalog',rule,version:h.versionKey})):[]);
-  const programs=[...workshop.original.map(rule=>({family:rule.id<100?'base':'lab',rule})),...custom,...compiled];
+  const labIds=new Set(inv.labRules.map(r=>r.id));
+  const programs=[...basePack.rules.map(rule=>({family:'base',rule})),
+    ...workshop.original.filter(r=>labIds.has(r.id)).map(rule=>({family:'lab',rule})),...custom,...compiled];
   index(programs,r=>r.rule.id,'installed program');
   const cardPrograms=programs.filter(({rule})=>rule.bindTo?.card||rule.versionKey==='equipment');
   exact(cardPrograms.map(x=>x.rule.id),[5,200008],'Card programs');
@@ -88,6 +100,8 @@ export function programMap(inv,skills){
   const rules=skillPrograms.map(({family,rule,version})=>{
     const id=rule.id,binding=byRule.get(id),grant=secondary.get(id);
     if(rule.key)assert.equal(rule.key,binding.key,'Program owner '+id);
+    if(family==='base'||family==='catalog')
+      assert.deepEqual(rule.bindTo,{skill:{name:binding.key}},'Subscription owner '+id);
     if(rule.point)assert.equal(rule.point,binding.point,'Program window '+id);
     if(version)assert(binding.key.startsWith(version+'/'),'Foreign catalog rule '+id);
     if(grant){

@@ -194,14 +194,12 @@ def qualified (h : Hero) (s : Slot) := h.versionKey ++ "/" ++ skillId s.referenc
 def digestOK (s : String) : Bool :=
   s.length == 64 && s.toList.all (fun c => c.isDigit || ('a' ≤ c && c ≤ 'f'))
 
-/-- Historical clauses can be bound to a general. New editions require
-    either a direct version and slot or an explicit skill clause. -/
+/-- Every installed or newly compiled program identifies the skill slot.
+    Historical general-bound tables are reserved for replay outside admission. -/
 def Bound (h : Hero) (s : Slot) (p : Program) : Prop :=
   0 < p.id ∧ p.body ≠ "" ∧ (p.skillId = "" ∨ p.skillId = skillId s.reference) ∧
   ((p.owner = h.versionKey ∧ p.key = s.key ∧ p.boundSkill = "" ∧ p.boundGeneral = "") ∨
-   (p.owner = "" ∧ p.key = "" ∧
-    ((p.boundSkill = s.key ∧ p.boundGeneral = "") ∨
-     (p.boundSkill = "" ∧ p.boundGeneral = h.name))))
+   (p.owner = "" ∧ p.key = "" ∧ p.boundSkill = s.key ∧ p.boundGeneral = ""))
 
 instance (h : Hero) (s : Slot) (p : Program) : Decidable (Bound h s p) := by
   unfold Bound

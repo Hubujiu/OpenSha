@@ -829,8 +829,7 @@ export function installedBindings(program, root, skills, atomicNames) {
       }
       const rows = [...stock.rules, ...custom].filter(rule => rule.id === id);
       const rule = rows[0], b = rule?.bindTo;
-      if (rows.length !== 1 || !(b?.skill?.name === skill.key ||
-          b?.general?.name === (profile.general.versionKey ?? profile.general.name))) {
+      if (rows.length !== 1 || b?.skill?.name !== skill.key) {
         throw new Error('Missing or foreign installed rule ' + id + ' for ' + skill.key);
       }
       const names = packOperations(rule);

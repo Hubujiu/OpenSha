@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {installedInputs,reviewReceipt} from './installed.mjs';
 import {candidatePlan,candidatePrograms,checkInstalledProfile,checkRawReviews,digest,replayCandidate,selectCandidate} from './programs.mjs';
 import {quota} from '../../engine/skill-dsl/challenge-book.ts';
 import {targetAllows} from '../../engine/atomic/challenges.ts';
@@ -10,6 +11,48 @@ const plan=await candidatePlan();
 const emit=key=>selectCandidate(plan,'--emit',key);
 const bytes=value=>JSON.stringify(value)+'\n';
 const page=id=>plan.materials.find(s=>s.skillPageId===id&&!s.historical&&s.mode==='经典');
+
+test('the six stock reviews changed only their subscription keys',()=>{
+  // Reconstruct the old program from each newly generated one, then compare
+  // the entire review payload with the digest recorded before the migration.
+  const reviewed=[
+    [3606,'9e86875afd12b0c2e235b9051e76b022d3e0c93130f9c86fcbf85ba455160dde',
+      'b4643c4edcb79e7efb1c1a3a17d7cc0b38142cc40d5f781fbc2c6c71d268970c'],
+    [368,'b2af3a8a9c5c15620a5c49aad092db8bfdc335730227ffc90fcebd1499dd9c8c',
+      '3d2e3875d5810c4d4d5bc2b5cad30c4a496a7bb23d9aab5b506199dc78b11546'],
+    [1605,'7270338770748f426cf194f32a392e20a85c84202b550fabe569ba31c827493c',
+      '1e292f481e994b887f7d25a63b3d465b6aad7a30b46005699c70f84a1f300d96'],
+    [365,'dbc9b52740764a8ea8df109c44a3a97473b46f6a16c69cdce9e52102a852854a',
+      'c65da9491704075541c9044702ed895d31ea7298fffe774767005cb83752ce71'],
+    [1417,'549de18b17d4a5f13d5d24f548e5b87d4de2c04c0c1acbca8cd4a16e9a893bc4',
+      '5dfcbbfd19fdf2061cce1f0c98c609c51fa3ef0688c8c640f6435819f93b670e'],
+    [564,'04f793fc8e94929f222295c12577a417685fdf7eadb133ec315f2d1f8fdf04bc',
+      '25605a4112f4870e66a8d696baa18316b33e9f7a7f222f9a22f6f2af713aefb0'],
+  ];
+  const pins=json('program-reviews').reviewed;
+  const {catalog,reviews}=installedInputs();
+  for(const [id,hash,receipt] of reviewed){
+    const {key,program}=structuredClone(plan.skills.find(s=>s.evidence.material.skillPageId===id));
+    const {name,hp,gender,faction,identity,programDigest}=pins.find(p=>p.skill===id);
+    const payload={name,hp,gender,faction,identity,key,program};
+    assert.equal(digest(payload),programDigest);
+    for(const rule of program.data.skills[0].rules){
+      assert.deepEqual(rule.bindTo,{skill:{name:key}});
+      rule.bindTo={general:{name}};
+    }
+    assert.equal(digest(payload),hash);
+    const slot=catalog.flatMap(h=>h.skills).find(s=>s.reference.skillPageId===id);
+    const {reference,programs}=structuredClone(slot);
+    const row=reviews.rows.find(r=>r.page===id);
+    const review=()=>reviewReceipt(reference,programs,row.signals,row.status,row.scope);
+    assert.equal(review(),row.receipt);
+    for(const {executable} of programs){
+      assert.deepEqual(executable.bindTo,{skill:{name:key}});
+      executable.bindTo={general:{name}};
+    }
+    assert.equal(review(),receipt);
+  }
+});
 
 test('candidate plan accounts for every mode and material without opening admission',()=>{
   assert.equal(plan.admission,'material-only');

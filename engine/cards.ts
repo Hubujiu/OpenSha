@@ -1,5 +1,5 @@
 import { checkIdentityRoster } from "./hero-admission.ts";
-import { loadPack } from "./ruleset/pack.ts";
+import { loadNamedPack,loadPack } from "./ruleset/pack.ts";
 import { planFor } from "./contest/types.ts";
 import type { Contest } from "./contest/types.ts";
 
@@ -89,7 +89,7 @@ export function prepareScenario(input: Scenario) {
   const s=checkIdentityRoster(input);
   const count = (n: number, min = 0) => Number.isSafeInteger(n) && n >= min;
   if ("triggers" in s) throw new Error("Executable triggers are unsupported. Supply a local JSON rulePack.");
-  const book = loadPack(!!s.identity || !!s.contest,s.rulePack);
+  const book = s.contest ? loadNamedPack(s.rulePack) : loadPack(!!s.identity,s.rulePack);
   if(s.opener!==undefined && (s.contest!=="auction" || !count(s.opener) || s.opener>3))
     throw new Error("Invalid opening bid");
   if(s.training && (s.identity || s.contest || (s.training.captain!==null &&

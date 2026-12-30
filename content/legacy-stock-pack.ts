@@ -1,4 +1,4 @@
-// Historical stock rules from ab1611c3ee12f29cc093ddf16306abdce7dc0f68. Used only to authenticate old save signatures.
+// Historical stock rules from ab1611c3ee12f29cc093ddf16306abdce7dc0f68.
 export const legacyStockPack = {
   "version": 1,
   "rules": [
@@ -366,12 +366,16 @@ export const legacyStockPack = {
 export const legacyStockMigration = {
   source:legacyStockPack,
   addedRules:[{
-    id:9,
-    point:"@unlimitedUse",
-    bindTo:{skill:{name:"咆哮"}},
-    order:{layer:0,priority:0,later:false},
     requireAll:[{isActor:{who:"owner"}},{isCard:{name:"杀"}}],
     replace:{set:{n:1}},
+    point:"@unlimitedUse",
+    order:{priority:0,layer:0,later:false},
+    id:9,
     body:"skip",
+    bindTo:{skill:{name:"咆哮"}},
   }],
+  addedLabels:[{title:"咆哮",id:9,description:"使用杀无次数限制；仍须满足使用许可、明确次数上限及距离限制。"}],
+  // Bind the exact edition used by old saves to its one approved successor.
+  // This list never selects a live skill or registers a rule.
+  ownership:[[1,"闭月"],[2,"集智"],[3,"连营"],[4,"枭姬"],[6,"英姿"],[7,"英姿"],[8,"马术"]],
 } as const;

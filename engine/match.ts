@@ -1,7 +1,7 @@
 import {wireCode,decodeTag} from "./skill-dsl/progress-book.ts";
 import { legacyCourtIdentity, saveIdentity, scenarioId } from "./ruleset/pack.ts";
 import { checkIdentityRoster } from "./hero-admission.ts";
-import { legacyStockIdentity } from "./legacy-stock-save.ts";
+import { legacyStockIdentity, namedReplay } from "./legacy-stock-save.ts";
 import type { Scenario } from "./cards.ts";
 import { transition, createGame } from "./game.ts";
 import type { Action, Game } from "./model.ts";
@@ -135,11 +135,12 @@ export function* restoreChunks(scenario: Scenario, text: string): Generator<void
   let state = createGame(scenario, data.seed);
   const compact=data.version===VERSION;
   const bind=compact ? saveIdentity : scenarioId;
-  let upgradingStock=false;
+  let historicalIdentity=false;
   if (!legacy && data.rules !== bind(scenario,state.rules)) {
-    const stock=typeof data.rules==="string" && data.rules===legacyStockIdentity(scenario,state.rules,data.version);
-    upgradingStock=stock;
-    if(!stock){
+    const old=namedReplay(scenario,state.rules,data.version,data.rules);
+    if(old)state={...state,rules:old};
+    historicalIdentity=!!old||typeof data.rules==="string" && data.rules===legacyStockIdentity(scenario,state.rules,data.version);
+    if(!historicalIdentity){
       if (!compact || typeof data.rules !== "string" || data.rules !== legacyCourtIdentity(scenario,state.rules))
         throw new Error("Different rule pack");
       // A corrected penalty cannot silently rewrite the hands in an old game.
@@ -153,7 +154,7 @@ export function* restoreChunks(scenario: Scenario, text: string): Generator<void
     if (action === null || typeof action !== "object") throw new Error("Invalid move");
     const next=transition(state,action);
     if(compact && JSON.stringify(row(next.action))!==JSON.stringify(input)) throw new Error("Noncanonical move");
-    if(upgradingStock && !compact && canonicalAction(next.action)!==canonicalAction(action))
+    if(historicalIdentity && !compact && canonicalAction(next.action)!==canonicalAction(action))
       throw new Error("Noncanonical legacy move");
     state=next.state;
     history=append(history,next.action);

@@ -1,6 +1,7 @@
 import type { Card, Scenario, Suit } from "../cards.ts";
 import { aliases, roster, ruleGates, ruleQueries, ruleTimings } from "../generated.ts";
 import { builtinSkillPack } from "../../content/compiled/base-pack.ts";
+import { legacyStockMigration } from "../../content/legacy-stock-pack.ts";
 import { writesMark } from "./marks.ts";
 import { planFor } from "../contest/types.ts";
 import type { Binding, Caption, Edit, Guard, Operation, Pack, Program, Rule } from "./language.ts";
@@ -166,6 +167,10 @@ function validate(x:unknown): Pack {
 }
 const empty = validate({version:1, rules:[], labels:[]});
 const standard = validate(builtinSkillPack);
+const named = validate({version:1,
+  rules:[...legacyStockMigration.source.rules,...legacyStockMigration.addedRules],
+  labels:[...legacyStockMigration.source.labels,...legacyStockMigration.addedLabels],
+});
 
 /** Only a local JSON string crosses the content boundary. No live object
  * supplied by an extension ever receives the engine or a callback. */
@@ -173,11 +178,21 @@ export function readPack(source:string): Pack {
   if (typeof source !== "string" || source.length > 2_000_000) fail("source");
   return validate(JSON.parse(source));
 }
-export function loadPack(identity:boolean, source?:string): Pack {
-  if (source === undefined) return identity ? standard : empty;
+function extend(base:Pack,source?:string):Pack {
+  if (source === undefined) return base;
   const added = readPack(source);
-  if (!identity) return added;
-  return validate({version:1, rules:[...standard.rules,...added.rules], labels:[...standard.labels,...added.labels]});
+  if (base===empty) return added;
+  return validate({version:1, rules:[...base.rules,...added.rules], labels:[...base.labels,...added.labels]});
+}
+export function loadPack(identity:boolean, source?:string): Pack {
+  return extend(identity?standard:empty,source);
+}
+
+/** Contests can subscribe through a revealed deputy. The laboratory installs
+ * separate subscriptions for borrowed skills. Preserve those tables and the
+ * exact historical identity save protocol independently of new identity play. */
+export function loadNamedPack(source?:string): Pack {
+  return extend(named,source);
 }
 
 /** Full executable identity. A hash is unnecessary. Text, JSON key order

@@ -144,9 +144,7 @@ for(const row of heroSkillBindings){
     }
     const rule=pack.rules.find(rule=>rule.id===id);
     assert.ok(rule,"Missing DSL rule "+id);
-    assert.ok(typeof rule.bindTo==="object"&&(
-      "skill" in rule.bindTo&&rule.bindTo.skill.name===skill.key||
-      "general" in rule.bindTo&&rule.bindTo.general.name===(row.general.versionKey??row.general.name)));
+    assert.deepEqual(rule.bindTo,{skill:{name:skill.key}});
   }
 }
 assert.deepEqual(checkedPrograms,new Set(installed.map(r=>r.id)));

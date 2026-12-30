@@ -11,7 +11,7 @@ import {verifyAdmission} from './admission.mjs';
 import {reportedReceipt,physicalFrame} from './receipts.mjs';
 
 // Unit fixtures exercise the boundary for installed-only audits, including
-// legacy general bindings, legacy skill bindings and a mixed library/history
+// legacy names, explicitly bound skills and a mixed library/history
 // slot. The staged integration separately obtains real totals from Main.lean.
 const source=await candidatePlan();
 const files=[13406,1416,351].map(page=>JSON.stringify(

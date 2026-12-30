@@ -8,7 +8,7 @@ import {encode,restore,submit} from "../engine/match.ts";
 import {chooseBotAction} from "../engine/bot.ts";
 import {perspective} from "../engine/view.ts";
 import {archivedPhase} from "../content/legacy-evidence.ts";
-import {legacyTranscript} from "./legacy-replay.mjs";
+import {legacyTranscript,namedSave} from "./legacy-replay.mjs";
 import {phaseSample} from "./phase-skip-samples.mjs";
 
 const accepted=[],rejected=[],missing=[],older=[],saves=[];
@@ -43,7 +43,7 @@ function inspect({match,trace},old){
   for(const [i,e] of prior.moves.entries())e.next=convert(e.next,unversioned.moves[i].next);
   accepted.push(unversioned,prior);
   older.push(prior);
-  saves.push(save);
+  saves.push(namedSave(match));
 }
 
 const request=[100016,4],empty={request:[],answer:[]};

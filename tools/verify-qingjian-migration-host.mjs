@@ -1,4 +1,4 @@
-import {legacyFrame,legacyTranscript} from "./legacy-replay.mjs";
+import {legacyFrame,legacyTranscript,originalStock} from "./legacy-replay.mjs";
 // Host-only migration check: exact same #68 real replay loop and mutations.
 // Does not compile or invoke Lean. The original verifier remains untouched.
 import assert from "node:assert/strict";
@@ -10,7 +10,6 @@ import {pilotIdentity} from "../standard/hero-pilot.ts";
 import {pilotSpeech} from "../ui/hero-voice.ts";
 const mode=pilotIdentity(5,"msgs-13676-classic"),hash=x=>createHash("sha256").update(x).digest("hex");
 import {legacyStockIdentity} from "../engine/legacy-stock-save.ts";
-import {legacyStockMigration} from "../content/legacy-stock-pack.ts";
 
 // The original #68 transcript predates the extra stock rule and receipt
 // windows. Verify the current transition first, then reproduce the precise
@@ -21,8 +20,7 @@ const fresh=legacyFrame(project(newMatch(mode,0).state));
 function previousFrame(frame){
   const {counterWindow,refund,pilot,decisionBranch,decisionTarget,...other}=frame;
   assert.deepEqual(extension(pilot),extension(fresh.pilot));
-  assert.deepEqual(other.book,[...legacyStockMigration.source.rules,...legacyStockMigration.addedRules]);
-  other.book=legacyStockMigration.source.rules; // original seq object order (rest, first)
+  other.book=originalStock(other.book); // original seq object order (rest, first)
   assert.equal(decisionBranch,"");assert.equal(decisionTarget,0);
   if(frame.people.some(p=>p.general==="msgs-13676-classic")){
     assert(Array.isArray(pilot.applied));

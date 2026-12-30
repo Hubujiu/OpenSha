@@ -177,10 +177,8 @@ function generate(form,r,{versionKey,identity,ruleIds,installedFormat}){
   // The classic slot is zero. Other modes need their own explicit review
   // and ID assignment. No ordinal is derived from a list's iteration order.
   const id=ruleIds?.[0]??(form==='unlimitedAttack'?9:1000000000+64*source.pageId);
-  const byOwner={general:{name:runtimeName}};
   const bonus=expression?.family==='draw'&&expression.at==='drawBonus';
-  const rules=bonus?drawBonus(ruleIds,byOwner,expression.quantity):[makeRule(form,id,key,expression)];
-  if(!bonus&&identity==='legacy'&&['draw','distance'].includes(expression?.family))rules[0].bindTo=byOwner;
+  const rules=bonus?drawBonus(ruleIds,{skill:{name:key}},expression.quantity):[makeRule(form,id,key,expression)];
   const data={versionKey,runtimeName,skills:[{key,title,source:{url:source.revisionUrl,revision:source.revisionId},rules}]};
   return {key,program:{kind:'library',data},compiled:compileSkillLibrary(JSON.stringify({version:2,heroes:[data]}))};
 }

@@ -148,15 +148,15 @@ def drawOptional (n : Nat) : Program :=
 
 /-- Standard rules use exactly the same public language as added content. -/
 def standard : Pack := ⟨1,[
-  ⟨1,"end",.general "貂蝉",⟨0,0,false⟩,[.isActor .owner],none,drawOptional 1,none⟩,
-  ⟨2,"使用时",.general "黄月英",⟨0,0,false⟩,[.isActor .owner,.family "锦囊"],none,drawOptional 1,none⟩,
-  ⟨3,"失去最后手牌后",.general "陆逊",⟨0,0,false⟩,[.isActor .owner],none,drawOptional 1,none⟩,
-  ⟨4,"离开装备区后",.general "孙尚香",⟨0,0,false⟩,[.isActor .owner],none,drawOptional 2,none⟩,
+  ⟨1,"end",.skill "闭月",⟨0,0,false⟩,[.isActor .owner],none,drawOptional 1,none⟩,
+  ⟨2,"使用时",.skill "集智",⟨0,0,false⟩,[.isActor .owner,.family "锦囊"],none,drawOptional 1,none⟩,
+  ⟨3,"失去最后手牌后",.skill "连营",⟨0,0,false⟩,[.isActor .owner],none,drawOptional 1,none⟩,
+  ⟨4,"离开装备区后",.skill "枭姬",⟨0,0,false⟩,[.isActor .owner],none,drawOptional 2,none⟩,
   ⟨5,"卡牌效果",.card "无中生有",⟨2,0,false⟩,[],none,.act (.draw .owner 2),none⟩,
-  ⟨6,"draw",.general "周瑜",⟨0,0,false⟩,[.isActor .owner],none,
+  ⟨6,"draw",.skill "英姿",⟨0,0,false⟩,[.isActor .owner],none,
     .ask (.seq (.act .announce) (.act (.mark 6))) .skip,none⟩,
-  ⟨7,"@drawCount",.general "周瑜",⟨0,0,false⟩,[.isActor .owner,.marked 6],some (.add 1),.skip,none⟩,
-  ⟨8,"@distance",.general "马超",⟨0,0,false⟩,[.isActor .owner],some (.add (-1)),.skip,none⟩,
+  ⟨7,"@drawCount",.skill "英姿",⟨0,0,false⟩,[.isActor .owner,.marked 6],some (.add 1),.skip,none⟩,
+  ⟨8,"@distance",.skill "马术",⟨0,0,false⟩,[.isActor .owner],some (.add (-1)),.skip,none⟩,
   ⟨9,"@unlimitedUse",.skill "咆哮",⟨0,0,false⟩,[.isActor .owner,.isCard "杀"],some (.set 1),.skip,none⟩],
   [⟨1,"闭月","结束阶段可以摸一张牌。"⟩,⟨2,"集智","使用普通锦囊时可以摸一张牌。"⟩,
    ⟨3,"连营","失去最后的手牌后可以摸一张牌。"⟩,⟨4,"枭姬","失去装备区的牌后可以摸两张牌。"⟩,

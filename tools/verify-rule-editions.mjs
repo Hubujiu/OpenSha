@@ -10,7 +10,7 @@ import {perspective} from '../engine/view.ts';
 import {chooseBotAction} from '../engine/bot.ts';
 import {ruleEdition,poolFromId} from '../content/identity-pool.ts';
 import {unifiedIdentity,heroScenarioById} from '../standard/unified-identity.ts';
-import {legacyFrame} from './legacy-replay.mjs';
+import {legacyFrame,namedSave} from './legacy-replay.mjs';
 
 const raw=readFileSync(new URL('fixtures/unified/identity-pool-2-5-save.json',import.meta.url),'utf8');
 assert.equal(createHash('sha256').update(raw).digest('hex'),
@@ -170,7 +170,7 @@ function play(table,inputs,exercise=false){
   }
   assert(match.state.result);
   if(inputs){
-    assert.equal(encode(match),raw);
+    assert.equal(namedSave(match),raw);
     assert.equal(match.state.result,'主忠');
     assert.equal(match.state.rng,3228831911);
     assert.deepEqual(match.state.players.map(p=>p.hp),[0,0,3,0,2]);

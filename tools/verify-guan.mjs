@@ -1,4 +1,4 @@
-import {legacyTranscript} from "./legacy-replay.mjs";
+import {legacyTranscript,namedSave,originalStock} from "./legacy-replay.mjs";
 import {checkFieldChoices} from "./choice-controls.mjs";
 import {trackPilot,reportPilot} from "./hero-evidence.mjs";
 import {spawnSync} from "node:child_process";
@@ -200,8 +200,7 @@ const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==="object"?
 const canonicalDigest=v=>digest(JSON.stringify(canonical(v)));
 const previousTrace=legacyTranscript(trace),stock=legacyStockMigration.source;
 for(const frame of [previousTrace.initial,...previousTrace.moves.map(x=>x.next)]){
-  assert.deepEqual(frame.book,[...stock.rules,...legacyStockMigration.addedRules],"#60 unexpected stock-rule delta");
-  frame.book=frame.book.slice(0,stock.rules.length);
+  frame.book=originalStock(frame.book);
   assert(!frame.people.some(p=>p.general==="msgs-13676-classic"));
   assert.deepEqual(frame.counterWindow,{clock:0,rng:0,menu:[],pending:[],steps:[]});
   delete frame.counterWindow;
@@ -320,7 +319,8 @@ for(const upgraded of [restore(mode,legacySaved),await restoreAsync(mode,legacyS
   assert.deepEqual(upgraded.moves,m.moves);
   assert.equal(encode(upgraded),saved);
 }
-assert.equal(report.saveSha256,"906d18652d33ebb9730e2fee78fd6beb867007453410846f10d64d56b862eb50","#60 upgraded seed 0 save changed");
+assert.equal(digest(namedSave(m)),"906d18652d33ebb9730e2fee78fd6beb867007453410846f10d64d56b862eb50","#60 upgraded seed 0 save changed");
+assert.equal(report.saveSha256,"053566a9e1a26d814f4d2871446ed08060460092abe1a8d0b054aac35d781a00","#60 skill-bound save changed");
 report.legacyStock={sourceCommit:legacyExpected.sourceCommit,saveSha256:legacyExpected.saveSha256,
   wireFrames:previousTrace.moves.length+1,sync:true,async:true};
 writeFileSync(".nsh/verify/"+guan+".candidate.json",JSON.stringify(report,null,2)+"\n");

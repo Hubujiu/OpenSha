@@ -8,6 +8,32 @@ import {archivedFields as fields,archivedPrompts as prompts,archivedPayments,arc
 import assert from "node:assert/strict";
 import {catalog} from "../engine/generated.ts";
 import {completeEvidence} from "../engine/replay-schema.ts";
+import {legacyStockMigration} from "../content/legacy-stock-pack.ts";
+import {loadNamedPack,saveIdentity} from "../engine/ruleset/pack.ts";
+import {encode,restore} from "../engine/match.ts";
+
+// Only the seven reviewed binding replacements and the added rule may
+// separate a live stock book from the original eight-rule wire fixtures.
+const owners=new Map(legacyStockMigration.ownership);
+const stock=[...legacyStockMigration.source.rules,...legacyStockMigration.addedRules]
+  .map(r=>owners.has(r.id)?{...r,bindTo:{skill:{name:owners.get(r.id)}}}:r);
+export function originalStock(book){
+  assert.deepEqual(book,stock,"Unexpected stock-rule delta");
+  return legacyStockMigration.source.rules;
+}
+
+// Compare historical v3 bytes using the same command sequence. Replaying
+// the reconstructed save must recover the entire game apart from the book.
+export function namedSave(match){
+  const {scenario,rules}=match.state;
+  const old=loadNamedPack(scenario.rulePack);
+  const text=JSON.stringify({...JSON.parse(encode(match)),rules:saveIdentity(scenario,old)});
+  const replay=restore(scenario,text);
+  assert.equal(encode(replay),text);
+  assert.deepEqual(replay.state.rules,old);
+  assert.deepEqual({...replay.state,rules},match.state);
+  return text;
+}
 
 // Inverse of formal/OpenSha/ReplayWire.lean, for the frozen producers only.
 // Never insert a missing ledger, discard a paid card or change a command.

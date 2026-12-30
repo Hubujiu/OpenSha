@@ -229,9 +229,7 @@ function recompile(program:SourceProgram,owner:SourceHero,key:string):CheckedPro
     const book=loadPack(true,catalogHero(owner.versionKey).identity.rulePack);
     return rules.map(executable=>{
       const binding=executable.bindTo;
-      const profile=catalogHero(owner.versionKey).general;
-      if(typeof binding!=="object"||!("skill" in binding&&binding.skill.name===key||
-          "general" in binding&&binding.general.name===(profile.versionKey??profile.name))||
+      if(typeof binding!=="object"||!("skill" in binding)||binding.skill.name!==key||
           !same(executable,book.rules.find(row=>row.id===executable.id)))invalid("uninstalled rule");
       return {kind,executable,capabilities:ruleCapabilities(executable)};
     });

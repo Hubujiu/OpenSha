@@ -93,10 +93,8 @@ function collect(record,add){
         assert.equal(data.skills.length,1);
         assert.equal(data.skills[0].key,s.key);
         const out=compileSkillLibrary(JSON.stringify({version:2,heroes:[data]}));
-        if(!existing){
-          for(const rule of out.pack.rules)assert.equal(rule.bindTo?.skill?.name,s.key,'Imported library must bind the slot');
-          library.push(data.skills[0]);
-        }
+        for(const rule of out.pack.rules)assert.deepEqual(rule.bindTo,{skill:{name:s.key}},'Library must bind the slot');
+        if(!existing)library.push(data.skills[0]);
         kinds.push(...out.pack.rules.map(()=>kind));
         executables.push(...out.pack.rules);
       }else if(kind==='rule'){

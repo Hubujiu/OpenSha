@@ -10,6 +10,12 @@
 3. 机器人通过当前可见的询问、动作和公开能力估价。主公共用响应查询，选择提示从结构化选项导出。训练和竞赛估价由 [策略数据](../../content/bot-policies.ts)提供。替换提示文案、伪造同名选项都不能授予行动。公开估价与规则快照共同使用 [ruleSeat](../../engine/ruleset/core.ts) 投影主副将身份。暗将对本人可见时也须等亮将后才能绑定公开规则。手牌只使用当前视角已知的张数。
 4. 旧回放没有记录的字段由已订阅的程序种类重建。Lean 的 `ReplayWire` 保留旧字段出现的边界，去掉版本号白名单。
 
+### 基础规则也按技能订阅
+
+闭月、集智、连营、枭姬、英姿和马术的 7 条基础规则使用 `bindTo.skill`。英姿的询问与摸牌数查询是两个程序。它们保留各自的编号和触发点，分别要求相应的有效技能。改显示名不影响授权，相似的技能名、已失去的技能和受压制的非锁定技都不能授权。通用的规则语言仍能表达角色条件。正式目录的技能程序仅接受精确技能键，或者明确所属版本和技能键的程序。
+
+在 [铁骑对照局](../../tools/skill-dsl-review.test.mjs) 中，连营、枭姬失效时不再产生可选询问。旧档仍可能停在旧规则给出的询问上。恢复器先从本地场景重建已知规则包并核验签名，再逐条重放。对照检查同一段指令在两种规则下的询问、回答、再次保存和异步恢复。其他赛制的主副将亮将机制和训练场的借用订阅沿用各自的旧规则表。
+
 ## 训练权限
 
 训练模式可在开局后转让或获得技能。一次使用权、标记来源与持有权分别核验。
@@ -26,6 +32,7 @@
 npm ci --prefix tools/ability-inventory --ignore-scripts
 node tools/compile-training.mjs --check
 node tools/hero-core/index.mjs
+node --test tools/skill-dsl-review.test.mjs tools/skill-materials/programs.spec.mjs
 node --test tools/hero-core/index.test.mjs tools/hero-*.test.mjs
 node tools/verify-hero-renaming.mjs
 node tools/verify-unified-heroes.mjs --check

@@ -247,6 +247,11 @@ function controls(request){
   reject('wrong reference owner','catalog','staged',q=>slot(q).reference.generalPageId++);
   reject('duplicated rule ID','catalog','staged',q=>rule(q).id=q.staged[1].hero.skills[0].rules[0].id);
   reject('wrong program owner','catalog','staged',q=>rule(q).owner='foreign');
+  reject('display name in place of a skill','catalog','staged',q=>{
+    const {hero}=q.staged.find(e=>e.hero.skills.some(s=>s.rules.some(p=>p.boundSkill)));
+    const p=hero.skills.flatMap(s=>s.rules).find(p=>p.boundSkill);
+    p.boundSkill='';p.boundGeneral=hero.name;
+  });
   reject('unregistered capability','catalog','staged',q=>q.staged[0].capabilities[0]=['unregistered']);
   for(const id of singleLedgers)reject('overlapping ledger '+id,'catalog','staged',q=>{
     const programs=q.staged.flatMap(e=>e.capabilities);

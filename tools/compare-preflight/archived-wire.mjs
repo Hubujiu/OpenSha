@@ -10,11 +10,12 @@ import {resolve} from "node:path";
 import {isDeepStrictEqual} from "node:util";
 import {newMatch,legalActions,submit} from "../../engine/index.ts";
 import {project,command,authorize,certify,checkFrame} from "../../engine/kernel.ts";
+import {answerMatches} from "../../engine/ruleset/answers.ts";
 import {catalog} from "../../engine/generated.ts";
 import {pilotIdentity} from "../../standard/hero-pilot.ts";
 import {legacyStockMigration} from "../../content/legacy-stock-pack.ts";
 import {archivedFields,archivedPrompts,archivedPayments,archivedPhase} from "../../content/legacy-evidence.ts";
-import {legacyFrame} from "../legacy-replay.mjs";
+import {legacyFrame,originalStock} from "../legacy-replay.mjs";
 
 const fixtures=[
   [49,"a566da41e10ad60bc79214d95f7bac5d953d363f",3338,1,"chen-experiment/seed1",
@@ -79,7 +80,7 @@ const oldJudgment=j=>({
   chenJournal:j.journal.map(({program,...entry})=>entry),
 });
 
-function migrate(raw,initial,live){
+function migrate(raw,initial,live,following){
   const {pilot:previous,rongBranch,rongTarget,qing,[archivedPhase]:wasAsking,...rest}=raw;
   assert.equal(wasAsking,false);
   assert.deepEqual(initial.phaseWindow,{request:[],answer:[]});
@@ -118,8 +119,24 @@ function migrate(raw,initial,live){
   }
   const frame={...rest,pilot,phaseWindow:initial.phaseWindow,evidenceVersion:initial.evidenceVersion,refund:initial.refund,
     counterWindow:initial.counterWindow,decisionBranch:rongBranch,decisionTarget:rongTarget};
+  // These four producers recorded the response only in the next journal.
+  // Recover its exact key from the archived command and observation. Only
+  // compare with a current prompt after authenticating the old wire itself.
+  assert(!Object.hasOwn(raw,"ruleAnswer"));
+  assert.equal(!!following,raw.result===0);
+  if(following){
+    assert.equal(following.next.revision,raw.revision+1);
+    assert(answerMatches(raw,following.next,following.action),"unbound historical reply");
+    const answer=following.next.journal[0]?.step?.label?.answer;
+    if(answer){
+      assert.deepEqual(following.action,command({type:"choose",at:raw.revision,actor:raw.actor,index:answer.yes?0:1}));
+      frame.ruleAnswer=answer.key;
+    }
+  }
+  assert.deepEqual(frame.ruleAnswer,live?.ruleAnswer,"historical answer prompt");
   // A round trip must preserve the archived flat payment and all shared ledgers.
   const old=legacyFrame(frame);
+  assert(!Object.hasOwn(old,"ruleAnswer"));
   assert.equal(old[archivedPhase],wasAsking);
   for(const [k,v] of Object.entries(previous))if(k!=="tag"&&!Object.hasOwn(unchanged,k))
     assert.deepEqual(old.pilot[k],v,k);
@@ -131,15 +148,15 @@ for(const fixture of fixtures){
   const [release,,id,seed]=fixture,archive=load(fixture),version="msgs-"+id+"-classic";
   let m=newMatch(pilotIdentity(5,version),seed);
   const fresh=project(m.state);
-  assert.deepEqual(fresh.book,[...stock,...legacyStockMigration.addedRules]);
+  assert.deepEqual(originalStock(fresh.book),stock);
   assert.deepEqual(fresh.pool.flat().filter(v=>v.startsWith("msgs-")),[version]);
-  const initial=migrate(archive.initial,fresh,fresh);
+  const initial=migrate(archive.initial,fresh,fresh,archive.moves[0]);
   assert.deepEqual(initial,{...fresh,book:stock});
   checkFrame(initial);
   const trace={initial,moves:[]};
   const oldPasses=[];
   let s=initial,hooks=0;
-  for(const row of archive.moves){
+  for(const [i,row] of archive.moves.entries()){
     const {action}=row;
     assert.deepEqual(Object.keys(row.next).sort(),Object.keys(archive.initial).sort());
     assert.deepEqual(Object.keys(row.next.pilot).sort(),Object.keys(archive.initial.pilot).sort());
@@ -150,7 +167,7 @@ for(const fixture of fixtures){
       m=submit(m,choices[0]);
       live=project(m.state);
     }
-    const t=migrate(row.next,fresh,live);
+    const t=migrate(row.next,fresh,live,archive.moves[i+1]);
     if(live){
       const expected={...live,book:stock};
       if(release===51&&live.pilot.tag==="recordLoss"){
