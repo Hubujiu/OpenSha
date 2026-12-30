@@ -338,8 +338,7 @@ theorem canceled_empty {s t a} (ok : resumeAims s t a) (cancel : a.choice = 0) :
   exact ⟨ok.2.1.1.1,ok.2.1.2,ok.2.2⟩
 
 def namedAim (s : Frame) (a : Command) :=
-  cutWindow s && s.pilot.reserve?.any fun w =>
-    w.ref > 0 && Reserve.names[w.ref-1]? == some (Intent.effective a)
+  cutWindow s && s.pilot.reserve?.any fun w => Reserve.matchesUse w a
 
 def raidStep (s : Frame) (e : Entry) :=
   let t := e.next

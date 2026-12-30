@@ -240,9 +240,9 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     assert.ok(ledger.games>=2&&ledger.steps>=381&&ledger.cold>=13&&ledger.rejected>=10);
     const menus=run(node,["tools/verify-pool.mjs","--successors","--proof"],"menu-successors");
     const branches=JSON.parse(menus.match(/^MIXED_IDENTITY (.+)$/m)[1]);
-    assert.ok(branches.games>=17&&branches.games===branches.leanGames&&branches.coldRestores>=49);
-    assert.ok(branches.submitted>=22000&&branches.submitted===branches.legalCommands&&
-      branches.siblingPrefixes>=147&&branches.negativeChecks>=34);
+    assert.ok(branches.games>=22&&branches.games===branches.leanGames&&branches.coldRestores>=60);
+    assert.ok(branches.submitted>=28800&&branches.submitted===branches.legalCommands&&
+      branches.siblingPrefixes>=178&&branches.negativeChecks>=47);
     const mixed=run(node,["tools/verify-pool.mjs","--proof"],"mixed-proof");
     const stats=JSON.parse(mixed.match(/^MIXED_IDENTITY (.+)$/m)[1]);
     assert.ok(stats.games>=49 && stats.games===stats.leanGames && stats.coldRestores>=89 && stats.negativeChecks>=38);

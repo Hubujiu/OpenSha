@@ -45,6 +45,8 @@ const focus=new Map([
   [228,[73,1,77]], [261,[56,0,60]], [445,[115,0,116]], [448,[53,4,56]],
   [469,[153,1,154]], [476,[125,0,127]], [493,[109,0,110]], [511,[175,0,176]],
   [739,[59,0,62]], [772,[16,0,17]], [858,[567,1,568]], [969,[64,4,66]], [1071,[234,1,235]],
+  [1214,[331,0,332]], [1240,[30,0,31]], [1296,[53,0,54]], [1313,[99,2,101]],
+  [1466,[32,5,33]],
 ]);
 
 export function successorCases(keys,coveringBlocks,sweep){
@@ -70,9 +72,9 @@ export function successorCases(keys,coveringBlocks,sweep){
         if(!sweep&&revision>at)return normal;
         return decide(v,normal,mode,roll);
       };
-      // At 858 the response spans two turns. Restore the ensuing play
-      // phase too, but the sibling decision is the end-phase ballot.
-      const prefixes=index===858?[at]:cold;
+      // These ballots settle before an unrelated new play menu. Cold
+      // restore the new phase too, and branch at the original decision.
+      const prefixes=index===858||index===1214?[at]:cold;
       rows.push({id:index,seed,pool:block.map(k=>order[k]),select:choose,cold,prefixes,successors:true,last});
     }
   }
@@ -219,6 +221,53 @@ export function checkSuccessor(id,history,rejectPrefix){
       assert.deepEqual(cards(234).slice(0,3),[128,9,44]);
       reject(234,"accepted",({action})=>action.choice=0,pilot,/Physical response allocation/);
       reject(234,"uncredited",({next})=>next.deaths=[],/rejected after revision 234,/,/Physical response allocation/);
+      break;
+    }
+    case 1214:{
+      const s=state(330),t=state(331);
+      assert.deepEqual([s.demand,s.actor,s.owner,history.moves[331].action.costs],[4,1,1,[73]]);
+      assert.deepEqual(t.flags,[...s.flags,"msgs-3338-classic/sk-3339/基本"]);
+      reject(331,"missing",({next})=>next.flags.pop(),/rejected after revision 331,/,/paid judgment/);
+      reject(331,"equipment",({next})=>next.flags[1]=next.flags[1].replace("基本","装备"),
+        /rejected after revision 331,/,/paid judgment/);
+      break;
+    }
+    case 1240:
+    case 1296:{
+      const i=id===1240?30:53,card=i===30?98:90,s=state(i-1),t=state(i);
+      assert.deepEqual([s.pilot.tag,s.followUps,s.pilot.recovery.menu[0]],["followPhysical",[],[card,0]]);
+      assert.deepEqual([cards(i),t.pilot.recovery.played],[[card],[card,0]]);
+      if(id===1240){
+        assert.deepEqual(t.flags,[...s.flags,"msgs-3345-classic/sk-3346/use"]);
+        reject(i,"lost",({next})=>next.flags.pop(),/rejected after revision 30,/,/turn use ledger/);
+        reject(i,"twice",({next})=>next.flags.push(next.flags.at(-1)),/rejected after revision 30,/,/turn use ledger/);
+      }else{
+        assert.deepEqual([s.atlasRank,t.atlasRank],[0,4]);
+        for(const rank of [0,5])reject(i,"rank-"+rank,({next})=>next.atlasRank=rank,ordered,/Single-use rank history/);
+      }
+      break;
+    }
+    case 1313:{
+      const t=state(99),u=state(100);
+      assert.deepEqual(cards(99),[29,37]);
+      assert.deepEqual(t.pilot.delayWindow.issued,[{program:2400001,owner:1,card:37,seq:219,turn:11,move:1}]);
+      assert.deepEqual([cards(100),u.transfers[2].dst,u.actor,u.count],[[37,37,37],13,4,3]);
+      reject(99,"sealed",({action})=>action.choice=1,pilot);
+      reject(100,"target",({next})=>next.count=2,pilot);
+      reject(100,"pass",({action})=>action.choice=3,/rejected after revision 100,/,/delayed payment/);
+      break;
+    }
+    case 1466:{
+      const t=state(32),u=state(33);
+      assert.deepEqual([state(31).atlasRank,cards(32),t.atlasRank,t.pilot.reserve.stage],[11,[9],11,"cut"]);
+      assert.deepEqual(t.pilot.queuedDraws,[{id:800003,seat:1,count:1}]);
+      assert.deepEqual(u.pilot.visits,[{id:800003,seat:1,start:2,stop:3}]);
+      assert.deepEqual(cards(33),[156,152,52,9]);
+      const distribution=/invalid paid selection/,host=/Paid selection/;
+      reject(32,"unearned",({next})=>next.pilot.queuedDraws[0].count=2,distribution,host);
+      reject(32,"lost",({next})=>delete next.pilot.queuedDraws,distribution,host);
+      reject(33,"interceptor",({next})=>next.pilot.visits[0].seat=3,distribution,host);
+      reject(33,"earlier",({next})=>next.pilot.visits[0].start=1,distribution,host);
       break;
     }
     default:assert.fail("Missing successor check "+id);

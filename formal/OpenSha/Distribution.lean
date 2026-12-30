@@ -63,13 +63,35 @@ theorem ordered_suffix {t left cursor tasks pending vs} (ok : walk t left cursor
       simp only [walk,Bool.and_eq_true] at ok
       simpa using ih ok.2
 
+-- A named cancellation can interrupt the rank reward before the first
+-- transfer. Exactly one ticket is prepended, and answering either way
+-- redeems it via the ordinary recipient and transfer-span checks.
+def resumeRank (s : Frame) (c : Command) (opened prior : List DrawTask)
+    (held : Option DrawTask) (vs : List DistributionVisit) : Bool := Id.run do
+  let some x := prior.head? | return true
+  if !s.people[x.seat]?.any (fun p => (SelectionSet.rankFor p.general).any (·.id == x.id)) then return true
+  return (s.pilot.reserve?.any fun w => w.stage == "cut" && w.target == x.seat) &&
+    c.kind == 0 && c.actor == s.actor && c.choice < 2 && !vs.isEmpty && opened.isEmpty && held.isNone
+
 def check (s t : Frame) (c : Command) :=
   let opened := issue s c
-  let tasks := opened ++ s.pilot.queuedDraws?.getD []
+  let held := SelectionSet.heldRankDraw s t c
+  let prior := s.pilot.queuedDraws?.getD []
+  let tasks := opened ++ held.toList ++ prior
   let pending := t.pilot.queuedDraws?.getD []
   let vs := t.pilot.visits?.getD []
+  (held.isNone || (opened.isEmpty && vs.isEmpty)) &&
+    resumeRank s c opened prior held vs &&
   (opened.isEmpty || vs.head?.any (fun v => v.start == 0)) &&
     (pending.isEmpty || t.prompt != 0 && t.turn == s.turn && pending.length <= t.depth) &&
     walk t (s.draw.length+s.discard.length) 0 tasks pending vs
+
+theorem held_rank_exact {s t c task} (ok : check s t c)
+    (held : SelectionSet.heldRankDraw s t c = some task) :
+    t.pilot.queuedDraws?.getD [] = task :: s.pilot.queuedDraws?.getD [] := by
+  simp [check,held] at ok
+  have empty := ok.1.1.1.1
+  have span := ok.2
+  simpa [empty.1,empty.2,walk] using span
 
 end OpenSha.Distribution

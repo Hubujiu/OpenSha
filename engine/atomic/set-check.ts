@@ -1,4 +1,5 @@
 import {committedCosts} from "./use-history.ts";
+import {namedUse} from "./reserve-check.ts";
 import {grantedRank} from "./staged-check.ts";
 import {lossRule} from "./gift-phase.ts";
 import {catalog} from "../generated.ts";
@@ -164,6 +165,18 @@ export function setMatches(s:Frame,t:Frame,c:Command){
   return bill?.stage==="return"&&bill.count===gifts.length&&!bill.cards.length&&
     gifts.every((id,i)=>moves[n+i]?.id===id&&moves[n+i].src===hand(s.owner)&&moves[n+i].dst===hand(w.owner)&&!moves[n+i].bottom);
 }
+// The name ballot interrupts a committed use, before its draw. Only the
+// authenticated physical rank can issue the first pending draw task.
+export function heldRankDraw(s:Frame,t:Frame,c:Command){
+  const w=t.pilot.reserve;
+  if(w?.stage!=="cut"||w.target!==s.actor||w.owner!==t.actor||w.owner===w.target||
+    t.turn!==s.turn||t.owner!==s.owner||t.prompt!==2||t.count!==2)return;
+  const a=rankFor(s.people[s.actor]?.general),costs=committedCosts(s,t,c);
+  if(!a||costs?.length!==1||!t.resolving.includes(costs[0])||!namedUse(t,{...c,costs})||
+    !rankRelation(a,s.atlasRank,catalog[costs[0]][3]).draw)return;
+  const draw=a.body.find(op=>op[0]==="divisor");
+  if(draw)return {id:a.id,seat:s.actor,count:draw[2]};
+}
 export function rankMatches(s:Frame,t:Frame,c:Command){
   const p=s.people[s.actor],a=rankFor(p?.general);
   const costs=committedCosts(s,t,c);
@@ -171,6 +184,6 @@ export function rankMatches(s:Frame,t:Frame,c:Command){
   const drink=c.kind===2&&cardTag(c)===3&&s.usage.drank&&rankMultiple(s,p,c.costs);
   const reset=t.turn!==s.turn||t.modes.some(n=>n>=1&&n<=4);
   return t.atlasRank===(grantedRank(s,t,c)??next??s.atlasRank)&&t.atlasWine===(reset?0:s.atlasWine+Number(drink))&&
-    (!rankRelation(a,s.atlasRank,next).draw||!(s.draw.length+s.discard.length)||
+    (!rankRelation(a,s.atlasRank,next).draw||!!heldRankDraw(s,t,c)||!(s.draw.length+s.discard.length)||
      t.transfers.some(m=>m.src===0&&m.dst===hand(s.actor)));
 }

@@ -168,7 +168,7 @@ export function rankFree(g:Game,p:Player,cost?:number|readonly number[]){
   return id!==undefined&&rankRelation(a,g.atlasRank,g.scenario.cards[id]?.rank).unlimited;
 }
 export type RankState={versionKey:string;actor:number;previous?:number;lastUseSeq?:number};
-export function accountRank(g:Game,s:RankState,seq:number,n:number|undefined){
+export function accountRank(g:Game,s:RankState,seq:number,n:number|undefined,interrupted=false){
   const p=g.players[s.actor],event=g.events.at(-1),a=rankFor(s.versionKey);
   if(!a||!p||!bearer(g,p,a)||!event||event.seq!==seq||seq!==g.sequence||
     (event.type!=="play"&&!(event.type==="respond"&&def(g,event).effect.kind===a.reply))||
@@ -176,12 +176,13 @@ export function accountRank(g:Game,s:RankState,seq:number,n:number|undefined){
   const result=rankRelation(a,s.previous,n);
   s.lastUseSeq=seq;s.previous=physicalRank(n)?n:undefined;
   if(result.draw||result.unlimited)announce(g,p.seat,a,a.cues[result.draw?(result.unlimited?2:1):0]);
-  if(result.draw)for(const op of a.body)if(op[0]==="divisor")enqueueEffects(g,atom.draw(p.seat,op[2]));
+  if(result.draw)for(const op of a.body)if(op[0]==="divisor")
+    enqueueEffects(g,atom.draw(p.seat,op[2],interrupted?["distribution",a.id]:undefined));
   return result;
 }
-export function recordRank(g:Game,p:Player,costs:readonly number[]){
+export function recordRank(g:Game,p:Player,costs:readonly number[],interrupted=false){
   const a:RankUse|undefined=rankFor(p.general?.versionKey);if(!a)return;
   const s:RankState={actor:p.seat,versionKey:a.versionKey,previous:g.atlasRank};
   const n=costs.length===1?g.scenario.cards[costs[0]]?.rank:undefined;
-  if(accountRank(g,s,g.sequence,n))g.atlasRank=s.previous??0;
+  if(accountRank(g,s,g.sequence,n,interrupted))g.atlasRank=s.previous??0;
 }

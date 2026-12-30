@@ -1,8 +1,8 @@
 import type {Frame,Command} from "../kernel.ts";
 import type {Game} from "../model.ts";
 import {offerById} from "../skill-dsl/offer-book.ts";
-import {selectedOrder,setById} from "../skill-dsl/set-book.ts";
-import {selection} from "./set-check.ts";
+import {rankFor,selectedOrder,setById} from "../skill-dsl/set-book.ts";
+import {heldRankDraw,selection} from "./set-check.ts";
 
 export function queuedDraws(g:Game){
   const tasks=g.stack.flatMap(e=>e.kind==="draw"&&e.distribution!==undefined?
@@ -32,8 +32,14 @@ function issue(s:Frame,c:Command){
 // spans and keep the exact remaining suffix through any nested resolution.
 // A later turn's ordinary draw must not count toward this selection.
 export function distribution(s:Frame,t:Frame,c:Command){
-  const opened=issue(s,c),tasks=[...opened,...s.pilot.queuedDraws??[]];
+  const opened=issue(s,c),held=heldRankDraw(s,t,c),prior=s.pilot.queuedDraws??[];
+  const tasks=[...opened,...(held?[held]:[]),...prior];
   const visits=t.pilot.visits??[],pending=t.pilot.queuedDraws??[];
+  if(held&&(opened.length||visits.length))return false;
+  const first=prior[0];
+  if(first&&first.id===rankFor(s.people[first.seat]?.general)?.id&&
+    (s.pilot.reserve?.stage!=="cut"||s.pilot.reserve.target!==first.seat||
+      c.kind!==0||c.actor!==s.actor||c.choice>=2||!visits.length||opened.length||held))return false;
   if(!tasks.length)return !visits.length&&!pending.length;
   if((opened.length&&!visits.length)||visits.length+pending.length!==tasks.length||
     pending.length&&(!t.prompt||t.turn!==s.turn||t.depth<pending.length))return false;

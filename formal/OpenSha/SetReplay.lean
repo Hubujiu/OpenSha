@@ -1,5 +1,6 @@
 import OpenSha.Kernel
 import OpenSha.StagedBook
+import OpenSha.NamedUse
 
 namespace OpenSha.SelectionSet
 open Intent
@@ -235,6 +236,19 @@ def grantedRank (s t : Frame) (c : Command) : Option Nat := do
       use == ⟨m.id, hand i, 2, false⟩ then some m.id else none).getLast?
   return (Deck.card paid).rank
 
+/-- A cancellation prompt can hold an earned reward above the use. It
+    still belongs to the user and still requires this single payment. -/
+def heldRankDraw (s t : Frame) (c : Command) : Option DrawTask := do
+  let w ← t.pilot.reserve?
+  guard (w.stage == "cut" && w.target == s.actor && w.owner == t.actor && w.owner != w.target &&
+    t.turn == s.turn && t.owner == s.owner && t.prompt == 2 && t.count == 2)
+  let p ← s.people[s.actor]?
+  let a ← rankFor p.general
+  let some [id] := Kernel.committedCosts s t c | none
+  guard (t.resolving.contains id && Reserve.matchesUse w { c with costs := [id] } &&
+    (relation a s.atlasRank (Deck.card id).rank).2)
+  return ⟨a.id,s.actor,a.draws⟩
+
 def history (s : Frame) (e : Entry) :=
   let t := e.next
   let n := (used s e).getD 0
@@ -243,7 +257,7 @@ def history (s : Frame) (e : Entry) :=
   let drink := e.action.kind == 2 && Targeting.tag (effective e.action) == 3 && repeatDrink s e.action
   let spent := t.modes.any fun m => m == 1 || m == 2 || m == 3 || m == 4
   t.atlasRank == (grantedRank s t e.action).getD ((used s e).getD s.atlasRank) &&
-    (!draws || (s.draw.isEmpty && s.discard.isEmpty) ||
+    (!draws || (heldRankDraw s t e.action).isSome || (s.draw.isEmpty && s.discard.isEmpty) ||
       t.transfers.any (fun x => x.src == 0 && x.dst == hand s.actor)) &&
     t.atlasWine == (if spent || t.turn != s.turn then 0 else s.atlasWine + drink.toNat)
 

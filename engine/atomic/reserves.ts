@@ -77,8 +77,9 @@ export function onCommit(g:Game,use:Use,start:number){
     const r=matchRecord(g,p,a,use,start);
     if(!r)continue;
     const go=(accept:boolean)=>step(a,p.seat,{stage:"cut",use,start,card:r.card,accept});
-    pick(g,p.seat,a.title+" · 移去伏兵",[option(go(true),"令此牌无效",3),option(go(false),"放弃",0)]);
-    return;
+    // Bind the exact use before queuing its rewards. Publish the choice
+    // after those rewards are registered, without draining the stack.
+    return ()=>pick(g,p.seat,a.title+" · 移去伏兵",[option(go(true),"令此牌无效",3),option(go(false),"放弃",0)]);
   }
 }
 // The last timing marks the bottom of precisely this use. Keep payment,

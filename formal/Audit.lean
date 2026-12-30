@@ -828,6 +828,13 @@ run_cmd do
 #print axioms OpenSha.Kernel.answer_once
 #print axioms OpenSha.Kernel.selected_costs
 #print axioms OpenSha.Kernel.recipient_use
+#print axioms OpenSha.Kernel.returned_use
+#print axioms OpenSha.Judgment.rescue_family
+#print axioms OpenSha.Judgment.response_only
+#print axioms OpenSha.Judgment.played_spends_family
+#print axioms OpenSha.Challenge.reuse_second_charge
+#print axioms OpenSha.Challenge.held_placement
+#print axioms OpenSha.Distribution.held_rank_exact
 #print axioms OpenSha.Kernel.costs_iff
 #print axioms OpenSha.Reaction.selected_use
 #print axioms OpenSha.Reaction.settling_preserves

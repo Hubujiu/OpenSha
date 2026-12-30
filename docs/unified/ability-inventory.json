@@ -48,7 +48,7 @@
     "skillsWithQueryReturns": 43,
     "skillsWithResolvedCallbacks": 4,
     "runtimeDispatchCases": 149,
-    "analyzedFunctions": 5112,
+    "analyzedFunctions": 5116,
     "analyzedRegions": 853,
     "unresolvedEffectDispatch": 0,
     "skillsWithoutStaticEffects": 33,
@@ -12831,7 +12831,7 @@
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 145,
+          "line": 146,
           "column": 38,
           "function": "selectPrice",
           "precision": "typed-effect",
@@ -12963,7 +12963,7 @@
       "producers": [
         {
           "file": "engine/use.ts",
-          "line": 270,
+          "line": 271,
           "column": 65,
           "function": "perform",
           "precision": "typed-effect",
@@ -13154,7 +13154,7 @@
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 176,
+          "line": 177,
           "column": 24,
           "function": "offerPrevention",
           "precision": "typed-effect",
@@ -13165,7 +13165,7 @@
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 313,
+          "line": 314,
           "column": 24,
           "function": "runReserve",
           "precision": "typed-effect",
@@ -13463,7 +13463,7 @@
         },
         {
           "file": "engine/use.ts",
-          "line": 295,
+          "line": 296,
           "column": 30,
           "function": "applyCard",
           "precision": "typed-effect",
@@ -14255,7 +14255,7 @@
         },
         {
           "file": "engine/use.ts",
-          "line": 334,
+          "line": 335,
           "column": 21,
           "function": "applyCard",
           "precision": "typed-effect",
@@ -17231,7 +17231,7 @@
         },
         {
           "file": "engine/use.ts",
-          "line": 244,
+          "line": 245,
           "column": 22,
           "function": "validateTarget",
           "precision": "typed-effect",
@@ -17586,7 +17586,7 @@
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 151,
+          "line": 152,
           "column": 24,
           "function": "selectPrice",
           "precision": "typed-effect",
@@ -17597,7 +17597,7 @@
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 357,
+          "line": 358,
           "column": 24,
           "function": "runReserve",
           "precision": "typed-effect",
@@ -17608,7 +17608,7 @@
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 357,
+          "line": 358,
           "column": 28,
           "function": "runReserve",
           "precision": "typed-effect",
@@ -20446,7 +20446,7 @@
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 103,
+          "line": 104,
           "column": 17,
           "function": "recordChoice",
           "precision": "typed-effect",
@@ -20457,7 +20457,7 @@
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 149,
+          "line": 150,
           "column": 27,
           "function": "selectPrice",
           "precision": "typed-effect",
@@ -20468,7 +20468,7 @@
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 340,
+          "line": 341,
           "column": 22,
           "function": "runReserve",
           "precision": "typed-effect",
@@ -20479,7 +20479,7 @@
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 369,
+          "line": 370,
           "column": 46,
           "function": "runReserve",
           "precision": "typed-effect",
@@ -20490,7 +20490,7 @@
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 394,
+          "line": 395,
           "column": 26,
           "function": "runReserve",
           "precision": "typed-effect",
@@ -20534,8 +20534,8 @@
         },
         {
           "file": "engine/atomic/sets.ts",
-          "line": 179,
-          "column": 79,
+          "line": 180,
+          "column": 22,
           "function": "accountRank",
           "precision": "typed-effect",
           "shapeIndices": [
@@ -20864,7 +20864,7 @@
         },
         {
           "file": "engine/use.ts",
-          "line": 314,
+          "line": 315,
           "column": 30,
           "function": "applyCard",
           "precision": "typed-effect",
@@ -21174,14 +21174,14 @@
         },
         {
           "file": "engine/use.ts",
-          "line": 317,
+          "line": 318,
           "column": 28,
           "function": "applyCard",
           "precision": "kind-literal-candidate"
         },
         {
           "file": "engine/use.ts",
-          "line": 318,
+          "line": 319,
           "column": 29,
           "function": "applyCard",
           "precision": "typed-effect",
@@ -24200,7 +24200,7 @@
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 192,
+          "line": 193,
           "column": 15,
           "function": "postAll",
           "precision": "typed-effect",
@@ -24211,7 +24211,7 @@
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 311,
+          "line": 312,
           "column": 51,
           "function": "runReserve",
           "precision": "typed-effect",
@@ -24222,7 +24222,7 @@
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 355,
+          "line": 356,
           "column": 19,
           "function": "runReserve",
           "precision": "typed-effect",
@@ -25566,7 +25566,7 @@
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 357,
+          "line": 358,
           "column": 101,
           "function": "runReserve",
           "precision": "typed-effect",
@@ -25577,7 +25577,7 @@
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 388,
+          "line": 389,
           "column": 24,
           "function": "runReserve",
           "precision": "typed-effect",
@@ -26278,7 +26278,7 @@
         },
         {
           "file": "engine/use.ts",
-          "line": 282,
+          "line": 283,
           "column": 41,
           "function": "applyCard",
           "precision": "typed-effect",
@@ -26289,7 +26289,7 @@
         },
         {
           "file": "engine/use.ts",
-          "line": 308,
+          "line": 309,
           "column": 33,
           "function": "applyCard",
           "precision": "typed-effect",
@@ -26300,7 +26300,7 @@
         },
         {
           "file": "engine/use.ts",
-          "line": 321,
+          "line": 322,
           "column": 34,
           "function": "applyCard",
           "precision": "typed-effect",
@@ -26507,7 +26507,7 @@
         },
         {
           "file": "engine/use.ts",
-          "line": 300,
+          "line": 301,
           "column": 63,
           "function": "applyCard",
           "precision": "typed-effect",
@@ -28272,7 +28272,7 @@
         },
         {
           "file": "engine/use.ts",
-          "line": 286,
+          "line": 287,
           "column": 22,
           "function": "applyCard",
           "precision": "typed-effect",
@@ -28503,7 +28503,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/judgment-check.ts",
-          "line": 61,
+          "line": 62,
           "function": "judgmentView",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -30341,7 +30341,7 @@
         },
         {
           "file": "engine/use.ts",
-          "line": 341,
+          "line": 342,
           "column": 25,
           "function": "applyCard",
           "precision": "typed-effect",
@@ -30352,7 +30352,7 @@
         },
         {
           "file": "engine/use.ts",
-          "line": 344,
+          "line": 345,
           "column": 25,
           "function": "applyCard",
           "precision": "typed-effect",
@@ -31284,7 +31284,7 @@
         },
         {
           "file": "engine/use.ts",
-          "line": 325,
+          "line": 326,
           "column": 17,
           "function": "<callback>",
           "precision": "typed-effect",
@@ -32804,7 +32804,7 @@
         },
         {
           "file": "engine/use.ts",
-          "line": 245,
+          "line": 246,
           "column": 27,
           "function": "validateTarget",
           "precision": "typed-effect",
@@ -33064,7 +33064,7 @@
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 116,
+          "line": 117,
           "column": 36,
           "function": "recordChoice",
           "precision": "typed-effect",
@@ -35072,7 +35072,7 @@
       "handlerCandidates": [
         {
           "file": "engine/atomic/judgment-check.ts",
-          "line": 42,
+          "line": 43,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -35919,29 +35919,22 @@
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 112,
+              "line": 113,
               "function": "<callback>",
               "stage": "seal",
               "shapeIndex": 7
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 113,
+              "line": 114,
               "function": "recordChoice",
               "stage": "seal",
               "shapeIndex": 7
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 158,
-              "function": "<callback>",
-              "stage": "price",
-              "shapeIndex": 8
-            },
-            {
-              "file": "engine/atomic/reserves.ts",
               "line": 159,
-              "function": "selectPrice",
+              "function": "<callback>",
               "stage": "price",
               "shapeIndex": 8
             },
@@ -35954,112 +35947,119 @@
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 175,
+              "line": 161,
+              "function": "selectPrice",
+              "stage": "price",
+              "shapeIndex": 8
+            },
+            {
+              "file": "engine/atomic/reserves.ts",
+              "line": 176,
               "function": "offerPrevention",
               "stage": "consent",
               "shapeIndex": 6
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 187,
+              "line": 188,
               "function": "postAtPlay",
               "stage": "plan",
               "shapeIndex": 12
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 201,
+              "line": 202,
               "function": "onSlashDamage",
               "stage": "collect",
               "shapeIndex": 6
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 243,
+              "line": 244,
               "function": "<callback>",
               "stage": "rank",
               "shapeIndex": 10
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 259,
+              "line": 260,
               "function": "<callback>",
               "stage": "send",
               "shapeIndex": 3
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 267,
+              "line": 268,
               "function": "creditHit",
               "stage": "death",
               "shapeIndex": 4
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 274,
+              "line": 275,
               "function": "alternateDamage",
               "stage": "offer",
               "shapeIndex": 10
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 289,
+              "line": 290,
               "function": "atTurnClose",
               "stage": "close",
               "shapeIndex": 12
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 304,
+              "line": 305,
               "function": "<callback>",
               "stage": "reply",
               "shapeIndex": 5
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 307,
+              "line": 308,
               "function": "runReserve",
               "stage": "inspect",
               "shapeIndex": 6
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 324,
+              "line": 325,
               "function": "<callback>",
               "stage": "post",
               "shapeIndex": 10
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 331,
+              "line": 332,
               "function": "<callback>",
               "stage": "claim",
               "shapeIndex": 1
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 347,
+              "line": 348,
               "function": "runReserve",
               "stage": "retain",
               "shapeIndex": 2
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 362,
+              "line": 363,
               "function": "<callback>",
               "stage": "fill",
               "shapeIndex": 9
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 374,
+              "line": 375,
               "function": "runReserve",
               "stage": "show",
               "shapeIndex": 10
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 379,
+              "line": 380,
               "function": "<callback>",
               "stage": "return",
               "shapeIndex": 3
@@ -37293,7 +37293,7 @@
         },
         {
           "file": "engine/use.ts",
-          "line": 331,
+          "line": 332,
           "column": 17,
           "function": "<callback>",
           "precision": "typed-effect",
@@ -38432,7 +38432,7 @@
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 88,
+          "line": 89,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -40496,7 +40496,7 @@
         },
         {
           "file": "engine/atomic/judgment-check.ts",
-          "line": 44,
+          "line": 45,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -40698,7 +40698,7 @@
         },
         {
           "file": "engine/use.ts",
-          "line": 251,
+          "line": 252,
           "column": 27,
           "function": "<callback>",
           "precision": "typed-effect",
@@ -40975,7 +40975,7 @@
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 241,
+          "line": 242,
           "column": 20,
           "function": "onTargeted",
           "precision": "typed-effect",
@@ -41025,7 +41025,7 @@
         },
         {
           "file": "engine/use.ts",
-          "line": 178,
+          "line": 179,
           "column": 48,
           "function": "schedule",
           "precision": "typed-effect",
@@ -41035,7 +41035,7 @@
         },
         {
           "file": "engine/use.ts",
-          "line": 218,
+          "line": 219,
           "column": 22,
           "function": "beginTarget",
           "precision": "typed-effect",
@@ -41054,7 +41054,7 @@
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 88,
+          "line": 89,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -41342,7 +41342,7 @@
         },
         {
           "file": "engine/use.ts",
-          "line": 182,
+          "line": 183,
           "column": 50,
           "function": "schedule",
           "precision": "typed-effect",
@@ -41352,7 +41352,7 @@
         },
         {
           "file": "engine/use.ts",
-          "line": 223,
+          "line": 224,
           "column": 20,
           "function": "beginTarget",
           "precision": "typed-effect",
@@ -41362,7 +41362,7 @@
         },
         {
           "file": "engine/use.ts",
-          "line": 224,
+          "line": 225,
           "column": 5,
           "function": "beginTarget",
           "precision": "typed-effect",
@@ -41372,7 +41372,7 @@
         },
         {
           "file": "engine/use.ts",
-          "line": 246,
+          "line": 247,
           "column": 20,
           "function": "validateTarget",
           "precision": "typed-effect",
@@ -41382,7 +41382,7 @@
         },
         {
           "file": "engine/use.ts",
-          "line": 270,
+          "line": 271,
           "column": 20,
           "function": "perform",
           "precision": "typed-effect",
@@ -41392,7 +41392,7 @@
         },
         {
           "file": "engine/use.ts",
-          "line": 271,
+          "line": 272,
           "column": 5,
           "function": "perform",
           "precision": "typed-effect",
@@ -41418,14 +41418,14 @@
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 88,
+          "line": 89,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 90,
+          "line": 91,
           "function": "<callback>",
           "precision": "typed-kind-dispatch-reference",
           "form": "kind-comparison"
@@ -42139,7 +42139,7 @@
       "producers": [
         {
           "file": "engine/use.ts",
-          "line": 219,
+          "line": 220,
           "column": 66,
           "function": "beginTarget",
           "precision": "typed-effect",
@@ -42314,7 +42314,7 @@
       "producers": [
         {
           "file": "engine/use.ts",
-          "line": 223,
+          "line": 224,
           "column": 66,
           "function": "beginTarget",
           "precision": "typed-effect",
@@ -50847,17 +50847,17 @@
       "entrypoints": [
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 233,
+          "line": 234,
           "function": "ranking"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 236,
+          "line": 237,
           "function": "onTargeted"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 293,
+          "line": 294,
           "function": "runReserve"
         },
         {
@@ -50880,18 +50880,18 @@
           "origin": "content/skill-reserves.ts",
           "dispatcher": {
             "file": "engine/atomic/reserves.ts",
-            "line": 236,
+            "line": 237,
             "function": "onTargeted"
           },
           "continuations": [
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 233,
+              "line": 234,
               "function": "ranking"
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 293,
+              "line": 294,
               "function": "runReserve"
             },
             {
@@ -50988,47 +50988,47 @@
       "entrypoints": [
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 167,
+          "line": 168,
           "function": "preview"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 233,
+          "line": 234,
           "function": "ranking"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 251,
+          "line": 252,
           "function": "alternateActive"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 255,
+          "line": 256,
           "function": "alternateMenu"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 264,
+          "line": 265,
           "function": "creditHit"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 272,
+          "line": 273,
           "function": "alternateDamage"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 276,
+          "line": 277,
           "function": "watchPossession"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 286,
+          "line": 287,
           "function": "atTurnClose"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 293,
+          "line": 294,
           "function": "runReserve"
         },
         {
@@ -51058,48 +51058,48 @@
           "origin": "content/skill-reserves.ts",
           "dispatcher": {
             "file": "engine/atomic/reserves.ts",
-            "line": 251,
+            "line": 252,
             "function": "alternateActive"
           },
           "continuations": [
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 255,
+              "line": 256,
               "function": "alternateMenu"
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 264,
+              "line": 265,
               "function": "creditHit"
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 272,
+              "line": 273,
               "function": "alternateDamage"
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 167,
+              "line": 168,
               "function": "preview"
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 276,
+              "line": 277,
               "function": "watchPossession"
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 286,
+              "line": 287,
               "function": "atTurnClose"
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 233,
+              "line": 234,
               "function": "ranking"
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 293,
+              "line": 294,
               "function": "runReserve"
             },
             {
@@ -54414,17 +54414,17 @@
       "entrypoints": [
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 167,
+          "line": 168,
           "function": "preview"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 171,
+          "line": 172,
           "function": "offerPrevention"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 293,
+          "line": 294,
           "function": "runReserve"
         },
         {
@@ -54448,18 +54448,18 @@
           "origin": "content/skill-reserves.ts",
           "dispatcher": {
             "file": "engine/atomic/reserves.ts",
-            "line": 171,
+            "line": 172,
             "function": "offerPrevention"
           },
           "continuations": [
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 167,
+              "line": 168,
               "function": "preview"
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 293,
+              "line": 294,
               "function": "runReserve"
             },
             {
@@ -54561,37 +54561,37 @@
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 184,
+          "line": 185,
           "function": "postAtPlay"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 189,
+          "line": 190,
           "function": "postAll"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 197,
+          "line": 198,
           "function": "onSlashDamage"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 204,
+          "line": 205,
           "function": "claimable"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 210,
+          "line": 211,
           "function": "returnOnDeath"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 223,
+          "line": 224,
           "function": "claimOne"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 293,
+          "line": 294,
           "function": "runReserve"
         },
         {
@@ -54616,33 +54616,33 @@
           "origin": "content/skill-reserves.ts",
           "dispatcher": {
             "file": "engine/atomic/reserves.ts",
-            "line": 184,
+            "line": 185,
             "function": "postAtPlay"
           },
           "continuations": [
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 189,
+              "line": 190,
               "function": "postAll"
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 197,
+              "line": 198,
               "function": "onSlashDamage"
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 204,
+              "line": 205,
               "function": "claimable"
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 223,
+              "line": 224,
               "function": "claimOne"
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 210,
+              "line": 211,
               "function": "returnOnDeath"
             },
             {
@@ -54652,7 +54652,7 @@
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 293,
+              "line": 294,
               "function": "runReserve"
             },
             {
@@ -56182,7 +56182,7 @@
       "entrypoints": [
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 293,
+          "line": 294,
           "function": "runReserve"
         },
         {
@@ -56207,12 +56207,12 @@
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 86,
+          "line": 87,
           "function": "cancelTargets"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 93,
+          "line": 94,
           "function": "recordChoice"
         }
       ],
@@ -56248,17 +56248,17 @@
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 93,
+              "line": 94,
               "function": "recordChoice"
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 86,
+              "line": 87,
               "function": "cancelTargets"
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 293,
+              "line": 294,
               "function": "runReserve"
             },
             {
@@ -56355,22 +56355,22 @@
       "entrypoints": [
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 125,
+          "line": 126,
           "function": "paymentPlan"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 133,
+          "line": 134,
           "function": "offerBalance"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 139,
+          "line": 140,
           "function": "selectPrice"
         },
         {
           "file": "engine/atomic/reserves.ts",
-          "line": 293,
+          "line": 294,
           "function": "runReserve"
         },
         {
@@ -56395,23 +56395,23 @@
           "origin": "content/skill-reserves.ts",
           "dispatcher": {
             "file": "engine/atomic/reserves.ts",
-            "line": 133,
+            "line": 134,
             "function": "offerBalance"
           },
           "continuations": [
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 125,
+              "line": 126,
               "function": "paymentPlan"
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 139,
+              "line": 140,
               "function": "selectPrice"
             },
             {
               "file": "engine/atomic/reserves.ts",
-              "line": 293,
+              "line": 294,
               "function": "runReserve"
             },
             {
@@ -56966,7 +56966,7 @@
         },
         {
           "file": "engine/atomic/sets.ts",
-          "line": 182,
+          "line": 183,
           "function": "recordRank"
         }
       ],
@@ -56990,7 +56990,7 @@
           "continuations": [
             {
               "file": "engine/atomic/sets.ts",
-              "line": 182,
+              "line": 183,
               "function": "recordRank"
             },
             {
@@ -81818,13 +81818,13 @@
         },
         {
           "file": "engine/use.ts",
-          "line": 340,
+          "line": 341,
           "function": "applyCard",
           "form": "literal"
         },
         {
           "file": "engine/use.ts",
-          "line": 341,
+          "line": 342,
           "function": "applyCard",
           "form": "literal"
         },
@@ -81884,7 +81884,7 @@
         },
         {
           "file": "engine/use.ts",
-          "line": 340,
+          "line": 341,
           "function": "applyCard"
         }
       ],
@@ -81986,7 +81986,7 @@
         },
         {
           "file": "engine/use.ts",
-          "line": 341,
+          "line": 342,
           "target": "engine/atomic/commands.ts",
           "function": "announce",
           "precision": "resolved-native-host-call"
@@ -85717,13 +85717,13 @@
         },
         {
           "file": "engine/use.ts",
-          "line": 343,
+          "line": 344,
           "function": "applyCard",
           "form": "literal"
         },
         {
           "file": "engine/use.ts",
-          "line": 344,
+          "line": 345,
           "function": "applyCard",
           "form": "literal"
         },
@@ -85783,7 +85783,7 @@
         },
         {
           "file": "engine/use.ts",
-          "line": 343,
+          "line": 344,
           "function": "applyCard"
         }
       ],
@@ -85908,7 +85908,7 @@
         },
         {
           "file": "engine/use.ts",
-          "line": 344,
+          "line": 345,
           "target": "engine/atomic/commands.ts",
           "function": "announce",
           "precision": "resolved-native-host-call"
@@ -90966,7 +90966,7 @@
       "sourceReferences": [
         {
           "file": "engine/atomic/judgment-check.ts",
-          "line": 89,
+          "line": 90,
           "function": "retrials",
           "form": "literal"
         },
@@ -91010,7 +91010,7 @@
       "entrypoints": [
         {
           "file": "engine/atomic/judgment-check.ts",
-          "line": 83,
+          "line": 84,
           "function": "retrials"
         },
         {
@@ -91115,28 +91115,28 @@
         },
         {
           "file": "engine/atomic/judgment-check.ts",
-          "line": 82,
+          "line": 83,
           "target": "engine/intent.ts",
           "function": "visible",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/judgment-check.ts",
-          "line": 87,
+          "line": 88,
           "target": "engine/atomic/queries.ts",
           "function": "retrial",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/judgment-check.ts",
-          "line": 87,
+          "line": 88,
           "target": "engine/intent.ts",
           "function": "frameSuit",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/atomic/judgment-check.ts",
-          "line": 90,
+          "line": 91,
           "target": "engine/intent.ts",
           "function": "frameSuit",
           "precision": "resolved-native-host-call"
@@ -94269,7 +94269,7 @@
     "engine/atomic/delay-check.ts": "3551cae18957fd60fdce6fbc3a1c66c3f92b5de26bba637394e1adebc9f6969e",
     "engine/atomic/delay-ledger.ts": "f74c71e7e5280828984f9fdb396942ac2a6c3844a906ca6f126fc0640a61761a",
     "engine/atomic/delays.ts": "b6b3166bc3bb3ac64d7cdc88d897b4e9e7ce009d7ce59ef427a83b73bd14b602",
-    "engine/atomic/distribution.ts": "21fd79ddf1bd5dcc23f98f86bd341028d9df02aef7228dd123ab7c8dc1348deb",
+    "engine/atomic/distribution.ts": "a3dbdf4ed70eb916e2928ba35ec93d49e00a4e68d02e50b23093befa59fb5768",
     "engine/atomic/effect-contracts.ts": "e3aabd2b0607c78afcb08131461e571a3c8fa524a92c4a029bc51722852ff3bb",
     "engine/atomic/effect-schema.ts": "04f2d5391f671069b6b18c615d614b8473fb3b78fea9f7c53856201345ca682e",
     "engine/atomic/events.ts": "8c7ee62467c6c2309af47600e2bc1b6996e11552f2a34939585de04c8cf8774a",
@@ -94283,7 +94283,7 @@
     "engine/atomic/gifts.ts": "748aac058f9de2b0a67f5c0c4c184a97de94c1e4f0c6411d6bd42a6a3d1610af",
     "engine/atomic/history.ts": "3739db81684afd0bfa4afe6a2bd875bf1428430be4b2b3edeecbc0a4cc783d6e",
     "engine/atomic/intercepts.ts": "d8d5d8d3f059e6fc0e9681ae7ba8e9c6d52bb64bc55d6bb2365b2ae834fa9aad",
-    "engine/atomic/judgment-check.ts": "4a79791042fa5b26dea692dbe18bf45fa838071d59b65c1b2b2be06a57b4fcf9",
+    "engine/atomic/judgment-check.ts": "8e850188b3103ce201c49fe68f9040a52811b2b79a6d7d1a2128064035f25485",
     "engine/atomic/judgment-ledger.ts": "02c483a2a880a78a6f35ab6974726ef6ce8f3f3d05dc146ac4b83d14e53f54be",
     "engine/atomic/judgments.ts": "b995d02f2a4b8a489f88d97adec4c348810a189a850a97f0f819809fa4e62761",
     "engine/atomic/lower.ts": "113b0bcdbf348080d956dc6161800353ce702d4407b9f6e501bcf5f08eb5daca",
@@ -94313,13 +94313,13 @@
     "engine/atomic/refund-check.ts": "34afa60d3986d4c0c3e3228a8a54eeb638082da51eae6b15a000c4626bc32229",
     "engine/atomic/refunds.ts": "d42b519d6da3c3291da89c0bd12a21521b296c3ba638eab60fdbcf666e660903",
     "engine/atomic/registry.ts": "fdf0c34eb621f621a6984706ae40bc73919bc66c0878d2a7d40a7d77b6c9cbd2",
-    "engine/atomic/reserve-check.ts": "1022c25562d4b572d11b0dc040075e2c892daca0c59f58da5abb3c51ad295a8e",
-    "engine/atomic/reserves.ts": "7a4f5cc6540a88261a50f3c6c2cc27a5cfa5f9d6f26f35455d34fcbded049561",
+    "engine/atomic/reserve-check.ts": "4f5961a5e6a840095ecb966980d2d3c27227499e110a623df19bdafb567a5fd5",
+    "engine/atomic/reserves.ts": "b6c341699ffb9972ac979c236c1a85559ba4c6fe4733f0fa076a743c62e9108b",
     "engine/atomic/sampling.ts": "b1aec2cf9f74eaee36a464d538517d8ec375cccd409c3252789ea73dd8be2a0c",
     "engine/atomic/sequence-check.ts": "6101aca587956d22bbaf387adf871c527902060eda226c403ccc804bbfcec1f8",
     "engine/atomic/sequences.ts": "7a14874f89a93a403721e1c3e5428da6e2226fe7bdc735e243aa9752da163862",
-    "engine/atomic/set-check.ts": "01def4b47360e614160a80e7613a528c31158554a733beb915934c80e1ea14c6",
-    "engine/atomic/sets.ts": "457094d91b475e18bfad4081d92d70f4febe026b2f0b4e8ed3f3f60d312c2dc2",
+    "engine/atomic/set-check.ts": "af6a9217fdfe4ea580c512b78781ee28fc82d3c0701e74369ea7244e5765401b",
+    "engine/atomic/sets.ts": "8f708f17240c420a9bbecc7f581cf6787f8a81a2fba9f9ab4b53356ee7400ece",
     "engine/atomic/stack.ts": "1d67e9c0cec47b87d94dfbee719e0f006562c888dddce017fac5923bd528bffa",
     "engine/atomic/staged-check.ts": "6bafa992820bf3b0ac9304a31e9f7abdc78405ca512f7fc10e20569648042997",
     "engine/atomic/staged.ts": "74638a5bb2fbb4d0deb95e632e6f8ff086b332fb01d81a265103e60438ab512e",
@@ -94333,7 +94333,7 @@
     "engine/atomic/suits.ts": "d789158c53940efc224d275a15a270d440734e5d4cbfab5d500d4c174ee7ea1e",
     "engine/atomic/transfer-check.ts": "f0ba0787d6c56230895c5fb6bd475ebbe5b53cde562cc19394b40bb1f21a1548",
     "engine/atomic/transfers.ts": "7ee61406a360a4da6763c0efb6ababc323f0971d32670240c420c037275962e2",
-    "engine/atomic/use-history.ts": "8aef3db9cc2bebe3f33c999dd32d272029216ba2c8950e571f2de266192d98a6",
+    "engine/atomic/use-history.ts": "6ae77a80b467c673b61c9b7f199b5689a9adfd85ce4395298ebc8d9b8393203a",
     "engine/bot-policy.ts": "f64e2472c10d128aa3c207655a2a92b02eb18fa9d9f83f90aea4e4d650f0888a",
     "engine/bot.ts": "9ecb3dd1dd658fdf1c8cc6e9a45a92500726a0be0155ff26e8cda6f44a89c578",
     "engine/cards.ts": "ed70e3c20e764b783dc765fd678e70703fd43b7c8285a0e45c3794f75483041a",
@@ -94453,7 +94453,7 @@
     "engine/traits.ts": "4693fd6a9567de43cb9a9372f964a75409ad378ec5cb707c61ff82c704cf8f26",
     "engine/triggers.ts": "0eed3dc31c1f871f2ce476f315522c0d47d5b8b89338594d2f66baa4af2fca15",
     "engine/usage.ts": "69bb9497c07d7775cc4d218c9fa77b6499b54b97d7502595b39642b07e7b40d6",
-    "engine/use.ts": "2caf7a6e7eeffb9075ad991949844b75447bbb495b30241496101d7bd7ba4726",
+    "engine/use.ts": "14724cc41671e93ad136027f69693220cf0bf6c218e5329a434d822a2e55dbf9",
     "engine/view.ts": "932fceefd7e798f49550ac035238df681e22f34b15ab74edf980f38f7c068f2c",
     "engine/vm.ts": "00e37cbdfb69ae11142d5b16e1e843cba8f0023c0650ecc8a1b005333f6c2d96",
     "engine/voice-origin.ts": "df7cd767d5c1affc13ddf9ddb844f57d22df7dd4eec1f6b30dc70aa43a1fde28",

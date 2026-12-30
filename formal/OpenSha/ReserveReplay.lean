@@ -1,4 +1,5 @@
 import OpenSha.ReactionReplay
+import OpenSha.NamedUse
 
 namespace OpenSha.Reserve
 
@@ -6,7 +7,6 @@ def recorded (s : Frame) := s.pilot.namedCards?.getD []
 def polar (s : Frame) := s.pilot.polarity?.getD []
 def watched (s : Frame) := s.pilot.pledges?.getD []
 def code (n : Nat) := [n+1]
-def names := ((Deck.rows.filter (·.family != 3)).map (·.name)).eraseDups
 def available (s : Frame) (owner : Nat) :=
   (List.range names.length).filterMap fun n =>
     if (recorded s).any (fun r => r[0]? == some owner && r[2]? == some (n+1)) then none else some (code n)

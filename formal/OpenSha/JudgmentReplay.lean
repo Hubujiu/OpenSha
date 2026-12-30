@@ -1,4 +1,4 @@
-import OpenSha.Intent
+import OpenSha.CommittedUse
 
 namespace OpenSha.Judgment
 
@@ -105,13 +105,32 @@ def initial (prog : Program) (s t : Frame) (c : Command) : Option Cursor := do
 def marks (a : Program) (s : Frame) : List String :=
   ["基本","锦囊","装备"].filter (fun f => s.flags.contains (mark a f))
 
+/-- Only the turn owner's plays issue family marks. Rescues and borrowed
+    attacks are plays. A counter emits only a response. Follow-up attacks
+    can have no physical material, so use their effective family. -/
+def playedFamily (s t : Frame) (c : Command) : Option String := do
+  guard (c.actor == s.owner && !(c.kind == 6 && s.demand == 3))
+  let costs ← Kernel.committedCosts s t c
+  if c.kind == 0 && s.followUps.contains c.choice then return "基本"
+  if c.kind != 0 && c.name != "" then
+    let row ← Deck.rows.find? (fun r => r.name == c.name)
+    return category row.family
+  return family (← costs.head?)
+
+theorem rescue_family {s t : Frame} {c : Command} {id : Nat} {rest : List Nat}
+    (reply : c.kind = 6) (rescue : s.demand = 4) (owner : c.actor = s.owner)
+    (printed : c.name = "") (paid : c.costs = id :: rest) :
+    playedFamily s t c = some (family id) := by
+  simp [playedFamily, Kernel.committedCosts, Kernel.directUse, reply, rescue, owner, printed, paid, guard]
+
+theorem response_only {s t : Frame} {c : Command} (reply : c.kind = 6) (counter : s.demand = 3) :
+    playedFamily s t c = none := by
+  simp [playedFamily,reply,counter,guard]
+
 def categoryMatches (a : Program) (s t : Frame) (c : Command) : Bool :=
   if s.turn != t.turn || (t.people[t.owner]?.map Person.general) != some a.version ||
     (s.people[s.owner]?.map Person.general) != some a.version then (marks a t).isEmpty else
-  let played := if c.kind == 2 && c.actor == s.owner then
-      if c.name == "" then (c.costs.head?).toList.map family
-      else ((Deck.rows.find? (fun r => r.name == c.name)).map (fun r => category r.family)).toList
-    else []
+  let played := (playedFamily s t c).toList
   let recast := if c.kind == 3 && c.actor == s.owner && c.costs.length == 1 then c.costs.head? else none
   let settlement := fun (i : Nat) => t.deaths.any (fun d =>
     d.victim == s.owner && i >= d.stop || d.credit == some s.owner && i >= d.start && i < d.stop)
@@ -120,6 +139,16 @@ def categoryMatches (a : Program) (s t : Frame) (c : Command) : Bool :=
       [3+4*s.owner,4+4*s.owner,5+4*s.owner,6+4*s.owner].contains m.src &&
       !(recast == some m.id && [3+4*s.owner,6+4*s.owner].contains m.src) then some (family m.id) else none
   ["基本","锦囊","装备"].all (fun f => ((marks a s ++ played ++ scrapped).contains f) == (marks a t).contains f)
+
+theorem played_spends_family {a s t c f} (checked : categoryMatches a s t c)
+    (turn : s.turn = t.turn) (before : s.people[s.owner]?.map Person.general = some a.version)
+    (after : t.people[t.owner]?.map Person.general = some a.version)
+    (recorded : playedFamily s t c = some f) (known : f ∈ ["基本","锦囊","装备"]) :
+    fresh a t.flags f = false := by
+  simp only [categoryMatches,turn,before,after,bne_self_eq_false,Bool.or_self,if_false] at checked
+  have h := List.all_eq_true.mp checked f known
+  simp [recorded,marks,known] at h
+  simpa [fresh] using h
 
 def live (s : Frame) (r : OrientationTicket) :=
   (listener s r.owner).any fun a =>

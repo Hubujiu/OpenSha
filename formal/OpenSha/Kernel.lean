@@ -1,3 +1,4 @@
+import OpenSha.CommittedUse
 import OpenSha.CounterReplay
 import OpenSha.GiftReturn
 import OpenSha.StockReplay
@@ -360,40 +361,6 @@ def advances (s t : Frame) (c : Command) : Bool :=
   attachedGate s t && sunWitness s t c && (s.ruleEdition == t.ruleEdition) && (s.roles == t.roles) && (s.first == t.first) && usageMatches s t && scheduled s t && deckOrder s t &&
   (s.people.zip t.people).zipIdx.all (fun (pair,i) => statusWithCredit (inUse s c) (activeCards s t) pair.1 pair.2 (closingFlip s c pair.1) (phaseFlip s c pair.1) (phaseRestore s c pair.1) (Offer.replyFlip s c pair.1) (Suit.flip s c pair.1) (Judgment.flip s t pair.1) (RecordReplay.credit s t c i)) &&
   (s.people.zip t.people).all (fun pair => balanced (dealing s t) s.people.length pair.1 pair.2)
-
-def directUse (s : Frame) (c : Command) :=
-  c.kind == 2 || (c.kind == 6 && (s.demand == 4 || s.demand == 3 || s.borrowUse))
-
-def committedUse (s : Frame) (c : Command) :=
-  directUse s c || (c.kind == 0 && (s.followUps.contains c.choice ||
-    (s.pilot.transfer?.any fun w => w.stage == "equip" && w.target == s.actor &&
-      c.actor == s.actor && c.choice == 0)))
-
-theorem recipient_use {s : Frame} {c : Command} {w : TransferTicket}
-    (offered : s.pilot.transfer? = some w) (equip : w.stage = "equip")
-    (target : w.target = s.actor) (recipient : c.actor = s.actor)
-    (choose : c.kind = 0) (answer : c.choice = 0) : committedUse s c := by
-  simp [committedUse, offered, equip, target, recipient, choose, answer]
-
-/-- A forced launch is chosen by menu index. Reconstruct its physical
-materials from hand-to-processing transfers, never from a chooser payload. -/
-def committedCosts (s t : Frame) (c : Command) : Option (List Nat) :=
-  if directUse s c then some c.costs
-  else if committedUse s c then
-    some ((t.transfers.filter fun m => m.src == 3 + 4*s.actor && m.dst == 2).map (·.id))
-  else none
-
-theorem costs_iff (s t : Frame) (c : Command) :
-    (committedCosts s t c).isSome = committedUse s c := by
-  unfold committedCosts
-  cases h : directUse s c <;> cases ch : committedUse s c <;> try rfl
-  simp [committedUse, h] at ch
-
-theorem selected_costs {s t : Frame} {c : Command} (choice : c.kind = 0)
-    (selected : c.choice ∈ s.followUps) :
-    committedCosts s t c = some ((t.transfers.filter fun m =>
-      m.src == 3 + 4*s.actor && m.dst == 2).map (·.id)) := by
-  simp [committedCosts, directUse, committedUse, choice, List.contains_iff_mem, selected]
 
 /-- The command stream, including forced plays and counterspells, determines
 the owner's turn count. A handler cannot mint an extra use or erase one. -/

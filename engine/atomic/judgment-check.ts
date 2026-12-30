@@ -1,4 +1,5 @@
 import {retrial} from "./queries.ts";
+import {committedCosts} from "./use-history.ts";
 import type {Frame,Command} from "../kernel.ts";
 import type {Effect,Game} from "../model.ts";
 import {catalog} from "../generated.ts";
@@ -93,14 +94,22 @@ function retrials(s:Frame){
 function familyMarks(s:Frame,a:PaidJudgment){
   return names.filter(f=>!unusedFamily(a,s.flags,f));
 }
+// Match recordFamily's play events. Rescue and borrowed attacks commit
+// a play. A counter records a response only. A forced attack may have
+// no physical card, while equipment and ordinary returned cards do.
+function playedFamily(s:Frame,t:Frame,c:Command){
+  if(c.actor!==s.owner||c.kind===6&&s.demand===3)return;
+  const costs=committedCosts(s,t,c);
+  if(!costs)return;
+  if(c.kind===0&&s.followUps.includes(c.choice))return "基本";
+  const face=c.kind!==0&&c.name?catalog.find(x=>x[0]===c.name):catalog[costs[0]];
+  if(face)return familyOf(face[1]);
+}
 function categoryMatches(a:PaidJudgment,s:Frame,t:Frame,c:Command){
   if(t.turn!==s.turn||t.people[t.owner]?.general!==a.versionKey||s.people[s.owner]?.general!==a.versionKey)
     return familyMarks(t,a).length===0;
-  const used=new Set(familyMarks(s,a));
-  if(c.kind===2&&c.actor===s.owner){
-    const face=c.name?catalog.find(x=>x[0]===c.name):catalog[c.costs[0]];
-    if(face)used.add(familyOf(face[1]));
-  }
+  const used=new Set(familyMarks(s,a)),played=playedFamily(s,t,c);
+  if(played)used.add(played);
   const recast=c.kind===3&&c.actor===s.owner&&c.costs.length===1?c.costs[0]:undefined;
   // Estate cleanup and the lord's penalty are inventory transfers. They
   // never emit a discard event and cannot spend the turn's category.

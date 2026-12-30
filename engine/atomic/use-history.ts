@@ -1,4 +1,5 @@
 import type {Command,Frame} from "../kernel.ts";
+import {physicalChoice} from "./gift-return.ts";
 
 // Plays, actual uses in response windows and accepted follow-up launches
 // feed the use, rank and suit ledgers. A response to a duel or an ordinary
@@ -12,7 +13,9 @@ export function committedUse(s:Frame,c:Command){
   // An equipment recipient can commit a real card by answering the
   // transfer prompt. The offer and the preceding gift are not uses.
   const w=s.pilot.transfer;
-  return direct(s,c)||c.kind===0&&(s.followUps.includes(c.choice)||
+  // A returned physical card can be used immediately. Non-attacks also
+  // count as uses, even though they never receive a forced-attack index.
+  return direct(s,c)||c.kind===0&&(s.followUps.includes(c.choice)||physicalChoice(s,c)!==undefined||
     w?.stage==="equip"&&w.target===s.actor&&c.actor===s.actor&&c.choice===0);
 }
 

@@ -11,6 +11,8 @@ inductive Pending where
   | first (a : Plan) (peer : Nat)
   | second (a : Plan) (peer card : Nat)
   | resume (a : Plan) (peer : Nat) (outcome : String)
+  | reuse (a : Plan) (peer card : Nat) (outcome : String)
+  | placing (a : Plan) (aim : DelayAim) (outcome : String)
   | choose (a : Plan) (peer : Nat) (range : List Nat) (amount : Nat)
   deriving Repr
 
@@ -64,6 +66,23 @@ def lossWindow (s t : Frame) (peer first second : Nat) :=
     (t.people[t.actor]?).any (fun p => p.life == 0 && p.hand.isEmpty) &&
     t.people.all (fun p => p.changes.isEmpty) && Closing.lossRule t none
 
+-- The payment channel discards both cards directly. The peer may convert
+-- its own payment, but only on the ticket issued by the second transfer.
+def reuseWindow (s t : Frame) (peer second : Nat) :=
+  let w := t.pilot.delayWindow
+  t.turn == s.turn && t.owner == s.owner && t.phase == 3 && t.transfers.length == 2 &&
+    t.ruleAnswer?.isNone && t.people.all (fun p => p.changes.isEmpty) &&
+    Delay.reuseMenu t && Delay.shape t && Delay.sources s t &&
+    t.actor == peer && w.card == second+1 && w.waiting == w.issued &&
+    w.issued == [⟨w.program,peer,second,w.current,s.turn,1⟩]
+
+theorem reuse_second_charge {s t peer second} (ok : reuseWindow s t peer second) :
+    t.actor = peer ∧ t.pilot.delayWindow.card = second+1 ∧
+    t.pilot.delayWindow.waiting = [⟨t.pilot.delayWindow.program,peer,second,
+      t.pilot.delayWindow.current,s.turn,1⟩] := by
+  simp only [reuseWindow,Bool.and_eq_true,beq_iff_eq] at ok
+  exact ⟨ok.1.1.1.2,ok.1.1.2,ok.1.2.trans ok.2⟩
+
 def settlePair (s t : Frame) (a : Plan) (peer : Nat) (outcome : String) : Option (Option Pending) := do
   match program a outcome with
   | [op] =>
@@ -78,6 +97,20 @@ def settlePair (s t : Frame) (a : Plan) (peer : Nat) (outcome : String) : Option
       t.ruleAnswer?.isNone)
     return some (.choose a peer seats op.amount)
   | _ => failure
+
+-- A weapon or cancellation may interrupt the conversion itself. Retain
+-- the exact announced target and the pre-payment comparison in that case.
+def awaitingPlacement (s : Frame) (aim : DelayAim) :=
+  (s.prompt == 2 || (s.prompt == 5 && s.demand > 0)) && s.phase == 3 && s.depth > 0 &&
+    s.pilot.delayWindow.aims.contains aim && s.resolving.contains aim.card
+
+def afterReuse (s t : Frame) (a : Plan) (aim : DelayAim) (outcome : String) : Option (Option Pending) := do
+  if t.pilot.delayWindow.aims.contains aim then
+    guard (s.turn == t.turn && s.owner == t.owner && t.result == 0 && awaitingPlacement t aim)
+    return some (.placing a aim outcome)
+  guard (t.transfers.any fun m => m.id == aim.card && m.src == 2 &&
+    (m.dst == 1 || m.dst == 5+4*aim.target))
+  settlePair s t a aim.owner outcome
 
 def step (s : Frame) (e : Entry) (pending : Option Pending) : Option (Option Pending) := do
   let c := e.action
@@ -122,6 +155,9 @@ def step (s : Frame) (e : Entry) (pending : Option Pending) : Option (Option Pen
       sealedCards p.hand q.hand card second && hasQuota a s t peer &&
       pairPayment t s.owner peer card second)
     let outcome := rank (Intent.comparisonRank s s.owner card) (Intent.comparisonRank s peer second)
+    if Delay.reuseMenu t then
+      guard (reuseWindow s t peer second)
+      return some (.reuse a peer second outcome)
     if lossWindow s t peer card second then return some (.resume a peer outcome)
     settlePair s t a peer outcome
   | some (.resume a peer outcome) =>
@@ -130,6 +166,17 @@ def step (s : Frame) (e : Entry) (pending : Option Pending) : Option (Option Pen
       t.journal.head? == some (.step (.answer key (c.choice == 0))) &&
       s.flags.contains (mark a peer) && hasQuota a s t peer)
     settlePair s t a peer outcome
+  | some (.reuse a peer card outcome) =>
+    guard (s.actor == peer && c.actor == peer && Delay.reuseMenu s &&
+      s.pilot.delayWindow.card == card+1 && Delay.accepts s t c &&
+      s.flags.contains (mark a peer) && hasQuota a s t peer)
+    if Delay.selected s c then return ← afterReuse s t a (Delay.aim s c) outcome
+    guard (c.choice == s.pilot.delayWindow.menu.length)
+    settlePair s t a peer outcome
+  | some (.placing a aim outcome) =>
+    guard (awaitingPlacement s aim && Delay.accepts s t c &&
+      s.flags.contains (mark a aim.owner) && hasQuota a s t aim.owner)
+    afterReuse s t a aim outcome
   | some (.choose a peer seats amount) =>
     let target ← seats[c.choice]?
     guard (s.owner == s.actor && s.prompt == 2 && s.count == seats.length && c.kind == 0 &&
@@ -137,7 +184,9 @@ def step (s : Frame) (e : Entry) (pending : Option Pending) : Option (Option Pen
     return none
 
 def walk (s : Frame) (p : Option Pending) : List Entry → Bool
-  | [] => p.isNone || (s.result == 0 && s.prompt == 2)
+  | [] => p.isNone || (s.result == 0 && match p with
+      | some (.placing _ aim _) => awaitingPlacement s aim
+      | _ => s.prompt == 2)
   | e::es =>
     match step s e p with
     | none => false
@@ -147,5 +196,10 @@ theorem completed_no_choice {s : Frame} {p : Option Pending}
     (endGame : s.result ≠ 0) (ok : walk s p []) : p = none := by
   simp [walk,endGame] at ok
   exact ok
+
+theorem held_placement {s a aim outcome} (ok : walk s (some (.placing a aim outcome)) []) :
+    aim ∈ s.pilot.delayWindow.aims ∧ aim.card ∈ s.resolving := by
+  simp [walk,awaitingPlacement] at ok
+  exact ⟨ok.2.1.2,ok.2.2⟩
 
 end OpenSha.Challenge

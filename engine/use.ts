@@ -167,9 +167,10 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   observeUse(g,actor);
   // Bind the rank to this play before a gift reward publishes a draw
   // and changes the current event. Its queued effect still runs later.
-  recordRank(g,p,physical);
+  const interrupt=onCommit(g,u,useStart);
+  recordRank(g,p,physical,!!interrupt);
   if(g.giftMarks?.length)followGifts(g);
-  onCommit(g,u,useStart);
+  interrupt?.();
   publishCommitted(g,actor,changed);
   if(actor===payer)recordFace(g,p,card,u.as,input.materials);
 }
