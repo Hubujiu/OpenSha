@@ -1,3 +1,4 @@
+import {gate,summaryFor} from './witness/gate.mjs';
 import {prepare as probes,omission} from './adjudicate-omissions.mjs';
 import {prepare as bindingInputs,bindingPass} from './adjudicate-bindings.mjs';
 import {readFileSync,writeFileSync} from 'node:fs';
@@ -42,12 +43,14 @@ const routes=new Map(index('atom-routes').map(r=>[r.id,r.native.map(e=>e.kind)])
 assert.equal(kinds.size,149);
 assert.equal(routes.size,known.size);
 const bindings=new Map(),bindingReceipts=[];
-for(const b of await bindingInputs(records,dir)){
+const bindingBatches=await bindingInputs(records,dir);
+for(const b of bindingBatches){
  const hit=bindingPass.cached(dir,b);
  assert(hit,'Missing binding analysis');
  bindingReceipts.push([hit.policy,hit.input,hit.digest]);
  for(const r of b)bindings.set(r.id,hit.answer['s'+r.id]);
 }
+const decisions=gate(records,bindingBatches,bindings);
 stages.push(bindingReceipts);
 const omissions=new Map(),probeReceipts=[];
 for(const b of probes(records,dir)){
@@ -115,7 +118,7 @@ const rows=coverage.rows.map(r=>{
  const effects=unique(ops.flatMap(o=>routes.get(o)));
  assert(effects.every(k=>kinds.has(k)));
  return {id:r.index,material:r.id,owner:r.owner,name:r.name,mode:r.mode,history:r.history,source:r.source,
-  fingerprint:r.fingerprint,previous:g?.status??r.status,status,ops,adds,effects,binding:v.status,scope:r.installed?.scope,observation:bindings.get(r.index),...fresh};
+  fingerprint:r.fingerprint,previous:g?.status??r.status,status,ops,adds,effects,binding:v.status,scope:r.installed?.scope,gate:decisions.get(r.index),observation:bindings.get(r.index),...fresh};
 });
 assert.equal(rows.length,2648);
 const subset=rows.filter(r=>r.parts);
@@ -145,8 +148,8 @@ save(dest+'.csv',csv([[...header,'分句理由','同文组','引用版本序号'
 const directions={host:'核对宿主',ruling:'查规则释义',different:'定位差异',consistent:'模型未发现差异'};
 const issues=rows.filter(r=>r.observation);
 assert.equal(issues.length,19);
-save(dest+'-bindings.csv',csv([['序号','武将','技能','模式','原文','登记状态','现有审核依据','模型判断','原文含义','程序证据','最小分辨场景','建议','候选操作','增量线索'],
- ...issues.map(r=>{const v=r.observation;return [r.id,r.owner,r.name,r.mode,r.source,r.status,r.scope,directions[v.kind],v.rule,v.actual,v.example,v.action,v.ops.join(' '),v.more.join(' ')];})]));
+save(dest+'-bindings.csv',csv([['序号','武将','技能','模式','原文','登记状态','现有审核依据','程序核对','模型判断','原文含义','程序证据','最小分辨场景','建议','候选操作','增量线索'],
+ ...issues.map(r=>{const v=r.observation;return [r.id,r.owner,r.name,r.mode,r.source,r.status,r.scope,summaryFor(r.gate),directions[v.kind],v.rule,v.actual,v.example,v.action,v.ops.join(' '),v.more.join(' ')];})]));
 const table=csv([header,...rows.map(fields)]);
 const matrix=csv([['编号','名称','接口范围','现行','全部','上轮保留','本轮多次支持','多次支持去重正文','本轮多次支持序号','全部序号'],
  ...needs.map(n=>[n.k,n.name,n.definition,n.current,n.n,n.previous,n.repeated,n.texts,n.examples.join(' '),n.ids.join(' ')])]);
@@ -175,9 +178,9 @@ if(args.publish){
  '| --- | --- | ---: | ---: | ---: | --- |',
  ...needs.map(n=>'| '+[n.k,n.definition,n.current,n.n,n.texts,(n.examples.length?n.examples:n.ids).slice(0,3).join('、')].join(' | ')+' |'),
  '','## 已绑定程序特例','',
- '单独提供对应程序及材料给模型，生成分辨场景。模型没有发现差异不表示审核通过。4 项既有差异均被模型漏报，故保留原审核结论并单独标出冲突。未执行场景，未变更已安装程序的审核状态。','',
- '| 序号 | 武将 | 技能 | 登记状态 | API 建议方向 |','| --- | --- | --- | --- | --- |',
- ...issues.map(r=>'| '+[r.id,r.owner,r.name,r.status,r.status==='已知差异'&&r.observation.kind==='consistent'?'与既有审核冲突，保留差异':directions[r.observation.kind]].join(' | ')+' |'),
+ '单独提供对应程序及材料给模型，生成分辨场景。模型没有发现差异不表示审核通过。按固定原文指纹和程序运行[有界核对](witness.md)，不把无反例或模型同意当作通过。原登记状态单独保留。','',
+ '| 序号 | 武将 | 技能 | 登记状态 | 程序核对 |','| --- | --- | --- | --- | --- |',
+ ...issues.map(r=>'| '+[r.id,r.owner,r.name,r.status,summaryFor(r.gate)].join(' | ')+' |'),
  '','## 证据范围和重建','',
  '总表用材料 ID 和正文指纹连接版本登记，用操作 ID 连接 298 条原子路径并校验关联的 Effect 均在 149 类处理器中。关联仅代表候选操作可能使用的原生后端。完整路径另见 [handlers.jsonl](p0/handlers.jsonl)。空栏可能是纯查询或没有可关联的原生路径。','',
  '在前两轮同一私有工作目录运行。需要固定页面、coverage.json、gaps.json 和通过环境提供的 OPENAI_API_KEY。仅向 API 提交公开规则及程序资料。分析结果不进入引擎。批次与预算可按实际使用量调整，预算按目录内回执累计估算。前四步遇到截断时设置 P0_SPLIT=1 重跑对应步骤，仅拆分未完成的批次。最后一行可完全离线重建。','',
