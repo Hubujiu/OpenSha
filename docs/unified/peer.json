@@ -1,0 +1,44 @@
+{
+  "reviewed": 837,
+  "linked": 743,
+  "material": 94,
+  "checked": 184,
+  "changed": 464,
+  "fewer": 60,
+  "more": 297,
+  "removed": 257,
+  "added": 542,
+  "tiers": {
+    "宿主接入": 254,
+    "接口扩展或组合": 717,
+    "原增补": 1136,
+    "登记能力与语法": 473,
+    "新增契约": 30
+  },
+  "reviewTypes": {
+    "接口扩展或组合": 717,
+    "原增补": 50,
+    "新增契约": 30,
+    "登记能力与语法": 21,
+    "宿主接入": 19
+  },
+  "held": 38,
+  "paths": 2610,
+  "sourceAlternatives": [
+    1093,
+    1099
+  ],
+  "evidence": "9e84bb84334f2c812bb11f5209905a90000b2db9a0d0883a21ba7b4cb326b7d8",
+  "bounds": {
+    "scenario": 162,
+    "accepted": 48,
+    "rejected": 222,
+    "hpCases": 4
+  },
+  "facets": 27,
+  "interfaceCount": 43,
+  "priorCoverage": 1863,
+  "mappingAccepted": true,
+  "bindingProjections": 19,
+  "removedRedundancies": 344
+}

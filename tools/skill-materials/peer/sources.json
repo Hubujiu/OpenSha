@@ -1,0 +1,5788 @@
+{
+ "commit": "72aaba5314259c2a2adc0b759d38ad483c98c2d2",
+ "skills": {
+  "anguo": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 7736,
+   "digest": "b61a67c82e31e732b59786bc0051cbd2d18d5c7029bcdf81a58baaed6eac9886",
+   "ops": {
+    "gain": [
+     7756
+    ]
+   }
+  },
+  "aocai": {
+   "path": "apps/core/character/sp/skill.js",
+   "line": 44887,
+   "digest": "2b8c35becd8e430e801f0d6711a3feb48b18ee048fdc93154b8308f45a392016",
+   "ops": {}
+  },
+  "baonue": {
+   "path": "apps/core/character/shenhua/skill.js",
+   "line": 6249,
+   "digest": "c7b8506507e711654def20d03eb65006899bbb63493b439836fa10050058f583",
+   "ops": {}
+  },
+  "baoxi": {
+   "path": "apps/core/character/newjiang/skill.js",
+   "line": 3693,
+   "digest": "6e2dc251434df96c9367c6fc516e06a68acfdd01eb36b09aef0a34cb99d9c146",
+   "ops": {
+    "chooseToUse": [
+     3735,
+     3766
+    ],
+    "addCount": [
+     3744,
+     3775
+    ]
+   }
+  },
+  "beige": {
+   "path": "apps/core/character/shenhua/skill.js",
+   "line": 4814,
+   "digest": "4274018e8bf7441b180f2e4c315bda8903278780e7d5ab915b5ef13e1ec49e16",
+   "ops": {
+    "judge": [
+     4841
+    ],
+    "turnOver": [
+     4853
+    ]
+   }
+  },
+  "beizhu": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 27180,
+   "digest": "66422a993c9caf367923b76c2fba5ca1c350b25a261e185dffa26f555692083e",
+   "ops": {
+    "useCard": [
+     27204
+    ],
+    "gain": [
+     27238
+    ]
+   }
+  },
+  "bmcanshi": {
+   "path": "apps/core/character/sp2/skill.js",
+   "line": 15426,
+   "digest": "16d36ac8b0f31ee7307f2844d6d97f803e163441994f131834b5f438275caf5a",
+   "ops": {}
+  },
+  "boxue": {
+   "path": "apps/core/character/collab/skill.js",
+   "line": 1148,
+   "digest": "f58dad51fcb2890f3d65f628aeeda5ff0a47580a1b1a0fc0329dba79665e6f60",
+   "ops": {}
+  },
+  "chanhui": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 11298,
+   "digest": "39981b3658ca92b743860e6dd7869d14746d4386680426788688578c8e8ee677",
+   "ops": {}
+  },
+  "chanyuan": {
+   "path": "apps/core/character/shenhua/skill.js",
+   "line": 9217,
+   "digest": "bf6644ad4855a7383a31ef489d99da9eeb5b9bbd5ad8399d74d95eb9def7a2c2",
+   "ops": {}
+  },
+  "chengxiang": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 14310,
+   "digest": "3f47a00cf021668ebb7b7a93b61e1ec62b88d50ec47dc5d64a97caf47a390880",
+   "ops": {
+    "showCards": [
+     14339
+    ],
+    "gain": [
+     14374
+    ]
+   }
+  },
+  "chengzhao": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 28905,
+   "digest": "7b832d73e263de3ee68ef0f106c95169595c6d634bd41a167255771818069b26",
+   "ops": {
+    "chooseToCompare": [
+     28931
+    ],
+    "useCard": [
+     28936
+    ]
+   }
+  },
+  "chongxu": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 22623,
+   "digest": "07d982db6b62f9164a3f69a35b5efbbeff18abce670950fd9c30c4191fdc7eb8",
+   "ops": {
+    "chooseControl": [
+     22648
+    ]
+   }
+  },
+  "chunlao": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 6533,
+   "digest": "df36359c6956a71b8559e582a33a4b09d07bdfc23b9c32290638edef74563f6a",
+   "ops": {}
+  },
+  "cuijin": {
+   "path": "apps/core/character/tw/skill.js",
+   "line": 28250,
+   "digest": "f0c425560439957f99d4373be55bb962d62467b2f18456aee887f85d275e03e3",
+   "ops": {
+    "damage": [
+     28353
+    ]
+   }
+  },
+  "daming": {
+   "path": "apps/core/mode/guozhan/src/skill/character/rest.js",
+   "line": 9222,
+   "digest": "bc7752f7d1ca0ee4a3dc97a36025c83fd807b5a655a5c0e498bddaf9d8274b01",
+   "ops": {
+    "link": [
+     9287
+    ],
+    "useCard": [
+     9351
+    ],
+    "addCount": [
+     9351
+    ]
+   }
+  },
+  "dangmo": {
+   "path": "apps/core/character/shiji/skill.js",
+   "line": 1171,
+   "digest": "355e8e9cb5ecf974064fd9c65e59c92af297a30428a3c06e3b58403217decf8f",
+   "ops": {}
+  },
+  "danji": {
+   "path": "apps/core/character/sp/skill.js",
+   "line": 40884,
+   "digest": "02ecac5e93f5a0aed9307fcb3f2f78151ce312c61333f076d862c3d15838e8f8",
+   "ops": {
+    "addSkills": [
+     40908
+    ]
+   }
+  },
+  "dbchongjian": {
+   "path": "apps/core/character/shiji/skill.js",
+   "line": 6102,
+   "digest": "4da6c79e13c6d012db78568012c492822d17600de87941bc0cf5f9cf75dfcf77",
+   "ops": {}
+  },
+  "dc_olshichou": {
+   "path": "apps/core/character/sp/skill.js",
+   "line": 34755,
+   "digest": "a837cc680eea1a98a7f0fc33d75b7441ccf464c9dc1c69c5c50a9ad1560c2316",
+   "ops": {}
+  },
+  "decadejinjiu": {
+   "path": "apps/core/character/refresh/skill.js",
+   "line": 4787,
+   "digest": "0d6d19702b8d0f99679883fe3884fc2b6358fc8d3076c804d9870c1b779814fe",
+   "ops": {}
+  },
+  "decadexuanfeng": {
+   "path": "apps/core/character/refresh/skill.js",
+   "line": 9105,
+   "digest": "bd31e29ae97c9b7b68e51d79cff8f47a5c9898f2982095fa100cfcc5e3853596",
+   "ops": {
+    "damage": [
+     9226
+    ]
+   }
+  },
+  "diancai": {
+   "path": "apps/core/character/xianding/skill.js",
+   "line": 29179,
+   "digest": "cbd555140993a5384556a21b8bd5b87a64bd167493c3eb6ef59c8e9bc1039010",
+   "ops": {}
+  },
+  "dingpan": {
+   "path": "apps/core/character/sp/skill.js",
+   "line": 38389,
+   "digest": "bbc09d2c4eb92bcfa005b95996d8cccde5ed9e5454d754ff7b5388c5bc73bcf0",
+   "ops": {
+    "chooseControl": [
+     38436
+    ],
+    "gain": [
+     38452
+    ],
+    "damage": [
+     38454
+    ]
+   }
+  },
+  "donggui": {
+   "path": "apps/core/mode/guozhan/src/skill/character/rest.js",
+   "line": 11051,
+   "digest": "1e90a74958715b243794f5056ecc29c89a353c9335e869221b4c73e5aaa31694",
+   "ops": {
+    "chooseButton": [
+     11065
+    ],
+    "useCard": [
+     11078
+    ]
+   }
+  },
+  "drlt_huairou": {
+   "path": "apps/core/character/shenhua/skill.js",
+   "line": 1419,
+   "digest": "b3c893f3e861e23f7576c933caa51a1604260e5f16fcfbdcf5366e991982015b",
+   "ops": {
+    "recast": [
+     1435
+    ]
+   }
+  },
+  "drlt_poxi": {
+   "path": "apps/core/character/extra/skill.js",
+   "line": 3742,
+   "digest": "ebf99e711688b668918226ba5da2391cea5edeee755af6ea66d923222dc4a7dc",
+   "ops": {
+    "chooseButton": [
+     3762,
+     3764
+    ],
+    "loseAsync": [
+     3872
+    ]
+   }
+  },
+  "drlt_qianjie": {
+   "path": "apps/core/character/shenhua/skill.js",
+   "line": 1204,
+   "digest": "7d723e9152b9b172a2b1d7d505b076f7bd849d06d725e2566bf91817b3db4fa6",
+   "ops": {
+    "cancel": [
+     1228
+    ]
+   }
+  },
+  "drlt_wanglie": {
+   "path": "apps/core/character/shenhua/skill.js",
+   "line": 1767,
+   "digest": "b438a0095be6335fbc462e0506c5ba7a36deef163800038d65ae3499753db0a4",
+   "ops": {
+    "directHit": [
+     1833
+    ]
+   }
+  },
+  "drlt_xiongluan": {
+   "path": "apps/core/character/shenhua/skill.js",
+   "line": 1592,
+   "digest": "cc9830e9c8e3cd85e7dc51fe51d9353bb3ed28dcae4d0a8a1855c32c41a46ea6",
+   "ops": {}
+  },
+  "duanbing": {
+   "path": "apps/core/character/sp/skill.js",
+   "line": 37452,
+   "digest": "ce6aba1626deb76c80372d50d7b8cd243406e1982b8e4b7fe26bae6d9014be24",
+   "ops": {}
+  },
+  "duanxie": {
+   "path": "apps/core/character/sp/skill.js",
+   "line": 44210,
+   "digest": "1af8e84339f5057f2108f86ecc6027b046afd95b41b8e7ae3cb92ad7c9a06141",
+   "ops": {
+    "link": [
+     44228,
+     44233
+    ]
+   }
+  },
+  "duliang": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 5639,
+   "digest": "c74d15bc849a3237de2c4d1ef6bc404e67a70ffc8c039c6273b6d0a97708f70e",
+   "ops": {
+    "chooseControl": [
+     5651
+    ],
+    "viewCards": [
+     5662
+    ],
+    "gain": [
+     5678
+    ]
+   }
+  },
+  "duoduan": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 28834,
+   "digest": "a77a52647e7f378dfa67fd32fe6929c7e0e3e3ed99341cfc0cb9baa8213142a6",
+   "ops": {
+    "recast": [
+     28869
+    ],
+    "chooseControl": [
+     28875
+    ],
+    "excluded": [
+     28896
+    ],
+    "directHit": [
+     28900
+    ]
+   }
+  },
+  "ejian": {
+   "path": "apps/core/character/shiji/skill.js",
+   "line": 8754,
+   "digest": "31843997f0e0b45f831fda44a0e7adf588437ae070b2060da8d9236feda0ebd7",
+   "ops": {
+    "chooseControl": [
+     8782
+    ],
+    "damage": [
+     8821
+    ]
+   }
+  },
+  "fangzhu": {
+   "path": "apps/core/character/shenhua/skill.js",
+   "line": 5538,
+   "digest": "23e2efb2fa36fa3262368381cd78a17d6f2aa8d61df1854b0f15bb5de3548dd2",
+   "ops": {
+    "turnOver": [
+     5593
+    ]
+   }
+  },
+  "fengyang_old": {
+   "path": "apps/core/mode/guozhan/src/skill/character/rest.js",
+   "line": 11156,
+   "digest": "a9e017f79f524f70b493e8c25252e79786f7b1bdc5e0831bd90ae675e4fb7087",
+   "ops": {}
+  },
+  "fenwei": {
+   "path": "apps/core/character/refresh/skill.js",
+   "line": 17248,
+   "digest": "65dea5cfa60e16e107bea52146e8246a2b0561169edc92589cc8c69bcecd94fd",
+   "ops": {
+    "excluded": [
+     17285
+    ]
+   }
+  },
+  "fenxin_old": {
+   "path": "apps/core/character/collab/skill.js",
+   "line": 11626,
+   "digest": "f517a842fb76ce19808a728e79b95dafb9b6eafa1bbc76baaab5e03d9d15f5ad",
+   "ops": {}
+  },
+  "friendbiwei": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 10517,
+   "digest": "ac70871e89e2987da16093ab98f0e109b417b4de62c362974ac884710f7e7ac0",
+   "ops": {}
+  },
+  "friendfangqiu": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 12014,
+   "digest": "051b486f5051d183336c9f2fd87dd1a55030e67590b95af4ca497242bdb349b8",
+   "ops": {}
+  },
+  "friendqihui": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 11546,
+   "digest": "f1c73d501396ac3436396204a7e57b43ddb4de4cad55b5f8f2e3c621596c0e90",
+   "ops": {
+    "chooseButton": [
+     11564,
+     11590
+    ],
+    "addCount": [
+     11694
+    ]
+   }
+  },
+  "friendqinying": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 10609,
+   "digest": "a590e1741ab654ed16393ed1e766b6194ce0894d513993df1bce61399f99b81d",
+   "ops": {
+    "recast": [
+     10617
+    ],
+    "chooseUseTarget": [
+     10620
+    ]
+   }
+  },
+  "friendxiaxing": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 11467,
+   "digest": "d3015b0dd6ad42d28160399fa765b8e782a4f88c97e1d4056c4c3b07ff6abf1d",
+   "ops": {
+    "createCard2": [
+     11482
+    ],
+    "gain": [
+     11483,
+     11538
+    ],
+    "chooseUseTarget": [
+     11485
+    ],
+    "chooseButton": [
+     11505
+    ]
+   }
+  },
+  "fuhan": {
+   "path": "apps/core/character/sp/skill.js",
+   "line": 37515,
+   "digest": "bd4a4ea985045001924b86a80f188cd8981c7dcdb5cc76ba6fc5c1f5087c62f0",
+   "ops": {
+    "chooseButton": [
+     37577
+    ]
+   }
+  },
+  "fumian": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 3987,
+   "digest": "ba538deb2d946e4c93f2282e41e2aa5a7a18c425e67723d77931095aa1b76830",
+   "ops": {}
+  },
+  "fuqi": {
+   "path": "apps/core/character/sp/skill.js",
+   "line": 35908,
+   "digest": "02c108f51317b9c808b6533f6410f1e840e0acdf0fc028833d573747b252f09d",
+   "ops": {
+    "directHit": [
+     35939
+    ]
+   }
+  },
+  "fuzhu": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 3728,
+   "digest": "ea9b5aac4dd10782b29c5358da1c94e6df9b639c17be5adfea1c4ead9d43abdf",
+   "ops": {
+    "useCard": [
+     3756
+    ],
+    "addCount": [
+     3759
+    ]
+   }
+  },
+  "gnsheque": {
+   "path": "apps/core/character/newjiang/skill.js",
+   "line": 7158,
+   "digest": "c247e775adcdba84cb75aa5904c3a97708988541584ff685c7e400a9b82c4ba4",
+   "ops": {
+    "chooseToUse": [
+     7167
+    ]
+   }
+  },
+  "gongji": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 11958,
+   "digest": "49a01ad5a1acd6037058fb1cf48b142bec4f1fd2c93691270afe56ce52020598",
+   "ops": {}
+  },
+  "gongsun": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 28626,
+   "digest": "f96f68e5cc169c6f65838ab702a2fdf8ab08815c8219887d4af8a19182447f9d",
+   "ops": {
+    "chooseButton": [
+     28687
+    ]
+   }
+  },
+  "guanxing": {
+   "path": "apps/core/character/standard/skill.js",
+   "line": 1330,
+   "digest": "7bc4e6ac82642389352d5c73d308c6a8634a74faf0d4333534f09e8968a042a5",
+   "ops": {
+    "chooseToGuanxing": [
+     1338
+    ]
+   }
+  },
+  "guanzong": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 20659,
+   "digest": "73ed288105fcadb9ffc9931e2c90adc36c506bf06e8c7f2ae7eacdee207195b5",
+   "ops": {
+    "damage": [
+     20672
+    ],
+    "unreal": [
+     20672
+    ]
+   }
+  },
+  "guicai": {
+   "path": "apps/core/character/standard/skill.js",
+   "line": 391,
+   "digest": "df9b9140fcb7c3ea1d0e61d9f415a374ac94c60c6aa262f1fc63e0e5be136521",
+   "ops": {
+    "judge": [
+     419,
+     419
+    ],
+    "respond": [
+     443
+    ]
+   }
+  },
+  "guidao": {
+   "path": "apps/core/character/shenhua/skill.js",
+   "line": 8711,
+   "digest": "5db7299daab83812867b831f3fdca0579c0f0cb949dff566219240dafaee32d5",
+   "ops": {
+    "judge": [
+     8738,
+     8738
+    ],
+    "respond": [
+     8759
+    ],
+    "gain": [
+     8764
+    ]
+   }
+  },
+  "guimou": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 16123,
+   "digest": "3627ddb6c8b1fa1ef15b9d6d1426bdd6a25dc1b3281eff8e5995673807cf3613",
+   "ops": {
+    "chooseControl": [
+     16145
+    ],
+    "gain": [
+     16213
+    ]
+   }
+  },
+  "gushe": {
+   "path": "apps/core/character/sp/skill.js",
+   "line": 39074,
+   "digest": "b205b4fd6f8b70532bc985ae02b28bbdaeefbe8b5a66177e33ab45cb1d9f0f6f",
+   "ops": {
+    "chooseToCompare": [
+     39089
+    ],
+    "die": [
+     39105
+    ]
+   }
+  },
+  "guzheng": {
+   "path": "apps/core/character/shenhua/skill.js",
+   "line": 4669,
+   "digest": "31e63895fa1819942a05261b2082a290a923958e3bea9c42415c9380a6d747f1",
+   "ops": {
+    "chooseButton": [
+     4739
+    ],
+    "gain": [
+     4773,
+     4781,
+     4806
+    ]
+   }
+  },
+  "gz_diancai": {
+   "path": "apps/core/mode/guozhan/src/skill/character/bian.js",
+   "line": 896,
+   "digest": "e49a72bb3913cfa2b7dcf282d46f712008660a9ab7449c226110784e2b339460",
+   "ops": {}
+  },
+  "gz_fangzhu": {
+   "path": "apps/core/mode/guozhan/src/skill/character/normal.js",
+   "line": 989,
+   "digest": "af701b94184cbbca922ac8b9e71960b87f1429b82603389670d4b8bbc6d1584e",
+   "ops": {
+    "turnOver": [
+     1065
+    ]
+   }
+  },
+  "gz_fengshi": {
+   "path": "apps/core/mode/guozhan/src/skill/character/shi.js",
+   "line": 401,
+   "digest": "7d11d7173cd68d5af05b6ef89a6569be2bc56bab23bd7849220c72c92e52395d",
+   "ops": {}
+  },
+  "gz_fengying": {
+   "path": "apps/core/mode/guozhan/src/skill/character/quan.js",
+   "line": 203,
+   "digest": "932e9c28985a803cddaabf56c987011ced3f6e99b4c2b3ddc8878da1062b0312",
+   "ops": {
+    "useCard": [
+     225
+    ]
+   }
+  },
+  "gz_jieyue": {
+   "path": "apps/core/mode/guozhan/src/skill/character/quan.js",
+   "line": 261,
+   "digest": "0f50758427b5af960dd884f6fc81b9ce99afa9723f3843eb45e4b9b9e4ac4e3d",
+   "ops": {
+    "chooseJunlingFor": [
+     311
+    ]
+   }
+  },
+  "gz_jizhi": {
+   "path": "apps/core/mode/guozhan/src/skill/character/normal.js",
+   "line": 3201,
+   "digest": "da441c6df2b3bf5fb6e844e6be0a1c967d544e49357f76e7c409cecc836ffca2",
+   "ops": {}
+  },
+  "gz_lingren": {
+   "path": "apps/core/mode/guozhan/src/skill/character/wushuang.js",
+   "line": 3832,
+   "digest": "410970ad84d8cc8ea42a7ddbb711caeb67930ae817db635194df3a0e0f2ce30a",
+   "ops": {}
+  },
+  "gz_longdan": {
+   "path": "apps/core/mode/guozhan/src/skill/character/normal.js",
+   "line": 2910,
+   "digest": "5a23f271814fb8dc85d8fade38210996a379f29e8c9720f262cdb3db7e4b78f3",
+   "ops": {
+    "damage": [
+     2967
+    ]
+   }
+  },
+  "gz_miewu": {
+   "path": "apps/core/mode/guozhan/src/skill/character/yingbian.js",
+   "line": 30,
+   "digest": "cd868b58b01ec64fb81e896c699dcc07f5e466e2d3e8f19ba3db8b6643b9de51",
+   "ops": {}
+  },
+  "gz_mingshi": {
+   "path": "apps/core/mode/guozhan/src/skill/character/normal.js",
+   "line": 4340,
+   "digest": "dc3e90c8c3e3f4c6d246955bd0dcf7afa4fa09e5949823642b730d7d2aabdda2",
+   "ops": {}
+  },
+  "gz_qice": {
+   "path": "apps/core/mode/guozhan/src/skill/character/bian.js",
+   "line": 644,
+   "digest": "07ea44c22496f49dc7cb049a65de7056b5a71324aa24985556f5fe4ac818503e",
+   "ops": {}
+  },
+  "gz_shangyi": {
+   "path": "apps/core/mode/guozhan/src/skill/character/zhen.js",
+   "line": 282,
+   "digest": "2112806be6e91ee6ab13665fb9ba4632a1b7699987e879deb21e68d568989c5b",
+   "ops": {
+    "chooseControl": [
+     304
+    ]
+   }
+  },
+  "gz_xiongsuan": {
+   "path": "apps/core/mode/guozhan/src/skill/character/bian.js",
+   "line": 5,
+   "digest": "5d4a5a1c150f420e22e36044732289fd42fe7c0e3c02c8f29abcd14d3711fad7",
+   "ops": {
+    "damage": [
+     23
+    ],
+    "chooseControl": [
+     36
+    ]
+   }
+  },
+  "gzbaolie": {
+   "path": "apps/core/mode/guozhan/src/skill/character/rest.js",
+   "line": 10467,
+   "digest": "2d15c45b1789149f203d0fc99b8817617b905424a7dc75b54fadfdbe2421da04",
+   "ops": {
+    "chooseToUse": [
+     10507
+    ]
+   }
+  },
+  "gzbuqu": {
+   "path": "apps/core/character/shenhua/skill.js",
+   "line": 8313,
+   "digest": "a3f3c12ecce0a0f51435ad32b932a4ce0c97a2ad679a167367f454ac85019d39",
+   "ops": {
+    "showCards": [
+     8418
+    ]
+   }
+  },
+  "gzbuyi": {
+   "path": "apps/core/mode/guozhan/src/skill/character/rest.js",
+   "line": 12963,
+   "digest": "d76fcbf93cc7035d428b3dd64af3361c573b771bff3fc40ed76749cdcb71c3a0",
+   "ops": {
+    "chooseJunlingFor": [
+     12978
+    ]
+   }
+  },
+  "gzchenglve": {
+   "path": "apps/core/mode/guozhan/src/skill/character/rest.js",
+   "line": 10539,
+   "digest": "2b21c1565313d7dab9dfa4c11b2e624efb9ff182bbd3c0f48443fe1194dc9903",
+   "ops": {}
+  },
+  "gzduwu": {
+   "path": "apps/core/mode/guozhan/src/skill/character/rest.js",
+   "line": 9948,
+   "digest": "c7a9b5a0e4293fa291d3848b09f7cc05f01f855e595a20e70ba0b9cf4d2cd30a",
+   "ops": {
+    "chooseJunlingFor": [
+     9997
+    ],
+    "damage": [
+     10020
+    ]
+   }
+  },
+  "gzfangyuan": {
+   "path": "apps/core/mode/guozhan/src/skill/character/rest.js",
+   "line": 9137,
+   "digest": "1e25428edfe139727229bd0ade9a9040dcb3dae6aec58d96a9a5dda949e7b798",
+   "ops": {
+    "useCard": [
+     9180
+    ],
+    "addCount": [
+     9184
+    ]
+   }
+  },
+  "gzjuejue": {
+   "path": "apps/core/mode/guozhan/src/skill/character/rest.js",
+   "line": 9052,
+   "digest": "743903bb067154baf66f830a809a3d4dc5b661b3042890752ab920bdba721ad5",
+   "ops": {
+    "damage": [
+     9122
+    ]
+   }
+  },
+  "gzlianpian": {
+   "path": "apps/core/mode/guozhan/src/skill/character/rest.js",
+   "line": 9598,
+   "digest": "07ad8265825e5f395f85332d265bba87e7bc99d2e2c3d1f131f0dba3db37dc82",
+   "ops": {
+    "chooseControl": [
+     9665
+    ]
+   }
+  },
+  "gzmidao": {
+   "path": "apps/core/mode/guozhan/src/skill/character/rest.js",
+   "line": 11942,
+   "digest": "ce4db4bd49e3442915d5e8e0c3861a3f1201cb0fc08125ad6978092ee6e4c723",
+   "ops": {}
+  },
+  "gzmoukui": {
+   "path": "apps/core/mode/guozhan/src/skill/character/rest.js",
+   "line": 1085,
+   "digest": "04135a36d6bbe67c532f5b170ce31a7e39278c383c40d372a884a675e74f775f",
+   "ops": {
+    "chooseControl": [
+     1099
+    ]
+   }
+  },
+  "gztanfeng": {
+   "path": "apps/core/mode/guozhan/src/skill/character/rest.js",
+   "line": 7273,
+   "digest": "94fbfc2a5cc791619a89bee422bc9ed65ae7e05a2eba26ff7000c62a1cd39e9c",
+   "ops": {
+    "damage": [
+     7312
+    ],
+    "chooseControl": [
+     7342
+    ]
+   }
+  },
+  "gztunjiang": {
+   "path": "apps/core/mode/guozhan/src/skill/character/rest.js",
+   "line": 11808,
+   "digest": "a237b677523f728d6c0f35a27fe7053d1bf528d821e4dcfa4b8393339ac2154c",
+   "ops": {}
+  },
+  "gzweidi": {
+   "path": "apps/core/mode/guozhan/src/skill/character/rest.js",
+   "line": 13131,
+   "digest": "13dc81ad68cd7c97d4c7ecf0f57187c416b5a072f1bd03dfa4df96cec92ff160",
+   "ops": {
+    "chooseJunlingFor": [
+     13145
+    ],
+    "gain": [
+     13176
+    ]
+   }
+  },
+  "gzwenji": {
+   "path": "apps/core/mode/guozhan/src/skill/character/rest.js",
+   "line": 11681,
+   "digest": "be1a07f62d2bbbdf7476ef2a437224980de5180e65c512099973e199eb41afdd",
+   "ops": {
+    "directHit": [
+     11786
+    ],
+    "addCount": [
+     11792
+    ]
+   }
+  },
+  "gzxingzhao": {
+   "path": "apps/core/mode/guozhan/src/skill/character/rest.js",
+   "line": 11531,
+   "digest": "1ac200a1c0d273bc7c86fa5c975631b28b95507083b979a1a6446949dcdb1b2c",
+   "ops": {
+    "cancel": [
+     11646
+    ]
+   }
+  },
+  "gzxiongnve": {
+   "path": "apps/core/mode/guozhan/src/skill/character/rest.js",
+   "line": 8641,
+   "digest": "b5c5927a0843c973e1af536c5af2f9ab301fb6534f8de91f1b2ade01e991fcc1",
+   "ops": {
+    "chooseButton": [
+     8648,
+     8833
+    ],
+    "chooseControl": [
+     8694
+    ],
+    "createCard": [
+     8727
+    ]
+   }
+  },
+  "gzyinghun": {
+   "path": "apps/core/character/shenhua/skill.js",
+   "line": 6049,
+   "digest": "2ba8b09480ccbe7d4b75e1f8f07147dd8d0a447a9484cbf6f9250b50461bb013",
+   "ops": {
+    "chooseControl": [
+     6102
+    ]
+   }
+  },
+  "gzyongsi": {
+   "path": "apps/core/mode/guozhan/src/skill/character/rest.js",
+   "line": 13237,
+   "digest": "8f6664a11e0219613fc65d92076f130390c1d82b9154482043d43f2303faa794",
+   "ops": {
+    "chooseUseTarget": [
+     13307
+    ]
+   }
+  },
+  "gzzhuhai": {
+   "path": "apps/core/mode/guozhan/src/skill/character/rest.js",
+   "line": 10615,
+   "digest": "3195b26ec88cb5cde8785fe2083bd96359afcf42f6ca5b8bcbc50ac0cb6a51b9",
+   "ops": {
+    "chooseToUse": [
+     10625
+    ]
+   }
+  },
+  "gzzisui": {
+   "path": "apps/core/mode/guozhan/src/skill/character/rest.js",
+   "line": 10236,
+   "digest": "14f9e944d8a663ffe1c64dd709379888c2b9a8f2699ff6c1052679bed7efe0bc",
+   "ops": {
+    "die": [
+     10256
+    ]
+   }
+  },
+  "hefeichonglei": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 4854,
+   "digest": "d6348c16bc8ffdeb26464935e5cf7a9bc20e485ee91d5e1ee5228bdd6df4c7e1",
+   "ops": {}
+  },
+  "hefeidangshi": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 4939,
+   "digest": "4254eafe38e9f320baef8db7fc7160cad5adb71a3a4f221bfc654bb33bda3458",
+   "ops": {
+    "chooseButton": [
+     5011
+    ],
+    "chooseToUse": [
+     5052
+    ],
+    "addCount": [
+     5061
+    ],
+    "damage": [
+     5086
+    ]
+   }
+  },
+  "hefeigaigong": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 5184,
+   "digest": "42af5fa2317477a32c163e35fff03f9288ee338d4361c0e9eaf76d039bc7a354",
+   "ops": {
+    "showCards": [
+     5305
+    ],
+    "gain": [
+     5310
+    ],
+    "chooseButton": [
+     5318
+    ],
+    "chooseUseTarget": [
+     5356
+    ]
+   }
+  },
+  "hefeiheyulidian": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 5360,
+   "digest": "1ba8a0b633ec1a62e108deb47339ec78c14cda3cced7cfa7bd61bc7f8923ac11",
+   "ops": {
+    "directHit": [
+     5380
+    ],
+    "gain": [
+     5385
+    ]
+   }
+  },
+  "hefeiheyuyuejin": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 5618,
+   "digest": "38bf658efc014d32fc4558e18e7ed8b12d4c7fea998eb074927b3c83ec18a09b",
+   "ops": {}
+  },
+  "hefeixianjian": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 5392,
+   "digest": "cdc9b006e73c2696893e68a77e43e50ab88ea96997a9051677e3d68d85b2864f",
+   "ops": {
+    "chooseButton": [
+     5400
+    ],
+    "chooseControl": [
+     5490
+    ]
+   }
+  },
+  "hefeizherui": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 5508,
+   "digest": "1e948e39ad0f183293008f5aa1f5b4360b2e761f4168bbcd091e76f0e37b0fa1",
+   "ops": {
+    "chooseButton": [
+     5528
+    ],
+    "damage": [
+     5612
+    ]
+   }
+  },
+  "heji": {
+   "path": "apps/core/character/shiji/skill.js",
+   "line": 9757,
+   "digest": "3f3a2bec22563ae4b9db5a1456683e5feeab085bc6cc474f2ae462831f5aa414",
+   "ops": {
+    "addCount": [
+     9776
+    ],
+    "chooseToUse": [
+     9776
+    ],
+    "gain": [
+     9810
+    ]
+   }
+  },
+  "heyi": {
+   "path": "apps/core/mode/guozhan/src/skill/character/zhen.js",
+   "line": 131,
+   "digest": "81abce4cacba53f772d8a2c6a61d8d6ff549d591920ea5f9036a4dae46397af9",
+   "ops": {}
+  },
+  "hongyan": {
+   "path": "apps/core/character/shenhua/skill.js",
+   "line": 8234,
+   "digest": "6099f55b57d8a962c7e01785baf6049bfa59efb91c5b40f7366899e27041ee5e",
+   "ops": {}
+  },
+  "hongyi": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 26936,
+   "digest": "63e6cea776f21f99f953588f38ebd9201aec6219693396d8b6128ccd24036841",
+   "ops": {
+    "judge": [
+     26969
+    ]
+   }
+  },
+  "hongyuan": {
+   "path": "apps/core/character/sp/skill.js",
+   "line": 45076,
+   "digest": "4363fac0a33730dc501bce6e0a1cc8e78c2d2c427695656a8f26f33820f77523",
+   "ops": {}
+  },
+  "huangtian": {
+   "path": "apps/core/character/shenhua/skill.js",
+   "line": 8847,
+   "digest": "9f3d8c360986a94b47c5b9e00eadd9cf730db4e9d1e363ec7e0b0c5aeece68bc",
+   "ops": {}
+  },
+  "huanshi": {
+   "path": "apps/core/character/sp/skill.js",
+   "line": 45139,
+   "digest": "ee52916b89142b4c4e7c5dab75e43cb8ed338717b71c8e8849335d9703d9a886",
+   "ops": {
+    "judge": [
+     45151,
+     45153,
+     45165,
+     45173
+    ],
+    "respond": [
+     45212
+    ]
+   }
+  },
+  "huantu": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 23032,
+   "digest": "9c33c73a1946bfcba76c523512330e6e39f6d1c0f911e0da2fe2a63f10c6b770",
+   "ops": {
+    "cancel": [
+     23060
+    ],
+    "chooseControl": [
+     23076
+    ]
+   }
+  },
+  "huashen": {
+   "path": "apps/core/character/shenhua/skill.js",
+   "line": 4901,
+   "digest": "ccfe230eae573015678539ad4918fe620097d1d8d48095dbf9a2b4186e5ad933",
+   "ops": {}
+  },
+  "huisheng": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 4748,
+   "digest": "15e442292ad7fc3672e95173fca0d44c9da3b57a864eea9ac1ad443ed6a23632",
+   "ops": {
+    "chooseButton": [
+     4823
+    ],
+    "gain": [
+     4838
+    ],
+    "cancel": [
+     4844
+    ]
+   }
+  },
+  "huyuan": {
+   "path": "apps/core/mode/guozhan/src/skill/character/rest.js",
+   "line": 18642,
+   "digest": "5dfdffdcd7c49f2890d9f9515de14ea52afd16c5863a536d1cf22cf0488029f9",
+   "ops": {}
+  },
+  "jianchu": {
+   "path": "apps/core/character/shenhua/skill.js",
+   "line": 3257,
+   "digest": "faa2deaded5615eb52cf6b1500488d720d34e8d362f8b1189a6ad14e8f87da18",
+   "ops": {
+    "directHit": [
+     3288
+    ],
+    "gain": [
+     3297
+    ]
+   }
+  },
+  "jiangchi": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 13758,
+   "digest": "d90f8d4132fa63072477dce8e646a58204a4613fd60c8a25a2a1c510c4b6d921",
+   "ops": {
+    "chooseControl": [
+     13765
+    ]
+   }
+  },
+  "jianglue": {
+   "path": "apps/core/mode/guozhan/src/skill/character/rest.js",
+   "line": 14182,
+   "digest": "d4d9cab56cb15f43cd81f56623daad5e9bd5eaff8dca7ff1ef835df622ee20df",
+   "ops": {
+    "chooseJunlingFor": [
+     14195
+    ],
+    "chooseControl": [
+     14245
+    ]
+   }
+  },
+  "jianzheng": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 2911,
+   "digest": "9ece6dcc309d3d8db0972daf04287b4e1d07c9ee1c5972d8ab37cdabacb1cdc0",
+   "ops": {}
+  },
+  "jiaojin": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 11261,
+   "digest": "8a50c90249f86b49057344ca8147b5366f50b484abef23800b9f558e1a1f3cf0",
+   "ops": {}
+  },
+  "jiefan": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 10048,
+   "digest": "fb4bf46907c10ead3aee4f8f2ea33d6b9e890f5a249011ad612d3961da64636a",
+   "ops": {}
+  },
+  "jijiang": {
+   "path": "apps/core/character/standard/skill.js",
+   "line": 1081,
+   "digest": "2f88b26ac88ed513d57962c5de226b55d6b9874bda54fb02f127d617efa3e3af",
+   "ops": {}
+  },
+  "jili": {
+   "path": "apps/core/character/sp/skill.js",
+   "line": 39544,
+   "digest": "1df263905262f9753f223bb5bf4a2230e24b26fb5b6aac50cb56775ab4da233f",
+   "ops": {}
+  },
+  "jinglve": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 26735,
+   "digest": "27afe380782649f1833db79efb8156dc15eedd9a3e279c879bb786668fe05ce0",
+   "ops": {
+    "chooseButton": [
+     26754
+    ]
+   }
+  },
+  "jinjiu": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 6247,
+   "digest": "17469d0e550e37ba868affb84078df2c479ce1160c45a8d33200624a341a3ee8",
+   "ops": {}
+  },
+  "jiqiao": {
+   "path": "apps/core/character/sp/skill.js",
+   "line": 39922,
+   "digest": "6dea0d4888024c9d15b428825f6c1ccbfcde034ca76cbeffef3eda7c96151359",
+   "ops": {
+    "showCards": [
+     39950
+    ],
+    "gain": [
+     39964
+    ]
+   }
+  },
+  "jishe": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 4662,
+   "digest": "367fee25f2aff14ab5cc0995922f2a6fddac5567c4b3dacd5c637cc7ba265982",
+   "ops": {}
+  },
+  "jishi": {
+   "path": "apps/core/character/shiji/skill.js",
+   "line": 7698,
+   "digest": "d97aa94833f13e7aa2cf8fdb7f6d6cbb0806210ecf656533b66dc613b90f1e93",
+   "ops": {}
+  },
+  "jizhi": {
+   "path": "apps/core/character/standard/skill.js",
+   "line": 1548,
+   "digest": "0c8938a3393637535eb891ae6bf9416a2fc7cd4dc7377ff9e5077f371e5d16ce",
+   "ops": {}
+  },
+  "jsrgchaozheng": {
+   "path": "apps/core/character/jsrg/skill.js",
+   "line": 9074,
+   "digest": "8eb80ca27d99622e81824b9ba94d0a09d546af8d5a11794fb71f6078abe973db",
+   "ops": {}
+  },
+  "jsrgchendu": {
+   "path": "apps/core/character/jsrg/skill.js",
+   "line": 12622,
+   "digest": "290c6d29c240a2cbeeaf85b7466d804783b2882164a6407b335c032b32998b32",
+   "ops": {
+    "loseAsync": [
+     12727
+    ]
+   }
+  },
+  "jsrgfennan": {
+   "path": "apps/core/character/jsrg/skill.js",
+   "line": 13772,
+   "digest": "ef7da97d64e3d30c3e49dc1b0270ed76dc8d6a44883f15c93c8df6dd9a5b287d",
+   "ops": {
+    "chooseControl": [
+     13817
+    ],
+    "turnOver": [
+     13831
+    ],
+    "recast": [
+     13862
+    ]
+   }
+  },
+  "jsrgfuhai": {
+   "path": "apps/core/character/jsrg/skill.js",
+   "line": 3889,
+   "digest": "c5422afb330718e79e3cabe98763daf5dac5ffed5039fa27ea0d6963b0821005",
+   "ops": {
+    "showCards": [
+     3921
+    ],
+    "chooseControl": [
+     3966
+    ]
+   }
+  },
+  "jsrgfuzhen": {
+   "path": "apps/core/character/jsrg/skill.js",
+   "line": 12075,
+   "digest": "26d7faa90f3d09de19ca9f51873f2fa829be6fcd5b114e8acf6255825a614180",
+   "ops": {
+    "useCard": [
+     12140,
+     12144
+    ]
+   }
+  },
+  "jsrgjuelie": {
+   "path": "apps/core/character/jsrg/skill.js",
+   "line": 9441,
+   "digest": "7e0d81e985fa8df6052966054eed779cc8e6d72eec89183bf9c521c155479751",
+   "ops": {}
+  },
+  "jsrgpingrong": {
+   "path": "apps/core/character/jsrg/skill.js",
+   "line": 11616,
+   "digest": "1c2ed23320b232a5c942e6cda370ea0bcd5323c8aed2fb4d208f5dd195d66f87",
+   "ops": {
+    "insertPhase": [
+     11637
+    ]
+   }
+  },
+  "jsrgpingtao": {
+   "path": "apps/core/character/jsrg/skill.js",
+   "line": 9387,
+   "digest": "98a4d2ad8c55c82233b27d6a53c299f2d07ac6c8b43f1af8aa485eb29747d1e1",
+   "ops": {
+    "useCard": [
+     9417
+    ]
+   }
+  },
+  "jsrgshanzheng": {
+   "path": "apps/core/character/jsrg/skill.js",
+   "line": 11932,
+   "digest": "bd9726c3311530b9a10ef0d1a77f10e3855e43bb036fb8bee932816cae8d479b",
+   "ops": {
+    "damage": [
+     11975
+    ],
+    "gain": [
+     11990
+    ]
+   }
+  },
+  "jsrgxiongbao": {
+   "path": "apps/core/character/jsrg/skill.js",
+   "line": 12004,
+   "digest": "12545e721b3794d100680cc3a7372dc1ae7cd2550f8b12d0135d8da8af5485a6",
+   "ops": {}
+  },
+  "jsrgzhenglve": {
+   "path": "apps/core/character/jsrg/skill.js",
+   "line": 11478,
+   "digest": "a8346a464a6d5e2850514593c3921d0e9d4748ffe4189e4d32f4e64e402ceb45",
+   "ops": {
+    "gain": [
+     11581
+    ]
+   }
+  },
+  "jueyong": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 23341,
+   "digest": "d627bce64daf9f6a25ebb3cc749ef82d810a0e1294e8a1d6b1ba639fb06ea142",
+   "ops": {
+    "useCard": [
+     23417
+    ]
+   }
+  },
+  "junkliantao": {
+   "path": "apps/core/character/sp/skill.js",
+   "line": 15081,
+   "digest": "3003b85365ecdaab265dceb4f42ab897854b291be0f5d1d9afd0212d36594eef",
+   "ops": {}
+  },
+  "keshou": {
+   "path": "apps/core/mode/guozhan/src/skill/character/rest.js",
+   "line": 13001,
+   "digest": "2b29c5f0c4312aba7679fb693d423c0d9c6de03a3869d92e7e66dbfde5279202",
+   "ops": {
+    "judge": [
+     13057
+    ]
+   }
+  },
+  "kuanshi": {
+   "path": "apps/core/character/sp/skill.js",
+   "line": 36857,
+   "digest": "fbe3cb82ab2497b74fa61e3566dfffc73b77593504d7472ae1e01585cbe68e04",
+   "ops": {
+    "cancel": [
+     36897
+    ]
+   }
+  },
+  "laishou": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 17298,
+   "digest": "b3d36c83e42d9e68d8f7197af57fd1673bd041b128a28d5df0202978b81c404b",
+   "ops": {
+    "cancel": [
+     17318
+    ],
+    "die": [
+     17320
+    ]
+   }
+  },
+  "leiji": {
+   "path": "apps/core/character/shenhua/skill.js",
+   "line": 8629,
+   "digest": "a37eaf66eaae8dc64df8b8f1e768a0fe1b3d8d91fbd04e95e2cbbf6b0bd323a5",
+   "ops": {
+    "judge": [
+     8652
+    ],
+    "damage": [
+     8661
+    ]
+   }
+  },
+  "lianhuan": {
+   "path": "apps/core/character/shenhua/skill.js",
+   "line": 6,
+   "digest": "fbe6a92774d145bfb1fdbacd4d8c39b010cc7a8cd82e69b545ccfbbd68c73a39",
+   "ops": {
+    "recast": [
+     132
+    ]
+   }
+  },
+  "lihun": {
+   "path": "apps/core/character/sp/skill.js",
+   "line": 45733,
+   "digest": "ccc21b66d95c96741a32d317c3eb6c50cad8361537cea6d2149447b3d40cf18b",
+   "ops": {
+    "turnOver": [
+     45746
+    ]
+   }
+  },
+  "lihuo": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 6451,
+   "digest": "21f967599865a2a18c989f6a8bb4400d1a53cb1e622c0b568080f926283ba789",
+   "ops": {}
+  },
+  "lijian": {
+   "path": "apps/core/character/standard/skill.js",
+   "line": 2255,
+   "digest": "ac5d1c8ce08e160bd4df98aa1e00eef46854ae9b0e1adc736d3be2c1a81ef1cb",
+   "ops": {
+    "useCard": [
+     2284
+    ]
+   }
+  },
+  "liubing": {
+   "path": "apps/core/character/shiji/skill.js",
+   "line": 5014,
+   "digest": "f9c54e43f20301ef92b5eb0a3e34ceb653adb10dca7c8f60944dab10948af08d",
+   "ops": {
+    "gain": [
+     5041
+    ]
+   }
+  },
+  "longyin": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 7324,
+   "digest": "34052a49fddf16705a898b634aa406ba1ae025304e763436b786c6b2c7bbda09",
+   "ops": {
+    "addCount": [
+     7394
+    ]
+   }
+  },
+  "luanqun": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 17324,
+   "digest": "8dfa85480c349030d108e769afc50721777b1b9b821cedb8416605b31562662d",
+   "ops": {
+    "showCards": [
+     17350
+    ],
+    "chooseButton": [
+     17364
+    ],
+    "gain": [
+     17380
+    ],
+    "directHit": [
+     17448
+    ]
+   }
+  },
+  "luanwu": {
+   "path": "apps/core/character/shenhua/skill.js",
+   "line": 6290,
+   "digest": "2214d765eab642e9dfe890512801d8f62a8f9b1c39b46c3bea6e1ad67b3ac35a",
+   "ops": {
+    "addCount": [
+     6308
+    ],
+    "chooseToUse": [
+     6308
+    ]
+   }
+  },
+  "luanzhan": {
+   "path": "apps/core/character/sp/skill.js",
+   "line": 39644,
+   "digest": "6c60559fecb9ae7befb881dd778a2d3983ac514374e8159240df594e8601a010",
+   "ops": {}
+  },
+  "luocai": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 34039,
+   "digest": "65fb0f128889c191b934761e59c1a843f1dc6c7bfdaceca5e8e9ff441f47d076",
+   "ops": {
+    "showCards": [
+     34067
+    ],
+    "gain": [
+     34072
+    ]
+   }
+  },
+  "luoyi": {
+   "path": "apps/core/character/standard/skill.js",
+   "line": 649,
+   "digest": "03bc5b1abce11e74e6431b006db60b0affff7f708806b7af2870274002cefd0c",
+   "ops": {}
+  },
+  "mbanxian": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 9664,
+   "digest": "4ed9315232d72425872f1fad2ec32f8b12447227d456e1fd31f2dd5c6777ee9e",
+   "ops": {
+    "chooseButton": [
+     9689
+    ],
+    "gain": [
+     9706
+    ],
+    "chooseUseTarget": [
+     9708
+    ]
+   }
+  },
+  "mbaosi": {
+   "path": "apps/core/character/newjiang/skill.js",
+   "line": 7433,
+   "digest": "426a2ed11af688db19670f47299caae23fc3f97c24d98839173bce0c3b8b0a1c",
+   "ops": {
+    "directHit": [
+     7455
+    ]
+   }
+  },
+  "mbbeiming": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 13316,
+   "digest": "21290642a587f8bb03a80e8aa8b57e3ef08dececc2233de395dd614ed4b29940",
+   "ops": {
+    "gain": [
+     13354
+    ]
+   }
+  },
+  "mbbeini": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 12988,
+   "digest": "17bb2c4755fce5241d3c542d320ab5839c9e9f7af1fa035a876f4783dc5d305c",
+   "ops": {
+    "chooseControl": [
+     12997,
+     13049
+    ],
+    "useCard": [
+     13064
+    ]
+   }
+  },
+  "mbbingfa": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 7671,
+   "digest": "0406bee0883d1782caebdb34e425fa08dd6491038ab428a28bd3651d3b7f1197",
+   "ops": {
+    "chooseButton": [
+     7687,
+     7884
+    ],
+    "damage": [
+     7757
+    ]
+   }
+  },
+  "mbcaiqiu": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 6915,
+   "digest": "683a45d9d6174acb036b5c0fa6a80d3f6ee526e3f68c5ff0e5c25940d235c48b",
+   "ops": {
+    "chooseButton": [
+     6929
+    ],
+    "gain": [
+     6938
+    ]
+   }
+  },
+  "mbcaowei": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 3840,
+   "digest": "2071177d297c67fdb26a4f7359854d188ff67a19e724b93484f33a3f4f3f861a",
+   "ops": {
+    "chooseButton": [
+     3865
+    ],
+    "recast": [
+     3874
+    ]
+   }
+  },
+  "mbchiyuan": {
+   "path": "apps/core/character/collab/skill.js",
+   "line": 3600,
+   "digest": "e77a30f478ada980381e10bfed04d1237ae610dfbbe068e9eeb6c5b44453be06",
+   "ops": {}
+  },
+  "mbchizhang": {
+   "path": "apps/core/character/bingshi/skill.js",
+   "line": 5440,
+   "digest": "493a751c212a0621407cd4afcca379f853c57d039c4f0985bf4ad03a3bf61684",
+   "ops": {}
+  },
+  "mbchongsi": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 6014,
+   "digest": "dd1984deb81277bc7c530c61da4cf81fe4aaae8535308f2e1090c84a3ea41317",
+   "ops": {
+    "chooseToUse": [
+     6094
+    ],
+    "damage": [
+     6162
+    ],
+    "chooseButton": [
+     6168
+    ]
+   }
+  },
+  "mbchoumang": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 13359,
+   "digest": "d099ca189556f0dffdc01ad298e60bec67ceea72fcdba8428f5c17587f3401e3",
+   "ops": {
+    "chooseControl": [
+     13376
+    ],
+    "loseAsync": [
+     13421
+    ]
+   }
+  },
+  "mbcmfangzhu": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 15170,
+   "digest": "e3769035c10cdd60c725f7d624323a06cb07e06ba52404b34023cba4f6cdbcd9",
+   "ops": {}
+  },
+  "mbcmjiushi": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 15010,
+   "digest": "a5cea617f78865ce0da6c81a8f55b7acaacef42fc7fb6df3fbbf91ac6664a88a",
+   "ops": {
+    "turnOver": [
+     15036,
+     15150
+    ],
+    "useCard": [
+     15037
+    ],
+    "gain": [
+     15164
+    ]
+   }
+  },
+  "mbcuguo": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 3378,
+   "digest": "cc8cd7a99ab15ef8760e20f6b48589ee82ace1fe0b830f629e675157b5a6bf1d",
+   "ops": {}
+  },
+  "mbdanggu": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 17927,
+   "digest": "76c6a8eeccb0e6871777ebd8dc5d41be980bd30e7e4b1966cab507cf5863ffba",
+   "ops": {
+    "createCard": [
+     18008
+    ],
+    "chooseButton": [
+     18058
+    ]
+   }
+  },
+  "mbdaoshu": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 21768,
+   "digest": "c70c31e8c0d1bf50f4061ad568a463203a4d36d6daac39a7ff5224687e5cfcbf",
+   "ops": {
+    "chooseButton": [
+     21796
+    ],
+    "createCard": [
+     21841
+    ],
+    "damage": [
+     21872
+    ]
+   }
+  },
+  "mbdieyin": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 5962,
+   "digest": "443939646562c4ebbd139c9a0f10b6f454fc29f9f476915f039b974b28d3d7fd",
+   "ops": {
+    "turnOver": [
+     5989
+    ]
+   }
+  },
+  "mbdingfa": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 13070,
+   "digest": "e30b0ea6cf4a5583a1fb317b5a6ca06c5973ba7b2952d958489c7011fe536c4a",
+   "ops": {
+    "chooseControl": [
+     13093
+    ]
+   }
+  },
+  "mbduanyang": {
+   "path": "apps/core/character/bingshi/skill.js",
+   "line": 5530,
+   "digest": "6d4b61df822309c661e3c1d235fe79135fc4d2dc0871f124f600e8db0a36ed75",
+   "ops": {
+    "chooseUseTarget": [
+     5576
+    ],
+    "recast": [
+     5597
+    ]
+   }
+  },
+  "mbfeijing": {
+   "path": "apps/core/character/bingshi/skill.js",
+   "line": 4919,
+   "digest": "81d52c4598a47c562275449de3eb4d8bb253415d83147152c12590e4dd617e7f",
+   "ops": {
+    "chooseButton": [
+     4963,
+     5048
+    ],
+    "showCards": [
+     5020
+    ]
+   }
+  },
+  "mbfengpo": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 720,
+   "digest": "1aca28c7dfd8ca71ea7e1ca650f16d79a12992fa2f40d0f10c7f48b7470024cc",
+   "ops": {
+    "chooseControl": [
+     748
+    ]
+   }
+  },
+  "mbfengying": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 2355,
+   "digest": "8bc1ed2bfce7549794cddcfa545564366a7dd35796955d996da345dc18bc560f",
+   "ops": {
+    "chooseToUse": [
+     2369
+    ],
+    "insertPhase": [
+     2409
+    ]
+   }
+  },
+  "mbfenxin": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 33432,
+   "digest": "4483d666dfa093bbc5c328b47703ddee2f6e67adc51ed18f73af602119266792",
+   "ops": {
+    "chooseControl": [
+     33465
+    ],
+    "addSkills": [
+     33497
+    ]
+   }
+  },
+  "mbganjue": {
+   "path": "apps/core/character/bingshi/skill.js",
+   "line": 6580,
+   "digest": "3198634a3c4fe830888b1dbb927ba29c0b048f2353b67aa93ebe5da575b88135",
+   "ops": {
+    "addCount": [
+     6603
+    ],
+    "directHit": [
+     6607
+    ]
+   }
+  },
+  "mbguli": {
+   "path": "apps/core/character/newjiang/skill.js",
+   "line": 7331,
+   "digest": "90551e0da028f99ba8ccce7f753b7cbf0bca2dbe56a938f0b7a4b86c53131d74",
+   "ops": {}
+  },
+  "mbgxchiyuan": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 2163,
+   "digest": "4cf0af27d239fc3d98ae7170a75d5b48add85609ca16426e93496e8bb4f2dcb8",
+   "ops": {
+    "useCard": [
+     2202,
+     2210
+    ],
+    "addCount": [
+     2202,
+     2210
+    ]
+   }
+  },
+  "mbhengwei": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 4547,
+   "digest": "1f051f16cb440c2fcd446423d3ff58be23c397f6ec039bd272aa52f9871149a3",
+   "ops": {
+    "showCards": [
+     4577
+    ]
+   }
+  },
+  "mbhuitian": {
+   "path": "apps/core/character/shiji/skill.js",
+   "line": 3037,
+   "digest": "92706cf08f0048ada7d8dbc68270db9702a09984f8898f483bd250b86de578a7",
+   "ops": {
+    "die": [
+     3076
+    ],
+    "insertPhase": [
+     3079
+    ]
+   }
+  },
+  "mbhuiyao": {
+   "path": "apps/core/character/newjiang/skill.js",
+   "line": 7475,
+   "digest": "e6e0e96e2ad06fc67b00b5d682d734d962c359fa4ec294c8e314081083ac251e",
+   "ops": {
+    "damage": [
+     7481,
+     7513
+    ]
+   }
+  },
+  "mbjianji": {
+   "path": "apps/core/character/bingshi/skill.js",
+   "line": 6258,
+   "digest": "142093ac88e4994e17788b90c928e5e6e6828492e622fce69e5572e74126611c",
+   "ops": {
+    "chooseToCompare": [
+     6296
+    ],
+    "addCount": [
+     6366
+    ],
+    "useCard": [
+     6366
+    ],
+    "damage": [
+     6393
+    ]
+   }
+  },
+  "mbjiebian": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 9133,
+   "digest": "bc4e4613edbcfec284190a61c4bc0ba29f3f4716471538d42fe3d73445003df9",
+   "ops": {
+    "chooseToCompare": [
+     9184
+    ],
+    "chooseButton": [
+     9190
+    ],
+    "damage": [
+     9213
+    ]
+   }
+  },
+  "mbjiejian": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 13679,
+   "digest": "67f6a6b6cf28f04f4a95622b96020b82b9c5332f177b6db87d222babfa983c16",
+   "ops": {
+    "loseAsync": [
+     13766
+    ]
+   }
+  },
+  "mbjieyuan": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 33298,
+   "digest": "45268a9b2bdf1df4d5c770668f5a1bd7a46f5d51632055d433fa326ae331d45e",
+   "ops": {
+    "chooseControl": [
+     33352
+    ],
+    "gain": [
+     33390
+    ]
+   }
+  },
+  "mbjiguan": {
+   "path": "apps/core/character/collab/skill.js",
+   "line": 3691,
+   "digest": "002c9c6350dfab16f60e8863dcfcad41b7d267b3b245df862aa4d0e1eb44a73d",
+   "ops": {}
+  },
+  "mbjimi": {
+   "path": "apps/core/character/collab/skill.js",
+   "line": 4026,
+   "digest": "4c9d1fa57627b19e4aec56189531ff053bc9dabc085a4f8fddb6aed344b05617",
+   "ops": {
+    "loseAsync": [
+     4047
+    ],
+    "gain": [
+     4071,
+     4098
+    ]
+   }
+  },
+  "mbjinzu": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 9483,
+   "digest": "41f26cafe26453a25e1ff2b3df58ab66b17914c8d75017d2466233d6465485b4",
+   "ops": {
+    "showCards": [
+     9513,
+     9540
+    ],
+    "loseAsync": [
+     9550
+    ],
+    "directHit": [
+     9580
+    ]
+   }
+  },
+  "mbjiwei": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 12450,
+   "digest": "a2b42554e3d025679348374c827d168e36caaeb049d3d7049f7adcf05e593a8b",
+   "ops": {
+    "chooseControl": [
+     12491
+    ],
+    "loseAsync": [
+     12574
+    ]
+   }
+  },
+  "mbjuejin": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 15362,
+   "digest": "bec91b4d564fa71ab0ef03d27071542cbd0e3344be02d5ae01665e4d30e7c315",
+   "ops": {
+    "changeSkin": [
+     15379
+    ]
+   }
+  },
+  "mbjunkui": {
+   "path": "apps/core/character/collab/skill.js",
+   "line": 3565,
+   "digest": "3fcaf9f8908dc375e40feeefd27f538097403ceeb10864a8ffda8b51a70f27ab",
+   "ops": {}
+  },
+  "mbkechang": {
+   "path": "apps/core/character/bingshi/skill.js",
+   "line": 3044,
+   "digest": "a8ea01bfd9242fccc132b41c1c7168b3cdebd074331d4ab4a85a3affc6b93107",
+   "ops": {
+    "directHit": [
+     3059
+    ]
+   }
+  },
+  "mbkoulve": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 4441,
+   "digest": "5d2b3740da1fcf19a6237e42e0ea20b2089a8533db961309e656723b114c2959",
+   "ops": {}
+  },
+  "mbkuangli": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 14160,
+   "digest": "904627b3d17af23fcba1af0ed56acb200db819c47342bc1225e6daaa06a3ed0c",
+   "ops": {
+    "loseAsync": [
+     14208
+    ]
+   }
+  },
+  "mbkubai": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 6797,
+   "digest": "1125090cf4b3b3896fd1e8f32ab59a7ba92a9b42b4bffe86a2000fded38c5051",
+   "ops": {}
+  },
+  "mblianzhan": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 4381,
+   "digest": "21a932f01a6c875224195f0c0420686ea2184bcba59f989945756f4888dc91b9",
+   "ops": {
+    "addCount": [
+     4396
+    ],
+    "chooseToUse": [
+     4396
+    ]
+   }
+  },
+  "mblvezhen": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 4485,
+   "digest": "1e5da63f95669ab03624b6e9adc5498c9084a3f7a773658c0c10a420bd9f2c46",
+   "ops": {
+    "showCards": [
+     4537
+    ],
+    "useCard": [
+     4541
+    ],
+    "addCount": [
+     4541
+    ]
+   }
+  },
+  "mbmaodie": {
+   "path": "apps/core/character/collab/skill.js",
+   "line": 4106,
+   "digest": "f1f3b65e78b0abe177f6d8ccd50cceccea140975672d00befc11eceea9e61b7e",
+   "ops": {
+    "gain": [
+     4133
+    ]
+   }
+  },
+  "mbmeibu": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 16881,
+   "digest": "e6fc2a2b73da9397f58f1556192b39f74998e656f28e2ee05f19062a1ccc3910",
+   "ops": {}
+  },
+  "mbmowang": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 18146,
+   "digest": "e8560dec237a67d6a8b4f341c2fb7064087187bc76bdcaffe96e25ea52841ad6",
+   "ops": {
+    "cancel": [
+     18196
+    ],
+    "die": [
+     18258
+    ]
+   }
+  },
+  "mbmumu": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 16831,
+   "digest": "e07a96d5e9a5310f5604f79fc58b469666b19924e3b0c71fbdc89820c6fb826f",
+   "ops": {
+    "chooseControl": [
+     16862
+    ],
+    "gain": [
+     16876
+    ]
+   }
+  },
+  "mbqiantun": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 10244,
+   "digest": "bdb342c2791ae386ade062d3239f13150981d23b5b6a9e7b3d4ac02d9c5976b1",
+   "ops": {
+    "showCards": [
+     10279
+    ],
+    "chooseToCompare": [
+     10281
+    ],
+    "chooseButton": [
+     10301,
+     10320
+    ]
+   }
+  },
+  "mbqingdao": {
+   "path": "apps/core/character/bingshi/skill.js",
+   "line": 5165,
+   "digest": "8cf4c289c4b9983b929002705f9f9ef0981df5a42518bf47834e4217268f6db6",
+   "ops": {
+    "chooseButton": [
+     5242
+    ],
+    "gain": [
+     5293
+    ],
+    "chooseToUse": [
+     5306
+    ],
+    "addCount": [
+     5317
+    ]
+   }
+  },
+  "mbquanchong": {
+   "path": "apps/core/character/bingshi/skill.js",
+   "line": 3932,
+   "digest": "3c0210600a4a3862b4be4b7978c06780461d89288f3f6f606c00dba68b599b5d",
+   "ops": {
+    "insertPhase": [
+     3946
+    ]
+   }
+  },
+  "mbqucheng": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 942,
+   "digest": "ca7c0dfc618d52901d8f1f4926d136e162fdb42fe9c8a4c70491aedfe396ae4d",
+   "ops": {
+    "chooseControl": [
+     990
+    ],
+    "useCard": [
+     1017
+    ],
+    "addCount": [
+     1020
+    ]
+   }
+  },
+  "mbquchong": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 12593,
+   "digest": "8e7260d9439f0345ff9ef514e3539958cbf2be10034678e051f7577d276e254c",
+   "ops": {
+    "chooseButton": [
+     12672,
+     12689
+    ],
+    "gain": [
+     12678,
+     12744
+    ],
+    "chooseUseTarget": [
+     12680,
+     12746
+    ],
+    "createCard": [
+     12717
+    ],
+    "showCards": [
+     12784
+    ],
+    "cancel": [
+     12833
+    ]
+   }
+  },
+  "mbsaojian": {
+   "path": "apps/core/character/jsrg/skill.js",
+   "line": 1001,
+   "digest": "32a56ea083738a7f152b8e7bbcbeea687695a0aeeb33ff60f1f21208dd71a8d3",
+   "ops": {
+    "chooseButton": [
+     1193
+    ]
+   }
+  },
+  "mbshefu": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 2596,
+   "digest": "6c3e2d7c3633b8cd5d621576ffd9861c225cfe5bc9d1f18735b9324390b11f59",
+   "ops": {
+    "chooseButton": [
+     2637
+    ]
+   }
+  },
+  "mbshezi": {
+   "path": "apps/core/character/collab/skill.js",
+   "line": 3884,
+   "digest": "7022e36b3b01b2b962209856941f8a29aa1d4dc962a95af32a7182014f2c1a6f",
+   "ops": {
+    "chooseControl": [
+     3910
+    ],
+    "gain": [
+     3928
+    ]
+   }
+  },
+  "mbshihe": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 19385,
+   "digest": "dd963b2c723c80005f81c560331a965b7df0525b086a8c85c4e38a78be3158c2",
+   "ops": {
+    "chooseToCompare": [
+     19397
+    ],
+    "cancel": [
+     19437
+    ]
+   }
+  },
+  "mbshishou": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 14139,
+   "digest": "f57f13f81168249a00ad0633e4f76489cb0e2b21350681838f0da886c0e10f61",
+   "ops": {}
+  },
+  "mbshizhong": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 3787,
+   "digest": "033c8751e44dd867a51ff8140c8bf871d4deafd2b30326b061ebc0709f3145a6",
+   "ops": {
+    "showCards": [
+     3804
+    ]
+   }
+  },
+  "mbshuli": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 580,
+   "digest": "746216351e37cee365e3d4d4e3abbb5d0e109153434d5ce811f85d5962a39d36",
+   "ops": {
+    "chooseControl": [
+     598
+    ],
+    "createCard2": [
+     626
+    ],
+    "gain": [
+     632
+    ]
+   }
+  },
+  "mbshuxing": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 7999,
+   "digest": "8f645e420d878ca4b49024f8e6369bee370aced84cf60140179811f3484dbb47",
+   "ops": {
+    "excluded": [
+     8041
+    ],
+    "chooseButton": [
+     8050
+    ]
+   }
+  },
+  "mbsidi": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 23654,
+   "digest": "dc867932e4118633fef08b496ec9c2dc01f461a45f879587b3868b9fe98085d0",
+   "ops": {
+    "chooseControl": [
+     23778
+    ],
+    "cancel": [
+     23791
+    ],
+    "damage": [
+     23795
+    ]
+   }
+  },
+  "mbtanfeng": {
+   "path": "apps/core/character/bingshi/skill.js",
+   "line": 6505,
+   "digest": "c755da2262a6698fd09eb7eb71a74f95a581219bf49019fadbcf6b91fce12240",
+   "ops": {
+    "chooseButton": [
+     6509
+    ],
+    "damage": [
+     6572
+    ]
+   }
+  },
+  "mbtongwei": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 3257,
+   "digest": "83247f3ba27f5225bf695d2e471b0b5b304beaa714b59e4adb6b5aca7abe926d",
+   "ops": {
+    "recast": [
+     3278
+    ],
+    "chooseControl": [
+     3308
+    ],
+    "chooseButton": [
+     3332
+    ],
+    "gain": [
+     3366
+    ]
+   }
+  },
+  "mbweisi": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 10362,
+   "digest": "752171c120d0c337f61ad61261013eb0ed66cee000f9eb47938221dee26707c7",
+   "ops": {
+    "gain": [
+     10398
+    ],
+    "useCard": [
+     10423
+    ]
+   }
+  },
+  "mbweizhan": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 4729,
+   "digest": "f58e052051312b09f5bfc0f7d294f9cf3cf6e4be83dcc30120bf3130756baaf2",
+   "ops": {}
+  },
+  "mbweizhuang": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 7091,
+   "digest": "84896c69c3859a34fbdc145a63caaeee02a6adeed0d4d5735f60ebc80afac65e",
+   "ops": {
+    "chooseButton": [
+     7208
+    ],
+    "chooseControl": [
+     7597
+    ],
+    "addCount": [
+     7610
+    ],
+    "showCards": [
+     7618
+    ],
+    "gain": [
+     7636
+    ]
+   }
+  },
+  "mbwumou": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 796,
+   "digest": "bc5bae89f25b12a330fbefa5971bfc9336961952a4b05da59037295567cf156c",
+   "ops": {}
+  },
+  "mbwuqian": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 863,
+   "digest": "eb1d36ba69591584d817fa6ee7a4824883c0ca28fffdfe46c43e52a879cb93f6",
+   "ops": {
+    "gain": [
+     936
+    ]
+   }
+  },
+  "mbxianshuai": {
+   "path": "apps/core/character/bingshi/skill.js",
+   "line": 4427,
+   "digest": "24dce6f23656da40e9edd39d57f158cebcded62635d6a08d54f87c3cdf7599c2",
+   "ops": {
+    "addCount": [
+     4458
+    ]
+   }
+  },
+  "mbxiezheng": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 10174,
+   "digest": "f6abc1c9cd10e2f99780b6fde5ef389cabc26fc9e0d21dc18b6f3b036f48b2f7",
+   "ops": {
+    "chooseUseTarget": [
+     10221
+    ]
+   }
+  },
+  "mbxinghun": {
+   "path": "apps/core/character/shiji/skill.js",
+   "line": 2853,
+   "digest": "28328907d8404544d7f3a3872e61a7691a27c33fe12f4f64f49099e71cf8c651",
+   "ops": {
+    "loseAsync": [
+     2891
+    ],
+    "gain": [
+     2911
+    ],
+    "chooseButton": [
+     2948
+    ],
+    "showCards": [
+     2959
+    ],
+    "useCard": [
+     2976
+    ]
+   }
+  },
+  "mbxishang": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 6967,
+   "digest": "ae81c7a7ba2848e2d086cc34ed76982338d6e4facde74a88e77bccaca04db109",
+   "ops": {
+    "chooseButton": [
+     7020
+    ],
+    "changeSkin": [
+     7022
+    ],
+    "addSkills": [
+     7029
+    ]
+   }
+  },
+  "mbxuehen": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 9730,
+   "digest": "a9d57f4b90f8f65e64ce859645eb63676f2708fadbedd1b4f2594acd9d5cf5e3",
+   "ops": {
+    "showCards": [
+     9757
+    ],
+    "addCount": [
+     9826
+    ]
+   }
+  },
+  "mbxunjie": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 12937,
+   "digest": "2f78233758a7278ecf3fb1dedd30f2e90429b04e4edd9752f4529620667b76a0",
+   "ops": {
+    "judge": [
+     12951
+    ]
+   }
+  },
+  "mbyilv": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 4783,
+   "digest": "fd547cc10e5c45a25af066a265605645f1f4d632ba48fc9ff32946b7c37a554f",
+   "ops": {
+    "gain": [
+     4815
+    ]
+   }
+  },
+  "mbyixing": {
+   "path": "apps/core/character/collab/skill.js",
+   "line": 3936,
+   "digest": "117fafb3f2c3e41b16845816a2e27cdf8fd933ebfdeefa03207039e8e65198fe",
+   "ops": {}
+  },
+  "mbyousijing": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 540,
+   "digest": "0a906c694953d94013623f59c9bcd7bb97812566ef71507d921a21e8bb59bf41",
+   "ops": {
+    "gain": [
+     576
+    ]
+   }
+  },
+  "mbzengou": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 10860,
+   "digest": "dab4d8c28977f89aba8c1e2141169ed771e409512785ae4dd372b5c581e23a60",
+   "ops": {
+    "chooseControl": [
+     10902,
+     11013
+    ],
+    "chooseButton": [
+     10953
+    ],
+    "chooseUseTarget": [
+     10960
+    ],
+    "loseAsync": [
+     10965,
+     10993
+    ],
+    "gain": [
+     11004
+    ]
+   }
+  },
+  "mbzhengbi": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 2300,
+   "digest": "54e7e91f964cc86a13975516dba12a544a97ba5754bce70538ed681812c5cffd",
+   "ops": {
+    "chooseControl": [
+     2335
+    ]
+   }
+  },
+  "mbzhixi": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 16911,
+   "digest": "2c1eab3ef3d0b0c76c4ca4831d1eea32cdd397c459d7c5cb608cf76b46ec0938",
+   "ops": {}
+  },
+  "mbzhuguo": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 10052,
+   "digest": "a513dcf9efc2649db9405b81f6af7a12279b255d862fc4862279c2407c721f0d",
+   "ops": {
+    "addCount": [
+     10079
+    ],
+    "chooseToUse": [
+     10079
+    ]
+   }
+  },
+  "mbzuici": {
+   "path": "apps/core/character/shiji/skill.js",
+   "line": 187,
+   "digest": "57bee4da281972e0c26ee50b52c784a3ae81852d6481a8dc8083adb93fd20146",
+   "ops": {
+    "gain": [
+     226
+    ]
+   }
+  },
+  "meibu": {
+   "path": "apps/core/character/sp/skill.js",
+   "line": 40609,
+   "digest": "a8d55beee129b2e3634d8e0f1373533d1ac06eddb87dd6a0e92d86848ee69752",
+   "ops": {}
+  },
+  "mengjin": {
+   "path": "apps/core/character/shenhua/skill.js",
+   "line": 7407,
+   "digest": "bda88a3a28bcba8fd69a19b72232ed2fff67696e3515252bc22bc6b0abbf8c9d",
+   "ops": {}
+  },
+  "mffengshi": {
+   "path": "apps/core/character/sp2/skill.js",
+   "line": 16850,
+   "digest": "33ae2acb370a8364c00aa1b4f1b8e24a1445bfff35123a7cd7a40107328583d5",
+   "ops": {}
+  },
+  "mieji": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 9877,
+   "digest": "0aa19e02ba99e1e612f11d76cafe45d1357bfb3c0983df441ff1814fd6a46ddf",
+   "ops": {}
+  },
+  "mingfa": {
+   "path": "apps/core/character/shiji/skill.js",
+   "line": 7030,
+   "digest": "330e5d7c33074b1df4ea4f3536c391969b06f40d2dbf434a4582c160bbd6a241",
+   "ops": {
+    "chooseToCompare": [
+     7067
+    ],
+    "gain": [
+     7087
+    ],
+    "showCards": [
+     7129
+    ]
+   }
+  },
+  "mjfubi": {
+   "path": "apps/core/character/shiji/skill.js",
+   "line": 8577,
+   "digest": "6b339af686f2aa5b432494c321667c71b9f358bf781a9a249a6541fc7c20f2bb",
+   "ops": {
+    "chooseControl": [
+     8635
+    ]
+   }
+  },
+  "mjshengxi": {
+   "path": "apps/core/character/shiji/skill.js",
+   "line": 8287,
+   "digest": "959ac4387e8323aac957f8021abc42f2778814a0e57ae122e98bd1dc1116f278",
+   "ops": {
+    "chooseButton": [
+     8297
+    ],
+    "gain": [
+     8325,
+     8348,
+     8353
+    ],
+    "createCard2": [
+     8348
+    ]
+   }
+  },
+  "mjweipo": {
+   "path": "apps/core/character/shiji/skill.js",
+   "line": 7974,
+   "digest": "1ce19d20857bd963e56d0b33316d1fcec9818ea08ddeea52ebfe0b5b5f3f47ca",
+   "ops": {
+    "chooseButton": [
+     7990
+    ]
+   }
+  },
+  "mjzuici": {
+   "path": "apps/core/character/shiji/skill.js",
+   "line": 8530,
+   "digest": "6ea39fe812e165c5a91759d6e1ecb572563bc925fee0226c0b01ec500e77f115",
+   "ops": {
+    "chooseButton": [
+     8557
+    ],
+    "gain": [
+     8566
+    ]
+   }
+  },
+  "mutao": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 17059,
+   "digest": "7aa9ab3fa372fd2f7aa3a1abac45e62dddbfc4ad35dc60506a49d57b886aa392",
+   "ops": {
+    "damage": [
+     17083
+    ]
+   }
+  },
+  "natufu": {
+   "path": "apps/core/character/collab/skill.js",
+   "line": 1907,
+   "digest": "3fce4393395aaa7f83ef33358662ce717b97c4d3343f9b377e062f7224bbf730",
+   "ops": {
+    "damage": [
+     2005
+    ]
+   }
+  },
+  "natuheng": {
+   "path": "apps/core/character/collab/skill.js",
+   "line": 1704,
+   "digest": "28b6d87d0743de68fa791da0f2e7986ad76db9527e8dd804c9ef59a854c01bcc",
+   "ops": {
+    "addCount": [
+     1783
+    ]
+   }
+  },
+  "natuxing": {
+   "path": "apps/core/character/collab/skill.js",
+   "line": 1816,
+   "digest": "3d7884fc1f8e413702cc4f3c41cc95977e9d53df0ffdb019839401e2eca113d6",
+   "ops": {
+    "directHit": [
+     1842
+    ],
+    "gain": [
+     1853
+    ]
+   }
+  },
+  "natuyi": {
+   "path": "apps/core/character/collab/skill.js",
+   "line": 2011,
+   "digest": "93e0e7b8b05c4f3863b27a47df45750b9487529fbb19a22f051d6f8c8315e0ff",
+   "ops": {
+    "chooseControl": [
+     2074
+    ],
+    "chooseButton": [
+     2096
+    ],
+    "chooseUseTarget": [
+     2111
+    ],
+    "loseAsync": [
+     2207
+    ]
+   }
+  },
+  "new_reyiji": {
+   "path": "apps/core/character/refresh/skill.js",
+   "line": 14319,
+   "digest": "6a6544a8bf33c59be204b64121801b414b0e611896e0ef715df160e7c3222a17",
+   "ops": {
+    "loseAsync": [
+     14416
+    ]
+   }
+  },
+  "new_spxianchou": {
+   "path": "apps/core/character/sb/skill.js",
+   "line": 11391,
+   "digest": "79738d815402d562cae233ca94c9be427a07b4b794d39a99c6a484eb8d9e6949",
+   "ops": {
+    "useCard": [
+     11435
+    ],
+    "addCount": [
+     11435
+    ]
+   }
+  },
+  "new_wuhun": {
+   "path": "apps/core/character/extra/skill.js",
+   "line": 920,
+   "digest": "5b7e03e7d9b2355646484d688d8ad99a2a744adc4937221087704991590c51a6",
+   "ops": {
+    "judge": [
+     1022
+    ],
+    "die": [
+     1027
+    ]
+   }
+  },
+  "niaoxiang": {
+   "path": "apps/core/mode/guozhan/src/skill/character/zhen.js",
+   "line": 331,
+   "digest": "27aa3295da1febd55ae01e456d7c5f48553855695d10258614ebad76d3edc0fd",
+   "ops": {}
+  },
+  "nuzhan": {
+   "path": "apps/core/character/sp/skill.js",
+   "line": 40963,
+   "digest": "49acf10a6cb46026c112058f921c83c296d9983b91222ea029aac14e07ed3b78",
+   "ops": {
+    "addCount": [
+     40973
+    ]
+   }
+  },
+  "nzry_cuike": {
+   "path": "apps/core/character/extra/skill.js",
+   "line": 3432,
+   "digest": "9af3913fb2d5963697580c6d5925ede5caa9d46ee65b3f6a0363f7c4035ff685",
+   "ops": {
+    "damage": [
+     3453,
+     3469
+    ],
+    "link": [
+     3455
+    ]
+   }
+  },
+  "nzry_jieying": {
+   "path": "apps/core/character/extra/skill.js",
+   "line": 3318,
+   "digest": "ddab42a16a12adef1d968f1771f65e8a0b316a1712bfcaf35acfe6daf3121eaa",
+   "ops": {
+    "link": [
+     3333,
+     3367
+    ],
+    "cancel": [
+     3335
+    ]
+   }
+  },
+  "nzry_longnu": {
+   "path": "apps/core/character/extra/skill.js",
+   "line": 3199,
+   "digest": "b9ef8d4dff3a5bbbbdc3ff695ea3985a94a3218ad8ea28a09287466255719063",
+   "ops": {
+    "addCount": [
+     3295
+    ]
+   }
+  },
+  "nzry_shenshi": {
+   "path": "apps/core/character/shenhua/skill.js",
+   "line": 3074,
+   "digest": "cc3850980c14ca85e5d125d1fbd081ac204cf3e4b38ffdfb0ffe2af937a3843f",
+   "ops": {
+    "damage": [
+     3133
+    ]
+   }
+  },
+  "ol_shenfen": {
+   "path": "apps/core/character/extra/skill.js",
+   "line": 1153,
+   "digest": "16f0c7c83644b607fe594ee6841c305c0124db4fb8b4cb00e70c4ddbc0e21664",
+   "ops": {
+    "damage": [
+     1167
+    ],
+    "turnOver": [
+     1182
+    ]
+   }
+  },
+  "ol_wuqian": {
+   "path": "apps/core/character/extra/skill.js",
+   "line": 1198,
+   "digest": "6c88cc346d8eba81fdcde7eaf9b7a8466187c5579321188049c69975f9daa38a",
+   "ops": {}
+  },
+  "old_fuhun": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 749,
+   "digest": "b7c7cde01e62915b0c9c8f11a9ab698efaa494d43c7c2d010818c1703d731944",
+   "ops": {
+    "showCards": [
+     759
+    ],
+    "gain": [
+     761
+    ]
+   }
+  },
+  "old_guhuo": {
+   "path": "apps/core/character/old/skill.js",
+   "line": 1629,
+   "digest": "21b59c4b14b9aa999c51aa19e845b2f795d5e5ddda09b3f4172abd68b95a862a",
+   "ops": {
+    "chooseButton": [
+     1860
+    ],
+    "cancel": [
+     1918,
+     1929
+    ]
+   }
+  },
+  "oldchengxiang": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 14305,
+   "digest": "de5c0ed916d4274d308f9b70f5d31190ee6a6a3310f46bf21f0af77f00150357",
+   "ops": {}
+  },
+  "oldhuisheng": {
+   "path": "apps/core/character/old/skill.js",
+   "line": 1310,
+   "digest": "482c1304f709ae0326315734af4813235f3cf5a84bb233fd3723999d6bdbbd18",
+   "ops": {
+    "chooseButton": [
+     1396
+    ],
+    "gain": [
+     1412
+    ],
+    "cancel": [
+     1418
+    ]
+   }
+  },
+  "oldmiji": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 647,
+   "digest": "a02af28567e9e1e4bb818abaa767f6790929e321919f4fe8e6d5f20c5fb741da",
+   "ops": {
+    "judge": [
+     655
+    ],
+    "gain": [
+     684
+    ]
+   }
+  },
+  "oldniepan": {
+   "path": "apps/core/character/shenhua/skill.js",
+   "line": 6643,
+   "digest": "08890b2a7560235a1e9c44654569bfbffe74c611bef978989748c99d4b5c0650",
+   "ops": {
+    "link": [
+     6663
+    ],
+    "turnOver": [
+     6664
+    ]
+   }
+  },
+  "oldqiuyuan": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 11850,
+   "digest": "a9ce0004e4425b9bb262be50649aef22346d01bb8a71d93cdd75e51ef35e2810",
+   "ops": {}
+  },
+  "oldrenxin": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 14527,
+   "digest": "d44103f34eeb2e09fd7c649db70d3b324c28ba26858d10264524794af5de9ab3",
+   "ops": {
+    "turnOver": [
+     14544
+    ]
+   }
+  },
+  "oldzhenlie": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 616,
+   "digest": "316c6aaffd7b034565388fe90055f6603a5d8264ac46e81ade315ede7087ef9e",
+   "ops": {
+    "judge": [
+     622
+    ]
+   }
+  },
+  "oljieming": {
+   "path": "apps/core/character/refresh/skill.js",
+   "line": 3009,
+   "digest": "241f6658b93d330ccfa22639b05affdf9b4f1830f0887b4acc032e43113e7a70",
+   "ops": {}
+  },
+  "ollianhuan": {
+   "path": "apps/core/character/refresh/skill.js",
+   "line": 5,
+   "digest": "888f330877a7daf9371b9e189fc10ec18fa0ed5e44bd1e00f6316f1fe92bec1d",
+   "ops": {}
+  },
+  "ollingren": {
+   "path": "apps/core/character/sp/skill.js",
+   "line": 4813,
+   "digest": "2fac030964d8a8b409afea4cfcccf0d069049922a1419c9b98a12ad528e80926",
+   "ops": {
+    "chooseButton": [
+     4844
+    ],
+    "addCount": [
+     4921
+    ]
+   }
+  },
+  "olqieting": {
+   "path": "apps/core/character/onlyOL/skill.js",
+   "line": 13644,
+   "digest": "e17e9fd8cfa7a6e9be7de76feddfbd46e12ec611f47cf410200b2139ffa63816",
+   "ops": {
+    "chooseButton": [
+     13665
+    ]
+   }
+  },
+  "olxianzhen": {
+   "path": "apps/core/character/onlyOL/skill.js",
+   "line": 15004,
+   "digest": "b612e6176720deafe0e822e556cc6d9f977ee3a800088924687b7cfb0fd8bc78",
+   "ops": {
+    "chooseToCompare": [
+     15009
+    ]
+   }
+  },
+  "olzhiba": {
+   "path": "apps/core/character/refresh/skill.js",
+   "line": 12383,
+   "digest": "527d30ae0af8b4ea5199f639f279d6a7f7cef0df55d6e3b42276c1a4899b9d8c",
+   "ops": {}
+  },
+  "pojun": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 14259,
+   "digest": "05459c078cd36d8d94120462e6c150c3a9da0098e64f15d41b78c7fc97bccee1",
+   "ops": {
+    "turnOver": [
+     14280
+    ]
+   }
+  },
+  "polu": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 33236,
+   "digest": "5123a33c698dd957a612a41525827d9a7339822905d488725ef2900096fe2736",
+   "ops": {
+    "createCard2": [
+     33249
+    ],
+    "gain": [
+     33255,
+     33275
+    ],
+    "chooseUseTarget": [
+     33257,
+     33277
+    ]
+   }
+  },
+  "pot_liezhi": {
+   "path": "apps/core/character/bingshi/skill.js",
+   "line": 3089,
+   "digest": "3c4bdd8b0f64c1bd68bd6cb31082cd1dd5580ca1bec17b986206d96874259f93",
+   "ops": {
+    "addCount": [
+     3146
+    ]
+   }
+  },
+  "potbihan": {
+   "path": "apps/core/character/bingshi/skill.js",
+   "line": 1131,
+   "digest": "f4aa68ca78a7364dcb28fad8b87b4683c984a81a2ebe2b75de52ee6829c215b7",
+   "ops": {}
+  },
+  "potceduan": {
+   "path": "apps/core/character/bingshi/skill.js",
+   "line": 3273,
+   "digest": "053ca62b083676527c4e44c2be8249b56b82c419650209d4d249240a7ff92cd1",
+   "ops": {
+    "showCards": [
+     3294
+    ],
+    "useCard": [
+     3318
+    ]
+   }
+  },
+  "potchiyun": {
+   "path": "apps/core/character/bingshi/skill.js",
+   "line": 598,
+   "digest": "994264a207d8f39f921ec0156175a40d047f24a6f51851af37fac75cf25752ca",
+   "ops": {
+    "chooseControl": [
+     681
+    ],
+    "showCards": [
+     697
+    ],
+    "damage": [
+     701
+    ],
+    "link": [
+     705
+    ]
+   }
+  },
+  "potdaozhuan": {
+   "path": "apps/core/character/bingshi/skill.js",
+   "line": 7019,
+   "digest": "a477b14410964f1e6da443ff9f2551d70dfff07df17677a22ad416224da6f0e0",
+   "ops": {
+    "chooseButton": [
+     7113
+    ]
+   }
+  },
+  "potfentao": {
+   "path": "apps/core/character/bingshi/skill.js",
+   "line": 961,
+   "digest": "af49498740384b1ad6508f723470e0bae0a61f4fcf47d14904792769b0b5758a",
+   "ops": {
+    "link": [
+     1047
+    ]
+   }
+  },
+  "potfuji": {
+   "path": "apps/core/character/bingshi/skill.js",
+   "line": 7228,
+   "digest": "e1cb3bf8c9a7b9cb3f24386ca49ccb92510db1ea469d61b0c59bbfec98d9c6c0",
+   "ops": {
+    "showCards": [
+     7265
+    ],
+    "loseAsync": [
+     7267
+    ],
+    "changeSkin": [
+     7282,
+     7293,
+     7445,
+     7484
+    ],
+    "gain": [
+     7410,
+     7433,
+     7475
+    ]
+   }
+  },
+  "pothaoshi": {
+   "path": "apps/core/character/bingshi/skill.js",
+   "line": 4064,
+   "digest": "7c045b6b33762a377e24da89bbc058393faf0ef9f5628f0ac7ee9ba98215b964",
+   "ops": {}
+  },
+  "potheyun": {
+   "path": "apps/core/character/bingshi/skill.js",
+   "line": 381,
+   "digest": "e7d81412a37c0bed4d73d556ad592fae6d715a037eb72a3bd861f851f1bc83ee",
+   "ops": {
+    "chooseButton": [
+     418
+    ]
+   }
+  },
+  "pothuanshi": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 1571,
+   "digest": "839be0344caf1d3e29a2eeb8630fc86e4629f63b688f8cd12eefa40429096354",
+   "ops": {
+    "recast": [
+     1602
+    ],
+    "changeSkin": [
+     1629
+    ],
+    "addSkills": [
+     1642
+    ]
+   }
+  },
+  "pothuilv": {
+   "path": "apps/core/character/bingshi/skill.js",
+   "line": 1598,
+   "digest": "06fb5659cd1ff45c787974a1e34f4a6695a5f21972781301407dc83b74187972",
+   "ops": {
+    "chooseControl": [
+     1610
+    ],
+    "gain": [
+     1654,
+     1718
+    ],
+    "showCards": [
+     1659
+    ],
+    "damage": [
+     1692,
+     1695
+    ]
+   }
+  },
+  "potjianzhuan": {
+   "path": "apps/core/character/bingshi/skill.js",
+   "line": 2039,
+   "digest": "c9f1883c1e49818a1dcbe0c92f1c1f0cb4762ad18f64200be7aa15d9071383c5",
+   "ops": {
+    "chooseControl": [
+     2100,
+     2116
+    ],
+    "changeSkills": [
+     2111
+    ]
+   }
+  },
+  "potjiejie": {
+   "path": "apps/core/character/bingshi/skill.js",
+   "line": 3707,
+   "digest": "f5aab00a751b345762d7a30117003271ce3981ac74b805b33732f731b8bc268c",
+   "ops": {
+    "chooseButton": [
+     3769
+    ],
+    "gain": [
+     3834
+    ]
+   }
+  },
+  "potjiezhu": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 1486,
+   "digest": "9f51617977e3a33447d430c0884100589a3d17fa2fd4508c082a170ea2323d24",
+   "ops": {}
+  },
+  "potjixi": {
+   "path": "apps/core/character/bingshi/skill.js",
+   "line": 2798,
+   "digest": "f0b85beb28b8c5c310a06c4e49fca52f4332c47aa98094640209b580152f2c5f",
+   "ops": {
+    "chooseUseTarget": [
+     2829
+    ]
+   }
+  },
+  "potlibing": {
+   "path": "apps/core/character/bingshi/skill.js",
+   "line": 1180,
+   "digest": "c488b48a1d539e246791c3f8591153007bd7c341981b901654125abf4be3775b",
+   "ops": {}
+  },
+  "potlulian": {
+   "path": "apps/core/character/bingshi/skill.js",
+   "line": 2606,
+   "digest": "d0d0d11f2b59810e12510440f6bf2342714038fe277907699a88fdbb910c0f6e",
+   "ops": {
+    "link": [
+     2633
+    ],
+    "damage": [
+     2664
+    ]
+   }
+  },
+  "potnigu": {
+   "path": "apps/core/character/bingshi/skill.js",
+   "line": 2511,
+   "digest": "44917062f503e590f179786177c96c0f7630a643e990b19be1ca823e0e3da98c",
+   "ops": {}
+  },
+  "potpoxi": {
+   "path": "apps/core/character/bingshi/skill.js",
+   "line": 1272,
+   "digest": "e5fef3f6f779430cf64d496b2d334bdec76c7fabb9fc134794ab6d442b00274d",
+   "ops": {
+    "chooseUseTarget": [
+     1295
+    ],
+    "addCount": [
+     1299
+    ],
+    "directHit": [
+     1305
+    ]
+   }
+  },
+  "potqingshi": {
+   "path": "apps/core/character/bingshi/skill.js",
+   "line": 3892,
+   "digest": "3d6894561538232a79ffefd41d9e2446afe432f1bd34a8bd5725830a627bfc89",
+   "ops": {}
+  },
+  "potqizhou": {
+   "path": "apps/core/character/bingshi/skill.js",
+   "line": 307,
+   "digest": "d25225d0c645bf16c4f7614c97c92c0ef525ac789c2c7921f75c01471105b2e0",
+   "ops": {}
+  },
+  "potshequan": {
+   "path": "apps/core/character/bingshi/skill.js",
+   "line": 1964,
+   "digest": "3f14aaf84263efab9801bd32b1c11aa42739e3fd451b408299971a2d1e473912",
+   "ops": {}
+  },
+  "potshishi": {
+   "path": "apps/core/character/bingshi/skill.js",
+   "line": 1779,
+   "digest": "ae56d198d62a6bad176b4c2c4422c803c5a40a1c844882b615b5e853c9f2c896",
+   "ops": {
+    "directHit": [
+     1818
+    ]
+   }
+  },
+  "potwuyi": {
+   "path": "apps/core/character/bingshi/skill.js",
+   "line": 7,
+   "digest": "de4dc1ad86eadbfda298916048b99a199a7b716aacda65ff4000c576cd65c61c",
+   "ops": {}
+  },
+  "potxiongzi": {
+   "path": "apps/core/character/bingshi/skill.js",
+   "line": 1057,
+   "digest": "bea9875f88f7b0153e86887432c53290ce856c545d8a7c7e1b5680845992f3ce",
+   "ops": {
+    "chooseControl": [
+     1073
+    ],
+    "changeSkin": [
+     1092
+    ]
+   }
+  },
+  "potyanhui": {
+   "path": "apps/core/character/bingshi/skill.js",
+   "line": 726,
+   "digest": "27e524a308485bd9a2174da0ec97cbce05162af3fcd43ab4fc1b572fafc9714e",
+   "ops": {
+    "showCards": [
+     778
+    ],
+    "damage": [
+     868
+    ]
+   }
+  },
+  "potyinhui": {
+   "path": "apps/core/character/bingshi/skill.js",
+   "line": 453,
+   "digest": "17763ba1183210921a4aa88eabce6f4fe098931d69f35793d55f840078f25a61",
+   "ops": {
+    "chooseButton": [
+     550
+    ]
+   }
+  },
+  "potyinxian": {
+   "path": "apps/core/character/bingshi/skill.js",
+   "line": 2467,
+   "digest": "f7d5f20d58350bdee28e6d8641214ac95a80ea2c571c77def2080aae4b95a54d",
+   "ops": {}
+  },
+  "potzhanlie": {
+   "path": "apps/core/character/bingshi/skill.js",
+   "line": 7642,
+   "digest": "5dc9f01017af3a941d694e9f4e576abbe3f1d0fa543c1227678f11a94684aa18",
+   "ops": {
+    "chooseUseTarget": [
+     7704
+    ],
+    "addCount": [
+     7708
+    ],
+    "chooseButton": [
+     7737
+    ]
+   }
+  },
+  "potzhuangshi": {
+   "path": "apps/core/character/bingshi/skill.js",
+   "line": 4604,
+   "digest": "3f4de01c10b8eb3b8dd87b1e9d033774b0b24a704452d0a1c65bcb54aaa458a3",
+   "ops": {
+    "addCount": [
+     4700
+    ],
+    "directHit": [
+     4740
+    ]
+   }
+  },
+  "qiangwu": {
+   "path": "apps/core/character/sp/skill.js",
+   "line": 43716,
+   "digest": "cd3ee54ae8d83fc48ff1df7bae8ef3cd2c0d2579c4eb156c91d327daf54bd54c",
+   "ops": {
+    "judge": [
+     43721
+    ]
+   }
+  },
+  "qiaoshui": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 10614,
+   "digest": "c93abd714e198bff930f06d0bbc0b782864b1e3e4dab43c8bbf80d2e1c82e166",
+   "ops": {
+    "chooseToCompare": [
+     10643
+    ]
+   }
+  },
+  "qiaosi": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 30171,
+   "digest": "51d17e47cb618822103c6e4e5ebf42329435c4bbfbcd23e5552ab79b374f7003",
+   "ops": {
+    "showCards": [
+     30389
+    ],
+    "gain": [
+     30390
+    ],
+    "chooseControl": [
+     30397
+    ]
+   }
+  },
+  "qingyin": {
+   "path": "apps/core/mode/guozhan/src/skill/character/rest.js",
+   "line": 9511,
+   "digest": "5e97dad362c7351f7d3dad524f7d6567ed2b2a9d4430f38f5db0948cbf5badf0",
+   "ops": {}
+  },
+  "qiongshe": {
+   "path": "apps/core/character/collab/skill.js",
+   "line": 1399,
+   "digest": "5e4105601bba1950c6efcea43fdb2416c9d57d6f6d20d58637a9ffe616c8ccae",
+   "ops": {
+    "showCards": [
+     1427
+    ],
+    "gain": [
+     1430
+    ]
+   }
+  },
+  "qiuyuan": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 11880,
+   "digest": "c77962014d9c0faa84900f87595658b36502fc2961b13bcfa77e728a305e7c51",
+   "ops": {}
+  },
+  "quanjin": {
+   "path": "apps/core/mode/guozhan/src/skill/character/rest.js",
+   "line": 10701,
+   "digest": "751527cfb5da4dc5f652854c36cc37e5e0a866b63388afc364390c8f084a6938",
+   "ops": {
+    "chooseJunlingFor": [
+     10738
+    ]
+   }
+  },
+  "rebeige": {
+   "path": "apps/core/character/refresh/skill.js",
+   "line": 17587,
+   "digest": "7e754d154cd66be8bdb47e832e673d6ba9f13fa4faafdac7a3b4bc631fe7af0e",
+   "ops": {
+    "judge": [
+     17618
+    ],
+    "turnOver": [
+     17635
+    ]
+   }
+  },
+  "rechuhai": {
+   "path": "apps/core/character/shiji/skill.js",
+   "line": 5714,
+   "digest": "fabbd0df70d46349dc3f005a3f0654c3e5c5cd93ab5a3683ee34f837f0b49ab3",
+   "ops": {
+    "changeSkills": [
+     5754
+    ]
+   }
+  },
+  "refanjian": {
+   "path": "apps/core/character/refresh/skill.js",
+   "line": 16114,
+   "digest": "8c6c721e189b4650134b707a692fc75dd35d46111fb3a741b03153e1478e7d69",
+   "ops": {
+    "chooseControl": [
+     16143
+    ]
+   }
+  },
+  "refuli": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 27502,
+   "digest": "421737120419283511fa0e2197634edf2d39c9a3b39b1d783556cd1dfd565bf1",
+   "ops": {
+    "turnOver": [
+     27522
+    ]
+   }
+  },
+  "refuyin": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 152,
+   "digest": "cca0637d3da3dd571aba7c52c5a6d627427f7475dc2719e83728dfbf8fac1b33",
+   "ops": {
+    "excluded": [
+     167
+    ]
+   }
+  },
+  "reguanxing": {
+   "path": "apps/core/character/refresh/skill.js",
+   "line": 15062,
+   "digest": "b0632ab4df46916841b9da0dec966cfb73303080a646a93f61f55db8cd4f0ec7",
+   "ops": {
+    "chooseToGuanxing": [
+     15075
+    ]
+   }
+  },
+  "reguicai": {
+   "path": "apps/core/character/refresh/skill.js",
+   "line": 15759,
+   "digest": "850f4392f7263691a94a0427336fa6e15ce1c55c001c8c5b60ef79eb62200a03",
+   "ops": {
+    "judge": [
+     15783,
+     15783
+    ],
+    "respond": [
+     15806
+    ]
+   }
+  },
+  "rehuashen": {
+   "path": "apps/core/character/refresh/skill.js",
+   "line": 12571,
+   "digest": "386e034cd116ec17f3ece9d4db012eee29b91fdd3253df130774e0f816f9eb41",
+   "ops": {
+    "chooseControl": [
+     12593,
+     12750
+    ],
+    "chooseButton": [
+     12705
+    ],
+    "createCard": [
+     12882
+    ]
+   }
+  },
+  "rejianchu": {
+   "path": "apps/core/character/refresh/skill.js",
+   "line": 10264,
+   "digest": "713c405112ef599896593b1a45cda4474b7b0711d07b08c4630de33e8a2ec665",
+   "ops": {
+    "directHit": [
+     10294
+    ],
+    "gain": [
+     10305
+    ]
+   }
+  },
+  "rejiushi": {
+   "path": "apps/core/character/refresh/skill.js",
+   "line": 11209,
+   "digest": "716ce07b035776dcc5656a89c0ea8c30fdde8bc5871bcc9fd26e035a0c28acb5",
+   "ops": {
+    "gain": [
+     11225
+    ]
+   }
+  },
+  "rekongsheng": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 1844,
+   "digest": "993613e9b2f51d0a049c9ace12e73a473d7e54dff1ad3194e10c3a046111ea4d",
+   "ops": {
+    "chooseButton": [
+     1944
+    ],
+    "chooseUseTarget": [
+     1958
+    ],
+    "addCount": [
+     1958
+    ],
+    "gain": [
+     1961,
+     1978
+    ]
+   }
+  },
+  "relianji": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 30988,
+   "digest": "a2b9933263f5a7763069f8c1e8984a8ad03dee75c8424f3239207ad09913af9f",
+   "ops": {
+    "chooseUseTarget": [
+     31014
+    ],
+    "useCard": [
+     31030
+    ]
+   }
+  },
+  "relihuo": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 28570,
+   "digest": "0b1374acc27c76d095cc284ed94e333ff8f74690c5854a5f799ca943d942120c",
+   "ops": {}
+  },
+  "relonghun": {
+   "path": "apps/core/character/extra/skill.js",
+   "line": 2794,
+   "digest": "d75a6404f722652599c0614286e9b94b78c9662b49d05aa8e63aea28d10b14bd",
+   "ops": {}
+  },
+  "renxin": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 14549,
+   "digest": "2057d5f15377644211239f1299301fcdfc2ad83993dc39d942ebfa239644a836",
+   "ops": {
+    "turnOver": [
+     14581
+    ],
+    "cancel": [
+     14582
+    ]
+   }
+  },
+  "reqimou": {
+   "path": "apps/core/character/refresh/skill.js",
+   "line": 11413,
+   "digest": "3b5fd15a11ccd12991c6089d954566a5a3f3c2ac065bca84541b6ec75fdfe539",
+   "ops": {}
+  },
+  "reqiuyuan": {
+   "path": "apps/core/character/refresh/skill.js",
+   "line": 8534,
+   "digest": "4e70e0198eb0c4f5fbab74062106e6cbabe89b61e3c94b286f473b3a892c728f",
+   "ops": {
+    "directHit": [
+     8558
+    ]
+   }
+  },
+  "reqizhi": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 1319,
+   "digest": "b89ea85c1841ff49617f8bffff1eb46c70434759e2062d676ad85fe2a864dbe4",
+   "ops": {}
+  },
+  "requanfeng": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 26983,
+   "digest": "72c89bc52a9904f61bea0eee68e8d0e5b8dd48784dbef8dc341c08966a6dccb5",
+   "ops": {
+    "addSkills": [
+     27032
+    ]
+   }
+  },
+  "resghuishi": {
+   "path": "apps/core/character/shiji/skill.js",
+   "line": 1437,
+   "digest": "12abc46cc7ffa7f25f3bc1b066ab26fc1664fbea068a8d9a2850c223f458f87b",
+   "ops": {
+    "chooseButton": [
+     1479
+    ]
+   }
+  },
+  "reshanxi": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 29477,
+   "digest": "aa9c79793eb62c25b2fcdc75ad956795353224598ca1b936390a3ec8cb6e6db7",
+   "ops": {
+    "gain": [
+     29509
+    ],
+    "damage": [
+     29513
+    ]
+   }
+  },
+  "retongji": {
+   "path": "apps/core/character/standard/skill.js",
+   "line": 188,
+   "digest": "87eb31971c975ac65940ad0ec89b23b777eebb748c1427c7b4b39dbba26eeae8",
+   "ops": {}
+  },
+  "rewangzun": {
+   "path": "apps/core/character/standard/skill.js",
+   "line": 142,
+   "digest": "430ee0cc1c1f1707d8354be0a3f004bd7c2c55b5807f8058ddfe21cb4433eefd",
+   "ops": {}
+  },
+  "rexianzhen": {
+   "path": "apps/core/character/refresh/skill.js",
+   "line": 11804,
+   "digest": "b1bd2d67c22590fff7ab9f066089caca3a206529a19ff75a5528de730268e481",
+   "ops": {
+    "chooseToCompare": [
+     11817
+    ]
+   }
+  },
+  "reyaowu": {
+   "path": "apps/core/character/refresh/skill.js",
+   "line": 14996,
+   "digest": "aefb1741d619bfb005eaee1d57f7fa3d742a64b5d274c0300a65b0e927e13f71",
+   "ops": {}
+  },
+  "rezaiqi": {
+   "path": "apps/core/character/refresh/skill.js",
+   "line": 17932,
+   "digest": "27888ea722053a5edad1f6c84cfe350dfadd52f198e46cdc3227100fbddae559",
+   "ops": {
+    "chooseControl": [
+     17969
+    ]
+   }
+  },
+  "rezhenxing": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 27423,
+   "digest": "e3b004b77bedeafa3faca8d6c00f7720d80c9d3f2db93ca1801368ba73978e4b",
+   "ops": {
+    "chooseButton": [
+     27431
+    ],
+    "gain": [
+     27448
+    ]
+   }
+  },
+  "rezuilun": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 6,
+   "digest": "134c568a33521ba25b7d404fa07be162719faf9842aa0c30b8235de16d840b05",
+   "ops": {
+    "chooseControl": [
+     11
+    ],
+    "judge": [
+     84
+    ],
+    "gain": [
+     103
+    ],
+    "viewCards": [
+     106
+    ]
+   }
+  },
+  "roulin": {
+   "path": "apps/core/character/shenhua/skill.js",
+   "line": 6168,
+   "digest": "ae52bbf3e8604725e04b2eb80f34c076c8912d886b1db14145066db7841fdf51",
+   "ops": {}
+  },
+  "sbbenxi": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 20002,
+   "digest": "fa1a8f359b6c32b319da1dfffa27171c3c41a621cf3ceadfb78d41a9a7e7657d",
+   "ops": {}
+  },
+  "sbdengxian": {
+   "path": "apps/core/character/sb/skill.js",
+   "line": 122,
+   "digest": "4e61a4641738204d96f1f17b359c72522a8ad4c0eee01445eb6ed8fa3158af25",
+   "ops": {
+    "addCount": [
+     204
+    ],
+    "gain": [
+     234
+    ],
+    "chooseUseTarget": [
+     236
+    ]
+   }
+  },
+  "sbduojing": {
+   "path": "apps/core/character/sb/skill.js",
+   "line": 10724,
+   "digest": "9925b97321e2d4ead38c8e5d1f0120844184f00f90f37ba3659bd05811b4258a",
+   "ops": {}
+  },
+  "sbfangzhu": {
+   "path": "apps/core/character/sb/skill.js",
+   "line": 3939,
+   "digest": "aaf57d51db66b1706c9d5c44ba53796fd9d9dd92952de288f49cc596c60720d7",
+   "ops": {
+    "turnOver": [
+     4056
+    ],
+    "directHit": [
+     4190
+    ]
+   }
+  },
+  "sbfanjian": {
+   "path": "apps/core/character/sb/skill.js",
+   "line": 9685,
+   "digest": "3279bfac98c4bcfed986c1d80760b289509902a60e0b8a38b9224ffc7bd388c8",
+   "ops": {
+    "chooseControl": [
+     9729
+    ],
+    "showCards": [
+     9751
+    ],
+    "gain": [
+     9754
+    ]
+   }
+  },
+  "sbgongqi": {
+   "path": "apps/core/character/sb/skill.js",
+   "line": 2483,
+   "digest": "a56552d13644c02ede50fb22a234cc10898d656fde51d6563aee0fdb19c69045",
+   "ops": {}
+  },
+  "sbguidao": {
+   "path": "apps/core/character/sb/skill.js",
+   "line": 9287,
+   "digest": "248fe59b7a38d0fc9e34eb3d0639f40bcfee43243cd680450d68021e9dbbede2",
+   "ops": {
+    "cancel": [
+     9328
+    ]
+   }
+  },
+  "sbheyuan": {
+   "path": "apps/core/character/sb/skill.js",
+   "line": 561,
+   "digest": "ca121449711788b8558023d748df03039cb19811137551591161115d384f5dfd",
+   "ops": {}
+  },
+  "sbhuangtian": {
+   "path": "apps/core/character/sb/skill.js",
+   "line": 9343,
+   "digest": "786577751259180df4a926352a0b03dbea41b0bb8e85b5bd7590014c7de6c718",
+   "ops": {
+    "createCard2": [
+     9371
+    ]
+   }
+  },
+  "sbhuoji": {
+   "path": "apps/core/character/sb/skill.js",
+   "line": 4777,
+   "digest": "f01bd2de9f81623c6f2cbf01ec85a6cc4b89077bdc3cae65b8cd7b096ae1f17c",
+   "ops": {
+    "damage": [
+     4795,
+     4802
+    ],
+    "changeSkin": [
+     4828
+    ],
+    "changeSkills": [
+     4829
+    ]
+   }
+  },
+  "sbhuoshou": {
+   "path": "apps/core/character/sb/skill.js",
+   "line": 5764,
+   "digest": "e5676a214c8eef739efe4acea77263cb9cb8e07ea80e0daf45eef3e609bb9dda",
+   "ops": {
+    "gain": [
+     5778
+    ],
+    "cancel": [
+     5797
+    ]
+   }
+  },
+  "sbjiang": {
+   "path": "apps/core/character/sb/skill.js",
+   "line": 6068,
+   "digest": "39bf32660d1e6f3877709ac44b1a0de14a1fa551bd2a10e0993ff61111baeec0",
+   "ops": {}
+  },
+  "sbjiewei": {
+   "path": "apps/core/character/sb/skill.js",
+   "line": 9613,
+   "digest": "ded6fce835ecdb86e0971266aae3ca1b6f6b03a246925108286b1484bd6d5cab",
+   "ops": {}
+  },
+  "sbjieyin": {
+   "path": "apps/core/character/sb/skill.js",
+   "line": 10200,
+   "digest": "a301c42c0f1e0d15340830b57bef67274cc34e8b80b5de79511636cb5d7391b6",
+   "ops": {
+    "chooseControl": [
+     10222
+    ],
+    "recast": [
+     10289
+    ]
+   }
+  },
+  "sbjingce": {
+   "path": "apps/core/character/sb/skill.js",
+   "line": 1306,
+   "digest": "8d578e64e3b8ed37b0d4f6a5e467fb7e1cdf8d7369916e05e18f752a16efd032",
+   "ops": {
+    "chooseButton": [
+     1326
+    ],
+    "chooseControl": [
+     1336
+    ]
+   }
+  },
+  "sbjinjiu": {
+   "path": "apps/core/character/sb/skill.js",
+   "line": 3220,
+   "digest": "ae3b7c57863c234262d75cc978c80210eecdedc435e511a4d747745a4153116f",
+   "ops": {}
+  },
+  "sbjizhi": {
+   "path": "apps/core/character/sb/skill.js",
+   "line": 4742,
+   "digest": "d134cb924e25f6d9d370fcb01dda02055f7764aaa12be64898e61eba48f02646",
+   "ops": {}
+  },
+  "sbjushou": {
+   "path": "apps/core/character/sb/skill.js",
+   "line": 9516,
+   "digest": "94e019d9372bb9f767e30a72b9cda4fa1d5a26ffd0db5575690e680a38bdf78a",
+   "ops": {
+    "turnOver": [
+     9536,
+     9569
+    ],
+    "chooseControl": [
+     9556
+    ]
+   }
+  },
+  "sbjuxiang": {
+   "path": "apps/core/character/sb/skill.js",
+   "line": 5983,
+   "digest": "c0039d9fe38313b7518b0a7eb815753a4f73d36abde16aecd15f6e6ea49e67d9",
+   "ops": {
+    "createCard2": [
+     6026
+    ],
+    "gain": [
+     6027,
+     6062
+    ],
+    "cancel": [
+     6051
+    ]
+   }
+  },
+  "sbkanpo": {
+   "path": "apps/core/character/sb/skill.js",
+   "line": 4866,
+   "digest": "33468d505453c91c39ce5af4e2060c51487f230edd150ae7ba3c3664492c8908",
+   "ops": {
+    "chooseButton": [
+     4928
+    ]
+   }
+  },
+  "sbkongcheng": {
+   "path": "apps/core/character/sb/skill.js",
+   "line": 5241,
+   "digest": "9ca48a5afbd99664e0c3675388f0314a2b1fd567cb5d3648374bf09c0323aed8",
+   "ops": {
+    "judge": [
+     5263
+    ]
+   }
+  },
+  "sblianhuan": {
+   "path": "apps/core/character/sb/skill.js",
+   "line": 6855,
+   "digest": "0faec14f7b73a226c67b003e257225f68a283d6f527f40972431c21b5cfa2831",
+   "ops": {
+    "recast": [
+     6930
+    ]
+   }
+  },
+  "sbliyu": {
+   "path": "apps/core/character/sb/skill.js",
+   "line": 1008,
+   "digest": "bbfdf416d4bea449c88dd39f8d269bd269ee978bb3d88a503b082dc2cd9cb486",
+   "ops": {
+    "chooseControl": [
+     1048
+    ],
+    "useCard": [
+     1085
+    ],
+    "addCount": [
+     1089
+    ]
+   }
+  },
+  "sbluanwu": {
+   "path": "apps/core/character/sb/skill.js",
+   "line": 2325,
+   "digest": "b306679a60e852b4d78689e63513673ec0c103f7d62f3ef2910d93b6f5373eb1",
+   "ops": {
+    "addCount": [
+     2335
+    ],
+    "chooseToUse": [
+     2335
+    ],
+    "chooseControl": [
+     2387
+    ]
+   }
+  },
+  "sbniepan": {
+   "path": "apps/core/character/sb/skill.js",
+   "line": 7047,
+   "digest": "81bfe835009d2d47747f704e96e01d3538a5c6d2c629385237ca143156c0838d",
+   "ops": {
+    "turnOver": [
+     7064
+    ],
+    "link": [
+     7065
+    ]
+   }
+  },
+  "sbpingjian": {
+   "path": "apps/core/character/jsrg/skill.js",
+   "line": 8938,
+   "digest": "ead0ff5a4df21504d23bdc42c8c502907bd725d7cde7314e66be4996bf056e1c",
+   "ops": {
+    "chooseButton": [
+     8957
+    ]
+   }
+  },
+  "sbpique": {
+   "path": "apps/core/character/sb/skill.js",
+   "line": 6,
+   "digest": "b106490492c57d5ab3d2c44f3a0b55cb55defc79c9298e35ed71200c4e51e59f",
+   "ops": {
+    "viewCards": [
+     19
+    ]
+   }
+  },
+  "sbqiaobian": {
+   "path": "apps/core/character/sb/skill.js",
+   "line": 620,
+   "digest": "1733a0044010d9a8cf78411ae7db005bf14916703238370c5894a5fe86c71fc4",
+   "ops": {
+    "chooseButton": [
+     753
+    ]
+   }
+  },
+  "sbqiaomeng": {
+   "path": "apps/core/character/sb/skill.js",
+   "line": 2964,
+   "digest": "cd4429ff0f875fe5b2ec616c056eb890699014bb9c4974bed69bac3100c7ec70",
+   "ops": {
+    "chooseControl": [
+     2997
+    ]
+   }
+  },
+  "sbqicai": {
+   "path": "apps/core/character/sb/skill.js",
+   "line": 4523,
+   "digest": "09543229a3e58a9c40e14cdb35304fb3a3e57a7c1f8bfc6869b334dccfd4743c",
+   "ops": {}
+  },
+  "sbqixi": {
+   "path": "apps/core/character/sb/skill.js",
+   "line": 8780,
+   "digest": "547b870d5400338890340bf5e08fa875532c66b02b6e7ec4d8ba42a82c46823f",
+   "ops": {
+    "chooseControl": [
+     8814
+    ]
+   }
+  },
+  "sbquhu": {
+   "path": "apps/core/character/sb/skill.js",
+   "line": 3468,
+   "digest": "5e6c3d5af3ca1b8fba5315debe5495db828960a67d2eb66de8f0c27ee9da9af7",
+   "ops": {
+    "loseAsync": [
+     3517,
+     3552,
+     3562
+    ],
+    "gain": [
+     3549,
+     3560
+    ],
+    "damage": [
+     3558
+    ]
+   }
+  },
+  "sbrende": {
+   "path": "apps/core/character/sb/skill.js",
+   "line": 7696,
+   "digest": "bc23c4cc6e6141938b2c041a48bbd28e4060d9a5f2c41cb6a13bedec7742af81",
+   "ops": {}
+  },
+  "sbtiandu": {
+   "path": "apps/core/character/sb/skill.js",
+   "line": 1629,
+   "digest": "9e9d153f9ccd6726198b67d0baf5e77ea977f63266db2ccee5f64b084e9d4c49",
+   "ops": {
+    "chooseButton": [
+     1705
+    ],
+    "chooseUseTarget": [
+     1714
+    ],
+    "judge": [
+     1717
+    ],
+    "gain": [
+     1721
+    ],
+    "damage": [
+     1724
+    ]
+   }
+  },
+  "sbtiaoxin": {
+   "path": "apps/core/character/sb/skill.js",
+   "line": 7286,
+   "digest": "44851ad98b05e8e77a30a6ea9a6660fde93fd84bd8ac6d11c6bf7f83a9d556d1",
+   "ops": {
+    "chooseToUse": [
+     7329,
+     7354
+    ]
+   }
+  },
+  "sbtieji": {
+   "path": "apps/core/character/sb/skill.js",
+   "line": 8707,
+   "digest": "5da9524d8162df24224f511b175ae0827dc5127a546e17ba540dabbc93877316",
+   "ops": {
+    "directHit": [
+     8722
+    ]
+   }
+  },
+  "sbwansha": {
+   "path": "apps/core/character/sb/skill.js",
+   "line": 2168,
+   "digest": "a60913bb13a7d3cfb6415daf3a1bb6b1984716435a7f7af3745651dad3a2955f",
+   "ops": {
+    "chooseControl": [
+     2194
+    ],
+    "loseAsync": [
+     2284
+    ]
+   }
+  },
+  "sbweiliu": {
+   "path": "apps/core/character/sb/skill.js",
+   "line": 5325,
+   "digest": "1d101eecc24d6262a46a33c2cbd786c8c6522af95c20131b30107b6e9339f39c",
+   "ops": {
+    "chooseControl": [
+     5354
+    ],
+    "damage": [
+     5406
+    ],
+    "gain": [
+     5419
+    ]
+   }
+  },
+  "sbweimu": {
+   "path": "apps/core/character/sb/skill.js",
+   "line": 2415,
+   "digest": "ad253d3a4a4e9b3facf5b0104d0036b055d9eb2e4a13e4280d48b7c4f4fb001a",
+   "ops": {
+    "cancel": [
+     2459
+    ],
+    "gain": [
+     2469
+    ]
+   }
+  },
+  "sbwushuang": {
+   "path": "apps/core/character/sb/skill.js",
+   "line": 960,
+   "digest": "0c5d9100c83840d5d74d40d7b4be8851e0870eea4b2becd8d4ba8b8d369a7456",
+   "ops": {}
+  },
+  "sbxianzhen": {
+   "path": "apps/core/character/sb/skill.js",
+   "line": 3048,
+   "digest": "eae8fc347c30d6da2ca5c5d95f1a3c76248cde5482fd44b57bf6025cd97b7516",
+   "ops": {
+    "chooseToCompare": [
+     3112
+    ],
+    "addCount": [
+     3118
+    ],
+    "damage": [
+     3134
+    ],
+    "gain": [
+     3155
+    ]
+   }
+  },
+  "sbxingshang": {
+   "path": "apps/core/character/sb/skill.js",
+   "line": 3693,
+   "digest": "5591137dc9fdd999f95befb63849f53149283641e31b9d1a5c7c3f96bdd38628",
+   "ops": {
+    "link": [
+     3705
+    ],
+    "turnOver": [
+     3708
+    ],
+    "changeSkills": [
+     3793
+    ]
+   }
+  },
+  "sbyangwei": {
+   "path": "apps/core/character/sb/skill.js",
+   "line": 10853,
+   "digest": "57ad7b28f2c371481143bf0e9b2a57bebf5f05e3e688bfbc55163716048c57c1",
+   "ops": {}
+  },
+  "sbyiji": {
+   "path": "apps/core/character/sb/skill.js",
+   "line": 1762,
+   "digest": "1cc96068fa46e70f9ca72f175a94ae368fd7a65226f703b532e3694104065909",
+   "ops": {
+    "loseAsync": [
+     1850
+    ]
+   }
+  },
+  "sbzhangwu": {
+   "path": "apps/core/character/sb/skill.js",
+   "line": 7925,
+   "digest": "863a56491e4aca3c7c50bf097b444af58c68f4f8a453227df6f5d53472c2c098",
+   "ops": {
+    "chooseControl": [
+     7990
+    ]
+   }
+  },
+  "sbzhaxiang": {
+   "path": "apps/core/character/sb/skill.js",
+   "line": 9915,
+   "digest": "89faccc034f641d30549f598cc7fdbe53e5ddada10cd44e1a25b90fe8afdaad2",
+   "ops": {
+    "directHit": [
+     9924
+    ]
+   }
+  },
+  "sbzhejian": {
+   "path": "apps/core/character/sb/skill.js",
+   "line": 291,
+   "digest": "d0b530b755bd8fee0df900dc51e70979e04c0441f7dc3d2ad853761c3f378f40",
+   "ops": {
+    "chooseControl": [
+     372
+    ],
+    "damage": [
+     411
+    ]
+   }
+  },
+  "scfuhai": {
+   "path": "apps/core/character/shiji/skill.js",
+   "line": 451,
+   "digest": "b3c801b86500583332f6a18c1db69d91f34605e3ec93e261a85b85d55db17be5",
+   "ops": {
+    "directHit": [
+     460
+    ]
+   }
+  },
+  "scskuiji": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 18712,
+   "digest": "70c3dc219083cbb8a97afba20e52ed43b6cb9ce165cda9faba8c7a7892a0a92a",
+   "ops": {
+    "chooseButton": [
+     18725,
+     18727
+    ],
+    "loseAsync": [
+     18773
+    ]
+   }
+  },
+  "shanjia": {
+   "path": "apps/core/character/sp/skill.js",
+   "line": 38174,
+   "digest": "0de2679615346cb171e6486d3737e46eaecb7c65f0f0b01472695e1e0da1170a",
+   "ops": {
+    "chooseUseTarget": [
+     38223
+    ]
+   }
+  },
+  "shanli": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 26848,
+   "digest": "cedb6babd74aa00c6e7e683684ef4af5ce858a44de251d88b27203344007b572",
+   "ops": {
+    "chooseControl": [
+     26925
+    ],
+    "addSkills": [
+     26929
+    ],
+    "setAvatarQueue": [
+     26930
+    ]
+   }
+  },
+  "shanxi": {
+   "path": "apps/core/character/sp/skill.js",
+   "line": 37354,
+   "digest": "87b06ab4ef1e81affa24926323307c01bd6b87a9f367e459a0738f8f66503b31",
+   "ops": {}
+  },
+  "shanxie": {
+   "path": "apps/core/character/shiji/skill.js",
+   "line": 4920,
+   "digest": "30ce1fe20c67ec6c56ebe229a5fdbb67470ff4bb28306947ec9ab53e3c50a905",
+   "ops": {
+    "gain": [
+     4927,
+     4938
+    ]
+   }
+  },
+  "shenduan": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 6674,
+   "digest": "833669c14d97d0ddc5120f072ca593a44c4884930ffc050a3ebbdfdffb011ad9",
+   "ops": {
+    "useCard": [
+     6734,
+     6757
+    ]
+   }
+  },
+  "sheyan": {
+   "path": "apps/core/character/sp/skill.js",
+   "line": 37036,
+   "digest": "1615d1b6e65176bf2cd26f4b4113f59a31aedb29455487b9d6a918b50f00fe5f",
+   "ops": {
+    "excluded": [
+     37104
+    ]
+   }
+  },
+  "shibei": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 14800,
+   "digest": "cc3b683540f3abc9855836fa34dc5acf18fdad42b79a1c9ff2e128213ee4791d",
+   "ops": {}
+  },
+  "shifei": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 7470,
+   "digest": "8a9f39443434760cfd1d77e9cde4560fcfdf8eaa9023a9b27dfa4694a008e6b8",
+   "ops": {}
+  },
+  "shizhi": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 8070,
+   "digest": "b113014dcf1b575cf8f9dac23c6578c150759824692a019e1a44f784942138c9",
+   "ops": {}
+  },
+  "shoufa": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 15896,
+   "digest": "c735d47b1ac50c5cdddb7967eeff79881fbe024dbb008cf1c98a485a4861f2b2",
+   "ops": {
+    "damage": [
+     16024
+    ],
+    "gain": [
+     16030
+    ]
+   }
+  },
+  "shouye": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 31095,
+   "digest": "a6bd1f78a6b21cd0ab156194b3b412e7b9ea95604adf3aa51e0081ff3ebd3c61",
+   "ops": {
+    "excluded": [
+     31114
+    ],
+    "gain": [
+     31142
+    ]
+   }
+  },
+  "shuangren": {
+   "path": "apps/core/character/sp/skill.js",
+   "line": 36769,
+   "digest": "7e61371cc8e935bd788810a71c941beb80f65b8cba33db0f88f3a01d63260650",
+   "ops": {
+    "chooseToCompare": [
+     36810
+    ],
+    "useCard": [
+     36842,
+     36845
+    ]
+   }
+  },
+  "sidai": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 15726,
+   "digest": "21bee1ab529417df1f86952baf2e40ab057340f5e5bced542980be2b98b29dd8",
+   "ops": {
+    "directHit": [
+     15830
+    ]
+   }
+  },
+  "single.cuorui": {
+   "path": "apps/core/mode/single.js",
+   "line": 639,
+   "digest": "3ae2697288dc7ecb2d6bc34a9b7ed89943c3d0ab28e8a36ed28ecc8fbbcd8ff4",
+   "ops": {}
+  },
+  "single.huwei": {
+   "path": "apps/core/mode/single.js",
+   "line": 1921,
+   "digest": "8eebf725c60320d38538f8d2bbe7ceed669aad634f2c9585496a47f96f2d953e",
+   "ops": {
+    "chooseUseTarget": [
+     1929
+    ]
+   }
+  },
+  "single.pianyi": {
+   "path": "apps/core/mode/single.js",
+   "line": 2108,
+   "digest": "715d3f620d1334d0c2dd92ca7f6914452a55039246094b739e77a3da31e2bc43",
+   "ops": {}
+  },
+  "single.sgrenwang": {
+   "path": "apps/core/mode/single.js",
+   "line": 2019,
+   "digest": "f8180b0fda8b8e2fcf35305491e64c080138a166db1b3afc2a0a40d60a15a598",
+   "ops": {}
+  },
+  "spchijie": {
+   "path": "apps/core/character/shiji/skill.js",
+   "line": 9624,
+   "digest": "599347df70d14554337c75160c40e9e438f67bbb5ac06c92047a18e63847d76f",
+   "ops": {
+    "judge": [
+     9635
+    ],
+    "cancel": [
+     9650
+    ]
+   }
+  },
+  "spdaming": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 19579,
+   "digest": "cb42c4277a67c488900bfd7008ee56096a4b9d881ae08b6996d344e797172129",
+   "ops": {}
+  },
+  "spdaoshu": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 21663,
+   "digest": "80ad441cc7b12bb14e3f778fb5a037fecb97ee4b1bcf2945278aa0d22a183f6a",
+   "ops": {
+    "chooseUseTarget": [
+     21686
+    ],
+    "chooseControl": [
+     21699,
+     21709
+    ],
+    "directHit": [
+     21763
+    ]
+   }
+  },
+  "spfenming": {
+   "path": "apps/core/character/shiji/skill.js",
+   "line": 5681,
+   "digest": "08d6851866408a3c4367dc3d1db346be4783ffbbb9a2df0920fe478fb4a292ab",
+   "ops": {
+    "link": [
+     5695
+    ]
+   }
+  },
+  "spjungong": {
+   "path": "apps/core/character/shiji/skill.js",
+   "line": 4684,
+   "digest": "d0f62468f70453418e3232b586a183b9feb48972750ddec3000a8113b76cfec9",
+   "ops": {
+    "useCard": [
+     4719
+    ],
+    "addCount": [
+     4722
+    ]
+   }
+  },
+  "spmiaolve": {
+   "path": "apps/core/character/bingshi/skill.js",
+   "line": 7500,
+   "digest": "75a240a8540f46637c16cff1ad2daf36686a6a8ffed236d0bff0a24f59aa6fe9",
+   "ops": {
+    "chooseButton": [
+     7506
+    ],
+    "gain": [
+     7538,
+     7550
+    ],
+    "createCard2": [
+     7548
+    ]
+   }
+  },
+  "spmiewu": {
+   "path": "apps/core/character/shiji/skill.js",
+   "line": 10265,
+   "digest": "4f5f49165ebd48f8af69d147d85da26ca370337c70d68184a724d233096e66a7",
+   "ops": {}
+  },
+  "spmingxuan": {
+   "path": "apps/core/character/sb/skill.js",
+   "line": 11208,
+   "digest": "bb693777948bf1760122665d37639a22784c9820f1958ed4d14f09332d28ef00",
+   "ops": {
+    "loseAsync": [
+     11250
+    ],
+    "addCount": [
+     11265,
+     11318
+    ],
+    "chooseToUse": [
+     11265
+    ],
+    "chooseUseTarget": [
+     11318
+    ]
+   }
+  },
+  "spshangyi": {
+   "path": "apps/core/character/shiji/skill.js",
+   "line": 4034,
+   "digest": "0d14e563452ba99b0df197dae79e288e31f9c9170e5ddf0f195dcefbce3c75ee",
+   "ops": {}
+  },
+  "spshidi": {
+   "path": "apps/core/character/newjiang/skill.js",
+   "line": 7209,
+   "digest": "58fd4d7d4deaa65f8cdd0baf5f3d6c3114120c1ab296e164ca6132343c446321",
+   "ops": {
+    "directHit": [
+     7266,
+     7277
+    ]
+   }
+  },
+  "spshiji": {
+   "path": "apps/core/character/shiji/skill.js",
+   "line": 3605,
+   "digest": "050b2f67efd76f4ddd499c10476633d8e79477f3d6727fa0c7f5062a7360da55",
+   "ops": {}
+  },
+  "sptaoluan": {
+   "path": "apps/core/character/shiji/skill.js",
+   "line": 3625,
+   "digest": "258550f74c8aa6c5b68209a48308bcff94208226c5c81ece0ca6bd1d296d6d67",
+   "ops": {
+    "excluded": [
+     3639
+    ],
+    "chooseControl": [
+     3681
+    ],
+    "gain": [
+     3692
+    ],
+    "useCard": [
+     3697
+    ],
+    "addCount": [
+     3700
+    ]
+   }
+  },
+  "spwenji": {
+   "path": "apps/core/character/sp2/skill.js",
+   "line": 15272,
+   "digest": "d57c8e988dc0484225ae186b328d64d6b3f8994cf94fd0325c088dc2d703fac5",
+   "ops": {
+    "directHit": [
+     15321
+    ]
+   }
+  },
+  "spxiangzhen": {
+   "path": "apps/core/character/shiji/skill.js",
+   "line": 4537,
+   "digest": "888c0e79a24062e1d6d1b2f45b29dd2a496191cae2a500dd499d9c83bde4dd5e",
+   "ops": {
+    "cancel": [
+     4545
+    ]
+   }
+  },
+  "spxizhan": {
+   "path": "apps/core/character/shiji/skill.js",
+   "line": 4592,
+   "digest": "8126f93fa08e1a567cc7a054226569b48c393b10a68c2110f3fc8304fdb6cf6c",
+   "ops": {
+    "chooseUseTarget": [
+     4659,
+     4662
+    ],
+    "useCard": [
+     4666,
+     4671
+    ]
+   }
+  },
+  "spyajun": {
+   "path": "apps/core/character/shiji/skill.js",
+   "line": 4390,
+   "digest": "85bfeccf09ca82dbaac7dbe79e708d57517e69f4c0b273c4a49b763e52faa1e4",
+   "ops": {
+    "chooseToCompare": [
+     4441
+    ],
+    "chooseButton": [
+     4448
+    ]
+   }
+  },
+  "spyingjia": {
+   "path": "apps/core/character/bingshi/skill.js",
+   "line": 7555,
+   "digest": "ec71e970198d6d9c598d9ad3601539fa8c9dd5edcb414f083296e860085996e8",
+   "ops": {
+    "insertPhase": [
+     7568
+    ]
+   }
+  },
+  "spyinju": {
+   "path": "apps/core/character/shiji/skill.js",
+   "line": 9549,
+   "digest": "836168e7c3c6bee9c02ed53aafc12959cebe0d70fcba15f53b8bee1932284dc9",
+   "ops": {
+    "chooseToUse": [
+     9556
+    ]
+   }
+  },
+  "spzhenting": {
+   "path": "apps/core/character/shiji/skill.js",
+   "line": 4068,
+   "digest": "3d9575b402c6b96b29924c27a1e0e90fa0aa31e03f18b4e51c7a4320993136a2",
+   "ops": {
+    "chooseButton": [
+     4093
+    ]
+   }
+  },
+  "spzundi": {
+   "path": "apps/core/character/shiji/skill.js",
+   "line": 4494,
+   "digest": "5823bcf2eb40ac4bc5c702c25434b30f01b51de640170712d3d8fac7e605f756",
+   "ops": {
+    "judge": [
+     4508
+    ]
+   }
+  },
+  "sxrmkuxin": {
+   "path": "apps/core/character/sxrm/skill.js",
+   "line": 3259,
+   "digest": "d9d5de322468b7c2d5cdb5b8ef3bc9a17bea1f50166f904df93942531f1f4fb4",
+   "ops": {
+    "showCards": [
+     3339,
+     3491
+    ],
+    "gain": [
+     3490
+    ],
+    "turnOver": [
+     3497
+    ]
+   }
+  },
+  "sxrmqianliu": {
+   "path": "apps/core/character/sxrm/skill.js",
+   "line": 4272,
+   "digest": "90add03612b5e8b65d651cc18ce11bce2ee10e3554c8c6691f399bc8dbe5914e",
+   "ops": {
+    "showCards": [
+     4291
+    ],
+    "gain": [
+     4292
+    ],
+    "judge": [
+     4362
+    ]
+   }
+  },
+  "sxrmqingjun": {
+   "path": "apps/core/character/sxrm/skill.js",
+   "line": 3949,
+   "digest": "07e852cfaa4c86107aeb337467a4000f703938f49d69675c29b4be4080e72229",
+   "ops": {
+    "useCard": [
+     4030
+    ],
+    "insertPhase": [
+     4036
+    ]
+   }
+  },
+  "tamo": {
+   "path": "apps/core/character/shiji/skill.js",
+   "line": 1673,
+   "digest": "dbdb069b265dfbc6d6340ecfc52a5c85801138ccb8440b50d476996af64eabc0",
+   "ops": {
+    "insertPhase": [
+     1727
+    ]
+   }
+  },
+  "tianbian": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 2864,
+   "digest": "2dc89741628951b0dfa3c4bb83bae32586c8f5ded891ff44757c5d352db7e015",
+   "ops": {}
+  },
+  "tianfu": {
+   "path": "apps/core/mode/guozhan/src/skill/character/zhen.js",
+   "line": 230,
+   "digest": "130b7f5ead1224b6b8060e60e08a209677043d3ae274371f65e2687bfba48cdd",
+   "ops": {}
+  },
+  "tianshu": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 25937,
+   "digest": "2d3a7959327f1d3d1f19fa0c3a3cfeba7d99b16de3635e7c71cf539e04c659c4",
+   "ops": {
+    "createCard2": [
+     25976
+    ],
+    "gain": [
+     25985
+    ],
+    "chooseUseTarget": [
+     25987
+    ]
+   }
+  },
+  "tiansuan2_4": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 24953,
+   "digest": "0dafb9b5d54805261abd0eae0a8a789a4028fcb41852c917079316bef42764b5",
+   "ops": {}
+  },
+  "tianzuo": {
+   "path": "apps/core/character/shiji/skill.js",
+   "line": 602,
+   "digest": "a96ff92bb8ad96b797e701ecac1b6768e20458600aadd500d50e520e6c35bae8",
+   "ops": {
+    "createCard2": [
+     616
+    ],
+    "cancel": [
+     632
+    ],
+    "chooseControl": [
+     654,
+     712
+    ]
+   }
+  },
+  "tiaoxin": {
+   "path": "apps/core/character/shenhua/skill.js",
+   "line": 3851,
+   "digest": "3eda69b992e2f8b792853417012c2c7f3cd97500374872ffc734df0065f9d9dc",
+   "ops": {
+    "chooseToUse": [
+     3861
+    ]
+   }
+  },
+  "tingwei": {
+   "path": "apps/core/character/shiji/skill.js",
+   "line": 2331,
+   "digest": "52c1769b48b56783b0a0a65262aea480e0277a98a2215b97b3039f7877ee344d",
+   "ops": {
+    "chooseButton": [
+     2421
+    ],
+    "link": [
+     2667
+    ]
+   }
+  },
+  "tongduo": {
+   "path": "apps/core/character/shiji/skill.js",
+   "line": 3168,
+   "digest": "04f29b3ed36ba7f7ac42e308cbf7c25eafb9abdd928d36b128db2ea4e6ea48ea",
+   "ops": {
+    "recast": [
+     3207
+    ]
+   }
+  },
+  "tongji": {
+   "path": "apps/core/character/sp/skill.js",
+   "line": 43235,
+   "digest": "9a1e9df4b0ce8ec411563d37b874b8fb78b4f5e4e8417b978081c946cf619311",
+   "ops": {}
+  },
+  "tunchu": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 33027,
+   "digest": "557434c9441b870143cc122ad5da8e57576bc73dc00b539d80d7dd17213d6afa",
+   "ops": {}
+  },
+  "twchengbian": {
+   "path": "apps/core/character/tw/skill.js",
+   "line": 30188,
+   "digest": "aceb26b0edd5a151aac2ac1a107424fde707ad0bc3846e0958af84381218c9fa",
+   "ops": {
+    "chooseToCompare": [
+     30211
+    ],
+    "useCard": [
+     30216
+    ]
+   }
+  },
+  "twfayi": {
+   "path": "apps/core/character/tw/skill.js",
+   "line": 2624,
+   "digest": "fdc80550f6770fc070c2f438ddc9a9e63606814f3e544e1e495f6cb693906527",
+   "ops": {
+    "damage": [
+     2662
+    ]
+   }
+  },
+  "twfengpo": {
+   "path": "apps/core/character/tw/skill.js",
+   "line": 27624,
+   "digest": "a9af649ac22304c542761669ea8cc2e7ad2bb47eb785919279416c156d1637b0",
+   "ops": {
+    "chooseControl": [
+     27640
+    ]
+   }
+  },
+  "twhengjiang": {
+   "path": "apps/core/character/tw/skill.js",
+   "line": 27281,
+   "digest": "9b931f3ea1b15e070f365d9cf8a52594f16d9cd5b5b5288886aa6b6fca77c3ad",
+   "ops": {}
+  },
+  "twjichou": {
+   "path": "apps/core/character/tw/skill.js",
+   "line": 15126,
+   "digest": "55049c5f47f426a6e51e25f15d3b3b15e11400fdac5e96e35b72923693c9af1b",
+   "ops": {
+    "directHit": [
+     15295
+    ]
+   }
+  },
+  "twkaiji": {
+   "path": "apps/core/character/tw/skill.js",
+   "line": 25032,
+   "digest": "c905fc9683f1d3357caca8b1e6be1129378bad9c539a055af1ade2053fad91b9",
+   "ops": {}
+  },
+  "twmiehai": {
+   "path": "apps/core/character/tw/skill.js",
+   "line": 30110,
+   "digest": "571dddf5b594e617b16e1bbcd47233c80a9a58893b2ffc480a4ab27b6f9aba76",
+   "ops": {
+    "addCount": [
+     30130
+    ]
+   }
+  },
+  "twmingce": {
+   "path": "apps/core/character/tw/skill.js",
+   "line": 3655,
+   "digest": "de1964280acbda7b3f454214afceb81a6bcaa708eb689a22c9c170a78d6a3374",
+   "ops": {
+    "chooseControl": [
+     3694
+    ],
+    "damage": [
+     3768
+    ]
+   }
+  },
+  "twqingtao": {
+   "path": "apps/core/character/tw/skill.js",
+   "line": 14848,
+   "digest": "78a01ec0ea1ce8034840c9797f832ef664272e3639bc8ffd690061a88d89df4e",
+   "ops": {
+    "recast": [
+     14870
+    ]
+   }
+  },
+  "twshelun": {
+   "path": "apps/core/character/tw/skill.js",
+   "line": 2558,
+   "digest": "458817943d7b76a069f439ded7de04dd08feb8dac4294b8d6d9b1cc8a6c6650a",
+   "ops": {
+    "damage": [
+     2592
+    ]
+   }
+  },
+  "twxingwu": {
+   "path": "apps/core/character/tw/skill.js",
+   "line": 19457,
+   "digest": "a2e9f93794067289b861ca711f96e4d588106738fa616ebc4f947eda39c104c6",
+   "ops": {
+    "chooseButton": [
+     19491
+    ],
+    "damage": [
+     19525
+    ]
+   }
+  },
+  "twxiongzheng": {
+   "path": "apps/core/character/tw/skill.js",
+   "line": 15619,
+   "digest": "c09588df99b41fe758651f210ac9e238439babb9e1b6b497aaee8a843e1d9b0f",
+   "ops": {
+    "useCard": [
+     15778
+    ]
+   }
+  },
+  "twyaohu": {
+   "path": "apps/core/character/tw/skill.js",
+   "line": 20132,
+   "digest": "abba9cc3015acbfcf8c3822b6c0c09acd62442532699848ff11eb5446df0074f",
+   "ops": {
+    "chooseControl": [
+     20163
+    ],
+    "chooseButton": [
+     20201
+    ],
+    "gain": [
+     20209
+    ],
+    "addCount": [
+     20233
+    ],
+    "chooseToUse": [
+     20233
+    ]
+   }
+  },
+  "twzhenxi": {
+   "path": "apps/core/character/tw/skill.js",
+   "line": 24395,
+   "digest": "36beab52713640e20d83d1a25ed33b8c725957b33ede7c33aae547f574458c59",
+   "ops": {
+    "chooseControl": [
+     24441
+    ]
+   }
+  },
+  "wangzun": {
+   "path": "apps/core/character/sp/skill.js",
+   "line": 43270,
+   "digest": "161eb81cd53e675680a36bbd236f140af6e6696672ffee429cf5eafa970ac755",
+   "ops": {}
+  },
+  "wengua": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 3773,
+   "digest": "957713cad71b2f18b53cf13d7cda0d879bbac728516fba6c0d172ad461abfc2d",
+   "ops": {}
+  },
+  "wengua2": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 3777,
+   "digest": "c1c2c5e18d7830c9fa69921c1eb57593da3b4fc602a6f2c6f4d0d3be90044e2b",
+   "ops": {}
+  },
+  "wuling": {
+   "path": "apps/core/character/shiji/skill.js",
+   "line": 1893,
+   "digest": "06412bcd0a536fda92e81cf4ad4277e59884fa92ad302898e305bc7861bc39f5",
+   "ops": {}
+  },
+  "wushen": {
+   "path": "apps/core/character/extra/skill.js",
+   "line": 1876,
+   "digest": "793564e9867fb219ac8c55a57ccb55cb5b8900d89a1d0b687abdb8d89e2cdeaa",
+   "ops": {
+    "directHit": [
+     1912
+    ],
+    "addCount": [
+     1914
+    ]
+   }
+  },
+  "xianghai": {
+   "path": "apps/core/character/shiji/skill.js",
+   "line": 5835,
+   "digest": "f675e1911d84871ef366f8a50a080d6e306bd8ac6af4e95058c08cd7c6846a54",
+   "ops": {}
+  },
+  "xiangle": {
+   "path": "apps/core/character/shenhua/skill.js",
+   "line": 3933,
+   "digest": "698b0d928bf89b54cb8f03fc083454feb848df11d498c48f1759a919590d7490",
+   "ops": {
+    "excluded": [
+     3957
+    ]
+   }
+  },
+  "xianzhen": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 6354,
+   "digest": "321f219478a862041a07f2ff7cc0e986803781e9fbb903b31e57efe29dab1164",
+   "ops": {
+    "chooseToCompare": [
+     6366
+    ]
+   }
+  },
+  "xiaoni": {
+   "path": "apps/core/mode/guozhan/src/skill/character/rest.js",
+   "line": 9360,
+   "digest": "eb6b7b015b0276e5d7ed5ec302b1d0a8a1afb78cdb40f82b58a7bba290c7c6c3",
+   "ops": {
+    "directHit": [
+     9390,
+     9392
+    ]
+   }
+  },
+  "xiashu": {
+   "path": "apps/core/character/sp/skill.js",
+   "line": 36903,
+   "digest": "d415c0373131f3431d6b4cd27d55047236f556ff454795892ecaf6d68fb6586e",
+   "ops": {
+    "showCards": [
+     36993
+    ],
+    "chooseControl": [
+     37019
+    ],
+    "gain": [
+     37027,
+     37029
+    ]
+   }
+  },
+  "xinanjian": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 26104,
+   "digest": "77ce38b276005680ee92ae4f12ea32e622a80964c92c619b188ef7b91e80a9ff",
+   "ops": {
+    "chooseControl": [
+     26115
+    ],
+    "directHit": [
+     26131
+    ]
+   }
+  },
+  "xinfu_andong": {
+   "path": "apps/core/character/sp/skill.js",
+   "line": 48549,
+   "digest": "4150c5f2eb5b8da02f2caac591520794d807b83b18c85a0ab7e4ff64c38fe42c",
+   "ops": {
+    "cancel": [
+     48594
+    ],
+    "gain": [
+     48607
+    ]
+   }
+  },
+  "xinfu_chenghao": {
+   "path": "apps/core/character/sp/skill.js",
+   "line": 46883,
+   "digest": "e5de34aa155d7744e2fe12cb017d6b673e06c295a60f38c30b4475ca1eae5853",
+   "ops": {
+    "loseAsync": [
+     46967
+    ]
+   }
+  },
+  "xinfu_daigong": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 31434,
+   "digest": "164d0e64661a9096ddd33b543d0ddecd245d94feb8fa437a7597c76942b1e8bc",
+   "ops": {
+    "cancel": [
+     31468
+    ]
+   }
+  },
+  "xinfu_dianhua": {
+   "path": "apps/core/character/sp/skill.js",
+   "line": 47177,
+   "digest": "cdbfb9efa8810dcf88400d844079cb9573f0509396022441d5a9b10e7e7c0a0b",
+   "ops": {
+    "chooseToGuanxing": [
+     47186
+    ]
+   }
+  },
+  "xinfu_fujian": {
+   "path": "apps/core/character/sp/skill.js",
+   "line": 46217,
+   "digest": "705cc317eab53ed05118eec91793d4879c5b0aaacfc5190fd3ea5a78e1d9e8de",
+   "ops": {
+    "chooseControl": [
+     46245
+    ]
+   }
+  },
+  "xinfu_jingxie": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 32596,
+   "digest": "e94e1c3d4fbf2e13cf6bb757757775a9c531d018218c66547fa6291f43e73c24",
+   "ops": {
+    "showCards": [
+     32630
+    ],
+    "recast": [
+     32685
+    ]
+   }
+  },
+  "xinfu_jixu": {
+   "path": "apps/core/character/sp/skill.js",
+   "line": 47600,
+   "digest": "e81b2e8356a6d1b8fb7cd658afcca22a7057036a61c2ecc4b16172d4f3d9be3f",
+   "ops": {}
+  },
+  "xinfu_limu": {
+   "path": "apps/core/character/sp/skill.js",
+   "line": 49202,
+   "digest": "ff99338c0b49082cfde866d43246d10b0a53f6c1c806da580aeca2cb19e15242",
+   "ops": {
+    "judge": [
+     49235
+    ]
+   }
+  },
+  "xinfu_lveming": {
+   "path": "apps/core/character/sp2/skill.js",
+   "line": 15682,
+   "digest": "a6a1a750f74d1acee80975ffa8ed1df1240162a87e4a6555b612a09d234ea374",
+   "ops": {
+    "chooseControl": [
+     15695
+    ],
+    "judge": [
+     15707
+    ],
+    "damage": [
+     15718
+    ],
+    "gain": [
+     15724
+    ]
+   }
+  },
+  "xinfu_pingcai": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 31830,
+   "digest": "39483f08e5950f0563288eeff67a1cd4f614914322375fb40120ca05d11e0af3",
+   "ops": {
+    "damage": [
+     31854
+    ],
+    "link": [
+     31882
+    ]
+   }
+  },
+  "xinfu_qinguo": {
+   "path": "apps/core/character/sp/skill.js",
+   "line": 47907,
+   "digest": "9a6ae35d124829aa3afed26e982dec719394ab1bbcc7c68d4e48a32d112044df",
+   "ops": {
+    "chooseUseTarget": [
+     47919
+    ],
+    "addCount": [
+     47919
+    ]
+   }
+  },
+  "xinfu_tanbei": {
+   "path": "apps/core/character/sp2/skill.js",
+   "line": 15814,
+   "digest": "45d1525b29df55461eaa25c0117a9ac4ade596fc361f68150227228b7ea2fac1",
+   "ops": {
+    "chooseControl": [
+     15825
+    ],
+    "gain": [
+     15838
+    ]
+   }
+  },
+  "xinfu_yinshi": {
+   "path": "apps/core/character/sp/skill.js",
+   "line": 46835,
+   "digest": "71703f997e5b10ef2e1597adf0710768b3f7fc5152fb801d45e328e998882164",
+   "ops": {
+    "cancel": [
+     46853
+    ]
+   }
+  },
+  "xinhongyan": {
+   "path": "apps/core/character/shenhua/skill.js",
+   "line": 8244,
+   "digest": "5469d949193a44d97a439589e31fef3da3a742933ef5692287d8d88d9cfed2f0",
+   "ops": {
+    "chooseControl": [
+     8262
+    ],
+    "judge": [
+     8275
+    ]
+   }
+  },
+  "xinjianying": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 21449,
+   "digest": "619a5f153c6fa2b0a4b856b239a49a22d0bbb9e854b9e49adffdd95d9d0a7acc",
+   "ops": {}
+  },
+  "xinjiewei": {
+   "path": "apps/core/character/shenhua/skill.js",
+   "line": 3214,
+   "digest": "69649685c8445498ccde60e93ab964f68769e21a06b67afe566ea4fb0580b13c",
+   "ops": {}
+  },
+  "xinjushou": {
+   "path": "apps/core/character/shenhua/skill.js",
+   "line": 3188,
+   "digest": "4498b76699fb67b52f41238183fef77846d4c2036ad19b19494b9c5631e2d0d8",
+   "ops": {
+    "turnOver": [
+     3193
+    ],
+    "chooseUseTarget": [
+     3207
+    ]
+   }
+  },
+  "xinjyzongshi": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 27351,
+   "digest": "aebeeacd22c4f9ee428ef31c3183cc51ac0b08bbade0546504a83383401c73b8",
+   "ops": {
+    "chooseButton": [
+     27409
+    ],
+    "gain": [
+     27413
+    ]
+   }
+  },
+  "xinlianpo": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 4178,
+   "digest": "2dcfa7e63d870d22867a8b510897f196ddf1c5478c930aaddc334eb1b4bbd4d3",
+   "ops": {
+    "chooseButton": [
+     4191
+    ],
+    "addSkills": [
+     4229
+    ],
+    "insertPhase": [
+     4232
+    ]
+   }
+  },
+  "xinliegong": {
+   "path": "apps/core/character/shenhua/skill.js",
+   "line": 3759,
+   "digest": "455103672e4e479e7462e5113f265b69204341b59797e015df4e9902d0406687",
+   "ops": {
+    "directHit": [
+     3818
+    ]
+   }
+  },
+  "xinlirang": {
+   "path": "apps/core/character/shiji/skill.js",
+   "line": 6677,
+   "digest": "3111edd3e880f65a8fafa93a03ec662a75c63c13a28a1a5ecab8e25444e069b0",
+   "ops": {
+    "chooseButton": [
+     6711
+    ],
+    "gain": [
+     6729
+    ]
+   }
+  },
+  "xinmouli": {
+   "path": "apps/core/character/shiji/skill.js",
+   "line": 6465,
+   "digest": "ee41dd34100a5b597942b01a2fd739a77f207d1d482d881b48b2b4b5ffc2f6de",
+   "ops": {
+    "chooseButton": [
+     6475
+    ],
+    "gain": [
+     6494
+    ]
+   }
+  },
+  "xinniluan": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 26547,
+   "digest": "e19529e87887b359a52304bae8627c792b7b01bd05ebbfe5874a19c275d61e3c",
+   "ops": {
+    "chooseToUse": [
+     26563
+    ],
+    "addCount": [
+     26574
+    ]
+   }
+  },
+  "xinqiaoshui": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 27274,
+   "digest": "4a1ffc4f8bd8abd07c0d17784b23ee2f538fcc57415ed71f665b9eab01a1c726",
+   "ops": {
+    "chooseToCompare": [
+     27288
+    ]
+   }
+  },
+  "xinshensu": {
+   "path": "apps/core/character/shenhua/skill.js",
+   "line": 7601,
+   "digest": "c133fd2c803a7bc9a917c3eb4d9d09831816e676ee30d4867c18fe83527e662b",
+   "ops": {}
+  },
+  "xinwurong": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 17667,
+   "digest": "be5cc46f3466baba40f95056a31d5792b9ede8583b6b2fbaa4e79969972a5672",
+   "ops": {
+    "damage": [
+     17685,
+     17721
+    ],
+    "gain": [
+     17696,
+     17701,
+     17712,
+     17717
+    ]
+   }
+  },
+  "xinxuanhuo": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 12297,
+   "digest": "6eac5c73e9b56e14c64ad6ff50f8c1eeba417e4ca9e00aae828e09dcb9d01630",
+   "ops": {
+    "chooseToUse": [
+     12359
+    ]
+   }
+  },
+  "xinzenhui": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 23805,
+   "digest": "558468f51a9982b5e223767b4aeb2854b1dbd3d223da26319783f1ef81c9e737",
+   "ops": {
+    "chooseControl": [
+     23849
+    ]
+   }
+  },
+  "xinzhanyi": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 31185,
+   "digest": "fd3a4df23ad2f8ce5e32c53cae3e6247db0a151d56f3e20052a55e04dfcb70fe",
+   "ops": {
+    "chooseButton": [
+     31407
+    ],
+    "gain": [
+     31415
+    ]
+   }
+  },
+  "xinzhenjun": {
+   "path": "apps/core/character/tw/skill.js",
+   "line": 27924,
+   "digest": "eb7307409006f4fbcced2acea63e94b9ea22d0d59d44463dcbfbac6044c28991",
+   "ops": {
+    "chooseToUse": [
+     27980
+    ],
+    "damage": [
+     28013
+    ]
+   }
+  },
+  "xswuyan": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 12845,
+   "digest": "bdd9662d1381e617ad0ed686ed5773b2fd5932ac48bca1db64e441c1e57a8755",
+   "ops": {
+    "cancel": [
+     12862
+    ]
+   }
+  },
+  "xuanfeng": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 13675,
+   "digest": "33252a891a3090fb2283b07622e612326a71f7de16a5fb856ac130c8e02339f5",
+   "ops": {}
+  },
+  "xuewei": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 27557,
+   "digest": "ae660de390c01ebda096d12bae0216e5f8fab3409e63e638af9e9a1b4dac3b9c",
+   "ops": {}
+  },
+  "yanhuo": {
+   "path": "apps/core/character/sp/skill.js",
+   "line": 34080,
+   "digest": "b184491e9599575e612b25de4de8c05264223aecfee4aca167a1242e960bec5e",
+   "ops": {}
+  },
+  "yanyu": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 9637,
+   "digest": "2e9d4a6a79682e8d37ca1127a1c4347f3b56cea9860b8784cca75b50234a0281",
+   "ops": {
+    "recast": [
+     9649
+    ]
+   }
+  },
+  "yechou": {
+   "path": "apps/core/character/sp2/skill.js",
+   "line": 14254,
+   "digest": "73f420d16ec5426321b0f69df75224ea16a27e94fdc7de181e84eafd4ec32be0",
+   "ops": {}
+  },
+  "yichong": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 17462,
+   "digest": "51eb1291cb8c7d1d2ffa934c9e8f14cff8a3a29acdc6eba8d5182c87de06dad2",
+   "ops": {
+    "chooseControl": [
+     17511
+    ],
+    "gain": [
+     17541,
+     17600
+    ]
+   }
+  },
+  "yigui": {
+   "path": "apps/core/mode/guozhan/src/skill/character/rest.js",
+   "line": 12280,
+   "digest": "a652a56d2cb3523b0debd0bf02204346e2bf864b0e72327ede5a20ad8b890d65",
+   "ops": {}
+  },
+  "yiji": {
+   "path": "apps/core/character/standard/skill.js",
+   "line": 707,
+   "digest": "326186568967ee26e564183fce0f9f58ea4e5599711362a1791bb775072fb7a0",
+   "ops": {
+    "loseAsync": [
+     797
+    ]
+   }
+  },
+  "yijin": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 20311,
+   "digest": "845cb52a9dae16766ae3486864829fd27903a5edd26498fec68538c8f7cb6125",
+   "ops": {
+    "chooseControl": [
+     20406
+    ],
+    "die": [
+     20494
+    ],
+    "cancel": [
+     20602
+    ]
+   }
+  },
+  "yingyang": {
+   "path": "apps/core/mode/guozhan/src/skill/character/shi.js",
+   "line": 169,
+   "digest": "3dd9f183e13cb3a585b646245d124ca97e0557e8f2595c572cf34aaa84d93df1",
+   "ops": {
+    "chooseControl": [
+     181
+    ]
+   }
+  },
+  "yiyong": {
+   "path": "apps/core/character/shiji/skill.js",
+   "line": 4883,
+   "digest": "a05a81a88c18d3d252102a470c081ccde5df001c74bd1b00d8de35bd78f66fe4",
+   "ops": {
+    "gain": [
+     4899
+    ],
+    "useCard": [
+     4908
+    ],
+    "addCount": [
+     4912
+    ]
+   }
+  },
+  "yizhu": {
+   "path": "apps/core/character/shiji/skill.js",
+   "line": 7209,
+   "digest": "493942a0c5fe85687070848114106a1506e2e21bd77d8faa22a60f5fabb21c37",
+   "ops": {
+    "cancel": [
+     7277
+    ]
+   }
+  },
+  "yjixi": {
+   "path": "apps/core/character/sp/skill.js",
+   "line": 37898,
+   "digest": "4c999f70488ea42769c4c2dc68e3bd46423b2b9f1e29bb39751fdce600e326f2",
+   "ops": {
+    "chooseControl": [
+     37945
+    ],
+    "addSkills": [
+     37952,
+     37956
+    ]
+   }
+  },
+  "yuanqing": {
+   "path": "apps/core/character/shiji/skill.js",
+   "line": 8835,
+   "digest": "567191c32c1d63d0d2b9f067643fba3622518101ec984829bdf4d4352f8cbbdb",
+   "ops": {}
+  },
+  "yufeng": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 25089,
+   "digest": "d8518f50c55bc8f6b74f85546a5a87a002f6464151eedd555f167e94addcbf21",
+   "ops": {
+    "judge": [
+     25586
+    ]
+   }
+  },
+  "yuxiang": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 16052,
+   "digest": "edc547974dcfaca0d2a301bd89f4c5d26ff7977d39e98b63d8e8396099dd3244",
+   "ops": {}
+  },
+  "yuyan": {
+   "path": "apps/core/character/shiji/skill.js",
+   "line": 5437,
+   "digest": "6759720c3d8b97cbcd613f99c277c32db66624c7a9b95acfe6358300f5627237",
+   "ops": {}
+  },
+  "zaoli": {
+   "path": "apps/core/character/shiji/skill.js",
+   "line": 4792,
+   "digest": "ed83942654c4f7a849c5c181e94f21c28a9739064e401529d5b8fe8809ee242c",
+   "ops": {}
+  },
+  "zhaofu": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 7947,
+   "digest": "c732c6e72d04e9112741d49760b0b89463415b4ea1486b57d72bdd43087f71e0",
+   "ops": {}
+  },
+  "zhaxiang": {
+   "path": "apps/core/character/refresh/skill.js",
+   "line": 16982,
+   "digest": "6103831656aa9c0335d60a5e8f5ab7c8344d90301e6f099d96fcd63b05606cbe",
+   "ops": {
+    "directHit": [
+     17023
+    ]
+   }
+  },
+  "zhengjing": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 28130,
+   "digest": "44bad985083a61d150c51565b71369d971028d20c2cfdefa66e5ff5bbfb21dd9",
+   "ops": {
+    "showCards": [
+     28388
+    ],
+    "gain": [
+     28460
+    ]
+   }
+  },
+  "zhenlie": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 12766,
+   "digest": "65f5d1c75c1a4567958f4407731b238c798626bbf8b25cdece94f0f6256768db",
+   "ops": {
+    "excluded": [
+     12812
+    ]
+   }
+  },
+  "zhenlue": {
+   "path": "apps/core/character/sp/skill.js",
+   "line": 38754,
+   "digest": "d07c7875a675ee326ecc7b3d5bfd5320bf3c4fe9886d805cb27aa5b9acd5b566",
+   "ops": {}
+  },
+  "zhenwei": {
+   "path": "apps/core/character/sp/skill.js",
+   "line": 40086,
+   "digest": "2fedfd7b0f6d7dfbb212b37759e5cce2922b8407f216b187e3a30c0e46fcf7ce",
+   "ops": {
+    "chooseControl": [
+     40145
+    ]
+   }
+  },
+  "zhichi": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 12388,
+   "digest": "ea0d2109d497e39f536db733edfb06ffa2a19e6f6d256bb27e4c50b2c2320e8e",
+   "ops": {}
+  },
+  "zhige": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 5442,
+   "digest": "4291db716008d3456d35048f6ffb42e766af6f7f65a30992513de89d34ef1908",
+   "ops": {
+    "chooseToUse": [
+     5455
+    ]
+   }
+  },
+  "zhiyong": {
+   "path": "apps/core/character/collab/skill.js",
+   "line": 1513,
+   "digest": "cb6fb7d3818dfb19202fb061f419f75125369011bd8cf9126b3e632b64a81bdc",
+   "ops": {}
+  },
+  "zhizhong": {
+   "path": "apps/core/character/collab/skill.js",
+   "line": 1292,
+   "digest": "6e0ccd454e951a32210866514a13402ce0d7547f23968b35d22d610074131edd",
+   "ops": {
+    "chooseButton": [
+     1318
+    ],
+    "gain": [
+     1346
+    ]
+   }
+  },
+  "zhongjian": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 4144,
+   "digest": "70f47b521ab6621385c6ee5f537d35c629c2878ebbfba6f471eeafd3ae47577d",
+   "ops": {
+    "showCards": [
+     4168,
+     4177
+    ]
+   }
+  },
+  "zhongyong": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 7177,
+   "digest": "7d39cc24d2726572f24cb6841800b8a0a71ec874b51196c53d3a179cb9d809e6",
+   "ops": {
+    "addCount": [
+     7213
+    ],
+    "chooseToUse": [
+     7213
+    ]
+   }
+  },
+  "zhoulin": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 16078,
+   "digest": "3db4a727850207f3682776882f8403a4e04b72c4f85fd51cc3c344d5e1adb838",
+   "ops": {
+    "chooseControl": [
+     16087
+    ]
+   }
+  },
+  "zhouxian": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 16374,
+   "digest": "0d63d24e7a979e6569c45fac323d2c5e7415fae3db9c6fdb98492d300bf79a69",
+   "ops": {
+    "showCards": [
+     16386
+    ]
+   }
+  },
+  "zhouxuan": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 29222,
+   "digest": "11a60426b131d3e49e57bd6a1d02f7ee7c60b93ed3bdde677f8bcf86a1be41c8",
+   "ops": {
+    "chooseButton": [
+     29250
+    ],
+    "loseAsync": [
+     29412
+    ]
+   }
+  },
+  "zhuandui": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 2771,
+   "digest": "5ebc613c02c1aac6007a638793f8399def452f40b9d509eba7bc977c1d514458",
+   "ops": {
+    "chooseToCompare": [
+     2786,
+     2803
+    ],
+    "directHit": [
+     2788
+    ],
+    "excluded": [
+     2805
+    ]
+   }
+  },
+  "zhudian": {
+   "path": "apps/core/character/mobile/skill.js",
+   "line": 33527,
+   "digest": "e93fb206baa9da2ab2ec2f5cc56995af5eacd1032f8b59a392fbcdef0a24d983",
+   "ops": {
+    "addSkills": [
+     33545
+    ],
+    "recast": [
+     33804,
+     33837
+    ],
+    "chooseButton": [
+     33813
+    ]
+   }
+  },
+  "zhuhai": {
+   "path": "apps/core/character/refresh/skill.js",
+   "line": 17061,
+   "digest": "effcb3dfd2fb82c9d76d0d6925071f182f4b8e3b8408ce81ad69eca8044a0708",
+   "ops": {
+    "chooseToUse": [
+     17071
+    ]
+   }
+  },
+  "zhuiji": {
+   "path": "apps/core/character/sp/skill.js",
+   "line": 42564,
+   "digest": "d456f59fd2a9b4903508c82ce08d12ae0f4e0aebbd06fb2728fc7379963dc373",
+   "ops": {}
+  },
+  "zhuiyi": {
+   "path": "apps/core/character/yijiang/skill.js",
+   "line": 12021,
+   "digest": "4272ee362aaec5681b714892cab9924fdaabc1fdff7e97c0c22aa9525cb893cb",
+   "ops": {}
+  },
+  "zuoxing": {
+   "path": "apps/core/character/shiji/skill.js",
+   "line": 1385,
+   "digest": "252a5a7b02738e9c6c4a483644b67e906dc04ad344fd1a715b99bbfe8d983e40",
+   "ops": {}
+  }
+ }
+}
