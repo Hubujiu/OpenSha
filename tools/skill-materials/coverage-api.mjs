@@ -61,7 +61,7 @@ export function batches(records){
  }
  return result;
 }
-export function processor({policy,schema,instructions,validate,prepare}){
+export function processor({policy,schema,instructions,validate,prepare,splitOnTruncation=false}){
   function file(dir,batch){return resolve(dir,'analysis',hash([policy,batch])+'.json')}
   function write(path,x){
    const temp=path+'.'+process.pid+'.tmp';
@@ -122,6 +122,7 @@ export function processor({policy,schema,instructions,validate,prepare}){
      }catch{
       console.error('invalid',batch[0].id,result.status,result.output[0]?.content?.[0]?.type,Object.keys(answer??{}).length);
       if(answer)write(resolve(dir,'usage',hash(result.id)+'.invalid'),answer);
+      if(splitOnTruncation&&result.status==='incomplete')break;
       if(attempt<2)continue;
       break;
      }
