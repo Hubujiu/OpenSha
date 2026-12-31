@@ -41,11 +41,11 @@
 | `decisionChoice` | 程序 · 原生 | `installed` / `identity` | 1 | 封存双方选择，揭示后按矩阵结算 | 多选项或代答、公开亮牌、同时选择与密封提交 | — | [effects.ts#L220](../../../engine/effects.ts#L220) | 4 |
 | `defiance` | 实验台 · 原生 | `training` / `training` | 2 | 不屈翻创与回复后移创 | 弃置实体牌、专属牌堆、濒死与救援、公开亮牌、选择实体牌 | — | [effects.ts#L111](../../../engine/effects.ts#L111) | 3 |
 | `delayAction` | 程序 · 原生 | `installed` / `identity` | 4 | 复核延时牌的实体来源与目标，结算清除后的行动 | 持有者确认、延时牌放置与传递、弃置实体牌、历史与凭据、支付与复验、选择角色、发起用牌 | — | [effects.ts#L209](../../../engine/effects.ts#L209) | 5 |
-| `discard` | 共用 · 共用命令 | `command` / `any` | 1 | 从持有者分离实体牌并弃置 | 弃置实体牌、跨区移动 | cost.discard | [effects.ts#L256](../../../engine/effects.ts#L256) | 31 |
+| `discard` | 共用 · 共用命令 | `command` / `any` | 1 | 从持有者分离实体牌并弃置 | 弃置实体牌、跨区移动 | cost.discard | [effects.ts#L258](../../../engine/effects.ts#L258) | 31 |
 | `distress` | 共用 · 宿主队列 | `host` / `any` | 1 | 处理进入濒死时的前置技能及求救顺序 | 濒死与救援、时机订阅 | — | [effects.ts#L112](../../../engine/effects.ts#L112) | 4 |
 | `distribute` | 程序 · 原生 | `host` / `any` | 1 | 锁定待分配牌组并按次选择受领者 | 交给他人、锁定与消费凭据、顺序与续体、选择角色 | card.distribute | [effects.ts#L228](../../../engine/effects.ts#L228) | 2 |
 | `donate` | 程序 · 原生 | `installed` / `identity` | 10 | 处理赠牌、整批请求、补牌和弃牌返还 | 弃置实体牌、摸牌、获得实体牌、交给他人、支付与复验、私看、公开亮牌、选择实体牌、选择角色、发起用牌 | — | [effects.ts#L154](../../../engine/effects.ts#L154) | 3 |
-| `draw` | 共用 · 共用命令 | `command` / `any` | 1 | 为存活角色摸牌并核对结算来源和奖励凭据 | 摸牌、历史与凭据 | card.draw | [effects.ts#L261](../../../engine/effects.ts#L261) | 120 |
+| `draw` | 共用 · 共用命令 | `command` / `any` | 1 | 为存活角色摸牌并核对结算来源和奖励凭据 | 摸牌、历史与凭据 | card.draw | [effects.ts#L263](../../../engine/effects.ts#L263) | 120 |
 | `drawExchange` | 程序 · 原生 | `installed` / `identity` | 1 | 回合末询问摸牌，按实际交付张数等量还牌 | 持有者确认、摸牌、交换牌、交给他人 | — | [effects.ts#L217](../../../engine/effects.ts#L217) | 1 |
 | `duel` | 共用 · 共用命令 | `command` / `any` | 1 | 请求出杀，保留所需张数和南蛮标记 | 响应窗口 | response.duel | [effects.ts#L240](../../../engine/effects.ts#L240) | 8 |
 | `economy` | 实验台 · 原生 | `training` / `training` | 5 | 行殇、放逐、颂威、好施、缔盟与再起 | 持有者确认、阵亡与结局、摸牌、交换牌、翻面、获得实体牌、交给他人、回复体力、支付与复验、公开亮牌、选择角色 | — | [effects.ts#L130](../../../engine/effects.ts#L130) | 9 |
@@ -63,12 +63,12 @@
 | `flag` | 共用 · 共用命令 | `command` / `any` | 1 | 追加宿主回合标志，可含次数或角色信息 | 次数与期限 | limit.usageFlag、history.threshold、history.damageBonus | [effects.ts#L230](../../../engine/effects.ts#L230) | 98 |
 | `forecast` | 实验台 · 原生 | `training` / `training` | 1 | 支付星并记录狂风或大雾的作用对象 | 伤害量修正、次数与期限、支付与复验、专属牌堆、防止伤害、选择角色 | — | [effects.ts#L96](../../../engine/effects.ts#L96) | 4 |
 | `four` | 实验台 · 原生 | `training` / `training` | 3 | 业炎、魄袭和琴音的花色代价与分配 | 资源计数、造成伤害、弃置实体牌、摸牌、回复体力、失去体力、降低体力上限、次数与期限、多选项或代答、支付与复验、私看、动作许可、选择实体牌、顺序与续体、选择角色 | — | [effects.ts#L95](../../../engine/effects.ts#L95) | 9 |
-| `gain` | 共用 · 共用命令 | `command` / `any` | 1 | 仅未阵亡者取得仍在结算区的牌 | 获得实体牌、跨区移动 | card.takeJudgement、card.claim | [effects.ts#L258](../../../engine/effects.ts#L258) | 10 |
+| `gain` | 共用 · 共用命令 | `command` / `any` | 1 | 仅未阵亡者取得仍在结算区的牌 | 获得实体牌、跨区移动 | card.takeJudgement、card.claim | [effects.ts#L260](../../../engine/effects.ts#L260) | 10 |
 | `gateReply` | 程序 · 原生 | `installed` / `identity` | 3 | 选择判定或阶段代价并限制指定目标 | 持有者确认、支付与复验、动作许可、回合与阶段推进、选择实体牌、选择角色 | — | [effects.ts#L208](../../../engine/effects.ts#L208) | 3 |
 | `gift` | 共用 · 共用命令 | `command` / `any` | 1 | 逐张转交并触发交牌反应 | 交给他人、跨区移动、时机订阅 | cost.give | [effects.ts#L232](../../../engine/effects.ts#L232) | 19 |
 | `giftOffer` | 程序 · 原生 | `installed` / `identity` | 3 | 装备响应中的赠牌、展示与装备询问 | 持有者确认、装卸装备、交给他人、公开亮牌、选择实体牌 | — | [effects.ts#L215](../../../engine/effects.ts#L215) | 5 |
 | `handOrder` | 程序 · 原生 | `installed` / `identity` | 3 | 在指定回合边界按记录调整手牌或结清订单 | 延后结算与恢复、弃置实体牌、摸牌、历史与凭据、回合与阶段推进、选择实体牌 | — | [effects.ts#L133](../../../engine/effects.ts#L133) | 4 |
-| `heal` | 共用 · 共用命令 | `command` / `any` | 1 | 按上限回复并处理脱离濒死和回复反应 | 回复体力、濒死与救援、时机订阅 | health.recover | [effects.ts#L262](../../../engine/effects.ts#L262) | 22 |
+| `heal` | 共用 · 共用命令 | `command` / `any` | 1 | 按上限回复并处理脱离濒死和回复反应 | 回复体力、濒死与救援、时机订阅 | health.recover | [effects.ts#L264](../../../engine/effects.ts#L264) | 22 |
 | `helped` | 共用 · 原生 | `host` / `any` | 1 | 协助成功后恢复原杀、决斗或闪请求 | 征求代打、顺序与续体 | — | [effects.ts#L144](../../../engine/effects.ts#L144) | 2 |
 | `hit` | 共用 · 原生 | `host` / `any` | 1 | 命中后处理武器与伤害替代 | 造成伤害、伤害量修正、防止伤害 | response.strike | [effects.ts#L236](../../../engine/effects.ts#L236) | 4 |
 | `hitReply` | 程序 · 原生 | `installed` / `identity` | 3 | 冻结待处理命中，逐步收集实体牌费用后恢复 | 伤害量修正、发起与结算判定、支付与复验、选择实体牌、顺序与续体、时机订阅 | — | [effects.ts#L207](../../../engine/effects.ts#L207) | 4 |
@@ -91,7 +91,7 @@
 | `loseMaxHp` | 共用 · 共用命令 | `command` / `any` | 1 | 减上限、夹取体力并检查上限归零 | 阵亡与结局、降低体力上限 | health.max | [effects.ts#L200](../../../engine/effects.ts#L200) | 11 |
 | `maneuver` | 实验台 · 原生 | `training` / `training` | 4 | 巧变移牌和悲歌判定 | 延时牌放置与传递、装卸装备、发起与结算判定、跨区移动、支付与复验、可回放随机、选择实体牌、获取他人牌、选择角色 | — | [effects.ts#L126](../../../engine/effects.ts#L126) | 5 |
 | `march` | 赛制 · 原生 | `contest` / `contest` | 1 | 选择可达位置并移动 | 模式专属状态、次数与期限、多选项或代答 | — | [effects.ts#L140](../../../engine/effects.ts#L140) | 2 |
-| `market` | 卡牌 · 宿主队列 | `host` / `any` | 1 | 五谷丰登领取一张市场明牌 | 获得实体牌、公开亮牌 | — | [effects.ts#L257](../../../engine/effects.ts#L257) | 2 |
+| `market` | 卡牌 · 宿主队列 | `host` / `any` | 1 | 五谷丰登领取一张市场明牌 | 获得实体牌、公开亮牌 | — | [effects.ts#L259](../../../engine/effects.ts#L259) | 2 |
 | `mask` | 实验台 · 原生 | `training` / `training` | 4 | 化身切换和新生补充 | 持有者确认、授予或借用技能、多选项或代答、私看、可回放随机、顺序与续体、失技与压制 | — | [effects.ts#L109](../../../engine/effects.ts#L109) | 9 |
 | `matching` | 实验台 · 原生 | `training` / `training` | 1 | 七星或鸿举的等量交换 | 交换牌、授予或借用技能、降低体力上限、专属牌堆、选择实体牌 | — | [effects.ts#L97](../../../engine/effects.ts#L97) | 4 |
 | `miss` | 共用 · 原生 | `host` / `any` | 1 | 闪避后检查追杀或强制命中 | 支付与复验、响应窗口、发起用牌 | — | [effects.ts#L237](../../../engine/effects.ts#L237) | 2 |
@@ -116,7 +116,7 @@
 | `replaceJudge` | 共用 · 原生 | `host` / `any` | 1 | 按座次复核并询问改判者 | 响应窗口、改判、选择实体牌 | — | [effects.ts#L170](../../../engine/effects.ts#L170) | 5 |
 | `replyAllocation` | 程序 · 原生 | `installed` / `identity` | 1 | 把实体响应分配给合格目标，再决定额外用牌 | 交给他人、响应窗口、发起用牌 | — | [effects.ts#L215](../../../engine/effects.ts#L215) | 1 |
 | `request` | 共用 · 原生 | `host` / `any` | 1 | 按顺序向同势力角色求助 | 征求代打、响应窗口 | — | [effects.ts#L145](../../../engine/effects.ts#L145) | 4 |
-| `rescue` | 共用 · 宿主队列 | `host` / `any` | 1 | 按序求救，仍濒死且无人可答则阵亡 | 阵亡与结局、濒死与救援、响应窗口 | — | [effects.ts#L250](../../../engine/effects.ts#L250) | 4 |
+| `rescue` | 共用 · 宿主队列 | `host` / `any` | 1 | 按序求救，仍濒死且无人可答则阵亡 | 阵亡与结局、濒死与救援、响应窗口 | — | [effects.ts#L252](../../../engine/effects.ts#L252) | 4 |
 | `reserve` | 程序 · 原生 | `installed` / `identity` | 13 | 按封存、暂扣与归还记录处理截取、交付和解除 | 持有者确认、取消目标或效果、数值或集合比较、阵亡与结局、摸牌、强制牌面修正、获得实体牌、交给他人、历史与凭据、跨区移动、多选项或代答、支付与复验、私看、回合与阶段推进、专属牌堆、锁定与消费凭据、响应窗口、公开亮牌、选择实体牌 | — | [effects.ts#L206](../../../engine/effects.ts#L206) | 1 |
 | `resolveReply` | 共用 · 原生 | `host` / `any` | 1 | 支付响应后续结算，保留原请求和答复 | 响应窗口、顺序与续体 | — | [effects.ts#L142](../../../engine/effects.ts#L142) | 1 |
 | `resume` | 流程 · 原生 | `scheduler` / `any` | 1 | 恢复出牌或按上限继续强制弃牌 | 手牌上限与豁免、回合与阶段推进、顺序与续体 | — | [game.ts#L314](../../../engine/game.ts#L314) | 8 |
@@ -126,7 +126,7 @@
 | `sequence` | 程序 · 原生 | `installed` / `identity` | 4 | 顺序记录救援或声明的牌名，复核支付及后续使用 | 历史与凭据、多选项或代答、支付与复验、濒死与救援、选择实体牌、发起用牌 | — | [effects.ts#L218](../../../engine/effects.ts#L218) | 1 |
 | `setStep` | 程序 · 原生 | `installed` / `identity` | 1 | 先选实体牌，再按动态上限选人，确认或取消整组操作 | 多选项或代答、支付与复验、座次与阵型、选择实体牌、选择角色 | — | [effects.ts#L217](../../../engine/effects.ts#L217) | 3 |
 | `settle` | 共用 · 宿主队列 | `host` / `any` | 1 | 收尾仍在结算区的实体牌，清理市场引用 | 跨区移动、结算区收尾 | — | [effects.ts#L184](../../../engine/effects.ts#L184) | 8 |
-| `show` | 卡牌 · 宿主队列 | `host` / `any` | 1 | 火攻展示并询问同花色费用 | 造成伤害、支付与复验、公开亮牌 | — | [effects.ts#L264](../../../engine/effects.ts#L264) | 2 |
+| `show` | 卡牌 · 宿主队列 | `host` / `any` | 1 | 火攻展示并询问同花色费用 | 造成伤害、支付与复验、公开亮牌 | — | [effects.ts#L266](../../../engine/effects.ts#L266) | 2 |
 | `silver` | 卡牌 · 原生 | `host` / `any` | 1 | 银月枪回合外使用或响应黑色手牌后可追加攻击 | 选择角色、发起用牌 | — | [effects.ts#L146](../../../engine/effects.ts#L146) | 2 |
 | `skill` | 共用 · 原生 | `host` / `any` | 1 | 按技能键派发准备及摸牌替代事件程序 | 多选项或代答、顺序与续体 | — | [effects.ts#L201](../../../engine/effects.ts#L201) | 4 |
 | `skip` | 流程 · 原生 | `scheduler` / `any` | 1 | 登记本回合跳过的阶段 | 跳过或替代阶段 | — | [game.ts#L309](../../../engine/game.ts#L309) | 6 |
@@ -145,7 +145,7 @@
 | `supply` | 赛制 · 原生 | `contest` / `contest` | 1 | 协力选手牌交给同伴 | 交给他人、选择实体牌 | — | [effects.ts#L140](../../../engine/effects.ts#L140) | 1 |
 | `support` | 赛制 · 原生 | `contest` / `contest` | 1 | 同伴阵亡后选择摸牌或回复 | 摸牌、回复体力、多选项或代答 | — | [effects.ts#L139](../../../engine/effects.ts#L139) | 2 |
 | `swapJudge` | 共用 · 原生 | `host` / `any` | 1 | 提交改判牌并处置旧判定牌 | 跨区移动、改判 | — | [effects.ts#L171](../../../engine/effects.ts#L171) | 2 |
-| `take` | 共用 · 共用命令 | `command` / `any` | 1 | 从公开区指定或手牌盲取，再获得或弃置 | 弃置实体牌、可回放随机、获取他人牌 | card.take | [effects.ts#L263](../../../engine/effects.ts#L263) | 12 |
+| `take` | 共用 · 共用命令 | `command` / `any` | 1 | 从公开区指定或手牌盲取，再获得或弃置 | 弃置实体牌、可回放随机、获取他人牌 | card.take | [effects.ts#L265](../../../engine/effects.ts#L265) | 12 |
 | `talent` | 赛制 · 原生 | `contest` / `contest` | 1 | 追加选中的原生技能并摸两张 | 摸牌、授予或借用技能 | — | [effects.ts#L139](../../../engine/effects.ts#L139) | 1 |
 | `target` | 共用 · 原生 | `host` / `any` | 1 | 逐目标进入，处理转移与额外代价 | 转移或追加目标、顺序与续体、选择角色 | target.redirect | [effects.ts#L178](../../../engine/effects.ts#L178) | 16 |
 | `targetCheck` | 共用 · 原生 | `host` / `any` | 1 | 只移除被 @target 否决的当前目标及其时机 | 取消目标或效果 | — | [effects.ts#L150](../../../engine/effects.ts#L150) | 1 |

@@ -219,7 +219,9 @@ export function allows(s: Frame, c: Command, tag: number, a: number, t: number) 
   const p = s.people[a], q = s.people[t];
   if (!p || !q) return false;
   const {v,d,range}=rangeProfile(s,a,t,a===s.actor?c.costs:[]);
-  const hand = s.reviewed && tag === 10 ? q.hand.length :
+  // Fire Attack and the prospective Slash of Borrowed Sword both select
+  // their target before the acting player pays for the trick.
+  const hand = s.reviewed && (tag === 10 || a !== s.actor && tag === 1) ? q.hand.length :
     q.hand.filter(i=>s.actor !== t || !c.costs.includes(i)).length;
   const dup = tag === 11 && q.delayKinds.includes(2) || tag === 12 && q.delayKinds.includes(0) ||
     tag === 13 && q.delayKinds.includes(1);

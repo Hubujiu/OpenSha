@@ -235,7 +235,7 @@ async function compare(id, general, {skills, env}) {
 
 export async function verifyNoname(root) {
   const active = checkRoster().filter(r => r.active);
-  const [ref, core] = await Promise.all([upstream(root),verifyCore(root)]);
+  const ref = await upstream(root), core = await verifyCore(root,ref.skills);
   let checked = 0, inputs = 0;
   for (const {key, character, ids, order} of active) {
     const {general} = productHero(key), other = ref.people[character];

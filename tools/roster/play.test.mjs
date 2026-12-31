@@ -8,6 +8,29 @@ import {activate, choices, move, opening, pick, play, position, respond, take} f
 const actions = (g,type) => legalActions(g).filter(a => a.type === type);
 const has = (g,skill) => actions(g,"activate").some(a => a.name === skill);
 
+test("借刀杀人 chooses before paying, then rechecks 空城 before asking for 杀", () => {
+  for (const spare of [false,true]) {
+    const g = position(["诸葛亮","张飞"],[spare?["借刀杀人","闪"]:["借刀杀人"],["杀"]]);
+    const weapon = g.players[1].equipment.weapon = take(g,"诸葛连弩");
+    const next = move(g,"play",a => a.target === 1 && a.extra?.[0] === 0);
+    if (spare) {
+      assert.equal(next.prompt.kind,"borrow");
+      assert.equal(next.prompt.actor,1);
+      assert.equal(next.players[1].equipment.weapon,weapon);
+      assert(actions(next,"respond").length);
+    } else {
+      assert.equal(next.prompt.kind,"play");
+      assert.equal(next.prompt.actor,0);
+      assert.deepEqual(next.players[0].hand,[weapon]);
+      assert.deepEqual(next.players[1].hand,g.players[1].hand);
+      assert.equal(next.players[1].equipment.weapon,undefined);
+    }
+  }
+  const empty = position(["张飞","甘宁","诸葛亮"],[["借刀杀人"]]);
+  empty.players[1].equipment.weapon = take(empty,"诸葛连弩");
+  assert(!actions(empty,"play").some(a => a.target === 1 && a.extra?.[0] === 2));
+});
+
 test("武圣 cannot use a consumed bow for range or attack again using a second red card", () => {
   const g = position(["关羽","甘宁"],[["闪"]]);
   const bow = g.players[0].equipment.weapon = take(g,"麒麟弓");

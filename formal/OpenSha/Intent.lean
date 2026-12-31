@@ -457,7 +457,8 @@ theorem empty_block (s : Frame) (t : Nat) (q : Person) (name : String) (h : has 
 
 def targetArgs (s : Frame) (c : Command) (k a t : Nat) (p q : Person) : List Int :=
   let paid := if a = s.actor then c.costs else []
-  let hand := if s.reviewed? = some true ∧ k = 10 then q.hand.length else remaining s t q c
+  let hand := if s.reviewed? = some true ∧ (k = 10 ∨ (a ≠ s.actor ∧ k = 1))
+    then q.hand.length else remaining s t q c
   let d := distance s a t p q paid
   let limited := k == 6 || k == 13
   let name := if a == s.actor then effective c else "杀"

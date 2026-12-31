@@ -7,6 +7,7 @@ import {rule} from "../../engine/vm.ts";
 import {productCards, productLayout} from "../../standard/product-table.ts";
 import {play, position} from "./positions.mjs";
 import {reference} from "./reference.mjs";
+import {cardActions} from "./card-actions.mjs";
 
 const roles = ["zhu","zhong","fan","nei"];
 const suits = {spade:"♠",heart:"♥",club:"♣",diamond:"♦"};
@@ -96,10 +97,12 @@ function deck(packs) {
 
 // No external modifiers, zones other than hands, or skills that change
 // targeting. Exclude transformed declarations and test both self and others.
+const singles=["杀","火杀","雷杀","决斗","火攻","过河拆桥","顺手牵羊","乐不思蜀","兵粮寸断","闪电","桃","酒"];
+
 function targeting(byName) {
   let targets=0;
   const names=["张飞","甘宁","黄盖","吕蒙","华佗"];
-  for (const card of ["杀","火杀","雷杀","决斗","火攻","过河拆桥","顺手牵羊","乐不思蜀","兵粮寸断","闪电","桃","酒"]) {
+  for (const card of singles) {
     const ref=byName.get(card);
     for (const extra of [false,true]) for(const wounded of [false,true]) {
       const hands=Array.from({length:5},(_,i)=>extra||i%2===1?["闪"]:[]);
@@ -128,7 +131,7 @@ function targeting(byName) {
   return targets;
 }
 
-export async function verifyCore(root) {
+export async function verifyCore(root, skills) {
   const env={lib:{filter:{judge:()=>true,canBeGained:()=>true,canBeDiscarded:()=>true}},
     game:{showIdentity(){}},ui:{},get:{mode:()=>"identity",poptip:()=>"",translation:()=>"",
       suit:c=>c.suit,number:c=>c.number,is:{single:()=>false}},ai:{},_status:{},html:String.raw};
@@ -136,7 +139,8 @@ export async function verifyCore(root) {
     ["game/config.json","mode/identity.js","card/standard.js","card/extra.js"].map(p=>reference(p,root,env)));
   const summary=table(config,mode,env);
   const {byName,...physical}=deck([standard,extra]);
-  return {...summary,...physical,targets:targeting(byName)};
+  skills ??= await reference("character/standard/skill.js",root,env);
+  return {...summary,...physical,targets:targeting(byName),...await cardActions(byName,skills.kongcheng,env,singles)};
 }
 
 if (import.meta.main) console.log("CORE",JSON.stringify(await verifyCore(process.argv[2])));

@@ -616,8 +616,12 @@ function play(scenario,seed,varied=false,trace=false,cold=false,schedule){
       }
       const prefix=successors&&history&&schedule.prefixes.includes(frame.revision)?{...history,seed}:undefined;
       match=schedule?.successors?explore(match,frame,view,a,prefix,menus):submit(match,a);
+      if(schedule?.checkTiming && g.revision===schedule.coldAt){
+        schedule.checkTiming(g,a,match.state);
+        stats.timingChecks++;
+      }
       if(history)history.moves.push({action:command(a),next:project(match.state)});
-      if(cold&&(!schedule?.successors&&match.state.revision===12||schedule?.cold?.includes(match.state.revision))){
+      if(cold&&(!schedule?.successors&&match.state.revision===(schedule?.coldAt??12)||schedule?.cold?.includes(match.state.revision))){
         const text=encode(match),copy=resume?resume(text):restore(heroScenarioById(scenario.id),text);
         assert.deepEqual(project(copy.state),project(match.state));
         if(schedule?.successors)assert.deepEqual(copy.state,match.state);
@@ -705,12 +709,16 @@ function play(scenario,seed,varied=false,trace=false,cold=false,schedule){
 if([matrixProof,regressions,interactions,successors,sweep,released].filter(Boolean).length>1||matrixProof&&proof)
   throw Error("Choose one replay suite");
 if(released){
-  const {releaseGames}=await import("./roster/games.mjs");
+  const {releaseGames,timingGames}=await import("./roster/games.mjs");
   const {poolKeys:keys}=await import("../content/identity-pool.ts");
   for(const {scenario,seed,draft} of releaseGames())play(scenario,seed,false,proof,true,{draft});
   assert.deepEqual(seen,new Set(keys));
   assert.equal(pairs.size,keys.length*(keys.length-1)/2);
   assert(stats.games>=keys.length*4);
+  const timing=[...timingGames()];
+  stats.timingChecks=0;
+  for(const schedule of timing)play(schedule.scenario,schedule.seed,false,proof,true,schedule);
+  assert.equal(stats.timingChecks,timing.length);
   assert.equal(stats.coldRestores,stats.games*2);
   stats.versions=keys.length;
   stats.seats=5*keys.length;

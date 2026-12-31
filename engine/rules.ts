@@ -463,8 +463,12 @@ export function playChoices(g:Game,p:Player,inputs:readonly Material[],list:Acti
     for (const target of valid) {
       if (e.kind === "borrow" && target !== null) {
         for (const other of g.players) {
-          if (other.seat === target || !canDuel(other) ||
-            (g.scenario.training && barred(g,target,other.seat)) ||
+          if (other.seat === target || other.life !== "alive") continue;
+          // The added target is chosen before paying for the trick. The
+          // actual Slash is checked again when the armed player responds.
+          if (g.scenario.identity?.reviewed) {
+            if (prohibits(other,"杀","attack",other.hand.length)) continue;
+          } else if (!canDuel(other) || (g.scenario.training && barred(g,target,other.seat)) ||
             (other === p && prohibits(p,"杀","attack",p.hand.length-Number(p.hand.includes(card))))) continue;
           const strike=g.scenario.cards.find(c=>c.name==="杀");
           if (strike && allowedRange(g,g.players[target],other,strike,undefined,

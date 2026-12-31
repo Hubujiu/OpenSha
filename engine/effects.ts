@@ -245,6 +245,8 @@ export function resolveEffect(g: Game, e: CardEffect) {
       const p = g.players[e.actor], t = g.players[e.target];
       if (p.life !== "dead" && t.life !== "dead" && distance(g, p.seat, t.seat) <= attackRange(g,p)
         && !prohibits(t,"杀","attack",t.hand.length)) ask(g, e);
+      else if (g.scenario.identity?.reviewed && p.life !== "dead" && g.players[e.source].life !== "dead")
+        resolveReply(g,e,null);
       break;
     }
     case "rescue": {

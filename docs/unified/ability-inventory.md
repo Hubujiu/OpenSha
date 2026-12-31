@@ -547,11 +547,11 @@ node --test tools/ability-inventory/index.test.mjs
 | decisionChoice | engine/atomic/decisions.ts | 4 | 3 | engine/effects.ts#L220 |
 | defiance | engine/abilities/defiance.ts | 3 | 1 | engine/effects.ts#L111 |
 | delayAction | engine/atomic/delays.ts | 5 | 3 | engine/effects.ts#L209 |
-| discard | engine/model.ts | 33 | 2 | engine/effects.ts#L256 |
+| discard | engine/model.ts | 33 | 2 | engine/effects.ts#L258 |
 | distress | engine/model.ts | 4 | 3 | engine/effects.ts#L112 |
 | distribute | engine/atomic/events.ts | 2 | 3 | engine/effects.ts#L228 |
 | donate | engine/atomic/gifts.ts | 3 | 2 | engine/effects.ts#L154 |
-| draw | engine/model.ts | 120 | 4 | engine/effects.ts#L261 |
+| draw | engine/model.ts | 120 | 4 | engine/effects.ts#L263 |
 | drawExchange | engine/atomic/sets.ts | 1 | 2 | engine/effects.ts#L217 |
 | duel | engine/model.ts | 10 | 2 | engine/effects.ts#L240 |
 | economy | engine/abilities/economy.ts | 9 | 2 | engine/effects.ts#L130 |
@@ -569,12 +569,12 @@ node --test tools/ability-inventory/index.test.mjs
 | flag | engine/model.ts | 98 | 1 | engine/effects.ts#L230 |
 | forecast | engine/abilities/weather.ts | 4 | 1 | engine/effects.ts#L96 |
 | four | engine/abilities/four.ts | 9 | 2 | engine/effects.ts#L95 |
-| gain | engine/model.ts | 10 | 3 | engine/effects.ts#L258 |
+| gain | engine/model.ts | 10 | 3 | engine/effects.ts#L260 |
 | gateReply | engine/atomic/intercepts.ts | 3 | 3 | engine/effects.ts#L208 |
 | gift | engine/model.ts | 19 | 2 | engine/effects.ts#L232 |
 | giftOffer | engine/atomic/transfers.ts | 5 | 2 | engine/effects.ts#L215 |
 | handOrder | engine/atomic/records.ts | 4 | 3 | engine/effects.ts#L133 |
-| heal | engine/model.ts | 22 | 2 | engine/effects.ts#L262 |
+| heal | engine/model.ts | 22 | 2 | engine/effects.ts#L264 |
 | helped | engine/model.ts | 2 | 1 | engine/effects.ts#L144 |
 | hit | engine/model.ts | 4 | 1 | engine/effects.ts#L236 |
 | hitReply | engine/atomic/intercepts.ts | 4 | 2 | engine/effects.ts#L207 |
@@ -597,7 +597,7 @@ node --test tools/ability-inventory/index.test.mjs
 | loseMaxHp | engine/model.ts | 11 | 3 | engine/effects.ts#L200 |
 | maneuver | engine/abilities/maneuvers.ts | 5 | 2 | engine/effects.ts#L126 |
 | march | engine/contest/types.ts | 2 | 3 | engine/effects.ts#L140 |
-| market | engine/model.ts | 2 | 2 | engine/effects.ts#L258 |
+| market | engine/model.ts | 2 | 2 | engine/effects.ts#L260 |
 | mask | engine/abilities/masks.ts | 9 | 1 | engine/effects.ts#L109 |
 | matching | engine/abilities/deposits.ts | 4 | 2 | engine/effects.ts#L97 |
 | miss | engine/model.ts | 2 | 2 | engine/effects.ts#L237 |
@@ -622,7 +622,7 @@ node --test tools/ability-inventory/index.test.mjs
 | replaceJudge | engine/model.ts | 5 | 2 | engine/effects.ts#L170 |
 | replyAllocation | engine/atomic/transfers.ts | 1 | 3 | engine/effects.ts#L215 |
 | request | engine/model.ts | 4 | 1 | engine/effects.ts#L145 |
-| rescue | engine/model.ts | 6 | 10 | engine/effects.ts#L250 |
+| rescue | engine/model.ts | 6 | 10 | engine/effects.ts#L252 |
 | reserve | engine/atomic/reserves.ts | 1 | 4 | engine/effects.ts#L206 |
 | resolveReply | engine/model.ts | 1 | 2 | engine/effects.ts#L142 |
 | resume | engine/model.ts | 8 | 2 | engine/game.ts#L314 |
@@ -632,7 +632,7 @@ node --test tools/ability-inventory/index.test.mjs
 | sequence | engine/atomic/sequences.ts | 1 | 6 | engine/effects.ts#L218 |
 | setStep | engine/atomic/sets.ts | 3 | 1 | engine/effects.ts#L217 |
 | settle | engine/model.ts | 8 | 1 | engine/effects.ts#L184 |
-| show | engine/model.ts | 2 | 2 | engine/effects.ts#L264 |
+| show | engine/model.ts | 2 | 2 | engine/effects.ts#L266 |
 | silver | engine/model.ts | 2 | 1 | engine/effects.ts#L146 |
 | skill | engine/model.ts | 4 | 1 | engine/effects.ts#L201 |
 | skip | engine/model.ts | 6 | 1 | engine/game.ts#L309 |
@@ -651,7 +651,7 @@ node --test tools/ability-inventory/index.test.mjs
 | supply | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L140 |
 | support | engine/contest/types.ts | 2 | 3 | engine/effects.ts#L140 |
 | swapJudge | engine/model.ts | 2 | 3 | engine/effects.ts#L171 |
-| take | engine/model.ts | 13 | 3 | engine/effects.ts#L263 |
+| take | engine/model.ts | 13 | 3 | engine/effects.ts#L265 |
 | talent | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L140 |
 | target | engine/model.ts | 16 | 6 | engine/effects.ts#L178 |
 | targetCheck | engine/model.ts | 1 | 1 | engine/effects.ts#L150 |

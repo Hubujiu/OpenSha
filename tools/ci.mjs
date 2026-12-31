@@ -290,6 +290,7 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     assert.equal(reviewed.versions,pool.released);
     assert.equal(reviewed.heroPairs,pool.released*(pool.released-1)/2);
     assert.equal(reviewed.leanGames,reviewed.games);
+    assert(reviewed.timingChecks>=2);
     assert(reviewed.negativeChecks>=8);
     assert.equal(reviewed.coldRestores,2*reviewed.games);
     assert.equal(reviewed.leanCommands,reviewed.legalCommands);
