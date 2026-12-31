@@ -12,7 +12,7 @@
 | --- | --- | --- | --- |
 | mask | 33 | 49 | [masks.ts#L90](../../../engine/abilities/masks.ts#L90)、[masks.ts#L143](../../../engine/abilities/masks.ts#L143) |
 | loan | 76 | 112 | [loadout.ts#L77](../../../engine/abilities/loadout.ts#L77) |
-| partner | 25 | 40 | [opening.ts#L128](../../../engine/contest/opening.ts#L128) |
+| partner | 25 | 40 | [opening.ts#L135](../../../engine/contest/opening.ts#L135) |
 | talent | 1 | 14 | [events.ts#L294](../../../engine/contest/events.ts#L294) |
 
 ## 动态持有查询
@@ -63,8 +63,8 @@
 | [strikes.ts#L48](../../../engine/atomic/strikes.ts#L48) | `enabled` | `has(a.key)` | compiled-programs | 2 |
 | [suits.ts#L21](../../../engine/atomic/suits.ts#L21) | `ready` | `has(a.key)` | compiled-programs | 2 |
 | [transfers.ts#L36](../../../engine/atomic/transfers.ts#L36) | `program` | `has(h.key)` | compiled-programs | 3 |
-| [rules.ts#L338](../../../engine/rules.ts#L338) | `materials` | `has(key)` | compiled-programs | 1 |
-| [rules.ts#L405](../../../engine/rules.ts#L405) | `activeSkills.ready` | `has(name)` | literal-callers | 1 |
+| [rules.ts#L341](../../../engine/rules.ts#L341) | `materials` | `has(key)` | compiled-programs | 1 |
+| [rules.ts#L408](../../../engine/rules.ts#L408) | `activeSkills.ready` | `has(name)` | literal-callers | 1 |
 
 ## 实验台订阅副本
 
@@ -147,7 +147,7 @@
 
 ## 兼容赛制
 
-这些规则保留在历史场景中，不计入产品初始技能。
+这些规则保留在历史场景中，不计入安装目录初始技能。
 
 | 机制 | 时机 | 处理 | 能力 | 上下文 | 来源 |
 | --- | --- | --- | --- | --- | --- |

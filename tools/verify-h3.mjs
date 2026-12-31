@@ -9,7 +9,7 @@ import {command,project,certify} from "../engine/kernel.ts";
 import {simaMode,simaDecision} from "../tests/sima-pilot.ts";
 import {caoMode,caoDecision} from "../tests/cao-pilot.ts";
 import {caiDecision,caiMode} from "../tests/cai-pilot.ts";
-import {load} from "../ui/session.ts";
+import {load} from "../standard/archive-session.ts";
 import {pilotSpeech} from "../ui/hero-voice.ts";
 
 mkdirSync(".nsh/verify",{recursive:true});

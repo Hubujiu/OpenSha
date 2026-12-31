@@ -29,10 +29,11 @@ const keyList=(m,keys)=>list(keys.map(k=>named(m.profiles,k)));
 function overview(m){
   const s=m.summary,t=s.materials,a=s.installed.classifications;
   return doc([...header('P0 · 技能与 Effect 能力映射'),
+    '范围为历史安装目录和实验台。当前仅开放[武将准入表](../../roster.md)标明启用的版本。',
     '[逐版本执行证据与能力缺口](gaps.md)列出全部版本、分句、程序入口与结构依据。',
     '从武将版本、技能键或分句需求出发，可以查到对应操作、队列结构和执行位置。反查时先看具体规则或子步骤，再看同类能力。用同一个词描述两个动作，不能据此断定它们能互换。',
     table(['范围','本次结果','证据边界'],[
-      ['[技能](skills.md)',s.productHeroes+' 个产品版本，'+s.productInitialSkills+' 个初始绑定。连同实验台和衍生能力共 '+s.knownSkillKeys+' 个键、'+s.profiles+' 条持有者记录',s.unresolvedSkillMappings+' 个未定位映射，'+s.inline+' 个无直接队列构造的技能另列同步结果'],
+      ['[技能](skills.md)',s.productHeroes+' 个安装版本，'+s.productInitialSkills+' 个初始绑定。连同实验台和衍生能力共 '+s.knownSkillKeys+' 个键、'+s.profiles+' 条持有者记录',s.unresolvedSkillMappings+' 个未定位映射，'+s.inline+' 个无直接队列构造的技能另列同步结果'],
       ['[规则](skills.md)',s.ruleIds+' 个技能规则编号，'+s.ruleBindings+' 条绑定。另有 '+s.cardRules+' 条卡牌规则和 '+s.copies+' 条复制订阅','按技能键和程序编号定位。'+s.versionCases+' 个程序区分新旧结算或回放凭据，其中 '+s.legacyEditions+' 个保留旧事件程序体'],
       ['[Effect](effects.md)',s.effectKinds+' 类、'+s.effectShapes+' 个结构、'+s.branches+' 个子分支、'+s.parameters+' 条参数取值记录',s.directShapes+' 个结构有直接构造，'+s.factoryOnlyShapes+' 个以类型明确的工厂实参定位。每类一个分发分支'],
       ['[原子操作](operations.md)',s.atomicCapabilities+' 项登记，'+s.referencedOperations+' 项由技能规则引用。'+s.commands+' 个共用命令',s.commandKinds+' 类用命令工厂，'+s.hostKinds+' 类用续体工厂，'+s.nativeKinds+' 类直接构造。所有排程共用同一调度接口'],
@@ -68,12 +69,12 @@ function skillPage(m){
     const contexts=distinct([...p.context,...rules.flatMap(r=>r.context)]);
     const backend=distinct(rules.flatMap(r=>r.backend));
     const basis=[...contexts,...backend,...rules.filter(r=>!r.context.length&&!r.backend.length).map(r=>r.point)];
-    const label=p.product?labels[p.product.assessment]:p.initial?'实验台':p.derivedMaterial?'产品衍生':'追加能力';
+    const label=p.product?labels[p.product.assessment]:p.initial?'实验台':p.derivedMaterial?'安装衍生':'追加能力';
     return [p.owner+' · '+p.title,code(p.key),p.timing+'。'+p.meaning,verbs(p),list(p.ruleIds),
       list(basis.length?basis:[skill.inline?.result]),label];
   });
   return doc([...header('持有者、技能与规则'),
-    '每行是一名持有者与一个运行时技能键的组合。产品和实验台复用同一持有者时只列一次。时机与行为概述当前实现。范围核对细节见[材料表](materials.md)。',
+    '每行是一名持有者与一个运行时技能键的组合。安装目录和实验台复用同一持有者时只列一次。时机与行为概述当前实现。范围核对细节见[材料表](materials.md)。',
     '表中列出规则的登记后端和相关流程，顺序不表示执行先后。完整 JSON 可查看每个绑定的程序、可执行入口、精确来源和每一处构造候选。',
     table(['持有者 · 技能','键','时机与行为','能力','程序','涉及的 Effect 或同步结果','范围'],rows),
     '## 静态构造点的归属例外',
@@ -143,7 +144,7 @@ function contextsPage(m){
     table(['牌名','张数','行为','处理','能力','程序','上下文'],m.cards.map(c=>[
       c.name,c.count,code(c.effect.kind),c.meaning,verbs(c),list(c.ruleIds),list(c.context)])),
     '## 兼容赛制',
-    '这些规则保留在历史场景中，不计入产品初始技能。',
+    '这些规则保留在历史场景中，不计入安装目录初始技能。',
     table(['机制','时机','处理','能力','上下文','来源'],m.contests.map(c=>[
       c.title,c.timing,c.meaning,verbs(c),list(c.context),list(c.sites.map(site))])),
     '## 系统流程',

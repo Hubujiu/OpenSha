@@ -16,8 +16,9 @@ export function plan(paths){
     if(p===records||p==="style-review/legacy.json"||p.startsWith("tools/art/")||isPortrait(p)){
       todo.add("art");continue;
     }
+    if(p==="docs/roster.md"||p.startsWith("tools/roster/")){todo.add("proof");todo.add("code");continue;}
     if(/^docs\/consolidation\/.*\.(json|csv)$/.test(p)){todo.add("code");continue;}
-    if(/^docs\/unified\/.*\.(json|md)$/.test(p)){todo.add("code");continue;}
+    if(/^docs\/unified\/.*\.(jsonl?|csv|md)$/.test(p)){todo.add("code");continue;}
     if(/^(README\.md|ASSETS\.md|LICENSE$|LICENSES\/|docs\/|\.github\/|\.agents\/)/.test(p)||p.endsWith(".md"))continue;
     if(/^tools\/(effect-settlement-runtime|quantity-runtime|mission-answers|pool-interactions|pool-successors|strain)\.mjs$/.test(p))todo.add("proof");
     if(/^tools\/(identity-intake\/(index|compile|preflight|stage|play|trials|screen|options|bundle|admission(?:\.test)?|product|witnesses|receipts)|compile-(roster|skills|training)|skill-materials\/programs)\.mjs$/.test(p))todo.add("proof");

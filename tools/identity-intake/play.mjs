@@ -3,9 +3,9 @@
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {poolKeys} from '../../content/identity-pool.ts';
-import {admitCatalog,productionCatalog,catalogSource} from '../../engine/skill-dsl/catalog.ts';
-import {admittedIdentity,heroScenarioById,unifiedIdentity} from '../../standard/unified-identity.ts';
+import {poolKeys} from '../../content/installed-pool.ts';
+import {admitCatalog,installedCatalog,catalogSource} from '../../engine/skill-dsl/catalog.ts';
+import {admittedIdentity,heroScenarioById,installedIdentity} from '../../standard/unified-identity.ts';
 import {newMatch,restore,encode,submit} from '../../engine/match.ts';
 import {project,command,authorize} from '../../engine/kernel.ts';
 import {checkState} from '../../engine/invariants.ts';
@@ -20,11 +20,11 @@ const plan=JSON.parse(readFileSync('plan.json','utf8'));
 const {baseline,checks,additions}=plan;
 assert.equal(plan.scope,'isolated-identity-build');
 assert.deepEqual(poolKeys,[...baseline,...additions]);
-const pool=admittedIdentity(productionCatalog);
-assert.deepEqual(pool,unifiedIdentity());
+const pool=admittedIdentity(installedCatalog);
+assert.deepEqual(pool,installedIdentity());
 assert.deepEqual(heroScenarioById(pool.id),pool);
 const verified=admitCatalog(readFileSync('compiled/catalog.json','utf8'),true);
-assert.deepEqual(verified,productionCatalog);
+assert.deepEqual(verified,installedCatalog);
 const names=new Set(checks.map(c=>c.versionKey));
 const result={games:[],source:plan.source,versions:poolKeys.length,initial:verified.heroes.flatMap(r=>r.skills).length,
   forged:0,cold:0,commands:0,negative:0,steps:0,activations:[],prices:[],duels:[]};

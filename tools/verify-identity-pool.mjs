@@ -4,23 +4,26 @@ import assert from "node:assert/strict";
 import {spawnSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
 import {heroCatalog} from "../content/hero-catalog.ts";
-import {inIdentityPool,poolFromId,poolKeys,ruleEdition,ruleIdentity} from "../content/identity-pool.ts";
+import {inIdentityPool,poolFromId,poolKeys,ruleEdition,ruleIdentity} from "../content/installed-pool.ts";
 import {localRulePack} from "../content/selected.ts";
 import {project} from "../engine/kernel.ts";
 import {newMatch,submit,restore,encode} from "../engine/match.ts";
 import {legalActions} from "../engine/rules.ts";
 import {readPack} from "../engine/ruleset/pack.ts";
-import {admitCatalog,admittedKeys,catalogSource,productionCatalog} from "../engine/skill-dsl/catalog.ts";
+import {admitCatalog,admittedKeys,catalogSource,installedCatalog} from "../engine/skill-dsl/catalog.ts";
 import {perspective} from "../engine/view.ts";
-import {admittedIdentity,heroScenarioById,heroVersion,unifiedIdentity} from "../standard/unified-identity.ts";
-import {startChosenProductTable} from "../standard/product-table.ts";
+import {admittedIdentity,heroScenarioById,heroVersion,installedIdentity} from "../standard/unified-identity.ts";
+import {archiveTable} from "../standard/archive-session.ts";
+import {poolKeys as released} from "../content/identity-pool.ts";
+import {productLayout,startChosenProductTable} from "../standard/product-table.ts";
+import {load} from "../ui/session.ts";
 
 const catalog=heroCatalog.map(h=>h.versionKey);
 assert.deepEqual(poolKeys,catalog);
-assert.deepEqual(admittedKeys(productionCatalog),catalog);
+assert.deepEqual(admittedKeys(installedCatalog),catalog);
 
 const pending=[],widths=new Set(),firstSeats=new Set(),seen=new Set(),versions=new Set();
-const stats={products:catalog.length,drafts:0,promoted:0,restricted:0,legacy:0,commands:0,refusals:0,tampered:0};
+const stats={products:catalog.length,drafts:0,promoted:0,released:released.length,reviewedDrafts:0,restricted:0,legacy:0,commands:0,refusals:0,tampered:0};
 const keep=(label,request,expected,actual)=>pending.push({label,input:{request,actual},expected});
 const version=h=>{
   const key=heroVersion(h);
@@ -41,15 +44,16 @@ function bundleOrder(s){
 function record(label,s,seed,keys,{allowed=catalog,wanted=null,moves}={}){
   let match=newMatch(s,seed);
   const initial=match.state,frame=project(initial);
-  const {id}=s,edition=ruleEdition(s);
-  const actors=[...initial.draft.order],candidates=initial.draft.pool.map(row=>row.map(version));
+  const {id}=s,edition=s.identity.reviewed?2:ruleEdition(s);
+  const actors=[...initial.draft.order],candidates=initial.draft.pool.map(row=>edition===2?[]:row.map(version));
   // Keep the license independent even when the requested order happens
   // to be the complete receipt. A test may corrupt either one in isolation.
   const request={id,edition,seed,allowed:[...allowed],keys:[...keys],wanted,picks:[]};
   const actual={id,edition,versions:s.identity.generals.map(version),bundleOrder:bundleOrder(s),
     roles:frame.people.map(p=>p.role),first:initial.first,actors,count:frame.count,candidates,
-    projected:frame.pool,rng:initial.rng,initialOrder:[],chosen:[],generals:[]};
-  assert.equal(frame.ruleEdition??0,edition);
+    projected:edition===2?actors.map(()=>[]):frame.pool,rng:initial.rng,initialOrder:[],chosen:[],generals:[]};
+  assert.equal(frame.ruleEdition??0,Math.min(1,edition));
+  assert.equal(frame.reviewed,edition===2?true:undefined);
   assert.deepEqual(frame.pool,initial.draft.pool.map(row=>row.map(ruleIdentity)));
   assert.deepEqual(poolFromId(id).generals.map(version),actual.versions);
   if(moves)assert.equal(moves.length,5);
@@ -59,6 +63,18 @@ function record(label,s,seed,keys,{allowed=catalog,wanted=null,moves}={}){
     assert.equal(actor,actors[i]);
     assert.deepEqual(g.draft.order,actors.slice(i));
     const view=perspective(g,actor);
+    if(edition===2){
+      const snap=project(g), size=Math.min(keys.length-i,[3,4,3,5][snap.people[actor].role]);
+      assert.equal(snap.count,size);
+      candidates[actor]=g.draft.pool[actor].slice(0,size).map(version);
+      actual.projected[actor]=snap.pool[actor].slice(0,size);
+      for(const other of actors)if(other!==actor)assert.deepEqual(perspective(g,other).candidates,[]);
+      for(const row of g.draft.pool){
+        const left=new Set(keys.filter(k=>!actual.chosen.includes(k)));
+        assert.equal(row.length,left.size);
+        assert.deepEqual(new Set(row.map(version)),left);
+      }
+    }
     assert.deepEqual(view.candidates.map(version),candidates[actor]);
     if(!i)for(const other of actors.slice(1))assert.deepEqual(perspective(g,other).candidates,[]);
     const options=legalActions(g);
@@ -72,7 +88,10 @@ function record(label,s,seed,keys,{allowed=catalog,wanted=null,moves}={}){
     actual.chosen.push(version(match.state.players[actor].general));
     actual.generals.push(next.people[actor].general);
     if(i<4){
-      assert.deepEqual(next.pool,actual.projected);
+      if(edition===2){
+        const chosen=actual.generals.at(-1);
+        assert.deepEqual(next.pool,project(g).pool.map(row=>row.filter(name=>name!==chosen)));
+      }else assert.deepEqual(next.pool,actual.projected);
       assert.equal(match.state.rng,actual.rng);
       assert.deepEqual(match.state.initialOrder,[]);
     }
@@ -80,17 +99,18 @@ function record(label,s,seed,keys,{allowed=catalog,wanted=null,moves}={}){
   }
   assert.equal(match.state.draft,null);
   actual.initialOrder=match.state.initialOrder;
-  assert.equal(actual.initialOrder.length,s.cards.length);
+  assert.equal(actual.initialOrder.length,initial.drawPile.length);
   if(wanted!==null){
     assert.equal(actual.candidates[0][0],wanted);
     assert.equal(version(match.state.players[0].general),wanted);
     seen.add(wanted);
-    stats.promoted++;
+    if(allowed!==released)stats.promoted++;
   }
   widths.add(actual.count);
   firstSeats.add(actual.first);
   actual.chosen.forEach(k=>versions.add(k));
   if(allowed!==catalog)stats.restricted++;
+  if(edition===2)stats.reviewedDrafts++;
   if(!edition)stats.legacy++;
   stats.drafts++;
   keep(label,request,actual);
@@ -104,7 +124,7 @@ for(let n=5;n<=catalog.length;n++){
   const keys=rotate(catalog,(n*13+7)%catalog.length).slice(0,n);
   if(n%2===0)keys.reverse();
   const seed=n===5?0:n===10?0xffffffff:n===15?0x80000000:Math.imul(n,2654435761)>>>0;
-  const s=unifiedIdentity(keys),old=heroScenarioById(previous(s.id));
+  const s=installedIdentity(keys),old=heroScenarioById(previous(s.id));
   const a=record("current-"+n,s,seed,keys);
   const b=record("archived-"+n,old,seed,keys);
   assert.equal(a.request.edition,1);
@@ -114,11 +134,11 @@ for(let n=5;n<=catalog.length;n++){
   records.push(a);
 }
 
-// Reach every installed version through the same command path as the UI.
+// Preserve the entire historical installation as a regression corpus.
 // This includes the no-op exchange with the original first candidate.
-const seed=8932,base=record("unmodified",unifiedIdentity(),seed,catalog);
+const seed=8932,base=record("unmodified",installedIdentity(),seed,catalog);
 for(const wanted of catalog){
-  const chosen=startChosenProductTable(wanted,seed);
+  const chosen=archiveTable.choose(wanted,seed);
   const r=record("promote-"+wanted,chosen.state.scenario,seed,catalog,{wanted,moves:chosen.moves});
   assert.equal(encode(r.match),encode(chosen));
   for(const f of ["roles","first","actors","count","bundleOrder","rng","initialOrder"])
@@ -130,6 +150,31 @@ assert.deepEqual(seen,new Set(catalog));
 assert.deepEqual(versions,new Set(catalog));
 assert.deepEqual(widths,new Set([1,2,3]));
 assert.deepEqual(firstSeats,new Set([0,1,2,3,4]));
+
+// The product has its own, narrower license. Compare the actual five
+// picks, order, aliases and initial deal to Lean for each entry point.
+const localRoles=new Set(), lords=new Set(), releasedPicks=new Set();
+const current=[];
+for (const openingSeed of [1,5,9,11,425,1982,0xffffffff]) {
+  const normal=record("released-"+openingSeed,productLayout,openingSeed,released,{allowed:released});
+  current.push(normal);
+  localRoles.add(normal.actual.roles[0]);
+  lords.add(normal.actual.first);
+  for(const wanted of released){
+    const chosen=startChosenProductTable(wanted,openingSeed);
+    const r=record("released-"+openingSeed+"-"+wanted,chosen.state.scenario,openingSeed,released,
+      {allowed:released,wanted,moves:chosen.moves});
+    assert.equal(encode(r.match),encode(chosen));
+    assert.equal(encode(load(encode(chosen))),encode(chosen));
+    releasedPicks.add(r.actual.chosen[r.actual.actors.indexOf(0)]);
+    for(const f of ["roles","first","actors","count","bundleOrder","rng","initialOrder"])
+      assert.deepEqual(r.actual[f],normal.actual[f],"released promotion changed "+f);
+  }
+}
+assert.deepEqual(localRoles,new Set([0,1,2,3]));
+assert.deepEqual(lords,new Set([0,1,2,3,4]));
+assert.deepEqual(releasedPicks,new Set(released));
+const [normal]=current;
 
 // A genuine, separately admitted subset in a different order. No headless
 // privilege or on-disk report can stand in for this catalog receipt.
@@ -156,6 +201,34 @@ function refuse(label,source,change){
   stats.refusals++;
 }
 refuse("catalog",base,q=>q.allowed.push("msgs-0-classic"));
+refuse("held-in-production",base,q=>q.allowed=[...released]);
+refuse("wrong-deck",normal,q=>q.edition=1);
+for (const r of current){
+  refuse("hidden-offer-"+r.request.seed,r,q=>{
+    const local=q.picks.find(p=>p.actor===0);
+    local.index=r.actual.candidates[0].length;
+  });
+  refuse("out-of-order-"+r.request.seed,r,q=>q.picks.reverse());
+  keep("reviewed-authentic-"+r.request.seed,r.request,true,r.actual);
+  for(const [label,change] of [
+    ["reused-choice",fake=>fake.candidates[fake.actors[1]][0]=fake.chosen[0]],
+    ["overshared-menu",fake=>fake.candidates[0].push(fake.candidates[0][0])],
+    ["different-deck",fake=>fake.initialOrder[0]=147],
+    ["held-version",fake=>fake.chosen[0]=catalog.find(k=>!released.includes(k))],
+  ]){
+    const fake=structuredClone(r.actual);
+    change(fake);
+    assert.notDeepEqual(fake,r.actual);
+    keep(label+"-"+r.request.seed,r.request,false,fake);
+    stats.tampered++;
+  }
+}
+refuse("expired-roster",normal,q=>q.allowed=catalog);
+refuse("promote-entire-installation",base,q=>{
+  q.edition=2;
+  q.id=q.id.replace("pool-3-","pool-4-");
+});
+refuse("unlicensed-production-pick",normal,q=>q.wanted=catalog.find(k=>!released.includes(k)));
 refuse("restricted",limited,q=>q.allowed.pop());
 refuse("duplicate-license",limited,q=>q.allowed.push(q.allowed[0]));
 refuse("duplicate-key",base,q=>q.keys[0]=q.keys[1]);
@@ -169,7 +242,7 @@ refuse("outside-subset",limited,q=>{
   q.wanted=outsider;
   q.picks.find(p=>p.actor===0).index=0;
   // This would be a valid, canonical pool under the full license.
-  q.id=unifiedIdentity(q.keys.map(k=>k===limited.actual.candidates[0][0]?outsider:k)).id;
+  q.id=installedIdentity(q.keys.map(k=>k===limited.actual.candidates[0][0]?outsider:k)).id;
 });
 refuse("stale-id",base,q=>q.keys.reverse());
 refuse("ignored-choice",base,q=>{
@@ -227,4 +300,6 @@ if(result.error||result.status!==0){
 const lines=result.stdout.trim().split(/\r?\n/);
 assert.equal(lines.length,pending.length);
 for(const [i,row] of pending.entries())assert.deepEqual(JSON.parse(lines[i]),row.expected,row.label);
-console.log("IDENTITY_POOL "+JSON.stringify({...stats,checks:lines.length}));
+const authentic=pending.filter(row=>row.expected===true).length;
+assert.equal(authentic,current.length+1);
+console.log("IDENTITY_POOL "+JSON.stringify({...stats,authentic,checks:lines.length}));

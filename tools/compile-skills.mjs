@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {mkdirSync,readFileSync,writeFileSync} from "node:fs";
 import {dirname,resolve} from "node:path";
 import {fileURLToPath} from "node:url";
-import {admitCatalog,catalogSource,productionCatalog} from "../engine/skill-dsl/catalog.ts";
+import {admitCatalog,catalogSource,installedCatalog} from "../engine/skill-dsl/catalog.ts";
 import {heroSkillBindings} from "../content/hero-skill-bindings.ts";
 import {compileSkillLibrary} from "../engine/skill-dsl/library.ts";
 import {admitSkillLibrary} from "../engine/skill-dsl/admission.ts";
@@ -52,9 +52,9 @@ if(inputIndex>=0||args.includes("--catalog")){
   }
 }else{
   assert.ok(args.every(arg=>["--check","--write"].includes(arg)),"Use --check, --write, or --input FILE --output DIR");
-  assert.deepEqual(productionCatalog.heroes.map(h=>h.versionKey),
+  assert.deepEqual(installedCatalog.heroes.map(h=>h.versionKey),
     heroSkillBindings.filter(h=>h.executableDslComplete).map(h=>h.versionKey));
-  console.log("Verified installed skill sources and programs for "+productionCatalog.heroes.length+
+  console.log("Verified installed skill sources and programs for "+installedCatalog.heroes.length+
     "/"+heroSkillBindings.length+" complete versions.");
   const library=compileSkillLibrary(JSON.stringify(builtinSkillLibrary));
   const compiled=readPack(JSON.stringify({version:1,rules:[...library.pack.rules,...builtinCardRules],labels:builtinCaptions}));

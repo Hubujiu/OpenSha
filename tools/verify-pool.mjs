@@ -3,8 +3,8 @@ import {spawnSync} from "node:child_process";
 import {mkdirSync,writeFileSync,unlinkSync} from "node:fs";
 import {fileURLToPath} from "node:url";
 import {resolve} from "node:path";
-import {poolKeys} from "../content/identity-pool.ts";
-import {heroScenarioById,unifiedIdentity} from "../standard/unified-identity.ts";
+import {poolKeys} from "../content/installed-pool.ts";
+import {heroScenarioById,installedIdentity} from "../standard/unified-identity.ts";
 import {newMatch,submit,restore,encode} from "../engine/match.ts";
 import {command,project,authorize,certify} from "../engine/kernel.ts";
 import {checkState} from "../engine/invariants.ts";
@@ -19,13 +19,16 @@ const root=fileURLToPath(new URL("../",import.meta.url));
 const work=resolve(root,".nsh/verify/mixed");
 const lean=resolve(root,"formal/.lake/build/bin/rules"+(process.platform==="win32"?".exe":""));
 const proof=process.argv.includes("--proof");
+const released=process.argv.includes("--released");
+const controls=released&&proof?(await import("./roster/replay.mjs")).releaseControls:undefined;
+const resume=released?(await import("../ui/session.ts")).load:undefined;
 const matrixProof=process.argv.includes("--matrix-proof");
 const regressions=process.argv.includes("--regressions");
 const interactions=process.argv.includes("--interactions");
 const successors=process.argv.includes("--successors"),sweep=process.argv.includes("--sweep");
 const siblingsProof=process.argv.includes("--siblings");
 if(siblingsProof&&(!proof||!(successors||sweep)))throw Error("--siblings needs --proof and a successor suite");
-const full=unifiedIdentity();
+const full=installedIdentity();
 const stats={games:0,moves:0,coldRestores:0,heroPairs:0,legalCommands:0,leanGames:0,negativeChecks:0};
 const pairs=new Set(),seen=new Set();
 if(successors||sweep)stats.submitted=0;
@@ -586,6 +589,7 @@ function play(scenario,seed,varied=false,trace=false,cold=false,schedule){
       for(const input of commands){authorize(frame,input);stats.legalCommands++}
       history?.menus?.push(commands);
       let a=chooseBotAction(view);
+      if(schedule?.draft&&g.draft)a=schedule.draft[g.revision];
       if(schedule?.select)a=schedule.select(view,a);
       if(varied&&(r=rng(r))%5===0)a=view.actions[(r>>>8)%view.actions.length];
       const choice=schedule?.choices?.[g.revision];
@@ -614,7 +618,7 @@ function play(scenario,seed,varied=false,trace=false,cold=false,schedule){
       match=schedule?.successors?explore(match,frame,view,a,prefix,menus):submit(match,a);
       if(history)history.moves.push({action:command(a),next:project(match.state)});
       if(cold&&(!schedule?.successors&&match.state.revision===12||schedule?.cold?.includes(match.state.revision))){
-        const text=encode(match),copy=restore(heroScenarioById(scenario.id),text);
+        const text=encode(match),copy=resume?resume(text):restore(heroScenarioById(scenario.id),text);
         assert.deepEqual(project(copy.state),project(match.state));
         if(schedule?.successors)assert.deepEqual(copy.state,match.state);
         assert.equal(encode(copy),text);
@@ -625,6 +629,12 @@ function play(scenario,seed,varied=false,trace=false,cold=false,schedule){
     checkState(match.state);
     assert.deepEqual(rulesView(project(match.state)),snapshot(match.state));
     assert(match.state.result);
+    if(resume){
+      const text=encode(match),copy=resume(text);
+      assert.equal(encode(copy),text);
+      assert.deepEqual(copy.state,match.state);
+      stats.coldRestores++;
+    }
     const ids=match.state.players.map(p=>p.general.versionKey);
     assert.equal(new Set(ids).size,5);
     if(schedule?.successors){
@@ -667,6 +677,7 @@ function play(scenario,seed,varied=false,trace=false,cold=false,schedule){
       }
       stats.leanCommands+=count;
       stats.leanGames++;
+      if(controls&&stats.leanGames===1)controls(history,rejectPrefix);
       if(sweep)unlinkSync(file);
       if(successors)checkSuccessor(schedule.id,history,rejectPrefix,authorize);
       schedule?.check?.(history,!!schedule.declined);
@@ -691,9 +702,20 @@ function play(scenario,seed,varied=false,trace=false,cold=false,schedule){
   }
 }
 
-if([matrixProof,regressions,interactions,successors,sweep].filter(Boolean).length>1||matrixProof&&proof)
+if([matrixProof,regressions,interactions,successors,sweep,released].filter(Boolean).length>1||matrixProof&&proof)
   throw Error("Choose one replay suite");
-if(successors||sweep){
+if(released){
+  const {releaseGames}=await import("./roster/games.mjs");
+  const {poolKeys:keys}=await import("../content/identity-pool.ts");
+  for(const {scenario,seed,draft} of releaseGames())play(scenario,seed,false,proof,true,{draft});
+  assert.deepEqual(seen,new Set(keys));
+  assert.equal(pairs.size,keys.length*(keys.length-1)/2);
+  assert(stats.games>=keys.length*4);
+  assert.equal(stats.coldRestores,stats.games*2);
+  stats.versions=keys.length;
+  stats.seats=5*keys.length;
+  stats.roles=4*keys.length;
+}else if(successors||sweep){
   const rows=successorCases(poolKeys,coveringBlocks,sweep);
   const ids=process.argv.slice(2).filter(x=>!["--sweep","--successors","--proof","--siblings"].includes(x)).map(x=>{
     assert(/^(0|[1-9]\d*)$/.test(x)&&rows.some(row=>row.id===Number(x)),"Unknown successor "+x);
@@ -706,7 +728,7 @@ if(successors||sweep){
     if(ids.length&&!ids.includes(row.id))continue;
     try{
       const before={...stats};
-      play(unifiedIdentity(row.pool),row.seed,false,proof,true,row);
+      play(installedIdentity(row.pool),row.seed,false,proof,true,row);
       if(sweep&&!ids.length){
         const total=epochs.get(row.epoch)??{games:0,moves:0,coldRestores:0,legalCommands:0,submitted:0,leanGames:0};
         if(siblingsProof)total.leanSiblings??=0;
@@ -748,7 +770,7 @@ if(successors||sweep){
   const rows=ids.length?ids.map(i=>all[i]):all;
   for(const sample of rows){
     try{
-      play(unifiedIdentity(sample.pool),sample.seed,false,proof,true,sample);
+      play(installedIdentity(sample.pool),sample.seed,false,proof,true,sample);
     }catch(error){
       throw new Error("Interaction "+sample.id+" failed",{cause:error});
     }
@@ -767,20 +789,20 @@ if(successors||sweep){
   const seeds=process.argv.filter(n=>/^\d+$/.test(n)).map(Number);
   for(const seed of seeds.length?seeds:[...ordinary,...varied,...focused.keys()]){
     const schedule=focused.get(seed);
-    const table=schedule?unifiedIdentity(schedule.pool.map(id=>"msgs-"+id+"-classic")):full;
+    const table=schedule?installedIdentity(schedule.pool.map(id=>"msgs-"+id+"-classic")):full;
     play(table,seed,varied.includes(seed),proof,true,schedule);
     if(schedule?.alternate)play(table,seed,false,proof,true,
       {...schedule,declined:true,choices:schedule.alternate});
     if(schedule?.reply)play(table,seed,false,proof,true,
       {...schedule,declined:true,choices:{...schedule.choices,[schedule.reply]:1}});
   }
-  if(!seeds.length)for(const n of [5,10,15])play(unifiedIdentity(poolKeys.slice(0,n)),n+20000,false,proof,true);
+  if(!seeds.length)for(const n of [5,10,15])play(installedIdentity(poolKeys.slice(0,n)),n+20000,false,proof,true);
 }else{
   const failures=[];
   const seeds=matrixProof?process.argv.slice(2).filter(x=>x!=="--matrix-proof"):[];
   const rows=matrixCases(coveringBlocks(poolKeys.length),seeds);
   for(const {block,seed,varied,cold} of rows){
-    const scenario=unifiedIdentity(block.map(i=>poolKeys[i]));
+    const scenario=installedIdentity(block.map(i=>poolKeys[i]));
     assert.deepEqual(heroScenarioById(scenario.id),scenario);
     try {
       play(scenario,seed,varied,matrixProof,cold);

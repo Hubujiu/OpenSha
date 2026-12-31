@@ -8,8 +8,8 @@ import {newMatch,submit,encode} from '../../engine/match.ts';
 import {chooseBotAction} from '../../engine/bot.ts';
 import {perspective} from '../../engine/view.ts';
 import {challengePrograms} from '../../engine/skill-dsl/installed.ts';
-import {poolKeys} from '../../content/identity-pool.ts';
-import {unifiedIdentity} from '../../standard/unified-identity.ts';
+import {poolKeys} from '../../content/installed-pool.ts';
+import {installedIdentity} from '../../standard/unified-identity.ts';
 
 function trial(...rules){
   const {versionKey}=rules[0];
@@ -24,7 +24,7 @@ function paidMatch(seed){
   const a=challengePrograms.find(x=>!x.compare&&x.prices.some(p=>p[0]==='hp'));
   const keys=[...new Set([a.versionKey,...poolKeys])].slice(0,5);
   const trace={moves:[]},trialPlan=trial(a),book=trialWitnesses(trialPlan);
-  let match=newMatch(unifiedIdentity(keys),seed),receipt;
+  let match=newMatch(installedIdentity(keys),seed),receipt;
   while(match.state.prompt&&trace.moves.length<600){
     const g=match.state,q=g.prompt,view=perspective(g,q.actor);
     const index=q.kind==='pick'?q.options.findIndex(o=>o.steps.some(s=>s.kind==='challenge'&&

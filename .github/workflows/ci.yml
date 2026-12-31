@@ -50,10 +50,10 @@ jobs:
       - name: Play one complete five-player game in the browser
         if: steps.plan.outputs.code == 'true'
         run: nsh test App.test.tsx --target web --filter "a five-player game completes" --junit .nsh/ci/reports/five-player-web.xml
-      - name: Play a selected extended hero on Windows
+      - name: Play a selected reviewed hero on Windows
         if: steps.plan.outputs.code == 'true'
         run: nsh test HeroSelection.test.tsx --target windows --filter "a chosen hero can be played, saved, cold resumed and finished" --junit .nsh/ci/reports/chosen-hero-windows.xml
-      - name: Play a selected extended hero in the browser
+      - name: Play a selected reviewed hero in the browser
         if: steps.plan.outputs.code == 'true'
         run: nsh test HeroSelection.test.tsx --target web --filter "a chosen hero can be played, saved, cold resumed and finished" --junit .nsh/ci/reports/chosen-hero-web.xml
       - name: Verify source tree

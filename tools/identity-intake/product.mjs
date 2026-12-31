@@ -6,18 +6,19 @@ import {readFileSync} from 'node:fs';
 import {heroCatalog,heroLegacyId} from '../../content/hero-catalog.ts';
 import {heroCompositions} from '../../content/hero-compositions.ts';
 import {importLabels} from '../../content/compiled/identity-imports.ts';
-import {poolKeys} from '../../content/identity-pool.ts';
+import {poolKeys} from '../../content/installed-pool.ts';
 import {newMatch,submit} from '../../engine/match.ts';
 import {legalActions} from '../../engine/rules.ts';
-import {productionCatalog} from '../../engine/skill-dsl/catalog.ts';
+import {installedCatalog} from '../../engine/skill-dsl/catalog.ts';
 import {pilotGeneral,pilotKeys} from '../../standard/hero-pilot.ts';
+import {productionCatalog} from '../../content/identity-pool.ts';
 import {productHeroes} from '../../standard/product-heroes.ts';
-import {heroIdentity,heroScenarioById,heroVersion,unifiedIdentity} from '../../standard/unified-identity.ts';
-import {load,serialize,startChosenProductTable,startProductTable} from '../../ui/session.ts';
+import {heroIdentity,heroScenarioById,heroVersion,installedIdentity} from '../../standard/unified-identity.ts';
+import {load,serialize,archiveTable} from '../../standard/archive-session.ts';
 import {instruction,message,skillCaption,skillTitle,skills} from '../../ui/labels.ts';
 
 function archive(keys){
-  const stock=unifiedIdentity(keys);
+  const stock=installedIdentity(keys);
   const ids=new Set([stock.id,stock.id.replace('pool-3-','pool-2-'),'identity-1-8-2',
     ...heroCatalog.flatMap(h=>h.identity.counts.map(n=>heroLegacyId(h,n))),
     ...heroCompositions.map(h=>h.scenarioId)]);
@@ -44,14 +45,16 @@ function archive(keys){
 function inspect({baseline,additions,checks}){
   const order=[...baseline,...additions];
   assert.deepEqual(poolKeys,order);
-  assert.deepEqual(productHeroes.map(h=>h.versionKey),order);
-  assert.deepEqual(productionCatalog.heroes.map(h=>h.versionKey),order);
-  assert.deepEqual(startProductTable(27).state.scenario.identity.generals.map(h=>h.versionKey),order);
+  const released=productHeroes.map(h=>h.versionKey);
+  assert.deepEqual(released,productionCatalog.heroes.map(h=>h.versionKey));
+  assert(additions.every(k=>!released.includes(k)), "Staged additions cannot enter the released pool");
+  assert.deepEqual(installedCatalog.heroes.map(h=>h.versionKey),order);
+  assert.deepEqual(archiveTable.start(27).state.scenario.identity.generals.map(h=>h.versionKey),order);
   const newcomers=checks.filter(c=>!c.installed);
   assert.deepEqual(newcomers.map(c=>c.versionKey),additions);
   assert.deepEqual(importLabels.map(([k,title])=>[k,title]),newcomers.flatMap(c=>
     c.compiled.map(({key},i)=>[key,c.evidence[i].material.name])));
-  const slots=productionCatalog.heroes.flatMap(h=>h.skills);
+  const slots=installedCatalog.heroes.flatMap(h=>h.skills);
   for(const {key} of slots){
     assert(skills[key]?.trim(),'Missing description '+key);
     assert(skillTitle(key)&&!skillTitle(key).includes('/sk-'),'Missing title '+key);
@@ -67,7 +70,7 @@ function inspect({baseline,additions,checks}){
   }
   const selected=[];
   for(const key of additions){
-    const m=startChosenProductTable(key,2718);
+    const m=archiveTable.choose(key,2718);
     assert.equal(m.state.players.length,5);
     assert.equal(m.moves.length,5);
     assert.equal(heroVersion(m.state.players[0].general),key);

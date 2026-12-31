@@ -4,7 +4,7 @@
 
 [总览](README.md) · [技能](skills.md) · [Effect](effects.md) · [操作](operations.md) · [场景](contexts.md) · [材料](materials.md)
 
-每行是一名持有者与一个运行时技能键的组合。产品和实验台复用同一持有者时只列一次。时机与行为概述当前实现。范围核对细节见[材料表](materials.md)。
+每行是一名持有者与一个运行时技能键的组合。安装目录和实验台复用同一持有者时只列一次。时机与行为概述当前实现。范围核对细节见[材料表](materials.md)。
 
 表中列出规则的登记后端和相关流程，顺序不表示执行先后。完整 JSON 可查看每个绑定的程序、可执行入口、精确来源和每一处构造候选。
 
@@ -281,9 +281,9 @@
 | 司马懿·神 · 连破 | `连破` | 有击杀记录的回合结束。每回合至多一次可获得额外回合，额外回合独立计算 | 阵亡与结局、历史与凭据、次数与期限、持有者确认、额外回合 | — | endurance.发动、endurance.连破、extraTurn | 实验台 |
 | 张辽·神 · 夺锐 | `夺锐` | 出牌阶段伤害他人后。先结算废栏与失装反应，再从许可表借一有效技能并临时压制原持有者，到期或死亡归还 | 装备栏状态、支付与复验、顺序与续体、授予或借用技能、失技与压制、次数与期限 | — | seizure | 实验台 |
 | 张辽·神 · 止啼 | `止啼` | 手牌上限及受伤、拼点胜、决斗胜后。压低范围内其他受伤者手牌上限，满足条件可恢复装备栏 | 攻击与用牌范围、手牌上限与豁免、历史与凭据、密选与拼点、装备栏状态 | — | seizure | 实验台 |
-| SP孙尚香 · 枭姬 | `msgs-3004-classic/sk-3007` | 返乡后失去装备。按装备离区记录逐次询问，可摸两张 | 历史与凭据、持有者确认、摸牌 | 1400002 | progress、draw、logSkill | 产品衍生 |
-| 钟会 · 排异 | `msgs-263-classic/sk-273` | 自立后出牌阶段限一次。移一权令目标摸二，结算后其手牌更多则伤害一点 | 次数与期限、选择实体牌、专属牌堆、支付与复验、选择角色、摸牌、造成伤害 | 1000004 | field、damage、draw、flag、logSkill | 产品衍生 |
-| 毌丘俭 · 清侧 | `msgs-3120-classic/sk-3123` | 鸿举后出牌阶段。选一荣与场上一件装备或判定区牌，支付并弃置 | 选择实体牌、选择角色、专属牌堆、支付与复验、弃置实体牌 | 1000006 | field、logSkill | 产品衍生 |
+| SP孙尚香 · 枭姬 | `msgs-3004-classic/sk-3007` | 返乡后失去装备。按装备离区记录逐次询问，可摸两张 | 历史与凭据、持有者确认、摸牌 | 1400002 | progress、draw、logSkill | 安装衍生 |
+| 钟会 · 排异 | `msgs-263-classic/sk-273` | 自立后出牌阶段限一次。移一权令目标摸二，结算后其手牌更多则伤害一点 | 次数与期限、选择实体牌、专属牌堆、支付与复验、选择角色、摸牌、造成伤害 | 1000004 | field、damage、draw、flag、logSkill | 安装衍生 |
+| 毌丘俭 · 清侧 | `msgs-3120-classic/sk-3123` | 鸿举后出牌阶段。选一荣与场上一件装备或判定区牌，支付并弃置 | 选择实体牌、选择角色、专属牌堆、支付与复验、弃置实体牌 | 1000006 | field、logSkill | 安装衍生 |
 | 陆抗 · 集智 | `集智` | 决堰宝物收益下使用锦囊。可摸一，若为基本牌可弃置并增加本回合手牌上限 | 持有者确认、摸牌、弃置实体牌、手牌上限与豁免 | — | discard、flag、insight、slots.集智 | 追加能力 |
 | 姜维 · 观星 | `观星` | 志继后准备及结束阶段。按存活人数私看重排，准备阶段全置底可在结束阶段再发动 | 持有者确认、私看、牌堆顶底操作、本回合标记 | — | flag、legacy.观星、skill、stars | 追加能力 |
 | 孙策 · 英姿 | `英姿` | 魂姿后摸牌和弃牌。固定多摸一，手牌上限以体力上限为基数 | 摸牌数修正、手牌上限与豁免 | — | discard、phase | 追加能力 |
@@ -335,7 +335,7 @@
 | SP庞德·马术 | modifier | 有向距离 | [core.ts#L167](../../../engine/ruleset/core.ts#L167) |
 | 谋马超·马术 | modifier | 有向距离 | [core.ts#L167](../../../engine/ruleset/core.ts#L167) |
 | 公孙瓒·义从 | modifier | 有向距离 | [core.ts#L167](../../../engine/ruleset/core.ts#L167) |
-| 袁绍·乱击 | #materials | 两张同花色手牌组合 | [rules.ts#L369](../../../engine/rules.ts#L369) |
+| 袁绍·乱击 | #materials | 两张同花色手牌组合 | [rules.ts#L372](../../../engine/rules.ts#L372) |
 | 甄姬·倾国 | viewAs | 牌面与响应材料 | [queries.ts#L22](../../../engine/atomic/queries.ts#L22) |
 | 吕蒙·克己 | skipPhase | 弃牌阶段跳过判据 | [queries.ts#L22](../../../engine/atomic/queries.ts#L22) |
 | 卧龙诸葛亮·八阵 | #item | 虚拟防具查询 | [rules.ts#L88](../../../engine/rules.ts#L88) |
@@ -390,11 +390,11 @@
 
 | 程序 | 技能 | 范围 | 旧版 | 新版 | 关联 Effect | 执行依据 |
 | --- | --- | --- | --- | --- | --- | --- |
-| 100016 | 吕蒙·克己 | 阶段入口 | 未使用或打出杀且手牌超限时才询问。 | 本回合出牌阶段未使用或打出杀即可询问。即使手牌未超限也能选择跳过，为他人打出杀计入记录。 | phase、skip | [game.ts#L161](../../../engine/game.ts#L161)、[responses.ts#L79](../../../engine/responses.ts#L79)、[phase-offer.ts#L27](../../../engine/atomic/phase-offer.ts#L27) |
+| 100016 | 吕蒙·克己 | 阶段入口 | 未使用或打出杀且手牌超限时才询问。 | 本回合出牌阶段未使用或打出杀即可询问。即使手牌未超限也能选择跳过，为他人打出杀计入记录。 | phase、skip | [game.ts#L162](../../../engine/game.ts#L162)、[responses.ts#L79](../../../engine/responses.ts#L79)、[phase-offer.ts#L27](../../../engine/atomic/phase-offer.ts#L27) |
 | 300007 | 郭嘉·遗计 | 事件程序 | 按次序分牌，接受分配后显式推进到下一点。放弃首点可能失去后续机会。 | 同时私看待分配的两张牌，自选交付次序。按点记录询问，放弃首点后仍会询问下一点。 | eventChoice、distribute | [event-editions.ts#L17](../../../engine/skill-dsl/event-editions.ts#L17)、[events.ts#L228](../../../engine/atomic/events.ts#L228)、[events.ts#L369](../../../engine/atomic/events.ts#L369)、[point-check.ts#L35](../../../engine/atomic/point-check.ts#L35) |
 | 300014 | 界郭嘉·遗计 | 回放凭据 | 逐点询问的回放帧没有 pointOffer 字段。 | 逐点询问时记下程序编号和剩余伤害点数，核对询问者及有效分支。此处只比较回放格式。 | eventChoice | [events.ts#L228](../../../engine/atomic/events.ts#L228)、[point-check.ts#L35](../../../engine/atomic/point-check.ts#L35) |
 | 300015 | 界荀彧·节命 | 回放凭据 | 逐点询问的回放帧没有 pointOffer 字段。 | 逐点询问时记下程序编号和剩余伤害点数，核对询问者及有效分支。此处只比较回放格式。 | eventChoice | [events.ts#L228](../../../engine/atomic/events.ts#L228)、[point-check.ts#L35](../../../engine/atomic/point-check.ts#L35) |
 | 300016 | 杨阜·借兵 | 事件程序 | 有合法目标时仍可放弃。 | 有合法目标时必须选择一人。排除伤害来源、自己及没有可取牌的角色。 | recordReply | [event-editions.ts#L21](../../../engine/skill-dsl/event-editions.ts#L21)、[records.ts#L86](../../../engine/atomic/records.ts#L86)、[records.ts#L116](../../../engine/atomic/records.ts#L116) |
 | 700002 | 周仓·忠勇 | 最后一张闪 | 只接受直接从手牌打出的实体闪。 | 目标本人最后一张闪可含视为材料。逐张核对手牌、装备或储存区到处理区的移动，随选择转交实体材料。 | resolveReply、replyAllocation | [transfers.ts#L127](../../../engine/atomic/transfers.ts#L127)、[transfer-check.ts#L103](../../../engine/atomic/transfer-check.ts#L103) |
-| 700003 | 界周仓·忠勇 | 代打与禁用 | 友军代闪可能走未响应分支。本人使用闪时未检查忠勇获得牌的本回合禁用。 | 友军代闪视为已有响应，不把代打牌当成本人的闪回收。本人使用闪时也检查本回合禁用。 | resolveReply、finishCapture、chooseAllocation | [responses.ts#L73](../../../engine/responses.ts#L73)、[transfers.ts#L188](../../../engine/atomic/transfers.ts#L188)、[reply-use.ts#L7](../../../engine/reply-use.ts#L7)、[rules.ts#L377](../../../engine/rules.ts#L377) |
+| 700003 | 界周仓·忠勇 | 代打与禁用 | 友军代闪可能走未响应分支。本人使用闪时未检查忠勇获得牌的本回合禁用。 | 友军代闪视为已有响应，不把代打牌当成本人的闪回收。本人使用闪时也检查本回合禁用。 | resolveReply、finishCapture、chooseAllocation | [responses.ts#L73](../../../engine/responses.ts#L73)、[transfers.ts#L188](../../../engine/atomic/transfers.ts#L188)、[reply-use.ts#L7](../../../engine/reply-use.ts#L7)、[rules.ts#L380](../../../engine/rules.ts#L380) |
 | 1300002 | 程昱·贲育 | 补摸上限 | 补后手牌数最多五张。本人四张、伤害来源八张时只补一张。 | 按双方手牌差额摸牌，单次至多五张。同一例子补四张。 | reserve | [reserves.ts#L126](../../../engine/atomic/reserves.ts#L126)、[reserve-book.ts#L24](../../../engine/skill-dsl/reserve-book.ts#L24) |

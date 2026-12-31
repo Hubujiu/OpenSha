@@ -2,7 +2,10 @@ import OpenSha.State
 
 namespace OpenSha.Selection
 
-def candidate (s : Frame) (i : Nat) := s.pool[s.actor]?.bind (fun row => row[i]?)
+def candidate (s : Frame) (i : Nat) := s.pool[s.actor]?.bind (fun row => (row.take s.count)[i]?)
+
+def remaining (s : Frame) (name : String) :=
+  if s.reviewed? = some true then s.pool.map (·.erase name) else s.pool
 
 def check (s t : Frame) (i : Nat) : Bool :=
   if s.prompt = 1 then
@@ -11,7 +14,7 @@ def check (s t : Frame) (i : Nat) : Bool :=
     | some n =>
       (t.generals == s.generals.set s.actor n) &&
       if s.revision + 1 < s.people.length then
-        t.prompt == 1 && t.pool == s.pool && t.draw == s.draw
+        t.prompt == 1 && t.pool == remaining s n && t.draw == s.draw
       else
         t.prompt != 1 && t.owner == s.first && t.turn == 1 &&
         decide ("" ∉ t.generals) && decide t.generals.Nodup
@@ -21,7 +24,7 @@ def Valid (s t : Frame) (i : Nat) : Prop :=
   if s.prompt = 1 then
     ∃ n, candidate s i = some n ∧ t.generals = s.generals.set s.actor n ∧
       if s.revision + 1 < s.people.length then
-        t.prompt = 1 ∧ t.pool = s.pool ∧ t.draw = s.draw
+        t.prompt = 1 ∧ t.pool = remaining s n ∧ t.draw = s.draw
       else
         t.prompt ≠ 1 ∧ t.owner = s.first ∧ t.turn = 1 ∧
         "" ∉ t.generals ∧ t.generals.Nodup
@@ -51,7 +54,7 @@ theorem chosen {s t : Frame} {i : Nat} (safe : s.Safe) (draft : s.prompt = 1)
   | some names =>
     simp only [row, Option.bind_some] at selected
     have found := List.mem_of_getElem? row
-    have known := h.2.2.2.1 name (List.mem_flatten.mpr ⟨names,found,List.mem_of_getElem? selected⟩)
+    have known := h.2.2.1 name (List.mem_flatten.mpr ⟨names,found,List.mem_of_mem_take (List.mem_of_getElem? selected)⟩)
     have bound : s.actor < s.generals.length := by
       rw [Frame.generals,List.length_map]
       exact (Frame.acting_seat safe (by

@@ -13,7 +13,7 @@ import {createHash} from "node:crypto";
 const hash=value=>createHash("sha256").update(value).digest("hex");
 import {skillTitle} from "../ui/labels.ts";
 import {heroVoiceQueue,publicVoiceEvents} from "../ui/hero-voice.ts";
-import {load} from "../ui/session.ts";
+import {load} from "../standard/archive-session.ts";
 
 mkdirSync(".nsh/verify",{recursive:true});
 let label;

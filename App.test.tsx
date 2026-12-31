@@ -1,3 +1,4 @@
+import { productHeroes } from "./standard/product-heroes.ts";
 import {yieldBetweenActions} from "./tests/yield.ts";
 import { open, expect, test } from "nsh/test";
 import type { App } from "nsh/test";
@@ -5,7 +6,7 @@ import { chooseBotAction } from "./engine/bot.ts";
 import { encode, submit } from "./engine/match.ts";
 import { legalActions } from "./engine/rules.ts";
 import { perspective } from "./engine/view.ts";
-import { automatic, draftBots, load, SAVE_KEY, saveQueue, startChosenProductTable, startTable } from "./ui/session.ts";
+import { automatic, draftBots, load, SAVE_KEY, saveQueue, startChosenProductTable, startProductTable } from "./ui/session.ts";
 
 async function start(app: App) {
   await app.press("启动游戏");
@@ -20,69 +21,71 @@ for (const [width,height] of [[1280,720],[844,390],[390,844]]) {
   test("launch, select, attack, bot reaction and pause at " + width, async () => {
     const app = await open("./App.tsx", {width,height,clock:{time:1}});
     await start(app);
-    expect(app.shows("id:card-8")).toBe(true);
-    await app.press("id:card-8");
+    expect(app.shows("id:card-3")).toBe(true);
+    await app.press("id:card-3");
     await app.press("id:seat-1");
     await app.press("id:confirm");
-    expect(app.shows("id:card-8")).toBe(false);
+    expect(app.shows("id:card-3")).toBe(false);
     await app.wait(700);
     await app.waitFor("id:pass");
     await app.press("id:log");
     await app.press("id:pile");
-    expect(app.shows("id:discard-8")).toBe(true);
+    expect(app.shows("id:discard-3")).toBe(true);
     await app.press("id:history");
     await app.press("id:close");
     await app.press("id:menu");
     await app.press("id:exit");
     await app.press("id:resume");
     expect(app.shows("id:board")).toBe(true);
-    expect(app.shows("id:card-8")).toBe(false);
+    expect(app.shows("id:card-3")).toBe(false);
   });
 }
 
 test("play a converted card and inspect the round log", async () => {
-  const app = await open("./App.tsx", {width:1200,height:690,clock:{time:1514}});
+  const app = await open("./App.tsx", {width:1200,height:690,clock:{time:1}});
   await start(app);
-  await app.press("id:card-98");
+  await app.press("id:card-140");
   await app.press("id:variant");
   await app.press("id:variant-1");
   await app.press("id:seat-2");
   await app.press("id:confirm");
-  expect(app.shows("id:card-98")).toBe(false);
+  expect(app.shows("id:card-140")).toBe(false);
+  await app.press("id:choice-0");
   await app.press("id:log");
-  expect(app.texts().some(t => t.includes("乐不思蜀"))).toBe(true);
+  expect(app.texts().some(t => t.includes("过河拆桥"))).toBe(true);
   await app.press("id:close");
   expect(app.shows("id:board")).toBe(true);
 });
 
 test("mandatory discard cannot be skipped; hand and play resume after a cold start", async () => {
-  const app = await open("./App.tsx", {width:930,height:560,clock:{time:1}});
+  const app = await open("./App.tsx", {width:930,height:560,clock:{time:7}});
   await start(app);
   await app.press("id:pass");
   expect(app.shows("id:pass")).toBe(false);
-  await app.press("id:card-8");
+  await app.press("id:card-161");
   await app.press("id:confirm");
   await app.waitUntil(() => !!app.storage()[SAVE_KEY] && JSON.parse(app.storage()[SAVE_KEY]).moves.length === 7);
   const text = app.storage()[SAVE_KEY];
   expect(load(text).state.prompt).toMatchObject({kind:"discard",count:1});
-  const next = await open("./App.tsx", {width:930,height:560,clock:{time:1},storage:{[SAVE_KEY]:text}});
+  const next = await open("./App.tsx", {width:930,height:560,clock:{time:7},storage:{[SAVE_KEY]:text}});
   await next.press("启动游戏");
   await next.waitFor("id:resume");
   await next.press("id:resume");
-  expect(next.shows("id:card-8")).toBe(false);
-  await next.press("id:card-67");
+  expect(next.shows("id:card-161")).toBe(false);
+  await next.press("id:card-77");
   await next.press("id:confirm");
   await next.waitUntil(() => JSON.parse(next.storage()[SAVE_KEY]).moves.length >= 8);
   expect(load(next.storage()[SAVE_KEY]).state.turn.seat).toBe(1);
 });
 
 test("resume a human response from a seeded midgame", async () => {
-  let m = startTable(1,0);
+  let m = startProductTable(0);
   m = draftBots(submit(m,legalActions(m.state)[0]));
   while (m.state.prompt && m.moves.length < 500) {
     const q = m.state.prompt;
-    if (q.actor === 0 && q.kind === "evade") break;
+    if (q.actor === 0 && q.kind === "evade" && legalActions(m.state).some(a=>a.type==="respond")) break;
     m = submit(m,chooseBotAction(perspective(m.state,q.actor)));
+    if (m.moves.length % 12 === 0) await yieldBetweenActions();
   }
   const reply = legalActions(m.state).find(a => a.type === "respond");
   if (reply?.type !== "respond") throw new Error("response seed changed");
@@ -113,7 +116,7 @@ test("backing out of a five-player draft leaves the saved game intact", async ()
   expect(app.storage()[SAVE_KEY]).toBe(previous);
   await app.press("id:resume");
   expect(app.shows("id:seat-5")).toBe(false);
-  expect(app.shows("id:card-8")).toBe(true);
+  expect(app.shows("id:card-3")).toBe(true);
 });
 
 test("a corrupt save stays intact until a confirmed five-player replacement is dealt", async () => {
@@ -144,8 +147,11 @@ test("a corrupt save stays intact until a confirmed five-player replacement is d
 });
 
 test("an open menu freezes the final bot turn, then victory clears the save", async () => {
-  let last = startTable(1, 0), m = last;
-  while (m.state.prompt && m.moves.length < 1500) { last = m; m = automatic(m); }
+  let last = startProductTable(0), m = last;
+  while (m.state.prompt && m.moves.length < 1500) {
+    last = m; m = automatic(m);
+    if (m.moves.length % 12 === 0) await yieldBetweenActions();
+  }
   expect(m.state.result).not.toBeNull();
   expect(last.state.prompt?.actor).not.toBe(0);
   const text = encode(last);
@@ -183,11 +189,11 @@ test("a five-player game completes after a human move, cold resume and AI turns"
   await app.waitFor("id:board");
   await app.waitUntil(() => !!app.storage()[SAVE_KEY]);
   const opening = load(app.storage()[SAVE_KEY]);
-  expect(opening.state.scenario.identity!.generals).toHaveLength(79);
+  expect(opening.state.scenario.identity!.generals).toHaveLength(productHeroes.length);
   expect(["主公","忠臣","反贼","内奸"].map(role =>
     opening.state.players.filter(p => p.role === role).length)).toEqual([1,1,2,1]);
 
-  await app.press("id:card-8");
+  await app.press("id:card-3");
   await app.press("id:seat-1");
   await app.press("id:confirm");
   await app.waitFor("id:pass");
@@ -196,11 +202,11 @@ test("a five-player game completes after a human move, cold resume and AI turns"
   const text = app.storage()[SAVE_KEY];
   const saved = load(text);
   expect(saved.state.prompt).toMatchObject({kind:"play",actor:0});
-  expect(saved.state.players[0].hand.includes(8)).toBe(false);
+  expect(saved.state.players[0].hand.includes(3)).toBe(false);
   let finished = saved;
   while (finished.state.prompt && finished.moves.length < 1500) {
     finished = automatic(finished);
-    if (finished.moves.length % 32 === 0) await yieldBetweenActions();
+    if (finished.moves.length % 12 === 0) await yieldBetweenActions();
   }
   expect(finished.state.result).not.toBeNull();
 
@@ -210,7 +216,7 @@ test("a five-player game completes after a human move, cold resume and AI turns"
   await resumed.press("id:resume");
   await resumed.waitFor("id:board");
   expect(load(resumed.storage()[SAVE_KEY]).state).toEqual(saved.state);
-  expect(resumed.shows("id:card-8")).toBe(false);
+  expect(resumed.shows("id:card-3")).toBe(false);
   await resumed.press("id:auto");
   await resumed.waitFor("id:finish",{timeout:30000});
   await resumed.waitUntil(() => !resumed.storage()[SAVE_KEY]);

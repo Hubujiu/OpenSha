@@ -15,8 +15,9 @@ const directory=resolve(root,"formal/tla");
 mkdirSync(work,{recursive:true});
 rmSync(resolve(work,"summary.json"),{force:true});
 const url="https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar";
-const digest="660e7b331afbf57249801377f8352d12d953c838bf94e1dedd6b4c42bc6766c8";
-const jar=resolve(process.env.TLA2TOOLS_JAR??resolve(root,".nsh/tools/tla2tools-1.8.0.jar"));
+// v1.8.0 release asset 978605354, built from tlaplus@76957193632d.
+const digest="31fe0a81bb10c68f42b1a3fbfb9b3134122e866bfe6191869291b4d41a55191c";
+const jar=resolve(process.env.TLA2TOOLS_JAR??resolve(root,".nsh/tools/tla2tools-1.8.0-"+digest.slice(0,12)+".jar"));
 if(!existsSync(jar)){
   assert.ok(!process.env.TLA2TOOLS_JAR,"TLA2TOOLS_JAR does not exist");
   mkdirSync(resolve(root,".nsh/tools"),{recursive:true});

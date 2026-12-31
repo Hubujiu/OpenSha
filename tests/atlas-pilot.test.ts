@@ -4,7 +4,7 @@ import {authorize,command,project} from "../engine/kernel.ts";
 import {definePack} from "../engine/ruleset/pack.ts";
 import {grantKey,peiXiu} from "./set-trials.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
-import {load} from "../ui/session.ts";
+import {load} from "../standard/archive-session.ts";
 import {publicVoiceEvents} from "../ui/hero-voice.ts";
 import {atlasAt,atlasDecision,atlasStep} from "./atlas-pilot.ts";
 

@@ -7,7 +7,7 @@ const K=ts.SyntaxKind;
 const eq=new Set([K.EqualsEqualsEqualsToken,K.ExclamationEqualsEqualsToken,K.EqualsEqualsToken,K.ExclamationEqualsToken]);
 const rawId=/(?:^|[^a-zA-Z0-9_])(?:msgs|sk)-[0-9]+/;
 const programField=/^(?:id|program|programId|ruleId|generalPageId|skillPageId|heroId)$/i;
-const tables=/^(?:roster|trials|pilotRoster|actors|probes|seizable|progressions|compulsory|heroCatalog|heroSkillBindings|heroCompositions|skillReferences|linkedSkills|productionCatalog|compiledQueries|programs|\w+Programs|schemas|routes)$/;
+const tables=/^(?:roster|trials|pilotRoster|actors|probes|seizable|progressions|compulsory|heroCatalog|heroSkillBindings|heroCompositions|skillReferences|linkedSkills|installedCatalog|compiledQueries|programs|\w+Programs|schemas|routes)$/;
 const indexMethods=new Set(["at","slice","splice","pop","shift","get","has","next"]);
 const transforms=new Set(["slice","map","flatMap","filter","toReversed","reverse","sort","toSorted","values","entries"]);
 const escape=s=>s.replace(/[.*+?^$()|[\]\\]/g,"\\$&");
@@ -248,7 +248,8 @@ function tree(){
   // A special case moved out of the reducer must still fail the audit.
   for(const file of ["content/identity-pool.ts","content/identity-profiles.ts","standard/identity.ts",
       "standard/unified-identity.ts","standard/hero-pilot.ts","standard/product-heroes.ts",
-      "standard/product-table.ts","standard/hero-registry.ts","ui/session.ts"]){
+      "standard/product-table.ts","standard/five-seat-table.ts","standard/archive-session.ts",
+      "content/installed-pool.ts","standard/hero-registry.ts","ui/session.ts"]){
     files.set(file,readFileSync(new URL("../../"+file,import.meta.url),"utf8"));
   }
   return files;

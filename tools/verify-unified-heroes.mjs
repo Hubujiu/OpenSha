@@ -1,4 +1,4 @@
-import {admitCatalog,catalogSource,productionCatalog} from "../engine/skill-dsl/catalog.ts";
+import {admitCatalog,catalogSource,installedCatalog} from "../engine/skill-dsl/catalog.ts";
 import {skillRefunds} from "../content/skill-refunds.ts";
 import {compileRefunds} from "../engine/skill-dsl/refunds.ts";
 import {skillCounters} from "../content/skill-counters.ts";
@@ -75,7 +75,7 @@ import {identity} from "../standard/identity.ts";
 import {newMatch,submit} from "../engine/match.ts";
 import {chooseBotAction} from "../engine/bot.ts";
 import {perspective} from "../engine/view.ts";
-import {automatic,layoutIndex,load,serialize,startChosenProductTable} from "../ui/session.ts";
+import {automatic,layoutIndex,load,serialize,archiveTable} from "../standard/archive-session.ts";
 
 const root=fileURLToPath(new URL("../",import.meta.url));
 process.chdir(root);
@@ -88,7 +88,7 @@ assert.equal(heroSkillBindingCounts.dsl,133);
 assert.equal(heroSkillBindingCounts.native,0);
 assert.equal(heroSkillBindingCounts.hybrid,0);
 const all=admitCatalog(catalogSource,true);
-assert.deepEqual(all,productionCatalog);
+assert.deepEqual(all,installedCatalog);
 assert.deepEqual(all.heroes.map(h=>h.versionKey),heroCatalog.map(h=>h.versionKey));
 for(const [i,h] of all.heroes.entries()){
   assert.deepEqual(h.skills.map(s=>s.key),heroCatalog[i].general.skills);
@@ -206,7 +206,7 @@ for(const row of heroCatalog){
     reject({...scenario,identity:{...config,generals:[...config.generals,other]}});
     if(!row.identity.customRules)reject({...scenario,rulePack:scenario.rulePack===undefined?"{}":undefined});
   }
-  let match=startChosenProductTable(row.versionKey,1);
+  let match=archiveTable.choose(row.versionKey,1);
   assert.deepEqual(match.state.players[0].general,{...profile,versionKey:row.versionKey});
   assert.equal(match.state.scenario.identity.generals.length,heroCatalog.length);
   assert.equal(match.state.seed,1);

@@ -3,7 +3,7 @@ import {test} from 'node:test';
 import {heroCatalog} from '../content/hero-catalog.ts';
 import {heroSkillBindings} from '../content/hero-skill-bindings.ts';
 import {historicalPilotOrder} from '../content/identity-order.ts';
-import {productionCatalog} from '../engine/skill-dsl/catalog.ts';
+import {installedCatalog} from '../engine/skill-dsl/catalog.ts';
 import {roster,pilotRoster,progressions} from '../engine/generated.ts';
 import {linkGrants} from '../engine/skill-dsl/grants.ts';
 import {singleLedgers,requireCapacity} from '../engine/skill-dsl/channels.ts';
@@ -24,9 +24,9 @@ test('the historical export order and every installed rule binding follow the so
   assert.equal(slots.size,links.length);
   assert.equal(links.length,133);
   assert.equal(links.flatMap(([,s])=>s.rules).length,139);
-  assert.equal(productionCatalog.heroes.length,79);
+  assert.equal(installedCatalog.heroes.length,79);
   for(const h of heroSkillBindings){
-    const entry=productionCatalog.heroes.find(t=>t.versionKey===h.versionKey);
+    const entry=installedCatalog.heroes.find(t=>t.versionKey===h.versionKey);
     assert.deepEqual(h.skills.map(s=>s.key),entry.profile.skills);
     h.skills.forEach((s,i)=>{
       const q=s.key.includes('/sk-')?s.key:h.versionKey+'/'+s.key;
@@ -45,7 +45,7 @@ test('the historical export order and every installed rule binding follow the so
 });
 
 test('single shared histories cannot be claimed twice, even across separate compilations',()=>{
-  const programs=productionCatalog.heroes.flatMap(h=>h.skills.flatMap(s=>s.programs));
+  const programs=installedCatalog.heroes.flatMap(h=>h.skills.flatMap(s=>s.programs));
   const compilers={progress:compileProgress,refund:compileRefunds,reserve:compileReserves,staged:compileStaged};
   for(const port of singleLedgers){
     const claims=programs.filter(p=>p.capabilities.includes(port));

@@ -3,7 +3,7 @@ import {test,expect} from "nsh/test";
 import {encode,legalActions,perspective,submit,trySubmit} from "../engine/index.ts";
 import {authorize,command,project} from "../engine/kernel.ts";
 import {rongKey,rongAt,rongDecision} from "./rong-pilot.ts";
-import {load} from "../ui/session.ts";
+import {load} from "../standard/archive-session.ts";
 import {publicVoiceEvents} from "../ui/hero-voice.ts";
 
 test("[sk-13244] 怃戎 · sealed orders, wrong seat, cancellation and replay through both ballots",()=>{

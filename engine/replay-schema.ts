@@ -23,6 +23,7 @@ export const requiredEvidence=Object.freeze([
 ] as const);
 const obsoleteFields=[...archivedFields.values(),...archivedPayments],obsoleteTags=new Set(archivedPrompts.values());
 export function completeEvidence(s:Frame){
+  if(Object.hasOwn(s,"reviewed")&&(s.reviewed!==true||s.evidenceVersion!==2))return false;
   if(Object.hasOwn(s,"ruleAnswer")&&(!s.ruleAnswer||!ruleAnswerKey(s.ruleAnswer,s.people.length)))return false;
   const valid=s.evidenceVersion===1?!Object.hasOwn(s,"ruleEdition")&&!Object.hasOwn(s,"pointOffer"):
     s.evidenceVersion===2&&Object.hasOwn(s,"ruleEdition")&&s.ruleEdition===1&&s.people.length===5&&

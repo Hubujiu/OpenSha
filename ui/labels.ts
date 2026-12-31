@@ -1,5 +1,5 @@
 import {importLabels} from "../content/compiled/identity-imports.ts";
-import {productionCatalog} from "../engine/skill-dsl/catalog.ts";
+import {installedCatalog} from "../engine/skill-dsl/catalog.ts";
 import {fieldPrograms,progressPrograms} from "../engine/skill-dsl/installed.ts";
 import {catalogHero} from "../content/hero-catalog.ts";
 import {loadPack} from "../engine/ruleset/pack.ts";
@@ -18,7 +18,7 @@ export const objective: Record<Role, string> = {
 // Qualified names belong to the admitted content. Rules authored in the
 // original schema keep their titles in the exact version's caption table.
 const printedTitles=new Map<string,string>();
-for(const h of productionCatalog.heroes)for(const s of h.skills){
+for(const h of installedCatalog.heroes)for(const s of h.skills){
   for(const {kind,executable:a} of s.programs){
     const title="title" in a?a.title:"announce" in a?a.announce:kind==="rule"?
       loadPack(true,catalogHero(h.versionKey).identity.rulePack).labels.find(l=>l.id===a.id)?.title:undefined;

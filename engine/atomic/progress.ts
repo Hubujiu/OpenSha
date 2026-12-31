@@ -5,7 +5,7 @@ import type {Game,Option,Player} from "../model.ts";
 import type {ProgressProgram,Growth} from "../skill-dsl/progress.ts";
 import {recoveryFor,conversionFor,discountFor,discounted,trackFor,growthFor,formsOf,newBeneficiary,eligibleRecipient,
   equipmentExit,earned,grantedOrigin,actualRecovery} from "../skill-dsl/progress-book.ts";
-import {admittedProfile,productionCatalog} from "../skill-dsl/catalog.ts";
+import {admittedProfile,installedCatalog} from "../skill-dsl/catalog.ts";
 import {has} from "../abilities/loadout.ts";
 import {owned} from "../abilities/jobs.ts";
 import {trialVitals} from "../health.ts";
@@ -22,7 +22,7 @@ function ready(g:Game,p:Player,a:ProgressProgram,dying=false){
     p.general?.versionKey===a.versionKey&&has(p,a.key);
 }
 function bound(g:Game,p:Player,a:ProgressProgram){
-  const x=admittedProfile(productionCatalog,a.versionKey),y=p.general;
+  const x=admittedProfile(installedCatalog,a.versionKey),y=p.general;
   const h=g.scenario.identity!.generals.find(h=>h.versionKey===a.versionKey);
   const exact=(v:typeof y)=>!!v&&v.versionKey===x.versionKey&&"revision" in v&&"revision" in x&&v.revision===x.revision&&v.name===x.name&&
     v.faction===x.faction&&v.hp===x.hp&&v.gender===x.gender&&!v.portable?.length&&

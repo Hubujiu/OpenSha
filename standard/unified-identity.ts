@@ -1,4 +1,4 @@
-import { catalogDefinition, currentPrefix, poolDefinition, poolFromId, sameData, stockGenerals } from "../content/identity-profiles.ts";
+import { productionCatalog, catalogDefinition, currentPrefix, releasePrefix, poolDefinition, poolFromId, releasedPoolFromId, sameData, stockGenerals } from "../content/identity-profiles.ts";
 import { catalogHero, heroCatalog, heroLegacyId } from "../content/hero-catalog.ts";
 import { heroComposition, heroCompositions } from "../content/hero-compositions.ts";
 import { localRulePack } from "../content/selected.ts";
@@ -77,14 +77,15 @@ function build(layout:Layout,override?:string):Scenario{
   if(rule("loyalCount",count)===2)roles.push("忠臣");
   if(doubleSpy)roles.push("内奸");
   while(roles.length<count)roles.push("反贼");
+  const reviewed=id.startsWith(releasePrefix);
   const scenario=sealScenario({id,seats:roles.map((_,team)=>({team,maxHp:4})),
     cards:pack,initialHand:4,drawCount:2,attackLimit:1,baseRange:1,
-    identity:{roles,generals},...(source===undefined?{}:{rulePack:source})});
+    identity:{roles,generals,...(reviewed?{reviewed:true as const}:{})},...(source===undefined?{}:{rulePack:source})});
   // The older pilot-only callbacks require their exact five-seat baseline.
   // Historical stock and explicitly named compositions did not grant them.
   const allowed=layout.pool?generals.map(h=>h.versionKey!):
     count===5&&layout.pilot&&source===layout.rulePack?[layout.pilot]:[];
-  issued.set(scenario,{index:doubleSpy?5:count-4,edition:id.startsWith(currentPrefix)?1:0,allowed:new Set(allowed)});
+  issued.set(scenario,{index:doubleSpy?5:count-4,edition:reviewed||id.startsWith(currentPrefix)?1:0,allowed:new Set(allowed)});
   return scenario;
 }
 
@@ -104,7 +105,18 @@ export function identity(count=5,doubleSpy=false,rulePack?:string):Scenario{
   return build(archive(stockId(count,doubleSpy)),rulePack);
 }
 
+/** New games are always checked against the reviewed skill catalog. */
 export function unifiedIdentity(keys?:readonly string[]):Scenario{
+  return admittedIdentity(productionCatalog,keys);
+}
+
+export function releasedScenarioById(id:string):Scenario|undefined{
+  const spec=releasedPoolFromId(id);
+  return spec?build(poolLayout(spec)):undefined;
+}
+
+/** Replay witnesses and isolated experiments use the historical installation. */
+export function installedIdentity(keys?:readonly string[]):Scenario{
   return build(poolLayout(poolDefinition(keys)));
 }
 

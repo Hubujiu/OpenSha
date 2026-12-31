@@ -69,7 +69,7 @@ export function perspective(g: Game, viewer: Seat): Perspective {
     viewer, scenario: g.scenario, revision: g.revision, turn: g.turn, result: g.result, first: g.first, winners: g.winners,
     prompt: q?.kind === "pick" ? { kind: "pick", actor: q.actor, title: q.actor === viewer ? q.title : "选择中",
       options: q.actor !== viewer ? [] : q.options.map(({ steps, ...option }) => option) } : q,
-    candidates: g.draft && (g.contest ? q?.actor===viewer : viewer === g.first || g.draft.order[0] !== g.first) ?
+    candidates: g.draft && (g.contest || g.scenario.identity?.reviewed ? q?.actor===viewer : viewer === g.first || g.draft.order[0] !== g.first) ?
       draftOptions(g,viewer).slice() : [],
     storage: [...g.players[viewer].storage],
     hand: [...g.players[viewer].hand], remaining: g.drawPile.length, discarded: g.discardPile.length,

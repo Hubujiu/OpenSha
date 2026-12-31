@@ -32,7 +32,9 @@ import {recordWire} from "./atomic/record-wire.ts";
 import {comparisonWire} from "./atomic/comparison-wire.ts";
 import {asking,phaseWindow,phaseRequest as skipRequest,phaseStep} from "./atomic/phase-offer.ts";
 import {visible} from "./intent.ts";
-import {ruleIdentity,ruleEdition} from "../content/identity-pool.ts";
+import { localOrder, offerSize } from "./draft.ts";
+import {ruleIdentity,reviewedRule,ruleEdition,poolKeys} from "../content/identity-pool.ts";
+import {identityDeck,outsideDeck} from "./deck.ts";
 import {offerView} from "./atomic/offer-view.ts";
 import {attachedGate,fieldMatches,fieldView} from "./atomic/field-check.ts";
 import {preparationView} from "./atomic/preparation-view.ts";
@@ -121,7 +123,9 @@ export function project(g: Game) {
   const strike=strikeView(g,pick),stage=strike?.menu?.stage;
   const silenceTarget=stage==="planOffer"||stage==="sealPlan"?strike?.menu?.target:undefined;
   const result = results.findIndex(name => name === g.result);
-  const count = q?.kind === "draft" ? g.draft!.pool[q.actor].length :
+  const count = q?.kind === "draft" ? (g.scenario.identity?.reviewed
+    ? offerSize(roleCode[g.players[q.actor].role!],g.draft!.pool[q.actor].length)
+    : g.draft!.pool[q.actor].length) :
     q?.kind === "pick" ? q.options.length : q?.kind === "discard" ? q.count : 0;
   const first=q?.kind==="pick"?q.options[0]?.steps[0]:undefined;
   const charge=offerView(g,first);
@@ -214,6 +218,7 @@ export function project(g: Game) {
       banned:g.useRecord?.ban.cards??[],...receiptCards(g),
     },
     ...replayHeader(ruleEdition(g.scenario),pointView(g)),
+    ...(g.scenario.identity?.reviewed ? {reviewed:true as const} : {}),
     ...seriesView(g,first),
     ...decisionResult(g),
     atlasRank:g.atlasRank??0,atlasWine:g.turn.atlasWine??0,borrowUse:q?.kind==="borrow",
@@ -288,7 +293,7 @@ export function checkOpening(s: Frame) {
   requireRule(emptyRecords(s),"initial recorded events");
   checkFrame(s);
   requireRule(s.revision === 0 && s.prompt === 1 && s.actor === s.first && s.depth === 0 &&
-    s.draw.length === 162 && s.draw.every((id,i)=>id===i) && s.phase === 0 && s.turn === 0 && s.result === 0 &&
+    sameList(s.draw,identityDeck(s.reviewed)) && s.phase === 0 && s.turn === 0 && s.result === 0 &&
     !s.usage.attacks && !s.usage.wine && !s.usage.pending && !s.usage.drank && !s.modes.length && s.bonuses === 0 && !s.transfers.length,"opening");
 }
 const natural = (n: number) => Number.isSafeInteger(n) && n >= 0;
@@ -314,6 +319,8 @@ function paymentSet(s:Frame,limit:number){
 }
 export function checkFrame(s: Frame) {
   requireRule(completeEvidence(s),"missing or unsupported replay evidence");
+  if(s.reviewed)requireRule(s.pool.every(row=>row.every(reviewedRule)) &&
+    s.people.every(p=>p.general===""||reviewedRule(p.general)),"unreviewed general");
   if(s.ruleAnswer)requireRule(answerPrompt(s,s.ruleAnswer),"rule answer prompt");
   // Includes the opening frame and every subsequent unfinished draft.
   if(s.prompt===1)requireRule(Array.isArray(s.ruleMarks)&&s.ruleMarks.length===0&&
@@ -350,24 +357,30 @@ export function checkFrame(s: Frame) {
   }
   if (s.prompt === 1) {
     const pool = s.pool.flat();
-    requireRule(s.pool.length === s.people.length && s.pool.every(row => row.length === s.count) &&
-      unique(pool) && pool.every(n => n && heroes.has(n)) && s.revision < s.people.length &&
-      s.count >= 1 && s.count <= 3 && s.actor === (s.first+s.revision)%s.people.length &&
+    const remaining = poolKeys.length - s.revision;
+    const taken = s.people.map(p => p.general).filter(Boolean);
+    const proper = s.reviewed ?
+      unique(taken) && s.pool.every(row => row.length === remaining && unique(row) && row.every(k => !taken.includes(k))) &&
+      s.actor === localOrder(s.first)[s.revision] && s.count === offerSize(s.people[s.actor]?.role,remaining) :
+      s.pool.every(row => row.length === s.count) && unique(pool) &&
+      s.count <= 3 && s.actor === (s.first+s.revision)%s.people.length;
+    requireRule(s.pool.length === s.people.length && proper && s.count >= 1 &&
+      pool.every(n => n && heroes.has(n)) && s.revision < s.people.length &&
       s.people[s.actor]?.general === "" && s.people.filter(p=>p.general === "").length + s.revision === s.people.length &&
       s.people.every(p=>p.hp === 4 && p.cap === 4 && !p.changes.length && !p.edits.length &&
         !p.status.linked && !p.status.faceDown && !p.status.shield) &&
-      s.draw.length === 162 && s.phase === 0 && s.depth === 0 && !s.usage.attacks && !s.usage.drank &&
+      s.draw.length === identityDeck(s.reviewed).length && s.phase === 0 && s.depth === 0 && !s.usage.attacks && !s.usage.drank &&
       !s.usage.wine && !s.usage.pending && !s.modes.length && !s.bonuses,"draft");
   } else requireRule(!s.pool.length,"post-draft pool");
   requireRule(validWindows(s),"response priority or counter chain");
   const freq = new Uint8Array(162);
-  function add(ids:number[]) {
+  function add(ids:readonly number[]) {
     for (const id of ids) {
       requireRule(natural(id) && id < 162 && freq[id] === 0,"physical card " + id);
       freq[id] = 1;
     }
   }
-  add(s.draw); add(s.discard); add(s.resolving);
+  add(outsideDeck(s.reviewed)); add(s.draw); add(s.discard); add(s.resolving);
   const counts = [0,0,0,0], alive = [0,0,0,0];
   let living = 0;
   for (const p of s.people) {
@@ -410,13 +423,14 @@ export function authorize(s:Frame,c:Command) {
   requireRule(validIntent(s,c),"card or skill");
 }
 
-function sameList<T>(a: T[], b: T[]) {
+function sameList<T>(a: readonly T[], b: readonly T[]) {
   return a.length === b.length && a.every((x,i)=>x === b[i]);
 }
 
 function locations(s: Frame) {
   const board = new Uint8Array(162);
   const mark = (ids: number[], at: number) => { for (const id of ids) board[id] = at; };
+  for(const id of outsideDeck(s.reviewed))board[id]=35;
   mark(s.draw,deck);
   mark(s.discard,trash);
   mark(s.resolving,table);
@@ -441,7 +455,9 @@ function checkTransfers(before: Frame, next: Frame, c: Command) {
   const n = before.people.length;
   const deal = before.prompt === 1 && next.prompt !== 1;
   const initial = next.initialOrder;
-  requireRule(deal ? initial.length === 162 && unique(initial) && initial.every(i=>natural(i) && i < 162)
+  const excluded = outsideDeck(before.reviewed);
+  requireRule(deal ? initial.length === identityDeck(before.reviewed).length && unique(initial) &&
+    initial.every(i=>natural(i) && i < 162 && !excluded.includes(i))
     : !initial.length,"initial shuffle");
   const stock = [...(deal ? initial : before.draw)], waste = [...before.discard];
   let sweeping = false;
@@ -468,7 +484,7 @@ function checkTransfers(before: Frame, next: Frame, c: Command) {
   }
   for (const m of next.transfers) {
     const recovery=m.src===trash && category(m.dst)===3;
-    requireRule(natural(m.id) && natural(m.dst) && board[m.id] === m.src &&
+    requireRule(natural(m.id) && !excluded.includes(m.id) && natural(m.dst) && board[m.id] === m.src &&
       m.src !== m.dst && (m.src>=43 ? (m.dst===trash || m.dst===table) && permitsPile(before,m.src,m.id) :
         m.dst>=43 ? m.src===table && permitsPile(before,m.dst,m.id) :
         m.dst < 3+4*n && (recovery || rule("path",category(m.src),category(m.dst)))),
@@ -696,6 +712,7 @@ export function certify(before: Frame, next: Frame, c: Command) {
   requireRule(completeEvidence(before),"missing or unsupported replay evidence");
   requireRule(answerMatches(before,next,c),"rule answer");
   requireRule(before.ruleEdition===next.ruleEdition,"rule edition");
+  requireRule(before.reviewed===next.reviewed,"deck profile");
   requireRule(pointStep(before,next,c),"per-point continuation");
   const tag=before.pilot.tag,target=before.pilot.silenceTarget;
   requireRule(installMatches(before,next,c),"equipment grant lifetime");
@@ -750,11 +767,12 @@ export function certify(before: Frame, next: Frame, c: Command) {
   const names = before.people.map(p=>p.general);
   if (before.prompt === 1) {
     const chosen = before.pool[before.actor]?.[c.choice];
-    requireRule(chosen,"draft choice");
+    requireRule(chosen && c.choice < before.count,"draft choice");
     names[before.actor] = chosen;
     if (before.revision + 1 < before.people.length) {
       requireRule(next.prompt === 1 && sameList(before.draw,next.draw) &&
-        next.pool.length === before.pool.length && next.pool.every((row,i)=>sameList(row,before.pool[i])),"draft order");
+        next.pool.length === before.pool.length && next.pool.every((row,i)=>
+          sameList(row,before.reviewed ? before.pool[i].filter(k=>k!==chosen) : before.pool[i])),"draft order");
     } else {
       requireRule(next.prompt !== 1 && next.owner === before.first && next.turn === 1 &&
         !names.includes("") && unique(names),"first turn");

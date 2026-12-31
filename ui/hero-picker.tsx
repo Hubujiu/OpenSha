@@ -1,3 +1,4 @@
+import { displaySkills } from "./skill-order.ts";
 import { Scroll, Text, View, batch, signal } from "nsh";
 import { productHeroes, productHeroCounts } from "../standard/product-heroes.ts";
 import { brush, button, gold, ivory, line, panel, portrait, soft } from "./pieces.tsx";
@@ -56,7 +57,7 @@ export function heroPicker() {
                   backgroundColor:selected()===item.versionKey?"#66301e":"#242421"}}>
                 <Text style={{color:ivory,fontFamily:brush,fontSize:short?17:20}}>{item.general.name}</Text>
                 <Text style={{color:soft,fontSize:12}}>{item.general.faction+" · 体力 "+item.general.hp}</Text>
-                <Text style={{color:gold,fontSize:12,numberOfLines:2}}>{item.general.skills.map(skillTitle).join(" · ")}</Text>
+                <Text style={{color:gold,fontSize:12,numberOfLines:2}}>{displaySkills(item.general).map(skillTitle).join(" · ")}</Text>
               </View>)}
           </View>
         </Scroll>
@@ -70,7 +71,7 @@ export function heroPicker() {
                 <Text style={{color:ivory,fontSize:13}}>五人身份局</Text>
               </View>
             </View>
-            {hero.skills.map(key => <View style={{gap:4}}>
+            {displaySkills(hero).map(key => <View style={{gap:4}}>
               <Text style={{color:gold,fontSize:16,fontWeight:600}}>{skillTitle(key)}</Text>
               <Text style={{color:ivory,fontSize:14,lineHeight:21}}>{skills[key] ?? "以对局中的技能提示为准。"}</Text>
             </View>)}

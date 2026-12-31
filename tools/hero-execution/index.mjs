@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {productionCatalog} from "../../engine/skill-dsl/catalog.ts";
+import {installedCatalog} from "../../engine/skill-dsl/catalog.ts";
 import {ruleIdentity} from "../../content/identity-pool.ts";
 import {command} from "../../engine/kernel.ts";
 import {observe as permissions} from "./permissions.mjs";
@@ -14,7 +14,7 @@ const fields=new Set(["amount","as","branch","card","count","face","hand","helpe
   "phase","priorUses","request","seq","source","target","window","without"]);
 
 const programs=new Map();
-for(const {versionKey,skills} of productionCatalog.heroes)for(const {key,reference,programs:rows} of skills){
+for(const {versionKey,skills} of installedCatalog.heroes)for(const {key,reference,programs:rows} of skills){
   for(const {kind,executable:{id}} of rows){
     assert(Number.isSafeInteger(id)&&!programs.has(id),"Missing or repeated executable ID "+id);
     const family=["query","rule","library"].includes(kind)?"permissions":"specialist";
@@ -117,8 +117,8 @@ export function executionCoverage(){
         families:new Set(rows.map(r=>r.kind)).size,permissions:rows.filter(r=>r.family==="permissions").length,
         specialist:rows.filter(r=>r.family==="specialist").length,observations:rows.reduce((n,r)=>n+r.count,0),
         games:fixtures.length,moves:fixtures.reduce((n,g)=>n+g.steps,0),restores:fixtures.filter(f=>f.cold).length};
-      assert.equal(stats.versions,productionCatalog.heroes.length);
-      assert.equal(stats.slots,productionCatalog.heroes.reduce((n,h)=>n+h.skills.length,0));
+      assert.equal(stats.versions,installedCatalog.heroes.length);
+      assert.equal(stats.slots,installedCatalog.heroes.reduce((n,h)=>n+h.skills.length,0));
       return {stats,fixtures,programs:rows};
     },
   };

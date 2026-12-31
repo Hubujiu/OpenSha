@@ -8,8 +8,8 @@ import {newMatch,submit,restore,encode} from '../engine/match.ts';
 import {project,command,authorize,certify,checkFrame} from '../engine/kernel.ts';
 import {perspective} from '../engine/view.ts';
 import {chooseBotAction} from '../engine/bot.ts';
-import {ruleEdition,poolFromId} from '../content/identity-pool.ts';
-import {unifiedIdentity,heroScenarioById} from '../standard/unified-identity.ts';
+import {ruleEdition,poolFromId} from '../content/installed-pool.ts';
+import {installedIdentity,heroScenarioById} from '../standard/unified-identity.ts';
 import {legacyFrame,namedSave} from './legacy-replay.mjs';
 
 const raw=readFileSync(new URL('fixtures/unified/identity-pool-2-5-save.json',import.meta.url),'utf8');
@@ -18,7 +18,7 @@ assert.equal(createHash('sha256').update(raw).digest('hex'),
 const {scenario,seed}=JSON.parse(raw);
 const old=heroScenarioById(scenario);
 const keys=old.identity.generals.map(h=>h.versionKey);
-const current=unifiedIdentity(keys);
+const current=installedIdentity(keys);
 const archived=restore(old,raw);
 assert.equal(encode(archived),raw);
 assert.equal(archived.moves.length,109);
@@ -184,7 +184,7 @@ function play(table,inputs,exercise=false){
 // Complete both editions with the same human decisions through the
 // changed window. The two random continuations can then diverge.
 function pair(pages){
-  const spec=unifiedIdentity(pages.map(n=>'msgs-'+n+'-classic'));
+  const spec=installedIdentity(pages.map(n=>'msgs-'+n+'-classic'));
   return [heroScenarioById(spec.id.replace('pool-3-','pool-2-')),spec];
 }
 function trial(table,seed,choose,check){
@@ -256,7 +256,7 @@ function defenceTrials(){
     const data=JSON.parse(readFileSync(new URL('fixtures/unified/'+kind+'-prefix.json',import.meta.url)));
     const {seed,rev,actions,keys}=data;
     assert.equal(actions.length,rev);
-    const current=unifiedIdentity(keys);
+    const current=installedIdentity(keys);
     const legacy=heroScenarioById(current.id.replace('pool-3-','pool-2-'));
     let old,checked=0;
     for(const table of [legacy,current]){

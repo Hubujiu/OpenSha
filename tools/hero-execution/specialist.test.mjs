@@ -4,8 +4,8 @@ import {command,project} from "../../engine/kernel.ts";
 import {newMatch,submit} from "../../engine/match.ts";
 import {perspective} from "../../engine/view.ts";
 import {chooseBotAction} from "../../engine/bot.ts";
-import {poolKeys} from "../../content/identity-pool.ts";
-import {unifiedIdentity} from "../../standard/unified-identity.ts";
+import {poolKeys} from "../../content/installed-pool.ts";
+import {installedIdentity} from "../../standard/unified-identity.ts";
 import {observe,specialistCases} from "./specialist.mjs";
 
 function observed(x){
@@ -68,7 +68,7 @@ test("two supplemental lineups exercise eleven missing programs with committed o
 });
 
 test("a challenge cue counts only after both sealed cards physically reach processing",()=>{
-  const c={scenario:unifiedIdentity(poolKeys.slice(70,75)),seed:41070};
+  const c={scenario:installedIdentity(poolKeys.slice(70,75)),seed:41070};
   const found=[];
   let started=false;
   for(const x of transitions(c,54)){

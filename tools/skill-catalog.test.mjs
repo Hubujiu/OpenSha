@@ -6,9 +6,9 @@ import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {fileURLToPath} from "node:url";
 import {heroSkillBindings} from "../content/hero-skill-bindings.ts";
-import {profileFor} from "../content/identity-pool.ts";
-import {admitCatalog,admittedProfile,catalogSource,productionCatalog} from "../engine/skill-dsl/catalog.ts";
-import {admittedIdentity,heroScenarioById,unifiedIdentity} from "../standard/unified-identity.ts";
+import {profileFor} from "../content/installed-pool.ts";
+import {admitCatalog,admittedProfile,catalogSource,installedCatalog} from "../engine/skill-dsl/catalog.ts";
+import {admittedIdentity,heroScenarioById,installedIdentity} from "../standard/unified-identity.ts";
 import {newMatch,submit,encode,restore} from "../engine/match.ts";
 import {checkState} from "../engine/invariants.ts";
 import {chooseBotAction} from "../engine/bot.ts";
@@ -21,10 +21,10 @@ const parse=()=>JSON.parse(catalogSource);
 const subset=n=>JSON.stringify({version:3,heroes:parse().heroes.slice(0,n)});
 
 test("only complete, installed, ordered skills can enter the identity catalog",()=>{
-  assert.deepEqual(productionCatalog.heroes.map(h=>h.versionKey),keys);
-  assert.deepEqual(admitCatalog(catalogSource),productionCatalog);
+  assert.deepEqual(installedCatalog.heroes.map(h=>h.versionKey),keys);
+  assert.deepEqual(admitCatalog(catalogSource),installedCatalog);
   for(const [i,hero] of complete.entries()){
-    const row=productionCatalog.heroes[i];
+    const row=installedCatalog.heroes[i];
     assert.equal(row.profile,profileFor(hero.versionKey));
     assert.deepEqual(row.skills.map(s=>s.programs.map(p=>p.executable.id)),hero.skills.map(s=>s.dslRuleIds));
     for(const skill of row.skills)for(const p of skill.programs){
@@ -36,7 +36,7 @@ test("only complete, installed, ordered skills can enter the identity catalog",(
   assert.equal(complete.length,79);
   assert.equal(complete.length,heroSkillBindings.length);
   assert.equal(complete.flatMap(h=>h.skills).length,133);
-  assert.deepEqual(admitCatalog(catalogSource,true),productionCatalog);
+  assert.deepEqual(admitCatalog(catalogSource,true),installedCatalog);
   assert.throws(()=>admitCatalog(subset(keys.length-1),true),/incomplete catalog/);
   // A portable subset receipt cannot grant an omitted profile. Every
   // missing skill must fail even when the version metadata is authentic.
@@ -81,13 +81,13 @@ test("reject altered version, profile, origin, order, authority, and executable 
 test("a catalog receipt grants only its exact subset, and cannot be serialized or copied",()=>{
   const receipt=admitCatalog(subset(5));
   const first=keys.slice(0,5);
-  for(const fake of [{...receipt},structuredClone(receipt),JSON.parse(JSON.stringify(receipt)),productionCatalog.heroes]){
+  for(const fake of [{...receipt},structuredClone(receipt),JSON.parse(JSON.stringify(receipt)),installedCatalog.heroes]){
     assert.throws(()=>admittedIdentity(fake,first),/admission/);
   }
   assert.throws(()=>admittedIdentity(receipt,keys.slice(1,6)),/unadmitted/);
   assert.throws(()=>admittedIdentity(receipt,[...first,first[0]]),/distinct/);
-  assert.deepEqual(admittedIdentity(receipt),unifiedIdentity(first));
-  assert.deepEqual(admittedIdentity(receipt,first.reverse()),unifiedIdentity(first));
+  assert.deepEqual(admittedIdentity(receipt),installedIdentity(first));
+  assert.deepEqual(admittedIdentity(receipt,first.reverse()),installedIdentity(first));
 });
 
 test("each recompiled version drafts, plays to a result and cold restores from canonical identity",()=>{
@@ -126,7 +126,7 @@ test("CLI exports re-compilable content separately from its report",t=>{
   const a=run("a","--catalog"),b=run("b","--input",join(temp,"a","catalog.json"));
   assert.equal(a.status,0,a.stderr);assert.equal(b.status,0,b.stderr);
   for(const file of ["admission.json","catalog.json","programs.json"])assert.deepEqual(data("a",file),data("b",file));
-  assert.deepEqual(data("a","programs.json"),productionCatalog.heroes);
+  assert.deepEqual(data("a","programs.json"),installedCatalog.heroes);
   assert.deepEqual(data("b","admission.json").omitted,[]);
   const full=run("all","--catalog","--require-all");
   assert.equal(full.status,0,full.stderr);

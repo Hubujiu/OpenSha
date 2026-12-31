@@ -1,8 +1,9 @@
 import {expect,open,test} from "nsh/test";
+import {productCards} from "./standard/product-table.ts";
 import {productHeroes} from "./standard/product-heroes.ts";
-import {automatic,load,SAVE_KEY,serialize,startChosenProductTable,startTable} from "./ui/session.ts";
+import {automatic,load,SAVE_KEY,serialize,startChosenProductTable,startProductTable} from "./ui/session.ts";
 
-for(const [width,height] of [[1280,720],[390,844]])test("all cumulative heroes have a visible product choice at "+width,async()=>{
+for(const [width,height] of [[1280,720],[390,844]])test("all reviewed heroes have a visible product choice at "+width,async()=>{
   const app=await open("./App.tsx",{width,height,clock:{time:1}});
   await app.press("启动游戏");
   await app.waitFor("id:choose-hero");
@@ -31,40 +32,42 @@ for(const [width,height] of [[1280,720],[390,844]])test("all cumulative heroes h
 
 test("a chosen hero can be played, saved, cold resumed and finished",async()=>{
   const options={width:1080,height:680,clock:{time:1}};
-  const app=await open("./App.tsx",options);
+  const legacy="opensha.identity.v1", original=serialize(startChosenProductTable("msgs-351-classic",3));
+  const app=await open("./App.tsx",{...options,storage:{[legacy]:original}});
   await app.press("启动游戏");
   await app.waitFor("id:choose-hero");
+  expect(app.shows("id:resume")).toBe(false);
   await app.press("id:choose-hero");
-  await app.press("id:heroes-next");
-  await app.press("id:heroes-next");
-  await app.press("id:hero-option-msgs-2828-classic");
+  await app.press("id:hero-option-msgs-351-classic");
   await app.press("id:hero-play");
   await app.waitFor("id:board");
   await app.waitUntil(()=>!!app.storage()[SAVE_KEY]);
   // End the human's play phase through the ordinary table controls.
   const initial=load(app.storage()[SAVE_KEY]);
-  expect(initial.state.players[0].general?.name).toBe("毛玠");
+  expect(initial.state.players[0].general?.name).toBe("张飞");
   await app.waitFor("id:pass");
   await app.press("id:pass");
   await app.press("id:menu");
   await app.waitUntil(()=>load(app.storage()[SAVE_KEY]).moves.length>initial.moves.length);
   const text=app.storage()[SAVE_KEY];
-  const resumed=await open("./App.tsx",{...options,storage:{[SAVE_KEY]:text}});
+  expect(app.storage()[legacy]).toBe(original);
+  const resumed=await open("./App.tsx",{...options,storage:{[SAVE_KEY]:text,[legacy]:original}});
   await resumed.press("启动游戏");
   await resumed.waitFor("id:resume");
   await resumed.press("id:resume");
   await resumed.waitFor("id:board");
-  expect(load(resumed.storage()[SAVE_KEY]).state.players[0].general?.name).toBe("毛玠");
+  expect(load(resumed.storage()[SAVE_KEY]).state.players[0].general?.name).toBe("张飞");
   await resumed.press("id:auto");
   await resumed.waitFor("id:finish",{timeout:30000});
   await resumed.waitUntil(()=>!resumed.storage()[SAVE_KEY]);
+  expect(resumed.storage()[legacy]).toBe(original);
   await resumed.press("id:finish");
   await resumed.waitFor("id:choose-hero");
   expect(resumed.shows("id:resume")).toBe(false);
 },45000);
 
 test("catalog cancellation preserves an old game and a new choice is always five players",async()=>{
-  let old=startTable(0,1);
+  let old=startProductTable(1);
   while(old.state.draft)old=automatic(old);
   const text=serialize(old);
   const app=await open("./App.tsx",{width:1080,height:680,clock:{time:1},storage:{[SAVE_KEY]:text}});
@@ -90,7 +93,7 @@ test("catalog cancellation preserves an old game and a new choice is always five
 });
 
 test("a random draft after a selected hero save uses the same version pool",async()=>{
-  const saved=startChosenProductTable("msgs-3120-classic",1);
+  const saved=startChosenProductTable("msgs-351-classic",1);
   const app=await open("./App.tsx",{clock:{time:1},storage:{[SAVE_KEY]:serialize(saved)}});
   await app.press("启动游戏");
   await app.waitFor("id:resume");
@@ -105,4 +108,50 @@ test("a random draft after a selected hero save uses the same version pool",asyn
   const next=load(app.storage()[SAVE_KEY]).state;
   expect(next.scenario.identity!.generals).toHaveLength(productHeroes.length);
   expect(next.players.every(p=>!!p.general?.versionKey)).toBe(true);
+});
+
+for (const [seed,role,count] of [[1,"主公",3],[5,"反贼",3],[425,"忠臣",4],[2,"内奸",5]] as const)
+  for (const [width,height] of [[390,844],[844,390],[1280,720]])
+    test("the last private offer can be chosen · "+role+" · "+width,async()=>{
+      const app=await open("./App.tsx",{width,height,clock:{time:seed}});
+      await app.press("启动游戏");
+      await app.waitFor("id:new");
+      await app.press("id:new");
+      await app.waitFor("id:general-0");
+      expect(app.texts().some(t=>t.includes("你的身份 · "+role))).toBe(true);
+      for(let i=0;i<count;i++)expect(app.shows("id:general-"+i)).toBe(true);
+      expect(app.shows("id:general-"+count)).toBe(false);
+      const first=startProductTable(seed);
+      const wanted=first.state.draft!.pool[0][count-1];
+      await app.press("id:general-"+(count-1));
+      await app.waitFor("id:board");
+      await app.waitUntil(()=>!!app.storage()[SAVE_KEY]);
+      const game=load(app.storage()[SAVE_KEY]).state;
+      expect(game.players[0].general?.versionKey).toBe(wanted.versionKey);
+      expect(new Set(game.players.map(p=>p.general?.versionKey)).size).toBe(5);
+    });
+
+test("the player gallery and table publish the same approved cards and heroes",async()=>{
+  const app=await open("./App.tsx",{width:1280,height:720,clock:{time:1}});
+  await app.press("启动游戏");
+  await app.waitFor("id:gallery-open");
+  await app.press("id:gallery-open");
+  expect(app.shows("id:tab-3")).toBe(false);
+  expect(app.texts()).toContain("1 / "+new Set(productCards.map(card=>card.name)).size);
+  await app.press("id:tab-1");
+  expect(app.texts()).toContain("1 / "+productHeroes.length);
+  for(let i=0;i<productHeroes.length;i++){
+    if(i && i%12===0)await app.press("id:next-page");
+    await app.press("id:tile-"+i);
+    expect(app.texts()).toContain(productHeroes[i].general.name);
+  }
+  expect(app.shows("id:tile-"+productHeroes.length)).toBe(false);
+  await app.press("id:tab-2");
+  expect(app.texts()).toContain("1 / "+productCards.length);
+  for(let i=12;i<productCards.length;i+=12)await app.press("id:next-page");
+  await app.press("id:tile-"+(productCards.length-1));
+  expect(app.texts()).toContain(productCards.length+" / "+productCards.length);
+  expect(app.shows("id:tile-"+productCards.length)).toBe(false);
+  await app.press("id:gallery-exit");
+  expect(app.shows("id:new")).toBe(true);
 });

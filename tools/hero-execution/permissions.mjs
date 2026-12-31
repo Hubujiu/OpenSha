@@ -1,4 +1,4 @@
-import {productionCatalog} from "../../engine/skill-dsl/catalog.ts";
+import {installedCatalog} from "../../engine/skill-dsl/catalog.ts";
 import {sameData} from "../../engine/same-data.ts";
 import {has} from "../../engine/abilities/loadout.ts";
 import {printed} from "../../engine/abilities/filters.ts";
@@ -11,7 +11,7 @@ import {def} from "../../engine/zones.ts";
 import {hand,table,trash} from "../../engine/movement.ts";
 import {committedCard,deliveredDraw} from "./receipts.mjs";
 
-const holders=new Map(productionCatalog.heroes.map(h=>[h.versionKey,
+const holders=new Map(installedCatalog.heroes.map(h=>[h.versionKey,
   h.skills.flatMap(s=>s.programs.filter(p=>["library","rule","query"].includes(p.kind))
     .map(({kind,executable:a})=>({skill:s.key,type:kind,a})))]));
 

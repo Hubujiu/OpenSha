@@ -8,20 +8,20 @@ const plan=relay?JSON.parse(readFileSync(0,"utf8")):undefined;
 const alternate=relay?alternateBuild(plan):null;
 
 async function modules(){
-  const {productionCatalog}=await import("../../engine/skill-dsl/catalog.ts");
-  const {unifiedIdentity,heroScenarioById}=await import("../../standard/unified-identity.ts");
+  const {installedCatalog}=await import("../../engine/skill-dsl/catalog.ts");
+  const {installedIdentity,heroScenarioById}=await import("../../standard/unified-identity.ts");
   const {newMatch,encode,submit,restore}=await import("../../engine/match.ts");
   const {perspective}=await import("../../engine/view.ts");
   const {chooseBotAction}=await import("../../engine/bot.ts");
   const {project,command}=await import("../../engine/kernel.ts");
-  return {productionCatalog,unifiedIdentity,heroScenarioById,newMatch,encode,submit,restore,
+  return {installedCatalog,installedIdentity,heroScenarioById,newMatch,encode,submit,restore,
     perspective,chooseBotAction,project,command};
 }
 
 export async function play(prepare){
-  const {productionCatalog,unifiedIdentity,heroScenarioById,newMatch,encode,submit,restore,
+  const {installedCatalog,installedIdentity,heroScenarioById,newMatch,encode,submit,restore,
     perspective,chooseBotAction,project,command}=await modules();
-  const {heroes}=productionCatalog;
+  const {heroes}=installedCatalog;
   // Translate the expected (original) output forward. An implementation
   // that still emits an old ID on the alternate roster must fail.
   const normalize=relay?s=>s:substitutions(prepare(heroes)).apply;
@@ -32,7 +32,7 @@ export async function play(prepare){
   const runs=[],seen=new Set();
   for(let i=0;i<heroes.length;i+=5){
     const keys=Array.from({length:5},(_,slot)=>heroes[(i+slot)%heroes.length].versionKey);
-    const seed=41000+i,setup=unifiedIdentity(keys);
+    const seed=41000+i,setup=installedIdentity(keys);
     let match=newMatch(setup,seed),restored=false,choices=0;
     const digest=createHash("sha256"),checkpoints=[];
     const add=row=>{

@@ -47,6 +47,17 @@ theorem valid_delay {i k : Nat} (ok : properDelay i k) : k < 3 := by
 
 set_option maxRecDepth 4096 in
 theorem physical_count : physical.length = 162 := by decide
+/-- Physical identifiers remain stable in archived matches. The published
+    pack contains exactly the standard and extra sets, without the SP card. -/
+def excluded : List Nat := [147]
+def standardExtra := (List.range 162).filter fun i => !excluded.contains i
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 800000 in
+theorem standard_extra_manifest :
+    excluded.map card = [⟨"银月枪",3,3,12⟩] ∧ standardExtra.length = 161 ∧
+    (standardExtra ++ excluded).Nodup := by decide
+
 theorem row_has_slot : ∀ r ∈ rows, r.family = 3 ↔ slot r.name ≠ "" := by
   have valid : rows.all (fun r => (r.family == 3) == (slot r.name != "")) = true := by decide
   intro r h

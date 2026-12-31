@@ -6,7 +6,7 @@ import {fleetSkills,wangJun} from "./set-trials.ts";
 import {actOn,definePack} from "../engine/ruleset/pack.ts";
 import {pilotIdentity,pilotRegistry} from "../standard/hero-pilot.ts";
 import {identity} from "../standard/identity.ts";
-import {load} from "../ui/session.ts";
+import {load} from "../standard/archive-session.ts";
 import {heroVoiceQueue,publicVoiceEvents} from "../ui/hero-voice.ts";
 import {pilotDecision} from "./hero-pilot.ts";
 

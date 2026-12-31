@@ -1,5 +1,7 @@
+import { displaySkills } from "./skill-order.ts";
 import { Scroll, Text, View } from "nsh";
 import { isBlack, pip } from "../engine/cards.ts";
+import { publicSkills } from "../engine/abilities/loadout.ts";
 import type { Action } from "../engine/model.ts";
 import { phases, phaseName } from "../engine/model.ts";
 import type { Perspective, VisiblePlayer } from "../engine/view.ts";
@@ -306,7 +308,7 @@ export function board(v: Perspective, width: number, height: number, s: Selectio
               {inspect.partner && <Text style={{color:gold,fontSize:15}}>{"副将 · "+inspect.partner.name}</Text>}
               {c && <Text style={{color:gold,fontSize:14}}>{[counter(v,inspect),c.intel[inspect.seat]].filter(Boolean).join("  ·  ")}</Text>}
               <Text style={{ color: ivory, fontSize: 15 }}>{"体力 " + inspect.hp + "/" + inspect.maxHp + "   手牌 " + inspect.handSize + "   距离 " + inspect.distance + "   范围 " + inspect.range}</Text>
-              {inspect.general?.skills.map(k => <Text style={{ color: soft, fontSize: 15 }}>{skillTitle(k) + " · " + (skills[k]??"")}</Text>)}
+              {displaySkills(inspect.general, publicSkills(inspect)).map(k => <Text style={{ color: soft, fontSize: 15 }}>{skillTitle(k) + " · " + (skills[k]??"")}</Text>)}
               {Object.values(inspect.equipment).map(id => <View class="flex-row items-center" style={{gap:10}}>
                 {face(v.scenario.cards[id],49,70,false,true)}
                 <Text style={{ color: gold, fontSize: 15,flex:1 }}>{name(id) + " · " + describe(v.scenario.cards[id])}</Text>

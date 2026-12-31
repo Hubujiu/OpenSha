@@ -2,14 +2,14 @@ import {open,expect,test} from "nsh/test";
 import {enableHeroPilot,pilotVersion} from "./content/hero-pilot.ts";
 import {newMatch,submit,encode,trySubmit,legalActions,perspective} from "./engine/index.ts";
 import {pilotIdentity} from "./standard/hero-pilot.ts";
-import {load,SAVE_KEY} from "./ui/session.ts";
+import {load,SAVE_KEY} from "./standard/archive-session.ts";
 import {decide} from "./tests/h4.ts";
 
 for(const [key,name,step,id] of [["msgs-2048-classic","界郭嘉",34,"sk-3570"],
     ["msgs-1065-classic","界典韦",6,"sk-4656"],["msgs-2153-classic","界荀彧",64,"sk-4660"]] as const){
   if(enableHeroPilot && String(pilotVersion)!==key)continue;
   if(enableHeroPilot)test(name+" · draft and load",async()=>{
-    const app=await open("./App.tsx",{width:1280,height:720,clock:{time:1}});
+    const app=await open("./tests/Archive.tsx",{width:1280,height:720,clock:{time:1}});
     await app.press("启动游戏");
     await app.waitFor("id:new");
     await app.press("id:new");
@@ -32,7 +32,7 @@ for(const [key,name,step,id] of [["msgs-2048-classic","界郭嘉",34,"sk-3570"],
     expect(cancel.state.events.some(e=>e.seq>m.state.sequence && e.type==="skill" &&
       e.origin?.versionKey===key && e.origin.skillId===id)).toBe(false);
     expect(encode(m)).toBe(before);
-    const app=await open("./App.tsx",{width:1280,height:720,clock:{time:1},storage:{[SAVE_KEY]:before}});
+    const app=await open("./tests/Archive.tsx",{width:1280,height:720,clock:{time:1},storage:{[SAVE_KEY]:before}});
     await app.press("启动游戏");
     await app.waitFor("id:resume");
     await app.press("id:resume");

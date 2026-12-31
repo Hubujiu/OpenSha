@@ -2,13 +2,13 @@ import {caoAt} from "./tests/cao-pilot.ts";
 import {caiMode} from "./tests/cai-pilot.ts";
 import {open,expect,test} from "nsh/test";
 import {encode} from "./engine/match.ts";
-import {load,SAVE_KEY} from "./ui/session.ts";
+import {load,SAVE_KEY} from "./standard/archive-session.ts";
 import {simaAt} from "./tests/sima-pilot.ts";
 import {caiAt} from "./tests/cai-pilot.ts";
 import {enableHeroPilot,pilotVersion} from "./content/hero-pilot.ts";
 
 test("[sk-3610] 司马朗 · resume, pay, heal, verify saved result",async()=>{
-  const app=await open("./App.tsx",{width:1280,height:720,clock:{time:1},storage:{[SAVE_KEY]:encode(simaAt(1,57))}});
+  const app=await open("./tests/Archive.tsx",{width:1280,height:720,clock:{time:1},storage:{[SAVE_KEY]:encode(simaAt(1,57))}});
   await app.press("启动游戏");
   await app.waitFor("id:resume");
   await app.press("id:resume");
@@ -21,7 +21,7 @@ test("[sk-3610] 司马朗 · resume, pay, heal, verify saved result",async()=>{
 
 for(const [name,key,seed] of [["司马朗","msgs-3602-classic",1],["SP曹仁","msgs-3833-classic",1],["SP蔡文姬","msgs-3807-classic",1]] as const){
   if(enableHeroPilot && String(pilotVersion)===key)test(name+" 身份"+" · opt-in new draft and cold save",async()=>{
-    const app=await open("./App.tsx",{width:1280,height:720,clock:{time:seed}});
+    const app=await open("./tests/Archive.tsx",{width:1280,height:720,clock:{time:seed}});
     await app.press("启动游戏");
     await app.waitFor("id:new");
     await app.press("id:new");
@@ -42,7 +42,7 @@ for(const [title,m,path,skillId] of [
   ["郡兵",simaAt(1,62),["choice-0"],"sk-3609"],
 ] as const){
   test("["+skillId+"] "+title+" · live decision and public origin",async()=>{
-    const app=await open("./App.tsx",{width:1280,height:720,clock:{time:1},storage:{[SAVE_KEY]:encode(m)}});
+    const app=await open("./tests/Archive.tsx",{width:1280,height:720,clock:{time:1},storage:{[SAVE_KEY]:encode(m)}});
     await app.press("启动游戏");
     await app.waitFor("id:resume");
     await app.press("id:resume");

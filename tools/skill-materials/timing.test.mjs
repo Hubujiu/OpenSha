@@ -2,13 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {act,checkState,createGame,legalActions,phases} from '../../engine/index.ts';
 import {applyCard} from '../../engine/use.ts';
-import {unifiedIdentity} from '../../standard/unified-identity.ts';
+import {installedIdentity} from '../../standard/unified-identity.ts';
 
 // Five versions give each seat exactly one draft option. All decisions below
 // go through the engine. Marked local probes set up only the timing condition
 // being compared and do not claim a naturally reachable game or saved replay.
 function draft(seed,pages=[363,3833,2224,14396,1536]){
-  const table=unifiedIdentity(pages.map(id=>'msgs-'+id+'-classic'));
+  const table=installedIdentity(pages.map(id=>'msgs-'+id+'-classic'));
   let g=createGame(table,seed);
   while(g.draft)g=move(g,'choose');
   assert.equal(g.prompt.kind,'play');

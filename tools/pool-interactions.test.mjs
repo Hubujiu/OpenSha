@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {test} from "node:test";
-import {poolKeys} from "../content/identity-pool.ts";
+import {poolKeys} from "../content/installed-pool.ts";
 import {interactionCases,matrixCases} from "./pool-interactions.mjs";
 import {siblingRow,successorCases} from "./pool-successors.mjs";
 

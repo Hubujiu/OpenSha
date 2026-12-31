@@ -1,6 +1,7 @@
 import {expect,test} from "nsh/test";
 import {productHero,productHeroes,productHeroCounts} from "../standard/product-heroes.ts";
-import {pilotKeys} from "../standard/hero-pilot.ts";
+import {productionCatalog} from "../content/identity-pool.ts";
+import {loadAsync as loadArchive} from "../standard/archive-session.ts";
 import {automatic,load,loadAsync,serialize,startChosenProductTable,startProductTable} from "../ui/session.ts";
 import {skills,skillTitle} from "../ui/labels.ts";
 import {benxiFlag} from "./h110-cohort-reference.ts";
@@ -9,10 +10,10 @@ import {perspective} from "../engine/view.ts";
 import {heroIdentity} from "../standard/unified-identity.ts";
 import {newMatch,submit} from "../engine/match.ts";
 
-test("the product exposes one shared pool including every historical version",()=>{
-  expect(productHeroCounts).toEqual({total:79});
-  expect(new Set(productHeroes.map(h=>h.versionKey)).size).toBe(79);
-  expect(pilotKeys.every(key=>productHeroes.some(h=>h.versionKey===key))).toBe(true);
+test("the product exposes exactly the reviewed pool to all five seats",()=>{
+  expect(productHeroCounts).toEqual({total:productionCatalog.heroes.length});
+  expect(new Set(productHeroes.map(h=>h.versionKey)).size).toBe(productHeroCounts.total);
+  expect(productHeroes.map(h=>h.versionKey)).toEqual(productionCatalog.heroes.map(h=>h.versionKey));
   expect(()=>productHero("msgs-3120-classic-alt")).toThrow();
   for(const hero of productHeroes) for(const skill of hero.general.skills){
     expect(skillTitle(skill).includes("/sk-")).toBe(false);
@@ -21,7 +22,9 @@ test("the product exposes one shared pool including every historical version",()
   }
   const random=startProductTable(1);
   expect(random.state.scenario.identity!.generals).toEqual(productHeroes.map(h=>h.general));
-  expect(new Set(random.state.draft!.pool.flat().map(h=>h.versionKey)).size).toBe(15);
+  for(const row of random.state.draft!.pool)
+    expect(new Set(row.map(h=>h.versionKey)).size).toBe(productHeroCounts.total-random.moves.length);
+  expect(perspective(random.state,0).candidates.length).toBe(3);
 });
 
 for(const hero of productHeroes){
@@ -35,7 +38,7 @@ for(const hero of productHeroes){
     expect(state.players.every(p=>!!p.general?.versionKey)).toBe(true);
     expect(["主公","忠臣","反贼","内奸"].map(role=>state.players.filter(p=>p.role===role).length))
       .toEqual([1,1,2,1]);
-    expect(state.scenario.identity!.generals).toHaveLength(79);
+    expect(state.scenario.identity!.generals).toHaveLength(productHeroCounts.total);
     const text=serialize(match);
     expect(serialize(load(text))).toBe(text);
   });
@@ -67,5 +70,5 @@ test("Wu Yi keeps a judgment counterspell in the turn-wide Benxi count",async()=
   expect(after.state.turn.number).toBe(match.state.turn.number);
   expect(after.state.turn.phase).toBe("play");
   expect(after.state.turn.flags.filter(f=>f===benxiFlag)).toHaveLength(1);
-  expect(serialize(await loadAsync(serialize(after)))).toBe(serialize(after));
+  expect(serialize(await loadArchive(serialize(after)))).toBe(serialize(after));
 });

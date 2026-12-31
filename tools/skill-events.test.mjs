@@ -6,7 +6,7 @@ import {compileEvents} from "../engine/skill-dsl/events.ts";
 import {eventPrograms,eventRules,enabled,turnBonus,nextPoint,branchPlan,bundles,startEvent,eventChoice} from "../engine/atomic/events.ts";
 import {retrial} from "../engine/atomic/queries.ts";
 import {newMatch,submit,encode,restore,trySubmit} from "../engine/match.ts";
-import {unifiedIdentity} from "../standard/unified-identity.ts";
+import {installedIdentity} from "../standard/unified-identity.ts";
 import {chooseBotAction} from "../engine/bot.ts";
 import {perspective} from "../engine/view.ts";
 import {project} from "../engine/kernel.ts";
@@ -101,7 +101,7 @@ test("guarded listeners, exact price combinations and bounded repetition",()=>{
 
 test("real draw replacement can be cold-restored and emits one amount query across alternatives",()=>{
   // A five-version pool makes the draft and the active seat reproducible.
-  const scenario=unifiedIdentity([679,458,1166,2017,1931].map(id=>"msgs-"+id+"-classic"));
+  const scenario=installedIdentity([679,458,1166,2017,1931].map(id=>"msgs-"+id+"-classic"));
   let match=newMatch(scenario,7);
   for(let i=0;i<500;i++){
     const g=match.state;
@@ -182,7 +182,7 @@ test("a closing offer is tied to its owner, draw supply, choice and orientation"
 test("per-point hand gifts revalidate physical possession, life, origin, and the remaining limit",async()=>{
   const {eventGifts}=await import("../engine/atomic/events.ts");
   const a=eventPrograms.find(p=>p.id===300014);
-  const scenario=unifiedIdentity([2048,458,1166,2017,1931].map(id=>"msgs-"+id+"-classic"));
+  const scenario=installedIdentity([2048,458,1166,2017,1931].map(id=>"msgs-"+id+"-classic"));
   let match=newMatch(scenario,13);
   while(match.state.draft){
     const g=match.state;

@@ -7,8 +7,8 @@ export async function captureGames(verifyGame){
   const host=await loadObservedHost();
   const {newMatch,submit,encode,restore}=host.matches;
   const {effectContract}=await import("../../engine/atomic/effect-contracts.ts");
-  const {poolKeys}=await import("../../content/identity-pool.ts");
-  const {unifiedIdentity,heroScenarioById}=await import("../../standard/unified-identity.ts");
+  const {poolKeys}=await import("../../content/installed-pool.ts");
+  const {installedIdentity,heroScenarioById}=await import("../../standard/unified-identity.ts");
   const {otherFixtures}=await import("./fixtures.mjs");
   const {chooseBotAction}=await import("../../engine/bot.ts");
   const {perspective}=await import("../../engine/view.ts");
@@ -85,7 +85,7 @@ export async function captureGames(verifyGame){
   }
   for(let i=0;i<poolKeys.length;i+=5){
     const keys=Array.from({length:5},(_,slot)=>poolKeys[(i+slot)%poolKeys.length]);
-    play({scenario:unifiedIdentity(keys),seed:41000+i,keys});
+    play({scenario:installedIdentity(keys),seed:41000+i,keys});
   }
   assert.deepEqual(seen,new Set(poolKeys));
   for(const fixture of otherFixtures())play(fixture);

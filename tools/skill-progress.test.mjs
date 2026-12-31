@@ -12,7 +12,7 @@ import {material} from "../engine/intent.ts";
 import {paymentMatches,paymentView} from "../engine/atomic/payment-check.ts";
 import {project,command,certify} from "../engine/kernel.ts";
 import {beginUse} from "../engine/conversions.ts";
-import {unifiedIdentity} from "../standard/unified-identity.ts";
+import {installedIdentity} from "../standard/unified-identity.ts";
 import {chooseBotAction,encode,newMatch,perspective,restore,submit,trySubmit} from "../engine/index.ts";
 import {sun,sunMode,sunDecision} from "../tests/sun-pilot.ts";
 import {brothers,brothersAt,brothersDecision,brothersMode} from "../tests/yizan-pilot.ts";
@@ -180,7 +180,7 @@ test("one seat cannot borrow another seat's price, history or material route",()
 });
 
 test("a single end choice preserves printed skills until the actual preparation that replaces them",()=>{
-  const scenario=unifiedIdentity([561,1602,2797,3004,1536].map(n=>"msgs-"+n+"-classic"));
+  const scenario=installedIdentity([561,1602,2797,3004,1536].map(n=>"msgs-"+n+"-classic"));
   const picks={8:4,9:6,10:4,20:4,21:5,23:10,44:6,46:3};
   let m=newMatch(scenario,16535);
   while(m.state.revision<75){

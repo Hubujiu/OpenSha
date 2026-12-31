@@ -1,6 +1,6 @@
 // Inspect only committed transitions. Reports contain quantities and seat
 // numbers. The private choices, cards and replay projection stay local.
-import {productionCatalog} from "../../engine/skill-dsl/catalog.ts";
+import {installedCatalog} from "../../engine/skill-dsl/catalog.ts";
 import {has} from "../../engine/abilities/loadout.ts";
 import {command} from "../../engine/kernel.ts";
 import {sameData} from "../../engine/same-data.ts";
@@ -12,7 +12,7 @@ import {deliveredDraw} from "./receipts.mjs";
 export {specialistCases} from "./specialist-fixtures.mjs";
 
 const installed=new Map(),byId=new Map();
-for(const h of productionCatalog.heroes)for(const s of h.skills)for(const p of s.programs){
+for(const h of installedCatalog.heroes)for(const s of h.skills)for(const p of s.programs){
   if(["query","library","rule"].includes(p.kind))continue;
   const a=p.executable,binding={family:p.kind,a};
   const group=installed.get(h.versionKey)??new Map();

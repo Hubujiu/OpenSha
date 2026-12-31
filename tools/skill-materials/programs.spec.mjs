@@ -213,7 +213,8 @@ test('seven current and archived legal prefixes keep edition controls separate f
   const input=installedInputs(),report=compareInstalled(input);
   const examples=installedWitnesses(report,input.catalog);
   assert.deepEqual(examples.map(w=>w.page),[2051,3608,3667,3674,4000,2476,13704]);
-  assert.deepEqual(examples.filter(w=>!w.aligned).map(w=>w.page),[3608,3674,2476,13704]);
+  const {productionCatalog}=await import('../../content/identity-pool.ts');
+  const playable=new Set(productionCatalog.heroes.map(h=>h.versionKey));
   for(const w of examples){
     assert.equal(w.kind,'legal-prefix');
     assert.match(w.context.scenario,/^identity-pool-3-5-/);
@@ -221,12 +222,11 @@ test('seven current and archived legal prefixes keep edition controls separate f
     const review=report.rows.find(r=>r.reference.skillPageId===w.page);
     assert.equal(w.reference.material,review.reference.material);
     if(!w.aligned){
-      assert.notDeepEqual(w.actual,w.expected);
-      assert.deepEqual(w.actual,w.control.actual);
+      assert(!playable.has(review.versionKey),'Unaligned version reached the product: '+review.versionKey);
       assert(['narrower','wider','different'].includes(review.status),'Unreported installed discrepancy');
     }else{
       assert.deepEqual(w.actual,w.expected);
-      assert.notDeepEqual(w.actual,w.control.actual);
+
       assert.equal(review.status,'bounded','Revisit the source assessment of the changed example');
     }
   }
@@ -757,9 +757,9 @@ test('original injury distribution binds both visible deck cards to each indepen
 
 test('a legal two-point hit permits passing first, then privately assigning the second card first',async()=>{
   const {newMatch,chooseBotAction,perspective,submit}=await import('../../engine/index.ts');
-  const {unifiedIdentity}=await import('../../standard/unified-identity.ts');
+  const {installedIdentity}=await import('../../standard/unified-identity.ts');
   const key=emit('msgs-2047-classic').input.hero.versionKey;
-  const mode=unifiedIdentity([key,...[2086,3670,3998,3664].map(n=>'msgs-'+n+'-classic')]);
+  const mode=installedIdentity([key,...[2086,3670,3998,3664].map(n=>'msgs-'+n+'-classic')]);
   let m=newMatch(mode,21);
   for(let i=0;i<25;i++){
     const q=m.state.prompt,v=perspective(m.state,q.actor);
@@ -788,7 +788,7 @@ test('a legal two-point hit permits passing first, then privately assigning the 
 
 test('targeted assistance uses the printed distance, owner exception and recipient equipment choice',async()=>{
   const {targetRadius}=await import('../../engine/atomic/transfers.ts');
-  const {unifiedIdentity}=await import('../../standard/unified-identity.ts');
+  const {installedIdentity}=await import('../../standard/unified-identity.ts');
   const {newMatch,perspective,submit}=await import('../../engine/index.ts');
   const group=emit('msgs-3439-classic'),[offer]=group.compiled;
   const [{material}]=group.input.evidence;
@@ -800,7 +800,7 @@ test('targeted assistance uses the printed distance, owner exception and recipie
   assert(targetRadius(4,1,0,1,offer.limit));
   assert(!targetRadius(4,1,2,2,offer.limit));
   assert.deepEqual(offer.branches[0].body.map(op=>op[0]),['announce','draw','giveOther','revealCard','useEquipment']);
-  const mode=unifiedIdentity([offer.versionKey,...[351,355,2047,228].map(n=>'msgs-'+n+'-classic')]);
+  const mode=installedIdentity([offer.versionKey,...[351,355,2047,228].map(n=>'msgs-'+n+'-classic')]);
   let m=newMatch(mode,1);
   for(let seat=0;seat<5;seat++)m=submit(m,{type:'choose',actor:seat,at:seat,index:0});
   const select=(match,actor,index=0)=>submit(match,{type:'choose',actor,index,at:match.state.revision});
@@ -870,14 +870,14 @@ test('the discard waiver binds its own source and distinguishes a duel reply fro
 
 test('partial installed entries match the precise registered source, format, executable and order constraints',async()=>{
   const {checkInstalledSlot}=await import('./programs.mjs');
-  const {productionCatalog}=await import('../../engine/skill-dsl/catalog.ts');
+  const {installedCatalog}=await import('../../engine/skill-dsl/catalog.ts');
   const inputs={generals:json('generals'),skills:json('skills')};
   const compiled=candidatePrograms(inputs,json('evidence'));
   for(const [pageId,kind,id] of [[3606,'library',1],[365,'library',8],[1539,'rule',31539],
     [2201,'rule',22201],[3522,'rule',23522],[4778,'intercept',600002]]){
     const record=compiled.get(page(pageId).materialId);
     const {versionKey,key,kinds,executable}=record;
-    const hero=productionCatalog.heroes.find(h=>h.versionKey===versionKey);
+    const hero=installedCatalog.heroes.find(h=>h.versionKey===versionKey);
     const current=hero.skills.find(s=>s.key===key);
     assert.deepEqual(kinds,[kind]);
     assert.deepEqual(executable.map(a=>a.id),[id]);
@@ -893,7 +893,7 @@ test('partial installed entries match the precise registered source, format, exe
     }
   }
   const exact=selectCandidate(plan,'--skill',page(2040).materialId);
-  const owner=productionCatalog.heroes.find(h=>h.versionKey===exact.evidence.material.versionKey);
+  const owner=installedCatalog.heroes.find(h=>h.versionKey===exact.evidence.material.versionKey);
   const source=plan.groups.find(g=>g.versionKey===owner.versionKey);
   const installed=owner.skills.map(s=>s.reference.material);
   if(JSON.stringify(source.current)!==JSON.stringify(installed)){

@@ -2,7 +2,7 @@ import {yieldBetweenActions} from "./yield.ts";
 import {distance} from "../engine/rules.ts";
 import {expect,test} from "nsh/test";
 import {submit,trySubmit,legalActions,encode,perspective} from "../engine/index.ts";
-import {load} from "../ui/session.ts";
+import {load} from "../standard/archive-session.ts";
 import {authorize,command,project,certify} from "../engine/kernel.ts";
 import {musterSkill,ming,windowAt,windowDecision,loyaltyMode,raidMode} from "./window-pilot.ts";
 

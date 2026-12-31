@@ -11,7 +11,7 @@ import {legalActions} from "../engine/rules.ts";
 import {identity} from "../standard/identity.ts";
 import {contest} from "../standard/contest.ts";
 import {laboratory} from "../standard/lab.ts";
-import {unifiedIdentity} from "../standard/unified-identity.ts";
+import {installedIdentity} from "../standard/unified-identity.ts";
 import {heroSkillBindings} from "../content/hero-skill-bindings.ts";
 import {compulsory} from "../engine/generated.ts";
 import {has,publicSkills} from "../engine/abilities/loadout.ts";
@@ -283,7 +283,7 @@ const removedPrompts=[
 const sha=text=>createHash("sha256").update(text).digest("hex");
 for(const {skill,seat,member,seed,revision,choices,before,after} of removedPrompts){
   test("铁骑 suppresses "+skill+" while the original v3 save keeps its pending reply",async()=>{
-    const scenario=unifiedIdentity([3521,561,member,367,1416].map(n=>"msgs-"+n+"-classic"));
+    const scenario=installedIdentity([3521,561,member,367,1416].map(n=>"msgs-"+n+"-classic"));
     let current=newMatch(scenario,seed);
     while(current.state.revision<revision){
       const g=current.state,v=perspective(g,g.prompt.actor);

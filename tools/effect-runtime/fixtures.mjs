@@ -1,6 +1,6 @@
 // Load after the observed port is installed. Only the decision made by the
 // actor changes across fixtures. The host, deck and legal menus are original.
-import {unifiedIdentity} from "../../standard/unified-identity.ts";
+import {installedIdentity} from "../../standard/unified-identity.ts";
 import {laboratory} from "../../standard/lab.ts";
 import {contest} from "../../standard/contest.ts";
 import {seatPolicy} from "../strain.mjs";
@@ -63,7 +63,7 @@ export function* otherFixtures(){
   // Use a menu index, never display text or a private effect payload.
   const keys=[458,1166,2731,1931,679].map(n=>"msgs-"+n+"-classic");
   const first=new Set([24,62,65,99,143,156,165,169,185]);
-  yield {scenario:unifiedIdentity(keys),seed:0,keys,
+  yield {scenario:installedIdentity(keys),seed:0,keys,
     choose:v=>first.has(v.actions[0].at)?v.actions[0]:chooseBotAction(v)};
   for(const [seed,captain,names,pairs] of benches)
     yield {scenario:laboratory(names,{captain}),seed,choose:seatPolicy(seed,"mixed",pairs?preferPair:undefined)};
@@ -71,7 +71,7 @@ export function* otherFixtures(){
     yield {scenario:contest(mode),seed,choose:chooseBotAction};
   for(const [row,choices] of identitySchedules){
     const keys=row.map(n=>"msgs-"+n+"-classic");
-    yield {scenario:unifiedIdentity(keys),keys,seed:0,choose:scheduled(choices)};
+    yield {scenario:installedIdentity(keys),keys,seed:0,choose:scheduled(choices)};
   }
   for(const [seed,captain,names,choices] of formations)
     yield {scenario:laboratory(names,{captain}),seed,choose:scheduled(choices,seatPolicy(seed))};

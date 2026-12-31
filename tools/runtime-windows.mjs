@@ -7,10 +7,10 @@ import {chooseBotAction} from "../engine/bot.ts";
 import {perspective} from "../engine/view.ts";
 import {delay,hand,trash} from "../engine/movement.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
-import {unifiedIdentity} from "../standard/unified-identity.ts";
+import {installedIdentity} from "../standard/unified-identity.ts";
 
 const pilot="msgs-2731-classic";
-const versions=ids=>unifiedIdentity(ids.map(id=>"msgs-"+id+"-classic"));
+const versions=ids=>installedIdentity(ids.map(id=>"msgs-"+id+"-classic"));
 // The matrix lineups are explicit so that a change to the pool covering
 // algorithm cannot silently replace a counterexample. Each scope includes
 // all intervening decisions. The seat list fixes the renaming at entry.
@@ -236,7 +236,7 @@ function controls(games,windows){
 export function runtimeWindows(){
   const games=[],windows=[];
   for(const sample of samples){
-    const scenario=sample.pilot?pilotIdentity(5,pilot):sample.ids?versions(sample.ids):unifiedIdentity();
+    const scenario=sample.pilot?pilotIdentity(5,pilot):sample.ids?versions(sample.ids):installedIdentity();
     let match=newMatch(scenario,sample.seed),random=sample.seed+888,w;
     const game={seed:sample.seed,initial:boundary(match.state),rows:[]};
     while(match.state.prompt){

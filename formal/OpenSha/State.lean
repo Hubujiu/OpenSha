@@ -11,7 +11,8 @@ import OpenSha.Cards
 import OpenSha.Health
 import OpenSha.Usage
 import OpenSha.Physical
-import OpenSha.Roster
+import OpenSha.Release
+import OpenSha.LocalDraft
 import OpenSha.Routing
 import OpenSha.Schedule
 import OpenSha.Windows
@@ -1069,6 +1070,8 @@ structure Frame where
   -- Historical frames omit the key. The interpreter still reconstructs
   -- the pending question from its own cursor in every edition.
   ruleAnswer? : Option Ruleset.Key := none
+  -- Absent in all historical layouts, true for the reviewed release.
+  reviewed? : Option Bool := none
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
 namespace Frame
@@ -1095,7 +1098,10 @@ def clock (s : Frame) : Schedule.Clock :=
   ⟨s.turn, s.owner, if s.turn = 0 then 0 else s.phase+1, s.round, s.anchor,
     s.extra, s.extras, s.people.map Person.alive⟩
 
-def cards (s : Frame) := s.draw ++ s.discard ++ s.resolving ++ s.people.flatMap Person.owned
+def inPlay (s : Frame) := s.draw ++ s.discard ++ s.resolving ++ s.people.flatMap Person.owned
+def excluded (s : Frame) := if s.reviewed? = some true then Deck.excluded else []
+def openingDeck (s : Frame) := if s.reviewed? = some true then Deck.standardExtra else List.range 162
+def cards (s : Frame) := s.excluded ++ s.inPlay
 def generals (s : Frame) := s.people.map Person.general
 def roles (s : Frame) := s.people.map Person.role
 def live (s : Frame) := s.people.filter Person.alive
@@ -1171,29 +1177,40 @@ def validBoundary (s : Frame) : Bool :=
   decide (boundary.code.eval [s.phase,s.owner,s.turn,s.people.length,s.prompt,s.actor,
     s.activeLife,s.count,s.activeHand.length,s.allowance,s.depth,s.resolving.length,s.result] = 1)
 
-/-- During the simultaneous hidden draft, inputs are serialized in seat
-order. Each seat has one to three disjoint candidates, and no cards are dealt yet. -/
+/-- Historical records dealt disjoint rows. The reviewed table has one
+    ranking per seat. Every ranking contains exactly the unchosen versions. -/
+def ProperPool (s : Frame) : Prop :=
+  if s.reviewed? = some true then
+    (∀ row ∈ s.pool, row.Nodup ∧ row.length = Roster.reviewedNames.length - s.revision ∧
+      ∀ k ∈ row, k ∉ s.generals) ∧
+    s.actor = (LocalDraft.order s.first)[s.revision]?.getD 5 ∧
+    s.count = LocalDraft.width (s.roles[s.actor]?.getD 4) (Roster.reviewedNames.length - s.revision) ∧
+    0 < s.count
+  else
+    (∀ row ∈ s.pool, row.length = s.count) ∧ s.pool.flatten.Nodup ∧
+    (1 ≤ s.count ∧ s.count ≤ 3) ∧ s.actor = (s.first + s.revision) % s.people.length
+
+instance (s : Frame) : Decidable s.ProperPool := by
+  unfold ProperPool
+  infer_instance
+
 def validDraft (s : Frame) : Bool :=
   if s.prompt = 1 then
-    s.pool.length == s.people.length && s.pool.all (fun xs => xs.length == s.count) &&
-    decide s.pool.flatten.Nodup && s.pool.flatten.all Roster.identityNames.contains &&
-    decide (s.revision < s.people.length) && decide (1 ≤ s.count ∧ s.count ≤ 3) &&
-    s.actor == (s.first + s.revision) % s.people.length &&
+    s.pool.length == s.people.length && decide s.ProperPool &&
+    s.pool.flatten.all Roster.identityNames.contains && decide (s.revision < s.people.length) &&
     s.generals[s.actor]? == some "" && s.generals.count "" + s.revision == s.people.length &&
     s.people.all (fun p => p.hp == 4 && p.cap == 4 && p.changes.isEmpty && p.status == Status.cleared && p.edits.isEmpty) &&
-    s.draw.length == 162 && s.phase == 0 && s.depth == 0 && s.usage == Usage.fresh &&
+    s.draw.length == s.openingDeck.length && s.phase == 0 && s.depth == 0 && s.usage == Usage.fresh &&
     s.modes.isEmpty && s.bonuses == 0
   else s.pool.isEmpty
 
 def DraftOK (s : Frame) : Prop :=
   if s.prompt = 1 then
-    s.pool.length = s.people.length ∧ (∀ xs ∈ s.pool, xs.length = s.count) ∧
-    s.pool.flatten.Nodup ∧ (∀ name ∈ s.pool.flatten, name ∈ Roster.identityNames) ∧
-    s.revision < s.people.length ∧ (1 ≤ s.count ∧ s.count ≤ 3) ∧
-    s.actor = (s.first + s.revision) % s.people.length ∧
+    s.pool.length = s.people.length ∧ s.ProperPool ∧
+    (∀ name ∈ s.pool.flatten, name ∈ Roster.identityNames) ∧ s.revision < s.people.length ∧
     s.generals[s.actor]? = some "" ∧ s.generals.count "" + s.revision = s.people.length ∧
     (∀ p ∈ s.people, p.hp = 4 ∧ p.cap = 4 ∧ p.changes = [] ∧ p.status = Status.cleared ∧ p.edits = []) ∧
-    s.draw.length = 162 ∧ s.phase = 0 ∧ s.depth = 0 ∧ s.usage = Usage.fresh ∧
+    s.draw.length = s.openingDeck.length ∧ s.phase = 0 ∧ s.depth = 0 ∧ s.usage = Usage.fresh ∧
     s.modes = [] ∧ s.bonuses = 0
   else s.pool = []
 
@@ -1308,8 +1325,11 @@ def Registered (s : Frame) :=
 instance (s : Frame) : Decidable s.Registered := by unfold Registered; infer_instance
 
 def EditionOK (s : Frame) : Prop :=
-  (s.ruleEdition? = none ∧ s.pointOffer? = none) ∨
-    (s.ruleEdition? = some 1 ∧ s.people.length = 5 ∧ s.pointOffer?.isSome)
+  (s.ruleEdition? = none ∧ s.pointOffer? = none ∧ s.reviewed? = none) ∨
+    (s.ruleEdition? = some 1 ∧ s.people.length = 5 ∧ s.pointOffer?.isSome ∧
+      (s.reviewed? = none ∨ (s.reviewed? = some true ∧
+        (∀ k ∈ s.pool.flatten, k ∈ Roster.reviewedNames) ∧
+        (∀ k ∈ s.generals, k = "" ∨ k ∈ Roster.reviewedNames))))
 
 instance (s : Frame) : Decidable s.EditionOK := by unfold EditionOK; infer_instance
 
@@ -1348,6 +1368,19 @@ structure Safe (s : Frame) : Prop where
 theorem draft_unmarked {s : Frame} (ok : s.Safe) (draft : s.prompt = 1) :
     s.ruleMarks = [] ∧ s.journal = [] :=
   ok.registry.2.2.2.1 draft
+
+/-- Every candidate and seated general is reviewed. The confirmed SP card
+    cannot occur in any pile or player zone, even after a reshuffle. -/
+theorem reviewed_scope {s : Frame} (ok : s.Safe) (active : s.reviewed? = some true) :
+    (∀ k ∈ s.pool.flatten, k ∈ Roster.reviewedNames) ∧
+    (∀ k ∈ s.generals, k = "" ∨ k ∈ Roster.reviewedNames) ∧ 147 ∉ s.inPlay := by
+  have unique : s.cards.Nodup := ok.deck.nodup_iff.mpr List.nodup_range
+  simp only [cards, excluded, active, ↓reduceIte, Deck.excluded,
+    List.cons_append, List.nil_append, List.nodup_cons] at unique
+  rcases ok.edition with old | ⟨_,_,_,old | ⟨_,draft,chosen⟩⟩
+  · simp [active] at old
+  · simp [active] at old
+  · exact ⟨draft,chosen,unique.1⟩
 
 theorem check_iff (s : Frame) : s.check = true ↔ s.Safe := by
   simp only [check, Bool.and_eq_true, Cards.check_iff, validRoles, validResult,

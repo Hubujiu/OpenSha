@@ -263,7 +263,10 @@ function targets(g: Game, p: Player, card: Card, cost?:Price,measure=distances(g
     if (t.life !== "alive") return false;
     if(over && !extraSlash(g,p,card,t.seat,cost))return false;
     if(g.scenario.training && forbidden(g,p,t,card,ids))return false;
-    if (e.kind === "fireAttack") return t.hand.length > Number(t === p && ids.some(id=>p.hand.includes(id)));
+    // Fire Attack checks the target before payment. If the user's last
+    // card is the attack itself, its effect simply finds nothing to show.
+    if (e.kind === "fireAttack") return t.hand.length >
+      Number(!g.scenario.identity?.reviewed && t === p && ids.some(id=>p.hand.includes(id)));
     if (e.kind === "delay" && e.lightning) return t === p && !p.delays.some(d => def(g,d).name === card.name);
     if (t.seat === p.seat && !((e.kind === "status" || e.kind === "program") && e.aim === "any")) return false;
     if (e.kind === "remove" && !t.hand.length && !t.delays.length && !Object.keys(t.equipment).length) return false;

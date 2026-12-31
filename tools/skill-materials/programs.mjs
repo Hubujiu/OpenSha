@@ -17,7 +17,7 @@ import {compileIntercepts} from '../../engine/skill-dsl/intercepts.ts';
 import {compileSkillLibrary} from '../../engine/skill-dsl/library.ts';
 import {compileChallenges} from '../../engine/skill-dsl/challenges.ts';
 import {compileActions} from '../../engine/skill-dsl/actions.ts';
-import {productionCatalog} from '../../engine/skill-dsl/catalog.ts';
+import {installedCatalog} from '../../engine/skill-dsl/catalog.ts';
 import {checkPublished,fingerprint,unavailable} from './evidence.mjs';
 import {plain,templates,wikiText,skillIdentity} from './parse.mjs';
 
@@ -115,7 +115,7 @@ function generate(form,r,{versionKey,identity,ruleIds,installedFormat}){
   if(installedFormat){
     assert(identity==='versioned'&&expression?.family==='distance'&&expression.owner==='source'&&
       expression.delta<0&&ruleIds?.length===1&&
-      productionCatalog.heroes.some(h=>h.versionKey===versionKey&&h.skills.some(p=>p.key===key)),
+      installedCatalog.heroes.some(h=>h.versionKey===versionKey&&h.skills.some(p=>p.key===key)),
       'A reviewed distance format requires its existing qualified slot');
     const [id]=ruleIds;
     if(installedFormat==='rule'){
@@ -131,7 +131,7 @@ function generate(form,r,{versionKey,identity,ruleIds,installedFormat}){
   }
   const reviewed=installedForm(form,ruleIds,versionKey,key,title,source,runtimeName);
   if(reviewed){
-    assert(identity==='versioned'&&productionCatalog.heroes.some(h=>h.versionKey===versionKey&&
+    assert(identity==='versioned'&&installedCatalog.heroes.some(h=>h.versionKey===versionKey&&
       h.skills.some(p=>p.key===key)),'Existing profile required by this reviewed program');
     return reviewed;
   }
@@ -231,7 +231,7 @@ export function candidatePrograms({generals,skills},report){
     used.add(form);
     const record={source:s,versionKey:pin.versionKey,hp,gender,faction,identity,
       evidence,key,chain,kinds,executable,compiled};
-    const installed=productionCatalog.heroes.find(h=>h.versionKey===pin.versionKey);
+    const installed=installedCatalog.heroes.find(h=>h.versionKey===pin.versionKey);
     if(installed){
       const slots=installed.skills.filter(slot=>slot.reference.skillPageId===s.source.pageId);
       assert.equal(slots.length,1,'No unique installed slot for a reviewed source');
@@ -282,7 +282,7 @@ export function checkInstalledSlot({key,kinds,executable,evidence},prior){
 // evidence, never a source from which the program could be copied.
 function groupCandidate(versionKey,owner,programs){
   const first=programs[0];
-  const installed=productionCatalog.heroes.find(h=>h.versionKey===versionKey);
+  const installed=installedCatalog.heroes.find(h=>h.versionKey===versionKey);
   const {hp,gender,faction,identity}=first;
   const profile={skills:programs.map(r=>r.key),name:owner.name,hp,gender,faction,...identity==='legacy'?{}:{versionKey}};
   const evidence=[],skills=[];
@@ -395,7 +395,7 @@ function groupPlans(snapshot,details,versions,programs){
       s.ordinal!==String(i+1)||s.source.pageId!==slots[i][0]||s.name!==slots[i][1]||slots[i][2]!=='技能'||
       s.generalId!==owner.id||s.version!==r.mode||s.derived||s.historical||s.ownerType))
       reasons.push('assignment-mismatch');
-    const installed=productionCatalog.heroes.find(h=>h.versionKey===r.key);
+    const installed=installedCatalog.heroes.find(h=>h.versionKey===r.key);
     // The installed initial-order check cannot stand in for the full
     // assignment check above, which also retains derived skill materials.
     const initial=current.filter(s=>!s.derived);

@@ -35,7 +35,7 @@ function exercise(options,report,plan){
       assert.match(invoke(dir,nsh,['--version']),/^nsh 0\.9\.0 \(24aaed6\)/);
       invoke(dir,nsh,['check']);
       invoke(dir,nsh,['build','App.tsx']);
-      invoke(dir,nsh,['test','HeroSelection.test.tsx','--jobs','1','--filter','all cumulative heroes']);
+      invoke(dir,nsh,['test','HeroSelection.test.tsx','--jobs','1','--filter','all reviewed heroes']);
     }
     const expected=bundle(dir,plan,report,{...verification,admission},trial);
     if(verify)verifyFiles(verify,expected);

@@ -1,4 +1,4 @@
-import {unifiedIdentity} from "../../standard/unified-identity.ts";
+import {installedIdentity} from "../../standard/unified-identity.ts";
 import {chooseBotAction} from "../../engine/bot.ts";
 
 // Supplement the existing identity cases with the ten uncovered bearers.
@@ -18,7 +18,7 @@ const schedules=[
 export function* specialistCases(){
   for(const [ids,choices] of schedules){
     const keys=ids.map(id=>"msgs-"+id+"-classic");
-    yield {scenario:unifiedIdentity(keys),keys,seed:1,choose(view){
+    yield {scenario:installedIdentity(keys),keys,seed:1,choose(view){
       const index=choices[view.actions[0].at];
       return index===undefined?chooseBotAction(view):view.actions[index];
     }};

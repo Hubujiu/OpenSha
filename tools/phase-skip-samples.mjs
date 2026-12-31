@@ -3,14 +3,14 @@ import {project,command} from "../engine/kernel.ts";
 import {catalog} from "../engine/generated.ts";
 import {chooseBotAction} from "../engine/bot.ts";
 import {perspective} from "../engine/view.ts";
-import {poolKeys} from "../content/identity-pool.ts";
-import {unifiedIdentity,heroScenarioById} from "../standard/unified-identity.ts";
+import {poolKeys} from "../content/installed-pool.ts";
+import {installedIdentity,heroScenarioById} from "../standard/unified-identity.ts";
 
 // Keep the same draft and printed cards in the two rule editions. Seed 0
 // reaches 3499@38755 on both sides of the hand limit. Seed 16 reaches two
 // consecutive Duel replies, first by the opponent and then by the owner.
 export function phaseSample(edition,seed=0){
-  const reviewed=unifiedIdentity(poolKeys.slice(0,25));
+  const reviewed=installedIdentity(poolKeys.slice(0,25));
   const mode=edition?reviewed:heroScenarioById(reviewed.id.replace("pool-3-","pool-2-"));
   let match=newMatch(mode,seed);
   const initial=project(match.state),moves=[],states=[];

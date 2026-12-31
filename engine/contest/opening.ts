@@ -1,3 +1,5 @@
+import { offerSize } from "../draft.ts";
+import { roleCode } from "../codes.ts";
 import { enqueueEffects } from "../atomic/stack.ts";
 import {hostStatus} from "../atomic/status-boundaries.ts";
 import {applyDraw} from "../atomic/apply.ts";
@@ -93,6 +95,11 @@ export function openContest(g:Game) {
 
 export function draftOptions(g:Game,s:Seat) {
   const d=g.draft!;
+  if (g.scenario.identity?.reviewed) {
+    if (s !== d.order[0]) return [];
+    const row = d.pool[s];
+    return row.slice(0,offerSize(roleCode[g.players[s].role!],row.length));
+  }
   return d.shared?.length && g.scenario.contest!=="court" ? d.shared : d.pool[s];
 }
 

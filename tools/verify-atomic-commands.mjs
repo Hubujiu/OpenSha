@@ -3,7 +3,7 @@ import {spawnSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
 import {identity} from "../standard/identity.ts";
 import {laboratory} from "../standard/lab.ts";
-import {unifiedIdentity} from "../standard/unified-identity.ts";
+import {installedIdentity} from "../standard/unified-identity.ts";
 import {act,createGame} from "../engine/game.ts";
 import {statusChange} from "../engine/status.ts";
 import {resolveEffect} from "../engine/effects.ts";
@@ -576,7 +576,7 @@ const windows=windowCases(board,row=>{
   cases.set(row.label,row);
   checks.push(row);
 });
-const full=unifiedIdentity();
+const full=installedIdentity();
 for(const seed of [14,324,475]){
   let state=createGame(full,seed);
   for(let i=0;state.prompt&&i<130;i++){

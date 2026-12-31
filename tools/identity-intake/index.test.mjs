@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {candidatePlan,digest,selectCandidate} from '../skill-materials/programs.mjs';
 import {heroCatalog} from '../../content/hero-catalog.ts';
-import {productionCatalog} from '../../engine/skill-dsl/catalog.ts';
-import {unifiedIdentity} from '../../standard/unified-identity.ts';
-import {poolKeys} from '../../content/identity-pool.ts';
+import {installedCatalog} from '../../engine/skill-dsl/catalog.ts';
+import {installedIdentity} from '../../standard/unified-identity.ts';
+import {poolKeys} from '../../content/installed-pool.ts';
 import {compileIntake,compilePlan,requireCompiled,noImports} from './compile.mjs';
 import {screen} from './screen.mjs';
 import {combinations,trialPlans} from './trials.mjs';
@@ -21,7 +21,7 @@ const fresh=emit(classic);
 const active=bytes(fresh);
 
 test('reviewed groups produce complete isolated builds without modifying the live catalog',async()=>{
-  const before=structuredClone(unifiedIdentity());
+  const before=structuredClone(installedIdentity());
   const staged=await compileIntake();
   assert.equal(staged.scope,'isolated-identity-build');
   assert.deepEqual(staged.baseline,heroCatalog.map(h=>h.versionKey));
@@ -55,8 +55,8 @@ test('reviewed groups produce complete isolated builds without modifying the liv
     assert(!data.includes('undefined'),name);
   }
   assert.equal(read('content/compiled/identity-imports.ts'),noImports);
-  assert.equal(productionCatalog.heroes.length,79);
-  assert.deepEqual(unifiedIdentity(),before);
+  assert.equal(installedCatalog.heroes.length,79);
+  assert.deepEqual(installedIdentity(),before);
   assert(!poolKeys.includes(classic));
 });
 
@@ -116,7 +116,7 @@ test('every nonempty subset of the four original additions links in canonical or
     results.add(subset.source);
   }
   assert.equal(results.size,15);
-  assert.deepEqual(productionCatalog.heroes.map(h=>h.versionKey),poolKeys);
+  assert.deepEqual(installedCatalog.heroes.map(h=>h.versionKey),poolKeys);
 });
 
 test('the staged compiler refuses partial, duplicated and self-certified inputs',async()=>{

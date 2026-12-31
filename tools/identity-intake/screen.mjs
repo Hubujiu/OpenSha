@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {types} from 'node:util';
-import {productionCatalog} from '../../engine/skill-dsl/catalog.ts';
+import {installedCatalog} from '../../engine/skill-dsl/catalog.ts';
 import {freezeData} from '../../engine/skill-dsl/data.ts';
 import {profileRows,standardPrograms} from '../compile-roster.mjs';
 import {compareInstalled,installedInputs} from '../skill-materials/installed.mjs';
@@ -20,7 +20,7 @@ const count=(rows,predicate)=>rows.filter(predicate).length;
 // Exact source generation and the observed behavior have separate outcomes.
 function installedReview(inputs){
   const audit=compareInstalled(inputs);
-  const witnesses=installedWitnesses(audit,productionCatalog.heroes);
+  const witnesses=installedWitnesses(audit,installedCatalog.heroes);
   const slots=new Map();
   for(const row of audit.rows){
     const {reference,status}=row;
@@ -40,7 +40,7 @@ function installedReview(inputs){
     if(owner.faction!=='exact')reasons.push('faction-review');
     owners.set(owner.versionKey,{...owner,skills,semanticReasons:reasons});
   }
-  assert.deepEqual([...owners.keys()],productionCatalog.heroes.map(h=>h.versionKey));
+  assert.deepEqual([...owners.keys()],installedCatalog.heroes.map(h=>h.versionKey));
   return {owners,slots,witnesses,counts:audit.counts};
 }
 
@@ -215,7 +215,7 @@ export function screen(plan){
   const {groups,membership}=screenGroups(plan,snapshot,audit);
   const materials=screenMaterials(plan,snapshot,audit,groups,membership);
   const byVersion=new Map(groups.filter(g=>g.versionKey).map(g=>[g.versionKey,g]));
-  const installed=productionCatalog.heroes.map(hero=>{
+  const installed=installedCatalog.heroes.map(hero=>{
     const row=audit.owners.get(hero.versionKey),group=byVersion.get(hero.versionKey);
     assert(row&&group?.installed);
     return {...row,profile:hero.profile,catalogDigest:digest(hero),eligible:false,reviewed:group.reviewed,

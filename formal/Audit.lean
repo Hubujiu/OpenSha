@@ -907,6 +907,13 @@ run_cmd do
 #print axioms OpenSha.IdentityReceipt.moved
 #print axioms OpenSha.IdentityReceipt.debit
 #print axioms OpenSha.IdentityAdmission.witnessed
+#print axioms OpenSha.Deck.standard_extra_manifest
+#print axioms OpenSha.Frame.reviewed_scope
+#print axioms OpenSha.Kernel.reject_changed_deck
+#print axioms OpenSha.LocalDraft.order_perm
+#print axioms OpenSha.ReleasedDraft.ordered_perm
+#print axioms OpenSha.ReleasedDraft.select_valid
+#print axioms OpenSha.ReleasedDraft.released_selection
 #print axioms OpenSha.IdentityPool.shuffle_perm
 #print axioms OpenSha.IdentityPool.shuffle_map
 #print axioms OpenSha.IdentityPool.first_lord

@@ -6,7 +6,7 @@ import {skillActions} from '../../content/skill-actions.ts';
 import {skillChallenges} from '../../content/skill-challenges.ts';
 import {skillEvents} from '../../content/skill-events.ts';
 import {skillQueries} from '../../content/skill-queries.ts';
-import {productionCatalog} from '../../engine/skill-dsl/catalog.ts';
+import {installedCatalog} from '../../engine/skill-dsl/catalog.ts';
 import {compileEvents} from '../../engine/skill-dsl/events.ts';
 import {compileQueries} from '../../engine/skill-dsl/queries.ts';
 import {compileHistory} from '../../engine/skill-dsl/history.ts';
@@ -126,7 +126,7 @@ function collect(record,add){
   assert.equal(evidence.length,skills.length);
   assert.deepEqual(profile.skills,skills.map(s=>s.key));
   const revision=evidence[0].material.generalRevision;
-  const existing=productionCatalog.heroes.find(h=>h.versionKey===versionKey);
+  const existing=installedCatalog.heroes.find(h=>h.versionKey===versionKey);
   const compiled=[],library=[];
   for(const [i,s] of skills.entries()){
     const {material:r}=evidence[i];

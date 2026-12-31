@@ -7,7 +7,7 @@ import {closeSync,openSync,readFileSync,readSync} from 'node:fs';
 import {delimiter,isAbsolute} from 'node:path';
 import {isDeepStrictEqual} from 'node:util';
 import {fileURLToPath} from 'node:url';
-import {productionCatalog} from '../../engine/skill-dsl/catalog.ts';
+import {installedCatalog} from '../../engine/skill-dsl/catalog.ts';
 import {singleLedgers} from '../../engine/skill-dsl/channels.ts';
 import {ruleIdentity} from '../../content/identity-profiles.ts';
 import {hand} from '../../engine/movement.ts';
@@ -124,7 +124,7 @@ const command=c=>({stamp:c.stamp,actor:c.actor,body:canonical(c)});
 // Old editions still emit their printed rule names. New editions always
 // emit qualified identities. The trial uses exactly five candidates, one
 // per seat. Unpicked seats must stay blank during the five draft commands.
-const aliases=new Map(productionCatalog.heroes.map(h=>[h.versionKey,ruleIdentity(h.profile)]));
+const aliases=new Map(installedCatalog.heroes.map(h=>[h.versionKey,ruleIdentity(h.profile)]));
 function checkSeats(game,{initial,moves}){
   assert(game,'Unreported replay');
   assert.equal(moves.length,game.steps,'Wrong per-game move count');
@@ -246,7 +246,7 @@ function request(plan,programs,observed,accepted){
     sha256:w.sha256,receipt:reportedReceipt(w)}));
   const traces=framesFrom(accepted,witnesses,games);
   const atoms=atomicCapabilities.map(({operation,id})=>({operation,id})).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
-  return {production:productionCatalog.heroes.map(edition),permits:permits(),atoms,
+  return {production:installedCatalog.heroes.map(edition),permits:permits(),atoms,
     schema,scope,source,digest:digest(checks),baseline,claims,additions,staged,
     observed:{source:observed.source,versions,initial,steps,negative,cold,commands,forged,lean,witnesses,...traces}};
 }
@@ -458,7 +458,7 @@ export function verifyAdmission(plan,programs,verification,accepted){
     lines.join('\n')+'\n').trim().split(/\r?\n/).map(s=>JSON.parse(s));
   assert.equal(output.length,lines.length,'Incomplete admission run');
   const slots=programs.flatMap(h=>h.skills);
-  const expected={schema:1,baseline:productionCatalog.heroes.length,requested:plan.checks.length,
+  const expected={schema:1,baseline:installedCatalog.heroes.length,requested:plan.checks.length,
     additions:plan.additions.length,installed:programs.length,initial:slots.length,
     rules:slots.flatMap(s=>s.programs).length,games:verification.games.length,steps:verification.steps,
     rejected:verification.negative,witnesses:verification.witnesses.length};

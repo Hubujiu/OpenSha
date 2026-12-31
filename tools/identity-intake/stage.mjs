@@ -88,7 +88,7 @@ export function buildStage(dir,plan){
   for(const name of ['fields','progress'])tool(name,'--write');
   // Main also imports ReplayWire. Its decoder has to be rebuilt against the
   // staged Frame even when the public OpenSha library is already current.
-  invoke(resolve(dir,'formal'),lake,['build','Main','OpenSha.IdentityPool']);
+  invoke(resolve(dir,'formal'),lake,['build','Main','OpenSha.ReleasedDraft']);
   formal(dir,'generate','../engine/generated.ts');
   for(const name of ['fields','progress'])tool(name,'--check');
   tool('skills','--catalog','--require-all','--output','compiled');

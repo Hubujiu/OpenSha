@@ -1,3 +1,4 @@
+import {productCards} from "../standard/product-table.ts";
 import { expect, open, test } from "nsh/test";
 import type { App } from "nsh/test";
 import { voices } from "../art/score.ts";
@@ -85,7 +86,7 @@ test("one music stream survives view updates and stops when inactive",async()=>{
 test("gallery audition routes all voices and evicts old clips",async()=>{
   const app=await open("./AudioGallery.tsx",opts);
   const counts=()=>app.texts().find(t=>/^\d+( \/ \d+){5}$/.test(t))!.split(" / ").map(Number);
-  for(let i=0;i<45;i++){
+  for(let i=0;i<new Set(productCards.map(c=>c.name)).size;i++){
     if(i && i%12===0)await app.press("id:next-page");
     await app.press("id:tile-"+i);
   }

@@ -79,6 +79,8 @@ export const roster = [
   {"skills":["无双"],"name":"吕布","hp":4,"gender":"男","faction":"群"},
   {"skills":["离间","闭月"],"name":"貂蝉","hp":3,"gender":"女","faction":"群"},
 ] as const;
+export const localDraftLimits = [3,4,3,5] as const;
+export const standardExtraExcluded = [147] as const;
 export const catalog = [
   ["杀",0,0,7,"",1,1],
   ["杀",0,0,8,"",1,1],

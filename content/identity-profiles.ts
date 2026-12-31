@@ -1,16 +1,21 @@
 import type { General } from "../engine/cards.ts";
 import type { Pack } from "../engine/ruleset/language.ts";
 import { readPack } from "../engine/ruleset/pack.ts";
-import { admittedKeys, admittedProfile, productionCatalog } from "../engine/skill-dsl/catalog.ts";
+import { reviewedVersions } from "./compiled/release.ts";
+import { admittedKeys, admittedProfile, installedCatalog, selectCatalog } from "../engine/skill-dsl/catalog.ts";
 import type { CatalogAdmission } from "../engine/skill-dsl/catalog.ts";
 import { plainData } from "../engine/skill-dsl/data.ts";
 import { heroCatalog } from "./hero-catalog.ts";
 import { localRulePack } from "./selected.ts";
 
+// Selection is independent of installation. A new program cannot release
+// itself, and a change to a hero's complete skill list invalidates the row.
+export const productionCatalog = selectCatalog(installedCatalog, reviewedVersions);
+
 // The installed catalog fixes both alias tables. The first 25 historical
 // profiles have no public version field. Their rule key is the printed name.
-export const poolKeys=admittedKeys(productionCatalog);
-const profiles=new Map(poolKeys.map(key=>[key,admittedProfile(productionCatalog,key)]));
+export const poolKeys=admittedKeys(installedCatalog);
+const profiles=new Map(poolKeys.map(key=>[key,admittedProfile(installedCatalog,key)]));
 const byRule=new Map(heroCatalog.map(row=>[row.general.versionKey??row.general.name,row]));
 const byKey=new Map(heroCatalog.map(row=>[row.versionKey,row]));
 const pages=new Map<string,string>();
@@ -64,6 +69,10 @@ export function heroVersion(general:General):string|undefined {
   if(row&&(sameData(general,row.general)||sameData(general,profiles.get(row.versionKey))))return row.versionKey;
 }
 
+const reviewedRules=new Set(productionCatalog.heroes.map(h=>ruleIdentity(h.profile)));
+export const reviewedRule=(key:string)=>reviewedRules.has(key);
+
+export const releasePrefix="identity-pool-4-5-";
 export const currentPrefix="identity-pool-3-5-";
 const previous="identity-pool-2-5-";
 
@@ -73,16 +82,18 @@ export function poolDefinition(keys:readonly string[]=poolKeys) {
 
 export function catalogDefinition(admission:CatalogAdmission,keys?:readonly string[]) {
   const allowed=admittedKeys(admission);
-  return definition(currentPrefix,keys===undefined?allowed:keys,admission);
+  if(admission===productionCatalog && keys!==undefined && keys.length!==allowed.length)
+    throw Error("Expected a permutation of the reviewed pool");
+  return definition(admission===productionCatalog?releasePrefix:currentPrefix,keys===undefined?allowed:keys,admission);
 }
 
-function definition(tag:typeof currentPrefix|typeof previous,keys:readonly string[],admission=productionCatalog) {
+function definition(tag:typeof releasePrefix|typeof currentPrefix|typeof previous,keys:readonly string[],admission=installedCatalog) {
   if(!Array.isArray(keys)||keys.length<5||keys.length>profiles.size)
     throw Error("Expected at least five distinct identity versions");
   plainData(keys,profiles.size+1);
   const selected=new Set(keys);
   if(selected.size!==keys.length)throw Error("Expected distinct identity versions");
-  const generals=Object.freeze(keys.map(key=>admission===productionCatalog?profileFor(key):admittedProfile(admission,key)));
+  const generals=Object.freeze(keys.map(key=>admission===installedCatalog?profileFor(key):admittedProfile(admission,key)));
   const id=tag+keys.map(key=>pages.get(key)).join(".");
   // Required bundles follow admission order even when the candidate order
   // changes. A local setting cannot displace a declared program.
@@ -91,6 +102,7 @@ function definition(tag:typeof currentPrefix|typeof previous,keys:readonly strin
     return raw?[JSON.parse(raw) as Pack]:[];
   });
   if(localRulePack!==undefined){
+    if(admission===productionCatalog)throw Error("The reviewed table cannot load local rules");
     const local=readPack(localRulePack);
     if(local.rules.some(r=>keys.some(key=>byKey.get(key)!.identity.forbiddenQueries.includes(r.point))))
       throw Error("Unsupported identity modifier");
@@ -101,9 +113,9 @@ function definition(tag:typeof currentPrefix|typeof previous,keys:readonly strin
 }
 
 const maxLength=Array.from(pages.values()).join(".").length;
-export function poolFromId(id:string) {
+function parseOrder(id:string) {
   if(typeof id!=="string")return;
-  const tag=id.startsWith(currentPrefix)?currentPrefix:id.startsWith(previous)?previous:undefined;
+  const tag=id.startsWith(releasePrefix)?releasePrefix:id.startsWith(currentPrefix)?currentPrefix:id.startsWith(previous)?previous:undefined;
   if(!tag)return;
   const suffix=id.slice(tag.length);
   if(!suffix||suffix.length>maxLength)throw Error("Invalid identity pool");
@@ -112,7 +124,26 @@ export function poolFromId(id:string) {
     if(!key)throw Error("Invalid identity pool");
     return key;
   });
-  const pool=definition(tag,keys);
+  return {tag,keys} as const;
+}
+
+export function poolFromId(id:string) {
+  const order=parseOrder(id);
+  if(!order)return;
+  if(order.tag===releasePrefix)return releasedPoolFromId(id);
+  const pool=definition(order.tag,order.keys);
+  if(pool.id!==id)throw Error("Noncanonical identity pool");
+  return pool;
+}
+
+// A selected hero changes ordering only. Reject held versions, removed
+// layouts and partial drafts before resolving a single archived rule.
+export function releasedPoolFromId(id:string) {
+  if(typeof id!=="string"||!id.startsWith(releasePrefix))return;
+  const order=parseOrder(id);
+  const keys=admittedKeys(productionCatalog);
+  if(!order||order.keys.length!==keys.length||!order.keys.every(key=>keys.includes(key)))return;
+  const pool=catalogDefinition(productionCatalog,order.keys);
   if(pool.id!==id)throw Error("Noncanonical identity pool");
   return pool;
 }

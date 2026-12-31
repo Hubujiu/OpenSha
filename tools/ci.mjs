@@ -19,9 +19,12 @@ assert.deepEqual(plan(["style-review/masters/portraits/new.png",".agents/skills/
 assert.deepEqual(plan(["style-review/assets/paper/portrait.webp"]),["art"]);
 assert.deepEqual(plan(["style-review/assets/paper/life.webp"]),[]);
 assert.deepEqual(plan(["README.md"]),[]);
+assert.deepEqual(plan(["docs/roster.md"]),["proof","code"]);
 assert.deepEqual(plan(["docs/consolidation/branches.json"]),["code"]);
 assert.deepEqual(plan(["docs/consolidation/remote-refs-at-start.json"]),["code"]);
 assert.deepEqual(plan(["docs/consolidation/branches.csv"]),["code"]);
+for(const file of ["p0/gaps.jsonl","p0/rule-routes.jsonl","api-coverage.csv"])
+  assert.deepEqual(plan(["docs/unified/"+file]),["code"]);
 const cliTests=["identity-intake","replay-summary","voice-sheet","device-report"].map(name=>"tools/"+name+"/index.test.mjs").concat(
   "tools/identity-intake/screen.test.mjs","tools/identity-intake/bundle.test.mjs","tools/identity-intake/witnesses.test.mjs",
   "tools/branch-consolidation/index.test.mjs",
@@ -77,6 +80,9 @@ function run(exe,args,log){
 for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
   const start=Date.now();
   if(suite==="code"){
+    run(node,["tools/roster/index.mjs","--check"],"roster");
+    run(node,["tools/skill-materials/installed.mjs","--require-aligned"],"noname");
+    run(node,["--test","tools/roster/release.test.mjs","tools/roster/play.test.mjs"],"released-behavior");
     const head=execFileSync("git",["rev-parse","HEAD"],{encoding:"utf8",windowsHide:true}).trim();
     const history=JSON.parse(run(node,["tools/branch-consolidation/index.mjs","--candidate",head,
       "--remote-refs","docs/consolidation/remote-refs-at-start.json"],"branch-history"));
@@ -143,7 +149,6 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     run(node,["tools/ability-inventory/atomic-hosts.mjs"],"atomic-hosts");
     run(node,["tools/skill-materials/verify.mjs"],"skill-materials");
     run(node,["tools/skill-materials/roster.mjs"],"skill-roster");
-    run(node,["tools/skill-materials/installed.mjs","--witnesses"],"installed-sources");
     run(node,["tools/skill-materials/capabilities.mjs","--check"],"material-capabilities");
     run(node,["tools/skill-materials/demand.mjs","--check"],"material-demand");
     run(node,["tools/capability-map/index.mjs","--check"],"p0-map");
@@ -154,6 +159,8 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     const result=run(node,["tools/verify.mjs","--kernel-only"],"lean");
     assert.match(result,/Audited [1-9][0-9]* theorem declarations/);
     for(const t of [
+      "Deck.standard_extra_manifest","Frame.reviewed_scope","Kernel.reject_changed_deck","LocalDraft.order_perm",
+      "ReleasedDraft.ordered_perm","ReleasedDraft.select_valid","ReleasedDraft.released_selection",
       "IdentityPool.shuffle_perm","IdentityPool.shuffle_map","IdentityPool.first_lord",
       "IdentityPool.seat_order_at","IdentityPool.pool_sizes","IdentityPool.pool_unique",
       "IdentityPool.pool_at","IdentityPool.select_iff","IdentityPool.select_slot",
@@ -271,9 +278,21 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     };
     const pool=differential("identity-pool","IDENTITY_POOL");
     assert(pool.products>=79&&pool.promoted===pool.products&&pool.legacy===pool.products-4);
-    assert(pool.drafts===2*pool.legacy+pool.products+3&&pool.commands===5*pool.drafts);
-    assert(pool.restricted>=2&&pool.refusals>=20&&pool.tampered>=15);
-    assert.equal(pool.checks,pool.drafts+pool.refusals+pool.tampered+1);
+    const {poolKeys}=await import("../content/identity-pool.ts");
+    assert.equal(pool.released,poolKeys.length);
+    assert(pool.reviewedDrafts>=5*(pool.released+1));
+    assert(pool.drafts===2*pool.legacy+pool.products+3+pool.reviewedDrafts&&pool.commands===5*pool.drafts);
+    assert(pool.restricted>=2+pool.reviewedDrafts&&pool.refusals>=36&&pool.tampered>=40);
+    assert.equal(pool.authentic,1+pool.reviewedDrafts/(pool.released+1));
+    assert.equal(pool.checks,pool.drafts+pool.refusals+pool.tampered+pool.authentic);
+    const games=run(node,["tools/verify-pool.mjs","--released","--proof"],"released-games");
+    const reviewed=JSON.parse(games.match(/^MIXED_IDENTITY (.+)$/m)[1]);
+    assert.equal(reviewed.versions,pool.released);
+    assert.equal(reviewed.heroPairs,pool.released*(pool.released-1)/2);
+    assert.equal(reviewed.leanGames,reviewed.games);
+    assert(reviewed.negativeChecks>=8);
+    assert.equal(reviewed.coldRestores,2*reviewed.games);
+    assert.equal(reviewed.leanCommands,reviewed.legalCommands);
     const physical=differential("effect-settlement","EFFECT_SETTLEMENT");
     assert(physical.cases>=790&&physical.prefixes>0);
     const amounts=differential("quantities","QUANTITY_CHECKS");

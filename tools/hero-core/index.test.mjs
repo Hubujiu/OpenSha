@@ -84,7 +84,7 @@ test("static product lookups cannot select catalog rows",()=>{
     'heroCatalog[3].general.skills[0];',
     'const a=heroSkillBindings; const i=1+2; const b=a[i];',
     'const p=book.progressPrograms.at(-1);',
-    'const [first]=productionCatalog.heroes;',
+    'const [first]=installedCatalog.heroes;',
     'const {0:hero}=heroCatalog;',
     'const chosen=heroCatalog.find((h,index)=>index===2);',
     'const first=heroCatalog.values().next();',

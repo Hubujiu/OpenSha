@@ -8,12 +8,12 @@ import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {heroCatalog} from '../../content/hero-catalog.ts';
 import {candidatePlan,selectCandidate} from '../skill-materials/programs.mjs';
-import {productionCatalog} from '../../engine/skill-dsl/catalog.ts';
+import {installedCatalog} from '../../engine/skill-dsl/catalog.ts';
 import {newMatch,submit,encode,restore} from '../../engine/match.ts';
 import {perspective} from '../../engine/view.ts';
 import {chooseBotAction} from '../../engine/bot.ts';
 import {command,project,authorize} from '../../engine/kernel.ts';
-import {unifiedIdentity} from '../../standard/unified-identity.ts';
+import {installedIdentity} from '../../standard/unified-identity.ts';
 import {compilePlan} from './compile.mjs';
 import {verifyAdmission} from './admission.mjs';
 import {reportedReceipt,physicalFrame} from './receipts.mjs';
@@ -25,7 +25,7 @@ const source=await candidatePlan();
 const files=[13406,1416,351].map(page=>JSON.stringify(
   selectCandidate(source,'--emit','msgs-'+page+'-classic'))+'\n');
 const {artifacts,...manifest}=compilePlan(source,files);
-const programs=JSON.parse(JSON.stringify(productionCatalog.heroes));
+const programs=JSON.parse(JSON.stringify(installedCatalog.heroes));
 const slots=programs.flatMap(h=>h.skills);
 const keys=[...new Set([...manifest.checks.map(h=>h.versionKey),...manifest.baseline])].slice(0,5);
 const observation={source:manifest.source,versions:programs.length,initial:slots.length,
@@ -71,7 +71,7 @@ test('extract the last damage per seat in the same turn, independent of later pa
 function installedTrial(t){
   const directory=mkdtempSync(resolve(tmpdir(),'opensha-installed-'));
   t.after(()=>rmSync(directory,{recursive:true,force:true}));
-  const path=resolve(directory,'accepted.ndjson'),table=unifiedIdentity(keys),seed=7;
+  const path=resolve(directory,'accepted.ndjson'),table=installedIdentity(keys),seed=7;
   const digest=line=>createHash('sha256').update(line).digest('hex');
   const report=structuredClone(observation);
   report.commands=report.cold=0;

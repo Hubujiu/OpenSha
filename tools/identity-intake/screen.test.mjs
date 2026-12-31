@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {productionCatalog} from '../../engine/skill-dsl/catalog.ts';
+import {installedCatalog} from '../../engine/skill-dsl/catalog.ts';
 import {compileChallenges} from '../../engine/skill-dsl/challenges.ts';
 import {compileEvents} from '../../engine/skill-dsl/events.ts';
 import {compileQueries} from '../../engine/skill-dsl/queries.ts';
@@ -57,7 +57,7 @@ test('one authenticated plan accounts for all material and mode rows, including 
 });
 
 test('133 selected-field receipts retain all installed programs and separate observed differences from compilation',()=>{
-  assert.deepEqual(installed.map(r=>r.versionKey),productionCatalog.heroes.map(h=>h.versionKey));
+  assert.deepEqual(installed.map(r=>r.versionKey),installedCatalog.heroes.map(h=>h.versionKey));
   assert.equal(installed.length,79);
   assert.equal(slots.length,133);
   assert.equal(slots.flatMap(s=>s.programs).length,139);
@@ -68,7 +68,7 @@ test('133 selected-field receipts retain all installed programs and separate obs
   assert.deepEqual(slots.flatMap(s=>s.witnesses.filter(w=>!w.aligned)).map(w=>w.page).sort((a,b)=>a-b),
     [2476,3608,3674,13704]);
   for(const [i,row] of installed.entries()){
-    const installedHero=productionCatalog.heroes[i];
+    const installedHero=installedCatalog.heroes[i];
     assert.deepEqual(row.profile,installedHero.profile);
     assert.equal(row.catalogDigest,digest(installedHero));
     assert.equal(row.eligible,false);

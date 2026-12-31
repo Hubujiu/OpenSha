@@ -1,11 +1,11 @@
 import {open,expect,test} from "nsh/test";
 import {encode} from "./engine/match.ts";
 import {pangAt} from "./tests/pang-pilot.ts";
-import {load,SAVE_KEY} from "./ui/session.ts";
+import {load,SAVE_KEY} from "./standard/archive-session.ts";
 
 test("[sk-2202] SP庞德 · resume, pay 决死 and save a public result",async()=>{
   const m=pangAt(1,5);
-  const app=await open("./App.tsx",{width:1280,height:720,clock:{time:1},storage:{[SAVE_KEY]:encode(m)}});
+  const app=await open("./tests/Archive.tsx",{width:1280,height:720,clock:{time:1},storage:{[SAVE_KEY]:encode(m)}});
   await app.press("启动游戏");
   await app.waitFor("id:resume");
   await app.press("id:resume");
@@ -24,7 +24,7 @@ import {enableHeroPilot,pilotVersion} from "./content/hero-pilot.ts";
 import {pang} from "./tests/offer-trials.ts";
 
 if(enableHeroPilot && String(pilotVersion)===pang)test("[sk-2202] SP庞德 · opt-in new game, draft, play and reopen",async()=>{
-  const app=await open("./App.tsx",{width:1280,height:720,clock:{time:1}});
+  const app=await open("./tests/Archive.tsx",{width:1280,height:720,clock:{time:1}});
   await app.press("启动游戏");
   await app.waitFor("id:new");
   await app.press("id:new");

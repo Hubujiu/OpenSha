@@ -10,7 +10,7 @@ import {silver} from "../engine/weapons.ts";
 import {selectAction} from "../engine/atomic/actions.ts";
 import {startEvent,eventChoice} from "../engine/atomic/events.ts";
 import {recruitment} from "../engine/atomic/queries.ts";
-import {heroIdentity,unifiedIdentity} from "../standard/unified-identity.ts";
+import {heroIdentity,installedIdentity} from "../standard/unified-identity.ts";
 import {contest} from "../standard/contest.ts";
 import {snapshot} from "../engine/ruleset/core.ts";
 import {skillChallenges} from "../content/skill-challenges.ts";
@@ -195,7 +195,7 @@ test("an installed qualified action and a training command with the same caption
   bench.players[0].hp=1;
   assert(view(bench).actions.some(a=>a.name===printed.title));
   assert.equal(bot(bench).type,"end");
-  const pool=unifiedIdentity([1065,141,679,2122,561].map(id=>"msgs-"+id+"-classic"));
+  const pool=installedIdentity([1065,141,679,2122,561].map(id=>"msgs-"+id+"-classic"));
   let g=createGame(pool,0);
   while(g.draft)g=act(g,legalActions(g)[0]);
   const actor=g.players[g.turn.seat];

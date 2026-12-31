@@ -6,7 +6,7 @@ import {hand,trash,deck} from '../../engine/movement.ts';
 import {attackRange,distance} from '../../engine/rules.ts';
 import {identity} from '../../standard/identity.ts';
 import {pilotIdentity} from '../../standard/hero-pilot.ts';
-import {heroScenarioById,ruleEdition,unifiedIdentity} from '../../standard/unified-identity.ts';
+import {heroScenarioById,ruleEdition,installedIdentity} from '../../standard/unified-identity.ts';
 import {distanceFlag,distanceScope} from '../../engine/skill-dsl/collection-book.ts';
 import {balance} from '../../engine/skill-dsl/reserve-book.ts';
 import {singleBatch} from '../../engine/skill-dsl/refunds.ts';
@@ -42,7 +42,7 @@ function prefix(key,name,seed,revision){
 }
 
 function mixed(revision,{pages=[2047,2086,3670,3998,3664],seed=21,choices={},archive=false}={}){
-  const table=unifiedIdentity(pages.map(n=>'msgs-'+n+'-classic'));
+  const table=installedIdentity(pages.map(n=>'msgs-'+n+'-classic'));
   const mode=archive?heroScenarioById(table.id.replace('pool-3-','pool-2-')):table;
   assert(mode&&ruleEdition(mode)===(archive?0:1));
   return play(mode,seed,revision,({prompt:q,actions},n)=>{

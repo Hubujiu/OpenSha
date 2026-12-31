@@ -133,10 +133,12 @@ def current (frame : Json) : Except String Unit := do
       throw "invalid rule answer key"
   let version := (frame.getObjVal? "evidenceVersion").toOption
   if version == some (toJson (1 : Nat)) then
-    if hasField frame "ruleEdition" || hasField frame "pointOffer" then throw "edition in a v1 transcript"
+    if hasField frame "ruleEdition" || hasField frame "pointOffer" || hasField frame "reviewed" then throw "edition in a v1 transcript"
   else if version == some (toJson (2 : Nat)) then
     unless (frame.getObjVal? "ruleEdition").toOption == some (toJson (1 : Nat)) do
       throw "missing or unsupported rule edition"
+    if hasField frame "reviewed" && (frame.getObjVal? "reviewed").toOption != some (toJson true) then
+      throw "noncanonical deck profile"
     let _ ← frame.getObjValAs? (List Nat) "pointOffer"
   else throw "unknown or mixed replay evidence version"
   let pilot ← frame.getObjVal? "pilot"
@@ -170,7 +172,7 @@ private def legacy (frame : Json) : Except String Unit := do
   if hasField pilot "giftChoice" then
     unless Gift.isPhase (← pilot.getObjValAs? GiftChoice "giftChoice") do
       throw "unexpected active menu in historical producer"
-  if hasField frame "ruleAnswer" || hasField frame "phaseWindow" || hasField pilot "paymentTracks" || hasField pilot "recovery" || hasField pilot "giftRefill" || hasField frame "ruleEdition" || hasField frame "pointOffer" || hasField frame "evidenceVersion" || names.any (fun row => hasField pilot row.2) ||
+  if hasField frame "reviewed" || hasField frame "ruleAnswer" || hasField frame "phaseWindow" || hasField pilot "paymentTracks" || hasField pilot "recovery" || hasField pilot "giftRefill" || hasField frame "ruleEdition" || hasField frame "pointOffer" || hasField frame "evidenceVersion" || names.any (fun row => hasField pilot row.2) ||
       tags.any (·.2 == tag) then throw "missing version or ambiguous replay evidence"
   unless ["haoOrders","haoReceipts","haoCost","haoPicked"].all (hasField pilot) do
     throw "unrecognized historical replay evidence"

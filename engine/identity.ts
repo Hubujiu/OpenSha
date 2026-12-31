@@ -1,3 +1,4 @@
+import { rankOffers } from "./draft.ts";
 import {openingDebit} from "./abilities/training.ts";
 import { enqueueEffects, retainEffects } from "./atomic/stack.ts";
 import {hostStatus} from "./atomic/status-boundaries.ts";
@@ -41,8 +42,11 @@ export function prepareDraft(g: Game) {
   g.first = roles.indexOf("主公");
   const all = [...config.generals];
   shuffle(g, all);
-  const perSeat = Math.min(3, Math.floor(all.length / g.players.length));
-  g.draft = { pool: g.players.map(() => all.splice(0, perSeat)), order: seatOrder(g, g.first) };
+  if (config.reviewed) g.draft = rankOffers(g, all);
+  else {
+    const perSeat = Math.min(3, Math.floor(all.length / g.players.length));
+    g.draft = { pool: g.players.map(() => all.splice(0, perSeat)), order: seatOrder(g, g.first) };
+  }
   g.prompt = { kind: "draft", actor: g.first };
 }
 
@@ -50,7 +54,10 @@ export function chooseGeneral(g: Game, actor: Seat, index: number) {
   if(g.contest) return chooseContest(g,actor,index);
   const draft = g.draft!;
   const p = g.players[actor];
-  p.general = draft.pool[actor][index];
+  const chosen = draft.pool[actor][index];
+  p.general = chosen;
+  if (g.scenario.identity?.reviewed)
+    draft.pool = draft.pool.map(row => row.filter(h => h.versionKey !== chosen.versionKey));
   const voiceOrigins=openingVoices(g);
   emit(g, { type: "selected", actor,...(voiceOrigins.length?{voiceOrigins}:{}) });
   draft.order.shift();

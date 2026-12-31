@@ -268,10 +268,10 @@ def reclaim (s t : Frame) : Bool :=
       some ⟨t.draw.reverse,t.discard.reverse,false⟩
 
 def deckOrder (s t : Frame) :=
-  Piles.check (dealing s t) t.initialOrder s.draw s.discard t.draw t.discard t.transfers || reclaim s t
+  Piles.check (dealing s t) s.excluded t.initialOrder s.draw s.discard t.draw t.discard t.transfers || reclaim s t
 
 theorem deckOrder_iff (s t : Frame) :
-    deckOrder s t = true ↔ Piles.Valid (dealing s t) t.initialOrder s.draw s.discard t.draw t.discard t.transfers ∨
+    deckOrder s t = true ↔ Piles.Valid (dealing s t) s.excluded t.initialOrder s.draw s.discard t.draw t.discard t.transfers ∨
       reclaim s t = true := by simp only [deckOrder,Bool.or_eq_true,Piles.check_iff]
 
 -- The private beneficiary ledger is append-only. Only answering a recovery
@@ -358,7 +358,7 @@ def attachedGate (s t : Frame) : Bool :=
 
 def advances (s t : Frame) (c : Command) : Bool :=
   decide (advance.code.eval [s.revision,t.revision,s.turn,t.turn,s.phase,t.phase,s.owner,t.owner] = 1) &&
-  attachedGate s t && sunWitness s t c && (s.ruleEdition == t.ruleEdition) && (s.roles == t.roles) && (s.first == t.first) && usageMatches s t && scheduled s t && deckOrder s t &&
+  attachedGate s t && sunWitness s t c && (s.ruleEdition == t.ruleEdition) && (s.reviewed? == t.reviewed?) && (s.roles == t.roles) && (s.first == t.first) && usageMatches s t && scheduled s t && deckOrder s t &&
   (s.people.zip t.people).zipIdx.all (fun (pair,i) => statusWithCredit (inUse s c) (activeCards s t) pair.1 pair.2 (closingFlip s c pair.1) (phaseFlip s c pair.1) (phaseRestore s c pair.1) (Offer.replyFlip s c pair.1) (Suit.flip s c pair.1) (Judgment.flip s t pair.1) (RecordReplay.credit s t c i)) &&
   (s.people.zip t.people).all (fun pair => balanced (dealing s t) s.people.length pair.1 pair.2)
 
@@ -408,11 +408,12 @@ structure Transition (s : Frame) (e : Entry) : Prop where
   honor : attachedGate s e.next = true
   sun : sunWitness s e.next e.action = true
   edition : s.ruleEdition = e.next.ruleEdition
+  deckProfile : s.reviewed? = e.next.reviewed?
   roles : s.roles = e.next.roles
   lord : s.first = e.next.first
   usage : usageMatches s e.next = true
   scheduler : scheduled s e.next = true
-  piles : Piles.Valid (dealing s e.next) e.next.initialOrder s.draw s.discard
+  piles : Piles.Valid (dealing s e.next) s.excluded e.next.initialOrder s.draw s.discard
     e.next.draw e.next.discard e.next.transfers ∨ reclaim s e.next = true
   status : ∀ entry ∈ (s.people.zip e.next.people).zipIdx,
     let pair := entry.1
@@ -432,8 +433,8 @@ theorem accepts_iff (s : Frame) (e : Entry) : accepts s e = true ↔ Transition 
   simp only [accepts, advances, Bool.and_eq_true, authorizes_iff, Selection.check_iff, Inventory.paid_iff,deckOrder_iff, decide_eq_true_eq, advance_iff,
     beq_iff_eq, Verdict.check_iff, Frame.check_iff, List.all_eq_true, and_assoc]
   constructor
-  · rintro ⟨a,p,q,f,b,hg,sun,v,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩; exact ⟨a,p,q,f,b,hg,sun,v,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩
-  · rintro ⟨a,p,q,f,b,hg,sun,v,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩; exact ⟨a,p,q,f,b,hg,sun,v,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩
+  · rintro ⟨a,p,q,f,b,hg,sun,v,profile,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩; exact ⟨a,p,q,f,b,hg,sun,v,profile,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩
+  · rintro ⟨a,p,q,f,b,hg,sun,v,profile,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩; exact ⟨a,p,q,f,b,hg,sun,v,profile,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩
 
 theorem no_phase_holes {s : Frame} {e : Entry} (ok : accepts s e)
     (same : s.turn = e.next.turn) :
@@ -476,6 +477,10 @@ theorem charged_cards_move {s : Frame} {e : Entry} {i : Nat}
 
 theorem reject_preserves (s : Frame) (e : Entry) (invalid : ¬Transition s e) :
     commit s e = s := by simp [commit, accepts_iff, invalid]
+
+theorem reject_changed_deck (s : Frame) (e : Entry) (wrong : s.reviewed? ≠ e.next.reviewed?) :
+    commit s e = s :=
+  reject_preserves s e (fun h => wrong h.deckProfile)
 
 theorem reject_changed_edition (s : Frame) (e : Entry) (wrong : s.ruleEdition ≠ e.next.ruleEdition) :
     commit s e = s :=

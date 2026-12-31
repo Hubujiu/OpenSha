@@ -51,7 +51,7 @@ import {brothersAt,brothersDecision} from "../tests/yizan-pilot.ts";
 import {paidForm,earned,actualRecovery,eligibleRecipient,newBeneficiary,equipmentExit} from "../engine/skill-dsl/progress-book.ts";
 import {material} from "../engine/intent.ts";
 import {beginUse} from "../engine/conversions.ts";
-import {unifiedIdentity} from "../standard/unified-identity.ts";
+import {installedIdentity} from "../standard/unified-identity.ts";
 import {reservePrograms} from "../engine/skill-dsl/installed.ts";
 import {balance,ranked,suitExempt,departed,canAlternate,privateView,credit,escrowWindow} from "../engine/skill-dsl/reserve-book.ts";
 import {reactionPrograms} from "../engine/skill-dsl/installed.ts";
@@ -868,7 +868,7 @@ for(const [seed,n] of [[1,5],[1,6],[1,37],[1,69],[1,70],[9,10],[9,27]]){
 // The same payment must work after lifting temporary skill suppression.
 {
   const ids=[363,2468,228,13676,3521].map(id=>"msgs-"+id+"-classic");
-  let m=newMatch(unifiedIdentity(ids),10328);
+  let m=newMatch(installedIdentity(ids),10328);
   while(m.state.revision<253)m=submit(m,chooseBotAction(perspective(m.state,m.state.prompt.actor)));
   const base=project(m.state);
   assert.deepEqual([base.pilot.silenced,base.people[1].hand,base.pilot.paymentTracks],

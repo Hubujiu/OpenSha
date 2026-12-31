@@ -3,10 +3,10 @@ import { submit } from "../engine/match.ts";
 import { legalActions } from "../engine/rules.ts";
 import { perspective } from "../engine/view.ts";
 import { pack } from "../standard/pack.ts";
-import { draftBots, SAVE_KEY, serialize, startTable } from "../ui/session.ts";
+import { draftBots, SAVE_KEY, serialize, startProductTable } from "../ui/session.ts";
 
 test("the real five-player board binds paper layers to the public view",async()=>{
-  const opening=startTable(1,1);
+  const opening=startProductTable(1);
   const match=draftBots(submit(opening,legalActions(opening.state)[0]));
   const view=perspective(match.state,0);
   const app=await open("../App.tsx",{width:390,height:844,clock:{time:1},

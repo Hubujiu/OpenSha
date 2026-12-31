@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {heroCatalog} from '../../content/hero-catalog.ts';
 import {heroSkillBindings} from '../../content/hero-skill-bindings.ts';
 import {retainedSkills} from '../../content/skill-kinds.ts';
-import {productionCatalog} from '../../engine/skill-dsl/catalog.ts';
+import {installedCatalog} from '../../engine/skill-dsl/catalog.ts';
 import {fingerprint} from './evidence.mjs';
 import {installedSources} from './versions.mjs';
 import {verifySnapshot} from './verify.mjs';
@@ -49,7 +49,7 @@ function population(rows){
 }
 
 export function installedInputs(snapshot={generals:json('generals'),skills:json('skills')}){
-  return {snapshot,catalog:productionCatalog.heroes,
+  return {snapshot,catalog:installedCatalog.heroes,
     bindings:heroSkillBindings,reviews:json('installed-reviews')};
 }
 
@@ -166,11 +166,11 @@ export async function readOriginals(directory){
   return collect(withCheckpoint(client,resolve(directory)));
 }
 
-if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+async function main(){
   const args=process.argv.slice(2),[option='--check',value]=args;
-  if(['--check','--details','--issues','--witnesses','--require-aligned'].includes(option)?args.length>1:
+  if(['--check','--details','--issues','--witnesses','--require-aligned','--require-installed-aligned'].includes(option)?args.length>1:
       !['--checkpoint','--page'].includes(option)||args.length!==2||!value)
-    throw Error('Usage: node installed.mjs [--check|--details|--issues|--witnesses|--require-aligned|--page skillPageId|--checkpoint directory]');
+    throw Error('Usage: node installed.mjs [--check|--details|--issues|--witnesses|--require-aligned|--require-installed-aligned|--page skillPageId|--checkpoint directory]');
   await verifySnapshot(directory);
   const inputs=installedInputs(),report=compareInstalled(inputs);
   const {rows,owners,...summary}=report;
@@ -185,11 +185,24 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
     result={...row,programs:h.skills.find(s=>s.key===row.key).programs};
   }
   if(option==='--checkpoint')result={...summary,verified:inspectOriginals(await readOriginals(value),report)};
-  if(option==='--witnesses'||option==='--require-aligned'){
+  if(['--witnesses','--require-aligned','--require-installed-aligned'].includes(option)){
     const {installedWitnesses}=await import('./witnesses.mjs');
     result={...summary,witnesses:installedWitnesses(report,inputs.catalog)};
   }
   if(option==='--require-aligned'){
+    // The production gate binds the table, generated subset and live
+    // comparisons. Preserve the wider installation diagnostic below.
+    const {checkRoster}=await import('../roster/index.mjs');
+    const {verifyNoname}=await import('../roster/noname.mjs');
+    const released=checkRoster(report).filter(row=>row.active);
+    const pages=new Set(released.flatMap(row=>row.skills.map(s=>s.reference.skillPageId)));
+    const divergent=result.witnesses.filter(w=>!w.aligned&&pages.has(w.page));
+    assert.equal(divergent.length,0,'Release contains a divergent legal prefix: '+divergent.map(w=>w.field));
+    const compared=await verifyNoname(process.env.NONAME_CORE);
+    result={scope:'released-five-seat',...compared,held:owners.length-released.length,
+      divergentPrefixes:divergent.length};
+  }
+  if(option==='--require-installed-aligned'){
     const references=gaps.map(r=>r.reference.skillPageId+'@'+r.reference.skillRevision+' '+r.status);
     const identities=owners.filter(o=>o.faction!=='exact').map(o=>o.versionKey+' faction');
     const divergent=result.witnesses.filter(w=>!w.aligned).map(w=>w.field);
@@ -198,3 +211,7 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   }
   console.log(JSON.stringify(result,null,2));
 }
+
+// The release checker imports this module for the installation facts.
+// Finish module evaluation before awaiting the optional CLI imports.
+if(import.meta.main) main().catch(error=>{console.error(error);process.exitCode=1;});

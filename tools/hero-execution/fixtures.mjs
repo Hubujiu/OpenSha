@@ -1,5 +1,5 @@
 import {chooseBotAction} from "../../engine/bot.ts";
-import {unifiedIdentity} from "../../standard/unified-identity.ts";
+import {installedIdentity} from "../../standard/unified-identity.ts";
 import {specialistCases} from "./specialist-fixtures.mjs";
 
 // Only public action indices are overridden. The normal bot finishes
@@ -15,7 +15,7 @@ export function* supplements(){
   yield* specialistCases();
   for(const [ids,seed,choices] of permissions){
     const keys=ids.map(id=>"msgs-"+id+"-classic");
-    yield {scenario:unifiedIdentity(keys),keys,seed,choose(view){
+    yield {scenario:installedIdentity(keys),keys,seed,choose(view){
       const index=choices[view.actions[0].at];
       return index===undefined?chooseBotAction(view):view.actions[index];
     }};

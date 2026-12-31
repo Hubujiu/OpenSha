@@ -6,7 +6,7 @@ import {compileHistory,historyOperations} from "../engine/skill-dsl/history.ts";
 import {historyPrograms} from "../engine/skill-dsl/installed.ts";
 import {committedEdit,allNear,distanceCredit,meetsThreshold,turnFlag} from "../engine/atomic/history.ts";
 import {atomicCapabilities} from "../engine/atomic/registry.ts";
-import {admitCatalog,catalogSource,productionCatalog} from "../engine/skill-dsl/catalog.ts";
+import {admitCatalog,catalogSource,installedCatalog} from "../engine/skill-dsl/catalog.ts";
 import {admitSkillLibrary} from "../engine/skill-dsl/admission.ts";
 
 const plans=()=>structuredClone(skillHistory);
@@ -68,7 +68,7 @@ test("closing thresholds and proximity queries observe only their own scoped evi
 
 test("library modifiers alone cannot claim the production use-counter version",()=>{
   const key=wuSkillLibrary.heroes[0].versionKey;
-  const checked=productionCatalog.heroes.find(h=>h.versionKey===key).skills[0];
+  const checked=installedCatalog.heroes.find(h=>h.versionKey===key).skills[0];
   assert.deepEqual(checked.programs.map(p=>p.executable.id),[134081,134082,134083,134084,400001]);
   assert.throws(()=>admitSkillLibrary(JSON.stringify(wuSkillLibrary)));
   const rules=rows=>rows.find(p=>p.kind==="library").data.skills[0].rules;

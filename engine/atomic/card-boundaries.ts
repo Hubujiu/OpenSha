@@ -1,3 +1,4 @@
+import {outsideDeck} from "../deck.ts";
 import type {CardId,Seat} from "../cards.ts";
 import type {Game} from "../model.ts";
 import {planFor} from "../contest/types.ts";
@@ -36,7 +37,9 @@ export function hostCards(g:Game,...order:CardBoundary){
   if(!Object.hasOwn(boundarySizes,order[0])||order.length!==boundarySizes[order[0]])
     throw Error("Invalid card boundary");
   if(order[0]==="deal"){
-    if(g.turn.number||g.result!==null||g.draft||g.initialOrder.length||g.drawPile.length!==g.scenario.cards.length||
+    const excluded=outsideDeck(g.scenario.identity?.reviewed);
+    if(g.turn.number||g.result!==null||g.draft||g.initialOrder.length||g.drawPile.length+excluded.length!==g.scenario.cards.length||
+       excluded.some(id=>g.drawPile.includes(id))||
        g.discardPile.length||g.resolving.length||g.market.length||g.players.some(p=>
          p.hand.length||Object.values(p.equipment).length||p.delays.length||p.storage.length||p.fields?.length||p.escrow?.length))
       throw Error("Invalid opening deck");

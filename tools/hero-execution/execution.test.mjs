@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {poolKeys} from "../../content/identity-pool.ts";
-import {unifiedIdentity} from "../../standard/unified-identity.ts";
+import {poolKeys} from "../../content/installed-pool.ts";
+import {installedIdentity} from "../../standard/unified-identity.ts";
 import {newMatch,submit} from "../../engine/match.ts";
 import {command,project} from "../../engine/kernel.ts";
 import {chooseBotAction} from "../../engine/bot.ts";
@@ -12,7 +12,7 @@ import {observations,executionCoverage,supplements} from "./index.mjs";
 
 function ordinary(i){
   const keys=Array.from({length:5},(_,slot)=>poolKeys[(i+slot)%poolKeys.length]);
-  return {scenario:unifiedIdentity(keys),seed:41000+i,keys};
+  return {scenario:installedIdentity(keys),seed:41000+i,keys};
 }
 function* stream({scenario,seed,choose=chooseBotAction},stop){
   let match=newMatch(scenario,seed),prior=project(match.state);

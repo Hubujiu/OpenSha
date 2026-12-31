@@ -11,6 +11,7 @@ import {eventRules} from "./atomic/events.ts";
 import {skipPhase} from "./atomic/queries.ts";
 import {offerSkip,recordPhase} from "./atomic/phase-offer.ts";
 import {ruleEdition} from "../content/identity-pool.ts";
+import {openingDeck} from "./deck.ts";
 import {damageOffer,queueEndOffers,resumeOffer} from "./atomic/offers.ts";
 import {scheduleThreshold,damageField,releaseAll,fieldWindow} from "./atomic/fields.ts";
 import {closeWards} from "./atomic/challenges.ts";
@@ -346,7 +347,7 @@ export function createGame(scenario: Scenario, seed: number): Game {
   }));
   const g: Game = {
     scenario, rules, ruleMarks:[], journal:[], seed, rng: seed, players, changes:players.map(()=>[]), edits:players.map(()=>[]), modes:[], bonuses:0, transfers:[], ticks:[], deaths:[], initialOrder:[], revision: 0, turn: turn(0, 0, 0),
-    drawPile: scenario.cards.map((_, i) => i), discardPile: [], resolving: [], market: [], trace: [],
+    drawPile: openingDeck(scenario), discardPile: [], resolving: [], market: [], trace: [],
     first: 0, draft: null, winners: [], extraTurns: [],
     stack: [], result: null, prompt: null, events: [], sequence: 0,
   };

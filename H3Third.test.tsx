@@ -2,11 +2,11 @@ import {open,expect,test} from "nsh/test";
 import {enableHeroPilot,pilotVersion} from "./content/hero-pilot.ts";
 import {cases,thirdAtAsync} from "./tests/h3-third.ts";
 import {encode} from "./engine/match.ts";
-import {load,SAVE_KEY} from "./ui/session.ts";
+import {load,SAVE_KEY} from "./standard/archive-session.ts";
 
 for(const {versionKey:key,name} of cases){
   if(enableHeroPilot && String(pilotVersion)===key)test(name+" 身份"+" · draft and load",async()=>{
-    const app=await open("./App.tsx",{width:1280,height:720,clock:{time:1}});
+    const app=await open("./tests/Archive.tsx",{width:1280,height:720,clock:{time:1}});
     await app.press("启动游戏");
     await app.waitFor("id:new");
     await app.press("id:new");
@@ -40,7 +40,7 @@ for(const [id,seed,variant,rev,choice,skill,branch] of [
   if(enableHeroPilot && String(pilotVersion)!==key)continue;
   test("[sk-"+skill+"] "+key+" 身份"+" · "+branch,async()=>{
     const m=await thirdAtAsync(key,seed,rev,variant);
-    const app=await open("./App.tsx",{width:1280,height:720,clock:{time:1},storage:{[SAVE_KEY]:encode(m)}});
+    const app=await open("./tests/Archive.tsx",{width:1280,height:720,clock:{time:1},storage:{[SAVE_KEY]:encode(m)}});
     await app.press("启动游戏");
     await app.waitFor("id:resume");
     await app.press("id:resume");

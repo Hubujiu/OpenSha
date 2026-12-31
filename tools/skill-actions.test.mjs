@@ -4,7 +4,7 @@ import {registerHooks} from "node:module";
 import {skillActions} from "../content/skill-actions.ts";
 import {compileActions} from "../engine/skill-dsl/actions.ts";
 import {actionPrograms,actionProgram,availableActions,progressIndex,runProgram,selectAction,selectionState} from "../engine/atomic/actions.ts";
-import {unifiedIdentity} from "../standard/unified-identity.ts";
+import {installedIdentity} from "../standard/unified-identity.ts";
 import {encode,newMatch,restore,submit,trySubmit} from "../engine/match.ts";
 import {project} from "../engine/kernel.ts";
 import {chooseBotAction} from "../engine/bot.ts";
@@ -168,7 +168,7 @@ test("the declared gender filters both seats without relaxing owner or activatio
 });
 
 function fixture(keys,seed,steps){
-  const scenario=unifiedIdentity(keys.map(n=>"msgs-"+n+"-classic"));
+  const scenario=installedIdentity(keys.map(n=>"msgs-"+n+"-classic"));
   let match=newMatch(scenario,seed),r=seed+888;
   for(let i=0;i<steps;i++){
     const g=match.state,view=perspective(g,g.prompt.actor);

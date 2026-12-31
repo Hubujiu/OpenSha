@@ -4,10 +4,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {identity} from "../standard/identity.ts";
 import {admittedIdentity,heroIdentity,heroPoolIdentity,heroScenarioById,heroVersion,
-  isHeroScenarioId,unifiedIdentity} from "../standard/unified-identity.ts";
+  isHeroScenarioId,installedIdentity} from "../standard/unified-identity.ts";
 import {heroCatalog,heroLegacyId} from "../content/hero-catalog.ts";
 import {heroCompositions} from "../content/hero-compositions.ts";
-import {poolKeys,profileFor,poolDefinition,poolFromId,inIdentityPool,ruleIdentity,ruleEdition} from "../content/identity-pool.ts";
+import {poolKeys,profileFor,poolDefinition,poolFromId,inIdentityPool,ruleIdentity,ruleEdition} from "../content/installed-pool.ts";
 import {admitCatalog,catalogSource} from "../engine/skill-dsl/catalog.ts";
 import {checkScenario} from "../engine/cards.ts";
 import {definePack,loadNamedPack,saveIdentity} from "../engine/ruleset/pack.ts";
@@ -47,13 +47,13 @@ test("canonical keys select an ordered, dense pool and exactly the admitted subs
   for(const invalid of [[],mixed.slice(1),sparse,mixed.with(0,mixed[1]),mixed.with(0,unknown),
       mixed.with(0,stock[0].general.name),mixed.with(0,pinned.general.skills[0]),[...poolKeys,unknown]]){
     assert.throws(()=>poolDefinition(invalid));
-    assert.throws(()=>unifiedIdentity(invalid));
+    assert.throws(()=>installedIdentity(invalid));
   }
   const catalog=JSON.parse(catalogSource);
   catalog.heroes=catalog.heroes.filter(row=>mixed.includes(row.versionKey));
   const receipt=admitCatalog(JSON.stringify(catalog));
-  assert.deepEqual(admittedIdentity(receipt),unifiedIdentity(catalog.heroes.map(h=>h.versionKey)));
-  assert.deepEqual(admittedIdentity(receipt,keys),unifiedIdentity(keys));
+  assert.deepEqual(admittedIdentity(receipt),installedIdentity(catalog.heroes.map(h=>h.versionKey)));
+  assert.deepEqual(admittedIdentity(receipt,keys),installedIdentity(keys));
   assert.throws(()=>admittedIdentity(structuredClone(receipt),keys));
   assert.throws(()=>admittedIdentity(receipt,null));
   assert.throws(()=>admittedIdentity(receipt,keys.with(0,stock[2].versionKey)));
@@ -79,7 +79,7 @@ test("profile resolution accepts legacy and qualified spellings only for the com
 });
 
 test("pool membership compares data independently of field order and does not equate aliases",()=>{
-  const pool=unifiedIdentity(mixed);
+  const pool=installedIdentity(mixed);
   const copy=changed(pool,s=>s.identity.generals=s.identity.generals.map(reversedFields));
   checkScenario(copy);
   for(const key of mixed)assert.equal(inIdentityPool(copy,key),true,key);
@@ -94,7 +94,7 @@ test("pool membership compares data independently of field order and does not eq
 });
 
 test("a shallow freeze cannot preserve membership after a mutable nested value changes",()=>{
-  const pool=unifiedIdentity(mixed);
+  const pool=installedIdentity(mixed);
   for(const edit of [
     s=>s.identity.roles.reverse(),s=>s.seats[0].maxHp++,s=>s.cards.reverse(),
     s=>s.identity.generals[0].skills.reverse(),
@@ -114,7 +114,7 @@ test("a shallow freeze cannot preserve membership after a mutable nested value c
 });
 
 test("a caller can reuse a copied layout without keeping write access to the live match",()=>{
-  const pool=unifiedIdentity(mixed),copy=structuredClone(pool);
+  const pool=installedIdentity(mixed),copy=structuredClone(pool);
   const opening=newMatch(copy,49),control=newMatch(pool,49);
   copy.identity.generals.reverse();
   copy.identity.roles.reverse();
@@ -126,7 +126,7 @@ test("a caller can reuse a copied layout without keeping write access to the liv
 });
 
 test("identity inspection rejects executable properties without calling them",()=>{
-  const pool=unifiedIdentity(mixed),invoked=[];
+  const pool=installedIdentity(mixed),invoked=[];
   const saved=encode(newMatch(pool,49));
   function accessor(obj,key){
     const value=obj[key];
@@ -194,7 +194,7 @@ test("only the original five-seat pilot baseline carries pilot callback authorit
 });
 
 test("all protected families bind their layout, card order, roster and role multiplicities",()=>{
-  const current=unifiedIdentity(mixed);
+  const current=installedIdentity(mixed);
   const families=[identity(5),identity(8,true),heroIdentity(pinned.versionKey),heroIdentity(fixed[0].versionKey),
     ...heroCompositions.map(row=>heroPoolIdentity(row.key)),current,
     heroScenarioById(current.id.replace("pool-3-","pool-2-"))];
@@ -227,7 +227,7 @@ test("the reserved identity namespace cannot label unrelated custom games",()=>{
   assert.equal(heroScenarioById(local.id),undefined);
   assert.equal(isHeroScenarioId(local.id),false);
   for(const id of [ordinary.id,heroIdentity(pinned.versionKey).id,heroCompositions[0].scenarioId,
-      unifiedIdentity(mixed).id,"identity-1-5-2","identity-unregistered","identity-pool-4-5-458.1166.1931.679.2017"]){
+      installedIdentity(mixed).id,"identity-1-5-2","identity-unregistered","identity-pool-4-5-458.1166.1931.679.2017"]){
     reject({...local,id},"not an identity draft");
   }
   for(const id of ["identity-unregistered","identity-1-5-2",ordinary.id+"-extra","identity-pilot-1-5-"+unknown])
@@ -267,8 +267,8 @@ test("a local identity table can reorder stock profiles but cannot alter the pri
 });
 
 test("fixed decoders reject foreign rule packs while policy-approved local modifiers survive",()=>{
-  const one=unifiedIdentity([fixed[0].versionKey,...poolKeys.slice(0,4)]);
-  const other=unifiedIdentity([fixed[1].versionKey,...poolKeys.slice(0,4)]);
+  const one=installedIdentity([fixed[0].versionKey,...poolKeys.slice(0,4)]);
+  const other=installedIdentity([fixed[1].versionKey,...poolKeys.slice(0,4)]);
   assert.notEqual(one.rulePack,other.rulePack);
   for(const row of fixed){
     const pinnedPack=heroIdentity(row.versionKey).rulePack;
@@ -321,7 +321,7 @@ test("colliding stock version IDs have one equivalent layout, including historic
 });
 
 test("previous and current pool editions keep their exact draft commands through cold restore",()=>{
-  const current=unifiedIdentity(mixed);
+  const current=installedIdentity(mixed);
   const previous=heroScenarioById(current.id.replace("pool-3-","pool-2-"));
   assert.equal(ruleEdition(previous),0);
   assert.equal(ruleEdition(current),1);

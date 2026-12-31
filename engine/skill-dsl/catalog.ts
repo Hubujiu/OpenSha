@@ -299,7 +299,28 @@ export function admitCatalog(source:string,requireAll=false):CatalogAdmission{
   return receipt;
 }
 
-export const productionCatalog=admitCatalog(catalogSource,true);
+export const installedCatalog=admitCatalog(catalogSource,true);
+
+/** Project a closed installation onto explicitly approved whole versions.
+ * Keep the checked program objects and recalculate the capability set. */
+export function selectCatalog(parent: CatalogAdmission, rows: readonly (readonly [string, ...string[]])[]): CatalogAdmission {
+  if (!receipts.has(parent)) invalid("catalog admission");
+  plainData(rows);
+  const available = new Map(parent.heroes.map(hero => [hero.versionKey, hero]));
+  const heroes = rows.map(([key, ...skills]) => {
+    const hero = available.get(key);
+    if (!hero || !same(hero.profile.skills, skills)) invalid("unreviewed version or skill list " + key);
+    available.delete(key);
+    return hero;
+  });
+  if (!heroes.length) invalid("empty selection");
+  const batches = heroes.flatMap(h => h.skills.flatMap(s => s.programs.map(p => p.capabilities)));
+  const receipt: CatalogAdmission = freezeData({
+    scope: parent.scope, heroes, capabilities: [...new Set(batches.flat())].sort(),
+  });
+  receipts.add(receipt);
+  return receipt;
+}
 export function admittedKeys(admission:CatalogAdmission):readonly string[]{
   if(!receipts.has(admission))invalid("catalog admission");
   return Object.freeze(admission.heroes.map(row=>row.versionKey));

@@ -1,6 +1,6 @@
 import {test,expect} from "nsh/test";
 import {encode,perspective,submit,trySubmit} from "../engine/index.ts";
-import {loadAsync} from "../ui/session.ts";
+import {loadAsync} from "../standard/archive-session.ts";
 import {publicVoiceEvents,heroVoiceQueue} from "../ui/hero-voice.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
 import {contestById} from "../standard/contest.ts";

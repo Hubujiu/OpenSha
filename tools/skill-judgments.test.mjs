@@ -15,11 +15,11 @@ import {atom} from "../engine/atomic/commands.ts";
 import {project,command,certify} from "../engine/kernel.ts";
 import {newMatch,submit,perspective,encode,restore,chooseBotAction} from "../engine/index.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
-import {unifiedIdentity} from "../standard/unified-identity.ts";
+import {installedIdentity} from "../standard/unified-identity.ts";
 
 const [p,r]=judgmentPrograms;
 test("a self-rescue records the effective family before healing only for a current, enabled listener",()=>{
-  const mode=unifiedIdentity();
+  const mode=installedIdentity();
   let match=newMatch(mode,475);
   const action=()=>chooseBotAction(perspective(match.state,match.state.prompt.actor));
   while(match.state.revision<62)match=submit(match,action());

@@ -11,7 +11,7 @@ import {newMatch,submit,encode,restore} from "../engine/match.ts";
 import {legalActions} from "../engine/rules.ts";
 import {perspective} from "../engine/view.ts";
 import {actors,laboratory} from "../standard/lab.ts";
-import {unifiedIdentity,heroScenarioById} from "../standard/unified-identity.ts";
+import {installedIdentity,heroScenarioById} from "../standard/unified-identity.ts";
 import {challengePrograms,eventPrograms,interceptPrograms,progressPrograms,reactionPrograms,reservePrograms} from "../engine/skill-dsl/installed.ts";
 import {challengeActions} from "../engine/atomic/challenges.ts";
 import {eventCondition,startEvent} from "../engine/atomic/events.ts";
@@ -194,7 +194,7 @@ test("slot decisions keep their wire order, first reward and per-seat hand limit
 });
 
 function draft(...pages){
-  const table=unifiedIdentity(pages.map(id=>"msgs-"+id+"-classic"));
+  const table=installedIdentity(pages.map(id=>"msgs-"+id+"-classic"));
   let m=newMatch(table,6103);
   while(m.state.draft)m=submit(m,legalActions(m.state)[0]);
   return m;

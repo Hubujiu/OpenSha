@@ -1,4 +1,4 @@
-import OpenSha.IdentityPool
+import OpenSha.ReleasedDraft
 
 open Lean OpenSha.IdentityPool
 
@@ -6,9 +6,10 @@ open Lean OpenSha.IdentityPool
     the model. An optional complete observation exercises the replay check. -/
 def evaluatePool (json : Json) : Except String Json := do
   let q ← json.getObjValAs? Request "request"
+  let replay := if q.edition = 2 then OpenSha.ReleasedDraft.run q else run q
   match json.getObjVal? "actual" with
-  | .ok value => return toJson (check q (← fromJson? value))
-  | .error _ => return toJson (run q)
+  | .ok value => return toJson (decide (replay = some (← fromJson? value)))
+  | .error _ => return toJson replay
 
 def main : IO UInt32 := do
   let input ← IO.getStdin

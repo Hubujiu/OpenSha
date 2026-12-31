@@ -62,7 +62,12 @@ export interface Scenario {
   readonly drawCount: number;
   readonly attackLimit: number;
   readonly baseRange: number;
-  readonly identity?: { roles: readonly Role[]; generals: readonly General[] };
+  readonly identity?: {
+    roles: readonly Role[];
+    generals: readonly General[];
+    /** Omitted by archived games. Physical card IDs are stable in both layouts. */
+    reviewed?: true;
+  };
   readonly contest?: Contest;
   readonly opener?: number;
   /** Explicit, face-up loadouts used for reproducible skill trials. */

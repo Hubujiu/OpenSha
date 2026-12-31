@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import {newMatch,encode,submit,restore,checkState} from "../engine/index.ts";
 import {command,project} from "../engine/kernel.ts";
 import {sunMode,sunDecision} from "../tests/sun-pilot.ts";
-import {load} from "../ui/session.ts";
+import {load} from "../standard/archive-session.ts";
 mkdirSync(".nsh/verify",{recursive:true});
 let m=newMatch(sunMode,1);
 const trace={initial:project(m.state),moves:[]};

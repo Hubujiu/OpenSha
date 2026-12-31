@@ -5,6 +5,7 @@ import type { Game } from "./model.ts";
 import { fallback, discardOptions, legalActions, sameAction } from "./rules.ts";
 import { authorize, command, project } from "./kernel.ts";
 import { def } from "./zones.ts";
+import { outsideDeck } from "./deck.ts";
 import { checkContest } from "./contest/check.ts";
 
 /** Development assertions for snapshots at a decision boundary or game over. */
@@ -12,7 +13,7 @@ export function checkState(g: Game) {
   function check(ok: unknown, what: string) {
     if (!ok) throw new Error(`${g.scenario.id} seed=${g.seed} step=${g.revision}: ${what}`);
   }
-  const ids = [...g.drawPile, ...g.discardPile, ...g.resolving];
+  const ids = [...outsideDeck(g.scenario.identity?.reviewed), ...g.drawPile, ...g.discardPile, ...g.resolving];
   const q = g.prompt;
   const deck = g.scenario.cards;
   if(g.scenario.contest) checkContest(g);
