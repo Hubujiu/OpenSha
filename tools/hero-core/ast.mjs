@@ -62,7 +62,8 @@ function literal(n){
     [K.TrueKeyword,K.FalseKeyword,K.NullKeyword].includes(n.kind);
 }
 const generated=new Set(("phases contests useTimings ruleTimings aliases ruleGates ruleQueries "+
-  "basePack seizable trials progressions compulsory pilotRoster roster catalog programs").split(" "));
+  "basePack seizable trials progressions compulsory pilotRoster roster localDraftLimits "+
+  "standardExtraExcluded catalog programs").split(" "));
 export function dataStatements(sf,report){
   const skip=new Set(),file=sf.fileName.replace(/^\//,"");
   const schema=file==="engine/atomic/effect-schema.ts",lean=file==="engine/generated.ts";

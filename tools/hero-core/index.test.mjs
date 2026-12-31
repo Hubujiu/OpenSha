@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {dataStatements,ts} from "./ast.mjs";
 import {audit,vocabulary} from "./index.mjs";
 
 const roster=vocabulary([{general:{name:"曹操"},versionKey:"msgs-458-classic",
@@ -121,6 +123,26 @@ test("only genuine compiler band checks are not program references",()=>{
   assert.ok(check("const id=integer(p.id,1800001,1800001);").length);
   assert.ok(check("integer(p.hp,1800001,1899999);").length);
   assert.ok(check("function f(integer){return integer(p.id,1800001,1899999);}").length);
+});
+
+test("Lean draft and deck tables must be unique, present and closed data",()=>{
+  const file="engine/generated.ts";
+  const source=readFileSync(new URL("../../"+file,import.meta.url),"utf8");
+  function check(text){
+    const sf=ts.createSourceFile(file,text,ts.ScriptTarget.Latest,true),issues=[];
+    assert.equal(sf.parseDiagnostics.length,0);
+    dataStatements(sf,(_,kind,id)=>issues.push([kind,id]));
+    return issues;
+  }
+  assert.deepEqual(check(source),[]);
+  const rejects=text=>assert.ok(check(text).some(([kind])=>kind==="executable-data"));
+  for(const id of ["localDraftLimits","standardExtraExcluded"]){
+    const line=new RegExp("^export const "+id+" = .*;$","m");
+    assert.deepEqual(check(source.replace(line,"")),[["missing-data",id]]);
+    rejects(source.replace(line,"export const "+id+" = readRules();"));
+    rejects(source+"\nexport const "+id+" = [];");
+  }
+  rejects(source+"\nexport const extraRules = [];");
 });
 
 test("generated tables and training declarations cannot hide execution",()=>{
