@@ -2,7 +2,7 @@
 
 从最新的 main 建分支。使用 gh 创建 PR，等待 OpenSha CI，通过 PR 更新 main。不要直推 main、绕过检查或擅自发布新版本。
 
-当前目标是本地五人身份局 MVP：1 真人、4 本机 AI，保留已接入的 25 个基础版本和 54 个扩展版本。采用当前主线的水墨启动页、宴席大厅和第五稿牌桌作为唯一 UI 基线。Noname 迁移方向已取消，不再恢复其工具、适配、源缓存、回执或工作流；历史索引中的同名记录只用于提交保全。当前决策与实际缺口见 `docs/mvp-status.md`、`docs/mvp-heroes.md` 和 `docs/consolidation/decisions.md`。
+当前只维护本地五人身份局，一名真人和四名本机 AI。只保留长期分支 main，临时分支在 PR 合入后清理。采用当前主线的水墨启动页、宴席大厅和第五稿牌桌。以 `docs/roster.md` 作为唯一武将准入与待办表，含争议或未对齐技能的精确版本整组暂缓。按 `docs/mvp-status.md` 的固定 Noname 规则做行为对照，不引入运行时依赖、源码缓存、素材或自动迁移工具。安装与试编目录不能自动扩大产品范围。
 
 旧分支已按 `docs/consolidation/branches.json` 保全原提交历史。祖先可达性不表示候选功能已启用；历史合并可能使旧分支显示 already up to date。继续候选时先读 `docs/consolidation/decisions.md`，在最新 main 上选取具体改动，通过新 PR 验证，不要整树覆盖当前产品。清理分支前使用保全门禁重新核对最新远端 SHA。
 

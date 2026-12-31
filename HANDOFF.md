@@ -1,39 +1,18 @@
-# OpenSha · 本地五人 MVP 交接
+# OpenSha 维护说明
 
-最新目标已经明确：统一在 `main` 上交付本地五人身份局，1 真人＋4 本机 AI；保留已接入的 25 个基础武将版本和 54 个扩展版本，共 79 个选择项。Noname 迁移研发已取消，当前代码、工具、工作流、源缓存清单和相关归档补丁均已移除。
+从最新的 `main` 开始。当前只维护本地五人身份局，一名真人与四名本机 AI。同一张[准入表](docs/roster.md)记录已启用、存在差异和待核的版本。此前要求全部 79 个版本进入新局的口径已结束。
 
-[运行与下载](README.md) · [完整项目现状](docs/mvp-status.md) · [武将清单](docs/mvp-heroes.md) · [当前决策](docs/consolidation/decisions.md) · [开发范围](docs/workstreams.md)
+## 改规则
 
-## 当前采用的成果
+1. 在[固定参考版本](https://github.com/libnoname/noname/tree/15c898ce02fef4fe9c0da7aba7b2e6dd3b255b29/apps/core)找到精确角色、技能和适用模式。先在 [tools/roster](tools/roster/) 增加会失败的正例和反例，记录触发时点、费用、目标、取消、失效与结束清理。若能用普通局进入该窗口，同时保留种子和动作。
+2. 用编译后的规则和有类型的效果实现。引擎负责合法动作、原子提交和快照。UI 与 AI 消费同一个公开视图。参考代码只供验证使用。新规则需要更新对应的 Lean 检查、拒绝用例和重放证据。
+3. 按[准入步骤](docs/mvp-heroes.md)核对整组技能。安装目录与产品目录分开，新增试验版本不会自动启用。发现差异先下整将，再修复。不要另建候选分支或第二份可玩名单。
+4. 运行 [CI](docs/ci.md)。修改规则需 `code` 和 `proof`，涉及素材再跑 `art`。正式合入需等 GitHub 的 OpenSha CI 通过。不要从旧 PR 的绿色状态推断现在可用。
 
-| 成果 | 已接入的范围 |
-| --- | --- |
-| 本地五人局 | 随机或指定选将、真人操作、AI、托管、保存、恢复、终局和再开 |
-| 54 个扩展版本 | 与 25 个基础版本在同一入口选择；真人选扩展时，其余四席使用基础将 |
-| UI | 当前主线水墨启动页 → 宴席大厅 → 第五稿真实牌桌，旧整套 UI 不再作为待选产品方案 |
-| 规则与证明 | 保留本项目微内核、独立武将实现、共享机制、公开视图、回放与 Lean 校验 |
-| 立绘 | 对局保留现有基础人物；图鉴展示 21 张 Studio 评审稿与 4 张 B01 原创候审稿 |
-| 声音 | 既有音效、装备报牌和配乐可用；34 条原创武将试音保留待听审状态 |
-| 工具 | 本地规则验证、只读武将制作交接、图集分层、回放摘要、配音清单、设备报告与分支保全 |
+## 排查入口
 
-多个扩展版本混搭未开放。额外历史模型需要完成五人规则、选择窗口、AI、保存恢复和终局接入，不能只改注册表。美术稿和语音候选的存在不等于已进入实际对局。
+- 选将、指定版本和交互使用 [standard/product-table.ts](standard/product-table.ts) 与 [ui/application.tsx](ui/application.tsx)。[产品存档](ui/session.ts)只还原当前场景，并保留原来的存储键不动。
+- 状态校验和回放使用 [engine/kernel.ts](engine/kernel.ts)、[OpenSha.State](formal/OpenSha/State.lean) 和 [ReleasedDraft](formal/OpenSha/ReleasedDraft.lean)。[历史入口](standard/archive-session.ts)仅供旧档工具与回归测试。
+- 已归档的研究、候选和旧 PR 可按[原始提交索引](docs/consolidation/README.md)检查。旧代码已是祖先时，按需挑选具体改动并在当前主线上重验。
 
-## 继续开发的位置
-
-- `standard/product-heroes.ts`：产品实际开放清单与数量。
-- `standard/hero-pilot.ts`：54 个扩展版本及各自五人场景。
-- `ui/session.ts`、`App.tsx`：选将、开局、保存恢复与退出。
-- `ui/opening.tsx`、`ui/live-paper.tsx`：统一启动页和真实牌桌。
-- `ui/studio.tsx`、`art/studio.ts`：图鉴评审入口和来源绑定。
-- `tools/skill-audit.mjs`：只检查本项目 JUnit 技能覆盖，不再读取外部源码。
-- `tools/probe-hooks.mjs`、`tools/verify-bindings.mjs`：保留本地核心订阅和技能绑定证明验证。
-
-## 交付与后续顺序
-
-先稳定当前完整游玩闭环，验证删除后的 Windows/Web 构建并提供下载。随后按精确版别接入完成度最高的既有候选，补齐对局图像和经听审的武将语音，再考虑多扩展混搭。联网和其他模式不占用当前 MVP 的前置路径。
-
-使用 Node 24、NSH 0.9.0、Lean 4.19.0，从最新 `main` 开短分支，通过必需 OpenSha CI 后合并。CI 每包记录提交、文件树、实际武将数量和文件摘要；没有新增正式 Release。
-
-## 历史如何保存
-
-708 个原分支的精确名称、提交和文件树仍保存在[历史索引](docs/consolidation/README.md)中，原始对象继续由 `main` 的祖先图保全。索引中的取消方向名称只表示历史来源，不是运行依赖或待办。后续恢复一个武将时按准确提交提取具体改动，在最新产品树复验，不整树倒灌旧项目。
+当前验证只涵盖明确的规则范围和测试样本。详见[产品范围](docs/mvp-status.md)。后续处理优先级见[同一张表](docs/roster.md)每行的具体问题。

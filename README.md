@@ -2,85 +2,43 @@
 
 [![OpenSha CI](https://github.com/Hubujiu/OpenSha/actions/workflows/ci.yml/badge.svg)](https://github.com/Hubujiu/OpenSha/actions/workflows/ci.yml)
 
-**本地五人身份局 MVP：你控制一席，另外四席由本机 AI 控制。** 同一产品入口已经接入 **25 个基础武将版本＋54 个扩展版本，共 79 个选择项**，使用 162 张实体牌。支持选将、出牌、技能与响应选择、托管接管、本机存档、冷启动恢复和终局结算。
+**本地五人身份局。你控制一席，另外四席由本机 AI 控制。** 当前开放 10 个武将版本、12 个初始技能。标准包和军争包合计 161 张实体牌，覆盖 44 种牌面。主公、忠臣和内奸各一人，反贼两人。
 
-当前开发围绕这个可玩闭环。Noname 迁移方向已取消，相关工具、实验和工作流已从当前源码树移除。已有独立武将规则、微内核、AI 和 Lean 校验继续保留。
+[武将准入与待办](docs/roster.md) · [当前范围](docs/mvp-status.md) · [规则与恢复](docs/unified/identity-layouts.md) · [验证](docs/ci.md) · [历史提交](docs/consolidation/README.md)
 
-[项目完整现状](docs/mvp-status.md) · [79 个武将版本与接入边界](docs/mvp-heroes.md) · [当前决策](docs/consolidation/decisions.md) · [项目交接](HANDOFF.md) · [历史恢复](docs/consolidation/README.md)
+## 开始游戏
 
-## 先玩起来
+从 [OpenSha CI](https://github.com/Hubujiu/OpenSha/actions/workflows/ci.yml) 选择通过检查的代码构建。登录 GitHub 后可在 Artifacts 中下载试玩包。保留期 14 天。核实包内 `build.json` 的源码树、版本键和牌数，旧构建可能采用不同的名单。
 
-### 下载开发试玩构建
+- **Windows** 使用 `opensha-five-player-windows`。完整解压，保留旁边的 `nsh` 目录，打开 `OpenSha.exe`。
+- **Web** 使用 `opensha-five-player-web`。解压后在该目录执行 `python -m http.server 8080`，访问 <http://localhost:8080/>。
+- **源码** 使用 `opensha-five-player-source`。也可以从 `main` 检出仓库，安装 [NSH 0.9.0](https://nsh.dev/versions/v0.9.0/docs/installation/)，在根目录执行 `nsh run App.tsx`。
 
-打开 [OpenSha CI](https://github.com/Hubujiu/OpenSha/actions/workflows/ci.yml)，选择本次清理后通过的构建，在 Artifacts 下载对应产物。每包的 `build.json` 记录准确提交、文件树、武将数量和构建运行链接，以该清单确认版本。
+在大厅中选择「开始选将」或「指定武将」。随机开局由主公先选，主公和反贼各看到 3 个候选，忠臣 4 人，内奸 5 人。已选武将从后续候选中移除。指定武将保留身份分配和洗牌结果。
 
-| 产物 | 用途 |
-| --- | --- |
-| `opensha-five-player-windows` | Windows 便携目录；完整解压后运行 `OpenSha.exe`，保留程序旁的 `nsh` 目录 |
-| `opensha-five-player-web` | Web 静态目录；解压后通过本地静态 HTTP 服务打开 |
-| `opensha-five-player-source` | 与该次构建对应的完整源码 ZIP、许可和构建信息 |
+点击手牌、选择合法目标并确认。响应、转化和支付按当前窗口完成。牌桌提供记录、托管、接管和返回大厅。发牌后自动保存，结束时清除本局。**旧版存档留在原存储位置，需使用对应旧版本继续。** 新版不会用缩小后的名单重放旧局。
 
-Windows 已打包程序无需安装 Node、NSH 或 Lean。Web 可在解压目录运行 `python -m http.server 8080`，然后访问 `http://localhost:8080`；直接双击 HTML 不属于支持的启动方式。
+## 规则范围
 
-Actions 产物需要登录 GitHub 下载，保留 14 天；有仓库权限时可手动重建。这是开发试玩交付，没有新增正式 GitHub Release，内置旧版本号仍沿用项目配置。
+产品使用一份[武将准入表](docs/roster.md)。随机选将、指定选将、AI、图鉴、存档和打包都从同一份已核对名单取数。有争议或缺少完整对照的版本整组暂缓。安装目录保留旧版本的规则、测试和证据，便于还原历史对局。
 
-### 从源码运行
-
-安装项目固定的 **NSH 0.9.0**，在仓库根目录执行：
-
-```powershell
-nsh run App.tsx
-```
-
-进入大厅后，可以随机选将，也可以指定一个精确版本。**五席共用 79 个版本的武将池，基础和扩展武将可以同桌。** 旧存档仍使用各自原有的候选顺序和场景。
-
-选中手牌、选择合法目标并确认；需要转换牌、支付或响应时按当前窗口操作。牌桌提供记录、托管、接管和返回大厅。发牌后保存种子与操作序列，下次启动可继续。新局首次保存成功才会替换旧档，取消选将保留旧档，终局后清除当前对局存档。
-
-## 已确定的 MVP 范围
-
-| 项目 | 当前采用 |
-| --- | --- |
-| 模式 | 五人身份局：1 主公、1 忠臣、2 反贼、1 内奸 |
-| 玩家 | 1 真人＋4 本机 AI，支持托管和接管 |
-| 武将 | 已完成并接入的 79 个精确版本，继续共用一个产品入口 |
-| 卡牌与规则 | 162 张实体牌；六阶段、逐目标结算、救援、判定、反制、连环、装备和身份奖惩 |
-| UI | 当前主线水墨启动页、宴席大厅和第五稿纸牌牌桌，作为唯一产品基线 |
-| 连续游玩 | 本机存档、冷启动恢复、终局结算和再开一局 |
-| 交付 | 同一源码树生成 Windows 便携目录、Web 静态目录和源码包 |
-
-79 是精确版本数量，不是独立历史人物数。额外历史武将模型按完成情况逐批接入，不能仅把文件放进名单就视为完成。联网匹配、远程对战和其他模式没有作为当前产品入口开放。
-
-## 美术与声音的实际状态
-
-当前对局保留已有基础人物资源和纸牌组件。图鉴另可查看 **21 张 Studio 重绘评审稿＋4 张 B01 原创候审稿**，它们保留精确版别、来源与原审核状态，尚未整体替换对局立绘。人物后续制作继续采用仓库现行的孙尚香疾跑定稿规范。
-
-普通音效、装备报牌和既有配乐已接入。4 个扩展版本的 **34 条原创试音**仍待听审，未作为已批准武将语音启用。素材记录见 [ASSETS.md](ASSETS.md)；缺失原图的选稿记录不能当作已交付图片。
+行为参照 [Noname 固定版本](https://github.com/libnoname/noname/tree/15c898ce02fef4fe9c0da7aba7b2e6dd3b255b29/apps/core) 的普通本地五人身份局。验证工具比对角色与技能、牌面及张数、判定、选将和结算。覆盖范围及限制见[对照说明](docs/mvp-status.md)。游戏独立运行，无需连接外部规则服务。
 
 ## 开发与验证
 
-统一原子能力、技能 DSL 和形式化对应的实现范围见 [P0–P8 状态](docs/unified/README.md)。
-其中明确区分已运行的能力、旧原生技能迁移缺口、有限模型/差分证据与全量材料库状态。
+以 `main` 为唯一长期分支。改动在短期分支上提交，经 PR 和 **OpenSha CI** 后合入并移除分支。安装 Node.js 24、NSH 0.9.0 和 Lean 4.19.0 后，按[环境说明](docs/ci.md)准备依赖。
 
-开发验证使用 Node.js 24、NSH 0.9.0 和 Lean 4.19.0，安装说明见 [docs/ci.md](docs/ci.md)。
-
-```powershell
+```sh
+node tools/roster/index.mjs --check
+node tools/skill-materials/installed.mjs --require-aligned
+node --test tools/roster/release.test.mjs tools/roster/play.test.mjs
 node tools/ci.mjs code proof art
-nsh test App.test.tsx --target web
-nsh test App.test.tsx --target windows
 ```
 
-CI 检查类型、规则回归、本地技能覆盖、声音、Lean、素材与分支历史，再执行 Windows/Web 基础局及指定扩展武将的实际流程，并生成试玩包。合并通过必需的 `OpenSha CI`，不绕过检查。
-
-修改规则时保持 [Lean 源码](formal/)与[生成规则](engine/generated.ts)一致；需要再生成时运行 `node tools/verify.mjs --generate`，检查差异后验证。UI 和 AI 使用[座位视图](engine/view.ts)，完整状态用于引擎与独立回放检查。
-
-| 目录 | 用途 |
-| --- | --- |
-| [App.tsx](App.tsx)、[ui](ui/) | 产品入口、选将、牌桌、选择窗口与存档控制 |
-| [standard](standard/)、[engine](engine/) | 武将目录、卡牌与身份规则、AI、命令校验和状态推进 |
-| [formal](formal/) | 规则规范、证明、生成器及独立回放检查器 |
-| [tests](tests/) | 规则、公开视图、保存恢复与武将回归 |
-| [docs/consolidation](docs/consolidation/) | 历史提交索引、恢复位置和当前决策 |
+- [界面](ui/)和 [AI](engine/bot.ts)使用座位视图，由引擎生成合法动作。主界面仅开放本地五人身份局。
+- [场景工厂](standard/five-seat-table.ts)复用同一套开局与事务提交逻辑。产品和历史回归分别注入已审核目录与历史安装目录。
+- [Lean](formal/)验证状态、选择与命令，独立重建开局。规则导出用 `node tools/verify.mjs --generate`。详见[维护说明](HANDOFF.md)与[引擎验证记录](docs/unified/README.md)。
 
 ## 许可
 
-项目代码、构建脚本和 Lean 源码继续采用 [GPL-3.0-only](LICENSE)。此前以 MIT 发布的材料保留 [MIT 许可](LICENSES/MIT.txt)。原创美术和音效的许可见 [CC BY 4.0](LICENSES/CC-BY-4.0.txt)与 [ASSETS.md](ASSETS.md)，第三方素材按各自记录处理。删除一个研发方向不改变项目现行许可和素材署名。
+项目代码、构建脚本和 Lean 源码采用 [GPL-3.0-only](LICENSE)。此前以 MIT 发布的材料保留 [MIT 许可](LICENSES/MIT.txt)。原创美术和音效许可见 [CC BY 4.0](LICENSES/CC-BY-4.0.txt) 与 [ASSETS.md](ASSETS.md)，第三方素材按各自记录处理。

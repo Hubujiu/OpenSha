@@ -1,6 +1,8 @@
 # P8 · 自动编译和隔离准入
 
-产品目录固定为 79 个版本、133 个初始技能和 139 个程序。工具能重建这一目录，也能将复核过的其他版本编入单独的五人应用。主目录和在玩的存档都保持原样。新应用仍是第 0 席由玩家操作，另四席由本机 AI 操作。
+历史安装目录含 79 个版本、133 个初始技能和 139 个程序。工具能重建这一目录，也能将复核过的其他版本编入单独的五人应用。主目录和在玩的存档都保持原样。新应用仍是第 0 席由玩家操作，另四席由本机 AI 操作。
+
+隔离工作区验证编译和运行能力。玩家入口继续以[准入表](../roster.md)为准，新增版本只通过历史回归入口测试。即使指定 `--admit`，输出的可运行应用也只公开完整核对过的版本。
 
 ## 用法
 
@@ -14,7 +16,7 @@
 | 用全部已安装版本试编，不增加版本 | `node tools/identity-intake/index.mjs --trial --installed` |
 | 只加入一个新版本，导出证据 | `node tools/identity-intake/index.mjs --trial --version msgs-467-classic --output .nsh/trial-467` |
 | 从原仓库复验证据包 | `node tools/identity-intake/index.mjs --verify-trial .nsh/trial-467` |
-| 构建并验收包含四个新版本的应用源码 | `node tools/identity-intake/index.mjs --admit --output .nsh/approved-83` |
+| 试编四个新增版本，验证其不进入已审核的玩家入口 | `node tools/identity-intake/index.mjs --admit --output .nsh/approved-83` |
 | 从原仓库重新构建并逐文件复验导出物 | `node tools/identity-intake/index.mjs --verify .nsh/approved-83` |
 
 `--check`、`--trial`、`--admit` 默认选择[筛选报告](identity-screen.md)的 `batch`，当前共 42 个完整复核组。`--installed` 只选择其中 38 个可重编的已安装复核组，整份 79 版目录仍会重编。也可以重复传入 `--version` 指定精确版本键，或重复传入 `--input` 指定由[材料编译器](../../tools/skill-materials/programs.mjs)输出的完整记录。三种选法互斥。相同集合总是按计划顺序编入，交换命令行参数不会改变洗牌次序。
@@ -48,7 +50,7 @@ node tools/identity-intake/index.mjs --trial --subsets --part 2/2
 4. [真实对局](../../tools/identity-intake/play.mjs)通过选将、合法动作、提交、恢复和结束结算产生轨迹。每个新增技能还必须有[一次实效见证](../../tools/identity-intake/witnesses.mjs)。仅有标题、按钮、技能公告或零张摸牌不足以通过。每条见证绑定对局、程序、席位、命令和物理牌移动或体力变化。
 5. Lean 重放全部完整对局并检查篡改的命令。独立[准入检查器](../../tools/identity-intake/admission.mjs)从原始复核记录、程序图和轨迹重新构造输入。实际回放行、步数、座位和命令与声明逐条比对。候选目录的能力集合必须与复核操作导出的原子权限严格相等。
    从每行原始轨迹提取初始身份、座次、五个选将命令和第一次发牌的牌序。核对发牌前的牌堆、选完后的版本以及整局不变的席位身份。Lean 从实际种子和有序候选键重算各席位的候选、身份、选将顺序和 162 张实体牌的位置。即使这一局没有贡献新增技能的见证，仍须通过同样的检查。旧版身份键按原规则名投影，新增版本使用全限定键。
-6. [开局对照](../../tools/verify-identity-pool.mjs)和[产品检查](../../tools/identity-intake/product.mjs)验证旧局的角色、选将存档和牌序，核对每一个新版本都能由玩家指定。技能说明、公告、选项和组合标题用中文名称，回放保留原始限定键。`--admit` 还运行 NSH 类型检查、真实应用打包和两种屏宽的选将恢复测试。
+6. [开局对照](../../tools/verify-identity-pool.mjs)和[入口检查](../../tools/identity-intake/product.mjs)核对历史布局、存档和牌序。在回归入口逐一选用试编版本，同时断言玩家入口不含试编增量。应用构建测试逐项点击已审核的版本。
 7. [导出器](../../tools/identity-intake/bundle.mjs)在相邻的临时目录写入整份源码和证据，逐文件回读成功才改名交付。`--verify` 只从待验包读取版本选择和文件字节。编译、验收和清单都在可信仓库内重新生成，不执行待验包的任何代码。文件改动、增删、符号链接和自行重算清单均无法通过复验。
 
 ## 如何检查一条记录

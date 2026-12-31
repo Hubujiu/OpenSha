@@ -1,6 +1,6 @@
 # Unified hero catalog and migration status
 
-The 79 existing playable versions now have one immutable content catalog in
+The 79 historically installed versions now have one immutable content catalog in
 `content/hero-catalog.ts`. It owns the complete general profiles, 133 initial
 skill bindings, pinned profile revisions where the prior implementation had a
 revision, legacy scenario identifiers, required rule packs, and current
@@ -9,10 +9,11 @@ generic algorithm and independently checks the profiles against the generated
 Lean roster. The canonical catalog intentionally preserves every existing
 runtime skill key and profile field.
 
-`unifiedIdentity()` in `standard/unified-identity.ts` builds every new five-seat
-product game from the same 79-version pool. An ordered subset of at least five
-versions can be saved and restored by its canonical ID. The prior `heroIdentity`
-and `heroPoolIdentity` factories remain available for historical layouts.
+The [review table](../roster.md) supplies the only playable subset.
+`unifiedIdentity()` builds new five-seat games using those exact versions.
+An explicit order must be a permutation of the full reviewed list.
+`installedIdentity()`, `heroIdentity()` and `heroPoolIdentity()` retain the
+older layouts for historical verification.
 All constructors, including the original stock and pilot adapters, delegate
 to the [shared builder and exact decoder](identity-layouts.md). The host
 reconstructs a private immutable layout for an equivalent external copy.
