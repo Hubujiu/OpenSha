@@ -1,39 +1,9 @@
+import {actionProgram} from "./atomic/actions.ts";
 import type { Action } from "./model.ts";
 import type { Perspective } from "./view.ts";
 import { isBlack } from "./cards.ts";
 import { def } from "./zones.ts";
-import { has } from "./abilities/loadout.ts";
-
-// Estimate allegiance only from the viewer's role, public deaths and
-// previously observed attacks against the lord.
-function threat(v: Perspective, seat: number): number {
-  const me = v.players[v.viewer], t = v.players[seat];
-  if (seat === v.viewer) return -10;
-  if(v.contest) {
-    if(t.team>=0) return me.team===t.team ? -5 : v.contest.leaders.includes(seat) ? 5 : 2;
-    const info=v.contest.intel[seat];
-    // A scout can be deceived. A hostile act or a prolonged standoff is
-    // stronger evidence than the original guess. Only public events count.
-    const hostile=v.events.some(e=>e.type==="damage" && e.source===seat &&
-      (e.actor===v.viewer || v.players[e.actor].team===me.team));
-    if(hostile) return 4;
-    if(v.turn.round>12 && !v.players.some(p=>p.life==="alive" && p.team>=0 && p.team!==me.team)) return 1;
-    if(info==="同伴") return -4;
-    if(info==="敌方" || info==="反贼") return 4;
-    if(v.contest.key==="triad") return v.contest.home[seat]===me.team ? -1 : 1;
-    return 1;
-  }
-  if (!me.role) return me.team === t.team ? -5 : 1;
-  if (seat === v.first) {
-    if (me.role === "反贼") return 5;
-    if (me.role === "内奸" && v.players.filter(p => p.life === "alive").length === 2) return 5;
-    return -5;
-  }
-  const attacked = v.events.some(e => e.type === "damage" && e.source === seat && e.actor === v.first);
-  if (me.role === "反贼") return attacked ? -2 : 1;
-  if (me.role === "内奸") return 2;
-  return attacked ? 4 : 1;
-}
+import {activationScore,risksDefeat,threat} from "./bot-policy.ts";
 
 // Deterministic priorities over visible information only. The engine never
 // changes its list of legal targets to enforce the bot's preferences.
@@ -62,60 +32,29 @@ function chooseEquipment(v:Perspective,slot:keyof Perspective["players"][number]
 function score(v: Perspective, a: Action): number {
   if (a.type === "pass" || a.type === "end") return 0;
   const self = v.players[v.viewer];
-  if (a.type === "choose") {
-    if (v.prompt?.kind !== "pick") return 0;
-    const o = v.prompt.options[a.index];
-    const priority = o.priority ?? 0;
-    // With a zero hand limit the replacement would itself be discarded,
-    // opening the very same optional draw again.
-    if(v.turn.seat===v.viewer && v.turn.phase==="discard" && self.limit===0 &&
-        v.prompt.title==="连营")return -priority;
-    if(o.target==null && v.turn.round>=10 && (v.prompt.title==="顺手牵羊" || v.prompt.title==="过河拆桥")){
-      if(["八卦阵","藤甲","仁王盾","白银狮子"].includes(o.label))return priority+4;
-      if(o.label==="木牛流马")return priority+2;
-    }
-    if (o.target == null) return priority;
-    const skill = v.prompt.title.split(" · ")[0];
-    if (skill === "青囊" || skill === "结姻") return priority - threat(v,o.target);
-    if (["反间","银月枪","流离"].includes(skill)) return priority + threat(v,o.target);
-    return priority;
-  }
+  if (a.type === "choose") return v.prompt?.kind==="pick" ? v.prompt.options[a.index].priority??0 : 0;
   if (a.type === "activate") {
     if(v.declined?.includes(a.name))return -Infinity;
-    if(a.name==="神愤")return v.players.reduce((n,t)=>n+
-      (t.life!=="alive" || t===self?0:Math.sign(threat(v,t.seat))),0)>0?81:-1;
-    if(a.name==="无前"){
-      if(self.breaches?.length)return -1;
-      const useful=v.actions.some(x=>{
-        if(x.type!=="play" || x.target==null || threat(v,x.target)<=0)return false;
-        const e=def(v,x).effect;
-        return e.kind==="attack" && e.aim==="other" || e.kind==="challenge" && (self.rage??0)>2;
-      });
-      return useful?65:-1;
-    }
-    if(a.name==="强袭" || a.name==="奇谋")return self.hp>1?12:-1;
-    if(a.name==="反间" && !v.players.some(p=>p.life==="alive" && threat(v,p.seat)>0)) return -1;
-    if(a.name==="行军") return 95;
-    if(a.name==="强易") return 83;
-    if(a.name==="蓄锐") return v.actions.some(x=>x.type==="play" && def(v,x).effect.kind==="attack")?85:-1;
-    if(a.name==="协力") return v.hand.length>self.hp ? 4 : -1;
-    if (a.name === "激将" && v.prompt?.kind === "play") return -1;
-    if (a.name === "苦肉") return self.hp > 2 && v.hand.length <= 1 ? 8 : -1;
-    if (a.name === "青囊" || a.name === "结姻") {
-      const ally = v.players.some(p => p.life === "alive" && p.hp < p.maxHp &&
-        (a.name === "青囊" || (p.seat !== self.seat && p.general?.gender === "男")) && threat(v,p.seat) < 0);
-      return ally ? 18 : -1;
-    }
-    if (a.name === "木牛流马" && (v.storage.length>=4 || v.hand.length <= self.hp && v.storage.length >= 2)) return -1;
-    return a.name === "仁德" ? -1 : 18;
+    const special=activationScore(v,a.name);
+    if(special!==undefined)return special;
+    const action=actionProgram(a.name);
+    if(!action)return 18;
+    const {ai,targets}=action;
+    if(ai.need==="surplusHp" && (self.hp<=2 || v.hand.length>1))return -1;
+    if(ai.need==="hostile" && !v.players.some(p=>p.life==="alive"&&threat(v,p.seat)>0))return -1;
+    if(ai.need==="ally" && !v.players.some(p=>p.life==="alive"&&p.hp<p.maxHp&&
+      (!targets.other||p.seat!==self.seat) && (targets.gender==="any"||p.general?.gender===targets.gender)&&
+      threat(v,p.seat)<0))return -1;
+    if(ai.need==="storage" && (v.storage.length>=4 || v.hand.length<=self.hp && v.storage.length>=2))return -1;
+    return ai.score;
   }
   if(a.type==="recast")return recycled(v,a.card)?-1:35;
-  const e = def(v, a).effect;
+  const card=def(v,a),e=card.effect;
   if (a.type === "discard") {
     const copies = v.hand.filter(i => v.scenario.cards[i].effect.kind === e.kind).length;
     return copies - (e.kind === "recover" ? 5 : e.kind === "evade" ? 3 : e.kind==="wine" && v.turn.round>=10?2:0);
   }
-  if(self.hp<=1 && self.rage===0 && has(self,"无谋") && def(v,a).family==="锦囊")return -1;
+  if(risksDefeat(v,card.family))return -1;
   if (a.type === "respond") {
     const q = v.prompt;
     if (q?.kind === "assist" && threat(v, q.request.actor) >= 0) return -1;

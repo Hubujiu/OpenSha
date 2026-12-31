@@ -1,3 +1,4 @@
+import {checkCollectionChoices} from "./choice-controls.mjs";
 import assert from "node:assert/strict";
 import {spawnSync} from "node:child_process";
 import {createHash} from "node:crypto";
@@ -5,7 +6,7 @@ import {mkdirSync,writeFileSync} from "node:fs";
 import {newMatch,submit,restore,encode,trySubmit,checkState,perspective} from "../engine/index.ts";
 import {project,command,certify} from "../engine/kernel.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
-import {chunHero,chunSkill,chunRange} from "../engine/abilities/h4b-chun-binding.ts";
+import {chunHero,chunSkill,chunRange} from "../tests/collection-reference.ts";
 import {chunDecision} from "../tests/h4b-chun-policy.ts";
 import {publicVoiceEvents,heroVoiceQueue} from "../ui/hero-voice.ts";
 import {distance} from "../engine/rules.ts";
@@ -14,6 +15,7 @@ mkdirSync(dir,{recursive:true});
 const runner="formal/.lake/build/bin/rules"+(process.platform==="win32"?".exe":"");
 const mode=pilotIdentity(5,chunHero.versionKey),stats=[],runs=[];
 const sha=s=>createHash("sha256").update(s).digest("hex");
+const exits=s=>s.people.find(p=>p.general===chunHero.versionKey)?.equipmentExits??0;
 const kinds=["both","slash","range","none","disabled"];
 for(const kind of kinds){
  let found=false;
@@ -31,7 +33,7 @@ for(const kind of kinds){
     assert.ok(!perspective(other,q.actor).actions.some(x=>JSON.stringify(x)===JSON.stringify(a)));
     remote++;
    }
-   const isPay=before.pilot.tag==="chunPay",isSlash=before.pilot.tag==="chunSlash";
+   const isPay=before.pilot.collection?.stage==="pay",isSlash=before.pilot.collection?.stage==="target";
    if(isPay||isSlash){
     assert.deepEqual(restore(mode,encode(m)).state,g);
     assert.equal(perspective(g,(q.actor+1)%g.players.length).actions.length,0);
@@ -39,11 +41,11 @@ for(const kind of kinds){
    }
    if(activating){
     assert.ok(own&&g.turn.phase==="play");
-    costs.push(3-before.pilot.chunLost);
+    costs.push(3-exits(before));
    }
    m=submit(m,a);checkState(m.state);
    const after=project(m.state);
-   losses+=Math.max(0,after.pilot.chunLost-before.pilot.chunLost);
+   losses+=Math.max(0,exits(after)-exits(before));
    trace.moves.push({action:command(a),next:after});
    if(isPay||isSlash||activating){
     assert.equal(trySubmit(m,a).accepted,false);
@@ -80,13 +82,13 @@ for(const kind of kinds){
 }
 assert.ok(stats.some(s=>s.used));assert.ok(stats.some(s=>s.declined));assert.ok(stats.some(s=>s.remote));
 assert.deepEqual([...new Set(stats.flatMap(s=>s.costs))].sort(),[0,1,2,3]);
-const trace=runs[0],pay=trace.moves.findIndex(m=>m.next.pilot.tag==="chunPay"),slash=trace.moves.findIndex(m=>m.next.pilot.tag==="chunSlash");
+const trace=runs[0],pay=trace.moves.findIndex(m=>m.next.pilot.collection?.stage==="pay"),slash=trace.moves.findIndex(m=>m.next.pilot.collection?.stage==="target");
 for(const [name,i,mutate] of [
- ["forged-loss",pay,m=>m.next.pilot.chunLost=1],
- ["forged-payment",pay+1,m=>m.next.pilot.chunPicked=[]],
+ ["forged-loss",pay,m=>m.next.people[m.next.owner].equipmentExits=1],
+ ["forged-payment",pay+1,m=>m.next.pilot.collection.selected=[]],
  ["forged-range",pay,m=>m.next.flags.push(chunRange)],
- ["omitted-slash",slash,m=>{m.next.pilot.tag="";m.next.pilot.chunTargets=[]}],
- ["forged-target",slash,m=>{m.next.pilot.chunTargets[0]=m.next.owner}],
+ ["omitted-slash",slash,m=>{delete m.next.pilot.collection}],
+ ["forged-target",slash,m=>{m.next.pilot.collection.choices[0]=m.next.owner}],
 ]){
  assert.ok(i>=0);
  const t=structuredClone(trace);mutate(t.moves[i]);
@@ -97,3 +99,4 @@ for(const [name,i,mutate] of [
  console.log(name,r.stderr.trim());
 }
 writeFileSync(dir+"/summary.json",JSON.stringify(stats,null,2)+"\n");
+assert.deepEqual(checkCollectionChoices(runs,dir,["pay","target"]),{windows:{pay:32,target:20},count:242});

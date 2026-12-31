@@ -1,10 +1,11 @@
+import {accountOwner} from "./training.ts";
 import type { Game,Player } from "../model.ts";
 import { hand,stored,table } from "../movement.ts";
 import { has } from "./loadout.ts";
 
 // Export only the kind of open payment and (for an ordinary trick)
 // the card already on the table. Never export hand choices.
-export function rageBook(g:Game,p=g.players.find(t=>t.general?.name==="吕布·神")) {
+export function rageBook(g:Game,p=g.players.find(t=>accountOwner(g,t,"fury"))) {
   if(!p)return null;
   const e=g.prompt?.kind==="pick"?g.prompt.options[0].steps[0]:null;
   const offer=e?.kind==="rage" && e.actor===p.seat?e:null;

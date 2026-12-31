@@ -1,8 +1,8 @@
+import {yieldBetweenActions} from "./yield.ts";
 import {test,expect} from "nsh/test";
 import {encode,legalActions,perspective,submit,trySubmit} from "../engine/index.ts";
 import {authorize,command,project} from "../engine/kernel.ts";
-import {rongAt,rongDecision} from "./rong-pilot.ts";
-import {rongKey} from "../engine/abilities/rong-binding.ts";
+import {rongKey,rongAt,rongDecision} from "./rong-pilot.ts";
 import {load} from "../ui/session.ts";
 import {publicVoiceEvents} from "../ui/hero-voice.ts";
 
@@ -44,14 +44,15 @@ test("[sk-13244] 怃戎 · blind exchange, tribute, and one skipped draw survive
   expect(tribute.players[1].hand.length).toBe(2);
   expect(tribute.players[0].hand.length).toBe(8);
   let saved=load(encode(rongAt(0,43,3)));
-  expect(saved.state.rongSkips).toEqual([0]);
+  expect(saved.state.drawClaims).toEqual([0]);
   while(saved.state.revision<48)saved=submit(saved,rongDecision(saved.state,3));
-  expect(saved.state.rongSkips).toEqual([]);
+  expect(saved.state.drawClaims).toEqual([]);
   expect(saved.state.events.some(e=>e.type==="skip" && e.actor===0 && e.phase==="draw")).toBe(true);
 });
 
-test("[sk-13241] 矢志 · forced use and duel response preserve the physical dodge",()=>{
+test("[sk-13241] 矢志 · forced use and duel response preserve the physical dodge",async()=>{
   for(const [seed,n,orders] of [[2,99,1],[40,137,0]]){
+    await yieldBetweenActions();
     const m=rongAt(seed,n,orders),g=m.state,a=rongDecision(g,orders);
     if(a.type!=="play" && a.type!=="respond")throw Error("Missing Shizhi action");
     expect(g.players[a.actor].hp).toBe(1);

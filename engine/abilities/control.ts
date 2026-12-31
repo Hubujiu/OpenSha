@@ -1,11 +1,16 @@
+import { enqueueEffects } from "../atomic/stack.ts";
+import {blindHand} from "../atomic/sampling.ts";
+import {enterProcessing} from "../atomic/materials.ts";
+import {atom} from "../atomic/commands.ts";
 /** Abilities which move existing cards between players. Only legal menu
  * choices cross the decision boundary. Random hand losses are sampled
  * after commitment, so a preview cannot reveal even the card family. */
 import type { Seat } from "../cards.ts";
 import type { Effect, Game, Option, Phase, Player, Use } from "../model.ts";
 import { threatens, canDuel, has, publicName, responses } from "../rules.ts";
-import { receive, table, trash, move } from "../movement.ts";
-import { def, detach, emit, equip, pick, randomIndex, remove } from "../zones.ts";
+import {recoverDiscard} from "../atomic/apply.ts";
+import {installEquipment} from "../atomic/board.ts";
+import { def, emit, pick } from "../zones.ts";
 import { zoneOptions } from "../use.ts";
 import { drawN, each, flag, label, offer, omit, others, owned, show, targetOption } from "./jobs.ts";
 import { pay } from "./payment.ts";
@@ -36,21 +41,21 @@ export function controls(g:Game,p:Player,out:string[]){
 export function afterDiscard(g:Game,p:Player) {
   if(!g.turn.scraps?.length)return;
   each(g,"固政",q=>{
-    if(q!==p)g.stack.push({kind:"control",actor:q.seat,name:"固政",target:p.seat});
+    if(q!==p)enqueueEffects(g,{kind:"control",actor:q.seat,name:"固政",target:p.seat});
   });
 }
 
 export function controlPhase(g:Game,p:Player,phase:Phase) {
-  if(phase==="end" && has(p,"进趋"))g.stack.push({kind:"control",name:"进趋",actor:p.seat});
+  if(phase==="end" && has(p,"进趋"))enqueueEffects(g,{kind:"control",name:"进趋",actor:p.seat});
 }
 
 export function uponSelection(g:Game,p:Player,u:Use,chosen:readonly Seat[]) {
   if(!chosen.length || p.seat!==g.turn.seat || !has(p,"奇制") || def(g,u).family==="装备")return;
-  g.stack.push({kind:"control",actor:p.seat,name:"奇制",excluded:chosen.slice()});
+  enqueueEffects(g,{kind:"control",actor:p.seat,name:"奇制",excluded:chosen.slice()});
 }
 export function uponAttack(g:Game,p:Player,u:Use,t:Player) {
   if(!has(p,"鞬出") || u.disarmed || p.life!=="alive" || !owned(t).length)return false;
-  g.stack.push({kind:"control",actor:p.seat,name:"鞬出",target:t.seat,use:{...u,disarmed:true}});
+  enqueueEffects(g,{kind:"control",actor:p.seat,name:"鞬出",target:t.seat,use:{...u,disarmed:true}});
   return true;
 }
 
@@ -87,10 +92,9 @@ export function control(g:Game,e:Control) {
     case "置装":{
       const t=g.players[e.target], c=g.scenario.cards[e.card];
       if(t===p || !p.hand.includes(e.card) || c.effect.kind!=="equipment" || t.life!=="alive" || !canPlace(g,e.card,t))break;
-      g.stack.push(drawN(actor,1));
-      move(g,e.card,detach(g,p,e.card),table);
-      g.resolving.push(e.card);
-      equip(g,t,c.effect.slot,e.card);
+      enqueueEffects(g,drawN(actor,1));
+      enterProcessing(g,actor,"commitHand",e.card);
+      installEquipment(g,t.seat,e.card,c.effect.slot,"grant");
       emit(g,{type:"reveal",actor:t.seat,card:e.card});
       break;
     }
@@ -108,10 +112,8 @@ export function control(g:Game,e:Control) {
       const t=g.players[e.target], scraps=g.turn.scraps??[];
       if(t.life!=="alive" || !scraps.includes(e.card) || !g.discardPile.includes(e.card))break;
       g.turn.scraps=[];
-      for(const id of [e.card,...scraps.filter(c=>c!==e.card)])if(g.discardPile.includes(id)){
-        remove(g.discardPile,id);
-        receive(g,id===e.card?t:p,id,trash);
-      }
+      for(const id of [e.card,...scraps.filter(c=>c!==e.card)])
+        recoverDiscard(g,id===e.card?t.seat:p.seat,id);
       break;
     }
     case "挑衅":{
@@ -134,7 +136,7 @@ export function control(g:Game,e:Control) {
       }
       const loss:Control={kind:"control",actor:target,name:"撤牌",target:actor};
       if(opts.length)pick(g,actor,"挑衅 · 出杀",[...opts,{label:"拒绝",steps:[loss]}]);
-      else g.stack.push(loss);
+      else enqueueEffects(g,loss);
       break;
     }
     case "撤牌":{
@@ -146,7 +148,7 @@ export function control(g:Game,e:Control) {
       p.hand.length<g.turn.flags.filter(x=>x==="奇制").length?1:-1);break;
     case "收束":{
       const need=p.hand.length-g.turn.flags.filter(x=>x==="奇制").length;
-      if(need>0)g.stack.push(pay(actor,"进趋",need,[],false));
+      if(need>0)enqueueEffects(g,pay(actor,"进趋",need,[],false));
       break;
     }
     case "奇制":{
@@ -160,14 +162,17 @@ export function control(g:Game,e:Control) {
       break;
     }
     case "弃置":{
-      const t=g.players[e.target], id=e.card??t.hand[randomIndex(g,t.hand.length)];
+      const t=g.players[e.target];
+      if(actor===e.target?e.card===null:e.card!==null&&!Object.values(t.equipment).includes(e.card))
+        throw Error("Invalid discard visibility");
+      const id=e.card??blindHand(g,e.target);
       if(!owned(t).includes(id))throw Error("Missing card for committed discard");
       if(e.use){
         const weapon=g.scenario.cards[id].family==="装备";
-        g.stack.push({kind:"target",use:weapon?{...e.use,unanswerable:true}:e.use});
-        if(!weapon)for(const card of e.use.materials??[e.use.card])g.stack.push({kind:"gain",actor:t.seat,card});
-      }else g.stack.push(drawN(t.seat,1));
-      g.stack.push({kind:"discard",actor:t.seat,card:id});
+        enqueueEffects(g,{kind:"target",use:weapon?{...e.use,unanswerable:true}:e.use});
+        if(!weapon)for(const card of e.use.materials??[e.use.card])enqueueEffects(g,atom.claim(t.seat,card));
+      }else enqueueEffects(g,drawN(t.seat,1));
+      enqueueEffects(g,atom.discard(t.seat,id));
       break;
     }
     default:e satisfies never;

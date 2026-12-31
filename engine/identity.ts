@@ -1,6 +1,11 @@
-import {jieDaiOpening} from "./abilities/h2-jie-dai.ts";
+import {openingDebit} from "./abilities/training.ts";
+import { enqueueEffects, retainEffects } from "./atomic/stack.ts";
+import {hostStatus} from "./atomic/status-boundaries.ts";
+import {applyDraw,debitOwned} from "./atomic/apply.ts";
+import {atom} from "./atomic/commands.ts";
+import {distanceCue} from "./atomic/intercepts.ts";
 import {openingVoices,deathVoices,resultVoices} from "./voice-origin.ts";
-import {dzDeath} from "./abilities/du-zhong.ts";
+import {returnOnDeath} from "./atomic/reserves.ts";
 import { returnSkill } from "./abilities/seizure.ts";
 import { creditDeath } from "./abilities/endurance.ts";
 import { releaseCamp } from "./abilities/camp.ts";
@@ -16,14 +21,15 @@ import { openContest,chooseContest } from "./contest/opening.ts";
 import { contestDeath } from "./contest/verdict.ts";
 import { unwind } from "./triggers.ts";
 import type { Seat } from "./cards.ts";
-import { table, discard } from "./movement.ts";
+import {finishProcessing} from "./atomic/materials.ts";
 import { tick } from "./schedule.ts";
 import { initialHp, lifeCode, results, roleCode } from "./codes.ts";
 import { rule } from "./vm.ts";
 import { updateVitals } from "./health.ts";
 import type { Game, Player, Result } from "./model.ts";
 import { seatOrder } from "./rules.ts";
-import { clearZones, detach, draw, emit, shuffle, trace } from "./zones.ts";
+import {hostCards} from "./atomic/card-boundaries.ts";
+import {emit,shuffle,trace} from "./zones.ts";
 
 export function prepareDraft(g: Game) {
   if(g.scenario.contest) return openContest(g);
@@ -57,16 +63,16 @@ export function chooseGeneral(g: Game, actor: Seat, index: number) {
 }
 
 function deal(g: Game) {
-  shuffle(g, g.drawPile);
-  g.initialOrder = [...g.drawPile];
+  hostCards(g,"deal");
   for (const seat of seatOrder(g, g.first)) {
     const p = g.players[seat];
     if (p.general && g.scenario.identity) p.maxHp = p.hp = initialHp(p.general.hp,p.role!,g.players.length);
-    if(g.scenario.training && p.general?.name==="甘宁·神")updateVitals(g,p,"loseHp",3);
-    draw(g, p, g.scenario.initialHand);
+    const debit=openingDebit(g,p);
+    if(debit)updateVitals(g,p,"loseHp",debit);
+    applyDraw(g,atom.draw(p.seat,g.scenario.initialHand));
   }
-  jieDaiOpening(g);
-  g.stack.push({ kind: "start", seat: g.first });
+  for(const p of g.players)distanceCue(g,p.seat,"opening");
+  enqueueEffects(g,{ kind: "start", seat: g.first });
   if(g.scenario.training){
     openingWrits(g);
     openingStars(g);
@@ -85,9 +91,7 @@ export function finish(g: Game, result: Result, winners: Seat[]) {
   unwind(g);
   g.extraTurns = [];
   if(g.scenario.training)for(const p of g.players){delete p.finalBlow;delete p.pressure}
-  for (const id of g.resolving) discard(g,id,table);
-  g.resolving = [];
-  g.market = [];
+  finishProcessing(g,"terminal");
   const voiceOrigins=resultVoices(g,result,winners);
   emit(g, { type: "result", winner: result,...(voiceOrigins.length?{voiceOrigins}:{}) });
 }
@@ -104,7 +108,7 @@ export function identityOutcome(g: Game) {
 }
 
 export function fall(g: Game, p: Player, source: Seat | null) {
-  g.stack = g.stack.filter(e=>e.kind !== "rescue" || e.target !== p.seat);
+  retainEffects(g,e=>e.kind !== "rescue" || e.target !== p.seat);
   if(g.scenario.training && chooseFate(g,p,source))return;
   if(g.fate?.stage==="doomed" && g.fate.target===p.seat){
     g.fate={...g.fate,stage:"dead"};
@@ -119,11 +123,10 @@ export function fall(g: Game, p: Player, source: Seat | null) {
   if(g.sky)clearSky(g,p);
   tick(g,"death",p.seat);
   trace(g, { point: "死亡", actor: p.seat, target:source });
-  p.faceDown = p.linked = false;
-  p.shield = 0;
+  hostStatus(g,p.seat,"death");
   const voiceOrigins=deathVoices(g,p);
   emit(g, { type: "death", actor: p.seat,...(voiceOrigins.length?{voiceOrigins}:{}) });
-  dzDeath(g,p);
+  returnOnDeath(g,p);
   if(g.contest) contestDeath(g,p,source);
   if (g.scenario.identity) {
     const start = g.transfers.length;
@@ -131,11 +134,11 @@ export function fall(g: Game, p: Player, source: Seat | null) {
     identityOutcome(g);
     const killer = credit === null ? null : g.players[credit];
     const award = rule("reward",results.findIndex(name=>name===g.result),killer ? roleCode[killer.role!] : 4,roleCode[p.role!]);
-    if (killer && award === 1) draw(g,killer,3);
+    if (killer && award === 1) applyDraw(g,atom.draw(killer.seat,3));
     if (killer && award === 2) {
       emit(g, { type: "penalty", actor: killer.seat });
       for (const card of [...killer.hand, ...Object.values(killer.equipment)]) {
-        discard(g,card,detach(g,killer,card));
+        debitOwned(g,killer.seat,card);
       }
     }
     // A decisive death may already have swept the processing zone. Such
@@ -143,5 +146,5 @@ export function fall(g: Game, p: Player, source: Seat | null) {
     g.deaths.push({victim:p.seat,credit,start,stop:g.result === null ? g.transfers.length : start});
   }
   if(g.scenario.training){silence(g,p,source);creditDeath(g,p,source);inherit(g,p)}
-  clearZones(g, p);
+  hostCards(g,"death",p.seat);
 }

@@ -77,6 +77,12 @@ inductive Edit where
   | fix (n : Int)
   deriving Repr, DecidableEq, FromJson, ToJson
 
+/-- An absent scope retains the original per-turn lifetime. The external
+    spelling is the literal string “match”, never a numerical tag. -/
+inductive MarkScope where
+  | «match»
+  deriving Repr, DecidableEq, ToJson
+
 structure Rule where
   id : Nat
   point : String
@@ -86,7 +92,22 @@ structure Rule where
   /-- A replacement has one value for the current event and no effect body. -/
   replace : Option Edit
   body : Program
-  deriving Repr, DecidableEq, FromJson, ToJson
+  /-- The optional JSON field is omitted entirely for every old rule. -/
+  markScope? : Option MarkScope := none
+  deriving Repr, DecidableEq, ToJson
+
+/-- The derived Option decoder treats a missing key and an explicit null
+    identically. Only the former is a legacy rule. -/
+instance : FromJson Rule where
+  fromJson? j := do
+    let scope : Option MarkScope ← match j.getObjVal? "markScope" with
+      | .error _ => pure none
+      | .ok (.str "match") => pure (some .«match»)
+      | .ok _ => throw "Rule.markScope must be the string match"
+    return ⟨← j.getObjValAs? Nat "id", ← j.getObjValAs? String "point",
+      ← j.getObjValAs? Binding "bindTo", ← j.getObjValAs? Priority "order",
+      ← j.getObjValAs? (List Guard) "requireAll", ← j.getObjValAs? (Option Edit) "replace",
+      ← j.getObjValAs? Program "body", scope⟩
 
 abbrev Library := List Rule
 

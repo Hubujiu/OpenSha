@@ -5,7 +5,7 @@ import {createHash} from "node:crypto";
 import {newMatch,submit,restore,encode,checkState} from "../engine/index.ts";
 import {project,command} from "../engine/kernel.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
-import {haoHero,haoDelta} from "../engine/abilities/h4b-hao-binding.ts";
+import {haoHero,haoDelta} from "../tests/h4b-hao-reference.ts";
 import {haoHighDecision,haoDecision} from "../tests/h4b-hao-policy.ts";
 const mode=pilotIdentity(5,haoHero.versionKey),dir=".nsh/verify/hao";
 mkdirSync(dir,{recursive:true});
@@ -16,7 +16,7 @@ for(let seed=0;seed<70;seed++){
    const g=m.state,before=project(g),a=hit.length?haoDecision(g,"zero"):haoHighDecision(g);
    m=submit(m,a);checkState(m.state);const after=project(m.state);
    trace.moves.push({action:command(a),next:after});
-   for(const r of after.pilot.haoReceipts){
+   for(const r of after.pilot.handSettlements){
     if(r.expired)continue;
     const h=after.people.findIndex(p=>p.general===haoHero.versionKey),zone=i=>3+4*i;
     const n=i=>before.people[i].hand.length+after.transfers.slice(0,r.start).reduce((v,x)=>v+Number(x.dst===zone(i))-Number(x.src===zone(i)),0);

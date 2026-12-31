@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "status": "illustrative-subset",
+  "admission": "material-only",
+  "meaning": "Independent mechanism summaries checked against public source pages. These examples are not included in full-corpus acquisition counts.",
+  "examples": [
+    {
+      "general": "曹操", "skill": "奸雄", "versions": ["经典", "国战"],
+      "source": "https://wiki.biligame.com/msgs/奸雄/曹操", "sourceRevision": 30691,
+      "mechanismSummary": "受伤结算后出现可选分支，将该次伤害关联的实体牌转入自己的手牌。",
+      "requirements": ["card.move", "choice.request", "history.query"],
+      "semanticQuestions": ["牌仍可取得时的区域合法性", "同一实体牌不能被重复获取"]
+    },
+    {
+      "general": "界曹操", "skill": "奸雄", "versions": ["经典", "1V1"],
+      "source": "https://wiki.biligame.com/msgs/奸雄/界曹操", "sourceRevision": 30707,
+      "mechanismSummary": "受伤后的可选结算组合了伤害关联牌回收和从牌堆抽取一张牌。",
+      "requirements": ["card.move", "card.draw", "choice.request"],
+      "semanticQuestions": ["回收与抽牌的先后顺序", "没有可回收实体牌时的分支语义"]
+    },
+    {
+      "general": "谋曹操", "skill": "奸雄", "versions": ["经典"],
+      "source": "https://wiki.biligame.com/msgs/奸雄/谋曹操", "sourceRevision": 30531,
+      "mechanismSummary": "开局可建立有界计数标记；后续受伤结算将牌回收、按标记计算抽牌量以及可选减标记组合。",
+      "requirements": ["mark.write", "card.move", "card.draw", "choice.request"],
+      "semanticQuestions": ["计数表达式结果为负时采用哪条规则", "读取计数与减计数的时点", "开局触发和受伤触发分离"]
+    },
+    {
+      "general": "曹操", "skill": "护驾", "versions": ["经典"],
+      "source": "https://wiki.biligame.com/msgs/护驾/曹操", "sourceRevision": 26603,
+      "mechanismSummary": "主公进入闪响应需求后，按顺序询问其他魏角色；首次有效代答满足原响应需求。",
+      "requirements": ["response.delegate", "card.respond", "card.viewAs", "choice.request"],
+      "semanticQuestions": ["代答失败后继续询问", "响应窗口归属与一次性消费", "使用和打出场景的差异"]
+    },
+    {
+      "general": "势颜良", "skill": "狭勇", "versions": ["经典"],
+      "source": "https://wiki.biligame.com/msgs/狭勇", "sourceRevision": 41013,
+      "generalSource": "https://wiki.biligame.com/msgs/势颜良", "generalSourceRevision": 41738,
+      "pack": "兵势篇-正包",
+      "mechanismSummary": "自己的回合中，按目标本回合受伤记录分别调整出牌次数约束与手牌的强制牌名转换。",
+      "requirements": ["history.query", "usage.limit", "rule.modify", "card.viewAs", "card.use", "card.respond"],
+      "semanticQuestions": ["历史记录何时重置", "规则作用于技能拥有者还是其他角色", "转换与其他修正器的优先关系"]
+    }
+  ]
+}

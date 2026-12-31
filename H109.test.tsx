@@ -1,6 +1,6 @@
 import {open,expect,test} from "nsh/test";
 import {enableHeroPilot,pilotVersion} from "./content/hero-pilot.ts";
-import {wuBan} from "./engine/abilities/h109-binding.ts";
+import {wuBan} from "./content/wu-skill-library.ts";
 import {encode} from "./engine/match.ts";
 import {load,SAVE_KEY} from "./ui/session.ts";
 import {at07,decide07} from "./tests/h207.ts";

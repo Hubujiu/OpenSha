@@ -1,0 +1,25 @@
+import type { SkillLibrary } from "../engine/skill-dsl/language.ts";
+
+export const wuSkillLibrary = {
+  version:2,
+  heroes:[{
+    versionKey:"msgs-13406-classic",runtimeName:"msgs-13406-classic",
+    skills:[{
+      key:"msgs-13406-classic/sk-13408",title:"进讨",
+      source:{url:"https://wiki.biligame.com/msgs/index.php?curid=13408&oldid=36700",revision:36700},
+      rules:[
+        {forCards:{
+          cases:[{id:134081,name:"杀"},{id:134082,name:"火杀"},{id:134083,name:"雷杀"}],
+          rule:{point:"@targetInRange",bindTo:{skill:{name:"msgs-13406-classic/sk-13408"}},
+            order:{layer:0,priority:0,later:false},
+            requireAll:[{isActor:{who:"owner"}}],replace:{fix:{n:1}},body:"skip"},
+        }},
+        {id:134084,point:"@cardUsable",bindTo:{skill:{name:"msgs-13406-classic/sk-13408"}},
+          order:{layer:0,priority:0,later:false},requireAll:[{isActor:{who:"owner"}}],
+          replace:{add:{n:1}},body:"skip"},
+      ],
+    }],
+  }],
+} as const satisfies SkillLibrary;
+
+export const wuBan=wuSkillLibrary.heroes[0].versionKey;

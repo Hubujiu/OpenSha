@@ -321,9 +321,9 @@ reject("discard order silently changed",(_,s)=>s.prompt===4 && s.count>1 && hand
   e=>{hand(e.next).reverse();},"transition");
 reject("last discard returns to play",(_,s)=>s.prompt===4 && s.count===1,
   freezeAtNextRevision,"transition");
-reject("decline 克己 then skip",(e,s)=>s.keji && e.action.choice===0,
+reject("decline 克己 then skip",(e,s)=>s.phaseWindow.request.length>0 && e.action.choice===0,
   e=>{e.action.choice=1;},"transition");
-reject("attack then offer 克己",e=>e.next.keji,
+reject("attack then offer 克己",e=>e.next.phaseWindow.request.length>0,
   e=>{e.next.flags.push("usedAttack");},"transition");
 reject("erase slash flag",(e,s)=>charging(e,s) && e.next.turn===s.turn && e.next.flags.includes("usedAttack"),
   e=>{e.next.flags=e.next.flags.filter(name=>name!=="usedAttack");},"transition");
@@ -361,12 +361,9 @@ const {verifyTrials}=await import("./verify-trials.mjs");
 verifyTrials(runner,work);
 const {verifySelections}=await import("./verify-selections.mjs");
 verifySelections(runner,work);
-execFileSync(process.execPath,["tools/verify-hero-pilot.mjs"],{cwd:root,stdio:"inherit"});
-execFileSync(process.execPath,["tools/verify-atlas.mjs"],{cwd:root,stdio:"inherit"});
-execFileSync(process.execPath,["tools/verify-rong.mjs"],{cwd:root,stdio:"inherit"});
-execFileSync(process.execPath,["tools/verify-loyalty.mjs"],{cwd:root,stdio:"inherit"});
-for(const driver of ["windows","guo","h207","h3","h3-third","h109","yizan","sun","deng","gifts","h4","kuai","voice-life","h110-cohort","caoang","zhou-classic","h4b-mou-cao","h4b-ren","h4b-zhen","h4b-chun","h4b-hao","h4b-hao-high","h4b-xia","h4a-pair","h4a-man","h4b-cao-xiu","lou","h4b-han","h4c-sun-liu","h4b-chen","h2-yang","h2-qian","h2-jie-dai","h3-yue","guan"])
-  execFileSync(process.execPath,["tools/verify-"+driver+".mjs"],{cwd:root,stdio:"inherit"});
-
-execFileSync(process.execPath,["--experimental-strip-types","tools/verify-qingjian-closing.mjs"],{cwd:root,stdio:"inherit"});
-execFileSync(process.execPath,["--experimental-strip-types","tools/verify-discard-budget.mjs"],{cwd:root,stdio:"inherit"});
+// The CI entry point runs these same drivers separately with per-driver
+// reports and deadlines, after the kernel assertions above.
+if(!process.argv.includes("--kernel-only")){
+  const {verifyReplays}=await import("./verify-replays.mjs");
+  await verifyReplays();
+}

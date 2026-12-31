@@ -1,3 +1,4 @@
+import {accountOwner,licensed} from "./training.ts";
 import { validSeizure,raidFrame } from "./seizure.ts";
 import { enduranceFrame,validEndurance } from "./endurance-check.ts";
 import { validHits,waitingHits } from "./injury.ts";
@@ -64,16 +65,16 @@ export function certifyTrial(g:Game,t:Game,a:Action){
   const curse=t.deaths[0],judge=oathChange(g,t);
   if(curse) {
     const p=g.players[curse.victim];
-    demand(p && p.life!=="dead" && p.general?.name==="蔡文姬" && !p.silenced &&
+    demand(p && p.life!=="dead" && accountOwner(g,p,"deathSilence") && !p.silenced &&
       t.players[p.seat].life==="dead" && curse.credit!=null && curse.credit!==p.seat &&
       g.players[curse.credit] && g.players[curse.credit].life!=="dead" && !g.players[curse.credit]?.silenced,"skill loss source");
   }
   for(const [i,p] of g.players.entries()) {
     const q=t.players[i];
     demand(p.seat===i && q.seat===i && p.team===q.team && p.general?.name===q.general?.name,"seating");
-    if(p.general?.name==="吕布·神")demand(validRage(g,t,p,q),"rage account");
+    if(accountOwner(g,p,"fury"))demand(validRage(g,t,p,q),"rage account");
     else demand(q.rage==null && !q.breaches,"foreign rage");
-    if(q.general?.name==="刘备·神"){
+    if(accountOwner(g,q,"rotation")){
       demand(q.life==="dead" || !has(q,"结营") || q.linked,"permanent chain");
       const moved=t.rotated===p.seat;
       demand(!!q.yin===(!!p.yin!==moved) && (!moved || t.changes[i].some(d=>
@@ -94,7 +95,7 @@ export function certifyTrial(g:Game,t:Game,a:Action){
     if(p.benefit)demand(q.benefit===p.benefit && p.disabled?.every(k=>q.disabled?.includes(k)),"lost permanent benefit");
     if(q.raided || p.raided){
       const history=q.raided??[];
-      demand(p.general?.name==="王平" && (p.raided??[]).every((target,j)=>target===history[j]) &&
+      demand(accountOwner(g,p,"previousTargets") && (p.raided??[]).every((target,j)=>target===history[j]) &&
         history.every(target=>target!==i && g.players[target]) && new Set(history).size===history.length,"raid history");
     }
     const old=p.spent??[], used=q.spent??[];
@@ -102,7 +103,7 @@ export function certifyTrial(g:Game,t:Game,a:Action){
     demand(!!q.silenced===(!!p.silenced || curse?.credit===i) &&
       (!p.silenced || old.length===used.length),"unexplained skill loss or restoration");
     const captain=g.scenario.training?.captain===i;
-    demand(used.every(k=>p.general?.skills.includes(k) && (k!=="若愚" || captain)),"skill owner");
+    demand(used.every(k=>licensed(g,p,k)),"skill owner");
     const checkpoint=t.thresholds?.[i];
     const claimed=used.slice(old.length).some(k=>k==="凿险" || k==="鸿举");
     demand((checkpoint!=null)===claimed,"threshold receipt");
@@ -124,7 +125,7 @@ export function certifyTrial(g:Game,t:Game,a:Action){
         return {...v,hp:Math.min(0,v.hp),life:2};
       }
       if(d.kind!==6 && d.kind!==7)return trialVitals(v,d,promoted);
-      demand(p.general?.name==="周泰" && !p.silenced && v.hp<=0 && v.cap>0,"waiver holder");
+      demand(accountOwner(g,p,"lastStand") && !p.silenced && v.hp<=0 && v.cap>0,"waiver holder");
       if(d.kind===7){
         demand(curse?.credit===i && v.life===0 && d.amount===0,"reauthorized dying");
         return {...v,life:1};

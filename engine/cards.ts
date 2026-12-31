@@ -1,30 +1,5 @@
-import {guanHero} from "./abilities/guan-binding.ts";
-import {yueHero} from "./abilities/h3-yue-binding.ts";
-import {qianHero} from "./abilities/h2-qian-binding.ts";
-import {jieDaiHero} from "./abilities/h2-jie-dai-binding.ts";
-import {yangHero} from "./abilities/h2-yang-binding.ts";
-import {chenHero} from "./abilities/h4b-chen-binding.ts";
-import {sunLiuHero} from "./abilities/h4c-sun-liu-binding.ts";
-import {hanHero} from "./abilities/h4b-han-binding.ts";
-import {caoXiuHero} from "./abilities/h4b-cao-xiu-binding.ts";
-import {guoH4a} from "./abilities/h4a-guo-binding.ts";
-import {caoH4a} from "./abilities/h4a-cao-binding.ts";
-import {manH4a} from "./abilities/h4a-man-binding.ts";
-import {louHero} from "./abilities/lou-binding.ts";
-import {h4Heroes} from "./abilities/h4-c26.ts";
-import {cohort,maDai,cohortRiding} from "./abilities/h110-cohort-binding.ts";
-import {mouCao} from "./abilities/h4b-mou-cao-binding.ts";
-import {renHero} from "./abilities/h4b-ren.ts";
-import {zhenHero} from "./abilities/h4b-zhen-binding.ts";
-import {chunHero} from "./abilities/h4b-chun-binding.ts";
-import {haoHero} from "./abilities/h4b-hao-binding.ts";
-import {xiaHero} from "./abilities/h4b-xia-binding.ts";
-import {wuBan,jinRules} from "./abilities/h109-binding.ts";
-import {ma,maRule,huang} from "./abilities/h207-binding.ts";
-import {pang,riding} from "./abilities/msgs-2200.ts";
-import { pilotRoster } from "./generated.ts";
-import {third} from "./abilities/h3-third.ts";
-import { definePack,loadPack } from "./ruleset/pack.ts";
+import { checkIdentityRoster } from "./hero-admission.ts";
+import { loadNamedPack,loadPack } from "./ruleset/pack.ts";
 import { planFor } from "./contest/types.ts";
 import type { Contest } from "./contest/types.ts";
 
@@ -106,18 +81,15 @@ export function matches(card: Card, rule: Condition): boolean {
   return rule.not ? !match : match;
 }
 
-export const h3Identity=(key:string|undefined)=>third.some(h=>h.versionKey===key) || key==="msgs-3602-classic" ||
-  key==="msgs-3807-classic" || key==="msgs-3833-classic";
-export const standardPilot=(key:string|undefined)=>key==="msgs-3670-classic" ||
-  key==="msgs-2973-classic" || key==="msgs-12409-classic";
-export const wuPack=()=>definePack(jinRules);
-export const maPack=()=>definePack([maRule]);
-export const cohortMaPack=()=>definePack([cohortRiding]);
-export const pangPack=()=>definePack([{...riding,requireAll:[...riding.requireAll]}]);
 export function checkScenario(s: Scenario) {
+  return prepareScenario(s).book;
+}
+
+export function prepareScenario(input: Scenario) {
+  const s=checkIdentityRoster(input);
   const count = (n: number, min = 0) => Number.isSafeInteger(n) && n >= min;
   if ("triggers" in s) throw new Error("Executable triggers are unsupported. Supply a local JSON rulePack.");
-  const book = loadPack(!!s.identity || !!s.contest,s.rulePack);
+  const book = s.contest ? loadNamedPack(s.rulePack) : loadPack(!!s.identity,s.rulePack);
   if(s.opener!==undefined && (s.contest!=="auction" || !count(s.opener) || s.opener>3))
     throw new Error("Invalid opening bid");
   if(s.training && (s.identity || s.contest || (s.training.captain!==null &&
@@ -128,57 +100,6 @@ export function checkScenario(s: Scenario) {
         s.seats.some((p,i)=>p.team!==plan.teams[i] || p.general) || s.initialHand!==4 ||
         s.cards.length < 4*s.seats.length+plan.firstCards+plan.lastCards-8)
       throw new Error("Invalid contest setup");
-  }
-  for(const h of s.identity?.generals??[]){
-    if(h.versionKey==="msgs-13676-classic" && (s.seats.length!==5 || s.rulePack!==undefined || h.name!=="谋夏侯惇" || !("revision" in h) || h.revision!==39231 || s.id!=="identity-pilot-1-5-"+h.versionKey || s.identity?.generals.some(t=>t.versionKey && t.versionKey!==h.versionKey)))throw Error("Invalid Qingjian-only identity pilot");
-    const pilot=pilotRoster.find(row=>row.name===(h.versionKey??h.name));
-    if(h.versionKey==="msgs-3101-classic" && (s.seats.length!==5 || s.rulePack!==undefined || h.name!=="蒯越蒯良" || !("revision" in h) || h.revision!==35827 || s.id!=="identity-pilot-1-5-"+h.versionKey))throw Error("Invalid Kuai identity");
-    if(h.versionKey===guanHero.versionKey && s.identity?.generals.some(t=>t.versionKey && t.versionKey!==h.versionKey))throw Error("Mixed Guan pilot");
-    const h4=[...h4Heroes,mouCao,renHero,zhenHero,chunHero,haoHero,xiaHero,guoH4a,caoH4a,manH4a,caoXiuHero,louHero,hanHero,sunLiuHero,chenHero,yangHero,qianHero,jieDaiHero,yueHero,guanHero].find(row=>row.versionKey===h.versionKey);
-    if(h4 && (s.seats.length!==5 || s.rulePack!==undefined || h.name!==h4.name || !("revision" in h) || h.revision!==h4.revision || s.id!=="identity-pilot-1-5-"+h4.versionKey))throw Error("Invalid H4 identity pilot");
-    if(!pilot && h.versionKey===undefined)continue;
-    const member=cohort.find(x=>x.versionKey===h.versionKey);
-    if(member && (s.seats.length!==5 || s.id!=="identity-pilot-1-5-"+member.versionKey ||
-      h.name!==member.name || !("revision" in h) || h.revision!==member.revision ||
-      s.rulePack!==(member.versionKey===maDai?cohortMaPack():undefined)))
-      throw Error("Invalid H110 cohort identity table");
-    if(h.versionKey==="msgs-3986-classic" && (s.seats.length!==5 || s.rulePack!==undefined ||
-        s.id!=="identity-pilot-1-5-"+h.versionKey || !("revision" in h) || h.revision!==8133 || h.name!=="马忠"))
-      throw Error("Invalid 3986 identity table");
-    if(h.versionKey==="msgs-2762-classic" && (s.seats.length!==5 || s.rulePack!==undefined ||
-        s.id!=="identity-pilot-1-5-"+h.versionKey || !("revision" in h) || h.revision!==26947 || h.name!=="糜竺"))
-      throw Error("Invalid 2762 identity table");
-    if(h.versionKey==="msgs-2828-classic" && (s.seats.length!==5 || s.rulePack!==undefined ||
-        s.id!=="identity-pilot-1-5-"+h.versionKey || !("revision" in h) || h.revision!==38309 || h.name!=="毛玠"))
-      throw Error("Invalid 2828 identity table");
-    if(h.versionKey==="msgs-2797-classic" && (s.seats.length!==5 || s.rulePack!==undefined ||
-      s.id!=="identity-pilot-1-5-"+h.versionKey || !("revision" in h) || h.revision!==37907))
-      throw Error("Invalid Deng Zhi pilot");
-    if(h.versionKey===wuBan && (s.seats.length!==5 || s.id!=="identity-pilot-1-5-"+wuBan || s.rulePack!==wuPack()))
-      throw Error("Invalid Wu Ban identity table");
-    if(h.versionKey==="msgs-3004-classic" && (s.seats.length!==5 || s.rulePack!==undefined ||
-        s.id!=="identity-pilot-1-5-"+h.versionKey || !("revision" in h) || h.revision!==41422 || h.name!=="SP孙尚香"))
-      throw Error("Invalid SP Sun identity table");
-    if((h3Identity(h.versionKey) || h.versionKey==="msgs-2468-classic") && (s.seats.length!==5 || s.rulePack!==undefined || s.id!=="identity-pilot-1-5-"+h.versionKey))
-      throw Error("Invalid H3 identity rules");
-    if(standardPilot(h.versionKey) && s.rulePack!==undefined)
-      throw new Error("Command pilot requires standard rules");
-    if((h.versionKey===ma || h.versionKey===huang) &&
-        (s.seats.length!==5 || s.rulePack!==(h.versionKey===ma?maPack():undefined)))
-      throw new Error("Unsupported H2 identity table");
-    if(h.versionKey==="msgs-17464-classic" && (s.seats.length!==5 || s.rulePack!==undefined))
-      throw new Error("Guo requires standard five-seat identity");
-    if(h.versionKey===pang && (s.seats.length!==5 || s.rulePack!==pangPack()))
-      throw new Error("SP Pang De requires the exact riding rule");
-    if(h.versionKey==="msgs-13237-classic" && book.rules.some(r=>
-      ["@cardName","@canGain","@canGift","@canPay"].includes(r.point)))
-      throw new Error("Unsupported Wurong overrides");
-    if(h.versionKey==="msgs-4367-classic" && book.rules.some(r=>r.point==="@rank"))
-      throw new Error("Atlas does not support modified ranks");
-    if(!pilot || pilot.name!==h.versionKey || h.portable!==undefined ||
-       h.hp!==pilot.hp || h.faction!==pilot.faction || h.gender!==pilot.gender ||
-       h.skills.length!==pilot.skills.length || pilot.skills.some((key,i)=>key!==h.skills[i]))
-      throw new Error("Unknown or mismatched identity pilot");
   }
   if (s.identity && (s.identity.roles.length !== s.seats.length ||
       s.identity.roles.filter(r => r === "主公").length !== 1 ||
@@ -204,5 +125,5 @@ export function checkScenario(s: Scenario) {
       throw new Error("Invalid physical card: " + c.name);
     }
   }
-  return book;
+  return {scenario:s,book};
 }

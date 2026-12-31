@@ -1,5 +1,8 @@
+import { enqueueEffects } from "../atomic/stack.ts";
+import {applyFlag} from "../atomic/apply.ts";
+import {atom} from "../atomic/commands.ts";
 import { wonClash } from "./seizure.ts";
-import { tactics } from "./endurance.ts";
+import { startTactic,tactics } from "./endurance.ts";
 import { cost,payment } from "./payment.ts";
 import { rageOptions,chooseRage } from "./rage.ts";
 import { slotOptions } from "./slots.ts";
@@ -55,29 +58,28 @@ export function activeTalents(g:Game,p:Player,out:string[]) {
   if(!g.turn.flags.includes("黄天") && recipient(g,p) && offerings(g,p).length)out.push("黄天");
 }
 export function startTalent(g:Game,actor:number,name:string) {
+  if(startTactic(g,actor,name))return true;
   switch(name){
     case "无前":case "神愤":chooseRage(g,g.players[actor],name);return true;
-    case "极略 · 制衡":g.stack.push({kind:"endurance",name:"制衡",actor,cards:[]});return true;
-    case "极略 · 完杀":g.stack.push({kind:"endurance",name:"完杀",actor});return true;
-    case "雄乱":case "决堰":case "踞襄":g.stack.push({kind:"slots",name,actor});return true;
-    case "业炎":case "魄袭":g.stack.push({kind:"four",actor,name});return true;
-    case "审时":g.stack.push({kind:"counsel",actor,name});return true;
-    case "贞良":g.stack.push({kind:"writ",actor,name});return true;
-    case "清侧":g.stack.push({kind:"honor",actor,name});return true;
-    case "攻心":g.stack.push({kind:"inspection",actor,name});return true;
-    case "成略":g.stack.push({kind:"study",actor,name});return true;
-    case "绽火":g.stack.push({kind:"strategy",actor,name,chosen:[]});return true;
-    case "飞军":g.stack.push({kind:"provision",actor,name});return true;
+    case "雄乱":case "决堰":case "踞襄":enqueueEffects(g,{kind:"slots",name,actor});return true;
+    case "业炎":case "魄袭":enqueueEffects(g,{kind:"four",actor,name});return true;
+    case "审时":enqueueEffects(g,{kind:"counsel",actor,name});return true;
+    case "贞良":enqueueEffects(g,{kind:"writ",actor,name});return true;
+    case "清侧":enqueueEffects(g,{kind:"honor",actor,name});return true;
+    case "攻心":enqueueEffects(g,{kind:"inspection",actor,name});return true;
+    case "成略":enqueueEffects(g,{kind:"study",actor,name});return true;
+    case "绽火":enqueueEffects(g,{kind:"strategy",actor,name,chosen:[]});return true;
+    case "飞军":enqueueEffects(g,{kind:"provision",actor,name});return true;
     case "制霸":{
       const t=challengeLord(g,g.players[actor]);
       if(!t)throw Error("Missing captain");
-      g.stack.push({kind:"legacy",actor,name,target:t.seat},flag(name),show(actor,name));
+      enqueueEffects(g,{kind:"legacy",actor,name,target:t.seat},flag(name),show(actor,name));
       return true;
     }
-    case "直谏":case "挑衅":g.stack.push({kind:"control",actor,name});return true;
-    case "缔盟":g.stack.push({kind:"economy",actor,name});return true;
-    case "强袭":case "黄天":case "奇谋":case "乱武":g.stack.push(job(actor,name));return true;
-    case "天义":case "驱虎":g.stack.push({kind:"ability",actor,name});return true;
+    case "直谏":case "挑衅":enqueueEffects(g,{kind:"control",actor,name});return true;
+    case "缔盟":enqueueEffects(g,{kind:"economy",actor,name});return true;
+    case "强袭":case "黄天":case "奇谋":case "乱武":enqueueEffects(g,job(actor,name));return true;
+    case "天义":case "驱虎":enqueueEffects(g,{kind:"ability",actor,name});return true;
     default:return false;
   }
 }
@@ -103,10 +105,10 @@ function compareCards(g:Game,e:Faceoff) {
   const won=rule("rankWin",left,right);
   if(won)wonClash(g,actor,target,[card,other]);
   else if(right>left)wonClash(g,target,actor,[other,card]);
-  if(skill==="天义")g.stack.push(flag(won?"天义胜":"天义败"));
-  if(skill==="驱虎")g.stack.push(won?{kind:"ability",name:"引虎",actor,target}:wounds(target,actor));
-  if(skill==="制霸" && !won)g.stack.push({kind:"legacy",name:"纳牌",actor:target,cards:[card,other]});
-  if(skill==="烈刃" && won)g.stack.push({kind:"ability",name:"夺牌",actor,target});
+  if(skill==="天义")enqueueEffects(g,flag(won?"天义胜":"天义败"));
+  if(skill==="驱虎")enqueueEffects(g,won?{kind:"ability",name:"引虎",actor,target}:wounds(target,actor));
+  if(skill==="制霸" && !won)enqueueEffects(g,{kind:"legacy",name:"纳牌",actor:target,cards:[card,other]});
+  if(skill==="烈刃" && won)enqueueEffects(g,{kind:"ability",name:"夺牌",actor,target});
   // Both players have committed. Resolve both moves before dispatching
   // any reaction originating from the revealed cards.
   payment(g,cost(actor,skill,[card]));
@@ -127,7 +129,7 @@ function forceSlash(g:Game,actor:Seat) {
       options.push({label:label(g,card)+" → "+publicName(t),card,target,priority:p.team===t.team?-1:1,steps:[{kind:"launch",use}]});
     }
   }
-  if(!options.length)g.stack.push(loseOne(actor));
+  if(!options.length)enqueueEffects(g,loseOne(actor));
   else pick(g,actor,"乱武 · 攻击近邻",[...options,{label:"失去体力",steps:[loseOne(actor)]}]);
 }
 
@@ -167,13 +169,13 @@ export function runTalent(g:Game,e:TalentJob) {
       const options:Option[]=[];
       for(let points=1;points<=p.hp;points++)if(rule("maySpend",p.hp,points,Number(spent(p,name)))) {
         options.push({label:"失去"+points+"点体力",priority:points<p.hp?1:-1,steps:[show(actor,name),mark(actor,name),
-          {kind:"loseHp",target:actor,amount:points},{kind:"ability",name:"负伤",actor,points}]});
+          atom.loseHp(actor,points),{kind:"ability",name:"负伤",actor,points}]});
       }
       pick(g,actor,name,[...options,omit]);
       break;
     }
     case "负伤":
-      if(g.turn.seat===actor)for(let i=0;i<e.points;i++)g.turn.flags.push("奇谋");
+      if(g.turn.seat===actor)for(let i=0;i<e.points;i++)applyFlag(g,atom.flag("奇谋"));
       break;
     case "强袭":{
       const options:Option[]=[];
@@ -194,7 +196,7 @@ export function runTalent(g:Game,e:TalentJob) {
       const t=recipient(g,p);
       if(!t)break;
       const opts=offerings(g,p).map((card):Option=>({card,label:label(g,card),target:t.seat,priority:1,
-        steps:[show(actor,name),flag(name),{kind:"gift",actor,target:t.seat,cards:[card]}]}));
+        steps:[show(actor,name),flag(name),atom.gift(actor,t.seat,[card])]}));
       if(opts.length)pick(g,actor,name,[...opts,omit]);break;
     }
     default:reaction(g,e);

@@ -1,4 +1,4 @@
-// Opt-in local build. Only the five-seat identity button uses the pilot.
-// The unchanged standard layout remains available to the save reader.
+// Legacy single-version fixtures only. The five-seat product always uses
+// the admitted catalog, regardless of this historical test setting.
 export const enableHeroPilot=false;
 export const pilotVersion="msgs-4743-classic";

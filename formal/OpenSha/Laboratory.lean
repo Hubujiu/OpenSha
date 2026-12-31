@@ -1,3 +1,4 @@
+import OpenSha.Training
 import OpenSha.Seizure
 import OpenSha.Endurance
 import OpenSha.Injury
@@ -18,8 +19,8 @@ import OpenSha.Tokens
 import OpenSha.TrialDeck
 import OpenSha.Areas
 
-/-! This projection deliberately does not import a skill database. It
-checks the effects of an arbitrary loadout. The same ledger, vitals and
+/-! This projection reads only the closed table of printed permissions.
+The evaluator reconstructs use and ownership from the input history. The same ledger, vitals and
 one-use rights must remain consistent across suspended decisions. -/
 namespace OpenSha.Laboratory
 open Lean
@@ -47,23 +48,11 @@ structure Body where
 
 def Body.vitals (p : Body) : Health.Vitals := ⟨p.hp,p.cap,p.life⟩
 
-def Body.licensed (p : Body) (skill : String) := match skill with
-  | "绽火" => p.name == "陆逊·神"
-  | "拜印" => p.name == "司马懿·神"
-  | "业炎" => p.name == "周瑜·神"
-  | "涅槃" => p.name == "庞统"
-  | "乱武" => p.name == "贾诩"
-  | "奇谋" => p.name == "魏延"
-  | "雄乱" => p.name == "张绣"
-  | "破势" => p.name == "陆抗"
-  | "鸿举" => p.name == "毌丘俭"
-  | "魂姿" => p.name == "孙策"
-  | "志继" => p.name == "姜维"
-  | "凿险" => p.name == "邓艾"
-  | "若愚" => p.captain && p.name == "刘禅"
-  | _ => false
+def Body.licensed (p : Body) (skill : String) := Training.licensed p.name p.captain skill
 
-def Body.exempt (p : Body) := p.name == "周泰" && !p.silenced && 0 < p.cap
+def Body.printed (p : Body) (skill : String) := Training.printed p.name skill
+
+def Body.exempt (p : Body) := p.printed Training.lastStandKey && !p.silenced && 0 < p.cap
 
 def Body.ok (p : Body) :=
   p.life ≤ 2 && p.hp ≤ (p.cap : Int) && ((p.life == 0) == decide (0 < p.hp) || (p.life == 0 && p.exempt)) &&
@@ -71,7 +60,7 @@ def Body.ok (p : Body) :=
 
 def grant (a b : Body) := !a.spent.contains "若愚" && b.spent.contains "若愚"
 def applyHealth (c : Defiance.Evidence) (a b : Body) (ds : List Health.Delta) :=
-  if a.name = "周泰" then Defiance.run c a.vitals ds
+  if a.printed Training.lastStandKey then Defiance.run c a.vitals ds
   else Endowment.run a.vitals ds (grant a b)
 def execute (c : Defiance.Evidence) (a b : Body) :=
   Sentence.terminal (applyHealth c a b) b.changes
@@ -188,14 +177,14 @@ def survival (s : Snapshot) (i : Nat) (p : Body) :=
 
 theorem living_witness {s : Snapshot} {i : Nat} {p : Body}
     (ok : survival s i p) (active : p.life = 0) (low : p.hp ≤ 0) :
-    p.name = "周泰" ∧ p.silenced = false ∧ 0 < p.cap ∧ p.hp + (Defiance.ranks s.locations i).length = 1 ∧
+    p.printed Training.lastStandKey = true ∧ p.silenced = false ∧ 0 < p.cap ∧ p.hp + (Defiance.ranks s.locations i).length = 1 ∧
       (Defiance.ranks s.locations i).Nodup := by
   simpa [survival,active,low,Body.exempt,Defiance.support,and_assoc] using ok
 
 def registered (s : Snapshot) :=
   let names := s.seats.map Body.name
   match s.masks with
-  | none => !names.contains "左慈"
+  | none => !s.seats.any (·.printed "化身")
   | some b => s.seats[b.owner]?.any fun (p : Body) =>
     Masks.permitted names s.actor p.silenced b
 
@@ -206,12 +195,12 @@ def borrowed (s t : Snapshot) :=
     Masks.follows a b s.actor p.silenced p.changes
   | _,_ => false
 
-def linked (p : Body) := p.name != "刘备·神" || p.silenced || p.life == 2 ||
+def linked (p : Body) := !p.printed Training.rotationKey || p.silenced || p.life == 2 ||
   (p.resent && p.hp == 1) || p.linked
 
-theorem cannot_unlink {p : Body} (ok : linked p) (hero : p.name = "刘备·神")
+theorem cannot_unlink {p : Body} (ok : linked p) (holder : p.printed Training.rotationKey = true)
     (live : p.life ≠ 2) (grant : p.silenced = false) (on : ¬(p.resent ∧ p.hp = 1)) :
-    p.linked = true := by simpa [linked,hero,grant,live,on] using ok
+    p.linked = true := by simpa [linked,holder,grant,live,on] using ok
 
 def manifest (s : Snapshot) :=
   let n := s.seats.length
@@ -244,7 +233,7 @@ def loss (s t : Snapshot) :=
     | none => true
     | some killer =>
       killer < s.seats.length && (s.seats.zip t.seats).zipIdx.any fun ((a,b),i) =>
-        killer != i && a.name == "蔡文姬" && !a.silenced && a.life != 2 && b.life == 2
+        killer != i && a.printed Training.deathSilenceKey && !a.silenced && a.life != 2 && b.life == 2
 
 theorem no_restoration {s t : Snapshot} {i : Nat} {a b : Body}
     (h : lossAt s t i a b) (lost : a.silenced = true) :
@@ -254,7 +243,7 @@ theorem no_restoration {s t : Snapshot} {i : Nat} {a b : Body}
 
 theorem loss_on_death {s t : Snapshot} {i : Nat}
     (h : loss s t) (charged : t.curse = some i) :
-    ∃ pair ∈ (s.seats.zip t.seats).zipIdx, i ≠ pair.2 ∧ pair.1.1.name = "蔡文姬" ∧
+    ∃ pair ∈ (s.seats.zip t.seats).zipIdx, i ≠ pair.2 ∧ pair.1.1.printed Training.deathSilenceKey = true ∧
       pair.1.1.silenced = false ∧ pair.1.1.life ≠ 2 ∧ pair.1.2.life = 2 := by
   have witness := (Bool.and_eq_true _ _).mp h |>.2
   simp [charged,List.any_eq_true,and_assoc] at witness
@@ -262,7 +251,7 @@ theorem loss_on_death {s t : Snapshot} {i : Nat}
 
 def raids (n i : Nat) (b c : Body) :=
   b.raided.isPrefixOf c.raided && decide c.raided.Nodup &&
-    (c.raided.isEmpty || b.name == "王平") && c.raided.all fun j => j < n && j != i
+    (c.raided.isEmpty || b.printed Training.previousTargetsKey) && c.raided.all fun j => j < n && j != i
 
 theorem not_new_again {n i j : Nat} {b c : Body} (ok : raids n i b c) (seen : j ∈ b.raided) :
     c.raided.count j = 1 ∧ j < n ∧ j ≠ i := by
@@ -271,10 +260,10 @@ theorem not_new_again {n i j : Nat} {b c : Body} (ok : raids n i b c) (seen : j 
   exact ⟨count_unique (included.subset seen) ok.1.1.2,ok.2 j (included.subset seen)⟩
 
 def resources (s t : Snapshot) :=
-  let issuer := s.seats.zipIdx.find? fun (p,_) => p.name == "陆绩"
+  let issuer := s.seats.zipIdx.find? fun (p,_) => p.printed Training.tokenSupplyKey
   let authority : Tokens.Authority := ⟨issuer.map Prod.snd, issuer.any fun (p,_) => !p.silenced && p.life != 2,
     s.seats.map (·.life != 2), t.seats.map (·.life == 2)⟩
-  let budget := (t.seats.filter (·.name == "陆绩")).foldl
+  let budget := (t.seats.filter (·.printed Training.tokenSupplyKey)).foldl
     (fun n p => n + p.changes.countP (fun d => d.kind == 1 && d.amount == 1)) 0
   let before : Tokens.Book := ⟨s.seats.map Body.oranges,s.pending,budget⟩
   let after := Tokens.run authority before t.tokens
@@ -307,7 +296,7 @@ def thresholds (s : Snapshot) (e : Step) :=
   (s.seats.zip e.next.seats).zipIdx.all fun ((a,b),i) => paidAt s e i a b
 
 def camping (s t : Snapshot) (ms : List Routing.Move) (previous : Option Camp.Token) :=
-  match s.seats.zipIdx.find? fun (p,_) => p.name == "甘宁·神" with
+  match s.seats.zipIdx.find? fun (p,_) => p.printed "劫营" with
   | none => t.camp.isNone && t.camps.isEmpty
   | some (_,i) =>
     let lost : List Nat := t.seats.zipIdx.filterMap fun ((b : Body),j) => if b.life == 2 || i == j && b.silenced then some j else none
@@ -316,18 +305,18 @@ def camping (s t : Snapshot) (ms : List Routing.Move) (previous : Option Camp.To
       t.camp.all (fun (b : Camp.Token) => !lost.contains b.owner && !lost.contains b.holder)
 
 def rotation (before : Option Snapshot) (t : Snapshot) :=
-  t.rotated.all (fun i => (t.seats[i]?.map Body.name) == some "刘备·神") &&
+  t.rotated.all (fun i => t.seats[i]?.any (·.printed Training.rotationKey)) &&
   t.seats.zipIdx.all fun (p,i) =>
     let old := before.bind (fun s => s.seats[i]?)
-    p.name != "刘备·神" ||
+    !p.printed Training.rotationKey ||
       Fury.transition ((old.map Body.yin).getD false) p.yin (t.rotated == some i) p.changes
 
 def initialEndurance (s : Snapshot) :=
   match s.endurance with
-  | none => !s.seats.any (·.name == "司马懿·神")
-  | some a => Endurance.initial a && s.seats[a.owner]?.any (fun (p : Body) => p.name == "司马懿·神")
+  | none => !s.seats.any (·.printed Training.enduranceKey)
+  | some a => Endurance.initial a && s.seats[a.owner]?.any (fun (p : Body) => p.printed Training.enduranceKey)
 
-def rageOwner (s : Snapshot) := s.seats.zipIdx.find? (fun (p,_) => p.name == "吕布·神")
+def rageOwner (s : Snapshot) := s.seats.zipIdx.find? (fun (p,_) => p.printed Training.furyKey)
 
 def rageOpening (s : Snapshot) :=
   match rageOwner s, s.rage with
@@ -353,14 +342,14 @@ def opening (r : Record) :=
   Seizure.initial s.raid && rageOpening s && initialEndurance s &&
   s.hits.isEmpty && s.waitingHits.isEmpty && s.settledHits.isEmpty &&
   rotation none s && camping s s r.initialMoves none && s.sky.isNone && (s.seats.zipIdx.all fun (p,i) =>
-    p.name != "诸葛亮·神" || s.locations.count (Attachments.slot i) == 7) &&
+    !p.printed Training.weatherKey || s.locations.count (Attachments.slot i) == 7) &&
     s.fate.isNone && s.verdictAt.isNone && s.queued == 0 && s.seats.all (·.nightmares == 0) &&
     s.patterns.isEmpty && s.masks.all Masks.initial && s.oath.isNone && s.seats.all (fun p => !p.resent) && s.revision == 0 && s.result == 0 && manifest s && s.curse.isNone &&
     s.pending.isNone && s.tokens.isEmpty &&
-    s.seats.all (fun p => Areas.initial p.areas && !p.silenced && p.checkpoint.isNone && p.raided.isEmpty && p.oranges == (if p.name == "陆绩" then 3 else 0)) &&
+    s.seats.all (fun p => Areas.initial p.areas && !p.silenced && p.checkpoint.isNone && p.raided.isEmpty && p.oranges == (if p.printed Training.tokenSupplyKey then 3 else 0)) &&
     r.initialCaps.length == s.seats.length &&
     (r.initialCaps.zip s.seats).all (fun (cap,p) =>
-      cap > 0 && (p.name != "甘宁·神" || cap == 6 && decide (p.changes = [⟨1,3⟩])) && p.spent.all (· == "若愚") &&
+      cap > 0 && ((Training.opening p.name).all fun (initial,amount) => cap == initial && decide (p.changes = [⟨1,amount⟩])) && p.spent.all (· == "若愚") &&
       decide (Endowment.run ⟨cap,cap,0⟩ p.changes (p.spent.contains "若愚") = some p.vitals)) &&
     Cards.check 162 r.initialOrder &&
     TrialDeck.run ⟨r.initialOrder.reverse,[],false⟩ r.initialMoves == some (piles s) &&
@@ -395,9 +384,9 @@ def payment (s : Snapshot) (e : Step) :=
       if a.state = "pending" then Oath.accepts a b s.actor &&
         (b.state != "false" || Oath.moved e.moves b.card 2 1)
       else if b = a then true
-      else (s.seats[s.actor]?).any (fun (p : Body) => p.name == "于吉" && !p.silenced) &&
+      else (s.seats[s.actor]?).any (fun (p : Body) => p.printed "蛊惑" && !p.silenced) &&
         Oath.opens s.oath b s.turn s.actor (challengeOrder s) s.locations e.moves
-    | none => (s.seats[s.actor]?).any (fun (p : Body) => p.name == "于吉" && !p.silenced) &&
+    | none => (s.seats[s.actor]?).any (fun (p : Body) => p.printed "蛊惑" && !p.silenced) &&
         Oath.opens none b s.turn s.actor (challengeOrder s) s.locations e.moves
 
 def declarations (s : Snapshot) (e : Step) :=
@@ -414,13 +403,13 @@ def creditors (s : Snapshot) : List Sentence.Creditor :=
   s.seats.zipIdx.map fun (p,i) => ⟨i,p.nightmares,p.life != 2⟩
 
 def selects (s t : Snapshot) (b : Sentence.Fate) :=
-  b.owner == s.actor && s.seats[b.owner]?.any (fun p => p.name == "关羽·神" &&
+  b.owner == s.actor && s.seats[b.owner]?.any (fun p => p.printed Training.nightmareKey &&
     !p.silenced && p.life == 1) && (t.seats[b.owner]?.map Body.life) == some 2 &&
     Sentence.highest (creditors s) b
 
 def debt (s : Snapshot) := (s.seats.map Body.nightmares).sum + s.queued
 def credits (s : Snapshot) :=
-  (s.seats.filter (·.name == "关羽·神")).foldl (fun n p => n +
+  (s.seats.filter (·.printed Training.nightmareKey)).foldl (fun n p => n +
     ((p.changes.filter (·.kind == 0)).map Health.Delta.amount).sum) 0
 
 def sentence (s : Snapshot) (e : Step) :=
@@ -434,7 +423,7 @@ def sentence (s : Snapshot) (e : Step) :=
 
 def sky (s : Snapshot) (e : Step) :=
   let t := e.next
-  match s.seats.zipIdx.find? fun (p,_) => p.name == "诸葛亮·神" with
+  match s.seats.zipIdx.find? fun (p,_) => p.printed Training.weatherKey with
   | none => t.sky.isNone
   | some (_,i) => t.seats[i]?.any fun (p : Body) =>
     Weather.balanced s.locations t.locations e.moves i &&
@@ -454,14 +443,14 @@ def intimidated (s : Snapshot) (i j : Nat) (other : Body) :=
   let living := s.seats.zipIdx.filterMap fun (p,k) => if p.life != 2 then some k else none
   let fast := s.raid.active.any fun l => l.skill == "马术" || l.skill == "义从"
   let guard := other.unmuted &&
-    ((other.name == "曹操·神" && !(s.raid.active.any fun l => l.target == j && l.skill == "飞影")) ||
-     (other.hp ≤ 2 && ((other.name == "公孙瓒" && !(s.raid.active.any fun l => l.target == j && l.skill == "义从")) ||
+    ((other.printed "飞影" && !(s.raid.active.any fun l => l.target == j && l.skill == "飞影")) ||
+     (other.hp ≤ 2 && ((other.printed "义从" && !(s.raid.active.any fun l => l.target == j && l.skill == "义从")) ||
        s.masks.any fun m => m.owner == j && m.skill == "义从")))
   other.hp < (other.cap : Int) && Seizure.inRange s.locations living i j fast guard
 
 def opportunity (s : Snapshot) (w : Seizure.Window) :=
   w.owner == s.actor && w.target != w.owner &&
-  s.seats[w.owner]?.any fun p => p.name == "张辽·神" && p.life == 0 && p.unmuted &&
+  s.seats[w.owner]?.any fun p => p.printed Training.loanKey && p.life == 0 && p.unmuted &&
     s.seats[w.target]?.any fun q => q.life == 0 &&
     if w.cause == "夺锐" then
       s.active == w.owner && s.raid.playing && s.raid.loan.isNone && q.unmuted &&
@@ -470,7 +459,7 @@ def opportunity (s : Snapshot) (w : Seizure.Window) :=
 
 def seizure (s : Snapshot) (e : Step) :=
   let t := e.next
-  match s.seats.zipIdx.find? fun (p,_) => p.name == "张辽·神" with
+  match s.seats.zipIdx.find? fun (p,_) => p.printed Training.loanKey with
   | none => Seizure.initial t.raid
   | some (a,i) => t.seats[i]?.any fun (b : Body) =>
     let gone := fun j => t.result != 0 || b.silenced || b.life == 2 ||
@@ -489,8 +478,8 @@ def injuries (s t : Snapshot) :=
 
 def strategy (s : Snapshot) (e : Step) :=
   let t := e.next
-  t.seats.all (fun p => p.strategy == 0 || p.name == "陆逊·神") &&
-  match s.seats.zipIdx.find? fun (p,_) => p.name == "陆逊·神" with
+  t.seats.all (fun p => p.strategy == 0 || p.printed Training.flameKey) &&
+  match s.seats.zipIdx.find? fun (p,_) => p.printed Training.flameKey with
   | none => t.stratagem.isNone && t.fireline.isNone && t.disarms.isEmpty
   | some (p,i) => t.seats[i]?.any fun (q : Body) =>
     let n := s.seats.length
@@ -520,12 +509,12 @@ def endurance (s : Snapshot) (e : Step) :=
       let c : Endurance.Context := {
         actor := s.actor, active := s.active, starts := t.starts, sameTurn := s.turn == t.turn,
         finished := t.result != 0, ready := p.life == 0 && !p.silenced && !(p.resent && p.hp == 1),
-        delegated := s.seats[s.actor]?.any (fun (d : Body) => d.name == "刘禅" && d.life == 0),
+        delegated := s.seats[s.actor]?.any (fun (d : Body) => d.printed "放权" && d.life == 0),
         lost := q.silenced || q.life == 2, resent := p.resent || q.resent, awake := p.spent.contains "拜印",
         awakening := !p.spent.contains "拜印" && q.spent.contains "拜印",
         changes := q.changes, moves := e.moves, pending := s.waitingHits ++ t.hits, settled := t.settledHits,
         deaths := deaths }
-      p.name == "司马懿·神" && Endurance.transition c a b
+      p.printed Training.enduranceKey && Endurance.transition c a b
     | _,_ => false
   | _,_ => false
 

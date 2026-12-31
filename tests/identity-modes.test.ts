@@ -9,6 +9,7 @@ import { legacyCourtIdentity } from "../engine/ruleset/pack.ts";
 import { perspective } from "../engine/view.ts";
 import { contest } from "../standard/contest.ts";
 import { identity } from "../standard/identity.ts";
+import { unifiedIdentity } from "../standard/unified-identity.ts";
 import { MEDIA_KEY } from "../ui/media.ts";
 import { load, SAVE_KEY, serialize } from "../ui/session.ts";
 import { choose, dead, equip, play, respond, take } from "./position.ts";
@@ -236,7 +237,7 @@ test("an unreadable 明忠 save survives cancellation and leaving the five-playe
   await app.waitUntil(() => app.storage()[SAVE_KEY] !== text);
   const next = load(app.storage()[SAVE_KEY]);
   expect(next.state.draft).toBe(null);
-  expect(next.state.scenario.id).toBe(identity(5).id);
+  expect(next.state.scenario.id).toBe(unifiedIdentity().id);
   await app.press(app.shows("id:prompt-menu") ? "id:prompt-menu" : "id:menu");
   await app.press("id:exit");
   expect(app.shows("id:resume")).toBe(true);

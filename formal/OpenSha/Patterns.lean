@@ -1,3 +1,4 @@
+import OpenSha.Training
 import OpenSha.Physical
 import OpenSha.Attachments
 
@@ -138,12 +139,13 @@ def valid (names : List String) (loc : Array Nat) (ms : List Routing.Move) (e : 
     decide e.cards.Nodup && e.cards.all (· < 162) &&
     (Attachments.run names.length loc (ms.take e.start)).any fun before =>
       let rest := ms.drop e.start
+      names[e.actor]?.any (fun name => Training.printed name e.skill) &&
       match e.skill with
-      | "业炎" => names[e.actor]? == some "周瑜·神" && flames names.length before rest e
-      | "魄袭" => names[e.actor]? == some "甘宁·神" && splitCost before rest e
-      | "龙魂" => names[e.actor]? == some "赵云·神" && convert before rest e
-      | "涉猎" => names[e.actor]? == some "吕蒙·神" && gather before rest e
-      | "攻心" => names[e.actor]? == some "吕蒙·神" && inspect before rest e
+      | "业炎" => flames names.length before rest e
+      | "魄袭" => splitCost before rest e
+      | "龙魂" => convert before rest e
+      | "涉猎" => gather before rest e
+      | "攻心" => inspect before rest e
       | _ => false
 
 theorem no_duplicate {names : List String} {loc : Array Nat} {ms : List Routing.Move} {e : Cost}

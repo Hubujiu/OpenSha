@@ -1,47 +1,35 @@
-import {resolveYue,yueDamageStart,yueDamageEnd} from "./abilities/h3-yue.ts";
-import {guanStep} from "./abilities/guan.ts";
-import {qianStep,qianShield} from "./abilities/h2-qian.ts";
-import {jieDaiStep} from "./abilities/h2-jie-dai.ts";
-import {yangBorrow} from "./abilities/h2-yang-borrow.ts";
-import {compareStep} from "./abilities/h2-yang-compare.ts";
-import {finishChenReward} from "./abilities/chen-judge-ledger.ts";
-import {chenStep} from "./abilities/h4b-chen.ts";
-import {resultB} from "./abilities/msgs-3338.ts";
-import {sunLiuStep} from "./abilities/h4c-sun-liu.ts";
-import {hanStep} from "./abilities/h4b-han.ts";
-import {beforeCaoXiu,caoXiuStep} from "./abilities/h4b-cao-xiu.ts";
-import {stepA} from "./abilities/h4a.ts";
-import {stepLou} from "./abilities/lou-runtime.ts";
-import {resolveZhouClassic} from "./abilities/zhou-classic.ts";
-import {caoAngStep,offerKangKai} from "./abilities/caoang.ts";
-import {xiaStep} from "./abilities/xia-closing-pilot.ts";
-import {h4b2Step} from "./abilities/kuai.ts";
-import {offerAmbush,resolveAmbush} from "./abilities/h110-cohort.ts";
-import {mouCaoStep,mouCaoBefore} from "./abilities/h4b-mou-cao.ts";
-import {zhenStep} from "./abilities/h4b-zhen.ts";
-import {chunStep} from "./abilities/h4b-chun.ts";
-import {haoStep} from "./abilities/h4b-hao.ts";
-import {xiaStep as mouXiaStep} from "./abilities/h4b-xia.ts";
-import {offerMao} from "./abilities/msgs-2828.ts";
-import {h4Step} from "./abilities/h4-pilot.ts";
-import {sunAnswer} from "./abilities/h108a.ts";
-import {dengStep} from "./abilities/deng.ts";
-import {onTiming,resolveH207} from "./abilities/h207.ts";
-import {raidStep} from "./abilities/raid-window.ts";
-import {scheduleRaid} from "./use.ts";
-import {resolveGuo} from "./abilities/guo-pilot.ts";
-import {xyStep,xyResult,xyTrick} from "./abilities/xi-yang.ts";
-import {lcStep} from "./abilities/li-cheng.ts";
-import {dzStep,dzBefore} from "./abilities/du-zhong.ts";
-import {caoStep} from "./abilities/cao-pilot.ts";
-import {caiStep} from "./abilities/cai-pilot.ts";
-import {resolvePang} from "./abilities/pang-pilot.ts";
-import {simaStep} from "./abilities/sima-pilot.ts";
-import {resolveLoyalty} from "./abilities/loyalty-window.ts";
-import {pilotStep} from "./abilities/pilot-windows.ts";
-import {resolveRong} from "./abilities/rong.ts";
-import {commitGrant} from "./abilities/msgs-4367.ts";
-import { commitFleet } from "./abilities/msgs-4743.ts";
+import { enqueueEffects } from "./atomic/stack.ts";
+import {damageWindow,nextRescuer,verifyReveal} from "./atomic/continuations.ts";
+import {discardRefund} from "./atomic/refunds.ts";
+import {atom} from "./atomic/commands.ts";
+import {applyDraw,applyHeal,applyLoss,applyFlag,applyGift,applyTake,canOpenDuel,openDamage,claimProcessing,discardOwned,announceSkill} from "./atomic/apply.ts";
+import {runGift} from "./atomic/gifts.ts";
+import {runOffer} from "./atomic/offers.ts";
+import {runSet} from "./atomic/sets.ts";
+import {offerImpact,runImpact,runGate} from "./atomic/intercepts.ts";
+import {recordedReply,settleOrder} from "./atomic/records.ts";
+import {runChallenge} from "./atomic/challenges.ts";
+import {distribute,eventChoice,startEvent,eventTurnOver,eventGifts,eventCondition} from "./atomic/events.ts";
+import {runProgram} from "./atomic/actions.ts";
+import {prohibits} from "./atomic/queries.ts";
+import {runField} from "./atomic/fields.ts";
+import {runJudgment,resolveTrial} from "./atomic/judgments.ts";
+import {runSuit} from "./atomic/suits.ts";
+import {runDelay} from "./atomic/delays.ts";
+import {runStock} from "./atomic/stocks.ts";
+import {runTransfer,targetedGifts} from "./atomic/transfers.ts";
+import {resumeReaction} from "./atomic/counters.ts";
+import {runReserve,offerPrevention} from "./atomic/reserves.ts";
+import {offerDelegate,runClaim} from "./atomic/claims.ts";
+import {runCollection} from "./atomic/collections.ts";
+import {runPhaseCost} from "./atomic/phase-costs.ts";
+import {runProgress} from "./atomic/progress.ts";
+import {strikeTiming,resolveStrikeChoice} from "./atomic/strikes.ts";
+import {runStaged} from "./atomic/staged.ts";
+import {scheduleExtended} from "./use.ts";
+import {runReaction,finishTest,watchTarget} from "./atomic/reactions.ts";
+import {runSequence} from "./atomic/sequences.ts";
+import {resolveDecision} from "./atomic/decisions.ts";
 import { seizure } from "./abilities/seizure.ts";
 import { endurance } from "./abilities/endurance.ts";
 import { chain } from "./abilities/chain.ts";
@@ -63,7 +51,7 @@ import { counsel } from "./abilities/counsel.ts";
 import { writ } from "./abilities/writ.ts";
 import { honor } from "./abilities/honor.ts";
 import { study } from "./abilities/study.ts";
-import { authority,preventedByRange } from "./abilities/authority.ts";
+import { authority } from "./abilities/authority.ts";
 import { changeStance } from "./abilities/vows.ts";
 import { inquiry } from "./abilities/inquiry.ts";
 import { finishOrders,provision } from "./abilities/provisions.ts";
@@ -78,22 +66,23 @@ import { closeRaid } from "./abilities/invasion.ts";
 import { payment } from "./abilities/payment.ts";
 import { economy } from "./abilities/economy.ts";
 import { printed } from "./abilities/filters.ts";
-import { beforeDamageTraits,giftTraits,resolveTrait } from "./traits.ts";
-import { table, stored, gear, receive, move, discard } from "./movement.ts";
-import { damage, heal, lose, distress } from "./damage.ts";
+import { resolveTrait } from "./traits.ts";
+import {applyStore} from "./atomic/board.ts";
+import { damage, distress } from "./damage.ts";
 import { fall } from "./identity.ts";
-import { delayed, judgeResult, replaceJudge, startJudge, swapJudge, transfer } from "./judge.ts";
+import { delayed, judgeReward, judgeResult, replaceJudge, startJudge, swapJudge, transfer } from "./judge.ts";
 import type { Effect, Game, Option } from "./model.ts";
 import { useTimings } from "./model.ts";
 import { ask, assist, followCounter, helped, requestHelp, resolveReply } from "./responses.ts";
 import { distance, has, attackRange } from "./rules.ts";
-import { afterDamage, bequeath, guess, retaliate, selectSkill, skill, stars } from "./skills.ts";
+import { afterDamage, selectSkill, skill, stars } from "./skills.ts";
 import { applyCard, beginTarget, commit, perform, validateTarget } from "./use.ts";
 import { runFrame, recordTarget } from "./triggers.ts";
 import { defend, hit, ice, miss, silver, twin } from "./weapons.ts";
-import { detach, draw, emit, pick, randomIndex, remove, settle, trace } from "./zones.ts";
+import {finishProcessing} from "./atomic/materials.ts";
+import { emit, pick, trace } from "./zones.ts";
 
-type CardEffect = Exclude<Effect, { kind: "start" | "phase" | "skip" | "phaseBody" | "resume" | "next" | "extraTurn" }>;
+type CardEffect = Exclude<Effect, { kind: "start" | "phase" | "skip" | "phaseBody" | "phaseHooks" | "resume" | "next" | "extraTurn" }>;
 export function resolveEffect(g: Game, e: CardEffect) {
   switch (e.kind) {
     case "seizure":seizure(g,e);break;
@@ -108,7 +97,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "matching": matching(g,e);break;
     case "sentence":
       g.fate={owner:e.actor,target:e.target,stage:"chosen",card:null};
-      g.stack.push({kind:"judgeStart",judge:{actor:e.target,reason:"武魂"}});
+      enqueueEffects(g,{kind:"judgeStart",judge:{actor:e.target,reason:"武魂"}});
       fall(g,g.players[e.actor],e.source);
       break;
     case "execution":
@@ -139,12 +128,11 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "control": control(g,e);break;
     case "invasionEnd": closeRaid(g,e);break;
     case "economy": economy(g,e);break;
-    case "mouCao":mouCaoStep(g,e);break;
-    case "zhen":zhenStep(g,e);break;
-    case "chun":chunStep(g,e);break;
-    case "hao":haoStep(g,e);break;
-    case "xia":mouXiaStep(g,e);break;
-    case "lou":stepLou(g,e);break;
+    case "claim":runClaim(g,e);break;
+    case "collection":runCollection(g,e);break;
+    case "handOrder":settleOrder(g,e);break;
+    case "phaseCost":runPhaseCost(g,e);break;
+    case "stockSearch":runStock(g,e);break;
     case "payment": payment(g,e);break;
     case "ability": runTalent(g,e);break;
     case "trait":resolveTrait(g,e);break;
@@ -160,33 +148,31 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "bus": runFrame(g,e.frame); break;
     case "closeDrink": if (g.turn.pending) spend(g,"fizzle"); break;
     case "targetCheck": recordTarget(g,e.use); break;
-    case "h207":resolveH207(g,e);break;
-    case "xy": xyStep(g,e); break;
-    case "sun":sunAnswer(g,e.choice);break;
-    case "lc": lcStep(g,e); break;
-    case "bingqing": offerMao(g,e); break;
-    case "deng": dengStep(g,e); break;
-    case "dz": dzStep(g,e); break;
+    case "strikeChoice":resolveStrikeChoice(g,e);break;
+    case "reaction":runReaction(g,e);break;
+    case "progress": runProgress(g,e); break;
+    case "donate": runGift(g,e); break;
     case "time":
-      if(e.point===useTimings[5])xyTrick(g,e.use);
-      if(g.h207)onTiming(g,e.use,e.point);
+      if(e.point===useTimings[5])watchTarget(g,e.use);
+      if(g.strikes)strikeTiming(g,e.use,e.point);
       if (e.point === useTimings[3] && g.stack.some(x=>x.kind === "target" && x.use === e.use))
-        g.stack.push({kind:"targetCheck",use:e.use});
+        enqueueEffects(g,{kind:"targetCheck",use:e.use});
       trace(g, { point: e.point, actor: e.use.actor, target: e.use.target, card: e.use.card, as: e.use.as });
       if(g.scenario.training && e.point===useTimings[1])trickFee(g,e.use);
-      if(e.point===useTimings[5])offerKangKai(g,e.use);
+      if(e.point===useTimings[5])targetedGifts(g,e.use);
       break;
     case "cancel":
       emit(g, { type: "cancel", actor: e.use.actor, card: e.use.card, as: e.use.as });
-      if (e.use.judging) g.stack.push({ kind: "transfer", use: e.use });
+      if (e.use.judging) enqueueEffects(g,{ kind: "transfer", use: e.use });
       break;
     case "judge": delayed(g, e.card); break;
     case "judgeStart": startJudge(g, e.judge); break;
     case "replaceJudge": replaceJudge(g, e.judge, e.revealed, e.seats); break;
     case "swapJudge": swapJudge(g, e); break;
+    case "judgeReward": judgeReward(g,e.actor,e.card);break;
     case "judgeResult":
-      if(e.judge.reason==="定品")resultB(g,e.judge.actor,e.revealed);
-      if(e.judge.reason==="筹策")xyResult(g,e.judge.actor,e.revealed);
+      if(e.judge.reason==="paidJudgment")resolveTrial(g,e.judge.actor,e.revealed,e.judge.program);
+      if(e.judge.reason==="reaction")finishTest(g,e.judge.actor,e.judge.reaction!,e.revealed);
       judgeResult(g, e.judge, e.revealed); break;
     case "transfer": transfer(g, e.use); break;
     case "target": beginTarget(g, e.use); break;
@@ -196,86 +182,55 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "perform": perform(g, e.use); break;
     case "apply": applyCard(g, e.use); break;
     case "settle":
-      settle(g, e.card);
-      if (g.market.includes(e.card)) remove(g.market, e.card);
+      finishProcessing(g,"scheduled",e.card);
       break;
-    case "damage":
-      if(g.scenario.training && preventedByRange(g,e))break;
-      g.stack.push({ kind: "applyDamage", hit: e });
-      trace(g, { point: "伤害前", actor: e.target, target: e.source, card: e.card, amount: e.damage, nature: e.nature });
-      if(g.scenario.training)beforeDamageTraits(g,e);
-      break;
-    case "applyDamage":
-      if(!e.accepted && ((g.contest && blockHit(g,e.hit)) ||
-        (g.scenario.training && transferWound(g,e.hit))))break;
-      if(!e.accepted && mouCaoBefore(g,e.hit))break;
-      if(!e.accepted && beforeCaoXiu(g,e.hit))break;
-      if(!e.accepted && dzBefore(g,e.hit))break;
-      if(!e.ambushChecked && offerAmbush(g,e.hit))break;
-      const yueWitness=yueDamageStart(g,e.hit);
+    case "damage": openDamage(g,e); break;
+    case "applyDamage":{
+      const next=damageWindow(g,e);
+      if(next.host&&((g.contest&&blockHit(g,e.hit))||
+        (g.scenario.training&&transferWound(g,e.hit))))break;
+      if(next.redirect&&offerDelegate(g,e.hit))break;
+      if(next.enhance&&offerImpact(g,e.hit,"enhance"))break;
+      if(next.prevent&&offerPrevention(g,e.hit))break;
+      if(next.replace&&offerImpact(g,e.hit,"replace"))break;
       damage(g,e.hit);
-      yueDamageEnd(g,yueWitness);
-      break;
-    case "cohortAmbush": resolveAmbush(g,e.hit);break;
-    case "loseHp":
-    case "loseMaxHp": lose(g, e); break;
-    case "skill": skill(g, e.actor, e.name); break;
-    case "afterDamage": afterDamage(g, e); break;
-    case "zhouClassic":resolveZhouClassic(g,e);break;
-    case "caoAng":caoAngStep(g,e);break;
-    case "xiaClosing": xiaStep(g,e);break;
-    case "guan": guanStep(g,e);break;
-    case "h4b2": h4b2Step(g,e);break;
-    case "h4a": stepA(g,e); break;
-    case "caoXiu": caoXiuStep(g,e); break;
-    case "han": hanStep(g,e); break;
-    case "sunLiu": sunLiuStep(g,e); break;
-    case "jieDai": jieDaiStep(g,e); break;
-    case "yue": resolveYue(g,e); break;
-    case "chen": chenStep(g,e); break;
-    case "qianCompare": qianStep(g,e); break;
-    case "qianShield": qianShield(g,e); break;
-    case "yangBorrow": yangBorrow(g,e); break;
-    case "privateCompare": compareStep(g,e); break;
-    case "h4": h4Step(g,e); break;
-    case "raidPay": case "raidAim": case "raidFinish":raidStep(g,e,scheduleRaid);break;
-    case "loyalty": case "collectSlash":resolveLoyalty(g,e);break;
-    case "pilot": pilotStep(g,e); break;
-    case "deathChoice": resolvePang(g,e); break;
-    case "guo": resolveGuo(g,e); break;
-    case "sima": simaStep(g,e); break;
-    case "cai": caiStep(g,e); break;
-    case "cao": caoStep(g,e); break;
-    case "rong": resolveRong(g,e); break;
-    case "grantCommit": commitGrant(g,e.actor,e.cards); break;
-    case "fleetCommit": commitFleet(g,e); break;
-    case "selectSkill": selectSkill(g, e); break;
-    case "stars": stars(g, e); break;
-    case "bequeath": bequeath(g, e); break;
-    case "logSkill": emit(g, { type: "skill", actor: e.actor, name: e.name, ...(e.origin?{origin:e.origin}:{}) }); break;
-    case "flag": g.turn.flags.push(e.name); break;
-    case "guess": guess(g, e); break;
-    case "gift":
-      for (const card of e.cards) {
-        receive(g,g.players[e.target],card,detach(g,g.players[e.actor],card,card===e.cards[0]));
-      }
-      if(g.scenario.training)giftTraits(g,e.actor,e.target);
-      break;
-    case "store": {
-      const p = g.players[e.actor], t = g.players[e.target];
-      move(g,e.card,detach(g,p,e.card),stored(p.seat));
-      p.storage.push(e.card);
-      if (p !== t) {
-        move(g,p.equipment.treasure!,gear(p.seat),gear(t.seat));
-        for (const id of p.storage) move(g,id,stored(p.seat),stored(t.seat));
-        t.equipment.treasure = p.equipment.treasure;
-        delete p.equipment.treasure;
-        t.storage = p.storage;
-        p.storage = [];
-      }
       break;
     }
-    case "retaliate": retaliate(g, e.actor, e.target); break;
+    case "loseHp":
+    case "loseMaxHp": applyLoss(g,e); break;
+    case "skill": skill(g, e.actor, e.name); break;
+    case "afterDamage": afterDamage(g, e); break;
+    case "refund":discardRefund(g,e);break;
+    case "damageResponse":resumeReaction(g,e);break;
+    case "field": runField(g,e); break;
+    case "reserve": runReserve(g,e); break;
+    case "hitReply": runImpact(g,e); break;
+    case "gateReply": runGate(g,e); break;
+    case "delayAction": runDelay(g,e); break;
+    case "suit": runSuit(g,e); break;
+    case "judgment": runJudgment(g,e); break;
+    case "recordReply": recordedReply(g,e); break;
+    case "challenge": runChallenge(g,e); break;
+    case "staged":runStaged(g,e,scheduleExtended);break;
+    case "giftOffer": case "replyAllocation": case "finishCapture": case "chooseAllocation":
+      runTransfer(g,e);break;
+    case "setStep": case "drawExchange": runSet(g,e); break;
+    case "sequence": runSequence(g,e); break;
+    case "offer": runOffer(g,e); break;
+    case "decisionChoice": resolveDecision(g,e); break;
+    case "selectSkill": selectSkill(g, e); break;
+    case "stars": stars(g, e); break;
+    case "eventCondition":eventCondition(g,e);break;
+    case "eventTurnOver":eventTurnOver(g,e);break;
+    case "eventGifts":eventGifts(g,e);break;
+    case "eventChoice":eventChoice(g,e);break;
+    case "eventStart":startEvent(g,e);break;
+    case "distribute":distribute(g,e);break;
+    case "logSkill": announceSkill(g,e); break;
+    case "flag": applyFlag(g,e); break;
+    case "programStep": runProgram(g,e); break;
+    case "gift": applyGift(g,e); break;
+    case "store":applyStore(g,e);break;
     case "attack": defend(g, e, true); break;
     case "evade": defend(g, e.attack, false); break;
     case "hit": hit(g, e.attack); break;
@@ -283,62 +238,37 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "ice": ice(g, e); break;
     case "counter": followCounter(g, e); break;
     case "duel":
-      if (g.players[e.target].life !== "dead") ask(g, { kind: "duel", actor: e.target, source: e.source,
+      if (canOpenDuel(g,e)) ask(g, { kind: "duel", actor: e.target, source: e.source,
         card: e.card, invasion: e.invasion, needed: e.needed });
       break;
     case "borrow": {
       const p = g.players[e.actor], t = g.players[e.target];
       if (p.life !== "dead" && t.life !== "dead" && distance(g, p.seat, t.seat) <= attackRange(g,p)
-        && !(has(t, "空城") && !t.hand.length)) ask(g, e);
+        && !prohibits(t,"杀","attack",t.hand.length)) ask(g, e);
       break;
     }
     case "rescue": {
-      const [actor, ...rest] = e.seats;
-      if (g.players[e.target].life !== "dying") break;
-      if (actor === undefined) fall(g, g.players[e.target], e.source);
-      else ask(g, { kind: "rescue", actor, target: e.target, source: e.source, rest });
+      const next=nextRescuer(g,e);
+      if(next.action==="fall")fall(g,g.players[e.target],e.source);
+      if(next.action==="offer")ask(g,{kind:"rescue",actor:next.actor,target:e.target,source:e.source,rest:next.rest});
       break;
     }
-    case "discard":
-      discard(g,e.card,detach(g,g.players[e.actor],e.card));
-      emit(g, { type: "discard", actor: e.actor, card: e.card });
-      break;
+    case "discard": discardOwned(g,e.actor,e.card); break;
     case "market":
     case "gain":
-      if (g.resolving.includes(e.card) && g.players[e.actor].life !== "dead") {
-        remove(g.resolving, e.card);
-        receive(g,g.players[e.actor],e.card,table);
-        if (e.kind === "market") {
-          remove(g.market, e.card);
-          emit(g, { type: "reveal", actor: e.actor, card: e.card });
-        }
-      }
+      claimProcessing(g,e.actor,e.card,e.kind==="market"?"market":"race");
       break;
-    case "draw": {
-      const start=g.transfers.length;
-      if(g.players[e.actor].life!=="dead")draw(g,g.players[e.actor],e.count);
-      if(e.chenReward)finishChenReward(g,e.actor,e.count,start);
-      break;
-    }
-    case "heal": heal(g, g.players[e.actor], e.amount); break;
-    case "take": {
-      const t = g.players[e.target];
-      if (t.life === "dead" || (e.card === null ? !t.hand.length :
-        !Object.values(t.equipment).includes(e.card) && !t.delays.some(d => d.card === e.card))) break;
-      const id = e.card ?? t.hand[randomIndex(g, t.hand.length)];
-      const src = detach(g,t,id);
-      if (e.obtain && g.players[e.actor].life !== "dead") receive(g,g.players[e.actor],id,src);
-      else discard(g,id,src);
-      emit(g, { type: "take", actor: e.actor, target: e.target, card: e.obtain ? e.card : id, obtain: e.obtain });
-      break;
-    }
+    case "draw": applyDraw(g,e); break;
+    case "heal": applyHeal(g,e); break;
+    case "take": applyTake(g,e); break;
     case "show": {
+      verifyReveal(g,e);
       emit(g, { type: "reveal", actor: e.actor, card: e.card });
       const suit = printed(g,g.players[e.actor],e.card).suit;
       const options: Option[] = g.players[e.source].hand.filter(id => printed(g,g.players[e.source],id).suit === suit)
         .map(card => ({ label: g.scenario.cards[card].name, card, priority: 1,
-          steps: [{ kind: "discard", actor: e.source, card },
-            { kind: "damage", source: e.source, target: e.actor, damage: 1, nature: "fire", spread: true, card: e.cause }] }));
+          steps: [atom.discard(e.source,card),
+            atom.damage(e.source,e.actor,1,"fire",true,["card",e.cause])] }));
       if (options.length) pick(g, e.source, "火攻 · 弃置 " + suit, [...options, { label: "放弃", steps: [] }]);
       break;
     }

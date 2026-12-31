@@ -1,3 +1,4 @@
+import {yieldBetweenActions} from "./yield.ts";
 import { test,expect } from "nsh/test";
 import { newMatch,submit,restore,restoreAsync,encode } from "../engine/match.ts";
 import { legalActions,distances } from "../engine/rules.ts";
@@ -77,10 +78,11 @@ test("one distance enumeration distinguishes paid horses, marks and live seats",
   expect(distances(g)(1,1)).toBe(Infinity);
 });
 
-test("sealed command pages survive forks, page boundaries and a mid-response cold restore",()=>{
+test("sealed command pages survive forks, page boundaries and a mid-response cold restore",async()=>{
   const s=contest("streak");
   let m=newMatch(s,158);
   for(let i=0;i<140;i++){
+    if(i>0&&i%32===0)await yieldBetweenActions();
     const backup=encode(m);
     expect(backup).toBe(encode({state:m.state,moves:m.moves}));
     expect(Object.isFrozen(m.moves)).toBe(true);

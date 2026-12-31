@@ -137,7 +137,7 @@ test("克己 permits a single choice, declining it must start discarding, using 
   const g = setup([["杀","闪","桃","杀","闪","杀","杀"]]);
   hero(g,0,"吕蒙");
   const wait = end(g);
-  expect(project(wait).keji).toBe(true);
+  expect(project(wait).phaseWindow).toEqual({request:[100016,4],answer:[]});
   const skipped = choose(wait,0), paid = choose(wait,1);
   expect(skipped.turn.number).toBe(g.turn.number + 1);
   expect(paid.prompt).toMatchObject({kind:"discard",actor:0,count:2});

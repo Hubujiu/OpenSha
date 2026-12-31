@@ -3,10 +3,11 @@ import { gear,hand,stored,table,trash } from "../movement.ts";
 import { waitingHits } from "./injury.ts";
 import { has } from "./loadout.ts";
 import { spent } from "./filters.ts";
-import { strategist } from "./endurance.ts";
+import {accountOwner} from "./training.ts";
+import {decisionFor,exchangeFlag,trainingDecisions as book} from "./decisions.ts";
 
 const decision=(e?:Effect)=>e?.kind==="endurance" && e.name==="发动"?e.skill:undefined;
-const exchanged=(g:Game)=>g.turn.flags.includes("极略 · 制衡");
+const exchanged=(g:Game)=>g.turn.flags.includes(exchangeFlag);
 const queued=(g:Game,i:number)=>g.ticks.some(t=>t.kind===3 && t.value===i);
 const waiting=(g:Game,i:number)=>g.extraTurns.filter(j=>j===i).length;
 function extra(g:Game,i:number){
@@ -18,7 +19,7 @@ function extra(g:Game,i:number){
 function window(g:Game,p:Player){
   const q=g.prompt;
   if(q?.actor!==p.seat)return "";
-  if(q.kind==="discard" && has(p,"忍戒"))return "弃牌";
+  if(q.kind==="discard" && has(p,book.mark))return "弃牌";
   if(q.kind==="pick")for(const o of q.options){
     const id=decision(o.steps[0]);
     if(id)return id;
@@ -27,7 +28,7 @@ function window(g:Game,p:Player){
 }
 
 export function enduranceFrame(g:Game){
-  const p=g.players.find(t=>t.general?.name===strategist);
+  const p=g.players.find(t=>accountOwner(g,t,"endurance"));
   if(!p)return null;
   return {owner:p.seat,marks:p.endurance??0,slain:g.turn.slain??null,exchange:exchanged(g),
     finalBlow:!!p.finalBlow,offer:window(g,p),used:g.enduranceUse??"",queued:queued(g,p.seat),extra:extra(g,p.seat),
@@ -60,7 +61,7 @@ function validQueue(g:Game,t:Game,owner:number,grant:boolean){
 }
 
 export function validEndurance(g:Game,t:Game,a:Action){
-  const p=g.players.find(u=>u.general?.name===strategist);
+  const p=g.players.find(u=>accountOwner(g,u,"endurance"));
   if(t.players.some(u=>u.seat!==p?.seat && (u.endurance!=null || u.finalBlow)))return false;
   if(!p)return !t.enduranceUse && t.turn.slain==null && !t.players.some(u=>u.pressure!=null);
 
@@ -74,28 +75,28 @@ export function validEndurance(g:Game,t:Game,a:Action){
   if(discard && (a.type!=="discard" || t.transfers[0]?.id!==a.card ||
       t.transfers[0].src!==hand(owner) || t.transfers[0].dst!==trash))return false;
 
-  const charged=!!selected && selected!=="连破";
-  if(charged && (!has(p,"极略") || !p.endurance || p.life!=="alive"))return false;
-  if(selected==="制衡" && (exchanged(g) || g.turn.seat!==owner ||
+  const rule=selected?decisionFor(selected):undefined,charged=rule?.price??0;
+  if(charged && (!has(p,book.grant) || (p.endurance??0)<charged || p.life!=="alive"))return false;
+  if(rule?.op==="exchange" && (exchanged(g) || g.turn.seat!==owner ||
       !t.transfers.some(m=>m.dst===trash && (m.src===hand(owner) || m.src===gear(owner)))))return false;
-  if(selected==="完杀" && (p.finalBlow || g.turn.seat!==owner))return false;
-  if(selected==="鬼才" && (!t.transfers.some(m=>m.src===table && m.dst===trash) ||
+  if(rule?.op==="suppressRescue" && (p.finalBlow || g.turn.seat!==owner))return false;
+  if(rule?.op==="retrial" && (!t.transfers.some(m=>m.src===table && m.dst===trash) ||
       !t.transfers.some(m=>m.dst===table && [hand(owner),gear(owner),stored(owner)].includes(m.src))))return false;
-  if(selected==="连破" && (!has(p,"连破") || g.turn.slain==null || !queued(t,owner) || !extra(t,owner) || same))return false;
+  if(rule?.op==="extraTurn" && (!has(p,rule.key) || g.turn.slain==null || !queued(t,owner) || !extra(t,owner) || same))return false;
   const delegated=!!option?.steps.some(e=>e.kind==="extraTurn" && e.target===owner) && a.actor===g.turn.seat &&
     has(g.players[a.actor],"放权") && t.transfers.some(m=>m.src===hand(a.actor) && m.dst===trash);
-  if(!validQueue(g,t,owner,selected==="连破" || delegated))return false;
-  if(exchanged(t)!==(same && (exchanged(g) || selected==="制衡")))return false;
+  if(!validQueue(g,t,owner,rule?.op==="extraTurn" || delegated))return false;
+  if(exchanged(t)!==(same && (exchanged(g) || rule?.op==="exchange")))return false;
 
   const before=p.endurance??0,after=q.endurance??0;
   if(!Number.isSafeInteger(after) || after<0)return false;
   const damage=(t.settledHits??[]).reduce((n,h)=>n+(h.target===owner?h.amount:0),0);
-  const base=before+Number(discard)-Number(charged);
-  const awakened=!spent(p,"拜印") && spent(q,"拜印");
-  if(awakened && (base+damage<4 || !t.ticks.some(k=>k.kind<=1 && k.value===owner) ||
-      t.changes[owner].filter(d=>d.kind===3 && d.amount===1).length!==1))return false;
+  const base=before+Number(discard)-charged;
+  const awakened=!spent(p,book.unlock.key) && spent(q,book.unlock.key);
+  if(awakened && (base+damage<book.unlock.threshold || !t.ticks.some(k=>k.kind<=1 && k.value===owner) ||
+      t.changes[owner].filter(d=>d.kind===3 && d.amount===book.unlock.loss).length!==1))return false;
   if(q.life==="dead" || q.silenced)return !after && !q.finalBlow && t.turn.slain==null;
   // 缠怨 can temporarily disable the gain as HP passes through one.
   return after<=base+damage && after>=(p.resent || q.resent?base:base+damage) &&
-    !!q.finalBlow===(same && t.result===null && (!!p.finalBlow || selected==="完杀")) && sourceOfKill(g,t,p);
+    !!q.finalBlow===(same && t.result===null && (!!p.finalBlow || rule?.op==="suppressRescue")) && sourceOfKill(g,t,p);
 }

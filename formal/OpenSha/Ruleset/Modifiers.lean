@@ -112,6 +112,61 @@ def query (book : Library) (xs : List Key) (v : View) (e : Signal)
     (domain : Interval) (initial : Int) :=
   combine domain initial (edits book (queue book xs v e true))
 
+/-- A missing bound denotes an actual unlimited allowance. It is never a
+large finite sentinel. The ordinary numeric domain stays unchanged. -/
+def allowance (unlimited : Bool) (initial : Int) (es : List Edit) : Option Int :=
+  if !unlimited || es.any (fun e => match e with | .set _ => true | _ => false) then
+    some (combine ⟨0,65535⟩ initial es)
+  else if es.any (fun e => match e with | .ceiling _ | .fix _ => true | _ => false) then
+    some (es.foldl tighten ⟨0,65535⟩).hi
+  else none
+
+def quota (book : Library) (xs : List Key) (v : View) (e : Signal)
+    (unlimited : Bool) : Option Int :=
+  allowance unlimited e.amount (edits book (queue book xs v e true))
+
+theorem finite_allowance (initial : Int) (es : List Edit) :
+    allowance false initial es = some (combine ⟨0,65535⟩ initial es) := by
+  simp [allowance]
+
+theorem unlimited_has_no_sentinel (initial : Int) : allowance true initial [] = none := by
+  simp [allowance]
+
+theorem allowance_bounds {unlimited : Bool} {initial n : Int} {es : List Edit}
+    (finite : allowance unlimited initial es = some n) : 0 ≤ n ∧ n ≤ 65535 := by
+  unfold allowance at finite
+  split at finite
+  · cases Option.some.inj finite
+    exact stays_inside (b := ⟨0,65535⟩) (show (0 : Int) ≤ 65535 by decide) _ _
+  · split at finite
+    · cases Option.some.inj finite
+      have h := all_tighter (b := ⟨0,65535⟩) (show (0 : Int) ≤ 65535 by decide) es
+      exact ⟨Int.le_trans h.1 h.2.1,h.2.2⟩
+    · contradiction
+
+/-- The explicit strongest prohibition wins even over an unlimited grant
+and any suffix of lower priority setters, additions or limits. -/
+theorem allowance_prohibition (unlimited : Bool) (initial : Int) (weak : List Edit) :
+    allowance unlimited initial (.fix 0 :: weak) = some 0 := by
+  have fixed := fixed_cannot_change (b := ⟨0,65535⟩) (show (0 : Int) ≤ 65535 by decide) initial 0 [] weak
+  have h := all_tighter (b := ⟨0,0⟩) (show (0 : Int) ≤ 0 by decide) weak
+  have upper : (weak.foldl tighten ⟨0,0⟩).hi = 0 := by
+    simp only [Inside] at h
+    omega
+  have clamped : clamp ⟨0,65535⟩ 0 = 0 := by decide
+  have zero : tighten ⟨0,65535⟩ (.fix 0) = ⟨0,0⟩ := by decide
+  simp only [List.nil_append,List.foldl_nil,clamped] at fixed
+  unfold allowance
+  split
+  · simpa using congrArg some fixed
+  · simp only [List.any_cons,Bool.true_or,↓reduceIte,List.foldl_cons,zero,upper]
+
+theorem allowance_requires_bound (initial : Int) (es : List Edit)
+    (noSet : es.any (fun e => match e with | .set _ => true | _ => false) = false)
+    (noUpper : es.any (fun e => match e with | .ceiling _ | .fix _ => true | _ => false) = false) :
+    allowance true initial es = none := by
+  simp [allowance,noSet,noUpper]
+
 theorem query_canonical {a b : Library} (ok : Unique a) (perm : a.Perm b)
     {xs ys : List Key} (slots : xs.Perm ys) (v : View) (e : Signal)
     (d : Interval) (initial : Int) :

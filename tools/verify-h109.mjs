@@ -4,7 +4,7 @@ import {mkdirSync,writeFileSync} from "node:fs";
 import assert from "node:assert/strict";
 import {newMatch,encode,submit,restore,checkState,perspective} from "../engine/index.ts";
 import {command,project} from "../engine/kernel.ts";
-import {wuBan} from "../engine/abilities/h109-binding.ts";
+import {wuBan} from "../content/wu-skill-library.ts";
 import {decide07} from "../tests/h207.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
 import {publicVoiceEvents} from "../ui/hero-voice.ts";

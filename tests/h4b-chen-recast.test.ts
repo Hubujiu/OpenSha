@@ -1,7 +1,7 @@
 import {expect,test} from "nsh/test";
 import {newMatch,submit,chooseBotAction,perspective,encode,restoreAsync} from "../engine/index.ts";
 import {project,command,certify} from "../engine/kernel.ts";
-import {chenMatches} from "../engine/abilities/chen-judge-check.ts";
+import {judgmentMatches} from "../engine/atomic/judgment-check.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
 
 test("[sk-3339] Chen ordinary AI game preserves the unused family after recasting",async()=>{
@@ -22,13 +22,13 @@ test("[sk-3339] Chen ordinary AI game preserves the unused family after recastin
     expect(next.flags.includes(mark)).toBe(false);
     const wrong:typeof next=JSON.parse(JSON.stringify(next));
     wrong.flags.push(mark);
-    expect(chenMatches(before,wrong,cmd)).toBe(false);
+    expect(judgmentMatches(before,wrong,cmd)).toBe(false);
     expect(()=>certify(before,wrong,cmd)).toThrow();
     const other=before.people[0].hand.find(id=>id!==action.card)!;
     expect(other===undefined).toBe(false);
     const discarded:typeof next=JSON.parse(JSON.stringify(next));
     discarded.transfers.push({id:other,src:3,dst:1,bottom:false});
-    expect(chenMatches(before,discarded,cmd)).toBe(false);
+    expect(judgmentMatches(before,discarded,cmd)).toBe(false);
     freshRecasts++;
   }
   expect(freshRecasts>0).toBe(true);

@@ -1,0 +1,3054 @@
+{
+  "schemaVersion": 1,
+  "source": "biligame-msgs",
+  "fetchedAt": "2026-12-29T02:40:06.840Z",
+  "indexSource": {
+    "site": "biligame-msgs",
+    "pageId": 93,
+    "title": "武将图鉴",
+    "revisionId": 43539,
+    "revisionTimestamp": "2026-12-25T12:17:37Z",
+    "url": "https://wiki.biligame.com/msgs/%E6%AD%A6%E5%B0%86%E5%9B%BE%E9%89%B4",
+    "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43539"
+  },
+  "scope": {
+    "generalCategory": "分类:武将",
+    "skillCategory": "分类:技能",
+    "excludedPacks": [
+      "废案武将",
+      "废将",
+      "NPC武将",
+      "守卫剑阁（英魂）",
+      "守卫剑阁（器械）",
+      "驱鬼逐邪",
+      "守卫剑阁2026（魏）",
+      "守卫剑阁2026（蜀）",
+      "缘包",
+      "武将试炼专属",
+      "摸金模式专属"
+    ],
+    "versions": "all described current skill-page variants"
+  },
+  "status": "incomplete",
+  "semanticStatus": "unreviewed",
+  "admissionStatus": "material-only",
+  "inventories": [
+    {
+      "category": "分类:武将",
+      "categoryPageId": 994,
+      "expected": 771,
+      "enumerated": 771,
+      "complete": true,
+      "namespace": 0,
+      "memberSetSha256": "8065e8bf6f8bc96e2bd3e14bf0dfc1634178c0d20157e1330d49d6959f14bd1e",
+      "pending": []
+    },
+    {
+      "category": "分类:技能",
+      "categoryPageId": 995,
+      "expected": 1771,
+      "enumerated": 1769,
+      "complete": false,
+      "issue": "category-count-mismatch-or-missing",
+      "namespace": 0,
+      "memberSetSha256": "b13fd7aca566828cac229514a9bc42245366a02407d14ec15f34180047087e87",
+      "pending": []
+    }
+  ],
+  "counts": {
+    "generalPagesFetched": 771,
+    "generalsParsed": 771,
+    "includedGenerals": 697,
+    "excludedGenerals": 68,
+    "unresolvedGenerals": 0,
+    "referencePages": 6,
+    "referencesWithSkills": 2,
+    "referenceVariants": 26,
+    "linkedVariants": 9,
+    "skillPagesFetched": 1769,
+    "skillPagesParsed": 1769,
+    "ruleBearingPages": 1577,
+    "excludedSkillPages": 169,
+    "ancillaryPages": 17,
+    "inheritedVariants": 231,
+    "skillVariants": 2640,
+    "generalsWithSkills": 697,
+    "unlinkedSkillPages": 6,
+    "unlinkedVariants": 8,
+    "totalVariants": 2648
+  },
+  "versionCoverage": {
+    "current": 2005,
+    "historical": 643,
+    "repeatedEntries": 1,
+    "sourceEntries": 2649,
+    "byMode": {
+      "1V1": {
+        "current": 134,
+        "historical": 2
+      },
+      "使命失败": {
+        "current": 22,
+        "historical": 13
+      },
+      "使命失败2": {
+        "current": 2,
+        "historical": 0
+      },
+      "使命成功": {
+        "current": 27,
+        "historical": 14
+      },
+      "使命成功2": {
+        "current": 3,
+        "historical": 0
+      },
+      "国战": {
+        "current": 301,
+        "historical": 107
+      },
+      "巅峰": {
+        "current": 44,
+        "historical": 6
+      },
+      "巅峰1": {
+        "current": 1,
+        "historical": 0
+      },
+      "巅峰2": {
+        "current": 20,
+        "historical": 0
+      },
+      "巅峰3": {
+        "current": 6,
+        "historical": 0
+      },
+      "经典": {
+        "current": 1445,
+        "historical": 501
+      }
+    }
+  },
+  "ancillaryPages": [
+    {
+      "kind": "index",
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 1279,
+        "title": "技能图鉴",
+        "revisionId": 28490,
+        "revisionTimestamp": "2024-09-14T08:10:22Z",
+        "url": "https://wiki.biligame.com/msgs/%E6%8A%80%E8%83%BD%E5%9B%BE%E9%89%B4",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=28490"
+      }
+    },
+    {
+      "kind": "event-voice",
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 17323,
+        "title": "击杀/君刘备",
+        "revisionId": 43263,
+        "revisionTimestamp": "2026-12-25T08:09:11Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%87%BB%E6%9D%80/%E5%90%9B%E5%88%98%E5%A4%87",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43263"
+      },
+      "generalId": "biligame-msgs:general:17337",
+      "version": "国战"
+    },
+    {
+      "kind": "event-voice",
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 17336,
+        "title": "击杀/君曹操",
+        "revisionId": 43268,
+        "revisionTimestamp": "2026-12-25T08:09:30Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%87%BB%E6%9D%80/%E5%90%9B%E6%9B%B9%E6%93%8D",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43268"
+      },
+      "generalId": "biligame-msgs:general:17325",
+      "version": "国战"
+    },
+    {
+      "kind": "event-voice",
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 17345,
+        "title": "击杀/君孙权",
+        "revisionId": 43265,
+        "revisionTimestamp": "2026-12-25T08:09:18Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%87%BB%E6%9D%80/%E5%90%9B%E5%AD%99%E6%9D%83",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43265"
+      },
+      "generalId": "biligame-msgs:general:17341",
+      "version": "国战"
+    },
+    {
+      "kind": "event-voice",
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 17388,
+        "title": "击杀/君袁绍",
+        "revisionId": 43270,
+        "revisionTimestamp": "2026-12-25T08:09:34Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%87%BB%E6%9D%80/%E5%90%9B%E8%A2%81%E7%BB%8D",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43270"
+      },
+      "generalId": "biligame-msgs:general:17350",
+      "version": "国战"
+    },
+    {
+      "kind": "event-voice",
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 17511,
+        "title": "击杀/君曹丕",
+        "revisionId": 43267,
+        "revisionTimestamp": "2026-12-25T08:09:29Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%87%BB%E6%9D%80/%E5%90%9B%E6%9B%B9%E4%B8%95",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43267"
+      },
+      "generalId": "biligame-msgs:general:17467",
+      "version": "国战"
+    },
+    {
+      "kind": "event-voice",
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 17514,
+        "title": "击杀/君刘禅",
+        "revisionId": 43264,
+        "revisionTimestamp": "2026-12-25T08:09:14Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%87%BB%E6%9D%80/%E5%90%9B%E5%88%98%E7%A6%85",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43264"
+      },
+      "generalId": "biligame-msgs:general:17469",
+      "version": "国战"
+    },
+    {
+      "kind": "event-voice",
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 17517,
+        "title": "击杀/君董卓",
+        "revisionId": 43269,
+        "revisionTimestamp": "2026-12-25T08:09:32Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%87%BB%E6%9D%80/%E5%90%9B%E8%91%A3%E5%8D%93",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43269"
+      },
+      "generalId": "biligame-msgs:general:17473",
+      "version": "国战"
+    },
+    {
+      "kind": "event-voice",
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 17526,
+        "title": "击杀/君孙策",
+        "revisionId": 43266,
+        "revisionTimestamp": "2026-12-25T08:09:27Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%87%BB%E6%9D%80/%E5%90%9B%E5%AD%99%E7%AD%96",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43266"
+      },
+      "generalId": "biligame-msgs:general:17471",
+      "version": "国战"
+    },
+    {
+      "kind": "event-voice",
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 17328,
+        "title": "亮将/君曹操",
+        "revisionId": 40609,
+        "revisionTimestamp": "2026-09-24T09:19:46Z",
+        "url": "https://wiki.biligame.com/msgs/%E4%BA%AE%E5%B0%86/%E5%90%9B%E6%9B%B9%E6%93%8D",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=40609"
+      },
+      "generalId": "biligame-msgs:general:17325",
+      "version": "国战"
+    },
+    {
+      "kind": "event-voice",
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 17361,
+        "title": "亮将/君刘备",
+        "revisionId": 40610,
+        "revisionTimestamp": "2026-09-24T09:20:10Z",
+        "url": "https://wiki.biligame.com/msgs/%E4%BA%AE%E5%B0%86/%E5%90%9B%E5%88%98%E5%A4%87",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=40610"
+      },
+      "generalId": "biligame-msgs:general:17337",
+      "version": "国战"
+    },
+    {
+      "kind": "event-voice",
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 17375,
+        "title": "亮将/君孙权",
+        "revisionId": 40611,
+        "revisionTimestamp": "2026-09-24T09:20:22Z",
+        "url": "https://wiki.biligame.com/msgs/%E4%BA%AE%E5%B0%86/%E5%90%9B%E5%AD%99%E6%9D%83",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=40611"
+      },
+      "generalId": "biligame-msgs:general:17341",
+      "version": "国战"
+    },
+    {
+      "kind": "event-voice",
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 17387,
+        "title": "亮将/君袁绍",
+        "revisionId": 40612,
+        "revisionTimestamp": "2026-09-24T09:20:34Z",
+        "url": "https://wiki.biligame.com/msgs/%E4%BA%AE%E5%B0%86/%E5%90%9B%E8%A2%81%E7%BB%8D",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=40612"
+      },
+      "generalId": "biligame-msgs:general:17350",
+      "version": "国战"
+    },
+    {
+      "kind": "event-voice",
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 17499,
+        "title": "亮将/君曹丕",
+        "revisionId": 40613,
+        "revisionTimestamp": "2026-09-24T09:20:46Z",
+        "url": "https://wiki.biligame.com/msgs/%E4%BA%AE%E5%B0%86/%E5%90%9B%E6%9B%B9%E4%B8%95",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=40613"
+      },
+      "generalId": "biligame-msgs:general:17467",
+      "version": "国战"
+    },
+    {
+      "kind": "event-voice",
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 17504,
+        "title": "亮将/君刘禅",
+        "revisionId": 40614,
+        "revisionTimestamp": "2026-09-24T09:21:50Z",
+        "url": "https://wiki.biligame.com/msgs/%E4%BA%AE%E5%B0%86/%E5%90%9B%E5%88%98%E7%A6%85",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=40614"
+      },
+      "generalId": "biligame-msgs:general:17469",
+      "version": "国战"
+    },
+    {
+      "kind": "event-voice",
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 17505,
+        "title": "亮将/君孙策",
+        "revisionId": 40615,
+        "revisionTimestamp": "2026-09-24T09:22:42Z",
+        "url": "https://wiki.biligame.com/msgs/%E4%BA%AE%E5%B0%86/%E5%90%9B%E5%AD%99%E7%AD%96",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=40615"
+      },
+      "generalId": "biligame-msgs:general:17471",
+      "version": "国战"
+    },
+    {
+      "kind": "event-voice",
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 17508,
+        "title": "亮将/君董卓",
+        "revisionId": 40618,
+        "revisionTimestamp": "2026-09-24T09:24:39Z",
+        "url": "https://wiki.biligame.com/msgs/%E4%BA%AE%E5%B0%86/%E5%90%9B%E8%91%A3%E5%8D%93",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=40618"
+      },
+      "generalId": "biligame-msgs:general:17473",
+      "version": "国战"
+    }
+  ],
+  "excludedPages": [
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16235,
+        "title": "八阵/天候孔明",
+        "revisionId": 36246,
+        "revisionTimestamp": "2026-01-26T15:59:56Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%85%AB%E9%98%B5/%E5%A4%A9%E5%80%99%E5%AD%94%E6%98%8E",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36246"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16209"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16281,
+        "title": "奔雷",
+        "revisionId": 36331,
+        "revisionTimestamp": "2026-01-31T11:38:55Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%A5%94%E9%9B%B7",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36331"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16277"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16306,
+        "title": "悲鸣/魅",
+        "revisionId": 37416,
+        "revisionTimestamp": "2026-03-10T01:43:11Z",
+        "url": "https://wiki.biligame.com/msgs/%E6%82%B2%E9%B8%A3/%E9%AD%85",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=37416"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16303"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16318,
+        "title": "暴敛/牛头",
+        "revisionId": 36384,
+        "revisionTimestamp": "2026-02-03T03:52:50Z",
+        "url": "https://wiki.biligame.com/msgs/%E6%9A%B4%E6%95%9B/%E7%89%9B%E5%A4%B4",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36384"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16315"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16319,
+        "title": "暴敛/白无常",
+        "revisionId": 36385,
+        "revisionTimestamp": "2026-02-03T03:54:00Z",
+        "url": "https://wiki.biligame.com/msgs/%E6%9A%B4%E6%95%9B/%E7%99%BD%E6%97%A0%E5%B8%B8",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36385"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16328"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16369,
+        "title": "八阵/姜维（守卫剑阁2026）（烬略）",
+        "revisionId": 36546,
+        "revisionTimestamp": "2026-02-14T04:01:48Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%85%AB%E9%98%B5/%E5%A7%9C%E7%BB%B4%EF%BC%88%E5%AE%88%E5%8D%AB%E5%89%91%E9%98%812026%EF%BC%89%EF%BC%88%E7%83%AC%E7%95%A5%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36546"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16391"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16396,
+        "title": "八阵/姜维（守卫剑阁2026）（夙志）",
+        "revisionId": 36552,
+        "revisionTimestamp": "2026-02-14T04:07:40Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%85%AB%E9%98%B5/%E5%A7%9C%E7%BB%B4%EF%BC%88%E5%AE%88%E5%8D%AB%E5%89%91%E9%98%812026%EF%BC%89%EF%BC%88%E5%A4%99%E5%BF%97%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36552"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16393"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16402,
+        "title": "八阵/姜维（守卫剑阁2026）（覆策）",
+        "revisionId": 36617,
+        "revisionTimestamp": "2026-02-16T12:24:53Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%85%AB%E9%98%B5/%E5%A7%9C%E7%BB%B4%EF%BC%88%E5%AE%88%E5%8D%AB%E5%89%91%E9%98%812026%EF%BC%89%EF%BC%88%E8%A6%86%E7%AD%96%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36617"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16400"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16409,
+        "title": "八阵/姜维（守卫剑阁2026）（焚魂）",
+        "revisionId": 36625,
+        "revisionTimestamp": "2026-02-16T13:48:07Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%85%AB%E9%98%B5/%E5%A7%9C%E7%BB%B4%EF%BC%88%E5%AE%88%E5%8D%AB%E5%89%91%E9%98%812026%EF%BC%89%EF%BC%88%E7%84%9A%E9%AD%82%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36625"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16406"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16643,
+        "title": "暴敛/劫煞星",
+        "revisionId": 37172,
+        "revisionTimestamp": "2026-03-06T09:41:17Z",
+        "url": "https://wiki.biligame.com/msgs/%E6%9A%B4%E6%95%9B/%E5%8A%AB%E7%85%9E%E6%98%9F",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=37172"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16639"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16693,
+        "title": "悲鸣/灾煞星",
+        "revisionId": 37418,
+        "revisionTimestamp": "2026-03-10T01:44:20Z",
+        "url": "https://wiki.biligame.com/msgs/%E6%82%B2%E9%B8%A3/%E7%81%BE%E7%85%9E%E6%98%9F",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=37418"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16687"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16210,
+        "title": "变天/天候孔明",
+        "revisionId": 43290,
+        "revisionTimestamp": "2026-12-25T08:11:45Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%8F%98%E5%A4%A9/%E5%A4%A9%E5%80%99%E5%AD%94%E6%98%8E",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43290"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16209"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16363,
+        "title": "变天/姜维（守卫剑阁2026）（烬略）",
+        "revisionId": 43291,
+        "revisionTimestamp": "2026-12-25T08:11:52Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%8F%98%E5%A4%A9/%E5%A7%9C%E7%BB%B4%EF%BC%88%E5%AE%88%E5%8D%AB%E5%89%91%E9%98%812026%EF%BC%89%EF%BC%88%E7%83%AC%E7%95%A5%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43291"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16391"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16626,
+        "title": "壁险",
+        "revisionId": 37401,
+        "revisionTimestamp": "2026-03-09T03:23:06Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%A3%81%E9%99%A9",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=37401"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16624"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 17007,
+        "title": "缠绞",
+        "revisionId": 38722,
+        "revisionTimestamp": "2026-06-06T09:18:45Z",
+        "url": "https://wiki.biligame.com/msgs/%E7%BC%A0%E7%BB%9E",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=38722"
+      },
+      "generalIds": [
+        "biligame-msgs:general:17005"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 15331,
+        "title": "臣节/司马孚（勋德）",
+        "revisionId": 32276,
+        "revisionTimestamp": "2025-07-30T09:28:28Z",
+        "url": "https://wiki.biligame.com/msgs/%E8%87%A3%E8%8A%82/%E5%8F%B8%E9%A9%AC%E5%AD%9A%EF%BC%88%E5%8B%8B%E5%BE%B7%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=32276"
+      },
+      "generalIds": [
+        "biligame-msgs:general:15327"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16179,
+        "title": "持盈",
+        "revisionId": 36103,
+        "revisionTimestamp": "2026-01-21T10:58:42Z",
+        "url": "https://wiki.biligame.com/msgs/%E6%8C%81%E7%9B%88",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36103"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16173"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16182,
+        "title": "穿云",
+        "revisionId": 36106,
+        "revisionTimestamp": "2026-01-21T11:04:36Z",
+        "url": "https://wiki.biligame.com/msgs/%E7%A9%BF%E4%BA%91",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36106"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16181"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16661,
+        "title": "冲垒/少年张辽",
+        "revisionId": 43254,
+        "revisionTimestamp": "2026-12-25T08:07:44Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%86%B2%E5%9E%92/%E5%B0%91%E5%B9%B4%E5%BC%A0%E8%BE%BD",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43254"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16628"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16952,
+        "title": "刺踽",
+        "revisionId": 38605,
+        "revisionTimestamp": "2026-06-04T07:50:51Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%88%BA%E8%B8%BD",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=38605"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16954"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16953,
+        "title": "仇渊",
+        "revisionId": 38737,
+        "revisionTimestamp": "2026-06-06T23:17:26Z",
+        "url": "https://wiki.biligame.com/msgs/%E4%BB%87%E6%B8%8A",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=38737"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16954"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16249,
+        "title": "地动/缚地狴犴",
+        "revisionId": 36356,
+        "revisionTimestamp": "2026-02-01T16:37:21Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%9C%B0%E5%8A%A8/%E7%BC%9A%E5%9C%B0%E7%8B%B4%E7%8A%B4",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36356"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16241"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16300,
+        "title": "地动/魑",
+        "revisionId": 36358,
+        "revisionTimestamp": "2026-02-01T16:38:26Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%9C%B0%E5%8A%A8/%E9%AD%91",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36358"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16298"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16350,
+        "title": "丹术/夜叉",
+        "revisionId": 36438,
+        "revisionTimestamp": "2026-02-07T05:50:53Z",
+        "url": "https://wiki.biligame.com/msgs/%E4%B8%B9%E6%9C%AF/%E5%A4%9C%E5%8F%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36438"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16342"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 15297,
+        "title": "夺冀",
+        "revisionId": 43309,
+        "revisionTimestamp": "2026-12-25T08:14:18Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%A4%BA%E5%86%80",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43309"
+      },
+      "generalIds": [
+        "biligame-msgs:general:15293"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 15320,
+        "title": "笃烈/神太史慈（荡魔）",
+        "revisionId": 43385,
+        "revisionTimestamp": "2026-12-25T08:32:59Z",
+        "url": "https://wiki.biligame.com/msgs/%E7%AC%83%E7%83%88/%E7%A5%9E%E5%A4%AA%E5%8F%B2%E6%85%88%EF%BC%88%E8%8D%A1%E9%AD%94%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43385"
+      },
+      "generalIds": [
+        "biligame-msgs:general:15317"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16304,
+        "title": "恩怨/魅",
+        "revisionId": 36364,
+        "revisionTimestamp": "2026-02-01T16:46:35Z",
+        "url": "https://wiki.biligame.com/msgs/%E6%81%A9%E6%80%A8/%E9%AD%85",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36364"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16303"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 14912,
+        "title": "芳许",
+        "revisionId": 32730,
+        "revisionTimestamp": "2025-08-17T07:27:13Z",
+        "url": "https://wiki.biligame.com/msgs/%E8%8A%B3%E8%AE%B8",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=32730"
+      },
+      "generalIds": [
+        "biligame-msgs:general:15469"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16189,
+        "title": "反噬",
+        "revisionId": 36115,
+        "revisionTimestamp": "2026-01-21T15:01:57Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%8F%8D%E5%99%AC",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36115"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16186"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16325,
+        "title": "反馈/马面",
+        "revisionId": 36398,
+        "revisionTimestamp": "2026-02-03T09:00:52Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%8F%8D%E9%A6%88/%E9%A9%AC%E9%9D%A2",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36398"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16322"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16410,
+        "title": "焚魂",
+        "revisionId": 43351,
+        "revisionTimestamp": "2026-12-25T08:23:26Z",
+        "url": "https://wiki.biligame.com/msgs/%E7%84%9A%E9%AD%82",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43351"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16406"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16427,
+        "title": "奋进/胡渊（守卫剑阁2026）（奋进）",
+        "revisionId": 36674,
+        "revisionTimestamp": "2026-02-17T08:26:11Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%A5%8B%E8%BF%9B/%E8%83%A1%E6%B8%8A%EF%BC%88%E5%AE%88%E5%8D%AB%E5%89%91%E9%98%812026%EF%BC%89%EF%BC%88%E5%A5%8B%E8%BF%9B%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36674"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16421"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16446,
+        "title": "奋进/胡烈（守卫剑阁2026）（奋进）",
+        "revisionId": 36683,
+        "revisionTimestamp": "2026-02-17T08:50:00Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%A5%8B%E8%BF%9B/%E8%83%A1%E7%83%88%EF%BC%88%E5%AE%88%E5%8D%AB%E5%89%91%E9%98%812026%EF%BC%89%EF%BC%88%E5%A5%8B%E8%BF%9B%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36683"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16423"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 15359,
+        "title": "辅弼/孙邵（罪辞）",
+        "revisionId": 41832,
+        "revisionTimestamp": "2026-12-23T11:26:21Z",
+        "url": "https://wiki.biligame.com/msgs/%E8%BE%85%E5%BC%BC/%E5%AD%99%E9%82%B5%EF%BC%88%E7%BD%AA%E8%BE%9E%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41832"
+      },
+      "generalIds": [
+        "biligame-msgs:general:15342"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16185,
+        "title": "风行",
+        "revisionId": 36109,
+        "revisionTimestamp": "2026-01-21T12:55:02Z",
+        "url": "https://wiki.biligame.com/msgs/%E9%A3%8E%E8%A1%8C",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36109"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16181"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16404,
+        "title": "覆策",
+        "revisionId": 43412,
+        "revisionTimestamp": "2026-12-25T08:43:20Z",
+        "url": "https://wiki.biligame.com/msgs/%E8%A6%86%E7%AD%96",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43412"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16400"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16473,
+        "title": "锋势/胡渊（守卫剑阁2026）（锋势）",
+        "revisionId": 43455,
+        "revisionTimestamp": "2026-12-25T09:26:52Z",
+        "url": "https://wiki.biligame.com/msgs/%E9%94%8B%E5%8A%BF/%E8%83%A1%E6%B8%8A%EF%BC%88%E5%AE%88%E5%8D%AB%E5%89%91%E9%98%812026%EF%BC%89%EF%BC%88%E9%94%8B%E5%8A%BF%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43455"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16469"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16477,
+        "title": "锋势/胡烈（守卫剑阁2026）（锋势）",
+        "revisionId": 43456,
+        "revisionTimestamp": "2026-12-25T09:27:04Z",
+        "url": "https://wiki.biligame.com/msgs/%E9%94%8B%E5%8A%BF/%E8%83%A1%E7%83%88%EF%BC%88%E5%AE%88%E5%8D%AB%E5%89%91%E9%98%812026%EF%BC%89%EF%BC%88%E9%94%8B%E5%8A%BF%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43456"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16474"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16204,
+        "title": "工神",
+        "revisionId": 36149,
+        "revisionTimestamp": "2026-01-23T04:56:15Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%B7%A5%E7%A5%9E",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36149"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16203"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16313,
+        "title": "鬼火",
+        "revisionId": 43490,
+        "revisionTimestamp": "2026-12-25T09:33:17Z",
+        "url": "https://wiki.biligame.com/msgs/%E9%AC%BC%E7%81%AB",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43490"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16311"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16706,
+        "title": "鬼才/神司马懿（应天）",
+        "revisionId": 37474,
+        "revisionTimestamp": "2026-03-15T07:56:23Z",
+        "url": "https://wiki.biligame.com/msgs/%E9%AC%BC%E6%89%8D/%E7%A5%9E%E5%8F%B8%E9%A9%AC%E6%87%BF%EF%BC%88%E5%BA%94%E5%A4%A9%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=37474"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16701"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16294,
+        "title": "鬼魅/魑",
+        "revisionId": 36351,
+        "revisionTimestamp": "2026-02-01T12:53:58Z",
+        "url": "https://wiki.biligame.com/msgs/%E9%AC%BC%E9%AD%85/%E9%AD%91",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36351"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16298"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16295,
+        "title": "鬼魅/魅",
+        "revisionId": 36352,
+        "revisionTimestamp": "2026-02-01T12:54:36Z",
+        "url": "https://wiki.biligame.com/msgs/%E9%AC%BC%E9%AD%85/%E9%AD%85",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36352"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16303"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16296,
+        "title": "鬼魅/魍",
+        "revisionId": 36353,
+        "revisionTimestamp": "2026-02-01T12:55:15Z",
+        "url": "https://wiki.biligame.com/msgs/%E9%AC%BC%E9%AD%85/%E9%AD%8D",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36353"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16307"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16297,
+        "title": "鬼魅/魉",
+        "revisionId": 36354,
+        "revisionTimestamp": "2026-02-01T16:31:04Z",
+        "url": "https://wiki.biligame.com/msgs/%E9%AC%BC%E9%AD%85/%E9%AD%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36354"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16311"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16324,
+        "title": "诡计/马面",
+        "revisionId": 36408,
+        "revisionTimestamp": "2026-02-04T04:55:53Z",
+        "url": "https://wiki.biligame.com/msgs/%E8%AF%A1%E8%AE%A1/%E9%A9%AC%E9%9D%A2",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36408"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16322"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16334,
+        "title": "诡计/黑无常",
+        "revisionId": 36410,
+        "revisionTimestamp": "2026-02-04T04:56:35Z",
+        "url": "https://wiki.biligame.com/msgs/%E8%AF%A1%E8%AE%A1/%E9%BB%91%E6%97%A0%E5%B8%B8",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36410"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16332"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16489,
+        "title": "规诫",
+        "revisionId": 43414,
+        "revisionTimestamp": "2026-12-25T08:44:35Z",
+        "url": "https://wiki.biligame.com/msgs/%E8%A7%84%E8%AF%AB",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43414"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16487"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16990,
+        "title": "寒魄",
+        "revisionId": 38668,
+        "revisionTimestamp": "2026-06-05T15:56:04Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%AF%92%E9%AD%84",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=38668"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16988"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16193,
+        "title": "惑敌",
+        "revisionId": 36120,
+        "revisionTimestamp": "2026-01-21T15:12:22Z",
+        "url": "https://wiki.biligame.com/msgs/%E6%83%91%E6%95%8C",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36120"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16191"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16310,
+        "title": "挥泪",
+        "revisionId": 36371,
+        "revisionTimestamp": "2026-02-02T05:07:16Z",
+        "url": "https://wiki.biligame.com/msgs/%E6%8C%A5%E6%B3%AA",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36371"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16307"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16244,
+        "title": "机关/缚地狴犴",
+        "revisionId": 36255,
+        "revisionTimestamp": "2026-01-26T16:28:08Z",
+        "url": "https://wiki.biligame.com/msgs/%E6%9C%BA%E5%85%B3/%E7%BC%9A%E5%9C%B0%E7%8B%B4%E7%8A%B4",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36255"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16241"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16245,
+        "title": "机关/食火狻猊",
+        "revisionId": 36256,
+        "revisionTimestamp": "2026-01-26T16:29:21Z",
+        "url": "https://wiki.biligame.com/msgs/%E6%9C%BA%E5%85%B3/%E9%A3%9F%E7%81%AB%E7%8B%BB%E7%8C%8A",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36256"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16258"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16246,
+        "title": "机关/吞天螭吻",
+        "revisionId": 36257,
+        "revisionTimestamp": "2026-01-26T16:30:21Z",
+        "url": "https://wiki.biligame.com/msgs/%E6%9C%BA%E5%85%B3/%E5%90%9E%E5%A4%A9%E8%9E%AD%E5%90%BB",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36257"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16266"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16247,
+        "title": "机关/裂石睚眦",
+        "revisionId": 36258,
+        "revisionTimestamp": "2026-01-26T16:31:09Z",
+        "url": "https://wiki.biligame.com/msgs/%E6%9C%BA%E5%85%B3/%E8%A3%82%E7%9F%B3%E7%9D%9A%E7%9C%A6",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36258"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16270"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16248,
+        "title": "机关/云屏青龙",
+        "revisionId": 36259,
+        "revisionTimestamp": "2026-01-26T16:32:09Z",
+        "url": "https://wiki.biligame.com/msgs/%E6%9C%BA%E5%85%B3/%E4%BA%91%E5%B1%8F%E9%9D%92%E9%BE%99",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36259"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16274"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16250,
+        "title": "机关/机雷白虎",
+        "revisionId": 36262,
+        "revisionTimestamp": "2026-01-27T04:58:10Z",
+        "url": "https://wiki.biligame.com/msgs/%E6%9C%BA%E5%85%B3/%E6%9C%BA%E9%9B%B7%E7%99%BD%E8%99%8E",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36262"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16277"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16251,
+        "title": "机关/炽羽朱雀",
+        "revisionId": 36263,
+        "revisionTimestamp": "2026-01-27T05:01:12Z",
+        "url": "https://wiki.biligame.com/msgs/%E6%9C%BA%E5%85%B3/%E7%82%BD%E7%BE%BD%E6%9C%B1%E9%9B%80",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36263"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16254"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16284,
+        "title": "机关/灵甲玄武",
+        "revisionId": 36334,
+        "revisionTimestamp": "2026-01-31T11:44:15Z",
+        "url": "https://wiki.biligame.com/msgs/%E6%9C%BA%E5%85%B3/%E7%81%B5%E7%94%B2%E7%8E%84%E6%AD%A6",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36334"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16282"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16704,
+        "title": "戢鳞",
+        "revisionId": 43092,
+        "revisionTimestamp": "2026-12-25T07:26:13Z",
+        "url": "https://wiki.biligame.com/msgs/%E6%88%A2%E9%B3%9E",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43092"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16701"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 15295,
+        "title": "谏战",
+        "revisionId": 32199,
+        "revisionTimestamp": "2025-07-28T04:26:06Z",
+        "url": "https://wiki.biligame.com/msgs/%E8%B0%8F%E6%88%98",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=32199"
+      },
+      "generalIds": [
+        "biligame-msgs:general:15293"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 15559,
+        "title": "急袭/势邓艾（峥嵘）",
+        "revisionId": 43083,
+        "revisionTimestamp": "2026-12-25T07:23:17Z",
+        "url": "https://wiki.biligame.com/msgs/%E6%80%A5%E8%A2%AD/%E5%8A%BF%E9%82%93%E8%89%BE%EF%BC%88%E5%B3%A5%E5%B5%98%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43083"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16113"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16197,
+        "title": "激阵",
+        "revisionId": 36133,
+        "revisionTimestamp": "2026-01-23T04:38:46Z",
+        "url": "https://wiki.biligame.com/msgs/%E6%BF%80%E9%98%B5",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36133"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16195"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16951,
+        "title": "竭雠",
+        "revisionId": 43382,
+        "revisionTimestamp": "2026-12-25T08:32:15Z",
+        "url": "https://wiki.biligame.com/msgs/%E7%AB%AD%E9%9B%A0",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43382"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16954"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16180,
+        "title": "惊帆",
+        "revisionId": 36104,
+        "revisionTimestamp": "2026-01-21T11:00:31Z",
+        "url": "https://wiki.biligame.com/msgs/%E6%83%8A%E5%B8%86",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36104"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16173"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16207,
+        "title": "精妙",
+        "revisionId": 36154,
+        "revisionTimestamp": "2026-01-23T05:05:13Z",
+        "url": "https://wiki.biligame.com/msgs/%E7%B2%BE%E5%A6%99",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36154"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16203"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16366,
+        "title": "烬略",
+        "revisionId": 43348,
+        "revisionTimestamp": "2026-12-25T08:23:00Z",
+        "url": "https://wiki.biligame.com/msgs/%E7%83%AC%E7%95%A5",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43348"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16391"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16411,
+        "title": "烬承",
+        "revisionId": 43347,
+        "revisionTimestamp": "2026-12-25T08:22:32Z",
+        "url": "https://wiki.biligame.com/msgs/%E7%83%AC%E6%89%BF",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43347"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16406"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16462,
+        "title": "进讨/胡渊（守卫剑阁2026）（进讨）",
+        "revisionId": 36702,
+        "revisionTimestamp": "2026-02-18T10:49:29Z",
+        "url": "https://wiki.biligame.com/msgs/%E8%BF%9B%E8%AE%A8/%E8%83%A1%E6%B8%8A%EF%BC%88%E5%AE%88%E5%8D%AB%E5%89%91%E9%98%812026%EF%BC%89%EF%BC%88%E8%BF%9B%E8%AE%A8%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36702"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16459"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16463,
+        "title": "进讨/胡烈（守卫剑阁2026）（进讨）",
+        "revisionId": 36703,
+        "revisionTimestamp": "2026-02-18T10:51:28Z",
+        "url": "https://wiki.biligame.com/msgs/%E8%BF%9B%E8%AE%A8/%E8%83%A1%E7%83%88%EF%BC%88%E5%AE%88%E5%8D%AB%E5%89%91%E9%98%812026%EF%BC%89%EF%BC%88%E8%BF%9B%E8%AE%A8%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36703"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16464"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16194,
+        "title": "绝汲",
+        "revisionId": 36130,
+        "revisionTimestamp": "2026-01-23T04:26:40Z",
+        "url": "https://wiki.biligame.com/msgs/%E7%BB%9D%E6%B1%B2",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36130"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16191"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16622,
+        "title": "据险",
+        "revisionId": 37390,
+        "revisionTimestamp": "2026-03-08T02:52:32Z",
+        "url": "https://wiki.biligame.com/msgs/%E6%8D%AE%E9%99%A9",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=37390"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16618"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 14522,
+        "title": "诳武",
+        "revisionId": 32407,
+        "revisionTimestamp": "2025-08-06T03:22:32Z",
+        "url": "https://wiki.biligame.com/msgs/%E8%AF%B3%E6%AD%A6",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=32407"
+      },
+      "generalIds": [
+        "biligame-msgs:general:14417"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16188,
+        "title": "控魂",
+        "revisionId": 36112,
+        "revisionTimestamp": "2026-01-21T14:47:55Z",
+        "url": "https://wiki.biligame.com/msgs/%E6%8E%A7%E9%AD%82",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36112"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16186"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 13952,
+        "title": "连破/神司马懿（应天）",
+        "revisionId": 37478,
+        "revisionTimestamp": "2026-03-15T07:58:37Z",
+        "url": "https://wiki.biligame.com/msgs/%E8%BF%9E%E7%A0%B4/%E7%A5%9E%E5%8F%B8%E9%A9%AC%E6%87%BF%EF%BC%88%E5%BA%94%E5%A4%A9%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=37478"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16701"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 14914,
+        "title": "栗索",
+        "revisionId": 38934,
+        "revisionTimestamp": "2026-06-11T03:45:12Z",
+        "url": "https://wiki.biligame.com/msgs/%E6%A0%97%E7%B4%A2",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=38934"
+      },
+      "generalIds": [
+        "biligame-msgs:general:15469"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16184,
+        "title": "雷厉",
+        "revisionId": 36108,
+        "revisionTimestamp": "2026-01-21T12:52:45Z",
+        "url": "https://wiki.biligame.com/msgs/%E9%9B%B7%E5%8E%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36108"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16181"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16368,
+        "title": "励战/姜维（守卫剑阁2026）（烬略）",
+        "revisionId": 36548,
+        "revisionTimestamp": "2026-02-14T04:03:10Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%8A%B1%E6%88%98/%E5%A7%9C%E7%BB%B4%EF%BC%88%E5%AE%88%E5%8D%AB%E5%89%91%E9%98%812026%EF%BC%89%EF%BC%88%E7%83%AC%E7%95%A5%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36548"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16391"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16395,
+        "title": "励战/姜维（守卫剑阁2026）（夙志）",
+        "revisionId": 36551,
+        "revisionTimestamp": "2026-02-14T04:06:36Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%8A%B1%E6%88%98/%E5%A7%9C%E7%BB%B4%EF%BC%88%E5%AE%88%E5%8D%AB%E5%89%91%E9%98%812026%EF%BC%89%EF%BC%88%E5%A4%99%E5%BF%97%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36551"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16393"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16403,
+        "title": "励战/姜维（守卫剑阁2026）（覆策）",
+        "revisionId": 36618,
+        "revisionTimestamp": "2026-02-16T12:28:52Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%8A%B1%E6%88%98/%E5%A7%9C%E7%BB%B4%EF%BC%88%E5%AE%88%E5%8D%AB%E5%89%91%E9%98%812026%EF%BC%89%EF%BC%88%E8%A6%86%E7%AD%96%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36618"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16400"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16408,
+        "title": "励战/姜维（守卫剑阁2026）（焚魂）",
+        "revisionId": 36624,
+        "revisionTimestamp": "2026-02-16T13:34:43Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%8A%B1%E6%88%98/%E5%A7%9C%E7%BB%B4%EF%BC%88%E5%AE%88%E5%8D%AB%E5%89%91%E9%98%812026%EF%BC%89%EF%BC%88%E7%84%9A%E9%AD%82%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36624"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16406"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16449,
+        "title": "困援/胡烈（守卫剑阁2026）（奋进）",
+        "revisionId": 36686,
+        "revisionTimestamp": "2026-02-17T09:03:42Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%9B%B0%E6%8F%B4/%E8%83%A1%E7%83%88%EF%BC%88%E5%AE%88%E5%8D%AB%E5%89%91%E9%98%812026%EF%BC%89%EF%BC%88%E5%A5%8B%E8%BF%9B%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36686"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16423"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16465,
+        "title": "困援/胡烈（守卫剑阁2026）（进讨）",
+        "revisionId": 36707,
+        "revisionTimestamp": "2026-02-18T10:53:21Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%9B%B0%E6%8F%B4/%E8%83%A1%E7%83%88%EF%BC%88%E5%AE%88%E5%8D%AB%E5%89%91%E9%98%812026%EF%BC%89%EF%BC%88%E8%BF%9B%E8%AE%A8%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36707"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16464"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16476,
+        "title": "困援/胡烈（守卫剑阁2026）（锋势）",
+        "revisionId": 36757,
+        "revisionTimestamp": "2026-02-18T13:39:34Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%9B%B0%E6%8F%B4/%E8%83%A1%E7%83%88%EF%BC%88%E5%AE%88%E5%8D%AB%E5%89%91%E9%98%812026%EF%BC%89%EF%BC%88%E9%94%8B%E5%8A%BF%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36757"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16474"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16491,
+        "title": "困援/胡烈（守卫剑阁2026）（规诫）",
+        "revisionId": 36777,
+        "revisionTimestamp": "2026-02-18T15:47:46Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%9B%B0%E6%8F%B4/%E8%83%A1%E7%83%88%EF%BC%88%E5%AE%88%E5%8D%AB%E5%89%91%E9%98%812026%EF%BC%89%EF%BC%88%E8%A7%84%E8%AF%AB%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36777"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16487"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16530,
+        "title": "连袭",
+        "revisionId": 37394,
+        "revisionTimestamp": "2026-03-09T03:12:01Z",
+        "url": "https://wiki.biligame.com/msgs/%E8%BF%9E%E8%A2%AD",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=37394"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16525"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16663,
+        "title": "困奋/少年张辽",
+        "revisionId": 37284,
+        "revisionTimestamp": "2026-03-06T14:30:11Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%9B%B0%E5%A5%8B/%E5%B0%91%E5%B9%B4%E5%BC%A0%E8%BE%BD",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=37284"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16628"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16198,
+        "title": "灵锋",
+        "revisionId": 36134,
+        "revisionTimestamp": "2026-01-23T04:41:57Z",
+        "url": "https://wiki.biligame.com/msgs/%E7%81%B5%E9%94%8B",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36134"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16195"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16259,
+        "title": "炼狱/食火狻猊",
+        "revisionId": 43185,
+        "revisionTimestamp": "2026-12-25T07:45:54Z",
+        "url": "https://wiki.biligame.com/msgs/%E7%82%BC%E7%8B%B1/%E9%A3%9F%E7%81%AB%E7%8B%BB%E7%8C%8A",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43185"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16258"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16286,
+        "title": "灵愈",
+        "revisionId": 36337,
+        "revisionTimestamp": "2026-01-31T11:47:56Z",
+        "url": "https://wiki.biligame.com/msgs/%E7%81%B5%E6%84%88",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36337"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16282"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16327,
+        "title": "炼狱/马面",
+        "revisionId": 43187,
+        "revisionTimestamp": "2026-12-25T07:46:34Z",
+        "url": "https://wiki.biligame.com/msgs/%E7%82%BC%E7%8B%B1/%E9%A9%AC%E9%9D%A2",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43187"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16322"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16989,
+        "title": "流澜",
+        "revisionId": 38667,
+        "revisionTimestamp": "2026-06-05T13:18:14Z",
+        "url": "https://wiki.biligame.com/msgs/%E6%B5%81%E6%BE%9C",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=38667"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16988"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16308,
+        "title": "落雷",
+        "revisionId": 36369,
+        "revisionTimestamp": "2026-02-02T05:05:08Z",
+        "url": "https://wiki.biligame.com/msgs/%E8%90%BD%E9%9B%B7",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36369"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16307"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16275,
+        "title": "魔箭/云屏青龙",
+        "revisionId": 36324,
+        "revisionTimestamp": "2026-01-31T07:11:40Z",
+        "url": "https://wiki.biligame.com/msgs/%E9%AD%94%E7%AE%AD/%E4%BA%91%E5%B1%8F%E9%9D%92%E9%BE%99",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36324"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16274"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16314,
+        "title": "冥爆/魉",
+        "revisionId": 43252,
+        "revisionTimestamp": "2026-12-25T08:07:28Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%86%A5%E7%88%86/%E9%AD%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43252"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16311"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16320,
+        "title": "蛮甲",
+        "revisionId": 36391,
+        "revisionTimestamp": "2026-02-03T04:07:21Z",
+        "url": "https://wiki.biligame.com/msgs/%E8%9B%AE%E7%94%B2",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36391"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16315"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16344,
+        "title": "魔道/夜叉",
+        "revisionId": 36427,
+        "revisionTimestamp": "2026-02-06T12:55:17Z",
+        "url": "https://wiki.biligame.com/msgs/%E9%AD%94%E9%81%93/%E5%A4%9C%E5%8F%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36427"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16342"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16346,
+        "title": "魔道/罗刹",
+        "revisionId": 36429,
+        "revisionTimestamp": "2026-02-06T13:07:21Z",
+        "url": "https://wiki.biligame.com/msgs/%E9%AD%94%E9%81%93/%E7%BD%97%E5%88%B9",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36429"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16351"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16349,
+        "title": "魔箭/夜叉",
+        "revisionId": 36437,
+        "revisionTimestamp": "2026-02-07T05:48:55Z",
+        "url": "https://wiki.biligame.com/msgs/%E9%AD%94%E7%AE%AD/%E5%A4%9C%E5%8F%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36437"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16342"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16355,
+        "title": "魔炎/罗刹",
+        "revisionId": 43496,
+        "revisionTimestamp": "2026-12-25T09:35:07Z",
+        "url": "https://wiki.biligame.com/msgs/%E9%AD%94%E7%82%8E/%E7%BD%97%E5%88%B9",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43496"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16351"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16691,
+        "title": "魔道/灾煞星",
+        "revisionId": 37415,
+        "revisionTimestamp": "2026-03-10T01:39:55Z",
+        "url": "https://wiki.biligame.com/msgs/%E9%AD%94%E9%81%93/%E7%81%BE%E7%85%9E%E6%98%9F",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=37415"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16687"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16697,
+        "title": "冥爆/天煞星",
+        "revisionId": 43251,
+        "revisionTimestamp": "2026-12-25T08:07:22Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%86%A5%E7%88%86/%E5%A4%A9%E7%85%9E%E6%98%9F",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43251"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16694"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16700,
+        "title": "魔炎/天煞星",
+        "revisionId": 43495,
+        "revisionTimestamp": "2026-12-25T09:34:34Z",
+        "url": "https://wiki.biligame.com/msgs/%E9%AD%94%E7%82%8E/%E5%A4%A9%E7%85%9E%E6%98%9F",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43495"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16694"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 13485,
+        "title": "纳学",
+        "revisionId": 26766,
+        "revisionTimestamp": "2024-04-12T15:05:00Z",
+        "url": "https://wiki.biligame.com/msgs/%E7%BA%B3%E5%AD%A6",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=26766"
+      },
+      "generalIds": [
+        "biligame-msgs:general:13483"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 15288,
+        "title": "谋立/王凌（谋立）",
+        "revisionId": 43429,
+        "revisionTimestamp": "2026-12-25T08:49:43Z",
+        "url": "https://wiki.biligame.com/msgs/%E8%B0%8B%E7%AB%8B/%E7%8E%8B%E5%87%8C%EF%BC%88%E8%B0%8B%E7%AB%8B%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43429"
+      },
+      "generalIds": [
+        "biligame-msgs:general:15284"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16272,
+        "title": "奈落",
+        "revisionId": 36321,
+        "revisionTimestamp": "2026-01-30T17:25:26Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%A5%88%E8%90%BD",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36321"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16270"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16424,
+        "title": "逆命",
+        "revisionId": 43448,
+        "revisionTimestamp": "2026-12-25T09:26:05Z",
+        "url": "https://wiki.biligame.com/msgs/%E9%80%86%E5%91%BD",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43448"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16413"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16426,
+        "title": "逆势/胡渊（守卫剑阁2026）（奋进）",
+        "revisionId": 36681,
+        "revisionTimestamp": "2026-02-17T08:48:37Z",
+        "url": "https://wiki.biligame.com/msgs/%E9%80%86%E5%8A%BF/%E8%83%A1%E6%B8%8A%EF%BC%88%E5%AE%88%E5%8D%AB%E5%89%91%E9%98%812026%EF%BC%89%EF%BC%88%E5%A5%8B%E8%BF%9B%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36681"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16421"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16453,
+        "title": "逆势/胡渊（守卫剑阁2026）（进讨）",
+        "revisionId": 36690,
+        "revisionTimestamp": "2026-02-17T10:15:40Z",
+        "url": "https://wiki.biligame.com/msgs/%E9%80%86%E5%8A%BF/%E8%83%A1%E6%B8%8A%EF%BC%88%E5%AE%88%E5%8D%AB%E5%89%91%E9%98%812026%EF%BC%89%EF%BC%88%E8%BF%9B%E8%AE%A8%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36690"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16459"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16471,
+        "title": "逆势/胡渊（守卫剑阁2026）（锋势）",
+        "revisionId": 36750,
+        "revisionTimestamp": "2026-02-18T11:19:16Z",
+        "url": "https://wiki.biligame.com/msgs/%E9%80%86%E5%8A%BF/%E8%83%A1%E6%B8%8A%EF%BC%88%E5%AE%88%E5%8D%AB%E5%89%91%E9%98%812026%EF%BC%89%EF%BC%88%E9%94%8B%E5%8A%BF%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36750"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16469"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16483,
+        "title": "逆势/胡渊（守卫剑阁2026）（怒斩）",
+        "revisionId": 36767,
+        "revisionTimestamp": "2026-02-18T15:24:07Z",
+        "url": "https://wiki.biligame.com/msgs/%E9%80%86%E5%8A%BF/%E8%83%A1%E6%B8%8A%EF%BC%88%E5%AE%88%E5%8D%AB%E5%89%91%E9%98%812026%EF%BC%89%EF%BC%88%E6%80%92%E6%96%A9%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36767"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16481"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16486,
+        "title": "怒斩/胡渊（守卫剑阁2026）（怒斩）",
+        "revisionId": 43080,
+        "revisionTimestamp": "2026-12-25T07:22:14Z",
+        "url": "https://wiki.biligame.com/msgs/%E6%80%92%E6%96%A9/%E8%83%A1%E6%B8%8A%EF%BC%88%E5%AE%88%E5%8D%AB%E5%89%91%E9%98%812026%EF%BC%89%EF%BC%88%E6%80%92%E6%96%A9%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43080"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16481"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 15323,
+        "title": "破围/神太史慈（荡魔）",
+        "revisionId": 43368,
+        "revisionTimestamp": "2026-12-25T08:28:46Z",
+        "url": "https://wiki.biligame.com/msgs/%E7%A0%B4%E5%9B%B4/%E7%A5%9E%E5%A4%AA%E5%8F%B2%E6%85%88%EF%BC%88%E8%8D%A1%E9%AD%94%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43368"
+      },
+      "generalIds": [
+        "biligame-msgs:general:15317"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16239,
+        "title": "栖梧",
+        "revisionId": 36250,
+        "revisionTimestamp": "2026-01-26T16:19:37Z",
+        "url": "https://wiki.biligame.com/msgs/%E6%A0%96%E6%A2%A7",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36250"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16236"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16450,
+        "title": "破阵",
+        "revisionId": 43370,
+        "revisionTimestamp": "2026-12-25T08:29:18Z",
+        "url": "https://wiki.biligame.com/msgs/%E7%A0%B4%E9%98%B5",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43370"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16415"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 13234,
+        "title": "巧变/谋张郃（巧变）",
+        "revisionId": 36006,
+        "revisionTimestamp": "2026-01-17T14:02:14Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%B7%A7%E5%8F%98/%E8%B0%8B%E5%BC%A0%E9%83%83%EF%BC%88%E5%B7%A7%E5%8F%98%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36006"
+      },
+      "generalIds": [
+        "biligame-msgs:general:13230"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16329,
+        "title": "强征/白无常",
+        "revisionId": 37412,
+        "revisionTimestamp": "2026-03-10T01:35:48Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%BC%BA%E5%BE%81/%E7%99%BD%E6%97%A0%E5%B8%B8",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=37412"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16328"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16690,
+        "title": "强征/灾煞星",
+        "revisionId": 37414,
+        "revisionTimestamp": "2026-03-10T01:38:24Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%BC%BA%E5%BE%81/%E7%81%BE%E7%85%9E%E6%98%9F",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=37414"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16687"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16302,
+        "title": "山崩/魑",
+        "revisionId": 37173,
+        "revisionTimestamp": "2026-03-06T09:42:12Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%B1%B1%E5%B4%A9/%E9%AD%91",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=37173"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16298"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16467,
+        "title": "扰心",
+        "revisionId": 43096,
+        "revisionTimestamp": "2026-12-25T07:27:24Z",
+        "url": "https://wiki.biligame.com/msgs/%E6%89%B0%E5%BF%83",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43096"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16417"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16646,
+        "title": "山崩/劫煞星",
+        "revisionId": 37176,
+        "revisionTimestamp": "2026-03-06T09:43:22Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%B1%B1%E5%B4%A9/%E5%8A%AB%E7%85%9E%E6%98%9F",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=37176"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16639"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 15326,
+        "title": "神著/神太史慈（荡魔）",
+        "revisionId": 39029,
+        "revisionTimestamp": "2026-06-11T14:00:38Z",
+        "url": "https://wiki.biligame.com/msgs/%E7%A5%9E%E8%91%97/%E7%A5%9E%E5%A4%AA%E5%8F%B2%E6%85%88%EF%BC%88%E8%8D%A1%E9%AD%94%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=39029"
+      },
+      "generalIds": [
+        "biligame-msgs:general:15317"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16479,
+        "title": "蚀界",
+        "revisionId": 43209,
+        "revisionTimestamp": "2026-12-25T07:50:53Z",
+        "url": "https://wiki.biligame.com/msgs/%E8%9A%80%E7%95%8C",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43209"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16419"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16336,
+        "title": "索命/黑无常",
+        "revisionId": 37169,
+        "revisionTimestamp": "2026-03-06T09:38:57Z",
+        "url": "https://wiki.biligame.com/msgs/%E7%B4%A2%E5%91%BD/%E9%BB%91%E6%97%A0%E5%B8%B8",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=37169"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16332"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16371,
+        "title": "夙志",
+        "revisionId": 43302,
+        "revisionTimestamp": "2026-12-25T08:12:53Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%A4%99%E5%BF%97",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43302"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16393"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16425,
+        "title": "索魂",
+        "revisionId": 43390,
+        "revisionTimestamp": "2026-12-25T08:35:30Z",
+        "url": "https://wiki.biligame.com/msgs/%E7%B4%A2%E9%AD%82",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43390"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16413"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16642,
+        "title": "索命/劫煞星",
+        "revisionId": 37171,
+        "revisionTimestamp": "2026-03-06T09:40:15Z",
+        "url": "https://wiki.biligame.com/msgs/%E7%B4%A2%E5%91%BD/%E5%8A%AB%E7%85%9E%E6%98%9F",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=37171"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16639"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16240,
+        "title": "天狱",
+        "revisionId": 36251,
+        "revisionTimestamp": "2026-01-26T16:21:08Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%A4%A9%E7%8B%B1",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36251"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16236"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16257,
+        "title": "天陨",
+        "revisionId": 43306,
+        "revisionTimestamp": "2026-12-25T08:13:50Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%A4%A9%E9%99%A8",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43306"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16254"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16267,
+        "title": "贪食",
+        "revisionId": 36314,
+        "revisionTimestamp": "2026-01-30T16:21:44Z",
+        "url": "https://wiki.biligame.com/msgs/%E8%B4%AA%E9%A3%9F",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36314"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16266"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 17006,
+        "title": "藤簇",
+        "revisionId": 43207,
+        "revisionTimestamp": "2026-12-25T07:50:39Z",
+        "url": "https://wiki.biligame.com/msgs/%E8%97%A4%E7%B0%87",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43207"
+      },
+      "generalIds": [
+        "biligame-msgs:general:17005"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 15315,
+        "title": "挽澜/贾逵（忠佐）",
+        "revisionId": 32238,
+        "revisionTimestamp": "2025-07-30T03:12:55Z",
+        "url": "https://wiki.biligame.com/msgs/%E6%8C%BD%E6%BE%9C/%E8%B4%BE%E9%80%B5%EF%BC%88%E5%BF%A0%E4%BD%90%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=32238"
+      },
+      "generalIds": [
+        "biligame-msgs:general:15311"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 15558,
+        "title": "屯田/势邓艾（峥嵘）",
+        "revisionId": 43325,
+        "revisionTimestamp": "2026-12-25T08:15:23Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%B1%AF%E7%94%B0/%E5%8A%BF%E9%82%93%E8%89%BE%EF%BC%88%E5%B3%A5%E5%B5%98%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43325"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16113"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16269,
+        "title": "吞噬",
+        "revisionId": 36316,
+        "revisionTimestamp": "2026-01-30T16:23:54Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%90%9E%E5%99%AC",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36316"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16266"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16662,
+        "title": "突袭/少年张辽",
+        "revisionId": 37286,
+        "revisionTimestamp": "2026-03-06T14:30:47Z",
+        "url": "https://wiki.biligame.com/msgs/%E7%AA%81%E8%A2%AD/%E5%B0%91%E5%B9%B4%E5%BC%A0%E8%BE%BD",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=37286"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16628"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16707,
+        "title": "完杀/神司马懿（应天）",
+        "revisionId": 37479,
+        "revisionTimestamp": "2026-03-15T11:49:05Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%AE%8C%E6%9D%80/%E7%A5%9E%E5%8F%B8%E9%A9%AC%E6%87%BF%EF%BC%88%E5%BA%94%E5%A4%A9%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=37479"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16701"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16341,
+        "title": "吸星",
+        "revisionId": 36424,
+        "revisionTimestamp": "2026-02-06T12:44:30Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%90%B8%E6%98%9F",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36424"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16332"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16370,
+        "title": "先庇",
+        "revisionId": 43242,
+        "revisionTimestamp": "2026-12-25T08:06:25Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%85%88%E5%BA%87",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43242"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16393"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16557,
+        "title": "武圣/缘关羽",
+        "revisionId": 38944,
+        "revisionTimestamp": "2026-06-11T03:50:33Z",
+        "url": "https://wiki.biligame.com/msgs/%E6%AD%A6%E5%9C%A3/%E7%BC%98%E5%85%B3%E7%BE%BD",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=38944"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16556"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16321,
+        "title": "枭首",
+        "revisionId": 36392,
+        "revisionTimestamp": "2026-02-03T04:08:57Z",
+        "url": "https://wiki.biligame.com/msgs/%E6%9E%AD%E9%A6%96",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36392"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16315"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16405,
+        "title": "薪炬",
+        "revisionId": 43206,
+        "revisionTimestamp": "2026-12-25T07:50:15Z",
+        "url": "https://wiki.biligame.com/msgs/%E8%96%AA%E7%82%AC",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43206"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16400"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16468,
+        "title": "胁制",
+        "revisionId": 36747,
+        "revisionTimestamp": "2026-02-18T11:13:37Z",
+        "url": "https://wiki.biligame.com/msgs/%E8%83%81%E5%88%B6",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36747"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16417"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16484,
+        "title": "骁袭/胡渊（守卫剑阁2026）（怒斩）",
+        "revisionId": 36769,
+        "revisionTimestamp": "2026-02-18T15:28:46Z",
+        "url": "https://wiki.biligame.com/msgs/%E9%AA%81%E8%A2%AD/%E8%83%A1%E6%B8%8A%EF%BC%88%E5%AE%88%E5%8D%AB%E5%89%91%E9%98%812026%EF%BC%89%EF%BC%88%E6%80%92%E6%96%A9%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36769"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16481"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 13818,
+        "title": "勋德",
+        "revisionId": 32289,
+        "revisionTimestamp": "2025-07-31T02:16:19Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%8B%8B%E5%BE%B7",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=32289"
+      },
+      "generalIds": [
+        "biligame-msgs:general:15327"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16190,
+        "title": "玄雷",
+        "revisionId": 36114,
+        "revisionTimestamp": "2026-01-21T15:01:15Z",
+        "url": "https://wiki.biligame.com/msgs/%E7%8E%84%E9%9B%B7",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36114"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16186"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 13487,
+        "title": "遗诫",
+        "revisionId": 26767,
+        "revisionTimestamp": "2024-04-12T15:05:24Z",
+        "url": "https://wiki.biligame.com/msgs/%E9%81%97%E8%AF%AB",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=26767"
+      },
+      "generalIds": [
+        "biligame-msgs:general:13483"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16285,
+        "title": "毅重",
+        "revisionId": 38950,
+        "revisionTimestamp": "2026-06-11T03:51:45Z",
+        "url": "https://wiki.biligame.com/msgs/%E6%AF%85%E9%87%8D",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=38950"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16282"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16478,
+        "title": "业缚",
+        "revisionId": 43221,
+        "revisionTimestamp": "2026-12-25T08:00:42Z",
+        "url": "https://wiki.biligame.com/msgs/%E4%B8%9A%E7%BC%9A",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43221"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16419"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16559,
+        "title": "义绝/缘关羽",
+        "revisionId": 37309,
+        "revisionTimestamp": "2026-03-07T01:49:27Z",
+        "url": "https://wiki.biligame.com/msgs/%E4%B9%89%E7%BB%9D/%E7%BC%98%E5%85%B3%E7%BE%BD",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=37309"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16556"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 1984,
+        "title": "援护/曹洪（援护）",
+        "revisionId": 43111,
+        "revisionTimestamp": "2026-12-25T07:31:09Z",
+        "url": "https://wiki.biligame.com/msgs/%E6%8F%B4%E6%8A%A4/%E6%9B%B9%E6%B4%AA%EF%BC%88%E6%8F%B4%E6%8A%A4%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43111"
+      },
+      "generalIds": [
+        "biligame-msgs:general:15404"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 13950,
+        "title": "英猷",
+        "revisionId": 37451,
+        "revisionTimestamp": "2026-03-14T13:01:05Z",
+        "url": "https://wiki.biligame.com/msgs/%E8%8B%B1%E7%8C%B7",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=37451"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16701"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16237,
+        "title": "浴火/浴火士元",
+        "revisionId": 36265,
+        "revisionTimestamp": "2026-01-27T05:02:58Z",
+        "url": "https://wiki.biligame.com/msgs/%E6%B5%B4%E7%81%AB/%E6%B5%B4%E7%81%AB%E5%A3%AB%E5%85%83",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36265"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16236"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16253,
+        "title": "浴火/炽羽朱雀",
+        "revisionId": 36267,
+        "revisionTimestamp": "2026-01-27T05:03:59Z",
+        "url": "https://wiki.biligame.com/msgs/%E6%B5%B4%E7%81%AB/%E7%82%BD%E7%BE%BD%E6%9C%B1%E9%9B%80",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36267"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16254"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16353,
+        "title": "驭兽/罗刹",
+        "revisionId": 36441,
+        "revisionTimestamp": "2026-02-07T06:01:12Z",
+        "url": "https://wiki.biligame.com/msgs/%E9%A9%AD%E5%85%BD/%E7%BD%97%E5%88%B9",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36441"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16351"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16527,
+        "title": "游掠",
+        "revisionId": 43176,
+        "revisionTimestamp": "2026-12-25T07:44:24Z",
+        "url": "https://wiki.biligame.com/msgs/%E6%B8%B8%E6%8E%A0",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43176"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16525"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16698,
+        "title": "浴火/天煞星",
+        "revisionId": 37424,
+        "revisionTimestamp": "2026-03-10T08:33:01Z",
+        "url": "https://wiki.biligame.com/msgs/%E6%B5%B4%E7%81%AB/%E5%A4%A9%E7%85%9E%E6%98%9F",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=37424"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16694"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16705,
+        "title": "应天",
+        "revisionId": 37452,
+        "revisionTimestamp": "2026-03-14T13:07:54Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%BA%94%E5%A4%A9",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=37452"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16701"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 15560,
+        "title": "凿险/势邓艾（峥嵘）",
+        "revisionId": 43272,
+        "revisionTimestamp": "2026-12-25T08:09:49Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%87%BF%E9%99%A9/%E5%8A%BF%E9%82%93%E8%89%BE%EF%BC%88%E5%B3%A5%E5%B5%98%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43272"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16113"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16452,
+        "title": "仗势",
+        "revisionId": 43232,
+        "revisionTimestamp": "2026-12-25T08:05:18Z",
+        "url": "https://wiki.biligame.com/msgs/%E4%BB%97%E5%8A%BF",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43232"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16415"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16480,
+        "title": "瘴临",
+        "revisionId": 43362,
+        "revisionTimestamp": "2026-12-25T08:26:56Z",
+        "url": "https://wiki.biligame.com/msgs/%E7%98%B4%E4%B8%B4",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43362"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16419"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16206,
+        "title": "智囊/工神月英",
+        "revisionId": 36152,
+        "revisionTimestamp": "2026-01-23T05:03:38Z",
+        "url": "https://wiki.biligame.com/msgs/%E6%99%BA%E5%9B%8A/%E5%B7%A5%E7%A5%9E%E6%9C%88%E8%8B%B1",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36152"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16203"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16279,
+        "title": "镇卫/机雷白虎",
+        "revisionId": 36328,
+        "revisionTimestamp": "2026-01-31T07:16:12Z",
+        "url": "https://wiki.biligame.com/msgs/%E9%95%87%E5%8D%AB/%E6%9C%BA%E9%9B%B7%E7%99%BD%E8%99%8E",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36328"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16277"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 12802,
+        "title": "自守/谋刘表",
+        "revisionId": 22990,
+        "revisionTimestamp": "2023-05-17T04:41:03Z",
+        "url": "https://wiki.biligame.com/msgs/%E8%87%AA%E5%AE%88/%E8%B0%8B%E5%88%98%E8%A1%A8",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=22990"
+      },
+      "generalIds": [
+        "biligame-msgs:general:12798"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 14913,
+        "title": "筑关",
+        "revisionId": 32732,
+        "revisionTimestamp": "2025-08-17T07:28:16Z",
+        "url": "https://wiki.biligame.com/msgs/%E7%AD%91%E5%85%B3",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=32732"
+      },
+      "generalIds": [
+        "biligame-msgs:general:15469"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 15290,
+        "title": "自缚/王凌（谋立）",
+        "revisionId": 43408,
+        "revisionTimestamp": "2026-12-25T08:43:08Z",
+        "url": "https://wiki.biligame.com/msgs/%E8%87%AA%E7%BC%9A/%E7%8E%8B%E5%87%8C%EF%BC%88%E8%B0%8B%E7%AB%8B%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43408"
+      },
+      "generalIds": [
+        "biligame-msgs:general:15284"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 15310,
+        "title": "忠佐/贾逵（忠佐）",
+        "revisionId": 40779,
+        "revisionTimestamp": "2026-10-22T05:31:50Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%BF%A0%E4%BD%90/%E8%B4%BE%E9%80%B5%EF%BC%88%E5%BF%A0%E4%BD%90%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=40779"
+      },
+      "generalIds": [
+        "biligame-msgs:general:15311"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 12803,
+        "title": "宗室/谋刘表",
+        "revisionId": 22989,
+        "revisionTimestamp": "2023-05-17T04:40:54Z",
+        "url": "https://wiki.biligame.com/msgs/%E5%AE%97%E5%AE%A4/%E8%B0%8B%E5%88%98%E8%A1%A8",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=22989"
+      },
+      "generalIds": [
+        "biligame-msgs:general:12798"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 15345,
+        "title": "罪辞/孙邵（罪辞）",
+        "revisionId": 41830,
+        "revisionTimestamp": "2026-12-23T11:25:10Z",
+        "url": "https://wiki.biligame.com/msgs/%E7%BD%AA%E8%BE%9E/%E5%AD%99%E9%82%B5%EF%BC%88%E7%BD%AA%E8%BE%9E%EF%BC%89",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41830"
+      },
+      "generalIds": [
+        "biligame-msgs:general:15342"
+      ]
+    },
+    {
+      "source": {
+        "site": "biligame-msgs",
+        "pageId": 16331,
+        "title": "醉酒",
+        "revisionId": 36406,
+        "revisionTimestamp": "2026-02-04T04:52:14Z",
+        "url": "https://wiki.biligame.com/msgs/%E9%86%89%E9%85%92",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36406"
+      },
+      "generalIds": [
+        "biligame-msgs:general:16328"
+      ]
+    }
+  ],
+  "mixedExclusions": [
+    {
+      "pageId": 5229,
+      "revisionId": 32252,
+      "generalIds": [
+        "biligame-msgs:general:15317"
+      ],
+      "sourceSha256": "75b5e8c292312e715574266c49c083e319cc33877827d618f88c6a7eeebc6e54"
+    }
+  ],
+  "capabilityCounts": {
+    "card.draw": 944,
+    "card.move": 916,
+    "card.discard": 757,
+    "card.viewAs": 336,
+    "card.use": 1046,
+    "card.respond": 301,
+    "card.reveal": 192,
+    "card.inspect": 94,
+    "card.deckOrder": 143,
+    "card.search": 134,
+    "card.shuffle": 3,
+    "card.discardHand": 12,
+    "card.distribute": 19,
+    "card.distributeAttached": 3,
+    "card.enterDiscard": 87,
+    "card.searchDiscard": 34,
+    "card.classify": 30,
+    "health.damage": 817,
+    "health.lose": 218,
+    "health.recover": 263,
+    "health.max": 185,
+    "armor.gain": 24,
+    "armor.lose": 4,
+    "resource.gain": 24,
+    "resource.spend": 23,
+    "resource.limit": 5,
+    "resource.overflow": 1,
+    "query.healthFloor": 3,
+    "query.healthDelta": 1,
+    "resource.query": 19,
+    "mark.write": 326,
+    "skill.acquire": 194,
+    "skill.disable": 89,
+    "rule.modify": 360,
+    "usage.spent": 20,
+    "usage.limit": 920,
+    "phase.control": 187,
+    "turn.interrupt": 1,
+    "turn.extra": 41,
+    "event.cancel": 149,
+    "event.replace": 140,
+    "choice.request": 2109,
+    "choice.simultaneous": 27,
+    "response.delegate": 40,
+    "judgement.resolve": 114,
+    "judgement.replace": 5,
+    "contest.pindian": 79,
+    "status.chain": 52,
+    "status.turnOver": 51,
+    "relation.distance": 380,
+    "relation.seat": 10,
+    "character.transform": 2,
+    "mission.state": 101,
+    "history.phaseInjury": 3,
+    "history.recordFace": 15,
+    "history.query": 178,
+    "zone.disableJudgement": 3,
+    "zone.disableEquipment": 4,
+    "card.blockHand": 3,
+    "rule.ignoreArmor": 10,
+    "rule.unlimitedDistance": 88,
+    "usage.increase": 27,
+    "rule.unlimitedTarget": 5,
+    "equipment.slot": 24,
+    "card.remove": 8,
+    "card.relabel": 22,
+    "query.handLimit": 143,
+    "query.wounded": 1,
+    "skill.virtual": 33,
+    "card.introduce": 23,
+    "equipment.virtual": 8,
+    "skill.modify": 19,
+    "relation.ally": 12,
+    "choice.predict": 3,
+    "skill.repeat": 4,
+    "skill.amplify": 1,
+    "rule.increaseHandLimit": 1,
+    "card.repeatResolution": 6,
+    "card.gainNamed": 16,
+    "damage.adjustChain": 3,
+    "health.set": 23,
+    "character.removeDeputy": 4,
+    "status.restore": 11,
+    "query.forceRange": 7,
+    "choice.requireWhen": 1,
+    "query.formation": 6,
+    "character.conceal": 1,
+    "rule.blockReveal": 3,
+    "card.claimDiscard": 22,
+    "query.factionCount": 22,
+    "query.factionSize": 4,
+    "query.matchFaction": 40,
+    "query.population": 23,
+    "query.handSum": 1,
+    "query.halfDown": 7,
+    "card.distributeDiscard": 2,
+    "card.attachDiscard": 3,
+    "relation.addDistance": 57,
+    "query.rangeCount": 4,
+    "target.excludePrevious": 1,
+    "phase.skipOverlap": 1,
+    "choice.optionSubset": 1,
+    "response.forbid": 53,
+    "card.gainDamage": 2,
+    "card.takeEach": 2,
+    "usage.firstCard": 2,
+    "card.discardSuit": 3,
+    "card.drawTo": 40,
+    "card.discardMinimum": 7,
+    "card.attachNamed": 67,
+    "card.drawEqual": 31,
+    "card.keepAndDiscard": 2,
+    "character.drawReserve": 0,
+    "character.replenishReserve": 0,
+    "character.removeVisitor": 0,
+    "skill.invokeBorrowed": 0,
+    "skill.acquireByFaction": 1,
+    "skill.acquireMissing": 2,
+    "faction.change": 12
+  },
+  "unlinkedCapabilityCounts": {
+    "card.draw": 1,
+    "card.move": 1,
+    "card.discard": 0,
+    "card.viewAs": 0,
+    "card.use": 1,
+    "card.respond": 1,
+    "card.reveal": 0,
+    "card.inspect": 0,
+    "card.deckOrder": 0,
+    "card.search": 0,
+    "card.shuffle": 0,
+    "card.discardHand": 0,
+    "card.distribute": 0,
+    "card.distributeAttached": 0,
+    "card.enterDiscard": 0,
+    "card.searchDiscard": 0,
+    "card.classify": 0,
+    "health.damage": 0,
+    "health.lose": 0,
+    "health.recover": 0,
+    "health.max": 2,
+    "armor.gain": 0,
+    "armor.lose": 0,
+    "resource.gain": 0,
+    "resource.spend": 0,
+    "resource.limit": 0,
+    "resource.overflow": 0,
+    "query.healthFloor": 0,
+    "query.healthDelta": 0,
+    "resource.query": 0,
+    "mark.write": 3,
+    "skill.acquire": 5,
+    "skill.disable": 0,
+    "rule.modify": 1,
+    "usage.spent": 0,
+    "usage.limit": 2,
+    "phase.control": 0,
+    "turn.interrupt": 0,
+    "turn.extra": 1,
+    "event.cancel": 0,
+    "event.replace": 0,
+    "choice.request": 4,
+    "choice.simultaneous": 0,
+    "response.delegate": 0,
+    "judgement.resolve": 0,
+    "judgement.replace": 0,
+    "contest.pindian": 0,
+    "status.chain": 0,
+    "status.turnOver": 0,
+    "relation.distance": 0,
+    "relation.seat": 0,
+    "character.transform": 0,
+    "mission.state": 2,
+    "history.phaseInjury": 0,
+    "history.recordFace": 0,
+    "history.query": 0,
+    "zone.disableJudgement": 0,
+    "zone.disableEquipment": 0,
+    "card.blockHand": 0,
+    "rule.ignoreArmor": 0,
+    "rule.unlimitedDistance": 0,
+    "usage.increase": 0,
+    "rule.unlimitedTarget": 0,
+    "equipment.slot": 0,
+    "card.remove": 0,
+    "card.relabel": 0,
+    "query.handLimit": 0,
+    "query.wounded": 0,
+    "skill.virtual": 0,
+    "card.introduce": 0,
+    "equipment.virtual": 0,
+    "skill.modify": 0,
+    "relation.ally": 0,
+    "choice.predict": 0,
+    "skill.repeat": 0,
+    "skill.amplify": 0,
+    "rule.increaseHandLimit": 0,
+    "card.repeatResolution": 0,
+    "card.gainNamed": 0,
+    "damage.adjustChain": 0,
+    "health.set": 0,
+    "character.removeDeputy": 0,
+    "status.restore": 0,
+    "query.forceRange": 0,
+    "choice.requireWhen": 0,
+    "query.formation": 0,
+    "character.conceal": 0,
+    "rule.blockReveal": 0,
+    "card.claimDiscard": 0,
+    "query.factionCount": 0,
+    "query.factionSize": 0,
+    "query.matchFaction": 0,
+    "query.population": 0,
+    "query.handSum": 0,
+    "query.halfDown": 0,
+    "card.distributeDiscard": 0,
+    "card.attachDiscard": 0,
+    "relation.addDistance": 0,
+    "query.rangeCount": 0,
+    "target.excludePrevious": 0,
+    "phase.skipOverlap": 0,
+    "choice.optionSubset": 0,
+    "response.forbid": 0,
+    "card.gainDamage": 0,
+    "card.takeEach": 0,
+    "usage.firstCard": 0,
+    "card.discardSuit": 0,
+    "card.drawTo": 0,
+    "card.discardMinimum": 0,
+    "card.attachNamed": 1,
+    "card.drawEqual": 2,
+    "card.keepAndDiscard": 0,
+    "character.drawReserve": 1,
+    "character.replenishReserve": 1,
+    "character.removeVisitor": 1,
+    "skill.invokeBorrowed": 1,
+    "skill.acquireByFaction": 2,
+    "skill.acquireMissing": 3,
+    "faction.change": 0
+  },
+  "issues": [
+    {
+      "stage": "owner-unlinked",
+      "pageId": 13943,
+      "title": "拜印/极略神司马",
+      "declaredOwner": "极略神司马",
+      "message": "No verified general page or redirect for declared owner"
+    },
+    {
+      "stage": "owner-unlinked",
+      "pageId": 13946,
+      "title": "极略/极略神司马",
+      "declaredOwner": "极略神司马",
+      "message": "No verified general page or redirect for declared owner"
+    },
+    {
+      "stage": "owner-unlinked",
+      "pageId": 13945,
+      "title": "连破/极略神司马",
+      "declaredOwner": "极略神司马",
+      "message": "No verified general page or redirect for declared owner"
+    },
+    {
+      "stage": "owner-unlinked",
+      "pageId": 15530,
+      "title": "评鉴",
+      "declaredOwner": "起许劭",
+      "message": "No verified general page or redirect for declared owner"
+    },
+    {
+      "stage": "owner-unlinked",
+      "pageId": 13944,
+      "title": "忍戒/极略神司马",
+      "declaredOwner": "极略神司马",
+      "message": "No verified general page or redirect for declared owner"
+    },
+    {
+      "stage": "owner-unlinked",
+      "pageId": 15529,
+      "title": "盈门",
+      "declaredOwner": "起许劭",
+      "message": "No verified general page or redirect for declared owner"
+    }
+  ],
+  "completenessMeaning": "Acquisition and parsing coverage only; lexical tags do not establish semantic equivalence or runtime admission.",
+  "rights": "Only names, classification, revision references, fingerprints, and independently selected mechanism labels are published. Descriptions, voice lines, artwork, and audio are not redistributed.",
+  "artifacts": {
+    "generals.json": {
+      "sha256": "82b94ab248af971685ed2e585f7976fc09df1239e1f61ee0f8b88cc468291bdf",
+      "bytes": 504087
+    },
+    "skills.json": {
+      "sha256": "70d9eec5e8a5f148fc43df2d81ca9b8d590eddcb0cebc31a6506a77c517d2b09",
+      "bytes": 4491636
+    },
+    "unlinked.json": {
+      "sha256": "5c353d4a205f1a5bc8cfbdb7aa3c1e16a67ab9f6b725d59c1b5a3e0d543c8a3a",
+      "bytes": 10926
+    },
+    "evidence.json": {
+      "sha256": "fa8b3c1be84b53ad51cbd7d891b0c8d7af1c686eaff58cc970c561e3ca53da46",
+      "bytes": 1916291
+    }
+  }
+}

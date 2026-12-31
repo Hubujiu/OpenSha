@@ -5,6 +5,7 @@ import {createHash} from "node:crypto";
 import {pilotIdentity} from "../../standard/hero-pilot.ts";
 import {newMatch,submit,trySubmit,restore,encode,perspective,chooseBotAction,checkState} from "../../engine/index.ts";
 import {project,command,certify} from "../../engine/kernel.ts";
+import {comparisonMatches} from "../../engine/atomic/comparison-check.ts";
 import {printed} from "../../engine/abilities/filters.ts";
 const key="msgs-3664-classic/sk-3668",version="msgs-3664-classic",mode=pilotIdentity(5,version);
 const sha=x=>createHash("sha256").update(x).digest("hex");
@@ -60,7 +61,7 @@ function run(seed,desired){
     assert.equal(next.pilot.comparePending.length,1);assert.equal(next.transfers.length,0);
     assert.ok(!m.state.events.some(e=>e.seq>g.sequence&&e.type==="reveal"),"first choice never reveals");
     const b=structuredClone(next);b.pilot.comparePending[0].first=planned.b+1;
-    assert.throws(()=>certify(before,b,cmd));neg.push({name:"wrong-first-owner",at:i,b});
+    assert.equal(comparisonMatches(before,b,cmd),false);assert.throws(()=>certify(before,b,cmd));neg.push({name:"wrong-first-owner",at:i,b});
   }
   if(tag==="comparePeer"){
     assert.equal(next.pilot.compareResults.length,1);
@@ -68,12 +69,18 @@ function run(seed,desired){
     assert.deepEqual(r.cards,[planned.a,planned.b]);
     const events=m.state.events.filter(e=>e.seq>g.sequence),reveals=events.filter(e=>e.type==="reveal");
     assert.deepEqual(reveals.slice(0,2).map(e=>[e.actor,e.card]),[[r.owner,planned.a],[r.target,planned.b]]);
-    if(r.winner!==0)assert.ok(events.some(e=>e.type==="damage"&&e.source===r.winner-1&&e.actor===r.loser-1&&e.amount===1),"ordinary observed winner damage");
+    if(r.winner!==0){
+      assert.ok(events.some(e=>e.type==="damage"&&e.source===r.winner-1&&e.actor===r.loser-1&&e.amount===1),"ordinary observed winner damage");
+      const b=structuredClone(next);
+      b.people[r.loser-1].changes=[];
+      assert.equal(comparisonMatches(before,b,cmd),false,"winner damage must settle or have intervention evidence");
+      assert.throws(()=>certify(before,b,cmd));neg.push({name:"omit-winner-damage",at:i,b});
+    }
     else assert.ok(!events.some(e=>e.type==="damage"),"tie no damage");
     const moves=next.transfers.slice(0,4);
     assert.deepEqual(moves.map(x=>[x.id,x.src,x.dst]),[[planned.a,3+4*r.owner,2],[planned.b,3+4*r.target,2],[planned.a,2,1],[planned.b,2,1]]);
     for(const [name,mutate] of [["winner",x=>x.pilot.compareResults[0].winner=r.winner===0?1:0],["rank",x=>x.pilot.compareResults[0].ranks[0]++],["missing-result",x=>x.pilot.compareResults=[]],[" wrong-move",x=>x.transfers[0].src=3+4*r.target]]){
-      const b=structuredClone(next);mutate(b);assert.throws(()=>certify(before,b,cmd));neg.push({name:name.trim(),at:i,b});
+      const b=structuredClone(next);mutate(b);assert.equal(comparisonMatches(before,b,cmd),false,name);assert.throws(()=>certify(before,b,cmd));neg.push({name:name.trim(),at:i,b});
     }
     compareAt=i;outcome=r;done=true;
   }

@@ -1,6 +1,6 @@
 import type {Game} from "../engine/model.ts";
 import {chooseBotAction,perspective} from "../engine/index.ts";
-import {haoHero,haoDelta} from "../engine/abilities/h4b-hao-binding.ts";
+import {haoHero,haoDelta} from "./h4b-hao-reference.ts";
 export function haoDecision(g:Game,policy:"draw"|"discard"|"zero"|"decline"){
   const q=g.prompt!,v=perspective(g,q.actor),p=g.players[q.actor];
   const i=v.candidates.findIndex(h=>h.versionKey===haoHero.versionKey);
@@ -30,7 +30,7 @@ export function haoHighDecision(g:Game){
   }
   if(q.kind==="play"&&h?.life==="alive"){
     if(p===h||p.general?.name==="吕蒙")return v.actions.find(a=>a.type==="end")!;
-    if(h.haoOrders?.some(o=>o.ownDone)&&h.hand.length<9){
+    if(g.recordJournal?.orders?.some(o=>o.ownDone)&&h.hand.length<9){
       const aid=v.actions.find(a=>a.type==="activate"&&a.name==="仁德");
       if(aid)return aid;
       const harvest=v.actions.find(a=>a.type==="play"&&g.scenario.cards[a.card].name==="五谷丰登");

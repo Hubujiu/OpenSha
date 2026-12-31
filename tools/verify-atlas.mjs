@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import {newMatch,encode,submit,restore,checkState,legalActions} from "../engine/index.ts";
 import {command,project} from "../engine/kernel.ts";
 import {atlasMode,atlasDecision} from "../tests/atlas-pilot.ts";
-import {peiXiu,grantKey} from "../engine/abilities/atlas-binding.ts";
+import {peiXiu,grantKey} from "../tests/set-trials.ts";
 process.chdir(fileURLToPath(new URL("../",import.meta.url)));
 
 function match(seed,cancel=false){
@@ -41,7 +41,7 @@ function run(traces,negative=false,verb="verify"){
   const r=spawnSync("formal/.lake/build/bin/rules"+(process.platform==="win32"?".exe":""),[verb,path],{encoding:"utf8"});
   if(r.error)throw r.error;
   assert.equal(r.status,negative?1:0,r.stderr);
-  if(negative)assert.match(r.stderr,/invalid atlas history or payment|rejected after revision/);
+  if(negative)assert.match(r.stderr,/invalid ordered selection, rank history or repayment|rejected after revision/);
   console.log(negative?r.stderr.trim():r.stdout.trim());
 }
 run([match(1,true)],false,"prefix");

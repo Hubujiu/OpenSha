@@ -1,7 +1,9 @@
+import OpenSha.UnifiedTransfer
 import OpenSha.Ruleset.Prefix
 import OpenSha.Ruleset.Observation
 import OpenSha.Ruleset.Transfer
 import OpenSha.Ruleset.Contract
+import OpenSha.Ruleset.MarkLedger
 
 /-!
 The live host is allowed to implement its own physical effects. For this
@@ -164,8 +166,15 @@ def endCall (s : State) : Option State :=
 
 def expected (v : View) (st : Stack) (l : Label) : Option View :=
   match st,l with
-  | .active _ :: .pending e _ :: _, .automatic (.execute k op) => Transfer.exactResult v e k op
+  | .active _ :: .pending e _ :: _, .automatic (.execute k op) =>
+    UnifiedTransfer.project v (UnifiedLowering.lower v e k "" op)
   | _, _ => none
+
+theorem expected_exact (v : View) (st : Stack) (e : Signal) (k holder : Key)
+    (pending : List Key) (op : Operation) :
+    expected v (.active holder :: .pending e pending :: st) (.automatic (.execute k op)) =
+      Transfer.exactResult v e k op :=
+  UnifiedTransfer.exact v e k "" op
 
 def notice (b : Library) (v : View) (st : Stack) (l : Label) (result : Option View) :
     Option Signal := do
@@ -305,18 +314,33 @@ structure Bundle where
 
 def check (x : Bundle) : Bool :=
   x.pack.ok && 0 < x.seats &&
-  ((walk x.pack.rules x.seats x.cards {} x.journal x.journal).map State.closed).getD false
+  ((walk x.pack.rules x.seats x.cards {} x.journal x.journal).map State.closed).getD false &&
+  (MarkLedger.walk x.pack.rules x.seats [] x.journal).isSome
+
+/-- A self-contained journal starts with no persistent marks. Every observed
+    public view must agree with the preceding writes across all root calls. -/
+theorem check_marks {x : Bundle} (ok : check x) :
+    ∃ held, MarkLedger.walk x.pack.rules x.seats [] x.journal = some held ∧
+      ∀ k, MarkLedger.persistent x.pack.rules k = true →
+        (k ∈ held ↔ MarkLedger.issued k ∈ x.journal) := by
+  have seen := (Bool.and_eq_true _ _).mp ok |>.2
+  cases result : MarkLedger.walk x.pack.rules x.seats [] x.journal with
+  | none => simp [result] at seen
+  | some held =>
+    refine ⟨held,rfl,?_⟩
+    intro k keep
+    simpa using MarkLedger.walk_iff result keep
 
 theorem check_sound {x : Bundle} (ok : check x) :
     Unique x.pack.rules ∧ scan x.pack.rules [] (x.journal.filterMap label) = some [] := by
   simp only [check,Bool.and_eq_true] at ok
-  have pack := ok.1.1
+  have pack := ok.1.1.1
   simp only [Pack.ok,Bool.and_eq_true] at pack
   refine ⟨approved_unique pack.1.1.2,?_⟩
   cases h : walk x.pack.rules x.seats x.cards {} x.journal x.journal with
   | none => simp [h] at ok
   | some st =>
-    have closed := ok.2
+    have closed := ok.1.2
     simp [h,State.closed] at closed
     have balanced := walk_scan h
     rw [closed.2] at balanced

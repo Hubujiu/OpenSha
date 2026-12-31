@@ -1,0 +1,27 @@
+// Compatibility modes use named mechanics outside the general skill registry.
+// [ID, title, timing, behaviour, concepts, Effect routes, implementation sites]
+export const modes=[
+  ["contest/redraw","换牌","开局","选择换起手牌并将旧牌洗回","ask draw move random",["redraw"],["contest/events#contestEffect"]],
+  ["contest/support","同伴阵亡","队友死亡","按模式选择摸牌、回复或放弃","death option draw heal",["support","draw","heal"],["contest/verdict#contestDeath","contest/events#contestEffect"]],
+  ["contest/adaptive","应变","使用或打出最后手牌","每回合一次摸一张","once history draw",["logSkill","draw"],["contest/events#adapt"]],
+  ["contest/host","跋扈","准备及杀次数查询","按主位规则多摸牌和增加杀次数","draw quota",["phase"],["contest/events#contestPhase","contest/events#attackBudget"]],
+  ["contest/prepare","备战","准备阶段","按模式给首位额外摸牌","draw mode",["phase"],["contest/events#contestPhase"]],
+  ["contest/clearDelay","飞扬","主位判定阶段","选两张手牌支付后弃一张判定区牌","select pay discard delay",["clearDelay","payment","discard"],["contest/events#contestPhase","contest/events#contestEffect"]],
+  ["contest/fatigue","久战","结束阶段","按轮次与上次接阵记录失去体力","history loseHp",["loseHp"],["contest/events#contestPhase"]],
+  ["contest/pact","同契","同伴主动使用杀或桃前","弃同名牌令杀增伤或桃的使用者摸二","pay assist damageMod draw",["commitPlay","discard","draw"],["contest/events#askSupport"]],
+  ["contest/ward","守契","首位即将受伤","可消耗共同保护次数抵挡本次伤害，拒绝则继续","ask count prevent",["applyDamage","ward"],["contest/events#blockHit","contest/events#contestEffect"]],
+  ["contest/bonds","同袍","友军将造成伤害","扣减共享保护次数防止伤害","count prevent",["applyDamage"],["contest/events#blockHit"]],
+  ["contest/loot","夺宝","竞速造成伤害或死亡","按规则转移宝物计数","count mode",["applyDamage"],["contest/verdict#raid","contest/verdict#distribute"]],
+  ["contest/mission","烽火","准备、行动及累计伤害达三或八","多摸一、增加杀次数，按全局加成摸牌、强化杀、补牌或检索。达标随机择技，可重选","count random option once draw quota damageMod search",["mission","talent","draw","applyDamage"],["contest/events#contestDamage","contest/events#contestEffect","contest/events#contestPhase","zones#detach","damage#damage"]],
+  ["contest/talent","领悟","烽火选定后","追加已选基础技能并摸两张","grant draw",["talent"],["abilities/acquisition#talents","contest/events#contestEffect"]],
+  ["contest/recon","查探","伤害未明置目标后","消耗一点怒气获得有权限的私有阵营或身份情报","count peek mode",["recon"],["contest/events#contestDamage","contest/events#contestEffect"]],
+  ["contest/charge","蓄锐","第二轮起出牌阶段","消耗一点怒气，本回合下一次杀增加所需闪数","count once respond",["charge","attack"],["contest/events#contestActions","contest/events#contestEffect","use#commit"]],
+  ["contest/unveiled","亮将","回合开始","按模式解除暗置","mode grant",["start"],["contest/events#beginContestTurn"]],
+  ["contest/unveil","亮明主公","准备或濒死时","转为可见，回复一点并摸一张","mode heal draw",["unveil"],["contest/events#contestPhase","contest/events#revealDying","contest/events#contestEffect"]],
+  ["contest/escape","脱身","伪装者首次濒死","检查怒气和全场存活条件，清区重置并回至二点、摸三","once rescue count discard flip link heal draw",["distress"],["contest/events#revealDying"]],
+  ["contest/march","行军","棋盘模式出牌阶段","选择可达格子更新位置，每回合一次","once mode option distance",["march"],["contest/events#contestActions","contest/events#contestEffect"]],
+  ["contest/supply","协力","同盟出牌阶段","交一张可赠手牌给同伴","once select give",["supply","flag","gift"],["contest/events#contestActivation","contest/events#contestEffect"]],
+  ["contest/trade","强易","同盟首位出牌阶段","选未交换过的角色取一至两张，再交还等量手牌","once target take give exchange",["trade","take","gift"],["contest/events#trade"]],
+  ["contest/betrayal","内讧","阵亡归因","记录同盟破裂与失败","death mode",[],["contest/verdict#contestDeath"]],
+  ["contest/relay","接阵","替补进入时","替换出阵角色并重建该座位技能","mode grant phase",[],["contest/verdict#advanceContest"]],
+];

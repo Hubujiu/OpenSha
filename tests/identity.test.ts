@@ -2,7 +2,7 @@ import { expect, test } from "nsh/test";
 import { chooseBotAction } from "../engine/bot.ts";
 import { createGame } from "../engine/game.ts";
 import { checkState } from "../engine/invariants.ts";
-import { encode, newMatch, restore, submit } from "../engine/match.ts";
+import { encode, newMatch, restoreAsync, submit } from "../engine/match.ts";
 import { useTimings } from "../engine/model.ts";
 import type { Game } from "../engine/model.ts";
 import { distance, legalActions } from "../engine/rules.ts";
@@ -296,7 +296,7 @@ test("instigation cannot open a branch with no legal second target", () => {
 
 test("real identity replay across draft and response boundaries", async () => {
   // NSH limits each synchronous JS call to two seconds. Let the host
-  // run between batches and give the complete replay its own turn.
+  // run between batches in both the original and the restored replay.
   const yieldToHost = () => new Promise<void>(resolve => setTimeout(resolve, 0));
   const config = identity(8, true);
   let m = newMatch(config, 76);
@@ -304,12 +304,14 @@ test("real identity replay across draft and response boundaries", async () => {
     checkState(m.state);
     const v = perspective(m.state, m.state.prompt.actor);
     m = submit(m, chooseBotAction(v));
-    if (m.state.revision % 128 === 0) await yieldToHost();
+    if (m.state.revision % 32 === 0) await yieldToHost();
   }
   expect(m.state.result).not.toBeNull();
   const text = encode(m);
   await yieldToHost();
-  expect(restore(config, text)).toEqual(m);
+  const restored=await restoreAsync(config, text);
+  expect(restored).toEqual(m);
+  expect(encode(restored)).toBe(text);
 });
 
 test("[hujia] 护驾 can request a second ally for [wushuang] 无双; refusal returns to the lord's own 闪", () => {

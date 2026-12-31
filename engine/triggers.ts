@@ -1,6 +1,10 @@
+import { enqueueEffects, popEffect, replaceEffect, retainEffects } from "./atomic/stack.ts";
+import {expectedResult,requireResult} from "./atomic/projection.ts";
+import { writeRuleMark } from "./atomic/apply.ts";
+import { lowerOperation } from "./atomic/lower.ts";
 import type { Effect, Game, Trace, Use } from "./model.ts";
 import type { Key, Note, Operation, Program, Signal, View } from "./ruleset/language.ts";
-import { ruleById, listens, agenda, eligible, enabled, resolve, resolveQuery, sameKey, signal, snapshot, testGuard } from "./ruleset/core.ts";
+import { ruleById, listens, agenda, eligible, enabled, resolveQuery, signal, snapshot, testGuard } from "./ruleset/core.ts";
 
 /** Explicit continuations of OpenSha.Ruleset.dispatch. No procedure, live
  * state reference, or externally injectable Effect appears in a pack. */
@@ -10,10 +14,10 @@ export type BusFrame =
   | { op:"return"; key:Key }
   | { op:"eval"; event:Signal; key:Key; body:Program }
   | { op:"answer"; event:Signal; key:Key; yes:boolean; body:Program }
-  | { op:"output" };
+  | { op:"output"; expected?:View };
 
 const job = (frame:BusFrame):Effect => ({kind:"bus",frame});
-const push = (g:Game,frame:BusFrame) => g.stack.push(job(frame));
+const push = (g:Game,frame:BusFrame) => enqueueEffects(g,job(frame));
 const log = (g:Game,note:Note) => g.journal.push({step:{label:{automatic:{note}}}});
 const title = (g:Game,id:number) => g.rules.labels.find(x=>x.id === id)?.title ?? "规则 " + id;
 
@@ -28,40 +32,35 @@ export function recordTarget(g:Game,use:Use) {
   if (resolveQuery(g,{...e,point:"@target"},0,1)) return;
   // Only the continuation for THIS target may be cancelled. Its siblings,
   // single cost, and use-level closing timing are distinct records.
-  g.stack = g.stack.filter(f=>!((f.kind === "target" || f.kind === "time") && f.use === use));
+  retainEffects(g,f=>!((f.kind === "target" || f.kind === "time") && f.use === use));
 }
 
 function primitive(g:Game,v:View,e:Signal,k:Key,o:Operation) {
   log(g,{execute:{key:k,effect:o}});
-  if (typeof o === "object" && "signal" in o) {
-    push(g,{op:"open",root:false,event:{...e,point:"signal/" + o.signal.name as `signal/${string}`,actor:k.owner}});
+  const plan=lowerOperation(v,e,k,o,title(g,k.id));
+  if (plan.kind==="signal") {
+    push(g,{op:"open",root:false,event:plan.event});
     return;
   }
-  // The return marker lies below the entire native operation, including
-  // any damage, judgement or rescue windows it may need.
+  const expected=expectedResult(v,e,k,o);
+  if(plan.kind==="effects"&&plan.steps.length){
+    if(plan.steps.length!==1)throw Error("Ambiguous primitive settlement");
+    push(g,expected?{op:"output",expected}:{op:"output"});
+    enqueueEffects(g,plan.steps[0]);
+    return;
+  }
   push(g,{op:"output"});
-  if (o === "announce") {
-    g.stack.push({kind:"logSkill",actor:k.owner,name:title(g,k.id)});
-    return;
-  }
-  if ("mark" in o) {
-    const m = {owner:k.owner,id:o.mark.n};
-    if (!g.ruleMarks.some(x=>sameKey(x,m))) g.ruleMarks.unshift(m);
-    return;
-  }
-  const target = resolve(v,e,k,Object.values(o)[0].who);
-  if (target == null || !g.players[target] || g.players[target].life === "dead") return;
-  const actor = target;
-  if ("draw" in o) g.stack.push({kind:"draw",actor,count:o.draw.n});
-  else if ("heal" in o) g.stack.push({kind:"heal",actor,amount:o.heal.n});
-  else if ("damage" in o) g.stack.push({kind:"damage",source:k.owner,target,damage:o.damage.n,
-    nature:o.damage.element,spread:true});
-  else if ("loseHp" in o) g.stack.push({kind:"loseHp",target,amount:o.loseHp.n});
-  else if ("loseMaxHp" in o) g.stack.push({kind:"loseMaxHp",target,amount:o.loseMaxHp.n});
-  else if ("extraTurn" in o) {
-    if (!g.turn.extra) g.stack.push({kind:"extraTurn",target});
-  } else if ("takeJudgement" in o && e.point === "判定牌生效后" && e.card != null &&
-      g.resolving.includes(e.card)) g.stack.push({kind:"gain",actor,card:e.card});
+  if(plan.kind==="mark")writeRuleMark(g,plan.key);
+  if(expected)requireResult(expected,snapshot(g));
+}
+
+// Consume the postcondition on the local branch. A fork can share stack
+// entries with an older save, so never edit a suspended frame in place.
+export function takeExpectation(g:Game):View|undefined{
+  const parent=g.stack.at(-1);
+  if(parent?.kind!=="bus"||parent.frame.op!=="output"||!parent.frame.expected)return;
+  replaceEffect(g,g.stack.length-1,job({op:"output"}));
+  return parent.frame.expected;
 }
 
 function interpret(g:Game,event:Signal,key:Key,body:Program) {
@@ -118,7 +117,10 @@ export function runFrame(g:Game,f:BusFrame) {
       g.journal.push({step:{label:{answer:{key:f.key,yes:f.yes}}}});
       interpret(g,f.event,f.key,f.body);
       break;
-    case "output": g.journal.push({output:{view:snapshot(g)}}); break;
+    case "output":
+      if(f.expected)throw Error("Missing primitive settlement");
+      g.journal.push({output:{view:snapshot(g)}});
+      break;
     case "return": log(g,{returned:{key:f.key}}); break;
     case "close":
       log(g,{closed:{event:f.event}});
@@ -131,7 +133,7 @@ export function runFrame(g:Game,f:BusFrame) {
  * unwind every *opened* window. No unstarted native job may run. */
 export function unwind(g:Game) {
   while (g.stack.length) {
-    const e = g.stack.pop()!;
+    const e = popEffect(g)!;
     if (e.kind === "bus" && e.frame.op !== "open") runFrame(g,e.frame);
   }
 }

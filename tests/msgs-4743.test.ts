@@ -1,7 +1,7 @@
 import {test,expect} from "nsh/test";
 import {bench} from "./lab.ts";
 import {equip} from "./position.ts";
-import {fleet,fleetPhase,wangJun} from "../engine/abilities/msgs-4743.ts";
+import {fleet,fleetPhase,wangJun} from "./set-trials.ts";
 
 test("[msgs-4743-classic-sk-4744] 筑舰 self, atomic refusal, stale, replay and public payload",()=>{
   const g=bench(["张飞","赵云","吕布"]);
@@ -16,7 +16,7 @@ test("[msgs-4743-classic-sk-4744] 筑舰 self, atomic refusal, stale, replay and
   expect(fleet(g,s,seq,"sk-4744",[1,0])).toBe(true);
   expect(fleet(copy,state,seq,"sk-4744",[0,1])).toBe(true);
   expect(JSON.stringify([g,s])).toBe(JSON.stringify([copy,state]));
-  expect(g.stack.slice(-2)).toEqual([{kind:"draw",actor:1,count:1},{kind:"draw",actor:0,count:1}]);
+  expect(g.stack.slice(-2)).toEqual([{kind:"draw",actor:1,count:1,distribution:800001},{kind:"draw",actor:0,count:1,distribution:800001}]);
   expect("card" in g.events[g.events.length-1]).toBe(false);
   expect(fleet(g,s,g.sequence,"sk-4744",[0,1])).toBe(false);
 });

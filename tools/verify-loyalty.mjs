@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import {newMatch,submit,chooseBotAction,perspective} from "../engine/index.ts";
 import {identity} from "../standard/identity.ts";
 import {project,command,certify} from "../engine/kernel.ts";
-import {zhongyong} from "../engine/abilities/h2/zhongyong.ts";
+import {zhongyong} from "../tests/h2-receipt-reference.ts";
 process.chdir(fileURLToPath(new URL("../",import.meta.url)));
 const mode=identity(5);
 const step=m=>submit(m,chooseBotAction(perspective(m.state,m.state.prompt.actor)));

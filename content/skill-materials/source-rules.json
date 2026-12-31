@@ -1,0 +1,356 @@
+{
+  "schema": 1,
+  "scope": "source-expressions-only",
+  "total": 2648,
+  "inventory": "bc714875969143aeebb43d4d2d57493b3e39ba0189538395a357c911a73273f3",
+  "rows": [
+    {
+      "ruleFingerprint": "0c1628d7013fb9b6acecb54e7be2356951d61a620415e392a43272c9dd395f56",
+      "expression": {
+        "family": "distance",
+        "owner": "target",
+        "delta": 1
+      },
+      "versions": 4,
+      "bindings": "8ce2f81ef89660a0a47aa63fa79296208f9863c959ef99a170690bf00167f87d"
+    },
+    {
+      "ruleFingerprint": "0f084382899f210b22c02a62844a4b5e8692446165e9e893fc50780d126ed43d",
+      "expression": {
+        "family": "convert",
+        "window": "any",
+        "from": "hand",
+        "property": "color",
+        "filter": "black",
+        "face": "闪",
+        "respond": true
+      },
+      "versions": 4,
+      "bindings": "427a7e5b6850e97dbcd6aa4c8ee6b7dbf0f730421feae1ded281e9382d00e50f"
+    },
+    {
+      "ruleFingerprint": "1ade23c9b31aa8d356d63bd78ce58cd80cb63a30a89949f51064082ee18d53e6",
+      "expression": {
+        "family": "retrial",
+        "from": "owned",
+        "color": "black",
+        "change": "exchange"
+      },
+      "versions": 5,
+      "bindings": "c8900933760ce11c3a2c4b3e19f9f60c065f6a2715ffde824fd01f1ff42d9e0d"
+    },
+    {
+      "ruleFingerprint": "1f0c1903404216357cffb1a379a5aa0e4af3e0c2d5a72871d57ad5bdbc206162",
+      "expression": {
+        "family": "draw",
+        "at": "emptyHand",
+        "quantity": 1
+      },
+      "versions": 2,
+      "bindings": "c051e44a5828a55b049ffa8cceb739250ecc1e9b4cc1047cfbe1ceae96633bf5"
+    },
+    {
+      "ruleFingerprint": "21300ef00f5584f20444f3f4b173f0cb0ef7c731ab61abc47e0070dc250b7b24",
+      "expression": {
+        "family": "retrial",
+        "from": "hand",
+        "color": null,
+        "change": "substitute"
+      },
+      "versions": 4,
+      "bindings": "6f639d3aef326b13b355ddf94bf779e57d91159d580c942534c57a9a22859d80"
+    },
+    {
+      "ruleFingerprint": "2c10abb1468b42d2fcde77f68b56252a29d39e385d3ed24fb3cfec356b5974f7",
+      "expression": {
+        "family": "recruit",
+        "face": "闪",
+        "faction": "魏"
+      },
+      "versions": 2,
+      "bindings": "917a2f4fae598f71e19d126345f8b43c6b729a5c980da3384c6605918a4b4a64"
+    },
+    {
+      "ruleFingerprint": "32a8fb88121ce517f3645facec69619339e545fbf2c077db469d968f4e35a842",
+      "expression": {
+        "family": "draw",
+        "at": "drawBonus",
+        "quantity": 1
+      },
+      "versions": 7,
+      "bindings": "47cf77dcf510a814fe3783ec1b1cd030d72ff5b2b135a5e33f9fdb014aac4489"
+    },
+    {
+      "ruleFingerprint": "3593a8d88cbbfd5248252946cba3f5b282d4d9e752317bc95d5f8f5c89a84cb3",
+      "expression": {
+        "family": "convert",
+        "window": "play",
+        "from": "owned",
+        "property": "suit",
+        "filter": "♦",
+        "face": "乐不思蜀",
+        "respond": false
+      },
+      "versions": 3,
+      "bindings": "f91a91ec749d3d5a6f06e92df12ef658ac78bf4b10aad8511670c5772dff3512"
+    },
+    {
+      "ruleFingerprint": "373c8633ee563ebfd324e6b975bd0d622d0d3cb3b604ea1e3bf3b974eb3db04e",
+      "expression": {
+        "family": "convert",
+        "window": "play",
+        "from": "owned",
+        "property": "color",
+        "filter": "red",
+        "face": "火攻",
+        "respond": false
+      },
+      "versions": 1,
+      "bindings": "d6de34f7cd5237a8c1b2e7994c4962031c395ba0b00a83f94339a9ceae68b483"
+    },
+    {
+      "ruleFingerprint": "3d09f90b959f1bf456409d00c32371f7ff670d7e4a327118d9ed0d0be428c821",
+      "expression": {
+        "family": "convert",
+        "window": "play",
+        "from": "owned",
+        "property": "color",
+        "filter": "black",
+        "face": "过河拆桥",
+        "respond": false
+      },
+      "versions": 7,
+      "bindings": "3b054967430d1c3fa975838954a612c66d75ca489e8ee32bec405c757ed33409"
+    },
+    {
+      "ruleFingerprint": "4d171f8d1eb9b42e1f2acb8ae276a411c66ea4344388583df5578bdefa8b59b1",
+      "expression": {
+        "family": "convert",
+        "window": "any",
+        "from": "owned",
+        "property": "color",
+        "filter": "red",
+        "face": "杀",
+        "respond": true
+      },
+      "versions": 9,
+      "bindings": "bced6c6b189e95f283355262ada5c06ad928e500a90153d2e102d4eed74eb399"
+    },
+    {
+      "ruleFingerprint": "51069f5b945464e2cd65fe222faa5e6aa05a015ccf56fbb5824e69fe4c68d071",
+      "expression": {
+        "family": "draw",
+        "at": "end",
+        "quantity": 1
+      },
+      "versions": 4,
+      "bindings": "e2f7aca35713010038e235324837a60c88be347b02f4b2cf48d9687beaad7a62"
+    },
+    {
+      "ruleFingerprint": "5455b90e1903656ed8fb869514cee42c06b29d79353111561b6176e110c3343c",
+      "expression": {
+        "family": "swap",
+        "first": "杀",
+        "second": "闪"
+      },
+      "versions": 6,
+      "bindings": "85946d9ed77ebdc4472e663fd72ea79b15b00158ed0cd05d87aa665dcb06ec57"
+    },
+    {
+      "ruleFingerprint": "55e43434a2dfe21f8ab486b2814b2fe3aa6aa2e6cbe3e577d5c2fbfa9b5c70e2",
+      "expression": {
+        "family": "distance",
+        "owner": "source",
+        "delta": -1
+      },
+      "versions": 21,
+      "bindings": "5c7d2ee8523f31e835ceed3ef565ce3a977b5fc54afeae5127d082f54dc23f6c"
+    },
+    {
+      "ruleFingerprint": "58622bc406cc204567d38fc66b007c2337609f1e88c36540954659f52197f212",
+      "expression": {
+        "family": "swap",
+        "first": "杀",
+        "second": "闪"
+      },
+      "versions": 2,
+      "bindings": "9119248b4fa578ee85b6854f30cd7e7ce594677fcbd1c6d18d78caa7c5557151"
+    },
+    {
+      "ruleFingerprint": "6cdb264cb34c78720c632bcd98bcb0b75a59677ad293ffa0c97387e168b23a54",
+      "expression": {
+        "family": "convert",
+        "window": "otherTurn",
+        "from": "owned",
+        "property": "color",
+        "filter": "red",
+        "face": "桃",
+        "respond": false
+      },
+      "versions": 5,
+      "bindings": "a12632b18201db16166e0ed96d7fb63e2b302f5a67b5f05f3ae8a9bcc6dbaedc"
+    },
+    {
+      "ruleFingerprint": "7ac7a6a4dff1306534a9dfde582fed36ee377add64c49f8911224a0749de1362",
+      "expression": {
+        "family": "convert",
+        "window": "play",
+        "from": "hand",
+        "property": "color",
+        "filter": "red",
+        "face": "火攻",
+        "respond": false
+      },
+      "versions": 2,
+      "bindings": "492aa83ccd823df76e33b8d80e9856791655db6af8c7e872718c433ae3a3737e"
+    },
+    {
+      "ruleFingerprint": "88b5358734045f577744e6e1a731294609133a3b01440b46e9754a695bb7ce5b",
+      "expression": {
+        "family": "gain",
+        "after": "event",
+        "from": "costs",
+        "draw": 0
+      },
+      "versions": 1,
+      "bindings": "83719adbc10214336789274028d3951a62ad55bb92d605996c8910b63bcd804f"
+    },
+    {
+      "ruleFingerprint": "924198d2f4ba3e968813c6be1af3c8a1e25398acb9fd7a635f743c658738350e",
+      "expression": {
+        "family": "draw",
+        "at": "trick",
+        "quantity": 1
+      },
+      "versions": 5,
+      "bindings": "31f6d920b0603f7c16e483585ebf864abe57e3c85bf53036d5b92270c74a88eb"
+    },
+    {
+      "ruleFingerprint": "9316281a8ce8f6a4cdf307b3fde3c306e3743d8ac64eaf9270a960f0ffdb7330",
+      "expression": {
+        "family": "gain",
+        "after": "event",
+        "from": "costs",
+        "draw": 0
+      },
+      "versions": 4,
+      "bindings": "a351c54c26b647749bd1d042a810f3bf9930b09a54e31cbc0d6ead6fee516107"
+    },
+    {
+      "ruleFingerprint": "a1aaa6ec16eb89917a17f5562e2710709b50893eea8f8f21efac6c2fe08376cb",
+      "expression": {
+        "family": "gain",
+        "after": "event",
+        "from": "source",
+        "draw": 0
+      },
+      "versions": 5,
+      "bindings": "da972c17bc8618a91f982f798f4f9493f9339c72d9d44e6fb8d566c1a08a275a"
+    },
+    {
+      "ruleFingerprint": "bfb07fb1c3b777b5491135a3d638f3e307f59382c0a72de99bfdedc7f3a2aeab",
+      "expression": {
+        "family": "gain",
+        "after": "point",
+        "from": "source",
+        "draw": 0
+      },
+      "versions": 1,
+      "bindings": "9231d5e8747238962a505cb573f842f8126748099125a4410511cabcefaf5979"
+    },
+    {
+      "ruleFingerprint": "c952f7a395de1048a9d35481f464c9d7e8c09715a4be08bdf8bc023a45b018f0",
+      "expression": {
+        "family": "convert",
+        "window": "any",
+        "from": "hand",
+        "property": "suit",
+        "filter": "♠",
+        "face": "酒",
+        "respond": false
+      },
+      "versions": 1,
+      "bindings": "f2bba00ef6e57869ae7730ddd64a02033e0ace595132431ae453e498046d1fbf"
+    },
+    {
+      "ruleFingerprint": "d2ed48ac603dce03226ee43a1395e810ced87ac8166f29e890b79b32fecb1b3b",
+      "expression": {
+        "family": "retrial",
+        "from": "owned",
+        "color": null,
+        "change": "substitute"
+      },
+      "versions": 2,
+      "bindings": "f94e323fc41df8e721f6fc5f8f4f154999ea47e09ec15fffbaa82e98bce2bd9b"
+    },
+    {
+      "ruleFingerprint": "d84f136cc84c93bbeed07c66569ea9972faecfdd4091fd3a17f248846432872d",
+      "expression": {
+        "family": "recruit",
+        "face": "杀",
+        "faction": "蜀"
+      },
+      "versions": 3,
+      "bindings": "bff46bcf96730a9c9f95701a2f50d8b714e00d52c0d28e9ecb962a2137e13ffc"
+    },
+    {
+      "ruleFingerprint": "e571ae7c76e536e473069e44d25c9e34e12525df4a95989cb9485f6b7c1a538d",
+      "expression": {
+        "family": "recruit",
+        "face": "杀",
+        "faction": "蜀"
+      },
+      "versions": 1,
+      "bindings": "0e0cf0289f37b566d4656e89f24fbb810dc162b5b60e204b8be0353c1e57332b"
+    },
+    {
+      "ruleFingerprint": "e8b85bbbcc858d87a96927d0401ef1d7afa52676fd9fbf8f8c1b0517d27c600e",
+      "expression": {
+        "family": "convert",
+        "window": "any",
+        "from": "owned",
+        "property": "color",
+        "filter": "black",
+        "face": "无懈可击",
+        "respond": false
+      },
+      "versions": 1,
+      "bindings": "88c73e2f5962ba95303316a2d5aeb84a9c361257f8c86c212a8fe2385da4a549"
+    },
+    {
+      "ruleFingerprint": "f86d04c62de06154edd5a435f3b234a5da75bbeaebaae0cb9673727da025c14c",
+      "expression": {
+        "family": "convert",
+        "window": "any",
+        "from": "hand",
+        "property": "color",
+        "filter": "black",
+        "face": "无懈可击",
+        "respond": false
+      },
+      "versions": 2,
+      "bindings": "98b8272d233980be979f31b52a7dfec830a792fa33f72faf17cdfbcf47f7bbd3"
+    },
+    {
+      "ruleFingerprint": "fb41f605034622a922e9dd571ecc2cbf06b44b4156b74542f76fbcf278ce353a",
+      "expression": {
+        "family": "gain",
+        "after": "event",
+        "from": "costs",
+        "draw": 1
+      },
+      "versions": 2,
+      "bindings": "e2b2266cd027eab91e3ae7f45ae578f0fcf64c19b482b127fee6a99e7b673473"
+    },
+    {
+      "ruleFingerprint": "ff7f9b8e208a672bbaf89a6be8ec174459ef6b782ce9d4abebc14057a93e2ce8",
+      "expression": {
+        "family": "draw",
+        "at": "equipment",
+        "quantity": 2
+      },
+      "versions": 3,
+      "bindings": "d1bd49e17238496ef2251abee769593801612e249246a3cc4a0f136d9be98090"
+    }
+  ]
+}

@@ -3,8 +3,8 @@ import {assertPilotRosterContract} from "./pilot-roster-contract.ts";
 import {newMatch,submit,encode,restore,act,legalActions,checkState} from "../engine/index.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
 import {pilotRoster} from "../engine/generated.ts";
-import {caoAng} from "../engine/abilities/caoang-binding.ts";
-import {canKangKai} from "../engine/abilities/caoang.ts";
+import {caoAng} from "./caoang-reference.ts";
+import {offersGift} from "../engine/atomic/transfers.ts";
 import {angDecision,runAngHeadless} from "./caoang-trial.ts";
 import {take,equip} from "./position.ts";
 function position(){let m=newMatch(pilotIdentity(5,caoAng),1);while(m.state.draft)m=submit(m,angDecision(m.state,"accept"));return m.state;}
@@ -36,12 +36,12 @@ test("Cao Ang: declining every genuine target offer creates no skill, gift or sp
 });
 test("Cao Ang target eligibility is source exact, self/near vs distant, and only Slash",()=>{
   const g=position(),owner=g.players.find(p=>p.general?.versionKey===caoAng)!.seat,card=g.scenario.cards.findIndex(c=>c.name==="杀"),seq=g.sequence;
-  expect(owner).toBe(0);expect(canKangKai(g,owner,{actor:3,target:owner,card})).toBe(true);
-  expect(canKangKai(g,owner,{actor:3,target:1,card})).toBe(true);
-  expect(canKangKai(g,owner,{actor:3,target:2,card})).toBe(false);
-  expect(canKangKai(g,owner,{actor:3,target:1,card,as:"决斗"})).toBe(false);
+  expect(owner).toBe(0);expect(offersGift(g,owner,{actor:3,target:owner,card})).toBe(true);
+  expect(offersGift(g,owner,{actor:3,target:1,card})).toBe(true);
+  expect(offersGift(g,owner,{actor:3,target:2,card})).toBe(false);
+  expect(offersGift(g,owner,{actor:3,target:1,card,as:"决斗"})).toBe(false);
   const p=g.players[owner],h=p.general!;p.general={...h,versionKey:"msgs-3439-alt"};
-  expect(canKangKai(g,owner,{actor:3,target:1,card})).toBe(false);
+  expect(offersGift(g,owner,{actor:3,target:1,card})).toBe(false);
   expect(g.sequence).toBe(seq);
 });
 test("Cao Ang: two genuine Halberd Slash target callbacks open two independent private offers",()=>{
@@ -53,7 +53,7 @@ test("Cao Ang: two genuine Halberd Slash target callbacks open two independent p
   expect(!!a).toBe(true);if(!a)throw Error("missing genuine two-target Slash");
   g=act(g,a);const targets:number[]=[];
   while(g.prompt?.kind==="pick"&&g.prompt.title.startsWith("慷忾")){
-    if(g.prompt.title==="慷忾"){const s=g.prompt.options[0].steps[0];if(s.kind!=="caoAng"||s.stage!=="accept")throw Error("invalid target window");targets.push(s.use.target!);}
+    if(g.prompt.title==="慷忾"){const s=g.prompt.options[0].steps[0];if(s.kind!=="giftOffer"||s.stage!=="accept")throw Error("invalid target window");targets.push(s.use.target!);}
     g=act(g,angDecision(g,"decline"));
   }
   expect(targets.sort()).toEqual([1,4]);checkState(g);

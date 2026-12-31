@@ -1,7 +1,10 @@
+import { enqueueEffects } from "../atomic/stack.ts";
+import {announceSkill,applyDraw,debitOwned} from "../atomic/apply.ts";
+import {atom} from "../atomic/commands.ts";
 import type { Game, Player } from "../model.ts";
 import type { Seat } from "../cards.ts";
-import { hand, discard, receive } from "../movement.ts";
-import { draw, detach, emit, randomIndex } from "../zones.ts";
+import {hostCards} from "../atomic/card-boundaries.ts";
+import {emit,randomIndex} from "../zones.ts";
 import { rule } from "../vm.ts";
 import { finish } from "../identity.ts";
 import { LegacyCourtPenalty, planFor } from "./types.ts";
@@ -61,7 +64,7 @@ function finishTeam(g:Game,team:number) {
 
 function discardAll(g:Game,p:Player) {
   emit(g,{type:"penalty",actor:p.seat});
-  for(const id of [...p.hand,...Object.values(p.equipment)]) discard(g,id,detach(g,p,id));
+  for(const id of [...p.hand,...Object.values(p.equipment)]) debitOwned(g,p.seat,id);
 }
 
 function moveTokens(g:Game,from:Player,to:Player,wanted:number) {
@@ -70,9 +73,9 @@ function moveTokens(g:Game,from:Player,to:Player,wanted:number) {
   if(!count || from===to) return;
   c.tokens[from.seat]-=count;
   c.tokens[to.seat]+=count;
-  emit(g,{type:"skill",actor:to.seat,name:"夺宝 × "+count});
+  announceSkill(g,atom.announce(to.seat,"夺宝 × "+count));
   if(from.team!==to.team) for(const p of g.players)
-    if(p.team===to.team && p.life==="alive") draw(g,p,count);
+    if(p.team===to.team && p.life==="alive") applyDraw(g,atom.draw(p.seat,count));
 }
 
 export function raid(g:Game,from:Player,to:Player) {
@@ -101,7 +104,7 @@ export function contestDeath(g:Game,p:Player,source:Seat|null) {
   c.visible[p.seat]=true;
   if(key==="siege" && killer && killer!==p && !enemy) {
     c.betrayal=[killer.seat,p.seat];
-    emit(g,{type:"skill",actor:killer.seat,name:"内讧 · 溃败"});
+    announceSkill(g,atom.announce(killer.seat,"内讧 · 溃败"));
   }
   if(key==="race") distribute(g,p,killer);
   if(key==="court" && p.seat===g.first) c.visible[c.leaders[0]]=true;
@@ -115,15 +118,15 @@ export function contestDeath(g:Game,p:Player,source:Seat|null) {
   if(g.result!==null) return;
   const friend=friends[0];
   if(key==="stratagem" && living.length<=g.players.length-2 && !c.visible[c.leaders[0]])
-    g.stack.push({kind:"unveil",actor:c.leaders[0]});
-  if(friend && key==="pairs") g.stack.push({kind:"support",actor:friend.seat,amount:1,recover:false});
+    enqueueEffects(g,{kind:"unveil",actor:c.leaders[0]});
+  if(friend && key==="pairs") enqueueEffects(g,{kind:"support",actor:friend.seat,amount:1,recover:false});
   if(friend && (key==="landlord" || key==="allies" || key==="auction" || (key==="siege" && g.turn.round<3)))
-    g.stack.push({kind:"support",actor:friend.seat,amount:2,recover:true});
+    enqueueEffects(g,{kind:"support",actor:friend.seat,amount:2,recover:true});
   if(!killer) return;
   const commander=c.leaders.includes(killer.seat);
   switch(key) {
     case "court":
-      if(p.role==="反贼") draw(g,killer,3);
+      if(p.role==="反贼") applyDraw(g,atom.draw(killer.seat,3));
       if(p.role==="忠臣" && killer.role==="主公") {
         // Killing the open loyalist has already revealed the lord above.
         // An earlier public penalty would identify a still-hidden lord.
@@ -134,24 +137,23 @@ export function contestDeath(g:Game,p:Player,source:Seat|null) {
       break;
     case "crossing":
       if(enemy) {
-        for(const id of p.hand) receive(g,killer,id,hand(p.seat));
-        p.hand=[];
+        hostCards(g,"deathReward",p.seat,killer.seat);
       } else discardAll(g,killer);
       break;
     case "banner":
-      if(enemy) draw(g,killer,rule("rally",friends.length,living.length-friends.length));
+      if(enemy) applyDraw(g,atom.draw(killer.seat,rule("rally",friends.length,living.length-friends.length)));
       else if(commander) discardAll(g,killer);
       break;
-    case "command":draw(g,killer,2);break;
+    case "command":applyDraw(g,atom.draw(killer.seat,2));break;
     case "reserves":case "squads":
-      if(enemy) draw(g,killer,3);
+      if(enemy) applyDraw(g,atom.draw(killer.seat,3));
       else discardAll(g,killer);
       break;
     case "factions":case "openFactions":case "mixedFactions":case "adaptive":
-      if(enemy) draw(g,killer,1+friends.length);
+      if(enemy) applyDraw(g,atom.draw(killer.seat,1+friends.length));
       else discardAll(g,killer);
       break;
-    case "melee":case "chess":case "chessLeader":case "chessWing":if(enemy) draw(g,killer,1);break;
+    case "melee":case "chess":case "chessLeader":case "chessWing":if(enemy) applyDraw(g,atom.draw(killer.seat,1));break;
   }
 }
 
@@ -168,8 +170,8 @@ export function advanceContest(g:Game) {
     p.general=h;
     p.life="alive";
     p.hp=p.maxHp=startingHp(g,p);
-    emit(g,{type:"skill",actor:p.seat,name:"接阵 · "+h.name});
-    draw(g,p,g.scenario.initialHand);
+    announceSkill(g,atom.announce(p.seat,"接阵 · "+h.name));
+    applyDraw(g,atom.draw(p.seat,g.scenario.initialHand));
   }
   for(let step=0;step<c.order.length;step++) {
     c.cursor=(c.cursor+1)%c.order.length;
@@ -180,7 +182,7 @@ export function advanceContest(g:Game) {
     }
     const seat=c.order[c.cursor];
     if(g.players[seat].life!=="dead") {
-      g.stack.push({kind:"start",seat});
+      enqueueEffects(g,{kind:"start",seat});
       return;
     }
   }

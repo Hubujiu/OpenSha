@@ -24,12 +24,12 @@ test("3986 抚蛮 · private Slash then distinct recipient, silent cancellation"
   const key="msgs-3986-classic";
   const t=offer(key,5),u=submit(t,legalActions(t.state)[0]);
   const v=submit(u,legalActions(u.state)[0]);
-  const gift=v.state.h109c!.gifts[0];
+  const gift=v.state.giftMarks![0];
   expect(gift.target).toBe(1);
   expect(v.state.players[1].hand.includes(gift.id)).toBe(true);
   expect(v.state.players[0].hand.includes(gift.id)).toBe(false);
   expect(v.state.turn.flags.includes("抚蛮/1")).toBe(true);
-  expect(u.state.h109c).toBe(undefined);
+  expect(u.state.giftMarks).toBe(undefined);
 });
 
 test("2762 巨贾 · lord cap 4, 资援 private sum 13 and heal only injured recipient",()=>{
@@ -68,11 +68,11 @@ test("2828 秉清 · each use unwinds before a private, optional, seat-bound cho
     if(branch==="damage")expect(q.options.some(o=>o.target===0)).toBe(false);
     const cancel=submit(m,legalActions(g).at(-1)!);
     expect(cancel.state.events.some(e=>e.seq>g.sequence && e.type==="skill" && e.origin)).toBe(false);
-    expect(cancel.state.mao?.pending.length).toBe(0);
+    expect(cancel.state.suitTrack?.pending.length).toBe(0);
     const saved=encode(m);
     m=submit(restore(pilotIdentity(5,key),saved),a);
     expect(m.state.events.some(e=>e.seq>g.sequence && e.type==="skill" && e.origin?.branchId===branch)).toBe(true);
-    expect(g.mao?.pending.length).toBe(1);
+    expect(g.suitTrack?.pending.length).toBe(1);
     if(branch==="draw")expect(m.state.players[0].hand.length).toBe(g.players[0].hand.length+2);
     if(branch==="discard")expect(m.state.transfers.some(t=>t.dst===1)).toBe(true);
     if(branch==="damage")expect(m.state.players[1].hp).toBe(g.players[1].hp-1);

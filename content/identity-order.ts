@@ -1,0 +1,8 @@
+// Version order used by the historical identity replay codec. The draft
+// itself uses heroCatalog order. New compiled versions follow this prefix.
+export const historicalPilotOrder=[
+  3986,2762,2828,3101,2048,1065,2153,2797,2468,3004,3990,3998,3956,4084,
+  3776,263,4743,4367,13237,3670,12409,2973,3807,3833,3602,2200,3521,3525,
+  13406,17464,1541,3345,3439,2938,13676,4647,1990,12405,2475,2611,14396,
+  2846,1642,3300,3170,14393,2731,1532,3338,3664,12848,1556,2224,3120,
+] as const;

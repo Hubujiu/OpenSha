@@ -3,7 +3,7 @@ import {newMatch,submit,restore,encode,perspective,chooseBotAction} from "../eng
 import {pilotIdentity} from "../standard/hero-pilot.ts";
 import {detach,emit} from "../engine/zones.ts";
 import {discard} from "../engine/movement.ts";
-import {offerQianShield} from "../engine/abilities/h2-qian.ts";
+import {endChoices} from "../engine/atomic/records.ts";
 import type {Game} from "../engine/model.ts";
 const version="msgs-12848-classic",mode=pilotIdentity(5,version);
 function fixture(){
@@ -13,8 +13,8 @@ function fixture(){
   if(!g.draft&&p.general?.versionKey===version&&g.turn.phase==="play"&&p.hand.length){
    const saved=restore(mode,encode(m)).state;
    // Deliberately constructed local guard fixture, not a canonical replay.
-   saved.prompt=null; saved.transfers=[]; delete saved.qianLoss;
-   delete saved.qianAskedTurn; delete saved.qianDoneTurn;
+   saved.prompt=null; saved.transfers=[]; delete saved.recordJournal?.losses;
+   delete saved.recordJournal?.asked; delete saved.recordJournal?.done;
    return saved;
   }
   const q=g.prompt!,v=perspective(g,q.actor),draft=v.candidates.findIndex(h=>h.versionKey===version);
@@ -27,15 +27,15 @@ function actualLoss(g:Game){const p=g.players.find(x=>x.general?.versionKey===ve
 const prompt=(g:Game)=>g.prompt;
 test("镇抚 source guard records own-turn physical discard during constructed dying fixture but end offer requires alive",()=>{
  const g=fixture(),p=g.players[g.turn.seat];p.life="dying";p.hp=0;
- actualLoss(g);expect(g.qianLoss?.length).toBe(1);
- expect(g.qianLoss?.[0]).toMatchObject({owner:p.seat,actor:p.seat,turn:g.turn.number,kind:"discard"});
- g.turn.phase="end";offerQianShield(g,p);expect(prompt(g)).toBe(null);
- p.life="alive";p.hp=1;offerQianShield(g,p);
+ actualLoss(g);expect(g.recordJournal?.losses?.length).toBe(1);
+ expect(g.recordJournal?.losses?.[0]).toMatchObject({owner:p.seat,actor:p.seat,turn:g.turn.number,kind:"discard"});
+ g.turn.phase="end";endChoices(g,p);expect(prompt(g)).toBe(null);
+ p.life="alive";p.hp=1;endChoices(g,p);
  expect(prompt(g)).toMatchObject({title:"镇抚 · 选择获得护甲角色",actor:p.seat});
 });
 test("镇抚 event without physical transfer and off-turn physical discard are not credited",()=>{
  const g=fixture(),p=g.players[g.turn.seat];emit(g,{type:"discard",actor:p.seat,card:p.hand[0]});
- expect(g.qianLoss).toBe(undefined);
+ expect(g.recordJournal?.losses).toBe(undefined);
  g.turn.seat=(p.seat+1)%g.players.length;actualLoss(g);
- expect(g.qianLoss).toBe(undefined);
+ expect(g.recordJournal?.losses).toBe(undefined);
 });

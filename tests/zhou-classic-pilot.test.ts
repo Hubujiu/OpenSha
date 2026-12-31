@@ -3,7 +3,7 @@ import {assertPilotRosterContract} from "./pilot-roster-contract.ts";
 import {newMatch,submit,encode,restore,act,legalActions,checkState} from "../engine/index.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
 import {pilotRoster} from "../engine/generated.ts";
-import {zhouClassic} from "../engine/abilities/zhou-classic-binding.ts";
+import {zhouClassic} from "./zhou-classic-reference.ts";
 import {zhouDecision,runZhouHeadless} from "./zhou-classic-trial.ts";
 import {take,equip,choose,play,respond} from "./position.ts";
 function position(){let m=newMatch(pilotIdentity(5,zhouClassic),1);while(m.state.draft)m=submit(m,zhouDecision(m.state,"self"));const g=m.state;
@@ -53,7 +53,7 @@ test("Classic ZhongYong two physical Halberd dodges, separate receipts and origi
   for(let i=0;i<2;i++){
     expect(g.prompt?.kind).toBe("evade");g=respond(g,"闪");const q=g.prompt;
     if(q?.kind!=="pick"||q.title!=="忠勇 · 交闪")throw Error("missing actual classic receipt");
-    const s=q.options[0].steps[0];if(s.kind!=="zhouClassic")throw Error("wrong receipt");seen.push(s.receipt.defender);
+    const s=q.options[0].steps[0];if(s.kind!=="replyAllocation")throw Error("wrong receipt");seen.push(s.receipt.defender);
     expect(q.options.some(o=>o.target===s.receipt.defender)).toBe(false);
     g=act(g,zhouDecision(g,"self"));
   }

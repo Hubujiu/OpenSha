@@ -2,7 +2,7 @@
 // engine/abilities. These strings are presentation only, never rule input.
 // Keep different classic / 界 / 谋 versions separate even when titles match.
 export const heroSkillText: Readonly<Record<string,string>> = {
-  // msgs-2828.ts, mi-gift.ts, ma-gift.ts, h4-pilot.ts
+  // skill-reactions.ts, skill-gifts.ts, skill-events.ts, skill-challenges.ts
   "msgs-2828-classic/sk-2829":"出牌阶段使用单张牌，若为本阶段首次使用的花色：第二种可令一人摸两张，第三种可弃一人的一张牌，第四种可对其他一人造成一点伤害。效果在该牌结算后选择。",
   "msgs-2762-classic/sk-2772":"出牌阶段限一次，将点数之和恰为十三的手牌或装备交给另一名角色，并令其回复一点体力。",
   "msgs-2762-classic/sk-2773":"游戏开始发牌时，额外摸等同于自己体力上限的牌。",
@@ -12,7 +12,7 @@ export const heroSkillText: Readonly<Record<string,string>> = {
   "msgs-1065-classic/sk-4656":"出牌阶段，对每名角色限一次。失去一点体力或弃置一张武器，对支付后仍在攻击范围内的另一人造成一点伤害。",
   "msgs-2153-classic/sk-4658":"出牌阶段限一次，与体力比你多的一人拼点。赢则令其对攻击范围内另一人造成一点伤害；未赢则其对你造成一点伤害。",
   "msgs-2153-classic/sk-4660":"每受到一点伤害后，可令一人摸两张牌。其摸牌结算后，若手牌仍少于体力上限，你再摸一张。",
-  // kuai.ts, h108a.ts, h108b.ts, h108c.ts
+  // skill-reserves.ts, skill-progress.ts, skill-gifts.ts
   "msgs-3101-classic/sk-3102":"成为其他角色使用牌的目标后，可令当前手牌最少的一名角色摸一张牌。",
   "msgs-3101-classic/sk-3103":"转换技。阳：出牌阶段限一次，给全场手牌数最多的其他角色一张牌并造成一点伤害；若因此阵亡，可令一人补手牌至四张。阴：受伤后可查看伤害来源的手牌并给其一张牌；回合结束时若其仍保有该牌，你补手牌至四张。",
   "msgs-3004-classic/sk-3641":"一名角色在其出牌阶段回复体力后，可选择自己摸一张牌，或令回复者摸两张牌并记录该角色。",
@@ -22,19 +22,19 @@ export const heroSkillText: Readonly<Record<string,string>> = {
   "msgs-2797-classic/sk-2834":"弃牌阶段开始时，若手牌至少两张，可展示全部手牌，令另一名有牌的角色交给你一张牌，再正常计算弃牌数量。",
   "msgs-2468-classic/sk-2469":"可将两张牌当一种基本牌使用或打出，其中至少一张须为基本牌。可用于杀、闪、桃、酒等合法的使用或响应。",
   "msgs-2468-classic/sk-2470":"觉醒技。准备阶段，若已发动翊赞至少三次，之后翊赞改为只需一张基本牌。",
-  // h109-binding.ts, h2/benxi.ts, msgs-17464.ts, h2/zhongyong.ts
+  // skill-history.ts, skill-staged.ts, skill-gifts.ts, skill-transfers.ts
   "msgs-13406-classic/sk-13408":"使用杀不受距离限制，出牌阶段可额外使用一张杀。本阶段第一张杀不能被响应，第二张杀伤害加一。",
   "msgs-12409-classic/sk-12410":"出牌阶段开始时可弃置任意张牌，本阶段到其他人的距离减少等量。之后首张基本牌或普通锦囊可追加至多等量的距离一目标；若该牌造成伤害，摸五张。",
   "msgs-17464-classic/sk-17496":"出牌阶段限一次，查看另一人的手牌，可交给其任意张其手牌中没有对应牌名的手牌。之后可将自己的手牌补至本次送出牌的不同牌名数。",
   "msgs-17464-classic/sk-17498":"一名角色的结束阶段，可将其本回合实际弃置且仍在弃牌堆的一张牌交还给其；其可立即合法使用该牌。",
   "msgs-2973-classic/sk-4835":"出牌阶段使用杀结算后：无人出闪可收回杀；有人出闪可收取闪并选择将杀赠给非目标角色，或把闪交给非目标角色，使本阶段杀次数加一且下一张杀伤害加一。由此自己获得的牌本回合不能使用。",
-  // msgs-3670.ts, msgs-3990.ts, msgs-3998.ts
+  // skill-staged.ts, skill-fields.ts, msgs-3998.ts
   "msgs-3670-classic/sk-3674":"结束阶段可展示一张牌。保留至下回合出牌阶段可用其拼点，点数加二且至多十三。赢则获得对方一张牌，并从牌堆获得点数为展示牌原点数减一的牌；未赢则本回合不能对其他角色使用牌。",
   "msgs-3670-classic/sk-3676":"限定技。出牌阶段选择一人，依次从牌堆寻找并为其空置的装备栏使用对应装备。",
   "msgs-3990-classic/sk-3991":"受到伤害后，可将至多伤害点数的牌置为锋。准备阶段移去所有锋，每张锋令你摸两张牌，并使本回合出牌阶段杀的次数加一。",
   "msgs-3998-classic/sk-3999":"结束阶段可扣置一张牌并记录一个未记录的基本牌或锦囊牌名。回合外其他人使用同名牌时，可移去对应伏兵，使该牌对所有目标无效并摸一张牌。",
   "msgs-3998-classic/sk-4000":"受伤后，若手牌少于伤害来源，可补至其手牌数且最多五张；若手牌比其多，可弃置数量大于其手牌数的手牌，对其造成一点伤害。",
-  // msgs-3956.ts, msgs-4084.ts, msgs-3776.ts, msgs-263.ts
+  // skill-reactions.ts, skill-events.ts, msgs-3776.ts, skill-fields.ts
   "msgs-3956-classic/sk-3962":"自己的判定牌生效后，可获得最终生效的判定牌。",
   "msgs-3956-classic/sk-3963":"游戏开始后选择另一名角色。其受到伤害或回复体力时，你受到等量伤害或回复等量体力。",
   "msgs-3956-classic/sk-3964":"每受到一点伤害后可判定。黑色可弃置一名角色的一张牌；红色可令一人摸一张，若为先辅选择的角色则摸两张。",
@@ -45,7 +45,7 @@ export const heroSkillText: Readonly<Record<string,string>> = {
   "msgs-263-classic/sk-264":"每受到一点伤害后，可摸一张牌，再将一张手牌置为权。每张权令手牌上限加一。",
   "msgs-263-classic/sk-265":"觉醒技。准备阶段拥有至少三张权时，摸两张牌或回复一点体力，再减一点体力上限并获得排异。",
   "msgs-263-classic/sk-273":"出牌阶段限一次，移去一张权，令一人摸两张牌；若其手牌多于你，对其造成一点伤害。",
-  // msgs-3521.ts, msgs-3525.ts, msgs-3602.ts, msgs-3833.ts, msgs-3807.ts
+  // skill-strikes.ts, msgs-3602.ts, skill-offers.ts, skill-sequences.ts
   "msgs-3521-classic/sk-3522":"计算你到其他角色的距离时减一，最小为一。",
   "msgs-3521-classic/sk-3523":"杀指定目标后，可令其不能出闪且非锁定技本回合失效。双方密选谋弈；未被猜中时，你选择的夺牌或摸两张生效，被猜中则这项收益取消。",
   "msgs-3525-classic/sk-3527":"记录自己用牌及成为他人目标的花色。杀指定唯一目标时，可展示牌堆顶花色数减一张牌，每展示一张花色在记录中的牌，此杀伤害加一；目标不能用已记录花色的牌响应闪，结算后清空记录。未装备武器时属性杀视为普通杀。",
@@ -55,7 +55,7 @@ export const heroSkillText: Readonly<Record<string,string>> = {
   "msgs-3833-classic/sk-3848":"结束阶段可选择任意名已受伤的角色，各摸一张牌。",
   "msgs-3807-classic/sk-3808":"每轮限一次，有人濒死时，可令你和濒死者以外的一名角色摸四张牌再弃四张。若弃牌包含四种花色，其视为对濒死者使用桃。",
   "msgs-3807-classic/sk-3809":"结束阶段，可依次将手牌当作本回合出牌阶段最先使用的两张基本牌或普通锦囊使用；距离和目标限制仍须满足。",
-  // msgs-2200.ts, h2/wurong.ts, msgs-4367.ts, msgs-4743.ts
+  // skill-offers.ts, skill-decisions.ts, msgs-4367.ts, msgs-4743.ts
   "msgs-2200-classic/sk-2201":"计算你到其他角色的距离时减一，最小为一。",
   "msgs-2200-classic/sk-2202":"出牌阶段弃置一张杀，令攻击范围内另一人弃一张牌。若其弃牌不是杀且其体力不少于你，视为对其使用决斗。",
   "msgs-13237-classic/sk-13244":"出牌阶段限一次，你密选镇压或安抚，对方密选反抗或归顺。镇压与反抗：其受一点伤害，你摸一张。安抚与反抗：你受一点伤害并摸一张。镇压与归顺：获得其一张牌，再交给其两张牌，不足则全部交出。安抚与归顺：其交给你两张牌，不足则不交并跳过其下次摸牌。",
@@ -64,7 +64,7 @@ export const heroSkillText: Readonly<Record<string,string>> = {
   "msgs-4367-classic/sk-4368":"出牌阶段弃至少两张牌，随机获得牌堆中点数等于总和除以十三的余数的牌；余数为零按 K。",
   "msgs-4743-classic/sk-4744":"出牌阶段限一次，选择至少两名装备区有牌的角色，各摸一张牌。",
   "msgs-4743-classic/sk-4745":"出牌阶段限一次，选择至少一名横置角色，全部解除横置并翻回正面，再依次受到一点火焰伤害。",
-  // h110-cohort.ts, caoang.ts, zhou-classic.ts, xia-closing-pilot.ts, qing-closing.ts
+  // skill-intercepts.ts, skill-transfers.ts, skill-counters.ts, skill-refunds.ts
   "msgs-1541-classic/sk-1539":"计算你到其他角色的距离时减一，最小为一。",
   "msgs-1541-classic/sk-1540":"对距离一的角色以杀造成伤害前，可判定。若不是红桃，将本次伤害改为令其减一点体力上限。",
   "msgs-3345-classic/sk-3346":"自己的回合内，每使用一张牌，本回合到其他人的距离减一。若到所有其他存活角色的距离均为一，无视其他角色的防具，杀可增加一个目标。",
@@ -72,7 +72,7 @@ export const heroSkillText: Readonly<Record<string,string>> = {
   "msgs-2938-classic/sk-2971":"出牌阶段，你的杀被实体闪抵消后，可将该闪交给闪的使用者以外的一人。若交给另一人，可再对收到闪的人使用一张手牌中的杀。",
   "msgs-13676-classic/sk-13702":"受伤后可弃置自己或伤害来源的一张牌，或对来源造成一点伤害。先弃黑色牌，则再对来源造成一点伤害；先造成伤害后，若双方手牌数相同，则再弃置一张牌。",
   "msgs-13676-classic/sk-13704":"每轮对每名角色限一次。其弃牌阶段本来只需弃一张手牌时，可在该牌弃置后交还给其，并由你摸一张；不会因此要求重复弃回同一张牌。",
-  // h4b-mou-cao.ts, pilot-windows.ts, h4b-zhen.ts, h4b-chun.ts, h4b-hao.ts, h4b-xia.ts
+  // h4b-mou-cao.ts, skill-collections.ts, skill-events.ts, h4b-xia.ts
   "msgs-4647-classic/sk-4644":"开局选择零至两个治世。受伤后可获得造成伤害且仍在结算区的牌，并摸至多治世数量的牌，之后可移去一个治世。",
   "msgs-4647-classic/sk-4645":"出牌阶段开始时，可弃置三减治世数量种花色的全部手牌，再查看另一人手牌并弃掉其中一种花色。其弃牌数少于你时受一点伤害；之后可获得一个治世，至多两个。",
   "msgs-4647-classic/sk-4646":"主公技，每轮限一次。受到伤害前，可将本次伤害转移给另一名魏势力角色。",
@@ -83,7 +83,7 @@ export const heroSkillText: Readonly<Record<string,string>> = {
   "msgs-2611-classic/sk-2649":"结束阶段可指定另一人，在你本回合结束及其下个回合结束时，令其手牌向你的手牌数调整；不足时最多补到五张，多于你时弃至相同。",
   "msgs-14396-classic/sk-14402":"准备阶段可选择跳过判定与摸牌、摸牌与出牌、出牌与弃牌中的若干组，每组视为使用一张无距离限制的普通、火或雷杀，相邻两张不能指定同一人。选择组有重叠则翻面，后两组的杀不能响应。",
   "msgs-14396-classic/sk-14401":"结束阶段，若本回合造成的伤害不少于当前体力，可回复一点体力、解除横置并翻回正面。",
-  // msgs-2846.ts, msgs-1642.ts, msgs-3300.ts, msgs-3170.ts, msgs-14393.ts
+  // msgs-2846.ts, skill-fields.ts, skill-offers.ts, skill-intercepts.ts, skill-stocks.ts
   "msgs-2846-classic/sk-2847":"出牌阶段结束时，若本阶段用牌及打出闪、无懈可击的累计次数不少于当前体力，可摸两张牌。",
   "msgs-1642-classic/sk-1664":"你使用或打出闪，或其他人在你的回合内使用或打出闪后，可将牌堆顶一张牌置于武将牌上。其他人出牌阶段开始时，可移去一张，使其本阶段杀次数减一。",
   "msgs-3300-classic/sk-3301":"出牌阶段限一次，弃置任意张手牌，令另一人弃一张与这些牌类别都不同的手牌，否则其翻面并摸等量牌。",
@@ -92,11 +92,11 @@ export const heroSkillText: Readonly<Record<string,string>> = {
   "msgs-3170-classic/sk-3174":"装备武器且以杀造成伤害前，可令目标弃置等同于武器范围的手牌。其弃牌则你弃置武器，否则本次伤害加一。",
   "msgs-14393-classic/sk-14394":"限定技。出牌阶段结束时可将全部手牌和装备换成牌堆中等量的基本牌。本回合手牌上限增加获得牌的不同牌名数。",
   "msgs-14393-classic/sk-14395":"出牌阶段弃一张手牌，分别从牌堆获得另外两类牌各一张。用完首次获得的牌后，本阶段可再发动一次。",
-  // msgs-2731.ts, msgs-1532.ts, msgs-3338.ts, h2-yang-*.ts, h2-qian.ts, msgs-1556.ts
+  // skill-delays.ts, skill-suits.ts, skill-judgments.ts, skill-challenges.ts, skill-intercepts.ts
   "msgs-2731-classic/sk-2746":"手牌中的黑色基本牌被弃置后，可将该牌当兵粮寸断对另一人使用，不受距离限制。",
   "msgs-2731-classic/sk-2747":"攻击范围内另一人的判定阶段，可弃置其一张判定区的牌，视为对其使用杀；若未造成伤害，你摸一张牌。",
   "msgs-1532-classic/sk-1549":"弃牌阶段弃了至少两张且花色各不相同的牌后，可回复一点体力或摸一张牌。",
-  "msgs-1532-classic/sk-1550":"出牌阶段令一名角色弃一张手牌，你本回合不能使用该花色的牌。若弃的是黑桃，你翻面且其失去一点体力；只要仍有能用的手牌，可继续指定本阶段尚未指定的角色。",
+  "msgs-1532-classic/sk-1550":"出牌阶段令一名角色弃一张手牌，你本回合不能使用该花色的牌。若弃的是黑桃，你翻面且其失去一点体力；只要仍有能用的手牌，额外次数可指定本回合尚未指定的角色。",
   "msgs-3338-classic/sk-3339":"出牌阶段可弃一张本回合未使用或弃置过类别的手牌，令一名受伤角色判定。黑色令其摸已损失体力值的牌且本回合不能再选其，红色则你翻面。重铸不算使用或弃置。",
   "msgs-3338-classic/sk-3340":"一名角色翻面或横置后，可令其摸一张牌。解除横置不触发。",
   "msgs-3664-classic/sk-3667":"受到伤害后，可从伤害来源以外的另一人处随机获得一张手牌或装备并展示；若为可使用的装备牌，立即使用。",
@@ -105,7 +105,7 @@ export const heroSkillText: Readonly<Record<string,string>> = {
   "msgs-12848-classic/sk-12854":"结束阶段，若自己本回合有牌被实际弃置，可令另一名存活角色获得一点护甲。",
   "msgs-1556-classic/sk-4778":"计算你到其他角色的距离时减一，最小为一。",
   "msgs-1556-classic/sk-4780":"准备阶段可摸一张再弃一张，然后选择距离一的另一人。本回合其不能使用或打出与弃牌颜色相同的牌。",
-  // h3-yue.ts, guan.ts
+  // skill-offers.ts, guan.ts
   "msgs-2224-classic/sk-2227":"另一人的结束阶段，可弃一张基本手牌，令其弃一张装备牌；其弃装备则你摸一张，否则你对其造成一点伤害。",
   "msgs-3120-classic/sk-3121":"在自己的出牌阶段，累计每第二次使用牌指定其他角色后，从一名其他角色处随机取一张手牌或装备置为荣。",
   "msgs-3120-classic/sk-3122":"觉醒技。准备阶段拥有至少三张荣且已有角色阵亡时，摸等同荣数量的牌，可与荣等量交换手牌，然后减一点体力上限并获得清侧。",

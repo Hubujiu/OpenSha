@@ -1,8 +1,8 @@
-import {nativeSkills} from "../engine/abilities/pilot-contract.ts";
-import {pangSkills} from "../engine/abilities/msgs-2200.ts";
-import {rongSkills} from "../engine/abilities/rong-binding.ts";
-import {atlasSkills} from "../engine/abilities/atlas-binding.ts";
-import { fleetSkills } from "../engine/abilities/fleet-binding.ts";
+import {importLabels} from "../content/compiled/identity-imports.ts";
+import {productionCatalog} from "../engine/skill-dsl/catalog.ts";
+import {fieldPrograms,progressPrograms} from "../engine/skill-dsl/installed.ts";
+import {catalogHero} from "../content/hero-catalog.ts";
+import {loadPack} from "../engine/ruleset/pack.ts";
 import { pip } from "../engine/cards.ts";
 import type { Card, Role, Seat } from "../engine/cards.ts";
 import { phaseName } from "../engine/model.ts";
@@ -15,10 +15,30 @@ export const objective: Record<Role, string> = {
   主公: "消灭所有反贼和内奸", 忠臣: "保护主公，清除反贼和内奸",
   反贼: "击败主公", 内奸: "活到最后，与主公单挑获胜",
 };
-const pilotSkills=[...fleetSkills,...atlasSkills,...rongSkills,...nativeSkills,...pangSkills];
-export const skillTitle=(key:string)=>pilotSkills.find(s=>s.key===key)?.title??key;
+// Qualified names belong to the admitted content. Rules authored in the
+// original schema keep their titles in the exact version's caption table.
+const printedTitles=new Map<string,string>();
+for(const h of productionCatalog.heroes)for(const s of h.skills){
+  for(const {kind,executable:a} of s.programs){
+    const title="title" in a?a.title:"announce" in a?a.announce:kind==="rule"?
+      loadPack(true,catalogHero(h.versionKey).identity.rulePack).labels.find(l=>l.id===a.id)?.title:undefined;
+    if(typeof title==="string"&&title&&s.key.includes("/"))printedTitles.set(s.key,title);
+  }
+}
+for(const a of [...fieldPrograms,...progressPrograms])if("grant" in a)printedTitles.set(a.grant.key,a.grant.title);
+const admittedLabels: readonly (readonly [string,string,string])[] = importLabels;
+for(const [key,title] of admittedLabels)printedTitles.set(key,title);
+export const skillTitle=(key:string)=>printedTitles.get(key)??key;
+// Prompts retain their exact keys for actions and replay. Only translate
+// complete labels, including the confirmation form produced by selectAction.
+export function skillCaption(text: string) {
+  if (!text.includes("/sk-")) return text;
+  return text.split(" · ").map(part => part.startsWith("发动")
+    ? "发动" + skillTitle(part.slice(2)) : skillTitle(part)).join(" · ");
+}
 export const skills: Record<string,string> = {
   ...heroSkillText,
+  ...Object.fromEntries(admittedLabels.map(([key,,text])=>[key,text])),
   奸雄: "受到伤害后，可获得造成伤害的牌。", 护驾: "身为主公时，可请魏将代为出闪。",
   反馈: "受伤后可获得来源的一张牌。", 鬼才: "判定生效前可用手牌替换判定牌。",
   刚烈: "受伤后可判定，非红桃令来源弃两张手牌或受伤。", 突袭: "放弃摸牌，改拿至多两人的各一张手牌。",
@@ -85,7 +105,7 @@ export function message(v: Perspective, e: GameEvent): string {
     case "loseMaxHp": return n + "失去 " + e.amount + " 点体力上限";
     case "dying": return n + "进入濒死状态";
     case "death": return n + "阵亡 · " + crest(v,v.players[e.actor]);
-    case "skill": return n + "发动「" + e.name + "」";
+    case "skill": return n + "发动「" + skillTitle(e.name) + "」";
     case "result": return outcome(v);
     case "cancel": return card + "被抵消";
     case "immune": return n + "免疫" + card;
@@ -93,7 +113,7 @@ export function message(v: Perspective, e: GameEvent): string {
     case "flip": return n + (e.active ? "翻面" : "翻回正面");
     case "reveal": return n + "展示" + pip(v.scenario.cards[e.card]) + card;
     case "judgement": return n + "判定" + card + " · " + (e.revealed == null ? "无牌" : pip(v.scenario.cards[e.revealed])) + (e.hit ? " 生效" : " 未中");
-    case "judge": return n + "判定" + e.name + " · " + pip(v.scenario.cards[e.card]);
+    case "judge": return n + "判定" + skillTitle(e.name) + " · " + pip(v.scenario.cards[e.card]);
     case "absorb": return n + "的" + card + "抵消 " + e.amount + " 点伤害";
     case "shuffle": return "弃牌已洗回牌堆";
     case "penalty": return v.contest ? n+"误伤同伴，弃置手牌和装备" : "主公击杀忠臣，弃置手牌和装备";
@@ -116,7 +136,7 @@ export function instruction(v: Perspective) {
     case "borrow": return "向" + who(v,q.target) + "出杀，否则交出武器";
     case "assist": return "主公请你协助出" + (q.request.kind === "evade" ? "闪" : "杀");
     case "rescue": return who(v,q.target) + "濒死，仍需 " + (1 - v.players[q.target].hp) + " 点回复";
-    case "pick": return q.title;
+    case "pick": return skillCaption(q.title);
   }
 }
 

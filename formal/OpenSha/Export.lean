@@ -77,6 +77,8 @@ def exported : String :=
   "export const seizable = " ++ (toJson Seizure.portable).compress ++ " as const;\n" ++
   "export const trials = [\n" ++ String.intercalate "\n" (Traits.trials.map fun r =>
     "  " ++ (toJson r).compress ++ ",") ++ "\n] as const;\n" ++
+  "export const progressions = " ++ (toJson Roster.progressions).compress ++ " as const;\n" ++
+  "export const compulsory = " ++ (toJson Roster.compulsory).compress ++ " as const;\n" ++
   "export const pilotRoster = " ++ (toJson Roster.pilot).compress ++ " as const;\n" ++
   "export const roster = [\n" ++ String.intercalate "\n" (Roster.roster.map fun r =>
     "  " ++ (toJson r).compress ++ ",") ++ "\n] as const;\n" ++

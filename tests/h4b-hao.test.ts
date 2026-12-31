@@ -2,7 +2,7 @@ import {test,expect} from "nsh/test";
 import {newMatch,submit,trySubmit,encode,restore,perspective} from "../engine/index.ts";
 import {project,certify,command} from "../engine/kernel.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
-import {haoHero,haoSkill,haoDelta} from "../engine/abilities/h4b-hao-binding.ts";
+import {haoHero,haoSkill,haoDelta} from "./h4b-hao-reference.ts";
 import {haoDecision} from "./h4b-hao-policy.ts";
 import {rule} from "../engine/vm.ts";
 const mode=pilotIdentity(5,haoHero.versionKey);
@@ -22,7 +22,7 @@ test("[sk-2649] candidate 镇骨 draw cap differs from unchanged legacy discard 
 
 test("[sk-2649] real identity private selection and two separate closing orders",()=>{
   let m=newMatch(mode,0);
-  while(m.state.prompt&&project(m.state).pilot.tag!=="haoChoose")m=submit(m,haoDecision(m.state,"draw"));
+  while(m.state.prompt&&project(m.state).pilot.tag!=="orderChoice")m=submit(m,haoDecision(m.state,"draw"));
   const q=m.state.prompt!;
   expect(q.kind).toBe("pick");
   expect(m.state.players[q.actor].general?.versionKey).toBe(haoHero.versionKey);
@@ -30,21 +30,21 @@ test("[sk-2649] real identity private selection and two separate closing orders"
   expect(restore(mode,encode(m)).state).toEqual(m.state);
   if(q.kind!=="pick")throw Error("Missing prompt");
   const declined=submit(m,{type:"choose",actor:q.actor,at:m.state.revision,index:q.options.length-1});
-  expect(project(declined.state).pilot.haoOrders).toHaveLength(0);
+  expect(project(declined.state).pilot.handOrders).toHaveLength(0);
   expect(declined.state.events.filter(e=>e.seq>m.state.sequence&&e.type==="skill"&&e.origin?.versionKey===haoHero.versionKey)).toHaveLength(0);
   const a=haoDecision(m.state,"draw"),before=project(m.state),next=submit(m,a),after=project(next.state);
-  expect(after.pilot.haoReceipts.length).toBeGreaterThan(0);
-  const r=after.pilot.haoReceipts[0];
+  expect(after.pilot.handSettlements.length).toBeGreaterThan(0);
+  const r=after.pilot.handSettlements[0];
   expect(r.turn).toBe(r.orderTurn);
   expect(trySubmit(next,a).accepted).toBe(false);
-  expect(()=>certify(before,{...after,pilot:{...after.pilot,haoReceipts:[{...r,delta:r.delta+1}]}},command(a))).toThrow();
+  expect(()=>certify(before,{...after,pilot:{...after.pilot,handSettlements:[{...r,delta:r.delta+1}]}},command(a))).toThrow();
   expect(next.state.events.filter(e=>e.seq>m.state.sequence&&e.type==="skill"&&e.origin?.skillId===haoSkill.id)).toHaveLength(1);
   m=next;
   let later=0;
   while(m.state.prompt&&m.state.revision<1000&&later===0){
     const g=m.state;
     m=submit(m,haoDecision(g,"draw"));
-    later+=project(m.state).pilot.haoReceipts.filter(x=>!x.expired&&x.orderTurn===r.orderTurn&&x.turn>x.orderTurn&&x.target===r.target).length;
+    later+=project(m.state).pilot.handSettlements.filter(x=>!x.expired&&x.orderTurn===r.orderTurn&&x.turn>x.orderTurn&&x.target===r.target).length;
   }
   expect(later).toBe(1);
 });

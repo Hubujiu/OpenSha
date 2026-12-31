@@ -1,3 +1,4 @@
+import {legacyTranscript} from "../legacy-replay.mjs";
 import assert from "node:assert/strict";
 import {readFileSync,mkdirSync,writeFileSync} from "node:fs";
 import {resolve} from "node:path";
@@ -14,7 +15,7 @@ if(run.error)throw run.error;
 assert.equal(run.status,0,run.stderr);
 const rows=run.stdout.split(/\r?\n/).filter(x=>x.startsWith("CHEN_REAL_GAME ")).map(x=>JSON.parse(x.slice(15)));
 assert.deepEqual(rows.map(x=>x.seed),[1,2,6],"original exact Chen driver game scope");
-const row=rows[0],raw=readFileSync(resolve(src,".nsh/verify/chen-experiment/seed1.ndjson"),"utf8"),trace=JSON.parse(raw);
+const row=rows[0],raw=readFileSync(resolve(src,".nsh/verify/chen-experiment/seed1.ndjson"),"utf8"),input=JSON.parse(raw),trace=!oldRoot?legacyTranscript(input):input;
 assert.equal(sha(raw),row.raw,"original Chen driver actual trace identity");assert.equal(trace.moves.length,row.steps);
 assert.ok(trace.moves.at(-1).next.result!==0&&trace.moves.at(-1).next.people.some(p=>p.general==="msgs-3338-classic"),"actual Chen completed game");
 const frames=t=>[t.initial,...t.moves.map(x=>x.next)];
@@ -29,6 +30,7 @@ function verify(name,t,expected=null){
  else {assert.equal(r.status,1,r.stdout);if(expected)assert.ok(r.stderr.includes(expected),r.stderr);negatives++;}
  return sha(raw);
 }
+if(!oldRoot)verify("versioned",input);
 const oldTrace=verify("legacy49",legacy),currentTrace=oldRoot?null:verify("current-non-yang",trace);
 const mixed=structuredClone(legacy);mixed.initial.pilot.yangOpen=[];
 verify("mixed-wire",mixed,"mixed or partial Yang wire fields");
@@ -38,8 +40,8 @@ const pool=structuredClone(legacy);pool.initial.pool[0].push("msgs-3664-classic"
 verify("legacy-yang-pool",pool,"legacy Yang wire cannot contain Yang");
 const reserved=structuredClone(legacy);reserved.initial.pilot.tag="yangBorrow";
 verify("legacy-prompt",reserved,"legacy Yang wire cannot contain Yang prompt");
-const unrelated=structuredClone(legacy);delete unrelated.initial.pilot.chenJournal;verify("missing-old-field",unrelated,"chenJournal");
-const trueYang=JSON.parse(readFileSync(".nsh/verify/yang-borrow/hand.ndjson","utf8"));
+const unrelated=structuredClone(legacy);delete unrelated.initial.pilot.judgment.journal;verify("missing-old-field",unrelated,"journal");
+const trueYang=legacyTranscript(JSON.parse(readFileSync(".nsh/verify/yang-borrow/hand.ndjson","utf8")));
 verify("actual-yang-omits-all",oldShape(trueYang),"legacy Yang wire cannot contain Yang");
 const partial=structuredClone(trueYang);delete partial.initial.pilot.yangMenuHit;
 verify("actual-yang-omits-one",partial,"mixed or partial Yang wire fields");

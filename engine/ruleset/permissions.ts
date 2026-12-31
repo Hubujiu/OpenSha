@@ -1,7 +1,7 @@
 import { aliases } from "../generated.ts";
 import type { Game } from "../model.ts";
 import type { Library, Query, View } from "./language.ts";
-import { listens, modify, snapshot, resolveQuery } from "./core.ts";
+import { listens, modify, quota, snapshot, resolveQuery } from "./core.ts";
 
 export type Face={name:string;family?:string};
 type Payment={card:number;materials?:readonly number[]};
@@ -9,6 +9,17 @@ export type Entry="use"|"recast"|"respond"|"save";
 
 export function decide(book:Library,view:View,point:Query,actor:number,target:number|null,face:Face,amount:number,lo:number,hi:number) {
   return modify(book,view,{point,actor,target,name:face.name,family:face.family??"",amount,card:null},lo,hi).result;
+}
+
+/** All slash faces share one usage pool. A caller supplies the finite
+ * allowance and native equipment/training grant after removing its costs.
+ * The boolean query may grant or revoke unlimited use; numeric rules then
+ * narrow that allowance without conflating infinity with 65535. */
+export function cardAllowance(book:Library,view:View,actor:number,face:Face,base:number,native=false) {
+  const granted=decide(book,view,"@unlimitedUse",actor,null,face,+native,0,1)===1;
+  const limit=quota(book,view,{point:"@cardUsable",actor,target:null,name:face.name,
+    family:face.family??"",amount:base,card:null},granted).result;
+  return {limit,granted};
 }
 
 /** One lazy public snapshot per menu. No private card IDs, state changes
@@ -60,13 +71,14 @@ export function aliasOf(book:Library,v:View,actor:number,card:Face):string {
 export function hasHandRules(book:Library){
   return listens(book,"@ignoredHand") || listens(book,"@discardable");
 }
-export function discardPlan(book:Library,v:View,actor:number,hand:readonly number[],base:number,read:(id:number)=>Face) {
+export function discardPlan(book:Library,v:View,actor:number,hand:readonly number[],base:number,read:(id:number)=>Face,
+  ignored?:(id:number)=>boolean,protectedCard?:(id:number)=>boolean) {
   const choices:number[]=[];
   let exempt=0;
   for(const id of hand){
     const c=read(id);
-    if(decide(book,v,"@ignoredHand",actor,null,c,0,0,1))exempt++;
-    else if(decide(book,v,"@discardable",actor,null,c,1,0,1))choices.push(id);
+    if(ignored?.(id)||decide(book,v,"@ignoredHand",actor,null,c,0,0,1))exempt++;
+    else if(!protectedCard?.(id)&&decide(book,v,"@discardable",actor,null,c,1,0,1))choices.push(id);
   }
   return {choices,allowance:Math.max(base+exempt,hand.length-choices.length)};
 }

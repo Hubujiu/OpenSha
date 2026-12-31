@@ -1,6 +1,6 @@
 import {chooseBotAction,perspective} from "../engine/index.ts";
 import type {Game} from "../engine/model.ts";
-import {guan,qingce} from "../engine/abilities/guan-binding.ts";
+import {guan,qingce} from "./guan-reference.ts";
 
 // #60 seed 0, using only the answering seat's view. Exchange exactly one pair.
 export function guanDecision(g:Game){

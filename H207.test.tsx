@@ -1,7 +1,7 @@
 import {open,expect,test} from "nsh/test";
 import {encode} from "./engine/match.ts";
 import {at07} from "./tests/h207.ts";
-import {ma,riders} from "./engine/abilities/h207-binding.ts";
+import {ma,riders} from "./tests/h207.ts";
 import {load,SAVE_KEY} from "./ui/session.ts";
 
 for(const {versionKey:key,name} of riders)test(name+" · resume a drafted table and confirm its own skill",async()=>{

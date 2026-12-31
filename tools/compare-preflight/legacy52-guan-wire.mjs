@@ -1,3 +1,4 @@
+import {legacyFrame,legacyTranscript} from "../legacy-replay.mjs";
 // Cross-check the archived producer outputs listed in I52-Guan.md.
 // No history-dependent fixtures are needed by the standard CI driver.
 import assert from "node:assert/strict";
@@ -20,7 +21,7 @@ function check(path,reason){
 }
 async function api(root){
   const result={};
-  for(const path of ["standard/hero-pilot","engine/index","engine/kernel","engine/generated","engine/abilities/pilot-contract"])
+  for(const path of ["standard/hero-pilot","engine/index","engine/kernel","engine/generated",root==="."?"engine/atomic/active-skill":"engine/abilities/pilot-contract"])
     Object.assign(result,await import(pathToFileURL(resolve(root,path+".ts"))));
   return result;
 }
@@ -36,7 +37,7 @@ for(const key of a.pilotKeys){
   while(m.state.draft)m=a.submit(m,a.legalActions(m.state)[0]);
   const old=a.encode(m),fresh=b.restore(y,old);
   assert.equal(b.encode(fresh),old);
-  const current=b.project(fresh.state);for(const k of ["yuePending","yueReceipt","yueMenu"]){assert.deepEqual(current.pilot[k],[]);delete current.pilot[k];}
+  const current=legacyFrame(b.project(fresh.state));for(const k of ["yuePending","yueReceipt","yueMenu"]){assert.deepEqual(current.pilot[k],[]);delete current.pilot[k];}
   assert.deepEqual(current,a.project(m.state));
 }
 const receipts=[];
@@ -48,11 +49,11 @@ for(const [version,path,pin] of [
 ]){
   const input=file(".nsh/base"+version,path),text=raw(input);
   assert.equal(sha(text),pin);
-  if(version===52){const t=JSON.parse(raw(file(".",path)));for(const f of [t.initial,...t.moves.map(x=>x.next)])for(const k of ["yuePending","yueReceipt","yueMenu"]){assert.deepEqual(f.pilot[k],[]);delete f.pilot[k];}assert.equal(sha(JSON.stringify(t)+"\n"),pin);}
+  if(version===52){const t=legacyTranscript(JSON.parse(raw(file(".",path))));for(const f of [t.initial,...t.moves.map(x=>x.next)])for(const k of ["yuePending","yueReceipt","yueMenu"]){assert.deepEqual(f.pilot[k],[]);delete f.pilot[k];}assert.equal(sha(JSON.stringify(t)+"\n"),pin);}
   check(input);
   receipts.push({version,path,steps:JSON.parse(text).moves.length,sha256:pin});
 }
-const key="msgs-3120-classic",trace=JSON.parse(raw(file(".",key)));
+const key="msgs-3120-classic",trace=legacyTranscript(JSON.parse(raw(file(".",key))));
 const before=JSON.parse(execFileSync("git",["show","a974ce0072bec155f9eb9a7708ec1d212f9d5c0c:docs/tasks/hero-bundles/candidates/"+key+".json"]));
 const after=JSON.parse(raw(".nsh/verify/"+key+".candidate.json"));
 assert.equal(before.events.filter(e=>e.route==="blocked"&&e.skillId==="sk-3123").length,4);

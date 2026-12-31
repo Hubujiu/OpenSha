@@ -1,11 +1,12 @@
+import {paidForm,conversionFor,tagged} from "../engine/skill-dsl/progress-book.ts";
 // Focused conversion checks. No claim of a drafted match or independent review.
 import assert from "node:assert/strict";
 import {spawnSync} from "node:child_process";
 import {mkdirSync,writeFileSync} from "node:fs";
 import {createGame} from "../engine/game.ts";
 import {laboratory} from "../standard/lab.ts";
-import {trialGeneral} from "../engine/abilities/h108.ts";
-import {bindC,saveC,yizanChoices,yizan,awaken} from "../engine/abilities/h108c.ts";
+import {trialGeneral} from "../tests/h108-reference.ts";
+import {bindC,saveC,yizanChoices,yizan,awaken} from "../tests/h108c-reference.ts";
 import {emit} from "../engine/zones.ts";
 import {command} from "../engine/kernel.ts";
 import {beginUse} from "../engine/conversions.ts";
@@ -28,6 +29,9 @@ function pay(g,ids,face){
   const a=yizanChoices(g,owner,ids).find(x=>x.as===face);
   assert.ok(a,face);
   const action=command(a),issued=beginUse([],action),raw=saveC(g);
+  const program=conversionFor(version);
+  assert.equal(tagged(action.choice),program);
+  assert(paidForm(program,awake,owned,action.costs,id=>g.scenario.cards[id].family==="基本"));
   assert.equal(yizan(g,owner,raw,{...a,via:undefined}),false);
   assert.equal(saveC(g),raw);
   assert.ok(yizan(g,owner,raw,a));

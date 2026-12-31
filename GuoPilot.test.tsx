@@ -16,12 +16,14 @@ test("[sk-17496] 谋郭攸之 · resume, pay 裨阙 and save a public result",as
   await app.press("id:choice-0");
   await app.waitUntil(()=>JSON.parse(app.storage()[SAVE_KEY]).moves.length>=8);
   const after=load(app.storage()[SAVE_KEY]).state;
-  expect(after.guo?.bique?.target).toBe(1);
+  if(after.prompt?.kind!=="pick")throw Error("Missing inspection window");
+  expect(after.prompt.options.length>0).toBe(true);
+  for(const o of after.prompt.options)expect(o.steps[0]).toMatchObject({kind:"donate",id:1100006,target:1});
   expect(after.events.filter(e=>e.type==="skill" && e.origin?.skillId==="sk-17496")).toHaveLength(1);
 });
 
 import {enableHeroPilot,pilotVersion} from "./content/hero-pilot.ts";
-import {guo} from "./engine/abilities/guo-binding.ts";
+import {guo} from "./tests/gift-fixtures.ts";
 
 if(enableHeroPilot && String(pilotVersion)===guo)test("[sk-17496] 谋郭攸之 · opt-in new game, draft, play and reopen",async()=>{
   const app=await open("./App.tsx",{width:1280,height:720,clock:{time:1}});
@@ -37,7 +39,9 @@ if(enableHeroPilot && String(pilotVersion)===guo)test("[sk-17496] 谋郭攸之 �
   await app.press("id:choice-0");
   await app.waitUntil(()=>JSON.parse(app.storage()[SAVE_KEY]).moves.length>=8);
   const after=load(app.storage()[SAVE_KEY]).state;
-  expect(after.guo?.bique?.target).toBe(1);
+  if(after.prompt?.kind!=="pick")throw Error("Missing inspection window");
+  expect(after.prompt.options.length>0).toBe(true);
+  for(const o of after.prompt.options)expect(o.steps[0]).toMatchObject({kind:"donate",id:1100006,target:1});
   expect(after.events.filter(e=>e.type==="skill" && e.origin?.skillId==="sk-17496")).toHaveLength(1);
   await app.press("id:choice-3");
   await app.press("id:choice-0");

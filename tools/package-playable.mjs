@@ -36,7 +36,7 @@ const base = {
   heroVersions: productHeroCounts,
   portraitGallery: { studio: studioRecords.length, b01: b01Records.length,
     total: studioRecords.length + b01Records.length },
-  extensionMatchPolicy: "one-human-extension-four-base-bots",
+  extensionMatchPolicy: "shared-approved-identity-pool",
   cards: 162, runtime, commit, tree, sourceUrl,
   runUrl: process.env.GITHUB_RUN_ID
     ? "https://github.com/Hubujiu/OpenSha/actions/runs/" + process.env.GITHUB_RUN_ID : null,
@@ -71,12 +71,10 @@ for (const target of new Set(targets)) {
     "OpenSha 五人身份局 · 开发试玩构建", "", start, "",
     "启动游戏 → 开始选将，或从大厅选择已整合的武将版本。你控制自己的座位，其余四席由本机 AI 操作。",
     "选手牌、选目标后确认；菜单可托管、接管、查看记录、保存并返回。结束后自动清档。",
-    "已整合 " + productHeroCounts.base + " 个基础武将版本与 " + productHeroCounts.extended +
-      " 个扩展版本，共 " + productHeroCounts.total + " 个选择项；牌堆 162 张。",
-    "扩展武将局由你使用所选扩展武将，其他四席使用基础武将 AI。",
+    "玩家和四名 AI 共用 " + productHeroCounts.total + " 个武将版本，可按势力筛选。牌堆共 162 张。",
     "图鉴 → 立绘可查看 " + studioRecords.length + " 张重绘评审稿和 " + b01Records.length +
       " 张 B01 原创候审稿；各图保留原有来源和使用范围。",
-    "当前 MVP 为本地五人身份局；多扩展武将混搭、联网对战和其他模式尚未开放。",
+    "当前提供本地五人身份局。联网对战和其他模式尚未开放。",
     "这是开发试玩包，不是新的正式发行版；内置旧版本号沿用原项目配置。", "",
     "对应完整源码：同次 Actions 的 opensha-five-player-source 中 OpenSha-source.zip。",
     "源码提交：" + commit, "源码树：" + tree, sourceUrl,

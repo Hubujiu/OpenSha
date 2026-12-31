@@ -21,7 +21,7 @@ test("[sk-2202] SP庞德 · resume, pay 决死 and save a public result",async()
 });
 
 import {enableHeroPilot,pilotVersion} from "./content/hero-pilot.ts";
-import {pang} from "./engine/abilities/msgs-2200.ts";
+import {pang} from "./tests/offer-trials.ts";
 
 if(enableHeroPilot && String(pilotVersion)===pang)test("[sk-2202] SP庞德 · opt-in new game, draft, play and reopen",async()=>{
   const app=await open("./App.tsx",{width:1280,height:720,clock:{time:1}});

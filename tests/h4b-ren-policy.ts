@@ -1,6 +1,6 @@
 import {chooseBotAction,perspective} from "../engine/index.ts";
 import type {Game} from "../engine/model.ts";
-import {renHero} from "../engine/abilities/h4b-ren.ts";
+import {renHero} from "./h4b-ren-profile.ts";
 export function renDecision(g:Game,accept=true) {
   const view=perspective(g,g.prompt!.actor);
   const index=view.candidates.findIndex(h=>h.versionKey===renHero.versionKey);

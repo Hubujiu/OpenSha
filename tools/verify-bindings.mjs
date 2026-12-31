@@ -28,7 +28,7 @@ function *exercise({owner,skills}){
     actor("hidden",skills,{concealed:true}),actor("deceased",skills,{life:"dead",hp:0}),
     actor("suppressed",skills,{silenced:true}),actor(owner,[]),actor("partial",skills.slice(0,1)),
   ];
-  const table={players,turn:{seat:1,number:3,extra:false},result:null,ruleMarks:[],
+  const table={players,scenario:{cards:[]},turn:{seat:1,number:3,extra:false},result:null,ruleMarks:[],
     drawPile:[],discardPile:[],resolving:[],extraTurns:[]};
   for(const transfer of [false,true]){
     if(transfer) {

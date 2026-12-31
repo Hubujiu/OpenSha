@@ -54,8 +54,8 @@ theorem turn_budget {s t : Frame} {es : List Entry}
     let a := currentTurn s es ([],0)
     a.1.count 0 ≤ 1 ∧ a.2 ≤ 1 ∧ (2 ∉ a.1 → t.usage.attacks ≤ 1) := by
   have fresh : s.usage = Usage.fresh := by
-    simp only [opening,Bool.and_eq_true,beq_iff_eq] at init
-    exact init.1.1.1.2
+    obtain ⟨_,_,_,_,_,_,_,_,_,usage,_⟩ := (opening_iff s).mp init
+    exact usage
   have base : Usage.run 1 Usage.fresh [] = some (s.usage,0) := by rw [fresh]; rfl
   exact Usage.one_turn (ledger_history base ok)
 

@@ -1,3 +1,5 @@
+import {reserveFor} from "./skill-dsl/reserve-book.ts";
+import {collection} from "./skill-dsl/field-book.ts";
 import { supported } from "./abilities/defiance.ts";
 import type { Game } from "./model.ts";
 import { fallback, discardOptions, legalActions, sameAction } from "./rules.ts";
@@ -31,11 +33,14 @@ export function checkState(g: Game) {
     const delayed = p.delays.map(d => def(g, d));
     check(delayed.every(c => c.effect.kind === "delay") &&
       new Set(delayed.map(c => c.name)).size === delayed.length, "delay zone");
-    const owned = [...p.hand, ...p.storage, ...p.fields??[], ...Object.values(p.equipment), ...p.delays.map(d => d.card)];
+    const owned = [...p.hand, ...p.storage, ...p.fields??[], ...p.escrow??[], ...Object.values(p.equipment), ...p.delays.map(d => d.card)];
     ids.push(...owned);
-    check(!p.fields?.length || !!g.scenario.training ||
-      (g.duReward?.holder===p.seat && g.players[g.duReward.owner]?.general?.versionKey==="msgs-3776-classic" &&
-        p.fields.every(id=>g.duReward!.cards.includes(id))) || ["msgs-1642-classic","msgs-263-classic","msgs-3990-classic","msgs-3998-classic","msgs-3120-classic"].includes(p.general?.versionKey??""), "unexpected attachment");
+    const deposit=g.reserveStock?.holder===p.seat?g.reserveStock:undefined;
+    const post=deposit&&reserveFor("playStart",g.players[deposit.owner]?.general?.versionKey);
+    check((p.escrow?.length??0)===(deposit?.cards.length??0) &&
+      (!deposit || (post && deposit.id===post.id && deposit.owner!==p.seat &&
+       deposit.cards.every((id,j)=>p.escrow?.[j]===id && g.scenario.cards[id].suit===post.put[4]))),"invalid deposit");
+    check(!p.fields?.length || !!g.scenario.training || !!collection(p.general?.versionKey) || !!reserveFor("closing",p.general?.versionKey), "unexpected attachment");
     check(!p.storage.length || p.equipment.treasure != null, "missing treasure");
     check(Number.isInteger(p.hp) && Number.isInteger(p.maxHp) && p.maxHp >= 0 &&
       p.hp <= p.maxHp && ((p.hp > 0) === (p.life === "alive") || p.life==="alive" && supported(g,p)), "life and hp");

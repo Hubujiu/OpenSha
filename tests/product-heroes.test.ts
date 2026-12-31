@@ -3,15 +3,16 @@ import {productHero,productHeroes,productHeroCounts} from "../standard/product-h
 import {pilotKeys} from "../standard/hero-pilot.ts";
 import {automatic,load,loadAsync,serialize,startChosenProductTable,startProductTable} from "../ui/session.ts";
 import {skills,skillTitle} from "../ui/labels.ts";
-import {benxiFlag} from "../engine/abilities/h110-cohort-binding.ts";
+import {benxiFlag} from "./h110-cohort-reference.ts";
 import {chooseBotAction} from "../engine/bot.ts";
 import {perspective} from "../engine/view.ts";
-import {submit} from "../engine/match.ts";
+import {heroIdentity} from "../standard/unified-identity.ts";
+import {newMatch,submit} from "../engine/match.ts";
 
-test("the product exposes 25 base and all 54 cumulative qualified versions",()=>{
-  expect(productHeroCounts).toEqual({base:25,extended:54,total:79});
+test("the product exposes one shared pool including every historical version",()=>{
+  expect(productHeroCounts).toEqual({total:79});
   expect(new Set(productHeroes.map(h=>h.versionKey)).size).toBe(79);
-  expect(productHeroes.filter(h=>h.extended).map(h=>h.versionKey)).toEqual(pilotKeys);
+  expect(pilotKeys.every(key=>productHeroes.some(h=>h.versionKey===key))).toBe(true);
   expect(()=>productHero("msgs-3120-classic-alt")).toThrow();
   for(const hero of productHeroes) for(const skill of hero.general.skills){
     expect(skillTitle(skill).includes("/sk-")).toBe(false);
@@ -19,8 +20,8 @@ test("the product exposes 25 base and all 54 cumulative qualified versions",()=>
     expect(skills[skill].trim().length>0).toBe(true);
   }
   const random=startProductTable(1);
-  expect(random.state.scenario.id).toBe("identity-1-5-1");
-  expect(random.state.scenario.identity!.generals).toHaveLength(25);
+  expect(random.state.scenario.identity!.generals).toEqual(productHeroes.map(h=>h.general));
+  expect(new Set(random.state.draft!.pool.flat().map(h=>h.versionKey)).size).toBe(15);
 });
 
 for(const hero of productHeroes){
@@ -29,14 +30,16 @@ for(const hero of productHeroes){
     expect(state.draft).toBeNull();
     expect(state.players).toHaveLength(5);
     expect(state.players[0].general).toEqual(hero.general);
-    expect(state.players.slice(1).every(p=>p.general?.versionKey===undefined)).toBe(true);
+    expect(state.seed).toBe(1);
+    expect(new Set(state.players.map(p=>p.general!.versionKey!)).size).toBe(5);
+    expect(state.players.every(p=>!!p.general?.versionKey)).toBe(true);
     expect(["主公","忠臣","反贼","内奸"].map(role=>state.players.filter(p=>p.role===role).length))
       .toEqual([1,1,2,1]);
-    expect(state.scenario.identity!.generals).toHaveLength(hero.extended?26:25);
+    expect(state.scenario.identity!.generals).toHaveLength(79);
     const text=serialize(match);
     expect(serialize(load(text))).toBe(text);
   });
-  if(hero.extended) test("product human hero and ordinary AI finish · "+hero.general.name,async()=>{
+  test("product human hero and mixed AI finish · "+hero.general.name,async()=>{
     let match=startChosenProductTable(hero.versionKey,1);
     while(match.state.prompt && match.moves.length<2500){
       match=automatic(match);
@@ -49,7 +52,9 @@ for(const hero of productHeroes){
 }
 
 test("Wu Yi keeps a judgment counterspell in the turn-wide Benxi count",async()=>{
-  let match=startChosenProductTable("msgs-3345-classic",1);
+  // Keep the original 26-profile replay as a separate compatibility case.
+  let match=newMatch(heroIdentity("msgs-3345-classic"),1);
+  match=submit(match,{actor:0,at:0,type:"choose",index:2});
   while(match.moves.length<480){
     match=automatic(match);
     if(match.moves.length%32===0)await new Promise<void>(resolve=>setTimeout(resolve,0));

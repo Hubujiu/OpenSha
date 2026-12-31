@@ -1,12 +1,18 @@
+import {negativeReplays} from "./negative-replays.mjs";
 import assert from "node:assert/strict";
 import {spawnSync} from "node:child_process";
 import {mkdirSync,writeFileSync} from "node:fs";
 import {createHash} from "node:crypto";
 import {chooseBotAction,newMatch,perspective,submit,trySubmit,restore,encode,checkState} from "../engine/index.ts";
 import {command,project,certify} from "../engine/kernel.ts";
-import {sunLiuMatches} from "../engine/abilities/h4c-sun-liu-check.ts";
+import {suitMatches} from "../engine/atomic/suit-check.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
-import {sunLiuHero,guizaoSkill,jiyuSkill} from "../engine/abilities/h4c-sun-liu-binding.ts";
+import {catalogHero} from "../content/hero-catalog.ts";
+import {checkSuitChoices} from "./choice-controls.mjs";
+const sunLiuHero=catalogHero("msgs-1532-classic").general;
+const guizaoSkill={id:"sk-1549"},jiyuSkill={id:"sk-1550"};
+assert.equal(sunLiuHero.revision,41621);
+assert.equal(sunLiuHero.name,"孙资刘放");
 import {heroVoiceQueue,publicVoiceEvents} from "../ui/hero-voice.ts";
 import {skillTitle} from "../ui/labels.ts";
 const dir=".nsh/verify/h4c-sun-liu",version=sunLiuHero.versionKey,mode=pilotIdentity(5,version);
@@ -33,7 +39,7 @@ function verify(path,trace,reject=false){
   if(r.error)throw r.error;
   assert.equal(r.status,reject?1:0,r.stderr);console.log((r.stderr+r.stdout).trim());
 }
-const totals=new Map();let hostRejects=0;
+const runs=[],totals=new Map(),exacts=negativeReplays(runner,"identity");let hostRejects=0;
 for(const [seed,variant,decline] of [[2,2,false],[2,3,false],[2,3,true]]){
   let m=newMatch(mode,seed),trace={initial:project(m.state),moves:[]},seen=new Map(),selected=false,mid=0,offers=0,refusals=0;
   const queue=heroVoiceQueue([]);queue.reset(version);
@@ -53,7 +59,7 @@ for(const [seed,variant,decline] of [[2,2,false],[2,3,false],[2,3,true]]){
     assert.equal(stale.accepted,false);assert.equal(encode(stale.match),saved);
     m=submit(m,a);checkState(m.state);
     const before=project(prev),next=project(m.state),c=command(a);trace.moves.push({action:c,next});
-    assert.ok(sunLiuMatches(before,next,c));
+    assert.ok(suitMatches(before,next,c));
     const events=perspective(m.state,0).events.filter(e=>e.seq>prev.sequence),feed=publicVoiceEvents(version,events);
     queue.observe(feed);assert.equal(queue.take(),undefined);
     if(ownOffer&&decline&&q.title!=="讥谀 · 弃置一张手牌"){
@@ -68,12 +74,12 @@ for(const [seed,variant,decline] of [[2,2,false],[2,3,false],[2,3,true]]){
       const key=e.address.skillId+"/"+e.address.branchId;seen.set(key,(seen.get(key)??0)+1);totals.set(key,(totals.get(key)??0)+1);
       assert.deepEqual(restore(mode,encode(m)).state,m.state);mid++;
       if(e.address.skillId===guizaoSkill.id){
-        assert.ok(["draw","heal"].includes(e.address.branchId));assert.equal(before.pilot.tag,"sunLiuGui");
-        assert.ok(before.pilot.sunLiuScraps.length>=2);
-        assert.equal(new Set(before.pilot.sunLiuScraps.map(id=>prev.scenario.cards[id].suit)).size,before.pilot.sunLiuScraps.length);
+        assert.ok(["draw","heal"].includes(e.address.branchId));assert.equal(before.pilot.tag,"suitReward");
+        assert.ok(before.pilot.suitWindow.scraps.length>=2);
+        assert.equal(new Set(before.pilot.suitWindow.scraps.map(id=>prev.scenario.cards[id].suit)).size,before.pilot.suitWindow.scraps.length);
       }else{
-        assert.equal(e.address.skillId,jiyuSkill.id);assert.equal(before.pilot.tag,"sunLiuPay");
-        const card=before.pilot.sunLiuCards[c.choice],owner=before.owner,target=before.actor;
+        assert.equal(e.address.skillId,jiyuSkill.id);assert.equal(before.pilot.tag,"suitPay");
+        const card=before.pilot.suitWindow.menu[c.choice],owner=before.owner,target=before.actor;
         assert.ok(events.some(x=>x.type==="discard"&&x.actor===target&&x.card===card));
         if(e.address.branchId==="spade"){
           assert.equal(prev.scenario.cards[card].suit,"♠");assert.deepEqual(next.people[owner].edits.filter(x=>x.kind===9),[{kind:9,value:card}]);
@@ -99,6 +105,7 @@ for(const [seed,variant,decline] of [[2,2,false],[2,3,false],[2,3,true]]){
               const bad=structuredClone(next);mutate(bad);
               assert.throws(()=>certify(before,bad,c),name);hostRejects++;
               const tr=structuredClone(trace);tr.moves.at(-1).next=bad;
+              exacts.add(name,tr,before.revision);
               verify(dir+"/"+name+".ndjson",tr,true);
             }
           }
@@ -116,8 +123,44 @@ for(const [seed,variant,decline] of [[2,2,false],[2,3,false],[2,3,true]]){
   const path=dir+"/seed-"+seed+"-"+variant+"-"+Number(decline),bad=structuredClone(trace);
   const pick=bad.moves.find(x=>x.action.kind===0&&x.action.stamp>6);assert.ok(pick);pick.action.choice=9999;
   verify(path+"-negative.ndjson",bad,true);verify(path+".ndjson",trace);
+  runs.push(trace);
   const report={version,revision:sunLiuHero.revision,seed,variant,decline,steps:trace.moves.length,result:m.state.result,branches:Object.fromEntries(seen),midRestores:mid,offers,refusals,saveSHA:sha(save),traceSHA:sha(JSON.stringify(trace)+"\n")};
   writeFileSync(path+".json",JSON.stringify(report,null,2)+"\n");console.log(JSON.stringify(report));
 }
+assert.deepEqual(checkSuitChoices(runs,dir,["suitReward","suitTarget","suitPay"]),
+  {windows:{suitTarget:21,suitPay:14,suitReward:2},count:102});
+function probe(label,run,when,change){
+  const i=run.moves.findIndex(m=>when(m.next.pilot.suitWindow,m.next));
+  assert(i>0,label);
+  const move=structuredClone(run.moves[i]),before=run.moves[i-1].next;
+  change(move.next.pilot.suitWindow,move.next);
+  assert(!suitMatches(before,move.next,move.action),label);
+  assert.throws(()=>certify(before,move.next,move.action),label);
+  exacts.add(label,{initial:run.initial,moves:[...run.moves.slice(0,i),move]},before.revision);
+}
+const main=runs[0],paid=x=>x.note?.card!=null;
+probe("wrong program",main,paid,x=>x.note.program++);
+probe("wrong target",main,paid,x=>x.note.target=(x.note.target+1)%5);
+probe("wrong origin",main,paid,x=>x.note.actor=(x.note.actor+1)%5);
+probe("missing payment",main,paid,x=>x.note=null);
+probe("foreign payment",main,paid,x=>x.note.card=(x.note.card+1)%162);
+probe("wrong penalty cue",main,paid,x=>x.note.branch="spade");
+probe("forged remaining hand",main,paid,x=>x.note.playable.push(999));
+probe("premature exhaustion",main,x=>x.note?.playable.length,(x,t)=>{
+  x.note.playable=[];t.flags.push(version+"/sk-1550/stop");
+});
+probe("missing exhaustion",main,x=>paid(x)&&!x.note.playable.length,
+  (_,t)=>{t.flags=t.flags.filter(f=>f!==version+"/sk-1550/stop")});
+probe("lost suit",main,paid,(_,t)=>{t.flags=t.flags.filter(f=>!f.startsWith("suit/"+version))});
+probe("lost target",main,paid,(_,t)=>{t.flags=t.flags.filter(f=>!f.startsWith("picked/"+version))});
+probe("missing selection",main,(_,t)=>t.pilot.tag==="suitTarget",x=>x.menu.pop());
+probe("missing card",main,(_,t)=>t.pilot.tag==="suitPay",x=>x.menu.pop());
+probe("missing scrap",main,x=>x.scraps.length>0,x=>x.scraps.pop());
+probe("wrong benefit program",main,(_,t)=>t.pilot.tag==="suitReward",x=>x.program++);
+probe("unearned heal",main,x=>x.note?.branch==="draw",x=>x.note.branch="heal");
+probe("lost heal",runs[1],x=>x.note?.branch==="heal",x=>x.note=null);
+const rejected=exacts.finish();
+assert.equal(rejected,30);
+console.log("Rejected "+rejected+" typed suit counterexamples at the expected revision.");
 assert.deepEqual([...totals.keys()].sort(),["sk-1549/draw","sk-1549/heal","sk-1550/lock","sk-1550/spade"]);
 assert.equal(hostRejects,13);console.log(JSON.stringify({branches:Object.fromEntries(totals),hostRejects}));

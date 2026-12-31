@@ -1,7 +1,7 @@
 import {guoVersion,dianVersion,xunVersion,h4Heroes,tiandu,yiji,qiangxi,quhu,jieming,owns,tianduChoice,
   damageWindows,yijiGifts,validateGift,assaultChoices,validateAssault,tigerTargets,comparison,
-  tigerVictims,jiemingTargets,jiemingBonus} from "../engine/abilities/h4-c26.ts";
-import type {Window,H4Skill} from "../engine/abilities/h4-c26.ts";
+  tigerVictims,jiemingTargets,jiemingBonus} from "./h4-reference.ts";
+import type {Window,H4Skill} from "./h4-reference.ts";
 function eq(a:unknown,b:unknown) {
   if(JSON.stringify(a)!==JSON.stringify(b))throw Error("Expected "+JSON.stringify(b)+", got "+JSON.stringify(a));
 }
