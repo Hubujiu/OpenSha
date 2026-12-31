@@ -1,8 +1,11 @@
+import { enqueueEffects } from "../atomic/stack.ts";
+import {applyFlag} from "../atomic/apply.ts";
+import {atom} from "../atomic/commands.ts";
 import type { Game,Option,Player,Use } from "../model.ts";
-import { deck,processCard } from "../movement.ts";
+import {reservePile} from "../atomic/pile.ts";
 import { rule } from "../vm.ts";
 import { has } from "./loadout.ts";
-import { def,emit,pick,takeTop } from "../zones.ts";
+import { def,emit,pick } from "../zones.ts";
 import { announce,label,loseOne,offer,others,targetOption } from "./jobs.ts";
 
 export type Inquiry={kind:"inquiry";actor:number} & (
@@ -17,7 +20,7 @@ export function ward(g:Game,p:Player,t:Player,u:Use) {
   const e=def(g,u).effect;
   if(e.kind!=="challenge" && !(e.kind==="attack" && e.aim==="other"))return false;
   const key="父荫-"+t.seat,seen=g.turn.flags.includes(key);
-  if(!seen)g.turn.flags.push(key);
+  if(!seen)applyFlag(g,atom.flag(key));
   if(!rule("firstWard",+seen,t.hand.length,p.hand.length))return false;
   announce(g,t.seat,"父荫");
   emit(g,{type:"immune",actor:t.seat,card:u.card,as:u.as});
@@ -32,17 +35,11 @@ export function inquiry(g:Game,e:Inquiry) {
       if(has(p,e.name))offer(g,actor,e.name,[{...e,name:"察看"}]);
       break;
     case "察看":{
-      const cards:number[]=[];
-      while(cards.length<3){
-        const id=takeTop(g);
-        if(id==null)break;
-        processCard(g,id,deck);
-        cards.push(id);
-      }
+      const cards=reservePile(g,"top",3);
       const small=others(g,p).every(t=>t.hand.length>=p.hand.length);
       const damaged=(g.turn.harm??0)>0,clean=!g.turn.threw;
       const count=rule("investigate",cards.length,+damaged,+clean,+small);
-      g.stack.push({kind:"inquiry",actor,name:"选牌",cards,kept:[],count,penalty:!small && !damaged && !clean});
+      enqueueEffects(g,{kind:"inquiry",actor,name:"选牌",cards,kept:[],count,penalty:!small && !damaged && !clean});
       break;
     }
     case "选牌":{
@@ -55,9 +52,9 @@ export function inquiry(g:Game,e:Inquiry) {
       }
       const all=e.kept.length<e.count;
       const kept=all?[...e.kept,...e.cards]:e.kept;
-      if(e.penalty)g.stack.push({kind:"inquiry",actor,name:"自责"});
-      for(const card of kept.slice().reverse())g.stack.push({kind:"gain",actor,card});
-      if(!all && e.cards.length)g.stack.push({kind:"stars",actor,title:"罪论",remaining:e.cards,
+      if(e.penalty)enqueueEffects(g,{kind:"inquiry",actor,name:"自责"});
+      for(const card of kept.slice().reverse())enqueueEffects(g,atom.claim(actor,card));
+      if(!all && e.cards.length)enqueueEffects(g,{kind:"stars",actor,title:"罪论",remaining:e.cards,
         top:[],bottom:[],keep:e.cards.length});
       break;
     }

@@ -1,3 +1,4 @@
+import {checkFieldChoices} from "./choice-controls.mjs";
 import assert from "node:assert/strict";
 import {spawnSync} from "node:child_process";
 import {mkdirSync,writeFileSync} from "node:fs";
@@ -5,7 +6,7 @@ import {createHash} from "node:crypto";
 import {chooseBotAction,newMatch,perspective,submit,trySubmit,restore,encode,checkState} from "../engine/index.ts";
 import {command,project} from "../engine/kernel.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
-import {fourthA} from "../engine/abilities/h4a-binding.ts";
+import {fourthA} from "./fixtures/h4a-reference.mjs";
 import {heroVoiceQueue,publicVoiceEvents} from "../ui/hero-voice.ts";
 import {skillTitle} from "../ui/labels.ts";
 
@@ -71,6 +72,7 @@ for(const {version,seed,skill,branches} of cases){
   assert.ok(pick);pick.action.choice=9999;
   verify(dir+"/"+version+"-negative.ndjson",rejected,true);
   verify(dir+"/"+version+".ndjson",trace);
+  if(version==="msgs-1642-classic")checkFieldChoices(trace,version,[[42,"store"],[45,"reduce"],[119,"reduce"]]);
   const evidence={version,revision:profile.revision,seed,steps:trace.moves.length,result:m.state.result,branches:Object.fromEntries(seen),midRestores:mid,saveSHA:hash(data),traceSHA:hash(JSON.stringify(trace)+"\n")};
   console.log(JSON.stringify(evidence));
   writeFileSync(dir+"/"+version+".json",JSON.stringify(evidence,null,2)+"\n");

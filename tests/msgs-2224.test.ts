@@ -1,6 +1,6 @@
 import {expect,test} from "nsh/test";
 import {setup,equip} from "./position.ts";
-import {canPress,press,answerYue,queueYue,yueKey,xiaoKey} from "../engine/abilities/msgs-2224.ts";
+import {canPress,press,answerYue,queueYue,yueKey,xiaoKey} from "./msgs-2224-reference.ts";
 import {resolveEffect} from "../engine/effects.ts";
 import type {Game,Option} from "../engine/model.ts";
 

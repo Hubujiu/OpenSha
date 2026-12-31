@@ -1,7 +1,11 @@
+import {accountOwner} from "./training.ts";
+import { enqueueEffects, retainEffects } from "../atomic/stack.ts";
+import {suspend} from "../atomic/continuations.ts";
+import {discardOwned} from "../atomic/apply.ts";
 import type { Seat } from "../cards.ts";
 import type { Game,Player } from "../model.ts";
-import { attached,deck,discard,move,table } from "../movement.ts";
-import { detach,emit,pick,takeTop } from "../zones.ts";
+import {put} from "../atomic/attachments.ts";
+import {pick} from "../zones.ts";
 import { has } from "./loadout.ts";
 import { label,offer } from "./jobs.ts";
 
@@ -15,7 +19,7 @@ export function distinctScars(g:Game,ids:readonly number[],hp:number) {
 
 // A previously earned scar waiver still justifies life while 完杀 blocks new triggers.
 export function supported(g:Game,p:Player) {
-  return !!g.scenario.training && p.general?.name==="周泰" && has(p.pressure?{...p,pressure:0}:p,"不屈") && p.maxHp>0 &&
+  return accountOwner(g,p,"lastStand") && has(p.pressure?{...p,pressure:0}:p,"不屈") && p.maxHp>0 &&
     distinctScars(g,p.fields??[],p.hp);
 }
 
@@ -25,19 +29,18 @@ function sustain(g:Game,p:Player) {
   if(p.life!=="dying" || !supported(g,p))return;
   p.life="alive";
   g.changes[p.seat].push({kind:6,amount:g.transfers.length});
-  g.stack=g.stack.filter(e=>(e.kind!=="rescue" && e.kind!=="distress") || e.target!==p.seat);
+  retainEffects(g,e=>(e.kind!=="rescue" && e.kind!=="distress") || e.target!==p.seat);
 }
 
 export function tryDefiance(g:Game,p:Player,source:Seat|null) {
   if(!has(p,"不屈") || p.maxHp<=0 || !g.drawPile.length && !g.discardPile.length)return false;
-  g.stack.push({kind:"distress",target:p.seat,source});
+  enqueueEffects(g,suspend.distress(p.seat,source));
   offer(g,p.seat,"不屈",[{kind:"defiance",actor:p.seat,name:"不屈"}],3);
   return true;
 }
 
 function drop(g:Game,p:Player,id:number){
-  discard(g,id,detach(g,p,id));
-  emit(g,{type:"discard",actor:p.seat,card:id});
+  discardOwned(g,p.seat,id);
 }
 
 export function defiance(g:Game,e:Defiance) {
@@ -45,16 +48,8 @@ export function defiance(g:Game,e:Defiance) {
   if(p.life==="dead" || !has(p,"不屈"))return;
   if(e.name==="不屈"){
     if(p.life!=="dying")return;
-    const cards=[...p.fields??[]];
-    while(cards.length+p.hp<1){
-      const card=takeTop(g);
-      if(card==null)break;
-      move(g,card,deck,table);
-      move(g,card,table,attached(actor));
-      cards.push(card);
-      emit(g,{type:"reveal",actor,card});
-    }
-    p.fields=cards;
+    const count=Math.max(0,1-p.hp-(p.fields?.length??0));
+    put(g,actor,"stock",count,"upTo","reveal");
   }else{
     if(e.card!=null)drop(g,p,e.card);
     const remaining=p.fields??[];
@@ -79,6 +74,6 @@ export function withdrawScars(g:Game,p:Player) {
   if(p.hp<=0 && p.life==="alive"){
     p.life="dying";
     g.changes[p.seat].push({kind:7,amount:0});
-    g.stack.push({kind:"distress",target:p.seat,source:null});
+    enqueueEffects(g,suspend.distress(p.seat,null));
   }
 }

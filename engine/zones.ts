@@ -1,8 +1,11 @@
-import {qianLossEvent} from "./abilities/h2-qian.ts";
-import {eventChen} from "./abilities/h4b-chen.ts";
-import {eventHan} from "./abilities/h4b-han.ts";
-import {horse} from "./abilities/msgs-3170.ts";
-import {recordGuoDiscard} from "./abilities/msgs-17464.ts";
+import { enqueueEffects } from "./atomic/stack.ts";
+import {applyFlag,debitOwned} from "./atomic/apply.ts";
+import {atom} from "./atomic/commands.ts";
+import {recordLoss} from "./atomic/records.ts";
+import {observeJudgment} from "./atomic/judgments.ts";
+import {observeDelay} from "./atomic/delays.ts";
+import {distanceCue} from "./atomic/intercepts.ts";
+import {recordDiscard} from "./atomic/gifts.ts";
 import { has,suppressedArmor } from "./abilities/loadout.ts";
 import type { CardId, Slot } from "./cards.ts";
 import type { EventData, Game, Option, Player, Trace, Use } from "./model.ts";
@@ -34,7 +37,7 @@ export function randomIndex(g: Game, length: number) {
 }
 
 export function emit(g: Game, data: EventData) {
-  if(g.guo && data.type==="discard")recordGuoDiscard(g,g.guo,data.actor,data.card);
+  if(data.type==="discard")recordDiscard(g,data.actor,data.card);
   if(g.scenario.training && data.type==="discard" && data.actor===g.turn.seat)g.turn.threw=true;
   // A concealed skill cannot become a public voice address later on reveal.
   if(data.type==="skill" && data.origin && g.players[data.actor]?.concealed){
@@ -44,10 +47,10 @@ export function emit(g: Game, data: EventData) {
   if(g.veil && "card" in data && data.card===g.veil.card)data={...data,card:g.veil.face};
   g.events.push({ ...data, seq: ++g.sequence, turn: g.turn.number });
   if (g.events.length > 160) g.events.shift();
-  qianLossEvent(g,g.events.at(-1)!);
-  eventChen(g,g.events.at(-1)!);
-  eventHan(g,g.events.at(-1)!);
-  if(data.type==="damage" || data.type==="loseHp")horse(g,data.actor);
+  recordLoss(g,g.events.at(-1)!);
+  observeJudgment(g,g.events.at(-1)!);
+  observeDelay(g,g.events.at(-1)!);
+  if(data.type==="damage" || data.type==="loseHp")distanceCue(g,data.actor,"wound");
   if(data.type==="flip"||data.type==="link"){
     dispatch(g,{point:data.type==="flip"?"翻面后":"横置变化后",actor:data.actor,amount:+data.active});
   }
@@ -102,7 +105,7 @@ export function equip(g: Game, p: Player, slot: Slot, card: CardId) {
   if(p.disabled?.includes(slot))throw Error("Disabled equipment area");
   const old = p.equipment[slot];
   if (old != null) {
-    discard(g,old,detach(g,p,old));
+    debitOwned(g,p.seat,old);
   }
   remove(g.resolving, card);
   move(g,card,table,gear(p.seat));
@@ -113,7 +116,7 @@ export function equip(g: Game, p: Player, slot: Slot, card: CardId) {
 /** Only the first loss of a simultaneous payment opens this window. */
 export function offTurnLoss(g:Game,p:Player) {
   if(g.scenario.training && p.seat!==g.turn.seat && p.life==="alive" && has(p,"屯田"))
-    g.stack.push({kind:"legacy",actor:p.seat,name:"屯田"});
+    enqueueEffects(g,{kind:"legacy",actor:p.seat,name:"屯田"});
 }
 
 /** Detach one physical card without moving it to a destination. */
@@ -128,8 +131,8 @@ export function detach(g: Game, p: Player, card: CardId, first=true,reason?:"dis
     !p.storage.includes(card) && !p.delays.some(d=>d.card===card)){
     const name="回流-"+p.seat;
     if(g.turn.flags.filter(f=>f===name).length<2){
-      g.turn.flags.push(name);
-      g.stack.push({kind:"draw",actor:p.seat,count:1});
+      applyFlag(g,atom.flag(name));
+      enqueueEffects(g,atom.draw(p.seat,1));
     }
   }
   if(reason==="discard" && g.turn.phase==="discard" && g.turn.seat===p.seat && p.hand.includes(card)){
@@ -152,7 +155,7 @@ export function detach(g: Game, p: Player, card: CardId, first=true,reason?:"dis
   }
   dispatch(g,{point:"离开装备区后",actor:p.seat,card});
   if (g.scenario.cards[card].name === "白银狮子" && p.hp < p.maxHp && !suppressedArmor(g,p)) {
-    g.stack.push({ kind: "heal", actor: p.seat, amount: 1 });
+    enqueueEffects(g,atom.heal(p.seat,1));
   }
   return gear(p.seat);
 }
@@ -165,6 +168,10 @@ export function settle(g: Game, card: CardId) {
 }
 
 export function clearZones(g: Game, p: Player) {
+  if(p.escrow?.length){
+    for(const id of p.escrow)discard(g,id,attached(p.seat));
+    p.escrow=[];
+  }
   if(p.fields?.length){
     for(const id of p.fields)discard(g,id,attached(p.seat));
     p.fields=[];

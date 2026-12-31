@@ -1,10 +1,16 @@
 # 单主线整合与历史恢复
 
-`main` 是唯一长期开发入口。PR #227 已把全部旧分支的原始提交、文件树和文件内容保留到主线历史。随后按用户最新决策删除已取消研发路线的当前工具与文档，统一采用本地五人 MVP 和现有 UI；当前范围见[项目现状](../mvp-status.md)。历史保存不等于候选功能启用。
+`main` 是唯一长期开发入口。旧分支的名称、完整提交与文件树保存在[恢复索引](branches.json)。按提交取回旧文件不需要保留对应的远端分支。功能是否启用由[当前产品规则](decisions.md)和[武将准入表](../roster.md)决定。
 
-## 固定范围
+## 本轮范围
 
-起点是 `664943022a85cec87dc468b43997a206e8ea4045`。完整读取 GitHub 分支 API 的 8 页，核对了 **708 个分支、694 个不同头提交、693 个不同文件树**。同时盘点了 **199 个开放 PR**：184 个草稿、15 个非草稿；114 个指向主线、85 个为堆叠 PR。
+2026-12-31 UTC 从 `ab1611c3ee12f29cc093ddf16306abdce7dc0f68` 开始。GitHub 的 8 页分支记录与 Git 引用逐项核对，共 748 个分支、734 个不同的头提交，仅主分支受保护。原保全索引补入 40 条新增分支。主线最早的恢复点留在索引里，本轮主线起点以 [远端快照](remote-refs-at-start.json) 为准。
+
+本轮关闭此前 122 个开放 PR。采用 [#256](https://github.com/Hubujiu/OpenSha/pull/256) 及其前序的运行与验证改动。后续研究、独立改动和未完成分支通过保留原父提交的合并进入历史，未将整棵实验文件树引入产品。原始 [#265](https://github.com/Hubujiu/OpenSha/pull/265) 的证据仍可按提交访问。
+
+## 首轮保全记录
+
+[#227](https://github.com/Hubujiu/OpenSha/pull/227) 的起点是 `664943022a85cec87dc468b43997a206e8ea4045`，当时有 708 个分支、694 个不同头提交、693 个不同文件树。
 
 这些分支中有 1,813 个原提交尚不在起点主线历史里。去掉互为祖先的重复入口后，415 个独立提交头足以覆盖全部旧成果。13 个明确标注 `archive: retain original branch histories` 的保全合并把这些原提交纳入祖先图；每一个保全合并都保持起点的文件树不变。之后的工具整合才改变当前文件树。
 
@@ -12,15 +18,15 @@
 
 | 文件 | 用途 |
 | --- | --- |
-| [branches.json](branches.json) | 708 个分支逐项保存名称、完整 SHA、tree、用途、证据路径、关联 PR 和待定决策 |
+| [branches.json](branches.json) | 两轮共 748 个分支，逐项保存名称、完整 SHA、tree、用途、证据路径、关联 PR 和待定决策 |
 | [branches.csv](branches.csv) | 同一清单的筛选与搜索版本 |
 | [history-preservation.json](history-preservation.json) | 13 个历史保全提交及其 415 个原始父提交 |
-| [remote-refs-at-start.json](remote-refs-at-start.json) | 最初完整远端快照，供长期候选历史检查使用 |
-| [pull-requests.json](pull-requests.json) | 199 个开放 PR 及其固定头提交的原 CI 状态 |
+| [remote-refs-at-start.json](remote-refs-at-start.json) | 本轮完整远端快照，供长期候选历史检查使用 |
+| [pull-requests.json](pull-requests.json) | 首轮 199 个当时开放的 PR 及其固定头提交的原 CI 状态 |
 | [pr-review.md](pr-review.md) | 非草稿 PR 的逐项判断及旧失败的核实结果 |
 | [pending-heroes.json](pending-heroes.json) | 97 个分支武将候选、6 个主线私有模型、10 个关卡敌人的精确恢复位置 |
 | [decisions.md](decisions.md) | 当前已经确定的 MVP、UI、武将方向及实际剩余缺口 |
-| [validation.json](validation.json) | 本次工具接回、原字节核对及实际本地验证记录 |
+| [validation.json](validation.json) | 首轮工具接回、原字节核对及实际本地验证记录 |
 
 `historical` 表示用于追溯的历史内容；`archived-pending` 表示保留实现并等待指定决策；`equivalent` 表示已确认增量在现主线得到覆盖；`integrated` 只用于当前主线或本次实际接回的独立工具。这些是 PR #227 采集时的分类，不替代当前决策或具体武将、媒体、整局验收；已取消的方向不再因旧分类成为待办。
 
@@ -30,7 +36,7 @@
 - **图集分层离线工具**：在现有 Studio 审查流程中支持可选图层、离线拆层和对照。无分层输入的原行为继续通过测试。见 [图集工具](../../tools/art/atlas/README.md)。
 - **分支保全门禁**：检查名称和提交身份、原文件树、祖先可达性、全部可达对象、远端变动和分支保护。工具只读取和报告，不删除分支。见 [门禁说明](../../tools/branch-consolidation/README.md)。
 
-当前产品继续使用已整合的五人身份局和 79 个精确武将版本。旧规则模型及旧绿色 CI 不会自动增加产品武将数量。UI 与产品范围已经按最新方案确定，具体采用状态见决策表。
+目前五人局只向已对齐的精确版本开放。历史模型的验证结果不授予新版权限。
 
 ## 验证保全候选
 
@@ -52,11 +58,10 @@ node tools/branch-consolidation/index.mjs \
 node tools/branch-consolidation/index.mjs \
   --target FULL_REMOTE_MAIN_SHA \
   --remote-refs current-remote.json \
-  --maintenance-ref integrate/single-main-consolidation=FULL_MERGED_PR_HEAD_SHA \
-  --maintenance-ref integrate/local-mvp-cleanup=FULL_MERGED_MVP_PR_HEAD_SHA
+  --maintenance-ref integrate/one-main-verified-roster=FULL_MERGED_PR_HEAD_SHA
 ```
 
-每一项显式声明一个新建且已进入主线历史的临时整合或维护分支。其精确 SHA、对象身份、祖先关系和未保护状态都必须验证，原 708 个分支的任何推进仍会阻断。已经删除的临时分支省略对应参数，新增的其他维护分支也必须按实际 SHA 逐项登记。
+每一项显式声明一个新建且已进入主线历史的临时整合或维护分支。其精确 SHA、对象身份、祖先关系和未保护状态都必须验证，原 748 个分支的任何推进仍会阻断。已经删除的临时分支省略对应参数，新增的其他维护分支也必须按实际 SHA 逐项登记。
 
 只有 `verificationPassed:true`、`objectGraphComplete:true`、`deleteReady:true` 同时成立，才具备该快照下的历史保全删除资格。默认主线始终保留；受保护、未知保护、未收录或已经推进的分支不得按旧结论批量删除。实际清理时应使用每条记录的预期 SHA，并在任何引用变化后重新检查。报告只证明成果可恢复，不把待定功能认定为已验收。
 

@@ -1,4 +1,4 @@
-import {trialGeneral} from "../engine/abilities/h108.ts";
+import {trialGeneral} from "./h108-reference.ts";
 import {expect,test} from "nsh/test";
 import {cost,payment} from "../engine/abilities/payment.ts";
 import {bench} from "./lab.ts";
@@ -9,7 +9,7 @@ import {deck,processCard} from "../engine/movement.ts";
 import {legalActions} from "../engine/rules.ts";
 import {perspective} from "../engine/view.ts";
 import {h108c,bindC,saveC,restoreC,pray,prayerLoss,prayerPlays,featherView,feather,
-  handLimit,preventSlash,giftSlash,yizanChoices,yizan,awaken} from "../engine/abilities/h108c.ts";
+  handLimit,preventSlash,giftSlash,yizanChoices,yizan,awaken} from "./h108c-reference.ts";
 function trial(i:number,hand:string[]){
   const g=bench(["张飞","赵云","吕布","马超"],[hand,[],["闪"],[]]);
   const row=h108c[i],p=g.players[0];

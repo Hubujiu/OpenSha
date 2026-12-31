@@ -7,10 +7,10 @@ def mark (zone : Nat) (ids : List Nat) := ids.map (fun id => (id,zone))
 def privateZones (row : Person × Nat) :=
   let (p,i) := row
   mark (3+4*i) p.hand ++ mark (4+4*i) p.equipment ++
-  mark (6+4*i) p.storage ++ mark (5+4*i) p.delays ++ mark (43+i) p.fields
+  mark (6+4*i) p.storage ++ mark (5+4*i) p.delays ++ mark (43+i) p.fields ++ mark (43+i) p.escrow
 def zones (s : Frame) :=
-  mark 0 s.draw ++ mark 1 s.discard ++ mark 2 s.resolving ++
-    s.people.zipIdx.flatMap privateZones
+  mark 35 s.excluded ++ (mark 0 s.draw ++ mark 1 s.discard ++ mark 2 s.resolving ++
+    s.people.zipIdx.flatMap privateZones)
 
 theorem marked (z : Nat) (ids : List Nat) : (mark z ids).map Prod.fst = ids := by
   simp [mark,Function.comp_def]
@@ -23,7 +23,7 @@ theorem projected (s : Frame) : (zones s).map Prod.fst = s.cards := by
   have eq : (s.people.zipIdx.map Prod.fst).flatMap Person.owned = s.people.flatMap Person.owned :=
     by rw [List.zipIdx_map_fst]
   rw [List.flatMap_map] at eq
-  simp only [zones,Frame.cards,List.map_append,List.map_flatMap,marked,marked_person,eq]
+  simp only [zones,Frame.cards,Frame.inPlay,List.map_append,List.map_flatMap,marked,marked_person,eq]
 
 def place (b : Array Nat) (p : Nat × Nat) := b.setIfInBounds p.1 p.2
 def board (s : Frame) := (zones s).foldl place (Array.replicate 162 35)
@@ -68,11 +68,11 @@ def permitsPile (s : Frame) (seat id : Nat) : Bool :=
   match s.people[seat]? with
   | none => false
   | some p =>
-    ["msgs-1642-classic","msgs-263-classic","msgs-3990-classic","msgs-3998-classic","msgs-3120-classic"].contains p.general ||
-    (p.general != "msgs-3776-classic" && s.generals.contains "msgs-3776-classic" && (Deck.card id).suit == 1)
+    (Field.store p.general).isSome || (Reserve.atPoint p.general "closing").isSome ||
+    (s.people.zipIdx.any fun (t,j) => j != seat && Reserve.postSuit t.general (Deck.card id).suit)
 
 def pileScoped (s : Frame) (m : Move) : Bool :=
-  (decide (m.src < 43) || permitsPile s (m.src-43) m.id) &&
+  !s.excluded.contains m.id && (decide (m.src < 43) || permitsPile s (m.src-43) m.id) &&
   (decide (m.dst < 43) || permitsPile s (m.dst-43) m.id)
 
 def paid (s t : Frame) (c : Command) : Bool :=

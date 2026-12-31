@@ -2,7 +2,7 @@
 // media policy and two bounded banks here with an instrumented loader.
 // Native MP3 decoding is verified independently on Web and Windows.
 import { mount,signal,Text,View } from "nsh";
-import { voices } from "../art/score.ts";
+import { voices } from "../art/released.ts";
 import { media } from "../ui/media.ts";
 import { gallery } from "../ui/gallery.tsx";
 

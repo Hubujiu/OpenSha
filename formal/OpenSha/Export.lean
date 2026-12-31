@@ -77,9 +77,13 @@ def exported : String :=
   "export const seizable = " ++ (toJson Seizure.portable).compress ++ " as const;\n" ++
   "export const trials = [\n" ++ String.intercalate "\n" (Traits.trials.map fun r =>
     "  " ++ (toJson r).compress ++ ",") ++ "\n] as const;\n" ++
+  "export const progressions = " ++ (toJson Roster.progressions).compress ++ " as const;\n" ++
+  "export const compulsory = " ++ (toJson Roster.compulsory).compress ++ " as const;\n" ++
   "export const pilotRoster = " ++ (toJson Roster.pilot).compress ++ " as const;\n" ++
   "export const roster = [\n" ++ String.intercalate "\n" (Roster.roster.map fun r =>
     "  " ++ (toJson r).compress ++ ",") ++ "\n] as const;\n" ++
+  "export const localDraftLimits = " ++ (toJson LocalDraft.limits).compress ++ " as const;\n" ++
+  "export const standardExtraExcluded = " ++ (toJson Deck.excluded).compress ++ " as const;\n" ++
   "export const catalog = [\n" ++ String.intercalate "\n" (Deck.physical.map fun r =>
     "  " ++ (Json.arr #[toJson r.name,toJson r.family,toJson r.suit,toJson r.rank,
     toJson (Deck.slot r.name),toJson (max 1 (Deck.weapon r.name)),toJson (Targeting.tag r.name)]).compress ++ ",") ++ "\n] as const;\n" ++

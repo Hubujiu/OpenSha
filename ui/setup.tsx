@@ -1,9 +1,10 @@
+import { displaySkills } from "./skill-order.ts";
 import { Text, View } from "nsh";
 import type { Perspective } from "../engine/view.ts";
 import { initialHp } from "../engine/codes.ts";
 import { brush, button, gold, hp, ivory, line, panel, portrait, soft } from "./pieces.tsx";
 import { objective, skills, skillTitle } from "./labels.ts";
-import { PRODUCT_LAYOUT_INDEX, layouts } from "./session.ts";
+import { productLayout } from "../standard/product-table.ts";
 import { productHeroCounts } from "../standard/product-heroes.ts";
 import { forms } from "../standard/contest.ts";
 import { contestHp } from "../engine/contest/opening.ts";
@@ -49,7 +50,7 @@ export function replacement(width: number, saved: string, begin: () => void, bac
 export function lobby(width: number, height: number, begin: () => void,
   back: () => void, saved: string, resume: () => void, notice: string, gallery: () => void, heroes: () => void) {
   const tiny = height < 490;
-  const roles=layouts[PRODUCT_LAYOUT_INDEX].identity!.roles;
+  const roles=productLayout.identity!.roles;
   const gap = tiny ? 7 : height<570 ? 12 : 18;
   return <View class="flex-1 justify-center" style={{ alignItems: width > 790 ? "flex-end" : "center",
     paddingHorizontal: width > 790 ? width * .1 : 8 }}>
@@ -83,7 +84,8 @@ export function draft(v: Perspective, width: number, height: number, select: (i:
   const narrow = width < 590;
   const tiny = height < 510;
   const stacked = narrow && height >= 620;
-  const size = Math.max(46, Math.floor(Math.min(226, (width - 116) / 3, (height - (tiny ? 210 : 310)) / 1.38)));
+  const columns = Math.max(3,v.candidates.length);
+  const size = Math.max(46, Math.floor(Math.min(226, (width - 46*columns) / columns, (height - (tiny ? 210 : 310)) / 1.38)));
   const artHeight = Math.round(size * 1.38);
   const side = Math.floor(Math.min(width * .28, (height - 250) / 3.9, 125));
   const lord = v.players[v.first].general;
@@ -100,15 +102,16 @@ export function draft(v: Perspective, width: number, height: number, select: (i:
     if(max>6) return <Text style={{color:ivory,fontSize:14}}>{"体力 "+max}</Text>;
     return hp(max,max,true);
   };
-  if(c && (c.bidding || v.candidates.length>3)) {
+  if(c?.bidding || v.candidates.length>3 && (c || width < columns*208 || height < 640)) {
     const columns=width<640?2:3;
     const cardWidth=Math.floor((Math.min(990,width)-42)/columns)-7;
-    const cardHeight=Math.floor(Math.min(164,(height-(tiny?154:216))/Math.ceil(6/columns)));
+    const cardHeight=Math.floor(Math.min(164,(height-(tiny?154:216))/Math.ceil((c ? 6 : v.candidates.length)/columns)));
     const thumb=Math.max(36,Math.min(cardWidth*.39,(cardHeight-10)*.72));
     return <View testID="draft-pool" class="flex-1 items-center justify-center"
       style={{backgroundColor:"#0d0d10cb",gap:tiny?7:14}}>
       <Text testID="role" style={{color:gold,fontFamily:brush,fontSize:tiny?24:32}}>{heading}</Text>
-      <Text testID="draft-status" style={{color:ivory,maxWidth:width-30,fontSize:tiny?14:16,textAlign:"center"}}>{picking}</Text>
+      <Text testID="draft-status" style={{color:ivory,maxWidth:width-30,fontSize:tiny?14:16,textAlign:"center"}}>
+        {c ? picking : (lord ? "主公 " + lord.name + "  ·  " : "") + objective[role]}</Text>
       {fault!=="" && <Text style={{color:"#ff9271",fontSize:14}}>{fault}</Text>}
       <View class="flex-row justify-center" style={{width:Math.min(990,width)-30,flexWrap:"wrap",gap:8}}>
         {v.candidates.map((h,i)=>
@@ -120,11 +123,11 @@ export function draft(v: Perspective, width: number, height: number, select: (i:
             <View class="flex-1" style={{gap:tiny?3:7}}>
               <Text style={{color:ivory,fontFamily:brush,fontSize:width<420?18:tiny?21:25}}>{h.name}</Text>
               {health(h.hp)}
-              <Text style={{color:gold,fontSize:width<420?12:14,numberOfLines:2}}>{h.skills.map(skillTitle).join(" · ")}</Text>
+              <Text style={{color:gold,fontSize:width<420?12:14,numberOfLines:2}}>{displaySkills(h).map(skillTitle).join(" · ")}</Text>
             </View>
           </View>)}
       </View>
-      {c.bidding && <Text testID="draft-owned" style={{color:gold,fontSize:14,textAlign:"center",maxWidth:width-26}}>
+      {c?.bidding && <Text testID="draft-owned" style={{color:gold,fontSize:14,textAlign:"center",maxWidth:width-26}}>
         {"我方候选 · "+c.recruits.map(h=>h.name).join("、")}</Text>}
       {button("draft-back","返回",back,false,true,true)}
     </View>;
@@ -146,7 +149,7 @@ export function draft(v: Perspective, width: number, height: number, select: (i:
             <Text style={{color:ivory,fontFamily:brush,fontSize:24}}>{h.name}</Text>
             {health(h.hp)}
           </View>
-          {h.skills.map(s => <Text style={{ color:soft,fontSize:13,lineHeight:17 }}>{skillTitle(s) + " · " + skills[s]}</Text>)}
+          {displaySkills(h).map(s => <Text style={{ color:soft,fontSize:13,lineHeight:17 }}>{skillTitle(s) + " · " + skills[s]}</Text>)}
         </View>
       </View> : <View testID={"general-" + i} role="button" accessibilityLabel={"选择" + h.name}
         onPress={() => select(i)} class="items-center active:opacity-70"
@@ -155,9 +158,9 @@ export function draft(v: Perspective, width: number, height: number, select: (i:
         {portrait(h,size,artHeight,true)}
         <Text style={{ color: ivory, fontFamily: brush, fontSize: narrow ? 24 : tiny ? 22 : 31 }}>{h.name}</Text>
         {health(h.hp)}
-        <Text style={{ color: gold, fontSize: narrow ? 12 : 15 }}>{h.skills.map(skillTitle).join(" · ")}</Text>
+        <Text style={{ color: gold, fontSize: narrow ? 12 : 15 }}>{displaySkills(h).map(skillTitle).join(" · ")}</Text>
         {!tiny && !narrow && <View style={{ width: size, gap: 4 }}>
-          {h.skills.map(s => <Text style={{ color: soft, fontSize: 13, lineHeight: 18 }}>{skills[s]}</Text>)}
+          {displaySkills(h).map(s => <Text style={{ color: soft, fontSize: 13, lineHeight: 18 }}>{skills[s]}</Text>)}
         </View>}
       </View>)}
     </View>

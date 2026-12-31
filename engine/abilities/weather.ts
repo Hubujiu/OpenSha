@@ -1,7 +1,12 @@
+import {accountOwner} from "./training.ts";
+import { enqueueEffects } from "../atomic/stack.ts";
+import {announceSkill,discardOwned} from "../atomic/apply.ts";
+import {atom} from "../atomic/commands.ts";
 import type { Game,Option,Player } from "../model.ts";
 import type { Nature,Seat } from "../cards.ts";
-import { attached,deck,move,table,discard } from "../movement.ts";
-import { detach,emit,pick,takeTop } from "../zones.ts";
+import {put} from "../atomic/attachments.ts";
+import {attached} from "../movement.ts";
+import {pick} from "../zones.ts";
 import { has } from "./loadout.ts";
 import { matchCards } from "./deposits.ts";
 import { label,omit,targetOption } from "./jobs.ts";
@@ -14,17 +19,9 @@ export type Forecast={
 
 export function openingStars(g:Game) {
   for(const p of g.players)if(has(p,"七星")){
-    const ids:number[]=[];
-    for(let i=0;i<7;i++){
-      const card=takeTop(g);
-      if(card==null)throw Error("Insufficient opening stock");
-      move(g,card,deck,table);
-      move(g,card,table,attached(p.seat));
-      ids.push(card);
-    }
-    p.fields=ids;
-    emit(g,{type:"skill",name:"七星",actor:p.seat});
-    g.stack.push(matchCards(p.seat,"七星"));
+    put(g,p.seat,"stock",7,"exact","silent");
+    announceSkill(g,atom.announce(p.seat,"七星"));
+    enqueueEffects(g,matchCards(p.seat,"七星"));
   }
 }
 
@@ -35,7 +32,7 @@ export function clearSky(g:Game,p:Player) {
 export function endWeather(g:Game,p:Player) {
   if(!p.fields?.length || !has(p,"七星"))return;
   for(const name of ["大雾","狂风"] as const)
-    g.stack.push({kind:"forecast",actor:p.seat,name,cards:[],targets:[]});
+    enqueueEffects(g,{kind:"forecast",actor:p.seat,name,cards:[],targets:[]});
 }
 
 // Every paid star has one target. The payment is atomic even if moving
@@ -58,10 +55,9 @@ export function forecast(g:Game,e:Forecast) {
       throw Error("Invalid star selection");
     const prev=g.sky??{owner:actor,wind:null,fog:[]};
     g.sky=name==="狂风"?{...prev,wind:targets[0]}:{...prev,fog:targets};
-    emit(g,{type:"skill",actor,name});
+    announceSkill(g,atom.announce(actor,name));
     for(const card of cards){
-      discard(g,card,detach(g,p,card));
-      emit(g,{type:"discard",actor,card});
+      discardOwned(g,p.seat,card);
     }
     return;
   }
@@ -79,7 +75,7 @@ function chooseStars(g:Game,e:Forecast){
       steps:[{...next,select:true,cards:more}]});
   }
   if(!cards.length)opts.push(omit);
-  else if(!opts.length){g.stack.push(next);return}
+  else if(!opts.length){enqueueEffects(g,next);return}
   else opts.push({label:"选定 "+cards.length+" 张",priority:2,steps:[next]});
   pick(g,actor,name+" · 移去星",opts);
 }
@@ -89,13 +85,13 @@ export function weatherDamage(g:Game,t:Seat,amount:number,nature:Nature){
   if(!sky)return amount;
   const value=rule("weather",amount,nature==="thunder"?2:nature==="fire"?1:0,
     +(sky.wind===t),+sky.fog.includes(t));
-  if(value!==amount)emit(g,{type:"skill",actor:sky.owner,name:value?"狂风":"大雾"});
+  if(value!==amount)announceSkill(g,atom.announce(sky.owner,value?"狂风":"大雾"));
   return value;
 }
 
 export function validWeather(g:Game,t:Game){
   const a=g.sky,b=t.sky,i=a?.owner??b?.owner;
-  if(i==null || g.players[i]?.general?.name!=="诸葛亮·神")return false;
+  if(i==null || !accountOwner(g,g.players[i],"weather"))return false;
   const p=g.players[i],q=t.players[i];
   const paid=t.transfers.filter(m=>m.src===attached(i) && m.dst===1).length;
   if((p.fields?.length??0)!==(q.fields?.length??0)+paid)return false;

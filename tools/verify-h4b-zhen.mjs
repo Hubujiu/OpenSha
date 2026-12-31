@@ -1,3 +1,4 @@
+import {checkCollectionChoices} from "./choice-controls.mjs";
 import assert from "node:assert/strict";
 import {spawnSync} from "node:child_process";
 import {createHash} from "node:crypto";
@@ -5,10 +6,11 @@ import {mkdirSync,writeFileSync} from "node:fs";
 import {newMatch,submit,restore,encode,trySubmit,checkState,perspective} from "../engine/index.ts";
 import {project,command,authorize,certify} from "../engine/kernel.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
-import {zhenHero,luoSkill,qingguoSkill} from "../engine/abilities/h4b-zhen-binding.ts";
+import {zhenHero,luoSkill,qingguoSkill} from "../tests/collection-reference.ts";
 import {zhenDecision} from "../tests/h4b-zhen-policy.ts";
 import {isBlack} from "../engine/cards.ts";
 import {publicVoiceEvents,heroVoiceQueue} from "../ui/hero-voice.ts";
+const exempt=s=>s.people.find(p=>p.general===zhenHero.versionKey)?.heldExempt??[];
 const dir=".nsh/verify/zhen";mkdirSync(dir,{recursive:true});
 const runner="formal/.lake/build/bin/rules"+(process.platform==="win32"?".exe":"");
 const mode=pilotIdentity(5,zhenHero.versionKey),stats=[],runs=[];
@@ -19,9 +21,9 @@ for(const [style,accept] of [["hold",true],["use",true],["hold",false]]){
   let m=newMatch(mode,seed),trace={initial:project(m.state),moves:[]},stats0={offers:0,luo:0,dodges:0,black:0,red:0,skips:0,exemptDiscard:0,departed:0,restores:0,selfStarts:0};
   while(m.state.prompt&&trace.moves.length<3000){
    const g=m.state,q=g.prompt,a=zhenDecision(g,accept,style),before=project(g),p=g.players[q.actor],h=g.players.findIndex(p=>p.general?.versionKey===zhenHero.versionKey);
-   if(h>=0&&before.pilot.zhenExempt.length)
-     for(const viewer of g.players)assert.equal("zhenExempt" in perspective(g,viewer.seat).players[h],false);
-   const offer=before.pilot.tag==="zhenChoose",show=before.pilot.tag==="zhenShow";
+   if(h>=0&&exempt(before).length)
+     for(const viewer of g.players)assert.equal("heldExempt" in perspective(g,viewer.seat).players[h],false);
+   const offer=before.pilot.collection?.stage==="start",show=before.pilot.collection?.stage==="show";
    if(offer||show){
      assert.equal(perspective(g,(q.actor+1)%5).actions.length,0);
      assert.deepEqual(restore(mode,encode(m)).state,g);stats0.restores++;
@@ -30,10 +32,10 @@ for(const [style,accept] of [["hold",true],["use",true],["hold",false]]){
      stats0.offers++;
      if(accept&&q.options[a.index].target===h)stats0.selfStarts++;
    }
-   if(q.kind==="discard"&&h===q.actor&&before.pilot.zhenExempt.length){
-     assert.ok(perspective(g,q.actor).actions.every(x=>x.type!=="discard"||!before.pilot.zhenExempt.includes(x.card)));
+   if(q.kind==="discard"&&h===q.actor&&exempt(before).length){
+     assert.ok(perspective(g,q.actor).actions.every(x=>x.type!=="discard"||!exempt(before).includes(x.card)));
      stats0.exemptDiscard++;
-     assert.throws(()=>authorize(before,{...command(a),costs:[before.pilot.zhenExempt[0]]}));
+     assert.throws(()=>authorize(before,{...command(a),costs:[exempt(before)[0]]}));
    }
    const convert=h===q.actor&&a.type==="respond"&&a.as==="闪";
    if(convert){
@@ -55,10 +57,10 @@ for(const [style,accept] of [["hold",true],["use",true],["hold",false]]){
    if(offer&&accept){
      const live=g.players.filter(p=>p.life==="alive"),i=live.findIndex(p=>p.seat===q.options[a.index].target);
      const order=[...live.slice(i),...live.slice(0,i)].filter(p=>p.seat!==h).slice(0,Math.ceil(live.length/2));
-     stats0.skips+=order.length-after.pilot.zhenRemaining.length;
+     stats0.skips+=order.length-(after.pilot.collection?.seats.length??0);
    }
-   if(show)stats0.skips+=Math.max(0,before.pilot.zhenRemaining.length-1-after.pilot.zhenRemaining.length);
-   if(before.turn===after.turn)stats0.departed+=before.pilot.zhenExempt.filter(id=>!after.pilot.zhenExempt.includes(id)).length;
+   if(show)stats0.skips+=Math.max(0,(before.pilot.collection?.seats.length??0)-1-(after.pilot.collection?.seats.length??0));
+   if(before.turn===after.turn)stats0.departed+=exempt(before).filter(id=>!exempt(after).includes(id)).length;
    const events=m.state.events.filter(e=>e.seq>g.sequence),voice=events.filter(e=>e.type==="skill"&&e.origin?.versionKey===zhenHero.versionKey);
    assert.equal(voice.filter(e=>e.origin.skillId===luoSkill.id).length,offer&&accept?1:0);
    assert.equal(voice.filter(e=>e.origin.skillId===qingguoSkill.id).length,convert?1:0);
@@ -78,11 +80,11 @@ for(const [style,accept] of [["hold",true],["use",true],["hold",false]]){
  }
  assert.ok(found,"missing terminal "+style+"/"+accept);
 }
-const t0=runs[0],first=t0.moves.findIndex(m=>m.next.pilot.tag==="zhenShow"),blackMove=t0.moves.findIndex((m,i)=>i>0&&m.next.pilot.zhenExempt.length>t0.moves[i-1].next.pilot.zhenExempt.length);
+const t0=runs[0],first=t0.moves.findIndex(m=>m.next.pilot.collection?.stage==="show"),blackMove=t0.moves.findIndex((m,i)=>i>0&&exempt(m.next).length>exempt(t0.moves[i-1].next).length);
 for(const [name,i,mutate] of [
- ["wrong-reveal-order",first,m=>m.next.pilot.zhenRemaining.reverse()],
- ["forged-exempt",first,m=>m.next.pilot.zhenExempt=[m.next.people[m.next.owner].hand[0]]],
- ["missing-exemption",blackMove,m=>m.next.pilot.zhenExempt=[]],
+ ["wrong-reveal-order",first,m=>m.next.pilot.collection.seats.reverse()],
+ ["forged-exempt",first,m=>m.next.people[m.next.owner].heldExempt=[m.next.people[m.next.owner].hand[0]]],
+ ["missing-exemption",blackMove,m=>delete m.next.people[m.next.owner].heldExempt],
 ]){
  assert.ok(i>=0);const t=structuredClone(t0);mutate(t.moves[i]);
  const prev=i===0?t.initial:t.moves[i-1].next;
@@ -91,3 +93,4 @@ for(const [name,i,mutate] of [
  const r=spawnSync(runner,["verify",path],{encoding:"utf8"});assert.equal(r.status,1,name);console.log(name,r.stderr.trim());
 }
 writeFileSync(dir+"/summary.json",JSON.stringify(stats,null,2)+"\n");
+assert.deepEqual(checkCollectionChoices(runs,dir,["start","show"]),{windows:{start:28,show:21},count:134});

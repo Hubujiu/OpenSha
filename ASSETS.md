@@ -28,15 +28,15 @@ OpenSha 的程序、构建脚本和 Lean 源码的现行项目许可为 [GNU Gen
 
 从 [PR #7 的原始提交 `934944d798fdde58328caa35fea0d5584272c7ec`](https://github.com/Hubujiu/OpenSha/commit/934944d798fdde58328caa35fea0d5584272c7ec) 恢复神陆逊、神吕布、神司马懿、神张辽经典版的 4 张母稿、8 张人物/纸底层及 4 张卡位预览，保留原文件字节。这批人物按 B01 文字工单由 Codex / OpenAI ImageGen 制作，图鉴只核对页名、版本与武将包，未取用图鉴插图；纸底沿用 OpenSha 第五稿纸纹。
 
-沿用该提交已有的 **CC BY 4.0** 素材登记，署名为「OpenSha 贡献者（人物由 Codex / OpenAI ImageGen 生成，纸纹来自 OpenSha 第五稿）」。原制作包含等比缩放透明人物、裁切既有纸纹、合成无字母稿和缩小卡位，本次未再次改图。它们在应用「图鉴 → 立绘」中作为原创候审稿展示，可切换合成稿、人物层和纸底层；尚不宣称美术验收完成。对应武将版本尚未在当前可玩选择中开放，因此没有借用于普通同名武将。
+沿用该提交已有的 **CC BY 4.0** 素材登记，署名为「OpenSha 贡献者（人物由 Codex / OpenAI ImageGen 生成，纸纹来自 OpenSha 第五稿）」。原制作包含等比缩放透明人物、裁切既有纸纹、合成无字母稿和缩小卡位，本次未再次改图。它们只在独立评审入口 `tests/Studio.tsx` 作为原创候审稿展示，可切换合成稿、人物层和纸底层；尚不宣称美术验收完成。对应武将版本尚未在当前可玩选择中开放，因此没有借用于普通同名武将。
 
 逐文件提交、blob、SHA-256 与许可见 [B01 来源登记](art/b01-records.ts)，历史制作与验收状态见 [B01 交付记录](docs/tasks/hero-portraits/deliveries/B01-codex.csv)。
 
 ## 第三方内容
 
-[Studio 图鉴转绘](docs/art-studio/README.md)和美术 skill 中的 `studio-sun.png`、`breakout-preview.png` 是参考既有形象制作的评审样图，不列入上述原创素材授权范围。原画与角色设计的权利归各自权利人。现有 21 张选稿在应用的「图鉴 → 立绘」中作为评审稿展示，保留版本、原画师、出处和待核状态；未替换对局立绘，也未据此取得或声明新的改编、分发许可。正式采用前仍需另行核对授权。
+[Studio 图鉴转绘](docs/art-studio/README.md)和美术 skill 中的 `studio-sun.png`、`breakout-preview.png` 是参考既有形象制作的评审样图，不列入上述原创素材授权范围。原画与角色设计的权利归各自权利人。现有 21 张选稿只在独立评审入口 `tests/Studio.tsx` 展示，保留版本、原画师、出处和待核状态；未替换对局立绘，也未据此取得或声明新的改编、分发许可。正式采用前仍需另行核对授权。
 
-应用内评审直接引用 `docs/art-studio/portraits/` 中原有 PNG，没有重绘、换脸、裁切或重新署名。[逐图来源登记](art/studio-records.ts)记录原始提交、Git blob、SHA-256、图鉴出处及提示词路径；[整合说明与缺文件清单](docs/art-studio/runtime-review.md)区分已可见的 21 张文件与只有本地选稿摘要的后续批次。
+独立测试入口的评审页直接引用 `docs/art-studio/portraits/` 中原有 PNG，没有重绘、换脸、裁切或重新署名。[逐图来源登记](art/studio-records.ts)记录原始提交、Git blob、SHA-256、图鉴出处及提示词路径；[整合说明与缺文件清单](docs/art-studio/runtime-review.md)区分已可见的 21 张文件与只有本地选稿摘要的后续批次。
 
 制版用字形分别来自 [Ma Shan Zheng](https://github.com/googlefonts/mashanzheng) 与 [ZCOOL XiaoWei](https://github.com/googlefonts/zcool-xiaowei)，字体软件沿用 SIL Open Font License 1.1。保留了 [Ma Shan Zheng 声明](LICENSES/mashanzheng-OFL.txt)与 [ZCOOL XiaoWei 声明](LICENSES/zcoolxiaowei-OFL.txt)。应用没有内嵌这两套完整字体。
 

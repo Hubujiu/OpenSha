@@ -9,8 +9,9 @@ import { legacyCourtIdentity } from "../engine/ruleset/pack.ts";
 import { perspective } from "../engine/view.ts";
 import { contest } from "../standard/contest.ts";
 import { identity } from "../standard/identity.ts";
+import { productLayout } from "../standard/product-table.ts";
 import { MEDIA_KEY } from "../ui/media.ts";
-import { load, SAVE_KEY, serialize } from "../ui/session.ts";
+import { load, SAVE_KEY, serialize } from "../standard/archive-session.ts";
 import { choose, dead, equip, play, respond, take } from "./position.ts";
 
 // Original v3 commands from an unmodified table. The final pass lets the
@@ -53,7 +54,7 @@ test("明忠 rejects an already changed v3 position without overwriting the save
   let error: unknown;
   try { load(text); } catch (e) { error = e; }
   expect(error instanceof LegacyCourtPenalty).toBe(true);
-  const app = await open("../App.tsx", { storage: { [SAVE_KEY]: text } });
+  const app = await open("./Archive.tsx", { storage: { [SAVE_KEY]: text } });
   await app.press("启动游戏");
   await app.waitFor("id:new");
   expect(app.shows("id:resume")).toBe(false);
@@ -208,7 +209,7 @@ test("两军暗战 local opening gives four to all and offers a redraw only to t
 async function launch(text?: string) {
   const storage: Record<string, string> = { [MEDIA_KEY]: "0000" };
   if (text != null) storage[SAVE_KEY] = text;
-  const app = await open("../App.tsx", { clock: { time: 1 }, storage });
+  const app = await open("./Archive.tsx", { clock: { time: 1 }, storage });
   await app.press("启动游戏");
   await app.waitFor("id:new");
   return app;
@@ -236,7 +237,7 @@ test("an unreadable 明忠 save survives cancellation and leaving the five-playe
   await app.waitUntil(() => app.storage()[SAVE_KEY] !== text);
   const next = load(app.storage()[SAVE_KEY]);
   expect(next.state.draft).toBe(null);
-  expect(next.state.scenario.id).toBe(identity(5).id);
+  expect(next.state.scenario.id).toBe(productLayout.id);
   await app.press(app.shows("id:prompt-menu") ? "id:prompt-menu" : "id:menu");
   await app.press("id:exit");
   expect(app.shows("id:resume")).toBe(true);
@@ -276,7 +277,7 @@ test("an empty slot opens the draft without an overwrite prompt", async () => {
 });
 
 test("a storage read error makes no promise about an existing game and still checks before replacing", async () => {
-  const app = await open("../App.tsx", {
+  const app = await open("./Archive.tsx", {
     clock: { time: 1 },
     modules: { nsh: { "Storage.getItem": (key: string) => {
       if (key === SAVE_KEY) throw new Error("unavailable");
@@ -293,7 +294,7 @@ test("a storage read error makes no promise about an existing game and still che
 
 test("a failed replacement write keeps the previous data and reports the in-memory match", async () => {
   const text = JSON.stringify(oldCourt());
-  const app = await open("../App.tsx", {
+  const app = await open("./Archive.tsx", {
     clock: { time: 61 },
     storage: { [SAVE_KEY]: text, [MEDIA_KEY]: "0000" },
     modules: { nsh: { "Storage.setItem": () => { throw new Error("unavailable"); } } },

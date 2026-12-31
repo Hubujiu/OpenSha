@@ -20,6 +20,7 @@ export function locations(g:Game) {
   for(const p of g.players) {
     for(const id of p.hand) put(id,hand(p.seat));
     for(const id of p.fields??[]) put(id,attached(p.seat));
+    for(const id of p.escrow??[]) put(id,attached(p.seat));
     for(const id of p.storage) put(id,stored(p.seat));
     for(const {card} of p.delays) put(card,delay(p.seat));
     for(const [slot,id] of Object.entries(p.equipment)) {

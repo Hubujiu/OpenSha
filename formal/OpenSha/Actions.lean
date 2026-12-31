@@ -60,7 +60,7 @@ theorem legal_slash {s : Frame} {e : Entry} (ok : accepts s e)
     (play : e.action.kind = 2) (slash : tag (effective e.action) = 1) :
     ∃ p, s.people[s.actor]? = some p ∧
       1 ≤ e.action.targets.length ∧ e.action.targets.length ≤ 3 ∧
-      (e.action.targets.length ≠ 1 → (halberd p e.action || s.book.any (·.point == "@selectTarget") || benxiNear s p e.action) = true) ∧
+      (e.action.targets.length ≠ 1 → (halberd p e.action || s.book.any (·.point == "@selectTarget") || decide (extraNearTargets s p e.action > 0)) = true) ∧
       (0 < s.usage.attacks → extended s p e.action = true) := by
   obtain ⟨p,row,_,sh,_⟩ := play_legal ok play
   unfold shapeArgs at sh
@@ -96,7 +96,7 @@ theorem slash_in_range {s : Frame} {e : Entry} {t : Nat} (ok : accepts s e)
     (play : e.action.kind = 2) (slash : tag (effective e.action) = 1)
     (chosen : t ∈ e.action.targets) :
     ∃ p q, s.people[s.actor]? = some p ∧ s.people[t]? = some q ∧ q.life = 0 ∧
-      s.actor ≠ t ∧ ¬ (has q "空城" = true ∧ remaining s t q e.action = 0) ∧
+      s.actor ≠ t ∧ ¬ (has s t q "空城" = true ∧ remaining s t q e.action = 0) ∧
       distance s s.actor t p q e.action.costs ≤ attackReach s e.action s.actor t p q e.action.costs := by
   obtain ⟨p,row,_,_,legal⟩ := play_legal ok play
   have life := ((accepts_iff _ _).mp ok).action.living t chosen
@@ -111,7 +111,9 @@ theorem slash_in_range {s : Frame} {e : Entry} {t : Nat} (ok : accepts s e)
     simp [bit] at h
     refine ⟨p,q,row,rfl,by simpa [targetRow] using life,?_,?_,?_⟩
     · exact h.1
-    · simpa using h.2.1
+    · intro bad
+      have denied := empty_block s t q (effective e.action) bad.1
+      simpa [bad.2,denied] using h.2.1
     · omega
 
 theorem paid_slash {s : Frame} {e : Entry} (safe : s.Safe) (ok : accepts s e)

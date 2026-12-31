@@ -5,7 +5,7 @@ import {mkdirSync,writeFileSync} from "node:fs";
 import {newMatch,submit,restore,encode,trySubmit,checkState,perspective} from "../engine/index.ts";
 import {project,command,certify} from "../engine/kernel.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
-import {haoHero,haoSkill,haoDelta} from "../engine/abilities/h4b-hao-binding.ts";
+import {haoHero,haoSkill,haoDelta} from "../tests/h4b-hao-reference.ts";
 import {haoDecision} from "../tests/h4b-hao-policy.ts";
 import {publicVoiceEvents,heroVoiceQueue} from "../ui/hero-voice.ts";
 const dir=".nsh/verify/hao";
@@ -20,7 +20,7 @@ for(const policy of policies){
   let m=newMatch(mode,seed),trace={initial:project(m.state),moves:[]},receipts=[],offers=0,origins=0,restores=0,large=[];
   while(m.state.prompt&&trace.moves.length<3000){
    const g=m.state,q=g.prompt,a=haoDecision(g,policy),before=project(g);
-   const isOffer=before.pilot.tag==="haoChoose",isPay=before.pilot.tag==="haoPay";
+   const isOffer=before.pilot.tag==="orderChoice",isPay=before.pilot.tag==="orderPayment";
    if(isOffer||isPay){
      assert.deepEqual(restore(mode,encode(m)).state,g);
      assert.equal(perspective(g,(q.actor+1)%5).actions.length,0);
@@ -33,7 +33,7 @@ for(const policy of policies){
      assert.deepEqual(restore(mode,encode(m)).state,m.state);
      restores++;
    }
-   for(const r of after.pilot.haoReceipts){
+   for(const r of after.pilot.handSettlements){
     receipts.push(r);
     const h=after.people.findIndex(p=>p.general===haoHero.versionKey),zone=i=>3+4*i;
     const count=i=>before.people[i].hand.length+after.transfers.slice(0,r.start).reduce((n,m)=>n+Number(m.dst===zone(i))-Number(m.src===zone(i)),0);
@@ -65,13 +65,13 @@ for(const policy of policies){
  }
  assert.ok(found,"no completed required policy "+policy);
 }
-const trace=runs[0],idx=trace.moves.findIndex(m=>m.next.pilot.haoReceipts.length>0);
-const payTrace=runs[1],pi=payTrace.moves.findIndex(m=>m.next.pilot.tag==="haoPay");
+const trace=runs[0],idx=trace.moves.findIndex(m=>m.next.pilot.handSettlements.length>0);
+const payTrace=runs[1],pi=payTrace.moves.findIndex(m=>m.next.pilot.tag==="orderPayment");
 for(const [name,t0,i,mutate] of [
- ["wrong-owner-count",trace,idx,m=>m.next.pilot.haoReceipts[0].delta++],
- ["wrong-boundary",trace,idx,m=>m.next.pilot.haoReceipts[0].closing=(m.next.pilot.haoReceipts[0].closing+1)%5],
- ["missing-order",trace,idx,m=>m.next.pilot.haoOrders=[]],
- ["forged-private-debt",payTrace,pi,m=>m.next.pilot.haoCost++],
+ ["wrong-owner-count",trace,idx,m=>m.next.pilot.handSettlements[0].delta++],
+ ["wrong-boundary",trace,idx,m=>m.next.pilot.handSettlements[0].closing=(m.next.pilot.handSettlements[0].closing+1)%5],
+ ["missing-order",trace,idx,m=>m.next.pilot.handOrders=[]],
+ ["forged-private-debt",payTrace,pi,m=>m.next.pilot.handCost++],
 ]){
  const t=structuredClone(t0);assert.ok(i>=0);mutate(t.moves[i]);
  const prev=i===0?t.initial:t.moves[i-1].next;

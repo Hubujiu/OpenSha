@@ -1,5 +1,5 @@
 import {chooseBotAction,newMatch,perspective,submit} from "../engine/index.ts";
-import {bique,guo} from "../engine/abilities/guo-binding.ts";
+import {bique,guo} from "./gift-fixtures.ts";
 import type {Game} from "../engine/model.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
 export const guoMode=pilotIdentity(5,guo);

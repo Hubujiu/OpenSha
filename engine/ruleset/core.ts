@@ -1,18 +1,28 @@
+import {ruleIdentity} from "../../content/identity-pool.ts";
 import { publicSkills,muted } from "../abilities/loadout.ts";
 import { isInstalled } from "./pack.ts";
 import { openingDraw } from "../contest/events.ts";
 import { rule } from "../vm.ts";
-import type { Game, Trace } from "../model.ts";
+import type { Card } from "../cards.ts";
+import type { Game, Player, Trace } from "../model.ts";
 import type { Binding, Guard, Key, Library, PublicSeat, Query, Rule, Signal, View, Who } from "./language.ts";
 
 export const sameKey = (a:Key,b:Key) => a.id === b.id && a.owner === b.owner;
-export function snapshot(g:Game): View {
-  const people = g.players.map((p):PublicSeat => ({
-    alive:p.life !== "dead", hp:p.hp, cap:p.maxHp, hand:p.hand.length, general:p.concealed?"":p.general?.versionKey ?? p.general?.name ?? "",
-    equipment:Object.values(p.equipment).map(id=>g.scenario.cards[id].name),
+type SeatFacts = Parameters<typeof publicSkills>[0] & Pick<Player,"life"|"maxHp"|"equipment"|"linked"|"faceDown"|"partner">;
+
+/** The owner can see both concealed picks. Neither binds a rule until reveal.
+ * Project the same public identities from a game seat or a bot's visible seat. */
+export function ruleSeat(p:SeatFacts,hand:number,cards:readonly Card[]):PublicSeat {
+  return {
+    alive:p.life !== "dead", hp:p.hp, cap:p.maxHp, hand, general:p.concealed?"":ruleIdentity(p.general),
+    equipment:Object.values(p.equipment).map(id=>cards[id].name),
     skills:publicSkills(p),silenced:muted(p),
-    linked:p.linked, faceDown:p.faceDown, partner:p.concealed?"":p.partner?.name??"",
-  }));
+    linked:p.linked, faceDown:p.faceDown, partner:p.concealed?"":ruleIdentity(p.partner),
+  };
+}
+
+export function snapshot(g:Game): View {
+  const people = g.players.map(p=>ruleSeat(p,p.hand.length,g.scenario.cards));
   return {people,anchor:g.turn.seat,turn:g.turn.number,extra:g.turn.extra,marks:[...g.ruleMarks],stopped:g.result !== null,
     stock:g.drawPile.length+g.discardPile.length,processing:[...g.resolving],extras:[...g.extraTurns].reverse()};
 }
@@ -167,6 +177,25 @@ export function modify(book:Library,v:View,e:Signal,lo:number,hi:number) {
     else lo = hi = rule("clamp",lo,hi,edit.fix.n);
   }
   return {keys,result:rule("clamp",lo,hi,(base ?? e.amount)+add)};
+}
+
+/** A quota has a real unbounded case. Additions and floors cannot turn
+ * that case into a finite sentinel; a setter, ceiling or fixed bound can.
+ * Every cut uses the existing priority order and preserves earlier cuts. */
+export function quota(book:Library,v:View,e:Signal,unlimited:boolean) {
+  const keys=agenda(book,v,e,[],true),ids=indexOf(book).ids;
+  let base:number|undefined,add=0,lo=0,hi=65535,upper=false;
+  for(const key of keys){
+    const edit=ids.get(key.id)!.replace!;
+    if("set" in edit)base??=edit.set.n;
+    else if("add" in edit)add+=edit.add.n;
+    else if("floor" in edit)lo=rule("clamp",lo,hi,edit.floor.n);
+    else if("ceiling" in edit){hi=rule("clamp",lo,hi,edit.ceiling.n);upper=true;}
+    else {lo=hi=rule("clamp",lo,hi,edit.fix.n);upper=true;}
+  }
+  const result:number|null=unlimited && base===undefined ? upper?hi:null :
+    rule("clamp",lo,hi,(base??e.amount)+add);
+  return {keys,result};
 }
 
 export function queryEvent(point:Query,actor:number,target:number|null,amount:number):Signal {

@@ -1,25 +1,29 @@
+import {yieldBetweenActions} from "./yield.ts";
 import {expect,test} from "nsh/test";
 import {encode,legalActions,submit,trySubmit,perspective,newMatch} from "../engine/index.ts";
-import {load} from "../ui/session.ts";
+import {load} from "../standard/archive-session.ts";
 import {simaAt,simaDecision} from "./sima-pilot.ts";
 import {caiAt,caiDecision} from "./cai-pilot.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
-import {qu,sima} from "../engine/abilities/msgs-3602.ts";
+import {qu,sima} from "./set-trials.ts";
 
-test("[sk-3609] 郡兵 · third player cannot see payment, interrupted return saves exactly",()=>{
+test("[sk-3609] 郡兵 · third player cannot see payment, interrupted return saves exactly",async()=>{
   const offer=simaAt(1,36),decline=submit(offer,legalActions(offer.state).at(-1)!);
   expect(decline.state.events.some(e=>e.type==="skill" && e.origin?.skillId==="sk-3609")).toBe(false);
+  await yieldBetweenActions();
   const m=simaAt(1,38);
   expect(perspective(m.state,3).prompt).toMatchObject({kind:"pick",options:[]});
   expect(perspective(m.state,3).actions).toEqual([]);
+  await yieldBetweenActions();
   const back=load(encode(m)),done=submit(back,simaDecision(back.state));
   expect(encode(done)).toBe(encode(simaAt(1,39)));
   expect(done.state.players[3].hand.length).toBe(2);
 });
-test("[sk-3610] 去疾 · wrong ID, stale and cancelled payment, real heal",()=>{
+test("[sk-3610] 去疾 · wrong ID, stale and cancelled payment, real heal",async()=>{
   const m=simaAt(1,57),a=simaDecision(m.state);
   expect(a).toMatchObject({type:"activate",name:qu.key});
   expect(trySubmit(m,{...a,type:"activate",name:"去疾"}).accepted).toBe(false);
+  await yieldBetweenActions();
   const ready=simaAt(1,60),before=encode(ready);
   expect(trySubmit(ready,a).accepted).toBe(false);
   expect(encode(ready)).toBe(before);
@@ -27,9 +31,11 @@ test("[sk-3610] 去疾 · wrong ID, stale and cancelled payment, real heal",()=>
   expect(cancelled.state.events).toEqual(m.state.events);
   expect(cancelled.state.players[0].hand).toEqual(m.state.players[0].hand);
   expect(cancelled.state.turn.flags).toEqual(m.state.turn.flags);
+  await yieldBetweenActions();
   const paid=submit(load(before),simaDecision(ready.state));
   expect(paid.state.players[0].hp).toBe(4);
   expect(paid.state.turn.flags).toContain(qu.key);
+  await yieldBetweenActions();
   expect(encode(paid)).toBe(encode(simaAt(1,61)));
 });
 test("H3 identity rejects unbound pilots and unsupported layouts",()=>{
@@ -81,13 +87,16 @@ test("[sk-3809] 默识 identity · forced attack has private conversion and no e
   const declined=submit(m,legalActions(m.state).at(-1)!);
   expect(declined.state.events.some(e=>e.type==="skill" && e.origin?.skillId==="sk-3809")).toBe(false);
 });
-test("[sk-3808] 陈情 identity · helper cannot be patient, no public reveal before commitment",()=>{
+test("[sk-3808] 陈情 identity · helper cannot be patient, no public reveal before commitment",async()=>{
   const m=caiAt(1,19,caiMode),q=m.state.prompt;
   if(q?.kind!=="pick")throw Error("Missing rescue");
   expect(q.options.map(o=>o.target??-1)).toEqual([2,3,4,-1]);
   const denied=submit(m,legalActions(m.state).at(-1)!);
   expect(denied.state.events.some(e=>e.type==="skill" && e.origin?.skillId==="sk-3808")).toBe(false);
+  await yieldBetweenActions();
   const helper=caiAt(1,23,caiMode);
   expect(perspective(helper.state,0).prompt).toMatchObject({kind:"pick",options:[]});
-  expect(encode(submit(load(encode(helper)),caiDecision(helper.state)))).toBe(encode(caiAt(1,24,caiMode)));
+  const actual=encode(submit(load(encode(helper)),caiDecision(helper.state)));
+  await yieldBetweenActions();
+  expect(actual).toBe(encode(caiAt(1,24,caiMode)));
 });

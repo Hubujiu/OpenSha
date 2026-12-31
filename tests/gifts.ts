@@ -11,7 +11,7 @@ export function giftDecision(g:Game,key:string,policy=0){
     }
     if(v.prompt?.kind==="pick" && v.prompt.title==="秉清 · 弃置一张牌")return v.actions.at(-2)!;
     if(v.prompt?.kind==="play"){
-      const suits=g.mao?.turn===g.turn.number?g.mao.suits:[];
+      const suits=g.suitTrack?.turn===g.turn.number?g.suitTrack.suits:[];
       const fresh=v.actions.find(a=>a.type==="play" && !suits.includes(g.scenario.cards[a.card].suit));
       if(fresh)return fresh;
     }

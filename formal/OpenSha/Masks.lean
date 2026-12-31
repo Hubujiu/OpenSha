@@ -1,3 +1,4 @@
+import OpenSha.Training
 import OpenSha.Traits
 import OpenSha.Health
 
@@ -18,7 +19,7 @@ structure Book where
   deriving Lean.FromJson
 
 def pool := Roster.roster ++ Traits.trials
-def reserved := ["护驾","激将","救援"]
+def reserved := Training.reserved
 
 def matchesHero (b : Book) (h : Roster.Hero) :=
   b.name == h.name && b.gender == h.gender && b.faction == h.faction &&
@@ -30,7 +31,7 @@ def vacant (names : List String) (i : Nat) :=
 def declared (b : Book) := b.cards.any fun i => pool[i]?.any (matchesHero b)
 
 def permitted (names : List String) (speaker : Nat) (off : Bool) (b : Book) :=
-  names[b.owner]? == some "左慈" && decide b.cards.Nodup && b.cards.all (vacant names) &&
+  names[b.owner]?.any (fun name => Training.printed name "化身") && decide b.cards.Nodup && b.cards.all (vacant names) &&
   (b.window.isNone || (speaker == b.owner && b.window.any ["开局","回合开始","回合结束"].contains)) &&
   if off || b.window == some "开局" then
     b.name.isEmpty && b.skill.isEmpty && b.gender == "男" && b.faction == "群"

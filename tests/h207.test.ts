@@ -1,9 +1,9 @@
 import {test,expect} from "nsh/test";
-import {ma,huang,riders} from "../engine/abilities/h207-binding.ts";
+import {ma,huang,riders} from "./h207.ts";
 import {encode,legalActions,perspective,submit,trySubmit} from "../engine/index.ts";
 import {distance} from "../engine/rules.ts";
 import {has} from "../engine/abilities/loadout.ts";
-import {load} from "../ui/session.ts";
+import {load} from "../standard/archive-session.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
 import {at07,decide07} from "./h207.ts";
 
@@ -38,15 +38,15 @@ test("[sk-3523] plan hidden until reply, two real cards, dodge and optional skil
   expect(done.players[1].hp).toBe(g.players[1].hp-1);
   expect(done.players[1].hand).toEqual(g.players[1].hand);
   expect(done.players[0].hand.length).toBe(g.players[0].hand.length+2);
-  expect(done.h207?.rider?.attacks).toHaveLength(0);
+  expect(done.strikes?.listeners.find(s=>s.owner===0)?.targets).toHaveLength(0);
   expect(has(at07(ma,40).state.players[1],"倾国")).toBe(true);
 });
 test("[sk-3527] real suit record, reveal, diamond refusal, black conversion and cleanup",()=>{
   const m=at07(huang,8),g=m.state;
-  expect(g.h207?.bow?.suits).toEqual(["♣","♦"]);
+  expect(g.strikes?.listeners.find(s=>s.owner===0)?.marks).toEqual(["♣","♦"]);
   expect(g.events.filter(e=>e.type==="reveal" && e.actor===0)).toHaveLength(1);
   expect(g.players[1].hand.includes(61)).toBe(true);
   expect(trySubmit(m,{actor:1,at:8,type:"respond",card:61}).accepted).toBe(false);
   expect(decide07(g,huang)).toMatchObject({type:"respond",card:85,as:"闪"});
-  expect(at07(huang,9).state.h207?.bow?.suits).toEqual([]);
+  expect(at07(huang,9).state.strikes?.listeners.find(s=>s.owner===0)?.marks).toEqual([]);
 });

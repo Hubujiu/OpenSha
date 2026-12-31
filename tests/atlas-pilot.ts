@@ -1,6 +1,6 @@
 import {newMatch,submit,perspective,chooseBotAction} from "../engine/index.ts";
 import type {Game} from "../engine/model.ts";
-import {peiXiu} from "../engine/abilities/atlas-binding.ts";
+import {peiXiu} from "./set-trials.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
 
 export const atlasMode=pilotIdentity(5,peiXiu.versionKey);

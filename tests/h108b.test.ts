@@ -1,4 +1,4 @@
-import {trialGeneral} from "../engine/abilities/h108.ts";
+import {trialGeneral} from "./h108-reference.ts";
 import {expect,test} from "nsh/test";
 import {bench} from "./lab.ts";
 import {setup,take,dead} from "./position.ts";
@@ -9,7 +9,7 @@ import {emit} from "../engine/zones.ts";
 import {commit} from "../engine/use.ts";
 import {perspective} from "../engine/view.ts";
 import {answerB,bHeroes,bindB,breakB,captureB,choicesB,exemptB,fateB,omenB,pactB,
-  replayB,restoreB,revealB,saveB,slashLimitB,starB} from "../engine/abilities/h108b.ts";
+  replayB,restoreB,revealB,saveB,slashLimitB,starB} from "./h108b-reference.ts";
 
 const clone=<T>(v:T):T=>JSON.parse(JSON.stringify(v));
 function start(i:number,hands:string[][]=[],training=false){
@@ -90,7 +90,7 @@ test("[msgs-2797-classic-sk-2834] 率言 all cards public, giver decides private
 });
 function step(g:Game){
   const e=g.stack.pop()!;
-  if(e.kind==="start" || e.kind==="phase" || e.kind==="skip" || e.kind==="phaseBody" ||
+  if(e.kind==="start" || e.kind==="phase" || e.kind==="skip" || e.kind==="phaseBody" || e.kind==="phaseHooks" ||
     e.kind==="resume" || e.kind==="next" || e.kind==="extraTurn")throw Error(e.kind);
   resolveEffect(g,e);
 }

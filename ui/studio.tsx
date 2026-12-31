@@ -3,7 +3,7 @@ import { studioPortraits } from "../art/studio.ts";
 import { brush, button, gold, ivory, line, soft } from "./pieces.tsx";
 
 // This is a visible review surface for the existing completed selections.
-// Match portraits continue to use art/assets.ts and never read this registry.
+// Match portraits come from art/released.ts and never read this registry.
 export function studioGallery() {
   const index=signal(0),light=signal(false),cardSize=signal(false),layer=signal(0);
   function select(i:number){index.set(Math.max(0,Math.min(studioPortraits.length-1,i)));layer.set(0);}

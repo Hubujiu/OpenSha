@@ -1,5 +1,5 @@
 import {chooseBotAction,newMatch,perspective,submit} from "../engine/index.ts";
-import {qu,sima} from "../engine/abilities/msgs-3602.ts";
+import {qu,sima} from "./set-trials.ts";
 import type {Game} from "../engine/model.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
 export const simaMode=pilotIdentity(5,sima);

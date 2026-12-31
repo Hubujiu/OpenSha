@@ -33,18 +33,18 @@ def run : Piles → List Move → Option Piles
   | s, [] => some s
   | s, m :: ms => (step s m).bind (fun t => run t ms)
 
-def check (deal : Bool) (initial before old after waste : List Nat) (moves : List Move) : Bool :=
-  (if deal then Cards.check 162 initial else initial.isEmpty) &&
+def check (deal : Bool) (excluded initial before old after waste : List Nat) (moves : List Move) : Bool :=
+  (if deal then Cards.check 162 (excluded ++ initial) else initial.isEmpty) &&
   (run ⟨(if deal then initial else before).reverse,old.reverse,false⟩ moves ==
     some ⟨after.reverse,waste.reverse,false⟩)
 
-def Valid (deal : Bool) (initial before old after waste : List Nat) (moves : List Move) :=
-  (if deal then Cards.Conserved 162 initial else initial = []) ∧
+def Valid (deal : Bool) (excluded initial before old after waste : List Nat) (moves : List Move) :=
+  (if deal then Cards.Conserved 162 (excluded ++ initial) else initial = []) ∧
   run ⟨(if deal then initial else before).reverse,old.reverse,false⟩ moves =
     some ⟨after.reverse,waste.reverse,false⟩
 
-theorem check_iff (deal : Bool) (initial before old after waste : List Nat) (moves : List Move) :
-    check deal initial before old after waste moves = true ↔ Valid deal initial before old after waste moves := by
+theorem check_iff (deal : Bool) (excluded initial before old after waste : List Nat) (moves : List Move) :
+    check deal excluded initial before old after waste moves = true ↔ Valid deal excluded initial before old after waste moves := by
   cases deal <;> simp only [check,Valid,Bool.and_eq_true,beq_iff_eq,if_true,Bool.false_eq_true,
     if_false,Cards.check_iff,List.isEmpty_iff]
 

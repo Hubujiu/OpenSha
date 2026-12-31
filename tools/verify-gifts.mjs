@@ -1,3 +1,6 @@
+import {checkReactionChoices} from "./choice-controls.mjs";
+import {archivedGift} from "./legacy-replay.mjs";
+import {checkGiftRecord,checkGiftBallots} from "./choice-controls.mjs";
 import {trackPilot,reportPilot} from "./hero-evidence.mjs";
 import {spawnSync} from "node:child_process";
 import {mkdirSync,writeFileSync} from "node:fs";
@@ -46,8 +49,9 @@ function play(id,seed,policy=0){
     const t=m.state;
     for(const e of t.events)if(e.seq>g.sequence && e.type==="skill" && e.origin)
       seen.push([g.revision,e.origin.skillId,e.origin.branchId]);
-    if(g.h109c?.gifts.some(x=>a.type==="play" && a.actor===x.target && a.card===x.id && !a.as)){
-      assert.ok(t.transfers.some(x=>x.src===0 && x.dst===3+4*g.h109c.owner));
+    const credit=g.giftMarks?.find(x=>a.type==="play" && a.actor===x.target && a.card===x.id && !a.as);
+    if(credit){
+      assert.ok(t.transfers.some(x=>x.src===0 && x.dst===3+4*credit.owner));
       seen.push([g.revision,"reward"]);
     }
     if(id===2828 && g.revision===14){
@@ -55,7 +59,7 @@ function play(id,seed,policy=0){
         assert.deepEqual(t.transfers,[]);
         assert.equal(t.sequence,g.sequence);
         assert.equal(t.seed,g.seed);
-        assert.deepEqual(t.mao.pending,[]);
+        assert.deepEqual(t.suitTrack.pending,[]);
       }else{
         assert.equal(t.transfers.length,1);
         const x=t.transfers[0];
@@ -70,9 +74,9 @@ function play(id,seed,policy=0){
       assert.ok(t.events.some(e=>e.seq>g.sequence && e.type==="discard" && e.card===x.id && e.actor===0));
     }
     if(id===3986 && [11,155,295,231,250].includes(g.revision)){
-      const gift=g.h109c.gifts.find(x=>x.target===a.actor);
+      const gift=g.giftMarks.find(x=>x.target===a.actor);
       assert.ok(gift);
-      assert.ok(!t.h109c.gifts.some(x=>x.id===gift.id));
+      assert.ok(!t.giftMarks.some(x=>x.id===gift.id));
       if(a.type==="end"){
         assert.ok(t.turn.number>g.turn.number && t.players[a.actor].hand.includes(gift.id));
       }else{
@@ -104,7 +108,21 @@ function play(id,seed,policy=0){
   assert.equal(m.state.players[0].general.versionKey,key);
   assert.deepEqual(restore(mode,encode(m)).state,m.state);
   console.log(key,seed,m.state.result,trace.moves.length,JSON.stringify(seen),anchor);
-  if(id===3986)assert.equal(seen.filter(x=>x[1]==="reward").length,5);
+  if(id===2828&&policy===2)checkReactionChoices(trace,key,[
+    [11,"resolve"],[14,"resolve"],[18,"resolve"],[89,"resolve"],[112,"resolve"]]);
+  if(id===3986){
+    const rewards=seen.filter(x=>x[1]==="reward");
+    assert.equal(rewards.length,5);
+    const first=rewards[0][0];
+    checkGiftRecord(trace,"absent",7,p=>delete p.gifts);
+    checkGiftRecord(trace,"expiry",11,(p,b)=>p.gifts=b.gifts);
+    checkGiftRecord(trace,"discard",295,(p,b)=>p.gifts=b.gifts);
+    checkGiftRecord(trace,"reply",155,(p,b)=>p.gifts=b.gifts);
+    checkGiftRecord(trace,"missing",first,p=>delete p.giftRewards);
+    checkGiftRecord(trace,"recipient",first,p=>p.giftRewards[0].owner=1);
+    checkGiftRecord(trace,"origin",first,p=>p.giftRewards[0].id++);
+    checkGiftRecord(trace,"draw",first,p=>p.giftRewards[0].stop--);
+  }
   const wrong=structuredClone(trace);
   if(id===2828)wrong.moves[anchor].action.choice=wrong.moves[anchor-1].next.count;
   else wrong.moves[anchor].action.name="msgs-0-classic/sk-0";
@@ -121,6 +139,15 @@ function play(id,seed,policy=0){
       mutate(bad.moves);
       verify(key,[bad],true);
     };
+    checkGiftBallots([trace],".nsh/verify",["cards","target"]);
+    const old=archivedGift(trace,id===3986?"939dcb28e6c658bbacafa4319ab2eff7d07a6a9400189ec1828f552b8291e893":
+      policy?"4b0b1e9854c2b53c81383fb7177f67c4a3d96415cd6a9e0b557bd92608ac5c85":
+        "f5678e8d9dffcd6fd3be96157b517f7eda1033a0da989724ac88dba15b40b722");
+    assert(!old.moves.some(e=>e.next.pilot.giftChoice));
+    verify(key+".legacy",[old]);
+    reject(ms=>delete ms[anchor].next.pilot.giftChoice);
+    reject(ms=>ms[at-1].next.pilot.giftChoice.paid.pop());
+    reject(ms=>ms[at-1].next.pilot.giftChoice.menu.reverse());
     // Still in range, but the selected target does not own the receipt.
     assert.ok(trace.moves[at-1].next.count>2);
     reject(ms=>ms[at].action.choice=1);

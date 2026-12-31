@@ -1,8 +1,11 @@
+import { enqueueEffects } from "../atomic/stack.ts";
+import {applyFlag} from "../atomic/apply.ts";
+import {atom} from "../atomic/commands.ts";
 import type { Seat } from "../cards.ts";
 import type { Game,Effect,Player,Use } from "../model.ts";
 import { has } from "./loadout.ts";
-import { deck,move,table } from "../movement.ts";
-import { def,pick,remove } from "../zones.ts";
+import {placePile} from "../atomic/pile.ts";
+import { def,pick } from "../zones.ts";
 import { cost } from "./payment.ts";
 import { announce,drawN,label,omit,show } from "./jobs.ts";
 import { printed } from "./filters.ts";
@@ -21,20 +24,15 @@ export function recordFamily(g:Game,p:Player,u:Use){
   const face=def(g,u),family=face.family==="延时"?"锦囊":face.family;
   const key="恃才-"+p.seat+"-"+family;
   if(g.turn.flags.includes(key))return false;
-  g.turn.flags.push(key);
+  applyFlag(g,atom.flag(key));
   return true;
 }
 export function afterUse(g:Game,u:Use) {
-  if(u.study)g.stack.push({kind:"study",actor:u.actor,name:"恃才",cards:u.materials??[u.card]});
+  if(u.study)enqueueEffects(g,{kind:"study",actor:u.actor,name:"恃才",cards:u.materials??[u.card]});
 }
 function stackOrder(g:Game,actor:Seat,cards:number[]) {
-  if(cards.some(id=>!g.resolving.includes(id)))return;
-  for(const card of cards.slice().reverse()){
-    remove(g.resolving,card);
-    move(g,card,table,deck);
-    g.drawPile.push(card);
-  }
-  g.stack.push(drawN(actor,1));
+  if(!placePile(g,"returnUse",cards))return;
+  enqueueEffects(g,drawN(actor,1));
 }
 function top(actor:Seat,cards:number[]):Effect[]{
   return [show(actor,"恃才"),{kind:"study",actor,name:"置顶",remaining:cards,chosen:[]}];
@@ -55,9 +53,9 @@ export function study(g:Game,e:Study){
     case "成略":{
       const n=p.yin?2:1;
       p.yin=!p.yin;
-      g.turn.flags.push(e.name);
+      applyFlag(g,atom.flag(e.name));
       announce(g,actor,e.name);
-      g.stack.push({kind:"study",actor,name:"定色",count:3-n,cards:[]},drawN(actor,n));
+      enqueueEffects(g,{kind:"study",actor,name:"定色",count:3-n,cards:[]},drawN(actor,n));
       break;
     }
     case "定色":{
@@ -70,7 +68,7 @@ export function study(g:Game,e:Study){
         break;
       }
       if(e.cards.length===e.count)g.turn.suits=e.cards.map(id=>printed(g,p,id).suit);
-      g.stack.push(cost(actor,"成略",e.cards));
+      enqueueEffects(g,cost(actor,"成略",e.cards));
       break;
     }
     case "恃才":{

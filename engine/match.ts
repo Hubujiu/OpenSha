@@ -1,4 +1,7 @@
+import {wireCode,decodeTag} from "./skill-dsl/progress-book.ts";
 import { legacyCourtIdentity, saveIdentity, scenarioId } from "./ruleset/pack.ts";
+import { checkIdentityRoster } from "./hero-admission.ts";
+import { legacyStockIdentity, namedReplay } from "./legacy-stock-save.ts";
 import type { Scenario } from "./cards.ts";
 import { transition, createGame } from "./game.ts";
 import type { Action, Game } from "./model.ts";
@@ -14,6 +17,9 @@ export interface Match {
 type History = {previous?:History; rows:readonly Action[]; json?:string};
 const pages=new WeakMap<Match,History>();
 const pageSize=32;
+// Storage pages are a serialization optimization. Schedule fewer transitions
+// per turn of the UI event loop, including replays shorter than one page.
+const restoreBatchSize=12;
 function protect(a:Action) {
   if((a.type==="play" || a.type==="respond") && a.materials)Object.freeze(a.materials);
   if(a.type==="play" && a.extra)Object.freeze(a.extra);
@@ -74,30 +80,33 @@ function row(a:Action) {
   switch(a.type) {
     case "choose": return [a.at,a.actor,0,a.index];
     case "activate": return [a.at,a.actor,1,a.name];
-    case "play": return [a.at,a.actor,a.via?8:2,a.card,a.target,a.as??null,a.extra??null,a.materials??null];
+    case "play": return [a.at,a.actor,wireCode(a.type,a.via),a.card,a.target,a.as??null,a.extra??null,a.materials??null];
     case "recast": return [a.at,a.actor,3,a.card];
     case "end": return [a.at,a.actor,4];
     case "discard": return [a.at,a.actor,5,a.card];
-    case "respond": return [a.at,a.actor,a.via?9:6,a.card,a.as??null,a.materials??null];
+    case "respond": return [a.at,a.actor,wireCode(a.type,a.via),a.card,a.as??null,a.materials??null];
     case "pass": return [a.at,a.actor,7];
   }
 }
 function unpack(v:unknown):Action {
   if (!Array.isArray(v) || v.length<3 || v.length>8) throw new Error("Invalid move");
   const [at,actor,tag,card,target,as,extra,materials]=v;
-  switch(tag) {
+  const source=decodeTag(tag);
+  switch(source?(source.kind==="play"?2:6):tag) {
     case 0:return {at,actor,type:"choose",index:card};
     case 1:return {at,actor,type:"activate",name:card};
-    case 8:
-    case 2:return {at,actor,type:"play",...(tag===8?{via:"msgs-2468-classic/sk-2469" as const}:{}),card,target,as:as??undefined,extra:extra??undefined,materials:materials??undefined};
+    case 2:return {at,actor,type:"play",...(source?{via:source.via}:{}),card,target,as:as??undefined,extra:extra??undefined,materials:materials??undefined};
     case 3:return {at,actor,type:"recast",card};
     case 4:return {at,actor,type:"end"};
     case 5:return {at,actor,type:"discard",card};
-    case 9:
-    case 6:return {at,actor,type:"respond",...(tag===9?{via:"msgs-2468-classic/sk-2469" as const}:{}),card,as:target??undefined,materials:as??undefined};
+    case 6:return {at,actor,type:"respond",...(source?{via:source.via}:{}),card,as:target??undefined,materials:as??undefined};
     case 7:return {at,actor,type:"pass"};
     default: throw new Error("Invalid command kind");
   }
+}
+function canonicalAction(action:Action) {
+  return JSON.stringify(Object.fromEntries(Object.entries(action).filter(([,value])=>value!==undefined)
+    .sort(([left],[right])=>left<right?-1:left>right?1:0)));
 }
 const headers = new WeakMap<Scenario,{rules:string;id:string;json:string}>();
 function saveHeader(scenario:Scenario,rules:string) {
@@ -117,9 +126,10 @@ export function encode(match: Match): string {
 
 // Both restore APIs validate the same complete command stream. Chunk boundaries
 // expose no partial Match and occur only after a fully validated transition.
-function* restoreChunks(scenario: Scenario, text: string): Generator<void,Match,void> {
+export function* restoreChunks(scenario: Scenario, text: string): Generator<void,Match,void> {
   if (text.length > 12_000_000) throw new Error("Save too large");
   const data = JSON.parse(text);
+  scenario=checkIdentityRoster(scenario);
   const legacy = data?.version === 1 && !scenario.identity?.generals.some(h=>h.versionKey) && !scenario.contest && scenario.rulePack === undefined;
   if ((!legacy && (data?.version !== 2 || scenario.contest) && data?.version !== VERSION) || !Number.isInteger(data.seed) ||
       data.scenario !== scenario.id || !Array.isArray(data.moves) || data.moves.length > 50000) {
@@ -128,11 +138,17 @@ function* restoreChunks(scenario: Scenario, text: string): Generator<void,Match,
   let state = createGame(scenario, data.seed);
   const compact=data.version===VERSION;
   const bind=compact ? saveIdentity : scenarioId;
+  let historicalIdentity=false;
   if (!legacy && data.rules !== bind(scenario,state.rules)) {
-    if (!compact || typeof data.rules !== "string" || data.rules !== legacyCourtIdentity(scenario,state.rules))
-      throw new Error("Different rule pack");
-    // A corrected penalty cannot silently rewrite the hands in an old game.
-    state.contest!.checkingLegacyCourt=true;
+    const old=namedReplay(scenario,state.rules,data.version,data.rules);
+    if(old)state={...state,rules:old};
+    historicalIdentity=!!old||typeof data.rules==="string" && data.rules===legacyStockIdentity(scenario,state.rules,data.version);
+    if(!historicalIdentity){
+      if (!compact || typeof data.rules !== "string" || data.rules !== legacyCourtIdentity(scenario,state.rules))
+        throw new Error("Different rule pack");
+      // A corrected penalty cannot silently rewrite the hands in an old game.
+      state.contest!.checkingLegacyCourt=true;
+    }
   }
   let history:History={rows:[]};
   let count=0;
@@ -141,9 +157,11 @@ function* restoreChunks(scenario: Scenario, text: string): Generator<void,Match,
     if (action === null || typeof action !== "object") throw new Error("Invalid move");
     const next=transition(state,action);
     if(compact && JSON.stringify(row(next.action))!==JSON.stringify(input)) throw new Error("Noncanonical move");
+    if(historicalIdentity && !compact && canonicalAction(next.action)!==canonicalAction(action))
+      throw new Error("Noncanonical legacy move");
     state=next.state;
     history=append(history,next.action);
-    if(++count%pageSize===0)yield;
+    if(++count%restoreBatchSize===0)yield;
   }
   if (state.contest?.checkingLegacyCourt) delete state.contest.checkingLegacyCourt;
   return replay(state,history);
@@ -156,7 +174,7 @@ export function restore(scenario: Scenario, text: string): Match {
   return next.value;
 }
 
-/** Long saves must let the UI and host watchdog run between command pages.
+/** Let the UI and host watchdog run between complete batches of commands.
  * Parsing, canonical commands, rules and the final state match restore(). */
 export async function restoreAsync(scenario: Scenario, text: string): Promise<Match> {
   const chunks=restoreChunks(scenario,text);

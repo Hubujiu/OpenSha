@@ -5,8 +5,8 @@ import {createHash} from "node:crypto";
 import {chooseBotAction,newMatch,perspective,submit,trySubmit,restore,encode,checkState} from "../engine/index.ts";
 import {command,project} from "../engine/kernel.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
-import {caoXiuHero,qianjuSkill,qingxiSkill} from "../engine/abilities/h4b-cao-xiu-binding.ts";
-import {weaponBill,lostB} from "../engine/abilities/msgs-3170.ts";
+import {caoXiuHero,qianjuSkill,qingxiSkill} from "../tests/h4b-cao-xiu-reference.ts";
+import {quoteHit,distanceCredit} from "../engine/atomic/intercepts.ts";
 import {heroVoiceQueue,publicVoiceEvents} from "../ui/hero-voice.ts";
 import {skillTitle} from "../ui/labels.ts";
 const dir=".nsh/verify/h4b-cao-xiu",version=caoXiuHero.versionKey,mode=pilotIdentity(5,version);
@@ -33,6 +33,7 @@ function verify(path,trace,reject=false){
 }
 for(const decline of [false,true]){
   let m=newMatch(mode,0),trace={initial:project(m.state),moves:[]},seen=new Map(),selected=false,mid=0,offers=0,refusals=0,payments=0,boosts=0;
+  const alternative=new Map();
   const queue=heroVoiceQueue([]);queue.reset(version);
   while(m.state.prompt&&trace.moves.length<5000){
     const prev=m.state,q=prev.prompt,a=decide(prev,decline);
@@ -43,6 +44,10 @@ for(const decline of [false,true]){
       const other=perspective(prev,(q.actor+1)%prev.players.length);
       assert.equal(other.prompt.title,"选择中");assert.equal(other.prompt.options.length,0);assert.equal(other.actions.length,0);
       if(isQingxi){
+        const first=q.options[0].steps[0];
+        assert.equal(first.kind,"hitReply");assert.equal(first.id,600003);
+        if(q.options.length>1&&!alternative.has(first.stage))
+          alternative.set(first.stage,{index:trace.moves.length,choice:(a.index+1)%q.options.length});
         const restored=restore(mode,encode(m));assert.deepEqual(restored.state,m.state);mid++;
         const bad=trySubmit(m,{...a,index:9999});assert.equal(bad.accepted,false);assert.equal(encode(bad.match),encode(m));
       }
@@ -73,8 +78,8 @@ for(const decline of [false,true]){
       }else{
         assert.equal(e.address.skillId,qingxiSkill.id);
         assert.ok(isQingxi);assert.ok(!decline);
-        const step=q.options[a.index].steps[0];assert.equal(step.kind,"caoXiu");assert.equal(step.stage,"bill");
-        const b=weaponBill(prev,step.hit);assert.ok(b);
+        const step=q.options[a.index].steps[0];assert.equal(step.kind,"hitReply");assert.equal(step.id,600003);assert.equal(step.stage,"bill");
+        const b=quoteHit(prev,step.hit);assert.ok(b);
         if(e.address.branchId==="discard"){
           assert.equal(step.cards.length,b.count);
           assert.ok(step.cards.every(card=>events.some(x=>x.type==="discard"&&x.actor===q.actor&&x.card===card)));
@@ -92,6 +97,16 @@ for(const decline of [false,true]){
   const path=dir+"/"+(decline?"decline":"accept"),bad=structuredClone(trace);
   const pick=bad.moves.find(x=>x.action.kind===0&&x.action.stamp>6);assert.ok(pick);pick.action.choice=9999;
   verify(path+"-negative.ndjson",bad,true);verify(path+".ndjson",trace);
+  // The edited index still names an offered action. The intact payment,
+  // continuation and health ledger must disprove this different history.
+  assert.deepEqual([...alternative.keys()],decline?["start"]:["start","collect","bill"]);
+  for(const [stage,{index,choice}] of alternative){
+    const wrong=structuredClone(trace);
+    assert.notEqual(wrong.moves[index].action.choice,choice);
+    assert.ok(choice>=0&&choice<wrong.moves[index-1].next.count);
+    wrong.moves[index].action.choice=choice;
+    verify(path+"-"+stage+"-offset.ndjson",wrong,true);
+  }
   const report={version,revision:caoXiuHero.revision,seed:0,decline,steps:trace.moves.length,result:m.state.result,branches:Object.fromEntries(seen),midRestores:mid,offers,refusals,payments,boosts,saveSHA:hash(save),traceSHA:hash(JSON.stringify(trace)+"\n")};
   writeFileSync(path+".json",JSON.stringify(report,null,2)+"\n");console.log(JSON.stringify(report));
 }

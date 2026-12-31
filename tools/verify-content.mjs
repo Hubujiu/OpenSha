@@ -6,7 +6,12 @@ import { resolve } from "node:path";
 import { command, project, authorize, certify } from "../engine/kernel.ts";
 import { act, createGame, legalActions, readPack, chooseBotAction, perspective, checkState } from "../engine/index.ts";
 import { definePack,actOn,askOwner,sequence } from "../engine/ruleset/pack.ts";
+import { popEffect } from "../engine/atomic/stack.ts";
+import { dispatch,runFrame } from "../engine/triggers.ts";
 import { identity } from "../standard/identity.ts";
+import { markOnce,mission,missionTable } from "./mission-scenario.mjs";
+import { answerControls,answerFixture,malformedAnswers } from "./mission-answers.mjs";
+import { legacyTranscript } from "./legacy-replay.mjs";
 
 export function verifyContent(root,runner,work) {
   const sample = file=>resolve(root,"content",file);
@@ -14,11 +19,11 @@ export function verifyContent(root,runner,work) {
   const source = file=>readFileSync(file,"utf8");
   const save = (file,x)=>{writeFileSync(file,JSON.stringify(x)+"\n");return file};
   const lean = (verb,file)=>execFileSync(runner,[verb,file],{encoding:"utf8",windowsHide:true});
-  const rejected = (verb,x,reason)=>{
+  const rejected = (verb,x,reason,error=/OpenSha:/)=>{
     const file=save(path("rejected-rule.json"),x);
     const got=spawnSync(runner,[verb,file],{encoding:"utf8",windowsHide:true});
     assert.equal(got.status,1,reason);
-    assert.match(got.stderr,/OpenSha:/,reason);
+    assert.match(got.stderr,error,reason);
   };
   const data=source(sample("muster.rules.json"));
   const pack=readPack(data);
@@ -41,6 +46,9 @@ export function verifyContent(root,runner,work) {
   assert.deepEqual(execute({...example,pack:{...pack,rules:[...pack.rules].reverse(),labels:[]}}),yes);
 
   verifyPostEffect(lean,save,path,rejected);
+  verifyMissionMarks(lean,save,path,rejected);
+  verifyDraftMarks(lean,save,path,rejected);
+  verifyRuleAnswers(lean,save,path,rejected);
   // A real identity game, including the interrupted prefix and the answer.
   const mode={...identity(5),rulePack:data};
   let game=createGame(mode,1);
@@ -104,6 +112,82 @@ export function verifyContent(root,runner,work) {
   query.query.result++;
   rejected("audit-pack",table,"changed modifier result");
   console.log("Verified content, native execution, suspended choice, full identity replay and custom table journal.");
+}
+
+function verifyRuleAnswers(lean,save,path,rejected){
+  const {trace}=answerFixture(),paused=trace.moves.at(-2).next;
+  lean("prefix",save(path("rule-prompt.ndjson"),{...trace,moves:trace.moves.slice(0,-1)}));
+  lean("prefix",save(path("rule-answers.ndjson"),trace));
+  const old=structuredClone(trace);
+  for(const m of old.moves)delete m.next.ruleAnswer;
+  lean("prefix",save(path("rule-answers-old.ndjson"),old));
+  lean("prefix",save(path("rule-answers-archive.ndjson"),legacyTranscript(trace)));
+  const missing=malformedAnswers(paused);
+  const complete=[paused,old.moves.at(-2).next,trace.initial];
+  const wire=lean("frame-fields",save(path("answer-fields.json"),{complete,missing}));
+  assert.equal(wire.trim(),"checked 3 frames and rejected "+missing.length+" missing fields");
+  for(const {row,label} of answerControls(trace)){
+    rejected("prefix",row,label,/extension journal does not match/);
+    if(label==="both legitimate answers in one submission"){
+      for(const m of row.moves)delete m.next.ruleAnswer;
+      rejected("prefix",row,"merged legacy replies",/extension journal does not match/);
+    }
+  }
+}
+
+function verifyDraftMarks(lean,save,path,rejected){
+  const id=502,rulePack=definePack([{id,title:"记录",point:"prepare",bindTo:"actor",
+    markScope:"match",body:actOn({mark:{n:id}})}]);
+  let g=createGame({...identity(5),rulePack},0);
+  const trace={initial:project(g),moves:[]};
+  while(g.prompt.kind==="draft"){
+    const a=legalActions(g)[0];
+    g=act(g,a);
+    trace.moves.push({action:command(a),next:project(g)});
+    if(trace.moves.length!==1)continue;
+
+    // Generate a balanced call with the real dispatcher. Its operations are
+    // valid in isolation, but there is no preparation phase during the draft.
+    const early=structuredClone(g);
+    dispatch(early,{point:"prepare",actor:early.first});
+    while(early.stack.length)runFrame(early,popEffect(early).frame);
+    const next=project(early),action=command(a);
+    assert.deepEqual(next.ruleMarks,[{owner:g.first,id}]);
+    lean("audit-pack",save(path("early-prepare.journal.json"),{
+      pack:early.rules,seats:g.players.length,cards:g.scenario.cards.length,journal:next.journal,
+    }));
+    assert.throws(()=>certify(trace.initial,next,action),/draft/);
+    rejected("prefix",{initial:trace.initial,moves:[{action,next}]},
+      "a balanced call cannot run before drafting ends",/rejected after revision 0/);
+  }
+  assert.ok(g.ruleMarks.some(m=>m.owner===g.first&&m.id===id));
+  lean("prefix",save(path("draft-mark.ndjson"),trace));
+}
+
+function verifyMissionMarks(lean,save,path,rejected){
+  let g=createGame(missionTable(mission,[markOnce(40)]),123);
+  const opening=[...g.journal],journal=[...opening];
+  const send=a=>{
+    g=act(g,a);
+    checkState(g);
+    journal.push(...g.journal);
+  };
+  for(let turn=1;turn<=2;turn++)send(legalActions(g).find(a=>a.type==="end"));
+  assert.equal(g.prompt.kind,"pick");
+  send(legalActions(g)[0]);
+  assert.equal(g.prompt.kind,"play");
+  assert.deepEqual(g.ruleMarks.map(k=>[k.owner,k.id]),[[0,40],[0,33],[0,32],[1,31],[0,31]]);
+  const bundle={pack:g.rules,seats:g.players.length,cards:g.scenario.cards.length,journal};
+  lean("check-pack",save(path("mission.rules.json"),bundle.pack));
+  lean("audit-pack",save(path("mission.journal.json"),bundle));
+
+  // Each splice keeps whole, balanced calls and genuine public views. Only
+  // the persistent marks across the cut reveal the missing or repeated turn.
+  const invalid=/OpenSha: invalid rule journal/;
+  rejected("audit-pack",{...bundle,journal:journal.slice(opening.length)},
+    "persistent mark without its first write",invalid);
+  rejected("audit-pack",{...bundle,journal:[...journal,...opening]},
+    "replaying the opening silently clears both owners' progress",invalid);
 }
 
 function verifyPostEffect(lean,save,path,rejected){

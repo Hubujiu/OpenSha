@@ -1,10 +1,12 @@
+import { displaySkills } from "./skill-order.ts";
 import { Scroll, Text, View } from "nsh";
 import { isBlack, pip } from "../engine/cards.ts";
+import { publicSkills } from "../engine/abilities/loadout.ts";
 import type { Action } from "../engine/model.ts";
 import { phases, phaseName } from "../engine/model.ts";
 import type { Perspective, VisiblePlayer } from "../engine/view.ts";
 import { def } from "../engine/zones.ts";
-import { describe, instruction, message, objective, skills, skillTitle, who } from "./labels.ts";
+import { describe, instruction, message, objective, skills, skillCaption, skillTitle, who } from "./labels.ts";
 import { brush, button, face, gold, hp, ivory, line, panel, portrait, soft } from "./pieces.tsx";
 import { flourish } from "./fx.tsx";
 import { cardCue, heroCue, shownPlay } from "./feedback.ts";
@@ -247,7 +249,7 @@ export function board(v: Perspective, width: number, height: number, s: Selectio
     const inspect = typeof sheet === "number" ? v.players[sheet] : null;
     const heading = sheet === "menu" ? (ctl.practice?"双人残局":c?forms[c.key][0]:"本地身份局") : sheet === "log" ? "对局记录" : sheet === "pile" ? "弃牌堆" : sheet === "variant" ? "选择用法"
       : sheet==="map" ? "战场阵图" : inspect ? (inspect.general?.name??"暗将") + " · " + (c?crest(v,inspect):inspect.role ?? "身份未知")
-      : pick ? q.title : v.result==="draw"?"平局":(v.winners.includes(0) ? "胜利" : "败北") + "  ·  " + outcome(v);
+      : pick ? qLabel : v.result==="draw"?"平局":(v.winners.includes(0) ? "胜利" : "败北") + "  ·  " + outcome(v);
     const log = sheet === "log";
     return <View class="absolute inset-0 items-center justify-center" style={{ backgroundColor: "#050808ba", zIndex: 1010 }}>
       <View style={{ ...panel, padding: compact ? 14 : 24, gap: 12, width: Math.min(width - 24, 520),
@@ -306,7 +308,7 @@ export function board(v: Perspective, width: number, height: number, s: Selectio
               {inspect.partner && <Text style={{color:gold,fontSize:15}}>{"副将 · "+inspect.partner.name}</Text>}
               {c && <Text style={{color:gold,fontSize:14}}>{[counter(v,inspect),c.intel[inspect.seat]].filter(Boolean).join("  ·  ")}</Text>}
               <Text style={{ color: ivory, fontSize: 15 }}>{"体力 " + inspect.hp + "/" + inspect.maxHp + "   手牌 " + inspect.handSize + "   距离 " + inspect.distance + "   范围 " + inspect.range}</Text>
-              {inspect.general?.skills.map(k => <Text style={{ color: soft, fontSize: 15 }}>{skillTitle(k) + " · " + (skills[k]??"")}</Text>)}
+              {displaySkills(inspect.general, publicSkills(inspect)).map(k => <Text style={{ color: soft, fontSize: 15 }}>{skillTitle(k) + " · " + (skills[k]??"")}</Text>)}
               {Object.values(inspect.equipment).map(id => <View class="flex-row items-center" style={{gap:10}}>
                 {face(v.scenario.cards[id],49,70,false,true)}
                 <Text style={{ color: gold, fontSize: 15,flex:1 }}>{name(id) + " · " + describe(v.scenario.cards[id])}</Text>
@@ -317,7 +319,8 @@ export function board(v: Perspective, width: number, height: number, s: Selectio
             : pick && q.options.some(o=>o.cell!==undefined) ? battlefield(v,Math.min(width-72,462),height-138,ctl.send)
             : pick ? q.options.map((o,i) => {
               const rank = o.card == null ? "" : pip(v.scenario.cards[o.card]);
-              const label = !rank || o.label.startsWith(rank) ? o.label : rank + "  " + o.label;
+              const text = skillCaption(o.label);
+              const label = !rank || text.startsWith(rank) ? text : rank + "  " + text;
               if(o.card!=null) return <View role="button" testID={"choice-"+i} accessibilityLabel={label}
                 onPress={()=>ctl.send(v.actions[i])} class="flex-row items-center active:opacity-80"
                 style={{gap:10,padding:5,borderRadius:5,borderWidth:1,borderColor:line,backgroundColor:"#35251d"}}>

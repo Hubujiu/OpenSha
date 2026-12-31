@@ -1,7 +1,7 @@
 import { expect,test } from "nsh/test";
 import { bench,fixture } from "./lab.ts";
-import { benxi,extend,finish,gap } from "../engine/abilities/h2/benxi.ts";
-import type { Window } from "../engine/abilities/h2/benxi.ts";
+import {payRadius as benxi,captureUse as extend,settleUse as finish,paidDistance as gap} from "../engine/atomic/staged.ts";
+import type { PhaseWindow as Window } from "../engine/atomic/staged.ts";
 import type { Game,Use } from "../engine/model.ts";
 import { checkState } from "../engine/invariants.ts";
 import { perspective } from "../engine/view.ts";
@@ -41,8 +41,9 @@ test("msgs-12409-classic wrong print, stale, cancelled and private payment",()=>
   expect(perspective(g,1)).toEqual(before);
 });
 
-import { zhongyong,permitsUse,nextSlash,slashLimitBonus } from "../engine/abilities/h2/zhongyong.ts";
-import { wurong,shizhi,skipDraw } from "../engine/abilities/h2/wurong.ts";
+import { zhongyong,permitsUse,nextSlash,slashLimitBonus } from "./h2-receipt-reference.ts";
+import {settleCell} from "../engine/atomic/decisions.ts";
+import {faceAt,faceFor,consumeDraw} from "../engine/skill-dsl/decision-book.ts";
 import { processCard } from "../engine/movement.ts";
 import { detach } from "../engine/zones.ts";
 import { choose } from "./position.ts";
@@ -94,13 +95,14 @@ test("msgs-2973-classic sk-4835 cancel closes only this receipt",()=>{
 });
 test("msgs-13237-classic sk-13244 sealed decisions, stale, both resistance results",()=>{
   for(const order of ["镇压","安抚"] as const){
+    const orderIndex=order==="镇压"?0:1;
     const g=setup(),w=windowFor(g,13237),before=perspective(g,1);
-    expect(wurong(g,w,[],g.revision,1,order,null)).toBe(undefined);
-    expect(wurong(g,w,[],-1,1,order,"反抗")).toBe(undefined);
-    expect(wurong(g,w,[],g.revision,0,order,"反抗")).toBe(undefined);
+    expect(settleCell(g,w,[],g.revision,1,orderIndex,null)).toBe(undefined);
+    expect(settleCell(g,w,[],-1,1,orderIndex,0)).toBe(undefined);
+    expect(settleCell(g,w,[],g.revision,0,orderIndex,0)).toBe(undefined);
     expect(perspective(g,1)).toEqual(before);
-    const result=wurong(g,w,[],g.revision,1,order,"反抗")!;
-    expect(wurong(g,JSON.parse(JSON.stringify(w)),[],g.revision,1,order,"反抗")).toBe(undefined);
+    const result=settleCell(g,w,[],g.revision,1,orderIndex,0)!;
+    expect(settleCell(g,JSON.parse(JSON.stringify(w)),[],g.revision,1,orderIndex,0)).toBe(undefined);
     const q=fixture(g,...result.after);
     const damaged=order==="镇压"?1:0;
     expect(q.players[damaged].hp).toBe(g.players[damaged].hp-1);
@@ -109,27 +111,28 @@ test("msgs-13237-classic sk-13244 sealed decisions, stale, both resistance resul
 });
 test("msgs-13237-classic sk-13244 exchange, tribute and next draw only",()=>{
   for(const order of ["镇压","安抚"] as const){
+    const orderIndex=order==="镇压"?0:1;
     const g=setup(),w=windowFor(g,13237);
-    expect(wurong(g,w,[],g.revision,1,"镇压","归顺",g.players[1].hand[0])).toBe(undefined);
-    const result=wurong(g,w,[],g.revision,1,order,"归顺","hand")!;
+    expect(settleCell(g,w,[],g.revision,1,0,1,g.players[1].hand[0]+1)).toBe(undefined);
+    const result=settleCell(g,w,[],g.revision,1,orderIndex,1,orderIndex===0?0:undefined)!;
     const q=choose(choose(fixture(g,...result.after)));
     expect(q.players[0].hand).toHaveLength(order==="镇压"?2:5);
     checkState(q);
   }
   const g=setup(),skips:number[]=[];
-  expect(wurong(g,windowFor(g,13237),skips,g.revision,2,"安抚","归顺")?.branch).toBe("skip");
-  expect(skipDraw(skips,1)).toBe(false);
-  expect(skipDraw(skips,2)).toBe(true);
-  expect(skipDraw(skips,2)).toBe(false);
+  expect(settleCell(g,windowFor(g,13237),skips,g.revision,2,1,1)?.branch).toBe("skip");
+  expect(consumeDraw(skips,1)).toBe(false);
+  expect(consumeDraw(skips,2)).toBe(true);
+  expect(consumeDraw(skips,2)).toBe(false);
 });
 test("msgs-13237-classic sk-13241 mandatory face at exactly one HP",()=>{
   const g=setup(),p=g.players[0],key="msgs-13237-classic";
   p.hp=1;
-  expect(shizhi(key,p,"闪")).toBe("杀");
-  expect(shizhi("msgs-3369-classic",p,"闪")).toBe("闪");
-  expect(shizhi(key,p,"桃")).toBe("桃");
+  expect(faceAt(faceFor(key),p.hp,"闪")).toBe("杀");
+  expect(faceAt(faceFor("msgs-3369-classic"),p.hp,"闪")).toBe("闪");
+  expect(faceAt(faceFor(key),p.hp,"桃")).toBe("桃");
   p.hp=2;
-  expect(shizhi(key,p,"闪")).toBe("闪");
+  expect(faceAt(faceFor(key),p.hp,"闪")).toBe("闪");
 });
 
 test("[sk-12410] 奔袭 · a subordinate victim or implicit table cannot accept a flat extra target",()=>{

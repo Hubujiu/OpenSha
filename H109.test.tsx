@@ -1,12 +1,12 @@
 import {open,expect,test} from "nsh/test";
 import {enableHeroPilot,pilotVersion} from "./content/hero-pilot.ts";
-import {wuBan} from "./engine/abilities/h109-binding.ts";
+import {wuBan} from "./content/wu-skill-library.ts";
 import {encode} from "./engine/match.ts";
-import {load,SAVE_KEY} from "./ui/session.ts";
+import {load,SAVE_KEY} from "./standard/archive-session.ts";
 import {at07,decide07} from "./tests/h207.ts";
 
 if(enableHeroPilot && String(pilotVersion)===wuBan)test("吴班 · draft and load",async()=>{
-  const app=await open("./App.tsx",{width:1280,height:720,clock:{time:1}});
+  const app=await open("./tests/Archive.tsx",{width:1280,height:720,clock:{time:1}});
   await app.press("启动游戏");
   await app.waitFor("id:new");
   await app.press("id:new");
@@ -21,7 +21,7 @@ if(enableHeroPilot && String(pilotVersion)===wuBan)test("吴班 · draft and loa
 test("[sk-13408] 吴班 · restore and commit the first Slash",async()=>{
   const m=at07(wuBan,6),a=decide07(m.state,wuBan);
   if(a.type!=="play" || a.target!==1)throw Error("Missing Slash");
-  const app=await open("./App.tsx",{width:1280,height:720,clock:{time:1},storage:{[SAVE_KEY]:encode(m)}});
+  const app=await open("./tests/Archive.tsx",{width:1280,height:720,clock:{time:1},storage:{[SAVE_KEY]:encode(m)}});
   await app.press("启动游戏");
   await app.waitFor("id:resume");
   await app.press("id:resume");

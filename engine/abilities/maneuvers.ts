@@ -1,3 +1,5 @@
+import {atom} from "../atomic/commands.ts";
+import {prohibits} from "../atomic/queries.ts";
 /** Optional replacements offered before the phase clock advances.
  * Both answers resume exactly one phase. Only the paid branch skips it. */
 import { returnSkill } from "./seizure.ts";
@@ -9,11 +11,10 @@ import { withdrawScars } from "./defiance.ts";
 import type { Seat } from "../cards.ts";
 import type { Effect,Game,Option,Phase,Player } from "../model.ts";
 import { phaseName } from "../model.ts";
-import { delay,gear,move,processCard,stored,table } from "../movement.ts";
+import {moveBoardCard} from "../atomic/board.ts";
 import { canDuel,has,publicName } from "../rules.ts";
 import { allowed,canTake } from "../ruleset/permissions.ts";
-import { def,detach,emit,pick,remove } from "../zones.ts";
-import { dispatch } from "../triggers.ts";
+import { def,emit,pick } from "../zones.ts";
 import { skipForFruit } from "./provisions.ts";
 import { forbidden } from "./filters.ts";
 import { announce,discardOne,job,label,omit,others,owned,show,targetOption } from "./jobs.ts";
@@ -77,7 +78,7 @@ function canMove(g:Game,from:Player,to:Player,id:number){
   const d=from.delays.find(d=>d.card===id);
   if(d){
     const c=def(g,d);
-    return !to.delays.some(o=>def(g,o).name===c.name) && !(has(to,"谦逊") && c.name==="乐不思蜀") &&
+    return !to.delays.some(o=>def(g,o).name===c.name) && !prohibits(to,c.name,"other",to.hand.length) &&
       !forbidden(g,g.players[d.source],to,c,[id]);
   }
   const e=g.scenario.cards[id].effect;
@@ -88,25 +89,7 @@ function canMove(g:Game,from:Player,to:Player,id:number){
  * unequipping still discards its contents via detach. */
 export function relocate(g:Game,from:Player,to:Player,card:number){
   if(!canMove(g,from,to,card))return;
-  const d=from.delays.find(d=>d.card===card);
-  if(d){
-    processCard(g,card,detach(g,from,card));
-    remove(g.resolving,card);
-    move(g,card,table,delay(to.seat));
-    to.delays.push(d);
-    dispatch(g,{point:"置入判定区后",actor:to.seat,target:d.source,card,as:d.as});
-  }else{
-    const e=g.scenario.cards[card].effect;
-    if(e.kind!=="equipment")throw Error("Expected equipment");
-    if(e.slot==="treasure"){
-      for(const id of from.storage)move(g,id,stored(from.seat),stored(to.seat));
-      to.storage=from.storage;
-      from.storage=[];
-    }
-    move(g,card,detach(g,from,card),gear(to.seat));
-    to.equipment[e.slot]=card;
-    dispatch(g,{point:"装备后",actor:to.seat,card});
-  }
+  moveBoardCard(g,from.seat,to.seat,card);
   emit(g,{type:"reveal",actor:to.seat,card});
 }
 
@@ -117,7 +100,7 @@ export function maneuver(g:Game,e:Maneuver){
     case "取牌":{
       const opts:Option[]=[];
       for(const t of others(g,p))if(t.seat!==e.first && t.hand.length && canTake(g,actor,t.seat,true,null)){
-        const steps:Effect[]=[{kind:"take",actor,target:t.seat,card:null,obtain:true}];
+        const steps:Effect[]=[atom.take(actor,t.seat,null,true)];
         if(e.first==null)steps.push({...e,first:t.seat});
         opts.push(targetOption(t,steps,t.team===p.team?-1:1));
       }
@@ -140,7 +123,7 @@ export function maneuver(g:Game,e:Maneuver){
     }
     case "迁移":relocate(g,g.players[e.from],g.players[e.target],e.card);break;
     case "悲歌":{
-      if(!has(p,name) || g.players[e.target].life!=="alive")break;
+      if(!has(p,e.name) || g.players[e.target].life!=="alive")break;
       const opts:Option[]=owned(p).map(card=>({card,label:label(g,card),
         priority:p.team===g.players[e.target].team?1:-1,steps:[show(actor,name),discardOne(actor,card),
           {kind:"judgeStart",judge:{reason:"悲歌",actor:e.target,source:e.source??undefined}}]}));

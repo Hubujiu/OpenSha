@@ -1,3 +1,6 @@
+import { enqueueEffects } from "../atomic/stack.ts";
+import {applyFlag} from "../atomic/apply.ts";
+import {atom} from "../atomic/commands.ts";
 import type { Seat } from "../cards.ts";
 import type { Game,Player,Use } from "../model.ts";
 import { has } from "./loadout.ts";
@@ -66,7 +69,7 @@ export function rage(g:Game,e:Rage) {
   switch(e.name){
     case "无谋":
       charge(g,p,e.mark?1:0,e.card);
-      if(!e.mark)g.stack.push(loseOne(actor));
+      if(!e.mark)enqueueEffects(g,loseOne(actor));
       break;
     case "无前":
       charge(g,p,2,e.target);
@@ -75,15 +78,15 @@ export function rage(g:Game,e:Rage) {
       break;
     case "神愤":{
       charge(g,p,6,actor);
-      g.turn.flags.push(name);
+      applyFlag(g,atom.flag(name));
       announce(g,actor,name);
       // Finish each pass around the table, including nested reactions,
       // before inspecting any cards for the next pass.
       const order=seatOrder(g,actor+1).filter(i=>i!==actor).reverse();
-      g.stack.push(job(actor,"翻面"));
-      for(const i of order)g.stack.push({kind:"rage",name:"弃四张",actor:i});
-      for(const i of order)g.stack.push({kind:"rage",name:"弃装备",actor:i});
-      for(const i of order)g.stack.push(wounds(actor,i));
+      enqueueEffects(g,job(actor,"翻面"));
+      for(const i of order)enqueueEffects(g,{kind:"rage",name:"弃四张",actor:i});
+      for(const i of order)enqueueEffects(g,{kind:"rage",name:"弃装备",actor:i});
+      for(const i of order)enqueueEffects(g,wounds(actor,i));
       break;
     }
     case "弃装备":

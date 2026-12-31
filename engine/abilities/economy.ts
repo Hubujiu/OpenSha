@@ -1,15 +1,18 @@
+import { enqueueEffects } from "../atomic/stack.ts";
+import {applyHeal,claimProcessing,recoverDiscard} from "../atomic/apply.ts";
+import {atom} from "../atomic/commands.ts";
 import { gather } from "./inspection.ts";
 import type { Seat } from "../cards.ts";
 import type { Game,Player,Effect,Option } from "../model.ts";
-import { emit,pick,takeTop,remove } from "../zones.ts";
-import { deck,processCard,discard,receive,table,trash } from "../movement.ts";
+import { pick } from "../zones.ts";
+import {reservePile} from "../atomic/pile.ts";
+import {deliverOwned,finishProcessing} from "../atomic/materials.ts";
 import { has,publicName } from "../rules.ts";
-import { heal } from "../damage.ts";
 import { drawCount } from "../ruleset/core.ts";
 import { isCaptain } from "./filters.ts";
 import { rule } from "../vm.ts";
 import { drawN,flag,job,offer,omit,others,owned,show,targetOption } from "./jobs.ts";
-import { exchange,pay } from "./payment.ts";
+import { pay } from "./payment.ts";
 
 export type Economy={kind:"economy";actor:Seat} & (
   {name:"好施"|"再起"|"放逐"} |
@@ -33,7 +36,7 @@ export function specialDraw(g:Game,p:Player){
   const actor=p.seat;
   if(has(p,"庸肆")){
     const factions=new Set(g.players.filter(t=>t.life!=="dead").map(t=>t.general?.faction));
-    g.stack.push(drawN(actor,factions.size),show(actor,"庸肆"));
+    enqueueEffects(g,drawN(actor,factions.size),show(actor,"庸肆"));
     return true;
   }
   if(has(p,"双雄")){
@@ -76,42 +79,30 @@ function distribute(g:Game,p:Player) {
 function recoverDraw(g:Game,p:Player){
   // First reserve all cards. No rejected heart may be shuffled back
   // into the very reveal that discarded it.
-  const ids:number[]=[];
-  for(let n=p.maxHp-p.hp+1;n>0;n--){
-    const id=takeTop(g);
-    if(id===null)break;
-    processCard(g,id,deck);
-    ids.push(id);
-    emit(g,{type:"reveal",actor:p.seat,card:id});
-  }
+  const ids=reservePile(g,"reveal",p.maxHp-p.hp+1,p.seat);
   let hearts=0;
   for(const id of ids){
-    remove(g.resolving,id);
-    if(g.scenario.cards[id].suit==="♥"){discard(g,id,table);hearts++}
-    else receive(g,p,id,table);
+    if(g.scenario.cards[id].suit==="♥"){finishProcessing(g,"spend",[id]);hearts++}
+    else claimProcessing(g,p.seat,id,"required");
   }
-  if(hearts)heal(g,p,hearts);
+  if(hearts)applyHeal(g,atom.heal(p.seat,hearts));
 }
 
 export function salute(g:Game,actor:Seat) {
   const i=g.scenario.training?.captain;
   if(i==null || i===actor || g.players[actor].general?.faction!=="魏")return;
-  if(has(g.players[i],"颂威") && isCaptain(g,g.players[i]))g.stack.push({kind:"economy",actor,name:"颂威",target:i});
+  if(has(g.players[i],"颂威") && isCaptain(g,g.players[i]))enqueueEffects(g,{kind:"economy",actor,name:"颂威",target:i});
 }
 
 export function inherit(g:Game,victim:Player) {
   const cards=owned(victim);
   if(!cards.length)return;
   for(const p of g.players)if(p!==victim && p.life==="alive" && has(p,"行殇"))
-    g.stack.push({kind:"economy",actor:p.seat,name:"行殇",cards});
+    enqueueEffects(g,{kind:"economy",actor:p.seat,name:"行殇",cards});
 }
 
 export function recoverCards(g:Game,p:Player,cards:readonly number[]) {
-  for(const id of cards){
-    if(!g.discardPile.includes(id))continue;
-    remove(g.discardPile,id);
-    receive(g,p,id,trash);
-  }
+  for(const id of cards)recoverDiscard(g,p.seat,id);
 }
 
 export function economy(g:Game,e:Economy) {
@@ -151,7 +142,7 @@ export function economy(g:Game,e:Economy) {
       }
       if(options.length)pick(g,actor,name,[...options,omit]);break;
     }
-    case "交换":exchange(g,g.players[e.left],g.players[e.right]);break;
+    case "交换":deliverOwned(g,e.left,e.right,"swapHands");break;
     default:e satisfies never;
   }
 }

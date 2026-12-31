@@ -1,8 +1,9 @@
+import { enqueueEffects } from "../atomic/stack.ts";
+import {enterProcessing,finishProcessing} from "../atomic/materials.ts";
 import type { Seat } from "../cards.ts";
 import type { Action,Game,Option,Prompt,Response } from "../model.ts";
 import { declarations,has,publicName,seatOrder } from "../rules.ts";
-import { processCard } from "../movement.ts";
-import { detach,emit,pick,settle } from "../zones.ts";
+import { emit,pick } from "../zones.ts";
 import { answer,ask } from "../responses.ts";
 import { commit } from "../use.ts";
 import { announce,label } from "./jobs.ts";
@@ -87,7 +88,7 @@ export function bluff(g:Game,e:Bluff) {
       const queue=seatOrder(g,g.turn.seat).filter(i=>i!==actor && !has(g.players[i],"缠怨"));
       g.oath={turn:g.turn.number,actor,card,face,state:"pending",queue,judge:null};
       announce(g,actor,"蛊惑");
-      processCard(g,card,detach(g,p,card));
+      enterProcessing(g,actor,"commitHand",card);
       challenge(g,origin,e.choice);
       return;
     }
@@ -108,8 +109,8 @@ export function bluff(g:Game,e:Bluff) {
         announce(g,judge,"缠怨");
         use(g,origin,e.choice);
       }else{
-        settle(g,card);
-        if(origin.kind==="play")g.stack.push({kind:"resume"});
+        finishProcessing(g,"release",[card]);
+        if(origin.kind==="play")enqueueEffects(g,{kind:"resume"});
         else ask(g,origin);
       }
       return;

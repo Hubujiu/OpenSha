@@ -1,10 +1,11 @@
 import {test,expect} from "nsh/test";
 import {bench} from "./lab.ts";
 import {emit} from "../engine/zones.ts";
-import {atlasUse,grant,peiXiu,scale} from "../engine/abilities/msgs-4367.ts";
+import {bindRank,atlasUse,grant,peiXiu,scale} from "./set-trials.ts";
 
 test("[msgs-4367-classic-sk-4369] 行图 only consecutive uses, divisor and multiple can coincide",()=>{
   const g=bench(["张飞","赵云"],[["杀"]]);
+  bindRank(g);
   const s={actor:0,versionKey:peiXiu.versionKey};
   const play=(n?:number)=>{
     emit(g,{type:"play",actor:0,card:g.players[0].hand[0],target:1});
@@ -22,6 +23,7 @@ test("[msgs-4367-classic-sk-4369] 行图 only consecutive uses, divisor and mult
 
 test("[msgs-4367-classic-sk-4368] 爵制 real price, remainder zero, stale, private seeded replay",()=>{
   const g=bench(["张飞","赵云"]);
+  bindRank(g);
   const s={actor:0,versionKey:peiXiu.versionKey};
   const cards=[6,7].map(n=>g.drawPile.splice(g.drawPile.findIndex(i=>g.scenario.cards[i].rank===n),1)[0]);
   g.players[0].hand=cards.slice();

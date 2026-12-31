@@ -1,3 +1,11 @@
+import {skillKey} from "../engine/abilities/skill-bundles.ts";
+export const ma="msgs-3521-classic",huang="msgs-3525-classic";
+function entry(versionKey:string,name:string,skills:[string,string][]){
+  return {versionKey,name,version:"经典",skills:skills.map(([id,title])=>({id,title,key:skillKey(versionKey,id)}))};
+}
+export const riders=[entry(ma,"谋马超",[["sk-3522","马术"],["sk-3523","铁骑"]]),
+  entry(huang,"谋黄忠",[["sk-3527","烈弓"]])];
+
 import {chooseBotAction,newMatch,perspective,submit} from "../engine/index.ts";
 import type {Game} from "../engine/model.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";

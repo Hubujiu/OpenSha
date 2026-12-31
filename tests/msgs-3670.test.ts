@@ -3,8 +3,11 @@ import {identity} from "../standard/identity.ts";
 import {test,expect} from "nsh/test";
 import {bench} from "./lab.ts";
 import {equip} from "./position.ts";
-import {arm,boosted,compare,declare,lost,mayTarget,muster,ownerPhase,reward,yangHu} from "../engine/abilities/msgs-3670.ts";
-import type {Command} from "../engine/abilities/msgs-3670.ts";
+import {installNext as arm,resolveDuel as compare,revealOwned as declare,depart as lost,mayTarget,
+  reserveSlots as muster,bookmarkPhase as ownerPhase,awardRank as reward} from "../engine/atomic/staged.ts";
+import {deferredFor,adjusted} from "../engine/skill-dsl/staged-book.ts";
+const yangHu=deferredFor("msgs-3670-classic")!;
+import type {Bookmark as Command} from "../engine/atomic/staged.ts";
 
 function opening(left:number,right:number){
   const g=bench(["张飞","赵云"]);
@@ -42,7 +45,7 @@ test("[msgs-3670-classic-sk-3674] 明伐 expiry, decline, departure and private 
   expect(c.s.shown).toBe(undefined);
 });
 test("[msgs-3670-classic-sk-3674] 明伐 boost, win, replay, tie and cleanup",()=>{
-  expect(boosted(12)).toBe(13);
+  expect(adjusted(yangHu,12)).toBe(13);
   const a=opening(7,8);
   const b=JSON.parse(JSON.stringify(a));
   for(const {g,s,other} of [a,b]){

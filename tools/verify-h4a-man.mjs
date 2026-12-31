@@ -1,3 +1,5 @@
+import {legacyTranscript} from "./legacy-replay.mjs";
+import {checkOfferChoices,checkOfferBallots} from "./choice-controls.mjs";
 import assert from "node:assert/strict";
 import {spawnSync} from "node:child_process";
 import {mkdirSync,writeFileSync} from "node:fs";
@@ -5,7 +7,7 @@ import {createHash} from "node:crypto";
 import {chooseBotAction,newMatch,perspective,submit,trySubmit,restore,encode,checkState} from "../engine/index.ts";
 import {command,project,certify} from "../engine/kernel.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
-import {fourthA} from "../engine/abilities/h4a-binding.ts";
+import {fourthA} from "./fixtures/h4a-reference.mjs";
 import {heroVoiceQueue,publicVoiceEvents} from "../ui/hero-voice.ts";
 import {skillTitle} from "../ui/labels.ts";
 const dir=".nsh/verify/h4a-man",version="msgs-3300-classic",profile=fourthA.find(h=>h.versionKey===version),mode=pilotIdentity(5,version);
@@ -24,13 +26,15 @@ function decide(g,variant){
   }
   return v.actions.find(a=>a.type==="activate"&&a.name.startsWith(version+"/"))??chooseBotAction(v);
 }
-function verify(path,trace,reject=false){
+function verify(path,trace,reject=false,revision){
   writeFileSync(path,JSON.stringify(trace)+"\n");
   const r=spawnSync(runner,["verify",path],{encoding:"utf8"});
   if(r.error)throw r.error;
   assert.equal(r.status,reject?1:0,r.stderr);
+  if(revision!==undefined)assert(r.stderr.includes("rejected after revision "+revision+","),r.stderr);
   console.log((r.stderr+r.stdout).trim());
 }
+const runs=[];
 let mutationTests=0;
 for(const [seed,variant] of [[1,1],[2,0]]){
   let m=newMatch(mode,seed),trace={initial:project(m.state),moves:[]},mid=0,selected=false,origins=0;
@@ -61,7 +65,7 @@ for(const [seed,variant] of [[1,1],[2,0]]){
       seen.set(key,(seen.get(key)??0)+1);origins++;
       assert.deepEqual(restore(mode,encode(m)).state,m.state);mid++;
       if(key==="sk-3301/flip"){
-        assert.equal(before.pilot.tag,"manJunReply");assert.equal(before.actor===before.owner,false);
+        assert.equal(before.pilot.tag,"familyReply");assert.equal(before.actor===before.owner,false);
         const target=next.people[before.actor];assert.deepEqual(target.edits.filter(e=>e.kind===7),[{kind:7,value:before.owner}]);
         assert.equal(next.people.flatMap(p=>p.edits).filter(e=>e.kind===7).length,1);
         if(mutationTests===0){
@@ -85,7 +89,17 @@ for(const [seed,variant] of [[1,1],[2,0]]){
   const data=encode(m);assert.equal(encode(restore(mode,data)),data);
   const path=dir+"/seed-"+seed+"-"+variant;
   verify(path+".ndjson",trace);
+  runs.push(trace);
+  if(seed===1){
+    const old=legacyTranscript(trace);
+    assert.equal(old.moves[7].next.pilot.tag,"manJunReply");
+    verify(path+".legacy.ndjson",old);
+    old.moves[7].next.pilot.tag="";
+    verify(path+".legacy-no-reply.ndjson",old,true,7);
+  }
+  if(seed===2&&variant===0)checkOfferChoices(trace,"family",[[6,"price"],[7,"price"],[8,"reply"],[23,"show"],[68,"reply"]]);
   const evidence={version,revision:profile.revision,seed,variant,steps:trace.moves.length,result:m.state.result,origins,midRestores:mid,saveSHA:hash(data),traceSHA:hash(JSON.stringify(trace)+"\n")};
   console.log(JSON.stringify(evidence));writeFileSync(path+".json",JSON.stringify(evidence,null,2)+"\n");
 }
 assert.deepEqual([...seen.keys()].sort(),expected.slice().sort());assert.equal(mutationTests,5);console.log(JSON.stringify({branches:Object.fromEntries(seen),hostMutationRejects:mutationTests}));
+checkOfferBallots(runs,dir,["price","show","reply"]);

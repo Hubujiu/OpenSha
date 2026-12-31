@@ -8,7 +8,7 @@ import {encode,newMatch,restore,submit,legalActions,checkState} from "../engine/
 import {command,project} from "../engine/kernel.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
 import {pilotDecision} from "../tests/hero-pilot.ts";
-import {fleetSkills,wangJun} from "../engine/abilities/fleet-binding.ts";
+import {fleetSkills,wangJun} from "../tests/set-trials.ts";
 
 process.chdir(fileURLToPath(new URL("../",import.meta.url)));
 const mode=pilotIdentity();
@@ -66,7 +66,7 @@ assert.equal(pick.choice,0);
 pick.choice=1; // A different linked target, leaving the original release in the ledger.
 const wrongTarget=verify();
 assert.equal(wrongTarget.status,1);
-assert.match(wrongTarget.stderr,/invalid fleet selection or settlement/);
+assert.match(wrongTarget.stderr,/invalid ordered selection, rank history or repayment/);
 console.log("Rejected substituted target:",wrongTarget.stderr.trim());
 pick.choice=0;
 const valid=verify();

@@ -1,9 +1,10 @@
+import {yieldBetweenActions} from "./yield.ts";
 import {test,expect} from "nsh/test";
-import {encode,legalActions,perspective,submit,trySubmit} from "../engine/index.ts";
+import {encode,legalActions,newMatch,perspective,submit,trySubmit} from "../engine/index.ts";
 import {authorize,command,project} from "../engine/kernel.ts";
-import {rongAt,rongDecision} from "./rong-pilot.ts";
-import {rongKey} from "../engine/abilities/rong-binding.ts";
-import {load} from "../ui/session.ts";
+import {rongKey,rongAt,rongDecision,rongMode} from "./rong-pilot.ts";
+import {replayUntil} from "./replay-until.ts";
+import {load,loadAsync} from "../standard/archive-session.ts";
 import {publicVoiceEvents} from "../ui/hero-voice.ts";
 
 test("[sk-13244] 怃戎 · sealed orders, wrong seat, cancellation and replay through both ballots",()=>{
@@ -32,7 +33,7 @@ test("[sk-13244] 怃戎 · sealed orders, wrong seat, cancellation and replay th
   expect(hurt.events.some(e=>e.type==="damage" && e.actor===0 && e.source===null)).toBe(true);
 });
 
-test("[sk-13244] 怃戎 · blind exchange, tribute, and one skipped draw survive save",()=>{
+test("[sk-13244] 怃戎 · blind exchange, tribute, and one skipped draw survive save",async()=>{
   const m=rongAt(1,9,2);
   expect(perspective(m.state,0).prompt).toMatchObject({options:[{label:"手牌"}]});
   const back=load(encode(m)),taken=submit(back,rongDecision(back.state,2));
@@ -43,16 +44,17 @@ test("[sk-13244] 怃戎 · blind exchange, tribute, and one skipped draw survive
   const tribute=rongAt(1,11,3).state;
   expect(tribute.players[1].hand.length).toBe(2);
   expect(tribute.players[0].hand.length).toBe(8);
-  let saved=load(encode(rongAt(0,43,3)));
-  expect(saved.state.rongSkips).toEqual([0]);
+  await yieldBetweenActions();
+  let saved=await loadAsync(encode(rongAt(0,43,3)));
+  expect(saved.state.drawClaims).toEqual([0]);
   while(saved.state.revision<48)saved=submit(saved,rongDecision(saved.state,3));
-  expect(saved.state.rongSkips).toEqual([]);
+  expect(saved.state.drawClaims).toEqual([]);
   expect(saved.state.events.some(e=>e.type==="skip" && e.actor===0 && e.phase==="draw")).toBe(true);
 });
 
-test("[sk-13241] 矢志 · forced use and duel response preserve the physical dodge",()=>{
+test("[sk-13241] 矢志 · forced use and duel response preserve the physical dodge",async()=>{
   for(const [seed,n,orders] of [[2,99,1],[40,137,0]]){
-    const m=rongAt(seed,n,orders),g=m.state,a=rongDecision(g,orders);
+    const m=await replayUntil(newMatch(rongMode,seed),n,g=>rongDecision(g,orders)),g=m.state,a=rongDecision(g,orders);
     if(a.type!=="play" && a.type!=="respond")throw Error("Missing Shizhi action");
     expect(g.players[a.actor].hp).toBe(1);
     expect(g.scenario.cards[a.card].name).toBe("闪");

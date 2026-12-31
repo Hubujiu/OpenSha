@@ -1,3 +1,4 @@
+import {yieldBetweenActions} from "./yield.ts";
 import { expect,test } from "nsh/test";
 import { actors,laboratory,standardActors } from "../standard/lab.ts";
 import { generals } from "../standard/identity.ts";
@@ -20,13 +21,14 @@ test("training keeps extra fixtures out of the character selector",()=>{
 });
 
 for(const [idx,h] of actors.slice(25).entries()){
-  test(h.name+" has a reproducible trial and a bound captain slot",()=>{
+  test(h.name+" has a reproducible trial and a bound captain slot",async()=>{
     const s=laboratory([h.name,"郭嘉","关羽","吕布"],{captain:0});
     let m=newMatch(s,idx);
     while(m.state.prompt && m.state.revision<60) {
       checkState(m.state);
       m=automatic(m);
     }
+    await yieldBetweenActions();
     expect(restore(s,encode(m))).toEqual(m);
     expect(()=>restore(laboratory([h.name,"郭嘉","关羽","吕布"]),encode(m))).toThrow();
   });

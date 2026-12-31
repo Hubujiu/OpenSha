@@ -1,6 +1,6 @@
 import {newMatch,submit,perspective,chooseBotAction} from "../engine/index.ts";
 import type {Game} from "../engine/model.ts";
-import {rongKey,zhangNi} from "../engine/abilities/rong-binding.ts";
+export const zhangNi="msgs-13237-classic",rongKey="msgs-13237-classic/sk-13244";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
 export const rongMode=pilotIdentity(5,zhangNi);
 export function rongDecision(g:Game,orders=0){

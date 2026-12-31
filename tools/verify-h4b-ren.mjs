@@ -6,7 +6,7 @@ import {newMatch,submit,restore,encode,trySubmit,checkState,perspective} from ".
 import {command,project} from "../engine/kernel.ts";
 import {renDecision} from "../tests/h4b-ren-policy.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
-import {renHero,renSkill} from "../engine/abilities/h4b-ren.ts";
+import {renHero,renSkill} from "../tests/h4b-ren-profile.ts";
 import {publicVoiceEvents,heroVoiceQueue} from "../ui/hero-voice.ts";
 const dir=".nsh/verify/h4b-ren";
 mkdirSync(dir,{recursive:true});

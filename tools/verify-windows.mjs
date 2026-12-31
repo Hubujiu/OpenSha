@@ -1,10 +1,13 @@
+import {checkOfferBallots} from "./choice-controls.mjs";
+import {offerMatches} from "../engine/atomic/offer-check.ts";
+import {legacyTranscript} from "./legacy-replay.mjs";
 import {trackPilot,reportPilot} from "./hero-evidence.mjs";
 import {spawnSync} from "node:child_process";
-import {writeFileSync} from "node:fs";
+import {mkdirSync,writeFileSync} from "node:fs";
 import {fileURLToPath} from "node:url";
 import assert from "node:assert/strict";
 import {newMatch,encode,submit,restore,checkState} from "../engine/index.ts";
-import {command,project} from "../engine/kernel.ts";
+import {command,project,certify} from "../engine/kernel.ts";
 import {windowDecision,commandMode,loyaltyMode,raidMode} from "../tests/window-pilot.ts";
 
 import {pangMode,pangDecision} from "../tests/pang-pilot.ts";
@@ -35,24 +38,69 @@ function match(mode,seed,policy){
   assert.deepEqual(restore(mode,encode(m)).state,m.state);
   return trace;
 }
-function run(traces,negative=false){
+// The positive transcript authenticates each common prefix once. Change
+// the ballot alone and require the responsible transition to reject it.
+function alternatives(traces){
+  let count=0;
+  for(const trace of traces){
+    let s=trace.initial;
+    for(const {next,action} of trace.moves){
+      const stage=s.pilot.tag,reason=stage==="muster"?/equipment grant lifetime/:
+        ["show","duel","answer"].includes(stage)?/deferred comparison and turn restriction/:
+        ["raidPay","raidAim"].includes(stage)?/paid distance, target and damage reward/:undefined;
+      if(reason){
+        assert.equal(action.kind,0);
+        assert(action.choice>=0&&action.choice<s.count);
+        certify(s,next,action);
+        for(let choice=0;choice<s.count;choice++)if(choice!==action.choice){
+          assert.throws(()=>certify(s,next,{...action,choice}),reason,stage+" at "+s.revision+" choice "+choice);
+          count++;
+        }
+      }
+      s=next;
+    }
+  }
+  return count;
+}
+function run(traces,negative=false,audit=0,revision){
   const path=".nsh/verify/windows.trace.ndjson";
   writeFileSync(path,traces.map(t=>JSON.stringify(t)+"\n").join(""));
   const runner="formal/.lake/build/bin/rules"+(process.platform==="win32"?".exe":"");
-  const r=spawnSync(runner,["verify",path],{encoding:"utf8"});
+  const r=spawnSync(runner,[audit?"staged":"verify",path],{encoding:"utf8"});
   if(r.error)throw r.error;
   assert.equal(r.status,negative?1:0,r.stderr);
   if(negative)assert.match(r.stderr,/invalid pilot continuation|rejected after revision|invalid sealed order or reply/);
+  if(revision!==undefined)assert(r.stderr.includes("rejected after revision "+revision+","),r.stderr);
+  if(audit)assert(r.stdout.includes("Lean rejected "+audit+" other staged choices."),r.stdout);
   console.log(negative?r.stderr.trim():r.stdout.trim());
 }
 function verify(mode,seeds,changes){
   const traces=seeds.map(([seed,p])=>match(mode,seed,p));
-  for(const [i,alter] of changes){
+  for(const [i,alter,revision] of changes){
     const copy=structuredClone(traces[i]);
     alter(copy.moves);
-    run([copy],true);
+    if(revision!==undefined){
+      const s=traces[i].moves[revision-1].next,{action,next}=copy.moves[revision];
+      assert.equal(offerMatches(s,next,action),false);
+      assert.throws(()=>certify(s,next,action));
+    }
+    run([copy],true,0,revision);
   }
-  run(traces);
+  if(mode===pangMode){
+    const dir=".nsh/verify/compulsory";
+    mkdirSync(dir,{recursive:true});
+    checkOfferBallots(traces,dir,["price","target","reply"]);
+    const old=legacyTranscript(traces[1]);
+    assert.deepEqual(old.moves.slice(5,8).map(e=>e.next.pilot.tag),["pangPay","pangAim","pangReply"]);
+    assert.equal(old.moves[6].next.pilot.pangCost,29);
+    run([old]);
+    old.moves[6].next.pilot.pangCost=1;
+    run([old],true,0,6);
+  }
+  const count=alternatives(traces);
+  if(mode===commandMode)assert.equal(count,230);
+  if(mode===raidMode)assert.equal(count,793);
+  run(traces,false,count);
   reportPilot(mode,traces);
 }
 verify(commandMode,[[1,0],[1,1],[0,0],[6,1]],[
@@ -81,10 +129,15 @@ verify(raidMode,[[1,0],[1,1],[0,2],[10,3]],[
   [3,m=>m[57].next.pilot.candidates=[67]],
 ]);
 verify(pangMode,[[0,0],[1,0],[8,1]],[
-  [1,m=>m[5].action.name="决死"],
-  [1,m=>m[6].next.pilot.pangCost=1],
-  [1,m=>m[7].action.choice=1],
-  [1,m=>m[8].action.choice=1],
+  [1,m=>m[5].action.name="决死",5],
+  [1,m=>m[6].next.pilot.lockedAttack=1,6],
+  [1,m=>m[7].action.choice=1,7],
+  [1,m=>m[8].action.choice=1,8],
+  [1,m=>m[4].next.pilot.lockedAttack=1,4],
+  [1,m=>m[5].next.pilot.tag="",5],
+  [1,m=>m[6].next.pilot.offer.paid=[0],6],
+  [1,m=>m[7].next.pilot.offer.menu.reverse(),7],
+  [1,m=>delete m[7].next.pilot.offer,7],
 ]);
 for(const mode of [commandMode,loyaltyMode,raidMode,pangMode]){
   const key=mode.identity.generals.at(-1).versionKey;

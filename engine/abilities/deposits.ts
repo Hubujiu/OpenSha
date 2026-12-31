@@ -1,9 +1,12 @@
+import { enqueueEffects } from "../atomic/stack.ts";
+import {announceSkill,claimProcessing} from "../atomic/apply.ts";
+import {atom} from "../atomic/commands.ts";
+import {privateAttachment,put,release} from "../atomic/attachments.ts";
 import type { Game,Player,Option } from "../model.ts";
 import { label } from "./jobs.ts";
 import { has } from "./loadout.ts";
-import { detach,emit,pick,remove } from "../zones.ts";
+import {pick} from "../zones.ts";
 import { spendOnce } from "./filters.ts";
-import { attached,move,receive,table } from "../movement.ts";
 
 /** Preserve the exact prefix of the physical transfer ledger at which
  * the three-card prerequisite was used. Cards may move again afterwards. */
@@ -11,28 +14,19 @@ export function threshold(g:Game,p:Player,skill:"凿险"|"鸿举") {
   if((p.fields?.length??0)<3 || g.thresholds?.[p.seat]!=null)throw Error("Missing attachment threshold");
   (g.thresholds??={})[p.seat]=g.transfers.length;
   spendOnce(p,skill);
-  g.stack.push({kind:"loseMaxHp",target:p.seat,amount:1});
+  enqueueEffects(g,atom.loseMaxHp(p.seat,1));
 }
 
-/** An attached card is in one expansion slot, never in the hand or
- * a mount's private storage. Both endpoints go through the table. */
-export function deposit(g:Game,owner:Player,holder:Player,id:number,first=true){
-  move(g,id,detach(g,owner,id,first),table);
-  move(g,id,table,attached(holder.seat));
-  holder.fields=[...holder.fields??[],id];
-  if(!privateFields(holder))emit(g,{type:"reveal",actor:holder.seat,card:id});
-}
-
-export function releaseCard(g:Game,holder:Player,id:number){
-  if(!holder.fields?.includes(id))throw Error("Missing attached card");
-  move(g,id,detach(g,holder,id),table);
-  g.resolving.push(id);
+// The host determines disclosure before the first card is posted. The
+// private opening pile and installed seals remain private on the first item.
+function hidden(p:Player){return privateAttachment(p)||!!p.general?.skills.includes("七星");}
+export function deposit(g:Game,owner:Player,holder:Player,cards:readonly number[]){
+  if(cards.length)put(g,holder.seat,"owned",owner.seat,cards,"batch",hidden(holder)?"silent":"reveal");
 }
 
 export function reclaim(g:Game,holder:Player,id:number){
-  releaseCard(g,holder,id);
-  remove(g.resolving,id);
-  receive(g,holder,id,table);
+  release(g,holder.seat,"field",id);
+  claimProcessing(g,holder.seat,id,"required");
 }
 
 /** Do the exchange only after the complete matching has been selected.
@@ -42,12 +36,12 @@ export function swapDeposits(g:Game,p:Player,given:readonly number[],taken:reado
   if(given.length!==taken.length || both.length!==new Set(both).size ||
     given.some(id=>!p.hand.includes(id)) || taken.some(id=>!p.fields?.includes(id)))
     throw Error("Invalid deposit exchange");
-  for(const id of given)deposit(g,p,p,id,id===given[0]);
+  deposit(g,p,p,given);
   for(const id of taken)reclaim(g,p,id);
 }
 
 export function privateFields(p:Player){
-  return !!p.fields && p.general?.skills.some(k=>k==="七星" || k==="msgs-1642-classic/sk-1664" || k==="msgs-263-classic/sk-264" || k==="msgs-3998-classic/sk-3999");
+  return !!p.fields&&hidden(p);
 }
 
 export type Matching={
@@ -61,7 +55,7 @@ export function matching(g:Game,e:Matching){
   if(e.done){
     swapDeposits(g,p,hand,fields);
     if(skill==="鸿举")threshold(g,p,skill);
-    else if(hand.length)emit(g,{type:"skill",name:skill,actor});
+    else if(hand.length)announceSkill(g,atom.announce(actor,skill));
     return;
   }
   const opts:Option[]=[];
@@ -75,5 +69,5 @@ export function matching(g:Game,e:Matching){
   if(fields.length<(p.fields?.length??0))for(const card of p.hand)if(!hand.includes(card))
     opts.push({label:label(g,card),card,priority:-1,steps:[{...e,hand:[...hand,card]}]});
   if(opts.length)pick(g,actor,skill+" · 选手牌",[...opts,{label:"完成",steps:[finish]}]);
-  else g.stack.push(finish);
+  else enqueueEffects(g,finish);
 }

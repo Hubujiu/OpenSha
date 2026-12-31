@@ -1,6 +1,5 @@
-/** A host-owned, immutable compulsory-discard batch and bounded return
- * contract.  It is deliberately not connected to the live identity
- * resolver until the extended EndPlay proof is integrated. */
+/** An immutable compulsory-discard batch and bounded return contract.
+ * The grant program supplies its recipient and settlement instructions. */
 export type DiscardCause="discard"|"use"|"recast"|"death"|"equip"|"other";
 export type DiscardBatch=Readonly<{
   actor:number;round:number;turn:number;anchor:number;cards:readonly number[];cause:DiscardCause;

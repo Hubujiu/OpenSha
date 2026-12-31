@@ -24,5 +24,17 @@ for(const [seed,policy] of [[0,"accept"],[1,"declineEquip"],[0,"decline"]]){
   }
   const equip=windows.find(w=>w.title.endsWith("使用装备"));
   if(equip){const wrong=structuredClone(trace);wrong.moves[equip.index].action.actor=(equip.actor+1)%5;verify(wrong,name+"-foreign-equip",1);}
+  const seen=new Set();
+  for(const {index} of windows){
+    const frame=trace.moves[index-1].next,stage=frame.pilot.transfer?.stage;
+    assert.ok(stage);
+    if(frame.count<2||seen.has(stage))continue;
+    seen.add(stage);
+    const bad=structuredClone(trace),cmd=bad.moves[index].action;
+    cmd.choice=(cmd.choice+1)%frame.count;
+    assert.notEqual(cmd.choice,trace.moves[index].action.choice);
+    verify(bad,name+"-swapped-"+stage,1);
+  }
+  assert.ok(seen.size);
   console.log(JSON.stringify(summary));
 }

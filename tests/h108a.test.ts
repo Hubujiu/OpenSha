@@ -1,4 +1,4 @@
-import {trialGeneral} from "../engine/abilities/h108.ts";
+import {trialGeneral} from "./h108-reference.ts";
 import {expect,test} from "nsh/test";
 import {laboratory} from "../standard/lab.ts";
 import {createGame} from "../engine/game.ts";
@@ -9,7 +9,7 @@ import {detach,emit} from "../engine/zones.ts";
 import {discard} from "../engine/movement.ts";
 import {take,equip} from "./position.ts";
 import {profilesA,bindA,saveA,restoreA,liangzhu,fanxiang,xiaoji,xuewei,weiDamage,liechi,
-  lots,tiansuan,assignLot,lotChoices,takeLot,lotOf,lotAllows,lotDamage} from "../engine/abilities/h108a.ts";
+  lots,tiansuan,assignLot,lotChoices,takeLot,lotOf,lotAllows,lotDamage} from "./h108a-reference.ts";
 
 function setup(i:number){
   const {hp,versionKey}=profilesA[i],base=laboratory(["张飞","黄盖","赵云","吕布"]);

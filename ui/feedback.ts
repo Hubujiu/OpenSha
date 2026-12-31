@@ -2,7 +2,7 @@ import type { General, Card } from "../engine/cards.ts";
 import type { GameEvent } from "../engine/model.ts";
 import type { Perspective } from "../engine/view.ts";
 import type { clips } from "../art/clips.ts";
-import type { foley } from "../art/score.ts";
+import type { foley } from "../art/released.ts";
 export type Clip = keyof typeof clips | keyof typeof foley;
 
 // Pure presentation decisions. The renderer sees exactly the public event

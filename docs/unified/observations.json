@@ -1,0 +1,661 @@
+{
+  "schemaVersion": 1,
+  "total": 170501,
+  "domains": {
+    "health": {
+      "accepted": 1698,
+      "rejected": 5358,
+      "sha256": "3f1d4970f717d3f1a1bb687a9679653697504e7ce0f78d9895a574a63f2cfcf8"
+    },
+    "usage": {
+      "accepted": 464,
+      "rejected": 976,
+      "sha256": "7f7c1fdff40a76137ec25ee4481e69336dc175020912740d4c3b06c197a4c51b"
+    },
+    "quota": {
+      "accepted": 3990,
+      "rejected": 0,
+      "sha256": "08958489f3a72b0dea4fb6f1ddad8d6bb41bf1887917fbf42f3dcf57dd7249f4"
+    },
+    "intentQuota": {
+      "accepted": 192,
+      "rejected": 0,
+      "sha256": "b3e132e29a412bd03a4c1731818d4171cecd0ad7b445d0885d9bfbb50c347bdf"
+    },
+    "compile": {
+      "accepted": 2011,
+      "rejected": 0,
+      "sha256": "7808c63c0dbb48e86c8e82da62abe61fafb2407ab824e4d8ac5f707f3f004afa"
+    },
+    "lower": {
+      "accepted": 3168,
+      "rejected": 0,
+      "sha256": "adfd202ffb33cfc4e4e788af1ff8c6ded332017b6be7e2a410ecf33e625a461c"
+    },
+    "projection": {
+      "accepted": 4848,
+      "rejected": 0,
+      "sha256": "cda28958f8edab010076e69e36db7834995c9430d51be7c657f58ee6bf007f3e"
+    },
+    "routing": {
+      "accepted": 300,
+      "rejected": 464,
+      "sha256": "79618e5adbe6bee41c08fd2f9e4a6379337536af8278fadc3a0d441a87f06ad9"
+    },
+    "reply": {
+      "accepted": 2,
+      "rejected": 28,
+      "sha256": "fdd6d5d8d69ec728f9db41543ab74eafe4b045cad4e0729e7b0bfe05aa91efb9"
+    },
+    "query": {
+      "accepted": 8592,
+      "rejected": 0,
+      "sha256": "a1df31c8dc7c5b6fe4b93801cf1a07c7554c05e1141d38691541757fa9f1174f"
+    },
+    "selection": {
+      "accepted": 992,
+      "rejected": 14496,
+      "sha256": "bf9082e5dec9038bd4a6dec3a7b859d6745525e986b3cb5d0ac6605c06ad3f34"
+    },
+    "threshold": {
+      "accepted": 1134,
+      "rejected": 0,
+      "sha256": "cfd3ef71bd20375b5e2ecde7b12bc6189102de5c0b410ffc4cc8e44ecc3dce97"
+    },
+    "freshSuit": {
+      "accepted": 640,
+      "rejected": 0,
+      "sha256": "6024893d0c28bb02ab9c4ea804cf9000c8394f548599623e128ea3b2493ab9f5"
+    },
+    "reactionBranch": {
+      "accepted": 16,
+      "rejected": 0,
+      "sha256": "e55f33a9a9a27f3f2658110981629f3f7d00a8ba3c869d12d5fb094fd78fb964"
+    },
+    "handRestriction": {
+      "accepted": 288,
+      "rejected": 0,
+      "sha256": "9d29d940d3880b03c90f41d494962a706b3003eac5e2abae91d93cfd717c04d0"
+    },
+    "mirror": {
+      "accepted": 250,
+      "rejected": 0,
+      "sha256": "c249a2b14d9c5dac5e139fc296f3f90101d0a5d5fc97a8386e48b7561989a56e"
+    },
+    "pointGate": {
+      "accepted": 126,
+      "rejected": 0,
+      "sha256": "901acebc081b2dc36dabeee14187227451ce1f22a081d3779d2c50e2600f3fef"
+    },
+    "originalSet": {
+      "accepted": 175,
+      "rejected": 0,
+      "sha256": "03dd320dde658fddfffc1030b8aeb85782239b76289bbe01da2e307147cdaf13"
+    },
+    "preserveShown": {
+      "accepted": 16,
+      "rejected": 0,
+      "sha256": "ba91d28230b02e6799b6a4ade8ea1416dfb6f8d672fb4c8beaf20748bdd2b075"
+    },
+    "nextPlay": {
+      "accepted": 480,
+      "rejected": 0,
+      "sha256": "c74f27e13962e031242965f23693326cd5589454efeab1ab53477f9baa7e9123"
+    },
+    "retained": {
+      "accepted": 316,
+      "rejected": 0,
+      "sha256": "f9a9ffb9952d7885c444ebdd1d5ea603cd96434031b9802385ae70f09ecab8ad"
+    },
+    "learnedSkills": {
+      "accepted": 632,
+      "rejected": 0,
+      "sha256": "feee97dced9e0c0010b90235dea1324e65db61215c7bacedcd1bb6a35fa5b6fc"
+    },
+    "pileSearch": {
+      "accepted": 1440,
+      "rejected": 0,
+      "sha256": "efa2f754178410d749fc65b58db8146dab7087b632964c914f94b05854dc7901"
+    },
+    "refund": {
+      "accepted": 1600,
+      "rejected": 0,
+      "sha256": "8786937c5e9b31f3cdbcca97ebb229f7b9e681676847e60e4deeaf6149a073cc"
+    },
+    "refundBatch": {
+      "accepted": 729,
+      "rejected": 0,
+      "sha256": "d315a84c67c2391e68021d4a8b830b6a632d41fad2c18e4bdaa4e7845cf4f1ea"
+    },
+    "counterMenu": {
+      "accepted": 1200,
+      "rejected": 0,
+      "sha256": "cc16f26a26ad99fdb94346b525f9c8b1bfd0be93cce7cd8ecabe9ce144171c9c"
+    },
+    "counterGuard": {
+      "accepted": 2400,
+      "rejected": 0,
+      "sha256": "dbe7948d3b1f89a5d3ec8afa14084ad9d356576397208a069551bfc072c1e144"
+    },
+    "pilePayment": {
+      "accepted": 420,
+      "rejected": 0,
+      "sha256": "618a8b0d10fa732d9e6d6d2f05df5f7cba88b10ba413b70f1ae0a629db48e061"
+    },
+    "pileUse": {
+      "accepted": 256,
+      "rejected": 0,
+      "sha256": "bb798c5cdcebf940e9a042990ada6d949ea2e099afedbb23e0b1bc2a1ff159ef"
+    },
+    "delayOrigin": {
+      "accepted": 6400,
+      "rejected": 0,
+      "sha256": "f48e3967d4cf63d0521c2b0780feef19bbb6f453c70b48bcda782b72b41e43c9"
+    },
+    "delayOpening": {
+      "accepted": 4800,
+      "rejected": 0,
+      "sha256": "b5a162107637d0be4c475d46e0a490f70d884efeea0ea3cf59a936688685b28f"
+    },
+    "trialRules": {
+      "accepted": 12000,
+      "rejected": 0,
+      "sha256": "d045dd6b281ecbbe88a402bc8602f613f520e33f089468f0ea6df30a8acfb24c"
+    },
+    "orientationRules": {
+      "accepted": 540,
+      "rejected": 0,
+      "sha256": "d4d6dae726313b515630dc3cf6bee14c04c90b8002acb9bf56a30b9ce8d7c0d4"
+    },
+    "distinctSuits": {
+      "accepted": 4095,
+      "rejected": 0,
+      "sha256": "b28b9208299faf90fac2ddf5bda4ef913a9b366c948843f458a89dd85e7c61ee"
+    },
+    "suitPayment": {
+      "accepted": 2000,
+      "rejected": 0,
+      "sha256": "35a657447a80e78d0abb77760883bc852e037b67a9f4beba23c9ff43b90a775c"
+    },
+    "claimMeter": {
+      "accepted": 768,
+      "rejected": 0,
+      "sha256": "fa0b50b022af263becb620917bc87ef8e4712a17dc27b3b0dd1bdbc316678af9"
+    },
+    "suitGroups": {
+      "accepted": 4320,
+      "rejected": 0,
+      "sha256": "0002a441c9e058a951c8957656b5501aeb59b89b140e88453beed720d7f7fe46"
+    },
+    "delegate": {
+      "accepted": 1920,
+      "rejected": 0,
+      "sha256": "b786674804b6978cacc8b1b51056cae9190c8bf6060fb70796589352d9870c9d"
+    },
+    "phaseSelection": {
+      "accepted": 80,
+      "rejected": 0,
+      "sha256": "c44a729bcd83ed9cdee5ae564f0003f4adcde3ad834bb95097572d586a2f0365"
+    },
+    "phaseOpponents": {
+      "accepted": 960,
+      "rejected": 0,
+      "sha256": "3ef5fb97493e48e210db574af583bf82eec8f0587ff5ff6ab1c06e95908c0177"
+    },
+    "phaseSettlement": {
+      "accepted": 1911,
+      "rejected": 0,
+      "sha256": "a427504e23668413247af8512bf53c41d07b0f5e83c90d51149d0fd00727ec87"
+    },
+    "visitSeats": {
+      "accepted": 1220,
+      "rejected": 0,
+      "sha256": "7ee7222256e9894d5d958e671c9d56638cff0568f2750d4bcaa758109bb67e86"
+    },
+    "visitRoute": {
+      "accepted": 240,
+      "rejected": 0,
+      "sha256": "7dc0b7882d13a3b16f4609177889966cc584b0088493437f716ab4cfe6c048c4"
+    },
+    "equipmentDiscount": {
+      "accepted": 539,
+      "rejected": 0,
+      "sha256": "2feb33b6503aea8c9dfc386190977df783cf2ffa9127f915f7c695d381a23166"
+    },
+    "absentFamily": {
+      "accepted": 341,
+      "rejected": 0,
+      "sha256": "1ea682644b3dbdc26294e32810fdf855c8409ca7d08274b9b799457989036939"
+    },
+    "paidDistance": {
+      "accepted": 25,
+      "rejected": 0,
+      "sha256": "8468c2a9eca10dc37d0a1dc5c377fb7495a72d192f300032013c212b1bd1c09c"
+    },
+    "sequenceStep": {
+      "accepted": 19,
+      "rejected": 0,
+      "sha256": "597e25cf4d0a891c95b123e18b6504b00ac8276ec4c7895b07847de02d2e0924"
+    },
+    "rescueWindow": {
+      "accepted": 240,
+      "rejected": 0,
+      "sha256": "26a5652222fe77e8433882e4262d08bbee69d95c6b1f0dd416e61223c7f6a472"
+    },
+    "rescueHelpers": {
+      "accepted": 800,
+      "rejected": 0,
+      "sha256": "c29a454caeeb9505c3019ff2e7c37a9c7835f3d92050b62154e92f0aa1d8f03d"
+    },
+    "rescueGate": {
+      "accepted": 16,
+      "rejected": 0,
+      "sha256": "5a0acd93a9dcc0c486db18cb08605bfa78c5a1b6cf0ff763bfe11161baee4b70"
+    },
+    "sequenceDepth": {
+      "accepted": 138,
+      "rejected": 0,
+      "sha256": "d07aaed5ae63b0239ce14c7caa87722b983116e2e670fd768f2f6d8f5ab6c2e8"
+    },
+    "suitPrice": {
+      "accepted": 1365,
+      "rejected": 0,
+      "sha256": "a478f2d6bd9a9423fd5dcd45cdb3d13b8a38708ec9c834cee1a0e1df4da83c8c"
+    },
+    "playNames": {
+      "accepted": 125,
+      "rejected": 0,
+      "sha256": "41c2209312b01af5aa6dfdfdc71999bfa4ada419f47baf90ee1a50dffe3305e7"
+    },
+    "decisionCell": {
+      "accepted": 48,
+      "rejected": 60,
+      "sha256": "32e9aed76c268bb35c6a7ac7938e29ac74a99cfaa41dd9e2765dedb9c0d492a0"
+    },
+    "decisionImpact": {
+      "accepted": 112,
+      "rejected": 0,
+      "sha256": "5a1c30be4b4d43ddb42556b6e1954a82f712e1949474d878ffab7f731915d9d6"
+    },
+    "conditionalFace": {
+      "accepted": 2464,
+      "rejected": 0,
+      "sha256": "5e8b0ec85855a06c1816f6d39e63425b33f0768b77aaf2b1114739735c569426"
+    },
+    "blindSource": {
+      "accepted": 45,
+      "rejected": 0,
+      "sha256": "d00fca2817a1716aafdfbd62f7de81defe286a95511466821467630f8d46b586"
+    },
+    "drawClaim": {
+      "accepted": 800,
+      "rejected": 0,
+      "sha256": "405d104eb6d5480e5060630de456bf5621d33d1051c6feb279affb1715e5410e"
+    },
+    "strikeTarget": {
+      "accepted": 320,
+      "rejected": 0,
+      "sha256": "7a050b2aa6b722243df0a5b58348ae263d03ad81624af66c2017d7a40f342c74"
+    },
+    "sealedCounter": {
+      "accepted": 4,
+      "rejected": 0,
+      "sha256": "2bda30eae9c22172880ea518ceef0ec9dc77f3bc50794d2f4955534d6990c5ee"
+    },
+    "suitGate": {
+      "accepted": 128,
+      "rejected": 0,
+      "sha256": "f2b3fcb7e8dc50b1b4ded48d43ad5d1aaa5c724acab5757aae71bdb089d403cc"
+    },
+    "reservedGroup": {
+      "accepted": 1360,
+      "rejected": 0,
+      "sha256": "e271b4b5adcb8969ee556a949e8ece7fa818bb57c83ace9cf81f577a1db54f96"
+    },
+    "weaponFilter": {
+      "accepted": 20,
+      "rejected": 0,
+      "sha256": "b6aaffe293f423bbad3c85dcb4f1a6d8e252d077744ea99b96268b318e7b2ec8"
+    },
+    "shownRank": {
+      "accepted": 169,
+      "rejected": 0,
+      "sha256": "423a864b50681b71363070b439c91446757aa061ccec98095d352b59d0fe69cb"
+    },
+    "emptyEquipment": {
+      "accepted": 1024,
+      "rejected": 0,
+      "sha256": "65aefc1d2b4e4cbd13c854f25b3e625ccfe436897e6dd4fc0309d2ba5d0670d1"
+    },
+    "paidRange": {
+      "accepted": 700,
+      "rejected": 0,
+      "sha256": "45fbf2d4742f8d6205a0f70d2f527132120341069cb2cefe25422341e74ac8b8"
+    },
+    "damageReward": {
+      "accepted": 10,
+      "rejected": 0,
+      "sha256": "ebacc7733add46d8ede5cceef1cc4f9ae108ace1691a38e7457f7e99c89b85e0"
+    },
+    "victimCode": {
+      "accepted": 110,
+      "rejected": 0,
+      "sha256": "9c3336bad1deb0d8185966d27f56d25c11022657d0aae4923e32c3b57dd55a37"
+    },
+    "primaryChoice": {
+      "accepted": 220,
+      "rejected": 200,
+      "sha256": "87e2c4036d42caf359763c20b6c1645c1b2d3b81857067ca58b022fb2965b684"
+    },
+    "rememberDraw": {
+      "accepted": 100,
+      "rejected": 0,
+      "sha256": "b5313c20ca5c696837d8f4d58af1a732f0e997058f5f219be683d54184f3a5d3"
+    },
+    "actualHeal": {
+      "accepted": 1080,
+      "rejected": 0,
+      "sha256": "90717f1f02638cb015e42ac35cc433d9b59aadbe5ab30e8d4847d61b1ebb27b3"
+    },
+    "lossIndex": {
+      "accepted": 2645,
+      "rejected": 0,
+      "sha256": "d9ce9413de5d0c8a61de099eaa8167623220de926082be4a6c3fd0f62865ae5c"
+    },
+    "livingWound": {
+      "accepted": 150,
+      "rejected": 0,
+      "sha256": "1173685a9ccc74d78da702499599b6c100c22e6a31f5ccc5822ebef8938b570b"
+    },
+    "commitLimit": {
+      "accepted": 64,
+      "rejected": 0,
+      "sha256": "9125808c87650b899d73bc0acad5370292b71d8921d5131296033e30fc255fc8"
+    },
+    "taggedPair": {
+      "accepted": 216,
+      "rejected": 0,
+      "sha256": "18cd49d0fb1e4f26c233b22bcba2cee2b2b9bdfd7109b8d40e4fb763ed3806e8"
+    },
+    "phaseRoute": {
+      "accepted": 676,
+      "rejected": 0,
+      "sha256": "ebc01f3bf88a90f42820dcb049f8abb39fb2526cfc4d3d09c77db7eb6e313ae0"
+    },
+    "phaseChoice": {
+      "accepted": 24,
+      "rejected": 132,
+      "sha256": "246b683a9f3c452158253d7aa496f068006372b8a7005bb5693ed3972399552f"
+    },
+    "paymentTrack": {
+      "accepted": 8,
+      "rejected": 72,
+      "sha256": "a623ecea9b4b731aead9539115c77cf99c7e582ae736bbf099217bb663350ef1"
+    },
+    "taggedAuthority": {
+      "accepted": 18,
+      "rejected": 0,
+      "sha256": "02ebeb80ee47a3b53ad505184e16adf79d9399ee018b428931d54108e2938767"
+    },
+    "balanceHands": {
+      "accepted": 1000,
+      "rejected": 0,
+      "sha256": "445ce6cd1ca62b907776cf26673d50fda0d5fa262bf35c83d51fb88b1f8a6f1d"
+    },
+    "balanceBatch": {
+      "accepted": 1000,
+      "rejected": 0,
+      "sha256": "8abfe773dd6c49393cc5f80bb32bfe94f9184f6f46595622a7b03125e87add1e"
+    },
+    "suitException": {
+      "accepted": 80,
+      "rejected": 0,
+      "sha256": "abf103be6b30929c4616a70039ab1ffdc639c75dd0c516369011c85c5e25cf5d"
+    },
+    "deathCredit": {
+      "accepted": 8,
+      "rejected": 0,
+      "sha256": "984c2a4fcc7639534e81759e54c76b37b88b718d351d88e491c5389530a0d31d"
+    },
+    "rankHands": {
+      "accepted": 180,
+      "rejected": 0,
+      "sha256": "87c6652887dfd7193d79ddd0081e78e2486c72df030b5c98a078585f8542827a"
+    },
+    "stillOwned": {
+      "accepted": 32,
+      "rejected": 0,
+      "sha256": "e2be9667d588f8fd056919ca45d78c5a0e1a79c1892a3f2f9ae79c629a6e86d0"
+    },
+    "alternate": {
+      "accepted": 8,
+      "rejected": 0,
+      "sha256": "4fa767fc26fb184b8b7e7dbe7853f95e9c746cd1faefdfa1bb599020a921fda9"
+    },
+    "privateHand": {
+      "accepted": 50,
+      "rejected": 0,
+      "sha256": "0053f6f277107164d527a40beb972c250351f378ed898b5e67054c311ed2c640"
+    },
+    "escrowWindow": {
+      "accepted": 400,
+      "rejected": 0,
+      "sha256": "5cc0f4f7cad4e51f8d808f78ee9b4be574c7142b2cea1f930f98236d259c81e3"
+    },
+    "giftTargets": {
+      "accepted": 162,
+      "rejected": 0,
+      "sha256": "398887c442f816416175a0a385e5ddd341432b0623c7923aae620c8e85851c5b"
+    },
+    "giftReturn": {
+      "accepted": 7,
+      "rejected": 30,
+      "sha256": "161d1652d06886772e9d3fecabfd232a6c83a961a59f7749249135c56ffd701d"
+    },
+    "giftAction": {
+      "accepted": 21,
+      "rejected": 110,
+      "sha256": "1f2f48aaeda87f0cf95b516674188b2ebbcbbe632cae9344574cc458f6716334"
+    },
+    "giftCost": {
+      "accepted": 310,
+      "rejected": 0,
+      "sha256": "f947f9b54f9792b2c7b15d3580f6cb19ceca7f6371366aa4678fd728254af10b"
+    },
+    "giftNames": {
+      "accepted": 343,
+      "rejected": 0,
+      "sha256": "e018ae7370137d2568e280d0e88e5886fdafe9f02286f6b9bdaf53c6a0d201e5"
+    },
+    "giftCredit": {
+      "accepted": 32,
+      "rejected": 0,
+      "sha256": "0a7b8919bd6c7f389de902abdaa0791b980a08c7a8e931fecb1c7703f2c1d018"
+    },
+    "giftBound": {
+      "accepted": 809,
+      "rejected": 0,
+      "sha256": "066dfc7440d979632734650fdb433806e019f1b125e174a5a0f11140a73a8310"
+    },
+    "giftRequest": {
+      "accepted": 1575,
+      "rejected": 0,
+      "sha256": "63a0d9b51b7c32b24d5bdccceb9b4ad45fcaaf767785a75b72f3bfceea4cab4d"
+    },
+    "fieldBudget": {
+      "accepted": 2100,
+      "rejected": 0,
+      "sha256": "6acc41f8c9b893a734019dd7e4d4f1e715935d337caad313fec29924ad57f5df"
+    },
+    "fieldUnlock": {
+      "accepted": 1120,
+      "rejected": 0,
+      "sha256": "0523d25d6d5838a55eba752298a71227ab04196bea03c2531b62ae92c8c14f95"
+    },
+    "fieldSwap": {
+      "accepted": 4500,
+      "rejected": 0,
+      "sha256": "c31a4683e8b19965f1d156320fd43751100e1a848092edeeba89e3304481e7ab"
+    },
+    "offerCharge": {
+      "accepted": 1944,
+      "rejected": 0,
+      "sha256": "2603c028b5b1a09d580bcb895fdfb6195a5d219cc7551d5be9f0b1c40d9da808"
+    },
+    "offerSettlement": {
+      "accepted": 2,
+      "rejected": 0,
+      "sha256": "2438ce9596754b59a3efbd91c729f191960f1ae9bd3b650ddf59f9600b3f7735"
+    },
+    "offerBranch": {
+      "accepted": 192,
+      "rejected": 0,
+      "sha256": "6fa9faae5e8ca3589d530840340e3b2a2a81229b90bdaf9a73a1afff26287c45"
+    },
+    "offerFamily": {
+      "accepted": 1364,
+      "rejected": 0,
+      "sha256": "acb3f36b592d79b6eb518edc43b2308913d97a4a1a7d820a1ddd87ee5099c395"
+    },
+    "offerView": {
+      "accepted": 384,
+      "rejected": 0,
+      "sha256": "d11551c27dd42524018c604d7bde619d2386d4d39e524a149d229c9986850f29"
+    },
+    "rankHistory": {
+      "accepted": 450,
+      "rejected": 0,
+      "sha256": "4390a7fc40b9c7eeef30990403e327ed1d1eb28ae3abc47b392f45ca6b2aec36"
+    },
+    "rankSum": {
+      "accepted": 1521,
+      "rejected": 0,
+      "sha256": "0130cb306f3cba8ab4a53e8e9651b2d02956ada6732084e5d17f047122d8d269"
+    },
+    "seatOrder": {
+      "accepted": 210,
+      "rejected": 0,
+      "sha256": "e4d00c8d570311dc891fbfc7ffb330d7b0de856962baa5b78b92133258f2fc51"
+    },
+    "setMenu": {
+      "accepted": 8640,
+      "rejected": 0,
+      "sha256": "d11ba444129df69c7987deac26df925556cca2f048e1ea0c3b479c12fe1b7991"
+    },
+    "targetRadius": {
+      "accepted": 1280,
+      "rejected": 0,
+      "sha256": "d8728951137513ea2358cc0d79c12ed10c5d2f64c9cba7f2e6c05c5f35bb5305"
+    },
+    "allocation": {
+      "accepted": 2592,
+      "rejected": 0,
+      "sha256": "370e2c2cc75c2ba7ca5883ec349f57ee1b91cc1a4eeec0078d48f8baa7230278"
+    },
+    "credit": {
+      "accepted": 1152,
+      "rejected": 0,
+      "sha256": "af995bceb91eae37fa84a7f5f7284111ac0eba1a50ef79a91b63c38bf4b83e68"
+    },
+    "hitGuards": {
+      "accepted": 128,
+      "rejected": 0,
+      "sha256": "c11ed99ca77ed7142bff7674cc6e680e0c579cec0e4f1a9bdb120a218854b1c7"
+    },
+    "hitVerdict": {
+      "accepted": 15,
+      "rejected": 0,
+      "sha256": "4a972262727dfb43549b8f6250d75708a8810af1d40e3aab22eaf8966283232b"
+    },
+    "hitPrice": {
+      "accepted": 2520,
+      "rejected": 0,
+      "sha256": "f5242236e2535f6b33560bdff07d4c4b1193fa120ab2f7e00ece7456975ee804"
+    },
+    "materialGate": {
+      "accepted": 558,
+      "rejected": 0,
+      "sha256": "0c345674342bd5a41e0137344265e7d7897e035edce92fd981d9e46e2bf2d40f"
+    },
+    "challenge": {
+      "accepted": 1432,
+      "rejected": 504,
+      "sha256": "4f80ff6dc573900cbcb24157d132ecfb96a8e401dc03696291ca6c5818be5b51"
+    },
+    "relation": {
+      "accepted": 1080,
+      "rejected": 0,
+      "sha256": "3b75d5632d77ac641b79ae58a13d005f987db028dd345ae33393953c846d66f2"
+    },
+    "history": {
+      "accepted": 1728,
+      "rejected": 0,
+      "sha256": "f86642d0118e6b2a850a8b59f1d33a4a36c27916dfe3c9af9b9b3ab61325c92e"
+    },
+    "heldGear": {
+      "accepted": 128,
+      "rejected": 0,
+      "sha256": "a5e9c256d234f380409ad61fe7f9cf385d7194b71bfd7a8bbb455a1f1e6f39f8"
+    },
+    "recordSeat": {
+      "accepted": 540,
+      "rejected": 0,
+      "sha256": "9165d0c6c3329b50aa2276d3e69f20489725dfca0a27661cb35abb9d516883c6"
+    },
+    "matchHand": {
+      "accepted": 289,
+      "rejected": 0,
+      "sha256": "5ede75e9ceaf720230d9019df3f322e125524092f3c4d6a7bbc71ec52d58add2"
+    },
+    "orderBoundary": {
+      "accepted": 960,
+      "rejected": 0,
+      "sha256": "ce0ab85ddc90804b16c490eb26a1d37370ebf03db4d0158ad4c71678ce82a677"
+    },
+    "listeners": {
+      "accepted": 5120,
+      "rejected": 0,
+      "sha256": "e7ed572042e659fc7d838c40509e5aabbd246f90a68013c80f605b7eb42fb59c"
+    },
+    "drawDeficit": {
+      "accepted": 540,
+      "rejected": 180,
+      "sha256": "a3177b294207be804ee1c1dd5fc8150ec290e16e52d3fe1ea406b34653887785"
+    },
+    "handThreshold": {
+      "accepted": 945,
+      "rejected": 0,
+      "sha256": "dce13ef69d01a0ee30e63528a6aa9f6c62ca6e5a8879150c1d1a3a8d75776f24"
+    },
+    "giftPairs": {
+      "accepted": 960,
+      "rejected": 0,
+      "sha256": "897f3624b36d88d32859800956d70d92f77c573c21977cf7ff43ad4c4ac10671"
+    },
+    "closing": {
+      "accepted": 326,
+      "rejected": 326,
+      "sha256": "bc06d5aaed00c2fa3d440d8cd8d286a411dd84cf76823efb5bdbb10f2711dc36"
+    },
+    "bundles": {
+      "accepted": 30,
+      "rejected": 130,
+      "sha256": "481e1b88532bbe7e2a70bc516b55a6b47105f63fd9e4d5a0a11ac9f3cc9143fe"
+    },
+    "turnBonus": {
+      "accepted": 152,
+      "rejected": 0,
+      "sha256": "5a49eb774b49b122929202637b19ec669ddd7c9e1b4f1ce81fe65dbfbe2324fc"
+    },
+    "nextPoint": {
+      "accepted": 256,
+      "rejected": 0,
+      "sha256": "9689c7849455cd100753b0458c3f7e07e8587a6a64b33295b1b61e33026bef20"
+    },
+    "judgementBranch": {
+      "accepted": 12,
+      "rejected": 496,
+      "sha256": "07f32082027c00ce6fafd8e98911792355ddb1c051460ca7a857fd3c445caa77"
+    }
+  }
+}

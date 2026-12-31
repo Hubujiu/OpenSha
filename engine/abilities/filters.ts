@@ -2,7 +2,7 @@
  * name substitution is scoped to an owner and never changes the deck. */
 import { intimidates } from "./seizure.ts";
 import { muted } from "./loadout.ts";
-import { slotBuff } from "./slots.ts";
+import { insightLimit,slotBonus } from "./slots.ts";
 import { barred } from "./vows.ts";
 import { decide,permissions } from "../ruleset/permissions.ts";
 import { listens,snapshot } from "../ruleset/core.ts";
@@ -69,12 +69,12 @@ export function extendedLimit(g:Game,p:Player) {
   const group=has(p,"血裔") && isCaptain(g,p) ?
     g.players.filter(t=>t!==p && t.life!=="dead" && t.general?.faction==="群").length : 0;
   const lost=g.turn.seat===p.seat?g.turn.flags.filter(f=>f==="妄尊").length:0;
-  const study=g.turn.flags.filter(f=>f==="集智-"+p.seat).length;
+  const study=insightLimit(g,p.seat);
   const camp=Number(g.camp?.holder===p.seat)+
     (p.linked && g.players.some(t=>t.life!=="dead" && has(t,"结营"))?2:0);
   const loss=Number(g.turn.seat===p.seat && g.turn.flags.includes("魄袭停牌"));
   return Math.max(0,camp-loss-penalty+rule("clanLimit",!muted(p) && spent(p,"魂姿")?p.maxHp:p.hp,group,lost)+
-    (slotBuff(g,p,"armor")?3:0)+study+(has(p,"绝境")?2:0));
+    slotBonus(g,p,"limit")+study+(has(p,"绝境")?2:0));
 }
 export function doubleDodge(p:Player,t:Player) {
   return (has(p,"肉林") && t.general?.gender==="女") || (has(t,"肉林") && p.general?.gender==="女");
@@ -84,7 +84,7 @@ export function bonusRange(g:Game,s:Seat) {
 }
 export function extendedAttack(g:Game) {
   const p=g.players[g.turn.seat];
-  const arsenal=muted(p)?0:Number(p.benefit==="weapon")+(g.turn.flags.includes("决堰-weapon")?3:0);
+  const arsenal=slotBonus(g,p,"attacks");
   return Number(g.camp?.holder===p.seat)+arsenal+bonusRange(g,g.turn.seat)+Number(g.turn.flags.includes("天义胜"))+Number(g.turn.flags.includes("增援"));
 }
 export type Price=number | readonly number[];
@@ -121,7 +121,7 @@ export function freeThunder(g:Game,p:Player,cost?:Price){
 export function longShot(g:Game,p:Player,t:Player,card:Card,cost:Price|undefined,gap:number) {
   if(card.name==="火杀" && fury(g,p)==="fire")return true;
   if(card.name==="杀" && heartStrike(g,p,cost))return true;
-  if(freeSuit(g,p,cost) || slotBuff(g,p,"offensive") || g.turn.seat===p.seat && t.seat===g.turn.lockedHand)return true;
+  if(freeSuit(g,p,cost) || slotBonus(g,p,"range")>0 || g.turn.seat===p.seat && t.seat===g.turn.lockedHand)return true;
   if(has(p,"往烈") && g.turn.seat===p.seat && g.turn.phase==="play" && (g.turn.directed??0)<2)return true;
   if(card.name==="兵粮寸断")return has(p,"断粮") && t.hand.length>=p.hand.length;
   return card.effect.kind==="attack" && (g.turn.flags.includes("天义胜") ||

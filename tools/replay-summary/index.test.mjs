@@ -146,3 +146,24 @@ test("help and invalid usage are distinct from a bad save", () => {
     assert.match(p.stderr, /用法/);
   }
 });
+
+test("new and historical five-seat pools disclose only the same public counters", async () => {
+  const { installedIdentity, heroScenarioById, heroIdentity, heroPoolIdentity } = await import("../../standard/unified-identity.ts");
+  const { poolKeys } = await import("../../content/installed-pool.ts");
+  const { heroCompositions } = await import("../../content/hero-compositions.ts");
+  const full=installedIdentity(), subset=installedIdentity(poolKeys.slice(-5).toReversed());
+  const layouts=[full, subset, heroScenarioById(subset.id.replace("pool-3-", "pool-2-")),
+    heroIdentity(poolKeys.at(-1)), ...heroCompositions.map(h=>heroPoolIdentity(h.key))];
+  for(const layout of layouts){
+    for(const steps of [1,20]){
+      const m=play(layout,steps);
+      const text=encode(m);
+      assert.deepEqual(await summarize(text),{
+        players:5,doubleSpy:false,round:m.state.turn.round,steps,finished:false,
+      });
+      const changed=JSON.parse(text);
+      changed.scenario=layout.id===full.id?subset.id:full.id;
+      await assert.rejects(summarize(JSON.stringify(changed)),/无法验算/);
+    }
+  }
+});

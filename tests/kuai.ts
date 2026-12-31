@@ -1,6 +1,6 @@
 import {chooseBotAction,perspective} from "../engine/index.ts";
 import type {Game} from "../engine/model.ts";
-import {kuai,shenshi} from "../engine/abilities/kuai-binding.ts";
+import {kuai,shenshi} from "./kuai-reference.ts";
 export function kuaiDecision(g:Game,seed:number){
   const v=perspective(g,g.prompt!.actor),a=v.actions,q=v.prompt;
   if(q?.kind==="draft"){

@@ -1,8 +1,9 @@
 import type {Action,Game,DamageEffect} from "../engine/model.ts";
-import {newMatch,submit,perspective,chooseBotAction,encode,restore,trySubmit} from "../engine/index.ts";
+import {newMatch,submit,perspective,chooseBotAction,encode,trySubmit} from "../engine/index.ts";
+import {restoreChunks} from "../engine/match.ts";
 import {command,project,certify} from "../engine/kernel.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
-import {maDai,wuYi,benxiFlag,cohortRiding} from "../engine/abilities/h110-cohort-binding.ts";
+import {maDai,wuYi,benxiFlag,cohortRiding} from "./h110-cohort-reference.ts";
 import {pilotSpeech} from "../ui/hero-voice.ts";
 import {distance} from "../engine/rules.ts";
 import {def} from "../engine/zones.ts";
@@ -44,7 +45,7 @@ function* cohortSteps(key:string,seed:number,decline=false,capture=false){
       if(decline)counts.decline++;
       else {
         const step=g.prompt.options[0].steps[0];
-        check(step.kind==="cohortAmbush","wrong native ambush offer");
+        check(step.kind==="hitReply"&&step.stage==="start"&&step.id===600004,"wrong judgement program");
         pending=step.hit;
       }
     }
@@ -92,7 +93,8 @@ function* cohortSteps(key:string,seed:number,decline=false,capture=false){
         check(routed.some(x=>x.seq===e.seq && x.address.versionKey===key && x.address.kind==="skill"),"missing exact public skill route");
         check(!stream.take(),"unapproved recording entered queue");counts.voice++;
         if(!counts.restoreAtSkill){
-          check(JSON.stringify(restore(scenario,encode(next)).state)===JSON.stringify(next.state),"skill checkpoint restore mismatch");
+          yield;
+          check(JSON.stringify((yield* restoreChunks(scenario,encode(next))).state)===JSON.stringify(next.state),"skill checkpoint restore mismatch");
           counts.restoreAtSkill++;
         }
       }
@@ -121,11 +123,14 @@ function* cohortSteps(key:string,seed:number,decline=false,capture=false){
     check(!stream.observe(perspective(next.state,owner),before).length,"voice event replayed");
     if(capture)trace.moves.push({action:command(a),next:project(next.state)});
     m=next;
-    if(m.state.revision%32===0)yield;
+    if(m.state.revision%16===0)yield;
   }
   check(m.state.result!==null,"not terminal");
   yield;
-  const restored=restore(scenario,encode(m));
+  // Drive every validated command page through the same generator as the UI.
+  // The 449-move game otherwise blocks one synchronous NSH call on Windows.
+  const restored=yield* restoreChunks(scenario,encode(m));
+  check(encode(restored)===encode(m),"terminal command history mismatch");
   check(JSON.stringify(restored.state)===JSON.stringify(m.state),"terminal restore mismatch");
   stream.reset(key,m.state.sequence);
   check(!stream.observe(perspective(restored.state,owner),m.state.sequence).length,"restored voice replay");

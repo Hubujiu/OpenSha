@@ -2,7 +2,8 @@ import {expect,test} from "nsh/test";
 import {activate,bench,fixture,hurt,pickCard,pickSeat} from "./lab.ts";
 import {choose,end,equip,pass,play,respond,run,take} from "./position.ts";
 import {has,legalActions,turnLimit} from "../engine/rules.ts";
-import {chooseBotAction,encode,newMatch,perspective,restore,submit} from "../engine/index.ts";
+import {chooseBotAction,encode,newMatch,perspective,restoreAsync,submit} from "../engine/index.ts";
+import {yieldBetweenActions} from "./yield.ts";
 import type {Game} from "../engine/model.ts";
 import {laboratory} from "../standard/lab.ts";
 import {certifyTrial} from "../engine/abilities/certify.ts";
@@ -250,7 +251,7 @@ test("[lianpo] 连破 credits off-turn kills but not losses, revoked powers or a
   expect(final.extraTurns).toEqual([]);
 });
 
-test("[renjie] 忍戒, [sbaiyin] 拜印, [jilue] 极略 and [lianpo] 连破 reconstruct from v3 commands alone",()=>{
+test("[renjie] 忍戒, [sbaiyin] 拜印, [jilue] 极略 and [lianpo] 连破 reconstruct from v3 commands alone",async()=>{
   const scenario=laboratory([hero,"张飞","关羽","马超"],{captain:0});
   let m=newMatch(scenario,6);
   const seen=new Set<string>();
@@ -258,11 +259,12 @@ test("[renjie] 忍戒, [sbaiyin] 拜印, [jilue] 极略 and [lianpo] 连破 reco
     const v=perspective(m.state,m.state.prompt.actor);
     m=submit(m,chooseBotAction(v));
     if(m.state.enduranceUse)seen.add(m.state.enduranceUse);
+    if(m.state.revision%16===0)await yieldBetweenActions();
   }
   expect(m.state.result).not.toBe(null);
   expect(seen.has("连破") && seen.has("制衡")).toBe(true);
   expect(m.state.players[0].spent).toContain("拜印");
-  const restored=restore(scenario,encode(m));
+  const restored=await restoreAsync(scenario,encode(m));
   expect(restored.state).toEqual(m.state);
   expect(restored.moves).toEqual(m.moves);
 });

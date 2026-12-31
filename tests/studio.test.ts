@@ -4,8 +4,8 @@ import {b01Records} from "../art/b01-records.ts";
 import {MEDIA_KEY} from "../ui/media.ts";
 
 for(const [width,height] of [[1280,720],[844,390],[390,844]]){
-  test("existing Studio selections are reachable at "+width,async()=>{
-    const app=await open("../App.tsx",{width,height,clock:{time:1},storage:{[MEDIA_KEY]:"0000"}});
+  test("the separate review surface shows all Studio selections at "+width,async()=>{
+    const app=await open("./Studio.tsx",{width,height,clock:{time:1},storage:{[MEDIA_KEY]:"0000"}});
     await app.press("启动游戏");
     await app.waitFor("id:gallery-open");
     await app.press("id:gallery-open");

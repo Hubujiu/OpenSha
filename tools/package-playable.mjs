@@ -4,9 +4,10 @@ import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { delimiter, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { productHeroCounts } from "../standard/product-heroes.ts";
-import { studioRecords } from "../art/studio-records.ts";
-import { b01Records } from "../art/b01-records.ts";
+import { productCards } from "../standard/product-table.ts";
+import { productHeroCounts, productHeroes } from "../standard/product-heroes.ts";
+import { checkRoster, referenceRevision } from "./roster/index.mjs";
+import { checkWebMedia } from "./roster/media.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 process.chdir(root);
@@ -29,15 +30,20 @@ mkdirSync(source, { recursive: true });
 execFileSync("git", ["archive", "--format=zip", "--prefix=OpenSha/", "--output=" +
   join(source, "OpenSha-source.zip"), commit], { stdio: "inherit" });
 const sourceUrl = "https://github.com/Hubujiu/OpenSha/tree/" + commit;
+const roster = checkRoster();
+assert.deepEqual(roster.filter(r => r.active).map(r => r.key), productHeroes.map(h => h.versionKey));
 const base = {
   schema: 2, product: "five-player-local", release: false,
   players: 5, humanPlayers: 1, localBots: 4,
   roles: { lord: 1, loyalist: 1, rebel: 2, renegade: 1 },
   heroVersions: productHeroCounts,
-  portraitGallery: { studio: studioRecords.length, b01: b01Records.length,
-    total: studioRecords.length + b01Records.length },
-  extensionMatchPolicy: "one-human-extension-four-base-bots",
-  cards: 162, runtime, commit, tree, sourceUrl,
+  deck: "standard+extra",
+  playableVersions: productHeroes.map(h => h.versionKey),
+  skills: productHeroes.reduce((n,h) => n+h.general.skills.length,0),
+  faces: new Set(productCards.map(c => c.name)).size,
+  referenceRevision,
+  extensionMatchPolicy: "shared-approved-identity-pool",
+  cards: productCards.length, runtime, commit, tree, sourceUrl,
   runUrl: process.env.GITHUB_RUN_ID
     ? "https://github.com/Hubujiu/OpenSha/actions/runs/" + process.env.GITHUB_RUN_ID : null,
 };
@@ -70,20 +76,19 @@ for (const target of new Set(targets)) {
   writeFileSync(join(app, "PLAY.txt"), [
     "OpenSha 五人身份局 · 开发试玩构建", "", start, "",
     "启动游戏 → 开始选将，或从大厅选择已整合的武将版本。你控制自己的座位，其余四席由本机 AI 操作。",
-    "选手牌、选目标后确认；菜单可托管、接管、查看记录、保存并返回。结束后自动清档。",
-    "已整合 " + productHeroCounts.base + " 个基础武将版本与 " + productHeroCounts.extended +
-      " 个扩展版本，共 " + productHeroCounts.total + " 个选择项；牌堆 162 张。",
-    "扩展武将局由你使用所选扩展武将，其他四席使用基础武将 AI。",
-    "图鉴 → 立绘可查看 " + studioRecords.length + " 张重绘评审稿和 " + b01Records.length +
-      " 张 B01 原创候审稿；各图保留原有来源和使用范围。",
-    "当前 MVP 为本地五人身份局；多扩展武将混搭、联网对战和其他模式尚未开放。",
-    "这是开发试玩包，不是新的正式发行版；内置旧版本号沿用原项目配置。", "",
-    "对应完整源码：同次 Actions 的 opensha-five-player-source 中 OpenSha-source.zip。",
-    "源码提交：" + commit, "源码树：" + tree, sourceUrl,
+    "选手牌、选目标后确认。菜单可托管、接管、查看记录、保存并返回。结束后自动清档。",
+    "玩家和四名 AI 共用 " + productHeroCounts.total + " 个武将版本，可按势力筛选。牌堆共 " + productCards.length + " 张。",
+    "图鉴显示当前可用武将和实体牌。旧版本存档保留在原位置，只能在对应旧版中继续。",
+    "当前提供本地五人身份局。联网对战和其他模式尚未开放。",
+    "这是开发试玩包。内置版本号沿用原项目配置。", "",
+    "完整源码见同次 Actions 的 opensha-five-player-source 中 OpenSha-source.zip。",
+    "源码提交  " + commit, "源码树  " + tree, sourceUrl,
     "项目及素材许可见 LICENSE、LICENSES、ASSETS.md。",
-    "NSH 0.9.0： https://github.com/longbridge/nsh/tree/24aaed6cad66d4456cbaae5145694dd9c1aafae0",
+    "NSH 0.9.0  https://github.com/longbridge/nsh/tree/24aaed6cad66d4456cbaae5145694dd9c1aafae0",
   ].join("\n") + "\n");
   writeJson(join(app, "build.json"), { ...base, target });
-  writeJson(join(app, "files.json"), files(app).filter(f => f.path !== "files.json"));
+  const manifest = files(app).filter(f => f.path !== "files.json");
+  if (target === "web") console.log("Web media",checkWebMedia(roster,manifest));
+  writeJson(join(app, "files.json"), manifest);
   console.log("Playable " + target + ": " + app + " (tree " + tree + ")");
 }

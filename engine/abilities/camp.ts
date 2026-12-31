@@ -1,8 +1,8 @@
+import {deliverOwned} from "../atomic/materials.ts";
 import type { Game,Player } from "../model.ts";
 import type { Seat } from "../cards.ts";
 import { has } from "./loadout.ts";
-import { detach,pick } from "../zones.ts";
-import { receive } from "../movement.ts";
+import { pick } from "../zones.ts";
 import { announce,omit,others,targetOption } from "./jobs.ts";
 
 export type Camp={owner:Seat;holder:Seat};
@@ -39,8 +39,7 @@ export function camp(g:Game,e:CampJob) {
     log(g,c,2);
     delete g.camp;
     announce(g,c.owner,"劫营");
-    const cards=p.hand.slice();
-    for(const id of cards)receive(g,owner,id,detach(g,p,id,id===cards[0]));
+    deliverOwned(g,p.seat,owner.seat,"allHand");
     return;
   }
   if(owner!==p || !has(p,"劫营"))return;

@@ -3,10 +3,10 @@ import { submit } from "../engine/match.ts";
 import { legalActions } from "../engine/rules.ts";
 import { perspective } from "../engine/view.ts";
 import { pack } from "../standard/pack.ts";
-import { draftBots, SAVE_KEY, serialize, startTable } from "../ui/session.ts";
+import { draftBots, SAVE_KEY, serialize, startProductTable } from "../ui/session.ts";
 
 test("the real five-player board binds paper layers to the public view",async()=>{
-  const opening=startTable(1,1);
+  const opening=startProductTable(1);
   const match=draftBots(submit(opening,legalActions(opening.state)[0]));
   const view=perspective(match.state,0);
   const app=await open("../App.tsx",{width:390,height:844,clock:{time:1},
@@ -35,14 +35,17 @@ test("the real five-player board binds paper layers to the public view",async()=
   }
 });
 
-test("unregistered illustrations keep their own names without borrowing the sample art",async()=>{
-  const app=await open("./fixtures/live-paper.tsx",{width:760,height:280});
+test("held and unregistered illustrations keep their own names without borrowing sample art",async()=>{
+  const app=await open("./fixtures/live-paper.tsx",{width:960,height:280});
   await app.waitFor("id:known-paper-portrait");
   expect(app.shows("id:known-paper-portrait")).toBe(true);
+  expect(app.shows("id:held-paper-portrait")).toBe(false);
+  expect(app.shows("id:held-paper-portrait-label")).toBe(true);
+  expect(app.texts().some(t=>t.replace(/\s/g,"")==="曹操")).toBe(true);
   expect(app.shows("id:missing-paper-portrait")).toBe(false);
   expect(app.shows("id:missing-paper-portrait-label")).toBe(true);
   expect(app.texts().some(t=>t.replace(/\s/g,"")==="未登记武将")).toBe(true);
-  for(const id of ["known","missing"]){
+  for(const id of ["known","held","missing"]){
     expect(app.shows("id:"+id+"-paper-hp")).toBe(true);
     expect(app.shows("id:"+id+"-paper-shield")).toBe(true);
     expect(app.accessibility("id:"+id+"-paper-role")?.label).toBe("身份 · 未公开");

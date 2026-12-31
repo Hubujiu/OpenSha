@@ -1,3 +1,4 @@
+import { displaySkills } from "./skill-order.ts";
 import { Scroll, Text, View, batch, signal } from "nsh";
 import { productHeroes, productHeroCounts } from "../standard/product-heroes.ts";
 import { brush, button, gold, ivory, line, panel, portrait, soft } from "./pieces.tsx";
@@ -6,19 +7,21 @@ import { skills, skillTitle } from "./labels.ts";
 const pageSize = 12;
 
 export function heroPicker() {
-  const extended = signal(true), page = signal(0);
-  const selected = signal(productHeroes.find(h => h.extended)!.versionKey);
-  function group(value: boolean) {
+  const factions=["全部",...new Set(productHeroes.map(h=>h.general.faction))];
+  const groupIndex=signal(0), page=signal(0);
+  const selected=signal(productHeroes[0].versionKey);
+  const filtered=(index:number)=>productHeroes.filter(h=>!index||h.general.faction===factions[index]);
+  function group(index:number) {
     batch(() => {
-      extended.set(value);
+      groupIndex.set(index);
       page.set(0);
-      selected.set(productHeroes.find(h => h.extended === value)!.versionKey);
+      selected.set(filtered(index)[0].versionKey);
     });
   }
   function render(width: number, height: number, play: (versionKey: string) => void,
     back: () => void, error: string) {
     const narrow = width < 780, short = height < 500;
-    const list = productHeroes.filter(h => h.extended === extended());
+    const list = filtered(groupIndex());
     const current = productHeroes.find(h => h.versionKey === selected())!;
     const pages = Math.ceil(list.length / pageSize);
     const hero = current.general;
@@ -34,11 +37,10 @@ export function heroPicker() {
         {button("heroes-back","返回大厅",back,false,true,true)}
       </View>
       <Text testID="heroes-scope" style={{color:soft,fontSize:13,lineHeight:19,width:available}}>
-        {"选择一名"+(extended()?"扩展":"基础")+"武将参战，其余四席由基础武将AI组成。每局五人，身份随机分配。"}
+        {"你与四名 AI 从同一武将池选将，五人身份随机分配。"}
       </Text>
       <View class="flex-row items-center" style={{width:available,gap:8}}>
-        {button("heroes-extended","扩展 " + productHeroCounts.extended,()=>group(true),extended(),true,true)}
-        {button("heroes-base","基础 " + productHeroCounts.base,()=>group(false),!extended(),true,true)}
+        {button("heroes-faction",factions[groupIndex()]+" · "+list.length,()=>group((groupIndex()+1)%factions.length),!!groupIndex(),true,true)}
         <View class="flex-1" />
         {button("heroes-prev","上一页",()=>page.set(page()-1),false,page()>0,true)}
         <Text testID="heroes-page" style={{color:ivory,fontSize:13}}>{page()+1 + "/" + pages}</Text>
@@ -55,7 +57,7 @@ export function heroPicker() {
                   backgroundColor:selected()===item.versionKey?"#66301e":"#242421"}}>
                 <Text style={{color:ivory,fontFamily:brush,fontSize:short?17:20}}>{item.general.name}</Text>
                 <Text style={{color:soft,fontSize:12}}>{item.general.faction+" · 体力 "+item.general.hp}</Text>
-                <Text style={{color:gold,fontSize:12,numberOfLines:2}}>{item.general.skills.map(skillTitle).join(" · ")}</Text>
+                <Text style={{color:gold,fontSize:12,numberOfLines:2}}>{displaySkills(item.general).map(skillTitle).join(" · ")}</Text>
               </View>)}
           </View>
         </Scroll>
@@ -66,10 +68,10 @@ export function heroPicker() {
               <View class="flex-1" style={{gap:6}}>
                 <Text testID="hero-selected" style={{color:gold,fontFamily:brush,fontSize:28}}>{hero.name}</Text>
                 <Text style={{color:soft,fontSize:14}}>{hero.faction+" · 基础体力 "+hero.hp}</Text>
-                <Text style={{color:ivory,fontSize:13}}>{current.extended?"扩展武将 · 五人身份局":"基础武将 · 五人身份局"}</Text>
+                <Text style={{color:ivory,fontSize:13}}>五人身份局</Text>
               </View>
             </View>
-            {hero.skills.map(key => <View style={{gap:4}}>
+            {displaySkills(hero).map(key => <View style={{gap:4}}>
               <Text style={{color:gold,fontSize:16,fontWeight:600}}>{skillTitle(key)}</Text>
               <Text style={{color:ivory,fontSize:14,lineHeight:21}}>{skills[key] ?? "以对局中的技能提示为准。"}</Text>
             </View>)}
@@ -80,5 +82,5 @@ export function heroPicker() {
       {button("hero-play","使用"+hero.name+"开始",()=>play(current.versionKey),true)}
     </View>;
   }
-  return { open: () => group(true), page: render };
+  return { open: () => group(0), page: render };
 }

@@ -1,3 +1,6 @@
+import { enqueueEffects } from "../atomic/stack.ts";
+import {applyFlag} from "../atomic/apply.ts";
+import {atom} from "../atomic/commands.ts";
 import type { Seat } from "../cards.ts";
 import type { DamageEffect,Game,Player,Use,Option,Effect } from "../model.ts";
 import { isCaptain } from "./filters.ts";
@@ -54,9 +57,9 @@ export function afterPlay(g:Game,p:Player){
     const harm=g.turn.harm??0;
     if(!harm){
       const n=rule("refill",p.hp,p.maxHp,p.hand.length);
-      if(n)g.stack.push(drawN(actor,n),show(actor,"庸肆"));
+      if(n)enqueueEffects(g,drawN(actor,n),show(actor,"庸肆"));
     }else if(harm>1){
-      g.turn.flags.push("庸肆");
+      applyFlag(g,atom.flag("庸肆"));
       announce(g,actor,"庸肆");
     }
   }
@@ -73,12 +76,12 @@ export function afterPlay(g:Game,p:Player){
 export function beforeDiscard(g:Game,p:Player){
   if(!has(p,"伪帝") || !isCaptain(g,p))return;
   const left=Math.max(0,p.hand.length-turnLimit(g,p));
-  if(left)g.stack.push({kind:"authority",actor:p.seat,name:"伪帝",left,used:[]});
+  if(left)enqueueEffects(g,{kind:"authority",actor:p.seat,name:"伪帝",left,used:[]});
 }
 export function afterPaymentPhase(g:Game,p:Player){
   const n=g.turn.scraps?.length??0;
-  if((g.turn.compulsory??0)>=2 && has(p,"琴音"))g.stack.push({kind:"four",actor:p.seat,name:"琴音"});
-  if(n && has(p,"溃诛"))g.stack.push({kind:"authority",actor:p.seat,name:"溃诛",n});
+  if((g.turn.compulsory??0)>=2 && has(p,"琴音"))enqueueEffects(g,{kind:"four",actor:p.seat,name:"琴音"});
+  if(n && has(p,"溃诛"))enqueueEffects(g,{kind:"authority",actor:p.seat,name:"溃诛",n});
 }
 export function afterStrike(g:Game,p:Player,u:Use){
   if(p.seat!==g.turn.seat || g.turn.phase!=="play" || p.general?.faction!=="吴" ||
@@ -86,7 +89,7 @@ export function afterStrike(g:Game,p:Player,u:Use){
   const e=def(g,u).effect;
   if(e.kind!=="attack" || e.aim!=="other")return;
   const lord=others(g,p).find(t=>isCaptain(g,t) && has(t,"立军"));
-  if(lord)g.stack.push({kind:"authority",name:"立军",actor:p.seat,lord:lord.seat,cards:u.materials??[u.card]});
+  if(lord)enqueueEffects(g,{kind:"authority",name:"立军",actor:p.seat,lord:lord.seat,cards:u.materials??[u.card]});
 }
 
 function group(g:Game,p:Player,mode:"draw"|"damage",left:number,chosen:readonly Seat[]){
@@ -95,7 +98,7 @@ function group(g:Game,p:Player,mode:"draw"|"damage",left:number,chosen:readonly 
   const finish=():Effect[]=>[show(actor,"溃诛"),...seatOrder(g,actor).filter(t=>chosen.includes(t))
     .map(t=>mode==="draw"?drawN(t,1):wounds(actor,t))];
   if(mode==="draw" && (!left || !pool.length)){
-    g.stack.push(...finish().reverse());
+    enqueueEffects(g,...finish().reverse());
     return;
   }
   const opts:Option[]=[];
@@ -105,7 +108,7 @@ function group(g:Game,p:Player,mode:"draw"|"damage",left:number,chosen:readonly 
     opts.push(targetOption(t,[{kind:"authority",actor,name:"点选",mode,left:rest,chosen:[...chosen,t.seat]}],
       (mode==="draw")===(p.team===t.team)?2:-1));
   }
-  if(!left && !opts.length){g.stack.push(...finish().reverse());return}
+  if(!left && !opts.length){enqueueEffects(g,...finish().reverse());return}
   if((!left || mode==="draw") && chosen.length)opts.push({label:"确定",steps:finish()});
   if(!chosen.length)opts.push(omit);
   if(!opts.length)throw Error("Unpayable selection");
@@ -118,12 +121,12 @@ export function authority(g:Game,e:Authority){
   switch(e.name){
     case "伪帝":{
       const opts:Option[]=[];
-      if(!e.left || !has(p,name))return;
+      if(!e.left || !has(p,e.name))return;
       for(const t of others(g,p)){
         if(t.general?.faction!=="群" || e.used.includes(t.seat))continue;
         for(const card of p.hand)opts.push({
           label:label(g,card)+" → "+publicName(t),target:t.seat,card,priority:t.team===p.team?1:-1,
-          steps:[show(actor,name),{kind:"gift",actor,target:t.seat,cards:[card]},
+          steps:[show(actor,name),atom.gift(actor,t.seat,[card]),
             {...e,left:e.left-1,used:[...e.used,t.seat]}],
         });
       }
@@ -142,8 +145,8 @@ export function authority(g:Game,e:Authority){
     case "点选":group(g,p,e.mode,e.left,e.chosen);break;
     case "立军":{
       const t=g.players[e.lord],cards=e.cards.filter(id=>g.resolving.includes(id));
-      if(!cards.length || t.life!=="alive" || !has(t,name) || g.turn.flags.includes(name))return;
-      offer(g,actor,name,[flag(name),...cards.map((card):Effect=>({kind:"gain",actor:e.lord,card})),
+      if(!cards.length || t.life!=="alive" || !has(t,e.name) || g.turn.flags.includes(name))return;
+      offer(g,actor,name,[flag(name),...cards.map((card):Effect=>atom.claim(e.lord,card)),
         {kind:"authority",actor:t.seat,name:"增援",target:actor}],p.team===t.team?1:-1);
       break;
     }

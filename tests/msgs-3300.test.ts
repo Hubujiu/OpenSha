@@ -1,7 +1,7 @@
 import {expect,test} from "nsh/test";
 import {setup} from "./position.ts";
 import {resolveEffect} from "../engine/effects.ts";
-import {man3300,junxing,reply3300,replies3300,yuce} from "../engine/abilities/msgs-3300.ts";
+import {man3300,junxing,reply3300,replies3300,yuce} from "./offer-trials.ts";
 
 function start(){
   const g=setup([["决斗","闪","杀"],["乐不思蜀","桃","八卦阵"],[],[],[]]);

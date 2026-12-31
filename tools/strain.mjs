@@ -4,22 +4,26 @@ import assert from "node:assert/strict";
 import { actors,laboratory } from "../standard/lab.ts";
 import { act,checkState,createGame,perspective,chooseBotAction,restore,encode } from "../engine/index.ts";
 
-export function playRoster(names,seed,policy="mixed",record,limit=3500,prefer) {
-  const captain=names.findIndex(n=>["袁绍","张角","董卓","曹丕","刘禅","孙策","袁术·雷","孙亮","张绣"].includes(n));
-  const scenario=laboratory(names,{captain:Math.max(0,captain)});
-  let g=createGame(scenario,seed);
-  const moves=[],freq={};
+export function seatPolicy(seed,policy="mixed",prefer) {
   let rng=(seed^0x48ca5341)>>>0;
   const dice=n=>{
     rng=(Math.imul(1664525,rng)+1013904223)>>>0;
     return Math.floor(n*rng/2**32);
   };
+  return v=>prefer?.(v)??(policy==="random" || (policy==="mixed" && !dice(4))?v.actions[dice(v.actions.length)]:chooseBotAction(v));
+}
+
+export function playRoster(names,seed,policy="mixed",record,limit=3500,prefer) {
+  const captain=names.findIndex(n=>["袁绍","张角","董卓","曹丕","刘禅","孙策","袁术·雷","孙亮","张绣"].includes(n));
+  const scenario=laboratory(names,{captain:Math.max(0,captain)});
+  let g=createGame(scenario,seed);
+  const moves=[],freq={},choose=seatPolicy(seed,policy,prefer);
   checkState(g);
   if(record)record(g,null);
   try{
     while(g.result===null && moves.length<limit){
       const v=perspective(g,g.prompt.actor);
-      const a=prefer?.(v)??(policy==="random" || (policy==="mixed" && !dice(4))?v.actions[dice(v.actions.length)]:chooseBotAction(v));
+      const a=choose(v);
       moves.push(a);
       const before=g;
       g=act(g,a);

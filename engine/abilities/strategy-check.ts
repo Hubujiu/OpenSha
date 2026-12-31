@@ -1,3 +1,4 @@
+import {accountOwner,parityAction} from "./training.ts";
 import type { Action,Game } from "../model.ts";
 import { gear,stored,trash } from "../movement.ts";
 import { has,seatOrder } from "../rules.ts";
@@ -19,7 +20,7 @@ function authorized(g:Game,t:Game,a:Action){
   const live=seatOrder(g,a.actor).filter(i=>g.players[i].life==="alive");
   switch(step.name){
     case "首击":return has(p,"摧克") && live.includes(step.target) &&
-      is(marks%2?"奇袭":"横置",[step.target]);
+      is(parityAction(marks).wire,[step.target]);
     case "齐攻":return has(p,"摧克") && marks>7 && live.length>1 && is("齐攻",live.filter(i=>i!==a.actor));
     case "绽火":case "列阵":{
       const linked=live.filter(i=>g.players[i].linked);
@@ -67,7 +68,7 @@ export function strategyValid(g:Game,t:Game,a:Action){
   for(const [i,p] of g.players.entries()){
     const q=t.players[i],before=p.strategy??0,after=q.strategy??0;
     if(!Number.isSafeInteger(after) || after<0)return false;
-    if(p.general?.name!=="陆逊·神"){
+    if(!accountOwner(g,p,"flame")){
       if(before || after)return false;
       continue;
     }

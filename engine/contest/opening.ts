@@ -1,8 +1,15 @@
+import { offerSize } from "../draft.ts";
+import { roleCode } from "../codes.ts";
+import { enqueueEffects } from "../atomic/stack.ts";
+import {hostStatus} from "../atomic/status-boundaries.ts";
+import {applyDraw} from "../atomic/apply.ts";
+import {hostCards,redrawEligible} from "../atomic/card-boundaries.ts";
+import {atom} from "../atomic/commands.ts";
 import {openingVoices} from "../voice-origin.ts";
 import type { General,Seat } from "../cards.ts";
 import type { Game,Player } from "../model.ts";
-import { roster } from "../generated.ts";
-import { draw,emit,randomIndex,shuffle } from "../zones.ts";
+import {partners as roster,fromDraft} from "../abilities/acquisition.ts";
+import {emit,randomIndex,shuffle} from "../zones.ts";
 import { planFor } from "./types.ts";
 import type { Contest } from "./types.ts";
 import { formation } from "./grid.ts";
@@ -88,6 +95,11 @@ export function openContest(g:Game) {
 
 export function draftOptions(g:Game,s:Seat) {
   const d=g.draft!;
+  if (g.scenario.identity?.reviewed) {
+    if (s !== d.order[0]) return [];
+    const row = d.pool[s];
+    return row.slice(0,offerSize(roleCode[g.players[s].role!],row.length));
+  }
   return d.shared?.length && g.scenario.contest!=="court" ? d.shared : d.pool[s];
 }
 
@@ -107,6 +119,7 @@ export function chooseContest(g:Game,actor:Seat,index:number) {
   const draft=g.draft!, c=g.contest!, key=g.scenario.contest!, plan=planFor(key);
   const p=g.players[actor], pool=draft.pool[actor];
   const offers=draftOptions(g,actor);
+  if(!fromDraft(offers[index]))throw Error("Unbound contest choice");
   const [h]=offers.splice(index,1);
   if(offers!==pool) pool.push(h);
   else if(key==="court" && draft.shared) {
@@ -137,23 +150,21 @@ export function chooseContest(g:Game,actor:Seat,index:number) {
     return;
   }
   g.draft=null;
-  shuffle(g,g.drawPile);
-  g.initialOrder=[...g.drawPile];
+  hostCards(g,"deal");
   const seats=ring(g.players.length,g.first);
   for(const [i,s] of seats.entries()) {
     const q=g.players[s];
     q.maxHp=q.hp=startingHp(g,q);
     if(plan.hidden) q.concealed=true;
-    if(i===0)q.shield=plan.hostGuard;
-    if(key==="fort" && (i===0 || i===4)) q.shield=2;
+    hostStatus(g,s,"contestOpen");
     const first=key==="pact"?4+Number(q.general!.hp>=4)+Number(q.partner!.hp>=4):
       key==="auction"?auction(c.offers).firstCards:plan.firstCards;
-    draw(g,q,i===0 ? first : i===seats.length-1 ? plan.lastCards : g.scenario.initialHand);
+    applyDraw(g,atom.draw(q.seat,i===0 ? first : i===seats.length-1 ? plan.lastCards : g.scenario.initialHand));
   }
-  g.stack.push({kind:"start",seat:g.first});
+  enqueueEffects(g,{kind:"start",seat:g.first});
   for(let i=seats.length-1;i>=0;i--) {
     const s=seats[i];
-    if(i>=seats.length-plan.swap || (key==="tandem" && g.players[s].maxHp===3))
-      g.stack.push({kind:"redraw",actor:s});
+    if(redrawEligible(g,s))
+      enqueueEffects(g,{kind:"redraw",actor:s});
   }
 }

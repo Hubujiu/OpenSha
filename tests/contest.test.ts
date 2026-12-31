@@ -1,3 +1,4 @@
+import {yieldBetweenActions} from "./yield.ts";
 import { test,expect } from "nsh/test";
 import { createGame, act } from "../engine/game.ts";
 import type { Game,Effect } from "../engine/model.ts";
@@ -7,7 +8,7 @@ import { checkState } from "../engine/invariants.ts";
 import { perspective } from "../engine/view.ts";
 import { contest, modes } from "../standard/contest.ts";
 import { auction,settleBids } from "../engine/contest/auction.ts";
-import { automatic,layoutIndex,lineup,load,serialize,startTable } from "../ui/session.ts";
+import { automatic,layoutIndex,lineup,load,serialize,startTable } from "../standard/archive-session.ts";
 import { planFor } from "../engine/contest/types.ts";
 import type { Contest } from "../engine/contest/types.ts";
 import { gridDistance,reachable } from "../engine/contest/events.ts";
@@ -249,9 +250,12 @@ test("the grid has walls, collision, path blocking and a single move per turn",(
 
 // Each complete match needs its own NSH synchronous execution budget.
 for(const [key,seed] of [["squads",77],["stratagem",136],["triad",77],["relay",9]] as const){
-  test(`regression for allied prompts, concealed spies and relay deaths: ${key} seed ${seed} finishes`,()=>{
+  test(`regression for allied prompts, concealed spies and relay deaths: ${key} seed ${seed} finishes`,async()=>{
     let g=createGame(contest(key),seed);
-    while(g.prompt && g.revision<2000)g=auto(g);
+    while(g.prompt && g.revision<2000){
+      g=auto(g);
+      if(g.revision%32===0)await yieldBetweenActions();
+    }
     expect(g.result!==null).toBe(true);
     checkState(g);
   });
@@ -431,7 +435,7 @@ for(const [key,seed] of [["surge",297],["surge",692],["surge",1133],["streak",15
       if(random)rng=(Math.imul(22695477,rng)+1)>>>0;
       g=act(g,random?v.actions[Math.floor(rng/2**32*v.actions.length)]:chooseBotAction(v));
       // NSH applies its two-second budget to each synchronous JS call.
-      if(g.revision%128===0)await new Promise<void>(resolve=>setTimeout(resolve,0));
+      if(g.revision%32===0)await yieldBetweenActions();
     }
     expect(typeof g.result).toBe("number");
     checkState(g);

@@ -1,9 +1,10 @@
 import type {Action,Game} from "../engine/model.ts";
-import {newMatch,submit,trySubmit,perspective,chooseBotAction,encode,restore} from "../engine/index.ts";
+import {newMatch,submit,trySubmit,perspective,chooseBotAction,encode} from "../engine/index.ts";
+import {restoreChunks} from "../engine/match.ts";
 import {command,project} from "../engine/kernel.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
-import {caoAng} from "../engine/abilities/caoang-binding.ts";
-import {canKangKai} from "../engine/abilities/caoang.ts";
+import {caoAng} from "./caoang-reference.ts";
+import {offersGift} from "../engine/atomic/transfers.ts";
 import {hand,gear,table} from "../engine/movement.ts";
 import {pilotSpeech} from "../ui/hero-voice.ts";
 function check(ok:unknown,msg:string):asserts ok{if(!ok)throw Error(msg)}
@@ -39,7 +40,12 @@ function* steps(seed:number,policy:Policy,capture=false){
       check(v.prompt?.kind==="pick" && v.prompt.options.length===0 && v.actions.length===0,"KangKai private choice leaked");
       const wrong=trySubmit(m,{...a,index:q.options.length});check(!wrong.accepted && wrong.match===m,"invalid choice accepted");c.badIndex++;
       const restoreKey=q.title==="慷忾"?"restoreOffer":q.title==="慷忾 · 交牌"?"restoreGift":"restoreEquip";
-      if(!c[restoreKey]){yield;check(encode(restore(scenario,encode(m)))===encode(m),"private checkpoint restore differs");c[restoreKey]++;yield;}
+      if(!c[restoreKey]){
+        yield;
+        const restored=yield* restoreChunks(scenario,encode(m));
+        check(encode(restored)===encode(m),"private checkpoint restore differs");
+        c[restoreKey]++;yield;
+      }
     }
     const stale=trySubmit(m,{...a,at:a.at-1}),foreign=trySubmit(m,{...a,actor:(a.actor+1)%g.players.length});
     check(!stale.accepted && stale.match===m && !foreign.accepted && foreign.match===m && JSON.stringify(g)===before,"invalid action changed state");c.stale++;c.foreign++;
@@ -50,7 +56,7 @@ function* steps(seed:number,policy:Policy,capture=false){
     if(ang && q.kind==="pick" && a.type==="choose"){
       if(q.title==="慷忾"){
         c.offers++;
-        const step=q.options[0].steps[0];check(step.kind==="caoAng"&&step.stage==="accept"&&canKangKai(g,q.actor,step.use),"incorrect target eligibility");
+        const step=q.options[0].steps[0];check(step.kind==="giftOffer"&&step.stage==="accept"&&offersGift(g,q.actor,step.use),"incorrect target eligibility");
         const skill=events.filter(e=>e.type==="skill" && e.origin?.versionKey===caoAng && e.origin.skillId==="sk-3440");
         if(a.index===0){
           c.accept++;check(skill.length===1,"accepted skill did not publish exactly once");
@@ -60,7 +66,7 @@ function* steps(seed:number,policy:Policy,capture=false){
           check(routed.some(e=>e.seq===skill[0].seq && e.address.kind==="skill" && e.address.branchId==="assist"),"exact voice route missing");c.voice++;
         }else{c.decline++;check(!skill.length,"decline emitted skill");}
       }else if(q.title==="慷忾 · 交牌"){
-        const step=q.options[a.index].steps[0];check(step.kind==="caoAng"&&step.stage==="transfer","wrong private payment");
+        const step=q.options[a.index].steps[0];check(step.kind==="giftOffer"&&step.stage==="transfer","wrong private payment");
         const id=step.card,target=step.target;const wasGear=Object.values(g.players[q.actor].equipment).includes(id);
         check(next.state.transfers.some(m=>m.id===id && m.src===(wasGear?gear(q.actor):hand(q.actor)) && m.dst===hand(target)),"actual transfer missing");
         check(events.filter(e=>e.type==="reveal"&&e.actor===target&&e.card===id).length===1,"gift not revealed once");
@@ -69,7 +75,7 @@ function* steps(seed:number,policy:Policy,capture=false){
           c.equipGift++;check(next.state.prompt?.kind==="pick"&&next.state.prompt.actor===target&&next.state.prompt.title==="慷忾 · 使用装备","recipient did not receive equipment choice");
         }else{c.plainGift++;check(next.state.prompt?.kind!=="pick"||next.state.prompt.title!=="慷忾 · 使用装备","non-equipment offered use");}
       }else{
-        const step=q.options[0].steps[0];check(step.kind==="caoAng"&&step.stage==="equip"&&step.target===q.actor,"wrong equipment recipient");
+        const step=q.options[0].steps[0];check(step.kind==="giftOffer"&&step.stage==="equip"&&step.target===q.actor,"wrong equipment recipient");
         if(a.index===0){c.equipUse++;check(events.some(e=>e.type==="play"&&e.actor===q.actor&&e.card===step.card),"no actual equipment use");
           check(next.state.transfers.some(m=>m.id===step.card&&m.src===hand(q.actor)&&m.dst===table)&&next.state.transfers.some(m=>m.id===step.card&&m.src===table&&m.dst===gear(q.actor)),"equipment not physically installed");
         }else{c.equipDecline++;check(!events.some(e=>e.type==="play"&&e.actor===q.actor&&e.card===step.card),"declined equipment played");
@@ -78,10 +84,12 @@ function* steps(seed:number,policy:Policy,capture=false){
     }
     check(!voice.take(),"unapproved recording queued");check(!voice.observe(perspective(next.state,Math.max(owner,0)),seq).length,"voice replayed");
     if(capture)trace.moves.push({action:command(a),next:project(next.state)});
-    m=next;if(m.state.revision%32===0)yield;
+    m=next;if(m.state.revision%16===0)yield;
   }
   check(m.state.result!==null&&c.selected===1,"game did not finish");yield;
-  const restored=restore(scenario,encode(m));check(encode(restored)===encode(m)&&JSON.stringify(restored.state)===JSON.stringify(m.state),"terminal replay differs");
+  // Forward every validated save page to the headless runner's scheduler.
+  const restored=yield* restoreChunks(scenario,encode(m));
+  check(encode(restored)===encode(m)&&JSON.stringify(restored.state)===JSON.stringify(m.state),"terminal replay differs");
   voice.reset(caoAng,m.state.sequence);check(!voice.observe(perspective(restored.state,owner),m.state.sequence).length,"restored voice replayed");
   return {summary:{key:caoAng,seed,policy,moves:m.state.revision,owner,result:m.state.result,...c},trace,windows};
 }

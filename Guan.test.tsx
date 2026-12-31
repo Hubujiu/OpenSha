@@ -2,13 +2,13 @@ import {open,expect,test} from "nsh/test";
 import {enableHeroPilot,pilotVersion} from "./content/hero-pilot.ts";
 import {newMatch,submit,encode,trySubmit,legalActions,perspective} from "./engine/index.ts";
 import {pilotIdentity} from "./standard/hero-pilot.ts";
-import {load,SAVE_KEY} from "./ui/session.ts";
+import {load,SAVE_KEY} from "./standard/archive-session.ts";
 import {guanDecision} from "./tests/guan.ts";
 
 for(const [key,name,step,id] of [["msgs-3120-classic","毌丘俭",13,"sk-3121"]] as const){
   if(enableHeroPilot && String(pilotVersion)!==key)continue;
   if(enableHeroPilot)test(name+" · draft and load",async()=>{
-    const app=await open("./App.tsx",{width:1280,height:720,clock:{time:1}});
+    const app=await open("./tests/Archive.tsx",{width:1280,height:720,clock:{time:1}});
     await app.press("启动游戏");
     await app.waitFor("id:new");
     await app.press("id:new");
@@ -28,7 +28,7 @@ for(const [key,name,step,id] of [["msgs-3120-classic","毌丘俭",13,"sk-3121"]]
     expect(other.prompt?.kind==="pick" && other.prompt.options).toEqual([]);
     expect(trySubmit(m,{...a[0],actor:1}).accepted).toBe(false);
     expect(encode(m)).toBe(before);
-    const app=await open("./App.tsx",{width:1280,height:720,clock:{time:1},storage:{[SAVE_KEY]:before}});
+    const app=await open("./tests/Archive.tsx",{width:1280,height:720,clock:{time:1},storage:{[SAVE_KEY]:before}});
     await app.press("启动游戏");
     await app.waitFor("id:resume");
     await app.press("id:resume");
