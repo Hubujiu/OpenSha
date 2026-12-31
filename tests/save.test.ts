@@ -41,11 +41,28 @@ test("same-id edited cards and shallowly frozen options cannot reuse a cached sa
   expect(()=>restore({...s,baseRange:2},save)).toThrow();
 });
 
+test("a save shorter than one history page yields before completing its replay",async()=>{
+  const s=contest("streak");
+  let m=newMatch(s,158);
+  for(let i=0;i<20;i++)m=automatic(m);
+  let yielded=false;
+  const timer=setTimeout(()=>{yielded=true},0);
+  const resumed=await restoreAsync(s,encode(m));
+  clearTimeout(timer);
+  expect(yielded).toBe(true);
+  expect(resumed).toEqual(m);
+});
+
 test("asynchronous restore yields, matches synchronous state and rejects a later noncanonical command",async()=>{
   const s=contest("streak");
   let m=newMatch(s,158);
-  for(let i=0;i<140;i++)m=automatic(m);
+  for(let i=0;i<140;i++){
+    m=automatic(m);
+    if(i%16===15)await yieldBetweenActions();
+  }
+  await yieldBetweenActions();
   const text=encode(m),synchronous=restore(s,text);
+  await yieldBetweenActions();
   let yielded=false;
   const timer=setTimeout(()=>{yielded=true},0);
   const restored=await restoreAsync(s,text);

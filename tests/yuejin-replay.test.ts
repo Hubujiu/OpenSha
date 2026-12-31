@@ -1,4 +1,5 @@
 import {replayUntil} from "./replay-until.ts";
+import {yieldBetweenActions} from "./yield.ts";
 import {test,expect} from "nsh/test";
 import {encode,perspective,submit,trySubmit} from "../engine/index.ts";
 import {loadAsync} from "../standard/archive-session.ts";
@@ -63,6 +64,7 @@ for(const [seed,variant,rev,branch,source,target] of [
   expect(events[i]).toMatchObject({type:"skill",actor:source,name:"骁果"});
   const queue=heroVoiceQueue([]);
   queue.reset(key,t.sequence);
+  await yieldBetweenActions();
   queue.observe(publicVoiceEvents(key,perspective((await loadAsync(encode(n))).state,viewer).events));
   expect(queue.take()).toBe(undefined);
   if(branch==="damage"){

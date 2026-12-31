@@ -17,6 +17,9 @@ export interface Match {
 type History = {previous?:History; rows:readonly Action[]; json?:string};
 const pages=new WeakMap<Match,History>();
 const pageSize=32;
+// Storage pages are a serialization optimization. Schedule fewer transitions
+// per turn of the UI event loop, including replays shorter than one page.
+const restoreBatchSize=12;
 function protect(a:Action) {
   if((a.type==="play" || a.type==="respond") && a.materials)Object.freeze(a.materials);
   if(a.type==="play" && a.extra)Object.freeze(a.extra);
@@ -158,7 +161,7 @@ export function* restoreChunks(scenario: Scenario, text: string): Generator<void
       throw new Error("Noncanonical legacy move");
     state=next.state;
     history=append(history,next.action);
-    if(++count%pageSize===0)yield;
+    if(++count%restoreBatchSize===0)yield;
   }
   if (state.contest?.checkingLegacyCourt) delete state.contest.checkingLegacyCourt;
   return replay(state,history);
@@ -171,7 +174,7 @@ export function restore(scenario: Scenario, text: string): Match {
   return next.value;
 }
 
-/** Long saves must let the UI and host watchdog run between command pages.
+/** Let the UI and host watchdog run between complete batches of commands.
  * Parsing, canonical commands, rules and the final state match restore(). */
 export async function restoreAsync(scenario: Scenario, text: string): Promise<Match> {
   const chunks=restoreChunks(scenario,text);

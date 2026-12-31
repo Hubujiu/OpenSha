@@ -1,5 +1,6 @@
 import {test,expect} from "nsh/test";
-import {newMatch,submit,trySubmit,encode,restore,perspective} from "../engine/index.ts";
+import {newMatch,submit,trySubmit,encode,restore,restoreAsync,perspective} from "../engine/index.ts";
+import {yieldBetweenActions} from "./yield.ts";
 import {project,certify,command} from "../engine/kernel.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
 import {haoHero,haoSkill,haoDelta} from "./h4b-hao-reference.ts";
@@ -20,14 +21,17 @@ test("[sk-2649] candidate 镇骨 draw cap differs from unchanged legacy discard 
   }
 });
 
-test("[sk-2649] real identity private selection and two separate closing orders",()=>{
+test("[sk-2649] real identity private selection and two separate closing orders",async()=>{
   let m=newMatch(mode,0);
-  while(m.state.prompt&&project(m.state).pilot.tag!=="orderChoice")m=submit(m,haoDecision(m.state,"draw"));
+  while(m.state.prompt&&project(m.state).pilot.tag!=="orderChoice"){
+    m=submit(m,haoDecision(m.state,"draw"));
+    if(m.state.revision%16===0)await yieldBetweenActions();
+  }
   const q=m.state.prompt!;
   expect(q.kind).toBe("pick");
   expect(m.state.players[q.actor].general?.versionKey).toBe(haoHero.versionKey);
   expect(perspective(m.state,(q.actor+1)%5).actions).toHaveLength(0);
-  expect(restore(mode,encode(m)).state).toEqual(m.state);
+  expect((await restoreAsync(mode,encode(m))).state).toEqual(m.state);
   if(q.kind!=="pick")throw Error("Missing prompt");
   const declined=submit(m,{type:"choose",actor:q.actor,at:m.state.revision,index:q.options.length-1});
   expect(project(declined.state).pilot.handOrders).toHaveLength(0);
@@ -44,6 +48,7 @@ test("[sk-2649] real identity private selection and two separate closing orders"
   while(m.state.prompt&&m.state.revision<1000&&later===0){
     const g=m.state;
     m=submit(m,haoDecision(g,"draw"));
+    if(m.state.revision%16===0)await yieldBetweenActions();
     later+=project(m.state).pilot.handSettlements.filter(x=>!x.expired&&x.orderTurn===r.orderTurn&&x.turn>x.orderTurn&&x.target===r.target).length;
   }
   expect(later).toBe(1);

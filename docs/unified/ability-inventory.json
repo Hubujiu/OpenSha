@@ -47390,25 +47390,25 @@
         },
         {
           "file": "engine/match.ts",
-          "line": 80,
-          "function": "row",
-          "form": "resolved-data-binding"
-        },
-        {
-          "file": "engine/match.ts",
-          "line": 84,
-          "function": "row",
-          "form": "resolved-data-binding"
-        },
-        {
-          "file": "engine/match.ts",
-          "line": 95,
+          "line": 102,
           "function": "unpack",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/match.ts",
-          "line": 99,
+          "line": 83,
+          "function": "row",
+          "form": "resolved-data-binding"
+        },
+        {
+          "file": "engine/match.ts",
+          "line": 87,
+          "function": "row",
+          "form": "resolved-data-binding"
+        },
+        {
+          "file": "engine/match.ts",
+          "line": 98,
           "function": "unpack",
           "form": "resolved-data-binding"
         },
@@ -47534,22 +47534,22 @@
         },
         {
           "file": "engine/match.ts",
-          "line": 80,
-          "function": "row"
-        },
-        {
-          "file": "engine/match.ts",
-          "line": 84,
-          "function": "row"
-        },
-        {
-          "file": "engine/match.ts",
-          "line": 95,
+          "line": 102,
           "function": "unpack"
         },
         {
           "file": "engine/match.ts",
-          "line": 99,
+          "line": 83,
+          "function": "row"
+        },
+        {
+          "file": "engine/match.ts",
+          "line": 87,
+          "function": "row"
+        },
+        {
+          "file": "engine/match.ts",
+          "line": 98,
           "function": "unpack"
         },
         {
@@ -47653,14 +47653,14 @@
         },
         {
           "file": "engine/match.ts",
-          "line": 80,
+          "line": 83,
           "target": "engine/skill-dsl/progress-book.ts",
           "function": "wireCode",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/match.ts",
-          "line": 84,
+          "line": 87,
           "target": "engine/skill-dsl/progress-book.ts",
           "function": "wireCode",
           "precision": "resolved-native-host-call"
@@ -94617,7 +94617,7 @@
     "engine/kernel.ts": "6b8e6d28e843c911b300cd9f51430f91441c35940dd1d7247e40cee6a2bab193",
     "engine/ledger.ts": "3a067797f666a1ccc11c186b7421275b29dec1a6d1030d4ec6625170f05e7438",
     "engine/legacy-stock-save.ts": "72ee2410ad5c2aa40e35db25634da0c62b3f49fa0a4aed6a84562e351fe19a7c",
-    "engine/match.ts": "7a52af7d2085a48820aac3699da73d9a6c857ee5b984befc4e077568817248ef",
+    "engine/match.ts": "abe7b7f4b53ab6c2963ad9dca2ac9951f31b93e679c1169d6f00808dfd822507",
     "engine/model.ts": "d12fff15e4f0fba98da2f61f090123a1405b7a7bf0b6eb75e57d2418c59a4ca5",
     "engine/movement.ts": "9f2dc83548f53f9885ba67bfe1a404d4e26d442d133578f6e86b8d1a0a88eb04",
     "engine/phase-hooks.ts": "d490c78b155c86b8cc101751fc33a444e30daf4ef6e205832dd879927a67fc35",

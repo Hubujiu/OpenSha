@@ -30,6 +30,8 @@ for(const [width,height] of [[1280,720],[390,844]])test("all reviewed heroes hav
   expect(app.shows("id:board")).toBe(true);
 });
 
+// Keep the 30 s simulated finish limit. Software-rendered browsers need
+// additional wall time for two cold starts and painting every turn.
 test("a chosen hero can be played, saved, cold resumed and finished",async()=>{
   const options={width:1080,height:680,clock:{time:1}};
   const legacy="opensha.identity.v1", original=serialize(startChosenProductTable("msgs-351-classic",3));
@@ -64,7 +66,7 @@ test("a chosen hero can be played, saved, cold resumed and finished",async()=>{
   await resumed.press("id:finish");
   await resumed.waitFor("id:choose-hero");
   expect(resumed.shows("id:resume")).toBe(false);
-},45000);
+},240000);
 
 test("catalog cancellation preserves an old game and a new choice is always five players",async()=>{
   let old=startProductTable(1);

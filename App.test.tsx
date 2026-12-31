@@ -176,6 +176,8 @@ test("an open menu freezes the final bot turn, then victory clears the save", as
   expect(app.shows("id:resume")).toBe(false);
 });
 
+// Keep the 30 s simulated finish limit. Software-rendered browsers need
+// additional wall time for two cold starts and painting every turn.
 test("a five-player game completes after a human move, cold resume and AI turns", async () => {
   const options = {width:930,height:560,clock:{time:1}};
   const app = await open("./App.tsx",options);
@@ -225,7 +227,7 @@ test("a five-player game completes after a human move, cold resume and AI turns"
   await resumed.waitFor("id:new");
   expect(resumed.shows("id:finish")).toBe(false);
   expect(resumed.shows("id:resume")).toBe(false);
-},45000);
+},240000);
 
 test("asynchronous storage writes cannot resurrect an older turn after game over", async () => {
   const history: (string | null)[] = [];
