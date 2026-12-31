@@ -8,6 +8,7 @@ import {productCards, productLayout} from "../../standard/product-table.ts";
 import {play, position} from "./positions.mjs";
 import {reference} from "./reference.mjs";
 import {cardActions} from "./card-actions.mjs";
+import {fanChoices,gudingDamage} from "./equipment.mjs";
 
 const roles = ["zhu","zhong","fan","nei"];
 const suits = {spade:"♠",heart:"♥",club:"♣",diamond:"♦"};
@@ -140,7 +141,8 @@ export async function verifyCore(root, skills) {
   const summary=table(config,mode,env);
   const {byName,...physical}=deck([standard,extra]);
   skills ??= await reference("character/standard/skill.js",root,env);
-  return {...summary,...physical,targets:targeting(byName),...await cardActions(byName,skills.kongcheng,env,singles)};
+  return {...summary,...physical,targets:targeting(byName),...await cardActions(byName,skills.kongcheng,env,singles),
+    fanChoices:await fanChoices(extra,skills,env),gudingDamage:await gudingDamage(extra)};
 }
 
 if (import.meta.main) console.log("CORE",JSON.stringify(await verifyCore(process.argv[2])));

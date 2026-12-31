@@ -63,8 +63,8 @@
 | [strikes.ts#L48](../../../engine/atomic/strikes.ts#L48) | `enabled` | `has(a.key)` | compiled-programs | 2 |
 | [suits.ts#L21](../../../engine/atomic/suits.ts#L21) | `ready` | `has(a.key)` | compiled-programs | 2 |
 | [transfers.ts#L36](../../../engine/atomic/transfers.ts#L36) | `program` | `has(h.key)` | compiled-programs | 3 |
-| [rules.ts#L341](../../../engine/rules.ts#L341) | `materials` | `has(key)` | compiled-programs | 1 |
-| [rules.ts#L408](../../../engine/rules.ts#L408) | `activeSkills.ready` | `has(name)` | literal-callers | 1 |
+| [rules.ts#L344](../../../engine/rules.ts#L344) | `materials` | `has(key)` | compiled-programs | 1 |
+| [rules.ts#L411](../../../engine/rules.ts#L411) | `activeSkills.ready` | `has(name)` | literal-callers | 1 |
 
 ## 实验台订阅副本
 

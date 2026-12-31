@@ -19,7 +19,7 @@ import {transferAt} from "./skill-dsl/transfer-book.ts";
 import {discounted,gateAllows,interceptAt} from "./skill-dsl/intercept-book.ts";
 import {actionProgram} from "./atomic/actions.ts";
 import {duelCandidates,pairedDuel} from "./skill-dsl/actions.ts";
-import {recruitment,materialFacts,prohibits,querySkills,unboundedRange} from "./atomic/queries.ts";
+import {fanConversion,recruitment,materialFacts,prohibits,querySkills,unboundedRange} from "./atomic/queries.ts";
 import type {ChallengeProgram} from "./skill-dsl/challenges.ts";
 import {quota as challengeQuota} from "./skill-dsl/challenge-book.ts";
 import {challengePrograms,historyPrograms} from "./skill-dsl/installed.ts";
@@ -94,12 +94,15 @@ export function material(s: Frame, p: Person, c: Command): boolean {
     decide(s.book,rulesView(s),"@suit",s.actor,null,{name:raw,family:families[group]},ink,0,3):ink;
   if (c.name === "") return held(p,i) && name===raw;
   if (c.name === name) return held(p,i) && name!==raw;
-  if(c.name==="火杀" && equipped(p)==="朱雀羽扇" && name==="杀")return true;
   const zone=p.hand.includes(i)?"hand":p.storage.includes(i)?"storage":p.equipment.includes(i)?"equipment":null;
   if(zone===null)return false;
   const suits=["♠","♥","♣","♦"] as const;
-  return querySkills(visible(s,p,s.actor),"viewAs",materialFacts(zone,name,tags.get(name)===1,
-    suits[suit],suits[ink],s.owner===s.actor,s.demand===4)).some(r=>r.value===c.name);
+  const forms=querySkills(visible(s,p,s.actor),"viewAs",materialFacts(zone,name,tags.get(name)===1,
+    suits[suit],suits[ink],s.owner===s.actor,s.demand===4));
+  return forms.some(r=>r.value===c.name) || c.name==="火杀" &&
+    fanConversion(equipped(p),name,forms.some(r=>r.value==="杀"),{
+      reviewed:s.reviewed,using:c.kind===2||c.kind===6&&s.borrowUse,spent:weapon(p)===i,
+    });
 }
 
 export function rulesView(s:Frame): View {

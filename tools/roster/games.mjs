@@ -8,6 +8,56 @@ import {startChosenProductTable} from "../../standard/product-table.ts";
 // five-seat draft. All unlisted commands use the regular bot policy.
 // Resume immediately before the boundary and play through the result.
 export function* timingGames() {
+  // The same shuffle deals a red Dodge and the fan to both conversion
+  // owners. The defender can evade in one game and takes fire in the other.
+  for (const [key,hero] of [["msgs-355-classic","赵云"],["msgs-228-classic","关羽"]]) {
+    const seed=4, match=startChosenProductTable(key,seed);
+    yield {
+      id:"fan-"+key,scenario:match.state.scenario,seed,draft:match.moves,coldAt:6,
+      select(view,bot) {
+        if (view.revision!==5 && view.revision!==6) return bot;
+        const use=view.actions.find(a => a.type==="play" && (view.revision===5 ?
+          !a.as && view.scenario.cards[a.card].name==="朱雀羽扇" :
+          a.as==="火杀" && a.target===1 && view.scenario.cards[a.card].name==="闪"));
+        assert(use,hero+" must be able to convert the Dodge after equipping the fan");
+        return use;
+      },
+      checkTiming(g,a,next) {
+        const p=g.players[0], fan=p.equipment.weapon;
+        assert.equal(p.general.name,hero);
+        assert.equal(g.scenario.cards[fan].name,"朱雀羽扇");
+        assert.equal(g.scenario.cards[a.card].name,"闪");
+        assert.equal(a.as,"火杀");
+        assert.equal(next.players[0].equipment.weapon,fan);
+        assert(!next.players[0].hand.includes(a.card));
+        assert.equal(next.turn.attacks,1);
+        if (next.prompt.kind==="evade") assert.equal(next.prompt.attack.nature,"fire");
+        else assert(next.events.some(e=>e.seq>g.sequence && e.type==="damage" &&
+          e.actor===1 && e.source===0 && e.amount===1 && e.nature==="fire"));
+      },
+    };
+  }
+  const bladeSeed=700, blade=startChosenProductTable("msgs-2078-classic",bladeSeed);
+  yield {
+    id:"guding",scenario:blade.state.scenario,seed:bladeSeed,draft:blade.moves,coldAt:52,
+    choices:{50:1,51:1,52:0},
+    checkTiming(g,a,next) {
+      const [source,,target]=g.players, cards=g.scenario.cards;
+      assert.equal(source.general.name,"吕布");
+      assert.equal(cards[source.equipment.weapon].name,"古锭刀");
+      assert.equal(target.general.name,"赵云");
+      assert.equal(g.prompt.kind,"evade");
+      assert.equal(g.prompt.attack.needed,2);
+      assert.equal(cards[g.prompt.attack.card].name,"火杀");
+      assert.deepEqual(target.hand,[a.card]);
+      assert.equal(cards[a.card].name,"杀");
+      assert.equal(a.as,"闪");
+      assert.deepEqual(next.players[2].hand,[]);
+      assert.equal(next.players[2].hp,target.hp-2);
+      assert(next.events.some(e=>e.seq>g.sequence && e.type==="damage" &&
+        e.actor===2 && e.source===0 && e.amount===2 && e.nature==="fire"));
+    },
+  };
   const borrowSeed = 1404324761;
   const borrow = startChosenProductTable("msgs-359-classic",borrowSeed);
   yield {

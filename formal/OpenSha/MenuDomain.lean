@@ -18,7 +18,7 @@ def faces (s : Frame) (p : Person) (kind id : Nat) : List Command :=
   let face := aliasOf s p id
   let printed := if held p id then [body s kind [id] (if face == Deck.face id then "" else face)] else []
   let clauses := queries s s.actor p "viewAs" (observedMaterial s p id face)
-  let weaponFaces := if weapon p == "朱雀羽扇" && face == "杀" then ["火杀"] else []
+  let weaponFaces := if fanConversion s p kind id face (clauses.any (·.value == "杀")) then ["火杀"] else []
   printed ++ ((clauses.map (·.value) ++ weaponFaces).eraseDups.filter (· != face)).map
     fun name => body s kind [id] name
 

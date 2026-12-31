@@ -5,7 +5,7 @@ import {hostStatus} from "./atomic/status-boundaries.ts";
 import {announceSkill,applyDraw,applyFlag,applyHeal} from "./atomic/apply.ts";
 import {atom} from "./atomic/commands.ts";
 import {eventRules,startEvent,turnBonus} from "./atomic/events.ts";
-import {recoveryBonus,responseCount} from "./atomic/queries.ts";
+import {gudingBonus,recoveryBonus,responseCount} from "./atomic/queries.ts";
 import {fieldAfterUse,observeCard} from "./atomic/fields.ts";
 import {trackMaterials} from "./atomic/stocks.ts";
 import {onTargeted,onCommit} from "./atomic/reserves.ts";
@@ -291,7 +291,7 @@ export function applyCard(g: Game, u: Use) {
     case "attack": {
       const slash = e.aim === "other";
       const weapon = item(g, p, "weapon");
-      const bonus = (u.bonus ?? 0) + Number(slash && weapon === "古锭刀" && !t.hand.length)
+      const bonus = (u.bonus ?? 0) + (slash ? gudingBonus(weapon,t.hand.length,g.scenario.identity?.reviewed,"attack") : 0)
         + (slash && g.turn.seat===actor?turnBonus(g.turn.flags,"slash"):0);
       const strike: Effect = { kind: "attack", source: actor, target: t.seat, card, damage: e.amount + bonus,
         ...(u.strikeId?{strikeId:u.strikeId}:{}),

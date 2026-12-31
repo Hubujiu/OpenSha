@@ -238,6 +238,8 @@ run_cmd do
 #print axioms OpenSha.Kernel.discard_not_protected
 #print axioms OpenSha.Kernel.can_finish_discard
 #print axioms OpenSha.Intent.no_alias_equipment
+#print axioms OpenSha.Intent.fan_use_only
+#print axioms OpenSha.Intent.fan_after_payment
 #print axioms OpenSha.Intent.extra_all_targets
 #print axioms OpenSha.Intent.ordinary_quota
 #print axioms OpenSha.Intent.recruit_has_helper

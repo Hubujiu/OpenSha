@@ -194,6 +194,24 @@ theorem view_as_owned {s : Frame} {p : Person} {i : Nat} {face name : String}
     (h : viewAs s p i face name) : held p i = true ∨ i ∈ p.equipment := by
   simpa using (Bool.and_eq_true _ _).mp h |>.1
 
+/-- Evaluate the weapon after payment and the attack on its declared face.
+    Historical games retain their original menus. -/
+def fanConversion (s : Frame) (p : Person) (kind id : Nat) (face : String) (converted : Bool) :=
+  if s.reviewed? == some true then
+    (kind == 2 || (kind == 6 && s.borrowUse)) && weapon p [id] == "朱雀羽扇" &&
+      (face == "杀" || converted)
+  else weapon p == "朱雀羽扇" && face == "杀"
+
+theorem fan_use_only {s : Frame} (p : Person) (id : Nat) (face : String) (converted : Bool)
+    (active : s.reviewed? = some true) (reply : s.borrowUse = false) :
+    fanConversion s p 6 id face converted = false := by
+  simp [fanConversion,active,reply]
+
+theorem fan_after_payment {s : Frame} {p : Person} {id : Nat} (kind : Nat) (face : String)
+    (converted : Bool) (active : s.reviewed? = some true) (lost : weapon p [id] ≠ "朱雀羽扇") :
+    fanConversion s p kind id face converted = false := by
+  simp [fanConversion,active,lost]
+
 /-- Conversion has to be witnessed by the physical cards and an actual
 skill or weapon. Ownership and disjointness are checked by the outer gate. -/
 def ordinaryMaterial (s : Frame) (p : Person) (c : Command) : Bool :=
@@ -203,7 +221,8 @@ def ordinaryMaterial (s : Frame) (p : Person) (c : Command) : Bool :=
     let face := aliasOf s p i
     if c.name = "" then held p i && face == Deck.face i
     else if c.name = face then held p i && face != Deck.face i
-    else viewAs s p i face c.name || (c.name == "火杀" && weapon p == "朱雀羽扇" && face == "杀")
+    else viewAs s p i face c.name ||
+      (c.name == "火杀" && fanConversion s p c.kind i face (viewAs s p i face "杀"))
   | [i,j] => weapon p == "丈八蛇矛" && c.name == "杀" && held p i && held p j
   | _ => false
 

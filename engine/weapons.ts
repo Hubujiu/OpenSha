@@ -1,6 +1,6 @@
 import { enqueueEffects } from "./atomic/stack.ts";
 import {atom} from "./atomic/commands.ts";
-import {prohibits} from "./atomic/queries.ts";
+import {gudingBonus,prohibits} from "./atomic/queries.ts";
 import type { Attack, Effect, Game, Option } from "./model.ts";
 import { cost } from "./abilities/payment.ts";
 import { ask } from "./responses.ts";
@@ -60,7 +60,8 @@ export function hit(g: Game, a: Attack) {
   const p = g.players[source], t = g.players[target];
   const e = def(g, a).effect;
   const weapon = e.kind === "attack" && e.aim === "other" ? item(g, p, "weapon") : "";
-  const harm: Effect = atom.damage(source,target,a.damage,a.nature,true,
+  const bonus = gudingBonus(weapon,t.hand.length,g.scenario.identity?.reviewed,"hit");
+  const harm: Effect = atom.damage(source,target,a.damage+bonus,a.nature,true,
     ["strike",a.card,a.materials,a.ignoreArmor,e.kind==="attack"&&e.aim==="other"]);
   if (weapon === "寒冰剑" && (t.hand.length || Object.keys(t.equipment).length)) {
     pick(g, source, "寒冰剑", [

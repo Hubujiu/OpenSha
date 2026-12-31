@@ -38,6 +38,20 @@ export function viewAs(p:Player,id:number,card:Card,physical:Card,own:boolean,re
   return querySkills(p,"viewAs",materialFacts(zone,card.name,card.effect.kind==="attack"&&card.effect.aim==="other",
     card.suit,physical.suit,own,rescue));
 }
+// The fan changes an ordinary attack after its material has been paid.
+// A forced attack is a use. An answer to a duel is only a response.
+export function fanConversion(weapon:string|undefined, face:string, converted:boolean,
+    window:{reviewed?:boolean;using:boolean;spent:boolean}){
+  if(weapon!=="朱雀羽扇")return false;
+  if(!window.reviewed)return face==="杀";
+  return window.using && !window.spent && (face==="杀" || converted);
+}
+// Direct Slash only. Old recordings sampled the hand before evasion.
+// Reviewed games sample it once when damage begins, after all responses.
+export function gudingBonus(weapon:string|undefined, hand:number, reviewed:boolean|undefined,
+    point:"attack"|"hit") {
+  return Number(weapon==="古锭刀" && hand===0 && point===(reviewed?"hit":"attack"));
+}
 export function prohibits(owner:SkillOwner,face:string,shape:QueryFacts["shape"],hand:number) {
   return querySkills(owner,"prohibit",{face,shape,hand:hand===0?"empty":"nonempty"}).length>0;
 }

@@ -34,7 +34,7 @@ import { allowed,discardPlan,hasHandRules,aliasOf,permissions,inRange,rangeModif
 import { learned,has,suppressedArmor } from "./abilities/loadout.ts";
 import { afterPayment, statQuery, activeName, activeRules, distanceQuery, listens, snapshot } from "./ruleset/core.ts";
 import type { Card, Scenario, Seat, Slot } from "./cards.ts";
-import {prohibits,recruitment,unboundedRange,viewAs} from "./atomic/queries.ts";
+import {fanConversion,prohibits,recruitment,unboundedRange,viewAs} from "./atomic/queries.ts";
 import { def } from "./zones.ts";
 import { rule } from "./vm.ts";
 import { attackBudget, contestActions, exhausted,gridDistance, isLord } from "./contest/events.ts";
@@ -328,7 +328,10 @@ function conversions(g: Game, p: Player, id: number, q: Prompt, shape?:Card): st
   for(const row of viewAs(p,id,card,g.scenario.cards[id],g.turn.seat===p.seat,q.kind==="rescue")){
     names.push(row.value);
   }
-  if (item(g, p, "weapon") === "朱雀羽扇" && card.name === "杀") names.push("火杀");
+  if (fanConversion(item(g,p,"weapon"),card.name,names.includes("杀"),{
+    reviewed:g.scenario.identity?.reviewed,using:q.kind==="play"||q.kind==="borrow",
+    spent:p.equipment.weapon===id,
+  })) names.push("火杀");
   return names.filter((name,i) => name !== card.name && names.indexOf(name)===i);
 }
 

@@ -3,10 +3,61 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {legalActions, perspective} from "../../engine/index.ts";
+import {authorize,command,project} from "../../engine/kernel.ts";
 import {activate, choices, move, opening, pick, play, position, respond, take} from "./positions.mjs";
 
 const actions = (g,type) => legalActions(g).filter(a => a.type === type);
 const has = (g,skill) => actions(g,"activate").some(a => a.name === skill);
+
+test("朱雀羽扇 uses the declared face, including conversions, and must survive payment", () => {
+  for (const hero of ["关羽","赵云"]) {
+    for (const stored of [false,true]) {
+      const g=position([hero,"黄盖"],[stored?[]:["闪"]]);
+      const p=g.players[0],fan=p.equipment.weapon=take(g,"朱雀羽扇");
+      if (stored) {
+        p.equipment.treasure=take(g,"木牛流马");
+        p.storage.push(take(g,"闪"));
+      }
+      g.players[1].equipment.armor=take(g,"藤甲");
+      const id=(stored?p.storage:p.hand)[0];
+      const use=as=>move(g,"play",a=>a.card===id && a.as===as && a.target===1);
+      assert.equal(use("杀").players[1].hp,g.players[1].hp);
+      const fire=use("火杀");
+      assert.equal(fire.players[1].hp,g.players[1].hp-2);
+      assert.equal(fire.players[0].equipment.weapon,fan);
+      assert.equal(fire.turn.attacks,1);
+      assert.deepEqual(fire.discardPile,[id]);
+      if (hero==="关羽") {
+        const fromFan=actions(g,"play").find(a=>a.card===fan && a.as==="杀" && a.target===1);
+        assert(fromFan);
+        assert(!actions(g,"play").some(a=>a.card===fan && a.as==="火杀"));
+        assert.throws(()=>authorize(project(g),command({...fromFan,as:"火杀"})),/card or skill/);
+      }
+    }
+    const borrow=position(["甘宁",hero,"黄盖"],[["借刀杀人"],["闪"]]);
+    borrow.players[1].equipment.weapon=take(borrow,"朱雀羽扇");
+    const request=move(borrow,"play",a=>a.target===1 && a.extra?.[0]===2);
+    const hit=respond(request,"火杀");
+    assert(hit.events.some(e=>e.type==="damage" && e.source===1 && e.actor===2 && e.nature==="fire"));
+  }
+});
+
+test("a pure response allows printed elemental attacks but cannot trigger the fan", () => {
+  for (const trick of ["南蛮入侵","决斗"]) {
+    const g=position(["甘宁","赵云"],[[trick],["杀","火杀","闪"]]);
+    g.players[1].equipment.weapon=take(g,"朱雀羽扇");
+    const q=play(g,trick,trick==="决斗"?1:null);
+    assert.equal(q.prompt.actor,1);
+    const menu=actions(q,"respond");
+    assert(menu.some(a=>a.card===g.players[1].hand[1] && !a.as));
+    assert(!menu.some(a=>a.as==="火杀"));
+    for (const card of [g.players[1].hand[0],g.players[1].hand[2]]) {
+      const ordinary=menu.find(a=>a.card===card);
+      assert(ordinary);
+      assert.throws(()=>authorize(project(q),command({...ordinary,as:"火杀"})),/card or skill/);
+    }
+  }
+});
 
 test("借刀杀人 chooses before paying, then rechecks 空城 before asking for 杀", () => {
   for (const spare of [false,true]) {
@@ -145,6 +196,27 @@ test("青囊 is a once-per-play hand cost, with no payment on cancellation", () 
   assert.equal(paid.players[1].hp,g.players[1].hp+1);
   assert.deepEqual(paid.players[0].hand,g.players[0].hand.slice(1));
   assert(!has(paid,"青囊"));
+});
+
+test("古锭刀 checks the hand after 无双 responses and before armor, once per direct hit", () => {
+  const attack=(hand,armor=false) => {
+    const g=position(["吕布","黄盖","张飞"],[["火杀"],hand]);
+    g.players[0].equipment.weapon=take(g,"古锭刀");
+    if (armor) g.players[1].equipment.armor=take(g,"白银狮子");
+    g.players[1].linked=g.players[2].linked=true;
+    return play(g,"火杀",1);
+  };
+  const damage=g=>g.events.filter(e=>e.type==="damage").map(e=>[e.actor,e.amount]);
+  assert.deepEqual(damage(attack([])),[[1,2],[2,2]]);
+  const one=attack(["闪"]);
+  assert.deepEqual(damage(move(one,"pass")),[[1,1],[2,1]]);
+  assert.deepEqual(damage(respond(one,"闪")),[[1,2],[2,2]]);
+  const capped=respond(attack(["闪"],true),"闪");
+  assert(capped.events.some(e=>e.type==="absorb" && e.amount===1 && e.actor===1));
+  assert.deepEqual(damage(capped),[[1,1],[2,1]]);
+  const two=respond(attack(["闪","闪"]),"闪");
+  assert.deepEqual(damage(move(two,"pass")),[[1,1],[2,1]]);
+  assert.deepEqual(damage(respond(two,"闪")),[]);
 });
 
 test("无双 consumes two evades or two duel answers from the other player only", () => {
