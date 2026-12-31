@@ -1,8 +1,9 @@
+import {replayUntil} from "./replay-until.ts";
 import {test,expect} from "nsh/test";
 import {submit,trySubmit,restore,encode,perspective} from "../engine/index.ts";
 import {brothersAt,brothersDecision,brothers,brothersMode} from "./yizan-pilot.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
-import {load} from "../standard/archive-session.ts";
+import {loadAsync} from "../standard/archive-session.ts";
 
 test("[sk-2469] 翊赞 · public skill without exposing private choices or charging invalid commands",()=>{
   const m=brothersAt(1,5),a=brothersDecision(m.state),saved=encode(m);
@@ -27,10 +28,11 @@ test("[sk-2469] 翊赞 · public skill without exposing private choices or charg
   expect(()=>restore(brothersMode,JSON.stringify(forged))).toThrow();
 });
 
-test("[sk-2470] 龙渊 · third payment waits until preparation, single material after cold restore",()=>{
+test("[sk-2470] 龙渊 · third payment waits until preparation, single material after cold restore",async()=>{
   const charged=brothersAt(1,38);
   expect(charged.state.paymentTracks).toEqual([{owner:0,program:1400003,uses:3,discount:0}]);
-  const awake=load(encode(brothersAt(1,70)));
+  const preparation=await replayUntil(charged,70,brothersDecision);
+  const awake=await loadAsync(encode(preparation));
   expect(awake.state.paymentTracks).toEqual([{owner:0,program:1400003,uses:3,discount:1400004}]);
   const a=brothersDecision(awake.state);
   if(a.type!=="play" || !a.via)throw Error("No awakened action");

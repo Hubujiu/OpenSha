@@ -83,15 +83,19 @@ test("one music stream survives view updates and stops when inactive",async()=>{
   expect(plays(app,"resume","river")).toHaveLength(2);
 });
 
-test("gallery audition routes all voices and evicts old clips",async()=>{
+test("gallery audition routes all released equipment voices and evicts old clips",async()=>{
   const app=await open("./AudioGallery.tsx",opts);
   const counts=()=>app.texts().find(t=>/^\d+( \/ \d+){5}$/.test(t))!.split(" / ").map(Number);
-  for(let i=0;i<new Set(productCards.map(c=>c.name)).size;i++){
+  const faces=new Set(productCards.map(c=>c.name));
+  const names=Object.keys(voices).filter(name=>faces.has(name));
+  expect(faces.size).toBe(44);
+  expect(Object.keys(voices).filter(name=>!faces.has(name))).toEqual(["银月枪"]);
+  for(let i=0;i<faces.size;i++){
     if(i && i%12===0)await app.press("id:next-page");
     await app.press("id:tile-"+i);
   }
   const [n,unique,live,peak]=counts();
-  expect(unique).toBe(24);
+  expect(unique).toBe(names.length);
   expect(live<=14 && peak<=16).toBe(true);
   await app.press("id:voice");
   await app.press("id:replay");

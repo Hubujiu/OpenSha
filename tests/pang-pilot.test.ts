@@ -6,6 +6,7 @@ import {load,loadAsync} from "../standard/archive-session.ts";
 import {publicVoiceEvents} from "../ui/hero-voice.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
 import {pangAt,pangDecision,pangMode} from "./pang-pilot.ts";
+import {replayUntil} from "./replay-until.ts";
 
 test("[sk-2201] 马术 · one-way distance across two seats in the real draft",()=>{
   const g=pangAt(1,5).state;
@@ -51,17 +52,17 @@ test("[sk-2202] 决死 · repeat, then virtual duel without charging another car
   expect(encode(restored)).toBe(encode(done));
 });
 
-test("[sk-2202] 决死 · loaded treasure releases its contents before the chosen equipment",()=>{
-  const m=pangAt(0,79),g=m.state;
+test("[sk-2202] 决死 · loaded treasure releases its contents before the chosen equipment",async()=>{
+  const m=await replayUntil(newMatch(pangMode,0),79,pangDecision),g=m.state;
   expect(g.players[0].storage).toEqual([110]);
-  const after=submit(load(encode(m)),pangDecision(g)).state;
+  const after=submit(await loadAsync(encode(m)),pangDecision(g)).state;
   expect(after.transfers.slice(0,2).map(x=>[x.id,x.src,x.dst])).toEqual([[110,6,1],[161,4,1]]);
   expect(after.players[0].storage).toEqual([]);
   expect(g.players[0].storage).toEqual([110]);
 });
 
-test("[sk-2202] 决死 · equal HP, but the last discard activates 空城 before the virtual duel",()=>{
-  const m=pangAt(8,116,1),g=m.state;
+test("[sk-2202] 决死 · equal HP, but the last discard activates 空城 before the virtual duel",async()=>{
+  const m=await replayUntil(newMatch(pangMode,8),116,g=>pangDecision(g,1)),g=m.state;
   expect(g.players[0].general?.skills).toContain("空城");
   expect(g.players[0].hand).toEqual([51]);
   expect([g.players[0].hp,g.players[g.turn.seat].hp]).toEqual([2,2]);

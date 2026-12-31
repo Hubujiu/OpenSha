@@ -1,3 +1,4 @@
+import {replayUntil} from "./tests/replay-until.ts";
 import {giftDecision} from "./tests/gifts.ts";
 import {sun,sunMode,sunDecision} from "./tests/sun-pilot.ts";
 import {newMatch,submit} from "./engine/index.ts";
@@ -5,7 +6,7 @@ import {deng} from "./tests/gift-fixtures.ts";
 import {at07} from "./tests/h207.ts";
 import {open,expect,test} from "nsh/test";
 import {enableHeroPilot,pilotVersion} from "./content/hero-pilot.ts";
-import {load,SAVE_KEY} from "./standard/archive-session.ts";
+import {load,loadAsync,SAVE_KEY} from "./standard/archive-session.ts";
 import {brothersAt,brothersDecision,brothers} from "./tests/yizan-pilot.ts";
 import {encode} from "./engine/match.ts";
 
@@ -46,7 +47,7 @@ for(const [key,name,step,id] of [[sun,"良助",21,"sk-3641"],[sun,"枭姬",140,"
   if(enableHeroPilot && String(pilotVersion)!==key)continue;
   test(key+" · "+name+" from a real saved prompt",async()=>{
     let m=key===sun?newMatch(sunMode,1):at07(deng,step);
-    while(m.state.revision<step)m=submit(m,sunDecision(m.state));
+    if(key===sun)m=await replayUntil(m,step,sunDecision);
     const app=await open("./tests/Archive.tsx",{width:1280,height:720,clock:{time:1},storage:{[SAVE_KEY]:encode(m)}});
     await app.press("启动游戏");
     await app.waitFor("id:resume");
@@ -54,7 +55,7 @@ for(const [key,name,step,id] of [[sun,"良助",21,"sk-3641"],[sun,"枭姬",140,"
     await app.waitFor("id:choice-0");
     await app.press("id:choice-0");
     await app.waitUntil(()=>JSON.parse(app.storage()[SAVE_KEY]).moves.length>step);
-    const g=load(app.storage()[SAVE_KEY]).state;
+    const g=(await loadAsync(app.storage()[SAVE_KEY])).state;
     expect(g.events.some(e=>e.seq>m.state.sequence && e.type==="skill" &&
       e.origin?.versionKey===key && e.origin.skillId===id)).toBe(true);
   });
@@ -73,7 +74,7 @@ for(const [key,step,id] of [["msgs-3986-classic",7,"sk-3987"],["msgs-2762-classi
     await app.waitFor("id:choice-0");
     await app.press("id:choice-0");
     await app.waitUntil(()=>JSON.parse(app.storage()[SAVE_KEY]).moves.length>step);
-    const g=load(app.storage()[SAVE_KEY]).state;
+    const g=(await loadAsync(app.storage()[SAVE_KEY])).state;
     expect(g.events.some(e=>e.seq>m.state.sequence && e.type==="skill" &&
       e.origin?.versionKey===key && e.origin.skillId===id)).toBe(true);
     if(step===18)expect(g.players[1].hp).toBe(3);

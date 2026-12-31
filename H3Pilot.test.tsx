@@ -1,8 +1,9 @@
+import {yieldBetweenActions} from "./tests/yield.ts";
 import {caoAt} from "./tests/cao-pilot.ts";
 import {caiMode} from "./tests/cai-pilot.ts";
 import {open,expect,test} from "nsh/test";
 import {encode} from "./engine/match.ts";
-import {load,SAVE_KEY} from "./standard/archive-session.ts";
+import {load,loadAsync,SAVE_KEY} from "./standard/archive-session.ts";
 import {simaAt} from "./tests/sima-pilot.ts";
 import {caiAt} from "./tests/cai-pilot.ts";
 import {enableHeroPilot,pilotVersion} from "./content/hero-pilot.ts";
@@ -16,7 +17,9 @@ test("[sk-3610] 司马朗 · resume, pay, heal, verify saved result",async()=>{
   await app.press("id:skill-msgs-3602-classic/sk-3610");
   for(let i=0;i<3;i++)await app.press("id:choice-0");
   await app.waitUntil(()=>JSON.parse(app.storage()[SAVE_KEY]).moves.length===61);
-  expect(encode(load(app.storage()[SAVE_KEY]))).toBe(encode(simaAt(1,61)));
+  const actual=await loadAsync(app.storage()[SAVE_KEY]);
+  await yieldBetweenActions();
+  expect(encode(actual)).toBe(encode(simaAt(1,61)));
 });
 
 for(const [name,key,seed] of [["司马朗","msgs-3602-classic",1],["SP曹仁","msgs-3833-classic",1],["SP蔡文姬","msgs-3807-classic",1]] as const){

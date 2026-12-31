@@ -1,3 +1,4 @@
+import {yieldBetweenActions} from "./yield.ts";
 import {expect,test} from "nsh/test";
 import {act,checkState,chooseBotAction,createGame,encode,legalActions,newMatch,perspective,restore,submit} from "../engine/index.ts";
 import type {Effect,Game} from "../engine/model.ts";
@@ -84,9 +85,10 @@ test("teams · thirteen drafts expose only the current seat's offers and deal by
   }
 });
 
-test("fort · all eight openings alternate for a full round and put armor on opposite sides",()=>{
+test("fort · all eight openings alternate for a full round and put armor on opposite sides",async()=>{
   const seeds=[2000,0,100,400,700,1100,1400,1700];
   for(const [first,seed] of seeds.entries()){
+    await yieldBetweenActions();
     let g=position("fort",seed);
     expect(g.first).toBe(first);
     const order=[0,1,7,2,6,3,5,4].map(i=>seat(g,i));

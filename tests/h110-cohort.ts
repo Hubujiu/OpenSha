@@ -93,6 +93,7 @@ function* cohortSteps(key:string,seed:number,decline=false,capture=false){
         check(routed.some(x=>x.seq===e.seq && x.address.versionKey===key && x.address.kind==="skill"),"missing exact public skill route");
         check(!stream.take(),"unapproved recording entered queue");counts.voice++;
         if(!counts.restoreAtSkill){
+          yield;
           check(JSON.stringify((yield* restoreChunks(scenario,encode(next))).state)===JSON.stringify(next.state),"skill checkpoint restore mismatch");
           counts.restoreAtSkill++;
         }
@@ -122,7 +123,7 @@ function* cohortSteps(key:string,seed:number,decline=false,capture=false){
     check(!stream.observe(perspective(next.state,owner),before).length,"voice event replayed");
     if(capture)trace.moves.push({action:command(a),next:project(next.state)});
     m=next;
-    if(m.state.revision%32===0)yield;
+    if(m.state.revision%16===0)yield;
   }
   check(m.state.result!==null,"not terminal");
   yield;

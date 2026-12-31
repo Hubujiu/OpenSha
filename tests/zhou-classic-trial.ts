@@ -73,7 +73,7 @@ function* steps(seed:number,policy:Policy,capture=false){
     }
     check(!voice.take(),"unapproved voice queued");check(!voice.observe(perspective(next.state,Math.max(owner,0)),seq).length,"event replayed");
     if(capture)trace.moves.push({action:command(a),next:project(next.state)});
-    m=next;if(m.state.revision%32===0)yield;
+    m=next;if(m.state.revision%16===0)yield;
   }
   check(m.state.result!==null&&c.selected===1,"game did not finish");yield;
   const restored=yield* restoreChunks(scenario,encode(m));

@@ -1,14 +1,15 @@
+import {yieldBetweenActions} from "./yield.ts";
 import {expect,test} from "nsh/test";
 import {encode,legalActions,newMatch,perspective,submit,trySubmit} from "../engine/index.ts";
 import {authorize,command,project} from "../engine/kernel.ts";
 import {definePack} from "../engine/ruleset/pack.ts";
 import {grantKey,peiXiu} from "./set-trials.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
-import {load} from "../standard/archive-session.ts";
+import {load,loadAsync} from "../standard/archive-session.ts";
 import {publicVoiceEvents} from "../ui/hero-voice.ts";
 import {atlasAt,atlasDecision,atlasStep} from "./atlas-pilot.ts";
 
-test("[sk-4369] 行图 · equal ranks, second slash, cross-turn history and nonmultiple rejection",()=>{
+test("[sk-4369] 行图 · equal ranks, second slash, cross-turn history and nonmultiple rejection",async()=>{
   const m=atlasAt(2,12),g=m.state,a=atlasDecision(g);
   expect(g.turn.attacks).toBe(1);
   expect(g.atlasRank).toBe(10);
@@ -20,7 +21,8 @@ test("[sk-4369] 行图 · equal ranks, second slash, cross-turn history and nonm
   expect(t.turn.attacks).toBe(2);
   expect(t.events.filter(e=>e.seq>g.sequence).map(e=>e.type)).toEqual(["play","skill","draw","damage"]);
   expect(t.players[2].hand.length).toBe(g.players[2].hand.length);
-  const next=load(encode(atlasAt(2,60)));
+  await yieldBetweenActions();
+  const next=await loadAsync(encode(atlasAt(2,60)));
   expect(next.state.turn.number).toBe(6);
   expect(next.state.atlasRank).toBe(10);
   const done=atlasStep(next).state;

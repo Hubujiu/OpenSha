@@ -1,3 +1,4 @@
+import {replayUntil} from "./replay-until.ts";
 import {test,expect} from "nsh/test";
 import {encode,perspective,submit,trySubmit} from "../engine/index.ts";
 import {loadAsync} from "../standard/archive-session.ts";
@@ -20,7 +21,7 @@ for(const [seed,variant,rev,branch,source,target] of [
   [1,92,121,"equip",0,3],[17,95,111,"equip",4,1],[40,95,89,"equip",3,1],
   [1,91,27,"damage",0,1],[0,0,8,"damage",4,0]
 ] as const)test("[sk-2227] "+branch+" "+seed+"/"+variant+" @"+rev,async()=>{
-  const m=fourthAt(key,false,seed,rev,variant),g=m.state,q=g.prompt;
+  const m=await replayUntil(fourthAt(key,false,seed,0,variant),rev,g=>decideYue(g,variant)),g=m.state,q=g.prompt;
   if(q?.kind!=="pick")throw Error("Missing choice");
   expect(g.turn).toMatchObject({phase:"end",seat:target});
   expect(g.players[source].general?.versionKey).toBe(key);

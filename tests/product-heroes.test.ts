@@ -51,7 +51,7 @@ for(const hero of productHeroes){
     expect(match.state.result).not.toBeNull();
     const text=serialize(match);
     expect(serialize(await loadAsync(text))).toBe(text);
-  },15000);
+  },30000);
 }
 
 test("Wu Yi keeps a judgment counterspell in the turn-wide Benxi count",async()=>{

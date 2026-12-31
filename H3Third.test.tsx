@@ -2,7 +2,7 @@ import {open,expect,test} from "nsh/test";
 import {enableHeroPilot,pilotVersion} from "./content/hero-pilot.ts";
 import {cases,thirdAtAsync} from "./tests/h3-third.ts";
 import {encode} from "./engine/match.ts";
-import {load,SAVE_KEY} from "./standard/archive-session.ts";
+import {load,loadAsync,SAVE_KEY} from "./standard/archive-session.ts";
 
 for(const {versionKey:key,name} of cases){
   if(enableHeroPilot && String(pilotVersion)===key)test(name+" 身份"+" · draft and load",async()=>{
@@ -47,7 +47,7 @@ for(const [id,seed,variant,rev,choice,skill,branch] of [
     await app.waitFor("id:choice-"+choice);
     await app.press("id:choice-"+choice);
     await app.waitUntil(()=>JSON.parse(app.storage()[SAVE_KEY]).moves.length>rev);
-    const g=load(app.storage()[SAVE_KEY]).state;
+    const g=(await loadAsync(app.storage()[SAVE_KEY])).state;
     expect(g.events.some(e=>e.seq>m.state.sequence && e.type==="skill" && e.actor===0 &&
       e.origin?.skillId==="sk-"+skill && e.origin.versionKey===key && e.origin.branchId===branch)).toBe(true);
   });

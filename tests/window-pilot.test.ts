@@ -1,10 +1,11 @@
-import {yieldBetweenActions} from "./yield.ts";
+import {replayUntil} from "./replay-until.ts";
+import {newMatch} from "../engine/match.ts";
 import {distance} from "../engine/rules.ts";
 import {expect,test} from "nsh/test";
 import {submit,trySubmit,legalActions,encode,perspective} from "../engine/index.ts";
-import {load} from "../standard/archive-session.ts";
+import {load,loadAsync} from "../standard/archive-session.ts";
 import {authorize,command,project,certify} from "../engine/kernel.ts";
-import {musterSkill,ming,windowAt,windowDecision,loyaltyMode,raidMode} from "./window-pilot.ts";
+import {musterSkill,ming,windowAt,windowDecision,commandMode,loyaltyMode,raidMode} from "./window-pilot.ts";
 
 test("[sk-3676] 戎备 · single-use target, five installations, cancellation and reload",()=>{
   const m=windowAt(1,6),g=m.state;
@@ -19,7 +20,7 @@ test("[sk-3676] 戎备 · single-use target, five installations, cancellation an
   expect(()=>authorize(project(t),command({type:"activate",actor:0,at:7,name:musterSkill.key}))).toThrow();
 });
 
-test("[sk-3674] 明伐 · sealed answer and printed-rank reward follow the selected equipment",()=>{
+test("[sk-3674] 明伐 · sealed answer and printed-rank reward follow the selected equipment",async()=>{
   const m=windowAt(1,49),g=m.state;
   const decline=submit(m,legalActions(g).at(-1)!).state;
   expect(decline.bookmark?.shown).toBe(undefined);
@@ -30,9 +31,9 @@ test("[sk-3674] 明伐 · sealed answer and printed-rank reward follow the selec
   expect(v.events).toEqual(g.events);
   const a=windowDecision(reply.state);
   expect(trySubmit(reply,{...a,actor:0}).accepted).toBe(false);
-  const take=submit(load(encode(reply)),a);
+  const take=submit(await loadAsync(encode(reply)),a);
   expect(take.state.players[0].equipment.offensive).toBe(undefined);
-  const earned=submit(load(encode(take)),windowDecision(take.state)).state;
+  const earned=submit(await loadAsync(encode(take)),windowDecision(take.state)).state;
   expect(earned.players[0].hand.slice(-2)).toEqual([155,143]);
   expect(g.scenario.cards[143].rank).toBe(g.scenario.cards[158].rank-1);
   const events=earned.events.filter(e=>e.seq>g.sequence);
@@ -41,10 +42,8 @@ test("[sk-3674] 明伐 · sealed answer and printed-rank reward follow the selec
 });
 
 test("[sk-3674] 明伐 · blocked duel denies other targets and expires on turn change",async()=>{
-  const text=encode(windowAt(1,139,1));
-  await yieldBetweenActions();
-  const m=load(text),g=m.state;
-  await yieldBetweenActions();
+  const text=encode(await replayUntil(newMatch(commandMode,1),139,g=>windowDecision(g,1)));
+  const m=await loadAsync(text),g=m.state;
   expect(g.bookmark?.restricted).toBe(g.turn.number);
   const open={...g,bookmark:undefined};
   const a=legalActions(open).find(x=>x.type==="play" && x.target!=null && x.target!==0);
@@ -95,10 +94,10 @@ test("[sk-4835] 忠勇 · pass grants one more slash and the next slash consumes
   expect(legalActions(last).some(x=>x.type==="play" && x.card===19)).toBe(false);
 });
 
-test("[sk-4835] 忠勇 · successful virtual dodge cannot award either slash or judgement card",()=>{
-  const m=z(2,104),g=m.state;
+test("[sk-4835] 忠勇 · successful virtual dodge cannot award either slash or judgement card",async()=>{
+  const m=await replayUntil(newMatch(loyaltyMode,2),104,windowDecision),g=m.state;
   expect(g.prompt).toMatchObject({kind:"pick",title:"八卦阵"});
-  const t=submit(load(encode(m)),windowDecision(g)).state;
+  const t=submit(await loadAsync(encode(m)),windowDecision(g)).state;
   expect(t.events.filter(e=>e.seq>g.sequence).map(e=>e.type)).toEqual(["judge"]);
   expect(t.discardPile).toContain(36);
   expect(t.discardPile).toContain(51);
@@ -144,10 +143,10 @@ test("[sk-12410] 奔袭 · one use, two additions, one payment, reward only afte
   expect(noHit.events.filter(e=>e.type==="draw" && e.amount===5)).toHaveLength(0);
 });
 
-test("[sk-12410] 奔袭 · borrow keeps its own legal victim per armed target",()=>{
-  const m=windowAt(10,58,3,raidMode),g=m.state;
+test("[sk-12410] 奔袭 · borrow keeps its own legal victim per armed target",async()=>{
+  const m=await replayUntil(newMatch(raidMode,10),58,g=>windowDecision(g,3)),g=m.state;
   expect(g.expansion?.choices).toEqual([1,2,4].map(victim=>({seat:3,victim})));
-  const t=submit(load(encode(m)),windowDecision(g,3)).state;
+  const t=submit(await loadAsync(encode(m)),windowDecision(g,3)).state;
   expect(t.expansion?.added).toEqual([{seat:3,victim:1}]);
   expect(t.expansion?.choices).toEqual([]);
 });
