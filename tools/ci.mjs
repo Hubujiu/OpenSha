@@ -161,6 +161,7 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     for(const t of [
       "Deck.standard_extra_manifest","Frame.reviewed_scope","Kernel.reject_changed_deck","LocalDraft.order_perm",
       "Intent.fan_use_only","Intent.fan_after_payment",
+      "ActionProgram.store_limit",
       "ReleasedDraft.ordered_perm","ReleasedDraft.select_valid","ReleasedDraft.released_selection",
       "IdentityPool.shuffle_perm","IdentityPool.shuffle_map","IdentityPool.first_lord",
       "IdentityPool.seat_order_at","IdentityPool.pool_sizes","IdentityPool.pool_unique",
@@ -291,8 +292,8 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     assert.equal(reviewed.versions,pool.released);
     assert.equal(reviewed.heroPairs,pool.released*(pool.released-1)/2);
     assert.equal(reviewed.leanGames,reviewed.games);
-    assert(reviewed.timingChecks>=5);
-    assert(reviewed.negativeChecks>=8);
+    assert(reviewed.timingChecks>=6);
+    assert(reviewed.negativeChecks>=10);
     assert.equal(reviewed.coldRestores,2*reviewed.games);
     assert.equal(reviewed.leanCommands,reviewed.legalCommands);
     const physical=differential("effect-settlement","EFFECT_SETTLEMENT");

@@ -27,18 +27,55 @@ def offered (s : Frame) (a : Plan) (sel : Selection) : Option Menu := do
   guard (s.prompt == 2 && s.actor == s.owner && s.count == m.size)
   return m
 
+/-- A transfer takes the actual treasure and every stored card, including
+    the one just placed. A regular loss drops the cargo in a separate step. -/
+def storeRoute (s t : Frame) (sel : Selection) : Option Unit := do
+  let [card] := sel.cards | none
+  let [target] := sel.seats | none
+  let owner ← s.people[s.actor]?
+  let other ← s.people[target]?
+  let after ← t.people[s.actor]?
+  let holder ← t.people[target]?
+  let gear ← owner.equipment.find? (fun i => Deck.gear i == "treasure")
+  let cargo := owner.storage ++ [card]
+  let hand := 3 + 4*s.actor
+  let dst := 4 + 4*target
+  let first : Routing.Move := ⟨card,hand,hand+3,false⟩
+  guard (s.owner == s.actor && t.turn == s.turn && t.owner == s.owner)
+  guard (owner.hand.contains card && holder.equipment.contains gear && holder.storage == cargo)
+  if target == s.actor then
+    guard (t.transfers == [first])
+  else
+    guard (!other.treasure && !after.treasure && after.storage.isEmpty)
+    let rest : List Routing.Move := cargo.map fun id => ⟨id,hand+3,dst+2,false⟩
+    guard (t.transfers == first :: ⟨gear,hand+1,dst,false⟩ :: rest)
+
+def paidLimit (s t : Frame) (a : Plan) (sel : Selection) :=
+  if s.reviewed? == some true && a.pay == "store" then
+    !s.flags.contains a.key && (storeRoute s t sel).isSome &&
+      t.flags == (if sel.seats == [s.actor] then s.flags ++ [a.key] else s.flags)
+  else !a.once || s.turn != t.turn || t.flags.contains a.key
+
 def charged (s t : Frame) (a : Plan) (sel : Selection) :=
   let hand := 3+4*s.actor
   let dst := if a.pay == "give" then 3+4*sel.seats.headD 0 else if a.pay == "store" then hand+3 else 1
   let paid := (t.transfers.filter (fun x => x.src == hand || x.src == hand+1)).take sel.cards.length
   paid.map Routing.Move.id == sel.cards && paid.all (fun x => x.dst == dst) &&
-    (!a.once || s.turn != t.turn || t.flags.contains a.key)
+    paidLimit s t a sel
 
 theorem payment_order {s t : Frame} {a : Plan} {sel : Selection} (ok : charged s t a sel) :
     ((t.transfers.filter (fun x => x.src == 3+4*s.actor || x.src == 3+4*s.actor+1)).take
       sel.cards.length).map Routing.Move.id = sel.cards := by
   simp [charged] at ok
   simpa using ok.1.1
+
+theorem store_limit {s t : Frame} {a : Plan} {sel : Selection}
+    (scope : s.reviewed? = some true) (pay : a.pay = "store") (ok : charged s t a sel) :
+    t.flags = (if sel.seats = [s.actor] then s.flags ++ [a.key] else s.flags) := by
+  simp only [charged, Bool.and_eq_true] at ok
+  have receipt := ok.2
+  simp [paidLimit, scope, pay] at receipt
+  exact receipt.2
 
 def answer (s : Frame) (c : OpenSha.Command) (owner target : Nat) (p : Person) (m : Routing.Move) :=
   s.actor == target && c.kind == 0 && c.choice < 4 && p.hand.contains m.id &&

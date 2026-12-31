@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import {legalActions} from "../../engine/rules.ts";
 import {authorize, command, project} from "../../engine/kernel.ts";
-import {move, play, position, respond, take} from "./positions.mjs";
+import {productHeroes} from "../../standard/product-heroes.ts";
+import {activate, move, pick, play, position, respond, take} from "./positions.mjs";
 
 // Use the upstream skill's input filter to declare a normal Slash, then
 // apply the weapon to that declaration. The printed material never changes.
@@ -91,6 +92,63 @@ export async function gudingDamage(extra) {
     const next=play(g,face,face==="决斗"?1:null);
     assert.equal(g.players[1].hp-next.players[1].hp,await damage(1,name,0,name,false));
     checked++;
+  }
+  return checked;
+}
+
+// Compare the physical equipment's use limit before storage, while
+// retained, and after the same card leaves and returns in one phase.
+export async function treasureLimit(extra, {game,ui}) {
+  const skill=extra.skill.muniu_skill;
+  assert.equal(skill.enable,"phaseUse");
+  const key="木牛流马";
+  ui.special={}; ui.discardPile={}; game.log=()=>{};
+  let checked=0;
+  for (const hero of productHeroes) for (let target=0;target<5;target++) {
+    let g=position([hero.general.name],[["杀","顺手牵羊","闪"]]);
+    const owner=g.players[0], id=owner.equipment.treasure=take(g,key);
+    owner.equipment.offensive=take(g,"赤兔");
+    const cart={name:"muniu",storage:{used:0},storages:[]};
+    const lost=[];
+    const player={
+      countCards:()=>g.players[0].hand.length,
+      getVCards:(_,filter)=>filter(cart)?[cart]:[],
+      countVCards:()=>0, unmarkSkill(){}, $throw(){}, popup(){},
+      lose(cards,zone){lost.push([cards.slice(),zone]);},
+    };
+    function compare() {
+      const event={player,set(k,v){this[k]=v;}};
+      skill.onChooseToUse(event);
+      const actual=legalActions(g).some(a=>a.type==="activate" && a.name===key);
+      assert.equal(actual,Boolean(skill.filter(event,player)));
+      checked++;
+    }
+    compare();
+    const stored=owner.hand[0];
+    g=pick(pick(pick(activate(g,key)),target));
+    cart.storages.push(stored);
+    cart.storage.used++;
+    assert.equal(g.players[target].equipment.treasure,id);
+    assert.deepEqual(g.players[target].storage,cart.storages);
+    if(target) {
+      const leave=type=>extra.card.muniu.onLose({
+        card:cart,getParent:n=>n===3?null:{type},
+      },null,player);
+      await leave("equip");
+      assert.equal(lost[0][1],ui.special);
+      assert.deepEqual(lost[0][0],g.players[target].storage);
+      assert.equal(cart.storage.used,0);
+      const taken=pick(play(g,"顺手牵羊",target));
+      await leave("gain");
+      assert.equal(lost[1][1],ui.discardPile);
+      assert.deepEqual(lost[1][0],[stored]);
+      assert(taken.discardPile.includes(stored));
+      assert.deepEqual(taken.players[target].storage,[]);
+      g=play(taken,key,null);
+      assert.equal(g.players[0].equipment.treasure,id);
+      assert.deepEqual(g.players[0].storage,cart.storages);
+    }
+    compare();
   }
   return checked;
 }

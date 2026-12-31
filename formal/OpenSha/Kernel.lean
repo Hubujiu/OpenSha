@@ -362,11 +362,25 @@ def advances (s t : Frame) (c : Command) : Bool :=
   (s.people.zip t.people).zipIdx.all (fun (pair,i) => statusWithCredit (inUse s c) (activeCards s t) pair.1 pair.2 (closingFlip s c pair.1) (phaseFlip s c pair.1) (phaseRestore s c pair.1) (Offer.replyFlip s c pair.1) (Suit.flip s c pair.1) (Judgment.flip s t pair.1) (RecordReplay.credit s t c i)) &&
   (s.people.zip t.people).all (fun pair => balanced (dealing s t) s.people.length pair.1 pair.2)
 
+/-- Storage is paid on placement. Losing that physical treasure releases
+    the limit, whether by transfer, payment or an ordinary equipment loss. -/
+def storageLedger (s t : Frame) : Bool :=
+  if s.reviewed? != some true then true else
+  ActionProgram.book.all fun a =>
+    if !a.equipment || a.pay != "store" || !a.once then true else
+    let id := s.people[s.owner]?.bind fun p => p.equipment.find? (fun i => Deck.face i == a.key)
+    let hand := 3 + 4*s.owner
+    let paid := id.isSome && t.transfers.any (fun m => m.src == hand && m.dst == hand+3)
+    let lost := t.transfers.any (fun m => m.src == hand+1 && some m.id == id)
+    let spent := s.flags.contains a.key
+    let expected := s.turn == t.turn && !lost && (spent || paid)
+    !(paid && spent) && UseHistory.tally t.flags a.key == expected.toNat
+
 /-- The command stream, including forced plays and counterspells, determines
 the owner's turn count. A handler cannot mint an extra use or erase one. -/
 def useLedger (s t : Frame) (c : Command) : Bool :=
   let used := c.actor == s.owner && committedUse s c
-  UseHistory.book.all fun a =>
+  storageLedger s t && UseHistory.book.all fun a =>
     if a.listen != "use" then true else
     let active := (t.people[t.owner]?.map Person.general) == some a.versionKey
     let tag := a.key ++ "/use"

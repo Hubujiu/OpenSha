@@ -45,7 +45,7 @@ import {suspended} from "./impact.ts";
 import {judgmentMatches,judgmentView,judgmentTag} from "./atomic/judgment-check.ts";
 import {suitMatches,suitView,suitTag} from "./atomic/suit-check.ts";
 import {closingReceipt,closingTag,closingWindow,closingSettlement} from "./skill-dsl/closing.ts";
-import {historyPrograms} from "./skill-dsl/installed.ts";
+import {actionPrograms,historyPrograms} from "./skill-dsl/installed.ts";
 import {refundView} from "./atomic/refunds.ts";
 import {refundTransition,physicalRefund} from "./atomic/refund-check.ts";
 import {claimView,claimMatches} from "./atomic/claim-check.ts";
@@ -618,6 +618,21 @@ function useLedger(before:Frame,next:Frame,c:Command){
     return now===old+Number(used);
   });
 }
+// Rebuild a storage charge from physical moves. This also checks losses
+// outside the activation itself, such as spending equipment as a card.
+function storageLedger(s:Frame,t:Frame){
+  if(!s.reviewed)return true;
+  return actionPrograms.every(a=>{
+    if(a.order!=="equipment" || a.cards.pay!=="store" || !a.once)return true;
+    const id=s.people[s.owner]?.equipment.find(i=>catalog[i][0]===a.key);
+    const paid=id!=null && t.transfers.some(m=>m.src===hand(s.owner) && m.dst===stored(s.owner));
+    const lost=id!=null && t.transfers.some(m=>m.src===gear(s.owner) && m.id===id);
+    const spent=s.flags.includes(a.key);
+    const expected=s.turn===t.turn && !lost && (spent||paid);
+    return !(paid&&spent) && t.flags.filter(f=>f===a.key).length===Number(expected);
+  });
+}
+
 function patientAtGrowth(s:Frame,t:Frame,patients:readonly number[]){
   const witness=t.pilot.awakeningProof;
   if(!witness||!patients.includes(witness.patient))return false;
@@ -730,6 +745,7 @@ export function certify(before: Frame, next: Frame, c: Command) {
   requireRule(decisionMatches(before,next,c),"sealed decision or physical payment");
   requireRule(strikeMatches(before,next,c),"targeted strike receipt");
   requireRule(useLedger(before,next,c),"turn use ledger");
+  requireRule(storageLedger(before,next),"treasure use ledger");
   requireRule(sameData(before.book,next.book),"changed rule pack");
   requireRule(matchMarkTrace(before.book,before.people.length,before.ruleMarks,next.journal,next.ruleMarks),"match mark trace");
   requireRule(journalLoadouts(before,next),"public skill journal loadout");

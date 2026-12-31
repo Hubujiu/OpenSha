@@ -9,6 +9,41 @@ import {activate, choices, move, opening, pick, play, position, respond, take} f
 const actions = (g,type) => legalActions(g).filter(a => a.type === type);
 const has = (g,skill) => actions(g,"activate").some(a => a.name === skill);
 
+test("木牛流马 follows the physical treasure and keeps its cargo private", () => {
+  const key="木牛流马";
+  const g=position(["关羽","黄盖"],[["杀","顺手牵羊","闪"]]);
+  const cart=g.players[0].equipment.treasure=take(g,key);
+  const first=g.players[0].hand[0];
+  const offer=pick(activate(g,key));
+  const kept=pick(pick(offer,0));
+  assert(!has(kept,key));
+  assert.deepEqual(kept.players[0].storage,[first]);
+  const spent=move(kept,"play",a=>a.card===cart && a.as==="杀" && a.target===1);
+  assert(!spent.turn.flags.includes(key));
+  assert(spent.turn.flags.includes("usedAttack"));
+  assert(spent.discardPile.includes(first));
+  assert.equal(spent.players[0].equipment.treasure,undefined);
+  assert.deepEqual(spent.players[0].storage,[]);
+
+  const passed=pick(pick(offer,1));
+  assert(!passed.turn.flags.includes(key));
+  for(let seat=0;seat<5;seat++){
+    const v=perspective(passed,seat);
+    assert.deepEqual(v.storage,seat===1?[first]:[]);
+    assert.equal(v.players[1].stored,1);
+    assert(!("storage" in v.players[1]));
+  }
+  const returned=pick(play(passed,"顺手牵羊",1));
+  assert(returned.discardPile.includes(first));
+  assert.deepEqual(returned.players[1].storage,[]);
+  const again=play(returned,key,null);
+  assert.equal(again.players[0].equipment.treasure,cart);
+  assert(has(again,key));
+  const second=pick(pick(pick(activate(again,key)),0));
+  assert.deepEqual(second.players[0].storage,[again.players[0].hand[0]]);
+  assert.deepEqual(second.turn.flags,[key]);
+});
+
 test("朱雀羽扇 uses the declared face, including conversions, and must survive payment", () => {
   for (const hero of ["关羽","赵云"]) {
     for (const stored of [false,true]) {

@@ -682,6 +682,7 @@ function play(scenario,seed,varied=false,trace=false,cold=false,schedule){
       stats.leanCommands+=count;
       stats.leanGames++;
       if(controls&&stats.leanGames===1)controls(history,rejectPrefix);
+      if(released)schedule?.controls?.(history,rejectPrefix);
       if(sweep)unlinkSync(file);
       if(successors)checkSuccessor(schedule.id,history,rejectPrefix,authorize);
       schedule?.check?.(history,!!schedule.declined);

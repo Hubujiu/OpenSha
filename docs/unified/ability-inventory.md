@@ -336,7 +336,7 @@ node --test tools/ability-inventory/index.test.mjs
 | choice.targets | selectTargets | 由解释器控制或纯查询实现 | A bound on distinct seats with a host-provided candidate relation. |
 | cost.discard | payCards | discard, payment | Complete ordered price from hand and equipment before reactions. |
 | cost.give | giftCards | gift | Whole selected price to recipient hand. Later gain windows remain separate. |
-| cost.store | store | store | A single stored card before any treasure transfer. |
+| cost.store | store | store | Store a single card before any treasure transfer. In the reviewed game only the owner retaining the treasure spends the limit. |
 | response.duel | duel | duel | Source and target are bound before entering the ordinary duel window. |
 | history.threshold | progress | flag | The threshold branch runs only on the first crossing. |
 | choice.suit | chooseSuit | 由解释器控制或纯查询实现 | Four alternatives offered to the declared participant. |

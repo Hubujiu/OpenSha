@@ -879,6 +879,7 @@ run_cmd do
 #print axioms OpenSha.IdentityAdmission.disjoint_reservations
 #print axioms OpenSha.ActionProgram.duel_first_iff
 #print axioms OpenSha.ActionProgram.duel_second_iff
+#print axioms OpenSha.ActionProgram.store_limit
 #print axioms OpenSha.PhysicalCost.deliver_hand
 #print axioms OpenSha.PhysicalCost.deliver_loaded
 #print axioms OpenSha.Strike.receives_loaded

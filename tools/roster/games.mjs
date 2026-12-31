@@ -8,6 +8,37 @@ import {startChosenProductTable} from "../../standard/product-table.ts";
 // five-seat draft. All unlisted commands use the regular bot policy.
 // Resume immediately before the boundary and play through the result.
 export function* timingGames() {
+  const cartSeed=699, cart=startChosenProductTable("msgs-351-classic",cartSeed);
+  yield {
+    id:"treasure",scenario:cart.state.scenario,seed:cartSeed,draft:cart.moves,coldAt:13,
+    // Store a Slash and transfer to seat one, steal back, equip, then
+    // store again without transferring. Reload before the second use.
+    choices:{5:8,6:9,7:0,8:1,9:0,10:0,11:1,12:5,13:5,14:0,15:0,16:0},
+    checkTiming(g,a,next) {
+      const [owner,other]=g.players, key="木牛流马";
+      assert.equal(owner.general.name,"张飞");
+      assert.equal(other.general.name,"诸葛亮");
+      assert.equal(g.scenario.cards[owner.equipment.treasure].name,key);
+      assert.deepEqual(g.discardPile.map(id=>g.scenario.cards[id].name),["杀","顺手牵羊"]);
+      assert.deepEqual([owner.storage,other.storage],[[],[]]);
+      assert(!g.turn.flags.includes(key));
+      assert.equal(a.type,"activate");
+      assert.equal(a.name,key);
+      assert.equal(next.prompt.title,key);
+    },
+    controls(history,reject) {
+      const key="木牛流马", moves=history.moves;
+      assert.deepEqual(moves[9].next.people[1].storage,[moves[9].next.transfers[0].id]);
+      assert.deepEqual(moves[16].next.people[0].storage,[moves[16].next.transfers[0].id]);
+      assert.equal(moves[9].next.turn,moves[16].next.turn);
+      assert.deepEqual(moves[9].next.flags,[]);
+      assert.deepEqual(moves[16].next.flags,[key]);
+      reject(history,9,"treasure-kept-after-transfer",row=>row.next.flags.push(key),
+        /rejected after revision 9,/,/treasure use ledger/);
+      reject(history,16,"treasure-refunded-without-loss",row=>row.next.flags=[],
+        /rejected after revision 16,/,/treasure use ledger/);
+    },
+  };
   // The same shuffle deals a red Dodge and the fan to both conversion
   // owners. The defender can evade in one game and takes fire in the other.
   for (const [key,hero] of [["msgs-355-classic","赵云"],["msgs-228-classic","关羽"]]) {

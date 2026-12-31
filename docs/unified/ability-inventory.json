@@ -48,7 +48,7 @@
     "skillsWithQueryReturns": 43,
     "skillsWithResolvedCallbacks": 4,
     "runtimeDispatchCases": 149,
-    "analyzedFunctions": 5185,
+    "analyzedFunctions": 5193,
     "analyzedRegions": 853,
     "unresolvedEffectDispatch": 0,
     "skillsWithoutStaticEffects": 33,
@@ -5460,18 +5460,21 @@
       "reads": [
         "owner",
         "treasure",
-        "hand"
+        "hand",
+        "flags"
       ],
       "writes": [
         "zones",
-        "events"
+        "events",
+        "flags"
       ],
       "suspends": true,
       "contracts": [
         "OpenSha.ActionProgram.payment_order",
+        "OpenSha.ActionProgram.store_limit",
         "OpenSha.Routing.first_move"
       ],
-      "boundary": "A single stored card before any treasure transfer.",
+      "boundary": "Store a single card before any treasure transfer. In the reviewed game only the owner retaining the treasure spends the limit.",
       "nativeBackendKinds": [
         "store"
       ]
@@ -20893,7 +20896,7 @@
         },
         {
           "file": "engine/zones.ts",
-          "line": 135,
+          "line": 148,
           "column": 24,
           "function": "detach",
           "precision": "typed-effect",
@@ -24529,7 +24532,7 @@
         },
         {
           "file": "engine/zones.ts",
-          "line": 134,
+          "line": 147,
           "column": 19,
           "function": "detach",
           "precision": "typed-effect",
@@ -26321,7 +26324,7 @@
         },
         {
           "file": "engine/zones.ts",
-          "line": 158,
+          "line": 171,
           "column": 22,
           "function": "detach",
           "precision": "typed-effect",
@@ -28925,7 +28928,7 @@
         },
         {
           "file": "engine/zones.ts",
-          "line": 119,
+          "line": 132,
           "column": 22,
           "function": "offTurnLoss",
           "precision": "typed-effect",
@@ -66514,19 +66517,19 @@
         },
         {
           "file": "engine/zones.ts",
-          "line": 118,
+          "line": 131,
           "function": "offTurnLoss",
           "form": "literal"
         },
         {
           "file": "engine/zones.ts",
-          "line": 119,
+          "line": 132,
           "function": "offTurnLoss",
           "form": "literal"
         },
         {
           "file": "engine/zones.ts",
-          "line": 119,
+          "line": 132,
           "function": "offTurnLoss",
           "form": "resolved-data-binding"
         },
@@ -66561,7 +66564,7 @@
         },
         {
           "file": "engine/zones.ts",
-          "line": 119,
+          "line": 132,
           "function": "offTurnLoss"
         }
       ],
@@ -66608,7 +66611,7 @@
         },
         {
           "file": "engine/zones.ts",
-          "line": 119,
+          "line": 132,
           "target": "engine/atomic/stack.ts",
           "function": "enqueueEffects",
           "precision": "resolved-native-host-call"
@@ -94503,7 +94506,7 @@
     "engine/atomic/active-skill.ts": "8d57f0623e829206d2113c98e9391d35c877957ca9121a158bed79741c4f1e19",
     "engine/atomic/apply.ts": "6061bfd57f290a36645eacd50bed03d84101c93497240b521b69c48a892d6d77",
     "engine/atomic/attachments.ts": "6bffb1489e00c1360d8684386bd188f317f73d79fcba7c795f65f045ef99d77d",
-    "engine/atomic/board.ts": "28fa4cb5df266c9edb3ca24349cd47c59162e922450d6951668feedcb23f77af",
+    "engine/atomic/board.ts": "86e0ae419ed12f56f9a7e259ffc5926ac6afc9e01d61ab385bebc2d3cc095ee3",
     "engine/atomic/card-boundaries.ts": "c2679fc92ddb6a5343a93830023b588807c0785b887ea323481b7cd3e0a14caa",
     "engine/atomic/challenges.ts": "232ac0e8c7efa5d8231947d86326281dae95721777447478520c3c5cea06a44c",
     "engine/atomic/claim-check.ts": "f615951cd0a2c1dc9d36959aceddfe7a4f140d4efa823b794f03dca1e3f057f9",
@@ -94564,7 +94567,7 @@
     "engine/atomic/records.ts": "d7a9282fbf57b6ca9bff2a92abc4416e22a6ee3ed5d8749a430289e074a4da7a",
     "engine/atomic/refund-check.ts": "34afa60d3986d4c0c3e3228a8a54eeb638082da51eae6b15a000c4626bc32229",
     "engine/atomic/refunds.ts": "d42b519d6da3c3291da89c0bd12a21521b296c3ba638eab60fdbcf666e660903",
-    "engine/atomic/registry.ts": "fdf0c34eb621f621a6984706ae40bc73919bc66c0878d2a7d40a7d77b6c9cbd2",
+    "engine/atomic/registry.ts": "1a8fa4323bce7b32ae2d73344f7ed3244ba8d3277e2a100d60a72f7730c9c2cd",
     "engine/atomic/reserve-check.ts": "4f5961a5e6a840095ecb966980d2d3c27227499e110a623df19bdafb567a5fd5",
     "engine/atomic/reserves.ts": "b6c341699ffb9972ac979c236c1a85559ba4c6fe4733f0fa076a743c62e9108b",
     "engine/atomic/sampling.ts": "b1aec2cf9f74eaee36a464d538517d8ec375cccd409c3252789ea73dd8be2a0c",
@@ -94614,7 +94617,7 @@
     "engine/intent.ts": "d2b4a27a2ba8ba213bdf69bda5e23c47e7e93923447ed8120308d9e2f3eaac82",
     "engine/invariants.ts": "380f9042c66c3e10e816522074790b8a131f2c6156d892ea3207adc81edcdd90",
     "engine/judge.ts": "2c1fd46f6f9fe043b0d645ddc2366595e9eb6a2d960b208560e711e5d3322227",
-    "engine/kernel.ts": "6b8e6d28e843c911b300cd9f51430f91441c35940dd1d7247e40cee6a2bab193",
+    "engine/kernel.ts": "4881e5bfb06eb78987cfa43e93972f6f9c912e468ea3d811679f5577283592ae",
     "engine/ledger.ts": "3a067797f666a1ccc11c186b7421275b29dec1a6d1030d4ec6625170f05e7438",
     "engine/legacy-stock-save.ts": "72ee2410ad5c2aa40e35db25634da0c62b3f49fa0a4aed6a84562e351fe19a7c",
     "engine/match.ts": "abe7b7f4b53ab6c2963ad9dca2ac9951f31b93e679c1169d6f00808dfd822507",
@@ -94713,7 +94716,7 @@
     "engine/voice-origin.ts": "df7cd767d5c1affc13ddf9ddb844f57d22df7dd4eec1f6b30dc70aa43a1fde28",
     "engine/weapons.ts": "f65022bcbdfd255d6bb3ddf31fa0c51d6d73718ea86c8732852750680629281f",
     "engine/windows.ts": "77292f7fda6de3e9f5378713cb8e06d83988dc9fc03a66083efedb824f853b5b",
-    "engine/zones.ts": "f54527a443c32053c9d25b4f38a6a4654e64d9a370fbff0b65c7f8a8bb76218f",
+    "engine/zones.ts": "66452c00c7b68cc0cc7396c38203c8476471efc4b19c26369006adbc7862ea3c",
     "standard/archive-session.ts": "568aec6113bc627b933c63b2b60c97d79845511a25d56d4a9827de0f6dead60e",
     "standard/contest.ts": "d766ea9c382cfde0b4e49005774aa8c26d5fc3926ecbd96b8775f5981a90cd7c",
     "standard/five-seat-table.ts": "2a2825c0efd41f650247e1b1341592dc7e7d95c5eb32535eca6c99d621654bc3",

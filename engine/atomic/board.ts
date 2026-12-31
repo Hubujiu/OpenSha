@@ -2,7 +2,7 @@ import type {CardId,Seat,Slot} from "../cards.ts";
 import type {Game,Player} from "../model.ts";
 import type {AtomicStep} from "./commands.ts";
 import {delay,discard,gear,move,processCard,stored,table} from "../movement.ts";
-import {detach,equip,remove} from "../zones.ts";
+import {detach,equip,releaseTreasure,remove} from "../zones.ts";
 import {dispatch} from "../triggers.ts";
 import {permitted} from "./access.ts";
 import {checkPrice} from "./materials.ts";
@@ -67,8 +67,8 @@ export function moveBoardCard(g:Game,from:Seat,to:Seat,card:CardId){
   dispatch(g,{point:"装备后",actor:to,card});
 }
 
-// Paying the storage action does not unequip the treasure. Transfer its
-// slot before the expanded cargo, without opening an equipment loss window.
+// The card is stored first. An optional transfer carries the entire cargo
+// and releases the owner's equipment limit without discarding the cargo.
 export function applyStore(g:Game,e:Extract<AtomicStep,{kind:"store"}>){
   const {actor,target,card}=e,p=live(g,actor),t=live(g,target);
   checkPrice(g,actor,[card],"hand");
@@ -83,7 +83,7 @@ export function applyStore(g:Game,e:Extract<AtomicStep,{kind:"store"}>){
     move(g,id,gear(actor),gear(target));
     cargo(g,p,t);
     t.equipment.treasure=id;
-    delete p.equipment.treasure;
+    releaseTreasure(g,p);
   }
 }
 
