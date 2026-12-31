@@ -48,6 +48,16 @@ node tools/skill-materials/installed.mjs --require-aligned
 node --test tools/roster/release.test.mjs tools/roster/play.test.mjs
 ```
 
+`code` 在界面测试前检查状态写入路径、能力清单和历史局回放。修改引擎后，先用 `node tools/ability-inventory/atomic-hosts.mjs` 排查绕过公共操作的写入。确认变更符合预期后，可在本地重新生成受影响的记录。
+
+```sh
+node tools/ability-inventory/index.mjs --write
+node tools/capability-map/index.mjs --write
+node tools/verify-unified-heroes.mjs --write
+```
+
+检查 `git diff -- docs/unified`。即使只有源码摘要变化，也要核对历史对局的步数、结局和存档摘要。若行为发生变化，先核实规则、重放和旧档兼容性。CI 只校验已提交的记录。
+
 [参考读取器](../tools/roster/reference.mjs)从固定提交读取 7 个规则文件。每个文件先统一为 LF 并核对 SHA-256。默认需要连接 raw.githubusercontent.com。离线复验可设置 `NONAME_CORE` 指向同一固定提交的 `apps/core` 目录，也可用 `node tools/roster/noname.mjs PATH_TO_APPS_CORE` 单独比对。缺少文件、错误摘要或未覆盖的启用技能都会使检查失败。
 
 `node tools/skill-materials/installed.mjs --require-installed-aligned` 检查历史全目录。只要冲突版本尚未解决就会失败。当前发布门禁 `--require-aligned` 单独核对实际玩家能接触的每版，保留原始冲突证据。

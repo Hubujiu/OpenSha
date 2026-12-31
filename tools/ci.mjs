@@ -70,7 +70,9 @@ function run(exe,args,log){
   if(r.error)throw r.error;
   if(r.status!==0){
     if(log==="headless")console.error(output.split(/\r?\n/).filter(line=>/^(✗|error | +at )/.test(line)).slice(0,100).join("\n"));
-    console.error(output.slice(-7000));
+    // An assertion can print the entire replay catalog after its diagnosis.
+    // Keep the failure and the stack visible. The report retains every line.
+    console.error(output.length>8500?output.slice(0,1500)+"\n…\n"+output.slice(-7000):output);
     throw Error(log+" failed ("+(r.status??r.signal)+")");
   }
   console.log(output.trim().split(/\r?\n/).slice(log==="lean"?-6:-2).join("\n"));
@@ -91,6 +93,10 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     console.log("Preserved "+history.summary.preservedBranches+" branch histories and "+history.objectCount+" complete objects");
     assert.match(run(nsh,["--version"],"compiler"),/nsh 0\.9\.0 \(24aaed6\)/);
     run(nsh,["check"],"typecheck");
+    // Catch direct state writes and stale engine snapshots before UI tests.
+    run(node,["tools/ability-inventory/atomic-hosts.mjs"],"atomic-hosts");
+    run(node,["tools/ability-inventory/index.mjs","--check"],"ability-inventory");
+    run(node,["tools/verify-unified-heroes.mjs"],"unified-heroes");
     const report=join(out,"headless.xml");
     // NSH has a wall-clock limit per synchronous JS call. Avoid starving
     // a single full-length replay on machines reporting many logical CPUs.
@@ -145,14 +151,11 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     run(node,["tools/compile-events.mjs","--check"],"event-compiler");
     run(node,["tools/compile-effect-schema.mjs","--check"],"effect-schema");
     run(node,["tools/compile-effect-authority.mjs","--check"],"effect-authority");
-    run(node,["tools/ability-inventory/index.mjs","--check"],"ability-inventory");
-    run(node,["tools/ability-inventory/atomic-hosts.mjs"],"atomic-hosts");
     run(node,["tools/skill-materials/verify.mjs"],"skill-materials");
     run(node,["tools/skill-materials/roster.mjs"],"skill-roster");
     run(node,["tools/skill-materials/capabilities.mjs","--check"],"material-capabilities");
     run(node,["tools/skill-materials/demand.mjs","--check"],"material-demand");
     run(node,["tools/capability-map/index.mjs","--check"],"p0-map");
-    run(node,["tools/verify-unified-heroes.mjs"],"unified-heroes");
     run(node,["tools/verify-pool.mjs"],"mixed-pairs");
   }
   if(suite==="proof"){
