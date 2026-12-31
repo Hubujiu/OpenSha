@@ -35,14 +35,17 @@ test("the real five-player board binds paper layers to the public view",async()=
   }
 });
 
-test("unregistered illustrations keep their own names without borrowing the sample art",async()=>{
-  const app=await open("./fixtures/live-paper.tsx",{width:760,height:280});
+test("held and unregistered illustrations keep their own names without borrowing sample art",async()=>{
+  const app=await open("./fixtures/live-paper.tsx",{width:960,height:280});
   await app.waitFor("id:known-paper-portrait");
   expect(app.shows("id:known-paper-portrait")).toBe(true);
+  expect(app.shows("id:held-paper-portrait")).toBe(false);
+  expect(app.shows("id:held-paper-portrait-label")).toBe(true);
+  expect(app.texts().some(t=>t.replace(/\s/g,"")==="曹操")).toBe(true);
   expect(app.shows("id:missing-paper-portrait")).toBe(false);
   expect(app.shows("id:missing-paper-portrait-label")).toBe(true);
   expect(app.texts().some(t=>t.replace(/\s/g,"")==="未登记武将")).toBe(true);
-  for(const id of ["known","missing"]){
+  for(const id of ["known","held","missing"]){
     expect(app.shows("id:"+id+"-paper-hp")).toBe(true);
     expect(app.shows("id:"+id+"-paper-shield")).toBe(true);
     expect(app.accessibility("id:"+id+"-paper-role")?.label).toBe("身份 · 未公开");

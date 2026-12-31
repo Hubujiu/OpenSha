@@ -1,4 +1,5 @@
 import {expect,test} from "nsh/test";
+import {yieldBetweenActions} from "./yield.ts";
 import {productHero,productHeroes,productHeroCounts} from "../standard/product-heroes.ts";
 import {productionCatalog} from "../content/identity-pool.ts";
 import {loadAsync as loadArchive} from "../standard/archive-session.ts";
@@ -46,9 +47,10 @@ for(const hero of productHeroes){
     let match=startChosenProductTable(hero.versionKey,1);
     while(match.state.prompt && match.moves.length<2500){
       match=automatic(match);
-      if(match.moves.length%32===0)await new Promise<void>(resolve=>setTimeout(resolve,0));
+      if(match.state.revision%12===0)await yieldBetweenActions();
     }
     expect(match.state.result).not.toBeNull();
+    await yieldBetweenActions();
     const text=serialize(match);
     expect(serialize(await loadAsync(text))).toBe(text);
   },30000);
@@ -60,7 +62,7 @@ test("Wu Yi keeps a judgment counterspell in the turn-wide Benxi count",async()=
   match=submit(match,{actor:0,at:0,type:"choose",index:2});
   while(match.moves.length<480){
     match=automatic(match);
-    if(match.moves.length%32===0)await new Promise<void>(resolve=>setTimeout(resolve,0));
+    if(match.state.revision%12===0)await yieldBetweenActions();
   }
   expect(match.state.turn.phase).toBe("judge");
   expect(match.state.prompt).toMatchObject({kind:"counter",actor:0});

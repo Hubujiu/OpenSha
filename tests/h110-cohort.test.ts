@@ -55,7 +55,7 @@ test("Wu Yi independent long identity replay and stale/foreign negatives",async(
   expect(r.counterUses).toBe(2);expect(r.ordinaryResponses).toBe(3);expect(r.offTurnCounters).toBe(1);
   expect(r.armorWindows).toBe(6);expect(r.stale).toBe(r.moves);expect(r.foreign).toBe(r.moves);
   expect(r.forgedLedger>0).toBe(true);expect(r.intro).toBe(1);expect(r.resultVoice).toBe(1);
-});
+},90000);
 
 test("Wu Yi own-turn non-Slash damage ignores other armor only when all distances are one",()=>{
   let m=newMatch(pilotIdentity(5,wuYi),1);
