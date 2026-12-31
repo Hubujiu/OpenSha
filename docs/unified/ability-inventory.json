@@ -48,7 +48,7 @@
     "skillsWithQueryReturns": 43,
     "skillsWithResolvedCallbacks": 4,
     "runtimeDispatchCases": 149,
-    "analyzedFunctions": 5193,
+    "analyzedFunctions": 5192,
     "analyzedRegions": 853,
     "unresolvedEffectDispatch": 0,
     "skillsWithoutStaticEffects": 33,
@@ -20896,7 +20896,7 @@
         },
         {
           "file": "engine/zones.ts",
-          "line": 148,
+          "line": 135,
           "column": 24,
           "function": "detach",
           "precision": "typed-effect",
@@ -24444,7 +24444,7 @@
         },
         {
           "file": "engine/movement.ts",
-          "line": 54,
+          "line": 61,
           "column": 19,
           "function": "move",
           "precision": "typed-effect",
@@ -24532,7 +24532,7 @@
         },
         {
           "file": "engine/zones.ts",
-          "line": 147,
+          "line": 134,
           "column": 19,
           "function": "detach",
           "precision": "typed-effect",
@@ -26324,7 +26324,7 @@
         },
         {
           "file": "engine/zones.ts",
-          "line": 171,
+          "line": 158,
           "column": 22,
           "function": "detach",
           "precision": "typed-effect",
@@ -28928,7 +28928,7 @@
         },
         {
           "file": "engine/zones.ts",
-          "line": 132,
+          "line": 119,
           "column": 22,
           "function": "offTurnLoss",
           "precision": "typed-effect",
@@ -39738,7 +39738,7 @@
         },
         {
           "file": "engine/movement.ts",
-          "line": 55,
+          "line": 62,
           "column": 24,
           "function": "move",
           "precision": "typed-effect",
@@ -66517,19 +66517,19 @@
         },
         {
           "file": "engine/zones.ts",
-          "line": 131,
+          "line": 118,
           "function": "offTurnLoss",
           "form": "literal"
         },
         {
           "file": "engine/zones.ts",
-          "line": 132,
+          "line": 119,
           "function": "offTurnLoss",
           "form": "literal"
         },
         {
           "file": "engine/zones.ts",
-          "line": 132,
+          "line": 119,
           "function": "offTurnLoss",
           "form": "resolved-data-binding"
         },
@@ -66564,7 +66564,7 @@
         },
         {
           "file": "engine/zones.ts",
-          "line": 132,
+          "line": 119,
           "function": "offTurnLoss"
         }
       ],
@@ -66611,7 +66611,7 @@
         },
         {
           "file": "engine/zones.ts",
-          "line": 132,
+          "line": 119,
           "target": "engine/atomic/stack.ts",
           "function": "enqueueEffects",
           "precision": "resolved-native-host-call"
@@ -83607,19 +83607,19 @@
         },
         {
           "file": "engine/movement.ts",
-          "line": 51,
+          "line": 58,
           "function": "move",
           "form": "literal"
         },
         {
           "file": "engine/movement.ts",
-          "line": 55,
+          "line": 62,
           "function": "move",
           "form": "literal"
         },
         {
           "file": "engine/movement.ts",
-          "line": 55,
+          "line": 62,
           "function": "move",
           "form": "resolved-data-binding"
         },
@@ -83644,7 +83644,7 @@
         },
         {
           "file": "engine/movement.ts",
-          "line": 51,
+          "line": 58,
           "function": "move"
         }
       ],
@@ -83715,14 +83715,14 @@
         },
         {
           "file": "engine/movement.ts",
-          "line": 54,
+          "line": 61,
           "target": "engine/atomic/commands.ts",
           "function": "flag",
           "precision": "resolved-native-host-call"
         },
         {
           "file": "engine/movement.ts",
-          "line": 55,
+          "line": 62,
           "target": "engine/atomic/stack.ts",
           "function": "enqueueEffects",
           "precision": "resolved-native-host-call"
@@ -94506,7 +94506,7 @@
     "engine/atomic/active-skill.ts": "8d57f0623e829206d2113c98e9391d35c877957ca9121a158bed79741c4f1e19",
     "engine/atomic/apply.ts": "6061bfd57f290a36645eacd50bed03d84101c93497240b521b69c48a892d6d77",
     "engine/atomic/attachments.ts": "6bffb1489e00c1360d8684386bd188f317f73d79fcba7c795f65f045ef99d77d",
-    "engine/atomic/board.ts": "86e0ae419ed12f56f9a7e259ffc5926ac6afc9e01d61ab385bebc2d3cc095ee3",
+    "engine/atomic/board.ts": "d3e71e5d3cd51a1e04921845f4110b091747474d0e1aa51f300158b926331744",
     "engine/atomic/card-boundaries.ts": "c2679fc92ddb6a5343a93830023b588807c0785b887ea323481b7cd3e0a14caa",
     "engine/atomic/challenges.ts": "232ac0e8c7efa5d8231947d86326281dae95721777447478520c3c5cea06a44c",
     "engine/atomic/claim-check.ts": "f615951cd0a2c1dc9d36959aceddfe7a4f140d4efa823b794f03dca1e3f057f9",
@@ -94622,7 +94622,7 @@
     "engine/legacy-stock-save.ts": "72ee2410ad5c2aa40e35db25634da0c62b3f49fa0a4aed6a84562e351fe19a7c",
     "engine/match.ts": "abe7b7f4b53ab6c2963ad9dca2ac9951f31b93e679c1169d6f00808dfd822507",
     "engine/model.ts": "d12fff15e4f0fba98da2f61f090123a1405b7a7bf0b6eb75e57d2418c59a4ca5",
-    "engine/movement.ts": "9f2dc83548f53f9885ba67bfe1a404d4e26d442d133578f6e86b8d1a0a88eb04",
+    "engine/movement.ts": "1a13e187c523707bca830c53b70e1b327bbd48ae961d6b44e885d4d1e2af42ea",
     "engine/phase-hooks.ts": "d490c78b155c86b8cc101751fc33a444e30daf4ef6e205832dd879927a67fc35",
     "engine/replay-schema.ts": "40e24e0efd8896f3aadd8f0bfc1be1d36c25840b05ace6659260a5b26448bdcd",
     "engine/reply-use.ts": "9fa30387197a526963be72958a4e88574832ab12c34bcbd86faec164bdc47f42",
@@ -94716,7 +94716,7 @@
     "engine/voice-origin.ts": "df7cd767d5c1affc13ddf9ddb844f57d22df7dd4eec1f6b30dc70aa43a1fde28",
     "engine/weapons.ts": "f65022bcbdfd255d6bb3ddf31fa0c51d6d73718ea86c8732852750680629281f",
     "engine/windows.ts": "77292f7fda6de3e9f5378713cb8e06d83988dc9fc03a66083efedb824f853b5b",
-    "engine/zones.ts": "66452c00c7b68cc0cc7396c38203c8476471efc4b19c26369006adbc7862ea3c",
+    "engine/zones.ts": "f54527a443c32053c9d25b4f38a6a4654e64d9a370fbff0b65c7f8a8bb76218f",
     "standard/archive-session.ts": "568aec6113bc627b933c63b2b60c97d79845511a25d56d4a9827de0f6dead60e",
     "standard/contest.ts": "d766ea9c382cfde0b4e49005774aa8c26d5fc3926ecbd96b8775f5981a90cd7c",
     "standard/five-seat-table.ts": "2a2825c0efd41f650247e1b1341592dc7e7d95c5eb32535eca6c99d621654bc3",

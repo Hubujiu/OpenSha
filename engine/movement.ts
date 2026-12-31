@@ -45,6 +45,13 @@ export function move(g: Game, id: number, src: number, dst: number, bottom = fal
     const p=g.players[(src-4)/4];
     const a=discountFor(p?.general?.versionKey);
     if(a&&p)p.equipmentExits=countEquipment(a,p.equipmentExits??0,1);
+    // The storage limit ends on the actual equipment exit, including an
+    // intact transfer. Cargo movements never have an equipment source.
+    if(g.scenario.identity?.reviewed && src===gear(g.turn.seat)){
+      const card=g.scenario.cards[id];
+      if(card.effect.kind==="equipment" && card.effect.slot==="treasure")
+        g.turn.flags=g.turn.flags.filter(key=>key!==card.name);
+    }
   }
   if(g.scenario.training && g.turn.number && g.result===null && outside(src)!==outside(dst)){
     const out=outside(dst);

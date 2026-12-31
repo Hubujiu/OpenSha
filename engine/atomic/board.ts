@@ -2,7 +2,7 @@ import type {CardId,Seat,Slot} from "../cards.ts";
 import type {Game,Player} from "../model.ts";
 import type {AtomicStep} from "./commands.ts";
 import {delay,discard,gear,move,processCard,stored,table} from "../movement.ts";
-import {detach,equip,releaseTreasure,remove} from "../zones.ts";
+import {detach,equip,remove} from "../zones.ts";
 import {dispatch} from "../triggers.ts";
 import {permitted} from "./access.ts";
 import {checkPrice} from "./materials.ts";
@@ -83,7 +83,7 @@ export function applyStore(g:Game,e:Extract<AtomicStep,{kind:"store"}>){
     move(g,id,gear(actor),gear(target));
     cargo(g,p,t);
     t.equipment.treasure=id;
-    releaseTreasure(g,p);
+    delete p.equipment.treasure;
   }
 }
 

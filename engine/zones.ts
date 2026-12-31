@@ -113,19 +113,6 @@ export function equip(g: Game, p: Player, slot: Slot, card: CardId) {
   dispatch(g,{point:"装备后",actor:p.seat,card});
 }
 
-// In the reviewed deck the storage limit belongs to the equipped treasure.
-// Losing it ends that use, even if it comes back in the same play phase.
-// The caller decides whether the cargo follows the treasure or is discarded.
-export function releaseTreasure(g:Game,p:Player) {
-  const card=p.equipment.treasure;
-  if(card==null)return;
-  if(g.scenario.identity?.reviewed && p.seat===g.turn.seat){
-    const key=g.scenario.cards[card].name;
-    g.turn.flags=g.turn.flags.filter(flag=>flag!==key);
-  }
-  delete p.equipment.treasure;
-}
-
 /** Only the first loss of a simultaneous payment opens this window. */
 export function offTurnLoss(g:Game,p:Player) {
   if(g.scenario.training && p.seat!==g.turn.seat && p.life==="alive" && has(p,"屯田"))
@@ -161,11 +148,11 @@ export function detach(g: Game, p: Player, card: CardId, first=true,reason?:"dis
   if (i >= 0) { p.delays.splice(i, 1); return delay(p.seat); }
   const slot = (Object.keys(p.equipment) as Slot[]).find(k => p.equipment[k] === card);
   if (!slot) throw new Error("Missing owned card " + card);
+  delete p.equipment[slot];
   if (slot === "treasure") {
-    releaseTreasure(g,p);
     for (const id of p.storage) discard(g,id,stored(p.seat));
     p.storage = [];
-  } else delete p.equipment[slot];
+  }
   dispatch(g,{point:"离开装备区后",actor:p.seat,card});
   if (g.scenario.cards[card].name === "白银狮子" && p.hp < p.maxHp && !suppressedArmor(g,p)) {
     enqueueEffects(g,atom.heal(p.seat,1));
@@ -192,7 +179,6 @@ export function clearZones(g: Game, p: Player) {
   for (const id of p.hand) discard(g,id,hand(p.seat));
   for (const id of p.storage) discard(g,id,stored(p.seat));
   for (const id of Object.values(p.equipment)) discard(g,id,gear(p.seat));
-  releaseTreasure(g,p);
   for (const d of p.delays) discard(g,d.card,delay(p.seat));
   p.hand = [];
   p.storage = [];

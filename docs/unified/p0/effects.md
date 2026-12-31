@@ -470,7 +470,7 @@
 | `strings.使用` | name | 发起用牌、装卸装备 | 周妃·箜声 | — | [strings.ts#L72](../../../engine/abilities/strings.ts#L72) |
 | `strings.储存` | name | 选择实体牌 | 周妃·箜声 | — | [strings.ts#L33](../../../engine/abilities/strings.ts#L33) |
 | `strings.确认` | name | 专属牌堆 | 周妃·箜声 | — | [strings.ts#L33](../../../engine/abilities/strings.ts#L33) |
-| `strings.良姻` | name | 选择角色、摸牌、支付与复验 | 周妃·良姻 | — | [movement.ts#L55](../../../engine/movement.ts#L55) |
+| `strings.良姻` | name | 选择角色、摸牌、支付与复验 | 周妃·良姻 | — | [movement.ts#L62](../../../engine/movement.ts#L62) |
 | `strings.回复` | name | 选择角色、回复体力 | 周妃·良姻 | — | [strings.ts#L86](../../../engine/abilities/strings.ts#L86) |
 | `strings.装备` | name | 选择实体牌、装备栏状态、失去体力 | 周妃·箜声 | — | [strings.ts#L59](../../../engine/abilities/strings.ts#L59) |
 | `strings.取回` | name | 专属牌堆、获得实体牌 | 周妃·箜声 | — | [strings.ts#L25](../../../engine/abilities/strings.ts#L25) |
