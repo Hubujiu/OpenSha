@@ -7,7 +7,7 @@ import { AnimatedValue, AudioPlayer, Easing, Sound, Storage, batch, cleanup, eff
 import { channel } from "./audio-bank.ts";
 import type { Load } from "./audio-bank.ts";
 import { clips } from "../art/clips.ts";
-import { foley, voices } from "../art/score.ts";
+import { foley, voices } from "../art/released.ts";
 import river from "../art/music/river.mp3";
 import march from "../art/music/march.mp3";
 import type { Clip, Cue } from "./feedback.ts";

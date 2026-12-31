@@ -40,7 +40,7 @@ Windows 打包显式将 `NSH_RUNTIME` 指向已安装 NSH 0.9.0 的 `runtime/`�
 
 ## 规则对照
 
-`code` 先检查[准入表](roster.md)与两端的生成文件，再运行已知反例、固定参考版本和产品边界测试。历史目录继续参加单独的回归。完整规则验证批次还会独立复算选将、五席混搭、合法命令、恢复和终局，详见[开局验证](unified/identity-layouts.md)。
+`code` 先检查[准入表](roster.md)与 TypeScript、Lean、素材引用的生成文件，再运行已知反例、固定参考版本和产品边界测试。Web 打包时按文件摘要检查独立立绘、缩略图、牌面和装备报牌音，缺文件和混入暂缓项都会失败。历史目录继续参加单独的回归。完整规则验证批次还会独立复算选将、五席混搭、合法命令、恢复和终局，详见[开局验证](unified/identity-layouts.md)。
 
 ```sh
 node tools/roster/index.mjs --check

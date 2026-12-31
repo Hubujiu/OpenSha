@@ -3,7 +3,7 @@
 // or character whose illustration is missing.
 import { Canvas, View, pixelRatio } from "nsh";
 import type { Card } from "../engine/cards.ts";
-import { faces, smallFaces, portraits, smallPortraits } from "../art/assets.ts";
+import { faces, smallFaces, portraits, smallPortraits } from "../art/released.ts";
 import { identities, teams as teamNames, sizes } from "../style-review/imprints.ts";
 import { describe } from "./labels.ts";
 import { stock } from "./paper/common.tsx";

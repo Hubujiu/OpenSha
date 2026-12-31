@@ -2,6 +2,9 @@ import {productCards} from "../standard/product-table.ts";
 import { expect, open, test } from "nsh/test";
 import type { App } from "nsh/test";
 import { voices } from "../art/score.ts";
+import { faces, smallFaces, portraits, smallPortraits, portraitTabs, voices as releasedVoices } from "../art/released.ts";
+import { portraits as archive, smallPortraits as thumbnails } from "../art/assets.ts";
+import { productHeroes } from "../standard/product-heroes.ts";
 import { pack } from "../standard/pack.ts";
 import { cardCue, moveCue } from "../ui/feedback.ts";
 import { MEDIA_KEY } from "../ui/media.ts";
@@ -36,6 +39,21 @@ test("162 physical cards, 45 faces, conversions and recasts use public cues",()=
   const next=run(b,x=>x.type==="recast","recast");
   expect(moveCue(perspective(next,1),b.sequence)).toMatchObject({call:"重铸",sound:"forge"});
   expect(moveCue(perspective(next,1),next.sequence)).toBe(undefined);
+});
+
+test("the public media bank excludes held portraits and preserves the original title atlas indices",()=>{
+  const names=productHeroes.map(h=>h.general.name).sort();
+  for(const media of [portraits,smallPortraits,portraitTabs])expect(Object.keys(media).sort()).toEqual(names);
+  for(const name of names){
+    expect(archive[name]).toBe(portraits[name]);
+    expect(thumbnails[name]).toBe(smallPortraits[name]);
+    expect(portraitTabs[name]).toBe(Object.keys(archive).indexOf(name));
+  }
+  const printing=[...new Set(productCards.map(card=>card.name))].sort();
+  for(const bank of [faces,smallFaces])expect(Object.keys(bank).sort()).toEqual(printing);
+  const gear=[...new Set(productCards.filter(c=>c.effect.kind==="equipment").map(c=>c.name))].sort();
+  expect(Object.keys(releasedVoices).sort()).toEqual(gear);
+  for(const name of gear)expect(releasedVoices[name]).toBe(voices[name]);
 });
 
 test("a legacy muted device never opens a stream on launch or foreground",async()=>{

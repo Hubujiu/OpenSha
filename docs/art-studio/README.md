@@ -2,7 +2,7 @@
 
 [应用内浏览与整合记录](runtime-review.md) · [交接与复验](HANDOFF.md) · [技能说明](../../.agents/skills/opensha-art/SKILL.md) · [图鉴](https://wiki.biligame.com/msgs/武将图鉴) · [素材范围](../../ASSETS.md)
 
-在应用中进入 **图鉴 → 立绘**，可逐张查看以下 21 张现有选稿，切换深浅底和 112×160 卡位。界面显示准确的版本、原画师及评审状态。同一入口还恢复了 [B01 四位神将](../tasks/hero-portraits/deliveries/B01/README.md)的原创母稿及独立图层，共有 25 幅现有成品可见。这里展示的是已有成品文件；它们仍不是已验收的对局立绘，各自保留原有素材许可。
+用 `nsh run tests/Studio.tsx` 打开独立评审入口，进入 **图鉴 → 立绘**，可逐张查看以下 21 张现有选稿，切换深浅底和 112×160 卡位。界面显示准确的版本、原画师及评审状态。同一入口还恢复了 [B01 四位神将](../tasks/hero-portraits/deliveries/B01/README.md)的原创母稿及独立图层，共有 25 幅现有成品可见。这些评审稿保留原有素材许可，未进入五人局试玩包。
 
 三轮共 21 张透明 PNG，每张 1024×1536。点击武将名查看选稿，点击原画版本查看图鉴。提示词记录包含原画链接和画师署名。所有转绘使用内置 ImageGen，初稿先输入角色原图，再输入[孙尚香风格样稿](../../.agents/skills/opensha-art/references/studio-sun.png)。后续局部修订使用上一版，刘备修订时也参照了原画。
 

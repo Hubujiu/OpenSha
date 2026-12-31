@@ -6,6 +6,8 @@ import { delimiter, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { productCards } from "../standard/product-table.ts";
 import { productHeroCounts, productHeroes } from "../standard/product-heroes.ts";
+import { checkRoster, referenceRevision } from "./roster/index.mjs";
+import { checkWebMedia } from "./roster/media.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 process.chdir(root);
@@ -28,6 +30,8 @@ mkdirSync(source, { recursive: true });
 execFileSync("git", ["archive", "--format=zip", "--prefix=OpenSha/", "--output=" +
   join(source, "OpenSha-source.zip"), commit], { stdio: "inherit" });
 const sourceUrl = "https://github.com/Hubujiu/OpenSha/tree/" + commit;
+const roster = checkRoster();
+assert.deepEqual(roster.filter(r => r.active).map(r => r.key), productHeroes.map(h => h.versionKey));
 const base = {
   schema: 2, product: "five-player-local", release: false,
   players: 5, humanPlayers: 1, localBots: 4,
@@ -35,6 +39,9 @@ const base = {
   heroVersions: productHeroCounts,
   deck: "standard+extra",
   playableVersions: productHeroes.map(h => h.versionKey),
+  skills: productHeroes.reduce((n,h) => n+h.general.skills.length,0),
+  faces: new Set(productCards.map(c => c.name)).size,
+  referenceRevision,
   extensionMatchPolicy: "shared-approved-identity-pool",
   cards: productCards.length, runtime, commit, tree, sourceUrl,
   runUrl: process.env.GITHUB_RUN_ID
@@ -80,6 +87,8 @@ for (const target of new Set(targets)) {
     "NSH 0.9.0  https://github.com/longbridge/nsh/tree/24aaed6cad66d4456cbaae5145694dd9c1aafae0",
   ].join("\n") + "\n");
   writeJson(join(app, "build.json"), { ...base, target });
-  writeJson(join(app, "files.json"), files(app).filter(f => f.path !== "files.json"));
+  const manifest = files(app).filter(f => f.path !== "files.json");
+  if (target === "web") console.log("Web media",checkWebMedia(roster,manifest));
+  writeJson(join(app, "files.json"), manifest);
   console.log("Playable " + target + ": " + app + " (tree " + tree + ")");
 }

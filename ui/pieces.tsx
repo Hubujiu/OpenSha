@@ -1,11 +1,9 @@
 import { Canvas, Image, Text, View, pixelRatio } from "nsh";
 import type { General, Card } from "../engine/cards.ts";
-import { portraits, smallPortraits } from "../art/assets.ts";
+import { portraits, smallPortraits, portraitTabs } from "../art/released.ts";
 import { liveFace } from "./live-paper.tsx";
 import tabs from "../art/ui/tabs.webp";
 import jade from "../art/ui/jade.webp";
-
-const heroes = Object.keys(portraits);
 
 export const ink = "#141718";
 export const ivory = "#fff1cc";
@@ -30,7 +28,7 @@ export function button(id: string, text: string, press: () => void, highlighted 
 export function portrait(general: General | undefined, width: number, height = width, tab = false) {
   const label = general?.name ?? "";
   const art = (width*pixelRatio()<=192?smallPortraits:portraits)[label];
-  const index = heroes.indexOf(label);
+  const index = portraitTabs[label] ?? -1;
   const size = Math.min(width * .211, height * .155, 48);
   return <View style={{ width, height, overflow: "hidden", borderRadius: 5, backgroundColor: "#261e18" }}>
     {art ? <Image src={art} class="absolute object-cover" style={{ width, height, objectPosition: "center 22%" }} />

@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
+import {createHash} from "node:crypto";
+import {readFileSync} from "node:fs";
 import test from "node:test";
 import {compareInstalled, installedInputs} from "../skill-materials/installed.mjs";
 import {checkRoster, compile, readRoster, source} from "./index.mjs";
+import {checkWebMedia, compileMedia} from "./media.mjs";
 import {reviewedVersions} from "../../content/compiled/release.ts";
 import {poolDefinition, poolFromId, poolKeys, productionCatalog, profileFor} from "../../content/identity-pool.ts";
 import {admittedKeys, installedCatalog, selectCatalog} from "../../engine/skill-dsl/catalog.ts";
@@ -50,6 +53,26 @@ test("one decision per installed version, with no unreviewed skill or stale gene
     assert.notEqual(edited,text);
     assert.throws(() => readRoster(edited,facts));
   }
+});
+
+test("dropping a row also drops its art, with no extra import or missing image in the package", () => {
+  const media = compileMedia(rows);
+  const manifest = text => [...text.matchAll(/^import \w+ from "\.\/([^"]+)";$/gm)].map(([,path])=>({
+    path,sha256:createHash("sha256").update(readFileSync(new URL("../../art/"+path,import.meta.url))).digest("hex"),
+  }));
+  const files = manifest(media);
+  assert.equal(checkWebMedia(rows,files).selected,files.length);
+  const first = live.find(r=>media.includes(JSON.stringify(r.name)+": h"));
+  const smaller = rows.map(r=>r===first?{...r,active:false}:r);
+  const after = compileMedia(smaller);
+  assert(!after.includes(JSON.stringify(first.name)+":"));
+  assert.equal(manifest(after).length,files.length-2);
+  assert.throws(()=>checkWebMedia(smaller,files),/Held media/);
+  assert.throws(()=>checkWebMedia(rows,manifest(after)),/Missing packaged media/);
+  const oldVoice = manifest(readFileSync(new URL("../../art/score.ts",import.meta.url),"utf8"))
+    .find(v=>!files.some(f=>f.path===v.path));
+  assert.ok(oldVoice);
+  assert.throws(()=>checkWebMedia(rows,[...files,oldVoice]),/Held media/);
 });
 
 test("a projection cannot extend its parent, split a hero or borrow capabilities", () => {

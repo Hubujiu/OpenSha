@@ -8,7 +8,7 @@
 
 1. 按精确标识核实人物属性、初始和派生技能、费用、时点、目标、次数、失败与死亡语义。先修复规则和存档边界。遇到同名异版或不可达输入，保留差异说明。
 2. 补齐 [Noname 行为对照](../tools/roster/noname.mjs)、[交互测试](../tools/roster/play.test.mjs)和[入口拒绝测试](../tools/roster/release.test.mjs)。有争议或测试暂未覆盖时维持暂缓。
-3. 只改[准入表](roster.md)的该版本行。用 `node tools/roster/index.mjs --write` 同步生成 [TypeScript](../content/compiled/release.ts) 和 [Lean](../formal/OpenSha/Release.lean)。编译器核对版本顺序、精确技能集合、来源状态和势力。印刷顺序可以与归档绑定顺序不同。
+3. 只改[准入表](roster.md)的该版本行。用 `node tools/roster/index.mjs --write` 同步生成 [TypeScript 名单](../content/compiled/release.ts)、[Lean 名单](../formal/OpenSha/Release.lean)和[产品素材引用](../art/released.ts)。编译器核对版本顺序、精确技能集合、来源状态和势力。印刷顺序可以与归档绑定顺序不同。
 4. 先运行 `node tools/skill-materials/installed.mjs --require-aligned`。再运行 `node tools/ci.mjs code proof` 检查真实选将、五席、四身份、两两同桌、冷恢复和完整终局。变更可玩顺序或语义前先规划保存格式，防止旧局被错误解释。
 
 ## 共用边界
