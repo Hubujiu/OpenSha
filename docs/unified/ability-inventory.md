@@ -18,7 +18,7 @@ node --test tools/ability-inventory/index.test.mjs
 
 | 项目 | 数量 |
 | --- | ---: |
-| 运行时/内容源文件 | 324 |
+| 运行时/内容源文件 | 325 |
 | Effect kind | 149 |
 | Effect 结构形态（按 kind 分组后） | 312 |
 | 统一原子目录 | 298 |
@@ -563,7 +563,7 @@ node --test tools/ability-inventory/index.test.mjs
 | eventStart | engine/atomic/events.ts | 3 | 2 | engine/effects.ts#L227 |
 | eventTurnOver | engine/atomic/events.ts | 3 | 1 | engine/effects.ts#L224 |
 | execution | engine/abilities/sentence.ts | 1 | 1 | engine/effects.ts#L103 |
-| extraTurn | engine/model.ts | 4 | 2 | engine/game.ts#L330 |
+| extraTurn | engine/model.ts | 4 | 2 | engine/game.ts#L331 |
 | field | engine/atomic/fields.ts | 6 | 3 | engine/effects.ts#L205 |
 | finishCapture | engine/atomic/transfers.ts | 1 | 2 | engine/effects.ts#L215 |
 | flag | engine/model.ts | 98 | 1 | engine/effects.ts#L230 |
@@ -602,14 +602,14 @@ node --test tools/ability-inventory/index.test.mjs
 | matching | engine/abilities/deposits.ts | 4 | 2 | engine/effects.ts#L97 |
 | miss | engine/model.ts | 2 | 2 | engine/effects.ts#L237 |
 | mission | engine/contest/types.ts | 2 | 2 | engine/effects.ts#L140 |
-| next | engine/model.ts | 1 | 3 | engine/game.ts#L314 |
+| next | engine/model.ts | 1 | 3 | engine/game.ts#L315 |
 | offer | engine/atomic/offers.ts | 26 | 13 | engine/effects.ts#L219 |
 | payment | engine/abilities/payment.ts | 8 | 3 | engine/effects.ts#L136 |
 | perform | engine/model.ts | 2 | 1 | engine/effects.ts#L182 |
-| phase | engine/model.ts | 7 | 3 | engine/game.ts#L307 |
-| phaseBody | engine/model.ts | 3 | 4 | engine/game.ts#L311 |
+| phase | engine/model.ts | 7 | 3 | engine/game.ts#L308 |
+| phaseBody | engine/model.ts | 3 | 4 | engine/game.ts#L312 |
 | phaseCost | engine/atomic/phase-costs.ts | 1 | 3 | engine/effects.ts#L134 |
-| phaseHooks | engine/phase-hooks.ts | 1 | 2 | engine/game.ts#L312 |
+| phaseHooks | engine/phase-hooks.ts | 1 | 2 | engine/game.ts#L313 |
 | programStep | engine/atomic/actions.ts | 1 | 2 | engine/effects.ts#L231 |
 | progress | engine/atomic/progress.ts | 1 | 2 | engine/effects.ts#L153 |
 | provision | engine/abilities/provisions.ts | 11 | 2 | engine/effects.ts#L124 |
@@ -625,7 +625,7 @@ node --test tools/ability-inventory/index.test.mjs
 | rescue | engine/model.ts | 6 | 10 | engine/effects.ts#L252 |
 | reserve | engine/atomic/reserves.ts | 1 | 4 | engine/effects.ts#L206 |
 | resolveReply | engine/model.ts | 1 | 2 | engine/effects.ts#L142 |
-| resume | engine/model.ts | 8 | 2 | engine/game.ts#L313 |
+| resume | engine/model.ts | 8 | 2 | engine/game.ts#L314 |
 | seizure | engine/abilities/seizure.ts | 5 | 5 | engine/effects.ts#L88 |
 | selectSkill | engine/model.ts | 3 | 2 | engine/effects.ts#L221 |
 | sentence | engine/abilities/sentence.ts | 1 | 2 | engine/effects.ts#L98 |
@@ -634,13 +634,13 @@ node --test tools/ability-inventory/index.test.mjs
 | settle | engine/model.ts | 8 | 1 | engine/effects.ts#L184 |
 | show | engine/model.ts | 2 | 2 | engine/effects.ts#L266 |
 | silver | engine/model.ts | 2 | 1 | engine/effects.ts#L146 |
-| skill | engine/model.ts | 4 | 1 | engine/effects.ts#L201 |
-| skip | engine/model.ts | 6 | 1 | engine/game.ts#L308 |
+| skill | engine/model.ts | 5 | 1 | engine/effects.ts#L201 |
+| skip | engine/model.ts | 6 | 1 | engine/game.ts#L309 |
 | slots | engine/abilities/slots.ts | 8 | 1 | engine/effects.ts#L114 |
 | staged | engine/atomic/staged.ts | 2 | 3 | engine/effects.ts#L214 |
 | stance | engine/abilities/vows.ts | 1 | 1 | engine/effects.ts#L121 |
 | stars | engine/model.ts | 5 | 2 | engine/effects.ts#L222 |
-| start | engine/model.ts | 5 | 2 | engine/game.ts#L306 |
+| start | engine/model.ts | 5 | 2 | engine/game.ts#L307 |
 | stockSearch | engine/atomic/stocks.ts | 1 | 2 | engine/effects.ts#L135 |
 | store | engine/model.ts | 3 | 1 | engine/effects.ts#L233 |
 | strategy | engine/abilities/strategy.ts | 10 | 3 | engine/effects.ts#L94 |

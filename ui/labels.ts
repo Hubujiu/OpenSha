@@ -88,13 +88,14 @@ export function who(v: Perspective, s: Seat) {
 export function message(v: Perspective, e: GameEvent): string {
   const n = "actor" in e ? who(v, e.actor) : "";
   const card = ("as" in e && e.as) || ("card" in e && e.card != null ? v.scenario.cards[e.card].name : "");
+  const via = "convertedBy" in e && e.convertedBy ? "发动「"+e.convertedBy.map(skillTitle).join(" → ")+"」" : "";
   switch (e.type) {
     case "turn": return n + "的回合";
     case "phase": return n + " · " + phaseName[e.phase] + "阶段";
     case "skip": return n + "跳过" + phaseName[e.phase] + "阶段";
     case "selected": return n + "已选将";
-    case "play": return n + (e.target == null ? "" : " 对 " + [e.target, ...e.extra ?? []].map(i => who(v,i)).join("、")) + " 使用「" + (e.as ?? card) + "」";
-    case "respond": return n + "打出「" + (e.as ?? card) + "」";
+    case "play": return n + via + (e.target == null ? "" : " 对 " + [e.target, ...e.extra ?? []].map(i => who(v,i)).join("、")) + " 使用「" + (e.as ?? card) + "」";
+    case "respond": return n + via + "打出「" + (e.as ?? card) + "」";
     case "draw": return n + "摸了 " + e.amount + " 张牌";
     case "discard": return n + "弃置「" + card + "」";
     case "recast": return n + "重铸「" + card + "」";
@@ -122,10 +123,20 @@ export function message(v: Perspective, e: GameEvent): string {
   }
 }
 
+export function responseLabel(v: Perspective) {
+  if (!v.response) return "";
+  const {key,total,remaining} = v.response;
+  return skillTitle(key)+" · 第 "+(total-remaining+1)+"/"+total+" 张"+(v.prompt?.kind === "evade" ? "闪" : "杀");
+}
+
 export function instruction(v: Perspective) {
   const q = v.prompt;
   if (!q) return outcome(v);
   if (q.actor !== v.viewer) return who(v, q.actor) + (q.kind === "play" ? " 出牌中" : " 思考中");
+  if (v.response && (q.kind === "evade" || q.kind === "duel")) {
+    const reason = q.kind === "evade" ? def(v,q.attack).name : "决斗";
+    return who(v,q.source)+"的"+reason+" · "+responseLabel(v);
+  }
   switch (q.kind) {
     case "draft": return "选择武将";
     case "play": return "请选择手牌或发动技能";

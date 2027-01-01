@@ -8,7 +8,7 @@ import {distanceCue} from "./atomic/intercepts.ts";
 import {recordDiscard} from "./atomic/gifts.ts";
 import { has,suppressedArmor } from "./abilities/loadout.ts";
 import type { CardId, Slot } from "./cards.ts";
-import type { EventData, Game, Option, Player, Trace, Use } from "./model.ts";
+import type { EventData, Game, Option, Player, SkillPicks, Trace, Use } from "./model.ts";
 import { attached, deck, trash, table, gear, delay, hand, stored, move, receive, discard } from "./movement.ts";
 import { dispatch } from "./triggers.ts";
 
@@ -18,10 +18,10 @@ export function trace(g: Game, data: Trace) {
   dispatch(g, data);
 }
 
-export function pick(g: Game, actor: number, title: string, options: Option[]) {
+export function pick(g: Game, actor: number, title: string, options: Option[], selected?:SkillPicks) {
   if (!options.length || g.players[actor].life === "dead") return;
   if (g.prompt) throw new Error("Unanswered choice before "+title);
-  g.prompt = { kind: "pick", actor, title, options };
+  g.prompt = { kind: "pick", actor, title, options, ...(selected ? {selected} : {}) };
 }
 
 export function def(g: Pick<Game,"scenario">, u: Pick<Use, "card" | "as">) {

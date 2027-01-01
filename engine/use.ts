@@ -61,14 +61,14 @@ function targets(g: Game, u: Use) {
 }
 
 /** Schedule one use, with a single cost even when several targets react. */
-export function commit(g: Game, input: Use, active = true, payer = input.actor, counted = active, prepaid=false) {
+export function commit(g: Game, input: Use & {convertedBy?:readonly string[]}, active = true, payer = input.actor, counted = active, prepaid=false) {
   if(prepaid && (!g.scenario.training || g.oath?.actor!==payer || g.oath.card!==input.card ||
       input.materials || !g.resolving.includes(input.card)))throw Error("Missing declaration cost");
   if(g.scenario.training && insist(g,input,active,payer,counted))return;
   const { actor, card } = input;
   const p = g.players[actor], owner = g.players[payer];
   const { effect: e } = def(g, input);
-  const u = { ...input };
+  const {convertedBy,...u} = input;
   if(g.scenario.training && dragon(g,owner,u))u.bonus=(u.bonus??0)+1;
   if(e.kind==="attack" && e.aim==="other" && listens(g.rules.rules,"@nature")){
     const choices=["normal","fire","thunder"] as const,c=def(g,u);
@@ -160,7 +160,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   if(g.scenario.training && has(owner,"急袭") && u.as==="顺手牵羊" && owner.fields?.includes(card))
     announceSkill(g,atom.announce(actor,"急袭"));
   if(reservation)payReservedUse(g,reservation);
-  emit(g, { type: "play", actor, card, target: u.target, as: u.as, extra: u.extra });
+  emit(g, { type: "play", actor, card, target: u.target, as: u.as, extra: u.extra, ...(convertedBy?{convertedBy}:{}) });
   recordName(g,actor);
   observeCard(g);
   trackMaterials(g,u);

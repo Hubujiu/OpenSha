@@ -61,7 +61,8 @@ import { answer } from "./responses.ts";
 import { commit } from "./use.ts";
 import { phases } from "./model.ts";
 import type {Action,Game,Phase,Player,Turn} from "./model.ts";
-import { assistants, seatOrder, has, legalActions, sameAction, discardOptions } from "./rules.ts";
+import { assistants, seatOrder, has, legalMenu, sameAction, discardOptions } from "./rules.ts";
+import {matchesConversion} from "./card-forms.ts";
 import { specialDraw } from "./abilities/economy.ts";
 import { phaseTraits } from "./traits.ts";
 import {emit,trace} from "./zones.ts";
@@ -471,7 +472,8 @@ export function act(previous: Game, input: Action): Game {
  * mutable object. This is the only command that may enter a replay. */
 export function transition(previous: Game, input: Action) {
   const q = previous.prompt;
-  const action = legalActions(previous).find(a => sameAction(a, input));
+  const menu = legalMenu(previous);
+  const action = menu.actions.find(a => sameAction(a, input));
   if (!q || !action) throw new Error("Illegal action at step " + previous.revision);
   const before = previous.scenario.identity ? project(previous) : null;
   if (before) {
@@ -480,6 +482,10 @@ export function transition(previous: Game, input: Action) {
   }
   const g = fork(previous);
   const actor = action.actor;
+  // Annotate the existing event. An extra announcement would evict older
+  // evidence from the bounded public history used by the identity bots.
+  const form=menu.conversions?.find(row=>matchesConversion(action,row));
+  const convertedBy=form?.steps.map(step=>step.key);
   if((action.type==="play" || action.type==="respond") && action.via)countPayment(g,actor,action.via);
   switch (action.type) {
     case "activate":
@@ -520,7 +526,8 @@ export function transition(previous: Game, input: Action) {
       else if (q.kind === "pick") enqueueEffects(g,...[...q.options[action.index].steps].reverse());
       break;
     case "play": {
-      const use={actor,card:action.card,target:action.target,extra:action.extra,as:action.as,materials:action.materials};
+      const use={actor,card:action.card,target:action.target,extra:action.extra,as:action.as,materials:action.materials,
+        ...(convertedBy?{convertedBy}:{})};
       if(g.scenario.contest!=="pact" || !askSupport(g,use))commit(g,use);
       break;
     }
@@ -546,7 +553,7 @@ export function transition(previous: Game, input: Action) {
     case "respond":
     case "pass":
       if (q.kind === "play" || q.kind === "discard" || q.kind === "draft" || q.kind === "pick") throw new Error("Unexpected response");
-      answer(g, q, action.type === "pass" ? null : action);
+      answer(g, q, action.type === "pass" ? null : action,false,convertedBy);
       break;
   }
   advance(g);

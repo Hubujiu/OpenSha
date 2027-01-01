@@ -182,9 +182,10 @@ export type Defense =
 export type Request = Defense | { kind: "lordAttack"; actor: Seat; target: Seat };
 export type Assist = { kind: "assist"; actor: Seat; request: Request; rest: Seat[]; checked?: boolean };
 
+export type SkillPicks = Readonly<{cards:readonly CardId[]; targets:readonly Seat[]}>;
 export type Prompt =
   | { kind: "draft"; actor: Seat }
-  | { kind: "pick"; actor: Seat; title: string; options: Option[]; pointOffer?:number[] }
+  | { kind: "pick"; actor: Seat; title: string; options: Option[]; pointOffer?:number[]; selected?:SkillPicks }
   | { kind: "play"; actor: Seat }
   | { kind: "discard"; actor: Seat; count: number }
   | Defense | Assist
@@ -326,8 +327,9 @@ export type EventData =
   | { type: "judge"; actor: Seat; name: string; card: CardId }
   | { type: "phase" | "skip"; actor: Seat; phase: Phase }
   | { type: "draw" | "heal" | "shield" | "loseHp" | "gainMaxHp" | "loseMaxHp"; actor: Seat; amount: number }
-  | { type: "play"; actor: Seat; card: CardId; target: Seat | null; as?: string; extra?: Seat[] }
-  | { type: "discard" | "broken" | "cancel" | "respond" | "recast" | "reveal" | "immune"; actor: Seat; card: CardId; as?: string }
+  | { type: "play"; actor: Seat; card: CardId; target: Seat | null; as?: string; extra?: Seat[]; convertedBy?: readonly string[] }
+  | { type: "respond"; actor: Seat; card: CardId; as?: string; convertedBy?: readonly string[] }
+  | { type: "discard" | "broken" | "cancel" | "recast" | "reveal" | "immune"; actor: Seat; card: CardId; as?: string }
   | { type: "judgement"; actor: Seat; card: CardId; revealed: CardId | null; hit: boolean }
   | { type: "link" | "flip"; actor: Seat; active: boolean }
   | { type: "absorb"; actor: Seat; amount: number; card: CardId }

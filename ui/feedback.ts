@@ -99,13 +99,18 @@ export function heroCue(h: General): Cue {
   }
 }
 
+// The virtual face supplies the effect and artwork, never the printed pip.
+export function shownFace(v: Perspective, id: number, as?: string) {
+  const physical = v.scenario.cards[id];
+  const virtual = as && v.scenario.cards.find(c => c.name === as);
+  return virtual ? { ...virtual, suit:physical.suit, rank:physical.rank } : physical;
+}
+
 export function shownPlay(v: Perspective, e: GameEvent) {
   if(e.type!=="play" && e.type!=="recast" && e.type!=="respond" && e.type!=="reveal" && e.type!=="judge") return null;
-  const physical = v.scenario.cards[e.card];
-  const virtual = "as" in e && e.as ? v.scenario.cards.find(c=>c.name===e.as) : null;
   return {
-    actor:e.actor, target:e.type==="play"?e.target:null, physical,
-    printed:virtual ? { ...virtual, suit:physical.suit, rank:physical.rank } : physical
+    actor:e.actor, target:e.type==="play"?e.target:null, physical:v.scenario.cards[e.card],
+    printed:shownFace(v,e.card,"as" in e ? e.as : undefined)
   };
 }
 

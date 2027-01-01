@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import {legalActions, perspective} from "../../engine/index.ts";
 import {authorize,command,project} from "../../engine/kernel.ts";
 import {activate, choices, move, opening, pick, play, position, respond, take} from "./positions.mjs";
+import "./classic-mvp.mjs";
 
 const actions = (g,type) => legalActions(g).filter(a => a.type === type);
 const has = (g,skill) => actions(g,"activate").some(a => a.name === skill);

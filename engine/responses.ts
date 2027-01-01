@@ -75,11 +75,12 @@ export function helped(g: Game, q: Request) {
   if (q.kind === "evade" || q.kind === "duel") defended(g, q);
 }
 
-export function answer(g: Game, q: Response, reply: Reply | null,prepaid=false) {
+export function answer(g: Game, q: Response, reply: Reply | null,prepaid=false,convertedBy?:readonly string[]) {
   const { actor } = q;
   const p = g.players[actor];
   if (!reply) return resolveReply(g,q,null);
-  if(reply.as && (!reply.materials || reply.materials.length===1 && reply.materials[0]===reply.card)){
+  const origin=convertedBy?{convertedBy}:{};
+  if(!convertedBy && reply.as && (!reply.materials || reply.materials.length===1 && reply.materials[0]===reply.card)){
     const row=viewAs(p,reply.card,printed(g,p,reply.card),g.scenario.cards[reply.card],
       g.turn.seat===p.seat,q.kind==="rescue").find(r=>r.value===reply.as && r.announce);
     if(row?.announce)announceSkill(g,atom.announce(p.seat,row.announce,{versionKey:row.versionKey,skillId:row.key.split("/")[1],sourceId:"printed",branchId:"base"}));
@@ -89,11 +90,11 @@ export function answer(g: Game, q: Response, reply: Reply | null,prepaid=false) 
     // A rescue is a card use, with the same trigger windows as a proactive
     // use. An outstanding rescue continues only if the patient is still dying.
     enqueueEffects(g,suspend.rescue(q.source,q.target,q.rest,actor));
-    commit(g,{actor,card:reply.card,as:reply.as,materials:reply.materials,target:q.target,rescuing:true},false,actor,false,prepaid);
+    commit(g,{actor,card:reply.card,as:reply.as,materials:reply.materials,target:q.target,rescuing:true,...origin},false,actor,false,prepaid);
     return;
   }
   if (q.kind === "borrow") {
-    commit(g, { actor, card: reply.card, as: reply.as, materials: reply.materials, target: q.target }, false,actor,false,prepaid);
+    commit(g, { actor, card: reply.card, as: reply.as, materials: reply.materials, target: q.target,...origin }, false,actor,false,prepaid);
     return;
   }
   recordFace(g,p,reply.card,reply.as,reply.materials);
@@ -105,7 +106,7 @@ export function answer(g: Game, q: Response, reply: Reply | null,prepaid=false) 
     // eventual user. The use itself records the requester's attack.
     if(g.turn.seat===actor&&g.turn.phase==="play"&&
        actor!==r.actor&&def(g,reply).effect.kind==="attack")applyFlag(g,atom.flag("usedAttack"));
-    emit(g, { type: "respond", actor, card: reply.card, as: reply.as }); observeCard(g);
+    emit(g, { type: "respond", actor, card: reply.card, as: reply.as,...origin }); observeCard(g);
     dispatch(g,{point:"打出后",actor,card:reply.card,as:reply.as});
     commit(g, { actor:r.actor, target:r.target, card:reply.card, as:reply.as, materials:reply.materials }, false, actor, r.kind === "lordAttack",prepaid);
     dispatch(g,{point:"打出时",actor,card:reply.card,as:reply.as});
@@ -123,7 +124,7 @@ export function answer(g: Game, q: Response, reply: Reply | null,prepaid=false) 
   if (silver) enqueueEffects(g,{ kind:"silver",actor });
   if(g.contest)adapt(g,p,costs);
   if(!prepaid)enterProcessing(g,actor,"response",costs);
-  emit(g, { type: "respond", actor, card: reply.card, as: reply.as }); observeCard(g);
+  emit(g, { type: "respond", actor, card: reply.card, as: reply.as,...origin }); observeCard(g);
   observeUse(g,actor,q,reply);
   dispatch(g,{point:"打出时",actor,card:reply.card,as:reply.as});
   if(q.kind==="counter")recordRank(g,p,costs);

@@ -33,7 +33,8 @@ import { allowed,discardPlan,hasHandRules,aliasOf,permissions,inRange,rangeModif
 import { learned,has,suppressedArmor } from "./abilities/loadout.ts";
 import { afterPayment, statQuery, activeName, activeRules, distanceQuery, listens, snapshot } from "./ruleset/core.ts";
 import type { Card, Scenario, Seat, Slot } from "./cards.ts";
-import {fanConversion,prohibits,recruitment,unboundedRange,viewAs} from "./atomic/queries.ts";
+import {prohibits,recruitment,unboundedRange,viewAs} from "./atomic/queries.ts";
+import {convertedFaces,ConversionIndex,type Conversion} from "./card-forms.ts";
 import { def } from "./zones.ts";
 import { rule } from "./vm.ts";
 import { attackBudget, contestActions, exhausted,gridDistance, isLord } from "./contest/events.ts";
@@ -223,7 +224,7 @@ function allowedRange(g:Game,p:Player,t:Player,card:Card,cost:Price|undefined,ba
     card.effect.kind==="attack",base);
 }
 
-function targets(g: Game, p: Player, card: Card, cost?:Price,measure=distances(g)): (Seat | null)[] {
+function targets(g: Game, p: Player, card: Card, cost?:Price,measure=distances(g),outOfRange?:Seat[]): (Seat | null)[] {
   const e = card.effect;
   const ids=cost==null?[]:typeof cost==="number"?[cost]:cost;
   let over=false;
@@ -279,7 +280,10 @@ function targets(g: Game, p: Player, card: Card, cost?:Price,measure=distances(g
       const normal=gap<=limit || distanceRelief(g,p,card.family??"") ||
         (e.kind!=="attack"&&unboundedRange(p,card.name,card.family==="锦囊"||card.family==="延时")) ||
         (!!g.scenario.training && longShot(g,p,t,card,cost,gap));
-      if(!allowedRange(g,p,t,card,cost,normal))return false;
+      if(!allowedRange(g,p,t,card,cost,normal)){
+        if(!normal)outOfRange?.push(t.seat);
+        return false;
+      }
     }
     if (e.kind === "delay" && t.delays.some(d => def(g, d).name === card.name)) return false;
     return true;
@@ -318,23 +322,20 @@ export function lordTargets(g: Game, p: Player): Seat[] {
   return slash && allowed(g,p.seat,"@canUse",slash) ? targets(g, p, slash).filter((i): i is number => i !== null) : [];
 }
 
-function conversions(g: Game, p: Player, id: number, q: Prompt, shape?:Card): string[] {
+function conversions(g: Game, p: Player, id: number, q: Prompt, shape?:Card, sources?:ConversionIndex): string[] {
   const raw=printed(g,p,id);
   const card=shape ? {...raw,name:shape.name,effect:shape.effect,family:shape.family} : raw;
   const names: string[] = [];
   if(card.name==="桃" && exhausted(g)) names.push("杀","闪");
   if(g.scenario.training)variation(g,p,id,names);
-  for(const row of viewAs(p,id,card,g.scenario.cards[id],g.turn.seat===p.seat,q.kind==="rescue")){
-    names.push(row.value);
-  }
-  if (fanConversion(item(g,p,"weapon"),card.name,names.includes("杀"),{
+  const rows=viewAs(p,id,card,g.scenario.cards[id],g.turn.seat===p.seat,q.kind==="rescue");
+  return convertedFaces(id,card.name,rows,item(g,p,"weapon"),{
     reviewed:g.scenario.identity?.reviewed,using:q.kind==="play"||q.kind==="borrow",
     spent:p.equipment.weapon===id,
-  })) names.push("火杀");
-  return names.filter((name,i) => name !== card.name && names.indexOf(name)===i);
+  },names,sources);
 }
 
-function materials(g: Game, p: Player, q: Prompt) {
+function materials(g: Game, p: Player, q: Prompt, sources?:ConversionIndex) {
   const list: { card: number; as?: string; materials?: number[] }[] = [];
   const ids = [...p.hand, ...p.storage];
   const forced=g.scenario.training && (has(p,"武神") || g.turn.fury && has(p,"龙怒"))?new Set<number>():null;
@@ -362,7 +363,7 @@ function materials(g: Game, p: Player, q: Prompt) {
   if(g.scenario.training && has(p,"龙魂"))dragonForms(g,p,all,list);
   for (const card of all) {
     if(forced?.has(card))continue;
-    for (const as of conversions(g, p, card, q,alternate?.get(card))) list.push({ card, as });
+    for (const as of conversions(g, p, card, q,alternate?.get(card),sources)) list.push({ card, as });
   }
   if (item(g, p, "weapon") === "丈八蛇矛") {
     for (let i = 0; i < ids.length; i++) {
@@ -379,13 +380,13 @@ function materials(g: Game, p: Player, q: Prompt) {
   return list;
 }
 
-export function responses(g: Game, q: Prompt,inputs?:readonly Material[]): Action[] {
+export function responses(g: Game, q: Prompt,inputs?:readonly Material[],sources?:ConversionIndex): Action[] {
   if(g.scenario.training && q.kind==="rescue" && (!rescueAllowed(g,q.actor,q.target) || barred(g,q.actor,q.target)))return [];
   if(g.scenario.training && q.kind==="borrow" && barred(g,q.actor,q.target))return [];
   const p=g.players[q.actor],permit=permissions(g,q.actor);
   const use=replyUse(q.kind),ban=g.useRecord?.ban;
   const locked=g.scenario.training&&q.actor===g.turn.lockedHand;
-  return (inputs??materials(g,p,q)).filter(m => {
+  return (inputs??materials(g,p,q,sources)).filter(m => {
     if(q.kind==="evade"&&g.strikes&&denySuit(g,q.attack.strikeId,q.actor,m))return false;
     const ids=m.materials??[m.card];
     if(ids.some(id=>blockedMaterial(g,q.actor,id)))return false;
@@ -445,7 +446,7 @@ export function fallback(g: Game): Action | null {
 
 type Material={card:number;as?:string;materials?:number[]};
 
-export function playChoices(g:Game,p:Player,inputs:readonly Material[],list:Action[],recast:boolean) {
+export function playChoices(g:Game,p:Player,inputs:readonly Material[],list:Action[],recast:boolean,sources?:ConversionIndex) {
   const stamp={actor:p.seat,at:g.revision},measure=distances(g),permit=permissions(g,p.seat);
   for (const material of inputs) {
     const { card } = material;
@@ -459,7 +460,8 @@ export function playChoices(g:Game,p:Player,inputs:readonly Material[],list:Acti
     if(g.useRecord?.ban.actor===p.seat && (material.materials??[card]).some(id=>g.useRecord!.ban.cards.includes(id)))continue;
     if(permit && !permit("use",definition,material))continue;
     const price=material.materials??card;
-    const valid = targets(g, p, definition, price, measure);
+    const form=sources?.get({...play,target:null});
+    const valid = targets(g, p, definition, price, measure,form?.outOfRange);
     const count=targetLimit(g,p,definition,price);
     for (const target of valid) {
       if (e.kind === "borrow" && target !== null) {
@@ -514,7 +516,7 @@ export function canDeclare(g:Game,q:Prompt) {
 }
 
 /** Sole source of legal choices for all callers, including replays. */
-export function legalActions(g: Game): Action[] {
+function enumerate(g: Game, sources?:ConversionIndex): Action[] {
   const q = g.prompt;
   if (!q || g.result !== null) return [];
   const p = g.players[q.actor];
@@ -533,7 +535,7 @@ export function legalActions(g: Game): Action[] {
           list.push({...stamp,type:"recast",card});
       }
     }
-    playChoices(g,p,materials(g,p,q),list,true);
+    playChoices(g,p,materials(g,p,q,sources),list,true,sources);
     if(g.bookmark?.restricted===g.turn.number)for(let i=list.length-1;i>=0;i--){
       const a=list[i];
       if(a.type==="play" && (a.target!==null && !mayTarget(g,g.bookmark,a.target) || a.extra?.some(t=>!mayTarget(g,g.bookmark!,t)) ||
@@ -547,7 +549,7 @@ export function legalActions(g: Game): Action[] {
   } else if (q.kind === "discard") {
     for(const card of discardOptions(g,p).choices) list.push({ ...stamp, type: "discard", card });
   } else {
-    list.push(...responses(g, q));
+    list.push(...responses(g,q,undefined,sources));
     if(canDeclare(g,q))list.push({...stamp,type:"activate",name:"蛊惑"});
     if ((q.kind === "duel" || q.kind === "evade" || q.kind === "borrow") && assistants(g, q).length) {
       list.push({ ...stamp, type: "activate", name: recruitRule(g,q)!.key });
@@ -555,6 +557,20 @@ export function legalActions(g: Game): Action[] {
     list.push({ ...stamp, type: "pass" });
   }
   return list.filter(a=>materialsAllowed(g,a));
+}
+
+export function legalActions(g:Game):Action[] {
+  return enumerate(g);
+}
+
+/** Only expose forms surviving every gate, including payment, target,
+ * quota and response checks. Never publish the candidate material list. */
+export function legalMenu(g:Game):{actions:Action[]; conversions?:readonly Conversion[]} {
+  if(!g.scenario.identity?.reviewed)return {actions:legalActions(g)};
+  const sources=new ConversionIndex();
+  const actions=enumerate(g,sources);
+  const conversions=sources.legal(actions);
+  return conversions.length?{actions,conversions}:{actions};
 }
 
 function sameIds(a?:number[],b?:number[]) {
