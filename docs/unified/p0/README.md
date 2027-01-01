@@ -140,4 +140,4 @@ node tools/capability-map/index.mjs --tag turn.extra
 | `interrupt` | 中断当前回合 | 0 | 0 | 0 | 0 | 1 |
 | `restore` | 复原状态 | 0 | 0 | 0 | 2 | 1 |
 
-完整 JSON 按紧凑序列化计算的 SHA-256 为 `ba25db8adec4f4eef689344c3b8c2cecb3d0a8040282bb401f05be9bd6627e46`。
+完整 JSON 按紧凑序列化计算的 SHA-256 为 `881383748b2de671419863e93414de6973157b5637a5260629cd0e885af91c56`。

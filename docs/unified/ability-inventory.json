@@ -48,7 +48,7 @@
     "skillsWithQueryReturns": 43,
     "skillsWithResolvedCallbacks": 4,
     "runtimeDispatchCases": 149,
-    "analyzedFunctions": 5175,
+    "analyzedFunctions": 5176,
     "analyzedRegions": 853,
     "unresolvedEffectDispatch": 0,
     "skillsWithoutStaticEffects": 33,
@@ -12750,7 +12750,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 273
+          "line": 274
         }
       ],
       "shapes": [
@@ -12937,7 +12937,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 252
+          "line": 253
         }
       ],
       "shapes": [
@@ -13011,7 +13011,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 307
+          "line": 308
         }
       ],
       "shapes": [
@@ -13331,7 +13331,7 @@
         },
         {
           "file": "engine/view.ts",
-          "line": 67,
+          "line": 87,
           "column": 31,
           "function": "cover",
           "precision": "typed-effect",
@@ -13874,7 +13874,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 229
+          "line": 230
         }
       ],
       "shapes": [
@@ -14195,7 +14195,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 263
+          "line": 264
         }
       ],
       "shapes": [
@@ -14324,7 +14324,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 238
+          "line": 239
         }
       ],
       "shapes": [
@@ -14579,7 +14579,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 253
+          "line": 254
         }
       ],
       "shapes": [
@@ -15947,7 +15947,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 240
+          "line": 241
         }
       ],
       "shapes": [
@@ -16019,7 +16019,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 232
+          "line": 233
         }
       ],
       "shapes": [
@@ -16420,7 +16420,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 257
+          "line": 258
         }
       ],
       "shapes": [
@@ -17175,7 +17175,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 303
+          "line": 304
         }
       ],
       "shapes": [
@@ -17304,7 +17304,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 313
+          "line": 314
         }
       ],
       "shapes": [
@@ -18420,7 +18420,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 266
+          "line": 267
         }
       ],
       "shapes": [
@@ -18858,7 +18858,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 231
+          "line": 232
         }
       ],
       "shapes": [
@@ -19544,7 +19544,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 267
+          "line": 268
         }
       ],
       "shapes": [
@@ -21063,7 +21063,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 305
+          "line": 306
         }
       ],
       "shapes": [
@@ -21845,7 +21845,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 298
+          "line": 299
         }
       ],
       "shapes": [
@@ -22619,7 +22619,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 309
+          "line": 310
         }
       ],
       "shapes": [
@@ -23411,7 +23411,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 272
+          "line": 273
         }
       ],
       "shapes": [
@@ -25004,7 +25004,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 296
+          "line": 297
         }
       ],
       "shapes": [
@@ -25378,7 +25378,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 289
+          "line": 290
         }
       ],
       "shapes": [
@@ -26037,7 +26037,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 268
+          "line": 269
         }
       ],
       "shapes": [
@@ -26361,7 +26361,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 259
+          "line": 260
         }
       ],
       "shapes": [
@@ -26445,7 +26445,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 299
+          "line": 300
         }
       ],
       "shapes": [
@@ -26979,7 +26979,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 301
+          "line": 302
         }
       ],
       "shapes": [
@@ -27265,7 +27265,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 232
+          "line": 233
         }
       ],
       "shapes": [
@@ -27888,7 +27888,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 248
+          "line": 249
         }
       ],
       "shapes": [
@@ -27969,7 +27969,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 294
+          "line": 295
         }
       ],
       "shapes": [
@@ -28047,7 +28047,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 297
+          "line": 298
         }
       ],
       "shapes": [
@@ -28123,7 +28123,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 292
+          "line": 293
         }
       ],
       "shapes": [
@@ -28533,7 +28533,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 256
+          "line": 257
         }
       ],
       "shapes": [
@@ -29022,7 +29022,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 271
+          "line": 272
         }
       ],
       "shapes": [
@@ -30438,7 +30438,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 308
+          "line": 309
         }
       ],
       "shapes": [
@@ -30671,7 +30671,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 308
+          "line": 309
         }
       ],
       "shapes": [
@@ -31233,7 +31233,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 269
+          "line": 270
         }
       ],
       "shapes": [
@@ -31768,7 +31768,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 300
+          "line": 301
         }
       ],
       "shapes": [
@@ -31956,7 +31956,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 247
+          "line": 248
         }
       ],
       "shapes": [
@@ -32755,7 +32755,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 302
+          "line": 303
         }
       ],
       "shapes": [
@@ -32839,7 +32839,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 244
+          "line": 245
         }
       ],
       "shapes": [
@@ -33001,7 +33001,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 241
+          "line": 242
         }
       ],
       "shapes": [
@@ -34975,7 +34975,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 293
+          "line": 294
         }
       ],
       "shapes": [
@@ -35194,7 +35194,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 258
+          "line": 259
         }
       ],
       "shapes": [
@@ -35300,7 +35300,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 310
+          "line": 311
         }
       ],
       "shapes": [
@@ -36114,7 +36114,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 237
+          "line": 238
         }
       ],
       "shapes": [
@@ -36197,7 +36197,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 246
+          "line": 247
         }
       ],
       "shapes": [
@@ -36542,7 +36542,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 288
+          "line": 289
         }
       ],
       "shapes": [
@@ -37087,7 +37087,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 249
+          "line": 250
         }
       ],
       "shapes": [
@@ -37238,7 +37238,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 264
+          "line": 265
         }
       ],
       "shapes": [
@@ -37359,7 +37359,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 262
+          "line": 263
         }
       ],
       "shapes": [
@@ -37443,7 +37443,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 270
+          "line": 271
         }
       ],
       "shapes": [
@@ -37556,7 +37556,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 245
+          "line": 246
         }
       ],
       "shapes": [
@@ -38554,7 +38554,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 275
+          "line": 276
         }
       ],
       "shapes": [
@@ -38694,7 +38694,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 243
+          "line": 244
         }
       ],
       "shapes": [
@@ -38905,7 +38905,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 291
+          "line": 292
         }
       ],
       "shapes": [
@@ -40424,7 +40424,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 295
+          "line": 296
         }
       ],
       "shapes": [
@@ -40533,7 +40533,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 265
+          "line": 266
         }
       ],
       "shapes": [
@@ -40853,7 +40853,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 250
+          "line": 251
         }
       ],
       "shapes": [
@@ -41114,7 +41114,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 239
+          "line": 240
         }
       ],
       "shapes": [
@@ -41188,7 +41188,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 255
+          "line": 256
         }
       ],
       "shapes": [
@@ -41878,7 +41878,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 254
+          "line": 255
         }
       ],
       "shapes": [
@@ -42105,7 +42105,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 261
+          "line": 262
         }
       ],
       "shapes": [
@@ -42282,7 +42282,7 @@
       "declarations": [
         {
           "file": "engine/model.ts",
-          "line": 251
+          "line": 252
         }
       ],
       "shapes": [
@@ -47397,13 +47397,13 @@
         },
         {
           "file": "engine/model.ts",
-          "line": 197,
+          "line": 198,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
         {
           "file": "engine/model.ts",
-          "line": 201,
+          "line": 202,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -50254,7 +50254,7 @@
         },
         {
           "file": "engine/model.ts",
-          "line": 324,
+          "line": 325,
           "function": "<module>",
           "form": "resolved-data-binding"
         },
@@ -94360,7 +94360,7 @@
     "engine/abilities/weather.ts": "941e557fe162ed15ecbe59c8ea00ee6b59391453972083397d1604c30d800769",
     "engine/abilities/writ.ts": "39007f739472fbf8da1cb7d9ca6171fa9b09b2f32d1a0f4447a31b2bec55254e",
     "engine/atomic/access.ts": "fb8c58d1c5a69837d01934aa881e6b65539211c37b7c2c72df121cf585ddfa61",
-    "engine/atomic/actions.ts": "fd5f6f652a63322bbb70604b6696a549f65c56a3f2a458decadbaf70c9cda281",
+    "engine/atomic/actions.ts": "bfa5f12fce0b0d9660e83a952245b5e5c54d3b176b8f11632840cde96db94022",
     "engine/atomic/active-skill.ts": "8d57f0623e829206d2113c98e9391d35c877957ca9121a158bed79741c4f1e19",
     "engine/atomic/apply.ts": "6061bfd57f290a36645eacd50bed03d84101c93497240b521b69c48a892d6d77",
     "engine/atomic/attachments.ts": "6bffb1489e00c1360d8684386bd188f317f73d79fcba7c795f65f045ef99d77d",
@@ -94479,7 +94479,7 @@
     "engine/kernel.ts": "6a35a411d9e9fb08e714a9677c93e4d244efda6282e739251a5d0ae8fe5c862d",
     "engine/ledger.ts": "3a067797f666a1ccc11c186b7421275b29dec1a6d1030d4ec6625170f05e7438",
     "engine/match.ts": "f75dab6c51f2accdd5bb55b35650f80109b796c1a22ce6fe3f7f864004cff199",
-    "engine/model.ts": "a4c9c30f566340cce893edc01e7a1b813599f63b029b6530e453334baef4450a",
+    "engine/model.ts": "425dfcd98c58a529ac944445ed131fb698926f677560d2df7d63e86aeb762377",
     "engine/movement.ts": "1a13e187c523707bca830c53b70e1b327bbd48ae961d6b44e885d4d1e2af42ea",
     "engine/phase-hooks.ts": "d490c78b155c86b8cc101751fc33a444e30daf4ef6e205832dd879927a67fc35",
     "engine/replay-schema.ts": "8c7911052e65a6fffdcca291657ea478f68362597583c252ada7f27b8e8c476d",
@@ -94569,12 +94569,12 @@
     "engine/triggers.ts": "0eed3dc31c1f871f2ce476f315522c0d47d5b8b89338594d2f66baa4af2fca15",
     "engine/usage.ts": "69bb9497c07d7775cc4d218c9fa77b6499b54b97d7502595b39642b07e7b40d6",
     "engine/use.ts": "e810004f7eae6d835ab80555ec71175dc75373aa572c914b558160b3fd3ce938",
-    "engine/view.ts": "8df4b6219ebe4eb8f420e663ed2082df5ee4b1fbb9c1fea0eb9f984ca1d1cd56",
+    "engine/view.ts": "6e4a6972b0cda8ab830c35a6717eab6b6b67a3fcaeebe3a90040bbaa8c9748d4",
     "engine/vm.ts": "00e37cbdfb69ae11142d5b16e1e843cba8f0023c0650ecc8a1b005333f6c2d96",
     "engine/voice-origin.ts": "df7cd767d5c1affc13ddf9ddb844f57d22df7dd4eec1f6b30dc70aa43a1fde28",
     "engine/weapons.ts": "c6bfb782a13162ddb4c5d976d38738745b55dde4b1bdb32f94306a4e035edda9",
     "engine/windows.ts": "77292f7fda6de3e9f5378713cb8e06d83988dc9fc03a66083efedb824f853b5b",
-    "engine/zones.ts": "f54527a443c32053c9d25b4f38a6a4654e64d9a370fbff0b65c7f8a8bb76218f",
+    "engine/zones.ts": "36f242cab95a5218b26b6c9f8c6ebb86b3669e8fd34169e038119be1780a4653",
     "standard/contest.ts": "d766ea9c382cfde0b4e49005774aa8c26d5fc3926ecbd96b8775f5981a90cd7c",
     "standard/five-seat-table.ts": "2a2825c0efd41f650247e1b1341592dc7e7d95c5eb32535eca6c99d621654bc3",
     "standard/hero-pilot.ts": "a7849bebb5917f337bdb049b512983fd91f08d8253b53f9b814178ce985ed987",

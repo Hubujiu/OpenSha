@@ -111,8 +111,11 @@ export function board(v: Perspective, width: number, height: number, s: Selectio
     : actions.length === 0 ? selected.name + " · 当前不可使用"
     : needsSecond ? "再选择" + who(v,s.targets[0]) + "出杀的目标"
     : (requiresTarget ? (s.targets.length ? s.targets.map(t => who(v,t)).join("、") : "请选择目标") + "  ·  " : "") + usage(useAction);
-  const title = v.response && (selected || intent) ? choice+" · "+responseLabel(v) : choice;
-  const help = s.skill && !selected ? (me ? skills[s.skill] : qLabel) : effective ? describe(effective)
+  const demand = useAction?.type==="play" && v.responseRequirements?.find(r=>r.face===effective?.name);
+  const title = v.response && (selected || intent) ? choice+" · "+responseLabel(v)
+    : demand ? choice+" · "+skillTitle(demand.key)+(short?"需 "+demand.total+" 张"+demand.card:"") : choice;
+  const help = demand ? "对方每次需连续打出 "+demand.total+" 张"+demand.card+"。"
+    : s.skill && !selected ? (me ? skills[s.skill] : qLabel) : effective ? describe(effective)
     : q?.kind === "play" && human ? "手牌上限 " + self.limit + "   ·   攻击范围 " + self.range + "   ·   本阶段已用杀 " + v.turn.attacks
     : human ? "手牌 " + self.handSize + "   ·   体力 " + self.hp + "/" + self.maxHp
     : ctl.fast ? "正在托管，点击接管恢复操作" : self.life === "dead" ? "你已阵亡，正在观战" : "点击武将可查看技能与装备";
@@ -257,6 +260,14 @@ export function board(v: Perspective, width: number, height: number, s: Selectio
   function overlay() {
     const pick = q?.kind === "pick" && human;
     if (sheet === null && !pick && v.result === null) return null;
+    const chosen = pick && sheet===null ? q.selected : undefined;
+    const summary = chosen && [
+      chosen.cards.length ? "材料  "+chosen.cards.map(id=>{
+        const card=v.scenario.cards[id];
+        return pip(card)+" "+card.name;
+      }).join("、") : "",
+      chosen.targets.length ? "目标  "+chosen.targets.map(t=>who(v,t)).join("、") : "",
+    ].filter(Boolean).join("    ·    ");
     const close = () => ctl.open(null);
     const inspect = typeof sheet === "number" ? v.players[sheet] : null;
     const heading = sheet === "menu" ? (c?forms[c.key][0]:"本地身份局") : sheet === "log" ? "对局记录" : sheet === "pile" ? "弃牌堆" : sheet === "variant" ? "选择用法"
@@ -275,6 +286,7 @@ export function board(v: Perspective, width: number, height: number, s: Selectio
         </View>
         <Scroll testID="dialog-scroll" style={{ flexShrink: 1, maxHeight: height - 126 }}>
           <View style={{ gap: 9, padding: 3 }}>
+            {!!summary && <Text testID="picked-summary" style={{ color: ivory, fontSize: 15 }}>{summary}</Text>}
             {log ? [...v.events].reverse().filter(e => e.turn > 0).map(e =>
               <Text style={{ color: e.type === "turn" ? gold : ivory, fontSize: 15 }}>{"第" + e.turn + "回合  ·  " + message(v,e)}</Text>)
             : sheet==="map" ? battlefield(v,Math.min(width-72,462),height-138)

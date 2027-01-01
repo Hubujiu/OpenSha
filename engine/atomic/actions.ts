@@ -196,6 +196,10 @@ export function selectAction(g:Game,e:Cursor){
   }
   if(menu.confirm)options.push({label:"发动"+name,priority:4,steps:commit(a,g,e)});
   options.push({label:"取消",priority:-2,steps:[]});
-  pick(g,actor,name+(cards.length?" · 已选 "+cards.length+" 张":""),options);
+  // Only the actor can see the current cursor. Its preview never grants a
+  // payment or exposes the effect program waiting behind confirmation.
+  const selected=g.scenario.identity?.reviewed && (cards.length || chosen.length)
+    ? {cards:cards.slice(),targets:chosen.slice()} : undefined;
+  pick(g,actor,name+(cards.length?" · 已选 "+cards.length+" 张":""),options,selected);
   return true;
 }

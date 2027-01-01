@@ -182,9 +182,10 @@ export type Defense =
 export type Request = Defense | { kind: "lordAttack"; actor: Seat; target: Seat };
 export type Assist = { kind: "assist"; actor: Seat; request: Request; rest: Seat[]; checked?: boolean };
 
+export type SkillPicks = Readonly<{cards:readonly CardId[]; targets:readonly Seat[]}>;
 export type Prompt =
   | { kind: "draft"; actor: Seat }
-  | { kind: "pick"; actor: Seat; title: string; options: Option[]; pointOffer?:number[] }
+  | { kind: "pick"; actor: Seat; title: string; options: Option[]; pointOffer?:number[]; selected?:SkillPicks }
   | { kind: "play"; actor: Seat }
   | { kind: "discard"; actor: Seat; count: number }
   | Defense | Assist

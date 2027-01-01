@@ -132,6 +132,8 @@ test("payment changes range, native attacks skip 武圣 and two-card payments st
 test("无双 shows both installments of 杀 and 决斗, and never doubles group responses",()=>{
   for(const [name,hand,as] of [["杀",["火杀","雷杀"],"闪"],["决斗",["闪","闪"],"杀"]]){
     const g=position(["吕布","赵云","关羽","华佗","甘宁"],[[name],hand]);
+    assert.deepEqual(view(g).responseRequirements,[{face:name,key:"无双",total:2,card:as}]);
+    assert.equal(perspective(g,1).responseRequirements,undefined);
     let q=play(g,name,1);
     for(const remaining of [2,1]){
       const v=view(q);
@@ -153,6 +155,7 @@ test("无双 shows both installments of 杀 and 决斗, and never doubles group 
   }
   for(const [name,card] of [["万箭齐发","杀"],["南蛮入侵","闪"]]){
     const g=position(["吕布","赵云"],[[name],[card]]);
+    assert.equal(view(g).responseRequirements,undefined);
     const q=play(g,name,null),v=view(q);
     assert.equal(v.response,undefined);
     assert(!instruction(v).includes("无双"));
@@ -170,8 +173,18 @@ test("奇袭 needs something to remove; 青囊 can be cancelled before spending 
   const h=position(["华佗","甘宁"],[["闪","杀"]]);
   h.players[1].hp--;
   assert.equal(view(h).conversions,undefined);
-  const ready=pick(pick(activate(h,"青囊")));
+  const chosen=pick(activate(h,"青囊"));
+  const ready=pick(chosen);
+  const cards=h.players[0].hand.slice(0,1);
+  assert.deepEqual(view(chosen).prompt.selected,{cards,targets:[]});
+  assert.deepEqual(view(ready).prompt.selected,{cards,targets:[1]});
+  for(const prompt of [chosen,ready]){
+    assert.deepEqual(perspective(prompt,1).prompt,{kind:"pick",actor:0,title:"选择中",options:[]});
+    assert(!view(prompt).prompt.options.some(o=>"steps" in o));
+    assert.notEqual(view(prompt).prompt.selected.cards,prompt.prompt.selected.cards);
+  }
   const cancelled=pick(ready,1);
+  assert.equal(view(cancelled).prompt.selected,undefined);
   assert.deepEqual(cancelled.players[0].hand,h.players[0].hand);
   assert.equal(cancelled.players[1].hp,h.players[1].hp);
   assert.deepEqual(skills(h,cancelled),[]);

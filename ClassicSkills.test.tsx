@@ -119,6 +119,53 @@ test("practice picker resumes the second 无双 response and keeps the normal ga
   expect(restored.storage()[SAVE_KEY]).toBe(saved);
 });
 
+test("青囊 shows the chosen card and patient after restart, and permits cancellation",async()=>{
+  const app=await open("./tests/ClassicTable.tsx",{width:390,height:844,clock:{time:1}});
+  await app.press("启动游戏");
+  await app.waitFor("id:practice-heal");
+  await app.press("id:practice-heal");
+  await app.press("id:skill-青囊");
+  await app.press("id:choice-0");
+  expect(app.texts().some(t=>t.includes("♣2 藤甲") && t.includes("材料"))).toBe(true);
+  await app.press("id:choice-2");
+  const summary=app.texts().find(t=>t.includes("♣2 藤甲") && t.includes("目标") && t.includes("甘宁"));
+  expect(!!summary).toBe(true);
+  await app.waitUntil(()=>!!app.storage()[classicSlot] && JSON.parse(app.storage()[classicSlot]).moves.length===35);
+  const restored=await open("./tests/ClassicTable.tsx",{width:844,height:390,clock:{time:1},storage:app.storage()});
+  await restored.press("启动游戏");
+  await restored.waitFor("id:resume");
+  await restored.press("id:resume");
+  expect(restored.texts().includes(summary!)).toBe(true);
+  await restored.press("id:choice-1");
+  expect(restored.shows("id:picked-summary")).toBe(false);
+  expect(restored.shows("id:card-152")).toBe(true);
+  expect(restored.shows("id:skill-青囊")).toBe(true);
+  await restored.press("id:skill-青囊");
+  for(const n of [0,2,0])await restored.press("id:choice-"+n);
+  await restored.waitUntil(()=>JSON.parse(restored.storage()[classicSlot]).moves.length===40);
+  const players=load(restored.storage()[classicSlot]).state.players;
+  expect(players[0].hand.length).toBe(4);
+  expect(players[3].hp).toBe(2);
+  expect(restored.shows("id:skill-青囊")).toBe(false);
+});
+
+test("吕布 sees the double response on a short screen before targeting 甘宁",async()=>{
+  const app=await open("./tests/ClassicTable.tsx",{width:844,height:390,clock:{time:1}});
+  await app.press("启动游戏");
+  await app.waitFor("id:practice-double");
+  await app.press("id:practice-double");
+  await app.press("id:card-9");
+  expect(app.texts().some(t=>t.includes("无双") && t.includes("2 张闪"))).toBe(true);
+  await app.press("id:seat-1");
+  expect(app.texts().some(t=>t.includes("甘宁") && t.includes("2 张闪"))).toBe(true);
+  await app.press("id:confirm");
+  await app.waitUntil(()=>!!app.storage()[classicSlot] && JSON.parse(app.storage()[classicSlot]).moves.length>=21);
+  const m=load(app.storage()[classicSlot]);
+  expect(m.state.players[1].hp).toBe(4);
+  expect(m.state.players[1].hand.length).toBe(2);
+  expect(m.moves.slice(19,21).every(a=>a.type==="respond" && a.actor===1)).toBe(true);
+});
+
 test("the five-seat exercise can finish on autopilot and clears only its own slot",async()=>{
   const original=serialize(startChosenProductTable("msgs-228-classic",129));
   const app=await open("./tests/ClassicTable.tsx",{width:1120,height:670,clock:{time:1},storage:{[SAVE_KEY]:original}});
