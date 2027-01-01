@@ -205,7 +205,7 @@ export function successorCases(keys,coveringBlocks,sweep){
 
 // Negative checks replace an authenticated field or an in-range choice.
 // A parse failure or another ledger's unrelated refusal does not count.
-export function checkSuccessor(id,history,rejectPrefix,authorize){
+export function checkSuccessor(id,history,rejectPrefix,authorize,certify){
   const state=i=>history.moves[i].next;
   const cards=i=>state(i).transfers.map(x=>x.id);
   const reject=(i,key,edit,lean,host)=>rejectPrefix(history,i,"menu-"+id+"-"+key,edit,lean,host);
@@ -269,7 +269,16 @@ export function checkSuccessor(id,history,rejectPrefix,authorize){
       assert.deepEqual(cards(74),[27,74]);
       assert.deepEqual(state(74).ruleAnswer,{owner:4,id:3});
       assert.deepEqual([cards(75),state(75).count],[[121],4]);
-      reject(74,"missing-answer",({next})=>delete next.ruleAnswer,pilot);
+      // Lean compares the pending key with the interpreter at suspension.
+      // The host checks that key against the response on the following edge.
+      const pending=state(74), accepted=state(75), answer=history.moves[75].action;
+      assert.deepEqual(accepted.journal[0],{step:{label:{answer:{key:pending.ruleAnswer,yes:true}}}});
+      certify(pending,accepted,answer);
+      const missing={...pending};
+      delete missing.ruleAnswer;
+      assert.throws(()=>certify(missing,accepted,answer),/rejected rule answer$/);
+      reject(74,"missing-answer",({next})=>delete next.ruleAnswer,
+        /extension journal does not match the rule interpreter or the submitted choices/);
       reject(75,"short-menu",({next})=>next.count=3,pilot);
       reject(76,"wrong-target",({action})=>action.choice=1,pilot);
       break;

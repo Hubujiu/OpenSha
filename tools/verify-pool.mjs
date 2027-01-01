@@ -688,7 +688,7 @@ function play(scenario,seed,varied=false,trace=false,cold=false,schedule){
       if(controls&&stats.leanGames===1)controls(history,rejectPrefix);
       if(released)schedule?.controls?.(history,rejectPrefix);
       if(sweep)unlinkSync(file);
-      if(successors)checkSuccessor(schedule.id,history,rejectPrefix,authorize);
+      if(successors)checkSuccessor(schedule.id,history,rejectPrefix,authorize,certify);
       schedule?.check?.(history,!!schedule.declined);
       if(schedule?.check===checkVirtualRescue||schedule?.check===checkSuppressedRescue)
         checkColdRescue(history,scenario,seed,!!schedule.declined);
