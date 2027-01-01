@@ -391,9 +391,9 @@
 | 程序 | 技能 | 范围 | 当前行为 | 关联 Effect | 执行依据 |
 | --- | --- | --- | --- | --- | --- |
 | 100016 | 吕蒙·克己 | 阶段入口 | 本回合出牌阶段未使用或打出杀即可询问。即使手牌未超限也能选择跳过，为他人打出杀计入记录。 | phase、skip | [game.ts#L161](../../../engine/game.ts#L161)、[responses.ts#L78](../../../engine/responses.ts#L78)、[phase-offer.ts#L27](../../../engine/atomic/phase-offer.ts#L27) |
-| 300007 | 郭嘉·遗计 | 事件程序 | 同时私看待分配的两张牌，自选交付次序。按点记录询问，放弃首点后仍会询问下一点。 | eventChoice、distribute | [events.ts#L216](../../../engine/atomic/events.ts#L216)、[events.ts#L357](../../../engine/atomic/events.ts#L357)、[point-check.ts#L35](../../../engine/atomic/point-check.ts#L35) |
-| 300014 | 界郭嘉·遗计 | 回放凭据 | 逐点询问时记下程序编号和剩余伤害点数，核对询问者及有效分支。 | eventChoice | [events.ts#L216](../../../engine/atomic/events.ts#L216)、[point-check.ts#L35](../../../engine/atomic/point-check.ts#L35) |
-| 300015 | 界荀彧·节命 | 回放凭据 | 逐点询问时记下程序编号和剩余伤害点数，核对询问者及有效分支。 | eventChoice | [events.ts#L216](../../../engine/atomic/events.ts#L216)、[point-check.ts#L35](../../../engine/atomic/point-check.ts#L35) |
+| 300007 | 郭嘉·遗计 | 事件程序 | 同时私看待分配的两张牌，自选交付次序。按点记录询问，放弃首点后仍会询问下一点。 | eventChoice、distribute | [events.ts#L215](../../../engine/atomic/events.ts#L215)、[events.ts#L356](../../../engine/atomic/events.ts#L356)、[point-check.ts#L35](../../../engine/atomic/point-check.ts#L35) |
+| 300014 | 界郭嘉·遗计 | 回放凭据 | 逐点询问时记下程序编号和剩余伤害点数，核对询问者及有效分支。 | eventChoice | [events.ts#L215](../../../engine/atomic/events.ts#L215)、[point-check.ts#L35](../../../engine/atomic/point-check.ts#L35) |
+| 300015 | 界荀彧·节命 | 回放凭据 | 逐点询问时记下程序编号和剩余伤害点数，核对询问者及有效分支。 | eventChoice | [events.ts#L215](../../../engine/atomic/events.ts#L215)、[point-check.ts#L35](../../../engine/atomic/point-check.ts#L35) |
 | 300016 | 杨阜·借兵 | 事件程序 | 有合法目标时必须选择一人。排除伤害来源、自己及没有可取牌的角色。 | recordReply | [records.ts#L84](../../../engine/atomic/records.ts#L84)、[records.ts#L114](../../../engine/atomic/records.ts#L114) |
 | 700002 | 周仓·忠勇 | 最后一张闪 | 目标本人最后一张闪可含视为材料。逐张核对手牌、装备或储存区到处理区的移动，随选择转交实体材料。 | resolveReply、replyAllocation | [transfers.ts#L127](../../../engine/atomic/transfers.ts#L127)、[transfer-check.ts#L103](../../../engine/atomic/transfer-check.ts#L103) |
 | 700003 | 界周仓·忠勇 | 代打与禁用 | 友军代闪视为已有响应，不把代打牌当成本人的闪回收。本人使用闪时也检查本回合禁用。 | resolveReply、finishCapture、chooseAllocation | [responses.ts#L72](../../../engine/responses.ts#L72)、[transfers.ts#L188](../../../engine/atomic/transfers.ts#L188)、[reply-use.ts#L7](../../../engine/reply-use.ts#L7)、[rules.ts#L382](../../../engine/rules.ts#L382) |

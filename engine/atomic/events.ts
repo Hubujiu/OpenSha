@@ -24,7 +24,6 @@ import {reservePile} from "./pile.ts";
 import {rule} from "../vm.ts";
 
 const byKey=new Map(eventPrograms.map(row=>[row.key,row]));
-const byId=new Map(eventPrograms.map(row=>[row.id,row]));
 export const eventProgram=(name:string)=>byKey.get(name);
 const bonusRules=eventPrograms.filter(a=>a.bonus);
 const qualified=(a:CompiledEvent)=>a.key.startsWith(a.versionKey+"/");
@@ -238,7 +237,7 @@ export function branchPlan(cursor:EventCursor,suit:Suit){
 export function judgementBranch(g:Game,judge:Judge,id:number,suit:Suit){
   if(!judge.cursor)throw Error("Missing judgement program");
   const {block,before}=branchPlan(judge.cursor,suit);
-  const a=byId.get(judge.cursor.id)!;
+  const a=eventAt(judge.cursor.id)!;
   const body=a.blocks[block];
   const ctx={...judge.cursor,revealed:id};
   return {before,after:lower(g,a,ctx,body,{},before?1:0)};
@@ -291,7 +290,7 @@ export function drawDeficit(held:number,bound:number,limit:number){
   return Math.max(0,Math.min(bound,limit)-held);
 }
 export function eventCondition(g:Game,e:Extract<EventEffect,{kind:"eventCondition"}>){
-  const a=byId.get(e.id),op=a?.blocks[e.block]?.[e.index];
+  const a=eventAt(e.id),op=a?.blocks[e.block]?.[e.index];
   if(!a||op?.[0]!=="ifHandBelow"&&op?.[0]!=="drawTo")throw Error("Invalid condition");
   const p=g.players[e.actor],q=g.players[op[1]==="recipient"?e.recipient!:subject(e,op[1])];
   if(!p||!q)throw Error("Unbound hand condition");
@@ -315,7 +314,7 @@ export function closingEvent(g:Game,p:Player){
   return !!rows.length;
 }
 export function eventTurnOver(g:Game,e:Extract<EventEffect,{kind:"eventTurnOver"}>){
-  const a=byId.get(e.id),p=g.players[e.actor];
+  const a=eventAt(e.id),p=g.players[e.actor];
   if(!a?.closing?.flip||g.turn.phase!=="end"||g.turn.seat!==e.actor||!g.scenario.identity||
      p.life!=="alive"||p.general?.versionKey!==a.versionKey||!has(p,a.key))throw Error("Expired orientation change");
   statusChange(g,e.actor,"turnOver");
@@ -330,7 +329,7 @@ export function giftPairs(hand:readonly number[],living:readonly number[],owner:
 /** Each payment is selected from the current hand. A card acquired after
  * injury is eligible. A recipient who has since died is not. */
 export function eventGifts(g:Game,e:Extract<EventEffect,{kind:"eventGifts"}>){
-  const {actor,given}=e,p=g.players[actor],a=byId.get(e.id),op=a?.blocks[e.block]?.[e.index];
+  const {actor,given}=e,p=g.players[actor],a=eventAt(e.id),op=a?.blocks[e.block]?.[e.index];
   if(!a||op?.[0]!=="giveUpTo"||!Number.isSafeInteger(given)||given<0||given>op[2])
     throw Error("Invalid distribution continuation");
   if(!g.scenario.identity||p.general?.versionKey!==a.versionKey||!has(p,a.key)||p.life!=="alive"){

@@ -138,6 +138,18 @@ test("installed action, event and set continuations are bound to the correct pro
     cursor:{actor:0,id:300007,block:0,index:0}}},/offset/);
 });
 
+test("distribution binds the installed event, damage point and remaining physical cards",()=>{
+  const g=table(),allocation={id:300007,point:1};
+  const step={kind:"distribute",actor:0,title:"遗计",count:2,others:false,priority:2,allocation};
+  check(g,step);
+  check(g,{...step,ids:[2],allocation:{...allocation,point:255}});
+  for(const change of [{count:1},{others:true},{allocation:{...allocation,id:300006}},
+    {allocation:{...allocation,point:0}},{allocation:{...allocation,point:256}}])
+    check(g,{...step,...change},/Invalid distribution program/);
+  for(const ids of [[],[2,4]])check(g,{...step,ids},/Invalid distribution remainder/);
+  check(g,{...step,ids:[10]},/card authority/);
+});
+
 test("unbound offer targets and dual-use prefixes are interpreted by stage",()=>{
   const g=table();
   const choose={kind:"offer",id:900003,actor:0,target:-1,cards:[9],turn:1,stage:"choose"};

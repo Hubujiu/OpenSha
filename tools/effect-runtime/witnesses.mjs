@@ -38,6 +38,14 @@ export function* fixtures(){
     if(kind==="eventChoice")Object.assign(e,eventOp(["choose"]));
     if(kind==="eventCondition")Object.assign(e,eventOp(["ifHandBelow","drawTo"]));
     if(kind==="eventGifts")Object.assign(e,eventOp(["giveUpTo"]));
+    if(kind==="distribute"){
+      const plan=eventPrograms.find(p=>p.allocation);
+      assert(plan,"No installed allocation program");
+      e.allocation={id:plan.id,point:1};
+      e.count=plan.allocation.amount;
+      e.others=plan.allocation.others;
+      e.title=plan.title??plan.key;
+    }
     if(kind==="duel"){e.source=0;e.target=1}
     if(kind==="gift"){e.actor=0;e.cards=[1]}
     if(kind==="offer"){
