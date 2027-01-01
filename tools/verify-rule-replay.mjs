@@ -1,45 +1,27 @@
+import {replayWire} from '../engine/generated.ts';
 import {recordedReply} from '../engine/atomic/records.ts';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {createHash} from 'node:crypto';
 import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {newMatch,submit,restore,encode} from '../engine/match.ts';
 import {project,command,authorize,certify,checkFrame} from '../engine/kernel.ts';
 import {perspective} from '../engine/view.ts';
 import {chooseBotAction} from '../engine/bot.ts';
-import {ruleEdition,poolFromId} from '../content/installed-pool.ts';
+import {poolFromId} from '../content/installed-pool.ts';
 import {installedIdentity,heroScenarioById} from '../standard/unified-identity.ts';
-import {legacyFrame,namedSave} from './legacy-replay.mjs';
 
-const raw=readFileSync(new URL('fixtures/unified/identity-pool-2-5-save.json',import.meta.url),'utf8');
-assert.equal(createHash('sha256').update(raw).digest('hex'),
-  '64fc8fb065d3f697f241d615e9eaf39c5cc22bcd74474aea42ab2495a991d8c5');
-const {scenario,seed}=JSON.parse(raw);
-const old=heroScenarioById(scenario);
-const keys=old.identity.generals.map(h=>h.versionKey);
-const current=installedIdentity(keys);
-const archived=restore(old,raw);
-assert.equal(encode(archived),raw);
-assert.equal(archived.moves.length,109);
-assert.equal(ruleEdition(old),0);
-assert.equal(ruleEdition(current),1);
-assert.equal(current.id,scenario.replace('pool-2-','pool-3-'));
+const current=installedIdentity([2047,2086,3670,3998,3664].map(n=>'msgs-'+n+'-classic'));
 assert.deepEqual(heroScenarioById(current.id),current);
-assert.deepEqual(current.identity,old.identity);
-assert.equal(current.rulePack,old.rulePack);
-assert.equal(poolFromId(scenario.replace('pool-2-','pool-4-')),undefined);
-for(const table of [old,current]){
-  for(const suffix of ['.', '.2047','.0','.02047','.unknown']){
-    assert.throws(()=>heroScenarioById(table.id+suffix));
-  }
+assert.equal(poolFromId(current.id.replace('pool-3-','pool-4-')),undefined);
+assert.equal(heroScenarioById(current.id.replace('pool-3-','pool-2-')),undefined);
+for(const suffix of ['.', '.2047','.0','.02047','.unknown']){
+  assert.throws(()=>heroScenarioById(current.id+suffix));
 }
-assert.throws(()=>restore(current,raw),/Unsupported save/);
-const previous=createHash('sha256');
 const controls=[];
 const mutations=[];
-function play(table,inputs,exercise=false){
-  let match=newMatch(table,exercise?21:seed);
+function play(table,exercise=false){
+  let match=newMatch(table,exercise?21:5);
   let required=0,passed=0,distributed=0;
   function reject(frame,move,label,mutate,rule){
     const next=structuredClone(move.next);
@@ -49,19 +31,13 @@ function play(table,inputs,exercise=false){
       record:{initial:trace.initial,moves:[...trace.moves,{action:move.action,next}]}});
   }
   const trace={initial:project(match.state),moves:[]};
-  const edition=ruleEdition(table);
   while(match.state.prompt){
     const g=match.state,frame=project(g);
-    assert.equal(frame.evidenceVersion,edition+1);
-    assert.equal(frame.ruleEdition,edition||undefined);
+    assert.equal(frame.evidenceVersion,3);
+    assert(Array.isArray(frame.pointOffer));
     assert(g.revision<3000);
-    if(inputs){
-      const {people,draw,discard,resolving,market,transfers,revision,prompt,actor,count,owner,turn,phase,result}=frame;
-      const seats=people.map(p=>[p.general,p.hp,p.cap,p.role,p.life,p.hand,p.equipment,p.storage,p.delays,p.fields]);
-      previous.update(JSON.stringify([g.rng,revision,prompt,actor,count,owner,turn,phase,result,seats,draw,discard,resolving,market,transfers])+'\n');
-    }
     const view=perspective(g,g.prompt.actor);
-    let a=inputs?inputs[g.revision]:chooseBotAction(view);
+    let a=chooseBotAction(view);
     const pass=exercise&&frame.pointOffer.length===2&&frame.pointOffer[1]>1;
     const batch=exercise&&frame.pointOffer.length>2;
     if(exercise&&frame.pointOffer.length===2&&!pass)a=view.actions[0];
@@ -154,13 +130,13 @@ function play(table,inputs,exercise=false){
       match=again;
     }
     if(!exercise&&(g.revision===0||g.revision===12||!match.state.prompt)){
-      const changed={...move.next,evidenceVersion:edition?1:2};
-      if(edition){delete changed.ruleEdition;delete changed.pointOffer;}
-      else {changed.ruleEdition=1;changed.pointOffer=[];}
-      checkFrame(changed);
-      assert.throws(()=>certify(frame,changed,move.action),/rejected rule edition/);
-      controls.push({label:'edition-'+edition+'-'+g.revision,revision:g.revision,
-        record:{initial:trace.initial,moves:[...trace.moves,{action:move.action,next:changed}]}});
+      // Do not allow another seat or another revision to supply this decision.
+      for(const [kind,patch] of [['seat',{actor:(frame.actor+1)%5}],['revision',{stamp:frame.revision+1}]]){
+        const action={...move.action,...patch};
+        assert.throws(()=>authorize(frame,action),/command/);
+        controls.push({label:kind+'-'+g.revision,revision:g.revision,
+          record:{initial:trace.initial,moves:[...trace.moves,{...move,action}]}});
+      }
       const saved=encode(match);
       match=restore(heroScenarioById(table.id),saved);
       assert.equal(encode(match),saved);
@@ -169,23 +145,12 @@ function play(table,inputs,exercise=false){
     trace.moves.push(move);
   }
   assert(match.state.result);
-  if(inputs){
-    assert.equal(namedSave(match),raw);
-    assert.equal(match.state.result,'主忠');
-    assert.equal(match.state.rng,3228831911);
-    assert.deepEqual(match.state.players.map(p=>p.hp),[0,0,3,0,2]);
-  }else assert.throws(()=>restore(old,encode(match)),/Unsupported save/);
+  assert.deepEqual(restore(heroScenarioById,encode(match)).state,match.state);
   if(exercise){
     assert(required>0&&passed>0);
     assert(distributed>0&&mutations.length>=14);
   }
   return trace;
-}
-// Complete both editions with the same human decisions through the
-// changed window. The two random continuations can then diverge.
-function pair(pages){
-  const spec=installedIdentity(pages.map(n=>'msgs-'+n+'-classic'));
-  return [heroScenarioById(spec.id.replace('pool-3-','pool-2-')),spec];
 }
 function trial(table,seed,choose,check){
   let m=newMatch(table,seed);
@@ -215,31 +180,30 @@ function modified(trace,before,move,label,revision=before.revision){
 }
 const reserveControls=[];
 function refillTrials(){
-  const checked=[];
-  const logs=pair([3998,351,228,2047,1536]).map((table,edition)=>trial(table,18,
-    (g,v)=>g.revision===51?v.actions[0]:null,(g,v,a,s,move,trace)=>{
+  const mode=installedIdentity([3998,351,228,2047,1536].map(n=>'msgs-'+n+'-classic'));
+  return [true,false].map(accept=>trial(mode,18,
+    (g,v)=>g.revision===51?(accept?v.actions[0]:v.actions.at(-1)):null,(g,v,a,s,move,trace)=>{
       if(g.revision!==51)return;
       const q=g.prompt,h=g.stack.at(-1);
       assert.equal(q.title,'贲育 · 补牌');
       assert.equal(h.kind,'afterDamage');
       assert.deepEqual([g.players[q.actor].hand.length,g.players[h.source].hand.length],[1,9]);
-      const cards=g.drawPile.slice(-4-edition).reverse();
       const draws=move.next.transfers.filter(m=>m.src===0&&m.dst===3+4*q.actor);
-      assert.deepEqual(draws.map(m=>m.id),cards);
-      assert.equal(cards.length,4+edition);
-      modified(trace,s,{...move,action:command(v.actions.at(-1))},'refill-pass-'+edition);
-      if(edition===1){
-        const old=checked[0];
-        assert.deepEqual(old.before.people,s.people);
-        const next={...old.next,ruleEdition:1,evidenceVersion:2,pointOffer:[]};
-        checkFrame(next);
-        modified(trace,s,{...move,next},'old-hand-cap');
+      assert.deepEqual(draws.map(m=>m.id),accept?g.drawPile.slice(-5).reverse():[]);
+      const other=command(accept?v.actions.at(-1):v.actions[0]);
+      modified(trace,s,{...move,action:other},'refill-choice-'+accept);
+      if(accept){
+        assert.equal(draws.length,5);
+        // A hand capped at five would lose the last card of this batch.
+        const next=structuredClone(move.next);
+        const last=draws.at(-1).id;
+        next.transfers=next.transfers.filter(m=>m.id!==last);
+        next.people[q.actor].hand=next.people[q.actor].hand.filter(id=>id!==last);
+        next.draw.push(last);
+        modified(trace,s,{...move,next},'short-refill');
       }
-      checked.push({before:s,next:move.next});
       return true;
     }));
-  assert.equal(checked.length,2);
-  return logs;
 }
 
 // These inputs stop immediately before a disallowed re-use, after a delegated
@@ -256,120 +220,136 @@ function defenceTrials(){
     const data=JSON.parse(readFileSync(new URL('fixtures/unified/'+kind+'-prefix.json',import.meta.url)));
     const {seed,rev,actions,keys}=data;
     assert.equal(actions.length,rev);
-    const current=installedIdentity(keys);
-    const legacy=heroScenarioById(current.id.replace('pool-3-','pool-2-'));
-    let old,checked=0;
-    for(const table of [legacy,current]){
-      const latest=ruleEdition(table)===1;
-      logs.push(trial(table,seed,(g,v)=>{
-        if(g.revision<rev)return actions[g.revision];
-        if(g.revision!==rev)return;
-        if(kind==='ban')return latest?v.actions.find(a=>a.card===62):data.action;
-        if(kind==='converted-dodge'&&latest)return v.actions[1];
-      },(g,v,a,s,move,trace)=>{
-        if(g.revision<rev)assert.deepEqual(a,actions[g.revision]);
-        if(kind==='ban'&&g.revision===rev){
-          checked++;
-          assert.equal(g.prompt.kind,'evade');
-          assert.deepEqual(s.pilot.banned,[61]);
-          assert.deepEqual(v.actions.filter(a=>a.type==='respond').map(a=>a.card),latest?[62,51]:[62,51,61]);
-          if(!latest){old=move;return true;}
-          assert.equal(s.aidedTarget,s.actor);
-          assert.equal(a.card,62);
-          const text=JSON.stringify(s);
-          assert.throws(()=>submit({state:g,moves:actions},data.action),/Illegal action at step 18/);
-          assert.equal(JSON.stringify(project(g)),text);
-          const replay={action:old.action,next:{...old.next,ruleEdition:1,evidenceVersion:2,pointOffer:[]}};
-          control(mutations,'reuse-prohibited-response',trace,s,replay,/card or skill/);
-          // A genuine response frame at the same step cannot be disguised as
-          // aid for a seat without the corresponding delegation skill.
-          const forged={...s,aidedTarget:2};
-          checkFrame(forged);
-          const prefix=trace.moves.slice(0,-1);
-          const prev={...trace.moves.at(-1),next:forged};
-          authorize(prefix.at(-1).next,prev.action);
-          certify(prefix.at(-1).next,forged,prev.action);
-          control(mutations,'forged-help', {...trace,moves:[...prefix,prev]},forged,replay,/card or skill/);
-          return true;
+    const table=installedIdentity(keys);
+    let checked=0;
+    logs.push(trial(table,seed,(g,v)=>{
+      if(g.revision<rev)return actions[g.revision];
+      if(g.revision!==rev)return;
+      if(kind==='ban')return v.actions.find(a=>a.card===62);
+      if(kind==='converted-dodge')return v.actions[1];
+    },(g,v,a,s,move,trace)=>{
+      if(g.revision<rev)assert.deepEqual(a,actions[g.revision]);
+      if(kind==='ban'&&g.revision===rev){
+        checked++;
+        assert.equal(g.prompt.kind,'evade');
+        assert.deepEqual(s.pilot.banned,[61]);
+        assert.deepEqual(v.actions.filter(a=>a.type==='respond').map(a=>a.card),[62,51]);
+        assert.equal(s.aidedTarget,s.actor);
+        assert.equal(a.card,62);
+        const text=JSON.stringify(s);
+        assert.throws(()=>submit({state:g,moves:actions},data.action),/Illegal action at step 18/);
+        assert.equal(JSON.stringify(project(g)),text);
+        const replay={...move,action:command(data.action)};
+        control(mutations,'reuse-prohibited-response',trace,s,replay,/card or skill/);
+        // A genuine response frame at the same step cannot be disguised as
+        // aid for a seat without the corresponding delegation skill.
+        const forged={...s,aidedTarget:2};
+        checkFrame(forged);
+        const prefix=trace.moves.slice(0,-1);
+        const prev={...trace.moves.at(-1),next:forged};
+        authorize(prefix.at(-1).next,prev.action);
+        certify(prefix.at(-1).next,forged,prev.action);
+        control(mutations,'forged-help', {...trace,moves:[...prefix,prev]},forged,replay,/card or skill/);
+        return true;
+      }
+      if(kind==='assist-zc'&&g.revision===rev-1){
+        checked++;
+        assert.equal(g.prompt.kind,'assist');
+        assert.equal(g.prompt.request.kind,'evade');
+        assert.deepEqual([s.actor,s.aidedTarget,a.card,s.pilot.aims,s.pilot.slash],[1,0,58,[0],[4]]);
+        assert.equal(move.next.prompt,3);
+        assert.deepEqual(move.next.pilot.slash,[]);
+        const replay=structuredClone(move);
+        Object.assign(replay.next.pilot,{tag:'loyalty',slash:s.pilot.slash,dodges:[]});
+        control(transferControls,'claim-after-assisted-defence',trace,s,replay,/Physical response allocation/);
+        return true;
+      }
+      if(kind==='converted-dodge'&&g.revision===rev-1){
+        checked++;
+        assert.equal(g.prompt.kind,'evade');
+        assert.deepEqual([a.as,a.card],['闪',38]);
+        const t=move.next.pilot.transfer;
+        assert.deepEqual([t.owner,t.target,t.stage,t.card,t.claim,t.menu],[0,4,'reply',38,'闪',[0,1,2,3]]);
+        for(const [label,patch] of [['missing-face',{claim:undefined}],['other-face',{claim:'杀'}],
+            ['extra-material',{materials:[38,18]}],['duplicate-material',{materials:[38,38]}],
+            ['changed-recipient',{menu:[0,1,2,4]}]]){
+          const next=structuredClone(move.next);
+          Object.assign(next.pilot.transfer,patch);
+          control(transferControls,label,trace,s,{...move,next},/Physical response allocation/);
         }
-        if(kind==='assist-zc'&&g.revision===rev-1){
-          checked++;
-          assert.equal(g.prompt.kind,'assist');
-          assert.equal(g.prompt.request.kind,'evade');
-          assert.deepEqual([s.actor,s.aidedTarget,a.card,s.pilot.aims,s.pilot.slash],[1,0,58,[0],[4]]);
-          if(!latest){
-            assert.equal(move.next.pilot.tag,'loyalty');
-            old=move;return true;
-          }
-          assert.equal(move.next.prompt,3);
-          assert.deepEqual(move.next.pilot.slash,[]);
-          const replay={action:old.action,next:{...old.next,ruleEdition:1,evidenceVersion:2,pointOffer:[]}};
-          control(transferControls,'claim-after-assisted-defence',trace,s,replay,/Physical response allocation/);
-          return true;
-        }
-        if(kind==='converted-dodge'&&g.revision===rev-1){
-          checked++;
-          assert.equal(g.prompt.kind,'evade');
-          assert.deepEqual([a.as,a.card],['闪',38]);
-          if(!latest){
-            assert.equal(move.next.prompt,3);
-            assert.equal(move.next.pilot.transfer,undefined);
-            return true;
-          }
-          const t=move.next.pilot.transfer;
-          assert.deepEqual([t.owner,t.target,t.stage,t.card,t.claim,t.menu],[0,4,'reply',38,'闪',[0,1,2,3]]);
-          for(const [label,patch] of [['missing-face',{claim:undefined}],['other-face',{claim:'杀'}],
-              ['extra-material',{materials:[38,18]}],['duplicate-material',{materials:[38,38]}],
-              ['changed-recipient',{menu:[0,1,2,4]}]]){
-            const next=structuredClone(move.next);
-            Object.assign(next.pilot.transfer,patch);
-            control(transferControls,label,trace,s,{...move,next},/Physical response allocation/);
-          }
-          return true;
-        }
-        if(kind==='converted-dodge'&&latest&&g.revision===rev){
-          assert.equal(g.prompt.options[a.index].target,1);
-          assert.equal(g.prompt.actor,0);
-          assert(move.next.people[1].hand.includes(38));
-          assert(!move.next.discard.includes(38));
-          assert.deepEqual(move.next.transfers.filter(m=>m.id===38),[{id:38,src:2,dst:7,bottom:false}]);
-          control(transferControls,'misdirected-card',trace,s,{...move,action:{...move.action,choice:2}},/Physical response allocation/);
-          return true;
-        }
-      }));
-    }
-    assert.equal(checked,2);
+        return true;
+      }
+      if(kind==='converted-dodge'&&g.revision===rev){
+        assert.equal(g.prompt.options[a.index].target,1);
+        assert.equal(g.prompt.actor,0);
+        assert(move.next.people[1].hand.includes(38));
+        assert(!move.next.discard.includes(38));
+        assert.deepEqual(move.next.transfers.filter(m=>m.id===38),[{id:38,src:2,dst:7,bottom:false}]);
+        control(transferControls,'misdirected-card',trace,s,{...move,action:{...move.action,choice:2}},/Physical response allocation/);
+        return true;
+      }
+    }));
+    assert.equal(checked,1);
   }
   assert.equal(transferControls.length,7);
   return logs;
 }
 
-const historical=play(old,archived.moves),latest=play(current),multi=play(current,null,true);
-assert.equal(previous.digest('hex'),'9f9e09f0a5108693118704da40f041bfc71725eaf55d377313a53cb8d766a657');
-assert.throws(()=>legacyFrame(latest.initial),/archived codec/);
+const latest=play(current),multi=play(current,true);
 const bad=[];
-for(const [initial,patch] of [
-  [historical.initial,{pointOffer:[]}],[latest.initial,{pointOffer:null}],
-  [latest.initial,{pointOffer:undefined}],[latest.initial,{pointOffer:['1',2]}],
-  [historical.initial,{ruleEdition:0}],[historical.initial,{ruleEdition:1}],
-  [latest.initial,{ruleEdition:null}],[latest.initial,{ruleEdition:0}],
-  [latest.initial,{ruleEdition:2}],[latest.initial,{ruleEdition:undefined}],
-  [latest.initial,{ruleEdition:'1'}],[latest.initial,{evidenceVersion:3}],
+function rejectFields(frame,label){
+  assert.throws(()=>checkFrame(frame),/missing or unsupported replay evidence/,label);
+  bad.push({frame,label});
+}
+for(const key of replayWire.frame.required){
+  const f=structuredClone(latest.initial);
+  assert(Object.hasOwn(f,key));
+  delete f[key];
+  rejectFields(f,"missing-frame-"+key);
+}
+for(const field of ["frame","pilot"]){
+  function changed(key,value){
+    const f=structuredClone(latest.initial);
+    (field==="frame"?f:f.pilot)[key]=value;
+    rejectFields(f,field+"-"+key);
+  }
+  for(const key of replayWire[field].optional)changed(key,null);
+  changed("unknownExtension",false);
+}
+rejectFields({...latest.initial,pilot:{...latest.initial.pilot,tag:"unknownPrompt"}},"unknown-prompt");
+for(const patch of [
+  {pointOffer:null},{pointOffer:undefined},{pointOffer:['1',2]},{pointOffer:[1,-1]},
+  {ruleEdition:0},{ruleEdition:1},{ruleEdition:null},{ruleEdition:'1'},
+  ...[undefined,null,1,2,4,'3'].map(evidenceVersion=>({evidenceVersion})),
 ]){
-  const frame=JSON.parse(JSON.stringify({...initial,...patch}));
-  assert.throws(()=>checkFrame(frame),/missing or unsupported replay evidence/);
-  bad.push({frame,label:'edition-'+bad.length});
+  const frame=JSON.parse(JSON.stringify({...latest.initial,...patch}));
+  rejectFields(frame,"schema-"+bad.length);
+}
+// Sparse windows have one exact payload when present. No scalar counters,
+// missing arrays or unrelated fields can stand in for the typed ledgers.
+const gift={id:1,other:0,stage:"cards",paid:[],shown:[],menu:[]};
+const recovery={possible:[],required:[],played:[],menu:[]};
+const payment={owner:0,program:1,uses:1,discount:0};
+for(const patch of [
+  {returns:[-1]},{returns:["0"]},{giftRefill:0},
+  ...[false,1,{}, {...gift,stage:0},{...gift,other:-1},{...gift,menu:[[null]]},
+    {...gift,shown:["1"]},{...gift,extra:1}].map(giftChoice=>({giftChoice})),
+  ...[true,{}, {...recovery,played:[-1]},{...recovery,possible:[false]},
+    {...recovery,menu:[[1.5]]},{...recovery,extra:1}].map(recovery=>({recovery})),
+  ...[0,{}, {...payment,owner:-1},{...payment,extra:1}].map(row=>({paymentTracks:[row]})),
+]){
+  rejectFields({...latest.initial,pilot:{...latest.initial.pilot,...patch}},"ledger-"+bad.length);
 }
 assert.equal(controls.length,6);
 const refills=refillTrials();
 assert.equal(reserveControls.length,3);
 const defences=defenceTrials();
-const matches=[historical,latest,multi,...refills,...defences];
-const stats={refills:refills.map(t=>t.moves.length),archived:historical.moves.length,current:latest.moves.length,multi:multi.moves.length,
+const matches=[latest,multi,...refills,...defences];
+const stats={refills:refills.map(t=>t.moves.length),current:latest.moves.length,multi:multi.moves.length,
   defences:defences.map(t=>t.moves.length),transferControls:transferControls.length,
   reserveControls:reserveControls.length,changes:controls.length,wire:bad.length,mutations:mutations.length};
 if(process.argv.includes('--proof')){
-  const dir=resolve('.nsh/verify/rule-editions');
+  const dir=resolve('.nsh/verify/rule-replay');
   mkdirSync(dir,{recursive:true});
   const run=(args,input)=>{
     const exe=resolve('formal/.lake/build/bin/rules'+(process.platform==='win32'?'.exe':''));
@@ -384,7 +364,7 @@ if(process.argv.includes('--proof')){
   assert.equal(run(['verify',path]),'Lean accepted '+matches.length+' complete matches, '+matches.reduce((n,t)=>n+t.moves.length,0)+' submitted moves.');
   assert.equal(run(['negative','identity'],lines(controls)),'rejected '+controls.length);
   const frames=resolve(dir,'wire.json');
-  writeFileSync(frames,JSON.stringify({complete:[historical.initial,latest.initial],missing:bad}));
+  writeFileSync(frames,JSON.stringify({complete:[multi.initial,latest.initial],missing:bad}));
   assert.equal(run(['frame-fields',frames]),'checked 2 frames and rejected '+bad.length+' missing fields');
   writeFileSync(resolve(dir,'mutations.ndjson'),lines(mutations));
   assert.equal(run(['negative','identity'],lines(mutations)),'rejected '+mutations.length);
@@ -394,4 +374,4 @@ if(process.argv.includes('--proof')){
   assert.equal(run(['negative','transfer'],lines(transferControls)),'rejected '+transferControls.length);
   stats.lean=matches.length;
 }
-console.log('RULE_EDITIONS '+JSON.stringify(stats));
+console.log('RULE_REPLAY '+JSON.stringify(stats));

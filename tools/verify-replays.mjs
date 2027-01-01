@@ -12,7 +12,7 @@ const root=fileURLToPath(new URL("../",import.meta.url)),execute=promisify(execF
 const lanes=[
   ["hero-pilot","atlas","rong","loyalty","windows","guo","h207","h3","h3-third","h109",
     "yizan","sun","deng","gifts","h4","kuai","voice-life","h110-cohort","caoang",
-    "zhou-classic","h4b-mou-cao","h4b-ren","h4b-zhen","lou","qingjian-migration-host",
+    "zhou-classic","h4b-mou-cao","h4b-ren","h4b-zhen","lou",
     "h2-yang","h2-qian","h2-jie-dai","h3-yue","guan","qingjian-closing"],
   ["h4b-chun","h4b-hao","h4b-hao-high","h4b-xia","h4a-pair","h4a-man","h4b-cao-xiu",
     "h4b-han","h4c-sun-liu","h4b-chen","counters","discard-budget"]

@@ -43,7 +43,7 @@ export function substitutions(plan,reverse=false){
 // nodes of catalog inputs, exported tables and closed wire grammars change.
 // Do not hook the compiler, engine predicates, validation or user saves.
 export function moduleKind(path){
-  if(/^content\/(?:compiled\/[^/]+|skill-[^/]+|wu-skill-library|training-[^/]+|hero-catalog|hero-compositions|identity-order|hero-pilot|legacy-events|legacy-stock-pack|bot-policies)\.ts$/.test(path)||
+  if(/^content\/(?:compiled\/[^/]+|skill-[^/]+|wu-skill-library|training-[^/]+|hero-catalog|hero-compositions|general-bindings|bot-policies)\.ts$/.test(path)||
     path==="standard/probes.ts"||path==="engine/generated.ts")return "data";
   if(path==="engine/atomic/effect-schema.ts")return "grammar";
 }

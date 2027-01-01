@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict';
 import {basePack} from '../../engine/generated.ts';
 import {heroCatalog} from '../../content/hero-catalog.ts';
-import {legacyStockMigration} from '../../content/legacy-stock-pack.ts';
-import {legacyEvents} from '../../content/legacy-events.ts';
-import {eventAt} from '../../engine/skill-dsl/event-editions.ts';
+import {generalBindings} from '../../content/general-bindings.ts';
 import * as installed from '../../engine/skill-dsl/installed.ts';
 import {copySubscriptions} from '../../engine/ruleset/copy.ts';
 import {laboratory} from '../../standard/lab.ts';
@@ -19,12 +17,11 @@ export function laboratoryRules(inv,byRule){
   // The lab retains the original owner plus explicit mask and loan copies.
   // Product identities subscribe to the live skill directly. Confirm that
   // the reviewed owner selectors are the only difference in these rules.
-  const owners=new Map(legacyStockMigration.ownership);
-  const prior=[...legacyStockMigration.source.rules,...legacyStockMigration.addedRules];
-  for(const old of prior){
-    assert.deepEqual(byId.get(old.id),old,'Training subscription '+old.id);
-    const expected=owners.has(old.id)?{...old,bindTo:{skill:{name:owners.get(old.id)}}}:old;
-    assert.deepEqual(basePack.rules.find(r=>r.id===old.id),expected,'Base subscription '+old.id);
+  const owners=new Map(generalBindings);
+  for(const rule of basePack.rules){
+    const name=owners.get(rule.bindTo.skill?.name);
+    const expected=name?{...rule,bindTo:{general:{name}}}:rule;
+    assert.deepEqual(byId.get(rule.id),expected,'Training subscription '+rule.id);
   }
   for(const {id,title,source,...expected} of inv.labRules){
     const actual=byId.get(id);
@@ -55,21 +52,6 @@ export function laboratoryRules(inv,byRule){
       'Different laboratory pack '+names);
   }
   return {original,clones,restricted:guarded.filter(r=>r.bindTo.general).map(r=>r.id)};
-}
-
-const compatibility={
-  300007:'旧版按顺序分配后显式切换伤害点，当前版允许自由分配，由结算器推进。',
-  300016:'旧版可放弃选择，当前版有合法人选时必须选择。',
-};
-function editions(byRule){
-  exact(Object.keys(compatibility),legacyEvents.map(r=>String(r.id)),'Legacy event editions');
-  return legacyEvents.map(({id})=>{
-    const earlier=eventAt(id,0),current=eventAt(id,1);
-    assert.equal(earlier.key,byRule.get(id).key);
-    assert.equal(current.key,earlier.key);
-    assert.notDeepEqual(current,earlier,'Redundant compatibility program '+id);
-    return {id,key:current.key,meaning:compatibility[id],earlier:earlier.blocks,current:current.blocks};
-  });
 }
 
 // Join the independent source scan to *actual* installed data. Rule IDs
@@ -114,5 +96,5 @@ export function programMap(inv,skills){
     {id:event.id,name:event.bindTo.card.name,point:event.point,operations:['draw'],rule:event},
     {id:action.id,name:action.key,point:action.timing,operations:['store'],rule:action},
   ];
-  return {rules,cards,clones:workshop.clones,restricted:workshop.restricted,editions:editions(byRule)};
+  return {rules,cards,clones:workshop.clones,restricted:workshop.restricted};
 }

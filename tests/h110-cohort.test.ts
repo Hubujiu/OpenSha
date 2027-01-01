@@ -10,8 +10,8 @@ import {nearbyTargets} from "../engine/atomic/history.ts";
 
 test("H110 cohort is opt-in, exact revision, not old names or other modes",()=>{
   assertPilotRosterContract();
-  const originals=pilotRoster.slice(0,30).map(h=>h.name).sort();
-  expect(pilotKeys.slice(0,30).sort()).toEqual(originals);
+  const originals=pilotRoster.slice(0,30).map(h=>h.name);
+  expect(pilotKeys.slice(0,30)).toEqual(originals);
   for(const key of originals){
     const old=pilotIdentity(5,key),m=newMatch(old,0);
     expect(old.identity!.generals.at(-1)?.versionKey).toBe(key);

@@ -326,13 +326,10 @@ test("training loans still suppress the literal print and restore it on release"
   assert(has(restored.players[1],"枭姬")&&!has(restored.players[0],"枭姬"));
 });
 
-test("stock retrial keeps the untagged save format and rechecks the owner, price and card",()=>{
+test("stock retrial rechecks the owner, price and card after a cold restore",()=>{
   const current=draft(2027,1166,458,679,1931);
-  const previous=heroScenarioById(current.state.scenario.id.replace("pool-3-","pool-2-"));
-  let old=newMatch(previous,6103);
-  while(old.state.draft)old=submit(old,legalActions(old.state)[0]);
   const first=a=>a.type==="choose"&&a.index===0;
-  for(const m of [current,old]){
+  for(const m of [current,restore(heroScenarioById,encode(current))]){
     const offered=play(m,first),g=offered.state;
     const step=g.prompt.options[0].steps[0];
     assert.equal(step.kind,"swapJudge");

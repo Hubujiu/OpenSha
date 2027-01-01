@@ -1,6 +1,5 @@
 import {checkOfferBallots} from "./choice-controls.mjs";
 import {offerMatches} from "../engine/atomic/offer-check.ts";
-import {legacyTranscript} from "./legacy-replay.mjs";
 import {trackPilot,reportPilot} from "./hero-evidence.mjs";
 import {spawnSync} from "node:child_process";
 import {mkdirSync,writeFileSync} from "node:fs";
@@ -90,16 +89,21 @@ function verify(mode,seeds,changes){
     const dir=".nsh/verify/compulsory";
     mkdirSync(dir,{recursive:true});
     checkOfferBallots(traces,dir,["price","target","reply"]);
-    const old=legacyTranscript(traces[1]);
-    assert.deepEqual(old.moves.slice(5,8).map(e=>e.next.pilot.tag),["pangPay","pangAim","pangReply"]);
-    assert.equal(old.moves[6].next.pilot.pangCost,29);
-    run([old]);
-    old.moves[6].next.pilot.pangCost=1;
-    run([old],true,0,6);
+    const changed=structuredClone(traces[1]);
+    assert.deepEqual(changed.moves.slice(5,8).map(e=>e.next.pilot.tag),["attackPrice","attackTarget","compulsoryReply"]);
+    assert.equal(changed.moves[6].next.pilot.lockedAttack,29);
+    changed.moves[6].next.pilot.lockedAttack=1;
+    run([changed],true,0,6);
   }
   const count=alternatives(traces);
   if(mode===commandMode)assert.equal(count,230);
-  if(mode===raidMode)assert.equal(count,793);
+  if(mode===raidMode){
+    assert.equal(count,793);
+    // The fourth game reaches a no-debt skip with three cards and four HP.
+    const frame=traces[3].moves[71].next;
+    assert.deepEqual(frame.phaseWindow.request,[100016,4]);
+    assert.deepEqual([frame.people[frame.owner].hand.length,frame.people[frame.owner].hp],[3,4]);
+  }
   run(traces,false,count);
   reportPilot(mode,traces);
 }

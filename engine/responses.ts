@@ -1,5 +1,4 @@
 import { enqueueEffects } from "./atomic/stack.ts";
-import {ruleEdition} from "../content/identity-pool.ts";
 import {suspend} from "./atomic/continuations.ts";
 import {enterProcessing,finishProcessing} from "./atomic/materials.ts";
 import {announceSkill,applyFlag} from "./atomic/apply.ts";
@@ -72,7 +71,7 @@ function defended(g: Game, q: Defense) {
 
 export function helped(g: Game, q: Request) {
   // The ally supplied its own card, the requester used a virtual dodge.
-  if(q.kind==="evade"&&g.useRecord&&ruleEdition(g.scenario)===1)recordDefense(g,q.attack);
+  if(q.kind==="evade"&&g.useRecord)recordDefense(g,q.attack);
   if (q.kind === "evade" || q.kind === "duel") defended(g, q);
 }
 
@@ -104,7 +103,7 @@ export function answer(g: Game, q: Response, reply: Reply | null,prepaid=false) 
     const r = q.request;
     // The helper is the responding seat even if the requester is the
     // eventual user. The use itself records the requester's attack.
-    if(ruleEdition(g.scenario)===1&&g.turn.seat===actor&&g.turn.phase==="play"&&
+    if(g.turn.seat===actor&&g.turn.phase==="play"&&
        actor!==r.actor&&def(g,reply).effect.kind==="attack")applyFlag(g,atom.flag("usedAttack"));
     emit(g, { type: "respond", actor, card: reply.card, as: reply.as }); observeCard(g);
     dispatch(g,{point:"打出后",actor,card:reply.card,as:reply.as});

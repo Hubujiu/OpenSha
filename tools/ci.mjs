@@ -184,7 +184,7 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
       "Kernel.safe_run","Kernel.game_safety","Kernel.complete_contract","Ruleset.Replay.check_sound","Ruleset.Replay.check_marks",
       "SourcePrograms.condition_semantics","SourcePrograms.first_match","SourcePrograms.first_living",
       "SourcePrograms.invoke_semantics","SourcePrograms.omit_living","SourcePrograms.scale_semantics",
-      "Ruleset.MarkExamples.legacy_encoding","Ruleset.MarkExamples.invalid_scope","Ruleset.MarkExamples.no_forged_evidence",
+      "Ruleset.MarkExamples.turn_encoding","Ruleset.MarkExamples.invalid_scope","Ruleset.MarkExamples.no_forged_evidence",
       "Ruleset.MarkLedger.exact","Ruleset.MarkLedger.persistent_writer","Kernel.opening_unmarked","Frame.draft_unmarked",
       "Kernel.persistent_mark_iff","Kernel.audited_mark_iff","Mission.closed","Mission.one_step",
       "Mission.earned","Mission.owner_only","Mission.terminal_once",
@@ -198,7 +198,7 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
       "AtomicMaterials.direct_order","AtomicMaterials.exact_processing","AtomicMaterials.routing",
       "AtomicMaterials.cargo_followed_rejected","AtomicMaterials.escrow_excluded",
       "AtomicStatus.replay_refines","AtomicStatus.shield_balance",
-      "Kernel.reject_changed_edition","Kernel.proposals_preserve_edition","Kernel.replay_safe",
+      "Closing.compulsory_discard","Kernel.proposals_preserve_deck","Kernel.replay_safe",
       "Ruleset.Replay.callback_exact","Ruleset.Replay.one_delivery",
       "Ruleset.Subscription.recipients","Ruleset.Subscription.alive_and_open",
       "Conversions.recognized","Conversions.single_cost","Conversions.delay_source",
@@ -251,7 +251,7 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     await verifyReplays(out);
     run(node,["tools/verify-atomic-commands.mjs"],"atomic-commands");
     run(node,["tools/verify-effect-port.mjs"],"effect-port");
-    run(node,["tools/verify-rule-editions.mjs","--proof"],"rule-editions");
+    run(node,["tools/verify-rule-replay.mjs","--proof"],"rule-replay");
     run(node,["tools/verify-phase-skip.mjs","--proof"],"phase-skip");
     const credits=run(node,["tools/verify-claim-credits.mjs"],"claim-credits");
     const ledger=JSON.parse(credits.match(/^CLAIM_CREDITS (.+)$/m)[1]);
@@ -267,7 +267,7 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     const mixed=run(node,["tools/verify-pool.mjs","--proof"],"mixed-proof");
     const stats=JSON.parse(mixed.match(/^MIXED_IDENTITY (.+)$/m)[1]);
     assert.ok(stats.games>=52 && stats.games===stats.leanGames && stats.coldRestores>=108 && stats.negativeChecks>=48);
-    assert.equal(stats.archivedRescues,3);
+    assert.equal(stats.coldRescues,3);
     assert.equal(stats.leanCommands,stats.legalCommands);
     const matrix=run(node,["tools/verify-pool.mjs","--matrix-proof"],"mixed-matrix-proof");
     const pairs=JSON.parse(matrix.match(/^MIXED_IDENTITY (.+)$/m)[1]);
@@ -282,11 +282,11 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
       return JSON.parse(row[0].slice(tag.length+1));
     };
     const pool=differential("identity-pool","IDENTITY_POOL");
-    assert(pool.products>=79&&pool.promoted===pool.products&&pool.legacy===pool.products-4);
+    assert(pool.products>=79&&pool.promoted===pool.products&&pool.reordered===pool.products-4);
     const {poolKeys}=await import("../content/identity-pool.ts");
     assert.equal(pool.released,poolKeys.length);
     assert(pool.reviewedDrafts>=5*(pool.released+1));
-    assert(pool.drafts===2*pool.legacy+pool.products+3+pool.reviewedDrafts&&pool.commands===5*pool.drafts);
+    assert(pool.drafts===2*pool.reordered+pool.products+3+pool.reviewedDrafts&&pool.commands===5*pool.drafts);
     assert(pool.restricted>=2+pool.reviewedDrafts&&pool.refusals>=36&&pool.tampered>=40);
     assert.equal(pool.authentic,1+pool.reviewedDrafts/(pool.released+1));
     assert.equal(pool.checks,pool.drafts+pool.refusals+pool.tampered+pool.authentic);
@@ -360,7 +360,7 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     assert.equal(drafts.promoted,admission.installed);
     assert.equal(product.labels,admission.initial);
     assert.deepEqual(product.selected,intake.additions);
-    assert.ok(product.archive.scenarios>=87&&product.archive.moves>=473);
+    assert.ok(product.openings.scenarios>=88&&product.openings.moves>=478);
     assert.equal(witnesses.length,intake.screen.eligibleSkills);
     assert.equal(new Set(witnesses.map(w=>w.key)).size,witnesses.length);
     for(const w of witnesses)assert(intake.additions.includes(w.versionKey)&&w.trace>0&&w.command.stamp===w.revision);

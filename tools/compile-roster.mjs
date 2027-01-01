@@ -5,7 +5,6 @@ import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {historicalPilotOrder} from '../content/identity-order.ts';
 import {heroCatalog} from '../content/hero-catalog.ts';
 import {builtinSkillLibrary} from '../content/skill-library.ts';
 import {wuSkillLibrary} from '../content/wu-skill-library.ts';
@@ -24,8 +23,8 @@ const quote=s=>{
   return JSON.stringify(s);
 };
 
-export function profileRows(heroes,order){
-  const roster=[],extra=new Map(),seen=new Set(),runtime=new Set();
+export function profileRows(heroes){
+  const roster=[],pilot=[],seen=new Set(),runtime=new Set();
   for(const {versionKey,general:g} of heroes){
     assert.match(versionKey,/^msgs-[1-9][0-9]*-classic$/);
     assert(!seen.has(versionKey),'Duplicate version '+versionKey);
@@ -41,18 +40,13 @@ export function profileRows(heroes,order){
     for(const k of g.skills){
       quote(k);
       if(g.versionKey!==undefined)assert(k.startsWith(versionKey+'/')&&/^sk-[1-9]\d*$/.test(k.slice(versionKey.length+1)),'Foreign skill namespace');
-      else assert(!k.includes('/'),'Unexpected namespace on historical base');
+      else assert(!k.includes('/'),'Unexpected namespace on base profile');
     }
     const row={name,faction:g.faction,gender:g.gender,hp:g.hp,skills:[...g.skills]};
     if(g.versionKey===undefined)roster.push(row);
-    else extra.set(versionKey,row);
+    else pilot.push(row);
   }
-  const pilot=order.map(page=>{
-    const key='msgs-'+page+'-classic';
-    assert(extra.has(key),'Missing or duplicate historical version '+key);
-    const row=extra.get(key);extra.delete(key);return row;
-  });
-  return {roster,pilot:[...pilot,...extra.values()]};
+  return {roster,pilot};
 }
 
 // Link by the full owner and key, never by caption or by position. Only
@@ -114,8 +108,7 @@ export function linkPrograms(heroes,libraries,programs){
   });
 }
 
-// The ordered product catalog can have a different order from both
-// historical tables. Preserve the exact wire key of each rule profile.
+// Keep catalog order in the full binding table and within each profile family.
 export function renderRoster(rows,heroes=heroCatalog){
   const codes=heroes.map(({versionKey,general})=>
     '  ('+quote(versionKey)+','+quote(general.versionKey??general.name)+')');
@@ -162,9 +155,9 @@ export function renderSources(rows){
 
 export const standardLibraries=[builtinSkillLibrary,wuSkillLibrary,...importLibrary.map(h=>({version:2,heroes:[h]}))];
 export const standardPrograms=Object.values(installed).flat();
-export function buildRoster({heroes=heroCatalog,order=historicalPilotOrder,libraries=standardLibraries,
+export function buildRoster({heroes=heroCatalog,libraries=standardLibraries,
   programs=standardPrograms,snapshot=sourceSnapshot(),kinds=retainedSkills}={}){
-  const profiles=profileRows(heroes,order),links=linkPrograms(heroes,libraries,programs);
+  const profiles=profileRows(heroes),links=linkPrograms(heroes,libraries,programs);
   const grants=linkGrants(heroes,installed.fieldPrograms,installed.progressPrograms);
   for(const r of grants){
     const source=programs.find(p=>p.id===r.program);

@@ -1,5 +1,4 @@
-// A card ID indexes the immutable physical catalog in both current and
-// historical matches. Only the active IDs participate in the shuffle.
+// Card IDs index the physical catalog. Only active IDs participate in the shuffle.
 import type { Scenario } from "./cards.ts";
 import { catalog, standardExtraExcluded } from "./generated.ts";
 

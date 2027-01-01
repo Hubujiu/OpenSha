@@ -328,7 +328,7 @@
 | `judgement.resolve` | `judge` | 发起与结算判定 | 是 | judgeStart | 5 | — | judgement.resolve |
 | `history.damageBonus` | `turnBonus` | 历史与凭据 | 否 | flag | 1 | — | — |
 | `card.distribute` | `distribute` | 交给他人 | 是 | distribute | 1 | — | card.distribute |
-| `flow.perPoint` | `nextPoint` | 重复执行、顺序与续体 | 是 | eventStart | 5 | — | — |
+| `flow.perPoint` | `nextPoint` | 重复执行、顺序与续体 | 是 | — | 5 | — | — |
 | `flow.repeatJudgement` | `again` | 重复执行、顺序与续体 | 是 | eventStart | 1 | — | judgement.resolve |
 | `response.strike` | `resolveStrike` | 发起用牌、顺序与续体 | 是 | hit | 1 | — | card.respond |
 | `target.redirect` | `resumeUse` | 发起用牌、顺序与续体 | 是 | target | 1 | — | event.replace |

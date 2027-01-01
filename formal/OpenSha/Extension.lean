@@ -111,7 +111,7 @@ theorem active_once {s u : Frame} {f g : Entry} {es : List Entry}
 
 /-- Does the publicly visible suspension match the kernel's real prompt? -/
 def aligned (p : State) (s : Frame) : Bool :=
-  (s.ruleAnswer?.all fun k => p.awaiting.map Prod.fst == some k) &&
+  (p.awaiting.map Prod.fst == s.ruleAnswer?) &&
   if s.result != 0 then p.closed else
   p.paused && match p.awaiting with
   | none => true

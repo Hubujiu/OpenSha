@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {heroCatalog} from '../content/hero-catalog.ts';
 import {heroSkillBindings} from '../content/hero-skill-bindings.ts';
-import {historicalPilotOrder} from '../content/identity-order.ts';
 import {installedCatalog} from '../engine/skill-dsl/catalog.ts';
 import {roster,pilotRoster,progressions} from '../engine/generated.ts';
 import {linkGrants} from '../engine/skill-dsl/grants.ts';
@@ -16,7 +15,7 @@ import {has,learned,publicSkills} from '../engine/abilities/loadout.ts';
 import {loadout} from '../engine/intent.ts';
 import {buildRoster,standardPrograms,profileRows,renderRoster,linkPrograms,standardLibraries} from './compile-roster.mjs';
 
-test('the historical export order and every installed rule binding follow the source roster',()=>{
+test('the generated profile order and every installed rule binding follow the source roster',()=>{
   const {profiles,links,grants}=buildRoster();
   assert.deepEqual(grants,progressions);
   assert.deepEqual(profiles,{roster,pilot:pilotRoster});
@@ -40,8 +39,9 @@ test('the historical export order and every installed rule binding follow the so
   }
   assert.equal(slots.size,0);
   assert.deepEqual(links.find(([,s])=>s.formats)[1].formats,[2,2,2,2,3]);
-  const reversed=profileRows([...heroCatalog].reverse(),historicalPilotOrder);
-  assert.deepEqual(reversed.pilot,pilotRoster);
+  const reversed=profileRows([...heroCatalog].reverse());
+  assert.deepEqual(reversed.pilot,[...pilotRoster].reverse());
+  assert.deepEqual(reversed.roster,[...roster].reverse());
 });
 
 test('single shared histories cannot be claimed twice, even across separate compilations',()=>{
@@ -73,11 +73,11 @@ test('single shared histories cannot be claimed twice, even across separate comp
   assert.doesNotThrow(()=>requireCapacity([['card.draw'],['card.draw']]));
 });
 
-test('the five-seat projection preserves product order and historical rule names independently',()=>{
+test('the five-seat projection preserves source order and exact rule names',()=>{
   const lists=[heroCatalog,[...heroCatalog].reverse()];
   for(const heroes of lists){
-    const profiles=profileRows(heroes,historicalPilotOrder);
-    assert.deepEqual(profiles.pilot,pilotRoster);
+    const profiles=profileRows(heroes);
+    assert.deepEqual(profiles.pilot.map(p=>p.name),heroes.flatMap(h=>h.general.versionKey??[]));
     const source=renderRoster(profiles,heroes).split('def identityBindings')[1];
     const projection=Array.from(source.matchAll(/\("([^"]+)","([^"]+)"\)/gu),m=>m.slice(1));
     assert.deepEqual(projection,heroes.map(({versionKey,general})=>[versionKey,general.versionKey??general.name]));
@@ -103,19 +103,18 @@ test('unknown, duplicate or cross-owner programs cannot cover a missing skill',(
   assert.throws(()=>linkPrograms(changed,standardLibraries,standardPrograms),/disagrees/);
 });
 
-test('historical slots are stable and new qualified rows append after the old prefix',()=>{
+test('profile compilation keeps insertion order and rejects duplicate or malformed entries',()=>{
   const v='msgs-990000-classic',k=v+'/sk-990001',profile={versionKey:v,name:'样例',gender:'女',faction:'蜀',hp:4,skills:[k]};
   const plus=general=>[{versionKey:v,general,identity:{}},...heroCatalog];
-  const {pilot}=profileRows(plus(profile),historicalPilotOrder);
-  assert.deepEqual(pilot.slice(0,-1),pilotRoster);
-  assert.equal(pilot.at(-1).name,v);
-  for(const order of [[...historicalPilotOrder,0],[...historicalPilotOrder,historicalPilotOrder[0]]]){
-    assert.throws(()=>profileRows(plus(profile),order),/historical/);
-  }
+  const {pilot}=profileRows(plus(profile));
+  assert.equal(pilot[0].name,v);
+  assert.deepEqual(pilot.slice(1),pilotRoster);
+  assert.throws(()=>profileRows([...plus(profile),...plus(profile)]),/Duplicate version/);
+  assert.throws(()=>profileRows(plus({...heroCatalog[0].general})),/Duplicate runtime/);
   for(const patch of [{hp:0},{hp:2.5},{gender:'?'},{faction:'?'},{skills:[]},{skills:[k,k]},
     {versionKey:'msgs-2-classic'},{skills:['msgs-990000-classic/sk-1/sk-2']},
     {skills:['msgs-990001-classic/sk-1']},{skills:[v+'/sk-1"\n#eval 1']}])
-    assert.throws(()=>profileRows(plus({...profile,...patch}),historicalPilotOrder));
+    assert.throws(()=>profileRows(plus({...profile,...patch})));
 });
 
 test('every catalog credential is bound to a current owner, skill, mode, revision and text fingerprint',async()=>{

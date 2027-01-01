@@ -77,7 +77,7 @@ inductive Edit where
   | fix (n : Int)
   deriving Repr, DecidableEq, FromJson, ToJson
 
-/-- An absent scope retains the original per-turn lifetime. The external
+/-- An absent scope denotes a turn-local mark. The external
     spelling is the literal string “match”, never a numerical tag. -/
 inductive MarkScope where
   | «match»
@@ -92,12 +92,11 @@ structure Rule where
   /-- A replacement has one value for the current event and no effect body. -/
   replace : Option Edit
   body : Program
-  /-- The optional JSON field is omitted entirely for every old rule. -/
+  /-- Only a match-long mark carries a scope field. -/
   markScope? : Option MarkScope := none
   deriving Repr, DecidableEq, ToJson
 
-/-- The derived Option decoder treats a missing key and an explicit null
-    identically. Only the former is a legacy rule. -/
+/-- The scope may be absent. An explicit null is invalid. -/
 instance : FromJson Rule where
   fromJson? j := do
     let scope : Option MarkScope ← match j.getObjVal? "markScope" with

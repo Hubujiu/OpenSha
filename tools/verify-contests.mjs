@@ -1,41 +1,29 @@
 // The independent Lean input contains locations and hidden metadata and
 // belongs under .nsh only. No idle game dumps are bundled with the client.
-import { writeFileSync, appendFileSync, readFileSync } from "node:fs";
+import { writeFileSync, appendFileSync } from "node:fs";
 import {negativeReplays} from "./negative-replays.mjs";
 import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
 import assert from "node:assert/strict";
-import { contest,contestById,modes } from "../standard/contest.ts";
+import { contest,modes } from "../standard/contest.ts";
 import { act,chooseBotAction,createGame,perspective,checkState,restore,encode } from "../engine/index.ts";
 import { contestFrame } from "../engine/contest/check.ts";
 
-function replay(scenario,seed,inputs) {
+function replay(scenario,seed) {
   let g=createGame(scenario,seed);
   const record={mode:scenario.contest,initial:contestFrame(g),steps:[]};
   const moves=[];
   checkState(g);
-  while(inputs ? g.revision<inputs.length : g.prompt && g.revision<20000) {
-    const a=inputs ? inputs[g.revision] : chooseBotAction(perspective(g,g.prompt.actor));
+  while(g.prompt && g.revision<20000) {
+    const a=chooseBotAction(perspective(g,g.prompt.actor));
     moves.push(a);
     g=act(g,a);
     checkState(g);
     record.steps.push({actor:a.actor,stamp:a.at,moves:g.transfers,next:contestFrame(g)});
   }
-  if(!inputs) assert.notEqual(g.result,null,scenario.id);
+  assert.notEqual(g.result,null,scenario.id);
   assert.deepEqual(restore(scenario,encode({state:g,moves})).state,g);
   return record;
-}
-
-export function inspectContest(runner,work,file,pack) {
-  const text=readFileSync(file,"utf8");
-  if(text.length>12000000) throw new Error("Save too large");
-  const id=JSON.parse(text).scenario;
-  const scenario=contestById(id,pack);
-  assert.ok(scenario,"Unknown contest");
-  const m=restore(scenario,text);
-  const path=resolve(work,"contest-save.trace.ndjson");
-  writeFileSync(path,JSON.stringify(replay(scenario,m.state.seed,m.moves))+"\n");
-  execFileSync(runner,[m.state.result===null?"contest-prefix":"contest",path],{stdio:"inherit"});
 }
 
 export function verifyContests(runner,work) {

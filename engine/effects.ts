@@ -74,7 +74,7 @@ import { delayed, judgeReward, judgeResult, replaceJudge, startJudge, swapJudge,
 import type { Effect, Game, Option } from "./model.ts";
 import { useTimings } from "./model.ts";
 import { ask, assist, followCounter, helped, requestHelp, resolveReply } from "./responses.ts";
-import { distance, has, attackRange } from "./rules.ts";
+import { distance, attackRange } from "./rules.ts";
 import { afterDamage, selectSkill, skill, stars } from "./skills.ts";
 import { applyCard, beginTarget, commit, perform, validateTarget } from "./use.ts";
 import { runFrame, recordTarget } from "./triggers.ts";

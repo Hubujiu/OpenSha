@@ -15,7 +15,7 @@ import type { Seat } from "../cards.ts";
 import type { ContestEffect } from "./types.ts";
 import { planFor } from "./types.ts";
 import {hostCards} from "../atomic/card-boundaries.ts";
-import {emit,pick,shuffle,def} from "../zones.ts";
+import {pick,shuffle,def} from "../zones.ts";
 import { zoneOptions } from "../use.ts";
 import { coordinate, gridDistance, reachable } from "./grid.ts";
 export { coordinate, gridDistance, reachable } from "./grid.ts";

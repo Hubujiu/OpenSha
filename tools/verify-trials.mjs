@@ -252,7 +252,7 @@ export function verifyTrials(runner,work) {
     reject(seals,v=>v.steps[pursuit].next.endurance.waiting++,"extra turn retained after use");
     reject(seals,v=>v.steps[awake].next.endurance.extra=true,"normal preparation as extra turn");
   }
-  const fate=record(["关羽·神","司马懿","郭嘉","张飞"],1);
+  const fate=record(["关羽·神","司马懿","郭嘉","张飞"],37);
   const injury=fate.steps.findIndex(e=>e.next.hits.length);
   const held=fate.steps.findIndex(e=>e.next.waitingHits.length);
   const paidHit=fate.steps.findIndex(e=>e.next.settledHits.length);
@@ -268,6 +268,8 @@ export function verifyTrials(runner,work) {
   const accuse=fate.steps.findIndex(e=>e.next.fate?.stage==="chosen");
   const execute=fate.steps.findIndex(e=>e.next.fate?.stage==="dead");
   assert.ok(accuse>=0 && execute>accuse && fate.steps[execute].next.fate.target===1,"Exercise nightmare verdict");
+  assert.equal(fate.steps[accuse].next.fate.target,1);
+  assert.equal(fate.steps[accuse].next.seats[3].nightmares,0);
   appendFileSync(path,JSON.stringify(fate)+"\n");
   reject(fate,v=>v.steps[0].next.seats[1].nightmares+=4,"unearned creditors");
   reject(fate,v=>v.steps[accuse].next.fate.owner=1,"wrong judge owner");

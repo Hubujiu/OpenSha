@@ -1,3 +1,4 @@
+import {wangJun} from "../tests/set-trials.ts";
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {newMatch,submit,perspective,encode,restore,legalActions} from "../engine/index.ts";
@@ -10,7 +11,7 @@ import {pilotSpeech} from "../ui/hero-voice.ts";
 // No recording is opened: actual route metadata and save exclusion are separate from audio acceptance.
 test("committed full identity game routes opening, death and final result without replay",()=>{
   let openings=0,deaths=0,results=0;
-  for(const [mode,seed] of [[pilotIdentity(),0],[pilotIdentity(7),4]]){
+  for(const [mode,seed] of [[pilotIdentity(5,wangJun.versionKey),0],[pilotIdentity(7,wangJun.versionKey),4]]){
   let m=newMatch(mode,seed);
   for(let i=0;i<500 && m.state.result===null;i++){
     const before=m.state.sequence,wasDraft=!!m.state.draft;

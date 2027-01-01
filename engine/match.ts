@@ -1,7 +1,5 @@
 import {wireCode,decodeTag} from "./skill-dsl/progress-book.ts";
-import { legacyCourtIdentity, saveIdentity, scenarioId } from "./ruleset/pack.ts";
-import { checkIdentityRoster } from "./hero-admission.ts";
-import { legacyStockIdentity, namedReplay } from "./legacy-stock-save.ts";
+import { saveIdentity } from "./ruleset/pack.ts";
 import type { Scenario } from "./cards.ts";
 import { transition, createGame } from "./game.ts";
 import type { Action, Game } from "./model.ts";
@@ -73,7 +71,7 @@ export function trySubmit(match: Match, action: Action): Submission {
 
 // A save records choices, not arbitrary snapshots or executable callbacks.
 // Replaying also reconstructs pending responses and the exact PRNG state.
-const VERSION = 3;
+export const SAVE_VERSION = 4;
 // Keep the original seat and stamp. Do not encode by index into a list of
 // legal moves, whose order could change with a presentation update.
 function row(a:Action) {
@@ -104,10 +102,6 @@ function unpack(v:unknown):Action {
     default: throw new Error("Invalid command kind");
   }
 }
-function canonicalAction(action:Action) {
-  return JSON.stringify(Object.fromEntries(Object.entries(action).filter(([,value])=>value!==undefined)
-    .sort(([left],[right])=>left<right?-1:left>right?1:0)));
-}
 const headers = new WeakMap<Scenario,{rules:string;id:string;json:string}>();
 function saveHeader(scenario:Scenario,rules:string) {
   const old=headers.get(scenario);
@@ -119,56 +113,44 @@ function saveHeader(scenario:Scenario,rules:string) {
 export function encode(match: Match): string {
   const { seed, scenario } = match.state;
   const rules=saveIdentity(scenario,match.state.rules),h=pages.get(match);
-  if(!h)return JSON.stringify({version:VERSION,seed,scenario:scenario.id,rules,moves:match.moves.map(row)});
+  if(!h)return JSON.stringify({version:SAVE_VERSION,seed,scenario:scenario.id,rules,moves:match.moves.map(row)});
   const entries=sequence(h).map(p=>p.json??=p.rows.map(a=>JSON.stringify(row(a))).join(","));
-  return '{"version":'+VERSION+',"seed":'+JSON.stringify(seed)+saveHeader(scenario,rules)+entries.join(",")+"]}";
+  return '{"version":'+SAVE_VERSION+',"seed":'+JSON.stringify(seed)+saveHeader(scenario,rules)+entries.join(",")+"]}";
 }
+
+// The caller chooses the permitted layouts. No rule program or scenario
+// object can come from storage. Reject an unsupported envelope before lookup.
+type RestoreTarget = Scenario | ((id:string) => Scenario | undefined);
 
 // Both restore APIs validate the same complete command stream. Chunk boundaries
 // expose no partial Match and occur only after a fully validated transition.
-export function* restoreChunks(scenario: Scenario, text: string): Generator<void,Match,void> {
+export function* restoreChunks(target: RestoreTarget, text: string): Generator<void,Match,void> {
+  if (typeof text !== "string") throw new Error("Unsupported save");
   if (text.length > 12_000_000) throw new Error("Save too large");
   const data = JSON.parse(text);
-  scenario=checkIdentityRoster(scenario);
-  const legacy = data?.version === 1 && !scenario.identity?.generals.some(h=>h.versionKey) && !scenario.contest && scenario.rulePack === undefined;
-  if ((!legacy && (data?.version !== 2 || scenario.contest) && data?.version !== VERSION) || !Number.isInteger(data.seed) ||
-      data.scenario !== scenario.id || !Array.isArray(data.moves) || data.moves.length > 50000) {
+  if (data?.version !== SAVE_VERSION || Object.keys(data).length !== 5 ||
+      typeof data.scenario !== "string" || typeof data.rules !== "string" ||
+      !Number.isInteger(data.seed) || data.seed < 0 || data.seed > 0xffffffff ||
+      !Array.isArray(data.moves) || data.moves.length > 50000) {
     throw new Error("Unsupported save");
   }
+  const scenario = typeof target === "function" ? target(data.scenario) : target;
+  if (!scenario || Object.getOwnPropertyDescriptor(scenario,"id")?.value !== data.scenario) throw new Error("Unsupported save");
   let state = createGame(scenario, data.seed);
-  const compact=data.version===VERSION;
-  const bind=compact ? saveIdentity : scenarioId;
-  let historicalIdentity=false;
-  if (!legacy && data.rules !== bind(scenario,state.rules)) {
-    const old=namedReplay(scenario,state.rules,data.version,data.rules);
-    if(old)state={...state,rules:old};
-    historicalIdentity=!!old||typeof data.rules==="string" && data.rules===legacyStockIdentity(scenario,state.rules,data.version);
-    if(!historicalIdentity){
-      if (!compact || typeof data.rules !== "string" || data.rules !== legacyCourtIdentity(scenario,state.rules))
-        throw new Error("Different rule pack");
-      // A corrected penalty cannot silently rewrite the hands in an old game.
-      state.contest!.checkingLegacyCourt=true;
-    }
-  }
+  if (data.rules !== saveIdentity(state.scenario,state.rules)) throw new Error("Different rule pack");
   let history:History={rows:[]};
-  let count=0;
   for (const input of data.moves) {
-    const action=compact ? unpack(input) : input;
-    if (action === null || typeof action !== "object") throw new Error("Invalid move");
-    const next=transition(state,action);
-    if(compact && JSON.stringify(row(next.action))!==JSON.stringify(input)) throw new Error("Noncanonical move");
-    if(historicalIdentity && !compact && canonicalAction(next.action)!==canonicalAction(action))
-      throw new Error("Noncanonical legacy move");
+    const next=transition(state,unpack(input));
+    if(JSON.stringify(row(next.action))!==JSON.stringify(input)) throw new Error("Noncanonical move");
     state=next.state;
     history=append(history,next.action);
-    if(++count%restoreBatchSize===0)yield;
+    if(state.revision%restoreBatchSize===0)yield;
   }
-  if (state.contest?.checkingLegacyCourt) delete state.contest.checkingLegacyCourt;
   return replay(state,history);
 }
 
-export function restore(scenario: Scenario, text: string): Match {
-  const chunks=restoreChunks(scenario,text);
+export function restore(target: RestoreTarget, text: string): Match {
+  const chunks=restoreChunks(target,text);
   let next=chunks.next();
   while(!next.done)next=chunks.next();
   return next.value;
@@ -176,8 +158,8 @@ export function restore(scenario: Scenario, text: string): Match {
 
 /** Let the UI and host watchdog run between complete batches of commands.
  * Parsing, canonical commands, rules and the final state match restore(). */
-export async function restoreAsync(scenario: Scenario, text: string): Promise<Match> {
-  const chunks=restoreChunks(scenario,text);
+export async function restoreAsync(target: RestoreTarget, text: string): Promise<Match> {
+  const chunks=restoreChunks(target,text);
   for(;;){
     const next=chunks.next();
     if(next.done)return next.value;

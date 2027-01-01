@@ -1,23 +1,7 @@
 import {open,expect,test} from "nsh/test";
-import {enableHeroPilot,pilotVersion} from "./content/hero-pilot.ts";
-import {cases,thirdAtAsync} from "./tests/h3-third.ts";
+import {thirdAtAsync} from "./tests/h3-third.ts";
 import {encode} from "./engine/match.ts";
-import {load,loadAsync,SAVE_KEY} from "./standard/archive-session.ts";
-
-for(const {versionKey:key,name} of cases){
-  if(enableHeroPilot && String(pilotVersion)===key)test(name+" 身份"+" · draft and load",async()=>{
-    const app=await open("./tests/Archive.tsx",{width:1280,height:720,clock:{time:1}});
-    await app.press("启动游戏");
-    await app.waitFor("id:new");
-    await app.press("id:new");
-    await app.waitFor("id:general-2");
-    expect(app.texts().includes(name)).toBe(true);
-    await app.press("id:general-2");
-    await app.waitFor("id:board");
-    await app.waitUntil(()=>!!app.storage()[SAVE_KEY]);
-    expect(load(app.storage()[SAVE_KEY]).state.players[0].general?.versionKey).toBe(key);
-  });
-}
+import {loadAsync,SAVE_KEY} from "./tests/fixture-session.ts";
 
 // Each row resumes an actual seeded match immediately before an explicit choice.
 for(const [id,seed,variant,rev,choice,skill,branch] of [
@@ -37,10 +21,9 @@ for(const [id,seed,variant,rev,choice,skill,branch] of [
   [263,139,1,148,1,273,"strike"],
 ] as const){
   const key="msgs-"+id+"-classic";
-  if(enableHeroPilot && String(pilotVersion)!==key)continue;
   test("[sk-"+skill+"] "+key+" 身份"+" · "+branch,async()=>{
     const m=await thirdAtAsync(key,seed,rev,variant);
-    const app=await open("./tests/Archive.tsx",{width:1280,height:720,clock:{time:1},storage:{[SAVE_KEY]:encode(m)}});
+    const app=await open("./tests/FixtureTable.tsx",{width:1280,height:720,clock:{time:1},storage:{[SAVE_KEY]:encode(m)}});
     await app.press("启动游戏");
     await app.waitFor("id:resume");
     await app.press("id:resume");

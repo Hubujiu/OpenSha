@@ -37,9 +37,9 @@ theorem installed_allocations : allocations.all (fun (id,n,_) =>
     byPoint.any (·.1 == id) && n > 0 && n ≤ 16) = true := by decide
 
 def records : List RecordPlan := [
-  ⟨300016,"msgs-3664-classic","msgs-3664-classic/sk-3667","actualDamage",true,true,["sampleOwned","moveCard","revealCard","announce","useEquipment"],0,0,true,false⟩,
-  ⟨300017,"msgs-12848-classic","msgs-12848-classic/sk-12854","discardLoss",false,false,["shield","announce"],0,1,true,true⟩,
-  ⟨300018,"msgs-2611-classic","msgs-2611-classic/sk-2649","closing",false,false,["schedule","matchHand","announce"],5,0,true,true⟩]
+  ⟨300016,"msgs-3664-classic","msgs-3664-classic/sk-3667","actualDamage",true,true,["sampleOwned","moveCard","revealCard","announce","useEquipment"],0,0,false⟩,
+  ⟨300017,"msgs-12848-classic","msgs-12848-classic/sk-12854","discardLoss",false,false,["shield","announce"],0,1,true⟩,
+  ⟨300018,"msgs-2611-classic","msgs-2611-classic/sk-2649","closing",false,false,["schedule","matchHand","announce"],5,0,true⟩]
 
 def subscription (e : String) := records.find? (·.evidence == e)
 

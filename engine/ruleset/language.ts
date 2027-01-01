@@ -39,7 +39,7 @@ export type Rule = {
   requireAll:readonly Guard[];
   replace:Edit | null;
   body:Program;
-  /** Omitted for turn-local marks, including all older packs. */
+  /** Omit for turn-local marks. */
   markScope?:"match";
 };
 export type Library = readonly Rule[];

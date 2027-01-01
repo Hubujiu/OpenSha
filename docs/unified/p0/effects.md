@@ -54,10 +54,10 @@
 | `eventChoice` | 程序 · 原生 | `installed` / `any` | 1 | 恢复当前事件程序中指定座位的应答 | 持有者确认、多选项或代答、顺序与续体 | choice.offer | [effects.ts#L226](../../../engine/effects.ts#L226) | 1 |
 | `eventCondition` | 程序 · 原生 | `installed` / `any` | 1 | 到达续体时复读手牌数，决定补足或继续执行分支 | 摸牌、条件与数值查询、顺序与续体 | guard.handBelow | [effects.ts#L223](../../../engine/effects.ts#L223) | 1 |
 | `eventGifts` | 程序 · 原生 | `installed` / `identity` | 1 | 每次从仍持有的手牌中选择并重验受领者 | 交给他人、重复执行、选择实体牌、选择角色 | choice.giveUpTo | [effects.ts#L225](../../../engine/effects.ts#L225) | 3 |
-| `eventStart` | 程序 · 原生 | `installed` / `any` | 1 | 按规则编号和存档版次恢复事件及剩余伤害点数 | 历史与凭据、顺序与续体、时机订阅 | flow.perPoint、flow.repeatJudgement | [effects.ts#L227](../../../engine/effects.ts#L227) | 5 |
+| `eventStart` | 程序 · 原生 | `installed` / `any` | 1 | 按规则编号和存档版次恢复事件及剩余伤害点数 | 历史与凭据、顺序与续体、时机订阅 | flow.repeatJudgement | [effects.ts#L227](../../../engine/effects.ts#L227) | 3 |
 | `eventTurnOver` | 程序 · 共用命令 | `command` / `identity` | 1 | 验证程序、当前结束阶段与持有者后翻面 | 翻面、回合与阶段推进 | status.turnOver | [effects.ts#L224](../../../engine/effects.ts#L224) | 3 |
 | `execution` | 实验台 · 原生 | `training` / `training` | 1 | 核实武魂判定结果，执行无来源死亡 | 阵亡与结局、历史与凭据 | — | [effects.ts#L103](../../../engine/effects.ts#L103) | 1 |
-| `extraTurn` | 流程 · 共用命令 | `command` / `any` | 1 | 将目标压入额外回合栈 | 额外回合 | turn.extra | [game.ts#L331](../../../engine/game.ts#L331) | 4 |
+| `extraTurn` | 流程 · 共用命令 | `command` / `any` | 1 | 将目标压入额外回合栈 | 额外回合 | turn.extra | [game.ts#L330](../../../engine/game.ts#L330) | 4 |
 | `field` | 程序 · 原生 | `installed` / `identity` | 10 | 附属牌的收集、选择、交换、移除和觉醒授技 | 持有者确认、摸牌、交换牌、授予或借用技能、回复体力、历史与凭据、多选项或代答、动作许可、专属牌堆、条件与数值查询、可回放随机、选择实体牌、顺序与续体、获取他人牌、选择角色 | — | [effects.ts#L205](../../../engine/effects.ts#L205) | 6 |
 | `finishCapture` | 程序 · 原生 | `installed` / `identity` | 1 | 保留用牌及实体响应凭据，等响应结算后再分配 | 历史与凭据、锁定与消费凭据、响应窗口 | — | [effects.ts#L215](../../../engine/effects.ts#L215) | 1 |
 | `flag` | 共用 · 共用命令 | `command` / `any` | 1 | 追加宿主回合标志，可含次数或角色信息 | 次数与期限 | limit.usageFlag、history.threshold、history.damageBonus | [effects.ts#L230](../../../engine/effects.ts#L230) | 98 |
@@ -96,14 +96,14 @@
 | `matching` | 实验台 · 原生 | `training` / `training` | 1 | 七星或鸿举的等量交换 | 交换牌、授予或借用技能、降低体力上限、专属牌堆、选择实体牌 | — | [effects.ts#L97](../../../engine/effects.ts#L97) | 4 |
 | `miss` | 共用 · 原生 | `host` / `any` | 1 | 闪避后检查追杀或强制命中 | 支付与复验、响应窗口、发起用牌 | — | [effects.ts#L237](../../../engine/effects.ts#L237) | 2 |
 | `mission` | 赛制 · 原生 | `contest` / `contest` | 1 | 烽火随机提供技能并允许受限重选 | 使命与任务状态、次数与期限、多选项或代答、可回放随机 | — | [effects.ts#L139](../../../engine/effects.ts#L139) | 2 |
-| `next` | 流程 · 原生 | `scheduler` / `any` | 1 | 关闭到期记录，先取额外回合，再轮转存活座位 | 额外回合、次数与期限、回合与阶段推进 | — | [game.ts#L315](../../../engine/game.ts#L315) | 1 |
+| `next` | 流程 · 原生 | `scheduler` / `any` | 1 | 关闭到期记录，先取额外回合，再轮转存活座位 | 额外回合、次数与期限、回合与阶段推进 | — | [game.ts#L314](../../../engine/game.ts#L314) | 1 |
 | `offer` | 程序 · 原生 | `installed` / `identity` | 2 | 付费后询问对方，依据所选牌及响应路径继续 | 持有者确认、多选项或代答、支付与复验、私看、响应窗口、公开亮牌、选择实体牌、顺序与续体、时机订阅 | — | [effects.ts#L219](../../../engine/effects.ts#L219) | 26 |
 | `payment` | 共用 · 原生 | `host` / `any` | 1 | 密选、复核整组费用，支付完成后恢复后续动作 | 弃置实体牌、交给他人、支付与复验、选择实体牌、顺序与续体 | cost.discard | [effects.ts#L136](../../../engine/effects.ts#L136) | 8 |
 | `perform` | 共用 · 原生 | `host` / `any` | 1 | 把生效时机与单目标效果排入结算栈 | 顺序与续体、时机订阅 | — | [effects.ts#L182](../../../engine/effects.ts#L182) | 2 |
-| `phase` | 流程 · 原生 | `scheduler` / `any` | 1 | 检查跳过与替代，进入阶段并派发时机 | 回合与阶段推进、跳过或替代阶段、时机订阅 | — | [game.ts#L308](../../../engine/game.ts#L308) | 7 |
-| `phaseBody` | 流程 · 原生 | `scheduler` / `any` | 1 | 执行六阶段主体，打开对应技能与操作窗口 | 回合与阶段推进、顺序与续体、时机订阅 | — | [game.ts#L312](../../../engine/game.ts#L312) | 3 |
+| `phase` | 流程 · 原生 | `scheduler` / `any` | 1 | 检查跳过与替代，进入阶段并派发时机 | 回合与阶段推进、跳过或替代阶段、时机订阅 | — | [game.ts#L307](../../../engine/game.ts#L307) | 7 |
+| `phaseBody` | 流程 · 原生 | `scheduler` / `any` | 1 | 执行六阶段主体，打开对应技能与操作窗口 | 回合与阶段推进、顺序与续体、时机订阅 | — | [game.ts#L311](../../../engine/game.ts#L311) | 3 |
 | `phaseCost` | 程序 · 原生 | `installed` / `identity` | 4 | 为有序选定的阶段付费并逐次攻击，或执行回合结算 | 历史与凭据、多选项或代答、支付与复验、回合与阶段推进、顺序与续体、跳过或替代阶段、选择角色、发起用牌 | — | [effects.ts#L134](../../../engine/effects.ts#L134) | 1 |
-| `phaseHooks` | 流程 · 原生 | `scheduler` / `any` | 1 | 按阶段监听次序逐项复核，恢复时不重放已处理的监听器 | 回合与阶段推进、顺序与续体、时机订阅 | — | [game.ts#L313](../../../engine/game.ts#L313) | 1 |
+| `phaseHooks` | 流程 · 原生 | `scheduler` / `any` | 1 | 按阶段监听次序逐项复核，恢复时不重放已处理的监听器 | 回合与阶段推进、顺序与续体、时机订阅 | — | [game.ts#L312](../../../engine/game.ts#L312) | 1 |
 | `programStep` | 程序 · 原生 | `installed` / `any` | 1 | 续接主动技能未完成的目标、支付、花色或效果 | 强制牌面修正、多选项或代答、顺序与续体 | — | [effects.ts#L231](../../../engine/effects.ts#L231) | 1 |
 | `progress` | 程序 · 原生 | `installed` / `identity` | 1 | 依据实际回复或离装记录复核收益与成长条件 | 摸牌、回复体力、历史与凭据、多选项或代答、选择角色 | — | [effects.ts#L153](../../../engine/effects.ts#L153) | 1 |
 | `provision` | 实验台 · 原生 | `training` / `training` | 4 | 飞军、橘标记和镇骨的分段任务 | 资源计数、弃置实体牌、摸牌、交给他人、历史与凭据、失去体力、次数与期限、多选项或代答、支付与复验、选择实体牌、顺序与续体、选择角色 | — | [effects.ts#L124](../../../engine/effects.ts#L124) | 11 |
@@ -119,7 +119,7 @@
 | `rescue` | 共用 · 宿主队列 | `host` / `any` | 1 | 按序求救，仍濒死且无人可答则阵亡 | 阵亡与结局、濒死与救援、响应窗口 | — | [effects.ts#L252](../../../engine/effects.ts#L252) | 4 |
 | `reserve` | 程序 · 原生 | `installed` / `identity` | 13 | 按封存、暂扣与归还记录处理截取、交付和解除 | 持有者确认、取消目标或效果、数值或集合比较、阵亡与结局、摸牌、强制牌面修正、获得实体牌、交给他人、历史与凭据、跨区移动、多选项或代答、支付与复验、私看、回合与阶段推进、专属牌堆、锁定与消费凭据、响应窗口、公开亮牌、选择实体牌 | — | [effects.ts#L206](../../../engine/effects.ts#L206) | 1 |
 | `resolveReply` | 共用 · 原生 | `host` / `any` | 1 | 支付响应后续结算，保留原请求和答复 | 响应窗口、顺序与续体 | — | [effects.ts#L142](../../../engine/effects.ts#L142) | 1 |
-| `resume` | 流程 · 原生 | `scheduler` / `any` | 1 | 恢复出牌或按上限继续强制弃牌 | 手牌上限与豁免、回合与阶段推进、顺序与续体 | — | [game.ts#L314](../../../engine/game.ts#L314) | 8 |
+| `resume` | 流程 · 原生 | `scheduler` / `any` | 1 | 恢复出牌或按上限继续强制弃牌 | 手牌上限与豁免、回合与阶段推进、顺序与续体 | — | [game.ts#L313](../../../engine/game.ts#L313) | 8 |
 | `seizure` | 实验台 · 原生 | `training` / `training` | 2 | 夺锐失装反应后借技，止啼恢复装备栏 | 持有者确认、授予或借用技能、次数与期限、失技与压制、装备栏状态 | — | [effects.ts#L88](../../../engine/effects.ts#L88) | 5 |
 | `selectSkill` | 共用 · 原生 | `host` / `any` | 1 | 主动技能路由，分步选择材料、目标或取消 | 多选项或代答、选择实体牌、选择角色 | — | [effects.ts#L221](../../../engine/effects.ts#L221) | 3 |
 | `sentence` | 实验台 · 原生 | `training` / `training` | 1 | 武魂锁定对象，安排判定并完成持有者阵亡 | 阵亡与结局、发起与结算判定、选择角色 | — | [effects.ts#L98](../../../engine/effects.ts#L98) | 1 |
@@ -129,12 +129,12 @@
 | `show` | 卡牌 · 宿主队列 | `host` / `any` | 1 | 火攻展示并询问同花色费用 | 造成伤害、支付与复验、公开亮牌 | — | [effects.ts#L266](../../../engine/effects.ts#L266) | 2 |
 | `silver` | 卡牌 · 原生 | `host` / `any` | 1 | 银月枪回合外使用或响应黑色手牌后可追加攻击 | 选择角色、发起用牌 | — | [effects.ts#L146](../../../engine/effects.ts#L146) | 2 |
 | `skill` | 共用 · 原生 | `host` / `any` | 1 | 按技能键派发准备及摸牌替代事件程序 | 多选项或代答、顺序与续体 | — | [effects.ts#L201](../../../engine/effects.ts#L201) | 4 |
-| `skip` | 流程 · 原生 | `scheduler` / `any` | 1 | 登记本回合跳过的阶段 | 跳过或替代阶段 | — | [game.ts#L309](../../../engine/game.ts#L309) | 6 |
+| `skip` | 流程 · 原生 | `scheduler` / `any` | 1 | 登记本回合跳过的阶段 | 跳过或替代阶段 | — | [game.ts#L308](../../../engine/game.ts#L308) | 6 |
 | `slots` | 实验台 · 原生 | `training` / `training` | 5 | 装备栏废除、封锁、置装与相关技能 | 持有者确认、弃置实体牌、摸牌、装卸装备、交给他人、授予或借用技能、降低体力上限、次数与期限、多选项或代答、动作许可、选择实体牌、失技与压制、装备栏状态、选择角色 | — | [effects.ts#L114](../../../engine/effects.ts#L114) | 8 |
 | `staged` | 程序 · 原生 | `installed` / `any` | 9 | 携带跨阶段的牌、对手、范围和额外目标凭据 | 密选与拼点、延后结算与恢复、有向距离、摸牌、装卸装备、历史与凭据、多选项或代答、支付与复验、转移或追加目标、公开亮牌、选择实体牌、装备栏状态、选择角色、发起用牌 | — | [effects.ts#L214](../../../engine/effects.ts#L214) | 2 |
 | `stance` | 实验台 · 原生 | `training` / `training` | 1 | 拒战记录转换状态和有向禁用 | 次数与期限、动作许可 | — | [effects.ts#L121](../../../engine/effects.ts#L121) | 1 |
 | `stars` | 共用 · 原生 | `host` / `any` | 1 | 私看牌堆，逐张指定顶底和重排顺序 | 私看、牌堆顶底操作、选择实体牌 | card.arrangeTop | [effects.ts#L222](../../../engine/effects.ts#L222) | 5 |
-| `start` | 流程 · 原生 | `scheduler` / `any` | 1 | 开始普通或额外回合，安排阶段与收尾 | 回合与阶段推进、顺序与续体、时机订阅 | — | [game.ts#L307](../../../engine/game.ts#L307) | 5 |
+| `start` | 流程 · 原生 | `scheduler` / `any` | 1 | 开始普通或额外回合，安排阶段与收尾 | 回合与阶段推进、顺序与续体、时机订阅 | — | [game.ts#L306](../../../engine/game.ts#L306) | 5 |
 | `stockSearch` | 程序 · 原生 | `installed` / `identity` | 1 | 在限定牌堆内抽样、选择和取牌，恢复被跳过的牌序 | 获得实体牌、可回放随机、牌堆顶底操作、按条件检索牌堆 | — | [effects.ts#L135](../../../engine/effects.ts#L135) | 1 |
 | `store` | 卡牌 · 共用命令 | `command` / `any` | 1 | 木牛流马储牌，转移宝物时一并移动载荷 | 装卸装备、跨区移动 | cost.store | [effects.ts#L233](../../../engine/effects.ts#L233) | 3 |
 | `strategy` | 实验台 · 原生 | `training` / `training` | 3 | 摧克按奇偶选择，绽火逐人卸甲后点火 | 持有者确认、资源计数、造成伤害、弃置实体牌、装卸装备、横置与连环、支付与复验、可回放随机、顺序与续体、选择角色 | — | [effects.ts#L94](../../../engine/effects.ts#L94) | 10 |
@@ -168,9 +168,9 @@
 | --- | --- | --- | --- | --- | --- |
 | `ability.转移` | name | 多选项或代答、改变伤害来源或承受者、造成伤害、失去体力 | 小乔·天香 | — | [reactions.ts#L83](../../../engine/abilities/reactions.ts#L83) |
 | `ability.拾取` | name | 获得实体牌 | 小乔·天香、孙策·制霸 | — | [awakening.ts#L151](../../../engine/abilities/awakening.ts#L151) |
-| `ability.强制弃牌` | name | 选择实体牌、弃置实体牌、顺序与续体 | 孙坚·英魂 / 孙策·英魂、蔡文姬·悲歌 | — | [reactions.ts#L156](../../../engine/abilities/reactions.ts#L156) |
-| `ability.狂骨` | name | 顺序与续体、多选项或代答、摸牌、回复体力 | 魏延·狂骨 | — | [reactions.ts#L156](../../../engine/abilities/reactions.ts#L156) |
-| `ability.节命` | name | 顺序与续体、选择角色、摸牌 | 荀彧·节命 | — | [reactions.ts#L156](../../../engine/abilities/reactions.ts#L156) |
+| `ability.强制弃牌` | name | 选择实体牌、弃置实体牌、顺序与续体 | 孙坚·英魂 / 孙策·英魂、蔡文姬·悲歌 | — | [reactions.ts#L152](../../../engine/abilities/reactions.ts#L152) |
+| `ability.狂骨` | name | 顺序与续体、多选项或代答、摸牌、回复体力 | 魏延·狂骨 | — | [reactions.ts#L152](../../../engine/abilities/reactions.ts#L152) |
+| `ability.节命` | name | 顺序与续体、选择角色、摸牌 | 荀彧·节命 | — | [reactions.ts#L152](../../../engine/abilities/reactions.ts#L152) |
 | `ability.负伤` | name | 资源计数、本回合标记 | 魏延·奇谋 | — | [actions.ts#L172](../../../engine/abilities/actions.ts#L172) |
 | `ability.比点` | name | 密选与拼点、公开亮牌、支付与复验 | 荀彧·驱虎、太史慈·天义、祝融·烈刃、孙策·制霸 | — | [actions.ts#L144](../../../engine/abilities/actions.ts#L144) |
 | `ability.消耗` | name | 次数与期限 | 贾诩·乱武、魏延·奇谋 | — | [jobs.ts#L31](../../../engine/abilities/jobs.ts#L31) |
@@ -318,9 +318,9 @@
 | `giftOffer.transfer` | stage | 交给他人 | 曹昂·慷忾 | 700001 | [transfers.ts#L106](../../../engine/atomic/transfers.ts#L106) |
 | `giftOffer.give` | stage | 交给他人、选择实体牌 | 曹昂·慷忾 | 700001 | [transfers.ts#L82](../../../engine/atomic/transfers.ts#L82) |
 | `giftOffer.accept` | stage | 持有者确认 | 曹昂·慷忾 | 700001 | [transfers.ts#L68](../../../engine/atomic/transfers.ts#L68) |
-| `handOrder.pay` | stage | 选择实体牌、弃置实体牌 | 郝昭·镇骨 | 300018 | [records.ts#L193](../../../engine/atomic/records.ts#L193) |
-| `handOrder.settle` | stage | 历史与凭据、摸牌、弃置实体牌 | 郝昭·镇骨 | 300018 | [records.ts#L207](../../../engine/atomic/records.ts#L207) |
-| `handOrder.close` | stage | 回合与阶段推进、延后结算与恢复 | 郝昭·镇骨 | 300018 | [records.ts#L180](../../../engine/atomic/records.ts#L180) |
+| `handOrder.pay` | stage | 选择实体牌、弃置实体牌 | 郝昭·镇骨 | 300018 | [records.ts#L191](../../../engine/atomic/records.ts#L191) |
+| `handOrder.settle` | stage | 历史与凭据、摸牌、弃置实体牌 | 郝昭·镇骨 | 300018 | [records.ts#L205](../../../engine/atomic/records.ts#L205) |
+| `handOrder.close` | stage | 回合与阶段推进、延后结算与恢复 | 郝昭·镇骨 | 300018 | [records.ts#L178](../../../engine/atomic/records.ts#L178) |
 | `hitReply.bill` | stage | 支付与复验、伤害量修正 | 曹休·倾袭 | 600003 | [intercepts.ts#L136](../../../engine/atomic/intercepts.ts#L136) |
 | `hitReply.collect` | stage | 选择实体牌、支付与复验 | 曹休·倾袭 | 600003 | [intercepts.ts#L139](../../../engine/atomic/intercepts.ts#L139) |
 | `hitReply.start` | stage | 时机订阅、发起与结算判定、支付与复验 | 马岱·潜袭、曹休·倾袭 | 600004、600003 | [intercepts.ts#L83](../../../engine/atomic/intercepts.ts#L83) |
@@ -341,10 +341,10 @@
 | `inspection.观看` | name | 私看、选择实体牌 | 吕蒙·神·攻心 | — | [inspection.ts#L62](../../../engine/abilities/inspection.ts#L62) |
 | `inspection.攻心` | name | 次数与期限、选择角色 | 吕蒙·神·攻心 | — | [actions.ts#L69](../../../engine/abilities/actions.ts#L69) |
 | `inspection.涉猎` | name | 公开亮牌 | 吕蒙·神·涉猎 | — | [actions.ts#L69](../../../engine/abilities/actions.ts#L69) |
-| `judgment.answer` | stage | 多选项或代答、摸牌 | 陈群·法恩 | 2300002 | [judgments.ts#L140](../../../engine/atomic/judgments.ts#L140) |
-| `judgment.target` | stage | 选择角色、发起与结算判定 | 陈群·定品 | 2300001 | [judgments.ts#L130](../../../engine/atomic/judgments.ts#L130) |
-| `judgment.price` | stage | 选择实体牌、支付与复验 | 陈群·定品 | 2300001 | [judgments.ts#L58](../../../engine/atomic/judgments.ts#L58) |
-| `judgment.status` | stage | 时机订阅、持有者确认 | 陈群·法恩 | 2300002 | [judgments.ts#L101](../../../engine/atomic/judgments.ts#L101) |
+| `judgment.answer` | stage | 多选项或代答、摸牌 | 陈群·法恩 | 2300002 | [judgments.ts#L139](../../../engine/atomic/judgments.ts#L139) |
+| `judgment.target` | stage | 选择角色、发起与结算判定 | 陈群·定品 | 2300001 | [judgments.ts#L129](../../../engine/atomic/judgments.ts#L129) |
+| `judgment.price` | stage | 选择实体牌、支付与复验 | 陈群·定品 | 2300001 | [judgments.ts#L57](../../../engine/atomic/judgments.ts#L57) |
+| `judgment.status` | stage | 时机订阅、持有者确认 | 陈群·法恩 | 2300002 | [judgments.ts#L100](../../../engine/atomic/judgments.ts#L100) |
 | `legacy.纳牌` | name | 获得实体牌 | 孙策·制霸 | — | [actions.ts#L110](../../../engine/abilities/actions.ts#L110) |
 | `legacy.制霸` | name | 持有者确认、密选与拼点 | 孙策·制霸 | — | [actions.ts#L76](../../../engine/abilities/actions.ts#L76) |
 | `legacy.激将` | name | 次数与期限、持有者确认、摸牌 | 刘备·激将 / 刘禅·激将 | — | [actions.ts#L76](../../../engine/abilities/actions.ts#L76) |
@@ -409,26 +409,26 @@
 | `reaction.cancel` | stage | 取消目标或效果 | 杨修·啖酪 | 1200004 | [reactions.ts#L146](../../../engine/atomic/reactions.ts#L146) |
 | `reaction.target` | stage | 选择角色 | 杨修·啖酪 | 1200004 | [reactions.ts#L146](../../../engine/atomic/reactions.ts#L146) |
 | `reaction.open` | stage | 时机订阅、历史与凭据 | 戏志才·先辅 | 1200002 | [reactions.ts#L46](../../../engine/atomic/reactions.ts#L46) |
-| `reserve.cut` | stage | 取消目标或效果、专属牌堆 | 程昱·设伏 | 1300001 | [reserves.ts#L79](../../../engine/atomic/reserves.ts#L79) |
-| `reserve.claim` | stage | 获得实体牌、专属牌堆 | 杜畿·应势 | 1300004 | [reserves.ts#L332](../../../engine/atomic/reserves.ts#L332) |
-| `reserve.retain` | stage | 锁定与消费凭据、历史与凭据 | 蒯越蒯良·审时 | 1300006 | [reserves.ts#L348](../../../engine/atomic/reserves.ts#L348) |
-| `reserve.return` | stage | 交给他人、历史与凭据 | 蒯越蒯良·审时 | 1300006 | [reserves.ts#L260](../../../engine/atomic/reserves.ts#L260) |
-| `reserve.send` | stage | 交给他人 | 蒯越蒯良·审时 | 1300006 | [reserves.ts#L260](../../../engine/atomic/reserves.ts#L260) |
-| `reserve.death` | stage | 阵亡与结局、跨区移动 | 蒯越蒯良·审时 | 1300006 | [reserves.ts#L268](../../../engine/atomic/reserves.ts#L268) |
-| `reserve.reply` | stage | 响应窗口 | 杜畿·安东 | 1300003 | [reserves.ts#L305](../../../engine/atomic/reserves.ts#L305) |
-| `reserve.collect` | stage | 获得实体牌 | 杜畿·应势 | 1300004 | [reserves.ts#L176](../../../engine/atomic/reserves.ts#L176) |
-| `reserve.consent` | stage | 持有者确认 | 杜畿·安东 | 1300003 | [reserves.ts#L176](../../../engine/atomic/reserves.ts#L176) |
-| `reserve.inspect` | stage | 私看 | 杜畿·安东 | 1300003 | [reserves.ts#L176](../../../engine/atomic/reserves.ts#L176) |
-| `reserve.seal` | stage | 选择实体牌、专属牌堆 | 程昱·设伏 | 1300001 | [reserves.ts#L113](../../../engine/atomic/reserves.ts#L113) |
-| `reserve.price` | stage | 选择实体牌、支付与复验 | 程昱·贲育 | 1300002 | [reserves.ts#L159](../../../engine/atomic/reserves.ts#L159) |
-| `reserve.fill` | stage | 摸牌 | 蒯越蒯良·审时 | 1300006 | [reserves.ts#L363](../../../engine/atomic/reserves.ts#L363) |
-| `reserve.offer` | stage | 持有者确认 | 蒯越蒯良·审时 | 1300006 | [reserves.ts#L244](../../../engine/atomic/reserves.ts#L244) |
-| `reserve.post` | stage | 专属牌堆 | 杜畿·应势 | 1300004 | [reserves.ts#L244](../../../engine/atomic/reserves.ts#L244) |
-| `reserve.rank` | stage | 数值或集合比较 | 蒯越蒯良·荐降 | 1300005 | [reserves.ts#L244](../../../engine/atomic/reserves.ts#L244) |
-| `reserve.show` | stage | 公开亮牌 | 蒯越蒯良·审时 | 1300006 | [reserves.ts#L244](../../../engine/atomic/reserves.ts#L244) |
-| `reserve.name` | stage | 多选项或代答、强制牌面修正 | 程昱·设伏 | 1300001 | [reserves.ts#L62](../../../engine/atomic/reserves.ts#L62) |
-| `reserve.close` | stage | 回合与阶段推进、历史与凭据 | 蒯越蒯良·审时 | 1300006 | [reserves.ts#L188](../../../engine/atomic/reserves.ts#L188) |
-| `reserve.plan` | stage | 多选项或代答、历史与凭据 | 杜畿·应势 | 1300004 | [reserves.ts#L188](../../../engine/atomic/reserves.ts#L188) |
+| `reserve.cut` | stage | 取消目标或效果、专属牌堆 | 程昱·设伏 | 1300001 | [reserves.ts#L78](../../../engine/atomic/reserves.ts#L78) |
+| `reserve.claim` | stage | 获得实体牌、专属牌堆 | 杜畿·应势 | 1300004 | [reserves.ts#L331](../../../engine/atomic/reserves.ts#L331) |
+| `reserve.retain` | stage | 锁定与消费凭据、历史与凭据 | 蒯越蒯良·审时 | 1300006 | [reserves.ts#L347](../../../engine/atomic/reserves.ts#L347) |
+| `reserve.return` | stage | 交给他人、历史与凭据 | 蒯越蒯良·审时 | 1300006 | [reserves.ts#L259](../../../engine/atomic/reserves.ts#L259) |
+| `reserve.send` | stage | 交给他人 | 蒯越蒯良·审时 | 1300006 | [reserves.ts#L259](../../../engine/atomic/reserves.ts#L259) |
+| `reserve.death` | stage | 阵亡与结局、跨区移动 | 蒯越蒯良·审时 | 1300006 | [reserves.ts#L267](../../../engine/atomic/reserves.ts#L267) |
+| `reserve.reply` | stage | 响应窗口 | 杜畿·安东 | 1300003 | [reserves.ts#L304](../../../engine/atomic/reserves.ts#L304) |
+| `reserve.collect` | stage | 获得实体牌 | 杜畿·应势 | 1300004 | [reserves.ts#L175](../../../engine/atomic/reserves.ts#L175) |
+| `reserve.consent` | stage | 持有者确认 | 杜畿·安东 | 1300003 | [reserves.ts#L175](../../../engine/atomic/reserves.ts#L175) |
+| `reserve.inspect` | stage | 私看 | 杜畿·安东 | 1300003 | [reserves.ts#L175](../../../engine/atomic/reserves.ts#L175) |
+| `reserve.seal` | stage | 选择实体牌、专属牌堆 | 程昱·设伏 | 1300001 | [reserves.ts#L112](../../../engine/atomic/reserves.ts#L112) |
+| `reserve.price` | stage | 选择实体牌、支付与复验 | 程昱·贲育 | 1300002 | [reserves.ts#L158](../../../engine/atomic/reserves.ts#L158) |
+| `reserve.fill` | stage | 摸牌 | 蒯越蒯良·审时 | 1300006 | [reserves.ts#L362](../../../engine/atomic/reserves.ts#L362) |
+| `reserve.offer` | stage | 持有者确认 | 蒯越蒯良·审时 | 1300006 | [reserves.ts#L243](../../../engine/atomic/reserves.ts#L243) |
+| `reserve.post` | stage | 专属牌堆 | 杜畿·应势 | 1300004 | [reserves.ts#L243](../../../engine/atomic/reserves.ts#L243) |
+| `reserve.rank` | stage | 数值或集合比较 | 蒯越蒯良·荐降 | 1300005 | [reserves.ts#L243](../../../engine/atomic/reserves.ts#L243) |
+| `reserve.show` | stage | 公开亮牌 | 蒯越蒯良·审时 | 1300006 | [reserves.ts#L243](../../../engine/atomic/reserves.ts#L243) |
+| `reserve.name` | stage | 多选项或代答、强制牌面修正 | 程昱·设伏 | 1300001 | [reserves.ts#L61](../../../engine/atomic/reserves.ts#L61) |
+| `reserve.close` | stage | 回合与阶段推进、历史与凭据 | 蒯越蒯良·审时 | 1300006 | [reserves.ts#L187](../../../engine/atomic/reserves.ts#L187) |
+| `reserve.plan` | stage | 多选项或代答、历史与凭据 | 杜畿·应势 | 1300004 | [reserves.ts#L187](../../../engine/atomic/reserves.ts#L187) |
 | `seizure.grant` | required | 授予或借用技能、失技与压制 | 张辽·神·夺锐 | — | [seizure.ts#L111](../../../engine/abilities/seizure.ts#L111) |
 | `seizure.window` | required | 装备栏状态、持有者确认 | 张辽·神·夺锐、张辽·神·止啼 | — | [seizure.ts#L56](../../../engine/abilities/seizure.ts#L56) |
 | `sequence.commit` | stage | 发起用牌、历史与凭据 | SP蔡文姬·默识 | 1800002 | [sequences.ts#L132](../../../engine/atomic/sequences.ts#L132) |
@@ -490,9 +490,9 @@
 | `trait.狂斧` | name | 摸牌、失去体力 | 潘凤·狂斧 | — | [traits.ts#L31](../../../engine/traits.ts#L31) |
 | `trait.耀武` | name | 多选项或代答、摸牌、回复体力 | 华雄·耀武 | — | [traits.ts#L31](../../../engine/traits.ts#L31) |
 | `trait.骁果` | name | 选择实体牌、弃置实体牌、顺序与续体 | 乐进·骁果 | — | [traits.ts#L31](../../../engine/traits.ts#L31) |
-| `trait.恂恂` | name | 私看、牌堆顶底操作 | 李典·恂恂 | — | [game.ts#L510](../../../engine/game.ts#L510) |
-| `trait.机捷` | name | 私看、选择角色、获得实体牌 | 伊籍·机捷 | — | [game.ts#L510](../../../engine/game.ts#L510) |
-| `trait.神智` | name | 支付与复验、回复体力 | 甘夫人·神智 | — | [game.ts#L510](../../../engine/game.ts#L510) |
+| `trait.恂恂` | name | 私看、牌堆顶底操作 | 李典·恂恂 | — | [game.ts#L509](../../../engine/game.ts#L509) |
+| `trait.机捷` | name | 私看、选择角色、获得实体牌 | 伊籍·机捷 | — | [game.ts#L509](../../../engine/game.ts#L509) |
+| `trait.神智` | name | 支付与复验、回复体力 | 甘夫人·神智 | — | [game.ts#L509](../../../engine/game.ts#L509) |
 | `tribute.target` | required | 获取他人牌、可回放随机 | 曹操·神·归心 | — | [tribute.ts#L34](../../../engine/abilities/tribute.ts#L34) |
 | `tribute.left` | required | 顺序与续体、翻面 | 曹操·神·归心 | — | [reactions.ts#L53](../../../engine/abilities/reactions.ts#L53) |
 | `writ.托付` | name | 专属牌堆、交换牌 | 卢植·明任 | — | [writ.ts#L46](../../../engine/abilities/writ.ts#L46) |

@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { delimiter, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { SAVE_VERSION } from "../engine/match.ts";
 import { productCards } from "../standard/product-table.ts";
 import { productHeroCounts, productHeroes } from "../standard/product-heroes.ts";
 import { checkRoster, referenceRevision } from "./roster/index.mjs";
@@ -33,7 +34,7 @@ const sourceUrl = "https://github.com/Hubujiu/OpenSha/tree/" + commit;
 const roster = checkRoster();
 assert.deepEqual(roster.filter(r => r.active).map(r => r.key), productHeroes.map(h => h.versionKey));
 const base = {
-  schema: 2, product: "five-player-local", release: false,
+  schema: 2, product: "five-player-local", release: false, saveVersion: SAVE_VERSION,
   players: 5, humanPlayers: 1, localBots: 4,
   roles: { lord: 1, loyalist: 1, rebel: 2, renegade: 1 },
   heroVersions: productHeroCounts,
@@ -78,7 +79,8 @@ for (const target of new Set(targets)) {
     "启动游戏 → 开始选将，或从大厅选择已整合的武将版本。你控制自己的座位，其余四席由本机 AI 操作。",
     "选手牌、选目标后确认。菜单可托管、接管、查看记录、保存并返回。结束后自动清档。",
     "玩家和四名 AI 共用 " + productHeroCounts.total + " 个武将版本，可按势力筛选。牌堆共 " + productCards.length + " 张。",
-    "图鉴显示当前可用武将和实体牌。旧版本存档保留在原位置，只能在对应旧版中继续。",
+    "图鉴显示当前可用武将和实体牌。",
+    "本版本只读写 v" + SAVE_VERSION + " 存档。升级后请重新开局，旧档保留在原位置。",
     "当前提供本地五人身份局。联网对战和其他模式尚未开放。",
     "这是开发试玩包。内置版本号沿用原项目配置。", "",
     "完整源码见同次 Actions 的 opensha-five-player-source 中 OpenSha-source.zip。",

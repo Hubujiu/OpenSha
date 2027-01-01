@@ -3,7 +3,7 @@ import {test,expect} from "nsh/test";
 import {submit,trySubmit,restore,encode,perspective} from "../engine/index.ts";
 import {brothersAt,brothersDecision,brothers,brothersMode} from "./yizan-pilot.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
-import {loadAsync} from "../standard/archive-session.ts";
+import {loadAsync} from "./fixture-session.ts";
 
 test("[sk-2469] 翊赞 · public skill without exposing private choices or charging invalid commands",()=>{
   const m=brothersAt(1,5),a=brothersDecision(m.state),saved=encode(m);

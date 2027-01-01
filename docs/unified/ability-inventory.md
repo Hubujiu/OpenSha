@@ -18,7 +18,7 @@ node --test tools/ability-inventory/index.test.mjs
 
 | 项目 | 数量 |
 | --- | ---: |
-| 运行时/内容源文件 | 331 |
+| 运行时/内容源文件 | 324 |
 | Effect kind | 149 |
 | Effect 结构形态（按 kind 分组后） | 312 |
 | 统一原子目录 | 298 |
@@ -351,7 +351,7 @@ node --test tools/ability-inventory/index.test.mjs
 | judgement.resolve | judge | judgeStart | A declared suit branch runs after the replacement round. First claims precede settlement. |
 | history.damageBonus | turnBonus | flag | Only marked, declared face classes have a bonus. Clearing turn flags removes the bonus. |
 | card.distribute | distribute | distribute | Deal a bounded number to processing and grant one physical card per response. |
-| flow.perPoint | nextPoint | eventStart | Every additional iteration consumes exactly one remaining damage point. |
+| flow.perPoint | nextPoint | 由解释器控制或纯查询实现 | Every additional iteration consumes exactly one remaining damage point. |
 | flow.repeatJudgement | again | eventStart | A permitted continuation requires a judgement branch that claimed a material. Availability of the next judgement is a host obligation. |
 | response.strike | resolveStrike | hit | Resume a bound attack either directly at hit or at the ordinary response window. |
 | target.redirect | resumeUse | target | Resume one incoming use with the original or selected target. A new target requires a paid, reachable card-seat pair. |
@@ -370,7 +370,7 @@ node --test tools/ability-inventory/index.test.mjs
 | 张辽 (msgs-1931-classic) | 突袭 | dsl | 4 / 0 / 0 |
 | 许褚 (msgs-679-classic) | 裸衣 | dsl | 4 / 0 / 0 |
 | 郭嘉 (msgs-2047-classic) | 天妒 | dsl | 2 / 0 / 0 |
-| 郭嘉 (msgs-2047-classic) | 遗计 | dsl | 4 / 0 / 0 |
+| 郭嘉 (msgs-2047-classic) | 遗计 | dsl | 3 / 0 / 0 |
 | 甄姬 (msgs-2027-classic) | 倾国 | dsl | 0 / 0 / 0 |
 | 甄姬 (msgs-2027-classic) | 洛神 | dsl | 5 / 0 / 0 |
 | 刘备 (msgs-141-classic) | 仁德 | dsl | 3 / 0 / 0 |
@@ -407,10 +407,10 @@ node --test tools/ability-inventory/index.test.mjs
 | 糜竺 (msgs-2762-classic) | msgs-2762-classic/sk-2773 | dsl | 1 / 0 / 0 |
 | 马忠 (msgs-3986-classic) | msgs-3986-classic/sk-3987 | dsl | 3 / 0 / 0 |
 | 界郭嘉 (msgs-2048-classic) | msgs-2048-classic/sk-3570 | dsl | 3 / 0 / 0 |
-| 界郭嘉 (msgs-2048-classic) | msgs-2048-classic/sk-3572 | dsl | 6 / 0 / 0 |
+| 界郭嘉 (msgs-2048-classic) | msgs-2048-classic/sk-3572 | dsl | 5 / 0 / 0 |
 | 界典韦 (msgs-1065-classic) | msgs-1065-classic/sk-4656 | dsl | 5 / 0 / 0 |
 | 界荀彧 (msgs-2153-classic) | msgs-2153-classic/sk-4658 | dsl | 4 / 0 / 0 |
-| 界荀彧 (msgs-2153-classic) | msgs-2153-classic/sk-4660 | dsl | 5 / 0 / 0 |
+| 界荀彧 (msgs-2153-classic) | msgs-2153-classic/sk-4660 | dsl | 4 / 0 / 0 |
 | 蒯越蒯良 (msgs-3101-classic) | msgs-3101-classic/sk-3102 | dsl | 2 / 0 / 0 |
 | 蒯越蒯良 (msgs-3101-classic) | msgs-3101-classic/sk-3103 | dsl | 4 / 0 / 0 |
 | SP孙尚香 (msgs-3004-classic) | msgs-3004-classic/sk-3641 | dsl | 2 / 0 / 0 |
@@ -431,12 +431,12 @@ node --test tools/ability-inventory/index.test.mjs
 | 程昱 (msgs-3998-classic) | msgs-3998-classic/sk-4000 | dsl | 5 / 0 / 0 |
 | 戏志才 (msgs-3956-classic) | msgs-3956-classic/sk-3962 | dsl | 3 / 0 / 0 |
 | 戏志才 (msgs-3956-classic) | msgs-3956-classic/sk-3963 | dsl | 1 / 0 / 0 |
-| 戏志才 (msgs-3956-classic) | msgs-3956-classic/sk-3964 | dsl | 4 / 0 / 0 |
+| 戏志才 (msgs-3956-classic) | msgs-3956-classic/sk-3964 | dsl | 3 / 0 / 0 |
 | 杨修 (msgs-4084-classic) | msgs-4084-classic/sk-4085 | dsl | 2 / 0 / 0 |
 | 杨修 (msgs-4084-classic) | msgs-4084-classic/sk-4086 | dsl | 1 / 0 / 0 |
 | 杜畿 (msgs-3776-classic) | msgs-3776-classic/sk-3777 | dsl | 2 / 0 / 0 |
 | 杜畿 (msgs-3776-classic) | msgs-3776-classic/sk-3778 | dsl | 1 / 0 / 0 |
-| 钟会 (msgs-263-classic) | msgs-263-classic/sk-264 | dsl | 3 / 0 / 0 |
+| 钟会 (msgs-263-classic) | msgs-263-classic/sk-264 | dsl | 2 / 0 / 0 |
 | 钟会 (msgs-263-classic) | msgs-263-classic/sk-265 | dsl | 6 / 0 / 0 |
 | 谋马超 (msgs-3521-classic) | msgs-3521-classic/sk-3522 | dsl | 0 / 0 / 0 |
 | 谋马超 (msgs-3521-classic) | msgs-3521-classic/sk-3523 | dsl | 3 / 0 / 0 |
@@ -560,10 +560,10 @@ node --test tools/ability-inventory/index.test.mjs
 | eventChoice | engine/atomic/events.ts | 1 | 3 | engine/effects.ts#L226 |
 | eventCondition | engine/atomic/events.ts | 1 | 3 | engine/effects.ts#L223 |
 | eventGifts | engine/atomic/events.ts | 3 | 3 | engine/effects.ts#L225 |
-| eventStart | engine/atomic/events.ts | 5 | 2 | engine/effects.ts#L227 |
+| eventStart | engine/atomic/events.ts | 3 | 2 | engine/effects.ts#L227 |
 | eventTurnOver | engine/atomic/events.ts | 3 | 1 | engine/effects.ts#L224 |
 | execution | engine/abilities/sentence.ts | 1 | 1 | engine/effects.ts#L103 |
-| extraTurn | engine/model.ts | 4 | 2 | engine/game.ts#L331 |
+| extraTurn | engine/model.ts | 4 | 2 | engine/game.ts#L330 |
 | field | engine/atomic/fields.ts | 6 | 3 | engine/effects.ts#L205 |
 | finishCapture | engine/atomic/transfers.ts | 1 | 2 | engine/effects.ts#L215 |
 | flag | engine/model.ts | 98 | 1 | engine/effects.ts#L230 |
@@ -602,14 +602,14 @@ node --test tools/ability-inventory/index.test.mjs
 | matching | engine/abilities/deposits.ts | 4 | 2 | engine/effects.ts#L97 |
 | miss | engine/model.ts | 2 | 2 | engine/effects.ts#L237 |
 | mission | engine/contest/types.ts | 2 | 2 | engine/effects.ts#L140 |
-| next | engine/model.ts | 1 | 3 | engine/game.ts#L315 |
+| next | engine/model.ts | 1 | 3 | engine/game.ts#L314 |
 | offer | engine/atomic/offers.ts | 26 | 13 | engine/effects.ts#L219 |
 | payment | engine/abilities/payment.ts | 8 | 3 | engine/effects.ts#L136 |
 | perform | engine/model.ts | 2 | 1 | engine/effects.ts#L182 |
-| phase | engine/model.ts | 7 | 3 | engine/game.ts#L308 |
-| phaseBody | engine/model.ts | 3 | 4 | engine/game.ts#L312 |
+| phase | engine/model.ts | 7 | 3 | engine/game.ts#L307 |
+| phaseBody | engine/model.ts | 3 | 4 | engine/game.ts#L311 |
 | phaseCost | engine/atomic/phase-costs.ts | 1 | 3 | engine/effects.ts#L134 |
-| phaseHooks | engine/phase-hooks.ts | 1 | 2 | engine/game.ts#L313 |
+| phaseHooks | engine/phase-hooks.ts | 1 | 2 | engine/game.ts#L312 |
 | programStep | engine/atomic/actions.ts | 1 | 2 | engine/effects.ts#L231 |
 | progress | engine/atomic/progress.ts | 1 | 2 | engine/effects.ts#L153 |
 | provision | engine/abilities/provisions.ts | 11 | 2 | engine/effects.ts#L124 |
@@ -625,7 +625,7 @@ node --test tools/ability-inventory/index.test.mjs
 | rescue | engine/model.ts | 6 | 10 | engine/effects.ts#L252 |
 | reserve | engine/atomic/reserves.ts | 1 | 4 | engine/effects.ts#L206 |
 | resolveReply | engine/model.ts | 1 | 2 | engine/effects.ts#L142 |
-| resume | engine/model.ts | 8 | 2 | engine/game.ts#L314 |
+| resume | engine/model.ts | 8 | 2 | engine/game.ts#L313 |
 | seizure | engine/abilities/seizure.ts | 5 | 5 | engine/effects.ts#L88 |
 | selectSkill | engine/model.ts | 3 | 2 | engine/effects.ts#L221 |
 | sentence | engine/abilities/sentence.ts | 1 | 2 | engine/effects.ts#L98 |
@@ -635,12 +635,12 @@ node --test tools/ability-inventory/index.test.mjs
 | show | engine/model.ts | 2 | 2 | engine/effects.ts#L266 |
 | silver | engine/model.ts | 2 | 1 | engine/effects.ts#L146 |
 | skill | engine/model.ts | 4 | 1 | engine/effects.ts#L201 |
-| skip | engine/model.ts | 6 | 1 | engine/game.ts#L309 |
+| skip | engine/model.ts | 6 | 1 | engine/game.ts#L308 |
 | slots | engine/abilities/slots.ts | 8 | 1 | engine/effects.ts#L114 |
 | staged | engine/atomic/staged.ts | 2 | 3 | engine/effects.ts#L214 |
 | stance | engine/abilities/vows.ts | 1 | 1 | engine/effects.ts#L121 |
 | stars | engine/model.ts | 5 | 2 | engine/effects.ts#L222 |
-| start | engine/model.ts | 5 | 2 | engine/game.ts#L307 |
+| start | engine/model.ts | 5 | 2 | engine/game.ts#L306 |
 | stockSearch | engine/atomic/stocks.ts | 1 | 2 | engine/effects.ts#L135 |
 | store | engine/model.ts | 3 | 1 | engine/effects.ts#L233 |
 | strategy | engine/abilities/strategy.ts | 10 | 3 | engine/effects.ts#L94 |

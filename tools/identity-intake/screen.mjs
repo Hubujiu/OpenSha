@@ -52,7 +52,7 @@ function inspect(plan,record,installed,reserved){
   let check;
   try{
     check=inspectCandidate(plan,record);
-    if(!installed)profileRows([{versionKey:check.versionKey,general:check.profile}],[]);
+    if(!installed)profileRows([{versionKey:check.versionKey,general:check.profile}]);
   }catch(error){
     if(error instanceof UnsupportedReceipt)
       return {...evidence,accepted:false,reason:'unsupported-receipt',key:error.key};

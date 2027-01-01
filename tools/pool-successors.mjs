@@ -93,7 +93,7 @@ export function checkSiblingStream(id,rows,reject){
   change(5,r=>r.siblings.push(r.siblings[0]),"incomplete menu");
   change(5,r=>r.actions[2]=r.actions[1],"invalid menu shape");
   change(5,r=>r.siblings.reverse(),"wrong sibling command 1");
-  change(5,r=>r.siblings[0].next.evidenceVersion=1,"expected v2 menu evidence");
+  change(5,r=>r.siblings[0].next.evidenceVersion=1,"unknown or mixed replay evidence version");
   change(5,r=>delete r.siblings[0].next.pilot.paymentTracks,"missing replay evidence paymentTracks");
   change(5,r=>r.siblings[0].next.revision++,"sibling 1: menu kernel rejected transition");
   change(5,r=>r.siblings[0].next.journal.pop(),"sibling 1: menu kernel rejected transition");

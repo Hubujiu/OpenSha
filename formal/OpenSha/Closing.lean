@@ -4,42 +4,30 @@ import OpenSha.GiftPhase
 namespace OpenSha.Closing
 open Expr
 
-/-- A query may offer a skip even when entering discard would have
-    no compulsory payments. Edition zero keeps the original debt gate.
-    1 advances, 2 requests a choice and 3 opens compulsory discard. -/
-def closePlay := Expr.ite (Expr.eq (arg 2) 1)
-  (Expr.ite (Expr.eq (arg 3) 1) 2 (Expr.ite (Expr.eq Rules.overflow 0) 1 2))
-  (Expr.ite (Expr.eq Rules.overflow 0) 1 3)
+/-- 1 advances, 2 requests a choice, and 3 opens compulsory discard.
+    An eligible skip is offered even when no cards are owed. -/
+def closePlay := Expr.ite (Expr.eq (arg 2) 1) 2 (Expr.ite (Expr.eq Rules.overflow 0) 1 3)
 
-theorem close_formula (hand hp skip edition : Int) :
-    closePlay.eval [hand,hp,skip,edition] =
-      if skip = 1 ∧ (edition = 1 ∨ 0 < max 0 (hand - max 0 hp)) then 2
-      else if max 0 (hand - max 0 hp) = 0 then 1 else 3 := by
-  change (if (if skip = 1 then (1:Int) else 0) = 1 then
-    if (if edition = 1 then (1:Int) else 0) = 1 then (2:Int)
-    else if (if max 0 (hand - max 0 hp) = 0 then (1:Int) else 0) = 1 then 1 else 2
+theorem close_formula (hand hp skip : Int) :
+    closePlay.eval [hand,hp,skip] =
+      if skip = 1 then 2 else if max 0 (hand - max 0 hp) = 0 then 1 else 3 := by
+  change (if (if skip = 1 then (1:Int) else 0) = 1 then (2:Int)
     else if (if max 0 (hand - max 0 hp) = 0 then (1:Int) else 0) = 1 then 1 else 3) = _
   repeat' first | split | omega
 
-def route (s : Frame) := closePlay.eval [s.activeHand.length,s.allowance,bit s.canSkip,s.ruleEdition]
-def mayOffer (s : Frame) := s.canSkip && (s.ruleEdition == 1 || s.owed > 0)
+def route (s : Frame) := closePlay.eval [s.activeHand.length,s.allowance,bit s.canSkip]
 
 theorem route_formula (s : Frame) : route s =
-    if mayOffer s then 2 else if s.owed = 0 then 1 else 3 := by
+    if s.canSkip then 2 else if s.owed = 0 then 1 else 3 := by
   rw [route,close_formula]
-  simp only [mayOffer,Frame.owed,Rules.discard_formula,Bool.and_eq_true,Bool.or_eq_true,
-    beq_iff_eq,decide_eq_true_eq]
-  by_cases can : s.canSkip <;> by_cases ed : s.ruleEdition = 1 <;>
-    simp [bit,can,ed] <;> split <;> omega
+  simp only [Frame.owed,Rules.discard_formula]
+  by_cases can : s.canSkip <;> simp [bit,can] <;> split <;> omega
 
-theorem offer_without_debt {s : Frame} (edition : s.ruleEdition = 1) (can : s.canSkip) :
-    route s = 2 := by simp [route_formula,mayOffer,can,edition]
+theorem offer_without_debt {s : Frame} (can : s.canSkip) :
+    route s = 2 := by simp [route_formula,can]
 
-theorem archived_route {s : Frame} (edition : s.ruleEdition = 0) :
-    route s = if s.owed = 0 then 1 else if s.canSkip then 2 else 3 := by
-  by_cases empty : s.owed = 0
-  · simp [route_formula,mayOffer,edition,empty]
-  · simp [route_formula,mayOffer,edition,empty,Nat.pos_of_ne_zero empty]
+theorem compulsory_discard {s : Frame} (blocked : s.canSkip = false) (due : 0 < s.owed) :
+    route s = 3 := by simp [route_formula,blocked,Nat.ne_of_gt due]
 
 def receipt (s : Frame) (c : Command) :=
   if s.asking then s.phaseWindow.request ++ [s.actor,c.choice] else []
@@ -154,7 +142,7 @@ def Answered (s t : Frame) (c : Command) := respond s t c = true ∧
 
 /-- The intervening choices may never be an arbitrary skill menu.
 A single discard removes the selected card, keeping the order of the rest. -/
-def LegacyRequired (s t : Frame) (c : Command) : Prop :=
+def DiscardRequired (s t : Frame) (c : Command) : Prop :=
   if c.kind = 4 then
     if ready s then Offered s t else if route s = 1 then Past s.turn t
     else if route s = 2 then Ask s t else Force s t s.owed s.activeHand
@@ -244,19 +232,19 @@ def Required (s t : Frame) (c : Command) : Prop :=
   phaseStep s t c = true ∧
   if refundStage s then refundAnswer s t c
   else if refundStage t then refundOpen s t c
-  else LegacyRequired s t c ∧ refundStable s t c ∧ ¬ (s.prompt = 4 ∧ s.count = 1 ∧ s.refund.initial = 1 ∧ s.refund.eligible = true)
+  else DiscardRequired s t c ∧ refundStable s t c ∧ ¬ (s.prompt = 4 ∧ s.count = 1 ∧ s.refund.initial = 1 ∧ s.refund.eligible = true)
 
 /-- A converted attack has the same effective face as a printed one.
     Recorded replies by the owner also count during the play phase. -/
 def Remembers (s t : Frame) (c : Command) :=
   s.turn = t.turn →
     ("usedAttack" ∈ s.flags ∨ ((c.kind = 2 ∨
-      (s.ruleEdition = 1 ∧ s.phase = 3 ∧ c.kind = 6 ∧ c.actor = s.owner)) ∧
+      (s.phase = 3 ∧ c.kind = 6 ∧ c.actor = s.owner)) ∧
         Targeting.tag (Intent.effective c) = 1)) →
       "usedAttack" ∈ t.flags
 
-instance (s t : Frame) (c : Command) : Decidable (LegacyRequired s t c) := by
-  unfold LegacyRequired Offered Answered Past Ask Force; infer_instance
+instance (s t : Frame) (c : Command) : Decidable (DiscardRequired s t c) := by
+  unfold DiscardRequired Offered Answered Past Ask Force; infer_instance
 instance (s t : Frame) (c : Command) : Decidable (refundOpen s t c) := by unfold refundOpen; infer_instance
 instance (s t : Frame) (c : Command) : Decidable (refundAnswer s t c) := by unfold refundAnswer Past; infer_instance
 instance (s t : Frame) (c : Command) : Decidable (refundLedger s t c) := by unfold refundLedger; infer_instance

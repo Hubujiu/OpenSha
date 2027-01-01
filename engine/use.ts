@@ -195,7 +195,7 @@ export function scheduleExtended(g:Game,u:Use,added:{seat:number;victim?:number}
 }
 
 export function beginTarget(g: Game, use: Use) {
-  const { actor, card, target } = use;
+  const { actor, target } = use;
   const t = g.players[target!];
   if (!t || t.life === "dead") return;
   const { effect: e } = def(g, use);

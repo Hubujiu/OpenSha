@@ -111,7 +111,6 @@ def marks (a : Program) (s : Frame) : List String :=
     can have no physical material, so use their effective family. -/
 def playedFamily (s t : Frame) (c : Command) : Option String := do
   guard (c.actor == s.owner && !(c.kind == 6 && s.demand == 3))
-  guard (!(c.kind == 6 && s.demand == 4 && s.patient == c.actor && s.ruleEdition != 1))
   -- A paid intervention can commit a virtual play. The Sequence ledger
   -- independently authenticates the branch, selection, suits and transfers.
   if c.kind == 0 then
@@ -131,15 +130,9 @@ def playedFamily (s t : Frame) (c : Command) : Option String := do
 
 theorem rescue_family {s t : Frame} {c : Command} {id : Nat} {rest : List Nat}
     (reply : c.kind = 6) (rescue : s.demand = 4) (owner : c.actor = s.owner)
-    (current : s.ruleEdition = 1)
     (printed : c.name = "") (paid : c.costs = id :: rest) :
     playedFamily s t c = some (family id) := by
-  simp [playedFamily, Kernel.committedCosts, Kernel.directUse, reply, rescue, owner, current, printed, paid, guard]
-
-theorem archived_self_rescue {s t : Frame} {c : Command} (reply : c.kind = 6)
-    (rescue : s.demand = 4) (self : s.patient = c.actor) (archived : s.ruleEdition ≠ 1) :
-    playedFamily s t c = none := by
-  by_cases own : c.actor = s.owner <;> simp [playedFamily,reply,rescue,self,archived,own,guard]
+  simp [playedFamily, Kernel.committedCosts, Kernel.directUse, reply, rescue, owner, printed, paid, guard]
 
 theorem response_only {s t : Frame} {c : Command} (reply : c.kind = 6) (counter : s.demand = 3) :
     playedFamily s t c = none := by

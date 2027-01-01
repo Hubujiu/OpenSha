@@ -66,8 +66,12 @@ test("variants check their own fields, nested tags, nullable values and literal 
   assertEffectShape(done);
   reject({...done,offerDone:false});
   for(const count of [null,"1",NaN,Infinity,-Infinity,0.1,2**53])reject({...draw,count});
-  const spread={kind:"distribute",actor:1,title:"split",count:2,priority:-0.25,others:true};
+  const incomplete={kind:"distribute",actor:1,title:"split",count:2,priority:-0.25,others:true};
+  reject(incomplete);
+  const spread={...incomplete,allocation:{id:1,point:2}};
   assertEffectShape(spread);
+  reject({...spread,allocation:{id:1}});
+  reject({...spread,allocation:{id:1,point:"2"}});
   reject({...spread,priority:Infinity});
   const log=sourceId=>({kind:"logSkill",actor:1,name:"label",origin:{versionKey:"v",skillId:"s",sourceId,branchId:"b"}});
   assertEffectShape(log("sk-18"));

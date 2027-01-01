@@ -3,25 +3,28 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
-import {heroCatalog,heroLegacyId} from '../../content/hero-catalog.ts';
+import {heroCatalog,heroLayoutId} from '../../content/hero-catalog.ts';
 import {heroCompositions} from '../../content/hero-compositions.ts';
 import {importLabels} from '../../content/compiled/identity-imports.ts';
 import {poolKeys} from '../../content/installed-pool.ts';
-import {newMatch,submit} from '../../engine/match.ts';
+import {newMatch,submit,restore,encode as serialize} from '../../engine/match.ts';
 import {legalActions} from '../../engine/rules.ts';
 import {installedCatalog} from '../../engine/skill-dsl/catalog.ts';
 import {pilotGeneral,pilotKeys} from '../../standard/hero-pilot.ts';
-import {productionCatalog} from '../../content/identity-pool.ts';
+import {productionCatalog,poolKeys as releasedKeys} from '../../content/identity-pool.ts';
 import {productHeroes} from '../../standard/product-heroes.ts';
-import {heroIdentity,heroScenarioById,heroVersion,installedIdentity} from '../../standard/unified-identity.ts';
-import {load,serialize,archiveTable} from '../../standard/archive-session.ts';
+import {heroIdentity,heroScenarioById,heroVersion,installedIdentity,unifiedIdentity} from '../../standard/unified-identity.ts';
+import {fiveSeatTable} from '../../standard/five-seat-table.ts';
 import {instruction,message,skillCaption,skillTitle,skills} from '../../ui/labels.ts';
 
-function archive(keys){
+const testTable=fiveSeatTable(installedCatalog);
+
+function openings(keys){
   const stock=installedIdentity(keys);
-  const ids=new Set([stock.id,stock.id.replace('pool-3-','pool-2-'),'identity-1-8-2',
-    ...heroCatalog.flatMap(h=>h.identity.counts.map(n=>heroLegacyId(h,n))),
-    ...heroCompositions.map(h=>h.scenarioId)]);
+  const ids=new Set([stock.id,'identity-1-8-2',
+    ...heroCatalog.flatMap(h=>h.identity.counts.map(n=>heroLayoutId(h,n))),
+    ...heroCompositions.map(h=>h.scenarioId),
+    unifiedIdentity().id,unifiedIdentity([...releasedKeys].reverse()).id]);
   const hash=createHash('sha256');
   let moves=0;
   for(const id of ids){
@@ -37,7 +40,7 @@ function archive(keys){
       hash.update(serialize(match));
     }
     hash.update(JSON.stringify([match.state.players.map(p=>[p.role,p.general]),match.state.initialOrder]));
-    assert.equal(serialize(load(serialize(match))),serialize(match));
+    assert.equal(serialize(restore(scenario,serialize(match))),serialize(match));
   }
   return {scenarios:ids.size,moves,sha256:hash.digest('hex')};
 }
@@ -49,7 +52,7 @@ function inspect({baseline,additions,checks}){
   assert.deepEqual(released,productionCatalog.heroes.map(h=>h.versionKey));
   assert(additions.every(k=>!released.includes(k)), "Staged additions cannot enter the released pool");
   assert.deepEqual(installedCatalog.heroes.map(h=>h.versionKey),order);
-  assert.deepEqual(archiveTable.start(27).state.scenario.identity.generals.map(h=>h.versionKey),order);
+  assert.deepEqual(testTable.start(27).state.scenario.identity.generals.map(h=>h.versionKey),order);
   const newcomers=checks.filter(c=>!c.installed);
   assert.deepEqual(newcomers.map(c=>c.versionKey),additions);
   assert.deepEqual(importLabels.map(([k,title])=>[k,title]),newcomers.flatMap(c=>
@@ -70,20 +73,20 @@ function inspect({baseline,additions,checks}){
   }
   const selected=[];
   for(const key of additions){
-    const m=archiveTable.choose(key,2718);
+    const m=testTable.choose(key,2718);
     assert.equal(m.state.players.length,5);
     assert.equal(m.moves.length,5);
     assert.equal(heroVersion(m.state.players[0].general),key);
     assert.equal(m.state.draft,null);
     assert.equal(new Set(m.moves.map(a=>a.actor)).size,5);
-    assert.equal(serialize(load(serialize(m))),serialize(m));
+    assert.equal(serialize(restore(m.state.scenario,serialize(m))),serialize(m));
     assert(!pilotKeys.includes(key));
     assert.throws(()=>pilotGeneral(key));
     assert.throws(()=>heroIdentity(key));
     selected.push(key);
   }
-  return {versions:poolKeys.length,labels:slots.length,selected,archive:archive(baseline)};
+  return {versions:poolKeys.length,labels:slots.length,selected,openings:openings(baseline)};
 }
 
-const result=process.argv[2]==='--archive'?archive(poolKeys):inspect(JSON.parse(readFileSync('plan.json','utf8')));
+const result=process.argv[2]==='--openings'?openings(poolKeys):inspect(JSON.parse(readFileSync('plan.json','utf8')));
 console.log(JSON.stringify(result));

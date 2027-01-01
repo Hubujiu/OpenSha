@@ -1,11 +1,10 @@
 import { enqueueEffects } from "./stack.ts";
 import {suspend} from "./continuations.ts";
-import {ruleEdition} from "../../content/identity-pool.ts";
-import {eventAt} from "../skill-dsl/event-editions.ts";
 import {atom} from "./commands.ts";
 import {judgmentById} from "../skill-dsl/judgment-book.ts";
 import {reactionById} from "../skill-dsl/reaction-book.ts";
 import {interceptById} from "../skill-dsl/intercept-book.ts";
+import {eventAt} from "../skill-dsl/event-book.ts";
 import {eventPrograms} from "../skill-dsl/installed.ts";
 export {eventPrograms};
 import type {CompiledEvent,EventBody,EventInstruction,EventPoint,FaceClass,Selection,Subject} from "../skill-dsl/events.ts";
@@ -42,7 +41,7 @@ export type EventEffect=
   | ({kind:"eventGifts";given:number;offer?:{card:number;target:number}}&EventCursor)
   | {kind:"eventTurnOver";id:number;actor:number}
   | ({kind:"eventStart"}&EventContext)
-  | {kind:"distribute";actor:number;title:string;count:number;others:boolean;priority:number;ids?:number[];then?:EventContext;allocation?:{id:number;point:number}};
+  | {kind:"distribute";actor:number;title:string;count:number;others:boolean;priority:number;ids?:number[];allocation:{id:number;point:number}};
 
 type Offer=Extract<EventInstruction,readonly ["choose",...unknown[]]>;
 type Judgment=Extract<EventInstruction,readonly ["judge",...unknown[]]>;
@@ -152,17 +151,6 @@ function lower(g:Game,a:CompiledEvent,ctx:EventContext,body:EventBody,b:Binding=
       case "choose":
         result.push({...ctx,kind:"eventChoice",block:index,index:pc});break;
       case "turnBonus":result.push(atom.flag(a.key));break;
-      case "nextPoint":{
-        const amount=nextPoint(ctx.amount!);
-        if(amount===null)break;
-        const next={id:a.id,actor,source:ctx.source,amount,costs:ctx.costs};
-        // A distributor owns the rest of its batch until the last private
-        // reply. Do not put the next trigger below that pending decision.
-        const last=result.at(-1);
-        if(last?.kind==="distribute")last.then=next;
-        else result.push({kind:"eventStart",...next});
-        break;
-      }
       case "again":result.push({kind:"eventStart",id:a.id,actor});break;
       case "judge":{
         // ctx may be an eventChoice. Its tag belongs to the consumed
@@ -213,20 +201,20 @@ function lower(g:Game,a:CompiledEvent,ctx:EventContext,body:EventBody,b:Binding=
         break;
       case "distribute":
         result.push({kind:"distribute",title:a.title??a.key,actor,count:op[1],others:op[2]==="others",priority:op[3],
-          ...(op[4]==="freeOrder"?{allocation:{id:a.id,point:ctx.amount!}}:{})});break;
+          allocation:{id:a.id,point:ctx.amount!}});break;
     }
   }
   return result;
 }
 
-function operation<T extends "choose"|"judge">(e:EventCursor,kind:T,edition:0|1=1){
-  const a=eventAt(e.id,edition);
+function operation<T extends "choose"|"judge">(e:EventCursor,kind:T){
+  const a=eventAt(e.id);
   const op=a?.blocks[e.block]?.[e.index];
   if(!a || op?.[0]!==kind)throw Error("Unknown event continuation");
   return {a,op:op as T extends "choose"?Offer:Judgment};
 }
 export function eventChoice(g:Game,e:Extract<EventEffect,{kind:"eventChoice"}>){
-  const {a,op}=operation(e,"choose",ruleEdition(g.scenario));
+  const {a,op}=operation(e,"choose");
   const actor=subject(e,op[1]),p=g.players[actor];
   if(p.life==="dead")return;
   const options:Option[]=alternatives(g,a,e,actor,op[3]).map(({binding,...o})=>({
@@ -237,7 +225,7 @@ export function eventChoice(g:Game,e:Extract<EventEffect,{kind:"eventChoice"}>){
   options.push({label:label(g,a,e,op[4]),steps:fallback});
   const suffix=label(g,a,e,op[2]);
   pick(g,actor,(a.title??a.key)+(suffix?" · "+suffix:""),options);
-  if(a.repeat==="point"&&e.block===0&&e.index===0&&ruleEdition(g.scenario)===1&&g.prompt?.kind==="pick")
+  if(a.repeat==="point"&&e.block===0&&e.index===0&&g.prompt?.kind==="pick")
     g.prompt.pointOffer=[a.id,e.amount!];
 }
 
@@ -266,7 +254,7 @@ export function judgementName(judge:Judge){
 }
 
 export function startEvent(g:Game,ctx:EventContext){
-  const a=eventAt(ctx.id,ruleEdition(g.scenario));
+  const a=eventAt(ctx.id);
   if(!a || !g.players[ctx.actor])throw Error("Unknown event");
   if(a.record)throw Error("Missing physical evidence");
   if(!has(g.players[ctx.actor],a.key))throw Error("Unowned event");
@@ -376,18 +364,16 @@ export function distribute(g:Game,e:Extract<EventEffect,{kind:"distribute"}>){
   }
   if(!e.ids)ids.push(...reservePile(g,"top",e.count));
   if(!ids.length)return;
-  const order=e.allocation;
-  const options=(order?ids:ids.slice(0,1)).flatMap(card=>{
+  const options=ids.flatMap(card=>{
     const rest=ids.filter(i=>i!==card);
     return seats.map((target):Option=>{
       const steps:Effect[]=[atom.claim(target,card)];
       if(rest.length)steps.push({...e,ids:rest});
-      else if(e.then)steps.push({kind:"eventStart",...e.then});
       const name=publicName(g.players[target]);
-      return {label:order?face(g,card)+" → "+name:name,...(order?{card}:{}),
+      return {label:face(g,card)+" → "+name,card,
         target,priority:target===actor?e.priority:0,steps};
     });
   });
-  pick(g,actor,e.title+" · "+(order?"选择牌与获得者":face(g,ids[0])),options);
-  if(order&&g.prompt?.kind==="pick")g.prompt.pointOffer=[order.id,order.point,...ids];
+  pick(g,actor,e.title+" · 选择牌与获得者",options);
+  if(g.prompt?.kind==="pick")g.prompt.pointOffer=[e.allocation.id,e.allocation.point,...ids];
 }

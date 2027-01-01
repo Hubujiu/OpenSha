@@ -4,12 +4,10 @@ const limit = 12_000_000;
 const usage = `用法  node tools/replay-summary/index.mjs [--json] [--] 存档路径
       node tools/replay-summary/index.mjs --help
 
-在本机只读验算内置身份局存档（五人统一池、历史 4 至 8 人及 8 人双内）。
+在本机只读验算当前版本的五人身份局存档。
 输入为 UTF-8 JSON 普通文件，最多 12,000,000 字节。
 只输出配置、轮次、已提交步数和是否终局。--json 输出 JSON。
 请选择本地文件。仅分享摘要，勿上传原始存档。`;
-
-const fields = new Set(["version", "scenario", "seed", "moves", "rules"]);
 
 class InputError extends Error {}
 const tooLarge = "存档大小超过 12,000,000 字节。";
@@ -38,35 +36,25 @@ function readLocal(path) {
 export async function summarize(text) {
   if (Buffer.byteLength(text) > limit) throw new InputError(tooLarge);
   try {
-    // Inspect the envelope only. restore owns version, rules and move checks.
-    const data = JSON.parse(text);
-    if (typeof data?.scenario !== "string" || Object.keys(data).some(key => !fields.has(key)) ||
-        (data.version === 1 && data.rules != null)) throw new Error();
-
-    // Defer engine startup until we have a file. Always reconstruct a built-in
-    // layout, independent of the local UI's custom rule pack selection.
-    const { installedReplayLayout, identityLayoutIndex } = await import("../../standard/unified-identity.ts");
-    const { restore } = await import("../../engine/index.ts");
-    const layout = installedReplayLayout(data.scenario);
-    if (!layout) throw new Error();
-    const { state } = restore(layout, text);
+    // The CLI uses the same admission boundary and replay checks as the app.
+    const { load } = await import("../../ui/session.ts");
+    const { state } = load(text);
     // Do not serialize a player perspective. Even that contains a private hand.
     return {
-      players: layout.seats.length,
-      doubleSpy: identityLayoutIndex(layout) === 5,
+      players: state.scenario.seats.length,
       round: state.turn.round,
       steps: state.revision,
       finished: state.result !== null,
     };
   } catch {
     // JSON and engine errors may include private values from the input.
-    throw new InputError("无法验算，请核对存档是否完整、配置是否为标准身份局以及规则版本是否匹配。");
+    throw new InputError("无法验算，请核对存档是否完整、配置是否为五人身份局以及规则版本是否匹配。");
   }
 }
 
-function describe({ players, doubleSpy, round, steps, finished }) {
+function describe({ players, round, steps, finished }) {
   const progress = round === 0 ? "准备开局" : `第 ${round} 轮`;
-  return `${players} 人${doubleSpy ? "双内" : ""}身份局 · ${progress} · 已提交 ${steps} 步 · ${finished ? "已终局" : "未终局"}`;
+  return `${players} 人身份局 · ${progress} · 已提交 ${steps} 步 · ${finished ? "已终局" : "未终局"}`;
 }
 
 async function main(args) {

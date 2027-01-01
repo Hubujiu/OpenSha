@@ -2,15 +2,17 @@ import {createHash} from "node:crypto";
 import {readFileSync} from "node:fs";
 import assert from "node:assert/strict";
 import test from "node:test";
+import {poolKeys as releasedKeys} from "../content/identity-pool.ts";
+import {load} from "../ui/session.ts";
 import {identity} from "../standard/identity.ts";
 import {admittedIdentity,heroIdentity,heroPoolIdentity,heroScenarioById,heroVersion,
-  isHeroScenarioId,installedIdentity} from "../standard/unified-identity.ts";
-import {heroCatalog,heroLegacyId} from "../content/hero-catalog.ts";
+  isHeroScenarioId,installedIdentity,unifiedIdentity} from "../standard/unified-identity.ts";
+import {heroCatalog,heroLayoutId} from "../content/hero-catalog.ts";
 import {heroCompositions} from "../content/hero-compositions.ts";
-import {poolKeys,profileFor,poolDefinition,poolFromId,inIdentityPool,ruleIdentity,ruleEdition} from "../content/installed-pool.ts";
+import {poolKeys,profileFor,poolDefinition,poolFromId,inIdentityPool,ruleIdentity} from "../content/installed-pool.ts";
 import {admitCatalog,catalogSource} from "../engine/skill-dsl/catalog.ts";
 import {checkScenario} from "../engine/cards.ts";
-import {definePack,loadNamedPack,saveIdentity} from "../engine/ruleset/pack.ts";
+import {definePack} from "../engine/ruleset/pack.ts";
 import {encode,newMatch,restore,submit} from "../engine/match.ts";
 import {legalActions} from "../engine/rules.ts";
 
@@ -59,7 +61,7 @@ test("canonical keys select an ordered, dense pool and exactly the admitted subs
   assert.throws(()=>admittedIdentity(receipt,keys.with(0,stock[2].versionKey)));
 });
 
-test("profile resolution accepts legacy and qualified spellings only for the complete printed profile",()=>{
+test("profile resolution requires a complete base or version-qualified profile",()=>{
   for(const {versionKey,general} of heroCatalog){
     const h=profileFor(versionKey);
     assert.deepEqual(h,{...general,versionKey});
@@ -196,8 +198,7 @@ test("only the original five-seat pilot baseline carries pilot callback authorit
 test("all protected families bind their layout, card order, roster and role multiplicities",()=>{
   const current=installedIdentity(mixed);
   const families=[identity(5),identity(8,true),heroIdentity(pinned.versionKey),heroIdentity(fixed[0].versionKey),
-    ...heroCompositions.map(row=>heroPoolIdentity(row.key)),current,
-    heroScenarioById(current.id.replace("pool-3-","pool-2-"))];
+    ...heroCompositions.map(row=>heroPoolIdentity(row.key)),current];
   for(const s of families){
     checkScenario(structuredClone(s));
     for(const [label,edit] of Object.entries({
@@ -279,7 +280,7 @@ test("fixed decoders reject foreign rule packs while policy-approved local modif
   reject(crossed,"pack from a different pool");
   assert.equal(inIdentityPool(crossed,fixed[1].versionKey),false);
   const custom=modifier("@distance");
-  for(const s of [one,heroScenarioById(one.id.replace("pool-3-","pool-2-")),heroIdentity(pinned.versionKey),
+  for(const s of [one,heroIdentity(pinned.versionKey),
       heroIdentity(fixed[0].versionKey),...heroCompositions.map(row=>heroPoolIdentity(row.key))]){
     assert.deepEqual(heroScenarioById(s.id,s.rulePack),s);
     assert.throws(()=>heroScenarioById(s.id,custom),s.id);
@@ -298,11 +299,11 @@ test("fixed decoders reject foreign rule packs while policy-approved local modif
   assert.throws(()=>heroScenarioById(heroIdentity(restricted.versionKey).id,forbidden));
 });
 
-test("colliding stock version IDs have one equivalent layout, including historical eight-seat decoding",()=>{
+test("colliding stock version IDs have one equivalent layout, including the eight-seat double spy",()=>{
   const seen=new Map();
   let shared=0;
   for(const row of heroCatalog)for(const n of row.identity.counts){
-    const expected=heroIdentity(row.versionKey,undefined,n),id=heroLegacyId(row,n);
+    const expected=heroIdentity(row.versionKey,undefined,n),id=heroLayoutId(row,n);
     assert.equal(expected.id,id);
     if(seen.has(id)){
       assert.deepEqual(expected,seen.get(id),id);
@@ -320,60 +321,49 @@ test("colliding stock version IDs have one equivalent layout, including historic
   }
 });
 
-test("previous and current pool editions keep their exact draft commands through cold restore",()=>{
+test("a removed pool cannot be resolved, relabeled, or restored",()=>{
   const current=installedIdentity(mixed);
-  const previous=heroScenarioById(current.id.replace("pool-3-","pool-2-"));
-  assert.equal(ruleEdition(previous),0);
-  assert.equal(ruleEdition(current),1);
-  assert.deepEqual(previous.identity,current.identity);
-  const stock=identity(5),legacy=encode(newMatch({...stock,rulePack:undefined},49));
-  assert.equal(encode(restore(stock,legacy)),legacy);
-  for(const s of [previous,current,identity(8,true),heroPoolIdentity(heroCompositions[0].key)]){
-    const opening=newMatch(s,49);
-    const chosen=submit(opening,legalActions(opening.state)[0]);
-    const text=encode(chosen),restored=restore(heroScenarioById(s.id),text);
-    assert.equal(encode(restored),text);
-    assert.deepEqual(restored.state.prompt,chosen.state.prompt);
-    if(s===previous||s===current)assert.throws(()=>restore(s===previous?current:previous,text));
-  }
+  const retired=current.id.replace("pool-3-","pool-2-");
+  assert.equal(heroScenarioById(retired),undefined);
+  assert.equal(poolFromId(retired),undefined);
+  assert.equal(isHeroScenarioId(retired),false);
+  const saved=JSON.parse(encode(newMatch(current,49)));
+  assert.throws(()=>restore(heroScenarioById,JSON.stringify({...saved,scenario:retired})));
+  assert.throws(()=>newMatch({...current,id:retired},49));
+  assert.throws(()=>newMatch({...identity(5),rulePack:undefined},49));
 });
 
-test("every historical layout reproduces pre-unification save bytes at all draft steps",()=>{
-  const fixture=JSON.parse(readFileSync(new URL("./fixtures/unified/layouts-v3.json",import.meta.url),"utf8"));
+test("test and released layouts preserve draft decisions and the opening deal",()=>{
+  const fixture=JSON.parse(readFileSync(new URL("./fixtures/unified/openings.json",import.meta.url),"utf8"));
   const ids=new Set(fixture.rows.map(r=>r.id));
-  assert.equal(ids.size,87);
+  assert.equal(ids.size,88);
+  const released=new Set([unifiedIdentity().id,unifiedIdentity([...releasedKeys].reverse()).id]);
+  assert(ids.has(installedIdentity().id));
+  for(const id of released)assert(ids.has(id));
   assert.equal(fixture.rows.length,ids.size);
-  for(const h of heroCatalog)for(const n of h.identity.counts)assert(ids.has(heroLegacyId(h,n)));
+  for(const h of heroCatalog)for(const n of h.identity.counts)assert(ids.has(heroLayoutId(h,n)));
   assert(ids.has(identity(8,true).id));
   for(const group of heroCompositions)assert(ids.has(group.scenarioId));
   for(const {id,seed,sha256} of fixture.rows){
     const scenario=heroScenarioById(id);
     assert.equal(scenario.id,id);
-    let current=newMatch(scenario,seed);
-    const old=JSON.parse(encode(current));
-    old.rules=saveIdentity(scenario,loadNamedPack(scenario.rulePack));
-    let m=restore(scenario,JSON.stringify(old));
-    assert.notEqual(old.rules,JSON.parse(encode(current)).rules);
+    let m=newMatch(scenario,seed);
     const digest=createHash("sha256");
-    digest.update(encode(m)+"\n");
     while(m.state.draft){
       assert(m.state.revision<scenario.seats.length);
       const choices=legalActions(m.state);
-      assert.deepEqual(legalActions(current.state),choices);
-      const action=choices[m.state.revision%choices.length];
-      m=submit(m,action);
-      current=submit(current,action);
-      const modern=JSON.parse(encode(current));
-      assert.equal(JSON.stringify({...modern,rules:old.rules}),encode(m));
-      digest.update(encode(m)+"\n");
+      digest.update(JSON.stringify([m.state.rng,m.state.prompt,choices]));
+      const cold=restore(heroScenarioById,encode(m));
+      assert.deepEqual(cold.state,m.state);
+      m=submit(cold,choices[m.state.revision%choices.length]);
     }
     assert.equal(m.state.revision,scenario.seats.length);
-    assert.deepEqual({...current.state,rules:m.state.rules},m.state);
-    digest.update(JSON.stringify([m.state.first,m.state.players.map(p=>[p.role,p.general]),m.state.initialOrder]));
+    digest.update(JSON.stringify([m.moves,m.state.first,m.state.rng,m.state.players.map(p=>[p.role,p.general,p.hp,p.hand]),m.state.initialOrder]));
     assert.equal(digest.digest("hex"),sha256,"Opening drifted for "+id);
-    const saved=encode(m),cold=restore(heroScenarioById(id),saved);
+    const saved=encode(m),cold=restore(heroScenarioById,saved);
+    if(released.has(id))assert.deepEqual(load(saved).state,m.state);
+    else assert.throws(()=>load(saved),"Non-product layout: "+id);
     assert.equal(encode(cold),saved);
     assert.deepEqual(cold.state,m.state);
-    assert.deepEqual(restore(heroScenarioById(id),encode(current)).state,current.state);
   }
 });

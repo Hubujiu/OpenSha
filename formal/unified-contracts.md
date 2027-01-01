@@ -10,7 +10,7 @@ admitted as an authored operation.
 | Module | Contract |
 | --- | --- |
 | [EffectAuthority and EffectPort](../docs/unified/effect-contracts.md) | Exact scope, installation and signed address bounds for the stable projection of every registered kind. Authorization holds throughout a successful transaction, even for jobs cancelled before execution. |
-| [IdentityPool](../docs/unified/identity-layouts.md) `admitted_selection`, `promoted_opening`, `run_sound`, `wire_unique` | A valid draft selects five distinct authorized versions. Promoting a version preserves the roster as a permutation and preserves roles, opening deck and rule precedence. Accepted scene IDs determine the edition and complete ordered roster. |
+| [IdentityPool](../docs/unified/identity-layouts.md) `admitted_selection`, `promoted_opening`, `run_sound`, `wire_unique` | A valid draft selects five distinct authorized versions. Promoting a version preserves the roster as a permutation and preserves roles, opening deck and rule precedence. Accepted scene IDs determine the deck profile and complete ordered roster. |
 | [Training](../docs/unified/hero-core.md) `authority`, `original`, `unique_names`, `limited_owners` | Each licensed limited receipt requires the original printed ability and any captain authority. Both the bench labels and each initial limited owner are unique. |
 | `EffectStack.nested_lifo`, `no_mint`, `late_rollback` | Indexed insertion preserves suspended reactions. Delivered plus pending multiplicity is bounded by initial and issued work, for every predicate. A rejected suffix restores the initial candidate. |
 | `EffectSettlement.check_refines`, `check_rollback` | Up to ten seats. Late eligibility decisions for direct card actions yield a legal routing ledger or an unchanged snapshot with no receipts. Life updates are external inputs. |
@@ -148,10 +148,8 @@ that grant. The numeric `@cardUsable` query then narrows the allowance:
 
 The numeric query's `amount` is the ordinary finite allowance, never an
 infinity sentinel. Consumed equipment is removed before both queries collect
-its passive bindings. This changes the stock rule dictionary and the meaning
-of old custom rules that relied on a sentinel-valued query input. Save
-compatibility must therefore use the separately reviewed exact stock upgrade;
-unknown or custom old rule signatures cannot be treated as equivalent.
+its passive bindings. Save validation requires the current pack's exact
+identity. It never translates another rule dictionary.
 
 `tests/unlimited-quota.test.ts` checks the migrated source and its removal,
 hard prohibition, numerical caps, physical equipment costs and dynamic
@@ -258,12 +256,12 @@ including the weapon. The trial checker follows physical judgement cards
 through replacement and compares the final suit with the debit. A complete
 game cannot leave either selection pending.
 
-The interruption field in older traces records source, recipient and
+The interruption receipt records source, recipient and
 amount. It does not authenticate every guard of the triggering Slash or
 expose fire and armour bypass. The final hit check accepts only the normal
 value or an adjustment possible with the actual armour. The engine also
 checks the live use frame and trigger conditions. The mixed-game regression
-compares the old projection, offered options and encoded commands.
+compares the projected states, offered options and encoded commands.
 
 ## Payment and response clauses
 
@@ -359,9 +357,8 @@ use. `GiftAction.lean` checks printed activation, recipient limits,
 permission-filtered prices, the original inspected hand, and the complete
 ordered menu at each step. The transfer consumes exactly the chosen ids.
 The next decision records whether a refill was accepted, including a
-zero-card draw. The older producer recorded only the action index.
-`ReplayWire.lean` reconstructs its receipt from the preceding authenticated
-menu. A versioned trace must supply the receipt directly.
+zero-card draw. Every transcript must supply its own receipt. The checker
+validates the chosen index against the authenticated menu.
 
 `GiftPhase.lean` reconstructs request menus and partial payments.
 `Closing.lean` uses the same eligible donors and exact amount to enter
@@ -380,9 +377,7 @@ the host and independent replay. Finite comparison includes 310 rank costs,
 343 face comparisons, 32 reward conditions, 1,575 request cases and 809
 payment bounds. A full game exercises another 62 in-range choices across
 all three request stages, including the discard-phase payment.
-Four archived policies cover 585 commands, 98 alternative action choices
-and the same physical transitions through the historical decoder. The
-differential also checks 21 accepted and 110 rejected action transitions.
+The differential also checks 21 accepted and 110 rejected action transitions.
 
 `GiftReturn.lean` reconstructs the active seat's possible discards in
 transfer order. They expire at turn end. Recasts and equipment replacements
@@ -396,9 +391,7 @@ all targets in order. Replay enumerates legal target lists with
 `Intent.check`, preserving the end phase and use restrictions while
 waiving the attack count. Declining is distinct from using a card with no
 targets. Differential checks cover all 162 printed cards in one position,
-seven accepted recovery steps and 30 rejected changes. The archived
-policies above supply 12 more alternative indices at the return and
-immediate-use prompts.
+seven accepted recovery steps and 30 rejected changes.
 
 ## Scoped reactions and nested uses
 
@@ -443,10 +436,9 @@ discount must name the declaration attached to that program. The first
 activation requires a qualifying preparation tick at or above the
 declared threshold. A later payment cannot reset it.
 
-The historical decoder accepts a scalar pair only as a complete layout
-across the entire transcript. A nonzero pair requires exactly one
-conversion subscriber. Two older games cover 358 commands, including
-plays, replies and a price change. The payment differential checks
+Each frame supplies the complete payment ledger. Two games cover 364
+commands, including plays, replies, six discard-phase decisions without
+a discard debt and a price change. The payment differential checks
 eight accepted and 72 rejected transitions, including isolated tests
 with two simultaneous subscriptions.
 
@@ -736,7 +728,7 @@ discard for the original actor from an accepted same-round closing step.
 `Refund.decline_free` proves that refusal advances past the window and keeps
 the current round's credits unchanged, clearing them at rollover. The existing
 weighted end-of-play measure covers the additional discard debt. These
-results concern mandatory hand discards in the archived five-seat rules.
+results concern mandatory hand discards in the five-seat test scenarios.
 
 ### Ordered status edits
 
@@ -765,31 +757,25 @@ The roster proof and the replay checks do not justify accepting new natural
 language or arbitrary caller-supplied programs. See
 [trial admission](../docs/unified/heroes.md#trial-admission-from-reviewed-materials).
 
-### Rule editions in identity games
+### Identity replay evidence
 
-A v1 evidence frame uses the archived rules and cannot carry an edition.
-A v2 evidence frame requires the explicit edition 1 and a five-seat table.
-These evidence versions are independent of the compact save format.
-`ReplayWire.current` checks every versioned frame before the Lean decoder
-runs. The unversioned decoder rejects an edition marker. `Frame.Safe`
-includes the valid edition and layout. `Kernel.Transition` preserves the
-edition, `Kernel.reject_changed_edition` rejects a changed edition and
-`Kernel.proposals_preserve_edition` extends preservation to any sequence
-of accepted or rejected proposals. The history theorem proves the same
-property over successful replays.
+The player save format and the internal evidence version serve different
+purposes. Only current v3 evidence is accepted by `ReplayWire.frame`. Lean
+derives required and optional keys from the `Frame` and `Pilot` structures
+and exports these keys and the prompt vocabulary to the host. Missing fields,
+unknown keys, null optional fields and unsupported prompts fail validation.
+The reviewed deck flag requires five seats. `Kernel.reject_changed_deck`
+and `Kernel.proposals_preserve_deck` protect the deck profile during play.
 
-`node tools/verify-rule-editions.mjs --proof` restores the original
-combined-roster save and opens the same five versions in the current
-factory. It verifies the two complete games, injects valid but incompatible
-editions mid-game, and checks malformed frame headers separately. Save
-restoration still checks the original scenario ID and pack. Historical
-layouts keep the same rules when new commands are appended.
+`node tools/verify-rule-replay.mjs --proof` replays full games, restores
+interrupted decisions, checks malformed evidence and rejects altered choices.
+The active program and local scenario determine the rules for every step.
 
 #### Passing one damage point
 
-A v2 transcript has an explicit `pointOffer` field. Its value is empty
+A current transcript has an explicit `pointOffer` field. Its value is empty
 outside a per-point prompt and holds the program and remaining amount
-inside the prompt. V1 transcripts omit it. A repeating block has a single
+inside the prompt. A repeating block has a single
 owner choice with an empty decline branch. A positive continuation
 requires an owned entry from the generated table. When a decline leaves
 another point, `RecordReplay.declined_point` preserves the actor, menu
@@ -797,7 +783,7 @@ size, people and piles, clears the step deltas and decreases the amount
 by one. The proof assumes the initial prompt was recorded. It does not
 derive every initial trigger from a damage event.
 
-The same edition selects the legal targets of each recorded menu.
+The installed program determines the legal targets of each recorded menu.
 `RecordReplay.required_target` proves that a required selection never
 offers the sentinel zero. The seed 21 replay checks this in a complete
 game, declines the first of two points, restores the second prompt and
@@ -812,14 +798,14 @@ to the recipient's hand and requires the remaining queue.
 `given_once` proves a successful choice selects a reserved card and
 removes exactly one occurrence. The implementation checks uniqueness.
 Privacy is checked separately through the public view in seed 21.
+
 ## Discard-phase queries
 
 `Frame.skip_authority` ties a request to an installed, currently visible
-query. In the reviewed edition, `Kernel.accepted_skip` requires that exact
+query. `Kernel.accepted_skip` requires that exact
 program after an accepted end-play command with no pending discard gift,
-even when the hand fits its limit. `Closing.archived_route` and
-`Kernel.archived_skip_debt` retain the original positive-overflow gate in
-edition zero. This gate describes the old implementation.
+even when the hand fits its limit. Without that permission,
+`Closing.compulsory_discard` covers the mandatory discard path.
 
 A pending request carries the program ID and discard phase. Entering that
 phase records whether the chosen effects actually skipped it.
@@ -830,9 +816,6 @@ even when neither branch owes any discards. `Kernel.slash_blocks_skip` and
 attack replies during play. The latter guarantee depends on the seat and
 effective face of that accepted reply.
 
-`tools/verify-phase-skip.mjs` replays both editions with identical cards and
+`tools/verify-phase-skip.mjs` tests both choices with identical cards and
 drafts. It checks card and seat ownership during a Duel, toggles each choice
-and alters the receipt. Historical booleans are decoded only for a whole
-matching wire layout, with a positive request rechecked against the compiled
-query and outstanding debt. A historical transcript established the selected
-command and resulting state but carried no separate branch receipt.
+and alters the receipt. Missing or extraneous fields are rejected at the wire boundary.

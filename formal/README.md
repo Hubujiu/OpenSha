@@ -38,7 +38,7 @@ $$
 
 [关闭出牌阶段](OpenSha/Closing.lean)给出可执行的分支选择。游戏的阶段调度和提交检查都使用同一条生成指令 `closePlay`。[EndPlay.lean](OpenSha/EndPlay.lean) 对已接受的操作序列证明以下性质。
 
-令 $d=\max(0,\text{手牌数}-\max(0,\text{手牌上限}))$。在玩家提交“结束出牌”后计算上界，结束出牌这一步本身不计入上界。普通流程的基础预算是 $d$。可询问跳过弃牌时，预算为 $d+1$。旧版仅在 $d>0$ 时询问，新版会在 $d=0$ 时保留一次选择。若先进入赠牌窗口，基础预算改用 $d$ 加上 `Gift.reserved` 给出的提问与付款上界。若仍可触发弃牌返还，`closingBudget` 将基础预算 $n$ 调整为 $2n+4$。
+令 $d=\max(0,\text{手牌数}-\max(0,\text{手牌上限}))$。在玩家提交“结束出牌”后计算上界，结束出牌这一步本身不计入上界。普通流程的基础预算是 $d$。可询问跳过弃牌时，预算为 $d+1$。有跳过权限时，即使 $d=0$ 也保留一次选择。若先进入赠牌窗口，基础预算改用 $d$ 加上 `Gift.reserved` 给出的提问与付款上界。若仍可触发弃牌返还，`closingBudget` 将基础预算 $n$ 调整为 $2n+4$。
 
 - `end_play_bound` 证明当前回合不再出现主动出牌窗口。继续接受达到上界次数的操作后，一定已进入该回合的结束阶段或更晚的回合。若牌局已经结束，无法再凑够这些操作，终局保持不变。
 - `closing_decreases` 证明每次被接受的操作要么离开弃牌流程，要么使剩余量严格下降。`closing_countdown` 将单步下降推广到任意长的后续回放。
@@ -86,10 +86,10 @@ $$
 
 ```powershell
 node tools/verify.mjs
-node tools/verify.mjs --save formal/examples/last-wine.json
+node tools/verify.mjs --save formal/examples/discard-choice.json
 ```
 
-第一条命令编译 Lean 项目、审计定理依赖、对比重新生成的文件、对同一批整数输入比较两端结果，最后复核真实对局及故意篡改的反例。第二条命令检查一个真实的未完成存档。它从种子和操作重建私有状态，再交给原生 Lean 工具。可将示例替换为 `encode(match)` 产出的本地 JSON。
+第一条命令编译 Lean 项目、审计定理依赖、对比重新生成的文件、对同一批整数输入比较两端结果，最后复核真实对局及故意篡改的反例。第二条命令检查一个真实的未完成存档。它从种子和操作重建私有状态，再交给原生 Lean 工具。可将示例替换为 当前五人局的本地 JSON。
 
 只复验 Lean 的证明时，在已配置对应版本 Lean 的环境中执行
 
@@ -103,8 +103,8 @@ lake env lean Audit.lean
 
 ### 两种输入格式
 
-- 本地 v3 存档包括版本、种子、模式编号、可执行配置标识和操作。使用 `node tools/verify.mjs --save FILE`，自定义包追加 `--pack FILE`。
-- 原生工具读取扩展回放，每行一个含 `initial` 和 `moves` 的 JSON 对象。每条记录含 `action` 与候选局面 `next`。完整字段由 [Frame](OpenSha/State.lean) 和 [Command](OpenSha/Intent.lean) 定义。回放会暴露整副牌的顺序、隐藏身份和手牌，只供本地调试。
+- 本地 v4 存档包括版本、无符号 32 位种子、五人场景编号、规则标识和紧凑命令。使用 `node tools/verify.mjs --save FILE` 从产品入口重建。只接受当前准入目录，不读取自定义规则包或历史格式。
+- 原生工具读取扩展回放，仅接受 `evidenceVersion = 3` 的当前证据，每行一个含 `initial` 和 `moves` 的 JSON 对象。每条记录含 `action` 与候选局面 `next`。完整字段由 [Frame](OpenSha/State.lean) 和 [Command](OpenSha/Intent.lean) 定义。回放会暴露整副牌的顺序、隐藏身份和手牌，只供本地调试。
 
 在 `formal` 目录下，Windows 可直接执行
 

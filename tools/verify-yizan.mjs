@@ -1,5 +1,3 @@
-import {legacyTranscript} from "./legacy-replay.mjs";
-import {createHash} from "node:crypto";
 import {trackPilot,reportPilot} from "./hero-evidence.mjs";
 import {spawnSync} from "node:child_process";
 import {mkdirSync,writeFileSync} from "node:fs";
@@ -18,57 +16,25 @@ function run(trace,reject){
   if(reject)assert.match(r.stderr,reject);
   console.log((r.stderr+r.stdout).trim());
 }
-// These two policies were replayed at db818818. Pin command order,
-// historical prices, card routes, hands and equipment independently of
-// newer evidence columns.
-function histories(trace,seed){
-  const old=legacyTranscript(trace);
-  const rows=old.moves.map(({action,next})=>[action,next.pilot.yizan,next.pilot.longyuan,
-    next.transfers,next.people.map(p=>[p.hp,p.hand,p.equipment])]);
-  assert.equal(createHash("sha256").update(JSON.stringify(rows)+"\n").digest("hex"),
-    seed===1?"13d2a87623f11b1719b9eb534649820021ee9d5216ae7594e732ee9eae5652e9":
-      "9dbed7c145974a751d925bdf946b86cfcd2d72ae35cf2b17c2304e584287cbbb");
-  const prior=structuredClone(trace),frames=x=>[x.initial,...x.moves.map(e=>e.next)];
-  const published=frames(old);
-  for(const [i,f] of frames(prior).entries()){
-    const p=published[i].pilot;
-    assert.equal("paymentTracks" in p,false);
-    assert.equal(f.evidenceVersion,1);
-    delete f.phaseWindow;
-    f.keji=published[i].keji;
-    delete f.pilot.paymentTracks;
-    Object.assign(f.pilot,{yizan:p.yizan,longyuan:p.longyuan});
-  }
-  run(old);run(prior);
+function checkPaymentEvidence(trace,seed){
   if(seed!==1)return;
-  for(const copy of [old,prior]){
-    const mixed=structuredClone(copy);
-    delete mixed.moves[6].next.pilot.longyuan;
-    run(mixed,/missing or mixed historical payment fields/);
-    const altered=structuredClone(copy);
-    altered.moves[6].next.pilot.yizan=1;
-    run(altered,/invalid pilot continuation, rejected after revision 6,/);
-    const duplicated=structuredClone(copy);
-    duplicated.moves[6].next.pilot.paymentTracks=[];
-    run(duplicated,/mixed historical payment fields|ambiguous replay evidence/);
+  for(const [edit,reason] of [
+    [p=>delete p.paymentTracks,/missing replay evidence paymentTracks/],
+    [p=>p.yizan=1,/unsupported replay fields/],
+    [p=>p.longyuan=true,/unsupported replay fields/],
+  ]){
+    const changed=structuredClone(trace);
+    const frame=changed.moves[6].next;
+    edit(frame.pilot);
+    assert.throws(()=>checkFrame(frame),/missing or unsupported replay evidence/);
+    run(changed,reason);
   }
-  const changed=structuredClone(trace);
-  delete changed.moves[6].next.pilot.paymentTracks;
-  assert.throws(()=>checkFrame(changed.moves[6].next),/missing or unsupported replay evidence/);
-  run(changed,/missing replay evidence paymentTracks/);
-  changed.moves[6].next=prior.moves[6].next;
-  assert.throws(()=>checkFrame(changed.moves[6].next),/missing or unsupported replay evidence/);
-  run(changed,/mixed payment fields in a versioned frame/);
-  const interrupted=structuredClone(prior);
-  interrupted.moves[6].next=trace.moves[6].next;
-  run(interrupted,/missing or mixed historical payment fields/);
 }
 function forged(track,index,edit){
   const changed=structuredClone(track),s=changed.moves[index-1].next,{action,next}=changed.moves[index];
   certify(s,next,action);
   edit(next.pilot.paymentTracks);
   assert.throws(()=>certify(s,next,action),/Tagged payment progression/);
-  assert.throws(()=>legacyTranscript(changed),/cannot restore unbound payment history/);
   run(changed,new RegExp("invalid pilot continuation, rejected after revision "+index+","));
 }
 const proofs=[];
@@ -93,7 +59,14 @@ for(const seed of [1,9]){
   assert.deepEqual(restore(mode,encode(m)).state,m.state);
   assert.deepEqual(m.state.paymentTracks,[{program:1400003,owner:0,uses:paid.length,
     discount:seed===1?1400004:0}]);
-  histories(trace,seed);
+  checkPaymentEvidence(trace,seed);
+  if(seed===9){
+    const noDebt=trace.moves.filter(({next:s})=>{
+      const actor=s.people[s.actor];
+      return s.phaseWindow.request.length && actor.hand.length<=actor.hp;
+    });
+    assert.deepEqual(noDebt.map(({next})=>next.revision-1),[81,99,131,193,204,213]);
+  }
   if(seed===1){
     assert.deepEqual(paid.map(x=>x[3]),[2,2,2,1]);
     forged(trace,6,rows=>rows[0].discount=1400004);

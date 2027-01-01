@@ -36,8 +36,7 @@ run_cmd do
 #print axioms OpenSha.Claim.credit_budget
 #print axioms OpenSha.Claim.credit_balance
 #print axioms OpenSha.Claim.no_unearned_credit
-#print axioms OpenSha.Kernel.reject_changed_edition
-#print axioms OpenSha.Kernel.proposals_preserve_edition
+#print axioms OpenSha.Kernel.proposals_preserve_deck
 #print axioms OpenSha.Kernel.replay_safe
 #print axioms OpenSha.Contest.templates_checked
 #print axioms OpenSha.Ruleset.Replay.callback_exact
@@ -312,9 +311,8 @@ run_cmd do
 #print axioms OpenSha.Roster.progression_valid
 #print axioms OpenSha.Frame.skip_authority
 #print axioms OpenSha.Closing.offer_without_debt
-#print axioms OpenSha.Closing.archived_route
+#print axioms OpenSha.Closing.compulsory_discard
 #print axioms OpenSha.Closing.chosen_branch
-#print axioms OpenSha.Kernel.archived_skip_debt
 #print axioms OpenSha.Kernel.accepted_skip
 #print axioms OpenSha.Kernel.attack_blocks_skip
 #print axioms OpenSha.Kernel.slash_blocks_skip
@@ -812,7 +810,7 @@ run_cmd do
 #print axioms OpenSha.Kernel.opening_unmarked
 #print axioms OpenSha.Frame.draft_unmarked
 #print axioms OpenSha.Kernel.audited_mark_iff
-#print axioms OpenSha.Ruleset.MarkExamples.legacy_encoding
+#print axioms OpenSha.Ruleset.MarkExamples.turn_encoding
 #print axioms OpenSha.Ruleset.MarkExamples.scope_encoding
 #print axioms OpenSha.Ruleset.MarkExamples.invalid_scope
 #print axioms OpenSha.Ruleset.MarkExamples.admission
@@ -844,7 +842,6 @@ run_cmd do
 #print axioms OpenSha.Kernel.recipient_use
 #print axioms OpenSha.Kernel.returned_use
 #print axioms OpenSha.Judgment.rescue_family
-#print axioms OpenSha.Judgment.archived_self_rescue
 #print axioms OpenSha.Judgment.suppressed_keeps_families
 #print axioms OpenSha.Judgment.response_only
 #print axioms OpenSha.Judgment.played_spends_family

@@ -1,4 +1,3 @@
-import {legacyTranscript} from "./legacy-replay.mjs";
 import {checkOfferChoices,checkOfferBallots} from "./choice-controls.mjs";
 import assert from "node:assert/strict";
 import {spawnSync} from "node:child_process";
@@ -91,11 +90,10 @@ for(const [seed,variant] of [[1,1],[2,0]]){
   verify(path+".ndjson",trace);
   runs.push(trace);
   if(seed===1){
-    const old=legacyTranscript(trace);
-    assert.equal(old.moves[7].next.pilot.tag,"manJunReply");
-    verify(path+".legacy.ndjson",old);
-    old.moves[7].next.pilot.tag="";
-    verify(path+".legacy-no-reply.ndjson",old,true,7);
+    const changed=structuredClone(trace);
+    assert.equal(changed.moves[7].next.pilot.tag,"familyReply");
+    changed.moves[7].next.pilot.tag="";
+    verify(path+".no-reply.ndjson",changed,true,7);
   }
   if(seed===2&&variant===0)checkOfferChoices(trace,"family",[[6,"price"],[7,"price"],[8,"reply"],[23,"show"],[68,"reply"]]);
   const evidence={version,revision:profile.revision,seed,variant,steps:trace.moves.length,result:m.state.result,origins,midRestores:mid,saveSHA:hash(data),traceSHA:hash(JSON.stringify(trace)+"\n")};

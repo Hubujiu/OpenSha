@@ -382,7 +382,7 @@ function activate(s: Frame, p: Person, name: string) {
 
 // A direct use cannot be relabelled as help for an arbitrary player.
 function evasionProvider(s:Frame,p:Person){
-  if(s.ruleEdition!==1||s.demand!==1||s.actor===s.aidedTarget)return true;
+  if(s.demand!==1||s.actor===s.aidedTarget)return true;
   const i=s.aidedTarget,recipient=s.people[i];
   if(!recipient||recipient.life!==0||p.life===2||s.callAllowed)return false;
   const ask=recruitment(visible(s,recipient,i),recipient.role===0,"evade");
@@ -402,7 +402,7 @@ export function validIntent(s: Frame, c: Command) {
     if(!gate||!gateAllows(gate.body[4][3],c.kind===2?"play":"respond",ban[1]===0,c.costs.map(id=>frameSuit(s,s.actor,id)%2===0)))return false;
   }
   const payment=paymentFor(p.general);
-  if(payment&&(c.kind===2||c.kind===6&&(userReplies(s)||s.ruleEdition!==1&&s.demand===1))&&
+  if(payment&&(c.kind===2||c.kind===6&&userReplies(s))&&
     c.costs.some(i=>s.flags.includes(blockedSuit(payment,s.actor,catalog[i][2]))))return false;
   if(c.kind!==3 && c.costs.some(i=>p.hand.includes(i)&&restricted(s.flags,s.turn,s.actor,catalog[i][1])))return false;
   if(s.actor===s.owner && transferAt("useEnd",p.general) && (c.kind===2 || c.kind===6 &&

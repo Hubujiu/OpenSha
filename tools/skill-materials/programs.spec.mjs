@@ -12,46 +12,23 @@ const emit=key=>selectCandidate(plan,'--emit',key);
 const bytes=value=>JSON.stringify(value)+'\n';
 const page=id=>plan.materials.find(s=>s.skillPageId===id&&!s.historical&&s.mode==='经典');
 
-test('the six stock reviews changed only their subscription keys',()=>{
-  // Reconstruct the old program from each newly generated one, then compare
-  // the entire review payload with the digest recorded before the migration.
-  const reviewed=[
-    [3606,'9e86875afd12b0c2e235b9051e76b022d3e0c93130f9c86fcbf85ba455160dde',
-      'b4643c4edcb79e7efb1c1a3a17d7cc0b38142cc40d5f781fbc2c6c71d268970c'],
-    [368,'b2af3a8a9c5c15620a5c49aad092db8bfdc335730227ffc90fcebd1499dd9c8c',
-      '3d2e3875d5810c4d4d5bc2b5cad30c4a496a7bb23d9aab5b506199dc78b11546'],
-    [1605,'7270338770748f426cf194f32a392e20a85c84202b550fabe569ba31c827493c',
-      '1e292f481e994b887f7d25a63b3d465b6aad7a30b46005699c70f84a1f300d96'],
-    [365,'dbc9b52740764a8ea8df109c44a3a97473b46f6a16c69cdce9e52102a852854a',
-      'c65da9491704075541c9044702ed895d31ea7298fffe774767005cb83752ce71'],
-    [1417,'549de18b17d4a5f13d5d24f548e5b87d4de2c04c0c1acbca8cd4a16e9a893bc4',
-      '5dfcbbfd19fdf2061cce1f0c98c609c51fa3ef0688c8c640f6435819f93b670e'],
-    [564,'04f793fc8e94929f222295c12577a417685fdf7eadb133ec315f2d1f8fdf04bc',
-      '25605a4112f4870e66a8d696baa18316b33e9f7a7f222f9a22f6f2af713aefb0'],
-  ];
+test('stock subscriptions bind only to the reviewed skill on the current program',()=>{
   const pins=json('program-reviews').reviewed;
   const {catalog,reviews}=installedInputs();
-  for(const [id,hash,receipt] of reviewed){
-    const {key,program}=structuredClone(plan.skills.find(s=>s.evidence.material.skillPageId===id));
+  const checks=[];
+  for(const id of [3606,368,1605,365,1417,564]){
+    const {key,program}=plan.skills.find(s=>s.evidence.material.skillPageId===id);
     const {name,hp,gender,faction,identity,programDigest}=pins.find(p=>p.skill===id);
-    const payload={name,hp,gender,faction,identity,key,program};
-    assert.equal(digest(payload),programDigest);
-    for(const rule of program.data.skills[0].rules){
-      assert.deepEqual(rule.bindTo,{skill:{name:key}});
-      rule.bindTo={general:{name}};
-    }
-    assert.equal(digest(payload),hash);
-    const slot=catalog.flatMap(h=>h.skills).find(s=>s.reference.skillPageId===id);
-    const {reference,programs}=structuredClone(slot);
+    assert.equal(digest({name,hp,gender,faction,identity,key,program}),programDigest);
+    const {reference,programs}=catalog.flatMap(h=>h.skills).find(s=>s.reference.skillPageId===id);
     const row=reviews.rows.find(r=>r.page===id);
-    const review=()=>reviewReceipt(reference,programs,row.signals,row.status,row.scope);
-    assert.equal(review(),row.receipt);
-    for(const {executable} of programs){
-      assert.deepEqual(executable.bindTo,{skill:{name:key}});
-      executable.bindTo={general:{name}};
-    }
-    assert.equal(review(),receipt);
+    const receipt=reviewReceipt(reference,programs,row.signals,row.status,row.scope);
+    assert.equal(receipt,row.receipt);
+    for(const rule of [...program.data.skills[0].rules,...programs.map(p=>p.executable)])
+      assert.deepEqual(rule.bindTo,{skill:{name:key}});
+    checks.push([id,programDigest,receipt]);
   }
+  assert.equal(digest(checks),'051207737d9317019c95a425e9474194716b6de3c673c4ab0571fb3e5eb9cbe8');
 });
 
 test('candidate plan accounts for every mode and material without opening admission',()=>{
@@ -207,7 +184,7 @@ test('an edited program, forged scope or copied reference cannot retain an insta
   }
 });
 
-test('seven current and archived legal prefixes keep edition controls separate from the installed assessment',async()=>{
+test('seven legal prefixes verify the installed assessment against current play',async()=>{
   const {compareInstalled,installedInputs}=await import('./installed.mjs');
   const {installedWitnesses}=await import('./witnesses.mjs');
   const input=installedInputs(),report=compareInstalled(input);
@@ -218,7 +195,6 @@ test('seven current and archived legal prefixes keep edition controls separate f
   for(const w of examples){
     assert.equal(w.kind,'legal-prefix');
     assert.match(w.context.scenario,/^identity-pool-3-5-/);
-    assert.doesNotMatch(w.control.context.scenario,/^identity-pool-3-5-/);
     const review=report.rows.find(r=>r.reference.skillPageId===w.page);
     assert.equal(w.reference.material,review.reference.material);
     if(!w.aligned){
@@ -659,22 +635,21 @@ test('an attack-use history shares one slot with every range and allowance query
 });
 
 test('a locked injury selection requires an obtainable nonparticipant, with no decline route',async()=>{
-  const {eventAt,recordPass}=await import('../../engine/skill-dsl/event-editions.ts');
+  const {eventAt}=await import('../../engine/skill-dsl/event-book.ts');
   const {eligibleSeat}=await import('../../engine/atomic/records.ts');
   const group=emit('msgs-3664-classic'),[[sample],[comparison]]=group.compiled;
   assert.deepEqual(group.input.evidence.map(e=>[e.material.skillPageId,e.material.skillRevision]),
     [[3667,31298],[3668,31302]]);
   assert.deepEqual(group.input.evidence[0].material.types,['锁定技']);
-  assert.deepEqual(sample,eventAt(sample.id,1));
-  assert.equal(recordPass(sample.id,1),null);
-  assert.equal(recordPass(sample.id,0),'放弃');
+  assert.deepEqual(sample,eventAt(sample.id));
+  assert.equal(sample.record[5],null);
   assert.equal(comparison.compare.channel,1);
   assert.deepEqual(sample.record.slice(1,4),['actualDamage','nonParticipants','obtainable']);
   assert.deepEqual(sample.record[6].map(op=>op[0]),['sampleOwned','moveCard','revealCard','announce','useEquipment']);
   for(const alive of [true,false])for(const target of [0,1,2])
     assert.equal(eligibleSeat(sample.record[2],alive,0,1,target),alive&&target===2);
   const old=structuredClone(group);
-  old.input.hero.skills[0].programs[0].data.body[0][5]=recordPass(sample.id,0);
+  old.input.hero.skills[0].programs[0].data.body[0][5]='放弃';
   old.input.heroDigest=digest(old.input.hero);
   assert.throws(()=>replayCandidate(plan,bytes(old)),/canonical/);
 });
@@ -733,19 +708,16 @@ test('inspection and discard recovery cannot borrow another gift stage or broade
 });
 
 test('original injury distribution binds both visible deck cards to each independent point',async()=>{
-  const {eventAt}=await import('../../engine/skill-dsl/event-editions.ts');
+  const {eventAt}=await import('../../engine/skill-dsl/event-book.ts');
   const group=emit('msgs-2047-classic'),[[claim],[pair]]=group.compiled;
   assert.deepEqual(group.input.evidence.map(e=>[e.material.skillPageId,e.material.skillRevision]),
     [[2050,20141],[2051,28314]]);
   assert.equal(claim.point,'judged');
-  assert.deepEqual(pair,eventAt(pair.id,1));
+  assert.deepEqual(pair,eventAt(pair.id));
   assert.equal(pair.repeat,'point');
   assert.deepEqual(pair.body[0][5],[['announce'],['distribute',2,'all',2,'freeOrder']]);
-  const previous=eventAt(pair.id,0);
-  assert.equal(previous.repeat,undefined);
-  assert.deepEqual(previous.body[0][5],[['announce'],['distribute',2,'all',2],['nextPoint']]);
   for(const change of [
-    d=>delete d.repeat,d=>d.body=previous.body,d=>d.body[0][5][1].pop(),
+    d=>delete d.repeat,d=>d.body[0][5].push(["nextPoint"]),d=>d.body[0][5][1].pop(),
     d=>d.body[0][5][1][2]='others',d=>d.body[0][5][1][1]=1,
   ]){
     const copy=structuredClone(group);
@@ -847,23 +819,21 @@ test('the discard waiver binds its own source and distinguishes a duel reply fro
   assert(other.groupReasons.includes('missing-programs'));
   assert.throws(()=>emit('msgs-1955-classic'),/No complete/);
   assert.throws(()=>replayCandidate(plan,bytes({...other,compiled:[query]})),/canonical/);
-  for(const edition of [0,1]){
-    const {states,end}=phaseSample(edition);
-    for(const [n,cards] of [[29,5],[30,4],[31,3],[33,3],[35,2],[37,1]]){
-      const game=states[n].state,p=game.players[2];
-      assert.equal(p.hand.length,cards);
-      assert.equal(p.general.name,group.input.hero.profile.name);
-      assert.deepEqual(skipPhase(p,game.turn.flags,'discard'),n===37?undefined:query);
-      const ask=n!==37&&(edition===1||cards>4);
-      const offered=phaseWindow(end(n).match.state);
-      assert.deepEqual(offered.request,ask?[query.id,4]:[]);
-      if(ask)for(const index of [0,1])
-        assert.deepEqual(phaseWindow(end(n,index).match.state).answer,[query.id,4,2,index]);
-    }
+  const {states,end}=phaseSample();
+  for(const [n,cards] of [[29,5],[30,4],[31,3],[33,3],[35,2],[37,1]]){
+    const game=states[n].state,p=game.players[2];
+    assert.equal(p.hand.length,cards);
+    assert.equal(p.general.name,group.input.hero.profile.name);
+    const eligible=n!==37;
+    assert.deepEqual(skipPhase(p,game.turn.flags,'discard'),eligible?query:undefined);
+    const offered=phaseWindow(end(n).match.state);
+    assert.deepEqual(offered.request,eligible?[query.id,4]:[]);
+    if(eligible)for(const index of [0,1])
+      assert.deepEqual(phaseWindow(end(n,index).match.state).answer,[query.id,4,2,index]);
   }
-  const {states}=phaseSample(1,16);
+  const duel=phaseSample(16);
   for(const [n,expected] of [[18,query],[19,undefined]]){
-    const state=states[n].state;
+    const state=duel.states[n].state;
     assert.deepEqual(skipPhase(state.players[2],state.turn.flags,'discard'),expected);
   }
 });

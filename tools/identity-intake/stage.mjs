@@ -122,7 +122,7 @@ export function runStage(dir,plan){
   }
   const product='tools/identity-intake/product.mjs';
   const check=JSON.parse(invoke(dir,process.execPath,[product]));
-  assert.deepEqual(check.archive,JSON.parse(invoke(root,process.execPath,[product,'--archive'])),
+  assert.deepEqual(check.openings,JSON.parse(invoke(root,process.execPath,[product,'--openings'])),
     'Changed installed draft or save bytes');
   assert.equal(check.versions,report.versions);
   assert.equal(check.labels,report.initial);

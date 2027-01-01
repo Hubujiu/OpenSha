@@ -79,12 +79,12 @@
 | 程昱 · 贲育 | `msgs-3998-classic/sk-4000` | 受到存活来源的伤害后。手牌较少可按差额摸牌，新五人池单次至多摸五张。手牌较多可弃置超过来源手牌数的手牌反伤 | 多选项或代答、摸牌、选择实体牌、支付与复验、弃置实体牌、造成伤害 | 1300002 | reserve、damage、discard、draw、logSkill、payment | 有界核对 |
 | 戏志才 · 天妒 | `msgs-3956-classic/sk-3962` | 自己的判定牌生效后。可取得未被其他待领取任务占用的最终判定牌 | 持有者确认、历史与凭据、获得本次判定牌 | 300019 | eventChoice、judgeResult、judgeReward、gain、logSkill | 有界核对 |
 | 戏志才 · 先辅 | `msgs-3956-classic/sk-3963` | 首次准备阶段及绑定者伤害或回复后。选另一人，按其真实变化承受等量无来源伤害或回复 | 选择角色、历史与凭据、造成伤害、回复体力 | 1200002 | reaction、logSkill | 有界核对 |
-| 戏志才 · 筹策 | `msgs-3956-classic/sk-3964` | 受伤后逐点。可判定，黑则弃一张，红则令一人摸一，对先辅绑定者改为摸二 | 持有者确认、发起与结算判定、选择角色、选择实体牌、弃置实体牌、摸牌、历史与凭据、顺序与续体 | 1200003 | reaction、draw、eventStart、judgeStart、logSkill | 有界核对 |
+| 戏志才 · 筹策 | `msgs-3956-classic/sk-3964` | 受伤后逐点。可判定，黑则弃一张，红则令一人摸一，对先辅绑定者改为摸二 | 持有者确认、发起与结算判定、选择角色、选择实体牌、弃置实体牌、摸牌、历史与凭据、顺序与续体 | 1200003 | reaction、draw、judgeStart、logSkill | 有界核对 |
 | 杨修 · 啖酪 | `msgs-4084-classic/sk-4085` | 成为多目标普通锦囊的目标时。可移除自己对应的目标续体并摸一，保留其他目标 | 持有者确认、取消目标或效果、摸牌 | 1200004 | reaction、draw、logSkill | 有界核对 |
 | 杨修 · 鸡肋 | `msgs-4084-classic/sk-4086` | 受伤后有存活来源。可声明牌类，来源本回合不得使用、打出或自行弃置该类手牌 | 多选项或代答、历史与凭据、动作许可、次数与期限 | 1200005 | reaction、logSkill | 有界核对 |
 | 杜畿 · 安东 | `msgs-3776-classic/sk-3777` | 受到他人伤害前。让来源选择防止伤害并豁免本回合红桃手牌，或由杜畿私看并取得全部红桃 | 持有者确认、多选项或代答、防止伤害、手牌上限与豁免、私看、获取他人牌、次数与期限、顺序与续体 | 1300003 | reserve、logSkill、take | 有界核对 |
 | 杜畿 · 应势 | `msgs-3776-classic/sk-3778` | 出牌阶段开始、杀致伤或受托者阵亡。将全部红桃手牌和装备置酬，伤害者可取一，受托者死亡时收回剩余 | 选择角色、专属牌堆、跨区移动、历史与凭据、选择实体牌、获得实体牌、阵亡与结局 | 1300004 | reserve、logSkill | 有界核对 |
-| 钟会 · 权计 | `msgs-263-classic/sk-264` | 每受到一点伤害后与手牌上限查询。可摸一再选手牌置权，每张权增加一点手牌上限 | 持有者确认、摸牌、选择实体牌、专属牌堆、手牌上限与豁免、顺序与续体 | 1000003 | field、draw、eventStart、logSkill | 有界核对 |
+| 钟会 · 权计 | `msgs-263-classic/sk-264` | 每受到一点伤害后与手牌上限查询。可摸一再选手牌置权，每张权增加一点手牌上限 | 持有者确认、摸牌、选择实体牌、专属牌堆、手牌上限与豁免、顺序与续体 | 1000003 | field、draw、logSkill | 有界核对 |
 | 钟会 · 自立 | `msgs-263-classic/sk-265` | 准备阶段觉醒。至少三权时摸二或回复一点，再减一点体力上限并获排异 | 专属牌堆、次数与期限、多选项或代答、摸牌、回复体力、降低体力上限、授予或借用技能 | 1000004 | field、damage、draw、flag、heal、logSkill、loseMaxHp | 有界核对 |
 | 谋马超 · 马术 | `msgs-3521-classic/sk-3522` | @distance。持有者到他人的距离减一，使用精确版别订阅 | 有向距离 | 23522 | @distance | 有界核对 |
 | 谋马超 · 铁骑 | `msgs-3521-classic/sk-3523` | 杀指定目标后。可使目标不能闪并压制非锁定技，双方密选谋弈，未猜中则夺牌或摸二 | 持有者确认、动作许可、失技与压制、次数与期限、密选与拼点、获取他人牌、可回放随机、摸牌、多选项或代答 | 1600001 | attack、strikeChoice、draw、logSkill、take | 有界核对 |
@@ -335,10 +335,10 @@
 | SP庞德·马术 | modifier | 有向距离 | [core.ts#L167](../../../engine/ruleset/core.ts#L167) |
 | 谋马超·马术 | modifier | 有向距离 | [core.ts#L167](../../../engine/ruleset/core.ts#L167) |
 | 公孙瓒·义从 | modifier | 有向距离 | [core.ts#L167](../../../engine/ruleset/core.ts#L167) |
-| 袁绍·乱击 | #materials | 两张同花色手牌组合 | [rules.ts#L375](../../../engine/rules.ts#L375) |
+| 袁绍·乱击 | #materials | 两张同花色手牌组合 | [rules.ts#L374](../../../engine/rules.ts#L374) |
 | 甄姬·倾国 | viewAs | 牌面与响应材料 | [queries.ts#L22](../../../engine/atomic/queries.ts#L22) |
 | 吕蒙·克己 | skipPhase | 弃牌阶段跳过判据 | [queries.ts#L22](../../../engine/atomic/queries.ts#L22) |
-| 卧龙诸葛亮·八阵 | #item | 虚拟防具查询 | [rules.ts#L88](../../../engine/rules.ts#L88) |
+| 卧龙诸葛亮·八阵 | #item | 虚拟防具查询 | [rules.ts#L87](../../../engine/rules.ts#L87) |
 | 张飞·咆哮 | modifier | 出杀次数 | [core.ts#L167](../../../engine/ruleset/core.ts#L167) |
 | 大乔·国色 | viewAs | 牌面与响应材料 | [queries.ts#L22](../../../engine/atomic/queries.ts#L22) |
 | 黄月英·奇才 | unlimitedRange | 锦囊距离豁免 | [queries.ts#L22](../../../engine/atomic/queries.ts#L22) |
@@ -384,17 +384,17 @@
 | `蛊惑质疑者/缠怨` | 于吉/蛊惑 | 质疑者核实声明为真 | — | [loadout.ts#L14](../../../engine/abilities/loadout.ts#L14) |
 | `陆抗/集智` | 陆抗/决堰 | 决堰获得宝物栏收益 | — | [loadout.ts#L14](../../../engine/abilities/loadout.ts#L14) |
 
-## 兼容规则
+## 结算与回放检查
 
-按[场景编号](../../../content/identity-pool.ts)区分。旧五人池 `identity-pool-2-5-` 使用结算版本 0，新五人池 `identity-pool-3-5-` 使用版本 1。回放凭据的变化单独列出。只有两条事件程序替换了程序体，其他差异在宿主或回放检查中。参见[两版整局复核](../../../tools/verify-rule-editions.mjs)和[弃牌入口复核](../../../tools/verify-phase-skip.mjs)。
+安装目录中的测试场景与正式局共用结算规则。只有通过准入的武将和技能可以在正式局中使用。
 
-| 程序 | 技能 | 范围 | 旧版 | 新版 | 关联 Effect | 执行依据 |
-| --- | --- | --- | --- | --- | --- | --- |
-| 100016 | 吕蒙·克己 | 阶段入口 | 未使用或打出杀且手牌超限时才询问。 | 本回合出牌阶段未使用或打出杀即可询问。即使手牌未超限也能选择跳过，为他人打出杀计入记录。 | phase、skip | [game.ts#L162](../../../engine/game.ts#L162)、[responses.ts#L79](../../../engine/responses.ts#L79)、[phase-offer.ts#L27](../../../engine/atomic/phase-offer.ts#L27) |
-| 300007 | 郭嘉·遗计 | 事件程序 | 按次序分牌，接受分配后显式推进到下一点。放弃首点可能失去后续机会。 | 同时私看待分配的两张牌，自选交付次序。按点记录询问，放弃首点后仍会询问下一点。 | eventChoice、distribute | [event-editions.ts#L17](../../../engine/skill-dsl/event-editions.ts#L17)、[events.ts#L228](../../../engine/atomic/events.ts#L228)、[events.ts#L369](../../../engine/atomic/events.ts#L369)、[point-check.ts#L35](../../../engine/atomic/point-check.ts#L35) |
-| 300014 | 界郭嘉·遗计 | 回放凭据 | 逐点询问的回放帧没有 pointOffer 字段。 | 逐点询问时记下程序编号和剩余伤害点数，核对询问者及有效分支。此处只比较回放格式。 | eventChoice | [events.ts#L228](../../../engine/atomic/events.ts#L228)、[point-check.ts#L35](../../../engine/atomic/point-check.ts#L35) |
-| 300015 | 界荀彧·节命 | 回放凭据 | 逐点询问的回放帧没有 pointOffer 字段。 | 逐点询问时记下程序编号和剩余伤害点数，核对询问者及有效分支。此处只比较回放格式。 | eventChoice | [events.ts#L228](../../../engine/atomic/events.ts#L228)、[point-check.ts#L35](../../../engine/atomic/point-check.ts#L35) |
-| 300016 | 杨阜·借兵 | 事件程序 | 有合法目标时仍可放弃。 | 有合法目标时必须选择一人。排除伤害来源、自己及没有可取牌的角色。 | recordReply | [event-editions.ts#L21](../../../engine/skill-dsl/event-editions.ts#L21)、[records.ts#L86](../../../engine/atomic/records.ts#L86)、[records.ts#L116](../../../engine/atomic/records.ts#L116) |
-| 700002 | 周仓·忠勇 | 最后一张闪 | 只接受直接从手牌打出的实体闪。 | 目标本人最后一张闪可含视为材料。逐张核对手牌、装备或储存区到处理区的移动，随选择转交实体材料。 | resolveReply、replyAllocation | [transfers.ts#L127](../../../engine/atomic/transfers.ts#L127)、[transfer-check.ts#L103](../../../engine/atomic/transfer-check.ts#L103) |
-| 700003 | 界周仓·忠勇 | 代打与禁用 | 友军代闪可能走未响应分支。本人使用闪时未检查忠勇获得牌的本回合禁用。 | 友军代闪视为已有响应，不把代打牌当成本人的闪回收。本人使用闪时也检查本回合禁用。 | resolveReply、finishCapture、chooseAllocation | [responses.ts#L73](../../../engine/responses.ts#L73)、[transfers.ts#L188](../../../engine/atomic/transfers.ts#L188)、[reply-use.ts#L7](../../../engine/reply-use.ts#L7)、[rules.ts#L383](../../../engine/rules.ts#L383) |
-| 1300002 | 程昱·贲育 | 补摸上限 | 补后手牌数最多五张。本人四张、伤害来源八张时只补一张。 | 按双方手牌差额摸牌，单次至多五张。同一例子补四张。 | reserve | [reserves.ts#L126](../../../engine/atomic/reserves.ts#L126)、[reserve-book.ts#L24](../../../engine/skill-dsl/reserve-book.ts#L24) |
+| 程序 | 技能 | 范围 | 当前行为 | 关联 Effect | 执行依据 |
+| --- | --- | --- | --- | --- | --- |
+| 100016 | 吕蒙·克己 | 阶段入口 | 本回合出牌阶段未使用或打出杀即可询问。即使手牌未超限也能选择跳过，为他人打出杀计入记录。 | phase、skip | [game.ts#L161](../../../engine/game.ts#L161)、[responses.ts#L78](../../../engine/responses.ts#L78)、[phase-offer.ts#L27](../../../engine/atomic/phase-offer.ts#L27) |
+| 300007 | 郭嘉·遗计 | 事件程序 | 同时私看待分配的两张牌，自选交付次序。按点记录询问，放弃首点后仍会询问下一点。 | eventChoice、distribute | [events.ts#L216](../../../engine/atomic/events.ts#L216)、[events.ts#L357](../../../engine/atomic/events.ts#L357)、[point-check.ts#L35](../../../engine/atomic/point-check.ts#L35) |
+| 300014 | 界郭嘉·遗计 | 回放凭据 | 逐点询问时记下程序编号和剩余伤害点数，核对询问者及有效分支。 | eventChoice | [events.ts#L216](../../../engine/atomic/events.ts#L216)、[point-check.ts#L35](../../../engine/atomic/point-check.ts#L35) |
+| 300015 | 界荀彧·节命 | 回放凭据 | 逐点询问时记下程序编号和剩余伤害点数，核对询问者及有效分支。 | eventChoice | [events.ts#L216](../../../engine/atomic/events.ts#L216)、[point-check.ts#L35](../../../engine/atomic/point-check.ts#L35) |
+| 300016 | 杨阜·借兵 | 事件程序 | 有合法目标时必须选择一人。排除伤害来源、自己及没有可取牌的角色。 | recordReply | [records.ts#L84](../../../engine/atomic/records.ts#L84)、[records.ts#L114](../../../engine/atomic/records.ts#L114) |
+| 700002 | 周仓·忠勇 | 最后一张闪 | 目标本人最后一张闪可含视为材料。逐张核对手牌、装备或储存区到处理区的移动，随选择转交实体材料。 | resolveReply、replyAllocation | [transfers.ts#L127](../../../engine/atomic/transfers.ts#L127)、[transfer-check.ts#L103](../../../engine/atomic/transfer-check.ts#L103) |
+| 700003 | 界周仓·忠勇 | 代打与禁用 | 友军代闪视为已有响应，不把代打牌当成本人的闪回收。本人使用闪时也检查本回合禁用。 | resolveReply、finishCapture、chooseAllocation | [responses.ts#L72](../../../engine/responses.ts#L72)、[transfers.ts#L188](../../../engine/atomic/transfers.ts#L188)、[reply-use.ts#L7](../../../engine/reply-use.ts#L7)、[rules.ts#L382](../../../engine/rules.ts#L382) |
+| 1300002 | 程昱·贲育 | 补摸上限 | 按双方手牌差额摸牌，单次至多五张。本人四张、伤害来源八张时补四张。 | reserve | [reserves.ts#L125](../../../engine/atomic/reserves.ts#L125)、[reserve-book.ts#L24](../../../engine/skill-dsl/reserve-book.ts#L24) |

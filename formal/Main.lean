@@ -11,9 +11,12 @@ structure Transcript where
 
 instance : FromJson Transcript where
   fromJson? json := do
-    let normalized ← ReplayWire.normalize json
-    let initial : Frame ← fromJson? (← normalized.getObjVal? "initial")
-    let moves : List Entry ← fromJson? (← normalized.getObjVal? "moves")
+    let initial ← ReplayWire.frame (← json.getObjVal? "initial")
+    let moves ← (← json.getObjVal? "moves").getArr?
+    let moves ← moves.toList.mapM fun raw => do
+      let action ← raw.getObjValAs? OpenSha.Command "action"
+      let next ← ReplayWire.frame (← raw.getObjVal? "next")
+      return (⟨action,next⟩ : Entry)
     return ⟨initial,moves⟩
 
 def validate (t : Transcript) (complete : Bool) : Except String Frame := do
@@ -108,7 +111,7 @@ def ballotAudit (t : Transcript) (mode : String) : Except String Nat := do
   return n
 
 def currentTranscript (raw : Json) : Except String Transcript := do
-  let initial ← raw.getObjVal? "initial" >>= SiblingMenus.frame
+  let initial ← raw.getObjVal? "initial" >>= ReplayWire.frame
   let rows ← (← raw.getObjVal? "moves").getArr?
   return ⟨initial, ← rows.toList.mapM SiblingMenus.entry⟩
 
@@ -239,7 +242,7 @@ def checkFrameFields (path : System.FilePath) : IO Unit := do
   let frames ← IO.ofExcept (data.getObjVal? "complete" >>= Json.getArr?)
   let missing ← IO.ofExcept (data.getObjVal? "missing" >>= Json.getArr?)
   if frames.isEmpty || missing.isEmpty then throw (IO.userError "no frame probes")
-  let decode := fun frame => ReplayWire.current frame *> (fromJson? frame : Except String Frame)
+  let decode := ReplayWire.frame
   for frame in frames do
     discard <| IO.ofExcept (decode frame)
   for row in missing do

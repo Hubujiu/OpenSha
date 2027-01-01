@@ -2,7 +2,7 @@ import {expect,test} from "nsh/test";
 import {yieldBetweenActions} from "./yield.ts";
 import {productHero,productHeroes,productHeroCounts} from "../standard/product-heroes.ts";
 import {productionCatalog} from "../content/identity-pool.ts";
-import {loadAsync as loadArchive} from "../standard/archive-session.ts";
+import {loadAsync as loadArchive} from "./fixture-session.ts";
 import {automatic,load,loadAsync,serialize,startChosenProductTable,startProductTable} from "../ui/session.ts";
 import {skills,skillTitle} from "../ui/labels.ts";
 import {benxiFlag} from "./h110-cohort-reference.ts";

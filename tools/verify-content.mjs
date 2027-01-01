@@ -11,7 +11,6 @@ import { dispatch,runFrame } from "../engine/triggers.ts";
 import { identity } from "../standard/identity.ts";
 import { markOnce,mission,missionTable } from "./mission-scenario.mjs";
 import { answerControls,answerFixture,malformedAnswers } from "./mission-answers.mjs";
-import { legacyTranscript } from "./legacy-replay.mjs";
 
 export function verifyContent(root,runner,work) {
   const sample = file=>resolve(root,"content",file);
@@ -118,20 +117,15 @@ function verifyRuleAnswers(lean,save,path,rejected){
   const {trace}=answerFixture(),paused=trace.moves.at(-2).next;
   lean("prefix",save(path("rule-prompt.ndjson"),{...trace,moves:trace.moves.slice(0,-1)}));
   lean("prefix",save(path("rule-answers.ndjson"),trace));
-  const old=structuredClone(trace);
-  for(const m of old.moves)delete m.next.ruleAnswer;
-  lean("prefix",save(path("rule-answers-old.ndjson"),old));
-  lean("prefix",save(path("rule-answers-archive.ndjson"),legacyTranscript(trace)));
+  const incomplete=structuredClone(trace);
+  delete incomplete.moves.at(-2).next.ruleAnswer;
+  rejected("prefix",incomplete,"missing answer key",/extension journal does not match/);
   const missing=malformedAnswers(paused);
-  const complete=[paused,old.moves.at(-2).next,trace.initial];
+  const complete=[paused,trace.moves.at(-1).next,trace.initial];
   const wire=lean("frame-fields",save(path("answer-fields.json"),{complete,missing}));
   assert.equal(wire.trim(),"checked 3 frames and rejected "+missing.length+" missing fields");
   for(const {row,label} of answerControls(trace)){
     rejected("prefix",row,label,/extension journal does not match/);
-    if(label==="both legitimate answers in one submission"){
-      for(const m of row.moves)delete m.next.ruleAnswer;
-      rejected("prefix",row,"merged legacy replies",/extension journal does not match/);
-    }
   }
 }
 

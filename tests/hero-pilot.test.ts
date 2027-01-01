@@ -1,25 +1,20 @@
-import {yieldBetweenActions} from "./yield.ts";
+import {replayUntil} from "./replay-until.ts";
 import {expect,test} from "nsh/test";
 import {assertPilotRosterContract} from "./pilot-roster-contract.ts";
-import {encode,legalActions,newMatch,perspective,restore,submit,trySubmit} from "../engine/index.ts";
+import {encode,legalActions,newMatch,perspective,restore,restoreAsync,submit,trySubmit} from "../engine/index.ts";
 import {fleetSkills,wangJun} from "./set-trials.ts";
 import {actOn,definePack} from "../engine/ruleset/pack.ts";
 import {pilotIdentity,pilotRegistry} from "../standard/hero-pilot.ts";
 import {identity} from "../standard/identity.ts";
-import {load} from "../standard/archive-session.ts";
+import {load} from "./fixture-session.ts";
 import {heroVoiceQueue,publicVoiceEvents} from "../ui/hero-voice.ts";
 import {pilotDecision} from "./hero-pilot.ts";
 
-const mode=pilotIdentity(),[build,cut]=fleetSkills;
-function toStep(n:number){
-  let m=newMatch(mode,0);
-  while(m.state.revision<n)m=submit(m,pilotDecision(m.state));
-  return m;
-}
+const mode=pilotIdentity(5,wangJun.versionKey),[build,cut]=fleetSkills;
 const step=(m:ReturnType<typeof newMatch>)=>submit(m,pilotDecision(m.state));
 
-test("[sk-4744] 王濬 · 筑舰 hidden selection, cancellation, retry and mid-choice save",()=>{
-  const m=toStep(39),a=pilotDecision(m.state);
+test("[sk-4744] 王濬 · 筑舰 hidden selection, cancellation, retry and mid-choice save",async()=>{
+  const m=await replayUntil(newMatch(mode,0),39,pilotDecision),a=pilotDecision(m.state);
   expect(a).toMatchObject({type:"activate",name:build.key});
   expect(m.state.players[a.actor].general?.versionKey).toBe(wangJun.versionKey);
   expect(trySubmit(m,{...a,type:"activate",name:"筑舰"})).toMatchObject({accepted:false});
@@ -53,8 +48,7 @@ test("[sk-4744] 王濬 · 筑舰 hidden selection, cancellation, retry and mid-c
 });
 
 test("[sk-4745] 王濬 · 断索 clears only the selected link before fire on a real chain",async()=>{
-  const m=toStep(142);
-  await yieldBetweenActions();
+  const m=await replayUntil(newMatch(mode,0),142,pilotDecision);
   expect(pilotDecision(m.state)).toMatchObject({type:"activate",name:cut.key});
   const done=step(step(step(m)));
   expect(done.state.players.slice(0,2).map(p=>[p.linked,p.hp])).toEqual([[false,2],[true,3]]);
@@ -62,7 +56,8 @@ test("[sk-4745] 王濬 · 断索 clears only the selected link before fire on a 
   expect(events[0]).toMatchObject({type:"skill",origin:{versionKey:wangJun.versionKey,skillId:cut.id}});
   expect(events[1]).toMatchObject({type:"link",actor:0,active:false});
   expect(events.some(e=>e.type==="damage" && e.actor===0 && e.source===4 && e.nature==="fire")).toBe(true);
-  expect(encode(restore(mode,encode(done)))).toBe(encode(done));
+  const text=encode(done);
+  expect(encode(await restoreAsync(mode,text))).toBe(text);
 });
 
 test("pilot identity rejects forged or unbound loadouts and unsigned saves",()=>{
@@ -88,9 +83,7 @@ test("pilot native subscription is addressable by exact DSL key only",async()=>{
     id:90010,title:"测试",bindTo:{skill:{name:key}},point:"主动发动",body:actOn({draw:{who:"owner",n:1}}),
   }]));
   for(const key of [build.key,"筑舰","msgs-4743-alt/sk-4744"]){
-    await yieldBetweenActions();
-    let m=newMatch(make(key),0);
-    while(m.state.revision<39)m=step(m);
+    const m=await replayUntil(newMatch(make(key),0),39,pilotDecision);
     const a=legalActions(m.state).find(x=>x.type==="activate" && x.name==="rule#90010");
     expect(!!a).toBe(key===build.key);
     if(a)expect(submit(m,a).state.players[a.actor].hand.length).toBe(m.state.players[a.actor].hand.length+1);

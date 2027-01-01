@@ -88,14 +88,15 @@ test("bundle validation rejects collisions, unsupported effects and nested forei
 test("[trial_gain] real identity draft dispatches a guarded event once, including replay",()=>{
   const base=identity(5),seed=1;
   const versionKey="msgs-1379-classic";
-  const registry=new Map([[versionKey,{versionKey,legacyName:"大乔"}]]);
   const rows=[{versionKey,skillIds:["trial_gain"]}];
   const modules=[moduleFor(versionKey,{...first,bindTo:bind(versionKey),point:"prepare",
     requireAll:[{isTurn:{who:"owner"}}],body:draw})];
-  const trial=identitySkillBundles(registry,rows,modules);
+  const trial=identitySkillBundles(rows,modules);
   expect(trial.source(first.id)).toBe(skillKey(versionKey,"trial_gain"));
-  expect(()=>identitySkillBundles(new Map(),rows,modules)).toThrow();
-  expect(()=>identitySkillBundles(new Map([[versionKey,{versionKey:b,legacyName:"大乔"}]]),rows,modules)).toThrow();
+  for(const key of [a,"msgs-1379-alt","msgs-2828-classic"]){
+    const other=moduleFor(key,{...first,bindTo:bind(key)});
+    expect(()=>identitySkillBundles([{...rows[0],versionKey:key}],[other])).toThrow();
+  }
   const cfg={...base,rulePack:trial.rulePack};
   let control=newMatch(base,seed),m=newMatch(cfg,seed);
   while(m.state.draft){
@@ -109,16 +110,15 @@ test("[trial_gain] real identity draft dispatches a guarded event once, includin
   expect(()=>restore(base,encode(m))).toThrow();
 });
 
-test("[trial_gain] identity authorization uses an explicit registry alias, never the caption",()=>{
-  const versionKey="msgs-1379-classic",legacyName="大乔";
+test("[trial_gain] identity authorization requires the exact standard catalog version",()=>{
+  const versionKey="msgs-1379-classic";
   const rows=[{versionKey,skillIds:["trial_gain"]}];
-  const registry=new Map([[versionKey,{versionKey,legacyName}],[b,{versionKey:b,legacyName}]]);
   const active={...first,bindTo:bind(versionKey)};
   const module=moduleFor(versionKey,active);
-  expect(()=>identitySkillBundles(registry,[...rows,manifest[1]],[module,two])).toThrow();
-  expect(()=>identitySkillBundles(registry,rows,[moduleFor(versionKey,{...active,
+  expect(()=>identitySkillBundles([...rows,manifest[1]],[module,two])).toThrow();
+  expect(()=>identitySkillBundles(rows,[moduleFor(versionKey,{...active,
     requireAll:[{hasSkill:{who:"owner",name:skillKey(versionKey,"trial_gain")}}]})])).toThrow();
-  const {rulePack}=identitySkillBundles(registry,rows,[module]);
+  const {rulePack}=identitySkillBundles(rows,[module]);
   const cfg={...identity(5),rulePack};
   let m=newMatch(cfg,1);
   while(m.state.draft)m=submit(m,legalActions(m.state)[0]);

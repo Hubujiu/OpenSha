@@ -4,9 +4,8 @@ import type {EventContext,EventCursor} from "./events.ts";
 import type {Capability} from "./registry.ts";
 import type {atom,AtomicName,AtomicStep} from "./commands.ts";
 import {atomicContract,registeredContract} from "./commands.ts";
+import {eventAt} from "../skill-dsl/event-book.ts";
 import * as book from "../skill-dsl/installed.ts";
-import {eventAt} from "../skill-dsl/event-editions.ts";
-import {ruleEdition} from "../../content/identity-pool.ts";
 import {decodeCard} from "../skill-dsl/counters.ts";
 
 type Kind=Effect["kind"];
@@ -319,9 +318,8 @@ export function distributionCredit(id:number,count:number){
     book.offerPrograms.some(a=>a.id===id&&a.when==="ownerEnd"&&a.cases.some(row=>
       row.some(op=>typeof op!=="string"&&op[0]==="draw"&&op[1]==="each"&&op[2]===count)));
 }
-function eventOp(g:Game,e:EventCursor,...allowed:string[]){
-  // Pre-edition saves may still resume an earlier body at this offset.
-  const op=eventAt(e.id,ruleEdition(g.scenario))?.blocks[e.block]?.[e.index];
+function eventOp(e:EventCursor,...allowed:string[]){
+  const op=eventAt(e.id)?.blocks[e.block]?.[e.index];
   if(!op||!allowed.includes(op[0]))throw Error("Invalid effect program offset");
 }
 function context(g:Game,e:EventContext){
@@ -339,7 +337,7 @@ function judgment(g:Game,j:Judge){
   if(j.use)use(g,j.use);
   if(j.assist)request(g,j.assist);
   if(j.intercept){program(book.interceptPrograms,j.intercept.id);hit(g,j.intercept.hit);}
-  if(j.cursor){context(g,j.cursor);eventOp(g,j.cursor,"judge");}
+  if(j.cursor){context(g,j.cursor);eventOp(j.cursor,"judge");}
   if(j.reason==="reaction")program(book.reactionPrograms,j.reaction);
   if(j.reason==="paidJudgment")program(book.judgmentPrograms,j.program);
   if(j.reason==="event"&&!j.cursor||j.reason==="intercept"&&!j.intercept)
@@ -471,18 +469,23 @@ export function authorizeEffect(g:Game,e:Effect):void{
     }
     case "eventStart":case "eventChoice":case "eventGifts":case "eventCondition":
       context(g,e);
-      if(e.kind==="eventChoice")eventOp(g,e,"choose");
-      if(e.kind==="eventCondition")eventOp(g,e,"ifHandBelow","drawTo");
+      if(e.kind==="eventChoice")eventOp(e,"choose");
+      if(e.kind==="eventCondition")eventOp(e,"ifHandBelow","drawTo");
       if(e.kind==="eventGifts"){
-        eventOp(g,e,"giveUpTo");
+        eventOp(e,"giveUpTo");
         if(e.offer){card(g,e.offer.card);seat(g,e.offer.target);}
       }
       break;
-    case "distribute":
-      if(e.ids)cards(g,e.ids);
-      if(e.then){program(regularEvents,e.then.id);context(g,e.then);}
-      if(e.allocation)program(regularEvents,e.allocation.id);
+    case "distribute":{
+      const plan=eventAt(e.allocation.id)?.allocation;
+      if(!plan||e.count!==plan.amount||e.others!==plan.others||
+          e.allocation.point<1||e.allocation.point>255)throw Error("Invalid distribution program");
+      if(e.ids){
+        if(!e.ids.length||e.ids.length>=e.count)throw Error("Invalid distribution remainder");
+        cards(g,e.ids);
+      }
       break;
+    }
     case "reaction":
       if("session" in e&&"card" in e.session)card(g,e.session.card);
       if("choice" in e&&e.choice){

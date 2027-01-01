@@ -6,4 +6,3 @@ run("tools/compare-preflight/real-borrow.mjs");
 run("tools/compare-preflight/real-borrow.mjs","--seed2");
 run("tools/compare-preflight/real-borrow.mjs","--seed12");
 run("tools/compare-preflight/real-borrow.mjs","--seed-lightning");
-run("tools/compare-preflight/legacy49-wire.mjs");

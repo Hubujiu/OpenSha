@@ -34,7 +34,7 @@ for(const [width,height] of [[1280,720],[390,844]])test("all reviewed heroes hav
 // additional wall time for two cold starts and painting every turn.
 test("a chosen hero can be played, saved, cold resumed and finished",async()=>{
   const options={width:1080,height:680,clock:{time:1}};
-  const legacy="opensha.identity.v1", original=serialize(startChosenProductTable("msgs-351-classic",3));
+  const legacy="opensha.identity.reviewed.v1", original=serialize(startChosenProductTable("msgs-351-classic",3));
   const app=await open("./App.tsx",{...options,storage:{[legacy]:original}});
   await app.press("启动游戏");
   await app.waitFor("id:choose-hero");

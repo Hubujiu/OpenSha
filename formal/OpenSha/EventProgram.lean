@@ -188,12 +188,8 @@ structure RecordPlan where
   operations : List String
   cap : Nat
   credit : Nat
-  priorDecline : Bool
   decline : Bool
   deriving Repr, DecidableEq
-
-def RecordPlan.optional (a : RecordPlan) (edition : Nat) :=
-  if edition = 0 then a.priorDecline else a.decline
 
 def replyTargets (seats : List Nat) (optional : Bool) :=
   if optional then seats ++ [0] else seats

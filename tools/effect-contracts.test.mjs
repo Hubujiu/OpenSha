@@ -133,8 +133,6 @@ test("installed action, event and set continuations are bound to the correct pro
   check(g,choice);
   check(g,{...choice,id:300016},/Foreign effect program/);
   check(g,{...choice,block:1},/offset/);
-  g.scenario.id="identity-pool-2-5-test";
-  check(g,choice);
   check(g,{kind:"judgeStart",judge:{reason:"event",actor:0}},/Missing judgment/);
   check(g,{kind:"judgeStart",judge:{reason:"event",actor:0,
     cursor:{actor:0,id:300007,block:0,index:0}}},/offset/);

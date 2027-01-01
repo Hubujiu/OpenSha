@@ -1,14 +1,14 @@
 import {yieldBetweenActions} from "./yield.ts";
 import { test,expect } from "nsh/test";
-import { newMatch,submit,restore,restoreAsync,encode } from "../engine/match.ts";
+import { newMatch,submit,restore,restoreAsync,encode,SAVE_VERSION } from "../engine/match.ts";
 import { legalActions,distances } from "../engine/rules.ts";
-import { saveIdentity,scenarioId } from "../engine/ruleset/pack.ts";
+import { saveIdentity } from "../engine/ruleset/pack.ts";
 import { identity } from "../standard/identity.ts";
 import { contest } from "../standard/contest.ts";
 import { automatic } from "../ui/session.ts";
 import { equip,hero,setup } from "./position.ts";
 
-test("v3 persists reconstructed commands and reads existing v1/v2 archives",()=>{
+test("only compact canonical commands survive a save and restore",()=>{
   const cfg=identity(6);
   const open=newMatch(cfg,93);
   const action=legalActions(open.state)[0];
@@ -17,13 +17,38 @@ test("v3 persists reconstructed commands and reads existing v1/v2 archives",()=>
   action.actor=100;
   expect(encode(m)).toBe(text);
   expect(restore(cfg,text)).toEqual(m);
-  const old={version:2,seed:93,scenario:cfg.id,rules:scenarioId(cfg,m.state.rules),moves:m.moves};
-  expect(text.length).toBeLessThan(JSON.stringify(old).length*.6);
-  expect(restore(cfg,JSON.stringify(old))).toEqual(m);
-  expect(restore(cfg,JSON.stringify({...old,version:1,rules:null}))).toEqual(m);
+  const data=JSON.parse(text);
+  expect(data.version).toBe(4);
+  expect(data.moves).toEqual([[m.moves[0].at,m.moves[0].actor,0,0]]);
+  expect(()=>restore(cfg,JSON.stringify({...data,moves:m.moves}))).toThrow();
   for(const row of [[0,0,4], [0,0,1], [0,0,99],null,[...JSON.parse(text).moves[0],42]]){
     expect(()=>restore(cfg,JSON.stringify({...JSON.parse(text),moves:[row]}))).toThrow();
   }
+});
+
+test("invalid envelopes and earlier versions fail before layout lookup, sync and async",async()=>{
+  const cfg=identity(5), data=JSON.parse(encode(newMatch(cfg,0)));
+  let lookups=0;
+  const lookup=(id:string)=>{lookups++;return id===cfg.id?cfg:undefined};
+  for(const overrides of [
+    ...[undefined,1,2,3,SAVE_VERSION+1,String(SAVE_VERSION)].map(version=>({version})),
+    ...[undefined,null,"0",-1,0.1,0x100000000].map(seed=>({seed})),
+    {scenario:null},{rules:null},{moves:{}},{moves:Array(50001).fill([])},
+    {state:{}},{rulePack:""},{extra:false},
+  ]){
+    const text=JSON.stringify({...data,...overrides});
+    expect(()=>restore(lookup,text)).toThrow("Unsupported save");
+    let message="";
+    try{await restoreAsync(lookup,text)}catch(e){message=String(e)}
+    expect(message.includes("Unsupported save")).toBe(true);
+  }
+  expect(lookups).toBe(0);
+  expect(()=>restore(()=>identity(6),JSON.stringify(data))).toThrow();
+  for(const seed of [0,0xffffffff]){
+    const m=newMatch(cfg,seed);
+    expect(await restoreAsync(lookup,encode(m))).toEqual(m);
+  }
+  expect(lookups).toBe(2);
 });
 
 test("same-id edited cards and shallowly frozen options cannot reuse a cached save key",()=>{

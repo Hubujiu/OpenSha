@@ -1,4 +1,3 @@
-import { pilotVersion } from "../content/hero-pilot.ts";
 import { heroCatalog, catalogHero } from "../content/hero-catalog.ts";
 import type { General, Scenario } from "../engine/cards.ts";
 import { heroRegistry } from "../engine/hero-registry.ts";
@@ -12,11 +11,11 @@ export const pilotRegistry = heroRegistry(qualified.map(row => ({
 
 export function pilotGeneral(versionKey:string):General {
   const row = catalogHero(versionKey);
-  if (row.general.versionKey === undefined || !row.identity.counts.length) throw new Error("Unknown legacy identity version");
+  if (row.general.versionKey === undefined || !row.identity.counts.length) throw new Error("Unknown pilot identity version");
   return row.general;
 }
 
-export function pilotIdentity(count=5, versionKey:string=pilotVersion, rulePack?:string):Scenario {
+export function pilotIdentity(count:number, versionKey:string, rulePack?:string):Scenario {
   pilotGeneral(versionKey);
   return heroIdentity(versionKey,rulePack,count);
 }

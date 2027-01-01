@@ -39,7 +39,7 @@ export function take(g: Game, name: string, suit?: Suit, rank?: number) {
 // Controlled positions retain all 162 physical cards. Only setup skips the
 // draft; every subsequent decision goes through the public command boundary.
 export function setup(hands: string[][], rules?: Definition[]): Game {
-  let g = createGame({ ...identity(5), rulePack: rules && definePack(rules) }, 0);
+  let g = createGame(identity(5,false,rules && definePack(rules)), 0);
   while (g.draft) g = choose(g, 0);
   g.drawPile = pack.map((_, i) => i);
   const roles: Role[] = ["主公", "反贼", "忠臣", "反贼", "内奸"];

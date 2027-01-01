@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import {createHash} from "node:crypto";
 import {spawnSync} from "node:child_process";
 import {mkdirSync,writeFileSync} from "node:fs";
 import {resolve} from "node:path";
@@ -7,13 +6,10 @@ import {project,certify,checkFrame} from "../engine/kernel.ts";
 import {encode,restore,submit} from "../engine/match.ts";
 import {chooseBotAction} from "../engine/bot.ts";
 import {perspective} from "../engine/view.ts";
-import {archivedPhase} from "../content/legacy-evidence.ts";
-import {legacyTranscript,namedSave} from "./legacy-replay.mjs";
 import {phaseSample} from "./phase-skip-samples.mjs";
 
-const accepted=[],rejected=[],missing=[],older=[],saves=[];
+const accepted=[],rejected=[],missing=[];
 const lines=xs=>xs.map(x=>JSON.stringify(x)+"\n").join("");
-const digest=x=>createHash("sha256").update(x).digest("hex");
 function negative(trace,label,edit,reason){
   const record=structuredClone(trace),last=record.moves.at(-1),before=record.moves.at(-2).next;
   certify(before,last.next,last.action);
@@ -27,38 +23,27 @@ function malformed(frame,label,edit){
   assert.throws(()=>checkFrame(frame),/missing or unsupported replay evidence/,label);
   missing.push({label,frame});
 }
-function inspect({match,trace},old){
+function inspect({match,trace}){
   const save=encode(match);
   const restored=restore(match.state.scenario,save);
   assert.equal(encode(restored),save);
   assert.deepEqual(project(restored.state),trace.moves.at(-1).next);
   accepted.push(trace);
-  if(!old)return;
-  // The original boolean layout existed with both the unversioned and
-  // versioned producers. No receipt can be inferred from a label.
-  const unversioned=legacyTranscript(trace),prior=structuredClone(trace);
-  const convert=(frame,old)=>Object.fromEntries(Object.entries(frame)
-    .map(([k,v])=>k==="phaseWindow"?[archivedPhase,old[archivedPhase]]:[k,v]));
-  prior.initial=convert(prior.initial,unversioned.initial);
-  for(const [i,e] of prior.moves.entries())e.next=convert(e.next,unversioned.moves[i].next);
-  accepted.push(unversioned,prior);
-  older.push(prior);
-  saves.push(namedSave(match));
 }
 
 const request=[100016,4],empty={request:[],answer:[]};
-for(const edition of [0,1]){
-  const {states,end}=phaseSample(edition);
+{
+  const {states,end}=phaseSample();
   for(const [n,size] of [[29,5],[30,4],[31,3],[33,3],[35,2],[37,1]]){
     const g=states[n].state;
     assert.deepEqual([g.prompt.actor,g.players[2].general.name,g.players[2].hand.length,g.players[2].hp],
       [2,"吕蒙",size,4]);
     assert.deepEqual(g.turn.flags,n===37?["usedAttack"]:[]);
     const open=end(n),waiting=open.match.state,w=project(waiting).phaseWindow;
-    if(n===37||!edition&&size<=4){
+    if(n===37){
       assert.deepEqual(w,empty);
       assert.deepEqual([waiting.prompt.actor,waiting.prompt.title],[3,"洛神"]);
-      inspect(open,!edition);
+      inspect(open);
       continue;
     }
     assert.deepEqual(w,{request,answer:[]});
@@ -92,29 +77,21 @@ for(const edition of [0,1]){
         const f=project(after);
         malformed(f,"no receipt",x=>delete x.phaseWindow.answer);
         malformed(f,"no request",x=>delete x.phaseWindow.request);
-        malformed(f,"legacy and current",x=>x[archivedPhase]=false);
+        malformed(f,"mixed schemas",x=>x.keji=false);
         malformed(f,"missing window",x=>delete x.phaseWindow);
         malformed(f,"extra field",x=>x.phaseWindow.unused=0);
       }
-      inspect(chosen,!edition);
+      inspect(chosen);
     }
   }
 
-  const {trace}=phaseSample(edition,16);
+  const {trace}=phaseSample(16);
   const [other,own]=trace.moves.slice(17);
   assert.deepEqual([other.action.actor,other.action.kind,other.action.costs,other.next.flags],[0,6,[21],[]]);
   assert.deepEqual([own.action.actor,own.action.kind,own.action.costs,own.next.flags],[2,6,[12],["usedAttack"]]);
   accepted.push(trace);
-  if(edition)negative(trace,"owner's Duel response erased",t=>t.flags=[],/forgotten attack/);
+  negative(trace,"owner's Duel response erased",t=>t.flags=[],/forgotten attack/);
 }
-
-// Pinned at 7adba414 by exporting the complete old pool-2 command paths,
-// hand/discard/equipment movements, turn clock, phase authority and saves.
-const channels=({revision,prompt,actor,count,owner,turn,phase,flags,keji,people,draw,discard,resolving,market,transfers,ticks})=>
-  [revision,prompt,actor,count,owner,turn,phase,flags,keji,people,draw,discard,resolving,market,transfers,ticks];
-assert.equal(digest(lines(older.map(({initial,moves})=>[channels(initial),
-  moves.map(({action,next})=>[action,channels(next)])]))),"baefa1c1a52f9048064fe6a8acd19d00aacd5fd5464d0786941ac34b4bea43b5");
-assert.equal(digest(saves.map(x=>x+"\n").join("")),"4bf74e3dd5623f9a102844fdaba71adc77b7ba018b738a8e71d3474e6c703bd8");
 
 if(process.argv.includes("--proof")){
   const path=resolve(".nsh/verify/phase-skip");
@@ -136,11 +113,11 @@ if(process.argv.includes("--proof")){
   writeFileSync(fields,JSON.stringify({complete:[accepted[0].initial,accepted.at(-1).initial],missing}));
   assert.equal(run(["frame-fields",fields]),"checked 2 frames and rejected "+missing.length+" missing fields");
   for(const [edit,error] of [
-    [x=>delete x[archivedPhase],/missing or mixed historical phase fields/],
-    [x=>x.phaseWindow=empty,/missing or mixed historical phase fields/],
-    [x=>x[archivedPhase]=true,/invalid historical phase request/],
+    [x=>delete x.evidenceVersion,/unknown or mixed replay evidence version/],
+    [x=>x.evidenceVersion=2,/unknown or mixed replay evidence version/],
+    [x=>x.keji=true,/unsupported replay fields/],
   ]){
-    const mixed=structuredClone(older[0]);
+    const mixed=structuredClone(accepted[0]);
     edit(mixed.moves[0].next);
     const negative=resolve(path,"mixed.ndjson");
     writeFileSync(negative,lines([mixed]));
@@ -148,4 +125,4 @@ if(process.argv.includes("--proof")){
   }
 }
 console.log("PHASE_SKIP "+JSON.stringify({prefixes:accepted.length,commands:accepted.reduce((n,x)=>n+x.moves.length,0),
-  mutations:rejected.length,wire:missing.length,historical:older.length}));
+  mutations:rejected.length,wire:missing.length}));

@@ -15,8 +15,7 @@ const versionKey="msgs-1379-classic",skillId="trial_gain",id=82001;
 const rulePack=definePack([{id,title:"试策",point:"prepare",requireAll:[{isTurn:{who:"owner"}}],
   bindTo:{skill:{name:skillKey(versionKey,skillId)}},
   body:askOwner(actOn({draw:{who:"owner",n:1}}))}]);
-const registry=new Map([[versionKey,{versionKey,legacyName:"大乔"}]]);
-const compiled=identitySkillBundles(registry,[{versionKey,skillIds:[skillId]}],[{versionKey,rulePack}]);
+const compiled=identitySkillBundles([{versionKey,skillIds:[skillId]}],[{versionKey,rulePack}]);
 const base=identity(5),seed=1;
 let g=createGame({...base,rulePack:compiled.rulePack},seed);
 const trace={initial:project(g),moves:[]};

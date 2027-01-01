@@ -97,7 +97,7 @@ function payment(s:Frame,w:Window){
   const a=reserveById(w.id);
   if(a.trigger!=="afterDamage")return;
   const pool=legal(s,w.owner,false);
-  const b=balance(a,s.people[w.owner].hand.length,s.people[w.target].hand.length,pool.length,s.ruleEdition??0);
+  const b=balance(a,s.people[w.owner].hand.length,s.people[w.target].hand.length,pool.length);
   if(b)return {...b,cards:b.draw?[]:pool};
 }
 

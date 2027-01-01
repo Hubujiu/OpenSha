@@ -11,7 +11,7 @@ import {pilotDecision} from "../tests/hero-pilot.ts";
 import {fleetSkills,wangJun} from "../tests/set-trials.ts";
 
 process.chdir(fileURLToPath(new URL("../",import.meta.url)));
-const mode=pilotIdentity();
+const mode=pilotIdentity(5,wangJun.versionKey);
 let m=newMatch(mode,0);
 let cancelled;
 const trace={initial:project(m.state),moves:[]},seen=new Set();
@@ -76,7 +76,7 @@ reportPilot(mode,[trace]);
 
 // Seven seats, seed 4: the owner cuts his own link, dies, and the
 // engine advances before asking for another command. Phase flags expire.
-const seven=pilotIdentity(7);
+const seven=pilotIdentity(7,wangJun.versionKey);
 let game=newMatch(seven,4),fatal=false;
 const deathTrace={initial:project(game.state),moves:[]};
 while(game.state.prompt && deathTrace.moves.length<5000){

@@ -9,7 +9,7 @@ import {command,project,certify} from "../engine/kernel.ts";
 import {simaMode,simaDecision} from "../tests/sima-pilot.ts";
 import {caoMode,caoDecision} from "../tests/cao-pilot.ts";
 import {caiDecision,caiMode} from "../tests/cai-pilot.ts";
-import {load} from "../standard/archive-session.ts";
+import {load} from "../tests/fixture-session.ts";
 import {pilotSpeech} from "../ui/hero-voice.ts";
 
 mkdirSync(".nsh/verify",{recursive:true});
@@ -128,6 +128,9 @@ function checkSequences(traces){
   if(result.error)throw result.error;
   assert.equal(result.status,0,result.stderr);
   assert(result.stdout.includes("Lean rejected "+count+" other sequence choices."),result.stdout);
+  const recovery=traces[2].moves.findIndex(m=>m.next.series?.notice?.branch==="peach");
+  assert.equal(recovery,92);
+  assert.deepEqual(traces[2].moves[recovery].next.series.notice.targets,[0]);
   const cases=[
     [1,6,t=>t.series.played[0].name="酒"],
     [1,6,t=>delete t.series],
@@ -146,8 +149,8 @@ function checkSequences(traces){
     [1,22,t=>t.series.menu.choices.reverse()],
     [1,23,t=>t.series.notice.cards.reverse()],
     [1,23,t=>t.series.notice.face="桃"],
-    [2,91,t=>t.series.notice.face=""],
-    [2,91,t=>t.series.notice.targets=[]]
+    [2,recovery,t=>t.series.notice.face=""],
+    [2,recovery,t=>t.series.notice.targets=[]]
   ];
   for(const [i,n,change] of cases){
     const trace=traces[i],s=trace.moves[n-1].next,{action,next}=trace.moves[n];

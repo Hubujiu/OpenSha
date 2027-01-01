@@ -68,7 +68,7 @@ function charged(s:Frame,t:Frame,owner:number,due:number){
 function valid(s:Frame,w:Ticket){
   const {stage,menu,owner,target,card}=w,p=s.people[owner],q=s.people[target];
   if((stage==="offer")!==(w.source!==null)||s.prompt!==2||s.actor!==(stage==="equip"?target:owner)||!p||!q||q.life!==0)return false;
-  if(stage!=="offer"&&!(stage==="reply"&&s.ruleEdition===1)&&(w.claim!==undefined||w.materials!==undefined))return false;
+  if(stage!=="offer"&&stage!=="reply"&&(w.claim!==undefined||w.materials!==undefined))return false;
   if(stage==="reply"||stage==="follow"){
     const a=transferAt("lastReply",p.general);
     if(!a||a.id!==w.id||owner!==s.owner||s.phase!==3||p.life!==0||owner===target||
@@ -103,16 +103,16 @@ function valid(s:Frame,w:Ticket){
 export function transferMatches(s:Frame,t:Frame,c:Command){
   // A successful defence (including an ally's payment) cannot open a
   // capture for an unanswered use of these same physical materials.
-  if(s.ruleEdition===1&&s.demand===1&&c.kind===6&&s.pilot.aims.includes(s.aidedTarget)&&
+  if(s.demand===1&&c.kind===6&&s.pilot.aims.includes(s.aidedTarget)&&
       s.pilot.slash.length&&t.pilot.tag==="loyalty"&&eq(s.pilot.slash,t.pilot.slash)&&!t.pilot.dodges.length)return false;
   const w=s.pilot.transfer,v=t.pilot.transfer;
   if(v&&(!valid(t,v)||
     v.stage==="give"&&(w?.stage!=="offer"||c.choice!==0||v.id!==w.id||v.owner!==w.owner||v.target!==w.target)||
     v.stage==="equip"&&(w?.stage!=="give"||v.id!==w.id||v.owner!==w.owner||v.target!==w.target||v.card!==w.menu[c.choice])||
-    v.stage==="reply"&&(s.demand!==1||c.kind!==6||v.target!==s.actor||s.ruleEdition===1&&s.aidedTarget!==s.actor||
+    v.stage==="reply"&&(s.demand!==1||c.kind!==6||v.target!==s.actor||s.aidedTarget!==s.actor||
       c.name!==(v.claim??"")||!eq(c.costs,v.materials??[v.card!])||!c.costs.every(id=>
         t.transfers.some(m=>m.id===id&&m.dst===2&&!m.bottom&&
-          (m.src===hand(s.actor)||s.ruleEdition===1&&[1,3].includes(m.src-hand(s.actor))))))||
+          (m.src===hand(s.actor)||[1,3].includes(m.src-hand(s.actor))))))||
     v.stage==="follow"&&(w?.stage!=="reply"||w.id!==v.id||w.owner!==v.owner||v.target!==w.menu[c.choice])))return false;
   if(!w)return true;
   if(!valid(s,w)||c.kind!==0||c.choice<0||c.choice>=s.count)return false;

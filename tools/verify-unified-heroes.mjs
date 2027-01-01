@@ -75,7 +75,7 @@ import {identity} from "../standard/identity.ts";
 import {newMatch,submit} from "../engine/match.ts";
 import {chooseBotAction} from "../engine/bot.ts";
 import {perspective} from "../engine/view.ts";
-import {automatic,layoutIndex,load,serialize,archiveTable} from "../standard/archive-session.ts";
+import {automatic,layoutIndex,load,serialize,installedTable} from "../tests/fixture-session.ts";
 
 const root=fileURLToPath(new URL("../",import.meta.url));
 process.chdir(root);
@@ -157,8 +157,7 @@ const reject=scenario=>{
   negativeControls++;
 };
 
-// Independent compatibility matrix from the original pilotIdentity gate.
-// Product's five-seat default must not erase the six older 4–8 seat layouts.
+// Check the isolated test layouts against an independent seat and rule matrix.
 const multiSeat=new Set(["msgs-3670-classic","msgs-2973-classic","msgs-12409-classic",
   "msgs-13237-classic","msgs-4367-classic","msgs-4743-classic"]);
 const customRules=new Set(["msgs-13237-classic","msgs-4367-classic","msgs-4743-classic"]);
@@ -171,14 +170,14 @@ for(const row of heroCatalog.filter(row=>row.general.versionKey)){
       assert.throws(()=>pilotIdentity(count,row.versionKey));negativeControls++;
       continue;
     }
-    const old=pilotIdentity(count,row.versionKey),unified=heroIdentity(row.versionKey,undefined,count);
-    assert.deepEqual(old,unified);
-    assert.deepEqual(heroScenarioById(old.id),old);
-    assert.equal(layoutIndex(old),count-4);
+    const scenario=pilotIdentity(count,row.versionKey);
+    assert.deepEqual(scenario,heroIdentity(row.versionKey,undefined,count));
+    assert.deepEqual(heroScenarioById(scenario.id),scenario);
+    assert.equal(layoutIndex(scenario),count-4);
     if(multiSeat.has(row.versionKey)){
-      const match=newMatch(old,4),saved=serialize(match);
+      const match=newMatch(scenario,4),saved=serialize(match);
       assert.equal(serialize(load(saved)),saved);
-      layoutRows.push({versionKey:row.versionKey,seats:count,scenarioId:old.id,
+      layoutRows.push({versionKey:row.versionKey,seats:count,scenarioId:scenario.id,
         openingSaveSha256:createHash("sha256").update(saved).digest("hex")});
     }
   }
@@ -206,7 +205,7 @@ for(const row of heroCatalog){
     reject({...scenario,identity:{...config,generals:[...config.generals,other]}});
     if(!row.identity.customRules)reject({...scenario,rulePack:scenario.rulePack===undefined?"{}":undefined});
   }
-  let match=archiveTable.choose(row.versionKey,1);
+  let match=installedTable.choose(row.versionKey,1);
   assert.deepEqual(match.state.players[0].general,{...profile,versionKey:row.versionKey});
   assert.equal(match.state.scenario.identity.generals.length,heroCatalog.length);
   assert.equal(match.state.seed,1);
@@ -330,13 +329,13 @@ const files=[...inputs("engine"),...inputs("content"),...inputs("standard"),"ui/
   .map(file=>file.replaceAll("\\","/")).sort();
 const digest=createHash("sha256");
 for(const file of files)digest.update(file+"\0").update(readFileSync(file)).update("\0");
-const report={schema:2,node:process.version,sourceSha256:digest.digest("hex"),sourceFiles:files.length,
-  scope:"79 legacy five-seat selections; six original 4–8 seat factory/opening layouts; one exact registered 27-candidate historical composition with both qualified owners selected",
+const report={schema:3,node:process.version,sourceSha256:digest.digest("hex"),sourceFiles:files.length,
+  scope:"79 installed five-seat selections, six 4–8 seat test profiles and one registered 27-candidate composition with both qualified owners selected",
   doesNotEstablish:["all host paths formalized","arbitrary lineup behavior","full formal refinement","textual equivalence to source materials"],
   summary:{versions:rows.length,initialSkillBindings:133,completeGames:rows.length,
     submittedMoves:rows.reduce((sum,row)=>sum+row.moves,0),coldRestores:rows.length*2,negativeControls,
     executableDslSkills:heroSkillBindingCounts.dsl,completeDslHeroes:heroSkillBindingCounts.completeDslHeroes,
-    legacyLayoutOpenings:layoutRows.length,legacyLayoutColdRestores:layoutRows.length,
+    multiSeatOpenings:layoutRows.length,multiSeatColdRestores:layoutRows.length,
     compositionGames:compositionRows.reduce((sum,row)=>sum+row.completeGames,0),
     compositionMoves:compositionRows.reduce((sum,row)=>sum+row.submittedMoves,0),
     compositionColdRestores:compositionRows.reduce((sum,row)=>sum+row.coldRestores,0)},rows,layoutRows,compositionRows};

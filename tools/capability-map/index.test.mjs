@@ -19,7 +19,7 @@ import {html} from './report.mjs';
 import {runtimeMap} from './runtime.mjs';
 import {profilesFor} from './skills.mjs';
 import {bindStages} from './stage-bindings.mjs';
-import {versionCases} from './versions.mjs';
+import {ruleCases} from './rule-cases.mjs';
 
 const {inventory:inv}=readCapabilityInputs(),installed=compareInstalled(installedInputs());
 const m=await buildMap(),{summary:s,materials}=m;
@@ -68,37 +68,36 @@ test('committed plays, selective replies and phase closure are distinct history 
   }
 });
 
-test('old event bodies, host choices and replay-only fields stay separate in both directions',()=>{
-  const versions=m.programs.versionCases;
+test('active rule checks link to the right execution sites in both directions',()=>{
+  const versions=m.programs.ruleCases;
   assert.equal(versions.length,8);
-  assert.deepEqual(m.programs.editions.map(e=>e.id),[300007,300016]);
   assert.deepEqual(versions.filter(v=>v.scope==='回放凭据').map(v=>v.id),[300014,300015]);
   for(const v of versions){
     const r=one('rule',String(v.id));
-    assert.deepEqual(r.versionCases,[v]);
-    assert.deepEqual(lookup(m,'skill',v.key).find(s=>s.key===v.key).versionCases,[v]);
-    assert(v.earlier&&v.current&&v.sites.every(s=>s.symbol&&s.line>0));
-    for(const k of v.effects)assert(one('effect',k).versionCases.includes(v));
+    assert.deepEqual(r.ruleCases,[v]);
+    assert.deepEqual(lookup(m,'skill',v.key).find(s=>s.key===v.key).ruleCases,[v]);
+    assert(v.current&&v.sites.every(s=>s.symbol&&s.line>0));
+    for(const k of v.effects)assert(one('effect',k).ruleCases.includes(v));
   }
   for(const [name,ids] of [['遗计',[300007,300014]],['忠勇',[700002,700003]]]){
     const rows=lookup(m,'skill',name);
     assert.equal(rows.length,ids.length);
-    assert.deepEqual(rows.map(r=>r.versionCases[0].id).sort(),ids);
-    for(const r of rows)assert.equal(r.versionCases.length,1);
+    assert.deepEqual(rows.map(r=>r.ruleCases[0].id).sort(),ids);
+    for(const r of rows)assert.equal(r.ruleCases.length,1);
   }
-  assert.match(one('skill','克己').versionCases[0].current,/未超限/);
+  assert.match(one('skill','克己').ruleCases[0].current,/未超限/);
   const refill=one('rule','1300002');
-  assert.deepEqual(refill.editions,[]);
-  assert.match(refill.versionCases[0].earlier,/补一张/);
-  assert.match(refill.versionCases[0].current,/补四张/);
-  const check=(programs,skills=m.skills)=>versionCases(programs,skills,x=>x);
+  assert.match(refill.ruleCases[0].current,/补四张/);
+  const check=(programs,skills=m.skills)=>ruleCases(programs,skills,x=>x);
   const changed=structuredClone(m.programs);
   changed.rules.find(p=>p.rule.id===1300002).rule.less[3]='hand';
   assert.throws(()=>check(changed),assert.AssertionError);
-  assert.throws(()=>check({...m.programs,editions:m.programs.editions.slice(1)}),/Replaced programs/);
+  const optional=structuredClone(m.programs);
+  optional.rules.find(p=>p.id===300016).rule.record[5]='放弃';
+  assert.throws(()=>check(optional),assert.AssertionError);
   const wrong=structuredClone(m.skills);
   wrong.find(s=>s.key==='克己').executableRules[0].context=[];
-  assert.throws(()=>check(m.programs,wrong),/Version context/);
+  assert.throws(()=>check(m.programs,wrong),/Rule context/);
 });
 
 test('effect shapes and all secondary selectors keep distinct type and site evidence',()=>{
@@ -141,8 +140,8 @@ test('shared IDs keep the printed and granted stages separate',()=>{
   assert.deepEqual(new Set(r.skillKeys),new Set([id,'msgs-263-classic/sk-265']));
   assert.deepEqual(one('skill',id).variants.map(v=>v.value),['grant']);
   assert(!one('skill','自立').variants.some(v=>v.value==='grant'));
-  assert.equal(one('rule','300016').editions.length,1);
-  assert.equal(one('rule','300007').editions[0].key,'遗计');
+  assert.equal(one('rule','300016').ruleCases.length,1);
+  assert.equal(one('rule','300007').ruleCases[0].key,'遗计');
   assert.equal(one('rule','5').name,'无中生有');
   assert.equal(one('rule','200008').name,'木牛流马');
   assert.deepEqual(one('operation','cost.store').cards,['木牛流马']);

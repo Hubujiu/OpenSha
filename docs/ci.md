@@ -16,7 +16,7 @@
 | 画风检查器 | `art` 检查全部已登记立绘 |
 | CI 调度、手动全量运行 | 全部三项 |
 
-多类改动取并集。美术任务只安装图像处理依赖，无需 NSH、Lean 或制版字体。PR 不要求界面截图或像素一致。涉及代码的 PR 在常规检查后，还运行一次 Windows 和 Web 五人完整对局：空档开局、真人出牌、冷启动恢复、AI 托管、终局清档与返回大厅。旧玩法继续通过底层规则及旧档恢复测试保存，不重新开放其新局入口。
+多类改动取并集。美术任务只安装图像处理依赖，无需 NSH、Lean 或制版字体。PR 不要求界面截图或像素一致。涉及代码的 PR 在常规检查后，还运行一次 Windows 和 Web 五人完整对局：空档开局、真人出牌、冷启动恢复、AI 托管、终局清档与返回大厅。其他模式仅参与独立引擎试验。客户端和验档命令只读取当前五人池的 v4 存档。
 
 ## 五人试玩构建
 
@@ -26,7 +26,7 @@
 - `opensha-five-player-web`：静态站点，使用本地 HTTP 服务打开。
 - `opensha-five-player-source`：完整对应源码 `OpenSha-source.zip` 和构建信息。
 
-每个运行包都带 `PLAY.txt`、项目与素材许可、NSH 许可、`build.json` 和文件摘要。构建信息记录实际 checkout 的提交与 tree；PR 工作流通常验证合并结果提交，不能只凭文件名把旧运行的产物当作当前源码。成功构建是开发试玩交付，不创建 GitHub Release，也不修改项目的正式版本号。
+每个运行包都带 `PLAY.txt`、项目与素材许可、NSH 许可、`build.json` 和文件摘要。构建信息中的 `saveVersion` 记录可读取的存档格式。核对源码时请比较提交和文件树，PR 工作流通常验证合并结果提交。成功构建是开发试玩交付，不创建 GitHub Release，也不修改项目的正式版本号。
 
 从干净且已提交的工作树本地复现：
 
@@ -40,7 +40,7 @@ Windows 打包显式将 `NSH_RUNTIME` 指向已安装 NSH 0.9.0 的 `runtime/`�
 
 ## 规则对照
 
-`code` 先检查[准入表](roster.md)与 TypeScript、Lean、素材引用的生成文件，再运行已知反例、固定参考版本和产品边界测试。Web 打包时按文件摘要检查独立立绘、缩略图、牌面和装备报牌音，缺文件和混入暂缓项都会失败。历史目录继续参加单独的回归。完整规则验证批次还会独立复算选将、五席混搭、合法命令、恢复和终局，详见[开局验证](unified/identity-layouts.md)。
+`code` 先检查[准入表](roster.md)与 TypeScript、Lean、素材引用的生成文件，再运行已知反例、固定参考版本和产品边界测试。Web 打包时按文件摘要检查独立立绘、缩略图、牌面和装备报牌音，缺文件和混入暂缓项都会失败。未准入的试编目录只参加独立回归。完整规则验证批次还会独立复算选将、五席混搭、合法命令、恢复和终局，详见[开局验证](unified/identity-layouts.md)。
 
 ```sh
 node tools/roster/index.mjs --check
@@ -48,7 +48,7 @@ node tools/skill-materials/installed.mjs --require-aligned
 node --test tools/roster/release.test.mjs tools/roster/play.test.mjs
 ```
 
-`code` 在界面测试前检查状态写入路径、能力清单和历史局回放。修改引擎后，先用 `node tools/ability-inventory/atomic-hosts.mjs` 排查绕过公共操作的写入。确认变更符合预期后，可在本地重新生成受影响的记录。
+`code` 在界面测试前检查状态写入路径、能力清单和确定性开局和当前回放。修改引擎后，先用 `node tools/ability-inventory/atomic-hosts.mjs` 排查绕过公共操作的写入。确认变更符合预期后，可在本地重新生成受影响的记录。
 
 ```sh
 node tools/ability-inventory/index.mjs --write
@@ -56,7 +56,7 @@ node tools/capability-map/index.mjs --write
 node tools/verify-unified-heroes.mjs --write
 ```
 
-检查 `git diff -- docs/unified`。即使只有源码摘要变化，也要核对历史对局的步数、结局和存档摘要。若行为发生变化，先核实规则、重放和旧档兼容性。CI 只校验已提交的记录。
+检查 `git diff -- docs/unified`。核对开局选择、步数、结局、合法命令和当前格式的存取结果。若行为发生变化，先定位首个分歧，复验对应规则与反例。CI 只校验已提交的记录。
 
 [参考读取器](../tools/roster/reference.mjs)从固定提交读取 7 个规则文件。每个文件先统一为 LF 并核对 SHA-256。默认需要连接 raw.githubusercontent.com。离线复验可设置 `NONAME_CORE` 指向同一固定提交的 `apps/core` 目录，也可用 `node tools/roster/noname.mjs PATH_TO_APPS_CORE` 单独比对。缺少文件、错误摘要或未覆盖的启用技能都会使检查失败。
 

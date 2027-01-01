@@ -34,11 +34,12 @@ if (contents(output) !== contents(destination)) {
 }
 
 // Load the actual app's modules only once the generated file has been checked.
-const { inspectContest, verifyContests } = await import("./verify-contests.mjs");
+const { verifyContests } = await import("./verify-contests.mjs");
 const { rule } = await import("../engine/vm.ts");
 const { project, command, certify, authorize } = await import("../engine/kernel.ts");
-const { act, createGame, chooseBotAction, checkState, perspective, legalActions, restore } = await import("../engine/index.ts");
+const { act, createGame, chooseBotAction, checkState, perspective, legalActions } = await import("../engine/index.ts");
 const { identity } = await import("../standard/identity.ts");
+const { load } = await import("../ui/session.ts");
 run(runner,["samples",samples]);
 const vectors = JSON.parse(contents(samples));
 for (const {name,args,value} of vectors) assert.equal(rule(name,...args),value,name+"("+args+")");
@@ -53,15 +54,8 @@ const modes=[4,5,6,7,8].map(n=>identity(n)).concat(identity(8,true));
 // Rebuild the clock, private card ledger and pending prompts from a local
 // seed + command log. No JSON snapshot or untrusted scenario code is loaded.
 function inspectSave(file) {
-  const json = readFileSync(file,"utf8");
-  if (json.length > 12_000_000) throw new Error("Save too large");
-  const id = JSON.parse(json).scenario;
-  const base = modes.find(s=>s.id === id);
-  assert.ok(base,"Unsupported identity save");
-  const packIndex = process.argv.indexOf("--pack");
-  const mode = packIndex < 0 ? base : {...base,rulePack:contents(resolve(process.argv[packIndex+1]))};
-  const expected = restore(mode,json);
-  let s = createGame(mode,expected.state.seed);
+  const expected = load(readFileSync(file,"utf8"));
+  let s = createGame(expected.state.scenario,expected.state.seed);
   const reconstructed = {initial:project(s),moves:[]};
   for (const a of expected.moves) {
     s = act(s,a);
@@ -78,19 +72,16 @@ function inspectSave(file) {
 const index = process.argv.indexOf("--save");
 if (index !== -1) {
   assert.ok(process.argv[index+1],"Expected --save FILE");
-  const file=resolve(process.argv[index+1]);
-  const text=readFileSync(file,"utf8");
-  if(text.length<=12000000 && JSON.parse(text)?.scenario?.startsWith("contest-")) {
-    const p=process.argv.indexOf("--pack");
-    inspectContest(runner,work,file,p<0?undefined:contents(resolve(process.argv[p+1])));
-    process.exit(0);
-  }
+  assert.ok(!process.argv.includes("--pack"),"Product saves cannot override their rule pack");
   const checked=inspectSave(resolve(process.argv[index+1]));
   console.log("Verified local save. Last revision "+checked.revision+", "+(checked.result??"unfinished")+".");
   process.exit(0);
 }
-const sample = inspectSave(resolve(formal,"examples/last-wine.json"));
-assert.ok(sample.turn.pending && !sample.turn.wine && sample.turn.drank);
+const sample = inspectSave(resolve(formal,"examples/discard-choice.json"));
+assert.equal(sample.revision,7);
+assert.equal(sample.prompt?.actor,0);
+assert.equal(sample.players[0].hand.length,sample.players[0].hp);
+assert.deepEqual(project(sample).phaseWindow.request,[100016,4]);
 const unfinished=spawnSync(runner,["verify",resolve(work,"save.trace.ndjson")],{cwd:formal,encoding:"utf8"});
 assert.ok(unfinished.status !== 0 && unfinished.stderr.includes("incomplete game"),
   "Strict match verification must reject unfinished prefixes");

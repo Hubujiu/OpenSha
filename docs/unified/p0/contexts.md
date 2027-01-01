@@ -35,27 +35,27 @@
 | [decisions.ts#L28](../../../engine/atomic/decisions.ts#L28) | `recordFace` | `has(a.key)` | compiled-programs | 1 |
 | [decisions.ts#L34](../../../engine/atomic/decisions.ts#L34) | `matrixReady` | `has(a.key)` | compiled-programs | 1 |
 | [delays.ts#L27](../../../engine/atomic/delays.ts#L27) | `ready` | `has(a.key)` | compiled-programs | 2 |
-| [events.ts#L51](../../../engine/atomic/events.ts#L51) | `eventRules` | `has(row.key)` | compiled-programs | 19 |
-| [events.ts#L191](../../../engine/atomic/events.ts#L191) | `lower` | `learned(a.key)` | compiled-programs | 1 |
-| [events.ts#L272](../../../engine/atomic/events.ts#L272) | `startEvent` | `has(a.key)` | compiled-programs | 16 |
-| [events.ts#L310](../../../engine/atomic/events.ts#L310) | `eventCondition` | `has(a.key)` | compiled-programs | 1 |
-| [events.ts#L332](../../../engine/atomic/events.ts#L332) | `eventTurnOver` | `has(a.key)` | compiled-programs | 1 |
-| [events.ts#L348](../../../engine/atomic/events.ts#L348) | `eventGifts` | `has(a.key)` | compiled-programs | 1 |
+| [events.ts#L50](../../../engine/atomic/events.ts#L50) | `eventRules` | `has(row.key)` | compiled-programs | 19 |
+| [events.ts#L179](../../../engine/atomic/events.ts#L179) | `lower` | `learned(a.key)` | compiled-programs | 1 |
+| [events.ts#L260](../../../engine/atomic/events.ts#L260) | `startEvent` | `has(a.key)` | compiled-programs | 16 |
+| [events.ts#L298](../../../engine/atomic/events.ts#L298) | `eventCondition` | `has(a.key)` | compiled-programs | 1 |
+| [events.ts#L320](../../../engine/atomic/events.ts#L320) | `eventTurnOver` | `has(a.key)` | compiled-programs | 1 |
+| [events.ts#L336](../../../engine/atomic/events.ts#L336) | `eventGifts` | `has(a.key)` | compiled-programs | 1 |
 | [fields.ts#L36](../../../engine/atomic/fields.ts#L36) | `ready` | `has(a.key)` | compiled-programs | 6 |
 | [fields.ts#L263](../../../engine/atomic/fields.ts#L263) | `activeField` | `has(a.grant.key)` | compiled-programs | 2 |
 | [gifts.ts#L30](../../../engine/atomic/gifts.ts#L30) | `available` | `has(a.key)` | compiled-programs | 7 |
 | [history.ts#L28](../../../engine/atomic/history.ts#L28) | `eligible` | `has(a.key)` | compiled-programs | 1 |
 | [history.ts#L88](../../../engine/atomic/history.ts#L88) | `historyReady` | `has(a.key)` | compiled-programs | 1 |
 | [intercepts.ts#L40](../../../engine/atomic/intercepts.ts#L40) | `active` | `has(a.key)` | compiled-programs | 5 |
-| [judgments.ts#L24](../../../engine/atomic/judgments.ts#L24) | `ready` | `has(a.key)` | compiled-programs | 2 |
+| [judgments.ts#L23](../../../engine/atomic/judgments.ts#L23) | `ready` | `has(a.key)` | compiled-programs | 2 |
 | [offers.ts#L27](../../../engine/atomic/offers.ts#L27) | `ready` | `has(a.key)` | compiled-programs | 6 |
 | [progress.ts#L22](../../../engine/atomic/progress.ts#L22) | `ready` | `has(a.key)` | compiled-programs | 4 |
 | [progress.ts#L109](../../../engine/atomic/progress.ts#L109) | `ownsGrant` | `has(a.grant.key)` | compiled-programs | 1 |
 | [queries.ts#L17](../../../engine/atomic/queries.ts#L17) | `active` | `has(key)` | compiled-programs | 16 |
 | [reactions.ts#L32](../../../engine/atomic/reactions.ts#L32) | `ready` | `has(a.key)` | compiled-programs | 5 |
-| [records.ts#L43](../../../engine/atomic/records.ts#L43) | `authorized` | `has(a.key)` | compiled-programs | 3 |
+| [records.ts#L41](../../../engine/atomic/records.ts#L41) | `authorized` | `has(a.key)` | compiled-programs | 3 |
 | [refunds.ts#L20](../../../engine/atomic/refunds.ts#L20) | `listener` | `has(a.key)` | compiled-programs | 1 |
-| [reserves.ts#L38](../../../engine/atomic/reserves.ts#L38) | `ready` | `has(a.key)` | compiled-programs | 6 |
+| [reserves.ts#L37](../../../engine/atomic/reserves.ts#L37) | `ready` | `has(a.key)` | compiled-programs | 6 |
 | [sequences.ts#L28](../../../engine/atomic/sequences.ts#L28) | `enabled` | `has(a.key)` | compiled-programs | 2 |
 | [sets.ts#L26](../../../engine/atomic/sets.ts#L26) | `bearer` | `has(a.key)` | compiled-programs | 6 |
 | [staged.ts#L41](../../../engine/atomic/staged.ts#L41) | `owner` | `has(a.key)` | compiled-programs | 3 |
@@ -63,8 +63,8 @@
 | [strikes.ts#L48](../../../engine/atomic/strikes.ts#L48) | `enabled` | `has(a.key)` | compiled-programs | 2 |
 | [suits.ts#L21](../../../engine/atomic/suits.ts#L21) | `ready` | `has(a.key)` | compiled-programs | 2 |
 | [transfers.ts#L36](../../../engine/atomic/transfers.ts#L36) | `program` | `has(h.key)` | compiled-programs | 3 |
-| [rules.ts#L344](../../../engine/rules.ts#L344) | `materials` | `has(key)` | compiled-programs | 1 |
-| [rules.ts#L411](../../../engine/rules.ts#L411) | `activeSkills.ready` | `has(name)` | literal-callers | 1 |
+| [rules.ts#L343](../../../engine/rules.ts#L343) | `materials` | `has(key)` | compiled-programs | 1 |
+| [rules.ts#L409](../../../engine/rules.ts#L409) | `activeSkills.ready` | `has(name)` | literal-callers | 1 |
 
 ## 实验台订阅副本
 
@@ -173,7 +173,7 @@
 | 协力 | 同盟出牌阶段 | 交一张可赠手牌给同伴 | 次数与期限、选择实体牌、交给他人 | supply、flag、gift | [events.ts#L195](../../../engine/contest/events.ts#L195)、[events.ts#L241](../../../engine/contest/events.ts#L241) |
 | 强易 | 同盟首位出牌阶段 | 选未交换过的角色取一至两张，再交还等量手牌 | 次数与期限、选择角色、获取他人牌、交给他人、交换牌 | trade、take、gift | [events.ts#L212](../../../engine/contest/events.ts#L212) |
 | 内讧 | 阵亡归因 | 记录同盟破裂与失败 | 阵亡与结局、模式专属状态 | — | [verdict.ts#L98](../../../engine/contest/verdict.ts#L98) |
-| 接阵 | 替补进入时 | 替换出阵角色并重建该座位技能 | 模式专属状态、授予或借用技能、回合与阶段推进 | — | [verdict.ts#L162](../../../engine/contest/verdict.ts#L162) |
+| 接阵 | 替补进入时 | 替换出阵角色并重建该座位技能 | 模式专属状态、授予或借用技能、回合与阶段推进 | — | [verdict.ts#L160](../../../engine/contest/verdict.ts#L160) |
 
 ## 系统流程
 

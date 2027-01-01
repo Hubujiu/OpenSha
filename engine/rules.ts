@@ -1,5 +1,4 @@
 import {replyUse} from "./reply-use.ts";
-import {ruleEdition} from "../content/identity-pool.ts";
 import {exceptionFlag,suitExempt,suitIndex} from "./skill-dsl/reserve-book.ts";
 import {giftLimit} from "./skill-dsl/gift-book.ts";
 import {activeGift} from "./atomic/gifts.ts";
@@ -383,15 +382,15 @@ function materials(g: Game, p: Player, q: Prompt) {
 export function responses(g: Game, q: Prompt,inputs?:readonly Material[]): Action[] {
   if(g.scenario.training && q.kind==="rescue" && (!rescueAllowed(g,q.actor,q.target) || barred(g,q.actor,q.target)))return [];
   if(g.scenario.training && q.kind==="borrow" && barred(g,q.actor,q.target))return [];
-  const permit=permissions(g,q.actor);
-  return (inputs??materials(g, g.players[q.actor], q)).filter(m => {
+  const p=g.players[q.actor],permit=permissions(g,q.actor);
+  const use=replyUse(q.kind),ban=g.useRecord?.ban;
+  const locked=g.scenario.training&&q.actor===g.turn.lockedHand;
+  return (inputs??materials(g,p,q)).filter(m => {
     if(q.kind==="evade"&&g.strikes&&denySuit(g,q.attack.strikeId,q.actor,m))return false;
-    if((m.materials??[m.card]).some(id=>blockedMaterial(g,q.actor,id)))return false;
-    if(["evade","rescue","borrow","counter"].includes(q.kind) && (m.materials??[m.card]).some(id=>suitForbidden(g,g.players[q.actor],id)))return false;
-    if(g.useRecord?.ban.actor===q.actor && replyUse(ruleEdition(g.scenario),q.kind) &&
-      (m.materials??[m.card]).some(id=>g.useRecord!.ban.cards.includes(id)))return false;
-    if(g.scenario.training && q.actor===g.turn.lockedHand &&
-      (m.materials??[m.card]).some(id=>g.players[q.actor].hand.includes(id)))return false;
+    const ids=m.materials??[m.card];
+    if(ids.some(id=>blockedMaterial(g,q.actor,id)))return false;
+    if(use&&ids.some(id=>suitForbidden(g,p,id)||ban?.actor===q.actor&&ban.cards.includes(id)))return false;
+    if(locked&&ids.some(id=>p.hand.includes(id)))return false;
     const card=def(g,m);
     if(!canRespond(q,card) || permit && !permit(q.kind==="rescue"?"save":"respond",card,m))return false;
     if(q.kind==="assist" && q.request.kind==="lordAttack"){
@@ -407,7 +406,6 @@ export function responses(g: Game, q: Prompt,inputs?:readonly Material[]): Actio
 
 function activeSkills(g: Game, p: Player) {
   const out: string[] = [];
-  const others = g.players.filter(t => p !== t && t.life === "alive");
   const ready = (name: string) => has(p, name) && !g.turn.flags.includes(name);
   out.push(...closingActions(g,p),...activeSets(g,p));
   out.push(...activeOffers(g,p));
