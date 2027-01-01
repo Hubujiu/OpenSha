@@ -58,10 +58,15 @@ export function prohibits(owner:SkillOwner,face:string,shape:QueryFacts["shape"]
 export function unboundedRange(owner:SkillOwner,face:string,trick:boolean) {
   return querySkills(owner,"unlimitedRange",{face,shape:trick?"trick":"other"}).length>0;
 }
+export function responseRule(owner:SkillOwner,request:"duel"|"evade"){
+  let rule:CompiledQuery|undefined;
+  for(const row of querySkills(owner,"responseCount",{request})){
+    if(Number(row.value)>Number(rule?.value??1))rule=row;
+  }
+  return rule;
+}
 export function responseCount(owner:SkillOwner,request:"duel"|"evade"){
-  let count=1;
-  for(const row of querySkills(owner,"responseCount",{request}))count=Math.max(count,Number(row.value));
-  return count;
+  return Number(responseRule(owner,request)?.value??1);
 }
 export function recoveryBonus(p:Player,source:Player,lord:boolean){
   const faction=source.concealed?"hidden":source.general?.faction??"hidden";

@@ -4,10 +4,29 @@ import assert from "node:assert/strict";
 import {poolKeys} from "../../content/identity-pool.ts";
 import {startChosenProductTable} from "../../standard/product-table.ts";
 
+// Ordinary draft, without a private roster or a hand-edited starting deck.
+export function classicTable() {
+  return startChosenProductTable("msgs-228-classic",602);
+}
+
 // These are ordinary player choices by revision, including the real
 // five-seat draft. All unlisted commands use the regular bot policy.
 // Resume immediately before the boundary and play through the result.
 export function* timingGames() {
+  const classic=classicTable();
+  yield {
+    id:"classic",scenario:classic.state.scenario,seed:classic.state.seed,draft:classic.moves,coldAt:49,
+    checkTiming(g,a,next) {
+      assert.deepEqual(g.players.map(p=>p.general.name),["关羽","赵云","吕布","华佗","甘宁"]);
+      const p=g.players[3],saved=next.players[3];
+      assert.equal(g.prompt.kind,"rescue");
+      assert.deepEqual([a.type,a.actor,a.card,a.as],["respond",3,p.equipment.defensive,"桃"]);
+      assert.deepEqual([p.hp,p.hand.length,saved.hp,saved.life],[0,0,1,"alive"]);
+      assert.equal(saved.equipment.defensive,undefined);
+      assert.equal(saved.equipment.offensive,p.equipment.offensive);
+      assert(next.events.some(e=>e.seq>g.sequence && e.type==="play" && e.actor===3 && e.convertedBy?.includes("急救")));
+    },
+  };
   const cartSeed=699, cart=startChosenProductTable("msgs-351-classic",cartSeed);
   yield {
     id:"treasure",scenario:cart.state.scenario,seed:cartSeed,draft:cart.moves,coldAt:13,

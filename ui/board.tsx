@@ -6,12 +6,12 @@ import type { Action } from "../engine/model.ts";
 import { phases, phaseName } from "../engine/model.ts";
 import type { Perspective, VisiblePlayer } from "../engine/view.ts";
 import { def } from "../engine/zones.ts";
-import { describe, instruction, message, objective, skills, skillCaption, skillTitle, who } from "./labels.ts";
+import { describe, instruction, message, objective, responseLabel, skills, skillCaption, skillTitle, who } from "./labels.ts";
 import { brush, button, face, gold, hp, ivory, line, panel, portrait, soft } from "./pieces.tsx";
 import { flourish } from "./fx.tsx";
-import { cardCue, heroCue, shownPlay } from "./feedback.ts";
+import { cardCue, heroCue, shownFace, shownPlay } from "./feedback.ts";
 import type { Media } from "./media.ts";
-import { empty, selection, usesCard } from "./selection.ts";
+import { empty, selection } from "./selection.ts";
 import type { Selection } from "./selection.ts";
 import { crest,counter,mission,outcome } from "./contest.ts";
 import { forms } from "../standard/contest.ts";
@@ -65,7 +65,12 @@ export function board(v: Perspective, width: number, height: number, s: Selectio
   const goal=c?mission(v):self.role+" · "+objective[self.role!];
   const q = v.prompt;
   const human = q?.actor === 0 && !ctl.fast;
-  const { variants, actions, confirm, available, toggle } = selection(v, s);
+  const { variants, actions, confirm, available, toggle, skills:filters, source, usable, selectCard } = selection(v, s);
+  function usage(a: Action) {
+    const steps=source(a)?.steps;
+    const label=variantLabel(v,a,s.card);
+    return steps ? steps.map(step=>skillTitle(step.key)).join(" → ")+" · "+label : label;
+  }
   const me = q?.kind === "play" || q?.kind === "discard";
   const fallback = v.actions.find(a => a.type === "end" || a.type === "pass");
   const abilities = v.actions.filter(a => a.type === "activate");
@@ -97,13 +102,17 @@ export function board(v: Perspective, width: number, height: number, s: Selectio
   const logs = v.events.filter(e => e.type !== "phase" && e.type !== "selected" && e.turn === v.turn.number);
   const recent = logs.filter(e => !["turn","draw"].includes(e.type)).slice(-1)[0] ?? logs.at(-1);
   const useAction = actions[0];
+  const form = useAction && source(useAction);
+  const intent = s.skill && v.conversions?.flatMap(c=>c.steps).find(step=>step.kind==="skill" && step.key===s.skill);
   const requiresTarget = useAction?.type === "play" && useAction.target !== null;
   const effective = useAction?.type === "play" || useAction?.type === "respond" ? def(v,useAction) : selected;
   const needsSecond = requiresTarget && effective?.effect.kind === "borrow" && s.targets.length === 1;
-  const title = !selected ? qLabel : actions.length === 0 ? selected.name + " · 当前不可使用"
+  const choice = !selected ? (intent ? skillTitle(intent.key)+(v.response?" · 选牌":" · 请选择一张牌当"+intent.as) : qLabel)
+    : actions.length === 0 ? selected.name + " · 当前不可使用"
     : needsSecond ? "再选择" + who(v,s.targets[0]) + "出杀的目标"
-    : (requiresTarget ? (s.targets.length ? s.targets.map(t => who(v,t)).join("、") : "请选择目标") + "  ·  " : "") + variantLabel(v,useAction,s.card);
-  const help = effective ? describe(effective)
+    : (requiresTarget ? (s.targets.length ? s.targets.map(t => who(v,t)).join("、") : "请选择目标") + "  ·  " : "") + usage(useAction);
+  const title = v.response && (selected || intent) ? choice+" · "+responseLabel(v) : choice;
+  const help = s.skill && !selected ? (me ? skills[s.skill] : qLabel) : effective ? describe(effective)
     : q?.kind === "play" && human ? "手牌上限 " + self.limit + "   ·   攻击范围 " + self.range + "   ·   本阶段已用杀 " + v.turn.attacks
     : human ? "手牌 " + self.handSize + "   ·   体力 " + self.hp + "/" + self.maxHp
     : ctl.fast ? "正在托管，点击接管恢复操作" : self.life === "dead" ? "你已阵亡，正在观战" : "点击武将可查看技能与装备";
@@ -126,12 +135,13 @@ export function board(v: Perspective, width: number, height: number, s: Selectio
     const entry = play?.seat===p.seat;
     const mid = !local && !!active && !slim && !badge;
     const act = q?.kind==="play" ? "出牌" : q?.kind==="discard" ? "弃牌" : q?.kind==="pick" ? "选择" : "响应";
-    const note = chosen ? "已选中" : badge || (mid ? act+"中" : "");
+    const outOfRange = human && !can && form?.outOfRange.includes(p.seat);
+    const note = chosen ? "已选中" : outOfRange ? "距离不够" : badge || (mid ? act+"中" : "");
     const paper=toSeat(v.scenario,p,describe,()=>undefined);
     const headerH = Math.min(size*.211,tall*.155,48)*(label.length===3?3.75:2.94);
     const gem = Math.max(6,Math.min(22,Math.round(size*.133),(tall-band-4-headerH)/p.maxHp));
     return <View testID={"seat-" + p.seat} role="button"
-      accessibilityLabel={label+"，"+(c?sigil:p.role??"身份未公开")+"，体力 "+p.hp+"/"+p.maxHp+"，手牌 "+p.handSize}
+      accessibilityLabel={label+"，"+(c?sigil:p.role??"身份未公开")+"，体力 "+p.hp+"/"+p.maxHp+"，手牌 "+p.handSize+(outOfRange?"，距离不够":"")}
       onPress={() => {
         if(can) ctl.select(toggle(p.seat));
         else { if(p.general)ctl.media.show({...heroCue(p.general),seat:p.seat},1150); ctl.open(p.seat); }
@@ -198,16 +208,17 @@ export function board(v: Perspective, width: number, height: number, s: Selectio
         paddingVertical: stacked ? 7 : 0, justifyContent: "center",
         paddingHorizontal: stacked ? 0 : Math.max(2,(availableWidth - span)/2) }}>
         {hand.map((id,i) => {
-          const usable = v.actions.some(a => usesCard(a,id));
+          const enabled = usable(id);
           const isSelected = s.card === id;
           const c = v.scenario.cards[id];
           return <View role="button" testID={"card-" + id} accessibilityLabel={pip(c) + c.name}
-            accessibilityState={{ selected: isSelected }}
+            disabled={!!s.skill && !enabled}
+            accessibilityState={{ selected: isSelected, disabled: !!s.skill && !enabled }}
             class="active:opacity-80"
             style={{ zIndex:isSelected?1000:i,
               transform:isSelected?[{translateY:ctl.media.lift.mul(stacked?-4:short?-6:-10)}]:[] }}
-            onPress={() => ctl.select(isSelected ? empty : { ...empty, card: id })}>
-            {face(c,cw,ch,isSelected,usable || !human)}
+            onPress={() => ctl.select(selectCard(id))}>
+            {face(c,cw,ch,isSelected,enabled || !human)}
             {i >= v.hand.length && <Text class="absolute" style={{right:3,bottom:5,color:ivory,backgroundColor:"#871f0e",fontSize:12}}>
               {v.storage.includes(id) ? "宝" : "装"}
             </Text>}
@@ -221,10 +232,13 @@ export function board(v: Perspective, width: number, height: number, s: Selectio
   function controls() {
     const list = [
       ...(variants.length > 1 ? [button("variant","用法",() => ctl.open("variant"),false,true,true)] : []),
-      ...abilities.map(a => button("skill-" + a.name,v.abilityTitles[a.name] ?? skillTitle(a.name),() => ctl.send(a),false,true,compact)),
+      ...(s.skill ? [button("cancel-conversion","取消"+skillTitle(s.skill),() => ctl.select(empty),false,true,compact)] : [
+        ...filters.map(key => button("skill-"+key,skillTitle(key),() => ctl.select({...empty,skill:key}),false,true,compact)),
+        ...abilities.map(a => button("skill-" + a.name,v.abilityTitles[a.name] ?? skillTitle(a.name),() => ctl.send(a),false,true,compact)),
+      ]),
       button("confirm",q?.kind === "discard" ? "弃置" : me ? "出牌" : "响应",
         () => { if (confirm) ctl.send(confirm); },true,!!confirm,compact),
-      ...(fallback ? [button("pass", fallback.type === "end" ? "结束出牌" : "放弃",
+      ...(fallback && !s.skill ? [button("pass", fallback.type === "end" ? "结束出牌" : "放弃",
         () => ctl.send(fallback),false,true,compact)] : []),
     ];
     const vertical = (narrow && !short) || (narrow && list.length >= 4) || (!compact && list.length >= 4 && width < 900);
@@ -311,7 +325,7 @@ export function board(v: Perspective, width: number, height: number, s: Selectio
               </View>)}
               {inspect.delays.map(d => <Text style={{ color: "#f09d6c" }}>{"判定区 · " + def(v,d).name}</Text>)}
             </> : sheet === "variant" ? variants.map((group,i) =>
-              button("variant-"+i,variantLabel(v,group[0],s.card),() => { ctl.select({ ...s, variant: i, targets: [] }); close(); },s.variant === i))
+              button("variant-"+i,usage(group[0]),() => { ctl.select({ ...s, variant: i, targets: [] }); close(); },s.variant === i))
             : pick && q.options.some(o=>o.cell!==undefined) ? battlefield(v,Math.min(width-72,462),height-138,ctl.send)
             : pick ? q.options.map((o,i) => {
               const rank = o.card == null ? "" : pip(v.scenario.cards[o.card]);
@@ -349,7 +363,7 @@ export function board(v: Perspective, width: number, height: number, s: Selectio
     const h = Math.max(48,Math.floor(Math.min(space-9,cardH*(headsUp?1.17:.92),midW*(small?.38:.273))));
     const w = Math.round(h*.7);
     const note = pending ? (s.targets.length? self.general!.name+"  →  "+s.targets.map(t=>who(v,t)).join("、")
-      : selected.name+(actions.length?"":" · 暂不能使用")) : recent ? message(v,recent) : qLabel;
+      : form ? selected.name+" → "+form.as : selected.name+(actions.length?"":" · 暂不能使用")) : recent ? message(v,recent) : qLabel;
     const hasImage = show && (pending || last);
     const sub = pending ? pip(selected)+"  ·  "+(effective?.family??selected.family)+"牌"
       : ctl.notice || (recent && last && recent.type!=="play" && recent.type!=="respond" ?
@@ -360,7 +374,7 @@ export function board(v: Perspective, width: number, height: number, s: Selectio
       style={{gap:compact?6:18,flexDirection:"row",marginHorizontal:headsUp?gap:Math.max(4,(width-midW)/2),
         marginRight:headsUp?Math.round(width*.075):undefined}}>
       {show && pending && <View testID="preview-card">
-        {face(selected,w,h,false,true)}
+        {face(form ? shownFace(v,form.card,form.as) : selected,w,h,false,true)}
       </View>}
       {show && !pending && played.length>0 && <View class="flex-row" style={{gap:3}}>
         {played.map((p,i)=>{

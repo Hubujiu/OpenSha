@@ -6,7 +6,10 @@ import {choiceAdvice} from "./ruleset/choice-advice.ts";
 import { activeName } from "./ruleset/core.ts";
 import type { CardId, General, Seat } from "./cards.ts";
 import type { Action, Game, GameEvent, Option, Player, Prompt, Use, Attack, Request } from "./model.ts";
-import { attackRange, distances, legalActions, turnLimit } from "./rules.ts";
+import { attackRange, distances, legalMenu, turnLimit } from "./rules.ts";
+import type {Conversion} from "./card-forms.ts";
+import {responseRule} from "./atomic/queries.ts";
+import {def} from "./zones.ts";
 import { contestView, knowsTeam } from "./contest/public.ts";
 import type { ContestView } from "./contest/public.ts";
 import { draftOptions } from "./contest/opening.ts";
@@ -26,10 +29,27 @@ export interface Perspective extends Pick<Game, "scenario" | "revision" | "turn"
   market: readonly CardId[];
   events: readonly GameEvent[];
   actions: Action[];
+  conversions?: readonly Conversion[];
+  response?: Readonly<{key:string; total:number; remaining:number}>;
   advice?: readonly number[];
   declined?:readonly string[];
   abilityTitles: Record<string,string>;
   contest?:ContestView;
+}
+
+// Only the reviewed roster has immutable response modifiers. The current
+// request owns the remainder. Area attacks do not use the Slash/duel rule.
+function responseProgress(g:Game,q:Prompt) {
+  if(q.kind!=="evade" && q.kind!=="duel")return;
+  if(q.kind==="duel" && q.invasion)return;
+  if(q.kind==="evade"){
+    const e=def(g,q.attack).effect;
+    if(e.kind!=="attack" || e.aim!=="other")return;
+  }
+  const rule=responseRule(g.players[q.source],q.kind);
+  if(!rule)return;
+  const remaining=(q.kind==="evade"?q.attack.needed:q.needed)??1;
+  return {key:rule.key,total:Number(rule.value),remaining};
 }
 
 /** A prompt may nest the source of a response (including a counter
@@ -85,8 +105,12 @@ export function perspective(g: Game, viewer: Seat): Perspective {
         general:hide?undefined:p.general,partner:hide?undefined:p.partner};
     }),
     events: g.events,
-    actions: g.prompt?.actor === viewer ? legalActions(g) : [],
+    ...(g.prompt?.actor === viewer ? legalMenu(g) : {actions:[]}),
   };
+  if(g.scenario.identity?.reviewed && q?.actor===viewer){
+    const response=responseProgress(g,q);
+    if(response)view.response=response;
+  }
   if(g.masks?.owner===viewer && !g.players[viewer].silenced)view.masks=privateMasks(g.masks);
   if(g.attempts?.actor===viewer && g.attempts.declined.length)view.declined=g.attempts.declined.slice();
   const choice=q?.kind==="pick"&&q.actor===viewer?choiceAdvice(view,q,g.stack.at(-1)):undefined;

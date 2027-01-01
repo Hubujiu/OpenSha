@@ -1,8 +1,8 @@
 {
   "schema": 3,
   "node": "v24.22.3",
-  "sourceSha256": "cd583f1c1e0a9334489a438a46e7b53f4a74ca366eb151e7f12eea45fad1a9c5",
-  "sourceFiles": 326,
+  "sourceSha256": "4eebca8f8010a7a4c96c0c595e268656185ebc7d339a2d9acf1798ba833027cb",
+  "sourceFiles": 327,
   "scope": "79 installed five-seat selections, six 4–8 seat test profiles and one registered 27-candidate composition with both qualified owners selected",
   "doesNotEstablish": [
     "all host paths formalized",

@@ -15,9 +15,16 @@ import { heroCue, moveCue } from "./feedback.ts";
 import table from "../art/ui/table.webp";
 import banquet from "../art/ui/banquet.webp";
 
-export function application(SAVE_KEY: string, loadAsync: (text: string) => Promise<Match>,
+// Test shells can supply a picker without adding practice scenarios, seeds
+// or alternate save keys to the product entry point.
+export type TablePicker = (width:number, height:number, play:(match:Match)=>void,
+  resume:(()=>void)|undefined, notice:string)=>ReturnType<typeof lobby>;
+
+export function application(entry: string | {saveKey:string; picker:TablePicker}, loadAsync: (text: string) => Promise<Match>,
   description: (m: Match) => string, studio?:Parameters<typeof gallery>[1]) {
   const fx = media();
+  const SAVE_KEY = typeof entry === "string" ? entry : entry.saveKey;
+  const picker = typeof entry === "string" ? undefined : entry.picker;
   const book = gallery(fx,studio);
   const heroes = heroPicker();
   const pressed = signal(false);
@@ -175,6 +182,8 @@ export function application(SAVE_KEY: string, loadAsync: (text: string) => Promi
     if (screen() === "gallery") return book.page(w,h,exit);
     if (screen() === "heroes") return heroes.page(w,h,playHero,exit,fault());
     if (screen() === "replace") return replacement(w, saveLabel, begin, () => screen.set("lobby"));
+    if (screen() === "lobby" && picker) return picker(w,h,change,previous ? () => change(previous) : undefined,
+      notice() || unreadable());
     if (screen() === "lobby" || !v) return lobby(w, h,
       () => requestNew("random"), () => screen.set("title"), saveLabel,
       () => { if (previous) {fx.stopPilot();change(previous)} }, notice() || unreadable(),
