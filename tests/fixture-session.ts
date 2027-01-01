@@ -14,7 +14,6 @@ export const installedTable = fiveSeatTable(installedCatalog);
 
 export const SAVE_KEY = "opensha.test.v" + SAVE_VERSION;
 export const PRODUCT_LAYOUT_INDEX = 1;
-export const groups=["身份","对决","军阵","合战","奇局","演阵"];
 export const lineup: readonly Contest[] = Object.freeze<Contest[]>([
   "duel","relay","tandem","surge","pairs","reserves",
   "squads","command","banner","crossing","fort","race",

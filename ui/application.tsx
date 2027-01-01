@@ -181,7 +181,7 @@ export function application(SAVE_KEY: string, loadAsync: (text: string) => Promi
       () => batch(()=>{screen.set("gallery");book.open()}), () => requestNew("heroes"));
     if (v.prompt?.kind === "draft") return draft(v,w,h,i => send(v.actions[i]),exit,fault());
     return board(v,w,h,selection(),panel(),{
-      send, media:fx, practice:false, restart:begin, select: s => {
+      send, media:fx, select: s => {
         if(s.card !== selection().card)fx.select(s.card!==null);
         else if(s.targets.length!==selection().targets.length)fx.listen("place",1.25,.24);
         selection.set(s);

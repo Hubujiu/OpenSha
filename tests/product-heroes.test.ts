@@ -2,7 +2,7 @@ import {expect,test} from "nsh/test";
 import {yieldBetweenActions} from "./yield.ts";
 import {productHero,productHeroes,productHeroCounts} from "../standard/product-heroes.ts";
 import {productionCatalog} from "../content/identity-pool.ts";
-import {loadAsync as loadArchive} from "./fixture-session.ts";
+import {loadAsync as loadFixture} from "./fixture-session.ts";
 import {automatic,load,loadAsync,serialize,startChosenProductTable,startProductTable} from "../ui/session.ts";
 import {skills,skillTitle} from "../ui/labels.ts";
 import {benxiFlag} from "./h110-cohort-reference.ts";
@@ -57,7 +57,7 @@ for(const hero of productHeroes){
 }
 
 test("Wu Yi keeps a judgment counterspell in the turn-wide Benxi count",async()=>{
-  // Keep the original 26-profile replay as a separate compatibility case.
+  // Exercise this skill in its isolated layout using the current codec.
   let match=newMatch(heroIdentity("msgs-3345-classic"),1);
   match=submit(match,{actor:0,at:0,type:"choose",index:2});
   while(match.moves.length<480){
@@ -72,5 +72,5 @@ test("Wu Yi keeps a judgment counterspell in the turn-wide Benxi count",async()=
   expect(after.state.turn.number).toBe(match.state.turn.number);
   expect(after.state.turn.phase).toBe("play");
   expect(after.state.turn.flags.filter(f=>f===benxiFlag)).toHaveLength(1);
-  expect(serialize(await loadArchive(serialize(after)))).toBe(serialize(after));
+  expect(serialize(await loadFixture(serialize(after)))).toBe(serialize(after));
 });

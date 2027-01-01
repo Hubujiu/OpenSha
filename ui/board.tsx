@@ -20,10 +20,8 @@ import { liveHero } from "./live-paper.tsx";
 import { toSeat } from "./paper/project.ts";
 
 export type Panel = "log" | "pile" | "menu" | "variant" | "map" | number | null;
-export interface Controls {
+interface Controls {
   media: Media;
-  practice: boolean;
-  restart(): void;
   send(a: Action): void;
   select(s: Selection): void;
   open(panel: Panel): void;
@@ -79,9 +77,9 @@ export function board(v: Perspective, width: number, height: number, s: Selectio
   const dock = Math.floor(Math.min(316,height * (small?.31:short?.316:.304)));
   const cardH = Math.min(286,dock-(short?14:23));
   const cardW = Math.round(cardH*.7);
-  const rivals=v.players.slice(1).filter(p=>!ctl.practice || p.life!=="dead");
+  const rivals=v.players.slice(1);
   const count = Math.max(1,rivals.length);
-  const headsUp=(ctl.practice || v.players.length===2) && width>=640;
+  const headsUp=v.players.length===2 && width>=640;
   const cols = narrow && count>4 && !short ? Math.ceil(count/2) : count;
   const rows = Math.ceil(count/cols);
   const gap = narrow ? 5 : short ? 10 : Math.min(26,Math.round(width*.016));
@@ -247,7 +245,7 @@ export function board(v: Perspective, width: number, height: number, s: Selectio
     if (sheet === null && !pick && v.result === null) return null;
     const close = () => ctl.open(null);
     const inspect = typeof sheet === "number" ? v.players[sheet] : null;
-    const heading = sheet === "menu" ? (ctl.practice?"双人残局":c?forms[c.key][0]:"本地身份局") : sheet === "log" ? "对局记录" : sheet === "pile" ? "弃牌堆" : sheet === "variant" ? "选择用法"
+    const heading = sheet === "menu" ? (c?forms[c.key][0]:"本地身份局") : sheet === "log" ? "对局记录" : sheet === "pile" ? "弃牌堆" : sheet === "variant" ? "选择用法"
       : sheet==="map" ? "战场阵图" : inspect ? (inspect.general?.name??"暗将") + " · " + (c?crest(v,inspect):inspect.role ?? "身份未知")
       : pick ? qLabel : v.result==="draw"?"平局":(v.winners.includes(0) ? "胜利" : "败北") + "  ·  " + outcome(v);
     const log = sheet === "log";
@@ -292,9 +290,7 @@ export function board(v: Perspective, width: number, height: number, s: Selectio
               </View>
               {button("log-menu","对局记录",() => ctl.open("log"))}
               {button("toggle-auto",ctl.fast ? "接管对局" : "开启托管",ctl.auto)}
-              {ctl.practice&&<Text style={{color:soft,fontSize:14}}>此局用于试玩，退出后保留原来的对局存档。</Text>}
-              {ctl.practice&&button("restart","重开残局",ctl.restart)}
-              {button("exit",ctl.practice?"退出残局":ctl.notice?"返回大厅":"保存并返回",ctl.exit,true)}
+              {button("exit",ctl.notice?"返回大厅":"保存并返回",ctl.exit,true)}
               {ctl.notice !== "" && <Text style={{ color: "#ff9271" }}>{ctl.notice}</Text>}
             </> : inspect ? <>
               {inspect.general && <View class="items-center">
@@ -334,7 +330,6 @@ export function board(v: Perspective, width: number, height: number, s: Selectio
                 {(p.general?.name??"暗将") + (p.seat===0 ? "（你）" : "") + "   ·   " + crest(v,p) + "   ·   " + (p.life === "dead" ? "阵亡" : "存活")}
               </Text>)}
               {button("review","查看记录",() => ctl.open("log"))}
-              {ctl.practice&&button("retry","再战一次",ctl.restart)}
               {button("finish","返回大厅",ctl.exit,true)}
             </>}
           </View>
@@ -401,7 +396,7 @@ export function board(v: Perspective, width: number, height: number, s: Selectio
         <View class="flex-row items-center" style={{gap:compact?8:16}}>
           {button("menu","菜单",()=>ctl.open("menu"),false,true,true)}
           <Text style={{color:gold,fontSize:compact?13:17,numberOfLines:1}}>
-            {(ctl.practice&&!small?"双人残局  ·  ":c && width>=1180?forms[c.key][0]+" · ":"")+
+            {(c && width>=1180?forms[c.key][0]+" · ":"")+
               (v.turn.number===0?"准备开局":"第 "+v.turn.round+" 轮 · "+who(v,v.turn.seat)+(short?" · "+phaseName[v.turn.phase]:"的回合"))}
           </Text>
         </View>

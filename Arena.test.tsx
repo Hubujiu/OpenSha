@@ -3,7 +3,7 @@ import { load,SAVE_KEY,lineup,automatic,startTable,serialize } from "./tests/fix
 import { perspective } from "./engine/view.ts";
 import { unifiedIdentity } from "./standard/unified-identity.ts";
 
-function oldTable(index:number,seed:number,opening=0) {
+function draftedTable(index:number,seed:number,opening=0) {
   let m=startTable(index,seed,opening);
   while(m.state.draft)m=automatic(m);
   return m;
@@ -11,7 +11,7 @@ function oldTable(index:number,seed:number,opening=0) {
 
 test("a saved auction resumes without changing the five-player new-game mode",async()=>{
   const dimensions={width:320,height:568,clock:{time:1}};
-  const previous=oldTable(6+lineup.indexOf("auction"),1,3);
+  const previous=draftedTable(6+lineup.indexOf("auction"),1,3);
   const app=await open("./tests/FixtureTable.tsx",{...dimensions,storage:{[SAVE_KEY]:serialize(previous)}});
   await app.press("启动游戏");
   await app.waitFor("id:resume");
@@ -63,7 +63,7 @@ for(const [width,height] of [[844,390],[390,844]]){
 
 for(const [width,height] of [[1280,720],[844,390],[390,844],[320,568]]){
   test("a saved paired contest resumes at "+width,async()=>{
-    const previous=oldTable(6+lineup.indexOf("tandem"),1);
+    const previous=draftedTable(6+lineup.indexOf("tandem"),1);
     const app=await open("./tests/FixtureTable.tsx",{width,height,clock:{time:1},storage:{[SAVE_KEY]:serialize(previous)}});
     await app.press("启动游戏");
     await app.waitFor("id:resume");
@@ -84,7 +84,7 @@ for(const [width,height] of [[1280,720],[844,390],[390,844],[320,568]]){
 }
 
 test("a cancelled five-player draft preserves a saved duel",async()=>{
-  const previous=oldTable(6+lineup.indexOf("duel"),1);
+  const previous=draftedTable(6+lineup.indexOf("duel"),1);
   const text=serialize(previous);
   const app=await open("./tests/FixtureTable.tsx",{width:844,height:390,clock:{time:1},storage:{[SAVE_KEY]:text}});
   await app.press("启动游戏");

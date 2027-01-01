@@ -119,19 +119,26 @@ test("backing out of a five-player draft leaves the saved game intact", async ()
   expect(app.shows("id:card-3")).toBe(true);
 });
 
-test("a corrupt save stays intact until a confirmed five-player replacement is dealt", async () => {
-  const app = await open("./App.tsx", {width:1080,height:680,clock:{time:1},storage:{[SAVE_KEY]:"{"}});
+for (const kind of ["corrupt", "v3"]) test("a " + kind + " save in the current slot stays intact until a confirmed five-player replacement is dealt", async () => {
+  const text = kind === "corrupt" ? "{" : JSON.stringify({
+    ...JSON.parse(encode(startChosenProductTable("msgs-351-classic",3))), version:3,
+  });
+  const app = await open("./App.tsx", {width:1080,height:680,clock:{time:1},storage:{[SAVE_KEY]:text}});
   await app.press("启动游戏");
   await app.waitFor("id:new");
   expect(app.shows("id:resume")).toBe(false);
   expect(app.texts().some(s => s.includes("无法读取上局"))).toBe(true);
   await app.press("id:new");
   expect(app.shows("id:keep")).toBe(true);
-  expect(app.storage()[SAVE_KEY]).toBe("{");
+  expect(app.storage()[SAVE_KEY]).toBe(text);
+  await app.press("id:keep");
+  expect(app.storage()[SAVE_KEY]).toBe(text);
+  expect(app.shows("id:resume")).toBe(false);
+  await app.press("id:new");
   await app.press("id:replace");
-  expect(app.storage()[SAVE_KEY]).toBe("{");
+  expect(app.storage()[SAVE_KEY]).toBe(text);
   await app.press("id:general-0");
-  await app.waitUntil(() => (app.storage()[SAVE_KEY]?.length ?? 0) > 10);
+  await app.waitUntil(() => !!app.storage()[SAVE_KEY] && app.storage()[SAVE_KEY] !== text);
   const m = load(app.storage()[SAVE_KEY]);
   expect(m.state.players).toHaveLength(5);
   expect(m.state.players.filter(p => p.role === "内奸")).toHaveLength(1);
