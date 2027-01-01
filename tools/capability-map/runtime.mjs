@@ -14,7 +14,7 @@ import {programMap} from './programs.mjs';
 import {distinct,exact,expand,index,tags,words} from './shared.mjs';
 import {profilesFor,skillMap} from './skills.mjs';
 import {bindStages} from './stage-bindings.mjs';
-import {versionCases} from './versions.mjs';
+import {ruleCases} from './rule-cases.mjs';
 
 function engineSites(){
   const modules=new Map();
@@ -94,7 +94,7 @@ function reverseRuntime({skills,effects,operations,commands,cards,contests,syste
     e.cards=cards.filter(c=>c.context.includes(e.kind)).map(c=>c.name);
     e.contests=contests.filter(c=>c.context.includes(e.kind)).map(c=>c.id);
     e.flows=system.filter(c=>c.context.includes(e.kind)).map(c=>c.id);
-    e.versionRules=programs.versionCases.filter(v=>v.effects.includes(e.kind)).map(v=>v.id);
+    e.checkedRules=programs.ruleCases.filter(v=>v.effects.includes(e.kind)).map(v=>v.id);
     assert(e.contextSkills.length+e.cards.length+e.contests.length+e.flows.length,
       'No context for '+e.kind);
   }
@@ -123,7 +123,7 @@ export function runtimeMap(inv,installed){
   const skills=skillMap(inv,profiles,operations,effects,domains,grants);
   bindStages(effects,skills);
   const programs=programMap(inv,skills),site=engineSites();
-  programs.versionCases=versionCases(programs,skills,site);
+  programs.ruleCases=ruleCases(programs,skills,site);
   const runtime={skills,profiles,programs,effects,operations,commands,domains,grants,
     ...contexts(programs,operations,effects,site)};
   reverseRuntime(runtime);

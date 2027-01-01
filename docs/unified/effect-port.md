@@ -40,6 +40,6 @@ node tools/ability-inventory/index.mjs --check
 node tools/capability-map/index.mjs --check
 ```
 
-修改 Effect 后先运行 `node tools/compile-effect-schema.mjs --write`，再审核契约和结构正反例。涉及引擎源码时还需更新能力清单、P0 和 79 将的源码摘要。旧档、技能与回放的验收条件继续独立执行。
+修改 Effect 后先运行 `node tools/compile-effect-schema.mjs --write`，再审核契约和结构正反例。涉及引擎源码时还需更新能力清单、P0 和 79 将的源码摘要。存取、技能与回放的验收条件继续独立执行。
 
 `auditEffectPort` 扫描 engine、standard 和 content 下的生产 TypeScript，以实际导入解析到的方法登记站点，拒绝直接改写栈、取得数组别名、跨层消费和规则内容直接调用排程。独立测试夹具可自行构造不合法的局面。静态检查不对任意 JavaScript 反射给出保证，批次准入也不替代结算后内核校验或整个对局的一致性证明。

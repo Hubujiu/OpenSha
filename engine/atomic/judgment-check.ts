@@ -100,8 +100,6 @@ function familyMarks(s:Frame,a:PaidJudgment){
 // no physical card, while equipment and ordinary returned cards do.
 function playedFamily(s:Frame,t:Frame,c:Command){
   if(c.actor!==s.owner||c.kind===6&&s.demand===3)return;
-  // Earlier editions only recorded plays made while already alive.
-  if(c.kind===6&&s.demand===4&&s.patient===c.actor&&s.ruleEdition!==1)return;
   // An intervention can commit a virtual rescue with no use material.
   // Sequence settlement checks the exact cards, suits and target.
   const m=s.series?.menu,r=t.series?.notice;

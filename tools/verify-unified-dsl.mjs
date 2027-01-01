@@ -1,4 +1,3 @@
-import {eventAt} from "../engine/skill-dsl/event-editions.ts";
 import {phaseSample} from "./phase-skip-samples.mjs";
 import {phaseStep,phaseRequest,phaseAnswer} from "../engine/atomic/phase-offer.ts";
 import {rule as runtimeRule} from "../engine/vm.ts";
@@ -599,10 +598,11 @@ for(const a of collectionPrograms){
 for(const [seed,revision,rule] of [
   [1,19,{point:"获得牌后",body:askOwner(actOn("announce"))}],
   [1,19,{point:"@canDiscard",replace:{fix:{n:0}}}],
-  [13,91,{point:"@canSave",replace:{fix:{n:0}}}],
-  [13,91,{point:"@canRespond",replace:{fix:{n:0}}}]
+  [13,92,{point:"@canSave",replace:{fix:{n:0}}}],
+  [13,92,{point:"@canRespond",replace:{fix:{n:0}}}]
 ]){
   let match=structuredClone(caiAt(seed,revision));
+  assert.equal(match.state.prompt.title,seed===13?"陈情 · 弃牌 3/4":"陈情 · 选择协助者");
   match.state.rules=loadPack(true,definePack([{id:99701,bindTo:"actor",title:"测试询问",...rule}]));
   for(let step=0;step<6;step++){
     const state=project(match.state),input=legalActions(match.state)[0],action=command(input);
@@ -785,17 +785,16 @@ for(const a of progressPrograms.filter(a=>a.watch==="conversion")){
         });
       }
 }
-// Both rule editions use the same VM instruction. Check the interpretation
-// independently at every hand-limit boundary, including negative limits.
-for(const edition of [0,1])for(const eligible of [0,1])
-  for(let hand=0;hand<=12;hand++)for(let allowance=-2;allowance<=10;allowance++){
-    const value=runtimeRule("closePlay",hand,allowance,eligible,edition);
+// Check both permission states at each hand-limit boundary.
+for(const eligible of [0,1])
+  for(let hand=0;hand<=16;hand++)for(let allowance=-3;allowance<=16;allowance++){
+    const value=runtimeRule("closePlay",hand,allowance,eligible);
     const over=hand>Math.max(allowance,0);
-    assert.equal(value,eligible&&(edition||over)?2:over?3:1);
-    record({domain:"phaseRoute",hand,allowance,eligible,edition},{accepted:true,value});
+    assert.equal(value,eligible?2:over?3:1);
+    record({domain:"phaseRoute",hand,allowance,eligible},{accepted:true,value});
   }
-for(const edition of [0,1]){
-  const {end}=phaseSample(edition);
+{
+  const {end}=phaseSample();
   for(const n of [29,30,31,33,35,37]){
     function compare(trace,expected,edit){
       const [state,entry]=structuredClone([trace.moves.at(-2).next,trace.moves.at(-1)]);
@@ -887,11 +886,11 @@ for(const [seed,n] of [[1,5],[1,6],[1,37],[1,69],[1,70],[9,10],[9,27]]){
   }
 }
 for(const a of reservePrograms){
-  if(a.trigger==="afterDamage")for(const held of [0,1,2,3,4,5,6,7,12,162])
-    for(const source of [0,1,2,3,4,5,6,7,12,162])for(const payable of [...new Set([0,1,2,3,4,5,6,7,12,162,held])])
-      for(const edition of [0,1])
-        add({domain:edition?"balanceBatch":"balanceHands",id:a.id,held,source,payable},
-          ()=>balance(a,held,source,payable,edition)??null);
+  if(a.trigger==="afterDamage"){
+    const sizes=[0,1,2,3,4,5,6,7,8,9,12,32,161,162];
+    for(const held of sizes)for(const source of sizes)for(const payable of sizes)
+      add({domain:"balanceHands",id:a.id,held,source,payable},()=>balance(a,held,source,payable)??null);
+  }
   if(a.trigger==="beforeHit")for(const flags of [[],["other"],[a.prevent[4]+"0"],[a.prevent[4]+"4",a.prevent[4]+"2"]])
     for(let seat=0;seat<5;seat++)for(let suit=0;suit<4;suit++)
       add({domain:"suitException",flags,seat,suit},()=>suitExempt(flags,seat,suit));
@@ -1209,13 +1208,10 @@ for(let n=0;n<10;n++)for(let lo=0;lo<=3;lo++)for(let hi=0;hi<=3;hi++){
 for(const key of triggerKeys)for(const flags of [[],[key],[key,key],triggerKeys])
   for(const face of ["duel","slash"])add({domain:"turnBonus",flags,face},()=>turnBonus(flags,face));
 for(let count=0;count<=255;count++)add({domain:"nextPoint",count},()=>nextPoint(count));
-// An instruction removed from an archived block still has a cursor that
-// an old transcript may carry. Probe every offset and the end sentinel
-// of both grammars, including positions no longer valid in the new one.
+// Include the end sentinel and a missing block for every event program.
 for(const a of eventPrograms){
-  const archived=eventAt(a.id,0);
-  for(let block=0;block<Math.max(archived.blocks.length,a.blocks.length);block++){
-    const end=Math.max(archived.blocks[block]?.length??0,a.blocks[block]?.length??0);
+  for(let block=0;block<=a.blocks.length;block++){
+    const end=a.blocks[block]?.length??0;
     for(let index=0;index<=end;index++)for(const suit of cardsuits){
       const input={domain:"judgementBranch",id:a.id,block,index,suit};
       add(input,()=>branchPlan({...input,actor:0},suit));

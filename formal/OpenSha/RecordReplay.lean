@@ -76,7 +76,7 @@ def targets (s : Frame) (a : RecordPlan) (owner source : Nat) :=
 
 def menu (s : Frame) (a : RecordPlan) (owner source : Nat) (wire : Option (List Nat)) :=
   let seats := targets s a owner source
-  let choices := replyTargets seats (a.optional s.ruleEdition)
+  let choices := replyTargets seats a.decline
   s.result == 0 && s.actor == owner && s.prompt == 2 &&
   (s.people[owner]?).any (fun p => p.general == a.versionKey && p.life == 0 && Intent.has s owner p a.key) &&
   (a.evidence == "actualDamage" || (s.owner == owner && s.phase == 5)) &&
@@ -92,7 +92,7 @@ theorem positive_targets (s : Frame) (a : RecordPlan) (owner source : Nat) :
   omega
 
 theorem required_target {s : Frame} {a : RecordPlan} {owner source : Nat} {xs : List Nat}
-    (h : menu s a owner source (some xs) = true) (req : a.optional s.ruleEdition = false) :
+    (h : menu s a owner source (some xs) = true) (req : a.decline = false) :
     0 ∉ xs := by
   simp only [menu, Bool.and_eq_true, Option.all_some, beq_iff_eq] at h
   have choices := h.2
@@ -338,9 +338,9 @@ theorem option_count (cards seats : List Nat) :
                     rw [ih, Nat.add_mul, Nat.one_mul, Nat.add_comm]
 
 def pointWindow (s : Frame) : Bool :=
-  match s.pointOffer?.getD [] with
+  match s.pointOffer with
   | [] => true
-  | program::n::cards => s.ruleEdition == 1 && n > 0 && n ≤ 255 &&
+  | program::n::cards => n > 0 && n ≤ 255 &&
       s.result == 0 && s.prompt == 2 &&
       ((s.people[s.actor]?).any fun p => p.life == 0 &&
         byPoint.any fun (id,key) => id == program && Intent.has s s.actor p key) &&
@@ -360,7 +360,7 @@ def openBatch (s t : Frame) (program n : Nat) :=
     let size := min amount (s.draw.length + s.discard.length)
     let opened := (t.transfers.filter (fun (m : Routing.Move) => m.src == 0 && m.dst == 2)).map Routing.Move.id
     (recipients s others).isEmpty || size == 0 ||
-      (t.actor == s.actor && opened.length == size && t.pointOffer? == some (program::n::opened))
+      (t.actor == s.actor && opened.length == size && t.pointOffer == (program::n::opened))
 
 def giveOne (s t : Frame) (program n i : Nat) (cards : List Nat) :=
   match allocation program with
@@ -371,8 +371,8 @@ def giveOne (s t : Frame) (program n i : Nat) (cards : List Nat) :=
     | some (card,target) =>
       let rest := cards.erase card
       t.transfers.head?.any (fun (m : Routing.Move) => m.src == 2 && m.dst == hand target && m.id == card && !m.bottom) &&
-      if rest.isEmpty then n == 1 || (t.actor == s.actor && t.pointOffer? == some [program,n-1])
-      else t.actor == s.actor && t.pointOffer? == some (program::n::rest)
+      if rest.isEmpty then n == 1 || (t.actor == s.actor && t.pointOffer == [program,n-1])
+      else t.actor == s.actor && t.pointOffer == (program::n::rest)
 
 theorem given_once {s t : Frame} {program n i : Nat} {cards : List Nat}
     (ok : giveOne s t program n i cards = true) :
@@ -394,7 +394,7 @@ theorem given_once {s t : Frame} {program n i : Nat} {cards : List Nat}
 /-- A decline is a silent continuation, even when the initial damage was
     accompanied by card movement or HP edits. These deltas are single-step. -/
 def continues (s t : Frame) (program n : Nat) : Prop :=
-  t.pointOffer? = some [program,n-1] ∧ t.actor = s.actor ∧ t.count = s.count ∧
+  t.pointOffer = [program,n-1] ∧ t.actor = s.actor ∧ t.count = s.count ∧
   t.turn = s.turn ∧ t.owner = s.owner ∧ t.phase = s.phase ∧ t.transfers = [] ∧
   t.people = s.people.map (fun p => {p with changes := [], edits := []}) ∧
   t.draw = s.draw ∧ t.discard = s.discard ∧ t.resolving = s.resolving
@@ -405,11 +405,11 @@ instance (s t : Frame) (program n : Nat) : Decidable (continues s t program n) :
 
 def pointStep (s t : Frame) (c : Command) :=
   pointWindow s && pointWindow t &&
-    match s.pointOffer? with
-    | some [program,n] =>
+    match s.pointOffer with
+    | [program,n] =>
       if c.kind = 0 ∧ c.choice+1 = s.count ∧ 1 < n then decide (continues s t program n)
       else if c.choice+1 ≠ s.count then openBatch s t program n else true
-    | some (program::n::card::rest) => giveOne s t program n c.choice (card::rest)
+    | program::n::card::rest => giveOne s t program n c.choice (card::rest)
     | _ => true
 
 def accepts (s t : Frame) (c : Command) :=
@@ -427,7 +427,7 @@ def accepts (s t : Frame) (c : Command) :=
    | none => emptyOrder p && emptyOrder q)
 
 theorem declined_point {s t : Frame} {c : Command} {program n : Nat}
-    (h : accepts s t c = true) (offer : s.pointOffer? = some [program,n])
+    (h : accepts s t c = true) (offer : s.pointOffer = [program,n])
     (choose : c.kind = 0) (pass : c.choice+1 = s.count) (more : 1 < n) :
     continues s t program n := by
   simp only [accepts, Bool.and_eq_true] at h
@@ -436,9 +436,9 @@ theorem declined_point {s t : Frame} {c : Command} {program n : Nat}
   exact step.2
 
 theorem no_lost_point {s t : Frame} {c : Command} {program n : Nat}
-    (h : accepts s t c = true) (offer : s.pointOffer? = some [program,n+2])
+    (h : accepts s t c = true) (offer : s.pointOffer = [program,n+2])
     (choose : c.kind = 0) (pass : c.choice+1 = s.count) :
-    t.pointOffer? = some [program,n+1] ∧ t.actor = s.actor ∧ t.transfers = [] := by
+    t.pointOffer = [program,n+1] ∧ t.actor = s.actor ∧ t.transfers = [] := by
   have again := declined_point h offer choose pass (by omega)
   exact ⟨again.1,again.2.1,again.2.2.2.2.2.2.1⟩
 

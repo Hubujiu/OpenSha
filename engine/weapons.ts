@@ -4,7 +4,7 @@ import {gudingBonus,prohibits} from "./atomic/queries.ts";
 import type { Attack, Effect, Game, Option } from "./model.ts";
 import { cost } from "./abilities/payment.ts";
 import { ask } from "./responses.ts";
-import { recruitRule, assistants, distance, has, item, attackRange, responses, publicName } from "./rules.ts";
+import { recruitRule, assistants, distance, item, attackRange, responses, publicName } from "./rules.ts";
 import { zoneOptions } from "./use.ts";
 import { def, pick } from "./zones.ts";
 

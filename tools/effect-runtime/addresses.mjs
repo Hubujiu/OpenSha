@@ -88,7 +88,7 @@ export function addresses(e,contractFor){
       case "stars":cards("remaining top bottom");break;
       case "eventStart":case "eventChoice":case "eventGifts":case "eventCondition":
         cards("costs offer.card");seats("offer.target");hit(["strike"]);break;
-      case "distribute":cards("ids");event(["then"]);break;
+      case "distribute":cards("ids");break;
       case "reaction":seats("choice.target event.actor event.target event.source");cards("session.card choice.card event.card");break;
       case "recordReply":seats("hit.actor hit.source");break;
       case "handOrder":if(x.stage==="pay")cards("selected");break;

@@ -30,10 +30,16 @@ test("the mandatory countdown offers only payable cards and the fallback skips a
   expect(done.players[0].hand).toEqual(g.players[0].hand.filter(x=>x!==c && x!==d));
 });
 
-test("a surplus of protected cards never creates an impossible debt or a spurious 克己 prompt",()=>{
+test("protected cards leave both 克己 choices available without inventing a discard debt",()=>{
   const g=setup([["桃","桃","桃","闪","闪"]],rules);
   hero(g,0,"吕蒙");
-  expect(end(g).turn.seat).toBe(1);
+  const free=end(g);
+  expect(free.prompt).toMatchObject({kind:"pick",title:"克己",actor:0});
+  for(const branch of [0,1]){
+    const next=choose(free,branch);
+    expect(next.turn.seat).toBe(1);
+    expect(next.players[0].hand).toEqual(g.players[0].hand);
+  }
   const partial=setup([["桃","桃","桃","闪","杀"]],rules);
   hero(partial,0,"吕蒙");
   const q=end(partial);

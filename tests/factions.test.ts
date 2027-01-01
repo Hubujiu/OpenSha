@@ -77,7 +77,14 @@ test("a skipped first turn reveals both generals before skipping any phases and 
     expect(perspective(g,next).players[next].partner).toEqual(p.partner);
     expect(has(p,skill)).toBe(false);
     p.faceDown=true;
-    const n=end(g),shown=perspective(n,first).players[next];
+    const ending=end(g);
+    // In these drafts the first seat has 吕蒙 as deputy in the same-faction variants.
+    if(key!=="mixedFactions"){
+      expect(ending.prompt).toMatchObject({kind:"pick",title:"克己",actor:first});
+      expect(perspective(ending,first).players[next].team).toBe(-1);
+    }
+    const n=key==="mixedFactions"?ending:choose(ending,1);
+    const shown=perspective(n,first).players[next];
     expect(shown).toMatchObject({general:p.general,partner:p.partner,team:p.team,handSize:0});
     expect(has(n.players[next],skill)).toBe(true);
     const logs=n.events.filter(e=>"actor" in e && e.actor===next && e.turn===2);

@@ -1062,30 +1062,23 @@ structure Frame where
   series? : Option SeriesProof := none
   counterWindow : CounterWindow := .empty
   refund : RefundWindow := {}
-  -- v1 and archived transcripts are frozen at zero. ReplayWire requires
-  -- an explicit edition in every v2 frame, including opening and terminal.
-  ruleEdition? : Option Nat := none
-  -- In v2 an empty list means no open damage-point prompt.
-  pointOffer? : Option (List Nat) := none
-  -- Historical frames omit the key. The interpreter still reconstructs
-  -- the pending question from its own cursor in every edition.
+  -- Empty unless a damage point is waiting for its owner's choice.
+  pointOffer : List Nat := []
   ruleAnswer? : Option Ruleset.Key := none
-  -- Absent in all historical layouts, true for the reviewed release.
+  -- Only the reviewed five-seat release may set this flag.
   reviewed? : Option Bool := none
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
 namespace Frame
 
-def ruleEdition (s : Frame) := s.ruleEdition?.getD 0
-
 /-- Distinguish use by the submitting player from a card provided for another seat. -/
 def userReplies (s : Frame) : Bool :=
   s.borrowUse || s.demand == 3 || s.demand == 4 ||
-    s.ruleEdition == 1 && s.demand == 1 && s.actor == s.aidedTarget
+    s.demand == 1 && s.actor == s.aidedTarget
 
-theorem direct_evasion_use {s : Frame} (current : s.ruleEdition = 1)
+theorem direct_evasion_use {s : Frame}
     (evade : s.demand = 1) (own : s.actor = s.aidedTarget) : s.userReplies := by
-  simp [userReplies, current, evade, own]
+  simp [userReplies, evade, own]
 
 theorem assisted_evasion_response {s : Frame} (evade : s.demand = 1)
     (other : s.actor ≠ s.aidedTarget) (free : s.borrowUse = false) : s.userReplies = false := by
@@ -1280,7 +1273,7 @@ theorem used_cannot_skip {s : Frame} (used : s.flags.contains "usedAttack" = tru
   cases h : s.people[s.actor]? <;> simp [skipSource,h,blocked]
 
 def activeSkip (s : Frame) :=
-  s.canSkip && (s.ruleEdition == 1 || s.owed > 0) && s.phaseWindow.request == s.skipRequest
+  s.canSkip && s.phaseWindow.request == s.skipRequest
 
 def contextOK (s : Frame) : Prop :=
   (if s.turn = 0 then s.round = 0 ∧ s.anchor = 0 ∧ s.extra = false ∧ s.extras = [] ∧ s.ticks = [] ∧ s.initialOrder = [] ∧ s.deaths = []
@@ -1291,7 +1284,7 @@ def contextOK (s : Frame) : Prop :=
   (s.usage.pending = true ∨ s.usage.wine = true → s.usage.drank = true) ∧
   (s.slashReply = 0 ∨ ((s.slashReply = 1 ∨ s.slashReply = 2) ∧ s.demand = 2)) ∧
   (if s.slashReply = 1 then s.aidedTarget < s.people.length ∧ s.aidedTarget ≠ s.owner
-    else if s.ruleEdition = 1 ∧ s.demand = 1 then s.aidedTarget < s.people.length
+    else if s.demand = 1 then s.aidedTarget < s.people.length
     else s.aidedTarget = 0) ∧
   (∀ i ∈ s.followUps, i < s.count ∧ s.prompt = 2) ∧
   (s.asking = true → s.prompt = 2 ∧ s.actor = s.owner ∧ s.phase = 3 ∧ s.count = 2 ∧
@@ -1324,17 +1317,15 @@ def Registered (s : Frame) :=
 
 instance (s : Frame) : Decidable s.Registered := by unfold Registered; infer_instance
 
-def EditionOK (s : Frame) : Prop :=
-  (s.ruleEdition? = none ∧ s.pointOffer? = none ∧ s.reviewed? = none) ∨
-    (s.ruleEdition? = some 1 ∧ s.people.length = 5 ∧ s.pointOffer?.isSome ∧
-      (s.reviewed? = none ∨ (s.reviewed? = some true ∧
-        (∀ k ∈ s.pool.flatten, k ∈ Roster.reviewedNames) ∧
-        (∀ k ∈ s.generals, k = "" ∨ k ∈ Roster.reviewedNames))))
+def ProfileOK (s : Frame) : Prop :=
+  s.reviewed? = none ∨ (s.reviewed? = some true ∧ s.people.length = 5 ∧
+    (∀ k ∈ s.pool.flatten, k ∈ Roster.reviewedNames) ∧
+    (∀ k ∈ s.generals, k = "" ∨ k ∈ Roster.reviewedNames))
 
-instance (s : Frame) : Decidable s.EditionOK := by unfold EditionOK; infer_instance
+instance (s : Frame) : Decidable s.ProfileOK := by unfold ProfileOK; infer_instance
 
 def check (s : Frame) : Bool :=
-  decide s.EditionOK && Cards.check 162 s.cards && s.validRoles && s.validResult && s.validBoundary &&
+  decide s.ProfileOK && Cards.check 162 s.cards && s.validRoles && s.validResult && s.validBoundary &&
   s.people.all (·.check s.result s.receipts) && decide s.market.Nodup &&
   s.market.all (fun i => s.resolving.contains i) && s.validDraft && s.validDemand && decide s.contextOK && s.windowsOK && decide s.Registered
 
@@ -1348,7 +1339,7 @@ def PromptOK (s : Frame) := BoundaryOK s.phase s.owner s.turn s.people.length s.
 /-- This specification uses lists/permutations and propositions. It does
 not define safety by reference to the return value of the checker. -/
 structure Safe (s : Frame) : Prop where
-  edition : s.EditionOK
+  profile : s.ProfileOK
   deck : Cards.Conserved 162 s.cards
   roles : s.RolesOK
   outcome : s.ResultOK
@@ -1377,9 +1368,8 @@ theorem reviewed_scope {s : Frame} (ok : s.Safe) (active : s.reviewed? = some tr
   have unique : s.cards.Nodup := ok.deck.nodup_iff.mpr List.nodup_range
   simp only [cards, excluded, active, ↓reduceIte, Deck.excluded,
     List.cons_append, List.nil_append, List.nodup_cons] at unique
-  rcases ok.edition with old | ⟨_,_,_,old | ⟨_,draft,chosen⟩⟩
-  · simp [active] at old
-  · simp [active] at old
+  rcases ok.profile with absent | ⟨_,_,draft,chosen⟩
+  · simp [active] at absent
   · exact ⟨draft,chosen,unique.1⟩
 
 theorem check_iff (s : Frame) : s.check = true ↔ s.Safe := by

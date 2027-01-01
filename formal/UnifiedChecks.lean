@@ -535,8 +535,7 @@ def process (json : Json) : Except String Json := do
     let hand ← json.getObjValAs? Int "hand"
     let allowance ← json.getObjValAs? Int "allowance"
     let eligible ← json.getObjValAs? Int "eligible"
-    let edition ← json.getObjValAs? Int "edition"
-    return accepted (toJson (Closing.closePlay.eval [hand,allowance,eligible,edition]))
+    return accepted (toJson (Closing.closePlay.eval [hand,allowance,eligible]))
   | "phaseChoice" =>
     let state ← json.getObjValAs? Frame "state"
     let entry ← json.getObjValAs? Entry "entry"
@@ -553,13 +552,13 @@ def process (json : Json) : Except String Json := do
     let some p := state.people[state.actor]? | return rejected
     return accepted (Json.mkObj [("paid", toJson (Intent.material state p command)),
       ("valid", toJson (Intent.check state command))])
-  | "balanceHands" | "balanceBatch" =>
+  | "balanceHands" =>
     let id ← json.getObjValAs? Nat "id"
     let some a := Reserve.byId id | return rejected
     let held ← json.getObjValAs? Nat "held"
     let source ← json.getObjValAs? Nat "source"
     let payable ← json.getObjValAs? Nat "payable"
-    let (n,m) := Reserve.boundedQuote (a.batch && (← json.getObjValAs? String "domain") == "balanceBatch") a.bound a.gap held source payable
+    let (n,m) := Reserve.boundedQuote a.batch a.bound a.gap held source payable
     return accepted (if n == 0 && m == 0 then Json.null else Json.mkObj [("draw",toJson n),("min",toJson m)])
   | "rankHands" =>
     let hands ← json.getObjValAs? (List (Option Nat)) "hands"

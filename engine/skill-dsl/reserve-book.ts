@@ -21,10 +21,10 @@ export const postSuit=(version:string|undefined,suit:number)=>{
   return !!a&&suitIndex(a.put[4])===suit;
 };
 
-export function balance(a:Balance,held:number,source:number,payable:number,edition:0|1=1){
-  // A batch cap limits only this gain. Older tables cap the final hand.
+export function balance(a:Balance,held:number,source:number,payable:number){
+  // A batch cap applies to this gain. A hand cap applies to the total.
   const limit=a.less[2],price=source+a.more[3];
-  const deficit=edition===1&&a.less[3]==="batch"?
+  const deficit=a.less[3]==="batch"?
     Math.min(limit,Math.max(0,source-held)):Math.max(0,Math.min(limit,source)-held);
   return deficit?{draw:deficit,min:0}:held>=price&&payable>=price?{draw:0,min:price}:undefined;
 }

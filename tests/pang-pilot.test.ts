@@ -2,7 +2,7 @@ import {expect,test} from "nsh/test";
 import {newMatch,encode,legalActions,perspective,submit,trySubmit} from "../engine/index.ts";
 import {deathKey,pang} from "./offer-trials.ts";
 import {distance} from "../engine/rules.ts";
-import {load,loadAsync} from "../standard/archive-session.ts";
+import {load,loadAsync} from "./fixture-session.ts";
 import {publicVoiceEvents} from "../ui/hero-voice.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
 import {pangAt,pangDecision,pangMode} from "./pang-pilot.ts";

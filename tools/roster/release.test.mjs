@@ -14,7 +14,7 @@ import {checkFrame, checkOpening, command, certify, project} from "../../engine/
 import {legalActions} from "../../engine/rules.ts";
 import {productCards} from "../../standard/product-table.ts";
 import {perspective} from "../../engine/view.ts";
-import {archiveTable, load as legacy, SAVE_KEY as previous, startTable} from "../../standard/archive-session.ts";
+import {installedTable, load as loadFixture, SAVE_KEY as fixtureKey, startTable} from "../../tests/fixture-session.ts";
 import {productHero, productHeroes} from "../../standard/product-heroes.ts";
 import {productLayout, startChosenProductTable, startProductTable, swapProductVersion} from "../../standard/product-table.ts";
 import {heroIdentity, installedIdentity, unifiedIdentity} from "../../standard/unified-identity.ts";
@@ -116,12 +116,12 @@ test("every held version fails at discovery, draft, table creation and both rest
   }
 });
 
-test("old layouts are independently recoverable and cannot be relabeled as current saves", async () => {
-  assert.notEqual(SAVE_KEY,previous);
-  for (const match of [archiveTable.choose(held[0].key,1), startTable(0,2), startTable(6,3),
+test("test scenarios run independently and cannot be relabeled as current saves", async () => {
+  assert.notEqual(SAVE_KEY,fixtureKey);
+  for (const match of [installedTable.choose(held[0].key,1), startTable(0,2), startTable(6,3),
     newMatch(heroIdentity("msgs-3345-classic"),1), newMatch(installedIdentity(poolKeys.slice(1)),1)]) {
     const text = serialize(match);
-    assert.equal(serialize(legacy(text)),text);
+    assert.equal(serialize(loadFixture(text)),text);
     await blocked(text);
     await blocked(JSON.stringify({...JSON.parse(text),scenario:productLayout.id}));
   }

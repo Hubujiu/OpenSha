@@ -3,13 +3,12 @@ import {caoAt} from "./tests/cao-pilot.ts";
 import {caiMode} from "./tests/cai-pilot.ts";
 import {open,expect,test} from "nsh/test";
 import {encode} from "./engine/match.ts";
-import {load,loadAsync,SAVE_KEY} from "./standard/archive-session.ts";
+import {load,loadAsync,SAVE_KEY} from "./tests/fixture-session.ts";
 import {simaAt} from "./tests/sima-pilot.ts";
 import {caiAt} from "./tests/cai-pilot.ts";
-import {enableHeroPilot,pilotVersion} from "./content/hero-pilot.ts";
 
 test("[sk-3610] 司马朗 · resume, pay, heal, verify saved result",async()=>{
-  const app=await open("./tests/Archive.tsx",{width:1280,height:720,clock:{time:1},storage:{[SAVE_KEY]:encode(simaAt(1,57))}});
+  const app=await open("./tests/FixtureTable.tsx",{width:1280,height:720,clock:{time:1},storage:{[SAVE_KEY]:encode(simaAt(1,57))}});
   await app.press("启动游戏");
   await app.waitFor("id:resume");
   await app.press("id:resume");
@@ -22,21 +21,6 @@ test("[sk-3610] 司马朗 · resume, pay, heal, verify saved result",async()=>{
   expect(encode(actual)).toBe(encode(simaAt(1,61)));
 });
 
-for(const [name,key,seed] of [["司马朗","msgs-3602-classic",1],["SP曹仁","msgs-3833-classic",1],["SP蔡文姬","msgs-3807-classic",1]] as const){
-  if(enableHeroPilot && String(pilotVersion)===key)test(name+" 身份"+" · opt-in new draft and cold save",async()=>{
-    const app=await open("./tests/Archive.tsx",{width:1280,height:720,clock:{time:seed}});
-    await app.press("启动游戏");
-    await app.waitFor("id:new");
-    await app.press("id:new");
-    await app.waitFor("id:general-2");
-    expect(app.texts().includes(name)).toBe(true);
-    await app.press("id:general-2");
-    await app.waitFor("id:board");
-    await app.waitUntil(()=>!!app.storage()[SAVE_KEY]);
-    expect(load(app.storage()[SAVE_KEY]).state.players[0].general?.versionKey).toBe(key);
-  });
-}
-
 for(const [title,m,path,skillId] of [
   ["伪溃",caoAt(1,5),["skill-msgs-3833-classic/sk-3845","choice-0","choice-0"],"sk-3845"],
   ["励战",caoAt(1,24),["choice-0"],"sk-3848"],
@@ -45,7 +29,7 @@ for(const [title,m,path,skillId] of [
   ["郡兵",simaAt(1,62),["choice-0"],"sk-3609"],
 ] as const){
   test("["+skillId+"] "+title+" · live decision and public origin",async()=>{
-    const app=await open("./tests/Archive.tsx",{width:1280,height:720,clock:{time:1},storage:{[SAVE_KEY]:encode(m)}});
+    const app=await open("./tests/FixtureTable.tsx",{width:1280,height:720,clock:{time:1},storage:{[SAVE_KEY]:encode(m)}});
     await app.press("启动游戏");
     await app.waitFor("id:resume");
     await app.press("id:resume");

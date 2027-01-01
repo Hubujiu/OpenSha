@@ -51,11 +51,8 @@ export function answerMatches(s:Frame,t:Frame,c:Command){
   const head=t.journal[0];
   if(t.journal.some((o,i)=>i>0&&o!=="finish"&&"step" in o&&"answer" in o.step.label))return false;
   if(!head||head==="finish"||!("step" in head)||!("answer" in head.step.label))return s.ruleAnswer===undefined;
-  const first=head.step.label.answer;
-  if(!first)return false;
-  // Older projections have no key. They still bind the observed first
-  // reply to the submitting seat and choice. Replay checks the full cursor.
-  const k=s.ruleAnswer??first.key;
+  const k=s.ruleAnswer;
+  if(!k)return false;
   return ruleAnswerKey(k,s.people.length)&&answerPrompt(s,k)&&c.kind===0&&
     c.stamp===s.revision&&c.actor===k.owner&&(c.choice===0||c.choice===1)&&
     sameData(head,{step:{label:{answer:{key:k,yes:c.choice===0}}}});

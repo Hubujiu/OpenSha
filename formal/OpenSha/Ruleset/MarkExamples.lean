@@ -5,15 +5,14 @@ import OpenSha.Ruleset.MarkLedger
 namespace OpenSha.Ruleset.MarkExamples
 open MarkLedger Lean
 
-/-- Every legacy rule has precisely the original seven fields. In particular,
-    old save identities do not acquire an explicit default. -/
-theorem legacy_encoding (r : Rule) (old : r.markScope? = none) :
+/-- Only match-long marks include a scope tag on the wire. -/
+theorem turn_encoding (r : Rule) (localMark : r.markScope? = none) :
     toJson r = Json.mkObj [("id", toJson r.id), ("point", toJson r.point),
       ("bindTo", toJson r.bindTo), ("order", toJson r.order), ("requireAll", toJson r.requireAll),
       ("replace", toJson r.replace), ("body", toJson r.body)] := by
   cases r with
   | mk _ _ _ _ _ _ _ scope =>
-    change scope = none at old
+    change scope = none at localMark
     subst scope
     rfl
 

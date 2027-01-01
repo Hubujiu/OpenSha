@@ -1,5 +1,5 @@
 import {expect,test} from "nsh/test";
-import {newMatch,submit,trySubmit,encode,restore,restoreAsync,legalActions,perspective} from "../engine/index.ts";
+import {newMatch,submit,trySubmit,encode,restore,restoreAsync,perspective} from "../engine/index.ts";
 import {yieldBetweenActions} from "./yield.ts";
 import {renHero,renSkill} from "./h4b-ren-profile.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";

@@ -1,6 +1,6 @@
 import {expect,test} from "nsh/test";
 import {encode,legalActions,submit,trySubmit,perspective} from "../engine/index.ts";
-import {loadAsync} from "../standard/archive-session.ts";
+import {loadAsync} from "./fixture-session.ts";
 import {thirdAtAsync,decideThird} from "./h3-third.ts";
 import {discardOptions} from "../engine/rules.ts";
 import {expel} from "./third-fixtures.ts";

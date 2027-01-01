@@ -99,10 +99,6 @@ export function bow(g:Game,u:Use,t:Player) {
   return true;
 }
 
-function refill(g:Game,t:Player){
-  return rule("refill",5,t.maxHp,t.hand.length);
-}
-
 export function reaction(g:Game,e:TalentJob) {
   const {actor,name}=e, p=g.players[actor];
   if(p.life==="dead")return;
@@ -154,8 +150,10 @@ export function reaction(g:Game,e:TalentJob) {
       break;
     case "节命":{
       if(e.left>1)enqueueEffects(g,{...e,left:e.left-1});
-      const options=g.players.filter(t=>t.life==="alive").map(t=>targetOption(t,[
-        show(actor,name),drawN(t.seat,refill(g,t))],t.team===p.team?refill(g,t):-1));
+      const options=g.players.filter(t=>t.life==="alive").map(t=>{
+        const count=rule("refill",5,t.maxHp,t.hand.length);
+        return targetOption(t,[show(actor,name),drawN(t.seat,count)],t.team===p.team?count:-1);
+      });
       pick(g,actor,name,[...options,omit]);break;
     }
     case "狂骨":{

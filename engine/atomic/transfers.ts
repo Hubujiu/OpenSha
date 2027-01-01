@@ -7,7 +7,7 @@ import type {TransferPlan,TransferOp,TransferBranch} from "../skill-dsl/transfer
 import type {Flow,CaptureFacts,Allocation} from "../skill-dsl/transfer-book.ts";
 import {transferAt,transferById,allocations,allocationMoves} from "../skill-dsl/transfer-book.ts";
 import {catalogHero} from "../../content/hero-catalog.ts";
-import {inIdentityPool,ruleEdition} from "../../content/identity-pool.ts";
+import {inIdentityPool} from "../../content/identity-pool.ts";
 import {has} from "../abilities/loadout.ts";
 import {owned} from "../abilities/jobs.ts";
 import {def,emit,pick} from "../zones.ts";
@@ -128,11 +128,11 @@ export function lastPhysicalReply(g:Game,q:Response,r:Reply|null){
   if(q.kind!=="evade"||!r||r.actor!==q.actor||q.attack.target!==q.actor||
     q.source!==q.attack.source||q.attack.card!==q.card||(q.attack.needed??1)!==1)return false;
   const a=program("lastReply",g,g.players[q.source]);if(!a)return false;
-  const current=ruleEdition(g.scenario)===1,costs=r.materials??[r.card];
-  if(!current&&(r.as||r.materials)||costs[0]!==r.card||new Set(costs).size!==costs.length)return false;
+  const costs=r.materials??[r.card];
+  if(costs[0]!==r.card||new Set(costs).size!==costs.length)return false;
   const receipt={actor:q.source,dodge:r.card,defender:q.actor,attack:q.attack,seq:g.sequence,
     ...(r.as?{as:r.as}:{}),...(costs.length>1?{materials:costs}:{})};
-  const owned=current?[hand(q.actor),gear(q.actor),stored(q.actor)]:[hand(q.actor)];
+  const owned=[hand(q.actor),gear(q.actor),stored(q.actor)];
   if(!observed(g,receipt,a)||!costs.every(id=>{
     const moved=g.transfers.findLast(x=>x.id===id);
     return moved&&owned.includes(moved.src)&&moved.dst===table&&!moved.bottom;

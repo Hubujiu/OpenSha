@@ -61,7 +61,7 @@ function literal(n){
   return ts.isStringLiteralLike(n)||ts.isNumericLiteral(n)&&Number.isFinite(+n.text)||
     [K.TrueKeyword,K.FalseKeyword,K.NullKeyword].includes(n.kind);
 }
-const generated=new Set(("phases contests useTimings ruleTimings aliases ruleGates ruleQueries "+
+const generated=new Set(("replayWire phases contests useTimings ruleTimings aliases ruleGates ruleQueries "+
   "basePack seizable trials progressions compulsory pilotRoster roster localDraftLimits "+
   "standardExtraExcluded catalog programs").split(" "));
 export function dataStatements(sf,report){

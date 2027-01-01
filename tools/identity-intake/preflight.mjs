@@ -201,7 +201,7 @@ function collect(record,add){
     compiled.push({key:s.key,executables});
   }
   if(!existing){
-    const identity={counts:[],legacyIdTemplate:'',customRules:false,forbiddenQueries:[],maxQualified:0};
+    const identity={counts:[],customRules:false,forbiddenQueries:[],maxQualified:0};
     if(library.length){
       const body={versionKey,runtimeName:profile.name,skills:library};
       const {pack}=compileSkillLibrary(JSON.stringify({version:2,heroes:[body]}));

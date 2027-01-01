@@ -1,3 +1,5 @@
+import { catalogHero } from "../../content/hero-catalog.ts";
+import { isHeroVersionKey } from "../hero-registry.ts";
 import { roster } from "../generated.ts";
 import { loadPack, readPack } from "../ruleset/pack.ts";
 import type { Guard, Program, Rule } from "../ruleset/language.ts";
@@ -12,7 +14,7 @@ function fail(reason:string):never {
 
 /** The delimiter cannot occur in either ID. No display-name fallback. */
 export function skillKey(versionKey:string,skillId:string):string {
-  if(typeof versionKey!=="string" || !/^msgs-[1-9][0-9]*-[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(versionKey) ||
+  if(!isHeroVersionKey(versionKey) ||
      typeof skillId!=="string" || !/^[A-Za-z0-9_-]+$/.test(skillId))
     fail("invalid ID "+versionKey+"/"+skillId);
   const key=versionKey+"/"+skillId;
@@ -58,12 +60,9 @@ function checkReferences(rules:readonly Rule[],keys:readonly string[],identity:b
   for(const key of keys)if(!implemented.has(key))fail("missing effect "+key);
 }
 
-type Registry = { get(key:string):{versionKey:string;legacyName?:string}|undefined };
-
 /** Compile selected modules only. Validate the combined budget and base
  * collisions here, but leave installation of basePack to checkScenario. */
-function compile(manifest:readonly SkillManifest[],modules:readonly SkillBundle[],registry?:Registry) {
-  const aliases=new Set<string>();
+function compile(manifest:readonly SkillManifest[],modules:readonly SkillBundle[],identity=false) {
   const sources=new Map<number,string>();
   const subscriptions=new Map<string,readonly string[]>();
   for(const {versionKey,skillIds} of manifest){
@@ -81,16 +80,13 @@ function compile(manifest:readonly SkillManifest[],modules:readonly SkillBundle[
     if(seen.has(versionKey))fail("duplicate module "+versionKey);
     seen.add(versionKey);
     const pack=readPack(rulePack);
-    checkReferences(pack.rules,keys,!!registry,sources);
-    // The identity kernel and Lean derive skills from Roster, never from
-    // portable. Resolve only a reviewed, one-to-one E1 legacy binding.
-    const row=registry?.get(versionKey),name=row?.legacyName;
-    if(registry){
-      if(row?.versionKey!==versionKey || !name || aliases.has(name) || !roster.some(h=>h.name===name))
-        fail("missing or ambiguous identity binding "+versionKey);
-      aliases.add(name);
-    }
-    const rules=name?pack.rules.map(r=>({...r,bindTo:{general:{name}}})):pack.rules;
+    checkReferences(pack.rules,keys,identity,sources);
+    if(!identity)return pack;
+    // Only standard generals have an intrinsic name in the Lean roster.
+    // A caller cannot redirect a module by supplying its own name mapping.
+    const {name,versionKey:qualified}=catalogHero(versionKey).general;
+    if(qualified || !roster.some(h=>h.name===name))fail("missing identity binding "+versionKey);
+    const rules=pack.rules.map(r=>({...r,bindTo:{general:{name}}}));
     return {rules,labels:pack.labels};
   });
   for(const key of subscriptions.keys())if(!seen.has(key))fail("missing module "+key);
@@ -106,8 +102,7 @@ export function compileSkillBundles(manifest:readonly SkillManifest[],modules:re
 }
 
 /** Identity only. No additional portable skills are installed on a General. */
-export function identitySkillBundles(registry:Registry,manifest:readonly SkillManifest[],modules:readonly SkillBundle[]) {
-  if(!registry)fail("missing identity registry");
-  const {rulePack,source}=compile(manifest,modules,registry);
+export function identitySkillBundles(manifest:readonly SkillManifest[],modules:readonly SkillBundle[]) {
+  const {rulePack,source}=compile(manifest,modules,true);
   return Object.freeze({rulePack,source});
 }

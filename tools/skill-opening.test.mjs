@@ -24,8 +24,12 @@ test("identity draft cannot import a rule journal from before the first move",()
   const s=opening();
   const key={owner:s.first,id:502},effect={mark:{n:key.id}};
   const step={step:{label:{automatic:{note:{execute:{key,effect}}}}}};
-  for(const journal of [["finish"],[step],undefined,{},null])
-    assert.throws(()=>checkOpening({...s,journal}),/initial rule/);
+  for(const journal of [["finish"],[step],{}])
+    assert.throws(()=>checkOpening({...s,journal}),/initial rule evidence during draft/);
+  const missing={...s};
+  delete missing.journal;
+  for(const frame of [missing,{...s,journal:undefined},{...s,journal:null}])
+    assert.throws(()=>checkOpening(frame),/missing or unsupported replay evidence/);
   checkOpening(s);
 });
 

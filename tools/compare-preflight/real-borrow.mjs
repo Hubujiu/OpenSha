@@ -35,16 +35,20 @@ function run(seed,policy){
    assert.equal(source?.type,"damage");assert.equal(source.actor,q.actor);assert.equal(source.source,hit.source);assert.equal(source.amount,hit.amount);
    assert.ok(all.every(x=>x.actor===q.actor&&x.hit.seq===hit.seq));
    const expectedTargets=g.players.filter(t=>t.life==="alive"&&t.seat!==q.actor&&t.seat!==hit.source&&pool(g,q.actor,t.seat).length).map(t=>t.seat);
-   assert.deepEqual(all.map(x=>x.target),[...expectedTargets,null]);
+   assert.ok(expectedTargets.length>0);
+   assert.deepEqual(all.map(x=>x.target),expectedTargets);
+   assert.equal(v.actions.length,expectedTargets.length);
    for(const other of g.players.filter(p=>p.seat!==q.actor)){
     const view=perspective(g,other.seat);assert.equal(view.prompt.options.length,0);assert.equal(view.actions.length,0);
    }
-   const options=all.filter(x=>x.target!==null).map(x=>{
+   const options=all.map(x=>{
     const cards=pool(g,q.actor,x.target),copy=structuredClone(g),card=cards[randomIndex(copy,cards.length)];
     return {...x,card,gear:g.scenario.cards[card].effect.kind==="equipment",src:g.players[x.target].hand.includes(card)?3+4*x.target:4+4*x.target};
    });
-   expected=policy==="cancel"?null:policy==="gear"?(options.find(x=>x.gear)??options[0]):(options.find(x=>!x.gear)??options[0]);
-   step=expected??all.at(-1);a=v.actions[step.index];
+   expected=policy==="last"?options.at(-1):policy==="gear"?(options.find(x=>x.gear)??options[0]):(options.find(x=>!x.gear)??options[0]);
+   step=expected;a=v.actions[step.index];
+   // A target is required. The former pass position must be illegal.
+   rejected(m,{...a,index:expectedTargets.length});
    rejected(m,{...a,actor:(q.actor+1)%g.players.length});rejected(m,{...a,at:a.at-1});rejected(m,{...a,index:9999});
    const rec=restore(mode,encode(m));assert.deepEqual(rec.state,g);assert.deepEqual(submit(rec,a).state,submit(m,a).state);
   }
@@ -59,26 +63,23 @@ function run(seed,policy){
   if(borrow){
    const events=m.state.events.filter(e=>e.seq>g.sequence),cue=events.filter(e=>e.type==="skill"&&e.origin?.versionKey===version&&e.origin.skillId==="sk-3667");
    assert.ok(m.state.recordJournal?.closed.includes(step.hit.seq));
-   if(expected){
-    assert.equal(cue.length,1);assert.equal(cue[0].origin.branchId,"take");
-    assert.ok(events.some(e=>e.type==="reveal"&&e.actor===q.actor&&e.card===expected.card));
-    assert.ok(m.state.transfers.some(x=>x.id===expected.card&&x.src===expected.src&&x.dst===3+4*q.actor));
-   }else assert.equal(cue.length,0);
+   assert.equal(cue.length,1);assert.equal(cue[0].origin.branchId,"take");
+   assert.ok(events.some(e=>e.type==="reveal"&&e.actor===q.actor&&e.card===expected.card));
+   assert.ok(m.state.transfers.some(x=>x.id===expected.card&&x.src===expected.src&&x.dst===3+4*q.actor));
    const variants=[
      ["missing-receipt",x=>x.pilot.acquisitions=[]],
      ["wrong-seq",x=>x.pilot.acquisitions[0].seq++],
      ["not-closed",x=>x.pilot.closedDamage.pop()],
      ["reopen-closed",x=>{x.pilot.pendingDamage.push(step.hit.seq);x.pilot.pendingDamage.sort((a,b)=>a-b);}],
-     ["wrong-donor",x=>x.pilot.acquisitions[0].target=(step.target??0)+1===1?2:1],
+     ["wrong-donor",x=>x.pilot.acquisitions[0].target=step.target===0?2:1],
+     ["forged-pass",x=>Object.assign(x.pilot.acquisitions[0],{target:0,card:0,rngBefore:0,rngAfter:0,equip:false})],
      ["changed-history",x=>x.pilot.damageEvidence.find(h=>h.seq===step.hit.seq).source=(step.hit.source??-1)+2],
-   ];
-   if(expected)variants.push(
      ["wrong-card",x=>x.pilot.acquisitions[0].card=x.pilot.acquisitions[0].card===1?2:1],
      ["wrong-rng",x=>x.pilot.acquisitions[0].rngAfter=(x.pilot.acquisitions[0].rngAfter+1)>>>0],
      ["wrong-equip",x=>x.pilot.acquisitions[0].equip=!x.pilot.acquisitions[0].equip],
      ["wrong-route",x=>{const z=x.transfers.find(y=>y.id===expected.card&&y.src===expected.src&&y.dst===3+4*q.actor);z.src=0;}]
-   );
-   if(expected?.gear)variants.push(["skip-immediate-use",x=>{
+   ];
+   if(expected.gear)variants.push(["skip-immediate-use",x=>{
      x.pilot.acquisitions[0].equip=false;
      x.pilot.equipmentTickets=x.pilot.equipmentTickets.filter(e=>e.card!==expected.card);
      x.transfers=x.transfers.filter(m=>m.id!==expected.card||m.src===expected.src);
@@ -91,8 +92,8 @@ function run(seed,policy){
    for(const [name,mutate] of variants)if(!neg.some(n=>n.name===name)){
      const x=structuredClone(next);mutate(x);assert.equal(recordMatches(before,x,command(a)),false);assert.throws(()=>certify(before,x,command(a)));neg.push({name,at:i,next:x});
    }
-   const equipment=expected?Object.values(m.state.players[q.actor].equipment).includes(expected.card):false;
-   checks.push({at:i,hit:step.hit.seq,source:step.hit.source,amount:step.hit.amount,target:step.target,card:expected?.card??null,gear:expected?.gear??false,equipment,src:expected?.src??null,restored:true,publicCues:cue.length});
+   const equipment=Object.values(m.state.players[q.actor].equipment).includes(expected.card);
+   checks.push({at:i,hit:step.hit.seq,source:step.hit.source,amount:step.hit.amount,target:step.target,card:expected.card,gear:expected.gear,equipment,src:expected.src,restored:true,publicCues:cue.length});
   }
  }
  if(m.state.result===null||!checks.length)return null;
@@ -159,7 +160,7 @@ if(process.argv.includes("--probe-extra")){
  process.exit(0);
 }
 const summaries=[];
-for(const policy of ["cancel","hand","gear"]){
+for(const policy of ["last","hand","gear"]){
  const found=run(policy==="hand"?1:0,policy);
  assert.ok(found&&(policy!=="gear"||found.summary.checks.some(x=>x.gear&&x.equipment))&&(policy!=="hand"||found.summary.checks.some(x=>x.card!==null&&!x.gear)),"fixed actual completed "+policy+" game and branch required");lean(policy,found.trace);for(const n of found.neg){const bad=structuredClone(found.trace);bad.moves[n.at].next=n.next;lean(policy+"-"+n.name,bad,true);}
  console.log("REAL_JIEBING "+JSON.stringify(found.summary));summaries.push(found.summary);

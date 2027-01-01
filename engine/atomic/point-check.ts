@@ -2,7 +2,7 @@ import type {Command,Frame} from "../kernel.ts";
 import type {Game} from "../model.ts";
 import {visible} from "../intent.ts";
 import {sameData} from "../same-data.ts";
-import {eventAt} from "../skill-dsl/event-editions.ts";
+import {eventAt} from "../skill-dsl/event-book.ts";
 import {deck,hand,table} from "../movement.ts";
 
 // A private point menu carries the ordered processing cards only in the
@@ -11,7 +11,7 @@ export function pointView(g:Game){
   const q=g.prompt;
   if(q?.kind!=="pick"||!q.pointOffer)return;
   const [id,n,...cards]=q.pointOffer;
-  const a=eventAt(id,1)?.allocation;
+  const a=eventAt(id)?.allocation;
   if(cards.length){
     const seats=order(q.actor,g.players.map(p=>p.life!=="dead"),a?.others??false);
     if(!a||q.options.length!==seats.length*cards.length||q.options.some((o,i)=>{
@@ -19,7 +19,7 @@ export function pointView(g:Game){
       const [step,next]=o.steps;
       return o.card!==card||o.target!==target||step?.kind!=="gain"||step.card!==card||step.actor!==target||
         o.steps.length!==(rest.length?2:1)||rest.length>0&&(next?.kind!=="distribute"||next.actor!==q.actor||
-          !sameData(next.ids,rest)||next.allocation?.id!==id||next.allocation.point!==n);
+          !sameData(next.ids,rest)||next.allocation.id!==id||next.allocation.point!==n);
     }))throw Error("Invalid private card choice");
   }
   return q.pointOffer;
@@ -34,9 +34,9 @@ function seats(s:Frame,others:boolean){
 
 export function pointWindow(s:Frame){
   const xs=s.pointOffer;
-  if(!xs?.length)return true;
-  const [id,amount,...cards]=xs,a=eventAt(id,1),p=s.people[s.actor];
-  if(s.ruleEdition!==1||!(amount>=1&&amount<=255)||a?.repeat!=="point"||
+  if(!xs.length)return true;
+  const [id,amount,...cards]=xs,a=eventAt(id),p=s.people[s.actor];
+  if(!(amount>=1&&amount<=255)||a?.repeat!=="point"||
       s.result!==0||s.prompt!==2||p?.life!==0||!visible(s,p,s.actor).includes(a.key))return false;
   if(!cards.length)return a.allocation?s.count===2:s.count>1;
   return !!a.allocation&&cards.length<=a.allocation.amount&&new Set(cards).size===cards.length&&
@@ -46,8 +46,8 @@ export function pointWindow(s:Frame){
 
 export function pointStep(s:Frame,t:Frame,c:Command){
   if(!pointWindow(s))return false;
-  if(!s.pointOffer?.length||c.kind!==0)return true;
-  const [id,left,...cards]=s.pointOffer,plan=eventAt(id,1)?.allocation;
+  if(!s.pointOffer.length||c.kind!==0)return true;
+  const [id,left,...cards]=s.pointOffer,plan=eventAt(id)?.allocation;
   if(cards.length){
     if(!plan)return false;
     const targets=seats(s,plan.others),card=cards[Math.floor(c.choice/targets.length)];

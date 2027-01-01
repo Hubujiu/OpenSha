@@ -37,7 +37,7 @@ const clan=[
     '仅训练主公计入其他未死亡群角色，人数由 clanLimit 加倍，其他上限修正仍生效。'),
 ];
 const armor=[
-  site('engine/rules.ts','item',88,'g.scenario.training && has(p,"八阵")',
+  site('engine/rules.ts','item',87,'g.scenario.training && has(p,"八阵")',
     '仅在防具效果未被抑制且栏内无牌时返回八卦阵名称，不产生实体装备。'),
 ];
 function pressure(duel){

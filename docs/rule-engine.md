@@ -26,7 +26,7 @@ node tools/content.mjs table content/duel.table.json
 
 [试锋牌桌](../content/duel.table.json)是可直接改写的双人规则，有独立武将、实体牌、目标范围和效果。试锋先询问目标，待其回答后才结算伤害。表格模式由客户端运行，Lean 核对公开事件记录。它不采用身份局的固定牌堆和胜负证明。
 
-若要在 NSH 身份局里试玩点兵，先启用可选包。下列第一行会写入本机项目的 [selected.ts](../content/selected.ts)，重新构建时生效。当前默认配置保留标准玩法。切换可执行规则前请先保留原有存档。
+若要在 NSH 身份局里试玩点兵，先启用可选包。下列第一行会写入本机项目的 [selected.ts](../content/selected.ts)，重新构建时生效。当前默认配置保留标准玩法。切换可执行规则后须重新开局。
 
 ```powershell
 node tools/content.mjs enable content/muster.rules.json
@@ -81,6 +81,6 @@ const game = newMatch({...identity(5),rulePack}, 1);
 | 是否有具体模型满足前提 | [primitives_safe、sandbox_safe、one_location](../formal/OpenSha/Ruleset/Arena.lean) 证明可执行资源模型中的座位、体力上界和每张牌的唯一位置。资源模型不负责整场身份局的死亡裁定 |
 | 客户端如何连接证明 | [order_wire](../formal/OpenSha/Ruleset/Portable.lean) 将座位、层级、优先级和 ID 编译为客户端运行的指令。[Replay](../formal/OpenSha/Ruleset/Replay.lean) 逐步重算已报告的窗口、指令、回答和修改器。[complete_contract](../formal/OpenSha/Extension.lean) 将回放栈、不可换包、终局状态和实体牌守恒联合起来 |
 
-使用 `node tools/verify.mjs --save FILE --pack content/muster.rules.json` 可在本机重放带扩展的存档。身份局完整记录含隐藏信息。不要公开分享未结束对局的完整记录。
+使用 `node tools/verify.mjs --save FILE` 可在本机复验当前五人局存档。自定义规则仅在引擎试验中用明确的场景与 `restore(scenario, text)` 复核。身份局完整记录含隐藏信息。不要公开分享未结束对局的完整记录。
 
 **证明边界**  上述结论量化任意合规程序和输入。它们不保证技能设计符合自然语言、所有对局都必然结束或整个客户端零缺陷。Lean 独立检查已提交的轨迹，能重算简单动作的精确结果。复杂伤害、死亡和奖惩仍依赖原生操作与分类账。尚未证明宿主必然报告每个应有时机，也没有对全部 TypeScript、NSH 或编译器建立端到端等价证明。

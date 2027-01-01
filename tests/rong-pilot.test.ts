@@ -4,7 +4,7 @@ import {encode,legalActions,newMatch,perspective,submit,trySubmit} from "../engi
 import {authorize,command,project} from "../engine/kernel.ts";
 import {rongKey,rongAt,rongDecision,rongMode} from "./rong-pilot.ts";
 import {replayUntil} from "./replay-until.ts";
-import {load,loadAsync} from "../standard/archive-session.ts";
+import {load,loadAsync} from "./fixture-session.ts";
 import {publicVoiceEvents} from "../ui/hero-voice.ts";
 
 test("[sk-13244] 怃戎 · sealed orders, wrong seat, cancellation and replay through both ballots",()=>{

@@ -1,4 +1,3 @@
-import {archivedGift,legacyTranscript} from "./legacy-replay.mjs";
 import {checkGiftBallots} from "./choice-controls.mjs";
 import {trackPilot,reportPilot} from "./hero-evidence.mjs";
 // Check real five-seat games and reject unqualified activation.
@@ -58,22 +57,11 @@ const wrongGift=structuredClone(traces[0]);
 wrongGift.moves.find(m=>m.next.pilot.tag==="batchGift").next.flags=[];
 run([wrongGift],/invalid pilot continuation/);
 checkGiftBallots(traces,".nsh/verify",["view","gift","refill","restoreDiscard","followPhysical"]);
-const old=archivedGift(traces[0],"fff5c2a0cd39f1c6711266e5d1f86ff37543879512c6f40a592b1c5b2ccb905e");
-assert.deepEqual([5,6,11].map(i=>old.moves[i].next.pilot.tag),["guoView","guoGift","guoRefill"]);
-assert.deepEqual(old.moves.slice(24,26).map(e=>e.next.pilot.tag),["guoReturn","guoUse"]);
-assert(!old.moves.some(e=>e.next.pilot.giftChoice||"giftRefill" in e.next.pilot||"recovery" in e.next.pilot));
-run([old]);
-for(const [index,change,expected] of [
-  [6,p=>p.tag="",/invalid pilot continuation, rejected after revision 6,/],
-  [6,p=>p.giftChoice=traces[0].moves[6].next.pilot.giftChoice,/unexpected active menu/],
-  [65,p=>p.giftRefill=true,/ambiguous replay evidence/],
-  [25,p=>p.recovery=traces[0].moves[25].next.pilot.recovery,/ambiguous replay evidence/],
-  [24,p=>p.returns.reverse(),/invalid pilot continuation, rejected after revision 24,/],
-]){
-  const mixed=structuredClone(old);
-  change(mixed.moves[index].next.pilot);
-  run([mixed],expected);
-}
+assert.deepEqual([5,6,11].map(i=>traces[0].moves[i].next.pilot.tag),["inspectTarget","batchGift","optionalRefill"]);
+assert.deepEqual(traces[0].moves.slice(24,26).map(e=>e.next.pilot.tag),["restoreDiscard","followPhysical"]);
+const missingTag=structuredClone(traces[0]);
+missingTag.moves[6].next.pilot.tag="";
+run([missingTag],/invalid pilot continuation, rejected after revision 6,/);
 for(const [index,change] of [
   [5,p=>delete p.giftChoice],
   [6,p=>p.giftChoice.shown.pop()],
@@ -89,7 +77,6 @@ for(const [index,change] of [
   certify(s,next,action);
   change(next.pilot);
   assert.throws(()=>certify(s,next,action),/Gift action, price, recipient or refill/);
-  assert.throws(()=>legacyTranscript(changed),/cannot restore an unbound active gift/);
   run([changed],new RegExp("invalid pilot continuation, rejected after revision "+index+","));
 }
 for(const [index,change] of [
@@ -107,7 +94,6 @@ for(const [index,change] of [
   certify(s,next,action);
   change(next.pilot);
   assert.throws(()=>certify(s,next,action),/discard return, physical use or target/);
-  assert.throws(()=>legacyTranscript(changed),/cannot restore unbound discard or usage evidence/);
   run([changed],new RegExp("invalid pilot continuation, rejected after revision "+index+","));
 }
 run(traces);

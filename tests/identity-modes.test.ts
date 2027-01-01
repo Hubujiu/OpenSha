@@ -1,25 +1,20 @@
 import { expect, open, test } from "nsh/test";
 import type { Scenario } from "../engine/cards.ts";
-import { LegacyCourtPenalty } from "../engine/contest/types.ts";
 import { createGame } from "../engine/game.ts";
 import { checkState } from "../engine/invariants.ts";
-import { submit } from "../engine/match.ts";
+import { newMatch, submit, SAVE_VERSION } from "../engine/match.ts";
 import type { Game } from "../engine/model.ts";
-import { legacyCourtIdentity } from "../engine/ruleset/pack.ts";
 import { perspective } from "../engine/view.ts";
 import { contest } from "../standard/contest.ts";
 import { identity } from "../standard/identity.ts";
 import { productLayout } from "../standard/product-table.ts";
 import { MEDIA_KEY } from "../ui/media.ts";
-import { load, SAVE_KEY, serialize } from "../standard/archive-session.ts";
+import { load, SAVE_KEY, serialize } from "./fixture-session.ts";
 import { choose, dead, equip, play, respond, take } from "./position.ts";
 
-// Original v3 commands from an unmodified table. The final pass lets the
-// hidden loyalist die while the open loyalist is still alive.
-function oldCourt() {
-  const scenario = contest("court"), seed = 145;
-  return { version: 3, seed, scenario: scenario.id,
-    rules: legacyCourtIdentity(scenario, createGame(scenario, seed).rules),
+// The final pass lets the hidden loyalist die while the open loyalist is still alive.
+function courtPosition() {
+  return { ...JSON.parse(serialize(newMatch(contest("court"),145))),
     moves: [
       [0,1,0,0],[1,2,0,0],[2,3,0,0],[3,4,0,2],[4,5,0,0],[5,6,0,0],[6,7,0,0],[7,0,0,0],
       [8,1,4],[9,1,0,1],[10,1,5,18],[11,2,4],[12,2,5,63],[13,2,5,78],[14,2,5,13],
@@ -28,14 +23,13 @@ function oldCourt() {
     ] };
 }
 
-test("明忠 upgrades an unchanged v3 prefix and a hidden lord's kill stays private", () => {
-  const old = oldCourt();
-  old.moves.pop();
-  const before = load(JSON.stringify(old));
-  expect(before.state.contest!.checkingLegacyCourt).toBe(undefined);
-  expect(JSON.parse(serialize(before)).rules === old.rules).toBe(false);
-  expect(() => load(JSON.stringify({ ...old, rules: old.rules + "!" }))).toThrow();
-  expect(() => load(JSON.stringify({ ...old, scenario: contest("stratagem").id }))).toThrow();
+test("明忠 keeps a hidden lord's kill private after cold restoration", () => {
+  const position = courtPosition();
+  position.moves.pop();
+  const before = load(JSON.stringify(position));
+  expect(JSON.parse(serialize(before))).toEqual(position);
+  expect(() => load(JSON.stringify({ ...position, rules: position.rules + "!" }))).toThrow();
+  expect(() => load(JSON.stringify({ ...position, scenario: contest("stratagem").id }))).toThrow();
   const next = submit(before, { type: "pass", actor: 0, at: 23 });
   const v = perspective(next.state, 0);
   expect(v.players[1].role).toBe("忠臣");
@@ -49,16 +43,14 @@ test("明忠 upgrades an unchanged v3 prefix and a hidden lord's kill stays priv
   expect(load(serialize(next))).toEqual(next);
 });
 
-test("明忠 rejects an already changed v3 position without overwriting the save", async () => {
-  const text = JSON.stringify(oldCourt());
-  let error: unknown;
-  try { load(text); } catch (e) { error = e; }
-  expect(error instanceof LegacyCourtPenalty).toBe(true);
-  const app = await open("./Archive.tsx", { storage: { [SAVE_KEY]: text } });
+test("a retired version is rejected without modifying the slot", async () => {
+  const text = JSON.stringify({...courtPosition(), version: 3});
+  expect(() => load(text)).toThrow("Unsupported save");
+  const app = await open("./FixtureTable.tsx", { storage: { [SAVE_KEY]: text } });
   await app.press("启动游戏");
   await app.waitFor("id:new");
   expect(app.shows("id:resume")).toBe(false);
-  expect(app.texts().some(t => t.includes("旧版明忠"))).toBe(true);
+  expect(app.texts().some(t => t.includes("无法读取上局存档"))).toBe(true);
   expect(app.storage()[SAVE_KEY]).toBe(text);
 });
 
@@ -209,14 +201,14 @@ test("两军暗战 local opening gives four to all and offers a redraw only to t
 async function launch(text?: string) {
   const storage: Record<string, string> = { [MEDIA_KEY]: "0000" };
   if (text != null) storage[SAVE_KEY] = text;
-  const app = await open("./Archive.tsx", { clock: { time: 1 }, storage });
+  const app = await open("./FixtureTable.tsx", { clock: { time: 1 }, storage });
   await app.press("启动游戏");
   await app.waitFor("id:new");
   return app;
 }
 
 test("an unreadable 明忠 save survives cancellation and leaving the five-player draft", async () => {
-  const text = JSON.stringify(oldCourt()), app = await launch(text);
+  const text = JSON.stringify({...courtPosition(),rules:"invalid"}), app = await launch(text);
   await app.press("id:new");
   expect(app.shows("id:keep")).toBe(true);
   expect(app.texts().some(t => t.includes("覆盖"))).toBe(true);
@@ -241,32 +233,32 @@ test("an unreadable 明忠 save survives cancellation and leaving the five-playe
   await app.press(app.shows("id:prompt-menu") ? "id:prompt-menu" : "id:menu");
   await app.press("id:exit");
   expect(app.shows("id:resume")).toBe(true);
-  expect(app.texts().some(t => t.includes("旧版明忠"))).toBe(false);
+  expect(app.texts().some(t => t.includes("无法读取上局存档"))).toBe(false);
 });
 
 test("a mismatched 剑阁 dictionary guards the slot without advertising a resumable game", async () => {
-  const text = JSON.stringify({ version: 3, scenario: contest("fort").id, seed: 41, moves: [], rules: "obsolete" });
+  const text = JSON.stringify({ version: SAVE_VERSION, scenario: contest("fort").id, seed: 41, moves: [], rules: "obsolete" });
   expect(() => load(text)).toThrow("Different rule pack");
   const app = await launch(text);
   expect(app.shows("id:resume")).toBe(false);
-  expect(app.texts().some(t => t.includes("旧版明忠"))).toBe(false);
+  expect(app.texts().some(t => t.includes("无法读取上局存档"))).toBe(true);
   await app.press("id:new");
   expect(app.texts().some(t => t.includes("覆盖"))).toBe(true);
   await app.press("id:keep");
   expect(app.storage()[SAVE_KEY]).toBe(text);
 });
 
-test("a compatible old 明忠 save still resumes and upgrades only when continued", async () => {
-  const old = oldCourt();
-  old.moves.pop();
-  const text = JSON.stringify(old), app = await launch(text);
+test("a current 明忠 position survives cancellation and resumes at the same decision", async () => {
+  const position = courtPosition();
+  position.moves.pop();
+  const text = JSON.stringify(position), app = await launch(text);
   expect(app.shows("id:resume")).toBe(true);
   await app.press("id:new");
   await app.press("id:keep");
   expect(app.storage()[SAVE_KEY]).toBe(text);
   await app.press("id:resume");
-  await app.waitUntil(() => app.storage()[SAVE_KEY] !== text);
-  expect(load(app.storage()[SAVE_KEY]).state).toEqual(load(text).state);
+  await app.waitUntil(() => app.shows("id:prompt-menu") || app.shows("id:menu"));
+  expect(app.storage()[SAVE_KEY]).toBe(text);
 });
 
 test("an empty slot opens the draft without an overwrite prompt", async () => {
@@ -277,7 +269,7 @@ test("an empty slot opens the draft without an overwrite prompt", async () => {
 });
 
 test("a storage read error makes no promise about an existing game and still checks before replacing", async () => {
-  const app = await open("./Archive.tsx", {
+  const app = await open("./FixtureTable.tsx", {
     clock: { time: 1 },
     modules: { nsh: { "Storage.getItem": (key: string) => {
       if (key === SAVE_KEY) throw new Error("unavailable");
@@ -293,8 +285,8 @@ test("a storage read error makes no promise about an existing game and still che
 });
 
 test("a failed replacement write keeps the previous data and reports the in-memory match", async () => {
-  const text = JSON.stringify(oldCourt());
-  const app = await open("./Archive.tsx", {
+  const text = JSON.stringify({...courtPosition(),rules:"invalid"});
+  const app = await open("./FixtureTable.tsx", {
     clock: { time: 61 },
     storage: { [SAVE_KEY]: text, [MEDIA_KEY]: "0000" },
     modules: { nsh: { "Storage.setItem": () => { throw new Error("unavailable"); } } },
@@ -319,7 +311,7 @@ test("a failed replacement write keeps the previous data and reports the in-memo
   expect(app.shows("id:finish")).toBe(false);
   expect(app.storage()[SAVE_KEY]).toBe(text);
   expect(app.shows("id:resume")).toBe(false);
-  expect(app.texts().some(t => t.includes("旧版明忠"))).toBe(true);
+  expect(app.texts().some(t => t.includes("无法读取上局存档"))).toBe(true);
   await app.press("id:new");
   expect(app.shows("id:keep")).toBe(true);
 });

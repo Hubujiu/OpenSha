@@ -7,8 +7,18 @@
 - [selectCatalog](../../engine/skill-dsl/catalog.ts) 从已校验的安装目录投影完整技能组，验证来源、顺序、重复项和权限。每次生成新的冻结凭证，并重算可用能力。外部对象、复制的凭证和自行拼接的技能不能扩大授权。
 - [产品入口](../../standard/product-table.ts) 使用 `productionCatalog`。新场景 `identity-pool-4-5-` 携带完整精确版本顺序。只允许当前目录或其完整排列。每个版本的能力与程序由本地编译结果确定，不能通过存档更改。
 - [共享开局工厂](../../standard/five-seat-table.ts)负责随机选将、指定选将、AI 推进和失败回滚。指定武将时只交换首选与目标的版本位置。非主公等主公先选后才读取本席首选。界面和机器人均通过 [perspective](../../engine/view.ts) 取得座位可见信息。
-- [产品恢复](../../ui/session.ts)只接受当前编号与完整名单，按种子和指令重放。旧键 `opensha.identity.v1` 保留。新键 `opensha.identity.reviewed.v1` 在其自身终局清理。同步和异步恢复共用同一场景检查。
-- [历史工具](../../standard/archive-session.ts)使用 `installedCatalog`。旧的固定场景、试点、历史单将与 `identity-pool-2-5-`、`identity-pool-3-5-` 保留原牌堆、选将和规则解释，用于旧档回归。历史工具不由玩家入口调用。
+- [产品恢复](../../ui/session.ts)只接受当前五人名单的完整排列。旧场景、自定义规则、试点版本和缩短的候选名单都无法进入正式局。
+- [测试场景](../../tests/fixture-session.ts)用单独的测试存储键和场景解析器验证安装目录、试点、组合与多种人数。它们与正式局共用同一套存档校验，不能恢复退役的旧五人池。
+
+## 保存与恢复
+
+发牌后自动保存，终局只清除 `opensha.identity.v4`。升级后需要重新开局。程序不会探测、迁移、覆盖或删除其他版本的存储键。
+
+[存档模块](../../engine/match.ts)只接受 v4。JSON 对象必须恰有 `version`、`seed`、`scenario`、`rules`、`moves` 五个字段。引擎在查找场景前检查版本、32 位无符号种子和输入上限。它从本地场景重建规则，核对规则标识后再执行指令。存档不能提供可执行规则、回调或局面快照。规则标识用于核对玩法配置，不能证明文件来源。
+
+每条指令是含修订号、操作席位与动作编码的紧凑数组。恢复时逐步重算合法动作，核对执行后的规范编码。任何一步不合法，整局恢复失败。同步读取、分批读取和[本机验档](../../tools/replay-summary/README.md)共用这个入口。当前键中的异常数据会触发覆盖确认，取消或退出选将不会写入新局。
+
+形式验证使用单独的第 3 版回放证据。它包含命令和结算检查所需的字段，不能作为玩家存档加载。各场景使用同一套结算规则，回放字段不能指定另一套行为。
 
 ## 随机流与选将
 
@@ -24,7 +34,7 @@
 - `select_valid` 证明每次成功选择来自核对过的名单、不能重复已选武将、也不与之前的选择冲突。
 - `released_selection` 证明成功结果含五个不同的获准版本，牌序为标准与军争牌堆的排列。
 - `Frame.reviewed_scope` 限定候选和已选武将，并排除旧 SP 牌。 `Kernel.reject_changed_deck` 拒绝中途切换配置。
-- [IdentityPool](../../formal/OpenSha/IdentityPool.lean) 保留旧版分堆、指定选将、牌堆和编解码校验。旧场景的证明不用于推断当前名单。
+- [IdentityPool](../../formal/OpenSha/IdentityPool.lean) 独立核对测试目录的分堆和选将。正式局的授权由 `ReleasedDraft` 核对。`Kernel.proposals_preserve_deck` 证明连续提交不会中途改变牌堆配置。
 
 ```sh
 node tools/roster/index.mjs --check
@@ -32,8 +42,8 @@ node --test tools/roster/release.test.mjs tools/roster/play.test.mjs
 node tools/verify.mjs --kernel-only
 node tools/verify-identity-pool.mjs
 node tools/verify-pool.mjs --released --proof
-node tools/verify-rule-editions.mjs --proof
+node tools/verify-rule-replay.mjs --proof
 node tools/verify-pool.mjs --matrix-proof
 ```
 
-[开局差分](../../tools/verify-identity-pool.mjs)覆盖主公五个座位、真人四种身份、逐将指定、藏起的候选、错序输入、伪造结果和旧布局。完整对局通过产品入口采样，核对所有武将对、座位、身份、动作菜单和冷恢复。历史回归仍覆盖原安装目录。形式化结论限于写明的前提和性质，AI 策略与所有可能的整局终止性不在这些定理内。
+[开局差分](../../tools/verify-identity-pool.mjs)覆盖主公五个座位、真人四种身份、逐将指定、藏起的候选、错序输入、伪造结果和退役布局的拒绝。完整对局通过产品入口采样，核对所有武将对、座位、身份、动作菜单和冷恢复。测试场景分别检查安装目录。形式化结论限于写明的前提和性质，AI 策略与所有可能的整局终止性不在这些定理内。

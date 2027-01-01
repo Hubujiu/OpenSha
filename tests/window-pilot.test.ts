@@ -3,7 +3,7 @@ import {newMatch} from "../engine/match.ts";
 import {distance} from "../engine/rules.ts";
 import {expect,test} from "nsh/test";
 import {submit,trySubmit,legalActions,encode,perspective} from "../engine/index.ts";
-import {load,loadAsync} from "../standard/archive-session.ts";
+import {load,loadAsync} from "./fixture-session.ts";
 import {authorize,command,project,certify} from "../engine/kernel.ts";
 import {musterSkill,ming,windowAt,windowDecision,commandMode,loyaltyMode,raidMode} from "./window-pilot.ts";
 

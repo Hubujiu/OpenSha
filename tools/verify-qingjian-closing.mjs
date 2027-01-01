@@ -6,11 +6,15 @@ import {spawnSync} from "node:child_process";
 import {mkdirSync,writeFileSync} from "node:fs";
 import {createHash} from "node:crypto";
 import {newMatch,submit,trySubmit,legalActions,perspective,chooseBotAction,encode,restore,checkState} from "../engine/index.ts";
-import {project,command} from "../engine/kernel.ts";
+import {pilotSpeech} from "../ui/hero-voice.ts";
+import {project,command,certify} from "../engine/kernel.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
 const mode=pilotIdentity(5,"msgs-13676-classic"),hash=x=>createHash("sha256").update(x).digest("hex");
 const folder=".nsh/verify";mkdirSync(folder,{recursive:true});
 const run=(trace,seed,kind="real")=>{
+ let prior=trace.initial;
+ const check=()=>{for(const move of trace.moves){certify(prior,move.next,move.action);prior=move.next;}};
+ if(kind==="real")check();else assert.throws(check);
  const path=`${folder}/qingjian-${seed}-${kind}.ndjson`,raw=JSON.stringify(trace)+"\n";writeFileSync(path,raw);
  const r=spawnSync("formal/.lake/build/bin/rules"+(process.platform==="win32"?".exe":""),["verify",path],{encoding:"utf8"});
  assert.equal(r.signal,null);assert.equal(r.status,kind==="real"?0:1,kind+" "+r.stderr);return {sha:hash(raw),lean:(r.stdout||r.stderr).trim()};
@@ -18,6 +22,7 @@ const run=(trace,seed,kind="real")=>{
 const results=[],negatives=[],runs=[];
 for(const [seed,decline] of [[0,false],[8,false],[1,true],[11,false]]){
  let m=newMatch(mode,seed),trace={initial:project(m.state),moves:[]},seen=[],stats={accepted:0,declined:0,self:0,other:0,multi:0,repeated:0,crossRound:0,restore:0,stale:0};
+ const voice=pilotSpeech(),routes={ganglie:0,qingjian:0,intro:0,death:0,result:0,allStale:0,allForeign:0};voice.reset("xia-"+seed,0);
  while(m.state.prompt&&trace.moves.length<1500){
   const g=m.state,q=g.prompt,b=g.discardBatch,v=perspective(g,q.actor),actions=legalActions(g);
   const i=q.kind==="draft"?v.candidates.findIndex(c=>c.versionKey==="msgs-13676-classic"):-1;
@@ -27,7 +32,16 @@ for(const [seed,decline] of [[0,false],[8,false],[1,true],[11,false]]){
    assert.equal(perspective(g,(q.actor+1)%g.players.length).actions.length,0);
    m=restore(mode,encode(m));assert.deepEqual(m.state,g);stats.restore++;
   }
+  const original=JSON.stringify(m.state);const stale=trySubmit(m,{...a,at:a.at-1}),foreign=trySubmit(m,{...a,actor:(a.actor+1)%g.players.length});
+  assert.ok(!stale.accepted&&!foreign.accepted&&stale.match===m&&foreign.match===m&&JSON.stringify(m.state)===original);routes.allStale++;routes.allForeign++;
   m=submit(m,a);checkState(m.state);
+  const viewer=m.state.players.find(p=>p.general?.versionKey==="msgs-13676-classic")?.seat??0,observed=voice.observe(perspective(m.state,viewer),g.sequence);
+  for(const e of m.state.events.filter(e=>e.seq>g.sequence&&e.type==="skill"&&e.origin?.versionKey==="msgs-13676-classic")){
+   assert.ok(observed.some(r=>r.seq===e.seq&&r.address.kind==="skill"&&r.address.skillId===e.origin.skillId&&r.address.sourceId==="printed"&&r.address.branchId===e.origin.branchId),"exact committed voice address absent");
+   if(e.origin.skillId==="sk-13702")routes.ganglie++;else if(e.origin.skillId==="sk-13704")routes.qingjian++;else throw Error("unexpected skill ID");
+  }
+  for(const e of observed.filter(e=>e.address.versionKey==="msgs-13676-classic")){if(e.address.kind==="intro")routes.intro++;else if(e.address.kind==="death")routes.death++;else if(["win","loss","draw"].includes(e.address.kind))routes.result++;}
+  assert.ok(!voice.take());assert.equal(voice.observe(perspective(m.state,viewer),g.sequence).length,0);
   if(b?.pending){
    const id=b.pending.batch.cards[0];assert.equal(trySubmit(m,a).accepted,false);stats.stale++;
    if(decline){stats.declined++;assert.ok(!m.state.transfers.some(x=>x.src===1&&x.id===id&&x.dst===3+4*b.actor));}
@@ -46,7 +60,10 @@ for(const [seed,decline] of [[0,false],[8,false],[1,true],[11,false]]){
   trace.moves.push({action:command(a),next:project(m.state)});
  }
  assert.ok(m.state.result);assert.equal(encode(restore(mode,encode(m))),encode(m));
- const positive=run(trace,seed);runs.push(trace);results.push({seed,steps:trace.moves.length,winner:m.state.result,saveSHA:hash(encode(m)),...stats,...positive});
+ const positive=run(trace,seed);runs.push(trace);
+ assert.equal(routes.allStale,trace.moves.length);
+ assert.equal(routes.allForeign,trace.moves.length);
+ results.push({seed,steps:trace.moves.length,winner:m.state.result,saveSHA:hash(encode(m)),...stats,...positive,routes});
  if(seed===0){
   const j=trace.moves.findIndex(x=>x.next.refund.card>0),k=j+1;
   assert.ok(j>=0&&trace.moves[k].action.choice===0);

@@ -10,7 +10,6 @@ import {orderBoundary} from "./atomic/records.ts";
 import {eventRules} from "./atomic/events.ts";
 import {skipPhase} from "./atomic/queries.ts";
 import {offerSkip,recordPhase} from "./atomic/phase-offer.ts";
-import {ruleEdition} from "../content/identity-pool.ts";
 import {openingDeck} from "./deck.ts";
 import {damageOffer,queueEndOffers,resumeOffer} from "./atomic/offers.ts";
 import {scheduleThreshold,damageField,releaseAll,fieldWindow} from "./atomic/fields.ts";
@@ -170,7 +169,7 @@ function enter(g: Game, phase: Phase, checked = false, query?:number) {
   }
   if(!checked && g.scenario.training && (beforePhase(g,p,phase) || phase==="play" && skipPlay(g,p)))return;
   const skip=phase==="discard" && !checked && !g.turn.skipped.includes(phase) && skipPhase(p,g.turn.flags,phase);
-  if(skip && rule("closePlay",p.hand.length,discardOptions(g,p).allowance,1,ruleEdition(g.scenario))===2){
+  if(skip){
     offerSkip(g,skip);
     return;
   }

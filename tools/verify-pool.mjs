@@ -153,35 +153,39 @@ function checkSuppressedRescue(history,declined){
     new RegExp("rejected after revision "+i+","),/paid judgment/);
 }
 
-// Reissue the exact same public commands through the archived table.
-// A helper was already alive, but an old self-rescue did not count as
-// a play for the family listener. The remainder of the game can diverge.
-function checkArchivedRescue(history,scenario,seed,declined){
+// Recover immediately before the decisive reply and verify the same
+// category mark and prompt after replaying it from the recovered state.
+function checkColdRescue(history,scenario,seed,declined){
   const end=seed===1339?33:declined?18:19;
-  const table=heroScenarioById(scenario.id.replace("pool-3-","pool-2-"));
+  const table=heroScenarioById(scenario.id);
   let match=newMatch(table,seed);
   const trace={initial:project(match.state),moves:[]};
-  assert.equal(trace.initial.evidenceVersion,1);
+  assert.deepEqual(trace.initial,history.initial);
   for(const {action} of history.moves.slice(0,end+1)){
+    if(match.state.revision===end){
+      match=restore(heroScenarioById,encode(match));
+      assert.deepEqual(project(match.state),history.moves[end-1].next);
+    }
     const g=match.state,view=perspective(g,g.prompt.actor);
     const choice=view.actions.find(a=>JSON.stringify(command(a))===JSON.stringify(action));
-    assert(choice,"Missing archived rescue command at "+g.revision);
+    assert(choice,"Missing rescue command at "+g.revision);
     match=submit(match,choice);
     trace.moves.push({action,next:project(match.state)});
   }
   assert.deepEqual(restore(table,encode(match)).state,match.state);
   const mark="msgs-3338-classic/sk-3339/基本",next=trace.moves[end].next;
-  assert.equal(next.flags.includes(mark),seed===1339);
-  const name="archive-rescue-"+seed+"-"+end;
+  assert.deepEqual(next,history.moves[end].next);
+  assert.equal(next.flags.includes(mark),seed===1339||declined);
+  const name="cold-rescue-"+seed+"-"+end;
   const file=resolve(work,name+".ndjson");
   writeFileSync(file,JSON.stringify(trace)+"\n");
   const result=spawnSync(lean,["prefix",file],{encoding:"utf8"});
   if(result.error)throw result.error;
   assert.equal(result.status,0,result.stderr);
   assert.equal(result.stdout.trim(),"Lean accepted 1 game prefix, "+(end+1)+" submitted moves.");
-  rejectPrefix(trace,end,name,({next})=>next.flags=seed===1339?next.flags.filter(x=>x!==mark):[...next.flags,mark],
+  rejectPrefix(trace,end,name,({next})=>next.flags=next.flags.includes(mark)?next.flags.filter(x=>x!==mark):[...next.flags,mark],
     new RegExp("rejected after revision "+end+","),/paid judgment/);
-  stats.archivedRescues=(stats.archivedRescues??0)+1;
+  stats.coldRescues=(stats.coldRescues??0)+1;
 }
 
 // A fatal colour price can end the turn even when the payer only healed
@@ -684,10 +688,10 @@ function play(scenario,seed,varied=false,trace=false,cold=false,schedule){
       if(controls&&stats.leanGames===1)controls(history,rejectPrefix);
       if(released)schedule?.controls?.(history,rejectPrefix);
       if(sweep)unlinkSync(file);
-      if(successors)checkSuccessor(schedule.id,history,rejectPrefix,authorize);
+      if(successors)checkSuccessor(schedule.id,history,rejectPrefix,authorize,certify);
       schedule?.check?.(history,!!schedule.declined);
       if(schedule?.check===checkVirtualRescue||schedule?.check===checkSuppressedRescue)
-        checkArchivedRescue(history,scenario,seed,!!schedule.declined);
+        checkColdRescue(history,scenario,seed,!!schedule.declined);
       if(seed===324 && scenario===full)checkClosingRestriction(history);
       if(seed===475 && scenario===full)checkSelfRescue(history);
       if(seed===4413 && scenario===full)checkLethalPrice(history);

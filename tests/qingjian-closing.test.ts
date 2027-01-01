@@ -1,6 +1,6 @@
 import {yieldBetweenActions} from "./yield.ts";
 import {expect,test} from "nsh/test";
-import {newMatch,submit,trySubmit,legalActions,perspective,chooseBotAction,encode,restore,checkState} from "../engine/index.ts";
+import {newMatch,submit,trySubmit,legalActions,perspective,chooseBotAction,encode,restoreAsync,checkState} from "../engine/index.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
 import {project} from "../engine/kernel.ts";
 const mode=pilotIdentity(5,"msgs-13676-classic");
@@ -39,8 +39,12 @@ async function run(seed:number,goal:"other"|"self"|"decline"|"round"|"ganglie",d
   if(steps%32===0)await yieldBetweenActions();
   if(goal==="other"&&other&&multi&&repeated||goal==="self"&&self||goal==="decline"&&declined||goal==="round"&&roundReset||goal==="ganglie"&&ganglie)break;
  }
- // The complete game and repeated save/replay are exercised in the proof runner.
- if(goal==="other")expect(encode(restore(mode,encode(m)))).toBe(encode(m));
+ // A long prefix must yield between batches just like the live table.
+ if(goal==="other"){
+  const text=encode(m),resumed=await restoreAsync(mode,text);
+  expect(encode(resumed)).toBe(text);
+  expect(resumed.state).toEqual(m.state);
+ }
  return {steps,other,self,multi,repeated,roundReset,declined,ganglie};
 }
 test("[sk-13704] 清俭 initial multi-card batch is not a single click; exact other return and token consumption",async()=>{

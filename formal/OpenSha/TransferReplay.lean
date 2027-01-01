@@ -29,7 +29,7 @@ def valid (s : Frame) (w : TransferTicket) : Bool := Id.run do
   let some b := a.branches.head? | return false
   if !(q.life == 0 && s.prompt == 2 && a.id == w.id && (w.stage == "offer") == w.source.isSome &&
       s.actor == (if w.stage == "equip" then w.target else w.owner)) then return false
-  if w.stage != "offer" && !(w.stage == "reply" && s.ruleEdition == 1) && (w.claim?.isSome || w.materials?.isSome) then return false
+  if w.stage != "offer" && w.stage != "reply" && (w.claim?.isSome || w.materials?.isSome) then return false
   if replying then
     if !(w.owner == s.owner && s.phase == 3 && p.life == 0 && w.owner != w.target &&
         !w.menu.isEmpty && s.count == w.menu.length+1 && decide w.menu.Nodup) then return false
@@ -60,13 +60,13 @@ def valid (s : Frame) (w : TransferTicket) : Bool := Id.run do
 def moved (t : Frame) (id src dst : Nat) := t.transfers.contains ⟨id,src,dst,false⟩
 
 def paidReply (s t : Frame) (c : Command) (v : TransferTicket) : Bool :=
-  s.demand == 1 && c.kind == 6 && v.target == s.actor && (s.ruleEdition != 1 || s.aidedTarget == s.actor) &&
+  s.demand == 1 && c.kind == 6 && v.target == s.actor && s.aidedTarget == s.actor &&
     c.name == v.claim?.getD "" && c.costs == v.materials?.getD v.card.toList &&
-    c.costs.all (fun id => moved t id (hand s.actor) 2 || s.ruleEdition == 1 &&
+    c.costs.all (fun id => moved t id (hand s.actor) 2 ||
       (moved t id (hand s.actor+1) 2 || moved t id (hand s.actor+3) 2))
 
 theorem paid_response_origin {s t c v} (ok : paidReply s t c v) {id : Nat} (paid : id ∈ c.costs) :
-    moved t id (hand s.actor) 2 ∨ s.ruleEdition = 1 ∧
+    moved t id (hand s.actor) 2 ∨
       (moved t id (hand s.actor+1) 2 ∨ moved t id (hand s.actor+3) 2) := by
   simp [paidReply] at ok
   exact ok.2 id paid
@@ -162,7 +162,7 @@ def closing (s t : Frame) (c : Command) (w : TransferTicket) : Bool := Id.run do
   | _ => return false
 
 def responded (s : Frame) (c : Command) :=
-  s.ruleEdition == 1 && s.demand == 1 && c.kind == 6 &&
+  s.demand == 1 && c.kind == 6 &&
     s.pilot.aims.contains s.aidedTarget && !s.pilot.slash.isEmpty
 
 def unanswered (s t : Frame) :=

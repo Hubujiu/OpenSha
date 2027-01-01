@@ -1,26 +1,17 @@
-import { encode, restore, restoreAsync } from "../engine/match.ts";
-import { savedScenario } from "../standard/save-format.ts";
+import { encode, restore, restoreAsync, SAVE_VERSION } from "../engine/match.ts";
 import { releasedScenarioById } from "../standard/unified-identity.ts";
 
 export { automatic, draftBots, localDecision, startChosenProductTable, startProductTable } from "../standard/product-table.ts";
 
-// An older game remains recoverable with its original version. Starting
-// or finishing a reviewed game never rewrites the legacy slot.
-export const SAVE_KEY = "opensha.identity.reviewed.v1";
+export const SAVE_KEY = "opensha.identity.v" + SAVE_VERSION;
 export const serialize = encode;
 
-function saveLayout(text: string) {
-  const layout = releasedScenarioById(savedScenario(text));
-  if (!layout) throw new Error("存档不属于当前武将池。");
-  return layout;
-}
-
 export function load(text: string) {
-  return restore(saveLayout(text), text);
+  return restore(releasedScenarioById, text);
 }
 
-export async function loadAsync(text: string) {
-  return restoreAsync(saveLayout(text), text);
+export function loadAsync(text: string) {
+  return restoreAsync(releasedScenarioById, text);
 }
 
 // Serialize writes even on hosts with asynchronous storage. If a fast bot

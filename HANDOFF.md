@@ -11,8 +11,8 @@
 
 ## 排查入口
 
-- 选将、指定版本和交互使用 [standard/product-table.ts](standard/product-table.ts) 与 [ui/application.tsx](ui/application.tsx)。[产品存档](ui/session.ts)只还原当前场景，并保留原来的存储键不动。
-- 状态校验和回放使用 [engine/kernel.ts](engine/kernel.ts)、[OpenSha.State](formal/OpenSha/State.lean) 和 [ReleasedDraft](formal/OpenSha/ReleasedDraft.lean)。[历史入口](standard/archive-session.ts)仅供旧档工具与回归测试。
+- 选将、指定版本和交互使用 [standard/product-table.ts](standard/product-table.ts) 与 [ui/application.tsx](ui/application.tsx)。[产品存档](ui/session.ts)只读写 `opensha.identity.v4`，旧存档不迁移。
+- 状态校验和回放使用 [engine/kernel.ts](engine/kernel.ts)、[OpenSha.State](formal/OpenSha/State.lean) 和 [ReleasedDraft](formal/OpenSha/ReleasedDraft.lean)。[场景测试](tests/fixture-session.ts)与产品使用同一套存档编解码。
 - 已归档的研究、候选和旧 PR 可按[原始提交索引](docs/consolidation/README.md)检查。旧代码已是祖先时，按需挑选具体改动并在当前主线上重验。
 
 当前验证只涵盖明确的规则范围和测试样本。详见[产品范围](docs/mvp-status.md)。后续处理优先级见[同一张表](docs/roster.md)每行的具体问题。

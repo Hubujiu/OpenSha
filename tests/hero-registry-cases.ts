@@ -19,18 +19,16 @@ function rejects(fn: () => unknown, part: string) {
   throw new Error("Expected failure: " + part);
 }
 
-const classical = {versionKey:"msgs-1-classic",name:"示例",version:"经典",legacyName:"示例"};
+const classical = {versionKey:"msgs-1-classic",name:"示例",version:"经典"};
 const duel = {versionKey:"msgs-1-duel",name:"示例",version:"对决"};
 export const registryCases = [
-  ["version keys distinguish identical display names and do not guess a legacy binding",()=>{
+  ["version keys distinguish identical display names without implicit aliases",()=>{
     const a=heroRegistry([duel,classical]), b=heroRegistry([classical,duel]);
     equal(a.size,2);
     equal(a.get("msgs-1-classic"),classical);
     equal(a.get("msgs-1-duel"),duel);
     equal(a.named("示例"),b.named("示例"));
     equal(a.named("示例").map(h=>h.versionKey),["msgs-1-classic","msgs-1-duel"]);
-    equal(a.legacy("示例"),classical);
-    equal(heroRegistry([duel]).legacy("示例"),undefined);
     equal(a.get("示例"),undefined);
     equal(a.get("msgs-1-peak"),undefined);
     equal(a.named(" 示例"),[]);
@@ -43,11 +41,10 @@ export const registryCases = [
     equal(isHeroVersionKey("msgs-30-failure2"),true);
     rejects(()=>heroRegistry([{...duel,name:""}]),"Invalid hero version");
     rejects(()=>heroRegistry([{...duel,version:" 对决"}]),"Invalid hero version");
-    rejects(()=>heroRegistry([{...duel,legacyName:" "}]),"Invalid hero version");
   }],
-  ["duplicate keys and ambiguous explicit legacy bindings fail deterministically",()=>{
+  ["duplicate keys fail deterministically",()=>{
     rejects(()=>heroRegistry([classical,{...classical,name:"其他"}]),"Duplicate hero version key");
-    rejects(()=>heroRegistry([classical,{...duel,legacyName:"示例"}]),"Duplicate legacy hero binding");
+    rejects(()=>heroRegistry([duel,duel]),"Duplicate hero version key");
   }],
   ["registry snapshots cannot mutate through caller arrays or returned values",()=>{
     const row={...duel}, rows=[row], registry=heroRegistry(rows);
@@ -58,16 +55,18 @@ export const registryCases = [
     assert(Object.isFrozen(registry.named("示例")),"mutable group");
     assert(Object.isFrozen(registry.named("无")),"mutable empty group");
   }],
-  ["A01 aliases preserve intrinsic roster and 93-actor lab and compact replay",()=>{
+  ["registry covers the standard roster and 93-actor lab and compact replay",()=>{
     equal(standardHeroRegistry.size,25);
     equal(generals.length,25);
     equal(actors.length,93);
     for(const hero of generals){
-      const entry=standardHeroRegistry.legacy(hero.name);
+      const entries=standardHeroRegistry.named(hero.name);
+      equal(entries.length,1);
+      const entry=entries[0];
       assert(entry && standardHeroRegistry.get(entry.versionKey)===entry,"unbound existing hero");
       equal(entry.name,hero.name);
       equal(entry.version,"经典");
-      assert(!Object.hasOwn(hero,"versionKey"),"legacy gameplay data mutated");
+      assert(!Object.hasOwn(hero,"versionKey"),"standard gameplay data mutated");
     }
     for(const scenario of [identity(5),laboratory(["曹操","司马懿","陆逊·神"])]){
       let match=newMatch(scenario,42);
@@ -81,7 +80,7 @@ export const registryCases = [
       equal(restored.state,match.state);
       if (scenario.identity) {
         const v1 = JSON.stringify({version:1,seed:42,scenario:scenario.id,moves:match.moves});
-        equal(restore(scenario,v1).state,match.state);
+        rejects(()=>restore(scenario,v1),"Unsupported save");
       }
     }
   }],

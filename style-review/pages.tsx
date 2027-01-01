@@ -6,7 +6,6 @@ import { heroCard } from "../ui/paper/hero.tsx";
 import { cardFace } from "../ui/paper/face.tsx";
 import { equipmentRack, rackHeight } from "../ui/paper/equipment.tsx";
 import type { Detail } from "../ui/paper/equipment.tsx";
-import { cream } from "../ui/paper/skin.ts";
 import { inkSet } from "./ink.ts";
 import { blank, hand, scenes } from "./samples.ts";
 import { button, caption, shadow } from "./chrome.tsx";

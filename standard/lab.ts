@@ -3,7 +3,7 @@
 import { roster,trials } from "../engine/generated.ts";
 import type { General,Scenario } from "../engine/cards.ts";
 import { pack } from "./pack.ts";
-import { sealScenario, definePack, actOn, sequence, askOwner, loadNamedPack } from "../engine/ruleset/pack.ts";
+import { sealScenario, definePack, actOn, sequence, askOwner, loadGeneralPack } from "../engine/ruleset/pack.ts";
 import { copySubscriptions } from "../engine/ruleset/copy.ts";
 import type { Rule } from "../engine/ruleset/language.ts";
 import type { Definition } from "../engine/ruleset/pack.ts";
@@ -29,7 +29,7 @@ const additions=JSON.parse(definePack(extra));
 // a second identity or every power of the borrowed character.
 const transferable:Record<number,string>={1:"闭月",2:"集智",3:"连营",4:"枭姬",6:"英姿",7:"英姿",8:"马术",
   101:"义从",102:"义从",103:"急援"};
-const basePack=loadNamedPack();
+const basePack=loadGeneralPack();
 const original:Rule[]=[...basePack.rules,...additions.rules];
 // A named subscription still requires the ability under 夺锐 or enhanced
 // 完杀. Keep the original pack bytes for tables without either general.

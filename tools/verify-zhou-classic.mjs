@@ -12,6 +12,12 @@ function verify(trace,name,want=0){const file=resolve(work,"zhou-classic-"+name+
 for(const policy of ["gift","self","decline","declineFollow"]){
   const {summary,trace,windows}=runZhou(0,policy,true),name="msgs-2938-classic-0-"+policy;
   verify(trace,name);const first=windows[0];assert.ok(first);
+  const converted=structuredClone(trace),reply=converted.moves[first.index-1];
+  assert.equal(reply.next.pilot.transfer.stage,"reply");
+  assert.equal(reply.action.name,"");
+  assert.equal(reply.next.pilot.transfer.claim,undefined);
+  reply.next.pilot.transfer.claim="闪";
+  verify(converted,name+"-unpaid-conversion",1);
   const wrong=structuredClone(trace);wrong.moves[first.index].action.actor=(first.actor+1)%5;verify(wrong,name+"-foreign-receipt",1);
   const invalid=structuredClone(trace);invalid.moves[first.index].action.choice=1000;verify(invalid,name+"-unavailable-choice",1);
   const give=windows.find(w=>w.title.endsWith("交闪")&&w.target!==undefined);if(give){

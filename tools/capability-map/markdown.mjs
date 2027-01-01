@@ -34,7 +34,7 @@ function overview(m){
     '从武将版本、技能键或分句需求出发，可以查到对应操作、队列结构和执行位置。反查时先看具体规则或子步骤，再看同类能力。用同一个词描述两个动作，不能据此断定它们能互换。',
     table(['范围','本次结果','证据边界'],[
       ['[技能](skills.md)',s.productHeroes+' 个安装版本，'+s.productInitialSkills+' 个初始绑定。连同实验台和衍生能力共 '+s.knownSkillKeys+' 个键、'+s.profiles+' 条持有者记录',s.unresolvedSkillMappings+' 个未定位映射，'+s.inline+' 个无直接队列构造的技能另列同步结果'],
-      ['[规则](skills.md)',s.ruleIds+' 个技能规则编号，'+s.ruleBindings+' 条绑定。另有 '+s.cardRules+' 条卡牌规则和 '+s.copies+' 条复制订阅','按技能键和程序编号定位。'+s.versionCases+' 个程序区分新旧结算或回放凭据，其中 '+s.legacyEditions+' 个保留旧事件程序体'],
+      ['[规则](skills.md)',s.ruleIds+' 个技能规则编号，'+s.ruleBindings+' 条绑定。另有 '+s.cardRules+' 条卡牌规则和 '+s.copies+' 条复制订阅','按技能键和程序编号定位。'+s.ruleCases+' 个程序列出结算条件与回放检查'],
       ['[Effect](effects.md)',s.effectKinds+' 类、'+s.effectShapes+' 个结构、'+s.branches+' 个子分支、'+s.parameters+' 条参数取值记录',s.directShapes+' 个结构有直接构造，'+s.factoryOnlyShapes+' 个以类型明确的工厂实参定位。每类一个分发分支'],
       ['[原子操作](operations.md)',s.atomicCapabilities+' 项登记，'+s.referencedOperations+' 项由技能规则引用。'+s.commands+' 个共用命令',s.commandKinds+' 类用命令工厂，'+s.hostKinds+' 类用续体工厂，'+s.nativeKinds+' 类直接构造。所有排程共用同一调度接口'],
       ['[动态与场景](contexts.md)',s.presence+' 处动态查询，'+s.assignments+' 处动态授予。'+s.cardNames+' 个牌名、'+s.contests+' 条赛制机制、'+s.system+' 组系统流程','来源域是可能集合。实际持有和可发动性仍由局面、时机和条件确定'],
@@ -91,10 +91,10 @@ function skillPage(m){
     '## 追加技能的来源',
     table(['接收者与键','来源','条件','撤销的键','位置'],m.grants.map(g=>[
       code(g.holder),g.from,g.condition,g.revoked??'—',site(g.source)])),
-    '## 兼容规则',
-    '按[场景编号](../../../content/identity-pool.ts)区分。旧五人池 '+code('identity-pool-2-5-')+' 使用结算版本 0，新五人池 '+code('identity-pool-3-5-')+' 使用版本 1。回放凭据的变化单独列出。只有两条事件程序替换了程序体，其他差异在宿主或回放检查中。参见[两版整局复核](../../../tools/verify-rule-editions.mjs)和[弃牌入口复核](../../../tools/verify-phase-skip.mjs)。',
-    table(['程序','技能','范围','旧版','新版','关联 Effect','执行依据'],m.programs.versionCases.map(v=>[
-      v.id,named(m.profiles,v.key),v.scope,v.earlier,v.current,list(v.effects),list(v.sites.map(site))]))]);
+    '## 结算与回放检查',
+    '安装目录中的测试场景与正式局共用结算规则。只有通过准入的武将和技能可以在正式局中使用。',
+    table(['程序','技能','范围','当前行为','关联 Effect','执行依据'],m.programs.ruleCases.map(v=>[
+      v.id,named(m.profiles,v.key),v.scope,v.current,list(v.effects),list(v.sites.map(site))]))]);
 }
 
 function effectPage(m){

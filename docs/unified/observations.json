@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "total": 170501,
+  "total": 171283,
   "domains": {
     "health": {
       "accepted": 1698,
@@ -20,7 +20,7 @@
     "intentQuota": {
       "accepted": 192,
       "rejected": 0,
-      "sha256": "b3e132e29a412bd03a4c1731818d4171cecd0ad7b445d0885d9bfbb50c347bdf"
+      "sha256": "0853bafe2af8d4a6bc5131418939ed2fbbe067642a42f5206e546871a726d87c"
     },
     "compile": {
       "accepted": 2011,
@@ -39,8 +39,8 @@
     },
     "routing": {
       "accepted": 300,
-      "rejected": 464,
-      "sha256": "79618e5adbe6bee41c08fd2f9e4a6379337536af8278fadc3a0d441a87f06ad9"
+      "rejected": 460,
+      "sha256": "a171cc0354d000fb3eb97c70ac9d169bbef7ed9e5eb8b07721f9f55e2b2d612a"
     },
     "reply": {
       "accepted": 2,
@@ -235,7 +235,7 @@
     "sequenceStep": {
       "accepted": 19,
       "rejected": 0,
-      "sha256": "597e25cf4d0a891c95b123e18b6504b00ac8276ec4c7895b07847de02d2e0924"
+      "sha256": "42806b6e5fd620c051909334d4cfe2e739e631012604c8c99695d38596ca4eca"
     },
     "rescueWindow": {
       "accepted": 240,
@@ -378,34 +378,29 @@
       "sha256": "18cd49d0fb1e4f26c233b22bcba2cee2b2b9bdfd7109b8d40e4fb763ed3806e8"
     },
     "phaseRoute": {
-      "accepted": 676,
+      "accepted": 680,
       "rejected": 0,
-      "sha256": "ebc01f3bf88a90f42820dcb049f8abb39fb2526cfc4d3d09c77db7eb6e313ae0"
+      "sha256": "974a4b9739e420125117c22b10b04b809f7d1e3a99bd8c6d12b8e0b9f5d8aedd"
     },
     "phaseChoice": {
-      "accepted": 24,
-      "rejected": 132,
-      "sha256": "246b683a9f3c452158253d7aa496f068006372b8a7005bb5693ed3972399552f"
+      "accepted": 16,
+      "rejected": 106,
+      "sha256": "d6a79fd512ea50010064d1c5864a165b752127756ed93da00eb3281f2e0a672c"
     },
     "paymentTrack": {
       "accepted": 8,
       "rejected": 72,
-      "sha256": "a623ecea9b4b731aead9539115c77cf99c7e582ae736bbf099217bb663350ef1"
+      "sha256": "80a53501cfb53c3ad5ed0256ef6ff7d6ac6381f5e979ae90fd0984332ac56c33"
     },
     "taggedAuthority": {
       "accepted": 18,
       "rejected": 0,
-      "sha256": "02ebeb80ee47a3b53ad505184e16adf79d9399ee018b428931d54108e2938767"
+      "sha256": "3c3465af91060d1902f1f9c90c3517e1d21f50be2f93bacca1638f275484da3c"
     },
     "balanceHands": {
-      "accepted": 1000,
+      "accepted": 2744,
       "rejected": 0,
-      "sha256": "445ce6cd1ca62b907776cf26673d50fda0d5fa262bf35c83d51fb88b1f8a6f1d"
-    },
-    "balanceBatch": {
-      "accepted": 1000,
-      "rejected": 0,
-      "sha256": "8abfe773dd6c49393cc5f80bb32bfe94f9184f6f46595622a7b03125e87add1e"
+      "sha256": "3773c4532af03acfedd301498ad9b37886d03227a4458897cd84f484cef414e3"
     },
     "suitException": {
       "accepted": 80,
@@ -445,17 +440,17 @@
     "giftTargets": {
       "accepted": 162,
       "rejected": 0,
-      "sha256": "398887c442f816416175a0a385e5ddd341432b0623c7923aae620c8e85851c5b"
+      "sha256": "7778dde2384afdfb0e9bf289c1e8cc5df25a951295a37b5f4fe985488d467e0e"
     },
     "giftReturn": {
       "accepted": 7,
       "rejected": 30,
-      "sha256": "161d1652d06886772e9d3fecabfd232a6c83a961a59f7749249135c56ffd701d"
+      "sha256": "225c3b6e88a122e83c298e9ad688e1ba5575175c009f258712044717e7ba3a4e"
     },
     "giftAction": {
       "accepted": 21,
       "rejected": 110,
-      "sha256": "1f2f48aaeda87f0cf95b516674188b2ebbcbbe632cae9344574cc458f6716334"
+      "sha256": "4a40bfd74d79ac38f90893cbdb023664681d55626588cdd6475a4aa05f71eb1c"
     },
     "giftCost": {
       "accepted": 310,
@@ -654,8 +649,8 @@
     },
     "judgementBranch": {
       "accepted": 12,
-      "rejected": 496,
-      "sha256": "07f32082027c00ce6fafd8e98911792355ddb1c051460ca7a857fd3c445caa77"
+      "rejected": 568,
+      "sha256": "a99854ef77425d352ed585b2bdad9652ed2e7cdf01f770d8e497aaa2d95ad10e"
     }
   }
 }

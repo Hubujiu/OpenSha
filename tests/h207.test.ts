@@ -3,7 +3,7 @@ import {ma,huang,riders} from "./h207.ts";
 import {encode,legalActions,perspective,submit,trySubmit} from "../engine/index.ts";
 import {distance} from "../engine/rules.ts";
 import {has} from "../engine/abilities/loadout.ts";
-import {load} from "../standard/archive-session.ts";
+import {load} from "./fixture-session.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
 import {at07,decide07} from "./h207.ts";
 

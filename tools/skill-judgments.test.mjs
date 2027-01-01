@@ -32,13 +32,10 @@ test("a self-rescue records the effective family before healing only for a curre
   const bare={...t,flags:t.flags.filter(x=>x!==key)};
   assert(judgmentMatches(s,t,c));
   assert(!judgmentMatches(s,bare,c));
-  // Isolate the eligibility predicate. Full byte-level archive replay
-  // and equipment silencing transitions are checked separately.
-  for(const before of [{...s,ruleEdition:undefined},{...s,pilot:{...s.pilot,silenced:[s.owner]}}]){
-    assert(judgmentMatches(before,bare,c));
-    assert(!judgmentMatches(before,t,c));
-    assert(!judgmentMatches(before,{...bare,flags:[]},c));
-  }
+  const silenced={...s,pilot:{...s.pilot,silenced:[s.owner]}};
+  assert(judgmentMatches(silenced,bare,c));
+  assert(!judgmentMatches(silenced,t,c));
+  assert(!judgmentMatches(silenced,{...bare,flags:[]},c));
 });
 
 test("paid judgments and orientation grants are closed, immutable and recompiled at admission",()=>{

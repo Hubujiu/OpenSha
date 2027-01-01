@@ -251,7 +251,7 @@ test("[lianpo] 连破 credits off-turn kills but not losses, revoked powers or a
   expect(final.extraTurns).toEqual([]);
 });
 
-test("[renjie] 忍戒, [sbaiyin] 拜印, [jilue] 极略 and [lianpo] 连破 reconstruct from v3 commands alone",async()=>{
+test("[renjie] 忍戒, [sbaiyin] 拜印, [jilue] 极略 and [lianpo] 连破 reconstruct from compact commands alone",async()=>{
   const scenario=laboratory([hero,"张飞","关羽","马超"],{captain:0});
   let m=newMatch(scenario,6);
   const seen=new Set<string>();

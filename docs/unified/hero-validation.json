@@ -1,9 +1,9 @@
 {
-  "schema": 2,
+  "schema": 3,
   "node": "v24.22.3",
-  "sourceSha256": "4bbe39961c3082613ae2c20c7277fa1a0e85ac4b9cb5796ffe45337feaedadba",
-  "sourceFiles": 333,
-  "scope": "79 legacy five-seat selections; six original 4–8 seat factory/opening layouts; one exact registered 27-candidate historical composition with both qualified owners selected",
+  "sourceSha256": "cd583f1c1e0a9334489a438a46e7b53f4a74ca366eb151e7f12eea45fad1a9c5",
+  "sourceFiles": 326,
+  "scope": "79 installed five-seat selections, six 4–8 seat test profiles and one registered 27-candidate composition with both qualified owners selected",
   "doesNotEstablish": [
     "all host paths formalized",
     "arbitrary lineup behavior",
@@ -19,8 +19,8 @@
     "negativeControls": 719,
     "executableDslSkills": 133,
     "completeDslHeroes": 79,
-    "legacyLayoutOpenings": 30,
-    "legacyLayoutColdRestores": 30,
+    "multiSeatOpenings": 30,
+    "multiSeatColdRestores": 30,
     "compositionGames": 12,
     "compositionMoves": 2430,
     "compositionColdRestores": 70
@@ -31,632 +31,632 @@
       "seed": 1,
       "moves": 284,
       "result": "主忠",
-      "openingSaveSha256": "be2d1a5c197ceca90a3cb370a811aefa9ca11135d9913bf202fee2a3a59e3c59",
-      "finalSaveSha256": "3a5f97bd5df96cb5a2c84fe2d245e3f011dc3f5eacfdfd88cd35e0700f6d265d"
+      "openingSaveSha256": "2265849f0a94b191774a84f0259552a5d93f15087151ae3348026d82a6b52f50",
+      "finalSaveSha256": "825427934f0cd7259a6b8cdbe8fc3b56f58811d680ef41912b338e6a093949b7"
     },
     {
       "versionKey": "msgs-1166-classic",
       "seed": 1,
       "moves": 302,
       "result": "内奸",
-      "openingSaveSha256": "59e2352b451096f3a0d1bac069cecc1d33e257c140fc7f3a56e262b27f365a3f",
-      "finalSaveSha256": "4214cb5db09fd9d0f6ecd6c58649608766abf946395dbdf94c91605e40c82a99"
+      "openingSaveSha256": "f9cfa2d0242ab873da23c6585181af58bc03e53ad05a54f73c771f985d36ecfc",
+      "finalSaveSha256": "65bbf5525df876db6b2cf39885e756f392e94fad9627c79875c9d1d417d98eed"
     },
     {
       "versionKey": "msgs-2017-classic",
       "seed": 1,
       "moves": 324,
       "result": "主忠",
-      "openingSaveSha256": "7bcf98b4000e813387604084fcb6b1b8465212f466dc8c2ee062b7e4b0a2b0eb",
-      "finalSaveSha256": "fe950893b5a6dab36c3518e8cf2a2c7c8b066ca26c48a762750f749433b9b54b"
+      "openingSaveSha256": "5113313b06730a73a252a9a8ff497961e9a3ad3f3565108e31cf32275268feae",
+      "finalSaveSha256": "76dd2536ef2ea3a23cec9e2d6683bcfe52c20dd694b9de65ec2a0f51076b9a16"
     },
     {
       "versionKey": "msgs-1931-classic",
       "seed": 1,
       "moves": 209,
       "result": "主忠",
-      "openingSaveSha256": "bfe005f95d4230c143eb296727da25f762f04b8fe6905264f36b785e0d7cc784",
-      "finalSaveSha256": "f9a219a37f97fa02a8967a69a46c26fce941ccf49d8c2afe587fbc5023edbc2c"
+      "openingSaveSha256": "c1d2635d57015168448a962b2b5d9ba76f39e2d0cc19307b98c8c9274502ab1c",
+      "finalSaveSha256": "60ee0feccde38e93dcbaab85aeafc2ce77b00040ed0f0270d7f55523b4d3ebba"
     },
     {
       "versionKey": "msgs-679-classic",
       "seed": 1,
       "moves": 285,
       "result": "主忠",
-      "openingSaveSha256": "4b8c9119b6d7f422376f82aa8d6bfbd456da491f3aeb94b753388e399e0d3ba3",
-      "finalSaveSha256": "868708d0d6eddb872ac86f335567152fb96c9296e09422a4664f86e92c921f10"
+      "openingSaveSha256": "981eb5622f1bd9f1866abaf31cec054791ad2d939bba78a35e8bfc024a976431",
+      "finalSaveSha256": "3e2db77ca148d19adebe9f443404ed672fea9d3a6cc68f28ab6d3cf9757f334f"
     },
     {
       "versionKey": "msgs-2047-classic",
       "seed": 1,
       "moves": 239,
       "result": "主忠",
-      "openingSaveSha256": "7ba42bd247cf0060c2ff803ab37112e52db6296d0e9c4676a8b7dd22795485ea",
-      "finalSaveSha256": "39266ff3e33d951c4ba5460241a5f39540e89b27fe9d83dff145ea9530940094"
+      "openingSaveSha256": "85a08612a4c28f6895cfa7c42eb6bf1cd786e8d3417fddcda45d2c02b38ca725",
+      "finalSaveSha256": "f2f31d0fc82cdcd63858be2d3e82934a32b9b1abd915cc268e656b0f719f451c"
     },
     {
       "versionKey": "msgs-2027-classic",
       "seed": 1,
       "moves": 106,
       "result": "反贼",
-      "openingSaveSha256": "ec9b168194ece990faf47ea3c8fb86c0e31600905a2f73cd8a50233e6ae1b10f",
-      "finalSaveSha256": "1bcdd5454cc6d17846a45267662aae78bc322c37e561ed16eb02482254b8e7da"
+      "openingSaveSha256": "8788f40da0c65a8ceaddcc661903ab90b6dcb75f0dcd954d599e7135ba55436d",
+      "finalSaveSha256": "0bde0628ed1093e437c56409a138dc50d05abc4615e4169473875074a58d146e"
     },
     {
       "versionKey": "msgs-141-classic",
       "seed": 1,
       "moves": 283,
       "result": "主忠",
-      "openingSaveSha256": "555ca2fe28fbb51aaa6ed06f00caa46c2f772b54b420f69044363af4b80d349e",
-      "finalSaveSha256": "c737f9d214ba67ab35d15be305f2471cb818dcdf3cc1452df03679679882425a"
+      "openingSaveSha256": "0b26b93af4ee1bfa2a7ee9875f0b1ed97dfe7a3c5c8a2ba0c57142a4f9904d07",
+      "finalSaveSha256": "07c6ffc42f37c41742277c079545037f0f194efbe4d029a36f1445dff89cc5e4"
     },
     {
       "versionKey": "msgs-228-classic",
       "seed": 1,
       "moves": 162,
       "result": "反贼",
-      "openingSaveSha256": "ed89cb20b7619d45096efe24eda5580e7dbc7ba8257e083049447d3892d7a120",
-      "finalSaveSha256": "4d776c9e99a8465937ad301432d7f88eb8baa79257d823e2aa0e6df535f94bb8"
+      "openingSaveSha256": "ada754e678b0a09f1d033f1f7d43be36cbc5d6fab06ab9a1868c3ff9aa1576d5",
+      "finalSaveSha256": "a4b0b16e542ee3ca31996b07c531151fd50ccafd0bc7490de7b2da5f4fbc7f06"
     },
     {
       "versionKey": "msgs-351-classic",
       "seed": 1,
       "moves": 226,
       "result": "主忠",
-      "openingSaveSha256": "9072e7c52a93017614d66b32695a90ee92f1a19412f49d91895cce8a448e7f39",
-      "finalSaveSha256": "60d4fe7b8651220b301cad60fa3216525b93658c768e313103b22fa303300068"
+      "openingSaveSha256": "ccb37a5ccf49d4fcbe6abea7fc470d5136c51ff5eb7e0efcdc9de84973585a66",
+      "finalSaveSha256": "16bf9405fcb80e0170a6591f95b25a50322bbb97fd9af4bbfb96b6dbd7631af6"
     },
     {
       "versionKey": "msgs-359-classic",
       "seed": 1,
       "moves": 419,
       "result": "内奸",
-      "openingSaveSha256": "96572f48cc51358500eab00ee8f614d0b3eb1fce9976dcc3f12ad6c0a437202b",
-      "finalSaveSha256": "f866e6e3915fe337e43449000f9ae4b8d1912dca580e7c124bb5426efbfd1ce7"
+      "openingSaveSha256": "4f86d925c7a1a51e161134da621573a7a78ef9ea168a72904c7b52f5b2b74a46",
+      "finalSaveSha256": "553e393c4c061dea3781d0c9e86bd4e6cf5a1b85ee5a48b5686a2e5cf3dc6209"
     },
     {
       "versionKey": "msgs-355-classic",
       "seed": 1,
       "moves": 162,
       "result": "反贼",
-      "openingSaveSha256": "69205ffe6ccf21c9f6ef20eaeb0877319d6cbb2786d98359c9c5b8abe5b5aec3",
-      "finalSaveSha256": "79907d94e61b6a726e38aef61cda9b10566ee06bad2af23b3f08df8f3f1888bc"
+      "openingSaveSha256": "37b13bd242ef491467662ad91692539d3d7e89729e0e51913983adbdb73b9381",
+      "finalSaveSha256": "f1166433b9fe85939ff14369d3fa3a29004ad2f25e0a36c2f7bf0d31fc8f7ca9"
     },
     {
       "versionKey": "msgs-363-classic",
       "seed": 1,
       "moves": 151,
       "result": "反贼",
-      "openingSaveSha256": "e63029b52455e1ad5ebbc7466995fb7ddac110ce8463ef68f79cea91187ae47c",
-      "finalSaveSha256": "d73864bbed2dfa42c0eb7abe3fcc806d35d03e87bf2070c7763d939a9ace7ade"
+      "openingSaveSha256": "dd15406abf797f54b33cb5d6a2f35ee657e237da7e31245463ee0bd8c8ed4d91",
+      "finalSaveSha256": "7fae2f563abe096516a8b3de5a8a07201432a10480df9e9eb6fcb67aec983f4c"
     },
     {
       "versionKey": "msgs-367-classic",
       "seed": 1,
       "moves": 331,
       "result": "内奸",
-      "openingSaveSha256": "1a5c344002b9caa1241b5e4929c6f10e22552742c04e6059ea416a813dbf6f16",
-      "finalSaveSha256": "26f83d6e2b0f70012794ee0b3fa4045a4c17bc236ad978cf65487b33280bde37"
+      "openingSaveSha256": "197c7d79e8fc8426217550a9200aa8cb49336e66a88a5427493860f3026bd4b1",
+      "finalSaveSha256": "cbb229cedddf18c776c740926ec84272b737c9887ec5845212099a0103cd2338"
     },
     {
       "versionKey": "msgs-2122-classic",
       "seed": 1,
       "moves": 90,
       "result": "反贼",
-      "openingSaveSha256": "c7df3a4e154b71468ef8f999349dd0c041777b766ba472a7f1b4617a96cc3e3f",
-      "finalSaveSha256": "7c23a6bfa7504a89104cb47fed32fbafd4d7bd77d794a112f5caa207b01a3b49"
+      "openingSaveSha256": "13e296e39b3779fba03bd805d9cd4e972fb8cfd4e6ceeb80475697542bf41c5a",
+      "finalSaveSha256": "2090d7020e5c2e9846f86f69b30988d4232b38ffad64ef8579b137400bbc4b18"
     },
     {
       "versionKey": "msgs-1016-classic",
       "seed": 1,
       "moves": 200,
       "result": "反贼",
-      "openingSaveSha256": "d05a46222bb3a8b3c386cd54e417a288e2d7b973fa0ccb5dbe97c679c2d15b0b",
-      "finalSaveSha256": "45f4d7cb1fd3a4898febf99fe6c75165f7d970e2c7afe9fceb3bf8ee52412564"
+      "openingSaveSha256": "df1bd83d92a4a5d3fc224da37bb2dd8c6597e38264cc94da4a0f9dedd3a1e0fc",
+      "finalSaveSha256": "a9a24679e8e85114e15d87636aea1f68313090fc078d254cfc6d7405d4c53342"
     },
     {
       "versionKey": "msgs-1932-classic",
       "seed": 1,
       "moves": 276,
       "result": "主忠",
-      "openingSaveSha256": "cf135581e1549d8c709e6eae7b180f30224f79d9921a1fe40d4b8dd91c7457fb",
-      "finalSaveSha256": "289b2cdf129811dd6b26ef330ec23fd5bf069a19f60f3ea2a9449c5fd71782fa"
+      "openingSaveSha256": "5a32952c1f83439a8314499a14520cc69f7baf32361fc0aefb21abfa23bebe10",
+      "finalSaveSha256": "bee082a6ef1c725c9cc1276651f28bcb46896df3769f5efe0b41c2a87d300196"
     },
     {
       "versionKey": "msgs-1536-classic",
       "seed": 1,
       "moves": 211,
       "result": "主忠",
-      "openingSaveSha256": "406f7c2eefece6f104f49e3d228c8fdc4a9f36b2f11d2326972b3103d3641e06",
-      "finalSaveSha256": "4f4f992402009ee229b879b7b347821a70ceeeb46d00f4536628fecf9ec033fa"
+      "openingSaveSha256": "b4c4aebc556bf5df9f5a4547407d558f9e12b5d039cc30cf071484cecc1dc4f7",
+      "finalSaveSha256": "e8028610808cc08a76f4cdd7fcd5b7fd09e7940c5659baec73e67bae7b65e46b"
     },
     {
       "versionKey": "msgs-1416-classic",
       "seed": 1,
       "moves": 79,
       "result": "反贼",
-      "openingSaveSha256": "34302aea4f012d5e494441893a0718d4c38230b43b0f7356017278c0673fb9ed",
-      "finalSaveSha256": "53f911c4363a9765d2b537045ad774332ecf100654bb71a3f707f53841e9717b"
+      "openingSaveSha256": "0a4a3c8ad60eab11130449cd54b1c15de2ec4ac3b4818bd928e46a53e9e7053c",
+      "finalSaveSha256": "bdaf982ea1388ed22af82c16a964ac11ca905ef9de610170fe4d0b9d0bf932b0"
     },
     {
       "versionKey": "msgs-1379-classic",
       "seed": 1,
       "moves": 78,
       "result": "反贼",
-      "openingSaveSha256": "8ccdeacca79ecc120fe54fc6aa8088aab69ab54bd579edd4b109282c25ec0669",
-      "finalSaveSha256": "c0e268a5c983173e66dbddf5a088f2f59ceaebcec45b786623796a54afd75168"
+      "openingSaveSha256": "991e5d90c08bd12a6b6a6c2550f2f491ec82f3a1ebab8ab182e4afbedf47a817",
+      "finalSaveSha256": "1961385a053b5057e816b85fabf9b08ddafac6d1ff590a861ab0dac6027bbb0f"
     },
     {
       "versionKey": "msgs-561-classic",
       "seed": 1,
       "moves": 264,
       "result": "主忠",
-      "openingSaveSha256": "f58c59b3c803b336e3b1a14e5d7d5a7c088b471e7a974abd1deda80d726f1f56",
-      "finalSaveSha256": "bbd6e6c4a9ecf125cf44198f0fa9552c489610a6f4dd24811f7d98534765a98f"
+      "openingSaveSha256": "5995b9c06f1d7ccfec95237a1df24826364d1f914f73a94ae9f4e53c56c1c04e",
+      "finalSaveSha256": "edf88262ac03c7faa84455787f44f327a67340a85821e51aa2a553cf3668f8ec"
     },
     {
       "versionKey": "msgs-1602-classic",
       "seed": 1,
       "moves": 321,
       "result": "反贼",
-      "openingSaveSha256": "dd4f8e545e2e733f6c24f1f325d61da7793b825533e1b6b1672e52636ee4a3eb",
-      "finalSaveSha256": "720dae4750c3ff6f9a0c96d3ad42652b48ef712e39ebf0d793e27c60b525c7a9"
+      "openingSaveSha256": "abc84f9d4efed411aef8b2f104230f537513ba3b91ec8960ab84f0ef2de6bd98",
+      "finalSaveSha256": "1885324c22f558005de1e6922f19df78acdbfaa15bec046ba4193da5fe2f1599"
     },
     {
       "versionKey": "msgs-2136-classic",
       "seed": 1,
       "moves": 194,
       "result": "反贼",
-      "openingSaveSha256": "d9a3c3fc60e2d03256b8d96a531c2044c66e6fe9318e8dd128d9f103130ab62f",
-      "finalSaveSha256": "b96127cd1105cae4197efefa14246feb2194462bc010a5de63f63bb5ed6c4696"
+      "openingSaveSha256": "8a46d48aeb05f521b25dc9dd74aeb428ca29e7f580a2114a4ee25f4d181ae289",
+      "finalSaveSha256": "6f2be774fcc1257b7694e2631f283e85b24ccf7f3533da9af30fcd2f7c822b82"
     },
     {
       "versionKey": "msgs-2078-classic",
       "seed": 1,
       "moves": 193,
       "result": "反贼",
-      "openingSaveSha256": "1b9c37019287ea699077b3fd4790401a42c27519cc37b53258cb9cacdaf95938",
-      "finalSaveSha256": "f81218e4d709a7d437f4732dc7c22adbda6b18d0b8b0f5e6e38f48a9f5c92508"
+      "openingSaveSha256": "4abbecc906e55bf5271627878cd2bc30be440eec0e5d95592c5557ae79a8533c",
+      "finalSaveSha256": "8cb0be4c02e574517d8cfa94dab15399783fdc5f97410569603ddddd20d138c8"
     },
     {
       "versionKey": "msgs-2086-classic",
       "seed": 1,
       "moves": 165,
       "result": "主忠",
-      "openingSaveSha256": "3af1d332e406c02f444a6655c72850a53f4ff046b8f42992cbcb569df09b88de",
-      "finalSaveSha256": "53626f3c7ddc5ba5f92a3654182b4119cf2ef2addb7c7b3c092309bd95a8c280"
+      "openingSaveSha256": "1c5d75fe2358d3282276f6e59d0ae6c87126fbf9da21bc55f5025d8e01d3fa90",
+      "finalSaveSha256": "00cfe7980debbacc413b121869da3f0ee34774db60409b3462b0812beea39294"
     },
     {
       "versionKey": "msgs-2828-classic",
       "seed": 1,
       "moves": 211,
       "result": "主忠",
-      "openingSaveSha256": "5df38f4236aadb94ca95355c41b9bc6c737f3ca54d859f494919f5df4a44c9bb",
-      "finalSaveSha256": "97069bebf7aba2346f23003f3ae78fb54c93121cf8710b02d9b1c9a8a79fdea2"
+      "openingSaveSha256": "dda141e778bcc1f45d6cc2c1606992af0d6e88bc334c98ef181ccdf55b7fe0f6",
+      "finalSaveSha256": "8ffc76d6988faa7f7b5f8bf6019df0725ee1d9ff3ec6adec3afc856e1f0894bd"
     },
     {
       "versionKey": "msgs-2762-classic",
       "seed": 1,
       "moves": 217,
       "result": "内奸",
-      "openingSaveSha256": "ba49a1ae604a525b75982179f30d06ba7db9199b9c7f676029547925b6d7d539",
-      "finalSaveSha256": "deab517991543e90a4ae48702bc052bf55c694760b45cfff796a01d512d36b74"
+      "openingSaveSha256": "48eba9dfe26fb2b6783dbf0f015c67337dfdd1410cc1d6200ad6af90e55dbf62",
+      "finalSaveSha256": "649b5851566f2237800f2af59c89a6e655f3c5977a6123a9b56e55f29fc55068"
     },
     {
       "versionKey": "msgs-3986-classic",
       "seed": 1,
       "moves": 300,
       "result": "内奸",
-      "openingSaveSha256": "decbb0adcd9e9f800c019f88897b45aeb6e12481ec6dff719ea3cc37b2149202",
-      "finalSaveSha256": "b290f2f81801b1cb6f040b63d650fead5ba7d22171688c18e061524e8a836753"
+      "openingSaveSha256": "ca158aa04a68fc980ef7ab20f2878a95b9b8ba2d2b6da0b7c87715b775bffb1c",
+      "finalSaveSha256": "27b8e027a0a074790d14f8b3e98a2cec34276c5014eba1f38b94b91f17156da3"
     },
     {
       "versionKey": "msgs-2048-classic",
       "seed": 1,
       "moves": 219,
       "result": "反贼",
-      "openingSaveSha256": "7c1b68c46b6ba9a853994a1a11bdaf19f6f21839b2ffb38004666ec1daee5983",
-      "finalSaveSha256": "2386cc5c6f2e51dd77c84c574638c4e3d479293c591de8f324ee23e0e3a42912"
+      "openingSaveSha256": "4fb00b6c8c18a691feac3392e8e6426e9c7c3735b6e6c68354614994d37771a0",
+      "finalSaveSha256": "e106076d6105e98ff7fc4ee58646f77732a05660f4a2c57174a5e2e455c9dfb4"
     },
     {
       "versionKey": "msgs-1065-classic",
       "seed": 1,
       "moves": 296,
       "result": "主忠",
-      "openingSaveSha256": "9588ae4a2e2ace04923aeab3edb6f9256570d8852f6c49520303f02d81d7c1f5",
-      "finalSaveSha256": "db082707806224714a5bb81d09df757108f598782c3a435096f6646161659526"
+      "openingSaveSha256": "3299d9e8c05451e781c16c14e32d3312dbbd0cb38f639fc77347ff170c72d21e",
+      "finalSaveSha256": "39e45257878c36b3779e8e5b7e891c5de6dd63985f1d45b1c0543f32c7de5af1"
     },
     {
       "versionKey": "msgs-2153-classic",
       "seed": 1,
       "moves": 230,
       "result": "主忠",
-      "openingSaveSha256": "9dea33760efd2dc75a4619e46e8bbe7a15ab3d7713afbb32e92258879f94631d",
-      "finalSaveSha256": "b6526e2de70ae98d6e45822f9885354a32b672cf4cad8198d249d758742958bf"
+      "openingSaveSha256": "0693ffdb8a39f7de6a57a7d7b0203b02ffe1f7933ccb57e06b69ff02de34bd25",
+      "finalSaveSha256": "65c9b29320bedf316a402f29234bdd8bc9238114083332f2851c3682b04f14d1"
     },
     {
       "versionKey": "msgs-3101-classic",
       "seed": 1,
       "moves": 194,
       "result": "反贼",
-      "openingSaveSha256": "a53add388297b690f42060a3b132950aa3cf2e78c1ae3dfa6a86e56c83302428",
-      "finalSaveSha256": "e815f235719361ee8b47e82b04cc5dce1fbe74893a9b6da8f6f333562ff7b685"
+      "openingSaveSha256": "51c88f2e8c124fdabc009f4fdbcb624d2cb86c6b23fab3cfbc1f05dc9d21ffad",
+      "finalSaveSha256": "205f7500c8ae5e897bbe80668e52f358a2b6086a3c1acba0a1e4f863bfe341c3"
     },
     {
       "versionKey": "msgs-3004-classic",
       "seed": 1,
       "moves": 202,
       "result": "反贼",
-      "openingSaveSha256": "3a68cd1695cfb7a559d8ba1c6aed36547ade7d7861900066629e867ef0c9bb74",
-      "finalSaveSha256": "e101eded4bad0904ce95c677441214ebeb1153aaac114c53fceee4d83ace5128"
+      "openingSaveSha256": "aec8649562a92a11a3e66ce2db70b6999272c1d7e91a8e4fe9a73f5a4c09a059",
+      "finalSaveSha256": "679f26d7aad1ccc376aa4f5505bd2432f0517d4664b5d9085499a290cf1fd860"
     },
     {
       "versionKey": "msgs-2797-classic",
       "seed": 1,
       "moves": 162,
       "result": "反贼",
-      "openingSaveSha256": "afe75493a1483c8f3e177ea5e755a13dd9bc4e6719aff8d731b77054a18b4d5b",
-      "finalSaveSha256": "dde4634b3a4d9cee9d6dd9e8b2370f99098f7bd9767d6f15dbe683d3dd72a060"
+      "openingSaveSha256": "d7c6ab84b168a73a8524c4dacd4c7f048e4c7545a7a324d8c7caf4abf8a528cd",
+      "finalSaveSha256": "77c03e3cb4009e29d98a0620a7208d769c38e9115eca996cf05a7ec68a0074a8"
     },
     {
       "versionKey": "msgs-2468-classic",
       "seed": 1,
       "moves": 874,
       "result": "内奸",
-      "openingSaveSha256": "275b66870704dfd2d826b643e221e14ec6e5ca7f27ed5275b4517294ed489bf8",
-      "finalSaveSha256": "7c68b8b03231a533fdf0ec38ec899fd30930a462009febd2e1ae31fc068231e1"
+      "openingSaveSha256": "b9703db3ce82dfa3c6d81f8fdfed1fd037e131728dba4cbcde5077c66a61f328",
+      "finalSaveSha256": "b19fbe1fe882823e1206efd38f677b84d5ace6d5e67c0bc42df920078fec3a45"
     },
     {
       "versionKey": "msgs-13406-classic",
       "seed": 1,
       "moves": 191,
       "result": "内奸",
-      "openingSaveSha256": "bb9dd8e247bdc6b20b86241db1fee215eabc1fa4615b4f90167609d30d1ee044",
-      "finalSaveSha256": "d1986516901e1034d4719ebad58276bc082677df33d33f8f6715b5e1506abed2"
+      "openingSaveSha256": "078c549c132f607fd996a62206b51f13c6bc6c4ba8aa8a278f737e90061677b4",
+      "finalSaveSha256": "25759241fcda2054d6069c628ed3be9eebc805f3e2ce93958a29a2c9f92d6b33"
     },
     {
       "versionKey": "msgs-12409-classic",
       "seed": 1,
       "moves": 40,
       "result": "反贼",
-      "openingSaveSha256": "e772d938dbe7bfccab9af798f1098b430186da57d153b1931ad0617d57e1f3c3",
-      "finalSaveSha256": "70aad96450534a3348900fc1b1155f098199ebf09d4e93ea14d011458b768ae4"
+      "openingSaveSha256": "d59f49950d4effce50db56c5bf14549596fcee9d3fcc9c28a2cbeb0af69e7476",
+      "finalSaveSha256": "36d28e22a734fabef65a72cc6507a5eac193ffc589df7929f9ef730a9c31f78f"
     },
     {
       "versionKey": "msgs-17464-classic",
       "seed": 1,
       "moves": 273,
       "result": "内奸",
-      "openingSaveSha256": "7b388589cfcd9ae73da3bdc1fe436ef03e8a348a2a636316fda5232d80f682ec",
-      "finalSaveSha256": "12ecfed62288131569e521d5512cddcaa825097587d6b52904aea8876b8d7637"
+      "openingSaveSha256": "35eabd36a773eab2903a78f9e96fff97f788a20728e1c46dfc4345c30e8c35b3",
+      "finalSaveSha256": "afcfbbb52f6d9f25d3fddf5848e8fbb427a41c0e022c631af9892d2e8bf07570"
     },
     {
       "versionKey": "msgs-2973-classic",
       "seed": 1,
       "moves": 324,
       "result": "内奸",
-      "openingSaveSha256": "ad0c8bfdf390fce240f015be4cccc5da4c07c2c0141201c8fea081ab9124e066",
-      "finalSaveSha256": "e5b243917edeaaac33360def87c53d248d7c6d768d7d1c9e645ef3aa9d72b147"
+      "openingSaveSha256": "b2d1ebf671a7b68dec6f9e359c23c16adaf0d27bb29fb1d63ef292dd6678762d",
+      "finalSaveSha256": "ad8ee917c5e8684975e635c5c23fb97ab2d55fd88a72f190a55efd5993765081"
     },
     {
       "versionKey": "msgs-3670-classic",
       "seed": 1,
       "moves": 231,
       "result": "主忠",
-      "openingSaveSha256": "e759d89ee89ee3cefdf4eca3a53945593b74b2a19413938373f245f3fbdcaed4",
-      "finalSaveSha256": "903bbf11d211e8504735e0a4bf2453e7d54957a80e8966ab262a3b2d3466d16e"
+      "openingSaveSha256": "9f5bfe0426a08349dab8cb7be0dd5f8be3aaff729d7240208f0a40e38c64afac",
+      "finalSaveSha256": "8c970e4f3dffda9c2ea3804c40d12dc3069b65806d8733b5544a1e4b9a29759e"
     },
     {
       "versionKey": "msgs-3990-classic",
       "seed": 1,
       "moves": 250,
       "result": "主忠",
-      "openingSaveSha256": "cceb466ee2a38e7d0d85d156f4c76acd21373d73ab50e23047e0875869e2fc3a",
-      "finalSaveSha256": "b479ac98c13a07658d80374a0394ea61d9e88f51e3b2d87b71e863ab0652292c"
+      "openingSaveSha256": "b13d367f21df36f491ea10a931a5adb6ea1dd9b02818ea3dbe8916505dcef731",
+      "finalSaveSha256": "cc58fb4e0a0fd391866dee334d182bf063445f8380749b73cc5b19af28d942fa"
     },
     {
       "versionKey": "msgs-3998-classic",
       "seed": 1,
       "moves": 211,
       "result": "反贼",
-      "openingSaveSha256": "c07cfc9a1c038bf2925b369f822a1892430c806b0df607c8792d78df9de9366b",
-      "finalSaveSha256": "f72a0525a16c05bdf21654e5e18051708cbfe4afe5e06d69f6b185a5bebeea85"
+      "openingSaveSha256": "a7abb66bd10e6863693481ac7b93c720f36ed8af7ec33ed9a8952057a4a38738",
+      "finalSaveSha256": "c8e0431d5ed9ef86ea0b0e402f992ce521c3bb81c671c9ff0e41a3204629f8c3"
     },
     {
       "versionKey": "msgs-3956-classic",
       "seed": 1,
       "moves": 316,
       "result": "内奸",
-      "openingSaveSha256": "46b665e04db836d7ec52662f3ff7808b9386d8fc506389cecbac0ebe2529bb64",
-      "finalSaveSha256": "f506f03f011d83f0c44b5904e8e3a480ae4d320aa86385544f67eaafbe014f2f"
+      "openingSaveSha256": "5be0320420e57e7cd3d74604eb47e7d5b3a0b9f688948711eed4067b4ae777c1",
+      "finalSaveSha256": "b42bc5ed990b10ebad4d4a98903ee23e901e24f5bf8b4517a3fa2aa0ade271a3"
     },
     {
       "versionKey": "msgs-4084-classic",
       "seed": 1,
       "moves": 293,
       "result": "反贼",
-      "openingSaveSha256": "b4846ce0aabb38bb2ca0c1ab0c3789fe7aa42e8e43aae3ba4050463f57402dd1",
-      "finalSaveSha256": "aad036e0e4bcd0c546a18554dc6d21812779b0955df4a234a0632d3c95346c53"
+      "openingSaveSha256": "17256d285d5808dc0f5ab506b768f5ff8e8cb74c43271191cac029bfe9a423e9",
+      "finalSaveSha256": "c276bd895d836964bcf7e4bf774af8674aa6c3076849f6f31db2ded069d7db6b"
     },
     {
       "versionKey": "msgs-3776-classic",
       "seed": 1,
       "moves": 207,
       "result": "反贼",
-      "openingSaveSha256": "374e6b46ae409793e1d466cb503c670fc45807cce4f550616da47f7df4e0a4ba",
-      "finalSaveSha256": "21d6a9040e6a6651f891b10669eff024b19269f24762861dfc5eed352839a401"
+      "openingSaveSha256": "6ede956fe7685ab66bfed2a4aa0a446ac9a74dd09af2ed625f763ae4bc6661eb",
+      "finalSaveSha256": "b00720eaa6ca17ee0170c21bf470fc8d4366113bfbeebc6a583ca8f884035913"
     },
     {
       "versionKey": "msgs-263-classic",
       "seed": 1,
       "moves": 183,
       "result": "反贼",
-      "openingSaveSha256": "316d72d905dfa75da9384fe0a433d28e0f77a76863657ecb3f0fb5e36dd556f5",
-      "finalSaveSha256": "57cf204e852e8a3408ed0f8ad543dd4a4252a233a1982d5eefd313bf4701afdf"
+      "openingSaveSha256": "e283f03b170bee90abfe078f6f654753c22be26abc7c71a0c38eec5ea42f7cf9",
+      "finalSaveSha256": "0eeccb43a0e24131639a35dbbf17bb10f25dd483d27ebdf57446067a4d4071f9"
     },
     {
       "versionKey": "msgs-3521-classic",
       "seed": 1,
       "moves": 222,
       "result": "反贼",
-      "openingSaveSha256": "2f28c63139b04780deb6cc90ae7fdb102678de83745d1346b406c9adfd7c0480",
-      "finalSaveSha256": "6590a7203ec9e1756d8015a1e523bf1f10511ce99d66ce64f593dd4c75392de2"
+      "openingSaveSha256": "82c172b38afd2db3fbfa096c09c1160f0936ae4dc82f07bd4c5e649c04ff64bd",
+      "finalSaveSha256": "9e3febd41d9c5df56860012597392ba3664e424d9124d6798dd16527f5a4c9f6"
     },
     {
       "versionKey": "msgs-3525-classic",
       "seed": 1,
       "moves": 169,
       "result": "主忠",
-      "openingSaveSha256": "948fec74594c7761ef2b5d2c060dc39f772304d5416e7db22a5a85ed892e9b95",
-      "finalSaveSha256": "3287bc2cc410e8940d7440601e179a722a07dec91849d580fb0ef169e6f0cfcb"
+      "openingSaveSha256": "4778598691a5c2c3bbe38a72e3a5ea38413a9ec6edc67035e41ef351b8cea63d",
+      "finalSaveSha256": "0b4d1bf882b62baeec79fba6ece16f381243427d7dc28d08e122c628ae644f67"
     },
     {
       "versionKey": "msgs-3602-classic",
       "seed": 1,
       "moves": 155,
       "result": "反贼",
-      "openingSaveSha256": "3208226adf3fa137fd0a06363dc78240af7cfebc063fae0cf9edbfad2cbcb74a",
-      "finalSaveSha256": "517588c831a1b098f1e86405724415ce31d781fe543e54ce037dc0a6ca7e065e"
+      "openingSaveSha256": "8a2f999df0feb8eb4ad1ff2bcaa1cf3b908aab6aded815f13f4e34ec27f11da4",
+      "finalSaveSha256": "b62f1eb5add2cb28f897ff27a4e3816c110dc7bab38faebc1141210d6b325b48"
     },
     {
       "versionKey": "msgs-3833-classic",
       "seed": 1,
       "moves": 109,
       "result": "反贼",
-      "openingSaveSha256": "9aa8c349c11cd161e3061240a5c4e87523b9d1bdf7782b3f2fcfe31d87d58c61",
-      "finalSaveSha256": "bb8a6427c3e0df27aa25229d7fd4a0509ca334a09622e2b21f2339253bf5c964"
+      "openingSaveSha256": "d1bbcc74b2ff904a2acae1c8ba37700d9c7cc031dcd56018fa252b8a37588cd0",
+      "finalSaveSha256": "210ce2402356244119d56a13d25d7a55b88c2bdf0c7cb219d9f69a7360681d50"
     },
     {
       "versionKey": "msgs-3807-classic",
       "seed": 1,
       "moves": 101,
       "result": "反贼",
-      "openingSaveSha256": "eb35e492aa52da379b846b1bce5248ad6ee35c6c59ffa5085e7279bb63979483",
-      "finalSaveSha256": "782eb0bd99770a8f012618d6eb673cd872adab66fb3c88b21b584aab3f02228c"
+      "openingSaveSha256": "3a056759a77f44cafc2416549f76fd2d637e7f38903661eec20a4909aa3b3e6e",
+      "finalSaveSha256": "4f60a5e62029767fdff9b2202f6d8776d4cbd5a7c6c4c897a7eb7af64a76aa82"
     },
     {
       "versionKey": "msgs-2200-classic",
       "seed": 1,
       "moves": 204,
       "result": "主忠",
-      "openingSaveSha256": "6d117089fedbf176402c0f53d57ef770869906fffca1da39e33d36510a6a8a6f",
-      "finalSaveSha256": "aa4c618928bf5eaaa175baca3fa0c17cc26f0560c7e7bdf6a04595e0adc742fc"
+      "openingSaveSha256": "55c76cd122839c051daaef398c7e0fe7edc5d782695b73eb4453dfdd6d49bcdb",
+      "finalSaveSha256": "e028480398328262a944af383351cf8c9fc23fe9fa9656aecb96f3124f970cde"
     },
     {
       "versionKey": "msgs-13237-classic",
       "seed": 1,
       "moves": 140,
       "result": "反贼",
-      "openingSaveSha256": "e381de5b6bd2749cce0265135075bcd051ffe1355246fd678bb9af8960d07d28",
-      "finalSaveSha256": "a842c725f649ab982858b5aa8313598977dec29dec244ffde5469c429df62388"
+      "openingSaveSha256": "69c5be3813e5f2c8ace4db33154902862245a3d1927f89412cbb517522152427",
+      "finalSaveSha256": "74990fe81142b7f410cad87bfe34f4340d5070794f09415440391984cf58b812"
     },
     {
       "versionKey": "msgs-4367-classic",
       "seed": 1,
       "moves": 136,
       "result": "反贼",
-      "openingSaveSha256": "2663d0e251e8364237ff69e9f3b6507d7c83d25f5cce37cd464e739be02c66b1",
-      "finalSaveSha256": "f286896321017bb87a6ffc9556893537d1ca3025866751c74c8c871ad65ab141"
+      "openingSaveSha256": "3b1bd6c078ebce3d55c2cfc35f7835e8a285b15c6600a7e35c98de653fab929a",
+      "finalSaveSha256": "6132400b34215152a632d33698cc17827e3f26c6844c924059d5d62198b12148"
     },
     {
       "versionKey": "msgs-4743-classic",
       "seed": 1,
       "moves": 210,
       "result": "反贼",
-      "openingSaveSha256": "feb36a9a614a636a6e5d13deecc1376db51a226e3c25f4ee5d071bfdab8398cf",
-      "finalSaveSha256": "7d9676b55bf0345d6200ae43ff16575514f09b6ce4a429033caa0064dfc92677"
+      "openingSaveSha256": "bb2de32f01a4be3fdd508621606115faa0e438c6fd5735f0e7cac4df5fd8d0b5",
+      "finalSaveSha256": "276b0f21c1432d1ab93d178bdf2972b2d1bcc1fc09e69efe2718891c765a662c"
     },
     {
       "versionKey": "msgs-1541-classic",
       "seed": 1,
       "moves": 355,
       "result": "内奸",
-      "openingSaveSha256": "f6edeedcd6fcad207486b21ac08d2a74fa9f15e6bbf6fdec5aec9425fbde78d3",
-      "finalSaveSha256": "62b3b71d2c3eca906d8aad09975e3e6e639c472da40b5f7b448aa0d7015211c5"
+      "openingSaveSha256": "f78adc163808e3723f1b711ca1bd32bd19c18423bda9cb8fb458259dfac7170b",
+      "finalSaveSha256": "ae283a286ebb70c01c548e81128754023fe068667099cea2c73c2d0e3ed8541d"
     },
     {
       "versionKey": "msgs-3345-classic",
       "seed": 1,
       "moves": 203,
       "result": "反贼",
-      "openingSaveSha256": "71b6e431737f7d495b4a6fe15528e81ca41858734f67df3a888899a528f8f889",
-      "finalSaveSha256": "b0eea4b04250691d47bd5f27935612e62dcaf69f665f3a1f948de67a78fab445"
+      "openingSaveSha256": "5446cbd57723c6c99af626998df042314bbd1812796853c01c0f86d02f41786a",
+      "finalSaveSha256": "3da67630d9978126bf6d2af1b1eda5d2037ecde5769722c4695e5ec162aa8c34"
     },
     {
       "versionKey": "msgs-3439-classic",
       "seed": 1,
       "moves": 213,
       "result": "内奸",
-      "openingSaveSha256": "6138fc377681e29f6b1e62e5d1fcc971d84389a868ed3f972709280de63b00a6",
-      "finalSaveSha256": "556367668623a62ef53d77ba4947ed111435e2c3ce0bcc2ac8a88611d08c4e46"
+      "openingSaveSha256": "1b5539e50f60bb4ce8d418170dd8946476e97f430e9a2d2fda22268300453769",
+      "finalSaveSha256": "e57ac6962be2f34426d1d034047dc9c1944493ef350f275851d86ecf96c05ce6"
     },
     {
       "versionKey": "msgs-2938-classic",
       "seed": 1,
       "moves": 342,
       "result": "内奸",
-      "openingSaveSha256": "12d0e332095e21c4db7dbd49224f5a7e0479d2438debb97662eda6144bc81b09",
-      "finalSaveSha256": "4ee27acb31032e821b2d707b20b03e0d879ec2927344b055ef9a4c39c3e01ec1"
+      "openingSaveSha256": "b0f168dd2e7ce6866a740024a8d140c4218c43da1139bde317e5b0ff13616bf9",
+      "finalSaveSha256": "6445c645900ab5ff3c6e2259d69820e3e071285a3b14a388185837fd103378ef"
     },
     {
       "versionKey": "msgs-13676-classic",
       "seed": 1,
       "moves": 206,
       "result": "内奸",
-      "openingSaveSha256": "9c95f7b676a14d1d9b6dd28ecdd17237dd615372c05f7a02319d397d5a88bed3",
-      "finalSaveSha256": "a7e56f15bafc67f9bd8c9b6eda46d568c2b17e8250e1292064cdd1baf640b2f8"
+      "openingSaveSha256": "978afc6c57ce377806efe52c39d81c1593ef22ab929dfb849794b79bae69d399",
+      "finalSaveSha256": "1e7fa07e10b0b01b8c1f9cb7ba4b26028c026996b7498040a7f584a6d2643dac"
     },
     {
       "versionKey": "msgs-4647-classic",
       "seed": 1,
       "moves": 158,
       "result": "主忠",
-      "openingSaveSha256": "539322f2d0fcb2562d1b1daf062b71444247b8c3c72f32690d28e1a9a881e522",
-      "finalSaveSha256": "267fee987e335b820bc8416fec596f903d8dba32b565e769ad597723360fc6e6"
+      "openingSaveSha256": "d5dc02b3abdc9b77a46caa490c1addecfdb94bc4c4468d3f366b12bb9168dd6c",
+      "finalSaveSha256": "df5a2c93b4a70ae84c6171163966ab96f2d861ca3b4525f8496ae0f0edb425e8"
     },
     {
       "versionKey": "msgs-1990-classic",
       "seed": 1,
       "moves": 179,
       "result": "主忠",
-      "openingSaveSha256": "03df9ac132b720a73b6740b8b5533feba60b2cc58139766b33675c9e059058a9",
-      "finalSaveSha256": "1e734ec18ff5c0b525fcc2ee3532bc8004dab256dffc8a67a0e204e8f4deec30"
+      "openingSaveSha256": "e8b31475347fc6353cebaee1c3b708ce9f1986d36118e73d601543233fea2ca8",
+      "finalSaveSha256": "fc4ccb48bbcbca92e9dd0b9a8a9a0bf4feb80b9708efa6e8c788928b7c16c77d"
     },
     {
       "versionKey": "msgs-12405-classic",
       "seed": 1,
       "moves": 186,
       "result": "主忠",
-      "openingSaveSha256": "7f77c482430839ce754bbf2d99150d7ef795cdcbb25454ab77e112623177b915",
-      "finalSaveSha256": "5fd9e2b4b3c473aeb394175097b7da22bd922ad0d774b4e58e379206e826be1a"
+      "openingSaveSha256": "45535ea292c2cc7dd549005723f7d1a1927296934ccdf8867a781f81543ca21f",
+      "finalSaveSha256": "d8a7b5d7f4c280ec65cb89fc612cf59e19106618ca5269ea7e5d2cfbf72a3256"
     },
     {
       "versionKey": "msgs-2475-classic",
       "seed": 1,
       "moves": 294,
       "result": "主忠",
-      "openingSaveSha256": "c17875e97bff20e8c83f62d07c742072a3aab423bc6809c6dfd47ce4de42693a",
-      "finalSaveSha256": "80d88ed98dd753efb82fc7d6177ae00c4398c8f087f5b2942670bf5972cc1b49"
+      "openingSaveSha256": "e1e76d1e8688a3cdfacfb7fe6d8e31650b815dcf4d3a83e4dc6cc8115e8de1ec",
+      "finalSaveSha256": "1658b0fa040a852e4b988d18a36682404b6a0a51be71da1d0d6a0138e905d850"
     },
     {
       "versionKey": "msgs-2611-classic",
       "seed": 1,
       "moves": 291,
       "result": "反贼",
-      "openingSaveSha256": "43899ab767476437126737e2c44c19f99db001e15605f92a43672a78544d6085",
-      "finalSaveSha256": "08627dc7866b526ab28798eaf5cb0216f079e3e0d2c645072f10c6314e4c5b21"
+      "openingSaveSha256": "c32a410895cd49bceda155419217ad50120649b2ab45a0f7128f6658856bf381",
+      "finalSaveSha256": "2c39da81f4610e0a71ef3a4e00381eb4ce1bc3c1f1bf080791ce1c895a2b91be"
     },
     {
       "versionKey": "msgs-14396-classic",
       "seed": 1,
       "moves": 57,
       "result": "反贼",
-      "openingSaveSha256": "d51b3e76a20bb3e435525f5b9071097aaa88cf4f26470e8ad981703ce330b7a8",
-      "finalSaveSha256": "76b9308fa21ae7ca2f62a65618f8a781f49326eacf811bd15d31de950725f0e3"
+      "openingSaveSha256": "8d91890169a1afd946d6f25ce771c1917ec736a4b81ec815bc39b0d6b4716018",
+      "finalSaveSha256": "61566ef1ee556179076918f71c91736369d9a7687bcc6f2695591e4a16cf9f59"
     },
     {
       "versionKey": "msgs-2846-classic",
       "seed": 1,
       "moves": 270,
       "result": "主忠",
-      "openingSaveSha256": "794e5debd50977ba28474b365ec4dbb5e73a0fdd87d190064f1d418a092f062e",
-      "finalSaveSha256": "377a06b53370e3b1fcb6e504491864fdcaf1da4e57165ec9262743f44c7f99e5"
+      "openingSaveSha256": "9a573434130f45265000d1dd071d4c95147ebf0c0f4ddedc2cafd22c116120ec",
+      "finalSaveSha256": "21be7b9d3e8c9a1a92fd691c66bfdd0c917b0e70527342281a67a4e0c93802e1"
     },
     {
       "versionKey": "msgs-1642-classic",
       "seed": 1,
       "moves": 201,
       "result": "反贼",
-      "openingSaveSha256": "8a1ab3d82852dc2d159a0794be9a4a629b98c129d8fdd519bdc940a6647aec45",
-      "finalSaveSha256": "64bfac7d82d59f20a68d8ce03693ebf1ab630f7dde7b4e5b5f476ecef3eb6e2b"
+      "openingSaveSha256": "242a91f17ad7a158d2a8a083173480c7542604064dd8177fe418e16de690c869",
+      "finalSaveSha256": "3f37e692a5c0b04bde3cf651c3db4b247dedce61cc205b43718cd8a15a6782ae"
     },
     {
       "versionKey": "msgs-3300-classic",
       "seed": 1,
       "moves": 126,
       "result": "反贼",
-      "openingSaveSha256": "df3e891984770ba13676ca941dd38181c7b762921545c4979b5955fcf852fc74",
-      "finalSaveSha256": "a4b962b4a97e4dd06e485dcb3242fa4e80c36f87525a890fcee31491d71ec6a6"
+      "openingSaveSha256": "e4f3872a3742c9c5fc490e659430ce64c4894bfa75ed5579206204e351541260",
+      "finalSaveSha256": "e7411179170722c54f13761b06dc80d2e6912bfe4c90ecda4d72e1214c816900"
     },
     {
       "versionKey": "msgs-3170-classic",
       "seed": 1,
       "moves": 306,
       "result": "内奸",
-      "openingSaveSha256": "1994094344b4972d90363f7e98523d0bb89dd702222023d517f8496a76e10ae4",
-      "finalSaveSha256": "b217a790c2c7f8d60f9f3c258f9b2941103b7997fcce88643f9c49b7a11ee54d"
+      "openingSaveSha256": "21e4b87330892af2ddd9189e4a27fbadd4975cfd5bd10dce4308171cd50e2f36",
+      "finalSaveSha256": "c773e10ba94774b61098b51a81c516ec410f46ed8d5d9d6c5b1cf3439cf578c2"
     },
     {
       "versionKey": "msgs-14393-classic",
       "seed": 1,
       "moves": 141,
       "result": "反贼",
-      "openingSaveSha256": "7b69214c9553f12d5fd2150753bd97abab5c989ba2b3369aa45b4b03f56e464f",
-      "finalSaveSha256": "8b32fedcc3de5572f625791b2be813b5a27dfe796e51bd17bf0f6bd9d0a1f32c"
+      "openingSaveSha256": "5dfa16923f536c4626440b3b108342651feff239fa5de8d527276c9ddf23c755",
+      "finalSaveSha256": "56d588b64c75fff68eb37ad1fd8a254e0e45a768fb450faa767cb57125815e81"
     },
     {
       "versionKey": "msgs-2731-classic",
       "seed": 1,
       "moves": 270,
       "result": "主忠",
-      "openingSaveSha256": "0959caa3f5a4824f17e08bae519673e426da0140162d71b7cc8b6ce9604ccafe",
-      "finalSaveSha256": "7fcc5601a1e8e37f69428bc1b1e92112030747b40c2d0ae6e160f2b28afc01b9"
+      "openingSaveSha256": "0c7b5d2e96d9c86539918e9619ddbfe55551f5f909c09816a35146b1ee4db7a9",
+      "finalSaveSha256": "eb891d312bfb1b458c18d950f17ae4e30baf105d2fe4669289da3930f1679048"
     },
     {
       "versionKey": "msgs-1532-classic",
       "seed": 1,
       "moves": 136,
       "result": "反贼",
-      "openingSaveSha256": "3d98cb4edc7a63fdef6eb2df4bae131b97e66b710e685998b52d5fc9941ccb2a",
-      "finalSaveSha256": "52aa46756c63747cdb702acedd7a98de31e29bd585e93b4bb0966bc07588faaa"
+      "openingSaveSha256": "cfcf03a31a59397704f82a488fe095543dc201ee417bdd41ab0c2f3159720853",
+      "finalSaveSha256": "e37c6fbb6a9c7c456cd6cf2dacf82349b795c65b46dcf5f9a377c093718caa12"
     },
     {
       "versionKey": "msgs-3338-classic",
       "seed": 1,
       "moves": 473,
       "result": "反贼",
-      "openingSaveSha256": "5a9bc76850ab4376a528fe389bc6f25e8bf1b554106fe498aca9eb6847fea7fb",
-      "finalSaveSha256": "d3d97c9b499ca1b4b5fb37a2554ae552e5f53b4bfc64486a8b32f726c703b454"
+      "openingSaveSha256": "7036be6c1ff7ff8f727511d860805a4ff0ada788b095cb0db214911062038382",
+      "finalSaveSha256": "3bd89a83c2f4ff485989bdb477d9029a34a55b1f364372ad0a689d9e3c8413f7"
     },
     {
       "versionKey": "msgs-3664-classic",
       "seed": 1,
       "moves": 72,
       "result": "反贼",
-      "openingSaveSha256": "b44f97c2b3e74afe8a50ae52da33efe4cd135612de24a2f741b3ed68f8294784",
-      "finalSaveSha256": "9d1affef93f15a07b434330cc8b42d78eaa6966753101cb75c5706e228f55493"
+      "openingSaveSha256": "5341da3051c9023f9fa3fe630661578cae044cc5f80a1d4e137887ec47770914",
+      "finalSaveSha256": "896aaca48e376c538857d2ebe41dce0716ae79db40d000d4ac3c78eb738d7cdf"
     },
     {
       "versionKey": "msgs-12848-classic",
       "seed": 1,
       "moves": 92,
       "result": "反贼",
-      "openingSaveSha256": "b2f31bee83cdaa2fa8016c1286410dd6e489401d3983725fb5b4199d9c8799e3",
-      "finalSaveSha256": "447e0ebd518913c9cd8d43afb85d6e09e3503b3ec511058c198835de0f87d3f5"
+      "openingSaveSha256": "94045100fcda676610b9f7421b5cf0200f81d64b4f55f70bfba83238db8d830d",
+      "finalSaveSha256": "1fcbe8c82467523745532ef7f12c2803546529f961d9fd299d0b70f327371be4"
     },
     {
       "versionKey": "msgs-1556-classic",
       "seed": 1,
       "moves": 208,
       "result": "反贼",
-      "openingSaveSha256": "80d84825c6cca91a794c95a4b2b80acb8bd4b35d6e6140209b840905439a89fa",
-      "finalSaveSha256": "29a51782b67d0ddb9402df66b9437f8b54b108cdbe344d95e5e1a15626973e7e"
+      "openingSaveSha256": "aaadf6881c21ec8633eb07f0048dbfd3ef4140d63732845b31c86d4e0562056a",
+      "finalSaveSha256": "2fbd208ca2b9f1b477150abfb112b07e3bfe1b849938dd9b0ff25ff76d6cc348"
     },
     {
       "versionKey": "msgs-2224-classic",
       "seed": 1,
       "moves": 153,
       "result": "反贼",
-      "openingSaveSha256": "0969dfe4fb419f5389b536d3553015804419a7b0aecdc8b8d5c26d7cb70732ae",
-      "finalSaveSha256": "063cc54a29c6f84b933963df093ecf45703c17973578da9955ed587de90c0e17"
+      "openingSaveSha256": "bf0e0630a51478875a67c2f1fbee6f2449909d4f5797f1783440878b983143f3",
+      "finalSaveSha256": "c9ebf4cccbae14ca98480add4f9c07643a1fc660a4806dbfe71b3e3c38a0420e"
     },
     {
       "versionKey": "msgs-3120-classic",
       "seed": 1,
       "moves": 221,
       "result": "主忠",
-      "openingSaveSha256": "353cdf49230bcc886d1f8d8cb14b9ba74c5a563b0ec5f3449bf29d1dfe4b008d",
-      "finalSaveSha256": "79e2121b9da8d6d2a65e1d77e4b46c96daf391fe3b87e847ebc46f04a31aebc2"
+      "openingSaveSha256": "915e44875ea2f3413c33107aad827551d308f209f8a51097c9932c36c6ca345b",
+      "finalSaveSha256": "59304c4ad247e89dd1378cf7fc1461133a02f1b4bb911aab07825ba8e3a92028"
     }
   ],
   "layoutRows": [
@@ -664,181 +664,181 @@
       "versionKey": "msgs-12409-classic",
       "seats": 4,
       "scenarioId": "identity-pilot-1-4-msgs-12409-classic",
-      "openingSaveSha256": "87b60c3281d06a44d80f855055a3d0e5e0dc7cbaf4a4459c8116cb65523782cd"
+      "openingSaveSha256": "acae9ebaeb8110ee825b722f4d8599957c2849618fc612e9a3fff5df430b2172"
     },
     {
       "versionKey": "msgs-12409-classic",
       "seats": 5,
       "scenarioId": "identity-pilot-1-5-msgs-12409-classic",
-      "openingSaveSha256": "aa42e7f22a9a4e0f4a7112bb99b3d13bffbfc087c0fc38fad5e744c4acbe1d0a"
+      "openingSaveSha256": "adba1a1bc649d3169e1323a2a663dbaceb1ec3188ea5b34062e49e5143aa84d5"
     },
     {
       "versionKey": "msgs-12409-classic",
       "seats": 6,
       "scenarioId": "identity-pilot-1-6-msgs-12409-classic",
-      "openingSaveSha256": "bdf0d4720e7f6b49e5a70d8a9a7b6f3ead8ac877c9db4989a6b07eed148e7daf"
+      "openingSaveSha256": "e4d551adb37c9fc4523a8220bf77f8cb55f886346706a67951ea7704d37f0cdf"
     },
     {
       "versionKey": "msgs-12409-classic",
       "seats": 7,
       "scenarioId": "identity-pilot-1-7-msgs-12409-classic",
-      "openingSaveSha256": "a5e63afb963cc38c34b5e055f021c0c5c9fd9669acf3b4a1567e87768037d6d8"
+      "openingSaveSha256": "77006edf1a2d5ae9d96edcc13ed60a77eebf42de87177e56116b1c6c7ccee650"
     },
     {
       "versionKey": "msgs-12409-classic",
       "seats": 8,
       "scenarioId": "identity-pilot-1-8-msgs-12409-classic",
-      "openingSaveSha256": "86ac955ba4d612f8d3bcc4c6d7d76d3fefc96a67f363a9e3c2a9f9c4be437416"
+      "openingSaveSha256": "efe59e2fb03f050367c69b55be9e94a32129cd7b28cf285c5f9647a0420420f1"
     },
     {
       "versionKey": "msgs-2973-classic",
       "seats": 4,
       "scenarioId": "identity-pilot-1-4-msgs-2973-classic",
-      "openingSaveSha256": "68468d8a3f38b88ed8ab4e8d229f4655effe859501b0290071000a2d02a48ce8"
+      "openingSaveSha256": "30b3826624864d41f4b7f29242c1cbecec155bf1e58a99bdbe2e63bc8b9f9d14"
     },
     {
       "versionKey": "msgs-2973-classic",
       "seats": 5,
       "scenarioId": "identity-pilot-1-5-msgs-2973-classic",
-      "openingSaveSha256": "57e0910641e19d724be914e302b82c363227d709cc9ee6cc1eb318e56939ee6b"
+      "openingSaveSha256": "9510e31fc5ba071e29dc6abc1c84cd005407020e01ee8b17b5a36e6d4b921050"
     },
     {
       "versionKey": "msgs-2973-classic",
       "seats": 6,
       "scenarioId": "identity-pilot-1-6-msgs-2973-classic",
-      "openingSaveSha256": "47da38fe788530127f9b268f37b10ea79fd61850db03ada14a67422d80307f27"
+      "openingSaveSha256": "82125bcf4e1c2192466cdd77b03261f81fe29bafebda3cb1dc536d4a253d6409"
     },
     {
       "versionKey": "msgs-2973-classic",
       "seats": 7,
       "scenarioId": "identity-pilot-1-7-msgs-2973-classic",
-      "openingSaveSha256": "d39b7a5499fb80953cdae77d099b600a3f5346f4b52b989910e4f10aedb297fa"
+      "openingSaveSha256": "2c6ea12490ea951fdcf2bbf5cfe751e01523c52d4171bdac33d593f17deeb4b1"
     },
     {
       "versionKey": "msgs-2973-classic",
       "seats": 8,
       "scenarioId": "identity-pilot-1-8-msgs-2973-classic",
-      "openingSaveSha256": "fd54311c1bdc1e98d7e783c4b01ef2ee17b07223547950137cc474f49d03f4f6"
+      "openingSaveSha256": "00a8191fb72f1a93b0dc2c7e1a80827f497d4ecf0f8a4f8c53447edf056b31c4"
     },
     {
       "versionKey": "msgs-3670-classic",
       "seats": 4,
       "scenarioId": "identity-pilot-1-4-msgs-3670-classic",
-      "openingSaveSha256": "9af0fcfb5d6d70c05616f08b1e5eb6e5a688e0db9b092548f146bed4741b151a"
+      "openingSaveSha256": "f699c28d279afd9650b50e65071897e81f26bbd0f09025033f30bcced8c67c25"
     },
     {
       "versionKey": "msgs-3670-classic",
       "seats": 5,
       "scenarioId": "identity-pilot-1-5-msgs-3670-classic",
-      "openingSaveSha256": "59a7e68de42429acc1c38126025c26589888b14cd1225f354fcb880b581de32a"
+      "openingSaveSha256": "8b315326192e72c22ca1f37471b1c442f6a7f1bbc7813565f83ed1345df2576b"
     },
     {
       "versionKey": "msgs-3670-classic",
       "seats": 6,
       "scenarioId": "identity-pilot-1-6-msgs-3670-classic",
-      "openingSaveSha256": "fc848d4647e399876b1cfdf9525e7cec634e6e8c474885477c01774ec89976e3"
+      "openingSaveSha256": "5e087bde5fd5fccf5ed9c321e591f3208f2bae0cd0410d30a273cb30efb0b5b0"
     },
     {
       "versionKey": "msgs-3670-classic",
       "seats": 7,
       "scenarioId": "identity-pilot-1-7-msgs-3670-classic",
-      "openingSaveSha256": "fed1f9b06ddb0518a3a637964b6fc894ec45871d03a0704f0a26fe0344788433"
+      "openingSaveSha256": "889aa599bb1bc4403fc15eba0dc57ea662cdab36fca393a13e7962b15de94b91"
     },
     {
       "versionKey": "msgs-3670-classic",
       "seats": 8,
       "scenarioId": "identity-pilot-1-8-msgs-3670-classic",
-      "openingSaveSha256": "2ffdccb365fd953778e84122c295374a0ad14b3d38b6de401173efa87b8cc30b"
+      "openingSaveSha256": "88b287c64b63616c087d082c50f1d95ed5aaa459f802208b51dd9eee2897f5bd"
     },
     {
       "versionKey": "msgs-13237-classic",
       "seats": 4,
       "scenarioId": "identity-pilot-1-4-msgs-13237-classic",
-      "openingSaveSha256": "b42c3cc596036b98b2e0a50a1ded0ec38f276bffb0b3d83121b385079eaf931f"
+      "openingSaveSha256": "01b27292d17dd05e0e48558f5ab36a64197eb12ca72152c28f8f2c179ed64c04"
     },
     {
       "versionKey": "msgs-13237-classic",
       "seats": 5,
       "scenarioId": "identity-pilot-1-5-msgs-13237-classic",
-      "openingSaveSha256": "f299080175af024d13b90451972c875ebe63b8749131410e24e918f41e63d514"
+      "openingSaveSha256": "603394033ad3a00fb68d68a94413bd035ca93668a8dce38fa3b9b1266b100fc3"
     },
     {
       "versionKey": "msgs-13237-classic",
       "seats": 6,
       "scenarioId": "identity-pilot-1-6-msgs-13237-classic",
-      "openingSaveSha256": "b8ea5d79851b772e9f9f4f49406a85350f9dd9bb16e7f4ab65613d2a16b171cc"
+      "openingSaveSha256": "03a151e770bb8aaba892f3ee2a9b4f061affefc9fbdcb0db11621f31e7ff544e"
     },
     {
       "versionKey": "msgs-13237-classic",
       "seats": 7,
       "scenarioId": "identity-pilot-1-7-msgs-13237-classic",
-      "openingSaveSha256": "5e7e57d1306be6274ff9f22f15417592c2e5dae657e7c380796c4d211e5c7a74"
+      "openingSaveSha256": "7625f5765a9ce0e05bb0d5e640904b1f166cffdc0d867a24e9c38f70d8196c2d"
     },
     {
       "versionKey": "msgs-13237-classic",
       "seats": 8,
       "scenarioId": "identity-pilot-1-8-msgs-13237-classic",
-      "openingSaveSha256": "f97c5c18a05a0ded09b92042300e8f2f47888ee029d9f41f6f2fa3353befc82b"
+      "openingSaveSha256": "186c25f9382ddb7c4daaf8d13b27e1b801e4fa3b7327b5fe3376d90881a86bb7"
     },
     {
       "versionKey": "msgs-4367-classic",
       "seats": 4,
       "scenarioId": "identity-pilot-1-4-msgs-4367-classic",
-      "openingSaveSha256": "5c36781fef1bad525311039ad4126718bebc2538b6f1e8e84a0b0a42e9dda584"
+      "openingSaveSha256": "745ba8004f7f9abac46a8a643177f17aa048fb008aa70ab3237d1bdca57c4832"
     },
     {
       "versionKey": "msgs-4367-classic",
       "seats": 5,
       "scenarioId": "identity-pilot-1-5-msgs-4367-classic",
-      "openingSaveSha256": "6e33355b92f16f0edc9c72a38146472398f6103484981d75f9fca35db59c1ae9"
+      "openingSaveSha256": "eccef773dc4408dbcd7812a4872e1db2ed1f731b0fa450d6c2a9306ae6eda1f2"
     },
     {
       "versionKey": "msgs-4367-classic",
       "seats": 6,
       "scenarioId": "identity-pilot-1-6-msgs-4367-classic",
-      "openingSaveSha256": "c06070ac8e2dacd83c18a946c10fe8f4288e23678204d3f704bc3001dd8fbdf9"
+      "openingSaveSha256": "a19db575ed15943f8870e715915291d3b80970133a521a5ba7e095bcf9c4ae55"
     },
     {
       "versionKey": "msgs-4367-classic",
       "seats": 7,
       "scenarioId": "identity-pilot-1-7-msgs-4367-classic",
-      "openingSaveSha256": "aa44fe16403f21b5030e0cb6650828799102c158527c0f8fff5339a8399a26ab"
+      "openingSaveSha256": "4d609310590d06917af14a30d2215efd01a3d6e7a16ffb21befb31cde0564947"
     },
     {
       "versionKey": "msgs-4367-classic",
       "seats": 8,
       "scenarioId": "identity-pilot-1-8-msgs-4367-classic",
-      "openingSaveSha256": "6a4076eba306b3b0f33f531796ce07024c96365d4b0277d2778d4f2087b550fa"
+      "openingSaveSha256": "03ba9ddb50cef85d6da1274819e1ddf497be70868863673bd5092c9029cc04f8"
     },
     {
       "versionKey": "msgs-4743-classic",
       "seats": 4,
       "scenarioId": "identity-pilot-1-4-msgs-4743-classic",
-      "openingSaveSha256": "8bb77280e769e9412097440a1296eef96a64e1197a752bd432e7a02ef0272136"
+      "openingSaveSha256": "f97193301363b26bcc987e16cb34413da4057236f4d30730c13293e2751881f2"
     },
     {
       "versionKey": "msgs-4743-classic",
       "seats": 5,
       "scenarioId": "identity-pilot-1-5-msgs-4743-classic",
-      "openingSaveSha256": "49ea196339af320a70d27158fccdc431cdf439ce6d36352aacdbc273d206efdd"
+      "openingSaveSha256": "3f9ad35f01b8cfc3f7e499e97c5454826d60170afaeb317ae4f46934de0909ad"
     },
     {
       "versionKey": "msgs-4743-classic",
       "seats": 6,
       "scenarioId": "identity-pilot-1-6-msgs-4743-classic",
-      "openingSaveSha256": "df10c8a46256eab506eef9069b8e541e18f32293e6ae2b34809cf3547f8eaa61"
+      "openingSaveSha256": "3755e00b9f9516fdbf9119e9c7f6557c30ac77b2bcd9613c389403a789bef29e"
     },
     {
       "versionKey": "msgs-4743-classic",
       "seats": 7,
       "scenarioId": "identity-pilot-1-7-msgs-4743-classic",
-      "openingSaveSha256": "d61483a9aa8731a162e0ad78bf1ee82150e09a800416b2e481d5ce9495579b69"
+      "openingSaveSha256": "9b54e6b38ba64eebb02f87e1c10a6e5d65d2777b72ca2e18bb3fe6eab9ccae0c"
     },
     {
       "versionKey": "msgs-4743-classic",
       "seats": 8,
       "scenarioId": "identity-pilot-1-8-msgs-4743-classic",
-      "openingSaveSha256": "d0bdb33b867366f596022c7dd1b134961d49f422de2a8d5a8846e534d9127bff"
+      "openingSaveSha256": "47901757e96bab88603ef98b878c2b7d4c8f72ee80cf8b41726c93778bbbb846"
     }
   ],
   "compositionRows": [
@@ -910,7 +910,7 @@
             "msgs-2846-classic": 1,
             "msgs-1990-classic": 3
           },
-          "finalSaveSha256": "11569dafc398c0792bb9b785626ffb17b1d33c45b3c3fe6522ef4bc12b5e4adb"
+          "finalSaveSha256": "1808523da87c68cfd3c4d81d0a7ccc00b17968ceba9235c47adf36fcc8114bc9"
         },
         {
           "seed": 2,
@@ -924,7 +924,7 @@
             "msgs-2846-classic": 2,
             "msgs-1990-classic": 0
           },
-          "finalSaveSha256": "08b0cf62e3a1838b8e14e4d25fd300c8063337c2a0bbdc82dd4724be96d9f935"
+          "finalSaveSha256": "c012242080cb167cecb63acdfa8e7099e5973c054e367b06d54c5190bbbbd1a6"
         },
         {
           "seed": 11,
@@ -938,7 +938,7 @@
             "msgs-2846-classic": 2,
             "msgs-1990-classic": 4
           },
-          "finalSaveSha256": "fbe14c77bbfc700a436bfd9a5da6a4ce0fef9cf030a5025e4c20e78b4152f677"
+          "finalSaveSha256": "3256c416d35b6f5e91c329947646051bfab93a9ab8d3e12d41c2423291517013"
         },
         {
           "seed": 13,
@@ -952,7 +952,7 @@
             "msgs-2846-classic": 3,
             "msgs-1990-classic": 2
           },
-          "finalSaveSha256": "615cd946751895d20ab740101bb3f47e164e88e64f89e4eb4ca2b7e8dee0ce56"
+          "finalSaveSha256": "7d883c8ddc64060d93c9e71a83a34cf17a981d0fcadf3cf08f775fdfba8d3ba2"
         },
         {
           "seed": 14,
@@ -966,7 +966,7 @@
             "msgs-2846-classic": 3,
             "msgs-1990-classic": 1
           },
-          "finalSaveSha256": "197b5091c89e56475f78dc3ac0dc03b76d5092f1a693ab656424a381515b4973"
+          "finalSaveSha256": "de2183cbc83b167789434f7c2d87c9e05176f0eb3297b5c54ce77ad0447c71e2"
         },
         {
           "seed": 20,
@@ -980,7 +980,7 @@
             "msgs-2846-classic": 1,
             "msgs-1990-classic": 4
           },
-          "finalSaveSha256": "bdc7ab5a577607e4e01198e46f5595f6fcda7c86464dfe4c0ba4245edd0a7087"
+          "finalSaveSha256": "685d7a76326aab8a71e69bb45248a77945be6fbb03e25f03cd669adbb153a873"
         },
         {
           "seed": 21,
@@ -994,7 +994,7 @@
             "msgs-2846-classic": 4,
             "msgs-1990-classic": 0
           },
-          "finalSaveSha256": "100d2ad6f6424a0c1ef110aa8594f168da60f9a190937c21452e6193e8cd7549"
+          "finalSaveSha256": "24ac360df461114e8ddb57c2a96252fb79e50c86e5c9d6b598d256c34cfc7d4d"
         },
         {
           "seed": 25,
@@ -1008,7 +1008,7 @@
             "msgs-2846-classic": 4,
             "msgs-1990-classic": 2
           },
-          "finalSaveSha256": "2c11befe0a2ebb9c57fc66af5c13f014b322c33f70a6a1e5ff11f8ded6447821"
+          "finalSaveSha256": "fd047554bbd6ef7c50e17a2e93de5cc9b9c3a948601b422f262e193d92efb0e1"
         },
         {
           "seed": 28,
@@ -1022,7 +1022,7 @@
             "msgs-2846-classic": 4,
             "msgs-1990-classic": 2
           },
-          "finalSaveSha256": "629d5f87cdfbc3e09c5b68ba1a3e3f4b88080b1857f55213d42295e0b0dca7df"
+          "finalSaveSha256": "c721ee89c495339a0e52977a29ada3ec170c3aacf016e2f3e3ea5397a2f2b32f"
         },
         {
           "seed": 29,
@@ -1036,7 +1036,7 @@
             "msgs-2846-classic": 2,
             "msgs-1990-classic": 0
           },
-          "finalSaveSha256": "0555626349206c185009d97eff44d75328e66576d5a5d3050aaf9f3d2b18cbc0"
+          "finalSaveSha256": "a3bd79bb2ae5a34e6975b01143d188b9f29adbbe35813972ee48524a0ad5f7e8"
         },
         {
           "seed": 30,
@@ -1050,7 +1050,7 @@
             "msgs-2846-classic": 0,
             "msgs-1990-classic": 4
           },
-          "finalSaveSha256": "8309a0d989345c708a830bd52c7b4d36b31312e6ef737ba52d676e26ccf8606c"
+          "finalSaveSha256": "3c737d85ac250182c5341eec261a155aeb489d648f5d8e2823adb1c538b8cbbd"
         },
         {
           "seed": 32,
@@ -1064,7 +1064,7 @@
             "msgs-2846-classic": 2,
             "msgs-1990-classic": 1
           },
-          "finalSaveSha256": "d75d827ebffaf23533ec663927c5d32c848af3bdd8b8e74d43c557a9d1a428cc"
+          "finalSaveSha256": "e3ace62f96ed9f76c8d1c5e0d41e0448aafe1a8f69f63cb08f0703fdd33ab807"
         }
       ]
     }

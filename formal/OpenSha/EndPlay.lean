@@ -4,15 +4,10 @@ namespace OpenSha.Kernel
 open Closing
 
 theorem skip_prompt {s : Frame} (h : s.Safe) (k : s.asking = true) :
-    s.prompt = 2 ∧ s.canSkip = true ∧ (s.ruleEdition = 1 ∨ 0 < s.owed) ∧
+    s.prompt = 2 ∧ s.canSkip = true ∧
       s.phaseWindow.request = s.skipRequest := by
   obtain ⟨q,_,_,_,active,_,_,_⟩ := h.context.2.2.2.2.2.2.2.2 k
   exact ⟨q,by simpa [Frame.activeSkip,and_assoc] using active⟩
-
-theorem archived_skip_debt {s : Frame} (h : s.Safe) (k : s.asking = true)
-    (edition : s.ruleEdition = 0) : 0 < s.owed := by
-  have old := (skip_prompt h k).2.2.1
-  omega
 
 theorem discard_count {s : Frame} (h : s.Safe) (d : s.prompt = 4) :
     s.asking = false ∧ 0 < s.count ∧ s.count = s.owed := by
@@ -26,8 +21,8 @@ theorem discard_count {s : Frame} (h : s.Safe) (d : s.prompt = 4) :
   exact ⟨other,by omega,by omega⟩
 
 /-- A pending optional phase skip decision counts as one extra step. -/
-def legacyRemaining (s : Frame) := if s.asking then s.owed + 1 else if stage s then left s else s.count
-def LegacyAt (turn : Nat) (s : Frame) :=
+def discardRemaining (s : Frame) := if s.asking then s.owed + 1 else if stage s then left s else s.count
+def DiscardAt (turn : Nat) (s : Frame) :=
   s.turn = turn ∧ (s.asking = true ∨ s.prompt = 4 ∨ stage s = true)
 
 theorem stage_facts {s : Frame} (h : stage s = true) :
@@ -35,16 +30,16 @@ theorem stage_facts {s : Frame} (h : stage s = true) :
   simp only [stage,Bool.and_eq_true,beq_iff_eq,Bool.not_eq_true'] at h
   exact h.1.1
 
-theorem stage_left {s : Frame} (h : stage s = true) : legacyRemaining s = left s := by
-  simp [legacyRemaining,(stage_facts h).2,h]
+theorem stage_left {s : Frame} (h : stage s = true) : discardRemaining s = left s := by
+  simp [discardRemaining,(stage_facts h).2,h]
 
-theorem discard_left {s : Frame} (ok : s.Safe) (d : s.prompt = 4) : legacyRemaining s = s.count := by
-  simp [legacyRemaining,(discard_count ok d).1,stage,d]
+theorem discard_left {s : Frame} (ok : s.Safe) (d : s.prompt = 4) : discardRemaining s = s.count := by
+  simp [discardRemaining,(discard_count ok d).1,stage,d]
 
-theorem legacyRemaining_positive {s : Frame} {turn : Nat} (h : s.Safe) (pending : LegacyAt turn s) :
-    0 < legacyRemaining s := by
+theorem discardRemaining_positive {s : Frame} {turn : Nat} (h : s.Safe) (pending : DiscardAt turn s) :
+    0 < discardRemaining s := by
   rcases pending.2 with k|d|w
-  · simp [legacyRemaining,k]
+  · simp [discardRemaining,k]
   · rw [discard_left h d]
     exact (discard_count h d).2.1
   · rw [stage_left w]
@@ -54,21 +49,21 @@ theorem legacyRemaining_positive {s : Frame} {turn : Nat} (h : s.Safe) (pending 
 
 theorem forced {s t : Frame} {n : Nat} {hand : List Nat}
     (ok : t.Safe) (req : Force s t n hand) :
-    LegacyAt s.turn t ∧ legacyRemaining t = n := by
+    DiscardAt s.turn t ∧ discardRemaining t = n := by
   obtain ⟨same,d,_,_,_,_,amount⟩ := req
   exact ⟨⟨same,.inr (.inl d)⟩,by rw [discard_left ok d,amount]⟩
 
 /-- Upper bound on accepted decisions *after* end-play, before the turn
 advances or the end phase is reached. A request reserves the largest
 selectable payment and the resulting compulsory discards. -/
-def legacyBudget (s : Frame) :=
-  if ready s then s.owed + Gift.reserved s else s.owed + (if mayOffer s then 1 else 0)
+def discardBudget (s : Frame) :=
+  if ready s then s.owed + Gift.reserved s else s.owed + (if s.canSkip then 1 else 0)
 
 /-- A reviewed owner's query, when no discard-gift stage is pending,
     forces its installed program onto the exact next request. The amount
     owed is irrelevant, including the case of an empty hand. -/
 theorem accepted_skip {s : Frame} {e : Entry} {id : Nat} (accepted : accepts s e)
-    (ended : e.action.kind = 4) (edition : s.ruleEdition = 1)
+    (ended : e.action.kind = 4)
     (enabled : s.skipSource = some id) (noGift : ready s = false) :
     e.next.asking = true ∧ e.next.phaseWindow.request = [id,4] := by
   have req := ((accepts_iff _ _).mp accepted).closing.2.2.2.2.2
@@ -83,55 +78,55 @@ theorem accepted_skip {s : Frame} {e : Entry} {id : Nat} (accepted : accepts s e
   rw [if_neg a,if_neg b] at req
   have can : s.canSkip := by simp [Frame.canSkip,enabled]
   have ask : Ask s e.next := by
-    simpa [LegacyRequired,ended,noGift,offer_without_debt edition can] using req.1
+    simpa [DiscardRequired,ended,noGift,offer_without_debt can] using req.1
   exact ⟨ask.2.1,by simpa [Frame.skipRequest,enabled] using ask.2.2.2.2.2.2⟩
 
-theorem legacyEndStarts {s : Frame} {e : Entry} (accepted : accepts s e)
-    (ended : e.action.kind = 4) (req : LegacyRequired s e.next e.action) :
-    Past s.turn e.next ∨ (LegacyAt s.turn e.next ∧ legacyRemaining e.next = legacyBudget s) := by
+theorem discardEndStarts {s : Frame} {e : Entry} (accepted : accepts s e)
+    (ended : e.action.kind = 4) (req : DiscardRequired s e.next e.action) :
+    Past s.turn e.next ∨ (DiscardAt s.turn e.next ∧ discardRemaining e.next = discardBudget s) := by
   have step := (accepts_iff _ _).mp accepted
-  rw [LegacyRequired,if_pos ended] at req
+  rw [DiscardRequired,if_pos ended] at req
   by_cases h : ready s = true
   · rw [if_pos h] at req
     obtain ⟨_,w,turn,hleft⟩ := req
-    exact .inr ⟨⟨turn,.inr (.inr w)⟩,by rw [stage_left w,hleft,legacyBudget,if_pos h]⟩
+    exact .inr ⟨⟨turn,.inr (.inr w)⟩,by rw [stage_left w,hleft,discardBudget,if_pos h]⟩
   rw [if_neg h,route_formula] at req
-  by_cases can : mayOffer s = true
+  by_cases can : s.canSkip = true
   · have ask : Ask s e.next := by simpa [can] using req
     obtain ⟨turn,k,hand,hp,_⟩ := ask
     refine .inr ⟨⟨turn,.inl k⟩,?_⟩
     have count : e.next.owed = s.owed := by simp only [Frame.owed,hand,hp]
-    simp [legacyRemaining,k,count,legacyBudget,h,can]
+    simp [discardRemaining,k,count,discardBudget,h,can]
   by_cases empty : s.owed = 0
   · exact .inl (by simpa [empty,can] using req)
   have force : Force s e.next s.owed s.activeHand := by simpa [empty,can] using req
-  exact .inr (by simpa [legacyBudget,h,can] using forced step.valid force)
+  exact .inr (by simpa [discardBudget,h,can] using forced step.valid force)
 
-theorem legacyDecreases {s : Frame} {e : Entry} {turn : Nat}
-    (ok : s.Safe) (pending : LegacyAt turn s) (accepted : accepts s e) (req : LegacyRequired s e.next e.action) :
-    Past turn e.next ∨ (LegacyAt turn e.next ∧ legacyRemaining e.next < legacyRemaining s) := by
+theorem discardDecreases {s : Frame} {e : Entry} {turn : Nat}
+    (ok : s.Safe) (pending : DiscardAt turn s) (accepted : accepts s e) (req : DiscardRequired s e.next e.action) :
+    Past turn e.next ∨ (DiscardAt turn e.next ∧ discardRemaining e.next < discardRemaining s) := by
   have step := (accepts_iff _ _).mp accepted
   have ctrl := step.action.control
   unfold Checks.CommandOK at ctrl
   obtain ⟨rfl,wait⟩ := pending
   by_cases k : s.asking
   · have prompt := (skip_prompt ok k).1
-    rw [LegacyRequired,if_neg (by omega),if_pos k] at req
+    rw [DiscardRequired,if_neg (by omega),if_pos k] at req
     split at req
     · exact .inl req
     · obtain ⟨active,amount⟩ := forced step.valid req
-      exact .inr ⟨active,by rw [amount,legacyRemaining,if_pos k]; omega⟩
+      exact .inr ⟨active,by rw [amount,discardRemaining,if_pos k]; omega⟩
   · rcases Or.symm (wait.resolve_left k) with w|d
     ·
       have q := (stage_facts w).1
-      rw [LegacyRequired,if_neg (by omega),if_neg k,if_neg (by omega),if_pos w] at req
+      rw [DiscardRequired,if_neg (by omega),if_neg k,if_neg (by omega),if_pos w] at req
       rw [stage_left w]
       rcases req.2 with past|⟨same,⟨wt,lt⟩|⟨d,lt⟩⟩
       · exact .inl past
       · exact .inr ⟨⟨same,.inr (.inr wt)⟩,by rw [stage_left wt]; exact lt⟩
       · exact .inr ⟨⟨same,.inr (.inl d)⟩,by rw [discard_left step.valid d]; exact lt⟩
     have pos := (discard_count ok d).2.1
-    rw [LegacyRequired,if_neg (by omega),if_neg k,if_pos d] at req
+    rw [DiscardRequired,if_neg (by omega),if_neg k,if_pos d] at req
     split at req
     · exact .inl req
     · obtain ⟨active,amount⟩ := forced step.valid req
@@ -139,28 +134,28 @@ theorem legacyDecreases {s : Frame} {e : Entry} {turn : Nat}
       rw [amount,discard_left ok d]
       omega
 
--- Weighted finite supply: the exact old measure is retained with no
+-- The discard measure also bounds the closing phase when there is no
 -- token. A sole real opening spends a compulsory discard, and answering
 -- it consumes the token rather than resetting the countdown.
 def weighted (available : Bool) (n : Nat) := if available then 2*n+4 else n
 
-def remaining (s : Frame) := if refundStage s then 5 else weighted s.refund.eligible (legacyRemaining s)
-def closingBudget (s : Frame) := weighted s.refund.eligible (legacyBudget s)
-def ClosingAt (turn : Nat) (s : Frame) := LegacyAt turn s ∨ (s.turn = turn ∧ refundStage s ∧ s.prompt = 2)
+def remaining (s : Frame) := if refundStage s then 5 else weighted s.refund.eligible (discardRemaining s)
+def closingBudget (s : Frame) := weighted s.refund.eligible (discardBudget s)
+def ClosingAt (turn : Nat) (s : Frame) := DiscardAt turn s ∨ (s.turn = turn ∧ refundStage s ∧ s.prompt = 2)
 
 theorem weighted_strict (b : Bool) {m n : Nat} (h : m < n) : weighted b m < weighted b n := by
   cases b <;> simp [weighted] <;> omega
 
 theorem old_exact (s : Frame) (h : s.refund.eligible = false) (k : ¬ refundStage s) :
-    remaining s = legacyRemaining s ∧ closingBudget s = legacyBudget s := by
+    remaining s = discardRemaining s ∧ closingBudget s = discardBudget s := by
   simp [remaining,closingBudget,k,h,weighted]
 
 theorem remaining_positive {s : Frame} {turn : Nat} (h : s.Safe) (pending : ClosingAt turn s) :
     0 < remaining s := by
   by_cases q : refundStage s
   · simp [remaining,q]
-  have legacy := pending.resolve_right (by simp [q])
-  have pos := legacyRemaining_positive h legacy
+  have discard := pending.resolve_right (by simp [q])
+  have pos := discardRemaining_positive h discard
   unfold remaining weighted
   simp only [if_neg q]
   split <;> omega
@@ -178,7 +173,7 @@ theorem end_starts_closing {s : Frame} {e : Entry} (accepted : accepts s e)
     have kind := req.2.1
     omega
   rw [if_neg a,if_neg b] at req
-  rcases legacyEndStarts accepted ended req.1 with past|⟨pending,amount⟩
+  rcases discardEndStarts accepted ended req.1 with past|⟨pending,amount⟩
   · exact .inl past
   by_cases past : Past s.turn e.next
   · exact .inl past
@@ -202,7 +197,7 @@ theorem closing_decreases {s : Frame} {e : Entry} {turn : Nat}
       rw [remaining,if_neg b,remaining,if_pos a,discard_left step.valid prompt,weighted,if_neg (by simp [used])]
       split at count <;> omega
     · exact .inl rest.2
-  have legacy := pending.resolve_right (by simp [a])
+  have discard := pending.resolve_right (by simp [a])
   by_cases b : refundStage e.next
   · rw [if_neg a,if_pos b] at req
     obtain ⟨prompt,_,count,_,token,same,_,_,_,_,after,_,_⟩ := req
@@ -210,11 +205,11 @@ theorem closing_decreases {s : Frame} {e : Entry} {turn : Nat}
     rw [remaining,if_pos b,remaining,if_neg a,discard_left ok prompt,weighted,if_pos token,count]
     decide
   rw [if_neg a,if_neg b] at req
-  rcases legacyDecreases ok legacy accepted req.1 with past|⟨last,dec⟩
+  rcases discardDecreases ok discard accepted req.1 with past|⟨last,dec⟩
   · exact .inl past
   by_cases past : Past s.turn e.next
   · exact .inl past
-  have same := req.2.1 (.inr legacy.2) past
+  have same := req.2.1 (.inr discard.2) past
   exact .inr ⟨.inl last,by simpa [remaining,a,b,same] using weighted_strict s.refund.eligible dec⟩
 
 theorem past_stays_past {s t : Frame} {turn : Nat} {xs : List Entry}
@@ -267,8 +262,8 @@ theorem end_play_bound {s t : Frame} {e : Entry} {xs : List Entry}
     omega
   · have pos := remaining_positive valid pending
     refine ⟨?_,by omega,fun _ => ⟨pending,bound⟩⟩
-    rcases pending with legacy|q
-    · rcases legacy.2 with k|d|w
+    rcases pending with discard|q
+    · rcases discard.2 with k|d|w
       · have prompt := (skip_prompt valid k).1
         omega
       · omega
@@ -277,11 +272,11 @@ theorem end_play_bound {s t : Frame} {e : Entry} {xs : List Entry}
     · have prompt := q.2.2
       omega
 
--- An ordinary repository with no entitlement retains the exact old bound.
+-- Without a refund entitlement only ordinary discard choices remain.
 theorem no_budget_end_play {s t : Frame} {e : Entry} {xs : List Entry}
     (ok : accepts s e) (ended : e.action.kind = 4) (empty : s.refund.eligible = false)
     (path : replay e.next xs = some t) :
-    (t.turn = s.turn → t.prompt ≠ 3) ∧ (legacyBudget s ≤ xs.length → Past s.turn t) := by
+    (t.turn = s.turn → t.prompt ≠ 3) ∧ (discardBudget s ≤ xs.length → Past s.turn t) := by
   have h := end_play_bound ok ended path
   exact ⟨h.1,by simpa [closingBudget,weighted,empty] using h.2.1⟩
 
@@ -309,7 +304,7 @@ theorem attack_persists {s t : Frame} {xs : List Entry} (used : "usedAttack" ∈
 
 theorem attack_blocks_skip {s t : Frame} {e : Entry} {xs : List Entry}
     (ok : accepts s e) (paid : e.action.kind = 2 ∨
-      (s.ruleEdition = 1 ∧ s.phase = 3 ∧ e.action.kind = 6 ∧ e.action.actor = s.owner))
+      (s.phase = 3 ∧ e.action.kind = 6 ∧ e.action.actor = s.owner))
     (slash : Targeting.tag (Intent.effective e.action) = 1)
     (same : s.turn = t.turn) (path : replay e.next xs = some t) : t.asking = false := by
   have step := (accepts_iff _ _).mp ok
@@ -332,10 +327,10 @@ theorem slash_blocks_skip {s t : Frame} {e : Entry} {xs : List Entry}
   attack_blocks_skip ok (.inl play) slash same path
 
 theorem reply_blocks_skip {s t : Frame} {e : Entry} {xs : List Entry}
-    (ok : accepts s e) (edition : s.ruleEdition = 1) (during : s.phase = 3)
+    (ok : accepts s e) (during : s.phase = 3)
     (reply : e.action.kind = 6) (own : e.action.actor = s.owner)
     (slash : Targeting.tag (Intent.effective e.action) = 1)
     (same : s.turn = t.turn) (path : replay e.next xs = some t) : t.asking = false :=
-  attack_blocks_skip ok (.inr ⟨edition,during,reply,own⟩) slash same path
+  attack_blocks_skip ok (.inr ⟨during,reply,own⟩) slash same path
 
 end OpenSha.Kernel

@@ -1,6 +1,5 @@
 import { Image, View, Storage, batch, computed, effect, safeArea, signal, windowSize } from "nsh";
 import type { Match } from "../engine/match.ts";
-import { LegacyCourtPenalty } from "../engine/contest/types.ts";
 import type { Action } from "../engine/model.ts";
 import { perspective } from "../engine/view.ts";
 import { localDecision, saveQueue, serialize, startProductTable, startChosenProductTable } from "./session.ts";
@@ -61,10 +60,8 @@ export function application(SAVE_KEY: string, loadAsync: (text: string) => Promi
           saved.set(current);
         }
       }
-    } catch (error) {
-      unreadable.set(text === null ? "无法确认本机存档状态。" : error instanceof LegacyCourtPenalty
-        ? "旧版明忠存档包含已取消的误伤惩罚，无法原样恢复。"
-        : "无法读取上局存档。");
+    } catch {
+      unreadable.set(text === null ? "无法确认本机存档状态。" : "无法读取上局存档。");
     } finally {
       loaded = true;
       pressed.set(false);
@@ -184,7 +181,7 @@ export function application(SAVE_KEY: string, loadAsync: (text: string) => Promi
       () => batch(()=>{screen.set("gallery");book.open()}), () => requestNew("heroes"));
     if (v.prompt?.kind === "draft") return draft(v,w,h,i => send(v.actions[i]),exit,fault());
     return board(v,w,h,selection(),panel(),{
-      send, media:fx, practice:false, restart:begin, select: s => {
+      send, media:fx, select: s => {
         if(s.card !== selection().card)fx.select(s.card!==null);
         else if(s.targets.length!==selection().targets.length)fx.listen("place",1.25,.24);
         selection.set(s);

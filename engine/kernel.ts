@@ -4,7 +4,7 @@ import {matchMarkTrace,registeredMark} from "./ruleset/marks.ts";
 import {answerMatches,answerPrompt,pendingRuleAnswer} from "./ruleset/answers.ts";
 import {sameData} from "./same-data.ts";
 import {counterMatches,counterView} from "./atomic/counter-check.ts";
-import {replayHeader,completeEvidence} from "./replay-schema.ts";
+import {EVIDENCE_VERSION,completeEvidence} from "./replay-schema.ts";
 import {delayMatches,delayTag,delayView,reuseUse,conversionKind} from "./atomic/delay-check.ts";
 import {seriesView,sequenceMatches} from "./atomic/sequence-check.ts";
 import {loadout} from "./intent.ts";
@@ -31,9 +31,8 @@ import {transferAt,allocations,allocationMoves} from "./skill-dsl/transfer-book.
 import {recordWire} from "./atomic/record-wire.ts";
 import {comparisonWire} from "./atomic/comparison-wire.ts";
 import {asking,phaseWindow,phaseRequest as skipRequest,phaseStep} from "./atomic/phase-offer.ts";
-import {visible} from "./intent.ts";
 import { localOrder, offerSize } from "./draft.ts";
-import {ruleIdentity,reviewedRule,ruleEdition,poolKeys} from "../content/identity-pool.ts";
+import {ruleIdentity,reviewedRule,poolKeys} from "../content/identity-pool.ts";
 import {identityDeck,outsideDeck} from "./deck.ts";
 import {offerView} from "./atomic/offer-view.ts";
 import {attachedGate,fieldMatches,fieldView} from "./atomic/field-check.ts";
@@ -217,7 +216,7 @@ export function project(g: Game) {
       extra:g.useRecord?.window.quota??0,boost:g.useRecord?.window.boost??false,
       banned:g.useRecord?.ban.cards??[],...receiptCards(g),
     },
-    ...replayHeader(ruleEdition(g.scenario),pointView(g)),
+    evidenceVersion:EVIDENCE_VERSION,pointOffer:pointView(g)?.slice()??[],
     ...(g.scenario.identity?.reviewed ? {reviewed:true as const} : {}),
     ...seriesView(g,first),
     ...decisionResult(g),
@@ -227,7 +226,7 @@ export function project(g: Game) {
     revision:g.revision, turn:g.turn.number, phase:phases.indexOf(g.turn.phase), owner:g.turn.seat,
     first:g.first, result, prompt:q ? promptCode[q.kind] : 0, actor:q?.actor ?? 0, count,
     aidedTarget:q?.kind==="assist" && q.request.kind==="lordAttack"?q.request.target:
-      ruleEdition(g.scenario)!==1?0:q?.kind==="evade"?q.actor:
+      q?.kind==="evade"?q.actor:
       q?.kind==="assist"&&q.request.kind==="evade"?q.request.actor:0,
     demand, patient:q?.kind === "rescue" ? q.target : 0,
     flags:[...g.turn.flags,...stockSpent(g.players[g.turn.seat].general?.versionKey,g.players[g.turn.seat].spent)],
@@ -242,8 +241,8 @@ export function project(g: Game) {
 }
 
 export function command(a: Action) {
-  // Only choose uses a menu index. For play/reply zero denotes a legacy
-  // declaration, positive values identify an explicit conversion source.
+  // Only choose uses a menu index. For play/reply positive values identify
+  // an explicit conversion source, zero denotes an ordinary declaration.
   const via=a.type==="play" || a.type==="respond"?a.via:undefined;
   const source=via===undefined?undefined:conversionKey(via);
   return {
@@ -345,14 +344,13 @@ export function checkFrame(s: Frame) {
     (!(s.usage.pending || s.usage.wine) || s.usage.drank) &&
     (!s.slashReply || (s.slashReply === 1 || s.slashReply === 2) && s.demand === 2) &&
     (s.slashReply===1 ? natural(s.aidedTarget) && s.aidedTarget<s.people.length && s.aidedTarget!==s.owner :
-      s.ruleEdition===1&&s.demand===1?natural(s.aidedTarget)&&s.aidedTarget<s.people.length:s.aidedTarget===0) &&
+      s.demand===1?natural(s.aidedTarget)&&s.aidedTarget<s.people.length:s.aidedTarget===0) &&
     s.followUps.every(i=>natural(i) && i < s.count && s.prompt === 2),"usage context");
   if (asking(s)) {
     const owner = s.people[s.owner];
     requireRule(s.prompt === 2 && s.phase === 3 && s.actor === s.owner && s.count === 2 &&
       sameList(s.phaseWindow.request,skipRequest(s)) &&
-      !s.followUps.length && !s.resolving.length && owner.life === 0 &&
-      (s.ruleEdition===1||rule("overflow",owner.hand.length,allowance(s)) > 0),
+      !s.followUps.length && !s.resolving.length && owner.life === 0,
       "phase skip choice");
   }
   if (s.prompt === 1) {
@@ -575,7 +573,7 @@ function checkDeaths(s:Frame,t:Frame) {
 // The compiled query supplies the source of each phase request.
 function closePhase(s: Frame,t: Frame,c: Command) {
   requireRule(phaseStep(s,t,c),"phase request or selected branch");
-  const ownReply=s.ruleEdition===1&&s.phase===3&&c.kind===6&&c.actor===s.owner;
+  const ownReply=s.phase===3&&c.kind===6&&c.actor===s.owner;
   if(s.turn===t.turn&&(s.flags.includes("usedAttack")||(c.kind===2||ownReply)&&cardTag(c)===1)){
     requireRule(t.flags.includes("usedAttack"),"forgotten attack before phase skip");
   }
@@ -590,7 +588,7 @@ function closePhase(s: Frame,t: Frame,c: Command) {
   const past = t.turn > s.turn || (t.turn === s.turn && t.phase > 4);
   const same = s.turn === t.turn && t.actor === s.actor && q?.hp === p.hp && allowance(t) === allowance(s);
   if (c.kind === 4) {
-    const route = rule("closePlay",p.hand.length,allowance(s),Number(!!skipRequest(s).length),s.ruleEdition??0);
+    const route = rule("closePlay",p.hand.length,allowance(s),Number(!!skipRequest(s).length));
     if (route === 1) return requireRule(past,"end play");
     if (route === 2) return requireRule(same && asking(t) && sameList(t.phaseWindow.request,skipRequest(s)) &&
       sameList(q.hand,p.hand),"offer phase skip");
@@ -726,7 +724,6 @@ function closingDraws(s:Frame,t:Frame,due:number){
 export function certify(before: Frame, next: Frame, c: Command) {
   requireRule(completeEvidence(before),"missing or unsupported replay evidence");
   requireRule(answerMatches(before,next,c),"rule answer");
-  requireRule(before.ruleEdition===next.ruleEdition,"rule edition");
   requireRule(before.reviewed===next.reviewed,"deck profile");
   requireRule(pointStep(before,next,c),"per-point continuation");
   const tag=before.pilot.tag,target=before.pilot.silenceTarget;

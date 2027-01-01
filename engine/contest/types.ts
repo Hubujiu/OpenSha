@@ -3,7 +3,6 @@ import type { General, Seat } from "../cards.ts";
 
 export type Plan = typeof contests[number];
 export type Contest = Plan["key"];
-export class LegacyCourtPenalty extends Error {}
 const plans = new Map<Contest, Plan>(contests.map(p=>[p.key,p]));
 export function planFor(key:Contest):Plan {
   const plan=plans.get(key);
@@ -14,8 +13,6 @@ export function planFor(key:Contest):Plan {
 /** This is private engine state. Rotation, commander indices and reserves
  * are never forwarded wholesale to a spectator or a bot. */
 export type ContestState = {
-  /** Only set after the old 明忠 rule dictionary matches, during replay. */
-  checkingLegacyCourt?:true;
   order:Seat[];
   cursor:number;
   leaders:Seat[];

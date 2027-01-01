@@ -25,7 +25,7 @@
 
 ```powershell
 node tools/verify.mjs
-node tools/verify.mjs --save formal/examples/last-wine.json
+node tools/verify.mjs --save formal/examples/discard-choice.json
 nsh check
 nsh test
 nsh test App.test.tsx --target windows
@@ -36,7 +36,7 @@ nsh test App.test.tsx --target web
 
 ### 值得复查的例子
 
-- [连营插入饮酒结算](../formal/examples/last-wine.json)在第 17 步暂停。陆逊使用最后一张手牌「酒」，此时已经扣除本回合饮酒次数，仍在处理「连营」，酒的加成还未生效。前缀检查通过，完整对局检查按预期拒绝。
+- 当前[克己选择示例](../formal/examples/discard-choice.json)在第 7 步暂停。吕蒙有五张手牌、五点体力，仍可选择跳过弃牌阶段。前缀检查接受，完整对局检查拒绝尚未结束的记录。上表是当时的测试结果。连营插入饮酒结算仍由四人种子 95 的混合策略测试独立复验。
 - [结束出牌](../formal/OpenSha/EndPlay.lean)包含一个独立于测试局数的步数上界。结束出牌后，不能用同一回合的新版局面再次开启主动出牌。手牌超出上限 3 张时，普通角色最多还要弃牌 3 次，能选「克己」时最多再增加一次选择。
 - 四人随机策略种子 226 曾出现司马懿对自己发动「反馈」时取回自己手牌的情况。现将自取范围限定为装备。规则依据见[官方调整说明](https://bug.sanguosha.com/announce?id=76&mod=announce)。
 - [终局与奖励](../formal/OpenSha/Death.lean)核对每次死亡在调度记录里的位置。定向用例还包含终局后多推一个阶段、奖励跨洗牌、牌堆和弃牌堆合计不足三张、主公处罚时涉及「木牛流马」存牌。

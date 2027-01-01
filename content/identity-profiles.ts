@@ -74,7 +74,6 @@ export const reviewedRule=(key:string)=>reviewedRules.has(key);
 
 export const releasePrefix="identity-pool-4-5-";
 export const currentPrefix="identity-pool-3-5-";
-const previous="identity-pool-2-5-";
 
 export function poolDefinition(keys:readonly string[]=poolKeys) {
   return definition(currentPrefix,keys);
@@ -87,7 +86,7 @@ export function catalogDefinition(admission:CatalogAdmission,keys?:readonly stri
   return definition(admission===productionCatalog?releasePrefix:currentPrefix,keys===undefined?allowed:keys,admission);
 }
 
-function definition(tag:typeof releasePrefix|typeof currentPrefix|typeof previous,keys:readonly string[],admission=installedCatalog) {
+function definition(tag:typeof releasePrefix|typeof currentPrefix,keys:readonly string[],admission=installedCatalog) {
   if(!Array.isArray(keys)||keys.length<5||keys.length>profiles.size)
     throw Error("Expected at least five distinct identity versions");
   plainData(keys,profiles.size+1);
@@ -115,7 +114,7 @@ function definition(tag:typeof releasePrefix|typeof currentPrefix|typeof previou
 const maxLength=Array.from(pages.values()).join(".").length;
 function parseOrder(id:string) {
   if(typeof id!=="string")return;
-  const tag=id.startsWith(releasePrefix)?releasePrefix:id.startsWith(currentPrefix)?currentPrefix:id.startsWith(previous)?previous:undefined;
+  const tag=id.startsWith(releasePrefix)?releasePrefix:id.startsWith(currentPrefix)?currentPrefix:undefined;
   if(!tag)return;
   const suffix=id.slice(tag.length);
   if(!suffix||suffix.length>maxLength)throw Error("Invalid identity pool");
@@ -137,7 +136,7 @@ export function poolFromId(id:string) {
 }
 
 // A selected hero changes ordering only. Reject held versions, removed
-// layouts and partial drafts before resolving a single archived rule.
+// layouts and partial drafts before resolving any rules.
 export function releasedPoolFromId(id:string) {
   if(typeof id!=="string"||!id.startsWith(releasePrefix))return;
   const order=parseOrder(id);

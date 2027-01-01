@@ -6,13 +6,7 @@ import Lean.Data.Json
 
 open Lean
 namespace OpenSha.SiblingMenus
-
-/-- Only new v2 evidence can supply a sibling. The archived replay
-    decoder may reconstruct earlier ledgers, but never for this channel. -/
-def frame (raw : Json) : Except String Frame := do
-  unless (← raw.getObjValAs? Nat "evidenceVersion") == 2 do throw "expected v2 menu evidence"
-  ReplayWire.current raw
-  fromJson? raw
+open ReplayWire (frame)
 
 def entry (raw : Json) : Except String Entry := do
   let action ← raw.getObjValAs? Command "action"

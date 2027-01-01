@@ -13,7 +13,7 @@ import {label,owned,targetOption} from "../abilities/jobs.ts";
 import {printed} from "../abilities/filters.ts";
 import {canTake} from "../ruleset/permissions.ts";
 import {distance} from "../rules.ts";
-import {emit,pick} from "../zones.ts";
+import {pick} from "../zones.ts";
 
 type Source=InterceptAt<"enhance"|"replace">;
 type Prepare=InterceptAt<"prepare">;

@@ -1,4 +1,3 @@
-import {recordPass} from "../engine/skill-dsl/event-editions.ts";
 import assert from "node:assert/strict";
 import {readFileSync,writeFileSync} from "node:fs";
 import {heroCatalog} from "../content/hero-catalog.ts";
@@ -35,12 +34,11 @@ const closing=skillEvents.filter(a=>a.point==="end").map(a=>{
   return "  ⟨"+[a.id,q(a.witness),q(a.versionKey),total,flip].join(",")+"⟩";
 });
 const subscriptions=skillEvents.filter(a=>a.point==="recorded").map(a=>{
-  const [,event,filter,pool,,,ops]=a.body[0];
+  const [,event,filter,pool,,decline,ops]=a.body[0];
   const operations=ops.flatMap(op=>op[0]==="schedule"?[op[0],op[3][0]]:[op[0]]);
   const cap=ops.find(op=>op[0]==="schedule")?.[3]?.[3]??0;
   const credit=ops.find(op=>op[0]==="shield")?.[2]??0;
-  const row=[a.id,q(a.versionKey),q(a.key),q(event),filter==="nonParticipants",pool==="obtainable",list(operations),cap,credit,
-    recordPass(a.id,0)!==null,recordPass(a.id,1)!==null];
+  const row=[a.id,q(a.versionKey),q(a.key),q(event),filter==="nonParticipants",pool==="obtainable",list(operations),cap,credit,decline!==null];
   return "  ⟨"+row.join(",")+"⟩";
 });
 const path=new URL("../formal/OpenSha/EventBook.lean",import.meta.url);

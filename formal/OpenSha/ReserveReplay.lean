@@ -15,7 +15,7 @@ def owned (p : Person) := p.hand ++ p.equipment
 
 def quoteFor (s : Frame) (w : ReserveWindow) (a : Plan) (p t : Person) :=
   let allowed := p.hand.filter (fun id => Reaction.canDiscard s w.owner (some id))
-  let (draw,price) := boundedQuote (a.batch && s.ruleEdition == 1) a.bound a.gap p.hand.length t.hand.length allowed.length
+  let (draw,price) := boundedQuote a.batch a.bound a.gap p.hand.length t.hand.length allowed.length
   (draw,price,if draw > 0 then [] else allowed)
 
 def candidates (s : Frame) (a : Plan) (actor : Nat) :=

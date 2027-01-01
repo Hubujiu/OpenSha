@@ -8,7 +8,7 @@ import { checkState } from "../engine/invariants.ts";
 import { perspective } from "../engine/view.ts";
 import { contest, modes } from "../standard/contest.ts";
 import { auction,settleBids } from "../engine/contest/auction.ts";
-import { automatic,layoutIndex,lineup,load,serialize,startTable } from "../standard/archive-session.ts";
+import { automatic,layoutIndex,lineup,load,serialize,startTable } from "./fixture-session.ts";
 import { planFor } from "../engine/contest/types.ts";
 import type { Contest } from "../engine/contest/types.ts";
 import { gridDistance,reachable } from "../engine/contest/events.ts";

@@ -565,14 +565,14 @@ theorem precedence_perm {keys other : List String} (same : other.Perm keys) :
 /-- Independently read and write the version of the rules and the ordered
     page list. An input must pass both directions of the codec. -/
 def encodeId (edition : Nat) (keys : List String) : String :=
-  (if edition = 2 then "identity-pool-4-5-" else if edition = 1 then "identity-pool-3-5-" else "identity-pool-2-5-") ++
+  (if edition = 2 then "identity-pool-4-5-" else "identity-pool-3-5-") ++
     String.intercalate "." (keys.map fun key => (key.drop 5).dropRight 8)
 
 def decodeId (id : String) : Option (Nat × List String) :=
   match id.splitOn "-" with
   | ["identity","pool",tag,"5",pages] =>
     let keys := (pages.splitOn ".").map fun page => "msgs-" ++ page ++ "-classic"
-    if tag = "2" then some (0,keys) else if tag = "3" then some (1,keys) else if tag = "4" then some (2,keys) else none
+    if tag = "3" then some (1,keys) else if tag = "4" then some (2,keys) else none
   | _ => none
 
 def Wire (id : String) (edition : Nat) (keys : List String) :=
@@ -612,7 +612,7 @@ instance (q : Request) : Decidable (Target q) := by
   cases q.wanted <;> infer_instance
 
 def Authorized (q : Request) : Prop :=
-  q.seed < 4294967296 ∧ q.edition ≤ 1 ∧ Admitted q.allowed q.keys ∧ Target q ∧
+  q.seed < 4294967296 ∧ q.edition = 1 ∧ Admitted q.allowed q.keys ∧ Target q ∧
     Wire q.id q.edition q.ordered
 
 instance (q : Request) : Decidable (Authorized q) := by

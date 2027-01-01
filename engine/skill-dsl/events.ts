@@ -22,7 +22,7 @@ export type Selection=
 export type EventBody=readonly EventInstruction[];
 export type EventInstruction=RecordChoice
   | readonly ["choose",Subject,string,Selection,string,EventBody,EventBody]
-  | readonly ["announce"|"again"|"nextPoint"]
+  | readonly ["announce"|"again"]
   | readonly ["announce",string]
   | readonly ["turnOver","owner"]
   | readonly ["giveUpTo","hand",number,"others",string,string,string]
@@ -35,7 +35,7 @@ export type EventInstruction=RecordChoice
   | readonly ["ifHandBelow",Subject|"recipient","hp"|"maxHp"|number,EventBody]
   | readonly ["damage",Subject,Subject,number,"normal"|"fire"|"thunder"]
   | readonly ["take",Subject|"seats","randomHand"|"selected","obtain"|"discard"]
-  | readonly ["distribute",number,"all"|"others",number,"freeOrder"?]
+  | readonly ["distribute",number,"all"|"others",number,"freeOrder"]
   | readonly ["pay",Subject,"single"|"batch"]
   | readonly ["resolveStrike","normal"|"hit"]
   | readonly ["resumeUse","selected"|"original"];
@@ -73,7 +73,7 @@ function choices<T extends string>(x:unknown,xs:readonly T[],empty=false):T[]{
 }
 type Scope={
   source:boolean;costs:boolean;point:EventPoint;judged:boolean;judging:boolean;
-  chooser?:Subject;select?:Selection;canRepeat:boolean;qualified:boolean;
+  chooser?:Subject;select?:Selection;perPoint:boolean;qualified:boolean;
 };
 type Limit={left:number;allocation?:CompiledEvent["allocation"];bonus?:CompiledEvent["bonus"]};
 
@@ -166,10 +166,6 @@ function read(input:unknown,s:Scope,budget:Limit,depth=0):EventBody{
         if(!template.includes("{n}")||/[{}]/.test(template.replaceAll("{n}","")))invalid("remaining gift label");
         body.push([op,"hand",integer(a[2],1,16),"others",branch(a[4]),template,words(a[6],s)]);break;
       }
-      case "nextPoint":
-        width(1);
-        if(!last || !s.canRepeat || !s.select)invalid("unbounded point iteration");
-        body.push([op]);break;
       case "again":
         width(1);
         if(!last || !claimed || !s.judging || s.point!=="prepare")invalid("unbounded judgement iteration");
@@ -233,20 +229,16 @@ function read(input:unknown,s:Scope,budget:Limit,depth=0):EventBody{
           invalid("zone binding");
         body.push([op,from,mode,operation]);break;
       }
-      case "distribute":
-        if(!last&&(index+2!==ops.length||list(ops[index+1],1)[0]!=="nextPoint"))
-          invalid("distribution must finish before continuing");
-        if(a.length===5){
-          if(a[4]!=="freeOrder"||s.point!=="injured"||s.canRepeat||depth!==1||!last||
-              s.select?.[0]!=="button"||s.chooser!=="owner"||index!==1||body[0][0]!=="announce")
-            invalid("unbound distribution");
-          const amount=integer(a[1],1,16),seats=member(a[2],["all","others"]);
-          budget.allocation={amount,others:seats==="others"};
-          body.push([op,amount,seats,integer(a[3],-16,16),a[4]]);
-        }else{
-          width(4);body.push([op,integer(a[1],1,16),member(a[2],["all","others"]),integer(a[3],-16,16)]);
-        }
+      case "distribute":{
+        width(5);
+        if(a[4]!=="freeOrder"||!s.perPoint||depth!==1||!last||
+            s.select?.[0]!=="button"||s.chooser!=="owner"||index!==1||body[0][0]!=="announce")
+          invalid("unbound distribution");
+        const amount=integer(a[1],1,16),seats=member(a[2],["all","others"]);
+        budget.allocation={amount,others:seats==="others"};
+        body.push([op,amount,seats,integer(a[3],-16,16),a[4]]);
         break;
+      }
       case "pay":{
         width(3);
         const target=who(a[1]),mode=member(a[2],["single","batch"]);
@@ -314,7 +306,7 @@ export function compileEvents(input:unknown):readonly CompiledEvent[]{
     const preference=x.preference===undefined?undefined:integer(x.preference,-1,1);
     const budget:Limit={left:128};
     const body=read(x.body,{point,source:when.includes("livingSource"),costs:when.includes("processingCosts"),
-      judged:point==="judged",judging:false,canRepeat:point==="injured"&&!x.repeat,qualified},budget);
+      judged:point==="judged",judging:false,perPoint:x.repeat==="point",qualified},budget);
     if(!body.length)invalid("empty event");
     // A pass consumes exactly one damage point. Restrict the repeating
     // continuation to one owner menu with no effect on the pass branch.

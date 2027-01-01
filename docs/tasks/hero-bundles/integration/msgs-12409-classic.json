@@ -27,7 +27,7 @@
         3
       ]
     ],
-    "moves": 1161,
+    "moves": 1162,
     "application": "nsh test HeroPilot.test.tsx --target web"
   },
   "pending": [

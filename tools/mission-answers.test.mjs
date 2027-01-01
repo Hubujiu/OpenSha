@@ -4,7 +4,6 @@ import {act,legalActions} from "../engine/index.ts";
 import {certify,checkFrame,project} from "../engine/kernel.ts";
 import {completeEvidence} from "../engine/replay-schema.ts";
 import {answerControls,answerFixture,malformedAnswers} from "./mission-answers.mjs";
-import {legacyTranscript} from "./legacy-replay.mjs";
 
 const {waiting,trace}=answerFixture();
 
@@ -39,7 +38,6 @@ test("answer keys are sparse, canonical and checked against the live prompt",()=
   for(const ruleAnswer of [{owner:1,id:502},{owner:0,id:9999},{owner:0,id:5}])
     assert.throws(()=>checkFrame({...paused,ruleAnswer}),/rule answer prompt/);
   assert.throws(()=>checkFrame({...closed,ruleAnswer:paused.ruleAnswer}),/rule answer prompt/);
-  assert.equal(legacyTranscript(trace).moves.some(m=>Object.hasOwn(m.next,"ruleAnswer")),false);
 });
 
 test("each submitted choice accounts for exactly one leading answer",()=>{
@@ -50,7 +48,7 @@ test("each submitted choice accounts for exactly one leading answer",()=>{
   certifyEnd(trace);
   const old=structuredClone(trace);
   for(const m of old.moves)delete m.next.ruleAnswer;
-  certifyEnd(old);
+  assert.throws(()=>certifyEnd(old),/rule answer/);
   for(const {row,label} of answerControls(trace))
     assert.throws(()=>certifyEnd(row),/rule answer/,label);
 });

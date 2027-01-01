@@ -1,4 +1,4 @@
-// The archived five-seat rules pay only the complete compulsory batch.
+// This program pays only the complete compulsory batch.
 // Optional payment batches have their own provenance and trigger timing.
 export const skillRefunds=[{
   id:2700001,versionKey:"msgs-13676-classic",key:"msgs-13676-classic/sk-13704",

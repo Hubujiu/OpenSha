@@ -633,10 +633,12 @@ const definitions:Capability[]=[
     contracts:["OpenSha.Query.authority","OpenSha.Query.missing_fact","OpenSha.Routing.no_double_spend"],boundary:"The replacement and original cards are checked against separate zone receipts."},
   {id:"response.recruit",operation:"recruit",reads:["skill","role","demand","visibleFaction","life"],writes:["responseOrder"],suspends:false,
     contracts:["OpenSha.Query.authority","OpenSha.Intent.recruit_has_helper"],boundary:"Eligible ordered providers only. Their replies still require valid payment and the active window."},
+  // The reviewed boundary refers to the installed skill edition. Its query ID
+  // is verified on both branches of the phase window, including zero debt.
   {id:"turn.skipPhase",operation:"skipPhase",reads:["skill","phase","flags"],writes:["skipPermission"],suspends:false,
     contracts:["OpenSha.Query.authority","OpenSha.Frame.skip_authority","OpenSha.Frame.used_cannot_skip",
-      "OpenSha.Closing.offer_without_debt","OpenSha.Closing.archived_route","OpenSha.Closing.chosen_branch",
-      "OpenSha.Kernel.archived_skip_debt","OpenSha.Kernel.accepted_skip","OpenSha.Kernel.slash_blocks_skip",
+      "OpenSha.Closing.offer_without_debt","OpenSha.Closing.compulsory_discard","OpenSha.Closing.chosen_branch",
+      "OpenSha.Kernel.accepted_skip","OpenSha.Kernel.slash_blocks_skip",
       "OpenSha.Kernel.reply_blocks_skip"],
     boundary:"Permission from the installed query. The phase transition checks the edition, debt and selected branch."},
   {id:"choice.confirm",operation:"confirmAction",reads:["revision","owner","flags"],writes:["prompt","continuations"],suspends:true,

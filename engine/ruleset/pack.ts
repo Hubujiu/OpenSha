@@ -1,7 +1,7 @@
 import type { Card, Scenario, Suit } from "../cards.ts";
 import { aliases, roster, ruleGates, ruleQueries, ruleTimings } from "../generated.ts";
 import { builtinSkillPack } from "../../content/compiled/base-pack.ts";
-import { legacyStockMigration } from "../../content/legacy-stock-pack.ts";
+import { generalBindings } from "../../content/general-bindings.ts";
 import { writesMark } from "./marks.ts";
 import { planFor } from "../contest/types.ts";
 import type { Binding, Caption, Edit, Guard, Operation, Pack, Program, Rule } from "./language.ts";
@@ -167,9 +167,14 @@ function validate(x:unknown): Pack {
 }
 const empty = validate({version:1, rules:[], labels:[]});
 const standard = validate(builtinSkillPack);
-const named = validate({version:1,
-  rules:[...legacyStockMigration.source.rules,...legacyStockMigration.addedRules],
-  labels:[...legacyStockMigration.source.labels,...legacyStockMigration.addedLabels],
+const owners = new Map<string,string>(generalBindings);
+const generalPack = validate({
+  ...standard,
+  rules:standard.rules.map(rule=>{
+    const binding=rule.bindTo;
+    const name=typeof binding==="object" && "skill" in binding ? owners.get(binding.skill.name) : undefined;
+    return name ? {...rule,bindTo:{general:{name}}} : rule;
+  }),
 });
 
 /** Only a local JSON string crosses the content boundary. No live object
@@ -188,11 +193,8 @@ export function loadPack(identity:boolean, source?:string): Pack {
   return extend(identity?standard:empty,source);
 }
 
-/** Contests can subscribe through a revealed deputy. The laboratory installs
- * separate subscriptions for borrowed skills. Preserve those tables and the
- * exact historical identity save protocol independently of new identity play. */
-export function loadNamedPack(source?:string): Pack {
-  return extend(named,source);
+export function loadGeneralPack(source?:string): Pack {
+  return extend(generalPack,source);
 }
 
 /** Full executable identity. A hash is unnecessary. Text, JSON key order
@@ -277,13 +279,6 @@ export function readTable(source:string): Scenario {
   return sealScenario(table);
 }
 
-/** Content affecting legal play is part of the save identity. The rule
- * caption table is deliberately excluded. */
-export function scenarioId(s:Scenario,pack:Pack): string {
-  const {rulePack:source,...game} = s;
-  return canonical({game,rules:pack.rules});
-}
-
 // A lossless, deterministic dictionary. Strings and compound values have
 // backward references. Numbers are inline. Objects and lists cannot collide.
 // Only compare to an independently reconstructed dictionary on restore.
@@ -293,7 +288,7 @@ export function saveIdentity(s:Scenario,pack:Pack):string {
   let cache=cacheable ? identities.get(s) : undefined;
   const cached=cache?.get(pack);
   if(cached!==undefined) return cached;
-  const identity=saveDictionary(s,pack,s.contest==="court");
+  const identity=saveDictionary(s,pack);
   if(cacheable){
     if(!cache) identities.set(s,cache=new WeakMap());
     cache.set(pack,identity);
@@ -301,12 +296,7 @@ export function saveIdentity(s:Scenario,pack:Pack):string {
   return identity;
 }
 
-/** Only the original 明忠 table can migrate its old rule dictionary. */
-export function legacyCourtIdentity(s:Scenario,pack:Pack) {
-  if(s.contest==="court" && s.id==="contest-1-court")return saveDictionary(s,pack,false);
-}
-
-function saveDictionary(s:Scenario,pack:Pack,publicLordPenalty:boolean):string {
+function saveDictionary(s:Scenario,pack:Pack):string {
   const codes=new Map<string,string>(), entries:string[]=[];
   function ref(value:unknown):string {
     if (value===undefined) return "u";
@@ -322,7 +312,6 @@ function saveDictionary(s:Scenario,pack:Pack,publicLordPenalty:boolean):string {
     return code;
   }
   const {rulePack:_,...game}=s;
-  const root=ref(s.contest ? [game,pack.rules,planFor(s.contest),roster,
-    ...(publicLordPenalty ? ["publicLordPenalty"] : [])] : [game,pack.rules]);
+  const root=ref(s.contest ? [game,pack.rules,planFor(s.contest),roster] : [game,pack.rules]);
   return entries.join("\n")+"\n"+root;
 }
