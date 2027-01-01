@@ -1,5 +1,5 @@
 import {open, expect, test} from "nsh/test";
-import {automatic, load, SAVE_KEY, serialize, startChosenProductTable} from "./ui/session.ts";
+import {automatic, load, loadAsync, SAVE_KEY, serialize, startChosenProductTable} from "./ui/session.ts";
 import {classicPosition, classicSlot, lessons, openings} from "./tests/classic-seats.ts";
 import {perspective} from "./engine/view.ts";
 
@@ -66,10 +66,12 @@ test("武圣 targets use paid range and the fan variant records one command",asy
   for(const name of ["武圣","朱雀羽扇","火杀"])expect(app.texts().some(t=>t.includes(name))).toBe(true);
 });
 
-test("all five practice seats and both extra windows round-trip through the product save codec",()=>{
+test("all five practice seats and both extra windows round-trip through the product save codec",async()=>{
   const heroes=lessons.map(item=>item.hero).sort();
   for(const item of [...lessons,...openings]){
-    const m=classicPosition(item),g=load(serialize(m)).state;
+    // Replay in the same batches as a cold launch, yielding to the host
+    // between batches instead of processing eight saves in a single task.
+    const m=classicPosition(item),g=(await loadAsync(serialize(m))).state;
     expect(g.revision).toBe(item.at);
     expect(g.players.map(p=>p.general?.versionKey).sort()).toEqual(heroes);
     expect(g.players[0].general?.versionKey).toBe(item.hero);
