@@ -61,12 +61,13 @@ test("a staged hand price is silent until paid and never includes equipment",()=
   const a=reservePrograms.find(x=>x.trigger==="afterDamage");
   assert.equal(a.less[3],"batch");
   const total=compileReserves([{...a,less:["drawTo","sourceHand",5,"total"]}])[0];
-  assert.deepEqual(balance(a,1,10,0,0),{draw:4,min:0});
-  assert.equal(balance(a,5,10,5,0),undefined);
+  assert.deepEqual(balance(total,1,10,0),{draw:4,min:0});
+  assert.equal(balance(total,5,10,5),undefined);
   for(let n=0;n<=16;n++)for(let source=0;source<=16;source++){
-    assert.deepEqual(balance(a,n,source,n,0),balance(total,n,source,n,1));
-    assert.equal(balance(a,n,source,n,1)?.draw??0,Math.max(0,Math.min(5,source-n)));
-    assert.equal(balance(a,n,source,n,1)?.min??0,balance(a,n,source,n,0)?.min??0);
+    const batch=balance(a,n,source,n), capped=balance(total,n,source,n);
+    assert.equal(batch?.draw??0,Math.max(0,Math.min(5,source-n)));
+    assert.equal(capped?.draw??0,Math.max(0,Math.min(5,source)-n));
+    for(const result of [batch,capped])assert.equal(result?.min??0,n>source?source+1:0);
   }
   assert.deepEqual(balance(a,1,10,0),{draw:5,min:0});
   assert.deepEqual(balance(a,5,10,5),{draw:5,min:0});

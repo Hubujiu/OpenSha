@@ -80,10 +80,18 @@ test("real charge, recipient and follow-up windows reject every other in-range i
       assert(transferMatches(s,t,c));
       for(let choice=0;choice<s.count;choice++)if(choice!==c.choice)
         assert(!transferMatches(s,t,{...c,choice}),[policy,index,choice].join("/"));
-      for(const change of [{id:w.id+1},{claim:"闪"},{materials:[w.card,w.card]},{owner:99},{target:99}]){
-        const forged={...s,pilot:{...s.pilot,transfer:{...w,...change}}};
-        assert(!transferMatches(forged,t,c));
+      const tamper=change=>({...s,pilot:{...s.pilot,transfer:{...w,...change}}});
+      for(const change of [{id:w.id+1},{claim:"桃"},{materials:[w.card,w.card]},{owner:99},{target:99}]){
+        assert(!transferMatches(tamper(change),t,c),[policy,index,w.stage,JSON.stringify(change)].join("/"));
       }
+      if(w.stage==="reply"){
+        // Both physical and converted dodges can be given. Only the issuing
+        // command can prove whether the card was declared as a conversion.
+        const before=trace.moves[index-2]?.next??trace.initial, response=trace.moves[index-1].action;
+        assert(transferMatches(before,s,response));
+        assert.equal(response.name,w.claim??"");
+        assert(!transferMatches(before,tamper({claim:w.claim===undefined?"闪":undefined}),response));
+      }else assert(!transferMatches(tamper({claim:"闪"}),t,c));
     }
   }
   assert.deepEqual([...stages].sort(),["equip","follow","give","offer","reply"]);
